@@ -1541,7 +1541,7 @@ root	unk_80110694		0x80110694	0	4	1	4	be	f32				1
 root	unk_80110698		0x80110698	0	4	1	4	be	f32				1
 root	unk_8011069C		0x8011069C	0	4	1	4	be	f32				1
 root	unk_801106A0		0x801106A0	0	8	1	8	be	struct	unk_801106A0_t			
-root	unk_801106B8		0x801106B8	0	4	1	4	be	f32				2
+root	cam_hold		0x801106B4	0	4	3	4	be	struct	CamHold			
 root	arr_801106C0		0x801106C0	0	4	124	4	be	f32				7
 root	arr_801108B0		0x801108B0	0	4	6	4	be	u32				1
 root	arr_801108C8		0x801108C8	0	4	5	4	be	f32				10
@@ -1735,6 +1735,7 @@ root	snd_1148CC		0x801148CC	0	4	1	4	be	s32				4
 root	arr_801148D4		0x801148D4	0	4	4	4	be	s32				2
 root	unlocks		0x801148E4	0	12	1	12	be	struct	unlocks_t			
 root	unk_801149A8		0x801149A8	0	1	12	1	be	u8				5610
+root	bad_words		0x801149B4	0	88	1	88	be	struct	BadWordTable			
 root	arr_80114A0C		0x80114A0C	0	44	13	44	be	struct	arr_80114A0C_t			
 root	arr_80114C48		0x80114C48	0	4	260	4	be	u32				1
 root	unk_80115058		0x80115058	0	2	1	2	be	s16				1
@@ -2033,8 +2034,7 @@ root	remap		0x8011FAD4	0	4	315	4	be	struct	remap_t
 root	unk_8011FFC0		0x8011FFC0	0	1	1	1	be	s8				1
 root	unk_80120288		0x80120288	0	111	1	111	be	struct	unk_80120288_t			
 root	arr_801202F8		0x801202F8	0	4	224	4	be	f32				1
-root	unk_80120674		0x80120678	0	1	1	1	be	u8				3
-root	unk_80120679		0x80120679	0	160	1	160	be	struct	unk_80120679_t			
+root	bad_word_text		0x80120678	0	1	164	1	be	u8				1000000
 root	unk_801209C4		0x801209C4	0	1	970	1	be	u8				619
 root	unk_80120DF0		0x80120DF0	0	1	1	1	be	u8				288
 root	unk_80120DF1		0x80120DF1	0	1	64	1	be	u8				58
@@ -2628,9 +2628,7 @@ root	slots_80143F54_s1		0x80143F54	0	1	4	1	be	struct	slots_80143F54_s1_t
 root	unk_80143F58		0x80143F58	0	8	1	8	be	struct	unk_80143F58_t			
 root	snd_priority_tree_80143F60		0x80143F60	0	4	1	4	be	struct	snd_priority_tree_80143F60_t			
 root	texdef_ref		0x80143F68	0	4	24	4	be	struct	TexDefRef			
-root	unk_80143FC8		0x80143FC8	0	1	1	1	be	struct	unk_80143FC8_t			
-root	object_pool		0x80143FCC	0	12	1	12	be	struct	object_pool_t			
-root	unk_80143FDC		0x80143FDC	0	4	1	4	be	u32				1815
+root	level_obj_pool		0x80143FC8	0	24	1	24	be	struct	LevelObjPool			
 root	arr_80143FE0		0x80143FE0	0	4	5	4	be	u32				4
 root	framecount		0x80143FF4	0	4	1	4	be	s32				16
 root	snd_free_list		0x80143FF8	0	16	1	16	be	struct	snd_free_list_t			
@@ -2821,7 +2819,7 @@ root	shown		0x8014A10C	0	1	4	1	be	u8				4
 root	game_mode		0x8014A110	0	4	1	4	be	s32				305
 root	players		0x8014A118	0	76	4	76	be	struct	PlayerRec			
 root	ui		0x8014A248	0	4	1	4	be	struct	ui_t			
-root	cars		0x8014A250	0	2056	9	2056	be	struct	Car			
+root	cars		0x8014A250	0	2056	6	2056	be	struct	Car			
 root	unk_8014A560		0x8014A560	0	144	1	144	be	struct	unk_8014A560_t			
 root	unk_8014A64A		0x8014A64A	0	2	1	2	be	struct	unk_8014A64A_t			
 root	unk_8014A6D9		0x8014A6D9	0	1	3	1	be	s8				57
@@ -2885,64 +2883,7 @@ root	unk_8014D0BE		0x8014D0BE	0	26	1	26	be	struct	unk_8014D0BE_t
 root	unk_8014D13E		0x8014D13E	0	14	1	14	be	struct	unk_8014D13E_t			
 root	unk_8014D196		0x8014D196	0	62	1	62	be	struct	unk_8014D196_t			
 root	unk_8014D24A		0x8014D24A	0	2	1	2	be	struct	unk_8014D24A_t			
-root	unk_8014D590		0x8014D590	0	144	1	144	be	struct	unk_8014D590_t			
-root	unk_8014D67A		0x8014D67A	0	2	1	2	be	u16				1
-root	unk_8014D709		0x8014D709	0	3	1	3	be	struct	unk_8014D709_t			
-root	unk_8014D765		0x8014D765	0	3	1	3	be	struct	unk_8014D765_t			
-root	unk_8014D7C1		0x8014D7C1	0	3	1	3	be	struct	unk_8014D7C1_t			
-root	unk_8014D82A		0x8014D82A	0	2	1	2	be	u16				1
-root	unk_8014D8C6		0x8014D8C6	0	26	1	26	be	struct	unk_8014D8C6_t			
-root	unk_8014D946		0x8014D946	0	14	1	14	be	struct	unk_8014D946_t			
-root	unk_8014D99E		0x8014D99E	0	62	1	62	be	struct	unk_8014D99E_t			
-root	unk_8014DA52		0x8014DA52	0	2	1	2	be	u16				1
-root	unk_8014DD98		0x8014DD98	0	144	1	144	be	struct	unk_8014DD98_t			
-root	unk_8014DE82		0x8014DE82	0	2	1	2	be	u16				1
-root	unk_8014DF11		0x8014DF11	0	1	1	1	be	u8				1
-root	unk_8014DF6D		0x8014DF6D	0	3	1	3	be	struct	unk_8014DF6D_t			
-root	unk_8014DFC9		0x8014DFC9	0	3	1	3	be	struct	unk_8014DFC9_t			
-root	unk_8014E025		0x8014E025	0	15	1	15	be	struct	unk_8014E025_t			
-root	unk_8014E0CE		0x8014E0CE	0	2	1	2	be	u16				1
-root	unk_8014E15A		0x8014E15A	0	2	1	2	be	u16				1
-root	unk_8014E1A6		0x8014E1A6	0	22	1	22	be	struct	unk_8014E1A6_t			
-root	unk_8014E25A		0x8014E25A	0	2	1	2	be	u16				1
-root	unk_8014E5A0		0x8014E5A0	0	144	1	144	be	struct	unk_8014E5A0_t			
-root	unk_8014E68A		0x8014E68A	0	2	1	2	be	s16				12
-root	unk_8014E719		0x8014E719	0	3	1	3	be	struct	unk_8014E719_t			
-root	unk_8014E775		0x8014E775	0	1	1	1	be	s8				119026
-root	unk_8014E7D1		0x8014E7D1	0	1	1	1	be	u8				1
-root	unk_8014E82D		0x8014E82D	0	15	1	15	be	struct	unk_8014E82D_t			
-root	unk_8014EB00		0x8014EB00	0	4	1	4	be	u32				19
-root	unk_8014EB70		0x8014EB70	0	4	1	4	be	u32				19
-root	unk_8014EBE0		0x8014EBE0	0	4	1	4	be	u32				19
-root	unk_8014EC50		0x8014EC50	0	4	1	4	be	u32				19
-root	unk_8014ECC0		0x8014ECC0	0	4	1	4	be	u32				19
-root	unk_8014ED30		0x8014ED30	0	4	1	4	be	u32				1
-root	unk_8014EDA0		0x8014EDA0	0	4	1	4	be	u32				1
-root	unk_8014EE10		0x8014EE10	0	4	1	4	be	u32				19
-root	unk_8014EE80		0x8014EE80	0	4	1	4	be	u32				1
-root	unk_8014EEF0		0x8014EEF0	0	4	1	4	be	u32				1
-root	unk_8014EF60		0x8014EF60	0	4	1	4	be	u32				19
-root	unk_8014EFD0		0x8014EFD0	0	4	5	112	be	u32				4
-root	unk_8014F200		0x8014F200	0	4	1	4	be	u32				1
-root	unk_8014F270		0x8014F270	0	4	1	4	be	u32				1
-root	unk_8014F2E0		0x8014F2E0	0	4	1	4	be	u32				19
-root	unk_8014F350		0x8014F350	0	4	5	112	be	u32				4
-root	unk_8014F580		0x8014F580	0	4	4	112	be	u32				3
-root	unk_8014F740		0x8014F740	0	4	4	112	be	u32				3
-root	unk_8014F900		0x8014F900	0	4	6	112	be	u32				5
-root	unk_8014FBA0		0x8014FBA0	0	4	1	4	be	u32				1
-root	unk_8014FC10		0x8014FC10	0	4	1	4	be	u32				19
-root	unk_8014FC80		0x8014FC80	0	4	1	4	be	u32				19
-root	unk_8014FCF0		0x8014FCF0	0	4	7	112	be	u32				5
-root	cone_mines		0x8014FECC	0	1	1	1	be	s8				1000000
-root	car_mines		0x8014FECD	0	1	1	1	be	s8				1000000
-root	unk_80150000		0x80150000	0	4	8	112	be	u32				7
-root	unk_80150380		0x80150380	0	4	4	112	be	u32				3
-root	unk_80150540		0x80150540	0	4	4	112	be	u32				3
-root	unk_80150700		0x80150700	0	4	4	112	be	u32				3
-root	unk_801508C0		0x801508C0	0	4	4	112	be	u32				3
-root	unk_80150A80		0x80150A80	0	4	1	4	be	u32				1
-root	unk_80150AF0		0x80150AF0	0	4	1	4	be	u32				1
+root	level_objects		0x8014D280	0	112	130	112	be	struct	LevelObject			
 root	unk_80150B60		0x80150B60	0	4	1	4	be	s32				7
 root	unk_80150B64		0x80150B64	0	4	1	4	be	s32				1
 root	arr_80150B68		0x80150B68	0	1	8	1	be	s8				4
@@ -2996,16 +2937,10 @@ root	rank_ids		0x80151690	0	60	12	60	be	struct	RankIds
 root	unk_80151960		0x80151960	0	1	1	1	be	u8				2
 root	name_table		0x80151968	0	13	20	13	be	struct	HighName			
 root	music_80151A6C		0x80151A6C	0	108	1	108	be	struct	music_80151A6C_t			
-root	unk_80151A70		0x80151A70	0	4	1	4	be	u32				2
+root	unk_80151A70		0x80151A70	0	4	1	4	be	ptr				1000000
 root	arr_80151A78		0x80151A78	0	2	20	2	be	u16				8
 root	fog		0x80151AA0	0	4	1	4	be	struct	fog_t			
-root	unk_80151AA8		0x80151AA8	0	1	1	1	be	u8				1
-root	unk_80151AAC		0x80151AAC	0	4	1	4	be	s32				1
-root	unk_80151AB0		0x80151AB0	0	4	1	4	be	s32				1
-root	unk_80151AB4		0x80151AB4	0	4	1	4	be	u32				1
-root	unk_80151AB8		0x80151AB8	0	4	1	4	be	u32				2
-root	unk_80151ABC		0x80151ABC	0	3	1	3	be	struct	unk_80151ABC_t			
-root	arr_80151ABF		0x80151ABF	0	1	1	1	be	s8				1
+root	small_pool		0x80151AA8	0	24	1	24	be	struct	SmallPool			
 root	places		0x80151AC0	0	5	3	5	be	struct	PlaceRow			
 root	nplayers		0x80151AD0	0	2	1	2	be	s16				244
 root	mirror_a		0x80151AD8	0	1	1	1	be	s8				10
@@ -13686,7 +13621,6 @@ member	snd_manager_80146200_t	voice_limit	0x0	0	4	1	4	be	s32			N4b.tsv	4
 member	snd_sources_t	table	0x0	0	4	1	4	be	u32			N4b.tsv	25
 member	snd_sources_t	capacity	0x20	4	4	1	4	be	s32			N4b.tsv	8
 member	snd_priority_tree_t	nodes	0x0	0	4	1	4	be	u32			N4b.tsv	4
-member	snd_priority_tree_t	delay	0x46C	4	4	1	4	be	f32			rec H5	13
 member	snd_priority_tree_80143F60_t	root	0x0	0	4	1	4	be	u32			N4b.tsv	3
 member	snd_cmds_t	start_count	0x0	0	4	1	4	be	s32			N4b.tsv	5
 member	snd_cmds_t	stop_count	0x4	4	4	1	4	be	s32			N4b.tsv	5
@@ -13732,18 +13666,18 @@ member	audio_options_t	rows_built	0xFA	100	4	1	4	be	s32			N3a.tsv	4
 member	audio_options_t	snap	0xFE	104	4	1	4	be	s32			N1.tsv	6
 member	audio_options_t	speed_scale	0x102	108	4	1	4	be	f32			N3a.tsv	5
 member	audio_options_t	open	0x172	112	1	1	1	be	s8			N1.tsv	6
-member	audio_options_t	blit	0x176	116	4	1	4	be	s32			N1.tsv	5
-member	audio_options_t	boxes_created	0x17A	120	1	1	1	be	s8			N3a.tsv	3
-member	audio_options_t	selected_row	0x17E	124	4	1	4	be	s32			N3a.tsv	12
-member	audio_options_t	leave_state	0x182	128	4	1	4	be	s32			N1.tsv	3
-member	audio_options_t	song	0x186	132	4	1	4	be	s32			N3a.tsv	17
-member	audio_options_t	current_song	0x18A	136	4	1	4	be	s32			N3a.tsv	1
-member	audio_options_t	title_box	0x18E	140	4	1	4	be	s32			N3a.tsv	4
-member	audio_options_t	controller_flag	0x192	144	1	1	1	be	s8			N3a.tsv	5
-member	audio_options_t	layout_x	0x196	148	4	1	4	be	s32			N1.tsv	4
-member	audio_options_t	layout_width	0x19A	152	4	1	4	be	s32			N1.tsv	3
-member	audio_options_t	layout_height	0x19E	156	4	1	4	be	s32			N1.tsv	2
-member	audio_options_t	layout_value_x	0x1A2	160	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	blit	0x176	120	4	1	4	be	ptr	Blit		heap_types.spec	20
+member	audio_options_t	boxes_created	0x17A	128	1	1	1	be	s8			N3a.tsv	3
+member	audio_options_t	selected_row	0x17E	132	4	1	4	be	s32			N3a.tsv	12
+member	audio_options_t	leave_state	0x182	136	4	1	4	be	s32			N1.tsv	3
+member	audio_options_t	song	0x186	140	4	1	4	be	s32			N3a.tsv	17
+member	audio_options_t	current_song	0x18A	144	4	1	4	be	s32			N3a.tsv	1
+member	audio_options_t	title_box	0x18E	148	4	1	4	be	s32			N3a.tsv	4
+member	audio_options_t	controller_flag	0x192	152	1	1	1	be	s8			N3a.tsv	5
+member	audio_options_t	layout_x	0x196	156	4	1	4	be	s32			N1.tsv	4
+member	audio_options_t	layout_width	0x19A	160	4	1	4	be	s32			N1.tsv	3
+member	audio_options_t	layout_height	0x19E	164	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	layout_value_x	0x1A2	168	4	1	4	be	s32			N1.tsv	2
 member	finish_cam_t	circle_clock	0x0	0	4	1	4	be	f32			N2.tsv	5
 member	finished_t	controller	0x0	0	1	1	1	be	s8			decomp struct field C97Input.controller (port generator comment)	8
 member	unk_801106A0_t	unk_0	0x0	0	4	1	4	be	f32				1
@@ -14236,9 +14170,9 @@ member	Route	points	0x4	4	4	1	4	be	u32			decomp struct field .points (port gener
 member	fixed_camera_pos_t	x	0x0	0	4	1	4	be	f32			N4b.tsv	28
 member	fixed_camera_pos_t	y	0x4	4	4	1	4	be	f32			N4b.tsv	19
 member	fixed_camera_pos_t	z	0x8	8	4	1	4	be	f32			heap_types.spec	20
-member	arr_8012E690_t	x	0x0	0	4	1	4	be	s32			decomp struct field V3.x (port generator comment)	18
+member	arr_8012E690_t	x	0x0	0	4	1	4	be	f32			heap_types.spec	20
 member	arr_8012E690_t	y	0x4	4	4	1	4	be	f32			decomp struct field V3.y (port generator comment)	14
-member	arr_8012E690_t	z	0x8	8	4	1	4	be	u32			decomp struct field V3.z (port generator comment)	27
+member	arr_8012E690_t	z	0x8	8	4	1	4	be	f32			heap_types.spec	20
 member	ghost_8012E6F8_t	slot_table	0x0	0	4	1	4	be	ptr	GhostSlotTable		N3.tsv	7
 member	ghost_8012E6F8_t	unk_2c	0xAB2C	8	4	1	4	be	u32			rec H5	3
 member	ghost_8012E6F8_t	base	0xABF8	12	4	1	4	be	u32			rec H5	13
@@ -14450,7 +14384,6 @@ member	track_res_slots_t	id_0	0x0	0	4	1	4	be	s32			N2.tsv	3
 member	track_res_slots_t	id_8	0x8	4	4	1	4	be	s32			N2.tsv	4
 member	track_res_slots_t	id_10	0x10	8	4	1	4	be	s32			N2.tsv	4
 member	race_state_t	local_finished_all_laps	0x0	0	4	1	4	be	s32			N2.tsv	5
-member	race_state_t	level_object_list	0xC8	4	4	1	4	be	u32			N2.tsv	5
 member	new_aux_t	flag	0x0	0	1	1	1	be	s8			N3.tsv	9
 member	slots_80143F54_s1_t	player	0x0	0	1	1	1	be	s8			N3.tsv	12
 member	unk_80143F58_t	cmp	0x0	0	4	1	4	be	u32			rec H5	13
@@ -20516,6 +20449,23 @@ member	Target	soundPos	0x38	48	4	3	4	be	f32			heap_types.spec	20
 member	Target	state	0x5A	60	2	1	2	be	s16			heap_types.spec	20
 member	Target	slot	0x5C	62	1	1	1	be	s8			heap_types.spec	20
 member	Target	data	0x6C	64	4	1	4	be	ptr	TargetData		heap_types.spec	20
+member	CamHold	time	0x0	0	4	1	4	be	f32			heap_types.spec	20
+member	LevelObject	next	0x0	0	4	1	4	be	ptr	LevelObject		heap_types.spec	20
+member	LevelObject	data	0x4	8	1	108	1	be	u8			heap_types.spec	20
+member	LevelObjPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	LevelObjPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	LevelObjPool	size	0x8	8	4	1	4	be	s32			heap_types.spec	20
+member	LevelObjPool	mem	0xC	16	4	1	4	be	ptr	LevelObject		heap_types.spec	20
+member	LevelObjPool	active	0x10	24	4	1	4	be	ptr	LevelObject		heap_types.spec	20
+member	LevelObjPool	free	0x14	32	4	1	4	be	ptr	LevelObject		heap_types.spec	20
+member	BadWordTable	word	0x0	0	4	22	4	be	ptr			heap_types.spec	20
+member	SmallPoolMem	link	0x0	0	4	15	8	be	ptr			heap_types.spec	20
+member	SmallPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	SmallPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	SmallPool	size	0x8	8	4	1	4	be	s32			heap_types.spec	20
+member	SmallPool	mem	0xC	16	4	1	4	be	ptr	SmallPoolMem		heap_types.spec	20
+member	SmallPool	active	0x10	24	4	1	4	be	ptr			heap_types.spec	20
+member	SmallPool	free	0x14	32	4	1	4	be	ptr			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -22219,26 +22169,6 @@ member	unk_80120288_t	unk_30	0x30	30	1	13	1	be	u8			access trace	871
 member	unk_80120288_t	unk_40	0x40	43	1	14	1	be	u8			access trace	182
 member	unk_80120288_t	unk_50	0x50	57	1	14	1	be	u8			access trace	182
 member	unk_80120288_t	unk_60	0x60	71	1	15	1	be	u8			access trace	4800
-member	unk_80120679_t	unk_0	0x0	0	1	1	1	be	u8			access trace	8
-member	unk_80120679_t	unk_7	0x7	1	1	1	1	be	u8			access trace	16
-member	unk_80120679_t	unk_8	0x8	2	1	1	1	be	u8			access trace	8
-member	unk_80120679_t	unk_13	0x13	3	1	4	8	be	u8			access trace	28
-member	unk_80120679_t	unk_2F	0x2F	7	1	1	1	be	u8			access trace	7
-member	unk_80120679_t	unk_37	0x37	8	1	1	1	be	u8			access trace	11
-member	unk_80120679_t	unk_38	0x38	9	1	1	1	be	u8			access trace	4
-member	unk_80120679_t	unk_3B	0x3B	10	1	1	1	be	u8			access trace	7
-member	unk_80120679_t	unk_43	0x43	11	1	1	1	be	u8			access trace	11
-member	unk_80120679_t	unk_44	0x44	12	1	1	1	be	u8			access trace	4
-member	unk_80120679_t	unk_4B	0x4B	13	1	3	8	be	u8			access trace	25
-member	unk_80120679_t	unk_5C	0x5C	16	1	1	1	be	u8			access trace	4
-member	unk_80120679_t	unk_63	0x63	17	1	4	8	be	u8			access trace	28
-member	unk_80120679_t	unk_7F	0x7F	21	1	1	1	be	u8			access trace	11
-member	unk_80120679_t	unk_80	0x80	22	1	1	1	be	u8			access trace	4
-member	unk_80120679_t	unk_87	0x87	23	1	1	1	be	u8			access trace	7
-member	unk_80120679_t	unk_8F	0x8F	24	1	1	1	be	u8			access trace	11
-member	unk_80120679_t	unk_90	0x90	25	1	1	1	be	u8			access trace	4
-member	unk_80120679_t	unk_97	0x97	26	1	1	1	be	u8			access trace	7
-member	unk_80120679_t	unk_9F	0x9F	27	1	1	1	be	u8			access trace	3
 member	unk_80120E94_t	unk_0	0x0	0	2	1	2	be	s16			access trace	34616
 member	unk_80120E94_t	unk_2	0x2	2	2	1	2	be	s16			access trace	17306
 member	unk_80120E94_t	unk_8	0x8	4	2	1	2	be	s16			access trace	725
@@ -24225,99 +24155,6 @@ member	unk_8014D196_t	unk_3C	0x3C	3	1	1	1	be	s8			access trace	12
 member	unk_8014D196_t	unk_3D	0x3D	4	1	1	1	be	s8			access trace	12
 member	unk_8014D24A_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014D24A_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
-member	unk_8014D590_t	unk_0	0x0	0	4	1	4	be	u32			access trace	446
-member	unk_8014D590_t	unk_4	0x4	4	1	1	1	be	u8			access trace	65420
-member	unk_8014D590_t	unk_8	0x8	8	4	1	4	be	s32			access trace	441
-member	unk_8014D590_t	unk_C	0xC	12	4	1	4	be	s32		unk_E:s16@0,raw_D:u8@2,raw_C:u8@3	access trace	40
-member	unk_8014D590_t	unk_10	0x10	16	2	1	2	be	s16			access trace	18464
-member	unk_8014D590_t	unk_14	0x14	20	4	15	4	be	f32			access trace	784392
-member	unk_8014D590_t	unk_50	0x50	80	2	1	2	be	s16			access trace	19
-member	unk_8014D590_t	unk_54	0x54	84	4	1	4	be	f32			access trace	18021
-member	unk_8014D590_t	unk_58	0x58	88	2	1	2	be	s16			access trace	40
-member	unk_8014D590_t	unk_5A	0x5A	90	2	1	2	be	s16			access trace	19
-member	unk_8014D590_t	unk_5C	0x5C	92	1	1	1	be	s8			access trace	19
-member	unk_8014D590_t	unk_60	0x60	96	4	1	4	be	u32		unk_60_s32:s32	access trace	450
-member	unk_8014D590_t	unk_64	0x64	100	1	1	1	be	s8		unk_64_u8:u8	access trace	431
-member	unk_8014D590_t	unk_65	0x65	101	1	1	1	be	s8			access trace	20
-member	unk_8014D590_t	unk_68	0x68	104	4	1	4	be	f32			access trace	19
-member	unk_8014D590_t	unk_6C	0x6C	108	4	1	4	be	u32			access trace	29407
-member	unk_8014D590_t	unk_70	0x70	112	4	1	4	be	u32			access trace	463
-member	unk_8014D590_t	unk_74	0x74	116	1	1	1	be	u8			access trace	64129
-member	unk_8014D590_t	unk_78	0x78	120	4	1	4	be	s32			access trace	458
-member	unk_8014D590_t	unk_7C	0x7C	124	4	1	4	be	s32		unk_7E:s16@0,raw_7D:u8@2,raw_7C:u8@3	access trace	40
-member	unk_8014D590_t	unk_80	0x80	128	2	1	2	be	s16			access trace	17808
-member	unk_8014D590_t	unk_84	0x84	132	4	3	4	be	f32			access trace	163464
-member	unk_8014D709_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014D709_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014D765_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014D765_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014D7C1_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014D7C1_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014D8C6_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
-member	unk_8014D8C6_t	unk_18	0x18	2	2	1	2	be	u16			access trace	1
-member	unk_8014D946_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
-member	unk_8014D946_t	unk_8	0x8	2	2	1	2	be	u16			access trace	1
-member	unk_8014D946_t	unk_C	0xC	4	2	1	2	be	u16			access trace	1
-member	unk_8014D99E_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
-member	unk_8014D99E_t	unk_15	0x15	2	1	1	1	be	u8			access trace	1
-member	unk_8014D99E_t	unk_3C	0x3C	4	2	1	2	be	s16			access trace	15
-member	unk_8014DD98_t	unk_0	0x0	0	4	10	4	be	f32			access trace	260625
-member	unk_8014DD98_t	unk_28	0x28	40	2	1	2	be	s16			access trace	15
-member	unk_8014DD98_t	unk_2C	0x2C	44	4	1	4	be	f32			access trace	15927
-member	unk_8014DD98_t	unk_30	0x30	48	2	1	2	be	s16			access trace	30
-member	unk_8014DD98_t	unk_32	0x32	50	2	1	2	be	s16			access trace	15
-member	unk_8014DD98_t	unk_34	0x34	52	1	1	1	be	s8			access trace	15
-member	unk_8014DD98_t	unk_38	0x38	56	4	1	4	be	u32		unk_38_s32:s32	access trace	443
-member	unk_8014DD98_t	unk_3C	0x3C	60	1	1	1	be	s8		unk_3C_u8:u8	access trace	428
-member	unk_8014DD98_t	unk_3D	0x3D	61	1	1	1	be	s8			access trace	439
-member	unk_8014DD98_t	unk_40	0x40	64	4	1	4	be	f32			access trace	15
-member	unk_8014DD98_t	unk_44	0x44	68	4	1	4	be	u32			access trace	67760
-member	unk_8014DD98_t	unk_48	0x48	72	4	1	4	be	u32			access trace	740
-member	unk_8014DD98_t	unk_4C	0x4C	76	1	1	1	be	u8			access trace	24439
-member	unk_8014DD98_t	unk_50	0x50	80	4	1	4	be	s32			access trace	662
-member	unk_8014DD98_t	unk_54	0x54	84	4	1	4	be	s32			access trace	46
-member	unk_8014DD98_t	unk_58	0x58	88	2	1	2	be	s16			access trace	12138
-member	unk_8014DD98_t	unk_5C	0x5C	92	4	13	4	be	f32			access trace	501793
-member	unk_8014DF6D_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014DF6D_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014DFC9_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014DFC9_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014E025_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014E025_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014E025_t	unk_D	0xD	4	2	1	2	be	u16			access trace	1
-member	unk_8014E1A6_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
-member	unk_8014E1A6_t	unk_15	0x15	2	1	1	1	be	u8			access trace	1
-member	unk_8014E5A0_t	unk_0	0x0	0	2	1	2	be	s16			access trace	13
-member	unk_8014E5A0_t	unk_4	0x4	4	4	1	4	be	f32			access trace	13
-member	unk_8014E5A0_t	unk_8	0x8	8	2	1	2	be	s16			access trace	26
-member	unk_8014E5A0_t	unk_A	0xA	10	2	1	2	be	s16			access trace	13
-member	unk_8014E5A0_t	unk_C	0xC	12	1	1	1	be	s8			access trace	13
-member	unk_8014E5A0_t	unk_10	0x10	16	4	1	4	be	u32		unk_10_s32:s32	access trace	18529
-member	unk_8014E5A0_t	unk_14	0x14	20	1	1	1	be	s8		unk_14_u8:u8	access trace	18514
-member	unk_8014E5A0_t	unk_15	0x15	21	1	1	1	be	s8			access trace	18096
-member	unk_8014E5A0_t	unk_18	0x18	24	4	1	4	be	f32			access trace	13
-member	unk_8014E5A0_t	unk_1C	0x1C	28	4	1	4	be	u32			access trace	37086
-member	unk_8014E5A0_t	unk_20	0x20	32	4	1	4	be	u32			access trace	848
-member	unk_8014E5A0_t	unk_24	0x24	36	1	1	1	be	u8			access trace	789
-member	unk_8014E5A0_t	unk_28	0x28	40	4	1	4	be	s32			access trace	60
-member	unk_8014E5A0_t	unk_2C	0x2C	44	4	1	4	be	s32			access trace	48
-member	unk_8014E5A0_t	unk_30	0x30	48	2	1	2	be	s16			access trace	36
-member	unk_8014E5A0_t	unk_34	0x34	52	4	15	4	be	f32			access trace	215349
-member	unk_8014E5A0_t	unk_70	0x70	112	2	1	2	be	s16			access trace	12
-member	unk_8014E5A0_t	unk_74	0x74	116	4	1	4	be	f32			access trace	12
-member	unk_8014E5A0_t	unk_78	0x78	120	2	1	2	be	s16			access trace	24
-member	unk_8014E5A0_t	unk_7A	0x7A	122	2	1	2	be	s16			access trace	12
-member	unk_8014E5A0_t	unk_7C	0x7C	124	1	1	1	be	s8			access trace	12
-member	unk_8014E5A0_t	unk_80	0x80	128	4	1	4	be	s32		unk_80_u32:u32	access trace	16
-member	unk_8014E5A0_t	unk_84	0x84	132	1	1	1	be	s8		unk_84_u8:u8	access trace	16
-member	unk_8014E5A0_t	unk_85	0x85	133	1	1	1	be	s8			access trace	24
-member	unk_8014E5A0_t	unk_88	0x88	136	4	1	4	be	f32			access trace	12
-member	unk_8014E5A0_t	unk_8C	0x8C	140	4	1	4	be	u32			access trace	18118
-member	unk_8014E719_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014E719_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014E82D_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_8014E82D_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_8014E82D_t	unk_D	0xD	4	2	1	2	be	u16			access trace	1
 member	unk_80150EFC_t	unk_0	0x0	0	1	1	1	be	s8			access trace	114
 member	unk_80150EFC_t	unk_1C	0x1C	4	4	8	4	be	u32			access trace	302293
 member	unk_80150FDE_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
@@ -24374,8 +24211,6 @@ member	unk_80151578_t	unk_EC	0xEC	72	4	1	4	be	u32			access trace	23
 member	unk_80151578_t	unk_F4	0xF4	76	4	1	4	be	u32			access trace	23
 member	unk_80151578_t	unk_106	0x106	80	2	1	2	be	u16			access trace	1
 member	unk_80151578_t	unk_108	0x108	84	4	1	4	be	u32			access trace	23
-member	unk_80151ABC_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
-member	unk_80151ABC_t	unk_2	0x2	2	1	1	1	be	u8			access trace	1
 member	unk_80151CF2_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
 member	unk_80151CF2_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
 member	unk_80151D3E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51

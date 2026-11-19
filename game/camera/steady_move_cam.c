@@ -5,222 +5,239 @@
  * moving the camera smoothly behind it. The camera vector at 0x801526A8[view]
  * is also written here.
  *
+ * Native: the car is a CarData (view slot, camera mode, matrix, position), the per-view state is the members of arr_8012E690 (the point the
+ * camera moves from), arr_8012E6C8 (phase), arr_8012E6E8 (time in the phase) and arr_801108C8 (phase lengths); the vectors the original kept
+ * in its frame are locals. The profile of the car's player is the typed chain of profile_types.h, a parameter (the thunk builds it from
+ * the player's handle word, as player_coin_count's does). The camera offset behind the car is the private copy of update_rear_camera that
+ * DeathCam and UpdateCarObj hold too (ROM 0x800E92C8, 788 bytes); the callees are the native functions, called directly.
+ *
  * ROM: 0x800E95DC (1684 bytes)
+ *
+ * dc-direct: 0x800E8D50=camera/cam_view_follow.c, 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CFDEC=math/interpolate.c, 0x800E9234=camera/init_view3.c, 0x800CDE38=save/profile_view_get.c
  */
+#include <math.h>
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef steady_move_cam          /* rom_calls.h: the registry call of this function */
+#undef cam_view_follow          /* the converted functions, called directly */
+#undef LookInDir
+#undef init_view3
+#undef profile_view_get
+#undef mat3_mul_vec3
+#undef vec3_mul_mat3
+#undef interpolate
 
-static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
-void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs);
+void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
+void init_view3(CarData *gc);
+u8 pp_profile_view_get(const ProfileOwner *owner);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
+void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
 
-static /* update_rear_camera @ 0x800E92C8 */
-void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
+/* update_rear_camera @ 0x800E92C8 (a private copy of the camera files): the rear offset `camoff` of the car's view: at rest (speed below 100) the fixed
+ * offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for speeds under 100; it also sets
+ * the view's rear-view blend. */
+static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
 {
-    PP_FRAME(_fp, 80);
-    {
-        f32 A;
-        f32 a;
-        f32 B;
-        f32 b;
-        f32 fact;
-        f32 magvel;
-        s16 fixed_cam;
-        s16 flag;
-        s32 pl;
-        pl = pp_ld_s8(car + 860 /*Cr.player*/);
-        if (pp_ld_s8(car + 861 /*Cr.mode*/) == 8)
-            magvel = (f32)0;
-        else
-            magvel = sqrtf(pp_ld_f32(car + 20 /*Cr.vx*/) * pp_ld_f32(car + 20 /*Cr.vx*/) + pp_ld_f32(car + 28 /*Cr.vz*/) * pp_ld_f32(car + 28 /*Cr.vz*/));
-        if (magvel <= 1.0e2f)
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, 0.0f);
-                pp_st_f32(_fp + 0 + 1 * 4u, AB);
-                pp_st_f32(_fp + 0 + 2 * 4u, -ab);
-                if (pp_ld_s8(car + 861 /*Cr.mode*/) == 8)
-                    {
-                        pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                        pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                        pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                    }
-                else
-                    vec3_mul_mat3(_fp + 0, _fp + 24, car + 44 /*Cr.m*/);
-                pp_st_f32(_fp + 24 + 1 * 4u, fabsf(pp_ld_f32(_fp + 24 + 1 * 4u)));
-            }
-        if (magvel > (f32)1)
-            {
-                if (pp_ld_s8(car + 861 /*Cr.mode*/) == 4)
-                    {
-                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(car + 172 /*Cr.f_ac*/));
-                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(car + 168 /*Cr.f_a8*/));
-                        pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-                        vec3_mul_mat3(_fp + 0, _fp + 12, car + 44 /*Cr.m*/);
-                        pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 12 + 0 * 4u));
-                        pp_st_f32(_fp + 12 + 2 * 4u, -pp_ld_f32(_fp + 12 + 2 * 4u));
-                    }
-                else
-                    {
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(car + 20 /*Cr.vx*/));
-                        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(car + 24 /*Cr.vy*/));
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(car + 28 /*Cr.vz*/));
-                        if (ab < (f32)0)
-                            pp_st_f32(_fp + 12 + 1 * 4u, -pp_ld_f32(_fp + 12 + 1 * 4u));
-                        mat3_mul_vec3(_fp + 12, _fp + 0, car + 44 /*Cr.m*/);
-                        pp_st_f32(_fp + 0 + 2 * 4u, fabsf(pp_ld_f32(_fp + 0 + 2 * 4u)));
-                        vec3_mul_mat3(_fp + 0, _fp + 12, car + 44 /*Cr.m*/);
-                        pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 12 + 0 * 4u));
-                        pp_st_f32(_fp + 12 + 2 * 4u, -pp_ld_f32(_fp + 12 + 2 * 4u));
-                    }
-                fact = ab / magvel;
-                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) * fact);
-                pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u) * fact);
-                pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) * fact);
-                a = pp_ld_f32(_fp + 12 + 1 * 4u);
-                b = sqrtf(pp_ld_f32(_fp + 12 + 0 * 4u) * pp_ld_f32(_fp + 12 + 0 * 4u) + pp_ld_f32(_fp + 12 + 2 * 4u) * pp_ld_f32(_fp + 12 + 2 * 4u));
-                if (b > 0.001f)
-                    {
-                        A = (-a * AB) / ab;
-                        fact = (b - A) / b;
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) * fact);
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) * fact);
-                    }
-                B = (b * AB) / ab;
-                pp_st_f32(_fp + 12 + 1 * 4u, fabsf(B - pp_ld_f32(_fp + 12 + 1 * 4u)));
-                if (magvel < 1.0e2f)
-                    interpolate(_fp + 24, _fp + 12, 3, (f32)1, 1.0e2f, magvel, _fp + 12);
-            }
-        else
-            {
-                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u));
-                pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u));
-                pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u));
-            }
-        if (pp_ld_s8(car + 861 /*Cr.mode*/) == 8)
-            ST(rear_view_blend, pl, blend, 0.0f);
-        else
-            if (pp_ld_s8(car + 861 /*Cr.mode*/) == 4)
-                ST(rear_view_blend, pl, blend, 1.0f - magvel / 1.0e2f);
-            else
-                if (magvel < 1.0e2f)
-                    ST(rear_view_blend, pl, blend, 1.0f - magvel * 0.01f);
-                else
-                    ST(rear_view_blend, pl, blend, 0.0f);
-        pp_st_f32(camoff + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-        pp_st_f32(camoff + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u));
-        pp_st_f32(camoff + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u));
+    f32 u[3];
+    f32 v[3];
+    f32 w[3] = { 0.0f, 0.0f, 0.0f };
+    f32 A;
+    f32 a;
+    f32 B;
+    f32 b;
+    f32 fact;
+    f32 magvel;
+    s32 pl = car->slot_35C;
+
+    if (car->render_state == 8)
+        magvel = (f32)0;
+    else
+        magvel = sqrtf(car->dir_14[0] * car->dir_14[0] + car->dir_14[2] * car->dir_14[2]);
+    if (magvel <= 1.0e2f) {
+        u[0] = 0.0f;
+        u[1] = AB;
+        u[2] = -ab;
+        if (car->render_state == 8) {
+            w[0] = u[0];
+            w[1] = u[1];
+            w[2] = u[2];
+        } else {
+            vec3_mul_mat3(u, w, car->matrix);
+        }
+        w[1] = fabsf(w[1]);
     }
+    if (magvel > (f32)1) {
+        if (car->render_state == 4) {
+            u[0] = car->V_A4[2];
+            u[1] = car->V_A4[1];
+            u[2] = 0.0f;
+            vec3_mul_mat3(u, v, car->matrix);
+            v[0] = -v[0];
+            v[2] = -v[2];
+        } else {
+            v[0] = car->dir_14[0];
+            v[1] = car->dir_14[1];
+            v[2] = car->dir_14[2];
+            if (ab < (f32)0)
+                v[1] = -v[1];
+            mat3_mul_vec3(v, u, car->matrix);
+            u[2] = fabsf(u[2]);
+            vec3_mul_mat3(u, v, car->matrix);
+            v[0] = -v[0];
+            v[2] = -v[2];
+        }
+        fact = ab / magvel;
+        v[0] = v[0] * fact;
+        v[1] = v[1] * fact;
+        v[2] = v[2] * fact;
+        a = v[1];
+        b = sqrtf(v[0] * v[0] + v[2] * v[2]);
+        if (b > 0.001f) {
+            A = (-a * AB) / ab;
+            fact = (b - A) / b;
+            v[0] = v[0] * fact;
+            v[2] = v[2] * fact;
+        }
+        B = (b * AB) / ab;
+        v[1] = fabsf(B - v[1]);
+        if (magvel < 1.0e2f)
+            interpolate(w, v, 3, (f32)1, 1.0e2f, magvel, v);
+    } else {
+        v[0] = w[0];
+        v[1] = w[1];
+        v[2] = w[2];
+    }
+    if (car->render_state == 8)
+        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+    else if (car->render_state == 4)
+        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 1.0e2f;
+    else if (magvel < 1.0e2f)
+        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
+    else
+        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+    camoff[0] = v[0];
+    camoff[1] = v[1];
+    camoff[2] = v[2];
 }
 
-/* steady_move_cam @ 0x800E95DC */
-void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs)
+/* steady_move_cam @ 0x800E95DC: `pos` is the view's camera position (the Initialize mode, 0, takes the start point in it and leaves it as the
+ * offset from the car), `uvs` the car's orientation for cam_view_follow. Phases: 0 and 1 move the camera from `from` toward the point behind the
+ * car (phase 0) or toward the rear offset (phase 1) over the time arr_801108C8[phase]; 2 hands the view back to the profile's view mode. */
+void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner)
 {
-    PP_FRAME(_fp, 72);
-    {
-        s32 pl;
-        pl = pp_ld_s8(car + 860 /*Cr.player*/);
-        if (mode == 0)
-            {
-                pp_st_f32(0x8012E690u + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(pos + 0 * 4u));
-                ST(arr_8012E690, pl, y, pp_ld_f32(pos + 1 * 4u));
-                pp_st_f32(0x8012E690u + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(pos + 2 * 4u));
-                pp_st_f32(0x80150B70u + (u32)pl * 152u + 132 /*Fx.v84*/ + 0 * 4u, pp_ld_f32(pos + 0 * 4u));
-                ST(views, pl, v84[1], pp_ld_f32(pos + 1 * 4u));
-                ST(views, pl, v84[2], pp_ld_f32(pos + 2 * 4u));
-                pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(car + 8 /*Cr.pos*/ + 0 * 4u));
-                pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(car + 8 /*Cr.pos*/ + 1 * 4u));
-                pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(car + 8 /*Cr.pos*/ + 2 * 4u));
-                pp_st_f32(pos + 0 * 4u, pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u));
-                pp_st_f32(pos + 1 * 4u, pp_ld_f32(pos + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
-                pp_st_f32(pos + 2 * 4u, pp_ld_f32(pos + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
-                LookInDir(pos, 0x80150B70u + (u32)pl * 152u + 96 /*Fx.n60*/);
-                pp_st_s16(0x8012E6C8u + (u32)pl * 2u, 0);
-                pp_st_f32(0x8012E6E8u + (u32)pl * 4u, 0.0f);
-                return;
+    s32 pl = car->slot_35C;
+    f32 step[3];            /* the vector of the frame's table slot of this player: where the camera is still to go */
+    f32 aim[3];
+    f32 rel[3];
+    f32 camoff[3];
+    s32 i;
+
+    if (mode == 0) {
+        NAT_AT(arr_8012E690, pl).x = pos[0];
+        NAT_AT(arr_8012E690, pl).y = pos[1];
+        NAT_AT(arr_8012E690, pl).z = pos[2];
+        for (i = 0; i < 3; i++)
+            NAT_AT(views, pl).v84_84[i] = pos[i];
+        for (i = 0; i < 3; i++)
+            pos[i] = pos[i] - car->pos[i];
+        LookInDir(pos, (f32 (*)[3])NAT_AT(views, pl).right);
+        NAT_AT(arr_8012E6C8, pl) = 0;
+        NAT_AT(arr_8012E6E8, pl) = 0.0f;
+        return;
+    }
+    switch (NAT_AT(arr_8012E6C8, pl)) {
+    case 0:
+        /* the offset the call computes is not used in this phase: its effect is the rear-view blend */
+        rear_camera_offset(car, NAT_AT(chase_cam_801526F8, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
+        aim[0] = car->pos[0] - car->matrix[6] * 4.0e1f;
+        aim[1] = car->pos[1] + 5.0f;
+        aim[2] = car->pos[2] - car->matrix[8] * 4.0e1f;
+        step[0] = aim[0] - NAT_AT(arr_8012E690, pl).x;
+        step[1] = aim[1] - NAT_AT(arr_8012E690, pl).y;
+        step[2] = aim[2] - NAT_AT(arr_8012E690, pl).z;
+        step[0] = step[0] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        step[1] = step[1] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        step[2] = step[2] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        break;
+    case 1:
+        rear_camera_offset(car, NAT_AT(chase_cam_801526F8, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
+        aim[0] = pos[0] + camoff[0];
+        aim[1] = pos[1] + camoff[1];
+        aim[2] = pos[2] + camoff[2];
+        step[0] = aim[0] - NAT_AT(arr_8012E690, pl).x;
+        step[1] = aim[1] - NAT_AT(arr_8012E690, pl).y;
+        step[2] = aim[2] - NAT_AT(arr_8012E690, pl).z;
+        step[0] = step[0] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        step[1] = step[1] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        step[2] = step[2] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        break;
+    case 2:
+        init_view3(car);
+        if (!(gstate & 8)) {
+            s32 v;
+
+            if (owner != NULL && owner->object != NULL && owner->object->resource != NULL)
+                v = (u8)pp_profile_view_get(owner);
+            else
+                v = 2;
+            car->render_state = (s8)v;
+            car->saved_render_state = (s8)v;
+            if (car->render_state == 1) {
+                NAT_AT(vec, car->slot_35C).x = (f32)0;
+                NAT_AT(vec, car->slot_35C).y = (f32)0;
+                NAT_AT(vec, car->slot_35C).z = (f32)0;
             }
-        switch ((s32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u))
-            {
-                case 0:
-                    pp_update_rear_camera(car, LD(chase_cam, pl, offset_axis_scale), pp_ld_f32(0x801526E0u + (u32)pl * 4u), _fp + 48);
-                pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(pos + 0 * 4u) + pp_ld_f32(_fp + 48 + 0 * 4u));
-                pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(pos + 1 * 4u) + pp_ld_f32(_fp + 48 + 1 * 4u));
-                pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(pos + 2 * 4u) + pp_ld_f32(_fp + 48 + 2 * 4u));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(_fp + 48 + 0 * 4u) - pp_ld_f32(0x8012E690u + (u32)pl * 12u + 0 /*V3.x*/));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/, pp_ld_f32(_fp + 48 + 1 * 4u) - LD(arr_8012E690, pl, y));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(_fp + 48 + 2 * 4u) - pp_ld_f32(0x8012E690u + (u32)pl * 12u + 8 /*V3.z*/));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/) * ((0.1f * pp_ld_f32(0x8012E6E8u + (u32)pl * 4u)) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/) * ((0.1f * pp_ld_f32(0x8012E6E8u + (u32)pl * 4u)) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/) * ((0.1f * pp_ld_f32(0x8012E6E8u + (u32)pl * 4u)) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                pp_st_f32(_fp + 60 + 0 * 4u, pp_ld_f32(car + 8 /*Cr.pos*/ + 0 * 4u) - pp_ld_f32(car + 44 /*Cr.m*/ + 6 * 4u) * 4.0e1f);
-                pp_st_f32(_fp + 60 + 1 * 4u, pp_ld_f32(car + 8 /*Cr.pos*/ + 1 * 4u) + 5.0f);
-                pp_st_f32(_fp + 60 + 2 * 4u, pp_ld_f32(car + 8 /*Cr.pos*/ + 2 * 4u) - pp_ld_f32(car + 44 /*Cr.m*/ + 8 * 4u) * 4.0e1f);
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(_fp + 60 + 0 * 4u) - pp_ld_f32(0x8012E690u + (u32)pl * 12u + 0 /*V3.x*/));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/, pp_ld_f32(_fp + 60 + 1 * 4u) - LD(arr_8012E690, pl, y));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(_fp + 60 + 2 * 4u) - pp_ld_f32(0x8012E690u + (u32)pl * 12u + 8 /*V3.z*/));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/) * (pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/) * (pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/) * (pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                break;
-                case 1:
-                    pp_update_rear_camera(car, LD(chase_cam, pl, offset_axis_scale), pp_ld_f32(0x801526E0u + (u32)pl * 4u), _fp + 48);
-                pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(pos + 0 * 4u) + pp_ld_f32(_fp + 48 + 0 * 4u));
-                pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(pos + 1 * 4u) + pp_ld_f32(_fp + 48 + 1 * 4u));
-                pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(pos + 2 * 4u) + pp_ld_f32(_fp + 48 + 2 * 4u));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(_fp + 48 + 0 * 4u) - pp_ld_f32(0x8012E690u + (u32)pl * 12u + 0 /*V3.x*/));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/, pp_ld_f32(_fp + 48 + 1 * 4u) - LD(arr_8012E690, pl, y));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(_fp + 48 + 2 * 4u) - pp_ld_f32(0x8012E690u + (u32)pl * 12u + 8 /*V3.z*/));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/) * (pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/) * (pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                pp_st_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/) * (pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
-                break;
-                case 2:
-                    init_view3(car);
-                if (!(pp_ld_s32(0x801174B4u) & 8))
-                    {
-                        s32 v;
-                        if (pp_ld_s32(pp_ld_u32(pp_ld_u32(pp_ld_u32(car + 896 /*Cr.q*/) + 72 /*Q.h*/) + 0 * 4u) + 44 /*HN.f2c*/) != 0)
-                            v = (u8)profile_view_get(pp_ld_u32(pp_ld_u32(car + 896 /*Cr.q*/) + 72 /*Q.h*/));
-                        else
-                            v = 2;
-                        pp_st_s8(car + 861 /*Cr.mode*/, (s8)v);
-                        pp_st_s8(car + 862 /*Cr.mode2*/, (s8)v);
-                        if (pp_ld_s8(car + 861 /*Cr.mode*/) == 1)
-                            {
-                                ST(vec, pp_ld_s8(car + 860 /*Cr.player*/), x, (f32)0);
-                                ST(vec, pp_ld_s8(car + 860 /*Cr.player*/), y, (f32)0);
-                                ST(vec, pp_ld_s8(car + 860 /*Cr.player*/), z, (f32)0);
-                            }
-                    }
-                break;
-            }
-        if (pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) == 0 || pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) == 1)
-            {
-                pp_st_f32(_fp + 60 + 0 * 4u, pp_ld_f32(0x8012E690u + (u32)pl * 12u + 0 /*V3.x*/) + pp_ld_f32(_fp + 0 + (u32)pl * 12u + 0 /*V3.x*/));
-                pp_st_f32(_fp + 60 + 1 * 4u, LD(arr_8012E690, pl, y) + pp_ld_f32(_fp + 0 + (u32)pl * 12u + 4 /*V3.y*/));
-                pp_st_f32(_fp + 60 + 2 * 4u, pp_ld_f32(0x8012E690u + (u32)pl * 12u + 8 /*V3.z*/) + pp_ld_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/));
-                pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 60 + 0 * 4u) - pp_ld_f32(pos + 0 * 4u));
-                pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 60 + 1 * 4u) - pp_ld_f32(pos + 1 * 4u));
-                pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 60 + 2 * 4u) - pp_ld_f32(pos + 2 * 4u));
-                ST(rear_view_blend, pl, blend, (f32)0);
-                cam_view_follow(car, (s32)pos, uvs, _fp + 48);
-                ST(views, pl, v84[1], LD(views, pl, v84[1]) + 4.0f);
-                pp_st_f32(0x8012E6E8u + (u32)pl * 4u, pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) + LD(tick_dt));
-                if (pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u) <= pp_ld_f32(0x8012E6E8u + (u32)pl * 4u))
-                    {
-                        pp_st_s16(0x8012E6C8u + (u32)pl * 2u, (s16)(pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) + 1));
-                        pp_st_f32(0x8012E6E8u + (u32)pl * 4u, 0.0f);
-                        pp_st_f32(0x8012E690u + (u32)pl * 12u + 0 /*V3.x*/, pp_ld_f32(0x80150B70u + (u32)pl * 152u + 132 /*Fx.v84*/ + 0 * 4u));
-                        ST(arr_8012E690, pl, y, LD(views, pl, v84[1]));
-                        pp_st_f32(0x8012E690u + (u32)pl * 12u + 8 /*V3.z*/, LD(views, pl, v84[2]));
-                    }
-            }
+        }
+        break;
+    default:
+        break;
+    }
+    if (NAT_AT(arr_8012E6C8, pl) == 0 || NAT_AT(arr_8012E6C8, pl) == 1) {
+        aim[0] = NAT_AT(arr_8012E690, pl).x + step[0];
+        aim[1] = NAT_AT(arr_8012E690, pl).y + step[1];
+        aim[2] = NAT_AT(arr_8012E690, pl).z + step[2];
+        rel[0] = aim[0] - pos[0];
+        rel[1] = aim[1] - pos[1];
+        rel[2] = aim[2] - pos[2];
+        NAT_AT(rear_view_blend, pl).blend = (f32)0;
+        cam_view_follow(car, pos, uvs, rel);
+        NAT_AT(views, pl).v84_84[1] = NAT_AT(views, pl).v84_84[1] + 4.0f;
+        NAT_AT(arr_8012E6E8, pl) = NAT_AT(arr_8012E6E8, pl) + tick_dt;
+        if (NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)) <= NAT_AT(arr_8012E6E8, pl)) {
+            NAT_AT(arr_8012E6C8, pl) = (s16)(NAT_AT(arr_8012E6C8, pl) + 1);
+            NAT_AT(arr_8012E6E8, pl) = 0.0f;
+            NAT_AT(arr_8012E690, pl).x = NAT_AT(views, pl).v84_84[0];
+            NAT_AT(arr_8012E690, pl).y = NAT_AT(views, pl).v84_84[1];
+            NAT_AT(arr_8012E690, pl).z = NAT_AT(views, pl).v84_84[2];
+        }
     }
 }
 
 PPRet pp_thunk_steady_move_cam(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_steady_move_cam((s16)a[0].v.i, a[1].v.i, a[2].v.i, (s32)a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    CarData *car = (CarData *)nat_ptr(a[1].v.i);
+    f32 pos[3], uvs[9];
+    const ProfileOwner *owner = NULL;
+    u32 i;
+
+    for (i = 0; i < 3; i++)
+        pos[i] = nt_rdf(a[2].v.i + 4 * i);
+    for (i = 0; a[3].v.i != 0 && i < 9; i++)
+        uvs[i] = nt_rdf(a[3].v.i + 4 * i);
+    if (car->pl_input != NULL && car->pl_input->handle_48 != 0)
+        owner = nat_profile_owner_view(car->pl_input->handle_48);
+    steady_move_cam((s16)a[0].v.i, car, pos, a[3].v.i != 0 ? uvs : NULL, owner);
+    for (i = 0; i < 3; i++)
+        nt_wrf(a[2].v.i + 4 * i, pos[i]);
     return r;
 }
 const PPPortInfo pp_info_steady_move_cam = { "steady_move_cam", 0x800E95DCu, "iiii", 'v', 32, pp_thunk_steady_move_cam, 'g' };

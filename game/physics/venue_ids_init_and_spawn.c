@@ -40,7 +40,7 @@ void venue_ids_init_and_spawn(void)
         texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)res_record_find_by_name(name_word(0x8011AFDCu, i - 216), 0, (s8)(lang.unk_0_0 - 1), 0);
     for (; i < 236; i++)
         texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)res_record_find_by_name(name_word(0x8011AFFCu, i - 224), 0, (s8)(lang.unk_0_0 - 1), 0);
-    if (cone_mines || car_mines) {
+    if (cheats_8013FECC.cone_mines || cheats_8013FECC.car_mines) {
         s32 id;
 
         NAT_CALL(id = res_record_find_by_name(0x8012325Cu, 0, (s8)(lang.unk_0_0 - 1), 0),

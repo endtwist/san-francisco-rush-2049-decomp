@@ -4,62 +4,112 @@
  * Sends sound command 1 and, when the page is open (byte 0x8011062C), frees the scene node of each of its records (0x801102B4..0x801105B4, 64 bytes each), clears the sound handles and the box (0x80110648) outside the
  * front-end states, clears the open flag and removes the page's blit (RemoveBlit) and ambient sounds.
  *
+ * Native: the command is a SndCmdSlot taken from the sound command pool; the page's twelve records are arr_801102B4[0..7] and, where the model keeps
+ * audio_options and unk_801104B8, rows 8 to 11 (row_handle below); the page's blit is the typed pointer audio_options.blit. The queue operations
+ * (the command lock 0x80142728 and the sound thread's queue 0x801427A8) are platform calls and keep their queue addresses; every other callee is
+ * the native function, called directly.
+ *
  * ROM: 0x800D6698 (296 bytes)
+ *
+ * dc-direct: 0x80091B00=audio/snd_cmd_alloc.c, 0x80090088=render/scene_node_free.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B358C=hud/RemoveBlit.c, 0x800B557C=audio/view_frame_quads_free.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef audio_options_exit        /* rom_calls.h: the registry call of this function */
+#undef snd_cmd_alloc             /* the converted functions, called directly */
+#undef scene_node_free
+#undef ui_boxes_release_all
+#undef RemoveBlit
+#undef view_frame_quads_free
 
+SndCmdSlot *pp_snd_cmd_alloc(void);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
+void pp_ui_boxes_release_all(s32 all);
+void RemoveBlit(Blit *blit);
+void pp_view_frame_quads_free(void);
 void pp_audio_options_exit(void);
 
+#define PAGE_ROWS 12
+#define HANDLE_NONE (-1)
+
+/* The scene-node handle word of row k of the page (+4 of the row's 64 bytes). Rows 0 to 7 are arr_801102B4[k].handle. Rows 8 to 11 start where the
+ * model's audio_options (0x801104BA) begins, so the model holds their word in two places: the high half in unk_801104B8 and the low half in
+ * audio_options (row 10's whole word is unk_801104B8.unk_80). */
+static s32 row_handle(s32 k)
+{
+    switch (k) {
+    case 8:
+        return (s32)(((u32)unk_801104B8.unk_0 << 16) | (u16)audio_options.rows_8_node);
+    case 9:
+        return (s32)(((u32)unk_801104B8.unk_40 << 16) | (u16)audio_options.rows_9_node);
+    case 10:
+        return unk_801104B8.unk_80;
+    case 11:
+        return (s32)(((u32)unk_801104B8.unk_C0 << 16) | (u16)audio_options.rows_11_node);
+    default:
+        return NAT_AT(arr_801102B4, k).handle;
+    }
+}
+
+static void row_handle_clear(s32 k)
+{
+    switch (k) {
+    case 8:
+        unk_801104B8.unk_0 = 0xFFFF;
+        audio_options.rows_8_node = -1;
+        break;
+    case 9:
+        unk_801104B8.unk_40 = 0xFFFF;
+        audio_options.rows_9_node = -1;
+        break;
+    case 10:
+        unk_801104B8.unk_80 = HANDLE_NONE;
+        break;
+    case 11:
+        unk_801104B8.unk_C0 = 0xFFFF;
+        audio_options.rows_11_node = -1;
+        break;
+    default:
+        NAT_AT(arr_801102B4, k).handle = HANDLE_NONE;
+        break;
+    }
+}
+
+/* audio_options_exit @ 0x800D6698 */
 void pp_audio_options_exit(void)
 {
-    {
-        u32 temp_v0;
-        u32 var_s0;
-        s32 temp_v0_2;
-        s32 new_var;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        temp_v0 = snd_cmd_alloc();
-        pp_st_s8(temp_v0 + 2 * 1u, 1);
-        temp_v0_2 = 0;
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, temp_v0, 0);
-        if (LD(audio_options.open) != temp_v0_2)
-            {
-                var_s0 = 0x801102B4u;
-                /* fixed: the near-miss source called snd_cmd_alloc (message-slot allocator) a second time here;
-                 * the ROM does not (0x800D66FC..0x800D6718: straight into the record loop) */
-                new_var = 0;
-                do
-                    {
-                        temp_v0_2 = pp_ld_s32(var_s0 + 4 * 1u);
-                        if (temp_v0_2 != -1)
-                            {
-                                scene_node_free((s16)temp_v0_2, new_var, 0);
-                                pp_st_s32(var_s0 + 4 * 1u, -1);
-                            }
-                        var_s0 = var_s0 + 16 * 4u;
-                    }
-                while (var_s0 != 0x801105B4u);
-                ST(audio_options.rows_built, new_var);
-                temp_v0_2++;
-                temp_v0_2--;
-                if (!(pp_ld_s32(0x801174B4u) & 2080636926))
-                    {
-                        ui_boxes_release_all(new_var);
-                        ST(audio_options.title_box, new_var);
-                    }
-                ST(audio_options.open, (s8)(LD(audio_options.open) + new_var));
-                if (LD(audio_options.blit) != new_var)
-                    {
-                        RemoveBlit(LD(audio_options.blit));
-                        ST(audio_options.blit, 0);
-                    }
-                view_frame_quads_free();
-                ST(audio_options.boxes_created, (s8)new_var);
-                ST(audio_options.open, 0);
+    SndCmdSlot *cmd;
+    s32 k;
+
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    cmd = pp_snd_cmd_alloc();
+    cmd->kind = 1;
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
+    if (audio_options.open != 0) {
+        for (k = 0; k < PAGE_ROWS; k++) {
+            s32 handle = row_handle(k);
+
+            if (handle != HANDLE_NONE) {
+                scene_node_free((s16)handle, 0, 0);
+                row_handle_clear(k);
             }
+        }
+        audio_options.rows_built = 0;
+        if (!(gstate & 0x7C03FFFEu)) {
+            pp_ui_boxes_release_all(0);
+            audio_options.title_box = 0;
+        }
+        if (audio_options.blit != NULL) {
+            RemoveBlit(audio_options.blit);
+            audio_options.blit = NULL;
+        }
+        pp_view_frame_quads_free();
+        audio_options.boxes_created = 0;
+        audio_options.open = 0;
     }
 }
 
