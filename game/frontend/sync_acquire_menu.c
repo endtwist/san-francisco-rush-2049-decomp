@@ -6,6 +6,7 @@
  * ROM: 0x8010FBB4 (44 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_sync_acquire_menu(void);

@@ -889,18 +889,21 @@
 "src_sha": "58eac82ed8e697d3c95512d3272835684699ddd49d89e20e11b32dc1286c5253"
 },
 "hwIRQEnterCritical": {
-"code_lines": 5,
+"cases": 4,
+"code_lines": 3,
 "equivalent": 0,
-"executed_lines": 5,
+"executed_lines": 3,
 "killed": 0,
 "log": [],
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/audio/musyx/hwIRQEnterCritical.c",
-"src_sha": "b546fbe77b54f7876c11c460f4c5228624f11c15cd8e282b2b39af7985778bc9"
+"src_sha": "f1ecc833b468e1c00f78698e0c0b489a01b7c6ea5173d0b793113ccc43fff83e",
+"via": "native-diffcheck"
 },
 "hwIRQLeaveCritical": {
+"cases": 2,
 "code_lines": 3,
 "equivalent": 0,
 "executed_lines": 3,
@@ -910,7 +913,8 @@
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/audio/musyx/hwIRQLeaveCritical.c",
-"src_sha": "6c9c64960c810bc84571ca752bcc4e968a10a8c0b5e45367020fdb82100098a0"
+"src_sha": "58703d6f8bfe4293ff6587457df863790160f0c07e27a3b4556efbe944775a8d",
+"via": "native-diffcheck"
 },
 "hwInit": {
 "code_lines": 10,
@@ -1466,16 +1470,18 @@
 "via": "native-diffcheck"
 },
 "hw_lock_init": {
-"code_lines": 6,
+"cases": 11,
+"code_lines": 4,
 "equivalent": 0,
-"executed_lines": 6,
+"executed_lines": 4,
 "killed": 0,
 "log": [],
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/audio/musyx/hw_lock_init.c",
-"src_sha": "026fc66e20fe31490bcee0e4d72d19a4f06a6c129bc235a84ffb44e58b88464e"
+"src_sha": "d9f70563b4186e736b7378d0ea61d0acc4b887d5e63cb4cc40b6ccec0958e7ee",
+"via": "native-diffcheck"
 },
 "hw_reinit": {
 "code_lines": 8,

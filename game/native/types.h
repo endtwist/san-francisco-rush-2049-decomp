@@ -22579,7 +22579,7 @@ struct AntispinRow {
 
 /* XformSlot: 8 bytes native, 4 bytes N64 */
 struct XformSlot {
-    arr_8015F740_t *xform;  /* N64 +0x0 */
+    Xform *xform;  /* N64 +0x0 */
 };
 
 /* PlaceRow: 5 bytes native, 5 bytes N64 */

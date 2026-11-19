@@ -10,26 +10,30 @@
  * ROM: 0x800B6024 (276 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_controller_input_state_clear(void);
 
 void pp_controller_input_state_clear(void)
 {
-    {
-        s32 i;
-        rom_osRecvMesg(0x801497A8u, 0, 1);
-        pp_st_s32(0x8015694Cu, pp_st_s32(0x80149784u, pp_st_s32(0x80156944u, 0)));
-        for (i = 0; i < 4; i++)
-            {
-                pp_st_f32(0x80156958u + (u32)i * 8u + 0 * 4u, pp_st_f32(0x80156958u + (u32)i * 8u + 1 * 4u, 0.0f));
-                pp_st_s32(0x80149B10u + (u32)i * 4u, 0);
-                pp_st_s32(0x80143A00u + (u32)i * 4u, 0);
-                pp_st_s32(0x80156978u + (u32)i * 4u, 0);
-                pp_st_s32(0x80156998u + (u32)i * 4u, 0);
-            }
-        rom_osSendMesg(0x801497A8u, 0, 0);
+    s32 i;
+
+    rom_osRecvMesg(0x801497A8u, 0, 1);
+    any_cur = 0;
+    any_repeat = 0;
+    any_edge = 0;
+    /* the four f32 pairs at 0x80156958 (pad_axes) and the four words at 0x80156978 (p1_cur_words) */
+    for (i = 0; i < 4; i++) {
+        NAT_AT(pad_axes, i).h = 0.0f;
+        NAT_AT(pad_axes, i).v = 0.0f;
+        NAT_AT(p1_cur_words, i) = 0;
+        NAT_AT(latch, i).buttons = 0;
+        NAT_AT(repeat, i).buttons = 0;
+        NAT_AT(unk_80156998, i) = 0;
     }
+    rom_osSendMesg(0x801497A8u, 0, 0);
 }
 
 PPRet pp_thunk_controller_input_state_clear(const PPArg *a)

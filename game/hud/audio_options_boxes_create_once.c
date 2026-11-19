@@ -7,7 +7,8 @@
  * ROM: 0x800FECA4 (352 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 static void pp_gfx_lock(void);
@@ -45,23 +46,21 @@ s32 pp_font_set(s32 font)
 
 s32 pp_audio_options_boxes_create_once(s32 arg0)
 {
-    {
-        s16 h;
-        if (!LD(audio_options.boxes_created))
-            {
-                if (!(pp_ld_s32(0x801174B4u) & 2080636926))
-                    {
-                        pp_font_set(13);
-                        ST(audio_options.controller_flag, (s8)!LD(pads, pp_ld_s32(0x8015698Cu), connected));
-                        audio_options_title_box_set();
-                        h = (s16)((s16)text_line_height() * 2 + 10);
-                        pp_font_set(10);
-                        ui_box_create(LD(audio_options.layout.x) - 8, h - 4, LD(audio_options.layout.width) + LD(audio_options.layout.x) + 8, h + LD(audio_options.layout.height) + 4, 176, 0, 0, 0);
-                    }
-                ST(audio_options.boxes_created, 1);
-            }
-        return 1;
+    s16 h;
+
+    if (!audio_options.boxes_created) {
+        if (!(gstate & 2080636926u)) {
+            pp_font_set(13);
+            audio_options.controller_flag = (s8)!NAT_AT(pads, unk_8015698C).connected;
+            audio_options_title_box_set();
+            h = (s16)((s16)text_line_height() * 2 + 10);
+            pp_font_set(10);
+            ui_box_create(audio_options.layout_x - 8, h - 4, audio_options.layout_width + audio_options.layout_x + 8,
+                          h + audio_options.layout_height + 4, 176, 0, 0, 0);
+        }
+        audio_options.boxes_created = 1;
     }
+    return 1;
 }
 
 PPRet pp_thunk_audio_options_boxes_create_once(const PPArg *a)

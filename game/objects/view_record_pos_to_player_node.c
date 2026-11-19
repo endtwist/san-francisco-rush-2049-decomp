@@ -13,20 +13,20 @@
 
 void view_record_pos_to_player_node(s32 player);
 
-/* The table of per-player node pointers is player_xform (4 slots, each pointing at a 48-byte record of the pool arr_8015F740; the observed
+/* The table of per-player node pointers is player_xform (4 slots, each pointing at a 48-byte record of the pool xform_pool; the observed
  * node is element 1). */
-static arr_8015F740_t *player_node(s32 player)
+static Xform *player_node(s32 player)
 {
     return player_xform[nat_idx(player, 4)].xform;
 }
 
 void view_record_pos_to_player_node(s32 player)
 {
-    arr_8015F740_t *node = player_node(nat_idx(player, 4));
+    Xform *node = player_node(nat_idx(player, 4));
 
     if (node != NULL) {
-        node->unk_24 = views[player].pos_24[0];
-        node->unk_2C = views[player].pos_24[2];
+        node->pos_x = views[player].pos_24[0];
+        node->pos_z = views[player].pos_24[2];
     }
 }
 

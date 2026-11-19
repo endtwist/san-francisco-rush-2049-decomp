@@ -8,6 +8,8 @@
  * ROM: 0x800EE820 (108 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_input_and_ctrl_configs_reset(void);
@@ -15,22 +17,12 @@ void pp_input_and_ctrl_configs_reset(void);
 /* input_and_ctrl_configs_reset @ 0x800EE820 */
 void pp_input_and_ctrl_configs_reset(void)
 {
-    {
-        u32 var_s0;
-        input_init();
-        profile_controls_default(0x8013C228u);
-        do
-            {
-                var_s0 = 0x8013C068u;
-                do
-                    {
-                        rom_memcpy(var_s0, 0x8013C228u, 10);
-                        var_s0 += 10 * 1u;
-                    }
-                while (var_s0 != 0x8013C090u);
-            }
-        while (0);
-    }
+    s32 i;
+
+    input_init();
+    profile_controls_default(nat_map_n64(&unk_8013C228[0]));
+    for (i = 0; i < 4; i++)
+        rom_memcpy(nat_map_n64(&ctrl_config[i]), nat_map_n64(&unk_8013C228[0]), 10);
 }
 
 PPRet pp_thunk_input_and_ctrl_configs_reset(const PPArg *a)

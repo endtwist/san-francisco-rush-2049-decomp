@@ -32,15 +32,53 @@ def callee_name(c):
     return c.spelling
 
 
-def const_value(c):
-    for x in [c] + list(c.walk_preorder()):
+ROMMAC = {}
+for _l in open(os.path.join(ROOT, 'game', 'runtime', 'rom_calls.h'), errors='replace'):
+    _m = re.match(r'#define (\w+)\([^)]*\)\s+\(*(?:\(\w+\))?pp_call_\w\((0x[0-9A-Fa-f]+)u?', _l)
+    if _m:
+        ROMMAC[_m.group(1)] = int(_m.group(2), 16)
+
+
+def const_value(c, call=None):
+    """The constant first argument of a registry call. The address inside the body of a wrapper macro (runtime/rom_calls.h)
+    has no tokens of its own (libclang gives the whole invocation), so it is read from the wrapper table."""
+    # only an argument that IS the literal (through parentheses and casts) is constant: a computed address that contains a literal
+    # (pp_ld_u32(0x80117518u + i * 4u), LD(g_cb_frame)) is `?`
+    x = c
+    while x.kind != K.INTEGER_LITERAL:
+        ch = [y for y in x.get_children() if y.kind != K.TYPE_REF]
+        if len(ch) != 1 or x.kind not in (K.UNEXPOSED_EXPR, K.PAREN_EXPR, K.CSTYLE_CAST_EXPR):
+            return None
+        x = ch[0]
+    for x in [x]:
         if x.kind == K.INTEGER_LITERAL:
             toks = [t.spelling for t in x.get_tokens()]
             if toks:
                 try:
                     return int(toks[0].rstrip('uUlL'), 0)
                 except ValueError:
+                    if toks[0] in ROMMAC:
+                        return ROMMAC[toks[0]]
+                    f = x.location.file
+                    if f:
+                        return local_macro(open(f.name, errors='replace').read().split('\n'), toks[0])
                     return None
+    return None
+
+
+def local_macro(src, name, depth=0):
+    """a file-local #define whose body is (or wraps) a wrapper macro of rom_calls.h: the address of the first one in the expansion"""
+    if depth > 4:
+        return None
+    for l in src:
+        m = re.match(r'#define\s+%s\b(?:\([^)]*\))?\s+(.*)' % re.escape(name), l)
+        if m:
+            for t in re.findall(r'\w+', m.group(1)):
+                if t in ROMMAC:
+                    return ROMMAC[t]
+                v = local_macro(src, t, depth + 1) if t != name else None
+                if v:
+                    return v
     return None
 
 

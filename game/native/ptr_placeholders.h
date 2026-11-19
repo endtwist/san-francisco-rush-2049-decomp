@@ -6,13 +6,88 @@
 #define PTR_PLACEHOLDERS_H
 #include "pp_rt.h"
 
+typedef struct CellU16 {
+    u16 f_0;  /* N64 +0x0 */
+} CellU16;
+typedef struct DmaRequest {
+    u32 f_0;  /* N64 +0x0 */
+    u32 f_4;  /* N64 +0x4 */
+    u32 f_8;  /* N64 +0x8 */
+} DmaRequest;
+typedef struct ForceCurve {
+    f32 f_0;  /* N64 +0x0 */
+    f32 f_4;  /* N64 +0x4 */
+    f32 f_8;  /* N64 +0x8 */
+    f32 f_12;  /* N64 +0xC */
+    f32 f_16;  /* N64 +0x10 */
+    f32 f_20;  /* N64 +0x14 */
+    f32 f_24;  /* N64 +0x18 */
+    f32 f_28;  /* N64 +0x1C */
+    f32 f_32;  /* N64 +0x20 */
+} ForceCurve;
+typedef struct GfxCmd {
+    u32 f_0;  /* N64 +0x0 */
+    u32 f_4;  /* N64 +0x4 */
+} GfxCmd;
+typedef struct HandleTable {
+    u32 f_0;  /* N64 +0x0 */
+    u32 f_4;  /* N64 +0x4 */
+    u32 f_8;  /* N64 +0x8 */
+} HandleTable;
+typedef struct HeapHandle {
+    u32 f_0;  /* N64 +0x0 */
+} HeapHandle;
+typedef struct LangStrings {
+    u8 gap_0[496];
+    u32 f_496;  /* N64 +0x1F0 */
+    u32 f_500;  /* N64 +0x1F4 */
+    u32 f_504;  /* N64 +0x1F8 */
+    u32 f_508;  /* N64 +0x1FC */
+} LangStrings;
+typedef struct List {
+    u8 f_0;  /* N64 +0x0 */
+    u8 f_1;  /* N64 +0x1 */
+    u8 gap_2[2];
+    s32 f_4;  /* N64 +0x4 */
+    u32 f_8;  /* N64 +0x8 */
+    u32 f_12;  /* N64 +0xC */
+} List;
+typedef struct LookupEntry {
+    u32 f_0;  /* N64 +0x0 */
+    u8 gap_4[2];
+    u16 f_6;  /* N64 +0x6 */
+} LookupEntry;
 typedef struct ph_MacroCommand ph_MacroCommand;   /* incomplete: record MacroCommand */
 typedef struct ph_MacroCommand_800224B0 ph_MacroCommand_800224B0;   /* incomplete: record MacroCommand_800224B0 */
 typedef struct ph_MacroCommand_800225AC ph_MacroCommand_800225AC;   /* incomplete: record MacroCommand_800225AC */
 typedef struct ph_MacroCommand_800225DC ph_MacroCommand_800225DC;   /* incomplete: record MacroCommand_800225DC */
 typedef struct ph_MacroCommand_80022C58 ph_MacroCommand_80022C58;   /* incomplete: record MacroCommand_80022C58 */
 typedef struct ph_MacroCommand_80023734 ph_MacroCommand_80023734;   /* incomplete: record MacroCommand_80023734 */
+typedef struct MessageNode {
+    u32 f_0;  /* N64 +0x0 */
+    u32 f_4;  /* N64 +0x4 */
+    f32 f_8;  /* N64 +0x8 */
+    f32 f_12;  /* N64 +0xC */
+    f32 f_16;  /* N64 +0x10 */
+    u32 f_20;  /* N64 +0x14 */
+} MessageNode;
+typedef struct ObjectTreeNode {
+    u8 gap_0[3];
+    u8 f_3;  /* N64 +0x3 */
+    f32 f_4;  /* N64 +0x4 */
+    f32 f_8;  /* N64 +0x8 */
+    f32 f_12;  /* N64 +0xC */
+    f32 f_16;  /* N64 +0x10 */
+    u16 f_20;  /* N64 +0x14 */
+    u16 f_22;  /* N64 +0x16 */
+    u16 f_24;  /* N64 +0x18 */
+    u16 f_26;  /* N64 +0x1A */
+} ObjectTreeNode;
+typedef struct PakNoteHandle {
+    u32 f_0;  /* N64 +0x0 */
+} PakNoteHandle;
 typedef struct ph_PitchCommand ph_PitchCommand;   /* incomplete: record PitchCommand */
+typedef struct ph_PolyCell ph_PolyCell;   /* incomplete: record PolyCell */
 typedef struct ph_SalMatrix ph_SalMatrix;   /* incomplete: record SalMatrix */
 typedef struct ph_SequenceOptions ph_SequenceOptions;   /* incomplete: record SequenceOptions */
 typedef struct Vec3 {

@@ -11,42 +11,28 @@
  * ROM: 0x800D9058 (328 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_mainui_ncols_update(void);
 
-
 void pp_mainui_ncols_update(void)
 {
-    {
-        s32 height;
-        s32 count;
-        s32 index;
-        s32 enabled;
-        height = pp_ld_s32(0x80113E8Cu + (u32)(LD(g_nplayers) * 24) * 4u);
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(11);
-        rom_osSendMesg(0x801461D0u, 0, 0);
-        ST(g_ncols, (s16)pp_div_s32((s32)((u32)height - 24u), 16));
-        count = 2;
-        for (index = 0; index < 12; index++)
-            {
-                enabled = 1;
-                if (index == 8)
-                    {
-                        enabled = 0;
-                    }
-                if (enabled)
-                    {
-                        count++;
-                    }
-            }
-        if (count < LD(g_ncols) || (LD(g_gstate) & 2080636926u))
-            {
-                ST(g_ncols, (s16)count);
-            }
+    s32 height = NAT_AT(arr_80113E8C, nplayers).unk_0;
+    s32 count = 2;
+    s32 index;
+
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(11);
+    rom_osSendMesg(0x801461D0u, 0, 0);
+    ncols = (s16)pp_div_s32(height - 24, 16);
+    for (index = 0; index < 12; index++) {
+        if (index != 8)
+            count++;
     }
+    if (count < ncols || (gstate & 0x7C03FFFEu))
+        ncols = (s16)count;
 }
 
 PPRet pp_thunk_mainui_ncols_update(const PPArg *a)

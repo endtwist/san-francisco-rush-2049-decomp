@@ -177,3 +177,15 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+mainui_ncols_update	ai/mainui_ncols_update.c	0x800D9058	r1-U4	types.h	NOCASES	no call in the 22 sessions
+controller_input_state_clear	audio/controller_input_state_clear.c	0x800B6024	r1-U4	types.h	PASS	120 cases (6 recorded, 114 perturbed); mutation 1/1 killed
+hwIRQEnterCritical	audio/musyx/hwIRQEnterCritical.c	0x80014624	r1-U4	types.h	PASS	4 cases (1 recorded, 3 perturbed); no killable mutant (no executed line but the call)
+hwIRQLeaveCritical	audio/musyx/hwIRQLeaveCritical.c	0x80014650	r1-U4	types.h	PASS	2 cases (1 recorded, 1 perturbed); no killable mutant
+hw_lock_init	audio/musyx/hw_lock_init.c	0x80014550	r1-U4	types.h	PASS	12 cases (1 recorded, 11 perturbed); no killable mutant
+sync_acquire_menu	frontend/sync_acquire_menu.c	0x8010FBB4	r1-U4	types.h	PASS	3 cases (1 recorded, 2 perturbed); no killable mutant
+audio_options_boxes_create_once	hud/audio_options_boxes_create_once.c	0x800FECA4	r1-U4	types.h	NOCASES	no call in the 22 sessions
+dma_thread_main	memory/dma_thread_main.c	0x8008AC74	r1-U4	types.h	NOCASES	no call in the 22 sessions (thread entry: never returns)
+view_scene_nodes_create	camera/view_scene_nodes_create.c	0x800BB69C	r1-U4	types.h	PASS	38 of 39 cases (10 recorded, 31 perturbed; 1 perturbed case skipped, hash b682c0226033f15c: its entry word 0x8015B254 has an unmapped low halfword the callee replay zeroes); mutation 8/8 killed
+input_and_ctrl_configs_reset	objects/input_and_ctrl_configs_reset.c	0x800EE820	r1-U4	types.h	NOCASES	no call in the 22 sessions
+heap_alloc_top	memory/heap_alloc_top.c	0x800CC3C0	r1-U4	types.h	PASS	68 cases (6 recorded, 67 perturbed, nat_heap.c linked with --extra); the walk is nat_heap_alloc_top, no mutable line in the file
+hw_ai_init	audio/musyx/hw_ai_init.c	0x80010C68	r1-U4	types.h	NOCASES	no call in the 22 sessions; the alloc_fn computed call is the direct call of resource_alloc_init
