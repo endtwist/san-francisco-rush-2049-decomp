@@ -137,4 +137,20 @@ static inline void nt_reload_f32(f32 *p, s32 n)
     nat_ld_f32v(nat_map_n64(p), p, n);
 }
 
+/* The particles of a car's explosion pool (car_particle_pools[car]): four CarParticle records (the arrays car_particles_<car>, 84 bytes
+ * apart in the N64 pool) and their scene-node handles, which the pool holds as handle_0..3 (handle_4 is the glow node). */
+static inline CarParticle *car_particles_of(s32 car)
+{
+    CarParticle *const all[6] = { car_particles_0, car_particles_1, car_particles_2, car_particles_3, car_particles_4, car_particles_5 };
+
+    return all[nat_idx(car, 6)];
+}
+
+static inline s32 *car_particle_handle(CarParticlePool *pool, s32 piece)
+{
+    s32 *const all[5] = { &pool->handle_0, &pool->handle_1, &pool->handle_2, &pool->handle_3, &pool->handle_4 };
+
+    return all[nat_idx(piece, 5)];
+}
+
 #endif
