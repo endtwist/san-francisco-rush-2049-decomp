@@ -20417,9 +20417,6 @@ member	ObjTreeNode	first	0x16	22	2	1	2	be	u16			heap_types.spec	20
 member	ObjTreeNode	child2	0x18	24	2	1	2	be	u16			heap_types.spec	20
 member	ObjTreeNode	child3	0x1A	26	2	1	2	be	u16			heap_types.spec	20
 member	RoadHeader	count	0x0	0	2	6	2	be	u16			heap_types.spec	20
-member	MovBody	m	0x4	0	4	9	4	be	f32			heap_types.spec	20
-member	MovBody	pos	0x28	36	4	3	4	be	f32			heap_types.spec	20
-member	MovBody	vel	0x34	48	4	3	4	be	f32			heap_types.spec	20
 member	MacroCommand	word0	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	MacroCommand	word1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	SpeedoSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20

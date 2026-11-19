@@ -6,7 +6,7 @@
  * 225) and within 14 sideways. A z under 125 gives 0.75, up to 225 a value rising from 0.75 to 1.0 (z-dependent), and the smallest
  * value is stored in *out.
  *
- * Native: the bodies are MovBody entries behind movcoll_bodies (nat_movcoll.h), the car is a Car, the two vectors are locals; the
+ * Native: the bodies are MovcollBody entries behind movcoll_bodies (physics/movcoll_native.h), the car is a Car, the two vectors are locals; the
  * callee mat3_mul_vec3 is the native function (a direct call; under the harness its registry call is replayed and the result is the
  * recorded one: nat_stage.h, the original's frame is 24 bytes: the offset vector at +0, the rotated one at +12).
  *
@@ -17,7 +17,7 @@
 #undef ai_moving_body_slow_factor   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_movcoll.h"
+#include "physics/movcoll_native.h"
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 
@@ -38,7 +38,7 @@ void ai_moving_body_slow_factor(const Car *car, f32 *out)
     if (movcoll_body_count == 0)
         return;
     for (i = 0; i < movcoll_body_count - 1; i++) {
-        const MovBody *body = movcoll_body(i);
+        const MovcollBody *body = movcoll_body(i);
 
         delta[0] = body->pos[0] - car->reckonRWR[0];
         delta[1] = body->pos[1] - car->reckonRWR[1];

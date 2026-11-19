@@ -46,11 +46,10 @@ CALLSIG 0x800BCBB8 pa_phase_b.c # call "iiiififfffffif" vs registry port "iiiifi
 # tools/port2/ui/mipsdis.py --args ADDR), registered as a no-argument port; the decomp
 # source's helper of that name (a body the ROM inlined into the caller) takes a
 # parameter the caller supplies. The caller's validation covers the inlined body.
-INLSIG 0x800BF01C voice_release.c # copy "i" vs registry "" (ROM jr ra)
-INLSIG 0x800BF01C voice_is_playing.c # copy "i" vs registry "" (ROM jr ra)
-INLSIG 0x800BF01C voice_position_set.c # copy "i" vs registry "" (ROM jr ra)
 # game_load_overlay 0x800A11E4: the registry signature (IPA map s0,k:0,a2,s1,k:0,s2,s3,s4) has two
 # constant k:0 slots; the copy in playgame_state_change (display_enable / overlay_b_load)
 # takes the six real ones, same values as the ROM sets at 0x800C9020..0x800C9054
 # (s0 0x8038A400, a2 0x803BB380, s1 0x803BAE20, s2 0x803B9A50, s3 flag, s4 *(0x8002B020)).
 INLSIG 0x800A11E4 playgame_state_change.c # copy "iiiiii" vs registry "iiiiiiii" (k:0 slots elided)
+INLSIG 0x800F7A98 track_coin_collected.c # native signature (player, default owner, reference car, bit: the thunk gathers the four typed objects from the two image words); not an inlined copy of the ROM routine
+INLSIG 0x800AD734 trk_poly_segment_test.c # native signature (11 typed parameters: the thunk reads the polygon, vertices and index runs from the image); not an inlined copy of the ROM routine

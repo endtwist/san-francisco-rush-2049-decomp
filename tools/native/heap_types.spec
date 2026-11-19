@@ -1328,14 +1328,7 @@ ptrfield level_t 0 ObjTreeNode
 struct RoadHeader 16
   count 0 u16[6]
 ptrfield unk_801526D8_t 4 RoadHeader
-#   0x80150F38 movcoll_bodies: the moving-collision body table, 64-byte entries in one 832-byte heap block (ai_moving_body_slow_factor.c, object_box_car_collide.c)
-#   r2-B4: each entry is a MovBody; the table is one 832-byte heap block (13 entries), reached as nat_obj_at(NAT_SID_MovBody, base + 64 * i):
-#   the face matrix at +4 (nine floats), the position at +40 and the velocity at +52 (movcoll_body_set.c writes them, ai_moving_body_slow_factor reads +40)
-struct MovBody 64
-  m   4  f32[9]
-  pos 40 f32[3]
-  vel 52 f32[3]
-ptrglobal movcoll_bodies MovBody
+#   0x80150F38 movcoll_bodies: the moving-collision body table (ai_moving_body_slow_factor.c, movcoll_body_set.c, car_object_collide.c): see MovcollBody below
 # ---- lane r1-U5-pointers-audio-core
 #   a SoundMacro command: two big-endian words (the loader's words, as host u32 here). The per-opcode views (which bytes mean what) are
 #   bit lanes of the two words, written out in each synth_mcmd_* function; the stream is an array of these 8-byte commands
