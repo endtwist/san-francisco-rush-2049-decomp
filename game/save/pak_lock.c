@@ -9,9 +9,13 @@
  *
  * ROM: 0x8008A704 (112 bytes)  pak_lock
  * ROM: 0x8008A6FC  pak_lock_init
+ * Native: the flag is siq_created. The queue and its buffer are platform objects outside the state model (OSMesgQueue, nat_platform.h): the
+ * osCreateMesgQueue / osSendMesg / osRecvMesg callees still take their N64 addresses until the platform layer replaces them. The message slot
+ * of the receive is a local word given a stack address for the call (nat_local_addr).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
 static void pp_pak_lock_init(void);
@@ -20,23 +24,22 @@ void pp_pak_lock(void);
 static
 void pp_pak_lock_init(void)
 {
-    {
-        ST(siq_created, 1);
-        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-        rom_osSendMesg(0x801497D0u, 0, 0);
-    }
+    siq_created = 1;
+    rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+    rom_osSendMesg(0x801497D0u, 0, 0);
 }
 
 void pp_pak_lock(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        if (!LD(siq_created))
-            {
-                pp_pak_lock_init();
-            }
-        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
+    u32 message = 0;
+    u32 message_addr;
+
+    if (!siq_created) {
+        pp_pak_lock_init();
     }
+    message_addr = nat_local_addr(&message, sizeof message);
+    rom_osRecvMesg(0x801497D0u, message_addr, 1);
+    nat_local_release(&message);
 }
 
 PPRet pp_thunk_pak_lock(const PPArg *a)
