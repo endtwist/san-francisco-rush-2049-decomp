@@ -10,82 +10,67 @@
  * ROM: 0x8001B9F8 (960 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
+/* start a fade of one channel to `volume` (8.16) over `ticks` (`time` is the step divisor the original used) */
+static void synth_channel_fade(ChannelState *channel, u8 volume, u16 time, u32 ticks)
+{
+    channel->target = (u32)(volume << 16);
+    channel->time = ticks;
+    channel->delta = pp_div_s32((s32)(channel->target - channel->volume), time);
+}
+
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s32 i;
-        u8 type;
-        if (time == 0)
-            {
-                ++time;
+    u32 *ticks = mxl_slot();
+    s32 i;
+    u8 type;
+    if (time == 0) {
+        ++time;
+    }
+    *ticks = time;
+    sndConvertMs(nat_map_n64(ticks));
+    switch ((s32)vGroup) {
+    case 255:
+        for (i = 0; i < 32; ++i) {
+            if (synth_channels[i].type == 0 || synth_channels[i].type == 1) {
+                synth_channel_fade(&synth_channels[i], volume, time, *ticks);
+                synth_channels[i].seqId = 4294967295u;
             }
-        pp_st_u32(_fp + 0, time);
-        sndConvertMs(_fp + 0);
-        switch ((s32)vGroup)
-            {
-                case 255:
-                    for (i = 0; i < 32; ++i)
-                        {
-                            if (LD(arr_8004F300, i, type) == 0 || LD(arr_8004F300, i, type) == 1)
-                                {
-                                    ST(arr_8004F300, i, target, (u32)(volume << 16));
-                                    ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
-                                    ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
-                                    ST(arr_8004F300, i, seqId, 4294967295u);
-                                }
-                        }
-                return;
-                case 252:
-                    for (i = 0; i < 32; ++i)
-                        {
-                            if (LD(arr_8004F300, i, type) == 2 || LD(arr_8004F300, i, type) == 3)
-                                {
-                                    ST(arr_8004F300, i, target, (u32)(volume << 16));
-                                    ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
-                                    ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
-                                    ST(arr_8004F300, i, seqId, 4294967295u);
-                                }
-                        }
-                return;
-                case 250:
-                    type = 2;
-                goto setup_type;
-                case 251:
-                    type = 3;
-                goto setup_type;
-                case 253:
-                    type = 0;
-                goto setup_type;
-                case 254:
-                    type = 1;
-                goto setup_type;
-setup_type:
-                for (i = 0; i < 32; ++i)
-                    {
-                        if (LD(arr_8004F300, i, type) == type)
-                            {
-                                ST(arr_8004F300, i, target, (u32)(volume << 16));
-                                ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
-                                ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
-                                ST(arr_8004F300, i, seqId, 4294967295u);
-                            }
-                    }
-                return;
-                default:
-                    i = vGroup;
-                ST(arr_8004F300, i, target, (u32)(volume << 16));
-                ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
-                ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
-                ST(arr_8004F300, i, seqMode, seqMode);
-                ST(arr_8004F300, i, seqId, seqId);
-                return;
+        }
+        return;
+    case 252:
+        for (i = 0; i < 32; ++i) {
+            if (synth_channels[i].type == 2 || synth_channels[i].type == 3) {
+                synth_channel_fade(&synth_channels[i], volume, time, *ticks);
+                synth_channels[i].seqId = 4294967295u;
             }
+        }
+        return;
+    case 250:
+    case 251:
+    case 253:
+    case 254:
+        type = (u8)(vGroup == 250 ? 2 : vGroup == 251 ? 3 : vGroup == 253 ? 0 : 1);
+        for (i = 0; i < 32; ++i) {
+            if (synth_channels[i].type == type) {
+                synth_channel_fade(&synth_channels[i], volume, time, *ticks);
+                synth_channels[i].seqId = 4294967295u;
+            }
+        }
+        return;
+    default:
+        i = vGroup;
+        synth_channel_fade(&NAT_AT(synth_channels, i), volume, time, *ticks);
+        synth_channels[i].seqMode = seqMode;
+        synth_channels[i].seqId = seqId;
+        return;
     }
 }
 

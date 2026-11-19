@@ -133,6 +133,20 @@ root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
 
+# ---- round 1, batch B2 (game/audio/musyx): counts the code indexes up to
+#   synth_tick_rate: nine tempo slots (index 8 is the global one, synthSetBpm maps 255 to it)
+count synth_tick_rate 9
+#   the sine table of sndSin: 1024 s16 from 0x8002CC54 (the state map has it as two blocks, arr_8002CC54 and unk_8002CE54)
+array snd_sin_table 0x8002CC54 s16 1024
+#   the pitch ratio table of sndGetPitch: 128 f32 ratios for a note above the reference (0x8002C640) followed by 257 for a note below it
+#   (0x8002C840); the offset is note - reference, up to 255, so the first table is read into the second: one array of 385
+array snd_pitch_ratio 0x8002C640 f32 385
+#   the first two of the eight words snd_set_hooks (0x80038000) copies to the sound engine's host interface; the other six are hw.frame_callback_install_fn ..
+#   hw.free_fn from 0x80038008 (code addresses, kept as values: a proposal for function pointers when the callers are converted)
+global snd_hook_0 0x80038000 u32
+global snd_hook_1 0x80038004 u32
+
+
 # ---- lane r1-B1 (round 1, batch B1: game/audio/musyx). Tables the code indexes at run time that the state map holds as one element
 # (only the bytes some session touched have members). Struct and member names are the decomp record names of
 # game/audio/musyx/native_record_fields.tsv (ResourceRange, ResourceEntry) where there is one; the rest are proposals for the naming lane.
@@ -212,8 +226,10 @@ root sample_records 0x801A5380 SampleRecord 196
 struct FxDescriptor 12
   key        0  u16
   unk_2                    2     u16
+  unk_4                    4     u32
   flags      8  u8
   parameter  9  u8
+  unk_A                    10    u16
 root fx_descriptors_801A1B38 0x801A1B38 FxDescriptor 74
 root fx_descriptors_801A1F18 0x801A1F18 FxDescriptor 13
 root fx_descriptors_801A2014 0x801A2014 FxDescriptor 17
@@ -230,15 +246,20 @@ struct SequenceContext 4088
   bank_b                   136   u32
   enabled                  272   u32
   second114                276   u32
+  fraction118  280      u32
+  whole11C     284      s32
   half120      288      u32
   rate124      292      u32
   streams_vj_streams       296   u32
   raw_12C                  300   u32[3]
-  channels528_vj_channels528 1320  u8
-  tracks_3_vj_tracks       1384  u32[4]
-  raw_578                  1400  u32[2]
-  timingStartF68 3944   u32
-  currentF6C   3948     u32
+  channels528              1320  u8[64]
+  track_fraction           1384  u32[64:40]
+  track_whole              1388  s32[64:40]
+  track_active0C           1396  u32[64:40]
+  track_active10           1400  u32[64:40]
+  track_active14           1404  u32[64:40]
+  timingStartF68 3944   ptr
+  currentF6C   3948     ptr
   lowF70       3952     u32
   highF74      3956     u32
   note_head    3960     ptr SequenceNode
@@ -246,6 +267,7 @@ struct SequenceContext 4088
   programs_vj_programs     3968  u32
   activeFC0    4032     u8
   inactiveFC1  4033     u8
+  speed        4034     u16
   channelFC4   4036     u8
   state                    4037  u8
   valueFE0                 4064  u8
@@ -257,7 +279,7 @@ struct SequenceContext 4088
   pending_FF4              4084  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
 ptrfield seq_t 8 SequenceContext
-global unk_8004F808 0x8004F808 u32
+#   (B1's `global unk_8004F808` is not taken: the word is synth.frame_samples in the state map and game/audio/musyx/synth_update.c on native/loop uses that name)
 #   synth voices: 32 voices of 416 bytes (0x8004BEB8 .. 0x8004F2B8), decomp record VoiceState. Members: the ones the voice input functions
 #   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
 #   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
@@ -267,7 +289,7 @@ struct VoiceState 416
   saved08                  8     u32
   next_identifier          16    u32
   parent_identifier        20    u32
-  entry18                  24    u32
+  entry18                  24    ptr VidNode
   flags          36  u32
   age28                    40    u32
   ageSpeed2C               44    u16
@@ -276,6 +298,7 @@ struct VoiceState 416
   volume30                 48    u32
   panning38                56    u32
   words40                  64    u32[2]
+  pitch5C                  92    u32
   pitch_step_reload_48_    72    u8
   status49                 73    u8
   channel        74  u8
@@ -301,6 +324,7 @@ struct VoiceState 416
   pitch_step_delta         124   u32
   volume_target            136   u32
   glide                    140   u32
+  stored90                 144   u32
   pitch                    148   u32
   state98                  152   u8
   depth99                  153   u8
@@ -361,3 +385,37 @@ struct VoiceState 416
   lfo_1_period             376   u32
   lfo17C        380  s16
 root synth_voice_table 0x8004BEB8 VoiceState 32
+
+# ---- round 1, batch B2 additions (game/audio/musyx): the rest of the sequence, voice and synth tables the B2 functions index
+#   SequenceContext: track_* are the 64 tracks of a context (40 bytes each: time as fraction and whole, three stream words); `speed` is the
+#   playback speed (0x100 = normal) that seq_tick_rate_update scales the tick step by; the two timing-track words are pointers into the
+#   loaded song data (the tempo track: {time, value} pairs, big-endian)
+#   ChannelState: the 32 volume channels of the synth (0x8004F300, 40 bytes each, decomp record ChannelState); `type` 4 = unused,
+#   0/1 = music, 2/3 = sound effects; `time` counts the fade ticks left (0: none), `delta` is the per-tick volume step (< 0 fading out)
+struct ChannelState 40
+  volume       0   u32
+  target       4   u32
+  delta        8   s32
+  time         12  u32
+  seqId        16  u32
+  type         20  u8
+  seqMode      21  u8
+  pauseVolume  24  u32
+  pauseTarget  28  u32
+  pauseDelta   32  u32
+  pauseTime    36  u32
+root synth_channels 0x8004F300 ChannelState 32
+#   the node pool of the voice-id list (vidInit: 32 nodes of 16 bytes at 0x80050A50, linked through next / previous, `key` the public id,
+#   `value` the voice slot) and the head / free-list words of vid_list as pointers
+struct VidNode 16
+  next      0  ptr VidNode
+  previous  4  ptr VidNode
+  key       8  u32
+  value    12  s32
+root vid_nodes 0x80050A50 VidNode 32
+ptrfield vid_list_t 516 VidNode
+ptrfield vid_list_t 520 VidNode
+#   the group stack of sndPushGroup / sndPopGroup: up to 130 pointers to the resource groups registered (0x80038398), `snd_group_stack.count` of them in use
+struct SndGroupSlot 4
+  group 0 ptr
+root snd_group_slots 0x80038398 SndGroupSlot 130

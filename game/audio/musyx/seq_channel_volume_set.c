@@ -6,15 +6,14 @@
  * ROM: 0x80017824 (56 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_seq_channel_volume_set(u8 channel, u8 value);
 
 void pp_seq_channel_volume_set(u8 channel, u8 value)
 {
-    {
-        inpSetMidiCtrl(7, value, pp_ld_u8(0x8004BE7Bu), channel);
-    }
+    inpSetMidiCtrl(7, value, seq.current_index_byte, channel);
 }
 
 PPRet pp_thunk_seq_channel_volume_set(const PPArg *a)

@@ -6,39 +6,36 @@
  * ROM: 0x800223D0 (108 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "rom_calls.h"
+#include "musyx_native.h"
 
-u8 pp_synth_mcmd_add_age_count(u32 state, u32 command);
+u8 pp_synth_mcmd_add_age_count(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_add_age_count(u32 state, u32 command)
+u8 pp_synth_mcmd_add_age_count(VoiceState *state, cmd_t *command)
 {
-    {
-        s32 delta;
-        u32 parameter;
-        s32 value;
-        parameter = pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u);
-        delta = (s16)(parameter >> 16);
-        value = (s32)((pp_ld_u32(state + 40 /*MacroState.field28*/) >> 15) + (u32)delta);
-        if (value < 0)
-            {
-                pp_st_u32(state + 40 /*MacroState.field28*/, 0);
-            }
-        else
-            if (value > 65535)
-                {
-                    pp_st_u32(state + 40 /*MacroState.field28*/, 2147450880);
-                }
-            else
-                {
-                    pp_st_u32(state + 40 /*MacroState.field28*/, (u32)value << 15);
-                }
-        return 0;
+    s32 delta;
+    u32 parameter;
+    s32 value;
+    parameter = command->unk_0;
+    delta = (s16)(parameter >> 16);
+    value = (s32)((state->age28 >> 15) + (u32)delta);
+    if (value < 0) {
+        state->age28 = 0;
+    } else if (value > 65535) {
+        state->age28 = 2147450880;
+    } else {
+        state->age28 = (u32)value << 15;
     }
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_add_age_count(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_add_age_count(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_add_age_count((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_add_age_count = { "synth_mcmd_add_age_count", 0x800223D0u, "ii", 'i', 8, pp_thunk_synth_mcmd_add_age_count, 'g' };

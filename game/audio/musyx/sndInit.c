@@ -10,35 +10,32 @@
  * ROM: 0x80010840 (160 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-s32 pp_sndInit(u32 _a_frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
+s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 
-s32 pp_sndInit(u32 _a_frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags)
+s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags)
 {
-    PP_FRAME(_fp, 8);
-    pp_st_u32(_fp + 0, _a_frequency);
-    {
-        s32 result;
-        ST(snd_engine.initialized, 0);
-        if (voices <= 32)
-            {
-                ST(snd_engine.voice_count, voices);
-            }
-        else
-            {
-                ST(snd_engine.voice_count, 32);
-            }
-        ST(voice_pool.sequenced_limit, setting1);
-        ST(voice_pool.external_limit, setting2);
-        result = hwInit(_fp + 0, LD(snd_engine.voice_count), count, flags);
-        if (result == 0)
-            {
-                result = snd_init_engine(pp_ld_u32(_fp + 0));
-            }
-        return result;
+    u32 *rate = mxl_slot();
+    s32 result;
+    *rate = frequency;
+    snd_engine.initialized = 0;
+    if (voices <= 32) {
+        snd_engine_8004FA18.voice_count = voices;
+    } else {
+        snd_engine_8004FA18.voice_count = 32;
     }
+    voice_pool.sequenced_limit = setting1;
+    voice_pool.external_limit = setting2;
+    result = hwInit(nat_map_n64(rate), snd_engine_8004FA18.voice_count, count, flags);
+    if (result == 0) {
+        result = snd_init_engine(*rate);
+    }
+    return result;
 }
 
 PPRet pp_thunk_sndInit(const PPArg *a)

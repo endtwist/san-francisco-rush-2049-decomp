@@ -5,7 +5,11 @@
  * ROM: 0x800201D0 (48 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
 u32 pp_sndFXCheck(u32 value);
 
