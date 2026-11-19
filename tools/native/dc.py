@@ -688,7 +688,8 @@ def mutate(a, tree, idx, t):
     files = case_files(a.cases, t.addr, not a.recorded_only)
     if not files:
         die('%s: no recorded calls to mutate against' % t.name, 1)
-    srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or [t.src]
+    own = own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too
+    srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([own[0]] if own else [t.src])
     src_path = srcs[0]
     b = Build(a, tree, [t])
     exe = b.exe(srcs)

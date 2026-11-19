@@ -9,8 +9,8 @@
  *
  * dc-const: 801141B0=00000000,801141B8=00000000   (the constants compiled in)
  *
- * The C name is trk_edge_near_xz: game/track/track_collision.c still has its own emulated-memory copy under the name trk_edge_near
- * (the caller trk_poly_test, converted later, then calls this one).
+ * game/track/track_collision.c still has its own emulated-memory copy, trk_edge_near_mem (its caller trk_poly_test, converted
+ * later, then calls this one).
  *
  * ROM: 0x800AD4C8 (264 bytes)
  */
@@ -19,10 +19,11 @@
 #include "native/nat.h"
 #include "native/nat_args.h"
 #include "rom_calls.h"
+#undef trk_edge_near   /* rom_calls.h: the registry call macro of this function */
 
-s32 trk_edge_near_xz(const f32 *e, const f32 *p, f32 *out, f32 tol);
+s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol);
 
-s32 trk_edge_near_xz(const f32 *e, const f32 *p, f32 *out, f32 tol)
+s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol)
 {
     f32 ez = e[2], ex = e[0];
     f32 pz = p[2], px = p[0];
@@ -58,7 +59,7 @@ PPRet pp_thunk_trk_edge_near(const PPArg *a)
     nat_ld_f32v(ao, o, 3);
     if (ao == ae) out = e;           /* out is e or p: one object */
     else if (ao == ap) out = p;
-    r.i = (u32)trk_edge_near_xz(e, p, out, a[3].v.f);
+    r.i = (u32)trk_edge_near(e, p, out, a[3].v.f);
     nat_st_f32v(ao, out, 3);
     return r;
 }
