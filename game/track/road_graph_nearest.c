@@ -1,79 +1,84 @@
 /*
  * road_graph_nearest — finds the road point nearest to a position.
  *
- * Searches the main point list of the road header (0x801407F0, 6-byte s16
- * points) and then the point list of every node except node "skip" (and, depending
- * on atStart, the neighbour nodes that continue into it) for the point with the
- * smallest squared distance to pos. The point index goes to *outIdx and the node
- * index to *outNode (-1 when the best point is in the main list).
+ * Searches the main point list of the road header (map_net s16 points) and then
+ * the point list of every road descriptor except "skip" (and, depending on
+ * at_start, the neighbours that continue into it) for the point with the
+ * smallest squared distance to pos. The point index goes to *out_idx and the
+ * descriptor index to *out_node (-1 when the best point is in the main list).
+ *
+ * The road descriptors and the main point list are typed parameters (the registry thunk gathers them from the loaded road).
  *
  * ROM: 0x800B9B64 (516 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
 
-void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx);
+void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 at_start, s32 *out_node, const RoadPoint *pos, s32 *out_idx);
 
-/* road_graph_nearest @ 0x800B9B64 */
-void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx)
+void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 at_start, s32 *out_node, const RoadPoint *pos, s32 *out_idx)
 {
-    {
-        f32 best;
-        f32 dx;
-        f32 dy;
-        f32 dz;
-        f32 d;
-        s32 i;
-        s32 j;
-        best = pp_ld_f32(0x80123DF8u);
-        pp_st_s32(outNode, -1);
-        for (i = 0; i < LD(g_map_net); i++)
-            {
-                dx = (f32)(pp_ld_s16(LD(route_pts) + (u32)i * 6u + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
-                dy = (f32)(pp_ld_s16(LD(route_pts) + (u32)i * 6u + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));
-                dz = (f32)(pp_ld_s16(LD(route_pts) + (u32)i * 6u + 4 /*.z*/) - pp_ld_s16(pos + 4 /*.z*/));
-                d = (dx * dx + dy * dy) + dz * dz;
-                if (d < best)
-                    {
-                        best = d;
-                        pp_st_s32(outIdx, i);
-                    }
+    f32 best = unk_80123DF8;
+    s32 i, j;
+
+    *out_node = -1;
+    for (i = 0; i < map_net; i++) {
+        f32 dx = (f32)(route[i].x - pos->x);
+        f32 dy = (f32)(route[i].y - pos->y);
+        f32 dz = (f32)(route[i].z - pos->z);
+        f32 d = (dx * dx + dy * dy) + dz * dz;
+
+        if (d < best) {
+            best = d;
+            *out_idx = i;
+        }
+    }
+    for (j = 0; j < road->count; j++) {
+        const RoadBranch *b = road_branch(road, j);
+
+        if (j == skip)
+            continue;
+        if (at_start && j < skip && b->next == skip && b->next_pos == 0)
+            continue;
+        if (!at_start && j < skip && b->prev == skip && b->prev_pos + 1 == road_branch(road, skip)->num_points)
+            continue;
+        for (i = 0; i < b->num_points; i++) {
+            f32 dx = (f32)(b->points[i].x - pos->x);
+            f32 dy = (f32)(b->points[i].y - pos->y);
+            f32 dz = (f32)(b->points[i].z - pos->z);
+            f32 d = (dx * dx + dy * dy) + dz * dz;
+
+            if (d < best) {
+                *out_idx = i;
+                *out_node = j;
+                best = d;
             }
-        for (j = 0; j < LD(road_graph.branch_count); j++)
-            {
-                if (j == skip)
-                    {
-                        continue;
-                    }
-                if (atStart && j < skip && pp_ld_s8(LD(road_graph.branches) + (u32)j * 16u + 1 /*.next*/) == skip && pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 2 /*.nextPos*/) == 0)
-                    {
-                        continue;
-                    }
-                if (!atStart && j < skip && pp_ld_s8(LD(road_graph.branches) + (u32)j * 16u + 4 /*.prev*/) == skip && pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 6 /*.prevPos*/) + 1 == pp_ld_u16(LD(road_graph.branches) + (u32)skip * 16u + 10 /*.numPoints*/))
-                    {
-                        continue;
-                    }
-                for (i = 0; i < pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 10 /*.numPoints*/); i++)
-                    {
-                        dx = (f32)(pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
-                        dy = (f32)(pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));
-                        dz = (f32)(pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 4 /*.z*/) - pp_ld_s16(pos + 4 /*.z*/));
-                        d = (dx * dx + dy * dy) + dz * dz;
-                        if (d < best)
-                            {
-                                pp_st_s32(outIdx, i);
-                                pp_st_s32(outNode, j);
-                                best = d;
-                            }
-                    }
-            }
+        }
     }
 }
 
 PPRet pp_thunk_road_graph_nearest(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_road_graph_nearest((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i);
+    {
+        RoadView road;
+        RoadPoint pos;
+        RoadPoint *route = nt_get_points(route_pts ? nat_map_n64(route_pts) : 0, map_net);
+        s32 node = (s32)nt_word(a[2].v.i), idx = (s32)nt_word(a[4].v.i);
+
+        nt_road_gather(&road, 1, road_graph.branch_count);
+        pos.x = nt_get_s16(a[3].v.i);
+        pos.y = nt_get_s16(a[3].v.i + 2);
+        pos.z = nt_get_s16(a[3].v.i + 4);
+        road_graph_nearest(&road, route, (s32)a[0].v.i, (s32)a[1].v.i, &node, &pos, &idx);
+        nt_set_word(a[2].v.i, (u32)node);
+        nt_set_word(a[4].v.i, (u32)idx);
+        nt_road_free(&road);
+        free(route);
+    }
     return r;
 }
 const PPPortInfo pp_info_road_graph_nearest = { "road_graph_nearest", 0x800B9B64u, "iiiii", 'v', 32, pp_thunk_road_graph_nearest, 'g' };

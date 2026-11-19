@@ -1077,18 +1077,21 @@
   "src_sha": "558a8e884841136bfd5c85dde65e2760bb11afd8af581b08d4505c90283c6331"
  },
  "text_style_reset": {
-  "code_lines": 15,
+  "cases": 120,
+  "cases_left_out": 35,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 15,
+  "executed_lines": 10,
   "killed": 1,
   "log": [
-   "' >= ' -> ' > ' line 20: killed"
+   "' >= ' -> ' > ' line 38: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
   "src": "game/track/text_style_reset.c",
-  "src_sha": "6bebc099a9b06ce9c06c6d694158ec4abcf5e07ff058e76640eecb12e9319b65"
+  "src_sha": "46f43cad99210ab324d52522b036a9ba2ff0ca445275b9b476f7c7173d2ead75",
+  "via": "native-diffcheck"
  },
  "track_bounds_compute": {
   "code_lines": 39,
