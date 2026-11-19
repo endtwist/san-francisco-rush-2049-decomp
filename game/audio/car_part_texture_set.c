@@ -14,49 +14,45 @@
  * ROM: 0x800B2658 (396 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "nat_frame.h"
+#include <assert.h>
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
 
+/* Hides (tex == -1) or retextures one part of a car model for the car's player mask. A car outside 0..3 left the mask unset in
+ * the original (a stale local); here it is 0. */
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
 {
-    PP_FRAME(_fp, 8);
-    {
-        u32 p;
-        u32 t;
-        s16 mask;
-        if (tex < -1 || tex >= 11)
-            {
-                return;
-            }
-        switch ((s32)car)
-            {
-                case 0:
-                    mask = 1;
-                break;
-                case 1:
-                    mask = 2;
-                break;
-                case 2:
-                    mask = 4;
-                break;
-                case 3:
-                    mask = 8;
-                break;
-            }
-        if (tex == -1)
-            {
-                scene_node_hide(LD(arr_80139320, car * 13 + part, w14), 0, (s32)mask);
-            }
-        else
-            {
-                t = MBOX_FindTexture_Err(pp_ld_u32(0x8011B438u + (u32)tex * 4u), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1);
-                p = 0x80139320u + (u32)(car * 13 + part) * 64u;
-                scene_node_tex_set((s16)LDR(ghost_44200, p, model), t, -1);
-                scene_node_show(LDR(ghost_44200, p, model), 0, (s32)mask);
-            }
+    CarPartSlot *slot;
+    u32 t;
+    s16 mask = 0;
+    if (tex < -1 || tex >= 11)
+        return;
+    switch ((s32)car) {
+    case 0:
+        mask = 1;
+        break;
+    case 1:
+        mask = 2;
+        break;
+    case 2:
+        mask = 4;
+        break;
+    case 3:
+        mask = 8;
+        break;
+    }
+    assert(car * 13 + part >= 0 && car * 13 + part < (s32)(sizeof car_part_slots / sizeof car_part_slots[0]));
+    slot = &car_part_slots[car * 13 + part];
+    if (tex == -1) {
+        scene_node_hide(slot->node, 0, (s32)mask);
+    } else {
+        t = MBOX_FindTexture_Err(arr_8011B438[tex], NAT_FRAME_BUF(), 0, (s8)(lang.unk_0_0 - 1), 1);
+        scene_node_tex_set((s16)slot->node, t, -1);
+        scene_node_show(slot->node, 0, (s32)mask);
     }
 }
 

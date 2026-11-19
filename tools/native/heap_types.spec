@@ -200,3 +200,21 @@ root rank_weights 0x80150F88 RankWeights 12
 struct CheckpointCellsTail 80
   cell 56 s16[9]
 root checkpoint_cells_tail 0x80151CF4 CheckpointCellsTail 10
+#   skid marks (game/audio/skid_marks_fade.c, pool at 0x80155220): the pool header (head of the active list +16, free list +20) and the
+#   100 nodes of 36 bytes from 0x80155B30. Only the node members the fade reads or writes are declared.
+struct SkidMark 36
+  next    0  ptr SkidMark
+  start   8  f32
+  handle 12  s32
+  bytes  28  u8[4]
+  enabled 32 s32
+root skid_marks 0x80155B30 SkidMark 100
+struct SkidPool 24
+  active 16  ptr SkidMark
+  free   20  ptr SkidMark
+global skid_pool 0x80155220 SkidPool
+#   car model parts (game/audio/car_part_texture_set.c, car_model_tables_init.c): 4 cars x 13 parts of 64 bytes from 0x80139320; the
+#   scene node handle of the part is at +20 (the state map holds only the first two entries, by what the sessions touched)
+struct CarPartSlot 64
+  node 20 s32
+root car_part_slots 0x80139320 CarPartSlot 52

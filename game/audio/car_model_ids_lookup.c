@@ -11,23 +11,27 @@
  * ROM: 0x800B2828 (256 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "nat_frame.h"
+#include <assert.h>
 #include "rom_calls.h"
 
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
 
+/* Looks up the three texture ids of a car slot: "<car name><suffix j>" in the bank `model` for each of three suffixes, stored at
+ * texframes[slot * 3 + j]. The name table and the suffix table hold the addresses of their strings. */
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
 {
-    PP_FRAME(_fp, 24);
-    {
-        s32 i;
-        s32 j;
-        s32 k;
-        k = slot * 3;
-        for (j = 0; j < 3; ++j, ++k)
-            {
-                (s32)pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(_fp + 0), pp_ai(0x801233B8u), pp_ai(pp_ld_u32(0x80110D3Cu + (u32)car * 4u)), pp_ai(pp_ld_u32(0x8011B42Cu + (u32)j * 4u)));
-                pp_st_u16(0x801427C0u + (u32)k * 2u, (u16)res_record_find_by_name(_fp + 0, (s8)(s32)model, (s8)(s32)model, 1));
-            }
+    s32 j;
+    s32 k;
+    assert(car >= 0 && car < (s32)(sizeof arr_80110D3C / sizeof arr_80110D3C[0]));
+    assert(slot >= 0 && slot * 3 + 2 < (s32)(sizeof texframes / sizeof texframes[0]));
+    k = slot * 3;
+    for (j = 0; j < 3; ++j, ++k) {
+        pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(NAT_FRAME_BUF()), pp_ai(nat_map_n64(&unk_80123364[84])),
+                  pp_ai(arr_80110D3C[car]), pp_ai(arr_8011B42C[j]));
+        texframes[k].tex_id_0 = (u16)res_record_find_by_name(NAT_FRAME_BUF(), (s8)(s32)model, (s8)(s32)model, 1);
     }
 }
 

@@ -14,49 +14,43 @@
  * ROM: 0x800B066C (508 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_skid_marks_fade(void);
 
+/* Fades the marks of the skid pool: the fewer free nodes, the faster they age; a mark that has faded out frees its polygon record
+ * and goes back to the pool. */
 void pp_skid_marks_fade(void)
 {
-    {
-        u32 p;
-        u32 next;
-        s32 count = 0;
-        u32 amount;
-        f32 rate;
-        for (p = pp_ld_u32(0x80155220u + 20 /*VoiceLists.other*/); p; p = pp_ld_u32(p + 0 /*Voice.next*/))
-            count++;
-        p = pp_ld_u32(0x80155220u + 16 /*VoiceLists.active*/);
-        while (p)
-            {
-                if (!pp_ld_s32(p + 32 /*Voice.enabled*/))
-                    {
-                        p = pp_ld_u32(p + 0 /*Voice.next*/);
-                        continue;
-                    }
-                {
-                    rate = (LD(g_timer_sec) - pp_ld_f32(p + 8 /*Voice.start*/)) / (((f32)count + (f32)count) / 1.0e2f + 2.0f);
-                    amount = pp_f2i_u32(rate * 255.0f + 63.0f);
-                    if (amount < 255)
-                        {
-                            pp_st_u8(p + 28 /*Voice.bytes*/ + 3 * 1u, (u8)(255 - amount));
-                            if (pp_ld_u8(p + 28 /*Voice.bytes*/ + 3 * 1u) > 192)
-                                pp_st_u8(p + 28 /*Voice.bytes*/ + 3 * 1u, 192);
-                            poly_record_set(pp_ld_s32(p + 12 /*Voice.handle*/), 4, 0, 0, p + 28 /*Voice.bytes*/, 0, 0);
-                            p = pp_ld_u32(p + 0 /*Voice.next*/);
-                        }
-                    else
-                        {
-                            next = pp_ld_u32(p + 0 /*Voice.next*/);
-                            poly_record_free(pp_ld_s32(p + 12 /*Voice.handle*/));
-                            pool_node_remove(0x80155220u, p);
-                            p = next;
-                        }
-                }
-            }
+    SkidMark *p;
+    SkidMark *next;
+    s32 count = 0;
+    u32 amount;
+    f32 rate;
+    for (p = skid_pool.free; p; p = p->next)
+        count++;
+    p = skid_pool.active;
+    while (p) {
+        if (!p->enabled) {
+            p = p->next;
+            continue;
+        }
+        rate = (timer_sec - p->start) / (((f32)count + (f32)count) / 1.0e2f + 2.0f);
+        amount = pp_f2i_u32(rate * 255.0f + 63.0f);
+        if (amount < 255) {
+            p->bytes[3] = (u8)(255 - amount);
+            if (p->bytes[3] > 192)
+                p->bytes[3] = 192;
+            poly_record_set(p->handle, 4, 0, 0, nat_map_n64(p->bytes), 0, 0);
+            p = p->next;
+        } else {
+            next = p->next;
+            poly_record_free(p->handle);
+            pool_node_remove(nat_map_n64(&skid_pool), nat_map_n64(p));
+            p = next;
+        }
     }
 }
 
