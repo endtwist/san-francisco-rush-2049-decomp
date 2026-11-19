@@ -5771,46 +5771,42 @@
   "via": "native-diffcheck"
  },
  "path_walk_next": {
-  "code_lines": 19,
+  "cases": 230,
+  "cases_left_out": 25,
+  "code_lines": 16,
   "equivalent": 0,
-  "executed_lines": 19,
-  "killed": 7,
+  "executed_lines": 16,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 54: killed",
-   "' == ' -> ' != ' line 45: killed",
-   "' + ' -> ' - ' line 55: killed",
-   "' < ' -> ' <= ' line 49: SURVIVED",
-   "' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)' line 55: killed",
-   "' + ' -> ' - ' line 55: killed",
-   "' * ' -> ' + ' line 55: killed",
-   "' + ' -> ' - ' line 55: killed"
+   "' < ' -> ' <= ' line 32: killed",
+   "' == ' -> ' != ' line 30: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 17,
-  "sites_total": 17,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/track/path_walk_next.c",
-  "src_sha": "23ee095a9a2c771e712d10e4c61346bf0c278528daffadbdf324b959a4f9a1c8"
+  "src_sha": "a1360efbc788ab323cee7dfcabf8d3e1b9cdc19a795cceac22262aa1a0a4a034",
+  "via": "native-diffcheck"
  },
  "path_walk_prev": {
-  "code_lines": 20,
-  "equivalent": 1,
-  "executed_lines": 20,
-  "killed": 6,
+  "cases": 252,
+  "cases_left_out": 29,
+  "code_lines": 17,
+  "equivalent": 0,
+  "executed_lines": 17,
+  "killed": 4,
   "log": [
-   "' == ' -> ' != ' line 45: killed",
-   "' < ' -> ' <= ' line 49: SURVIVED",
-   "' + ' -> ' - ' line 56: killed",
-   "' + ' -> ' - ' line 55: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 49: EQUIVALENT (identical object)",
-   "' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)' line 56: killed",
-   "' + ' -> ' - ' line 55: killed",
-   "' + ' -> ' - ' line 49: killed"
+   "' < ' -> ' <= ' line 34: killed",
+   "' == ' -> ' != ' line 32: killed",
+   "' - ' -> ' + ' line 40: killed",
+   "' != ' -> ' == ' line 34: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 32,
-  "sites_total": 32,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/track/path_walk_prev.c",
-  "src_sha": "788080dde540a13c0ab561eade4041bc13a51baabcfef69a954035d85dbe7536"
+  "src_sha": "d6741f2d56547cc172141188a192311fbfb1de4416bb21a63ff08521b00368da",
+  "via": "native-diffcheck"
  },
  "pause_panel_clear": {
   "code_lines": 52,

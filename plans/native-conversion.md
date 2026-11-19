@@ -787,3 +787,44 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 **Left as the lanes reported it** (nothing of it was impossible for the integrator to leave: it is work of later rounds): the unconverted units of B5 (5), B6 (14), B4's
 below-bar evidence (12 functions with a V3 kill rate under 80%), U3 (23 callees and 14 units), U4 (84 units), U5 (70 units), U6 (109 units); `dispatch_model_rows.tsv`
 (U4) is not added to the spec.
+
+## Round 2, U6-pointers-objects-race-track (branch `native/r2-U6-pointers-objects-race-track`)
+
+Assignment: objects, race, track, battle and boot units (42). **Converted and verified: 24 of 42** (`converted.tsv`, lane `r2-U6-pointers-objects-race-track`). Every one passes
+diffcheck over the recorded or targeted cases plus 24 perturbations per case: 13,780 cases in the final run, 454 cases left out by hash with the reason of each group in
+`tools/native/targeted/r2u6_skips.tsv` (an index or enum outside the native table the function now bounds: `nat_idx` trap or `NAT_AT` fault; one gate coordinate set to NaN; bytes of a word
+that no member holds). `schedule.py`: native units 586 to 610, to convert 564 to 540, convertible now 205.
+
+| group | units | cases, mutation (`--per 12`) |
+|---|---|---|
+| sound commands (`SndCmdSlot` payload members `arg04`, `arg08`, `byte0C`, `byte0D`) | `snd_master_volume_queue` 156 cases, mutation 2/3 (the survivor is `blend > 1.0f` to `>=`: both give 1.0, equivalent); `sync_entry_register` 148 cases, no mutable site | callers `music_start_selected` 1,194 cases 7/8 (the survivor, `song < 12` to `<=`, is shadowed by the `song == 12` test before it), `sfx_flag_set_effects_volume` 109, `speed_mode0_wrapper` 5 (no mutable site); the private copies of `snd_master_volume_queue` are gone, the callers call the registry function |
+| blit callbacks | `callback_init` 106, `struct_callback_init` 239 | no mutable site |
+| targets (`Target`, `TargetData` records, spec) | `target_hit_stationary_start` 518 (1/1), `target_hit_turn_start` 2,979 (7/7), `target_visual_start` 659 (1/1), `target_pickup_collect` 1,072 (3/3), `target_knockdown_start` 1,319 (1/4) | `target_knockdown_start` is below the bar for a harness reason: the three survivors are the `car->dir * 0.125f` products held in a local that only the `LookInDir` callee reads, and the harness neither compares a frame word nor sees what a callee read from the function's own frame |
+| track (typed road, route and box views in `nat_track_u6.h` / `nat_track_b6.h`) | `path_walk_next` 230 (2/2), `path_walk_prev` 252 (4/4), `path_pos_retreat` 404 (7/9), `road_box_scene_find` 195 (6/7, 1 equivalent), `track_bounds_compute` 1,091 (10/10), `gate_route_cross_find` 565 (10/12), `track_coin_collected` 248 (8/8), `gate_cross_indices_update` 430 (12/12; `cp_slot` is the 20-slot view of a checkpoint over `node`, `first_point_24_`, `raw_26`, `second_point`, `raw_2E`, `index` and `checkpoint_cells_tail`) | `path_pos_retreat`: the two survivors are `segment < 0` to `<=` and `*out_distance < 0` to `<=`; the first needs the words `map_net` and the loop checkpoint's node, which the unconverted port does not read on the path the seed takes (the harness image holds only words the reference touched), the second is equivalent (it stores 0 over 0). `gate_route_cross_find`: `>=`/`<=` of the radius test (float boundary) |
+| objects, race, other | `obj_pool_alloc` 1,028 (2/2), `target_overlap_low` 610 (12/12), `finish_state_alt` 33 (4/5), `pos_pull_toward_target_if_blocked` 190 (10/10) | |
+
+**Seeds** (NOCASES units; the reference records the result, `seed_cases.py`): `tools/native/targeted/r2u6_track_cases.py` (the four track walks, `road_box_scene_find`, `target_overlap_low`),
+`r2u6_cases.py`, `r2u6_sound_cases.py`, `r2u6_misc_cases.py`, `r2u6_gate_cases.py`, `r2u6_bounds_cases.py`, `r2u6_target_cases.py`. Where a function writes through an output pointer, the seed puts the
+output in a mapped block (`arr_8010FFD4`): a caller frame word is not compared by the harness, so an output left in a frame cannot kill a mutant.
+`diffcheck`'s reference for `speed_mode0_wrapper` and `sfx_flag_set_effects_volume` is the unconverted port with its private copy of `snd_master_volume_queue` replaced by a call to the registry function
+(the same code: the callers call it as a callee now).
+
+**Harness and model changes** (`ser_test` and the serializer round trip re-run on the 22 sessions, below):
+- `tools/native/harness/dc_main.c`, `state_native.c`, `dc_iface.h`, `game/native/native_ser.c` (`nat_foreign_host`), `nat_buf.h` (`nat_local_addr` hands out a distinct pseudo address per live local): a word that a replayed callee
+  wrote into the original's frame is applied to the local the converted function passed (`dc_native_poke_local`), so a function can hand a local array to a callee that fills it
+  (`pos_pull_toward_target_if_blocked` passes `vec` to `vec3_normalize`; `target_knockdown_start` and `target_visual_start` pass the direction and the matrix local to `LookInDir`).
+- `heap_types.spec`: `SndCmdSlot` members `arg04`, `arg08`, `byte0C`, `byte0D`; records `TargetData` (76 bytes) and `Target` (112 bytes: `flags`, `node`, `type`, `uv[9]`, `soundPos[3]`, `state`, `slot`, `data`).
+  `unblock.sh` and `shape_check.py` re-run (placeholders for the target shape are gone).
+
+**Gates measured:** `core_tests.sh` passes after the model change (`ser_test` 4 random images, `bad_bytes=0`, one home per byte, 3,430,589 mapped bytes; tree, heap, res and platform tests 695,520 checks);
+G-ram `--native-head` (head = the merge base's `game/` with this branch's `game/native`): 22 of 22 sessions identical in every field, 140,876 fields, 902 s.
+
+**Left (18 units), not converted in this run:** `debris_object_update` (`Obj`, `Model`, `Phys` records and a frame vector for `rotateuv` are not in the spec), `circuit_code_apply` (callee `race_record_begin` not convertible; the bit
+reader callees fill frame cells), `race_distance_stats_commit` and `race_stats_commit` (`profile_stats_commit`, a writer of the profile through a handle, needs a writable profile view with the N64 address
+of the block), `pak_note_block_checksum_update` (same writable profile view; the block is `NlProfile.session` at +1780), `car_exhaust_flames_update` (`hud_options+*` record), `object_box_car_collide` (the record
+behind `heap_800B2DF8_832.record` has no type; callee `car_object_collide` takes the car by address), `coin_object_update` (no blocking reason in `schedule.tsv`, not attempted), `player_conditional_check` and
+`car_sounds_stop` (the layer records at 0x80140420, 0x80140640, 0x801406C0 are partial members of three tables: the model needs one `SndLayer` record of 20 bytes per layer for a typed pointer), `audio_options_input`
+(callee `menu_input_sound_updown`), `race_car_reset_check` (opaque expression at line 121 and `Vehicle2056` accesses), `RaceStateMachine_Update` (pointer variable `v`, `pause_panel_setup`), `trk_road_tube`,
+`world_raycast`, `trk_surface_probe` (the segment table `g_segs` of 132-byte records is a loader-owned word with no typed view; the matrix and position arguments are caller memory the callees `trk_rot01` /
+`trk_rot12` rewrite), `scene_node_model_draw` (1,454 lines) and `scene_walk` (1,841 lines; both read the scene node and display-list records).
+

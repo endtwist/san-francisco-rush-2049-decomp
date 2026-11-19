@@ -677,3 +677,27 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+callback_init	boot/callback_init.c	0x80100D30	r2-U6-pointers-objects-race-track	types.h	PASS	106 cases (recorded or targeted + perturbed 24); mutation 0/0
+finish_state_alt	race/finish_state_alt.c	0x800F8B70	r2-U6-pointers-objects-race-track	types.h	PASS	33 cases (recorded or targeted + perturbed 24); mutation 4/5
+gate_cross_indices_update	audio/gate_cross_indices_update.c	0x800BA7C4	r2-U6-pointers-objects-race-track	types.h	PASS	430 cases (recorded or targeted + perturbed 24); mutation 12/12
+gate_route_cross_find	track/gate_route_cross_find.c	0x800BA2B8	r2-U6-pointers-objects-race-track	types.h	PASS	565 cases (recorded or targeted + perturbed 24); mutation 10/12
+music_start_selected	audio/music_start_selected.c	0x800D6160	r2-U6-pointers-objects-race-track	types.h	PASS	1194 cases (recorded or targeted + perturbed 24); mutation 7/8
+obj_pool_alloc	objects/obj_pool_alloc.c	0x8008E3C0	r2-U6-pointers-objects-race-track	types.h	PASS	1028 cases (recorded or targeted + perturbed 24); mutation 2/2
+path_pos_retreat	track/path_pos_retreat.c	0x800D2CDC	r2-U6-pointers-objects-race-track	types.h	PASS	404 cases (recorded or targeted + perturbed 24); mutation 7/9
+path_walk_next	track/path_walk_next.c	0x800D2DCC	r2-U6-pointers-objects-race-track	types.h	PASS	230 cases (recorded or targeted + perturbed 24); mutation 2/2
+path_walk_prev	track/path_walk_prev.c	0x800D2E94	r2-U6-pointers-objects-race-track	types.h	PASS	252 cases (recorded or targeted + perturbed 24); mutation 4/4
+pos_pull_toward_target_if_blocked	objects/pos_pull_toward_target_if_blocked.c	0x800C69C0	r2-U6-pointers-objects-race-track	types.h	PASS	190 cases (recorded or targeted + perturbed 24); mutation 10/10
+road_box_scene_find	track/road_box_scene_find.c	0x800AB53C	r2-U6-pointers-objects-race-track	types.h	PASS	195 cases (recorded or targeted + perturbed 24); mutation 6/7
+sfx_flag_set_effects_volume	boot/sfx_flag_set_effects_volume.c	0x800FB234	r2-U6-pointers-objects-race-track	types.h	PASS	109 cases (recorded or targeted + perturbed 24); mutation 0/0
+snd_master_volume_queue	race/snd_master_volume_queue.c	0x800C9210	r2-U6-pointers-objects-race-track	types.h	PASS	156 cases (recorded or targeted + perturbed 24); mutation 2/3
+speed_mode0_wrapper	memory/speed_mode0_wrapper.c	0x800C92DC	r2-U6-pointers-objects-race-track	types.h	PASS	5 cases (recorded or targeted + perturbed 24); mutation 0/0
+struct_callback_init	boot/struct_callback_init.c	0x8010B528	r2-U6-pointers-objects-race-track	types.h	PASS	239 cases (recorded or targeted + perturbed 24); mutation 0/0
+sync_entry_register	race/sync_entry_register.c	0x800C9194	r2-U6-pointers-objects-race-track	types.h	PASS	148 cases (recorded or targeted + perturbed 24); mutation 0/0
+target_hit_stationary_start	objects/target_hit_stationary_start.c	0x8010DAF8	r2-U6-pointers-objects-race-track	types.h	PASS	518 cases (recorded or targeted + perturbed 24); mutation 1/1
+target_hit_turn_start	objects/target_hit_turn_start.c	0x8010DBB8	r2-U6-pointers-objects-race-track	types.h	PASS	2979 cases (recorded or targeted + perturbed 24); mutation 7/7
+target_knockdown_start	objects/target_knockdown_start.c	0x8010D9CC	r2-U6-pointers-objects-race-track	types.h	PASS	1319 cases (recorded or targeted + perturbed 24); mutation 1/4
+target_overlap_low	objects/target_overlap_low.c	0x8010C588	r2-U6-pointers-objects-race-track	types.h	PASS	610 cases (recorded or targeted + perturbed 24); mutation 12/12
+target_pickup_collect	objects/target_pickup_collect.c	0x8010DF90	r2-U6-pointers-objects-race-track	types.h	PASS	1072 cases (recorded or targeted + perturbed 24); mutation 3/3
+target_visual_start	objects/target_visual_start.c	0x8010E72C	r2-U6-pointers-objects-race-track	types.h	PASS	659 cases (recorded or targeted + perturbed 24); mutation 1/1
+track_bounds_compute	track/track_bounds_compute.c	0x800B9740	r2-U6-pointers-objects-race-track	types.h	PASS	1091 cases (recorded or targeted + perturbed 24); mutation 10/10
+track_coin_collected	track/track_coin_collected.c	0x800F7A98	r2-U6-pointers-objects-race-track	types.h	PASS	248 cases (recorded or targeted + perturbed 24); mutation 8/8
