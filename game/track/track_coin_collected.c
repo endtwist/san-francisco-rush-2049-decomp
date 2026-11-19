@@ -11,6 +11,7 @@
  * The profile chains are typed parameters (the registry thunk builds them from the state).
  *
  * ROM: 0x800F7A98 (392 bytes)
+ * dc-vary: 8014978C=05000000; 8014978C=06000000; 8014978C=0D000000; 8014978C=0E000000; 8014978C=11000000; 8014978C=12000000
  */
 #include "pp_rt.h"
 #include "native/types.h"

@@ -9,39 +9,40 @@
  * pickup sound.
  *
  * ROM: 0x8010DF90 (364 bytes)
+ * Native: Target and TargetData records (the coin data the target points to); the callees take the node and car numbers.
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_target_pickup_collect(u32 arg0);
+void pp_target_pickup_collect(Target *t);
 
-/* target_pickup_collect @ 0x8010DF90 */
-void pp_target_pickup_collect(u32 arg0)
+void pp_target_pickup_collect(Target *t)
 {
-    {
-        s8 temp_a2;
-        u32 temp_s1;
-        temp_a2 = pp_ld_s8(arg0 + 92 * 1u);
-        pp_st_u8(arg0 + 4 * 1u, (u8)(pp_ld_u8(arg0 + 4 * 1u) & 65531));
-        temp_s1 = pp_ld_u32(arg0 + 108 * 1u);
-        if (pp_ld_s8(0x80152B74u + (u32)(temp_a2 * 952) * 1u) >= 0 && track_coin_collected((s32)temp_a2, (s32)pp_ld_u16(temp_s1 + 74 * 1u)) == 0)
-            {
-                track_coin_mark_collected((s32)pp_ld_s8(arg0 + 92 * 1u), (s32)pp_ld_u16(temp_s1 + 74 * 1u));
-                scene_node_hide(pp_ld_s32(arg0 + 12 * 1u), 1, 1 << (pp_ld_s8(0x80152B74u + (u32)(pp_ld_s8(arg0 + 92 * 1u) * 952) * 1u) & 31));
-                scene_node_hide(pp_ld_s32(temp_s1 + 0 * 1u), 1, 1 << (pp_ld_s8(0x80152B74u + (u32)(pp_ld_s8(arg0 + 92 * 1u) * 952) * 1u) & 31));
-                if (pp_st_u16(temp_s1 + 72 * 1u, (u16)(pp_ld_u16(temp_s1 + 72 * 1u) & ~(1 << (pp_ld_s8(0x80152B74u + (u32)(pp_ld_s8(arg0 + 92 * 1u) * 952) * 1u) & 31)))) == 0)
-                    {
-                        pp_st_u8(arg0 + 4 * 1u, (u8)(pp_ld_u8(arg0 + 4 * 1u) | 128));
-                    }
-                car_sfx_play_at(pp_ld_s32(0x8011754Cu + (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u), (s32)pp_ld_s8(arg0 + 92 * 1u), arg0 + 56 * 1u, 2);
-            }
+    s8 slot = t->slot;
+    TargetData *data;
+
+    t->flags = (u8)(t->flags & 0xFB);
+    data = t->data;
+    if (game_car[nat_idx(slot, 6)].slot_35C >= 0 && track_coin_collected((s32)slot, (s32)data->coin) == 0) {
+        s32 bit = 1 << (game_car[nat_idx(t->slot, 6)].slot_35C & 31);
+
+        track_coin_mark_collected((s32)t->slot, (s32)data->coin);
+        scene_node_hide((u32)t->node, 1, (u32)bit);
+        scene_node_hide((u32)data->handle, 1, (u32)bit);
+        data->mask = (u16)(data->mask & ~bit);
+        if (data->mask == 0)
+            t->flags = (u8)(t->flags | 128);
+        car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, nat_map_n64(t->soundPos), 2);
     }
 }
 
 PPRet pp_thunk_target_pickup_collect(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_target_pickup_collect(a[0].v.i);
+    pp_target_pickup_collect((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_target_pickup_collect = { "target_pickup_collect", 0x8010DF90u, "i", 'v', 32, pp_thunk_target_pickup_collect, 'g' };

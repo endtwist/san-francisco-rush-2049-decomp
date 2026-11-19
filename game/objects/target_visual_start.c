@@ -8,52 +8,48 @@
  *
  * ROM: 0x8010E72C (252 bytes)  target_visual_start
  * ROM: none (C helper)  PointInDir
+ * Native: Target and EffectNode records; PointInDir was LookInDir on the matrix local (its callee fills the local, which then goes to the target by mat3_copy).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "native/nat_buf.h"
 
-static void pp_PointInDir(u32 dir, u32 m);
-void pp_target_visual_start(u32 t);
+void pp_target_visual_start(Target *t);
 
-static /* PointInDir @ 0x00000000 */
-void pp_PointInDir(u32 dir, u32 m)
+void pp_target_visual_start(Target *t)
 {
-    {
-        LookInDir(dir, m + 0 /*MATRIX.uvs*/);
-    }
-}
+    const ObjectModel *info = &object_models[nat_idx(t->type, 131)];
+    const CarData *car;
+    EffectNode *v;
+    f32 uvs[9];
+    u32 uvs_addr;
 
-/* target_visual_start @ 0x8010E72C */
-void pp_target_visual_start(u32 t)
-{
-    PP_FRAME(_fp, 48);
-    {
-        u32 v;
-        u32 car;
-        if (!(v = effect_node_alloc()))
-            {
-                return;
-            }
-        pp_st_s16(v + 4 /*Visual.index*/, 0);
-        pp_st_u32(v + 20 /*Visual.func*/, LD(object_models, pp_ld_s16(t + 16 /*Target.type*/), animation));
-        pp_st_u32(v + 12 /*Visual.data*/, t);
-        pp_st_f32(v + 16 /*Visual.timeStamp*/, 0.0333333f);
-        pp_st_s16(t + 90 /*Target.state*/, 4);
-        pp_st_u8(t + 4 /*Target.flags*/, (u8)(pp_ld_u8(t + 4 /*Target.flags*/) & ~6));
-        car = 0x80152818u + (u32)pp_ld_s8(t + 92 /*Target.slot*/) * 952u;
-        pp_PointInDir(car + 20 /*GameCar.RWV*/, _fp + 0);
-        mat3_copy(_fp + 0 + 0 /*MATRIX.uvs*/, t + 20 /*Target.uv*/);
-        pp_st_u32(v + 0 /*Visual.next*/, LD(freelist));
-        ST(freelist, v);
-        car_sfx_play_at(LD(object_models, pp_ld_s16(t + 16 /*Target.type*/), trackA), (s32)pp_ld_s8(t + 92 /*Target.slot*/), t + 56 /*Target.soundPos*/, 2);
-    }
+    v = (EffectNode *)nat_map_host(effect_node_alloc());
+    if (v == NULL)
+        return;
+    v->count = 0;
+    v->unk_14 = info->animation;
+    v->link = t;
+    v->value = 0.0333333f;
+    t->state = 4;
+    t->flags = (u8)(t->flags & ~6);
+    car = &game_car[nat_idx(t->slot, 6)];
+    uvs_addr = nat_local_addr(uvs, sizeof uvs);
+    LookInDir(nat_map_n64(car->dir_14), uvs_addr);
+    mat3_copy(uvs_addr, nat_map_n64(t->uv));
+    nat_local_release(uvs);
+    v->next = freelist;
+    freelist = v;
+    car_sfx_play_at((u32)info->trackA, (s32)t->slot, nat_map_n64(t->soundPos), 2);
 }
 
 PPRet pp_thunk_target_visual_start(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_target_visual_start(a[0].v.i);
+    pp_target_visual_start((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_target_visual_start = { "target_visual_start", 0x8010E72Cu, "i", 'v', 32, pp_thunk_target_visual_start, 'g' };

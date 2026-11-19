@@ -9,6 +9,7 @@
 #ifndef NAT_TRACK_U6_H
 #define NAT_TRACK_U6_H
 #include <stdlib.h>
+#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk_b6.h"

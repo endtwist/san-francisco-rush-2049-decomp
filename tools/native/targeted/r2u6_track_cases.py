@@ -10,7 +10,7 @@ import struct
 ROAD = 0x80300000
 BRANCHES = 0x801407FC
 STACK = 0x8081A000
-OUT = STACK - 0x40          # words of the caller's frame the outputs point at
+OUT = 0x8010FFD4            # three words of arr_8010FFD4 (a mapped block: a caller frame word is not compared by the harness, so the outputs live here)
 MAP_NET = 0x801407F0
 CP_HDR = 0x80151CE8
 CP_NODE_WORD = 0x80151CF4 + 0x20       # checkpoints[0]: halfword +0x22 (node) is the low half of this word
@@ -68,7 +68,8 @@ def walk_prev(D):
 def retreat(D):
     out = []
     for seg, dist, amount in ((-1, 500, 100), (-1, 500, 400), (-1, 100, 500), (-1, 200, 50), (-1, 300, 0), (-1, 299, 0), (-1, 5000, 4800),
-                              (0, 50, 20), (0, 50, 50), (0, 10, 40), (1, 3, 100), (2, 100, 200), (3, 0, 0), (3, 7, 7), (3, 7, 8)):
+                              (0, 50, 20), (0, 50, 50), (0, 10, 40), (1, 3, 100), (2, 100, 200), (3, 0, 0), (3, 7, 7), (3, 7, 8),
+                              (-1, 300, 50), (-1, 301, 400), (-1, 300, 300)):
         w = road(CHAIN)
         w[MAP_NET] = 1000 << 16
         w[CP_HDR] = 0x00000000                      # unk_0 = 0, loop_checkpoint = 0

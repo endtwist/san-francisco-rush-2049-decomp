@@ -20745,6 +20745,17 @@ member	MacroCommand	word0	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	MacroCommand	word1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	SpeedoSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	SpeedoSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	TargetData	handle	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	TargetData	mask	0x48	4	2	1	2	be	u16			heap_types.spec	20
+member	TargetData	coin	0x4A	6	2	1	2	be	u16			heap_types.spec	20
+member	Target	flags	0x4	0	1	1	1	be	u8			heap_types.spec	20
+member	Target	node	0xC	4	4	1	4	be	s32			heap_types.spec	20
+member	Target	type	0x10	8	2	1	2	be	s16			heap_types.spec	20
+member	Target	uv	0x14	12	4	9	4	be	f32			heap_types.spec	20
+member	Target	soundPos	0x38	48	4	3	4	be	f32			heap_types.spec	20
+member	Target	state	0x5A	60	2	1	2	be	s16			heap_types.spec	20
+member	Target	slot	0x5C	62	1	1	1	be	s8			heap_types.spec	20
+member	Target	data	0x6C	64	4	1	4	be	ptr	TargetData		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
