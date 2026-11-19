@@ -938,6 +938,13 @@ def load_spec(names):
         f = f[1:] if f[0] == '\x00member' else f
         nm, off, kind = f[0], int(f[1], 0), f[2]
         st.members.append(spec_member(nm, off, kind, f[3] if len(f) > 3 else ''))
+    # a spec struct whose members share bytes (the same word read as two kinds by two users of the record, e.g. CarSlot +12 as s32 / f32) is
+    # settled like a generated one: the best member is kept and a same-shape view becomes an alternative of its union
+    for st in out:
+        spans = sorted((m.off, m.off + (m.count if m.ctype == 'bytes' else (m.count - 1) * (m.es or m.w) + m.w)) for m in st.members)
+        if any(spans[i][1] > spans[i + 1][0] for i in range(len(spans) - 1)):
+            st.members, views = settle_struct(st.members, [])
+            st.views = [(v.name, v.ctype, v.off, v.w, v.count, v.es) for v in views]
     return out, glob, ptrf, sroots
 
 

@@ -630,6 +630,8 @@ struct CarSlot 24
   handle  6  s16
   index   8  s16
   idx    12  s32
+  angle  12  f32
+  time   16  f32
   cb     20  u32
 root car_slots_0 0x80152928 CarSlot 21
 root car_slots_1 0x80152CE0 CarSlot 21
@@ -728,6 +730,8 @@ struct CarSpec 180
   tire_info_1      0x64 ptr TireDesc
   tire_info_2      0x68 ptr TireDesc
   tire_info_3      0x6C ptr TireDesc
+  tire_x           0x70 f32[4:12]
+  tire_y           0x74 f32[4:12]
   tire_positions   0x78 f32[4:12]
   enginvmi         0xA0 f32
   unk_A4           0xA4 f32
@@ -735,6 +739,10 @@ struct CarSpec 180
   unk_AC           0xAC f32
   unk_B0           0xB0 f32
 root car_specs 0x801108D0 CarSpec 6
+#   (r2-B2, anim_state_update) tire_x / tire_y: the other two floats of each 12-byte tire position (+112 + 12 * tire: x, y, then the z of tire_positions)
+#   the wheel scale tables read by anim_state_update: five rows (the visual row: 0, or the player + 1 in mode 2) of thirteen car types, front then rear
+array wheel_scale_front 0x801112DC f32 65
+array wheel_scale_rear 0x801113E0 f32 65
 #   a tire description: six floats copied into the car's tire record (tire_desc_copy)
 struct TireDesc 24
   v 0 f32[6]

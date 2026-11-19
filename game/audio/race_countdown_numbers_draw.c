@@ -18,21 +18,12 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
+#include "render/poly_native.h"
 #include "rom_calls.h"
 
 void pp_race_countdown_numbers_draw(s32 show);
 
 #define VIEW_MATRIX_OFFSET 48u   /* the 3x3 matrix inside a 152-byte view record */
-
-/* the polygon record a handle names (the handle is the N64 address of the record) */
-static PolyRecord *poly_of(u32 handle)
-{
-    void *p = nat_map_host(handle);
-
-    if (p == NULL || nat_is_token(p))
-        pp_fault("polygon handle is no record", handle);
-    return (PolyRecord *)p;
-}
 
 void pp_race_countdown_numbers_draw(s32 show)
 {
@@ -80,7 +71,7 @@ void pp_race_countdown_numbers_draw(s32 show)
                         rom_sfx_play(77, 0, 1, 0);
                 }
                 poly_record_set(*poly, 4, fa, unk_80154398, nat_map_n64(&unk_801140F4), 0, 1);
-                poly_of(*poly)->flags &= 32767;
+                POLY_RECORD(poly_record_of(*poly)).flags &= 32767;
             } else {
                 poly_record_set(*poly, 4, fa, unk_80154398, nat_map_n64(&unk_801140F4), 0, 1);
             }

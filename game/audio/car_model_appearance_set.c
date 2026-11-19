@@ -1,106 +1,94 @@
 /*
- * car_model_appearance_set — applies a car's texture and visibility state to its scene
- * nodes.
+ * car_model_appearance_set — applies a car's texture and visibility state to its scene nodes.
  *
- * Takes a player, a mode (13 means hidden car) and an apply flag. When apply is
- * set, mode is not 13 and the car model has bit 16 set in its flags (+232), the
- * car's flags (+2004) and the model's flags are masked with ~16, or with ~96
- * (or unchanged) when the player's config mode byte is 6 and the byte at
- * 0x80146180 + player is 2 (or 1), with thread 0x80034840 stopped meanwhile.
- * It then sets texture ids on the scene nodes of the record at
- * 0x80139320 + player*64: the root gets the id from car_model_texture_get, the
- * body the player's texture entry, the four wheels the fixed entry at
- * 0x801428F8, and the first wheel a texture from the table at 0x80143F74. The
- * root is shown; the body is hidden unless the model's selection byte (+861) is
- * 1. With apply set, the five extras are hidden, and so are the wheels when
- * mode is 13 or the selection is below 2; mode 13 also hides the body and sets
- * bit 16 on the car and model flags.
+ * Takes a player, a mode (13 means hidden car) and an apply flag. When apply is set, mode is not 13 and the car model has bit 16 set in its flags,
+ * the car's flags and the model's flags are masked with ~16, or with ~96 (or unchanged) when the player's slot kind is 6 and the pad kind of the
+ * player is 2 (or 1), with the thread 0x80034840 stopped meanwhile. It then sets texture ids on the scene nodes of the player's part-slot record: the
+ * root gets the id from car_model_texture_get, the body the player's texture entry, the four wheels the detail model, and the first wheel a texture
+ * from the variant table. The root is shown; the body is hidden unless the model's render state is 1. With apply set, the five extras are hidden,
+ * and so are the wheels when mode is 13 or the render state is below 2; mode 13 also hides the body and sets bit 16 on the car and model flags.
  *
  * ROM: 0x800B200C (980 bytes)
+ * Native: the pad kinds of the four players are four scalars in the model (padkind[0], unk_80146181 .. unk_80146183); the detail model id is
+ * the word the model carries as the last (156th) entry of texframes; the thread is named by the address of its OSThread (the platform call
+ * still takes it) until the scheduler is native.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-static void pp_resource_set_object(s16 index, u16 object);
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
 
-static
-void pp_resource_set_object(s16 index, u16 object)
+#define GAME_THREAD 0x80034840u          /* the OSThread that reads these flag words */
+#define CAR_DETAIL_MODEL_ID texframes[156].tex_id_0   /* car_models.detail_model_id (0x801428F8) */
+
+static s8 pad_kind(s32 player)
 {
-    {
-        ST(models, index, id, object);
+    switch (nat_index(player, 4, __LINE__)) {
+    case 0: return padkind[0];
+    case 1: return (s8)unk_80146181;
+    case 2: return (s8)unk_80146182;
+    default: return (s8)unk_80146183;
     }
+}
+
+static void resource_set_object(s16 index, u16 object)
+{
+    NAT_AT(models, index).id = object;
 }
 
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
 {
-    {
-        u32 model;
-        u32 slot;
-        s32 mask;
-        u16 color;
-        s16 i;
-        if (apply && mode != 13)
-            {
-                if (pp_ld_u32(0x80152818u + (u32)player * 952u + 232 /*Model952.flags*/) & 16)
-                    {
-                        osStopThread(0x80034840u);
-                        if (LD(slots, player, kind) != 6 || pp_ld_s8(0x80146180u + (u32)player * 1u) == 0)
-                            mask = ~16;
-                        else
-                            if (pp_ld_s8(0x80146180u + (u32)player * 1u) == 2)
-                                mask = ~96;
-                            else
-                                mask = -1;
-                        pp_st_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/, pp_ld_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/) & (u32)mask);
-                        pp_st_u32(0x80152818u + (u32)player * 952u + 232 /*Model952.flags*/, pp_ld_u32(0x80152818u + (u32)player * 952u + 232 /*Model952.flags*/) & (u32)mask);
-                        osStartThread(0x80034840u);
-                    }
+    CarData *model = &NAT_AT(game_car, player);
+    Car *car = &NAT_AT(cars, player);
+    CarPartSlot *slot = &NAT_AT(car_part_slots, player);
+    s32 mask;
+    u16 color;
+    s16 i;
+
+    if (apply && mode != 13) {
+        if (model->flags_E8 & 16) {
+            osStopThread(GAME_THREAD);
+            if (NAT_AT(slots, player).kind_7 != 6 || pad_kind(player) == 0)
+                mask = ~16;
+            else if (pad_kind(player) == 2)
+                mask = ~96;
+            else
+                mask = -1;
+            car->flags &= (u32)mask;
+            model->flags_E8 &= (u32)mask;
+            osStartThread(GAME_THREAD);
+        }
+    }
+    color = (u16)car_model_texture_get(player, mode);
+    resource_set_object((s16)slot->id_0[0], color);
+    model->model_F4 = slot->id_0[0];
+    resource_set_object((s16)slot->body_10, NAT_AT(texframes, (s16)(player * 3) + 1).tex_id_0);
+    for (i = 0; i < 4; i++)
+        resource_set_object((s16)slot->details_1C_[i], CAR_DETAIL_MODEL_ID);
+    if (unk_80156994 || track_index >= 6)
+        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + car->body_type).def), -1);
+    else
+        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(texdef_ref[16].def), -1);
+    scene_node_show(slot->id_0[0], 1, 15);
+    if (model->render_state != 1)
+        scene_node_hide(slot->body_10, 1, 15);
+    if (apply) {
+        for (i = 0; i < 5; i++)
+            scene_node_hide(slot->details_1C_[4 + i], 1, 15);
+        if (mode == 13 || model->render_state < 2) {
+            for (i = 0; i < 4; i++)
+                scene_node_hide(slot->details_1C_[i], 1, 15);
+            if (mode == 13) {
+                scene_node_hide(slot->body_10, 1, 15);
+                osStopThread(GAME_THREAD);
+                car->flags |= 16;
+                model->flags_E8 |= 16;
+                osStartThread(GAME_THREAD);
             }
-        model = 0x80152818u + (u32)player * 952u;
-        if (model)
-            {
-            }
-        color = (u16)car_model_texture_get(player, mode);
-        slot = 0x80139320u + (u32)player * 64u;
-        pp_resource_set_object((s16)pp_ld_s32(slot + 0 /*Slot64.root*/), color);
-        pp_st_s32(model + 244 /*Model952.model*/, pp_ld_s32(slot + 0 /*Slot64.root*/));
-        pp_resource_set_object((s16)pp_ld_s32(slot + 16 /*Slot64.body*/), pp_ld_u16(0x801427C2u + (u32)(s16)(player * 3) * 2u));
-        for (i = 0; i < 4; i++)
-            pp_resource_set_object((s16)pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u), LD(car_models.detail_model_id));
-        if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
-            {
-                scene_node_tex_set((s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u), LD(car_variant_tex, LD(cars, player, body_type), tex), -1);
-            }
-        else
-            {
-                scene_node_tex_set((s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u), pp_ld_u32(0x80143F74u + 13 * 4u), -1);
-            }
-        scene_node_show(pp_ld_s32(slot + 0 /*Slot64.root*/), 1, 15);
-        if (pp_ld_s8(model + 861 /*Model952.selection*/) != 1)
-            scene_node_hide(pp_ld_s32(slot + 16 /*Slot64.body*/), 1, 15);
-        if (apply)
-            {
-                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 0 * 4u), 1, 15);
-                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 1 * 4u), 1, 15);
-                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 2 * 4u), 1, 15);
-                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 3 * 4u), 1, 15);
-                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 4 * 4u), 1, 15);
-                if (mode == 13 || pp_ld_s8(model + 861 /*Model952.selection*/) < 2)
-                    {
-                        for (i = 0; i < 4; i++)
-                            scene_node_hide(pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u), 1, 15);
-                        if (mode == 13)
-                            {
-                                scene_node_hide(pp_ld_s32(slot + 16 /*Slot64.body*/), 1, 15);
-                                osStopThread(0x80034840u);
-                                pp_st_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/, pp_ld_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/) | 16);
-                                pp_st_u32(model + 232 /*Model952.flags*/, pp_ld_u32(model + 232 /*Model952.flags*/) | 16);
-                                osStartThread(0x80034840u);
-                            }
-                    }
-            }
+        }
     }
 }
 

@@ -1,286 +1,229 @@
 /*
  * car_draw_cb — update callback of a car body's scene object (alive == 0 hides it).
  *
- * ent is the visual slot (scene object at +6, car index at +8). With alive 0 it
- * hides the object and clears the callback and object id. Otherwise it mixes the
- * body colour from four palette entries picked by the 5-bit fields at
- * car+836..842 (blended towards another palette entry once the model value at
- * +0x5F4 passes 20), steps the car's alpha (+0x360) by 25 towards 255, or
- * towards 0 while car+858 is set, and writes the colours to the object's entry
- * and to the six parts through car_parts_color_set. It then chooses the
- * texture (car_model_texture_get, or the alternate at 0x80142998 when car+863
- * is set and the debug flag 0x100 is on, or the fixed one for a hulk), shows
- * or hides the two companion scene objects (ids at +16 and +20 of the
- * player's record at 0x80139320) according to game mode, player count and
- * the car's +0x35D value, and sets or toggles the translucency flag
- * (bit 31) of the object.
+ * ent is the visual slot (a CarSlot: scene object in the handle, car index in the index). With alive 0 it hides the object and clears the
+ * callback and object id. Otherwise it mixes the body colour from four palette entries picked by the 5-bit fields of the car's four sound-flag
+ * words (blended towards another palette entry once the wheel gap value passes 20), steps the car's alpha (color word) by 25 towards 255, or
+ * towards 0 while the car is in a tunnel, and writes the colours to the object's entry and to the six parts through car_parts_color_set. It
+ * then chooses the texture (car_model_texture_get, or the alternate (unk_80142998) when the car's hidden byte is set and the debug flag 0x100 is
+ * on, or the fixed one for a hulk), shows or hides the two companion scene objects (body_10 and node of the player's part-slot record)
+ * according to game mode, player count and the car's render state, and sets or toggles the translucency flag (bit 31) of the object.
  *
  * ROM: 0x80093B20 (3280 bytes)
+ * Native: the palette of the track is a table of 32 colour words that arr_8011AF90 names by address (a word table of the rodata: read with
+ * nat_peek_u32); the colour words are locals (the part colour's address goes to car_parts_color_set through nat_local_addr).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "car_native.h"
+#include "scene_native.h"
 #include "rom_calls.h"
 
-void pp_car_draw_cb(u32 ent, s16 alive);
+void pp_car_draw_cb(CarSlot *ent, s16 alive);
 
-/* drone_ai_update @ 0x80093B20 */
-void pp_car_draw_cb(u32 ent, s16 alive)
+/* a byte (0 the most significant) of a colour word */
+static u32 color_byte(u32 word, s32 k)
 {
-    PP_FRAME(_fp, 24);
+    return (word >> (24 - 8 * k)) & 0xFFu;
+}
+
+/* the palette entry (a colour word) the 5-bit field of a sound-flag word picks */
+static u32 palette_pick(u32 palette, u16 flags)
+{
+    return nat_peek_u32(palette + (u32)((flags & 63488) >> 11) * 4u);
+}
+
+static u32 with_alpha(u32 word, u32 alpha)
+{
+    return (word & 0xFFFFFF00u) | (alpha & 0xFFu);
+}
+
+void pp_car_draw_cb(CarSlot *ent, s16 alive)
+{
+    CarData *c;
+    CarPartSlot *mdl;
+    const Car *st;
+    u32 palette, p0, p1, p2, p3;
+    u32 col_a;                 /* the body colour (the part colour word) */
+    u32 col_b0, col_b1;        /* the two object colours of the model entry */
+    u8 mix[4];
+    s16 slot, car;
+    s32 hidden, m14, m10, v1, id, a3, k;
+    u16 tex0, t;
+    f32 f0, f2, g;
+    u32 ent_addr;
+    u32 col_addr;
+    s32 sel;
+
+    slot = ent->handle;
+    car = ent->index;
+    if (alive == 0) {
+        if (slot >= 0)
+            scene_node_hide((s32)slot, 1, 15);
+        ent->cb = 0;
+        ent->handle = -1;
+        return;
+    }
+    tex0 = SCENE_NODE(slot).id;
+    c = &NAT_AT(game_car, car);
+    hidden = (c->flags_E8 & 16) != 0;
+    mdl = &NAT_AT(car_part_slots, car);
+    m14 = mdl->node;
+    m10 = mdl->body_10;
+    st = &NAT_AT(cars, car);
+    ent_addr = nat_map_n64(ent);
+    if (st->car_type == 2)
+        car_exhaust_flames_update(car, hidden);
+    palette = NAT_AT(arr_8011AF90, track_index);
+    p0 = palette_pick(palette, (u16)c->sound_flags_0);
+    p3 = palette_pick(palette, (u16)c->sound_flags_3);
+    p1 = palette_pick(palette, (u16)c->sound_flags_1);
+    p2 = palette_pick(palette, (u16)c->sound_flags_2);
+    for (k = 0; k < 3; k++)
+        mix[k] = (u8)((color_byte(p3, k) + color_byte(p0, k) + color_byte(p1, k) + color_byte(p2, k)) >> 2);
+    f0 = st->wheel_gap[2];
+    col_a = 0;
+    sel = 0;   /* 1: the colour is the palette entry itself */
+    if (20.0f <= f0) {
+        f2 = (f0 - 20.0f) * unk_80123A60;
+        if (1.0f < f2) {
+            col_a = nat_peek_u32(palette + (u32)NAT_AT(arr_8011B468, track_index) * 4u);
+            sel = 1;
+        } else if (0.0f < f2) {
+            u32 other = nat_peek_u32(palette + (u32)NAT_AT(arr_8011B468, track_index) * 4u);
+
+            g = 1.0f - f2;
+            for (k = 0; k < 3; k++)
+                mix[k] = (u8)pp_f2i_u32((f32)mix[k] * g + (f32)color_byte(other, k) * f2);
+        }
+    }
+    if (!sel) {
+        mix[3] = 255;
+        col_a = ((u32)mix[0] << 24) | ((u32)mix[1] << 16) | ((u32)mix[2] << 8) | mix[3];
+    }
+    c->texture1 = c->texture0;
+    c->texture0 = col_a;
+    col_b0 = NAT_AT(arr_8011ADC0, track_index).first;
+    col_b1 = NAT_AT(arr_8011ADC0, track_index).second;
+    if (c->in_tunnel != 0) {
+        if (c->color < 32)
+            c->color = 0;
+        else
+            c->color = c->color - 25;
+    } else {
+        if (c->color < 225)
+            c->color = c->color + 25;
+        else
+            c->color = 255;
+    }
+    col_b0 = with_alpha(col_b0, c->color);
+    col_b1 = with_alpha(col_b1, c->color);
+    if (game_mode == 2 && car > 0) {
+        col_a = with_alpha(col_a, 128);
+    } else if (game_mode == 6 && (c->pl_flags & 1)) {
+        col_a = with_alpha(col_a, c->pl_armour_alpha);
+        col_b0 = with_alpha(col_b0, c->pl_armour_alpha);
+        col_b1 = with_alpha(col_b1, c->pl_armour_alpha);
+    } else {
+        col_a = with_alpha(col_a, 255);
+    }
+    col_addr = nat_local_addr(&col_a, sizeof col_a);
+    car_parts_color_set(car, col_addr);
+    nat_local_release(&col_a);
+    id = mdl->node;
+    SCENE_NODE((s16)id).v3C = col_b0;
+    SCENE_NODE((s16)id).texture1 = col_b1;
+    if (hidden) {
+        c->hidden = 0;
+        if ((u16)car_model_texture_get(car, 13) != tex0) {
+            t = (u16)car_model_texture_get(car, 13);
+            SCENE_NODE(ent->handle).id = t;
+        }
+        scene_node_hide(m10, 1, 15);
+        scene_node_hide(m14, 1, 15);
+        visual_part_show_set(ent_addr, 1, (s32)c->slot_35C);
+        return;
+    }
+    v1 = (s32)(gstate & 256);
+    if (v1 != 0 && cheats_8013FECC.car_mines != 0 && c->hidden == 0) {
+        unk_80142998 = (u16)res_record_find_by_name(nat_map_n64(&arr_80123418[35]), 0, (s32)(s8)(lang.unk_0_0 - 1), 0);
+        c->hidden = 1;
+        v1 = (s32)(gstate & 256);
+    }
+    if (v1 != 0 && cheats_8013FECC.car_mines == 0 && c->hidden != 0)
+        c->hidden = 0;
+    if (c->hidden != 0) {
+        if (tex0 != unk_80142998)
+            SCENE_NODE(ent->handle).id = unk_80142998;
+        scene_node_hide(m10, 1, 15);
+        scene_node_hide(m14, 1, 15);
+        visual_part_show_set(ent_addr, c->render_state >= 2, (s32)c->slot_35C);
+        return;
+    }
+    if (gstate & 256)
+        return;
+    visual_part_show_set(ent_addr, c->render_state >= 2, (s32)c->slot_35C);
+    if (c->in_tunnel != 0) {
+        if (c->color < 17) {
+            scene_node_hide(m14, 1, 15);
+        } else {
+            id = mdl->node;
+            col_b0 = with_alpha(col_b0, c->color);
+            col_b1 = with_alpha(col_b1, c->color);
+            SCENE_NODE((s16)id).v3C = col_b0;
+            SCENE_NODE((s16)id).texture1 = col_b1;
+        }
+    } else if ((game_mode == 6 || game_mode == 4) && nplayers >= 3) {
+        scene_node_hide(m14, 1, 15);
+    } else if ((gstate & 8126464) && unk_8013F1D8 != 0) {
+        scene_node_hide(m14, 1, 15);
+    } else {
+        a3 = c->slot_35C;
+        if (a3 < 0 || c->render_state >= 2)
+            scene_node_show(m14, 0, 15);
+        else
+            scene_node_hide(m14, 1, 1 << a3);
+    }
+    if ((u16)car_model_texture_get(car, st->car_type) != tex0) {
+        t = (u16)car_model_texture_get(car, st->car_type);
+        SCENE_NODE(ent->handle).id = t;
+    }
+    if (game_mode == 6 && st->respawn >= 0)
+        SCENE_NODE(ent->handle).flags |= 2147483648u;
+    else if (unk_801403DC.unk_3C != 0 || (c->flags_E8 & 8))
+        SCENE_NODE(ent->handle).flags ^= 2147483648u;
+    else
+        SCENE_NODE(ent->handle).flags &= 2147483647u;
+    if (c->render_state != 1 || nplayers >= 2) {
+        scene_node_hide(m10, 1, 15);
+        return;
+    }
+    t = NAT_AT(texframes, (s16)(car * 3 + 1)).tex_id_0;
+    a3 = c->slot_35C;
     {
-        u32 c;
-        u32 mdl;
-        u32 st;
-        u32 pal;
-        u32 p0;
-        u32 p1;
-        u32 p2;
-        u32 p3;
-        u32 slotp;
-        u32 t0p;
-        s16 slot;
-        s16 car;
-        u32 tex0;
-        s32 hidden;
-        s32 m14;
-        s32 m10;
-        s32 v1;
-        s32 id;
-        s32 a3;
-        u32 v0;
-        u16 t;
-        f32 f0;
-        f32 f2;
-        f32 g;
-        slot = pp_ld_s16(ent + 6 * 1u);
-        car = pp_ld_s16(ent + 8 * 1u);
-        tex0 = pp_ld_u16(0x8012E700u + (u32)(slot * 68) * 1u + 20 * 1u);
-        if (alive == 0)
-            {
-                if (slot >= 0)
-                    {
-                        scene_node_hide((s32)slot, 1, 15);
-                    }
-                pp_st_s32(ent + 20 * 1u, 0);
-                pp_st_s16(ent + 6 * 1u, -1);
-                return;
-            }
-        c = 0x80152818u + (u32)(car * 952) * 1u;
-        hidden = (pp_ld_u32(c + 232 * 1u) & 16) != 0;
-        mdl = 0x80139320u + (u32)(car * 64) * 1u;
-        m14 = pp_ld_s32(mdl + 20 * 1u);
-        m10 = pp_ld_s32(mdl + 16 * 1u);
-        st = 0x8014A250u + (u32)(car * 2056) * 1u;
-        if (pp_ld_u8(st + 8 * 1u) == 2)
-            {
-                car_exhaust_flames_update(car, hidden);
-            }
-        pal = pp_ld_u32(0x8011AF90u + (u32)LD(g_track_index) * 4u);
-        p0 = pal + (u32)(((pp_ld_u16(c + 836 * 1u) & 63488) >> 11) * 4) * 1u;
-        p3 = pal + (u32)(((pp_ld_u16(c + 842 * 1u) & 63488) >> 11) * 4) * 1u;
-        p1 = pal + (u32)(((pp_ld_u16(c + 838 * 1u) & 63488) >> 11) * 4) * 1u;
-        p2 = pal + (u32)(((pp_ld_u16(c + 840 * 1u) & 63488) >> 11) * 4) * 1u;
-        pp_st_u8(_fp + 16 + 0 * 1u, (u8)((u32)(pp_ld_u8(p3 + 0 * 1u) + pp_ld_u8(p0 + 0 * 1u) + pp_ld_u8(p1 + 0 * 1u) + pp_ld_u8(p2 + 0 * 1u)) >> 2));
-        pp_st_u8(_fp + 16 + 1 * 1u, (u8)((u32)(pp_ld_u8(p3 + 1 * 1u) + pp_ld_u8(p0 + 1 * 1u) + pp_ld_u8(p1 + 1 * 1u) + pp_ld_u8(p2 + 1 * 1u)) >> 2));
-        pp_st_u8(_fp + 16 + 2 * 1u, (u8)((u32)(pp_ld_u8(p3 + 2 * 1u) + pp_ld_u8(p0 + 2 * 1u) + pp_ld_u8(p1 + 2 * 1u) + pp_ld_u8(p2 + 2 * 1u)) >> 2));
-        f0 = pp_ld_f32(st + 1524 * 1u);
-        if (2.0e1f <= f0)
-            {
-                f2 = (f0 - 2.0e1f) * pp_ld_f32(0x80123A60u);
-                if (1.0f < f2)
-                    {
-                        pp_st_u32(_fp + 8, pp_ld_u32(pal + (u32)(pp_ld_s32(0x8011B468u + (u32)LD(g_track_index) * 4u) * 4) * 1u));
-                        goto have_col;
-                    }
-                if (0.0f < f2)
-                    {
-                        pp_st_u32(_fp + 12, pp_ld_u32(pal + (u32)(pp_ld_s32(0x8011B468u + (u32)LD(g_track_index) * 4u) * 4) * 1u));
-                        g = 1.0f - f2;
-                        pp_st_u8(_fp + 16 + 0 * 1u, (u8)pp_f2i_u32((f32)pp_ld_u8(_fp + 16 + 0 * 1u) * g + (f32)pp_ld_u8(_fp + 12 + 0 * 1u) * f2));
-                        pp_st_u8(_fp + 16 + 1 * 1u, (u8)pp_f2i_u32((f32)pp_ld_u8(_fp + 16 + 1 * 1u) * g + (f32)pp_ld_u8(_fp + 12 + 1 * 1u) * f2));
-                        pp_st_u8(_fp + 16 + 2 * 1u, (u8)pp_f2i_u32((f32)pp_ld_u8(_fp + 16 + 2 * 1u) * g + (f32)pp_ld_u8(_fp + 12 + 2 * 1u) * f2));
-                    }
-            }
-        pp_st_u8(_fp + 16 + 3 * 1u, 255);
-        pp_st_u32(_fp + 8, pp_ld_u32(_fp + 16));
-have_col:
-        pp_st_u32(c + 848 * 1u, pp_ld_u32(c + 844 * 1u));
-        pp_st_u32(c + 844 * 1u, pp_ld_u32(_fp + 8));
-        pp_st_u32(_fp + 0, pp_ld_u32(0x8011ADC0u + (u32)(LD(g_track_index) * 2) * 4u));
-        pp_st_u32(_fp + 4, pp_ld_u32(0x8011ADC0u + (u32)(LD(g_track_index) * 2 + 1) * 4u));
-        if (pp_ld_s8(c + 858 * 1u) != 0)
-            {
-                if (pp_ld_u32(c + 864 * 1u) < 32)
-                    {
-                        pp_st_u32(c + 864 * 1u, 0);
-                    }
-                else
-                    {
-                        pp_st_u32(c + 864 * 1u, pp_ld_u32(c + 864 * 1u) - 25);
-                    }
-            }
+        ModelRec *node = &SCENE_NODE((s16)m10);
+        u32 v0 = node->flags;
+
+        if (node->id != t) {
+            node->id = t;
+            a3 = c->slot_35C;
+        }
+        if ((u32)(256u << (a3 & 31)) & v0)
+            scene_node_show(m10, 0, 1 << a3);
+        if (unk_801403DC.unk_3C != 0 || (c->flags_E8 & 8))
+            node->flags ^= 2147483648u;
         else
-            {
-                if (pp_ld_u32(c + 864 * 1u) < 225)
-                    {
-                        pp_st_u32(c + 864 * 1u, pp_ld_u32(c + 864 * 1u) + 25);
-                    }
-                else
-                    {
-                        pp_st_u32(c + 864 * 1u, 255);
-                    }
-            }
-        pp_st_u8(_fp + 0 + 3 * 1u, (u8)pp_ld_u32(c + 864 * 1u));
-        pp_st_u8(_fp + 4 + 3 * 1u, (u8)pp_ld_u32(c + 864 * 1u));
-        if (LD(g_game_mode) == 2 && car > 0)
-            {
-                pp_st_u8(_fp + 8 + 3 * 1u, 128);
-            }
-        else
-            if (LD(g_game_mode) == 6 && (pp_ld_u32(c + 908 * 1u) & 1))
-                {
-                    pp_st_u8(_fp + 8 + 3 * 1u, pp_ld_u8(c + 929 * 1u));
-                    pp_st_u8(_fp + 0 + 3 * 1u, pp_ld_u8(c + 929 * 1u));
-                    pp_st_u8(_fp + 4 + 3 * 1u, pp_ld_u8(c + 929 * 1u));
-                }
-            else
-                {
-                    pp_st_u8(_fp + 8 + 3 * 1u, 255);
-                }
-        car_parts_color_set(car, _fp + 8);
-        id = pp_ld_s32(mdl + 20 * 1u);
-        pp_st_u32(0x8012E700u + (u32)((s16)id * 68) * 1u + 60 * 1u, pp_ld_u32(_fp + 0));
-        pp_st_u32(0x8012E700u + (u32)((s16)id * 68) * 1u + 64 * 1u, pp_ld_u32(_fp + 4));
-        if (hidden)
-            {
-                pp_st_u8(c + 863 * 1u, 0);
-                if ((u16)car_model_texture_get(car, 13) != tex0)
-                    {
-                        t = (u16)car_model_texture_get(car, 13);
-                        pp_st_u16(0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u + 20 * 1u, t);
-                    }
-                scene_node_hide(m10, 1, 15);
-                scene_node_hide(m14, 1, 15);
-                visual_part_show_set(ent, 1, (s32)pp_ld_s8(c + 860 * 1u));
-                return;
-            }
-        v1 = (s32)(LD(g_gstate) & 256);
-        if (v1 != 0 && LD(g_cheats.car_mines) != 0 && pp_ld_s8(c + 863 * 1u) == 0)
-            {
-                pp_st_u16(0x80142998u, (u16)res_record_find_by_name(0x801234A4u, 0, (s32)(s8)(LD(g_lang) - 1), 0));
-                pp_st_u8(c + 863 * 1u, 1);
-                v1 = (s32)(LD(g_gstate) & 256);
-            }
-        if (v1 != 0 && LD(g_cheats.car_mines) == 0 && pp_ld_s8(c + 863 * 1u) != 0)
-            {
-                pp_st_u8(c + 863 * 1u, 0);
-            }
-        if (pp_ld_s8(c + 863 * 1u) != 0)
-            {
-                if (tex0 != pp_ld_u16(0x80142998u))
-                    {
-                        pp_st_u16(0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u + 20 * 1u, pp_ld_u16(0x80142998u));
-                    }
-                scene_node_hide(m10, 1, 15);
-                scene_node_hide(m14, 1, 15);
-                visual_part_show_set(ent, pp_ld_s8(c + 861 * 1u) >= 2, (s32)pp_ld_s8(c + 860 * 1u));
-                return;
-            }
-        if (LD(g_gstate) & 256)
-            {
-                return;
-            }
-        visual_part_show_set(ent, pp_ld_s8(c + 861 * 1u) >= 2, (s32)pp_ld_s8(c + 860 * 1u));
-        if (pp_ld_s8(c + 858 * 1u) != 0)
-            {
-                if (pp_ld_u32(c + 864 * 1u) < 17)
-                    {
-                        scene_node_hide(m14, 1, 15);
-                    }
-                else
-                    {
-                        id = pp_ld_s32(mdl + 20 * 1u);
-                        pp_st_u8(_fp + 0 + 3 * 1u, (u8)pp_ld_u32(c + 864 * 1u));
-                        pp_st_u8(_fp + 4 + 3 * 1u, (u8)pp_ld_u32(c + 864 * 1u));
-                        pp_st_u32(0x8012E700u + (u32)((s16)id * 68) * 1u + 60 * 1u, pp_ld_u32(_fp + 0));
-                        pp_st_u32(0x8012E700u + (u32)((s16)id * 68) * 1u + 64 * 1u, pp_ld_u32(_fp + 4));
-                    }
-            }
-        else
-            if ((LD(g_game_mode) == 6 || LD(g_game_mode) == 4) && LD(g_nplayers) >= 3)
-                {
-                    scene_node_hide(m14, 1, 15);
-                }
-            else
-                if ((LD(g_gstate) & 8126464) && pp_ld_s8(0x8013F1D8u) != 0)
-                    {
-                        scene_node_hide(m14, 1, 15);
-                    }
-                else
-                    {
-                        a3 = pp_ld_s8(c + 860 * 1u);
-                        if (a3 < 0 || pp_ld_s8(c + 861 * 1u) >= 2)
-                            {
-                                scene_node_show(m14, 0, 15);
-                            }
-                        else
-                            {
-                                scene_node_hide(m14, 1, 1 << a3);
-                            }
-                    }
-        if ((u16)car_model_texture_get(car, pp_ld_u8(st + 8 * 1u)) != tex0)
-            {
-                t = (u16)car_model_texture_get(car, pp_ld_u8(st + 8 * 1u));
-                pp_st_u16(0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u + 20 * 1u, t);
-            }
-        slotp = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u;
-        if (LD(g_game_mode) == 6 && pp_ld_s16(st + 1732 * 1u) >= 0)
-            {
-                ({ u32 _t1 = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u; pp_st_u32(_t1, pp_ld_u32(_t1) | 2147483648u); });
-            }
-        else
-            if (pp_ld_s8(0x80140418u) != 0 || (pp_ld_u32(c + 232 * 1u) & 8))
-                {
-                    ({ u32 _t2 = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u; pp_st_u32(_t2, pp_ld_u32(_t2) ^ 2147483648u); });
-                }
-            else
-                {
-                    ({ u32 _t3 = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u; pp_st_u32(_t3, pp_ld_u32(_t3) & 2147483647); });
-                }
-        if (pp_ld_s8(c + 861 * 1u) != 1 || LD(g_nplayers) >= 2)
-            {
-                scene_node_hide(m10, 1, 15);
-                return;
-            }
-        slotp = 0x8012E700u + (u32)((s16)m10 * 68) * 1u;
-        t0p = 0x8012E700u + (u32)m10 * 68 * 1u;
-        t = LD(texframes, (s16)(car * 3 + 1), tex_id);
-        a3 = pp_ld_s8(c + 860 * 1u);
-        v0 = pp_ld_u32(slotp);
-        if (pp_ld_u16(t0p + 20 * 1u) != t)
-            {
-                pp_st_u16(slotp + 20 * 1u, t);
-                a3 = pp_ld_s8(c + 860 * 1u);
-            }
-        if ((u32)(256 << a3) & v0)
-            {
-                scene_node_show(m10, 0, 1 << a3);
-            }
-        if (pp_ld_s8(0x80140418u) != 0 || (pp_ld_u32(c + 232 * 1u) & 8))
-            {
-                pp_st_u32(t0p, pp_ld_u32(t0p) ^ 2147483648u);
-            }
-        else
-            {
-                pp_st_u32(t0p, pp_ld_u32(t0p) & 2147483647);
-            }
+            node->flags &= 2147483647u;
     }
 }
 
 PPRet pp_thunk_car_draw_cb(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_draw_cb(a[0].v.i, (s16)a[1].v.i);
+    pp_car_draw_cb(car_slot_at(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_draw_cb = { "car_draw_cb", 0x80093B20u, "ii", 'v', 32, pp_thunk_car_draw_cb, 'g' };
