@@ -1,0 +1,321 @@
+function	hash	reason
+audio_options_setup	99963bff2c1cce2b	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	8f6c292445725f66	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	55663af34364a265	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	9c6842cb943b0cfb	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	39e2ba68411ce304	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	fb1e2731586e449d	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	d5a7907a7bdcfaa7	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	3216a7d048e96a9a	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	a2c476d4d4fb38a0	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	bf2a77f339e56e6e	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	6202580c1ded5d55	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	465633be6b1d3c38	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	74a2f2cc4ab0e2a1	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	dd8716fb3450ca58	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	c06085fb937d591a	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	d1e89a32cf07d8db	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	d22932f5e0213ce4	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_setup	77dfb63bc2a0931e	res_name_index outside the 9-entry name table (native array index out of range at the table lookup; the original read a word of the neighbouring records)
+audio_options_input	7450e0b9bee5c2fd	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	5c1a0b5ce661508e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	82e8d7c28f6cbe7c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7f57d34d42fbab7f	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	67c342b24be68e51	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f1c7a4e5c80fd903	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	8ccbc40ebd94f82c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	069053783f9fc430	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	371f41757b0552a3	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	20edef9696161835	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	a539e25cb91f38fb	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	57875311128267da	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7513423ae2a9de29	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	27458087b7132be1	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	70303a447671cde6	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	29744b652ba6a880	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	29744b65ecae777d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6cba22106aab3678	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	19f6830103963d2b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6cbd3707c4fb5659	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7c2605152be993a1	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	fb5a70bc2b64360a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	be84380b3277c92e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	189951981d7a7542	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	d92b0cb01803c6d8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	df97b74350b7fed7	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	4f7e81ffcabc9a3d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	3241393fc8cf056a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9c4fb5d31974bd0e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	fb1ee51d07c4bf72	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	e0e65d5d15c10446	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0a00f88dcc2e253f	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	69ccb3d3ea418786	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	b00de0f034a1861a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	47db2b8facf1cef9	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	4e9602b0b5a09cf2	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	dc6606777cec706c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	801205301d9d8186	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	78df43d6b1d10b98	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ca41a5eb3fcc0937	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	71edb0362e724633	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	745790b5fd98ca15	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	cb7f81b122e7460c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	cfa6a120b1a1f3c7	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f4cf17615f933798	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	76b6c15d104beb6c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	c95b689c968cf0f5	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	18a657360cbe6400	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0dd949c876d6705d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0085bbe2ceb1c21d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	abd21cb0fdeb9694	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9b93f977444ad622	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	5fbe7cbab307ecad	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	e9142812e13be11b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	a4c0bf7df33a4a52	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	8c5642f7e79c5487	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	54910d7fd0e50acd	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	cbb2642d67d6b790	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	17e81e04a9f01abc	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	1359efb1e5a497d0	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	cd577673bb730af6	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	cef2ead19ad1d39a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9f0b5d00c27125dd	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	bd579f9ac421720f	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	a81767c2390a6efa	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6a87094cb940f09a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	42339dff43f1f9ef	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	02b54ba11a65c5bd	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	d2a61e75341f8e58	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	47c91bb2e1838018	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f9359acd68556dee	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	27854bb0fbc5bc03	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	c3129d68ec4ed82c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9b3bfdebd81e86bf	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	fd8bcf9f8de547c7	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	8d38b944be7a7171	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	60f0d8e67bd681ad	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	e20a7b98316111aa	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7096b4d885de9164	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	c7c26f8dc7cb97d8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	4611d3f82269452d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	d0352102990e410b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	70d22b32e6a3b1d5	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0dad77f4f00087c7	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	4c8e35ba808a8063	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	83b5a257b9f98a79	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	11d5a4cac183fc9f	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	c85ec2c94ba33c95	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9218d27ae489232b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	458eed847d080688	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	eaf73c529f83473e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	84535b84b94e90b5	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	30e7537c817fb5ca	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6c4ab151d715beb1	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f60400cbeb2c8b3c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	675f77235cdb63b3	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	391909550d02143c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	5223a71f8f3662c0	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ffd936b33a40a45c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	81385a958352123e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	b667204d63c2ae39	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	e1ebda3bf4e0dbae	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	c61e8785048a51fb	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	116d97f2a2bfaddc	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	e25dae622f4a808b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	2013a9c849401671	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	1372e80a86628962	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ac8695bbf6856f69	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	97c078621d3bca9e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	b4130c6346d17a12	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	5910bc695001b568	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	62263dde404200f7	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	dd493e6bb8851587	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	bd336efa26f085b8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ca5d85ee53b3d62d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	c7752a48e3eda38b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	b0a57255ae816449	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	29f58fcb0aeaae2e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ec661fc5e34cf7db	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	522de1c7cf7d1cd8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7cc109013e0ffa31	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0034d17dc2a61357	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	31abb18f4e0af1af	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	dec4ccc2f511eb40	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	a72470ec48e4d449	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	573de7c7ffe50210	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	053c61b18c9a1c3a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7d40df78215ea6a1	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	488e008b0cc39871	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6ddf058b7351bb98	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	99179f0d96e2e30d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	3d01082d4d38cada	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	47f7ffa007ae86e3	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	cc87ce6445b6a103	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ab1f0462db2dc102	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	34d23fe5df7e4827	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7426561bea3c35a2	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	91464ddf1014fdcf	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9bcbf7386514b53d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	8c59d6ac97310b35	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	619b99647392f4d4	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	91270916f95d8ab3	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	959f8b92a44209f7	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9b862ba11edea38a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	85dd5b41e2a794a3	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	fe1a7621171447af	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	8327351bac494317	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	75e81a75fd671377	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	90bab065b94bad4f	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	5a4bc4bb48fdab1d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	685902b9dfaca636	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	5c1bfad3b7d1c353	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	823806b8b0054758	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	015ef70db0623dcb	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ba15f817256e933b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	17fd8eda8d3619fd	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	46d088e27bae5a5d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ea9579a70d0cd4f8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	4a35e921a1b491b2	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	fb5b955b5e999149	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ef7c6a8f7f7b2de6	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	8ac5a163b2bc1ef2	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	1aa25e79130cc771	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	3bfe1eec39a05d6b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6ad308ff24e3cd65	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6f34446dfdc717b1	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f7495feb8a71a1c2	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ea941cb7b0c5ceff	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ab39a922ae41077b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	726790fe203c73b8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	9f1ddbe676303b39	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f4a48396ddf2174e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	b1d50de0c66c9e43	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	65cf861a544f31e6	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f6f3c7b13825bedb	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f936054030bb9197	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	61693dd529b7f1b0	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	490a277cce30cd1f	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	da363fe67cc25545	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	1acd8d45dd5a03f8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	3b45e05bafd6f795	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ef7565bb7bb30982	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	7c8e4b3b01973de9	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0abf3566e5c03cf2	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	1a7a39976e0012f1	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0dd8041164d8e1bf	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	4f5450756d1af129	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ffc7c3802fea715d	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	34a0d48eede01569	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	73641a2850c8b6f9	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	d3ebb17ec2fd3b16	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	64c8f70fe6c46451	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	388e31e04b55c30c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	068e7036ec12b53a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6cbe82910483bdb4	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	d640b06d5e2607ef	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	407c01df8a76e3e6	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	d5fdde2f1ec7fe8b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	81f07c32ac9dbfdc	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	f07cbad458d5a2f6	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	1c17df0283b5be92	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	98edd1ec1834e4e8	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	dc379da2a1107d1a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	123a887f5caf2b16	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	b6703c0c6d123f99	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	070d52051de3aca4	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	2dcc288fba7e7589	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	d641d0f83c71651f	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	47affb9de5e00fcf	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	75f822f65fb16cda	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	6818b5d979e67c16	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	5671f1d219d6c62a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0219a6d10cfdf778	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	bbd532cc3d4b7f2e	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	81ca69dfec5213ef	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	e11f98ce87483d9b	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	1cb6c8bcd4b1e655	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	ccebe5870145f562	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	aaae4ac65fa9dce5	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	0867d999103be930	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	574259d4a590bc7a	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+audio_options_input	51a6c4ba5b49012c	player index (unk_8015698C) outside 0..3: native array index out of range at the pad table lookup; the original read words past the table
+snd_node_alloc	36a944e7de460980	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	e83cc04cd4468dbd	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	cb5eb26c09265044	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	9884ef8b118709ed	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	e023e2748ec45525	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	8bf632b074e31f02	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	e46a3565bcf9ba96	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	b0cd63ea462e72e4	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	d65777ac54bbdd98	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	4bc118d7c36574eb	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	aaac7ae70c0e1b38	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	f607fca2132af59b	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	03b16330754d2a40	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	0115426c2409b23d	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	1de3b3d8c6cbf24d	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	bdf2d588b7f6577e	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	a23ce2316272b96b	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	fa05236b0b567dab	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	0ec94ab0de302659	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	8362c9bad331cbb2	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	8fab41efa6c19330	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	d4f75cdd5efc5312	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	f17bae9612fd866c	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	33cf152fff3fff5c	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	a3da921aa02d93cc	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	b6c95348c79716de	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	6ba03b733467a827	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	7ddec00e92c19720	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	2bf891644488a571	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	e7ce08f55fa82a08	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	8324ae8a773d8d88	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	89472e277b68996b	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	9569d924ed5788de	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	7d765bd92882bf31	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	e7733a3352fba657	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	14d2dc094d6b76ee	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	24ad0c03bc4c5ac9	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	fddce0c009de085a	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	83d5789736df1519	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	26900874424b0ac6	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	31160fb409385e14	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	6c0c57426f2c3083	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	1280a809338d65a7	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	115dd96990ddaaf5	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	9f2f17c8c7cd611c	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	4bba237525dd0a42	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	4bd80f866652a912	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	e2c5b8df40ff23dc	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	94fb95bb53282e78	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	7b9c0821e98d9619	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	0b2c52f3ccb55974	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	31932cd9b97dd312	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	5794ce29d5228572	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	41a0f0d36872b872	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	10cc5909e6763aab	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	cf0eb222fc676a09	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	b188098d56453744	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	fa30858558d6c744	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	e6c868356226793f	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	0af050c0ace8dc9f	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	daf12196dffdaf6f	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	826f352cb1ea33fc	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	03c418f4f3d0456e	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	78d98296aefc28d0	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	4e7d8b875c94bbea	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	6d224b224ceea017	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	2a8f071b8da9ba8e	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	3353e44ed0946f62	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	2bf447b779296941	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	ed7fec04f991f529	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	2958001da3d3f1f7	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	fe43528f1b4e8bff	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	94f07fb11b5bc6dd	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	dcb544de2d1113e7	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	6f97f507bef89b28	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	af7d6b79e470c603	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	00b4417173c760e7	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	d6921b002ff44fb8	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	359a21bcad85dd8d	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d
+snd_node_alloc	ff7677e82f8819f1	list flag bytes of the node lists that no code changes after boot (direct, doubly linked) set to other values: the native list helpers fault, as in voice_play_3d

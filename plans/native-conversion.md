@@ -1256,3 +1256,46 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+## Round 3, batch B1 (branch `native/r3-B1`, audio: sound listeners and nodes, audio options screen)
+
+Six functions, all converted: `snd_listener_add`, `snd_listeners_free`, `snd_listeners_init`, `snd_node_alloc` (wave 0), `audio_options_setup`, `audio_options_input` (wave 1).
+They include `native/types.h`, keep `pp_info_<name>` and the thunk, use no `PP_FRAME`. Recorded on a reference tree (`main` at the merge base plus the four `PP_CALLREC`
+files), 22 sessions; `diffcheck` with the generated state module.
+
+Conversion decisions:
+- The listener nodes (`heap_800C84FC_320`) and the sound nodes (`heap_800992AC_5440`) are made with `nat_obj_at` from the list-head address words (the model keeps those as `u32`);
+  `snd_listener_add` returns the node and the thunk maps it back (-1 for NULL), `snd_node_alloc` returns the node (0 for NULL). The node lists of `snd_node_alloc` are the direct
+  doubly linked case only (helpers as in `voice_play_3d`); `snd_listener_add` / `snd_listeners_free` call `list_remove` / `list_insert_before` through the registry with the
+  address-map addresses. An empty free list (both originals stored through address 0) takes no node.
+- The four vectors of `snd_listener_add` are float triples read by the thunk (`nt_rdf`): the caller's fourth vector is the identity matrix row at 0x80114198, which the model keeps as three
+  separate blocks, so a pointer to it is not three contiguous floats.
+- `audio_options_setup` / `audio_options_input`: records 0 to 7 are `arr_801102B4[]`, record 8 the selector (`audio_options`, as in `audio_options_anim`); records 9 to 11 are the
+  `unk_801104B8` matrices and the `audio_options` positions. The scene node word of records 8, 9, 11 is two halves in the model (high half in `unk_801104B8`, low `s16` in
+  `audio_options`): `row_node` / `row_node_set` assemble it with explicit shifts. The `input` locals the original read and never used (`pad_axes` floats, a pad record address) are
+  not reproduced. A node id of -1 from `scene_node_create` takes no tag (the original stored through `models[-1]`, the word before the table: audit rule, bound first).
+- Model change (additive, `heap_types.spec`): `heap_800C84FC_320.prev` at +4 (typed pointer). The doubly linked listener lists write it through `list_insert_before` / `list_remove`
+  and no trace word covered it, so a link written by the registry callee was lost in the first diffcheck of `snd_listener_add` (7 of 7 recorded cases failed). Generated files
+  (`types.h`, `native_layout.*`, `native_model.md`) regenerated.
+
+Measured (`diffcheck`, cases = recorded + seeds of `tools/native/targeted/r3_B1_*.py` run through the reference; the sessions call `snd_listener_add` 12 times, `snd_listeners_free` 10,
+`snd_listeners_init` 6 (all with debug flag bit 8 set: the body never runs), `audio_options_setup` and `audio_options_input` once each, `snd_node_alloc` never):
+
+| function | cases (distinct) | perturbed variants kept | result | mutants killed (`--per 12`) |
+|---|---:|---:|---|---|
+| `snd_listener_add` | 7 + perturbation: 113 | 106 (`--perturb 24`) | PASS | 2 of 2 (2 executed sites) |
+| `snd_listeners_free` | 5 + perturbation: 30 | 34 (`--perturb 24`) | PASS | 1 of 1 |
+| `snd_listeners_init` | 538 (1 recorded + 1,348 seeds of the loop, the game mode 2 test and the volume call) | 695 (`--perturb 3`) | PASS (1,222 cases with them) | 3 of 3 (the recorded cases alone reach 0 sites) |
+| `snd_node_alloc` | 216 seeds (no session call) | 490 (`--perturb 3`) | PASS, 80 variants skipped | 5 of 5 |
+| `audio_options_setup` | 913 (1 recorded + 912 seeds: debug branch, rows with and without a node, halves of the node words, sound start) | 2,012 (`--perturb 4`) | PASS, 18 variants skipped | 12 of 12 (14 sites) |
+| `audio_options_input` | 3,081 (11 recorded + 3,504 seeds: every button, wraps, setup call, title modes, both exits) | 4,405 (`--perturb 3`) | PASS, 222 variants skipped | 12 of 12 (22 sites) |
+
+The seed generators declare the callee log from the C; the reference's own calls matched it for 3,504 of 3,504 (`audio_options_input`), 216 of 216 (`snd_node_alloc`) and 912 of 912
+distinct seeds (`audio_options_setup`: 936 generated, 24 are the same flag value listed twice); `snd_listeners_init` kept 1,348 of 1,812 (302 per flag value with bit 8 clear, 70 per value
+with it set: every dropped seed has the bit set, where the call returns at once; not diagnosed further).
+Skipped perturbed cases (`tools/native/evidence/r3-B1-skips.tsv`, 320 hashes, all outside the function's domain): 222 `audio_options_input` (player index `unk_8015698C` outside 0..3: the
+original read past the pad tables), 18 `audio_options_setup` (`res_name_index` outside the 9-entry name table), 80 `snd_node_alloc` (the list flag bytes, direct and doubly linked since boot,
+perturbed: the list helpers fault, as `voice_play_3d`'s do). Evidence class: the archived entries are `via native-diffcheck` and all at or above 80% (100% for the six).
+`tools/native/core_tests.sh` after the model change: exit 0 (the end of its output: `platform_test: 695536 checks, 0 failed`, `codec_check: deflate 134/134 resources equal, lzss 48/48`, sample_test ok; the serializer tests above them ran in the same exit status).
+`make -C game/runtime regcheck` (this tree): 1172 registry entries, 240 hand entries, 0 errors; regcheck.py 3391 call sites, 1109 inlined copies, 35 allow-listed, 0 errors.
+Not done here (integrator): `schedule.tsv` / `schedule.md` regeneration, `converted_status.py` lane list for `native/r3-*` (the six rows are in `converted.tsv` by hand), G-ram after the one-member model change.
