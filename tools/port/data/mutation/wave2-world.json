@@ -436,25 +436,22 @@
   "via": "native-diffcheck"
  },
  "impact_state_reset": {
-  "code_lines": 16,
+  "cases": 97,
+  "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 16,
-  "killed": 8,
+  "executed_lines": 15,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 26: killed"
+   "' < ' -> ' <= ' line 26: killed",
+   "' * ' -> ' + ' line 27: killed",
+   "' + ' -> ' - ' line 27: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 24,
-  "sites_total": 24,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/physics/impact_state_reset.c",
-  "src_sha": "057bb69a089eec3868087a8f9cd6ff92ca524cde33ee3f28249e934c3d0df4ad"
+  "src_sha": "d1b548a538ab33958caf9c11fc243952536c10d099f52b25b2cfd4782f914756",
+  "via": "native-diffcheck"
  },
  "init_camera_on_track": {
   "code_lines": 41,

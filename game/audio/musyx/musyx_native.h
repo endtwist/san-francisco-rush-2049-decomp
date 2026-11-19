@@ -106,6 +106,19 @@ static inline void mxr_fix(void **member)
     if (*member != NULL) *member = (void *)mxr_ptr(nat_map_n64(*member));
 }
 
+/* every pointer of a sequence context that points into song data: the streams of the 64 tracks and of the pattern lists, the sequence itself */
+static inline void mxr_fix_context(SequenceContext *c)
+{
+    for (int i = 0; i < 64; i++) {
+        mxr_fix(&c->track_events[i]);
+        mxr_fix(&c->track_pitch_stream[i]);
+        mxr_fix(&c->track_mod_stream[i]);
+        mxr_fix(&c->list_start[i]);
+        mxr_fix(&c->list_cursor[i]);
+    }
+    mxr_fix(&c->sequence_data);
+}
+
 /* an address a callee returned, as a pointer into resource data */
 static inline const u8 *mxr_from(u32 n64) { return mxr_ptr(n64); }
 #endif

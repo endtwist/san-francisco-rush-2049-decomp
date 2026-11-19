@@ -8,24 +8,15 @@
  * ROM: 0x800B5F4C (60 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_menu_input_sound_updown(s32 arg0);
 
 void pp_menu_input_sound_updown(s32 arg0)
 {
-    {
-        s32 var_a0;
-        if (arg0 & 1024)
-            {
-                var_a0 = 40;
-            }
-        else
-            {
-                var_a0 = 39;
-            }
-        snd_play(var_a0, 0, 1, 0u);
-    }
+    snd_play((arg0 & 1024) ? 40 : 39, 0, 1, 0u);
 }
 
 PPRet pp_thunk_menu_input_sound_updown(const PPArg *a)

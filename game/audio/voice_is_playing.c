@@ -13,57 +13,37 @@
  * ROM: 0x800BF148 (128 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_snd.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static u32 pp_snd_handle_lookup(s32 h);
-static void pp_voice_slot_hook_noop(u32 c);
 s32 pp_voice_is_playing(s32 h);
 static s32 pp_voice_playing_check(s32 h);
 
-static
-u32 pp_snd_handle_lookup(s32 h)
+/* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
+static heap_800992AC_5440 *snd_node_find(s32 h)
 {
-    {
-        if (h == -1)
-            {
-                return 0;
-            }
-        if (pp_ld_s32(LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u + 12 /*Entity.id*/) != h)
-            {
-                return 0;
-            }
-        return LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u;
-    }
-}
-
-static
-void pp_voice_slot_hook_noop(u32 c)
-{
-    {
-        if (c)
-            {
-            }
-        /* if (0) block dropped */
-    }
+    heap_800992AC_5440 *node;
+    if (h == -1)
+        return NULL;
+    node = snd_node_slot((u32)(h & snd_handle.index_mask));
+    if ((s32)node->tag != h)
+        return NULL;
+    return node;
 }
 
 s32 pp_voice_is_playing(s32 h)
 {
-    {
-        u32 e;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        e = pp_snd_handle_lookup(h);
-        if (e == 0)
-            {
-                rom_osSendMesg(0x80142728u, 0, 0);
-                return 0;
-            }
-        pp_voice_slot_hook_noop(LDR(heap_800992AC_5440, e, camera));
+    heap_800992AC_5440 *node;
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    node = snd_node_find(h);
+    if (node == NULL) {
         rom_osSendMesg(0x80142728u, 0, 0);
-        return pp_voice_playing_check(h);
+        return 0;
     }
+    rom_osSendMesg(0x80142728u, 0, 0);
+    return pp_voice_playing_check(h);
 }
 
 PPRet pp_thunk_voice_is_playing(const PPArg *a)
@@ -74,35 +54,22 @@ PPRet pp_thunk_voice_is_playing(const PPArg *a)
 }
 const PPPortInfo pp_info_voice_is_playing = { "voice_is_playing", 0x800BF148u, "i", 'i', 32, pp_thunk_voice_is_playing, 'g' };
 
-static
-s32 pp_voice_playing_check(s32 h)
+static s32 pp_voice_playing_check(s32 h)
 {
-    {
-        s32 r;
-        u32 e;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        e = pp_snd_handle_lookup(h);
-        if (e != 0)
-            {
-                if (pp_ld_s32(e + 16 /*Entity.state*/) == 1 || pp_ld_s32(e + 16 /*Entity.state*/) == 3)
-                    {
-                        r = 1;
-                    }
-                else
-                    if (pp_ld_s32(e + 16 /*Entity.state*/) != 2)
-                        {
-                            r = 0;
-                        }
-                    else
-                        {
-                            r = voice_is_active(pp_ld_s32(e + 60 /*Entity.link*/));
-                        }
-            }
+    s32 r;
+    heap_800992AC_5440 *node;
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    node = snd_node_find(h);
+    if (node != NULL) {
+        if (node->state_s32 == 1 || node->state_s32 == 3)
+            r = 1;
+        else if (node->state_s32 != 2)
+            r = 0;
         else
-            {
-                r = 0;
-            }
-        rom_osSendMesg(0x80142728u, 0, 0);
-        return r;
+            r = voice_is_active(node->voice_link);
+    } else {
+        r = 0;
     }
+    rom_osSendMesg(0x80142728u, 0, 0);
+    return r;
 }

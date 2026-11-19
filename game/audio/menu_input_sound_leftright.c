@@ -8,24 +8,15 @@
  * ROM: 0x800B5F88 (60 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_menu_input_sound_leftright(s32 arg0);
 
 void pp_menu_input_sound_leftright(s32 arg0)
 {
-    {
-        s32 var_a0;
-        if (arg0 & 4096)
-            {
-                var_a0 = 41;
-            }
-        else
-            {
-                var_a0 = 44;
-            }
-        snd_play(var_a0, 0, 1, 0u);
-    }
+    snd_play((arg0 & 4096) ? 41 : 44, 0, 1, 0u);
 }
 
 PPRet pp_thunk_menu_input_sound_leftright(const PPArg *a)

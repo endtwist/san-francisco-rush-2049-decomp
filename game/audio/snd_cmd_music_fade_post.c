@@ -9,23 +9,22 @@
  * ROM: 0x800D6E00 (116 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_snd_cmd_music_fade_post(s32 arg0);
 
 void pp_snd_cmd_music_fade_post(s32 arg0)
 {
-    {
-        u32 sp1C;
-        u32 temp_v0;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        temp_v0 = snd_cmd_alloc();
-        sp1C = temp_v0;
-        pp_st_s8(temp_v0 + 2 * 1u, 11);
-        pp_st_s8(temp_v0 + 4 * 1u, (s8)arg0);
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, sp1C, 0);
-    }
+    SndCmdSlot *slot;
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    slot = (SndCmdSlot *)nat_map_host((u32)snd_cmd_alloc());
+    slot->kind = 11;
+    /* the volume is the byte at +4 of the block: the high byte of its first payload word */
+    slot->value = (slot->value & 0x00FFFFFFu) | ((u32)(u8)arg0 << 24);
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(slot), 0);
 }
 
 PPRet pp_thunk_snd_cmd_music_fade_post(const PPArg *a)

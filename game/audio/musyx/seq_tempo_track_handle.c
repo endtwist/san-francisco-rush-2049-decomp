@@ -9,30 +9,31 @@
  * ROM: 0x80018A30 (188 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_seq_tempo_track_handle(void);
 
 void pp_seq_tempo_track_handle(void)
 {
-    {
-        if (pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/))
-            {
-                while (pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/) != 4294967295u)
-                    {
-                        if (pp_ld_u32(LD(st_seq.current_context) + 3956 /*SequenceContext.highF74*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*SequenceContext.half120*/) < pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/))
-                            break;
-                        synthSetBpm(pp_st_u32(LD(st_seq.current_context) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/)), (u8)LD(st_seq.current_index));
-                        ({ u32 _t1 = LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-                    }
-            }
+    SequenceContext *context = seq.current_context;
+    if (context->timingStartF68) {
+        while (mxr_be32((const u8 *)context->currentF6C) != 4294967295u) {
+            if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
+                break;
+            context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);
+            synthSetBpm(context->rate124, (u8)seq.current_index);
+            context->currentF6C = (const u8 *)context->currentF6C + 8;
+        }
     }
 }
 
 PPRet pp_thunk_seq_tempo_track_handle(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    if (seq.current_context != NULL && seq.current_context->currentF6C != NULL)
+        mxr_fix(&seq.current_context->currentF6C);   /* the pair list is song data: a window of the image */
     pp_seq_tempo_track_handle();
     return r;
 }

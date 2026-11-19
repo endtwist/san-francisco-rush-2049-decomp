@@ -9,21 +9,30 @@
  * ROM: 0x80013964 (112 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "musyx_native.h"
 
 void pp_hw_frame_begin(void);
 
+/* Starts a frame of the audio command buffers: the buffer of the current index becomes the current one, its used-block counter (a halfword
+ * of the hw block, reached through the address word sfd_used_ptr) and its first halfword are cleared, and the command cursor points 16
+ * bytes into the buffer (and the 16-byte aligned cursor at that address rounded down). */
 void pp_hw_frame_begin(void)
 {
-    {
-        u32 cursor;
-        pp_st_u32(0x800382D4u, 0x800382E0u + pp_ld_u8(0x8003829Eu) * 2u);
-        pp_st_u32(0x800382D0u, pp_ld_u32(0x800382D8u + pp_ld_u8(0x8003829Eu) * 4u));
-        cursor = pp_ld_u32(0x800382D0u) + 16;
-        pp_st_u32(0x80038034u, cursor & ~15u);
-        pp_st_u32(0x80038030u, cursor);
-        pp_st_u16(pp_ld_u32(0x800382D4u), 0);
-        pp_st_u16(pp_ld_u32(0x800382D0u), 0);
-    }
+    u32 cursor;
+    u8 index = hw.sfd_buffer_index;
+    u16 *used = index == 0 ? &hw.sfd_used0 : &hw.sfd_used1;
+    u32 buffer = index == 0 ? hw.sfd_buffer0 : hw.sfd_buffer1;
+    (void)NAT_IDX(index, 2);
+    hw.sfd_used_ptr = MX_ADDR(used);
+    hw.sfd_current = (heap_8010FC80_7744 *)nat_obj_at(NAT_SID_heap_8010FC80_7744, buffer);
+    cursor = MX_ADDR(hw.sfd_current) + 16;
+    hw.cmd_cursor_aligned = cursor & ~15u;
+    hw.cmd_cursor = cursor;
+    *MX_PTR(u16, hw.sfd_used_ptr) = 0;
+    hw.sfd_current->counter = 0;   /* the halfword at +0 of the buffer */
 }
 
 PPRet pp_thunk_hw_frame_begin(const PPArg *a)

@@ -8,22 +8,26 @@
  * ROM: 0x80014434 (84 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-s32 pp_hw_reinit(u32 frequency, u16 count, u16 size, u32 flags);
+s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags);
 
-s32 pp_hw_reinit(u32 frequency, u16 count, u16 size, u32 flags)
+/* Restarts the audio hardware layer: the lock, the AI rate (the slot behind `frequency` is the request and receives the rate the AI runs
+ * at, which hw_init_common also reads) and the common part of the init with the mode the flags select. */
+s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags)
 {
     hw_lock_init();
-    hw_ai_set_frequency(frequency);
-    hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
+    hw_ai_set_frequency(nat_map_n64(frequency));
+    hw_init_common(nat_map_n64(frequency), count, size, (u8)hw_flags_to_mode(flags));
     return 0;
 }
 
 PPRet pp_thunk_hw_reinit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_hw_reinit(a[0].v.i, (u16)a[1].v.i, (u16)a[2].v.i, a[3].v.i);
+    r.i = (u32)pp_hw_reinit((u32 *)nat_ptr(a[0].v.i), (u16)a[1].v.i, (u16)a[2].v.i, a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_hw_reinit = { "hw_reinit", 0x80014434u, "iiii", 'i', 32, pp_thunk_hw_reinit, 'g' };

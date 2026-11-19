@@ -11,40 +11,48 @@
  * ROM: 0x800953CC (212 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_voice_request_post(u32 s4)
+void pp_voice_request_post(heap_800A4CB8_1536 *req);
+
+/* Posts a voice request: a request of kind 2 for a voice that is not held cancels the queued requests for the same voice (they go back to
+ * the free list), clears the voice and goes to the free list itself; every other request is queued as active. The lists are the game's
+ * generic lists (list_remove / list_insert_before take the list and the record by address). */
+void pp_voice_request_post(heap_800A4CB8_1536 *req)
 {
     const u32 active = 0x80146160u, freel = 0x80146138u;
-    u32 v1 = pp_ld_u8(s4 + 8);
-    if (v1 != 4 && v1 == 2) {
-        u32 v0 = pp_ld_u32(s4 + 0xC);
-        if (pp_ld_s8(v0 + 1) == 0) {
-            u32 s0 = LD(voice_req_active_list.tail);
-            while (s0) {
-                u32 t7 = pp_ld_u32(s0 + 0xC);
-                u32 s1 = pp_ld_u32(s0 + 4);
-                if (v0 == t7) {
-                    list_remove(active, s0);
-                    list_insert_before(freel, s0, LD(voice_req_free_list.head));
-                    v0 = pp_ld_u32(s4 + 0xC);
+    if (req->kind == 2) {
+        heap_800A4CB8_384 *voice = req->key_s32;
+        if (voice->hold == 0) {
+            heap_800A4CB8_1536 *node = voice_req_active_list.tail;
+            while (node != NULL) {
+                heap_800A4CB8_384 *node_voice = node->key_s32;
+                heap_800A4CB8_1536 *previous = node->prev_link;
+                if (voice == node_voice) {
+                    list_remove(active, nat_map_n64(node));
+                    list_insert_before(freel, nat_map_n64(node), voice_req_free_list.head);
+                    voice = req->key_s32;
                 }
-                s0 = s1;
+                node = previous;
             }
-            pp_st_u8(v0, 0);
-            pp_st_u32(v0 + 8, 0);
-            list_insert_before(freel, s4, LD(voice_req_free_list.head));
+            voice->in_use = 0;
+            voice->handle = 0;
+            list_insert_before(freel, nat_map_n64(req), voice_req_free_list.head);
             return;
         }
     }
-    list_insert_before(active, s4, LD(voice_req_active_list.head));
+    list_insert_before(active, nat_map_n64(req), nat_map_n64(voice_req_active_list.head));
 }
 
 PPRet pp_thunk_voice_request_post(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_voice_request_post(a[0].v.i);
+    /* the request records are heap objects the state import has not made behind the list's tail: make the tail and the chain behind it */
+    if (voice_req_active_list.tail != NULL && nat_obj_n64(voice_req_active_list.tail) == 0)
+        voice_req_active_list.tail = (heap_800A4CB8_1536 *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, nat_map_n64(voice_req_active_list.tail));
+    pp_voice_request_post((heap_800A4CB8_1536 *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_voice_request_post = { "voice_request_post", 0x800953CCu, "i", 'v', 32, pp_thunk_voice_request_post, 'o' };

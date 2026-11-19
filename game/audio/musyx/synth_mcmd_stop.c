@@ -9,37 +9,37 @@
  * ROM: 0x80021BF0 (104 bytes)  synth_mcmd_stop
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "../nat_frame.h"
 #include "rom_calls.h"
 
-static u8 pp_synth_mcmd_end(u32 state, u32 command);
-u8 pp_synth_mcmd_stop(u32 state, u32 command);
+static u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command);
 
-static u8 pp_synth_mcmd_end(u32 state, u32 command)
+/* SoundMacro command END: drops the voice's references and frees it */
+static u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command)
 {
-    {
-        vidRemoveVoiceReferences(state);
-        voiceFree(state);
-        return 1;
-    }
+    vidRemoveVoiceReferences(nat_map_n64(state));
+    voiceFree(nat_map_n64(state));
+    return 1;
 }
 
-u8 pp_synth_mcmd_stop(u32 state, u32 command)
+/* synth_mcmd_stop @ 0x80021BF0: ends the voice, or (with a nonzero second argument byte and a saved position) returns to the saved position */
+u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command)
 {
-    {
-        if (((pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) & 255) == 0 || pp_ld_u32(state + 8 /*MacroState_80021BF0.field08*/) == 0)
-            {
-                return pp_synth_mcmd_end(state, command);
-            }
-        pp_st_u32(state + 0 /*MacroState_80021BF0.field00*/, pp_ld_u32(state + 8 /*MacroState_80021BF0.field08*/));
-        pp_st_u32(state + 4 /*MacroState_80021BF0.field04*/, pp_ld_u32(state + 12 /*MacroState_80021BF0.field0C*/));
-        return 0;
-    }
+    if (((command->word0 >> 8) & 255) == 0 || state->saved08 == 0)
+        return pp_synth_mcmd_end(state, command);
+    state->command00 = state->saved08;
+    state->current04 = state->saved0C;
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_stop(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_stop(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_stop((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_stop = { "synth_mcmd_stop", 0x80021BF0u, "ii", 'i', 8, pp_thunk_synth_mcmd_stop, 'g' };

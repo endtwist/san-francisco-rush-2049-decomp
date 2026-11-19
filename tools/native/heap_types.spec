@@ -257,40 +257,77 @@ root seq_nodes 0x800426B0 SequenceNode 256
 ptrfield seq_80043EB0_t 0 SequenceNode
 struct SequenceContext 4088
   identifier     0      u32
-  bank_b                   136   u32
+#   (r2-U3) the program banks and the program maps of the context (seq_program_map_build, seq_program_change): bank_a / bank_b point at 8-byte
+#   program entries in song data (resource memory: a window under diffcheck, the loader's pointer at the switch), map_a / map_b map a program number to
+#   an entry index (255 = none), programs holds the entry word selected per channel
+  bank_a                   4     ptr
+  map_a                    8     u8[128]
+  bank_b                   136   ptr
+  map_b                    140   u8[128]
+  sequence_data            268   ptr
   enabled                  272   u32
   second114                276   u32
   fraction118  280      u32
   whole11C     284      s32
   half120      288      u32
   rate124      292      u32
-  streams_vj_streams       296   u32
-  raw_12C                  300   u32[3]
+#   (r2-U3) the 64 pattern-list streams of the context (16 bytes each from +296: seq_pattern_list_handle, seqStartPlay): the start and the cursor
+#   point at 12-byte events of the song data (resource memory), fraction / time are the stream's position
+  list_start               296   ptr[64:16]
+  list_cursor              300   ptr[64:16]
+  list_fraction            304   u32[64:16]
+  list_time                308   u32[64:16]
   channels528              1320  u8[64]
   track_fraction           1384  u32[64:40]
   track_whole              1388  s32[64:40]
-  track_active0C           1396  u32[64:40]
-  track_active10           1400  u32[64:40]
-  track_active14           1404  u32[64:40]
+#   (r2-U3) the 64 playback records of the context (40 bytes each from +1384): fraction / whole = the track's time, event_time = the time of the
+#   last note event, events / pitch_stream / mod_stream point into the song data (resource memory; 0: the stream has ended), pitch_value /
+#   mod_value the 14-bit wheel values, pitch_time / mod_time the stream deadlines, then the channel, the velocity offset, the transpose, the track number
+  track_event_time         1392  u32[64:40]
+  track_events             1396  ptr[64:40]
+  track_pitch_stream       1400  ptr[64:40]
+  track_mod_stream         1404  ptr[64:40]
+  track_pitch_value        1408  u16[64:40]
+  track_mod_value          1410  u16[64:40]
+  track_pitch_time         1412  u32[64:40]
+  track_mod_time          1416  u32[64:40]
+  track_channel            1420  u8[64:40]
+  track_velocity_offset    1421  s8[64:40]
+  track_transpose          1422  s8[64:40]
+  track_number             1423  u8[64:40]
   timingStartF68 3944   ptr
   currentF6C   3948     ptr
   lowF70       3952     u32
   highF74      3956     u32
   note_head    3960     ptr SequenceNode
   note_tail    3964     ptr SequenceNode
-  programs_vj_programs     3968  u32
+  programs                 3968  u32[16]
   activeFC0    4032     u8
   inactiveFC1  4033     u8
   speed        4034     u16
   channelFC4   4036     u8
   state                    4037  u8
+  loop_count               4038  u16
+#   (r2-U3) the stored crossfade request (a 40-byte SequenceRequest; seqCrossFade copies a request here, valueFE0 / firstFE4 / secondFE8 / valueFEC /
+#   flags below are its channel, first, second, value and flags bytes)
+  request_identifier       4040  u32
+  request_duration         4044  u16
+  request_pad_4046         4046  u16
+  request_next_identifier  4048  u32
+  request_next_duration    4052  u16
+  request_pad_4054         4054  u16
+  request_stream           4056  u32
+  request_group            4060  u16
+  request_program          4062  u16
   valueFE0                 4064  u8
+  request_pad_4065         4065  u8[3]
   firstFE4                 4068  u32
   secondFE8                4072  u32
   valueFEC                 4076  u16
   flags        4078     u8
   pendingFF0   4080     u32
   pending_FF4              4084  u8
+  request_pad_4079         4079  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
 ptrfield seq_t 8 SequenceContext
 #   (B1's `global unk_8004F808` is not taken: the word is synth.frame_samples in the state map and game/audio/musyx/synth_update.c on native/loop uses that name)
@@ -422,6 +459,7 @@ struct VoiceState 416
   vibrato_depth_keys       120   u8
   vibrato_depth_cents      121   u8
   sweepAddition7C          124   u32[2]
+  volume_delta             132   s32
   volume_target            136   u32
   glide                    140   u32
   stored90                 144   u32
@@ -484,6 +522,7 @@ struct VoiceState 416
   lfo_vj_phase             360   u32
   lfo_vj_period_16C        364   u32
   lfo170        368  s16
+  lfo_1_phase              372   u32
   lfo_1_period             376   u32
   lfo17C        380  s16
   variables     384  s16[16]
@@ -566,6 +605,10 @@ root car_part_slots 0x80139320 CarPartSlot 52
 # ---- lane r1-B3, second part
 #   the priority of a sound node (heap_800992AC_5440, +28): the comparator of the priority tree reads it, the record table names no field there
 field heap_800992AC_5440 0x1C s32 priority
+#   (r2-U3) the voice slot record (heap_800A4CB8_384, 24 bytes a voice, snd_voices.table): the bytes in front of the handle that voice_request_post
+#   reads and clears (names are proposals: in_use = +0, hold = +1: a request for a held voice is dropped instead of queued)
+field heap_800A4CB8_384 0x0 u8 in_use
+field heap_800A4CB8_384 0x1 s8 hold
 #   moving collision (movcoll_restore_tag): the item table is 32-byte records behind the pointer word at 0x801525EC (count: the s16 at
 #   0x8015267C); each item holds the id, the index of its poly (24-byte records of g_polys) and of its vertex (8-byte records of g_verts)
 #   and the 18 and 8 bytes of poly and vertex data it restores
@@ -733,6 +776,13 @@ struct ImpactPoint 24
   timestamp 16 f32
   flag      20 s32
 root impact_points 0x80140808 ImpactPoint 20
+#   (r2-U3) the per-player impact sound state (physics/impact_state_reset.c, car_sounds_start): the state map has only player 0 (or
+#   nothing) of each table as a piece of other blocks. Four players each: the sound handle of the scrape loop (s32, -1: none), and the
+#   times of the last hit and the last collision-kind sound (f32); the scrape sound state (s16 x 4 at 0x80140A08) extends unk_801409E8 below
+array impact_scrape_state 0x80140A08 s16 4
+array impact_snd_handle 0x80140AE0 s32 4
+array impact_hit_time 0x80140BE0 f32 4
+array impact_kind_time 0x80142518 f32 4
 #   billboard_yaw_mtx (camera/billboard_yaw_mtx.c): the yaw billboard matrix the renderer builds each view, a 4x4 float matrix (libultra
 #   guLookAtF layout, 64 bytes) at 0x80124F30 next to the view matrix at 0x80124EF0; the state map has the nine touched words as pieces of
 #   three other blocks
@@ -1232,7 +1282,10 @@ ptrfield code_symbols_t 0 u8
 #   0x801391F0 freelist: the head of the effect node free list (effect_node_free.c: head->next); the pool is effect_node_pool
 ptrglobal freelist EffectNode
 #   0x801409E8 (unk_801409E8 +0): the track vertex table, 6-byte elements of three s16 (track_bounds_compute.c: vertex = base + i * 6)
-ptrfield unk_801409E8_t 0 s16
+# (r2-U3) the track vertex table pointer (was ptrfield unk_801409E8_t 0 s16): impact_scrape_state (0x80140A08) takes the rest of the block,
+# so the pointer is a word of its own
+global track_vertex_table 0x801409E8 ptr
+ptrglobal track_vertex_table s16
 #   0x80156948 checkword's static match pointer: a byte of the word being matched (checkword.c)
 ptrglobal unk_80156948 u8
 #   0x8015B250 gfx_frame.block: the frame's display list block, addressed by byte offsets (+640 lookats, +40128 the command area: frame_task_submit.c)

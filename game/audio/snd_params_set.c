@@ -12,80 +12,60 @@
  * ROM: 0x80091CA4 (440 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_snd.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static u32 pp_snd_handle_lookup(s32 h);
-static u32 pp_snd_cmd_alloc(void);
+#define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
+
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 
-/* Maps a sound handle to its 68-byte node, or 0 if the handle is stale (ROM 0x80091BA8). */
-static
-u32 pp_snd_handle_lookup(s32 h)
+/* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
+static heap_800992AC_5440 *snd_node_find(s32 h)
 {
-    {
-        if (h == -1)
-            return 0;
-        if (pp_ld_s32(LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u + 12 /*Entity.id*/) != h)
-            return 0;
-        return LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u;
-    }
+    heap_800992AC_5440 *node;
+    if (h == -1)
+        return NULL;
+    node = snd_node_slot((u32)(h & snd_handle.index_mask));
+    if ((s32)node->tag != h)
+        return NULL;
+    return node;
 }
 
-/* Takes a free 24-byte command block from the pool, or 0 if none is free (ROM 0x80091B00). */
-static
-u32 pp_snd_cmd_alloc(void)
+/* First free block of the command pool, marked busy; NULL when all 128 are busy (the same as snd_cmd_alloc.c). */
+static SndCmdSlot *snd_cmd_take(void)
 {
-    {
-        s32 i;
-        for (i = 0; i < 128; i++)
-            {
-                if (pp_ld_s8(0x80142DD8u + (u32)i * 24u + 3 /*Msg.used*/) == 0)
-                    {
-                        pp_st_s8(0x80142DD8u + (u32)i * 24u + 3 /*Msg.used*/, 1);
-                        ST(arr_80142DD8, i, id, -1);
-                        return 0x80142DD8u + (u32)i * 24u;
-                    }
-            }
-        return 0;
+    s32 i;
+    for (i = 0; i < NAT_COUNT(arr_80142DD8); i++) {
+        if (arr_80142DD8[i].used == 0) {
+            arr_80142DD8[i].used = 1;
+            arr_80142DD8[i].id = -1;
+            return &arr_80142DD8[i];
+        }
     }
+    return NULL;
 }
 
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
-    {
-        u32 m = 0;
-        u32 e = pp_snd_handle_lookup(h);
-        if (e != 0)
-            {
-                if ((x != -2.0f && x != LDR(heap_800992AC_5440, e, pos_x)) || (y != -2.0f && y != LDR(heap_800992AC_5440, e, pos_y)) || (z != -2.0f && z != LDR(heap_800992AC_5440, e, pos_z)) || (w != -2.0f && w != LDR(heap_800992AC_5440, e, pos_w)))
-                    {
-                        m = pp_snd_cmd_alloc();
-                        pp_st_s8(m + 2 /*Msg.type*/, 4);
-                        pp_st_u32(m + 20 /*Msg.ent*/, e);
-                        STR(heap_800992AC_5440, e, msg_count, (u8)(LDR(heap_800992AC_5440, e, msg_count) + 1));
-                        if (x != -2.0f && x != LDR(heap_800992AC_5440, e, pos_x))
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 0 /*.x*/, x);
-                        else
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 0 /*.x*/, -2.0f);
-                        if (y != -2.0f && y != LDR(heap_800992AC_5440, e, pos_y))
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 4 /*.y*/, y);
-                        else
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 4 /*.y*/, -2.0f);
-                        if (z != -2.0f && z != LDR(heap_800992AC_5440, e, pos_z))
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 8 /*.z*/, z);
-                        else
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 8 /*.z*/, -2.0f);
-                        if (w != -2.0f && w != LDR(heap_800992AC_5440, e, pos_w))
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 12 /*.w*/, w);
-                        else
-                            pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 12 /*.w*/, -2.0f);
-                    }
-            }
-        if (m != 0)
-            rom_osSendMesg(0x801427A8u, m, 0);
+    SndCmdSlot *m = NULL;
+    heap_800992AC_5440 *node = snd_node_find(h);
+    if (node != NULL) {
+        if ((x != -2.0f && x != node->pos_x) || (y != -2.0f && y != node->pos_y) || (z != -2.0f && z != node->pos_z) ||
+            (w != -2.0f && w != node->pos_w)) {
+            m = snd_cmd_take();
+            m->kind = 4;
+            m->node = node;
+            node->msg_count = (u8)(node->msg_count + 1);
+            m->value = nat_f32_bits((x != -2.0f && x != node->pos_x) ? x : -2.0f);
+            m->f8 = (y != -2.0f && y != node->pos_y) ? y : -2.0f;
+            m->f12 = (z != -2.0f && z != node->pos_z) ? z : -2.0f;
+            m->f16 = (w != -2.0f && w != node->pos_w) ? w : -2.0f;
+        }
     }
+    if (m != NULL)
+        rom_osSendMesg(0x801427A8u, nat_map_n64(m), 0);
 }
 
 PPRet pp_thunk_snd_params_set(const PPArg *a)
