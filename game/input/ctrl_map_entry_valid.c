@@ -7,25 +7,42 @@
  * are not set to 19 or 25 (stick kinds are only allowed on the first three slots). Returns 1 or 0.
  *
  * ROM: 0x800D8078 (220 bytes)
+ *
+ * Native: the binding rows (5 rows of 10 bytes at 0x8013C068) are one table in the game, but the model cuts them across
+ * ctrl_config (the steer kind of each row) and bytes of a larger placeholder block, so the function takes the table as the typed
+ * shape ControlRows; the registry thunk reads it from the image and the caller passes the table once the model keeps it
+ * whole. Never called in the 22 sessions: no recorded cases.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk_buf.h"
 
-s32 pp_ctrl_map_entry_valid(s8 car);
+#undef ctrl_map_entry_valid   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
-s32 pp_ctrl_map_entry_valid(s8 car)
+typedef struct ControlRows {
+    s8 b[50];   /* row r, entry k at b[10 * r + k]: the binding kind of each of the ten slots */
+} ControlRows;
+
+s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows);
+
+s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows)
 {
-    {
-        u32 row = 0x8013C068u + LD(players, car, port) * 10u;
-        s16 idx = pp_ld_s16(0x8014A0F8u + (u32)car * 2u);
-        return pp_ld_s8(row + (u32)idx * 1u) != 23 && pp_ld_s8(0x80114060u + (u32)pp_ld_s8(row + (u32)idx * 1u) * 1u) == 1 && (idx != 2 || pp_ld_s8(row + 2 * 1u) == 25 || pp_ld_s8(row + 2 * 1u) == 19) && (idx < 3 || (pp_ld_s8(row + (u32)idx * 1u) != 19 && pp_ld_s8(row + (u32)idx * 1u) != 25));
-    }
+    s32 base = players[NAT_IDX(car, 4)].port * 10;
+    s16 idx = arr_8014A0F8[NAT_IDX(car, 4)];
+    const s8 *row = &rows->b[NAT_IDX(base, 50)];
+    s32 kind = rows->b[NAT_IDX(base + idx, 50)];
+    return kind != 23 && arr_80114060[NAT_IDX(kind, 28)] == 1 && (idx != 2 || row[2] == 25 || row[2] == 19) &&
+           (idx < 3 || (kind != 19 && kind != 25));
 }
 
 PPRet pp_thunk_ctrl_map_entry_valid(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_ctrl_map_entry_valid((s8)a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    ControlRows rows;
+    nat_bytes_get(0x8013C068u, rows.b, sizeof rows.b);
+    r.i = (u32)ctrl_map_entry_valid((s8)a[0].v.i, &rows);
     return r;
 }
 const PPPortInfo pp_info_ctrl_map_entry_valid = { "ctrl_map_entry_valid", 0x800D8078u, "i", 'i', 32, pp_thunk_ctrl_map_entry_valid, 'g' };

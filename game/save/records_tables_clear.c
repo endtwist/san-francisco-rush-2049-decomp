@@ -6,27 +6,34 @@
  * at 0x801515F8 and 112 bytes at 0x80151618.
  *
  * ROM: 0x800C9404 (124 bytes)
+ *
+ * Native: each table is cleared as a whole by the memset of the libc shim, from the address of the model's block that starts it
+ * (the model cuts these tables into several blocks, so no single array covers a table; once it keeps them whole each memset
+ * is memset(table, 0, sizeof table) on the libc function itself).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_records_tables_clear(void);
+#undef records_tables_clear   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
-void pp_records_tables_clear(void)
+void records_tables_clear(void);
+
+/* records_tables_clear @ 0x800C9404 */
+void records_tables_clear(void)
 {
-    {
-        rom_memset(0x80150F88u, 0, 1152u);
-        rom_memset(0x80151410u, 0, 256u);
-        rom_memset(0x80151578u, 0, 96u);
-        rom_memset(0x801515F8u, 0, 24u);
-        rom_memset(0x80151618u, 0, 112u);
-    }
+    rom_memset(nat_map_n64(&arr_80150F88[0]), 0, 1152u);
+    rom_memset(nat_map_n64(&arr_80151410[0]), 0, 256u);
+    rom_memset(nat_map_n64(&arr_80151578[0]), 0, 96u);
+    rom_memset(nat_map_n64(&arr_801515F8[0]), 0, 24u);
+    rom_memset(nat_map_n64(&arr_80151618[0]), 0, 112u);
 }
 
 PPRet pp_thunk_records_tables_clear(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_records_tables_clear();
+    records_tables_clear();
     return r;
 }
 const PPPortInfo pp_info_records_tables_clear = { "records_tables_clear", 0x800C9404u, "", 'v', 32, pp_thunk_records_tables_clear, 'g' };

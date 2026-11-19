@@ -228,3 +228,7 @@ synth_portamento_apply	' > ' -> ' >= ' line 31	previous == target makes the step
 synth_mcmd_random_note	' > ' -> ' >= ' line 32	low == high: the swap of two equal bytes changes nothing
 view1_suscomp_offset	' < ' -> ' <= ' line 22	r1-B5: the guard is `rest < t` and the result is `t - rest`; at t == rest the mutant returns t - rest = 0.0f, the value the else path returns: identical behaviour
 whatslips	' < ' -> ' <= ' line 37	r1-B5: the guard is `engangvel < K` and the body stores K; at engangvel == K the mutant stores K into a word that already holds K: identical behaviour
+blit_slot_crop_set	' < ' -> ' <= ' line 19	arg1 of 0 stores 0 on either side of the test: the default for a negative argument is also 0
+blit_slot_crop_set	' < ' -> ' <= ' line 24	arg3 of 0 stores 0 on either side of the test: the default for a negative argument is also 0
+car_pedal_input	' < ' -> ' <= ' line 32	gas equal to 0 (or -0) is stored as 0 on either side of the test, and the rounding below maps both to 0.0
+car_pedal_input	' * ' -> ' + ' line 63	gas is never negative here (a stick clamped at 0, a trigger byte over 255, 1 or 0), so neither gas * 15 nor gas + 15 is below 0 and the rounding is the +0.5 side

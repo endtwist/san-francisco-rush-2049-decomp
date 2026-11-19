@@ -9,56 +9,58 @@
  * ROM: 0x800D14F4 (424 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "native/nat_thunk_buf.h"
 
-void pp_make_quat_from_uvs(u32 arg0, u32 arg1);
+void make_quat_from_uvs(const f32 (*m)[3], f32 *q);
 
 /* make_quat_from_uvs @ 0x800D14F4 */
-void pp_make_quat_from_uvs(u32 arg0, u32 arg1)
+void make_quat_from_uvs(const f32 (*m)[3], f32 *q)
 {
-    {
-        f32 temp_f0;
-        f32 temp_f12;
-        f32 temp_f2;
-        f32 new_var;
-        temp_f0 = pp_ld_f32(arg0 + 0 * 1u);
-        if (temp_f0 >= 0.0f)
-            {
-                temp_f2 = pp_ld_f32(arg0 + 32 * 1u);
-                temp_f12 = pp_ld_f32(arg0 + 16 * 1u);
-                if (temp_f2 + temp_f12 >= 0.0f)
-                    {
-                        new_var = (1.0f + temp_f0) + temp_f12;
-                        pp_st_f32(arg1 + 0 * 1u, temp_f2 + new_var);
-                        pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 28 * 1u) - pp_ld_f32(arg0 + 20 * 1u));
-                        pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 8 * 1u) - pp_ld_f32(arg0 + 24 * 1u));
-                        pp_st_f32(arg1 + 12 * 1u, pp_ld_f32(arg0 + 12 * 1u) - pp_ld_f32(arg0 + 4 * 1u));
-                        return;
-                    }
-                pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 28 * 1u) - pp_ld_f32(arg0 + 20 * 1u));
-                pp_st_f32(arg1 + 4 * 1u, ((1.0f + pp_ld_f32(arg0 + 0 * 1u)) - pp_ld_f32(arg0 + 16 * 1u)) - pp_ld_f32(arg0 + 32 * 1u));
-                pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 12 * 1u) + pp_ld_f32(arg0 + 4 * 1u));
-                pp_st_f32(arg1 + 12 * 1u, pp_ld_f32(arg0 + 8 * 1u) + pp_ld_f32(arg0 + 24 * 1u));
-                return;
-            }
-        if (pp_ld_f32(arg0 + 32 * 1u) <= pp_ld_f32(arg0 + 16 * 1u))
-            {
-                pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 8 * 1u) - pp_ld_f32(arg0 + 24 * 1u));
-                pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 12 * 1u) + pp_ld_f32(arg0 + 4 * 1u));
-                pp_st_f32(arg1 + 8 * 1u, ((1.0f - pp_ld_f32(arg0 + 0 * 1u)) + pp_ld_f32(arg0 + 16 * 1u)) - pp_ld_f32(arg0 + 32 * 1u));
-                pp_st_f32(arg1 + 12 * 1u, pp_ld_f32(arg0 + 28 * 1u) + pp_ld_f32(arg0 + 20 * 1u));
-                return;
-            }
-        pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 12 * 1u) - pp_ld_f32(arg0 + 4 * 1u));
-        pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 8 * 1u) + pp_ld_f32(arg0 + 24 * 1u));
-        pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 28 * 1u) + pp_ld_f32(arg0 + 20 * 1u));
-        pp_st_f32(arg1 + 12 * 1u, ((1.0f - pp_ld_f32(arg0 + 0 * 1u)) - pp_ld_f32(arg0 + 16 * 1u)) + pp_ld_f32(arg0 + 32 * 1u));
+    f32 m00;
+    f32 m22;
+    f32 m11;
+    f32 sum;
+    m00 = m[0][0];
+    if (m00 >= 0.0f) {
+        m22 = m[2][2];
+        m11 = m[1][1];
+        if (m22 + m11 >= 0.0f) {
+            sum = (1.0f + m00) + m11;
+            q[0] = m22 + sum;
+            q[1] = m[2][1] - m[1][2];
+            q[2] = m[0][2] - m[2][0];
+            q[3] = m[1][0] - m[0][1];
+            return;
+        }
+        q[0] = m[2][1] - m[1][2];
+        q[1] = ((1.0f + m[0][0]) - m[1][1]) - m[2][2];
+        q[2] = m[1][0] + m[0][1];
+        q[3] = m[0][2] + m[2][0];
+        return;
     }
+    if (m[2][2] <= m[1][1]) {
+        q[0] = m[0][2] - m[2][0];
+        q[1] = m[1][0] + m[0][1];
+        q[2] = ((1.0f - m[0][0]) + m[1][1]) - m[2][2];
+        q[3] = m[2][1] + m[1][2];
+        return;
+    }
+    q[0] = m[1][0] - m[0][1];
+    q[1] = m[0][2] + m[2][0];
+    q[2] = m[2][1] + m[1][2];
+    q[3] = ((1.0f - m[0][0]) - m[1][1]) + m[2][2];
 }
 
 PPRet pp_thunk_make_quat_from_uvs(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_make_quat_from_uvs(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 m[3][3], q[4], q0[4];
+    nat_words_get(a[0].v.i, m, 9);
+    nat_words_get(a[1].v.i, q, 4);
+    memcpy(q0, q, sizeof q0);
+    make_quat_from_uvs((const f32 (*)[3])m, q);
+    nat_words_put(a[1].v.i, q, q0, 4);
     return r;
 }
 const PPPortInfo pp_info_make_quat_from_uvs = { "make_quat_from_uvs", 0x800D14F4u, "ii", 'v', 32, pp_thunk_make_quat_from_uvs, 'g' };

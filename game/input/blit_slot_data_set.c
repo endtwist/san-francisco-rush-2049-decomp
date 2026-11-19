@@ -7,36 +7,31 @@
  * ROM: 0x80094DB0 (80 bytes)
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_blit_slot_data_set(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
+void blit_slot_data_set(s32 slot, s32 state, s32 color, u16 mode);
 
-void pp_blit_slot_data_set(s32 arg0, s32 arg1, s32 arg2, u16 arg3)
+void blit_slot_data_set(s32 slot, s32 state, s32 color, u16 mode)
 {
-    {
-        u32 temp_v0;
-        s16 temp_t6;
-        temp_v0 = 0x80140BF0u + (u32)arg0 * 32u;
-        temp_t6 = (s16)(arg3 & 65535);
-        if ((s8)pp_ld_u8(temp_v0 + 22 /*PadConfig_s.unk16*/) != 2)
-            {
-                pp_st_u8(temp_v0 + 22 /*PadConfig_s.unk16*/, (u8)(arg1 != 0));
-                if (arg2 >= 0)
-                    {
-                        STR(battle_rules_x, temp_v0, color, (u8)arg2);
-                    }
-                if (arg3 != 65535)
-                    {
-                        pp_st_s16(temp_v0 + 14 /*PadConfig_s.unkE*/, temp_t6);
-                    }
-            }
+    ui_sprites_t *s = &ui_sprites[NAT_IDX(slot, 203)];
+    input_buffer_t *b = &input_buffer[NAT_IDX(slot, 200)];
+    if ((s8)s->hidden != 2) {
+        s->hidden = (s8)(state != 0);
+        if (color >= 0) {
+            b->color = (u8)color;
+        }
+        if (mode != 65535) {
+            b->mode = (s16)mode;
+        }
     }
 }
 
 PPRet pp_thunk_blit_slot_data_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_blit_slot_data_set((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (u16)a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    blit_slot_data_set((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (u16)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_blit_slot_data_set = { "blit_slot_data_set", 0x80094DB0u, "iiii", 'v', 32, pp_thunk_blit_slot_data_set, 'g' };

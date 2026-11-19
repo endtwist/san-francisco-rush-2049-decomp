@@ -8,113 +8,69 @@
  * 0x8000000 (cheats). It then scrolls the screen point lists and runs pak_note_scan(0, 0).
  *
  * ROM: 0x800FD238 (484 bytes)
+ *
+ * Native: the handlers that live in the front-end overlay (0x8038.... to 0x803A....) are called by their code address, as the
+ * callees are dispatched until the overlay functions are converted (they are units of their own; no overlay exists in the end
+ * state). The resource slot handle is returned by one callee and handed to the next without being looked into.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_fe_screen_dispatch(void);
+#undef fe_screen_dispatch   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
-void pp_fe_screen_dispatch(void)
+void fe_screen_dispatch(void);
+
+/* fe_screen_dispatch @ 0x800FD238 */
+void fe_screen_dispatch(void)
 {
-    {
-        if (pp_ld_s32(0x801174B4u) & 2)
-            {
-                (s32)pp_call_i(0x8039A2A0u, "", "fe_startup_screen", 0);
-            }
-        else
-            if (pp_ld_s32(0x801174B4u) & 1073741824)
-                {
-                    (s32)pp_call_i(0x8038A400u, "", "fe_pak_check_screen", 0);
-                }
-            else
-                if (pp_ld_s32(0x801174B4u) & 4)
-                    {
-                        (s32)pp_call_i(0x8038F454u, "", "fe_after_title_screen", 0);
-                    }
-                else
-                    if (pp_ld_s32(0x801174B4u) & 8)
-                        {
-                            attract_state_run();
-                        }
-                    else
-                        if (pp_ld_s32(0x801174B4u) & 16)
-                            {
-                                ST(mirror_b, 0);
-                                res_models_mirror_apply(res_slot_find(54, (s8)-1));
-                                (s32)pp_call_i(0x80390418u, "", "fe_menu_screen", 0);
-                            }
-                        else
-                            if (pp_ld_s32(0x801174B4u) & 8192)
-                                {
-                                    (s32)pp_call_i(0x80394058u, "", "func_80394058", 0);
-                                }
-                            else
-                                {
-                                    if (pp_ld_s32(0x801174B4u) & 32)
-                                        {
-                                            (s32)pp_call_i(0x8039842Cu, "", "fe_players_screen", 0);
-                                        }
-                                    else
-                                        if (pp_ld_s32(0x801174B4u) & 64)
-                                            {
-                                                (s32)pp_call_i(0x80399D10u, "", "fe_mode_screen", 0);
-                                            }
-                                        else
-                                            if (pp_ld_s32(0x801174B4u) & 16384)
-                                                {
-                                                    (s32)pp_call_i(0x8039C140u, "", "func_8039c140", 0);
-                                                }
-                                            else
-                                                if (pp_ld_s32(0x801174B4u) & 128)
-                                                    {
-                                                        (s32)pp_call_i(0x8038E5DCu, "", "func_8038e5dc", 0);
-                                                    }
-                                                else
-                                                    if (pp_ld_s32(0x801174B4u) & 256)
-                                                        {
-                                                            (s32)pp_call_i(0x803A1EACu, "", "func_803a1eac", 0);
-                                                        }
-                                                    else
-                                                        if (pp_ld_s32(0x801174B4u) & 512)
-                                                            {
-                                                                options_menu_input();
-                                                            }
-                                                        else
-                                                            if (pp_ld_s32(0x801174B4u) & 1024)
-                                                                {
-                                                                    rom_fe_mainui_frame();
-                                                                }
-                                                            else
-                                                                if (pp_ld_s32(0x801174B4u) & 2048)
-                                                                    {
-                                                                        audio_options_input();
-                                                                    }
-                                                                else
-                                                                    if (pp_ld_s32(0x801174B4u) & 4096)
-                                                                        {
-                                                                            video_options_screen();
-                                                                        }
-                                                                    else
-                                                                        if (pp_ld_s32(0x801174B4u) & 67108864)
-                                                                            {
-                                                                                (s32)pp_call_i(0x803990D0u, "", "func_803990d0", 0);
-                                                                            }
-                                                                        else
-                                                                            if (pp_ld_s32(0x801174B4u) & 134217728)
-                                                                                {
-                                                                                    (s32)pp_call_i(0x8039C910u, "", "func_8039c910", 0);
-                                                                                }
-                                }
-        screen_point_lists_scroll();
-        pak_note_scan(0, 0);
+    s32 state = (s32)gstate;
+    if (state & 2) {
+        (void)pp_call_i(0x8039A2A0u, "", "fe_startup_screen", 0);
+    } else if (state & 1073741824) {
+        (void)pp_call_i(0x8038A400u, "", "fe_pak_check_screen", 0);
+    } else if (state & 4) {
+        (void)pp_call_i(0x8038F454u, "", "fe_after_title_screen", 0);
+    } else if (state & 8) {
+        attract_state_run();
+    } else if (state & 16) {
+        mirror_b.unk_0_0 = 0;
+        res_models_mirror_apply(res_slot_find(54, (s8)-1));
+        (void)pp_call_i(0x80390418u, "", "fe_menu_screen", 0);
+    } else if (state & 8192) {
+        (void)pp_call_i(0x80394058u, "", "func_80394058", 0);
+    } else if (state & 32) {
+        (void)pp_call_i(0x8039842Cu, "", "fe_players_screen", 0);
+    } else if (state & 64) {
+        (void)pp_call_i(0x80399D10u, "", "fe_mode_screen", 0);
+    } else if (state & 16384) {
+        (void)pp_call_i(0x8039C140u, "", "func_8039c140", 0);
+    } else if (state & 128) {
+        (void)pp_call_i(0x8038E5DCu, "", "func_8038e5dc", 0);
+    } else if (state & 256) {
+        (void)pp_call_i(0x803A1EACu, "", "func_803a1eac", 0);
+    } else if (state & 512) {
+        options_menu_input();
+    } else if (state & 1024) {
+        rom_fe_mainui_frame();
+    } else if (state & 2048) {
+        audio_options_input();
+    } else if (state & 4096) {
+        video_options_screen();
+    } else if (state & 67108864) {
+        (void)pp_call_i(0x803990D0u, "", "func_803990d0", 0);
+    } else if (state & 134217728) {
+        (void)pp_call_i(0x8039C910u, "", "func_8039c910", 0);
     }
+    screen_point_lists_scroll();
+    pak_note_scan(0, 0);
 }
 
 PPRet pp_thunk_fe_screen_dispatch(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_fe_screen_dispatch();
+    fe_screen_dispatch();
     return r;
 }
 const PPPortInfo pp_info_fe_screen_dispatch = { "fe_screen_dispatch", 0x800FD238u, "", 'v', 32, pp_thunk_fe_screen_dispatch, 'g' };

@@ -9,71 +9,55 @@
  * ROM: 0x8009C3F8 (452 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-f32 pp_asin_acos_kernel(f32 x, s32 flag);
+f32 asin_acos_kernel(f32 x, s32 flag);
 
 /* asin_acos_kernel @ 0x8009C3F8 */
-f32 pp_asin_acos_kernel(f32 x, s32 flag)
+f32 asin_acos_kernel(f32 x, s32 flag)
 {
-    {
-        f32 g;
-        f32 y;
-        f32 r;
-        s32 i;
-        y = fabsf(x);
-        i = flag;
-        if (y < 2.3e-10f)
-            {
-                r = y;
-            }
-        else
-            if (y >= 1.0f)
-                {
-                    r = 1.5707964f;
-                }
-            else
-                {
-                    if (y > 0.5f)
-                        {
-                            i = 1 - flag;
-                            g = ((0.5f - y) + 0.5f) / 2.0f;
-                            y = sqrtf(g);
-                            y = -(y + y);
-                        }
-                    else
-                        {
-                            g = y * y;
-                        }
-                    r = ((((((-0.69674575f * g + 10.152522f) * g + -39.68886f) * g + 57.20823f) * g + -27.368494f) * g) / (((((g + -23.823858f) * g + 150.95271f) * g + -381.86304f) * g + 417.14432f) * g + -164.21097f)) * y + y;
-                }
-        if (flag != 0)
-            {
-                if (x < 0.0f)
-                    {
-                        r = (LD(asin_acos_coef, i + 2, coef) + r) + LD(asin_acos_coef, i + 2, coef);
-                    }
-                else
-                    {
-                        r = (LD(asin_acos_coef, i, coef) - r) + LD(asin_acos_coef, i, coef);
-                    }
-            }
-        else
-            {
-                r = (LD(asin_acos_coef, i, coef) + r) + LD(asin_acos_coef, i, coef);
-                if (x < 0.0f)
-                    {
-                        r = -r;
-                    }
-            }
-        return r;
+    f32 g;
+    f32 y;
+    f32 r;
+    s32 i;
+    y = fabsf(x);
+    i = flag;
+    if (y < 2.3e-10f) {
+        r = y;
+    } else if (y >= 1.0f) {
+        r = 1.5707964f;
+    } else {
+        if (y > 0.5f) {
+            i = 1 - flag;
+            g = ((0.5f - y) + 0.5f) / 2.0f;
+            y = sqrtf(g);
+            y = -(y + y);
+        } else {
+            g = y * y;
+        }
+        r = ((((((-0.69674575f * g + 10.152522f) * g + -39.68886f) * g + 57.20823f) * g + -27.368494f) * g) / (((((g + -23.823858f) * g + 150.95271f) * g + -381.86304f) * g + 417.14432f) * g + -164.21097f)) * y + y;
     }
+    if (flag != 0) {
+        if (x < 0.0f) {
+            r = (asin_acos_coef[NAT_IDX(i + 2, 4)].coef + r) + asin_acos_coef[NAT_IDX(i + 2, 4)].coef;
+        } else {
+            r = (asin_acos_coef[NAT_IDX(i, 4)].coef - r) + asin_acos_coef[NAT_IDX(i, 4)].coef;
+        }
+    } else {
+        r = (asin_acos_coef[NAT_IDX(i, 4)].coef + r) + asin_acos_coef[NAT_IDX(i, 4)].coef;
+        if (x < 0.0f) {
+            r = -r;
+        }
+    }
+    return r;
 }
 
 PPRet pp_thunk_asin_acos_kernel(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_asin_acos_kernel(a[0].v.f, (s32)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.f = asin_acos_kernel(a[0].v.f, (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_asin_acos_kernel = { "asin_acos_kernel", 0x8009C3F8u, "fi", 'f', 32, pp_thunk_asin_acos_kernel, 'g' };

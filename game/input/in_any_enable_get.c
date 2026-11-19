@@ -7,41 +7,30 @@
  * ROM: 0x800DDF28 (132 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-s8 pp_in_any_enable_get(s32 arg0);
+s8 in_any_enable_get(s32 port);
 
-s8 pp_in_any_enable_get(s32 arg0)
+s8 in_any_enable_get(s32 port)
 {
-    {
-        if (arg0 == -1)
-            {
-                if (pp_ld_s8(0x80149B64u) == 0)
-                    {
-                        return 0;
-                    }
-                if (pp_ld_s8(0x80149B65u) == 0)
-                    {
-                        return 0;
-                    }
-                if (pp_ld_s8(0x80149B66u) == 0)
-                    {
-                        return 0;
-                    }
-                if (pp_ld_s8(0x80149B67u) == 0)
-                    {
-                        return 0;
-                    }
-                return 1;
+    s32 i;
+    if (port == -1) {
+        for (i = 0; i < 4; i++) {
+            if (or_enable[i].enabled == 0) {
+                return 0;
             }
-        return LD(or_enable, arg0, enabled);
+        }
+        return 1;
     }
+    return or_enable[NAT_IDX(port, 4)].enabled;
 }
 
 PPRet pp_thunk_in_any_enable_get(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_in_any_enable_get((s32)a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)(s32)in_any_enable_get((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_in_any_enable_get = { "in_any_enable_get", 0x800DDF28u, "i", 'i', 8, pp_thunk_in_any_enable_get, 'g' };

@@ -934,3 +934,19 @@ array unk_8019E068 0x8019E068 u32 6
 #   text state (the text_* functions): the character-to-glyph table is 256 halfwords at text+0xF8 (the generated block holds the first one)
 extend text
   char_to_glyph 248 s16[256]
+# ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
+# larger block overlaps it (element 0 and elements 1..3 were members of different globals).
+#   current buttons of the four pads (a word each)
+array pad_cur 0x8013FED0 u32 4
+#   the scan's controller word of each pad (the generated root p1_cur had pad 0 only; blocks over the other pads' words kept them)
+array pad_p1_cur 0x80156978 u32 4 fixed
+#   stick of each pad: X and Y floats, 8 bytes a pad
+struct PadStick 8
+  x 0 f32
+  y 4 f32
+root pad_sticks 0x80140620 PadStick 4
+#   stick axes as the pad scan leaves them: horizontal and vertical floats, 8 bytes a pad
+struct PadAxis 8
+  h 0 f32
+  v 4 f32
+root pad_axes 0x80156958 PadAxis 4
