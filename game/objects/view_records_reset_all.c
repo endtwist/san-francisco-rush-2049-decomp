@@ -7,51 +7,19 @@
  * ROM: 0x800B82C8 (164 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_view_records_reset_all(void);
 
-/* view_records_reset_all @ 0x800B82C8 */
 void pp_view_records_reset_all(void)
 {
-    {
-        s16 var_a0;
-        s32 var_v0;
-        s32 var_v1;
-        s32 var_s0;
-        var_s0 = 0;
-        do
-            {
-                if (var_s0 == 0)
-                    {
-                        var_a0 = 1;
-                    }
-                else
-                    {
-                        if (var_s0 == 1)
-                            {
-                                var_v0 = 2;
-                            }
-                        else
-                            {
-                                if (var_s0 == 2)
-                                    {
-                                        var_v1 = 4;
-                                    }
-                                else
-                                    {
-                                        var_v1 = 8;
-                                    }
-                                var_v0 = var_v1;
-                            }
-                        var_a0 = (s16)var_v0;
-                    }
-                view_record_reset(var_a0);
-                var_s0 = var_s0 + 1;
-            }
-        while (var_s0 != 4);
-        view_records_update();
-    }
+    s32 k;
+
+    for (k = 0; k < 4; k++)
+        view_record_reset((s16)(1 << k));
+    view_records_update();
 }
 
 PPRet pp_thunk_view_records_reset_all(const PPArg *a)

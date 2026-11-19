@@ -11751,43 +11751,38 @@
   "via": "native-diffcheck"
  },
  "view_records_reset_all": {
-  "code_lines": 40,
+  "cases": 17,
+  "code_lines": 6,
   "equivalent": 0,
-  "executed_lines": 40,
-  "killed": 4,
+  "executed_lines": 6,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 48: killed (timeout)",
-   "' == ' -> ' != ' line 23: killed",
-   "' == ' -> ' != ' line 35: SURVIVED",
-   "' != ' -> ' == ' line 50: killed",
-   "' == ' -> ' != ' line 29: killed"
+   "' < ' -> ' <= ' line 20: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 5,
-  "sites_total": 5,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/objects/view_records_reset_all.c",
-  "src_sha": "20fdc63df72bc0bbf88a81b9b2553274672c6b1677c8aed33d4aceb8adb7e4bf"
+  "src_sha": "9055ab8bfe8d114ba7902b4edff16f52cf726b64ffa02676e99237b6583a7324",
+  "via": "native-diffcheck"
  },
  "view_records_update": {
-  "code_lines": 26,
+  "cases": 187,
+  "code_lines": 18,
   "equivalent": 0,
-  "executed_lines": 26,
-  "killed": 8,
+  "executed_lines": 18,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 37: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' < ' -> ' <= ' line 19: killed",
-   "' + ' -> ' - ' line 23: killed"
+   "' > ' -> ' >= ' line 41: killed",
+   "' == ' -> ' != ' line 37: killed",
+   "' < ' -> ' <= ' line 26: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 36,
-  "sites_total": 36,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/objects/view_records_update.c",
-  "src_sha": "b878a096fbf0c53fd32eb5226eb487c84959723e725da27ba3e76c0d7e4f7624"
+  "src_sha": "a120fc4c7611ff67fd4de511eb155ee2e54659e5bd0c97ec0ea243b8714f85a3",
+  "via": "native-diffcheck"
  },
  "view_scene_nodes_create": {
   "cases": 20,
