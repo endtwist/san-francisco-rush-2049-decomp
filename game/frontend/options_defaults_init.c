@@ -5,101 +5,140 @@
  * them to the game globals (volumes, audio mode, cheats off).
  *
  * ROM: 0x800DE45C (1020 bytes)
+ * Native: the 41 option bytes are the members of `options` in offset order (the bytes no session touched are extension members; byte 17 is the global unk_80146119); the other variables are the state members of their addresses; the defaults come from option_default_get, one callee call per byte in order.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_options_defaults_init(void);
 
+/* The 41 option bytes (0x80146108) are the members of `options`, in offset order; the defaults come from the callee option_default_get, one
+ * call per byte in order. The other game variables are the model's members of those addresses (heap_types.spec adds the option bytes no session
+ * touched, except byte 17, the global unk_80146119, the cheat halfword array and the extra-cars halfword). */
+static void options_store(const s8 *d)
+{
+    options.value = d[0];
+    options.radar_on = d[1];
+    options.clock_on = d[2];
+    options.countdown_clock_on = d[3];
+    options.tach_on = d[4];
+    options.speedo_on = d[5];
+    options.odometer_on = d[6];
+    options.counters_on = d[7];
+    options.shifter_on = d[8];
+    options.metric = d[9];
+    options.player_arrows = d[10];
+    options.coin_display = d[11];
+    options.music_volume = d[12];
+    options.sfx_volume = d[13];
+    options.song = d[14];
+    options.music_mode = d[15];
+    options.language = d[16];
+    unk_80146119 = d[17];
+    options.wrong_way_on = d[18];
+    options.screen_x_offset = d[19];
+    options.screen_y_offset = d[20];
+    options.track_value = d[21];
+    options.extra_cars = d[22];
+    options.ai_difficulty = d[23];
+    options.diff = d[24];
+    options.unk_19 = d[25];
+    options.unk_1A = d[26];
+    options.track_variant = d[27];
+    options.mirror_mode = d[28];
+    options.unk_1D = d[29];
+    options.unk_1E = d[30];
+    options.elimination_rule = d[31];
+    options.stunt_win_type = d[32];
+    options.unk_21 = d[33];
+    options.stunt_score_limit = d[34];
+    options.stunt_time_limit_minutes = d[35];
+    options.unk_24 = d[36];
+    options.battle_win_type = d[37];
+    options.battle_kill_limit = d[38];
+    options.battle_time_limit_minutes = d[39];
+    options.unk_28 = d[40];
+}
+
 void pp_options_defaults_init(void)
 {
-    {
-        s32 i;
-        u32 state;
-        pp_st_s8(0x8014A118u + 0 * 76u + 1 /*Config76.state*/, 5);
-        pp_st_s8(0x8014A118u + 0 * 76u + 66 /*Config76.active*/, 0);
-        pp_st_s32(0x8014A118u + 0 * 76u + 68 /*Config76.handle*/, -1);
-        pp_st_s8(0x8014A118u + 0 * 76u + 0 /*Config76.index*/, 0);
-        pp_st_s8(0x8014A118u + 1 * 76u + 1 /*Config76.state*/, 5);
-        pp_st_s8(0x8014A118u + 1 * 76u + 66 /*Config76.active*/, 0);
-        pp_st_s32(0x8014A118u + 1 * 76u + 68 /*Config76.handle*/, -1);
-        pp_st_s8(0x8014A118u + 1 * 76u + 0 /*Config76.index*/, 1);
-        pp_st_s8(0x8014A118u + 2 * 76u + 1 /*Config76.state*/, 5);
-        pp_st_s32(0x8014A118u + 2 * 76u + 68 /*Config76.handle*/, -1);
-        pp_st_s8(0x8014A118u + 2 * 76u + 66 /*Config76.active*/, 0);
-        pp_st_s8(0x8014A118u + 2 * 76u + 0 /*Config76.index*/, 2);
-        pp_st_s8(0x8014A118u + 3 * 76u + 1 /*Config76.state*/, 5);
-        pp_st_s8(0x8014A118u + 3 * 76u + 66 /*Config76.active*/, 0);
-        pp_st_s32(0x8014A118u + 3 * 76u + 68 /*Config76.handle*/, -1);
-        pp_st_s8(0x8014A118u + 3 * 76u + 0 /*Config76.index*/, 3);
-        controls_map_apply(1);
-        for (i = 0; i < 41; i++)
-            pp_st_s8(0x80146108u + (u32)i * 1u, (s8)option_default_get(i));
-        snd_master_volume_queue((f32)LD(g_options.sfx_volume) / 1.0e1f, pp_ld_f32(0x80124308u), 0, 1);
-        snd_master_volume_queue((f32)LD(g_options.music_volume) / 1.0e1f, pp_ld_f32(0x8012430Cu), 1, 0);
-        snd_cmd_music_fade_post((s32)LD(g_options.music_mode));
-        ST(total_laps, LD(g_options.laps));
-        state = 0x801164A4u;
-        pp_st_s16(0x80142724u, LD(g_options.extra_cars));
-        pp_st_s8(0x80156BDCu, LD(g_opt));
-        pp_st_s8(0x801543C8u, LD(g_options.ai_difficulty));
-        pp_st_s8(0x80156CE8u, LD(g_options.radar_on));
-        ST(clock_on, pp_ld_s8(0x80146108u + 2 * 1u));
-        ST(hud_options.clock_enabled, LD(g_options.countdown_clock_on));
-        ST(g_hud.tach_on, LD(g_options.tach_on));
-        ST(speedo_on, pp_ld_s8(0x80146108u + 5 * 1u));
-        ST(g_hud.odometer_on, LD(g_options.odometer_on));
-        ST(hud_options.show_lap_place_counters, LD(g_options.counters_on));
-        ST(g_hud.shifter_on, LD(g_options.shifter_on));
-        ST(g_diff, LD(g_options.diff));
-        ST(old_tracks, 4, track1, pp_ld_s8(0x80146108u + 25 * 1u));
-        pp_st_s8(0x80150EFCu, pp_ld_s8(0x80146108u + 26 * 1u));
-        ST(hhigh, LD(g_options.track_variant));
-        ST(mirror_b, (s8)(LD(g_options.mirror_mode) > 0));
-        ST(mirror_c, (s8)(LD(g_options.mirror_mode) >= 2));
-        pp_st_s8(0x8013F1D8u, pp_ld_s8(0x80146108u + 29 * 1u));
-        pp_st_s8(0x80142726u, pp_ld_s8(0x80146108u + 30 * 1u));
-        ST(metric, pp_ld_s8(0x80146108u + 9 * 1u));
-        ST(elimination_rule, pp_ld_s8(0x80146108u + 31 * 1u));
-        pp_st_s8(0x801613A8u, LD(g_options.player_arrows));
-        pp_st_s8(0x801613A9u, LD(g_options.coin_display));
-        ST(g_language.current, LD(g_options.language));
-        ST(g_hud.wrong_way_on, LD(g_options.wrong_way_on));
-        ST(stunt_rules.win_type, LD(g_options.stunt_win_type));
-        pp_st_s32(0x801407DCu, pp_ld_s8(0x80146108u + 33 * 1u));
-        ST(stunt_rules.time_limit_minutes, LD(g_options.stunt_time_limit_minutes));
-        ST(stunt_rules.score_limit, LD(g_options.stunt_score_limit));
-        pp_st_s32(0x80140AD8u, pp_ld_s8(0x80146108u + 36 * 1u));
-        ST(g_battle_rules.win_type, LD(g_options.battle_win_type));
-        ST(g_battle_rules.time_limit_minutes, LD(g_options.battle_time_limit_minutes));
-        ST(g_battle_rules.kill_limit, LD(g_options.battle_kill_limit));
-        ST(tail_lock, 0);
-        ST(old_trans, 4, unlocked, 0);
-        ST(g_cheats.cone_mines, 0);
-        ST(g_cheats.car_mines, 0);
-        pp_st_s16(state + 3 * 2u, 0);
-        ST(mirror_a, 0);
-        ST(g_cheats.auto_abort, 0);
-        ST(human_nocrash, 0);
-        pp_st_s8(0x80140418u, 0);
-        ST(scenery_off, 0);
-        ST(g_no_brake, 0);
-        pp_st_s8(0x80142DB0u, 0);
-        ST(g_cheats.mass, 0);
-        pp_st_s8(0x8017A634u, 0);
-        pp_st_s16(state + 13 * 2u, pp_st_s16(state + 14 * 2u, pp_st_s16(state + 15 * 2u, pp_st_s16(state + 16 * 2u, 0))));
-        ST(g_cheats.super_speed, 0);
-        pp_st_s8(0x801407B0u, 0);
-        pp_st_s8(0x801613ABu, 0);
-        pp_st_s8(0x801407D0u, 0);
-        pp_st_s8(0x80146180u + 1 * 1u, 0);
-        pp_st_s8(0x80146180u + 2 * 1u, 0);
-        pp_st_s8(0x80146180u + 3 * 1u, 0);
-        pp_st_s8(0x80146180u + 0 * 1u, 0);
-        ST(g_nplayers, 1);
-        ST(g_num_humans, 1);
+    s8 d[41];
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        players[i].port = 5;
+        players[i].active = 0;
+        players[i].handle_44 = -1;
+        players[i].raw_0 = (u8)i;
     }
+    controls_map_apply(1);
+    for (i = 0; i < 41; i++) {
+        d[i] = (s8)option_default_get(i);
+    }
+    options_store(d);
+    snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80124308, 0, 1);
+    snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_8012430C, 1, 0);
+    snd_cmd_music_fade_post((s32)options.music_mode);
+    total_laps = options.track_value;
+    unk_80142724 = options.extra_cars;
+    unk_80156B88.unk_54 = options.value;
+    unk_80154188.unk_240 = options.ai_difficulty;
+    unk_80156CBC.unk_2C = options.radar_on;
+    clock_on = options.clock_on;
+    hud_options_8015B24C.clock_enabled = options.countdown_clock_on;
+    hud_8015B25C.tach_on = options.tach_on;
+    speedo_on = options.speedo_on;
+    hud_8015F734.odometer_on = options.odometer_on;
+    hud_options.show_lap_place_counters = options.counters_on;
+    hud_80161394.shifter_on = options.shifter_on;
+    diff = options.diff;
+    old_tracks[4].track1_0 = options.unk_19;
+    unk_80150EFC.unk_0 = options.unk_1A;
+    hhigh = options.track_variant;
+    mirror_b.unk_0_0 = (s8)(options.mirror_mode > 0);
+    mirror_c = (s8)(options.mirror_mode >= 2);
+    unk_8013F1D8 = options.unk_1D;
+    unk_80142726 = options.unk_1E;
+    metric = options.metric;
+    elimination_rule = options.elimination_rule;
+    unk_801613A8 = options.player_arrows;
+    unk_801613A9 = options.coin_display;
+    language.current = options.language;
+    hud_80161394.wrong_way_on = options.wrong_way_on;
+    stunt_rules.win_type = options.stunt_win_type;
+    unk_801407DC = options.unk_21;
+    stunt_rules.time_limit_minutes = options.stunt_time_limit_minutes;
+    stunt_rules.score_limit = options.stunt_score_limit;
+    unk_80140AD8.unk_0 = options.unk_24;
+    battle_rules.win_type = options.battle_win_type;
+    battle_rules.time_limit_minutes = options.battle_time_limit_minutes;
+    battle_rules_80142510.kill_limit = options.battle_kill_limit;
+    tail_lock = 0;
+    old_trans[4].unlocked = 0;
+    cheats_8013FECC.cone_mines = 0;
+    cheats_8013FECC.car_mines = 0;
+    cheats.track_orientation_value = 0;
+    mirror_a = 0;
+    cheats_8013FECC.auto_abort = 0;
+    human_nocrash = 0;
+    unk_801403DC.unk_3C = 0;
+    scenery_off.unk_0 = 0;
+    no_brake = 0;
+    unk_80142DB0 = 0;
+    cheats_80143F1C.mass = 0;
+    unk_8017A634 = 0;
+    cheats.battle_paint_shop_value = cheat_allcars = cheat_alltracks = cheat_allparts = 0;
+    cheats_801427A1.super_speed = 0;
+    unk_801403DC.unk_3D4 = 0;
+    unk_801613AB = 0;
+    unk_801407D0 = 0;
+    padkind[0] = 0;
+    unk_80146181 = 0;
+    unk_80146182 = 0;
+    unk_80146183 = 0;
+    nplayers = 1;
+    num_humans = 1;
 }
 
 PPRet pp_thunk_options_defaults_init(const PPArg *a)

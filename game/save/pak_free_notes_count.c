@@ -5,26 +5,26 @@
  * word (+140 + k * 40) is zero.
  *
  * ROM: 0x800A3518 (128 bytes)
+ * Native: the 16 file entries of a port record are the extension member paks[port].file_size[k] (heap_types.spec: N64 stride 40 from +140); a port outside the four is a fault (NAT_AT).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 
 s32 pp_pak_free_notes_count(s32 i);
 
 s32 pp_pak_free_notes_count(s32 i)
 {
-    {
-        s32 n = 0;
-        s32 k;
-        u32 c = 0x80144030u + (u32)i * 772u;
-        for (k = 0; k < 16; k++)
-            {
-                if (pp_ld_s32(c + 140 /*.e*/ + (u32)k * 40u + 0 /*.v*/) == 0)
-                    {
-                        n++;
-                    }
-            }
-        return n;
+    PakState *port = &NAT_AT(paks, i);
+    s32 n = 0;
+    s32 k;
+
+    for (k = 0; k < 16; k++) {
+        if (port->file_size[k] == 0) {
+            n++;
+        }
     }
+    return n;
 }
 
 PPRet pp_thunk_pak_free_notes_count(const PPArg *a)

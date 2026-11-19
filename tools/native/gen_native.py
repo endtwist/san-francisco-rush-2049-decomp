@@ -862,6 +862,7 @@ class Model:
 
 
 SPEC = os.path.join(HERE, 'heap_types.spec')
+FIXED_ROOTS = set()   # spec roots with a declared count
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
@@ -895,6 +896,10 @@ def load_spec(names):
         if f[0] in ('root', 'array'):
             # root NAME ADDR STRUCT COUNT [STRIDE]: a global array of a spec struct (stride defaults to the struct's N64 size)
             # array NAME ADDR KIND COUNT [STRIDE]: a global array of scalars (stride defaults to the width)
+            # a trailing `fixed` keeps the declared count (extend_arrays does not grow the array over bytes the sessions touched)
+            if f[-1] == 'fixed':
+                FIXED_ROOTS.add(f[1])
+                f = f[:-1]
             sroots.append((f[0], f[1], int(f[2], 0), f[3], int(f[4], 0), int(f[5], 0) if len(f) > 5 else 0))
             continue
         if f[0] == 'count':
@@ -1069,7 +1074,10 @@ def build_model():
     for r in roots:
         for m in extends.get(getattr(r, 'cname_want', None), ()):
             if r.members is not None and (not r.array or not r.stride or m.hi() <= r.stride):
-                r.members.append(spec_member(m.name, m.off, m.ctype, m.target or '') if m.ctype != 'ptr' else m)
+                # an extension member replaces the generated members of its bytes (the same name, or any byte in common)
+                mine = set(b for lo, hi in m.ranges() for b in range(lo, hi))
+                r.members = [x for x in r.members if x.name != m.name and not mine.intersection(b for lo, hi in x.ranges() for b in range(lo, hi))]
+                r.members.append(Member(m.name, m.ctype, m.off, m.w, m.count, m.es, m.weight, True, m.src, m.target))
                 extends_used.add(r.cname_want)
 
     # --- name the members, count arrays, settle overlaps
@@ -1455,7 +1463,7 @@ def extend_arrays(M, owner, touched):
     array root grows over free bytes while the next element has a member byte the trace touched."""
     grown = []
     for r in M.live_roots:
-        if not r.array or r.count < 1:
+        if not r.array or r.count < 1 or r.name in FIXED_ROOTS:
             continue
         if r.struct is not None:
             stride = r.stride

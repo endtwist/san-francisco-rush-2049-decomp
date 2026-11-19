@@ -5,93 +5,98 @@
  * screen width or height (multiplied by 32).
  *
  * ROM: 0x800FC9F8 (1016 bytes)
+ * Native: the point lists, the size record, the velocity rows and the done flags are typed state (heap_types.spec); the thunk makes the list and size record objects (the root pointers are not followed by the importer); more than 4 points in a list (the record holds four) or a player count outside 1..4 is a fault (NAT_AT).
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
 void pp_screen_point_lists_scroll(void);
 
+/* The four point lists of the screen background (point_lists[slot].list: a count and 20-byte points whose first two halfwords are x and y), the
+ * screen size record (point_scroll_dims.dims), the per-player-count velocity rows (scroll_points: 4 rows per player count, dx / dy and the
+ * point copies xs / ys) and the per-player-count done flag (scroll_done), all from heap_types.spec. The points are in 1/32 pixel
+ * (size << 5). More than 4 points in a list, 64 in the record, or a player count outside 1..4 is a fault (NAT_AT): the original wrote the
+ * copies past the row. */
 void pp_screen_point_lists_scroll(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s32 slot;
-        s32 i;
-        u32 list;
-        for (slot = 0; slot < 4; slot++)
-            {
-                list = pp_ld_u32(0x80114628u + (u32)slot * 4u);
-                if (list != 0)
-                    {
-                        pp_st_f32(_fp + 0 + 0 * 4u, 0.0f);
-                        pp_st_f32(_fp + 0 + 1 * 4u, 0.0f);
-                        for (i = 0; i < LDR(hud_options_x, list, count); i++)
-                            {
-                                ({ u32 _t1 = list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/; STR(hud_options_x, _t1, count, pp_cv_s16((f32)LDR(hud_options_x, _t1, count) + (pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 16 /*.dx*/) * LD(tick_dt)) * (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 16 /*.width*/) << 5))); });
-                                ({ u32 _t2 = list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/; STR(hud_options_x, _t2, count, pp_cv_s16((f32)LDR(hud_options_x, _t2, count) + (pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 20 /*.dy*/) * LD(tick_dt)) * (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 18 /*.height*/) << 5))); });
-                            }
-                        for (i = 0; i < LDR(hud_options_x, list, count); i++)
-                            {
-                                if (pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/) >= (pp_ld_u16(pp_ld_u32(0x80114638u) + 16 /*.width*/) << 5))
-                                    {
-                                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) - 1.0f);
-                                    }
-                                if (pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/) <= (-pp_ld_u16(pp_ld_u32(0x80114638u) + 16 /*.width*/) << 5))
-                                    {
-                                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) + 1.0f);
-                                    }
-                                if (pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/) >= (pp_ld_u16(pp_ld_u32(0x80114638u) + 18 /*.height*/) << 5))
-                                    {
-                                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) - 1.0f);
-                                    }
-                                if (pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/) <= (pp_ld_u16(pp_ld_u32(0x80114638u) + 18 /*.height*/) << 5))
-                                    {
-                                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + 1.0f);
-                                    }
-                            }
-                        if (pp_ld_f32(_fp + 0 + 0 * 4u) == -4.0f)
-                            {
-                                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(-pp_ld_u16(pp_ld_u32(0x80114638u) + 16 /*.width*/) << 5));
-                            }
-                        else
-                            if (pp_ld_f32(_fp + 0 + 0 * 4u) == 4.0f)
-                                {
-                                    pp_st_f32(_fp + 0 + 0 * 4u, (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 16 /*.width*/) << 5));
-                                }
-                            else
-                                {
-                                    pp_st_f32(_fp + 0 + 0 * 4u, (f32)0);
-                                }
-                        if (pp_ld_f32(_fp + 0 + 1 * 4u) == -4.0f)
-                            {
-                                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(-pp_ld_u16(pp_ld_u32(0x80114638u) + 18 /*.height*/) << 5));
-                            }
-                        else
-                            if (pp_ld_f32(_fp + 0 + 1 * 4u) == 4.0f)
-                                {
-                                    pp_st_f32(_fp + 0 + 1 * 4u, (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 18 /*.height*/) << 5));
-                                }
-                            else
-                                {
-                                    pp_st_f32(_fp + 0 + 1 * 4u, (f32)0);
-                                }
-                        for (i = 0; i < LDR(hud_options_x, list, count); i++)
-                            {
-                                ({ u32 _t7 = list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/; STR(hud_options_x, _t7, count, pp_cv_s16((f32)LDR(hud_options_x, _t7, count) + pp_ld_f32(_fp + 0 + 0 * 4u))); });
-                                ({ u32 _t8 = list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/; STR(hud_options_x, _t8, count, pp_cv_s16((f32)LDR(hud_options_x, _t8, count) + pp_ld_f32(_fp + 0 + 1 * 4u))); });
-                                pp_st_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 24 /*.xs*/ + (u32)i * 4u, (f32)pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/));
-                                pp_st_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 40 /*.ys*/ + (u32)i * 4u, (f32)pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/));
-                            }
-                        pp_st_s32(0x8011463Cu + (u32)(LD(g_nplayers) - 1) * 4u, 1);
-                    }
+    s32 slot;
+    s32 i;
+    PointList *list;
+    f32 shift[2];
+    s32 w;
+    s32 h;
+
+    for (slot = 0; slot < 4; slot++) {
+        list = point_lists[slot].list;
+        if (list != NULL) {
+            ScrollPoint *row = &NAT_AT(scroll_points, (nplayers - 1) * 4 + slot);
+
+            w = point_scroll_dims.dims->width << 5;
+            h = point_scroll_dims.dims->height << 5;
+            shift[0] = 0.0f;
+            shift[1] = 0.0f;
+            for (i = 0; i < list->count; i++) {
+                NAT_AT(list->x, i) = pp_cv_s16((f32)NAT_AT(list->x, i) + (row->dx * tick_dt) * (f32)w);
+                NAT_AT(list->y, i) = pp_cv_s16((f32)NAT_AT(list->y, i) + (row->dy * tick_dt) * (f32)h);
             }
+            for (i = 0; i < list->count; i++) {
+                if (NAT_AT(list->x, i) >= w) {
+                    shift[0] = shift[0] - 1.0f;
+                }
+                if (NAT_AT(list->x, i) <= (-point_scroll_dims.dims->width << 5)) {
+                    shift[0] = shift[0] + 1.0f;
+                }
+                if (NAT_AT(list->y, i) >= h) {
+                    shift[1] = shift[1] - 1.0f;
+                }
+                if (NAT_AT(list->y, i) <= h) {
+                    shift[1] = shift[1] + 1.0f;
+                }
+            }
+            if (shift[0] == -4.0f) {
+                shift[0] = (f32)(-point_scroll_dims.dims->width << 5);
+            } else if (shift[0] == 4.0f) {
+                shift[0] = (f32)w;
+            } else {
+                shift[0] = (f32)0;
+            }
+            if (shift[1] == -4.0f) {
+                shift[1] = (f32)(-point_scroll_dims.dims->height << 5);
+            } else if (shift[1] == 4.0f) {
+                shift[1] = (f32)h;
+            } else {
+                shift[1] = (f32)0;
+            }
+            for (i = 0; i < list->count; i++) {
+                NAT_AT(list->x, i) = pp_cv_s16((f32)NAT_AT(list->x, i) + shift[0]);
+                NAT_AT(list->y, i) = pp_cv_s16((f32)NAT_AT(list->y, i) + shift[1]);
+                NAT_AT(row->xs, i) = (f32)NAT_AT(list->x, i);
+                NAT_AT(row->ys, i) = (f32)NAT_AT(list->y, i);
+            }
+            NAT_AT(scroll_done, nplayers - 1) = 1;
+        }
     }
 }
 
 PPRet pp_thunk_screen_point_lists_scroll(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    /* the harness state keeps the list pointers and the size record pointer as plain words of the image: make their targets objects */
+    u32 addr;
+    s32 slot;
+
+    for (slot = 0; slot < 4; slot++) {
+        addr = nat_peek_u32(0x80114628u + 4u * (u32)slot);
+        if (addr) {
+            point_lists[slot].list = (PointList *)nat_obj_at(NAT_SID_PointList, addr);
+        }
+    }
+    addr = nat_peek_u32(0x80114638u);
+    if (addr) {
+        point_scroll_dims.dims = (ScreenDims *)nat_obj_at(NAT_SID_ScreenDims, addr);
+    }
     pp_screen_point_lists_scroll();
     return r;
 }

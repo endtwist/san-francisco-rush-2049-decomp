@@ -464,25 +464,22 @@
 "src_sha": "d88a675963f909a40c2487b248eef4db0c3f071e358092060725260742924ce7"
 },
 "lang_res_swap": {
-"code_lines": 29,
-"equivalent": 3,
-"executed_lines": 29,
-"killed": 5,
+"cases": 70,
+"code_lines": 22,
+"equivalent": 0,
+"executed_lines": 18,
+"killed": 3,
 "log": [
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 28: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 34: killed",
-"' >= ' -> ' > ' line 20: killed",
-"' + ' -> ' - ' line 32: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 31: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 22: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 33: killed",
-"' + ' -> ' - ' line 35: killed"
+"' != ' -> ' == ' line 29: killed",
+"' >= ' -> ' > ' line 28: killed",
+"' < ' -> ' <= ' line 26: killed"
 ],
-"mutants": 5,
-"sites_executed": 16,
-"sites_total": 16,
+"mutants": 3,
+"sites_executed": 3,
+"sites_total": 4,
 "src": "game/save/lang_res_swap.c",
-"src_sha": "3606581cc35e15651cf378db1b6afc14d3d777437df6c4531e0749ad82c5d445"
+"src_sha": "f10a4bde5e2b6512f3c3e213a44d226d78473406bad2e5c250c3ea9787a04f0f",
+"via": "native-diffcheck"
 },
 "model_node_tree_create": {
 "code_lines": 50,
@@ -586,25 +583,21 @@
 "src_sha": "9f7a7b54521bae10dd98558788bc93fb21579866b3886339d79d4fbfa0531fda"
 },
 "pak_system_init": {
-"code_lines": 44,
+"cases": 18,
+"code_lines": 27,
 "equivalent": 0,
-"executed_lines": 44,
-"killed": 8,
+"executed_lines": 27,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 53: killed",
-"' + ' -> ' - ' line 31: killed",
-"' + ' -> ' - ' line 29: killed",
-"' + ' -> ' - ' line 50: killed",
-"' < ' -> ' <= ' line 46: killed",
-"' + ' -> ' - ' line 52: killed",
-"' + ' -> ' - ' line 51: killed",
-"' * ' -> ' + ' line 39: killed"
+"' < ' -> ' <= ' line 38: killed",
+"' < ' -> ' <= ' line 42: killed"
 ],
-"mutants": 8,
-"sites_executed": 29,
-"sites_total": 29,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/save/pak_system_init.c",
-"src_sha": "30250d7622d7867a3d272498dc855ef0f325f164dbf41dc991ccd2a1a97d2672"
+"src_sha": "34daada66eba2ce4f3b12134b3f17ce090b5a8b8202bc5064848cb0ffd01d0d7",
+"via": "native-diffcheck"
 },
 "race_stats_commit_mode2": {
 "code_lines": 71,

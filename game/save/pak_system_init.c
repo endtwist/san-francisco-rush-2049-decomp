@@ -11,57 +11,47 @@
  * pak_insert_poll once.
  *
  * ROM: 0x800A4508 (324 bytes)
+ * Native: the note pool is pak_note_handles[64] / pak_notes[64] with typed list headers (heap_types.spec); the callees take N64 addresses (nat_map_n64) and the thread objects and entry stay platform constants; the error callback is a ROM code address (a callback id until the callee is converted).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_pak_system_init(s32 mode);
 
+/* The pak system: the error callback (a ROM code address, a callback id until the callee is converted), the free list of 64 note handles
+ * (pak_note_handles bound to pak_notes, heap_types.spec) built with the list_insert_before callee, the four port lists, the port records, the
+ * pak thread and the first insertion poll. The callees take N64 addresses (nat_map_n64) and the thread objects / entry stay platform
+ * constants until the platform layer implements them. */
 void pp_pak_system_init(s32 mode)
 {
-    {
-        u32 list = 0x801460E0u;
-        u32 rec;
-        u32 slot;
-        s32 port;
-        pp_st_s32(0x80144008u, mode);
-        pp_st_u8(list + 0 * 1u, 1);
-        pp_st_u8(list + 1 * 1u, 1);
-        pp_st_s32(list + 4 * 1u, 0);
-        pp_st_s32(list + 12 * 1u, 0);
-        pp_st_s32(list + 8 * 1u, 0);
-        rec = 0x80144DC0u;
-        slot = 0x80144C60u;
-        do
-            {
-                STR(snd_wait_list_16, slot, next, rec);
-                list_insert_before(list, slot, pp_ld_u32(list + 8 * 1u));
-                rec += 76 * 1u;
-                ({ u32 _o = slot; slot += 4u; _o; });
-            }
-        while (rec < 0x801460C0u);
-        {
-            u32 l = 0x80144D60u;
-            u32 c = 0x80144030u;
-            for (port = 0; port < 4; port++)
-                {
-                    pp_st_u8(l + 0 * 1u, 1);
-                    pp_st_u8(l + 1 * 1u, 1);
-                    pp_st_s32(l + 8 * 1u, 0);
-                    pp_st_s32(l + 12 * 1u, 0);
-                    pp_st_s32(l + 4 * 1u, 0);
-                    pp_st_u8(c + 5 * 1u, 0);
-                    pak_state_reset((u8)port);
-                    l += 16 * 1u;
-                    c += 772 * 1u;
-                }
-        }
-        osCreateThread(0x800349F0u, 2, 0x8008A77Cu, 0, 0x800329F0u, 6);
-        osStartThread(0x800349F0u);
-        pp_st_u8(0x8011EAE0u, 1);
-        pak_insert_poll();
+    s32 i;
+    s32 port;
+
+    pak_80144008.error_callback = (u32)mode;
+    pak_801460E0.indirect = 1;
+    pak_801460E0.doubly = 1;
+    pak_801460E0.count = 0;
+    pak_801460E0.tail = NULL;
+    pak_801460E0.head = NULL;
+    for (i = 0; i < 64; i++) {
+        pak_note_handles[i].note = &pak_notes[i];
+        list_insert_before(nat_map_n64(&pak_801460E0), nat_map_n64(&pak_note_handles[i]), nat_map_n64(pak_801460E0.head));
     }
+    for (port = 0; port < 4; port++) {
+        pak_note_lists[port].indirect = 1;
+        pak_note_lists[port].doubly_linked = 1;
+        pak_note_lists[port].head = NULL;
+        pak_note_lists[port].tail = NULL;
+        pak_note_lists[port].count = 0;
+        paks[port].retained_5 = 0;
+        pak_state_reset((u8)port);
+    }
+    osCreateThread(0x800349F0u, 2, 0x8008A77Cu, 0, 0x800329F0u, 6);
+    osStartThread(0x800349F0u);
+    pak.active = 1;
+    pak_insert_poll();
 }
 
 PPRet pp_thunk_pak_system_init(const PPArg *a)

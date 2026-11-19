@@ -8,36 +8,34 @@
  * result to the sum.
  *
  * ROM: 0x800DC120 (140 bytes)
+ * Native: the bit buffer is code_bits_8012E618.data (32 bytes, heap_types.spec) and the stream fields are code_bits.*; a bit past the buffer is a fault (NAT_AT).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 
 s32 pp_code_bits_checksum(void);
 
 s32 pp_code_bits_checksum(void)
 {
-    {
-        u32 bit;
-        u32 i;
-        s32 sum;
-        if (LD(code_bits.check_bits) == 0)
-            {
-                return 0;
-            }
-        i = 0;
-        sum = 0;
-        while (i < LD(code_bits.data_bits))
-            {
-                bit = (u32)(pp_ld_u8(0x8012E618u + (i >> 3) * 1u) & (1 << (i & 7 & 31)));
-                i++;
-                while (bit >= (u32)(1 << (LD(code_bits.check_bits) & 31)))
-                    {
-                        bit = bit >> (LD(code_bits.check_bits) & 31);
-                    }
-                sum = (s32)((u32)sum + bit);
-            }
-        return sum;
+    u32 bit;
+    u32 i;
+    s32 sum;
+
+    if (code_bits.check_bits == 0) {
+        return 0;
     }
+    i = 0;
+    sum = 0;
+    while (i < code_bits.data_bits) {
+        bit = (u32)(NAT_AT(code_bits_8012E618.data, i >> 3) & (1 << (i & 7)));
+        i++;
+        while (bit >= (u32)(1 << (code_bits.check_bits & 31))) {
+            bit = bit >> (code_bits.check_bits & 31);
+        }
+        sum = (s32)((u32)sum + bit);
+    }
+    return sum;
 }
 
 PPRet pp_thunk_code_bits_checksum(const PPArg *a)

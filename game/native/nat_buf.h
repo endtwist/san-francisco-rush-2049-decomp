@@ -118,4 +118,31 @@ static inline void nat_win2_close(NatWin2 *x)
     }
 }
 
+/* The converted function passes a pointer to a callee that still takes an N64 address (a callee that is not converted yet): the window (or a
+ * local buffer) must then map back to an address. nat_win_map registers an open window at its N64 address for the duration of the call
+ * (nat_map_n64 of a pointer into it gives the address); nat_win_unmap removes it. nat_local_addr gives a local buffer a pseudo address in the
+ * emulated stack range (any address there is accepted as "a stack address" by the harness) until nat_local_release. */
+static inline void nat_win_map(NatWin *w)
+{
+    nat_foreign_add(w->base, w->len, w->p, w->len, 0, 0, "window");
+}
+
+static inline void nat_win_unmap(NatWin *w)
+{
+    nat_foreign_remove(w->p);
+}
+
+static inline u32 nat_local_addr(void *p, u32 size)
+{
+    u32 n64 = 0x8083F000u;
+
+    nat_foreign_add(n64, size, p, size, 0, 0, "local");
+    return n64;
+}
+
+static inline void nat_local_release(void *p)
+{
+    nat_foreign_remove(p);
+}
+
 #endif

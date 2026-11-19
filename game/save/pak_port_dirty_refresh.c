@@ -8,35 +8,38 @@
  * byte.
  *
  * ROM: 0x800A1BB4 (184 bytes)
+ * Native: the port record is paks[port] (file_on[] is the extension member of the 16 file entries); the note list is pak_note_lists[port].head, a chain of PakNoteHandle -> PakNote (heap_types.spec); a port or a file index out of range is a fault (NAT_AT).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 
 void pp_pak_port_dirty_refresh(s32 index);
 
+/* The port's note list links note handles (PakNoteHandle) to the note records (PakNote: next handle, the file entry in use, enabled flag); the
+ * file entry's `modified` byte is paks[port].file_on[file]. A file index outside the 16 entries is a fault. */
 void pp_pak_port_dirty_refresh(s32 index)
 {
-    {
-        u32 data;
-        u32 p;
-        u32 next;
-        if (LD(paks, index, active) != 0)
-            {
-                p = LD(pak_note_lists, index, head);
-                while (p != 0)
-                    {
-                        data = pp_ld_u32(p + 0 /*ModelLink.data*/);
-                        next = pp_ld_u32(data + 0 /*ModelData.next*/);
-                        if (pp_ld_s32(data + 72 /*ModelData.enabled*/) != 0)
-                            {
-                                if (pp_ld_s8(0x80144030u + (u32)index * 772u + 128 /*Rec.sub*/ + pp_ld_u8(data + 17 /*ModelData.wheel*/) * 40u + 5 /*Sub.on*/) != 0)
-                                    break;
-                            }
-                        p = next;
-                    }
-                if (p == 0)
-                    ST(paks, index, active, 0);
+    PakState *port = &NAT_AT(paks, index);
+    PakNoteHandle *p;
+    PakNote *data;
+    PakNoteHandle *next;
+
+    if (port->active != 0) {
+        p = pak_note_lists[index].head;
+        while (p != NULL) {
+            data = p->note;
+            next = data->next;
+            if (data->enabled != 0) {
+                if (NAT_AT(port->file_on, data->file) != 0) {
+                    break;
+                }
             }
+            p = next;
+        }
+        if (p == NULL) {
+            port->active = 0;
+        }
     }
 }
 

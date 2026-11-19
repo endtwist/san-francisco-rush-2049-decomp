@@ -537,23 +537,18 @@
 "src_sha": "7c2a8356baf542e56779afef54e0ad81046ae440c8e1681820bc8a8605057e34"
 },
 "pak_state_reset": {
-"code_lines": 8,
+"cases": 7,
+"code_lines": 6,
 "equivalent": 0,
-"executed_lines": 8,
-"killed": 6,
-"log": [
-"' + ' -> ' - ' line 14: killed",
-"' + ' -> ' - ' line 13: killed",
-"' + ' -> ' - ' line 16: killed",
-"' + 5 /*Controller.saved*/)' -> ' + 9 /*Controller.saved*/)' line 14: killed",
-"' * ' -> ' + ' line 13: killed",
-"' + 5 /*Controller.saved*/)' -> ' + 9 /*Controller.saved*/)' line 16: killed"
-],
-"mutants": 6,
-"sites_executed": 6,
-"sites_total": 6,
+"executed_lines": 6,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
 "src": "game/save/pak_state_reset.c",
-"src_sha": "edfb9d9c8b62e6cb7b84fa01204860ea3790a800dc78f5e9ef573d94de40c5e2"
+"src_sha": "ccb41a270fb9ed3d15032016f64664d00d392f68edcf0b4c413a9c72b13b3e0f",
+"via": "native-diffcheck"
 },
 "pause_menu_draw": {
 "code_lines": 52,
