@@ -5,20 +5,23 @@
  * ROM: 0x80023844 (44 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-u8 pp_synth_mcmd_pan_select(u32 state, u32 command);
+u8 pp_synth_mcmd_pan_select(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_pan_select(u32 state, u32 command)
+u8 pp_synth_mcmd_pan_select(VoiceState *state, MacroCommand *command)
 {
-    synth_input_select(state, state + 214 * 1u, command, 4194304);
+    synth_input_select(MX_ADDR(state), MX_INPUT_ADDR(state, 1), MX_ADDR(command), 4194304);
     return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_pan_select(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_pan_select(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_pan_select((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_pan_select = { "synth_mcmd_pan_select", 0x80023844u, "ii", 'i', 8, pp_thunk_synth_mcmd_pan_select, 'g' };

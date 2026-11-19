@@ -6,19 +6,22 @@
  * ROM: 0x800214A8 (32 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-u16 pp_inpGetDoppler(u32 voice);
+u16 pp_inpGetDoppler(VoiceState *voice);
 
-u16 pp_inpGetDoppler(u32 voice)
+u16 pp_inpGetDoppler(VoiceState *voice)
 {
-    return (u16)synth_input_eval(voice, voice + 268 * 1u);
+    return (u16)synth_input_eval(MX_ADDR(voice), MX_INPUT_ADDR(voice, 4));
 }
 
 PPRet pp_thunk_inpGetDoppler(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_inpGetDoppler(a[0].v.i);
+    r.i = pp_inpGetDoppler((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_inpGetDoppler = { "inpGetDoppler", 0x800214A8u, "i", 'i', 16, pp_thunk_inpGetDoppler, 'g' };

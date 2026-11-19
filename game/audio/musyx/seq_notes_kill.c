@@ -5,33 +5,31 @@
  * ROM: 0x8001734C (104 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_seq_notes_kill(u32 context);
+void pp_seq_notes_kill(SequenceContext *context);
 
-void pp_seq_notes_kill(u32 context)
+void pp_seq_notes_kill(SequenceContext *context)
 {
-    {
-        u32 entry;
-        entry = pp_ld_u32(context + 3960 /*SequenceContext.active*/);
-        while (entry != 0)
-            {
-                voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));
-                entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
-            }
-        entry = pp_ld_u32(context + 3964 /*SequenceContext.pending*/);
-        while (entry != 0)
-            {
-                voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));
-                entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
-            }
+    SequenceNode *entry;
+    entry = context->note_head;
+    while (entry != NULL) {
+        voiceKillSound(entry->identifier);
+        entry = entry->next;
+    }
+    entry = context->note_tail;
+    while (entry != NULL) {
+        voiceKillSound(entry->identifier);
+        entry = entry->next;
     }
 }
 
 PPRet pp_thunk_seq_notes_kill(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_notes_kill(a[0].v.i);
+    pp_seq_notes_kill((SequenceContext *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_seq_notes_kill = { "seq_notes_kill", 0x8001734Cu, "i", 'v', 32, pp_thunk_seq_notes_kill, 'g' };

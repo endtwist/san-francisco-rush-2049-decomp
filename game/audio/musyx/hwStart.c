@@ -4,6 +4,8 @@
  * ROM: 0x800149BC (32 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_hwStart(u32 index);

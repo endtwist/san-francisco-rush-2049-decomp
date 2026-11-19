@@ -5,19 +5,22 @@
  * ROM: 0x800214E8 (32 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-u16 pp_inpGetPedal(u32 voice);
+u16 pp_inpGetPedal(VoiceState *voice);
 
-u16 pp_inpGetPedal(u32 voice)
+u16 pp_inpGetPedal(VoiceState *voice)
 {
-    return (u16)synth_input_eval(voice, voice + 304 * 1u);
+    return (u16)synth_input_eval(MX_ADDR(voice), MX_INPUT_ADDR(voice, 6));
 }
 
 PPRet pp_thunk_inpGetPedal(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_inpGetPedal(a[0].v.i);
+    r.i = pp_inpGetPedal((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_inpGetPedal = { "inpGetPedal", 0x800214E8u, "i", 'i', 16, pp_thunk_inpGetPedal, 'g' };

@@ -8,6 +8,8 @@
  * ROM: 0x800206AC (372 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value);

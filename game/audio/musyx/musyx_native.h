@@ -27,6 +27,8 @@
 #define MX_ADDR(p) nat_map_n64(p)
 #define MX_PTR(T, addr) ((T *)nat_map_host(addr))
 #define MX_STACK_SLOT 0x80800000u
+/* the N64 address of control input K (0 volume .. 8 reverb) of a voice: the callees that evaluate or extend it still take its address */
+#define MX_INPUT_ADDR(voice, k) nat_map_n64(&(voice)->input##k##_controller)
 
 #define MX_VOICE(index) mx_voice((s32)(index))
 static inline AudioState *mx_voice(s32 index)

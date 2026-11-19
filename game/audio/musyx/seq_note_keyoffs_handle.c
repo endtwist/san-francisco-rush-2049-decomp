@@ -11,40 +11,37 @@
  * ROM: 0x80018184 (200 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
 s32 pp_seq_note_keyoffs_handle(void);
 
 s32 pp_seq_note_keyoffs_handle(void)
 {
-    {
-        u32 node;
-        u32 next;
-        s32 sum;
-        if (pp_ld_u32(LD(st_seq.current_context) + 3960 /*Context.headF78*/) == 0)
-            return 0;
-        node = pp_ld_u32(LD(st_seq.current_context) + 3960 /*Context.headF78*/);
-        while (node != 0)
-            {
-                next = pp_ld_u32(node + 0 /*TimedNode.next*/);
-                sum = (s32)((u32)pp_ld_s32(node + 20 /*TimedNode.whole*/) + (u32)pp_ld_s32(LD(st_seq.current_context) + 288 /*Context.half120*/));
-                if (sum >= pp_ld_s32(node + 12 /*TimedNode.deadline*/))
-                    {
-                        synthSendKeyOff(pp_ld_u32(node + 8 /*TimedNode.identifier*/));
-                        seq_note_to_keyoff(node);
-                    }
-                else
-                    {
-                        sum = (s32)(pp_ld_u32(node + 16 /*TimedNode.fraction*/) + pp_ld_u32(LD(st_seq.current_context) + 280 /*Context.fraction118*/));
-                        pp_st_u32(node + 16 /*TimedNode.fraction*/, (u32)sum & 65535);
-                        sum = sum >> 16;
-                        pp_st_s32(node + 20 /*TimedNode.whole*/, (s32)((u32)pp_ld_s32(node + 20 /*TimedNode.whole*/) + (u32)sum + (u32)pp_ld_s32(LD(st_seq.current_context) + 284 /*Context.whole11C*/)));
-                    }
-                node = next;
-            }
-        return 1;
+    SequenceContext *context = seq.current_context;
+    SequenceNode *node;
+    SequenceNode *next;
+    s32 sum;
+    if (context->note_head == NULL)
+        return 0;
+    node = context->note_head;
+    while (node != NULL) {
+        next = node->next;
+        sum = (s32)((u32)node->whole + (u32)context->half120);
+        if (sum >= node->deadline) {
+            synthSendKeyOff(node->identifier);
+            seq_note_to_keyoff(MX_ADDR(node));
+        } else {
+            sum = (s32)(node->fraction + context->fraction118);
+            node->fraction = (u32)sum & 65535;
+            sum = sum >> 16;
+            node->whole = (s32)((u32)node->whole + (u32)sum + (u32)context->whole11C);
+        }
+        node = next;
     }
+    return 1;
 }
 
 PPRet pp_thunk_seq_note_keyoffs_handle(const PPArg *a)

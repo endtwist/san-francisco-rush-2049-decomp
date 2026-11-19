@@ -5,6 +5,8 @@
  * ROM: 0x80015348 (36 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_snd_group_remove_fx(u16 id);

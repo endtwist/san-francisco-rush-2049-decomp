@@ -408,7 +408,6 @@ root	unk_80042694		0x80042694	0	2	1	2	be	u16				1
 root	unk_8004269C		0x8004269C	0	4	1	4	be	u32				2
 root	unk_800426A0		0x800426A0	0	2	1	2	be	struct	unk_800426A0_t			
 root	seq_nodes		0x800426B0	0	24	256	24	be	struct	SequenceNode			
-root	unk_800426BC		0x800426BC	0	636	1	636	be	struct	unk_800426BC_t			
 root	seq_80043EB0		0x80043EB0	0	4048	1	4048	be	struct	seq_80043EB0_t			
 root	seq_contexts		0x80043EB8	0	4088	8	4088	be	struct	SequenceContext			
 root	unk_80043EC0		0x80043EC0	0	1312	1	1312	be	struct	unk_80043EC0_t			
@@ -20275,6 +20274,9 @@ member	FxDescriptor	unk_A	0xA	10	2	1	2	be	u16			heap_types.spec	20
 member	SequenceNode	next	0x0	0	4	1	4	be	ptr	SequenceNode		heap_types.spec	20
 member	SequenceNode	previous	0x4	8	4	1	4	be	ptr	SequenceNode		heap_types.spec	20
 member	SequenceNode	identifier	0x8	16	4	1	4	be	u32			heap_types.spec	20
+member	SequenceNode	deadline	0xC	20	4	1	4	be	s32			heap_types.spec	20
+member	SequenceNode	fraction	0x10	24	4	1	4	be	u32			heap_types.spec	20
+member	SequenceNode	whole	0x14	28	4	1	4	be	s32			heap_types.spec	20
 member	SequenceContext	identifier	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	SequenceContext	bank_b	0x88	4	4	1	4	be	u32			heap_types.spec	20
 member	SequenceContext	enabled	0x110	8	4	1	4	be	u32			heap_types.spec	20
@@ -21090,87 +21092,6 @@ member	unk_80038318_t	unk_54	0x54	28	4	1	4	be	u32			access trace	630860
 member	unk_80038318_t	unk_58	0x58	32	4	3	4	be	s32			access trace	10093672
 member	unk_80038318_t	unk_64	0x64	44	4	1	4	be	u32			access trace	630882
 member	unk_80038318_t	unk_68	0x68	48	4	1	4	be	u32			access trace	630860
-member	unk_800426BC_t	unk_0	0x0	0	4	1	4	be	s32		unk_0_u32:u32	access trace	62314
-member	unk_800426BC_t	unk_4	0x4	4	4	1	4	be	u32			access trace	116456
-member	unk_800426BC_t	unk_8	0x8	8	4	1	4	be	s32			access trace	176715
-member	unk_800426BC_t	unk_18	0x18	12	4	1	4	be	s32		unk_18_u32:u32	access trace	62672
-member	unk_800426BC_t	unk_1C	0x1C	16	4	1	4	be	u32			access trace	118522
-member	unk_800426BC_t	unk_20	0x20	20	4	1	4	be	s32			access trace	179477
-member	unk_800426BC_t	unk_30	0x30	24	4	1	4	be	s32		unk_30_u32:u32	access trace	61793
-member	unk_800426BC_t	unk_34	0x34	28	4	1	4	be	u32			access trace	115496
-member	unk_800426BC_t	unk_38	0x38	32	4	1	4	be	s32			access trace	175261
-member	unk_800426BC_t	unk_48	0x48	36	4	1	4	be	s32		unk_48_u32:u32	access trace	64798
-member	unk_800426BC_t	unk_4C	0x4C	40	4	1	4	be	u32			access trace	122506
-member	unk_800426BC_t	unk_50	0x50	44	4	1	4	be	s32			access trace	185520
-member	unk_800426BC_t	unk_60	0x60	48	4	1	4	be	s32		unk_60_u32:u32	access trace	52021
-member	unk_800426BC_t	unk_64	0x64	52	4	1	4	be	u32			access trace	97248
-member	unk_800426BC_t	unk_68	0x68	56	4	1	4	be	s32			access trace	147558
-member	unk_800426BC_t	unk_78	0x78	60	4	1	4	be	s32		unk_78_u32:u32	access trace	58094
-member	unk_800426BC_t	unk_7C	0x7C	64	4	1	4	be	u32			access trace	108936
-member	unk_800426BC_t	unk_80	0x80	68	4	1	4	be	s32			access trace	165207
-member	unk_800426BC_t	unk_90	0x90	72	4	1	4	be	s32		unk_90_u32:u32	access trace	56625
-member	unk_800426BC_t	unk_94	0x94	76	4	1	4	be	u32			access trace	106184
-member	unk_800426BC_t	unk_98	0x98	80	4	1	4	be	s32			access trace	161032
-member	unk_800426BC_t	unk_A8	0xA8	84	4	1	4	be	s32		unk_A8_u32:u32	access trace	48633
-member	unk_800426BC_t	unk_AC	0xAC	88	4	1	4	be	u32			access trace	90714
-member	unk_800426BC_t	unk_B0	0xB0	92	4	1	4	be	s32			access trace	137699
-member	unk_800426BC_t	unk_C0	0xC0	96	4	1	4	be	s32		unk_C0_u32:u32	access trace	54255
-member	unk_800426BC_t	unk_C4	0xC4	100	4	1	4	be	u32			access trace	101782
-member	unk_800426BC_t	unk_C8	0xC8	104	4	1	4	be	s32			access trace	154346
-member	unk_800426BC_t	unk_D8	0xD8	108	4	1	4	be	s32		unk_D8_u32:u32	access trace	52446
-member	unk_800426BC_t	unk_DC	0xDC	112	4	1	4	be	u32			access trace	98428
-member	unk_800426BC_t	unk_E0	0xE0	116	4	1	4	be	s32			access trace	149253
-member	unk_800426BC_t	unk_F0	0xF0	120	4	1	4	be	s32		unk_F0_u32:u32	access trace	45656
-member	unk_800426BC_t	unk_F4	0xF4	124	4	1	4	be	u32			access trace	84462
-member	unk_800426BC_t	unk_F8	0xF8	128	4	1	4	be	s32			access trace	128403
-member	unk_800426BC_t	unk_108	0x108	132	4	1	4	be	s32		unk_108_u32:u32	access trace	47084
-member	unk_800426BC_t	unk_10C	0x10C	136	4	1	4	be	u32			access trace	88790
-member	unk_800426BC_t	unk_110	0x110	140	4	1	4	be	s32			access trace	134521
-member	unk_800426BC_t	unk_120	0x120	144	4	1	4	be	s32		unk_120_u32:u32	access trace	46152
-member	unk_800426BC_t	unk_124	0x124	148	4	1	4	be	u32			access trace	87152
-member	unk_800426BC_t	unk_128	0x128	152	4	1	4	be	s32			access trace	132011
-member	unk_800426BC_t	unk_138	0x138	156	4	1	4	be	s32		unk_138_u32:u32	access trace	47386
-member	unk_800426BC_t	unk_13C	0x13C	160	4	1	4	be	u32			access trace	88988
-member	unk_800426BC_t	unk_140	0x140	164	4	1	4	be	s32			access trace	134925
-member	unk_800426BC_t	unk_150	0x150	168	4	1	4	be	s32		unk_150_u32:u32	access trace	32232
-member	unk_800426BC_t	unk_154	0x154	172	4	1	4	be	u32			access trace	59624
-member	unk_800426BC_t	unk_158	0x158	176	4	1	4	be	s32			access trace	90642
-member	unk_800426BC_t	unk_168	0x168	180	4	1	4	be	s32		unk_168_u32:u32	access trace	63418
-member	unk_800426BC_t	unk_16C	0x16C	184	4	1	4	be	u32			access trace	120944
-member	unk_800426BC_t	unk_170	0x170	188	4	1	4	be	s32			access trace	182883
-member	unk_800426BC_t	unk_180	0x180	192	4	1	4	be	s32		unk_180_u32:u32	access trace	45704
-member	unk_800426BC_t	unk_184	0x184	196	4	1	4	be	u32			access trace	86148
-member	unk_800426BC_t	unk_188	0x188	200	4	1	4	be	s32			access trace	130529
-member	unk_800426BC_t	unk_198	0x198	204	4	1	4	be	s32		unk_198_u32:u32	access trace	30417
-member	unk_800426BC_t	unk_19C	0x19C	208	4	1	4	be	u32			access trace	57144
-member	unk_800426BC_t	unk_1A0	0x1A0	212	4	1	4	be	s32			access trace	86635
-member	unk_800426BC_t	unk_1B0	0x1B0	216	4	1	4	be	s32		unk_1B0_u32:u32	access trace	30618
-member	unk_800426BC_t	unk_1B4	0x1B4	220	4	1	4	be	u32			access trace	56284
-member	unk_800426BC_t	unk_1B8	0x1B8	224	4	1	4	be	s32			access trace	85661
-member	unk_800426BC_t	unk_1C8	0x1C8	228	4	1	4	be	s32		unk_1C8_u32:u32	access trace	34926
-member	unk_800426BC_t	unk_1CC	0x1CC	232	4	1	4	be	u32			access trace	65302
-member	unk_800426BC_t	unk_1D0	0x1D0	236	4	1	4	be	s32			access trace	99085
-member	unk_800426BC_t	unk_1E0	0x1E0	240	4	1	4	be	s32		unk_1E0_u32:u32	access trace	30049
-member	unk_800426BC_t	unk_1E4	0x1E4	244	4	1	4	be	u32			access trace	58182
-member	unk_800426BC_t	unk_1E8	0x1E8	248	4	1	4	be	s32			access trace	87751
-member	unk_800426BC_t	unk_1F8	0x1F8	252	4	1	4	be	s32		unk_1F8_u32:u32	access trace	17889
-member	unk_800426BC_t	unk_1FC	0x1FC	256	4	1	4	be	u32			access trace	33270
-member	unk_800426BC_t	unk_200	0x200	260	4	1	4	be	s32			access trace	50531
-member	unk_800426BC_t	unk_210	0x210	264	4	1	4	be	s32		unk_210_u32:u32	access trace	31943
-member	unk_800426BC_t	unk_214	0x214	268	4	1	4	be	u32			access trace	59528
-member	unk_800426BC_t	unk_218	0x218	272	4	1	4	be	s32			access trace	90378
-member	unk_800426BC_t	unk_228	0x228	276	4	1	4	be	s32		unk_228_u32:u32	access trace	18805
-member	unk_800426BC_t	unk_22C	0x22C	280	4	1	4	be	u32			access trace	34904
-member	unk_800426BC_t	unk_230	0x230	284	4	1	4	be	s32			access trace	53028
-member	unk_800426BC_t	unk_240	0x240	288	4	1	4	be	s32		unk_240_u32:u32	access trace	25404
-member	unk_800426BC_t	unk_244	0x244	292	4	1	4	be	u32			access trace	49968
-member	unk_800426BC_t	unk_248	0x248	296	4	1	4	be	s32			access trace	75160
-member	unk_800426BC_t	unk_258	0x258	300	4	1	4	be	s32		unk_258_u32:u32	access trace	20501
-member	unk_800426BC_t	unk_25C	0x25C	304	4	1	4	be	u32			access trace	38438
-member	unk_800426BC_t	unk_260	0x260	308	4	1	4	be	s32			access trace	58294
-member	unk_800426BC_t	unk_270	0x270	312	4	1	4	be	s32		unk_270_u32:u32	access trace	23971
-member	unk_800426BC_t	unk_274	0x274	316	4	1	4	be	u32			access trace	47828
-member	unk_800426BC_t	unk_278	0x278	320	4	1	4	be	s32			access trace	71768
 member	unk_80043EC0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	532
 member	unk_80043EC0_t	unk_1_	0x1	4	4	1	4	be	u32		unk_4:u8@0,unk_3:u8@1,unk_2:u8@2,unk_1:u8@3	access trace	1
 member	unk_80043EC0_t	unk_5	0x5	8	1	123	1	be	u8			access trace	11605

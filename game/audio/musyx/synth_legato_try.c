@@ -6,6 +6,8 @@
  * ROM: 0x80019ED0 (120 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);

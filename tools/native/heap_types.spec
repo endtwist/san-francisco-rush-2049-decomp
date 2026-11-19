@@ -243,6 +243,9 @@ struct SequenceNode 24
   next      0  ptr SequenceNode
   previous  4  ptr SequenceNode
   identifier 8 u32
+  deadline  12 s32
+  fraction  16 u32
+  whole     20 s32
 root seq_nodes 0x800426B0 SequenceNode 256
 ptrfield seq_80043EB0_t 0 SequenceNode
 struct SequenceContext 4088

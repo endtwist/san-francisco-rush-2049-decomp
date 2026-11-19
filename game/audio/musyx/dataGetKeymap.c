@@ -8,22 +8,20 @@
  * ROM: 0x80016EE0 (120 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 u32 pp_dataGetKeymap(u16 key);
 
 u32 pp_dataGetKeymap(u16 key)
 {
-    {
-        pp_st_u16(0x80042684u, key);
-        pp_st_u32(0x80042688u, sndBSearch(0x80042680u, 0x8003C618u, LD(data_registry.keymap_count), 8, 0x80016E40u));
-        if (LD(data_lookup.keymap_result) != 0)
-            {
-                return pp_ld_u32(LD(data_lookup.keymap_result) + 0 /*LookupEntry.value*/);
-            }
-        return 0;
-    }
+    unk_80042684 = key;
+    /* the key record starts 4 bytes before its only member */
+    data_lookup.keymap_result = sndBSearch(MX_ADDR(&unk_80042684) - 4u, MX_ADDR(&arr_8003C618[0]), data_registry.keymap_count, 8, 0x80016E40u);
+    if (data_lookup.keymap_result != 0)
+        return MX_PTR(arr_8003C618_t, data_lookup.keymap_result)->payload;
+    return 0;
 }
 
 PPRet pp_thunk_dataGetKeymap(const PPArg *a)

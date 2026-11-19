@@ -5,19 +5,22 @@
  * ROM: 0x80021428 (32 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-u16 pp_inpGetVolume(u32 voice);
+u16 pp_inpGetVolume(VoiceState *voice);
 
-u16 pp_inpGetVolume(u32 voice)
+u16 pp_inpGetVolume(VoiceState *voice)
 {
-    return (u16)synth_input_eval(voice, voice + 196 * 1u);
+    return (u16)synth_input_eval(MX_ADDR(voice), MX_INPUT_ADDR(voice, 0));
 }
 
 PPRet pp_thunk_inpGetVolume(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_inpGetVolume(a[0].v.i);
+    r.i = pp_inpGetVolume((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_inpGetVolume = { "inpGetVolume", 0x80021428u, "i", 'i', 16, pp_thunk_inpGetVolume, 'g' };

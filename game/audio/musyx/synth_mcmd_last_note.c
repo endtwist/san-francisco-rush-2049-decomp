@@ -7,29 +7,28 @@
  * ROM: 0x8002279C (216 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-u8 pp_synth_mcmd_last_note(u32 state, u32 command);
+u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_last_note(u32 state, u32 command)
+u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command)
 {
-    {
-        pp_st_u16(state + 80 /*MacroState.note50*/, (u16)(pp_ld_u8(state + 193 /*MacroState.lastNoteC1*/) + (s8)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8)));
-        pp_st_u16(state + 80 /*MacroState.note50*/, (u16)((s16)pp_ld_u16(state + 80 /*MacroState.note50*/) < 0 ? 0 : (pp_ld_u16(state + 80 /*MacroState.note50*/) > 127 ? 127 : (s32)pp_ld_u16(state + 80 /*MacroState.note50*/))));
-        pp_st_s8(state + 192 /*MacroState.detuneC0*/, (s8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16));
-        if (pp_ld_u8(state + 74 /*MacroState.channel4A*/) != 255)
-            {
-                inpSetMidiLastNote(pp_ld_u8(state + 74 /*MacroState.channel4A*/), pp_ld_u8(state + 75 /*MacroState.set4B*/), (u8)pp_ld_u16(state + 80 /*MacroState.note50*/));
-            }
-        pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, 4);
-        return (u8)synth_mcmd_wait(state, command);
-    }
+    state->key = (u16)(state->original_key + (s8)(u8)(command->word0 >> 8));
+    state->key = (u16)((s16)state->key < 0 ? 0 : (state->key > 127 ? 127 : (s32)state->key));
+    state->cents = (s8)(command->word0 >> 16);
+    if (state->channel != 255)
+        inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
+    command->word0 = 4;
+    return (u8)synth_mcmd_wait(MX_ADDR(state), MX_ADDR(command));
 }
 
 PPRet pp_thunk_synth_mcmd_last_note(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_last_note(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_last_note((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_last_note = { "synth_mcmd_last_note", 0x8002279Cu, "ii", 'i', 8, pp_thunk_synth_mcmd_last_note, 'g' };

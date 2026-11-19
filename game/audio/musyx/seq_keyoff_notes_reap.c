@@ -10,50 +10,39 @@
  * ROM: 0x80017540 (104 bytes)  seq_keyoff_notes_reap
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-static void pp_seq_keyoff_note_free(u32 node);
+static void pp_seq_keyoff_note_free(SequenceNode *node);
 void pp_seq_keyoff_notes_reap(void);
 
-static void pp_seq_keyoff_note_free(u32 node)
+/* takes a note off the key-off list of the current context and puts it on the free list */
+static void pp_seq_keyoff_note_free(SequenceNode *node)
 {
-    {
-        if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-            {
-                pp_st_u32(pp_ld_u32(node + 0 /*SequenceNode.next*/) + 4 /*SequenceNode.previous*/, pp_ld_u32(node + 4 /*SequenceNode.previous*/));
-            }
-        if (pp_ld_u32(node + 4 /*SequenceNode.previous*/) != 0)
-            {
-                pp_st_u32(pp_ld_u32(node + 4 /*SequenceNode.previous*/) + 0 /*SequenceNode.next*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
-            }
-        else
-            {
-                pp_st_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
-            }
-        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
-        if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-            {
-                pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
-            }
-        pp_st_u32(node + 4 /*SequenceNode.previous*/, 0);
-        ST(st_seq.note_free_list, node);
-    }
+    if (node->next != NULL)
+        node->next->previous = node->previous;
+    if (node->previous != NULL)
+        node->previous->next = node->next;
+    else
+        seq.current_context->note_tail = node->next;
+    node->next = seq_80043EB0.note_free_list;
+    if (node->next != NULL)
+        seq_80043EB0.note_free_list->previous = node;
+    node->previous = NULL;
+    seq_80043EB0.note_free_list = node;
 }
 
 void pp_seq_keyoff_notes_reap(void)
 {
-    {
-        u32 entry;
-        u32 next;
-        entry = pp_ld_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/);
-        while (entry != 0)
-            {
-                next = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
-                if (sndFXCheck(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)) == 4294967295u)
-                    pp_seq_keyoff_note_free(entry);
-                entry = next;
-            }
+    SequenceNode *entry;
+    SequenceNode *next;
+    entry = seq.current_context->note_tail;
+    while (entry != NULL) {
+        next = entry->next;
+        if (sndFXCheck(entry->identifier) == 4294967295u)
+            pp_seq_keyoff_note_free(entry);
+        entry = next;
     }
 }
 

@@ -13,55 +13,52 @@
  * ROM: 0x80019C8C (580 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
 u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
 
 u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
 {
-    {
-        u32 i;
-        u32 result;
-        u32 previous;
-        u32 state;
-        u32 last;
-        result = 4294967295u;
-        for (i = 0, state = 0x8004BEB8u; i < LD(snd_engine.voice_count); i++, ({ u32 _o = state; state += 416u; _o; }))
-            {
-                if (pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/) != 4294967295u && pp_ld_u8(state + 74 /*VoiceState_80019C8C.channel*/) == channel && pp_ld_u8(state + 75 /*VoiceState_80019C8C.set*/) == set && (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 16) && (!(pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 8) || (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 1073741824)) && (u8)hwIsActive(i))
-                    {
-                        last = state;
-                        pp_st_u32(state + 148 /*VoiceState_80019C8C.pitch*/, ((u32)pp_ld_u16(state + 80 /*VoiceState_80019C8C.key*/) << 16) + (u32)pp_div_s32(pp_ld_s8(state + 192 /*VoiceState_80019C8C.cents*/) * 65536, 100));
-                        pp_st_u8(state + 193 /*VoiceState_80019C8C.original_key*/, (u8)pp_ld_u16(state + 80 /*VoiceState_80019C8C.key*/));
-                        pp_st_u16(state + 80 /*VoiceState_80019C8C.key*/, (u16)(key + (pp_ld_u16(state + 80 /*VoiceState_80019C8C.key*/) & 255) - (u8)pp_ld_u16(state + 78 /*VoiceState_80019C8C.base_key*/)));
-                        pp_st_u16(state + 78 /*VoiceState_80019C8C.base_key*/, key);
-                        pp_st_s8(state + 192 /*VoiceState_80019C8C.cents*/, 0);
-                        pp_st_u32(state + 140 /*VoiceState_80019C8C.glide*/, 0);
-                        pp_st_u32(state + 36 /*VoiceState_80019C8C.flags*/, pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) | 526336);
-                        vidRemoveVoiceReferences(0x8004BEB8u + i * 416u);
-                        if (result == 4294967295u)
-                            {
-                                pp_st_u32(state + 16 /*VoiceState_80019C8C.child*/, 4294967295u);
-                                pp_st_u32(state + 20 /*VoiceState_80019C8C.parent*/, 4294967295u);
-                                result = vidMakeNew(0x8004BEB8u + i * 416u);
-                                previous = pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/);
-                            }
-                        else
-                            {
-                                ST(arr_8004BEB8, previous & 255, next_identifier, pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/));
-                                pp_st_u32(state + 20 /*VoiceState_80019C8C.parent*/, previous);
-                                previous = pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/);
-                            }
-                    }
+    u32 i;
+    u32 result;
+    u32 previous = 0;
+    VoiceState *state;
+    VoiceState *last = NULL;
+    result = 4294967295u;
+    MX_CHECK_COUNT(snd_engine_8004FA18.voice_count, synth_voice_table);
+    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+        state = &synth_voice_table[i];
+        if (state->identifier != 4294967295u && state->channel == channel && state->set == set && (state->flags & 16) && (!(state->flags & 8) || (state->flags & 1073741824)) && (u8)hwIsActive(i)) {
+            last = state;
+            state->pitch = ((u32)state->key << 16) + (u32)pp_div_s32(state->cents * 65536, 100);
+            state->original_key = (u8)state->key;
+            state->key = (u16)(key + (state->key & 255) - (u8)state->base_key);
+            state->base_key = key;
+            state->cents = 0;
+            state->glide = 0;
+            state->flags = state->flags | 526336;
+            vidRemoveVoiceReferences(MX_ADDR(state));
+            if (result == 4294967295u) {
+                state->next_identifier = 4294967295u;
+                state->parent_identifier = 4294967295u;
+                result = vidMakeNew(MX_ADDR(state));
+                previous = state->identifier;
+            } else {
+                MX_CHECK(previous & 255, synth_voice_table);
+                synth_voice_table[previous & 255].next_identifier = state->identifier;
+                state->parent_identifier = previous;
+                previous = state->identifier;
             }
-        if (result != 4294967295u)
-            {
-                voiceSetLastStarted(last);
-                inpSetMidiLastNote(pp_ld_u8(last + 74 /*VoiceState_80019C8C.channel*/), pp_ld_u8(last + 75 /*VoiceState_80019C8C.set*/), (u8)pp_ld_u16(last + 80 /*VoiceState_80019C8C.key*/));
-            }
-        return result;
+        }
     }
+    if (result != 4294967295u) {
+        voiceSetLastStarted(MX_ADDR(last));
+        inpSetMidiLastNote(last->channel, last->set, (u8)last->key);
+    }
+    return result;
 }
 
 PPRet pp_thunk_synth_legato_retrigger(const PPArg *a)
