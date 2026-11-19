@@ -372,8 +372,8 @@ observed target of the caller is convertible, `keep` and `convert` do not):
   largest single block: `0x80007270` alone) already exist with `OSMesgQueue *` in `game/core/os_shim.c`; the queue objects are platform
   state declared as `OSMesgQueue`, outside the sim-state model. The cache ops (`osInvalDCache`, `osInvalICache`, `osWritebackDCache`)
   are inline no-ops in `game/native/nat_platform.h`; `osVirtualToPhysical` and `osPiStartDma` vanish into the loaders; thread, motor,
-  controller and Controller Pak calls have their prototypes in `nat_platform.h` and are provided by the platform layer at the switch
-  (**declared, not implemented here**). 6 are `native`: `sprintf` / `bzero` are libc, `res_request`, `inflate_decompress`,
+  controller and Controller Pak calls are implemented in `game/native/nat_platform.c` (prototypes and the OSThread / OSPfs /
+  OSContStatus / OSPfsState / OSIoMesg objects in `nat_platform.h`; see "Result of U1-platform" below). 6 are `native`: `sprintf` / `bzero` are libc, `res_request`, `inflate_decompress`,
   `lzss_decompress`, `inflate_ram` are what the native loaders replace. 32 are `convert`: game functions of hand ports and the battle
   overlay that are not schedule units (they run through `*_adapters.c`); callers stay blocked until they are converted or added as units.
 - **Host / runtime callees (27)**: `pp_copy` (17 callers), `pp_copy_block` are `memcpy` / struct assignment on typed pointers;
@@ -386,6 +386,26 @@ observed target of the caller is convertible, `keep` and `convert` do not):
   scan cannot name, so it reported the state access as an address passed to an unnamed call. They are accesses (checked by the
   `access` rule now) and were 182 of the "escape" first reasons. And a pp_ function defined in the caller's own file is the
   unit's own helper, not a host function.
+
+### Result of U1-platform (platform layer and host callees)
+
+`game/native/nat_platform.{h,c}` and `game/native/nat_host.{h,c}` implement every `platform` / `native` / `scalar` row of
+`callee_interfaces.tsv`; `python3 tools/native/callee_interfaces.py --check`: 2 compiler, 40 function, 1 libc, 1 libz, 3 vanishes rows,
+0 problems (every function exists in its header and `platform_test.c` refers to it). `tools/native/core_tests.sh` builds `platform_test`
+with ASan + UBSan; measured: 695,520 checks, 0 failed:
+
+- threads: hand-off order identical over 2 runs; 4,000 blocking ping-pong hand-offs strictly alternating
+- message queues against `game/core/os_shim.c`: 180,000 operations (send, jam, receive, blocking and not, capacities 1..7) agree; 100 retraces agree
+- Controller Pak: 6,000 random allocate / write / read / delete operations agree with an independent model; osContInit for 4 slot configurations; rumble 8 calls in order
+- osAiSetFrequency: 12,051 frequencies x 3 clocks, 0 differ
+- lists and pools against `game/memory/pool_*.c`: 72 list initialisations, 54,000 pool operations in 36 runs agree
+- gu / math: 800,000 sinf / cosf results and 653,334 guOrthoF / guPerspectiveF words, 0 differ
+- nat_mem_free: 550 frees, block chain equal to pp_heap_free's; copies / generator 202,000 steps; decompressors 200 DEFLATE and 200 LZSS round trips
+- `codec_check` (the game's compressed resources) needs the ROM image and is skipped without it
+
+The `keep` rows are restated as "no ROM code in the end state": `pp_interp` and `pp_Hidden` are static helpers of the callers' own files
+(not the interpreter), so they convert with those files. Callers reaching them (callgraph.py): pp_enginetorque (3 sites -> interp);
+pp_AnimateDot (2), pp_AnimateTraffic (5), pp_blit_hide_callback (1) -> Hidden. Handed to U3 and U4.
 
 ### Pointer types
 
