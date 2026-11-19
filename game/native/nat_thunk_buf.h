@@ -49,6 +49,41 @@ static inline void nat_words_put(u32 n64, const void *src, const void *before, u
     }
 }
 
+/* the same for a run of bytes (the game's big-endian byte order), n64 and nbytes need not be word aligned */
+static inline u32 nat_thunk_word(u32 n64)
+{
+    return nat_thunk_is_stack(n64) ? *nat_cell(n64) : nat_peek_u32(n64);
+}
+
+static inline void nat_bytes_get(u32 n64, void *dst, unsigned nbytes)
+{
+    unsigned char *d = (unsigned char *)dst;
+    unsigned i;
+    for (i = 0; i < nbytes; i++) {
+        u32 a = n64 + i;
+        d[i] = (unsigned char)(nat_thunk_word(a & ~3u) >> (24 - 8 * (a & 3u)));
+    }
+}
+
+static inline void nat_bytes_put(u32 n64, const void *src, const void *before, unsigned nbytes)
+{
+    const unsigned char *s = (const unsigned char *)src;
+    const unsigned char *b = (const unsigned char *)before;
+    unsigned i;
+    for (i = 0; i < nbytes; i++) {
+        u32 a = n64 + i;
+        u32 w, sh = 24 - 8 * (a & 3u);
+        if (s[i] == b[i])
+            continue;
+        w = nat_thunk_word(a & ~3u);
+        w = (w & ~(0xFFu << sh)) | ((u32)s[i] << sh);
+        if (nat_thunk_is_stack(a))
+            *nat_cell(a & ~3u) = w;
+        else
+            nat_poke_u32(a & ~3u, w);
+    }
+}
+
 /*
  * Aliases, for a function that passes a pointer into such a buffer to a callee that is still a ROM-address call (pp_call_*): the
  * callee takes an N64 address, the buffer has none, and the callee reads and writes the words in the native state, not in the
