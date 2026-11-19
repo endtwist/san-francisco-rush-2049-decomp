@@ -7,26 +7,25 @@
  * ROM: 0x80094F88 (60 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-s8 pp_blit_hide_set(u32 arg0, s32 arg1);
+s8 pp_blit_hide_set(Blit *blit, s32 value);
 
-s8 pp_blit_hide_set(u32 arg0, s32 arg1)
+s8 pp_blit_hide_set(Blit *blit, s32 value)
 {
-    {
-        if (arg1 != pp_ld_s8(arg0 + 26 * 1u))
-            {
-                pp_st_s8(arg0 + 26 * 1u, (s8)arg1);
-                UpdateBlit(arg0);
-            }
-        return pp_ld_s8(arg0 + 26 * 1u);
+    if (value != blit->hide) {
+        blit->hide = (s8)value;
+        UpdateBlit(nat_map_n64(blit));
     }
+    return blit->hide;
 }
 
 PPRet pp_thunk_blit_hide_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_blit_hide_set(a[0].v.i, (s32)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)(s32)pp_blit_hide_set((Blit *)nat_ptr(a[0].v.i), (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_blit_hide_set = { "blit_hide_set", 0x80094F88u, "ii", 'i', 8, pp_thunk_blit_hide_set, 'g' };
