@@ -313,7 +313,20 @@ def impact_state_reset(D):
     return out
 
 
+# ---- hw_stream_loop_pad(buffer, samples): the buffer is a run of the language data block (mapped bytes), the dcache write back is the callee
+def hw_stream_loop_pad(D):
+    out = []
+    BUF = 0x8019D500 + 0x100
+    for samples in (0, 1, 2, 3, 4, 5, 8, 64):
+        words = {}
+        for k in range(0, 160, 4):
+            words[BUF + k] = 0x11223344 + 0x01010101 * (k // 4)
+        out.append({'args': [BUF, samples], 'words': words, 'kids': [D.kid(0x80007CA0, [BUF + samples * 2, 8], 0)]})
+    return out
+
+
 TABLE = {
+    'hw_stream_loop_pad': (0x80014C60, 'v', hw_stream_loop_pad),
     'impact_state_reset': (0x800D5BB0, 'v', impact_state_reset),
     'hw_ai_set_frequency': (0x80010D3C, 'v', hw_ai_set_frequency),
     'hw_reinit': (0x80014434, 'i', hw_reinit),

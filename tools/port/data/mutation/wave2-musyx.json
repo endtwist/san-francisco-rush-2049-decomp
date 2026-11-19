@@ -1571,25 +1571,21 @@
   "via": "native-diffcheck"
  },
  "hw_stream_loop_pad": {
-  "code_lines": 11,
-  "equivalent": 1,
-  "executed_lines": 11,
-  "killed": 7,
+  "cases": 85,
+  "code_lines": 6,
+  "equivalent": 0,
+  "executed_lines": 6,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 18: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' * ' -> ' + ' line 18: killed",
-   "' * ' -> ' + ' line 17: killed",
-   "' * ' -> ' + ' line 19: killed"
+   "' + ' -> ' - ' line 23: killed",
+   "' < ' -> ' <= ' line 25: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 22,
-  "sites_total": 22,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/audio/musyx/hw_stream_loop_pad.c",
-  "src_sha": "219a805fabf7f11bbad376cea020eb06e8f59a84b5d3b8d62c855c7245640d45"
+  "src_sha": "1b0ba24e69cb24186cec90b2b6c2ba062c27f891c132a29946d4379f886ba381",
+  "via": "native-diffcheck"
  },
  "hw_subframe_build": {
   "code_lines": 50,
