@@ -75,6 +75,10 @@ struct SndCmdSlot 24
   id    0 s16
   kind  2 u8
   used  3 s8
+  arg04 4 u32
+  arg08 8 u32
+  byte0C 12 s8
+  byte0D 13 s8
 global arr_80142DD8 0x80142DD8 SndCmdSlot 128
 global unk_80156998 0x80156998 u32 4
 global unk_80146119 0x80146119 u8

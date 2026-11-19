@@ -14,44 +14,36 @@
  * ROM: 0x800D6160 (304 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_music_start_selected(s32 mode);
 
 void pp_music_start_selected(s32 mode)
 {
-    {
-        s32 selected;
-        s8 level;
-        u32 seed;
-        f32 amount;
-        level = LD(g_options.music_volume);
-        if (level)
-            {
-                selected = pp_ld_s32(0x8010FFD4u + (u32)LD(g_track_index) * 4u);
-                if (selected == -1)
-                    {
-                        do
-                            {
-                                seed = (u32)LD(g_seed) * 1103515245 + 12345;
-                                ST(g_seed, (s32)seed);
-                                selected = pp_f2i_s32(((f32)(((s32)seed >> 16) & 32767) * 12.0f) / 32768.0f);
-                            }
-                        while (selected == 5);
-                    }
-                if (mode)
-                    amount = 1.0f;
-                else
-                    amount = pp_ld_f32(0x801241A8u);
-                snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
-                if (LD(g_options.song) == 12)
-                    sync_entry_register(selected, 1);
-                else
-                    if (LD(g_options.song) < 12)
-                        sync_entry_register((s32)LD(g_options.song), 1);
-            }
+    s32 selected;
+    s8 level = options.music_volume;
+    f32 amount;
+
+    if (level == 0)
+        return;
+    selected = arr_8010FFD4[nat_idx(track_index, 19)];
+    if (selected == -1) {
+        do {
+            u32 next = (u32)seed.unk_0_0 * 1103515245u + 12345u;
+
+            seed.unk_0_0 = (s32)next;
+            selected = pp_f2i_s32(((f32)(((s32)next >> 16) & 32767) * 12.0f) / 32768.0f);
+        } while (selected == 5);
     }
+    amount = mode ? 1.0f : unk_801241A8;
+    snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
+    if (options.song == 12)
+        sync_entry_register(selected, 1);
+    else if (options.song < 12)
+        sync_entry_register((s32)options.song, 1);
 }
 
 PPRet pp_thunk_music_start_selected(const PPArg *a)

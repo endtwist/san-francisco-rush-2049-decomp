@@ -112,3 +112,24 @@ def box_find(D):
         kids = [] if hit is None else [D.kid(FIND_BY_NAME, [BOX_BASE + 104 * hit], 40 + hit)]
         out.append({'args': [P], 'words': w, 'kids': kids})
     return out
+
+
+# target_overlap_low (0x8010C588): the test of u6_car_overlap.py with the height window (-2, 4). The car is at the origin of the world,
+# the point at (-4, py, 0), radius 0.5, so (radius + 3.5)^2 = 16 = dx^2 and the gap is exactly 0.
+DONE_A = 0x8014AA38
+CAR_POS = 0x80152820
+
+
+def overlap_low(D):
+    def one(car_y, px, out, done=1, pz=0.0):
+        words = {DONE_A: done << 8, CAR_POS: fbits(0.0), CAR_POS + 4: fbits(car_y), CAR_POS + 8: fbits(0.0), STACK + 0x10: 0,
+                 STACK + 0x20: fbits(px), STACK + 0x24: fbits(0.0), STACK + 0x28: fbits(pz), STACK + 0x40: fbits(0.5)}
+        return {'args': [STACK + 0x10, STACK + 0x20, STACK + 0x40, STACK + 0x50 if out else 0], 'words': words, 'kids': []}
+    out = []
+    for dy in (-2.0, -1.9921875, -2.0078125, 3.9921875, 4.0, 4.0078125, 0.0, 18.0):
+        for px in (-4.0, -3.9921875, -4.0078125):
+            out.append(one(dy, px, True))
+    out.append(one(0.0, -4.0, False))
+    out.append(one(0.0, -4.0, True, done=0))
+    out.append(one(0.0, -4.0, True, pz=2.0))
+    return out

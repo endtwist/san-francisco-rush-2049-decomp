@@ -16,6 +16,7 @@
 #include "native/nat.h"
 #include "native/nat_track_u6.h"
 #include "rom_calls.h"
+#undef road_box_scene_find
 
 s32 road_box_scene_find(const SceneBoxV *box, const f32 *position);
 
