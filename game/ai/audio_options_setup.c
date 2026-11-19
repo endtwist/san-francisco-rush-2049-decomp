@@ -16,108 +16,167 @@
  * starts the selected music). Finally sets 0x8011062C = 1.
  *
  * ROM: 0x800D71D0 (1124 bytes)
+ * Native: records 0 to 7 are arr_801102B4[] and record 8 is the selector (audio_options), as in audio_options_anim; records 9 to 11 are the
+ * unk_801104B8 matrices and the audio_options positions. The model holds the scene node handle of records 8, 9 and 11 as two halves (the
+ * high half in unk_801104B8, the low s16 in audio_options, where the texture calls read it) and that of record 10 as one word: row_node /
+ * row_node_set put the word together (the PUNNING rule: explicit shifts of the members that cover the bytes). The matrix copies, tilts and
+ * scales, the scene node, texture, blit and sound calls are registry calls on addresses (nat_map_n64 of the members); the out slot of
+ * MBOX_FindTexture_Err is the frame slot of the unconverted port (24-byte frame, offset 0; audio/nat_frame.h) and is not read back. The
+ * blit descriptor at 0x801105E4 and the texture names are ROM data the callees read by address. A scene node that scene_node_create
+ * could not make (-1) takes no node tag: the original stored through models[-1], the word before the table (audit rule: bound first).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
+
+#define AUDIO_DEBUG_MASK 0x7C03FFFEu   /* the debug flag bits that select the full screen */
+#define AUDIO_ROWS 12
+#define AUDIO_BLIT_SMALL 0x801105E4u   /* ROM blit descriptor of the two-element multi-blit */
 
 void pp_audio_options_setup(void);
 
+/* the first float of the 3x3 matrix of record k (+12 of the 64-byte record) */
+static f32 *row_mat(int k)
+{
+    switch (k) {
+    case 8:
+        return audio_options.selector_mat;
+    case 9:
+        return &unk_801104B8.unk_48_;
+    case 10:
+        return &unk_801104B8.unk_88_;
+    case 11:
+        return &unk_801104B8.unk_C8_;
+    default:
+        return NAT_AT(arr_801102B4, k).mat;
+    }
+}
+
+/* the scene node handle of record k (+4 of the record) */
+static s32 row_node(int k)
+{
+    switch (k) {
+    case 8:
+        return (s32)(((u32)unk_801104B8.unk_0 << 16) | (u16)audio_options.rows_8_node);
+    case 9:
+        return (s32)(((u32)unk_801104B8.unk_40 << 16) | (u16)audio_options.rows_9_node);
+    case 10:
+        return unk_801104B8.unk_80;
+    case 11:
+        return (s32)(((u32)unk_801104B8.unk_C0 << 16) | (u16)audio_options.rows_11_node);
+    default:
+        return NAT_AT(arr_801102B4, k).handle;
+    }
+}
+
+static void row_node_set(int k, s32 id)
+{
+    switch (k) {
+    case 8:
+        unk_801104B8.unk_0 = (u16)((u32)id >> 16);
+        audio_options.rows_8_node = (s16)id;
+        break;
+    case 9:
+        unk_801104B8.unk_40 = (u16)((u32)id >> 16);
+        audio_options.rows_9_node = (s16)id;
+        break;
+    case 10:
+        unk_801104B8.unk_80 = id;
+        break;
+    case 11:
+        unk_801104B8.unk_C0 = (u16)((u32)id >> 16);
+        audio_options.rows_11_node = (s16)id;
+        break;
+    default:
+        NAT_AT(arr_801102B4, k).handle = id;
+        break;
+    }
+}
 
 void pp_audio_options_setup(void)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 rec;
-        u32 keep;
-        s32 id;
-        s32 flags;
-        s32 v1;
-        u32 s;
-        u32 msg;
-        f32 ang;
-        f32 blend;
-        s32 n;
-        pp_st_u8(0x80117428u, 1);
-        audio_options_layout_measure();
-        if (LD(g_gstate) & 2080636926)
-            {
-                pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
-                keep = pp_ld_u32(0x80110660u);
-                for (rec = 0x801102B4u; rec != 0x801102B4u + 768 * 1u; rec += 64 * 1u)
-                    {
-                        if (pp_ld_s32(rec + 4 * 1u) == -1)
-                            {
-                                rom_memcpy(rec + 12 * 1u, 0x8011418Cu, 36);
-                                s = res_record_find_by_name(pp_ld_u32(0x80110290u + (u32)pp_ld_s32(rec) * 4u), 0, (s32)(s8)(LD(g_lang) - 1), 1);
-                                v1 = pp_ld_s32(rec);
-                                flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
-                                id = scene_node_create(s, rec + 12 * 1u, -1, flags);
-                                pp_st_s32(rec + 4 * 1u, id);
-                                pp_st_u32(0x8012E700u + (u32)(id * 68) * 1u + 60 * 1u, keep);
-                            }
-                    }
-                scene_node_tex_set((s32)pp_ld_s16(0x801104BAu), MBOX_FindTexture_Err(0x8011F6F0u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                scene_node_tex_set((s32)pp_ld_s16(0x801104FAu), MBOX_FindTexture_Err(0x8011F6F8u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                rom_memcpy(0x80110500u, 0x8011418Cu, 36);
-                ang = pp_ld_f32(0x801241C0u);
-                mat3_tilt_x(ang, 0x80110500u);
-                pp_st_f32(0x80110528u, pp_ld_f32(0x801241C4u));
-                pp_st_f32(0x8011052Cu, 1.0e2f);
-                pp_st_f32(0x80110524u, pp_ld_f32(0x801241C8u));
-                mat3_scale(0x80110500u, 0x80110500u, 0.5f);
-                rom_memcpy(0x80110540u, 0x8011418Cu, 36);
-                mat3_tilt_x(ang, 0x80110540u);
-                pp_st_f32(0x80110568u, pp_ld_f32(0x801241C4u));
-                pp_st_f32(0x8011056Cu, 1.0e2f);
-                pp_st_f32(0x80110564u, pp_ld_f32(0x801241CCu));
-                scene_node_tex_set((s32)pp_ld_s16(0x8011057Au), MBOX_FindTexture_Err(0x8011F6FCu, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                rom_memcpy(0x80110580u, 0x8011418Cu, 36);
-                mat3_tilt_x(ang, 0x80110580u);
-                pp_st_f32(0x801105A8u, 115.0f);
-                pp_st_f32(0x801105A4u, 0.0f);
-                pp_st_f32(0x801105ACu, 2.0e2f);
-                ST(audio_options.rows_built, 1);
-                ST(audio_options.snap, 1);
-                view_records_reset_all();
-                pp_st_s32(0x80110630u, NewMultiBlit(0, 0, 0x801105C0u, 1));
+    s32 k;
+    u32 keep;
+    s32 id;
+    s32 flags;
+    s32 name;
+    f32 ang;
+    u32 out;
+    u32 msg;
+    s32 n;
+    SndCmdSlot *cmd;
+
+    options_80117428.synced = 1;
+    audio_options_layout_measure();
+    out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
+    if (gstate & AUDIO_DEBUG_MASK) {
+        pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
+        keep = unk_80110660;
+        for (k = 0; k < AUDIO_ROWS; k++) {
+            if (row_node(k) == -1) {
+                rom_memcpy(nat_map_n64(row_mat(k)), nat_map_n64(&c_identity[0]), 36);
+                name = res_record_find_by_name(NAT_AT(audio_options_res_names, NAT_AT(audio_options_rows, k).res_name_index).name, 0,
+                                               (s32)(s8)(lang.unk_0_0 - 1), 1);
+                flags = audio_options_rows[k].res_name_index == 0 || audio_options_rows[k].res_name_index == 1 ||
+                        audio_options_rows[k].res_name_index == 2 ? 270336 : 0;
+                id = scene_node_create(name, nat_map_n64(row_mat(k)), -1, flags);
+                row_node_set(k, id);
+                if (id >= 0)
+                    NAT_AT(models, id).v3C = keep;
             }
-        else
-            {
-                pp_st_s32(0x80110630u, NewMultiBlit(0, 0, 0x801105E4u, 2));
-            }
-        controller_and_player_input_clear();
-        ST(audio_options.leave_state, 0);
-        ST(audio_options.song, LD(g_options.song));
-        if (LD(audio_options.selected_row) == 1 || LD(audio_options.selected_row) == 2)
-            {
-                rom_osRecvMesg(0x80142728u, 0, 1);
-                msg = snd_cmd_alloc();
-                pp_st_u8(msg + 2 * 1u, 1);
-                rom_osSendMesg(0x80142728u, 0, 0);
-                rom_osSendMesg(0x801427A8u, msg, 0);
-                blend = (f32)LD(g_options.music_volume) / 1.0e1f;
-                snd_master_volume_queue(blend, pp_ld_f32(0x801241D0u), 1, 0);
-                n = LD(audio_options.song);
-                if (n < 12)
-                    {
-                        sync_entry_register(n, 1);
-                    }
-                else
-                    if (n == 12)
-                        {
-                            if (LD(g_gstate) & 2080636926)
-                                {
-                                    sync_entry_register(6, 1);
-                                }
-                            else
-                                {
-                                    music_start_selected(0);
-                                }
-                        }
-            }
-        pp_st_u8(0x8011062Cu, 1);
+        }
+        scene_node_tex_set((s32)audio_options.rows_8_node, MBOX_FindTexture_Err(nat_map_n64(&unk_8011F6E4.unk_C), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        scene_node_tex_set((s32)audio_options.rows_9_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_14), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        rom_memcpy(nat_map_n64(row_mat(9)), nat_map_n64(&c_identity[0]), 36);
+        ang = unk_801241C0;
+        mat3_tilt_x(ang, nat_map_n64(row_mat(9)));
+        audio_options.rows_9_pos_pos[1] = unk_801241C4;
+        audio_options.rows_9_pos_pos[2] = 1.0e2f;
+        audio_options.rows_9_pos_pos[0] = unk_801241C8;
+        mat3_scale(nat_map_n64(row_mat(9)), nat_map_n64(row_mat(9)), 0.5f);
+        rom_memcpy(nat_map_n64(row_mat(10)), nat_map_n64(&c_identity[0]), 36);
+        mat3_tilt_x(ang, nat_map_n64(row_mat(10)));
+        audio_options.rows_10_pos_pos[1] = unk_801241C4;
+        audio_options.rows_10_pos_pos[2] = 1.0e2f;
+        audio_options.rows_10_pos_pos[0] = unk_801241CC;
+        scene_node_tex_set((s32)audio_options.rows_11_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_18), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        rom_memcpy(nat_map_n64(row_mat(11)), nat_map_n64(&c_identity[0]), 36);
+        mat3_tilt_x(ang, nat_map_n64(row_mat(11)));
+        audio_options.rows_11_pos_pos[1] = 115.0f;
+        audio_options.rows_11_pos_pos[0] = 0.0f;
+        audio_options.rows_11_pos_pos[2] = 2.0e2f;
+        audio_options.rows_built = 1;
+        audio_options.snap = 1;
+        view_records_reset_all();
+        audio_options.blit = NewMultiBlit(0, 0, nat_map_n64(&unk_801104B8.unk_108), 1);
+    } else {
+        audio_options.blit = NewMultiBlit(0, 0, AUDIO_BLIT_SMALL, 2);
     }
+    controller_and_player_input_clear();
+    audio_options.leave_state = 0;
+    audio_options.song = options.song;
+    if (audio_options.selected_row == 1 || audio_options.selected_row == 2) {
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        msg = (u32)snd_cmd_alloc();
+        cmd = (SndCmdSlot *)nat_map_host(msg);
+        cmd->kind = 1;
+        rom_osSendMesg(0x80142728u, 0, 0);
+        rom_osSendMesg(0x801427A8u, msg, 0);
+        snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D0, 1, 0);
+        n = audio_options.song;
+        if (n < 12) {
+            sync_entry_register(n, 1);
+        } else if (n == 12) {
+            if (gstate & AUDIO_DEBUG_MASK)
+                sync_entry_register(6, 1);
+            else
+                music_start_selected(0);
+        }
+    }
+    audio_options.open = 1;
 }
 
 PPRet pp_thunk_audio_options_setup(const PPArg *a)
