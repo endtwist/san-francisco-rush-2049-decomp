@@ -1,59 +1,66 @@
 /*
  * InitBlit — fills a blit record from its texture name.
  *
- * A blit's name 0 gives an empty blit with the placeholder image 0x80110664, name -1 a blit with no image; any other name is
+ * A blit's name 0 gives an empty blit with the placeholder image BLIT_EMPTY_IMAGE, name -1 a blit with no image; any other name is
  * looked up with MBOX_FindTexture_Err and the blit takes the texture's width and height. In every case the state is cleared, alpha is
  * 255 and the top, bottom, left, right and colour crop values are -1.
  *
  * ROM: 0x800B362C (216 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_InitBlit(u32 blit);
+#undef InitBlit /* rom_calls.h: the registry call macro of this function */
 
-void pp_InitBlit(u32 blit)
+void InitBlit(Blit *blit);
+
+/* the placeholder image of an empty blit (the word at 0x80110664, a ROM-data address kept as the image handle value) */
+#define BLIT_EMPTY_IMAGE 0x80110664u
+
+/* a halfword of a texture directory entry (36 bytes inside a loaded resource, no member boundary: read through the address map) */
+static u16 texdef_u16(u32 n64)
 {
-    {
-        if (pp_ld_u32(blit + 0 /*Blit.name*/) == 0)
-            {
-                pp_st_s16(blit + 12 /*Blit.texIndex*/, 0);
-                pp_st_u32(blit + 8 /*Blit.info*/, 0);
-                pp_st_u16(blit + 20 /*Blit.width*/, 0);
-                pp_st_u16(blit + 22 /*Blit.height*/, 0);
-                pp_st_u32(blit + 4 /*Blit.image*/, 0x80110664u);
-            }
-        else
-            if (pp_ld_u32(blit + 0 /*Blit.name*/) == (u32)-1)
-                {
-                    pp_st_s16(blit + 12 /*Blit.texIndex*/, 0);
-                    pp_st_u32(blit + 8 /*Blit.info*/, 0);
-                    pp_st_u16(blit + 20 /*Blit.width*/, 0);
-                    pp_st_u16(blit + 22 /*Blit.height*/, 0);
-                    pp_st_u32(blit + 4 /*Blit.image*/, 0);
-                }
-            else
-                {
-                    pp_st_u32(blit + 8 /*Blit.info*/, MBOX_FindTexture_Err(pp_ld_u32(blit + 0 /*Blit.name*/), blit + 12 /*Blit.texIndex*/, 0, (s8)(LD(g_lang) - 1), 1));
-                    pp_st_u16(blit + 20 /*Blit.width*/, pp_ld_u16(pp_ld_u32(blit + 8 /*Blit.info*/) + 16 /*TexDef.width*/));
-                    pp_st_u16(blit + 22 /*Blit.height*/, pp_ld_u16(pp_ld_u32(blit + 8 /*Blit.info*/) + 18 /*TexDef.height*/));
-                    pp_st_u32(blit + 4 /*Blit.image*/, 0);
-                }
-        pp_st_u16(blit + 18 /*Blit.state*/, 0);
-        pp_st_u8(blit + 24 /*Blit.alpha*/, 255);
-        pp_st_s16(blit + 28 /*Blit.top*/, -1);
-        pp_st_s16(blit + 30 /*Blit.bot*/, -1);
-        pp_st_s16(blit + 32 /*Blit.left*/, -1);
-        pp_st_s16(blit + 34 /*Blit.right*/, -1);
-        pp_st_s16(blit + 36 /*Blit.color*/, -1);
+    return (u16)(nat_peek_u32(n64 & ~3u) >> (16 - 8 * (n64 & 2u)));
+}
+
+void InitBlit(Blit *blit)
+{
+    if (blit->name == 0) {
+        blit->tex_index = 0;
+        blit->info = NULL;
+        blit->width = 0;
+        blit->height = 0;
+        blit->image = BLIT_EMPTY_IMAGE;
+    } else if (blit->name == 0xFFFFFFFFu) {
+        blit->tex_index = 0;
+        blit->info = NULL;
+        blit->width = 0;
+        blit->height = 0;
+        blit->image = 0;
+    } else {
+        u32 found = (u32)MBOX_FindTexture_Err(blit->name, nat_map_n64(&blit->tex_index), 0, (s8)(lang.unk_0_0 - 1), 1);
+
+        blit->info = found != 0 ? (heap_80097798_16416 *)nat_map_host(found) : NULL;
+        blit->width = (s16)(found != 0 ? texdef_u16(found + 16) : 0);
+        blit->height = (s16)(found != 0 ? texdef_u16(found + 18) : 0);
+        blit->image = 0;
     }
+    blit->state = 0;
+    blit->alpha = 255;
+    blit->top = -1;
+    blit->bot = -1;
+    blit->left = -1;
+    blit->right = -1;
+    blit->color = -1;
 }
 
 PPRet pp_thunk_InitBlit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_InitBlit(a[0].v.i);
+    InitBlit((Blit *)nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_InitBlit = { "InitBlit", 0x800B362Cu, "i", 'v', 32, pp_thunk_InitBlit, 'g' };

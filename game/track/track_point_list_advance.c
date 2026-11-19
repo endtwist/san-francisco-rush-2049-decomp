@@ -1,40 +1,56 @@
 /*
  * track_point_list_advance — steps to the next entry of the current track's point list.
  *
- * The list is chosen by the track selector 0x8014978C (plus 6 when the byte at
- * 0x80152570 is set). Its cursor (s16 at 0x801613D0 + 2 * index) is moved on
- * by one and wraps to 0 at the list length (0x80117408). The entry at the
- * cursor in the list at 0x801173D8[index] is stored in 0x80154348.
+ * The list is chosen by the track selector track_index (plus 6 when hhigh is set). Its cursor
+ * (arr_801613D0[index]) is moved on by one and wraps to 0 at the list length (arr_80117408[index]). The entry at
+ * the cursor in the list is stored in debug_spawn_section.
+ *
+ * The lists (constant tables of the program data) are a typed parameter.
  *
  * ROM: 0x800B9284 (136 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
 
-void pp_track_point_list_advance(void);
+void track_point_list_advance(const s16 *const lists[12]);
 
-/* track_point_list_advance @ 0x800B9284 */
-void pp_track_point_list_advance(void)
+void track_point_list_advance(const s16 *const lists[12])
 {
-    {
-        s32 index;
-        s32 next;
-        if (LD(hhigh))
-            index = LD(g_track_index) + 6;
-        else
-            index = LD(g_track_index);
-        next = pp_ld_s16(0x801613D0u + (u32)index * 2u) + 1;
-        if (next < 0 || next >= pp_ld_s16(0x80117408u + (u32)index * 2u))
-            next = 0;
-        pp_st_s16(0x801613D0u + (u32)index * 2u, (s16)next);
-        pp_st_s16(0x80154348u, pp_ld_s16(pp_ld_u32(0x801173D8u + (u32)index * 4u) + (u32)next * 2u));
-    }
+    s32 index;
+    s32 next;
+
+    if (hhigh)
+        index = track_index + 6;
+    else
+        index = track_index;
+    index = (s32)nat_idx(index, 12);
+    next = arr_801613D0[index] + 1;
+    if (next < 0 || next >= arr_80117408[index])
+        next = 0;
+    arr_801613D0[index] = (s16)next;
+    debug_spawn_section = lists[index][next];
 }
 
 PPRet pp_thunk_track_point_list_advance(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_track_point_list_advance();
+    {
+        s16 *lists[12];
+        s32 k, j;
+
+        for (k = 0; k < 12; k++) {
+            s32 n = arr_80117408[k] > 0 ? arr_80117408[k] : 1;
+            lists[k] = (s16 *)calloc((size_t)n, sizeof(s16));
+            for (j = 0; j < n; j++)
+                lists[k][j] = nt_get_s16(arr_801173D8[k] + 2u * (u32)j);
+        }
+        track_point_list_advance((const s16 *const *)lists);
+        for (k = 0; k < 12; k++)
+            free(lists[k]);
+    }
     return r;
 }
 const PPPortInfo pp_info_track_point_list_advance = { "track_point_list_advance", 0x800B9284u, "", 'v', 32, pp_thunk_track_point_list_advance, 'g' };

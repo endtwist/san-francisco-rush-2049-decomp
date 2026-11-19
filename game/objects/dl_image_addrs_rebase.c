@@ -9,45 +9,55 @@
  * ROM: 0x80096A00 (256 bytes)
  */
 #include "pp_rt.h"
+#include <stdlib.h>
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk_b6.h"
 
-void pp_dl_image_addrs_rebase(u32 start, u32 end, s32 base);
+/* one display-list command: two words */
+typedef struct DlCmd {
+    u32 w0, w1;
+} DlCmd;
 
-/* dl_image_addrs_rebase @ 0x80096A00 */
-void pp_dl_image_addrs_rebase(u32 start, u32 end, s32 base)
+void dl_image_addrs_rebase(DlCmd *start, DlCmd *end, s32 base);
+
+/* The command after the last one is read as well (the opcode pair test looks one command ahead), so the list must have one more
+ * command than [start, end). */
+void dl_image_addrs_rebase(DlCmd *start, DlCmd *end, s32 base)
 {
-    {
-        u32 gfx;
-        u8 cmd;
-        u8 next;
-        u32 val;
-        s32 off;
-        for (gfx = start; gfx < end; ({ u32 _o = gfx; gfx += 8u; _o; }))
-            {
-                cmd = (u8)((pp_ld_u32(gfx + 0 /*Gfx.w0*/) & 4278190080u) >> 24);
-                if ((cmd & 192) != 64 && (cmd & 192) != 128 && (cmd < 9 || cmd >= 64) && (cmd < 192 || cmd >= 214))
-                    {
-                        next = (u8)((pp_ld_u32(gfx + 1 * 8u + 0 /*Gfx.w0*/) & 4278190080u) >> 24);
-                        if (cmd == 253)
-                            {
-                                off = base;
-                                val = (pp_ld_u32(gfx + 4 /*Gfx.w1*/) & 251658240) | ((pp_ld_u32(gfx + 4 /*Gfx.w1*/) + (u32)off) & 16777215);
-                                pp_st_u32(gfx + 4 /*Gfx.w1*/, val);
-                            }
-                        if (cmd == 225 && next == 4)
-                            {
-                                off = base;
-                                val = (pp_ld_u32(gfx + 4 /*Gfx.w1*/) & 251658240) | ((pp_ld_u32(gfx + 4 /*Gfx.w1*/) + (u32)off) & 16777215);
-                                pp_st_u32(gfx + 4 /*Gfx.w1*/, val);
-                            }
-                    }
-            }
+    DlCmd *gfx;
+
+    for (gfx = start; gfx < end; gfx++) {
+        u8 cmd = (u8)(gfx->w0 >> 24);
+
+        if ((cmd & 0xC0) != 0x40 && (cmd & 0xC0) != 0x80 && (cmd < 9 || cmd >= 64) && (cmd < 192 || cmd >= 214)) {
+            u8 next = (u8)(gfx[1].w0 >> 24);
+
+            if (cmd == 0xFD || (cmd == 0xE1 && next == 4))
+                gfx->w1 = (gfx->w1 & 0x0F000000u) | ((gfx->w1 + (u32)base) & 0x00FFFFFFu);
+        }
     }
 }
 
 PPRet pp_thunk_dl_image_addrs_rebase(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_dl_image_addrs_rebase(a[0].v.i, a[1].v.i, (s32)a[2].v.i);
+    {
+        u32 n = a[1].v.i > a[0].v.i ? (a[1].v.i - a[0].v.i + 7u) / 8u : 0u;
+        DlCmd *dl = (DlCmd *)calloc(n + 1, sizeof *dl);
+        u32 k;
+
+        for (k = 0; k <= n; k++) {
+            dl[k].w0 = nt_word(a[0].v.i + 8u * k);
+            dl[k].w1 = nt_word(a[0].v.i + 8u * k + 4u);
+        }
+        dl_image_addrs_rebase(dl, dl + n, (s32)a[2].v.i);
+        for (k = 0; k < n; k++)
+            if (dl[k].w1 != nt_word(a[0].v.i + 8u * k + 4u))
+                nt_set_word(a[0].v.i + 8u * k + 4u, dl[k].w1);
+        free(dl);
+    }
     return r;
 }
 const PPPortInfo pp_info_dl_image_addrs_rebase = { "dl_image_addrs_rebase", 0x80096A00u, "iii", 'v', 32, pp_thunk_dl_image_addrs_rebase, 'g' };

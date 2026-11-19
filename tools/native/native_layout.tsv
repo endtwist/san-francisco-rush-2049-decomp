@@ -21122,7 +21122,7 @@ member	PromptBox	arg	0x18	24	2	4	2	be	s16			heap_types.spec	20
 member	PromptBox	unk_20	0x20	32	4	1	4	be	s32			heap_types.spec	20
 member	PromptBox	deadline	0x28	36	4	1	4	be	u32			heap_types.spec	20
 member	AntispinRow	gain	0x0	0	4	3	4	be	f32			heap_types.spec	20
-member	XformSlot	xform	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	XformSlot	xform	0x0	0	4	1	4	be	ptr	arr_8015F740_t		heap_types.spec	20
 member	PlaceRow	slot	0x0	0	1	5	1	be	s8			heap_types.spec	20
 member	ImpactPoint	force	0x0	0	4	1	4	be	f32			heap_types.spec	20
 member	ImpactPoint	vector	0x4	4	4	3	4	be	f32			heap_types.spec	20

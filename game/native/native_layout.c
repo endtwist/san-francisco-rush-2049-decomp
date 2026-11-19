@@ -224159,7 +224159,7 @@ const NatMember nat_members[] = {
     { 32, offsetof(PromptBox, unk_20), 1, 4, 4, 4, -1, "unk_20" },
     { 40, offsetof(PromptBox, deadline), 1, 4, 5, 4, -1, "deadline" },
     { 0, offsetof(AntispinRow, gain), 3, 4, 8, 4, -1, "gain" },
-    { 0, offsetof(XformSlot, xform), 1, 4, 10, 4, -1, "xform" },
+    { 0, offsetof(XformSlot, xform), 1, 4, 10, 4, 487, "xform" },
     { 0, offsetof(PlaceRow, slot), 5, 1, 0, 1, -1, "slot" },
     { 0, offsetof(ImpactPoint, force), 1, 4, 8, 4, -1, "force" },
     { 4, offsetof(ImpactPoint, vector), 3, 4, 8, 4, -1, "vector" },
