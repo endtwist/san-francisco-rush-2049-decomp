@@ -787,3 +787,61 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 **Left as the lanes reported it** (nothing of it was impossible for the integrator to leave: it is work of later rounds): the unconverted units of B5 (5), B6 (14), B4's
 below-bar evidence (12 functions with a V3 kill rate under 80%), U3 (23 callees and 14 units), U4 (84 units), U5 (70 units), U6 (109 units); `dispatch_model_rows.tsv`
 (U4) is not added to the spec.
+
+## Round 2, U4-pointers-frontend-save (branch `native/r2-U4-pointers-frontend-save`)
+
+Assignment: pointer typing and conversion of 87 units of the front end, save / Controller Pak, hud and modes (`tools/native/rounds/round2.json`). **Converted and verified: 16 of 87**
+(the 4 text helpers and `text_width` through the earlier attempt of this branch, 11 in this one); **71 are not converted** (below). Every measured number comes from
+`diffcheck` on cases recorded on the merge base with `main` plus the `PP_CALLREC` files of this branch (22 sessions), `--perturb 24`, targeted cases whose results the
+reference computed (`seed_cases.py`), and `--mutate --per 12`.
+
+| unit | cases (recorded + perturbed + targeted) | mutation (V3) |
+|---|---:|---|
+| `text_byte_len`, `text_char_count`, `text_strcpy`, `text_width` (earlier attempt; `text_width` on `NlFontMetrics`, kerning rows as a byte window in `nat_font.h`), `text_strcat` (targeted only: no session calls it) | 1,481 / 25 / 908 / 1,026 cases | archived by the earlier attempt |
+| `text_center_x`, `text_right_align_x` (typed string pointer, measured by the `text_width` callee) | 293 / 223 | 1 of 1 each (one mutable site) |
+| `text_ellipsize_to_width` (windows for dst / src, 24-byte local array at its frame address) | 378 (150 targeted seeds: the sessions only reach the early exit) | 11 of 12 = 92% |
+| `text_draw_fitted` (128-byte local array) | 119 | no mutable site (straight calls) |
+| `audio_options_layout_measure` (48-byte local array, the strings from `lang_text`) | 2 | 10 of 12 = 83% |
+| `results_menu_boxes_set` (the inlined `text_font_set` is the member code) | 59 (9 perturbed cases skipped, see below) | 11 of 11 (1 equivalent) |
+| `hud_player_name_anim` (`Blit *`, `hud_name_pos`) | 82 (36 targeted seeds) | 11 of 11 |
+| `hud_rumble_insert_prompt` (`Blit *`, `hud_name_pos`, `rumble_box`) | 84 (48 targeted seeds) | 12 of 12 |
+| `pause_confirm_draw` (`Blit *`) | 14 | 8 of 9 = 89% |
+| `AnimateShifter` (`cars[i]`, `hud_shifter_pos`, local gear letter) | 32 (24 targeted seeds; the recorded cases are all idle) | 11 of 12 = 92% |
+| `checkword` (`u8 *` windows, the three static locals are the members `unk_80156940` / `unk_80156948` / `unk_80156950`) | 615 (388 targeted seeds at the letter and digit boundaries) | 12 of 12 |
+
+Perturbed or recorded cases left out by hash (`tools/native/targeted/u4r2_skips.tsv`, 11 hashes): 9 of `results_menu_boxes_set` and 1 of `hud_rumble_insert_prompt` (the callee
+overwrites bytes of `input_buffer`, `sound_handles` and `last_notch` words that no state member covers: the known category of round 1), 1 of `hud_player_name_anim` (a perturbed byte
+makes the pak port 67: the original reads 67 * 772 bytes past the pak table, native code faults on `NAT_AT`).
+
+**New mechanisms** (all thunk-side or tool-side; the converted functions read as end-state code):
+
+- `nat_frame_local(buf, size, frame_size, off)` (`native/nat_buf.h`): a local array that the original kept in its emulated frame (`PP_FRAME`) and passes to a callee that still takes an
+  N64 address gets the address the original's frame slot had (`pp_sp` of the harness), so the arguments of the replayed callee calls are the recorded ones; `nat_patch_words`
+  (`native_ser.c`) now also applies a callee's recorded writes to a foreign byte run and to such a frame local (before: dropped), so the function sees what the callee wrote
+  (`audio_options_layout_measure` upper-cases the string `text_strcpy` left in its local; `text_ellipsize_to_width` cuts the string the callees copied).
+- `native/nat_str.h`: `nat_be32 / nat_be16 / nat_str_entry` read the language string tables (`lang_text.strs / .strings / .header` point into `lang_data`, entries are N64 addresses
+  that `nat_map_host` turns into pointers).
+- The harness takes U5's `dc-direct` change (`dc.py`, `harness/dc_main.c`, identical to commit `89e535f3` of `native/r2-U5-pointers-physics-render`); none of this task's units uses it
+  (their callees are replayed through the registry).
+
+**Model** (`heap_types.spec`, regenerated): `hud_name_pos` (x, y words at 0x80115F88, entry n * 4 + i), `hud_shifter_pos` (x word, y halfword at +6, 0x80115BC8), `rumble_box` (four
+box handles at 0x80154350). Gates after it: `core_tests.sh` (ser_test 4 random images, `bad_bytes=0`, one home per byte; tree_test; heap_test 6 seeds; res_test 183 resources;
+platform_test; sample_test) passes; G-ram `--native-head` on the 22 sessions: see the result line at the end of this section.
+
+**Not converted: 71 units, with what was found** (the schedule, `tools/native/schedule.md`, has the reason per unit; none of this was impossible, it was not reached):
+
+- Text spine, 17 units: `text_glyphs_emit` needs members the model does not have (the draw-flags word 0x80149B88, the f32 0x80114748, the page table at 0x80149820, the font record words
+  0x801497F0 / 0x80149800: `a2n` finds `no member` for each); behind it `text_draw_string`, `text_cmd_queue_replay`, `text_draw_wrapped`, `prompt_box_title_draw` / `_two_options_draw` /
+  `_three_options_draw`, `title_text_draw`, `game_results_exit`, `results_player_panel_anim`, `results_standings_stunt_draw`, `postrace_screen_draw`.
+- Hand ports that are no schedule unit (`callee_interfaces.tsv`, disposition `convert`): `title_pos_calc` (0x800B4360) blocks `audio_options_slide_draw`, `video_options_names_layout`,
+  `results_standings_stunt_draw`; 0x80104704 blocks `postrace_screen_draw`; `audio_options_draw` follows `audio_options_slide_draw`.
+- Profile / Controller Pak spine, about 35 units (`profile_*`, `pak_*`, `ghost_*`, `code_bits_*`, `code_string_encode`, `circuit_*`, `unl_recompute`, `playgame_state_change`, ...): `players[i].handle_48`
+  has no decided pointee (the chain of `native/profile_types.h`: slot, loaded note, resource handle, `NlProfile`, against the pak note payload that `pak_note_load` fills), the
+  `handle` / `h` / `arg0` variables are interior pointers into note payloads (`ghost+*`), `0x80116FE4` (the code-bit cursor) is a pointer word with no target. This needs one
+  design decision for the profile payload before any of the units can be typed, then the units in the order `pak_note_*`, `profile_*_commit`, `profile_load`, `ghost_*`.
+- `FilterBadChars`: now convertible (callee `checkword` is native) but its 22-entry table of string pointers at 0x801149B4 has no member and its strings are ROM text; the end-state
+  home of that data (a loaded resource table) is undecided. `results_standings_text`: convertible by the schedule, not started (rodata float table 0x8002E870, name table 0x801147C8,
+  `sprintf` callee).
+- Blit callbacks and tables with unmodelled rodata: `attract_text_draw`, `AnimateTrackMap` (`rec13.info`), `AnimateSpeed` (`g_lang_strs + 0x328 / 0x32C` by the metric flag),
+  `GetHighScoreName`, `pause_menu_draw`, `pause_panel_setup`, `profile_slots_init`, `init_state_begin`, `stunt_detect_flip` / `stunt_detect_spin`, `blast_effect_spawn`,
+  `snd_listener_voice_pools_init`, `name_entry_init`, `prompt_box_text_draw`, `prompt_box_toggle_enable`, `results_*`: not started.
