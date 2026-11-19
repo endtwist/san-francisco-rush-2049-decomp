@@ -15,139 +15,140 @@
  * the player and calls onHit.
  *
  * ROM: 0x800BEAA0 (908 bytes)
+ * Native: the car is game_car[player], the pool is obj_pool (typed active list of ObjNode, each holding its level object as a Target record),
+ * the object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes and the key
+ * array are loader-owned arrays that the model keeps as scattered words, so the leaf search reads them through a typed view of one node
+ * (tree_node, an explicit big-endian gather) and the keys through nat_obj_at; a loader that hands the arrays out typed replaces both at the
+ * switch. The shape tests and the hit handlers are called through the registry by the code addresses in the tables (the shape test gets the
+ * player as the address of the original's frame slot, which is what the recorded calls hold). An object type or shape index outside its
+ * table is a fault (the original read whatever lay beyond).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/nat_thunk_b6.h"
 #include "rom_calls.h"
 
-void pp_race_car_object_hit_test(s16 _a_player);
+void pp_race_car_object_hit_test(s16 player);
 
-void pp_race_car_object_hit_test(s16 _a_player)
+#define TREE_NODE_SIZE 28u
+#define SHAPE_COUNT 6
+
+/* One node of the object tree (28 bytes in the loaded data: flags +3, bounds +4 .. +16, count +20, first +22, child2 +24, child3 +26), read
+ * through the address the tree pointer holds. */
+static ObjTreeNode tree_node(u32 base, u32 idx)
 {
-    PP_FRAME(_fp, 80);
-    pp_st_s16(_fp + 0, _a_player);
-    {
-        u32 car;
-        u32 node;
-        u32 next;
-        u32 obj;
-        u32 type;
-        u32 tree;
-        s32 idx;
-        s32 i;
-        s32 shape;
-        u32 a0;
-        u32 a1;
-        u32 a2;
-        f32 x;
-        f32 z;
-        car = 0x80152818u + (u32)pp_ld_s16(_fp + 0) * 952u;
-        if ((pp_ld_s32(0x801174B4u) & 8) && pp_ld_s8(0x80156994u) == 0)
-            {
-                return;
+    u32 a = base + idx * TREE_NODE_SIZE;
+    ObjTreeNode n;
+
+    n.flags = nt_get_u8(a + 3);
+    n.minx = nt_get_f32(a + 4);
+    n.maxx = nt_get_f32(a + 8);
+    n.minz = nt_get_f32(a + 12);
+    n.maxz = nt_get_f32(a + 16);
+    n.count = nt_get_u16(a + 20);
+    n.first = nt_get_u16(a + 22);
+    n.child2 = nt_get_u16(a + 24);
+    n.child3 = nt_get_u16(a + 26);
+    return n;
+}
+
+/* The level object that the key array entry `i` (at the address the key pointer holds) names, or NULL. */
+static Target *object_key(u32 keys, u32 i)
+{
+    u32 key = nt_word(keys + i * 4u);
+
+    return key != 0 ? (Target *)nat_obj_at(NAT_SID_Target, key) : NULL;
+}
+
+/* Runs the shape test `shape` (the table word is the code address) on an object with the player slot, the object's position and size: the
+ * form of shapes 0 to 2, and the only one the battle pool walk uses. */
+static s32 shape_test_pos(s32 shape, Target *obj)
+{
+    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(NAT_FRAME_ADDR(80, 0)), pp_ai(nat_map_n64(&obj->pos[0])), pp_ai(nat_map_n64(&obj->radius)), pp_ai(0));
+}
+
+/* The form of shapes 3 to 5: the object and the player slot. */
+static s32 shape_test_obj(s32 shape, Target *obj)
+{
+    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(nat_map_n64(obj)), pp_ai(NAT_FRAME_ADDR(80, 0)), pp_ai(0), pp_ai(0));
+}
+
+/* A hit: flag bit 4, the player that hit it, and the type's onHit handler. */
+static void hit_record(Target *obj, const ObjectModel *type, s16 player)
+{
+    obj->flags = (u8)(obj->flags | 4);
+    obj->slot = (s8)player;
+    if (type->callback != 0)
+        pp_call_v(type->callback, "i", "indirect", 1, pp_ai(nat_map_n64(obj)));
+}
+
+/* race_car_object_hit_test @ 0x800BEAA0 */
+void pp_race_car_object_hit_test(s16 player)
+{
+    const CarData *car;
+    ObjNode *node;
+    ObjNode *next;
+    u32 tree_base;
+    u32 keys_base;
+    ObjTreeNode tree;
+    f32 pos[3];
+    u32 idx;
+    u32 i;
+
+    if ((gstate & 8) && unk_80156994 == 0)
+        return;
+    if (game_mode == 6) {
+        for (node = obj_pool.active; node != NULL; node = next) {
+            Target *obj = node->obj;
+            const ObjectModel *type = &object_models[nat_idx(obj->type, 131)];
+
+            next = node->link;
+            if (shape_test_pos(type->kind, obj)) {
+                hit_record(obj, type, player);
+                pool_node_remove(nat_map_n64(&obj_pool), nat_map_n64(node));
             }
-        if (LD(g_game_mode) == 6)
-            {
-                for (node = pp_ld_u32(0x80151AA8u + 16 /*Pool.active*/); node != 0; node = next)
-                    {
-                        obj = pp_ld_u32(node + 4 /*Node.obj*/);
-                        next = pp_ld_u32(node + 0 /*Node.next*/);
-                        type = 0x80117530u + (u32)pp_ld_s16(obj + 16 /*Object.type*/) * 48u;
-                        if ((s32)pp_call_i(pp_ld_u32(0x80117518u + (u32)pp_ld_s16(type + 16 /*ObjType.shape*/) * 4u), "iiii", "indirect", 4, pp_ai(_fp + 0), pp_ai(obj + 68 /*Object.unk44*/), pp_ai(obj + 84 /*Object.unk54*/), pp_ai(0)))
-                            {
-                                pp_st_u8(obj + 4 /*Object.flags*/, (u8)(pp_ld_u8(obj + 4 /*Object.flags*/) | 4));
-                                pp_st_s8(obj + 92 /*Object.player*/, (s8)pp_ld_s16(_fp + 0));
-                                if (pp_ld_u32(type + 8 /*ObjType.onHit*/) != 0)
-                                    {
-                                        pp_call_v(pp_ld_u32(type + 8 /*ObjType.onHit*/), "i", "indirect", 1, pp_ai(obj));
-                                    }
-                                pool_node_remove(0x80151AA8u, node);
-                            }
-                    }
-            }
-        pp_st_f32(_fp + 28 + 0 * 4u, pp_ld_f32(car + 8 /*Car.pos*/ + 0 * 4u));
-        pp_st_f32(_fp + 28 + 1 * 4u, pp_ld_f32(car + 8 /*Car.pos*/ + 1 * 4u));
-        pp_st_f32(_fp + 28 + 2 * 4u, pp_ld_f32(car + 8 /*Car.pos*/ + 2 * 4u));
-        idx = 0;
-        for (; ; )
-            {
-                tree = LD(g_level.object_tree) + (u32)idx * 28u;
-                if (pp_ld_f32(tree + 4 /*Tree.minx*/) <= pp_ld_f32(_fp + 28 + 0 * 4u) && pp_ld_f32(_fp + 28 + 0 * 4u) < pp_ld_f32(tree + 8 /*Tree.maxx*/) && pp_ld_f32(tree + 12 /*Tree.minz*/) <= pp_ld_f32(_fp + 28 + 2 * 4u) && pp_ld_f32(_fp + 28 + 2 * 4u) < pp_ld_f32(tree + 16 /*Tree.maxz*/))
-                    {
-                        if (pp_ld_u8(tree + 3 /*Tree.flags*/) & 1)
-                            {
-                                z = pp_ld_f32(LD(g_level.object_tree) + pp_ld_u16(tree + 24 /*Tree.child2*/) * 28u + 16 /*Tree.maxz*/);
-                                x = pp_ld_f32(LD(g_level.object_tree) + pp_ld_u16(tree + 24 /*Tree.child2*/) * 28u + 8 /*Tree.maxx*/);
-                                if (z <= pp_ld_f32(_fp + 28 + 2 * 4u))
-                                    {
-                                        if (pp_ld_f32(_fp + 28 + 0 * 4u) < x)
-                                            {
-                                                idx = pp_ld_u16(tree + 20 /*Tree.count*/);
-                                            }
-                                        else
-                                            {
-                                                idx = pp_ld_u16(tree + 22 /*Tree.first*/);
-                                            }
-                                    }
-                                else
-                                    {
-                                        if (pp_ld_f32(_fp + 28 + 0 * 4u) < x)
-                                            {
-                                                idx = pp_ld_u16(tree + 24 /*Tree.child2*/);
-                                            }
-                                        else
-                                            {
-                                                idx = pp_ld_u16(tree + 26 /*Tree.child3*/);
-                                            }
-                                    }
-                            }
-                        else
-                            {
-                                break;
-                            }
-                    }
-                else
-                    {
-                        return;
-                    }
-            }
-        for (i = 0; i < pp_ld_u16(tree + 20 /*Tree.count*/); i++)
-            {
-                obj = pp_ld_u32(LD(g_level.placement_keys) + (u32)(pp_ld_u16(tree + 22 /*Tree.first*/) + i) * 4u);
-                if (obj != 0 && (pp_ld_u8(obj + 4 /*Object.flags*/) & 2) && (pp_ld_u8(obj + 4 /*Object.flags*/) & 8))
-                    {
-                        type = 0x80117530u + (u32)pp_ld_s16(obj + 16 /*Object.type*/) * 48u;
-                        shape = pp_ld_s16(type + 16 /*ObjType.shape*/);
-                        switch (shape)
-                            {
-                                case 0:
-                                    case 1:
-                                        case 2:
-                                            a0 = _fp + 0;
-                                a1 = obj + 68 /*Object.unk44*/;
-                                a2 = obj + 84 /*Object.unk54*/;
-                                break;
-                                case 3:
-                                    case 4:
-                                        case 5:
-                                            a0 = obj;
-                                a1 = _fp + 0;
-                                a2 = 0;
-                                break;
-                                default:
-                                    continue;
-                            }
-                        if ((s32)pp_call_i(pp_ld_u32(0x80117518u + (u32)shape * 4u), "iiii", "indirect", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(0)))
-                            {
-                                pp_st_u8(obj + 4 /*Object.flags*/, (u8)(pp_ld_u8(obj + 4 /*Object.flags*/) | 4));
-                                pp_st_s8(obj + 92 /*Object.player*/, (s8)pp_ld_s16(_fp + 0));
-                                if (pp_ld_u32(type + 8 /*ObjType.onHit*/) != 0)
-                                    {
-                                        pp_call_v(pp_ld_u32(type + 8 /*ObjType.onHit*/), "i", "indirect", 1, pp_ai(obj));
-                                    }
-                            }
-                    }
-            }
+        }
+    }
+    car = &NAT_AT(game_car, player);
+    pos[0] = car->pos[0];
+    pos[1] = car->pos[1];
+    pos[2] = car->pos[2];
+    tree_base = nat_map_n64(level.object_tree);
+    keys_base = nat_map_n64(level.placement_keys);
+    idx = 0;
+    for (;;) {
+        tree = tree_node(tree_base, idx);
+        if (!(tree.minx <= pos[0] && pos[0] < tree.maxx && tree.minz <= pos[2] && pos[2] < tree.maxz))
+            return;
+        if (!(tree.flags & 1))
+            break;
+        {
+            ObjTreeNode child = tree_node(tree_base, tree.child2);
+            f32 z = child.maxz;
+            f32 x = child.maxx;
+
+            if (z <= pos[2])
+                idx = pos[0] < x ? tree.count : tree.first;
+            else
+                idx = pos[0] < x ? tree.child2 : tree.child3;
+        }
+    }
+    for (i = 0; i < tree.count; i++) {
+        Target *obj = object_key(keys_base, (u32)tree.first + i);
+
+        if (obj != NULL && (obj->flags & 2) && (obj->flags & 8)) {
+            const ObjectModel *type = &object_models[nat_idx(obj->type, 131)];
+            s32 shape = type->kind;
+
+            if (shape < 0 || shape > 5)
+                continue;
+            if (shape <= 2 ? shape_test_pos(shape, obj) : shape_test_obj(shape, obj))
+                hit_record(obj, type, player);
+        }
     }
 }
 

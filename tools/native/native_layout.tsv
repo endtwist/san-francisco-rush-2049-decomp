@@ -2999,13 +2999,11 @@ root	music_80151A6C		0x80151A6C	0	108	1	108	be	struct	music_80151A6C_t
 root	unk_80151A70		0x80151A70	0	4	1	4	be	u32				2
 root	arr_80151A78		0x80151A78	0	2	20	2	be	u16				8
 root	fog		0x80151AA0	0	4	1	4	be	struct	fog_t			
+root	obj_pool		0x80151AA8	0	24	1	24	be	struct	ObjPool			
 root	unk_80151AA8		0x80151AA8	0	1	1	1	be	u8				1
 root	unk_80151AAC		0x80151AAC	0	4	1	4	be	s32				1
 root	unk_80151AB0		0x80151AB0	0	4	1	4	be	s32				1
 root	unk_80151AB4		0x80151AB4	0	4	1	4	be	u32				1
-root	unk_80151AB8		0x80151AB8	0	4	1	4	be	u32				2
-root	unk_80151ABC		0x80151ABC	0	3	1	3	be	struct	unk_80151ABC_t			
-root	arr_80151ABF		0x80151ABF	0	1	1	1	be	s8				1
 root	places		0x80151AC0	0	5	3	5	be	struct	PlaceRow			
 root	nplayers		0x80151AD0	0	2	1	2	be	s16				244
 root	mirror_a		0x80151AD8	0	1	1	1	be	s8				10
@@ -20513,9 +20511,15 @@ member	Target	node	0xC	4	4	1	4	be	s32			heap_types.spec	20
 member	Target	type	0x10	8	2	1	2	be	s16			heap_types.spec	20
 member	Target	uv	0x14	12	4	9	4	be	f32			heap_types.spec	20
 member	Target	soundPos	0x38	48	4	3	4	be	f32			heap_types.spec	20
-member	Target	state	0x5A	60	2	1	2	be	s16			heap_types.spec	20
-member	Target	slot	0x5C	62	1	1	1	be	s8			heap_types.spec	20
-member	Target	data	0x6C	64	4	1	4	be	ptr	TargetData		heap_types.spec	20
+member	Target	pos	0x44	60	4	3	4	be	f32			heap_types.spec	20
+member	Target	radius	0x54	72	4	1	4	be	f32			heap_types.spec	20
+member	Target	state	0x5A	76	2	1	2	be	s16			heap_types.spec	20
+member	Target	slot	0x5C	78	1	1	1	be	s8			heap_types.spec	20
+member	Target	data	0x6C	80	4	1	4	be	ptr	TargetData		heap_types.spec	20
+member	ObjNode	link	0x0	0	4	1	4	be	ptr	ObjNode		heap_types.spec	20
+member	ObjNode	obj	0x4	8	4	1	4	be	ptr	Target		heap_types.spec	20
+member	ObjPool	active	0x10	0	4	1	4	be	ptr	ObjNode		heap_types.spec	20
+member	ObjPool	free	0x14	8	4	1	4	be	ptr			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -24374,8 +24378,6 @@ member	unk_80151578_t	unk_EC	0xEC	72	4	1	4	be	u32			access trace	23
 member	unk_80151578_t	unk_F4	0xF4	76	4	1	4	be	u32			access trace	23
 member	unk_80151578_t	unk_106	0x106	80	2	1	2	be	u16			access trace	1
 member	unk_80151578_t	unk_108	0x108	84	4	1	4	be	u32			access trace	23
-member	unk_80151ABC_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
-member	unk_80151ABC_t	unk_2	0x2	2	1	1	1	be	u8			access trace	1
 member	unk_80151CF2_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
 member	unk_80151CF2_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
 member	unk_80151D3E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51

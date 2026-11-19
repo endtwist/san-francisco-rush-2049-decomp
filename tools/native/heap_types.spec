@@ -1735,6 +1735,19 @@ struct Target 112
   type 16 s16
   uv 20 f32[9]
   soundPos 56 f32[3]
+  pos 68 f32[3]
+  radius 84 f32
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+# ---- round 3, batch B8 (game/race/race_car_object_hit_test.c): the level object pool of battle mode. Proposals for the naming lane.
+# The pool header at 0x80151AA8 (obj_pool_alloc / pool_node_remove address it): the list of active nodes +16 (the last node, linked back
+# through +0), the free list +20 (the nodes' object words are stale there: untyped). A node is 8 bytes: the link and the level object (a Target
+# record) it stands for. The object's position (+68, three floats) and size (+84) are what the shape tests read (Target.pos, Target.radius).
+struct ObjNode 8
+  link 0 ptr ObjNode
+  obj  4 ptr Target
+struct ObjPool 24
+  active 16 ptr ObjNode
+  free   20 ptr
+global obj_pool 0x80151AA8 ObjPool
