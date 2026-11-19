@@ -28,9 +28,20 @@ cc $CF $NAT "$HERE/ser_test.c" -lm -o "$B/ser_test" 2>/dev/null
 echo "== tree_test"
 cc $CF $NAT "$HERE/proof/tree_walk.c" "$HERE/tree_test.c" -lm -o "$B/tree_test" 2>/dev/null
 "$B/tree_test"
-echo "== heap_test (the game's heap functions as reference)"
-cc $CF $NAT "$G/native/nat_heap.c" "$HERE/heap_test.c" $M/heap_init.c $M/heap_alloc.c $M/heap_alloc_top.c $M/heap_alloc_at.c $M/heap_free.c \
-   $M/heap_block_size.c $M/heap_find.c $M/heap_block_find.c $M/heap_poison.c -lm -o "$B/heap_test" 2>/dev/null
+echo "== heap_test (the game's heap functions as reference: the unconverted files of the merge base with main)"
+REFD="$B/heapref"; rm -rf "$REFD"; mkdir -p "$REFD"
+BASE=$(git -C "$ROOT" merge-base HEAD main)
+for f in heap_init heap_alloc heap_alloc_top heap_alloc_at heap_free heap_block_size heap_find heap_block_find heap_poison pool_header_init pool_linked_list_init pool_node_remove; do
+  git -C "$ROOT" show "$BASE:game/memory/$f.c" > "$REFD/$f.c"
+done
+git -C "$ROOT" show "$BASE:game/objects/obj_pool_alloc.c" > "$REFD/obj_pool_alloc.c"
+# the game files platform_ref.c includes as its reference are the merge base's too (they become native on this branch)
+for f in $(sed -n 's/^#include "\(.*\.c\)"/\1/p' "$HERE/platform_ref.c"); do
+  mkdir -p "$REFD/src/$(dirname "$f")"
+  git -C "$ROOT" show "$BASE:game/$f" > "$REFD/src/$f"
+done
+cc $CF $NAT "$G/native/nat_heap.c" "$HERE/heap_test.c" "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c \
+   "$REFD"/heap_block_size.c "$REFD"/heap_find.c "$REFD"/heap_block_find.c "$REFD"/heap_poison.c -lm -o "$B/heap_test" 2>/dev/null
 "$B/heap_test" 600 1 6
 RES=${RESOURCES_DIR:-$ROOT/Rush2049-Mac/Resources}
 if [ -d "$RES/data/res" ]; then
@@ -45,11 +56,11 @@ echo "== platform_test (platform layer and host callees against the game's own c
 cc $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -DosJamMesg=ref_osJamMesg -DosRecvMesg=ref_osRecvMesg \
    -DosSetEventMesg=ref_osSetEventMesg -Dgc_post_event=ref_gc_post_event -DosViSetEvent=ref_osViSetEvent -Dgc_vi_retrace=ref_gc_vi_retrace \
    -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o" 2>/dev/null
-cc $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
+cc -I"$REFD/src" $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
    "$B/os_shim_ref.o" "$G/core/core.c" "$G/libultra/osAiSetFrequency.c" "$G/physics/helpers.c" \
-   $M/pool_header_init.c $M/pool_linked_list_init.c "$G/objects/obj_pool_alloc.c" $M/pool_node_remove.c \
-   $M/heap_init.c $M/heap_alloc.c $M/heap_alloc_top.c $M/heap_alloc_at.c $M/heap_free.c $M/heap_block_size.c $M/heap_find.c \
-   $M/heap_block_find.c $M/heap_poison.c "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test" 2>/dev/null
+   "$REFD"/pool_header_init.c "$REFD"/pool_linked_list_init.c "$REFD"/obj_pool_alloc.c "$REFD"/pool_node_remove.c \
+   "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c "$REFD"/heap_block_size.c "$REFD"/heap_find.c \
+   "$REFD"/heap_block_find.c "$REFD"/heap_poison.c "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test" 2>/dev/null
 if "$B/platform_test" 1 > "$B/platform_test.log" 2>&1; then rc=0; else rc=1; fi
 grep -v "^nat_platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
 [ $rc = 0 ] || exit 1

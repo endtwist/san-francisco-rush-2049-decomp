@@ -5,51 +5,39 @@
  * ROM: 0x8001729C (176 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "rom_calls.h"
 
-void pp_seq_notes_release(u32 state);
+void pp_seq_notes_release(SequenceContext *state);
 
-void pp_seq_notes_release(u32 state)
+/* the whole list headed by *list goes in front of the free list */
+static void release_list(SequenceNode **list)
 {
-    {
-        u32 node;
-        node = pp_ld_u32(state + 3960 /*SequenceContext.active*/);
-        if (node != 0)
-            {
-                while (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-                    {
-                        node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
-                    }
-                if (LD(st_seq.note_free_list) != 0)
-                    {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
-                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
-                    }
-                ST(st_seq.note_free_list, pp_ld_u32(state + 3960 /*SequenceContext.active*/));
-                pp_st_u32(state + 3960 /*SequenceContext.active*/, 0);
-            }
-        node = pp_ld_u32(state + 3964 /*SequenceContext.pending*/);
-        if (node != 0)
-            {
-                while (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-                    {
-                        node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
-                    }
-                if (LD(st_seq.note_free_list) != 0)
-                    {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
-                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
-                    }
-                ST(st_seq.note_free_list, pp_ld_u32(state + 3964 /*SequenceContext.pending*/));
-                pp_st_u32(state + 3964 /*SequenceContext.pending*/, 0);
-            }
+    SequenceNode *node = *list;
+    if (node != NULL) {
+        while (node->next != NULL)
+            node = node->next;
+        if (seq_80043EB0.note_free_list != NULL) {
+            node->next = seq_80043EB0.note_free_list;
+            seq_80043EB0.note_free_list->previous = node;
+        }
+        seq_80043EB0.note_free_list = *list;
+        *list = NULL;
     }
+}
+
+/* seq_notes_release: returns the active and the key-off notes of a sequence context to the free list */
+void pp_seq_notes_release(SequenceContext *state)
+{
+    release_list(&state->note_head);
+    release_list(&state->note_tail);
 }
 
 PPRet pp_thunk_seq_notes_release(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_notes_release(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_seq_notes_release((SequenceContext *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_seq_notes_release = { "seq_notes_release", 0x8001729Cu, "i", 'v', 32, pp_thunk_seq_notes_release, 'g' };

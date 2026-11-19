@@ -10,29 +10,31 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_goto(u32 state, u32 command);
+u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_goto(u32 state, u32 command)
+u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command)
 {
     {
         u32 address;
-        if ((address = dataGetMacro((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16))) != 0)
+        if ((address = dataGetMacro((u16)(command->word0 >> 16))) != 0)
             {
-                pp_st_u32(state + 8 /*MacroState.field08*/, pp_ld_u32(state + 0 /*MacroState.field00*/));
-                pp_st_u32(state + 12 /*MacroState.field0C*/, pp_ld_u32(state + 4 /*MacroState.field04*/));
-                pp_st_u32(state + 0 /*MacroState.field00*/, address);
-                pp_st_u32(state + 4 /*MacroState.field04*/, address + (pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) & 65535) * 8u);
+                (state->saved08 = state->command00);
+                (state->saved0C = state->current04);
+                (state->command00 = address);
+                (state->current04 = address + (command->word1 & 65535) * 8u);
                 return 0;
             }
-        return (u8)synth_mcmd_end(state, command);
+        return (u8)synth_mcmd_end(nat_map_n64(state), nat_map_n64(command));
     }
 }
 
 PPRet pp_thunk_synth_mcmd_goto(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_goto(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_goto((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_goto = { "synth_mcmd_goto", 0x80021E74u, "ii", 'i', 8, pp_thunk_synth_mcmd_goto, 'g' };

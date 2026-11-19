@@ -6,40 +6,36 @@
  * ROM: 0x800173B4 (92 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "rom_calls.h"
 
-u32 pp_seq_note_alloc(void);
+SequenceNode *pp_seq_note_alloc(void);
 
-u32 pp_seq_note_alloc(void)
+/* seq_note_alloc @ 0x800173B4: takes a node off the free list and puts it at the head of the current context's active notes (NULL when none is free) */
+SequenceNode *pp_seq_note_alloc(void)
 {
-    {
-        u32 node;
-        u32 head;
-        node = LD(st_seq.note_free_list);
-        if (node != 0)
-            {
-                ST(st_seq.note_free_list, pp_ld_u32(node + 0 /*SequenceNode.next*/));
-                if (LD(st_seq.note_free_list) != 0)
-                    {
-                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, 0);
-                    }
-                pp_st_u32(node + 4 /*SequenceNode.previous*/, 0);
-                head = pp_ld_u32(LD(st_seq.current_context) + 3960 /*SequenceContext.active*/);
-                pp_st_u32(node + 0 /*SequenceNode.next*/, head);
-                if (head != 0)
-                    {
-                        pp_st_u32(pp_ld_u32(LD(st_seq.current_context) + 3960 /*SequenceContext.active*/) + 4 /*SequenceNode.previous*/, node);
-                    }
-                pp_st_u32(LD(st_seq.current_context) + 3960 /*SequenceContext.active*/, node);
-            }
-        return node;
+    SequenceNode *node = seq_80043EB0.note_free_list;
+    if (node != NULL) {
+        SequenceNode *head;
+        seq_80043EB0.note_free_list = node->next;
+        if (seq_80043EB0.note_free_list != NULL)
+            seq_80043EB0.note_free_list->previous = NULL;
+        node->previous = NULL;
+        head = seq.current_context->note_head;
+        node->next = head;
+        if (head != NULL)
+            seq.current_context->note_head->previous = node;
+        seq.current_context->note_head = node;
     }
+    return node;
 }
 
 PPRet pp_thunk_seq_note_alloc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_seq_note_alloc();
+    SequenceNode *node = pp_seq_note_alloc();
+    r.i = node ? nat_map_n64(node) : 0;
     return r;
 }
 const PPPortInfo pp_info_seq_note_alloc = { "seq_note_alloc", 0x800173B4u, "", 'i', 32, pp_thunk_seq_note_alloc, 'g' };

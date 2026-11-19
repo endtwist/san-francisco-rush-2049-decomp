@@ -6,52 +6,43 @@
  *
  * ROM: 0x800A464C (128 bytes)
  */
+#include <string.h>
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_view.h"
 
-u32 pp_strstr(u32 arg0, u32 arg1);
+const char *pp_strstr(const char *haystack, const char *needle);
 
-/* strstr @ 0x800A464C */
-u32 pp_strstr(u32 arg0, u32 arg1)
+/* strstr @ 0x800A464C: the first occurrence of needle in haystack, else NULL; an empty haystack matches only an empty needle
+ * (C library semantics, which the game's loop has). */
+const char *pp_strstr(const char *haystack, const char *needle)
 {
-    {
-        s32 i;
-        u32 p;
-        if (pp_ld_u8(arg0) == 0)
-            {
-                if (pp_ld_u8(arg1) != 0)
-                    {
-                        return 0;
-                    }
-                return arg0;
-            }
-        if (pp_ld_u8(arg0) != 0)
-            {
-                do
-                    {
-                        i = 0;
-                        p = arg1;
-                        while (1)
-                            {
-                                if (pp_ld_u8(p) == 0)
-                                    {
-                                        return arg0;
-                                    }
-                                if (pp_ld_u8(p) != pp_ld_u8(arg0 + (u32)i * 1u))
-                                    break;
-                                i++;
-                                p++;
-                            }
-                    }
-                while (pp_ld_u8(++arg0) != 0);
-            }
-        return 0;
+    return strstr(haystack, needle);
+}
+
+/* the strings of the harness: copied up to the terminating NUL (the game's loop does not read past it) */
+static u32 view_cstr(char *dst, u32 n64, u32 max)
+{
+    u32 i;
+    for (i = 0; i + 1 < max; i++) {
+        dst[i] = (char)(nat_word_get((n64 + i) & ~3u) >> (24 - 8 * ((n64 + i) & 3)));
+        if (dst[i] == 0)
+            return i;
     }
+    dst[i] = 0;
+    return i;
 }
 
 PPRet pp_thunk_strstr(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_strstr(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    char hay[4096], ndl[4096];
+    const char *p;
+    view_cstr(hay, a[0].v.i, sizeof hay);
+    view_cstr(ndl, a[1].v.i, sizeof ndl);
+    p = pp_strstr(hay, ndl);
+    r.i = p ? a[0].v.i + (u32)(p - hay) : 0;
     return r;
 }
 const PPPortInfo pp_info_strstr = { "strstr", 0x800A464Cu, "ii", 'i', 32, pp_thunk_strstr, 'g' };

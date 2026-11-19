@@ -12,45 +12,44 @@
  * ROM: 0x80022160 (452 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
 
-u8 pp_synth_mcmd_play_macro(u32 state, u32 command);
+u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_play_macro(u32 state, u32 command)
+u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
 {
-    {
-        u32 macro;
-        s32 key;
-        u32 child;
-        macro = (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 24) | ((pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) << 16) | (u32)((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16) << 8);
-        key = pp_ld_u16(state + 78 /*MacroState.originalNote4E*/) + (s8)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8);
-        key = key < 0 ? 0 : (key > 127 ? 127 : key);
-        if (pp_ld_u8(state + 76 /*MacroState.external4C*/))
-            key = key | 128;
-        pp_st_u8(state + 189 /*MacroState.activeBD*/, 1);
-        child = macStart(macro, pp_ld_u16(state + 186 /*MacroState.allocationBA*/), (u8)key, (u8)(pp_ld_u32(state + 48 /*MacroState.volume30*/) >> 16), (u8)(pp_ld_u32(state + 56 /*MacroState.panning38*/) >> 16), pp_ld_u8(state + 74 /*MacroState.channel4A*/), pp_ld_u8(state + 75 /*MacroState.set4B*/), (u16)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u), pp_ld_u8(state + 47 /*MacroState.section2F*/), 0, pp_ld_u8(state + 190 /*MacroState.groupBE*/));
-        pp_st_u8(state + 189 /*MacroState.activeBD*/, 0);
-        if (child != 4294967295u)
-            {
-                ST(arr_8004BEB8, (u8)child, parent_identifier, pp_ld_u32(state + 96 /*MacroState.identifier60*/));
-                if (pp_ld_u32(state + 16 /*MacroState.child10*/) != 4294967295u)
-                    {
-                        ST(arr_8004BEB8, (u8)child, next_identifier, pp_ld_u32(state + 16 /*MacroState.child10*/));
-                        ST(arr_8004BEB8, (u8)pp_ld_u32(state + 16 /*MacroState.child10*/), parent_identifier, child);
-                    }
-                pp_st_u32(state + 16 /*MacroState.child10*/, child);
-                if (pp_ld_u8(state + 76 /*MacroState.external4C*/))
-                    synth_fx_ctrls_copy(0x8004BEB8u + (u8)child * 416u, state);
-            }
-        return 0;
+    u32 macro;
+    s32 key;
+    u32 child;
+    macro = (u8)(command->word1 >> 24) | ((command->word0 >> 16) << 16) | (u32)((u8)(command->word1 >> 16) << 8);
+    key = state->base_key + (s8)(u8)(command->word0 >> 8);
+    key = key < 0 ? 0 : (key > 127 ? 127 : key);
+    if (state->external4C)
+        key = key | 128;
+    state->activeBD = 1;
+    child = macStart(macro, state->allocationBA, (u8)key, (u8)(state->volume30 >> 16), (u8)(state->panning38 >> 16), state->channel, state->set,
+                     (u16)command->word1, state->volume_curve, 0, state->groupBE);
+    state->activeBD = 0;
+    if (child != 4294967295u) {
+        synth_voice_table[NAT_IDX((u8)child, 32)].parent_identifier = state->identifier;
+        if (state->next_identifier != 4294967295u) {
+            synth_voice_table[NAT_IDX((u8)child, 32)].next_identifier = state->next_identifier;
+            synth_voice_table[NAT_IDX((u8)state->next_identifier, 32)].parent_identifier = child;
+        }
+        state->next_identifier = child;
+        if (state->external4C)
+            synth_fx_ctrls_copy(nat_map_n64(&synth_voice_table[NAT_IDX((u8)child, 32)]), nat_map_n64(state));
     }
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_play_macro(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_play_macro(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_play_macro((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_play_macro = { "synth_mcmd_play_macro", 0x80022160u, "ii", 'i', 8, pp_thunk_synth_mcmd_play_macro, 'g' };

@@ -26,7 +26,7 @@ void pp_voiceFree(VoiceState *state)
     index = state->identifier & 255;
     MX_CHECK(index, voice_free_links);
     link = &voice_free_links[index];
-    state->command00 = NULL;
+    state->command00 = 0;
     state->channel2E = 0;
     if (link->active == 0) {
         link->active = 1;

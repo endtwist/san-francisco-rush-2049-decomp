@@ -496,6 +496,7 @@ static void test_ai(void)
     for (unsigned c = 0; c < 3; c++) {
         nat_vi_clock = clocks[c];
         pp_st_s32(0x8002C368u, clocks[c]);
+        gAudioDmaBufferPtr = clocks[c];     /* the converted pp_osAiSetFrequency reads the clock from the native state */
         uint32_t freqs[] = { 0, 1, 1000, 4000, 8000, 11025, 16000, 22050, 32000, 44100, 48000, 96000, 200000, 368000, 380000, 400000, 0x80000000u, 0xFFFFFFFFu };
         for (unsigned i = 0; i < sizeof freqs / sizeof *freqs + 4000; i++) {
             uint32_t f = i < sizeof freqs / sizeof *freqs ? freqs[i] : 3000 + (uint32_t)(rnd() % 400000);

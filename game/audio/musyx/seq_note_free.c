@@ -5,39 +5,32 @@
  * ROM: 0x80017410 (96 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "rom_calls.h"
 
-void pp_seq_note_free(u32 node);
+void pp_seq_note_free(SequenceNode *node);
 
-void pp_seq_note_free(u32 node)
+/* seq_note_free @ 0x80017410: an active note goes back to the free list */
+void pp_seq_note_free(SequenceNode *node)
 {
-    {
-        if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-            {
-                pp_st_u32(pp_ld_u32(node + 0 /*SequenceNode.next*/) + 4 /*SequenceNode.previous*/, pp_ld_u32(node + 4 /*SequenceNode.previous*/));
-            }
-        if (pp_ld_u32(node + 4 /*SequenceNode.previous*/) != 0)
-            {
-                pp_st_u32(pp_ld_u32(node + 4 /*SequenceNode.previous*/) + 0 /*SequenceNode.next*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
-            }
-        else
-            {
-                pp_st_u32(LD(st_seq.current_context) + 3960 /*SequenceContext.active*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
-            }
-        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
-        if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-            {
-                pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
-            }
-        pp_st_u32(node + 4 /*SequenceNode.previous*/, 0);
-        ST(st_seq.note_free_list, node);
-    }
+    if (node->next != NULL)
+        node->next->previous = node->previous;
+    if (node->previous != NULL)
+        node->previous->next = node->next;
+    else
+        seq.current_context->note_head = node->next;
+    node->next = seq_80043EB0.note_free_list;
+    if (node->next != NULL)
+        seq_80043EB0.note_free_list->previous = node;
+    node->previous = NULL;
+    seq_80043EB0.note_free_list = node;
 }
 
 PPRet pp_thunk_seq_note_free(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_note_free(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_seq_note_free((SequenceNode *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_seq_note_free = { "seq_note_free", 0x80017410u, "i", 'v', 32, pp_thunk_seq_note_free, 'g' };

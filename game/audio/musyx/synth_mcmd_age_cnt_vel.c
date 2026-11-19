@@ -6,21 +6,23 @@
  * ROM: 0x800224B0 (100 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_age_cnt_vel(u32 state, u32 command);
+u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_age_cnt_vel(u32 state, u32 command)
+u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command)
 {
     {
         u32 value;
-        value = (u16)(pp_ld_u32(command + 0 /*MacroCommand_800224B0.word*/ + 0 * 4u) >> 16) + (((pp_ld_u32(command + 0 /*MacroCommand_800224B0.word*/ + 1 * 4u) & 65535) * (pp_ld_u32(state + 48 /*MacroState_800224B0.field30*/) >> 16)) >> 7);
+        value = (u16)(command->word0 >> 16) + (((command->word1 & 65535) * (state->volume30 >> 16)) >> 7);
         if (value > 60000)
             {
-                pp_st_u32(state + 40 /*MacroState_800224B0.field28*/, 1966080000);
+                (state->age28 = 1966080000);
             }
         else
             {
-                pp_st_u32(state + 40 /*MacroState_800224B0.field28*/, value << 15);
+                (state->age28 = value << 15);
             }
         return 0;
     }
@@ -29,7 +31,7 @@ u8 pp_synth_mcmd_age_cnt_vel(u32 state, u32 command)
 PPRet pp_thunk_synth_mcmd_age_cnt_vel(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_age_cnt_vel(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_age_cnt_vel((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_age_cnt_vel = { "synth_mcmd_age_cnt_vel", 0x800224B0u, "ii", 'i', 8, pp_thunk_synth_mcmd_age_cnt_vel, 'g' };

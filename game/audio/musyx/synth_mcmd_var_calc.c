@@ -11,23 +11,25 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_var_calc(u32 voice, u32 command, u8 operation);
+u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation);
 
-u8 pp_synth_mcmd_var_calc(u32 voice, u32 command, u8 operation)
+u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation)
 {
     {
         s32 left;
         s32 right;
         s32 result;
-        left = (s16)synth_var_get(voice, (u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 24) & 255), (u8)(pp_ld_u32(command + 4 /*MacroCommand.word1*/) & 255));
+        left = (s16)synth_var_get(nat_map_n64(voice), (u8)((command->word0 >> 24) & 255), (u8)(command->word1 & 255));
         if (operation == 4)
             {
-                right = (s16)(pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 8);
+                right = (s16)(command->word1 >> 8);
             }
         else
             {
-                right = (s16)synth_var_get(voice, (u8)((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 8) & 255), (u8)((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 16) & 255));
+                right = (s16)synth_var_get(nat_map_n64(voice), (u8)((command->word1 >> 8) & 255), (u8)((command->word1 >> 16) & 255));
             }
         switch ((s32)operation)
             {
@@ -45,7 +47,7 @@ u8 pp_synth_mcmd_var_calc(u32 voice, u32 command, u8 operation)
                     result = right != 0 ? pp_div_s32(left, right) : 0;
                 break;
             }
-        synth_var_set(voice, (u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8) & 255), (u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16) & 255), (s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result)));
+        synth_var_set(nat_map_n64(voice), (u8)((command->word0 >> 8) & 255), (u8)((command->word0 >> 16) & 255), (s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result)));
         return 0;
     }
 }
@@ -53,7 +55,7 @@ u8 pp_synth_mcmd_var_calc(u32 voice, u32 command, u8 operation)
 PPRet pp_thunk_synth_mcmd_var_calc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_var_calc(a[0].v.i, a[1].v.i, (u8)a[2].v.i);
+    r.i = pp_synth_mcmd_var_calc((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i), (u8)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_var_calc = { "synth_mcmd_var_calc", 0x80023BDCu, "iii", 'i', 8, pp_thunk_synth_mcmd_var_calc, 'g' };

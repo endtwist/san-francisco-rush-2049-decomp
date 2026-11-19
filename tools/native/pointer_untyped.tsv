@@ -65,8 +65,6 @@ pp_controls_map_apply	config	interior type ghost+*: the variable is only passed 
 pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_dataGetLayer	auxiliary	function not reached by the 22 sessions and no typed caller argument
 pp_dataGetLayer	entry	function not reached by the 22 sessions and no typed caller argument
-pp_data_layer_compare	left	function not reached by the 22 sessions and no typed caller argument
-pp_data_layer_compare	right	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	m	no usable type (nostruct)
 pp_deflate_slow	s	function not reached by the 22 sessions and no typed caller argument
@@ -80,23 +78,16 @@ pp_ghost_entry_images_release	h	function not reached by the 22 sessions and no t
 pp_ghost_load_inflate	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_slot_bind	h	no usable type (nostruct)
 pp_guLookAtF	mf	the observed values are not in a modelled block (31% none)
-pp_heap_alloc_at	heap	the observed values are not in a modelled block (100% none)
-pp_heap_block_alloc	heap	the observed values are not in a modelled block (100% none)
-pp_heap_block_alloc	n	the observed values are not in a modelled block (33% none)
-pp_heap_block_find	heap	the observed values are not in a modelled block (100% none)
 pp_heap_block_relocate	heap	function not reached by the 22 sessions and no typed caller argument
 pp_heap_block_relocate	n	function not reached by the 22 sessions and no typed caller argument
 pp_heap_block_size	block	the observed values are not in a modelled block (27% none)
 pp_heap_compact	heap	the observed values are not in a modelled block (100% none)
-pp_heap_free	heap	function not reached by the 22 sessions and no typed caller argument
 pp_heap_handle_alloc	h	function not reached by the 22 sessions and no typed caller argument
 pp_heap_handle_alloc	t	the observed values are not in a modelled block (100% none)
-pp_heap_init	heap	the observed values are not in a modelled block (100% none)
 pp_hud_speed_bg_anim	obj	the observed values are not in a modelled block (100% none)
 pp_hw_ai_set_frequency	frequency	function not reached by the 22 sessions and no typed caller argument
 pp_hw_stream_loop_pad	samples	function not reached by the 22 sessions and no typed caller argument
 pp_hw_subframe_build	_t2	the observed values are not in a modelled block (100% none)
-pp_inpFXCopyCtrl	destination	function not reached by the 22 sessions and no typed caller argument
 pp_layer_set	state	the observed values are not in a modelled block (100% none)
 pp_layer_stop	e	the observed values are not in a modelled block (100% none)
 pp_list_init	list	mixed evidence: top container voice_req_active_list has 16% of the votes
@@ -110,7 +101,6 @@ pp_modf	ip	function not reached by the 22 sessions and no typed caller argument
 pp_movcoll_body_set	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_movcoll_translate	off	function not reached by the 22 sessions and no typed caller argument
 pp_movcoll_translate	v	function not reached by the 22 sessions and no typed caller argument
-pp_mtx_rot_to_fixed	matrix	the observed values are not in a modelled block (55% none)
 pp_name_entry_init	profile	the observed values are not in a modelled block (100% none)
 pp_obj_pool_alloc	arg0	mixed evidence: top container unk_8013F1F0 has 51% of the votes
 pp_pak_block_verify	handle	function not reached by the 22 sessions and no typed caller argument
@@ -169,9 +159,6 @@ pp_s3d_emitter_shutdown	state	function not reached by the 22 sessions and no typ
 pp_s3d_fx_params_set	em	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_running_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_starting_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
-pp_salApplyMatrix	in	function not reached by the 22 sessions and no typed caller argument
-pp_salApplyMatrix	out	function not reached by the 22 sessions and no typed caller argument
-pp_salNormalizeVector	vec	function not reached by the 22 sessions and no typed caller argument
 pp_scan_tree	max_code	function not reached by the 22 sessions and no typed caller argument
 pp_scan_tree	s	function not reached by the 22 sessions and no typed caller argument
 pp_scene_mtx_instance	src	mixed evidence: top container hud_options has 40% of the votes
@@ -183,14 +170,10 @@ pp_scene_node_tex_set	arg0	function not reached by the 22 sessions and no typed 
 pp_send_all_trees	s	function not reached by the 22 sessions and no typed caller argument
 pp_seqCrossFade	result	function not reached by the 22 sessions and no typed caller argument
 pp_seqStartPlay	map	interior type seq+*: the variable is only passed on, no access gives a shape
-pp_seq_keyoff_note_free	node	the observed values are not in a modelled block (100% none)
 pp_seq_modwheel_stream_handle	_t1	function not reached by the 22 sessions and no typed caller argument
 pp_seq_modwheel_stream_handle	_t2	function not reached by the 22 sessions and no typed caller argument
 pp_seq_modwheel_stream_handle	_t3	function not reached by the 22 sessions and no typed caller argument
 pp_seq_modwheel_stream_handle	_t4	function not reached by the 22 sessions and no typed caller argument
-pp_seq_note_alloc	node	the observed values are not in a modelled block (100% none)
-pp_seq_note_free	node	function not reached by the 22 sessions and no typed caller argument
-pp_seq_note_to_keyoff	node	the observed values are not in a modelled block (100% none)
 pp_seq_pattern_list_handle	patterns	function not reached by the 22 sessions and no typed caller argument
 pp_seq_pitchbend_stream_handle	_t1	mixed evidence: top container unk_8004453C has 44% of the votes
 pp_seq_pitchbend_stream_handle	_t3	mixed evidence: top container unk_80044514 has 9% of the votes
@@ -204,28 +187,15 @@ pp_skid_segment_update	s	interior type track+*: the variable is only passed on, 
 pp_snd_cmd_music_fade_post	temp_v0	the observed values are not in a modelled block (100% none)
 pp_snd_cmd_post_music_stop	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_snd_cmd_post_stop_all	temp_v0	function not reached by the 22 sessions and no typed caller argument
-pp_snd_layer_state_init	arg0	the observed values are not in a modelled block (100% none)
 pp_snd_listener_add	d	the observed values are not in a modelled block (100% none)
 pp_snd_master_volume_queue	temp_v0	the observed values are not in a modelled block (100% none)
 pp_snd_play	object	the observed values are not in a modelled block (100% none)
 pp_snd_start_cmd	object	the observed values are not in a modelled block (100% none)
 pp_snd_voice_rank_apply	c	the observed values are not in a modelled block (100% none)
-pp_strstr	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_struct_callback_init	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_syminit	arg0	mixed evidence: top container Car has 49% of the votes
 pp_sync_entry_register	temp_v0	the observed values are not in a modelled block (100% none)
 pp_synthStartSound	keymap	function not reached by the 22 sessions and no typed caller argument
-pp_synth_input_eval	input	mixed evidence: top container voice_pool has 41% of the votes
-pp_synth_input_select	control	no usable type (nostruct)
-pp_synth_mcmd_goto	command	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_if_compare	command	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_panning	command	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_pitch_sweep	index	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_send_keyoff	command	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_set_priority	command	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_set_var	command	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_trap_event	command	function not reached by the 22 sessions and no typed caller argument
-pp_synth_mcmd_var_calc	command	function not reached by the 22 sessions and no typed caller argument
 pp_synth_volume_curve	table	function not reached by the 22 sessions and no typed caller argument
 pp_target_hit_stationary_start	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_target_hit_stationary_start	temp_v0	function not reached by the 22 sessions and no typed caller argument
@@ -246,8 +216,6 @@ pp_unl_recompute	base	interior type ghost+*: the variable is only passed on, no 
 pp_unl_recompute	cup2	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_unl_recompute	stunt	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_update_game_data	curve	interior type snd_priority_tree+*: the variable is only passed on, no access gives a shape
-pp_vec3_mul_mat3	arg0	mixed evidence: top container Car has 41% of the votes
-pp_vec3_mul_mat3_signed	v	the observed values are not in a modelled block (85% none)
 pp_venue_object_node_activate	animation	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_venue_object_spawn_node	node	interior type Car+*: the variable is only passed on, no access gives a shape
 pp_voice_play_3d	object	the observed values are not in a modelled block (100% none)

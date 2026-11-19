@@ -7,18 +7,20 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_trap_event(u32 state, u32 command);
+u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_trap_event(u32 state, u32 command)
+u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command)
 {
     {
         u32 start;
-        start = dataGetMacro((u16)((pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) & 65535));
+        start = dataGetMacro((u16)((command->word0 >> 16) & 65535));
         if (start != 0)
             {
-                pp_st_u32(state + 28 /*MacroState.field1C*/, start);
-                pp_st_u32(state + 32 /*MacroState.field20*/, start + (pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) & 65535) * 8u);
+                (state->trap1C = start);
+                (state->trap20 = start + (command->word1 & 65535) * 8u);
             }
         return 0;
     }
@@ -27,7 +29,7 @@ u8 pp_synth_mcmd_trap_event(u32 state, u32 command)
 PPRet pp_thunk_synth_mcmd_trap_event(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_trap_event(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_trap_event((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_trap_event = { "synth_mcmd_trap_event", 0x80021F08u, "ii", 'i', 8, pp_thunk_synth_mcmd_trap_event, 'g' };

@@ -443,10 +443,12 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
         if (isdup) continue;
         if (maxcases && ran >= maxcases) break;
         ran++;
-        for (int n = 0; n < k + g_nvgroups; n++) {
+        for (int n = getenv("DC_PERTURB_SELF") ? -1 : 0; n < k + g_nvgroups; n++) {
             if (ftell(of) > (32L << 20)) break;         /* a function with big touched sets: the first 32 MB of variants */
             DCase v;
-            if (n >= k) { if (!vary_group(c, &v, n - k)) continue; }
+            if (n < 0) {          /* DC_PERTURB_SELF=1: the case itself is run on the reference first (seeds of targeted/synth.py: their exit words are unknown) */
+                v = *c; v.w = malloc((size_t)c->nw * 12 + 4); memcpy(v.w, c->w, (size_t)c->nw * 12);
+            } else if (n >= k) { if (!vary_group(c, &v, n - k)) continue; }
             else if (!perturb(c, &v, c->hash * 0x9E3779B97F4A7C15ull + (u64)n * 7919u + 1, n)) continue;
             tried++;
             pid_t pid = fork();

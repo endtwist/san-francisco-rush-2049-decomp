@@ -13,85 +13,100 @@
  * ROM: 0x80021150 (728 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_view.h"
+#include "native/nat_audio_types.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
-u16 pp_synth_input_eval(u32 voice, u32 input);
+u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
 
-u16 pp_synth_input_eval(u32 voice, u32 input)
+/* synth_input_eval @ 0x80021150: evaluates the sources of `input` in order into one 14-bit value */
+u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input)
 {
-    {
-        u32 i;
-        u32 value;
-        u8 controller;
-        s32 tmp;
-        s32 combined;
-        for (value = 0, i = 0; i < pp_ld_u8(input + 16 /*ControlInput.count*/); ++i)
-            {
-                controller = pp_ld_u8(input + 0 /*ControlInput.source*/ + i * 4u + 0 /*ControlSource.controller*/);
-                if (controller == 128 || controller == 1 || controller == 10 || controller == 160 || controller == 161 || controller == 131 || controller == 132)
-                    {
-                        switch ((s32)controller)
-                            {
-                                case 160:
-                                    tmp = pp_ld_s16(voice + 368 /*VoiceState.lfo170*/);
-                                tmp = tmp + tmp;
-                                break;
-                                case 161:
-                                    tmp = pp_ld_s16(voice + 380 /*VoiceState.lfo17C*/);
-                                tmp = tmp + tmp;
-                                break;
-                                default:
-                                    tmp = (u16)inpGetMidiCtrl(controller, pp_ld_u8(voice + 74 /*VoiceState.channel4A*/), pp_ld_u8(voice + 75 /*VoiceState.set4B*/)) - 8192;
-                                break;
-                            }
-                        tmp = (s32)((u32)(s32)pp_ld_s16(input + 0 /*ControlInput.source*/ + i * 4u + 2 /*ControlSource.scale*/) * (u32)tmp) >> 8;
-                        tmp = tmp < -8192 ? -8192 : (tmp > 8191 ? 8191 : tmp);
-                        switch ((s32)pp_ld_u8(input + 0 /*ControlInput.source*/ + i * 4u + 1 /*ControlSource.combine*/))
-                            {
-                                case 0:
-                                    combined = tmp;
-                                break;
-                                case 1:
-                                    combined = (s32)(value + (u32)tmp - 8192);
-                                combined = combined < -8192 ? -8192 : (combined > 8191 ? 8191 : combined);
-                                break;
-                                case 2:
-                                    combined = (s32)((value - 8192) * (u32)tmp) >> 13;
-                                combined = combined < -8192 ? -8192 : (combined > 8191 ? 8191 : combined);
-                                break;
-                            }
-                        value = (u32)(combined + 8192);
-                    }
-                else
-                    {
-                        tmp = (u16)inpGetMidiCtrl(controller, pp_ld_u8(voice + 74 /*VoiceState.channel4A*/), pp_ld_u8(voice + 75 /*VoiceState.set4B*/));
-                        tmp = (s32)((u32)(s32)pp_ld_s16(input + 0 /*ControlInput.source*/ + i * 4u + 2 /*ControlSource.scale*/) * (u32)tmp) >> 8;
-                        if (tmp > 16383)
-                            tmp = 16383;
-                        switch ((s32)pp_ld_u8(input + 0 /*ControlInput.source*/ + i * 4u + 1 /*ControlSource.combine*/))
-                            {
-                                case 0:
-                                    value = (u32)tmp;
-                                break;
-                                case 1:
-                                    value = value + (u32)tmp;
-                                value = value > 16383 ? (u32)16383 : value;
-                                break;
-                                case 2:
-                                    value = (value * (u32)tmp) >> 14;
-                                value = value > 16383 ? (u32)16383 : value;
-                                break;
-                            }
-                    }
+    u32 i;
+    u32 value;
+    u8 controller;
+    s32 tmp;
+    s32 combined = 0;
+    for (value = 0, i = 0; i < input->count; ++i) {
+        controller = input->source[NAT_IDX(i, 4)].controller;
+        if (controller == 128 || controller == 1 || controller == 10 || controller == 160 || controller == 161 || controller == 131 || controller == 132) {
+            /* bipolar controllers: centred on 8192 */
+            switch ((s32)controller) {
+            case 160:
+                tmp = voice->lfo170;
+                tmp = tmp + tmp;
+                break;
+            case 161:
+                tmp = voice->lfo17C;
+                tmp = tmp + tmp;
+                break;
+            default:
+                tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set) - 8192;
+                break;
             }
-        return (u16)value;
+            tmp = (s32)((u32)(s32)input->source[i].scale * (u32)tmp) >> 8;
+            tmp = tmp < -8192 ? -8192 : (tmp > 8191 ? 8191 : tmp);
+            switch ((s32)input->source[i].combine) {
+            case 0:
+                combined = tmp;
+                break;
+            case 1:
+                combined = (s32)(value + (u32)tmp - 8192);
+                combined = combined < -8192 ? -8192 : (combined > 8191 ? 8191 : combined);
+                break;
+            case 2:
+                combined = (s32)((value - 8192) * (u32)tmp) >> 13;
+                combined = combined < -8192 ? -8192 : (combined > 8191 ? 8191 : combined);
+                break;
+            }
+            value = (u32)(combined + 8192);
+        } else {
+            tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set);
+            tmp = (s32)((u32)(s32)input->source[i].scale * (u32)tmp) >> 8;
+            if (tmp > 16383)
+                tmp = 16383;
+            switch ((s32)input->source[i].combine) {
+            case 0:
+                value = (u32)tmp;
+                break;
+            case 1:
+                value = value + (u32)tmp;
+                value = value > 16383 ? (u32)16383 : value;
+                break;
+            case 2:
+                value = (value * (u32)tmp) >> 14;
+                value = value > 16383 ? (u32)16383 : value;
+                break;
+            }
+        }
     }
+    return (u16)value;
+}
+
+/* the harness hands the input block over as bytes of the image: made into the native struct here */
+static void control_input_in(ControlInput *dst, u32 n64)
+{
+    u8 b[17];
+    s32 k;
+    nat_bytes_in(b, n64, sizeof b);
+    memset(dst, 0, sizeof *dst);
+    for (k = 0; k < 4; k++) {
+        dst->source[k].controller = b[4 * k];
+        dst->source[k].combine = b[4 * k + 1];
+        dst->source[k].scale = (s16)(((u32)b[4 * k + 2] << 8) | b[4 * k + 3]);
+    }
+    dst->count = b[16];
 }
 
 PPRet pp_thunk_synth_input_eval(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_input_eval(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    ControlInput input;
+    control_input_in(&input, a[1].v.i);
+    r.i = pp_synth_input_eval((VoiceState *)nat_ptr(a[0].v.i), &input);
     return r;
 }
 const PPPortInfo pp_info_synth_input_eval = { "synth_input_eval", 0x80021150u, "ii", 'i', 16, pp_thunk_synth_input_eval, 'g' };

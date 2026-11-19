@@ -41,8 +41,8 @@ void pp_synthInit(u32 configuration)
         voice->panning38 = 4128768;
         voice->words40[0] = 0;
         voice->words40[1] = 0;
-        voice->pitch_step_reload_48_ = 0;
-        voice->status49 = 0;
+        voice->sweepNumber48[0] = 0;
+        voice->sweepNumber48[1] = 0;
         voice->activeBD = 0;
         voice->groupBE = 23;
         voice->lfo_vj_period_16C = 0;

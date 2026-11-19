@@ -57,7 +57,7 @@ root	snd_pitch_ratio		0x8002C640	0	4	385	4	be	f32				1000000
 root	unk_8002CC44		0x8002CC44	0	4	3	4	be	f32				3
 root	snd_rand		0x8002CC50	0	4	1	4	be	struct	snd_rand_t			
 root	snd_sin_table		0x8002CC54	0	2	1024	2	be	s16				1000000
-root	arr_8002D476		0x8002D476	0	2	5	2	be	struct	arr_8002D476_t			
+root	synth_pitch_ratio		0x8002D460	0	2	13	2	be	u16				1000000
 root	unk_8002D480		0x8002D480	0	1	1	1	be	u8				2
 root	unk_8002D484		0x8002D484	0	1	1	1	be	u8				1
 root	gViewportFloatA		0x8002D4C0	0	4	1	4	be	f32				2
@@ -579,8 +579,7 @@ root	ticks_04BE90		0x8004BE90	0	4	1	4	be	u32				12
 root	voice_pool_8004BE94		0x8004BE94	0	1	1	1	be	struct	voice_pool_8004BE94_t			
 root	arr_8004BE98		0x8004BE98	0	2	16	2	be	struct	arr_8004BE98_t			
 root	synth_voice_table		0x8004BEB8	0	416	32	416	be	struct	VoiceState			
-root	unk_8004BEEC		0x8004BEEC	0	84	1	84	be	struct	unk_8004BEEC_t			
-root	unk_8004C08C		0x8004C08C	0	4	1	4	be	u32				2392
+root	unk_8004BF10		0x8004BF10	0	48	1	48	be	struct	unk_8004BF10_t			
 root	unk_8004C0B0		0x8004C0B0	0	4	1	4	be	u32				1
 root	rec2		0x8004C0DC	0	416	30	416	be	struct	rec2_t			
 root	unk_8004F19C		0x8004F19C	0	4	1	4	be	u32				2
@@ -14151,34 +14150,35 @@ member	hw_t	ai_sample_rate	0x284	48	4	1	4	be	u32			N4b.tsv	8
 member	hw_t	ai_ring_24	0x288	52	1	1	1	be	u8			N4.tsv	5
 member	hw_t	ai_paused	0x289	53	1	1	1	be	u8			N4.tsv	4
 member	hw_t	ai_buffer_count	0x28A	54	2	1	2	be	u16			N4.tsv	13
-member	hw_t	voice_slots	0x28C	56	4	1	4	be	ptr	heap_8010FC80_3328		N4.tsv	54
-member	hw_t	voice_block	0x290	64	4	1	4	be	ptr	heap_8010FC80_3328		N4.tsv	6
-member	hw_t	voice_count	0x294	72	2	1	2	be	u16			N4.tsv	5
-member	hw_t	sfd_buffer_index	0x296	74	1	1	1	be	u8			N4.tsv	6
-member	hw_t	subframes_left	0x298	76	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	subframes_per_frame	0x29C	80	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	dma_slot_count	0x2A0	84	2	1	2	be	u16			N4b.tsv	5
-member	hw_t	dma_busy	0x2C4	86	1	1	1	be	u8			N4b.tsv	5
-member	hw_t	task_pending	0x2C5	87	1	1	1	be	u8			N4b.tsv	4
-member	hw_t	sfd_block_count	0x2C6	88	2	1	2	be	u16			N4.tsv	8
-member	hw_t	sfd_current	0x2C8	96	4	1	4	be	ptr	heap_8010FC80_7744		N4.tsv	20
-member	hw_t	sfd_used_ptr	0x2CC	104	4	1	4	be	u32			N4.tsv	21
-member	hw_t	sfd_buffer0	0x2D0	108	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_buffer1	0x2D4	112	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_used0	0x2D8	116	2	1	2	be	u16			N4.tsv	1
-member	hw_t	sfd_used1	0x2DA	118	2	1	2	be	u16			N4.tsv	1
-member	hw_t	work_buffer	0x2DC	120	4	1	4	be	u32			N4b.tsv	5
-member	hw_t	delay_loop	0x2E0	124	4	1	4	be	u32			N4b.tsv	7
-member	hw_t	delay_position	0x2E4	128	4	1	4	be	s32			N4b.tsv	6
-member	hw_t	delay_buffer	0x2E8	132	4	1	4	be	u32			N4b.tsv	6
-member	hw_t	last_built_index	0x358	136	2	1	2	be	u16			N4b.tsv	8
-member	hw_t	frame_callback_drain	0x35A	138	2	1	2	be	s16			N4.tsv	4
+member	hw_t	voice_slots	0x28C	56	4	1	4	be	u32			N4.tsv	54
+member	hw_t	voice_block	0x290	60	4	1	4	be	u32			N4.tsv	6
+member	hw_t	voice_count	0x294	64	2	1	2	be	u16			N4.tsv	5
+member	hw_t	sfd_buffer_index	0x296	66	1	1	1	be	u8			N4.tsv	6
+member	hw_t	subframes_left	0x298	68	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	subframes_per_frame	0x29C	72	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	dma_slot_count	0x2A0	76	2	1	2	be	u16			N4b.tsv	5
+member	hw_t	dma_busy	0x2C4	78	1	1	1	be	u8			N4b.tsv	5
+member	hw_t	task_pending	0x2C5	79	1	1	1	be	u8			N4b.tsv	4
+member	hw_t	sfd_block_count	0x2C6	80	2	1	2	be	u16			N4.tsv	8
+member	hw_t	sfd_current	0x2C8	88	4	1	4	be	ptr	heap_8010FC80_7744		N4.tsv	20
+member	hw_t	sfd_used_ptr	0x2CC	96	4	1	4	be	u32			N4.tsv	21
+member	hw_t	sfd_buffer0	0x2D0	100	4	1	4	be	u32			N4.tsv	2
+member	hw_t	sfd_buffer1	0x2D4	104	4	1	4	be	u32			N4.tsv	2
+member	hw_t	sfd_used0	0x2D8	108	2	1	2	be	u16			N4.tsv	1
+member	hw_t	sfd_used1	0x2DA	110	2	1	2	be	u16			N4.tsv	1
+member	hw_t	work_buffer	0x2DC	112	4	1	4	be	u32			N4b.tsv	5
+member	hw_t	delay_loop	0x2E0	116	4	1	4	be	u32			N4b.tsv	7
+member	hw_t	delay_position	0x2E4	120	4	1	4	be	s32			N4b.tsv	6
+member	hw_t	delay_buffer	0x2E8	124	4	1	4	be	u32			N4b.tsv	6
+member	hw_t	last_built_index	0x358	128	2	1	2	be	u16			N4b.tsv	8
+member	hw_t	frame_callback_drain	0x35A	130	2	1	2	be	s16			N4.tsv	4
 member	snd_engine_t	initialized	0x0	0	1	1	1	be	u8			N4b.tsv	35
 member	snd_engine_8004FA18_t	voice_count	0x0	0	1	1	1	be	u8			N4b.tsv	24
 member	snd_rand_t	seed	0x0	0	4	1	4	be	u32			N4b.tsv	3
 member	arr_8002CC54_t	unk_0	0x0	0	2	1	2	be	s16				2
 member	arr_8002CC54_t	unk_7FE	0x7FE	2	2	1	2	be	s16				2
 member	arr_8002D476_t	unk_0	0x0	0	2	1	2	be	u16				6
+member	arr_8002D476_t	unk_2	0x2	2	2	1	2	be	u16				2
 member	arr_8002E580_t	unk_0	0x0	0	4	1	4	be	s32				4
 member	gfx_t	dl_buffer	0x0	0	4	1	4	be	u32			N3.tsv	10
 member	gfx_80124FC8_t	fill_color_word	0x0	0	4	1	4	be	u32			N2.tsv	3
@@ -16787,8 +16787,7 @@ member	rec1_t	unk_18	0x18	0	2	1	2	be	u16			trace	32
 member	rec1_t	unk_24	0x24	2	1	1	1	be	u8			trace	16
 member	unk_8004453C_t	unk_8004453C	0x0	0	4	1	4	be	u32			trace	3
 member	rec2_t	unk_0	0x0	0	4	1	4	be	u32			trace	54
-member	rec2_t	unk_34	0x150	4	4	1	4	be	u32			rec H2	3
-member	rec2_t	sample_address	0x174	8	4	1	4	be	u32			rec H2	13
+member	rec2_t	sample_address	0x174	4	4	1	4	be	u32			rec H2	13
 member	unk_8006A090_t	unk_8006A090_0__	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,unk_8006A090_0:u8@3,unk_8006A090_0_:s16@2	trace	122
 member	unk_80073D50_t	unk_80073D50	0x0	0	4	1	4	be	u32			trace	8761
 member	unk_8010FD84_t	unk_8010FD84_0_	0x0	0	4	1	4	be	f32		raw_3:u8@0,raw_2:u8@1,unk_8010FD84_0:u16@2	trace	21
@@ -20648,24 +20647,26 @@ member	SequenceContext	valueFEC	0xFEC	1452	2	1	2	be	u16			heap_types.spec	20
 member	SequenceContext	flags	0xFEE	1454	1	1	1	be	u8			heap_types.spec	20
 member	SequenceContext	pendingFF0	0xFF0	1456	4	1	4	be	u32			heap_types.spec	20
 member	SequenceContext	pending_FF4	0xFF4	1460	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	command00	0x0	0	4	1	4	be	ptr			heap_types.spec	20
-member	VoiceState	current04	0x4	8	4	1	4	be	ptr			heap_types.spec	20
-member	VoiceState	saved08	0x8	16	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	next_identifier	0x10	20	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	parent_identifier	0x14	24	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	entry18	0x18	32	4	1	4	be	ptr	VidNode		heap_types.spec	20
-member	VoiceState	trap1C	0x1C	40	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	trap20	0x20	44	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	flags	0x24	48	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	age28	0x28	52	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	ageSpeed2C	0x2C	56	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	channel2E	0x2E	58	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	volume_curve	0x2F	59	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	volume30	0x30	60	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	panning38	0x38	64	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	command00	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	current04	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	saved08	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	saved0C	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	next_identifier	0x10	16	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	parent_identifier	0x14	20	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	entry18	0x18	24	4	1	4	be	ptr	VidNode		heap_types.spec	20
+member	VoiceState	trap1C	0x1C	32	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	trap20	0x20	36	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	flags	0x24	40	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	age28	0x28	44	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	ageSpeed2C	0x2C	48	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	channel2E	0x2E	50	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	volume_curve	0x2F	51	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	volume30	0x30	52	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	originalVolume34	0x34	56	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	panning38	0x38	60	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	panDelta3C	0x3C	64	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	words40	0x40	68	4	2	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch_step_reload_48_	0x48	76	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	status49	0x49	77	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	sweepNumber48	0x48	76	1	2	1	be	u8			heap_types.spec	20
 member	VoiceState	channel	0x4A	78	1	1	1	be	u8			heap_types.spec	20
 member	VoiceState	set	0x4B	79	1	1	1	be	u8			heap_types.spec	20
 member	VoiceState	external4C	0x4C	80	1	1	1	be	u8			heap_types.spec	20
@@ -20687,72 +20688,153 @@ member	VoiceState	vibrato_period	0x70	112	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	vibrato_value	0x74	116	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	vibrato_depth_keys	0x78	120	1	1	1	be	u8			heap_types.spec	20
 member	VoiceState	vibrato_depth_cents	0x79	121	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	pitch_step_delta	0x7C	124	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	volume_target	0x88	128	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	glide	0x8C	132	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	stored90	0x90	136	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch	0x94	140	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	state98	0x98	144	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	depth99	0x99	145	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	flag9A	0x9A	146	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	deadline9C	0x9C	148	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	wait_base	0xA0	152	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	wait_clock	0xA4	156	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pan_ramp_time	0xA8	160	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pan_target	0xAC	164	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch_step_count	0xB0	168	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	volume_ramp_time	0xB4	172	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch_bend	0xB8	176	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	allocationBA	0xBA	178	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	activeBD	0xBD	180	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	groupBE	0xBE	181	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	groupBF	0xBF	182	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	cents	0xC0	183	1	1	1	be	s8			heap_types.spec	20
-member	VoiceState	original_key	0xC1	184	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	output_level	0xC2	185	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	output_level_lo	0xC3	186	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input0_controller	0xC4	187	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input0_combine	0xC5	188	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input0_scale	0xC6	190	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input0_count	0xD4	192	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input1_controller	0xD6	193	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input1_combine	0xD7	194	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input1_scale	0xD8	196	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input1_count	0xE6	198	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input2_controller	0xE8	199	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input2_combine	0xE9	200	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input2_scale	0xEA	202	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input2_count	0xF8	204	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input3_controller	0xFA	205	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input3_combine	0xFB	206	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input3_scale	0xFC	208	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input3_count	0x10A	210	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input4_controller	0x10C	211	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input4_combine	0x10D	212	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input4_scale	0x10E	214	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input4_count	0x11C	216	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input5_controller	0x11E	217	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input5_combine	0x11F	218	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input5_scale	0x120	220	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input5_count	0x12E	222	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input6_controller	0x130	223	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input6_combine	0x131	224	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input6_scale	0x132	226	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input6_count	0x140	228	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input7_controller	0x142	229	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input7_combine	0x143	230	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input7_scale	0x144	232	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input7_count	0x152	234	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input8_controller	0x154	235	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input8_combine	0x155	236	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input8_scale	0x156	238	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input8_count	0x164	240	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	lfo_vj_phase	0x168	244	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	lfo_vj_period_16C	0x16C	248	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	lfo170	0x170	252	2	1	2	be	s16			heap_types.spec	20
-member	VoiceState	lfo_1_period	0x178	256	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	lfo17C	0x17C	260	2	1	2	be	s16			heap_types.spec	20
-member	VoiceState	variables	0x180	262	2	16	2	be	s16			heap_types.spec	20
+member	VoiceState	sweepAddition7C	0x7C	124	4	2	4	be	u32			heap_types.spec	20
+member	VoiceState	volume_target	0x88	132	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	glide	0x8C	136	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	stored90	0x90	140	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pitch	0x94	144	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	state98	0x98	148	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	depth99	0x99	149	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	flag9A	0x9A	150	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	deadline9C	0x9C	152	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	wait_base	0xA0	156	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	wait_clock	0xA4	160	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pan_ramp_time	0xA8	164	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pan_target	0xAC	168	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	sweepCountB0	0xB0	172	1	2	1	be	u8			heap_types.spec	20
+member	VoiceState	volume_ramp_time	0xB4	176	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pitch_bend	0xB8	180	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	allocationBA	0xBA	182	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	activeBD	0xBD	184	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	groupBE	0xBE	185	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	groupBF	0xBF	186	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	cents	0xC0	187	1	1	1	be	s8			heap_types.spec	20
+member	VoiceState	original_key	0xC1	188	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	output_level	0xC2	189	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	output_level_lo	0xC3	190	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_controller	0xC4	191	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_combine	0xC5	192	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_scale	0xC6	194	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input0_controller_1	0xC8	196	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_combine_1	0xC9	197	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_scale_1	0xCA	198	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input0_controller_2	0xCC	200	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_combine_2	0xCD	201	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_scale_2	0xCE	202	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input0_controller_3	0xD0	204	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_combine_3	0xD1	205	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_scale_3	0xD2	206	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input0_count	0xD4	208	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_controller	0xD6	209	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_combine	0xD7	210	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_scale	0xD8	212	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input1_controller_1	0xDA	214	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_combine_1	0xDB	215	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_scale_1	0xDC	216	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input1_controller_2	0xDE	218	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_combine_2	0xDF	219	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_scale_2	0xE0	220	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input1_controller_3	0xE2	222	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_combine_3	0xE3	223	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_scale_3	0xE4	224	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input1_count	0xE6	226	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_controller	0xE8	227	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_combine	0xE9	228	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_scale	0xEA	230	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input2_controller_1	0xEC	232	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_combine_1	0xED	233	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_scale_1	0xEE	234	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input2_controller_2	0xF0	236	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_combine_2	0xF1	237	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_scale_2	0xF2	238	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input2_controller_3	0xF4	240	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_combine_3	0xF5	241	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_scale_3	0xF6	242	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input2_count	0xF8	244	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_controller	0xFA	245	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_combine	0xFB	246	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_scale	0xFC	248	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input3_controller_1	0xFE	250	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_combine_1	0xFF	251	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_scale_1	0x100	252	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input3_controller_2	0x102	254	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_combine_2	0x103	255	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_scale_2	0x104	256	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input3_controller_3	0x106	258	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_combine_3	0x107	259	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_scale_3	0x108	260	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input3_count	0x10A	262	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_controller	0x10C	263	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_combine	0x10D	264	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_scale	0x10E	266	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input4_controller_1	0x110	268	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_combine_1	0x111	269	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_scale_1	0x112	270	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input4_controller_2	0x114	272	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_combine_2	0x115	273	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_scale_2	0x116	274	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input4_controller_3	0x118	276	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_combine_3	0x119	277	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_scale_3	0x11A	278	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input4_count	0x11C	280	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_controller	0x11E	281	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_combine	0x11F	282	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_scale	0x120	284	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input5_controller_1	0x122	286	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_combine_1	0x123	287	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_scale_1	0x124	288	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input5_controller_2	0x126	290	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_combine_2	0x127	291	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_scale_2	0x128	292	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input5_controller_3	0x12A	294	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_combine_3	0x12B	295	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_scale_3	0x12C	296	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input5_count	0x12E	298	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_controller	0x130	299	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_combine	0x131	300	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_scale	0x132	302	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input6_controller_1	0x134	304	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_combine_1	0x135	305	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_scale_1	0x136	306	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input6_controller_2	0x138	308	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_combine_2	0x139	309	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_scale_2	0x13A	310	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input6_controller_3	0x13C	312	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_combine_3	0x13D	313	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_scale_3	0x13E	314	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input6_count	0x140	316	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_controller	0x142	317	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_combine	0x143	318	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_scale	0x144	320	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input7_controller_1	0x146	322	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_combine_1	0x147	323	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_scale_1	0x148	324	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input7_controller_2	0x14A	326	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_combine_2	0x14B	327	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_scale_2	0x14C	328	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input7_controller_3	0x14E	330	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_combine_3	0x14F	331	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_scale_3	0x150	332	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input7_count	0x152	334	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_controller	0x154	335	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_combine	0x155	336	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_scale	0x156	338	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input8_controller_1	0x158	340	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_combine_1	0x159	341	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_scale_1	0x15A	342	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input8_controller_2	0x15C	344	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_combine_2	0x15D	345	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_scale_2	0x15E	346	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input8_controller_3	0x160	348	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_combine_3	0x161	349	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_scale_3	0x162	350	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input8_count	0x164	352	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	lfo_vj_phase	0x168	356	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	lfo_vj_period_16C	0x16C	360	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	lfo170	0x170	364	2	1	2	be	s16			heap_types.spec	20
+member	VoiceState	lfo_1_period	0x178	368	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	lfo17C	0x17C	372	2	1	2	be	s16			heap_types.spec	20
+member	VoiceState	variables	0x180	374	2	16	2	be	s16			heap_types.spec	20
 member	ChannelState	volume	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	ChannelState	target	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	ChannelState	delta	0x8	8	4	1	4	be	s32			heap_types.spec	20
@@ -20992,6 +21074,8 @@ member	ObjTreeNode	first	0x16	22	2	1	2	be	u16			heap_types.spec	20
 member	ObjTreeNode	child2	0x18	24	2	1	2	be	u16			heap_types.spec	20
 member	ObjTreeNode	child3	0x1A	26	2	1	2	be	u16			heap_types.spec	20
 member	RoadHeader	count	0x0	0	2	6	2	be	u16			heap_types.spec	20
+member	MacroCommand	word0	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	MacroCommand	word1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -21476,9 +21560,8 @@ member	unk_80043EC0_t	unk_4F8	0x4F8	1048	4	3	4	be	u32			access trace	126
 member	unk_80043EC0_t	unk_508	0x508	1060	4	3	4	be	u32			access trace	126
 member	unk_80043EC0_t	unk_518	0x518	1072	4	1	4	be	u32			access trace	42
 member	unk_80043EC0_t	unk_51C	0x51C	1076	4	1	4	be	u32			access trace	42
-member	unk_8004BEEC_t	unk_0	0x0	0	4	1	4	be	u32			access trace	1449
-member	unk_8004BEEC_t	unk_24	0x24	4	4	1	4	be	u32			access trace	1449
-member	unk_8004BEEC_t	unk_50	0x50	8	4	1	4	be	u32		unk_50_s32:s32	access trace	1530
+member	unk_8004BF10_t	unk_0	0x0	0	4	1	4	be	u32			access trace	1449
+member	unk_8004BF10_t	unk_2C	0x2C	4	4	1	4	be	u32		unk_2C_s32:s32	access trace	1530
 member	unk_800586D0_t	unk_0_	0x0	0	2	1	2	be	s16		unk_1:u8@0,unk_0:u8@1	access trace	35089
 member	unk_800586D0_t	unk_2_	0x2	2	2	1	2	be	s16		unk_3:u8@0,unk_2:u8@1	access trace	35089
 member	unk_800586D0_t	unk_4	0x4	4	1	1	1	be	u8			access trace	35089

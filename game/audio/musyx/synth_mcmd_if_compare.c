@@ -8,17 +8,19 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_if_compare(u32 voice, u32 command, u8 comparison);
+u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison);
 
-u8 pp_synth_mcmd_if_compare(u32 voice, u32 command, u8 comparison)
+u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison)
 {
     {
         s16 left;
         s16 right;
         u8 condition;
-        left = (s16)synth_var_get(voice, (u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8), (u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16));
-        right = (s16)synth_var_get(voice, (u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 24), (u8)pp_ld_u32(command + 4 /*MacroCommand.word1*/));
+        left = (s16)synth_var_get(nat_map_n64(voice), (u8)(command->word0 >> 8), (u8)(command->word0 >> 16));
+        right = (s16)synth_var_get(nat_map_n64(voice), (u8)(command->word0 >> 24), (u8)command->word1);
         switch ((s32)comparison)
             {
                 case 0:
@@ -28,13 +30,13 @@ u8 pp_synth_mcmd_if_compare(u32 voice, u32 command, u8 comparison)
                     condition = (u8)(left < right);
                 break;
             }
-        if ((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 8) & 255)
+        if ((command->word1 >> 8) & 255)
             {
                 condition = (u8)!condition;
             }
         if (condition)
             {
-                pp_st_u32(voice + 4 /*VoiceState.current*/, pp_ld_u32(voice + 0 /*VoiceState.program*/) + ((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 16) & 65535) * 8u);
+                (voice->current04 = voice->command00 + ((command->word1 >> 16) & 65535) * 8u);
             }
         return 0;
     }
@@ -43,7 +45,7 @@ u8 pp_synth_mcmd_if_compare(u32 voice, u32 command, u8 comparison)
 PPRet pp_thunk_synth_mcmd_if_compare(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_if_compare(a[0].v.i, a[1].v.i, (u8)a[2].v.i);
+    r.i = pp_synth_mcmd_if_compare((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i), (u8)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_if_compare = { "synth_mcmd_if_compare", 0x80023DB8u, "iii", 'i', 8, pp_thunk_synth_mcmd_if_compare, 'g' };

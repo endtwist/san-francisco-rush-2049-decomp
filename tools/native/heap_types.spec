@@ -288,9 +288,94 @@ ptrfield seq_t 8 SequenceContext
 #   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
 #   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
 struct VoiceState 416
-  command00                0     ptr
-  current04                4     ptr
+  command00                0     u32
+  current04                4     u32
   saved08                  8     u32
+  saved0C                  12    u32
+  # r1-U5: sources 1..3 of the nine control inputs (synth_input_select appends up to four sources; B1 named source 0)
+  input0_controller_1 200 u8
+  input0_combine_1 201 u8
+  input0_scale_1 202 u16
+  input0_controller_2 204 u8
+  input0_combine_2 205 u8
+  input0_scale_2 206 u16
+  input0_controller_3 208 u8
+  input0_combine_3 209 u8
+  input0_scale_3 210 u16
+  input1_controller_1 218 u8
+  input1_combine_1 219 u8
+  input1_scale_1 220 u16
+  input1_controller_2 222 u8
+  input1_combine_2 223 u8
+  input1_scale_2 224 u16
+  input1_controller_3 226 u8
+  input1_combine_3 227 u8
+  input1_scale_3 228 u16
+  input2_controller_1 236 u8
+  input2_combine_1 237 u8
+  input2_scale_1 238 u16
+  input2_controller_2 240 u8
+  input2_combine_2 241 u8
+  input2_scale_2 242 u16
+  input2_controller_3 244 u8
+  input2_combine_3 245 u8
+  input2_scale_3 246 u16
+  input3_controller_1 254 u8
+  input3_combine_1 255 u8
+  input3_scale_1 256 u16
+  input3_controller_2 258 u8
+  input3_combine_2 259 u8
+  input3_scale_2 260 u16
+  input3_controller_3 262 u8
+  input3_combine_3 263 u8
+  input3_scale_3 264 u16
+  input4_controller_1 272 u8
+  input4_combine_1 273 u8
+  input4_scale_1 274 u16
+  input4_controller_2 276 u8
+  input4_combine_2 277 u8
+  input4_scale_2 278 u16
+  input4_controller_3 280 u8
+  input4_combine_3 281 u8
+  input4_scale_3 282 u16
+  input5_controller_1 290 u8
+  input5_combine_1 291 u8
+  input5_scale_1 292 u16
+  input5_controller_2 294 u8
+  input5_combine_2 295 u8
+  input5_scale_2 296 u16
+  input5_controller_3 298 u8
+  input5_combine_3 299 u8
+  input5_scale_3 300 u16
+  input6_controller_1 308 u8
+  input6_combine_1 309 u8
+  input6_scale_1 310 u16
+  input6_controller_2 312 u8
+  input6_combine_2 313 u8
+  input6_scale_2 314 u16
+  input6_controller_3 316 u8
+  input6_combine_3 317 u8
+  input6_scale_3 318 u16
+  input7_controller_1 326 u8
+  input7_combine_1 327 u8
+  input7_scale_1 328 u16
+  input7_controller_2 330 u8
+  input7_combine_2 331 u8
+  input7_scale_2 332 u16
+  input7_controller_3 334 u8
+  input7_combine_3 335 u8
+  input7_scale_3 336 u16
+  input8_controller_1 344 u8
+  input8_combine_1 345 u8
+  input8_scale_1 346 u16
+  input8_controller_2 348 u8
+  input8_combine_2 349 u8
+  input8_scale_2 350 u16
+  input8_controller_3 352 u8
+  input8_combine_3 353 u8
+  input8_scale_3 354 u16
+  originalVolume34         52    u32
+  panDelta3C               60    u32
   next_identifier          16    u32
   parent_identifier        20    u32
   entry18                  24    ptr VidNode
@@ -305,8 +390,7 @@ struct VoiceState 416
   panning38                56    u32
   words40                  64    u32[2]
   pitch5C                  92    u32
-  pitch_step_reload_48_    72    u8
-  status49                 73    u8
+  sweepNumber48            72    u8[2]
   channel        74  u8
   set            75  u8
   external4C               76    u8
@@ -327,7 +411,7 @@ struct VoiceState 416
   vibrato_value            116   u32
   vibrato_depth_keys       120   u8
   vibrato_depth_cents      121   u8
-  pitch_step_delta         124   u32
+  sweepAddition7C          124   u32[2]
   volume_target            136   u32
   glide                    140   u32
   stored90                 144   u32
@@ -340,7 +424,7 @@ struct VoiceState 416
   wait_clock               164   u32
   pan_ramp_time            168   u32
   pan_target               172   u32
-  pitch_step_count         176   u8
+  sweepCountB0             176   u8[2]
   volume_ramp_time         180   u32
   pitch_bend               184   u16
   allocationBA             186   u16
@@ -998,8 +1082,6 @@ ptrglobal viewport_ptr ViewRecord
 # ---- U2-types-model, part 2: the pointee of the global pointer words typed from the trace.
 # Each line is a ptrfield (a member of a state struct that types.h declared u32) or a ptrglobal (a global pointer word, a root of kind ptr). The
 # pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
-ptrfield hw_t 652 heap_8010FC80_3328   # hw.voice_slots 0x80038294: 16934276/16934276 of the observed bases in heap_8010FC80_3328 (trace)
-ptrfield hw_t 656 heap_8010FC80_3328   # hw.voice_block 0x80038298: 1056/1056 of the observed bases in heap_8010FC80_3328 (trace)
 ptrfield hw_t 712 heap_8010FC80_7744   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases in heap_8010FC80_7744 (trace)
 ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the observed bases in heap_8010FC80_1920 (trace)
 ptrglobal unk_80038350 heap_8010FC80_6144   # 0x80038350: 1122/1122 of the observed bases in heap_8010FC80_6144 (trace)
@@ -1118,3 +1200,12 @@ struct RoadHeader 16
 ptrfield unk_801526D8_t 4 RoadHeader
 #   0x80150F38 movcoll_bodies: the moving-collision body table, 64-byte entries in one 832-byte heap block (ai_moving_body_slow_factor.c, object_box_car_collide.c)
 ptrglobal movcoll_bodies heap_800B2DF8_832
+# ---- lane r1-U5-pointers-audio-core
+#   a SoundMacro command: two big-endian words (the loader's words, as host u32 here). The per-opcode views (which bytes mean what) are
+#   bit lanes of the two words, written out in each synth_mcmd_* function; the stream is an array of these 8-byte commands
+#   (VoiceState.current04 walks it).
+struct MacroCommand 8
+  word0 0 u32
+  word1 4 u32
+#   semitone ratio table of synth_mcmd_set_pitch: 13 u16 entries (0x8002D460 .. 0x8002D47A), table[i] ~ 4096 * 2^(i / 12), read from the game's data
+array synth_pitch_ratio 0x8002D460 u16 13

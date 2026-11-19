@@ -8,24 +8,35 @@
  * ROM: 0x800D54BC (36 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_view.h"
+#include "native/nat_audio_types.h"
 
-void pp_snd_layer_state_init(u32 arg0);
+void pp_snd_layer_state_init(SndLayerState *state);
 
-void pp_snd_layer_state_init(u32 arg0)
+/* snd_layer_state_init @ 0x800D54BC: no layer yet (-1), every value unset (-2.0) */
+void pp_snd_layer_state_init(SndLayerState *state)
 {
-    {
-        pp_st_s32(arg0 + 0 * 1u, -1);
-        pp_st_f32(arg0 + 4 * 1u, -2.0f);
-        pp_st_f32(arg0 + 8 * 1u, -2.0f);
-        pp_st_f32(arg0 + 12 * 1u, -2.0f);
-        pp_st_f32(arg0 + 16 * 1u, -2.0f);
-    }
+    state->layer = -1;
+    state->value[0] = -2.0f;
+    state->value[1] = -2.0f;
+    state->value[2] = -2.0f;
+    state->value[3] = -2.0f;
 }
 
 PPRet pp_thunk_snd_layer_state_init(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_layer_state_init(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    SndLayerState state;
+    u32 w[5];
+    nat_u32_in(w, a[0].v.i, 5);
+    memcpy(&state.layer, &w[0], 4);
+    memcpy(state.value, &w[1], 16);
+    pp_snd_layer_state_init(&state);
+    memcpy(&w[0], &state.layer, 4);
+    memcpy(&w[1], state.value, 16);
+    nat_u32_out(w, a[0].v.i, 5);
     return r;
 }
 const PPPortInfo pp_info_snd_layer_state_init = { "snd_layer_state_init", 0x800D54BCu, "i", 'v', 32, pp_thunk_snd_layer_state_init, 'g' };

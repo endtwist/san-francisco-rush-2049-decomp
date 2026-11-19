@@ -7,16 +7,18 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_add_priority(u32 state, u32 command);
+u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_add_priority(u32 state, u32 command)
+u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command)
 {
     {
         s32 delta;
         s32 value;
-        delta = (s16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16);
-        value = (s16)(pp_ld_u8(state + 46 /*MacroState.field2E*/) + delta);
+        delta = (s16)(command->word0 >> 16);
+        value = (s16)(state->channel2E + delta);
         if (value < 0)
             {
                 value = 0;
@@ -25,7 +27,7 @@ u8 pp_synth_mcmd_add_priority(u32 state, u32 command)
             {
                 value = (s16)(value > 255 ? 255 : value);
             }
-        voiceSetPriority(state, (u8)value);
+        voiceSetPriority(nat_map_n64(state), (u8)value);
         return 0;
     }
 }
@@ -33,7 +35,7 @@ u8 pp_synth_mcmd_add_priority(u32 state, u32 command)
 PPRet pp_thunk_synth_mcmd_add_priority(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_add_priority(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_add_priority((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_add_priority = { "synth_mcmd_add_priority", 0x80022514u, "ii", 'i', 8, pp_thunk_synth_mcmd_add_priority, 'g' };
