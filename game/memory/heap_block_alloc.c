@@ -11,72 +11,64 @@
  * ROM: 0x80097384 (228 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
+#include "rom_calls.h"
+#undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
+#undef heap_block_find
+#undef heap_block_alloc
+#undef heap_alloc_at
+#undef heap_init
 
-u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
+u32 heap_block_alloc(Heap *heap, u32 size, u32 owner, s32 tag);
 
-/* heap_block_alloc @ 0x80097384 */
-u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
+/* a block header at the N64 address `n64` (the payload address minus 32 is the game's address of the header) */
+static Block *block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
 {
-    {
-        u32 b;
-        u32 n;
-        u32 total = 0;
-        u32 largest = 0;
-        u32 bs;
-        size = (size + 31) & (u32)~31;
-        for (b = pp_ld_u32(heap + 8 /*Heap.first*/); b != 0; b = pp_ld_u32(b + 4 /*Block.next*/))
-            {
-                if (pp_ld_s8(b + 20 /*Block.used*/) == 0)
-                    {
-                        bs = pp_ld_u32(b + 12 /*Block.size*/);
-                        total = total + bs;
-                        if (largest < bs)
-                            {
-                                largest = bs;
-                            }
-                        if (bs >= size)
-                            {
-                                break;
-                            }
-                    }
-            }
-        bs = pp_ld_u32(b + 12 /*Block.size*/);
-        if (bs - size >= 64)
-            {
-                n = b + size * 1u + 32 * 1u;
-                pp_st_u32(n + 4 /*Block.next*/, pp_ld_u32(b + 4 /*Block.next*/));
-                if (pp_ld_u32(n + 4 /*Block.next*/) != 0)
-                    {
-                        pp_st_u32(pp_ld_u32(n + 4 /*Block.next*/) + 8 /*Block.prev*/, n);
-                    }
-                else
-                    {
-                        pp_st_u32(heap + 12 /*Heap.last*/, n);
-                    }
-                pp_st_u32(n + 8 /*Block.prev*/, b);
-                pp_st_u32(n + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - size - 32);
-                pp_st_u32(n + 16 /*Block.owner*/, 0);
-                pp_st_s8(n + 20 /*Block.used*/, 0);
-                pp_st_u8(n + 21 /*Block.tag*/, 0);
-                pp_st_u8(n + 22 /*Block.pad16*/ + 0 * 1u, 0);
-                pp_st_u32(n + 0 /*Block.magic*/, 4275878552u);
-                pp_st_u32(b + 4 /*Block.next*/, n);
-                pp_st_u32(b + 12 /*Block.size*/, size);
-            }
-        pp_st_s8(b + 20 /*Block.used*/, 1);
-        pp_st_u32(b + 16 /*Block.owner*/, owner);
-        pp_st_u8(b + 21 /*Block.tag*/, (u8)tag);
-#ifdef PP_TRACE
-        pp_trace_alloc(b + 32);
-#endif
-        return b + 32 * 1u;
+    Block *n = (Block *)nat_obj_new(NAT_SID_Block, n64);
+    n->next = next;
+    n->prev = prev;
+    n->size = size;
+    n->owner = owner;
+    n->used = (s8)used;
+    n->tag = (s8)tag;
+    n->lock = 0;
+    n->magic = NAT_HEAP_MAGIC;
+    return n;
+}
+
+/* heap_block_alloc @ 0x80097384: the first free block of at least `size` bytes (rounded up to 32) is marked used for `owner`
+ * (the N64 address of the handle slot, 0: none) and `tag`; a surplus of 64 bytes or more is split off as a new free block.
+ * Returns the payload address (the block's address + 32). */
+u32 heap_block_alloc(Heap *heap, u32 size, u32 owner, s32 tag)
+{
+    Block *b;
+    size = (size + 31) & ~31u;
+    for (b = heap->first; b != NULL; b = b->next)
+        if (!b->used && b->size >= size)
+            break;
+    if (b == NULL)
+        pp_fault("heap_block_alloc: no free block large enough", size);
+    if (b->size - size >= 64) {
+        Block *n = block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        if (n->next != NULL)
+            n->next->prev = n;
+        else
+            heap->last = n;
+        b->next = n;
+        b->size = size;
     }
+    b->used = 1;
+    b->owner = owner ? nat_map_host(owner) : NULL;
+    b->tag = (s8)tag;
+    return nat_obj_n64(b) + 32;
 }
 
 PPRet pp_thunk_heap_block_alloc(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_heap_block_alloc(a[0].v.i, a[1].v.i, a[2].v.i, (s32)a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = heap_block_alloc(nat_heap_at(a[0].v.i), a[1].v.i, a[2].v.i, (s32)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_heap_block_alloc = { "heap_block_alloc", 0x80097384u, "iiii", 'i', 32, pp_thunk_heap_block_alloc, 'g' };

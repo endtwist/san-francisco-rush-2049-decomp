@@ -178,3 +178,10 @@ mat3_mul_vec3	math/mat3_mul_vec3.c	0x800A61B0	r1-U5	native ptr	PASS	2127 cases (
 vec3_mul_mat3	math/vec3_mul_mat3.c	0x8009E820	r1-U5	native ptr	PASS	1443 cases (58 recorded + perturbed); mutation 8/8 killed
 vec3_mul_mat3_signed	math/vec3_mul_mat3_signed.c	0x8008C544	r1-U5	native ptr	PASS	2001 cases (81 recorded + perturbed); mutation 8/8 killed
 mtx_rot_to_fixed	math/mtx_rot_to_fixed.c	0x8009E8B4	r1-U5	native ptr	PASS	946 cases (43 recorded + perturbed); mutation 7/7 killed
+memmove	libc/memmove.c	0x800A47C0	r1-U5	native ptr	PASS	24 cases (1 recorded + 23 perturbed); libc call: no mutable site
+strstr	libc/strstr.c	0x800A464C	r1-U5	native ptr	PASS	1200 cases (48 recorded + perturbed); mutation 6/7 killed (86%)
+heap_block_find	memory/heap_block_find.c	0x80095EF4	r1-U5	native ptr	PASS	756 cases (24 recorded, perturbed, 136 synthetic seeds x3); mutation 10/12 (83%)
+heap_alloc_at	memory/heap_alloc_at.c	0x800A0FDC	r1-U5	native ptr	PASS	1369 cases (3 recorded, perturbed, 460 synthetic seeds); mutation 11/12 (92%)
+heap_free	memory/heap_free.c	0x80095FD8	r1-U5	native ptr	PASS	245 cases (26 of 29 recorded + perturbed; 3 recorded cases skipped: heap_poison writes bytes of the freed payload that the state model has no member for); mutation 8/8
+heap_block_alloc	memory/heap_block_alloc.c	0x80097384	r1-U5	native ptr	PASS	855 cases (no recorded call: 354 synthetic seeds + variants); mutation 12/12
+heap_init	memory/heap_init.c	0x800E7B44	r1-U5	native ptr	PASS	231 cases (no recorded call: 33 synthetic seeds + variants); mutation 6/7 (86%)
