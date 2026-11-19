@@ -20298,8 +20298,9 @@ member	CarParticle	dpitch	0x44	68	4	1	4	be	f32			heap_types.spec	20
 member	CarParticle	alpha	0x48	72	1	1	1	be	u8			heap_types.spec	20
 member	CarParticle	fade	0x49	73	1	1	1	be	u8			heap_types.spec	20
 member	CarParticle	height	0x4C	76	4	1	4	be	f32			heap_types.spec	20
-member	CarModelBuf	unk_0	0x0	0	4	1	4	be	u32			heap_types.spec	20
-member	CarModelBuf	v	0x140	4	2	8	2	be	u16			heap_types.spec	20
+member	CarModelBuf	palette_lo	0x0	0	2	160	2	be	u16			heap_types.spec	20
+member	CarModelBuf	v	0x140	320	2	8	2	be	u16			heap_types.spec	20
+member	CarModelBuf	palette_hi	0x150	336	2	88	2	be	u16			heap_types.spec	20
 member	CarModelSlot	flag	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	CarModelSlot	flag1	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	CarModelSlot	active	0x10	2	1	1	1	be	u8			heap_types.spec	20

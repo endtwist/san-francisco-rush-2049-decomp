@@ -951,9 +951,12 @@ root car_particles_5 0x80154E34 CarParticle 4 84
 #   share one buffer per car kind when the heap is short. Typed so the slot's word is a pointer; the buffer's own words are the car
 #   model's (no member: no port of this lane reads them).
 struct CarModelBuf 512
-  unk_0 0 u32
+#   (round 3, car_paint_palette_build) the buffer is the car's 256-colour palette: the 160 colours in front of the light texture indices, those, and
+#   the 88 colours behind them, so that all 512 bytes are state (the palette routine copies a whole palette in and out)
+  palette_lo 0 u16[160]
 #   the eight u16 light texture indices at +320 (car_light_tex_select)
   v 320 u16[8]
+  palette_hi 336 u16[88]
 #   The slot table: 24-byte slots, the sessions use indices -3 .. 28 (the car slots 0..5, the front end's, and -1..-3 for the ghost / empty
 #   slots) from 0x8013FE98 (index -3); the state map had only slots 0..11 from 0x8013FEE0, so the writes at -3..-1 and 28 fell in other
 #   blocks. Field names of the state map (arr_8013FEE0[i].flag .active .marker .value .data).

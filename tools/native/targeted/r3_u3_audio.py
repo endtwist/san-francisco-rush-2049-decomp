@@ -735,6 +735,121 @@ def synthFXStart(D):
     return out
 
 
+LOOKUP, SNDFREE, EVFREE, NODEFREE, VOICEACTIVE, SNDPLAY = 0x80091BA8, 0x80091C04, 0x80098874, 0x80095800, 0x800987E8, 0x80092360
+SCHED_FN = 0x800988D8
+
+
+# ---- sound_emitter_schedule(): the event (sound emitter) chain at 0x80149868, the sound node table behind snd_handle_lookup
+def sound_emitter_schedule(D):
+    import random
+    rng = random.Random(7)
+    out = []
+    keys = set()
+    EVB = 0x80330000
+    NODE = 0x80340000
+
+    def seed(evs, clock):
+        """evs: list of dict(stop, start, delay, idx, ids[4], data, func, mode, link, node=(state, msgs, voice) or None, active, play=handle, play_node)"""
+        w = {0x80152748: fb(clock), 0x80149868: EVB if evs else 0}
+        kids = []
+        addrs = [EVB + 0x100 * i for i in range(len(evs))]
+        for i, e in enumerate(evs):
+            a = addrs[i]
+            w[a] = addrs[i + 1] if i + 1 < len(evs) else 0
+            w[a + 12] = (e['stop'] << 8)
+            w[a + 16] = fb(e['start'])
+            w[a + 20] = fb(e['delay'])
+            w[a + 24] = e['idx'] << 24
+            for k in range(4):
+                w[a + 28 + 4 * k] = e['ids'][k] & M32
+            w[a + 44] = e['data'] & M32
+            w[a + 48] = e['func'] & M32
+            w[a + 52] = e['mode'] << 24
+            w[a + 56] = e['link'] & M32
+            if e['node'] is not None:
+                n = NODE + 68 * (i + 1)
+                w[n + 16] = e['node'][0]
+                w[n + 26] = (e['node'][1] << 8)
+                w[n + 60] = e['node'][2]
+        for i, e in enumerate(evs):
+            a = addrs[i]
+            def release():
+                kids.append(kf(SNDFREE, [('i', e['link'] & M32)], 0))
+                kids.append(kf(EVFREE, [('i', a)], 0))
+            if e['stop'] != 0:
+                release()
+                continue
+            if e['link'] == -1:
+                f0 = e['start']
+                f14 = f32(f0 + e['delay'])
+                f12 = f14
+                if clock < f0:
+                    f12 = f32(f14 - 14400.0)
+                if f12 < clock:
+                    release()
+                    continue
+            nn = (NODE + 68 * (i + 1)) if e['node'] is not None else 0
+            kids.append(kf(LOOKUP, [('i', e['link'] & M32)], nn))
+            advance = True
+            if nn:
+                st, msgs, voice = e['node']
+                advance = False
+                if st == 2 and msgs == 0:
+                    kids.append(kf(VOICEACTIVE, [('i', voice)], e['active']))
+                    if e['active'] == 0:
+                        advance = True
+                        kids.append(kf(NODEFREE, [('i', nn)], 0))
+            if advance:
+                idx = e['idx']
+                ids = list(e['ids']) + [e['data'], e['func']]
+                if ids[idx] == -1:
+                    while True:
+                        idx = (idx + 1) & 255
+                        if not (idx < 4 and ids[idx] == -1):
+                            break
+                if idx >= 4:
+                    kids.append(kf(EVFREE, [('i', a)], 0))
+                else:
+                    kids.append(kf(SNDPLAY, [('i', ids[idx] & M32), ('i', e['data'] & M32), ('i', e['func'] & M32), ('i', e['mode'])], e['play']))
+                    kids.append(kf(LOOKUP, [('i', e['play'] & M32)], NODE + 0x2000 + 68 * i))
+        key = (tuple(sorted(w.items())), str([(k['addr'], k['args'], k['ret']) for k in kids]))
+        if key in keys:
+            return
+        keys.add(key)
+        out.append({'args': [], 'words': w, 'kids': kids})
+
+    def E(stop=0, start=10.0, delay=5.0, idx=0, ids=(11, -1, -1, -1), data=1, func=2, mode=3, link=-1, node=None, active=0, play=0x60):
+        return dict(stop=stop, start=start, delay=delay, idx=idx, ids=list(ids), data=data, func=func, mode=mode, link=link, node=node, active=active, play=play)
+    seed([], 1.0)
+    for clock in (0.0, 9.0, 10.0, 12.0, 15.0, 16.0, 100.0, 14399.0):
+        for start, delay in ((10.0, 5.0), (14395.0, 10.0), (14399.0, 5.0), (0.0, 0.0), (5.0, 14400.0)):
+            seed([E(start=start, delay=delay)], clock)
+    for stop in (0, 1, 255):
+        for link in (-1, 5):
+            seed([E(stop=stop, link=link, node=(2, 0, 9) if link != -1 else None)], 12.0)
+    # the sound of the emitter is alive or gone, ended or running: the node state, the pending command count, the voice
+    for st in (0, 1, 2, 3):
+        for msgs in (0, 1):
+            for active in (0, 1):
+                seed([E(link=5, node=(st, msgs, 9), active=active)], 12.0)
+    seed([E(link=5, node=None)], 12.0)
+    # the ids: the next one that is not -1, none left, the index at 4 or 5
+    for idx in range(0, 6):
+        for ids in ((11, 12, 13, 14), (-1, -1, -1, -1), (-1, 12, -1, -1), (-1, -1, 13, -1), (-1, -1, -1, 14), (11, -1, 13, -1), (11, 12, 13, 14)):
+            for data, func in ((1, 2), (-1, -1), (-1, 7)):
+                seed([E(link=5, node=None, idx=idx, ids=ids, data=data, func=func, play=0x70 + idx)], 12.0)
+    # chains of emitters
+    for _ in range(40):
+        n = rng.choice((2, 3, 4))
+        evs = []
+        for k in range(n):
+            evs.append(E(stop=rng.choice((0, 0, 1)), start=rng.choice((10.0, 14395.0)), delay=5.0, idx=rng.choice((0, 1, 2, 3, 4)),
+                         ids=[rng.choice((11, -1)) for _ in range(4)], link=rng.choice((-1, 5, 6)), node=rng.choice((None, (2, 0, 9), (2, 1, 9), (1, 0, 9))),
+                         active=rng.choice((0, 1)), play=0x80 + k))
+        seed(evs, rng.choice((9.0, 12.0, 16.0)))
+    return out
+
+
 SNDSTARTCMD = 0x800D5C90
 CARSFX_FN = 0x800FEA00
 
@@ -932,6 +1047,7 @@ TABLE = {
     'synthStartSound': (STARTSOUND_FN, 'i', synthStartSound),
     'synthFXStart': (FXSTART_FN, 'i', synthFXStart),
     'car_sfx_play_at': (CARSFX_FN, 'i', car_sfx_play_at),
+    'sound_emitter_schedule': (SCHED_FN, 'v', sound_emitter_schedule),
     's3d_fx_params_set': (FXPARAMS, 'v', s3d_fx_params_set),
     's3d_running_emitter_add': (RUNADD, 'v', s3d_running_emitter_add),
     's3d_starting_emitter_add': (STARTADD, 'i', s3d_starting_emitter_add),

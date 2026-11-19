@@ -1,2 +1,6 @@
 function	hash	reason
 s3d_emitter_shutdown	554635360f3dc735	a perturbed `next` word of an emitter becomes 0x80000003: the original writes through it at 0x80000007 (outside RAM objects); native code has no object there
+car_paint_palette_build	367ad64ff23274e9	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it
+car_paint_palette_build	5554125a91ce7534	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it
+car_paint_palette_build	f9aee058b65c2f1d	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it
+car_paint_palette_build	d8b8ea5c53a55fff	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it

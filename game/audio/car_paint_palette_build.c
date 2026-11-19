@@ -17,103 +17,121 @@
  * ROM: 0x800B10D4 (1248 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
-static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);
-static void pp_scene_node_sound_set(s32 id, u32 descriptor);
+_Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
+
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 
+/* a palette as the 256 u16 colours of its buffer, in the order of the file (the record's members follow each other without padding) */
+static u16 *colors_of(CarModelBuf *b)
+{
+    return (u16 *)b;
+}
+
 /* Blends two RGBA5551 colours by ratio / 255 per channel; the result has the alpha bit set. Ratio 0 returns left and 255 or more returns right (ROM 0x800B0EA0). */
-static
-u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
+static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
 {
-    {
-        u32 inverse;
-        u32 red;
-        u32 green;
-        u32 blue;
-        if (ratio == 0)
-            return left;
-        if (ratio >= 255)
-            return right;
-        inverse = 255u - (u32)ratio;
-        red = (u32)(((s32)((left & 63488) * inverse + (right & 63488) * (u32)ratio) >> 8) & 63488);
-        green = (u32)(((s32)((left & 1984) * inverse + (right & 1984) * (u32)ratio) >> 8) & 1984);
-        blue = (u32)(((s32)((left & 62) * inverse + (right & 62) * (u32)ratio) >> 8) & 62);
-        return red | green | blue | 1;
-    }
+    u32 inverse;
+    u32 red;
+    u32 green;
+    u32 blue;
+    if (ratio == 0)
+        return left;
+    if (ratio >= 255)
+        return right;
+    inverse = 255u - (u32)ratio;
+    red = (u32)(((s32)((left & 63488) * inverse + (right & 63488) * (u32)ratio) >> 8) & 63488);
+    green = (u32)(((s32)((left & 1984) * inverse + (right & 1984) * (u32)ratio) >> 8) & 1984);
+    blue = (u32)(((s32)((left & 62) * inverse + (right & 62) * (u32)ratio) >> 8) & 62);
+    return red | green | blue | 1;
 }
 
-/* Stores a palette descriptor in the palette word of scene node `id` (ROM 0x800B0F60). */
-static
-void pp_scene_node_sound_set(s32 id, u32 descriptor)
+/* the grey ramp of a colour: the red channel (as the game reads it, 7 bits) brightened by 25% and clamped, set in all three channels */
+static u16 grey_of(u16 color)
 {
-    {
-        pp_st_u32(0x8012E700u + (u32)id * 68u + 56 /*Model68.palette*/, descriptor);
-    }
+    s32 value = pp_f2i_s32((f32)(((color >> 11) & 127) << 3) * 1.25f);
+    if (value > 255)
+        value = 255;
+    return (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1);
 }
 
+/* The byte 0x8013FE90[index] of the original: the model holds eight of them (arr_8013FE90); the slots above run into the first slot record of
+ * car_model_slots (0x8013FE98), whose first two bytes are its members flag and flag1. A byte further on has no member (nothing reads it). */
+static void ready_flag_set(s32 index)
+{
+    if (index >= 0 && index < 8)
+        arr_8013FE90[index] = 1;
+    else if (index == 8)
+        car_model_slots[0].flag = 1;
+    else if (index == 9)
+        car_model_slots[0].flag1 = 1;
+    else if (index < 0)
+        pp_fault("car_paint_palette_build: slot index below the table", (u32)index);
+}
+
+/* car_paint_palette_build @ 0x800B10D4. The temporary buffer is a heap block (an address from heap_alloc) that the model holds as a
+ * CarModelBuf record; the palette the file holds is copied into it by the registry call of memcpy (its recorded effect is the palette),
+ * the colours are changed here, and the result is written into the slot's palette record. The two copies and the allocation stay registry
+ * calls: the heap and the memory routines are not converted yet. */
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
 {
-    PP_FRAME(_fp, 80);
-    {
-        u32 colors;
-        u32 cursor;
-        s32 i;
-        s32 ratio;
-        s32 value;
-        u32 first_color;
-        u32 second_color;
-        u32 third_color;
-        u32 descriptor;
-        pp_st_u8(0x8013FE90u + (u32)index * 1u, 1);
-        colors = heap_alloc(0, 512);
-        rom_sprintf(_fp + 0, 0x80123498u, palette + 1);
-        rom_memcpy(colors, pp_ld_u32(pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp_ai((u32)(s8)(LD(g_lang) - 1)), pp_ai(1)) + 20 /*Resource24.data*/), 512);
-        if (first == 0)
-            {
-                for (i = 1; i < 32; i++)
-                    {
-                        u32 p = colors + (u32)i * 2u;
-                        value = pp_f2i_s32((f32)(((pp_ld_u16(colors + (u32)i * 2u) >> 11) & 127) << 3) * 1.25f);
-                        if (value > 255)
-                            value = 255;
-                        pp_st_u16(colors + (u32)i * 2u, (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1));
-                    }
-            }
-        else
-            if (second == 0)
-                {
-                    for (i = 33; i < 64; i++)
-                        {
-                            u32 p = colors + (u32)i * 2u;
-                            value = pp_f2i_s32((f32)(((pp_ld_u16(colors + (u32)i * 2u) >> 11) & 127) << 3) * 1.25f);
-                            if (value > 255)
-                                value = 255;
-                            pp_st_u16(colors + (u32)i * 2u, (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1));
-                        }
-                }
-        first_color = pp_ld_u32(0x8013F300u + first * 4u);
-        second_color = pp_ld_u32(0x8013F300u + second * 4u);
-        third_color = pp_ld_u32(0x8013F300u + third * 4u);
-        pp_st_u16(colors + 32 * 2u, (u16)first_color);
-        for (ratio = 0, cursor = colors + 33 * 2u; ratio < 248; ratio = ratio + 8)
-            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_rgba5551_lerp(ratio, first_color, 1));
-        pp_st_u16(colors + 64 * 2u, (u16)second_color);
-        for (ratio = 0, cursor = colors + 65 * 2u; ratio < 248; ratio = ratio + 8)
-            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_rgba5551_lerp(ratio, second_color, 1));
-        pp_st_u16(colors + 96 * 2u, (u16)third_color);
-        for (ratio = 0, cursor = colors + 97 * 2u; ratio < 240; ratio = ratio + 8)
-            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_rgba5551_lerp(ratio, third_color, 1));
-        descriptor = 0x8013FEE0u + (u32)index * 24u;
-        rom_memcpy(pp_ld_u32(descriptor + 20 /*Resource24.data*/), colors, 512);
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        heap_free(colors, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
-        pp_scene_node_sound_set(pp_ld_s16(0x80139320u + (u32)index * 64u + 0 /*Handles64.root*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
-        pp_scene_node_sound_set(pp_ld_s16(0x80139320u + (u32)index * 64u + 16 /*Handles64.secondary*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
+    u32 colors_addr;
+    CarModelBuf *colors_buf;
+    u16 *colors;
+    CarModelSlot *slot;
+    CarModelBuf *dest;
+    u32 entry;
+    u32 data_addr;
+    u32 cursor;
+    s32 i;
+    s32 ratio;
+    u32 first_color;
+    u32 second_color;
+    u32 third_color;
+    u32 descriptor;
+    ready_flag_set(index);
+    colors_addr = (u32)heap_alloc(0, 512);
+    colors_buf = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, colors_addr);
+    colors = colors_of(colors_buf);
+    rom_sprintf(NAT_FRAME_ADDR(80, 0), 0x80123498u, palette + 1);
+    entry = pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(NAT_FRAME_ADDR(80, 0)), pp_ai(NAT_FRAME_ADDR(80, 32)), pp_ai(0), pp_ai((u32)(s8)(lang.unk_0_0 - 1)), pp_ai(1));
+    data_addr = nat_peek_u32(entry + 20 /*Resource24.data*/);
+    rom_memcpy(colors_addr, data_addr, 512);
+    if (first == 0) {
+        for (i = 1; i < 32; i++)
+            colors[i] = grey_of(colors[i]);
+    } else if (second == 0) {
+        for (i = 33; i < 64; i++)
+            colors[i] = grey_of(colors[i]);
     }
+    first_color = NAT_AT(arr_8013F300, first);
+    second_color = NAT_AT(arr_8013F300, second);
+    third_color = NAT_AT(arr_8013F300, third);
+    colors[32] = (u16)first_color;
+    for (ratio = 0, cursor = 33; ratio < 248; ratio = ratio + 8)
+        colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, first_color, 1);
+    colors[64] = (u16)second_color;
+    for (ratio = 0, cursor = 65; ratio < 248; ratio = ratio + 8)
+        colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, second_color, 1);
+    colors[96] = (u16)third_color;
+    for (ratio = 0, cursor = 97; ratio < 240; ratio = ratio + 8)
+        colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, third_color, 1);
+    slot = &NAT_AT(car_model_slots, index + 3);          /* the table starts at slot -3 */
+    descriptor = nat_map_n64(slot);
+    /* the palette is copied over the slot's data: the registry call replays the original's effect, the copy after it is the native one */
+    dest = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, nat_map_n64(slot->data));
+    rom_memcpy(nat_map_n64(slot->data), colors_addr, 512);
+    memcpy(colors_of(dest), colors, 512);
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    heap_free(colors_addr, 0);
+    rom_osSendMesg(0x80152770u, 0, 0);
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).id_0[0]).sound = (s32)descriptor;
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).body_10).sound = (s32)descriptor;
 }
 
 PPRet pp_thunk_car_paint_palette_build(const PPArg *a)

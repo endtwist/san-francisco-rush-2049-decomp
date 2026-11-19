@@ -22927,10 +22927,11 @@ struct CarParticle {
     f32 height;  /* N64 +0x4C */
 };
 
-/* CarModelBuf: 20 bytes native, 512 bytes N64 */
+/* CarModelBuf: 512 bytes native, 512 bytes N64 */
 struct CarModelBuf {
-    u32 unk_0;  /* N64 +0x0 */
+    u16 palette_lo[160];  /* N64 +0x0 */
     u16 v[8];  /* N64 +0x140 */
+    u16 palette_hi[88];  /* N64 +0x150 */
 };
 
 /* CarModelSlot: 16 bytes native, 24 bytes N64 */
