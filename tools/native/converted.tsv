@@ -677,3 +677,13 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+list_remove	memory/list_remove.c	0x8009211C	r2-U2-types-model	types.h	PASS	1264 cases
+pool_linked_list_init	memory/pool_linked_list_init.c	0x800B04D0	r2-U2-types-model	types.h	PASS	157 cases
+pool_header_init	memory/pool_header_init.c	0x800B0550	r2-U2-types-model	types.h	PASS	39 cases
+heap_compact	memory/heap_compact.c	0x800A51E0	r2-U2-types-model	types.h	PASS	360 cases
+res_chunks_init	memory/res_chunks_init.c	0x80096C28	r2-U2-types-model	types.h	PASS	25 cases
+res_chunks_rebase	memory/res_chunks_rebase.c	0x80096BBC	r2-U2-types-model	types.h	PASS	136 cases
+lookup_with_output	memory/lookup_with_output.c	0x80096B5C	r2-U2-types-model	types.h	PASS	21 cases
+poly_pool_reset	memory/poly_pool_reset.c	0x800B0580	r2-U2-types-model	types.h	PASS	41 cases
+guLookAtF	runtime/shims/gen/guLookAtF.c	0x80008EB0	r2-U2-types-model	types.h	PASS	80 cases
+menu_input_sound_play_two_way	memory/menu_input_sound_play_two_way.c	0x800FEC60	r2-U2-types-model	types.h	PASS	35 cases
