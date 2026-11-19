@@ -1052,11 +1052,13 @@ struct ProfileRef 4
   slot 0 ptr ProfileSlot
 #   Controller Pak note pool (game/save/pak_system_init.c, pak_port_dirty_refresh.c, pak_note_link.c): 64 note handles of 4 bytes (a pointer to the
 #   note record) at 0x80144C60 and 64 note records of 76 bytes at 0x80144DC0. A list links handles (indirect list: the handle's first word
-#   points at the record, whose first two words are the next and previous handles). The port of a note is byte +16, its file entry byte +17,
+#   points at the record, whose first two words are the next and previous handles; word +8 is the completion callback, a code address called
+#   through the registry: pak_notes_close_all). The port of a note is byte +16, its file entry byte +17,
 #   the enabled flag word +72. Lists: the free list at 0x801460E0 and the four port lists at 0x80144D60 (16 bytes each), same header.
 struct PakNote 76
   next    0  ptr PakNoteHandle
   prev    4  ptr PakNoteHandle
+  func    8  u32
   port    16 u8
   file    17 u8
   image   36 u32
@@ -1076,6 +1078,9 @@ extend pak_801460E0
   count    4 s32
   head     8 ptr PakNoteHandle
   tail     12 ptr PakNoteHandle
+#   the word at +8 of the VIDEO options record block 0x8011AD60 (video_options_exit clears it)
+extend unk_8011AD60
+  unk_8 8 s32
 #   the 41 option bytes at 0x80146108 (options_defaults_init fills all of them): the bytes no session touched (byte 17 is the global unk_80146119)
 #   the count word of the active voice entity list (+4): voice_play_3d inserts into it with list_insert_before's counting (r2-B2)
 extend voice_entity_active_list

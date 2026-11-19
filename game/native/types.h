@@ -23021,10 +23021,11 @@ struct ProfileRef {
     ProfileSlot *slot;  /* N64 +0x0 */
 };
 
-/* PakNote: 32 bytes native, 76 bytes N64 */
+/* PakNote: 40 bytes native, 76 bytes N64 */
 struct PakNote {
     PakNoteHandle *next;  /* N64 +0x0 */
     PakNoteHandle *prev;  /* N64 +0x4 */
+    u32 func;  /* N64 +0x8 */
     u8 port;  /* N64 +0x10 */
     u8 file;  /* N64 +0x11 */
     u32 image;  /* N64 +0x24 */
@@ -219363,7 +219364,6 @@ extern unk_80144D62_t unk_80144D62;
 extern f32 arr_80144DA4[1];
 extern f32 best_lap[6];
 extern PakNote pak_notes[64];
-extern u32 unk_8014607C;
 extern u32 unk_80146080;
 extern u8 unk_80146086;
 extern u8 unk_80146087;

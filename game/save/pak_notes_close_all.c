@@ -7,47 +7,44 @@
  * list and puts it on the free list at 0x801460E0.
  *
  * ROM: 0x800A3640 (204 bytes)
+ * Native: the port lists are pak_note_lists[] and the free list pak_801460E0, a handle is a PakNoteHandle and its object a PakNote (the callback is its code
+ * address `func`, called through the registry: ghost_entries_drop; the image is the member `enabled`, the N64 address of a heap payload). The callees take
+ * N64 addresses (nat_map_n64). A port outside the four lists is a fault (NAT_AT); the next handle is read before the callback runs, as the original did.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_pak_notes_close_all(s32 index);
 
 void pp_pak_notes_close_all(s32 index)
 {
-    {
-        u32 handle;
-        u32 next;
-        u32 object;
-        u32 allocation;
-        handle = LD(pak_note_lists, index, head);
-        while (handle != 0)
-            {
-                object = pp_ld_u32(handle + 0 /*Handle.object*/);
-                next = pp_ld_u32(object + 0 /*Object.next*/);
-                if (pp_ld_u32(object + 8 /*Object.func*/) != 0)
-                    {
-                        pp_call_v(pp_ld_u32(object + 8 /*Object.func*/), "i", "indirect", 1, pp_ai(handle));
-                    }
-                allocation = pp_ld_u32(object + 72 /*Object.allocation*/);
-                if (allocation != 0)
-                    {
-                        rom_osRecvMesg(0x80152770u, 0, 1);
-                        heap_free(allocation, 0);
-                        rom_osSendMesg(0x80152770u, 0, 0);
-                        pp_st_u32(object + 72 /*Object.allocation*/, 0);
-                    }
-                list_remove(0x80144D60u + pp_ld_u8(pp_ld_u32(handle + 0 /*Handle.object*/) + 16 /*Object.list*/) * 16u, handle);
-                list_insert_before(0x801460E0u, handle, pp_ld_u32(0x801460E0u + 8 /*List.head*/));
-                handle = next;
-            }
+    PakNoteHandle *handle = NAT_AT(pak_note_lists, index).head;
+
+    while (handle != NULL) {
+        PakNote *object = handle->note;
+        PakNoteHandle *next = object->next;
+
+        if (object->func != 0) {
+            pp_call_v(object->func, "i", "indirect", 1, pp_ai(nat_map_n64(handle)));
+        }
+        if (object->enabled != 0) {
+            rom_osRecvMesg(0x80152770u, 0, 1);
+            heap_free((u32)object->enabled, 0);
+            rom_osSendMesg(0x80152770u, 0, 0);
+            object->enabled = 0;
+        }
+        list_remove(nat_map_n64(&NAT_AT(pak_note_lists, handle->note->port)), nat_map_n64(handle));
+        list_insert_before(nat_map_n64(&pak_801460E0), nat_map_n64(handle), nat_map_n64(pak_801460E0.head));
+        handle = next;
     }
 }
 
 PPRet pp_thunk_pak_notes_close_all(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     pp_pak_notes_close_all((s32)a[0].v.i);
     return r;
 }

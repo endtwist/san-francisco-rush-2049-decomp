@@ -9,6 +9,7 @@
  * Native: the block is a `const u8 *` into a contiguous window of `size` bytes at its N64 address (native/nat_buf.h, built by the thunk). The divisor of case 5 is the byte itself, whose low three bits are 5, so it is never 0.
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat_buf.h"
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
