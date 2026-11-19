@@ -1254,3 +1254,40 @@ struct LapColor 4
 root laptime_color 0x80116188 LapColor 4 fixed
 #   the spin angle of the HUD icons (hud_icons_task advances it by hud_icons.spin_rate * tick_dt)
 global hud_icon_angle 0x80116178 f32
+#   Controller Pak file entries, byte +134 of an entry (+128 + 6): the busy flag pak_note_load sets for a partial read and pak_note_image_free clears
+extend paks
+  file_busy 134 s8[16:40]
+#   ghost records (game/save/ghost_record_insert.c): the table at the ghost state's slot_table is 40 pointers (rows of three slots; row =
+#   (mode ? 6 : 0) + player) to 44-byte records; a record's handle word points at a heap handle slot whose first word is the payload address of
+#   the ghost block, an 88-byte header followed by the payload. The raw_ members hold bytes of the on-disk header and record no code reads here
+#   (the callees copy them whole).
+struct GhostHeader 88
+  raw_0  0  u8[6]
+  player 6  s8
+  mode   7  u8
+  raw_8  8  u8[14]
+  name   22 u8[13]
+  raw_35 35 u8[5]
+  ident  40 u8[8]
+  raw_48 48 u8[8]
+  score  56 f32
+  bytes  60 u32
+  raw_64 64 u8[12]
+  offset 76 u32
+  head   80 u32
+  tail   84 u32
+struct GhostHandle 4
+  header 0 ptr GhostHeader
+struct GhostRecord 44
+  raw_0  0  u8[8]
+  player 8  s8
+  mode   9  u8
+  name   10 u8[13]
+  raw_23 23 u8
+  ident  24 u8[8]
+  score  32 f32
+  raw_36 36 u8[4]
+  handle 40 ptr GhostHandle
+struct GhostSlotTable 160
+  recs 0 ptr[40] GhostRecord
+ptrfield ghost_8012E6F8_t 0 GhostSlotTable   # replaces the trace's heap_800CDEEC_160: the table is 40 record pointers

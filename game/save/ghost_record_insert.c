@@ -2,9 +2,9 @@
  * ghost_record_insert — inserts a ghost record into the ghost table.
  *
  * `entry` is an 88-byte ghost header and `payload` the ghost data that
- * follows it (header.bytes long). The row of the table at 0x8012E6F8 is
- * chosen from the header's player and mode (a single row when the s8 at
- * 0x80156994 is 0). The row has u8 0x8013FECA slots of 44-byte records.
+ * follows it (header.bytes long). The row of the table at the ghost state's
+ * slot_table is chosen from the header's player and mode (a single row when the s8
+ * unk_80156994 is 0). The row has u8 unk_8013FECA slots of 44-byte records.
  * Scanning from slot 0, it finds the first slot holding a record of the same
  * player and mode whose score is not above the entry's; the entry goes into
  * the slot before it, and nothing is stored if that is before slot 0.
@@ -16,78 +16,126 @@
  * message queue at 0x80152770; it has no ROM address of its own.
  *
  * ROM: 0x800CB748 (600 bytes)
+ * Native: the table is slot_table->recs[] (row * 3 + slot, 40 pointers to GhostRecord), a record's handle is a GhostHandle whose header is the
+ * GhostHeader of the block; the heap handle table is not modelled, so the handle slot heap_handle_alloc returns is made an object
+ * (nat_obj_at) where the record takes it. `entry` and `payload` are windows of the ghost file bytes (native/nat_buf.h, big-endian on-disk
+ * format; the thunk builds them) and the callees that copy them (memmove, memcpy, heap_free, heap_handle_alloc) still take N64 addresses:
+ * the copy of the payload goes to the address after the 88-byte header of the block (the payload has no members). A slot index outside the 40
+ * records, or a record without a block where the scan reads one, is a fault (NAT_AT / header_of); the original read low memory.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bits.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
-void pp_ghost_record_insert(u32 entry, u32 payload);
-static void pp_release_handle(u32 address);
+void pp_ghost_record_insert(const u8 *entry, const u8 *payload);
+static void pp_release_handle(GhostHandle *handle);
 
-void pp_ghost_record_insert(u32 entry, u32 payload)
+/* the file's header fields, as the game reads them (big-endian) */
+static inline u32 be32(const u8 *p) { return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3]; }
+
+/* the header block of a record's handle (the original read its first word and then the header: a missing one is a fault) */
+static GhostHeader *header_of(GhostHandle *handle)
 {
-    {
-        s32 i;
-        u32 h;
-        s32 j;
-        s32 k;
-        u32 row;
-        if (pp_ld_s8(0x80156994u) == 0)
-            {
-                row = LD(g_ghost.slot_table);
-            }
-        else
-            {
-                row = LD(g_ghost.slot_table) + (u32)(((pp_ld_u8(entry + 7 /*Header88.mode*/) ? 6 : 0) + pp_ld_s8(entry + 6 /*Header88.player*/)) * 3) * 4u;
-            }
-        for (i = 0; i < pp_ld_u8(0x8013FECAu); i++)
-            {
-                h = pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/);
-                if (h != 0 && pp_ld_s8(entry + 6 /*Header88.player*/) == pp_ld_s8(pp_ld_u32(h) + 6 /*Header88.player*/) && pp_ld_u8(entry + 7 /*Header88.mode*/) == pp_ld_u8(pp_ld_u32(h) + 7 /*Header88.mode*/) && !(pp_ld_f32(entry + 56 /*Header88.score*/) < pp_ld_f32(pp_ld_u32(h) + 56 /*Header88.score*/)))
-                    {
-                        break;
-                    }
-            }
-        i--;
-        if (i >= 0)
-            {
-                if (pp_ld_u32(pp_ld_u32(row + 0 * 4u) + 40 /*Record44.handle*/) != 0)
-                    {
-                        pp_release_handle(pp_ld_u32(pp_ld_u32(row + 0 * 4u) + 40 /*Record44.handle*/));
-                    }
-                if (i > 0)
-                    {
-                        rom_memmove(pp_ld_u32(row + 0 * 4u), pp_ld_u32(row + 1 * 4u), (u32)i * 44u);
-                    }
-                pp_st_s8(pp_ld_u32(row + (u32)i * 4u) + 8 /*Record44.player*/, pp_ld_s8(entry + 6 /*Header88.player*/));
-                pp_st_u8(pp_ld_u32(row + (u32)i * 4u) + 9 /*Record44.mode*/, pp_ld_u8(entry + 7 /*Header88.mode*/));
-                rom_memcpy(pp_ld_u32(row + (u32)i * 4u) + 10 /*Record44.name*/, entry + 22 /*Header88.name*/, 13);
-                rom_memcpy(pp_ld_u32(row + (u32)i * 4u) + 24 /*Record44.ident*/, entry + 40 /*Header88.ident*/, 8);
-                pp_st_f32(pp_ld_u32(row + (u32)i * 4u) + 32 /*Record44.score*/, pp_ld_f32(entry + 56 /*Header88.score*/));
-                pp_st_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/, heap_handle_alloc(0, (s32)(pp_ld_u32(entry + 60 /*Header88.bytes*/) + 88u)));
-                rom_memcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)), entry, 88u);
-                rom_memcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 88u * 1u, payload, pp_ld_u32(entry + 60 /*Header88.bytes*/));
-                pp_st_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 76 /*Header88.offset*/, 0);
-                pp_st_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 84 /*Header88.tail*/, 0);
-                pp_st_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 80 /*Header88.head*/, pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 84 /*Header88.tail*/));
-            }
+    if (handle == NULL || handle->header == NULL) {
+        pp_fault("ghost record without a block", 0);
     }
+    return handle->header;
+}
+
+/* the record of slot `index` of the table (the original dereferenced the pointer: a missing record is a fault) */
+static GhostRecord *record_at(s32 index)
+{
+    GhostRecord *record = NAT_AT(ghost_8012E6F8.slot_table->recs, index);
+
+    if (record == NULL) {
+        pp_fault("ghost slot without a record", 0);
+    }
+    return record;
+}
+
+void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
+{
+    s8 player = (s8)entry[6];
+    u8 mode = entry[7];
+    f32 score = nat_bits_f32(be32(entry + 56));
+    u32 bytes = be32(entry + 60);
+    s32 i;
+    s32 first;
+    GhostRecord *record;
+    GhostHeader *block;
+    u32 handle_addr;
+
+    if (unk_80156994 == 0) {
+        first = 0;
+    } else {
+        first = ((mode ? 6 : 0) + player) * 3;
+    }
+    for (i = 0; i < (u8)unk_8013FECA; i++) {
+        GhostHandle *h = record_at(first + i)->handle;
+
+        if (h != NULL && player == header_of(h)->player && mode == header_of(h)->mode && !(score < header_of(h)->score)) {
+            break;
+        }
+    }
+    i--;
+    if (i < 0) {
+        return;
+    }
+    if (record_at(first)->handle != NULL) {
+        pp_release_handle(record_at(first)->handle);
+    }
+    if (i > 0) {
+        rom_memmove(nat_map_n64(record_at(first)), nat_map_n64(record_at(first + 1)), (u32)i * 44u);
+    }
+    record = record_at(first + i);
+    record->player = player;
+    record->mode = mode;
+    rom_memcpy(nat_map_n64(record->name), nat_map_n64(entry + 22), 13);
+    rom_memcpy(nat_map_n64(record->ident), nat_map_n64(entry + 40), 8);
+    record->score = score;
+    handle_addr = (u32)heap_handle_alloc(0, (s32)(bytes + 88u));
+    record->handle = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, handle_addr);
+    block = header_of(record->handle);
+    rom_memcpy(nat_map_n64(block), nat_map_n64(entry), 88u);
+    rom_memcpy(nat_map_n64(block) + 88u, nat_map_n64(payload), bytes);
+    block->offset = 0;
+    block->tail = 0;
+    block->head = block->tail;
 }
 
 PPRet pp_thunk_ghost_record_insert(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ghost_record_insert(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatWin we, wp;
+    const u8 *entry = nat_win_open(&we, a[0].v.i, 88);
+    u32 bytes = be32(entry + 60);
+    const u8 *payload = nat_win_open(&wp, a[1].v.i, bytes > 0x10000u ? 0x10000u : (bytes ? bytes : 4u));
+
+    u32 table = nat_peek_u32(0x8012E6F8u);
+
+    /* the harness state keeps the table pointer (a root member) as a plain word: make the table an object, its records follow */
+    if (table) {
+        ghost_8012E6F8.slot_table = (GhostSlotTable *)nat_obj_at(NAT_SID_GhostSlotTable, table);
+    }
+    nat_win_map(&we);
+    nat_win_map(&wp);
+    pp_ghost_record_insert(entry, payload);
+    nat_win_unmap(&wp);
+    nat_win_unmap(&we);
+    nat_win_close(&wp);
+    nat_win_close(&we);
     return r;
 }
 const PPPortInfo pp_info_ghost_record_insert = { "ghost_record_insert", 0x800CB748u, "ii", 'v', 32, pp_thunk_ghost_record_insert, 'g' };
 
 static
-void pp_release_handle(u32 address)
+void pp_release_handle(GhostHandle *handle)
 {
-    {
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        heap_free(address, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
-    }
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    heap_free(nat_map_n64(handle), 0);
+    rom_osSendMesg(0x80152770u, 0, 0);
 }
