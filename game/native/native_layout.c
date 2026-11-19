@@ -14530,58 +14530,58 @@ _Static_assert(sizeof(arr_8012E690_t) == 12, "arr_8012E690_t size");
 _Static_assert(offsetof(arr_8012E690_t, x) == 0, "arr_8012E690_t.x");
 _Static_assert(offsetof(arr_8012E690_t, y) == 4, "arr_8012E690_t.y");
 _Static_assert(offsetof(arr_8012E690_t, z) == 8, "arr_8012E690_t.z");
-_Static_assert(sizeof(ghost_8012E6F8_t) == 88, "ghost_8012E6F8_t size");
+_Static_assert(sizeof(ghost_8012E6F8_t) == 96, "ghost_8012E6F8_t size");
 _Static_assert(offsetof(ghost_8012E6F8_t, slot_table) == 0, "ghost_8012E6F8_t.slot_table");
 _Static_assert(offsetof(ghost_8012E6F8_t, unk_2c) == 8, "ghost_8012E6F8_t.unk_2c");
-_Static_assert(offsetof(ghost_8012E6F8_t, base) == 12, "ghost_8012E6F8_t.base");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_0_B928) == 16, "ghost_8012E6F8_t.unk_0_B928");
-_Static_assert(offsetof(ghost_8012E6F8_t, mode_B977) == 17, "ghost_8012E6F8_t.mode_B977");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_4d) == 18, "ghost_8012E6F8_t.unk_4d");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_61) == 19, "ghost_8012E6F8_t.unk_61");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_71) == 20, "ghost_8012E6F8_t.unk_71");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_85) == 21, "ghost_8012E6F8_t.unk_85");
-_Static_assert(offsetof(ghost_8012E6F8_t, checksum_B9BC) == 24, "ghost_8012E6F8_t.checksum_B9BC");
-_Static_assert(offsetof(ghost_8012E6F8_t, bits_3c) == 28, "ghost_8012E6F8_t.bits_3c");
-_Static_assert(offsetof(ghost_8012E6F8_t, sum) == 32, "ghost_8012E6F8_t.sum");
-_Static_assert(offsetof(ghost_8012E6F8_t, flagged) == 36, "ghost_8012E6F8_t.flagged");
-_Static_assert(offsetof(ghost_8012E6F8_t, count_BA02) == 38, "ghost_8012E6F8_t.count_BA02");
-_Static_assert(offsetof(ghost_8012E6F8_t, samples) == 40, "ghost_8012E6F8_t.samples");
-_Static_assert(offsetof(ghost_8012E6F8_t, updates) == 42, "ghost_8012E6F8_t.updates");
-_Static_assert(offsetof(ghost_8012E6F8_t, distance_BA14) == 44, "ghost_8012E6F8_t.distance_BA14");
-_Static_assert(offsetof(ghost_8012E6F8_t, bits_5c) == 48, "ghost_8012E6F8_t.bits_5c");
-_Static_assert(offsetof(ghost_8012E6F8_t, count_BF40) == 50, "ghost_8012E6F8_t.count_BF40");
-_Static_assert(offsetof(ghost_8012E6F8_t, wins) == 52, "ghost_8012E6F8_t.wins");
-_Static_assert(offsetof(ghost_8012E6F8_t, others) == 54, "ghost_8012E6F8_t.others");
-_Static_assert(offsetof(ghost_8012E6F8_t, absolute) == 56, "ghost_8012E6F8_t.absolute");
-_Static_assert(offsetof(ghost_8012E6F8_t, checksum_C024) == 60, "ghost_8012E6F8_t.checksum_C024");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_4) == 64, "ghost_8012E6F8_t.unk_4");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_0_C029) == 65, "ghost_8012E6F8_t.unk_0_C029");
-_Static_assert(offsetof(ghost_8012E6F8_t, flag6) == 66, "ghost_8012E6F8_t.flag6");
-_Static_assert(offsetof(ghost_8012E6F8_t, mode_C02C) == 67, "ghost_8012E6F8_t.mode_C02C");
-_Static_assert(offsetof(ghost_8012E6F8_t, lim) == 68, "ghost_8012E6F8_t.lim");
-_Static_assert(offsetof(ghost_8012E6F8_t, seed) == 72, "ghost_8012E6F8_t.seed");
-_Static_assert(offsetof(ghost_8012E6F8_t, unk_0_DA30) == 80, "ghost_8012E6F8_t.unk_0_DA30");
+_Static_assert(offsetof(ghost_8012E6F8_t, base) == 16, "ghost_8012E6F8_t.base");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_0_B928) == 24, "ghost_8012E6F8_t.unk_0_B928");
+_Static_assert(offsetof(ghost_8012E6F8_t, mode_B977) == 25, "ghost_8012E6F8_t.mode_B977");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_4d) == 26, "ghost_8012E6F8_t.unk_4d");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_61) == 27, "ghost_8012E6F8_t.unk_61");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_71) == 28, "ghost_8012E6F8_t.unk_71");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_85) == 29, "ghost_8012E6F8_t.unk_85");
+_Static_assert(offsetof(ghost_8012E6F8_t, checksum_B9BC) == 32, "ghost_8012E6F8_t.checksum_B9BC");
+_Static_assert(offsetof(ghost_8012E6F8_t, bits_3c) == 36, "ghost_8012E6F8_t.bits_3c");
+_Static_assert(offsetof(ghost_8012E6F8_t, sum) == 40, "ghost_8012E6F8_t.sum");
+_Static_assert(offsetof(ghost_8012E6F8_t, flagged) == 44, "ghost_8012E6F8_t.flagged");
+_Static_assert(offsetof(ghost_8012E6F8_t, count_BA02) == 46, "ghost_8012E6F8_t.count_BA02");
+_Static_assert(offsetof(ghost_8012E6F8_t, samples) == 48, "ghost_8012E6F8_t.samples");
+_Static_assert(offsetof(ghost_8012E6F8_t, updates) == 50, "ghost_8012E6F8_t.updates");
+_Static_assert(offsetof(ghost_8012E6F8_t, distance_BA14) == 52, "ghost_8012E6F8_t.distance_BA14");
+_Static_assert(offsetof(ghost_8012E6F8_t, bits_5c) == 56, "ghost_8012E6F8_t.bits_5c");
+_Static_assert(offsetof(ghost_8012E6F8_t, count_BF40) == 58, "ghost_8012E6F8_t.count_BF40");
+_Static_assert(offsetof(ghost_8012E6F8_t, wins) == 60, "ghost_8012E6F8_t.wins");
+_Static_assert(offsetof(ghost_8012E6F8_t, others) == 62, "ghost_8012E6F8_t.others");
+_Static_assert(offsetof(ghost_8012E6F8_t, absolute) == 64, "ghost_8012E6F8_t.absolute");
+_Static_assert(offsetof(ghost_8012E6F8_t, checksum_C024) == 68, "ghost_8012E6F8_t.checksum_C024");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_4) == 72, "ghost_8012E6F8_t.unk_4");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_0_C029) == 73, "ghost_8012E6F8_t.unk_0_C029");
+_Static_assert(offsetof(ghost_8012E6F8_t, flag6) == 74, "ghost_8012E6F8_t.flag6");
+_Static_assert(offsetof(ghost_8012E6F8_t, mode_C02C) == 75, "ghost_8012E6F8_t.mode_C02C");
+_Static_assert(offsetof(ghost_8012E6F8_t, lim) == 76, "ghost_8012E6F8_t.lim");
+_Static_assert(offsetof(ghost_8012E6F8_t, seed) == 80, "ghost_8012E6F8_t.seed");
+_Static_assert(offsetof(ghost_8012E6F8_t, unk_0_DA30) == 88, "ghost_8012E6F8_t.unk_0_DA30");
 _Static_assert(sizeof(ghost_t) == 8, "ghost_t size");
 _Static_assert(offsetof(ghost_t, save_port) == 0, "ghost_t.save_port");
 _Static_assert(offsetof(ghost_t, compressed) == 4, "ghost_t.compressed");
 _Static_assert(sizeof(ghost_8015269C_t) == 8, "ghost_8015269C_t size");
 _Static_assert(offsetof(ghost_8015269C_t, list_cursor1) == 0, "ghost_8015269C_t.list_cursor1");
 _Static_assert(offsetof(ghost_8015269C_t, list_cursor2) == 4, "ghost_8015269C_t.list_cursor2");
-_Static_assert(sizeof(ModelRec) == 68, "ModelRec size");
+_Static_assert(sizeof(ModelRec) == 72, "ModelRec size");
 _Static_assert(offsetof(ModelRec, flags) == 0, "ModelRec.flags");
 _Static_assert(offsetof(ModelRec, w4) == 4, "ModelRec.w4");
 _Static_assert(offsetof(ModelRec, obj) == 8, "ModelRec.obj");
-_Static_assert(offsetof(ModelRec, scaleA) == 12, "ModelRec.scaleA");
-_Static_assert(offsetof(ModelRec, scaleB) == 16, "ModelRec.scaleB");
-_Static_assert(offsetof(ModelRec, id) == 20, "ModelRec.id");
-_Static_assert(offsetof(ModelRec, child) == 22, "ModelRec.child");
-_Static_assert(offsetof(ModelRec, sibling) == 24, "ModelRec.sibling");
-_Static_assert(offsetof(ModelRec, raw_1A) == 26, "ModelRec.raw_1A");
-_Static_assert(offsetof(ModelRec, w28_1C) == 28, "ModelRec.w28_1C");
-_Static_assert(offsetof(ModelRec, value) == 52, "ModelRec.value");
-_Static_assert(offsetof(ModelRec, sound) == 56, "ModelRec.sound");
-_Static_assert(offsetof(ModelRec, v3C) == 60, "ModelRec.v3C");
-_Static_assert(offsetof(ModelRec, texture1) == 64, "ModelRec.texture1");
+_Static_assert(offsetof(ModelRec, scaleA) == 16, "ModelRec.scaleA");
+_Static_assert(offsetof(ModelRec, scaleB) == 20, "ModelRec.scaleB");
+_Static_assert(offsetof(ModelRec, id) == 24, "ModelRec.id");
+_Static_assert(offsetof(ModelRec, child) == 26, "ModelRec.child");
+_Static_assert(offsetof(ModelRec, sibling) == 28, "ModelRec.sibling");
+_Static_assert(offsetof(ModelRec, raw_1A) == 30, "ModelRec.raw_1A");
+_Static_assert(offsetof(ModelRec, w28_1C) == 32, "ModelRec.w28_1C");
+_Static_assert(offsetof(ModelRec, value) == 56, "ModelRec.value");
+_Static_assert(offsetof(ModelRec, sound) == 60, "ModelRec.sound");
+_Static_assert(offsetof(ModelRec, v3C) == 64, "ModelRec.v3C");
+_Static_assert(offsetof(ModelRec, texture1) == 68, "ModelRec.texture1");
 _Static_assert(sizeof(arr_80138670_t) == 8, "arr_80138670_t size");
 _Static_assert(offsetof(arr_80138670_t, pal) == 0, "arr_80138670_t.pal");
 _Static_assert(offsetof(arr_80138670_t, count) == 4, "arr_80138670_t.count");
@@ -14901,7 +14901,7 @@ _Static_assert(offsetof(opt_t, toggle) == 1, "opt_t.toggle");
 _Static_assert(sizeof(voice_req_free_list_t) == 8, "voice_req_free_list_t size");
 _Static_assert(offsetof(voice_req_free_list_t, head) == 0, "voice_req_free_list_t.head");
 _Static_assert(offsetof(voice_req_free_list_t, tail) == 4, "voice_req_free_list_t.tail");
-_Static_assert(sizeof(default_car_t) == 4, "default_car_t size");
+_Static_assert(sizeof(default_car_t) == 8, "default_car_t size");
 _Static_assert(offsetof(default_car_t, object) == 0, "default_car_t.object");
 _Static_assert(sizeof(voice_req_active_list_t) == 24, "voice_req_active_list_t size");
 _Static_assert(offsetof(voice_req_active_list_t, indirect) == 0, "voice_req_active_list_t.indirect");
@@ -15032,7 +15032,7 @@ _Static_assert(offsetof(arr_80149DD8_t, unk_3) == 2, "arr_80149DD8_t.unk_3");
 _Static_assert(offsetof(arr_80149DD8_t, unk_4) == 3, "arr_80149DD8_t.unk_4");
 _Static_assert(sizeof(results_scroll_t) == 2, "results_scroll_t size");
 _Static_assert(offsetof(results_scroll_t, position) == 0, "results_scroll_t.position");
-_Static_assert(sizeof(PlayerRec) == 76, "PlayerRec size");
+_Static_assert(sizeof(PlayerRec) == 80, "PlayerRec size");
 _Static_assert(offsetof(PlayerRec, car) == 0, "PlayerRec.car");
 _Static_assert(offsetof(PlayerRec, edge) == 4, "PlayerRec.edge");
 _Static_assert(offsetof(PlayerRec, cur) == 8, "PlayerRec.cur");
@@ -21873,7 +21873,7 @@ _Static_assert(offsetof(heap_800B2DF8_1536, unk_14) == 20, "heap_800B2DF8_1536.u
 _Static_assert(offsetof(heap_800B2DF8_1536, pos_x) == 24, "heap_800B2DF8_1536.pos_x");
 _Static_assert(offsetof(heap_800B2DF8_1536, pos_y) == 28, "heap_800B2DF8_1536.pos_y");
 _Static_assert(offsetof(heap_800B2DF8_1536, pos_z) == 32, "heap_800B2DF8_1536.pos_z");
-_Static_assert(sizeof(heap_800B2DF8_832) == 4, "heap_800B2DF8_832 size");
+_Static_assert(sizeof(heap_800B2DF8_832) == 8, "heap_800B2DF8_832 size");
 _Static_assert(offsetof(heap_800B2DF8_832, record) == 0, "heap_800B2DF8_832.record");
 _Static_assert(sizeof(heap_800C84FC_2816) == 48, "heap_800C84FC_2816 size");
 _Static_assert(offsetof(heap_800C84FC_2816, next) == 0, "heap_800C84FC_2816.next");
@@ -216994,7 +216994,7 @@ const NatMember nat_members[] = {
     { 8, offsetof(arr_8012E690_t, z), 1, 4, 5, 4, -1, "z" },
     { 0, offsetof(ghost_8012E6F8_t, slot_table), 1, 4, 10, 4, 2514, "slot_table" },
     { 43820, offsetof(ghost_8012E6F8_t, unk_2c), 1, 4, 5, 4, -1, "unk_2c" },
-    { 44024, offsetof(ghost_8012E6F8_t, base), 1, 4, 5, 4, -1, "base" },
+    { 44024, offsetof(ghost_8012E6F8_t, base), 1, 4, 10, 4, -1, "base" },
     { 47400, offsetof(ghost_8012E6F8_t, unk_0_B928), 1, 1, 1, 1, -1, "unk_0_B928" },
     { 47479, offsetof(ghost_8012E6F8_t, mode_B977), 1, 1, 1, 1, -1, "mode_B977" },
     { 47485, offsetof(ghost_8012E6F8_t, unk_4d), 1, 1, 1, 1, -1, "unk_4d" },
@@ -217028,7 +217028,7 @@ const NatMember nat_members[] = {
     { 8, offsetof(ghost_8015269C_t, list_cursor2), 1, 4, 5, 4, -1, "list_cursor2" },
     { 0, offsetof(ModelRec, flags), 1, 4, 5, 4, -1, "flags" },
     { 4, offsetof(ModelRec, w4), 1, 4, 5, 4, -1, "w4" },
-    { 8, offsetof(ModelRec, obj), 1, 4, 5, 4, -1, "obj" },
+    { 8, offsetof(ModelRec, obj), 1, 4, 10, 4, 2479, "obj" },
     { 12, offsetof(ModelRec, scaleA), 1, 4, 8, 4, -1, "scaleA" },
     { 16, offsetof(ModelRec, scaleB), 1, 4, 8, 4, -1, "scaleB" },
     { 20, offsetof(ModelRec, id), 1, 2, 3, 2, -1, "id" },
@@ -217277,7 +217277,7 @@ const NatMember nat_members[] = {
     { 40, offsetof(opt_t, toggle), 1, 1, 0, 1, -1, "toggle" },
     { 0, offsetof(voice_req_free_list_t, head), 1, 4, 5, 4, -1, "head" },
     { 4, offsetof(voice_req_free_list_t, tail), 1, 4, 5, 4, -1, "tail" },
-    { 0, offsetof(default_car_t, object), 1, 4, 5, 4, -1, "object" },
+    { 0, offsetof(default_car_t, object), 1, 4, 10, 4, 293, "object" },
     { 0, offsetof(voice_req_active_list_t, indirect), 1, 1, 1, 1, -1, "indirect" },
     { 1, offsetof(voice_req_active_list_t, doubly), 1, 1, 1, 1, -1, "doubly" },
     { 4, offsetof(voice_req_active_list_t, count), 1, 4, 5, 4, -1, "count" },
@@ -217394,7 +217394,7 @@ const NatMember nat_members[] = {
     { 64, offsetof(PlayerRec, count), 1, 2, 3, 2, -1, "count" },
     { 66, offsetof(PlayerRec, active), 1, 1, 1, 1, -1, "active" },
     { 68, offsetof(PlayerRec, handle_44), 1, 4, 4, 4, -1, "handle_44" },
-    { 72, offsetof(PlayerRec, handle_48), 1, 4, 5, 4, -1, "handle_48" },
+    { 72, offsetof(PlayerRec, handle_48), 1, 4, 10, 4, 373, "handle_48" },
     { 0, offsetof(Car, tires), 1, 4, 10, 4, 2436, "tires" },
     { 4, offsetof(Car, params), 1, 4, 10, 4, 2438, "params" },
     { 8, offsetof(Car, car_type), 1, 1, 1, 1, -1, "car_type" },
@@ -222246,7 +222246,7 @@ const NatMember nat_members[] = {
     { 24, offsetof(heap_800B2DF8_1536, pos_x), 1, 4, 8, 4, -1, "pos_x" },
     { 28, offsetof(heap_800B2DF8_1536, pos_y), 1, 4, 8, 4, -1, "pos_y" },
     { 32, offsetof(heap_800B2DF8_1536, pos_z), 1, 4, 8, 4, -1, "pos_z" },
-    { 0, offsetof(heap_800B2DF8_832, record), 1, 4, 5, 4, -1, "record" },
+    { 0, offsetof(heap_800B2DF8_832, record), 1, 4, 10, 4, 2519, "record" },
     { 0, offsetof(heap_800C84FC_2816, next), 1, 4, 10, 4, 2377, "next" },
     { 4, offsetof(heap_800C84FC_2816, prev), 1, 4, 5, 4, -1, "prev" },
     { 8, offsetof(heap_800C84FC_2816, active), 1, 1, 0, 1, -1, "active" },

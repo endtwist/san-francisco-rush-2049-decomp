@@ -59,7 +59,7 @@ void pp_results_screen_step(void)
                 if (unlocks.all_unlocked != 0) {
                     results_screen_mode_set(4);
                 } else {
-                    pp_call_v(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)ghost.save_port), pp_ai((u32)players[0].handle_48), pp_ai((u32)ghost.compressed), pp_ai(1));
+                    pp_call_v(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)ghost.save_port), pp_ai(players[0].handle_48 ? nat_map_n64(players[0].handle_48) : 0u), pp_ai((u32)ghost.compressed), pp_ai(1));
                     ghost.compressed = 0;
                     results_screen_mode_set(5);
                 }

@@ -3077,6 +3077,8 @@ typedef struct unk_804CA54C_t unk_804CA54C_t;
 typedef struct unk_804CB9D8_t unk_804CB9D8_t;
 typedef struct unk_804D2014_t unk_804D2014_t;
 typedef struct unk_804DAABC_t unk_804DAABC_t;
+/* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */
+typedef struct NlProfile NlProfile;
 
 /* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */
 enum {
@@ -8220,11 +8222,11 @@ struct arr_8012E690_t {
     u32 z;  /* N64 +0x8 */
 };
 
-/* ghost_8012E6F8_t: 88 bytes native, 55860 bytes N64 */
+/* ghost_8012E6F8_t: 96 bytes native, 55860 bytes N64 */
 struct ghost_8012E6F8_t {
     GhostSlotTable *slot_table;  /* N64 +0x0 */
     u32 unk_2c;  /* N64 +0xAB2C */
-    u32 base;  /* N64 +0xABF8 */
+    NlProfile *base;  /* N64 +0xABF8 */
     u8 unk_0_B928;  /* N64 +0xB928 */
     u8 mode_B977;  /* N64 +0xB977 */
     u8 unk_4d;  /* N64 +0xB97D */
@@ -8266,11 +8268,11 @@ struct ghost_8015269C_t {
     u32 list_cursor2;  /* N64 +0x8 */
 };
 
-/* ModelRec: 68 bytes native, 68 bytes N64 */
+/* ModelRec: 72 bytes native, 68 bytes N64 */
 struct ModelRec {
     u32 flags;  /* N64 +0x0 */
     u32 w4;  /* N64 +0x4 */
-    u32 obj;  /* N64 +0x8 */
+    Xform *obj;  /* N64 +0x8 */
     f32 scaleA;  /* N64 +0xC */
     f32 scaleB;  /* N64 +0x10 */
     u16 id;  /* N64 +0x14 */
@@ -8849,9 +8851,9 @@ struct voice_req_free_list_t {
     u32 tail;  /* N64 +0x4 */
 };
 
-/* default_car_t: 4 bytes native, 4 bytes N64 */
+/* default_car_t: 8 bytes native, 4 bytes N64 */
 struct default_car_t {
-    u32 object;  /* N64 +0x0 */
+    arr_801391F8_t *object;  /* N64 +0x0 */
 };
 
 /* voice_req_active_list_t: 24 bytes native, 16 bytes N64 */
@@ -9079,7 +9081,7 @@ struct results_scroll_t {
     s16 position;  /* N64 +0x0 */
 };
 
-/* PlayerRec: 76 bytes native, 76 bytes N64 */
+/* PlayerRec: 80 bytes native, 76 bytes N64 */
 struct PlayerRec {
     union { s32 car; struct { u8 raw_3; u8 raw_2; u8 port; u8 raw_0; }; };  /* N64 +0x0 */
     u32 edge;  /* N64 +0x4 */
@@ -9100,7 +9102,7 @@ struct PlayerRec {
     u16 count;  /* N64 +0x40 */
     u8 active;  /* N64 +0x42 */
     s32 handle_44;  /* N64 +0x44 */
-    u32 handle_48;  /* N64 +0x48 */
+    default_car_t *handle_48;  /* N64 +0x48 */
 };
 
 /* Car: 1920 bytes native, 2056 bytes N64 */
@@ -21830,9 +21832,9 @@ struct heap_800B2DF8_1536 {
     f32 pos_z;  /* N64 +0x20 */
 };
 
-/* heap_800B2DF8_832: 4 bytes native, 832 bytes N64, heap allocation of 832 bytes */
+/* heap_800B2DF8_832: 8 bytes native, 832 bytes N64, heap allocation of 832 bytes */
 struct heap_800B2DF8_832 {
-    u32 record;  /* N64 +0x0 */
+    MovcollRec *record;  /* N64 +0x0 */
 };
 
 /* heap_800C84FC_2816: 48 bytes native, 2816 bytes N64, heap allocation of 2816 bytes */

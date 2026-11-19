@@ -1829,3 +1829,17 @@ ptrfield data_lookup_t 72 arr_8003C618_t
 #   bytes) voice_buffers_alloc makes; typed as the record of the first element (the trace's block types)
 ptrfield snd_buffers_t 0 heap_800C84FC_320
 ptrfield snd_buffers_t 4 heap_800C84FC_2816
+#   players.handle 0x8014A160 (+0x48 of the player record): the player's profile slot, the address of a cell of default_car[] (player_coin_count and
+#   track_coin_collected store &default_car[selector] on first use; pak_ghost_save takes it); default_car.object 0x80146150 + 4 * i: the save slot record of
+#   that player (SaveSlot, 48 bytes at 0x801391F8 + 48 * i, `data` at +44: arr_801391F8_t). native/profile_types.h names the chain slot -> object -> resource.
+ptrfield PlayerRec 72 default_car_t
+ptrfield default_car_t 0 arr_801391F8_t
+#   models.obj 0x8012E708 + 68 * i (ModelRec.obj, +8): the node's transform, an element of the pool xform_pool (car_anim_slot_update stores into its
+#   matrix elements; scene_node_matrix_get hands the word back)
+ptrfield ModelRec 8 Xform
+#   heap_800B2DF8_832.record (+0): the first word of a movcoll body, the record the body was made from (object_box_car_collide reads its radius and box):
+#   the same pointer as MovcollBody.record
+ptrfield heap_800B2DF8_832 0 MovcollRec
+#   ghost_44024.base (ghost_8012E6F8 +44024, the word of the profile data block): the profile (the loader's 0x810-byte NlProfile, game/native/loaders/nl_save.h);
+#   no converted code reads the word yet
+ptrfield ghost_8012E6F8_t 44024 ext:NlProfile

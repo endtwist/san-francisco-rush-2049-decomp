@@ -897,6 +897,21 @@ class Model:
 SPEC = os.path.join(HERE, 'heap_types.spec')
 FIXED_ROOTS = set()   # spec roots with a declared count
 PTR_ROOT_T = {}     # `ptrglobal NAME TARGET` lines of the spec: the pointee of a global pointer word (a root of kind ptr), by root name
+EXT_TYPES = set()   # `ext:NAME` pointer targets of the spec: C types of the loaders (NlFontMetrics, ...) the model only points at; types.h forward-declares them
+
+
+def ptype_of(target, tgt):
+    """the C type of a pointer to something that is no struct of the model: a scalar (`u16`) or a loader type (`ext:NlProfile`)"""
+    if tgt is not None:
+        return None
+    if target in SIZE:
+        return target
+    if target.startswith('ext:'):
+        EXT_TYPES.add(target[4:])
+        return target[4:]
+    return None
+
+
 LATE_PTRF = []      # `ptrfield` lines whose record type is made by the placeholder pass (a struct of access-trace members): applied there
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
@@ -1769,7 +1784,7 @@ def add_placeholders(M):
                     if m.off == lp[1] and m.w == 4 and m.ctype != 'bytes':
                         tgt = M.typed.get(lp[2])
                         m.ctype = 'ptr'
-                        m.ptype = lp[2] if (tgt is None and lp[2] in SIZE) else None
+                        m.ptype = ptype_of(lp[2], tgt)
                         m.target = tgt
                         m.alts = []
                         lp[3] = True
@@ -1862,7 +1877,7 @@ def finalize(M):
             if m.target is not None and isinstance(m.target, str):
                 tgt = typed.get(m.target)
                 m.ctype = 'ptr'
-                m.ptype = m.target if (tgt is None and m.target in SIZE) else None
+                m.ptype = ptype_of(m.target, tgt)
                 m.target = tgt if (tgt is not None and '+' not in m.target) else None
                 m.alts = []
         layout_struct(st, names)
@@ -1870,8 +1885,8 @@ def finalize(M):
     for r in M.roots:
         tn = PTR_ROOT_T.get(r.name) or PTR_ROOT_T.get(r.cname)
         if tn is not None and r.ctype == 'ptr':
-            if typed.get(tn) is None and tn in SIZE:
-                r.ptype = tn
+            if typed.get(tn) is None and ptype_of(tn, None):
+                r.ptype = ptype_of(tn, None)
             elif typed.get(tn) is None:
                 raise SystemExit('heap_types.spec: ptrglobal %s: no struct %s' % (r.name, tn))
             else:
@@ -1980,6 +1995,10 @@ def emit_header(M):
     A('')
     for st in M.structs:
         A('typedef struct %s %s;' % (st.name, st.name))
+    if EXT_TYPES:
+        A('/* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */')
+        for n in sorted(EXT_TYPES):
+            A('typedef struct %s %s;' % (n, n))
     A('')
     A('/* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */')
     A('enum {')

@@ -14241,52 +14241,52 @@ member	arr_8012E690_t	y	0x4	4	4	1	4	be	f32			decomp struct field V3.y (port gene
 member	arr_8012E690_t	z	0x8	8	4	1	4	be	u32			decomp struct field V3.z (port generator comment)	27
 member	ghost_8012E6F8_t	slot_table	0x0	0	4	1	4	be	ptr	GhostSlotTable		N3.tsv	7
 member	ghost_8012E6F8_t	unk_2c	0xAB2C	8	4	1	4	be	u32			rec H5	3
-member	ghost_8012E6F8_t	base	0xABF8	12	4	1	4	be	u32			rec H5	13
-member	ghost_8012E6F8_t	unk_0_B928	0xB928	16	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	mode_B977	0xB977	17	1	1	1	be	u8			rec H5	13
-member	ghost_8012E6F8_t	unk_4d	0xB97D	18	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_61	0xB991	19	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_71	0xB9A1	20	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_85	0xB9B5	21	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	checksum_B9BC	0xB9BC	24	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	bits_3c	0xB9F8	28	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	sum	0xB9FC	32	4	1	4	be	f32			rec H4	13
-member	ghost_8012E6F8_t	flagged	0xBA00	36	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	count_BA02	0xBA02	38	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	samples	0xBA0A	40	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	updates	0xBA10	42	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	distance_BA14	0xBA14	44	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	bits_5c	0xBA18	48	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	count_BF40	0xBF40	50	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	wins	0xBF42	52	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	others	0xBF44	54	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	absolute	0xBF46	56	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	checksum_C024	0xC024	60	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	unk_4	0xC028	64	1	1	1	be	u8			rec H4	3
-member	ghost_8012E6F8_t	unk_0_C029	0xC029	65	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	flag6	0xC02A	66	1	1	1	be	u8			rec H4+review-ok	13
-member	ghost_8012E6F8_t	mode_C02C	0xC02C	67	1	1	1	be	s8			rec H4+review-ok	13
-member	ghost_8012E6F8_t	lim	0xC02D	68	1	1	1	be	s8			rec H4	13
-member	ghost_8012E6F8_t	seed	0xC030	72	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	unk_0_DA30	0xDA30	80	4	1	4	be	ptr			rec H3+low-demoted	3
+member	ghost_8012E6F8_t	base	0xABF8	16	4	1	4	be	ptr			rec H5	13
+member	ghost_8012E6F8_t	unk_0_B928	0xB928	24	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	mode_B977	0xB977	25	1	1	1	be	u8			rec H5	13
+member	ghost_8012E6F8_t	unk_4d	0xB97D	26	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_61	0xB991	27	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_71	0xB9A1	28	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_85	0xB9B5	29	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	checksum_B9BC	0xB9BC	32	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	bits_3c	0xB9F8	36	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	sum	0xB9FC	40	4	1	4	be	f32			rec H4	13
+member	ghost_8012E6F8_t	flagged	0xBA00	44	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	count_BA02	0xBA02	46	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	samples	0xBA0A	48	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	updates	0xBA10	50	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	distance_BA14	0xBA14	52	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	bits_5c	0xBA18	56	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	count_BF40	0xBF40	58	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	wins	0xBF42	60	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	others	0xBF44	62	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	absolute	0xBF46	64	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	checksum_C024	0xC024	68	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	unk_4	0xC028	72	1	1	1	be	u8			rec H4	3
+member	ghost_8012E6F8_t	unk_0_C029	0xC029	73	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	flag6	0xC02A	74	1	1	1	be	u8			rec H4+review-ok	13
+member	ghost_8012E6F8_t	mode_C02C	0xC02C	75	1	1	1	be	s8			rec H4+review-ok	13
+member	ghost_8012E6F8_t	lim	0xC02D	76	1	1	1	be	s8			rec H4	13
+member	ghost_8012E6F8_t	seed	0xC030	80	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	unk_0_DA30	0xDA30	88	4	1	4	be	ptr			rec H3+low-demoted	3
 member	ghost_t	save_port	0x0	0	1	1	1	be	s8			N3.tsv	30
 member	ghost_t	compressed	0xE8	4	4	1	4	be	u32			N3.tsv	10
 member	ghost_8015269C_t	list_cursor1	0x4	0	4	1	4	be	u32			N3.tsv	2
 member	ghost_8015269C_t	list_cursor2	0x8	4	4	1	4	be	u32			N3.tsv	2
 member	ModelRec	flags	0x0	0	4	1	4	be	u32			decomp struct field .flags (port generator comment)	70
 member	ModelRec	w4	0x4	4	4	1	4	be	u32			decomp struct field Ent.w4 (port generator comment)	4
-member	ModelRec	obj	0x8	8	4	1	4	be	u32			decomp struct field .obj (port generator comment)	30
-member	ModelRec	scaleA	0xC	12	4	1	4	be	f32			decomp struct field Ent.scaleA (port generator comment)	29
-member	ModelRec	scaleB	0x10	16	4	1	4	be	f32			decomp struct field Ent.scaleB (port generator comment)	6
-member	ModelRec	id	0x14	20	2	1	2	be	u16			decomp struct field Ent.id (port generator comment)	29
-member	ModelRec	child	0x16	22	2	1	2	be	s16			decomp struct field Node.child (port generator comment)	16
-member	ModelRec	sibling	0x18	24	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
-member	ModelRec	raw_1A	0x1A	26	2	1	2	be	s16			view bytes	0
-member	ModelRec	w28_1C	0x1C	28	4	6	4	be	s32			decomp struct field Ent.w28[1] (port generator comment)	5
-member	ModelRec	value	0x34	52	4	1	4	be	s32			decomp struct field RecordSlot.value (port generator comment)	2
-member	ModelRec	sound	0x38	56	4	1	4	be	s32			decomp struct field Ent.sound (port generator comment)	4
-member	ModelRec	v3C	0x3C	60	4	1	4	be	u32		alpha:u8@0,unk_3E:u8@1,unk_3D:u8@2,raw_3C:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
-member	ModelRec	texture1	0x40	64	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
+member	ModelRec	obj	0x8	8	4	1	4	be	ptr	Xform		decomp struct field .obj (port generator comment)	30
+member	ModelRec	scaleA	0xC	16	4	1	4	be	f32			decomp struct field Ent.scaleA (port generator comment)	29
+member	ModelRec	scaleB	0x10	20	4	1	4	be	f32			decomp struct field Ent.scaleB (port generator comment)	6
+member	ModelRec	id	0x14	24	2	1	2	be	u16			decomp struct field Ent.id (port generator comment)	29
+member	ModelRec	child	0x16	26	2	1	2	be	s16			decomp struct field Node.child (port generator comment)	16
+member	ModelRec	sibling	0x18	28	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
+member	ModelRec	raw_1A	0x1A	30	2	1	2	be	s16			view bytes	0
+member	ModelRec	w28_1C	0x1C	32	4	6	4	be	s32			decomp struct field Ent.w28[1] (port generator comment)	5
+member	ModelRec	value	0x34	56	4	1	4	be	s32			decomp struct field RecordSlot.value (port generator comment)	2
+member	ModelRec	sound	0x38	60	4	1	4	be	s32			decomp struct field Ent.sound (port generator comment)	4
+member	ModelRec	v3C	0x3C	64	4	1	4	be	u32		alpha:u8@0,unk_3E:u8@1,unk_3D:u8@2,raw_3C:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
+member	ModelRec	texture1	0x40	68	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
 member	arr_80138670_t	pal	0x0	0	4	1	4	be	u32			decomp struct field .pal (port generator comment)	9
 member	arr_80138670_t	count	0x4	4	4	1	4	be	s32			decomp struct field .count (port generator comment)	3
 member	arr_80138880_t	next	0x0	0	4	1	4	be	u32			decomp struct field Node.next (port generator comment)	2
@@ -14524,7 +14524,7 @@ member	opt_t	unk_0	0x0	0	1	1	1	be	s8			ours wave2/loop/overrides/options_menu_in
 member	opt_t	toggle	0x28	1	1	1	1	be	s8			rec H5	13
 member	voice_req_free_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	18
 member	voice_req_free_list_t	tail	0x4	4	4	1	4	be	u32			N4b.tsv	8
-member	default_car_t	object	0x0	0	4	1	4	be	u32			N3b.tsv	13
+member	default_car_t	object	0x0	0	4	1	4	be	ptr	arr_801391F8_t		N3b.tsv	13
 member	voice_req_active_list_t	indirect	0x0	0	1	1	1	be	u8			N4b.tsv	1
 member	voice_req_active_list_t	doubly	0x1	1	1	1	1	be	u8			N4b.tsv	1
 member	voice_req_active_list_t	count	0x4	4	4	1	4	be	u32			N4b.tsv	1
@@ -14641,7 +14641,7 @@ member	PlayerRec	btn731	0x3C	60	4	1	4	be	u32			ours input/input.h:101 (IN_REC_BT
 member	PlayerRec	count	0x40	64	2	1	2	be	u16			decomp struct field Player.count (port generator comment)	8
 member	PlayerRec	active	0x42	66	1	1	1	be	u8			decomp struct field Config76.active (port generator comment)	9
 member	PlayerRec	handle_44	0x44	68	4	1	4	be	s32			decomp struct field Config76.handle (port generator comment)	10
-member	PlayerRec	handle_48	0x48	72	4	1	4	be	u32			decomp struct field Player.handle (port generator comment)	186
+member	PlayerRec	handle_48	0x48	72	4	1	4	be	ptr	default_car_t		decomp struct field Player.handle (port generator comment)	186
 member	Car	tires	0x0	0	4	1	4	be	ptr	CarSpec	raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3	decomp struct field Model.tires (port generator comment)	6
 member	Car	params	0x4	8	4	1	4	be	ptr	CarTuning		decomp struct field Car.params (port generator comment)	1
 member	Car	car_type	0x8	16	1	1	1	be	u8			decomp struct field Model2056.car_type (port generator comment)	57
@@ -19493,7 +19493,7 @@ member	heap_800B2DF8_1536	unk_14	0x14	20	4	1	4	be	f32			rec H3	3
 member	heap_800B2DF8_1536	pos_x	0x18	24	4	1	4	be	f32			rec H3	13
 member	heap_800B2DF8_1536	pos_y	0x1C	28	4	1	4	be	f32			rec H3	13
 member	heap_800B2DF8_1536	pos_z	0x20	32	4	1	4	be	f32			rec H3	13
-member	heap_800B2DF8_832	record	0x0	0	4	1	4	be	u32			rec H4	13
+member	heap_800B2DF8_832	record	0x0	0	4	1	4	be	ptr	MovcollRec		rec H4	13
 member	heap_800C84FC_2816	next	0x0	0	4	1	4	be	ptr	heap_800C84FC_2816		rec H4	13
 member	heap_800C84FC_2816	prev	0x4	8	4	1	4	be	u32			rec H4	13
 member	heap_800C84FC_2816	active	0x8	12	1	1	1	be	s8			rec H4+review-ok	13
