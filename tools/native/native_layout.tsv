@@ -14748,18 +14748,18 @@ member	ghost_8015269C_t	list_cursor1	0x4	0	4	1	4	be	u32			N3.tsv	2
 member	ghost_8015269C_t	list_cursor2	0x8	4	4	1	4	be	u32			N3.tsv	2
 member	ModelRec	flags	0x0	0	4	1	4	be	u32			decomp struct field .flags (port generator comment)	70
 member	ModelRec	w4	0x4	4	4	1	4	be	u32			decomp struct field Ent.w4 (port generator comment)	4
-member	ModelRec	obj	0x8	8	4	1	4	be	ptr	Xform		decomp struct field .obj (port generator comment)	30
-member	ModelRec	scaleA	0xC	16	4	1	4	be	f32			decomp struct field Ent.scaleA (port generator comment)	29
-member	ModelRec	scaleB	0x10	20	4	1	4	be	f32			decomp struct field Ent.scaleB (port generator comment)	6
-member	ModelRec	id	0x14	24	2	1	2	be	u16			decomp struct field Ent.id (port generator comment)	29
-member	ModelRec	child	0x16	26	2	1	2	be	s16			decomp struct field Node.child (port generator comment)	16
-member	ModelRec	sibling	0x18	28	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
-member	ModelRec	raw_1A	0x1A	30	2	1	2	be	s16			view bytes	0
-member	ModelRec	w28_1C	0x1C	32	4	6	4	be	s32			decomp struct field Ent.w28[1] (port generator comment)	5
-member	ModelRec	value	0x34	56	4	1	4	be	s32			decomp struct field RecordSlot.value (port generator comment)	2
-member	ModelRec	sound	0x38	60	4	1	4	be	s32			decomp struct field Ent.sound (port generator comment)	4
-member	ModelRec	v3C	0x3C	64	4	1	4	be	u32		alpha:u8@0,unk_3E:u8@1,unk_3D:u8@2,raw_3C:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
-member	ModelRec	texture1	0x40	68	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
+member	ModelRec	obj	0x8	8	4	1	4	be	u32			decomp struct field .obj (port generator comment)	30
+member	ModelRec	scaleA	0xC	12	4	1	4	be	f32			decomp struct field Ent.scaleA (port generator comment)	29
+member	ModelRec	scaleB	0x10	16	4	1	4	be	f32			decomp struct field Ent.scaleB (port generator comment)	6
+member	ModelRec	id	0x14	20	2	1	2	be	u16			decomp struct field Ent.id (port generator comment)	29
+member	ModelRec	child	0x16	22	2	1	2	be	s16			decomp struct field Node.child (port generator comment)	16
+member	ModelRec	sibling	0x18	24	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
+member	ModelRec	raw_1A	0x1A	26	2	1	2	be	s16			view bytes	0
+member	ModelRec	w28_1C	0x1C	28	4	6	4	be	s32			decomp struct field Ent.w28[1] (port generator comment)	5
+member	ModelRec	value	0x34	52	4	1	4	be	s32			decomp struct field RecordSlot.value (port generator comment)	2
+member	ModelRec	sound	0x38	56	4	1	4	be	s32			decomp struct field Ent.sound (port generator comment)	4
+member	ModelRec	v3C	0x3C	60	4	1	4	be	u32		alpha:u8@0,unk_3E:u8@1,unk_3D:u8@2,raw_3C:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
+member	ModelRec	texture1	0x40	64	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
 member	arr_80138670_t	pal	0x0	0	4	1	4	be	u32			decomp struct field .pal (port generator comment)	9
 member	arr_80138670_t	count	0x4	4	4	1	4	be	s32			decomp struct field .count (port generator comment)	3
 member	arr_80138880_t	next	0x0	0	4	1	4	be	u32			decomp struct field Node.next (port generator comment)	2

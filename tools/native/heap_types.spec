@@ -1275,10 +1275,9 @@ struct SpeedoSlot 8
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
 # ---- lane r2-B5 (objects/car_anim_slot_update.c): the pose record a game car points at (CarData +896: the player's input record, whose stick x
-#      is the f32 at +16) and the transform object a scene node points at (ModelRec +8, an Xform of the pool). The two side records of a car
-#      (24 bytes from +668) are slots 16 and 17 of its slot table: their flag word is CarSlot.flags
+#      is the f32 at +16). The two side records of a car (24 bytes from +668) are slots 16 and 17 of its slot table: their flag word is
+#      CarSlot.flags
 ptrfield CarData 896 PlayerRec
-ptrfield ModelRec 8 Xform
 # ---- lane r2-B5 (cars/update_resurrecting_car.c): the respawn flight of a car model: the start and end orientation quaternions (+0x69C, +0x6AC),
 #      the position it flies from (+0x6D4) and the third coordinate of the waypoint table (12 bytes per node from 0x80161450; the generated
 #      block has x and y only)

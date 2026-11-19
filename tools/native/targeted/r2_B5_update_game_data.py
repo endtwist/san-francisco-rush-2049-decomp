@@ -30,8 +30,9 @@ def f32(x):
     return struct.unpack('<f', struct.pack('<f', x))[0]
 
 
-CURVE_VALUES = [[f32(x) for x in (1500.0, 2500.0, 0.07 - 0.03 * c, -2000.0, 8000.0, -0.04 + 0.02 * c, 2000.0, 5000.0, 0.06 - 0.03 * c)]
-                for c in range(3)]
+# the three curves (thresholds, gains, limits of both signs for the roll, then for the pitch): values of the seeds' own, not the game's
+CURVE_VALUES = [[f32(x) for x in (1400.0 + 100 * c, 2200.0 + 100 * c, 0.09 - 0.02 * c, -1800.0 - 100 * c, 7500.0 + 300 * c, -0.05 + 0.01 * c,
+                                  1900.0 + 100 * c, 4800.0 + 100 * c, 0.08 - 0.02 * c)] for c in range(3)]
 
 
 def bits(x):
@@ -67,7 +68,8 @@ def kid_f(D, addr, fargs_first, iargs, ret=0):
     return {'addr': addr, 'args': args, 'ret': (ret, 0, 0, 0), 'chg': [], 'in': []}
 
 
-def seed(D, rnd, cars):
+def seed(D, rnd, cars, fixed=None):
+    fixed = fixed or {}
     m = Mem()
     kids = []
     clock = f32(rnd.choice((0.0, 12.5, 100.25, 1234.5)))
@@ -110,7 +112,7 @@ def seed(D, rnd, cars):
             m.f(mb + 1928 + 4 * k, f32(rnd.uniform(-30, 30)))
             m.f(mb + 1916 + 4 * k, f32(rnd.uniform(-60, 60)))
             m.f(mb + 64 + 4 * k, f32(rnd.uniform(-60, 60)))
-        force = [f32(rnd.choice((rnd.uniform(-9000, 9000), 0.0, 1500.0, 2500.0, -2000.0, 8000.0, 2000.0, 5000.0, rnd.uniform(-300, 300))))
+        force = [f32(rnd.choice((rnd.uniform(-9000, 9000), 0.0, 1400.0, 2200.0, -1800.0, 7500.0, 1900.0, 4800.0, 1500.0, 2300.0, -1900.0, 7800.0, 2000.0, 4900.0, rnd.uniform(-300, 300))))
                  for _ in range(12)]
         for k, v in enumerate(force):
             m.f(mb + 100 + 4 * k, v)
@@ -121,11 +123,12 @@ def seed(D, rnd, cars):
         for k in range(12):
             m.f(gb + 116 + 4 * k, f32(rnd.uniform(-100, 100)))
         m.put(mb + 2013, 1, rnd.choice((0, 1)))
+        pick = lambda key, choices: fixed[key] if key in fixed else rnd.choice(choices)
         m.put(mb + 2026, 1, rnd.choice((0, 1)))
-        m.put(mb + 2027, 1, rnd.choice((0, 1, 2)))
-        m.put(gb + 777, 1, rnd.choice((0, 1, 2)))
+        m.put(mb + 2027, 1, pick('done_b', (0, 1, 2)))
+        m.put(gb + 777, 1, pick('coll', (0, 1, 2)))
         m.f(gb + 780, rnd.choice((0.0, 0.0, 3.5)))
-        m.put(mb + 2004, 4, rnd.getrandbits(32) & 0x00FFFFFF | rnd.choice((0, 0x100000)))
+        m.put(mb + 2004, 4, pick('flags', (rnd.getrandbits(32) & 0x00FFFFFF | rnd.choice((0, 0x100000)),)))
         # the curve picked by the body class of the car type, and the sums of the tire force vectors
         cls = classes[ctype]
         fv = CURVE_VALUES[cls]
@@ -171,11 +174,11 @@ def seed(D, rnd, cars):
         for k in range(4):
             m.put(mb + 1580 + 2 * k, 2, sf[k])
             m.put(mb + 1564 + 2 * k, 2, rnd.choice((8, 8, 3)))
-        m.f(mb + 980, rnd.choice((0.0, 1.0)))
-        m.f(mb + 1008, rnd.choice((5.0, 20.0, 20.5, 50.0)))
+        m.f(mb + 980, pick('crash', (0.0, 1.0)))
+        m.f(mb + 1008, pick('magvel', (5.0, 20.0, 20.5, 50.0)))
         for off in (196, 208, 220, 232):
-            m.f(mb + off, rnd.choice((0.0, 0.5)))
-        m.put(mb + 1602, 1, rnd.choice((0, 1, 2, 3, 4, 0xFF)))
+            m.f(mb + off, pick('bodyforce', (0.0, 0.5)))
+        m.put(mb + 1602, 1, pick('thump', (0, 1, 2, 3, 4, 0xFF)))
         m.f(mb + 1880, 0.0)
         m.put(mb + 1880, 2, rnd.getrandbits(16))
         tm = mb + 1952
@@ -203,4 +206,11 @@ def seeds(D):
             cars.append({'in_game': rnd.choice((0, 1, 1, 1)), 'state': rnd.choice((0, 1, 2, 3, -1)), 'kind': rnd.choice((0, 6, 6, 3, 1)),
                          'pat': rnd.randrange(3)})
         out.append(seed(D, rnd, cars))
+    # the comparison boundaries: the speed exactly at 20, every body force set, the appearance word clear or full, thump at 0 / 2 / 3, the
+    # collidable bytes in each combination, the crash byte set or clear
+    for n in range(48):
+        cars = [{'in_game': 1, 'state': (0, 1)[n % 2], 'kind': (0, 6)[(n // 2) % 2], 'pat': n % 3} for _ in range(6)]
+        fixed = {'magvel': (20.0, 20.5)[(n // 4) % 2], 'bodyforce': (0.5, 0.0)[(n // 8) % 2], 'flags': (0x00000000, 0x00FFFFFF)[(n // 16) % 2],
+                 'thump': (0, 2, 3, 1)[(n // 3) % 4], 'coll': (n // 5) % 2, 'done_b': (n // 7) % 2, 'crash': float((n // 6) % 2)}
+        out.append(seed(D, rnd, cars, fixed))
     return out

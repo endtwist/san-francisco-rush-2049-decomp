@@ -8271,11 +8271,11 @@ struct ghost_8015269C_t {
     u32 list_cursor2;  /* N64 +0x8 */
 };
 
-/* ModelRec: 72 bytes native, 68 bytes N64 */
+/* ModelRec: 68 bytes native, 68 bytes N64 */
 struct ModelRec {
     u32 flags;  /* N64 +0x0 */
     u32 w4;  /* N64 +0x4 */
-    Xform *obj;  /* N64 +0x8 */
+    u32 obj;  /* N64 +0x8 */
     f32 scaleA;  /* N64 +0xC */
     f32 scaleB;  /* N64 +0x10 */
     u16 id;  /* N64 +0x14 */

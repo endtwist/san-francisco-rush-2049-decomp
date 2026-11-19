@@ -41,8 +41,8 @@ void update_game_data(void)
     osStopThread(0x80034840u);
     game_reckon_all(race_clock);
     for (i = 0; i < 6; i++) {
-        Car *m = &cars[i];
-        CarData *gc = &game_car[i];
+        Car *m = &cars[nat_idx(i, 6)];                 /* the six cars (the table has more elements: they are not cars) */
+        CarData *gc = &game_car[nat_idx(i, 6)];
         const BodyCurve *curve;
         const f32 *force;
         f32 sum[3];
@@ -124,7 +124,7 @@ void update_game_data(void)
                 { &gc->TIRER_3_TIRER[0], &gc->TIRER_3_TIRER[1], &gc->TIRER_3_TIRER[2] },
             };
 
-            *dst[j][0] = spec->tire_pos_x[j];
+            *dst[nat_idx(j, 4)][0] = spec->tire_pos_x[j];
             *dst[j][1] = spec->tire_pos_y[j];
             *dst[j][2] = spec->tire_positions[j];
             car_tirepos(gc, j, tp);
@@ -139,7 +139,7 @@ void update_game_data(void)
         gc->dr_vel_x = m->reckon_RWV_x;
         gc->dr_vel_y = m->reckon_RWV_y;
         gc->dr_vel_z = m->reckon_RWV_z;
-        if (slots[i].kind_7 == 0 || slots[i].kind_7 == 6) {
+        if (slots[nat_idx(i, 14)].kind_7 == 0 || slots[i].kind_7 == 6) {
             u16 sf[4];
             u16 sv[4];
             s16 cnt[4];
