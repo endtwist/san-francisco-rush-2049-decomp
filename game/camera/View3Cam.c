@@ -15,373 +15,265 @@
  * ROM: 0x8008B474  vector_copy_scale
  * ROM: 0x800CFDEC  interpolate
  * ROM: 0x800E8CB8  car_matrix_frame_scale
+ * Native: the car is the view's car record (CarData); the per-view tables are arrays of four (a view index outside them faults); the
+ * wheel contacts and their average are the arrays wheel_contact_count / wheel_contact_avg. The ROM float constants the function reads
+ * (the speed-to-offset factor 0.0025, the blend limits 0.8 / 0.6 / 0.2, the timer rates 0.9 / 0.1, the length floors 0.1 / 0.001 and the up
+ * vector 0, 1, 0) are compiled in. The helpers are the converted functions, called directly.
+ *
+ * dc-const: 801244EC=3B23D70A,801244F0=3F19999A,801244F4=3F4CCCCD,801244F8=3E4CCCCD,801244FC=3F666666,80124500=3DCCCCCD,80124504=3DCCCCCD,80124508=3DCCCCCD,8012450C=3DCCCCCD,80124510=3DCCCCCD,80124514=3A83126F,801141BC=00000000,801141C0=3F800000,801141C4=00000000   (the rodata words compiled in)
+ * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800CFDEC=math/interpolate.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef View3Cam                 /* rom_calls.h: the registry call of this function */
+#undef car_matrix_frame_scale   /* the converted functions, called directly */
+#undef interpolate
 
-static f32 pp_vec3_length(u32 v);
-static void pp_vector_copy_scale(u32 a, u32 b);
-static void pp_interpolate(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out);
-static void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat);
-void pp_View3Cam(u32 arg0, u32 arg1);
+void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
+void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
+f32 pp_vec3_length(const f32 *v);
+void pp_vector_copy_scale(const f32 *src, f32 *dst);
+void View3Cam(const CarData *car, const f32 *vel);
 
-static /* vec3_length @ 0x8008B3C8 */
-f32 pp_vec3_length(u32 v)
+/* View3Cam @ 0x800EA3F4: poses the car's scene node at `vel` (the view's position vector) and places the chase camera of view `car->slot_35C`
+ * behind the car: the follow distance and lift are smoothed by the two timers, the offset direction and the up direction are blended
+ * between the car's own axes and the ones taken from its velocity and the last frame's, and the view's eye, forward, right and up are set.
+ * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C and +0x50. */
+void View3Cam(const CarData *car, const f32 *vel)
 {
-    {
-        return sqrtf((pp_ld_f32(v + 0 * 4u) * pp_ld_f32(v + 0 * 4u) + pp_ld_f32(v + 1 * 4u) * pp_ld_f32(v + 1 * 4u)) + pp_ld_f32(v + 2 * 4u) * pp_ld_f32(v + 2 * 4u));
-    }
-}
+    s32 idx = car->slot_35C;
+    View *view = &NAT_AT(views, idx);
+    f32 *lift = &NAT_AT(arr_80155210, idx);                              /* the lift timer, 0 .. 1 */
+    f32 *follow = &NAT_AT(chase_follow_timer, idx).timer;                /* the follow distance timer, 0 .. 1 */
+    s8 contacts = NAT_AT(wheel_contact_count, idx);
+    f32 average = NAT_AT(wheel_contact_avg, idx);
+    f32 back = NAT_AT(chase_cam_801526F8, idx).offset_axis_scale;        /* sp94: the offset behind the car */
+    f32 up = NAT_AT(chase_cam, idx).offset_dir_scale;                    /* sp90: and above it */
+    f32 reach, len, speed_gain, blend;
+    f32 car_up[3];          /* the car's own up axis (negated third matrix row, then its second row) */
+    f32 away[3] = { 0.0f, 0.0f, 0.0f };     /* the offset direction taken from the car's velocity, later the straight-up vector */
+    f32 offset_dir[3];      /* the blended offset direction */
+    f32 lift_dir[3];        /* the blended lift direction */
+    f32 eye[3];
+    s32 i;
 
-static /* vector_copy_scale @ 0x8008B474 */
-void pp_vector_copy_scale(u32 a, u32 b)
-{
-    {
-        f32 s = vec3_inv_len(a);
-        pp_st_f32(b + 0 * 4u, pp_ld_f32(a + 0 * 4u) * s);
-        pp_st_f32(b + 1 * 4u, pp_ld_f32(a + 1 * 4u) * s);
-        pp_st_f32(b + 2 * 4u, pp_ld_f32(a + 2 * 4u) * s);
+    car_matrix_frame_scale(car, vel, &car->dr_uvs_tilt_00);
+    if (car->render_state == 3) {
+        back = back - 6.0f;
+        up = up - 2.0f;
     }
-}
+    len = pp_vec3_length(car->dir_14);
+    if (len > 100.0f)
+        speed_gain = 0.25f;
+    else
+        speed_gain = len * 0.0025f;
+    reach = sqrtf(back * back + up * up) * (1.0f + speed_gain);
+    back = back * (1.0f + speed_gain);
+    if (NAT_AT(arr_80152574, idx) != 0 || game_mode == 6) {
+        blend = (f32)0.0;
+    } else if (len < 140.0f) {
+        blend = 0.8f - (len / 140.0f) * 0.6f;
+    } else {
+        blend = 0.2f;
+    }
+    NAT_AT(arr_80152574, idx) = 0;
+    /* the follow timer: up with the frame time while the wheels hold the ground, ten times faster below speed 30, else down */
+    if (contacts >= 3 && average > 0.5f)
+        *follow = *follow + tick_dt;
+    else if (len < 30.0f)
+        *follow = *follow + tick_dt * 10.0f;
+    else
+        *follow = *follow - tick_dt;
+    if (*follow < 0.0f)
+        *follow = 0.0f;
+    else if (*follow > 1.0f)
+        *follow = 1.0f;
+    /* the lift timer */
+    if (contacts < 3) {
+        *lift = *lift - tick_dt;
+    } else {
+        if (average > 1.5f)
+            *lift = *lift + tick_dt * 10.0f;
+        else if (average > 0.5f)
+            *lift = *lift + tick_dt / (0.1f + (1.5f - average) * 0.9f);
+        else
+            *lift = *lift + tick_dt;
+    }
+    if (*lift < 0.0f)
+        *lift = 0.0f;
+    else if (*lift > 1.0f)
+        *lift = 1.0f;
+    for (i = 0; i < 3; i++)
+        car_up[i] = -car->matrix[6 + i];
+    /* the offset direction */
+    if (*follow < 1.0f) {
+        if (len < 1.0f) {
+            away[0] = car_up[0];
+            away[1] = car_up[1];
+            away[2] = car_up[2];
+        } else if (car->V_A4[2] < (f32)0 && contacts >= 3) {
+            away[0] = car->dir_14[0] * ((f32)1 / len);
+            away[1] = car->dir_14[1] * ((f32)1 / len);
+            away[2] = car->dir_14[2] * ((f32)1 / len);
+        } else {
+            away[0] = car->dir_14[0] * ((f32)-1 / len);
+            away[1] = car->dir_14[1] * ((f32)-1 / len);
+            away[2] = car->dir_14[2] * ((f32)-1 / len);
+        }
+    }
+    if (*follow == 0.0f) {
+        offset_dir[0] = away[0];
+        offset_dir[1] = away[1];
+        offset_dir[2] = away[2];
+    } else if (*follow == 1.0f) {
+        offset_dir[0] = car_up[0];
+        offset_dir[1] = car_up[1];
+        offset_dir[2] = car_up[2];
+    } else {
+        interpolate(away, car_up, 3, 0.0f, 1.0f, *follow, offset_dir);
+        len = pp_vec3_length(offset_dir);
+        if (len < 0.1f) {
+            offset_dir[0] = car_up[0];
+            offset_dir[1] = car_up[1];
+            offset_dir[2] = car_up[2];
+        } else {
+            offset_dir[0] = offset_dir[0] * (1.0f / len);
+            offset_dir[1] = offset_dir[1] * (1.0f / len);
+            offset_dir[2] = offset_dir[2] * (1.0f / len);
+        }
+    }
+    if (blend > (f32)0) {
+        arr_80155178_t *last = &NAT_AT(arr_80155178, idx);
 
-static /* interpolate @ 0x800CFDEC */
-void pp_interpolate(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out)
-{
-    {
-        f32 k;
-        s16 i;
-        k = hi - lo;
-        if (hi != lo)
-            {
-                k = (t - lo) / k;
-            }
-        for (i = 0; i < n; i++)
-            {
-                pp_st_f32(out + (u32)i * 4u, (pp_ld_f32(b + (u32)i * 4u) - pp_ld_f32(a + (u32)i * 4u)) * k + pp_ld_f32(a + (u32)i * 4u));
-            }
+        offset_dir[0] = offset_dir[0] * (1.0f - blend);
+        offset_dir[1] = offset_dir[1] * (1.0f - blend);
+        offset_dir[2] = offset_dir[2] * (1.0f - blend);
+        offset_dir[0] = offset_dir[0] + last->unk_0 * blend;
+        offset_dir[1] = offset_dir[1] + last->unk_4 * blend;
+        offset_dir[2] = offset_dir[2] + last->unk_8 * blend;
+        len = pp_vec3_length(offset_dir);
+        if (len < 0.1f) {
+            offset_dir[0] = car_up[0];
+            offset_dir[1] = car_up[1];
+            offset_dir[2] = car_up[2];
+        } else {
+            offset_dir[0] = offset_dir[0] * (1.0f / len);
+            offset_dir[1] = offset_dir[1] * (1.0f / len);
+            offset_dir[2] = offset_dir[2] * (1.0f / len);
+        }
     }
-}
+    NAT_AT(arr_80155178, idx).unk_0 = offset_dir[0];
+    NAT_AT(arr_80155178, idx).unk_4 = offset_dir[1];
+    NAT_AT(arr_80155178, idx).unk_8 = offset_dir[2];
+    /* the lift direction: from straight up (0, 1, 0) to the car's second matrix row */
+    for (i = 0; i < 3; i++)
+        car_up[i] = car->matrix[3 + i];
+    if (*lift < 1.0f) {
+        away[0] = 0.0f;
+        away[1] = 1.0f;
+        away[2] = 0.0f;
+    }
+    if (*lift == (f32)0) {
+        lift_dir[0] = away[0];
+        lift_dir[1] = away[1];
+        lift_dir[2] = away[2];
+    } else if (*lift == 1.0f) {
+        lift_dir[0] = car_up[0];
+        lift_dir[1] = car_up[1];
+        lift_dir[2] = car_up[2];
+    } else {
+        interpolate(away, car_up, 3, (f32)0, 1.0f, *lift, lift_dir);
+        len = pp_vec3_length(lift_dir);
+        if (len < 0.1f) {
+            lift_dir[0] = car_up[0];
+            lift_dir[1] = car_up[1];
+            lift_dir[2] = car_up[2];
+        } else {
+            lift_dir[0] = lift_dir[0] * (1.0f / len);
+            lift_dir[1] = lift_dir[1] * (1.0f / len);
+            lift_dir[2] = lift_dir[2] * (1.0f / len);
+        }
+    }
+    if (blend > (f32)0) {
+        arr_801551A8_t *last = &NAT_AT(arr_801551A8, idx);
 
-static /* car_matrix_frame_scale @ 0x800E8CB8 */
-void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
-{
-    PP_FRAME(_fp, 40);
-    {
-        mat3_copy(mat, _fp + 0);
-        if (pp_ld_s8(0x801613ABu) != 0)
-            {
-                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(0x801106C0u + (u32)pp_ld_s8(0x801613ABu) * 4u));
-                pp_st_f32(_fp + 0 + 4 * 4u, pp_ld_f32(_fp + 0 + 4 * 4u) * pp_ld_f32(0x801106C0u + (u32)pp_ld_s8(0x801613ABu) * 4u));
-                pp_st_f32(_fp + 0 + 7 * 4u, pp_ld_f32(_fp + 0 + 7 * 4u) * pp_ld_f32(0x801106C0u + (u32)pp_ld_s8(0x801613ABu) * 4u));
-            }
-        if (pp_ld_s32(car + 244 * 1u) >= 0)
-            {
-                scene_node_pose_set((s16)pp_ld_s32(car + 244 * 1u), vel, _fp + 0);
-            }
+        lift_dir[0] = lift_dir[0] * (1.0f - blend);
+        lift_dir[1] = lift_dir[1] * (1.0f - blend);
+        lift_dir[2] = lift_dir[2] * (1.0f - blend);
+        lift_dir[0] = lift_dir[0] + last->unk_0 * blend;
+        lift_dir[1] = lift_dir[1] + last->unk_4 * blend;
+        lift_dir[2] = lift_dir[2] + last->unk_8 * blend;
+        len = pp_vec3_length(lift_dir);
+        if (len < 0.1f) {
+            lift_dir[0] = car_up[0];
+            lift_dir[1] = car_up[1];
+            lift_dir[2] = car_up[2];
+        } else {
+            lift_dir[0] = lift_dir[0] * (1.0f / len);
+            lift_dir[1] = lift_dir[1] * (1.0f / len);
+            lift_dir[2] = lift_dir[2] * (1.0f / len);
+        }
     }
-}
-
-/* View3Cam @ 0x800EA3F4 */
-void pp_View3Cam(u32 arg0, u32 arg1)
-{
-    PP_FRAME(_fp, 64);
-    {
-        s32 idx;
-        f32 len;
-        f32 sp94;
-        f32 sp90;
-        s32 i;
-        s32 unused;
-        f32 sp84;
-        f32 f2;
-        f32 f12;
-        idx = pp_ld_s8(arg0 + 860 * 1u);
-        sp94 = LD(chase_cam, idx, offset_axis_scale);
-        sp90 = pp_ld_f32(0x801526E0u + (u32)idx * 4u);
-        pp_car_matrix_frame_scale(arg0, arg1, arg0 + 80 * 1u);
-        if (pp_ld_s8(arg0 + 861 * 1u) == 3)
-            {
-                sp94 = sp94 - 6.0f;
-                sp90 = sp90 - 2.0f;
-            }
-        len = pp_vec3_length(arg0 + 20 * 1u);
-        if (len > 1.0e2f)
-            {
-                f2 = 0.25f;
-            }
-        else
-            {
-                f2 = len * pp_ld_f32(0x801244ECu);
-            }
-        sp84 = sqrtf(sp94 * sp94 + sp90 * sp90) * (1.0f + f2);
-        sp94 = sp94 * (1.0f + f2);
-        if (pp_ld_s8(0x80152574u + (u32)idx * 1u) != 0 || LD(g_game_mode) == 6)
-            {
-                f12 = (f32)0.0;
-            }
-        else
-            if (len < 1.4e2f)
-                {
-                    f12 = pp_ld_f32(0x801244F4u) - (len / 1.4e2f) * pp_ld_f32(0x801244F0u);
-                }
-            else
-                {
-                    f12 = pp_ld_f32(0x801244F8u);
-                }
-        pp_st_s8(0x80152574u + (u32)idx * 1u, 0);
-        if (pp_ld_s8(0x801525F8u + (u32)idx * 1u) >= 3 && pp_ld_f32(0x80152680u + (u32)idx * 4u) > 0.5f)
-            {
-                ST(chase_follow_timer, idx, timer, LD(chase_follow_timer, idx, timer) + LD(tick_dt));
-            }
-        else
-            if (len < 3.0e1f)
-                {
-                    ST(chase_follow_timer, idx, timer, LD(chase_follow_timer, idx, timer) + LD(tick_dt) * 1.0e1f);
-                }
-            else
-                {
-                    ST(chase_follow_timer, idx, timer, LD(chase_follow_timer, idx, timer) - LD(tick_dt));
-                }
-        if (LD(chase_follow_timer, idx, timer) < 0.0f)
-            {
-                ST(chase_follow_timer, idx, timer, 0.0f);
-            }
-        else
-            if (LD(chase_follow_timer, idx, timer) > 1.0f)
-                {
-                    ST(chase_follow_timer, idx, timer, 1.0f);
-                }
-        if (pp_ld_s8(0x801525F8u + (u32)idx * 1u) < 3)
-            {
-                pp_st_f32(0x80155210u + (u32)idx * 4u, pp_ld_f32(0x80155210u + (u32)idx * 4u) - LD(tick_dt));
-            }
-        else
-            {
-                if (pp_ld_f32(0x80152680u + (u32)idx * 4u) > 1.5f)
-                    {
-                        pp_st_f32(0x80155210u + (u32)idx * 4u, pp_ld_f32(0x80155210u + (u32)idx * 4u) + LD(tick_dt) * 1.0e1f);
-                    }
-                else
-                    if (pp_ld_f32(0x80152680u + (u32)idx * 4u) > 0.5f)
-                        {
-                            pp_st_f32(0x80155210u + (u32)idx * 4u, pp_ld_f32(0x80155210u + (u32)idx * 4u) + LD(tick_dt) / (pp_ld_f32(0x80124500u) + (1.5f - pp_ld_f32(0x80152680u + (u32)idx * 4u)) * pp_ld_f32(0x801244FCu)));
-                        }
-                    else
-                        {
-                            pp_st_f32(0x80155210u + (u32)idx * 4u, pp_ld_f32(0x80155210u + (u32)idx * 4u) + LD(tick_dt));
-                        }
-            }
-        if (pp_ld_f32(0x80155210u + (u32)idx * 4u) < 0.0f)
-            {
-                pp_st_f32(0x80155210u + (u32)idx * 4u, 0.0f);
-            }
-        else
-            if (pp_ld_f32(0x80155210u + (u32)idx * 4u) > 1.0f)
-                {
-                    pp_st_f32(0x80155210u + (u32)idx * 4u, 1.0f);
-                }
-        for (i = 0; i < 3; i++)
-            {
-                pp_st_f32(_fp + 0 + (u32)i * 4u, -pp_ld_f32(arg0 + (u32)(68 + i * 4) * 1u));
-            }
-        if (LD(chase_follow_timer, idx, timer) < 1.0f)
-            {
-                if (len < 1.0f)
-                    {
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                    }
-                else
-                    if (pp_ld_f32(arg0 + 172 * 1u) < (f32)0 && pp_ld_s8(0x801525F8u + (u32)idx * 1u) >= 3)
-                        {
-                            pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(arg0 + 20 * 1u) * ((f32)1 / len));
-                            pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(arg0 + 24 * 1u) * ((f32)1 / len));
-                            pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(arg0 + 28 * 1u) * ((f32)1 / len));
-                        }
-                    else
-                        {
-                            pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(arg0 + 20 * 1u) * ((f32)-1 / len));
-                            pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(arg0 + 24 * 1u) * ((f32)-1 / len));
-                            pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(arg0 + 28 * 1u) * ((f32)-1 / len));
-                        }
-            }
-        if (LD(chase_follow_timer, idx, timer) == 0.0f)
-            {
-                pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-                pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u));
-                pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u));
-            }
-        else
-            if (LD(chase_follow_timer, idx, timer) == 1.0f)
-                {
-                    pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                    pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                    pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                }
-            else
-                {
-                    pp_interpolate(_fp + 12, _fp + 0, 3, 0.0f, 1.0f, LD(chase_follow_timer, idx, timer), _fp + 24);
-                    len = pp_vec3_length(_fp + 24);
-                    if (len < pp_ld_f32(0x80124504u))
-                        {
-                            pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                            pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                            pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                        }
-                    else
-                        {
-                            pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u) * (1.0f / len));
-                            pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u) * (1.0f / len));
-                            pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u) * (1.0f / len));
-                        }
-                }
-        if (f12 > (f32)0)
-            {
-                pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u) * (1.0f - f12));
-                pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u) * (1.0f - f12));
-                pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u) * (1.0f - f12));
-                pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u) + pp_ld_f32(0x80155178u + (u32)idx * 12u + 0 * 4u) * f12);
-                pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u) + pp_ld_f32(0x80155178u + (u32)idx * 12u + 1 * 4u) * f12);
-                pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u) + pp_ld_f32(0x80155178u + (u32)idx * 12u + 2 * 4u) * f12);
-                len = pp_vec3_length(_fp + 24);
-                if (len < pp_ld_f32(0x80124508u))
-                    {
-                        pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                        pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                        pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                    }
-                else
-                    {
-                        pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u) * (1.0f / len));
-                        pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u) * (1.0f / len));
-                        pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u) * (1.0f / len));
-                    }
-            }
-        pp_st_f32(0x80155178u + (u32)idx * 12u + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u));
-        pp_st_f32(0x80155178u + (u32)idx * 12u + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u));
-        pp_st_f32(0x80155178u + (u32)idx * 12u + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u));
-        for (i = 0; i < 3; i++)
-            {
-                pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(arg0 + (u32)(56 + i * 4) * 1u));
-            }
-        if (pp_ld_f32(0x80155210u + (u32)idx * 4u) < 1.0f)
-            {
-                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(0x801141BCu + 0 * 4u));
-                pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(0x801141BCu + 1 * 4u));
-                pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(0x801141BCu + 2 * 4u));
-            }
-        if (pp_ld_f32(0x80155210u + (u32)idx * 4u) == (f32)0)
-            {
-                pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-                pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u));
-                pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u));
-            }
-        else
-            if (pp_ld_f32(0x80155210u + (u32)idx * 4u) == 1.0f)
-                {
-                    pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                    pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                    pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                }
-            else
-                {
-                    pp_interpolate(_fp + 12, _fp + 0, 3, (f32)0, 1.0f, pp_ld_f32(0x80155210u + (u32)idx * 4u), _fp + 36);
-                    len = pp_vec3_length(_fp + 36);
-                    if (len < pp_ld_f32(0x8012450Cu))
-                        {
-                            pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                            pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                            pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                        }
-                    else
-                        {
-                            pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u) * (1.0f / len));
-                            pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u) * (1.0f / len));
-                            pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u) * (1.0f / len));
-                        }
-                }
-        if (f12 > (f32)0)
-            {
-                pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u) * (1.0f - f12));
-                pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u) * (1.0f - f12));
-                pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u) * (1.0f - f12));
-                pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u) + pp_ld_f32(0x801551A8u + (u32)idx * 12u + 0 * 4u) * f12);
-                pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u) + pp_ld_f32(0x801551A8u + (u32)idx * 12u + 1 * 4u) * f12);
-                pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u) + pp_ld_f32(0x801551A8u + (u32)idx * 12u + 2 * 4u) * f12);
-                len = pp_vec3_length(_fp + 36);
-                if (len < pp_ld_f32(0x80124510u))
-                    {
-                        pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                        pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                        pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                    }
-                else
-                    {
-                        pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u) * (1.0f / len));
-                        pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u) * (1.0f / len));
-                        pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u) * (1.0f / len));
-                    }
-            }
-        pp_st_f32(0x801551A8u + (u32)idx * 12u + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u));
-        pp_st_f32(0x801551A8u + (u32)idx * 12u + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u));
-        pp_st_f32(0x801551A8u + (u32)idx * 12u + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u));
-        pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u) * sp94);
-        pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u) * sp94);
-        pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u) * sp94);
-        pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 48 + 0 * 4u) + pp_ld_f32(_fp + 36 + 0 * 4u) * sp90);
-        pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 48 + 1 * 4u) + pp_ld_f32(_fp + 36 + 1 * 4u) * sp90);
-        pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 48 + 2 * 4u) + pp_ld_f32(_fp + 36 + 2 * 4u) * sp90);
-        pp_vector_copy_scale(_fp + 48, 0x80150B70u + (u32)idx * 152u + 120 * 1u);
-        pp_st_f32(_fp + 48 + 0 * 4u, LD(views, idx, forward[0]) * sp84);
-        pp_st_f32(_fp + 48 + 1 * 4u, LD(views, idx, forward[1]) * sp84);
-        pp_st_f32(_fp + 48 + 2 * 4u, LD(views, idx, forward[2]) * sp84);
-        if (pp_ld_s8(arg0 + 861 * 1u) == 2)
-            {
-                pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 48 + 0 * 4u) + pp_ld_f32(_fp + 36 + 0 * 4u) * 4.0f);
-                pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 48 + 1 * 4u) + pp_ld_f32(_fp + 36 + 1 * 4u) * 4.0f);
-                pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 48 + 2 * 4u) + pp_ld_f32(_fp + 36 + 2 * 4u) * 4.0f);
-            }
-        else
-            if (pp_ld_s8(arg0 + 861 * 1u) == 3)
-                {
-                    pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 48 + 0 * 4u) + pp_ld_f32(_fp + 36 + 0 * 4u) * 4.0f);
-                    pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 48 + 1 * 4u) + pp_ld_f32(_fp + 36 + 1 * 4u) * 4.0f);
-                    pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 48 + 2 * 4u) + pp_ld_f32(_fp + 36 + 2 * 4u) * 4.0f);
-                }
-        pp_st_f32(0x80150B70u + (u32)idx * 152u + 132 * 1u, pp_ld_f32(arg1 + 0 * 1u) + pp_ld_f32(_fp + 48 + 0 * 4u));
-        ST(views, idx, v84[1], pp_ld_f32(arg1 + 4 * 1u) + pp_ld_f32(_fp + 48 + 1 * 4u));
-        ST(views, idx, v84[2], pp_ld_f32(arg1 + 8 * 1u) + pp_ld_f32(_fp + 48 + 2 * 4u));
-        ST(views, idx, forward[0], LD(views, idx, forward[0]) * -1.0f);
-        ST(views, idx, forward[1], LD(views, idx, forward[1]) * -1.0f);
-        ST(views, idx, forward[2], LD(views, idx, forward[2]) * -1.0f);
-        ST(views, idx, right[0], pp_ld_f32(_fp + 36 + 1 * 4u) * LD(views, idx, forward[2]) - pp_ld_f32(_fp + 36 + 2 * 4u) * LD(views, idx, forward[1]));
-        ST(views, idx, right[1], pp_ld_f32(_fp + 36 + 2 * 4u) * LD(views, idx, forward[0]) - pp_ld_f32(_fp + 36 + 0 * 4u) * LD(views, idx, forward[2]));
-        ST(views, idx, right[2], pp_ld_f32(_fp + 36 + 0 * 4u) * LD(views, idx, forward[1]) - pp_ld_f32(_fp + 36 + 1 * 4u) * LD(views, idx, forward[0]));
-        len = pp_vec3_length(0x80150B70u + (u32)idx * 152u + 96 * 1u);
-        if (len < pp_ld_f32(0x80124514u))
-            {
-                ST(views, idx, right[0], LD(g_math.default_dir[0]));
-                ST(views, idx, right[1], LD(g_math.default_dir[1]));
-                ST(views, idx, right[2], LD(g_math.default_dir[2]));
-            }
-        else
-            {
-                ST(views, idx, right[0], LD(views, idx, right[0]) * (1.0f / len));
-                ST(views, idx, right[1], LD(views, idx, right[1]) * (1.0f / len));
-                ST(views, idx, right[2], LD(views, idx, right[2]) * (1.0f / len));
-            }
-        ST(views, idx, up[0], LD(views, idx, forward[1]) * LD(views, idx, right[2]) - LD(views, idx, forward[2]) * LD(views, idx, right[1]));
-        ST(views, idx, up[1], LD(views, idx, forward[2]) * LD(views, idx, right[0]) - LD(views, idx, forward[0]) * LD(views, idx, right[2]));
-        ST(views, idx, up[2], LD(views, idx, forward[0]) * LD(views, idx, right[1]) - LD(views, idx, forward[1]) * LD(views, idx, right[0]));
+    NAT_AT(arr_801551A8, idx).unk_0 = lift_dir[0];
+    NAT_AT(arr_801551A8, idx).unk_4 = lift_dir[1];
+    NAT_AT(arr_801551A8, idx).unk_8 = lift_dir[2];
+    /* the eye: back along the offset direction, up along the lift direction; the view's forward is that offset normalised */
+    eye[0] = offset_dir[0] * back;
+    eye[1] = offset_dir[1] * back;
+    eye[2] = offset_dir[2] * back;
+    eye[0] = eye[0] + lift_dir[0] * up;
+    eye[1] = eye[1] + lift_dir[1] * up;
+    eye[2] = eye[2] + lift_dir[2] * up;
+    pp_vector_copy_scale(eye, view->forward);
+    eye[0] = view->forward[0] * reach;
+    eye[1] = view->forward[1] * reach;
+    eye[2] = view->forward[2] * reach;
+    if (car->render_state == 2) {
+        eye[0] = eye[0] + lift_dir[0] * 4.0f;
+        eye[1] = eye[1] + lift_dir[1] * 4.0f;
+        eye[2] = eye[2] + lift_dir[2] * 4.0f;
+    } else if (car->render_state == 3) {
+        eye[0] = eye[0] + lift_dir[0] * 4.0f;
+        eye[1] = eye[1] + lift_dir[1] * 4.0f;
+        eye[2] = eye[2] + lift_dir[2] * 4.0f;
     }
+    view->v84_84[0] = vel[0] + eye[0];
+    view->v84_84[1] = vel[1] + eye[1];
+    view->v84_84[2] = vel[2] + eye[2];
+    view->forward[0] = view->forward[0] * -1.0f;
+    view->forward[1] = view->forward[1] * -1.0f;
+    view->forward[2] = view->forward[2] * -1.0f;
+    view->right[0] = lift_dir[1] * view->forward[2] - lift_dir[2] * view->forward[1];
+    view->right[1] = lift_dir[2] * view->forward[0] - lift_dir[0] * view->forward[2];
+    view->right[2] = lift_dir[0] * view->forward[1] - lift_dir[1] * view->forward[0];
+    len = pp_vec3_length(view->right);
+    if (len < 0.001f) {
+        view->right[0] = math.default_dir[0];
+        view->right[1] = math.default_dir[1];
+        view->right[2] = math.default_dir[2];
+    } else {
+        view->right[0] = view->right[0] * (1.0f / len);
+        view->right[1] = view->right[1] * (1.0f / len);
+        view->right[2] = view->right[2] * (1.0f / len);
+    }
+    view->up[0] = view->forward[1] * view->right[2] - view->forward[2] * view->right[1];
+    view->up[1] = view->forward[2] * view->right[0] - view->forward[0] * view->right[2];
+    view->up[2] = view->forward[0] * view->right[1] - view->forward[1] * view->right[0];
 }
 
 PPRet pp_thunk_View3Cam(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_View3Cam(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 vel[3];
+    u32 i;
+
+    for (i = 0; i < 3; i++)
+        vel[i] = nt_rdf(a[1].v.i + 4 * i);
+    View3Cam((const CarData *)nat_ptr(a[0].v.i), vel);
     return r;
 }
 const PPPortInfo pp_info_View3Cam = { "View3Cam", 0x800EA3F4u, "ii", 'v', 32, pp_thunk_View3Cam, 'g' };
