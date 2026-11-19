@@ -7,7 +7,8 @@
  * value is stored in *out.
  *
  * Native: the bodies are MovBody entries behind movcoll_bodies (nat_movcoll.h), the car is a Car, the two vectors are locals; the
- * callee mat3_mul_vec3 is the native function (a direct call, with its registry call replayed for the harness: nat_stage.h).
+ * callee mat3_mul_vec3 is the native function (a direct call; under the harness its registry call is replayed and the result is the
+ * recorded one: nat_stage.h, the original's frame is 24 bytes: the offset vector at +0, the rotated one at +12).
  *
  * ROM: 0x800BEE2C (496 bytes)
  */
@@ -42,8 +43,9 @@ void ai_moving_body_slow_factor(const Car *car, f32 *out)
         delta[0] = body->pos[0] - car->reckonRWR[0];
         delta[1] = body->pos[1] - car->reckonRWR[1];
         delta[2] = body->pos[2] - car->reckonRWR[2];
-        NAT_REPLAY(mat3_mul_vec3(NAT_LOCAL(0), NAT_LOCAL(1), nat_map_n64(&car->reckon_UV_00)));
-        (mat3_mul_vec3)(delta, local, &car->reckon_UV_00);
+        NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(24, 0), NAT_FRAME_ADDR(24, 12), nat_map_n64(&car->reckon_UV_00)),
+                 (mat3_mul_vec3)(delta, local, &car->reckon_UV_00),
+                 nat_local_f32v(NAT_FRAME_ADDR(24, 12), local, 3));
         if (local[2] < 0.0f)
             continue;
         if (local[2] > 225.0f)

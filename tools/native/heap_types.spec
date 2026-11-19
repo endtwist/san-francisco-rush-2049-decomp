@@ -743,6 +743,8 @@ struct CarTuning 44
   unk_C        0xC f32
   clutch_gain 0x10 f32
   unk_14      0x14 f32
+  unk_18      0x18 f32
+  unk_1C      0x1C f32
   scale       0x20 f32
 root car_tunes 0x801116D0 CarTuning 3
 ptrfield Car 0 CarSpec
@@ -1242,3 +1244,50 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+# ---- lane r2-B4
+#   tire_force_calc (camera/tire_force_calc.c): the four per-tire basis matrices of the car (3x3 floats, 36 bytes apart, 0x178 .. 0x207: the tire
+#   rotation into the world, the caller passes car + 0x178 + 36 * tire), the two CarTuning floats it scales by (members of the struct CarTuning above), and two ROM float tables:
+#   the surface scale (row = car category * 12, column = tune type * 4: 6 rows of 3) and the gear scale (row = transmission type * 24, column =
+#   gear * 4: 7 rows of 6)
+field Car 0x178 f32 tire_uv_0
+field Car 0x17C f32 tire_uv_1
+field Car 0x180 f32 tire_uv_2
+field Car 0x184 f32 tire_uv_3
+field Car 0x188 f32 tire_uv_4
+field Car 0x18C f32 tire_uv_5
+field Car 0x190 f32 tire_uv_6
+field Car 0x194 f32 tire_uv_7
+field Car 0x198 f32 tire_uv_8
+field Car 0x19C f32 tire_uv_9
+field Car 0x1A0 f32 tire_uv_10
+field Car 0x1A4 f32 tire_uv_11
+field Car 0x1A8 f32 tire_uv_12
+field Car 0x1AC f32 tire_uv_13
+field Car 0x1B0 f32 tire_uv_14
+field Car 0x1B4 f32 tire_uv_15
+field Car 0x1B8 f32 tire_uv_16
+field Car 0x1BC f32 tire_uv_17
+field Car 0x1C0 f32 tire_uv_18
+field Car 0x1C4 f32 tire_uv_19
+field Car 0x1C8 f32 tire_uv_20
+field Car 0x1CC f32 tire_uv_21
+field Car 0x1D0 f32 tire_uv_22
+field Car 0x1D4 f32 tire_uv_23
+field Car 0x1D8 f32 tire_uv_24
+field Car 0x1DC f32 tire_uv_25
+field Car 0x1E0 f32 tire_uv_26
+field Car 0x1E4 f32 tire_uv_27
+field Car 0x1E8 f32 tire_uv_28
+field Car 0x1EC f32 tire_uv_29
+field Car 0x1F0 f32 tire_uv_30
+field Car 0x1F4 f32 tire_uv_31
+field Car 0x1F8 f32 tire_uv_32
+field Car 0x1FC f32 tire_uv_33
+field Car 0x200 f32 tire_uv_34
+field Car 0x204 f32 tire_uv_35
+struct TireScaleRow 12
+  k 0 f32[3]
+root tire_scale 0x80111130 TireScaleRow 6
+struct GearScaleRow 24
+  k 0 f32[6]
+root tire_gear_scale 0x80110F80 GearScaleRow 7
