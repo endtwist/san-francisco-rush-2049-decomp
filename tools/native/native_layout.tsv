@@ -3262,8 +3262,10 @@ root	arr_8011E888		0x8011E888	0	4	29	4	be	s32				4
 root	arr_8011E8FC		0x8011E8FC	0	4	49	4	be	s32				7
 root	zlib_bl_order		0x8011E9C0	0	1	80	1	be	struct	zlib_bl_order_t			
 root	unk_8011EA10		0x8011EA10	0	4	1	4	be	s32				2
-root	viewports		0x8011EA30	0	16	8	16	be	struct	Vp16			
+root	viewports		0x8011EA30	0	16	7	16	be	struct	Vp16			
 root	music		0x8011EAA0	0	1516	1	1516	be	struct	music_t			
+root	audio		0x8011EAA4	0	1	1	1	be	struct	audio_t			
+root	cb_frame		0x8011EAA8	0	4	1	4	be	u32				6
 root	unk_8011EACC		0x8011EACC	0	126	1	126	be	struct	unk_8011EACC_t			
 root	ui_8011EACF		0x8011EACF	0	1	1	1	be	struct	ui_8011EACF_t			
 root	arr_8011EAD0		0x8011EAD0	0	4	4	4	be	u32				6
@@ -4900,7 +4902,24 @@ root	unk_80149861		0x80149861	0	1	1	1	be	u8				1
 root	unk_80149864		0x80149864	0	4	1	4	be	u32				1
 root	event_list		0x80149868	0	4	1	4	be	struct	event_list_t			
 root	unk_8014986C		0x8014986C	0	4	1	4	be	u32				1
-root	view_rects		0x80149870	0	8	98	8	be	struct	Rect16			
+root	view_rect_full		0x80149870	0	8	1	8	be	struct	Rect16			
+root	unk_8014987A		0x8014987A	0	522	1	522	be	struct	unk_8014987A_t			
+root	arr_80149A4C		0x80149A4C	0	4	2	32	be	f32				1
+root	lap_times		0x80149A78	0	32	4	32	be	struct	lap_times_t			
+root	calib		0x80149AF8	0	2	1	2	be	struct	calib_t			
+root	calib_80149AF9		0x80149AF9	0	7	1	7	be	struct	calib_80149AF9_t			
+root	view_rect_two_top		0x80149B00	0	8	1	8	be	struct	Rect16			
+root	latch		0x80149B10	0	4	4	4	be	struct	latch_t			
+root	view_rect_two_bottom		0x80149B20	0	8	1	8	be	struct	Rect16			
+root	prev		0x80149B30	0	4	4	4	be	struct	prev_t			
+root	view_rect_quad_tl		0x80149B40	0	8	1	8	be	struct	Rect16			
+root	unk_80149B4C		0x80149B4C	0	1	4	1	be	u8				6434152
+root	stickb		0x80149B50	0	2	4	2	be	struct	stickb_t			
+root	view_rect_quad_tr		0x80149B58	0	8	1	8	be	struct	Rect16			
+root	or_enable		0x80149B64	0	1	4	1	be	struct	or_enable_t			
+root	view_rect_quad_bl		0x80149B68	0	8	1	8	be	struct	Rect16			
+root	stick_dpad		0x80149B74	0	1	4	1	be	struct	stick_dpad_t			
+root	view_rect_quad_br		0x80149B78	0	8	1	8	be	struct	Rect16			
 root	scene_boxes		0x80149B80	0	4	1	4	be	u32				8
 root	options_menu_80149B84		0x80149B84	0	544	1	544	be	struct	options_menu_80149B84_t			
 root	repeat_ts		0x80149B90	0	128	4	128	be	struct	repeat_ts_t			
@@ -16406,10 +16425,16 @@ member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
 member	text_t	bank	0x70	8	4	1	4	be	u32			N3.tsv	145
 member	text_t	glyphs	0x80	12	4	1	4	be	u32			N3.tsv	38
 member	text_t	page_tex_A0_	0xA0	16	4	1	4	be	s32		page_tex_A0:u32	N3.tsv	11
-member	text_t	flags	0x408	20	4	1	4	be	u32			N3.tsv	19
-member	text_t	x	0x612	24	2	1	2	be	s16			N3.tsv	11
-member	text_t	y	0x61E	26	2	1	2	be	s16			N3.tsv	10
-member	text_t	font	0x620	28	1	1	1	be	s8			N3.tsv	32
+member	text_t	char_to_glyph	0xF8	20	2	1	2	be	s16			N3.tsv	23
+member	text_t	tex_fmt	0x388	24	4	1	4	be	s32			N3.tsv	11
+member	text_t	tex_siz	0x3A8	28	4	1	4	be	s32			N3.tsv	11
+member	text_t	color	0x3C8	32	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
+member	text_t	line_gap	0x3E0	36	1	1	1	be	s8			N3.tsv	17
+member	text_t	char_gap	0x3F0	37	1	1	1	be	u8			N3.tsv	23
+member	text_t	flags	0x408	40	4	1	4	be	u32			N3.tsv	19
+member	text_t	x	0x612	44	2	1	2	be	s16			N3.tsv	11
+member	text_t	y	0x61E	46	2	1	2	be	s16			N3.tsv	10
+member	text_t	font	0x620	48	1	1	1	be	s8			N3.tsv	32
 member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	results_menu_80114728_t	handle	0x4	4	4	1	4	be	u32			N2.tsv	4
 member	results_menu_80114728_t	y_1C2	0x1C2	8	2	1	2	be	s16			rec H5+review-ok	13
@@ -16643,7 +16668,8 @@ member	arr_8011E838_t	nice_length	0x4	4	2	1	2	be	u16			decomp struct field confi
 member	arr_8011E838_t	max_chain	0x6	6	2	1	2	be	u16			decomp struct field config_s.max_chain (port generator comment)	1
 member	zlib_bl_order_t	code_length_index	0x0	0	1	1	1	be	u8			N4b.tsv	6
 member	viewport_t	scale_x	0x0	0	2	1	2	be	s16			N2.tsv	1
-member	music_t	group_id	0x5EA	0	2	1	2	be	u16			rec H5+review-ok	13
+member	music_t	song_handle	0x0	0	4	1	4	be	s32			N4b.tsv	8
+member	music_t	group_id	0x5EA	4	2	1	2	be	u16			rec H5+review-ok	13
 member	music_80151A6C_t	current_song	0x0	0	4	1	4	be	s32			N4b.tsv	4
 member	music_80151A6C_t	resource_slot	0x68	4	4	1	4	be	s32			N4b.tsv	4
 member	audio_t	initialized	0x0	0	1	1	1	be	s8			N4b.tsv	3
@@ -17159,13 +17185,12 @@ member	lap_times_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	f32		raw_3:u8@0,raw_2:u8@1,left
 member	calib_80149AF8_t	range_x	0x0	0	1	1	1	be	s8			N3.tsv	1
 member	calib_t	range_x_0	0x0	0	1	1	1	be	s8			N3.tsv	15
 member	calib_t	range_y	0x1	1	1	1	1	be	s8			N3.tsv	15
-member	calib_80149AF9_t	range_y_0	0x0	0	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_x_1	0x1	1	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_2	0x2	2	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_x_3	0x3	3	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_4	0x4	4	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_x_5	0x5	5	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_6	0x6	6	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_1	0x1	0	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_2	0x2	1	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_3	0x3	2	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_4	0x4	3	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_5	0x5	4	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_6	0x6	5	1	1	1	be	s8			N3b.tsv	2
 member	latch_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	15
 member	prev_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	6
 member	stickb_t	raw_x_0	0x0	0	1	1	1	be	s8			N3.tsv	9
@@ -30813,6 +30838,11 @@ member	unk_80149790_t	unk_44	0x44	32	4	1	4	be	u32			access trace	301277
 member	unk_80149790_t	unk_48	0x48	36	4	3	4	be	s32			access trace	5282246
 member	unk_80149790_t	unk_54	0x54	48	4	1	4	be	u32			access trace	602554
 member	unk_80149790_t	unk_94	0x94	52	4	1	4	be	u32		unk_94_s32:s32	access trace	55783
+member	unk_8014987A_t	unk_0	0x0	0	2	233	2	be	s16			access trace	170396340
+member	unk_8014987A_t	unk_1D6	0x1D6	466	2	14	2	be	s16			access trace	9143650
+member	unk_8014987A_t	unk_1F6	0x1F6	494	2	4	2	be	s16			access trace	2251036
+member	unk_8014987A_t	unk_202	0x202	504	4	1	4	be	f32			access trace	392
+member	unk_8014987A_t	unk_206	0x206	508	4	1	4	be	f32			access trace	140
 member	unk_80149B94_t	unk_0	0x0	0	4	31	4	be	u32			access trace	2243928
 member	unk_80149B94_t	unk_80	0x80	124	4	31	4	be	u32			access trace	2197425
 member	unk_80149B94_t	unk_100	0x100	248	4	31	4	be	u32			access trace	2185562

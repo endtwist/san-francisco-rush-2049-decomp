@@ -697,17 +697,17 @@
   "executed_lines": 11,
   "killed": 4,
   "log": [
-   "' == ' -> ' != ' line 55: killed",
-   "' == ' -> ' != ' line 43: killed",
-   "' == ' -> ' != ' line 79: killed",
-   "' > ' -> ' >= ' line 41: SURVIVED",
-   "' == ' -> ' != ' line 79: killed"
+   "' == ' -> ' != ' line 53: killed",
+   "' > ' -> ' >= ' line 39: SURVIVED",
+   "' == ' -> ' != ' line 77: killed",
+   "' == ' -> ' != ' line 41: killed",
+   "' == ' -> ' != ' line 77: killed"
   ],
   "mutants": 5,
   "sites_executed": 5,
   "sites_total": 58,
   "src": "game/physics/split_views_setup_2p_narrow.c",
-  "src_sha": "d99300d66b37d6bd2e64e4d6310dc4db78bb9e512ecf2bd01c65b17176582803",
+  "src_sha": "4a87a7cc013926321cd22510fdc4fa9fa0ea3b7477213b74c972efc62fa582b7",
   "via": "native-diffcheck"
  },
  "text_cmd_queue_replay": {
