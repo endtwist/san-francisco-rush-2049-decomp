@@ -11,24 +11,30 @@
  * ROM: 0x800D5BB0 (224 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
+void pp_impact_state_reset(s16 slot);
+
+/* Clears the impact state of one player: its five contact points, the scrape-loop sound (freed, handle -1), the scrape state and the three
+ * sound timestamps. */
 void pp_impact_state_reset(s16 slot)
 {
-    u32 s = (u32)(s32)slot;
-    u32 rec = 0x80140808u + s * 120u;
     s32 k;
     for (k = 0; k < 5; k++) {
-        pp_st_u32(rec + 24u * k + 0x14, 0);
-        pp_st_f32(rec + 24u * k + 0x00, 0.0f);
-        pp_st_f32(rec + 24u * k + 0x10, 0.0f);
+        ImpactPoint *point = &NAT_AT(impact_points, (s32)slot * 5 + k);
+        point->flag = 0;
+        point->force = 0.0f;
+        point->timestamp = 0.0f;
     }
-    snd_free(pp_ld_u32(0x80140AE0u + s * 4u));
-    pp_st_u32(0x80140AE0u + s * 4u, (u32)-1);
-    pp_st_u16(0x80140A08u + s * 2u, 0);
-    pp_st_f32(0x80140B10u + s * 4u, 0.0f);
-    pp_st_f32(0x80140BE0u + s * 4u, 0.0f);
-    pp_st_f32(0x80142518u + s * 4u, 0.0f);
+    snd_free(NAT_AT(impact_snd_handle, slot));
+    NAT_AT(impact_snd_handle, slot) = -1;
+    NAT_AT(impact_scrape_state, slot) = 0;
+    NAT_AT(impact_state_80140B10, slot).scrape_time = 0.0f;
+    NAT_AT(impact_hit_time, slot) = 0.0f;
+    NAT_AT(impact_kind_time, slot) = 0.0f;
 }
 
 PPRet pp_thunk_impact_state_reset(const PPArg *a)

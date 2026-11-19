@@ -726,6 +726,13 @@ struct ImpactPoint 24
   timestamp 16 f32
   flag      20 s32
 root impact_points 0x80140808 ImpactPoint 20
+#   (r2-U3) the per-player impact sound state (physics/impact_state_reset.c, car_sounds_start): the state map has only player 0 (or
+#   nothing) of each table as a piece of other blocks. Four players each: the sound handle of the scrape loop (s32, -1: none), and the
+#   times of the last hit and the last collision-kind sound (f32); the scrape sound state (s16 x 4 at 0x80140A08) extends unk_801409E8 below
+array impact_scrape_state 0x80140A08 s16 4
+array impact_snd_handle 0x80140AE0 s32 4
+array impact_hit_time 0x80140BE0 f32 4
+array impact_kind_time 0x80142518 f32 4
 #   billboard_yaw_mtx (camera/billboard_yaw_mtx.c): the yaw billboard matrix the renderer builds each view, a 4x4 float matrix (libultra
 #   guLookAtF layout, 64 bytes) at 0x80124F30 next to the view matrix at 0x80124EF0; the state map has the nine touched words as pieces of
 #   three other blocks
@@ -1171,7 +1178,10 @@ ptrfield code_symbols_t 0 u8
 #   0x801391F0 freelist: the head of the effect node free list (effect_node_free.c: head->next); the pool is effect_node_pool
 ptrglobal freelist EffectNode
 #   0x801409E8 (unk_801409E8 +0): the track vertex table, 6-byte elements of three s16 (track_bounds_compute.c: vertex = base + i * 6)
-ptrfield unk_801409E8_t 0 s16
+# (r2-U3) the track vertex table pointer (was ptrfield unk_801409E8_t 0 s16): impact_scrape_state (0x80140A08) takes the rest of the block,
+# so the pointer is a word of its own
+global track_vertex_table 0x801409E8 ptr
+ptrglobal track_vertex_table s16
 #   0x80156948 checkword's static match pointer: a byte of the word being matched (checkword.c)
 ptrglobal unk_80156948 u8
 #   0x8015B250 gfx_frame.block: the frame's display list block, addressed by byte offsets (+640 lookats, +40128 the command area: frame_task_submit.c)

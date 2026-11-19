@@ -12055,14 +12055,14 @@
   "via": "native-diffcheck"
  },
  "voice_position_set": {
-  "cases": 874,
+  "cases": 1007,
   "code_lines": 17,
   "equivalent": 0,
   "executed_lines": 17,
-  "killed": 1,
+  "killed": 2,
   "log": [
    "' > ' -> ' >= ' line 47: SURVIVED",
-   "' < ' -> ' <= ' line 44: SURVIVED",
+   "' < ' -> ' <= ' line 44: killed",
    "' != ' -> ' == ' line 39: killed"
   ],
   "mutants": 3,

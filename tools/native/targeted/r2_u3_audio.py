@@ -292,7 +292,29 @@ def snd_voice_rank_apply(D):
     return out
 
 
+# ---- impact_state_reset(slot): the five points of the slot, the scrape handle (freed through snd_free), the scrape state and the timestamps;
+# the words around the slot's records (the next slot's first point, the neighbouring tables) are set so that a write past the slot shows
+def impact_state_reset(D):
+    out = []
+    PTS, HND = 0x80140808, 0x80140AE0
+    for slot in (0, 1, 2, 3):
+        words = {HND + 4 * slot: 0x10020 + slot, 0x80140A08 + 2 * slot: 7, 0x80140B10 + 4 * slot: fbits(1.5), 0x80140BE0 + 4 * slot: fbits(2.5),
+                 0x80142518 + 4 * slot: fbits(3.5)}
+        for k in range(5):
+            r = PTS + 120 * slot + 24 * k
+            words.update({r: fbits(9.0), r + 16: fbits(8.0), r + 20: 5})
+        for extra in (PTS + 120 * (slot + 1), PTS + 120 * slot - 24, PTS + 120 * slot + 120 + 20):
+            words[extra] = 0x7777
+            words[extra + 16] = 0x6666
+        words[PTS + 120 * slot + 120 + 20] = 0x5555
+        words[HND + 4 * slot + 4] = 0x44
+        words[HND + 4 * slot - 4] = 0x33
+        out.append({'args': [slot], 'words': words, 'kids': [D.kid(0x80091C04, [0x10020 + slot], 0)]})
+    return out
+
+
 TABLE = {
+    'impact_state_reset': (0x800D5BB0, 'v', impact_state_reset),
     'hw_ai_set_frequency': (0x80010D3C, 'v', hw_ai_set_frequency),
     'hw_reinit': (0x80014434, 'i', hw_reinit),
     'snd_reinit': (0x800108E0, 'i', snd_reinit),
