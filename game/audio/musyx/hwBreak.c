@@ -7,18 +7,18 @@
  * ROM: 0x80014AF0 (76 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 void pp_hwBreak(s32 index);
 
 void pp_hwBreak(s32 index)
 {
-    {
-        if (pp_ld_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 0 /*AudioState.active*/))
-            {
-                pp_st_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 0 /*AudioState.active*/, 0);
-                pp_st_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 97 /*AudioState.release_pending*/, 1);
-            }
+    AudioState *voice = MX_VOICE(index);
+    if (voice->active) {
+        voice->active = 0;
+        voice->changed = 1;
     }
 }
 

@@ -5,15 +5,15 @@
  * ROM: 0x80014C18 (40 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 u32 pp_hwGetPos(s32 index);
 
 u32 pp_hwGetPos(s32 index)
 {
-    {
-        return pp_ld_u32(LD(g_hw.voice_slots) + (u32)index * 104u + 20 /*AudioState.position*/);
-    }
+    return MX_VOICE(index)->position14;
 }
 
 PPRet pp_thunk_hwGetPos(const PPArg *a)

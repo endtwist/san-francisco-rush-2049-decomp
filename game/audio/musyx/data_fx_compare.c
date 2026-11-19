@@ -7,21 +7,20 @@
  * ROM: 0x80017018 (40 bytes)
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/types.h"
+#include "musyx_native.h"
 
-s32 pp_data_fx_compare(u32 left, u32 right);
+s32 pp_data_fx_compare(const unk_800426A0_t *left, const FxDescriptor *right);
 
-s32 pp_data_fx_compare(u32 left, u32 right)
+s32 pp_data_fx_compare(const unk_800426A0_t *left, const FxDescriptor *right)
 {
-    {
-        return LDR(unk_800426A0, left, key) - pp_ld_u16(right + 0 /*PackedLeadingKey.key*/);
-    }
+    return left->key - right->key;
 }
 
 PPRet pp_thunk_data_fx_compare(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_data_fx_compare(a[0].v.i, a[1].v.i);
+    r.i = pp_data_fx_compare((const unk_800426A0_t *)nat_ptr(a[0].v.i), (const FxDescriptor *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_data_fx_compare = { "data_fx_compare", 0x80017018u, "ii", 'i', 32, pp_thunk_data_fx_compare, 'g' };

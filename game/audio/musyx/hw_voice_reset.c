@@ -8,29 +8,27 @@
  * ROM: 0x80011C1C (104 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 void pp_hw_voice_reset(u16 index, u16 flags);
 
 void pp_hw_voice_reset(u16 index, u16 flags)
 {
-    {
-        u32 audio;
-        audio = LD(g_hw.voice_slots) + index * 104u;
-        STR(heap_8010FC80_3328, audio, active, 0);
-        pp_st_u16(audio + 2 /*AudioState.flags*/, flags);
-        STR(heap_8010FC80_3328, audio, rate, 4096);
-        STR(heap_8010FC80_3328, audio, held, 1);
-        pp_st_u16(audio + 24 /*AudioState.fields18*/ + 0 * 2u, 0);
-        pp_st_u16(audio + 24 /*AudioState.fields18*/ + 1 * 2u, 0);
-        pp_st_u16(audio + 24 /*AudioState.fields18*/ + 2 * 2u, 0);
-        pp_st_u16(audio + 24 /*AudioState.fields18*/ + 3 * 2u, 0);
-        pp_st_u16(audio + 64 /*AudioState.fields40*/ + 0 * 2u, 0);
-        pp_st_u16(audio + 64 /*AudioState.fields40*/ + 1 * 2u, 0);
-        pp_st_u16(audio + 64 /*AudioState.fields40*/ + 2 * 2u, 0);
-        pp_st_u16(audio + 64 /*AudioState.fields40*/ + 3 * 2u, 0);
-    }
+    AudioState *audio = MX_VOICE(index);
+    audio->active = 0;
+    audio->flags = flags;
+    audio->rate = 4096;
+    audio->held = 1;
+    audio->fields18[0] = 0;
+    audio->fields18[1] = 0;
+    audio->fields18[2] = 0;
+    audio->fields18[3] = 0;
+    audio->value40 = 0;
+    audio->value42 = 0;
+    audio->value44 = 0;
+    audio->value46 = 0;
 }
 
 PPRet pp_thunk_hw_voice_reset(const PPArg *a)

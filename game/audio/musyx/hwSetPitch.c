@@ -5,21 +5,19 @@
  * ROM: 0x80014A0C (104 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 void pp_hwSetPitch(s32 index, u16 rate);
 
 void pp_hwSetPitch(s32 index, u16 rate)
 {
-    {
-        if (rate <= 8192)
-            {
-                pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 4 /*AudioSlot.rate*/, rate);
-            }
-        else
-            {
-                pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 4 /*AudioSlot.rate*/, 8192);
-            }
+    AudioState *voice = MX_VOICE(index);
+    if (rate <= 8192) {
+        voice->rate = rate;
+    } else {
+        voice->rate = 8192;
     }
 }
 

@@ -5,15 +5,15 @@
  * ROM: 0x800149DC (40 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 void pp_hw_voice_hold_clear(s32 index);
 
 void pp_hw_voice_hold_clear(s32 index)
 {
-    {
-        pp_st_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 1 /*AudioState.pending*/, 0);
-    }
+    MX_VOICE(index)->held = 0;
 }
 
 PPRet pp_thunk_hw_voice_hold_clear(const PPArg *a)

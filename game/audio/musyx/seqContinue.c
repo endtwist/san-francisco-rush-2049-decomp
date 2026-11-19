@@ -12,42 +12,22 @@
  * ROM: 0x80018FEC (128 bytes)  seqContinue
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 
-static u32 pp_seqGetPrivateId(u32 identifier);
 void pp_seqContinue(u32 identifier);
-
-static u32 pp_seqGetPrivateId(u32 identifier)
-{
-    {
-        s32 i;
-        for (i = 0; i < 8; ++i)
-            {
-                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
-                    {
-                        return (identifier & 2147483648u) | (u32)i;
-                    }
-            }
-        return 4294967295u;
-    }
-}
 
 void pp_seqContinue(u32 identifier)
 {
-    {
-        u32 index;
-        index = pp_seqGetPrivateId(identifier);
-        if (index != 4294967295u)
-            {
-                if ((index & 2147483648u) == 0)
-                    {
-                        ST(arr_80043EB8, index, activeFC0, 1);
-                    }
-                else
-                    {
-                        pp_st_u8(0x80043EB8u + (index & 2147483647u) * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + (index & 2147483647u) * 4088u + 4078 /*SequenceContext.flagsFEE*/) & ~8));
-                    }
-            }
+    u32 index;
+    index = mx_seq_private_id(identifier);
+    if (index != 4294967295u) {
+        MX_CHECK(index & 2147483647u, seq_contexts);
+        if ((index & 2147483648u) == 0) {
+            seq_contexts[index].activeFC0 = 1;
+        } else {
+            seq_contexts[index & 2147483647u].flags = (u8)(seq_contexts[index & 2147483647u].flags & ~8);
+        }
     }
 }
 

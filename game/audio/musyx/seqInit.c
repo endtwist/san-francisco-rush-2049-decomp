@@ -12,52 +12,44 @@
  * ROM: 0x800199F4 (108 bytes)  seqInit
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "musyx_native.h"
 
 static void pp_seq_note_pool_init(void);
 static void pp_seq_id_counter_reset(void);
 void pp_seqInit(void);
 
+/* the note pool: 256 nodes chained in index order, the first one the head of the free list */
 static void pp_seq_note_pool_init(void)
 {
-    {
-        u32 previous;
-        s32 i;
-        previous = 0;
-        ST(st_seq.note_free_list, 0x800426B0u);
-        for (i = 0; i < 256; i++)
-            {
-                ST(arr_800426B0, i, previous, previous);
-                if (previous != 0)
-                    {
-                        STR(unk_80042A40, previous, next, 0x800426B0u + (u32)i * 24u);
-                    }
-                previous = 0x800426B0u + (u32)i * 24u;
-            }
-        STR(unk_80042A40, previous, next, 0);
+    SequenceNode *previous;
+    s32 i;
+    previous = NULL;
+    seq_80043EB0.note_free_list = &seq_nodes[0];
+    for (i = 0; i < MX_COUNT(seq_nodes); i++) {
+        seq_nodes[i].previous = previous;
+        if (previous != NULL) {
+            previous->next = &seq_nodes[i];
+        }
+        previous = &seq_nodes[i];
     }
+    previous->next = NULL;
 }
 
 static void pp_seq_id_counter_reset(void)
 {
-    {
-        ST(st_seq.public_id_counter, 0);
-    }
+    seq.public_id_counter = 0;
 }
 
 void pp_seqInit(void)
 {
-    {
-        u32 index;
-        for (index = 0; index < 8; index++)
-            {
-                ST(arr_80043EB8, index, activeFC0, 0);
-                ST(arr_80043EB8, index, inactiveFC1, 1);
-            }
-        pp_seq_note_pool_init();
-        pp_seq_id_counter_reset();
+    u32 index;
+    for (index = 0; index < (u32)MX_COUNT(seq_contexts); index++) {
+        seq_contexts[index].activeFC0 = 0;
+        seq_contexts[index].inactiveFC1 = 1;
     }
+    pp_seq_note_pool_init();
+    pp_seq_id_counter_reset();
 }
 
 PPRet pp_thunk_seqInit(const PPArg *a)

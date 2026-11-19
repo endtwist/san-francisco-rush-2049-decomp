@@ -9,24 +9,23 @@
  * ROM: 0x80021700 (100 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "musyx_native.h"
 
 s32 pp_macSetExternalKeyoff(u32 id);
 
 s32 pp_macSetExternalKeyoff(u32 id)
 {
-    {
-        u32 voice;
-        if (id != 4294967295u)
-            {
-                voice = 0x8004BEB8u + (id & 255) * 416u;
-                if (pp_ld_u32(voice + 96 /*VoiceState.id60*/) == id)
-                    {
-                        pp_st_u32(voice + 36 /*VoiceState.flags24*/, pp_ld_u32(voice + 36 /*VoiceState.flags24*/) | 8);
-                        return 0;
-                    }
-            }
-        return -1;
+    VoiceState *voice;
+    if (id != 4294967295u) {
+        MX_CHECK(id & 255, synth_voice_table);
+        voice = &synth_voice_table[id & 255];
+        if (voice->identifier == id) {
+            voice->flags = voice->flags | 8;
+            return 0;
+        }
     }
+    return -1;
 }
 
 PPRet pp_thunk_macSetExternalKeyoff(const PPArg *a)

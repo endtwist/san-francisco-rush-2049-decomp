@@ -16,13 +16,7 @@ u32 pp_seqGetPrivateId(u32 identifier);
 
 u32 pp_seqGetPrivateId(u32 identifier)
 {
-    s32 i;
-    for (i = 0; i < MX_COUNT(arr_80043EB8); ++i) {
-        if (arr_80043EB8[i].inactiveFC1 == 0 && arr_80043EB8[i].identifier == (identifier & 2147483647u)) {
-            return (identifier & 2147483648u) | (u32)i;
-        }
-    }
-    return 4294967295u;
+    return mx_seq_private_id(identifier);
 }
 
 PPRet pp_thunk_seqGetPrivateId(const PPArg *a)

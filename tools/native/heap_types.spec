@@ -201,20 +201,22 @@ root audio_cache_nodes 0x802142E0 heap_8010FC80_6144 256 24
 struct SampleRecord 28
   identifier       0  u16
   references       2  u16
+  offset           4  u32
   data             8  u32
   frequency       12  u32
-  offset          16  u32
+  payload_offset  16  u32
   payload_data    20  u32
   looplength      24  u32
 root sample_records 0x801A5380 SampleRecord 196
 #   SFX group descriptors of the three groups the sessions register (12 bytes each: 74, 13 and 10 entries)
 struct FxDescriptor 12
   key        0  u16
+  unk_2                    2     u16
   flags      8  u8
   parameter  9  u8
 root fx_descriptors_801A1B38 0x801A1B38 FxDescriptor 74
 root fx_descriptors_801A1F18 0x801A1F18 FxDescriptor 13
-root fx_descriptors_801A2014 0x801A2014 FxDescriptor 10
+root fx_descriptors_801A2014 0x801A2014 FxDescriptor 17
 #   sequence engine: the note pool (256 nodes of 24 bytes, decomp record SequenceNode) and the 8 sequence contexts (4088 bytes each,
 #   decomp record SequenceContext: the members the sequence functions of batch B1 use, named as in the state map where there is one)
 struct SequenceNode 24
@@ -225,19 +227,137 @@ root seq_nodes 0x800426B0 SequenceNode 256
 ptrfield seq_80043EB0_t 0 SequenceNode
 struct SequenceContext 4088
   identifier     0      u32
+  bank_b                   136   u32
+  enabled                  272   u32
+  second114                276   u32
   half120      288      u32
   rate124      292      u32
+  streams_vj_streams       296   u32
+  raw_12C                  300   u32[3]
+  channels528_vj_channels528 1320  u8
+  tracks_3_vj_tracks       1384  u32[4]
+  raw_578                  1400  u32[2]
   timingStartF68 3944   u32
   currentF6C   3948     u32
   lowF70       3952     u32
   highF74      3956     u32
   note_head    3960     ptr SequenceNode
   note_tail    3964     ptr SequenceNode
+  programs_vj_programs     3968  u32
   activeFC0    4032     u8
   inactiveFC1  4033     u8
   channelFC4   4036     u8
+  state                    4037  u8
+  valueFE0                 4064  u8
+  firstFE4                 4068  u32
+  secondFE8                4072  u32
+  valueFEC                 4076  u16
   flags        4078     u8
   pendingFF0   4080     u32
+  pending_FF4              4084  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
 ptrfield seq_t 8 SequenceContext
 global unk_8004F808 0x8004F808 u32
+#   synth voices: 32 voices of 416 bytes (0x8004BEB8 .. 0x8004F2B8), decomp record VoiceState. Members: the ones the voice input functions
+#   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
+#   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
+struct VoiceState 416
+  command00                0     u32
+  current04                4     u32
+  saved08                  8     u32
+  next_identifier          16    u32
+  parent_identifier        20    u32
+  entry18                  24    u32
+  flags          36  u32
+  age28                    40    u32
+  ageSpeed2C               44    u16
+  channel2E                46    u8
+  volume_curve             47    u8
+  volume30                 48    u32
+  panning38                56    u32
+  words40                  64    u32[2]
+  pitch_step_reload_48_    72    u8
+  status49                 73    u8
+  channel        74  u8
+  set            75  u8
+  external4C               76    u8
+  base_key                 78    u16
+  key                      80    u16
+  volume52                 82    u8
+  panning53                83    u8
+  channel54                84    u8
+  channel55                85    u8
+  section56                86    u8
+  identifier     96  u32
+  macro64                  100   u16
+  loop68                   104   u16
+  bend_range_down          106   u8
+  bend_range_up            107   u8
+  vibrato_phase            108   u32
+  vibrato_period           112   u32
+  vibrato_value            116   u32
+  vibrato_depth_keys       120   u8
+  vibrato_depth_cents      121   u8
+  pitch_step_delta         124   u32
+  volume_target            136   u32
+  glide                    140   u32
+  pitch                    148   u32
+  state98                  152   u8
+  depth99                  153   u8
+  flag9A                   154   u8
+  deadline9C               156   u32
+  pan_ramp_time            168   u32
+  pan_target               172   u32
+  pitch_step_count         176   u8
+  volume_ramp_time         180   u32
+  pitch_bend               184   u16
+  allocationBA             186   u16
+  activeBD                 189   u8
+  groupBE                  190   u8
+  groupBF                  191   u8
+  cents                    192   s8
+  original_key             193   u8
+  output_level             194   u8
+  output_level_lo          195   u8
+  input0_controller 196 u8
+  input0_combine 197 u8
+  input0_scale 198 u16
+  input0_count 212 u8
+  input1_controller 214 u8
+  input1_combine 215 u8
+  input1_scale 216 u16
+  input1_count 230 u8
+  input2_controller 232 u8
+  input2_combine 233 u8
+  input2_scale 234 u16
+  input2_count 248 u8
+  input3_controller 250 u8
+  input3_combine 251 u8
+  input3_scale 252 u16
+  input3_count 266 u8
+  input4_controller 268 u8
+  input4_combine 269 u8
+  input4_scale 270 u16
+  input4_count 284 u8
+  input5_controller 286 u8
+  input5_combine 287 u8
+  input5_scale 288 u16
+  input5_count 302 u8
+  input6_controller 304 u8
+  input6_combine 305 u8
+  input6_scale 306 u16
+  input6_count 320 u8
+  input7_controller 322 u8
+  input7_combine 323 u8
+  input7_scale 324 u16
+  input7_count 338 u8
+  input8_controller 340 u8
+  input8_combine 341 u8
+  input8_scale 342 u16
+  input8_count 356 u8
+  lfo_vj_phase             360   u32
+  lfo_vj_period_16C        364   u32
+  lfo170        368  s16
+  lfo_1_period             376   u32
+  lfo17C        380  s16
+root synth_voice_table 0x8004BEB8 VoiceState 32

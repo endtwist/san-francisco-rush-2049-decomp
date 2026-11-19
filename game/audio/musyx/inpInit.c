@@ -9,55 +9,55 @@
  * ROM: 0x8002106C (228 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "musyx_native.h"
 
-void pp_inpInit(u32 voice);
+void pp_inpInit(VoiceState *voice);
 
-void pp_inpInit(u32 voice)
+void pp_inpInit(VoiceState *voice)
 {
-    {
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 0 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 7);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 0 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 0 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 0 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 1 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 10);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 1 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 1 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 1 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 2 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 131);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 2 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 2 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 2 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 3 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 128);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 3 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 3 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 3 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 5 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 5 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 5 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 5 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 6 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 64);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 6 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 6 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 6 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 7 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 65);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 7 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 7 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 7 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 8 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 91);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 8 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 8 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 8 * 18u + 16 /*ControlInput.count*/, 1);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 4 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 0 /*ControlSource.controller*/, 132);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 4 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 1 /*ControlSource.combine*/, 0);
-        pp_st_u16(voice + 196 /*VoiceControls.input*/ + 4 * 18u + 0 /*ControlInput.source*/ + 0 * 4u + 2 /*ControlSource.scale*/, 256);
-        pp_st_u8(voice + 196 /*VoiceControls.input*/ + 4 * 18u + 16 /*ControlInput.count*/, 1);
-    }
+    voice->input0_controller = 7;
+    voice->input0_combine = 0;
+    voice->input0_scale = 256;
+    voice->input0_count = 1;
+    voice->input1_controller = 10;
+    voice->input1_combine = 0;
+    voice->input1_scale = 256;
+    voice->input1_count = 1;
+    voice->input2_controller = 131;
+    voice->input2_combine = 0;
+    voice->input2_scale = 256;
+    voice->input2_count = 1;
+    voice->input3_controller = 128;
+    voice->input3_combine = 0;
+    voice->input3_scale = 256;
+    voice->input3_count = 1;
+    voice->input5_controller = 1;
+    voice->input5_combine = 0;
+    voice->input5_scale = 256;
+    voice->input5_count = 1;
+    voice->input6_controller = 64;
+    voice->input6_combine = 0;
+    voice->input6_scale = 256;
+    voice->input6_count = 1;
+    voice->input7_controller = 65;
+    voice->input7_combine = 0;
+    voice->input7_scale = 256;
+    voice->input7_count = 1;
+    voice->input8_controller = 91;
+    voice->input8_combine = 0;
+    voice->input8_scale = 256;
+    voice->input8_count = 1;
+    voice->input4_controller = 132;
+    voice->input4_combine = 0;
+    voice->input4_scale = 256;
+    voice->input4_count = 1;
 }
 
 PPRet pp_thunk_inpInit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_inpInit(a[0].v.i);
+    pp_inpInit((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_inpInit = { "inpInit", 0x8002106Cu, "i", 'v', 32, pp_thunk_inpInit, 'g' };
