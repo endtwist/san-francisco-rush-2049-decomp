@@ -142,7 +142,7 @@ class Names:
 
 # ---------------------------------------------------------------------------------------------------- data classes
 class Member:
-    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst', 'ptype')
+    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst', 'ptype', 'inner', 'innerst')
 
     def __init__(self, name, ctype, off, w, count=1, es=None, weight=1, named=False, src='', target=None):
         self.name, self.ctype, self.off, self.w, self.count = name, ctype, off, w, count
@@ -153,6 +153,8 @@ class Member:
         self.native_off = None
         self.lit = None
         self.ptype = None       # a pointer to a scalar (`ptrfield TYPE OFF u16`): the C type pointed to; no object is made for it
+        self.inner = None       # ctype 'nested': the name of the spec struct each element is (spec_member), innerst: the Struct once resolved
+        self.innerst = None
 
     def ranges(self):
         return [(self.off + k * self.es, self.off + k * self.es + self.w) for k in range(self.count)]
@@ -171,9 +173,13 @@ class Member:
         return self.w * self.count
 
     def align(self):
+        if self.ctype == 'nested':
+            return self.innerst.align
         return 8 if self.ctype == 'ptr' else (1 if self.ctype == 'bytes' else self.w)
 
     def csize(self):
+        if self.ctype == 'nested':
+            return self.innerst.native_size * self.count
         return 8 * self.count if self.ctype == 'ptr' else self.w * self.count
 
 
@@ -795,7 +801,17 @@ def settle_struct(members, report_views):
     return kept, views
 
 
+SPEC_STRUCTS = {}   # spec struct name -> Struct (nested members resolve their element struct here)
+
+
 def layout_struct(st, names):
+    for m in st.members:
+        if m.ctype == 'nested' and m.innerst is None:
+            m.innerst = SPEC_STRUCTS[m.inner]
+            if not m.innerst.native_size:
+                layout_struct(m.innerst, names)
+            if m.es is None or m.es == 0:
+                m.es = m.innerst.n64_size
     ms = sorted(st.members, key=lambda m: (m.off, m.w))
     off = 0
     al = 1
@@ -934,6 +950,8 @@ def load_spec(names):
             st.n64_size = int(f[2], 0)
             st.spec = True
             out.append(st)
+            SPEC_STRUCTS[f[1]] = st
+            SPEC_STRUCTS[st.name] = st
             continue
         f = f[1:] if f[0] == '\x00member' else f
         nm, off, kind = f[0], int(f[1], 0), f[2]
@@ -948,6 +966,19 @@ def load_spec(names):
     return out, glob, ptrf, sroots
 
 
+_SPEC_SIZES = {}
+
+
+def spec_sizes():
+    """`struct NAME SIZE` lines of the spec: the N64 size of every spec struct (a nested member needs it before the structs are made)"""
+    if not _SPEC_SIZES:
+        for l in open(SPEC):
+            f = l.split('#')[0].split()
+            if len(f) >= 3 and f[0] == 'struct' and l[0] == 's':
+                _SPEC_SIZES[f[1]] = int(f[2], 0)
+    return _SPEC_SIZES
+
+
 def spec_member(nm, off, kind, target=''):
     """one spec member: `KIND`, `KIND[N]` (elements one width apart) or `KIND[N:ES]` (N elements ES bytes apart), or `ptr TARGET`"""
     cnt, es = 1, None
@@ -960,6 +991,13 @@ def spec_member(nm, off, kind, target=''):
     if kind == 'ptr':
         m = Member(nm, 'ptr', off, 4, cnt, es, 20, True, 'heap_types.spec')
         m.target = target
+    elif kind not in SIZE:
+        # a nested struct array: `STRUCT[N:ES]` (N elements of the spec struct STRUCT, ES bytes apart; ES defaults to the struct's N64 size).
+        # The width is the struct's N64 size, resolved in finalize (resolve_nested); the serializer tables list the leaf members of every element.
+        if kind not in spec_sizes():
+            raise SystemExit('heap_types.spec: member %s: unknown type %s' % (nm, kind))
+        m = Member(nm, 'nested', off, spec_sizes()[kind], cnt, es, 20, True, 'heap_types.spec')
+        m.inner = kind
     else:
         m = Member(nm, kind, off, SIZE[kind], cnt, es, 20, True, 'heap_types.spec')
     return m
@@ -1108,7 +1146,9 @@ def build_model():
                 # an extension member replaces the generated members of its bytes (the same name, or any byte in common)
                 mine = set(b for lo, hi in m.ranges() for b in range(lo, hi))
                 r.members = [x for x in r.members if x.name != m.name and not mine.intersection(b for lo, hi in x.ranges() for b in range(lo, hi))]
-                r.members.append(Member(m.name, m.ctype, m.off, m.w, m.count, m.es, m.weight, True, m.src, m.target))
+                nm_ = Member(m.name, m.ctype, m.off, m.w, m.count, m.es, m.weight, True, m.src, m.target)
+                nm_.inner = m.inner
+                r.members.append(nm_)
                 extends_used.add(r.cname_want)
 
     # --- name the members, count arrays, settle overlaps
@@ -1858,6 +1898,8 @@ def cdecl(m):
         return '%s%s%s;' % (t, name, arr)
     if m.ctype == 'bytes':
         return 'u8 %s[%d];' % (m.name, m.count)
+    if m.ctype == 'nested':
+        return '%s %s%s;' % (m.innerst.name, m.name, '[%d]' % m.count if m.count > 1 else '')
     if m.alts or m.altst:
         parts = [one(m.name, m.ctype, m.target)] + [one(n, c, None) for n, c in m.alts]
         for li, ly in enumerate(m.altst):
@@ -1878,6 +1920,42 @@ def cdecl(m):
             parts.append('struct%s { %s };' % (' __attribute__((packed))' if packed else '', ' '.join(body)))
         return 'union { ' + ' '.join(parts) + ' };'
     return one(m.name, m.ctype, m.target)
+
+
+def flat_rows(st):
+    """the serializer rows of a struct: its members, a nested struct array replaced by the leaf members of every element
+    (n64 offset = off + k * es + leaf offset, native offset = offset of element k + leaf native offset). Returns
+    [(name, path, n64_off, native_off, count, es, ctype, width, target Struct or None, Member)]; path is the C member designator
+    (`voices[3].pitch`) for offsetof."""
+    out = []
+    for m in st.members:
+        if m.ctype == 'nested':
+            inner = flat_rows(m.innerst)
+            for k in range(m.count):
+                for (nm, path, n64, noff, cnt, es, ct, w, tg, lm) in inner:
+                    pre = '%s[%d].' % (m.name, k) if m.count > 1 else m.name + '.'
+                    out.append((pre + nm, pre + path, m.off + k * m.es + n64, m.native_off + k * m.innerst.native_size + noff, cnt, es, ct, w, tg, lm))
+        else:
+            tg = m.target if (m.ctype == 'ptr' and m.target is not None) else None
+            out.append((m.name, m.name, m.off, m.native_off, m.count, m.es, m.ctype, m.w, tg, m))
+    return out
+
+
+def struct_order(structs):
+    """definition order for the header: a struct after the structs it nests (sids stay as they are)"""
+    seen, out = set(), []
+
+    def visit(st):
+        if st.sid in seen:
+            return
+        seen.add(st.sid)
+        for m in st.members:
+            if m.ctype == 'nested':
+                visit(m.innerst)
+        out.append(st)
+    for st in structs:
+        visit(st)
+    return out
 
 
 def emit_header(M):
@@ -1906,7 +1984,7 @@ def emit_header(M):
         A('    NAT_SID_%s = %d,' % (st.name, st.sid))
     A('};')
     A('')
-    for st in M.structs:
+    for st in struct_order(M.structs):
         A('/* %s: %d bytes native, %d bytes N64%s */' % (st.name, st.native_size, st.n64_size,
                                                         (', heap allocation of %d bytes' % st.heap_size) if st.heap_size else ''))
         A('struct %s {' % st.name)
@@ -1949,23 +2027,27 @@ def emit_layout_c(M):
         A('_Static_assert(sizeof(%s) == %d, "%s size");' % (st.name, st.native_size, st.name))
         for m in st.members:
             A('_Static_assert(offsetof(%s, %s) == %d, "%s.%s");' % (st.name, m.name, m.native_off, st.name, m.name))
+        for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in flat_rows(st):
+            if path != nm or '.' in path:
+                A('_Static_assert(offsetof(%s, %s) == %d, "%s.%s");' % (st.name, path, noff, st.name, nm))
     A('')
     A('const NatMember nat_members[] = {')
     first = {}
     n = 0
     for st in M.structs:
         first[st.sid] = n
-        for m in st.members:
-            tg = m.target.sid if (m.ctype == 'ptr' and m.target is not None) else -1
-            A('    { %d, offsetof(%s, %s), %d, %d, %d, %d, %d, "%s" },' % (m.off, st.name, m.name, m.count, m.es, KIND_ID[m.ctype], m.w, tg, m.name))
+        for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in flat_rows(st):
+            tg = tgs.sid if tgs is not None else -1
+            A('    { %d, offsetof(%s, %s), %d, %d, %d, %d, %d, "%s" },' % (n64, st.name, path, cnt, es, KIND_ID[ct], w, tg, nm))
             n += 1
     A('    { 0, 0, 0, 0, 0, 0, 0, 0 }')
     A('};')
     A('const unsigned nat_nmembers = %d;' % n)
     A('const NatStruct nat_structs[] = {')
     for st in M.structs:
-        span = max((m.off + ((m.count - 1) * m.es + m.w if m.ctype != 'bytes' else m.count) for m in st.members), default=0)
-        A('    { "%s", %d, sizeof(%s), %d, %d, %d, %d },' % (st.name, st.n64_size, st.name, first[st.sid], len(st.members), st.heap_size or 0, span))
+        rows = flat_rows(st)
+        span = max((n64 + ((cnt - 1) * es + w if ct != 'bytes' else cnt) for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in rows), default=0)
+        A('    { "%s", %d, sizeof(%s), %d, %d, %d, %d },' % (st.name, st.n64_size, st.name, first[st.sid], len(rows), st.heap_size or 0, span))
     A('};')
     A('const unsigned nat_nstructs = %d;' % len(M.structs))
     A('#define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */')
@@ -2019,9 +2101,9 @@ def emit_tsv(M):
             L.append('\t'.join(map(str, ['root', r.cname, '', '0x%08X' % r.base, 0, r.struct.n64_size, r.count, r.stride if r.array else r.struct.n64_size,
                                          'be', 'struct', r.struct.name, '', '', ''])))
     for st in M.structs:
-        for m in st.members:
-            L.append('\t'.join(map(str, ['member', st.name, m.name, '0x%X' % m.off, m.native_off, m.w, m.count, m.es, 'be', m.ctype,
-                                         m.target.name if (m.ctype == 'ptr' and m.target is not None) else '',
+        for (nm, path, n64, noff, cnt, es, ct, w, tgs, m) in flat_rows(st):
+            L.append('\t'.join(map(str, ['member', st.name, nm, '0x%X' % n64, noff, w, cnt, es, 'be', ct,
+                                         tgs.name if tgs is not None else '',
                                          ','.join(['%s:%s' % a for a in m.alts] + ['%s:%s@%d' % (e[0], e[1], e[2]) for ly in m.altst for e in ly]), m.src, m.weight])))
     return '\n'.join(L) + '\n'
 
