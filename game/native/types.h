@@ -6477,10 +6477,11 @@ struct synth_voices_t {
     u16 lfo_1_value;  /* N64 +0x17C */
 };
 
-/* synth_t: 8 bytes native, 1300 bytes N64 */
+/* synth_t: 12 bytes native, 1300 bytes N64 */
 struct synth_t {
     u8 mono;  /* N64 +0x0 */
     s32 mixer_rate;  /* N64 +0x508 */
+    s32 frame_samples;  /* N64 +0x510 */
 };
 
 /* arr_8004F300_t: 44 bytes native, 40 bytes N64 */
@@ -225530,7 +225531,6 @@ extern u8 arr_8004F2B8[64];
 extern synth_t synth;
 extern ChannelState synth_channels[32];
 extern u32 unk_8004F804;
-extern u32 unk_8004F808;
 extern u32 unk_8004F810;
 extern u8 unk_8004F814;
 extern u8 unk_8004F815;

@@ -277,7 +277,7 @@ struct SequenceContext 4088
   pending_FF4              4084  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
 ptrfield seq_t 8 SequenceContext
-global unk_8004F808 0x8004F808 u32
+#   (B1's `global unk_8004F808` is not taken: the word is synth.frame_samples in the state map and game/audio/musyx/synth_update.c on native/loop uses that name)
 #   synth voices: 32 voices of 416 bytes (0x8004BEB8 .. 0x8004F2B8), decomp record VoiceState. Members: the ones the voice input functions
 #   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
 #   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one

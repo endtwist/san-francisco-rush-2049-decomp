@@ -27,7 +27,7 @@ void pp_synthInit(u32 configuration)
     synthSetBpm(120, 255);
     synth.mono = 0;
     for (i = 0; i < 32; i++) {
-        VoiceState *voice = &synth_voice_table[i];
+        VoiceState *voice = &NAT_AT(synth_voice_table, i);
         voice->identifier = 4294967295u;
         voice->command00 = 0;
         voice->flags = 0;
@@ -53,22 +53,23 @@ void pp_synthInit(u32 configuration)
         voice->state98 = 0;
     }
     for (i = 0; i < 32; i++) {
-        synth_channels[i].volume = 0;
-        synth_channels[i].target = 0;
-        synth_channels[i].time = 0;
-        synth_channels[i].type = 4;
-        synth_channels[i].pauseVolume = 8323072;
+        ChannelState *channel = &NAT_AT(synth_channels, i);
+        channel->volume = 0;
+        channel->target = 0;
+        channel->time = 0;
+        channel->type = 4;
+        channel->pauseVolume = 8323072;
     }
     synth_channels[31].type = 1;
     for (i = 0; i < 8; i++) {
-        synth_channels[i + 23].type = 0;
+        NAT_AT(synth_channels, i + 23).type = 0;
     }
     synth_channels[21].volume = 8323072;
     synth_channels[22].volume = 8323072;
     vidInit();
     voiceInit();
     for (i = 0; i < 16; i++) {
-        arr_8004BE98[i].word = 0;
+        NAT_AT(arr_8004BE98, i).word = 0;
     }
     voiceInitLastStarted();
 }

@@ -650,7 +650,6 @@ root	arr_8004F2B8		0x8004F2B8	0	1	64	1	be	u8				2
 root	synth		0x8004F2F8	0	1300	1	1300	be	struct	synth_t			
 root	synth_channels		0x8004F300	0	40	32	40	be	struct	ChannelState			
 root	unk_8004F804		0x8004F804	0	4	1	4	be	u32				1
-root	unk_8004F808		0x8004F808	0	4	1	4	be	u32				1000000
 root	unk_8004F810		0x8004F810	0	4	1	4	be	u32				1
 root	unk_8004F814		0x8004F814	0	1	1	1	be	u8				1
 root	unk_8004F815		0x8004F815	0	1	1	1	be	u8				1
@@ -15024,6 +15023,7 @@ member	synth_voices_t	lfo_1_period	0x178	68	4	1	4	be	u32			N4.tsv	1
 member	synth_voices_t	lfo_1_value	0x17C	72	2	1	2	be	u16			N4.tsv	1
 member	synth_t	mono	0x0	0	1	1	1	be	u8			N4b.tsv	3
 member	synth_t	mixer_rate	0x508	4	4	1	4	be	s32			N4b.tsv	5
+member	synth_t	frame_samples	0x510	8	4	1	4	be	s32			N4b.tsv	5
 member	arr_8004F300_t	volume	0x0	0	4	1	4	be	u32			decomp struct field MasterFader.volume (port generator comment)	10
 member	arr_8004F300_t	target	0x4	4	4	1	4	be	u32			decomp struct field MasterFader.target (port generator comment)	11
 member	arr_8004F300_t	delta	0x8	8	4	1	4	be	s32			decomp struct field MasterFader.delta (port generator comment)	6

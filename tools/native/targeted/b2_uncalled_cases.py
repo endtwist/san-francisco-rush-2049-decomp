@@ -182,7 +182,7 @@ def seq_cases(kind, wrap):
     seq = 2500 + 100 * 'mute speed volume continue'.split().index(kind) + (50 if wrap else 0)
     addr = ADDR[(kind, 1 if wrap else 0)]
     for init in ((1, 0) if wrap else (1,)):
-        for ident in (0x102, 0x80000102, 0x107, 0x80000107, 0x999, 0x80000999, 0x101, 0x80000101, 0x104):
+        for ident in (0x100, 0x80000100, 0x102, 0x80000102, 0x107, 0x80000107, 0x999, 0x80000999, 0x101, 0x80000101, 0x104):
             for variant in (range(4) if kind == 'volume' else range(1)):
                 m = Mem()
                 if wrap:
@@ -388,6 +388,162 @@ def kill_all():
     return out
 
 
+SEQ_CONTEXT_PTR = 0x4BE80            # seq.current_context
+
+
+def master_time_advance():
+    out = []
+    seq = 3100
+    for k, timing, frac, low, whole, high in ((2, 0x80123456, 0x9000, 0x8000, 3, 100), (0, 0, 5, 6, 7, 8), (7, 1, 0x1234, 1, 0, 0),
+                                              (3, 0x80222222, 0xFFFF, 0xFFFF, 0x7FFFFFFF, 0xFFFFFFFF), (1, 4, 0, 0, 0xFFFFFFFE, 9)):
+        m = Mem()
+        base = CTX + CTXS * k
+        m.ent(SEQ_CONTEXT_PTR, 4, 0x80000000 | base)
+        m.ent(base + 0xF68, 4, timing)
+        m.ent(base + 0x118, 4, frac)
+        m.ent(base + 0xF70, 4, low)
+        m.ent(base + 0x11C, 4, whole)
+        m.ent(base + 0xF74, 4, high)
+        if m.get(base + 0xF68, 4):
+            v = (m.get(base + 0x118, 4) + m.get(base + 0xF70, 4)) & 0xFFFFFFFF
+            m.put(base + 0xF70, 4, v & 0xFFFF)
+            v >>= 16
+            m.put(base + 0xF74, 4, (m.get(base + 0xF74, 4) + v + m.get(base + 0x11C, 4)) & 0xFFFFFFFF)
+        out.append(mk(0x80018AEC, RET_V, [], m, [], seq))
+        seq += 1
+    return out
+
+
+def fade_out_active():
+    out = []
+    seq = 3200
+    for idx in (0, 9, 31):
+        for typ in (4, 0, 3):
+            for tm in (0, 7):
+                for delta in (0x80000000, 0xFFFFFFFF, 0, 5):
+                    m = Mem()
+                    a = CHAN + 40 * idx
+                    m.ent(a + 20, 1, typ)
+                    m.ent(a + 12, 4, tm)
+                    m.ent(a + 8, 4, delta)
+                    r = 1 if (m.get(a + 20, 1) != 4 and m.get(a + 12, 4) != 0 and (m.get(a + 8, 4) & 0x80000000)) else 0
+                    out.append(mk(0x8001BDB8, RET_I, [idx], m, [], seq, ret=r))
+                    seq += 1
+    return out
+
+
+GROUP_KIDS = [0x800150C8, 0x800152A8, 0x80015120, 0x80015178, 0x800151D0]       # remove: macros, sdir, curves, keymaps, layers
+INSERT_KIDS = [0x80014F14, 0x80015228, 0x80014F80, 0x80014FEC, 0x80015058]      # insert: macros, sdir, curves, keymaps, layers
+OFFS = [0x10, 0x20, 0x30, 0x44, 0x58, 0x6C]
+
+
+def put_group(m, g, next_offset, ident, typ):
+    m.ent(g, 4, next_offset)
+    m.ent(g + 4, 4, (ident << 16) | typ)
+    for k in range(6):
+        m.ent(g + 8 + 4 * k, 4, OFFS[k])
+
+
+def pop_group():
+    out = []
+    seq = 3300
+    for typ in (1, 0, 2):
+        for n in (1, 3, 128):
+            m = Mem()
+            m.ent(0x2C630, 1, 1)
+            m.ent(0x38390, 2, n)
+            g = 0x1A2000 + 0x200 * n
+            put_group(m, g, 0x100, 0x0123 + n, typ)
+            m.ent(0x38398 + 4 * (n - 1), 4, 0x80000000 | g)
+            m.put(0x38390, 2, n - 1)
+            kids = [D.kid(GROUP_KIDS[k], [0x80000000 | (g + OFFS[k] + 8)]) for k in range(5)]
+            if typ == 1:
+                kids.append(D.kid(0x80015348, [0x0123 + n]))
+            out.append(mk(0x800154A4, RET_I, [], m, kids, seq, ret=1))
+            seq += 1
+    for init, n in ((0, 3), (1, 0)):
+        m = Mem()
+        m.ent(0x2C630, 1, init)
+        m.ent(0x38390, 2, n)
+        out.append(mk(0x800154A4, RET_I, [], m, [], seq, ret=0))
+        seq += 1
+    return out
+
+
+def push_group():
+    out = []
+    seq = 3400
+    resources, records, address = 0x801A5380, 0x801A2260, 0x39B40
+    for typ in (1, 0):
+        for n in (0, 5, 127):
+            m = Mem()
+            m.ent(0x2C630, 1, 1)
+            m.ent(0x38390, 2, n)
+            g = 0x1A3000
+            g2 = g + 0x100
+            put_group(m, g, 0x100, 0x77, 0)
+            put_group(m, g2, 0x100, 0x0456, typ)
+            m.ent(0x38398 + 4 * n, 4, 0x1111)
+            m.put(0x38398 + 4 * n, 4, 0x80000000 | g2)
+            m.put(0x38390, 2, n + 1)
+            part = [0x80000000 | (g2 + OFFS[k] + 8) for k in range(6)]
+            kids = [D.kid(INSERT_KIDS[0], [part[0], resources]), D.kid(INSERT_KIDS[1], [part[1], address, records]),
+                    D.kid(INSERT_KIDS[2], [part[2], resources]), D.kid(INSERT_KIDS[3], [part[3], resources]),
+                    D.kid(INSERT_KIDS[4], [part[4], resources])]
+            if typ == 1:
+                kids.append(D.kid(0x80015318, [0x0456, part[5]]))
+            out.append(mk(0x8001536C, RET_I, [0x80000000 | g, 0x0456, address, records, resources], m, kids, seq, ret=1))
+            seq += 1
+    # no group of that id (the list ends), the stack full (128), the engine not running
+    m = Mem()
+    m.ent(0x2C630, 1, 1)
+    m.ent(0x38390, 2, 4)
+    put_group(m, 0x1A3000, 0x100, 0x77, 0)
+    put_group(m, 0x1A3100, 0xFFFFFFFF, 0x78, 0)
+    out.append(mk(0x8001536C, RET_I, [0x80000000 | 0x1A3000, 0x0456, address, records, resources], m, [], seq, ret=0))
+    seq += 1
+    for init, n in ((1, 128), (1, 129), (0, 3)):
+        m = Mem()
+        m.ent(0x2C630, 1, init)
+        m.ent(0x38390, 2, n)
+        put_group(m, 0x1A3000, 0x100, 0x0456, 0)
+        out.append(mk(0x8001536C, RET_I, [0x80000000 | 0x1A3000, 0x0456, address, records, resources], m, [], seq, ret=0))
+        seq += 1
+    return out
+
+
+def midi_ctrl_set(addr, ctrl):
+    """seq_channel_ctrl130_set / seq_channel_volume_set: inpSetMidiCtrl(ctrl, value, current sequence index byte, channel)"""
+    out = []
+    seq = 3500 + ctrl
+    for idx, ch, val in ((0, 0, 0), (3, 5, 0x7F), (7, 15, 0xFF), (0x1F, 255, 1), (2, 9, 64)):
+        m = Mem()
+        m.ent(0x4BE78, 4, 0x12345600 | idx)
+        out.append(mk(addr, RET_V, [ch, val], m, [D.kid(0x80020610, [ctrl, val, idx, ch])], seq))
+        seq += 1
+    return out
+
+
+def remove_fx():
+    out = []
+    for i, ident in enumerate((0, 0x1234, 0xFFFF, 1)):
+        out.append(mk(0x80015348, RET_V, [ident], Mem(), [D.kid(0x8001661C, [ident], 0)], 3600 + i))
+    return out
+
+
+def pool_find(addr, off):
+    """snd_pool_find_keymap / _layer: the resource word at +off is the offset of the pool; snd_pool_find answers an address (or 0)"""
+    out = []
+    seq = 3700 + off
+    for ident, offset, found in ((5, 0x40, 0x801A4150), (0xFFFF, 0x1000, 0), (0, 0, 0x801A4000), (77, 0x24, 0x80130000)):
+        m = Mem()
+        g = 0x1A4000
+        m.ent(g + off, 4, offset)
+        out.append(mk(addr, RET_I, [ident, 0x80000000 | g], m, [D.kid(0x80014E1C, [ident, 0x80000000 | (g + offset)], found)], seq, ret=found))
+        seq += 1
+    return out
+
+
 def all_cases():
     """{ROM address: (name, cases)}"""
     r = {}
@@ -402,4 +558,13 @@ def all_cases():
         r[ADDR[(kind, 0)]] = ('seq' + nm, seq_cases(kind, False))
         r[ADDR[(kind, 1)]] = ('sndSeq' + nm, seq_cases(kind, True))
     r[ADDR[('continue', 1)]] = ('sndSeqContinue', seq_cases('continue', True))
+    r[0x800177EC] = ('seq_channel_ctrl130_set', midi_ctrl_set(0x800177EC, 130))
+    r[0x80017824] = ('seq_channel_volume_set', midi_ctrl_set(0x80017824, 7))
+    r[0x80015348] = ('snd_group_remove_fx', remove_fx())
+    r[0x80014EBC] = ('snd_pool_find_keymap', pool_find(0x80014EBC, 8))
+    r[0x80014EE8] = ('snd_pool_find_layer', pool_find(0x80014EE8, 12))
+    r[0x80018AEC] = ('seq_master_time_advance', master_time_advance())
+    r[0x8001BDB8] = ('synthIsFadeOutActive', fade_out_active())
+    r[0x800154A4] = ('sndPopGroup', pop_group())
+    r[0x8001536C] = ('sndPushGroup', push_group())
     return r
