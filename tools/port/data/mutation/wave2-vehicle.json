@@ -808,25 +808,31 @@
   "src_sha": "ebe3d7be6422584cfddd51c7802dfe868947525e52b99727a20026d9335a30bc"
  },
  "trk_poly_test": {
-  "code_lines": 103,
-  "equivalent": 2,
-  "executed_lines": 103,
-  "killed": 5,
+  "cases": 111,
+  "code_lines": 73,
+  "equivalent": 3,
+  "executed_lines": 57,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 42: SURVIVED",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 105: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 71: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 44: killed",
-   "' + ' -> ' - ' line 96: killed"
+   "' + ' -> ' - ' line 98: EQUIVALENT (identical object)",
+   "' - ' -> ' + ' line 59: killed",
+   "' < ' -> ' <= ' line 95: killed",
+   "' - ' -> ' + ' line 58: killed",
+   "' + ' -> ' - ' line 96: EQUIVALENT (identical object)",
+   "' + ' -> ' - ' line 78: killed",
+   "' - ' -> ' + ' line 93: killed",
+   "' + ' -> ' - ' line 61: EQUIVALENT (identical object)",
+   "' != ' -> ' == ' line 106: killed",
+   "' + ' -> ' - ' line 70: killed",
+   "' < ' -> ' <= ' line 77: killed",
+   "' + ' -> ' - ' line 69: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 469,
-  "sites_total": 469,
+  "mutants": 9,
+  "sites_executed": 47,
+  "sites_total": 56,
   "src": "game/track/trk_poly_test.c",
-  "src_sha": "afc854dc60cb3f34cf541a41d6492dbdcca81c7477b07e7984f62583db14e11b"
+  "src_sha": "1f140b7f249159ba7ab82746cc95cad96fc26394695c0a119523fb0227431351",
+  "via": "native-diffcheck"
  },
  "update_model": {
   "code_lines": 177,
