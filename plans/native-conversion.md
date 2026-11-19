@@ -810,3 +810,9 @@ Branch `native/r2-U1-platform-handports` from `native/loop-r2plan` (parent `nati
   file system (osPfsInitPak, osPfsFileState, osPfsFreeBlocks, osPfsDeleteFile, osPfsReadWriteFile, osPfsAllocateFile, osPfsRepairId on a host image) have no stub body; the
   tests cover them (threads: scripted order twice, 2 x 2000 strictly alternating hand-offs; rumble: 8 calls in order at the sink; pak: round trips and random operations against
   an independent model). `core_tests.sh`: ser_test 4 random images 0 bad bytes, tree_test, heap_test 6 seeds, res_test 183 resources, codec_check 134 / 48, sample_test all ok.
+- G-ram `--native-head` (serializer round trip; head = merge base `game/` with this branch's `game/native/`): 22 of 22 sessions identical, 140,876 fields.
+- Not done in this task (work, not impossibility): the 21 callees still at `convert` (0x800B4360, crash_effect_spawn 0x8008EA10, pak_note_flush_locked 0x800A2378, 0x800BE9E8,
+  viewport_setup 0x80001B44, trk_scenery_cull 0x8009EBC0, pak_dirty_mark 0x800A1DD4, pak_note_flush 0x800A1F18, pak_note_check_repair 0x800C7818, pak_ghost_entry_add 0x800C7EC8,
+  pak_ghost_save 0x800CC040, road 0x800CF06C, race_branch_remap 0x800D3430, rf_car_surface_layers 0x800DFBA0, ai_drive 0x800E4B58, highscore_name_entry_draw 0x80104704, battle
+  overlay 0x8038A408, 0x8038C910, 0x8038CA24, 0x8038D3A4, 0x8039156C) and the 34 units owned here. Recordings of all 57 exist for the next attempt (record with the reference
+  tree recipe above; a native function that calls a native function of another file needs `dc-inline`).
