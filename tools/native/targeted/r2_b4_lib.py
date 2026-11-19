@@ -75,3 +75,13 @@ def kid_vec(D, addr, vec_addr, out_addr, mat_addr, out):
 
 
 IDENT = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+
+INTERPOLATE = 0x800CFDEC
+KF = 102          # dcc_lib KIND of a float argument
+
+
+def kid_args(D, addr, args, chg=()):
+    """a call with mixed arguments: ('i', value) or ('f', float) each; chg = [(address, word)]"""
+    k = D.kid(addr, [], 0, chg)
+    k['args'] = [((KF, fb(v)) if t == 'f' else (D.KIND_I, v & 0xFFFFFFFF)) for t, v in args]
+    return k

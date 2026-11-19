@@ -11303,25 +11303,32 @@
   "src_sha": "d9ae5b071b6ad2c5c952b1f256ef3ae79017419b2712ef39b580f47e18f05a45"
  },
  "update_rear_camera": {
-  "code_lines": 95,
-  "equivalent": 1,
-  "executed_lines": 88,
-  "killed": 7,
+  "cases": 674,
+  "cases_left_out": 16,
+  "code_lines": 92,
+  "equivalent": 0,
+  "executed_lines": 92,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 106: killed",
-   "' + ' -> ' - ' line 80: killed",
-   "' - ' -> ' + ' line 79: killed",
-   "' + ' -> ' - ' line 74: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "' + ' -> ' - ' line 34: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 63: killed",
-   "' + ' -> ' - ' line 92: killed"
+   "' - ' -> ' + ' line 125: killed",
+   "' < ' -> ' <= ' line 110: killed",
+   "' == ' -> ' != ' line 51: killed",
+   "' == ' -> ' != ' line 120: killed",
+   "' * ' -> ' + ' line 106: killed",
+   "' * ' -> ' + ' line 97: killed",
+   "' * ' -> ' + ' line 101: killed",
+   "' <= ' -> ' < ' line 55: killed",
+   "' > ' -> ' >= ' line 70: killed",
+   "' * ' -> ' + ' line 108: killed",
+   "' < ' -> ' <= ' line 124: SURVIVED",
+   "' * ' -> ' + ' line 103: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 286,
-  "sites_total": 312,
+  "mutants": 12,
+  "sites_executed": 29,
+  "sites_total": 29,
   "src": "game/camera/update_rear_camera.c",
-  "src_sha": "1a677c982c98dfdf2b3407d92cbc673b51d17162415fbe82642580d0b254107f"
+  "src_sha": "1a18a3c1fe2ddc2ad051f9e7f46a747a96d7024c358c2601f98c18463cc5efb0",
+  "via": "native-diffcheck"
  },
  "update_resurrecting_car": {
   "code_lines": 76,

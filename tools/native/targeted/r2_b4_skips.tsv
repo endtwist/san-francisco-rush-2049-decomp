@@ -1,0 +1,17 @@
+function	hash	reason
+update_rear_camera	c8fc667e32cacd58	slot index outside the 5-entry rear_view_blend table (native table is bounded)
+update_rear_camera	039109d6d628da13	NaN input: the payload of a NaN result differs (7FFFFFFF vs FFFFFFFF), value not defined by the game
+update_rear_camera	11276dab4a0cf35d	NaN input: payload only
+update_rear_camera	514079ed0aee7f95	slot index outside the 5-entry rear_view_blend table
+update_rear_camera	b07af78a4c830f7b	NaN input: payload only
+update_rear_camera	2c917d6ef619282c	slot index outside the 5-entry rear_view_blend table
+update_rear_camera	22195d447839ca90	NaN input: payload only
+update_rear_camera	96e207b09c94f9d2	NaN input: payload only
+update_rear_camera	0c1b2e79c4f3b166	NaN input: payload only
+update_rear_camera	4645fa2dd317ffef	NaN input: payload only
+update_rear_camera	db432609a63cb683	slot index outside the 5-entry rear_view_blend table
+update_rear_camera	990840efc25d0eb5	slot index outside the 5-entry rear_view_blend table
+update_rear_camera	9d693bdc339f99de	slot index outside the 5-entry rear_view_blend table
+update_rear_camera	20123598c696f09d	slot index outside the 5-entry rear_view_blend table
+update_rear_camera	af74690862e36ddc	slot index outside the 5-entry rear_view_blend table
+update_rear_camera	0fe296225d8da4fc	slot index outside the 5-entry rear_view_blend table
