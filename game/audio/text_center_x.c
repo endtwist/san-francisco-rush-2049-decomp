@@ -7,25 +7,26 @@
  * centred on arg1.
  *
  * ROM: 0x800B71A0 (52 bytes)
+ * Native: the string is a typed pointer that is only measured by text_width (it goes through the address map back to its N64 address for the registry call).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-s16 pp_text_center_x(u32 arg0, s16 arg1);
+s16 pp_text_center_x(const u8 *str, s16 x);
 
-s16 pp_text_center_x(u32 arg0, s16 arg1)
+s16 pp_text_center_x(const u8 *str, s16 x)
 {
-    {
-        u32 new_var;
-        new_var = (u32)text_width(arg0, -1);
-        return (s16)((u32)arg1 - (new_var >> 1));
-    }
+    u32 width = (u32)text_width(nat_map_n64(str), -1);
+
+    return (s16)((u32)x - (width >> 1));
 }
 
 PPRet pp_thunk_text_center_x(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_text_center_x(a[0].v.i, (s16)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)(s32)pp_text_center_x((const u8 *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_text_center_x = { "text_center_x", 0x800B71A0u, "ii", 'i', 16, pp_thunk_text_center_x, 'g' };
