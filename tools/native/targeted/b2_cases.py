@@ -66,6 +66,9 @@ def snd_sin(cases):
 
 
 FUNCS = {'sndSin': (0x8001E7BC, snd_sin)}
+import b2_uncalled_cases as U  # noqa: E402
+for _addr, (_name, _cases) in U.all_cases().items():
+    FUNCS[_name] = (_addr, (lambda c, _x=_cases: _x))
 
 
 def main():
