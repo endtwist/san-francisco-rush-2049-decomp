@@ -14,63 +14,50 @@
  * ROM: 0x800A4CB8 (408 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-static void pp_list_head_clear(u32 list);
-static void pp_list_init(u32 list, s8 indirect, s8 doubly);
 void pp_voices_init(s32 count);
 
-static
-void pp_list_head_clear(u32 list)
-{
-    {
-        pp_st_u32(list + 8 /*List.head*/, 0);
-        pp_st_u32(list + 12 /*List.tail*/, 0);
-        pp_st_u32(list + 4 /*List.count*/, 0);
-    }
-}
-
-static
-void pp_list_init(u32 list, s8 indirect, s8 doubly)
-{
-    {
-        pp_st_u8(list + 0 /*List.indirect*/, (u8)indirect);
-        pp_st_u8(list + 1 /*List.doubly*/, (u8)doubly);
-        pp_list_head_clear(list);
-    }
-}
-
+/* voices_init @ 0x800A4CB8. The active request list (0x80146160) is one record; the free list (0x80146138) is the byte pair unk_80146138 /
+ * unk_80146139 (indirect, doubly), the count word unk_8014613C and voice_req_free_list (head, tail). The voice table and the request pool are
+ * heap blocks the game heap hands out (heap_alloc, an address word); the table's word is the typed pointer snd_voices.table. */
 void pp_voices_init(s32 count)
 {
-    {
-        s32 i;
-        s32 n;
-        pp_list_init(0x80146160u, 0, 1);
-        if (count == 0)
-            {
-            }
-        ST(snd_voices.count, count);
-        pp_list_init(0x80146138u, 0, 1);
-        pp_st_u32(0x80144C48u, heap_alloc(0, (s32)((u32)LD(snd_voices.count) * 24u)));
-        heap_block_use_count_adjust(LD(snd_voices.table), 0);
-        rom_memset(LD(snd_voices.table), 0, (u32)LD(snd_voices.count) * 24u);
-        n = count * 3;
-        pp_st_u32(0x80146100u, heap_alloc(0, (s32)((u32)n * 32u)));
-        heap_block_use_count_adjust(LD(voice_req.pool), 0);
-        rom_memset(LD(voice_req.pool), 0, (u32)n * 32u);
-        for (i = 0; i < n; i++)
-            {
-                list_insert_before(0x80146138u, LD(voice_req.pool) + (u32)i * 32u + 0 /*.link*/, LD(voice_req_free_list.head));
-            }
-        pp_st_s32(0x80144DB8u, count);
-        for (i = 0; i < 5; i++)
-            {
-                pp_st_s32(0x801460C8u + (u32)i * 4u, 0);
-            }
-        pp_st_s8(0x8011028Cu, 0);
-        ST(snd_manager.voices_running, 1);
-    }
+    s32 i;
+    s32 n;
+    /* list_init(active list, indirect 0, doubly 1) */
+    voice_req_active_list.indirect = 0;
+    voice_req_active_list.doubly = 1;
+    voice_req_active_list.head = NULL;
+    voice_req_active_list.tail = NULL;
+    voice_req_active_list.count = 0;
+    snd_voices_801460F4.count = count;
+    /* list_init(free list, indirect 0, doubly 1) */
+    unk_80146138 = 0;
+    unk_80146139 = 1;
+    voice_req_free_list.head = 0;
+    voice_req_free_list.tail = 0;
+    unk_8014613C = 0;
+    snd_voices.table = (heap_800A4CB8_384 *)nat_map_host((u32)heap_alloc(0, (s32)((u32)snd_voices_801460F4.count * 24u)));
+    heap_block_use_count_adjust(nat_map_n64(snd_voices.table), 0);
+    rom_memset(nat_map_n64(snd_voices.table), 0, (u32)snd_voices_801460F4.count * 24u);
+    n = count * 3;
+    voice_req.pool = (u32)heap_alloc(0, (s32)((u32)n * 32u));
+    heap_block_use_count_adjust(voice_req.pool, 0);
+    rom_memset(voice_req.pool, 0, (u32)n * 32u);
+    for (i = 0; i < n; i++)
+        list_insert_before(0x80146138u, voice_req.pool + (u32)i * 32u + 0, voice_req_free_list.head);
+    snd_voices_total = count;
+    /* the five words 0x801460C8 .. 0x801460D8: the model has members for the first and the last (unk_801460C8, unk_801460D8); the three between
+     * are read by no code, so they have no home */
+    unk_801460C8 = 0;
+    unk_801460D8 = 0;
+    /* a byte store at the top of the word: the other three bytes stay */
+    snd_voices_80110288.stop_pending = (s32)((u32)snd_voices_80110288.stop_pending & 0x00FFFFFFu);
+    snd_manager.voices_running = 1;
 }
 
 PPRet pp_thunk_voices_init(const PPArg *a)

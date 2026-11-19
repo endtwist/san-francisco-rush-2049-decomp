@@ -19,112 +19,105 @@
  * ROM: 0x80017D38 (872 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 u8 pp_seq_track_events_handle(void);
 
+/* the sequence being played (seq.current_context); the event streams are song data, read big-endian through the pointers of the
+ * context (window pointers under the harness, see mxr_fix_context) */
+#define CTX (seq.current_context)
+
+/* seq_track_events_handle @ 0x80017D38 */
 u8 pp_seq_track_events_handle(void)
 {
-    {
-        s32 i;
-        s32 advance;
-        s32 key;
-        s32 velocity;
-        s32 number;
-        u8 channel;
-        u8 active;
-        u32 due;
-        u32 program;
-        u32 identifier;
-        u32 note;
-        active = 0;
-        for (i = 0; i < 64; i++)
-            {
-                if (pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) != 0)
-                    active = 1;
-                while (pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) != 0)
-                    {
-                        due = pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 8 /*SequenceTrack.event_time*/) + pp_ld_u16(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/));
-                        if (pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 0 /*SequenceTrack.time*/ + 4 /*SequenceTime.whole*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*SequenceContext.lookahead*/) < due)
-                            break;
-                        pp_st_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 8 /*SequenceTrack.event_time*/, due);
-                        channel = pp_ld_u8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 36 /*SequenceTrack.channel*/);
-                        key = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 2 * 1u);
-                        velocity = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 3 * 1u);
-                        if (key == 255 && velocity == 255)
-                            {
-                                pp_st_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/, 0);
-                            }
-                        else
-                            {
-                                advance = 4;
-                                if ((key & 128) == 128 && velocity == 0)
-                                    {
-                                        seq_program_change(LD(st_seq.current_context), (u8)(key & 127), channel);
-                                    }
-                                else
-                                    if ((key & 128) == 128 && velocity == 1)
-                                        {
-                                            seq_channel_ctrl130_set((u8)(key & 127), channel);
-                                        }
-                                    else
-                                        if ((key & 128) == 128 && (velocity & 128) == 128)
-                                            {
-                                                if ((velocity & 127) == 104)
-                                                    {
-                                                        if (pp_ld_u8(LD(st_seq.current_context) + 4084 /*SequenceContext.pending*/))
-                                                            {
-                                                                seqCrossFade(LD(st_seq.current_context) + 4040 /*SequenceContext.request*/, pp_ld_u32(LD(st_seq.current_context) + 4080 /*SequenceContext.result*/), 1);
-                                                                pp_st_u8(LD(st_seq.current_context) + 4084 /*SequenceContext.pending*/, 0);
-                                                            }
-                                                    }
-                                                else
-                                                    {
-                                                        inpSetMidiCtrl((u8)(velocity & 127), channel, pp_ld_u8(0x8004BE7Bu), (u8)(key & 127));
-                                                    }
-                                            }
-                                        else
-                                            if (key != 0 || velocity != 0)
-                                                {
-                                                    advance = 6;
-                                                    number = pp_ld_u8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 39 /*SequenceTrack.number*/);
-                                                    if (pp_ld_u32(LD(st_seq.current_context) + 272 /*SequenceContext.enabled*/ + (u32)pp_div_s32(number, 32) * 4u) & (1u << (number & 31 & 31)))
-                                                        {
-                                                            program = pp_ld_u32(LD(st_seq.current_context) + 3968 /*SequenceContext.programs*/ + channel * 4u);
-                                                            if (program != 4294967295u)
-                                                                {
-                                                                    key = key + pp_ld_s8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 38 /*SequenceTrack.transpose*/);
-                                                                    key = key > 127 ? 127 : (key < 0 ? 0 : key);
-                                                                    velocity = velocity + pp_ld_s8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 37 /*SequenceTrack.velocity_offset*/);
-                                                                    velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
-                                                                    note = seq_note_alloc();
-                                                                    if (note != 0)
-                                                                        {
-                                                                            identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)LD(st_seq.current_index), 0, (u16)number, pp_ld_u8(LD(st_seq.current_context) + 1320 /*SequenceContext.groups*/ + (u32)number * 1u), (s16)(LD(st_seq.current_fade_out_active) ? -1 : 0));
-                                                                            if (identifier != 4294967295u)
-                                                                                {
-                                                                                    pp_st_u32(note + 8 /*SequenceNote.identifier*/, identifier);
-                                                                                    pp_st_u32(note + 12 /*SequenceNote.due*/, pp_ld_u16(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 4 * 1u) + due);
-                                                                                    pp_copy(note + 16 /*SequenceNote.time*/, LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 0 /*SequenceTrack.time*/, 8u);
-                                                                                }
-                                                                            else
-                                                                                seq_note_free(note);
-                                                                        }
-                                                                }
-                                                        }
-                                                }
-                                ({ u32 _t1 = LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)advance * 1u); });
-                            }
+    s32 i;
+    s32 advance;
+    s32 key;
+    s32 velocity;
+    s32 number;
+    u8 channel;
+    u8 active;
+    u32 due;
+    u32 program;
+    u32 identifier;
+    SequenceNode *note;
+    active = 0;
+    for (i = 0; i < 64; i++) {
+        if (NAT_AT(CTX->track_events, i) != NULL)
+            active = 1;
+        while (NAT_AT(CTX->track_events, i) != NULL) {
+            const u8 *events = (const u8 *)CTX->track_events[i];
+            due = CTX->track_event_time[i] + mxr_be16(events);
+            if ((u32)CTX->track_whole[i] + CTX->half120 < due)
+                break;
+            CTX->track_event_time[i] = due;
+            channel = CTX->track_channel[i];
+            key = events[2];
+            velocity = events[3];
+            if (key == 255 && velocity == 255) {
+                CTX->track_events[i] = NULL;
+            } else {
+                advance = 4;
+                if ((key & 128) == 128 && velocity == 0) {
+                    seq_program_change(nat_map_n64(CTX), (u8)(key & 127), channel);
+                } else if ((key & 128) == 128 && velocity == 1) {
+                    seq_channel_ctrl130_set((u8)(key & 127), channel);
+                } else if ((key & 128) == 128 && (velocity & 128) == 128) {
+                    if ((velocity & 127) == 104) {
+                        if (CTX->pending_FF4) {
+                            seqCrossFade(nat_map_n64(&CTX->request_identifier), nat_map_n64(CTX->pendingFF0), 1);
+                            CTX->pending_FF4 = 0;
+                        }
+                    } else {
+                        inpSetMidiCtrl((u8)(velocity & 127), channel, (u8)seq.current_index, (u8)(key & 127));
                     }
+                } else if (key != 0 || velocity != 0) {
+                    u32 enabled[2];
+                    advance = 6;
+                    number = CTX->track_number[i];
+                    enabled[0] = CTX->enabled;
+                    enabled[1] = CTX->second114;
+                    if (NAT_AT(enabled, pp_div_s32(number, 32)) & (1u << (number & 31 & 31))) {
+                        program = NAT_AT(CTX->programs, channel);
+                        if (program != 4294967295u) {
+                            key = key + CTX->track_transpose[i];
+                            key = key > 127 ? 127 : (key < 0 ? 0 : key);
+                            velocity = velocity + CTX->track_velocity_offset[i];
+                            velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
+                            note = (SequenceNode *)nat_map_host(seq_note_alloc());
+                            if (note != NULL) {
+                                identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->channels528, number), (s16)(seq.current_fade_out_active ? -1 : 0));
+                                if (identifier != 4294967295u) {
+                                    note->identifier = identifier;
+                                    note->deadline = (s32)(mxr_be16(events + 4) + due);
+                                    note->fraction = CTX->track_fraction[i];
+                                    note->whole = CTX->track_whole[i];
+                                } else {
+                                    seq_note_free(nat_map_n64(note));
+                                }
+                            }
+                        }
+                    }
+                }
+                CTX->track_events[i] = (void *)((const u8 *)CTX->track_events[i] + advance);
             }
-        return active;
+        }
     }
+    return active;
 }
 
 PPRet pp_thunk_seq_track_events_handle(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    if (seq.current_context) {
+        s32 i;
+        for (i = 0; i < 64; i++)
+            mxr_fix(&seq.current_context->track_events[i]);   /* the only stream pointers the function reads */
+    }
     r.i = pp_seq_track_events_handle();
     return r;
 }

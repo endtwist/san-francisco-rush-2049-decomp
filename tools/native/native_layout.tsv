@@ -2708,7 +2708,8 @@ root	pak_note_handles		0x80144C60	0	4	64	4	be	struct	PakNoteHandle
 root	pak_note_lists		0x80144D60	0	16	4	16	be	struct	pak_note_lists_t			
 root	unk_80144D62		0x80144D62	0	66	1	66	be	struct	unk_80144D62_t			
 root	arr_80144DA4		0x80144DA4	0	4	1	4	be	f32				1
-root	best_lap		0x80144DA8	0	4	6	4	be	f32				6
+root	best_lap		0x80144DA8	0	4	4	4	be	f32				6
+root	snd_voices_total		0x80144DB8	0	4	1	4	be	s32				1000000
 root	pak_notes		0x80144DC0	0	76	64	76	be	struct	PakNote			
 root	unk_8014607C		0x8014607C	0	4	1	4	be	u32				2
 root	unk_80146080		0x80146080	0	4	1	4	be	u32				2
@@ -13379,7 +13380,7 @@ member	hw_t	dma_slot_count	0x2A0	72	2	1	2	be	u16			N4b.tsv	5
 member	hw_t	dma_busy	0x2C4	74	1	1	1	be	u8			N4b.tsv	5
 member	hw_t	task_pending	0x2C5	75	1	1	1	be	u8			N4b.tsv	4
 member	hw_t	sfd_block_count	0x2C6	76	2	1	2	be	u16			N4.tsv	8
-member	hw_t	sfd_current	0x2C8	80	4	1	4	be	ptr	heap_8010FC80_7744		N4.tsv	20
+member	hw_t	sfd_current	0x2C8	80	4	1	4	be	ptr	AudioBlock		N4.tsv	20
 member	hw_t	sfd_used_ptr	0x2CC	88	4	1	4	be	u32			N4.tsv	21
 member	hw_t	sfd_buffer0	0x2D0	92	4	1	4	be	u32			N4.tsv	2
 member	hw_t	sfd_buffer1	0x2D4	96	4	1	4	be	u32			N4.tsv	2
@@ -19941,8 +19942,8 @@ member	SequenceContext	secondFE8	0xFE8	5384	4	1	4	be	u32			heap_types.spec	20
 member	SequenceContext	valueFEC	0xFEC	5388	2	1	2	be	u16			heap_types.spec	20
 member	SequenceContext	flags	0xFEE	5390	1	1	1	be	u8			heap_types.spec	20
 member	SequenceContext	request_pad_4079	0xFEF	5391	1	1	1	be	u8			heap_types.spec	20
-member	SequenceContext	pendingFF0	0xFF0	5392	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	pending_FF4	0xFF4	5396	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	pendingFF0	0xFF0	5392	4	1	4	be	ptr			heap_types.spec	20
+member	SequenceContext	pending_FF4	0xFF4	5400	1	1	1	be	u8			heap_types.spec	20
 member	VoiceState	command00	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	current04	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	saved08	0x8	8	4	1	4	be	u32			heap_types.spec	20
@@ -20540,6 +20541,33 @@ member	S3dListener	front	0x78	92	4	1	4	be	f32			heap_types.spec	20
 member	S3dListener	back	0x7C	96	4	1	4	be	f32			heap_types.spec	20
 member	S3dListener	speed	0x80	100	4	1	4	be	f32			heap_types.spec	20
 member	S3dListener	gain	0x84	104	4	1	4	be	f32			heap_types.spec	20
+member	AudioLoop	length	0x4	0	4	1	4	be	s32			heap_types.spec	20
+member	AudioBlock	count	0x0	0	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	sample	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	changed	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	work	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	loop	0xC	16	4	1	4	be	ptr	AudioLoop		heap_types.spec	20
+member	AudioBlock	cmd_w0	0x10	24	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w1	0x14	152	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w2	0x18	280	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w3	0x1C	408	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w4	0x20	536	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w5	0x24	664	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w6	0x28	792	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w7	0x2C	920	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w8	0x30	1048	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w9	0x34	1176	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w10	0x38	1304	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_status	0x3C	1432	2	32	80	be	u16			heap_types.spec	20
+member	AudioBlock	cmd_status_lo	0x3E	1496	2	32	80	be	u16			heap_types.spec	20
+member	AudioBlock	cmd_w12	0x40	1560	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w13	0x44	1688	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w14	0x48	1816	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w15	0x4C	1944	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w16	0x50	2072	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_output	0x54	2200	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w18	0x58	2328	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd_w19	0x5C	2456	4	32	80	be	u32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

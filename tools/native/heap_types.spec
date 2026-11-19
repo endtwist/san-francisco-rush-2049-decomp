@@ -329,7 +329,7 @@ struct SequenceContext 4088
   secondFE8                4072  u32
   valueFEC                 4076  u16
   flags        4078     u8
-  pendingFF0   4080     u32
+  pendingFF0   4080     ptr
   pending_FF4              4084  u8
   request_pad_4079         4079  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
@@ -1215,7 +1215,7 @@ ptrglobal viewport_ptr ViewRecord
 #  converted code of lanes B1 / B4 / B7 holds them as N64 address words)
 # Each line is a ptrfield (a member of a state struct that types.h declared u32) or a ptrglobal (a global pointer word, a root of kind ptr). The
 # pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
-ptrfield hw_t 712 heap_8010FC80_7744   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases in heap_8010FC80_7744 (trace)
+ptrfield hw_t 712 AudioBlock   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases were the 7744-byte command buffer (trace); round 3 types it AudioBlock (below)
 ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the observed bases in heap_8010FC80_1920 (trace)
 ptrglobal unk_80038350 heap_8010FC80_6144   # 0x80038350: 1122/1122 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal head_038358 heap_8010FC80_6144   # 0x80038358: 932/932 of the observed bases in heap_8010FC80_6144 (trace)
@@ -1779,3 +1779,42 @@ ptrfield arr_8004FF28_t 0 arr_8004FF28_t
 ptrfield arr_8004FF28_t 24 Emitter
 ptrfield arr_800502B0_t 0 arr_800502B0_t
 ptrfield arr_800502B0_t 8 Emitter
+# ---- round 3, task U3-pointers-audio: the audio command buffer (game/audio/musyx/hw_subframe_build.c, hw_frame_begin.c, hw_voice_build_sfd.c).
+# A command buffer (hw.sfd_buffer0 / sfd_buffer1, hw.sfd_block_count blocks, 3 in the sessions) is a run of 2576-byte blocks: a 16-byte header
+# (count of commands, sample offset, bit mask of changed voices, work buffer address, delay loop record) and 32 commands of 80 bytes. The record
+# is one AudioBlock per block: hw.sfd_current is the first one, the others are made at buffer + 2576 * k. Every command word is a member (an
+# array of 32 with the stride of the command), so what hw_voice_build_sfd writes is state; the two words the block builder reads and writes are
+# named: the status halfword at +44 and the output buffer address at +68 of a command. AudioLoop is the delay loop record (only its length is
+# known). The word hw.delay_loop stays an address word of the hw block (hw_delay_*, the release frees it); a block's `loop` is the typed pointer.
+struct AudioLoop 16
+  length 4 s32
+struct AudioBlock 2576
+  count   0 u16
+  sample  2 u16
+  changed 4 u32
+  work    8 u32
+  loop   12 ptr AudioLoop
+  cmd_w0   16 u32[32:80]
+  cmd_w1   20 u32[32:80]
+  cmd_w2   24 u32[32:80]
+  cmd_w3   28 u32[32:80]
+  cmd_w4   32 u32[32:80]
+  cmd_w5   36 u32[32:80]
+  cmd_w6   40 u32[32:80]
+  cmd_w7   44 u32[32:80]
+  cmd_w8   48 u32[32:80]
+  cmd_w9   52 u32[32:80]
+  cmd_w10  56 u32[32:80]
+  cmd_status  60 u16[32:80]
+  cmd_status_lo 62 u16[32:80]
+  cmd_w12  64 u32[32:80]
+  cmd_w13  68 u32[32:80]
+  cmd_w14  72 u32[32:80]
+  cmd_w15  76 u32[32:80]
+  cmd_w16  80 u32[32:80]
+  cmd_output 84 u32[32:80]
+  cmd_w18  88 u32[32:80]
+  cmd_w19  92 u32[32:80]
+# ---- round 3, U3-pointers-audio: voices_init stores the voice count a second time at 0x80144DB8, which the state map had as best_lap[4] (the lap array has 4 entries)
+count best_lap 4
+global snd_voices_total 0x80144DB8 s32

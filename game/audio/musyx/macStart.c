@@ -16,73 +16,71 @@
  * ROM: 0x80024988 (616 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
 
+/* macStart @ 0x80024988. The program is the address word of the macro's command array in the loaded sound data (the voice keeps it in
+ * command00 / current04 as such: the commands are resource bytes the model has no typed array for). */
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group)
 {
-    {
-        u32 program;
-        u32 state;
-        u32 macro;
-        u32 external;
-        u8 priority;
-        s32 index;
-        macro = packed >> 16;
-        program = dataGetMacro((u16)macro);
-        if (program != 0)
-            {
-                priority = (u8)(packed >> 8);
-                external = (u32)(key & 128);
-                index = voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
-                if (index != -1)
-                    {
-                        state = 0x8004BEB8u + (u32)index * 416u;
-                        vidRemoveVoiceReferences(state);
-                        pp_st_u32(state + 36 /*MacroState.flags24*/, (pp_ld_u32(state + 36 /*MacroState.flags24*/) & 16) | 2);
-                        if ((u8)hwIsActive(index))
-                            pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 1);
-                        pp_st_u32(state + 156 /*MacroState.deadline9C*/, 0);
-                        if (external)
-                            {
-                                pp_st_u8(state + 76 /*MacroState.external4C*/, 1);
-                                key = (u8)(key & 127);
-                                inpResetMidiCtrl((u8)index, 255);
-                                pp_st_u8(state + 84 /*MacroState.channel54*/, (u8)index);
-                                pp_st_u8(state + 85 /*MacroState.set55*/, 255);
-                            }
-                        else
-                            {
-                                pp_st_u8(state + 76 /*MacroState.external4C*/, 0);
-                                pp_st_u8(state + 84 /*MacroState.channel54*/, channel);
-                                pp_st_u8(state + 85 /*MacroState.set55*/, set);
-                            }
-                        pp_st_u16(state + 100 /*MacroState.macro64*/, (u16)macro);
-                        pp_st_u16(state + 186 /*MacroState.allocationBA*/, allocation);
-                        pp_st_u32(state + 40 /*MacroState.age28*/, 1966080000u);
-                        pp_st_u16(state + 44 /*MacroState.ageSpeed2C*/, 1024);
-                        pp_st_u32(state + 0 /*MacroState.start00*/, program);
-                        pp_st_u32(state + 4 /*MacroState.current04*/, program + (u32)(s32)offset * 8u);
-                        pp_st_u16(state + 78 /*MacroState.originalNote4E*/, key);
-                        pp_st_u16(state + 80 /*MacroState.note50*/, key);
-                        pp_st_u8(state + 192 /*MacroState.detuneC0*/, 0);
-                        pp_st_u8(state + 82 /*MacroState.volume52*/, volume);
-                        pp_st_u8(state + 83 /*MacroState.panning53*/, panning);
-                        pp_st_u32(state + 8 /*MacroState.saved08*/, 0);
-                        pp_st_u32(state + 16 /*MacroState.child10*/, 4294967295u);
-                        pp_st_u32(state + 20 /*MacroState.parent14*/, 4294967295u);
-                        pp_st_u8(state + 86 /*MacroState.section56*/, (u8)section);
-                        pp_st_u8(state + 191 /*MacroState.groupBF*/, group);
-                        pp_st_u32(state + 96 /*MacroState.identifier60*/, (macro << 16) | ((u32)key << 8) | (u32)index);
-                        voiceSetPriority(state, priority);
-                        if (start)
-                            return vidMakeNew(state);
-                        return pp_ld_u32(state + 96 /*MacroState.identifier60*/);
-                    }
+    u32 program;
+    VoiceState *state;
+    u32 macro;
+    u32 external;
+    u8 priority;
+    s32 index;
+    macro = packed >> 16;
+    program = dataGetMacro((u16)macro);
+    if (program != 0) {
+        priority = (u8)(packed >> 8);
+        external = (u32)(key & 128);
+        index = voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
+        if (index != -1) {
+            state = &NAT_AT(synth_voice_table, index);
+            vidRemoveVoiceReferences(nat_map_n64(state));
+            state->flags = (state->flags & 16) | 2;
+            if ((u8)hwIsActive(index))
+                state->flags |= 1;
+            state->deadline9C = 0;
+            if (external) {
+                state->external4C = 1;
+                key = (u8)(key & 127);
+                inpResetMidiCtrl((u8)index, 255);
+                state->channel54 = (u8)index;
+                state->channel55 = 255;
+            } else {
+                state->external4C = 0;
+                state->channel54 = channel;
+                state->channel55 = set;
             }
-        return 4294967295u;
+            state->macro64 = (u16)macro;
+            state->allocationBA = allocation;
+            state->age28 = 1966080000u;
+            state->ageSpeed2C = 1024;
+            state->command00 = program;
+            state->current04 = program + (u32)(s32)offset * 8u;
+            state->base_key = key;
+            state->key = key;
+            state->cents = 0;
+            state->volume52 = volume;
+            state->panning53 = panning;
+            state->saved08 = 0;
+            state->next_identifier = 4294967295u;
+            state->parent_identifier = 4294967295u;
+            state->section56 = (u8)section;
+            state->groupBF = group;
+            state->identifier = (macro << 16) | ((u32)key << 8) | (u32)index;
+            voiceSetPriority(nat_map_n64(state), priority);
+            if (start)
+                return vidMakeNew(nat_map_n64(state));
+            return state->identifier;
+        }
     }
+    return 4294967295u;
 }
 
 PPRet pp_thunk_macStart(const PPArg *a)
