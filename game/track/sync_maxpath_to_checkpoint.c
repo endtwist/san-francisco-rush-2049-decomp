@@ -1,70 +1,56 @@
 /*
- * sync_maxpath_to_checkpoint — loads the "Start" overlay once.
+ * sync_maxpath_to_checkpoint — loads the front-end overlay once.
  *
- * Calls game_load_overlay with the overlay area 0x8038A400 to 0x803BB380, its
- * bss 0x803B9A50 to 0x803BAE20, the loaded flag at 0x8011ED00, the name string
- * at 0x80123850 and the compressed ROM address held at 0x8002B020. This file
- * holds a private copy of game_load_overlay (heap_alloc_at, heap_block_use_count_adjust,
- * inflate_decompress and bzero, as in game/memory).
+ * Does nothing when the loaded flag (pp_ovl_flag_a) is set. Otherwise reserves the overlay area [0x8038A400, 0x803BB380) in the heap at
+ * its link address (heap_alloc_at), locks the block (heap_block_use_count_adjust), inflates the compressed image whose ROM address is
+ * the first word of the overlay table (0x8002B020, the loader's NlData.overlay_rom[0]) into the area, zeroes the overlay's bss
+ * [0x803B9A50, 0x803BAE20) and sets the flag. This file holds the private copy of game_load_overlay (the ROM routine at 0x800A11E4, the
+ * same body as the copies in memory/overlay_b_load.c and modes/playgame_state_change.c).
+ *
+ * Native: the flag is the typed global; the area, the bss range and the heap calls are the overlay's: they stay calls through the
+ * registry until the overlay becomes linked-in modules (design_decisions.tsv, the overlay rows: no load, a state reset).
  *
  * ROM: 0x800A133C (136 bytes)  sync_maxpath_to_checkpoint
  * ROM: 0x800A11E4 (96 bytes)  game_load_overlay
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-static void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
-void pp_sync_maxpath_to_checkpoint(void);
+#undef sync_maxpath_to_checkpoint /* rom_calls.h: the registry call macro of this function */
 
-/* NOTE: string "Start": 2 copies in the image; the retail code of sync_maxpath_to_checkpoint addresses 0x80123850 */
+#define OVL_A_START 0x8038A400u        /* link address of the front-end overlay (image A) */
+#define OVL_A_END 0x803BB380u
+#define OVL_A_BSS_START 0x803B9A50u
+#define OVL_A_BSS_END 0x803BAE20u
+#define OVL_ROM_TABLE 0x8002B020u      /* boot data: the ROM address of image A (image B follows at +4) */
 
-static /* PrevMaxPath @ 0x800A11E4 */
-void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom)
+void sync_maxpath_to_checkpoint(void);
+
+/* PrevMaxPath @ 0x800A11E4: game_load_overlay of image A (the loaded flag is pp_ovl_flag_a) */
+static void load_overlay_a(void)
 {
-    PP_FRAME(_fp, 8);
-    pp_st_u32(_fp + 0, _a_name);
-    {
-        u32 p;
-        if (pp_ld_s8(loaded) != 0)
-            {
-                return;
-            }
-        if (_fp + 0 == 0)
-            {
-                return;
-            }
-        if (dst)
-            {
-            }
-        if (bssEnd)
-            {
-            }
-        if (bssEnd)
-            {
-            }
-        if (bssStart)
-            {
-            }
-        p = heap_alloc_at(dst, (s32)(end - dst) / 1);
-        heap_block_use_count_adjust(p, 0);
-        inflate_decompress(rom, dst, 1);
-        rom_bzero(bssStart, (s32)(bssEnd - bssStart) / 1);
-        pp_st_s8(loaded, 1);
-    }
+    u32 block;
+
+    if (pp_ovl_flag_a != 0)
+        return;
+    block = heap_alloc_at(OVL_A_START, (s32)(OVL_A_END - OVL_A_START));
+    heap_block_use_count_adjust(block, 0);
+    inflate_decompress(nat_peek_u32(OVL_ROM_TABLE), OVL_A_START, 1);
+    rom_bzero(OVL_A_BSS_START, (s32)(OVL_A_BSS_END - OVL_A_BSS_START));
+    pp_ovl_flag_a = 1;
 }
 
-/* sync_maxpath_to_checkpoint @ 0x800A133C */
-void pp_sync_maxpath_to_checkpoint(void)
+void sync_maxpath_to_checkpoint(void)
 {
-    {
-        pp_game_load_overlay(2151195648u, 0x80123850u, 2151396224u, 0x803BAE20u, 0x00BDA100u, 0x803B9A50u, 0x8011ED00u, pp_ld_u32(0x8002B020u));
-    }
+    load_overlay_a();
 }
 
 PPRet pp_thunk_sync_maxpath_to_checkpoint(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sync_maxpath_to_checkpoint();
+    sync_maxpath_to_checkpoint();
     return r;
 }
 const PPPortInfo pp_info_sync_maxpath_to_checkpoint = { "sync_maxpath_to_checkpoint", 0x800A133Cu, "", 'v', 32, pp_thunk_sync_maxpath_to_checkpoint, 'g' };

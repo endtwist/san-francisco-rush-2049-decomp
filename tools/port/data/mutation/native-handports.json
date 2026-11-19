@@ -176,6 +176,20 @@
   "src_sha": "9899bd22988e5f829b64a900eaf7118f7f7db0bf016f4d795bf29aa0afcd790b",
   "via": "native-diffcheck"
  },
+ "sync_maxpath_to_checkpoint": {
+  "cases": 11,
+  "code_lines": 2,
+  "equivalent": 0,
+  "executed_lines": 2,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
+  "src": "game/track/sync_maxpath_to_checkpoint.c",
+  "src_sha": "20bed504f058d5bf0591a431160f0c9789b27a34a53334280c5e05b27e53955b",
+  "via": "native-diffcheck"
+ },
  "trk_edge_near": {
   "cases": 18465,
   "cases_left_out": 2,
