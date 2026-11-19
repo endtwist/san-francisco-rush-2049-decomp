@@ -787,3 +787,92 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 **Left as the lanes reported it** (nothing of it was impossible for the integrator to leave: it is work of later rounds): the unconverted units of B5 (5), B6 (14), B4's
 below-bar evidence (12 functions with a V3 kill rate under 80%), U3 (23 callees and 14 units), U4 (84 units), U5 (70 units), U6 (109 units); `dispatch_model_rows.tsv`
 (U4) is not added to the spec.
+
+## Round 2, batch B5 (branch `native/r2-B5`)
+
+17 of the 19 functions of the entry are native; `anim_path_reset` and `audio_options_setup` are not (reasons below). Order of the entry:
+`stat_race_end`, `stat_race_update`, `coll_quad_find`, `gate_road_cross_find`, `road_tables_init`, `trk_poly_test`, `trk_seg_local`,
+`update_game_data`, `update_resurrecting_car`, `anim_path_reset` (not converted), `car_anim_slot_update`, `car_shadow_quad_update`,
+`fPathInterp`, `sync_maxpath_to_checkpoint`, `car_explosion_particles_update`, `explosion_ring_update`, `frame_task_submit`,
+`frame_event_dispatch`, `audio_options_setup` (not converted).
+
+**How it was verified (all measured on this branch).** The calls were recorded on a reference tree (the merge base with main plus the `PP_CALLREC`
+files of `native/core` and `game/core/core.c` of this branch; the recorder of a tree with converted files cannot play the game), 22 sessions, the 19
+functions. 13 of them have recorded calls; `stat_race_end`, `trk_seg_local`, `update_game_data`, `sync_maxpath_to_checkpoint`, `frame_task_submit` and `frame_event_dispatch` have none (no session
+calls `stat_race_end`, `trk_seg_local` and `sync_maxpath_to_checkpoint`; the recorder drops a call during which another host thread ran, which is the
+case of the three that stop or hand over to a thread): they have targeted cases whose entry is stated by
+the author and whose result is recorded by the unconverted port (`tools/native/targeted/r2_B5_*.py`, `seed_cases.py`). Then `diffcheck` with 24
+perturbed variants per case (reference: the unconverted port), and `--mutate --per 12 --archive`.
+
+| function | recorded / targeted cases | perturbed variants | left out (hash, reason: `tools/native/evidence/r2-B5-skipped-cases.tsv`) | mutants killed |
+|---|---:|---:|---|---|
+| `stat_race_end` | 0 / 17 seeds (14 used) | n/a | 3 seeds: a header absorbed into its previous block, its freed words are not state | 1 of 1 |
+| `stat_race_update` | 39 | 24 per case | none | 11 of 11 |
+| `coll_quad_find` | 89 | 24 per case | none | 8 of 8 |
+| `gate_road_cross_find` | 31 | 24 per case | 124: gate index outside 0..9 | 10 of 12 |
+| `road_tables_init` | 7 | 24 per case | none | 11 of 11 (1 equivalent) |
+| `trk_poly_test` | 111 | 444 (4 per case: 24 per case, 1,191 valid variants, exceeds the harness time limit: each case gathers the road through the thunk) | 222: a pointer argument replaced by 0xFFFFFFFE / 0xFFFFFFFF, the native thunk faults in `nat_cell` | 9 of 9 over the 111 recorded cases (3 equivalent) |
+| `trk_seg_local` | 0 / 30 | n/a | none | 3 of 3 |
+| `update_game_data` | 0 / 138 | 2,656 | 7: an index outside its table | 9 of 11 = 82% (1 equivalent) |
+| `update_resurrecting_car` | 31 | 400 | 9: an index outside its table | 4 of 11 = 36% (1 equivalent) |
+| `car_anim_slot_update` | 24 | 333 | none | 6 of 7 = 86% |
+| `car_shadow_quad_update` | 118 | 1,409 | 2: an index outside its table | 6 of 12 = 50% |
+| `fPathInterp` | 90 | 24 per case | none | 8 of 10 = 80% (1 equivalent) |
+| `sync_maxpath_to_checkpoint` | 0 / 11 | n/a | none | no mutable line |
+| `car_explosion_particles_update` | 66 | 1,088 | 12: an index outside its table | 11 of 12 = 92% |
+| `explosion_ring_update` | 44 | 797 | 1: an index outside its table | 10 of 12 = 83% |
+| `frame_task_submit` | 0 / 36 | 836 | none | 8 of 8 |
+| `frame_event_dispatch` | 0 / 159 seeds (53 distinct) | 997 | none | 7 of 7 (3 equivalent) |
+
+Every recorded, targeted and kept perturbed case passes (`trk_poly_test`: 111 recorded and 222 of 444 variants) (`/tmp`-built final run over recorded + perturbed + targeted: for example `update_game_data`
+2,785 cases, `car_explosion_particles_update` 1,059, `explosion_ring_update` 780, `frame_event_dispatch` 898, `frame_task_submit` 868).
+
+**Below the V3 bar (80%): `car_shadow_quad_update` (6 of 12), `update_resurrecting_car` (4 of 11).** Cause, measured by
+applying a mutant by hand: a native function has no emulated frame, and `dc_main.c` leaves the words of the function's own frame out of the
+comparison (`0x80000000 + p < entry_sp`). What these two functions compute into locals and hand to a callee that still takes N64 addresses (the
+four shadow corners for `poly_record_set`, the difference vector for `vec3_length`, the interpolation outputs) is therefore not observable: a
+mutant of that arithmetic passes every case (checked: flipping the sign of the lowered corner height in `car_shadow_quad_update` still gives
+PASS on all 118 recorded cases). The same limit applies to the other frame-passing functions of this batch (`fPathInterp`, `update_resurrecting_car`;
+`update_game_data` is not affected: its callee arguments are member addresses). It ends with the callees' own conversion (typed local arguments);
+the entry in `wave2-loop.json` / `wave1.json` records the measured rate.
+
+**Shared files touched (additive).**
+- `tools/native/heap_types.spec` (and so the regenerated `game/native/types.h`, `native_layout.c`, `tools/native/native_layout.tsv`, `native_model.md`,
+  `shape_check.c`, `tools/native/shape_check.tsv`): `CarEffectRec` members `mat`, `position`, `alpha`, `phase`, `delay`; `CarParticlePool` members `pos`,
+  `alpha`, `phase`, `life`, `timer` and the `CarParticle` records (`car_particles_0..5`, four per car, 84 bytes apart); `CarSlot.flags`; `ptrfield
+  CarData 896 PlayerRec` (the pose pointer `pl_input`); `extend cars`: `quat_start`, `quat_end`, `init_pos`; `extend resurrect_nodes`: `pos` of three floats;
+  `CarSpec.tire_pos_x`, `tire_pos_y` (the x, y of the four tire positions; `tire_positions` is the z); `BodyCurve` with the root `body_curves`
+  (three records of nine floats at 0x801114F4) and `ptrfield body_force_curve_t 0 BodyCurve`. Regenerate with `python3 tools/native/gen_native.py`
+  and `python3 tools/native/shape_check.py` after merging with another lane's spec lines.
+- `game/native/nat_track_b5.h`: `RoadSegV`, `VertV`, `nt_get_segs`, `nt_get_verts`, `nt_frame_base`, `nt_reload_f32` (earlier commits) and
+  `car_particles_of`, `car_particle_handle`, `car_tirepos`.
+- `tools/native/evidence/r2-B5-skipped-cases.tsv`, `tools/native/targeted/r2_B5_*.py`, `tools/port/data/mutation/*.json` (the entries of the batch's functions).
+
+**What the native functions do not yet do (and why).** The callees that take N64 addresses are still called through the registry with the addresses of
+native members (`nat_map_n64`): `mat3_copy`, `mat3_rotate_x/y/z`, `vec3_mul_mat3`, `interpolate`, `make_uvs_from_quat`, `poly_record_set/free`,
+`scene_node_free`, `effect_node_free`, `osStopThread`, `osStartThread`, `osSendMesg`, `osRecvMesg`, `game_reckon_all`, `heap_alloc_at`, `inflate_decompress`,
+`bzero`, `visual_part_show_set`, `text_cmd_queue_replay`, `ui_dl_end`. Where the original passed a local (the shadow corners, the resurrection waypoint
+vectors, the received message pointer) the function holds a real local and writes it to the cells of the original's frame for the call
+(`nt_frame_base`); this goes with each callee's own signature. `stat_race_end` (the lock and the heap free are the ROM's own copy of the
+heap routines) and `frame_event_dispatch` (the message record is the scheduler's) read one word of an object the model has no member for by address
+(`nat_peek_u32`); `frame_task_submit` writes the display-list commands through the write pointer by address (the list is the renderer's byte buffer, not
+state) and keeps the OSTask words as `u32` constants (hardware interface). `sync_maxpath_to_checkpoint` keeps the overlay load as calls (the overlay rows of
+`design_decisions.tsv`: no load in the end state, a state reset) and reads the ROM address of image A with `nat_peek_u32(0x8002B020)` (the loader's
+`NlData.overlay_rom[0]`; the word is boot data the model has no member for).
+
+**Not converted.**
+- `anim_path_reset` (ROM 0x800C085C, 9 recorded calls): its camera record (0x8014E4E0, 112 bytes each, fields +20 matrix, +56 position, +108 control pointer)
+  lies inside the generated `cars` block (`cars[8]` of 9, the real car count is 6), so its bytes are members named after car fields and a camera record has
+  no native struct; the control record, the scene and the key array (`CamCtl`, `CamScene`, `CamKey`: heap records the function reads and writes through
+  the pointer at +108 / +0 / +28) have no struct in the model either (they are untyped heap payload, so a thunk cannot read them from the image).
+  Converting it needs a `Camera` root that takes bytes from `cars` (fixing `cars` at 6 elements, a change to a block every car function uses) plus
+  three heap record types and a key-array view: spec and regeneration work across blocks other lanes' converted functions use; it was not done.
+- `audio_options_setup` (ROM 0x800D71D0, 1 recorded call): the options rows (12 records of 64 bytes at 0x801102B4) are covered by three overlapping
+  generated blocks (`arr_801102B4` for rows 0..7 only, `audio_options_rows`, `audio_options` starting at 0x801104BA), and for rows 8..11 only the low
+  halfword of the scene-node handle at +4 is a member (`audio_options.rows_8_node`, ...): the function writes the whole word, so the high halfword of
+  the exit word cannot be produced and compared. The matrices and positions it writes belong to `audio_options` members of the converted
+  `audio_options_boxes_create_once`. Converting it needs those rows re-homed as one record type, which changes the block that converted function uses.
+
+**Not done / to do at integration.** `tools/native/converted.tsv` and `schedule.md` are not regenerated here (`converted_status.py` needs a full diffcheck
+run over every converted function, and `unblock.sh` re-runs the schedule over the merged tree); `tools/native/unblock.sh` after merging this branch
+with the other round-2 batches regenerates the pointer tables (the two new `ptrfield` lines).
