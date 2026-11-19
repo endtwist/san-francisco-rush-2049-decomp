@@ -66,7 +66,7 @@ class Case:
         self.w[a] = v & 0xFFFFFFFF
 
 
-def build(rnd):
+def build(rnd, special=None):
     c = Case(rnd)
     player = rnd.randrange(6)
     mode = rnd.choice([6, 6, 1, 0])
@@ -114,6 +114,8 @@ def build(rnd):
     c.put(POOL + 16, prev)
     # the car's position and the tree
     pos = [rnd.choice([-5.0, 0.0, 1.5, 7.0, 20.0]) for _ in range(3)]
+    if special:
+        pos = [1.5, 0.0, 7.0]
     gc = GAME_CAR + 952 * player
     for i in range(3):
         c.put(gc + 8 + 4 * i, fb(pos[i]))
@@ -126,6 +128,15 @@ def build(rnd):
         maxx, maxz = rnd.choice([5.0, 10.0, 30.0]), rnd.choice([5.0, 10.0, 30.0])
         flags = rnd.choice([0, 1, 1])
         cnt, first, c2, c3 = rnd.randrange(nn), rnd.randrange(0, 4), rnd.randrange(nn), rnd.randrange(nn)
+        if special:
+            # the root is internal; its child (node 1) has the car's coordinate as its far bound (equal or not), the leaves differ in their key ranges
+            minx, minz, maxx, maxz = -10.0, -10.0, 30.0, 30.0
+            flags, cnt, first, c2, c3 = 0, 2, 3 * (n - 2) if n >= 2 else 0, 0, 0
+            if n == 0:
+                flags, cnt, first, c2, c3 = 1, 2, 3, 1, 4
+            if n == 1:
+                maxx = {'a': 1.5, 'b': 1.5, 'c': 3.0, 'd': 1.5}[special]
+                maxz = {'a': 7.0, 'b': 20.0, 'c': 7.0, 'd': 5.0}[special]
         a = TREE + 28 * n
         c.put(a, flags)
         c.put(a + 4, fb(minx)); c.put(a + 8, fb(maxx)); c.put(a + 12, fb(minz)); c.put(a + 16, fb(maxz))
@@ -210,4 +221,13 @@ def seeds(_):
         s = build(rnd)
         if s is not None:
             out.append(s)
+    # the far-bound comparisons of an internal node at equality (z <= y, x < px): car at (1.5, 0, 7), the child's bounds equal or beside it
+    for special in 'abcd':
+        n = 0
+        while n < 40 and tries < 40000:
+            tries += 1
+            s = build(rnd, special)
+            if s is not None:
+                out.append(s)
+                n += 1
     return out

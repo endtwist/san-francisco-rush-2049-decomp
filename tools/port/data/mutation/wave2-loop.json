@@ -326,22 +326,22 @@
   "src_sha": "a626f895cbf3afda9828972a1e50665895f2d247eb5fadbb90364a7b3d4b4a56"
  },
  "dl_tri_winding_flip": {
-  "code_lines": 19,
+  "cases": 337,
+  "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 19,
-  "killed": 5,
+  "executed_lines": 15,
+  "killed": 3,
   "log": [
-   "' == ' -> ' != ' line 18: killed",
-   "' == ' -> ' != ' line 23: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' == ' -> ' != ' line 23: killed",
-   "' * ' -> ' + ' line 25: killed"
+   "' == ' -> ' != ' line 29: killed",
+   "' == ' -> ' != ' line 24: killed",
+   "' == ' -> ' != ' line 29: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 5,
-  "sites_total": 5,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/render/dl_tri_winding_flip.c",
-  "src_sha": "189096ca016785abfd346ff0a8a81e4fc652123c9f1b9a1780542e629014f494"
+  "src_sha": "f08f72142ec12aa6490bbcfeda128cfeb0783ad35dfa01609c071a619848f6de",
+  "via": "native-diffcheck"
  },
  "frame_event_dispatch": {
   "cases": 898,
