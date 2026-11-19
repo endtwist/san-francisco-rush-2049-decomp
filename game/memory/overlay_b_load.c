@@ -7,56 +7,24 @@
  * private copy of game_load_overlay (0x800A11E4).
  *
  * ROM: 0x800A1244 (136 bytes)
+ * Native: the call goes straight to game_load_overlay (game_load_overlay.c, linked with this file); the flag byte is the model's
+ * pp_ovl_flag_b. The string "Extra" is passed as the address the ROM code uses. Never called in the 22 sessions.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-static void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
+void pp_game_load_overlay(u32 dst, u32 name, u32 end, u32 bss_end, u32 rom_start, u32 bss_start, s8 *loaded, u32 rom);
 void pp_overlay_b_load(void);
 
 /* NOTE: the string "Extra" has two copies in the image; the ROM code uses the one at 0x80123860 */
 
-static /* game_load_overlay @ 0x800A11E4 */
-void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom)
-{
-    PP_FRAME(_fp, 8);
-    pp_st_u32(_fp + 0, _a_name);
-    {
-        u32 p;
-        if (pp_ld_s8(loaded) != 0)
-            {
-                return;
-            }
-        if (_fp + 0 == 0)
-            {
-                return;
-            }
-        if (dst)
-            {
-            }
-        if (bssEnd)
-            {
-            }
-        if (bssEnd)
-            {
-            }
-        if (bssStart)
-            {
-            }
-        p = heap_alloc_at(dst, (s32)(end - dst) / 1);
-        heap_block_use_count_adjust(p, 0);
-        inflate_decompress(rom, dst, 1);
-        rom_bzero(bssStart, (s32)(bssEnd - bssStart) / 1);
-        pp_st_s8(loaded, 1);
-    }
-}
-
-/* overlay_b_load @ 0x800A1244 */
+/* overlay_b_load @ 0x800A1244: loads overlay B (area 0x8038A400..0x803BB380) once; its ROM pointer is the word at 0x8002B024. */
 void pp_overlay_b_load(void)
 {
-    {
-        pp_game_load_overlay(2151195648u, 0x80123860u, 2151396224u, 0x8039B440u, 0x00BE4C70u, 0x80394F70u, 0x8011ED04u, pp_ld_u32(0x8002B024u));
-    }
+    pp_game_load_overlay(0x8038A400u, 0x80123860u, 0x803BB380u, 0x8039B440u, 0x00BE4C70u, 0x80394F70u, &pp_ovl_flag_b,
+                         gViewportOffsetXExtra[5].unk_4);
 }
 
 PPRet pp_thunk_overlay_b_load(const PPArg *a)

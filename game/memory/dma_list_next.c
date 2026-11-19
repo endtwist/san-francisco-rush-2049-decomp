@@ -12,22 +12,29 @@
  * ROM: 0x8008ABE4 (144 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 s32 pp_dma_list_next(void);
 
-/* dma_list_next @ 0x8008ABE4 */
+/* dma_list_next @ 0x8008ABE4. Native: active / next index are unk_80153F10, the request count unk_80153F12, the request array the
+ * word unk_80153F18 (a heap buffer without a record type: a token, its entries are read as N64 words), the completion queue is
+ * the fixed OSMesgQueue at 0x80153E68. The PI read stays a ROM-address call (a cartridge read vanishes into the loaders at the
+ * switch). Entries are 12 bytes: size at +0, cartridge address at +4, RAM address at +8. */
 s32 pp_dma_list_next(void)
 {
-    {
-        if (pp_ld_u16(0x80153F10u + 4 /*.next*/) < pp_ld_u16(0x80153F10u + 2 /*.count*/))
-            {
-                pp_st_u16(0x80153F10u + 4 /*.next*/, (u16)(pp_ld_u16(0x80153F10u + 4 /*.next*/) + 1));
-                rom_osPiStartDma(0x80161438u, 1, 0, pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 4 /*.devAddr*/), pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 8 /*.vAddr*/), pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 0 /*.size*/), 0x80153E68u);
-                return 1;
-            }
-        return 0;
+    u32 reqs;
+    u32 index;
+
+    if (unk_80153F10.unk_4 < unk_80153F12) {
+        index = unk_80153F10.unk_4;
+        unk_80153F10.unk_4 = (u16)(index + 1);
+        reqs = nat_map_n64(unk_80153F18) + index * 12u;
+        rom_osPiStartDma(0x80161438u, 1, 0, nat_peek_u32(reqs + 4), nat_peek_u32(reqs + 8), nat_peek_u32(reqs + 0), 0x80153E68u);
+        return 1;
     }
+    return 0;
 }
 
 PPRet pp_thunk_dma_list_next(const PPArg *a)
