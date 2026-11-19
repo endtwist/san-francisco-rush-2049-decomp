@@ -8916,25 +8916,20 @@
   "src_sha": "5dddb239700f767fcad514a3ed561dd53d91ac33570a6f301530e844c4d84f12"
  },
  "snd_listeners_free": {
-  "code_lines": 10,
+  "cases": 30,
+  "code_lines": 7,
   "equivalent": 0,
-  "executed_lines": 10,
-  "killed": 8,
+  "executed_lines": 7,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 41: killed",
-   "' < ' -> ' <= ' line 39: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "' * ' -> ' + ' line 41: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 39: killed",
-   "' * ' -> ' + ' line 42: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' + ' -> ' - ' line 42: killed"
+   "' < ' -> ' <= ' line 47: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 10,
-  "sites_total": 10,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/audio/snd_listeners_free.c",
-  "src_sha": "65f474914bbf27b3a0cf128adf6163594e9c63e792cdb33738bf8b633cc24e48"
+  "src_sha": "270589b22ed206fd31dd1ff6f6c4f42534e6c06449abc7c26b34e8b8cd97e7a9",
+  "via": "native-diffcheck"
  },
  "snd_listeners_update": {
   "code_lines": 14,
@@ -9006,25 +9001,24 @@
   "via": "native-diffcheck"
  },
  "snd_node_alloc": {
-  "code_lines": 23,
-  "equivalent": 1,
+  "cases": 216,
+  "code_lines": 22,
+  "equivalent": 0,
   "executed_lines": 21,
-  "killed": 7,
+  "killed": 5,
   "log": [
-   "' + ' -> ' - ' line 35: killed",
-   "' == ' -> ' != ' line 19: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 30: killed"
+   "' + ' -> ' - ' line 103: killed",
+   "' == ' -> ' != ' line 97: killed",
+   "' >= ' -> ' > ' line 100: killed",
+   "' + ' -> ' - ' line 100: killed",
+   "' + 1)' -> ' + 5)' line 100: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 29,
-  "sites_total": 29,
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 5,
   "src": "game/audio/snd_node_alloc.c",
-  "src_sha": "c96d91479d69c7e3f1e456c27c224833274fb053bc1192e71222ec800820a786"
+  "src_sha": "564b60547afe4fa2ee2f1cbaabe38da9f7d797026f7247272f3fc96b2c7266c4",
+  "via": "native-diffcheck"
  },
  "snd_node_requeue_state3": {
   "cases": 538,
