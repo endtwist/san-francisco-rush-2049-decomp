@@ -725,25 +725,29 @@
   "src_sha": "67a8529ff6892d713e25651da0ddf7cd4ce9b8825f1d818c3575fb0844f7ed92"
  },
  "pos_pull_toward_target_if_blocked": {
-  "code_lines": 18,
-  "equivalent": 3,
-  "executed_lines": 18,
-  "killed": 5,
+  "cases": 190,
+  "code_lines": 20,
+  "equivalent": 0,
+  "executed_lines": 20,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 22: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 27: killed"
+   "' * ' -> ' + ' line 37: killed",
+   "' - ' -> ' + ' line 34: killed",
+   "' * ' -> ' + ' line 36: killed",
+   "' != ' -> ' == ' line 31: killed",
+   "' - ' -> ' + ' line 32: killed",
+   "' * ' -> ' + ' line 38: killed",
+   "' - ' -> ' + ' line 33: killed",
+   "' + ' -> ' - ' line 37: killed",
+   "' + ' -> ' - ' line 36: killed",
+   "' + ' -> ' - ' line 38: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 42,
-  "sites_total": 42,
+  "mutants": 10,
+  "sites_executed": 10,
+  "sites_total": 10,
   "src": "game/objects/pos_pull_toward_target_if_blocked.c",
-  "src_sha": "ba413b4863d9ce35353941b7a5c49d1ddeae639bdf3cd755390570d674e0900d"
+  "src_sha": "14cc7fca3818be6eb6f2752ba4536196e37e0ad09fe5b5ac10cf2c7269b5c507",
+  "via": "native-diffcheck"
  },
  "race_slot_configs_assign": {
   "cases": 224,

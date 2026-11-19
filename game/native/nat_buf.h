@@ -134,7 +134,8 @@ static inline void nat_win_unmap(NatWin *w)
 
 static inline u32 nat_local_addr(void *p, u32 size)
 {
-    u32 n64 = 0x8083F000u;
+    static u32 slot;                       /* each live local gets its own pseudo address (a callee's effect is applied to the one it was given) */
+    u32 n64 = 0x8083F000u + 0x100u * (slot++ & 15u);
 
     nat_foreign_add(n64, size, p, size, 0, 0, "local");
     return n64;

@@ -1083,19 +1083,18 @@
   "via": "native-diffcheck"
  },
  "callback_init": {
-  "code_lines": 7,
+  "cases": 106,
+  "code_lines": 5,
   "equivalent": 0,
-  "executed_lines": 7,
-  "killed": 2,
-  "log": [
-   "' + ' -> ' - ' line 16: killed",
-   "' * ' -> ' + ' line 16: killed"
-  ],
-  "mutants": 2,
-  "sites_executed": 2,
-  "sites_total": 2,
+  "executed_lines": 5,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
   "src": "game/boot/callback_init.c",
-  "src_sha": "6530f2f89d1508b2adade7a21ba62f65d43b59b8340691962c4386bc263900fe"
+  "src_sha": "8b7e0a61ad077043a3b0280d77de003906617206e59e23f7f2f6508252fc655f",
+  "via": "native-diffcheck"
  },
  "cam_path_follow": {
   "code_lines": 53,
@@ -9263,21 +9262,18 @@
   "src_sha": "ff3504f2f5738af80def99c2a9aff4fc4c521ca3890c17a6245e0819c958ec30"
  },
  "struct_callback_init": {
-  "code_lines": 8,
+  "cases": 239,
+  "code_lines": 6,
   "equivalent": 0,
-  "executed_lines": 8,
-  "killed": 4,
-  "log": [
-   "' + ' -> ' - ' line 16: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "' * ' -> ' + ' line 16: killed",
-   "' * ' -> ' + ' line 18: killed"
-  ],
-  "mutants": 4,
-  "sites_executed": 4,
-  "sites_total": 4,
+  "executed_lines": 6,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
   "src": "game/boot/struct_callback_init.c",
-  "src_sha": "4a104fe4594797874c88b4736c7d5616a42b438bde2e225b5371bc1c96baa8f6"
+  "src_sha": "32961a50d5b703002448733f993aa763ed41dd267856329cde00a954767d8001",
+  "via": "native-diffcheck"
  },
  "stunt_abort": {
   "code_lines": 11,
