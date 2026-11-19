@@ -6691,25 +6691,25 @@
   "via": "native-diffcheck"
  },
  "voice_request_doppler_set": {
-  "code_lines": 29,
+  "cases": 1122,
+  "code_lines": 26,
   "equivalent": 0,
-  "executed_lines": 29,
-  "killed": 8,
+  "executed_lines": 25,
+  "killed": 6,
   "log": [
-   "' + ' -> ' - ' line 74: killed",
-   "' == ' -> ' != ' line 72: killed",
-   "' + ' -> ' - ' line 75: killed",
-   "' + ' -> ' - ' line 79: killed",
-   "' * ' -> ' + ' line 71: killed",
-   "' + ' -> ' - ' line 81: killed",
-   "' + ' -> ' - ' line 77: killed",
-   "' + ' -> ' - ' line 86: killed"
+   "' == ' -> ' != ' line 96: killed",
+   "' != ' -> ' == ' line 99: killed",
+   "' == ' -> ' != ' line 106: killed",
+   "' - ' -> ' + ' line 98: killed",
+   "' != ' -> ' == ' line 102: killed",
+   "' == ' -> ' != ' line 96: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 33,
-  "sites_total": 33,
+  "mutants": 6,
+  "sites_executed": 6,
+  "sites_total": 6,
   "src": "game/audio/voice_request_doppler_set.c",
-  "src_sha": "79dfb6271beca7201dcfdb53359e81ea79c0546468f627707c166753a3d4beb6"
+  "src_sha": "66ee626961b2eb3531dc9b6c874619dfa0541572eb6b59709eaeb96ed18e9f35",
+  "via": "native-diffcheck"
  },
  "voice_request_pan_set": {
   "code_lines": 24,
