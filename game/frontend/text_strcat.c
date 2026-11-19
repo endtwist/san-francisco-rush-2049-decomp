@@ -8,6 +8,7 @@
  * Native: both strings are `u8 *` into contiguous windows of the bytes at their N64 addresses (native/nat_buf.h; one shared window when they overlap); the thunk writes the changed bytes back and returns the destination address. The 256-byte frame buffer of the original is a local array; a one-byte destination longer than 255 characters, which overran that buffer, is cut at 255.
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat_buf.h"
 
 u8 *pp_text_strcat(u8 *destination, const u8 *source);
