@@ -126,25 +126,31 @@
   "src_sha": "ba90bda51b47380795752c2cebbd4e44f70ef3b43cddd11c7adde6370ea6ddd2"
  },
  "ForceApart": {
-  "code_lines": 40,
-  "equivalent": 2,
-  "executed_lines": 36,
-  "killed": 5,
+  "cases": 569,
+  "code_lines": 23,
+  "equivalent": 0,
+  "executed_lines": 23,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 33: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 49: killed",
-   "' < ' -> ' <= ' line 39: SURVIVED",
+   "' * ' -> ' + ' line 32: killed",
+   "' + ' -> ' - ' line 46: killed",
+   "' == ' -> ' != ' line 29: killed",
+   "' - ' -> ' + ' line 51: killed",
    "' + ' -> ' - ' line 45: killed",
-   "' < ' -> ' <= ' line 30: killed",
-   "' + ' -> ' - ' line 34: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 21: killed",
-   "' + ' -> ' - ' line 47: killed"
+   "' < ' -> ' <= ' line 35: killed",
+   "' < ' -> ' <= ' line 41: SURVIVED",
+   "' * ' -> ' + ' line 42: killed",
+   "' - ' -> ' + ' line 49: killed",
+   "' - ' -> ' + ' line 50: killed",
+   "' + ' -> ' - ' line 47: killed",
+   "' + ' -> ' - ' line 32: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 133,
-  "sites_total": 133,
+  "mutants": 12,
+  "sites_executed": 15,
+  "sites_total": 15,
   "src": "game/physics/ForceApart.c",
-  "src_sha": "aec1439606d2607bdcf2e1187314fcdbfb5291ce5f6c738c7a8ce1110f00386b"
+  "src_sha": "984f11b08f75c180d3d9a749dc114a6612f4adad2a709b11becd419c10b209ba",
+  "via": "native-diffcheck"
  },
  "InitBlit": {
   "cases": 175,
@@ -8138,25 +8144,24 @@
   "via": "native-diffcheck"
  },
  "scene_node_reparent": {
-  "code_lines": 37,
-  "equivalent": 2,
-  "executed_lines": 37,
+  "cases": 387,
+  "code_lines": 16,
+  "equivalent": 0,
+  "executed_lines": 16,
   "killed": 5,
   "log": [
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 27: EQUIVALENT (identical object)",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 35: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 23: killed",
-   "' + ' -> ' - ' line 46: killed",
-   "' >= ' -> ' > ' line 40: killed",
-   "' >= ' -> ' > ' line 25: SURVIVED"
+   "' == ' -> ' != ' line 35: killed",
+   "' != ' -> ' == ' line 30: killed",
+   "' >= ' -> ' > ' line 32: killed",
+   "' >= ' -> ' > ' line 39: killed",
+   "' == ' -> ' != ' line 30: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 39,
-  "sites_total": 39,
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 5,
   "src": "game/render/scene_node_reparent.c",
-  "src_sha": "7bcfba25805802b86ec04e864276533eaddabccd949e0cecef358097e680262c"
+  "src_sha": "57bc18368c5619f73c3bdb4e6cb49a616a6102fff238c455b0698731bfa99b07",
+  "via": "native-diffcheck"
  },
  "scene_node_show": {
   "cases": 1505,

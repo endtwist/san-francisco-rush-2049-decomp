@@ -13,54 +13,40 @@
  * ROM: 0x800A7AE4 (276 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef scene_node_reparent      /* rom_calls.h: the registry call of this function */
 
-void pp_scene_node_reparent(s16 arg0, s16 arg1);
+void scene_node_reparent(s16 node, s16 parent);
 
-void pp_scene_node_reparent(s16 arg0, s16 arg1)
+/* scene_node_reparent @ 0x800A7AE4 */
+void scene_node_reparent(s16 node, s16 parent)
 {
-    {
-        s16 temp_a0;
-        s16 temp_v0;
-        s16 temp_v0_2;
-        s16 new_var;
-        temp_a0 = arg0;
-        arg0 = temp_a0;
-        temp_v0 = (s16)scene_node_find_parent(temp_a0);
-        if (temp_v0 == -1 || temp_v0 != arg1)
-            {
-                if (temp_v0 >= 0)
-                    {
-                        new_var = pp_ld_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u);
-                        pp_st_s16(0x8012E700u + (u32)(temp_v0 * 68) * 1u + 22 * 1u, new_var);
-                    }
-                else
-                    {
-                        arg0 = arg0;
-                        if (arg0 == LD(g_scene.root))
-                            {
-                                ST(g_scene.root, pp_ld_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u));
-                            }
-                        else
-                            {
-                                temp_v0_2 = (s16)scene_node_find_prev(arg0);
-                                if (temp_v0_2 >= 0)
-                                    {
-                                        pp_st_s16(0x8012E700u + (u32)(temp_v0_2 * 68) * 1u + 24 * 1u, pp_ld_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u));
-                                    }
-                            }
-                    }
-                pp_st_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u, -1);
-                scene_node_link(arg0, arg1);
-            }
+    s16 old_parent = (s16)scene_node_find_parent(node);
+    s16 prev;
+
+    if (old_parent != -1 && old_parent == parent)
+        return;
+    if (old_parent >= 0) {
+        /* the node is taken to be its parent's first child: the parent's child link becomes the node's sibling */
+        NAT_AT(models, old_parent).child = NAT_AT(models, node).sibling;
+    } else if (node == scene.root) {
+        scene.root = NAT_AT(models, node).sibling;
+    } else {
+        prev = (s16)scene_node_find_prev(node);
+        if (prev >= 0)
+            NAT_AT(models, prev).sibling = NAT_AT(models, node).sibling;
     }
+    NAT_AT(models, node).sibling = -1;
+    scene_node_link(node, parent);
 }
 
 PPRet pp_thunk_scene_node_reparent(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_reparent((s16)a[0].v.i, (s16)a[1].v.i);
+    scene_node_reparent((s16)a[0].v.i, (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_reparent = { "scene_node_reparent", 0x800A7AE4u, "ii", 'v', 32, pp_thunk_scene_node_reparent, 'g' };
