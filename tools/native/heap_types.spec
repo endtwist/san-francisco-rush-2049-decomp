@@ -1738,3 +1738,17 @@ struct Target 112
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+
+# ---- lane r3-B5 (objects/anim_object_sound_*.c): the level-object pool, 130 entries of 112 bytes from 0x8014D280 (level_object_pools_init
+# pool_init). The pool memory is the bytes the generated `cars` block would have as cars 6..8 (the real car count is six, rule R6), so cars
+# stays at 6. An entry is one scene object of the race or the attract demo; members are the ones the sound routines use.
+#   model: index into object_models (0x80117530); pos: world position; handle: the positioned voice (-1 none); state: 0 idle, 1 looping,
+#   2 second voice; ctrl: the animation control record (heap_800B2DF8_1536: scene, time, key index, mode, ...)
+struct LevelObject 112
+  model   16  s16
+  pos     56  f32[3]
+  handle  96  s32
+  state  100  s8
+  ctrl   108  ptr heap_800B2DF8_1536
+root level_objects 0x8014D280 LevelObject 130 fixed
+count cars 6
