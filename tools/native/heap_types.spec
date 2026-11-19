@@ -310,3 +310,9 @@ struct CarModelSlot 24
   value   18 u16
   data    20 ptr CarModelBuf
 root car_model_slots 0x8013FE98 CarModelSlot 32
+#   tex_tlut_load (render/tex_tlut_load.c): a 36-byte texture record; first / last palette entry (bytes) and the palette table's address
+#   word (a display-list address word: the table lies in a loaded resource and goes into G_SETTIMG as it is)
+struct Texture36 36
+  first 16 u8
+  last  17 u8
+  table 20 u32

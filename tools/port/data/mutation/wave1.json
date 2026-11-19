@@ -9913,25 +9913,20 @@
   "src_sha": "005c7145dd2a262d772b3cfae6a617a28fa12d6c40e31f8da98c360acc247c68"
  },
  "tex_dl_set_image": {
-  "code_lines": 28,
-  "equivalent": 1,
-  "executed_lines": 28,
-  "killed": 7,
+  "cases": 605,
+  "code_lines": 10,
+  "equivalent": 0,
+  "executed_lines": 7,
+  "killed": 1,
   "log": [
-   "' * ' -> ' + ' line 17: killed",
-   "' == ' -> ' != ' line 20: killed",
-   "' == ' -> ' != ' line 31: killed",
-   "' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 25: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' == ' -> ' != ' line 20: killed",
-   "' * ' -> ' + ' line 19: killed"
+   "' == ' -> ' != ' line 28: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 13,
-  "sites_total": 13,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 2,
   "src": "game/render/tex_dl_set_image.c",
-  "src_sha": "6711d6052bea2cca81c4c56033d8e4e758890b9a1970d10b98dce72ea4fad954"
+  "src_sha": "619e6e2796f1918c3120a060c04d2bfbfafefc4048712e5bd7406127b0e3fb59",
+  "via": "native-diffcheck"
  },
  "tex_image_load_emit": {
   "code_lines": 1030,
