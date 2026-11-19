@@ -8,28 +8,30 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_scale_volume(u32 state, u32 command);
+u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_scale_volume(u32 state, u32 command)
+u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command)
 {
     {
         u16 curve;
-        if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 8) == 0)
+        if ((u8)(command->word1 >> 8) == 0)
             {
-                pp_st_u32(state + 48 /*MacroState.volume30*/, ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) * pp_ld_u32(state + 48 /*MacroState.volume30*/)) >> 7);
+                (state->volume30 = ((u8)(command->word0 >> 8) * state->volume30) >> 7);
             }
         else
             {
-                pp_st_u32(state + 48 /*MacroState.volume30*/, ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) * pp_ld_u32(state + 52 /*MacroState.originalVolume34*/)) >> 7);
+                (state->volume30 = ((u8)(command->word0 >> 8) * state->originalVolume34) >> 7);
             }
-        pp_st_u32(state + 48 /*MacroState.volume30*/, pp_ld_u32(state + 48 /*MacroState.volume30*/) + (u32)((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) << 16));
-        if (pp_ld_u32(state + 48 /*MacroState.volume30*/) > 8323072)
+        (state->volume30 = state->volume30 + (u32)((u8)(command->word0 >> 16) << 16));
+        if (state->volume30 > 8323072)
             {
-                pp_st_u32(state + 48 /*MacroState.volume30*/, 8323072);
+                (state->volume30 = 8323072);
             }
-        curve = (u16)(((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) << 8) | (u8)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u));
-        pp_st_u32(state + 48 /*MacroState.volume30*/, synth_volume_curve(pp_ld_u32(state + 48 /*MacroState.volume30*/), curve));
+        curve = (u16)(((u8)(command->word0 >> 24) << 8) | (u8)command->word1);
+        (state->volume30 = synth_volume_curve(state->volume30, curve));
         return 0;
     }
 }
@@ -37,7 +39,7 @@ u8 pp_synth_mcmd_scale_volume(u32 state, u32 command)
 PPRet pp_thunk_synth_mcmd_scale_volume(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_scale_volume(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_scale_volume((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_scale_volume = { "synth_mcmd_scale_volume", 0x800232A4u, "ii", 'i', 8, pp_thunk_synth_mcmd_scale_volume, 'g' };

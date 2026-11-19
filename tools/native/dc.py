@@ -489,6 +489,9 @@ def show(results, a):
                     print('    ' + l)
             if shown > 5:
                 print('    ... %d more failing cases' % (shown - 5))
+            if os.environ.get('DC_ALLFAIL') and shown:   # every failing hash, for --skip (the reason goes in the commit message)
+                hs = [m.group(1) for l in r['out'].splitlines() if l.startswith('CASE') and ' FAIL ' in l for m in [re.search(r'hash=([0-9a-f]+)', l)] if m]
+                print('    SKIPLIST=' + ','.join(hs))
         if a.v and st == 'PASS':
             for l in r['out'].splitlines():
                 if l.startswith('CASE'):

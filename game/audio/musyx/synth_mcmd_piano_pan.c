@@ -6,18 +6,20 @@
  * ROM: 0x80023190 (140 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_piano_pan(u32 state, u32 command);
+u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_piano_pan(u32 state, u32 command)
+u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command)
 {
     {
         u32 parameter;
         s32 value;
         u32 gain;
         s32 limited;
-        parameter = pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u);
-        value = (s32)(((u32)pp_ld_u16(state + 80 /*MacroState.field50*/) << 16) - (((parameter >> 16) & 255) << 16));
+        parameter = command->word0;
+        value = (s32)(((u32)state->key << 16) - (((parameter >> 16) & 255) << 16));
         gain = (parameter >> 8) & 255;
         gain = (u32)(s8)gain;
         value = (s32)((u32)value * gain);
@@ -34,7 +36,7 @@ u8 pp_synth_mcmd_piano_pan(u32 state, u32 command)
                     limited = 8323072;
                 value = limited;
             }
-        pp_st_s32(state + 56 /*MacroState.field38*/, value);
+        (state->panning38 = value);
         return 0;
     }
 }
@@ -42,7 +44,7 @@ u8 pp_synth_mcmd_piano_pan(u32 state, u32 command)
 PPRet pp_thunk_synth_mcmd_piano_pan(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_piano_pan(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_piano_pan((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_piano_pan = { "synth_mcmd_piano_pan", 0x80023190u, "ii", 'i', 8, pp_thunk_synth_mcmd_piano_pan, 'g' };

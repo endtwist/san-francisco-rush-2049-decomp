@@ -265,6 +265,13 @@ struct VoiceState 416
   command00                0     u32
   current04                4     u32
   saved08                  8     u32
+  saved0C                  12    u32
+  trap1C                   28    u32
+  trap20                   32    u32
+  originalVolume34         52    u32
+  panDelta3C               60    u32
+  sample5C                 92    u32
+  time90                   144   u32
   next_identifier          16    u32
   parent_identifier        20    u32
   entry18                  24    u32
@@ -361,3 +368,13 @@ struct VoiceState 416
   lfo_1_period             376   u32
   lfo17C        380  s16
 root synth_voice_table 0x8004BEB8 VoiceState 32
+
+# ---- lane r1-U5-pointers-audio-core
+#   a SoundMacro command: two big-endian words (the loader's words, as host u32 here). The per-opcode views (which bytes mean what) are
+#   bit lanes of the two words, written out in each synth_mcmd_* function; the stream is an array of these 8-byte commands
+#   (VoiceState.current04 walks it).
+struct MacroCommand 8
+  word0 0 u32
+  word1 4 u32
+#   semitone ratio table of synth_mcmd_set_pitch: 13 u16 entries (0x8002D460 .. 0x8002D47A), table[i] ~ 4096 * 2^(i / 12), read from the game's data
+array synth_pitch_ratio 0x8002D460 u16 13

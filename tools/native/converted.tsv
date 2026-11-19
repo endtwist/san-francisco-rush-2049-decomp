@@ -185,3 +185,25 @@ heap_alloc_at	memory/heap_alloc_at.c	0x800A0FDC	r1-U5	native ptr	PASS	1369 cases
 heap_free	memory/heap_free.c	0x80095FD8	r1-U5	native ptr	PASS	245 cases (26 of 29 recorded + perturbed; 3 recorded cases skipped: heap_poison writes bytes of the freed payload that the state model has no member for); mutation 8/8
 heap_block_alloc	memory/heap_block_alloc.c	0x80097384	r1-U5	native ptr	PASS	855 cases (no recorded call: 354 synthetic seeds + variants); mutation 12/12
 heap_init	memory/heap_init.c	0x800E7B44	r1-U5	native ptr	PASS	231 cases (no recorded call: 33 synthetic seeds + variants); mutation 6/7 (86%)
+synth_mcmd_add_priority	audio/musyx/synth_mcmd_add_priority.c	0x80022514	r1-U5	native struct	PASS	68 cases (no recorded call: 60 synthetic seeds + variants); mutation 1/1 killed (3 sites, 2 equivalent)
+synth_mcmd_age_cnt_vel	audio/musyx/synth_mcmd_age_cnt_vel.c	0x800224B0	r1-U5	native struct	PASS	99 cases (synthetic); mutation 2/2 (3 sites, 1 equivalent)
+synth_mcmd_piano_pan	audio/musyx/synth_mcmd_piano_pan.c	0x80023190	r1-U5	native struct	PASS	91 cases (synthetic); mutation 3/3 (5 sites, 2 equivalent)
+synth_mcmd_pitch_wheel_range	audio/musyx/synth_mcmd_pitch_wheel_range.c	0x800225DC	r1-U5	native struct	PASS	23 cases (synthetic); straight stores: no mutable site
+synth_mcmd_set_reverb	audio/musyx/synth_mcmd_set_reverb.c	0x80023734	r1-U5	native struct	PASS	24 cases (synthetic); straight stores: no mutable site
+synth_mcmd_set_priority	audio/musyx/synth_mcmd_set_priority.c	0x80022580	r1-U5	native struct	PASS	23 cases (synthetic); one callee call: no mutable site
+synth_mcmd_set_pitch	audio/musyx/synth_mcmd_set_pitch.c	0x80022CD4	r1-U5	native struct	PASS	214 cases (synthetic; 7 skipped: the semitone search leaves the 13-entry table); mutation 10/12 (83%)
+synth_mcmd_send_flag	audio/musyx/synth_mcmd_send_flag.c	0x800225AC	r1-U5	native struct	PASS	44 cases (synthetic); one store: no mutable site
+synth_mcmd_set_var	audio/musyx/synth_mcmd_set_var.c	0x80023D70	r1-U5	native struct	PASS	45 cases (synthetic); one callee call: no mutable site
+synth_mcmd_split_key	audio/musyx/synth_mcmd_split_key.c	0x80021C58	r1-U5	native struct	PASS	92 cases (synthetic); mutation 4/4
+synth_mcmd_split_vel	audio/musyx/synth_mcmd_split_vel.c	0x80021CDC	r1-U5	native struct	PASS	89 cases (synthetic); mutation 4/4
+synth_mcmd_trap_event	audio/musyx/synth_mcmd_trap_event.c	0x80021F08	r1-U5	native struct	PASS	54 cases (synthetic); mutation 3/3
+synth_mcmd_split_rnd	audio/musyx/synth_mcmd_split_rnd.c	0x80021DF8	r1-U5	native struct	PASS	73 cases (synthetic); mutation 4/4
+synth_mcmd_split_mod	audio/musyx/synth_mcmd_split_mod.c	0x80021D5C	r1-U5	native struct	PASS	81 cases (synthetic); mutation 5/5
+synth_mcmd_goto	audio/musyx/synth_mcmd_goto.c	0x80021E74	r1-U5	native struct	PASS	59 cases (synthetic); mutation 3/3
+synth_mcmd_if_compare	audio/musyx/synth_mcmd_if_compare.c	0x80023DB8	r1-U5	native struct	PASS	236 cases (synthetic; 84 skipped: comparison outside 0..1, the original's condition is uninitialised); mutation 4/4
+synth_mcmd_var_calc	audio/musyx/synth_mcmd_var_calc.c	0x80023BDC	r1-U5	native struct	PASS	132 cases (synthetic; 2 skipped: operation outside 0..4, uninitialised result); mutation 5/5 (7 sites, 2 equivalent)
+synth_mcmd_scale_volume	audio/musyx/synth_mcmd_scale_volume.c	0x800232A4	r1-U5	native struct	PASS	83 cases (synthetic); mutation 3/3 (4 sites, 1 equivalent)
+synth_mcmd_loop	audio/musyx/synth_mcmd_loop.c	0x80021F84	r1-U5	native struct	PASS	211 cases (synthetic); mutation 10/10
+synth_mcmd_play_macro	audio/musyx/synth_mcmd_play_macro.c	0x80022160	r1-U5	native struct	PASS	121 cases (synthetic; 1 skipped: voice index 32 or more); mutation 3/3 (5 sites, 2 equivalent)
+synth_mcmd_panning	audio/musyx/synth_mcmd_panning.c	0x800230B0	r1-U5	native struct	PASS	121 cases (synthetic); mutation 2/2
+synth_mcmd_send_keyoff	audio/musyx/synth_mcmd_send_keyoff.c	0x80022324	r1-U5	native struct	PASS	113 cases (synthetic; 1 skipped: voice_count above 32); mutation 3/3

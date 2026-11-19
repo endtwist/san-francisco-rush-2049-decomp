@@ -10,28 +10,30 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_panning(u32 voice, u32 command);
+u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command);
 
-u8 pp_synth_mcmd_panning(u32 voice, u32 command)
+u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command)
 {
     {
         u32 time;
         s8 offset;
-        pp_st_u32(voice + 36 /*VoiceState.flags24*/, pp_ld_u32(voice + 36 /*VoiceState.flags24*/) | 65536);
-        time = (pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16) & 65535;
-        pp_st_u32(voice + 168 /*VoiceState.panTimeA8*/, time);
-        sndConvertMs(voice + 168 /*VoiceState.panTimeA8*/);
-        pp_st_u32(voice + 56 /*VoiceState.pan38*/, ((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8) & 255) << 16);
-        offset = (s8)pp_ld_u32(command + 4 /*MacroCommand.word1*/);
-        pp_st_u32(voice + 172 /*VoiceState.panTargetAC*/, ((u32)offset << 16) + pp_ld_u32(voice + 56 /*VoiceState.pan38*/));
-        if (pp_ld_u32(voice + 168 /*VoiceState.panTimeA8*/) != 0)
+        (voice->flags = voice->flags | 65536);
+        time = (command->word0 >> 16) & 65535;
+        (voice->pan_ramp_time = time);
+        sndConvertMs(nat_map_n64(&voice->pan_ramp_time));
+        (voice->panning38 = ((command->word0 >> 8) & 255) << 16);
+        offset = (s8)command->word1;
+        (voice->pan_target = ((u32)offset << 16) + voice->panning38);
+        if (voice->pan_ramp_time != 0)
             {
-                pp_st_u32(voice + 60 /*VoiceState.panDelta3C*/, pp_div_u32((u32)offset << 16, time));
+                (voice->panDelta3C = pp_div_u32((u32)offset << 16, time));
             }
         else
             {
-                pp_st_u32(voice + 60 /*VoiceState.panDelta3C*/, (u32)offset << 16);
+                (voice->panDelta3C = (u32)offset << 16);
             }
         return 0;
     }
@@ -40,7 +42,7 @@ u8 pp_synth_mcmd_panning(u32 voice, u32 command)
 PPRet pp_thunk_synth_mcmd_panning(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_panning(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_panning((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_panning = { "synth_mcmd_panning", 0x800230B0u, "ii", 'i', 8, pp_thunk_synth_mcmd_panning, 'g' };

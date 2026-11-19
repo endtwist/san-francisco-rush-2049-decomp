@@ -59,7 +59,7 @@ root	unk_8002CC44		0x8002CC44	0	4	3	4	be	f32				3
 root	snd_rand		0x8002CC50	0	4	1	4	be	struct	snd_rand_t			
 root	arr_8002CC54		0x8002CC54	0	2	256	2	be	struct	arr_8002CC54_t			
 root	unk_8002CE54		0x8002CE54	0	2	768	2	be	s16				748
-root	arr_8002D476		0x8002D476	0	2	5	2	be	struct	arr_8002D476_t			
+root	synth_pitch_ratio		0x8002D460	0	2	13	2	be	u16				1000000
 root	unk_8002D480		0x8002D480	0	1	1	1	be	u8				2
 root	unk_8002D484		0x8002D484	0	1	1	1	be	u8				1
 root	gViewportFloatA		0x8002D4C0	0	4	1	4	be	f32				2
@@ -579,109 +579,77 @@ root	ticks_04BE90		0x8004BE90	0	4	1	4	be	u32				12
 root	voice_pool_8004BE94		0x8004BE94	0	1	1	1	be	struct	voice_pool_8004BE94_t			
 root	arr_8004BE98		0x8004BE98	0	2	16	2	be	struct	arr_8004BE98_t			
 root	synth_voice_table		0x8004BEB8	0	416	32	416	be	struct	VoiceState			
-root	unk_8004BED4		0x8004BED4	0	140	1	140	be	struct	unk_8004BED4_t			
-root	unk_8004C038		0x8004C038	0	88	1	88	be	struct	unk_8004C038_t			
+root	unk_8004BF10		0x8004BF10	0	80	1	80	be	struct	unk_8004BF10_t			
+root	unk_8004C038		0x8004C038	0	2	16	2	be	u16				23184
 root	unk_8004C0B0		0x8004C0B0	0	4	1	4	be	u32				1
-root	unk_8004C0B4		0x8004C0B4	0	4	1	4	be	u32				3
 root	rec2		0x8004C0DC	0	416	31	416	be	struct	rec2_t			
-root	unk_8004C0E8		0x8004C0E8	0	4	1	4	be	u32				1
 root	unk_8004C0F8		0x8004C0F8	0	4	1	4	be	u32				1
 root	unk_8004C1D8		0x8004C1D8	0	2	16	2	be	u16				16
-root	unk_8004C288		0x8004C288	0	4	1	4	be	u32				1
 root	unk_8004C298		0x8004C298	0	4	1	4	be	u32				1
 root	unk_8004C378		0x8004C378	0	2	16	2	be	u16				16
-root	unk_8004C428		0x8004C428	0	4	1	4	be	u32				1
 root	unk_8004C438		0x8004C438	0	4	1	4	be	u32				1
 root	unk_8004C518		0x8004C518	0	2	16	2	be	u16				16
-root	unk_8004C5C8		0x8004C5C8	0	4	1	4	be	u32				1
 root	unk_8004C5D8		0x8004C5D8	0	4	1	4	be	u32				1
 root	unk_8004C6B8		0x8004C6B8	0	2	16	2	be	u16				16
-root	unk_8004C768		0x8004C768	0	4	1	4	be	u32				1
 root	unk_8004C778		0x8004C778	0	4	1	4	be	u32				1
 root	unk_8004C858		0x8004C858	0	2	16	2	be	u16				16
-root	unk_8004C908		0x8004C908	0	4	1	4	be	u32				1
 root	unk_8004C918		0x8004C918	0	4	1	4	be	u32				1
 root	unk_8004C9F8		0x8004C9F8	0	2	16	2	be	u16				16
-root	unk_8004CAA8		0x8004CAA8	0	4	1	4	be	u32				1
 root	unk_8004CAB8		0x8004CAB8	0	4	1	4	be	u32				1
 root	unk_8004CB98		0x8004CB98	0	2	16	2	be	u16				16
-root	unk_8004CC48		0x8004CC48	0	4	1	4	be	u32				1
 root	unk_8004CC58		0x8004CC58	0	4	1	4	be	u32				1
 root	unk_8004CD38		0x8004CD38	0	2	16	2	be	u16				16
-root	unk_8004CDE8		0x8004CDE8	0	20	1	20	be	struct	unk_8004CDE8_t			
+root	unk_8004CDF8		0x8004CDF8	0	4	1	4	be	u32				1627
 root	unk_8004CED8		0x8004CED8	0	2	16	2	be	u16				16
-root	unk_8004CF88		0x8004CF88	0	4	1	4	be	u32				1
 root	unk_8004CF98		0x8004CF98	0	4	1	4	be	u32				1501
 root	unk_8004D078		0x8004D078	0	2	16	2	be	u16				16
-root	unk_8004D128		0x8004D128	0	4	1	4	be	u32				1
 root	unk_8004D138		0x8004D138	0	4	1	4	be	u32				1
 root	unk_8004D218		0x8004D218	0	2	16	2	be	u16				16
-root	unk_8004D2C8		0x8004D2C8	0	4	1	4	be	u32				1
 root	unk_8004D2D8		0x8004D2D8	0	4	1	4	be	u32				1
 root	unk_8004D3B8		0x8004D3B8	0	2	16	2	be	u16				16
-root	unk_8004D468		0x8004D468	0	4	1	4	be	u32				1
 root	unk_8004D478		0x8004D478	0	4	1	4	be	u32				1
 root	unk_8004D558		0x8004D558	0	2	16	2	be	u16				16
-root	unk_8004D608		0x8004D608	0	4	1	4	be	u32				1
 root	unk_8004D618		0x8004D618	0	4	1	4	be	u32				1
 root	unk_8004D6F8		0x8004D6F8	0	2	16	2	be	u16				16
-root	unk_8004D7A8		0x8004D7A8	0	4	1	4	be	u32				1
 root	unk_8004D7B8		0x8004D7B8	0	4	1	4	be	u32				1
 root	unk_8004D898		0x8004D898	0	2	16	2	be	u16				16
-root	unk_8004D948		0x8004D948	0	4	1	4	be	u32				1
 root	unk_8004D958		0x8004D958	0	4	1	4	be	u32				1
 root	unk_8004DA38		0x8004DA38	0	2	16	2	be	u16				16
-root	unk_8004DAE8		0x8004DAE8	0	4	1	4	be	u32				1
 root	unk_8004DAF8		0x8004DAF8	0	4	1	4	be	u32				1
 root	unk_8004DBD8		0x8004DBD8	0	2	16	2	be	u16				16
-root	unk_8004DC88		0x8004DC88	0	4	1	4	be	u32				1
 root	unk_8004DC98		0x8004DC98	0	4	1	4	be	u32				1
 root	unk_8004DD78		0x8004DD78	0	2	16	2	be	u16				16
-root	unk_8004DE28		0x8004DE28	0	4	1	4	be	u32				1
 root	unk_8004DE38		0x8004DE38	0	4	1	4	be	u32				1
 root	unk_8004DF18		0x8004DF18	0	2	16	2	be	u16				16
-root	unk_8004DFC8		0x8004DFC8	0	4	1	4	be	u32				1
 root	unk_8004DFD8		0x8004DFD8	0	4	1	4	be	u32				1
 root	unk_8004E0B8		0x8004E0B8	0	2	16	2	be	u16				16
-root	unk_8004E168		0x8004E168	0	4	1	4	be	u32				1
 root	unk_8004E178		0x8004E178	0	4	1	4	be	u32				1
 root	unk_8004E258		0x8004E258	0	2	16	2	be	u16				16
-root	unk_8004E308		0x8004E308	0	4	1	4	be	u32				1
 root	unk_8004E318		0x8004E318	0	4	1	4	be	u32				1
 root	unk_8004E3F8		0x8004E3F8	0	2	16	2	be	u16				16
-root	unk_8004E4A8		0x8004E4A8	0	4	1	4	be	u32				1
 root	unk_8004E4B8		0x8004E4B8	0	4	1	4	be	u32				1
 root	unk_8004E598		0x8004E598	0	2	16	2	be	u16				16
-root	unk_8004E648		0x8004E648	0	4	1	4	be	u32				1
 root	unk_8004E658		0x8004E658	0	4	1	4	be	u32				1
 root	unk_8004E738		0x8004E738	0	2	16	2	be	u16				16
-root	unk_8004E7E8		0x8004E7E8	0	4	1	4	be	u32				1
 root	unk_8004E7F8		0x8004E7F8	0	4	1	4	be	u32				1
 root	unk_8004E8D8		0x8004E8D8	0	2	16	2	be	u16				16
-root	unk_8004E988		0x8004E988	0	4	1	4	be	u32				1
 root	unk_8004E998		0x8004E998	0	4	1	4	be	u32				1
 root	unk_8004EA78		0x8004EA78	0	2	16	2	be	u16				16
-root	unk_8004EB28		0x8004EB28	0	4	1	4	be	u32				1
 root	unk_8004EB38		0x8004EB38	0	4	1	4	be	u32				1
 root	unk_8004EC18		0x8004EC18	0	2	16	2	be	u16				16
-root	unk_8004ECC8		0x8004ECC8	0	4	1	4	be	u32				1
 root	unk_8004ECD8		0x8004ECD8	0	4	1	4	be	u32				1
 root	unk_8004EDB8		0x8004EDB8	0	2	16	2	be	u16				12
-root	unk_8004EE68		0x8004EE68	0	4	1	4	be	u32				1234
 root	unk_8004EE78		0x8004EE78	0	4	1	4	be	u32				1
 root	unk_8004EF58		0x8004EF58	0	2	16	2	be	u16				10
-root	unk_8004F008		0x8004F008	0	4	1	4	be	u32				1
 root	unk_8004F018		0x8004F018	0	4	1	4	be	u32				1
 root	unk_8004F0F8		0x8004F0F8	0	2	16	2	be	u16				16
-root	unk_8004F1A8		0x8004F1A8	0	4	1	4	be	u32				1
 root	unk_8004F1B8		0x8004F1B8	0	4	1	4	be	u32				1
 root	unk_8004F298		0x8004F298	0	2	16	2	be	u16				16
-root	arr_8004F2B8		0x8004F2B8	0	1	28	1	be	u8				2
-root	unk_8004F2DC		0x8004F2DC	0	28	1	28	be	struct	unk_8004F2DC_t			
+root	arr_8004F2B8		0x8004F2B8	0	1	64	1	be	u8				2
 root	synth		0x8004F2F8	0	1300	1	1300	be	struct	synth_t			
 root	arr_8004F300		0x8004F300	0	40	21	40	be	struct	arr_8004F300_t			
-root	unk_8004F33C		0x8004F33C	0	1220	1	1220	be	struct	unk_8004F33C_t			
 root	unk_8004F648		0x8004F648	0	4	1	4	be	struct	unk_8004F648_t			
+root	unk_8004F64C		0x8004F64C	0	436	1	436	be	struct	unk_8004F64C_t			
 root	unk_8004F670		0x8004F670	0	4	1	4	be	u32				1
 root	unk_8004F7EC		0x8004F7EC	0	1	1	1	be	u8				1
 root	unk_8004F804		0x8004F804	0	4	1	4	be	u32				1
@@ -14866,6 +14834,7 @@ member	snd_engine_8004FA18_t	voice_count	0x0	0	1	1	1	be	u8			N4b.tsv	24
 member	snd_rand_t	seed	0x0	0	4	1	4	be	u32			N4b.tsv	3
 member	arr_8002CC54_t	unk_0	0x0	0	2	1	2	be	s16				2
 member	arr_8002D476_t	unk_0	0x0	0	2	1	2	be	u16				6
+member	arr_8002D476_t	unk_2	0x2	2	2	1	2	be	u16				2
 member	arr_8002E580_t	unk_0	0x0	0	4	1	4	be	s32				4
 member	gfx_t	dl_buffer	0x0	0	4	1	4	be	u32			N3.tsv	10
 member	gfx_80124FC8_t	fill_color_word	0x0	0	4	1	4	be	u32			N2.tsv	3
@@ -15072,10 +15041,12 @@ member	arr_8004F300_t	volume	0x0	0	4	1	4	be	u32			decomp struct field MasterFade
 member	arr_8004F300_t	target	0x4	4	4	1	4	be	u32			decomp struct field MasterFader.target (port generator comment)	11
 member	arr_8004F300_t	delta	0x8	8	4	1	4	be	s32			decomp struct field MasterFader.delta (port generator comment)	6
 member	arr_8004F300_t	time	0xC	12	4	1	4	be	u32			decomp struct field MasterFader.time (port generator comment)	10
-member	arr_8004F300_t	pauseVolume	0x18	16	4	1	4	be	u32			decomp struct field MasterFader.pauseVolume (port generator comment)	9
-member	arr_8004F300_t	pauseTarget	0x1C	20	4	1	4	be	u32			decomp struct field MasterFader.pauseTarget (port generator comment)	10
-member	arr_8004F300_t	pauseDelta	0x20	24	4	1	4	be	u32			decomp struct field MasterFader.pauseDelta (port generator comment)	5
-member	arr_8004F300_t	pauseTime	0x24	28	4	1	4	be	u32			decomp struct field MasterFader.pauseTime (port generator comment)	8
+member	arr_8004F300_t	type	0x14	16	1	1	1	be	u8			decomp struct field MasterFader.type (port generator comment)	13
+member	arr_8004F300_t	seqMode	0x15	17	1	1	1	be	u8			decomp struct field MasterFader.seqMode (port generator comment)	2
+member	arr_8004F300_t	pauseVolume	0x18	20	4	1	4	be	u32			decomp struct field MasterFader.pauseVolume (port generator comment)	9
+member	arr_8004F300_t	pauseTarget	0x1C	24	4	1	4	be	u32			decomp struct field MasterFader.pauseTarget (port generator comment)	10
+member	arr_8004F300_t	pauseDelta	0x20	28	4	1	4	be	u32			decomp struct field MasterFader.pauseDelta (port generator comment)	5
+member	arr_8004F300_t	pauseTime	0x24	32	4	1	4	be	u32			decomp struct field MasterFader.pauseTime (port generator comment)	8
 member	unk_8004F648_t	unk_0_0_	0x0	0	4	1	4	be	u32			rec H5+low-demoted	3
 member	arr_8004F810_t	text	0x106	0	1	1	1	be	s8			decomp struct field AudioConfiguration.text (port generator comment)	2
 member	synth_tick_rate_t	rate	0x0	0	4	1	4	be	u32			N4b.tsv	2
@@ -17535,11 +17506,7 @@ member	rec1_t	unk_24	0x24	22	1	1	1	be	u8			trace	16
 member	unk_8004453C_t	unk_8004453C	0x0	0	4	1	4	be	u32			trace	3
 member	rec2_t	unk_0	0x0	0	4	1	4	be	u32			trace	54
 member	rec2_t	unk_20_20	0x20	4	4	1	4	be	u32			trace	30
-member	rec2_t	unk_1c	0x138	8	4	1	4	be	u32			rec H2	3
-member	rec2_t	unk_20_13C	0x13C	12	4	1	4	be	u32			rec H2	3
-member	rec2_t	unk_34	0x150	16	4	1	4	be	u32			rec H2	3
-member	rec2_t	sample_address	0x174	20	4	1	4	be	u32			rec H2	13
-member	rec2_t	unk_178	0x178	24	4	1	4	be	u32			trace	27
+member	rec2_t	sample_address	0x174	8	4	1	4	be	u32			rec H2	13
 member	unk_8006A090_t	unk_8006A090_0__	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,unk_8006A090_0:u8@3,unk_8006A090_0_:s16@2	trace	122
 member	unk_80073D50_t	unk_80073D50	0x0	0	4	1	4	be	u32			trace	8761
 member	unk_8010FD84_t	unk_8010FD84_0_	0x0	0	4	1	4	be	f32		raw_3:u8@0,raw_2:u8@1,unk_8010FD84_0:u16@2	trace	21
@@ -21393,101 +21360,110 @@ member	SequenceContext	pending_FF4	0xFF4	132	1	1	1	be	u8			heap_types.spec	20
 member	VoiceState	command00	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	current04	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	saved08	0x8	8	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	next_identifier	0x10	12	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	parent_identifier	0x14	16	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	entry18	0x18	20	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	flags	0x24	24	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	age28	0x28	28	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	ageSpeed2C	0x2C	32	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	channel2E	0x2E	34	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	volume_curve	0x2F	35	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	volume30	0x30	36	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	panning38	0x38	40	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	words40	0x40	44	4	2	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch_step_reload_48_	0x48	52	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	status49	0x49	53	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	channel	0x4A	54	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	set	0x4B	55	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	external4C	0x4C	56	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	base_key	0x4E	58	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	key	0x50	60	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	volume52	0x52	62	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	panning53	0x53	63	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	channel54	0x54	64	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	channel55	0x55	65	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	section56	0x56	66	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	identifier	0x60	68	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	macro64	0x64	72	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	loop68	0x68	74	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	bend_range_down	0x6A	76	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	bend_range_up	0x6B	77	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	vibrato_phase	0x6C	80	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	vibrato_period	0x70	84	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	vibrato_value	0x74	88	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	vibrato_depth_keys	0x78	92	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	vibrato_depth_cents	0x79	93	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	pitch_step_delta	0x7C	96	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	volume_target	0x88	100	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	glide	0x8C	104	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch	0x94	108	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	state98	0x98	112	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	depth99	0x99	113	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	flag9A	0x9A	114	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	deadline9C	0x9C	116	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pan_ramp_time	0xA8	120	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pan_target	0xAC	124	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch_step_count	0xB0	128	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	volume_ramp_time	0xB4	132	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	pitch_bend	0xB8	136	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	allocationBA	0xBA	138	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	activeBD	0xBD	140	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	groupBE	0xBE	141	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	groupBF	0xBF	142	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	cents	0xC0	143	1	1	1	be	s8			heap_types.spec	20
-member	VoiceState	original_key	0xC1	144	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	output_level	0xC2	145	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	output_level_lo	0xC3	146	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input0_controller	0xC4	147	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input0_combine	0xC5	148	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input0_scale	0xC6	150	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input0_count	0xD4	152	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input1_controller	0xD6	153	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input1_combine	0xD7	154	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input1_scale	0xD8	156	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input1_count	0xE6	158	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input2_controller	0xE8	159	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input2_combine	0xE9	160	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input2_scale	0xEA	162	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input2_count	0xF8	164	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input3_controller	0xFA	165	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input3_combine	0xFB	166	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input3_scale	0xFC	168	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input3_count	0x10A	170	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input4_controller	0x10C	171	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input4_combine	0x10D	172	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input4_scale	0x10E	174	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input4_count	0x11C	176	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input5_controller	0x11E	177	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input5_combine	0x11F	178	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input5_scale	0x120	180	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input5_count	0x12E	182	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input6_controller	0x130	183	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input6_combine	0x131	184	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input6_scale	0x132	186	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input6_count	0x140	188	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input7_controller	0x142	189	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input7_combine	0x143	190	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input7_scale	0x144	192	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input7_count	0x152	194	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input8_controller	0x154	195	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input8_combine	0x155	196	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	input8_scale	0x156	198	2	1	2	be	u16			heap_types.spec	20
-member	VoiceState	input8_count	0x164	200	1	1	1	be	u8			heap_types.spec	20
-member	VoiceState	lfo_vj_phase	0x168	204	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	lfo_vj_period_16C	0x16C	208	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	lfo170	0x170	212	2	1	2	be	s16			heap_types.spec	20
-member	VoiceState	lfo_1_period	0x178	216	4	1	4	be	u32			heap_types.spec	20
-member	VoiceState	lfo17C	0x17C	220	2	1	2	be	s16			heap_types.spec	20
+member	VoiceState	saved0C	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	next_identifier	0x10	16	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	parent_identifier	0x14	20	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	entry18	0x18	24	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	trap1C	0x1C	28	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	trap20	0x20	32	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	flags	0x24	36	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	age28	0x28	40	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	ageSpeed2C	0x2C	44	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	channel2E	0x2E	46	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	volume_curve	0x2F	47	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	volume30	0x30	48	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	originalVolume34	0x34	52	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	panning38	0x38	56	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	panDelta3C	0x3C	60	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	words40	0x40	64	4	2	4	be	u32			heap_types.spec	20
+member	VoiceState	pitch_step_reload_48_	0x48	72	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	status49	0x49	73	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	channel	0x4A	74	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	set	0x4B	75	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	external4C	0x4C	76	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	base_key	0x4E	78	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	key	0x50	80	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	volume52	0x52	82	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	panning53	0x53	83	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	channel54	0x54	84	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	channel55	0x55	85	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	section56	0x56	86	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	sample5C	0x5C	88	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	identifier	0x60	92	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	macro64	0x64	96	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	loop68	0x68	98	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	bend_range_down	0x6A	100	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	bend_range_up	0x6B	101	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	vibrato_phase	0x6C	104	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	vibrato_period	0x70	108	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	vibrato_value	0x74	112	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	vibrato_depth_keys	0x78	116	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	vibrato_depth_cents	0x79	117	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	pitch_step_delta	0x7C	120	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	volume_target	0x88	124	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	glide	0x8C	128	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	time90	0x90	132	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pitch	0x94	136	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	state98	0x98	140	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	depth99	0x99	141	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	flag9A	0x9A	142	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	deadline9C	0x9C	144	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pan_ramp_time	0xA8	148	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pan_target	0xAC	152	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pitch_step_count	0xB0	156	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	volume_ramp_time	0xB4	160	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	pitch_bend	0xB8	164	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	allocationBA	0xBA	166	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	activeBD	0xBD	168	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	groupBE	0xBE	169	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	groupBF	0xBF	170	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	cents	0xC0	171	1	1	1	be	s8			heap_types.spec	20
+member	VoiceState	original_key	0xC1	172	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	output_level	0xC2	173	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	output_level_lo	0xC3	174	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_controller	0xC4	175	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_combine	0xC5	176	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input0_scale	0xC6	178	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input0_count	0xD4	180	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_controller	0xD6	181	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_combine	0xD7	182	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input1_scale	0xD8	184	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input1_count	0xE6	186	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_controller	0xE8	187	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_combine	0xE9	188	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input2_scale	0xEA	190	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input2_count	0xF8	192	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_controller	0xFA	193	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_combine	0xFB	194	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input3_scale	0xFC	196	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input3_count	0x10A	198	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_controller	0x10C	199	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_combine	0x10D	200	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input4_scale	0x10E	202	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input4_count	0x11C	204	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_controller	0x11E	205	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_combine	0x11F	206	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input5_scale	0x120	208	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input5_count	0x12E	210	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_controller	0x130	211	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_combine	0x131	212	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input6_scale	0x132	214	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input6_count	0x140	216	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_controller	0x142	217	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_combine	0x143	218	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input7_scale	0x144	220	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input7_count	0x152	222	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_controller	0x154	223	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_combine	0x155	224	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	input8_scale	0x156	226	2	1	2	be	u16			heap_types.spec	20
+member	VoiceState	input8_count	0x164	228	1	1	1	be	u8			heap_types.spec	20
+member	VoiceState	lfo_vj_phase	0x168	232	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	lfo_vj_period_16C	0x16C	236	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	lfo170	0x170	240	2	1	2	be	s16			heap_types.spec	20
+member	VoiceState	lfo_1_period	0x178	244	4	1	4	be	u32			heap_types.spec	20
+member	VoiceState	lfo17C	0x17C	248	2	1	2	be	s16			heap_types.spec	20
+member	MacroCommand	word0	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	MacroCommand	word1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -21973,70 +21949,56 @@ member	unk_80043EC0_t	unk_508	0x508	1060	4	3	4	be	u32			access trace	126
 member	unk_80043EC0_t	unk_518	0x518	1072	4	1	4	be	u32			access trace	42
 member	unk_80043EC0_t	unk_51C	0x51C	1076	4	1	4	be	u32			access trace	42
 member	unk_80043EC0_t	unk_521	0x521	1080	1	63	1	be	u8			access trace	37407
-member	unk_8004BED4_t	unk_0	0x0	0	4	1	4	be	u32			access trace	1449
-member	unk_8004BED4_t	unk_4	0x4	4	4	1	4	be	u32			access trace	57072
-member	unk_8004BED4_t	unk_18	0x18	8	4	1	4	be	u32			access trace	1449
-member	unk_8004BED4_t	unk_3C	0x3C	12	4	1	4	be	u32			access trace	1449
-member	unk_8004BED4_t	unk_40	0x40	16	4	1	4	be	u32			access trace	58543
-member	unk_8004BED4_t	unk_68	0x68	20	4	1	4	be	u32		unk_68_s32:s32	access trace	1530
-member	unk_8004BED4_t	unk_74	0x74	24	4	1	4	be	u32			access trace	1449
-member	unk_8004BED4_t	unk_84	0x84	28	4	1	4	be	u32			access trace	2018
-member	unk_8004BED4_t	unk_88	0x88	32	4	1	4	be	u32			access trace	114522
-member	unk_8004C038_t	unk_0	0x0	0	2	16	2	be	u16			access trace	23184
-member	unk_8004C038_t	unk_3C	0x3C	32	4	1	4	be	u32			access trace	2392
-member	unk_8004C038_t	unk_40	0x40	36	4	1	4	be	u32			access trace	48703
-member	unk_8004C038_t	unk_54	0x54	40	4	1	4	be	u32			access trace	2392
-member	unk_8004CDE8_t	unk_0	0x0	0	4	1	4	be	u32			access trace	928
-member	unk_8004CDE8_t	unk_10	0x10	4	4	1	4	be	u32			access trace	1627
-member	unk_8004F2DC_t	unk_0	0x0	0	1	16	1	be	u8			access trace	672
-member	unk_8004F2DC_t	unk_14	0x14	16	1	8	1	be	u8			access trace	336
-member	unk_8004F33C_t	unk_0	0x0	0	1	20	40	be	u8			access trace	1320
-member	unk_8004F33C_t	unk_310	0x310	20	4	4	4	be	u32			access trace	144958
-member	unk_8004F33C_t	unk_320	0x320	36	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_321	0x321	37	1	1	1	be	u8			access trace	305
-member	unk_8004F33C_t	unk_324	0x324	40	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_330	0x330	44	4	1	4	be	u32			access trace	134767
-member	unk_8004F33C_t	unk_338	0x338	48	4	4	4	be	u32			access trace	137488
-member	unk_8004F33C_t	unk_348	0x348	64	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_349	0x349	65	1	1	1	be	u8			access trace	257
-member	unk_8004F33C_t	unk_34C	0x34C	68	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_358	0x358	72	4	1	4	be	u32			access trace	134767
-member	unk_8004F33C_t	unk_360	0x360	76	4	1	4	be	u32			access trace	110
-member	unk_8004F33C_t	unk_364	0x364	80	4	1	4	be	u32		unk_364_s32:s32	access trace	44
-member	unk_8004F33C_t	unk_36C	0x36C	84	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_371	0x371	88	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_380	0x380	92	4	6	4	be	u32			access trace	269886
-member	unk_8004F33C_t	unk_398	0x398	116	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_399	0x399	117	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_39C	0x39C	120	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_3A8	0x3A8	124	4	6	4	be	u32			access trace	269886
-member	unk_8004F33C_t	unk_3C0	0x3C0	148	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_3C1	0x3C1	149	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_3C4	0x3C4	152	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_3D0	0x3D0	156	4	6	4	be	u32			access trace	269886
-member	unk_8004F33C_t	unk_3E8	0x3E8	180	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_3E9	0x3E9	181	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_3EC	0x3EC	184	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_3F8	0x3F8	188	4	6	4	be	u32			access trace	269886
-member	unk_8004F33C_t	unk_410	0x410	212	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_411	0x411	213	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_414	0x414	216	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_420	0x420	220	4	6	4	be	u32			access trace	269886
-member	unk_8004F33C_t	unk_438	0x438	244	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_439	0x439	245	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_43C	0x43C	248	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_448	0x448	252	4	6	4	be	u32			access trace	269886
-member	unk_8004F33C_t	unk_460	0x460	276	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_461	0x461	277	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_464	0x464	280	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_470	0x470	284	4	6	4	be	u32			access trace	269886
-member	unk_8004F33C_t	unk_488	0x488	308	1	1	1	be	u8			access trace	66
-member	unk_8004F33C_t	unk_489	0x489	309	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_48C	0x48C	312	4	1	4	be	u32			access trace	22
-member	unk_8004F33C_t	unk_498	0x498	316	4	6	4	be	u32			access trace	688896
-member	unk_8004F33C_t	unk_4B1	0x4B1	340	1	1	1	be	u8			access trace	22
-member	unk_8004F33C_t	unk_4B4	0x4B4	344	4	1	4	be	u32			access trace	419032
-member	unk_8004F33C_t	unk_4C0	0x4C0	348	4	1	4	be	u32			access trace	134767
+member	unk_8004BF10_t	unk_0	0x0	0	4	1	4	be	u32			access trace	1449
+member	unk_8004BF10_t	unk_2C	0x2C	4	4	1	4	be	u32		unk_2C_s32:s32	access trace	1530
+member	unk_8004BF10_t	unk_48	0x48	8	4	1	4	be	u32			access trace	2018
+member	unk_8004BF10_t	unk_4C	0x4C	12	4	1	4	be	u32			access trace	114522
+member	unk_8004F64C_t	unk_0	0x0	0	4	4	4	be	u32			access trace	144958
+member	unk_8004F64C_t	unk_10	0x10	16	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_11	0x11	17	1	1	1	be	u8			access trace	305
+member	unk_8004F64C_t	unk_14	0x14	20	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_20	0x20	24	4	1	4	be	u32			access trace	134767
+member	unk_8004F64C_t	unk_28	0x28	28	4	4	4	be	u32			access trace	137488
+member	unk_8004F64C_t	unk_38	0x38	44	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_39	0x39	45	1	1	1	be	u8			access trace	257
+member	unk_8004F64C_t	unk_3C	0x3C	48	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_48	0x48	52	4	1	4	be	u32			access trace	134767
+member	unk_8004F64C_t	unk_50	0x50	56	4	1	4	be	u32			access trace	110
+member	unk_8004F64C_t	unk_54	0x54	60	4	1	4	be	u32		unk_54_s32:s32	access trace	44
+member	unk_8004F64C_t	unk_5C	0x5C	64	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_61	0x61	68	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_70	0x70	72	4	6	4	be	u32			access trace	269886
+member	unk_8004F64C_t	unk_88	0x88	96	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_89	0x89	97	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_8C	0x8C	100	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_98	0x98	104	4	6	4	be	u32			access trace	269886
+member	unk_8004F64C_t	unk_B0	0xB0	128	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_B1	0xB1	129	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_B4	0xB4	132	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_C0	0xC0	136	4	6	4	be	u32			access trace	269886
+member	unk_8004F64C_t	unk_D8	0xD8	160	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_D9	0xD9	161	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_DC	0xDC	164	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_E8	0xE8	168	4	6	4	be	u32			access trace	269886
+member	unk_8004F64C_t	unk_100	0x100	192	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_101	0x101	193	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_104	0x104	196	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_110	0x110	200	4	6	4	be	u32			access trace	269886
+member	unk_8004F64C_t	unk_128	0x128	224	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_129	0x129	225	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_12C	0x12C	228	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_138	0x138	232	4	6	4	be	u32			access trace	269886
+member	unk_8004F64C_t	unk_150	0x150	256	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_151	0x151	257	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_154	0x154	260	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_160	0x160	264	4	6	4	be	u32			access trace	269886
+member	unk_8004F64C_t	unk_178	0x178	288	1	1	1	be	u8			access trace	66
+member	unk_8004F64C_t	unk_179	0x179	289	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_17C	0x17C	292	4	1	4	be	u32			access trace	22
+member	unk_8004F64C_t	unk_188	0x188	296	4	6	4	be	u32			access trace	688896
+member	unk_8004F64C_t	unk_1A1	0x1A1	320	1	1	1	be	u8			access trace	22
+member	unk_8004F64C_t	unk_1A4	0x1A4	324	4	1	4	be	u32			access trace	419032
+member	unk_8004F64C_t	unk_1B0	0x1B0	328	4	1	4	be	u32			access trace	134767
 member	unk_80050448_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1030
 member	unk_80050448_t	unk_1	0x1	1	1	1	1	be	u8			access trace	1022
 member	unk_80050448_t	unk_2	0x2	2	2	1	2	be	u16			access trace	2164

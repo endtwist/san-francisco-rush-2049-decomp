@@ -7,23 +7,25 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u8 pp_synth_mcmd_split_mod(u32 state, u32 command);
+u8 pp_synth_mcmd_split_mod(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_split_mod(u32 state, u32 command)
+u8 pp_synth_mcmd_split_mod(VoiceState *state, MacroCommand *command)
 {
     {
         u32 address;
         u8 modulation;
-        if (pp_ld_u8(state + 74 /*MacroState.field4A*/) != 255)
+        if (state->channel != 255)
             {
-                modulation = (u8)((u16)inpGetModulation(state) >> 7);
-                if (modulation >= (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))
+                modulation = (u8)((u16)inpGetModulation(nat_map_n64(state)) >> 7);
+                if (modulation >= (u8)(command->word0 >> 8))
                     {
-                        if ((address = dataGetMacro((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16))) != 0)
+                        if ((address = dataGetMacro((u16)(command->word0 >> 16))) != 0)
                             {
-                                pp_st_u32(state + 0 /*MacroState.field00*/, address);
-                                pp_st_u32(state + 4 /*MacroState.field04*/, address + (pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) & 65535) * 8u);
+                                (state->command00 = address);
+                                (state->current04 = address + (command->word1 & 65535) * 8u);
                             }
                     }
             }
@@ -34,7 +36,7 @@ u8 pp_synth_mcmd_split_mod(u32 state, u32 command)
 PPRet pp_thunk_synth_mcmd_split_mod(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_split_mod(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_split_mod((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_split_mod = { "synth_mcmd_split_mod", 0x80021D5Cu, "ii", 'i', 8, pp_thunk_synth_mcmd_split_mod, 'g' };
