@@ -642,6 +642,9 @@ struct CarSlot 24
   idx    12  s32
   angle  12  f32
   time   16  f32
+#   car_anim_slot_update (objects/car_anim_slot_update.c): the part slots 18 and 19 keep the side the part belongs to as bit 0 of the word at +12;
+#   the side records at slots 16 and 17 keep their flags (bit 4: shown) there
+  flags  12  u32
   cb     20  u32
 root car_slots_0 0x80152928 CarSlot 21
 root car_slots_1 0x80152CE0 CarSlot 21
@@ -839,6 +842,13 @@ ptrfield arr_8017A510_t 4 Rect16
 #   the first record's word inside the track block and only the first slot of each pool.
 struct CarEffectRec 60
   handle 0 s32
+#   explosion_ring_update (objects/explosion_ring_update.c): the ring's scale matrix (+4), the car position it follows (+40), the colour alpha
+#   (+52), the phase counter (+53) and the delay (+56)
+  mat 4 f32[9]
+  position 40 f32[3]
+  alpha 52 u8
+  phase 53 u8
+  delay 56 f32
 root car_effect_recs 0x80154FD8 CarEffectRec 6
 struct CarParticlePool 400
   handle_0   0 s32
@@ -846,7 +856,33 @@ struct CarParticlePool 400
   handle_2 168 s32
   handle_3 252 s32
   handle_4 336 s32
+#   car_explosion_particles_update (objects/car_explosion_particles_update.c): the car position the pool follows (+376), the colour alpha
+#   (+388), the phase counter (+389), the remaining life (+392) and the timer (+396); the four particles are CarParticle records
+#   (84-byte steps from +4; their handle is the pool's handle_0..3, the fifth handle_4 is the glow node)
+  pos 376 f32[3]
+  alpha 388 u8
+  phase 389 u8
+  life 392 f32
+  timer 396 f32
 root car_particle_pools 0x80154660 CarParticlePool 6
+struct CarParticle 80
+  mat 0 f32[9]
+  pos 36 f32[3]
+  scale 48 f32
+  dscale 52 f32
+  yaw 56 f32
+  dyaw 60 f32
+  pitch 64 f32
+  dpitch 68 f32
+  alpha 72 u8
+  fade 73 u8
+  height 76 f32
+root car_particles_0 0x80154664 CarParticle 4 84
+root car_particles_1 0x801547F4 CarParticle 4 84
+root car_particles_2 0x80154984 CarParticle 4 84
+root car_particles_3 0x80154B14 CarParticle 4 84
+root car_particles_4 0x80154CA4 CarParticle 4 84
+root car_particles_5 0x80154E34 CarParticle 4 84
 #   car_model_slot_init (cars/car_model_slot_init.c): the 512-byte data buffer a car model slot (arr_8013FEE0, +20) points at; the slots
 #   share one buffer per car kind when the heap is short. Typed so the slot's word is a pointer; the buffer's own words are the car
 #   model's (no member: no port of this lane reads them).
@@ -1417,3 +1453,23 @@ count arr_8011AF90 248
 struct PlaceLayout 128
   w 0 s32[32]
 root place_layout 0x80115CA8 PlaceLayout 1
+# ---- lane r2-B5 (objects/car_anim_slot_update.c): the pose record a game car points at (CarData +896: the player's input record, whose stick x
+#      is the f32 at +16). The two side records of a car (24 bytes from +668) are slots 16 and 17 of its slot table: their flag word is
+#      CarSlot.flags
+ptrfield CarData 896 PlayerRec
+# ---- lane r2-B5 (cars/update_resurrecting_car.c): the respawn flight of a car model: the start and end orientation quaternions (+0x69C, +0x6AC),
+#      the position it flies from (+0x6D4) and the third coordinate of the waypoint table (12 bytes per node from 0x80161450; the generated
+#      block has x and y only)
+extend cars
+  quat_start 0x69C f32[4]
+  quat_end   0x6AC f32[4]
+  init_pos   0x6D4 f32[3]
+extend resurrect_nodes
+  pos 0 f32[3]
+# ---- lane r2-B5 (cars/update_game_data.c): the tire position (x, y, z) of each of the four tires in the car spec: x and y are the members above,
+#      z is tire_positions (the three floats of tire j are at +0x70 + 12 * j); the roll / pitch curves of the car bodies: three records of nine
+#      floats (the body class of a car type picks one through body_force_curve)
+struct BodyCurve 36
+  v 0 f32[9]
+root body_curves 0x801114F4 BodyCurve 3
+ptrfield body_force_curve_t 0 BodyCurve

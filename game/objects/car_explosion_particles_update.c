@@ -1,162 +1,149 @@
 /*
  * car_explosion_particles_update — effect-node callback of the car explosion.
  *
- * Installed by car_explosion_spawn. Nothing happens while 0x801170FC is
- * non-zero. The explosion lifetime (float at +392 of the car's 400-byte pool
- * entry at 0x80154660) counts down by the frame time (0x8002EB94); when it
- * reaches 0, or the car's respawn state (+1732 of its 2056-byte record) is
- * non-negative, the four particle scene nodes are freed. When the car's active
- * byte (+1600) is clear it also frees the glow node (with fewer than four
- * players and either 0x80156994 or 0x8014978C >= 6), frees the particles and
- * the effect node. While running it copies the car position into the pool entry
- * (+376) and animates the particles with the random generator at 0x8011735C and
- * the matrix rotations mat3_rotate_x and mat3_rotate_y.
+ * Installed by car_explosion_spawn. Nothing happens while walk_disable is non-zero. The explosion lifetime of the car's particle pool
+ * counts down by the frame time (tick_dt); when it reaches 0, or the car's respawn state is non-negative, the four particle scene
+ * nodes are freed. When the car's enabled byte is clear it also frees the glow node (with unk_80156994 set or track_index >= 6),
+ * frees the particles and the effect node. While running it copies the car position into the pool and animates the particles with the
+ * shared random generator (seed) and the matrix rotations mat3_rotate_x and mat3_rotate_y.
+ *
+ * Native: the pool is car_particle_pools[car] (the node's state is the car index), its four particles the CarParticle records of
+ * car_particles_<car> and their scene-node handles the pool's handle_0..3 (handle_4 is the glow node); the colour words are the scene
+ * nodes' v3C. The particle matrices are rotated by the registry calls (they take the matrix's address) and the nodes freed by
+ * scene_node_free (the node index) and effect_node_free (the node's address).
  *
  * ROM: 0x80090FEC (2184 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b5.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_car_explosion_particles_update(u32 obj, s16 mode);
+#undef car_explosion_particles_update /* rom_calls.h: the registry call macro of this function */
 
-/* car_explosion_particles_update @ 0x80090FEC */
-void pp_car_explosion_particles_update(u32 obj, s16 mode)
+void car_explosion_particles_update(EffectNode *obj, s16 mode);
+
+/* free the scene node of each of the four particles */
+static void particles_free(CarParticlePool *pool)
 {
-    PP_FRAME(_fp, 104);
-    {
-        f32 dx;
-        f32 dz;
-        s32 i;
-        u32 p;
-        if (LD(walk_disable) != 0)
-            return;
-        ({ u32 _t1 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 392 /*.life*/; STR(track_8260, _t1, life, LDR(track_8260, _t1, life) - LD(tick_dt)); });
-        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), life) <= 0.0f || LD(cars, pp_ld_s16(obj + 8 /*.car*/), respawn) >= 0)
-            {
-                for (i = 0; i < 4; i++)
-                    {
-                        p = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 0 /*.piece*/ + (u32)i * 84u;
-                        if (pp_ld_s32(p + 0 /*.handle*/) != -1)
-                            scene_node_free((s16)pp_ld_s32(p + 0 /*.handle*/), 0, 0);
-                        pp_st_s32(p + 0 /*.handle*/, -1);
-                    }
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        s32 *handle = car_particle_handle(pool, i);
+
+        if (*handle != -1)
+            scene_node_free((s16)*handle, 0, 0);
+        *handle = -1;
+    }
+}
+
+void car_explosion_particles_update(EffectNode *obj, s16 mode)
+{
+    s32 car;
+    s32 i;
+    CarParticlePool *pool;
+    CarParticle *particles;
+
+    if (walk_disable != 0)
+        return;
+    car = (s32)nat_idx(obj->state, 6);
+    pool = &car_particle_pools[car];
+    particles = car_particles_of(car);
+    pool->life = pool->life - tick_dt;
+    if (pool->life <= 0.0f || cars[car].respawn >= 0)
+        particles_free(pool);
+    if (cars[car].enabled == 0) {
+        if (unk_80156994 != 0 || track_index >= 6) {
+            if (pool->handle_4 != -1)
+                scene_node_free((s16)pool->handle_4, 0, 0);
+            pool->handle_4 = -1;
+        }
+        particles_free(pool);
+        effect_node_free(nat_map_n64(obj), 1);
+        return;
+    }
+    if (mode == 0) {
+        effect_node_free(nat_map_n64(obj), 1);
+        return;
+    }
+    pool->pos[0] = game_car[car].pos[0];
+    pool->pos[1] = game_car[car].pos[1];
+    pool->pos[2] = game_car[car].pos[2];
+    pool->timer = pool->timer - tick_dt;
+    if (pool->timer <= 0.0f) {
+        if (pool->phase == 0) {
+            pool->alpha = (u8)(pool->alpha - 31);
+        } else if (pool->phase == 1) {
+            pool->alpha = (u8)(pool->alpha + 31);
+        } else if (pool->phase >= 2) {
+            seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
+            pool->phase = (u8)(pp_f2i_s32(((f32)((seed.unk_0_0 >> 16) & 32767) * 3.0f) / 32768.0f) * -1);
+            pool->alpha = 95;
+        }
+        pool->phase = (u8)(pool->phase + 1);
+        if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6)) {
+            ModelRec *glow = &models[nat_idx((s16)pool->handle_4, 600)];
+
+            glow->v3C = 0xFFFFFF00u | pool->alpha;               /* white with the pool's alpha */
+            glow = &models[nat_idx(pool->handle_4, 600)];
+            if (glow->scaleA < 1.0f)
+                glow->scaleA = glow->scaleA + 0.05f;
+        }
+        for (i = 0; i < 4; i++) {
+            CarParticle *p = &particles[i];
+            s32 handle = *car_particle_handle(pool, i);
+            f32 dx = 0.0f;
+            f32 dz = 0.0f;
+
+            if (handle == -1)
+                continue;
+            p->mat[0] = p->mat[4] = p->mat[8] = p->scale;
+            p->mat[1] = p->mat[2] = 0.0f;
+            p->mat[3] = p->mat[5] = 0.0f;
+            p->mat[6] = p->mat[7] = 0.0f;
+            switch (i) {
+            case 0:
+                dx = dz = 0.0f;
+                break;
+            case 1:
+                dz = dx = p->height * 0.5f;
+                break;
+            case 2:
+                dz = dx = p->height * -0.5f;
+                break;
+            case 3:
+                dx = p->height * -0.5f;
+                dz = p->height * 0.5f;
+                break;
             }
-        if (LD(cars, pp_ld_s16(obj + 8 /*.car*/), enabled) == 0)
-            {
-                if (pp_ld_s8(0x80156994u) != 0 || LD(g_track_index) >= 6)
-                    {
-                        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow) != -1)
-                            scene_node_free((s16)LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow), 0, 0);
-                        ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow, -1);
-                    }
-                for (i = 0; i < 4; i++)
-                    {
-                        p = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 0 /*.piece*/ + (u32)i * 84u;
-                        if (pp_ld_s32(p + 0 /*.handle*/) != -1)
-                            scene_node_free((s16)pp_ld_s32(p + 0 /*.handle*/), 0, 0);
-                        pp_st_s32(p + 0 /*.handle*/, -1);
-                    }
-                goto done;
+            p->pos[0] = game_car[car].pos[0] + dx;
+            p->pos[2] = game_car[car].pos[2] + dz;
+            p->pos[1] = (game_car[car].pos[1] + p->height) - 3.0f;
+            p->height = p->height + 0.2f;
+            mat3_rotate_x(p->pitch, nat_map_n64(p->mat));
+            mat3_rotate_y(p->yaw, nat_map_n64(p->mat));
+            p->scale = p->scale + p->dscale;
+            p->dscale = p->dscale - 0.002f;
+            p->yaw = p->yaw + p->dyaw;
+            p->pitch = p->pitch + p->dpitch;
+            if (pool->life < 0.2f) {
+                u8 alpha = p->alpha;                              /* the colour is built before the alpha steps down */
+
+                if (p->fade < p->alpha)
+                    p->alpha = (u8)(p->alpha - p->fade);
+                models[nat_idx((s16)handle, 600)].v3C = 0xF4CD1400u | alpha;
             }
-        if (mode == 0)
-            {
-done:
-                effect_node_free(obj, 1);
-                return;
-            }
-        pp_st_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 376 /*.pos*/ + 0 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 0 * 4u));
-        ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), pos[1], LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[1]));
-        ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), pos[2], LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[2]));
-        if (obj == 0)
-            {
-            }
-        ({ u32 _t2 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 396 /*.timer*/; STR(track_8264, _t2, timer, LDR(track_8264, _t2, timer) - LD(tick_dt)); });
-        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), timer) <= 0.0f)
-            {
-                if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) == 0)
-                    {
-                        ({ u32 _t3 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; STR(track_8256, _t3, alpha, (u8)(LDR(track_8256, _t3, alpha) - 31)); });
-                    }
-                else
-                    if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) == 1)
-                        {
-                            ({ u32 _t4 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; STR(track_8256, _t4, alpha, (u8)(LDR(track_8256, _t4, alpha) + 31)); });
-                        }
-                    else
-                        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) >= 2)
-                            {
-                                ST(g_seed, LD(g_seed) * 1103515245 + 12345);
-                                ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase, (u8)(pp_f2i_s32(((f32)((LD(g_seed) >> 16) & 32767) * 3.0f) / 32768.0f) * -1));
-                                ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), alpha, 95);
-                            }
-                ({ u32 _t5 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/; u8 _o = LDR(track_8257, _t5, phase); u8 _n = (u8)(_o + 1); STR(track_8257, _t5, phase, _n); _o; });
-                if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) != 0 || LD(g_track_index) >= 6))
-                    {
-                        pp_st_u8(_fp + 16 + 0 * 1u, 255);
-                        pp_st_u8(_fp + 16 + 1 * 1u, 255);
-                        pp_st_u8(_fp + 16 + 2 * 1u, 255);
-                        pp_st_u8(_fp + 16 + 3 * 1u, LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), alpha));
-                        ST(models, (s16)LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow), v3C, pp_ld_u32(_fp + 16));
-                        if (LD(models, LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow), scaleA) < 1.0f)
-                            ({ u32 _t6 = 0x8012E700u + (u32)LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow) * 68u + 12 /*.glow*/; pp_st_f32(_t6, pp_ld_f32(_t6) + 0.05f); });
-                    }
-                for (i = 0; i < 4; i++)
-                    {
-                        p = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 0 /*.piece*/ + (u32)i * 84u;
-                        if (pp_ld_s32(p + 0 /*.handle*/) == -1)
-                            continue;
-                        pp_st_f32(p + 4 /*.mat*/ + 0 * 12u + 0 * 4u, pp_st_f32(p + 4 /*.mat*/ + 1 * 12u + 1 * 4u, pp_st_f32(p + 4 /*.mat*/ + 2 * 12u + 2 * 4u, LDR(track_x, p, scale))));
-                        pp_st_f32(p + 4 /*.mat*/ + 0 * 12u + 1 * 4u, pp_st_f32(p + 4 /*.mat*/ + 0 * 12u + 2 * 4u, 0.0f));
-                        pp_st_f32(p + 4 /*.mat*/ + 1 * 12u + 0 * 4u, pp_st_f32(p + 4 /*.mat*/ + 1 * 12u + 2 * 4u, 0.0f));
-                        pp_st_f32(p + 4 /*.mat*/ + 2 * 12u + 0 * 4u, pp_st_f32(p + 4 /*.mat*/ + 2 * 12u + 1 * 4u, 0.0f));
-                        switch (i)
-                            {
-                                case 0:
-                                    dx = dz = 0.0f;
-                                break;
-                                case 1:
-                                    dz = dx = pp_ld_f32(p + 80 /*.height*/) * 0.5f;
-                                break;
-                                case 2:
-                                    dz = dx = pp_ld_f32(p + 80 /*.height*/) * -0.5f;
-                                break;
-                                case 3:
-                                    dx = pp_ld_f32(p + 80 /*.height*/) * -0.5f;
-                                dz = pp_ld_f32(p + 80 /*.height*/) * 0.5f;
-                                break;
-                            }
-                        pp_st_f32(p + 40 /*.pos*/ + 0 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 0 * 4u) + dx);
-                        pp_st_f32(p + 40 /*.pos*/ + 2 * 4u, LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[2]) + dz);
-                        pp_st_f32(p + 40 /*.pos*/ + 1 * 4u, (LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[1]) + pp_ld_f32(p + 80 /*.height*/)) - 3.0f);
-                        pp_st_f32(p + 80 /*.height*/, pp_ld_f32(p + 80 /*.height*/) + 0.2f);
-                        mat3_rotate_x(LDR(track_x, p, pitch), p + 4 /*.mat*/);
-                        mat3_rotate_y(LDR(track_x, p, yaw), p + 4 /*.mat*/);
-                        STR(track_x, p, scale, LDR(track_x, p, scale) + LDR(track_x, p, dscale));
-                        STR(track_x, p, dscale, LDR(track_x, p, dscale) - 0.002f);
-                        STR(track_x, p, yaw, LDR(track_x, p, yaw) + LDR(track_x, p, dyaw));
-                        STR(track_x, p, pitch, LDR(track_x, p, pitch) + LDR(track_x, p, dpitch));
-                        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), life) < 0.2f)
-                            {
-                                pp_st_u8(_fp + 16 + 0 * 1u, 244);
-                                pp_st_u8(_fp + 16 + 1 * 1u, 205);
-                                pp_st_u8(_fp + 16 + 2 * 1u, 20);
-                                pp_st_u8(_fp + 16 + 3 * 1u, LDR(track_x, p, alpha));
-                                if (LDR(track_x, p, fade) < LDR(track_x, p, alpha))
-                                    STR(track_x, p, alpha, (u8)(LDR(track_x, p, alpha) - LDR(track_x, p, fade)));
-                                ST(models, (s16)pp_ld_s32(p + 0 /*.handle*/), v3C, pp_ld_u32(_fp + 16));
-                            }
-                    }
-                ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), timer, 0.0333333f);
-            }
+        }
+        pool->timer = 0.0333333f;
     }
 }
 
 PPRet pp_thunk_car_explosion_particles_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_explosion_particles_update(a[0].v.i, (s16)a[1].v.i);
+    car_explosion_particles_update((EffectNode *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_explosion_particles_update = { "car_explosion_particles_update", 0x80090FECu, "ii", 'v', 32, pp_thunk_car_explosion_particles_update, 'g' };

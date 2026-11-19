@@ -1745,7 +1745,8 @@ root	car_param_idx		0x8011128C	0	68	1	68	be	struct	CarParamIdx
 root	car_param_vals		0x801112D0	0	12	1	12	be	struct	CarParamVals			
 root	wheel_scale_front		0x801112DC	0	4	65	4	be	f32				1000000
 root	wheel_scale_rear		0x801113E0	0	4	65	4	be	f32				1000000
-root	car_type_drive_flags		0x801114E4	0	1	124	1	be	struct	car_type_drive_flags_t			
+root	car_type_drive_flags		0x801114E4	0	1	16	1	be	struct	car_type_drive_flags_t			
+root	body_curves		0x801114F4	0	36	3	36	be	struct	BodyCurve			
 root	body_force_curve		0x80111560	0	4	3	4	be	struct	body_force_curve_t			
 root	car_type_body_class		0x8011156C	0	1	16	1	be	struct	car_type_body_class_t			
 root	arr_8011157C		0x8011157C	0	1	13	1	be	s8				4
@@ -3250,7 +3251,8 @@ root	unk_8014A6D9		0x8014A6D9	0	1	3	1	be	s8				57
 root	unk_8014A735		0x8014A735	0	1	3	1	be	s8				57
 root	unk_8014A791		0x8014A791	0	1	3	1	be	s8				57
 root	unk_8014A7ED		0x8014A7ED	0	15	1	15	be	struct	unk_8014A7ED_t			
-root	unk_8014A896		0x8014A896	0	142	1	142	be	struct	unk_8014A896_t			
+root	unk_8014A896		0x8014A896	0	26	1	26	be	struct	unk_8014A896_t			
+root	unk_8014A916		0x8014A916	0	14	1	14	be	struct	unk_8014A916_t			
 root	unk_8014A96E		0x8014A96E	0	62	1	62	be	struct	unk_8014A96E_t			
 root	unk_8014AA22		0x8014AA22	0	2	1	2	be	struct	unk_8014AA22_t			
 root	unk_8014AD68		0x8014AD68	0	144	1	144	be	struct	unk_8014AD68_t			
@@ -3260,7 +3262,8 @@ root	unk_8014AEE1		0x8014AEE1	0	1	3	1	be	s8				42
 root	unk_8014AF3D		0x8014AF3D	0	1	3	1	be	s8				42
 root	unk_8014AF99		0x8014AF99	0	1	3	1	be	s8				42
 root	unk_8014AFF5		0x8014AFF5	0	15	1	15	be	struct	unk_8014AFF5_t			
-root	unk_8014B09E		0x8014B09E	0	142	1	142	be	struct	unk_8014B09E_t			
+root	unk_8014B09E		0x8014B09E	0	26	1	26	be	struct	unk_8014B09E_t			
+root	unk_8014B11E		0x8014B11E	0	14	1	14	be	struct	unk_8014B11E_t			
 root	unk_8014B176		0x8014B176	0	62	1	62	be	struct	unk_8014B176_t			
 root	unk_8014B22A		0x8014B22A	0	2	1	2	be	struct	unk_8014B22A_t			
 root	unk_8014B570		0x8014B570	0	144	1	144	be	struct	unk_8014B570_t			
@@ -3269,7 +3272,8 @@ root	unk_8014B6E9		0x8014B6E9	0	1	3	1	be	s8				36
 root	unk_8014B745		0x8014B745	0	1	3	1	be	s8				36
 root	unk_8014B7A1		0x8014B7A1	0	1	3	1	be	s8				36
 root	unk_8014B7FD		0x8014B7FD	0	15	1	15	be	struct	unk_8014B7FD_t			
-root	unk_8014B8A6		0x8014B8A6	0	142	1	142	be	struct	unk_8014B8A6_t			
+root	unk_8014B8A6		0x8014B8A6	0	26	1	26	be	struct	unk_8014B8A6_t			
+root	unk_8014B926		0x8014B926	0	14	1	14	be	struct	unk_8014B926_t			
 root	unk_8014B97E		0x8014B97E	0	62	1	62	be	struct	unk_8014B97E_t			
 root	unk_8014BA32		0x8014BA32	0	2	1	2	be	struct	unk_8014BA32_t			
 root	unk_8014BD78		0x8014BD78	0	144	1	144	be	struct	unk_8014BD78_t			
@@ -3278,8 +3282,8 @@ root	unk_8014BEF1		0x8014BEF1	0	1	3	1	be	s8				36
 root	unk_8014BF4D		0x8014BF4D	0	1	3	1	be	s8				36
 root	unk_8014BFA9		0x8014BFA9	0	1	3	1	be	s8				36
 root	unk_8014C005		0x8014C005	0	15	1	15	be	struct	unk_8014C005_t			
-root	unk_8014C0AE		0x8014C0AE	0	142	1	142	be	struct	unk_8014C0AE_t			
-root	unk_8014C11F		0x8014C11F	0	1	1	1	be	s8				1
+root	unk_8014C0AE		0x8014C0AE	0	26	1	26	be	struct	unk_8014C0AE_t			
+root	unk_8014C12E		0x8014C12E	0	14	1	14	be	struct	unk_8014C12E_t			
 root	unk_8014C186		0x8014C186	0	62	1	62	be	struct	unk_8014C186_t			
 root	unk_8014C23A		0x8014C23A	0	2	1	2	be	struct	unk_8014C23A_t			
 root	unk_8014C580		0x8014C580	0	144	1	144	be	struct	unk_8014C580_t			
@@ -3289,7 +3293,8 @@ root	unk_8014C6F9		0x8014C6F9	0	1	3	1	be	s8				36
 root	unk_8014C755		0x8014C755	0	1	3	1	be	s8				36
 root	unk_8014C7B1		0x8014C7B1	0	1	3	1	be	s8				36
 root	unk_8014C80D		0x8014C80D	0	15	1	15	be	struct	unk_8014C80D_t			
-root	unk_8014C8B6		0x8014C8B6	0	142	1	142	be	struct	unk_8014C8B6_t			
+root	unk_8014C8B6		0x8014C8B6	0	26	1	26	be	struct	unk_8014C8B6_t			
+root	unk_8014C936		0x8014C936	0	14	1	14	be	struct	unk_8014C936_t			
 root	unk_8014C98E		0x8014C98E	0	62	1	62	be	struct	unk_8014C98E_t			
 root	unk_8014CA42		0x8014CA42	0	2	1	2	be	struct	unk_8014CA42_t			
 root	unk_8014CD88		0x8014CD88	0	144	1	144	be	struct	unk_8014CD88_t			
@@ -3299,8 +3304,8 @@ root	unk_8014CF5D		0x8014CF5D	0	2	1	2	be	struct	unk_8014CF5D_t
 root	unk_8014CF5F		0x8014CF5F	0	1	1	76	be	s8				4
 root	unk_8014CFB9		0x8014CFB9	0	1	3	1	be	s8				36
 root	unk_8014D015		0x8014D015	0	15	1	15	be	struct	unk_8014D015_t			
-root	unk_8014D0BE		0x8014D0BE	0	142	1	142	be	struct	unk_8014D0BE_t			
-root	unk_8014D127		0x8014D127	0	1	1	1	be	s8				1
+root	unk_8014D0BE		0x8014D0BE	0	26	1	26	be	struct	unk_8014D0BE_t			
+root	unk_8014D13E		0x8014D13E	0	14	1	14	be	struct	unk_8014D13E_t			
 root	unk_8014D196		0x8014D196	0	62	1	62	be	struct	unk_8014D196_t			
 root	unk_8014D24A		0x8014D24A	0	2	1	2	be	struct	unk_8014D24A_t			
 root	unk_8014D590		0x8014D590	0	144	1	144	be	struct	unk_8014D590_t			
@@ -3309,7 +3314,8 @@ root	unk_8014D709		0x8014D709	0	3	1	3	be	struct	unk_8014D709_t
 root	unk_8014D765		0x8014D765	0	3	1	3	be	struct	unk_8014D765_t			
 root	unk_8014D7C1		0x8014D7C1	0	3	1	3	be	struct	unk_8014D7C1_t			
 root	unk_8014D82A		0x8014D82A	0	2	1	2	be	u16				1
-root	unk_8014D8C6		0x8014D8C6	0	142	1	142	be	struct	unk_8014D8C6_t			
+root	unk_8014D8C6		0x8014D8C6	0	26	1	26	be	struct	unk_8014D8C6_t			
+root	unk_8014D946		0x8014D946	0	14	1	14	be	struct	unk_8014D946_t			
 root	unk_8014D99E		0x8014D99E	0	62	1	62	be	struct	unk_8014D99E_t			
 root	unk_8014DA52		0x8014DA52	0	2	1	2	be	u16				1
 root	unk_8014DD98		0x8014DD98	0	144	1	144	be	struct	unk_8014DD98_t			
@@ -3319,7 +3325,7 @@ root	unk_8014DF6D		0x8014DF6D	0	3	1	3	be	struct	unk_8014DF6D_t
 root	unk_8014DFC9		0x8014DFC9	0	3	1	3	be	struct	unk_8014DFC9_t			
 root	unk_8014E025		0x8014E025	0	15	1	15	be	struct	unk_8014E025_t			
 root	unk_8014E0CE		0x8014E0CE	0	2	1	2	be	u16				1
-root	unk_8014E124		0x8014E124	0	56	1	56	be	struct	unk_8014E124_t			
+root	unk_8014E15A		0x8014E15A	0	2	1	2	be	u16				1
 root	unk_8014E1A6		0x8014E1A6	0	22	1	22	be	struct	unk_8014E1A6_t			
 root	unk_8014E25A		0x8014E25A	0	2	1	2	be	u16				1
 root	unk_8014E5A0		0x8014E5A0	0	144	1	144	be	struct	unk_8014E5A0_t			
@@ -3328,7 +3334,6 @@ root	unk_8014E719		0x8014E719	0	3	1	3	be	struct	unk_8014E719_t
 root	unk_8014E775		0x8014E775	0	1	1	1	be	s8				119026
 root	unk_8014E7D1		0x8014E7D1	0	1	1	1	be	u8				1
 root	unk_8014E82D		0x8014E82D	0	15	1	15	be	struct	unk_8014E82D_t			
-root	unk_8014E940		0x8014E940	0	4	1	4	be	u32				19
 root	unk_8014EB00		0x8014EB00	0	4	1	4	be	u32				19
 root	unk_8014EB70		0x8014EB70	0	4	1	4	be	u32				19
 root	unk_8014EBE0		0x8014EBE0	0	4	1	4	be	u32				19
@@ -3577,14 +3582,18 @@ root	arr_80154630		0x80154630	0	4	4	4	be	u32				6
 root	unk_80154640		0x80154640	0	1	1	1	be	s8				13
 root	unk_80154644		0x80154644	0	4	1	4	be	f32				3
 root	arr_80154648		0x80154648	0	4	4	4	be	f32				11
-root	arr_80154660		0x80154660	0	400	2	400	be	struct	arr_80154660_t			
 root	car_particle_pools		0x80154660	0	400	6	400	be	struct	CarParticlePool			
-root	unk_801546B8		0x801546B8	0	288	1	288	be	struct	unk_801546B8_t			
-root	unk_80154848		0x80154848	0	312	1	312	be	struct	unk_80154848_t			
+root	car_particles_0		0x80154664	0	80	4	84	be	struct	CarParticle			
+root	unk_801547B4		0x801547B4	0	4	9	4	be	f32				198
+root	car_particles_1		0x801547F4	0	80	4	84	be	struct	CarParticle			
+root	unk_80154944		0x80154944	0	4	9	4	be	f32				9
+root	car_particles_2		0x80154984	0	80	4	84	be	struct	CarParticle			
+root	car_particles_3		0x80154B14	0	80	4	84	be	struct	CarParticle			
+root	car_particles_4		0x80154CA4	0	80	4	84	be	struct	CarParticle			
+root	car_particles_5		0x80154E34	0	80	4	84	be	struct	CarParticle			
 root	arr_80154FC0		0x80154FC0	0	4	4	4	be	f32				11
 root	arr_80154FD0		0x80154FD0	0	1	8	1	be	u8				4
 root	car_effect_recs		0x80154FD8	0	60	6	60	be	struct	CarEffectRec			
-root	unk_80154FE0		0x80154FE0	0	112	1	112	be	struct	unk_80154FE0_t			
 root	arr_80155140		0x80155140	0	1	8	1	be	u8				2
 root	arr_80155148		0x80155148	0	2	4	12	be	u16				2
 root	arr_80155178		0x80155178	0	12	4	12	be	struct	arr_80155178_t			
@@ -3670,7 +3679,7 @@ root	unk_801613B0		0x801613B0	0	4	1	4	be	s32				1
 root	prim_pool		0x801613B4	0	4	1	4	be	struct	prim_pool_t			
 root	scene_801613B8		0x801613B8	0	4	1	4	be	struct	scene_801613B8_t			
 root	los		0x801613C0	0	1	4	4	be	u8				3
-root	unk_801613C1		0x801613C1	0	884	1	884	be	struct	unk_801613C1_t			
+root	unk_801613C1		0x801613C1	0	111	1	111	be	struct	unk_801613C1_t			
 root	arr_801613D0		0x801613D0	0	2	12	2	be	s16				2
 root	unk_801613E8		0x801613E8	0	1	1	1	be	s8				2
 root	unk_801613F8		0x801613F8	0	4	1	4	be	f32				1
@@ -3679,6 +3688,7 @@ root	unk_80161430		0x80161430	0	4	1	4	be	ptr				12
 root	unk_80161434		0x80161434	0	4	1	4	be	ptr				8
 root	unk_80161438		0x80161438	0	24	1	24	be	struct	unk_80161438_t			
 root	resurrect_nodes		0x80161450	0	12	34	12	be	struct	resurrect_nodes_t			
+root	unk_801615E8		0x801615E8	0	333	1	333	be	struct	unk_801615E8_t			
 root	unk_801615EA		0x801615EA	0	2	1	2	be	s16				1
 root	unk_8016169A		0x8016169A	0	2	1	2	be	s16				1
 root	unk_801616A5		0x801616A5	0	1	25	1	be	u8				6
@@ -14192,7 +14202,7 @@ member	car_part4_t	current	0xD	1	1	1	1	be	s8			N3.tsv	6
 member	car_wheel_scale_front_t	default_0_	0x0	0	4	1	4	be	f32			N3.tsv	4
 member	car_wheel_scale_rear_t	default_0_	0x0	0	4	1	4	be	f32			N3.tsv	4
 member	car_type_drive_flags_t	flags	0x0	0	1	1	1	be	s8			N1.tsv	2
-member	body_force_curve_t	curve	0x0	0	4	1	4	be	u32			N1.tsv	1
+member	body_force_curve_t	curve	0x0	0	4	1	4	be	ptr	BodyCurve		N1.tsv	1
 member	car_type_body_class_t	class	0x0	0	1	1	1	be	s8			N1.tsv	2
 member	arr_8011157C_sD_t	unk_0_vj_unk_0	0x0	0	1	1	1	be	s8				1
 member	arr_8011157C_sD_t	unk_D_vj_unk_D	0xD	1	1	1	1	be	u8				2
@@ -15468,100 +15478,100 @@ member	Car	resurrect_uvs_12	0x68C	1544	4	1	4	be	f32			rec rr+rushtherock_game/mo
 member	Car	resurrect_uvs_20	0x690	1548	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	resurrect_uvs_21	0x694	1552	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	resurrect_uvs_22	0x698	1556	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	speed	0x6BC	1560	4	1	4	be	s32			decomp struct field Vehicle2056.speed (port generator comment)	2
-member	Car	resurrect_velocity	0x6C0	1564	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	respawn	0x6C4	1568	2	1	2	be	s16			ours race/race.h:89 (CAR_RESPAWN)	28
-member	Car	resurrect_time	0x6C8	1572	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	state_6CC	0x6CC	1576	1	1	1	be	s8			decomp struct field Vehicle2056.state (port generator comment)	3
-member	Car	index	0x6CD	1577	1	1	1	be	s8			rec H5	13
-member	Car	camera	0x6D0	1578	2	1	2	be	s16			decomp struct field Vehicle2056.camera (port generator comment)	6
-member	Car	initpos_0	0x6D4	1580	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	initpos_1	0x6D8	1584	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	initpos_2	0x6DC	1588	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_0	0x6E0	1592	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_1	0x6E4	1596	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_2	0x6E8	1600	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_3	0x6EC	1604	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_4	0x6F0	1608	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_5	0x6F4	1612	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_6	0x6F8	1616	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_7	0x6FC	1620	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_8	0x700	1624	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	grid_pos_x	0x704	1628	4	1	4	be	f32			rec H2	13
-member	Car	grid_pos_y	0x708	1632	4	1	4	be	f32			rec H2	13
-member	Car	grid_pos_z	0x70C	1636	4	1	4	be	f32			rec H2	13
-member	Car	fastin_lasttime	0x710	1640	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	clock	0x714	1644	4	1	4	be	f32			decomp struct field Vehicle2056.clock (port generator comment)	22
-member	Car	fastin_modeltime	0x718	1648	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	selected	0x71C	1652	2	1	2	be	s16			decomp struct field Vehicle2056.selected (port generator comment)	16
-member	Car	steer	0x720	1656	4	1	4	be	f32			ours input/input.h:103 (IN_CAR_STEER)	21
-member	Car	mainin_clutch	0x724	1660	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brake_728	0x728	1664	4	1	4	be	f32			ours input/input.h:104 (IN_CAR_BRAKE)	29
-member	Car	gas	0x72C	1668	4	1	4	be	f32			ours input/input.h:105 (IN_CAR_GAS)	29
-member	Car	gear_730	0x730	1672	1	1	1	be	s8			ours input/input.h:106 (IN_CAR_GEAR)	34
-member	Car	flagB	0x731	1673	1	1	1	be	s8			decomp struct field Model.flagB (port generator comment)	13
-member	Car	flagA	0x732	1674	1	1	1	be	s8			decomp struct field Model.flagA (port generator comment)	14
-member	Car	unk_734	0x734	1676	4	1	4	be	f32				2
-member	Car	unk_738	0x738	1680	4	1	4	be	f32				2
-member	Car	unk_73C	0x73C	1684	4	1	4	be	f32				2
-member	Car	unk_740	0x740	1688	4	1	4	be	f32				2
-member	Car	unk_744	0x744	1692	4	1	4	be	f32				2
-member	Car	unk_748	0x748	1696	4	1	4	be	f32				2
-member	Car	unk_74C	0x74C	1700	4	1	4	be	f32				2
-member	Car	unk_750	0x750	1704	4	1	4	be	f32				2
-member	Car	unk_754	0x754	1708	4	1	4	be	f32				2
-member	Car	mph_758_	0x758	1712	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	wheelHeight_vj_wheelHeight	0x75C	1716	4	1	4	be	f32			decomp struct field .wheelHeight (port generator comment)	7
-member	Car	unk_760	0x760	1720	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	unk_764	0x764	1724	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	unk_768	0x768	1728	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	airdist_76C	0x76C	1732	4	4	4	be	f32			decomp struct field .airdist[1] (port generator comment)	6
-member	Car	reckon_RWV_x	0x77C	1748	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWV_y	0x780	1752	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWV_z	0x784	1756	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_x	0x788	1760	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_y	0x78C	1764	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_z	0x790	1768	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckonRWR	0x794	1772	4	3	4	be	f32			N1.tsv	21
-member	Car	reckon_UV_00	0x7A0	1784	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_01	0x7A4	1788	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_02	0x7A8	1792	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_10	0x7AC	1796	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_11	0x7B0	1800	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_12	0x7B4	1804	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_20_7B8	0x7B8	1808	4	1	4	be	f32		unk_0:u32	rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_21	0x7BC	1812	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_22	0x7C0	1816	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	path_node	0x7C4	1820	2	1	2	be	s16			N2.tsv	8
-member	Car	slot_7C6	0x7C6	1822	2	1	2	be	s16			rushtherock game/modeldat.h (MODELDAT)	100
-member	Car	in_game_7C8	0x7C8	1824	2	1	2	be	s16			N1.tsv	20
-member	Car	s7CA	0x7CA	1826	2	1	2	be	s16			decomp struct field HudRec.s7CA (port generator comment)	22
-member	Car	kind	0x7CC	1828	1	1	1	be	s8			ours race/race.h:92 (CAR_KIND)	43
-member	Car	tune	0x7CD	1829	1	1	1	be	s8			decomp struct field .tune (port generator comment)	4
-member	Car	variant	0x7CE	1830	1	1	1	be	s8			decomp struct field .variant (port generator comment)	4
-member	Car	style	0x7CF	1831	1	1	1	be	s8			decomp struct field .style (port generator comment)	4
-member	Car	rpm	0x7D0	1832	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	flags	0x7D4	1836	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
-member	Car	stuck_time	0x7D8	1840	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	laparmed	0x7DC	1844	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
-member	Car	data_valid_7DD_	0x7DD	1845	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	avoid_ok	0x7DE	1846	1	1	1	be	s8			N12.tsv	8
-member	Car	hide_car_7DF_	0x7DF	1847	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	force	0x7E0	1848	2	1	2	be	s16			decomp struct field Vehicle2056.force (port generator comment)	1
-member	Car	last_cp	0x7E2	1850	2	1	2	be	s16			ours race/race.h:95 (CAR_LAST_CP)	26
-member	Car	next_cp	0x7E4	1852	2	1	2	be	s16			ours race/race.h:96 (CAR_NEXT_CP)	19
-member	Car	drone_target	0x7E6	1854	2	1	2	be	s16			decomp struct field .drone_target (port generator comment)	8
-member	Car	laps_7E8	0x7E8	1856	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	25
-member	Car	cp_side	0x7E9	1857	1	1	1	be	s8			ours race/race.h:98 (CAR_CP_SIDE)	4
-member	Car	done_a	0x7EA	1858	1	1	1	be	s8			ours race/race.h:99 (CAR_DONE_A)	9
-member	Car	done_b	0x7EB	1859	1	1	1	be	s8			ours race/race.h:100 (CAR_DONE_B)	13
-member	Car	drone_scale_7EC	0x7EC	1860	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	time_boost	0x7F0	1864	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	time_fudge_7F4_	0x7F4	1868	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	level_vj_level	0x7F8	1872	4	1	4	be	f32			decomp struct field Car.level (port generator comment)	10
-member	Car	wheel_b	0x7FC	1876	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_b (port generator comment)	3
-member	Car	wheel_c	0x800	1880	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_c (port generator comment)	3
-member	Car	wheel_d	0x804	1884	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_d (port generator comment)	3
+member	Car	quat_start	0x69C	1560	4	4	4	be	f32			heap_types.spec	20
+member	Car	quat_end	0x6AC	1576	4	4	4	be	f32			heap_types.spec	20
+member	Car	speed	0x6BC	1592	4	1	4	be	s32			decomp struct field Vehicle2056.speed (port generator comment)	2
+member	Car	resurrect_velocity	0x6C0	1596	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	respawn	0x6C4	1600	2	1	2	be	s16			ours race/race.h:89 (CAR_RESPAWN)	28
+member	Car	resurrect_time	0x6C8	1604	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	state_6CC	0x6CC	1608	1	1	1	be	s8			decomp struct field Vehicle2056.state (port generator comment)	3
+member	Car	index	0x6CD	1609	1	1	1	be	s8			rec H5	13
+member	Car	camera	0x6D0	1610	2	1	2	be	s16			decomp struct field Vehicle2056.camera (port generator comment)	6
+member	Car	init_pos	0x6D4	1612	4	3	4	be	f32			heap_types.spec	20
+member	Car	inituv_0	0x6E0	1624	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_1	0x6E4	1628	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_2	0x6E8	1632	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_3	0x6EC	1636	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_4	0x6F0	1640	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_5	0x6F4	1644	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_6	0x6F8	1648	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_7	0x6FC	1652	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_8	0x700	1656	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	grid_pos_x	0x704	1660	4	1	4	be	f32			rec H2	13
+member	Car	grid_pos_y	0x708	1664	4	1	4	be	f32			rec H2	13
+member	Car	grid_pos_z	0x70C	1668	4	1	4	be	f32			rec H2	13
+member	Car	fastin_lasttime	0x710	1672	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	clock	0x714	1676	4	1	4	be	f32			decomp struct field Vehicle2056.clock (port generator comment)	22
+member	Car	fastin_modeltime	0x718	1680	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	selected	0x71C	1684	2	1	2	be	s16			decomp struct field Vehicle2056.selected (port generator comment)	16
+member	Car	steer	0x720	1688	4	1	4	be	f32			ours input/input.h:103 (IN_CAR_STEER)	21
+member	Car	mainin_clutch	0x724	1692	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brake_728	0x728	1696	4	1	4	be	f32			ours input/input.h:104 (IN_CAR_BRAKE)	29
+member	Car	gas	0x72C	1700	4	1	4	be	f32			ours input/input.h:105 (IN_CAR_GAS)	29
+member	Car	gear_730	0x730	1704	1	1	1	be	s8			ours input/input.h:106 (IN_CAR_GEAR)	34
+member	Car	flagB	0x731	1705	1	1	1	be	s8			decomp struct field Model.flagB (port generator comment)	13
+member	Car	flagA	0x732	1706	1	1	1	be	s8			decomp struct field Model.flagA (port generator comment)	14
+member	Car	unk_734	0x734	1708	4	1	4	be	f32				2
+member	Car	unk_738	0x738	1712	4	1	4	be	f32				2
+member	Car	unk_73C	0x73C	1716	4	1	4	be	f32				2
+member	Car	unk_740	0x740	1720	4	1	4	be	f32				2
+member	Car	unk_744	0x744	1724	4	1	4	be	f32				2
+member	Car	unk_748	0x748	1728	4	1	4	be	f32				2
+member	Car	unk_74C	0x74C	1732	4	1	4	be	f32				2
+member	Car	unk_750	0x750	1736	4	1	4	be	f32				2
+member	Car	unk_754	0x754	1740	4	1	4	be	f32				2
+member	Car	mph_758_	0x758	1744	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	wheelHeight_vj_wheelHeight	0x75C	1748	4	1	4	be	f32			decomp struct field .wheelHeight (port generator comment)	7
+member	Car	unk_760	0x760	1752	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	unk_764	0x764	1756	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	unk_768	0x768	1760	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	airdist_76C	0x76C	1764	4	4	4	be	f32			decomp struct field .airdist[1] (port generator comment)	6
+member	Car	reckon_RWV_x	0x77C	1780	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWV_y	0x780	1784	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWV_z	0x784	1788	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_x	0x788	1792	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_y	0x78C	1796	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_z	0x790	1800	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckonRWR	0x794	1804	4	3	4	be	f32			N1.tsv	21
+member	Car	reckon_UV_00	0x7A0	1816	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_01	0x7A4	1820	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_02	0x7A8	1824	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_10	0x7AC	1828	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_11	0x7B0	1832	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_12	0x7B4	1836	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_20_7B8	0x7B8	1840	4	1	4	be	f32		unk_0:u32	rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_21	0x7BC	1844	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_22	0x7C0	1848	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	path_node	0x7C4	1852	2	1	2	be	s16			N2.tsv	8
+member	Car	slot_7C6	0x7C6	1854	2	1	2	be	s16			rushtherock game/modeldat.h (MODELDAT)	100
+member	Car	in_game_7C8	0x7C8	1856	2	1	2	be	s16			N1.tsv	20
+member	Car	s7CA	0x7CA	1858	2	1	2	be	s16			decomp struct field HudRec.s7CA (port generator comment)	22
+member	Car	kind	0x7CC	1860	1	1	1	be	s8			ours race/race.h:92 (CAR_KIND)	43
+member	Car	tune	0x7CD	1861	1	1	1	be	s8			decomp struct field .tune (port generator comment)	4
+member	Car	variant	0x7CE	1862	1	1	1	be	s8			decomp struct field .variant (port generator comment)	4
+member	Car	style	0x7CF	1863	1	1	1	be	s8			decomp struct field .style (port generator comment)	4
+member	Car	rpm	0x7D0	1864	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	flags	0x7D4	1868	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
+member	Car	stuck_time	0x7D8	1872	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	laparmed	0x7DC	1876	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
+member	Car	data_valid_7DD_	0x7DD	1877	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	avoid_ok	0x7DE	1878	1	1	1	be	s8			N12.tsv	8
+member	Car	hide_car_7DF_	0x7DF	1879	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	force	0x7E0	1880	2	1	2	be	s16			decomp struct field Vehicle2056.force (port generator comment)	1
+member	Car	last_cp	0x7E2	1882	2	1	2	be	s16			ours race/race.h:95 (CAR_LAST_CP)	26
+member	Car	next_cp	0x7E4	1884	2	1	2	be	s16			ours race/race.h:96 (CAR_NEXT_CP)	19
+member	Car	drone_target	0x7E6	1886	2	1	2	be	s16			decomp struct field .drone_target (port generator comment)	8
+member	Car	laps_7E8	0x7E8	1888	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	25
+member	Car	cp_side	0x7E9	1889	1	1	1	be	s8			ours race/race.h:98 (CAR_CP_SIDE)	4
+member	Car	done_a	0x7EA	1890	1	1	1	be	s8			ours race/race.h:99 (CAR_DONE_A)	9
+member	Car	done_b	0x7EB	1891	1	1	1	be	s8			ours race/race.h:100 (CAR_DONE_B)	13
+member	Car	drone_scale_7EC	0x7EC	1892	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	time_boost	0x7F0	1896	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	time_fudge_7F4_	0x7F4	1900	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	level_vj_level	0x7F8	1904	4	1	4	be	f32			decomp struct field Car.level (port generator comment)	10
+member	Car	wheel_b	0x7FC	1908	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_b (port generator comment)	3
+member	Car	wheel_c	0x800	1912	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_c (port generator comment)	3
+member	Car	wheel_d	0x804	1916	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_d (port generator comment)	3
 member	cars_8014A250_t	sviscode	0x61C	0	2	1	2	be	u16			N1.tsv	3
 member	car_base_t	suspension	0x5CC	0	4	1	4	be	f32			decomp struct field Model2056.suspension (port generator comment)	1
 member	cameras_t	pos	0x24	0	4	1	4	be	f32			decomp struct field .pos (port generator comment)	2
@@ -15770,20 +15780,7 @@ member	track_801527A4_t	unk_0_s16	0x1A04	20	2	1	2	be	s16		unk_0_u16:u16	rec H4	3
 member	track_801527A4_t	unk_0_s32	0x1BAC	24	4	1	4	be	s32		unk_0_u32:u32	rec H5	3
 member	track_801527A4_t	wrong_way_time	0x1C14	28	4	1	4	be	f32			rec H5	13
 member	track_801527A4_t	nslots	0x1C26	32	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	alpha_2040	0x2040	34	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	phase_2041	0x2041	35	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	life	0x2044	36	4	1	4	be	f32			rec H5+review-ok	13
-member	track_801527A4_t	timer	0x2048	40	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	matrix_00	0x2838	44	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	matrix_11	0x2848	48	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	matrix_22	0x2858	52	4	1	4	be	f32			rec H5+review-ok	13
-member	track_801527A4_t	unk_28	0x285C	56	4	1	4	be	f32			rec H5+review-unclear	3
-member	track_801527A4_t	pos_y	0x2860	60	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	pos_z	0x2864	64	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	alpha_2868	0x2868	68	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	phase_2869	0x2869	69	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	delay	0x286C	72	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	unk_0_2A44	0x2A44	76	4	1	4	be	s32			rec H5	3
+member	track_801527A4_t	unk_0_2A44	0x2A44	36	4	1	4	be	s32			rec H5	3
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3		1
@@ -15882,25 +15879,25 @@ member	CarData	vx	0x368	384	4	1	4	be	f32			decomp struct field PCar.vx (port gen
 member	CarData	vy	0x36C	388	4	1	4	be	f32			decomp struct field PCar.vy (port generator comment)	22
 member	CarData	vz	0x370	392	4	1	4	be	f32			decomp struct field PCar.vz (port generator comment)	22
 member	CarData	scale_374	0x374	396	4	3	4	be	f32			decomp struct field Car.scale[1] (port generator comment)	30
-member	CarData	pl_input	0x380	408	4	1	4	be	u32			ours battle/src/battle.h:23 (PL_INPUT)	23
-member	CarData	pl_weapon	0x384	412	1	1	1	be	s8			ours battle/src/battle.h:24 (PL_WEAPON)	36
-member	CarData	pl_ammo	0x385	413	1	1	1	be	s8			ours battle/src/battle.h:25 (PL_AMMO)	17
-member	CarData	pl_health	0x386	414	2	1	2	be	s16			ours battle/src/battle.h:26 (PL_HEALTH)	8
-member	CarData	pl_last_hit	0x388	416	2	1	2	be	s16			ours battle/src/battle.h:27 (PL_LAST_HIT)	3
-member	CarData	pl_flags	0x38C	420	4	1	4	be	u32			ours battle/src/battle.h:28 (PL_FLAGS)	26
-member	CarData	pl_status_time	0x390	424	4	1	4	be	f32			N3b.tsv	6
-member	CarData	pl_shield_phase_time	0x394	428	4	1	4	be	f32			N3b.tsv	9
-member	CarData	pl_shield_scale	0x398	432	4	1	4	be	f32			N3b.tsv	11
-member	CarData	pl_shield_spin	0x39C	436	4	1	4	be	f32			N3b.tsv	4
-member	CarData	pl_3a0	0x3A0	440	1	1	1	be	u8			ours battle/src/battle.h:29 (PL_3A0)	12
-member	CarData	pl_armour_alpha	0x3A1	441	1	1	1	be	u8			N3b.tsv	16
-member	CarData	pl_3a2	0x3A2	442	1	1	1	be	u8			ours battle/src/battle.h:30 (PL_3A2)	10
-member	CarData	pl_3a3	0x3A3	443	1	1	1	be	s8			ours battle/src/battle.h:31 (PL_3A3)	15
-member	CarData	pl_3a4	0x3A4	444	4	1	4	be	u32			ours battle/src/battle.h:32 (PL_3A4)	9
-member	CarData	pl_armour_fade_time	0x3A8	448	4	1	4	be	f32			N3b.tsv	8
-member	CarData	pl_refire_time	0x3AC	452	4	1	4	be	f32			N3b.tsv	16
-member	CarData	pl_aim_pitch	0x3B0	456	4	1	4	be	f32			N12.tsv	9
-member	CarData	pl_aim_yaw	0x3B4	460	4	1	4	be	f32			N12.tsv	7
+member	CarData	pl_input	0x380	408	4	1	4	be	ptr	PlayerRec		ours battle/src/battle.h:23 (PL_INPUT)	23
+member	CarData	pl_weapon	0x384	416	1	1	1	be	s8			ours battle/src/battle.h:24 (PL_WEAPON)	36
+member	CarData	pl_ammo	0x385	417	1	1	1	be	s8			ours battle/src/battle.h:25 (PL_AMMO)	17
+member	CarData	pl_health	0x386	418	2	1	2	be	s16			ours battle/src/battle.h:26 (PL_HEALTH)	8
+member	CarData	pl_last_hit	0x388	420	2	1	2	be	s16			ours battle/src/battle.h:27 (PL_LAST_HIT)	3
+member	CarData	pl_flags	0x38C	424	4	1	4	be	u32			ours battle/src/battle.h:28 (PL_FLAGS)	26
+member	CarData	pl_status_time	0x390	428	4	1	4	be	f32			N3b.tsv	6
+member	CarData	pl_shield_phase_time	0x394	432	4	1	4	be	f32			N3b.tsv	9
+member	CarData	pl_shield_scale	0x398	436	4	1	4	be	f32			N3b.tsv	11
+member	CarData	pl_shield_spin	0x39C	440	4	1	4	be	f32			N3b.tsv	4
+member	CarData	pl_3a0	0x3A0	444	1	1	1	be	u8			ours battle/src/battle.h:29 (PL_3A0)	12
+member	CarData	pl_armour_alpha	0x3A1	445	1	1	1	be	u8			N3b.tsv	16
+member	CarData	pl_3a2	0x3A2	446	1	1	1	be	u8			ours battle/src/battle.h:30 (PL_3A2)	10
+member	CarData	pl_3a3	0x3A3	447	1	1	1	be	s8			ours battle/src/battle.h:31 (PL_3A3)	15
+member	CarData	pl_3a4	0x3A4	448	4	1	4	be	u32			ours battle/src/battle.h:32 (PL_3A4)	9
+member	CarData	pl_armour_fade_time	0x3A8	452	4	1	4	be	f32			N3b.tsv	8
+member	CarData	pl_refire_time	0x3AC	456	4	1	4	be	f32			N3b.tsv	16
+member	CarData	pl_aim_pitch	0x3B0	460	4	1	4	be	f32			N12.tsv	9
+member	CarData	pl_aim_yaw	0x3B4	464	4	1	4	be	f32			N12.tsv	7
 member	SlotStatus	track	0x0	0	1	1	1	be	s8			rec rr+rushtherock_game/dis.h	13
 member	SlotStatus	model	0x1	1	1	1	1	be	u8			decomp struct field Selection8.model (port generator comment)	42
 member	SlotStatus	car_type	0x2	2	1	1	1	be	u8			rec rr+ours_game/cars/car_slots_shuffle_load.c	13
@@ -15942,20 +15939,29 @@ member	gShadowTextureId_t	unk_1C_vj_unk_1C	0x1C	5	1	1	1	be	u8				6
 member	gShadowTextureId_t	skill_vj_skill	0x34	6	2	1	2	be	s16			decomp struct field .skill (port generator comment)	10
 member	circuit_t	race_index	0x0	0	1	1	1	be	s8			N3b.tsv	19
 member	circuit_t	seed	0x30	4	4	1	4	be	u32			N3b.tsv	4
-member	arr_80154660_t	mat_vj_mat	0x4	0	4	1	4	be	f32			decomp struct field .mat (port generator comment)	1
-member	arr_80154660_t	raw_8	0x8	4	4	8	4	be	f32			view bytes	0
-member	arr_80154660_t	pos_vj_pos	0x28	36	4	1	4	be	f32			decomp struct field .pos (port generator comment)	1
-member	arr_80154660_t	raw_2C	0x2C	40	4	2	4	be	f32			view bytes	0
-member	arr_80154660_t	scale_vj_scale	0x34	48	4	1	4	be	f32			decomp struct field .scale (port generator comment)	3
-member	arr_80154660_t	dscale_vj_dscale	0x38	52	4	1	4	be	f32			decomp struct field .dscale (port generator comment)	3
-member	arr_80154660_t	yaw_vj_yaw	0x3C	56	4	1	4	be	f32			decomp struct field .yaw (port generator comment)	3
-member	arr_80154660_t	dyaw_vj_dyaw	0x40	60	4	1	4	be	f32			decomp struct field .dyaw (port generator comment)	1
-member	arr_80154660_t	pitch_vj_pitch	0x44	64	4	1	4	be	f32			decomp struct field .pitch (port generator comment)	3
-member	arr_80154660_t	dpitch_vj_dpitch	0x48	68	4	1	4	be	f32			decomp struct field .dpitch (port generator comment)	1
-member	arr_80154660_t	alpha_vj_alpha	0x4C	72	1	1	1	be	u8			decomp struct field .alpha (port generator comment)	4
-member	arr_80154660_t	unk_4D_vj_unk_4D	0x4D	73	1	1	1	be	u8				2
-member	arr_80154660_t	height_vj_height	0x50	76	4	1	4	be	f32			decomp struct field .height (port generator comment)	7
-member	arr_80154660_t	pos_178	0x178	80	4	3	4	be	f32			decomp struct field .pos[1] (port generator comment)	4
+member	arr_80154660_t	handle_vj_handle	0x0	0	4	1	4	be	s32			decomp struct field .handle (port generator comment)	8
+member	arr_80154660_t	mat_vj_mat	0x4	4	4	1	4	be	f32			decomp struct field .mat (port generator comment)	1
+member	arr_80154660_t	raw_8	0x8	8	4	8	4	be	f32			view bytes	0
+member	arr_80154660_t	pos_vj_pos	0x28	40	4	1	4	be	f32			decomp struct field .pos (port generator comment)	1
+member	arr_80154660_t	raw_2C	0x2C	44	4	2	4	be	f32			view bytes	0
+member	arr_80154660_t	scale_vj_scale	0x34	52	4	1	4	be	f32			decomp struct field .scale (port generator comment)	3
+member	arr_80154660_t	dscale_vj_dscale	0x38	56	4	1	4	be	f32			decomp struct field .dscale (port generator comment)	3
+member	arr_80154660_t	yaw_vj_yaw	0x3C	60	4	1	4	be	f32			decomp struct field .yaw (port generator comment)	3
+member	arr_80154660_t	dyaw_vj_dyaw	0x40	64	4	1	4	be	f32			decomp struct field .dyaw (port generator comment)	1
+member	arr_80154660_t	pitch_vj_pitch	0x44	68	4	1	4	be	f32			decomp struct field .pitch (port generator comment)	3
+member	arr_80154660_t	dpitch_vj_dpitch	0x48	72	4	1	4	be	f32			decomp struct field .dpitch (port generator comment)	1
+member	arr_80154660_t	alpha_vj_alpha	0x4C	76	1	1	1	be	u8			decomp struct field .alpha (port generator comment)	4
+member	arr_80154660_t	unk_4D_vj_unk_4D	0x4D	77	1	1	1	be	u8				2
+member	arr_80154660_t	height_vj_height	0x50	80	4	1	4	be	f32			decomp struct field .height (port generator comment)	7
+member	arr_80154660_t	unk_54	0x54	84	4	1	4	be	s32				1
+member	arr_80154660_t	unk_A8	0xA8	88	4	1	4	be	s32				1
+member	arr_80154660_t	unk_FC	0xFC	92	4	1	4	be	s32				1
+member	arr_80154660_t	glow	0x150	96	4	1	4	be	s32			decomp struct field .glow (port generator comment)	13
+member	arr_80154660_t	pos_178	0x178	100	4	3	4	be	f32			decomp struct field .pos[1] (port generator comment)	4
+member	arr_80154660_t	alpha	0x184	112	1	1	1	be	u8			decomp struct field .alpha (port generator comment)	7
+member	arr_80154660_t	phase	0x185	113	1	1	1	be	u8			decomp struct field .phase (port generator comment)	7
+member	arr_80154660_t	life	0x188	116	4	1	4	be	f32			decomp struct field .life (port generator comment)	5
+member	arr_80154660_t	timer	0x18C	120	4	1	4	be	f32			decomp struct field .timer (port generator comment)	5
 member	arr_80154FD8_t	id	0x0	0	4	1	4	be	s32		index:s16@0,raw_1:u8@2,raw_0:u8@3	decomp struct field Effect.id (port generator comment)	9
 member	arr_80154FD8_t	unk_4	0x4	4	4	1	4	be	f32				2
 member	arr_80154FD8_t	unk_14	0x14	8	4	1	4	be	f32				2
@@ -16058,7 +16064,7 @@ member	rates_t	unk_0	0x0	0	4	1	4	be	f32			ours race/stunt_frame.c:56 (G_RATES)	1
 member	rates_t	y_rate	0x4	4	4	1	4	be	f32			N3b.tsv	10
 member	rates_t	z_rate	0x8	8	4	1	4	be	f32			N3b.tsv	10
 member	prim_pool_t	count	0x0	0	4	1	4	be	s32			N4b.tsv	14
-member	resurrect_nodes_t	pos	0x0	0	4	2	4	be	f32			N1.tsv	2
+member	resurrect_nodes_t	pos	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	texttab_t	unk_0	0x0	0	2	1	2	be	u16			ours frontend/fe10_cardraw.c:78 (TEXTTAB)	3
 member	texttab_t	unk_1c	0x1C	4	4	1	4	be	u32			rec H5+low-demoted	3
 member	texttab_t	unk_20	0x20	8	4	1	4	be	u32			rec H5+low-demoted	3
@@ -20590,7 +20596,7 @@ member	PolyVertex	color	0x10	16	4	1	4	be	u32			heap_types.spec	20
 member	CarSlot	state	0x4	0	2	1	2	be	s16			heap_types.spec	20
 member	CarSlot	handle	0x6	2	2	1	2	be	s16			heap_types.spec	20
 member	CarSlot	index	0x8	4	2	1	2	be	s16			heap_types.spec	20
-member	CarSlot	idx	0xC	8	4	1	4	be	s32		angle:f32	heap_types.spec	20
+member	CarSlot	idx	0xC	8	4	1	4	be	s32		angle:f32,flags:u32	heap_types.spec	20
 member	CarSlot	time	0x10	12	4	1	4	be	f32			heap_types.spec	20
 member	CarSlot	cb	0x14	16	4	1	4	be	u32			heap_types.spec	20
 member	PromptBox	busy	0x0	0	1	1	1	be	s8			heap_types.spec	20
@@ -20662,11 +20668,32 @@ member	Rect16	top	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	Rect16	right	0x4	4	2	1	2	be	s16			heap_types.spec	20
 member	Rect16	bottom	0x6	6	2	1	2	be	s16			heap_types.spec	20
 member	CarEffectRec	handle	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	CarEffectRec	mat	0x4	4	4	9	4	be	f32			heap_types.spec	20
+member	CarEffectRec	position	0x28	40	4	3	4	be	f32			heap_types.spec	20
+member	CarEffectRec	alpha	0x34	52	1	1	1	be	u8			heap_types.spec	20
+member	CarEffectRec	phase	0x35	53	1	1	1	be	u8			heap_types.spec	20
+member	CarEffectRec	delay	0x38	56	4	1	4	be	f32			heap_types.spec	20
 member	CarParticlePool	handle_0	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	CarParticlePool	handle_1	0x54	4	4	1	4	be	s32			heap_types.spec	20
 member	CarParticlePool	handle_2	0xA8	8	4	1	4	be	s32			heap_types.spec	20
 member	CarParticlePool	handle_3	0xFC	12	4	1	4	be	s32			heap_types.spec	20
 member	CarParticlePool	handle_4	0x150	16	4	1	4	be	s32			heap_types.spec	20
+member	CarParticlePool	pos	0x178	20	4	3	4	be	f32			heap_types.spec	20
+member	CarParticlePool	alpha	0x184	32	1	1	1	be	u8			heap_types.spec	20
+member	CarParticlePool	phase	0x185	33	1	1	1	be	u8			heap_types.spec	20
+member	CarParticlePool	life	0x188	36	4	1	4	be	f32			heap_types.spec	20
+member	CarParticlePool	timer	0x18C	40	4	1	4	be	f32			heap_types.spec	20
+member	CarParticle	mat	0x0	0	4	9	4	be	f32			heap_types.spec	20
+member	CarParticle	pos	0x24	36	4	3	4	be	f32			heap_types.spec	20
+member	CarParticle	scale	0x30	48	4	1	4	be	f32			heap_types.spec	20
+member	CarParticle	dscale	0x34	52	4	1	4	be	f32			heap_types.spec	20
+member	CarParticle	yaw	0x38	56	4	1	4	be	f32			heap_types.spec	20
+member	CarParticle	dyaw	0x3C	60	4	1	4	be	f32			heap_types.spec	20
+member	CarParticle	pitch	0x40	64	4	1	4	be	f32			heap_types.spec	20
+member	CarParticle	dpitch	0x44	68	4	1	4	be	f32			heap_types.spec	20
+member	CarParticle	alpha	0x48	72	1	1	1	be	u8			heap_types.spec	20
+member	CarParticle	fade	0x49	73	1	1	1	be	u8			heap_types.spec	20
+member	CarParticle	height	0x4C	76	4	1	4	be	f32			heap_types.spec	20
 member	CarModelBuf	unk_0	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	CarModelBuf	v	0x140	4	2	8	2	be	u16			heap_types.spec	20
 member	CarModelSlot	flag	0x0	0	1	1	1	be	u8			heap_types.spec	20
@@ -20804,6 +20831,7 @@ member	FogRegionTab	list	0x0	0	4	15	4	be	ptr	FogRegionList		heap_types.spec	20
 member	CollVert	pos	0x0	0	2	3	2	be	s16			heap_types.spec	20
 member	CollVert	frac	0x6	6	2	1	2	be	u16			heap_types.spec	20
 member	PlaceLayout	w	0x0	0	4	32	4	be	s32			heap_types.spec	20
+member	BodyCurve	v	0x0	0	4	9	4	be	f32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -25042,20 +25070,12 @@ member	unk_8014A896_t	unk_0	0x0	0	1	1	1	be	s8			access trace	19
 member	unk_8014A896_t	unk_1	0x1	1	1	1	1	be	s8			access trace	19
 member	unk_8014A896_t	unk_18	0x18	2	1	1	1	be	s8			access trace	19
 member	unk_8014A896_t	unk_19	0x19	3	1	1	1	be	s8			access trace	19
-member	unk_8014A896_t	unk_56_	0x56	4	4	1	4	be	f32		unk_59:s8@0,unk_58:s8@1,unk_57:s8@2,unk_56:s8@3	access trace	1068
-member	unk_8014A896_t	unk_5A_	0x5A	8	4	1	4	be	f32		unk_5D:s8@0,unk_5C:s8@1,unk_5B:s8@2,unk_5A:s8@3	access trace	1068
-member	unk_8014A896_t	unk_5E_	0x5E	12	4	1	4	be	f32		unk_61:s8@0,unk_60:s8@1,unk_5F:s8@2,unk_5E:s8@3	access trace	1068
-member	unk_8014A896_t	unk_62_	0x62	16	4	1	4	be	f32		unk_65:s8@0,unk_64:s8@1,unk_63:s8@2,unk_62:s8@3	access trace	1068
-member	unk_8014A896_t	unk_66_	0x66	20	4	1	4	be	f32		unk_69:s8@0,unk_68:s8@1,unk_67:s8@2,unk_66:s8@3	access trace	581
-member	unk_8014A896_t	unk_6A_	0x6A	24	4	1	4	be	f32		unk_6D:s8@0,unk_6C:s8@1,unk_6B:s8@2,unk_6A:s8@3	access trace	581
-member	unk_8014A896_t	unk_6E_	0x6E	28	4	1	4	be	f32		unk_71:s8@0,unk_70:s8@1,unk_6F:s8@2,unk_6E:s8@3	access trace	581
-member	unk_8014A896_t	unk_72_	0x72	32	4	1	4	be	f32		unk_75:s8@0,unk_74:s8@1,unk_73:s8@2,unk_72:s8@3	access trace	581
-member	unk_8014A896_t	unk_80	0x80	36	1	1	1	be	s8			access trace	19
-member	unk_8014A896_t	unk_81	0x81	37	1	1	1	be	s8			access trace	19
-member	unk_8014A896_t	unk_88	0x88	38	1	1	1	be	s8			access trace	19
-member	unk_8014A896_t	unk_89	0x89	39	1	1	1	be	s8			access trace	19
-member	unk_8014A896_t	unk_8C	0x8C	40	1	1	1	be	s8			access trace	19
-member	unk_8014A896_t	unk_8D	0x8D	41	1	1	1	be	s8			access trace	19
+member	unk_8014A916_t	unk_0	0x0	0	1	1	1	be	s8			access trace	19
+member	unk_8014A916_t	unk_1	0x1	1	1	1	1	be	s8			access trace	19
+member	unk_8014A916_t	unk_8	0x8	2	1	1	1	be	s8			access trace	19
+member	unk_8014A916_t	unk_9	0x9	3	1	1	1	be	s8			access trace	19
+member	unk_8014A916_t	unk_C	0xC	4	1	1	1	be	s8			access trace	19
+member	unk_8014A916_t	unk_D	0xD	5	1	1	1	be	s8			access trace	19
 member	unk_8014A96E_t	unk_0	0x0	0	1	1	1	be	s8			access trace	19
 member	unk_8014A96E_t	unk_1	0x1	1	1	1	1	be	s8			access trace	19
 member	unk_8014A96E_t	unk_15	0x15	2	1	1	1	be	s8			access trace	19
@@ -25110,20 +25130,12 @@ member	unk_8014B09E_t	unk_0	0x0	0	1	1	1	be	s8			access trace	14
 member	unk_8014B09E_t	unk_1	0x1	1	1	1	1	be	s8			access trace	14
 member	unk_8014B09E_t	unk_18	0x18	2	1	1	1	be	s8			access trace	14
 member	unk_8014B09E_t	unk_19	0x19	3	1	1	1	be	s8			access trace	14
-member	unk_8014B09E_t	unk_56_	0x56	4	4	1	4	be	f32		unk_59:s8@0,unk_58:s8@1,unk_57:s8@2,unk_56:s8@3	access trace	4
-member	unk_8014B09E_t	unk_5A_	0x5A	8	4	1	4	be	f32		unk_5D:s8@0,unk_5C:s8@1,unk_5B:s8@2,unk_5A:s8@3	access trace	4
-member	unk_8014B09E_t	unk_5E_	0x5E	12	4	1	4	be	f32		unk_61:s8@0,unk_60:s8@1,unk_5F:s8@2,unk_5E:s8@3	access trace	4
-member	unk_8014B09E_t	unk_62_	0x62	16	4	1	4	be	f32		unk_65:s8@0,unk_64:s8@1,unk_63:s8@2,unk_62:s8@3	access trace	4
-member	unk_8014B09E_t	unk_66_	0x66	20	4	1	4	be	f32		unk_69:s8@0,unk_68:s8@1,unk_67:s8@2,unk_66:s8@3	access trace	3
-member	unk_8014B09E_t	unk_6A_	0x6A	24	4	1	4	be	f32		unk_6D:s8@0,unk_6C:s8@1,unk_6B:s8@2,unk_6A:s8@3	access trace	3
-member	unk_8014B09E_t	unk_6E_	0x6E	28	4	1	4	be	f32		unk_71:s8@0,unk_70:s8@1,unk_6F:s8@2,unk_6E:s8@3	access trace	3
-member	unk_8014B09E_t	unk_72_	0x72	32	4	1	4	be	f32		unk_75:s8@0,unk_74:s8@1,unk_73:s8@2,unk_72:s8@3	access trace	3
-member	unk_8014B09E_t	unk_80	0x80	36	1	1	1	be	s8			access trace	14
-member	unk_8014B09E_t	unk_81	0x81	37	1	1	1	be	s8			access trace	14
-member	unk_8014B09E_t	unk_88	0x88	38	1	1	1	be	s8			access trace	14
-member	unk_8014B09E_t	unk_89	0x89	39	1	1	1	be	s8			access trace	14
-member	unk_8014B09E_t	unk_8C	0x8C	40	1	1	1	be	s8			access trace	14
-member	unk_8014B09E_t	unk_8D	0x8D	41	1	1	1	be	s8			access trace	14
+member	unk_8014B11E_t	unk_0	0x0	0	1	1	1	be	s8			access trace	14
+member	unk_8014B11E_t	unk_1	0x1	1	1	1	1	be	s8			access trace	14
+member	unk_8014B11E_t	unk_8	0x8	2	1	1	1	be	s8			access trace	14
+member	unk_8014B11E_t	unk_9	0x9	3	1	1	1	be	s8			access trace	14
+member	unk_8014B11E_t	unk_C	0xC	4	1	1	1	be	s8			access trace	14
+member	unk_8014B11E_t	unk_D	0xD	5	1	1	1	be	s8			access trace	14
 member	unk_8014B176_t	unk_0	0x0	0	1	1	1	be	s8			access trace	14
 member	unk_8014B176_t	unk_1	0x1	1	1	1	1	be	s8			access trace	14
 member	unk_8014B176_t	unk_15	0x15	2	1	1	1	be	s8			access trace	14
@@ -25176,13 +25188,12 @@ member	unk_8014B8A6_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014B8A6_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014B8A6_t	unk_18	0x18	2	1	1	1	be	s8			access trace	12
 member	unk_8014B8A6_t	unk_19	0x19	3	1	1	1	be	s8			access trace	12
-member	unk_8014B8A6_t	unk_56	0x56	4	1	32	1	be	s8			access trace	384
-member	unk_8014B8A6_t	unk_80	0x80	36	1	1	1	be	s8			access trace	12
-member	unk_8014B8A6_t	unk_81	0x81	37	1	1	1	be	s8			access trace	12
-member	unk_8014B8A6_t	unk_88	0x88	38	1	1	1	be	s8			access trace	12
-member	unk_8014B8A6_t	unk_89	0x89	39	1	1	1	be	s8			access trace	12
-member	unk_8014B8A6_t	unk_8C	0x8C	40	1	1	1	be	s8			access trace	12
-member	unk_8014B8A6_t	unk_8D	0x8D	41	1	1	1	be	s8			access trace	12
+member	unk_8014B926_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
+member	unk_8014B926_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
+member	unk_8014B926_t	unk_8	0x8	2	1	1	1	be	s8			access trace	12
+member	unk_8014B926_t	unk_9	0x9	3	1	1	1	be	s8			access trace	12
+member	unk_8014B926_t	unk_C	0xC	4	1	1	1	be	s8			access trace	12
+member	unk_8014B926_t	unk_D	0xD	5	1	1	1	be	s8			access trace	12
 member	unk_8014B97E_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014B97E_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014B97E_t	unk_15	0x15	2	1	1	1	be	s8			access trace	12
@@ -25235,14 +25246,12 @@ member	unk_8014C0AE_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014C0AE_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014C0AE_t	unk_18	0x18	2	1	1	1	be	s8			access trace	12
 member	unk_8014C0AE_t	unk_19	0x19	3	1	1	1	be	s8			access trace	12
-member	unk_8014C0AE_t	unk_56	0x56	4	1	27	1	be	s8			access trace	324
-member	unk_8014C0AE_t	unk_72	0x72	31	1	4	1	be	s8			access trace	48
-member	unk_8014C0AE_t	unk_80	0x80	35	1	1	1	be	s8			access trace	12
-member	unk_8014C0AE_t	unk_81	0x81	36	1	1	1	be	s8			access trace	12
-member	unk_8014C0AE_t	unk_88	0x88	37	1	1	1	be	s8			access trace	12
-member	unk_8014C0AE_t	unk_89	0x89	38	1	1	1	be	s8			access trace	12
-member	unk_8014C0AE_t	unk_8C	0x8C	39	1	1	1	be	s8			access trace	12
-member	unk_8014C0AE_t	unk_8D	0x8D	40	1	1	1	be	s8			access trace	12
+member	unk_8014C12E_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
+member	unk_8014C12E_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
+member	unk_8014C12E_t	unk_8	0x8	2	1	1	1	be	s8			access trace	12
+member	unk_8014C12E_t	unk_9	0x9	3	1	1	1	be	s8			access trace	12
+member	unk_8014C12E_t	unk_C	0xC	4	1	1	1	be	s8			access trace	12
+member	unk_8014C12E_t	unk_D	0xD	5	1	1	1	be	s8			access trace	12
 member	unk_8014C186_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014C186_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014C186_t	unk_15	0x15	2	1	1	1	be	s8			access trace	12
@@ -25296,13 +25305,12 @@ member	unk_8014C8B6_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014C8B6_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014C8B6_t	unk_18	0x18	2	1	1	1	be	s8			access trace	12
 member	unk_8014C8B6_t	unk_19	0x19	3	1	1	1	be	s8			access trace	12
-member	unk_8014C8B6_t	unk_56	0x56	4	1	32	1	be	s8			access trace	384
-member	unk_8014C8B6_t	unk_80	0x80	36	1	1	1	be	s8			access trace	12
-member	unk_8014C8B6_t	unk_81	0x81	37	1	1	1	be	s8			access trace	12
-member	unk_8014C8B6_t	unk_88	0x88	38	1	1	1	be	s8			access trace	12
-member	unk_8014C8B6_t	unk_89	0x89	39	1	1	1	be	s8			access trace	12
-member	unk_8014C8B6_t	unk_8C	0x8C	40	1	1	1	be	s8			access trace	12
-member	unk_8014C8B6_t	unk_8D	0x8D	41	1	1	1	be	s8			access trace	12
+member	unk_8014C936_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
+member	unk_8014C936_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
+member	unk_8014C936_t	unk_8	0x8	2	1	1	1	be	s8			access trace	12
+member	unk_8014C936_t	unk_9	0x9	3	1	1	1	be	s8			access trace	12
+member	unk_8014C936_t	unk_C	0xC	4	1	1	1	be	s8			access trace	12
+member	unk_8014C936_t	unk_D	0xD	5	1	1	1	be	s8			access trace	12
 member	unk_8014C98E_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014C98E_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014C98E_t	unk_15	0x15	2	1	1	1	be	s8			access trace	12
@@ -25357,14 +25365,12 @@ member	unk_8014D0BE_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014D0BE_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014D0BE_t	unk_18	0x18	2	1	1	1	be	s8			access trace	12
 member	unk_8014D0BE_t	unk_19	0x19	3	1	1	1	be	s8			access trace	12
-member	unk_8014D0BE_t	unk_56	0x56	4	1	19	1	be	s8			access trace	228
-member	unk_8014D0BE_t	unk_6A	0x6A	23	1	12	1	be	s8			access trace	144
-member	unk_8014D0BE_t	unk_80	0x80	35	1	1	1	be	s8			access trace	12
-member	unk_8014D0BE_t	unk_81	0x81	36	1	1	1	be	s8			access trace	12
-member	unk_8014D0BE_t	unk_88	0x88	37	1	1	1	be	s8			access trace	12
-member	unk_8014D0BE_t	unk_89	0x89	38	1	1	1	be	s8			access trace	12
-member	unk_8014D0BE_t	unk_8C	0x8C	39	1	1	1	be	s8			access trace	12
-member	unk_8014D0BE_t	unk_8D	0x8D	40	1	1	1	be	s8			access trace	12
+member	unk_8014D13E_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
+member	unk_8014D13E_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
+member	unk_8014D13E_t	unk_8	0x8	2	1	1	1	be	s8			access trace	12
+member	unk_8014D13E_t	unk_9	0x9	3	1	1	1	be	s8			access trace	12
+member	unk_8014D13E_t	unk_C	0xC	4	1	1	1	be	s8			access trace	12
+member	unk_8014D13E_t	unk_D	0xD	5	1	1	1	be	s8			access trace	12
 member	unk_8014D196_t	unk_0	0x0	0	1	1	1	be	s8			access trace	12
 member	unk_8014D196_t	unk_1	0x1	1	1	1	1	be	s8			access trace	12
 member	unk_8014D196_t	unk_15	0x15	2	1	1	1	be	s8			access trace	12
@@ -25402,12 +25408,9 @@ member	unk_8014D7C1_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_8014D7C1_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_8014D8C6_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_8014D8C6_t	unk_18	0x18	2	2	1	2	be	u16			access trace	1
-member	unk_8014D8C6_t	unk_56	0x56	4	4	1	4	be	s32		unk_58:s16@0,raw_57:u8@2,raw_56:u8@3	access trace	56
-member	unk_8014D8C6_t	unk_5A	0x5A	8	2	1	2	be	s16			access trace	15179
-member	unk_8014D8C6_t	unk_5E	0x5E	12	4	6	4	be	f32			access trace	187107
-member	unk_8014D8C6_t	unk_80	0x80	36	2	1	2	be	u16			access trace	1
-member	unk_8014D8C6_t	unk_88	0x88	38	2	1	2	be	u16			access trace	1
-member	unk_8014D8C6_t	unk_8C	0x8C	40	2	1	2	be	u16			access trace	1
+member	unk_8014D946_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
+member	unk_8014D946_t	unk_8	0x8	2	2	1	2	be	u16			access trace	1
+member	unk_8014D946_t	unk_C	0xC	4	2	1	2	be	u16			access trace	1
 member	unk_8014D99E_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_8014D99E_t	unk_15	0x15	2	1	1	1	be	u8			access trace	1
 member	unk_8014D99E_t	unk_3C	0x3C	4	2	1	2	be	s16			access trace	15
@@ -25435,9 +25438,6 @@ member	unk_8014DFC9_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_8014E025_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_8014E025_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_8014E025_t	unk_D	0xD	4	2	1	2	be	u16			access trace	1
-member	unk_8014E124_t	unk_0	0x0	0	4	7	4	be	f32			access trace	705879
-member	unk_8014E124_t	unk_1C	0x1C	28	2	1	2	be	s16			access trace	15
-member	unk_8014E124_t	unk_36	0x36	30	2	1	2	be	u16			access trace	1
 member	unk_8014E1A6_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_8014E1A6_t	unk_15	0x15	2	1	1	1	be	u8			access trace	1
 member	unk_8014E5A0_t	unk_0	0x0	0	2	1	2	be	s16			access trace	13
@@ -26026,42 +26026,6 @@ member	unk_80154455_t	unk_161	0x161	136	2	11	2	be	s16			access trace	440
 member	unk_80154455_t	unk_17C	0x17C	158	1	7	1	be	u8			access trace	28
 member	unk_80154455_t	unk_194	0x194	165	1	7	1	be	u8			access trace	28
 member	unk_80154455_t	unk_1AD	0x1AD	172	2	11	2	be	s16			access trace	440
-member	unk_801546B8_t	unk_0	0x0	0	4	18	4	be	f32			access trace	33902
-member	unk_801546B8_t	unk_48	0x48	72	1	1	1	be	u8			access trace	442
-member	unk_801546B8_t	unk_49	0x49	73	1	1	1	be	u8			access trace	232
-member	unk_801546B8_t	unk_4C	0x4C	76	4	1	4	be	f32			access trace	1782
-member	unk_801546B8_t	unk_54	0x54	80	4	18	4	be	f32			access trace	33902
-member	unk_801546B8_t	unk_9C	0x9C	152	1	1	1	be	u8			access trace	456
-member	unk_801546B8_t	unk_9D	0x9D	153	1	1	1	be	u8			access trace	239
-member	unk_801546B8_t	unk_A0	0xA0	156	4	1	4	be	f32			access trace	1782
-member	unk_801546B8_t	unk_A8	0xA8	160	4	18	4	be	f32			access trace	33902
-member	unk_801546B8_t	unk_F0	0xF0	232	1	1	1	be	u8			access trace	456
-member	unk_801546B8_t	unk_F1	0xF1	233	1	1	1	be	u8			access trace	239
-member	unk_801546B8_t	unk_F4	0xF4	236	4	1	4	be	f32			access trace	2222
-member	unk_801546B8_t	unk_FC	0xFC	240	4	9	4	be	f32			access trace	198
-member	unk_80154848_t	unk_0	0x0	0	4	18	4	be	f32			access trace	1352
-member	unk_80154848_t	unk_48	0x48	72	1	1	1	be	u8			access trace	21
-member	unk_80154848_t	unk_49	0x49	73	1	1	1	be	u8			access trace	11
-member	unk_80154848_t	unk_4C	0x4C	76	4	1	4	be	f32			access trace	81
-member	unk_80154848_t	unk_54	0x54	80	4	18	4	be	f32			access trace	1352
-member	unk_80154848_t	unk_9C	0x9C	152	1	1	1	be	u8			access trace	21
-member	unk_80154848_t	unk_9D	0x9D	153	1	1	1	be	u8			access trace	11
-member	unk_80154848_t	unk_A0	0xA0	156	4	1	4	be	f32			access trace	81
-member	unk_80154848_t	unk_A8	0xA8	160	4	18	4	be	f32			access trace	1352
-member	unk_80154848_t	unk_F0	0xF0	232	1	1	1	be	u8			access trace	21
-member	unk_80154848_t	unk_F1	0xF1	233	1	1	1	be	u8			access trace	11
-member	unk_80154848_t	unk_F4	0xF4	236	4	1	4	be	f32			access trace	101
-member	unk_80154848_t	unk_FC	0xFC	240	4	9	4	be	f32			access trace	9
-member	unk_80154848_t	unk_12C	0x12C	276	1	1	1	be	u8			access trace	253
-member	unk_80154848_t	unk_12D	0x12D	277	1	1	1	be	u8			access trace	511
-member	unk_80154848_t	unk_130	0x130	280	4	1	4	be	f32			access trace	393
-member	unk_80154848_t	unk_134	0x134	284	4	1	4	be	f32			access trace	413
-member	unk_80154FE0_t	unk_0	0x0	0	4	3	4	be	f32			access trace	1122
-member	unk_80154FE0_t	unk_10	0x10	12	4	3	4	be	f32			access trace	1122
-member	unk_80154FE0_t	unk_38	0x38	24	4	12	4	be	f32			access trace	261
-member	unk_80154FE0_t	unk_68	0x68	72	1	1	1	be	u8			access trace	37
-member	unk_80154FE0_t	unk_69	0x69	73	1	1	1	be	u8			access trace	50
-member	unk_80154FE0_t	unk_6C	0x6C	76	4	1	4	be	f32			access trace	68
 member	unk_801551EC_t	unk_0	0x0	0	4	9	4	be	u32			access trace	632151
 member	unk_801551EC_t	unk_5C_	0x5C	36	4	1	4	be	u32		unk_5F:u8@0,unk_5E:u8@1,unk_5D:u8@2,unk_5C:u8@3	access trace	563240
 member	unk_801551EC_t	unk_60	0x60	40	1	60	1	be	u8			access trace	8448600
@@ -26093,85 +26057,48 @@ member	unk_801613C1_t	unk_2F	0x2F	12	4	1	4	be	f32			access trace	234354
 member	unk_801613C1_t	unk_33	0x33	16	4	1	4	be	f32			access trace	234354
 member	unk_801613C1_t	unk_3B	0x3B	20	4	7	4	be	f32			access trace	1484242
 member	unk_801613C1_t	unk_5B	0x5B	48	4	5	4	be	f32			access trace	781180
-member	unk_801613C1_t	unk_97	0x97	68	4	1	4	be	f32			access trace	1546
-member	unk_801613C1_t	unk_A3	0xA3	72	4	1	4	be	f32			access trace	2
-member	unk_801613C1_t	unk_DF	0xDF	76	1	4	1	be	u8			access trace	131260
-member	unk_801613C1_t	unk_EB	0xEB	80	2	1	2	be	s16			access trace	32815
-member	unk_801613C1_t	unk_F7	0xF7	82	2	1	2	be	s16			access trace	32814
-member	unk_801613C1_t	unk_F9	0xF9	84	2	1	2	be	s16			access trace	32814
-member	unk_801613C1_t	unk_103	0x103	86	1	4	1	be	u8			access trace	131256
-member	unk_801613C1_t	unk_10F	0x10F	90	1	4	1	be	u8			access trace	131256
-member	unk_801613C1_t	unk_11B	0x11B	94	2	1	2	be	s16			access trace	30761
-member	unk_801613C1_t	unk_127	0x127	96	2	1	2	be	s16			access trace	30746
-member	unk_801613C1_t	unk_129	0x129	98	2	1	2	be	s16			access trace	30746
-member	unk_801613C1_t	unk_133	0x133	100	1	4	1	be	u8			access trace	122984
-member	unk_801613C1_t	unk_13F	0x13F	104	1	4	1	be	u8			access trace	122904
-member	unk_801613C1_t	unk_14B	0x14B	108	2	1	2	be	s16			access trace	30723
-member	unk_801613C1_t	unk_157	0x157	110	2	1	2	be	s16			access trace	29104
-member	unk_801613C1_t	unk_159	0x159	112	2	1	2	be	s16			access trace	29104
-member	unk_801613C1_t	unk_163	0x163	114	1	4	1	be	u8			access trace	116416
-member	unk_801613C1_t	unk_16F	0x16F	118	1	4	1	be	u8			access trace	116388
-member	unk_801613C1_t	unk_17B	0x17B	122	2	1	2	be	s16			access trace	28893
-member	unk_801613C1_t	unk_187	0x187	124	2	1	2	be	s16			access trace	28890
-member	unk_801613C1_t	unk_189	0x189	126	2	1	2	be	s16			access trace	28890
-member	unk_801613C1_t	unk_193	0x193	128	1	4	1	be	u8			access trace	115560
-member	unk_801613C1_t	unk_19F	0x19F	132	1	4	1	be	u8			access trace	107572
-member	unk_801613C1_t	unk_1AB	0x1AB	136	2	1	2	be	s16			access trace	26889
-member	unk_801613C1_t	unk_1B7	0x1B7	138	2	1	2	be	s16			access trace	26873
-member	unk_801613C1_t	unk_1B9	0x1B9	140	2	1	2	be	s16			access trace	26873
-member	unk_801613C1_t	unk_1C3	0x1C3	142	1	4	1	be	u8			access trace	107492
-member	unk_801613C1_t	unk_1CF	0x1CF	146	1	4	1	be	u8			access trace	107480
-member	unk_801613C1_t	unk_1DB	0x1DB	150	2	1	2	be	s16			access trace	20353
-member	unk_801613C1_t	unk_1E7	0x1E7	152	2	1	2	be	s16			access trace	20352
-member	unk_801613C1_t	unk_1E9	0x1E9	154	2	1	2	be	s16			access trace	20352
-member	unk_801613C1_t	unk_1F3	0x1F3	156	1	4	1	be	u8			access trace	81408
-member	unk_801613C1_t	unk_1FF	0x1FF	160	1	4	1	be	u8			access trace	81376
-member	unk_801613C1_t	unk_20B	0x20B	164	2	1	2	be	s16			access trace	20344
-member	unk_801613C1_t	unk_217	0x217	166	2	1	2	be	s16			access trace	20064
-member	unk_801613C1_t	unk_219	0x219	168	2	1	2	be	s16			access trace	20064
-member	unk_801613C1_t	unk_223	0x223	170	1	4	1	be	u8			access trace	80256
-member	unk_801613C1_t	unk_227	0x227	174	2	1	2	be	s16			access trace	20059
-member	unk_801613C1_t	unk_22B	0x22B	176	2	1	2	be	s16			access trace	20059
-member	unk_801613C1_t	unk_22F	0x22F	178	1	8	1	be	u8			access trace	160472
-member	unk_801613C1_t	unk_237	0x237	186	2	3	2	be	s16			access trace	60108
-member	unk_801613C1_t	unk_23F	0x23F	192	1	8	1	be	u8			access trace	160288
-member	unk_801613C1_t	unk_247	0x247	200	2	3	2	be	s16			access trace	60102
-member	unk_801613C1_t	unk_24F	0x24F	206	1	8	1	be	u8			access trace	160272
-member	unk_801613C1_t	unk_257	0x257	214	2	3	2	be	s16			access trace	56160
-member	unk_801613C1_t	unk_25F	0x25F	220	1	8	1	be	u8			access trace	149760
-member	unk_801613C1_t	unk_267	0x267	228	2	3	2	be	s16			access trace	56154
-member	unk_801613C1_t	unk_26F	0x26F	234	1	8	1	be	u8			access trace	149744
-member	unk_801613C1_t	unk_277	0x277	242	2	3	2	be	s16			access trace	56100
-member	unk_801613C1_t	unk_27F	0x27F	248	1	8	1	be	u8			access trace	149600
-member	unk_801613C1_t	unk_287	0x287	256	2	3	2	be	s16			access trace	56100
-member	unk_801613C1_t	unk_28F	0x28F	262	1	8	1	be	u8			access trace	149600
-member	unk_801613C1_t	unk_297	0x297	270	2	3	2	be	s16			access trace	53994
-member	unk_801613C1_t	unk_29F	0x29F	276	1	8	1	be	u8			access trace	143984
-member	unk_801613C1_t	unk_2A7	0x2A7	284	2	3	2	be	s16			access trace	53991
-member	unk_801613C1_t	unk_2AF	0x2AF	290	1	8	1	be	u8			access trace	143976
-member	unk_801613C1_t	unk_2B7	0x2B7	298	2	3	2	be	s16			access trace	53916
-member	unk_801613C1_t	unk_2BF	0x2BF	304	1	8	1	be	u8			access trace	143776
-member	unk_801613C1_t	unk_2C7	0x2C7	312	2	3	2	be	s16			access trace	53913
-member	unk_801613C1_t	unk_2CF	0x2CF	318	1	8	1	be	u8			access trace	143768
-member	unk_801613C1_t	unk_2D7	0x2D7	326	2	1	2	be	s16			access trace	17521
-member	unk_801613C1_t	unk_2DB	0x2DB	328	2	1	2	be	s16			access trace	17521
-member	unk_801613C1_t	unk_2DF	0x2DF	330	1	5	1	be	u8			access trace	87605
-member	unk_801613C1_t	unk_2FF	0x2FF	335	1	8	1	be	u8			access trace	139968
-member	unk_801613C1_t	unk_307	0x307	344	2	3	2	be	s16			access trace	52488
-member	unk_801613C1_t	unk_30F	0x30F	350	1	8	1	be	u8			access trace	139968
-member	unk_801613C1_t	unk_317	0x317	358	2	3	2	be	s16			access trace	51009
-member	unk_801613C1_t	unk_31F	0x31F	364	1	8	1	be	u8			access trace	136024
-member	unk_801613C1_t	unk_327	0x327	372	2	3	2	be	s16			access trace	51009
-member	unk_801613C1_t	unk_32F	0x32F	378	1	8	1	be	u8			access trace	136024
-member	unk_801613C1_t	unk_337	0x337	386	2	3	2	be	s16			access trace	50955
-member	unk_801613C1_t	unk_33F	0x33F	392	1	8	1	be	u8			access trace	135880
-member	unk_801613C1_t	unk_347	0x347	400	2	3	2	be	s16			access trace	50955
-member	unk_801613C1_t	unk_34F	0x34F	406	1	8	1	be	u8			access trace	135880
-member	unk_801613C1_t	unk_357	0x357	414	2	3	2	be	s16			access trace	49359
-member	unk_801613C1_t	unk_35F	0x35F	420	1	8	1	be	u8			access trace	131624
-member	unk_801613C1_t	unk_367	0x367	428	2	1	2	be	s16			access trace	16452
-member	unk_801613C1_t	unk_36B	0x36B	430	2	1	2	be	s16			access trace	16452
-member	unk_801613C1_t	unk_36F	0x36F	432	1	5	1	be	u8			access trace	82260
+member	unk_801615E8_t	unk_0	0x0	0	2	1	2	be	s16			access trace	20059
+member	unk_801615E8_t	unk_4	0x4	2	2	1	2	be	s16			access trace	20059
+member	unk_801615E8_t	unk_8	0x8	4	1	8	1	be	u8			access trace	160472
+member	unk_801615E8_t	unk_10	0x10	12	2	3	2	be	s16			access trace	60108
+member	unk_801615E8_t	unk_18	0x18	18	1	8	1	be	u8			access trace	160288
+member	unk_801615E8_t	unk_20	0x20	26	2	3	2	be	s16			access trace	60102
+member	unk_801615E8_t	unk_28	0x28	32	1	8	1	be	u8			access trace	160272
+member	unk_801615E8_t	unk_30	0x30	40	2	3	2	be	s16			access trace	56160
+member	unk_801615E8_t	unk_38	0x38	46	1	8	1	be	u8			access trace	149760
+member	unk_801615E8_t	unk_40	0x40	54	2	3	2	be	s16			access trace	56154
+member	unk_801615E8_t	unk_48	0x48	60	1	8	1	be	u8			access trace	149744
+member	unk_801615E8_t	unk_50	0x50	68	2	3	2	be	s16			access trace	56100
+member	unk_801615E8_t	unk_58	0x58	74	1	8	1	be	u8			access trace	149600
+member	unk_801615E8_t	unk_60	0x60	82	2	3	2	be	s16			access trace	56100
+member	unk_801615E8_t	unk_68	0x68	88	1	8	1	be	u8			access trace	149600
+member	unk_801615E8_t	unk_70	0x70	96	2	3	2	be	s16			access trace	53994
+member	unk_801615E8_t	unk_78	0x78	102	1	8	1	be	u8			access trace	143984
+member	unk_801615E8_t	unk_80	0x80	110	2	3	2	be	s16			access trace	53991
+member	unk_801615E8_t	unk_88	0x88	116	1	8	1	be	u8			access trace	143976
+member	unk_801615E8_t	unk_90	0x90	124	2	3	2	be	s16			access trace	53916
+member	unk_801615E8_t	unk_98	0x98	130	1	8	1	be	u8			access trace	143776
+member	unk_801615E8_t	unk_A0	0xA0	138	2	3	2	be	s16			access trace	53913
+member	unk_801615E8_t	unk_A8	0xA8	144	1	8	1	be	u8			access trace	143768
+member	unk_801615E8_t	unk_B0	0xB0	152	2	1	2	be	s16			access trace	17521
+member	unk_801615E8_t	unk_B4	0xB4	154	2	1	2	be	s16			access trace	17521
+member	unk_801615E8_t	unk_B8	0xB8	156	1	5	1	be	u8			access trace	87605
+member	unk_801615E8_t	unk_D8	0xD8	161	1	8	1	be	u8			access trace	139968
+member	unk_801615E8_t	unk_E0	0xE0	170	2	3	2	be	s16			access trace	52488
+member	unk_801615E8_t	unk_E8	0xE8	176	1	8	1	be	u8			access trace	139968
+member	unk_801615E8_t	unk_F0	0xF0	184	2	3	2	be	s16			access trace	51009
+member	unk_801615E8_t	unk_F8	0xF8	190	1	8	1	be	u8			access trace	136024
+member	unk_801615E8_t	unk_100	0x100	198	2	3	2	be	s16			access trace	51009
+member	unk_801615E8_t	unk_108	0x108	204	1	8	1	be	u8			access trace	136024
+member	unk_801615E8_t	unk_110	0x110	212	2	3	2	be	s16			access trace	50955
+member	unk_801615E8_t	unk_118	0x118	218	1	8	1	be	u8			access trace	135880
+member	unk_801615E8_t	unk_120	0x120	226	2	3	2	be	s16			access trace	50955
+member	unk_801615E8_t	unk_128	0x128	232	1	8	1	be	u8			access trace	135880
+member	unk_801615E8_t	unk_130	0x130	240	2	3	2	be	s16			access trace	49359
+member	unk_801615E8_t	unk_138	0x138	246	1	8	1	be	u8			access trace	131624
+member	unk_801615E8_t	unk_140	0x140	254	2	1	2	be	s16			access trace	16452
+member	unk_801615E8_t	unk_144	0x144	256	2	1	2	be	s16			access trace	16452
+member	unk_801615E8_t	unk_148	0x148	258	1	5	1	be	u8			access trace	82260
 member	unk_801617A0_t	unk_0	0x0	0	1	8	1	be	u8			access trace	122160
 member	unk_801617A0_t	unk_8	0x8	8	2	3	2	be	s16			access trace	45810
 member	unk_801617A0_t	unk_10	0x10	14	1	8	1	be	u8			access trace	122160

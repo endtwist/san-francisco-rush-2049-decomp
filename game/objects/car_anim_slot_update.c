@@ -1,76 +1,80 @@
 /*
  * car_anim_slot_update — per-frame visibility and scale of a car part model.
  *
- * With mode 0 the part's scene node is hidden and the record cleared. Otherwise
- * the record (player at +8, flags bit 1 selects the side) looks up the car's
- * side state; when its flag 16 is set the node is shown, its matrix reset to
- * the identity, and its scale (+16 of the pose) set from the car pose value
- * times 8 (or -8 on the other side), at least 2.0. Otherwise the node is
- * hidden. Visibility is then set from the car flags (16 off, disabled byte)
- * and, when it applies, the part's quality detail and the top bit of the scene
- * flags are set or cleared according to the view flag.
+ * With mode 0 the part's scene node is hidden and the record cleared. Otherwise the record (the car in its index, flags bit 0 selects the
+ * side) looks up the car's side record; when its flag 16 is set the node is shown, its matrix reset to the identity, and its scale (the
+ * middle diagonal element) set from the car's pose value (the stick x of its input record) times 8 (or -8 on the other side), at least
+ * 2.0. Otherwise the node is hidden. Visibility is then set from the car flags (16 off, hidden byte) and, when it applies, the part's
+ * quality detail and the top bit of the scene flags are set or cleared according to the view flag (car flag 8 or the invisible-car cheat).
+ *
+ * Native: the record is a CarSlot of the car (handle = scene node, index = car, cb = the callback word, flags), the side records are
+ * slots 16 and 17 of the car's slot table, the pose a PlayerRec and the matrix an Xform. The nodes are shown and hidden through the
+ * registry calls; the identity is copied by mat3_copy from c_identity.
  *
  * ROM: 0x80091874 (636 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "render/car_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_car_anim_slot_update(u32 record, s16 mode);
+#undef car_anim_slot_update /* rom_calls.h: the registry call macro of this function */
 
-/* car_anim_slot_update @ 0x80091874 */
-void pp_car_anim_slot_update(u32 record, s16 mode)
+void car_anim_slot_update(CarSlot *record, s16 mode);
+
+void car_anim_slot_update(CarSlot *record, s16 mode)
 {
-    {
-        u32 player;
-        u32 pose;
-        s32 side;
-        s32 view;
-        s32 enabled;
-        f32 scale;
-        if (mode == 0)
-            {
-                if (LDR(CarData_704, record, model) >= 0)
-                    scene_node_hide(LDR(CarData_704, record, model), 1, 15);
-                pp_st_u32(record + 20 /*ModelObj.active*/, 0);
-                STR(CarData_704, record, model, -1);
-                return;
-            }
-        player = 0x80152818u + (u32)LDR(CarData_704, record, player) * 952u;
-        side = (pp_ld_u32(record + 12 /*ModelObj.flags*/) & 1) ? 1 : 0;
-        if (pp_ld_u32(player + 668 /*Player952.side*/ + (u32)side * 24u + 0 /*Side24.flags*/) & 16)
-            {
-                scene_node_show(LDR(CarData_704, record, model), 0, 15);
-                pose = LD(models, LDR(CarData_704, record, model), obj);
-                mat3_copy(0x8011418Cu, pose);
-                if (side)
-                    scale = pp_ld_f32(pp_ld_u32(player + 896 /*Player952.pose*/) + 0 /*Pose.values*/ + 4 * 4u) * 8.0f;
-                else
-                    scale = pp_ld_f32(pp_ld_u32(player + 896 /*Player952.pose*/) + 0 /*Pose.values*/ + 4 * 4u) * -8.0f;
-                if (scale < 2.0f)
-                    scale = 2.0f;
-                pp_st_f32(pose + 0 /*Pose.values*/ + 4 * 4u, scale);
-            }
+    CarData *player;
+    CarSlot *side_slot;
+    Xform *pose;
+    s32 car;
+    s32 side;
+    s32 view;
+    s32 enabled;
+    f32 scale;
+
+    if (mode == 0) {
+        if (record->handle >= 0)
+            scene_node_hide(record->handle, 1, 15);
+        record->cb = 0;
+        record->handle = -1;
+        return;
+    }
+    car = (s32)nat_idx(record->index, 6);
+    player = &game_car[car];
+    side = (record->flags & 1) ? 1 : 0;
+    side_slot = &car_slot_table(car)[16 + side];
+    if (side_slot->flags & 16) {
+        scene_node_show(record->handle, 0, 15);
+        pose = (Xform *)nat_map_host(models[nat_idx(record->handle, 600)].obj);      /* the node's transform: an Xform of the pool */
+        mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(pose));
+        if (side)
+            scale = player->pl_input->sx * 8.0f;
         else
-            scene_node_hide(LDR(CarData_704, record, model), 1, 15);
-        view = pp_ld_s8(0x80140418u) != 0 || (pp_ld_u32(player + 232 /*Player952.flags*/) & 8) != 0;
-        enabled = (pp_ld_u32(player + 232 /*Player952.flags*/) & 16) == 0 && pp_ld_s8(player + 863 /*Player952.disabled*/) == 0;
-        if (visual_show_set(enabled, record))
-            {
-                visual_part_show_set(record, pp_ld_s8(player + 861 /*Player952.quality*/) >= 2, (s32)pp_ld_s8(player + 860 /*Player952.shift*/));
-                if (view)
-                    ({ u32 _t1 = 0x8012E700u + (u32)LDR(CarData_704, record, model) * 68u + 0 /*Model68.flags*/; pp_st_u32(_t1, pp_ld_u32(_t1) ^ 2147483648u); });
-                else
-                    ({ u32 _t2 = 0x8012E700u + (u32)LDR(CarData_704, record, model) * 68u + 0 /*Model68.flags*/; pp_st_u32(_t2, pp_ld_u32(_t2) & 2147483647u); });
-            }
+            scale = player->pl_input->sx * -8.0f;
+        if (scale < 2.0f)
+            scale = 2.0f;
+        pose->m[4] = scale;
+    } else {
+        scene_node_hide(record->handle, 1, 15);
+    }
+    view = unk_801403DC.unk_3C != 0 || (player->flags_E8 & 8) != 0;
+    enabled = (player->flags_E8 & 16) == 0 && player->hidden == 0;
+    if (visual_show_set(enabled, nat_map_n64(record))) {
+        visual_part_show_set(nat_map_n64(record), player->render_state >= 2, (s32)player->slot_35C);
+        if (view)
+            models[nat_idx(record->handle, 600)].flags ^= 2147483648u;
+        else
+            models[nat_idx(record->handle, 600)].flags &= 2147483647u;
     }
 }
 
 PPRet pp_thunk_car_anim_slot_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_anim_slot_update(a[0].v.i, (s16)a[1].v.i);
+    car_anim_slot_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_anim_slot_update = { "car_anim_slot_update", 0x80091874u, "ii", 'v', 32, pp_thunk_car_anim_slot_update, 'g' };

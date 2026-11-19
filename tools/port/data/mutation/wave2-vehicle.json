@@ -145,25 +145,32 @@
   "src_sha": "4a88a73dcbc08a85bce0d1f3363add971e72adbb1966181aa46cd6dca6ab1464"
  },
  "car_explosion_particles_update": {
-  "code_lines": 129,
+  "cases": 1059,
+  "cases_left_out": 12,
+  "code_lines": 94,
   "equivalent": 0,
-  "executed_lines": 124,
-  "killed": 7,
+  "executed_lines": 82,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 87: killed",
-   "' + ' -> ' - ' line 84: killed",
-   "' < ' -> ' <= ' line 25: killed",
-   "' + ' -> ' - ' line 78: killed",
-   "' + ' -> ' - ' line 37: SURVIVED",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 75: killed",
+   "' - ' -> ' + ' line 77: killed",
+   "' < ' -> ' <= ' line 134: SURVIVED",
+   "' - ' -> ' + ' line 54: killed",
+   "' - ' -> ' + ' line 128: killed",
+   "' + ' -> ' - ' line 127: killed",
+   "' - ' -> ' + ' line 74: killed",
+   "' - ' -> ' + ' line 135: killed",
+   "' * ' -> ' + ' line 82: killed",
+   "' + ' -> ' - ' line 130: killed",
    "' + ' -> ' - ' line 122: killed",
-   "' * ' -> ' + ' line 77: killed"
+   "' == ' -> ' != ' line 67: killed",
+   "' == ' -> ' != ' line 100: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 527,
-  "sites_total": 527,
+  "mutants": 12,
+  "sites_executed": 43,
+  "sites_total": 46,
   "src": "game/objects/car_explosion_particles_update.c",
-  "src_sha": "3c84db97ce2bfea505867bb6a4ec3895893a005bde900ed55f6de60436ce8853"
+  "src_sha": "e996d4cb922c4d2136555b0ddffe391096aedd7224acaaeabe853d828e3076c4",
+  "via": "native-diffcheck"
  },
  "car_orient_on_path": {
   "code_lines": 123,
@@ -389,25 +396,27 @@
   "src_sha": "c077ea3210afcbc29d93667aedbe2a8ae92f6175f2d94abaa3757f38c4ea2fb5"
  },
  "frame_task_submit": {
-  "code_lines": 49,
-  "equivalent": 3,
-  "executed_lines": 49,
-  "killed": 5,
+  "cases": 868,
+  "code_lines": 43,
+  "equivalent": 0,
+  "executed_lines": 43,
+  "killed": 8,
   "log": [
-   "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 54: killed",
-   "' + ' -> ' - ' line 48: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 59: killed",
-   "' + ' -> ' - ' line 50: EQUIVALENT (identical object)",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 56: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 38: killed"
+   "' - ' -> ' + ' line 79: killed",
+   "' - ' -> ' + ' line 82: killed",
+   "' == ' -> ' != ' line 86: killed",
+   "' + ' -> ' - ' line 99: killed",
+   "' + ' -> ' - ' line 102: killed",
+   "' + ' -> ' - ' line 77: killed",
+   "' * ' -> ' + ' line 79: killed",
+   "' + 1)' -> ' + 5)' line 102: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 155,
-  "sites_total": 155,
+  "mutants": 8,
+  "sites_executed": 8,
+  "sites_total": 8,
   "src": "game/track/frame_task_submit.c",
-  "src_sha": "e37aba54546284ad6460417e97b5da7df6879f6c8aff96096649f7bcf684e42f"
+  "src_sha": "507fd8289e0b3ddad378cbe9953e5c42fb02548958705d4492060e519f5e76b2",
+  "via": "native-diffcheck"
  },
  "gate_path_lengths_compute": {
   "code_lines": 150,
@@ -805,25 +814,31 @@
   "src_sha": "ebe3d7be6422584cfddd51c7802dfe868947525e52b99727a20026d9335a30bc"
  },
  "trk_poly_test": {
-  "code_lines": 103,
-  "equivalent": 2,
-  "executed_lines": 103,
-  "killed": 5,
+  "cases": 111,
+  "code_lines": 73,
+  "equivalent": 3,
+  "executed_lines": 57,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 42: SURVIVED",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 105: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 71: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 44: killed",
-   "' + ' -> ' - ' line 96: killed"
+   "' + ' -> ' - ' line 98: EQUIVALENT (identical object)",
+   "' - ' -> ' + ' line 59: killed",
+   "' < ' -> ' <= ' line 95: killed",
+   "' - ' -> ' + ' line 58: killed",
+   "' + ' -> ' - ' line 96: EQUIVALENT (identical object)",
+   "' + ' -> ' - ' line 78: killed",
+   "' - ' -> ' + ' line 93: killed",
+   "' + ' -> ' - ' line 61: EQUIVALENT (identical object)",
+   "' != ' -> ' == ' line 106: killed",
+   "' + ' -> ' - ' line 70: killed",
+   "' < ' -> ' <= ' line 77: killed",
+   "' + ' -> ' - ' line 69: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 469,
-  "sites_total": 469,
+  "mutants": 9,
+  "sites_executed": 47,
+  "sites_total": 56,
   "src": "game/track/trk_poly_test.c",
-  "src_sha": "afc854dc60cb3f34cf541a41d6492dbdcca81c7477b07e7984f62583db14e11b"
+  "src_sha": "1f140b7f249159ba7ab82746cc95cad96fc26394695c0a119523fb0227431351",
+  "via": "native-diffcheck"
  },
  "update_model": {
   "code_lines": 177,

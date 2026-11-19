@@ -1,77 +1,80 @@
 /*
  * frame_event_dispatch — handles one scheduler event message.
  *
- * Receives a message from the queue at 0x8002ECF8 and switches on its type.
- * Type 4 (reset) runs snd_pre_nmi, apply_display_mode, blanks the video
- * output, clears 0x801525F0 and 0x8011EAE0, runs rumble_init_all and then
- * loops forever. Type 1 (retrace) checks that the current and next frame
- * buffers are the same and that the three pending flags (0x80035470 to
- * 0x80035472) are clear; if so it runs gfx_frame_begin, marks the frame
- * current, posts to the queue at 0x8002ECC0 and counts at 0x80151AE0. Type 2750
- * clears the render flag, runs frame_task_submit, toggles the byte at
- * 0x8015F72D and increments 0x80114730. Type 2 toggles the word at 0x801161CC
- * and decrements 0x80114730.
+ * Receives a message from the queue at 0x8002ECF8 and switches on its type. Type 4 (reset) runs snd_pre_nmi, apply_display_mode, blanks
+ * the video output, clears running and pak.active, runs rumble_init_all and then loops forever. Type 1 (retrace) checks that the current
+ * and next frame buffers are the same and that the three pending flags (unk_80035471, unk_80035470, gGameStateFlag) are clear; if so it
+ * runs gfx_frame_begin, marks the frame current, posts to the queue at 0x8002ECC0 and counts in unk_80151AE0. Type 2750 clears the render
+ * flag (gGameStateFlag), runs frame_task_submit, toggles frameidx and increments frame_events_pending. Type 2 toggles bit 0 of
+ * arr_80116198[6].unk_4 and decrements frame_events_pending.
+ *
+ * Native: the receive still goes through the registry (osRecvMesg writes the message pointer into a word of the caller's frame, which
+ * is read back; the message is the scheduler's record, of which only the s16 type is read); the flags are the typed globals.
  *
  * ROM: 0x800EE5DC (464 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_args.h"
+#include "native/nat_track_b5.h"
 #include "rom_calls.h"
 
-void pp_frame_event_dispatch(void);
+#undef frame_event_dispatch /* rom_calls.h: the registry call macro of this function */
 
-/* frame_event_dispatch @ 0x800EE5DC */
-void pp_frame_event_dispatch(void)
+#define EVENT_QUEUE 0x8002ECF8u           /* gRetraceMesgQueue: the scheduler's messages */
+#define FRAME_DONE_QUEUE 0x8002ECC0u      /* gEventMesgQueue */
+#define SYNC_MAGIC 0x80142D90u            /* gSyncMagic: the message posted when a frame can start */
+
+void frame_event_dispatch(void);
+
+void frame_event_dispatch(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        pp_st_u32(_fp + 0, 0);
-        u32 framebuffer;
-        u32 pending = 0x80035471u;
-        u32 current = 0x80035470u;
-        u32 render = 0x80035472u;
-        rom_osRecvMesg(0x8002ECF8u, _fp + 0, 1);
-        switch ((s32)pp_ld_s16(pp_ld_u32(_fp + 0) + 0 /*EventMessage.type*/))
-            {
-                case 4:
-                    snd_pre_nmi();
-                apply_display_mode();
-                osViBlack(1);
-                ST(g_running, 0);
-                rumble_init_all();
-                ST(st_pak.active, 0);
-                for (; ; )
-                    {
-                    }
-                case 1:
-                    framebuffer = osViGetCurrentFramebuffer();
-                if (osViGetNextFramebuffer() == framebuffer && !pp_ld_s8(pending) && !pp_ld_s8(current) && !pp_ld_s8(render) && pp_ld_u32(0x8002E8E8u + 636 /*FrameOwnerView.framebuffer*/) != pp_ld_u32(0x8002EB98u) && LD(frame_events_pending) < 2)
-                    {
-                        pp_st_s32(0x80151AE0u, 0);
-                        gfx_frame_begin();
-                        pp_st_s8(current, 1);
-                        rom_osSendMesg(0x8002ECC0u, 0x80142D90u, 1);
-                    }
-                pp_st_s32(0x80151AE0u, pp_ld_s32(0x80151AE0u) + 1);
-                break;
-                case 2750:
-                    pp_st_s8(render, 0);
-                frame_task_submit();
-                ST(frameidx, (s8)(LD(frameidx) ^ 1));
-                ST(frame_events_pending, LD(frame_events_pending) + 1);
-                break;
-                case 2:
-                    pp_st_s32(0x801161CCu, pp_ld_s32(0x801161CCu) ^ 1);
-                ST(frame_events_pending, LD(frame_events_pending) - 1);
-                break;
-            }
+    u32 fp = nt_frame_base(8);            /* where the original kept the received message pointer */
+    u32 msg;
+    u32 framebuffer;
+
+    nat_st_u32(fp + 0, 0);
+    rom_osRecvMesg(EVENT_QUEUE, fp + 0, 1);
+    msg = nat_ld_u32(fp + 0);
+    switch ((s32)(s16)(nat_peek_u32(msg) >> 16)) {          /* EventMessage.type: the halfword at +0 */
+    case 4:
+        snd_pre_nmi();
+        apply_display_mode();
+        osViBlack(1);
+        running = 0;
+        rumble_init_all();
+        pak.active = 0;
+        for (;;) {
+        }
+    case 1:
+        framebuffer = osViGetCurrentFramebuffer();
+        if (osViGetNextFramebuffer() == framebuffer && !unk_80035471.unk_0_0_ && !unk_80035470.unk_0_0 && !gGameStateFlag
+            && tick != ticks_02EB98 && frame_events_pending < 2) {
+            unk_80151AE0 = 0;
+            gfx_frame_begin();
+            unk_80035470.unk_0_0 = 1;
+            rom_osSendMesg(FRAME_DONE_QUEUE, SYNC_MAGIC, 1);
+        }
+        unk_80151AE0 = unk_80151AE0 + 1;
+        break;
+    case 2750:
+        gGameStateFlag = 0;
+        frame_task_submit();
+        frameidx = (s8)(frameidx ^ 1);
+        frame_events_pending = frame_events_pending + 1;
+        break;
+    case 2:
+        arr_80116198[6].unk_4 = arr_80116198[6].unk_4 ^ 1;
+        frame_events_pending = frame_events_pending - 1;
+        break;
     }
 }
 
 PPRet pp_thunk_frame_event_dispatch(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_frame_event_dispatch();
+    frame_event_dispatch();
     return r;
 }
 const PPPortInfo pp_info_frame_event_dispatch = { "frame_event_dispatch", 0x800EE5DCu, "", 'v', 32, pp_thunk_frame_event_dispatch, 'g' };

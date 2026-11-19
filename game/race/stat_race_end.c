@@ -1,133 +1,128 @@
 /*
- * stat_race_end — end-of-race release of a race entry's memory.
+ * stat_race_end — end-of-race release of a car's model buffer.
  *
- * Frees the heap block held by the race entry, with the ROM's poison write and its
- * merge with the neighbouring free blocks, under the lock at 0x80152770. The find
- * and free steps are the ROM's heap routines, ported as C helpers.
+ * Frees the heap block that the car model slot `index` points at (the slot's data
+ * buffer, car_model_slots[index], the table starting at index -3), with the ROM's
+ * poison fill and its merge with the neighbouring free blocks, under the lock at
+ * 0x80152770. The find and free steps are the ROM's heap routines (the same body
+ * as heap_free.c, which is not called: the ROM runs its own copy, and the poison fill
+ * stays a call to heap_poison), on the native Heap and Block records.
+ *
+ * Native: the buffer address is the slot's typed data pointer. The slot's pointer is
+ * not cleared (the ROM did not clear it either: it only passes the address on).
  *
  * ROM: 0x800FE4AC (116 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
 #include "rom_calls.h"
 
-static u32 pp_heap_find(u32 arg0);
-static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
-static void pp_heap_free(u32 address, s32 tag);
-void pp_stat_race_end(s32 index);
+#undef stat_race_end /* rom_calls.h: the registry call macro of this function */
 
-static
-u32 pp_heap_find(u32 arg0)
+void stat_race_end(s32 index);
+
+/* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds addr */
+static Heap *heap_find_in(u32 addr)
 {
-    {
-        s32 var_v0;
-        s32 var_v1;
-        var_v0 = pp_ld_s32(0x801527C8u);
-        var_v1 = 0;
-        if (var_v0 != 0)
-            {
-                do
-                    {
-                        if (arg0 >= pp_ld_u32((u32)var_v0 + 8 * 1u) && arg0 < pp_ld_u32((u32)var_v0 + 16 * 1u))
-                            {
-                                var_v1 = var_v0;
-                            }
-                        var_v0 = pp_ld_s32((u32)var_v0 + 4 * 1u);
-                    }
-                while (var_v0 != 0);
-            }
-        return (u32)var_v1;
+    Heap *found = NULL;
+    Heap *h;
+
+    for (h = nat_heap_default(); h != NULL; h = h->next)
+        if (addr >= nat_obj_n64(h->first) && addr < h->end)
+            found = h;
+    return found;
+}
+
+/* heap_block_find @ 0x80095EF4: the block of `heap` with the given tag whose payload holds addr (an address inside a handle
+ * table's slot array is a handle: the payload address is the word in the slot) */
+static Block *block_find(Heap *heap, u32 addr, s32 tag)
+{
+    u32 count = (u32)heap->tbl_count;
+    u32 slots = heap->tbl_slots ? nat_map_n64(heap->tbl_slots) : 0;
+    u32 next = heap->tbl_next ? nat_map_n64(heap->tbl_next) : 0;
+    Block *b;
+
+    for (;;) {
+        if (slots == 0)
+            break;
+        if (addr >= slots && addr < slots + count * 4u) {
+            addr = nat_peek_u32(addr);
+            break;
+        }
+        if (next == 0)
+            break;
+        count = nat_peek_u32(next);
+        slots = nat_peek_u32(next + 4);
+        next = nat_peek_u32(next + 8);
+    }
+    for (b = heap->first; b != NULL; b = b->next) {
+        if (tag == b->tag && addr >= nat_obj_n64(b) && (b->next == NULL || addr < nat_obj_n64(b->next)))
+            break;
+    }
+    return b;
+}
+
+/* heap_free @ 0x80095FD8 (the private copy of this file): free the block of the tag that holds `address`, merging free neighbours */
+static void heap_free_block(u32 address, s32 tag)
+{
+    Heap *heap = heap_find_in(address);
+    Block *block = block_find(heap, address, tag);
+    Block *next;
+    Block *prev;
+
+    heap_poison(nat_obj_n64(block) + 32, block->size);
+    if (block->owner != NULL)
+        nat_poke_u32(nat_map_n64(block->owner), 0);     /* the handle slot that held the payload address */
+    next = block->next;
+    if (next != NULL && !next->used) {
+        block->next = next->next;
+        if (block->next != NULL)
+            block->next->prev = block;
+        else
+            heap->last = block;
+        block->size += next->size + 32;
+        {
+            u32 header = nat_obj_n64(next);
+            nat_obj_free(next);           /* the header is no object any more: the poison below is bytes of the image */
+            heap_poison(header, 32);
+        }
+    }
+    prev = block->prev;
+    block->owner = NULL;
+    block->used = 0;
+    block->tag = 0;
+    block->lock = 0;
+    if (prev != NULL && !prev->used) {
+        prev->next = block->next;
+        if (prev->next != NULL)
+            prev->next->prev = prev;
+        else
+            heap->last = prev;
+        prev->size += block->size + 32;
+        {
+            u32 header = nat_obj_n64(block);
+            nat_obj_free(block);
+            heap_poison(header, 32);
+        }
     }
 }
 
-static
-u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
+void stat_race_end(s32 index)
 {
-    {
-        u32 p;
-        u32 b;
-        p = heap + 24 /*Heap.pool*/;
-        while (1)
-            {
-                if (p == 0 || pp_ld_u32(p + 4 /*Pool.base*/) == 0)
-                    break;
-                if (addr >= pp_ld_u32(p + 4 /*Pool.base*/) && addr < pp_ld_u32(p + 4 /*Pool.base*/) + (u32)pp_ld_s32(p + 0 /*Pool.count*/) * 4u)
-                    {
-                        addr = pp_ld_u32(addr);
-                        break;
-                    }
-                p = pp_ld_u32(p + 8 /*Pool.next*/);
-            }
-        b = pp_ld_u32(heap + 8 /*Heap.blocks*/);
-        while (b != 0)
-            {
-                if (tag != pp_ld_s8(b + 21 /*Block.tag*/) || addr < b || (pp_ld_u32(b + 4 /*Block.next*/) != 0 && addr >= pp_ld_u32(b + 4 /*Block.next*/)))
-                    {
-                        b = pp_ld_u32(b + 4 /*Block.next*/);
-                    }
-                else
-                    break;
-            }
-        return b;
-    }
-}
+    u32 address = nat_map_n64(car_model_slots[nat_idx(index + 3, 32)].data);
 
-static
-void pp_heap_free(u32 address, s32 tag)
-{
-    {
-        u32 heap;
-        u32 block;
-        u32 next;
-        u32 prev;
-        heap = pp_heap_find(address);
-        block = pp_heap_block_find(heap, address, tag);
-        heap_poison(block + 32 * 1u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u));
-        if (pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u))
-            pp_st_u32(pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u), 0);
-        next = pp_ld_u32(block + 4 /*Block.next*/);
-        if (next && pp_ld_s8(next + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(block + 4 /*Block.next*/, pp_ld_u32(next + 4 /*Block.next*/));
-                if (pp_ld_u32(block + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(block + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, block);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, block);
-                pp_st_u32(block + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(next + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(next, 32);
-            }
-        prev = pp_ld_u32(block + 8 /*Block.pad8*/ + 0 * 4u);
-        pp_st_u32(block + 8 /*Block.pad8*/ + 2 * 4u, 0);
-        pp_st_s8(block + 20 /*Block.pad14*/, 0);
-        pp_st_s8(block + 21 /*Block.tag*/, 0);
-        pp_st_u8(block + 22 /*Block.counter*/, 0);
-        if (prev && pp_ld_s8(prev + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(prev + 4 /*Block.next*/, pp_ld_u32(block + 4 /*Block.next*/));
-                if (pp_ld_u32(prev + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(prev + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, prev);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, prev);
-                pp_st_u32(prev + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(prev + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(block, 32);
-            }
-    }
-}
-
-void pp_stat_race_end(s32 index)
-{
-    {
-        u32 entry = 0x8013FEF4u + (u32)index * 24u;
-        u32 address = pp_ld_u32(entry + 0 /*RaceEntry.allocation*/);
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        pp_heap_free(address, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
-    }
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    heap_free_block(address, 0);
+    rom_osSendMesg(0x80152770u, 0, 0);
 }
 
 PPRet pp_thunk_stat_race_end(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stat_race_end((s32)a[0].v.i);
+    stat_race_end((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_stat_race_end = { "stat_race_end", 0x800FE4ACu, "i", 'v', 32, pp_thunk_stat_race_end, 'g' };
