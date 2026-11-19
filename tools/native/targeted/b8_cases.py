@@ -58,7 +58,11 @@ def header(addr, retk, sp=0x8081A600):
     return {'addr': addr, 'seq': 0, 'sp': sp, 'retk': retk, 'sym': b''}
 
 
-def call(addr, retk, args, img, seq, kinds=None):
+def call(addr, retk, args, img, seq, kinds=None, spare=False):
+    # spare: one more integer argument (0) that the function ignores. It is a candidate of the perturbation's +-1 walk, whose
+    # first variants then are the seed's own state with only that argument changed: the reference computes the expectation, so the
+    # seed's exact values (a stick on a dead-zone bound, say) become cases, which no random change of an entry word would reach.
+    args = list(args) + ([0] if spare else [])
     t = header(addr, retk)
     c = D.case(t, [0] * len(args), img.words(), [], seq)
     c['args'] = [((kinds[i] if kinds else D.KIND_I), a & 0xFFFFFFFF) for i, a in enumerate(args)]
@@ -129,11 +133,15 @@ def steer_cases():
         dict(steer_kind=19, stick_x=0.7, mirror=(0, 1, 0)),
         dict(steer_kind=21, stick_x=-0.8, mirror=(0, 0, 1), steer=-0.4),
         dict(steer_kind=25, stick_x=0.9, over=1),
+        dict(steer_kind=25, stick_x=0.0, steer=0.03),       # the change from the last steer lands on the lower step bound
+        dict(steer_kind=25, stick_x=0.0, steer=-0.03),      # ... and on the upper one
+        dict(steer_kind=25, stick_x=-0.12),                 # the stick on the dead-zone bounds
+        dict(steer_kind=25, stick_x=0.12),
     ]
     for i, s in enumerate(scenes):
         im = Img()
         pad_scene(im, gas=0x8000, brake=0x4000, rev=0x2000, buttons=0, stick_y=0.0, **s)
-        out.append(call(0x800E627C, RET_V, [CAR, PLAYER], im, 2000 + i))
+        out.append(call(0x800E627C, RET_V, [CAR, PLAYER], im, 2000 + i, spare=True))
     return out
 
 
@@ -153,7 +161,7 @@ def pedal_cases():
         im = Img()
         s = dict(s)
         pad_scene(im, steer_kind=25, rev=s.pop('rev', 0x2000), stick_x=0.0, **s)
-        out.append(call(0x800E6460, RET_V, [CAR, PLAYER], im, 3000 + i))
+        out.append(call(0x800E6460, RET_V, [CAR, PLAYER], im, 3000 + i, spare=True))
     return out
 
 
@@ -221,6 +229,82 @@ def pad_init_cases():
     return out
 
 
+# ---- the comparisons of the float functions sit on exact values (an angle of +-0.0001, an input equal to a bound) that the
+# recorded calls and the +-1 walk of the integer arguments never reach: a float argument is not walked. Each scenario here is a
+# copy of a recorded call whose argument `at` is the value +1 (as an integer) and whose float arguments are set to the scenario's,
+# written with the integer kind, so the perturbation's +-1 walk makes the exact value (and its neighbours) a variant; the reference
+# computes the expectation. Needs the recorded calls of the function (a template) in CASES_DIR.
+def f32bits(x):
+    return struct.unpack('>I', struct.pack('>f', x))[0]
+
+
+def template(cases_dir, addr):
+    import glob
+    for f in sorted(glob.glob(os.path.join(cases_dir, '*', '%08X.dcc' % addr))):
+        if os.path.basename(os.path.dirname(f)) in ('perturbed', 'b8seed'):
+            continue
+        cs = D.read(f)
+        # a call that made no callee calls: a variant that makes calls the recording lacks is dropped, so an angle exactly on
+        # the bound (no sin/cos call) only survives from a template without them
+        cs = [c for c in cs if not c['kids']] or cs
+        if cs:
+            return cs[0]
+    return None
+
+
+def float_cases(cases_dir):
+    out = {}
+    angle = {0x80090F44: 1e-4, 0x80090E9C: 1e-4, 0x8009EA68: 1e-4, 0x800B5898: 1e-3, 0x800B5940: 1e-3}
+    scen = {}
+    for a, b in angle.items():
+        scen[a] = [([f32bits(v) + 1], 0) for v in (b, -b)]
+    # asin_acos_kernel(x, flag): x = 0, 0.5, 2.3e-10, 1.0 and their negatives, flag 0 and 1
+    scen[0x8009C3F8] = [([f32bits(x) + 1, fl], 0) for x in (0.0, 0.5, 2.3e-10, 1.0, -0.5, -2.3e-10) for fl in (0, 1)]
+    # map_range_clamped(in1, in2, input, out1, out2)
+    mr = []
+    for in1, in2, x in ((0.0, 10.0, 0.0), (0.0, 10.0, 10.0), (10.0, 0.0, 0.0), (10.0, 0.0, 10.0), (5.0, 5.0, 5.0), (5.0, 5.0005, 5.0)):
+        mr.append(([f32bits(in1), f32bits(in2), f32bits(x) + 1, f32bits(100.0), f32bits(200.0)], 0))
+    scen[0x800F92C8] = mr
+    # blit_slot_crop_set(slot, a1, a2, a3, a4): every bound at 1, so the walk makes each one 0, the edge of the `< 0` default
+    scen[0x80094E00] = [([None, 1, 1, 1, 1], 0), ([None, 1, 1, 1, 1], 0)]
+    for addr, lst in scen.items():
+        t = template(cases_dir, addr)
+        if t is None:
+            print('%08X: no recorded call to copy, skipped' % addr)
+            continue
+        cs = []
+        for i, (vals, _) in enumerate(lst):
+            c = dict(t)
+            if addr in angle:
+                c['kids'] = []          # an angle on the bound takes the path that makes no sin/cos call
+            c['seq'] = 7000 + i
+            c['args'] = [(D.KIND_I, vals[k] if k < len(vals) and vals[k] is not None else t['args'][k][1]) for k in range(len(t['args']))]
+            cs.append(c)
+        out[addr] = cs
+    return out
+
+
+# ---- race_hud_release: the loop over the players (count s16 at 0x80151AD0) with the table entries 0 and 1 of 0x80154350 non-zero;
+# a copy of a recorded call (its callee calls are the same for every count: the node ids are -1, so nothing is freed), with a
+# spare integer argument (see call())
+def race_hud_cases(cases_dir):
+    t = template(cases_dir, 0x800D58CC)
+    if t is None:
+        print('800D58CC: no recorded call to copy, skipped')
+        return {}
+    cs = []
+    for i, n in enumerate((0, 1, 2, 3)):
+        c = dict(t)
+        c['seq'] = 8000 + i
+        c['args'] = [(D.KIND_I, 0)]
+        w = {a: [a, e, x] for a, e, x in t['w']}
+        for a, v in ((0x151AD0, n << 16), (0x154350, 7), (0x154354, 9)):
+            w[a] = [a, v, v]
+        c['w'] = list(w.values())
+        cs.append(c)
+    return {0x800D58CC: cs}
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -235,6 +319,8 @@ def main():
         0x800D8078: ctrl_cases(),
         0x800E7710: pad_init_cases(),
     }
+    table.update(float_cases(sys.argv[1]))
+    table.update(race_hud_cases(sys.argv[1]))
     for addr, cases in table.items():
         D.write(os.path.join(d, '%08X.dcc' % addr), cases)
         print('%08X: %d seeds' % (addr, len(cases)))

@@ -130,7 +130,7 @@ void car_impact_feedback(Car *m, ImpactPlayer *s)
         s->hit_time = 0.0f;
     }
     for (k = 0; k < 4; k++) {
-        if (pt[k].flag != 0 && strongest < pt[k].force) {
+        if (pt[NAT_IDX(k, 4)].flag != 0 && strongest < pt[k].force) {
             strongest = pt[k].force;
         }
     }
@@ -145,7 +145,7 @@ void car_impact_feedback(Car *m, ImpactPlayer *s)
     pan_scale = unk_8012432C;
     volume = (clamped * 0.00390625f) * pan_scale;
     for (k = 0; k < 4; k++) {
-        if (pt[k].flag != 0) {
+        if (pt[NAT_IDX(k, 4)].flag != 0) {
             if (strongest * 0.5f < pt[k].force) {
                 dir = (s16)(dir | (1 << k));
             }

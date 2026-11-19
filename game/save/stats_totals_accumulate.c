@@ -21,6 +21,7 @@
  * thunk builds them from the image and writes the changed bytes back; the caller passes the real records once the model has them).
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
 #include "native/nat.h"
 #include "save/records_rows.h"
 
@@ -43,7 +44,7 @@ void stats_totals_accumulate(const StatsObject *object, StatsTables *totals)
     for (i = 0; i < 12; i++) {
         totals->a[i].total = totals->a[i].total + s->a[i].total;
         for (k = 0; k < 9; k++)
-            totals->a[i].count[k] = (u16)(totals->a[i].count[k] + s->a[i].count[k]);
+            totals->a[i].count[NAT_IDX(k, 9)] = (u16)(totals->a[i].count[k] + s->a[i].count[k]);
         totals->a[i].sum = totals->a[i].sum + s->a[i].sum;
         totals->a[i].flags = (u16)(totals->a[i].flags | s->a[i].flags);
     }
@@ -71,7 +72,7 @@ void stats_totals_accumulate(const StatsObject *object, StatsTables *totals)
     }
     for (k = 0; k < 4; k++) {
         for (j = 0; j < 6; j++)
-            totals->e[k].count[j] = (u16)(totals->e[k].count[j] + s->e[k].count[j]);
+            totals->e[k].count[NAT_IDX(j, 6)] = (u16)(totals->e[k].count[j] + s->e[k].count[j]);
         if (totals->e[k].maximum < s->e[k].maximum)
             totals->e[k].maximum = s->e[k].maximum;
         totals->e[k].total = totals->e[k].total + s->e[k].total;

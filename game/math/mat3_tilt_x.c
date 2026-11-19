@@ -9,6 +9,7 @@
  * ROM: 0x800B5898 (168 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
 #include "native/nat.h"
 #include "native/nat_thunk_buf.h"
 #include "rom_calls.h"
@@ -28,6 +29,7 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3])
         sint = rom_sinf(angle);
         cost = rom_cosf(angle);
         for (i = 0; i < 3; i++) {
+            (void)NAT_IDX(i, 3);
             ut = uv[i][1] * cost - uv[i][2] * sint;
             uv[i][2] = uv[i][2] * cost + uv[i][1] * sint;
             uv[i][1] = ut;

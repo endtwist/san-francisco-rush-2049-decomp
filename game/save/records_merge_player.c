@@ -17,6 +17,7 @@
  * from the image and writes the changed bytes back; the caller passes the real records once the model has them).
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
 #include "native/nat.h"
 #include "save/records_rows.h"
 
@@ -41,19 +42,20 @@ void records_merge_player(const SaveEntry *entry, StatsTables *best, RecordOwner
     data = entry->owner->slot->data;
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 3; j++) {
-            const f32 *src = data->a[i].times[j];
-            f32 *times = best->a[i].times[j];
-            u32 *own = owners->entry[i][j];
+            const f32 *src = data->a[NAT_IDX(i, 12)].times[NAT_IDX(j, 3)];
+            f32 *times = best->a[i].times[NAT_IDX(j, 3)];
+            u32 *own = owners->entry[i][NAT_IDX(j, 3)];
             l = 0;
             for (k = 0; k < 5; k++) {
-                if (0.0f < src[l]) {
-                    if (0.0f == times[k] || src[l] < times[k]) {
+                (void)NAT_IDX(k, 5);
+                if (0.0f < src[NAT_IDX(l, 5)]) {
+                    if (0.0f == times[NAT_IDX(k, 5)] || src[l] < times[k]) {
                         for (m = 4; m > k; m--) {
-                            times[m] = times[m - 1];
-                            own[m] = own[m - 1];
+                            times[NAT_IDX(m, 5)] = times[NAT_IDX(m - 1, 5)];
+                            own[NAT_IDX(m, 5)] = own[NAT_IDX(m - 1, 5)];
                         }
                         times[k] = src[l];
-                        own[m] = entry->handle;
+                        own[NAT_IDX(m, 5)] = entry->handle;
                         l++;
                     }
                 }

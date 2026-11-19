@@ -63,7 +63,7 @@ void pad_init(void)
     osContInit(0x80035458u, 0x80111950u, 0x80149440u);
     pad_pak_unlock();
     for (i = 0; i < 4; i++) {
-        pads[i].connected = 0;
+        pads[NAT_IDX(i, 4)].connected = 0;
     }
 }
 

@@ -8,6 +8,7 @@
  * ROM: 0x80090E9C (168 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
 #include "native/nat.h"
 #include "native/nat_thunk_buf.h"
 #include "rom_calls.h"
@@ -27,6 +28,7 @@ void mat3_rotate_y(f32 angle, f32 (*uv)[3])
         sint = rom_sinf(angle);
         cost = rom_cosf(angle);
         for (i = 0; i < 3; i++) {
+            (void)NAT_IDX(i, 3);
             ut = uv[0][i] * cost + uv[2][i] * sint;
             uv[2][i] = uv[2][i] * cost - uv[0][i] * sint;
             uv[0][i] = ut;

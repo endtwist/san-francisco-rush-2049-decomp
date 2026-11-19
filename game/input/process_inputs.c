@@ -24,7 +24,7 @@ void process_inputs(void)
     s32 player;
     controller_poll();
     for (player = 0; player < 4; player++) {
-        PlayerRec *record = &players[player];
+        PlayerRec *record = &players[NAT_IDX(player, 4)];
         if (record->port == 5 || player >= num_humans) {
             record->cur = 0;
             record->edge = 0;

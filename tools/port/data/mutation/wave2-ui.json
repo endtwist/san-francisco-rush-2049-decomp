@@ -105,25 +105,27 @@
 "src_sha": "b387c1f7be6048f2e8f8cdb9b1a4342382008364e9bf7711a6843d4f3562f6e8"
 },
 "car_impact_feedback": {
-"code_lines": 335,
+"cases": 285,
+"code_lines": 191,
 "equivalent": 0,
-"executed_lines": 319,
-"killed": 7,
+"executed_lines": 93,
+"killed": 4,
 "log": [
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 64: SURVIVED",
-"' + ' -> ' - ' line 263: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 339: killed",
-"' * ' -> ' + ' line 175: killed",
-"' != ' -> ' == ' line 83: killed",
-"' + ' -> ' - ' line 75: killed",
-"' * ' -> ' + ' line 188: killed",
-"' < ' -> ' <= ' line 103: killed"
+"' != ' -> ' == ' line 202: killed",
+"' < ' -> ' <= ' line 230: SURVIVED",
+"' != ' -> ' == ' line 272: killed",
+"' * ' -> ' + ' line 138: SURVIVED",
+"' == ' -> ' != ' line 282: SURVIVED",
+"' < ' -> ' <= ' line 147: killed",
+"' == ' -> ' != ' line 225: killed",
+"' * ' -> ' + ' line 146: SURVIVED"
 ],
 "mutants": 8,
-"sites_executed": 327,
-"sites_total": 359,
+"sites_executed": 37,
+"sites_total": 54,
 "src": "game/input/car_impact_feedback.c",
-"src_sha": "d3bb2631c7c10f780309477b8320826d010263b22389aec3a3371fd2b3ca7c61"
+"src_sha": "e5af9669ded9970c2aca8a1c3f89e35d6d6032637d029d9836f74312a9f797f4",
+"via": "native-diffcheck"
 },
 "controller_poll": {
 "code_lines": 81,
@@ -624,25 +626,28 @@
 "src_sha": "d7125186bda9e0486844a24120bb8ca52570c56e67f184326de356c7f50e9e26"
 },
 "race_hud_release": {
-"code_lines": 50,
-"equivalent": 2,
-"executed_lines": 50,
-"killed": 5,
+"cases": 44,
+"cases_left_out": 4,
+"code_lines": 35,
+"equivalent": 0,
+"executed_lines": 35,
+"killed": 7,
 "log": [
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 32: EQUIVALENT (identical object)",
-"' == ' -> ' != ' line 58: killed",
-"' != ' -> ' == ' line 53: killed",
-"' != ' -> ' == ' line 20: killed",
-"' > ' -> ' >= ' line 26: SURVIVED",
-"' + ' -> ' - ' line 45: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 39: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 41: EQUIVALENT (identical object)"
+"' > ' -> ' >= ' line 47: killed",
+"' == ' -> ' != ' line 72: killed",
+"' + ' -> ' - ' line 63: killed",
+"' < ' -> ' <= ' line 64: SURVIVED",
+"' != ' -> ' == ' line 58: killed",
+"' != ' -> ' == ' line 54: killed",
+"' != ' -> ' == ' line 51: killed",
+"' != ' -> ' == ' line 42: killed"
 ],
-"mutants": 6,
-"sites_executed": 16,
-"sites_total": 16,
+"mutants": 8,
+"sites_executed": 10,
+"sites_total": 10,
 "src": "game/save/race_hud_release.c",
-"src_sha": "e3be4bbf312126e07d929471bb5be7f123a49723db6f73d38e47d1dd968d0244"
+"src_sha": "77cf0631be5b296cab610843e56043042cddb3e9943cba91df5064bcd39168e8",
+"via": "native-diffcheck"
 },
 "results_menu_row_blit_update": {
 "code_lines": 231,
