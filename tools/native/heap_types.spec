@@ -336,3 +336,10 @@ root car_param_idx 0x8011128C CarParamIdx 1
 struct CarParamVals 12
   v 0 f32[3]
 root car_param_vals 0x801112D0 CarParamVals 1
+#   road_node_section_find (physics/road_node_section_find.c): the road graph's branch table, the one heap block of 30656 bytes (1916
+#   branches of 16 bytes: type u8 +0, next s8 +1, nextPos u16 +2, prev s8 +4, ...) road_graph.branches points at; the block's size is fixed
+#   by its allocation site (heap_80097798_30656, every observed base of the word lands in it). Kept as the bytes the road graph code reads
+#   at record * 16 + offset.
+struct RoadBranchTable 30656
+  b 0 u8[30656]
+ptrfield road_graph_t 4 RoadBranchTable

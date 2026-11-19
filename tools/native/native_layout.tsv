@@ -16961,7 +16961,7 @@ member	stunt_rules_t	win_type	0x0	0	4	1	4	be	s32			N2.tsv	7
 member	stunt_rules_t	time_limit_minutes	0x48	4	4	1	4	be	s32			N2.tsv	6
 member	stunt_rules_t	score_limit	0x244	8	4	1	4	be	s32			N2.tsv	4
 member	road_graph_t	branch_count	0x0	0	1	1	1	be	u8			N12.tsv	19
-member	road_graph_t	branches	0x4	4	4	1	4	be	u32			N12.tsv	150
+member	road_graph_t	branches	0x4	8	4	1	4	be	ptr	RoadBranchTable		N12.tsv	150
 member	arr_80140808_t	unk_0	0x0	0	4	1	4	be	u32		point_vj_point:f32		10
 member	arr_80140808_t	vector_vj_vector	0x4	4	4	1	4	be	f32			decomp struct field Impact24.vector (port generator comment)	1
 member	arr_80140808_t	raw_8	0x8	8	4	2	4	be	f32			view bytes	0
@@ -22541,6 +22541,7 @@ member	SurfaceCurve	second	0x18	24	4	1	4	be	f32			heap_types.spec	20
 member	CarSpecPtr	spec	0x0	0	4	1	4	be	ptr	CarSpec		heap_types.spec	20
 member	CarParamIdx	v	0x0	0	1	68	1	be	s8			heap_types.spec	20
 member	CarParamVals	v	0x0	0	4	3	4	be	f32			heap_types.spec	20
+member	RoadBranchTable	b	0x0	0	1	30656	1	be	u8			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
