@@ -1078,9 +1078,6 @@ extend pak_801460E0
   count    4 s32
   head     8 ptr PakNoteHandle
   tail     12 ptr PakNoteHandle
-#   the word at +8 of the VIDEO options record block 0x8011AD60 (video_options_exit clears it)
-extend unk_8011AD60
-  unk_8 8 s32
 #   the 41 option bytes at 0x80146108 (options_defaults_init fills all of them): the bytes no session touched (byte 17 is the global unk_80146119)
 #   the count word of the active voice entity list (+4): voice_play_3d inserts into it with list_insert_before's counting (r2-B2)
 extend voice_entity_active_list

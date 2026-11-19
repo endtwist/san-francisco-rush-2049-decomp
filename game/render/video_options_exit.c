@@ -4,7 +4,7 @@
  * Closes the VIDEO options screen, if it is open (video_options.open).
  * Calls visual_objects_update with action 1, frees the scene nodes of the twelve
  * VideoNode records (handle at +4, reset to -1), clears video_options.rows_built,
- * clears the sound handles, clears unk_8011AD60.unk_8, removes the blit
+ * clears the sound handles, clears video_options.title_box, removes the blit
  * video_options.multiblit if there is one, calls 0x800B557C, and clears
  * unk_8011AD38 and video_options.open.
  *
@@ -33,7 +33,7 @@ void pp_video_options_exit(void)
     }
     video_options.rows_built = 0;
     ui_boxes_release_all(0);
-    unk_8011AD60.unk_8 = 0;
+    video_options.title_box = 0;
     if (video_options.multiblit != 0) {
         RemoveBlit(video_options.multiblit);
         video_options.multiblit = 0;

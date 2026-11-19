@@ -883,25 +883,30 @@
   "src_sha": "b8cb663f8e0dd5dd6573209c66f7713508c321afe2d9729f5d7bf78cc1448de3"
  },
  "video_options_screen": {
-  "code_lines": 137,
-  "equivalent": 1,
-  "executed_lines": 132,
-  "killed": 6,
+  "cases": 2427,
+  "code_lines": 85,
+  "equivalent": 0,
+  "executed_lines": 85,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 139: killed",
-   "' > ' -> ' >= ' line 124: killed",
-   "' + ' -> ' - ' line 130: killed",
-   "' + ' -> ' - ' line 100: killed",
-   "' + ' -> ' - ' line 110: killed",
-   "' == ' -> ' != ' line 135: killed",
-   "' + ' -> ' - ' line 150: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 95: SURVIVED"
+   "' == ' -> ' != ' line 85: killed",
+   "' - ' -> ' + ' line 125: killed",
+   "' == ' -> ' != ' line 128: killed",
+   "' == ' -> ' != ' line 77: killed",
+   "' != ' -> ' == ' line 142: killed",
+   "' < ' -> ' <= ' line 124: killed",
+   "' > ' -> ' >= ' line 122: killed",
+   "' == ' -> ' != ' line 126: killed",
+   "' == ' -> ' != ' line 79: killed",
+   "' + ' -> ' - ' line 121: killed",
+   "' - ' -> ' + ' line 122: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 37,
-  "sites_total": 37,
+  "mutants": 11,
+  "sites_executed": 11,
+  "sites_total": 11,
   "src": "game/render/video_options_screen.c",
-  "src_sha": "178b4ac0b8355f3ba604a0b8faae828f496f35bc28a59016edf104a2a8db022a"
+  "src_sha": "32ec7a97571b0b921c88f347bb18332a0d871ce00a03faee5ba1ab8e061e96a7",
+  "via": "native-diffcheck"
  },
  "video_options_screen_setup": {
   "cases": 2,

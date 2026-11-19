@@ -43,13 +43,14 @@ void stats_totals_accumulate(const StatsObject *object, StatsTables *totals)
         return;
     s = object->model->holder->statistics;
     for (i = 0; i < 12; i++) {
-        totals->a[i].total = totals->a[i].total + s->a[i].total;
+        totals->a[NAT_IDX(i, 12)].total = totals->a[i].total + s->a[i].total;
         for (k = 0; k < 9; k++)
             totals->a[i].count[NAT_IDX(k, 9)] = (u16)(totals->a[i].count[k] + s->a[i].count[k]);
         totals->a[i].sum = totals->a[i].sum + s->a[i].sum;
         totals->a[i].flags = (u16)(totals->a[i].flags | s->a[i].flags);
     }
     for (i = 0; i < 4; i++) {
+        (void)NAT_IDX(i, 4);
         if (totals->b[i].max0 < s->b[i].max0)
             totals->b[i].max0 = s->b[i].max0;
         if (totals->b[i].max1 < s->b[i].max1)
@@ -58,22 +59,22 @@ void stats_totals_accumulate(const StatsObject *object, StatsTables *totals)
         totals->b[i].count0 = (u16)(totals->b[i].count0 + s->b[i].count0);
         totals->b[i].count1 = (u16)(totals->b[i].count1 + s->b[i].count1);
         for (j = 0; j < 10; j++)
-            totals->b[i].sum[j] = totals->b[i].sum[j] + s->b[i].sum[j];
+            totals->b[i].sum[NAT_IDX(j, 10)] = totals->b[i].sum[j] + s->b[i].sum[j];
         totals->b[i].flags = (u16)(totals->b[i].flags | s->b[i].flags);
     }
     for (i = 0; i < 8; i++)
         for (k = 0; k < 4; k++)
-            totals->c[i].count[k] = (u16)(totals->c[i].count[k] + s->c[i].count[k]);
+            totals->c[NAT_IDX(i, 8)].count[NAT_IDX(k, 4)] = (u16)(totals->c[i].count[k] + s->c[i].count[k]);
     for (i = 0; i != 1; i++) {
         if (s->d[i].minimum > 0.0f && (totals->d[i].minimum == 0.0f || s->d[i].minimum < totals->d[i].minimum))
             totals->d[i].minimum = s->d[i].minimum;
         totals->d[i].total = totals->d[i].total + s->d[i].total;
         for (k = 0; k < 5; k++)
-            totals->d[i].count[k] = (u16)(totals->d[i].count[k] + s->d[i].count[k]);
+            totals->d[i].count[NAT_IDX(k, 5)] = (u16)(totals->d[i].count[k] + s->d[i].count[k]);
     }
     for (k = 0; k < 4; k++) {
         for (j = 0; j < 6; j++)
-            totals->e[k].count[NAT_IDX(j, 6)] = (u16)(totals->e[k].count[j] + s->e[k].count[j]);
+            totals->e[NAT_IDX(k, 4)].count[NAT_IDX(j, 6)] = (u16)(totals->e[k].count[j] + s->e[k].count[j]);
         if (totals->e[k].maximum < s->e[k].maximum)
             totals->e[k].maximum = s->e[k].maximum;
         totals->e[k].total = totals->e[k].total + s->e[k].total;

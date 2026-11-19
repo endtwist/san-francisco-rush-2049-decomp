@@ -234,3 +234,5 @@ car_pedal_input	' < ' -> ' <= ' line 32	gas equal to 0 (or -0) is stored as 0 on
 car_pedal_input	' * ' -> ' + ' line 63	gas is never negative here (a stick clamped at 0, a trigger byte over 255, 1 or 0), so neither gas * 15 nor gas + 15 is below 0 and the rounding is the +0.5 side
 synth_mcmd_last_note	' < ' -> ' <= ' line 20	clamp to 0..127: a key of exactly 0 gives 0 on either side of the comparison: identical behaviour
 synth_mcmd_last_note	' > ' -> ' >= ' line 20	clamp to 0..127: a key of exactly 127 gives 127 on either side of the comparison: identical behaviour
+stats_totals_accumulate	' < ' -> ' <= ' line 56	maximum kept: on equal values the assignment stores the value already there: identical behaviour
+stats_totals_accumulate	' < ' -> ' <= ' line 78	maximum kept: on equal values the assignment stores the value already there: identical behaviour

@@ -1256,3 +1256,30 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+## Round 3, batch B9 (branch `native/r3-B9`)
+
+Nine functions: `snd_cmd_music_fade_handle`, `video_options_exit`, `video_options_screen` (render), `ghost_entries_drop`, `pak_block_checksum`, `pak_notes_close_all`,
+`profile_controls_default`, `records_merge_player`, `stats_totals_accumulate` (save). Four of them (`pak_block_checksum`, `profile_controls_default`, `records_merge_player`,
+`stats_totals_accumulate`) were already native from rounds 1 and 2 (windows and typed record shapes) and showed as `todo` only because the file did not include `native/types.h`, the
+schedule's marker; they include it now and were re-verified. The other five were converted here:
+
+- `snd_cmd_music_fade_handle`: the node is a `heap_800A4CB8_1536` (the free list's tail word is an N64 address in the model, `nat_map_host`); the thunk makes the tail node an object.
+- `video_options_exit`, `video_options_screen`: the screen state is `video_options` (its flags at +0x1B8, +0x1BB[1], +0x1C0 keep the generator's placeholder names), `video_nodes[12]`,
+  `options.screen_x_offset / screen_y_offset`, `pads[]`, `unk_80156998[]`, `repeat[]`, `p1_cur_words[]`; the word at 0x8011AD68 is `video_options.title_box` (a first attempt
+  to extend `unk_8011AD60` was dropped by the generator: the bytes belong to `video_options`). The current-player index is `NAT_AT`-checked.
+- `ghost_entries_drop`: the ghost and pending lists are `GhostRefA` / `GhostRefB` link records (as `ghost_ref_replace`); the list headers 0x8012E6D8 and 0x80152020 stay literal list
+  addresses for the callee `list_remove`, as `voice_request_post` does for its lists; `players[i].handle_48` is compared with `nat_map_n64(node)`.
+- `pak_notes_close_all`: `PakNote.func` (+8, the completion callback, a code address called through the registry: its only target is `ghost_entries_drop`, `nat_dispatch.h`
+  `NatPakNoteFn`) is the one model change (`tools/native/heap_types.spec`; the generated `types.h`, `native_layout.*` and `native_model.md` regenerated). The word at 0x8014607C was the
+  placeholder root `unk_8014607C`; it is now `pak_notes[63].func` (no source used it).
+
+**Measured** (recorded on a reference tree of `main` plus the `PP_CALLREC` files, 22 sessions; `diffcheck` with the generated state module, `--perturb 24`, `--mutate --per 12 --archive`):
+all nine pass every case inside the domain, 4,962 cases in all (196, 90, 1,594, 301, 16, 2,427, 81, 86, 171). Seeds of `tools/native/targeted/r3_B9/` (entry words and callee log,
+the reference records the result): `video_options_exit` 30 of 30 and `ghost_entries_drop` 72 of 72 (no session calls either), `pak_notes_close_all` 48 of 48 (sessions: 2 cases),
+`video_options_screen` 362 of 405 (sessions: 11 cases), `records_merge_player` 66 of 68 (equal saved and table times), `stats_totals_accumulate` 16 of 16.
+174 perturbed cases are left out (`tools/native/evidence/r3-B9-skips.tsv`), all one class: an index word perturbed outside its table (`pak_notes_close_all` port index outside the four lists,
+`ghost_entries_drop` `num_humans` above the four players, `video_options_screen` current player outside the pad tables), a `native array index out of range` fault where the original read the
+neighbouring words.
+Mutation: 100% for eight functions; `stats_totals_accumulate` 10 of 12 = 83% (the two survivors are `<` to `<=` on a maximum, where equal values assign the value already there; entered in
+`equivalent_manual.tsv`). All nine keep V3. The native sources of the four re-verified functions carry new `src_sha` entries.
