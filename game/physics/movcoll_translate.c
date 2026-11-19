@@ -86,7 +86,7 @@ PPRet pp_thunk_movcoll_translate(const PPArg *a)
         gather[i].frac = nt_rd16(verts_n64 + 8 * i + 6);
     }
     memcpy(saved, gather, n * sizeof *saved);
-    g_verts = gather;
+    g_verts = (CollVert *)gather;
     movcoll_translate((s32)a[0].v.i, off);
     g_verts = orig_verts;
     for (i = 0; i < n; i++) {
