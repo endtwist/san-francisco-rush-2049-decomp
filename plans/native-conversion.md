@@ -802,7 +802,7 @@ Assignment: pointer typing and conversion of the physics, camera, render, cars a
 | `car_object_collide` | 911 | 8/12 (67%): the four survivors are `<` to `<=` / `>` to `>=` on a clamp whose equal case assigns the same value (equivalent mutants, argued line by line; not a missing case) |
 | `voice_play_3d_checked` | 48 | 2/2 |
 | `cam_view_follow`, `circle_camera_around_car`, `fix_camera_in_space`, `cam_path_follow` | 1506, 348, 559, 296 | 11/12, 11/12, 12/12, 10/12 |
-| `DeathCam`, `UpdateCarObj` | 1628, 163 | see `wave1.json` (update_rear_camera is inlined in each, so its code is mutated) |
+| `DeathCam`, `UpdateCarObj` | 1628, 163 | 8/11 (73%, 1 more equivalent by object code), 10/12 (83%): `update_rear_camera` is inlined in each so its code is mutated. The three `DeathCam` survivors are equivalent: `magvel <= 100` to `<` only skips computing the at-rest offset that is unused at exactly 100, and `magvel < 100` to `<=` gives the blend `1 - 100 * 0.01f`, which is 0 in float |
 | `LookInDir` (round 1, B8), `vector_copy_scale` (B9): now call `vector_copy_scale`, `vec3_length`, `vec3_inv_len` directly (`dc-direct`) | 695, 921 | 11/12, 3/3 |
 
 **How they are verified.** Recorded cases of the 22 sessions of the reference tree (the merge base plus the `PP_CALLREC` files), perturbation 24 (`--perturb 24`, reference: the
