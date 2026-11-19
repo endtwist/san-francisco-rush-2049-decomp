@@ -8,8 +8,12 @@
  * (pool_linked_list_init) and zeroes the 2208 bytes at 0x80155290.
  *
  * ROM: 0x800B0580 (152 bytes)
+ * Native: the pool header is skid_pool (typed active / free) with its count, size, node memory and flag words, the nodes are effect_objs[100],
+ * the zeroed bytes skid_marks[24] (92 bytes each on the N64). The pool functions stay registry calls.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_poly_pool_reset(void);
@@ -17,24 +21,18 @@ void pp_poly_pool_reset(void);
 /* poly_pool_reset @ 0x800B0580 */
 void pp_poly_pool_reset(void)
 {
-    {
-        u32 n;
-        while (pp_ld_u32(0x80155220u + 16 /*Pool.head*/) != 0)
-            {
-                n = pp_ld_u32(0x80155220u + 16 /*Pool.head*/);
-                poly_record_free(pp_ld_u32(n + 12 /*Node.data*/));
-                pool_node_remove(0x80155220u, n);
-            }
-        {
-            pp_st_u32(0x80155220u + 12 /*Pool.mem*/, 0x80155B30u);
-            pp_st_s32(0x80155220u + 4 /*Pool.count*/, 100);
-            pp_st_s32(0x80155220u + 8 /*Pool.size*/, 36);
-            pp_st_u8(0x80155220u + 0 /*Pool.flag*/, 1);
-        }
-        ;
-        pool_linked_list_init(0x80155220u);
-        rom_memset(0x80155290u, 0, 2208);
+    EffectObj *node;
+    while (skid_pool.active != NULL) {
+        node = skid_pool.active;
+        poly_record_free((u32)node->handle);
+        pool_node_remove(nat_map_n64(&skid_pool), nat_map_n64(node));
     }
+    unk_8015522C = nat_map_n64(effect_objs);
+    unk_80155224 = 100;
+    unk_80155228 = 36;
+    unk_80155220 = 1;
+    pool_linked_list_init(nat_map_n64(&skid_pool));
+    rom_memset(nat_map_n64(skid_marks), 0, 2208);
 }
 
 PPRet pp_thunk_poly_pool_reset(const PPArg *a)

@@ -6040,25 +6040,20 @@
   "src_sha": "f00021d96fc5edde0414ec43bcc9828e140af1fce5b0fc57271ef1b31ff8768d"
  },
  "poly_pool_reset": {
-  "code_lines": 20,
-  "equivalent": 1,
-  "executed_lines": 20,
-  "killed": 7,
+  "cases": 41,
+  "code_lines": 14,
+  "equivalent": 0,
+  "executed_lines": 14,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + 16 /*Pool.head*/)' -> ' + 20 /*Pool.head*/)' line 19: killed (timeout)"
+   "' != ' -> ' == ' line 25: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 15,
-  "sites_total": 15,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/memory/poly_pool_reset.c",
-  "src_sha": "84b82f97670181439dafee08728add05d82807ed6385c826fc3741f3905d49c1"
+  "src_sha": "afdd1e2fb022fc6d0fb11d677bc6e854cba6cd47324f56fd8aaa0596c512f894",
+  "via": "native-diffcheck"
  },
  "poly_record_free": {
   "cases": 1620,
