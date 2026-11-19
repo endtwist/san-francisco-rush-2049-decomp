@@ -6,49 +6,45 @@
  * 0x801439F8, it calls car_model_appearance_set(slot, byte +8, 1) and marks it. It then
  * calls car_effects_update for the slot.
  *
+ * Native: the player count is num_cars, the player records cars[] (slot_7C6 the slot index, data_valid_7DD_ the state byte, car_type) and
+ * the marks arr_801439F8[] (8 bytes); the two callees are ports reached through the registry. Indices are asserted (cars 9, marks 8).
+ *
  * ROM: 0x800F8D9C (244 bytes)
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#undef camera_race_setup   /* rom_calls.h names the callers' macro; this file defines the function */
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_camera_race_setup(void);
+void camera_race_setup(void);
 
 /* camera_race_setup @ 0x800F8D9C */
-void pp_camera_race_setup(void)
+void camera_race_setup(void)
 {
-    {
-        s16 temp_s0;
-        s16 var_s2;
-        u32 temp_s1;
-        u32 temp_v0;
-        var_s2 = 0;
-        if ((s8)pp_ld_u8(0x80152744u) > 0)
-            {
-                do
-                    {
-                        temp_s0 = pp_ld_s16(0x8014A250u + (u32)(var_s2 * 2056) * 1u + 1990 * 1u);
-                        temp_s1 = 0x801439F8u + (u32)(s32)temp_s0 * 1u;
-                        temp_v0 = 0x8014A250u + (u32)(temp_s0 * 2056) * 1u;
-                        if (pp_ld_s8(temp_v0 + 2013 * 1u) != 0)
-                            {
-                                if (pp_ld_s8(temp_s1) == 0)
-                                    {
-                                        car_model_appearance_set(temp_s0, pp_ld_u8(temp_v0 + 8 * 1u), 1);
-                                    }
-                                pp_st_s8(temp_s1, 1);
-                                car_effects_update(temp_s0);
-                            }
-                        var_s2 = (s16)(var_s2 + 1);
-                    }
-                while (var_s2 < (s8)pp_ld_u8(0x80152744u));
+    s16 i = 0;
+
+    if (num_cars > 0) {
+        do {
+            s16 slot = cars[NAT_IDX(i, 9)].slot_7C6;
+            Car *car = &cars[NAT_IDX(slot, 9)];
+
+            if (car->data_valid_7DD_ != 0) {
+                if (arr_801439F8[NAT_IDX(slot, 8)] == 0)
+                    car_model_appearance_set(slot, car->car_type, 1);
+                arr_801439F8[NAT_IDX(slot, 8)] = 1;
+                car_effects_update(slot);
             }
+            i = (s16)(i + 1);
+        } while (i < num_cars);
     }
 }
 
 PPRet pp_thunk_camera_race_setup(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_camera_race_setup();
+    camera_race_setup();
     return r;
 }
 const PPPortInfo pp_info_camera_race_setup = { "camera_race_setup", 0x800F8D9Cu, "", 'v', 32, pp_thunk_camera_race_setup, 'g' };

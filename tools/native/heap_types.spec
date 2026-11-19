@@ -275,3 +275,31 @@ struct Rect16 8
 root view_rects 0x80149870 Rect16 98
 ptrfield arr_8017A510_t 0 Vp16
 ptrfield arr_8017A510_t 4 Rect16
+#   car_effect_pools_init (camera/car_effect_pools_init.c): the six per-car effect records (60 bytes from 0x80154FD8) and the six per-car
+#   particle pools (400 bytes from 0x80154660, five slots at 84-byte steps) whose first word is a handle (-1: unused). The state map has
+#   the first record's word inside the track block and only the first slot of each pool.
+struct CarEffectRec 60
+  handle 0 s32
+root car_effect_recs 0x80154FD8 CarEffectRec 6
+struct CarParticlePool 400
+  handle_0   0 s32
+  handle_1  84 s32
+  handle_2 168 s32
+  handle_3 252 s32
+  handle_4 336 s32
+root car_particle_pools 0x80154660 CarParticlePool 6
+#   car_model_slot_init (cars/car_model_slot_init.c): the 512-byte data buffer a car model slot (arr_8013FEE0, +20) points at; the slots
+#   share one buffer per car kind when the heap is short. Typed so the slot's word is a pointer; the buffer's own words are the car
+#   model's (no member: no port of this lane reads them).
+struct CarModelBuf 512
+  unk_0 0 u32
+#   The slot table: 24-byte slots, the sessions use indices -3 .. 28 (the car slots 0..5, the front end's, and -1..-3 for the ghost / empty
+#   slots) from 0x8013FE98 (index -3); the state map had only slots 0..11 from 0x8013FEE0, so the writes at -3..-1 and 28 fell in other
+#   blocks. Field names of the state map (arr_8013FEE0[i].flag .active .marker .value .data).
+struct CarModelSlot 24
+  flag     0 u8
+  active  16 u8
+  marker  17 u8
+  value   18 u16
+  data    20 ptr CarModelBuf
+root car_model_slots 0x8013FE98 CarModelSlot 32

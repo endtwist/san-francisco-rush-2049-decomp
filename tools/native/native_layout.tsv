@@ -4570,16 +4570,12 @@ root	arr_8013FE8C		0x8013FE8C	0	1	1	4	be	u8				1
 root	arr_8013FE8D		0x8013FE8D	0	1	1	4	be	u8				1
 root	arr_8013FE8E		0x8013FE8E	0	1	1	4	be	u8				1
 root	arr_8013FE8F		0x8013FE8F	0	1	1	4	be	u8				1
-root	arr_8013FE90		0x8013FE90	0	1	48	1	be	u8				2
-root	unk_8013FEC4		0x8013FEC0	0	8	1	8	be	struct	unk_8013FEC4_t			
-root	language		0x8013FEC8	0	2	1	2	be	struct	language_t			
+root	arr_8013FE90		0x8013FE90	0	1	8	1	be	u8				2
+root	car_model_slots		0x8013FE98	0	24	32	24	be	struct	CarModelSlot			
+root	unk_8013FE99		0x8013FE99	0	63	1	63	be	struct	unk_8013FE99_t			
 root	unk_8013FECA		0x8013FECA	0	1	1	1	be	s8				3
 root	race_over		0x8013FECB	0	9	1	9	be	struct	race_over_t			
 root	cheats_8013FECC		0x8013FECC	0	1285	1	1285	be	struct	cheats_8013FECC_t			
-root	unk_8013FED4		0x8013FED4	0	4	3	4	be	s32				492430
-root	arr_8013FEE0		0x8013FEE0	0	24	12	24	be	struct	arr_8013FEE0_t			
-root	unk_80140048		0x80140048	0	24	1	24	be	struct	unk_80140048_t			
-root	unk_80140180		0x80140180	0	24	1	24	be	struct	unk_80140180_t			
 root	unk_801402B8		0x801402B8	0	24	1	24	be	struct	unk_801402B8_t			
 root	edge_801403C0		0x801403C0	0	4	4	4	be	u32				6
 root	arr_801403D8		0x801403D8	0	16	4	16	be	struct	arr_801403D8_t			
@@ -5234,16 +5230,14 @@ root	arr_80154630		0x80154630	0	4	4	4	be	u32				6
 root	unk_80154640		0x80154640	0	1	1	1	be	s8				13
 root	unk_80154644		0x80154644	0	4	1	4	be	f32				3
 root	arr_80154648		0x80154648	0	4	4	4	be	f32				11
-root	arr_80154660		0x80154660	0	400	6	400	be	struct	arr_80154660_t			
+root	arr_80154660		0x80154660	0	400	2	400	be	struct	arr_80154660_t			
+root	car_particle_pools		0x80154660	0	400	6	400	be	struct	CarParticlePool			
 root	unk_801546B8		0x801546B8	0	288	1	288	be	struct	unk_801546B8_t			
 root	unk_80154848		0x80154848	0	312	1	312	be	struct	unk_80154848_t			
-root	unk_80154AD0		0x80154AD0	0	4	1	4	be	s32				19
-root	unk_80154C60		0x80154C60	0	4	1	4	be	s32				19
-root	unk_80154DF0		0x80154DF0	0	4	1	4	be	s32				19
-root	unk_80154F80		0x80154F80	0	4	1	4	be	s32				19
 root	arr_80154FC0		0x80154FC0	0	4	4	4	be	f32				11
 root	arr_80154FD0		0x80154FD0	0	1	8	1	be	u8				4
-root	unk_80154FE0		0x80154FE0	0	296	1	296	be	struct	unk_80154FE0_t			
+root	car_effect_recs		0x80154FD8	0	60	6	60	be	struct	CarEffectRec			
+root	unk_80154FE0		0x80154FE0	0	112	1	112	be	struct	unk_80154FE0_t			
 root	arr_80155140		0x80155140	0	1	8	1	be	u8				2
 root	arr_80155148		0x80155148	0	2	4	12	be	u16				2
 root	arr_80155178		0x80155178	0	12	4	12	be	struct	arr_80155178_t			
@@ -17851,27 +17845,25 @@ member	track_801527A4_t	unk_0_s16	0x1A04	20	2	1	2	be	s16		unk_0_u16:u16	rec H4	3
 member	track_801527A4_t	unk_0_s32	0x1BAC	24	4	1	4	be	s32		unk_0_u32:u32	rec H5	3
 member	track_801527A4_t	wrong_way_time	0x1C14	28	4	1	4	be	f32			rec H5	13
 member	track_801527A4_t	nslots	0x1C26	32	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	handle	0x200C	36	4	1	4	be	s32			rec H5	13
-member	track_801527A4_t	alpha_2040	0x2040	40	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	phase_2041	0x2041	41	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	life	0x2044	44	4	1	4	be	f32			rec H5+review-ok	13
-member	track_801527A4_t	timer	0x2048	48	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	unk_0_2834	0x2834	52	4	1	4	be	s32			rec H5	3
-member	track_801527A4_t	matrix_00	0x2838	56	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	matrix_11	0x2848	60	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	matrix_22	0x2858	64	4	1	4	be	f32			rec H5+review-ok	13
-member	track_801527A4_t	unk_28	0x285C	68	4	1	4	be	f32			rec H5+review-unclear	3
-member	track_801527A4_t	pos_y	0x2860	72	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	pos_z	0x2864	76	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	alpha_2868	0x2868	80	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	phase_2869	0x2869	81	1	1	1	be	u8			rec H5	13
-member	track_801527A4_t	delay	0x286C	84	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	unk_0_2A44	0x2A44	88	4	1	4	be	s32			rec H5	3
-member	track_801527A4_t	unk_0_41B4	0x41B4	92	4	1	4	be	f32			rec H5	3
-member	track_801527A4_t	unk_4_41B8	0x41B8	96	4	1	4	be	f32			rec H5	3
-member	track_801527A4_t	flags_a	0x41D8	100	4	1	4	be	u32			rec H5	13
-member	track_801527A4_t	unk_0_41F0	0x41F0	104	1	1	1	be	s8			rec H5+low-demoted	3
-member	track_801527A4_t	unk_0_4594	0x4594	105	1	1	1	be	s8			rec H5	3
+member	track_801527A4_t	alpha_2040	0x2040	34	1	1	1	be	u8			rec H5	13
+member	track_801527A4_t	phase_2041	0x2041	35	1	1	1	be	u8			rec H5	13
+member	track_801527A4_t	life	0x2044	36	4	1	4	be	f32			rec H5+review-ok	13
+member	track_801527A4_t	timer	0x2048	40	4	1	4	be	f32			rec H5	13
+member	track_801527A4_t	matrix_00	0x2838	44	4	1	4	be	f32			rec H5	13
+member	track_801527A4_t	matrix_11	0x2848	48	4	1	4	be	f32			rec H5	13
+member	track_801527A4_t	matrix_22	0x2858	52	4	1	4	be	f32			rec H5+review-ok	13
+member	track_801527A4_t	unk_28	0x285C	56	4	1	4	be	f32			rec H5+review-unclear	3
+member	track_801527A4_t	pos_y	0x2860	60	4	1	4	be	f32			rec H5	13
+member	track_801527A4_t	pos_z	0x2864	64	4	1	4	be	f32			rec H5	13
+member	track_801527A4_t	alpha_2868	0x2868	68	1	1	1	be	u8			rec H5	13
+member	track_801527A4_t	phase_2869	0x2869	69	1	1	1	be	u8			rec H5	13
+member	track_801527A4_t	delay	0x286C	72	4	1	4	be	f32			rec H5	13
+member	track_801527A4_t	unk_0_2A44	0x2A44	76	4	1	4	be	s32			rec H5	3
+member	track_801527A4_t	unk_0_41B4	0x41B4	80	4	1	4	be	f32			rec H5	3
+member	track_801527A4_t	unk_4_41B8	0x41B8	84	4	1	4	be	f32			rec H5	3
+member	track_801527A4_t	flags_a	0x41D8	88	4	1	4	be	u32			rec H5	13
+member	track_801527A4_t	unk_0_41F0	0x41F0	92	1	1	1	be	s8			rec H5+low-demoted	3
+member	track_801527A4_t	unk_0_4594	0x4594	93	1	1	1	be	s8			rec H5	3
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3		1
@@ -18078,24 +18070,20 @@ member	gShadowTextureId_t	unk_1C_vj_unk_1C	0x1C	5	1	1	1	be	u8				6
 member	gShadowTextureId_t	skill_vj_skill	0x34	6	2	1	2	be	s16			decomp struct field .skill (port generator comment)	10
 member	circuit_t	race_index	0x0	0	1	1	1	be	s8			N3b.tsv	19
 member	circuit_t	seed	0x30	4	4	1	4	be	u32			N3b.tsv	4
-member	arr_80154660_t	handle_vj_handle	0x0	0	4	1	4	be	s32			decomp struct field .handle (port generator comment)	8
-member	arr_80154660_t	mat_vj_mat	0x4	4	4	1	4	be	f32			decomp struct field .mat (port generator comment)	1
-member	arr_80154660_t	raw_8	0x8	8	4	8	4	be	f32			view bytes	0
-member	arr_80154660_t	pos_vj_pos	0x28	40	4	1	4	be	f32			decomp struct field .pos (port generator comment)	1
-member	arr_80154660_t	raw_2C	0x2C	44	4	2	4	be	f32			view bytes	0
-member	arr_80154660_t	scale_vj_scale	0x34	52	4	1	4	be	f32			decomp struct field .scale (port generator comment)	3
-member	arr_80154660_t	dscale_vj_dscale	0x38	56	4	1	4	be	f32			decomp struct field .dscale (port generator comment)	3
-member	arr_80154660_t	yaw_vj_yaw	0x3C	60	4	1	4	be	f32			decomp struct field .yaw (port generator comment)	3
-member	arr_80154660_t	dyaw_vj_dyaw	0x40	64	4	1	4	be	f32			decomp struct field .dyaw (port generator comment)	1
-member	arr_80154660_t	pitch_vj_pitch	0x44	68	4	1	4	be	f32			decomp struct field .pitch (port generator comment)	3
-member	arr_80154660_t	dpitch_vj_dpitch	0x48	72	4	1	4	be	f32			decomp struct field .dpitch (port generator comment)	1
-member	arr_80154660_t	alpha_vj_alpha	0x4C	76	1	1	1	be	u8			decomp struct field .alpha (port generator comment)	4
-member	arr_80154660_t	unk_4D_vj_unk_4D	0x4D	77	1	1	1	be	u8				2
-member	arr_80154660_t	height_vj_height	0x50	80	4	1	4	be	f32			decomp struct field .height (port generator comment)	7
-member	arr_80154660_t	unk_54	0x54	84	4	1	4	be	s32				1
-member	arr_80154660_t	unk_A8	0xA8	88	4	1	4	be	s32				1
-member	arr_80154660_t	unk_FC	0xFC	92	4	1	4	be	s32				1
-member	arr_80154660_t	pos_178	0x178	96	4	3	4	be	f32			decomp struct field .pos[1] (port generator comment)	4
+member	arr_80154660_t	mat_vj_mat	0x4	0	4	1	4	be	f32			decomp struct field .mat (port generator comment)	1
+member	arr_80154660_t	raw_8	0x8	4	4	8	4	be	f32			view bytes	0
+member	arr_80154660_t	pos_vj_pos	0x28	36	4	1	4	be	f32			decomp struct field .pos (port generator comment)	1
+member	arr_80154660_t	raw_2C	0x2C	40	4	2	4	be	f32			view bytes	0
+member	arr_80154660_t	scale_vj_scale	0x34	48	4	1	4	be	f32			decomp struct field .scale (port generator comment)	3
+member	arr_80154660_t	dscale_vj_dscale	0x38	52	4	1	4	be	f32			decomp struct field .dscale (port generator comment)	3
+member	arr_80154660_t	yaw_vj_yaw	0x3C	56	4	1	4	be	f32			decomp struct field .yaw (port generator comment)	3
+member	arr_80154660_t	dyaw_vj_dyaw	0x40	60	4	1	4	be	f32			decomp struct field .dyaw (port generator comment)	1
+member	arr_80154660_t	pitch_vj_pitch	0x44	64	4	1	4	be	f32			decomp struct field .pitch (port generator comment)	3
+member	arr_80154660_t	dpitch_vj_dpitch	0x48	68	4	1	4	be	f32			decomp struct field .dpitch (port generator comment)	1
+member	arr_80154660_t	alpha_vj_alpha	0x4C	72	1	1	1	be	u8			decomp struct field .alpha (port generator comment)	4
+member	arr_80154660_t	unk_4D_vj_unk_4D	0x4D	73	1	1	1	be	u8				2
+member	arr_80154660_t	height_vj_height	0x50	76	4	1	4	be	f32			decomp struct field .height (port generator comment)	7
+member	arr_80154660_t	pos_178	0x178	80	4	3	4	be	f32			decomp struct field .pos[1] (port generator comment)	4
 member	arr_80154FD8_t	id	0x0	0	4	1	4	be	s32		index:s16@0,raw_1:u8@2,raw_0:u8@3	decomp struct field Effect.id (port generator comment)	9
 member	arr_80154FD8_t	unk_4	0x4	4	4	1	4	be	f32				2
 member	arr_80154FD8_t	unk_14	0x14	8	4	1	4	be	f32				2
@@ -22507,6 +22495,18 @@ member	Rect16	left	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	Rect16	top	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	Rect16	right	0x4	4	2	1	2	be	s16			heap_types.spec	20
 member	Rect16	bottom	0x6	6	2	1	2	be	s16			heap_types.spec	20
+member	CarEffectRec	handle	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	CarParticlePool	handle_0	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	CarParticlePool	handle_1	0x54	4	4	1	4	be	s32			heap_types.spec	20
+member	CarParticlePool	handle_2	0xA8	8	4	1	4	be	s32			heap_types.spec	20
+member	CarParticlePool	handle_3	0xFC	12	4	1	4	be	s32			heap_types.spec	20
+member	CarParticlePool	handle_4	0x150	16	4	1	4	be	s32			heap_types.spec	20
+member	CarModelBuf	unk_0	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	CarModelSlot	flag	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	CarModelSlot	active	0x10	1	1	1	1	be	u8			heap_types.spec	20
+member	CarModelSlot	marker	0x11	2	1	1	1	be	u8			heap_types.spec	20
+member	CarModelSlot	value	0x12	4	2	1	2	be	u16			heap_types.spec	20
+member	CarModelSlot	data	0x14	8	4	1	4	be	ptr	CarModelBuf		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -30353,16 +30353,10 @@ member	unk_8013E40C_t	unk_1E8_	0x1E8	128	4	1	4	be	u32		unk_1EB:u8@0,unk_1EA:u8@1
 member	unk_8013E40C_t	unk_1EC_	0x1EC	132	4	1	4	be	u32		unk_1EF:u8@0,unk_1EE:u8@1,unk_1ED:u8@2,unk_1EC:u8@3	access trace	1
 member	unk_8013E40C_t	unk_1F0_	0x1F0	136	4	1	4	be	u32		unk_1F3:u8@0,unk_1F2:u8@1,unk_1F1:u8@2,unk_1F0:u8@3	access trace	1
 member	unk_8013E40C_t	unk_1F4_	0x1F4	140	4	1	4	be	u32		unk_1F7:u8@0,unk_1F6:u8@1,unk_1F5:u8@2,unk_1F4:u8@3	access trace	1
-member	unk_80140048_t	unk_0	0x0	0	1	1	1	be	u8			access trace	2
-member	unk_80140048_t	unk_10	0x10	1	1	1	1	be	u8			access trace	204
-member	unk_80140048_t	unk_11	0x11	2	1	1	1	be	u8			access trace	103
-member	unk_80140048_t	unk_12	0x12	4	2	1	2	be	u16			access trace	2
-member	unk_80140048_t	unk_14	0x14	8	4	1	4	be	s32		unk_14_u32:u32	access trace	307
-member	unk_80140180_t	unk_0	0x0	0	1	1	1	be	u8			access trace	10
-member	unk_80140180_t	unk_10	0x10	1	1	1	1	be	u8			access trace	964
-member	unk_80140180_t	unk_11	0x11	2	1	1	1	be	u8			access trace	487
-member	unk_80140180_t	unk_12	0x12	4	2	1	2	be	u16			access trace	10
-member	unk_80140180_t	unk_14	0x14	8	4	1	4	be	s32		unk_14_u32:u32	access trace	1451
+member	unk_8013FE99_t	unk_0	0x0	0	1	15	1	be	u8			access trace	258
+member	unk_8013FE99_t	unk_18	0x18	15	1	15	1	be	u8			access trace	182
+member	unk_8013FE99_t	unk_30	0x30	30	1	1	1	be	u8			access trace	1
+member	unk_8013FE99_t	unk_3B	0x3B	32	4	1	4	be	s32		unk_3B_u32:u32	access trace	211690
 member	unk_801402B8_t	unk_0	0x0	0	1	1	1	be	u8			access trace	2
 member	unk_801402B8_t	unk_10	0x10	1	1	1	1	be	u8			access trace	204
 member	unk_801402B8_t	unk_11	0x11	2	1	1	1	be	u8			access trace	103
@@ -33066,20 +33060,17 @@ member	unk_80154848_t	unk_A8	0xA8	160	4	18	4	be	f32			access trace	1352
 member	unk_80154848_t	unk_F0	0xF0	232	1	1	1	be	u8			access trace	21
 member	unk_80154848_t	unk_F1	0xF1	233	1	1	1	be	u8			access trace	11
 member	unk_80154848_t	unk_F4	0xF4	236	4	1	4	be	f32			access trace	101
-member	unk_80154848_t	unk_F8	0xF8	240	4	1	4	be	s32			access trace	249
-member	unk_80154848_t	unk_FC	0xFC	244	4	9	4	be	f32			access trace	9
-member	unk_80154848_t	unk_12C	0x12C	280	1	1	1	be	u8			access trace	253
-member	unk_80154848_t	unk_12D	0x12D	281	1	1	1	be	u8			access trace	511
-member	unk_80154848_t	unk_130	0x130	284	4	1	4	be	f32			access trace	393
-member	unk_80154848_t	unk_134	0x134	288	4	1	4	be	f32			access trace	413
+member	unk_80154848_t	unk_FC	0xFC	240	4	9	4	be	f32			access trace	9
+member	unk_80154848_t	unk_12C	0x12C	276	1	1	1	be	u8			access trace	253
+member	unk_80154848_t	unk_12D	0x12D	277	1	1	1	be	u8			access trace	511
+member	unk_80154848_t	unk_130	0x130	280	4	1	4	be	f32			access trace	393
+member	unk_80154848_t	unk_134	0x134	284	4	1	4	be	f32			access trace	413
 member	unk_80154FE0_t	unk_0	0x0	0	4	3	4	be	f32			access trace	1122
 member	unk_80154FE0_t	unk_10	0x10	12	4	3	4	be	f32			access trace	1122
-member	unk_80154FE0_t	unk_34	0x34	24	4	1	4	be	s32		unk_36:s16@0,raw_35:u8@2,raw_34:u8@3	access trace	24
-member	unk_80154FE0_t	unk_38	0x38	28	4	12	4	be	f32			access trace	261
-member	unk_80154FE0_t	unk_68	0x68	76	1	1	1	be	u8			access trace	37
-member	unk_80154FE0_t	unk_69	0x69	77	1	1	1	be	u8			access trace	50
-member	unk_80154FE0_t	unk_6C	0x6C	80	4	1	4	be	f32			access trace	68
-member	unk_80154FE0_t	unk_70	0x70	84	4	4	60	be	s32			access trace	76
+member	unk_80154FE0_t	unk_38	0x38	24	4	12	4	be	f32			access trace	261
+member	unk_80154FE0_t	unk_68	0x68	72	1	1	1	be	u8			access trace	37
+member	unk_80154FE0_t	unk_69	0x69	73	1	1	1	be	u8			access trace	50
+member	unk_80154FE0_t	unk_6C	0x6C	76	4	1	4	be	f32			access trace	68
 member	unk_801551EC_t	unk_0	0x0	0	4	9	4	be	u32			access trace	632151
 member	unk_801551EC_t	unk_5C_	0x5C	36	4	1	4	be	u32		unk_5F:u8@0,unk_5E:u8@1,unk_5D:u8@2,unk_5C:u8@3	access trace	563240
 member	unk_801551EC_t	unk_60	0x60	40	1	60	1	be	u8			access trace	8448600
