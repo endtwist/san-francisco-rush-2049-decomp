@@ -1373,25 +1373,24 @@
   "src_sha": "de318fe00792b3aff9063e5fa5c676e4fbc1d3f763b40741d1bbcce104d8ce02"
  },
  "car_matrix_frame_scale": {
-  "code_lines": 16,
-  "equivalent": 4,
-  "executed_lines": 16,
+  "cases": 1355,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
   "killed": 4,
   "log": [
-   "' != ' -> ' == ' line 18: killed",
-   "' + ' -> ' - ' line 17: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 22: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
-   "' + 0)' -> ' + 4)' line 17: killed"
+   "' >= ' -> ' > ' line 41: SURVIVED",
+   "' * ' -> ' + ' line 39: killed",
+   "' * ' -> ' + ' line 38: killed",
+   "' != ' -> ' == ' line 34: killed",
+   "' * ' -> ' + ' line 37: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 31,
-  "sites_total": 31,
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 5,
   "src": "game/render/car_matrix_frame_scale.c",
-  "src_sha": "b1c9f8f7499d929f3fbd8c65b4a6c3c8be017936d53923636a4f4b0e54ca90bf"
+  "src_sha": "4ccd26288e5594c09020445097e66ec02507a13dea677d96d2325bc3772f4e41",
+  "via": "native-diffcheck"
  },
  "car_model_appearance_set": {
   "code_lines": 69,
@@ -8094,25 +8093,21 @@
   "src_sha": "f59c362908c78bc74a9b7e55114985aee6ae1ce9ed7e7144baf763f5b140223c"
  },
  "scene_node_pose_set": {
-  "code_lines": 21,
+  "cases": 1287,
+  "code_lines": 8,
   "equivalent": 0,
-  "executed_lines": 21,
-  "killed": 8,
+  "executed_lines": 8,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 25: killed",
-   "' != ' -> ' == ' line 23: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' != ' -> ' == ' line 29: killed",
-   "' * ' -> ' + ' line 25: killed"
+   "' != ' -> ' == ' line 32: killed",
+   "' != ' -> ' == ' line 27: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 17,
-  "sites_total": 17,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/render/scene_node_pose_set.c",
-  "src_sha": "6f7949d666e283db8291212108cdc1028163bbf4e656525e7f94cede94cb3e34"
+  "src_sha": "4b9150662770ff0d183e1258e0dabd0346ba8a6e1e79b3855b5a320cf8d81bbc",
+  "via": "native-diffcheck"
  },
  "scene_node_release": {
   "cases": 40,

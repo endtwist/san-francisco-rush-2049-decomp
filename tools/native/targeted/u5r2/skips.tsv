@@ -1,0 +1,13 @@
+function	hash	reason
+car_matrix_frame_scale	4ea221da258d4576	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	a023ef81487fa30d	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	8b988890da16842f	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	dbb5491c6c22ffc6	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	1a0e5700b0f6f9d5	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	0734e61991520f4d	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	008fe6ac3e790a37	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	762885abfa98559e	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	be0b0dfb017dd926	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	b2be3f2f3e36afee	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	83a950b755e5200d	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	44db4f9194562fe9	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
