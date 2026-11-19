@@ -3970,7 +3970,7 @@ root	unk_80156948		0x80156948	0	4	1	4	be	ptr				5
 root	any_edge		0x8015694C	0	4	1	4	be	u32				68
 root	unk_80156950		0x80156950	0	2	1	2	be	s16				4
 root	pad_axes		0x80156958	0	8	4	8	be	struct	PadAxis			
-root	pad_p1_cur		0x80156978	0	4	4	4	be	u32				1000000
+root	p1_cur_words		0x80156978	0	4	4	4	be	u32				1000000
 root	unk_80156988		0x80156988	0	2	1	2	be	s16				650
 root	unk_8015698C		0x8015698C	0	4	1	4	be	s32				1000000
 root	scene_node_count		0x80156990	0	4	1	4	be	s32				1000000

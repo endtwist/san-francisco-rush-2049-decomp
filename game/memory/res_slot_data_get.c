@@ -5,48 +5,19 @@
  * from 0x80156D38). The file includes a private copy of res_debug_hook.
  *
  * ROM: 0x80096298 (60 bytes)
+ * Native: the slot index is checked against the table's 64 entries; the returned data word is an address value of the resource block (p0C is a u32 in the model).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
-static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 u32 pp_res_slot_data_get(s32 index);
 
-static /* res_debug_hook @ 0x80096288 */
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
-{
-    {
-        s32 t;
-        if (arg0)
-            {
-            }
-        if (arg1)
-            {
-            }
-        t = !arg2;
-        if (arg2 != 0)
-            {
-                if (t)
-                    {
-                    }
-                if (t)
-                    {
-                    }
-            }
-        if (t)
-            {
-            }
-        /* if (0) block dropped */
-    }
-}
-
-/* res_slot_data_get @ 0x80096298 */
+/* The data address of resource slot `index` (the table has 64 slots). */
 u32 pp_res_slot_data_get(s32 index)
 {
-    {
-        pp_res_debug_hook(index, 0, 0);
-        return LD(arr_80156D38, index, p0C);
-    }
+    return NAT_AT(arr_80156D38, index).p0C;
 }
 
 PPRet pp_thunk_res_slot_data_get(const PPArg *a)

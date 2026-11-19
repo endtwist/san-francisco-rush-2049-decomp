@@ -6,44 +6,43 @@
  * (0x80123E04 for positive z, 0x80123E08 for negative z), and for z = 0 it returns x.
  *
  * ROM: 0x800BC21C (160 bytes)
+ * Native: float pointer to contiguous storage; the thunk copies the words into a buffer (nat_nb.h).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_nb.h"
 
-f32 pp_tire_slip_alpha_calc(u32 vector);
+f32 pp_tire_slip_alpha_calc(const f32 *vector);
 
-/* tire_slip_alpha_calc @ 0x800BC21C */
-f32 pp_tire_slip_alpha_calc(u32 vector)
+/* x / |z| of the vector (x = vector[0], z = vector[2]) for 0 < |z| < 400, x times a constant beyond, x for z = 0. */
+f32 pp_tire_slip_alpha_calc(const f32 *vector)
 {
-    {
-        f32 value;
-        f32 result;
-        f32 z;
-        value = pp_ld_f32(vector + 0 * 4u);
-        result = value;
-        z = pp_ld_f32(vector + 2 * 4u);
-        if (z > 0.0f)
-            {
-                if (z < 4.0e2f)
-                    result = value / z;
-                else
-                    result = value * pp_ld_f32(0x80123E04u);
-            }
+    f32 value = vector[0];
+    f32 result = value;
+    f32 z = vector[2];
+    if (z > 0.0f) {
+        if (z < 4.0e2f)
+            result = value / z;
         else
-            if (z < 0.0f)
-                {
-                    if (z > -4.0e2f)
-                        result = -value / z;
-                    else
-                        result = value * pp_ld_f32(0x80123E08u);
-                }
-        return result;
+            result = value * unk_80123E04;
+    } else if (z < 0.0f) {
+        if (z > -4.0e2f)
+            result = -value / z;
+        else
+            result = value * unk_80123E08;
     }
+    return result;
 }
 
 PPRet pp_thunk_tire_slip_alpha_calc(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_tire_slip_alpha_calc(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 v[3];
+    v[0] = nb_get_f32(a[0].v.i);
+    v[1] = 0.0f;                          /* not read */
+    v[2] = nb_get_f32(a[0].v.i + 8);
+    r.f = pp_tire_slip_alpha_calc(v);
     return r;
 }
 const PPPortInfo pp_info_tire_slip_alpha_calc = { "tire_slip_alpha_calc", 0x800BC21Cu, "i", 'f', 32, pp_thunk_tire_slip_alpha_calc, 'g' };

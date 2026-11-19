@@ -5,27 +5,24 @@
  * or its loaded byte (+1) is 0; otherwise returns the slot's byte +3.
  *
  * ROM: 0x80092D80 (76 bytes)
+ * Native: the slot index is checked against the table's 64 entries (NAT_AT); loaded_1 is the slot's loaded byte, loaded_3 its type flag.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
 s8 pp_res_slot_loaded_get(s32 arg0);
 
-/* res_slot_loaded_get @ 0x80092D80 */
+/* The type flag (+3) of slot `arg0` when it has data and is marked loaded (+1); 0 otherwise. */
 s8 pp_res_slot_loaded_get(s32 arg0)
 {
-    {
-        u32 temp_v1;
-        temp_v1 = (u32)(arg0 * 20) * 1u + 0x80156D38u;
-        if (pp_ld_s32(temp_v1 + 12 * 1u) == 0)
-            {
-                return 0;
-            }
-        if (pp_ld_s8(temp_v1 + 1 * 1u) == 0)
-            {
-                return 0;
-            }
-        return pp_ld_s8(temp_v1 + 3 * 1u);
-    }
+    const arr_80156D38_t *slot = &NAT_AT(arr_80156D38, arg0);
+    if (slot->p0C == 0)
+        return 0;
+    if (slot->loaded_1 == 0)
+        return 0;
+    return slot->loaded_3;
 }
 
 PPRet pp_thunk_res_slot_loaded_get(const PPArg *a)

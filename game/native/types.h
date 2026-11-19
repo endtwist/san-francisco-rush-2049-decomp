@@ -222941,7 +222941,7 @@ extern void *unk_80156948;
 extern u32 any_edge;
 extern s16 unk_80156950;
 extern PadAxis pad_axes[4];
-extern u32 pad_p1_cur[4];
+extern u32 p1_cur_words[4];
 extern s16 unk_80156988;
 extern s32 unk_8015698C;
 extern s32 scene_node_count;

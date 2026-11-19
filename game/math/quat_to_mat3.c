@@ -8,63 +8,66 @@
  * so the matrix is the transpose of the common right-handed form.
  *
  * ROM: 0x800BFBE8 (384 bytes)
+ * Native: float pointer to contiguous storage; the thunk copies the words into a buffer (nat_nb.h).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_nb.h"
 
-void pp_quat_to_mat3(u32 mat, u32 q, s32 normal);
+void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
 
-/* quat_to_mat3 @ 0x800BFBE8 */
-void pp_quat_to_mat3(u32 mat, u32 q, s32 normal)
+/* Writes the 3x3 matrix mat[0..8] of the quaternion q[0..3] (q[3] the scalar term); `normal` != 0 says q has unit length. */
+void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal)
 {
+    f32 s;
+    f32 xs;
+    f32 ys;
+    f32 zs;
+    if (!normal) {
+        f32 Nq;
+        Nq = ((q[0] * q[0] + q[1] * q[1]) + q[2] * q[2]) + q[3] * q[3];
+        s = Nq > 0.0f ? 2.0f / Nq : 0.0f;
+    } else
+        s = 2.0f;
+    xs = q[0] * s;
+    ys = q[1] * s;
+    zs = q[2] * s;
     {
-        f32 s;
-        f32 xs;
-        f32 ys;
-        f32 zs;
-        if (!normal)
-            {
-                f32 Nq;
-                Nq = ((pp_ld_f32(q + 0 * 4u) * pp_ld_f32(q + 0 * 4u) + pp_ld_f32(q + 1 * 4u) * pp_ld_f32(q + 1 * 4u)) + pp_ld_f32(q + 2 * 4u) * pp_ld_f32(q + 2 * 4u)) + pp_ld_f32(q + 3 * 4u) * pp_ld_f32(q + 3 * 4u);
-                s = Nq > 0.0f ? 2.0f / Nq : 0.0f;
-            }
-        else
-            s = 2.0f;
-        xs = pp_ld_f32(q + 0 * 4u) * s;
-        ys = pp_ld_f32(q + 1 * 4u) * s;
-        zs = pp_ld_f32(q + 2 * 4u) * s;
-        {
-            f32 xx = pp_ld_f32(q + 0 * 4u) * xs;
-            f32 yy = pp_ld_f32(q + 1 * 4u) * ys;
-            f32 zz = pp_ld_f32(q + 2 * 4u) * zs;
-            pp_st_f32(mat + 0 * 4u, 1.0f - (yy + zz));
-            pp_st_f32(mat + 4 * 4u, 1.0f - (xx + zz));
-            pp_st_f32(mat + 8 * 4u, 1.0f - (xx + yy));
-        }
-        {
-            f32 xy = pp_ld_f32(q + 0 * 4u) * ys;
-            f32 wz = pp_ld_f32(q + 3 * 4u) * zs;
-            pp_st_f32(mat + 1 * 4u, -(xy + wz));
-            pp_st_f32(mat + 3 * 4u, -(xy - wz));
-        }
-        {
-            f32 yz = pp_ld_f32(q + 1 * 4u) * zs;
-            f32 wx = pp_ld_f32(q + 3 * 4u) * xs;
-            pp_st_f32(mat + 5 * 4u, -(yz + wx));
-            pp_st_f32(mat + 7 * 4u, -(yz - wx));
-        }
-        {
-            f32 xz = pp_ld_f32(q + 0 * 4u) * zs;
-            f32 wy = pp_ld_f32(q + 3 * 4u) * ys;
-            pp_st_f32(mat + 2 * 4u, xz - wy);
-            pp_st_f32(mat + 6 * 4u, xz + wy);
-        }
+        f32 xx = q[0] * xs;
+        f32 yy = q[1] * ys;
+        f32 zz = q[2] * zs;
+        mat[0] = 1.0f - (yy + zz);
+        mat[4] = 1.0f - (xx + zz);
+        mat[8] = 1.0f - (xx + yy);
+    }
+    {
+        f32 xy = q[0] * ys;
+        f32 wz = q[3] * zs;
+        mat[1] = -(xy + wz);
+        mat[3] = -(xy - wz);
+    }
+    {
+        f32 yz = q[1] * zs;
+        f32 wx = q[3] * xs;
+        mat[5] = -(yz + wx);
+        mat[7] = -(yz - wx);
+    }
+    {
+        f32 xz = q[0] * zs;
+        f32 wy = q[3] * ys;
+        mat[2] = xz - wy;
+        mat[6] = xz + wy;
     }
 }
 
 PPRet pp_thunk_quat_to_mat3(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_quat_to_mat3(a[0].v.i, a[1].v.i, (s32)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 *orig, *mat = nb_load_f32(a[0].v.i, 9, &orig), *q = nb_load_f32(a[1].v.i, 4, NULL);
+    pp_quat_to_mat3(mat, q, (s32)a[2].v.i);
+    nb_store_words(a[0].v.i, mat, orig, 9);
+    nb_free(mat); free(orig); nb_free(q);
     return r;
 }
 const PPPortInfo pp_info_quat_to_mat3 = { "quat_to_mat3", 0x800BFBE8u, "iii", 'v', 32, pp_thunk_quat_to_mat3, 'g' };

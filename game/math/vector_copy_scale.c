@@ -5,28 +5,32 @@
  * they may be the same vector.
  *
  * ROM: 0x8008B474 (80 bytes)
+ * Native: two float[3] through the thunk's buffers (nat_nb.h); vec3_inv_len stays a registry call on the source address.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_nb.h"
 #include "rom_calls.h"
 
-void pp_vector_copy_scale(u32 arg0, u32 arg1);
+void pp_vector_copy_scale(const f32 *src, f32 *dst);
 
-/* vector_copy_scale @ 0x8008B474 */
-void pp_vector_copy_scale(u32 arg0, u32 arg1)
+/* Copies the vector src[0..2] to dst scaled to unit length (times vec3_inv_len of src). */
+void pp_vector_copy_scale(const f32 *src, f32 *dst)
 {
-    {
-        f32 temp_f0;
-        temp_f0 = vec3_inv_len(arg0);
-        pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 0 * 1u) * temp_f0);
-        pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 4 * 1u) * temp_f0);
-        pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 8 * 1u) * temp_f0);
-    }
+    f32 scale = vec3_inv_len(nat_map_n64(src));
+    dst[0] = src[0] * scale;
+    dst[1] = src[1] * scale;
+    dst[2] = src[2] * scale;
 }
 
 PPRet pp_thunk_vector_copy_scale(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_vector_copy_scale(a[0].v.i, a[1].v.i);
+    f32 *src = nb_load_f32(a[0].v.i, 3, NULL), *orig, *dst = nb_load_f32(a[1].v.i, 3, &orig);
+    pp_vector_copy_scale(src, dst);
+    nb_store_words(a[1].v.i, dst, orig, 3);
+    nb_free(src); nb_free(dst); free(orig);
     return r;
 }
 const PPPortInfo pp_info_vector_copy_scale = { "vector_copy_scale", 0x8008B474u, "ii", 'v', 32, pp_thunk_vector_copy_scale, 'g' };

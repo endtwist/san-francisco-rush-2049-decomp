@@ -939,7 +939,7 @@ extend text
 #   current buttons of the four pads (a word each)
 array pad_cur 0x8013FED0 u32 4
 #   the scan's controller word of each pad (the generated root p1_cur had pad 0 only; blocks over the other pads' words kept them)
-array pad_p1_cur 0x80156978 u32 4 fixed
+array p1_cur_words 0x80156978 u32 4 fixed
 #   stick of each pad: X and Y floats, 8 bytes a pad
 struct PadStick 8
   x 0 f32

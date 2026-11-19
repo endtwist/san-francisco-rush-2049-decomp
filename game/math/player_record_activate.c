@@ -9,45 +9,52 @@
  * calls player_state_set(slot, 1).
  *
  * ROM: 0x800FD7E8 (244 bytes)
+ * Native: the player table is players[4]; the per-player input words at 0x80156978 and the stick pairs at 0x80156958 are the whole tables of input/pad_homes.h; the slot byte at +1 is PlayerRec.port.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "input/pad_homes.h"
 #include "rom_calls.h"
 
-void pp_player_record_activate(u32 arg0, s32 arg1);
+void pp_player_record_activate(u32 player, s32 force);
 
-/* player_record_activate @ 0x800FD7E8 */
-void pp_player_record_activate(u32 arg0, s32 arg1)
+/* The per-player input words (p1_cur at 0x80156978) and the stick pairs (0x80156958) are the whole tables of input/pad_homes.h. */
+static u32 player_cur_get(u32 player)
 {
-    {
-        u32 r;
-        u32 t;
-        u32 e;
-        if (arg1 != 0)
-            {
-                r = 0x8014A118u + arg0 * 76 * 1u;
-                t = 0x80156998u + arg0 * 4u;
-            }
-        else
-            {
-                r = 0x8014A118u + arg0 * 76 * 1u;
-                if (pp_ld_u8(r + 1 /*.active*/) != 5)
-                    return;
-                t = 0x80156998u + arg0 * 4u;
-                if (!(pp_ld_s32(t) & 1))
-                    return;
-            }
-        if (arg0)
-            {
-            }
-        pp_st_u8(r + 1 /*.active*/, (u8)arg0);
-        pp_st_s32(r + 8 /*.unk08*/, pp_ld_s32(0x80156978u + arg0 * 4u));
-        pp_st_s32(r + 4 /*.unk04*/, pp_ld_s32(t));
-        pp_st_s32(r + 12 /*.unk0C*/, pp_ld_s32(0x80143A00u + arg0 * 4u));
-        e = 0x80156958u + arg0 * 8u;
-        pp_st_f32(r + 16 /*.unk10*/, pp_ld_f32(e + 0 /*.unk0*/));
-        pp_st_f32(r + 20 /*.unk14*/, pp_ld_f32(e + 4 /*.unk4*/));
-        player_state_set((s32)(arg0 & 255), 1);
+    return pad_p1_cur(player);
+}
+
+static void player_stick_get(u32 player, f32 *x, f32 *y)
+{
+    *x = pad_axis_h(player);
+    *y = pad_axis_v(player);
+}
+
+/* Fills the record of player `player` from the per-player input words and calls player_state_set(player, 1); without `force` nothing happens unless the record's slot byte is 5 and bit 0 of its word in unk_80156998 is set. */
+void pp_player_record_activate(u32 player, s32 force)
+{
+    PlayerRec *record;
+    u32 *word;
+    f32 stick_x, stick_y;
+    if (player >= 4)
+        pp_fault("player index out of range", player);
+    record = &players[player];
+    word = &unk_80156998[player];
+    if (force == 0) {
+        if (record->port != 5)
+            return;
+        if (!(*word & 1))
+            return;
     }
+    record->port = (u8)player;
+    record->cur = player_cur_get(player);
+    record->edge = *word;
+    record->repeat = repeat[player].buttons;
+    player_stick_get(player, &stick_x, &stick_y);
+    record->sx = stick_x;
+    record->sy = stick_y;
+    player_state_set((s32)(player & 255), 1);
 }
 
 PPRet pp_thunk_player_record_activate(const PPArg *a)

@@ -6,26 +6,30 @@
  * order.
  *
  * ROM: 0x800D03DC (72 bytes)
+ * Native: the angles are a float[3]; the matrix is only passed on to the three rotate calls (registry calls on its address) and is not read or written here.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_nb.h"
 #include "rom_calls.h"
 
-void pp_rotateuv(u32 arg0, u32 arg1);
+void pp_rotateuv(const f32 *angles, f32 *mat);
 
-/* rotateuv */
-void pp_rotateuv(u32 arg0, u32 arg1)
+/* Rotates the matrix `mat` about y by angles[1], then x by angles[0], then z by angles[2] (mat3_rotate_y / _x / _z). */
+void pp_rotateuv(const f32 *angles, f32 *mat)
 {
-    {
-        mat3_rotate_y(pp_ld_f32(arg0 + 4 * 1u), arg1);
-        mat3_rotate_x(pp_ld_f32(arg0 + 0 * 1u), arg1);
-        mat3_rotate_z(pp_ld_f32(arg0 + 8 * 1u), arg1);
-    }
+    mat3_rotate_y(angles[1], nat_map_n64(mat));
+    mat3_rotate_x(angles[0], nat_map_n64(mat));
+    mat3_rotate_z(angles[2], nat_map_n64(mat));
 }
 
 PPRet pp_thunk_rotateuv(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_rotateuv(a[0].v.i, a[1].v.i);
+    f32 *angles = nb_load_f32(a[0].v.i, 3, NULL);
+    pp_rotateuv(angles, (f32 *)nat_ptr(a[1].v.i));
+    nb_free(angles);
     return r;
 }
 const PPPortInfo pp_info_rotateuv = { "rotateuv", 0x800D03DCu, "ii", 'v', 32, pp_thunk_rotateuv, 'g' };

@@ -3972,7 +3972,7 @@ void *unk_80156948;
 u32 any_edge;
 s16 unk_80156950;
 PadAxis pad_axes[4];
-u32 pad_p1_cur[4];
+u32 p1_cur_words[4];
 s16 unk_80156988;
 s32 unk_8015698C;
 s32 scene_node_count;
@@ -425773,7 +425773,7 @@ const NatRoot nat_roots[] = {
     { "any_edge", (void *)&any_edge, 0x8015694Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80156950", (void *)&unk_80156950, 0x80156950u, 1, 2, 2, -1, 2, 2 },
     { "pad_axes", (void *)pad_axes, 0x80156958u, 4, 8, sizeof(PadAxis), 2476, 0, 0 },
-    { "pad_p1_cur", (void *)pad_p1_cur, 0x80156978u, 4, 4, 4, -1, 5, 4 },
+    { "p1_cur_words", (void *)p1_cur_words, 0x80156978u, 4, 4, 4, -1, 5, 4 },
     { "unk_80156988", (void *)&unk_80156988, 0x80156988u, 1, 2, 2, -1, 2, 2 },
     { "unk_8015698C", (void *)&unk_8015698C, 0x8015698Cu, 1, 4, 4, -1, 4, 4 },
     { "scene_node_count", (void *)&scene_node_count, 0x80156990u, 1, 4, 4, -1, 4, 4 },
