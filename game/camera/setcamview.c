@@ -12,11 +12,13 @@
  * record + 0x50) is the nine floats from dr_uvs_tilt_00. The profile chain of the car's player (profile_types.h) is a parameter, which the
  * thunk builds from the player's handle word; only the steady-move camera reads it. The thread stop and start around the chase camera's
  * force average are platform calls on the game thread (0x80034840) and keep their address operand; the ray test (pos_pull_toward_target_if_blocked)
- * is a callee that keeps its registry call: its vector operand is a local the original kept in its frame.
+ * is a callee that keeps its registry call: its vector operand is a local the original kept in its frame. The orbit camera makes registry calls of its
+ * own (sin and cos), so it is replayed under the harness too (a callee called directly cannot make registry calls: its calls are not in the log of the
+ * caller) and is the direct call in the end state.
  *
  * ROM: 0x800EB028 (1640 bytes)
  *
- * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800EAFDC=camera/view1_suscomp_offset.c, 0x800EA108=camera/DeathCam.c, 0x800EA2DC=camera/UpdateCarObj.c, 0x800E9E2C=camera/circle_camera_around_car.c, 0x800E9C70=camera/fix_camera_in_space.c, 0x800E95DC=camera/steady_move_cam.c, 0x800E8F10=camera/cam_path_follow.c, 0x800E8D50=camera/cam_view_follow.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x800CFDEC=math/interpolate.c, 0x800E9234=camera/init_view3.c, 0x800CDE38=save/profile_view_get.c, 0x800B9338=track/path_point_next.c
+ * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800EAFDC=camera/view1_suscomp_offset.c, 0x800EA108=camera/DeathCam.c, 0x800EA2DC=camera/UpdateCarObj.c, 0x800E9C70=camera/fix_camera_in_space.c, 0x800E95DC=camera/steady_move_cam.c, 0x800E8F10=camera/cam_path_follow.c, 0x800E8D50=camera/cam_view_follow.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x800CFDEC=math/interpolate.c, 0x800E9234=camera/init_view3.c, 0x800CDE38=save/profile_view_get.c, 0x800B9338=track/path_point_next.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -33,7 +35,6 @@
 #undef view1_suscomp_offset
 #undef DeathCam
 #undef UpdateCarObj
-#undef circle_camera_around_car
 #undef fix_camera_in_space
 #undef steady_move_cam
 #undef cam_path_follow
@@ -46,7 +47,7 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 f32 view1_suscomp_offset(const Car *car);
 void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
 void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos);
-void circle_camera_around_car(const CarData *object, const f32 *carpos, const f32 *matrix);
+void (circle_camera_around_car)(const CarData *object, const f32 *carpos, const f32 *matrix);
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
@@ -207,7 +208,8 @@ void setcamview(CarData *e, const ProfileOwner *owner)
         pull_eye_if_blocked(cam, e->pos, 0);
         break;
     case 5:
-        circle_camera_around_car(e, cam->pos_24, &e->dr_uvs_tilt_00);
+        NAT_CALL(circle_camera_around_car(nat_map_n64(e), nat_map_n64(cam->pos_24), nat_map_n64(&e->dr_uvs_tilt_00)),
+                 (circle_camera_around_car)(e, cam->pos_24, &e->dr_uvs_tilt_00));
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         break;
