@@ -20323,9 +20323,28 @@ member	GhostRefB	next	0x0	0	4	1	4	be	ptr	GhostRefB		heap_types.spec	20
 member	GhostRefB	id	0x4	8	4	1	4	be	s32			heap_types.spec	20
 member	GhostRefHeadA	first	0x0	0	4	1	4	be	ptr	GhostRefA		heap_types.spec	20
 member	GhostRefHeadB	first	0x0	0	4	1	4	be	ptr	GhostRefB		heap_types.spec	20
-member	ProfileBlock	mode	0x47	0	1	1	1	be	u8			heap_types.spec	20
+member	ProfileBlock	ctrl_sum	0x38	0	4	1	4	be	s32			heap_types.spec	20
+member	ProfileBlock	ctrl	0x3C	4	1	11	1	be	u8			heap_types.spec	20
+member	ProfileBlock	mode	0x47	15	1	1	1	be	u8			heap_types.spec	20
+member	ProfileBlock	sum_a	0x48	16	4	1	4	be	u32			heap_types.spec	20
+member	ProfileBlock	a	0x4C	20	1	16	1	be	u8			heap_types.spec	20
+member	ProfileBlock	sum_6	0x5C	36	4	1	4	be	u32			heap_types.spec	20
+member	ProfileBlock	b6	0x60	40	1	12	1	be	u8			heap_types.spec	20
+member	ProfileBlock	sum_4	0x6C	52	4	1	4	be	u32			heap_types.spec	20
+member	ProfileBlock	b4	0x70	56	1	16	1	be	u8			heap_types.spec	20
+member	ProfileBlock	sum_5	0x80	72	4	1	4	be	u32			heap_types.spec	20
+member	ProfileBlock	b5	0x84	76	1	8	1	be	u8			heap_types.spec	20
+member	ProfileBlock	prog_a	0x8C	84	1	1152	1	be	u8			heap_types.spec	20
+member	ProfileBlock	prog_b	0x50C	1236	1	256	1	be	u8			heap_types.spec	20
+member	ProfileBlock	prog_c	0x60C	1492	1	96	1	be	u8			heap_types.spec	20
+member	ProfileBlock	prog_d	0x66C	1588	1	24	1	be	u8			heap_types.spec	20
+member	ProfileBlock	prog_e	0x684	1612	1	112	1	be	u8			heap_types.spec	20
+member	ProfileBlock	rec	0x6F4	1724	1	76	1	be	u8			heap_types.spec	20
 member	ProfileSlot	data	0x0	0	4	1	4	be	ptr	ProfileBlock		heap_types.spec	20
-member	ProfileSlot	next	0x2C	8	4	1	4	be	ptr	ProfileSlot		heap_types.spec	20
+member	ProfileSlot	note	0x8	8	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
+member	ProfileSlot	name	0x14	16	1	13	1	be	u8			heap_types.spec	20
+member	ProfileSlot	ctrl	0x21	29	1	11	1	be	u8			heap_types.spec	20
+member	ProfileSlot	next	0x2C	40	4	1	4	be	ptr	ProfileSlot		heap_types.spec	20
 member	ProfileRef	slot	0x0	0	4	1	4	be	ptr	ProfileSlot		heap_types.spec	20
 member	PakNote	next	0x0	0	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	PakNote	prev	0x4	8	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20

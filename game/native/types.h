@@ -23005,14 +23005,33 @@ struct GhostRefHeadB {
     GhostRefB *first;  /* N64 +0x0 */
 };
 
-/* ProfileBlock: 1 bytes native, 72 bytes N64 */
+/* ProfileBlock: 1800 bytes native, 2064 bytes N64 */
 struct ProfileBlock {
+    s32 ctrl_sum;  /* N64 +0x38 */
+    u8 ctrl[11];  /* N64 +0x3C */
     u8 mode;  /* N64 +0x47 */
+    u32 sum_a;  /* N64 +0x48 */
+    u8 a[16];  /* N64 +0x4C */
+    u32 sum_6;  /* N64 +0x5C */
+    u8 b6[12];  /* N64 +0x60 */
+    u32 sum_4;  /* N64 +0x6C */
+    u8 b4[16];  /* N64 +0x70 */
+    u32 sum_5;  /* N64 +0x80 */
+    u8 b5[8];  /* N64 +0x84 */
+    u8 prog_a[1152];  /* N64 +0x8C */
+    u8 prog_b[256];  /* N64 +0x50C */
+    u8 prog_c[96];  /* N64 +0x60C */
+    u8 prog_d[24];  /* N64 +0x66C */
+    u8 prog_e[112];  /* N64 +0x684 */
+    u8 rec[76];  /* N64 +0x6F4 */
 };
 
-/* ProfileSlot: 16 bytes native, 48 bytes N64 */
+/* ProfileSlot: 48 bytes native, 48 bytes N64 */
 struct ProfileSlot {
     ProfileBlock *data;  /* N64 +0x0 */
+    PakNoteHandle *note;  /* N64 +0x8 */
+    u8 name[13];  /* N64 +0x14 */
+    u8 ctrl[11];  /* N64 +0x21 */
     ProfileSlot *next;  /* N64 +0x2C */
 };
 
