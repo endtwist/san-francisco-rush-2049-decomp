@@ -16,66 +16,59 @@
  * ROM: 0x80094888 (332 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-void pp_effect_node_texture_anim_step(u32 obj, s16 mode);
+void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode);
 
-void pp_effect_node_texture_anim_step(u32 obj, s16 mode)
+/* The model record the node drives is a heap record behind the untyped link: it is made at its N64 address (TexAnimModel, spec). */
+void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
 {
-    {
-        u32 m;
-        u32 kind;
-        s16 f;
-        s16 id;
-        u16 tex;
-        if (mode == 0)
-            {
-apply:
-                effect_node_free(obj, 1);
+    TexAnimModel *m;
+    s16 f;
+    s16 id;
+    u16 tex;
+    if (mode != 0) {
+        if (walk_disable != 0)
+            return;
+        m = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(obj->link));
+        obj->value -= tick_dt;
+        if (obj->value > 0.0f)
+            return;
+        obj->count = (s16)(obj->count + 1);
+        obj->value = 0.0625f;
+        if (obj->count >= m->count) {
+            const ObjectModel *kind;
+            kind = &NAT_AT(object_models, m->type);
+            if (kind->flags & 4096) {
+                effect_node_free(nat_map_n64(obj), 1);
                 return;
             }
-        if (LD(walk_disable) != 0)
-            {
+            if (kind->flags & 8192) {
+                scene_node_free(m->id, 0, 0);
+                effect_node_free(nat_map_n64(obj), 1);
                 return;
             }
-        m = pp_ld_u32(obj + 12 /*Obj.model*/);
-        ({ u32 _t1 = obj + 16 /*Obj.timer*/; pp_st_f32(_t1, pp_ld_f32(_t1) - LD(tick_dt)); });
-        if (pp_ld_f32(obj + 16 /*Obj.timer*/) > 0.0f)
-            {
-                return;
-            }
-        ({ u32 _t2 = obj + 4 /*Obj.frame*/; s16 _o = pp_ld_s16(_t2); s16 _n = (s16)(_o + 1); pp_st_s16(_t2, _n); _o; });
-        pp_st_f32(obj + 16 /*Obj.timer*/, 0.0625f);
-        if (pp_ld_s16(obj + 4 /*Obj.frame*/) >= pp_ld_s16(m + 90 /*Model.count*/))
-            {
-                kind = 0x80117530u + (u32)pp_ld_s16(m + 16 /*Model.type*/) * 48u;
-                if (pp_ld_u16(kind + 18 /*Kind.flags*/) & 4096)
-                    {
-                        goto apply;
-                    }
-                if (pp_ld_u16(kind + 18 /*Kind.flags*/) & 8192)
-                    {
-                        scene_node_free(pp_ld_s16(m + 14 /*Model.id*/), 0, 0);
-                        goto apply;
-                    }
-                pp_st_s16(obj + 4 /*Obj.frame*/, 0);
-            }
-        f = (s16)(pp_ld_s16(m + 88 /*Model.base*/) + pp_ld_s16(obj + 4 /*Obj.frame*/));
-        if (f != pp_ld_s16(m + 80 /*Model.cur*/))
-            {
-                id = pp_ld_s16(m + 14 /*Model.id*/);
-                tex = LD(texframes, f, tex_id);
-                ST(models, id, id, tex);
-                pp_st_s16(m + 80 /*Model.cur*/, f);
-            }
+            obj->count = 0;
+        }
+        f = (s16)(m->base + obj->count);
+        if (f != m->cur) {
+            id = m->id;
+            tex = NAT_AT(texframes, f).tex_id_0;
+            NAT_AT(models, id).id = tex;
+            m->cur = f;
+        }
+        return;
     }
+    effect_node_free(nat_map_n64(obj), 1);
 }
 
 PPRet pp_thunk_effect_node_texture_anim_step(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_effect_node_texture_anim_step(a[0].v.i, (s16)a[1].v.i);
+    pp_effect_node_texture_anim_step((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_effect_node_texture_anim_step = { "effect_node_texture_anim_step", 0x80094888u, "ii", 'v', 32, pp_thunk_effect_node_texture_anim_step, 'g' };

@@ -64,12 +64,12 @@ static void pp_seq_tempo_track_handle(void)
 {
     SequenceContext *context = seq.current_context;
     if (context->timingStartF68) {
-        while (mx_ld_u32(context->currentF6C + 0) != 4294967295u) {
-            if (context->highF74 + context->half120 < mx_ld_u32(context->currentF6C + 0))
+        while (mxr_be32((const u8 *)context->currentF6C) != 4294967295u) {
+            if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
                 break;
-            context->rate124 = mx_ld_u32(context->currentF6C + 4);
+            context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);
             synthSetBpm(context->rate124, (u8)seq.current_index);
-            context->currentF6C = context->currentF6C + 8;
+            context->currentF6C = (const u8 *)context->currentF6C + 8;
         }
     }
 }
@@ -80,7 +80,7 @@ void pp_seqHandle(void)
     u8 first;
     u8 second;
     u8 third;
-    if (unk_8004F808) {
+    if (synth.frame_samples) {
         for (i = 0; i < MX_COUNT(seq_contexts); i++) {
             if (seq_contexts[i].activeFC0) {
                 seq.current_context = &seq_contexts[i];

@@ -6,24 +6,25 @@
  * ROM: 0x8001F7EC (120 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 
 void pp_voice_free_list_init(void);
 
 void pp_voice_free_list_init(void)
 {
-    {
-        u32 i;
-        for (i = 0; i < pp_ld_u8(0x8004FA18u); i++)
-            {
-                pp_st_u8(0x80050440u + i * 4u + 0 /*ChannelLink.previous*/, (u8)(i - 1));
-                pp_st_u8(0x80050440u + i * 4u + 1 /*ChannelLink.next*/, (u8)(i + 1));
-                pp_st_u16(0x80050440u + i * 4u + 2 /*ChannelLink.flags*/, 1);
-            }
-        pp_st_u8(0x80050440u + 0 * 4u + 0 /*ChannelLink.previous*/, 255);
-        pp_st_u8(0x80050440u + (u32)(pp_ld_u8(0x8004FA18u) - 1) * 4u + 1 /*ChannelLink.next*/, 255);
-        pp_st_u8(0x800504C0u, 0);
-        pp_st_u8(0x800504C1u, (u8)(pp_ld_u8(0x8004FA18u) - 1));
+    u32 i;
+    assert(snd_engine_8004FA18.voice_count >= 1 && snd_engine_8004FA18.voice_count <= MX_COUNT(voice_free_links));
+    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+        voice_free_links[i].previous = (u8)(i - 1);
+        voice_free_links[i].next = (u8)(i + 1);
+        voice_free_links[i].active = 1;
     }
+    voice_free_links[0].previous = 255;
+    voice_free_links[snd_engine_8004FA18.voice_count - 1].next = 255;
+    voice_pool.free_head = 0;
+    voice_pool.free_tail = (u8)(snd_engine_8004FA18.voice_count - 1);
 }
 
 PPRet pp_thunk_voice_free_list_init(const PPArg *a)

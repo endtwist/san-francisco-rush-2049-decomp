@@ -9,37 +9,29 @@
  * ROM: 0x80023B50 (140 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_synth_var_set(u32 voice, u8 isController, u8 index, s16 value);
+void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
 
-void pp_synth_var_set(u32 voice, u8 isController, u8 index, s16 value)
+void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value)
 {
-    {
-        if (isController)
-            {
-                inpSetExCtrl(voice, index, value);
-            }
+    if (isController) {
+        inpSetExCtrl(nat_map_n64(voice), index, value);
+    } else {
+        index = (u8)(index & 31);
+        if (index < 16)
+            voice->variables[index] = value;
         else
-            {
-                index = (u8)(index & 31);
-                if (index < 16)
-                    {
-                        pp_st_s16(voice + 384 /*VoiceState.variables180*/ + index * 2u, value);
-                    }
-                else
-                    {
-                        ST(arr_8004BE98, index - 16, word, value);
-                    }
-            }
+            arr_8004BE98[index - 16].word = value;
     }
 }
 
 PPRet pp_thunk_synth_var_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_synth_var_set(a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i, (s16)a[3].v.i);
+    pp_synth_var_set((VoiceState *)nat_ptr(a[0].v.i), (u8)a[1].v.i, (u8)a[2].v.i, (s16)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_synth_var_set = { "synth_var_set", 0x80023B50u, "iiii", 'v', 32, pp_thunk_synth_var_set, 'g' };

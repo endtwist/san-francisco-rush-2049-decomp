@@ -6,44 +6,47 @@
  * ROM: 0x8001EE9C (240 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 
-void pp_voiceRemovePriority(u32 state);
+void pp_voiceRemovePriority(VoiceState *state);
 
-void pp_voiceRemovePriority(u32 state)
+/* Takes the voice off the list of its priority level (voice_channel_head chain of arr_800504C8 links); a level whose list
+ * becomes empty leaves the sorted list of used levels (voice_group_list, arr_80050648). */
+void pp_voiceRemovePriority(VoiceState *state)
 {
-    {
-        u32 link;
-        u32 group;
-        link = 0x800504C8u + (pp_ld_u32(state + 96 /*VoicePrefix_8001EE9C.identifier60*/) & 255) * 4u;
-        if (pp_ld_u16(link + 2 /*ChannelLink_8001EE9C.active*/) == 1)
-            {
-                if (pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/) != 255)
-                    ST(arr_800504C8, pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/), next, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/));
-                else
-                    ST(voice_channel_head, pp_ld_u8(state + 46 /*VoicePrefix_8001EE9C.channel2E*/), voice_index, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/));
-                if (pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/) != 255)
-                    ST(arr_800504C8, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/), previous, pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/));
-                else
-                    if (pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/) == 255)
-                        {
-                            group = 0x80050648u + pp_ld_u8(state + 46 /*VoicePrefix_8001EE9C.channel2E*/) * 4u;
-                            if (pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/) != 65535)
-                                ST(arr_80050648, pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/), next, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/));
-                            else
-                                ST(voice_group_list.head, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/));
-                            if (pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/) != 65535)
-                                ST(arr_80050648, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/), previous, pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/));
-                        }
-                pp_st_u16(link + 2 /*ChannelLink_8001EE9C.active*/, 0);
-            }
+    arr_800504C8_t *link;
+    arr_80050648_t *group;
+    MX_CHECK(state->identifier & 255, arr_800504C8);
+    link = &arr_800504C8[state->identifier & 255];
+    if (link->active == 1) {
+        if (link->previous != 255) {
+            MX_CHECK(link->previous, arr_800504C8);
+            arr_800504C8[link->previous].next = link->next;
+        } else {
+            voice_channel_head[state->channel2E].voice_index = link->next;
+        }
+        if (link->next != 255) {
+            MX_CHECK(link->next, arr_800504C8);
+            arr_800504C8[link->next].previous = link->previous;
+        } else if (link->previous == 255) {
+            group = &arr_80050648[state->channel2E];
+            if (group->previous != 65535)
+                arr_80050648[group->previous].next = group->next;
+            else
+                voice_group_list.head = group->next;
+            if (group->next != 65535)
+                arr_80050648[group->next].previous = group->previous;
+        }
+        link->active = 0;
     }
 }
 
 PPRet pp_thunk_voiceRemovePriority(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceRemovePriority(a[0].v.i);
+    pp_voiceRemovePriority((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_voiceRemovePriority = { "voiceRemovePriority", 0x8001EE9Cu, "i", 'v', 32, pp_thunk_voiceRemovePriority, 'g' };

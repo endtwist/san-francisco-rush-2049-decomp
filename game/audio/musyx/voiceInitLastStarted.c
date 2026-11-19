@@ -6,26 +6,22 @@
  * ROM: 0x800218CC (112 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 
 void pp_voiceInitLastStarted(void);
 
 void pp_voiceInitLastStarted(void)
 {
-    {
-        u32 row;
-        u32 index;
-        for (row = 0; row < 8; row++)
-            {
-                for (index = 0; index < 16; index++)
-                    {
-                        pp_st_u8(0x80056160u + row * 16u + index * 1u, 255);
-                    }
-            }
-        for (index = 0; index < 32; index++)
-            {
-                ST(last_started, index, voice_index, 255);
-            }
+    s32 i;
+    for (i = 0; i < MX_COUNT(last_started_sets); i++) {
+        MX_CHECK(i, last_started_sets);
+        last_started_sets[i] = 255;
+    }
+    for (i = 0; i < MX_COUNT(last_started); i++) {
+        MX_CHECK(i, last_started);
+        last_started[i].voice_index = 255;
     }
 }
 

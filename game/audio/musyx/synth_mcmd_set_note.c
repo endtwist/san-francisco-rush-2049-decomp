@@ -6,29 +6,26 @@
  * ROM: 0x800225FC (124 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
-#include "records.h"
 
-u8 pp_synth_mcmd_set_note(u32 state, u32 command);
+u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_set_note(u32 state, u32 command)
+u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command)
 {
-    {
-        STR(rec2_284, state, note, (u16)((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) & 127));
-        pp_st_s8(state + 192 /*MacroState_800225FC.detuneC0*/, (s8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16));
-        if (voiceIsLastStarted(state))
-            {
-                inpSetMidiLastNote(LDR(rec2_284, state, midi_channel), LDR(rec2_284, state, midi_set), (u8)LDR(rec2_284, state, note));
-            }
-        pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, 4);
-        return (u8)synth_mcmd_wait(state, command);
-    }
+    state->key = (u16)((u8)(command->unk_0 >> 8) & 127);
+    state->cents = (s8)(command->unk_0 >> 16);
+    if (voiceIsLastStarted(nat_map_n64(state)))
+        inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
+    command->unk_0 = 4;
+    return (u8)synth_mcmd_wait(nat_map_n64(state), nat_map_n64(command));
 }
 
 PPRet pp_thunk_synth_mcmd_set_note(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_set_note(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_set_note((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_set_note = { "synth_mcmd_set_note", 0x800225FCu, "ii", 'i', 8, pp_thunk_synth_mcmd_set_note, 'g' };

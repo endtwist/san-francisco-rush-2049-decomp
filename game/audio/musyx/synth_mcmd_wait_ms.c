@@ -5,22 +5,23 @@
  * ROM: 0x80021B9C (36 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-u8 pp_synth_mcmd_wait_ms(u32 state, u32 command);
+u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_wait_ms(u32 state, u32 command)
+/* Byte 6 of the command (bits 8 to 15 of its second word) is the "milliseconds" option of WAIT. */
+u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command)
 {
-    {
-        pp_st_u8(command + 6 * 1u, 1);
-        return (u8)synth_mcmd_wait(state, command);
-    }
+    command->unk_4 = (command->unk_4 & 0xFFFF00FFu) | 0x00000100u;
+    return (u8)synth_mcmd_wait(nat_map_n64(state), nat_map_n64(command));
 }
 
 PPRet pp_thunk_synth_mcmd_wait_ms(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_wait_ms(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_wait_ms((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_wait_ms = { "synth_mcmd_wait_ms", 0x80021B9Cu, "ii", 'i', 8, pp_thunk_synth_mcmd_wait_ms, 'g' };

@@ -10,41 +10,35 @@
  * ROM: 0x80094A54 (468 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_records_remove_owner(s32 handle);
 
-void pp_records_remove_owner(s32 handle)
+/* Removes `id` from every ranked list: later entries move up one place, the last takes value 0.0 and id -1, and the same slot is
+ * looked at again. */
+void pp_records_remove_owner(s32 id)
 {
-    {
-        s32 outer;
-        s32 slot;
-        s32 index;
-        u32 handles;
-        u32 weights;
-        s32 id;
-        id = handle;
-        for (outer = 0; outer < 12; outer++)
-            {
-                for (handle = 0; handle < 60; handle = handle + 20)
-                    {
-                        handles = 0x80151690u + (u32)outer * 60u + (u32)handle * 1u;
-                        for (slot = 0; slot < 5; slot++)
-                            {
-                                if (id == pp_ld_s32(handles + (u32)slot * 4u))
-                                    {
-                                        weights = 0x80150F88u + (u32)outer * 96u + 4 * 1u + (u32)handle * 1u;
-                                        for (index = slot; index < 4; index++)
-                                            {
-                                                pp_st_f32(weights + (u32)index * 4u, pp_ld_f32(weights + (u32)(index + 1) * 4u));
-                                                pp_st_s32(handles + (u32)index * 4u, pp_ld_s32(handles + (u32)(index + 1) * 4u));
-                                            }
-                                        pp_st_f32(weights + (u32)index * 4u, 0.0f);
-                                        pp_st_s32(handles + (u32)index * 4u, -1);
-                                        slot--;
-                                    }
-                            }
+    s32 group;
+    s32 list;
+    s32 slot;
+    s32 index;
+    for (group = 0; group < 12; group++) {
+        for (list = 0; list < 3; list++) {
+            s32 *ids = &rank_ids[group].id[list * 5];
+            f32 *weights = &rank_weights[group].weight[list * 5];
+            for (slot = 0; slot < 5; slot++) {
+                if (id == ids[slot]) {
+                    for (index = slot; index < 4; index++) {
+                        weights[index] = weights[index + 1];
+                        ids[index] = ids[index + 1];
                     }
+                    weights[index] = 0.0f;
+                    ids[index] = -1;
+                    slot--;
+                }
             }
+        }
     }
 }
 

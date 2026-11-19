@@ -284,12 +284,14 @@ ptrfield seq_t 8 SequenceContext
 #   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
 #   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
 struct VoiceState 416
-  command00                0     u32
-  current04                4     u32
+  command00                0     ptr
+  current04                4     ptr
   saved08                  8     u32
   next_identifier          16    u32
   parent_identifier        20    u32
   entry18                  24    ptr VidNode
+  trap1C                   28    u32
+  trap20                   32    u32
   flags          36  u32
   age28                    40    u32
   ageSpeed2C               44    u16
@@ -330,6 +332,8 @@ struct VoiceState 416
   depth99                  153   u8
   flag9A                   154   u8
   deadline9C               156   u32
+  wait_base                160   u32
+  wait_clock               164   u32
   pan_ramp_time            168   u32
   pan_target               172   u32
   pitch_step_count         176   u8
@@ -384,6 +388,7 @@ struct VoiceState 416
   lfo170        368  s16
   lfo_1_period             376   u32
   lfo17C        380  s16
+  variables     384  s16[16]
 root synth_voice_table 0x8004BEB8 VoiceState 32
 
 # ---- round 1, batch B2 additions (game/audio/musyx): the rest of the sequence, voice and synth tables the B2 functions index
@@ -407,6 +412,9 @@ struct ChannelState 40
 root synth_channels 0x8004F300 ChannelState 32
 #   the node pool of the voice-id list (vidInit: 32 nodes of 16 bytes at 0x80050A50, linked through next / previous, `key` the public id,
 #   `value` the voice slot) and the head / free-list words of vid_list as pointers
+# ---- lane r1-B3 (round 1, batch B3): MusyX voice manager state that the state map holds in fragments. A spec root takes its
+# declared bytes before every other block; only the members declared here are taken, the rest of each voice stays where it was.
+#   VidNode: the 32 public voice-id nodes (16 bytes) of the sorted used list and the free list; vid_list.head and .free_nodes point at them
 struct VidNode 16
   next      0  ptr VidNode
   previous  4  ptr VidNode
@@ -419,3 +427,84 @@ ptrfield vid_list_t 520 VidNode
 struct SndGroupSlot 4
   group 0 ptr
 root snd_group_slots 0x80038398 SndGroupSlot 130
+#   ChannelLink: 4-byte links of the voice free list (0x80050440, one per voice; head/tail in voice_pool); the priority lists at 0x800504C8
+#   have the same shape (arr_800504C8)
+struct ChannelLink 4
+  previous  0  u8
+  next      1  u8
+  active    2  u16
+root voice_free_links 0x80050440 ChannelLink 32
+#   portamento-active bytes (set * 16 + channel) and last-started voice bytes (set * 16 + channel) of the 8 MIDI sets
+array porta_active 0x800560C0 u8 128
+array last_started_sets 0x80056160 u8 128
+#   ranked lists of owner ids (records_remove_owner): 12 groups, each three lists of five s32 ids (60 bytes), and the f32 values
+#   that go with them (96-byte groups, three lists of five from +4)
+struct RankIds 60
+  id 0 s32[15]
+root rank_ids 0x80151690 RankIds 12
+struct RankWeights 96
+  weight 4 f32[15]
+root rank_weights 0x80150F88 RankWeights 12
+#   the part of a checkpoint section (80 bytes, checkpoints[]) that gate_table_load clears and the state map holds as separate
+#   half-words of one flat block: s16 cells at +56 .. +73 (the cells before it, +34 .. +55, are members of Checkpoint)
+struct CheckpointCellsTail 80
+  cell 56 s16[9]
+root checkpoint_cells_tail 0x80151CF4 CheckpointCellsTail 10
+#   skid marks (game/audio/skid_marks_fade.c, pool at 0x80155220): the pool header (head of the active list +16, free list +20) and the
+#   100 nodes of 36 bytes from 0x80155B30. Only the node members the fade reads or writes are declared.
+struct SkidMark 36
+  next    0  ptr SkidMark
+  start   8  f32
+  handle 12  s32
+  bytes  28  u8[4]
+  enabled 32 s32
+root skid_marks 0x80155B30 SkidMark 100
+struct SkidPool 24
+  active 16  ptr SkidMark
+  free   20  ptr SkidMark
+global skid_pool 0x80155220 SkidPool
+#   car model parts (game/audio/car_part_texture_set.c, car_model_tables_init.c): 4 cars x 13 parts of 64 bytes from 0x80139320; the
+#   scene node handle of the part is at +20 (the state map holds only the first two entries, by what the sessions touched)
+struct CarPartSlot 64
+  node 20 s32
+root car_part_slots 0x80139320 CarPartSlot 52
+# ---- lane r1-B3, second part
+#   the priority of a sound node (heap_800992AC_5440, +28): the comparator of the priority tree reads it, the record table names no field there
+field heap_800992AC_5440 0x1C s32 priority
+#   moving collision (movcoll_restore_tag): the item table is 32-byte records behind the pointer word at 0x801525EC (count: the s16 at
+#   0x8015267C); each item holds the id, the index of its poly (24-byte records of g_polys) and of its vertex (8-byte records of g_verts)
+#   and the 18 and 8 bytes of poly and vertex data it restores
+global movcoll_items 0x801525EC ptr
+struct MovcollItem 32
+  id     0 u16
+  poly   2 u16
+  poly_data 4 u8[18]
+  vertex 22 u16
+  vertex_data 24 u8[8]
+#   car model tables (car_model_tables_init): the 13 s16 model slots at 0x80142B08, the four bytes written at 0x80138664, the 24 texture
+#   definition pointers at 0x80143F68, 157 texture ids at 0x801427C0 (156 and the one after), 10 ids at 0x80161368
+array car_model_slot 0x80142B08 s16 13
+array rgb_four 0x80138664 u8 4
+struct TexDefRef 4
+  def 0 ptr
+root texdef_ref 0x80143F68 TexDefRef 24
+count texframes 157
+count arr_80161368 10
+#   the AI road graph (gate_node_cross_find): road_graph.branches (0x801407FC) points at 16-byte branch records (type +0, point count +10,
+#   points +12), each with 6-byte points (x +0, z +4)
+struct RoadPoint 6
+  x 0 s16
+  z 4 s16
+struct RoadBranch 16
+  type 0 u8
+  num  10 u16
+  pts  12 ptr RoadPoint
+ptrfield road_graph_t 4 RoadBranch
+#   the model record an effect node drives (EffectNode.link; effect_node_texture_anim_step): the record table has no struct for it, only the
+#   members that function uses are declared (the scene node, the object kind row, the frame shown, the first frame and the frame count)
+struct TexAnimModel 96
+  id    14 s16
+  type  16 s16
+  cur   80 s16
+  base  88 s16
+  count 90 s16

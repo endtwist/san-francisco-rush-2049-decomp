@@ -35,7 +35,7 @@ void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16
         volume = 8323072u;
     }
     fraction = (f32)(volume & 65535u) * (1.0f / 65536.0f);
-    gain = mx_interp(hw_gain_curve, volume >> 16, fraction);
+    gain = mx_interp(snd_pitch_ratio + 256, volume >> 16, fraction);
     fraction = (f32)(span & 4194303u) * (1.0f / 4194304.0f);
     factor = mx_interp(unk_8002CC44, span >> 22, fraction);
     scale = unk_8002D910;
@@ -66,7 +66,7 @@ void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16
         aux = 8323072u;
     }
     fraction = (f32)(aux & 65535u) * (1.0f / 65536.0f);
-    gain = mx_interp(hw_gain_curve, aux >> 16, fraction);
+    gain = mx_interp(snd_pitch_ratio + 256, aux >> 16, fraction);
     *aux_output = (u16)pp_f2i_s32((gain * unk_8002D920) * scale);
 }
 

@@ -11,33 +11,28 @@
  * ROM: 0x800B2D20 (216 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_movcoll_restore_tag(s32 arg0);
 
+/* The items are heap records behind a pointer word (not an array of the native state): each is made at its N64 address. The poly and
+ * vertex tables are road data outside the native model, and the two copies are the libc routine (not converted yet), which takes
+ * their addresses. */
 void pp_movcoll_restore_tag(s32 arg0)
 {
-    {
-        s32 var_s0;
-        s32 var_s1;
-        s32 new_var;
-        var_s0 = pp_ld_s32(0x801525ECu);
-        var_s1 = 0;
-        if (LD(movcoll_item_count) > 0)
-            {
-                do
-                    {
-                        if (arg0 == pp_ld_u16((u32)var_s0 + 0 * 1u))
-                            {
-                                rom_memcpy(pp_ld_s32(0x801497F8u) + pp_ld_u16((u32)var_s0 + 2 * 1u) * 24 + (new_var = 4), var_s0 + new_var, 18);
-                                rom_memcpy(pp_ld_u16((u32)var_s0 + 22 * 1u) * 8 + pp_ld_s32(0x8015201Cu), var_s0 + 24, 8);
-                            }
-                        var_s1 = var_s1 + 1;
-                        var_s0 = var_s0 + 32;
-                    }
-                while (var_s1 < LD(movcoll_item_count));
-            }
+    s32 i;
+    u32 items = nat_map_n64(movcoll_items);
+    u32 polys = nat_map_n64(g_polys);
+    u32 verts = nat_map_n64(g_verts);
+    MovcollItem *item;
+    for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
+        item = (MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + (u32)i * 32u);
+        if (arg0 == item->id) {
+            rom_memcpy(polys + item->poly * 24u + 4u, nat_map_n64(item->poly_data), 18);
+            rom_memcpy(item->vertex * 8u + verts, nat_map_n64(item->vertex_data), 8);
+        }
     }
 }
 

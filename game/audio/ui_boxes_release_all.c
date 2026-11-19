@@ -10,44 +10,37 @@
  * ROM: 0x800B45BC (176 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+/* length of a native array (declared in game/native/types.h) */
+#define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "rom_calls.h"
 
 void pp_ui_boxes_release_all(s32 arg0);
 
-void pp_ui_boxes_release_all(s32 arg0)
+/* The five blit handles of a box record (words at +12 to +28; the model holds the first as part_vj_part and the rest as raw_10). */
+static u32 *ui_box_handle(arr_80116DE4_t *box, s32 i)
 {
-    {
-        u32 entry;
-        u32 handle;
-        s32 i;
-        s32 h;
-        do
-            {
-                entry = 0x80116DE4u;
-                do
-                    {
-                        if (pp_ld_s8(entry + 0 * 1u) != 0 && ((i = 0, arg0 != 0) || pp_ld_s8(entry + 1 * 1u) == 0))
-                            {
-                                handle = entry;
-                                do
-                                    {
-                                        h = pp_ld_s32(handle + 12 * 1u);
-                                        if (h != 0)
-                                            {
-                                                RemoveBlit(h);
-                                                pp_st_s32(handle + 12 * 1u, 0);
-                                            }
-                                        i = i + 4;
-                                        handle += 4 * 1u;
-                                    }
-                                while (i != 20);
-                                pp_st_s8(entry + 0 * 1u, 0);
-                            }
-                        entry += 32 * 1u;
-                    }
-                while (entry != 0x80116FE4u);
+    return i == 0 ? &box->part_vj_part : &box->raw_10[i - 1];
+}
+
+/* Releases every box that is in use and, unless `all` is set, not owned (byte +1 zero). */
+void pp_ui_boxes_release_all(s32 all)
+{
+    s32 b;
+    s32 i;
+    for (b = 0; b < MX_COUNT(arr_80116DE4); b++) {
+        arr_80116DE4_t *box = &arr_80116DE4[b];
+        if (box->active != 0 && (all != 0 || (s8)box->own == 0)) {
+            for (i = 0; i < 5; i++) {
+                u32 *slot = ui_box_handle(box, i);
+                if ((s32)*slot != 0) {
+                    RemoveBlit(*slot);
+                    *slot = 0;
+                }
             }
-        while (0);
+            box->active = 0;
+        }
     }
 }
 

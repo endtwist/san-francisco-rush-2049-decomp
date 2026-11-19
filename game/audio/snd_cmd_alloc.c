@@ -10,31 +10,35 @@
  * ROM: 0x80091B00 (168 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+/* length of a native array (declared in game/native/types.h) */
+#define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
-u32 pp_snd_cmd_alloc(void);
+SndCmdSlot *pp_snd_cmd_alloc(void);
 
-u32 pp_snd_cmd_alloc(void)
+/* First free block of the command pool, marked busy; NULL when all 128 are busy. */
+SndCmdSlot *pp_snd_cmd_alloc(void)
 {
-    {
-        s32 i;
-        for (i = 0; i < 128; i++)
-            {
-                if (pp_ld_s8(0x80142DD8u + (u32)i * 24u + 3 /*Slot18.f3*/) == 0)
-                    {
-                        pp_st_s8(0x80142DD8u + (u32)i * 24u + 3 /*Slot18.f3*/, 1);
-                        ST(arr_80142DD8, i, id, -1);
-                        return 0x80142DD8u + (u32)i * 24u;
-                    }
-            }
-        return 0;
+    s32 i;
+    for (i = 0; i < MX_COUNT(arr_80142DD8); i++) {
+        if (NAT_AT(arr_80142DD8, i).used == 0) {
+            arr_80142DD8[i].used = 1;
+            arr_80142DD8[i].id = -1;
+            return &arr_80142DD8[i];
+        }
     }
+    return NULL;
 }
 
 PPRet pp_thunk_snd_cmd_alloc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_snd_cmd_alloc();
+    {
+        SndCmdSlot *slot = pp_snd_cmd_alloc();
+        r.i = slot ? nat_map_n64(slot) : 0;
+    }
     return r;
 }
 const PPPortInfo pp_info_snd_cmd_alloc = { "snd_cmd_alloc", 0x80091B00u, "", 'i', 32, pp_thunk_snd_cmd_alloc, 'g' };

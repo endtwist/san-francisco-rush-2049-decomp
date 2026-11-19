@@ -8,41 +8,36 @@
  * ROM: 0x8001EDF4 (64 bytes)  vidGetInternalId
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-static u32 pp_vid_list_find(u32 key);
+static VidNode *pp_vid_list_find(u32 key);
 s32 pp_vidGetInternalId(u32 key);
 
-static u32 pp_vid_list_find(u32 key)
+/* The used-id list is sorted by key. */
+static VidNode *pp_vid_list_find(u32 key)
 {
-    {
-        u32 node;
-        node = LD(vid_list.head);
-        while (node != 0)
-            {
-                if (key == LDR(vid_list_x, node, key))
-                    return node;
-                if (key < LDR(vid_list_x, node, key))
-                    break;
-                node = LDR(vid_list_x, node, next);
-            }
-        return 0;
+    VidNode *node;
+    node = vid_list.head;
+    while (node != NULL) {
+        if (key == node->key)
+            return node;
+        if (key < node->key)
+            break;
+        node = node->next;
     }
+    return NULL;
 }
 
 s32 pp_vidGetInternalId(u32 key)
 {
-    {
-        u32 node;
-        if (key != 4294967295u)
-            {
-                node = pp_vid_list_find(key);
-                if (node != 0)
-                    return LDR(vid_list_x, node, value);
-            }
-        return -1;
+    VidNode *node;
+    if (key != 4294967295u) {
+        node = pp_vid_list_find(key);
+        if (node != NULL)
+            return node->value;
     }
+    return -1;
 }
 
 PPRet pp_thunk_vidGetInternalId(const PPArg *a)

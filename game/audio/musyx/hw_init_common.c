@@ -34,7 +34,7 @@ void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode)
     frame_samples = (f32)*frequency / 6.0e1f;
     hw.subframes_per_frame = pp_f2i_u32(frame_samples / 192.0f + 0.5f);
     hw.subframes_left = hw.subframes_per_frame;
-    unk_8004F808 = hw.subframes_per_frame * 192;
+    synth.frame_samples = hw.subframes_per_frame * 192;
     unk_8004F810 = *frequency;
     unk_8004F815 = 16;
     unk_8004F814 = 1;
