@@ -425,7 +425,103 @@ def seq_pitchbend(D):
     return wheel_cases(D, 'pitch')
 
 
+# ---- seq_pattern_list_handle: a song with two patterns and pattern lists of 12-byte events (time, program, controller, code, jump / transpose + velocity offset)
+def be32(v):
+    return list((v & 0xFFFFFFFF).to_bytes(4, 'big'))
+
+
+def list_event(time, program, controller, code, v0, v1):
+    return be32(time) + [program, controller, 0, 0, code >> 8, code & 255, v0 & 255, v1 & 255]
+
+
+def pattern_cases(D):
+    out = []
+    ctx = SEQCTX
+    SD = SONG
+    base_words = {}
+    header = [0] * 0x300
+    header[4:8] = be32(0x40)
+    header[8:12] = be32(0x80)
+    header[20:24] = be32(50)
+    header[0x40:0x48] = be32(0x100) + be32(0x140)
+    header[0x80:0xC0] = [0x11 + k for k in range(64)]
+    header[0x100:0x110] = [0, 0, 0, 0] + be32(0x200) + be32(0) + [0, 0, 0, 0]
+    header[0x140:0x150] = [0, 0, 0, 0] + be32(0) + be32(0x240) + [0, 0, 0, 0]
+    put_bytes(base_words, SD, header)
+    for stop, lookahead, whole_step, frac_step, frac0 in ((0, 5, 1, 0x8000, 0xC000), (1, 0, 2, 0xFFFF, 0xFFFF), (0, 100, 0, 0, 0)):
+        for variant in range(6):
+            words = dict(base_words)
+            words[SEQ] = 2
+            words[SEQ + 8] = ctx
+            words[ctx + 268] = SD
+            words[ctx + 280] = frac_step
+            words[ctx + 284] = whole_step
+            words[ctx + 288] = lookahead
+            words[ctx + 4036] = (stop << 16) | 7
+            kids = []
+            first_loop = True
+            lists = {
+                0: [list_event(10, 3, 255, 0, 5, 250), list_event(20, 255, 100, 1, 0xFE, 2), list_event(40, 255, 255, 0xFFFE, 0, 3), list_event(60, 255, 255, 0xFFFF, 0, 0)],
+                1: [list_event(0, 255, 255, 0xFFFF, 0, 0)],
+                3: [list_event(0, 9, 8, 0, 1, 1), list_event(0, 255, 255, 0xFFFE, 0, 2), list_event(1000, 255, 255, 0xFFFF, 0, 0)],
+            }
+            if variant % 2:
+                lists.pop(1)
+            if variant >= 4:
+                lists = {63: lists[0]}
+            at = SD + 0x400
+            for i, evs in lists.items():
+                raw = [b for e in evs for b in e]
+                put_bytes(words, at, raw)
+                rec = ctx + 296 + 16 * i
+                words[rec] = at
+                time0 = 0 if variant < 2 else (8 if variant < 4 else 30)
+                cursor = at + (12 if variant == 3 else 0)
+                words[rec + 4] = cursor
+                words[rec + 8] = frac0
+                words[rec + 12] = time0
+                # the call log of the unit: simulate the list
+                t, frac = time0, frac0
+                p = (cursor - at) // 12
+                ended = False
+                while True:
+                    ev = evs[p]
+                    ev_time = int.from_bytes(bytes(ev[:4]), 'big')
+                    if (t + lookahead) & 0xFFFFFFFF < ev_time:
+                        break
+                    code = ev[8] << 8 | ev[9]
+                    if code == 0xFFFF:
+                        ended = True
+                        break
+                    if code == 0xFFFE:
+                        if stop:
+                            ended = True
+                            break
+                        p = (ev[10] << 8 | ev[11])
+                        t = 50
+                        frac = 0
+                        if first_loop:
+                            first_loop = False
+                            kids.append(D.kid(0x80018B3C, [50], 0))
+                    else:
+                        ch = 0x11 + i
+                        if ev[4] != 255:
+                            kids.append(D.kid(0x80017720, [ctx, ev[4], ch], 0))
+                        if ev[5] != 255:
+                            kids.append(D.kid(0x80017824, [ev[5], ch], 0))
+                        p += 1
+                at += 0x100
+            # the calls come in track order, which is the order of the lists dict only when ascending
+            out.append({'args': [], 'words': words, 'kids': kids})
+    return out
+
+
+def seq_pattern(D):
+    return pattern_cases(D)
+
+
 TABLE = {
+    'seq_pattern_list_handle': (0x80018634, 'i', seq_pattern),
     'seq_modwheel_stream_handle': (0x80018448, 'v', seq_modwheel),
     'seq_pitchbend_stream_handle': (0x8001824C, 'v', seq_pitchbend),
     'hw_stream_loop_pad': (0x80014C60, 'v', hw_stream_loop_pad),
