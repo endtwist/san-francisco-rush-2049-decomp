@@ -526,46 +526,7 @@ void ghost_race_setup_port(void)
 
 /* 0x800A1F18 pak_note_flush: native, game/save/pak_note_flush.c */
 
-/* ---- 0x800DE20C save_settings = the modal pak message box  ---------------------
- * o32 (a0 box, a1 mode, a2 / a3 unused, args 5..7 = prompt_box_update' pad / edge / poll words), frame 0x98:
- * sound_control 0x800B37E8 (0, 0, 0x80116DBC, 1) -> sp+0x90; prompt_box_open 0x800DDFAC (a0, a1, 10, 10, 300, 180);
- * per player (s16 0x80151AD0) 0x800A7428 saves the view into six sp arrays, 0x800A7480 (1000, 999, 0, 0, 0, 255, i)
- * hides it; then until prompt_box_update 0x800DD4AC (a0, arg5, arg6, &done sp+0x97, arg7) sets done: osGetThreadPri
- * (0) == 7 -> frame_submit_and_poll_inputs 0x800C9AE0 (), and unless mode is 10..13 0x800C813C (0, 0); then sound_stop (sp+0x90)
- * and 0x800A7480 restores every player's view from the arrays. */
-void save_settings_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
-{
-    PP_FRAME_ROM(fp, 0x98);
-    pp_st_u32(fp + 0xA0, a2);
-    pp_st_u32(fp + 0x98, a0);
-    pp_st_u32(fp + 0xA4, a3);
-    pp_st_u8(fp + 0x97, 0);
-    pp_st_u32(fp + 0x90, NewMultiBlit(0, 0, 0x80116DBCu, 1));
-    prompt_box_open(pp_ld_u32(fp + 0x98), a1, 10, 10, 300, 180);
-    s32 i = 0;
-    if (LD(g_nplayers) > 0) {
-        do {
-            view_fog_get(fp + 0x88 + 2 * i, fp + 0x80 + 2 * i, fp + 0x7C + i, fp + 0x78 + i, fp + 0x74 + i, fp + 0x70 + i, i);
-            view_fog_set(1000, 999, 0, 0, 0, 255, i);
-            i++;
-        } while (i < LD(g_nplayers));
-        i = 0;
-    }
-    while (pp_ld_s8(fp + 0x97) == 0) {
-        if (osGetThreadId(0) == 7)
-            frame_submit_and_poll_inputs();
-        if (a1 != 11 && a1 != 12 && a1 != 13 && a1 != 10)
-            pak_note_scan(0, 0);
-        prompt_box_update(pp_ld_u32(fp + 0x98), a4, a5, fp + 0x97, a6);
-    }
-    RemoveBlit(pp_ld_u32(fp + 0x90));
-    if (LD(g_nplayers) > 0) {
-        do {
-            view_fog_set((s32)pp_ld_s16(fp + 0x88 + 2 * i), (s32)pp_ld_s16(fp + 0x80 + 2 * i), pp_ld_u8(fp + 0x7C + i), pp_ld_u8(fp + 0x78 + i), pp_ld_u8(fp + 0x74 + i), pp_ld_u8(fp + 0x70 + i), i);
-            i++;
-        } while (i < LD(g_nplayers));
-    }
-}
+/* 0x800DE20C pak_error_box: native, game/frontend/pak_error_box.c */
 
 /* ---- 0x800CD104 ghost note create  ----------------------------------------------
  * o32 (a0 controller, a1 name), frame 0xE0, returns the slot record pointer or 0. Builds the note name in sp+0xB8
@@ -1188,7 +1149,6 @@ static PPRet t_ctrls(const PPArg *a) { RET0; (void)a; fe_pak_draw_ctrls(); retur
 static PPRet t_ghost(const PPArg *a) { RET0; (void)a; ghost_race_setup_port(); return r; }
 static PPRet t_mines(const PPArg *a) { RET0; mines_object_hit(a[0].v.i); return r; }
 static PPRet t_disp(const PPArg *a) { RET0; (void)a; apply_display_mode_port(); return r; }
-static PPRet t_saves(const PPArg *a) { RET0; save_settings_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i, a[6].v.i); return r; }
 static PPRet t_gnc(const PPArg *a) { RET0; r.i = ghost_note_create_port(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_gsave(const PPArg *a) { RET0; r.i = ghost_record_save_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static PPRet t_boxcb(const PPArg *a) { RET0; r.i = (u32)fe_pak_box_cb((s32)a[0].v.i); return r; }
@@ -1211,17 +1171,17 @@ static const PPPortInfo e_boxcb = { "fe_pak_box_cb",       0x8039A24Cu, "i",  'i
 static const PPPortInfo e_del   = { "fe_pak_draw_delete",  0x803A6F2Cu, "",   'v', 32, t_del,   'A' };
 extern const PPPortInfo pp_info_pak_dirty_next;   /* game/save/pak_dirty_next.c: native */
 extern const PPPortInfo pp_info_pak_note_flush;   /* game/save/pak_note_flush.c: native */
-static const PPPortInfo e_saves = { "pak_error_box",       0x800DE20Cu, "iiiiiii", 'v', 32, t_saves, 'h' };
+extern const PPPortInfo pp_info_pak_error_box;   /* game/frontend/pak_error_box.c: native */
 static const PPPortInfo e_gnc   = { "profile_note_create",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
 static const PPPortInfo e_gsave = { "pak_ghost_save",       0x800CC040u, "iiii", 'i', 32, t_gsave, 'h' };
 extern const PPPortInfo pp_info_pak_dirty_mark;   /* game/save/pak_dirty_mark.c: native */
 static const PPPortInfo e_dsp   = { "pak_note_check_repair",    0x800C7818u, "ii", 'i', 32, t_dsp, 'h' };
 static const PPPortInfo e_tpm   = { "pak_note_open",  0x800A2D4Cu, "iiiiii", 'i', 32, t_tpm, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &pp_info_pak_note_flush_locked, &e_mines, &e_disp, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &pp_info_pak_note_flush, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
+                                                 &e_ctrls, &e_ghost, &pp_info_pak_note_flush_locked, &e_mines, &e_disp, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
 /* the ports registered in production: ghost_race_setup, the pak manager screen with its page, list, input and draw functions, apply_display_mode,
  * pak_note_flush_locked, mines_object_hit, the dirty-list pair, fe_pak_box_cb, fe_pak_draw_delete, pak_note_open, pak_note_check_repair, pak_note_flush,
  * pak_error_box, profile_note_create and pak_ghost_save */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &pp_info_pak_note_flush_locked, &e_mines, &e_pak, &e_list,
                                                    &e_ctrl, &e_draw, &e_notes, &e_ctrls, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &e_boxcb, &e_del,
-                                                   &pp_info_pak_note_flush, &e_saves, &e_gnc, &e_gsave, &e_tpm, &e_dsp, NULL };
+                                                   &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &e_gsave, &e_tpm, &e_dsp, NULL };
