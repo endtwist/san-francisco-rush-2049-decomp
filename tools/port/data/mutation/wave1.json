@@ -8643,25 +8643,21 @@
   "src_sha": "1e25dcb7bb7012835bda2196a5ad08c8f06f4a63b337c0b1da540b8059b7e55f"
  },
  "snd_free": {
-  "code_lines": 20,
+  "cases": 2,
+  "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 20,
-  "killed": 8,
+  "executed_lines": 9,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 61: killed",
-   "' != ' -> ' == ' line 64: killed",
-   "' + ' -> ' - ' line 59: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "' != ' -> ' == ' line 56: killed",
-   "' + 26 /*Entity.msgCount*/)' -> ' + 30 /*Entity.msgCount*/)' line 61: killed",
-   "' + 2 /*Msg.type*/)' -> ' + 6 /*Msg.type*/)' line 59: killed",
-   "' + 4 /*Msg.ent*/)' -> ' + 8 /*Msg.ent*/)' line 60: killed"
+   "' != ' -> ' == ' line 61: killed",
+   "' != ' -> ' == ' line 54: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 11,
-  "sites_total": 11,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 4,
   "src": "game/audio/snd_free.c",
-  "src_sha": "0cf249e1603d62df1f2a1fb6cee845ba24e176a9ed96b6ed070d1453e293c2fa"
+  "src_sha": "6a9aeec9b619fe277f735f04a9d3bca8ff107c89f1389915284386ab1acd245b",
+  "via": "native-diffcheck"
  },
  "snd_handle_lookup": {
   "cases": 970,
@@ -8872,25 +8868,27 @@
   "via": "native-diffcheck"
  },
  "snd_params_set": {
-  "code_lines": 34,
+  "cases": 221,
+  "code_lines": 19,
   "equivalent": 0,
-  "executed_lines": 34,
+  "executed_lines": 19,
   "killed": 8,
   "log": [
-   "' != ' -> ' == ' line 76: killed",
-   "' + ' -> ' - ' line 73: killed",
-   "' + ' -> ' - ' line 71: killed",
-   "' + ' -> ' - ' line 69: killed",
-   "' + ' -> ' - ' line 59: killed",
-   "' + ' -> ' - ' line 61: killed",
-   "' != ' -> ' == ' line 50: killed",
-   "' + ' -> ' - ' line 63: killed"
+   "' != ' -> ' == ' line 55: killed",
+   "' != ' -> ' == ' line 61: killed",
+   "' != ' -> ' == ' line 64: killed",
+   "' != ' -> ' == ' line 67: killed",
+   "' + ' -> ' - ' line 60: killed",
+   "' != ' -> ' == ' line 63: killed",
+   "' != ' -> ' == ' line 54: killed",
+   "' != ' -> ' == ' line 56: killed"
   ],
   "mutants": 8,
-  "sites_executed": 103,
-  "sites_total": 103,
+  "sites_executed": 20,
+  "sites_total": 20,
   "src": "game/audio/snd_params_set.c",
-  "src_sha": "7f79af1949512aa3cab368fe7fb62c4c43aaea018779a8689be0e32aa4de948b"
+  "src_sha": "41569f14c46873689e1fea1426b52bbfca78c450a39076152e939d6deff3b608",
+  "via": "native-diffcheck"
  },
  "snd_play": {
   "code_lines": 26,
@@ -11988,20 +11986,20 @@
   "via": "native-diffcheck"
  },
  "voice_is_playing": {
-  "code_lines": 15,
+  "cases": 51,
+  "code_lines": 11,
   "equivalent": 0,
-  "executed_lines": 15,
+  "executed_lines": 11,
   "killed": 1,
   "log": [
-   "' == ' -> ' != ' line 49: killed",
-   "' + ' -> ' - ' line 54: SURVIVED",
-   "' + 64 /*Entity.cam*/)' -> ' + 68 /*Entity.cam*/)' line 54: SURVIVED"
+   "' == ' -> ' != ' line 41: killed"
   ],
-  "mutants": 3,
-  "sites_executed": 3,
-  "sites_total": 3,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/audio/voice_is_playing.c",
-  "src_sha": "6799b387a7d2d3b01181adc118b2a68e7919be2becc070700601fc93d1e387d0"
+  "src_sha": "072106ab7f24e8a4b80dc188479c7bda9270cff26ac1559e66918a4afad5c4e4",
+  "via": "native-diffcheck"
  },
  "voice_play_3d": {
   "code_lines": 51,
@@ -12060,41 +12058,38 @@
   "src_sha": "6893c24cf103c9610e4be99c6d45a1e81867d31c1ed2f97901881d27f8341d2f"
  },
  "voice_position_set": {
-  "code_lines": 31,
+  "cases": 874,
+  "code_lines": 17,
   "equivalent": 0,
-  "executed_lines": 31,
-  "killed": 7,
-  "log": [
-   "' + ' -> ' - ' line 67: killed",
-   "' < ' -> ' <= ' line 57: killed",
-   "' > ' -> ' >= ' line 63: SURVIVED",
-   "' + ' -> ' - ' line 55: killed",
-   "' + ' -> ' - ' line 69: killed",
-   "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 64: killed",
-   "' != ' -> ' == ' line 50: killed",
-   "' + ' -> ' - ' line 59: killed"
-  ],
-  "mutants": 8,
-  "sites_executed": 25,
-  "sites_total": 25,
-  "src": "game/audio/voice_position_set.c",
-  "src_sha": "00f568982e4c8b36e7d4c23243435bf06ae63862457f07448d168bba27263636"
- },
- "voice_release": {
-  "code_lines": 15,
-  "equivalent": 0,
-  "executed_lines": 15,
+  "executed_lines": 17,
   "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 73: SURVIVED",
-   "' == ' -> ' != ' line 68: killed",
-   "' + 64 /*Entity.cam*/)' -> ' + 68 /*Entity.cam*/)' line 73: SURVIVED"
+   "' > ' -> ' >= ' line 47: SURVIVED",
+   "' < ' -> ' <= ' line 44: SURVIVED",
+   "' != ' -> ' == ' line 39: killed"
   ],
   "mutants": 3,
   "sites_executed": 3,
   "sites_total": 3,
+  "src": "game/audio/voice_position_set.c",
+  "src_sha": "b98bffeb7eb4602f69f24f9002be6c7603c6a630749672cc9dbf18b17d089379",
+  "via": "native-diffcheck"
+ },
+ "voice_release": {
+  "cases": 2,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 8,
+  "killed": 1,
+  "log": [
+   "' == ' -> ' != ' line 56: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/audio/voice_release.c",
-  "src_sha": "167d4352ad481bfaae365e4c37a1ac72668e832c046313eb0334cb7b35856a26"
+  "src_sha": "274f3eae05c10d61543dd103d4de68c792ecef598ab3980b9940b63f6bf07b8e",
+  "via": "native-diffcheck"
  },
  "voice_req_find": {
   "cases": 1486,

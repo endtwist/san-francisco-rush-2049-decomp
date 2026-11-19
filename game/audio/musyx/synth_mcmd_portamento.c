@@ -11,47 +11,45 @@
  * ROM: 0x800239A4 (304 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "../nat_frame.h"
 #include "rom_calls.h"
 
-u8 pp_synth_mcmd_portamento(u32 state, u32 command);
+u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_portamento(u32 state, u32 command)
+/* synth_mcmd_portamento @ 0x800239A4: mode, glide time (ms or ticks, converted in place by the callee), then switches portamento off (0) or on (1) */
+u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
 {
-    PP_FRAME(_fp, 8);
-    {
-        pp_st_u8(state + 152 /*MacroState.mode98*/, (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16));
-        pp_st_u32(_fp + 0, (u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16));
-        if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 8) & 1)
-            {
-                sndConvertMs(_fp + 0);
-            }
-        else
-            {
-                sndConvertTicks(_fp + 0, state);
-            }
-        pp_st_u32(state + 144 /*MacroState.time90*/, pp_ld_u32(_fp + 0));
-        switch ((s32)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))
-            {
-                case 0:
-                    pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) & (u32)~2048);
-                pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 4096);
-                if (pp_ld_u8(state + 74 /*MacroState.channel4A*/) != 255)
-                    synth_porta_flag_set(pp_ld_u8(state + 74 /*MacroState.channel4A*/), pp_ld_u8(state + 75 /*MacroState.set4B*/), 0);
-                break;
-                case 1:
-                    if (!(pp_ld_u32(state + 36 /*MacroState.flags24*/) & 2048))
-                        synthInitPortamento(state);
-                pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 6144);
-                break;
-            }
-        return 0;
+    u32 *slot = NAT_FRAME_SLOT(8, 0);
+    state->state98 = (u8)(command->word0 >> 16);
+    *slot = (u16)(command->word1 >> 16);
+    if ((u8)(command->word1 >> 8) & 1)
+        sndConvertMs(nat_map_n64(slot));
+    else
+        sndConvertTicks(nat_map_n64(slot), nat_map_n64(state));
+    state->stored90 = *slot;
+    switch ((s32)(u8)(command->word0 >> 8)) {
+    case 0:
+        state->flags &= (u32)~2048;
+        state->flags |= 4096;
+        if (state->channel != 255)
+            synth_porta_flag_set(state->channel, state->set, 0);
+        break;
+    case 1:
+        if (!(state->flags & 2048))
+            synthInitPortamento(nat_map_n64(state));
+        state->flags |= 6144;
+        break;
     }
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_portamento(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_portamento(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_portamento((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_portamento = { "synth_mcmd_portamento", 0x800239A4u, "ii", 'i', 8, pp_thunk_synth_mcmd_portamento, 'g' };

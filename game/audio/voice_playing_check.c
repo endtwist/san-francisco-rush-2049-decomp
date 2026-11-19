@@ -9,40 +9,34 @@
  * ROM: 0x800BF0A4 (164 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_snd.h"
 #include "rom_calls.h"
 
 s32 pp_voice_playing_check(s32 arg0);
 
 s32 pp_voice_playing_check(s32 arg0)
 {
+    s32 result;
+    heap_800992AC_5440 *node;
+    rom_osRecvMesg(0x80142728u, 0, 1);
     {
-        s32 result;
-        u32 e;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        e = snd_handle_lookup(arg0);
-        if (e != 0)
-            {
-                if (pp_ld_s32(e + 16 /*.type*/) == 1 || pp_ld_s32(e + 16 /*.type*/) == 3)
-                    {
-                        result = 1;
-                    }
-                else
-                    if (pp_ld_s32(e + 16 /*.type*/) != 2)
-                        {
-                            result = 0;
-                        }
-                    else
-                        {
-                            result = voice_is_active(pp_ld_s32(e + 60 /*.link*/));
-                        }
-            }
-        else
-            {
-                result = 0;
-            }
-        rom_osSendMesg(0x80142728u, 0, 0);
-        return result;
+        u32 found = (u32)snd_handle_lookup(arg0);
+        node = found != 0 ? (heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, found) : NULL;
     }
+    if (node != NULL) {
+        if (node->state_s32 == 1 || node->state_s32 == 3)
+            result = 1;
+        else if (node->state_s32 != 2)
+            result = 0;
+        else
+            result = voice_is_active(node->voice_link);
+    } else {
+        result = 0;
+    }
+    rom_osSendMesg(0x80142728u, 0, 0);
+    return result;
 }
 
 PPRet pp_thunk_voice_playing_check(const PPArg *a)

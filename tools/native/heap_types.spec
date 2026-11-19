@@ -419,6 +419,7 @@ struct VoiceState 416
   vibrato_depth_keys       120   u8
   vibrato_depth_cents      121   u8
   sweepAddition7C          124   u32[2]
+  volume_delta             132   s32
   volume_target            136   u32
   glide                    140   u32
   stored90                 144   u32
@@ -481,6 +482,7 @@ struct VoiceState 416
   lfo_vj_phase             360   u32
   lfo_vj_period_16C        364   u32
   lfo170        368  s16
+  lfo_1_phase              372   u32
   lfo_1_period             376   u32
   lfo17C        380  s16
   variables     384  s16[16]
