@@ -226,8 +226,10 @@ root sample_records 0x801A5380 SampleRecord 196
 struct FxDescriptor 12
   key        0  u16
   unk_2                    2     u16
+  unk_4                    4     u32
   flags      8  u8
   parameter  9  u8
+  unk_A                    10    u16
 root fx_descriptors_801A1B38 0x801A1B38 FxDescriptor 74
 root fx_descriptors_801A1F18 0x801A1F18 FxDescriptor 13
 root fx_descriptors_801A2014 0x801A2014 FxDescriptor 17

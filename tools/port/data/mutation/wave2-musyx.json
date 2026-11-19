@@ -3998,8 +3998,7 @@
 "via": "native-diffcheck"
 },
 "snd_group_insert_fx": {
-"cases": 12,
-"cases_left_out": 12,
+"cases": 24,
 "code_lines": 6,
 "equivalent": 0,
 "executed_lines": 6,
