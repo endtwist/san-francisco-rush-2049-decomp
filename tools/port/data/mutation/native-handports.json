@@ -92,6 +92,33 @@
   "src_sha": "9858b639bcb4f0ba911ebd68a59ad51ed83cc47065743c357d12f6e3bfac8805",
   "via": "native-diffcheck"
  },
+ "guLookAtF": {
+  "cases": 80,
+  "code_lines": 47,
+  "equivalent": 0,
+  "executed_lines": 47,
+  "killed": 12,
+  "log": [
+   "' - ' -> ' + ' line 32: killed",
+   "' * ' -> ' + ' line 41: killed",
+   "' * ' -> ' + ' line 42: killed",
+   "' * ' -> ' + ' line 35: killed",
+   "' * ' -> ' + ' line 39: killed",
+   "' * ' -> ' + ' line 49: killed",
+   "' * ' -> ' + ' line 48: killed",
+   "' * ' -> ' + ' line 54: killed",
+   "' * ' -> ' + ' line 34: killed",
+   "' * ' -> ' + ' line 50: killed",
+   "' * ' -> ' + ' line 44: killed",
+   "' - ' -> ' + ' line 31: killed"
+  ],
+  "mutants": 12,
+  "sites_executed": 60,
+  "sites_total": 60,
+  "src": "game/runtime/shims/gen/guLookAtF.c",
+  "src_sha": "25dca005be2cd047660545876ccb0dd12b706dc3b87f35ff1408d01ffe66f31b",
+  "via": "native-diffcheck"
+ },
  "race_car_reset": {
   "cases": 1943,
   "code_lines": 48,

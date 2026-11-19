@@ -8,52 +8,39 @@
  * table is ignored.
  *
  * ROM: 0x80096BBC (108 bytes)
+ * Native: the table is a ResTab, the header a ResHdr, an entry a ResEnt (nat_reschunks.h); the words that hold addresses are the resource
+ * file's own.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_reschunks.h"
 
-void pp_res_chunks_rebase(u32 arg0, s32 arg1, s32 arg2);
+void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
 
 /* res_chunks_rebase @ 0x80096BBC */
-void pp_res_chunks_rebase(u32 arg0, s32 arg1, s32 arg2)
+void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta)
 {
-    {
-        u32 temp_v0;
-        u32 temp_v1;
-        s32 temp_t2;
-        s32 temp_t9;
-        s32 var_a3;
-        s32 var_v1;
-        u32 temp_v0_2;
-        temp_v0 = (u32)(arg1 + arg2);
-        if (arg0 != 0)
-            {
-                temp_v0_2 = (u32)(pp_ld_s32(arg0 + 8 * 1u) + var_v1);
-                pp_st_u32(arg0 + 0 * 1u, temp_v0);
-                var_a3 = 0;
-                pp_st_s32(temp_v0, pp_ld_s32(temp_v0) + arg2);
-                temp_v1 = pp_ld_u32(arg0 + 0 * 1u);
-                pp_st_s32(arg0 + 8 * 1u, pp_ld_s32(temp_v1 + 0 * 1u));
-                pp_st_s32(arg0 + 4 * 1u, pp_ld_s32(temp_v1 + 4 * 1u));
-                if (pp_ld_s32(arg0 + 4 * 1u) > 0)
-                    {
-                        var_v1 = 0;
-                        do
-                            {
-                                var_a3 = var_a3 + 1;
-                                temp_v0_2 = (u32)(pp_ld_s32(arg0 + 8 * 1u) + var_v1);
-                                var_v1 = var_v1 + 12;
-                                pp_st_s32(temp_v0_2 + 4 * 1u, pp_ld_s32(temp_v0_2 + 4 * 1u) + arg2);
-                            }
-                        while (var_a3 < pp_ld_s32(arg0 + 4 * 1u));
-                    }
-            }
-    }
+    ResHdr *header;
+    ResEnt *entries;
+    s32 i;
+    if (table == NULL)
+        return;
+    table->header = base + delta;
+    header = (ResHdr *)res_view(table->header, 2);
+    header->entries = header->entries + delta;
+    table->entries = header->entries;
+    table->count = header->count;
+    entries = res_entries(table->entries, table->count);
+    for (i = 0; i < table->count; i++)
+        entries[i].offset = entries[i].offset + delta;
 }
 
 PPRet pp_thunk_res_chunks_rebase(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_chunks_rebase(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_res_chunks_rebase(a[0].v.i ? (ResTab *)res_view(a[0].v.i, 3) : NULL, a[1].v.i, a[2].v.i);
+    nb_views_end();
     return r;
 }
 const PPPortInfo pp_info_res_chunks_rebase = { "res_chunks_rebase", 0x80096BBCu, "iii", 'v', 32, pp_thunk_res_chunks_rebase, 'g' };

@@ -4307,25 +4307,22 @@
   "src_sha": "2cc4d90fac6518bafb9443204169d18f91396495665ba84a222595b48b9a22e9"
  },
  "lookup_with_output": {
-  "code_lines": 23,
+  "cases": 21,
+  "code_lines": 13,
   "equivalent": 0,
-  "executed_lines": 23,
-  "killed": 8,
+  "executed_lines": 9,
+  "killed": 3,
   "log": [
-   "' != ' -> ' == ' line 30: killed",
-   "' == ' -> ' != ' line 22: killed",
-   "' != ' -> ' == ' line 18: killed",
-   "' != ' -> ' == ' line 24: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' + ' -> ' - ' line 34: killed",
-   "' * ' -> ' + ' line 32: killed",
-   "' * ' -> ' + ' line 34: killed"
+   "' == ' -> ' != ' line 28: killed",
+   "' != ' -> ' == ' line 33: killed",
+   "' != ' -> ' == ' line 26: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 8,
-  "sites_total": 8,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 4,
   "src": "game/memory/lookup_with_output.c",
-  "src_sha": "8d88c9cd137fcc04b1f3091ac649c3c6006cbb0c7993c7cf74cebe5c37c62015"
+  "src_sha": "dea6df7e1e1c1e8063480d8af3d21f5ee16d32e42e9617c7c387493bde032514",
+  "via": "native-diffcheck"
  },
  "mainui_column_enabled": {
   "code_lines": 11,
@@ -4777,6 +4774,7 @@
   "src_sha": "4d00bd4eb448c776076ebee2fe37356ffd380fe86b094eddef6441b927079130"
  },
  "menu_input_sound_play_two_way": {
+  "cases": 35,
   "code_lines": 14,
   "equivalent": 0,
   "executed_lines": 14,
@@ -4786,7 +4784,8 @@
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/memory/menu_input_sound_play_two_way.c",
-  "src_sha": "18a22c0f53a314a35d2a2cef9e5db1c31003082e491ebf129b4478729a6bb70b"
+  "src_sha": "f338efc52c06f9b143ddfb43cbfc1b423249933b78e99c58b41e5bf88a8d46d4",
+  "via": "native-diffcheck"
  },
  "menu_input_sound_updown": {
   "code_lines": 14,
@@ -7127,46 +7126,44 @@
   "src_sha": "3e92be03c92a7818127e8f9c6ac758f69aae3ff5150a1ceb00898d9df74f2077"
  },
  "res_chunks_init": {
-  "code_lines": 22,
-  "equivalent": 1,
-  "executed_lines": 22,
-  "killed": 7,
+  "cases": 25,
+  "code_lines": 18,
+  "equivalent": 0,
+  "executed_lines": 17,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 27: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' != ' -> ' == ' line 18: killed",
-   "' + ' -> ' - ' line 30: killed"
+   "' == ' -> ' != ' line 28: killed",
+   "' + ' -> ' - ' line 39: killed",
+   "' + ' -> ' - ' line 35: killed",
+   "' < ' -> ' <= ' line 38: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 34,
-  "sites_total": 34,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/memory/res_chunks_init.c",
-  "src_sha": "eab20f3d64482bf1bd86de72c85fed5d47309cd8d27b2476e3de6d4059e85f84"
+  "src_sha": "42ae93ec4ddd216766fb0490bcb688abf0694187e39661e14613e55236cf751a",
+  "via": "native-diffcheck"
  },
  "res_chunks_rebase": {
-  "code_lines": 34,
-  "equivalent": 2,
-  "executed_lines": 34,
+  "cases": 136,
+  "cases_left_out": 167,
+  "code_lines": 15,
+  "equivalent": 0,
+  "executed_lines": 15,
   "killed": 5,
   "log": [
-   "' != ' -> ' == ' line 24: killed",
-   "' + ' -> ' - ' line 26: SURVIVED",
-   "' + ' -> ' - ' line 30: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 32: killed",
-   "' + ' -> ' - ' line 38: killed",
-   "' + ' -> ' - ' line 40: killed"
+   "' == ' -> ' != ' line 27: killed",
+   "' + ' -> ' - ' line 36: killed",
+   "' + ' -> ' - ' line 31: killed",
+   "' + ' -> ' - ' line 29: killed",
+   "' < ' -> ' <= ' line 35: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 32,
-  "sites_total": 32,
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 5,
   "src": "game/memory/res_chunks_rebase.c",
-  "src_sha": "10d59ad826d794b325037a30af22d089305dc64ac6b335d4e5ac4a23e1958172"
+  "src_sha": "25c7c715543772b04a9b4d195b7ea65184448a6175b9702dfcbc0fb309c7085d",
+  "via": "native-diffcheck"
  },
  "res_ensure_active": {
   "code_lines": 8,
