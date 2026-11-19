@@ -146,3 +146,13 @@ field Car 0x3A0 u32 unk_3A0
 field Car 0x3A4 u32 unk_3A4
 field Car 0x3A8 u32 unk_3A8
 field Car 0x3AC u32 unk_3AC
+#   player_xform_table_clear (race/..: physics/player_xform_table_clear.c): the per-player scene transform table, 4 slots of one pointer
+#   (set by view_scene_nodes_create, cleared to none); the state map has the first word and a one-word block
+struct XformSlot 4
+  xform 0 ptr
+root player_xform 0x80124FD0 XformSlot 4
+#   race_lap_state_reset (race/race_lap_state_reset.c): 3 rows of 5 signed bytes at 0x80151AC0, all set to -1 (the state map has the
+#   first byte of each row as places[].player and the other four bytes as placeholders)
+struct PlaceRow 5
+  slot 0 s8[5]
+root places 0x80151AC0 PlaceRow 3

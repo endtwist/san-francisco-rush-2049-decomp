@@ -81,3 +81,13 @@ antispin_gain_get	1b66579eaf4e9e9e	perturbed variant puts traction_type outside 
 antispin_gain_get	28c168ea4c0c2590	perturbed variant puts traction_type outside 0..4, tune_type_B outside 0..2 or car_type outside 0..15: the original reads past its table (the image word), the native table has no such element (NAT_IDX assertion)
 antispin_gain_get	a2fbe3826282e12e	perturbed variant puts traction_type outside 0..4, tune_type_B outside 0..2 or car_type outside 0..15: the original reads past its table (the image word), the native table has no such element (NAT_IDX assertion)
 antispin_gain_get	ea57fc553d533a8a	perturbed variant puts traction_type outside 0..4, tune_type_B outside 0..2 or car_type outside 0..15: the original reads past its table (the image word), the native table has no such element (NAT_IDX assertion)
+race_lap_state_reset	aa7fd854eda16e5a	perturbed variant: human count above 4, the original writes past lap_index (the native array has 4 bytes)
+race_lap_state_reset	410131fff0a04615	perturbed variant: human count above 4, the original writes past lap_index (the native array has 4 bytes)
+player_xform_table_clear	5d2806aa330ec75d	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+player_xform_table_clear	2b5ba08f17b015b5	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+player_xform_table_clear	f7cf48036916f937	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+player_xform_table_clear	4572c208ec55b5f2	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+player_xform_table_clear	5ba1a02dbeb4abf2	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+player_xform_table_clear	0b69fe33ca56e666	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+player_xform_table_clear	3927035cb345fd2d	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+player_xform_table_clear	3c3a2c20657f1781	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
