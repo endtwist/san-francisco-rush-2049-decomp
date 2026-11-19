@@ -7312,7 +7312,7 @@ struct text_t {
     s8 font;  /* N64 +0x620 */
 };
 
-/* results_menu_80114728_t: 28 bytes native, 6280 bytes N64 */
+/* results_menu_80114728_t: 20 bytes native, 6280 bytes N64 */
 struct results_menu_80114728_t {
     s8 shown;  /* N64 +0x0 */
     u32 handle;  /* N64 +0x4 */
@@ -7320,8 +7320,6 @@ struct results_menu_80114728_t {
     s16 x_1C8;  /* N64 +0x1C8 */
     union { s32 x_s32; u32 x_u32; };  /* N64 +0x1700 */
     u32 y_1704;  /* N64 +0x1704 */
-    s32 x_1880;  /* N64 +0x1880 */
-    s32 y_1884;  /* N64 +0x1884 */
 };
 
 /* results_menu_t: 8 bytes native, 2420 bytes N64 */
@@ -218481,8 +218479,8 @@ extern u32 unk_801159F4;
 extern SpeedoSlot speedo_pos[20];
 extern SpeedoSlot odometer_pos[16];
 extern HudAnchorRow tach_anchor[4];
-extern s32 arr_80115C60[1];
-extern s32 arr_80115C64[1];
+extern HudShifterSlot hud_shifter_pos[16];
+extern u16 unk_80115C64;
 extern HudXY clock_anchor[4];
 extern SpeedoSlot elapsed_bg_pos[4];
 extern PlaceLayout place_layout;
@@ -218492,9 +218490,7 @@ extern arr_80115E88_t arr_80115E88[1];
 extern s32 arr_80115E8C[1];
 extern SpeedoSlot laptime_pos[16];
 extern HudAnchorRow wrong_way_anchor[4];
-extern s32 unk_80115FC8[4];
-extern arr_80116008_t arr_80116008[1];
-extern s32 arr_8011600C[1];
+extern HudNameSlot hud_name_pos[16];
 extern HudAnchorRow radar_anchor[4];
 extern HudXY map_origin[4];
 extern SpeedoSlot crossbones_pos[16];

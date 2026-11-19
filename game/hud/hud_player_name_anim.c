@@ -6,7 +6,7 @@
  * text draw, and ends with the text justify words set to 0 and 3.
  *
  * ROM: 0x80106B3C (600 bytes)
- * Native: the blit is a `Blit *`; the anchors are hud_name_pos (flat entry n * 4 + i), the string is the language string at +0x388 of lang_text.strs (native/nat_str.h)
+ * Native: the blit is a `Blit *`; the anchors are hud_name_pos (flat entry n * 4 + i - 4: the table starts at n = 1), the string is the language string at +0x388 of lang_text.strs (native/nat_str.h)
  * passed to the callees as its address; the pak slot of a player is the second byte of players[i].car as the original reads it (PlayerRec.car is the word whose
  * bytes the state map names car and port); the lock is arr_801461C0[4].
  */
@@ -65,7 +65,7 @@ s32 pp_hud_player_name_anim(Blit *blt)
         if (walk_disable != 0) continue;
         port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
         if (NAT_AT(paks, port).rumble_pak != 0) continue;
-        at = &NAT_AT(hud_name_pos, n * 4 + i);
+        at = &NAT_AT(hud_name_pos, n * 4 + i - 4);
         text_color_set(NAT_AT(arr_801146AC, i));
         text_draw((s32)(s16)at->x, (s32)(s16)at->y, name);
         n = nplayers;

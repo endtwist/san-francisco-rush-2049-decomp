@@ -1832,8 +1832,8 @@ root	unk_801159F4		0x801159F4	0	4	1	4	be	u32				1
 root	speedo_pos		0x80115A48	0	8	20	8	be	struct	SpeedoSlot			
 root	odometer_pos		0x80115AE8	0	8	16	8	be	struct	SpeedoSlot			
 root	tach_anchor		0x80115B68	0	32	4	32	be	struct	HudAnchorRow			
-root	arr_80115C60		0x80115C60	0	4	1	8	be	s32				1
-root	arr_80115C64		0x80115C64	0	4	1	8	be	s32				1
+root	hud_shifter_pos		0x80115BE8	0	8	16	8	be	struct	HudShifterSlot			
+root	unk_80115C64		0x80115C64	0	2	1	2	be	u16				1
 root	clock_anchor		0x80115C68	0	8	4	8	be	struct	HudXY			
 root	elapsed_bg_pos		0x80115C88	0	8	4	8	be	struct	SpeedoSlot			
 root	place_layout		0x80115CA8	0	128	1	128	be	struct	PlaceLayout			
@@ -1843,9 +1843,7 @@ root	arr_80115E88		0x80115E88	0	32	1	32	be	struct	arr_80115E88_t
 root	arr_80115E8C		0x80115E8C	0	4	1	32	be	s32				2
 root	laptime_pos		0x80115EA8	0	8	16	8	be	struct	SpeedoSlot			
 root	wrong_way_anchor		0x80115F28	0	32	4	32	be	struct	HudAnchorRow			
-root	unk_80115FC8		0x80115FC8	0	4	4	4	be	s32				848
-root	arr_80116008		0x80116008	0	32	1	32	be	struct	arr_80116008_t			
-root	arr_8011600C		0x8011600C	0	4	1	32	be	s32				2
+root	hud_name_pos		0x80115FA8	0	8	16	8	be	struct	HudNameSlot			
 root	radar_anchor		0x80116028	0	32	4	32	be	struct	HudAnchorRow			
 root	map_origin		0x801160A8	0	8	4	8	be	struct	HudXY			
 root	crossbones_pos		0x801160C8	0	8	16	8	be	struct	SpeedoSlot			
@@ -13870,8 +13868,6 @@ member	results_menu_80114728_t	y_1C2	0x1C2	8	2	1	2	be	s16			rec H5+review-ok	13
 member	results_menu_80114728_t	x_1C8	0x1C8	10	2	1	2	be	s16			rec H5	13
 member	results_menu_80114728_t	x_s32	0x1700	12	4	1	4	be	s32		x_u32:u32	rec H5	13
 member	results_menu_80114728_t	y_1704	0x1704	16	4	1	4	be	u32			rec H5	13
-member	results_menu_80114728_t	x_1880	0x1880	20	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	y_1884	0x1884	24	4	1	4	be	s32			rec H5	13
 member	results_menu_t	mode	0x0	0	4	1	4	be	s32			N2.tsv	7
 member	results_menu_t	selected	0x970	4	4	1	4	be	s32			N3.tsv	19
 member	unk_80114744_t	unk_0	0x0	0	4	1	4	be	f32				3

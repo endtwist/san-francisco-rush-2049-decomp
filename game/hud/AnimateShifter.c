@@ -5,7 +5,7 @@
  * one-letter gear tag: R for gear -1, N for 0, otherwise the gear digit. Text is drawn between depth 0.0 and -1.0; returns 1.
  *
  * ROM: 0x800EF288 (808 bytes)
- * Native: the players are cars[i], the anchors hud_shifter_pos (flat entry n * 4 + i), the name the language string at +0x330 of lang_text.strs (native/nat_str.h); the
+ * Native: the players are cars[i], the anchors hud_shifter_pos (flat entry n * 4 + i - 4: the table starts at n = 1), the name the language string at +0x330 of lang_text.strs (native/nat_str.h); the
  * gear letter is a local array (nat_frame_local gives it its frame address for text_draw); the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
@@ -54,7 +54,7 @@ s32 pp_AnimateShifter(s32 arg0)
         if (car->autotrans != 0) continue;
         if (NAT_AT(game_car, car->slot_7C6).place_locked_EF == 1) continue;
         name = nat_map_n64(nat_str_entry(lang_text.strs, 0x330));
-        at = &NAT_AT(hud_shifter_pos, np * 4 + i);
+        at = &NAT_AT(hud_shifter_pos, np * 4 + i - 4);
         x = (s16)(at->x - 4);
         y = at->y;
         text_color_set(0);
@@ -63,7 +63,7 @@ s32 pp_AnimateShifter(s32 arg0)
         text_color_set(1);
         w = text_width(name, -1);
         text_draw((s32)(s16)(x - w), (s32)(s16)y, name);
-        at = &NAT_AT(hud_shifter_pos, nplayers * 4 + i);
+        at = &NAT_AT(hud_shifter_pos, nplayers * 4 + i - 4);
         x = (s16)(at->x + 4);
         y = at->y;
         letter[0] = (u8)(gear == -1 ? 'R' : gear == 0 ? 'N' : gear + 0x30);

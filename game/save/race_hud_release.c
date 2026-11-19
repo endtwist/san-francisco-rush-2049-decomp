@@ -25,14 +25,10 @@
 
 void race_hud_release(void);
 
-/* entry i of the table at 0x80154350: the model keeps entry 0 in track_801527A4 and entry 1 in unk_80154188; NULL: no member */
+/* entry i of the table at 0x80154350 (the INSERT RUMBLE PAK prompt box of player i; the word after the four entries, 0x80154360, is cleared too) */
 static s32 *hud_slot(s32 i)
 {
-    switch (i) {
-    case 0: return &track_801527A4.unk_0_s32;
-    case 1: return &unk_80154188.unk_1CC;
-    default: return NULL;
-    }
+    return (i >= 0 && i < 4) ? &rumble_box[i] : NULL;
 }
 
 /* race_hud_release @ 0x800D58CC */
@@ -63,7 +59,7 @@ void race_hud_release(void)
                 i = i + 1;
             } while (i < nplayers);
         }
-        unk_80154188.unk_1D8 = 0;
+        rumble_box[4] = 0;
     }
     if (race_hud.blit_standard != 0) {
         RemoveBlit(race_hud.blit_standard);
