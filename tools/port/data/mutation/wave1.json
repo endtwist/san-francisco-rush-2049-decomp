@@ -11782,25 +11782,26 @@
   "src_sha": "53bd0bf32fbef34a6849817c5018602fc56b0914993ade23cf131f3f5e76130f"
  },
  "view_projection_set": {
-  "code_lines": 53,
+  "cases": 148,
+  "code_lines": 36,
   "equivalent": 0,
-  "executed_lines": 33,
-  "killed": 7,
+  "executed_lines": 30,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 62: killed",
-   "' + ' -> ' - ' line 58: killed",
-   "' + ' -> ' - ' line 63: killed",
-   "' + ' -> ' - ' line 56: killed",
-   "' > ' -> ' >= ' line 24: SURVIVED",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 61: killed"
+   "' * ' -> ' + ' line 47: killed",
+   "' > ' -> ' >= ' line 38: SURVIVED",
+   "' * ' -> ' + ' line 39: killed",
+   "' > ' -> ' >= ' line 43: SURVIVED",
+   "' > ' -> ' >= ' line 34: SURVIVED",
+   "' > ' -> ' >= ' line 40: killed",
+   "' * ' -> ' + ' line 47: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 42,
-  "sites_total": 54,
+  "mutants": 7,
+  "sites_executed": 7,
+  "sites_total": 8,
   "src": "game/camera/view_projection_set.c",
-  "src_sha": "821332ee60f65dae2c888759c4ae571741d50a8dd5e551bb03ee0bed943be1ab"
+  "src_sha": "8b08c5772a4ae01b22e99fe4891b6b4506427e5548e07410ead9001b1c75d8ff",
+  "via": "native-diffcheck"
  },
  "view_record_pos_to_player_node": {
   "code_lines": 15,

@@ -259,3 +259,19 @@ struct ResSlot 20
   p0C    12 u32
   w10    16 u32
 root res_slots 0x80156D38 ResSlot 64
+#   the view descriptors (arr_8017A510, 72 bytes: view_setup, view_projection_set, viewport_scale, split_views_setup_2p_narrow,
+#   viewport_fullscreen_set): word +0 points at the view's libultra viewport (16 bytes, scale s16[4] then translate s16[4], from
+#   0x8011EA30 at 16-byte steps), word +4 at its clip rectangle (four s16: left, top, right, bottom; the 98 rectangles of D_80149870,
+#   8 bytes each, which the state map names as split_view_bounds)
+struct Vp16 16
+  scale     0 s16[4]
+  translate 8 s16[4]
+root viewports 0x8011EA30 Vp16 8
+struct Rect16 8
+  left   0 s16
+  top    2 s16
+  right  4 s16
+  bottom 6 s16
+root view_rects 0x80149870 Rect16 98
+ptrfield arr_8017A510_t 0 Vp16
+ptrfield arr_8017A510_t 4 Rect16

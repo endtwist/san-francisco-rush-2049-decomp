@@ -3262,14 +3262,9 @@ root	arr_8011E888		0x8011E888	0	4	29	4	be	s32				4
 root	arr_8011E8FC		0x8011E8FC	0	4	49	4	be	s32				7
 root	zlib_bl_order		0x8011E9C0	0	1	80	1	be	struct	zlib_bl_order_t			
 root	unk_8011EA10		0x8011EA10	0	4	1	4	be	s32				2
-root	viewport		0x8011EA30	0	2	1	2	be	struct	viewport_t			
-root	unk_8011EA32		0x8011EA32	0	2	1	2	be	s16				1
-root	unk_8011EA34		0x8011EA34	0	278	1	278	be	struct	unk_8011EA34_t			
-root	unk_8011EA38		0x8011EA38	0	2	1	2	be	s16				1
-root	unk_8011EA3A		0x8011EA3A	0	2	1	2	be	s16				1
+root	viewports		0x8011EA30	0	16	8	16	be	struct	Vp16			
 root	music		0x8011EAA0	0	1516	1	1516	be	struct	music_t			
-root	audio		0x8011EAA4	0	1	1	1	be	struct	audio_t			
-root	cb_frame		0x8011EAA8	0	4	1	4	be	u32				6
+root	unk_8011EACC		0x8011EACC	0	126	1	126	be	struct	unk_8011EACC_t			
 root	ui_8011EACF		0x8011EACF	0	1	1	1	be	struct	ui_8011EACF_t			
 root	arr_8011EAD0		0x8011EAD0	0	4	4	4	be	u32				6
 root	pak		0x8011EAE0	0	14	1	14	be	struct	pak_t			
@@ -4909,18 +4904,7 @@ root	unk_80149861		0x80149861	0	1	1	1	be	u8				1
 root	unk_80149864		0x80149864	0	4	1	4	be	u32				1
 root	event_list		0x80149868	0	4	1	4	be	struct	event_list_t			
 root	unk_8014986C		0x8014986C	0	4	1	4	be	u32				1
-root	split_view_bounds		0x80149870	0	784	1	784	be	struct	split_view_bounds_t			
-root	unk_8014987A		0x8014987A	0	522	1	522	be	struct	unk_8014987A_t			
-root	arr_80149A4C		0x80149A4C	0	4	2	32	be	f32				1
-root	lap_times		0x80149A78	0	32	4	32	be	struct	lap_times_t			
-root	calib		0x80149AF8	0	2	1	2	be	struct	calib_t			
-root	calib_80149AF9		0x80149AF9	0	7	1	7	be	struct	calib_80149AF9_t			
-root	latch		0x80149B10	0	4	4	4	be	struct	latch_t			
-root	prev		0x80149B30	0	4	4	4	be	struct	prev_t			
-root	unk_80149B4C		0x80149B4C	0	1	4	1	be	u8				6434152
-root	stickb		0x80149B50	0	2	5	2	be	struct	stickb_t			
-root	or_enable		0x80149B64	0	1	4	1	be	struct	or_enable_t			
-root	stick_dpad		0x80149B74	0	1	4	1	be	struct	stick_dpad_t			
+root	view_rects		0x80149870	0	8	98	8	be	struct	Rect16			
 root	scene_boxes		0x80149B80	0	4	1	4	be	u32				8
 root	options_menu_80149B84		0x80149B84	0	544	1	544	be	struct	options_menu_80149B84_t			
 root	repeat_ts		0x80149B90	0	128	4	128	be	struct	repeat_ts_t			
@@ -16428,16 +16412,10 @@ member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
 member	text_t	bank	0x70	8	4	1	4	be	u32			N3.tsv	145
 member	text_t	glyphs	0x80	12	4	1	4	be	u32			N3.tsv	38
 member	text_t	page_tex_A0_	0xA0	16	4	1	4	be	s32		page_tex_A0:u32	N3.tsv	11
-member	text_t	char_to_glyph	0xF8	20	2	1	2	be	s16			N3.tsv	23
-member	text_t	tex_fmt	0x388	24	4	1	4	be	s32			N3.tsv	11
-member	text_t	tex_siz	0x3A8	28	4	1	4	be	s32			N3.tsv	11
-member	text_t	color	0x3C8	32	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
-member	text_t	line_gap	0x3E0	36	1	1	1	be	s8			N3.tsv	17
-member	text_t	char_gap	0x3F0	37	1	1	1	be	u8			N3.tsv	23
-member	text_t	flags	0x408	40	4	1	4	be	u32			N3.tsv	19
-member	text_t	x	0x612	44	2	1	2	be	s16			N3.tsv	11
-member	text_t	y	0x61E	46	2	1	2	be	s16			N3.tsv	10
-member	text_t	font	0x620	48	1	1	1	be	s8			N3.tsv	32
+member	text_t	flags	0x408	20	4	1	4	be	u32			N3.tsv	19
+member	text_t	x	0x612	24	2	1	2	be	s16			N3.tsv	11
+member	text_t	y	0x61E	26	2	1	2	be	s16			N3.tsv	10
+member	text_t	font	0x620	28	1	1	1	be	s8			N3.tsv	32
 member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	results_menu_80114728_t	handle	0x4	4	4	1	4	be	u32			N2.tsv	4
 member	results_menu_80114728_t	y_1C2	0x1C2	8	2	1	2	be	s16			rec H5+review-ok	13
@@ -16671,8 +16649,7 @@ member	arr_8011E838_t	nice_length	0x4	4	2	1	2	be	u16			decomp struct field confi
 member	arr_8011E838_t	max_chain	0x6	6	2	1	2	be	u16			decomp struct field config_s.max_chain (port generator comment)	1
 member	zlib_bl_order_t	code_length_index	0x0	0	1	1	1	be	u8			N4b.tsv	6
 member	viewport_t	scale_x	0x0	0	2	1	2	be	s16			N2.tsv	1
-member	music_t	song_handle	0x0	0	4	1	4	be	s32			N4b.tsv	8
-member	music_t	group_id	0x5EA	4	2	1	2	be	u16			rec H5+review-ok	13
+member	music_t	group_id	0x5EA	0	2	1	2	be	u16			rec H5+review-ok	13
 member	music_80151A6C_t	current_song	0x0	0	4	1	4	be	s32			N4b.tsv	4
 member	music_80151A6C_t	resource_slot	0x68	4	4	1	4	be	s32			N4b.tsv	4
 member	audio_t	initialized	0x0	0	1	1	1	be	s8			N4b.tsv	3
@@ -17188,12 +17165,13 @@ member	lap_times_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	f32		raw_3:u8@0,raw_2:u8@1,left
 member	calib_80149AF8_t	range_x	0x0	0	1	1	1	be	s8			N3.tsv	1
 member	calib_t	range_x_0	0x0	0	1	1	1	be	s8			N3.tsv	15
 member	calib_t	range_y	0x1	1	1	1	1	be	s8			N3.tsv	15
-member	calib_80149AF9_t	range_x_1	0x1	0	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_2	0x2	1	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_x_3	0x3	2	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_4	0x4	3	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_x_5	0x5	4	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_6	0x6	5	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_0	0x0	0	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_1	0x1	1	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_2	0x2	2	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_3	0x3	3	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_4	0x4	4	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_5	0x5	5	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_6	0x6	6	1	1	1	be	s8			N3b.tsv	2
 member	latch_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	15
 member	prev_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	6
 member	stickb_t	raw_x_0	0x0	0	1	1	1	be	s8			N3.tsv	9
@@ -18243,28 +18221,28 @@ member	menu_assets_t	header	0x0	0	4	1	4	be	u32			N3.tsv	117
 member	menu_assets_t	strings	0x4	4	4	1	4	be	u32			N3.tsv	119
 member	gfx_state_t	last_texture	0x0	0	4	1	4	be	u32			N4b.tsv	7
 member	gfx_state_t	tlut_mode	0x130	4	4	1	4	be	s32			N4b.tsv	36
-member	arr_8017A510_t	first	0x0	0	4	1	4	be	u32			decomp struct field Descriptor72.first (port generator comment)	35
-member	arr_8017A510_t	bounds	0x4	4	4	1	4	be	u32			decomp struct field Record.bounds (port generator comment)	52
-member	arr_8017A510_t	ortho	0x8	8	4	1	4	be	s32			decomp struct field View.ortho (port generator comment)	39
-member	arr_8017A510_t	fovx	0xC	12	4	1	4	be	f32			decomp struct field View.fovx (port generator comment)	13
-member	arr_8017A510_t	fovy	0x10	16	4	1	4	be	f32			decomp struct field View.fovy (port generator comment)	5
-member	arr_8017A510_t	tanx	0x14	20	4	1	4	be	f32			decomp struct field View.tanx (port generator comment)	2
-member	arr_8017A510_t	tany	0x18	24	4	1	4	be	f32			decomp struct field View.tany (port generator comment)	2
-member	arr_8017A510_t	invx	0x1C	28	4	1	4	be	f32			decomp struct field View.invx (port generator comment)	2
-member	arr_8017A510_t	invy	0x20	32	4	1	4	be	u32			decomp struct field View.invy (port generator comment)	6
-member	arr_8017A510_t	w	0x24	36	4	1	4	be	f32			decomp struct field .w (port generator comment)	7
-member	arr_8017A510_t	h	0x28	40	4	1	4	be	f32			decomp struct field .h (port generator comment)	7
-member	arr_8017A510_t	nearz	0x2C	44	4	1	4	be	f32			decomp struct field View.nearz (port generator comment)	5
-member	arr_8017A510_t	farz	0x30	48	4	1	4	be	f32			decomp struct field View.farz (port generator comment)	5
-member	arr_8017A510_t	aspect	0x34	52	4	1	4	be	f32			decomp struct field View.aspect (port generator comment)	3
-member	arr_8017A510_t	near	0x38	56	4	1	4	be	f32			decomp struct field .near (port generator comment)	3
-member	arr_8017A510_t	fog	0x3C	60	4	1	4	be	f32			decomp struct field .fog (port generator comment)	9
-member	arr_8017A510_t	near_clip	0x40	64	2	1	2	be	u16			decomp struct field .near_clip (port generator comment)	11
-member	arr_8017A510_t	far_clip	0x42	66	2	1	2	be	u16			decomp struct field .far_clip (port generator comment)	10
-member	arr_8017A510_t	red	0x44	68	1	1	1	be	u8			decomp struct field Descriptor72.red (port generator comment)	5
-member	arr_8017A510_t	green	0x45	69	1	1	1	be	u8			decomp struct field Descriptor72.green (port generator comment)	5
-member	arr_8017A510_t	blue	0x46	70	1	1	1	be	u8			decomp struct field Descriptor72.blue (port generator comment)	5
-member	arr_8017A510_t	alpha	0x47	71	1	1	1	be	u8			decomp struct field Descriptor72.alpha (port generator comment)	4
+member	arr_8017A510_t	first	0x0	0	4	1	4	be	ptr	Vp16		decomp struct field Descriptor72.first (port generator comment)	35
+member	arr_8017A510_t	bounds	0x4	8	4	1	4	be	ptr	Rect16		decomp struct field Record.bounds (port generator comment)	52
+member	arr_8017A510_t	ortho	0x8	16	4	1	4	be	s32			decomp struct field View.ortho (port generator comment)	39
+member	arr_8017A510_t	fovx	0xC	20	4	1	4	be	f32			decomp struct field View.fovx (port generator comment)	13
+member	arr_8017A510_t	fovy	0x10	24	4	1	4	be	f32			decomp struct field View.fovy (port generator comment)	5
+member	arr_8017A510_t	tanx	0x14	28	4	1	4	be	f32			decomp struct field View.tanx (port generator comment)	2
+member	arr_8017A510_t	tany	0x18	32	4	1	4	be	f32			decomp struct field View.tany (port generator comment)	2
+member	arr_8017A510_t	invx	0x1C	36	4	1	4	be	f32			decomp struct field View.invx (port generator comment)	2
+member	arr_8017A510_t	invy	0x20	40	4	1	4	be	u32			decomp struct field View.invy (port generator comment)	6
+member	arr_8017A510_t	w	0x24	44	4	1	4	be	f32			decomp struct field .w (port generator comment)	7
+member	arr_8017A510_t	h	0x28	48	4	1	4	be	f32			decomp struct field .h (port generator comment)	7
+member	arr_8017A510_t	nearz	0x2C	52	4	1	4	be	f32			decomp struct field View.nearz (port generator comment)	5
+member	arr_8017A510_t	farz	0x30	56	4	1	4	be	f32			decomp struct field View.farz (port generator comment)	5
+member	arr_8017A510_t	aspect	0x34	60	4	1	4	be	f32			decomp struct field View.aspect (port generator comment)	3
+member	arr_8017A510_t	near	0x38	64	4	1	4	be	f32			decomp struct field .near (port generator comment)	3
+member	arr_8017A510_t	fog	0x3C	68	4	1	4	be	f32			decomp struct field .fog (port generator comment)	9
+member	arr_8017A510_t	near_clip	0x40	72	2	1	2	be	u16			decomp struct field .near_clip (port generator comment)	11
+member	arr_8017A510_t	far_clip	0x42	74	2	1	2	be	u16			decomp struct field .far_clip (port generator comment)	10
+member	arr_8017A510_t	red	0x44	76	1	1	1	be	u8			decomp struct field Descriptor72.red (port generator comment)	5
+member	arr_8017A510_t	green	0x45	77	1	1	1	be	u8			decomp struct field Descriptor72.green (port generator comment)	5
+member	arr_8017A510_t	blue	0x46	78	1	1	1	be	u8			decomp struct field Descriptor72.blue (port generator comment)	5
+member	arr_8017A510_t	alpha	0x47	79	1	1	1	be	u8			decomp struct field Descriptor72.alpha (port generator comment)	4
 member	battle_ovl_view_mask_t	mask	0x0	0	4	1	4	be	u32			N3b.tsv	4
 member	arr_80393F30_t	unk_0_vj_unk_0_0	0x0	0	4	1	4	be	s32				1
 member	arr_80393F34_t	unk_0_vj_unk_0_0	0x0	0	4	1	4	be	s32				1
@@ -22523,6 +22501,12 @@ member	ResSlot	type	0x6	5	1	1	1	be	u8			heap_types.spec	20
 member	ResSlot	unk_8	0x8	8	4	1	4	be	u32			heap_types.spec	20
 member	ResSlot	p0C	0xC	12	4	1	4	be	u32			heap_types.spec	20
 member	ResSlot	w10	0x10	16	4	1	4	be	u32			heap_types.spec	20
+member	Vp16	scale	0x0	0	2	4	2	be	s16			heap_types.spec	20
+member	Vp16	translate	0x8	8	2	4	2	be	s16			heap_types.spec	20
+member	Rect16	left	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	Rect16	top	0x2	2	2	1	2	be	s16			heap_types.spec	20
+member	Rect16	right	0x4	4	2	1	2	be	s16			heap_types.spec	20
+member	Rect16	bottom	0x6	6	2	1	2	be	s16			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -25820,10 +25804,8 @@ member	unk_8011AF28_t	unk_18_	0x18	8	4	1	4	be	u32		raw_1B:u8@0,unk_1A:u8@1,unk_1
 member	unk_8011AF28_t	unk_30	0x30	12	1	3	1	be	u8			access trace	4047
 member	unk_8011AF28_t	unk_48	0x48	15	1	3	1	be	u8			access trace	12720
 member	unk_8011AF28_t	unk_50	0x50	18	1	3	1	be	u8			access trace	3591
-member	unk_8011EA34_t	unk_0	0x0	0	1	4	1	be	u8			access trace	249728
-member	unk_8011EA34_t	unk_8	0x8	4	1	100	1	be	u8			access trace	500704
-member	unk_8011EA34_t	unk_98	0x98	104	1	3	1	be	u8			access trace	830133
-member	unk_8011EA34_t	unk_BA	0xBA	108	2	46	2	be	u16			access trace	406
+member	unk_8011EACC_t	unk_0	0x0	0	1	3	1	be	u8			access trace	830133
+member	unk_8011EACC_t	unk_22	0x22	4	2	46	2	be	u16			access trace	406
 member	unk_8011F092_t	unk_0	0x0	0	2	1	2	be	u16			access trace	6
 member	unk_8011F092_t	unk_10	0x10	2	2	4	4	be	u16			access trace	88
 member	unk_8011F092_t	unk_1E	0x1E	10	1	6	1	be	u8			access trace	7
@@ -30837,11 +30819,6 @@ member	unk_80149790_t	unk_44	0x44	32	4	1	4	be	u32			access trace	301277
 member	unk_80149790_t	unk_48	0x48	36	4	3	4	be	s32			access trace	5282246
 member	unk_80149790_t	unk_54	0x54	48	4	1	4	be	u32			access trace	602554
 member	unk_80149790_t	unk_94	0x94	52	4	1	4	be	u32		unk_94_s32:s32	access trace	55783
-member	unk_8014987A_t	unk_0	0x0	0	2	233	2	be	s16			access trace	170396340
-member	unk_8014987A_t	unk_1D6	0x1D6	466	2	14	2	be	s16			access trace	9143650
-member	unk_8014987A_t	unk_1F6	0x1F6	494	2	4	2	be	s16			access trace	2251036
-member	unk_8014987A_t	unk_202	0x202	504	4	1	4	be	f32			access trace	392
-member	unk_8014987A_t	unk_206	0x206	508	4	1	4	be	f32			access trace	140
 member	unk_80149B94_t	unk_0	0x0	0	4	31	4	be	u32			access trace	2243928
 member	unk_80149B94_t	unk_80	0x80	124	4	31	4	be	u32			access trace	2197425
 member	unk_80149B94_t	unk_100	0x100	248	4	31	4	be	u32			access trace	2185562

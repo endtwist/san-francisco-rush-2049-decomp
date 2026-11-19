@@ -1154,46 +1154,37 @@
   "src_sha": "5f3d096a8501b6fc1b764fea8b8f88f93be91d637ad481539012bfcf10dfb993"
  },
  "view_setup": {
-  "code_lines": 21,
-  "equivalent": 1,
-  "executed_lines": 21,
-  "killed": 7,
+  "cases": 12,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 32: EQUIVALENT (identical object)"
+   "' * ' -> ' + ' line 36: killed",
+   "' * ' -> ' + ' line 34: killed",
+   "' * ' -> ' + ' line 35: killed",
+   "' * ' -> ' + ' line 33: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 78,
-  "sites_total": 78,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/camera/view_setup.c",
-  "src_sha": "94f39823b4c1d58e5a52c984a7e05c01e17b6726560b07c2b3f97c582a72a872"
+  "src_sha": "cf846edc7df00cb58a42a97eeca7872eb11a6dd2bc5d045e134879af92d8a69f",
+  "via": "native-diffcheck"
  },
  "viewport_fullscreen_set": {
-  "code_lines": 17,
-  "equivalent": 6,
-  "executed_lines": 17,
-  "killed": 2,
-  "log": [
-   "' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 26: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 25: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-   "' + 0 /*Bounds.value*/)' -> ' + 4 /*Bounds.value*/)' line 24: killed",
-   "' + 0 /*Bounds.value*/)' -> ' + 4 /*Bounds.value*/)' line 27: killed"
-  ],
-  "mutants": 2,
-  "sites_executed": 24,
-  "sites_total": 24,
+  "cases": 20,
+  "code_lines": 16,
+  "equivalent": 0,
+  "executed_lines": 16,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 1,
   "src": "game/camera/viewport_fullscreen_set.c",
-  "src_sha": "d6c93fd76644eb000610eef27ac4b9663f73894ade339242557592b6865bcb1b"
+  "src_sha": "b1997980b1ede0b4d5cd6398c5932878cfde0b45a8908747746d4af5fad64334",
+  "via": "native-diffcheck"
  },
  "voice_manager_shutdown": {
   "code_lines": 42,
