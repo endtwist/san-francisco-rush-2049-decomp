@@ -10,6 +10,7 @@
  * ROM: 0x800A78BC (252 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "poly_native.h"
 #include "thunk_words.h"

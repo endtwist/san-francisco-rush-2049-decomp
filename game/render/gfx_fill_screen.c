@@ -1,58 +1,58 @@
 /*
  * gfx_fill_screen — fills the whole frame buffer with one colour.
  *
- * Appends to the display list at 0x801497C8: pipe sync, set-colour-image to the
- * current frame buffer (found through 0x8015F72D; width at 0x8002AFC0),
- * set-fill-colour with `color` in both halves, a fill rectangle from (0, 0) to
- * (width-1, height-1) (height at 0x8002AFC4) and a final pipe sync.
+ * Appends to the main display list (the cursor gfxp): pipe sync, set-colour-image
+ * to the frame buffer being built (taskrec[frameidx]; width from the video
+ * mode), set-fill-colour with `color` in both halves, a fill rectangle from
+ * (0, 0) to (width-1, height-1) and a final pipe sync.
  *
  * ROM: 0x800F7448 (284 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
-void pp_gfx_fill_screen(u16 color);
+#define G_RDPPIPESYNC 0xE7u
+#define G_SETCIMG 0xFFu
+#define G_SETFILLCOLOR 0xF7u
+#define G_FILLRECT 0xF6u
 
-void pp_gfx_fill_screen(u16 color)
+void gfx_fill_screen(u16 color);
+
+/* appends one command to the main display list */
+static void dl_emit(u32 w0, u32 w1)
 {
-    {
-        {
-            u32 _g = ({ u32 _t1 = 0x801497C8u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-        }
-        ;
-        {
-            u32 _g = ({ u32 _t2 = 0x801497C8u; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
-            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((255 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_s32(0x8002AFC0u) - 1) & ((1 << 12) - 1)) << 0));
-            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, rom_osVirtualToPhysical(pp_ld_u32(0x80156C5Cu + (u32)pp_ld_s8(0x8015F72Du) * 128u + 0 /*.buf*/)));
-        }
-        ;
-        {
-            u32 _g = ({ u32 _t3 = 0x801497C8u; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
-            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (247 & (u32)((1 << 8) - 1)) << 24);
-            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((u32)color << 16) | color);
-        }
-        ;
-        {
-            u32 _g = ({ u32 _t4 = 0x801497C8u; u32 _o = pp_ld_u32(_t4); u32 _n = _o + 8; pp_st_u32(_t4, _n); _o; });
-            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((246 & (u32)((1 << 8) - 1)) << 24) | (((u32)(pp_ld_s32(0x8002AFC0u) - 1) & ((1 << 10) - 1)) << 14) | (((u32)(pp_ld_s32(0x8002AFC4u) - 1) & ((1 << 10) - 1)) << 2));
-            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 10) - 1)) << 14) | ((0 & (u32)((1 << 10) - 1)) << 2));
-        }
-        ;
-        {
-            u32 _g = ({ u32 _t5 = 0x801497C8u; u32 _o = pp_ld_u32(_t5); u32 _n = _o + 8; pp_st_u32(_t5, _n); _o; });
-            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-        }
-        ;
-    }
+    GfxCmd *g = gfxp;
+
+    g->w0 = w0;
+    g->w1 = w1;
+    gfxp = g + 1;
+}
+
+/* The physical address the display list carries for a frame buffer: the segment bits of a KSEG0 / KSEG1 address drop (what libultra's
+ * osVirtualToPhysical does for them; the frame buffer words are always in those segments). */
+static u32 frame_buffer_physical(u32 buffer)
+{
+    return buffer & 0x1FFFFFFFu;
+}
+
+/* Fills the whole frame buffer with `color` (both halves of the fill word): pipe sync, colour image = the frame buffer being built (RGBA, 16
+ * bit, screen width), fill colour, a rectangle over the full screen, pipe sync. */
+void gfx_fill_screen(u16 color)
+{
+    dl_emit(G_RDPPIPESYNC << 24, 0);
+    dl_emit((G_SETCIMG << 24) | (0u << 21) | (2u << 19) | ((u32)(video.width - 1) & 0xFFFu),
+            frame_buffer_physical(NAT_AT(taskrec, frameidx).next_framebuffer));
+    dl_emit(G_SETFILLCOLOR << 24, ((u32)color << 16) | color);
+    dl_emit((G_FILLRECT << 24) | (((u32)(video.width - 1) & 0x3FFu) << 14) | (((u32)(video.height - 1) & 0x3FFu) << 2), 0);
+    dl_emit(G_RDPPIPESYNC << 24, 0);
 }
 
 PPRet pp_thunk_gfx_fill_screen(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_gfx_fill_screen((u16)a[0].v.i);
+    gfx_fill_screen((u16)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_gfx_fill_screen = { "gfx_fill_screen", 0x800F7448u, "i", 'v', 32, pp_thunk_gfx_fill_screen, 'g' };
