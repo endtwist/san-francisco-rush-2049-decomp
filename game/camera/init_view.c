@@ -16,7 +16,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "rom_calls.h"
 #undef init_view              /* rom_calls.h: the registry call of this function */
 #undef init_view3             /* the converted functions, called directly */
@@ -39,12 +38,12 @@ void init_view(void)
         car->render_state = 7;
         init_steady_move_cam(car);
         if (i < 3)
-            cam_hold[i].time = 0.0f;
+            NAT_AT(cam_hold, i).time = 0.0f;
         else
-            arr_801106C0[NAT_IDX(i - 3, 124)] = 0.0f;       /* the fourth hold time is the word that starts the car squash table (see above) */
+            NAT_AT(arr_801106C0, i - 3) = 0.0f;       /* the fourth hold time is the word that starts the car squash table (see above) */
     }
     for (i = 0; i < 6; i++)
-        finished[i].controller = 0;
+        NAT_AT(finished, i).controller = 0;
 }
 
 PPRet pp_thunk_init_view(const PPArg *a)

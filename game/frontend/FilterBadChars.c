@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_buf.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 #undef FilterBadChars    /* rom_calls.h: the registry call of this function */
 #undef checkword         /* the converted function, called directly */
@@ -33,8 +34,13 @@ u8 pp_FilterBadChars(u8 *name)
     u8 r = 0;
     s32 i;
 
-    for (i = 0; i < BAD_WORDS && bad_words.word[i] != NULL && *bad_words.word[i] != 0; i++)
-        r = (u8)(r | (u8)pp_checkword(bad_words.word[i], name));
+    for (i = 0; i < BAD_WORDS; i++) {
+        const u8 *word = bad_words.word[nat_idx(i, BAD_WORDS)];
+
+        if (word == NULL || *word == 0)
+            break;
+        r = (u8)(r | (u8)pp_checkword(word, name));
+    }
     return r;
 }
 
