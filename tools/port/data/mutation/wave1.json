@@ -5150,20 +5150,19 @@
   "src_sha": "9f946e611789424d4516e837293daa43fd1d6d915c0215a7b81791ac1ff4177d"
  },
  "object_type_byte3_get": {
-  "code_lines": 6,
-  "equivalent": 1,
-  "executed_lines": 6,
-  "killed": 2,
-  "log": [
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 101: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 101: killed",
-   "' * ' -> ' + ' line 101: killed"
-  ],
-  "mutants": 2,
-  "sites_executed": 3,
-  "sites_total": 3,
+  "cases": 150,
+  "cases_left_out": 11,
+  "code_lines": 4,
+  "equivalent": 0,
+  "executed_lines": 4,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
   "src": "game/objects/object_type_byte3_get.c",
-  "src_sha": "51ca6a0aad4402422d17fa0cdd4d4a2d5a99c7f68167614163ed9c488af9eaf6"
+  "src_sha": "908e9d56a0df1c6e6605c777683729e14cfda5f6ee84435e5bce668eb8f018bd",
+  "via": "native-diffcheck"
  },
  "option_default_get": {
   "cases": 50,
@@ -10010,20 +10009,19 @@
   "src_sha": "86bb3ba678d9a49bdd42518a12f04dd0c35cfd4b014228497ea08e2975eb6eb5"
  },
  "text_glyph_height": {
-  "code_lines": 6,
-  "equivalent": 1,
-  "executed_lines": 6,
-  "killed": 2,
-  "log": [
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 101: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 101: killed",
-   "' * ' -> ' + ' line 101: killed"
-  ],
-  "mutants": 2,
-  "sites_executed": 3,
-  "sites_total": 3,
+  "cases": 150,
+  "cases_left_out": 11,
+  "code_lines": 4,
+  "equivalent": 0,
+  "executed_lines": 4,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
   "src": "game/objects/text_glyph_height.c",
-  "src_sha": "e771529bb7821f4ab029aff8879782c55c7d1592693a544dbfefb52ef0568a77"
+  "src_sha": "269c52a8e714f2fefbc90f2b61acb49627fac4424c48a08d990c26086916a5be",
+  "via": "native-diffcheck"
  },
  "text_line_spacing_set": {
   "cases": 556,
