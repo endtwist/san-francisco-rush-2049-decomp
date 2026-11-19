@@ -11,50 +11,46 @@
  * ROM: 0x8010C6C8 (260 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
 
-s32 pp_car_proximity_test(u32 player_index, u32 point, u32 radius_in, u32 radial_error);
+s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error);
 
 /* car_proximity_test @ 0x8010C6C8 */
-s32 pp_car_proximity_test(u32 player_index, u32 point, u32 radius_in, u32 radial_error)
+s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error)
 {
-    PP_FRAME(_fp, 24);
-    {
-        f32 distance_squared;
-        f32 gap;
-        u32 player;
-        s16 index;
-        f32 radius;
-        index = pp_ld_s16(player_index);
-        player = 0x80152818u + (u32)index * 952u;
-        radius = pp_ld_f32(radius_in);
-        if (!LD(cars, index, done_a))
-            return 0;
-        {
-            pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(point + 0 * 4u));
-            pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(point + 1 * 4u));
-            pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(point + 2 * 4u));
-        }
-        ;
-        {
-            pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(player + 8 /*ProximityPlayer.position*/ + 0 * 4u) - pp_ld_f32(_fp + 12 + 0 * 4u));
-            pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(player + 8 /*ProximityPlayer.position*/ + 1 * 4u) - pp_ld_f32(_fp + 12 + 1 * 4u));
-            pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(player + 8 /*ProximityPlayer.position*/ + 2 * 4u) - pp_ld_f32(_fp + 12 + 2 * 4u));
-        }
-        ;
-        distance_squared = (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u)) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(_fp + 0 + 2 * 4u);
-        radius = radius + 3.5f;
-        gap = distance_squared - radius * radius;
-        if (radial_error)
-            pp_st_f32(radial_error, gap);
-        return gap <= 0.0f;
-    }
+    s16 index = *player_index;
+    f32 radius = *radius_in;
+    const CarData *player;
+    f32 delta[3];
+    f32 distance_squared;
+    f32 gap;
+
+    if (!NAT_AT(cars, index).done_a)
+        return 0;
+    player = &NAT_AT(game_car, index);
+    delta[0] = player->pos[0] - point[0];
+    delta[1] = player->pos[1] - point[1];
+    delta[2] = player->pos[2] - point[2];
+    distance_squared = (delta[0] * delta[0] + delta[1] * delta[1]) + delta[2] * delta[2];
+    radius = radius + 3.5f;
+    gap = distance_squared - radius * radius;
+    if (radial_error)
+        *radial_error = gap;
+    return gap <= 0.0f;
 }
 
 PPRet pp_thunk_car_proximity_test(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_car_proximity_test(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i);
+    s16 index = (s16)nt_rd16(a[0].v.i);
+    f32 point[3] = { nt_rdf(a[1].v.i), nt_rdf(a[1].v.i + 4), nt_rdf(a[1].v.i + 8) };
+    f32 radius = nt_rdf(a[2].v.i);
+    f32 gap = 0.0f;
+    r.i = (u32)pp_car_proximity_test(&index, point, &radius, a[3].v.i ? &gap : NULL);
+    if (a[3].v.i)
+        nt_wrf(a[3].v.i, gap);
     return r;
 }
 const PPPortInfo pp_info_car_proximity_test = { "car_proximity_test", 0x8010C6C8u, "iiii", 'i', 32, pp_thunk_car_proximity_test, 'g' };

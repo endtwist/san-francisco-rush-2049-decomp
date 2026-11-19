@@ -11,84 +11,96 @@
  * ROM: 0x8009D45C (684 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/gu_types.h"
+#include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
 
-s32 pp_scene_mtx_instance(s32 idx, u32 src, u32 out, f32 w, s32 absolute);
+/* the first 48 bytes of an instance record: its 3x3 rotation (N64 +0) and its position (+36) */
+typedef struct SceneInstance {
+    f32 m[9];
+    f32 pos[3];
+} SceneInstance;
 
-s32 pp_scene_mtx_instance(s32 idx, u32 src, u32 out, f32 w, s32 absolute)
+s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, s32 absolute);
+
+/* the two words of one matrix entry pair: integer halves in w[row], fraction halves in w[row + 8] */
+static void mtx_put(GuMtx *o, s32 word, s32 a, s32 b)
 {
-    {
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 sc;
-        s32 a;
-        s32 b;
-        s32 c;
-        s32 d;
-        u32 o = out;
-        if (absolute != 0)
-            {
-                x = pp_ld_f32(src + 36 /*.pos*/ + 0 * 4u);
-                y = pp_ld_f32(src + 36 /*.pos*/ + 1 * 4u);
-                z = pp_ld_f32(src + 36 /*.pos*/ + 2 * 4u);
-            }
-        else
-            {
-                x = pp_ld_f32(src + 36 /*.pos*/ + 0 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 0 * 4u);
-                y = pp_ld_f32(src + 36 /*.pos*/ + 1 * 4u) - LD(views, idx, pos[1]);
-                z = pp_ld_f32(src + 36 /*.pos*/ + 2 * 4u) - LD(views, idx, pos[2]);
-            }
-        if (x <= -2048.0f || x >= 2048.0f)
-            {
-                return 0;
-            }
-        if (y <= -2048.0f || y >= 2048.0f)
-            {
-                return 0;
-            }
-        if (z <= -2048.0f || z >= 2048.0f)
-            {
-                return 0;
-            }
-        a = pp_f2i_s32(x * 1048576.0f);
-        b = pp_f2i_s32(y * 1048576.0f);
-        c = pp_f2i_s32(z * 1048576.0f);
-        d = pp_f2i_s32(w * 65536.0f);
-        pp_st_u32(o + 6 * 4u, ((u32)a & 4294901760u) | ((u32)b >> 16));
-        pp_st_u32(o + 14 * 4u, ((u32)a << 16) | ((u32)b & 65535));
-        pp_st_u32(o + 7 * 4u, ((u32)c & 4294901760u) | ((u32)d >> 16));
-        pp_st_u32(o + 15 * 4u, ((u32)c << 16) | ((u32)d & 65535));
-        sc = 65536.0f;
-        a = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 0 * 4u) * sc);
-        b = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 1 * 4u) * sc);
-        pp_st_u32(o + 0 * 4u, ((u32)a & 4294901760u) | ((u32)b >> 16));
-        pp_st_u32(o + 8 * 4u, ((u32)a << 16) | ((u32)b & 65535));
-        a = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 2 * 4u) * sc);
-        pp_st_u32(o + 1 * 4u, ((u32)a & 4294901760u) | ((u32)0 >> 16));
-        pp_st_u32(o + 9 * 4u, ((u32)a << 16) | (0 & (u32)65535));
-        a = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 3 * 4u) * sc);
-        b = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 4 * 4u) * sc);
-        pp_st_u32(o + 2 * 4u, ((u32)a & 4294901760u) | ((u32)b >> 16));
-        pp_st_u32(o + 10 * 4u, ((u32)a << 16) | ((u32)b & 65535));
-        a = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 5 * 4u) * sc);
-        pp_st_u32(o + 3 * 4u, ((u32)a & 4294901760u) | ((u32)0 >> 16));
-        pp_st_u32(o + 11 * 4u, ((u32)a << 16) | (0 & (u32)65535));
-        a = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 6 * 4u) * sc);
-        b = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 7 * 4u) * sc);
-        pp_st_u32(o + 4 * 4u, ((u32)a & 4294901760u) | ((u32)b >> 16));
-        pp_st_u32(o + 12 * 4u, ((u32)a << 16) | ((u32)b & 65535));
-        a = pp_f2i_s32(pp_ld_f32(src + 0 /*.m*/ + 8 * 4u) * sc);
-        pp_st_u32(o + 5 * 4u, ((u32)a & 4294901760u) | ((u32)0 >> 16));
-        pp_st_u32(o + 13 * 4u, ((u32)a << 16) | (0 & (u32)65535));
-        return 1;
+    o->w[word] = ((u32)a & 4294901760u) | ((u32)b >> 16);
+    o->w[word + 8] = ((u32)a << 16) | ((u32)b & 65535);
+}
+
+s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, s32 absolute)
+{
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 sc;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+
+    if (absolute != 0) {
+        x = src->pos[0];
+        y = src->pos[1];
+        z = src->pos[2];
+    } else {
+        const View *v = &NAT_AT(views, idx);
+
+        x = src->pos[0] - v->pos_24[0];
+        y = src->pos[1] - v->pos_24[1];
+        z = src->pos[2] - v->pos_24[2];
     }
+    if (x <= -2048.0f || x >= 2048.0f)
+        return 0;
+    if (y <= -2048.0f || y >= 2048.0f)
+        return 0;
+    if (z <= -2048.0f || z >= 2048.0f)
+        return 0;
+    a = pp_f2i_s32(x * 1048576.0f);
+    b = pp_f2i_s32(y * 1048576.0f);
+    c = pp_f2i_s32(z * 1048576.0f);
+    d = pp_f2i_s32(w * 65536.0f);
+    mtx_put(out, 6, a, b);
+    mtx_put(out, 7, c, d);
+    sc = 65536.0f;
+    a = pp_f2i_s32(src->m[0] * sc);
+    b = pp_f2i_s32(src->m[1] * sc);
+    mtx_put(out, 0, a, b);
+    a = pp_f2i_s32(src->m[2] * sc);
+    mtx_put(out, 1, a, 0);
+    a = pp_f2i_s32(src->m[3] * sc);
+    b = pp_f2i_s32(src->m[4] * sc);
+    mtx_put(out, 2, a, b);
+    a = pp_f2i_s32(src->m[5] * sc);
+    mtx_put(out, 3, a, 0);
+    a = pp_f2i_s32(src->m[6] * sc);
+    b = pp_f2i_s32(src->m[7] * sc);
+    mtx_put(out, 4, a, b);
+    a = pp_f2i_s32(src->m[8] * sc);
+    mtx_put(out, 5, a, 0);
+    return 1;
 }
 
 PPRet pp_thunk_scene_mtx_instance(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_scene_mtx_instance((s32)a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.f, (s32)a[4].v.i);
+    SceneInstance src;
+    GuMtx out;
+    s32 i, ok;
+
+    for (i = 0; i < 9; i++)
+        src.m[i] = nt_rdf(a[1].v.i + 4 * i);
+    for (i = 0; i < 3; i++)
+        src.pos[i] = nt_rdf(a[1].v.i + 36 + 4 * i);
+    for (i = 0; i < 16; i++)
+        out.w[i] = nt_rd32(a[2].v.i + 4 * i);
+    ok = pp_scene_mtx_instance((s32)a[0].v.i, &src, &out, a[3].v.f, (s32)a[4].v.i);
+    for (i = 0; i < 16; i++)
+        nt_wr32(a[2].v.i + 4 * i, out.w[i]);
+    r.i = (u32)ok;
     return r;
 }
 const PPPortInfo pp_info_scene_mtx_instance = { "scene_mtx_instance", 0x8009D45Cu, "iiifi", 'i', 32, pp_thunk_scene_mtx_instance, 'g' };

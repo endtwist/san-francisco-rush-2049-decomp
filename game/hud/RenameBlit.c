@@ -7,35 +7,31 @@
  * ROM: 0x800EF5B0 (124 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_RenameBlit(u32 blit, u32 name, s32 preserve);
+void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
 
-void pp_RenameBlit(u32 blit, u32 name, s32 preserve)
+void pp_RenameBlit(Blit *blit, u32 name, s32 preserve)
 {
-    {
-        u32 ti;
-        pp_st_u32(blit + 0 /*Blit.name*/, name);
-        if (preserve)
-            {
-                if (!(ti = MBOX_FindTexture_Err(pp_ld_u32(blit + 0 /*Blit.name*/), blit + 12 /*Blit.texIndex*/, 0, (s8)(LD(g_lang) - 1), 1)))
-                    {
-                    }
-                pp_st_u32(blit + 8 /*Blit.info*/, ti);
-            }
-        else
-            {
-                InitBlit(blit);
-            }
-        UpdateBlit(blit);
+    u32 ti;
+
+    blit->name = name;
+    if (preserve) {
+        /* the texture lookup also fills the blit's texture index (+12) through the address it is given */
+        ti = (u32)MBOX_FindTexture_Err(blit->name, nat_map_n64(&blit->tex_index), 0, (s8)(lang.unk_0_0 - 1), 1);
+        blit->info = (heap_80097798_16416 *)nat_ptr(ti);
+    } else {
+        InitBlit(nat_map_n64(blit));
     }
+    UpdateBlit(nat_map_n64(blit));
 }
 
 PPRet pp_thunk_RenameBlit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_RenameBlit(a[0].v.i, a[1].v.i, (s32)a[2].v.i);
+    pp_RenameBlit((Blit *)nat_ptr(a[0].v.i), a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_RenameBlit = { "RenameBlit", 0x800EF5B0u, "iii", 'v', 32, pp_thunk_RenameBlit, 'g' };

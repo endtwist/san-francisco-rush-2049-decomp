@@ -9,20 +9,27 @@
  * ROM: 0x800CDA60 (48 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
+#include "native/nat_bounds.h"
 
-s8 pp_profile_car_part_get(u32 a0, u8 a1, u8 a2);
+s8 pp_profile_car_part_get(const ProfileOwner *owner, u8 car, u8 option);
 
-s8 pp_profile_car_part_get(u32 a0, u8 a1, u8 a2)
+s8 pp_profile_car_part_get(const ProfileOwner *owner, u8 car, u8 option)
 {
-    {
-        return pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(a0 + 0 /*.mid*/) + 44 /*.inner*/)) + 1860 /*.tab*/ + (u32)(a1 * 16 + a2) * 1u);
-    }
+    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+
+    /* car[car].opts[option] is N64 +1860 + car * 16 + option. The original read past a car's 12 option bytes into the next entry
+     * (and past the 13 entries) for option >= 12 or car >= 13: outside the profile's domain, so a fault here. */
+    return (s8)NAT_AT(NAT_AT(p->car, car).opts, option);
 }
 
 PPRet pp_thunk_profile_car_part_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_profile_car_part_get(a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i);
+    r.i = (u32)(s32)pp_profile_car_part_get(nat_profile_owner_view(a[0].v.i), (u8)a[1].v.i, (u8)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_profile_car_part_get = { "profile_car_part_get", 0x800CDA60u, "iii", 'i', 8, pp_thunk_profile_car_part_get, 'g' };

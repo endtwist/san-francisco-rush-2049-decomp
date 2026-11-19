@@ -7,31 +7,33 @@
  * ROM: 0x800CDE38 (80 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 
-u8 pp_profile_view_get(u32 arg0);
+u8 pp_profile_view_get(const ProfileOwner *owner);
 
-u8 pp_profile_view_get(u32 arg0)
+u8 pp_profile_view_get(const ProfileOwner *owner)
 {
-    {
-        u32 p;
-        p = pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u));
-        switch ((s32)pp_ld_u8(p + 71 * 1u))
-            {
-                case 6:
-                    return pp_ld_u8(p + 99 * 1u);
-                case 4:
-                    return pp_ld_u8(p + 115 * 1u);
-                case 5:
-                    return pp_ld_u8(p + 135 * 1u);
-            }
-        return pp_ld_u8(p + 79 * 1u);
+    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+
+    switch (p->head.mode) {                                      /* N64 +71 */
+    case 6:
+        return p->m_battle.view;                               /* +99 */
+    case 4:
+        return p->m_stunt.view;                                /* +115 */
+    case 5:
+        return p->m_other.view;                                /* +135 */
+    default:
+        return p->m_race.view;                                 /* +79 */
     }
 }
 
 PPRet pp_thunk_profile_view_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_profile_view_get(a[0].v.i);
+    r.i = pp_profile_view_get(nat_profile_owner_view(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_profile_view_get = { "profile_view_get", 0x800CDE38u, "i", 'i', 8, pp_thunk_profile_view_get, 'g' };

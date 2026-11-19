@@ -386,6 +386,10 @@ static void add_consts(DCase *c)
 static int perturb(const DCase *c, DCase *v, u64 seed, int n)
 {
     *v = *c; v->w = malloc((size_t)c->nw * 12 + 4); memcpy(v->w, c->w, (size_t)c->nw * 12);
+    /* DC_PERTURB_EXACT=1: no variation; the case itself is run on the reference and recorded with the reference's result. This is how
+     * hand-written seed cases (tools/native/targeted/seed_cases.py: arguments and entry words chosen for a branch the sessions never
+     * reach) get their expected exit words and callee log. Only variant 0 exists. */
+    if (getenv("DC_PERTURB_EXACT")) return n == 0;
     u32 nargcand = 0, cand[PP_MAXARGS + 1];
     for (u32 i = 0; i < c->nargs; i++) if ((c->a[i].k == 'i' && !ptr_like((u32)c->a[i].bits)) || c->a[i].k == 'f') cand[nargcand++] = i;
     u64 s = seed;
