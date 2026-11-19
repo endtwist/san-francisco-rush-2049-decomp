@@ -232,3 +232,5 @@ blit_slot_crop_set	' < ' -> ' <= ' line 19	arg1 of 0 stores 0 on either side of 
 blit_slot_crop_set	' < ' -> ' <= ' line 24	arg3 of 0 stores 0 on either side of the test: the default for a negative argument is also 0
 car_pedal_input	' < ' -> ' <= ' line 32	gas equal to 0 (or -0) is stored as 0 on either side of the test, and the rounding below maps both to 0.0
 car_pedal_input	' * ' -> ' + ' line 63	gas is never negative here (a stick clamped at 0, a trigger byte over 255, 1 or 0), so neither gas * 15 nor gas + 15 is below 0 and the rounding is the +0.5 side
+synth_mcmd_last_note	' < ' -> ' <= ' line 20	clamp to 0..127: a key of exactly 0 gives 0 on either side of the comparison: identical behaviour
+synth_mcmd_last_note	' > ' -> ' >= ' line 20	clamp to 0..127: a key of exactly 127 gives 127 on either side of the comparison: identical behaviour

@@ -1239,3 +1239,16 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+
+# ---- round 2, batch B1 (game/audio/audio_options_anim.c, game/audio/musyx/hw_ai_thread.c)
+#   The 64-byte records of the audio options screen (rows 0..7, the selector as row 8 inside audio_options): the 3x3 matrix at +12 is handled by
+#   the matrix callees (memcpy from the identity, mat3_tilt_x, mat3_turn_z, mat3_scale) and drawn from; no member covered it.
+extend arr_801102B4
+  mat 12 f32[9]
+extend audio_options
+  selector_mat 6 f32[9]
+#   0x801543D0: the selector's movement speed (units per second), kept between frames by audio_options_anim. Name: the unnamed-state convention.
+global unk_801543D0 0x801543D0 f32
+#   the AI ring buffer table (hw_ai_thread): 24 buffer addresses from 0x80038228 (hw.ai_buffer0 is the first), the playing index follows at
+#   0x80038288. The state map has the first word as a member of `hw` and the rest in the OSMesgQueue block next to it.
+root ai_buffers 0x80038228 ai_buffers_t 24 fixed

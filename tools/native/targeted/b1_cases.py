@@ -318,6 +318,55 @@ def g_legato():
     return out
 
 
+# ---- hw_ai_thread(argument): the ring of AI buffers (hw 0x80038008: alloc_fn +0x10, sample rate +0x284, ring_24 +0x288, paused +0x289, count +0x28A,
+#      playing index +0x280), the queue 0x800381F8, its message (the address of the event byte 0x80038220) in the frame slot 8 bytes below the stack pointer
+HW = 0x80038008
+A_ALLOC, A_BZERO, A_WRITEBACK, A_SETNEXT, A_RECV = 0x8010FC80, 0x80008590, 0x80007CA0, 0x8000BE70, 0x80007270
+
+
+@gen('hw_ai_thread', 0x80010A40)
+def g_ai_thread():
+    r = random.Random(0x80010A40)
+    out = []
+    slot = 0x8081A000 - 8
+    for n in range(60):
+        m = S.Mem()
+        rate = r.choice([22050, 22051, 11025, 32000, 44100, 8000])
+        ring = r.choice([0, 1])
+        paused = r.choice([0, 0, 1])
+        m.u32(HW + 0x10, A_ALLOC)
+        m.u32(HW + 0x284, rate)
+        m.u32(HW + 0x288, (ring << 24) | (paused << 16))
+        m.u32(HW + 0x280, r.getrandbits(8) << 24)
+        m.u32(0x80038220, 0)
+        count = 24 if ring else 16
+        if rate <= 22050:
+            count >>= 1
+        base = r.choice([0x80300000, 0x80123480, 0x80700000])
+        kids = [D.kid(A_ALLOC, [count * 768, 128], base), D.kid(A_BZERO, [base, count * 768]), D.kid(A_WRITEBACK, [base, count * 768]),
+                D.kid(A_SETNEXT, [base, 768], 0)]
+        index = 0
+        events = [r.choice([1, 1, 1, 0, 7, 255]) for _ in range(r.randrange(0, 9))]
+        for e in events:
+            if e == 255 and paused:
+                continue
+            word = (ring << 24) | (0 << 16) | count
+            chg = [(slot, 0x80038220), (0x80038220, e << 24)]
+            if paused and r.choice([0, 1]):
+                chg.append((HW + 0x288, word))
+                paused = 0
+            kids.append(D.kid(A_RECV, [0x800381F8, slot, 1], 0, chg))
+            if not paused:
+                if e == 1:
+                    index = (index + 1) % count
+                    kids.append(D.kid(A_SETNEXT, [base + 768 * index, 768], 0))
+        # the thread ends on the event 255 while not paused
+        word = (ring << 24) | count
+        kids.append(D.kid(A_RECV, [0x800381F8, slot, 1], 0, [(slot, 0x80038220), (0x80038220, 255 << 24), (HW + 0x288, word)]))
+        out.append(S.seed(0x80010A40, 'v', [0], m, kids, sp=0x8081A000))
+    return out
+
+
 def main():
     outdir = sys.argv[1]
     want = sys.argv[2:] or sorted(GEN)
