@@ -7,6 +7,7 @@
  * ROM: 0x800A61B0 (148 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_view.h"
 

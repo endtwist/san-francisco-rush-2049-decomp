@@ -504,6 +504,83 @@ def keyoff_cmd(r, k):
 
 mcmd('synth_mcmd_send_keyoff', 0x80022324, n=60, cmdgen=keyoff_cmd, post=keyoff_post, kids=keyoff_kids)
 
+# ---- sequence engine note lists (SequenceNode pool seq_nodes 0x800426B0 x256 of 24 bytes; free list head 0x80043EB0; seq.current_context 0x8004BE80;
+#      SequenceContext 0x80043EB8 + c * 4088: note_head +3960 (active), note_tail +3964 (key-off))
+NODES = 0x800426B0
+SEQ_FREE = 0x80043EB0
+SEQ_CUR = 0x8004BE80
+CTXS = 0x80043EB8
+
+
+def node_addr(i):
+    return NODES + 24 * i
+
+
+def seq_lists(r, ctx=2, na=None, np_=None, nf=None):
+    """a memory image with an active list, a key-off list and a free list over distinct pool nodes; returns (mem, active, pending, free)"""
+    m = S.Mem()
+    ids = list(range(256))
+    r.shuffle(ids)
+    na = r.choice([0, 1, 2, 5]) if na is None else na
+    np_ = r.choice([0, 1, 3, 6]) if np_ is None else np_
+    nf = r.choice([0, 1, 2, 7]) if nf is None else nf
+    lists = []
+    for n in (na, np_, nf):
+        lists.append([ids.pop() for _ in range(n)])
+    for lst in lists:
+        for j, i in enumerate(lst):
+            m.u32(node_addr(i) + 0, node_addr(lst[j + 1]) if j + 1 < len(lst) else 0)
+            m.u32(node_addr(i) + 4, node_addr(lst[j - 1]) if j else 0)
+            m.u32(node_addr(i) + 8, r.getrandbits(32))
+    c = CTXS + ctx * 4088
+    m.u32(c + 3960, node_addr(lists[0][0]) if lists[0] else 0)
+    m.u32(c + 3964, node_addr(lists[1][0]) if lists[1] else 0)
+    m.u32(SEQ_FREE, node_addr(lists[2][0]) if lists[2] else 0)
+    m.u32(SEQ_CUR, c)
+    return m, lists[0], lists[1], lists[2]
+
+
+def seq_note_op(name, addr, which):
+    def g():
+        r = random.Random(addr)
+        out = []
+        for k in range(60):
+            m, act, pend, free = seq_lists(r)
+            lst = act if which == 'active' else pend
+            if not lst:
+                m, act, pend, free = seq_lists(r, na=3 if which == 'active' else None, np_=3 if which != 'active' else None)
+                lst = act if which == 'active' else pend
+            node = r.choice(lst)
+            out.append(S.seed(addr, 'v', [node_addr(node)], m))
+        return out
+    GEN[name] = (addr, g)
+
+
+seq_note_op('seq_note_free', 0x80017410, 'active')
+seq_note_op('seq_keyoff_note_free', 0x80017470, 'pending')
+seq_note_op('seq_note_to_keyoff', 0x800174D0, 'active')
+
+
+@gen('seq_note_alloc', 0x800173B4)
+def g_seq_note_alloc():
+    r = random.Random(0x800173B4)
+    out = []
+    for k in range(40):
+        m, act, pend, free = seq_lists(r)
+        out.append(S.seed(0x800173B4, 'i', [], m))
+    return out
+
+
+@gen('seq_notes_release', 0x8001729C)
+def g_seq_notes_release():
+    r = random.Random(0x8001729C)
+    out = []
+    for k in range(60):
+        m, act, pend, free = seq_lists(r)
+        out.append(S.seed(0x8001729C, 'v', [CTXS + 2 * 4088], m))
+    return out
+
+
 
 def main():
     outdir = sys.argv[1]

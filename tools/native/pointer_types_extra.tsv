@@ -145,23 +145,9 @@ pp_steady_move_cam	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_steer_constants	arg0	ptrshape_67	shape	shape	5 accesses offsets 0:u32,964:f32,968:f32,1468:f32,1480:f32
 pp_surface_push_apply	m	ptrshape_69	shape	shape	15 accesses offsets 100:f32,104:f32,108:f32,292:f32,296:f32,300:f32,544:f32,548:
 pp_synth_input_select	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_add_priority	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
 pp_synth_mcmd_age_cnt_speed	command	unk_8005622C	placeholder	trace	2968/2968 weighted votes; no native struct of that name
-pp_synth_mcmd_age_cnt_vel	command	MacroCommand_800224B0	placeholder	table	record type hint:MacroCommand_800224B0 of pointer_types.tsv has no native struct
-pp_synth_mcmd_loop	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_piano_pan	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_pitch_wheel_range	command	MacroCommand_800225DC	placeholder	table	record type hint:MacroCommand_800225DC of pointer_types.tsv has no native struct
-pp_synth_mcmd_play_macro	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
 pp_synth_mcmd_portamento	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_scale_volume	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_send_flag	command	MacroCommand_800225AC	placeholder	table	record type hint:MacroCommand_800225AC of pointer_types.tsv has no native struct
-pp_synth_mcmd_set_pitch	command	PitchCommand	placeholder	table	record type hint:PitchCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_set_reverb	command	MacroCommand_80023734	placeholder	table	record type hint:MacroCommand_80023734 of pointer_types.tsv has no native struct
 pp_synth_mcmd_setup_lfo	command	MacroCommand_80022C58	placeholder	table	record type hint:MacroCommand_80022C58 of pointer_types.tsv has no native struct
-pp_synth_mcmd_split_key	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_split_mod	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_split_rnd	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
-pp_synth_mcmd_split_vel	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
 pp_synth_mcmd_stop	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
 pp_synth_mcmd_wait_ms	command	unk_8005622C	placeholder	trace	42900/42900 weighted votes; no native struct of that name
 pp_target_hit_turn_start	t	ptrshape_32	shape	shape	7 accesses offsets 4:u8,16:s16,44:f32,48:f32,52:f32,90:s16,92:s8
@@ -216,3 +202,71 @@ pp_voice_play_3d	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_voice_position_set	p	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_world_raycast	end	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_world_raycast	start	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
+pp_mat3_copy	src	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_mat3_copy	dst	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_mat3_mul_vec3	vec	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_mat3_mul_vec3	out	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_mat3_mul_vec3	mat	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_vec3_mul_mat3	vec	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_vec3_mul_mat3	out	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_vec3_mul_mat3	mat	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_vec3_mul_mat3_signed	vec	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_vec3_mul_mat3_signed	out	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_vec3_mul_mat3_signed	mat	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_mtx_rot_to_fixed	matrix	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_mtx_rot_to_fixed	fixed	u32	scalar	hand r1-U5	converted: parameter of the native function
+pp_memmove	dst	void	scalar	hand r1-U5	converted: parameter of the native function
+pp_memmove	src	void	scalar	hand r1-U5	converted: parameter of the native function
+pp_strstr	haystack	char	scalar	hand r1-U5	converted: parameter of the native function
+pp_strstr	needle	char	scalar	hand r1-U5	converted: parameter of the native function
+pp_heap_block_find	heap	Heap	native	hand r1-U5	converted: parameter of the native function
+pp_heap_block_alloc	heap	Heap	native	hand r1-U5	converted: parameter of the native function
+pp_heap_init	heap	Heap	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_add_priority	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_add_priority	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_age_cnt_vel	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_age_cnt_vel	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_piano_pan	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_piano_pan	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_pitch_wheel_range	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_pitch_wheel_range	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_reverb	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_reverb	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_priority	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_priority	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_pitch	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_pitch	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_send_flag	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_send_flag	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_var	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_set_var	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_key	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_key	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_vel	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_vel	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_trap_event	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_trap_event	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_rnd	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_rnd	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_mod	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_split_mod	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_goto	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_goto	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_if_compare	voice	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_if_compare	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_var_calc	voice	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_var_calc	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_scale_volume	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_scale_volume	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_loop	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_loop	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_play_macro	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_play_macro	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_panning	voice	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_panning	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_send_keyoff	voice	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_send_keyoff	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_seq_note_free	node	SequenceNode	native	hand r1-U5	converted: parameter of the native function
+pp_seq_keyoff_note_free	node	SequenceNode	native	hand r1-U5	converted: parameter of the native function
+pp_seq_note_to_keyoff	node	SequenceNode	native	hand r1-U5	converted: parameter of the native function
+pp_seq_notes_release	state	SequenceContext	native	hand r1-U5	converted: parameter of the native function

@@ -207,3 +207,8 @@ synth_mcmd_loop	audio/musyx/synth_mcmd_loop.c	0x80021F84	r1-U5	native struct	PAS
 synth_mcmd_play_macro	audio/musyx/synth_mcmd_play_macro.c	0x80022160	r1-U5	native struct	PASS	121 cases (synthetic; 1 skipped: voice index 32 or more); mutation 3/3 (5 sites, 2 equivalent)
 synth_mcmd_panning	audio/musyx/synth_mcmd_panning.c	0x800230B0	r1-U5	native struct	PASS	121 cases (synthetic); mutation 2/2
 synth_mcmd_send_keyoff	audio/musyx/synth_mcmd_send_keyoff.c	0x80022324	r1-U5	native struct	PASS	113 cases (synthetic; 1 skipped: voice_count above 32); mutation 3/3
+seq_note_alloc	audio/musyx/seq_note_alloc.c	0x800173B4	r1-U5	native struct	PASS	1548 cases (72 recorded, perturbed, 40 synthetic seeds; 2 skipped: a perturbed link word is no pool node); mutation 3/3
+seq_note_free	audio/musyx/seq_note_free.c	0x80017410	r1-U5	native struct	PASS	73 cases (no recorded call: 60 synthetic seeds + variants); mutation 3/3
+seq_keyoff_note_free	audio/musyx/seq_keyoff_note_free.c	0x80017470	r1-U5	native struct	PASS	72 cases (no recorded call: synthetic); mutation 3/3
+seq_note_to_keyoff	audio/musyx/seq_note_to_keyoff.c	0x800174D0	r1-U5	native struct	PASS	693 cases (78 recorded, perturbed, synthetic; 85 skipped: a perturbed link word is no pool node); mutation 3/3
+seq_notes_release	audio/musyx/seq_notes_release.c	0x8001729C	r1-U5	native struct	PASS	71 cases (no recorded call: synthetic); the lists are walked by loops only: no mutable site
