@@ -490,7 +490,6 @@ def perturb(a, t, tree):
         for y in (x.src if isinstance(x.src, (list, tuple)) else [x.src]):
             if y and y not in srcs:
                 srcs.append(y)
-    print('DBG srcs', srcs) if os.environ.get('DC_DBG') else None
     exe = b.exe(srcs)
     out = os.path.join(a.cases, 'perturbed')
     cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + HDR.get(t.addr, []) + files

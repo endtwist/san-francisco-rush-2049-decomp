@@ -175,7 +175,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     (void)sig;
     if (g_perturb_run && is_inl(addr)) {      /* the reference runs the callee for real, as the native code does: its result follows the variant's inputs */
         const PPArg *aa = args;
-        const PPPortInfo *pi = dc_find(addr); if (getenv("DC_DBG")) { FILE *df = fopen("/tmp/native-r2-U1-platform-handports/dbg.log", "a"); fprintf(df, "inl %08X pi=%p next=%u nk=%u\n", addr, (const void *)pi, next_kid, cur->nk); fclose(df); }
+        const PPPortInfo *pi = dc_find(addr);
         if (pi && next_kid < cur->nk && cur->kid[next_kid].addr == addr) { next_kid++; return pp_run_port(pi, aa); }
     }
     if (next_kid >= cur->nk) { fail("extra call %s 0x%08X (recorded %u calls)", label ? label : "?", addr, cur->nk); return r; }
