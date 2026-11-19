@@ -35,28 +35,6 @@ hud_coin_icons_draw	hud/hud_coin_icons_draw.c:61:47	pp_hud_coin_icons_draw	expre
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:62:74	pp_hud_coin_icons_draw	expression	a0 - 0x1C
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:70:55	pp_hud_coin_icons_draw	expression	a0 - 0x20
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:71:61	pp_hud_coin_icons_draw	expression	a0 - 0x1C
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:28:17	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:29:17	pp_hwInitSamplePlayback	no_accessor	mplePlayback(u32 index, const unk_80056208_t *sample, u8 reset)
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:30:17	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:31:17	pp_hwInitSamplePlayback	no_accessor	voice;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:33:9	pp_hwInitSamplePlayback	no_accessor	e = MX_VOICE(index);
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:34:9	pp_hwInitSamplePlayback	no_accessor	reset) { voice->initial_count = 0; voice->decay_count = 0; voice->sustain = 1.0f
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:35:87	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:35:9	pp_hwInitSamplePlayback	no_accessor	voice->initial_count = 0;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:36:9	pp_hwInitSamplePlayback	no_accessor	voice->decay_count = 0;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:37:9	pp_hwInitSamplePlayback	no_accessor	voice->sustain = 1.0f;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:38:9	pp_hwInitSamplePlayback	no_accessor	voice->release_count = 20;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:39:9	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:40:13	pp_hwInitSamplePlayback	no_accessor	nk_2c = sample->data;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:42:169	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:42:17	pp_hwInitSamplePlayback	no_accessor	nt = voice->position14 = sample->offset;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:42:251	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:42:91	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:43:21	pp_hwInitSamplePlayback	no_accessor	sample->length;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:44:21	pp_hwInitSamplePlayback	no_accessor	t = sample->loopstart;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:48:17	pp_hwInitSamplePlayback	no_accessor	top_loop = voice->length - voice->loop_length - voice->loop_start;
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:52:113	pp_hwInitSamplePlayback	no_accessor	
-hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c:52:92	pp_hwInitSamplePlayback	no_accessor	
 hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:63:5	pp_hw_codebook_fetch	two_bases	LD(g_recs) + LD(nrec) * 12u + 4
 hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:64:5	pp_hw_codebook_fetch	two_bases	LD(g_recs) + LD(nrec) * 12u + 0
 hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:65:5	pp_hw_codebook_fetch	two_bases	LD(g_recs) + LD(nrec) * 12u + 8

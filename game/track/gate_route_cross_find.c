@@ -64,7 +64,7 @@ PPRet pp_thunk_gate_route_cross_find(const PPArg *a)
     {
         s16 gate = (s16)a[0].v.i, path = (s16)a[1].v.i;
         s32 count = route_count(path);
-        RoadPointV *pts = nt_get_points_stride(routes[nat_idx(path, 4)].points, count, 8);
+        RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 4)].points), count, 8);
 
         r.i = (u32)(s32)gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], pts, count);
         free(pts);

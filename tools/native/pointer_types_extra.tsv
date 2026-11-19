@@ -31,6 +31,7 @@ function	variable	record_type	kind	source	evidence
 *	*[0x801497F0]	heap_80097798_1088	native	trace	39981435/61077271 weighted votes, all functions
 *	*[0x801497F8]	CollPoly	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): g_polys: 24-byte collision polygons (track_collision.h, trk_poly_test.c)
 *	*[0x80149800]	heap_80097798_17952	native	trace	1150920/1155684 weighted votes, all functions
+*	*[0x80150E7C]	Slot136	placeholder	decided	arr_80150E68[5]: the base of the 136-byte venue object slots venue_placements_spawn walks ({object[3] s32 at +0, active s16 at +134}); no converted function reads it yet, the unit that does (venue_placements_spawn) types the array with a spec struct
 *	*[0x80150F38]	heap_800B2DF8_832	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): movcoll_bodies: the 64-byte body table in the 832-byte block (object_box_car_collide.c)
 *	*[0x801526DC]	RoadHeader	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): road header: six u16 counts (road_tables_init.c)
 *	*[0x801526F0]	heap_80097798_351456	native	decided	spec ptrfield / ptrglobal: 214471/214471 weighted votes, all functions
@@ -43,8 +44,13 @@ function	variable	record_type	kind	source	evidence
 *	*[0x8017A4E4]	heap_80097798_12864	native	trace	64545/64545 weighted votes, all functions
 *	*[0x8017A4EC]	heap_80097798_12864	native	trace	8/8 weighted votes, all functions
 *	*[0x8017A4F0]	heap_80097798_12864	native	trace	6/6 weighted votes, all functions
+*	default_car.object	arr_801391F8_t	native	decided	ptrfield default_car_t +0 (heap_types.spec, round 3): the save slot record of the player (SaveSlot, data at +44)
+*	ghost_44024.base	NlProfile	placeholder	decided	ptrfield ghost_8012E6F8_t +44024 ext:NlProfile (heap_types.spec, round 3): the loader's 0x810-byte profile (native/loaders/nl_save.h); the model points at loader memory
 *	heap_800CA3B4_89056.next	Block	native	decided	ptrfield: Block.next (heap_compact.c reads the same word as Block.next at +4)
 *	heap_8010FC80_6144.next_node	heap_8010FC80_6144	native	decided	ptrfield: the node's other link (hw_sample_cache_resolve.c)
+*	model_tabs.ptr	NlModel	placeholder	decided	ptrfield model_tabs_t +0 ext:NlModel (heap_types.spec, round 3): the loader's model records of the slot's resource (native/loaders/nl_objs.h)
+*	players.handle	default_car_t	native	decided	ptrfield PlayerRec +72 (heap_types.spec, round 3): the address of a cell of default_car[] (player_coin_count, track_coin_collected, pak_ghost_save)
+*	results_menu_x.ptr	NlModel	placeholder	decided	the same words as model_tabs.ptr (the legacy record name of 0x801161F4 + 8 * slot)
 pp_AnimateFlag	arg0	ptrshape_29	shape	shape	8 accesses offsets 14:s16,16:s16,20:s16,24:s8,25:s8,26:s8,44:u32,48:s32
 pp_RenameBlit	blit	Blit	native	decided	Blit.name +0, info +8, texIndex +12 (RenameBlit.c); Blit is the heap_types.spec struct
 pp_UpdateCarObj	car	Car	native	decided	the car record of the cars array (every access in UpdateCarObj.c is a Car member)

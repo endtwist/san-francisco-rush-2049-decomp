@@ -14080,9 +14080,9 @@ _Static_assert(offsetof(arr_80116168_t, unk_2) == 2, "arr_80116168_t.unk_2");
 _Static_assert(sizeof(arr_80116198_t) == 8, "arr_80116198_t size");
 _Static_assert(offsetof(arr_80116198_t, unk_0) == 0, "arr_80116198_t.unk_0");
 _Static_assert(offsetof(arr_80116198_t, unk_4) == 4, "arr_80116198_t.unk_4");
-_Static_assert(sizeof(model_tabs_t) == 8, "model_tabs_t size");
+_Static_assert(sizeof(model_tabs_t) == 16, "model_tabs_t size");
 _Static_assert(offsetof(model_tabs_t, ptr) == 0, "model_tabs_t.ptr");
-_Static_assert(offsetof(model_tabs_t, count) == 4, "model_tabs_t.count");
+_Static_assert(offsetof(model_tabs_t, count) == 8, "model_tabs_t.count");
 _Static_assert(sizeof(cheats_t) == 36, "cheats_t size");
 _Static_assert(offsetof(cheats_t, value) == 0, "cheats_t.value");
 _Static_assert(offsetof(cheats_t, cone_mines_value) == 2, "cheats_t.cone_mines_value");
@@ -14516,9 +14516,9 @@ _Static_assert(offsetof(scene_extra_t, root_a_filter) == 0, "scene_extra_t.root_
 _Static_assert(offsetof(scene_extra_t, root_a) == 2, "scene_extra_t.root_a");
 _Static_assert(offsetof(scene_extra_t, root_b_filter) == 4, "scene_extra_t.root_b_filter");
 _Static_assert(offsetof(scene_extra_t, root_b) == 6, "scene_extra_t.root_b");
-_Static_assert(sizeof(Route) == 8, "Route size");
+_Static_assert(sizeof(Route) == 16, "Route size");
 _Static_assert(offsetof(Route, numPoints) == 0, "Route.numPoints");
-_Static_assert(offsetof(Route, points) == 4, "Route.points");
+_Static_assert(offsetof(Route, points) == 8, "Route.points");
 _Static_assert(sizeof(fixed_camera_pos_t) == 12, "fixed_camera_pos_t size");
 _Static_assert(offsetof(fixed_camera_pos_t, x) == 0, "fixed_camera_pos_t.x");
 _Static_assert(offsetof(fixed_camera_pos_t, y) == 4, "fixed_camera_pos_t.y");
@@ -216691,7 +216691,7 @@ const NatMember nat_members[] = {
     { 2, offsetof(arr_80116168_t, unk_2), 1, 1, 1, 1, -1, "unk_2" },
     { 0, offsetof(arr_80116198_t, unk_0), 1, 4, 4, 4, -1, "unk_0" },
     { 4, offsetof(arr_80116198_t, unk_4), 1, 4, 4, 4, -1, "unk_4" },
-    { 0, offsetof(model_tabs_t, ptr), 1, 4, 5, 4, -1, "ptr" },
+    { 0, offsetof(model_tabs_t, ptr), 1, 4, 10, 4, -1, "ptr" },
     { 4, offsetof(model_tabs_t, count), 1, 4, 4, 4, -1, "count" },
     { 0, offsetof(cheats_t, value), 1, 2, 2, 2, -1, "value" },
     { 2, offsetof(cheats_t, cone_mines_value), 1, 2, 2, 2, -1, "cone_mines_value" },
@@ -217028,7 +217028,7 @@ const NatMember nat_members[] = {
     { 28, offsetof(scene_extra_t, root_b_filter), 1, 2, 2, 2, -1, "root_b_filter" },
     { 30, offsetof(scene_extra_t, root_b), 1, 2, 2, 2, -1, "root_b" },
     { 0, offsetof(Route, numPoints), 1, 4, 5, 4, -1, "numPoints" },
-    { 4, offsetof(Route, points), 1, 4, 5, 4, -1, "points" },
+    { 4, offsetof(Route, points), 1, 4, 10, 4, -1, "points" },
     { 0, offsetof(fixed_camera_pos_t, x), 1, 4, 8, 4, -1, "x" },
     { 4, offsetof(fixed_camera_pos_t, y), 1, 4, 8, 4, -1, "y" },
     { 8, offsetof(fixed_camera_pos_t, z), 1, 4, 8, 4, -1, "z" },

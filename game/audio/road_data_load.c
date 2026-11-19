@@ -105,7 +105,7 @@ static void gate_path_lengths_compute(void)
             end_point -= 1;
             cp = &NAT_AT(checkpoints, section);
             p = cp->first_point_24_;
-            points = routes[0].points;
+            points = routes[0].points ? nat_map_n64(routes[0].points) : 0;
             while (p < end_point) {
                 length = length + segment_length(points, p, p + 1, &w) / (w * k);
                 p++;
@@ -192,7 +192,7 @@ void pp_road_data_load(void)
         count = routes[k].numPoints >> 16;
         arr_801527D0[k] = (s16)count;
         arr_80153EF8[k] = run + 8;
-        routes[k].points = run + 8;
+        routes[k].points = (NlRoutePt8 *)nat_map_host(run + 8);
         run = run + 8 + count * 8u;
     }
     gate_cross_indices_update(-1);

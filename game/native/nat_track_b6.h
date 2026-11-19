@@ -62,6 +62,9 @@ static inline s32 route_count(s32 set)
 }
 
 /* ---- thunk gathers */
+/* the N64 address of a route's point list (routes[k].points points into the loader's list; 0: none) */
+static inline u32 nt_points_addr(const void *p) { return p ? nat_map_n64(p) : 0; }
+
 static inline RoadPointV *nt_get_points_stride(u32 addr, s32 n, u32 stride)
 {
     RoadPointV *p = (RoadPointV *)calloc((size_t)(n > 0 ? n : 1), sizeof *p);

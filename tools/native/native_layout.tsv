@@ -13892,8 +13892,8 @@ member	arr_80116168_t	unk_1	0x1	1	1	1	1	be	u8				1
 member	arr_80116168_t	unk_2	0x2	2	1	1	1	be	u8				1
 member	arr_80116198_t	unk_0	0x0	0	4	1	4	be	s32				12
 member	arr_80116198_t	unk_4	0x4	4	4	1	4	be	s32				36
-member	model_tabs_t	ptr	0x0	0	4	1	4	be	u32			decomp struct field Tab.ptr (port generator comment)	15
-member	model_tabs_t	count	0x4	4	4	1	4	be	s32			decomp struct field .count (port generator comment)	4
+member	model_tabs_t	ptr	0x0	0	4	1	4	be	ptr			decomp struct field Tab.ptr (port generator comment)	15
+member	model_tabs_t	count	0x4	8	4	1	4	be	s32			decomp struct field .count (port generator comment)	4
 member	cheats_t	value	0x0	0	2	1	2	be	s16			N3.tsv	5
 member	cheats_t	cone_mines_value	0x2	2	2	1	2	be	s16			N3.tsv	3
 member	cheats_t	car_mines_value	0x4	4	2	1	2	be	s16			N3.tsv	3
@@ -14229,7 +14229,7 @@ member	scene_extra_t	root_a	0x8	2	2	1	2	be	s16			N4b.tsv	5
 member	scene_extra_t	root_b_filter	0x1C	4	2	1	2	be	s16			N4b.tsv	5
 member	scene_extra_t	root_b	0x1E	6	2	1	2	be	s16			N4b.tsv	5
 member	Route	numPoints	0x0	0	4	1	4	be	u32			decomp struct field .numPoints (port generator comment)	74
-member	Route	points	0x4	4	4	1	4	be	u32			decomp struct field .points (port generator comment)	75
+member	Route	points	0x4	8	4	1	4	be	ptr			decomp struct field .points (port generator comment)	75
 member	fixed_camera_pos_t	x	0x0	0	4	1	4	be	f32			N4b.tsv	28
 member	fixed_camera_pos_t	y	0x4	4	4	1	4	be	f32			N4b.tsv	19
 member	fixed_camera_pos_t	z	0x8	8	4	1	4	be	f32			heap_types.spec	20

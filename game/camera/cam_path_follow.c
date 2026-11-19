@@ -58,7 +58,7 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
             NAT_AT(arr_801392B8, slot) = 0.0f;
         track = NAT_AT(arr_80138878, slot);
         count = route_count(track);
-        pts = nt_get_points_stride(routes[nat_idx(track, 6)].points, count, 8);
+        pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 6)].points), count, 8);
         amount = (race_clock - NAT_AT(arr_801392B8, slot)) * (1.0e2f + (f32)((s16)((u32)object->mph_F8 >> 16) >> 2) * 1.4666667f) - NAT_AT(arr_80139308, slot);
         for (previous = NAT_AT(arr_801391E8, slot); ; ) {
             next = (s16)path_point_next(previous, track);

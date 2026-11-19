@@ -3078,7 +3078,9 @@ typedef struct unk_804CB9D8_t unk_804CB9D8_t;
 typedef struct unk_804D2014_t unk_804D2014_t;
 typedef struct unk_804DAABC_t unk_804DAABC_t;
 /* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */
+typedef struct NlModel NlModel;
 typedef struct NlProfile NlProfile;
+typedef struct NlRoutePt8 NlRoutePt8;
 
 /* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */
 enum {
@@ -7466,9 +7468,9 @@ struct arr_80116198_t {
     s32 unk_4;  /* N64 +0x4 */
 };
 
-/* model_tabs_t: 8 bytes native, 8 bytes N64 */
+/* model_tabs_t: 16 bytes native, 8 bytes N64 */
 struct model_tabs_t {
-    u32 ptr;  /* N64 +0x0 */
+    NlModel *ptr;  /* N64 +0x0 */
     s32 count;  /* N64 +0x4 */
 };
 
@@ -8202,10 +8204,10 @@ struct scene_extra_t {
     s16 root_b;  /* N64 +0x1E */
 };
 
-/* Route: 8 bytes native, 8 bytes N64 */
+/* Route: 16 bytes native, 8 bytes N64 */
 struct Route {
     u32 numPoints;  /* N64 +0x0 */
-    u32 points;  /* N64 +0x4 */
+    NlRoutePt8 *points;  /* N64 +0x4 */
 };
 
 /* fixed_camera_pos_t: 12 bytes native, 12 bytes N64 */

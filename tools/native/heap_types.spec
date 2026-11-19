@@ -1846,3 +1846,9 @@ ptrfield heap_800B2DF8_832 0 MovcollRec
 ptrfield ghost_8012E6F8_t 44024 ext:NlProfile
 #   0x80153F18: the request array of the DMA list, 12-byte entries (the same record as the request list of the sample cache, 0x8003802C)
 ptrglobal unk_80153F18 PiRequest
+#   model_tabs.ptr 0x801161F4 + 8 * slot (the legacy record results_menu_x): the table of 88-byte object records of the resource in the slot (OBHD, `count`
+#   records, four levels each): the loader's NlModel array (game/native/loaders/nl_objs.h). The loader owns the memory; the model points at it.
+ptrfield model_tabs_t 0 ext:NlModel
+#   routes.points 0x8012E5EC + 8 * k (Route.points, +4): the 8-byte points of the k-th AI path (NlRoutePath.pts of the route resource, native/loaders/nl_formats.h);
+#   road_data_load points it behind the path header it copies, the path and camera code reads the points through it
+ptrfield Route 4 ext:NlRoutePt8

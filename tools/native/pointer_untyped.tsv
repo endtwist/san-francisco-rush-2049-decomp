@@ -1,13 +1,4 @@
 function	variable	reason
-*	*[0x800382D4]	a pointer word with no trace evidence in the 22 sessions (hw.sfd_used_ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80150E7C]	a pointer word with no trace evidence in the 22 sessions (unnamed): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	ghost_44024.base	a pointer word with no trace evidence in the 22 sessions (ghost_44024.base): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	heap_80097798_1194272.keys	a pointer word with no trace evidence in the 22 sessions (heap_80097798_1194272.keys): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	heap_800B2DF8_832.record	a pointer word with no trace evidence in the 22 sessions (heap_800B2DF8_832.record): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	model_tabs.ptr	a pointer word with no trace evidence in the 22 sessions (model_tabs.ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	players.handle	a pointer word with no trace evidence in the 22 sessions (players.handle): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	rec13.info	a pointer word with no trace evidence in the 22 sessions (rec13.info): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	results_menu_x.ptr	a pointer word with no trace evidence in the 22 sessions (results_menu_x.ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	routes.points	a pointer word with no trace evidence in the 22 sessions (routes.points): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 fail_delete	handle	function not reached by the 22 sessions and no typed caller argument
 gain16	k	function not reached by the 22 sessions and no typed caller argument

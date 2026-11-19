@@ -6031,8 +6031,8 @@
   "via": "native-diffcheck"
  },
  "player_coin_count": {
-  "cases": 323,
-  "cases_left_out": 186,
+  "cases": 625,
+  "cases_left_out": 255,
   "code_lines": 30,
   "equivalent": 0,
   "executed_lines": 30,
@@ -6053,7 +6053,7 @@
   "sites_executed": 10,
   "sites_total": 10,
   "src": "game/race/player_coin_count.c",
-  "src_sha": "16ea3ff0aba8572177eba6c5b52627292b669b6862713ba98a1469bd5ea582a2",
+  "src_sha": "be3b349c82b73ad0967dfb839c42c6d1cac62b6ea4f9bb45083c171fe9289a91",
   "via": "native-diffcheck"
  },
  "player_conditional_check": {
@@ -8214,16 +8214,16 @@
  "scene_node_matrix_get": {
   "cases": 86,
   "cases_left_out": 9,
-  "code_lines": 2,
+  "code_lines": 3,
   "equivalent": 0,
-  "executed_lines": 2,
+  "executed_lines": 3,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/render/scene_node_matrix_get.c",
-  "src_sha": "2233c59ca65d2e641164f7f302cccf77a28d3db7c04de5adc8309f0ece00d700",
+  "src_sha": "869c95219af20bd34d5d7cb66b6ebe00d3fb2ae36dcf429dd41692b3f7a4d4c6",
   "via": "native-diffcheck"
  },
  "scene_node_model_draw": {
@@ -10569,7 +10569,7 @@
   "sites_executed": 12,
   "sites_total": 12,
   "src": "game/track/track_coin_collected.c",
-  "src_sha": "743dc303133a6129ec14e1f859b96dffeea87687294e81bc0c0b2159f45cb3fd",
+  "src_sha": "7447b90bf0a0d89fe74edfd3a93a694ef5d8c0f62492074cc6a4dc67ba7ed2a8",
   "via": "native-diffcheck"
  },
  "track_coin_mark_collected": {

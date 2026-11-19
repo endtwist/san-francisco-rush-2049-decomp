@@ -46,7 +46,7 @@ PPRet pp_thunk_path_nearest_point(const PPArg *a)
         s16 set = (s16)a[1].v.i;
         s32 count = route_count(set);
         RoadPointV pos;
-        RoadPointV *pts = nt_get_points_stride(routes[nat_idx(set, 6)].points, count, 8);
+        RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(set, 6)].points), count, 8);
 
         pos.x = nt_get_s16(a[0].v.i);
         pos.y = nt_get_s16(a[0].v.i + 2);

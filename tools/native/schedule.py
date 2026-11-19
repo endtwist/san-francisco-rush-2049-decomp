@@ -153,13 +153,13 @@ def analyze():
     ptr_words = {}
     for r in M.live_roots:
         if r.struct is None and r.ctype == 'ptr':
-            ptr_words[r.base] = r.target
+            ptr_words[r.base] = r.target or r.ptype        # a model struct, a scalar (`u16`) or a loader type (`ext:NlProfile`)
     for r in M.live_roots:
         if r.struct is not None:
             for m in r.struct.members:
                 if m.ctype == 'ptr':
                     for e in range(r.count if r.array else 1):
-                        ptr_words[r.base + e * (r.stride if r.array else 0) + m.off] = m.target
+                        ptr_words[r.base + e * (r.stride if r.array else 0) + m.off] = m.target or m.ptype
     # ---- pointer variable types
     ptype = {}
     prow = {}
@@ -315,11 +315,20 @@ def analyze():
     for r_ in M.live_roots:
         roots_by_name.setdefault(r_.name, r_)
 
+    structs_by_name = {st_.name: st_ for st_ in M.structs}
+
     def rec_ptr_typed(root, fld):
+        # a decided row (pointer_decided.tsv / pointer_types_hand.tsv) for the word, else the pointer member of the root's struct (or of the
+        # struct of a record type, `rec13` -> rec13_t, `ghost_44024` -> the struct the record lives in) with a target (a model struct, a
+        # scalar or an `ext:` loader type)
+        rt = ptype.get(('*', '%s.%s' % (root, fld)))
+        if rt and rt.split('+')[0] in typed_structs:
+            return True
         r_ = roots_by_name.get(root)
-        if r_ is None or r_.struct is None:
+        st_ = r_.struct if (r_ is not None and r_.struct is not None) else (structs_by_name.get(root) or structs_by_name.get(root + '_t'))
+        if st_ is None:
             return False
-        return any(m.name == fld and m.ctype == 'ptr' and m.target for m in r_.struct.members)
+        return any(m.name == fld and m.ctype == 'ptr' and (m.target or m.ptype) for m in st_.members)
 
     def chk_var(a, u, r, t, why):
         """a pointer variable that is dereferenced needs a record type with a native struct"""

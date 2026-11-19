@@ -1,0 +1,402 @@
+function	hash	reason
+hwInitSamplePlayback	eec30deb64e6eaff	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	0304455c61c79077	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	f92f132fe28e4037	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	e10c87ff2e32207a	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	594b2c61549c789c	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	24b1009f1c9333ad	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	e79506de21f11997	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	3b715b74c8683e1b	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	a4011fe4a1acd8b8	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	3b53dba3a69b1dc5	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	8402b8152dfba93c	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	7b14bc5f1aa21a4a	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	eaf53437dcca8173	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	712627ae6f096511	perturbed data word whose top nibble is neither 8 nor B (not a KSEG0 or cartridge word): the SampleSource kind test and the original nibble test differ only there
+hwInitSamplePlayback	36fbe00796ac2675	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	fea26e5912b98e73	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	ab058d1442b22a41	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	3046c6f62701dccc	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	20b685163b3ad754	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	b2be8d7fa255914c	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	fd7531d0d3a13da1	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	bb375d477364169c	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	7c177dd9e9df31b6	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	a95aeec3ed24f1fb	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	1d35a049fae92318	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	e14b79b9a264ed22	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	84441d42928199e7	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	d7f45f1bee374a71	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	158f2c9feec0978b	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	9e8ffca60f9d7679	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	207f53d592a14671	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	df3e13002a27ee18	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	d90ff4b854e46809	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	f7a6f33ff476a9ba	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	2cfe75679220846a	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	fd46d57d49959c25	perturbed data word whose top nibble is neither 8 nor B (not a KSEG0 or cartridge word): the SampleSource kind test and the original nibble test differ only there
+hwInitSamplePlayback	3444d30c76af1bfe	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	2e6e86829c408b59	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	288b541d15db5079	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	35f2695b22943d6a	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	03d859f3622bb3f7	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	4c0622764e9c2dc5	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	205c5b5a50363aa6	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	00be5eaaf170c146	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	568db6d46b98f3d5	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	0e3906dbfdca1a01	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	115c34b605107efb	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	6c42a08df1057524	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	7c60a7686d1f4326	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	147c4fc4d47c5429	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	980766f3c89a73ca	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	28784843fb3c2fd9	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	a114560c9f831b17	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	88291ae67277df6b	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	946d8d10c824d74c	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	f1163a4ceb09fd91	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	e35243495c09079c	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	5c71eb6943255976	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	090eea875c6c761e	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	89c1119a0a60d67f	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	bce0b0813a16498d	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	aaccc45e022014e4	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	980d26da95bc18f6	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	f785b81b964254ac	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	146c1f796f8afb11	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	dd9391a415deda66	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+hwInitSamplePlayback	b655b7b2479a4f7d	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
+hwInitSamplePlayback	fe9c9f2adc045c36	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
+scene_node_matrix_get	ac3ec06de315b752	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ef0acdc11c368	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ec06de31127d4	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ec06de3149888	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ef0acd31c8800	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ef0acd316b500	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ec06de31509a4	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ef0acc3d2092f	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+scene_node_matrix_get	ac3ec06d31489b72	perturbed node index outside the 600 scene node records (NAT_AT bounds)
+player_coin_count	b0fce899b6a85bd6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a56034cf9e85f023	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	78af332641598df1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a56034cf9af0455e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a56034cc0c44069c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	fe8d4a007f3cd836	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	072e18231d3d743e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	c1bdac3f1767bb40	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	28e6aa03428298a1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	2dbab883ca639428	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	afb38c5bad61f5fa	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a089ef25964f59b6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bef999f56a3085fc	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	2db5f19df5295328	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e819b037eb7bd394	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e3a9d2b222ad9870	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bbfc07ce2c4d6147	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	17921a5d6852980e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1f6073612a0f0a17	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	4b9ed7713180ad96	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	95ddad9a00fd19ca	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8e1937c423633f32	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a5d62a1eef75f572	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	78be4b5eda64263d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	fd7f9caa036de0a7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1fb0ef2e47dfb5d6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	cfc13d03167df78e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	77d00ab64f1b6c2e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	aadbb340d7dd01d4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	dd55485c00172bba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	db44b2d2ad452c93	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	0c573b3d4f10c7fd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	047a33d6ae0783f5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	5f2a78abfaa82ee2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8f8a597d6cd9d24d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	3f05dfd991c70855	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	14bf61d15c5e5b9b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	f759f710bb9d1c76	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	93747207cf3731f2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b9168a8078ba36e9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	98aee9262db7d6db	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	57f1903ba5f95ce0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bb556008b66964d8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	21bb2487f9b15508	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	c3d91e99610c38f9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1272bb60e805a2fd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	80ff0c193506b5d2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	65e80a17d54dca00	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	56adfad4341431d1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	80ff0c193a2ba78e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1732cad335690a1a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	4ede23aba4673508	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	cd0e2adf206e4514	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	6d8b84dbb186723e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8ed486d5ace88670	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e26f15068b1ffaea	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	650dc758da9706df	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	ca198db686750816	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e69cac178e48ae3b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	f7460204c2706234	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e3c2b9792df30947	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	fe0ccc1f28fb3d45	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	fdc03c042baa181e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	704567910525c78b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	5572334049906201	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	71ceb59284ea5be7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	809a220406b9856a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	557c7e3ae8d49835	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	514199ad04b8ed4a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a99753a0ff4d9f03	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	9ff769a12c019110	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	7915fa1dc1bb9067	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	2b519b5eea736e70	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8ae3c76d9f1dbe2d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	071b73b7fcd5f853	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	5aa76d82e031565a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	0da77dfa41966d38	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	21a35f4d79570e6b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	26fe2d5e4b4bf6c5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	82c0c68253ece03e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	526e462929e0b2b5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beabcc310e06cf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b4b99214da614268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	be912f02830fec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	9f42a7188cfc4b54	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beabc912b141a45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b4b992e4394fceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	be9125865a47d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	aaf5bc1414e4e8f0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	36fd6ccb299b827f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beabcc3cf25f45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b4b9952acd91b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	be9125f2ef639eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8d3715483f168cce	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beaaf953a440e804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b4b98cf68762223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	be91e306a390b06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	aae83e3be00ebd9b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	36f23514f0154844	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea836300295cf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b48b483b84a64268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beae012d33f4ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	36201741cacc8218	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	aadfef3474ce9131	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea8090e9e14a45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b48b48cb7f52ceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beae03188086d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	89cd6c9d16bf1ded	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea836c97b3245e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b48b4e9b1b7ab65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beae03c6bc529eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	beba78c85ccb6ce4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea83747f925e804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b48b4e5bc5a3223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	be91772f28ffb06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	aae122cd159fbd9b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea22123bfabcf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b61dffaea1384268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc581b00986ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	89c9c642d464f667	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea2215e6f3ea45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b61dff9d1c1cceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc5feb05758d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	ee62b0c80903a488	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8a58c4dd9bdcae4b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea22112515045e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b61dfc84ccc4b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc5fec05a009eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea2216c12256b92	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8fd0b9dc4f85c020	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea226a80e3be804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b61dedcd8e31223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc5871d2371b06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bea226a982da94fc	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	89df7d9b6d238a77	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	76d2cd5682aad720	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	c5548ecda79e7ea6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	cb7755a1e1dbd788	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	3c03470dc7a5913e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	286889e7a87ea1fd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	9f65262b2e532748	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	dd9ca0c7bb33bf73	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1c3b97d37173931e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e08530f17494c878	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a09330217b23900d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	f7e29bd7b4ef334c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfb9f4c0db6e4ffd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	6c328fbb50629ab7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a64a7959b12da6c4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	ed3d760e1c1ac61a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	9a88d0eeba289e71	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	f052cdf1ea73b57a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	0ac87e7ca391b8c7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1aaa3b42ee599bf4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	d5e305ed4047c340	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	c7dd19266e839291	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	4c3d2ae4ae107194	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	182344d4f61e97af	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	7e4ec2c58299499b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	6a10a19827f7545c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	631a8ec371675571	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	6cf34dec3c9f1da5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	f9efb38076b746e0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	0cb9bb58c76f7750	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e783e4763a2febf7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	892e10b5c37dc2e7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	11d0e5ed1b87104e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a9c3bd2cfd42e5d9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1100a1882ab1b59e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	fdd1f1036dd5fa9f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	50681c807e29a4b5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	0e548ac9dcf01510	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	d1a85f82ec1532a1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	5157a01120761cd7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	f7ac13cdcab6e8b2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bb3d7045823dee54	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	6838190124477051	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc32e84c15acf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5d668a279354268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc0efce8ef3ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8a2e4a875cf6b4b3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc32e84c397fb57	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc32c7aaefda45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5d66ed3e9a3ceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc0832389a3d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8a2daa45a7c054ca	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc32eba75bb45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5d66ec410a5b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc08333ab4f9eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8a630b7efef2aa52	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	cbe1ec02346f8ee5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	89aec05a0e02cb1d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfcef63db83ce804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5d6680209b6223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bebda432a13cb06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	36f13d4d5e14883d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc18c6e8f29cf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5c16ec8180a4268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bebd19c29ed8ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	e2fd811a5a78dcdf	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc18b8189d0a45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5c11501d476ceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bebd12fd8962d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	3a384558f6bd605e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc18dfe3a4e45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5c11531ddbeb65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bebd14e7dc8e9eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8a2ed4cc28baf034	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc18c7b0451e804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	b5c16e59e287223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bebabaa0db9bb06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	9bb6e43b603045b4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfc0ab1c121ed240	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	aa09c71e66ee58c4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfa53ad3879dcf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bd9f15ac9bde4268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a0c0359098fcec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	f0cb5c9cbf2f7697	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	abd92f9203368413	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	0bee5f2b7126dfbe	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfa53ae70bdca45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bd9f15bcd19aceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a0c035461baed682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfa53ae70ec1e388	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	96475dcc331be45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfa53afbec0a45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bd9f134218e2b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a0c03576267a9eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a8d095d1f2ecfa01	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bfa53801a78de804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bd9f13f3de5b223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a0c061fc6dd7b06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	7d39d5de7239974f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	13bc42bbd84e446a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1ab5ce58568406d2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	9b4a190fb2e39a5f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	6fb8592be8d921e5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	bf7d7a3c4baa9908	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	738fd486d393b50f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	768d856a543fc34f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	7a30d0199f75886a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	c753ed4df0474ad2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	4af2117c9f789001	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	4fbc54a31411ef43	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	1f1911a6ab41065f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	69882b8b3e2855e5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	c1e4c1ee48ab0d08	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	10ff904a35fb4a03	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	11ad3c1c0155dbc0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	77e43604e1e40660	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	fa5cc715759748a3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	8445f6ed642a8ad8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	a664399078b9331f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	d37cfcb19774c4d9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+player_coin_count	6e76677c02536225	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+track_coin_collected	9902a6ed0d84f743	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6eef6d490b3	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0bb56773	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed8d84f740	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	7fd6dd03d1005e47	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed8d84f743	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0d867d47	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6eef6da048f	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0bb4ea67	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0d8769f0	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6eef6d4ff40	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0bb2b5c0	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	7e56df027f8a6ef4	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	7fd6da75cc7a37a0	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0d86ecd4	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6eef6da351c	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0bb43bd4	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0c897d47	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	992c68eb3586ecd4	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0d868fd6	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6eef6d55f22	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ed0bb29462	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902ab0cb3305692	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	7fd0e5f17de4ed3e	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	7e56df02ff8a4f93	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	7fd119baca675692	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	41fa6912726e1e7c	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	b45382db4a92ad92	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	c22a5cdf1d389a6e	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	c1a91cfe42b17a7c	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	013d0f9e88fb409f	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	16e43ab68ad02a07	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	b794882b4f543d65	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	4b59fab8efdfeeb0	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	8dac6a029d30dc9a	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	0ac566e9eb342ae2	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	622f803e9d438994	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	3227b14b82e7931d	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	b618f4be47aa9086	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	4e864feacd4fe705	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	33e57e069ed06df0	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	551cf4de315d7622	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	79e19beb13868bb4	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	a66fa41e6a8ac058	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	e115e73d6ce2ae23	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	b5ec9acad9a0aba6	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	b5316edffcc44f77	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ec0d868fad	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	8c890665b117d3cc	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	7fd3c7f2d3cdd789	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	d3cc2957ab50a981	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	e80fc70b069a0ee5	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	dab0eec02a1a3d37	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	d3cc2957ab50a982	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	f7cd30b69b072b6d	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	bd6a5bd27f6c60da	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	81afe5ee8c86a18c	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	86132d3a85647f34	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	a9073e71a85639d4	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	194d7cc1d555f046	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	3bd91373e84d3a26	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	0edaae1537c1ebd7	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	b06b6c6077ddab0e	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	d604990057a6e0c0	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	81a4dbf8366e8481	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	9902a6ec0de719f8	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	10fa5c3dce2f8f89	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	13e9577680567c90	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
+track_coin_collected	376cae6f0620a0eb	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
