@@ -12,7 +12,7 @@ s3d_fx_params_set	audio/musyx/s3d_fx_params_set.c	0x8001CCDC	todo	0	S20	1	no	poi
 s3d_running_emitter_add	audio/musyx/s3d_running_emitter_add.c	0x8001D944	todo	0	S24	1	no	pointer: pointer variable object has no record type (unknown)
 s3d_starting_emitter_add	audio/musyx/s3d_starting_emitter_add.c	0x8001DA74	todo	0	S25	1	no	pointer: pointer variable object has no record type (unknown)
 seqCrossFade	audio/musyx/seqCrossFade.c	0x80019490	todo	0	S14	1	no	pointer: pointer variable result has no record type (unknown); escape: address 0 passed to seqPlaySong, which is not convertible
-seqStartPlay	audio/musyx/seqStartPlay.c	0x800178B0	todo	0	S12	1	no	pointer: pointer variable options has no record type (hint:SequenceOptions)
+seqStartPlay	audio/musyx/seqStartPlay.c	0x800178B0	todo	0	S12	1	no	pointer: pointer variable map has no record type (seq+*)
 synth_layer_start	audio/musyx/synth_layer_start.c	0x80019F48	todo	0	S15	1	no	escape: address 0 passed to macStart, which is not convertible
 voiceAllocate	audio/musyx/voiceAllocate.c	0x8001F13C	todo	0	S28	1	no	opaque: non-linear address expression at audio/musyx/voiceAllocate.c:37:11
 snd_listener_add	audio/snd_listener_add.c	0x800D63EC	todo	0	S193	1	yes	
@@ -67,7 +67,7 @@ AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	todo	0	S261	1	no	opaque: non-li
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S133	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47; escape: address 0x80120E2C passed to ROM-only function 0x800B4360 (disposition convert)
 hud_lap_counter_anim	hud/hud_lap_counter_anim.c	0x80107EDC	todo	0	S260	1	no	escape: address 1 passed to ROM-only function 0x800BE9E8 (disposition convert)
 snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	0x800C84FC	todo	0	S160	1	no	pointer: pointer variable list has no record type (unk_80146138)
-_tr_tally	inflate/_tr_tally.c	0x800AA028	todo	0	S94	1	no	pointer: pointer variable s has no record type (hint:internal_state)
+_tr_tally	inflate/_tr_tally.c	0x800AA028	todo	0	S94	1	no	pointer: pointer variable lc has no record type (unknown)
 bi_windup	inflate/bi_windup.c	0x800A8174	todo	0	S83	1	no	pointer: pointer variable s has no record type (unknown)
 compress_block	inflate/compress_block.c	0x800A8284	todo	0	S85	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/compress_block.c:30:26
 deflate_mem	inflate/deflate_mem.c	0x800AAE68	todo	0	S99	1	no	escape: address 0 passed to _tr_init, which is not convertible
@@ -75,11 +75,11 @@ fill_window	inflate/fill_window.c	0x800AA454	todo	0	S96	1	no	pointer: pointer va
 flush_pending	inflate/flush_pending.c	0x800A80D0	todo	0	S82	1	no	pointer: pointer variable strm has no record type (unknown)
 gen_bitlen	inflate/gen_bitlen.c	0x800A9054	todo	0	S89	1	no	pointer: pointer variable desc has no record type (unknown)
 gen_codes	inflate/gen_codes.c	0x800A8F64	todo	0	S88	1	no	pointer: pointer variable bl_count has no record type (unknown)
-init_block	inflate/init_block.c	0x800A81FC	todo	0	S84	1	no	pointer: pointer variable s has no record type (hint:internal_state)
+init_block	inflate/init_block.c	0x800A81FC	todo	0	S84	1	yes	
 longest_match	inflate/longest_match.c	0x800AA224	todo	0	S95	1	no	pointer: pointer variable s has no record type (unknown)
-pqdownheap	inflate/pqdownheap.c	0x800A928C	todo	0	S90	1	no	pointer: pointer variable s has no record type (hint:internal_state)
-scan_tree	inflate/scan_tree.c	0x800A9710	todo	0	S92	1	no	pointer: pointer variable tree has no record type (hint:ct_data_s)
-send_tree	inflate/send_tree.c	0x800A8778	todo	0	S86	1	no	pointer: pointer variable tree has no record type (hint:ct_data_s)
+pqdownheap	inflate/pqdownheap.c	0x800A928C	todo	0	S90	1	yes	
+scan_tree	inflate/scan_tree.c	0x800A9710	todo	0	S92	1	no	pointer: pointer variable max_code has no record type (unknown)
+send_tree	inflate/send_tree.c	0x800A8778	todo	0	S86	1	yes	
 controls_map_apply	input/controls_map_apply.c	0x800D7E88	todo	0	S199	1	no	pointer: pointer variable config has no record type (ghost+*); escape: address 0 passed to profile_ctrl_config_set, which is not convertible
 track_coin_mark_collected	math/track_coin_mark_collected.c	0x800F7C20	todo	0	S243	1	no	pointer: pointer field default_car.object has no typed target; escape: address 0 passed to profile_coins_commit, which is not convertible
 event_alloc	memory/event_alloc.c	0x800D18D8	todo	0	S186	1	yes	
@@ -190,9 +190,9 @@ options_screen_draw	frontend/options_screen_draw.c	0x8010AEAC	todo	1	S265	1	no	e
 results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	1	S226	1	no	pointer: pointer variable slot has no record type (unknown); escape: address 0 passed to ghost_record_match, which is not convertible
 text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	todo	1	S131	1	no	opaque: non-linear address expression at frontend/text_glyphs_emit.c:59:24
 AnimateSpeed	hud/AnimateSpeed.c	0x800EF8F4	todo	1	S221	1	no	opaque: non-linear address expression at hud/AnimateSpeed.c:94:23
-_tr_init	inflate/_tr_init.c	0x800AAB3C	todo	1	S98	1	no	pointer: pointer variable s has no record type (hint:internal_state); escape: address 0 passed to init_block, which is not convertible
+_tr_init	inflate/_tr_init.c	0x800AAB3C	todo	1	S98	1	no	escape: address 0x801249F0 passed to gen_codes, which is not convertible
 _tr_stored_block	inflate/_tr_stored_block.c	0x800A8D9C	todo	1	S87	1	no	pointer: pointer variable s has no record type (unknown); escape: address 0 passed to bi_windup, which is not convertible
-build_tree	inflate/build_tree.c	0x800A9390	todo	1	S91	1	no	pointer: pointer variable desc has no record type (unknown); escape: address 0 passed to pqdownheap, which is not convertible
+build_tree	inflate/build_tree.c	0x800A9390	todo	1	S91	1	no	pointer: pointer variable desc has no record type (unknown); escape: address 0 passed to gen_bitlen, which is not convertible
 prompt_box_update	input/prompt_box_update.c	0x800DD4AC	todo	1	S210	1	no	pointer: pointer variable arg3 has no record type (unknown); opaque: non-linear address expression at input/prompt_box_update.c:277:25; escape: address 0 passed to prompt_box_text_draw, which is not convertible
 res_slot_fixup	memory/res_slot_fixup.c	0x80096CA8	todo	1	S59	1	no	pointer: pointer field model_tabs.ptr has no typed target
 anim_object_sound_update	objects/anim_object_sound_update.c	0x800BF45C	todo	1	S145	1	yes	

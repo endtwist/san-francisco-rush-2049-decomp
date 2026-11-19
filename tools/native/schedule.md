@@ -7,26 +7,26 @@
 ## Waves
 | wave | functions | convertible | blocked |
 |---:|---:|---:|---:|
-| 0 | 162 | 47 | 115 |
+| 0 | 162 | 50 | 112 |
 | 1 | 56 | 11 | 45 |
 | 2 | 26 | 2 | 24 |
 | 3 | 15 | 1 | 14 |
 | 4 | 9 | 1 | 8 |
 | 5 | 3 | 0 | 3 |
 | 6 | 1 | 0 | 1 |
-| total | 272 | 62 | 210 |
+| total | 272 | 65 | 207 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- escape: 135 units (78 with it as the first reason)
-- pointer: 99 units (95 with it as the first reason)
+- escape: 135 units (79 with it as the first reason)
+- pointer: 95 units (91 with it as the first reason)
 - opaque: 45 units (34 with it as the first reason)
 - design: 5 units (2 with it as the first reason)
 - access: 2 units (1 with it as the first reason)
 
 Blocked units by the set of reasons they have (what clearing one reason alone would free):
-- escape only: 78 units
-- pointer only: 47 units
-- escape+pointer only: 37 units
+- escape only: 79 units
+- pointer only: 44 units
+- escape+pointer only: 36 units
 - opaque only: 17 units
 - escape+opaque only: 11 units
 - opaque+pointer only: 7 units
@@ -44,13 +44,11 @@ Top reasons in detail:
 - 7 x pointer: pointer variable s has no record type (unknown)
 - 7 x pointer: pointer variable handle has no record type (unknown)
 - 6 x escape: address 0 passed to profile_stats_commit, which is not convertible
-- 4 x pointer: pointer variable s has no record type (hint:internal_state)
 - 4 x pointer: pointer loaded from 0xADDR has no typed target
 - 4 x escape: address 0 passed to text_draw_wrapped, which is not convertible
 - 4 x pointer: pointer variable object has no record type (unknown)
 - 3 x pointer: pointer field routes.points has no typed target
 - 3 x pointer: pointer variable arg0 has no record type (unknown)
-- 2 x pointer: pointer variable tree has no record type (hint:ct_data_s)
 - 2 x pointer: pointer variable desc has no record type (unknown)
 - 2 x escape: address 0 passed to trk_road_tube, which is not convertible
 - 2 x access: literal address 0xADDR (state macro) has no member
@@ -61,6 +59,8 @@ Top reasons in detail:
 - 2 x escape: address 0 passed to snd_start_cmd, which is not convertible
 - 2 x pointer: pointer variable list has no record type (unk_80146138)
 - 2 x pointer: pointer variable state has no record type (unknown)
+- 2 x escape: address 0 passed to s3d_emitter_shutdown, which is not convertible
+- 2 x escape: address 0 passed to macStart, which is not convertible
 
 ## Computed calls (dispatch_sites.tsv)
 - reasons of the form `passed to pp_call_i/_v/_f (disposition dispatch)`: 0; literal registry calls are judged with their callee, computed ones with the static target set of their site

@@ -3,6 +3,8 @@
 # each member line is `name N64_OFFSET KIND [TARGET]`, KIND one of s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr; for ptr, TARGET
 # is a struct name (omitted: untyped). Sources are named per struct; the offsets are the ones the ported code uses.
 # A member kind may be an array: KIND[N] (N elements one width apart) or KIND[N:ES] (N elements ES bytes apart, as in a table of records).
+# KIND may also be the name of another spec struct: STRUCT[N:ES] is a nested array of records (ES defaults to the struct's size); the C struct has the
+# array, the serializer tables list the leaf members of every element. `struct NAME SIZE heap` makes NAME the record type of a heap block of SIZE bytes.
 # `root NAME ADDR STRUCT COUNT [STRIDE] [fixed]`: a global array of a spec struct; `fixed` keeps COUNT (the generator otherwise grows an array over
 # free bytes the sessions touched). `extend BLOCK` + indented member lines: members added to a generated block (a root of the state map, by its
 # name) before overlaps are settled; an extension member replaces the generated members that share a byte with it.
@@ -1738,3 +1740,69 @@ struct Target 112
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+
+# ---- U2-types-model (round 3), part 2: the deflate state of the game's zlib (game/inflate/*.c). The offsets and names are the ones the ported code
+# carries in its `s + OFF /*internal_state.NAME*/` comments (zlib 1.0.4 deflate.h on the N64: 32-bit pointers, big endian); widths from the accesses.
+# ct_data_s is one code / frequency / father / length node of a Huffman tree (4 bytes); the trees are nested struct arrays (dyn_ltree 573 nodes,
+# dyn_dtree 61, bl_tree 39), the descriptors tree_desc_s are three words.
+struct ct_data_s 4
+  freq 0 u16
+  code 0 u16
+  dad  2 u16
+  len  2 u16
+struct tree_desc_s 12
+  dyn_tree  0 ptr ct_data_s
+  max_code  4 s32
+  stat_desc 8 ptr
+struct internal_state 5800 heap
+  strm                  0 ptr
+  pending_buf           4 ptr
+  pending_out           8 ptr
+  pending              12 s32
+  w_size               20 u32
+  w_bits               24 u32
+  w_mask               28 u32
+  window               32 ptr
+  window_size          36 u32
+  prev                 40 ptr
+  head                 44 ptr
+  ins_h                48 u32
+  hash_size            52 u32
+  hash_bits            56 u32
+  hash_mask            60 u32
+  hash_shift           64 u32
+  block_start          68 s32
+  match_length         72 u32
+  prev_match           76 u16
+  match_available      80 s32
+  strstart             84 u32
+  match_start          88 u32
+  lookahead            92 u32
+  prev_length          96 u32
+  max_chain_length    100 u32
+  max_lazy_match      104 u32
+  level               108 s32
+  good_match          112 u32
+  nice_match          116 s32
+  dyn_ltree           120 ct_data_s[573:4]
+  dyn_dtree          2412 ct_data_s[61:4]
+  bl_tree            2656 ct_data_s[39:4]
+  l_desc             2812 tree_desc_s
+  d_desc             2824 tree_desc_s
+  bl_desc            2836 tree_desc_s
+  bl_count           2848 u16[16]
+  heap               2880 s32[573]
+  heap_len           5172 s32
+  heap_max           5176 s32
+  depth              5180 u8[573]
+  l_buf              5756 ptr
+  lit_bufsize        5760 u32
+  last_lit           5764 u32
+  d_buf              5768 ptr
+  opt_len            5772 u32
+  static_len         5776 u32
+  compressed_len     5780 u32
+  matches            5784 u32
+  last_eob_len       5788 s32
+  bi_buf             5792 u16
+  bi_valid           5796 s32

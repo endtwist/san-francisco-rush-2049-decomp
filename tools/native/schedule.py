@@ -330,6 +330,8 @@ def analyze():
             if rt:
                 break
         base = (rt or '').split('+')[0]
+        if base.startswith('hint:'):       # a hinted type counts once the model has a struct of that name (the spec's internal_state, ct_data_s)
+            base = base[5:]
         if not rt or rt.endswith('+*') or (base not in typed_structs and not rt.startswith('stack')):
             why.setdefault('pointer', 'pointer variable %s has no record type (%s)' % (t, rt or 'unknown'))
             fname = r['func']

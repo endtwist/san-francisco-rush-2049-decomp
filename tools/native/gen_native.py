@@ -948,6 +948,9 @@ def load_spec(names):
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
             st.n64_size = int(f[2], 0)
+            if len(f) > 3 and f[3] == 'heap':       # `struct NAME SIZE heap`: a heap block of SIZE bytes (nat_obj_at makes objects of it)
+                st.heap_size = st.n64_size
+                st.rec_type = f[1]
             st.spec = True
             out.append(st)
             SPEC_STRUCTS[f[1]] = st
