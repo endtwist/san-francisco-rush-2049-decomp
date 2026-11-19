@@ -8,36 +8,34 @@
  * indices at 0x8013F380 (u16 each). Nothing in it tests a collision.
  *
  * ROM: 0x800B9194 (240 bytes)
+ * Native: the pool is entity_pool (EntityPool) over the 100 EffectEntity records effect_entities[]; the six cleared words are carflags[].flags and the six
+ * texture ids arr_8013F380[] (the lookup writes them through the address the call is given); the six name words are ROM string addresses (arr_80117480[]).
+ * pool_linked_list_init and MBOX_FindTexture_Err are registry calls on addresses until they are called directly; the free list and the links are
+ * their result.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_effect_entity_pool_init(void);
 
 void pp_effect_entity_pool_init(void)
 {
-    {
-        s32 i;
-        {
-            pp_st_u32(0x8013F1E0u + 12 /*Pool.mem*/, 0x8013C378u);
-            pp_st_s32(0x8013F1E0u + 4 /*Pool.count*/, 100);
-            pp_st_s32(0x8013F1E0u + 8 /*Pool.size*/, 88);
-            ST(pool_13F1E0, 0);
+    s32 i;
+
+    entity_pool.mem = effect_entities;
+    entity_pool.count = 100;
+    entity_pool.size = 88;
+    entity_pool.doubly = 0;
+    pool_linked_list_init(nat_map_n64(&entity_pool));
+    for (i = 0; i < 6; i++) {
+        carflags[i].flags = 0;
+    }
+    if (unk_80156994 || track_index >= 6) {
+        for (i = 0; i < 6; i++) {
+            MBOX_FindTexture_Err(arr_80117480[i], nat_map_n64(&arr_8013F380[i]), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
         }
-        ;
-        pool_linked_list_init(0x8013F1E0u);
-        for (i = 0; i < 6; i++)
-            {
-                pp_st_s32(0x801392D8u + (u32)i * 4u, 0);
-            }
-        if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
-            {
-                for (i = 0; i < 6; i++)
-                    {
-                        MBOX_FindTexture_Err(pp_ld_s32(0x80117480u + (u32)i * 4u), 0x8013F380u + (u32)i * 2u, 0, (s32)(s8)(LD(g_lang) - 1), 1);
-                    }
-            }
     }
 }
 
