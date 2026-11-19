@@ -3,7 +3,9 @@
  *
  * Zero when the slot's record has its clear byte set, or the car's crash byte (enabled) is set, or the car is respawning
  * (respawn is not -1), or the finish byte done_b is clear, or the car is hidden (hide_car_7DF_); otherwise 1. The slot is an
- * s16.
+ * s16. The sessions call it with slot 6 (three recorded calls: pak_rumble, pt_circuit, race), one past the last of the six game
+ * records; the original reads the words beyond the table and returns 0 each time. A slot outside the table is not tracked (0):
+ * native code has no record there to read.
  *
  * ROM: 0x800CF604 (152 bytes)
  */
@@ -22,7 +24,8 @@ s32 race_car_tracked(s32 slot)
     CarData *rec;
     Car *car;
 
-    NAT_IDX(s, 6);
+    if ((u32)s >= 6)
+        return 0;
     rec = &game_car[s];
     car = &cars[s];
     if (rec->clear != 0)

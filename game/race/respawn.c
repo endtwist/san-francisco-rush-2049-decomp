@@ -10,7 +10,6 @@
  * race_respawn_place puts the car back on the road: it places it at its route
  * point, orients it along the path and sets its checkpoint.
  *
- * ROM: 0x800E543C (700 bytes)  race_car_reset
  * ROM: 0x800D3B28 (4700 bytes)  race_respawn_place
  */
 #include "runtime/pp_rt.h"
@@ -27,45 +26,7 @@
 #define G_CARS     0x8014A250u
 #define G_PREC     0x80152818u
 
-void race_car_reset(s32 action_w, s32 index_w)
-{
-    s32 action = (s16)action_w, index = (s16)index_w;
-    u32 rec = G_PREC + (u32)index * 0x3B8u;
-    u32 car = G_CARS + (u32)index * 0x808u;
-
-    if (LD(elimination_rule) != 0 && pp_ld_s8(rec + 0x359) == 0 && action == 2) {
-        pp_st_s8(rec + 0x359, 1);
-        pp_st_s8(car + 0x640, 0);
-        /* o32 (int, float): a1 carries the f32 bits of rec+4 */
-        rom_race_finish_place(index, pp_ld_f32(rec + 4));
-        pp_st_s16(car + 0x71C, 1);
-        return;
-    }
-    if (pp_ld_s8(rec + 0x359) < 0) pp_st_s8(rec + 0x359, 0);
-    pp_st_s16(car + 0x71C, 0);
-    u32 slot = G_SLOTS + (u32)index * 8u;
-    if (action == 0) {
-        pp_st_s16(car + 0x6D0, LD(g_game_mode) == 2 ? 0 : (s16)pp_ld_u8(slot + 5));
-        car_place_on_path(0, car, 0);
-    } else {
-        pp_st_s16(car + 0x6D0, (s16)(LD(g_game_mode) == 2 ? 6 : index + 6));
-    }
-    rom_race_respawn_place(car);
-    pp_st_s8(rec + 0x358, 0);
-    /* store order of the ROM (swc1 $f0 = 0.0) */
-    pp_st_f32(car + 0x598, 0.0f); pp_st_f32(car + 0x594, 0.0f); pp_st_f32(car + 0x804, 0.0f);
-    pp_st_f32(car + 0x53C, 0.0f); pp_st_f32(car + 0x538, 0.0f); pp_st_f32(car + 0x800, 0.0f);
-    pp_st_f32(car + 0x4E0, 0.0f); pp_st_f32(car + 0x4DC, 0.0f); pp_st_f32(car + 0x7FC, 0.0f);
-    pp_st_f32(car + 0x7F8, 0.0f); pp_st_f32(car + 0x480, 0.0f); pp_st_f32(car + 0x484, 0.0f);
-    if (LD(g_game_mode) != 2 || pp_ld_s16(car + 0x7C6) == 0)
-        car_sounds_start(car);
-    if (pp_ld_u8(slot + 7) == 6) {
-        if (action != 0)
-            pp_st_s8(car + 0x730, (f32)pp_ld_s32(car + 0x6BC) >= 44.0f ? 2 : 1);
-        pp_st_f32(rec + 0x364, 0.0f);
-    }
-    ST(g_running, 1);
-}
+/* 0x800E543C race_car_reset: native, in race_car_reset.c */
 
 /* ==========================================================================
  * 0x800D3B28 race_respawn_place (ROM 0x800D3B28..0x800D4D83, 4700 bytes):

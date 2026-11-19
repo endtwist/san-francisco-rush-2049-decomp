@@ -73,6 +73,69 @@
   "src_sha": "c5b02b0231ba2cb7fb5d32810e47f87cdf92e7b551cafc8e2e5677ac331202ce",
   "via": "native-diffcheck"
  },
+ "race_car_reset": {
+  "cases": 249,
+  "code_lines": 48,
+  "equivalent": 0,
+  "executed_lines": 35,
+  "killed": 3,
+  "log": [
+   "' == ' -> ' != ' line 48: killed",
+   "' < ' -> ' <= ' line 45: SURVIVED",
+   "' == ' -> ' != ' line 70: SURVIVED",
+   "' != ' -> ' == ' line 38: SURVIVED",
+   "' != ' -> ' == ' line 68: killed",
+   "' == ' -> ' != ' line 49: killed",
+   "' == ' -> ' != ' line 38: SURVIVED",
+   "' == ' -> ' != ' line 68: SURVIVED",
+   "' == ' -> ' != ' line 38: SURVIVED"
+  ],
+  "mutants": 9,
+  "sites_executed": 9,
+  "sites_total": 14,
+  "src": "game/race/race_car_reset.c",
+  "src_sha": "8eaa957a1b76a1b2c9d2e93565e0880c315717be8fcb890a37a5eba88cef5f4a",
+  "via": "native-diffcheck"
+ },
+ "race_car_snapshot": {
+  "cases": 121,
+  "code_lines": 16,
+  "equivalent": 0,
+  "executed_lines": 16,
+  "killed": 3,
+  "log": [
+   "' * ' -> ' + ' line 31: killed",
+   "' * ' -> ' + ' line 33: killed",
+   "' * ' -> ' + ' line 32: killed"
+  ],
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
+  "src": "game/race/race_car_snapshot.c",
+  "src_sha": "e271e5f7d14fb1f74961f43900345c03fbc2e36abf3dda1881fa28482766504c",
+  "via": "native-diffcheck"
+ },
+ "race_car_tracked": {
+  "cases": 23,
+  "code_lines": 17,
+  "equivalent": 0,
+  "executed_lines": 16,
+  "killed": 5,
+  "log": [
+   "' != ' -> ' == ' line 33: killed",
+   "' != ' -> ' == ' line 31: killed",
+   "' == ' -> ' != ' line 39: killed",
+   "' >= ' -> ' > ' line 27: SURVIVED",
+   "' != ' -> ' == ' line 35: killed",
+   "' == ' -> ' != ' line 37: killed"
+  ],
+  "mutants": 6,
+  "sites_executed": 6,
+  "sites_total": 6,
+  "src": "game/race/race_car_tracked.c",
+  "src_sha": "103fde8be52358e14e366009045c543bab3f01951a631ca174acb6047136ba27",
+  "via": "native-diffcheck"
+ },
  "res_slot_release": {
   "cases": 381,
   "cases_left_out": 23,
