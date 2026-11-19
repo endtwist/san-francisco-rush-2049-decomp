@@ -1,0 +1,18 @@
+function	hash	reason
+heap_free	55290f860d5eb2bd	freed-payload poison bytes (heap_poison) that no state member covers (recorded)
+heap_free	060197ae6854b003	same
+heap_free	65530796f1bce1a5	same
+heap_compact	9f08276a1d6102b9	the heap_free callee writes the same poison bytes (recorded)
+heap_compact	aa7cc199feda9151	same
+heap_compact	c881bf793187a3eb	same
+stat_race_end	95281d52396a73fc	targeted seed whose block header is absorbed into the previous block: the freed header words are not state
+stat_race_end	68c03695c69e0e59	same
+stat_race_end	cc8c162a02e2fcad	same
+hw_ai_thread	6a59b74c0f898f95	the recorded entry of the audio thread (a thread that never returns): the harness cannot replay it; checked on the targeted seeds
+synth_mcmd_set_flag_40000	7e58fdae7dffcc2c	synthetic case whose voice pointer (0x8004F458) is no element of the voice table
+scene_node_color2_set	8d2892a0222eb153	seed node index 695: the model holds 600 scene node records (the rest of the old 696 pool is other records)
+scene_node_color2_set	8d2892a0222e81c0	same
+scene_node_color2_set	8d28bc69bbc73777	same
+scene_node_color2_set	8d2884e2ca2eb153	same
+scene_node_color2_set	8d28bdc2b22ea1a2	same
+AnimateDot	r2-integration-AnimateDot-skips.txt (1,621 hashes)	targeted seeds outside the function's domain: 1,546 index outside a table (nat_idx / NAT_AT fault), 75 junk in a word a callee overwrites (last_notch+...); the same two classes as the 2,613 variants of evidence/r2-B6-skips.tsv

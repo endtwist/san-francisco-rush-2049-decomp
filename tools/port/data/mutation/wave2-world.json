@@ -218,18 +218,20 @@
   "src_sha": "67d965a88cc85f1346a497dfa0f93197aa511833ef9eaac6c5811bc8c6a880be"
  },
  "display_enable": {
-  "code_lines": 31,
+  "cases": 114,
+  "code_lines": 18,
   "equivalent": 0,
-  "executed_lines": 31,
+  "executed_lines": 18,
   "killed": 1,
   "log": [
-   "' == ' -> ' != ' line 15: killed"
+   "' == ' -> ' != ' line 32: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
   "src": "game/render/display_enable.c",
-  "src_sha": "0bc315b6cd9713b189d3ad4ded7fca3ecd2add9fbe38a9638ab352f5ecf91364"
+  "src_sha": "942853b8c0c5a445e2e324f9cdbf70d226b0ba1deeba30ff484ca8e18dadd415",
+  "via": "native-diffcheck"
  },
  "draw_tex_rect": {
   "code_lines": 236,

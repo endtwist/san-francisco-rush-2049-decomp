@@ -1193,3 +1193,66 @@ behind `heap_800B2DF8_832.record` has no type; callee `car_object_collide` takes
 `world_raycast`, `trk_surface_probe` (the segment table `g_segs` of 132-byte records is a loader-owned word with no typed view; the matrix and position arguments are caller memory the callees `trk_rot01` /
 `trk_rot12` rewrite), `scene_node_model_draw` (1,454 lines) and `scene_walk` (1,841 lines; both read the scene node and display-list records).
 
+
+## Round 2 integration (branch `native/loop`)
+
+The 15 round 2 branches are merged in the order B1 .. B9, U1 .. U6 (one merge commit each, a syntax-only compile of the 700 to 880 files that include
+`native/types.h` after each merge). Generated files (`types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`, `shape_check.*`, `ptr_placeholders.h`, the
+callee, opaque and pointer tables, schedule) were regenerated from the merged spec and generator, never merged by hand; the mutation archives are merged by
+function (no function was changed by two sides); `converted.tsv` and the plan sections of the lanes are the union of the rows.
+
+**What the merge changed in the model (each one a few lines of spec):**
+
+- `CarSpec.tire_pos_x / tire_pos_y` (B4; B2's `tire_x / tire_y` dropped, `anim_state_update` follows); `CarSlot` +12 is one union of `idx` (B2), `angle` (B2) and `flags` (B5);
+  `Car.init_pos[3]` (B5) replaces B4's `initpos_0..2` (`init_road` follows).
+- The VIDEO options screen is one record, `VideoNode` (B6) with the turn angle at +8 (B3's `OptionsRow` / `options_rows` and `video_options.selector_*` dropped: the cursor is
+  `video_nodes[8]`); the two button names are a 24-byte run (a 16-byte second record would run over the palette array at 0x801226C0).
+- One id table: B4's `texframes[386]` owns 0x801427C0 .. 0x80142AC4. B6's `PuffFrames` (the dust puff frames, texframes[196..213]), B2's `unk_80142970` (the trail objects,
+  texframes[218 + k]) and `unk_80142998` (texframes[236]) were the same halfwords; `car_effect_entities_update`, `car_trail_slot_init`, `car_draw_cb` follow.
+- One moving-collision body record: U5's `MovcollBody` (B4's `MovBody` and `nat_movcoll.h` dropped; `ai_moving_body_slow_factor` uses `physics/movcoll_native.h`).
+- `SndCmdSlot`: U3 / B2 payload members and U6's `arg04 / arg08 / byte0C / byte0D` coexist (same-width members are alternatives of one union; `value` is the u32 at +4).
+- HUD anchor tables: U4's `hud_name_pos` and `hud_shifter_pos` start at the n = 1 group (0x80115FA8, 0x80115BE8, 16 entries each; the n = 0 group lay over B6's
+  `wrong_way_anchor` and `tach_anchor`); the three U4 files index `n * 4 + i - 4`.
+- U3's `track_vertex_table` pointer (`road_data_load`, `track_bounds_compute` follow); `rumble_box[5]` and `unk_8015439C.unk_2C` replace the members of `unk_80154188`
+  that `race_hud_release` and `options_defaults_init` used; `arr_8017A510.invy` is a float (U1): the two files that held the word (`view_projection_set`,
+  `view_screen_point_unproject`) follow; B4's file-local walk check in `road_graph_link_build` is renamed (B6 exports `road_node_walk_check`).
+- A silent kind of break found by diffcheck, not by the compiler: a member that changed from u32 to f32 still compiled (`nat_f32_bits(x)` takes a float). The -W pass of round 1
+  (`-Wpointer-to-int-cast -Wint-to-pointer-cast -Wint-conversion -Wincompatible-pointer-types`, plus `-Wfloat-conversion`) over the 883 files is clean now except for 12
+  const-qualifier warnings of U3's sequence files and the unused-value ones of `options_menu_setup`.
+
+**Harness merged:** `dc.py` / `dc_main.c` carry both mechanisms (U1's `dc-inline: ADDR` and U5's `dc-direct: ADDR=file.c`), B4's staged frame words (`stage_is_marked`, compared even when
+`DC_FRAME_IN` is off) and B6's opt-in `DC_FRAME_IN=1`. `native_ser.c`: a member whose native home is the first byte of the record (its N64 offset is not 0) has the record's host
+address; the pointer to the record is the one that maps back, a pointer to that member stays a token (ser_test seed 3 failed on `0x803B6DD8` against `fe_ovl_track_rows`: the
+bug U3 reported). `regcheck_allow.txt`: two INLSIG lines (`track_coin_collected`, `trk_poly_segment_test`: native signatures), three stale ones deleted. `converted_status.py` knows the
+`native/r2-*` lanes. The drivers of this run are in `tools/native/integrate/`.
+
+**Diffcheck of every converted function (measured; 900 functions in the files that differ from `native/core`, `converted.tsv` regenerated):** recorded on a reference tree (`main` plus the
+`PP_CALLREC` files, 22 sessions, 639 functions have a call), the targeted seeds of the lanes re-run on that tree (the specs with TEMPLATE, the `r2u6_*` entries, `b2_cases`, `u3_cases`,
+`frontend1_cases`, `r2_b4_seed`, `r2_u3_audio`, and the exact-seed generators `b1_cases`, `u2_cases`, `u5_cases`, `b8_cases`, `synth*`), `--recorded-only`, one clean build directory:
+**801 PASS (66,903 cases), 98 NOCASES, 1 NOSRC** (`vec3_length`, a host function: `b9_shim_diff` 253,000 comparisons, 0 failed). The first run on the merged tree failed in 14 functions: the model
+changes above (`view_projection_set`, `venue_ids_init_and_spawn`, `car_slot_nodes_init`, `movcoll_body_set`, `car_object_collide`, `scene_node_color2_set` seeds at node 695), link
+resolutions (heap, `tanf` needs `b9_modff_replay.c`), and hashes outside the domain (`tools/native/evidence/r2-integration-skips.tsv`: heap_free / heap_compact poison bytes, three
+stat_race_end seeds, one hw_ai_thread recording, one synthetic case, five node-695 seeds, 1,621 AnimateDot seeds in the two classes of `r2-B6-skips.tsv`). The lanes' own skip lists
+are passed along (`mkskips.py`: 101 functions). Perturbation (`--perturb 24`) was not re-run for the 900 functions (it costs hours); it was run for the 64 whose evidence changed
+(below), and every lane's own result stands for the files this integration did not touch.
+
+**The 98 NOCASES** (no session calls them and no seed of the repository was runnable on the reference): 14 host shims (`guMtx*`, `guOrtho`, `guPerspective`, `memchr / memcpy / memset / strlen`,
+`modff`, `osGetThreadId`, `osScAddClient`, `osSetEventMesg`, `update_viewport`: compared by `platform_test`, 695,536 checks, 0 failed), 37 musyx units (hw / data / seq / s3d; generators for some of them exist in `tools/native/targeted` but were not run, or recorded no case, in this run) and
+47 others: the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`), `display_list_traverse` and small units in frontend, save, memory, track, render, physics, objects and camera (the rows of
+`converted.tsv` that say NOCASES). Their lane evidence
+(targeted cases whose recordings are ROM-derived and not kept) is unchanged.
+
+**Mutation (V3), re-measured with `--perturb 24 --mutate --per 12 --archive` for the 64 functions whose archived entry no longer matched the source** (the 22 functions this integration edited and
+the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it): entries are in `tools/port/data/mutation`. Below the 80% bar by the tool's count: `anim_state_update` 7/12,
+`car_draw_cb` 5/12, `view_projection_set` 4/7 (as before), `view_screen_point_unproject` 3/9 (B3), `car_slot_nodes_init` 1/4, `ai_moving_body_slow_factor` 9/12, `snd_master_volume_queue` 2/3,
+`race_hud_release` 7/10, `voice_play_3d` 4/7, `audio_options_anim` 9/12, `race_countdown_numbers_draw` 9/12, `synth_mcmd_last_note` 2/4 (two equivalent, counted in `equivalent_manual.tsv`).
+0/0 (no killable mutant): `hwStart`, `snd_group_remove_fx`, `sndSeqStop`, `synth_fx_ctrls_copy`, the nine `inpGet*` and the nine `synth_mcmd_*_select`, `movcoll_body_set`, `sync_entry_register`.
+263 functions of round 1 keep the archived entry they had (stale by sha only for the reasons their lane recorded: no mutation site, or never re-run).
+
+**Gates (measured):**
+
+- `tools/native/core_tests.sh`: ser_test 4 random images, 0 bad bytes, 6,532 ranges, one home per byte; tree_test, heap_test, res_test, platform_test 695,536 checks 0 failed, codec_check
+  (deflate 134/134, lzss 48/48), sample_test: pass.
+- `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
+- `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
+- `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
