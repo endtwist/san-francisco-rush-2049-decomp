@@ -10,31 +10,33 @@
  * ROM: 0x800123A8 (628 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_hw_sample_cache_init(u16 count);
 
+/* the sample cache: `count` 24-byte nodes chained in index order (free list), each owning 1536 bytes of one buffer */
 void pp_hw_sample_cache_init(u16 count)
 {
-    {
-        s32 i;
-        pp_st_u32(0x8003834Cu, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai((u32)(count * 1536)), pp_ai(0)));
-        rom_osInvalDCache(pp_ld_u32(0x8003834Cu), count * 1536);
-        pp_st_u32(0x80038350u, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(count * 24u), pp_ai(0)));
-        ST(g_tail, 0);
-        ST(head_038358, 0);
-        pp_st_u32(0x8003835Cu, pp_ld_u32(0x80038350u));
-        pp_st_u32(pp_ld_u32(0x80038350u) + 0 * 24u + 4 /*AudioCacheNode.previous*/, 0);
-        pp_st_u32(pp_ld_u32(0x80038350u) + 0 * 24u + 20 /*AudioCacheNode.buffer*/, pp_ld_u32(0x8003834Cu));
-        for (i = 1; i < count; i++)
-            {
-                pp_st_u32(pp_ld_u32(0x80038350u) + (u32)(i - 1) * 24u + 0 /*AudioCacheNode.next*/, pp_ld_u32(0x80038350u) + (u32)i * 24u);
-                pp_st_u32(pp_ld_u32(0x80038350u) + (u32)i * 24u + 4 /*AudioCacheNode.previous*/, pp_ld_u32(0x80038350u) + (u32)(i - 1) * 24u);
-                pp_st_u32(pp_ld_u32(0x80038350u) + (u32)i * 24u + 20 /*AudioCacheNode.buffer*/, pp_ld_u32(0x8003834Cu) + (u32)(i * 1536) * 1u);
-            }
-        pp_st_u32(pp_ld_u32(0x80038350u) + (u32)(i - 1) * 24u + 0 /*AudioCacheNode.next*/, 0);
+    s32 i;
+    heap_8010FC80_6144 *nodes;
+    MX_CHECK_COUNT(count, audio_cache_nodes);
+    unk_8003834C = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(count * 1536)), pp_ai(0));
+    rom_osInvalDCache(unk_8003834C, count * 1536);
+    unk_80038350 = nat_map_host(pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(count * 24u), pp_ai(0)));
+    tail = NULL;
+    head_038358 = NULL;
+    unk_8003835C = unk_80038350;
+    nodes = (heap_8010FC80_6144 *)unk_80038350;
+    nodes[0].prev_node = NULL;
+    nodes[0].unk_14 = unk_8003834C;
+    for (i = 1; i < count; i++) {
+        nodes[i - 1].next_node = &nodes[i];
+        nodes[i].prev_node = &nodes[i - 1];
+        nodes[i].unk_14 = unk_8003834C + (u32)(i * 1536) * 1u;
     }
+    nodes[i - 1].next_node = NULL;
 }
 
 PPRet pp_thunk_hw_sample_cache_init(const PPArg *a)

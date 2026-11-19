@@ -12,41 +12,38 @@
  * ROM: 0x80011104 (840 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_hw_voices_alloc(u16 count, u32 frequency);
 
 void pp_hw_voices_alloc(u16 count, u32 frequency)
 {
-    {
-        u16 i;
-        ST(g_hw.voice_count, count);
-        ST(g_hw.voice_block, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(LD(g_hw.voice_count) * 104u), pp_ai(0)));
-        ST(g_hw.voice_slots, LD(g_hw.voice_block));
-        ST(g_hw.sfd_buffer_index, 0);
-        for (i = 0; i < LD(g_hw.voice_count); i++)
-            {
-                pp_st_u8(LD(g_hw.voice_block) + i * 104u + 0 /*AudioState.active*/, 0);
-                pp_st_u8(LD(g_hw.voice_block) + i * 104u + 97 /*AudioState.changed*/, 0);
-                pp_st_u8(LD(g_hw.voice_block) + i * 104u + 96 /*AudioState.bit_index*/, 255);
-            }
-        if (LD(g_hw.ai_ring_24) == 0)
-            {
-                ST(g_hw.sfd_block_count, (u16)(pp_f2i_u32((((f32)frequency / 5.0e1f) / 192.0f) * pp_ld_f32(0x8002D8B8u)) + 1));
-            }
-        else
-            {
-                ST(g_hw.sfd_block_count, (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * pp_ld_f32(0x8002D8BCu)) + 1));
-            }
-        ST(g_hw.sfd_buffer0, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(LD(g_hw.sfd_block_count) * 2576u), pp_ai(0)));
-        ST(g_hw.sfd_buffer1, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(LD(g_hw.sfd_block_count) * 2576u), pp_ai(0)));
-        ST(g_hw.sfd_used1, 0);
-        ST(g_hw.sfd_used0, 0);
-        ST(g_hw.work_buffer, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(664), pp_ai(0)));
-        rom_bzero(LD(g_hw.work_buffer), 664);
-        rom_osWritebackDCache(LD(g_hw.work_buffer), 664);
+    u16 i;
+    hw.voice_count = count;
+    hw.voice_block = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.voice_count * 104u), pp_ai(0));
+    hw.voice_slots = hw.voice_block;
+    hw.sfd_buffer_index = 0;
+    for (i = 0; i < hw.voice_count; i++) {
+        AudioState *voice = MX_PTR(AudioState, hw.voice_block) + i;
+        assert(voice == &audio_voices[i]);
+        voice->active = 0;
+        voice->changed = 0;
+        voice->bit_index = 255;
     }
+    if (hw.ai_ring_24 == 0) {
+        hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 5.0e1f) / 192.0f) * unk_8002D8B8) + 1);
+    } else {
+        hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * unk_8002D8BC) + 1);
+    }
+    hw.sfd_buffer0 = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.sfd_block_count * 2576u), pp_ai(0));
+    hw.sfd_buffer1 = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.sfd_block_count * 2576u), pp_ai(0));
+    hw.sfd_used1 = 0;
+    hw.sfd_used0 = 0;
+    hw.work_buffer = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(664), pp_ai(0));
+    rom_bzero(hw.work_buffer, 664);
+    rom_osWritebackDCache(hw.work_buffer, 664);
 }
 
 PPRet pp_thunk_hw_voices_alloc(const PPArg *a)

@@ -13,122 +13,87 @@
  * ROM: 0x80018E6C (72 bytes)  seqKillAllInstances
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
-static void pp_seq_notes_release(u32 state);
-static void pp_seq_notes_kill(u32 context);
-static u32 pp_seqGetPrivateId(u32 identifier);
+static void pp_seq_notes_release(SequenceContext *state);
+static void pp_seq_notes_kill(const SequenceContext *context);
 static void pp_seqStop(u32 identifier);
 void pp_seqKillAllInstances(void);
 
-static void pp_seq_notes_release(u32 state)
+/* moves the active and the pending notes of a context to the free list */
+static void pp_seq_notes_release(SequenceContext *state)
 {
-    {
-        u32 node;
-        node = pp_ld_u32(state + 3960 /*SequenceContext.active*/);
-        if (node != 0)
-            {
-                while (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-                    {
-                        node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
-                    }
-                if (LD(st_seq.note_free_list) != 0)
-                    {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
-                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
-                    }
-                ST(st_seq.note_free_list, pp_ld_u32(state + 3960 /*SequenceContext.active*/));
-                pp_st_u32(state + 3960 /*SequenceContext.active*/, 0);
-            }
-        node = pp_ld_u32(state + 3964 /*SequenceContext.pending*/);
-        if (node != 0)
-            {
-                while (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-                    {
-                        node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
-                    }
-                if (LD(st_seq.note_free_list) != 0)
-                    {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
-                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
-                    }
-                ST(st_seq.note_free_list, pp_ld_u32(state + 3964 /*SequenceContext.pending*/));
-                pp_st_u32(state + 3964 /*SequenceContext.pending*/, 0);
-            }
+    SequenceNode *node;
+    node = state->note_head;
+    if (node != NULL) {
+        while (node->next != NULL) {
+            node = node->next;
+        }
+        if (seq_80043EB0.note_free_list != NULL) {
+            node->next = seq_80043EB0.note_free_list;
+            seq_80043EB0.note_free_list->previous = node;
+        }
+        seq_80043EB0.note_free_list = state->note_head;
+        state->note_head = NULL;
+    }
+    node = state->note_tail;
+    if (node != NULL) {
+        while (node->next != NULL) {
+            node = node->next;
+        }
+        if (seq_80043EB0.note_free_list != NULL) {
+            node->next = seq_80043EB0.note_free_list;
+            seq_80043EB0.note_free_list->previous = node;
+        }
+        seq_80043EB0.note_free_list = state->note_tail;
+        state->note_tail = NULL;
     }
 }
 
-static void pp_seq_notes_kill(u32 context)
+static void pp_seq_notes_kill(const SequenceContext *context)
 {
-    {
-        u32 entry;
-        entry = pp_ld_u32(context + 3960 /*SequenceContext.active*/);
-        while (entry != 0)
-            {
-                voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));
-                entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
-            }
-        entry = pp_ld_u32(context + 3964 /*SequenceContext.pending*/);
-        while (entry != 0)
-            {
-                voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));
-                entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
-            }
+    const SequenceNode *entry;
+    entry = context->note_head;
+    while (entry != NULL) {
+        voiceKillSound(entry->identifier);
+        entry = entry->next;
     }
-}
-
-static u32 pp_seqGetPrivateId(u32 identifier)
-{
-    {
-        s32 i;
-        for (i = 0; i < 8; ++i)
-            {
-                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
-                    {
-                        return (identifier & 2147483648u) | (u32)i;
-                    }
-            }
-        return 4294967295u;
+    entry = context->note_tail;
+    while (entry != NULL) {
+        voiceKillSound(entry->identifier);
+        entry = entry->next;
     }
 }
 
 static void pp_seqStop(u32 identifier)
 {
-    {
-        identifier = pp_seqGetPrivateId(identifier);
-        if (identifier != 4294967295u)
-            {
-                if ((identifier & 2147483648u) == 0)
-                    {
-                        if (LD(arr_80043EB8, identifier, activeFC0) && !LD(arr_80043EB8, identifier, inactiveFC1))
-                            {
-                                ST(arr_80043EB8, identifier, activeFC0, 0);
-                                pp_seq_notes_kill(0x80043EB8u + identifier * 4088u);
-                                pp_seq_notes_release(0x80043EB8u + identifier * 4088u);
-                            }
-                        ST(arr_80043EB8, identifier, inactiveFC1, 1);
-                    }
-                else
-                    {
-                        identifier = identifier & 2147483647u;
-                        if (LD(arr_80043EB8, identifier, activeFC0) && !LD(arr_80043EB8, identifier, inactiveFC1))
-                            {
-                                ST(arr_80043EB8, identifier, pendingFF0, 0);
-                            }
-                    }
+    identifier = mx_seq_private_id(identifier);
+    if (identifier != 4294967295u) {
+        if ((identifier & 2147483648u) == 0) {
+            MX_CHECK(identifier, seq_contexts);
+            if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
+                seq_contexts[identifier].activeFC0 = 0;
+                pp_seq_notes_kill(&seq_contexts[identifier]);
+                pp_seq_notes_release(&seq_contexts[identifier]);
             }
+            seq_contexts[identifier].inactiveFC1 = 1;
+        } else {
+            identifier = identifier & 2147483647u;
+            MX_CHECK(identifier, seq_contexts);
+            if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
+                seq_contexts[identifier].pendingFF0 = 0;
+            }
+        }
     }
 }
 
 void pp_seqKillAllInstances(void)
 {
-    {
-        s32 i;
-        for (i = 0; i < 8; i++)
-            {
-                pp_seqStop(LD(arr_80043EB8, i, identifier));
-            }
+    s32 i;
+    for (i = 0; i < MX_COUNT(seq_contexts); i++) {
+        pp_seqStop(seq_contexts[i].identifier);
     }
 }
 

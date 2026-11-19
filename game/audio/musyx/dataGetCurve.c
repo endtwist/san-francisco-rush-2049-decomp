@@ -9,22 +9,21 @@
  * ROM: 0x80016E68 (120 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 u32 pp_dataGetCurve(u16 key);
 
 u32 pp_dataGetCurve(u16 key)
 {
-    {
-        pp_st_u16(0x80042674u, key);
-        pp_st_u32(0x80042678u, sndBSearch(0x80042670u, 0x80038610u, LD(data_registry.curve_count), 8, 0x80016E40u));
-        if (LD(data_lookup.curve_result) != 0)
-            {
-                return pp_ld_u32(LD(data_lookup.curve_result) + 0 /*LookupEntry.value*/);
-            }
-        return 0;
+    unk_80042670.key = key;
+    /* the key record starts 4 bytes before its only member */
+    data_lookup.curve_result = sndBSearch(MX_ADDR(&unk_80042670) - 4u, MX_ADDR(curve_table), data_registry_800385A0.curve_count, 8, 0x80016E40u);
+    if (data_lookup.curve_result != 0) {
+        return MX_PTR(CurveEntry, data_lookup.curve_result)->payload;
     }
+    return 0;
 }
 
 PPRet pp_thunk_dataGetCurve(const PPArg *a)

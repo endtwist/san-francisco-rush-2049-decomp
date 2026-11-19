@@ -5,14 +5,13 @@
  * ROM: 0x80014E10 (12 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
 void pp_dataInitStack(void);
 
 void pp_dataInitStack(void)
 {
-    {
-        pp_st_u16(0x80038390u, 0);
-    }
+    snd_group_stack.count = 0;
 }
 
 PPRet pp_thunk_dataInitStack(const PPArg *a)

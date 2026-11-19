@@ -18,105 +18,90 @@
  * ROM: 0x800198C8 (300 bytes)  seqHandle
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
-static void pp_seq_keyoff_note_free(u32 node);
+static void pp_seq_keyoff_note_free(SequenceNode *node);
 static void pp_seq_keyoff_notes_reap(void);
 static void pp_seq_tempo_track_handle(void);
 void pp_seqHandle(void);
 
-static void pp_seq_keyoff_note_free(u32 node)
+/* takes a note off the pending list of the current context and puts it on the free list */
+static void pp_seq_keyoff_note_free(SequenceNode *node)
 {
-    {
-        if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-            {
-                pp_st_u32(pp_ld_u32(node + 0 /*SequenceNode.next*/) + 4 /*SequenceNode.previous*/, pp_ld_u32(node + 4 /*SequenceNode.previous*/));
-            }
-        if (pp_ld_u32(node + 4 /*SequenceNode.previous*/) != 0)
-            {
-                pp_st_u32(pp_ld_u32(node + 4 /*SequenceNode.previous*/) + 0 /*SequenceNode.next*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
-            }
-        else
-            {
-                pp_st_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
-            }
-        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
-        if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
-            {
-                pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
-            }
-        pp_st_u32(node + 4 /*SequenceNode.previous*/, 0);
-        ST(st_seq.note_free_list, node);
+    if (node->next != NULL) {
+        node->next->previous = node->previous;
     }
+    if (node->previous != NULL) {
+        node->previous->next = node->next;
+    } else {
+        seq.current_context->note_tail = node->next;
+    }
+    node->next = seq_80043EB0.note_free_list;
+    if (node->next != NULL) {
+        seq_80043EB0.note_free_list->previous = node;
+    }
+    node->previous = NULL;
+    seq_80043EB0.note_free_list = node;
 }
 
 static void pp_seq_keyoff_notes_reap(void)
 {
-    {
-        u32 entry;
-        u32 next;
-        entry = pp_ld_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/);
-        while (entry != 0)
-            {
-                next = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
-                if (sndFXCheck(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)) == 4294967295u)
-                    pp_seq_keyoff_note_free(entry);
-                entry = next;
-            }
+    SequenceNode *entry;
+    SequenceNode *next;
+    entry = seq.current_context->note_tail;
+    while (entry != NULL) {
+        next = entry->next;
+        if (sndFXCheck(entry->identifier) == 4294967295u)
+            pp_seq_keyoff_note_free(entry);
+        entry = next;
     }
 }
 
+/* the tempo track: {time, value} pairs of the loaded song, ended by time 0xFFFFFFFF; currentF6C is the address of the next pair */
 static void pp_seq_tempo_track_handle(void)
 {
-    {
-        if (pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/))
-            {
-                while (pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/) != 4294967295u)
-                    {
-                        if (pp_ld_u32(LD(st_seq.current_context) + 3956 /*SequenceContext.highF74*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*SequenceContext.half120*/) < pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/))
-                            break;
-                        synthSetBpm(pp_st_u32(LD(st_seq.current_context) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/)), (u8)LD(st_seq.current_index));
-                        ({ u32 _t1 = LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-                    }
-            }
+    SequenceContext *context = seq.current_context;
+    if (context->timingStartF68) {
+        while (mx_ld_u32(context->currentF6C + 0) != 4294967295u) {
+            if (context->highF74 + context->half120 < mx_ld_u32(context->currentF6C + 0))
+                break;
+            context->rate124 = mx_ld_u32(context->currentF6C + 4);
+            synthSetBpm(context->rate124, (u8)seq.current_index);
+            context->currentF6C = context->currentF6C + 8;
+        }
     }
 }
 
 void pp_seqHandle(void)
 {
-    {
-        s32 i;
-        u8 first;
-        u8 second;
-        u8 third;
-        if (pp_ld_u32(0x8004F808u))
-            {
-                for (i = 0; i < 8; i++)
-                    {
-                        if (LD(arr_80043EB8, i, activeFC0))
-                            {
-                                ST(st_seq.current_context, 0x80043EB8u + (u32)i * 4088u);
-                                ST(st_seq.current_index, (u32)i);
-                                pp_st_u8(0x8004BE7Cu, (u8)synthIsFadeOutActive(LD(arr_80043EB8, i, channelFC4)));
-                                pp_seq_tempo_track_handle();
-                                seq_tick_rate_update();
-                                seq_master_time_advance();
-                                first = (u8)seq_pattern_list_handle();
-                                second = (u8)seq_track_events_handle();
-                                seq_pitchbend_stream_handle();
-                                seq_modwheel_stream_handle();
-                                seq_track_time_advance();
-                                third = (u8)seq_note_keyoffs_handle();
-                                pp_seq_keyoff_notes_reap();
-                                if (!first && !second && !third)
-                                    {
-                                        ST(arr_80043EB8, i, activeFC0, 0);
-                                        ST(arr_80043EB8, i, inactiveFC1, 1);
-                                    }
-                            }
-                    }
+    s32 i;
+    u8 first;
+    u8 second;
+    u8 third;
+    if (unk_8004F808) {
+        for (i = 0; i < MX_COUNT(seq_contexts); i++) {
+            if (seq_contexts[i].activeFC0) {
+                seq.current_context = &seq_contexts[i];
+                seq.current_index = (u32)i;
+                seq.current_fade_out_active = (u8)synthIsFadeOutActive(seq_contexts[i].channelFC4);
+                pp_seq_tempo_track_handle();
+                seq_tick_rate_update();
+                seq_master_time_advance();
+                first = (u8)seq_pattern_list_handle();
+                second = (u8)seq_track_events_handle();
+                seq_pitchbend_stream_handle();
+                seq_modwheel_stream_handle();
+                seq_track_time_advance();
+                third = (u8)seq_note_keyoffs_handle();
+                pp_seq_keyoff_notes_reap();
+                if (!first && !second && !third) {
+                    seq_contexts[i].activeFC0 = 0;
+                    seq_contexts[i].inactiveFC1 = 1;
+                }
             }
+        }
     }
 }
 

@@ -10,53 +10,45 @@
  * ROM: 0x80016998 (608 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
 s32 pp_dataRemoveMacro(u16 id);
 
 s32 pp_dataRemoveMacro(u16 id)
 {
-    {
-        u32 range;
-        u32 entry;
-        s32 first;
-        s32 i;
-        s32 j;
-        hwDisableIrq();
-        range = 0x8003DA28u + (u32)(id >> 6) * 4u;
-        if (LDR(data_registry_21640, range, count) != 0)
-            {
-                first = LDR(data_registry_21640, range, first);
-                for (i = 0; i < LDR(data_registry_21640, range, count) && LD(arr_8003E228, first + i, id) != id; ++i)
-                    {
+    ResourceRange *range;
+    arr_8003E228_t *entry;
+    s32 first;
+    s32 i;
+    s32 j;
+    MX_CHECK_COUNT(data_registry.macro_count, arr_8003E228);
+    hwDisableIrq();
+    MX_CHECK(id >> 6, macro_ranges);
+    range = &macro_ranges[id >> 6];
+    if (range->count != 0) {
+        first = range->first;
+        for (i = 0; i < range->count && arr_8003E228[first + i].id != id; ++i) {}
+        if (i < range->count) {
+            entry = &arr_8003E228[first + i];
+            entry->references = (u16)(entry->references - 1);
+            if (entry->references == 0) {
+                for (j = first + i + 1; j < data_registry.macro_count; ++j) {
+                    arr_8003E228[j - 1] = arr_8003E228[j];
+                }
+                for (i = 0; i < MX_COUNT(macro_ranges); ++i) {
+                    if (first < macro_ranges[i].first) {
+                        macro_ranges[i].first = (u16)(macro_ranges[i].first - 1);
                     }
-                if (i < LDR(data_registry_21640, range, count))
-                    {
-                        entry = 0x8003E228u + (u32)(first + i) * 8u;
-                        STR(data_registry_x, entry, references, (u16)(LDR(data_registry_x, entry, references) - 1));
-                        if (LDR(data_registry_x, entry, references) == 0)
-                            {
-                                for (j = first + i + 1; j < LD(data_registry.macro_count); ++j)
-                                    {
-                                        pp_copy(0x8003E228u + (u32)(j - 1) * 8u, 0x8003E228u + (u32)j * 8u, 8u);
-                                    }
-                                for (i = 0; i < 512; ++i)
-                                    {
-                                        if (first < LD(arr_8003DA28, i, first))
-                                            {
-                                                ST(arr_8003DA28, i, first, (u16)(LD(arr_8003DA28, i, first) - 1));
-                                            }
-                                    }
-                                STR(data_registry_21640, range, count, (u16)(LDR(data_registry_21640, range, count) - 1));
-                                ST(data_registry.macro_count, LD(data_registry.macro_count) - 1);
-                            }
-                    }
+                }
+                range->count = (u16)(range->count - 1);
+                data_registry.macro_count = data_registry.macro_count - 1;
             }
-        hwEnableIrq();
-        return 0;
+        }
     }
+    hwEnableIrq();
+    return 0;
 }
 
 PPRet pp_thunk_dataRemoveMacro(const PPArg *a)

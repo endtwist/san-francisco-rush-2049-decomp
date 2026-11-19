@@ -9,22 +9,21 @@
  * ROM: 0x80013C84 (236 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 void pp_hw_voice_positions_latch(void);
 
 void pp_hw_voice_positions_latch(void)
 {
-    {
-        s32 i;
-        for (i = 0; i < LD(g_hw.voice_count); i++)
-            {
-                if (pp_ld_u8(LD(g_hw.voice_slots) + (u32)i * 104u + 0 /*AudioState.active*/) != 0)
-                    {
-                        pp_st_u32(LD(g_hw.voice_slots) + (u32)i * 104u + 20 /*AudioState.position*/, pp_ld_u32(LD(g_hw.voice_slots) + (u32)i * 104u + 16 /*AudioState.current*/));
-                        pp_st_u32(LD(g_hw.voice_slots) + (u32)i * 104u + 16 /*AudioState.current*/, pp_f2i_u32(pp_ld_f64(LD(g_hw.voice_slots) + (u32)i * 104u + 8 /*AudioState.sample_position*/)));
-                    }
-            }
+    s32 i;
+    for (i = 0; i < hw.voice_count; i++) {
+        AudioState *voice = MX_VOICE(i);
+        if (voice->active != 0) {
+            voice->position14 = voice->current;
+            voice->current = pp_f2i_u32(voice->position);
+        }
     }
 }
 

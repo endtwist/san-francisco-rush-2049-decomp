@@ -5,15 +5,15 @@
  * ROM: 0x8001467C (48 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 u8 pp_hwIsActive(s32 index);
 
 u8 pp_hwIsActive(s32 index)
 {
-    {
-        return (u8)(pp_ld_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 0 /*AudioSlot.active*/) != 0);
-    }
+    return (u8)(MX_VOICE(index)->active != 0);
 }
 
 PPRet pp_thunk_hwIsActive(const PPArg *a)

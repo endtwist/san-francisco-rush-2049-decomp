@@ -10,49 +10,42 @@
  * ROM: 0x800163A8 (296 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
 s32 pp_dataRemoveSampleReference(u16 id);
 
 s32 pp_dataRemoveSampleReference(u16 id)
 {
-    {
-        u32 resource;
-        s32 used;
-        s32 found;
-        u32 i;
-        found = 0;
-        for (i = 0; i < (u32)LD(data_registry.sample_dir_count); i++)
-            {
-                used = 0;
-                for (resource = LD(arr_800385A8, i, records); pp_ld_u16(resource + 0 /*SampleRecord.identifier*/) != 65535; ({ u32 _o = resource; resource += 28u; _o; }))
-                    {
-                        if (pp_ld_u16(resource + 0 /*SampleRecord.identifier*/) == id)
-                            {
-                                found = 1;
-                                if (({ u32 _t1 = resource + 2 /*SampleRecord.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
-                                    {
-                                        hwRemoveSample(resource + 12 /*SampleRecord.descriptor*/, LDR(heap_80097798_5472, resource, offset));
-                                    }
-                            }
-                        if (pp_ld_u16(resource + 2 /*SampleRecord.references*/) != 0)
-                            {
-                                used = 1;
-                            }
-                    }
-                if (found)
-                    {
-                        if (!used)
-                            {
-                                dataRemoveSDir(LD(arr_800385A8, i, records));
-                            }
-                        return 1;
-                    }
+    SampleRecord *resource;
+    s32 used;
+    s32 found;
+    u32 i;
+    MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
+    found = 0;
+    for (i = 0; i < (u32)data_registry_800385A0.sample_dir_count; i++) {
+        used = 0;
+        for (resource = MX_PTR(SampleRecord, arr_800385A8[i].records); resource->identifier != 65535; resource++) {
+            if (resource->identifier == id) {
+                found = 1;
+                resource->references = (u16)(resource->references - 1);
+                if (resource->references == 0) {
+                    hwRemoveSample(MX_ADDR(&resource->frequency), resource->offset);
+                }
             }
-        return 0;
+            if (resource->references != 0) {
+                used = 1;
+            }
+        }
+        if (found) {
+            if (!used) {
+                dataRemoveSDir(arr_800385A8[i].records);
+            }
+            return 1;
+        }
     }
+    return 0;
 }
 
 PPRet pp_thunk_dataRemoveSampleReference(const PPArg *a)
