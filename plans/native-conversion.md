@@ -1256,3 +1256,35 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+## Round 3, batch B6 (branch `native/r3-B6`)
+
+All 6 functions of the entry are native, in the order of the entry: `anim_path_reset`, `coin_object_update`, `entity_hierarchy_update`, `event_free`,
+`car_spark_update`, `car_spark_bottom_update`. Calls were recorded on a reference tree (`main` plus the four `PP_CALLREC` files of the branch), 22 sessions;
+`entity_hierarchy_update` and `car_spark_update` have no recorded call (their callers hold file-local copies), so they run on targeted seeds the reference port
+recorded (`tools/native/targeted/r3_B6_*.py`, `seed_cases.py`). `event_free` (4 recorded calls, one path) and `car_spark_bottom_update` (speed rarely at 13) got
+seeds as well. Evidence = recorded + targeted + perturbed cases that pass; mutation `--per 12` (`"via": "native-diffcheck"`, `tools/port/data/mutation/wave1.json`).
+
+| function | cases | recorded / seeds | mutants killed |
+|---|---:|---|---|
+| `anim_path_reset` | 43 | 7 recorded (all idx 0), 36 perturbed | 10/12 = 83% (the two survivors compare the key count of a ping-pong scene, a word no recorded call touches) |
+| `coin_object_update` | 795 | 90 recorded + perturbed | 10/10 |
+| `entity_hierarchy_update` | 319 | 336 seeds (207 kept distinct) + perturbed | no mutable site |
+| `event_free` | 6,577 | 4 recorded calls (1 case), 480 seeds, perturbed | 1/1 (one mutable site) |
+| `car_spark_update` | 576 | 148 of 154 seeds + perturbed | 10/12 = 83% (`>=` to `>` at the state limits 3 and 4) |
+| `car_spark_bottom_update` | 819 | 97 recorded + 521 seeds + perturbed | 6/6 (before the seeds 2/6: the placing branch was not reached) |
+
+Left out by hash, with the reason (`tools/native/evidence/r3-B6-skipped-cases.tsv`): 47 perturbed variants of `car_spark_bottom_update` whose slot car index is outside 0..5
+(nat_idx trap), 1 of `coin_object_update` (the callee rewrites the low half of the word that holds `effect_node_count`; the half is no member).
+
+**Model changes (shared inputs, `tools/native/heap_types.spec`; `types.h`, `native_layout.*`, `native_layout.tsv`, `native_model.md` regenerated with `gen_native.py`, `shape_check.py`)**
+- `AnimKey` (68), `AnimCtl` (72), `AnimScene` (36), `AnimObj` (112): the path-animated level objects of `anim_path_reset` (object matrix +20, position +56, control +108;
+  control: scene, time, key index +12, mode +14, look point, matrix copy; scene: flags +16, key count +20, key array +28, current control +32; key: position, scale, quaternion).
+  A key beyond the first is made at its address (`anim_key`), as the sound nodes are; the index is not tested against the key count because the original reads the count only
+  for a ping-pong scene (a recorded image holds the word only then).
+- `TargetData` (the coin record): `matrix` +4, `position` +40, `spin` +60.
+- `Target.link`, `AnimObj.link` (+0) and the root `level_obj_links` (130 records of 112 bytes from 0x8014D280, the pool of `level_object_pools_init`): `pool_node_remove`
+  rewrites the first word of the neighbours of the node it removes, whatever record they are. **`cars` is now 6 elements** (it had 9; elements 6 to 8 were the level-object
+  memory, as B4 and B5 noted): the 889 files that include `native/types.h` compile (syntax only), `tools/native/core_tests.sh` passes (ser_test: 3,458,450 bytes in 6,754
+  ranges, one home per byte, 0 bad bytes; platform_test 695,536 checks, 0 failed).
+- `coin_object_update` calls `rotateuv` through `NAT_CALL` (the spin step is a local; the direct call is `pp_rotateuv`), so its diffcheck links `game/math/rotateuv.c` (`--extra`).
