@@ -10,73 +10,93 @@
  * ROM: 0x800C0294 (568 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk.h"
+#include "native/loaders/nl_formats.h"
+#include "rom_calls.h"
+#undef movcoll_translate   /* rom_calls.h: the registry call of this function */
 
-void pp_movcoll_translate(s32 id, u32 off);
+void movcoll_translate(s32 id, const f32 *off);
 
-void pp_movcoll_translate(s32 id, u32 off)
+/* Rounds a coordinate (in units) to the nearest 1/32 and returns that count of 1/32 units. */
+static s32 to_fixed(f32 coordinate)
 {
-    PP_FRAME(_fp, 32);
-    {
-        u32 r;
-        u32 v;
-        s32 n;
-        u32 i;
-        n = 0;
-        r = LD(movcoll_items);
-        for (i = 0; i < LD(movcoll_item_count); i++, ({ u32 _o = r; r += 32u; _o; }))
-            {
-                if (id == pp_ld_u16(r + 0 /*.id*/))
-                    {
-                        n++;
-                        v = LD(g_g_verts) + pp_ld_u16(r + 22 /*.vtx*/) * 8u;
-                        pp_st_f32(_fp + 16 + 0 * 4u, (f32)((pp_ld_s16(v + 0 /*.pos*/ + 0 * 2u) << 5) + ((pp_ld_u16(v + 6 /*.frac*/) & 31744) >> 10)) * 0.03125f);
-                        pp_st_f32(_fp + 16 + 1 * 4u, (f32)((pp_ld_s16(v + 0 /*.pos*/ + 1 * 2u) << 5) + ((pp_ld_u16(v + 6 /*.frac*/) & 992) >> 5)) * 0.03125f);
-                        pp_st_f32(_fp + 16 + 2 * 4u, (f32)((pp_ld_s16(v + 0 /*.pos*/ + 2 * 2u) << 5) + (pp_ld_u16(v + 6 /*.frac*/) & 31)) * 0.03125f);
-                        pp_st_f32(_fp + 16 + 0 * 4u, pp_ld_f32(_fp + 16 + 0 * 4u) + pp_ld_f32(off + 0 * 4u));
-                        pp_st_f32(_fp + 16 + 1 * 4u, pp_ld_f32(_fp + 16 + 1 * 4u) + pp_ld_f32(off + 1 * 4u));
-                        pp_st_f32(_fp + 16 + 2 * 4u, pp_ld_f32(_fp + 16 + 2 * 4u) + pp_ld_f32(off + 2 * 4u));
-                        if (pp_ld_f32(_fp + 16 + 0 * 4u) * 32.0f < 0.0f)
-                            {
-                                pp_st_s32(_fp + 0 + 0 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 16 + 0 * 4u) * 32.0f - 0.5f));
-                            }
-                        else
-                            {
-                                pp_st_s32(_fp + 0 + 0 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 16 + 0 * 4u) * 32.0f + 0.5f));
-                            }
-                        if (pp_ld_f32(_fp + 16 + 1 * 4u) * 32.0f < 0.0f)
-                            {
-                                pp_st_s32(_fp + 0 + 1 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 16 + 1 * 4u) * 32.0f - 0.5f));
-                            }
-                        else
-                            {
-                                pp_st_s32(_fp + 0 + 1 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 16 + 1 * 4u) * 32.0f + 0.5f));
-                            }
-                        if (pp_ld_f32(_fp + 16 + 2 * 4u) * 32.0f < 0.0f)
-                            {
-                                pp_st_s32(_fp + 0 + 2 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 16 + 2 * 4u) * 32.0f - 0.5f));
-                            }
-                        else
-                            {
-                                pp_st_s32(_fp + 0 + 2 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 16 + 2 * 4u) * 32.0f + 0.5f));
-                            }
-                        pp_st_s16(v + 0 /*.pos*/ + 0 * 2u, (s16)(pp_ld_s32(_fp + 0 + 0 * 4u) >> 5));
-                        pp_st_s16(v + 0 /*.pos*/ + 1 * 2u, (s16)(pp_ld_s32(_fp + 0 + 1 * 4u) >> 5));
-                        pp_st_s16(v + 0 /*.pos*/ + 2 * 2u, (s16)(pp_ld_s32(_fp + 0 + 2 * 4u) >> 5));
-                        pp_st_u16(v + 6 /*.frac*/, (u16)(((pp_ld_s32(_fp + 0 + 0 * 4u) << 10) & 31744) | ((pp_ld_s32(_fp + 0 + 1 * 4u) << 5) & 992) | (pp_ld_s32(_fp + 0 + 2 * 4u) & 31)));
-                    }
+    if (coordinate * 32.0f < 0.0f)
+        return pp_f2i_s32(coordinate * 32.0f - 0.5f);
+    return pp_f2i_s32(coordinate * 32.0f + 0.5f);
+}
+
+/* movcoll_translate @ 0x800C0294: the items are heap records behind a pointer word (made at their addresses, as movcoll_restore_tag does), the
+ * vertices are road data (NlRoadVert, 8 bytes: s16 x y z, and the three 5-bit fractions packed in `frac`) behind `g_verts`. */
+void movcoll_translate(s32 id, const f32 *off)
+{
+    NlRoadVert *verts = (NlRoadVert *)g_verts;
+    u32 items = nat_map_n64(movcoll_items);
+    u32 i;
+
+    for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
+        const MovcollItem *item = (const MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + i * 32u);
+
+        if (id == item->id) {
+            NlRoadVert *v = &verts[item->vertex];
+            f32 p[3];
+            s32 q[3];
+            s32 k;
+
+            p[0] = (f32)((v->x << 5) + ((v->frac & 31744) >> 10)) * 0.03125f;
+            p[1] = (f32)((v->y << 5) + ((v->frac & 992) >> 5)) * 0.03125f;
+            p[2] = (f32)((v->z << 5) + (v->frac & 31)) * 0.03125f;
+            for (k = 0; k < 3; k++) {
+                p[k] = p[k] + off[k];
+                q[k] = to_fixed(p[k]);
             }
-        if (n == 0)
-            {
-                return;
-            }
+            v->x = (s16)(q[0] >> 5);
+            v->y = (s16)(q[1] >> 5);
+            v->z = (s16)(q[2] >> 5);
+            v->frac = (u16)(((q[0] << 10) & 31744) | ((q[1] << 5) & 992) | (q[2] & 31));
+        }
     }
 }
 
 PPRet pp_thunk_movcoll_translate(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_movcoll_translate((s32)a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 off[3];
+    void *orig_verts = g_verts;
+    u32 verts_n64 = nat_map_n64(g_verts);
+    u32 items = nat_map_n64(movcoll_items);
+    u32 n = 0, i, k;
+    NlRoadVert *gather, *saved;
+
+    for (k = 0; k < 3; k++)
+        off[k] = nt_rdf(a[1].v.i + 4 * k);
+    for (i = 0; i < movcoll_item_count.unk_0_0; i++) {      /* the vertex range the matching items name */
+        const MovcollItem *item = (const MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + i * 32u);
+
+        if ((s32)a[0].v.i == item->id && item->vertex >= n)
+            n = (u32)item->vertex + 1;
+    }
+    gather = (NlRoadVert *)calloc(n ? n : 1, sizeof *gather);
+    saved = (NlRoadVert *)calloc(n ? n : 1, sizeof *saved);
+    for (i = 0; i < n; i++) {
+        gather[i].x = (s16)nt_rd16(verts_n64 + 8 * i);
+        gather[i].y = (s16)nt_rd16(verts_n64 + 8 * i + 2);
+        gather[i].z = (s16)nt_rd16(verts_n64 + 8 * i + 4);
+        gather[i].frac = nt_rd16(verts_n64 + 8 * i + 6);
+    }
+    memcpy(saved, gather, n * sizeof *saved);
+    g_verts = gather;
+    movcoll_translate((s32)a[0].v.i, off);
+    g_verts = orig_verts;
+    for (i = 0; i < n; i++) {
+        if (gather[i].x != saved[i].x) nt_wr16(verts_n64 + 8 * i, (u16)gather[i].x);
+        if (gather[i].y != saved[i].y) nt_wr16(verts_n64 + 8 * i + 2, (u16)gather[i].y);
+        if (gather[i].z != saved[i].z) nt_wr16(verts_n64 + 8 * i + 4, (u16)gather[i].z);
+        if (gather[i].frac != saved[i].frac) nt_wr16(verts_n64 + 8 * i + 6, gather[i].frac);
+    }
+    free(gather);
+    free(saved);
     return r;
 }
 const PPPortInfo pp_info_movcoll_translate = { "movcoll_translate", 0x800C0294u, "ii", 'v', 32, pp_thunk_movcoll_translate, 'g' };

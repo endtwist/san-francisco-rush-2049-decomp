@@ -4875,25 +4875,21 @@
   "src_sha": "7fa50e97f0d60dfd6a944bc18351f03381ff32dd6581d16ec04641500a285e4e"
  },
  "movcoll_body_set": {
-  "code_lines": 15,
+  "cases": 1408,
+  "code_lines": 8,
   "equivalent": 0,
-  "executed_lines": 15,
-  "killed": 8,
+  "executed_lines": 8,
+  "killed": 0,
   "log": [
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 25: killed"
+   "' < ' -> ' <= ' line 31: SURVIVED",
+   "' < ' -> ' <= ' line 33: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 27,
-  "sites_total": 27,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/physics/movcoll_body_set.c",
-  "src_sha": "0a9809a1007e9668f959243922c30e690b703b11c6be466600ebbfd704355850"
+  "src_sha": "b3dc139108e3092da479e4f970a96f2e5a3329b16b25dbe4b631c57f557a13ec",
+  "via": "native-diffcheck"
  },
  "movcoll_disable_tag": {
   "code_lines": 11,
@@ -4961,25 +4957,31 @@
   "src_sha": "768fb5440bc2a6194354d945923e6efff2d907e6d945e9e3f4281de92d4ef34c"
  },
  "movcoll_translate": {
-  "code_lines": 57,
-  "equivalent": 4,
-  "executed_lines": 54,
-  "killed": 4,
+  "cases": 32,
+  "code_lines": 24,
+  "equivalent": 0,
+  "executed_lines": 24,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 28: killed",
-   "' == ' -> ' != ' line 25: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' + ' -> ' - ' line 57: EQUIVALENT (identical object)",
+   "' + ' -> ' - ' line 47: killed",
    "' + ' -> ' - ' line 51: killed",
-   "' == ' -> ' != ' line 65: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 37: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 41: EQUIVALENT (identical object)"
+   "' + ' -> ' - ' line 39: killed",
+   "' < ' -> ' <= ' line 50: killed",
+   "' == ' -> ' != ' line 41: killed",
+   "' < ' -> ' <= ' line 38: SURVIVED",
+   "' + ' -> ' - ' line 49: killed",
+   "' + ' -> ' - ' line 48: killed",
+   "' * ' -> ' + ' line 47: killed",
+   "' * ' -> ' + ' line 39: killed",
+   "' * ' -> ' + ' line 49: killed",
+   "' * ' -> ' + ' line 48: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 215,
-  "sites_total": 215,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 12,
   "src": "game/physics/movcoll_translate.c",
-  "src_sha": "2e582694f0a92c2dc923a050b4260946ee5e1bb3f0f44619e480a4b7d85f5d4c"
+  "src_sha": "4be1131d37e4862c6b718984f2cc42f14021946e2c6a1b66311cd8a15547a6c2",
+  "via": "native-diffcheck"
  },
  "mtx_rot_to_fixed": {
   "code_lines": 22,

@@ -20741,6 +20741,12 @@ member	MacroCommand	word0	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	MacroCommand	word1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	SpeedoSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	SpeedoSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	MovcollRec	bodyr	0x0	0	4	4	4	be	f32			heap_types.spec	20
+member	MovcollRec	mass	0x1C	16	4	1	4	be	f32			heap_types.spec	20
+member	MovcollBody	record	0x0	0	4	1	4	be	ptr	MovcollRec		heap_types.spec	20
+member	MovcollBody	m	0x4	8	4	9	4	be	f32			heap_types.spec	20
+member	MovcollBody	pos	0x28	44	4	3	4	be	f32			heap_types.spec	20
+member	MovcollBody	vel	0x34	56	4	3	4	be	f32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

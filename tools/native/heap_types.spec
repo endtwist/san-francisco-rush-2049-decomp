@@ -1236,3 +1236,18 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+
+# ---- round 2, U5-pointers-physics-render
+#   moving collision bodies (movcoll_body_set, car_object_collide, venue_object_node_activate): the table behind the word at 0x80150F38 is
+#   count * 64-byte records (allocated by venue_placements_spawn: heap_alloc(0, count * 64); count at 0x80150F78, next index at 0x80150F80):
+#   +0 the body's shape record, +4 its 3x3 matrix, +40 position, +52 velocity. The shape is a 32-byte row of the object table
+#   (0x80118C10 + index * 32): four box limits (-/+ z at +8/+12 in the 0..3 order the code reads them) and the mass at +28.
+struct MovcollRec 32
+  bodyr  0 f32[4]
+  mass  28 f32
+struct MovcollBody 64
+  record  0 ptr MovcollRec
+  m       4 f32[9]
+  pos    40 f32[3]
+  vel    52 f32[3]
+ptrglobal movcoll_bodies MovcollBody
