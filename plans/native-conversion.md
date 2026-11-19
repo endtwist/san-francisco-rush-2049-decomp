@@ -768,8 +768,8 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 - Mutation evidence follows the source: 58 archived entries (`via native-diffcheck`) had a `src_sha` that no longer matched after the merges and the integration edits. 53 were
   re-measured (`diffcheck --mutate --archive`, recorded cases plus 8 perturbed variants per case; the 15 below 80% again with 24 variants and 12 mutants) and archived as measured;
   5 functions have no recorded call (`prompt_box_mark_done`, `prompt_box_mode_clear`, `options_defaults_init`, `voiceKill`, `car_pedal_input`) and cannot be re-measured here: their
-  entries stay stale. Kill rates now: 100% for 22 functions, 80 to 99% for 14 (for example `autoshift` 10/12, `car_light_tex_select` 9/10, `path_nearest_point` 8/10, `carsetup` 7/8,
-  `engine` 7/8), no killable mutant for 7. Below 80% (the lanes had higher rates with hand-made boundary cases and 24 to 100 perturbed variants per case; those recordings are
+  entries stay stale. Kill rates now: 100% for 24 functions, 80 to 99% for 11 (`autoshift` 10/12, `car_light_tex_select` 9/10, `path_nearest_point` 8/10, `carsetup` 7/8,
+  `engine` 7/8, `name_table_find_or_add`, `results_order_build`, `skid_marks_fade`, `voiceIsLastStarted`, `voiceResetLastStarted`, `voiceSetLastStarted`), no killable mutant for 7. Below 80% (11) (the lanes had higher rates with hand-made boundary cases and 24 to 100 perturbed variants per case; those recordings are
   ROM-derived and were not kept, so the V3 evidence of these has to be rebuilt with targeted cases): `attract_slots_setup` 3/4, `car_slot_nodes_init` 1/4, `car_visuals_hide` 2/4,
   `options_menu_input` 4/9, `path_nearest_point_set` 6/11, `path_pos_advance` 7/10, `race_slot_configs_assign` 8/12, `seqHandle` 0/1, `synth_mcmd_vibrato` 3/4, `lang_res_swap` 2/3,
   `synth_mcmd_random_note` 0/8 (4 equivalent).
