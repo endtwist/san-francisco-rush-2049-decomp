@@ -21798,6 +21798,7 @@ struct heap_800992AC_5440 {
     s8 looped;  /* N64 +0x19 */
     u8 msg_count;  /* N64 +0x1A */
     u8 unk_1b;  /* N64 +0x1B */
+    s32 priority;  /* N64 +0x1C */
     f32 start;  /* N64 +0x20 */
     f32 pos_x;  /* N64 +0x24 */
     f32 pos_y;  /* N64 +0x28 */

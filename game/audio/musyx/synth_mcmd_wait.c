@@ -13,77 +13,70 @@
  * ROM: 0x8002193C (608 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "../nat_frame.h"
 #include "rom_calls.h"
 
-u8 pp_synth_mcmd_wait(u32 state, u32 command);
+u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_wait(u32 state, u32 command)
+/* The wait time is converted in place by the callee (sndConvertMs / sndConvertTicks, not converted yet): it goes through the
+ * frame slot of the unconverted port (8 bytes, slot 0). */
+u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command)
 {
-    PP_FRAME(_fp, 8);
-    {
-        u8 milliseconds;
-        u8 result;
-        result = 0;
-        pp_st_u32(_fp + 0, (u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16));
-        if (pp_ld_u32(_fp + 0) != 0)
-            {
-                if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) & 1)
-                    {
-                        if (pp_ld_u32(state + 36 /*MacroState.flags24*/) & 8)
-                            return 0;
-                        pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 4);
-                    }
-                else
-                    {
-                        pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) & ~4u);
-                    }
-                if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) & 1)
-                    {
-                        if (!(pp_ld_u32(state + 36 /*MacroState.flags24*/) & 32) && !(u8)hwIsActive(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255))
-                            return 0;
-                        pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 1048576);
-                    }
-                else
-                    {
-                        pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) & ~1048576u);
-                    }
-                if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) & 1)
-                    pp_st_u32(_fp + 0, pp_rem_u32((u16)sndRand(), pp_ld_u32(_fp + 0)));
-                if (pp_ld_u32(_fp + 0) != 65535)
-                    {
-                        milliseconds = (u8)((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 8) & 1);
-                        if (milliseconds)
-                            sndConvertMs(_fp + 0);
-                        else
-                            sndConvertTicks(_fp + 0, state);
-                        if (milliseconds)
-                            {
-                                pp_st_u32(state + 156 /*MacroState.deadline9C*/, pp_ld_u32(state + 164 /*MacroState.clockA4*/) + pp_ld_u32(_fp + 0));
-                            }
-                        else
-                            {
-                                pp_st_u32(state + 156 /*MacroState.deadline9C*/, pp_ld_u32(state + 160 /*MacroState.baseA0*/) + pp_ld_u32(_fp + 0));
-                                if (pp_ld_u32(state + 156 /*MacroState.deadline9C*/) <= pp_ld_u32(state + 164 /*MacroState.clockA4*/))
-                                    {
-                                        pp_st_u32(state + 160 /*MacroState.baseA0*/, pp_ld_u32(state + 156 /*MacroState.deadline9C*/));
-                                        pp_st_u32(state + 156 /*MacroState.deadline9C*/, 0);
-                                    }
-                            }
-                    }
-                else
-                    {
-                        pp_st_u32(state + 156 /*MacroState.deadline9C*/, 4294967295u);
-                    }
-                result = (u8)(pp_ld_u32(state + 156 /*MacroState.deadline9C*/) != 0);
+    u8 milliseconds;
+    u8 result;
+    u32 time;
+    u32 *slot;
+    result = 0;
+    time = (u16)(command->unk_4 >> 16);
+    if (time != 0) {
+        if ((u8)(command->unk_0 >> 8) & 1) {
+            if (state->flags & 8)
+                return 0;
+            state->flags |= 4;
+        } else {
+            state->flags &= ~4u;
+        }
+        if ((u8)(command->unk_0 >> 24) & 1) {
+            if (!(state->flags & 32) && !(u8)hwIsActive(state->identifier & 255))
+                return 0;
+            state->flags |= 1048576;
+        } else {
+            state->flags &= ~1048576u;
+        }
+        if ((u8)(command->unk_0 >> 16) & 1)
+            time = pp_rem_u32((u16)sndRand(), time);
+        if (time != 65535) {
+            milliseconds = (u8)((u8)(command->unk_4 >> 8) & 1);
+            slot = NAT_FRAME_SLOT(8, 0);
+            *slot = time;
+            if (milliseconds)
+                sndConvertMs(nat_map_n64(slot));
+            else
+                sndConvertTicks(nat_map_n64(slot), nat_map_n64(state));
+            time = *slot;
+            if (milliseconds) {
+                state->deadline = state->wait_clock + time;
+            } else {
+                state->deadline = state->wait_base + time;
+                if (state->deadline <= state->wait_clock) {
+                    state->wait_base = state->deadline;
+                    state->deadline = 0;
+                }
             }
-        return result;
+        } else {
+            state->deadline = 4294967295u;
+        }
+        result = (u8)(state->deadline != 0);
     }
+    return result;
 }
 
 PPRet pp_thunk_synth_mcmd_wait(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_wait(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_wait((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_wait = { "synth_mcmd_wait", 0x8002193Cu, "ii", 'i', 8, pp_thunk_synth_mcmd_wait, 'g' };

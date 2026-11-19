@@ -218,3 +218,6 @@ global skid_pool 0x80155220 SkidPool
 struct CarPartSlot 64
   node 20 s32
 root car_part_slots 0x80139320 CarPartSlot 52
+# ---- lane r1-B3, second part
+#   the priority of a sound node (heap_800992AC_5440, +28): the comparator of the priority tree reads it, the record table names no field there
+field heap_800992AC_5440 0x1C s32 priority

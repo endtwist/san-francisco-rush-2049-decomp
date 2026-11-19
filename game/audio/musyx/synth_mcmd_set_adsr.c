@@ -10,33 +10,43 @@
  * ROM: 0x80022F24 (232 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "../nat_frame.h"
 #include "rom_calls.h"
-#include "records.h"
 
-u8 pp_synth_mcmd_set_adsr(u32 state, u32 command);
+u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_set_adsr(u32 state, u32 command)
+/* The curve is little-endian data inside a big-endian file: each of its four halfwords is byte swapped. The envelope record
+ * (attack, decay, sustain, release as u16) is handed to hwSetADSR (not converted yet) through the frame slot of the unconverted
+ * port (8 bytes, two words). */
+u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command)
 {
-    PP_FRAME(_fp, 8);
-    {
-        u32 table;
-        if ((table = dataGetCurve((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))) != 0)
-            {
-                pp_st_u16(_fp + 0 + 0 /*Envelope.attack*/, (u16)((pp_ld_u16(table + 0 /*PackedEnvelope.attack*/) >> 8) | (pp_ld_u16(table + 0 /*PackedEnvelope.attack*/) << 8)));
-                pp_st_u16(_fp + 0 + 2 /*Envelope.decay*/, (u16)((pp_ld_u16(table + 2 /*PackedEnvelope.decay*/) >> 8) | (pp_ld_u16(table + 2 /*PackedEnvelope.decay*/) << 8)));
-                pp_st_u16(_fp + 0 + 4 /*Envelope.sustain*/, (u16)((LDR(heap_80097798_12544, table, id) >> 8) | (LDR(heap_80097798_12544, table, id) << 8)));
-                pp_st_u16(_fp + 0 + 6 /*Envelope.release*/, (u16)((LDR(heap_80097798_12544, table, release) >> 8) | (LDR(heap_80097798_12544, table, release) << 8)));
-                hwSetADSR(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255, _fp + 0);
-                pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 512);
-            }
-        return 0;
+    u32 curve;
+    heap_80097798_12544 *table;
+    u16 attack;
+    u16 decay;
+    u16 sustain;
+    u16 release;
+    curve = dataGetCurve((u16)(command->unk_0 >> 8));
+    if (curve != 0) {
+        table = (heap_80097798_12544 *)nat_obj_at(NAT_SID_heap_80097798_12544, curve);
+        attack = (u16)((table->attack >> 8) | (table->attack << 8));
+        decay = (u16)((table->decay >> 8) | (table->decay << 8));
+        sustain = (u16)((table->id >> 8) | (table->id << 8));
+        release = (u16)((table->release >> 8) | (table->release << 8));
+        *NAT_FRAME_SLOT(8, 0) = ((u32)attack << 16) | decay;
+        *NAT_FRAME_SLOT(8, 4) = ((u32)sustain << 16) | release;
+        hwSetADSR(state->identifier & 255, nat_map_n64(NAT_FRAME_SLOT(8, 0)));
+        state->flags |= 512;
     }
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_set_adsr(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_set_adsr(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_set_adsr((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_set_adsr = { "synth_mcmd_set_adsr", 0x80022F24u, "ii", 'i', 8, pp_thunk_synth_mcmd_set_adsr, 'g' };

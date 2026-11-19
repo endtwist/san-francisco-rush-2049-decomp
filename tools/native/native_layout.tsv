@@ -21981,14 +21981,15 @@ member	heap_800992AC_5440	unk_18_s8	0x18	32	1	1	1	be	s8		unk_18_u8:u8	rec H2	3
 member	heap_800992AC_5440	looped	0x19	33	1	1	1	be	s8			rec H2	13
 member	heap_800992AC_5440	msg_count	0x1A	34	1	1	1	be	u8			rec H2	13
 member	heap_800992AC_5440	unk_1b	0x1B	35	1	1	1	be	u8			rec H2+low-demoted	3
-member	heap_800992AC_5440	start	0x20	36	4	1	4	be	f32			rec H2	13
-member	heap_800992AC_5440	pos_x	0x24	40	4	1	4	be	f32			rec H2	13
-member	heap_800992AC_5440	pos_y	0x28	44	4	1	4	be	f32			rec H2	13
-member	heap_800992AC_5440	pos_z	0x2C	48	4	1	4	be	f32			rec H2	13
-member	heap_800992AC_5440	pos_w	0x30	52	4	1	4	be	f32			rec H2	13
-member	heap_800992AC_5440	unk_34	0x34	56	4	1	4	be	u32			rec H2+low-demoted	3
-member	heap_800992AC_5440	unk_38	0x38	60	4	1	4	be	u32			rec H2	3
-member	heap_800992AC_5440	voice_link	0x3C	64	4	1	4	be	s32		voice_handle:u32	rec H2	13
+member	heap_800992AC_5440	priority	0x1C	36	4	1	4	be	s32			rec heap_types.spec	13
+member	heap_800992AC_5440	start	0x20	40	4	1	4	be	f32			rec H2	13
+member	heap_800992AC_5440	pos_x	0x24	44	4	1	4	be	f32			rec H2	13
+member	heap_800992AC_5440	pos_y	0x28	48	4	1	4	be	f32			rec H2	13
+member	heap_800992AC_5440	pos_z	0x2C	52	4	1	4	be	f32			rec H2	13
+member	heap_800992AC_5440	pos_w	0x30	56	4	1	4	be	f32			rec H2	13
+member	heap_800992AC_5440	unk_34	0x34	60	4	1	4	be	u32			rec H2+low-demoted	3
+member	heap_800992AC_5440	unk_38	0x38	64	4	1	4	be	u32			rec H2	3
+member	heap_800992AC_5440	voice_link	0x3C	68	4	1	4	be	s32		voice_handle:u32	rec H2	13
 member	heap_800992AC_5440	camera	0x40	72	4	1	4	be	ptr	heap_800C84FC_2816		rec H2+review-ok	13
 member	heap_800992AC_960	child	0x0	0	4	1	4	be	ptr	heap_800992AC_960		rec H4	13
 member	heap_800992AC_960	next	0x4	8	4	1	4	be	ptr	heap_800992AC_960		rec H4	13
