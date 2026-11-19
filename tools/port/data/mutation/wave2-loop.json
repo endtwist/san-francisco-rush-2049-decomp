@@ -258,25 +258,32 @@
   "src_sha": "0bb9df524c9673a3c61621b0d9e35eec80f9d7d428e804e125b16186296a4893"
  },
  "car_shadow_quad_update": {
-  "code_lines": 111,
+  "cases": 1383,
+  "cases_left_out": 2,
+  "code_lines": 91,
   "equivalent": 0,
-  "executed_lines": 105,
-  "killed": 8,
+  "executed_lines": 83,
+  "killed": 6,
   "log": [
-   "' + ' -> ' - ' line 67: killed",
-   "' + ' -> ' - ' line 90: killed",
-   "' + ' -> ' - ' line 46: killed",
-   "' == ' -> ' != ' line 35: killed",
-   "' + ' -> ' - ' line 122: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "' + ' -> ' - ' line 70: killed",
-   "' + ' -> ' - ' line 42: killed"
+   "' + ' -> ' - ' line 123: SURVIVED",
+   "' * ' -> ' + ' line 76: killed",
+   "' - ' -> ' + ' line 110: SURVIVED",
+   "' - ' -> ' + ' line 84: SURVIVED",
+   "' == ' -> ' != ' line 50: killed",
+   "' > ' -> ' >= ' line 82: SURVIVED",
+   "' - ' -> ' + ' line 63: killed",
+   "' + ' -> ' - ' line 124: SURVIVED",
+   "' + ' -> ' - ' line 72: killed",
+   "' < ' -> ' <= ' line 77: killed",
+   "' - ' -> ' + ' line 113: killed",
+   "' - ' -> ' + ' line 105: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 350,
-  "sites_total": 359,
+  "mutants": 12,
+  "sites_executed": 58,
+  "sites_total": 59,
   "src": "game/objects/car_shadow_quad_update.c",
-  "src_sha": "8a7e59287dab477851c86d2971590e5381d4356a8d91eb776f197ed994d24b86"
+  "src_sha": "87523ad61bd876ff276a0dd002d7d0b3b61b41513890ddd26fecfea8eaffd972",
+  "via": "native-diffcheck"
  },
  "circuit_code_pack": {
   "code_lines": 56,

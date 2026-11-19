@@ -141,25 +141,26 @@
   "src_sha": "44de739204646f71141c8e3099d80d23bba025ee07f0dbe175dd82295ccee88a"
  },
  "car_anim_slot_update": {
-  "code_lines": 45,
-  "equivalent": 1,
-  "executed_lines": 43,
-  "killed": 7,
+  "cases": 317,
+  "code_lines": 43,
+  "equivalent": 0,
+  "executed_lines": 27,
+  "killed": 6,
   "log": [
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 40: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 19: killed",
-   "' + ' -> ' - ' line 45: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 43: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 50: killed"
+   "' != ' -> ' == ' line 63: killed",
+   "' >= ' -> ' > ' line 66: killed",
+   "' == ' -> ' != ' line 64: killed",
+   "' + ' -> ' - ' line 48: SURVIVED",
+   "' == ' -> ' != ' line 38: killed",
+   "' != ' -> ' == ' line 63: killed",
+   "' == ' -> ' != ' line 64: killed"
   ],
   "mutants": 7,
-  "sites_executed": 82,
-  "sites_total": 90,
+  "sites_executed": 7,
+  "sites_total": 11,
   "src": "game/objects/car_anim_slot_update.c",
-  "src_sha": "4fb02d52ddaa0804115b75b534ff682a89bee9fcc59ee0da486c0a1216efade1"
+  "src_sha": "68c9dce0f22d7db9e9b4d29cc8123c7ee737029076996f6bf37108c733cb62c3",
+  "via": "native-diffcheck"
  },
  "car_sounds_start": {
   "code_lines": 40,

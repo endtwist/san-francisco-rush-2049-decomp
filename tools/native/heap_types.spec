@@ -629,6 +629,9 @@ struct CarSlot 24
   state   4  s16
   handle  6  s16
   index   8  s16
+#   car_anim_slot_update (objects/car_anim_slot_update.c): the part slots 18 and 19 keep the side the part belongs to as bit 0 of the word at +12;
+#   the side records at slots 16 and 17 keep their flags (bit 4: shown) there
+  flags  12  u32
   cb     20  u32
 root car_slots_0 0x80152928 CarSlot 21
 root car_slots_1 0x80152CE0 CarSlot 21
@@ -1269,3 +1272,17 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+# ---- lane r2-B5 (objects/car_anim_slot_update.c): the pose record a game car points at (CarData +896: the player's input record, whose stick x
+#      is the f32 at +16) and the transform object a scene node points at (ModelRec +8, an Xform of the pool). The two side records of a car
+#      (24 bytes from +668) are slots 16 and 17 of its slot table: their flag word is CarSlot.flags
+ptrfield CarData 896 PlayerRec
+ptrfield ModelRec 8 Xform
+# ---- lane r2-B5 (cars/update_resurrecting_car.c): the respawn flight of a car model: the start and end orientation quaternions (+0x69C, +0x6AC),
+#      the position it flies from (+0x6D4) and the third coordinate of the waypoint table (12 bytes per node from 0x80161450; the generated
+#      block has x and y only)
+extend cars
+  quat_start 0x69C f32[4]
+  quat_end   0x6AC f32[4]
+  init_pos   0x6D4 f32[3]
+extend resurrect_nodes
+  pos 0 f32[3]
