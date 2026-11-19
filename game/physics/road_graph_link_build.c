@@ -9,7 +9,7 @@
  * nodes get next -1 and prev -1. A second pass then stores in each node's section
  * byte the route section found by following the links (road_node_section_find), or
  * -1.
- * The file carries file-local copies of road_node_walk_check, road_graph_nearest and
+ * The file carries file-local copies of road_walk_check_local, road_graph_nearest and
  * road_node_section_find.
  *
  * Native: the road descriptors and the route point list are the typed views of nat_track_b6.h (the model has no typed members for the
@@ -28,8 +28,8 @@
 
 void road_graph_link_build(RoadView *road, const RoadPointV *route);
 
-/* road_node_walk_check: rejects dead ends and visited nodes; keeps the walk record */
-static s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth)
+/* road_walk_check_local: rejects dead ends and visited nodes; keeps the walk record */
+static s32 road_walk_check_local(const RoadView *road, s32 node, s32 depth)
 {
     s32 i;
 
@@ -114,7 +114,7 @@ static s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *
     s32 i;
     s16 best;
 
-    if (!road_node_walk_check(road, node, depth))
+    if (!road_walk_check_local(road, node, depth))
         return 0;
     if (node < 0) {
         for (i = 1; i < cp_hdr.count; i++) {

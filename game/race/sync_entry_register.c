@@ -20,7 +20,7 @@ void pp_sync_entry_register(s32 arg0, s32 arg1)
     rom_osRecvMesg(0x80142728u, 0, 1);
     cmd = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
     cmd->kind = 0;
-    cmd->arg04 = (u32)arg0;
+    cmd->value = (u32)arg0;
     cmd->arg08 = (cmd->arg08 & 0x00FFFFFFu) | ((u32)(u8)arg1 << 24);    /* a byte store at +8: the high byte of the big-endian word */
     rom_osSendMesg(0x80142728u, 0, 0);
     rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);

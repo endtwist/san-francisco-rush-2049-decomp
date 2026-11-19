@@ -64,7 +64,7 @@ PPRet pp_thunk_track_bounds_compute(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     {
         s32 vertex_count = (s32)track_801527A4.vertex_count;
-        u32 vbase = nat_map_n64(unk_801409E8.unk_0);
+        u32 vbase = nat_map_n64(track_vertex_table);
         RoadPointV *vertices = nt_get_points(vbase, vertex_count);
         s32 range_count = (s32)road_graph.branch_count;
         VertexRangeV *ranges = nt_vertex_ranges_gather(nat_map_n64(road_graph.branches), range_count, vbase);

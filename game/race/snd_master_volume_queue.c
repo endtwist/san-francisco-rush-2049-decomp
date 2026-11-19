@@ -30,9 +30,9 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
     cmd = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
     cmd->kind = 10;
     if (blend < 0.0f)
-        cmd->arg04 = f32_bits(0.0f);
+        cmd->value = f32_bits(0.0f);
     else
-        cmd->arg04 = f32_bits(blend > 1.0f ? 1.0f : blend);
+        cmd->value = f32_bits(blend > 1.0f ? 1.0f : blend);
     cmd->arg08 = f32_bits(amount < 0.0f ? 0.0f : amount);
     cmd->byte0C = (s8)first;
     cmd->byte0D = (s8)second;
