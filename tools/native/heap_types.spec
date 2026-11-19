@@ -1727,6 +1727,9 @@ count arr_8012E670 4
 # is the direction), soundPos +56, state +90, slot +92 (the car that hit it), data +108 (the coin record of a pickup).
 struct TargetData 76
   handle 0 s32
+  matrix 4 f32[9]
+  position 40 f32[3]
+  spin 60 f32[3]
   mask 72 u16
   coin 74 u16
 struct Target 112
@@ -1738,3 +1741,33 @@ struct Target 112
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+# ---- round 3, batch B6 (objects/anim_path_reset.c, objects/coin_object_update.c)
+# The path-animated level objects: a level object record (112 bytes, the same records as Target, flags +4) with a control record behind +108 (the scene it
+# follows, the time, the key index, mode, the look-at point and a copy of the matrix: 72 bytes, allocated one after another), the scene (36 bytes:
+# flags +16, the key count s16 +20, the key array +28, the control record that is current +32) and the keys (68 bytes: position +0, scale +24,
+# the orientation quaternion +36). anim_path_reset moves the object to key idx; the objects are reached through a pointer and made with nat_obj_at
+# at the record's address, the keys of the array through anim_key (objects/anim_path_reset.c).
+struct AnimKey 68
+  pos 0 f32[3]
+  scale 24 f32[3]
+  rot 36 f32[4]
+struct AnimCtl 72
+  scene 0 ptr AnimScene
+  t 4 f32
+  idx 12 s16
+  mode 14 u16
+  f10 16 f32
+  look 24 f32[3]
+  mat 36 f32[9]
+struct AnimScene 36
+  flags 16 s32
+  count 20 s16
+  keys 28 ptr AnimKey
+  cur 32 ptr AnimCtl
+struct AnimObj 112
+  flags 4 u8
+  m 20 f32[9]
+  pos 56 f32[3]
+  ctl 108 ptr AnimCtl
+# (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
+# free call takes), the coin's matrix +4, position +40, spin rates +60 (rotation per second about x, y, z), the missing mask +72, the number +74

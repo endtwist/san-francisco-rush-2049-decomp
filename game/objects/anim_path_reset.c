@@ -11,63 +11,71 @@
  * scaled by the key scale.
  *
  * ROM: 0x800C085C (612 bytes)
+ *
+ * Native: the object is an AnimObj (matrix, position, control record), the control record an AnimCtl, the path header an AnimScene and
+ * the keys AnimKey records of the scene's key array (anim_key: the keys of one array are made at their addresses, 68 bytes apart, the way the
+ * sound nodes of snd_node_slot are). The three matrix operations stay registry calls on the addresses of the members.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#undef anim_path_reset   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_anim_path_reset(s32 idx, u32 cam);
+#define ANIM_KEY_N64_SIZE 68u
 
-/* camera_build_view_matrix @ 0x800C085C */
-void pp_anim_path_reset(s32 idx, u32 cam)
+void pp_anim_path_reset(s32 idx, AnimObj *cam);
+
+/* The key `idx` of the scene's key array. The original reads the key count only for a ping-pong scene (flag 1), so the index is not tested
+ * against it here (a recorded image holds the count only when the original read it); an address outside RDRAM or over another object is a
+ * fault of nat_obj_at. */
+static const AnimKey *anim_key(const AnimScene *scene, s16 idx)
 {
-    {
-        u32 ctl;
-        u32 sc;
-        s32 i;
-        ctl = pp_ld_u32(cam + 108 /*Camera.ctl*/);
-        sc = pp_ld_u32(ctl + 0 /*CamCtl.scene*/);
-        if ((pp_ld_s32(sc + 16 /*CamScene.flags*/) & 1) && idx >= pp_ld_s16(sc + 20 /*CamScene.count*/) - 1)
-            {
-                pp_st_u16(ctl + 14 /*CamCtl.mode*/, 8);
-            }
-        else
-            {
-                pp_st_u16(ctl + 14 /*CamCtl.mode*/, 4);
-            }
-        pp_st_s16(ctl + 12 /*CamCtl.idx*/, (s16)idx);
-        pp_st_f32(ctl + 4 /*CamCtl.t*/, 0.0f);
-        pp_st_f32(ctl + 16 /*CamCtl.f10*/, 0.0f);
-        pp_st_f32(cam + 56 /*Camera.pos*/ + 0 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 0 /*CamKey.pos*/ + 0 * 4u));
-        pp_st_f32(cam + 56 /*Camera.pos*/ + 1 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 0 /*CamKey.pos*/ + 1 * 4u));
-        pp_st_f32(cam + 56 /*Camera.pos*/ + 2 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 0 /*CamKey.pos*/ + 2 * 4u));
-        pp_st_f32(ctl + 24 /*CamCtl.look*/ + 0 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 0 /*CamKey.pos*/ + 0 * 4u));
-        pp_st_f32(ctl + 24 /*CamCtl.look*/ + 1 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 0 /*CamKey.pos*/ + 1 * 4u));
-        pp_st_f32(ctl + 24 /*CamCtl.look*/ + 2 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 0 /*CamKey.pos*/ + 2 * 4u));
-        if (pp_ld_s32(sc + 16 /*CamScene.flags*/) & 192)
-            {
-                pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 256);
-                pp_st_u32(sc + 32 /*CamScene.cur*/, ctl);
-            }
-        if (pp_ld_s32(sc + 16 /*CamScene.flags*/) & 20480)
-            {
-                pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 1024);
-            }
-        quat_to_mat3(cam + 20 /*Camera.m*/, pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 36 /*CamKey.rot*/, 1);
-        mat3_copy(cam + 20 /*Camera.m*/, ctl + 36 /*CamCtl.mat*/);
-        mat3_transpose(ctl + 36 /*CamCtl.mat*/);
-        for (i = 0; i < 3; i++)
-            {
-                pp_st_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 24 /*CamKey.scale*/ + 0 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u));
-                pp_st_f32(cam + 20 /*Camera.m*/ + 1 * 12u + (u32)i * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 24 /*CamKey.scale*/ + 1 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 1 * 12u + (u32)i * 4u));
-                pp_st_f32(cam + 20 /*Camera.m*/ + 2 * 12u + (u32)i * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 24 /*CamKey.scale*/ + 2 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 2 * 12u + (u32)i * 4u));
-            }
+    return (const AnimKey *)nat_obj_at(NAT_SID_AnimKey, nat_map_n64(scene->keys) + (u32)idx * ANIM_KEY_N64_SIZE);
+}
+
+/* anim_path_reset @ 0x800C085C */
+void pp_anim_path_reset(s32 idx, AnimObj *cam)
+{
+    AnimCtl *ctl = cam->ctl;
+    AnimScene *scene = ctl->scene;
+    const AnimKey *key;
+    s32 i;
+
+    if ((scene->flags & 1) && idx >= scene->count - 1)
+        ctl->mode = 8;
+    else
+        ctl->mode = 4;
+    ctl->idx = (s16)idx;
+    ctl->t = 0.0f;
+    ctl->f10 = 0.0f;
+    key = anim_key(scene, ctl->idx);
+    cam->pos[0] = key->pos[0];
+    cam->pos[1] = key->pos[1];
+    cam->pos[2] = key->pos[2];
+    ctl->look[0] = key->pos[0];
+    ctl->look[1] = key->pos[1];
+    ctl->look[2] = key->pos[2];
+    if (scene->flags & 192) {
+        scene->flags = scene->flags | 256;
+        scene->cur = ctl;
+    }
+    if (scene->flags & 20480)
+        scene->flags = scene->flags | 1024;
+    quat_to_mat3(nat_map_n64(cam->m), nat_map_n64(key->rot), 1);
+    mat3_copy(nat_map_n64(cam->m), nat_map_n64(ctl->mat));
+    mat3_transpose(nat_map_n64(ctl->mat));
+    for (i = 0; i < 3; i++) {
+        cam->m[0 * 3 + i] = key->scale[0] * cam->m[0 * 3 + i];
+        cam->m[1 * 3 + i] = key->scale[1] * cam->m[1 * 3 + i];
+        cam->m[2 * 3 + i] = key->scale[2] * cam->m[2 * 3 + i];
     }
 }
 
 PPRet pp_thunk_anim_path_reset(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_path_reset((s32)a[0].v.i, a[1].v.i);
+    pp_anim_path_reset((s32)a[0].v.i, (AnimObj *)nat_obj_at(NAT_SID_AnimObj, a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_anim_path_reset = { "anim_path_reset", 0x800C085Cu, "ii", 'v', 32, pp_thunk_anim_path_reset, 'g' };
