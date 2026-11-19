@@ -1236,3 +1236,21 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+# ---- round 2, batch B7: the HUD position tables and per-player tables of the blit callbacks (game/hud/hud_crossbones_anim.c,
+# hud_elapsed_bg_anim.c, hud_laptime_box_anim.c, hud_laptime_popup_anim.c, hud_odometer_anim.c, hud_icons_task.c).
+#   Position tables, x and y (s32) of an element for the player count n (1 .. 4) and player p: the entry (n - 1) * 4 + p of the table
+#   at the base given (the same layout as speedo_pos above, where the base is one group earlier). The state map has only the entries a session drew.
+root crossbones_pos 0x801160C8 SpeedoSlot 16 fixed
+root odometer_pos 0x80115AE8 SpeedoSlot 16 fixed
+root laptime_pos 0x80115EA8 SpeedoSlot 16 fixed
+#   the elapsed-time background: one entry per player count (n - 1), 8 bytes
+root elapsed_bg_pos 0x80115C88 SpeedoSlot 4 fixed
+#   the lap-time popup timers (seconds left of the popup of player p) at 0x80142740
+array laptime_timer 0x80142740 f32 4 fixed
+#   the lap-time box fade colours: the blit image word of player p points at record p (4 bytes, the alpha is the last byte)
+struct LapColor 4
+  rgb   0 u8[3]
+  alpha 3 u8
+root laptime_color 0x80116188 LapColor 4 fixed
+#   the spin angle of the HUD icons (hud_icons_task advances it by hud_icons.spin_rate * tick_dt)
+global hud_icon_angle 0x80116178 f32

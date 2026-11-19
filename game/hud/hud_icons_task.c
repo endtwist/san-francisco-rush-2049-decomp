@@ -1,28 +1,33 @@
 /*
  * hud_icons_task — per-frame HUD task of the race states.
  *
- * When the game state has bit 0x200000 or 0x400000: advances the icon spin angle 0x80116178 by 0x80123DE0 times the frame time unless the
- * walker is disabled (0x801170FC), runs hud_coin_icons_draw for race kinds 0 to 4, and runs the function at 0x80391B00 for kinds 6 and 4.
+ * When the game state has bit 0x200000 or 0x400000: advances the icon spin angle (hud_icon_angle) by hud_icons.spin_rate times the frame time
+ * unless the walker is disabled (walk_disable), runs hud_coin_icons_draw for race kinds 0 to 4, and runs the function at 0x80391B00 for kinds 6 and 4.
  *
  * ROM: 0x800B7FF8 (208 bytes)
+ * Native: the state word, the spin angle and the rate are the native globals; the two callees are called as before (a ROM-only overlay function and
+ * hud_coin_icons_draw, which keeps its registry call).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_hud_icons_task(void);
 
 void pp_hud_icons_task(void)
 {
-    {
-        if (pp_ld_s32(0x801174B4u) != -1 && ((pp_ld_s32(0x801174B4u) & 2097152) || (pp_ld_s32(0x801174B4u) & 4194304)))
-            {
-                if (!pp_ld_s32(0x801170FCu))
-                    pp_st_f32(0x80116178u, pp_ld_f32(0x80116178u) + pp_ld_f32(0x80123DE0u) * pp_ld_f32(0x8002EB94u));
-                if (pp_ld_s32(0x8014A110u) == 0 || pp_ld_s32(0x8014A110u) == 1 || pp_ld_s32(0x8014A110u) == 2 || pp_ld_s32(0x8014A110u) == 3 || pp_ld_s32(0x8014A110u) == 4)
-                    hud_coin_icons_draw(0);
-                if (pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4)
-                    pp_call_v(0x80391B00u, "", "func_80391B00", 0);
-            }
+    if ((s32)gstate == -1 || !((gstate & 0x200000) || (gstate & 0x400000))) {
+        return;
+    }
+    if (!walk_disable) {
+        hud_icon_angle = hud_icon_angle + hud_icons.spin_rate * tick_dt;
+    }
+    if (game_mode >= 0 && game_mode <= 4) {
+        hud_coin_icons_draw(0);
+    }
+    if (game_mode == 6 || game_mode == 4) {
+        pp_call_v(0x80391B00u, "", "func_80391B00", 0);
     }
 }
 
