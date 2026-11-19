@@ -96,4 +96,22 @@ static inline VertexRangeV *nt_vertex_ranges_gather(u32 branches, s32 n, u32 vba
     return r;
 }
 
+/* The 20 crossing-index slots of checkpoint i (s16 at N64 +0x22 .. +0x4A of the Checkpoint record) as the model holds them: slot 0 is `node`,
+ * 1 `first_point_24_`, 2..4 `raw_26`, 5 `second_point`, 6..9 `raw_2E`, 10 `index`, 11..19 the cells of checkpoint_cells_tail. A slot
+ * outside 0..19 or a checkpoint outside the 10 is a fault (the original wrote into the next record). */
+static inline s16 *cp_slot(s32 i, s32 j)
+{
+    Checkpoint *c = &checkpoints[nat_idx(i, 10)];
+
+    switch (nat_idx(j, 20)) {
+    case 0: return &c->node;
+    case 1: return &c->first_point_24_;
+    case 2: case 3: case 4: return &c->raw_26[j - 2];
+    case 5: return &c->second_point;
+    case 6: case 7: case 8: case 9: return &c->raw_2E[j - 6];
+    case 10: return &c->index;
+    default: return &checkpoint_cells_tail[i].cell[j - 11];
+    }
+}
+
 #endif
