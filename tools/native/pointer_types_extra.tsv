@@ -1,4 +1,5 @@
 function	variable	record_type	kind	source	evidence
+*	*[0x8003802C]	PiRequest	native	decided	ptrglobal recs: the DMA request list, 12-byte {length, source, destination} requests (hw_codebook_fetch.c, hw_sample_cache_resolve.c)
 *	*[0x80038294]	heap_8010FC80_3328	native	decided	spec ptrfield / ptrglobal: 16934276/16934276 weighted votes, all functions
 *	*[0x80038298]	heap_8010FC80_3328	native	decided	spec ptrfield / ptrglobal: 1056/1056 weighted votes, all functions
 *	*[0x800382D0]	heap_8010FC80_7744	native	decided	spec ptrfield / ptrglobal: 140832/140832 weighted votes, all functions

@@ -32,3 +32,4 @@ pp_RenameBlit	blit	Blit	native	Blit.name +0, info +8, texIndex +12 (RenameBlit.c
 pp_UpdateCarObj	car	Car	native	the car record of the cars array (every access in UpdateCarObj.c is a Car member)
 pp_car_orient_on_path	m	Mat3x3	native	matrix_heading(m, ..) and the floats m[0], m[5], ... of a 3x3 matrix (car_orient_on_path.c)
 pp_car_sfx_play_at	position	Vec3	placeholder	a world position rotated with mat3_mul_vec3 (car_sfx_play_at.c): three floats, the shape of ptr_placeholders.h
+*	*[0x8003802C]	PiRequest	native	ptrglobal recs: the DMA request list, 12-byte {length, source, destination} requests (hw_codebook_fetch.c, hw_sample_cache_resolve.c)

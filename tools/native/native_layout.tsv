@@ -22212,6 +22212,9 @@ member	SampleBank	size	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	SampleBank	bytes	0x8	8	4	1	4	be	ptr			heap_types.spec	20
 member	SongRow	unk_0	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	SongRow	group_id	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	PiRequest	length	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	PiRequest	src	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	PiRequest	dst	0x8	8	4	1	4	be	u32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

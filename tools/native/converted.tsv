@@ -1,4 +1,7 @@
 function	file	rom	lane	kind	diffcheck	detail
+music_start	audio/music_start.c	0x800979A0	U2-types-model	types.h	PASS	140 cases (21 recorded + 119 perturbed)
+scene_reset	render/scene_reset.c	0x800A5B3C	U2-types-model	types.h	PASS	23 cases (6 recorded + 18 perturbed)
+xform_alloc	render/xform_alloc.c	0x800A7D6C	U2-types-model	types.h	PASS	59 cases (14 recorded + 46 perturbed; one perturbed case with a negative high-water word is outside the domain and skipped: b36788fca73a92c2)
 audio_shutdown	audio/audio_shutdown.c	0x800A4C54	audio-1	types.h	NOCASES	no call in the 22 sessions
 car_sound_reset	audio/car_sound_reset.c	0x800D5828	audio-1	types.h	PASS	9 cases
 heap_block_use_count_adjust	audio/heap_block_use_count_adjust.c	0x800962D4	audio-1	types.h	PASS	12 cases
@@ -30,8 +33,9 @@ attract_slots_setup	frontend/attract_slots_setup.c	0x800EC190	frontend-1	types.h
 exit_game_hook	frontend/exit_game_hook.c	0x800EE7AC	frontend-2	no emulated state	NOCASES	no call in the 22 sessions
 font_size_set	frontend/font_size_set.c	0x800B42F0	frontend-2	types.h	PASS	26 cases
 heap_block_resize	frontend/heap_block_resize.c	0x800CBBD4	frontend-2	types.h	NOCASES	no call in the 22 sessions
-lang_init	frontend/lang_init.c	0x800A5158	frontend-2	types.h	FAIL	1 of 2 cases failed
-lang_update	frontend/lang_update.c	0x800A510C	frontend-2	types.h	FAIL	1 of 1 cases failed
+lang_init	frontend/lang_init.c	0x800A5158	frontend-2	types.h	PASS	40 cases (2 recorded + 38 perturbed)
+lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	frontend-2	types.h	PASS	50 cases (2 recorded + 48 perturbed)
+lang_update	frontend/lang_update.c	0x800A510C	frontend-2	types.h	PASS	7 cases (1 recorded + 6 perturbed)
 notice_box_create_once	frontend/notice_box_create_once.c	0x8010E8B4	frontend-3	types.h	PASS	2 cases
 options_menu_input	frontend/options_menu_input.c	0x800DB1E0	frontend-3	types.h	PASS	11 cases
 options_menu_leave	frontend/options_menu_leave.c	0x800DA0BC	frontend-3	types.h	NOCASES	no call in the 22 sessions

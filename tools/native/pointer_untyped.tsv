@@ -1,5 +1,4 @@
 function	variable	reason
-*	*[0x8003802C]	a pointer word with no trace evidence in the 22 sessions (recs): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x800382D4]	a pointer word with no trace evidence in the 22 sessions (hw.sfd_used_ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x800382E8]	a pointer word with no trace evidence in the 22 sessions (hw.delay_loop): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80042688]	a pointer word with no trace evidence in the 22 sessions (data_lookup.keymap_result): its pointee needs deciding, then a `ptrfield` line in heap_types.spec

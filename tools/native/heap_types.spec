@@ -248,3 +248,11 @@ struct SongRow 4
   unk_0    0 u16
   group_id 2 u16
 root song_table 0x8011F070 SongRow 16
+
+#   recs 0x8003802C: the PI DMA request list, 12-byte requests {length +0, source (ROM address) +4, destination (RAM) +8}; nrec (0x80038028) counts
+#   them (hw_codebook_fetch.c: recs + nrec * 12, +4 the id, +0 0x100, +8 the buffer; hw_sample_cache_resolve.c DMA_ENTRY)
+struct PiRequest 12
+  length 0 u32
+  src    4 u32
+  dst    8 u32
+ptrglobal recs PiRequest
