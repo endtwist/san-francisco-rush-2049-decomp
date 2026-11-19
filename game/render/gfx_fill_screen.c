@@ -12,6 +12,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "rom_calls.h"
+#undef gfx_fill_screen   /* rom_calls.h names the registry call; this file defines the function */
 
 #define G_RDPPIPESYNC 0xE7u
 #define G_SETCIMG 0xFFu
@@ -30,20 +32,13 @@ static void dl_emit(u32 w0, u32 w1)
     gfxp = g + 1;
 }
 
-/* The physical address the display list carries for a frame buffer: the segment bits of a KSEG0 / KSEG1 address drop (what libultra's
- * osVirtualToPhysical does for them; the frame buffer words are always in those segments). */
-static u32 frame_buffer_physical(u32 buffer)
-{
-    return buffer & 0x1FFFFFFFu;
-}
-
 /* Fills the whole frame buffer with `color` (both halves of the fill word): pipe sync, colour image = the frame buffer being built (RGBA, 16
  * bit, screen width), fill colour, a rectangle over the full screen, pipe sync. */
 void gfx_fill_screen(u16 color)
 {
     dl_emit(G_RDPPIPESYNC << 24, 0);
     dl_emit((G_SETCIMG << 24) | (0u << 21) | (2u << 19) | ((u32)(video.width - 1) & 0xFFFu),
-            frame_buffer_physical(NAT_AT(taskrec, frameidx).next_framebuffer));
+            rom_osVirtualToPhysical(NAT_AT(taskrec, frameidx).next_framebuffer));
     dl_emit(G_SETFILLCOLOR << 24, ((u32)color << 16) | color);
     dl_emit((G_FILLRECT << 24) | (((u32)(video.width - 1) & 0x3FFu) << 14) | (((u32)(video.height - 1) & 0x3FFu) << 2), 0);
     dl_emit(G_RDPPIPESYNC << 24, 0);
