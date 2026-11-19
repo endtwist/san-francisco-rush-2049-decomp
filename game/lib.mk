@@ -113,6 +113,7 @@ LIB_SRCS := \
   race/race_modes.c \
   race/race_state.c \
   race/replay.c \
+  race/res_slot_release.c \
   race/respawn.c \
   race/rf_quad.c \
   race/rf_sound.c \

@@ -189,9 +189,14 @@ static void via_mirror(Car* c, u32 rom, void (*port)(u32))
     port(m);
     physics_car_from_rdram(c, m);
 }
-void car_flag_reset(Car* c)   { ROM_CALLEE(0x800CF290u, c); via_mirror(c, 0x800CF290u, phys_flag_reset); }
-void car_input_smooth(Car* c) { ROM_CALLEE(0x800E2F00u, c); via_mirror(c, 0x800E2F00u, phys_input_smooth); }
-void car_pre_sub(Car* c)      { ROM_CALLEE(0x800E31D4u, c); via_mirror(c, 0x800E31D4u, phys_pre_sub); }
+/* the three ports are native now (pa_flag_reset.c, pa_input_smooth.c, pa_pre_sub.c take the native Car): they are reached
+ * by address through the registry, like any other callee of a converted file */
+static void port_flag_reset(u32 m)   { pp_call_v(0x800CF290u, "i", "car_orientation_renormalize", 1, pp_ai(m)); }
+static void port_input_smooth(u32 m) { pp_call_v(0x800E2F00u, "i", "engine", 1, pp_ai(m)); }
+static void port_pre_sub(u32 m)      { pp_call_v(0x800E31D4u, "i", "autoshift", 1, pp_ai(m)); }
+void car_flag_reset(Car* c)   { ROM_CALLEE(0x800CF290u, c); via_mirror(c, 0x800CF290u, port_flag_reset); }
+void car_input_smooth(Car* c) { ROM_CALLEE(0x800E2F00u, c); via_mirror(c, 0x800E2F00u, port_input_smooth); }
+void car_pre_sub(Car* c)      { ROM_CALLEE(0x800E31D4u, c); via_mirror(c, 0x800E31D4u, port_pre_sub); }
 
 /* The pipeline globals once cached here (g_minRPM, the gear
  * table, the deadzones, ...) are no longer copied: every use reads the

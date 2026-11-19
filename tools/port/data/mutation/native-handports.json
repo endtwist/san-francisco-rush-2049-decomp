@@ -1,0 +1,29 @@
+{
+ "engine": {
+  "cases": 2778,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 11,
+  "log": [
+   "' * ' -> ' + ' line 39: killed",
+   "' != ' -> ' == ' line 44: killed",
+   "' * ' -> ' + ' line 45: killed",
+   "' * ' -> ' + ' line 41: killed",
+   "' * ' -> ' + ' line 43: killed",
+   "' < ' -> ' <= ' line 38: SURVIVED",
+   "' == ' -> ' != ' line 42: killed",
+   "' != ' -> ' == ' line 36: killed",
+   "' != ' -> ' == ' line 44: killed",
+   "' == ' -> ' != ' line 42: killed",
+   "' == ' -> ' != ' line 42: killed",
+   "' == ' -> ' != ' line 42: killed"
+  ],
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 12,
+  "src": "game/physics/pa_input_smooth.c",
+  "src_sha": "c5b02b0231ba2cb7fb5d32810e47f87cdf92e7b551cafc8e2e5677ac331202ce",
+  "via": "native-diffcheck"
+ }
+}

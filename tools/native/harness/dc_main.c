@@ -44,6 +44,7 @@ typedef struct {
 } DCase;
 
 static DCase *g_cases; static int g_ncases, g_capcases;
+static void add_consts(DCase *c);
 static u8 *g_prer, *g_pres;           /* image before the call */
 static const PPPortInfo *g_info;
 
@@ -92,6 +93,7 @@ static int load_file(const char *path, u32 want)
             if (fread(d->in, 8, d->nin, f) != d->nin) goto trunc;
         }
         if (c.addr != want) continue;      /* (a file holds one function; a mixed file is read anyway) */
+        add_consts(&c);
         u64 h = 1469598103934665603ull;
         for (u32 i = 0; i < c.nargs; i++) { h = mix(h, c.a[i].k); h = mix(h, c.a[i].bits); }
         for (u32 i = 0; i < c.nw; i++) { h = mix(h, c.w[3 * i]); h = mix(h, c.w[3 * i + 1]); }
@@ -259,6 +261,7 @@ static int run_case(const DCase *c)
     for (u32 i = 0; i < c->nw; i++) {
         u32 p = c->w[3 * i], want = c->w[3 * i + 2], got = peek_word(gc_rdram, pp_scratch, p);
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;   /* the call's own frame and its callees' frames: recorded as input only */
+        if (p >= GC_RDRAM_SIZE && 0x80000000u + p >= c->entry_sp && 0x80000000u + p < c->entry_sp + 16u) continue;   /* the o32 home slots of a0..a3: the callee's own spill area (the original may save its register arguments there; native code has no registers) */
         if (got != want && shown++ < 6) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);
     }
     /* words outside the recorded set must be as they were */
@@ -267,7 +270,7 @@ static int run_case(const DCase *c)
     int stray = 0;
     for (u32 p = 0; p < GC_RDRAM_SIZE + PP_SCRATCH_SIZE; p += 4) {
         if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
-        if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;      /* the function's own emulated frame */
+        if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp + 16u) continue;      /* the function's own emulated frame and the o32 home slots of a0..a3 */
         u32 was = peek_word(g_prer, g_pres, p), now = peek_word(gc_rdram, pp_scratch, p);
         if (was != now && stray++ < 4) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
     }
@@ -282,6 +285,44 @@ static int run_case(const DCase *c)
  * would have done is unknown. */
 static u32 lcg(u64 *s) { *s = *s * 6364136223846793005ull + 1442695040888963407ull; return (u32)(*s >> 33); }
 static int ptr_like(u32 v) { return v >= 0x80000000u && v < 0x80840000u; }
+/* --keep LO-HI[,LO-HI...] (N64 addresses, hex): words the variants never change. A converted function has its code constants
+ * (the ROM's .rodata words the original reads from memory) compiled in; a variant that changes such a word is a different
+ * program, not a different input. The converted file lists them in a `dc-keep:` line of its header. */
+#define DC_NKEEP 32
+static u32 g_keep_lo[DC_NKEEP], g_keep_hi[DC_NKEEP]; static int g_nkeep;
+static void parse_keep(const char *s)
+{
+    while (*s && g_nkeep < DC_NKEEP) {
+        char *e; u32 lo = (u32)strtoul(s, &e, 16); u32 hi = lo;
+        if (*e == '-') hi = (u32)strtoul(e + 1, &e, 16);
+        g_keep_lo[g_nkeep] = lo; g_keep_hi[g_nkeep] = hi; g_nkeep++;
+        s = (*e == ',') ? e + 1 : e;
+        if (e == s && *s) break;
+    }
+}
+/* --const ADDR=VAL[,ADDR=VAL...] (hex words): the ROM constants a converted function has compiled in. The recorded case holds the words
+ * the original read; a variant can make it read one the recording never read, which the replayed image holds as 0. Every case
+ * gets these words (entry = exit = VAL) unless it has them, and the variants leave them alone. */
+#define DC_NCONST 64
+static u32 g_const_a[DC_NCONST], g_const_v[DC_NCONST]; static int g_nconst;
+static void parse_const(const char *s)
+{
+    while (*s && g_nconst < DC_NCONST) {
+        char *e; u32 a = (u32)strtoul(s, &e, 16);
+        if (*e != '=') break;
+        u32 v = (u32)strtoul(e + 1, &e, 16);
+        g_const_a[g_nconst] = a; g_const_v[g_nconst] = v; g_nconst++;
+        s = (*e == ',') ? e + 1 : e;
+        if (*e != ',') break;
+    }
+}
+static int kept(u32 phys)
+{
+    u32 a = 0x80000000u | phys;
+    for (int i = 0; i < g_nkeep; i++) if (a >= g_keep_lo[i] && a <= g_keep_hi[i]) return 1;
+    for (int i = 0; i < g_nconst; i++) if (a == g_const_a[i]) return 1;
+    return 0;
+}
 static u32 vary(u32 x, u64 *s)
 {
     switch (lcg(s) % 12) {
@@ -297,6 +338,17 @@ static u32 vary(u32 x, u64 *s)
     case 9: return 0xFFFFFFFFu;
     case 10: { u32 sh = 16 * (lcg(s) & 1); u32 h = (x >> sh) & 0xFFFF; h = (lcg(s) & 1) ? h + 1 : h - 1; return (x & ~(0xFFFFu << sh)) | ((h & 0xFFFF) << sh); }
     default: return lcg(s) % 17;
+    }
+}
+static void add_consts(DCase *c)
+{
+    for (int i = 0; i < g_nconst; i++) {
+        u32 ph = g_const_a[i] & 0x1FFFFFFFu, have = 0;
+        for (u32 j = 0; j < c->nw; j++) if (c->w[3 * j] == ph) { have = 1; break; }
+        if (have) continue;
+        c->w = realloc(c->w, ((size_t)c->nw + 1) * 12 + 4);
+        c->w[3 * c->nw] = ph; c->w[3 * c->nw + 1] = g_const_v[i]; c->w[3 * c->nw + 2] = g_const_v[i];
+        c->nw++;
     }
 }
 static int perturb(const DCase *c, DCase *v, u64 seed, int n)
@@ -326,7 +378,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
         }
         for (u32 tries = 0; c->nw && tries < 16; tries++) {
             u32 j = lcg(&s) % c->nw;
-            if (ptr_like(v->w[3 * j + 1])) continue;
+            if (ptr_like(v->w[3 * j + 1]) || kept(v->w[3 * j])) continue;
             u32 nv = vary(v->w[3 * j + 1], &s);
             if (nv == v->w[3 * j + 1]) continue;
             v->w[3 * j + 1] = nv; changed = 1;
@@ -398,6 +450,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--perturb") && i + 1 < argc) nperturb = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--skip") && i + 1 < argc) skip = argv[++i];
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
+        else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
+        else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];
