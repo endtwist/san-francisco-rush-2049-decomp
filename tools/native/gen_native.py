@@ -877,6 +877,7 @@ class Model:
 
 
 SPEC = os.path.join(HERE, 'heap_types.spec')
+FIXED_ROOTS = set()   # spec roots with a declared count
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
@@ -894,7 +895,12 @@ def load_spec(names):
         if not l.strip():
             continue
         f = l.split()
+        if f[0] == 'extend':             # `extend BLOCK`: members added to a generated block or record type (parse_extends)
+            st = None
+            continue
         if l[0] in ' \t':               # an indented line is a member of the current struct (its name may be `count`, `root`, ...)
+            if st is None:
+                continue
             f = ['\x00member'] + f
         if f[0] == 'global':
             glob.append((f[1], int(f[2], 0), f[3], int(f[4], 0) if len(f) > 4 else 1))
@@ -907,6 +913,10 @@ def load_spec(names):
         if f[0] in ('root', 'array'):
             # root NAME ADDR STRUCT COUNT [STRIDE]: a global array of a spec struct (stride defaults to the struct's N64 size)
             # array NAME ADDR KIND COUNT [STRIDE]: a global array of scalars (stride defaults to the width)
+            # a trailing `fixed` keeps the declared count (extend_arrays does not grow the array over bytes the sessions touched)
+            if f[-1] == 'fixed':
+                FIXED_ROOTS.add(f[1])
+                f = f[:-1]
             sroots.append((f[0], f[1], int(f[2], 0), f[3], int(f[4], 0), int(f[5], 0) if len(f) > 5 else 0))
             continue
         if f[0] == 'count':
@@ -920,25 +930,53 @@ def load_spec(names):
             continue
         f = f[1:] if f[0] == '\x00member' else f
         nm, off, kind = f[0], int(f[1], 0), f[2]
-        cnt = 1
-        es = None
-        if kind.endswith(']'):           # s8[13]: an array member, elements one width apart; u32[64:40]: 64 elements 40 bytes apart
-            kind, cnt = kind[:-1].split('[')
-            if ':' in cnt:
-                cnt, es = cnt.split(':')
-                es = int(es)
-            cnt = int(cnt)
-        if kind == 'ptr':
-            m = Member(nm, 'ptr', off, 4, 1, None, 20, True, 'heap_types.spec')
-            m.target = f[3] if len(f) > 3 else ''
-        else:
-            m = Member(nm, kind, off, SIZE[kind], cnt, es, 20, True, 'heap_types.spec')
-        st.members.append(m)
+        st.members.append(spec_member(nm, off, kind, f[3] if len(f) > 3 else ''))
     return out, glob, ptrf, sroots
+
+
+def spec_member(nm, off, kind, target=''):
+    """one spec member: `KIND`, `KIND[N]` (elements one width apart) or `KIND[N:ES]` (N elements ES bytes apart), or `ptr TARGET`"""
+    cnt, es = 1, None
+    if kind.endswith(']'):
+        kind, cnt = kind[:-1].split('[')
+        if ':' in cnt:
+            cnt, es = cnt.split(':')
+            es = int(es, 0)
+        cnt = int(cnt)
+    if kind == 'ptr':
+        m = Member(nm, 'ptr', off, 4, cnt, es, 20, True, 'heap_types.spec')
+        m.target = target
+    else:
+        m = Member(nm, kind, off, SIZE[kind], cnt, es, 20, True, 'heap_types.spec')
+    return m
+
+
+def parse_extends():
+    """`extend BLOCK` sections of the spec: {block or record type name: [Member]}. The members are added to the generated block (a root of
+    the state map, or a record or heap type) before the overlaps are settled, with the weight of a named member; offsets are the N64
+    offsets in the record (in the element for an array block)."""
+    ext = {}
+    cur = None
+    for l in open(SPEC):
+        l = l.split('#')[0].rstrip()
+        if not l.strip():
+            continue
+        f = l.split()
+        if f[0] == 'extend' and l[0] not in ' \t':
+            cur = ext.setdefault(f[1], [])
+            continue
+        if l[0] not in ' \t':
+            cur = None
+            continue
+        if cur is not None:
+            cur.append(spec_member(f[0], int(f[1], 0), f[2], f[3] if len(f) > 3 else ''))
+    return ext
 
 
 def build_model():
     import bisect
+    global extends, extends_used
+    extends, extends_used = parse_extends(), set()
     names = Names()
     report = {}
     leaves = load_leaves(report)
@@ -1050,6 +1088,14 @@ def build_model():
             m = Member(nm, ct, off, w, 1, None, 3 + (10 if named else 0), named, 'rec ' + row['source'])
             m.target = ptr_t.get((t, int(row['offset'])))
             r.members.append(m)
+    for r in roots:
+        for m in extends.get(getattr(r, 'cname_want', None), ()):
+            if r.members is not None and (not r.array or not r.stride or m.hi() <= r.stride):
+                # an extension member replaces the generated members of its bytes (the same name, or any byte in common)
+                mine = set(b for lo, hi in m.ranges() for b in range(lo, hi))
+                r.members = [x for x in r.members if x.name != m.name and not mine.intersection(b for lo, hi in x.ranges() for b in range(lo, hi))]
+                r.members.append(Member(m.name, m.ctype, m.off, m.w, m.count, m.es, m.weight, True, m.src, m.target))
+                extends_used.add(r.cname_want)
 
     # --- name the members, count arrays, settle overlaps
     structs = []
@@ -1434,7 +1480,7 @@ def extend_arrays(M, owner, touched):
     array root grows over free bytes while the next element has a member byte the trace touched."""
     grown = []
     for r in M.live_roots:
-        if not r.array or r.count < 1:
+        if not r.array or r.count < 1 or r.name in FIXED_ROOTS:
             continue
         if r.struct is not None:
             stride = r.stride

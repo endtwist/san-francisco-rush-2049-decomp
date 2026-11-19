@@ -6,16 +6,19 @@
  * motor.
  *
  * ROM: 0x80094FC4 (36 bytes)
+ * Native: paks[port].rumble_pak; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
-s8 pp_pak_state_byte6_get(s32 arg0);
+s8 pp_pak_state_byte6_get(s32 port);
 
-s8 pp_pak_state_byte6_get(s32 arg0)
+s8 pp_pak_state_byte6_get(s32 port)
 {
-    {
-        return pp_ld_s8(0x80144036u + (u32)(arg0 * 772) * 1u);
+    if (((u32)port >> 2) != 0) {   /* the four ports are 0 to 3 */
+        return 0;
     }
+    return paks[port].rumble_pak;
 }
 
 PPRet pp_thunk_pak_state_byte6_get(const PPArg *a)

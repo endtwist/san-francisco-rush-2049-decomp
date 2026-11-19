@@ -8,114 +8,39 @@
  * debug hook (0x80096288).
  *
  * ROM: 0x800ED764 (80 bytes)  text_char_spacing_set
+ * Native: the font metrics are the loader's NlFontMetrics reached through the address map (native/nat_font.h); the private copies of the refresh, the slot-data lookup and the debug hook are nat_text_font_tables_refresh without its force branch (every caller passes 0) and the empty hook is dropped.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_font.h"
 
-static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
-static u32 pp_res_slot_data_get(s32 index);
-static void pp_text_font_tables_refresh(s32 force);
 void pp_text_char_spacing_set(s16 a);
 
-static /* res_debug_hook @ 0x80096288 */
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
-{
-    {
-        s32 t;
-        if (arg0)
-            {
-            }
-        if (arg1)
-            {
-            }
-        t = !arg2;
-        if (arg2 != 0)
-            {
-                if (t)
-                    {
-                    }
-                if (t)
-                    {
-                    }
-            }
-        if (t)
-            {
-            }
-        /* if (0) block dropped */
-    }
-}
-
-static /* res_slot_data_get @ 0x80096298 */
-u32 pp_res_slot_data_get(s32 index)
-{
-    {
-        pp_res_debug_hook(index, 0, 0);
-        return LD(arr_80156D38, index, p0C);
-    }
-}
-
-static /* text_font_tables_refresh @ 0x800B3D18: reloads the current text font */
-void pp_text_font_tables_refresh(s32 force)
-{
-    {
-        u32 p;
-        s32 i;
-        p = pp_ld_u32(pp_res_slot_data_get(LD(g_text.font_slot)));
-        if (force || p != LD(g_text.bank))
-            {
-                ST(g_text.bank, p);
-                p += 16 * 1u;
-                ST(g_text.glyphs, p);
-                p += (u32)(pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 12) * 1u;
-                if (pp_ld_u8(LD(g_text.bank) + 10 /*Bank.f10*/) != 0)
-                    {
-                        for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                            {
-                                pp_st_u32(LD(g_text.glyphs) + (u32)i * 12u + 0 /*.ptr*/, p);
-                                p += (u32)(s32)pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 1u;
-                            }
-                    }
-                for (i = 0; i < 256; i++)
-                    {
-                        pp_st_s16(0x80149878u + (u32)i * 2u, -1);
-                    }
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                    {
-                        pp_st_s16(0x80149878u + pp_ld_u8(LD(g_text.glyphs) + (u32)i * 12u + 4 /*.id*/) * 2u, (s16)i);
-                    }
-            }
-        if (force)
-            {
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 11 /*Bank.f11*/); i++)
-                    {
-                        pp_st_s32(0x80149820u + (u32)i * 4u, pp_ld_s32(0x80151AE8u + (u32)LD(g_text.tex_slot) * 8u + 0 /*.first*/) + i * 36);
-                    }
-                pp_st_u8(0x80149B60u, pp_ld_u8(LD(g_text.bank) + 4 /*Bank.f4*/));
-                ST(g_text.char_gap, pp_ld_u8(LD(g_text.bank) + 8 /*Bank.f8*/));
-            }
-        ST(g_text.tex_fmt, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 4 : 3);
-        ST(g_text.tex_siz, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 0 : 1);
-    }
-}
-
-/* text_char_spacing_set @ 0x800ED764 */
+/* With a >= 0 stores a as the character gap; with a < 0 takes the gap from the current font's header (byte 8) after the font is refreshed. */
 void pp_text_char_spacing_set(s16 a)
 {
-    {
-        if (a < 0)
-            {
-                pp_text_font_tables_refresh(0);
-                ST(g_text.char_gap, pp_ld_u8(LD(g_text.bank) + 8 /*Bank.f8*/));
-            }
-        else
-            ST(g_text.char_gap, (u8)a);
+    if (a < 0) {
+        nat_text_font_tables_refresh();
+        text.char_gap = nat_font_bank(text.bank)->hdr.char_gap;
+    } else {
+        text.char_gap = (u8)a;
     }
 }
 
 PPRet pp_thunk_text_char_spacing_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_char_spacing_set((s16)a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatFontAttach at;
+
+    if ((s16)a[0].v.i < 0) {
+        nat_font_attach(&at);
+        pp_text_char_spacing_set((s16)a[0].v.i);
+        nat_font_detach(&at);
+    } else {
+        pp_text_char_spacing_set((s16)a[0].v.i);
+    }
     return r;
 }
 const PPPortInfo pp_info_text_char_spacing_set = { "text_char_spacing_set", 0x800ED764u, "i", 'v', 32, pp_thunk_text_char_spacing_set, 'g' };

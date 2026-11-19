@@ -517,25 +517,23 @@
 "src_sha": "263958780161542c61647a6f7444e6fbe32a86c9260a103f7111c9e52e54fe36"
 },
 "options_defaults_init": {
-"code_lines": 88,
-"equivalent": 1,
-"executed_lines": 88,
-"killed": 6,
+"cases": 18,
+"code_lines": 77,
+"equivalent": 0,
+"executed_lines": 77,
+"killed": 4,
 "log": [
-"' + ' -> ' - ' line 50: killed",
-"' + ' -> ' - ' line 57: SURVIVED",
-"' + ' -> ' - ' line 73: killed",
-"' + ' -> ' - ' line 68: killed",
-"' + ' -> ' - ' line 37: killed",
-"' + ' -> ' - ' line 51: killed",
-"' + ' -> ' - ' line 43: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 22: killed"
+"' > ' -> ' >= ' line 99: killed",
+"' >= ' -> ' > ' line 100: killed",
+"' < ' -> ' <= ' line 76: killed",
+"' < ' -> ' <= ' line 69: killed"
 ],
-"mutants": 7,
-"sites_executed": 163,
-"sites_total": 163,
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
 "src": "game/frontend/options_defaults_init.c",
-"src_sha": "3da6bc09c08ae592566a55ab66696c952f893651f429ae7a60d26d14b7a1bbfe"
+"src_sha": "e72a346bbb2de2c156b415bd46dc268f0a2b64b65a9f490f42132678ae29b99b",
+"via": "native-diffcheck"
 },
 "options_menu_input": {
 "cases": 18,

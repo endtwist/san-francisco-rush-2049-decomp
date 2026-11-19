@@ -8,27 +8,30 @@
  * past the stream length at 0x801170EC.
  *
  * ROM: 0x800DC1AC (156 bytes)
+ * Native: the bit buffer is code_bits_8012E618.data (32 bytes, heap_types.spec), the cursor code_bits.cursor; a byte past the buffer is a fault (NAT_AT).
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 
 s32 pp_code_bits_write(u32 value, u32 nbits);
 
 s32 pp_code_bits_write(u32 value, u32 nbits)
 {
-    {
-        s32 i;
-        if (nbits > 32)
-            return 0;
-        if (LD(code_bits.data_bits) < LD(code_bits.cursor) + nbits)
-            return 0;
-        for (i = 0; (u32)i < nbits; ({ u32 _t1 = 0x801170F4u; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; }), value = value >> 1, i++)
-            {
-                ({ u32 _t2 = 0x8012E618u + (u32)(LD(code_bits.cursor) >> 3) * 1u; STR(Route_x, _t2, bits, (u8)(LDR(Route_x, _t2, bits) | ((value & 1) << (LD(code_bits.cursor) & 7 & 31)))); });
-            }
-        return 1;
+    u32 i;
+
+    if (nbits > 32) {
+        return 0;
     }
+    if (code_bits.data_bits < code_bits.cursor + nbits) {
+        return 0;
+    }
+    for (i = 0; i < nbits; code_bits.cursor++, value = value >> 1, i++) {
+        u8 *byte = &NAT_AT(code_bits_8012E618.data, code_bits.cursor >> 3);
+
+        *byte = (u8)(*byte | ((value & 1) << (code_bits.cursor & 7)));
+    }
+    return 1;
 }
 
 PPRet pp_thunk_code_bits_write(const PPArg *a)

@@ -1,0 +1,139 @@
+/*
+ * nat_font.h -- the current text font of the converted text_* functions, on the native state.
+ *
+ * Each text function of the original holds a private copy of text_font_tables_refresh (ROM 0x800B3D18) and calls it with `force` 0, so the
+ * force branch (page texture addresses, line and character gap) never runs and is not carried over. The refresh follows the font slot
+ * (arr_80156D38[text.font_slot].p0C: the slot data, whose first word is the address of the font metrics) and, when that is not the
+ * font text.bank names, installs it: text.bank / text.glyphs (address words of the model), the glyph image addresses of a font with kerning data, and
+ * the character-to-glyph table. The font metrics are the loader's NlFontMetrics (header and glyph records, game/native/loaders): a native
+ * function reaches them through the address map (nat_map_host of an address word), as the renderer reaches display lists.
+ *
+ * The diffcheck thunk has only image words, so nat_font_attach decodes the metrics of the current and of the slot's font out of the native
+ * state into NlFontMetrics objects, registers them (and the slot data word) at their N64 addresses, and nat_font_detach writes the header and the
+ * glyph records back and unregisters them. A converted caller in the end state finds the loader's own objects registered already.
+ */
+#ifndef NAT_FONT_H
+#define NAT_FONT_H
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/loaders/nl_formats.h"
+
+typedef struct NatFontSlotData {
+    u32 bank;           /* the address of the font metrics */
+} NatFontSlotData;
+
+/* the metrics loaded at an N64 address, NULL when none is registered there */
+static inline NlFontMetrics *nat_font_bank(u32 n64)
+{
+    return n64 ? (NlFontMetrics *)nat_map_host(n64) : NULL;
+}
+
+static inline void nat_text_font_tables_refresh(void)
+{
+    ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
+    NatFontSlotData *data = (NatFontSlotData *)nat_map_host(slot->p0C);
+    NlFontMetrics *bank = nat_font_bank(data->bank);
+    s32 i;
+
+    if (bank != nat_font_bank(text.bank)) {
+        u32 p;
+
+        text.bank = data->bank;
+        text.glyphs = data->bank + NL_FONTHDR_SIZE;
+        p = data->bank + NL_FONTHDR_SIZE + (u32)bank->hdr.table_count * NL_FONTGLYPH_SIZE;
+        if (bank->hdr.kerning != 0) {
+            for (i = 0; i < bank->hdr.table_count; i++) {
+                bank->glyph[i].image = p;
+                p += (u32)bank->hdr.table_count;
+            }
+        }
+        for (i = 0; i < 256; i++) {
+            text.char_to_glyph[i] = -1;
+        }
+        for (i = 0; i < bank->hdr.table_count; i++) {
+            text.char_to_glyph[bank->glyph[i].code] = (s16)i;
+        }
+    }
+    text.tex_fmt = bank->hdr.mode == 1 ? 4 : 3;
+    text.tex_siz = bank->hdr.mode == 1 ? 0 : 1;
+}
+
+/* ---- harness side (thunks) ---------------------------------------------------------------------------------------------------- */
+typedef struct NatFontAttach {
+    NatFontSlotData data;
+    u32 data_addr;
+    int n;
+    u32 addr[2];
+    NatWin win[2];
+    NlFontMetrics m[2];
+} NatFontAttach;
+
+static inline void nat_font_open(NatFontAttach *a, u32 addr)
+{
+    NlFontMetrics *m;
+    u8 *p;
+    u32 count = 255, k;     /* the header's table_count is a byte: the decode takes the 255 records a table can hold (the image words a call did not read are zero) */
+
+    if (addr == 0) {
+        return;
+    }
+    for (k = 0; k < (u32)a->n; k++) {
+        if (a->addr[k] == addr) {
+            return;
+        }
+    }
+    k = (u32)a->n++;
+    a->addr[k] = addr;
+    m = &a->m[k];
+    p = nat_win_open(&a->win[k], addr, NL_FONTHDR_SIZE + count * NL_FONTGLYPH_SIZE);
+    memset(m, 0, sizeof *m);
+    nl_FontHdr_read(&m->hdr, p);
+    m->glyph = (NlFontGlyph *)calloc(count ? count : 1, sizeof(NlFontGlyph));
+    for (u32 i = 0; i < count; i++) {
+        nl_FontGlyph_read(&m->glyph[i], p + NL_FONTHDR_SIZE + NL_FONTGLYPH_SIZE * i);
+    }
+    nat_foreign_add(addr, NL_FONTHDR_SIZE + count * NL_FONTGLYPH_SIZE, m, sizeof *m, 0, 0, "font metrics");
+    nat_foreign_add(addr + NL_FONTHDR_SIZE, count * NL_FONTGLYPH_SIZE, m->glyph, count * sizeof(NlFontGlyph), NL_FONTGLYPH_SIZE,
+                    sizeof(NlFontGlyph), "font glyphs");
+}
+
+static inline void nat_font_attach(NatFontAttach *a)
+{
+    ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
+
+    a->n = 0;
+    a->data_addr = slot->p0C;
+    a->data.bank = a->data_addr ? nat_peek_u32(a->data_addr) : 0;
+    if (a->data_addr) {
+        nat_foreign_add(a->data_addr, 4, &a->data, sizeof a->data, 0, 0, "font slot data");
+    }
+    nat_font_open(a, text.bank);
+    nat_font_open(a, a->data.bank);
+}
+
+static inline void nat_font_detach(NatFontAttach *a)
+{
+    int k;
+
+    for (k = 0; k < a->n; k++) {
+        NlFontMetrics *m = &a->m[k];
+        u32 count = m->hdr.table_count;
+
+        nl_FontHdr_write(&m->hdr, a->win[k].p);
+        for (u32 i = 0; i < count; i++) {
+            nl_FontGlyph_write(&m->glyph[i], a->win[k].p + NL_FONTHDR_SIZE + NL_FONTGLYPH_SIZE * i);
+        }
+        nat_foreign_remove(m->glyph);
+        nat_foreign_remove(m);
+        nat_win_close(&a->win[k]);
+        free(m->glyph);
+    }
+    if (a->data_addr) {
+        nat_foreign_remove(&a->data);
+    }
+}
+
+#endif

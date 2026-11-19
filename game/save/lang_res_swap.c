@@ -8,42 +8,38 @@
  * is already loaded or arg0 has no slot.
  *
  * ROM: 0x800A501C (240 bytes)
+ * Native: the resource slot is arr_80156D38[v] (ResSlot: the generated members of the block plus f0, loaded, mode and type, heap_types.spec); a slot outside the 64 is a fault (NAT_AT).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
 
+/* The resource slot is arr_80156D38[v] (the extension members f0, loaded, mode and type of heap_types.spec); a slot outside the 64 is a fault. */
 void pp_lang_res_swap(s32 arg0, s32 arg1)
 {
-    {
-        s32 v;
-        u32 r;
-        if (res_slot_find(arg1, (s8)-1) < 0)
-            {
-                v = res_slot_find(arg0, (s8)-1);
-                if (v >= 0)
-                    {
-                        if (LD(taskcount) != 0)
-                            {
-                                do
-                                    {
-                                        pp_spin();   /* ROM: lh / bnel self on the gfx-task count, ended by the scheduler thread */
-                                    }
-                                while (LD(taskcount) != 0);
-                            }
-                        res_debug_hook(v, 1, 1);
-                        r = 0x80156D38u + (u32)v * 20u;
-                        pp_st_s8(r + 0 /*ResSlot.f0*/, 0);
-                        STR(track_17812, r, loaded, 0);
-                        STR(track_17812, r, type, (u8)arg1);
-                        pp_st_s8(r + 4 /*ResSlot.f4*/, 0);
-                        res_slot_type_init(v);
-                        res_load(v);
-                    }
+    s32 v;
+    ResSlot *slot;
+
+    if (res_slot_find(arg1, (s8)-1) < 0) {
+        v = res_slot_find(arg0, (s8)-1);
+        if (v >= 0) {
+            if (taskcount != 0) {
+                do {
+                    pp_spin();   /* ROM: lh / bnel self on the gfx-task count, ended by the scheduler thread */
+                } while (taskcount != 0);
             }
+            res_debug_hook(v, 1, 1);
+            slot = &NAT_AT(arr_80156D38, v);
+            slot->f0 = 0;
+            slot->loaded = 0;
+            slot->type = (u8)arg1;
+            slot->mode = 0;
+            res_slot_type_init(v);
+            res_load(v);
+        }
     }
 }
 

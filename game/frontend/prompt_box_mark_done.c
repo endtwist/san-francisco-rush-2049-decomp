@@ -5,24 +5,26 @@
  * (menu_input_sound_play) and sets the slot's first byte to 1.
  *
  * ROM: 0x800DCCE0 (112 bytes)
+ * Native: the 88-byte player record of arr_80153FD8 holds two 44-byte slots; slot 0 is the generated members, slot 1 the extension members (heap_types.spec). arg1 * 2 + arg2 is the flat slot number (the original addressed 88 * player + 44 * slot, so a slot of 2 or more is the next player's), an index outside the eight slots is a fault (NAT_AT).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
 
 void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
 {
-    {
-        u32 p;
-        s32 v;
-        p = 0x80153FD8u + (u32)(arg1 * 88) * 1u + (u32)(arg2 * 44) * 1u;
-        v = pp_ld_s32(p + 32 * 1u);
-        if ((v & 7) != 0)
-            {
-                menu_input_sound_play(v);
-                pp_st_u8(p, 1);
-            }
+    s32 flat = arg1 * 2 + arg2;     /* slot number over the 4 x 2 slots */
+    PromptBox *box;
+    s32 v;
+
+    box = &NAT_AT(prompt_boxes, flat);     /* a slot outside the eight is a fault */
+    v = box->unk_20;
+    if ((v & 7) != 0) {
+        menu_input_sound_play(v);
+        box->busy = 1;
     }
 }
 

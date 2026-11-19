@@ -4,91 +4,37 @@
  * Waits for the font setup, stores value in byte +9 of the font record (pointer 0x801497F0) and returns the old value.
  *
  * ROM: 0x800B41C0 (64 bytes)
+ * Native: the font metrics are the loader's NlFontMetrics reached through the address map (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_font.h"
 
-static void pp_res_debug_hook(s32 a, s32 b, s32 c);
-static void pp_text_font_tables_refresh(s32 force);
 s8 pp_text_spacing_set(s8 value);
 
-static
-void pp_res_debug_hook(s32 a, s32 b, s32 c)
-{
-    {
-        /* if (0) block dropped */
-        if (c)
-            {
-            }
-    }
-}
-
-static
-void pp_text_font_tables_refresh(s32 force)
-{
-    {
-        u32 b;
-        u32 p;
-        s32 i;
-        u32 q;
-        u32 r;
-        s32 v;
-        pp_res_debug_hook(LD(g_text.font_slot), 0, 0);
-        b = pp_ld_u32(LD(arr_80156D38, LD(g_text.font_slot), p0C) + 0 /*.bank*/);
-        if (force || b != LD(g_text.bank))
-            {
-                ST(g_text.bank, b);
-                ST(g_text.glyphs, b + 16 * 1u);
-                p = b + 16 * 1u + (u32)(pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 12) * 1u;
-                if (pp_ld_u8(LD(g_text.bank) + 10 /*Bank.f10*/) != 0)
-                    {
-                        for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                            {
-                                pp_st_u32(LD(g_text.glyphs) + (u32)i * 12u + 0 /*.ptr*/, p);
-                                p += (u32)(s32)pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 1u;
-                            }
-                    }
-                for (q = 0x80149878u; q < 0x80149878u + 256 * 2u; ({ u32 _o = q; q += 2u; _o; }))
-                    {
-                        pp_st_s16(q, -1);
-                    }
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                    {
-                        pp_st_s16(0x80149878u + pp_ld_u8(LD(g_text.glyphs) + (u32)i * 12u + 4 /*.id*/) * 2u, (s16)i);
-                    }
-            }
-        if (force)
-            {
-                v = pp_ld_s32(0x80151AE8u + (u32)LD(g_text.tex_slot) * 8u + 0 /*.first*/);
-                r = 0x80149820u;
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 11 /*Bank.f11*/); i++)
-                    {
-                        pp_st_s32(({ u32 _o = r; r += 4u; _o; }), v);
-                        v = v + 36;
-                    }
-                ST(g_text.line_gap, (s8)pp_ld_u8(LD(g_text.bank) + 4 /*Bank.f4*/));
-                ST(g_text.char_gap, pp_ld_u8(LD(g_text.bank) + 8 /*Bank.f8*/));
-            }
-        ST(g_text.tex_fmt, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 4 : 3);
-        ST(g_text.tex_siz, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 0 : 1);
-    }
-}
-
+/* Sets the spacing byte (header byte 9) of the current font's metrics and returns the old one. */
 s8 pp_text_spacing_set(s8 value)
 {
-    {
-        s8 old;
-        pp_text_font_tables_refresh(0);
-        old = pp_ld_s8(LD(g_text.bank) + 9 /*Bank.f9*/);
-        pp_st_s8(LD(g_text.bank) + 9 /*Bank.f9*/, value);
-        return old;
-    }
+    NlFontMetrics *bank;
+    s8 old;
+
+    nat_text_font_tables_refresh();
+    bank = nat_font_bank(text.bank);
+    old = (s8)bank->hdr.monospace;
+    bank->hdr.monospace = (u8)value;
+    return old;
 }
 
 PPRet pp_thunk_text_spacing_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
+    NatFontAttach at;
+
+    nat_font_attach(&at);
     r.i = (u32)(s32)pp_text_spacing_set((s8)a[0].v.i);
+    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_text_spacing_set = { "text_spacing_set", 0x800B41C0u, "i", 'i', 8, pp_thunk_text_spacing_set, 'g' };

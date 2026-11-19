@@ -12,37 +12,38 @@
  * the s16 at 0x8014A108 at 3 or more, the node in slot +20 is hidden.
  *
  * ROM: 0x800AF690 (436 bytes)
+ * Native: the slot record is arr_80139320[slot] (CarSlotRec, six records) and the car game_car[slot]; the callback stored in the car is the ROM code address 0x80093B20 (a callback id until the callee is converted); a slot outside the six is a fault (NAT_AT).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
+#include "render/car_native.h"
 #include "rom_calls.h"
 
 void pp_car_slot_nodes_init(s16 arg0);
 
+/* The slot record is arr_80139320[slot] (root node id, three node handles, the hidden node) and the car is game_car[slot]. The callback stored
+ * in the car is the ROM code address 0x80093B20 (a callback id until the callee is converted). A slot outside the six is a fault (NAT_AT). */
 void pp_car_slot_nodes_init(s16 arg0)
 {
-    {
-        u32 temp_s1;
-        u32 temp_s2;
-        temp_s2 = (u32)(arg0 << 6) * 1u + 0x80139320u;
-        temp_s1 = 0x80152818u + (u32)arg0 * 952u;
-        pp_st_s32(temp_s1 + 628 * 1u, (s32)0x80093B20u);
-        pp_st_s16(temp_s1 + 614 * 1u, (s16)pp_ld_s32(temp_s2 + 0 * 1u));
-        pp_st_s16(temp_s1 + 616 * 1u, arg0);
-        scene_node_show((s32)pp_ld_s16(temp_s1 + 614 * 1u), 0, 15);
-        if (pp_ld_u8(0x8014A258u + (u32)(arg0 * 2056) * 1u) == 2)
-            {
-                pp_st_s32(temp_s2 + 8 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Cu), 15, -1, 270336, (s32)arg0, -1, 1));
-                pp_st_f32(temp_s1 + 888 * 1u, 0.25f);
-                pp_st_s32(temp_s2 + 12 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Eu), 15, -1, 270336, (s32)arg0, -1, 1));
-                pp_st_f32(temp_s1 + 892 * 1u, 0.5f);
-                pp_st_s32(temp_s2 + 4 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Au), 15, -1, 270336, (s32)arg0, -1, 1));
-                pp_st_f32(temp_s1 + 884 * 1u, 0.25f);
-            }
-        if ((LD(g_game_mode) == 6 || LD(g_game_mode) == 4) && LD(g_num_humans) >= 3)
-            {
-                scene_node_hide(pp_ld_s32(temp_s2 + 20 * 1u), 1, 15);
-            }
+    CarSlotRec *slot = &NAT_AT(arr_80139320, arg0);
+    CarData *car = &NAT_AT(game_car, arg0);
+    CarSlot *node = &car_slot_table(arg0)[14];     /* slot 14 of the car's 24-byte slot table at +272: callback +628, handle +614, index +616 */
+
+    node->cb = 0x80093B20u;
+    node->handle = (s16)slot->id_0[0];
+    node->index = arg0;
+    scene_node_show((s32)node->handle, 0, 15);
+    if (NAT_AT(cars, arg0).car_type == 2) {
+        slot->id_0[2] = scene_node_create_owned((s32)unk_8014296C, 15, -1, 270336, (s32)arg0, -1, 1);
+        car->scale_374[1] = 0.25f;
+        slot->id_0[3] = scene_node_create_owned((s32)unk_8014296E, 15, -1, 270336, (s32)arg0, -1, 1);
+        car->scale_374[2] = 0.5f;
+        slot->id_0[1] = scene_node_create_owned((s32)unk_8014296A, 15, -1, 270336, (s32)arg0, -1, 1);
+        car->scale_374[0] = 0.25f;
+    }
+    if ((game_mode == 6 || game_mode == 4) && num_humans >= 3) {
+        scene_node_hide(slot->w14, 1, 15);
     }
 }
 
