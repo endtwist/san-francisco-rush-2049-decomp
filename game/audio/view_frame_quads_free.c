@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_bounds.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "rom_calls.h"
@@ -26,7 +27,7 @@ void pp_view_frame_quads_free(void)
         arr_801145D4[5].unk_0 = 0;
     }
     for (i = 0; i < MX_COUNT(arr_80114628); i++) {
-        if ((s32)arr_80114628[i] != 0) {
+        if ((s32)NAT_AT(arr_80114628, i) != 0) {
             poly_record_free(arr_80114628[i]);
             arr_80114628[i] = 0;
         }

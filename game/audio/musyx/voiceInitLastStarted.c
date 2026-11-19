@@ -15,10 +15,14 @@ void pp_voiceInitLastStarted(void);
 void pp_voiceInitLastStarted(void)
 {
     s32 i;
-    for (i = 0; i < MX_COUNT(last_started_sets); i++)
+    for (i = 0; i < MX_COUNT(last_started_sets); i++) {
+        MX_CHECK(i, last_started_sets);
         last_started_sets[i] = 255;
-    for (i = 0; i < MX_COUNT(last_started); i++)
+    }
+    for (i = 0; i < MX_COUNT(last_started); i++) {
+        MX_CHECK(i, last_started);
         last_started[i].voice_index = 255;
+    }
 }
 
 PPRet pp_thunk_voiceInitLastStarted(const PPArg *a)

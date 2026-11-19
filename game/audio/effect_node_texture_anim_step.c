@@ -18,27 +18,12 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include <assert.h>
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef effect_node_free   /* rom_calls.h names the registry call below */
-#define effect_node_free(a0, a1) pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(a0), pp_ai(a1))
 
 void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode);
 
-/* The model record an effect node drives (EffectNode.link). The record table has no struct for it, so this is the N64 layout of the
- * members the function uses (offsets 14, 16, 80, 88, 90), as the interior shapes of native/ptr_placeholders.h: whether native
- * storage has the same members is not checked, and no session reaches the function. */
-typedef struct TexAnimModel {
-    u8 gap_0[14];
-    s16 id;        /* N64 +0xE: the scene node of the model */
-    s16 type;      /* N64 +0x10: row of object_models */
-    u8 gap_12[62];
-    s16 cur;       /* N64 +0x50: the frame shown now */
-    u8 gap_82[6];
-    s16 base;      /* N64 +0x58: first frame of the animation */
-    s16 count;     /* N64 +0x5A: number of frames */
-} TexAnimModel;
-
+/* The model record the node drives is a heap record behind the untyped link: it is made at its N64 address (TexAnimModel, spec). */
 void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
 {
     TexAnimModel *m;
@@ -48,7 +33,7 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
     if (mode != 0) {
         if (walk_disable != 0)
             return;
-        m = (TexAnimModel *)obj->link;
+        m = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(obj->link));
         obj->value -= tick_dt;
         if (obj->value > 0.0f)
             return;
@@ -56,8 +41,7 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
         obj->value = 0.0625f;
         if (obj->count >= m->count) {
             const ObjectModel *kind;
-            assert(m->type >= 0 && m->type < (s32)(sizeof object_models / sizeof object_models[0]));
-            kind = &object_models[m->type];
+            kind = &NAT_AT(object_models, m->type);
             if (kind->flags & 4096) {
                 effect_node_free(nat_map_n64(obj), 1);
                 return;
@@ -72,10 +56,8 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
         f = (s16)(m->base + obj->count);
         if (f != m->cur) {
             id = m->id;
-            assert(f >= 0 && f < (s32)(sizeof texframes / sizeof texframes[0]));
-            assert(id >= 0 && id < (s32)(sizeof models / sizeof models[0]));
-            tex = texframes[f].tex_id_0;
-            models[id].id = tex;
+            tex = NAT_AT(texframes, f).tex_id_0;
+            NAT_AT(models, id).id = tex;
             m->cur = f;
         }
         return;

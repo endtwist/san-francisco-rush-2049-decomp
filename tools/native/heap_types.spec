@@ -250,3 +250,11 @@ struct RoadBranch 16
   num  10 u16
   pts  12 ptr RoadPoint
 ptrfield road_graph_t 4 RoadBranch
+#   the model record an effect node drives (EffectNode.link; effect_node_texture_anim_step): the record table has no struct for it, only the
+#   members that function uses are declared (the scene node, the object kind row, the frame shown, the first frame and the frame count)
+struct TexAnimModel 96
+  id    14 s16
+  type  16 s16
+  cur   80 s16
+  base  88 s16
+  count 90 s16

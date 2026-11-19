@@ -21,4 +21,18 @@
  * as the game reads a u32). It disappears with the callee's own conversion (the callee then takes the local). */
 #define NAT_FRAME_SLOT(size, off) nat_cell((((pp_sp) - (u32)(size)) & ~7u) + (u32)(off))
 
+/* A halfword store into a word of the state or of the caller's emulated frame (the thunk of a converted function that takes the
+ * address of a u16 result). `n64` is halfword aligned; the word is the game's u32 (big-endian: the even halfword is the high half). */
+static inline void nat_store_u16(u32 n64, u16 v)
+{
+    u32 base = n64 & ~3u;
+    int stack = (n64 & 0x1FFFFFFFu) >= 0x800000u;
+    u32 word = stack ? *nat_cell(base) : nat_peek_u32(base);
+    word = (n64 & 2u) ? ((word & 0xFFFF0000u) | v) : ((word & 0xFFFFu) | ((u32)v << 16));
+    if (stack)
+        *nat_cell(base) = word;
+    else
+        nat_poke_u32(base, word);
+}
+
 #endif

@@ -13,7 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include <assert.h>
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_gate_table_load(void);
@@ -21,7 +21,7 @@ void pp_gate_table_load(void);
 /* The 20 s16 cells of a section (+34 .. +73): the model has them as Checkpoint members up to +55 and as checkpoint_cells_tail after. */
 static void checkpoint_cells_clear(s32 i)
 {
-    Checkpoint *c = &checkpoints[i];
+    Checkpoint *c = &NAT_AT(checkpoints, i);
     s32 j;
     c->node = 0;
     c->first_point_24_ = 0;
@@ -43,7 +43,6 @@ void pp_gate_table_load(void)
     cp_hdr.loop_checkpoint = cp_hdr.arming_checkpoint;
     cp_hdr.finish_checkpoint = cp_hdr.loop_checkpoint;
     cp_hdr.unk_0 = 90;
-    assert(cp_hdr.count <= (s32)(sizeof checkpoints / sizeof checkpoints[0]));
     for (i = 0; i < cp_hdr.count; i++) {
         if (cp_hdr.finish_checkpoint < 0 && (checkpoints[i].flags & 1))
             cp_hdr.finish_checkpoint = i;

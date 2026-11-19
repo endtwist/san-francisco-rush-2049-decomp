@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_bounds.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
@@ -22,7 +23,7 @@ SndCmdSlot *pp_snd_cmd_alloc(void)
 {
     s32 i;
     for (i = 0; i < MX_COUNT(arr_80142DD8); i++) {
-        if (arr_80142DD8[i].used == 0) {
+        if (NAT_AT(arr_80142DD8, i).used == 0) {
             arr_80142DD8[i].used = 1;
             arr_80142DD8[i].id = -1;
             return &arr_80142DD8[i];

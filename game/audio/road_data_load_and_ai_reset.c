@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_bounds.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "rom_calls.h"
@@ -21,9 +22,9 @@ void pp_road_data_load_and_ai_reset(void)
     s16 i;
     road_data_load();
     for (i = 0; i < MX_COUNT(ai_steer); i++) {
-        ai_steer[i] = 0.0f;
-        ai_brake[i] = 0.0f;
-        ai_gas[i] = 0.0f;
+        NAT_AT(ai_steer, i) = 0.0f;
+        NAT_AT(ai_brake, i) = 0.0f;
+        NAT_AT(ai_gas, i) = 0.0f;
     }
     unk_80154188.unk_8 = race_clock;
     unk_80154182 = -1;

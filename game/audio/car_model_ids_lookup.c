@@ -14,7 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "nat_frame.h"
-#include <assert.h>
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
@@ -25,13 +25,11 @@ void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
 {
     s32 j;
     s32 k;
-    assert(car >= 0 && car < (s32)(sizeof arr_80110D3C / sizeof arr_80110D3C[0]));
-    assert(slot >= 0 && slot * 3 + 2 < (s32)(sizeof texframes / sizeof texframes[0]));
     k = slot * 3;
     for (j = 0; j < 3; ++j, ++k) {
         pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(NAT_FRAME_BUF()), pp_ai(nat_map_n64(&unk_80123364[84])),
-                  pp_ai(arr_80110D3C[car]), pp_ai(arr_8011B42C[j]));
-        texframes[k].tex_id_0 = (u16)res_record_find_by_name(NAT_FRAME_BUF(), (s8)(s32)model, (s8)(s32)model, 1);
+                  pp_ai(NAT_AT(arr_80110D3C, car)), pp_ai(arr_8011B42C[j]));
+        NAT_AT(texframes, k).tex_id_0 = (u16)res_record_find_by_name(NAT_FRAME_BUF(), (s8)(s32)model, (s8)(s32)model, 1);
     }
 }
 

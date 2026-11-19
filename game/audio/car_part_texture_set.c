@@ -17,7 +17,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "nat_frame.h"
-#include <assert.h>
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
@@ -45,8 +45,7 @@ void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
         mask = 8;
         break;
     }
-    assert(car * 13 + part >= 0 && car * 13 + part < (s32)(sizeof car_part_slots / sizeof car_part_slots[0]));
-    slot = &car_part_slots[car * 13 + part];
+    slot = &NAT_AT(car_part_slots, car * 13 + part);
     if (tex == -1) {
         scene_node_hide(slot->node, 0, (s32)mask);
     } else {

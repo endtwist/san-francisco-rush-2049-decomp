@@ -22393,6 +22393,11 @@ member	RoadPoint	z	0x4	2	2	1	2	be	s16			heap_types.spec	20
 member	RoadBranch	type	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	RoadBranch	num	0xA	2	2	1	2	be	u16			heap_types.spec	20
 member	RoadBranch	pts	0xC	8	4	1	4	be	ptr	RoadPoint		heap_types.spec	20
+member	TexAnimModel	id	0xE	0	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimModel	type	0x10	2	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimModel	cur	0x50	4	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimModel	base	0x58	6	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimModel	count	0x5A	8	2	1	2	be	s16			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

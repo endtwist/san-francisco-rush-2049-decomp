@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_ui_box_release(arr_80116DE4_t *box);
@@ -20,7 +21,7 @@ void pp_ui_box_release(arr_80116DE4_t *box);
 /* The five blit handles of a box record (words at +12 to +28; the model holds the first as part_vj_part and the rest as raw_10). */
 static u32 *ui_box_handle(arr_80116DE4_t *box, s32 i)
 {
-    return i == 0 ? &box->part_vj_part : &box->raw_10[i - 1];
+    return i == 0 ? &box->part_vj_part : &NAT_AT(box->raw_10, i - 1);
 }
 
 void pp_ui_box_release(arr_80116DE4_t *box)
