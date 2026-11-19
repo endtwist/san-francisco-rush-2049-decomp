@@ -405,6 +405,16 @@ def analyze():
             if r['kind'] in ('ref', 'arg') and r['cls'] in ('abs', 'indexed', 'ptr', 'ptrglob'):
                 callee = r['hint'] if r['kind'] == 'ref' else r['hint']
                 callee = callee or r['written']
+                if r['kind'] == 'ref' and callee in ('pp_call_i', 'pp_call_v', 'pp_call_f'):
+                    # the scan reports a call through a rom_<name> / registry wrapper twice: an `arg` row whose hint is the callee
+                    # (rom:0xADDR, judged below with that callee's own verdict) and this `ref` row named after the registry call.
+                    # Every such `ref` row (1651 of 1651) has the `arg` row at the same line and address: the target is a literal
+                    # address, not a computed one, so there is no dispatch to judge here.
+                    if any(q['kind'] == 'arg' and q['addr'] == r['addr'] and q['line'] == r['line'] and q['file'] == r['file'] and q['hint'].startswith('rom:') for q in rows):
+                        continue
+                elif r['kind'] == 'ref' and callee == 'indirect':
+                    # an address passed to a call through a computed target: judged by that site's static target set (dispatch_sites.tsv)
+                    callee = 'dispatch@%s:%s' % (r['file'], r['line'].split(':')[0])
                 local.setdefault(a, []).append((r['kind'], callee, r['addr']))
         for s in audit_reasons(u['name']):
             why.setdefault('design' if not s.startswith('audit ' + '$') and 'no native replacement' not in s else 'audit', ('design: ' + s) if 'no native replacement' not in s else s)
@@ -425,6 +435,8 @@ def analyze():
 
     def callee_class(a, callee):
         """-> (class, key, unit address or None); class: internal | host | rom | unit"""
+        if callee.startswith('dispatch@'):
+            return 'dispatch', callee[9:], None
         nm = callee[2:] if callee.startswith('c:') else callee
         if nm and (nm in fnames[a] or ('pp_' + nm) in fnames[a] or (nm.startswith('pp_') and nm[3:] in fnames[a])):
             return 'internal', nm, None
@@ -442,6 +454,32 @@ def analyze():
             return 'rom', '0x%08X' % v, v
         return 'unit', U[v]['name'], v
 
+    # static target sets of the computed call sites: tools/native/dispatch_sites.tsv (dispatch_sites.py): file:line -> target addresses
+    dsites = {}
+    dpath2 = os.path.join(HERE, 'dispatch_sites.tsv')
+    if os.path.exists(dpath2):
+        for r in read_tsv(dpath2):
+            if r['form'] == 'computed':
+                dsites.setdefault(r['site'], set()).update(int(t, 16) for t in r['static_targets'].split(',') if t.strip())
+
+    def blocked_targets(site):
+        """names of the static targets of a computed call that cannot take / give native pointers yet; a site without a recorded
+        target set is `<no static target set>`"""
+        tg = dsites.get(site)
+        if not tg:
+            return ['<no static target set>']
+        bad = []
+        for t in sorted(tg):
+            if t in U:
+                if status[t] in ('native', 'memfree', 'platform') or (t in conv and conv[t]):
+                    continue
+                bad.append(U[t]['name'])
+            else:
+                row = iface.get('0x%08X' % t)
+                if not (row and row['disposition'] in NONBLOCK):
+                    bad.append('0x%08X' % t)
+        return bad
+
     def dispatch_ok(a):
         tg = ind_edges.get(a, set())
         return bool(tg) and all(status.get(t) in ('native', 'memfree', 'platform') or (t in conv and conv[t]) for t in tg)
@@ -457,6 +495,11 @@ def analyze():
             for kind_, callee, addr in local.get(a, []):
                 cls, key, v = callee_class(a, callee)
                 if cls in ('internal', 'helper'):
+                    continue
+                if cls == 'dispatch':
+                    bad = blocked_targets(key)
+                    if bad:
+                        reasons[a].setdefault('escape', 'address %s passed to a computed call at %s whose targets are blocked: %s' % (addr, key, ', '.join(bad)))
                     continue
                 if cls in ('host', 'rom'):
                     row = iface.get(key)

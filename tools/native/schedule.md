@@ -7,31 +7,31 @@
 ## Waves
 | wave | functions | convertible | blocked |
 |---:|---:|---:|---:|
-| 0 | 505 | 277 | 228 |
-| 1 | 164 | 69 | 95 |
-| 2 | 154 | 53 | 101 |
-| 3 | 90 | 17 | 73 |
+| 0 | 505 | 288 | 217 |
+| 1 | 164 | 72 | 92 |
+| 2 | 154 | 60 | 94 |
+| 3 | 90 | 22 | 68 |
 | 4 | 45 | 9 | 36 |
-| 5 | 25 | 2 | 23 |
-| 6 | 12 | 0 | 12 |
+| 5 | 25 | 4 | 21 |
+| 6 | 12 | 1 | 11 |
 | 7 | 7 | 0 | 7 |
-| 8 | 4 | 0 | 4 |
+| 8 | 4 | 1 | 3 |
 | 9 | 3 | 1 | 2 |
-| total | 1009 | 428 | 581 |
+| total | 1009 | 458 | 551 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- escape: 431 units (280 with it as the first reason)
+- escape: 386 units (250 with it as the first reason)
 - pointer: 263 units (256 with it as the first reason)
 - opaque: 51 units (40 with it as the first reason)
 - design: 6 units (1 with it as the first reason)
 - access: 5 units (4 with it as the first reason)
 
 Blocked units by the set of reasons they have (what clearing one reason alone would free):
-- escape only: 280 units
-- pointer only: 129 units
-- escape+pointer only: 115 units
-- escape+opaque only: 22 units
-- opaque only: 9 units
+- escape only: 250 units
+- pointer only: 141 units
+- escape+pointer only: 103 units
+- escape+opaque only: 19 units
+- opaque only: 12 units
 - escape+opaque+pointer only: 8 units
 - opaque+pointer only: 8 units
 - access+escape only: 2 units
@@ -39,31 +39,31 @@ Blocked units by the set of reasons they have (what clearing one reason alone wo
 - access only: 1 units
 
 Top reasons in detail:
-- 83 x escape: address 0xADDR passed to pp_call_i (disposition dispatch)
 - 51 x opaque: non-linear address expression at SITE
 - 41 x pointer: pointer loaded from 0xADDR has no typed target
 - 22 x escape: address 0 passed to UpdateBlit, which is not convertible
-- 21 x escape: address 0xADDR passed to pp_call_v (disposition dispatch)
+- 16 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
+- 16 x escape: address 0xADDR passed to list_remove, which is not convertible
 - 15 x pointer: pointer variable arg0 has no record type (unknown)
-- 14 x escape: address 0xADDR passed to list_remove, which is not convertible
 - 14 x escape: address 0 passed to pak_note_mark_dirty, which is not convertible
-- 13 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
 - 12 x pointer: pointer variable command has no record type (hint:MacroCommand)
-- 9 x escape: address 0xADDR passed to mat3_copy, which is not convertible
+- 11 x escape: address 0 passed to text_width, which is not convertible
+- 11 x escape: address 0xADDR passed to mat3_copy, which is not convertible
 - 9 x escape: address 0 passed to synth_input_select, which is not convertible
 - 9 x escape: address 0 passed to synth_input_eval, which is not convertible
 - 8 x pointer: pointer field players.handle has no typed target
 - 8 x pointer: pointer variable temp_v0 has no record type (unknown)
 - 8 x pointer: pointer variable command has no record type (unknown)
 - 7 x pointer: pointer variable s has no record type (unknown)
+- 7 x escape: address 0 passed to heap_free, which is not convertible
 - 7 x pointer: pointer variable handle has no record type (unknown)
+- 7 x escape: address 0 passed to snd_handle_lookup, which is not convertible
 - 6 x pointer: pointer variable heap has no record type (unknown)
-- 6 x escape: address 0 passed to text_width, which is not convertible
+- 6 x escape: address 0xADDR passed to ROM-only function 0xADDR (disposition convert)
 - 6 x escape: address 0 passed to profile_stats_commit, which is not convertible
 - 6 x pointer: pointer variable object has no record type (unknown)
 - 5 x pointer: pointer field routes.points has no typed target
 - 5 x escape: address 0 passed to mat3_copy, which is not convertible
-- 5 x access: literal address 0xADDR (state macro) has no member
 
 ## Largest SCCs (units to convert)
 
