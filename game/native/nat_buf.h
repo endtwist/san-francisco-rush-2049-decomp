@@ -140,6 +140,18 @@ static inline u32 nat_local_addr(void *p, u32 size)
     return n64;
 }
 
+/* A local array of a converted function that the original kept in its emulated frame (PP_FRAME(_fp, frame_size); the array at _fp + off) and
+ * passes to a callee that still takes an N64 address. The local gets the address the original's frame slot had (the harness's stack pointer
+ * at entry, so the arguments of the replayed callee calls are the recorded ones), and the callee's recorded writes into that frame land in it
+ * (nat_patch_words on a foreign byte run). Thunk-side glue: it goes with the callees' direct calls at the switch. */
+static inline u32 nat_frame_local(void *p, u32 size, u32 frame_size, u32 off)
+{
+    u32 n64 = ((pp_sp - frame_size) & ~7u) + off;
+
+    nat_foreign_add(n64, size, p, size, 0, 0, "frame local");
+    return n64;
+}
+
 static inline void nat_local_release(void *p)
 {
     nat_foreign_remove(p);

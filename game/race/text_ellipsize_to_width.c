@@ -9,91 +9,98 @@
  * the byte at 0x80149B70 is an extra pixel margin.
  *
  * ROM: 0x800BE7BC (484 bytes)
+ * Native: dst and src are `u8 *` into windows of the bytes at their N64 addresses (native/nat_buf.h, mapped for the registry calls); the 24-byte frame buffer is a
+ * local array (nat_frame_local gives it its frame address for the callees that still take N64 addresses). The ellipsis is the string in arr_80121DDC (a model
+ * member typed f32; its bytes are the string).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
-void pp_text_ellipsize_to_width(u32 dst, u32 src, s16 maxWidth);
+void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 
-
-
-void pp_text_ellipsize_to_width(u32 dst, u32 src, s16 maxWidth)
+void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth)
 {
-    PP_FRAME(_fp, 24);
-    {
-        s32 width;
-        s32 wide;
-        s32 len;
-        s32 room;
-        u32 p;
-        s32 n;
-        s32 q0;
-        s32 q1;
-        s32 q2;
-        s32 q3;
-        width = text_width(src, (s16)-1);
-        if (maxWidth >= width)
-            {
-                text_strcpy(dst, src);
-                return;
-            }
-        wide = pp_ld_u8(dst) == 255;
-        text_strcpy(dst, src);
-        len = text_char_count(dst);
-        if (len < 2)
-            {
-                return;
-            }
-        len = len - 2;
-        if (wide)
-            {
-                pp_st_u8(_fp + 0 + 0 * 1u, 255);
-                text_strcat(_fp + 0, 0x80121DE8u);
-                p = dst + (u32)(len * 2) * 1u;
-                pp_st_u8(_fp + 0 + 7 * 1u, pp_ld_u8(p + 1 * 1u));
-                pp_st_u8(_fp + 0 + 8 * 1u, pp_ld_u8(p + 2 * 1u));
-                pp_st_u8(_fp + 0 + 9 * 1u, pp_ld_u8(p + 3 * 1u));
-                pp_st_u8(_fp + 0 + 10 * 1u, pp_ld_u8(p + 4 * 1u));
-                pp_st_u8(_fp + 0 + 11 * 1u, 0);
-                pp_st_u8(_fp + 0 + 12 * 1u, 0);
-                pp_st_u8(p + 1 * 1u, 0);
-                pp_st_u8(p + 2 * 1u, 0);
-            }
-        else
-            {
-                text_strcpy(_fp + 0, 0x80121DE8u);
-                p = dst + (u32)len * 1u;
-                text_strcat(_fp + 0, p);
-                pp_st_u8(p, 0);
-            }
-        room = maxWidth - text_width(_fp + 0, (s16)-1);
-        n = len * 0 - 1;
-        while (room - pp_ld_s8(0x80149B70u) < width)
-            {
-                len--;
-                if (wide)
-                    {
-                        pp_st_u8(dst + (u32)(len * 2 + 1) * 1u, 0);
-                        pp_st_u8(dst + (u32)(len * 2 + 2) * 1u, 0);
-                    }
-                else
-                    {
-                        pp_st_u8(dst + (u32)len * 1u, 0);
-                    }
-                if (len == 0)
-                    {
-                        break;
-                    }
-                width = text_width(dst, (s16)n);
-            }
-        text_strcat(dst, _fp + 0);
+    u8 buf[24];
+    u32 buf_addr;
+    s32 width;
+    s32 wide;
+    s32 len;
+    s32 room;
+    u8 *p;
+    u32 ellipsis = nat_map_n64(&arr_80121DDC[3]);
+
+    memset(buf, 0, sizeof buf);
+    buf_addr = nat_frame_local(buf, sizeof buf, 24, 0);
+    width = text_width(nat_map_n64(src), -1);
+    if (maxWidth >= width) {
+        text_strcpy(nat_map_n64(dst), nat_map_n64(src));
+        nat_local_release(buf);
+        return;
     }
+    wide = dst[0] == 255;
+    text_strcpy(nat_map_n64(dst), nat_map_n64(src));
+    len = text_char_count(nat_map_n64(dst));
+    if (len < 2) {
+        nat_local_release(buf);
+        return;
+    }
+    len = len - 2;
+    if (wide) {
+        buf[0] = 255;
+        text_strcat(buf_addr, ellipsis);
+        p = dst + (u32)(len * 2);
+        buf[7] = p[1];
+        buf[8] = p[2];
+        buf[9] = p[3];
+        buf[10] = p[4];
+        buf[11] = 0;
+        buf[12] = 0;
+        p[1] = 0;
+        p[2] = 0;
+    } else {
+        text_strcpy(buf_addr, ellipsis);
+        p = dst + (u32)len;
+        text_strcat(buf_addr, nat_map_n64(p));
+        *p = 0;
+    }
+    room = maxWidth - text_width(buf_addr, -1);
+    while (room - (s8)text.char_gap < width) {
+        len--;
+        if (wide) {
+            dst[len * 2 + 1] = 0;
+            dst[len * 2 + 2] = 0;
+        } else {
+            dst[len] = 0;
+        }
+        if (len == 0) {
+            break;
+        }
+        width = text_width(nat_map_n64(dst), -1);
+    }
+    text_strcat(nat_map_n64(dst), buf_addr);
+    nat_local_release(buf);
 }
 
 PPRet pp_thunk_text_ellipsize_to_width(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_ellipsize_to_width(a[0].v.i, a[1].v.i, (s16)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatWin2 x;
+    u8 *d, *s;
+
+    nat_win2_open(&x, a[0].v.i, NAT_WIN, a[1].v.i, NAT_WIN, &d, &s);
+    nat_win_map(&x.w[0]);
+    if (!x.shared) {
+        nat_win_map(&x.w[1]);
+    }
+    pp_text_ellipsize_to_width(d, s, (s16)a[2].v.i);
+    if (!x.shared) {
+        nat_win_unmap(&x.w[1]);
+    }
+    nat_win_unmap(&x.w[0]);
+    nat_win2_close(&x);
     return r;
 }
 const PPPortInfo pp_info_text_ellipsize_to_width = { "text_ellipsize_to_width", 0x800BE7BCu, "iii", 'v', 32, pp_thunk_text_ellipsize_to_width, 'g' };

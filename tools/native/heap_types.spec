@@ -1693,3 +1693,17 @@ field heap_800992AC_384 0x4 u32 link_prev
 #   the screen record of the projection helper (title_pos_calc): the second inverse scale at +0x20 is a float (the generated member is a u32)
 extend arr_8017A510
   invy 32 f32
+# ---- lane U4-pointers-frontend-save (round 2)
+# The HUD anchor tables of the blit callbacks (game/hud/hud_player_name_anim.c, hud_rumble_insert_prompt.c, AnimateShifter.c): the position of an element of player `i`
+# when `n` players race is at base + n * 32 + i * 8 (flat entry n * 4 + i, as for speedo_pos). hud_name_pos: x and y words of the name / rumble prompt anchors
+# (0x80115F88; the code reads base 0x80115FA8 and subtracts 32); hud_shifter_pos: the x word and the y halfword (+6) of the gear letter anchors (0x80115BC8).
+struct HudNameSlot 8
+  x 0 s32
+  y 4 s32
+root hud_name_pos 0x80115F88 HudNameSlot 20
+struct HudShifterSlot 8
+  x 0 s32
+  y 6 s16
+root hud_shifter_pos 0x80115BC8 HudShifterSlot 20
+# the box handle of the INSERT RUMBLE PAK prompt of each player (hud_rumble_insert_prompt): four words from 0x80154350
+global rumble_box 0x80154350 s32 4

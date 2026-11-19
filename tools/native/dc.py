@@ -360,6 +360,11 @@ class Build:
             objs.append((objs_override or {}).get(s) or self.obj(s))
         for s in a.extra:
             objs.append(self.obj(os.path.abspath(s)))
+        for t in self.targets:                      # callees declared `dc-direct:` in the header of a target
+            for f in DIRECT_FILES.get(t.addr, []):
+                fp = os.path.join(self.tree, f)
+                if os.path.exists(fp) and os.path.realpath(fp) not in set(os.path.realpath(x) for x in srcs):
+                    objs.append(self.obj(fp))
         have = set(srcs) | set(os.path.abspath(x) for x in a.extra)
         for t in self.targets:
             if t.adapter and t.adapter not in srcs:
@@ -381,6 +386,7 @@ class Build:
                     if f and f not in have:
                         have.add(f)
                         objs.append(self.obj(f))
+        if os.environ.get('DC_DEBUG_OBJS'): print('OBJS', [os.path.basename(o)[-40:] for o in objs])
         lib = a.lib if a.lib not in (None, True) else None
         if a.lib is True or a.lib is None:
             cand = [os.environ.get('DC_LIB'), os.path.join(os.environ.get('GC_BUILD_DIR', ''), 'ported/libgamecore_ported.a')]
@@ -479,14 +485,21 @@ def perturb(a, t, tree):
         return
     if not files:
         die('%s: no recorded calls to vary' % t.name, 1)
+    dts = []                      # callees the converted code calls directly: the reference runs their ports for real
+    hd = HDR.get(t.addr, [])
+    if '--direct' in hd:
+        for x in hd[hd.index('--direct') + 1].split(','):
+            try:
+                dts.append(ridx.target(int(x, 16)))
+            except NoSource as e:
+                print('PERT  %-34s 0x%08X  direct callee 0x%s has no reference port: %s' % (t.name, t.addr, x, e))
     itg = []                    # callees the native code calls directly (dc-inline): the reference runs them for real, so it links them
-    fl = HDR.get(t.addr, [])
-    for i, x in enumerate(fl):
-        if x == '--inline' and i + 1 < len(fl):
-            itg += [ridx.target(int(h, 16)) for h in fl[i + 1].split(',')]
-    b = Build(ra, rt, [rtgt] + itg)
+    for i, x in enumerate(hd):
+        if x == '--inline' and i + 1 < len(hd):
+            itg += [ridx.target(int(h, 16)) for h in hd[i + 1].split(',')]
+    b = Build(ra, rt, [rtgt] + itg + dts)
     srcs = [rtgt.src]
-    for x in itg:
+    for x in itg + dts:
         for y in (x.src if isinstance(x.src, (list, tuple)) else [x.src]):
             if y and y not in srcs:
                 srcs.append(y)
@@ -525,12 +538,15 @@ def own_srcs(tree, addr):
     return _OWN[tree].get(addr, [])
 
 
-def hdr_flags(srcs):
+DIRECT_FILES = {}     # target ROM address -> tree-relative sources of the callees its header declares with `dc-direct:`
+
+
+def hdr_flags(srcs, addr=None):
     """`dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` in the header of a converted file (the ROM constants it compiled in:
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
-    a pair of words has to hit exactly), and `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
-    recorded calls are not expected; link the file with --extra): -> harness flags"""
-    keep, const, vary, inl = [], [], [], []
+    a pair of words has to hit exactly), `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
+    recorded calls are not expected; link the file with --extra) and `dc-direct: ADDR=file.c,...` (the same, with the file named): -> harness flags"""
+    keep, const, vary, direct, inl = [], [], [], [], []
     for sp in srcs:
         try:
             head = open(sp, errors='replace').read(6000)
@@ -544,7 +560,19 @@ def hdr_flags(srcs):
             inl += [x.strip().replace('0x', '') for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-vary:\s*([0-9A-Fa-f=,; ]+)', head):
             vary.append(m.group(1).strip().replace(' ', ''))
-    return (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--inline', ','.join(inl)] if inl else [])
+        # `dc-direct: 0xADDR=dir/file.c, ...`: callees the native code calls directly (they are converted, with their own diffcheck;
+        # the recorded call of such a callee is not looked for in the call log, and the callee's file is linked in)
+        for m in re.finditer(r'dc-direct:\s*([^\n*]+)', head):
+            for x in m.group(1).split(','):
+                x = x.strip()
+                if '=' in x:
+                    a_, f_ = x.split('=', 1)
+                    if a_.strip().lower().replace('0x', '') not in direct:
+                        direct.append(a_.strip().lower().replace('0x', ''))
+                    if addr is not None:
+                        if f_.strip() not in DIRECT_FILES.setdefault(addr, []):
+                            DIRECT_FILES[addr].append(f_.strip())
+    return (['--inline', ','.join(inl)] if inl else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):
@@ -842,7 +870,7 @@ def main():
     if a.src and len(targets) != 1:
         die('--src applies to one function')
     for t in targets:
-        HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src])
+        HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src], t.addr)
     if a.perturb:
         for t in targets:
             perturb(a, t, tree)

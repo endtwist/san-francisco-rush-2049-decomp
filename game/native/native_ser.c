@@ -599,6 +599,13 @@ static void patch_byte(u32 pa, u8 val)
 {
     Home h;
     if (g_snap && pa < RDRAM_MAX) g_snap[pa] = val;
+    {   /* a foreign byte run (a window or a frame local of a converted function) holds the byte: the callee's effect lands in it */
+        const NatForeign *f = foreign_find_n64(pa);
+        if (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) {
+            ((u8 *)f->host)[pa - PHYS(f->n64)] = val;
+            return;
+        }
+    }
     if (!find_home(pa, &h)) return;
     u32 j = pa - h.start;
     if (h.kind == NAT_BYTES) { h.host[j] = val; return; }
@@ -655,6 +662,7 @@ void nat_patch_words(const u32 *phys, const u32 *val, int n)
             u32 pa = PHYS(phys[i]);
             if (g_scr && pa + 4 <= RDRAM_MAX + 0x40000u) pb32(g_scr + (pa - RDRAM_MAX), val[i]);
             for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == pa) g_cell[k].v = val[i];
+            if (foreign_find_n64(pa)) for (int b = 0; b < 4; b++) patch_byte(pa + (u32)b, (u8)(val[i] >> (24 - 8 * b)));   /* a local of a converted function at the frame's address */
             continue;
         }
         for (int b = 0; b < 4; b++) patch_byte(phys[i] + (u32)b, (u8)(val[i] >> (24 - 8 * b)));

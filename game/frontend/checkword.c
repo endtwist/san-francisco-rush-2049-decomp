@@ -6,66 +6,81 @@
  * Returns nonzero on a match.
  *
  * ROM: 0x800F0674 (472 bytes)
+ * Native: the word and the string are `u8 *` into windows of the bytes at their N64 addresses (native/nat_buf.h; the thunk maps them, so the match start the function leaves in
+ * unk_80156948 exits as the address it has in the string); the three static locals are the members unk_80156940 (the word's address), unk_80156948 (the match start, a pointer
+ * into the string) and unk_80156950 (the skip counter). The recursion passes the word it was called with instead of reading its address back.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
 
-s32 pp_checkword(u32 op, u32 wp);
+s32 pp_checkword(const u8 *op, u8 *wp);
 
-/* NOTE: static local checkword.cnt at 0x80156950 (data/linkaddrs.txt, verified in retail code) */
+/* NOTE: static local checkword.cnt at 0x80156950 (data/linkaddrs.txt, verified in retail code): unk_80156950 */
+/* NOTE: static local checkword.sp at 0x80156948 (data/linkaddrs.txt, verified in retail code): unk_80156948 */
+/* NOTE: static local checkword.op1 at 0x80156940 (data/linkaddrs.txt, verified in retail code): unk_80156940 */
 
-/* NOTE: static local checkword.sp at 0x80156948 (data/linkaddrs.txt, verified in retail code) */
-
-/* NOTE: static local checkword.op1 at 0x80156940 (data/linkaddrs.txt, verified in retail code) */
-
-s32 pp_checkword(u32 op, u32 wp)
+s32 pp_checkword(const u8 *op, u8 *wp)
 {
-    {
-        pp_st_u32(0x80156940u, op);
-        while (1)
-            {
-                if (!pp_ld_u8(wp))
-                    return 0;
-                if (pp_ld_u8(wp) == pp_ld_u8(op))
-                    break;
-                wp++;
-            }
-        pp_st_u32(0x80156948u, wp);
-        while (pp_ld_u8(wp) == pp_ld_u8(op))
-            wp++;
-        while (pp_ld_u8(op) && pp_ld_u8(op + 0 * 1u) == pp_ld_u8(op + 1 * 1u))
-            op++;
-        while (1)
-            {
-                while (pp_ld_u8(++op) == 32)
-                    ;
-                if (!pp_ld_u8(op))
-                    break;
-                for (pp_st_s16(0x80156950u, 0); 1; wp++, ({ u32 _t1 = 0x80156950u; s16 _o = pp_ld_s16(_t1); s16 _n = (s16)(_o - 1); pp_st_s16(_t1, _n); _o; }))
-                    {
-                        while (!((pp_ld_u8(wp) >= 65 && pp_ld_u8(wp) <= 90) || (pp_ld_u8(wp) >= 48 && pp_ld_u8(wp) <= 57)))
-                            wp++;
-                        if (pp_ld_u8(wp) == pp_ld_u8(op))
-                            break;
-                        if (!pp_ld_u8(wp) || !pp_ld_s16(0x80156950u))
-                            return pp_checkword(pp_ld_u32(0x80156940u), pp_ld_u32(0x80156948u) + 1 * 1u);
-                    }
-                do
-                    {
-                        wp++;
-                    }
-                while (pp_ld_u8(wp) == pp_ld_u8(op) && pp_ld_u8(op + 0 * 1u) != pp_ld_u8(op + 1 * 1u));
-            }
-        while (pp_ld_u32(0x80156948u) < wp)
-            pp_st_u8(({ u32 _t2 = 0x80156948u; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 1; pp_st_u32(_t2, _n); _o; }), 33);
-        pp_checkword(pp_ld_u32(0x80156940u), wp);
-        return 1;
+    const u8 *op0 = op;
+
+    unk_80156940 = nat_map_n64(op);
+    while (1) {
+        if (!*wp)
+            return 0;
+        if (*wp == *op)
+            break;
+        wp++;
     }
+    unk_80156948 = wp;
+    while (*wp == *op)
+        wp++;
+    while (*op && op[0] == op[1])
+        op++;
+    while (1) {
+        while (*++op == 32)
+            ;
+        if (!*op)
+            break;
+        for (unk_80156950 = 0; 1; wp++, unk_80156950--) {
+            while (!((*wp >= 65 && *wp <= 90) || (*wp >= 48 && *wp <= 57)))
+                wp++;
+            if (*wp == *op)
+                break;
+            if (!*wp || !unk_80156950)
+                return pp_checkword(op0, unk_80156948 + 1);
+        }
+        do {
+            wp++;
+        } while (*wp == *op && op[0] != op[1]);
+    }
+    while (unk_80156948 < wp)
+        *unk_80156948++ = 33;
+    pp_checkword(op0, wp);
+    return 1;
 }
 
 PPRet pp_thunk_checkword(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_checkword(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatWin2 x;
+    u8 *o, *w;
+    u32 sp_addr;
+
+    nat_win2_open(&x, a[0].v.i, NAT_WIN, a[1].v.i, NAT_WIN, &o, &w);
+    nat_win_map(&x.w[0]);
+    if (!x.shared) {
+        nat_win_map(&x.w[1]);
+    }
+    r.i = (u32)pp_checkword(o, w);
+    sp_addr = nat_map_n64(unk_80156948);        /* the match start leaves the call as an address */
+    if (!x.shared) {
+        nat_win_unmap(&x.w[1]);
+    }
+    nat_win_unmap(&x.w[0]);
+    nat_win2_close(&x);
+    unk_80156948 = (u8 *)nat_map_host(sp_addr);
     return r;
 }
 const PPPortInfo pp_info_checkword = { "checkword", 0x800F0674u, "ii", 'i', 32, pp_thunk_checkword, 'g' };

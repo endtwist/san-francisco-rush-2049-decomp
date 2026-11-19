@@ -6,59 +6,66 @@
  * quarter right, the selected one (0x80117354) in colour 1 and the other in colour 0x16.
  *
  * ROM: 0x8010B9C8 (700 bytes)
+ * Native: the blit is a `Blit *` (the original's record type rec9_24 is its layout: hide at +0x1A); the heading is the language string at +0x360 of lang_text.strs and the
+ * two choices are the entries at the offset the header halfword +0x30 names in lang_text.strings (native/nat_str.h); the selection is unk_80117284.unk_D0; the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static void w2_lock_setup(s32 v)
+s32 pp_pause_confirm_draw(Blit *blt);
+
+static void font_lock_set(u32 lock, s32 v)
 {
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(v);     /* IPA: $s2 */
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(v);
+    rom_osSendMesg(lock, 0, 0);
 }
-static u32 w2_width(u32 s) { return text_width(s, -1); }
-static s32 w2_lineh(void) { return text_line_height(); }
-static void w2_centred(s32 x, s32 y, u32 s)
+
+/* draws the string centred on x */
+static void draw_centred(s32 x, s32 y, u32 str)
 {
-    u32 w = w2_width(s);
-    text_draw((s32)(s16)((s16)x - (s32)(w >> 1)), (s32)(s16)y, s);
+    u32 w = (u32)text_width(str, -1);
+
+    text_draw((s32)(s16)((s16)x - (s32)(w >> 1)), (s32)(s16)y, str);
 }
-static void w2_colour(s32 c) { text_color_set(c); }
 
-s32 pp_pause_confirm_draw(u32 blt);
-
-s32 pp_pause_confirm_draw(u32 blt)
+s32 pp_pause_confirm_draw(Blit *blt)
 {
-    PP_FRAME(_fp, 0x98);
-    (void)_fp;
-    s32 hv = LD(walk_disable) < 7;
-    s32 hide = LDR(rec9_24, blt, disabled);
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    u32 heading;
+    const u8 *choices;
+    s32 hv = walk_disable < 7;
+    s32 hide = blt->hide;
+    s32 x;
+    s32 y;
+    s32 w;
+
     if (hv != hide) {
-        pp_st_u8(blt + 0x1A, (u8)hv);
-        UpdateBlit(blt);
-        hide = LDR(rec9_24, blt, disabled);
+        blt->hide = (s8)(u8)hv;
+        UpdateBlit(nat_map_n64(blt));
+        hide = blt->hide;
     }
     if (hide != 0) return 1;
+    heading = nat_map_n64(nat_str_entry(lang_text.strs, 0x360));
     text_depth_set(0.0f);
-    w2_lock_setup(0xD);
-    s32 x = LD(pause_panel.anchor_x);
-    s32 y = w2_lineh() * 2 + LD(pause_panel.anchor_y);
-    w2_lock_setup(0xA);
-    w2_colour(1);
-    w2_centred(x, y, pp_ld_u32(LD(g_lang_strs) + 0x360));
-    y += w2_lineh();
-    s32 w = (s32)w2_width(pp_ld_u32(LD(g_lang_strs) + 0x360));
-    u32 tab = LD(menu_assets.strings) + (u32)pp_ld_u16(LD(menu_assets.header) + 0x30) * 4;
-    x = LD(pause_panel.anchor_x) - w / 4;
-    u32 s = pp_ld_u32(tab);
-    w2_colour(pp_ld_s8(0x80117354u) ? 0x16 : 1);
-    w2_centred(x, y, s);
-    x = LD(pause_panel.anchor_x) + w / 4;
-    s = pp_ld_u32(LD(menu_assets.strings) + (u32)pp_ld_u16(LD(menu_assets.header) + 0x30) * 4 + 4);
-    w2_colour(pp_ld_s8(0x80117354u) ? 1 : 0x16);
-    w2_centred(x, y, s);
+    font_lock_set(lock, 0xD);
+    x = pause_panel.anchor_x;
+    y = text_line_height() * 2 + pause_panel.anchor_y;
+    font_lock_set(lock, 0xA);
+    text_color_set(1);
+    draw_centred(x, y, heading);
+    y += text_line_height();
+    w = (s32)text_width(heading, -1);
+    choices = (const u8 *)lang_text.strings + (u32)nat_be16(lang_text.header, 0x30) * 4;
+    x = pause_panel.anchor_x - w / 4;
+    text_color_set(unk_80117284.unk_D0 ? 0x16 : 1);
+    draw_centred(x, y, nat_map_n64(nat_str_entry(choices, 0)));
+    x = pause_panel.anchor_x + w / 4;
+    text_color_set(unk_80117284.unk_D0 ? 1 : 0x16);
+    draw_centred(x, y, nat_map_n64(nat_str_entry(choices, 4)));
     text_depth_set(-1.0f);
     return 1;
 }
@@ -66,7 +73,7 @@ s32 pp_pause_confirm_draw(u32 blt)
 PPRet pp_thunk_pause_confirm_draw(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_pause_confirm_draw(a[0].v.i);
+    r.i = (u32)pp_pause_confirm_draw((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_pause_confirm_draw = { "pause_confirm_draw", 0x8010B9C8u, "i", 'i', 32, pp_thunk_pause_confirm_draw, 'o' };

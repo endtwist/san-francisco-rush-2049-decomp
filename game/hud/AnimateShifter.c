@@ -5,73 +5,83 @@
  * one-letter gear tag: R for gear -1, N for 0, otherwise the gear digit. Text is drawn between depth 0.0 and -1.0; returns 1.
  *
  * ROM: 0x800EF288 (808 bytes)
+ * Native: the players are cars[i], the anchors hud_shifter_pos (flat entry n * 4 + i), the name the language string at +0x330 of lang_text.strs (native/nat_str.h); the
+ * gear letter is a local array (nat_frame_local gives it its frame address for text_draw); the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
-
-static void w2_lock(s32 arg)
-{
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(arg);     /* IPA: $s2 */
-    rom_osSendMesg(0x801461D0u, 0, 0);
-}
-
-static void w2_text(s32 x, s32 y, u32 str)
-{
-    text_draw((s32)(s16)x, (s32)(s16)y, str);
-}
-
-static void w2_colour(s32 c) { text_color_set(c); }
-
-static s32 w2_width(u32 str)
-{
-    return text_width(str, -1);
-}
 
 s32 pp_AnimateShifter(s32 arg0);
 
+static void font_lock_set(u32 lock, s32 v)
+{
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(v);
+    rom_osSendMesg(lock, 0, 0);
+}
+
 s32 pp_AnimateShifter(s32 arg0)
 {
-    PP_FRAME(_fp, 8);
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    u8 letter[8];
+    u32 letter_addr;
+    s32 n;
+    s32 np;
+    s32 i;
+
     (void)arg0;
+    memset(letter, 0, sizeof letter);
+    letter_addr = nat_frame_local(letter, sizeof letter, 8, 0);
     text_depth_set(0.0f);
-    s32 n = LD(g_nplayers);
-    w2_lock(n == 1 ? 0xA : n == 2 ? 0xB : 0xC);
-    s32 np = LD(g_nplayers);
-    u32 pl = 0x8014A250u;
-    for (s32 i = 0; i < np; i++, pl += 0x808) {
-        s32 gear = pp_ld_s8(pl + 0x730);
-        if (LD(g_hud.shifter_on) == 0) continue;
-        if (pp_ld_s8(pl + 0xA) != 0) continue;
-        if (pp_ld_s8(0x80152907u + (u32)(pp_ld_s16(pl + 0x7C6) * 952)) == 1) continue;
-        u32 r = 0x80115BE8u + (u32)(np * 32) + (u32)(i * 8);
-        s32 x = (s16)(pp_ld_s32(r - 0x20) - 4);
-        s32 y = pp_ld_s16(r - 0x1A);
-        w2_colour(0);
-        s32 w = w2_width(pp_ld_u32(LD(g_lang_strs) + 0x330));
-        w2_text(x + 1 - w, y + 1, pp_ld_u32(LD(g_lang_strs) + 0x330));
-        w2_colour(1);
-        w = w2_width(pp_ld_u32(LD(g_lang_strs) + 0x330));
-        w2_text(x - w, y, pp_ld_u32(LD(g_lang_strs) + 0x330));
-        r = 0x80115BE8u + (u32)(LD(g_nplayers) * 32) + (u32)(i * 8);
-        x = (s16)(pp_ld_s32(r - 0x20) + 4);
-        y = pp_ld_s16(r - 0x1A);
-        pp_st_u8(_fp + 0, (u8)(gear == -1 ? 'R' : gear == 0 ? 'N' : gear + 0x30));
-        pp_st_u8(_fp + 1, 0);
-        w2_colour(0);
-        w2_text(x + 1, y + 1, _fp);
-        w2_colour(14);
-        w2_text(x, y, _fp);
-        np = LD(g_nplayers);
+    n = nplayers;
+    font_lock_set(lock, n == 1 ? 0xA : n == 2 ? 0xB : 0xC);
+    np = nplayers;
+    for (i = 0; i < np; i++) {
+        const Car *car = &NAT_AT(cars, i);
+        s32 gear = car->gear_730;
+        const HudShifterSlot *at;
+        s32 x;
+        s32 y;
+        s32 w;
+        u32 name;
+
+        if (hud_80161394.shifter_on == 0) continue;
+        if (car->autotrans != 0) continue;
+        if (NAT_AT(game_car, car->slot_7C6).place_locked_EF == 1) continue;
+        name = nat_map_n64(nat_str_entry(lang_text.strs, 0x330));
+        at = &NAT_AT(hud_shifter_pos, np * 4 + i);
+        x = (s16)(at->x - 4);
+        y = at->y;
+        text_color_set(0);
+        w = text_width(name, -1);
+        text_draw((s32)(s16)(x + 1 - w), (s32)(s16)(y + 1), name);
+        text_color_set(1);
+        w = text_width(name, -1);
+        text_draw((s32)(s16)(x - w), (s32)(s16)y, name);
+        at = &NAT_AT(hud_shifter_pos, nplayers * 4 + i);
+        x = (s16)(at->x + 4);
+        y = at->y;
+        letter[0] = (u8)(gear == -1 ? 'R' : gear == 0 ? 'N' : gear + 0x30);
+        letter[1] = 0;
+        text_color_set(0);
+        text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), letter_addr);
+        text_color_set(14);
+        text_draw((s32)(s16)x, (s32)(s16)y, letter_addr);
+        np = nplayers;
     }
     text_depth_set(-1.0f);
+    nat_local_release(letter);
     return 1;
 }
 
 PPRet pp_thunk_AnimateShifter(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     r.i = (u32)pp_AnimateShifter((s32)a[0].v.i);
     return r;
 }

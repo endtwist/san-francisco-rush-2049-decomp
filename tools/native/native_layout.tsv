@@ -3140,15 +3140,17 @@ root	local_player_count		0x80153FD2	0	2	1	2	be	s16				9
 root	prompt_boxes		0x80153FD8	0	44	8	44	be	struct	PromptBox			
 root	ai_base		0x80154138	0	12	6	12	be	struct	ai_base_t			
 root	unk_80154182		0x80154182	0	2	1	2	be	s16				8
-root	unk_80154188		0x80154188	0	577	1	577	be	struct	unk_80154188_t			
+root	unk_80154188		0x80154188	0	398	1	398	be	struct	unk_80154188_t			
 root	race_hud		0x80154198	0	12	1	12	be	struct	race_hud_t			
 root	players_hud_blit		0x801541A4	0	4	1	4	be	s32				14
 root	coin_icons		0x801541DC	0	2	1	2	be	struct	coin_icons_t			
 root	debug_spawn_section		0x80154348	0	2	1	2	be	s16				4
+root	rumble_box		0x80154350	0	4	5	4	be	s32				1000000
 root	arr_80154368		0x80154368	0	4	10	4	be	u32				8
 root	respawn_settle_time		0x80154390	0	4	1	4	be	f32				12
 root	unk_80154394		0x80154394	0	4	1	4	be	s32				9
 root	unk_80154398		0x80154398	0	2	1	2	be	u16				3
+root	unk_8015439C		0x8015439C	0	45	1	45	be	struct	unk_8015439C_t			
 root	unk_801543A0		0x801543A0	0	4	1	4	be	s32				3
 root	unk_801543A4		0x801543A4	0	2	1	2	be	u16				3
 root	unk_801543A8		0x801543A8	0	4	1	4	be	u32				8
@@ -15344,10 +15346,9 @@ member	track_801527A4_t	unk_0_19E8	0x19E8	17	1	1	1	be	s8			rec H5	3
 member	track_801527A4_t	mode	0x19F0	18	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	variant	0x19F8	19	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	unk_0_s16	0x1A04	20	2	1	2	be	s16		unk_0_u16:u16	rec H4	3
-member	track_801527A4_t	unk_0_s32	0x1BAC	24	4	1	4	be	s32		unk_0_u32:u32	rec H5	3
-member	track_801527A4_t	wrong_way_time	0x1C14	28	4	4	4	be	f32			heap_types.spec	20
-member	track_801527A4_t	nslots	0x1C26	44	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	unk_0_2A44	0x2A44	48	4	1	4	be	s32			rec H5	3
+member	track_801527A4_t	wrong_way_time	0x1C14	24	4	4	4	be	f32			heap_types.spec	20
+member	track_801527A4_t	nslots	0x1C26	40	2	1	2	be	s16			rec H5	13
+member	track_801527A4_t	unk_0_2A44	0x2A44	44	4	1	4	be	s32			rec H5	3
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3		1
@@ -20512,6 +20513,10 @@ member	GhostSlotTable	recs	0x0	0	4	40	4	be	ptr	GhostRecord		heap_types.spec	20
 member	PadCalib	x	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	PadCalib	y	0x1	1	1	1	1	be	s8			heap_types.spec	20
 member	PadRepeatTs	ts	0x0	0	4	32	4	be	u32			heap_types.spec	20
+member	HudNameSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	HudNameSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	HudShifterSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	HudShifterSlot	y	0x6	4	2	1	2	be	s16			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -24837,10 +24842,8 @@ member	unk_80154188_t	unk_8	0x8	8	4	1	4	be	f32			access trace	92026
 member	unk_80154188_t	unk_24	0x24	12	4	12	4	be	f32			access trace	1899990
 member	unk_80154188_t	unk_58	0x58	60	4	12	4	be	f32			access trace	1899990
 member	unk_80154188_t	unk_88	0x88	108	2	6	52	be	s16			access trace	114
-member	unk_80154188_t	unk_1CC	0x1CC	120	4	1	4	be	s32			access trace	217
-member	unk_80154188_t	unk_1D8	0x1D8	124	4	1	4	be	s32			access trace	12
-member	unk_80154188_t	unk_214	0x214	128	4	1	4	be	u32			access trace	280608
-member	unk_80154188_t	unk_240	0x240	132	1	1	1	be	s8			access trace	91053
+member	unk_8015439C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	280608
+member	unk_8015439C_t	unk_2C	0x2C	4	1	1	1	be	s8			access trace	91053
 member	unk_80154455_t	unk_0	0x0	0	1	7	1	be	u8			access trace	28
 member	unk_80154455_t	unk_18	0x18	7	1	7	1	be	u8			access trace	28
 member	unk_80154455_t	unk_4C	0x4C	14	1	7	1	be	u8			access trace	28

@@ -179,6 +179,23 @@ static void parse_inline(const char *s)
 }
 static int is_inl(u32 a) { for (int i = 0; i < g_ninl; i++) if (g_inl[i] == a) return 1; return 0; }
 
+/* callees the native code calls directly (`dc-direct:` in the header of the converted file): they are converted functions with a
+ * diffcheck of their own, linked into the program; their recorded calls are not looked for in the call log */
+#define DC_NDIRECT 32
+static u32 g_direct[DC_NDIRECT]; static int g_ndirect;
+static void parse_direct(const char *s)
+{
+    while (*s && g_ndirect < DC_NDIRECT) {
+        char *e; g_direct[g_ndirect++] = (u32)strtoul(s, &e, 16);
+        if (*e == ',') e++; else break;
+        s = e;
+    }
+}
+static int is_direct(u32 a) { for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
+static void skip_direct(u32 want)       /* leave the recorded direct callees that come before the next call (want: 0 = to the end) */
+{
+    while (next_kid < cur->nk && is_direct(cur->kid[next_kid].addr) && cur->kid[next_kid].addr != want) next_kid++;
+}
 
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
@@ -190,6 +207,11 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         const PPPortInfo *pi = dc_find(addr);
         if (pi && next_kid < cur->nk && cur->kid[next_kid].addr == addr) { next_kid++; return pp_run_port(pi, aa); }
     }
+    if (g_perturb_run && is_direct(addr)) {     /* the reference runs a direct callee for real: a variant's callee results follow its inputs */
+        const PPPortInfo *p = dc_find(addr);
+        if (p) { pp_call_nargs = n; return pp_run_port(p, args); }
+    }
+    skip_direct(addr);
     if (next_kid >= cur->nk) { fail("extra call %s 0x%08X (recorded %u calls)", label ? label : "?", addr, cur->nk); return r; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X %s, recorded 0x%08X", next_kid - 1, addr, label ? label : "?", d->addr); }
@@ -287,6 +309,7 @@ static int run_case_f(const DCase *c)
     pp_fault_jmp = NULL;
     dc_native_export(gc_rdram, pp_scratch);
 
+    skip_direct(0);
     if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held */
         if (next_kid != c->nk) fail("made %u of %u recorded calls", next_kid, c->nk);
         return failed;
@@ -542,6 +565,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
         else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
+        else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];

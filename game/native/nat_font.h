@@ -25,6 +25,15 @@ typedef struct NatFontSlotData {
     u32 bank;           /* the address of the font metrics */
 } NatFontSlotData;
 
+/* the row of kerning bytes of a glyph (the glyph record's `image` word is its address: the end state holds it as a pointer) */
+static inline const u8 *nat_font_kern_row(const NlFontMetrics *bank, const NlFontGlyph *g)
+{
+    if (bank->kern == NULL || g->image < bank->nkern) {
+        pp_fault("nat_font_kern_row: kerning row outside the window", g->image);
+    }
+    return bank->kern + (g->image - bank->nkern);
+}
+
 /* the metrics loaded at an N64 address, NULL when none is registered there */
 static inline NlFontMetrics *nat_font_bank(u32 n64)
 {
@@ -68,6 +77,7 @@ typedef struct NatFontAttach {
     int n;
     u32 addr[2];
     NatWin win[2];
+    NatWin kwin[2];
     NlFontMetrics m[2];
 } NatFontAttach;
 
@@ -94,6 +104,22 @@ static inline void nat_font_open(NatFontAttach *a, u32 addr)
     m->glyph = (NlFontGlyph *)calloc(count ? count : 1, sizeof(NlFontGlyph));
     for (u32 i = 0; i < count; i++) {
         nl_FontGlyph_read(&m->glyph[i], p + NL_FONTHDR_SIZE + NL_FONTGLYPH_SIZE * i);
+    }
+    if (m->hdr.kerning != 0) {
+        /* the kerning rows: glyph i's row is at the address its `image` word holds (nat_text_font_tables_refresh sets row i to the rows that follow the
+         * glyph records, table_count bytes each). One window over all the rows the records name; kern[0] is the lowest row and nkern its N64 address. */
+        u32 lo = 0, hi = 0, i, nrec = m->hdr.table_count ? m->hdr.table_count : count;
+
+        for (i = 0; i < nrec; i++) {
+            u32 im = m->glyph[i].image;
+            if (im < 0x80000000u || im >= 0x80800000u) continue;     /* a word a call did not read is zero; a kerning row is an address in RDRAM */
+            if (lo == 0 || im < lo) lo = im;
+            if (im > hi) hi = im;
+        }
+        if (lo != 0) {
+            m->kern = nat_win_open(&a->kwin[k], lo, hi - lo + 256);
+            m->nkern = lo;
+        }
     }
     nat_foreign_add(addr, NL_FONTHDR_SIZE + count * NL_FONTGLYPH_SIZE, m, sizeof *m, 0, 0, "font metrics");
     nat_foreign_add(addr + NL_FONTHDR_SIZE, count * NL_FONTGLYPH_SIZE, m->glyph, count * sizeof(NlFontGlyph), NL_FONTGLYPH_SIZE,
@@ -129,6 +155,9 @@ static inline void nat_font_detach(NatFontAttach *a)
         nat_foreign_remove(m->glyph);
         nat_foreign_remove(m);
         nat_win_close(&a->win[k]);
+        if (m->kern != NULL) {
+            nat_win_close(&a->kwin[k]);
+        }
         free(m->glyph);
     }
     if (a->data_addr) {
