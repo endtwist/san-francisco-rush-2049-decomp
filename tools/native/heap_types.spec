@@ -1738,3 +1738,9 @@ struct Target 112
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+
+# ---- round 3, batch B1 (game/audio/snd_listener_add.c, snd_listeners_free.c, audio_options_setup.c, audio_options_input.c)
+#   the listener node (heap_800C84FC_320, 60 bytes a node, the pool of snd_listener_voice_pools_init): the previous link at +4 of the doubly linked
+#   free and active lists (list_insert_before / list_remove write it; no trace word covered it, so a link written by a registry callee was lost)
+field heap_800C84FC_320 0x4 u32 prev
+ptrfield heap_800C84FC_320 4 heap_800C84FC_320

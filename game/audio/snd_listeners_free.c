@@ -7,45 +7,46 @@
  * release under the command lock 0x80142728.
  *
  * ROM: 0x800D5374 (328 bytes)
+ * Native: the player records are players[] (the loop bound is checked against its length) and the listener nodes are heap_800C84FC_320
+ * objects. The model keeps a player's node handle (s32) and the list heads as address words, so a handle is turned into its object with
+ * nat_obj_at; the two list routines (still registry calls, they take the list header and the node as N64 addresses) are given the
+ * addresses of the header members and of the node from the address map.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-static void pp_object_activate(u32 arg0);
 void pp_snd_listeners_free(void);
 
-/* Returns a listener node to the free list 0x80146170, unlinking it from the listener list 0x80146188 first if it is live (ROM 0x800D52D4). */
-static
-void pp_object_activate(u32 arg0)
+typedef heap_800C84FC_320 ListenerNode;
+
+/* Returns a listener node to the free list, unlinking it from the active list first if it is live (object_activate, ROM 0x800D52D4);
+ * the handle -1 is no listener. */
+static void listener_release(s32 handle)
 {
-    {
-        if (arg0 == (u32)-1)
-            {
-                return;
-            }
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        node_hook_noop(arg0);
-        if (pp_ld_s8(arg0 + 9 * 1u) != 0)
-            {
-                list_remove(0x80146188u, arg0);
-                pp_st_s8(arg0 + 9 * 1u, 0);
-            }
-        list_insert_before(0x80146170u, arg0, LD(snd_listener_free_list.head));
-        pp_st_s8(arg0 + 8 * 1u, 1);
-        rom_osSendMesg(0x80142728u, 0, 0);
+    ListenerNode *node;
+    if (handle == -1)
+        return;
+    node = (ListenerNode *)nat_obj_at(NAT_SID_heap_800C84FC_320, (u32)handle);
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    node_hook_noop(nat_map_n64(node));
+    if (node->ready != 0) {
+        list_remove(nat_map_n64(&snd_listener_list), nat_map_n64(node));
+        node->ready = 0;
     }
+    list_insert_before(nat_map_n64(&snd_listener_free_list), nat_map_n64(node), snd_listener_free_list.head);
+    node->type = 1;
+    rom_osSendMesg(0x80142728u, 0, 0);
 }
 
 void pp_snd_listeners_free(void)
 {
-    {
-        s32 i;
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                pp_object_activate((u32)pp_ld_s32(0x8014A118u + (u32)i * 76u + 68 /*Entry.object*/));
-                pp_st_s32(0x8014A118u + (u32)i * 76u + 68 /*Entry.object*/, -1);
-            }
+    s32 i;
+    for (i = 0; i < num_humans; i++) {
+        listener_release(NAT_AT(players, i).handle_44);
+        players[i].handle_44 = -1;
     }
 }
 
