@@ -12,51 +12,42 @@
  * ROM: none (C helper)  camera_track_entry
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-static s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28);
-void pp_anim_object_sound_start_a(u32 cam);
+void pp_anim_object_sound_start_a(LevelObject *o);
 
-static /* camera_track_entry @ 0x00000000 */
-s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28)
+/* camera_track_entry (a C helper of the ROM, no address): starts the positioned voice of track `id` at the object's position, or gives
+ * -1 when sound is off or the track is -1. voice_play_3d takes the position and the listener vector by their N64 address. */
+static s32 camera_track_entry(LevelObject *o, f32 volume, s32 id, s32 value)
 {
-    {
-        if (LD(g_sfx_enable) == 0)
-            {
-                return -1;
-            }
-        if (id == -1)
-            {
-                return -1;
-            }
-        return voice_play_3d(cam + 56 /*Camera.pos*/, (s32)0x801141B0u, f2C, 0.0f, 1.0f, 0.0f, id, 0, s28, 128);
-    }
+    if (sfx_enable.unk_0 == 0)
+        return -1;
+    if (id == -1)
+        return -1;
+    return voice_play_3d(nat_map_n64(o->pos), nat_map_n64(&unk_801141B0), volume, 0.0f, 1.0f, 0.0f, id, 0, value, 128);
 }
 
-/* camera_aspect_ratio @ 0x800BF394 */
-void pp_anim_object_sound_start_a(u32 cam)
+/* anim_object_sound_start_a @ 0x800BF394: o is an entry of the level-object pool (level_objects), its table entry the object model. */
+void pp_anim_object_sound_start_a(LevelObject *o)
 {
-    {
-        u32 t;
-        voice_release(pp_ld_s32(cam + 96 /*Camera.handle*/));
-        t = 0x80117530u + (u32)pp_ld_s16(cam + 16 /*Camera.tbl*/) * 48u;
-        if (pp_ld_s32(t + 28 /*CamTbl.trackA*/) != -1)
-            {
-                pp_st_s32(cam + 96 /*Camera.handle*/, pp_camera_track_entry(cam, pp_ld_f32(t + 44 /*CamTbl.f2C*/), pp_ld_s32(t + 28 /*CamTbl.trackA*/), pp_ld_s32(t + 40 /*CamTbl.s28*/)));
-            }
-        else
-            {
-                pp_st_s32(cam + 96 /*Camera.handle*/, -1);
-            }
-        pp_st_s8(cam + 100 /*Camera.state*/, 0);
-    }
+    ObjectModel *m;
+
+    voice_release(o->handle);
+    m = &NAT_AT(object_models, o->model);
+    if (m->trackA != -1)
+        o->handle = camera_track_entry(o, m->voice_volume, m->trackA, m->voice_value);
+    else
+        o->handle = -1;
+    o->state = 0;
 }
 
 PPRet pp_thunk_anim_object_sound_start_a(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_object_sound_start_a(a[0].v.i);
+    pp_anim_object_sound_start_a((LevelObject *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_anim_object_sound_start_a = { "anim_object_sound_start_a", 0x800BF394u, "i", 'v', 32, pp_thunk_anim_object_sound_start_a, 'g' };

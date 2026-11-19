@@ -570,46 +570,39 @@
   "via": "native-diffcheck"
  },
  "anim_object_sound_start_a": {
-  "code_lines": 16,
+  "cases": 1668,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 16,
-  "killed": 8,
+  "executed_lines": 10,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 42: killed",
-   "' + ' -> ' - ' line 35: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' + ' -> ' - ' line 34: killed",
-   "' + ' -> ' - ' line 38: killed",
-   "' + ' -> ' - ' line 44: killed",
-   "' + 96 /*Camera.handle*/)' -> ' + 100 /*Camera.handle*/)' line 42: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 35: killed"
+   "' != ' -> ' == ' line 40: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 22,
-  "sites_total": 22,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/objects/anim_object_sound_start_a.c",
-  "src_sha": "c92c0ba28601810d9987a3d0023c1c8544cdea2261af88dac2f4f8a2037407d5"
+  "src_sha": "971dae25c86afb27d0f897f89b0da3f419e355042fe52c2cba1edfaa93c58301",
+  "via": "native-diffcheck"
  },
  "anim_object_sound_start_b": {
-  "code_lines": 19,
+  "cases": 1512,
+  "code_lines": 12,
   "equivalent": 0,
-  "executed_lines": 19,
-  "killed": 7,
+  "executed_lines": 12,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 40: killed",
-   "' + ' -> ' - ' line 44: killed",
-   "' + ' -> ' - ' line 46: killed",
-   "' + ' -> ' - ' line 37: killed",
-   "' + ' -> ' - ' line 34: killed",
-   "' + ' -> ' - ' line 38: SURVIVED",
-   "' + ' -> ' - ' line 36: killed",
-   "' + 96 /*Camera.handle*/)' -> ' + 100 /*Camera.handle*/)' line 40: killed"
+   "' != ' -> ' == ' line 40: killed",
+   "' != ' -> ' == ' line 37: killed",
+   "' != ' -> ' == ' line 37: killed",
+   "' == ' -> ' != ' line 37: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 31,
-  "sites_total": 31,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/objects/anim_object_sound_start_b.c",
-  "src_sha": "b3f89d033e217acd44c7e71874b4a348ee0e4d9f5340bcd39f1d794c2eff5f73"
+  "src_sha": "00e87874966419c06e1fca3c5fbce77666a141adae9724e031fe092f1bf05191",
+  "via": "native-diffcheck"
  },
  "anim_object_start": {
   "code_lines": 118,
