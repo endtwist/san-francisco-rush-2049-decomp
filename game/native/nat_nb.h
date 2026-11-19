@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include "nat.h"
 
-typedef struct NbBuf { const void *p; u32 n64, size; } NbBuf;
+typedef struct NbBuf { const void *p; u32 n64, size; void (*sync)(void *); } NbBuf;
 static NbBuf nb_bufs[8];
 static int nb_nbufs;
 static u32 (*nb_prev_hook)(const void *);
@@ -24,7 +24,10 @@ static inline u32 nb_hook(const void *p)
 {
     for (int i = 0; i < nb_nbufs; i++)
         if ((const u8 *)p >= (const u8 *)nb_bufs[i].p && (const u8 *)p < (const u8 *)nb_bufs[i].p + nb_bufs[i].size)
+        {
+            if (nb_bufs[i].sync) nb_bufs[i].sync((void *)nb_bufs[i].p);   /* the address is going to a callee: it has to see the buffer's words */
             return nb_bufs[i].n64 + (u32)((const u8 *)p - (const u8 *)nb_bufs[i].p);
+        }
     return nb_prev_hook ? nb_prev_hook(p) : 0xFFFFFFFFu;
 }
 
@@ -32,8 +35,16 @@ static inline void *nb_register(void *b, u32 n64, u32 size)
 {
     if (!nb_hooked) { nb_prev_hook = nat_foreign_n64; nat_foreign_n64 = nb_hook; nb_hooked = 1; }
     if (nb_nbufs == 8) pp_fault("nat_buf: too many buffers", n64);
-    nb_bufs[nb_nbufs].p = b; nb_bufs[nb_nbufs].n64 = n64; nb_bufs[nb_nbufs].size = size; nb_nbufs++;
+    nb_bufs[nb_nbufs].p = b; nb_bufs[nb_nbufs].n64 = n64; nb_bufs[nb_nbufs].size = size; nb_bufs[nb_nbufs].sync = NULL; nb_nbufs++;
     return b;
+}
+
+/* a buffer whose words a callee reads through the address the native function hands it: `fn` writes the buffer's words to the state, and is called whenever the
+ * address of the buffer is taken (nb_hook). */
+static inline void nb_sync(void *b, void (*fn)(void *))
+{
+    for (int i = 0; i < nb_nbufs; i++)
+        if (nb_bufs[i].p == b) nb_bufs[i].sync = fn;
 }
 
 static inline void nb_free(void *b)
