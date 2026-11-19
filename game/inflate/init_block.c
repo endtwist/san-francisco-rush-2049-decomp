@@ -7,31 +7,36 @@
  * last_lit and matches.
  *
  * ROM: 0x800A81FC (136 bytes)
+ *
+ * dc-const: 804204F0=DEADBEEF,804209E4=DEADBEEF,80420AAC=DEADBEEF   (sentinels one node past each tree: an overrun is a stray write)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "deflate_native.h"
 
-void pp_init_block(u32 s);
+void init_block(internal_state *s);
 
-void pp_init_block(u32 s)
+/* init_block @ 0x800A81FC */
+void init_block(internal_state *s)
 {
-    {
-        s32 n;
-        for (n = 0; n < 256 + 1 + 29; n++)
-            pp_st_u16(s + 120 /*internal_state.dyn_ltree*/ + (u32)n * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/, 0);
-        for (n = 0; n < 30; n++)
-            pp_st_u16(s + 2412 /*internal_state.dyn_dtree*/ + (u32)n * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/, 0);
-        for (n = 0; n < 19; n++)
-            pp_st_u16(s + 2656 /*internal_state.bl_tree*/ + (u32)n * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/, 0);
-        pp_st_u16(s + 120 /*internal_state.dyn_ltree*/ + 256 * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/, 1);
-        pp_st_u32(s + 5772 /*internal_state.opt_len*/, pp_st_u32(s + 5776 /*internal_state.static_len*/, 0));
-        pp_st_u32(s + 5764 /*internal_state.last_lit*/, pp_st_u32(s + 5784 /*internal_state.matches*/, 0));
-    }
+    s32 n;
+
+    for (n = 0; n < L_CODES; n++)
+        s->dyn_ltree[n].freq = 0;
+    for (n = 0; n < D_CODES; n++)
+        s->dyn_dtree[n].freq = 0;
+    for (n = 0; n < BL_CODES; n++)
+        s->bl_tree[n].freq = 0;
+    s->dyn_ltree[END_BLOCK].freq = 1;
+    s->opt_len = s->static_len = 0;
+    s->last_lit = s->matches = 0;
 }
 
 PPRet pp_thunk_init_block(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_init_block(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    init_block((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_init_block = { "init_block", 0x800A81FCu, "i", 'v', 32, pp_thunk_init_block, 'g' };

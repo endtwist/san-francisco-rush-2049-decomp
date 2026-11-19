@@ -4096,25 +4096,22 @@
   "via": "native-diffcheck"
  },
  "init_block": {
-  "code_lines": 14,
+  "cases": 300,
+  "code_lines": 11,
   "equivalent": 0,
-  "executed_lines": 14,
-  "killed": 8,
+  "executed_lines": 11,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 25: killed",
-   "' < ' -> ' <= ' line 19: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' < ' -> ' <= ' line 17: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 18: killed"
+   "' < ' -> ' <= ' line 27: killed",
+   "' < ' -> ' <= ' line 25: killed",
+   "' < ' -> ' <= ' line 29: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 47,
-  "sites_total": 47,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/inflate/init_block.c",
-  "src_sha": "4de42b474304d30bf29868c7c4bcaee173911a5f4b7cecf4c80c1495928c1249"
+  "src_sha": "a4f051748e64c3b3742276136b691912ebba38bc827bfddaa383ea0fea5d1c34",
+  "via": "native-diffcheck"
  },
  "init_collision": {
   "cases": 571,
