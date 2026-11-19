@@ -899,3 +899,8 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+snd_node_free	audio/snd_node_free.c	0x80095800	r3-B2	types.h	PASS	1080 cases
+voice_entity_alloc	audio/voice_entity_alloc.c	0x800AED20	r3-B2	types.h	PASS	123 cases
+voice_request_doppler_set	audio/voice_request_doppler_set.c	0x8009570C	r3-B2	types.h	PASS	1122 cases
+sound_frame_update	audio/sound_frame_update.c	0x80098FB8	r3-B2	types.h	PASS	141 cases
+sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	r3-B2	types.h	NOCASES	no call in the 22 sessions (thread main); the loop body passes 3264 targeted and perturbed cases through a scratch registration

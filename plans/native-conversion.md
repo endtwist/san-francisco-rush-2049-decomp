@@ -1256,3 +1256,12 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+## Round 3, B2 (branch `native/r3-B2`, audio: sound nodes, voice requests, command thread)
+
+`snd_node_free`, `voice_entity_alloc`, `voice_request_doppler_set`, `sound_frame_update`, `sound_cmd_thread` (entry B2 of `tools/native/rounds/round3.json`) are native C. All five pass
+diffcheck on recorded, perturbed and seeded cases (123, 1,122, 1,080, 141 and 3,264 cases) and keep V3 (mutation 1/1, 6/6, 2/2, 6/6, 40/40; `via: native-diffcheck` entries in
+`tools/port/data/mutation/`). `sound_cmd_thread` is never called in the 22 sessions (a thread main that never returns); its loop body, which holds its logic, is verified through a
+scratch registration (`tools/native/targeted/r3_B2_sound_cmd.py`, mutation through `r3_B2_sound_cmd_mutate.py`). 60 perturbed variants are left out with reasons
+(`tools/native/evidence/r3-B2-skips.tsv`): an indirect list header the native list copies fault on, the unmodelled flag byte at 0x80144020, one callee word. Numbers and
+details: `tools/native/evidence/r3-B2.md`. No header, model or table changed; `regcheck` 0 errors.

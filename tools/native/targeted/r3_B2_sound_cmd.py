@@ -8,7 +8,7 @@ it reads, with the callee log the opcode is going to make (the ROM-side callees 
 ...). The reference (the unconverted port) runs each seed and keeps its own record (seed_cases.py); a seed whose callee calls differ from the
 declared log is dropped by the harness and the tool says how many were kept. Nothing in a seed is an expectation.
 
-  python3 tools/native/targeted/r3_B2_sound_cmd.py make_trees REF_GAME NATIVE_GAME     (append the test registration)
+  python3 tools/native/targeted/r3_B2_sound_cmd.py make_trees REF_GAME NATIVE_GAME     (append the test registration; native tree: its thunk makes the node object)
   tools/native/targeted/seed_cases.py --cases DIR --ref-tree REF_GAME --fn 0x800992F8 --spec this.py
 """
 import itertools
@@ -268,7 +268,7 @@ def seeds(D):
     return out
 
 
-APPEND = '''
+APPEND_REF = '''
 /* r3-B2 test registration (scratch trees only): the loop body of the thread as a function of its own */
 static PPRet pp_thunk_snd_cmd_handle(const PPArg *a)
 {
@@ -279,16 +279,38 @@ static PPRet pp_thunk_snd_cmd_handle(const PPArg *a)
 const PPPortInfo pp_info_snd_cmd_handle = { "snd_cmd_handle", 0x800992F8u, "i", 'v', 32, pp_thunk_snd_cmd_handle, 'g' };
 '''
 
+# the native tree: the sound node a command block names is a pointer member of a global array, which the state import leaves as a token
+# (it only makes objects behind the pointer members of heap objects): the thunk makes the node object, as voice_req_find's thunk does for the
+# request list's tail. Thunk-side glue; it goes with the switch to native state.
+APPEND_NATIVE = '''
+/* r3-B2 test registration (scratch trees only): the loop body of the thread as a function of its own */
+static PPRet pp_thunk_snd_cmd_handle(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    if ((s16)(nat_peek_u32(a[0].v.i) >> 16) != 1) {
+        SndCmdSlot *cmd = (SndCmdSlot *)nat_map_host(a[0].v.i);
 
-def make_trees(*games):
-    for g in games:
+        if (cmd->node != NULL && nat_obj_n64(cmd->node) == 0)
+            cmd->node = (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, nat_map_n64(cmd->node));
+    }
+    musyx_sound_cmd_handle(a[0].v.i);
+    return r;
+}
+const PPPortInfo pp_info_snd_cmd_handle = { "snd_cmd_handle", 0x800992F8u, "i", 'v', 32, pp_thunk_snd_cmd_handle, 'g' };
+'''
+
+
+def make_trees(ref, native):
+    for g, add in ((ref, APPEND_REF), (native, APPEND_NATIVE)):
         p = g.rstrip('/') + '/audio/sound_cmd_thread.c'
         s = open(p).read()
         if 'pp_info_snd_cmd_handle' not in s:
-            open(p, 'a').write(APPEND)
+            # the harness finds the source of an address by a `ROM:` line of the file header
+            s = s.replace(' * ROM: 0x800992AC (2180 bytes)\n', ' * ROM: 0x800992AC (2180 bytes)\n * ROM: 0x800992F8 (loop body, test registration)\n', 1)
+            open(p, 'w').write(s + add)
         print('registered snd_cmd_handle in', p)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 2 and sys.argv[1] == 'make_trees':
-        make_trees(*sys.argv[2:])
+    if len(sys.argv) == 4 and sys.argv[1] == 'make_trees':
+        make_trees(sys.argv[2], sys.argv[3])
