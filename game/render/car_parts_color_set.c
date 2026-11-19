@@ -8,40 +8,34 @@
  * ROM: 0x80092FE0 (188 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "scene_native.h"
+#include "thunk_words.h"
 
-void pp_car_parts_color_set(s16 idx, u32 val);
+void car_parts_color_set(s16 idx, const u32 *color);
 
-/* car_parts_color_set @ 0x80092FE0 */
-void pp_car_parts_color_set(s16 idx, u32 val)
+/* Stores the colour word *color in the scene nodes of the six parts of car `idx`: their ids are the low halves of six words of the car's player
+ * record (arr_80139320: +2, +18, +30, +34, +38, +42). The colour is read once per node, as the original does (a node's colour word could be it). */
+void car_parts_color_set(s16 idx, const u32 *color)
 {
-    {
-        u32 r = 0x80139320u + (u32)idx * 64u;
-        s16 a;
-        s16 b;
-        s16 c;
-        s16 d;
-        s16 e;
-        s16 f;
-        a = pp_ld_s16(r + 2 /*PlayerRec.a*/);
-        ST(models, a, v3C, pp_ld_u32(val));
-        b = pp_ld_s16(r + 18 /*PlayerRec.b*/);
-        ST(models, b, v3C, pp_ld_u32(val));
-        c = pp_ld_s16(r + 30 /*PlayerRec.c*/);
-        ST(models, c, v3C, pp_ld_u32(val));
-        d = pp_ld_s16(r + 34 /*PlayerRec.d*/);
-        ST(models, d, v3C, pp_ld_u32(val));
-        e = pp_ld_s16(r + 38 /*PlayerRec.e*/);
-        ST(models, e, v3C, pp_ld_u32(val));
-        f = pp_ld_s16(r + 42 /*PlayerRec.f*/);
-        ST(models, f, v3C, pp_ld_u32(val));
-    }
+    const CarPartSlot *rec = &NAT_AT(car_part_slots, idx);
+    s16 ids[6];
+    s32 k;
+
+    ids[0] = (s16)rec->id_0[0];
+    ids[1] = (s16)rec->body_10;
+    for (k = 0; k < 4; k++)
+        ids[2 + k] = (s16)rec->details_1C_[k];
+    for (k = 0; k < 6; k++)
+        SCENE_NODE(ids[k]).v3C = *color;
 }
 
 PPRet pp_thunk_car_parts_color_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_parts_color_set((s16)a[0].v.i, a[1].v.i);
+    ThunkWords value;
+
+    car_parts_color_set((s16)a[0].v.i, (const u32 *)thunk_words_load(&value, a[1].v.i, 1));
     return r;
 }
 const PPPortInfo pp_info_car_parts_color_set = { "car_parts_color_set", 0x80092FE0u, "ii", 'v', 32, pp_thunk_car_parts_color_set, 'g' };

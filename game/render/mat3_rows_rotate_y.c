@@ -8,35 +8,35 @@
  * ROM: 0x8009EB10 (168 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#undef mat3_rows_rotate_y   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_mat3_rows_rotate_y(f32 angle, u32 uv);
+void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);
 
-void pp_mat3_rows_rotate_y(f32 angle, u32 uv)
+/* Rotates the three row vectors of a 3x3 matrix about the y axis (x and z components). Angles within 0.001 of zero change nothing. */
+void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3])
 {
-    {
-        f32 ut;
-        f32 sint;
-        f32 cost;
-        s32 i;
-        if (angle < -0.001f || angle > 0.001f)
-            {
-                sint = rom_sinf(angle);
-                cost = rom_cosf(angle);
-                for (i = 0; i < 3; i++)
-                    {
-                        ut = pp_ld_f32(uv + (u32)i * 12u + 0 * 4u) * cost + pp_ld_f32(uv + (u32)i * 12u + 2 * 4u) * sint;
-                        pp_st_f32(uv + (u32)i * 12u + 2 * 4u, pp_ld_f32(uv + (u32)i * 12u + 2 * 4u) * cost - pp_ld_f32(uv + (u32)i * 12u + 0 * 4u) * sint);
-                        pp_st_f32(uv + (u32)i * 12u + 0 * 4u, ut);
-                    }
-            }
+    f32 sine;
+    f32 cosine;
+    s32 i;
+
+    if (angle < -0.001f || angle > 0.001f) {
+        sine = rom_sinf(angle);
+        cosine = rom_cosf(angle);
+        for (i = 0; i < 3; i++) {
+            f32 x = rows[i][0] * cosine + rows[i][2] * sine;
+
+            rows[i][2] = rows[i][2] * cosine - rows[i][0] * sine;
+            rows[i][0] = x;
+        }
     }
 }
 
 PPRet pp_thunk_mat3_rows_rotate_y(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_mat3_rows_rotate_y(a[0].v.f, a[1].v.i);
+    mat3_rows_rotate_y(a[0].v.f, (f32 (*)[3])nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_mat3_rows_rotate_y = { "mat3_rows_rotate_y", 0x8009EB10u, "fi", 'v', 32, pp_thunk_mat3_rows_rotate_y, 'g' };

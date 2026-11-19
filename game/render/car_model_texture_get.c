@@ -7,26 +7,24 @@
  * ROM: 0x80092B80 (72 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
-u16 pp_car_model_texture_get(s16 arg0, u8 arg1);
+u16 car_model_texture_get(s16 car, u8 part);
 
 /* car_model_texture_get @ 0x80092B80 */
-u16 pp_car_model_texture_get(s16 arg0, u8 arg1)
+u16 car_model_texture_get(s16 car, u8 part)
 {
-    {
-        if (arg1 == 13)
-            {
-                return pp_ld_u16(0x801428FAu);
-            }
-        return LD(texframes, arg0 * 3, tex_id);
-    }
+    if (part == 13)
+        return unk_801428FA;
+    return NAT_AT(texframes, car * 3).tex_id_0;
 }
 
 PPRet pp_thunk_car_model_texture_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_car_model_texture_get((s16)a[0].v.i, (u8)a[1].v.i);
+    r.i = (u32)car_model_texture_get((s16)a[0].v.i, (u8)a[1].v.i);
     return r;
 }
-const PPPortInfo pp_info_car_model_texture_get = { "car_model_texture_get", 0x80092B80u, "ii", 'i', 16, pp_thunk_car_model_texture_get, 'g' };
+const PPPortInfo pp_info_car_model_texture_get = { "car_model_texture_get", 0x80092B80u, "ii", 'i', 32, pp_thunk_car_model_texture_get, 'g' };

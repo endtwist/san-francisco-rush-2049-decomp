@@ -8,30 +8,29 @@
  * ROM: 0x800ED66C (248 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#undef screen_fade_set   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_screen_fade_set(f32 x);
+void screen_fade_set(f32 amount);
 
-void pp_screen_fade_set(f32 x)
+/* Sets the screen fade amount (0..255). Outside [0, 255) the fade is off (text.flags bit 0x20 cleared); inside it is on and the fade is applied. */
+void screen_fade_set(f32 amount)
 {
-    {
-        pp_st_f32(0x80114748u, x);
-        if (x < 0.0f || x >= 255.0f)
-            {
-                pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) & (u32)~32);
-            }
-        else
-            {
-                pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) | 32);
-                ui_fade_apply((u16)pp_f2i_u32(x));
-            }
+    text_801146BC.fade_amount = amount;
+    if (amount < 0.0f || amount >= 255.0f) {
+        text.flags &= ~32u;
+    } else {
+        text.flags |= 32;
+        ui_fade_apply((u16)pp_f2i_u32(amount));
     }
 }
 
 PPRet pp_thunk_screen_fade_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_screen_fade_set(a[0].v.f);
+    screen_fade_set(a[0].v.f);
     return r;
 }
 const PPPortInfo pp_info_screen_fade_set = { "screen_fade_set", 0x800ED66Cu, "f", 'v', 32, pp_thunk_screen_fade_set, 'g' };

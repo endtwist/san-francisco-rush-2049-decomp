@@ -9,42 +9,33 @@
  * ROM: 0x800BDA24 (132 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "dl_bytes.h"
+#include "thunk_words.h"
 
-u32 pp_tex_dl_image_get(u32 dl);
+u32 tex_dl_image_get(const u8 *dl);
 
-u32 pp_tex_dl_image_get(u32 dl)
+/* The image address word of a texture display list: the word of its first 0xFD (set texture image) command. The ROM returns the opcode 0xDF
+ * itself when the list ends before one (the register still holds it). Every other command, whatever its opcode, is skipped. */
+u32 tex_dl_image_get(const u8 *dl)
 {
-    {
-        u8 op;
-        for (; ; dl += 2 * 4u)
-            {
-                op = (u8)((pp_ld_u32(dl + 0 * 4u) & 4278190080u) >> 24);
-                if ((op & 192) == 64 || (op & 192) == 128 || (op >= 9 && op < 64) || (op >= 192 && op < 214))
-                    {
-                        continue;
-                    }
-                else
-                    if (op == 253)
-                        {
-                            return pp_ld_u32(dl + 1 * 4u);
-                        }
-                    else
-                        if (op == 223)
-                            {
-                                return op;  /* the ROM returns the stale op (0xDF) here */
-                            }
-                        else
-                            {
-                                continue;
-                            }
-            }
+    for (;; dl += 8) {
+        u8 op = dl[0];
+
+        if (op == 253)
+            return dl_be32(dl + 4);
+        if (op == 223)
+            return op;
     }
 }
 
 PPRet pp_thunk_tex_dl_image_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_tex_dl_image_get(a[0].v.i);
+    ThunkBytes list;
+
+    r.i = tex_dl_image_get(thunk_dl_load(&list, a[0].v.i, 8192, 1, 0));
+    thunk_bytes_store(&list);
     return r;
 }
 const PPPortInfo pp_info_tex_dl_image_get = { "tex_dl_image_get", 0x800BDA24u, "i", 'i', 32, pp_thunk_tex_dl_image_get, 'o' };

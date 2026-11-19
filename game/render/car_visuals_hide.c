@@ -10,58 +10,38 @@
  * ROM: 0x800B1F30 (220 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "car_native.h"
 #include "rom_calls.h"
+#undef car_visuals_hide   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_car_visuals_hide(s16 arg0);
+void car_visuals_hide(s16 car);
 
-/* car_visuals_hide @ 0x800B1F30 */
-void pp_car_visuals_hide(s16 arg0)
+/* Hides the scene objects of car `car` when it has a pose node: the player's main object, then each of the 21 slots, through its callback
+ * (called with the slot and op 0) or, with no callback, by hiding its node and dropping the handle. */
+void car_visuals_hide(s16 car)
 {
-    {
-        u32 temp_s2;
-        u32 temp_v0;
-        s16 temp_a0;
-        s16 var_s1;
-        u32 var_s0;
-        s32 new_var;
-        do
-            {
-                temp_s2 = 0x80152818u + (u32)arg0 * 952u;
-                if (pp_ld_s32(temp_s2 + 244 * 1u) >= 0)
-                    {
-                        scene_node_hide(pp_ld_s32(0x80139320u + (u32)(arg0 << 6) * 1u), 2, 15);
-                        var_s0 = temp_s2 + 236 /*.pad0EC*/ + 36 * 1u;
-                        var_s1 = 0;
-                        do
-                            {
-                                temp_v0 = pp_ld_u32(var_s0 + 20 * 1u);
-                                if (temp_v0 != 0)
-                                    {
-                                        (s32)pp_call_i(temp_v0, "ii", "indirect", 2, pp_ai(var_s0), pp_ai(0));
-                                    }
-                                else
-                                    {
-                                        temp_a0 = pp_ld_s16(var_s0 + 6 * 1u);
-                                        if (temp_a0 >= 0)
-                                            {
-                                                scene_node_hide((s32)temp_a0, 1, 15);
-                                                pp_st_s16(var_s0 + 6 * 1u, (s16)-(new_var = 1));
-                                            }
-                                    }
-                                var_s1 = (s16)(var_s1 + 1);
-                                var_s0 += 24 * 1u;
-                            }
-                        while (var_s1 < 21);
-                    }
-            }
-        while (0);
+    CarSlot *slots;
+    s32 k;
+
+    if (NAT_AT(game_car, car).model_F4 < 0)
+        return;
+    slots = car_slot_table(car);
+    scene_node_hide(NAT_AT(car_part_slots, car).id_0[0], 2, 15);
+    for (k = 0; k < CAR_SLOT_COUNT; k++) {
+        if (slots[k].cb != 0) {
+            pp_call_i(slots[k].cb, "ii", "indirect", 2, pp_ai(nat_map_n64(&slots[k])), pp_ai(0));
+        } else if (slots[k].handle >= 0) {
+            scene_node_hide(slots[k].handle, 1, 15);
+            slots[k].handle = -1;
+        }
     }
 }
 
 PPRet pp_thunk_car_visuals_hide(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_visuals_hide((s16)a[0].v.i);
+    car_visuals_hide((s16)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_visuals_hide = { "car_visuals_hide", 0x800B1F30u, "i", 'v', 32, pp_thunk_car_visuals_hide, 'g' };

@@ -9,38 +9,27 @@
  * ROM: 0x8009DD18 (112 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "scene_native.h"
 #include "rom_calls.h"
+#undef scene_node_visible   /* rom_calls.h names the registry call; this file defines the function */
 
-s32 pp_scene_node_visible(u32 arg0, s32 arg1);
+s32 scene_node_visible(const ModelRec *node, s32 view);
 
-s32 pp_scene_node_visible(u32 arg0, s32 arg1)
+/* 1 if the node is not hidden in `view`, else whether a node of its child chain is not. */
+s32 scene_node_visible(const ModelRec *node, s32 view)
 {
-    {
-        u32 new_var3;
-        u32 new_var2;
-        s16 temp_v0;
-        u32 new_var;
-        new_var2 = arg0;
-        new_var2 = new_var2 + 0 * 1u;
-        new_var3 = arg0;
-        if (!(pp_ld_s32(new_var2) & (256 << (arg1 & 31))))
-            {
-                return 1;
-            }
-        new_var = new_var3;
-        temp_v0 = pp_ld_s16(new_var + 22 * 1u);
-        if (temp_v0 >= 0 && scene_chain_visible((u32)(temp_v0 * 68) * 1u + (new_var3 = 0x8012E700u), arg1) != 0)
-            {
-                return 1;
-            }
-        return 0;
-    }
+    if (!(node->flags & ((u32)256 << (view & 31))))
+        return 1;
+    if (node->child >= 0 && scene_chain_visible(nat_map_n64(&SCENE_NODE(node->child)), view) != 0)
+        return 1;
+    return 0;
 }
 
 PPRet pp_thunk_scene_node_visible(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_scene_node_visible(a[0].v.i, (s32)a[1].v.i);
+    r.i = (u32)scene_node_visible((const ModelRec *)nat_ptr(a[0].v.i), (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_visible = { "scene_node_visible", 0x8009DD18u, "ii", 'i', 32, pp_thunk_scene_node_visible, 'g' };

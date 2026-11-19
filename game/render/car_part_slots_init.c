@@ -9,49 +9,36 @@
  * ROM: 0x800AC8D4 (232 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "car_native.h"
 
-void pp_car_part_slots_init(s16 idx);
+void car_part_slots_init(s16 idx);
 
-/* car_part_slots_init @ 0x800AC8D4 */
-void pp_car_part_slots_init(s16 idx)
+/* Sets up the five part slots (slots 1 to 5 of the car's table) unless bit 3 of the game state is set: the callback of each (a code address),
+ * state -1, the car, and the scene-node id of the part from the car's player record (arr_80139320, words 4 to 8 of its tail). */
+void car_part_slots_init(s16 idx)
 {
-    {
-        u32 car;
-        u32 r;
-        if (LD(g_gstate) & 8)
-            {
-                return;
-            }
-        car = 0x80152818u + (u32)idx * 952u;
-        r = 0x80139320u + (u32)idx * 64u;
-        pp_st_u32(car + 300 /*.slot*/ + 0 * 24u + 16 /*.func*/, 0x8008BD9Cu);
-        pp_st_s16(car + 300 /*.slot*/ + 0 * 24u + 0 /*.state*/, -1);
-        pp_st_s16(car + 300 /*.slot*/ + 0 * 24u + 4 /*.owner*/, idx);
-        pp_st_s16(car + 300 /*.slot*/ + 0 * 24u + 2 /*.id*/, (s16)pp_ld_s32(r + 44 /*.id*/ + 0 * 4u));
-        pp_st_u32(car + 300 /*.slot*/ + 1 * 24u + 16 /*.func*/, 0x8008BC94u);
-        pp_st_s16(car + 300 /*.slot*/ + 1 * 24u + 0 /*.state*/, -1);
-        pp_st_s16(car + 300 /*.slot*/ + 1 * 24u + 4 /*.owner*/, idx);
-        pp_st_s16(car + 300 /*.slot*/ + 1 * 24u + 2 /*.id*/, (s16)pp_ld_s32(r + 44 /*.id*/ + 1 * 4u));
-        pp_st_u32(car + 300 /*.slot*/ + 2 * 24u + 16 /*.func*/, 0x8008BB8Cu);
-        pp_st_s16(car + 300 /*.slot*/ + 2 * 24u + 0 /*.state*/, -1);
-        pp_st_s16(car + 300 /*.slot*/ + 2 * 24u + 4 /*.owner*/, idx);
-        pp_st_s16(car + 300 /*.slot*/ + 2 * 24u + 2 /*.id*/, (s16)pp_ld_s32(r + 44 /*.id*/ + 2 * 4u));
-        pp_st_u32(car + 300 /*.slot*/ + 3 * 24u + 16 /*.func*/, 0x8008BA84u);
-        pp_st_s16(car + 300 /*.slot*/ + 3 * 24u + 0 /*.state*/, -1);
-        pp_st_s16(car + 300 /*.slot*/ + 3 * 24u + 4 /*.owner*/, idx);
-        pp_st_s16(car + 300 /*.slot*/ + 3 * 24u + 2 /*.id*/, (s16)pp_ld_s32(r + 44 /*.id*/ + 3 * 4u));
-        pp_st_u32(car + 300 /*.slot*/ + 4 * 24u + 16 /*.func*/, 0x8008B964u);
-        pp_st_s16(car + 300 /*.slot*/ + 4 * 24u + 0 /*.state*/, -1);
-        pp_st_s16(car + 300 /*.slot*/ + 4 * 24u + 4 /*.owner*/, idx);
-        pp_st_s16(car + 300 /*.slot*/ + 4 * 24u + 2 /*.id*/, (s16)pp_ld_s32(r + 44 /*.id*/ + 4 * 4u));
+    static const u32 callbacks[5] = { 0x8008BD9Cu, 0x8008BC94u, 0x8008BB8Cu, 0x8008BA84u, 0x8008B964u };
+    CarSlot *slots;
+    const CarPartSlot *rec;
+    s32 k;
+
+    if (gstate & 8)
+        return;
+    slots = car_slot_table(idx);
+    rec = &NAT_AT(car_part_slots, idx);
+    for (k = 0; k < 5; k++) {
+        slots[1 + k].cb = callbacks[k];
+        slots[1 + k].state = -1;
+        slots[1 + k].index = idx;
+        slots[1 + k].handle = (s16)rec->details_1C_[4 + k];
     }
 }
 
 PPRet pp_thunk_car_part_slots_init(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_part_slots_init((s16)a[0].v.i);
+    car_part_slots_init((s16)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_part_slots_init = { "car_part_slots_init", 0x800AC8D4u, "i", 'v', 32, pp_thunk_car_part_slots_init, 'g' };

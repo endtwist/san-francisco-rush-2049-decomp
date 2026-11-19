@@ -7,20 +7,22 @@
  * ROM: 0x8008B3A0 (40 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
-s32 pp_scene_node_matrix_get(s16 arg0);
+u32 scene_node_matrix_get(s16 index);
 
-s32 pp_scene_node_matrix_get(s16 arg0)
+/* The word is the node's object handle (an N64 address word of the model data): handed back unchanged. */
+u32 scene_node_matrix_get(s16 index)
 {
-    {
-        return pp_ld_s32(0x8012E708u + (u32)(arg0 * 68) * 1u);
-    }
+    return NAT_AT(models, index).obj;
 }
 
 PPRet pp_thunk_scene_node_matrix_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_scene_node_matrix_get((s16)a[0].v.i);
+    r.i = scene_node_matrix_get((s16)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_matrix_get = { "scene_node_matrix_get", 0x8008B3A0u, "i", 'i', 32, pp_thunk_scene_node_matrix_get, 'g' };

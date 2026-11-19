@@ -13,70 +13,58 @@
  * ROM: 0x80090088 (416 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "scene_native.h"
 #include "rom_calls.h"
+#undef scene_node_free   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_scene_node_free(s16 idx, s32 freeChildren, s32 freeSiblings);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
-void pp_scene_node_free(s16 idx, s32 freeChildren, s32 freeSiblings)
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings)
 {
-    {
-        u32 n;
-        /* if (0) block dropped */
-        if (freeSiblings)
-            {
-                n = 0x8012E700u + (u32)idx * 68u;
-                if (pp_ld_s16(n + 24 /*Node.sibling*/) >= 0)
-                    {
-                        pp_scene_node_free(pp_ld_s16(n + 24 /*Node.sibling*/), 1, 1);
-                        pp_st_s16(n + 24 /*Node.sibling*/, -1);
-                    }
-            }
-        n = 0x8012E700u + (u32)idx * 68u;
-        if (freeChildren)
-            {
-                if (pp_ld_s16(n + 22 /*Node.child*/) >= 0)
-                    {
-                        pp_scene_node_free(pp_ld_s16(n + 22 /*Node.child*/), 1, 1);
-                        pp_st_s16(n + 22 /*Node.child*/, -1);
-                    }
-            }
-        freeChildren = (s16)scene_node_find_parent(idx);
-        if (freeChildren >= 0)
-            {
-                ST(models, freeChildren, child, pp_ld_s16(n + 24 /*Node.sibling*/));
-            }
-        else
-            if (idx == LD(g_scene.root))
-                {
-                    ST(g_scene.root, pp_ld_s16(n + 24 /*Node.sibling*/));
-                }
-            else
-                {
-                    freeChildren = (s16)scene_node_find_prev(idx);
-                    if (freeChildren >= 0)
-                        {
-                            ST(models, freeChildren, sibling, pp_ld_s16(n + 24 /*Node.sibling*/));
-                        }
-                }
-        pp_st_u16(n + 20 /*Node.id*/, 65535);
-        pp_st_s16(n + 22 /*Node.child*/, -1);
-        pp_st_s16(n + 24 /*Node.sibling*/, -1);
-        if (idx + 1 == pp_ld_s32(0x80156990u))
-            {
-                do
-                    {
-                        pp_st_s32(0x80156990u, pp_ld_s32(0x80156990u) - 1);
-                    }
-                while (LD(models, pp_ld_s32(0x80156990u) - 1, id) == 65535 && pp_ld_s32(0x80156990u) > 0);
-            }
+    ModelRec *node;
+    s32 link;
+
+    if (free_siblings) {
+        node = &SCENE_NODE(index);
+        if (node->sibling >= 0) {
+            scene_node_free(node->sibling, 1, 1);
+            node->sibling = -1;
+        }
+    }
+    node = &SCENE_NODE(index);
+    if (free_children) {
+        if (node->child >= 0) {
+            scene_node_free(node->child, 1, 1);
+            node->child = -1;
+        }
+    }
+    /* unlink: the node is a first child, the root, or a later sibling of some node */
+    link = (s16)scene_node_find_parent(index);
+    if (link >= 0) {
+        SCENE_NODE(link).child = node->sibling;
+    } else if (index == scene.root) {
+        scene.root = node->sibling;
+    } else {
+        link = (s16)scene_node_find_prev(index);
+        if (link >= 0)
+            SCENE_NODE(link).sibling = node->sibling;
+    }
+    node->id = 0xFFFF;
+    node->child = -1;
+    node->sibling = -1;
+    if (index + 1 == SCENE_NODE_COUNT) {
+        /* the freed node was the last in use: the count shrinks past the free records below it */
+        do {
+            SCENE_NODE_COUNT--;
+        } while (SCENE_NODE_COUNT > 0 && SCENE_NODE(SCENE_NODE_COUNT - 1).id == 0xFFFF);
     }
 }
 
 PPRet pp_thunk_scene_node_free(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_free((s16)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
+    scene_node_free((s16)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_free = { "scene_node_free", 0x80090088u, "iii", 'v', 32, pp_thunk_scene_node_free, 'g' };

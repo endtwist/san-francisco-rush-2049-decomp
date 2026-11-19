@@ -14,95 +14,60 @@
  * ROM: 0x800963E8 (468 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "dl_bytes.h"
+#include "rom_calls.h"
+#undef display_list_traverse   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_display_list_traverse(u32 dl, u32 match, u32 replace, s32 flags, u32 cb);
+void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, u32 cb);
 
-void pp_display_list_traverse(u32 dl, u32 match, u32 replace, s32 flags, u32 cb)
+/* Walks a display list (a byte command buffer, big-endian words) to its end command (0xDF000000), following the lists it points to: the address
+ * words of 0xDE (call / branch) and 0xE1 + 0x04 commands are N64 address words and are resolved through the address map. flags: 1 follow a 0xE1
+ * branch by recursion, 2 by continuing there, 4 do not recurse into 0xDE calls, 8 replace an address word equal to `match` by `replace`. Any
+ * other command is handed to the callback `cb` (code address; it is called with the command's address and returns the command's length in
+ * words), or skipped as two words without one. */
+void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, u32 cb)
 {
-    {
-        u32 w0;
-        u32 addr;
-        while (pp_ld_u32(dl) != 3741319168u)
-            {
-                if ((pp_ld_u32(dl) & 4278190080u) == 3724541952u)
-                    {
-                        w0 = pp_ld_u32(({ u32 _o = dl; dl += 4u; _o; }));
-                        addr = pp_ld_u32(dl);
-                        if (addr & 251658240)
-                            {
-                                addr = addr & 4043309055u;
-                            }
-                        else
-                            if (!(addr & 4278190080u))
-                                {
-                                    addr = addr + 2147483648u;
-                                }
-                        if ((flags & 8) && addr == match)
-                            {
-                                pp_st_u32(dl, replace);
-                            }
-                        ({ u32 _o = dl; dl += 4u; _o; });
-                        if (!(w0 & 16711680))
-                            {
-                                if (!(flags & 4))
-                                    {
-                                        pp_display_list_traverse(addr, match, replace, flags, cb);
-                                    }
-                            }
-                        else
-                            {
-                                dl = addr;
-                            }
-                    }
-                else
-                    if ((pp_ld_u32(dl) & 4278190080u) == 3774873600u)
-                        {
-                            addr = pp_ld_u32(dl + 1 * 4u);
-                            dl += 2 * 4u;
-                            if (addr & 251658240)
-                                {
-                                    addr = addr & 4043309055u;
-                                }
-                            else
-                                if (!(addr & 4278190080u))
-                                    {
-                                        addr = addr + 2147483648u;
-                                    }
-                            if ((pp_ld_u32(dl) & 4278190080u) == 67108864)
-                                {
-                                    dl += 2 * 4u;
-                                    if (flags & 2)
-                                        {
-                                            dl = addr;
-                                        }
-                                    else
-                                        if (flags & 1)
-                                            {
-                                                pp_display_list_traverse(addr, match, replace, flags, cb);
-                                            }
-                                }
-                            else
-                                {
-                                    dl += 2 * 4u;
-                                }
-                        }
-                    else
-                        if (cb != 0)
-                            {
-                                dl += (u32)(s32)pp_call_i(cb, "i", "indirect", 1, pp_ai(dl)) * 4u;
-                            }
-                        else
-                            {
-                                dl += 2 * 4u;
-                            }
+    while (dl_be32(dl) != 0xDF000000u) {
+        u32 word = dl_be32(dl);
+
+        if ((word & 0xFF000000u) == 0xDE000000u) {
+            u32 addr = dl_normalize_addr(dl_be32(dl + 4));
+
+            if ((flags & 8) && addr == match)
+                dl_put32(dl + 4, replace);
+            dl += 8;
+            if (!(word & 0x00FF0000u)) {
+                if (!(flags & 4))
+                    display_list_traverse((u8 *)nat_map_host(addr), match, replace, flags, cb);
+            } else {
+                dl = (u8 *)nat_map_host(addr);
             }
+        } else if ((word & 0xFF000000u) == 0xE1000000u) {
+            u32 addr = dl_normalize_addr(dl_be32(dl + 4));
+
+            dl += 8;
+            if ((dl_be32(dl) & 0xFF000000u) == 0x04000000u) {
+                dl += 8;
+                if (flags & 2)
+                    dl = (u8 *)nat_map_host(addr);
+                else if (flags & 1)
+                    display_list_traverse((u8 *)nat_map_host(addr), match, replace, flags, cb);
+            } else {
+                dl += 8;
+            }
+        } else if (cb != 0) {
+            dl += (u32)(s32)pp_call_i(cb, "i", "indirect", 1, pp_ai(nat_map_n64(dl))) * 4u;
+        } else {
+            dl += 8;
+        }
     }
 }
 
 PPRet pp_thunk_display_list_traverse(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_display_list_traverse(a[0].v.i, a[1].v.i, a[2].v.i, (s32)a[3].v.i, a[4].v.i);
+    display_list_traverse((u8 *)nat_map_host(a[0].v.i), a[1].v.i, a[2].v.i, (s32)a[3].v.i, a[4].v.i);
     return r;
 }
 const PPPortInfo pp_info_display_list_traverse = { "display_list_traverse", 0x800963E8u, "iiiii", 'v', 32, pp_thunk_display_list_traverse, 'g' };

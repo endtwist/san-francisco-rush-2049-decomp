@@ -13,114 +13,87 @@
  * ROM: 0x80096734 (716 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "dl_bytes.h"
+#include "thunk_words.h"
 #include "rom_calls.h"
+#undef dl_relocate   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_dl_relocate(u32 dl, s32 base, s32 seg, s32 flag, u32 mask);
+void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask);
 
-void pp_dl_relocate(u32 dl, s32 base, s32 seg, s32 flag, u32 mask)
+/* The address word of a command after relocation: `base` added to the low 24 bits; the segment nibble is kept (seg < 0) or replaced by seg. */
+static u32 relocated(u32 word, s32 base, s32 seg)
 {
-    PP_FRAME(_fp, 144);
-    {
-        u32 w4new;
-        u32 saved;
-        u8 op;
-        u8 op2;
-        s32 first;
-        u32 a3;
-        u32 sp;
-        u32 cmd;
-        first = 1;
-        pp_st_u32(_fp + 0 + 0 * 4u, dl);
-        sp = _fp + 0 + 0 * 4u;
-        do
-            {
-                cmd = pp_ld_u32(sp);
-                op = (u8)((pp_ld_u32(cmd + 0 * 4u) & 4278190080u) >> 24);
-                if ((op & 192) == 64 || (op & 192) == 128 || (op >= 9 && op < 64) || (op >= 192 && op < 214))
-                    {
-                        goto next;
-                    }
-                op2 = (u8)((pp_ld_u32(cmd + 2 * 4u) & 4278190080u) >> 24);
-                if (op == 1 || op == 221 || op == 222 || op == 218 || op == 220 || (op == 225 && (op2 == 4 || op2 == 221)) || op >= 253)
-                    {
-                        if (seg < 0)
-                            {
-                                w4new = (pp_ld_u32(cmd + 1 * 4u) & 251658240) | ((pp_ld_u32(cmd + 1 * 4u) + (u32)base) & 16777215);
-                            }
-                        else
-                            {
-                                w4new = ((pp_ld_u32(cmd + 1 * 4u) + (u32)base) & 16777215) | (u32)((seg & 15) << 24);
-                            }
-                        pp_st_u32(cmd + 1 * 4u, w4new);
-                    }
-                if (op < 5)
-                    {
-                        if (op == 1)
-                            {
-                                if (first != 0)
-                                    {
-                                        first = 0;
-                                        dl_vtx_records_mark((s32)w4new, flag);
-                                    }
-                            }
-                        else
-                            if (op == 4)
-                                {
-                                    pp_st_u32(sp, saved);
-                                }
-                    }
-                else
-                    {
-                        switch ((s32)op)
-                            {
-                                case 219:
-                                    case 220:
-                                        case 221:
-                                            break;
-                                case 222:
-                                    pp_st_u32(sp, pp_ld_u32(sp) + 8 * 1u);
-                                break;
-                                case 223:
-                                    ({ u32 _o = sp; sp -= 4u; _o; });
-                                break;
-                                case 224:
-                                    a3 = pp_ld_u32(cmd + 0 * 4u) & 65535;
-                                if (((pp_ld_u32(cmd + 0 * 4u) & 16711680) >> 16) == 1 && !((u32)(1 << a3) & mask))
-                                    {
-                                        if (seg < 0)
-                                            {
-                                                w4new = (pp_ld_u32(cmd + 1 * 4u) & 251658240) | ((pp_ld_u32(cmd + 1 * 4u) + (u32)base) & 16777215);
-                                            }
-                                        else
-                                            {
-                                                w4new = ((pp_ld_u32(cmd + 1 * 4u) + (u32)base) & 16777215) | (u32)((seg & 15) << 24);
-                                            }
-                                        pp_st_u32(cmd + 0 * 4u, 3724607488u);
-                                        pp_st_u32(cmd + 1 * 4u, w4new);
-                                    }
-                                break;
-                                case 225:
-                                    saved = pp_ld_u32(cmd + 1 * 4u);
-                                break;
-                            }
-                    }
-next:
-                if (op != 222)
-                    {
-                        if (sp >= _fp + 0 + 0 * 4u)
-                            {
-                                pp_st_u32(sp, pp_ld_u32(sp) + 8 * 1u);
-                            }
-                    }
+    if (seg < 0)
+        return (word & 0x0F000000u) | ((word + (u32)base) & 0x00FFFFFFu);
+    return ((word + (u32)base) & 0x00FFFFFFu) | (u32)((seg & 15) << 24);
+}
+
+/* Walks the display list from `dl` to its end (0xDF) and relocates, in place, the address word of every command that carries one. The first
+ * vertex load also marks the vertex records it points to (dl_vtx_records_mark). A 0xE0 command with sub-code 1 whose bit (1 << index) is not in
+ * `mask` becomes a 0xDE01 branch to its relocated address. A 0xE1 followed by opcode 4 (the branch) continues the walk one command after the
+ * address it carried; a 0xE1 not followed by 4 or 0xDD skips the following command like any other. */
+void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask)
+{
+    u8 *cmd = dl;
+    u32 saved = 0;   /* the ROM leaves this frame slot unset until a 0xE1 stores it */
+    u32 target = 0;
+    s32 first = 1;
+
+    for (;;) {
+        u8 op = cmd[0];
+
+        {
+            u8 next_op = cmd[8];
+
+            if (op == 1 || op == 221 || op == 222 || op == 218 || op == 220 || (op == 225 && (next_op == 4 || next_op == 221)) || op >= 253) {
+                target = relocated(dl_be32(cmd + 4), base, seg);
+                dl_put32(cmd + 4, target);
             }
-        while (sp >= _fp + 0 + 0 * 4u && sp < _fp + 0 + 10 * 4u);
+            if (op < 5) {
+                if (op == 1) {
+                    if (first) {
+                        first = 0;
+                        dl_vtx_records_mark((s32)target, flag);
+                    }
+                } else if (op == 4) {
+                    cmd = (u8 *)nat_map_host(saved);
+                    if (cmd == NULL)
+                        return;
+                }
+            } else {
+                switch (op) {
+                case 223:
+                    return;
+                case 224: {
+                    u32 first_word = dl_be32(cmd);
+
+                    if (((first_word & 0x00FF0000u) >> 16) == 1 && !((1u << ((first_word & 0xFFFFu) & 31)) & mask)) {
+                        target = relocated(dl_be32(cmd + 4), base, seg);
+                        dl_put32(cmd, 0xDE010000u);
+                        dl_put32(cmd + 4, target);
+                    }
+                    break;
+                }
+                case 225:
+                    saved = dl_be32(cmd + 4);
+                    break;
+                default:
+                    break;
+                }
+            }
+        }
+        cmd += 8;
     }
 }
 
 PPRet pp_thunk_dl_relocate(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_dl_relocate(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, a[4].v.i);
+    ThunkBytes list;
+
+    dl_relocate(thunk_dl_load(&list, a[0].v.i, 8192, 0, 2), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, a[4].v.i);
+    thunk_bytes_store(&list);
     return r;
 }
 const PPPortInfo pp_info_dl_relocate = { "dl_relocate", 0x80096734u, "iiiii", 'v', 32, pp_thunk_dl_relocate, 'g' };
