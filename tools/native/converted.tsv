@@ -173,3 +173,8 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+mat3_copy	math/mat3_copy.c	0x8008D6B0	r1-U5	native ptr	PASS	2000 cases (81 recorded, 24 perturbed per case); mutation 1/1 killed
+mat3_mul_vec3	math/mat3_mul_vec3.c	0x800A61B0	r1-U5	native ptr	PASS	2127 cases (86 recorded + perturbed); mutation 7/7 killed
+vec3_mul_mat3	math/vec3_mul_mat3.c	0x8009E820	r1-U5	native ptr	PASS	1443 cases (58 recorded + perturbed); mutation 8/8 killed
+vec3_mul_mat3_signed	math/vec3_mul_mat3_signed.c	0x8008C544	r1-U5	native ptr	PASS	2001 cases (81 recorded + perturbed); mutation 8/8 killed
+mtx_rot_to_fixed	math/mtx_rot_to_fixed.c	0x8009E8B4	r1-U5	native ptr	PASS	946 cases (43 recorded + perturbed); mutation 7/7 killed

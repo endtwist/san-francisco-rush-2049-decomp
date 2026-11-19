@@ -7,23 +7,31 @@
  * ROM: 0x8009E820 (148 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "native/nat_view.h"
 
-void pp_vec3_mul_mat3(u32 arg0, u32 arg1, u32 arg2);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
 /* vec3_mul_mat3 @ 0x8009E820 */
-void pp_vec3_mul_mat3(u32 arg0, u32 arg1, u32 arg2)
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat)
 {
-    {
-        pp_st_f32(arg1 + 0 * 4u, (pp_ld_f32(arg0 + 0 * 4u) * pp_ld_f32(arg2 + 0 * 4u) + pp_ld_f32(arg0 + 1 * 4u) * pp_ld_f32(arg2 + 3 * 4u)) + pp_ld_f32(arg0 + 2 * 4u) * pp_ld_f32(arg2 + 6 * 4u));
-        pp_st_f32(arg1 + 1 * 4u, (pp_ld_f32(arg0 + 0 * 4u) * pp_ld_f32(arg2 + 1 * 4u) + pp_ld_f32(arg0 + 1 * 4u) * pp_ld_f32(arg2 + 4 * 4u)) + pp_ld_f32(arg0 + 2 * 4u) * pp_ld_f32(arg2 + 7 * 4u));
-        pp_st_f32(arg1 + 2 * 4u, (pp_ld_f32(arg0 + 0 * 4u) * pp_ld_f32(arg2 + 2 * 4u) + pp_ld_f32(arg0 + 1 * 4u) * pp_ld_f32(arg2 + 5 * 4u)) + pp_ld_f32(arg0 + 2 * 4u) * pp_ld_f32(arg2 + 8 * 4u));
-    }
+    s32 k;
+    /* out may be vec: every column reads vec again, after the earlier columns were written, as the original does */
+    for (k = 0; k < 3; k++)
+        out[k] = (vec[0] * mat[0 * 3 + k] + vec[1] * mat[1 * 3 + k]) + vec[2] * mat[2 * 3 + k];
 }
 
 PPRet pp_thunk_vec3_mul_mat3(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_vec3_mul_mat3(a[0].v.i, a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    u32 a_vec = a[0].v.i, a_out = a[1].v.i, a_mat = a[2].v.i;
+    f32 vec[3], out[3], mat[9];
+    f32 *o = out;
+    nat_f32_in(vec, a_vec, 3);
+    nat_f32_in(mat, a_mat, 9);
+    if (a_out == a_vec) o = vec; else nat_f32_in(out, a_out, 3);
+    vec3_mul_mat3(vec, o, mat);
+    nat_f32_out(o, a_out, 3);
     return r;
 }
 const PPPortInfo pp_info_vec3_mul_mat3 = { "vec3_mul_mat3", 0x8009E820u, "iii", 'v', 32, pp_thunk_vec3_mul_mat3, 'g' };
