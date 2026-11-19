@@ -10,4 +10,4 @@ HAND_SRCS += $(GC)/frontend/fe10_ptrum.c
 HAND_SRCS += $(GC)/frontend/fe10_ptcird.c
 # batch 15 lane U
 HAND_SRCS += $(GC)/frontend/fe10_ptu.c
-HAND_SRCS += $(GC)/save/pak_dirty_mark.c $(GC)/save/pak_dirty_next.c
+HAND_SRCS += $(GC)/save/pak_dirty_mark.c $(GC)/save/pak_dirty_next.c $(GC)/save/pak_note_flush.c $(GC)/save/pak_note_flush_locked.c
