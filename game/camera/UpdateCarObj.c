@@ -24,29 +24,31 @@
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
-void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos);
-
-/* update_rear_camera (ROM 0x800E92C8, a private copy in each of its three callers): the camera offset behind a car, from its velocity and
- * orientation: at rest (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended
- * between the two for speeds under 100. It also sets the view's rear-view blend. `car` is the view's car record (CarData): slot at +0x35C, camera
- * mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
+void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos);
 
-static void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
+/* UpdateCarObj @ 0x800EA2DC: poses the car's scene node (`vel` is its position vector, `mat` its orientation) and points the view's camera at the car
+ * at `carpos` from the rear offset (mirrored for camera mode 10).
+ * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
+void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos)
 {
-    f32 a;
-    f32 A;
-    f32 b;
-    f32 B;
-    f32 fact;
-    f32 magvel;
-    f32 at_rest[3] = { 0.0f, 0.0f, 0.0f };      /* the camera offset at rest, in world frame */
+    s32 pl = car->slot_35C;
+    f32 camoff[3];
+    f32 ab = NAT_AT(chase_cam_801526F8, pl).offset_axis_scale;     /* the offset behind the car (negated for mode 10) */
+    f32 AB = NAT_AT(chase_cam, pl).offset_dir_scale;               /* and above it */
+    f32 at_rest[3] = { 0.0f, 0.0f, 0.0f };      /* the offset at rest */
     f32 moving[3];                              /* the offset from the velocity */
     f32 tmp[3];
-    s32 pl = car->slot_35C;
+    f32 a, A, b, B, fact, magvel;
 
+    car_matrix_frame_scale(car, vel, mat);
+    if (car->render_state == 10)
+        ab = -NAT_AT(chase_cam_801526F8, pl).offset_axis_scale;
+    /* update_rear_camera (ROM 0x800E92C8, a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
+     * (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for
+     * speeds under 100; it also sets the view's rear-view blend. */
     if (car->render_state == 8)
         magvel = (f32)0;
     else
@@ -116,20 +118,6 @@ static void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     camoff[0] = moving[0];
     camoff[1] = moving[1];
     camoff[2] = moving[2];
-}
-
-/* UpdateCarObj @ 0x800EA2DC: poses the car's scene node (`vel` is its position vector, `mat` its orientation) and points the view's camera at the car
- * at `carpos` from the rear offset (mirrored for camera mode 10). */
-void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos)
-{
-    s32 pl = car->slot_35C;
-    f32 camoff[3];
-
-    car_matrix_frame_scale(car, vel, mat);
-    if (car->render_state == 10)
-        update_rear_camera(car, -NAT_AT(chase_cam_801526F8, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
-    else
-        update_rear_camera(car, NAT_AT(chase_cam_801526F8, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
     cam_view_follow(car, carpos, NULL, camoff);
 }
 

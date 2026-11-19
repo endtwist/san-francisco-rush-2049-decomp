@@ -90,20 +90,20 @@
   "executed_lines": 15,
   "killed": 6,
   "log": [
-   "' < ' -> ' <= ' line 48: SURVIVED",
-   "' - ' -> ' + ' line 49: killed",
-   "' * ' -> ' + ' line 47: killed",
-   "' < ' -> ' <= ' line 46: EQUIVALENT (identical object)",
-   "' - ' -> ' + ' line 47: killed",
-   "' + ' -> ' - ' line 47: killed",
-   "' + ' -> ' - ' line 47: killed",
-   "' * ' -> ' + ' line 47: killed"
+   "' < ' -> ' <= ' line 139: SURVIVED",
+   "' < ' -> ' <= ' line 137: EQUIVALENT (identical object)",
+   "' - ' -> ' + ' line 140: killed",
+   "' * ' -> ' + ' line 138: killed",
+   "' - ' -> ' + ' line 138: killed",
+   "' + ' -> ' - ' line 138: killed",
+   "' + ' -> ' - ' line 138: killed",
+   "' * ' -> ' + ' line 138: killed"
   ],
   "mutants": 7,
   "sites_executed": 8,
   "sites_total": 8,
   "src": "game/camera/DeathCam.c",
-  "src_sha": "4196bf4f230abe792d88e498c1043200584261d59feea34229c3bfb845190d0a",
+  "src_sha": "e4b3c9ed2dae27c4a76e8d935f0d4bd883032032fd78dac0fd340df2822aeb23",
   "via": "native-diffcheck"
  },
  "FilterBadChars": {
@@ -391,25 +391,20 @@
   "src_sha": "fa903e3444d70a43edfe747ff960ef0d587bafc1dcd179d3d42205a175729de8"
  },
  "UpdateCarObj": {
-  "code_lines": 17,
+  "cases": 163,
+  "code_lines": 9,
   "equivalent": 0,
-  "executed_lines": 17,
-  "killed": 7,
+  "executed_lines": 9,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 121: SURVIVED",
-   "' + ' -> ' - ' line 119: killed",
-   "' + ' -> ' - ' line 125: killed",
-   "' + ' -> ' - ' line 117: killed",
-   "' + ' -> ' - ' line 127: killed",
-   "' * ' -> ' + ' line 121: killed",
-   "' + 861 /*Cr.mode*/)' -> ' + 865 /*Cr.mode*/)' line 119: killed",
-   "' * ' -> ' + ' line 125: killed"
+   "' == ' -> ' != ' line 129: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 19,
-  "sites_total": 19,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/camera/UpdateCarObj.c",
-  "src_sha": "16ff5f901bc3e1b8aa246a4dadbe3f9cce1f5de51c92c92536e15f08ad4aee27"
+  "src_sha": "b9e120a9e52c8de15199840141e21edbea870312fe02ca33233710484677b1ec",
+  "via": "native-diffcheck"
  },
  "View3Cam": {
   "code_lines": 293,

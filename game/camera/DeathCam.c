@@ -27,29 +27,33 @@
 
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
-void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
-
-/* update_rear_camera (ROM 0x800E92C8, a private copy in each of its three callers): the camera offset behind a car, from its velocity and
- * orientation: at rest (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended
- * between the two for speeds under 100. It also sets the view's rear-view blend. `car` is the view's car record (CarData): slot at +0x35C, camera
- * mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
+void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
 
-static void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
+/* DeathCam @ 0x800EA108: the view's camera eye steps to the rear offset of the car; the car's scene node is posed at `pos` with `uvs`.
+ * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
+void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
 {
-    f32 a;
-    f32 A;
-    f32 b;
-    f32 B;
-    f32 fact;
-    f32 magvel;
-    f32 at_rest[3] = { 0.0f, 0.0f, 0.0f };      /* the camera offset at rest, in world frame */
+    s32 slot = car->slot_35C;
+    View *view = &NAT_AT(views, slot);
+    f32 *lag = &NAT_AT(arr_80152708, slot);
+    f32 camoff[3];
+    f32 dir[3];
+    f32 ab = (f32)30;       /* the offset behind the car */
+    f32 AB = (f32)16;       /* and above it */
+    f32 at_rest[3] = { 0.0f, 0.0f, 0.0f };      /* the offset at rest */
     f32 moving[3];                              /* the offset from the velocity */
     f32 tmp[3];
-    s32 pl = car->slot_35C;
+    f32 a, A, b, B, fact, magvel;
+    s32 i;
 
+    scene_node_pose_set((s16)car->model_F4, pos, uvs);
+    *lag = 0.13f;
+    /* update_rear_camera (ROM 0x800E92C8, a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
+     * (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for
+     * speeds under 100; it also sets the view's rear-view blend. */
     if (car->render_state == 8)
         magvel = (f32)0;
     else
@@ -79,8 +83,6 @@ static void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
             moving[0] = car->dir_14[0];
             moving[1] = car->dir_14[1];
             moving[2] = car->dir_14[2];
-            if (ab < (f32)0)
-                moving[1] = -moving[1];
             mat3_mul_vec3(moving, tmp, car->matrix);
             tmp[2] = fabsf(tmp[2]);
             vec3_mul_mat3(tmp, moving, car->matrix);
@@ -109,31 +111,16 @@ static void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
         moving[2] = at_rest[2];
     }
     if (car->render_state == 8)
-        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+        NAT_AT(rear_view_blend, slot).blend = 0.0f;
     else if (car->render_state == 4)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 1.0e2f;
+        NAT_AT(rear_view_blend, slot).blend = 1.0f - magvel / 1.0e2f;
     else if (magvel < 1.0e2f)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
+        NAT_AT(rear_view_blend, slot).blend = 1.0f - magvel * 0.01f;
     else
-        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+        NAT_AT(rear_view_blend, slot).blend = 0.0f;
     camoff[0] = moving[0];
     camoff[1] = moving[1];
     camoff[2] = moving[2];
-}
-
-/* DeathCam @ 0x800EA108: the view's camera eye steps to the rear offset of the car; the car's scene node is posed at `pos` with `uvs`. */
-void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
-{
-    s32 slot = car->slot_35C;
-    View *view = &NAT_AT(views, slot);
-    f32 *lag = &NAT_AT(arr_80152708, slot);
-    f32 camoff[3];
-    f32 dir[3];
-    s32 i;
-
-    scene_node_pose_set((s16)car->model_F4, pos, uvs);
-    *lag = 0.13f;
-    update_rear_camera(car, (f32)30, (f32)16, camoff);
     for (i = 0; i < 3; i++)
         view->v84_84[i] = view->v84_84[i] * (1.0f - *lag) + (pos[i] + camoff[i]) * *lag;
     for (i = 0; i < 3; i++)
