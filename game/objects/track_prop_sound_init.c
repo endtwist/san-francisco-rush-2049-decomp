@@ -10,81 +10,70 @@
  * callback (+20) to 0x80094888 and clears +16.
  *
  * ROM: 0x8010D85C (368 bytes)
+ * Native: the node's link is the model record (TexAnimModel, made at its address) and its data word the address of the model's name; the string
+ * search callee (strstr) and res_palette_find are registry calls on N64 addresses, so the name stays an address and the team digit is read at the
+ * address strstr returns. The word 0x80094888 stored in the node is the ROM entry of effect_node_texture_anim_step: the node's callback word.
+ * The out slot of res_palette_find is the frame slot of the unconverted port (24-byte frame, offset 16; audio/nat_frame.h); it is not read back.
+ * The strings "BLU", "GRN" and "_OFF" are ROM data at 0x80121DA0 / DA4 / DA8 passed to strstr by address.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
-void pp_track_prop_sound_init(u32 obj, s16 mode);
+#define TEXT_BLU 0x80121DA0u
+#define TEXT_GRN 0x80121DA4u
+#define TEXT_OFF 0x80121DA8u
+#define CB_TEXTURE_ANIM_STEP 0x80094888u /* effect_node_texture_anim_step */
 
-/* NOTE: string "_OFF": 22 copies in the image; the retail code of track_prop_sound_init addresses 0x80121DA8 */
+void pp_track_prop_sound_init(EffectNode *obj, s16 mode);
 
-/* NOTE: string "GRN": 9 copies in the image; the retail code of track_prop_sound_init addresses 0x80121DA4 */
-
-/* NOTE: string "BLU" located in dump at 0x80121DA0 */
-
-/* track_prop_sound_init @ 0x8010D85C */
-void pp_track_prop_sound_init(u32 obj, s16 mode)
+void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 name;
-        u32 m;
-        u32 p;
-        s32 i;
-        s32 r;
-        s32 b0;
-        if (mode == 0)
-            {
-                effect_node_free(obj, 1);
-                return;
-            }
-        if (LD(walk_disable) != 0)
-            {
-                return;
-            }
-        m = pp_ld_u32(obj + 12 /*Obj.model*/);
-        if (!(pp_ld_u8(m + 4 /*Model.flags*/) & 1))
-            {
-                name = pp_ld_u32(m + 108 /*Model.name*/);
-                pp_st_s16(m + 90 /*Model.f5A*/, 10);
-                if (rom_strstr(name, 0x80121DA0u) != 0)
-                    {
-                        i = 2;
-                    }
-                else
-                    if (rom_strstr(name, 0x80121DA4u) != 0)
-                        {
-                            i = 1;
-                        }
-                    else
-                        {
-                            i = 0;
-                        }
-                r = (s32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(pp_ld_u32(0x80118E08u + (u32)i * 4u)), pp_ai(_fp + 16), pp_ai(0), pp_ai((u32)(s32)(s8)(LD(g_lang) - 1)), pp_ai(1));
-                i = pp_ld_s16(m + 14 /*Model.id*/);
-                ST(models, i, sound, r);
-                p = rom_strstr(pp_ld_u32(m + 108 /*Model.name*/), 0x80121DA8u);
-                if (p != 0)
-                    {
-                        i = (s8)(pp_ld_u8(p + 4 * 1u) - 48);
-                    }
-                else
-                    {
-                        i = 0;
-                    }
-                pp_st_s16(obj + 4 /*Obj.team*/, (s16)i);
-                pp_st_u8(m + 4 /*Model.flags*/, (u8)(pp_ld_u8(m + 4 /*Model.flags*/) | 1));
-            }
-        pp_st_u32(obj + 20 /*Obj.fn*/, 0x80094888u);
-        pp_st_f32(obj + 16 /*Obj.f10*/, 0.0f);
+    TexAnimModel *m;
+    u32 name;
+    u32 p;
+    s32 i;
+    s32 r;
+
+    if (mode == 0) {
+        effect_node_free(nat_map_n64(obj), 1);
+        return;
     }
+    if (walk_disable != 0)
+        return;
+    m = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(obj->link));
+    if (!(m->flags & 1)) {
+        name = m->data != NULL ? nat_map_n64(m->data) : 0u;
+        m->count = 10;
+        if (rom_strstr(name, TEXT_BLU) != 0)
+            i = 2;
+        else if (rom_strstr(name, TEXT_GRN) != 0)
+            i = 1;
+        else
+            i = 0;
+        r = (s32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(NAT_AT(arr_80118E08, i)), pp_ai(nat_map_n64(NAT_FRAME_SLOT(24, 16))),
+                           pp_ai(0), pp_ai((u32)(s32)(s8)(lang.unk_0_0 - 1)), pp_ai(1));
+        NAT_AT(models, m->id).sound = r;
+        p = rom_strstr(name, TEXT_OFF);
+        if (p != 0)
+            i = (s8)(nt_rd8(p + 4) - 48);
+        else
+            i = 0;
+        obj->count = (s16)i;
+        m->flags = (u8)(m->flags | 1);
+    }
+    obj->unk_14 = CB_TEXTURE_ANIM_STEP;
+    obj->value = 0.0f;
 }
 
 PPRet pp_thunk_track_prop_sound_init(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_track_prop_sound_init(a[0].v.i, (s16)a[1].v.i);
+    pp_track_prop_sound_init((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_track_prop_sound_init = { "track_prop_sound_init", 0x8010D85Cu, "ii", 'v', 32, pp_thunk_track_prop_sound_init, 'g' };

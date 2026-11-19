@@ -10479,25 +10479,30 @@
   "via": "native-diffcheck"
  },
  "track_prop_sound_init": {
-  "code_lines": 55,
+  "cases": 296,
+  "cases_left_out": 11,
+  "code_lines": 36,
   "equivalent": 0,
-  "executed_lines": 52,
-  "killed": 8,
+  "executed_lines": 36,
+  "killed": 10,
   "log": [
-   "' != ' -> ' == ' line 60: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 57: killed",
-   "' + ' -> ' - ' line 59: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' + ' -> ' - ' line 72: killed",
-   "' != ' -> ' == ' line 48: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "' + ' -> ' - ' line 58: killed"
+   "' != ' -> ' == ' line 50: killed",
+   "' == ' -> ' != ' line 42: killed",
+   "' != ' -> ' == ' line 52: killed",
+   "' != ' -> ' == ' line 62: killed",
+   "' + ' -> ' - ' line 63: killed",
+   "' != ' -> ' == ' line 54: killed",
+   "' - ' -> ' + ' line 59: killed",
+   "' != ' -> ' == ' line 46: killed",
+   "' + 4)' -> ' + 8)' line 63: killed",
+   "' - ' -> ' + ' line 63: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 42,
-  "sites_total": 42,
+  "mutants": 10,
+  "sites_executed": 10,
+  "sites_total": 10,
   "src": "game/objects/track_prop_sound_init.c",
-  "src_sha": "c0d1806d0571f20c8a3ef67e1c8b0d5aa4fc4b0e7389bc38f34b11ab6e986667"
+  "src_sha": "c7ee3cfb3b895a64017933f38edb4ff12ff47669e2a36f894e2d4a114f0c5521",
+  "via": "native-diffcheck"
  },
  "transmission": {
   "cases": 717,
