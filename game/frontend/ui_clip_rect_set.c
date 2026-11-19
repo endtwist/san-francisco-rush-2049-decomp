@@ -5,50 +5,22 @@
  * size minus one.
  *
  * ROM: 0x8008A3E4 (136 bytes)
+ * Native: the clip rectangle is the four globals ui_clip_left / ui_clip_top / ui_clip_right / ui_clip_bottom (heap_types.spec) and the screen size video.width / video.height; the right and bottom limits are the screen size minus one.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
-    {
-        s32 temp_v0;
-        s32 temp_v0_2;
-        if (arg0 < 0)
-            {
-                pp_st_s32(0x8012E60Cu, 0);
-            }
-        else
-            {
-                pp_st_s32(0x8012E60Cu, arg0);
-            }
-        if (arg1 < 0)
-            {
-                pp_st_s32(0x8012E668u, 0);
-            }
-        else
-            {
-                pp_st_s32(0x8012E668u, arg1);
-            }
-        temp_v0 = LD(g_video.width) - 1;
-        if (temp_v0 < arg2)
-            {
-                pp_st_s32(0x8012E610u, temp_v0);
-            }
-        else
-            {
-                pp_st_s32(0x8012E610u, arg2);
-            }
-        temp_v0_2 = LD(g_video.height) - 1;
-        if (temp_v0_2 < arg3)
-            {
-                pp_st_s32(0x8012E674u, temp_v0_2);
-                return;
-            }
-        pp_st_s32(0x8012E674u, arg3);
-    }
+    s32 max_x = video.width - 1;
+    s32 max_y = video.height - 1;
+
+    ui_clip_left = arg0 < 0 ? 0 : arg0;
+    ui_clip_top = arg1 < 0 ? 0 : arg1;
+    ui_clip_right = max_x < arg2 ? max_x : arg2;
+    ui_clip_bottom = max_y < arg3 ? max_y : arg3;
 }
 
 PPRet pp_thunk_ui_clip_rect_set(const PPArg *a)

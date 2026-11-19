@@ -2641,7 +2641,7 @@ typedef struct unk_80122743_t unk_80122743_t;
 typedef struct unk_8012289B_t unk_8012289B_t;
 typedef struct unk_80124EF4_t unk_80124EF4_t;
 typedef struct unk_80124FD4_t unk_80124FD4_t;
-typedef struct unk_8012E619_t unk_8012E619_t;
+typedef struct unk_8012E608_t unk_8012E608_t;
 typedef struct unk_8012F738_t unk_8012F738_t;
 typedef struct unk_801391F8_t unk_801391F8_t;
 typedef struct unk_801393A0_t unk_801393A0_t;
@@ -5684,7 +5684,7 @@ enum {
     NAT_SID_unk_8012289B_t = 2626,
     NAT_SID_unk_80124EF4_t = 2627,
     NAT_SID_unk_80124FD4_t = 2628,
-    NAT_SID_unk_8012E619_t = 2629,
+    NAT_SID_unk_8012E608_t = 2629,
     NAT_SID_unk_8012F738_t = 2630,
     NAT_SID_unk_801391F8_t = 2631,
     NAT_SID_unk_801393A0_t = 2632,
@@ -10106,7 +10106,7 @@ struct ai_prev_t {
     f32 unk_8;  /* N64 +0x8 */
 };
 
-/* arr_80153FD8_t: 28 bytes native, 88 bytes N64 */
+/* arr_80153FD8_t: 40 bytes native, 88 bytes N64 */
 struct arr_80153FD8_t {
     s8 busy_vj_busy;  /* N64 +0x0 */
     s8 enabled_vj_enabled;  /* N64 +0x1 */
@@ -10121,6 +10121,9 @@ struct arr_80153FD8_t {
     s16 raw_1A[3];  /* N64 +0x1A */
     s32 unk_20_vj_unk_20;  /* N64 +0x20 */
     u32 deadline_vj_deadline;  /* N64 +0x28 */
+    s8 slot1_busy;  /* N64 +0x2C */
+    s32 slot1_mode;  /* N64 +0x40 */
+    s32 slot1_pressed;  /* N64 +0x4C */
 };
 
 /* ai_base_t: 12 bytes native, 12 bytes N64 */
@@ -26933,11 +26936,11 @@ struct unk_80124FD4_t {
     u32 unk_F18;  /* N64 +0xF18 */
 };
 
-/* unk_8012E619_t: 20 bytes native, 83 bytes N64 */
-struct unk_8012E619_t {
-    u8 unk_0[12];  /* N64 +0x0 */
-    union { f32 unk_27; u32 unk_27_; };  /* N64 +0x27 */
-    s32 unk_4F;  /* N64 +0x4F */
+/* unk_8012E608_t: 20 bytes native, 60 bytes N64 */
+struct unk_8012E608_t {
+    union { s32 unk_0; u32 unk_0_u32; };  /* N64 +0x0 */
+    u8 unk_11[12];  /* N64 +0x11 */
+    union { f32 unk_38; u32 unk_38_; };  /* N64 +0x38 */
 };
 
 /* unk_8012F738_t: 16708 bytes native, 21204 bytes N64 */
@@ -230368,12 +230371,16 @@ extern s32 unk_801277A4;
 extern u32 unk_80129AE8;
 extern unk_80129AEC_t unk_80129AEC[2542];
 extern s32 unk_8012C2A4;
-extern Route routes[6];
+extern Route routes[4];
+extern unk_8012E608_t unk_8012E608;
+extern s32 ui_clip_left;
+extern s32 ui_clip_right;
 extern code_bits_8012E618_t code_bits_8012E618;
-extern unk_8012E619_t unk_8012E619;
 extern fixed_camera_pos_t fixed_camera_pos[4];
+extern s32 ui_clip_top;
 extern s16 effect_node_count;
-extern s8 arr_8012E670[8];
+extern s8 arr_8012E670[4];
+extern s32 ui_clip_bottom;
 extern s16 effect_node_peak;
 extern s16 unk_8012E67A;
 extern s8 team_table[20];

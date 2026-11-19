@@ -4,24 +4,23 @@
  * Of the two 44-byte slots of the player (0x80153FD8 + 88 * player) it takes the last one whose mode word (+20) is nonzero and sets that to 0.
  *
  * ROM: 0x800DD45C (80 bytes)
+ * Native: the 88-byte player record of arr_80153FD8 holds two 44-byte slots: slot 0 is the generated member mode_vj_mode, slot 1 the extension member slot1_mode (heap_types.spec). A player outside the four records is a fault (NAT_AT).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 
 void pp_prompt_box_mode_clear(s32 arg0);
 
 void pp_prompt_box_mode_clear(s32 arg0)
 {
-    {
-        s32 i;
-        u32 d = 0x80153FD8u + (u32)(arg0 * 88) * 1u;
-        for (i = 1; i >= 0; i--)
-            {
-                if (pp_ld_s32(d + (u32)i * 44u + 20 /*.f14*/) != 0)
-                    {
-                        pp_st_s32(d + (u32)i * 44u + 20 /*.f14*/, 0);
-                        return;
-                    }
-            }
+    arr_80153FD8_t *box;
+
+    box = &NAT_AT(arr_80153FD8, arg0);      /* a player outside the four is a fault */
+    if (box->slot1_mode != 0) {
+        box->slot1_mode = 0;
+    } else if (box->mode_vj_mode != 0) {
+        box->mode_vj_mode = 0;
     }
 }
 

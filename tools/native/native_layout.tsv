@@ -4053,12 +4053,16 @@ root	unk_801277A4		0x801277A4	0	4	1	4	be	s32				1
 root	unk_80129AE8		0x80129AE8	0	4	1	4	be	u32				35258
 root	unk_80129AEC		0x80129AEC	0	4	2542	4	be	struct	unk_80129AEC_t			
 root	unk_8012C2A4		0x8012C2A4	0	4	1	4	be	s32				1
-root	routes		0x8012E5E8	0	8	6	8	be	struct	Route			
+root	routes		0x8012E5E8	0	8	4	8	be	struct	Route			
+root	unk_8012E608		0x8012E608	0	60	1	60	be	struct	unk_8012E608_t			
+root	ui_clip_left		0x8012E60C	0	4	1	4	be	s32				1000000
+root	ui_clip_right		0x8012E610	0	4	1	4	be	s32				1000000
 root	code_bits_8012E618		0x8012E618	0	1	1	1	be	struct	code_bits_8012E618_t			
-root	unk_8012E619		0x8012E619	0	83	1	83	be	struct	unk_8012E619_t			
 root	fixed_camera_pos		0x8012E638	0	12	4	12	be	struct	fixed_camera_pos_t			
+root	ui_clip_top		0x8012E668	0	4	1	4	be	s32				1000000
 root	effect_node_count		0x8012E66C	0	2	1	2	be	s16				1000000
-root	arr_8012E670		0x8012E670	0	1	8	1	be	s8				3
+root	arr_8012E670		0x8012E670	0	1	4	1	be	s8				3
+root	ui_clip_bottom		0x8012E674	0	4	1	4	be	s32				1000000
 root	effect_node_peak		0x8012E678	0	2	1	2	be	s16				1000000
 root	unk_8012E67A		0x8012E67A	0	2	1	2	be	s16				3
 root	team_table		0x8012E67C	0	1	20	1	be	s8				41
@@ -18070,6 +18074,9 @@ member	arr_80153FD8_t	arg_vj_arg	0x18	12	2	1	2	be	s16			decomp struct field .arg
 member	arr_80153FD8_t	raw_1A	0x1A	14	2	3	2	be	s16			view bytes	0
 member	arr_80153FD8_t	unk_20_vj_unk_20	0x20	20	4	1	4	be	s32				8
 member	arr_80153FD8_t	deadline_vj_deadline	0x28	24	4	1	4	be	u32			decomp struct field .deadline (port generator comment)	1
+member	arr_80153FD8_t	slot1_busy	0x2C	28	1	1	1	be	s8			heap_types.spec	20
+member	arr_80153FD8_t	slot1_mode	0x40	32	4	1	4	be	s32			heap_types.spec	20
+member	arr_80153FD8_t	slot1_pressed	0x4C	36	4	1	4	be	s32			heap_types.spec	20
 member	ai_base_t	unk_0	0x0	0	4	1	4	be	f32				6
 member	ai_base_t	unk_4	0x4	4	4	1	4	be	f32				2
 member	ai_base_t	unk_8	0x8	8	4	1	4	be	f32				2
@@ -26204,9 +26211,9 @@ member	unk_80124FD4_t	unk_EFC	0xEFC	2548	4	1	4	be	u32			access trace	24096
 member	unk_80124FD4_t	unk_F08	0xF08	2552	4	1	4	be	u32			access trace	24096
 member	unk_80124FD4_t	unk_F0C	0xF0C	2556	4	1	4	be	u32			access trace	24096
 member	unk_80124FD4_t	unk_F18	0xF18	2560	4	1	4	be	u32			access trace	24096
-member	unk_8012E619_t	unk_0	0x0	0	1	12	1	be	u8			access trace	394
-member	unk_8012E619_t	unk_27	0x27	12	4	1	4	be	f32		unk_27_:u32	access trace	414
-member	unk_8012E619_t	unk_4F	0x4F	16	4	1	4	be	s32			access trace	7875390
+member	unk_8012E608_t	unk_0	0x0	0	4	1	4	be	s32		unk_0_u32:u32	access trace	38223536
+member	unk_8012E608_t	unk_11	0x11	4	1	12	1	be	u8			access trace	394
+member	unk_8012E608_t	unk_38	0x38	16	4	1	4	be	f32		unk_38_:u32	access trace	414
 member	unk_8012F738_t	unk_0	0x0	0	4	1	4	be	u32		unk_0_s32:s32	access trace	16845
 member	unk_8012F738_t	unk_4	0x4	4	4	1	4	be	u32		unk_4_s32:s32	access trace	25447
 member	unk_8012F738_t	unk_8	0x8	8	4	1	4	be	f32			access trace	4177

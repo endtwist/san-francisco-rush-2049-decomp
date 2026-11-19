@@ -132,3 +132,18 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+
+# ---- lane r1-B7: bytes of existing blocks that the access trace never touched but the converted functions read or write.
+# `extend BLOCK` adds members to a generated block (root name) or record type; N64 offsets inside the record; KIND[N:ES] is N elements ES bytes apart.
+#   prompt boxes: 4 players x 2 slots of 44 bytes in one 88-byte record; the generated members cover slot 0, these are slot 1 (+44) of the
+#   fields prompt_box_mark_done and prompt_box_mode_clear use (busy +0, mode +20, pressed buttons +32 of a slot)
+extend arr_80153FD8
+  slot1_busy    44 s8
+  slot1_mode    64 s32
+  slot1_pressed 76 s32
+#   the 2D clip rectangle (game/frontend/ui_clip_rect_set.c writes it, ui_fill_rect / ui_dl_begin / draw_tex_rect read it): four words the state
+#   map splits over other blocks by width (routes, arr_8012E670); names are proposals for the naming lane
+global ui_clip_left 0x8012E60C s32
+global ui_clip_right 0x8012E610 s32
+global ui_clip_top 0x8012E668 s32
+global ui_clip_bottom 0x8012E674 s32
