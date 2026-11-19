@@ -520,7 +520,8 @@ all 47 pass diffcheck over the recorded, perturbed and synthetic cases: 20,067 c
 
 Whole-game gates on the model change (a tree without converted functions, as the coexistence rule says; the base is the merge base with `main`):
 `tools/native/core_tests.sh` passes (ser_test 4 random images, `bad_bytes=0`, one home per byte; tree_test; heap_test 6 seeds x 600 operations; res_test 183
-resources); `gram.py --native-head` on the 22 sessions: see the last paragraph.
+resources); `gram.py --native-head` on the 22 sessions, final model (head = the merge-base game tree with this branch's `game/native`): 22 of 22 sessions identical on every
+field, 140,876 fields compared (serializer path equal to the direct path), 693 s wall.
 
 **How the units are verified.**
 
