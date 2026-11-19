@@ -760,6 +760,11 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
   cases are left out by hash (`55290f860d5eb2bd`, `060197ae6854b003`, `65530796f1bce1a5`): `heap_poison` writes freed-payload bytes that no member covers (U5's reason).
   Per-function extras the lanes used: `tanf` with `tools/native/targeted/b9_modff_replay.c`; `profile_car_get`, `profile_car_part_get`, `profile_colour_get`,
   `profile_view_get` with `game/native/loaders/nl_save.c`; every run links `game/native/nat_heap.c` and the production library of the same tree.
+- Perturbed cases (`--perturb 8`, reference: the merge base's functions) for the 34 recorded functions whose code the integration changed: 24 pass every case (for example
+  `engine` 218, `autoshift` 295, `set_text_rgba` 279, `car_light_tex_select` 399, `res_slot_find` 414); 10 fail only on cases outside the function's domain: a table index outside
+  the native table (bound guard: `voiceFree` 16 of 699, `voiceKillSound` 1, `carsetup` 2, `car_model_slot_init` 3, `res_slot_release` 1, `res_slot_type_init` 10, `res_slot_loaded_get` 6,
+  `ui_dl_end` 161 of 429, `view_record_pos_to_player_node` 16 of 80) and bytes of a word the callee overwrote that no member holds (`view_frame_quads_free`, 10 of 47, bytes of
+  `input_buffer`). `trk_grid_descend` was not perturbed (each variant gathers 8,192 grid nodes through the thunk and runs into the 20 s case limit; B6 measured the same).
 - G-ram, `--native-head` (serializer round trip on all 22 sessions; the head tree is the merge base's `game/` with this branch's `game/native/`, because the mixed
   `game/` cannot run the game): 22 of 22 sessions identical in every field, 140,876 fields.
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop1`): 14 pass, 0 fail, 9 skip. The skips are the six oracle suites, `race` (only its non-linking stages ran), `ai` (no suite) and
