@@ -180,8 +180,16 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         int shown = 0;
         for (u32 i = 0; i < d->nin; i++) {
             u32 p = d->in[2 * i], want = d->in[2 * i + 1];
-            if (!dc_native_identity && p >= GC_RDRAM_SIZE && 0x80000000u + p < cur->entry_sp) continue;   /* the caller's own emulated frame */
             u32 got = peek_word(sr, ss, p);
+            if (!dc_native_identity && p >= GC_RDRAM_SIZE && 0x80000000u + p < cur->entry_sp) {   /* the caller's own emulated frame */
+                /* DC_FRAME_IN=1: a frame word the native code itself wrote (it differs from the case's entry value: a slot of audio/nat_frame.h
+                 * that carries an argument to a callee not converted yet), or that the original left different from its entry value, must
+                 * be what the original left there; a word the native code did not change and the original did not either is skipped (the
+                 * native code has no frame and the entry value is not the original's pre-call value). */
+                u32 entry = got; int has = 0;
+                for (u32 k = 0; k < cur->nw; k++) if (cur->w[3 * k] == p) { entry = cur->w[3 * k + 1]; has = 1; break; }
+                if (!getenv("DC_FRAME_IN") || (got == peek_word(g_prer, g_pres, p) && !(has && want != entry))) continue;
+            }
             if (got != want && shown++ < 3) fail("call %u 0x%08X reads word 0x%08X = %08X, recorded %08X", next_kid - 1, addr, 0x80000000u | p, got, want);
         }
         free(tr); free(ts);

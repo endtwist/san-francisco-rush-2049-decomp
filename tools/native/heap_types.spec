@@ -585,13 +585,19 @@ struct RoadBranch 16
   num  10 u16
   pts  12 ptr RoadPoint
 #   the model record an effect node drives (EffectNode.link; effect_node_texture_anim_step): the record table has no struct for it, only the
-#   members that function uses are declared (the scene node, the object kind row, the frame shown, the first frame and the frame count)
-struct TexAnimModel 96
+#   members that function uses are declared (the scene node, the object kind row, the frame shown, the first frame and the frame count);
+#   round 2 (B6): the flag byte +4 (bit 1: set up; bit 2 of the prop callbacks: shown), the scene node handle word (+12: this high half and `id` as its low half), the
+#   UV matrix at +20, and the data word +108 (an N64 address: the angle / velocity vector of the spinning objects, the name string of a track prop)
+struct TexAnimModel 112
+  flags  4 u8
+  handle_hi 12 s16
   id    14 s16
   type  16 s16
+  mat   20 f32[9]
   cur   80 s16
   base  88 s16
   count 90 s16
+  data  108 ptr
 # ---- lane r1-B4 (game/render scene nodes): the scene-node pool. The state map cut `models` at 61 records because the bytes after them are
 #      claimed by unrelated placeholder blocks, but the sessions keep up to 373 nodes live (scene_node_find_parent over every recorded call: the
 #      count at 0x80156990 reaches 373). 373 is the evidence-based length (highest node in use in the 22 sessions); the real capacity is not known.
@@ -1242,3 +1248,6 @@ root speedo_pos 0x80115A48 SpeedoSlot 20
 # elements the update negates) and the previous position at +84 (mirror_x / y / z of the generated record).
 extend views
   rot_30 48 f32[9]
+#   the angle / velocity vector a spinning object's data word (TexAnimModel.data) points at (object_rotate_*_update, track_prop_car_match_update)
+struct AngleVec 12
+  v 0 f32[3]

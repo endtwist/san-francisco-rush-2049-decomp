@@ -5108,25 +5108,27 @@
   "src_sha": "8830b83e55265d51e012c84d0c815a600818760f05267026892d8988cca8a5be"
  },
  "object_rotate_by_velocity_update": {
-  "code_lines": 22,
-  "equivalent": 4,
-  "executed_lines": 22,
-  "killed": 4,
+  "cases": 637,
+  "code_lines": 18,
+  "equivalent": 1,
+  "executed_lines": 15,
+  "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 27: killed",
-   "' == ' -> ' != ' line 25: killed",
-   "' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 29: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 32: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 30: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 20: killed"
+   "' + ' -> ' - ' line 36: EQUIVALENT (identical object)",
+   "' == ' -> ' != ' line 28: killed",
+   "' + ' -> ' - ' line 38: killed",
+   "' + ' -> ' - ' line 37: killed",
+   "' == ' -> ' != ' line 32: killed",
+   "' * ' -> ' + ' line 36: killed",
+   "' * ' -> ' + ' line 38: killed",
+   "' * ' -> ' + ' line 37: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 31,
-  "sites_total": 31,
+  "mutants": 7,
+  "sites_executed": 8,
+  "sites_total": 8,
   "src": "game/objects/object_rotate_by_velocity_update.c",
-  "src_sha": "af1a8ee6743ae62a3e4825910fb487fd61376a511f108566b7a5d3c19ff778b2"
+  "src_sha": "dc9bfb992d86f4765be15618ec4881da7115eb8ec986ac99617ccb7074e28ca9",
+  "via": "native-diffcheck"
  },
  "object_rotate_countdown_update": {
   "code_lines": 31,
