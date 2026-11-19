@@ -765,6 +765,14 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
   the native table (bound guard: `voiceFree` 16 of 699, `voiceKillSound` 1, `carsetup` 2, `car_model_slot_init` 3, `res_slot_release` 1, `res_slot_type_init` 10, `res_slot_loaded_get` 6,
   `ui_dl_end` 161 of 429, `view_record_pos_to_player_node` 16 of 80) and bytes of a word the callee overwrote that no member holds (`view_frame_quads_free`, 10 of 47, bytes of
   `input_buffer`). `trk_grid_descend` was not perturbed (each variant gathers 8,192 grid nodes through the thunk and runs into the 20 s case limit; B6 measured the same).
+- Mutation evidence follows the source: 58 archived entries (`via native-diffcheck`) had a `src_sha` that no longer matched after the merges and the integration edits. 53 were
+  re-measured (`diffcheck --mutate --archive`, recorded cases plus 8 perturbed variants per case; the 15 below 80% again with 24 variants and 12 mutants) and archived as measured;
+  5 functions have no recorded call (`prompt_box_mark_done`, `prompt_box_mode_clear`, `options_defaults_init`, `voiceKill`, `car_pedal_input`) and cannot be re-measured here: their
+  entries stay stale. Kill rates now: 100% for 22 functions, 80 to 99% for 14 (for example `autoshift` 10/12, `car_light_tex_select` 9/10, `path_nearest_point` 8/10, `carsetup` 7/8,
+  `engine` 7/8), no killable mutant for 7. Below 80% (the lanes had higher rates with hand-made boundary cases and 24 to 100 perturbed variants per case; those recordings are
+  ROM-derived and were not kept, so the V3 evidence of these has to be rebuilt with targeted cases): `attract_slots_setup` 3/4, `car_slot_nodes_init` 1/4, `car_visuals_hide` 2/4,
+  `options_menu_input` 4/9, `path_nearest_point_set` 6/11, `path_pos_advance` 7/10, `race_slot_configs_assign` 8/12, `seqHandle` 0/1, `synth_mcmd_vibrato` 3/4, `lang_res_swap` 2/3,
+  `synth_mcmd_random_note` 0/8 (4 equivalent).
 - G-ram, `--native-head` (serializer round trip on all 22 sessions; the head tree is the merge base's `game/` with this branch's `game/native/`, because the mixed
   `game/` cannot run the game): 22 of 22 sessions identical in every field, 140,876 fields.
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop1`): 14 pass, 0 fail, 9 skip. The skips are the six oracle suites, `race` (only its non-linking stages ran), `ai` (no suite) and
