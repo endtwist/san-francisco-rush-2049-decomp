@@ -152,9 +152,15 @@ void pp_race_car_object_hit_test(s16 player)
     }
 }
 
+/* The pool nodes are heap records the model holds as objects made from typed pointer members of other objects; the pointer of a global block
+ * (obj_pool.active) is only resolved to a member, so the thunk makes the head node's object (its link and level object members follow). */
 PPRet pp_thunk_race_car_object_hit_test(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    u32 head = nat_peek_u32(0x80151AB8u);
+
+    if (head != 0)
+        obj_pool.active = (ObjNode *)nat_obj_at(NAT_SID_ObjNode, head);
     pp_race_car_object_hit_test((s16)a[0].v.i);
     return r;
 }
