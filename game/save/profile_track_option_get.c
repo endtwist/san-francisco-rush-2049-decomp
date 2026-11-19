@@ -6,47 +6,51 @@
  * in order; any other selector gives 0.
  *
  * ROM: 0x800B4B00 (148 bytes)
+ *
+ * Native: the handle chain (profile_chain.h) has no record types in the model yet; the function walks the typed shapes. Never
+ * called in the 22 sessions (profile_option_get.c has its own static copy that the game runs): no recorded cases.
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "save/profile_chain.h"
 
-s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode);
+s8 profile_track_option_get(const ProfileOwner *owner, u8 selector, s32 mode);
 
-s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode)
+s8 profile_track_option_get(const ProfileOwner *owner, u8 selector, s32 mode)
 {
-    {
-        u32 fields = pp_ld_u32(pp_ld_u32(pp_ld_u32(owner + 0 /*Owner.object*/) + 44 /*Object.resource*/) + 0 /*Resource.fields*/);
-        switch ((s32)selector)
-            {
-                case 21:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 0 * 1u);
-                case 22:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 1 * 1u);
-                case 23:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 2 * 1u);
-                case 24:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 3 * 1u);
-                case 26:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 4 * 1u);
-                case 27:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 5 * 1u);
-                case 28:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 6 * 1u);
-                case 29:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 7 * 1u);
-                case 30:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 8 * 1u);
-                case 31:
-                    return pp_ld_s8(fields + 80 /*Fields.modeA*/ + 9 * 1u);
-                default:
-                    return 0;
-            }
+    const ProfileFields *fields = owner->object->resource->fields;
+    (void)mode;
+    switch ((s32)selector) {
+    case 21:
+        return fields->modeA[0];
+    case 22:
+        return fields->modeA[1];
+    case 23:
+        return fields->modeA[2];
+    case 24:
+        return fields->modeA[3];
+    case 26:
+        return fields->modeA[4];
+    case 27:
+        return fields->modeA[5];
+    case 28:
+        return fields->modeA[6];
+    case 29:
+        return fields->modeA[7];
+    case 30:
+        return fields->modeA[8];
+    case 31:
+        return fields->modeA[9];
+    default:
+        return 0;
     }
 }
 
 PPRet pp_thunk_profile_track_option_get(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_profile_track_option_get(a[0].v.i, (u8)a[1].v.i, (s32)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    ProfileOwner w; ProfileObject o; ProfileResource res; ProfileFields f;
+    r.i = (u32)(s32)profile_track_option_get(profile_chain_build(a[0].v.i, &w, &o, &res, &f), (u8)a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_profile_track_option_get = { "profile_track_option_get", 0x800B4B00u, "iii", 'i', 8, pp_thunk_profile_track_option_get, 'g' };
