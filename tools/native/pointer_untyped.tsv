@@ -41,10 +41,6 @@ fail_delete	handle	function not reached by the 22 sessions and no typed caller a
 gain16	k	function not reached by the 22 sessions and no typed caller argument
 lfo	ph_addr	function not reached by the 22 sessions and no typed caller argument
 pp_ForceApart	dir	function not reached by the 22 sessions and no typed caller argument
-pp_NewBlit	object	the observed values are not in a modelled block (100% none)
-pp_NewMultiBlit	curblit	the observed values are not in a modelled block (93% none)
-pp_RenameBlit	blit	no usable type (nostruct)
-pp_UpdateBlit	spr	the observed values are not in a modelled block (100% none)
 pp_UpdateCarObj	car	no usable type (nostruct)
 pp___ecvt_internal	_fp	function not reached by the 22 sessions and no typed caller argument
 pp___ecvt_internal	p	function not reached by the 22 sessions and no typed caller argument
@@ -110,7 +106,6 @@ pp_heap_free	heap	function not reached by the 22 sessions and no typed caller ar
 pp_heap_handle_alloc	h	function not reached by the 22 sessions and no typed caller argument
 pp_heap_handle_alloc	t	the observed values are not in a modelled block (100% none)
 pp_heap_init	heap	the observed values are not in a modelled block (100% none)
-pp_hud_speed_bg_anim	obj	the observed values are not in a modelled block (100% none)
 pp_hw_ai_set_frequency	frequency	function not reached by the 22 sessions and no typed caller argument
 pp_hw_stream_loop_pad	samples	function not reached by the 22 sessions and no typed caller argument
 pp_hw_subframe_build	_t2	the observed values are not in a modelled block (100% none)
@@ -248,8 +243,6 @@ pp_target_overlap_low	slotp	function not reached by the 22 sessions and no typed
 pp_target_pickup_collect	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_target_visual_start	v	function not reached by the 22 sessions and no typed caller argument
 pp_trk_road_tube	r0	function not reached by the 22 sessions and no typed caller argument
-pp_ui_box_move	group	the observed values are not in a modelled block (100% none)
-pp_ui_box_text_pair_set	arg0	the observed values are not in a modelled block (100% none)
 pp_unl_recompute	base	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_unl_recompute	cup2	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_unl_recompute	stunt	interior type ghost+*: the variable is only passed on, no access gives a shape

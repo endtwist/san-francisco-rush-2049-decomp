@@ -25,7 +25,7 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
 /* the ROM keeps the draw mode it decided on in a stack slot of its 632-byte frame (data/romslots.txt, 628(sp)): here it is a local */
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile)
 {
-    s32 mode;
+    s32 mode = ui.draw_mode;               /* a type that sets no mode keeps the current one (the ROM read a stale stack slot here) */
     u32 img = nat_map_n64(image);          /* the image's address as the RDP commands carry it: it is offset to the row ult and stored, never read */
     u16 masks;
     u16 maskt;

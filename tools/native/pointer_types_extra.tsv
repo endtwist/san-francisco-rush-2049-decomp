@@ -188,8 +188,6 @@ pp_trk_seg_local	position	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_trk_surface_probe	mat	ptrshape_15	shape	shape	3 accesses offsets 12:f32,16:f32,20:f32
 pp_trk_surface_probe	out	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_trk_surface_probe	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
-pp_ui_box_text_pair_set	arg1	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u8,2:u8,3:u8
-pp_ui_box_text_pair_set	arg2	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u8,2:u8,3:u8
 pp_update_rear_camera	car	ptrshape_19	shape	shape	7 accesses offsets 20:f32,24:f32,28:f32,168:f32,172:f32,860:s8,861:s8
 pp_vadd	a	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_vadd	b	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32

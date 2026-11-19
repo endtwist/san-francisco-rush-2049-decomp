@@ -162,3 +162,11 @@ global unk_8012E688 0x8012E688 s64
 # 0x8012E6C0: the index of the command buffer being built. ui_dl_begin adds 1 (the ported code reads it as track_render[38872].depth) and
 # sets it to 0 when it reaches 2; the buffer is 0x80124FE8 + 19200 * index (ui_dl_end). No member in the state map covers it.
 global ui_dl_index 0x8012E6C0 s32
+
+# The speedometer position table (game/hud/hud_speed_bg_anim.c): x and y of the speed background of player `idx` when `n` players race, at
+# 0x80115A48 + n * 32 + idx * 8 (flat entry n * 4 + idx: four players per group, group n = 1 .. 4 for the player count; the entries of
+# group 0 are at the start of the table). The state map has one 8-byte entry, the only one the access trace saw.
+struct SpeedoSlot 8
+  x 0 s32
+  y 4 s32
+root speedo_pos 0x80115A48 SpeedoSlot 20

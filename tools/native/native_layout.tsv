@@ -2930,7 +2930,7 @@ root	unk_80115058		0x80115058	0	2	1	2	be	s16				1
 root	unk_8011505A		0x8011505A	0	2	1	2	be	s16				1
 root	unk_8011505C		0x8011505C	0	4	1	4	be	u32				1
 root	unk_80115060		0x80115060	0	4	1	4	be	u32				1
-root	unk_80115064		0x80115064	0	2560	1	2560	be	struct	unk_80115064_t			
+root	unk_80115064		0x80115064	0	2532	1	2532	be	struct	unk_80115064_t			
 root	unk_801150D8		0x801150D8	0	4	1	4	be	u32				1
 root	unk_8011511C		0x8011511C	0	4	1	4	be	u32				1
 root	unk_80115120		0x80115120	0	4	1	4	be	u32				1
@@ -3017,11 +3017,7 @@ root	unk_801159B4		0x801159B4	0	4	1	4	be	u32				1
 root	unk_801159D4		0x801159D4	0	4	1	4	be	u32				1
 root	unk_801159D8		0x801159D8	0	4	1	4	be	u32				1
 root	unk_801159F4		0x801159F4	0	4	1	4	be	u32				1
-root	speedo_pos		0x80115A48	0	32	1	32	be	struct	speedo_pos_t			
-root	unk_80115A54		0x80115A54	0	2	1	2	be	s16				1
-root	unk_80115A64		0x80115A64	0	4	1	4	be	u32				1
-root	arr_80115AC8		0x80115AC8	0	32	2	32	be	struct	arr_80115AC8_t			
-root	arr_80115ACC		0x80115ACC	0	4	3	32	be	s32				4
+root	speedo_pos		0x80115A48	0	8	21	8	be	struct	SpeedoSlot			
 root	arr_80115B48		0x80115B48	0	4	1	32	be	s32				1
 root	arr_80115B4C		0x80115B4C	0	4	3	32	be	s32				1
 root	arr_80115BC8		0x80115BC8	0	4	1	32	be	s32				2
@@ -15840,18 +15836,16 @@ member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	results_menu_80114728_t	handle	0x4	4	4	1	4	be	u32			N2.tsv	4
 member	results_menu_80114728_t	y_1C2	0x1C2	8	2	1	2	be	s16			rec H5+review-ok	13
 member	results_menu_80114728_t	x_1C8	0x1C8	10	2	1	2	be	s16			rec H5	13
-member	results_menu_80114728_t	x_1340	0x1340	12	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	y_1344	0x1344	16	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	x_1540	0x1540	20	4	1	4	be	s32			rec H5+review-ok	13
-member	results_menu_80114728_t	y_1544	0x1544	24	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	x_1560	0x1560	28	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	y_1564	0x1564	32	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	x_s32	0x1700	36	4	1	4	be	s32		x_u32:u32	rec H5	13
-member	results_menu_80114728_t	y_1704	0x1704	40	4	1	4	be	u32			rec H5	13
-member	results_menu_80114728_t	x_1800	0x1800	44	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	y_1804	0x1804	48	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	x_1880	0x1880	52	4	1	4	be	s32			rec H5	13
-member	results_menu_80114728_t	y_1884	0x1884	56	4	1	4	be	s32			rec H5	13
+member	results_menu_80114728_t	x_1540	0x1540	12	4	1	4	be	s32			rec H5+review-ok	13
+member	results_menu_80114728_t	y_1544	0x1544	16	4	1	4	be	s32			rec H5	13
+member	results_menu_80114728_t	x_1560	0x1560	20	4	1	4	be	s32			rec H5	13
+member	results_menu_80114728_t	y_1564	0x1564	24	4	1	4	be	s32			rec H5	13
+member	results_menu_80114728_t	x_s32	0x1700	28	4	1	4	be	s32		x_u32:u32	rec H5	13
+member	results_menu_80114728_t	y_1704	0x1704	32	4	1	4	be	u32			rec H5	13
+member	results_menu_80114728_t	x_1800	0x1800	36	4	1	4	be	s32			rec H5	13
+member	results_menu_80114728_t	y_1804	0x1804	40	4	1	4	be	s32			rec H5	13
+member	results_menu_80114728_t	x_1880	0x1880	44	4	1	4	be	s32			rec H5	13
+member	results_menu_80114728_t	y_1884	0x1884	48	4	1	4	be	s32			rec H5	13
 member	results_menu_t	mode	0x0	0	4	1	4	be	s32			N2.tsv	7
 member	results_menu_t	selected	0x970	4	4	1	4	be	s32			N3.tsv	19
 member	unk_80114744_t	unk_0	0x0	0	4	1	4	be	f32				3
@@ -21858,6 +21852,8 @@ member	UnlockFrameRow	frame	0x0	0	1	6	1	be	s8			heap_types.spec	20
 member	TimeDigitRow	digit	0x0	0	1	8	1	be	u8			heap_types.spec	20
 member	Gfx	w0	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	Gfx	w1	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	SpeedoSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	SpeedoSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -24451,10 +24447,6 @@ member	unk_80115064_t	unk_998	0x998	2132	4	1	4	be	u32			access trace	2
 member	unk_80115064_t	unk_99C	0x99C	2136	2	8	2	be	s16			access trace	16
 member	unk_80115064_t	unk_9AC	0x9AC	2152	4	4	4	be	u32			access trace	8
 member	unk_80115064_t	unk_9E0	0x9E0	2168	4	1	4	be	u32			access trace	12
-member	unk_80115064_t	unk_9EC	0x9EC	2172	2	1	2	be	s16			access trace	6
-member	unk_80115064_t	unk_9EE	0x9EE	2174	2	1	2	be	s16			access trace	6
-member	unk_80115064_t	unk_9F2	0x9F2	2176	2	1	2	be	s16			access trace	6
-member	unk_80115064_t	unk_9F4	0x9F4	2180	4	3	4	be	u32			access trace	24
 member	unk_80115CA8_t	unk_0	0x0	0	4	1	4	be	s32			access trace	15413
 member	unk_80115CA8_t	unk_4	0x4	4	4	1	4	be	s32			access trace	15413
 member	unk_8011617B_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1

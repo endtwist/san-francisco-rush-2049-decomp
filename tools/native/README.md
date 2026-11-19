@@ -117,6 +117,23 @@ in it by hand against the generated native types (`tools/native/proof/`: the thr
 generated serializer), records, perturbs, checks and mutates them, and checks that a deliberately broken `tree_walk` fails.
 Nothing goes into `game/`. The walk-through with the numbers is in `plans/native-conversion.md`.
 
+## Targeted cases whose result comes from the reference
+
+A function no session calls (NOCASES), or a comparison the sessions never take at its boundary (`mode >= 4` at exactly 4), gets cases
+from `targeted/seed_cases.py`. The author states only the **entry** of a call in a spec file (arguments, the words the call reads, the
+callee log when it calls others); the tool writes them as `.dcc` seeds, has the reference run each one (`DC_PERTURB_EXACT=1`
+makes `--perturb` run the seed itself instead of a variation of it) and keeps the record the reference wrote (exit words, return
+value, calls made) under `<cases>/targeted/`. Nothing in a seed is an expectation. Specs of this kind: `targeted/u6_*.py`.
+A seed at an address no member of the model covers cannot show a write (the export leaves such bytes as they were): seed addresses
+inside a mapped block when the function writes.
+
+`game/native/nat_thunk.h` holds what a thunk needs for pointer arguments that the function only reads or writes through: `nt_rd32 /
+nt_rd16 / nt_rd8 / nt_rdf` and `nt_wr32 / nt_wr16 / nt_wr8 / nt_wrf` (a word of the caller's frame is a cell, anything else the native
+state; sub-word values as the game reads them), `nat_bytes_view` (a read-only foreign byte run, for a byte string the function reads
+and whose address it hands on) and `nat_profile_owner_view` (the profile chain of `native/profile_types.h`). The thunk reads the value
+into a local, passes the local, and writes the result back; the converted function itself sees plain typed values and pointers.
+Note: diffcheck keys its build directory on the source files only, so delete the build directory after changing a header.
+
 ## Files
 
 - `diffcheck`, `dc.py` -- the driver: resolve, build, run, perturb, mutate.

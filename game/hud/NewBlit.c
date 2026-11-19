@@ -8,40 +8,41 @@
  * ROM: 0x800B3704 (228 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-u32 pp_NewBlit(u32 owner, s32 x, s32 y);
+Blit *pp_NewBlit(u32 owner, s32 x, s32 y);
 
-u32 pp_NewBlit(u32 owner, s32 x, s32 y)
+Blit *pp_NewBlit(u32 owner, s32 x, s32 y)
 {
-    {
-        u32 object;
-        if (LD(g_hud.blit_active_count) >= 200)
-            return 0;
-        object = LD(blit_pool, ({ u32 _t1 = 0x80149788u; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _o; }), blit);
-        pp_st_u32(object + 0 /*PoolObject.owner*/, owner);
-        pp_st_s16(object + 14 /*PoolObject.x*/, (s16)x);
-        pp_st_s16(object + 16 /*PoolObject.y*/, (s16)y);
-        pp_st_u8(object + 26 /*PoolObject.field1a*/, 0);
-        pp_st_u8(object + 25 /*PoolObject.field19*/, 0);
-        pp_st_u8(object + 27 /*PoolObject.active*/, 1);
-        pp_st_s32(object + 60 /*PoolObject.field3c*/, 0);
-        pp_st_s32(object + 40 /*PoolObject.field28*/, 0);
-        pp_st_s32(object + 44 /*PoolObject.field2c*/, -1);
-        pp_st_s32(object + 48 /*PoolObject.field30*/, -1);
-        pp_st_s32(object + 56 /*PoolObject.field38*/, 0);
-        InitBlit(object);
-        pp_st_s16(object + 52 /*PoolObject.handle*/, (s16)ZOID_AddBlit(pp_ld_u16(object + 12 /*PoolObject.resource*/), 0, 0, x, y, -1, -1));
-        UpdateBlit(object);
-        return object;
-    }
+    Blit *object;
+
+    if (hud.blit_active_count >= 200)
+        return NULL;
+    object = NAT_AT(blit_pool, hud.blit_active_count++).blit;
+    object->name = owner;
+    object->x = (s16)x;
+    object->y = (s16)y;
+    object->hide = 0;
+    object->flip = 0;
+    object->active = 1;
+    object->child = NULL;
+    object->anim_func = 0;
+    object->anim_id = (u32)-1;
+    object->unk_30 = -1;
+    object->unk_38 = 0;
+    InitBlit(nat_map_n64(object));
+    object->render_slot = (u16)(s16)ZOID_AddBlit(object->tex_index, 0, 0, x, y, -1, -1);
+    UpdateBlit(nat_map_n64(object));
+    return object;
 }
 
 PPRet pp_thunk_NewBlit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_NewBlit(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
+    r.i = nat_map_n64(pp_NewBlit(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i));
     return r;
 }
 const PPPortInfo pp_info_NewBlit = { "NewBlit", 0x800B3704u, "iii", 'i', 32, pp_thunk_NewBlit, 'g' };

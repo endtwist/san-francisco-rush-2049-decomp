@@ -8,42 +8,42 @@
  * ROM: 0x80094EC8 (192 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
 
 static void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12);
-void pp_UpdateBlit(u32 spr);
+void pp_UpdateBlit(Blit *spr);
 
-static
-void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12)
+/* sets the texture, palette, model and the four halfwords of draw slot `index` (32-byte records at 0x80140BF0) */
+static void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12)
 {
-    {
-        u32 r = 0x80140BF0u + index * 32u;
-        STR(battle_rules_x, r, tex, w4);
-        STR(battle_rules_x, r, pal, w0);
-        STR(battle_rules_x, r, model, (u16)h8);
-        pp_st_u16(r + 10 /*.halfA*/, (u16)hA);
-        pp_st_u16(r + 12 /*.halfC*/, (u16)hC);
-        pp_st_u16(r + 16 /*.half10*/, (u16)h10);
-        pp_st_u16(r + 18 /*.half12*/, (u16)h12);
-    }
+    input_buffer_t *r = &NAT_AT(input_buffer, index);
+
+    r->tex = w4;
+    r->pal = w0;
+    r->model = (u16)h8;
+    r->x = (s16)hA;
+    r->y = (s16)hC;
+    r->w = (s16)h10;
+    r->h = (s16)h12;
 }
 
-void pp_UpdateBlit(u32 spr)
+void pp_UpdateBlit(Blit *spr)
 {
-    {
-        pp_Input_InitPadHandlers(pp_ld_u16(spr + 52 /*.index*/), pp_ld_u16(spr + 12 /*.unkC*/), pp_ld_u32(spr + 8 /*.unk8*/), pp_ld_u32(spr + 4 /*.unk4*/), (u32)pp_ld_s16(spr + 14 /*.unkE*/), (u32)pp_ld_s16(spr + 16 /*.unk10*/), (u32)pp_ld_s16(spr + 20 /*.unk14*/), (u32)pp_ld_s16(spr + 22 /*.unk16*/));
-        blit_slot_crop_set((s32)pp_ld_u16(spr + 52 /*.index*/), (s32)pp_ld_s16(spr + 28 /*.unk1C*/), (s32)pp_ld_s16(spr + 30 /*.unk1E*/), (s32)pp_ld_s16(spr + 32 /*.unk20*/), (s32)pp_ld_s16(spr + 34 /*.unk22*/));
-        blit_slot_data_set((s32)pp_ld_u16(spr + 52 /*.index*/), (s32)pp_ld_s8(spr + 26 /*.unk1A*/), (s32)pp_ld_u8(spr + 24 /*.unk18*/), pp_ld_u16(spr + 18 /*.unk12*/));
-        blit_slot_flip_flag_set((s32)pp_ld_u16(spr + 52 /*.index*/), (s32)pp_ld_u8(spr + 25 /*.unk19*/));
-        blit_slot_callback_flag_set((s32)pp_ld_u16(spr + 52 /*.index*/), pp_ld_s32(spr + 0 /*.unk0*/) == -1);
-    }
+    pp_Input_InitPadHandlers(spr->render_slot, spr->tex_index, nat_map_n64(spr->info), spr->image, (u32)spr->x, (u32)spr->y,
+                             (u32)spr->width, (u32)spr->height);
+    blit_slot_crop_set((s32)spr->render_slot, (s32)spr->top, (s32)spr->bot, (s32)spr->left, (s32)spr->right);
+    blit_slot_data_set((s32)spr->render_slot, (s32)spr->hide, (s32)spr->alpha, spr->state);
+    blit_slot_flip_flag_set((s32)spr->render_slot, (s32)spr->flip);
+    blit_slot_callback_flag_set((s32)spr->render_slot, spr->name == (u32)-1);
 }
 
 PPRet pp_thunk_UpdateBlit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_UpdateBlit(a[0].v.i);
+    pp_UpdateBlit((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_UpdateBlit = { "UpdateBlit", 0x80094EC8u, "i", 'v', 32, pp_thunk_UpdateBlit, 'g' };
