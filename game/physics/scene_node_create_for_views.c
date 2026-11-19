@@ -11,6 +11,8 @@
  * ROM: 0x800AB70C (68 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 #undef scene_node_create_for_views   /* rom_calls.h names the callers' macro; this file defines the function */
 

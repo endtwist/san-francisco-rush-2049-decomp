@@ -78,6 +78,7 @@ def main():
     ap.add_argument('--spec', required=True)
     ap.add_argument('--entry', default='seeds', help='the function of SPEC.py that returns the seeds (default seeds)')
     ap.add_argument('--tree', default=None, help='tree whose registry names the function (default --ref-tree)')
+    ap.add_argument('--dc-tree', default=None, help='tree handed to dc.py (default --ref-tree): the converted tree, whose header lines (dc-direct, dc-keep, ...) steer the reference run')
     a = ap.parse_args()
     spec = load_spec(a.spec)
     t = getattr(spec, 'TEMPLATE', None)
@@ -98,12 +99,12 @@ def main():
         os.makedirs(os.path.join(tmp, 'seed'))
         D.write(os.path.join(tmp, 'seed', '%08X.dcc' % addr), [make_seed(tpl, sd, 1000 + i) for i, sd in enumerate(seeds)])
         env = dict(os.environ, DC_PERTURB_EXACT='1')
-        cmd = [sys.executable, os.path.join(HERE, '..', 'dc.py'), '--tree', a.ref_tree, '--cases', tmp, '--ref-tree', a.ref_tree,
+        cmd = [sys.executable, os.path.join(HERE, '..', 'dc.py'), '--tree', a.dc_tree or a.ref_tree, '--cases', tmp, '--ref-tree', a.ref_tree,
                '--build', os.path.join(tmp, 'build'), '--perturb', '1', '%08X' % addr if False else '0x%08X' % addr]
         r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         out = os.path.join(tmp, 'perturbed', '%08X.dcc' % addr)
         if not os.path.exists(out) or os.path.getsize(out) == 0:
-            sys.exit('seed_cases: the reference produced no case (callee calls differ from the declared log?)\n' + (r.stdout + r.stderr)[-1500:])
+            sys.exit('seed_cases: the reference produced no case (callee calls differ from the declared log?)\n' + (r.stdout + r.stderr)[:1500] + ' ... ' + (r.stdout + r.stderr)[-500:])
         got = D.read(out)
         dest = os.path.join(a.cases, 'targeted')
         os.makedirs(dest, exist_ok=True)

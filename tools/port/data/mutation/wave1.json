@@ -1638,25 +1638,31 @@
   "src_sha": "a6a291a86b1396e7df2f7b6fc0c2a52ce7d63d47b1a18f9a4dd46dcca1dd88d9"
  },
  "car_push_apply": {
-  "code_lines": 35,
-  "equivalent": 4,
-  "executed_lines": 35,
-  "killed": 3,
+  "cases": 788,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 12,
   "log": [
-   "' < ' -> ' <= ' line 38: SURVIVED",
-   "' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 20: killed",
-   "' < ' -> ' <= ' line 29: killed",
+   "' * ' -> ' + ' line 31: killed",
+   "' == ' -> ' != ' line 30: killed",
+   "' + ' -> ' - ' line 44: killed",
+   "' < ' -> ' <= ' line 40: killed",
    "' + ' -> ' - ' line 45: killed",
-   "' + ' -> ' - ' line 33: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 32: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 40: EQUIVALENT (identical object)"
+   "' * ' -> ' + ' line 41: killed",
+   "' + ' -> ' - ' line 46: killed",
+   "' < ' -> ' <= ' line 34: killed",
+   "' + ' -> ' - ' line 31: killed",
+   "' * ' -> ' + ' line 31: killed",
+   "' + ' -> ' - ' line 31: killed",
+   "' * ' -> ' + ' line 31: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 88,
-  "sites_total": 88,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 12,
   "src": "game/physics/car_push_apply.c",
-  "src_sha": "744aecb4a81cf1b77251ebba61a463e1a9cf6331b24d10d6a3ac5db4800cc773"
+  "src_sha": "a5eb3f0506fded919b3fb6b0597043ec2e188a2ff3ee0903b4e00c7bf7e37ee3",
+  "via": "native-diffcheck"
  },
  "car_reckon_snapshot": {
   "code_lines": 32,
@@ -7848,16 +7854,18 @@
   "via": "native-diffcheck"
  },
  "scene_node_create_for_views": {
-  "code_lines": 7,
+  "cases": 432,
+  "code_lines": 3,
   "equivalent": 0,
-  "executed_lines": 7,
+  "executed_lines": 3,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/physics/scene_node_create_for_views.c",
-  "src_sha": "1121d507861a5aee51bf4414fd6ecb6a912735608665e02bbb243cdc53802914"
+  "src_sha": "e5d35fd0155b6c2e5e43c84d721fc58e2965ddcb91ff85adbb7c4b941546d5ff",
+  "via": "native-diffcheck"
  },
  "scene_node_create_owned": {
   "cases": 53,
@@ -8101,16 +8109,18 @@
   "src_sha": "6f7949d666e283db8291212108cdc1028163bbf4e656525e7f94cede94cb3e34"
  },
  "scene_node_release": {
-  "code_lines": 5,
+  "cases": 40,
+  "code_lines": 2,
   "equivalent": 0,
-  "executed_lines": 5,
+  "executed_lines": 2,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/render/scene_node_release.c",
-  "src_sha": "42d270eebb7be9c977de089e4eee2eee3a4ad2e20e027e87edebdc1642c3baca"
+  "src_sha": "6c45838ccfd37cf8d770ee904d903425181e638518f835cf4a2d5b9b8dbc8581",
+  "via": "native-diffcheck"
  },
  "scene_node_release_one": {
   "cases": 38,
