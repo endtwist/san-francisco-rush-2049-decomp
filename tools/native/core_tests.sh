@@ -4,6 +4,8 @@
 #   ser_test    the serializer: random RDRAM images round-trip byte for byte, one native home per byte, pointer statistics
 #   tree_test   a heap object graph made by nat_obj_at, walked by the converted tree_walk of tools/native/proof, exported again
 #   heap_test   the native heap against the game's own heap functions (game/memory/heap_*.c): 5 operations, random sequences
+#   sample_test SampleSource / SampleBank (game/native/loaders/nl_samplebank.h): the word codec round-trips 80 million words; the real sample bank
+#               (resource 9) read through a BANK source equals the file (the bank part is skipped without the resources folder)
 #   res_test    the 183 resources loaded by the native loaders into the native heap, address map checked against the loaders' own
 #               (needs the resources folder, which is ROM-derived: skipped when RESOURCES_DIR does not exist)
 # The whole-game acceptance is G-ram with the adapter: tools/refactor/gram.py --native-head (plans/native-conversion.md).
@@ -35,3 +37,6 @@ if [ -d "$RES/data/res" ]; then
 else
   echo "== res_test skipped: no $RES/data/res"
 fi
+echo "== sample_test (SampleSource codec, SampleBank reads)"
+cc $CF $NAT "$G"/native/loaders/*.c "$HERE/sample_test.c" -lz -lm -o "$B/sample_test" 2>/dev/null
+"$B/sample_test" "$RES"

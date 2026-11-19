@@ -225,3 +225,26 @@ ptrfield heap_800CA3B4_89056 4 Block
 #   a 3x3 matrix, the pointee of the matrix argument car_orient_on_path.m (nine floats: matrix_heading and the stores m[0], m[5], ...)
 struct Mat3x3 36
   m 0 f32[9]
+
+# ---- U2-types-model, part 1: where a sample's bytes come from (game/native/loaders/nl_samplebank.h; design_decisions.tsv: cart-address,
+# region-mask).  A SampleSource is a value, not an address: kind (SRC_BANK 1 / SRC_STREAM 2 / SRC_RESIDENT 3 / SRC_NONE 0), the byte offset in
+# the sample bank, the length.  SampleBank is the resource handle of the bank (resource id 9, the loader's NlSamples extent) with the cartridge
+# offset it starts at (audio_init stores 0x39B40).  Neither is an N64 record: they are native-only types, so the sizes are the native ones; the
+# state words that hold a source (the sample directory's data word, the codebook and sample cache tags) stay u32 words the serializer maps
+# byte for byte, and nl_sample_source_from_word / _to_word are the only code that reads the segment nibble.
+struct SampleSource 12
+  kind   0 u8
+  offset 4 u32
+  length 8 u32
+struct SampleBank 12
+  rom_base 0 u32
+  size     4 u32
+  bytes    8 ptr
+
+# music_start (game/audio/music_start.c) indexes the song table at 0x8011F070 (4-byte rows, the sound group id at +2) by song number (the songs
+# are resources 10..21: 12 rows) and audio_init walks rows 12..15 (0x8011F0A0..0x8011F0AF) for the four sample groups: 16 rows. The state map
+# had the first six rows as an array and the rest as words of other blocks (music.group_id, unk_8011F092.unk_10[]); the spec root takes those bytes.
+struct SongRow 4
+  unk_0    0 u16
+  group_id 2 u16
+root song_table 0x8011F070 SongRow 16

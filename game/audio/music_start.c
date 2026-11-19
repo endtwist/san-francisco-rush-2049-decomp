@@ -9,32 +9,34 @@
  * sndSeqPlayEx, storing the new handle and n. A song that is already playing
  * is left alone; the previous song is not stopped here.
  *
+ * Native form: the song's group id is song_table[n].group_id (the table has 16 entries, the song numbers are below 12), the song table index is
+ * bound-checked. The sample bank the group's samples are read from is the one audio_init opened (SampleBank, nl_samplebank.h); the callee
+ * sndPushGroup still takes its cartridge offset as a word (audio_801525FC.sample_bank_rom_offset, the bank's rom_base), so that word is what is
+ * passed until sndPushGroup converts and takes the handle.
+ *
  * ROM: 0x800979A0 (292 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_music_start(s32 arg0, s32 arg1);
 
 void pp_music_start(s32 arg0, s32 arg1)
 {
-    {
-        u32 e;
-        if (pp_ld_u8(0x80151960u) == 0)
-            {
-                if (LD(g_music.song_handle) == -1 || arg0 != LD(g_music.current_song))
-                    {
-                        pp_st_s32(0x80151AD4u, res_request(arg0 + 10, 0, 0, 0, 0));
-                        res_slot_activate(LD(g_music.resource_slot));
-                        pp_st_u32(0x80151ADCu, res_slot_data_get(LD(g_music.resource_slot)));
-                        e = 0x8011F070u + (u32)arg0 * 4u;
-                        sndPushGroup(pp_ld_u32(0x80152464u), LDR(music_1512, e, group_id), LD(g_audio.sample_bank_rom_offset), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
-                        pp_st_s32(0x8011EAA0u, sndSeqPlayEx(LDR(music_1512, e, group_id), (u16)arg0, pp_ld_u32(0x80151ADCu), 0));
-                        ST(g_music.current_song, arg0);
-                    }
-            }
+    (void)arg1;
+    if (unk_80151960 == 0) {
+        if (music.song_handle == -1 || arg0 != music_80151A6C.current_song) {
+            u16 group;
+            music_80151A6C.resource_slot = res_request(arg0 + 10, 0, 0, 0, 0);
+            res_slot_activate(music_80151A6C.resource_slot);
+            unk_80151ADC = res_slot_data_get(music_80151A6C.resource_slot);
+            group = song_table[NAT_IDX(arg0, 16)].group_id;
+            sndPushGroup(unk_80152464, group, audio_801525FC.sample_bank_rom_offset, unk_80152690, unk_801526D8.unk_0);
+            music.song_handle = sndSeqPlayEx(group, (u16)arg0, unk_80151ADC, 0);
+            music_80151A6C.current_song = arg0;
+        }
     }
 }
 

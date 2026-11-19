@@ -3282,8 +3282,7 @@ root	asin_acos_coef		0x8011F010	0	4	4	4	be	struct	asin_acos_coef_t
 root	arr_8011F020		0x8011F020	0	2	16	2	be	s16				7
 root	arr_8011F040		0x8011F040	0	2	16	2	be	s16				7
 root	arr_8011F060		0x8011F060	0	4	4	4	be	f32				2
-root	arr_8011F070		0x8011F070	0	4	6	4	be	struct	arr_8011F070_t			
-root	unk_8011F092		0x8011F092	0	130	1	130	be	struct	unk_8011F092_t			
+root	song_table		0x8011F070	0	4	41	4	be	struct	SongRow			
 root	arr_8011F5CC		0x8011F5CC	0	1	277	1	be	u8				3
 root	unk_8011F6E1		0x8011F6E1	0	1	1	1	be	u8				1
 root	unk_8011F6E2		0x8011F6E2	0	1	1	1	be	u8				1
@@ -16408,7 +16407,6 @@ member	arr_8011E838_t	max_chain	0x6	6	2	1	2	be	u16			decomp struct field config_
 member	zlib_bl_order_t	code_length_index	0x0	0	1	1	1	be	u8			N4b.tsv	6
 member	viewport_t	scale_x	0x0	0	2	1	2	be	s16			N2.tsv	1
 member	music_t	song_handle	0x0	0	4	1	4	be	s32			N4b.tsv	8
-member	music_t	group_id	0x5EA	4	2	1	2	be	u16			rec H5+review-ok	13
 member	music_80151A6C_t	current_song	0x0	0	4	1	4	be	s32			N4b.tsv	4
 member	music_80151A6C_t	resource_slot	0x68	4	4	1	4	be	s32			N4b.tsv	4
 member	audio_t	initialized	0x0	0	1	1	1	be	s8			N4b.tsv	3
@@ -22206,6 +22204,14 @@ member	Xform	pos_z	0x2C	44	4	1	4	be	f32			heap_types.spec	20
 member	ViewRecord	w	0x0	0	4	6	4	be	u32			heap_types.spec	20
 member	RoutePtsBlock	raw	0x0	0	1	4896	1	be	s8			heap_types.spec	20
 member	Mat3x3	m	0x0	0	4	9	4	be	f32			heap_types.spec	20
+member	SampleSource	kind	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	SampleSource	offset	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	SampleSource	length	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	SampleBank	rom_base	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	SampleBank	size	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	SampleBank	bytes	0x8	8	4	1	4	be	ptr			heap_types.spec	20
+member	SongRow	unk_0	0x0	0	2	1	2	be	u16			heap_types.spec	20
+member	SongRow	group_id	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -25489,16 +25495,6 @@ member	unk_8011EA34_t	unk_0	0x0	0	1	4	1	be	u8			access trace	249728
 member	unk_8011EA34_t	unk_8	0x8	4	1	100	1	be	u8			access trace	500704
 member	unk_8011EA34_t	unk_98	0x98	104	1	3	1	be	u8			access trace	830133
 member	unk_8011EA34_t	unk_BA	0xBA	108	2	46	2	be	u16			access trace	406
-member	unk_8011F092_t	unk_0	0x0	0	2	1	2	be	u16			access trace	6
-member	unk_8011F092_t	unk_10	0x10	2	2	4	4	be	u16			access trace	88
-member	unk_8011F092_t	unk_1E	0x1E	10	1	6	1	be	u8			access trace	7
-member	unk_8011F092_t	unk_26	0x26	16	1	7	1	be	u8			access trace	8
-member	unk_8011F092_t	unk_2E	0x2E	23	1	6	1	be	u8			access trace	7
-member	unk_8011F092_t	unk_36	0x36	29	1	18	1	be	u8			access trace	20
-member	unk_8011F092_t	unk_4A	0x4A	47	1	14	1	be	u8			access trace	16
-member	unk_8011F092_t	unk_5A	0x5A	61	1	6	1	be	u8			access trace	7
-member	unk_8011F092_t	unk_62	0x62	67	1	14	1	be	u8			access trace	16
-member	unk_8011F092_t	unk_72	0x72	81	1	16	1	be	u8			access trace	18
 member	unk_8011F6E4_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1320
 member	unk_8011F6E4_t	unk_4	0x4	1	1	3	1	be	u8			access trace	12
 member	unk_8011F6E4_t	unk_8	0x8	4	1	1	1	be	u8			access trace	3
