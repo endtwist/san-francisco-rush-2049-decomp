@@ -6,6 +6,8 @@
  *
  * ROM: 0x800DA2C0 (2316 bytes)
  *
+ * dc-vary: 80152740=43000000; 80152740=42200000; 80152740=44200000; 80152740=3f800000
+ *
  * Native: the rows are arr_8011650C (the model's 64-byte row records: kind, node, angle, matrix, position, alpha), the row enables options_menu_rows. The callees still take
  * N64 addresses: matrices and positions are passed as nat_map_n64 of their member, and the position copy and the error word of MBOX_FindTexture_Err are the cells of the
  * frame slots the unconverted port used (nat_frame.h; the position copy is read back from its cell). The colour word of the rows is the local `color` (alpha in its low byte),

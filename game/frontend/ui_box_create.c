@@ -24,14 +24,15 @@ static u32 *ui_box_handle(arr_80116DE4_t *box, s32 i)
  * dereferenced here); the caller passes it back to the box functions, which take a group by address. */
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own)
 {
-    arr_80116DE4_t *group = arr_80116DE4;
+    arr_80116DE4_t *group;
     s32 i;
     Blit *part[5];
 
-    for (i = 0; i < 16; i++, group++) {
-        if (!group->active)
+    for (i = 0; i < 16; i++) {
+        if (!NAT_AT(arr_80116DE4, i).active)
             break;
     }
+    group = arr_80116DE4 + i;
     if (i >= 16)
         return group;
     if (x2 < x1) {
