@@ -176,26 +176,30 @@
   "via": "native-diffcheck"
  },
  "LookInDir": {
-  "cases": 1200,
+  "cases": 695,
   "code_lines": 27,
   "equivalent": 0,
-  "executed_lines": 24,
-  "killed": 8,
+  "executed_lines": 27,
+  "killed": 11,
   "log": [
-   "' * ' -> ' + ' line 65: killed",
-   "' * ' -> ' + ' line 67: killed",
-   "' * ' -> ' + ' line 70: killed",
-   "' * ' -> ' + ' line 63: killed",
-   "' * ' -> ' + ' line 71: killed",
-   "' * ' -> ' + ' line 72: killed",
-   "' * ' -> ' + ' line 64: killed",
-   "' * ' -> ' + ' line 68: killed"
+   "' * ' -> ' + ' line 51: killed",
+   "' * ' -> ' + ' line 50: killed",
+   "' * ' -> ' + ' line 52: killed",
+   "' * ' -> ' + ' line 55: killed",
+   "' * ' -> ' + ' line 54: killed",
+   "' * ' -> ' + ' line 48: killed",
+   "' * ' -> ' + ' line 46: killed",
+   "' * ' -> ' + ' line 53: killed",
+   "' * ' -> ' + ' line 47: killed",
+   "' <= ' -> ' < ' line 40: SURVIVED",
+   "' - ' -> ' + ' line 51: killed",
+   "' - ' -> ' + ' line 50: killed"
   ],
-  "mutants": 8,
+  "mutants": 12,
   "sites_executed": 22,
   "sites_total": 22,
   "src": "game/math/LookInDir.c",
-  "src_sha": "80e6784e405ab0664291ae03f93eeb40cfb8e076609c7d578cf9c3c09d62d31b",
+  "src_sha": "39dfc59d682c825ab468ebd882c5b34a8f66430043a1df281519349208b7632d",
   "via": "native-diffcheck"
  },
  "MBOX_FindTexture_Err": {
@@ -11503,25 +11507,22 @@
   "src_sha": "0c4f24722c78a4845d03f18b34bf6aead5d3ca9455ecdae077a4d86c5478f625"
  },
  "vector_copy_scale": {
-  "code_lines": 9,
-  "equivalent": 1,
-  "executed_lines": 9,
-  "killed": 7,
+  "cases": 921,
+  "code_lines": 6,
+  "equivalent": 0,
+  "executed_lines": 6,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 18: EQUIVALENT (identical object)",
-   "' * ' -> ' + ' line 20: killed",
-   "' * ' -> ' + ' line 19: killed",
-   "' * ' -> ' + ' line 18: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 19: killed"
+   "' * ' -> ' + ' line 25: killed",
+   "' * ' -> ' + ' line 26: killed",
+   "' * ' -> ' + ' line 27: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 15,
-  "sites_total": 15,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/math/vector_copy_scale.c",
-  "src_sha": "589f16e616fe309285fb7d0b07cde9040bab9613beebd71bc426bc3085dacadd"
+  "src_sha": "13a4ec37c1e81111655584a27bb57f3a84ac94301c2b7c2781557883c384480f",
+  "via": "native-diffcheck"
  },
  "venue_ids_init_and_spawn": {
   "code_lines": 27,
