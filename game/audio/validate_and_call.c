@@ -8,25 +8,25 @@
  * ROM: 0x80095120 (52 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-s32 pp_validate_and_call(u32 arg0, u32 arg1);
+s32 pp_validate_and_call(const char *a, const char *b);
 
-s32 pp_validate_and_call(u32 arg0, u32 arg1)
+/* strncmp over at most 15 characters; -1 when either string is missing. The strings are heap text outside the native model, so
+ * the libc call (ROM 0x800950AC) still takes their addresses. */
+s32 pp_validate_and_call(const char *a, const char *b)
 {
-    {
-        if (arg0 == 0 || arg1 == 0)
-            {
-                return -1;
-            }
-        return rom_strncmp(arg0, arg1, 15);
-    }
+    if (a == NULL || b == NULL)
+        return -1;
+    return rom_strncmp(nat_map_n64(a), nat_map_n64(b), 15);
 }
 
 PPRet pp_thunk_validate_and_call(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_validate_and_call(a[0].v.i, a[1].v.i);
+    r.i = (u32)pp_validate_and_call(a[0].v.i ? (const char *)nat_ptr(a[0].v.i) : NULL, a[1].v.i ? (const char *)nat_ptr(a[1].v.i) : NULL);
     return r;
 }
 const PPPortInfo pp_info_validate_and_call = { "validate_and_call", 0x80095120u, "ii", 'i', 32, pp_thunk_validate_and_call, 'g' };

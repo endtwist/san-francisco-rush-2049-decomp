@@ -9,36 +9,27 @@
  * ROM: 0x800B557C (120 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+/* length of a native array (declared in game/native/types.h) */
+#define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "rom_calls.h"
 
 void pp_view_frame_quads_free(void);
 
+/* Releases the frame blit (arr_801145D4[5]) and the four polygon records of the view frame. */
 void pp_view_frame_quads_free(void)
 {
-    {
-        u32 var_s0;
-        s32 temp_a0;
-        if (pp_ld_s32(0x80114624u) != 0)
-            {
-                RemoveBlit(pp_ld_s32(0x80114624u));
-                pp_st_s32(0x80114624u, 0);
-            }
-        do
-            {
-                var_s0 = 0x80114628u;
-                do
-                    {
-                        temp_a0 = pp_ld_s32(var_s0);
-                        if (temp_a0 != 0)
-                            {
-                                poly_record_free(temp_a0);
-                                pp_st_s32(var_s0, 0);
-                            }
-                        var_s0 += 1 * 4u;
-                    }
-                while (var_s0 != 0x80114638u);
-            }
-        while (0);
+    s32 i;
+    if (arr_801145D4[5].unk_0 != 0) {
+        RemoveBlit(arr_801145D4[5].unk_0);
+        arr_801145D4[5].unk_0 = 0;
+    }
+    for (i = 0; i < MX_COUNT(arr_80114628); i++) {
+        if ((s32)arr_80114628[i] != 0) {
+            poly_record_free(arr_80114628[i]);
+            arr_80114628[i] = 0;
+        }
     }
 }
 

@@ -8,24 +8,25 @@
  * ROM: 0x800BAD58 (136 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+/* length of a native array (declared in game/native/types.h) */
+#define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "rom_calls.h"
 
 void pp_road_data_load_and_ai_reset(void);
 
 void pp_road_data_load_and_ai_reset(void)
 {
-    {
-        s16 i;
-        road_data_load();
-        for (i = 0; i < 6; i++)
-            {
-                pp_st_f32(0x80153F28u + (u32)i * 4u, 0.0f);
-                pp_st_f32(0x80153F48u + (u32)i * 4u, 0.0f);
-                pp_st_f32(0x80153F68u + (u32)i * 4u, 0.0f);
-            }
-        pp_st_f32(0x80154190u, pp_ld_f32(0x801543CCu));
-        pp_st_s16(0x80154182u, -1);
+    s16 i;
+    road_data_load();
+    for (i = 0; i < MX_COUNT(ai_steer); i++) {
+        ai_steer[i] = 0.0f;
+        ai_brake[i] = 0.0f;
+        ai_gas[i] = 0.0f;
     }
+    unk_80154188.unk_8 = race_clock;
+    unk_80154182 = -1;
 }
 
 PPRet pp_thunk_road_data_load_and_ai_reset(const PPArg *a)

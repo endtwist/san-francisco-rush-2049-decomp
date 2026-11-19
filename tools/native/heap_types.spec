@@ -187,3 +187,16 @@ struct VoiceState 416
   detune         192  s8
   variables      384  s16[16]
 root voices 0x8004BEB8 VoiceState 34
+#   ranked lists of owner ids (records_remove_owner): 12 groups, each three lists of five s32 ids (60 bytes), and the f32 values
+#   that go with them (96-byte groups, three lists of five from +4)
+struct RankIds 60
+  id 0 s32[15]
+root rank_ids 0x80151690 RankIds 12
+struct RankWeights 96
+  weight 4 f32[15]
+root rank_weights 0x80150F88 RankWeights 12
+#   the part of a checkpoint section (80 bytes, checkpoints[]) that gate_table_load clears and the state map holds as separate
+#   half-words of one flat block: s16 cells at +56 .. +73 (the cells before it, +34 .. +55, are members of Checkpoint)
+struct CheckpointCellsTail 80
+  cell 56 s16[9]
+root checkpoint_cells_tail 0x80151CF4 CheckpointCellsTail 10

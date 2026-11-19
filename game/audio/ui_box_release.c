@@ -11,44 +11,37 @@
  * ROM: 0x800DC720 (116 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_ui_box_release(u32 arg0);
+void pp_ui_box_release(arr_80116DE4_t *box);
 
-void pp_ui_box_release(u32 arg0)
+/* The five blit handles of a box record (words at +12 to +28; the model holds the first as part_vj_part and the rest as raw_10). */
+static u32 *ui_box_handle(arr_80116DE4_t *box, s32 i)
 {
-    {
-        s32 temp_a0;
-        s32 var_s1;
-        u32 var_s0;
-        if (arg0 != 0)
-            {
-                var_s1 = 0;
-                var_s0 = arg0;
-                if (pp_ld_s8(arg0) != 0)
-                    {
-                        do
-                            {
-                                temp_a0 = pp_ld_s32(var_s0 + 12 * 1u);
-                                if (temp_a0 != 0)
-                                    {
-                                        RemoveBlit(temp_a0);
-                                        pp_st_s32(var_s0 + 12 * 1u, 0);
-                                    }
-                                var_s1 = var_s1 + 4;
-                                var_s0 += 4 * 1u;
-                            }
-                        while (var_s1 != 20);
-                        pp_st_s8(arg0, 0);
-                    }
+    return i == 0 ? &box->part_vj_part : &box->raw_10[i - 1];
+}
+
+void pp_ui_box_release(arr_80116DE4_t *box)
+{
+    s32 i;
+    if (box != NULL && box->active != 0) {
+        for (i = 0; i < 5; i++) {
+            u32 *slot = ui_box_handle(box, i);
+            if ((s32)*slot != 0) {
+                RemoveBlit(*slot);
+                *slot = 0;
             }
+        }
+        box->active = 0;
     }
 }
 
 PPRet pp_thunk_ui_box_release(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_box_release(a[0].v.i);
+    pp_ui_box_release(a[0].v.i ? (arr_80116DE4_t *)nat_ptr(a[0].v.i) : NULL);
     return r;
 }
 const PPPortInfo pp_info_ui_box_release = { "ui_box_release", 0x800DC720u, "i", 'v', 32, pp_thunk_ui_box_release, 'g' };
