@@ -23,9 +23,14 @@ cc $CF $NAT "$HERE/ser_test.c" -lm -o "$B/ser_test" 2>/dev/null
 echo "== tree_test"
 cc $CF $NAT "$HERE/proof/tree_walk.c" "$HERE/tree_test.c" -lm -o "$B/tree_test" 2>/dev/null
 "$B/tree_test"
-echo "== heap_test (the game's heap functions as reference)"
-cc $CF $NAT "$G/native/nat_heap.c" "$HERE/heap_test.c" $M/heap_init.c $M/heap_alloc.c $M/heap_alloc_top.c $M/heap_alloc_at.c $M/heap_free.c \
-   $M/heap_block_size.c $M/heap_find.c $M/heap_block_find.c $M/heap_poison.c -lm -o "$B/heap_test" 2>/dev/null
+echo "== heap_test (the game's heap functions as reference: the unconverted files of the merge base with main)"
+REFD="$B/heapref"; rm -rf "$REFD"; mkdir -p "$REFD"
+BASE=$(git -C "$ROOT" merge-base HEAD main)
+for f in heap_init heap_alloc heap_alloc_top heap_alloc_at heap_free heap_block_size heap_find heap_block_find heap_poison; do
+  git -C "$ROOT" show "$BASE:game/memory/$f.c" > "$REFD/$f.c"
+done
+cc $CF $NAT "$G/native/nat_heap.c" "$HERE/heap_test.c" "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c \
+   "$REFD"/heap_block_size.c "$REFD"/heap_find.c "$REFD"/heap_block_find.c "$REFD"/heap_poison.c -lm -o "$B/heap_test" 2>/dev/null
 "$B/heap_test" 600 1 6
 RES=${RESOURCES_DIR:-$ROOT/Rush2049-Mac/Resources}
 if [ -d "$RES/data/res" ]; then

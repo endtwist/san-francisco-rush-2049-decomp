@@ -212,3 +212,5 @@ seq_note_free	audio/musyx/seq_note_free.c	0x80017410	r1-U5	native struct	PASS	73
 seq_keyoff_note_free	audio/musyx/seq_keyoff_note_free.c	0x80017470	r1-U5	native struct	PASS	72 cases (no recorded call: synthetic); mutation 3/3
 seq_note_to_keyoff	audio/musyx/seq_note_to_keyoff.c	0x800174D0	r1-U5	native struct	PASS	693 cases (78 recorded, perturbed, synthetic; 85 skipped: a perturbed link word is no pool node); mutation 3/3
 seq_notes_release	audio/musyx/seq_notes_release.c	0x8001729C	r1-U5	native struct	PASS	71 cases (no recorded call: synthetic); the lists are walked by loops only: no mutable site
+synth_input_eval	audio/musyx/synth_input_eval.c	0x80021150	r1-U5	native struct	PASS	455 cases (50 recorded, perturbed, 120 synthetic seeds); mutation 9/10 (90%)
+snd_layer_state_init	audio/snd_layer_state_init.c	0x800D54BC	r1-U5	native struct	PASS	288 cases (12 recorded + perturbed); straight stores: no mutable site

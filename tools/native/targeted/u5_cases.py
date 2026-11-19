@@ -581,6 +581,37 @@ def g_seq_notes_release():
     return out
 
 
+# ---- synth_input_eval(voice, input): input = the 18-byte control block of the voice at +196 (4 sources of controller, combine, s16 scale; count at +16)
+A_MIDICTRL = 0x80020A04
+
+
+@gen('synth_input_eval', 0x80021150)
+def g_synth_input_eval():
+    r = random.Random(0x80021150)
+    out = []
+    for k in range(120):
+        m = S.Mem()
+        vs_random(m, r, 3, ('channel', 'set', 'lfo170') if False else ('channel', 'set'))
+        m.u16(vs_addr(3) + 368, r.getrandbits(16))          # lfo170
+        m.u16(vs_addr(3) + 380, r.getrandbits(16))          # lfo17C
+        base = vs_addr(3) + 196
+        count = r.choice([0, 1, 2, 3, 4, 4])
+        kids = []
+        value = 0
+        m.u8(base + 16, count)
+        for i in range(count):
+            controller = r.choice([1, 10, 128, 131, 132, 160, 161, 7, 64, 130, r.getrandbits(8)])
+            combine = r.choice([0, 1, 2])
+            scale = r.choice([256, -256, 100, 1000, -32768, 32767, r.getrandbits(16) - 32768, 0, 25600])
+            m.u8(base + 4 * i, controller)
+            m.u8(base + 4 * i + 1, combine)
+            m.u16(base + 4 * i + 2, scale)
+            if controller not in (160, 161):
+                ret = r.choice([0, 8192, 16383, 0xFFFF, r.getrandbits(16), r.getrandbits(14)])
+                kids.append(D.kid(A_MIDICTRL, [controller, vget(m, 3, 'channel'), vget(m, 3, 'set')], ret))
+        out.append(S.seed(0x80021150, 'i', [vs_addr(3), base], m, kids))
+    return out
+
 
 def main():
     outdir = sys.argv[1]

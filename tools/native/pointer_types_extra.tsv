@@ -270,3 +270,6 @@ pp_seq_note_free	node	SequenceNode	native	hand r1-U5	converted: parameter of the
 pp_seq_keyoff_note_free	node	SequenceNode	native	hand r1-U5	converted: parameter of the native function
 pp_seq_note_to_keyoff	node	SequenceNode	native	hand r1-U5	converted: parameter of the native function
 pp_seq_notes_release	state	SequenceContext	native	hand r1-U5	converted: parameter of the native function
+pp_synth_input_eval	voice	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_input_eval	input	ControlInput	native	hand r1-U5	converted: parameter of the native function
+pp_snd_layer_state_init	state	SndLayerState	native	hand r1-U5	converted: parameter of the native function

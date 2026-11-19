@@ -215,7 +215,6 @@ pp_skid_segment_update	s	interior type track+*: the variable is only passed on, 
 pp_snd_cmd_music_fade_post	temp_v0	the observed values are not in a modelled block (100% none)
 pp_snd_cmd_post_music_stop	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_snd_cmd_post_stop_all	temp_v0	function not reached by the 22 sessions and no typed caller argument
-pp_snd_layer_state_init	arg0	the observed values are not in a modelled block (100% none)
 pp_snd_listener_add	d	the observed values are not in a modelled block (100% none)
 pp_snd_master_volume_queue	temp_v0	the observed values are not in a modelled block (100% none)
 pp_snd_play	object	the observed values are not in a modelled block (100% none)
@@ -225,7 +224,6 @@ pp_struct_callback_init	arg0	function not reached by the 22 sessions and no type
 pp_syminit	arg0	mixed evidence: top container Car has 49% of the votes
 pp_sync_entry_register	temp_v0	the observed values are not in a modelled block (100% none)
 pp_synthStartSound	keymap	function not reached by the 22 sessions and no typed caller argument
-pp_synth_input_eval	input	mixed evidence: top container voice_pool has 41% of the votes
 pp_synth_input_select	control	no usable type (nostruct)
 pp_synth_mcmd_pitch_sweep	index	function not reached by the 22 sessions and no typed caller argument
 pp_synth_volume_curve	table	function not reached by the 22 sessions and no typed caller argument
