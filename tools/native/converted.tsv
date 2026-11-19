@@ -1,7 +1,508 @@
 function	file	rom	lane	kind	diffcheck	detail
-music_start	audio/music_start.c	0x800979A0	U2-types-model	types.h	PASS	140 cases (21 recorded + 119 perturbed)
-scene_reset	render/scene_reset.c	0x800A5B3C	U2-types-model	types.h	PASS	23 cases (6 recorded + 18 perturbed)
-xform_alloc	render/xform_alloc.c	0x800A7D6C	U2-types-model	types.h	PASS	59 cases (14 recorded + 46 perturbed; one perturbed case with a negative high-water word is outside the domain and skipped: b36788fca73a92c2)
+dataAddSampleReference	audio/musyx/dataAddSampleReference.c	0x800162AC	B1	types.h	PASS	9 cases
+dataGetCurve	audio/musyx/dataGetCurve.c	0x80016E68	B1	types.h	PASS	9 cases
+dataGetMacro	audio/musyx/dataGetMacro.c	0x80016C20	B1	types.h	PASS	80 cases
+dataGetSample	audio/musyx/dataGetSample.c	0x80016CF0	B1	types.h	PASS	81 cases
+dataInit	audio/musyx/dataInit.c	0x80017108	B1	types.h	PASS	1 cases
+dataInitStack	audio/musyx/dataInitStack.c	0x80014E10	B1	types.h	PASS	1 cases
+dataInsertCurve	audio/musyx/dataInsertCurve.c	0x80015D68	B1	types.h	PASS	4 cases
+dataInsertFX	audio/musyx/dataInsertFX.c	0x800164D0	B1	types.h	PASS	3 cases
+dataInsertLayer	audio/musyx/dataInsertLayer.c	0x80015A0C	B1	types.h	NOCASES	no call in the 22 sessions
+dataInsertMacro	audio/musyx/dataInsertMacro.c	0x8001671C	B1	types.h	PASS	9 cases
+dataInsertSDir	audio/musyx/dataInsertSDir.c	0x8001605C	B1	types.h	PASS	2 cases
+dataRemoveCurve	audio/musyx/dataRemoveCurve.c	0x80015F28	B1	types.h	PASS	2 cases
+dataRemoveKeymap	audio/musyx/dataRemoveKeymap.c	0x800158D8	B1	types.h	NOCASES	no call in the 22 sessions
+dataRemoveLayer	audio/musyx/dataRemoveLayer.c	0x80015C0C	B1	types.h	NOCASES	no call in the 22 sessions
+dataRemoveMacro	audio/musyx/dataRemoveMacro.c	0x80016998	B1	types.h	PASS	9 cases
+dataRemoveSampleReference	audio/musyx/dataRemoveSampleReference.c	0x800163A8	B1	types.h	PASS	9 cases
+data_fx_compare	audio/musyx/data_fx_compare.c	0x80017018	B1	types.h	PASS	64 cases
+data_sdir_compare	audio/musyx/data_sdir_compare.c	0x80016CE0	B1	types.h	PASS	79 cases
+hwBreak	audio/musyx/hwBreak.c	0x80014AF0	B1	types.h	PASS	117 cases
+hwGetPos	audio/musyx/hwGetPos.c	0x80014C18	B1	types.h	NOCASES	no call in the 22 sessions
+hwIsActive	audio/musyx/hwIsActive.c	0x8001467C	B1	types.h	PASS	18 cases
+hwKeyOff	audio/musyx/hwKeyOff.c	0x80014B3C	B1	types.h	PASS	21 cases
+hwRemoveSample	audio/musyx/hwRemoveSample.c	0x80014D08	B1	types.h	PASS	9 cases
+hwSaveSample	audio/musyx/hwSaveSample.c	0x80014CFC	B1	types.h	PASS	9 cases
+hwSetADSR	audio/musyx/hwSetADSR.c	0x800148F8	B1	types.h	PASS	36 cases
+hwSetPitch	audio/musyx/hwSetPitch.c	0x80014A0C	B1	types.h	PASS	75 cases
+hwSetVolume	audio/musyx/hwSetVolume.c	0x80014A74	B1	types.h	PASS	83 cases
+hw_codebook_cache_init	audio/musyx/hw_codebook_cache_init.c	0x80011F60	B1	types.h	PASS	1 cases
+hw_env_update	audio/musyx/hw_env_update.c	0x80011A64	B1	types.h	PASS	95 cases
+hw_init_common	audio/musyx/hw_init_common.c	0x80014198	B1	types.h	PASS	1 cases
+hw_sample_cache_init	audio/musyx/hw_sample_cache_init.c	0x800123A8	B1	types.h	PASS	1 cases
+hw_voice_hold_clear	audio/musyx/hw_voice_hold_clear.c	0x800149DC	B1	types.h	PASS	31 cases
+hw_voice_positions_latch	audio/musyx/hw_voice_positions_latch.c	0x80013C84	B1	types.h	PASS	69 cases
+hw_voice_quick_release	audio/musyx/hw_voice_quick_release.c	0x8001489C	B1	types.h	PASS	96 cases
+hw_voice_reset	audio/musyx/hw_voice_reset.c	0x80011C1C	B1	types.h	PASS	96 cases
+hw_voices_alloc	audio/musyx/hw_voices_alloc.c	0x80011104	B1	types.h	PASS	1 cases
+hw_volume_calc	audio/musyx/hw_volume_calc.c	0x8001E0E0	B1	types.h	PASS	83 cases
+inpGetExCtrl	audio/musyx/inpGetExCtrl.c	0x800215A8	B1	types.h	NOCASES	no call in the 22 sessions
+inpGetMidiCtrl	audio/musyx/inpGetMidiCtrl.c	0x80020A04	B1	types.h	PASS	37 cases
+inpGetMidiLastNote	audio/musyx/inpGetMidiLastNote.c	0x80020F98	B1	types.h	PASS	66 cases
+inpInit	audio/musyx/inpInit.c	0x8002106C	B1	types.h	PASS	41 cases
+inpResetMidiCtrl	audio/musyx/inpResetMidiCtrl.c	0x80020820	B1	types.h	PASS	49 cases
+inpSetExCtrl	audio/musyx/inpSetExCtrl.c	0x8002165C	B1	types.h	NOCASES	no call in the 22 sessions
+inpSetMidiCtrl	audio/musyx/inpSetMidiCtrl.c	0x80020610	B1	types.h	PASS	73 cases
+inpSetMidiLastNote	audio/musyx/inpSetMidiLastNote.c	0x80020F4C	B1	types.h	PASS	67 cases
+macSetExternalKeyoff	audio/musyx/macSetExternalKeyoff.c	0x80021700	B1	types.h	NOCASES	no call in the 22 sessions
+seqContinue	audio/musyx/seqContinue.c	0x80018FEC	B1	types.h	NOCASES	no call in the 22 sessions
+seqGetPrivateId	audio/musyx/seqGetPrivateId.c	0x80017644	B1	types.h	NOCASES	no call in the 22 sessions
+seqHandle	audio/musyx/seqHandle.c	0x800198C8	B1	types.h	PASS	55 cases
+seqInit	audio/musyx/seqInit.c	0x800199F4	B1	types.h	PASS	1 cases
+seqKillAllInstances	audio/musyx/seqKillAllInstances.c	0x80018E6C	B1	types.h	NOCASES	no call in the 22 sessions
+seqMute	audio/musyx/seqMute.c	0x800190AC	B2	types.h	NOCASES	no call in the 22 sessions
+seqSpeed	audio/musyx/seqSpeed.c	0x80018F20	B2	types.h	NOCASES	no call in the 22 sessions
+seqVolume	audio/musyx/seqVolume.c	0x80019194	B2	types.h	NOCASES	no call in the 22 sessions
+seq_channel_ctrl130_set	audio/musyx/seq_channel_ctrl130_set.c	0x800177EC	B2	types.h	NOCASES	no call in the 22 sessions
+seq_channel_volume_set	audio/musyx/seq_channel_volume_set.c	0x80017824	B2	types.h	NOCASES	no call in the 22 sessions
+seq_master_time_advance	audio/musyx/seq_master_time_advance.c	0x80018AEC	B2	types.h	PASS	1 cases
+seq_note_pool_init	audio/musyx/seq_note_pool_init.c	0x800171C0	B2	types.h	NOCASES	no call in the 22 sessions
+seq_public_id_new	audio/musyx/seq_public_id_new.c	0x800175B4	B2	types.h	PASS	4 cases
+seq_tempo_track_restart	audio/musyx/seq_tempo_track_restart.c	0x80018B3C	B2	types.h	PASS	2 cases
+seq_tick_rate_update	audio/musyx/seq_tick_rate_update.c	0x8001897C	B2	types.h	PASS	4 cases
+seq_track_time_advance	audio/musyx/seq_track_time_advance.c	0x800180A0	B2	types.h	PASS	55 cases
+sndConvertTicks	audio/musyx/sndConvertTicks.c	0x8001E940	B2	types.h	NOCASES	no call in the 22 sessions
+sndGetPitch	audio/musyx/sndGetPitch.c	0x8001E50C	B2	types.h	PASS	20 cases
+sndInit	audio/musyx/sndInit.c	0x80010840	B2	types.h	NOCASES	no call in the 22 sessions
+sndPopGroup	audio/musyx/sndPopGroup.c	0x800154A4	B2	types.h	PASS	5 cases
+sndPushGroup	audio/musyx/sndPushGroup.c	0x8001536C	B2	types.h	PASS	5 cases
+sndSeqContinue	audio/musyx/sndSeqContinue.c	0x8001906C	B2	types.h	NOCASES	no call in the 22 sessions
+sndSeqMute	audio/musyx/sndSeqMute.c	0x80019144	B2	types.h	NOCASES	no call in the 22 sessions
+sndSeqSpeed	audio/musyx/sndSeqSpeed.c	0x80018FA4	B2	types.h	NOCASES	no call in the 22 sessions
+sndSeqVolume	audio/musyx/sndSeqVolume.c	0x80019370	B2	types.h	NOCASES	no call in the 22 sessions
+sndSin	audio/musyx/sndSin.c	0x8001E7BC	B2	types.h	PASS	54 cases
+snd_group_insert_curves	audio/musyx/snd_group_insert_curves.c	0x80014F80	B2	types.h	PASS	5 cases
+snd_group_insert_fx	audio/musyx/snd_group_insert_fx.c	0x80015318	B2	types.h	PASS	3 cases
+snd_group_insert_keymaps	audio/musyx/snd_group_insert_keymaps.c	0x80014FEC	B2	types.h	PASS	5 cases
+snd_group_insert_layers	audio/musyx/snd_group_insert_layers.c	0x80015058	B2	types.h	PASS	5 cases
+snd_group_insert_macros	audio/musyx/snd_group_insert_macros.c	0x80014F14	B2	types.h	PASS	5 cases
+snd_group_insert_sdir	audio/musyx/snd_group_insert_sdir.c	0x80015228	B2	types.h	PASS	5 cases
+snd_group_remove_curves	audio/musyx/snd_group_remove_curves.c	0x80015120	B2	types.h	PASS	4 cases
+snd_group_remove_keymaps	audio/musyx/snd_group_remove_keymaps.c	0x80015178	B2	types.h	PASS	4 cases
+snd_group_remove_layers	audio/musyx/snd_group_remove_layers.c	0x800151D0	B2	types.h	PASS	4 cases
+snd_group_remove_macros	audio/musyx/snd_group_remove_macros.c	0x800150C8	B2	types.h	PASS	4 cases
+snd_group_remove_sdir	audio/musyx/snd_group_remove_sdir.c	0x800152A8	B2	types.h	PASS	5 cases
+snd_pool_find	audio/musyx/snd_pool_find.c	0x80014E1C	B2	types.h	PASS	9 cases
+snd_pool_find_curve	audio/musyx/snd_pool_find_curve.c	0x80014E90	B2	types.h	PASS	2 cases
+snd_pool_find_keymap	audio/musyx/snd_pool_find_keymap.c	0x80014EBC	B2	types.h	NOCASES	no call in the 22 sessions
+snd_pool_find_layer	audio/musyx/snd_pool_find_layer.c	0x80014EE8	B2	types.h	NOCASES	no call in the 22 sessions
+snd_pool_find_macro	audio/musyx/snd_pool_find_macro.c	0x80014E64	B2	types.h	PASS	9 cases
+snd_set_hooks	audio/musyx/snd_set_hooks.c	0x80020598	B2	types.h	PASS	1 cases
+synthGetTicksPerSecond	audio/musyx/synthGetTicksPerSecond.c	0x80019AA8	B2	types.h	NOCASES	no call in the 22 sessions
+synthInit	audio/musyx/synthInit.c	0x8001C1D8	B2	types.h	PASS	1 cases
+synthInitPortamento	audio/musyx/synthInitPortamento.c	0x80019BE4	B2	types.h	NOCASES	no call in the 22 sessions
+synthIsFadeOutActive	audio/musyx/synthIsFadeOutActive.c	0x8001BDB8	B2	types.h	PASS	1 cases
+synthKillAllVoices	audio/musyx/synthKillAllVoices.c	0x8001FAE4	B2	types.h	NOCASES	no call in the 22 sessions
+synthSendKeyOff	audio/musyx/synthSendKeyOff.c	0x8001B8C4	B2	types.h	PASS	143 cases
+synthSetBpm	audio/musyx/synthSetBpm.c	0x80019A60	B2	types.h	PASS	6 cases
+synthSetMusicVolumeType	audio/musyx/synthSetMusicVolumeType.c	0x8001C19C	B2	types.h	NOCASES	no call in the 22 sessions
+synthVolume	audio/musyx/synthVolume.c	0x8001B9F8	B2	types.h	PASS	14 cases
+synth_fx_set_doppler	audio/musyx/synth_fx_set_doppler.c	0x8001B4A4	B2	types.h	PASS	158 cases
+synth_fx_set_pan	audio/musyx/synth_fx_set_pan.c	0x8001B29C	B2	types.h	PASS	128 cases
+synth_fx_set_span	audio/musyx/synth_fx_set_span.c	0x8001B3A0	B2	types.h	PASS	111 cases
+synth_fx_set_volume	audio/musyx/synth_fx_set_volume.c	0x8001B7C0	B2	types.h	PASS	143 cases
+synth_key_to_pitch	audio/musyx/synth_key_to_pitch.c	0x8001A5D8	B2	types.h	PASS	70 cases
+synth_mcmd_add_age_count	audio/musyx/synth_mcmd_add_age_count.c	0x800223D0	B2	types.h	PASS	64 cases
+synth_mcmd_add_note	audio/musyx/synth_mcmd_add_note.c	0x80022678	B2	types.h	PASS	118 cases
+car_model_ids_lookup	audio/car_model_ids_lookup.c	0x800B2828	B3	types.h	PASS	37 cases
+car_model_tables_init	audio/car_model_tables_init.c	0x800B2928	B3	types.h	PASS	18 cases
+car_part_texture_set	audio/car_part_texture_set.c	0x800B2658	B3	types.h	PASS	9 cases
+effect_node_texture_anim_step	audio/effect_node_texture_anim_step.c	0x80094888	B3	types.h	NOCASES	no call in the 22 sessions
+gate_node_cross_find	audio/gate_node_cross_find.c	0x800BA46C	B3	types.h	NOCASES	no call in the 22 sessions
+gate_table_load	audio/gate_table_load.c	0x800BADE0	B3	types.h	PASS	15 cases
+movcoll_restore_tag	audio/movcoll_restore_tag.c	0x800B2D20	B3	types.h	PASS	10 cases
+synth_mcmd_age_cnt_speed	audio/musyx/synth_mcmd_age_cnt_speed.c	0x8002245C	B3	types.h	PASS	45 cases
+synth_mcmd_key_off	audio/musyx/synth_mcmd_key_off.c	0x80022A78	B3	types.h	PASS	31 cases
+synth_mcmd_random_note	audio/musyx/synth_mcmd_random_note.c	0x80023564	B3	types.h	PASS	26 cases
+synth_mcmd_set_adsr	audio/musyx/synth_mcmd_set_adsr.c	0x80022F24	B3	types.h	PASS	45 cases
+synth_mcmd_set_age_count	audio/musyx/synth_mcmd_set_age_count.c	0x8002243C	B3	types.h	PASS	70 cases
+synth_mcmd_set_flag_40000	audio/musyx/synth_mcmd_set_flag_40000.c	0x80023710	B3	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_set_note	audio/musyx/synth_mcmd_set_note.c	0x800225FC	B3	types.h	PASS	57 cases
+synth_mcmd_stop_sample	audio/musyx/synth_mcmd_stop_sample.c	0x80022A40	B3	types.h	PASS	99 cases
+synth_mcmd_untrap_event	audio/musyx/synth_mcmd_untrap_event.c	0x80021F68	B3	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_vibrato	audio/musyx/synth_mcmd_vibrato.c	0x80022A98	B3	types.h	PASS	77 cases
+synth_mcmd_wait	audio/musyx/synth_mcmd_wait.c	0x8002193C	B3	types.h	PASS	92 cases
+synth_mcmd_wait_ms	audio/musyx/synth_mcmd_wait_ms.c	0x80021B9C	B3	types.h	PASS	86 cases
+synth_porta_flag_get	audio/musyx/synth_porta_flag_get.c	0x80021028	B3	types.h	PASS	14 cases
+synth_porta_flag_set	audio/musyx/synth_porta_flag_set.c	0x80020FDC	B3	types.h	PASS	31 cases
+synth_portamento_apply	audio/musyx/synth_portamento_apply.c	0x80019AD4	B3	types.h	PASS	79 cases
+synth_var_get	audio/musyx/synth_var_get.c	0x80023AD4	B3	types.h	NOCASES	no call in the 22 sessions
+synth_var_set	audio/musyx/synth_var_set.c	0x80023B50	B3	types.h	NOCASES	no call in the 22 sessions
+vidGetInternalId	audio/musyx/vidGetInternalId.c	0x8001EDF4	B3	types.h	PASS	93 cases
+vidInit	audio/musyx/vidInit.c	0x8001E9B0	B3	types.h	PASS	1 cases
+vidMakeNew	audio/musyx/vidMakeNew.c	0x8001ECE0	B3	types.h	PASS	128 cases
+vidRemoveVoiceReferences	audio/musyx/vidRemoveVoiceReferences.c	0x8001EB10	B3	types.h	PASS	109 cases
+vid_list_find	audio/musyx/vid_list_find.c	0x8001EAA0	B3	types.h	NOCASES	no call in the 22 sessions
+voiceFree	audio/musyx/voiceFree.c	0x8001F6EC	B3	types.h	PASS	107 cases
+voiceInit	audio/musyx/voiceInit.c	0x8001F864	B3	types.h	PASS	1 cases
+voiceInitLastStarted	audio/musyx/voiceInitLastStarted.c	0x800218CC	B3	types.h	PASS	1 cases
+voiceIsLastStarted	audio/musyx/voiceIsLastStarted.c	0x80021764	B3	types.h	PASS	115 cases
+voiceKill	audio/musyx/voiceKill.c	0x8001F9D0	B3	types.h	NOCASES	no call in the 22 sessions
+voiceKillSound	audio/musyx/voiceKillSound.c	0x8001FA18	B3	types.h	PASS	61 cases
+voiceRemovePriority	audio/musyx/voiceRemovePriority.c	0x8001EE9C	B3	types.h	PASS	98 cases
+voiceResetLastStarted	audio/musyx/voiceResetLastStarted.c	0x80021844	B3	types.h	PASS	98 cases
+voiceSetLastStarted	audio/musyx/voiceSetLastStarted.c	0x800217E4	B3	types.h	PASS	115 cases
+voiceSetPriority	audio/musyx/voiceSetPriority.c	0x8001EF8C	B3	types.h	PASS	119 cases
+voice_free_list_init	audio/musyx/voice_free_list_init.c	0x8001F7EC	B3	types.h	NOCASES	no call in the 22 sessions
+records_remove_owner	audio/records_remove_owner.c	0x80094A54	B3	types.h	NOCASES	no call in the 22 sessions
+res_palette_find	audio/res_palette_find.c	0x800B0F68	B3	types.h	PASS	16 cases
+road_data_load_and_ai_reset	audio/road_data_load_and_ai_reset.c	0x800BAD58	B3	types.h	PASS	12 cases
+skid_marks_fade	audio/skid_marks_fade.c	0x800B066C	B3	types.h	PASS	33 cases
+snd_cmd_alloc	audio/snd_cmd_alloc.c	0x80091B00	B3	types.h	PASS	13 cases
+snd_priority_cmp	audio/snd_priority_cmp.c	0x8009539C	B3	types.h	PASS	86 cases
+ui_box_release	audio/ui_box_release.c	0x800DC720	B3	types.h	PASS	17 cases
+ui_boxes_release_all	audio/ui_boxes_release_all.c	0x800B45BC	B3	types.h	PASS	17 cases
+validate_and_call	audio/validate_and_call.c	0x80095120	B3	types.h	PASS	54 cases
+view_frame_quads_free	audio/view_frame_quads_free.c	0x800B557C	B3	types.h	PASS	10 cases
+voice_manager_shutdown	audio/voice_manager_shutdown.c	0x800C8918	B4	types.h	NOCASES	no call in the 22 sessions
+voice_req_find	audio/voice_req_find.c	0x800956BC	B4	types.h	PASS	87 cases
+car_light_tex_select	render/car_light_tex_select.c	0x8008BEA4	B4	types.h	PASS	46 cases
+car_model_texture_get	render/car_model_texture_get.c	0x80092B80	B4	types.h	PASS	17 cases
+car_part_slots_init	render/car_part_slots_init.c	0x800AC8D4	B4	no emulated state	PASS	14 cases
+car_parts_color_set	render/car_parts_color_set.c	0x80092FE0	B4	no emulated state	PASS	58 cases
+car_slots_clear	render/car_slots_clear.c	0x800B27E4	B4	no emulated state	PASS	4 cases
+car_vis_flag_clear	render/car_vis_flag_clear.c	0x80092484	B4	types.h	PASS	17 cases
+car_visuals_hide	render/car_visuals_hide.c	0x800B1F30	B4	no emulated state	PASS	4 cases
+display_list_traverse	render/display_list_traverse.c	0x800963E8	B4	no emulated state	NOCASES	no call in the 22 sessions
+dl_relocate	render/dl_relocate.c	0x80096734	B4	no emulated state	PASS	32 cases
+dl_tri_winding_flip	render/dl_tri_winding_flip.c	0x8008AD6C	B4	no emulated state	NOCASES	no call in the 22 sessions
+dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	B4	no emulated state	PASS	29 cases
+mat3_rows_rotate_y	render/mat3_rows_rotate_y.c	0x8009EB10	B4	no emulated state	PASS	27 cases
+model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	B4	no emulated state	PASS	42 cases
+model_part_set	render/model_part_set.c	0x8008B000	B4	types.h	PASS	32 cases
+poly_record_free	render/poly_record_free.c	0x8008D0C0	B4	no emulated state	PASS	70 cases
+poly_record_set	render/poly_record_set.c	0x8008C074	B4	no emulated state	PASS	116 cases
+prim_alloc	render/prim_alloc.c	0x800A78BC	B4	no emulated state	PASS	89 cases
+prompt_box_open	render/prompt_box_open.c	0x800DDFAC	B4	types.h	NOCASES	no call in the 22 sessions
+scene_chain_visible	render/scene_chain_visible.c	0x8009DC50	B4	no emulated state	PASS	10 cases
+scene_find_by_name	render/scene_find_by_name.c	0x800A7C9C	B4	no emulated state	NOCASES	no call in the 22 sessions
+scene_mtx_axes	render/scene_mtx_axes.c	0x8009D99C	B4	no emulated state	PASS	135 cases
+scene_mtx_far	render/scene_mtx_far.c	0x8009D708	B4	no emulated state	PASS	119 cases
+scene_node_color_set	render/scene_node_color_set.c	0x8008E06C	B4	types.h	PASS	41 cases
+scene_node_create	render/scene_node_create.c	0x8008E26C	B4	no emulated state	PASS	68 cases
+scene_node_fields_1a_1c_set	render/scene_node_fields_1a_1c_set.c	0x800A79B8	B4	types.h	NOCASES	no call in the 22 sessions
+scene_node_find_parent	render/scene_node_find_parent.c	0x8009002C	B4	no emulated state	PASS	73 cases
+scene_node_find_prev	render/scene_node_find_prev.c	0x8008FFD0	B4	no emulated state	PASS	90 cases
+scene_node_free	render/scene_node_free.c	0x80090088	B4	no emulated state	PASS	73 cases
+scene_node_hide	render/scene_node_hide.c	0x8008AE8C	B4	no emulated state	PASS	86 cases
+scene_node_id_set	render/scene_node_id_set.c	0x80090770	B4	types.h	PASS	4 cases
+scene_node_last_sibling	render/scene_node_last_sibling.c	0x8008E144	B4	no emulated state	PASS	54 cases
+scene_node_link	render/scene_node_link.c	0x8008E19C	B4	no emulated state	PASS	53 cases
+scene_node_matrix_get	render/scene_node_matrix_get.c	0x8008B3A0	B4	types.h	PASS	10 cases
+scene_node_release_one	render/scene_node_release_one.c	0x80090254	B4	no emulated state	PASS	23 cases
+scene_node_show	render/scene_node_show.c	0x8008B0D8	B4	no emulated state	PASS	85 cases
+scene_node_visible	render/scene_node_visible.c	0x8009DD18	B4	no emulated state	PASS	83 cases
+scene_node_world_pos	render/scene_node_world_pos.c	0x800ABBD0	B4	no emulated state	PASS	37 cases
+scene_parent_find	render/scene_parent_find.c	0x800A7BF8	B4	no emulated state	PASS	31 cases
+screen_dim_curve_set	render/screen_dim_curve_set.c	0x800F6928	B4	types.h	PASS	30 cases
+screen_fade_set	render/screen_fade_set.c	0x800ED66C	B4	types.h	PASS	10 cases
+split_views_setup_2p_full_width	render/split_views_setup_2p_full_width.c	0x800A6404	B4	types.h	PASS	5 cases
+tex_anim_update	render/tex_anim_update.c	0x800BD2C8	B4	types.h	PASS	92 cases
+tex_dl_image_get	render/tex_dl_image_get.c	0x800BDA24	B4	no emulated state	PASS	18 cases
+tex_dl_scroll	render/tex_dl_scroll.c	0x800BD104	B4	no emulated state	PASS	35 cases
+billboard_yaw_mtx	camera/billboard_yaw_mtx.c	0x8009E9D8	B5	types.h	PASS	40 cases
+camera_race_setup	camera/camera_race_setup.c	0x800F8D9C	B5	types.h	PASS	76 cases
+car_effect_pools_init	camera/car_effect_pools_init.c	0x800AF51C	B5	types.h	PASS	8 cases
+race_slot_configs_assign	camera/race_slot_configs_assign.c	0x800FAF6C	B5	types.h	PASS	9 cases
+text_wrap_line_count	camera/text_wrap_line_count.c	0x800BDEBC	B5	types.h	PASS	6 cases
+tire_friction_circle	camera/tire_friction_circle.c	0x800BC2BC	B5	types.h	PASS	121 cases
+view1_suscomp_offset	camera/view1_suscomp_offset.c	0x800EAFDC	B5	types.h	PASS	8 cases
+view_projection_set	camera/view_projection_set.c	0x800A5744	B5	types.h	PASS	12 cases
+view_setup	camera/view_setup.c	0x800A5908	B5	types.h	PASS	12 cases
+viewport_fullscreen_set	camera/viewport_fullscreen_set.c	0x800A5A40	B5	types.h	PASS	8 cases
+viewport_scale	camera/viewport_scale.c	0x800A7508	B5	types.h	NOCASES	no call in the 22 sessions
+car_model_slot_init	cars/car_model_slot_init.c	0x800BB02C	B5	types.h	PASS	17 cases
+carsetup	cars/carsetup.c	0x800D0BA0	B5	types.h	PASS	21 cases
+antispin_gain_get	physics/antispin_gain_get.c	0x800D0A34	B5	types.h	PASS	13 cases
+calcaa	physics/calcaa.c	0x800E1500	B5	types.h	PASS	112 cases
+enginetorque	physics/enginetorque.c	0x800E2D18	B5	types.h	PASS	79 cases
+find_best_gear	physics/find_best_gear.c	0x800E313C	B5	types.h	PASS	19 cases
+impact_point_record	physics/impact_point_record.c	0x800DED78	B5	types.h	PASS	12 cases
+init_collision	physics/init_collision.c	0x800D0810	B5	types.h	PASS	23 cases
+player_xform_table_clear	physics/player_xform_table_clear.c	0x800B90F8	B5	types.h	PASS	3 cases
+road_node_section_find	physics/road_node_section_find.c	0x800B9A0C	B5	types.h	NOCASES	no call in the 22 sessions
+segment_midpoint_store	physics/segment_midpoint_store.c	0x800AF844	B5	types.h	PASS	95 cases
+skid_quad_init	physics/skid_quad_init.c	0x800AF8C0	B5	types.h	NOCASES	no call in the 22 sessions
+split_views_setup_2p_narrow	physics/split_views_setup_2p_narrow.c	0x800A6BE4	B5	types.h	PASS	2 cases
+steer_constants	physics/steer_constants.c	0x800D0894	B5	types.h	PASS	13 cases
+tire_constants	physics/tire_constants.c	0x800D08E4	B5	types.h	PASS	20 cases
+tire_desc_copy	physics/tire_desc_copy.c	0x800D09E8	B5	types.h	PASS	8 cases
+transmission	physics/transmission.c	0x800E2C70	B5	types.h	PASS	35 cases
+whatslips	physics/whatslips.c	0x800E2AC4	B5	types.h	PASS	74 cases
+wheel_surface_flags_update	physics/wheel_surface_flags_update.c	0x800E7FA0	B5	types.h	PASS	100 cases
+player_state_get	race/player_state_get.c	0x800AC898	B5	types.h	PASS	3 cases
+race_lap_state_reset	race/race_lap_state_reset.c	0x800F7EB0	B5	types.h	PASS	4 cases
+tex_dl_set_image	render/tex_dl_set_image.c	0x800BD080	B5	types.h	PASS	35 cases
+tex_tlut_load	render/tex_tlut_load.c	0x80099B30	B5	types.h	NOCASES	no call in the 22 sessions
+visual_part_show_set	render/visual_part_show_set.c	0x8008D8D8	B5	types.h	PASS	34 cases
+car_path_point_from_section	track/car_path_point_from_section.c	0x800C4078	B5	types.h	PASS	8 cases
+car_route_marker_init	track/car_route_marker_init.c	0x800C4C9C	B5	types.h	PASS	5 cases
+InitBlit	hud/InitBlit.c	0x800B362C	B6	types.h	PASS	43 cases
+RemoveBlit	hud/RemoveBlit.c	0x800B358C	B6	types.h	PASS	33 cases
+ZOID_AddBlit	hud/ZOID_AddBlit.c	0x800A79F4	B6	types.h	PASS	39 cases
+hud_obj_pool_init	hud/hud_obj_pool_init.c	0x800A5488	B6	types.h	PASS	5 cases
+UpdateActiveObjects	objects/UpdateActiveObjects.c	0x800F733C	B6	types.h	PASS	40 cases
+controller_and_player_input_clear	objects/controller_and_player_input_clear.c	0x800B6138	B6	types.h	PASS	10 cases
+dl_image_addrs_rebase	objects/dl_image_addrs_rebase.c	0x80096A00	B6	types.h	PASS	23 cases
+view_record_pos_to_player_node	objects/view_record_pos_to_player_node.c	0x800B80C8	B6	types.h	PASS	37 cases
+path_dist_to_section	track/path_dist_to_section.c	0x800D2A74	B6	types.h	NOCASES	no call in the 22 sessions
+path_nearest_point	track/path_nearest_point.c	0x800D2C10	B6	types.h	PASS	10 cases
+path_nearest_point_set	track/path_nearest_point_set.c	0x800C4CF8	B6	types.h	PASS	4 cases
+path_point_next	track/path_point_next.c	0x800B9338	B6	types.h	PASS	36 cases
+path_point_prev	track/path_point_prev.c	0x800DC080	B6	types.h	PASS	9 cases
+path_pos_advance	track/path_pos_advance.c	0x800D2928	B6	types.h	PASS	18 cases
+road_graph_nearest	track/road_graph_nearest.c	0x800B9B64	B6	types.h	NOCASES	no call in the 22 sessions
+road_node_walk_check	track/road_node_walk_check.c	0x800B98D8	B6	types.h	NOCASES	no call in the 22 sessions
+text_style_reset	track/text_style_reset.c	0x800EDCE8	B6	types.h	PASS	35 cases
+track_point_list_advance	track/track_point_list_advance.c	0x800B9284	B6	types.h	PASS	2 cases
+trk_grid_descend	track/trk_grid_descend.c	0x800AC9BC	B6	types.h	PASS	89 cases
+trk_lerp3	track/trk_lerp3.c	0x800ACBC4	B6	types.h	PASS	93 cases
+trk_polylist_decode	track/trk_polylist_decode.c	0x800ADCE0	B6	types.h	PASS	65 cases
+trk_rot01	track/trk_rot01.c	0x800AD090	B6	types.h	NOCASES	no call in the 22 sessions
+trk_rot12	track/trk_rot12.c	0x800ACFF8	B6	types.h	NOCASES	no call in the 22 sessions
+trk_vidx_decode	track/trk_vidx_decode.c	0x800AD5D0	B6	types.h	PASS	78 cases
+font_char_width	frontend/font_char_width.c	0x800BDDFC	B7	types.h	PASS	13 cases
+name_table_find_or_add	frontend/name_table_find_or_add.c	0x800F1D04	B7	types.h	PASS	1 cases
+options_defaults_init	frontend/options_defaults_init.c	0x800DE45C	B7	types.h	NOCASES	no call in the 22 sessions
+prompt_box_mark_done	frontend/prompt_box_mark_done.c	0x800DCCE0	B7	types.h	NOCASES	no call in the 22 sessions
+prompt_box_mode_clear	frontend/prompt_box_mode_clear.c	0x800DD45C	B7	types.h	NOCASES	no call in the 22 sessions
+res_record_find_by_name	frontend/res_record_find_by_name.c	0x80092E2C	B7	types.h	PASS	41 cases
+screen_point_lists_scroll	frontend/screen_point_lists_scroll.c	0x800FC9F8	B7	types.h	PASS	32 cases
+text_byte_len	frontend/text_byte_len.c	0x800B66B0	B7	no emulated state	PASS	68 cases
+text_char_count	frontend/text_char_count.c	0x800BE744	B7	no emulated state	PASS	1 cases
+text_line_height	frontend/text_line_height.c	0x800B3F50	B7	types.h	PASS	13 cases
+text_spacing_set	frontend/text_spacing_set.c	0x800B41C0	B7	types.h	PASS	3 cases
+text_strcat	frontend/text_strcat.c	0x800BE4F0	B7	no emulated state	NOCASES	no call in the 22 sessions
+text_strcpy	frontend/text_strcpy.c	0x800BE6A4	B7	no emulated state	PASS	38 cases
+ui_clip_rect_set	frontend/ui_clip_rect_set.c	0x8008A3E4	B7	types.h	PASS	23 cases
+stunt_detect_endo	modes/stunt_detect_endo.c	0x800C220C	B7	types.h	PASS	15 cases
+stunt_detect_roll	modes/stunt_detect_roll.c	0x800C2944	B7	types.h	PASS	5 cases
+stunt_detect_wheelie	modes/stunt_detect_wheelie.c	0x800C2004	B7	types.h	PASS	15 cases
+text_char_spacing_set	modes/text_char_spacing_set.c	0x800ED764	B7	types.h	PASS	4 cases
+text_line_spacing_set	modes/text_line_spacing_set.c	0x800ED7B4	B7	types.h	PASS	1 cases
+car_slot_nodes_init	save/car_slot_nodes_init.c	0x800AF690	B7	types.h	PASS	18 cases
+code_bits_checksum	save/code_bits_checksum.c	0x800DC120	B7	types.h	NOCASES	no call in the 22 sessions
+code_bits_write	save/code_bits_write.c	0x800DC1AC	B7	types.h	PASS	5 cases
+ghost_ref_replace	save/ghost_ref_replace.c	0x800949D4	B7	types.h	NOCASES	no call in the 22 sessions
+lang_res_swap	save/lang_res_swap.c	0x800A501C	B7	types.h	PASS	1 cases
+option_default_get	save/option_default_get.c	0x800CCB40	B7	types.h	PASS	12 cases
+pak_block_checksum	save/pak_block_checksum.c	0x800B466C	B7	no emulated state	PASS	10 cases
+pak_enabled_get	save/pak_enabled_get.c	0x800A1A3C	B7	types.h	PASS	6 cases
+pak_entry_alloc	save/pak_entry_alloc.c	0x800C7200	B7	types.h	NOCASES	no call in the 22 sessions
+pak_free_notes_count	save/pak_free_notes_count.c	0x800A3518	B7	types.h	PASS	2 cases
+pak_free_pages	save/pak_free_pages.c	0x800A35BC	B7	types.h	PASS	2 cases
+pak_insert_poll	save/pak_insert_poll.c	0x800A43FC	B7	types.h	PASS	7 cases
+pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	B7	types.h	NOCASES	no call in the 22 sessions
+pak_note_link	save/pak_note_link.c	0x800A2D0C	B7	types.h	PASS	1 cases
+pak_port_dirty_refresh	save/pak_port_dirty_refresh.c	0x800A1BB4	B7	types.h	PASS	1 cases
+pak_present_get	save/pak_present_get.c	0x800A361C	B7	types.h	PASS	4 cases
+pak_state_byte5_get	save/pak_state_byte5_get.c	0x800A35F8	B7	types.h	PASS	3 cases
+pak_state_byte6_get	save/pak_state_byte6_get.c	0x80094FC4	B7	types.h	PASS	3 cases
+pak_state_reset	save/pak_state_reset.c	0x800A3724	B7	types.h	PASS	4 cases
+pak_str_encode	save/pak_str_encode.c	0x800A150C	B7	types.h	PASS	2 cases
+pak_system_init	save/pak_system_init.c	0x800A4508	B7	types.h	NOCASES	no call in the 22 sessions
+profile_controls_default	save/profile_controls_default.c	0x800C77C4	B7	no emulated state	PASS	4 cases
+profile_mode_get	save/profile_mode_get.c	0x800CDED8	B7	types.h	PASS	2 cases
+blit_slot_callback_flag_set	input/blit_slot_callback_flag_set.c	0x80094D20	B8	types.h	PASS	53 cases
+blit_slot_crop_set	input/blit_slot_crop_set.c	0x80094E00	B8	types.h	PASS	69 cases
+blit_slot_data_set	input/blit_slot_data_set.c	0x80094DB0	B8	types.h	PASS	72 cases
+blit_slot_flip_flag_set	input/blit_slot_flip_flag_set.c	0x80094D68	B8	types.h	PASS	51 cases
+car_controls	input/car_controls.c	0x800E681C	B8	types.h	PASS	59 cases
+car_impact_feedback	input/car_impact_feedback.c	0x800DEF68	B8	types.h	PASS	90 cases
+car_pedal_input	input/car_pedal_input.c	0x800E6460	B8	types.h	NOCASES	no call in the 22 sessions
+car_steer_input	input/car_steer_input.c	0x800E627C	B8	types.h	NOCASES	no call in the 22 sessions
+ctrl_map_entry_valid	input/ctrl_map_entry_valid.c	0x800D8078	B8	types.h	NOCASES	no call in the 22 sessions
+fe_screen_dispatch	input/fe_screen_dispatch.c	0x800FD238	B8	types.h	PASS	1 cases
+frame_callbacks_run	input/frame_callbacks_run.c	0x800C9528	B8	types.h	PASS	16 cases
+in_any_enable_get	input/in_any_enable_get.c	0x800DDF28	B8	types.h	NOCASES	no call in the 22 sessions
+in_stick_dpad_get	input/in_stick_dpad_get.c	0x800DDEA4	B8	types.h	NOCASES	no call in the 22 sessions
+pad_init	input/pad_init.c	0x800E7710	B8	types.h	NOCASES	no call in the 22 sessions
+process_inputs	input/process_inputs.c	0x800C997C	B8	types.h	PASS	45 cases
+LookInDir	math/LookInDir.c	0x8008B4C4	B8	types.h	PASS	78 cases
+asin_acos_kernel	math/asin_acos_kernel.c	0x8009C3F8	B8	types.h	PASS	10 cases
+atan2f	math/atan2f.c	0x8008C768	B8	types.h	PASS	72 cases
+atanf_pos	math/atanf_pos.c	0x8008C680	B8	types.h	PASS	68 cases
+euler_to_matrix	math/euler_to_matrix.c	0x8008D764	B8	no emulated state	PASS	110 cases
+interpolate	math/interpolate.c	0x800CFDEC	B8	no emulated state	PASS	59 cases
+make_quat_from_uvs	math/make_quat_from_uvs.c	0x800D14F4	B8	no emulated state	PASS	24 cases
+make_uvs_from_quat	math/make_uvs_from_quat.c	0x800CFE74	B8	no emulated state	PASS	24 cases
+map_range_clamped	math/map_range_clamped.c	0x800F92C8	B8	no emulated state	PASS	65 cases
+mat3_mul	math/mat3_mul.c	0x800BF780	B8	no emulated state	PASS	6 cases
+mat3_rot02	math/mat3_rot02.c	0x800C40E8	B8	no emulated state	PASS	17 cases
+mat3_rotate_x	math/mat3_rotate_x.c	0x80090F44	B8	no emulated state	PASS	60 cases
+mat3_rotate_y	math/mat3_rotate_y.c	0x80090E9C	B8	no emulated state	PASS	83 cases
+mat3_rotate_z	math/mat3_rotate_z.c	0x8009EA68	B8	no emulated state	PASS	68 cases
+mat3_scale	math/mat3_scale.c	0x8008B32C	B8	no emulated state	PASS	96 cases
+mat3_scale_rows	math/mat3_scale_rows.c	0x800FD754	B8	no emulated state	PASS	10 cases
+mat3_tilt_x	math/mat3_tilt_x.c	0x800B5898	B8	no emulated state	PASS	63 cases
+mat3_transpose	math/mat3_transpose.c	0x800C0828	B8	no emulated state	PASS	25 cases
+mat3_turn_z	math/mat3_turn_z.c	0x800B5940	B8	no emulated state	PASS	59 cases
+profile_track_get	save/profile_track_get.c	0x800CDC3C	B8	no emulated state	PASS	6 cases
+profile_track_option_get	save/profile_track_option_get.c	0x800B4B00	B8	no emulated state	NOCASES	no call in the 22 sessions
+race_hud_release	save/race_hud_release.c	0x800D58CC	B8	types.h	PASS	8 cases
+records_merge_player	save/records_merge_player.c	0x800C734C	B8	no emulated state	PASS	3 cases
+records_reset	save/records_reset.c	0x800C9480	B8	types.h	PASS	1 cases
+records_tables_clear	save/records_tables_clear.c	0x800C9404	B8	types.h	PASS	1 cases
+rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	B8	types.h	NOCASES	no call in the 22 sessions
+scene_node_create_owned	save/scene_node_create_owned.c	0x800AF5E0	B8	types.h	PASS	38 cases
+stats_totals_accumulate	save/stats_totals_accumulate.c	0x800F769C	B8	no emulated state	PASS	3 cases
+frame_callback_add	boot/frame_callback_add.c	0x800B7438	B9	types.h	PASS	1 cases
+frame_callbacks_init	boot/frame_callbacks_init.c	0x800B73E4	B9	types.h	PASS	1 cases
+memcmp	libc/memcmp.c	0x800A1910	B9	types.h	PASS	11 cases
+strcat	libc/strcat.c	0x800A4770	B9	types.h	NOCASES	no call in the 22 sessions
+strcmp	libc/strcmp.c	0x8008AD04	B9	types.h	PASS	53 cases
+strcpy	libc/strcpy.c	0x800A473C	B9	types.h	PASS	43 cases
+strncmp	libc/strncmp.c	0x800950AC	B9	types.h	PASS	57 cases
+strncpy	libc/strncpy.c	0x80092DCC	B9	types.h	PASS	39 cases
+tanf	libc/tanf.c	0x800A557C	B9	types.h	PASS	12 cases
+osAiSetFrequency	libultra/osAiSetFrequency.c	0x8000BF00	B9	types.h	PASS	1 cases
+matrix_heading	math/matrix_heading.c	0x800C4180	B9	types.h	PASS	17 cases
+player_record_activate	math/player_record_activate.c	0x800FD7E8	B9	types.h	PASS	4 cases
+quat_slerp	math/quat_slerp.c	0x800BFD8C	B9	types.h	PASS	75 cases
+quat_to_mat3	math/quat_to_mat3.c	0x800BFBE8	B9	types.h	PASS	66 cases
+rotateuv	math/rotateuv.c	0x800D03DC	B9	types.h	PASS	84 cases
+sign_extend_call	math/sign_extend_call.c	0x8008E398	B9	types.h	PASS	30 cases
+tire_slip_alpha_calc	math/tire_slip_alpha_calc.c	0x800BC21C	B9	types.h	PASS	106 cases
+vec2_normalize	math/vec2_normalize.c	0x800BDD90	B9	types.h	PASS	18 cases
+vec3_inv_len	math/vec3_inv_len.c	0x8008B424	B9	types.h	PASS	106 cases
+vec3_length	math/vec3_length.c	0x8008B3C8	B9	types.h	NOSRC	no registry entry for diffcheck (a host function): compared with the unconverted port by its own targeted test
+vec3_normalize	math/vec3_normalize.c	0x8008E0B8	B9	types.h	PASS	70 cases
+vector_copy_scale	math/vector_copy_scale.c	0x8008B474	B9	types.h	PASS	103 cases
+audio_frame_callback_clear	memory/audio_frame_callback_clear.c	0x8010FC70	B9	types.h	NOCASES	no call in the 22 sessions
+audio_frame_callback_set	memory/audio_frame_callback_set.c	0x8010FC60	B9	types.h	PASS	1 cases
+dma_list_start	memory/dma_list_start.c	0x8010FD1C	B9	types.h	NOCASES	no call in the 22 sessions
+heap_find	memory/heap_find.c	0x80095F8C	B9	types.h	PASS	1 cases
+heap_poison	memory/heap_poison.c	0x80095EC0	B9	types.h	PASS	20 cases
+list_insert_before	memory/list_insert_before.c	0x80091FBC	B9	types.h	PASS	63 cases
+pool_node_remove	memory/pool_node_remove.c	0x800AFA84	B9	types.h	PASS	97 cases
+res_chunk_find	memory/res_chunk_find.c	0x80096B00	B9	types.h	PASS	21 cases
+res_ensure_active	memory/res_ensure_active.c	0x800C9334	B9	types.h	NOCASES	no call in the 22 sessions
+res_models_mirror_apply	memory/res_models_mirror_apply.c	0x800965BC	B9	types.h	PASS	19 cases
+res_slot_activate	memory/res_slot_activate.c	0x8009638C	B9	types.h	PASS	10 cases
+res_slot_data_get	memory/res_slot_data_get.c	0x80096298	B9	types.h	PASS	10 cases
+res_slot_find	memory/res_slot_find.c	0x80097694	B9	types.h	PASS	51 cases
+res_slot_loaded_get	memory/res_slot_loaded_get.c	0x80092D80	B9	types.h	PASS	11 cases
+res_slot_type_init	memory/res_slot_type_init.c	0x800972C4	B9	types.h	PASS	23 cases
+slot_deactivate	memory/slot_deactivate.c	0x800AC840	B9	types.h	PASS	11 cases
+tree_insert	memory/tree_insert.c	0x80098620	B9	types.h	PASS	52 cases
+tree_walk	memory/tree_walk.c	0x80098574	B9	types.h	PASS	40 cases
+guMtxF2L	runtime/shims/gen/guMtxF2L.c	0x800091E0	B9	types.h	NOCASES	no call in the 22 sessions
+guMtxIdent	runtime/shims/gen/guMtxIdent.c	0x8000941C	B9	types.h	NOCASES	no call in the 22 sessions
+guMtxIdentF	runtime/shims/gen/guMtxIdentF.c	0x80009394	B9	types.h	NOCASES	no call in the 22 sessions
+guOrtho	runtime/shims/gen/guOrtho.c	0x80008BB4	B9	types.h	NOCASES	no call in the 22 sessions
+guPerspective	runtime/shims/gen/guPerspective.c	0x80008E50	B9	types.h	NOCASES	no call in the 22 sessions
+memchr	runtime/shims/gen/memchr.c	0x80002730	B9	types.h	NOCASES	no call in the 22 sessions
+memcpy	runtime/shims/gen/memcpy.c	0x80007C68	B9	types.h	NOCASES	no call in the 22 sessions
+memset	runtime/shims/gen/memset.c	0x80002790	B9	types.h	NOCASES	no call in the 22 sessions
+modff	runtime/shims/gen/modff.c	0x80002A64	B9	types.h	NOCASES	no call in the 22 sessions
+osGetThreadId	runtime/shims/gen/osGetThreadId.c	0x8000BE50	B9	types.h	NOCASES	no call in the 22 sessions
+osScAddClient	runtime/shims/gen/osScAddClient.c	0x800005D4	B9	types.h	NOCASES	no call in the 22 sessions
+osSetEventMesg	runtime/shims/gen/osSetEventMesg.c	0x80006E10	B9	types.h	NOCASES	no call in the 22 sessions
+strlen	runtime/shims/gen/strlen.c	0x80007C40	B9	types.h	NOCASES	no call in the 22 sessions
+update_viewport	runtime/shims/gen/update_viewport.c	0x80001F2C	B9	types.h	NOCASES	no call in the 22 sessions
+music_start	audio/music_start.c	0x800979A0	U2-types-model	types.h	PASS	21 cases
+lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	U2-types-model	types.h	PASS	2 cases
+scene_reset	render/scene_reset.c	0x800A5B3C	U2-types-model	types.h	PASS	6 cases
+xform_alloc	render/xform_alloc.c	0x800A7D6C	U2-types-model	types.h	PASS	14 cases
+crash_wreck_timer	crash/crash_wreck.c	0x800D138C	U3-handports	types.h	PASS	10 cases
+drivetrain	physics/drivetrain.c	0x800E32CC	U3-handports	types.h	PASS	117 cases
+car_orientation_renormalize	physics/pa_flag_reset.c	0x800CF290	U3-handports	types.h	NOCASES	no call in the 22 sessions
+engine	physics/pa_input_smooth.c	0x800E2F00	U3-handports	types.h	PASS	82 cases
+autoshift	physics/pa_pre_sub.c	0x800E31D4	U3-handports	types.h	PASS	59 cases
+race_car_reset	race/race_car_reset.c	0x800E543C	U3-handports	types.h	PASS	12 cases
+race_car_snapshot	race/race_car_snapshot.c	0x800D4D84	U3-handports	types.h	PASS	121 cases
+race_car_tracked	race/race_car_tracked.c	0x800CF604	U3-handports	types.h	PASS	23 cases
+res_slot_release	race/res_slot_release.c	0x80096130	U3-handports	types.h	PASS	22 cases
+trk_edge_near	race/trk_edge_near.c	0x800AD4C8	U3-handports	types.h	PASS	107 cases
+track_data_release	track/track_data_release.c	0x800B912C	U3-handports	types.h	PASS	1 cases
+mainui_ncols_update	ai/mainui_ncols_update.c	0x800D9058	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
+controller_input_state_clear	audio/controller_input_state_clear.c	0x800B6024	U4-dispatch	types.h	PASS	6 cases
+hwIRQLeaveCritical	audio/musyx/hwIRQLeaveCritical.c	0x80014650	U4-dispatch	types.h	PASS	1 cases
+hw_ai_init	audio/musyx/hw_ai_init.c	0x80010C68	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
+view_scene_nodes_create	camera/view_scene_nodes_create.c	0x800BB69C	U4-dispatch	types.h	PASS	10 cases
+sync_acquire_menu	frontend/sync_acquire_menu.c	0x8010FBB4	U4-dispatch	types.h	PASS	1 cases
+audio_options_boxes_create_once	hud/audio_options_boxes_create_once.c	0x800FECA4	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
+dma_thread_main	memory/dma_thread_main.c	0x8008AC74	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
+heap_alloc_top	memory/heap_alloc_top.c	0x800CC3C0	U4-dispatch	types.h	PASS	6 cases
+input_and_ctrl_configs_reset	objects/input_and_ctrl_configs_reset.c	0x800EE820	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
+data_layer_compare	audio/musyx/data_layer_compare.c	0x80016F58	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+inpFXCopyCtrl	audio/musyx/inpFXCopyCtrl.c	0x80020DA8	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+salApplyMatrix	audio/musyx/salApplyMatrix.c	0x80024BF0	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+salNormalizeVector	audio/musyx/salNormalizeVector.c	0x80024C9C	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+seq_keyoff_note_free	audio/musyx/seq_keyoff_note_free.c	0x80017470	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+seq_note_alloc	audio/musyx/seq_note_alloc.c	0x800173B4	U5-pointers-audio-core	types.h	PASS	72 cases
+seq_note_free	audio/musyx/seq_note_free.c	0x80017410	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+seq_note_to_keyoff	audio/musyx/seq_note_to_keyoff.c	0x800174D0	U5-pointers-audio-core	types.h	PASS	78 cases
+seq_notes_release	audio/musyx/seq_notes_release.c	0x8001729C	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_input_eval	audio/musyx/synth_input_eval.c	0x80021150	U5-pointers-audio-core	types.h	PASS	50 cases
+synth_input_select	audio/musyx/synth_input_select.c	0x80023754	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_add_priority	audio/musyx/synth_mcmd_add_priority.c	0x80022514	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_age_cnt_vel	audio/musyx/synth_mcmd_age_cnt_vel.c	0x800224B0	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_goto	audio/musyx/synth_mcmd_goto.c	0x80021E74	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_if_compare	audio/musyx/synth_mcmd_if_compare.c	0x80023DB8	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_loop	audio/musyx/synth_mcmd_loop.c	0x80021F84	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_panning	audio/musyx/synth_mcmd_panning.c	0x800230B0	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_piano_pan	audio/musyx/synth_mcmd_piano_pan.c	0x80023190	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_pitch_sweep	audio/musyx/synth_mcmd_pitch_sweep.c	0x8002300C	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_pitch_wheel_range	audio/musyx/synth_mcmd_pitch_wheel_range.c	0x800225DC	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_play_macro	audio/musyx/synth_mcmd_play_macro.c	0x80022160	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_scale_volume	audio/musyx/synth_mcmd_scale_volume.c	0x800232A4	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_send_flag	audio/musyx/synth_mcmd_send_flag.c	0x800225AC	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_send_keyoff	audio/musyx/synth_mcmd_send_keyoff.c	0x80022324	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_set_pitch	audio/musyx/synth_mcmd_set_pitch.c	0x80022CD4	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_set_priority	audio/musyx/synth_mcmd_set_priority.c	0x80022580	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_set_reverb	audio/musyx/synth_mcmd_set_reverb.c	0x80023734	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_set_var	audio/musyx/synth_mcmd_set_var.c	0x80023D70	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_split_key	audio/musyx/synth_mcmd_split_key.c	0x80021C58	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_split_mod	audio/musyx/synth_mcmd_split_mod.c	0x80021D5C	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_split_rnd	audio/musyx/synth_mcmd_split_rnd.c	0x80021DF8	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_split_vel	audio/musyx/synth_mcmd_split_vel.c	0x80021CDC	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_trap_event	audio/musyx/synth_mcmd_trap_event.c	0x80021F08	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+synth_mcmd_var_calc	audio/musyx/synth_mcmd_var_calc.c	0x80023BDC	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+snd_layer_state_init	audio/snd_layer_state_init.c	0x800D54BC	U5-pointers-audio-core	types.h	PASS	12 cases
+memmove	libc/memmove.c	0x800A47C0	U5-pointers-audio-core	types.h	PASS	1 cases
+strstr	libc/strstr.c	0x800A464C	U5-pointers-audio-core	types.h	PASS	48 cases
+mat3_copy	math/mat3_copy.c	0x8008D6B0	U5-pointers-audio-core	types.h	PASS	81 cases
+mat3_mul_vec3	math/mat3_mul_vec3.c	0x800A61B0	U5-pointers-audio-core	types.h	PASS	86 cases
+mtx_rot_to_fixed	math/mtx_rot_to_fixed.c	0x8009E8B4	U5-pointers-audio-core	types.h	PASS	43 cases
+vec3_mul_mat3	math/vec3_mul_mat3.c	0x8009E820	U5-pointers-audio-core	types.h	PASS	58 cases
+vec3_mul_mat3_signed	math/vec3_mul_mat3_signed.c	0x8008C544	U5-pointers-audio-core	types.h	PASS	81 cases
+heap_alloc_at	memory/heap_alloc_at.c	0x800A0FDC	U5-pointers-audio-core	types.h	PASS	3 cases
+heap_block_alloc	memory/heap_block_alloc.c	0x80097384	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+heap_block_find	memory/heap_block_find.c	0x80095EF4	U5-pointers-audio-core	types.h	PASS	24 cases
+heap_free	memory/heap_free.c	0x80095FD8	U5-pointers-audio-core	types.h	PASS	26 cases
+heap_init	memory/heap_init.c	0x800E7B44	U5-pointers-audio-core	types.h	NOCASES	no call in the 22 sessions
+gfx_lookat_build	camera/gfx_lookat_build.c	0x8009C5E0	U6-pointers-game-opaque	types.h	PASS	87 cases
+results_cell_box_draw	frontend/results_cell_box_draw.c	0x80100D5C	U6-pointers-game-opaque	types.h	PASS	64 cases
+ui_box_move	frontend/ui_box_move.c	0x800B39BC	U6-pointers-game-opaque	types.h	PASS	23 cases
+ui_dl_begin	frontend/ui_dl_begin.c	0x800A4934	U6-pointers-game-opaque	types.h	PASS	46 cases
+ui_dl_end	frontend/ui_dl_end.c	0x800A48C8	U6-pointers-game-opaque	types.h	PASS	49 cases
+ui_draw_flags_clear	frontend/ui_draw_flags_clear.c	0x8008705C	U6-pointers-game-opaque	types.h	PASS	30 cases
+ui_draw_flags_set	frontend/ui_draw_flags_set.c	0x800878E0	U6-pointers-game-opaque	types.h	PASS	33 cases
+ui_draw_mode_set	frontend/ui_draw_mode_set.c	0x80086A50	U6-pointers-game-opaque	types.h	PASS	72 cases
+ui_fill_rect	frontend/ui_fill_rect.c	0x8008A46C	U6-pointers-game-opaque	types.h	PASS	58 cases
+ui_palette_set	frontend/ui_palette_set.c	0x8008A148	U6-pointers-game-opaque	types.h	PASS	82 cases
+ui_prim_depth_set	frontend/ui_prim_depth_set.c	0x8008A644	U6-pointers-game-opaque	types.h	PASS	42 cases
+NewBlit	hud/NewBlit.c	0x800B3704	U6-pointers-game-opaque	types.h	PASS	43 cases
+NewMultiBlit	hud/NewMultiBlit.c	0x800B37E8	U6-pointers-game-opaque	types.h	PASS	25 cases
+RenameBlit	hud/RenameBlit.c	0x800EF5B0	U6-pointers-game-opaque	types.h	NOCASES	no call in the 22 sessions
+UpdateBlit	hud/UpdateBlit.c	0x80094EC8	U6-pointers-game-opaque	types.h	PASS	91 cases
+hud_speed_bg_anim	hud/hud_speed_bg_anim.c	0x800EFEA8	U6-pointers-game-opaque	types.h	PASS	31 cases
+time_to_digits	hud/time_to_digits.c	0x800D2128	U6-pointers-game-opaque	types.h	PASS	19 cases
+ui_box_text_pair_set	modes/ui_box_text_pair_set.c	0x800DC794	U6-pointers-game-opaque	types.h	PASS	6 cases
+OverlapTarget	objects/OverlapTarget.c	0x8010C448	U6-pointers-game-opaque	types.h	PASS	13 cases
+tex_image_load_emit	objects/tex_image_load_emit.c	0x80087A08	U6-pointers-game-opaque	types.h	PASS	63 cases
+car_proximity_test	physics/car_proximity_test.c	0x8010C6C8	U6-pointers-game-opaque	types.h	PASS	104 cases
+draw_tex_rect	render/draw_tex_rect.c	0x80087110	U6-pointers-game-opaque	types.h	PASS	30 cases
+record_set_flag_8000	render/record_set_flag_8000.c	0x8008C874	U6-pointers-game-opaque	types.h	NOCASES	no call in the 22 sessions
+scene_mtx_instance	render/scene_mtx_instance.c	0x8009D45C	U6-pointers-game-opaque	types.h	PASS	125 cases
+scene_node_color2_set	render/scene_node_color2_set.c	0x80092BC8	U6-pointers-game-opaque	types.h	NOCASES	no call in the 22 sessions
+scene_node_tex_set	render/scene_node_tex_set.c	0x8008D870	U6-pointers-game-opaque	types.h	PASS	54 cases
+profile_car_get	save/profile_car_get.c	0x800CDE88	U6-pointers-game-opaque	types.h	PASS	7 cases
+profile_car_part_get	save/profile_car_part_get.c	0x800CDA60	U6-pointers-game-opaque	types.h	PASS	10 cases
+profile_colour_get	save/profile_colour_get.c	0x800CDDE8	U6-pointers-game-opaque	types.h	PASS	5 cases
+profile_view_get	save/profile_view_get.c	0x800CDE38	U6-pointers-game-opaque	types.h	PASS	7 cases
+trk_poly_mat	track/trk_poly_mat.c	0x800AD650	U6-pointers-game-opaque	types.h	PASS	78 cases
 audio_shutdown	audio/audio_shutdown.c	0x800A4C54	audio-1	types.h	NOCASES	no call in the 22 sessions
 car_sound_reset	audio/car_sound_reset.c	0x800D5828	audio-1	types.h	PASS	9 cases
 heap_block_use_count_adjust	audio/heap_block_use_count_adjust.c	0x800962D4	audio-1	types.h	PASS	12 cases
@@ -33,9 +534,8 @@ attract_slots_setup	frontend/attract_slots_setup.c	0x800EC190	frontend-1	types.h
 exit_game_hook	frontend/exit_game_hook.c	0x800EE7AC	frontend-2	no emulated state	NOCASES	no call in the 22 sessions
 font_size_set	frontend/font_size_set.c	0x800B42F0	frontend-2	types.h	PASS	26 cases
 heap_block_resize	frontend/heap_block_resize.c	0x800CBBD4	frontend-2	types.h	NOCASES	no call in the 22 sessions
-lang_init	frontend/lang_init.c	0x800A5158	frontend-2	types.h	PASS	40 cases (2 recorded + 38 perturbed)
-lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	frontend-2	types.h	PASS	50 cases (2 recorded + 48 perturbed)
-lang_update	frontend/lang_update.c	0x800A510C	frontend-2	types.h	PASS	7 cases (1 recorded + 6 perturbed)
+lang_init	frontend/lang_init.c	0x800A5158	frontend-2	types.h	PASS	2 cases
+lang_update	frontend/lang_update.c	0x800A510C	frontend-2	types.h	PASS	1 cases
 notice_box_create_once	frontend/notice_box_create_once.c	0x8010E8B4	frontend-3	types.h	PASS	2 cases
 options_menu_input	frontend/options_menu_input.c	0x800DB1E0	frontend-3	types.h	PASS	11 cases
 options_menu_leave	frontend/options_menu_leave.c	0x800DA0BC	frontend-3	types.h	NOCASES	no call in the 22 sessions
@@ -74,10 +574,10 @@ f64_trunc_u32	audio/musyx/f64_trunc_u32.c	0x8001E688	musyx	no emulated state	PAS
 hwDisableIrq	audio/musyx/hwDisableIrq.c	0x80014594	musyx	types.h	PASS	1 cases
 hwEnableIrq	audio/musyx/hwEnableIrq.c	0x800145DC	musyx	types.h	PASS	1 cases
 hwExit	audio/musyx/hwExit.c	0x800144F0	musyx	types.h	NOCASES	no call in the 22 sessions
-hwFlushStream	audio/musyx/hwFlushStream.c	0x80014C40	musyx	no emulated state	NOCASES	no call in the 22 sessions
+hwFlushStream	audio/musyx/hwFlushStream.c	0x80014C40	musyx	types.h	NOCASES	no call in the 22 sessions
 hwFrq2Pitch	audio/musyx/hwFrq2Pitch.c	0x80014D30	musyx	types.h	NOCASES	no call in the 22 sessions
 hwGlobalActivity	audio/musyx/hwGlobalActivity.c	0x800146AC	musyx	no emulated state	NOCASES	no call in the 22 sessions
-hwIRQEnterCritical	audio/musyx/hwIRQEnterCritical.c	0x80014624	musyx	no emulated state	PASS	1 cases
+hwIRQEnterCritical	audio/musyx/hwIRQEnterCritical.c	0x80014624	musyx	types.h	PASS	1 cases
 hwInit	audio/musyx/hwInit.c	0x800143C0	musyx	types.h	NOCASES	no call in the 22 sessions
 hwStart	audio/musyx/hwStart.c	0x800149BC	musyx	no emulated state	PASS	93 cases
 hwTransAddr	audio/musyx/hwTransAddr.c	0x80014CAC	musyx	types.h	PASS	1 cases
@@ -97,7 +597,7 @@ hw_env_release	audio/musyx/hw_env_release.c	0x80011A3C	musyx	types.h	PASS	95 cas
 hw_flags_to_mode	audio/musyx/hw_flags_to_mode.c	0x80014374	musyx	no emulated state	PASS	1 cases
 hw_frame_callback_install	audio/musyx/hw_frame_callback_install.c	0x800140F8	musyx	types.h	PASS	1 cases
 hw_frame_callback_remove	audio/musyx/hw_frame_callback_remove.c	0x80014140	musyx	types.h	NOCASES	no call in the 22 sessions
-hw_lock_init	audio/musyx/hw_lock_init.c	0x80014550	musyx	no emulated state	PASS	1 cases
+hw_lock_init	audio/musyx/hw_lock_init.c	0x80014550	musyx	types.h	PASS	1 cases
 hw_reinit	audio/musyx/hw_reinit.c	0x80014434	musyx	no emulated state	NOCASES	no call in the 22 sessions
 hw_sample_cache_free	audio/musyx/hw_sample_cache_free.c	0x8001261C	musyx	types.h	NOCASES	no call in the 22 sessions
 hw_task_wait	audio/musyx/hw_task_wait.c	0x800118C0	musyx	types.h	PASS	3 cases
@@ -121,7 +621,7 @@ s3d_start_lists_clear	audio/musyx/s3d_start_lists_clear.c	0x8001D928	musyx	types
 seq_id_counter_reset	audio/musyx/seq_id_counter_reset.c	0x800175A8	musyx	types.h	NOCASES	no call in the 22 sessions
 sndBSearch	audio/musyx/sndBSearch.c	0x8001E864	musyx	no emulated state	PASS	53 cases
 sndConvert2Ms	audio/musyx/sndConvert2Ms.c	0x8001E9A0	musyx	no emulated state	PASS	5 cases
-sndFXCheck	audio/musyx/sndFXCheck.c	0x800201D0	musyx	no emulated state	PASS	99 cases
+sndFXCheck	audio/musyx/sndFXCheck.c	0x800201D0	musyx	types.h	PASS	99 cases
 sndFXKeyOff	audio/musyx/sndFXKeyOff.c	0x8001FE58	musyx	types.h	PASS	84 cases
 sndFXStartEx	audio/musyx/sndFXStartEx.c	0x80020174	musyx	types.h	PASS	98 cases
 sndIsIdle	audio/musyx/sndIsIdle.c	0x800202C4	musyx	types.h	NOCASES	no call in the 22 sessions
@@ -144,7 +644,7 @@ stream_buffers_flush	audio/musyx/stream_buffers_flush.c	0x8001C508	musyx	types.h
 synth_fx_ctrls_copy	audio/musyx/synth_fx_ctrls_copy.c	0x8001B744	musyx	no emulated state	NOCASES	no call in the 22 sessions
 synth_legato_try	audio/musyx/synth_legato_try.c	0x80019ED0	musyx	no emulated state	PASS	30 cases
 synth_mcmd_doppler_select	audio/musyx/synth_mcmd_doppler_select.c	0x80023978	musyx	no emulated state	NOCASES	no call in the 22 sessions
-synth_mcmd_end	audio/musyx/synth_mcmd_end.c	0x80021BC0	musyx	no emulated state	PASS	105 cases
+synth_mcmd_end	audio/musyx/synth_mcmd_end.c	0x80021BC0	musyx	types.h	PASS	105 cases
 synth_mcmd_fade_in	audio/musyx/synth_mcmd_fade_in.c	0x80023544	musyx	no emulated state	PASS	80 cases
 synth_mcmd_modwheel_select	audio/musyx/synth_mcmd_modwheel_select.c	0x8002389C	musyx	no emulated state	NOCASES	no call in the 22 sessions
 synth_mcmd_pan_select	audio/musyx/synth_mcmd_pan_select.c	0x80023844	musyx	no emulated state	NOCASES	no call in the 22 sessions
@@ -169,7 +669,7 @@ upshift	physics/upshift.c	0x800E30F4	physics	types.h	PASS	43 cases
 set_next_game_state	modes/set_next_game_state.c	0x800B5570	race	types.h	PASS	10 cases
 countdown_player_noop	race/countdown_player_noop.c	0x800FBE30	race	types.h	PASS	2 cases
 munge_gLink_data	race/munge_gLink_data.c	0x800EC914	race	types.h	PASS	8 cases
-player_cleanup_slots	race/player_cleanup_slots.c	0x800C90E0	race	no emulated state	PASS	6 cases
+player_cleanup_slots	race/player_cleanup_slots.c	0x800C90E0	race	types.h	PASS	6 cases
 player_mode_set	race/player_mode_set.c	0x800C84C0	race	types.h	PASS	4 cases
 player_state_set	race/player_state_set.c	0x800C9158	race	types.h	PASS	5 cases
 players_frame_update	race/players_frame_update.c	0x800D5798	race	types.h	PASS	2 cases
@@ -177,15 +677,3 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
-mainui_ncols_update	ai/mainui_ncols_update.c	0x800D9058	r1-U4	types.h	NOCASES	no call in the 22 sessions
-controller_input_state_clear	audio/controller_input_state_clear.c	0x800B6024	r1-U4	types.h	PASS	120 cases (6 recorded, 114 perturbed); mutation 1/1 killed
-hwIRQEnterCritical	audio/musyx/hwIRQEnterCritical.c	0x80014624	r1-U4	types.h	PASS	4 cases (1 recorded, 3 perturbed); no killable mutant (no executed line but the call)
-hwIRQLeaveCritical	audio/musyx/hwIRQLeaveCritical.c	0x80014650	r1-U4	types.h	PASS	2 cases (1 recorded, 1 perturbed); no killable mutant
-hw_lock_init	audio/musyx/hw_lock_init.c	0x80014550	r1-U4	types.h	PASS	12 cases (1 recorded, 11 perturbed); no killable mutant
-sync_acquire_menu	frontend/sync_acquire_menu.c	0x8010FBB4	r1-U4	types.h	PASS	3 cases (1 recorded, 2 perturbed); no killable mutant
-audio_options_boxes_create_once	hud/audio_options_boxes_create_once.c	0x800FECA4	r1-U4	types.h	NOCASES	no call in the 22 sessions
-dma_thread_main	memory/dma_thread_main.c	0x8008AC74	r1-U4	types.h	NOCASES	no call in the 22 sessions (thread entry: never returns)
-view_scene_nodes_create	camera/view_scene_nodes_create.c	0x800BB69C	r1-U4	types.h	PASS	38 of 39 cases (10 recorded, 31 perturbed; 1 perturbed case skipped, hash b682c0226033f15c: its entry word 0x8015B254 has an unmapped low halfword the callee replay zeroes); mutation 8/8 killed
-input_and_ctrl_configs_reset	objects/input_and_ctrl_configs_reset.c	0x800EE820	r1-U4	types.h	NOCASES	no call in the 22 sessions
-heap_alloc_top	memory/heap_alloc_top.c	0x800CC3C0	r1-U4	types.h	PASS	68 cases (6 recorded, 67 perturbed, nat_heap.c linked with --extra); the walk is nat_heap_alloc_top, no mutable line in the file
-hw_ai_init	audio/musyx/hw_ai_init.c	0x80010C68	r1-U4	types.h	NOCASES	no call in the 22 sessions; the alloc_fn computed call is the direct call of resource_alloc_init

@@ -14,6 +14,12 @@ CC=${CC:-cc}
 # pp_registry.c provides the scratch memory, pp_fallback_stub.c the (unused) call fallback
 PPRT="$D/../runtime/pp_registry.c $D/../runtime/pp_fallback_stub.c $D/test/pp_empty_registry.c"
 PPINC="-I$D/../core -I$D/.. -I$D/../runtime"
+G=$(cd "$D/.." && pwd)
+. "$G/native_branch.sh"
+if native_mixed; then
+  native_defer "fixture replay and oracle_race link race.c, which calls the converted race_car_tracked / race_car_snapshot (native state)"
+  rc=0; rc2=0
+else
 $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B" \
     "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/os_shim.c" -lm
 set +e
@@ -33,6 +39,7 @@ set +e
 "$B.orc" "$D/fixtures/oracle_base.fix"; rc2=$?
 "$B.orc" "$D/fixtures/oracle_track2.fix" || rc2=1
 rm -f "$B.orc"
+fi
 # references/car-physics.md: ROM-vs-C oracle of the racebattle hand ports with no generated twin
 # (sim step 0x800E6AF8, ...): real emulator states from dumps/ + designed
 # perturbations (test/cases_sim_*.txt), branch coverage; --mutation (env
@@ -80,6 +87,10 @@ fi
 # perturbations, branch coverage; RACE_MUTATION=1 also runs test/mutate_load.py per port.
 # Then the first-race-frame key structures of the app's standalone start vs the emulator
 # (tools/gate/first_frame_keys.sh: SKIP without the captures).
+if native_mixed; then
+  native_defer "race-load oracle (oracle_load) links race_load.c and load_frame.c, which call the converted res_slot_release / trk_edge_near (native state)"
+  rc5=0
+else
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
@@ -99,6 +110,7 @@ if [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
   fi
 else
   echo "SKIP oracle_load: no captures in $DUMPS/load10/emu (development data)"
+fi
 fi
 if native_mixed; then native_defer "first-frame key structures: the playable runner plays the production ports on the mirror"; rc6=0
 else GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=$?; fi

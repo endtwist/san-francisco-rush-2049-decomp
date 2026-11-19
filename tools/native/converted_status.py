@@ -46,6 +46,8 @@ def main():
                 st, detail = 'PASS', '%d cases' % r['cases']
             elif r['status'] == 'FAIL':
                 st, detail = 'FAIL', '%d of %d cases failed' % (r['failed'], r['cases'])
+            elif r['status'] == 'NOSRC':
+                st, detail = 'NOSRC', 'no registry entry for diffcheck (a host function): compared with the unconverted port by its own targeted test'
             else:
                 st, detail = r['status'], 'no call in the 22 sessions'
             out.append((m.group(2), f[5:], '0x%08X' % addr, lane_of.get(f, '?'), 'types.h' if 'native/types.h' in s else 'no emulated state', st, detail))
