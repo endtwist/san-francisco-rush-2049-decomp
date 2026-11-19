@@ -1604,6 +1604,7 @@ struct GhostSlotTable 160
   recs 0 ptr[40] GhostRecord
 ptrfield ghost_8012E6F8_t 0 GhostSlotTable   # replaces the trace's heap_800CDEEC_160: the table is 40 record pointers
 # ---- round 2, lane r2-B8 (controller_poll, options_menu_setup, options_menu_anim): tables the state map cut or left without members.
+# ---- round 2, lane r2-B9 (input_init, pad_process): the pad tables the state map cut. Same rows as r2-B8's pad_calib and pad_repeat_ts (B8 adds them for controller_poll).
 #   stick calibration of the four pads: range X and range Y bytes, 2 bytes a pad (the generated blocks `calib` and `calib_80149AF9` held pad 0 and a
 #   7-byte run without the last byte)
 struct PadCalib 2
@@ -1623,3 +1624,11 @@ extend arr_8011650C
   pos 48 f32[3]
 #   the colour word the options rows copy into their scene nodes (alpha is its low byte)
 global unk_80116DB0 0x80116DB0 u32
+# ---- round 2, lane r2-B9 (event_post): the four argument words of an event record (written by event_post, +28 .. +43; the generated record has no member there)
+field heap_800992AC_384 0x1C s32 arg0
+field heap_800992AC_384 0x20 s32 arg1
+field heap_800992AC_384 0x24 s32 arg2
+field heap_800992AC_384 0x28 s32 arg3
+#   the list link words of an event node (+0 next, +4 prev: the free list, then the event list; written by event_alloc / list_insert_before, which are still registry calls and hold N64 addresses)
+field heap_800992AC_384 0x0 u32 link_next
+field heap_800992AC_384 0x4 u32 link_prev

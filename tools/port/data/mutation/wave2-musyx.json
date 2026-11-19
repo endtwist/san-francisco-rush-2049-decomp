@@ -1866,22 +1866,21 @@
   "via": "native-diffcheck"
  },
  "inflate_io_wait": {
-  "code_lines": 25,
-  "equivalent": 1,
-  "executed_lines": 25,
-  "killed": 3,
+  "cases": 18,
+  "code_lines": 18,
+  "equivalent": 0,
+  "executed_lines": 18,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 34: killed",
-   "' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 22: killed",
-   "' + 0)' -> ' + 4)' line 19: SURVIVED",
-   "' == ' -> ' != ' line 19: killed"
+   "' == ' -> ' != ' line 33: killed",
+   "' == ' -> ' != ' line 35: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 5,
-  "sites_total": 5,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/inflate/inflate_io_wait.c",
-  "src_sha": "3dcb2213106260c05b3ea719debd010c438ad00236b1bdc54b00f189cc252f93"
+  "src_sha": "eb3a6e5a832c6a6ada73f944610f6382bf5031c062bb8b09835c56c601fe4af3",
+  "via": "native-diffcheck"
  },
  "inpFXCopyCtrl": {
   "code_lines": 41,

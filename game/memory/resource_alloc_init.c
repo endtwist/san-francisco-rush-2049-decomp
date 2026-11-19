@@ -6,21 +6,24 @@
  * The second argument is ignored.
  *
  * ROM: 0x8010FC80 (64 bytes)
+ * Native: no state of its own; the allocation and the lock stay registry calls (the payload address is an N64 address value).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-u32 pp_resource_alloc_init(s32 arg0, s32 arg1);
+u32 pp_resource_alloc_init(s32 size, s32 unused);
 
-/* resource_alloc_init @ 0x8010FC80 */
-u32 pp_resource_alloc_init(s32 arg0, s32 arg1)
+/* resource_alloc_init @ 0x8010FC80: a block of `size` bytes from the default heap, locked; returns its payload address. */
+u32 pp_resource_alloc_init(s32 size, s32 unused)
 {
-    {
-        u32 temp_v0;
-        temp_v0 = heap_alloc(0, arg0);
-        heap_block_use_count_adjust(temp_v0, 0);
-        return temp_v0;
-    }
+    u32 payload;
+
+    (void)unused;
+    payload = heap_alloc(0, size);
+    heap_block_use_count_adjust(payload, 0);
+    return payload;
 }
 
 PPRet pp_thunk_resource_alloc_init(const PPArg *a)

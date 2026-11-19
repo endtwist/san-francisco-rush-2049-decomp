@@ -6,26 +6,25 @@
  * equals the argument.
  *
  * ROM: 0x800A4AC4 (124 bytes)
+ * Native: the slots are arr_80156D38[64] (ResSlot: p0C the data word, type the owner byte); the release is still a registry call.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_res_release_by_id(s32 a);
 
-/* res_release_by_id @ 0x800A4AC4 */
+/* res_release_by_id @ 0x800A4AC4: releases every slot that holds data and whose owner byte is `a`. */
 void pp_res_release_by_id(s32 a)
 {
-    {
-        s32 i;
-        u32 p = 0x80156D38u;
-        s32 n = 64;
-        for (i = 0; i != n; i++, ({ u32 _o = p; p += 20u; _o; }))
-            {
-                if (pp_ld_u32(p + 12 /*.h*/) != 0 && pp_ld_u8(p + 6 /*.owner*/) == a)
-                    {
-                        res_slot_release(i);
-                    }
-            }
+    s32 i;
+
+    for (i = 0; i != 64; i++) {
+        const ResSlot *slot = &NAT_AT(arr_80156D38, i);
+        if (slot->p0C != 0 && slot->type == a)
+            res_slot_release(i);
     }
 }
 

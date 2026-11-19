@@ -13,24 +13,20 @@
  * arguments of the call, so this function is variadic.
  *
  * ROM: 0x800D197C (308 bytes)
+ *
+ * Native: the event node is the heap record heap_800992AC_384 (arg0..arg3 are the four argument words); the allocator, the
+ * list insertion and the lock stay registry calls on N64 addresses (the node's address is its handle). The clock is the model's
+ * f32 `clock`.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include <stdarg.h>
 #include "rom_calls.h"
-#include "records.h"
+#undef event_post   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
-static f32 pp_get_time(void);
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);
-
-static /* get_time (C helper) */
-f32 pp_get_time(void)
-{
-    {
-        return LD(st_clock);
-    }
-}
-
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va);
 
 /* event_post @ 0x800D197C: collects the variable arguments and calls cs_body */
@@ -46,31 +42,39 @@ u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...)
     return cs_body(type, delay, func, data, _a_nargs > n ? n : _a_nargs, va);
 }
 
-/* Body of event_post @ 0x800D197C with the variable arguments passed as an array
- * (va[i] = the caller's (6+i)-th argument word, the o32 stack word at entry sp+0x14+4i). */
+/* Body of event_post with the variable arguments passed as an array (va[i] = the caller's (6+i)-th argument word, the o32 stack
+ * word at entry sp+0x14+4i). Unfilled argument words are -1; the node is put at the head of the event list and marked active. */
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va)
 {
-    u32 e;
+    heap_800992AC_384 *ev;
+    s32 *arg[4];
+    u32 n64;
     s32 i;
     u32 handle;
+
     rom_osRecvMesg(0x80142728u, 0, 1);
-    e = event_alloc();
-    STR(heap_800992AC_384, e, type, (u8)type);
-    STR(heap_800992AC_384, e, start, pp_get_time());
-    STR(heap_800992AC_384, e, delay, delay);
-    STR(heap_800992AC_384, e, func, func);
-    STR(heap_800992AC_384, e, data, data);
-    STR(heap_800992AC_384, e, flag14, 0);
-    STR(heap_800992AC_384, e, flag24, 0);
-    /* 0x800D1A08..0x800D1A28: for (i = 0; i < nargs; i++) e->args[i] = va_arg(ap, int) (ROM re-reads nargs each pass) */
+    n64 = event_alloc();
+    ev = (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64);
+    arg[0] = &ev->arg0;
+    arg[1] = &ev->arg1;
+    arg[2] = &ev->arg2;
+    arg[3] = &ev->arg3;
+    ev->type = (u8)type;
+    ev->start = clock;
+    ev->delay = delay;
+    ev->func = func;
+    ev->data = data;
+    ev->flag14 = 0;
+    ev->flag24 = 0;
+    /* 0x800D1A08..0x800D1A28: for (i = 0; i < nargs; i++) e->args[i] = va_arg(ap, int); the original wrote past the four words for nargs > 4 */
     for (i = 0; i < nargs; i++)
-        pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, (s32)va[i]);
+        *arg[nat_index(i, 4, __LINE__)] = (s32)va[i];
     for (; i < 4; i++)
-        pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, -1);
-    STR(heap_800992AC_384, e, link, -1);
-    list_insert_before(0x80149860u, e, LD(event_list.head));
-    STR(heap_800992AC_384, e, active, 1);
-    handle = LDR(heap_800992AC_384, e, handle);
+        *arg[i] = -1;
+    ev->link = -1;
+    list_insert_before(0x80149860u, n64, event_list.head);
+    ev->active = 1;
+    handle = ev->handle;
     rom_osSendMesg(0x80142728u, 0, 0);
     return handle;
 }

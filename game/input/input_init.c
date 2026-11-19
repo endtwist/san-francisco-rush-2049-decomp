@@ -7,153 +7,65 @@
  * controller_poll and pad_stick_scale.
  *
  * ROM: 0x800E7038 (252 bytes)
+ *
+ * Native: the player state / mode flags are or_enable[] and stick_dpad[], the stick ranges pad_calib[] (two bytes a pad; the byte
+ * at 0x80149AF9 is the first pad's Y range, written only when the mutex is made); the input mutex is a queue object (platform
+ * state outside the model: its OS calls keep their ROM addresses). The file's copies of controller_poll and pad_stick_scale are
+ * the converted function pp_controller_poll (controller_poll.c), called directly. The wait for the controller scan is the
+ * original's polling loop, one pp_spin() per pass.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-static void pp_controller_poll(void);
-static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
+#undef input_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+
+void pp_controller_poll(void);
 void pp_input_init(void);
-static void pp_player_mode_set(s32 player, s32 value);
-static void pp_player_state_set(s32 player, s32 value);
 
-static
-void pp_controller_poll(void)
+/* player_state_set(-1, v) and player_mode_set(-1, v) of the original's private copies: every player's flag */
+static void players_state_set(s32 value)
 {
-    {
-        s32 i;
-        s32 b;
-        s32 held;
-        u32 mask;
-        s32 connected;
-        f32 repeat;
-        f32 x;
-        rom_osRecvMesg(0x801497A8u, 0, 1);
-        if (LD(reset_last) != 0)
-            {
-                ST(reset_last, 0);
-                ST(last_input, LD(g_tick));
-            }
-        pp_st_s32(0x80156944u, 0);
-        pp_st_s32(0x80149784u, 0);
-        pp_st_s32(0x8015694Cu, 0);
-        if (LD(g_suppress) != 0)
-            {
-                ST(g_suppress, (u8)(LD(g_suppress) - 1));
-                for (i = 0; i < 4; i++)
-                    {
-                        pp_st_s32(0x80149B10u + (u32)i * 4u, 0);
-                        pp_st_f32(0x80156958u + (u32)i * 8u + 4 /*.unk4*/, 0.0f);
-                        pp_st_f32(0x80156958u + (u32)i * 8u + 0 /*.unk0*/, 0.0f);
-                        pp_st_s32(0x80143A00u + (u32)i * 4u, 0);
-                        pp_st_s32(0x80156978u + (u32)i * 4u, 0);
-                        pp_st_s32(0x80156998u + (u32)i * 4u, 0);
-                    }
-                rom_osSendMesg(0x801497A8u, 0, 0);
-                return;
-            }
-        repeat = LD(repeat_sec);
-        for (i = 0; i < 4; i++)
-            {
-                x = pp_pad_stick_scale(1.0f, (f32)LD(calib, i, range_x), LD(stickb, i, raw_x));
-                pp_st_f32(0x80156958u + (u32)i * 8u + 4 /*.unk4*/, pp_pad_stick_scale(1.0f, (f32)LD(calib, i, range_y), LD(stickb, i, raw_y)));
-                pp_st_f32(0x80156958u + (u32)i * 8u + 0 /*.unk0*/, x);
-                pp_st_s32(0x80156978u + (u32)i * 4u, pp_ld_s32(0x80149B30u + (u32)i * 4u));
-                held = pp_ld_s32(0x80156978u + (u32)i * 4u);
-                pp_st_s32(0x80156998u + (u32)i * 4u, pp_ld_s32(0x80149B10u + (u32)i * 4u));
-                pp_st_s32(0x80149B10u + (u32)i * 4u, 0);
-                pp_st_s32(0x80143A00u + (u32)i * 4u, 0);
-                if (held != 0)
-                    {
-                        ST(last_input, LD(g_tick));
-                    }
-                connected = LD(or_enable, i, enabled);
-                if (connected)
-                    {
-                        pp_st_s32(0x8015694Cu, pp_ld_s32(0x8015694Cu) | pp_ld_s32(0x80156998u + (u32)i * 4u));
-                        pp_st_s32(0x80156944u, pp_ld_s32(0x80156944u) | held);
-                    }
-                for (b = 0; b < 32; b++)
-                    {
-                        if (b != 0)
-                            {
-                                mask = (u32)(1 << b);
-                                if ((u32)held & mask)
-                                    {
-                                        if (pp_ld_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u) == 0 || (u32)pp_f2i_s32(repeat * LD(ticks_per_sec)) < (u32)LD(g_tick) - pp_ld_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u))
-                                            {
-                                                pp_st_s32(0x80143A00u + (u32)i * 4u, (s32)((u32)pp_ld_s32(0x80143A00u + (u32)i * 4u) | mask));
-                                                pp_st_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u, (u32)LD(g_tick));
-                                            }
-                                    }
-                                else
-                                    {
-                                        pp_st_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u, 0);
-                                    }
-                            }
-                    }
-                if (connected)
-                    {
-                        pp_st_s32(0x80149784u, pp_ld_s32(0x80149784u) | pp_ld_s32(0x80143A00u + (u32)i * 4u));
-                    }
-            }
-        rom_osSendMesg(0x801497A8u, 0, 0);
-    }
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        or_enable[i].enabled = (s8)value;
 }
 
-static
-f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
+static void players_mode_set(s32 value)
 {
-    {
-        f32 v;
-        v = ((f32)raw * range) / calib;
-        if (v < -range)
-            {
-                v = -range;
-            }
-        else
-            if (range < v)
-                {
-                    v = range;
-                }
-        return v;
-    }
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        stick_dpad[i].enabled = (s8)value;
 }
 
+/* input_init @ 0x800E7038 */
 void pp_input_init(void)
 {
-    {
-        if (LD(init_done) == 0)
-            {
-                pp_player_state_set(-1, 1);
-                pp_player_mode_set(-1, 1);
-            }
-        ST(init_done, 1);
-        pp_st_s8(0x80149AFEu, 70);
-        pp_st_s8(0x80149AFFu, 70);
-        pp_st_s8(0x80149AFCu, 70);
-        pp_st_s8(0x80149AFDu, 70);
-        pp_st_s8(0x80149AFAu, 70);
-        pp_st_s8(0x80149AFBu, 70);
-        pp_st_s8(0x80149AF8u, 70);
-        if (LD(mutex_made) == 0)
-            {
-                pp_st_s8(0x80149AF9u, 70);
-                ST(mutex_made, 1);
-                rom_osCreateMesgQueue(0x801497A8u, 0x80152730u, 1);
-                rom_osSendMesg(0x801497A8u, 0, 0);
-            }
-        if (LD(g_bitpattern) == 128)
-            {
-                do
-                    {
-                        pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */
-                    }
-                while (LD(g_bitpattern) == 128);
-            }
-        pp_controller_poll();
+    s32 pad;
+
+    if (init_done == 0) {
+        players_state_set(1);
+        players_mode_set(1);
     }
+    init_done = 1;
+    for (pad = 3; pad >= 1; pad--) {          /* pads 3, 2, 1 (the ROM's order), then pad 0's X range */
+        pad_calib[pad].x = 70;
+        pad_calib[pad].y = 70;
+    }
+    pad_calib[0].x = 70;
+    if (mutex_made == 0) {
+        pad_calib[0].y = 70;
+        mutex_made = 1;
+        rom_osCreateMesgQueue(0x801497A8u, 0x80152730u, 1);
+        rom_osSendMesg(0x801497A8u, 0, 0);
+    }
+    while (bitpattern == 128)
+        pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */
+    pp_controller_poll();
 }
 
 PPRet pp_thunk_input_init(const PPArg *a)
@@ -163,43 +75,3 @@ PPRet pp_thunk_input_init(const PPArg *a)
     return r;
 }
 const PPPortInfo pp_info_input_init = { "input_init", 0x800E7038u, "", 'v', 32, pp_thunk_input_init, 'g' };
-
-static
-void pp_player_mode_set(s32 player, s32 value)
-{
-    {
-        s32 i;
-        if (player == -1)
-            {
-                for (i = 0; i < 4; i++)
-                    {
-                        ST(stick_dpad, i, enabled, (s8)value);
-                    }
-            }
-        else
-            if (player < 4)
-                {
-                    ST(stick_dpad, player, enabled, (s8)value);
-                }
-    }
-}
-
-static
-void pp_player_state_set(s32 player, s32 value)
-{
-    {
-        s32 i;
-        if (player == -1)
-            {
-                for (i = 0; i < 4; i++)
-                    {
-                        ST(or_enable, i, enabled, (s8)value);
-                    }
-            }
-        else
-            if (player < 4)
-                {
-                    ST(or_enable, player, enabled, (s8)value);
-                }
-    }
-}

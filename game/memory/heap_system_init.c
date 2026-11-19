@@ -13,136 +13,50 @@
  *
  * ROM: 0x800E7D0C (196 bytes)
  * ROM: none (C helper)  heap_region_init
+ *
+ * Native: the heap header is the Heap object at the default heap address; heap_init (heap_init.c) is called directly and builds the
+ * block chain and the handle table (the slot array clear stays a registry call). The lock queue is created by the platform call.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
 #include "rom_calls.h"
+#undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
+#undef heap_block_find
+#undef heap_block_alloc
+#undef heap_alloc_at
+#undef heap_init
 
-static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
-static void pp_heap_init(u32 heap, u16 count, u16 a);
-static void pp_heap_region_init(void);
+void heap_init(Heap *heap, u16 count, u16 a);
 void pp_heap_system_init(u16 count, u16 a);
 
-/* NOTE: the init-once flag is the byte at 0x80116488 */
+/* NOTE: the init-once flag is the byte unk_80116488 */
 
-static /* heap_block_alloc @ 0x80097384 */
-u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
+/* heap_region_init @ 0x800E7D04: the default heap header sits at the first 32-byte boundary at or after 0x8017A640 and ends at the
+ * RAM size; more than 4 MB of RAM sets the Expansion Pak byte. */
+static Heap *heap_region_init(void)
 {
-    {
-        u32 b;
-        u32 n;
-        u32 total = 0;
-        u32 largest = 0;
-        u32 bs;
-        size = (size + 31) & (u32)~31;
-        for (b = pp_ld_u32(heap + 8 /*Heap.first*/); b != 0; b = pp_ld_u32(b + 4 /*Block.next*/))
-            {
-                if (pp_ld_s8(b + 20 /*Block.used*/) == 0)
-                    {
-                        bs = pp_ld_u32(b + 12 /*Block.size*/);
-                        total = total + bs;
-                        if (largest < bs)
-                            {
-                                largest = bs;
-                            }
-                        if (bs >= size)
-                            {
-                                break;
-                            }
-                    }
-            }
-        bs = pp_ld_u32(b + 12 /*Block.size*/);
-        if (bs - size >= 64)
-            {
-                n = b + size * 1u + 32 * 1u;
-                pp_st_u32(n + 4 /*Block.next*/, pp_ld_u32(b + 4 /*Block.next*/));
-                if (pp_ld_u32(n + 4 /*Block.next*/) != 0)
-                    {
-                        pp_st_u32(pp_ld_u32(n + 4 /*Block.next*/) + 8 /*Block.prev*/, n);
-                    }
-                else
-                    {
-                        pp_st_u32(heap + 12 /*Heap.last*/, n);
-                    }
-                pp_st_u32(n + 8 /*Block.prev*/, b);
-                pp_st_u32(n + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - size - 32);
-                pp_st_u32(n + 16 /*Block.owner*/, 0);
-                pp_st_s8(n + 20 /*Block.used*/, 0);
-                pp_st_u8(n + 21 /*Block.tag*/, 0);
-                pp_st_u8(n + 22 /*Block.pad16*/ + 0 * 1u, 0);
-                pp_st_u32(n + 0 /*Block.magic*/, 4275878552u);
-                pp_st_u32(b + 4 /*Block.next*/, n);
-                pp_st_u32(b + 12 /*Block.size*/, size);
-            }
-        pp_st_s8(b + 20 /*Block.used*/, 1);
-        pp_st_u32(b + 16 /*Block.owner*/, owner);
-        pp_st_u8(b + 21 /*Block.tag*/, (u8)tag);
-        return b + 32 * 1u;
-    }
+    u32 header = (0x8017A640u + 31) & ~31u;
+    Heap *h;
+
+    heap.default_heap = header;
+    h = (Heap *)nat_obj_at(NAT_SID_Heap, header);
+    h->end = osMemSize | 0x80000000u;
+    if (h->end >= 0x80400001u)
+        unk_80156994 = 1;
+    return h;
 }
 
-static /* heap_init @ 0x800E7B44 */
-void pp_heap_init(u32 heap, u16 count, u16 a)
-{
-    {
-        if (a == 0)
-            {
-            }
-        pp_st_u32(heap + 0 /*Heap.magic*/, 4275878552u);
-        pp_st_u32(heap + 4 /*Heap.next*/, 0);
-        pp_st_u32(heap + 8 /*Heap.first*/, (heap + 67) & (u32)~31);
-        pp_st_u32(pp_ld_u32(heap + 8 /*Heap.first*/) + 0 /*Block.magic*/, 4275878552u);
-        pp_st_u32(pp_ld_u32(heap + 8 /*Heap.first*/) + 4 /*Block.next*/, 0);
-        pp_st_u32(pp_ld_u32(heap + 8 /*Heap.first*/) + 8 /*Block.prev*/, 0);
-        pp_st_u32(pp_ld_u32(heap + 8 /*Heap.first*/) + 12 /*Block.size*/, pp_ld_u32(heap + 16 /*Heap.end*/) - pp_ld_u32(heap + 8 /*Heap.first*/) - 32);
-        pp_st_u32(pp_ld_u32(heap + 8 /*Heap.first*/) + 16 /*Block.owner*/, 0);
-        pp_st_s8(pp_ld_u32(heap + 8 /*Heap.first*/) + 20 /*Block.used*/, 0);
-        pp_st_u8(pp_ld_u32(heap + 8 /*Heap.first*/) + 21 /*Block.tag*/, 0);
-        pp_st_u8(pp_ld_u32(heap + 8 /*Heap.first*/) + 22 /*Block.pad16*/ + 0 * 1u, 0);
-        pp_st_u32(heap + 12 /*Heap.last*/, pp_ld_u32(heap + 8 /*Heap.first*/));
-        pp_st_u32(heap + 24 /*Heap.tbl*/ + 0 /*HandleTable.count*/, count);
-        pp_st_u16(heap + 20 /*Heap.maxHandles*/, a);
-        pp_st_u32(heap + 24 /*Heap.tbl*/ + 8 /*HandleTable.next*/, 0);
-        if (count > 0)
-            {
-                pp_st_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/, pp_heap_block_alloc(heap, (u32)(count * 4), 0, 1));
-                rom_memset(pp_ld_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/), 0, count * 4);
-            }
-        else
-            {
-                pp_st_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/, 0);
-            }
-    }
-}
-
-static /* heap_region_init @ 0x800E7D04 */
-void pp_heap_region_init(void)
-{
-    {
-        u32 h;
-        h = (0x8017A640u + 31) & (u32)~31;
-        ST(g_heap.default_heap, h);
-        pp_st_u32(h + 16 /*Heap.end*/, LD(g_osMemSize) | 2147483648u);
-        if (pp_ld_u32(h + 16 /*Heap.end*/) >= 2151677953u)
-            {
-                pp_st_s8(0x80156994u, 1);
-            }
-    }
-}
-
-/* heap_system_init @ 0x800E7D0C */
+/* heap_system_init @ 0x800E7D0C: creates the heap lock on the first call, then (re)builds the default heap. */
 void pp_heap_system_init(u16 count, u16 a)
 {
-    {
-        if (pp_ld_s8(0x80116488u) == 0)
-            {
-                pp_st_s8(0x80116488u, 1);
-                rom_osCreateMesgQueue(0x80152770u, 0x801527A0u, 1);
-                rom_osSendMesg(0x80152770u, 0, 0);
-            }
-        pp_heap_region_init();
-        pp_heap_init(LD(g_heap.default_heap), count, a);
+    if (unk_80116488 == 0) {
+        unk_80116488 = 1;
+        rom_osCreateMesgQueue(0x80152770u, 0x801527A0u, 1);
+        rom_osSendMesg(0x80152770u, 0, 0);
     }
+    heap_init(heap_region_init(), count, a);
 }
 
 PPRet pp_thunk_heap_system_init(const PPArg *a)

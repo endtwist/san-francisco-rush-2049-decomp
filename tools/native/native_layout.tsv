@@ -19604,17 +19604,23 @@ member	heap_80097798_93312	height	0x12	2	2	1	2	be	u16			rec H3	13
 member	heap_80097798_93312	table	0x14	4	4	1	4	be	s32		palette:s16@0,fmt:u8@2,siz:u8@3	rec H3	13
 member	heap_80097798_93312	image	0x18	8	4	1	4	be	u32			rec H3	13
 member	heap_80097798_93312	flags	0x1C	12	4	1	4	be	u32			rec H3	13
-member	heap_800992AC_384	handle	0x8	0	4	1	4	be	u32			rec H4+review-fixed	13
-member	heap_800992AC_384	busy	0xC	4	1	1	1	be	u8			rec H4	13
-member	heap_800992AC_384	active	0xD	5	1	1	1	be	u8			rec H4	13
-member	heap_800992AC_384	flag14	0xE	6	1	1	1	be	u8			rec H4	13
-member	heap_800992AC_384	start	0x10	8	4	1	4	be	f32			rec H4	13
-member	heap_800992AC_384	delay	0x14	12	4	1	4	be	f32			rec H4	13
-member	heap_800992AC_384	flag24	0x18	16	1	1	1	be	u8			rec H4	13
-member	heap_800992AC_384	data	0x2C	20	4	1	4	be	s32			rec H4	13
-member	heap_800992AC_384	func	0x30	24	4	1	4	be	s32			rec H4	13
-member	heap_800992AC_384	type	0x34	28	1	1	1	be	u8			rec H4	13
-member	heap_800992AC_384	link	0x38	32	4	1	4	be	s32			rec H4	13
+member	heap_800992AC_384	link_next	0x0	0	4	1	4	be	ptr	heap_800992AC_384		rec heap_types.spec	13
+member	heap_800992AC_384	link_prev	0x4	8	4	1	4	be	u32			rec heap_types.spec	13
+member	heap_800992AC_384	handle	0x8	12	4	1	4	be	u32			rec H4+review-fixed	13
+member	heap_800992AC_384	busy	0xC	16	1	1	1	be	u8			rec H4	13
+member	heap_800992AC_384	active	0xD	17	1	1	1	be	u8			rec H4	13
+member	heap_800992AC_384	flag14	0xE	18	1	1	1	be	u8			rec H4	13
+member	heap_800992AC_384	start	0x10	20	4	1	4	be	f32			rec H4	13
+member	heap_800992AC_384	delay	0x14	24	4	1	4	be	f32			rec H4	13
+member	heap_800992AC_384	flag24	0x18	28	1	1	1	be	u8			rec H4	13
+member	heap_800992AC_384	arg0	0x1C	32	4	1	4	be	s32			rec heap_types.spec	13
+member	heap_800992AC_384	arg1	0x20	36	4	1	4	be	s32			rec heap_types.spec	13
+member	heap_800992AC_384	arg2	0x24	40	4	1	4	be	s32			rec heap_types.spec	13
+member	heap_800992AC_384	arg3	0x28	44	4	1	4	be	s32			rec heap_types.spec	13
+member	heap_800992AC_384	data	0x2C	48	4	1	4	be	s32			rec H4	13
+member	heap_800992AC_384	func	0x30	52	4	1	4	be	s32			rec H4	13
+member	heap_800992AC_384	type	0x34	56	1	1	1	be	u8			rec H4	13
+member	heap_800992AC_384	link	0x38	60	4	1	4	be	s32			rec H4	13
 member	heap_800992AC_5440	next_node	0x0	0	4	1	4	be	ptr	heap_800992AC_5440	raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0:u8@3	rec H2	13
 member	heap_800992AC_5440	prev_node	0x4	8	4	1	4	be	ptr	heap_800992AC_5440		rec H2	13
 member	heap_800992AC_5440	owner_list	0x8	16	4	1	4	be	u32			rec H2	13
