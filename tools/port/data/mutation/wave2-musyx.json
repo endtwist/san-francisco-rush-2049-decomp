@@ -1553,25 +1553,22 @@
   "src_sha": "515fb3609506e9e48d4df005a13e42446ce1df3078dac6ce860656ca5e47f6b8"
  },
  "hw_sample_cache_take_line": {
-  "code_lines": 40,
-  "equivalent": 4,
-  "executed_lines": 37,
-  "killed": 4,
+  "cases": 1283,
+  "cases_left_out": 20,
+  "code_lines": 20,
+  "equivalent": 0,
+  "executed_lines": 20,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 48: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 38: killed",
-   "' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 39: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 21: killed",
-   "' + ' -> ' - ' line 46: EQUIVALENT (identical object)"
+   "' != ' -> ' == ' line 44: killed",
+   "' != ' -> ' == ' line 41: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 30,
-  "sites_total": 32,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/audio/musyx/hw_sample_cache_take_line.c",
-  "src_sha": "962c9f3469b9269a59e0ec65c1d07f79c6be89b4517b2f6559797e6e42fa9a76"
+  "src_sha": "e4b8100805790884a1a4298cb514f5c341202ad1fffe57b489f479d4e1c9f27d",
+  "via": "native-diffcheck"
  },
  "hw_stream_loop_pad": {
   "code_lines": 11,
