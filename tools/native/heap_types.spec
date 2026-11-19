@@ -1088,6 +1088,7 @@ struct PakNote 76
   file    17 u8
   image   36 u32
   bound   40 u32
+  done    8  u32
   length  64 u32
   enabled 72 s32
 struct PakNoteHandle 4
@@ -1650,6 +1651,9 @@ extend paks
   file_busy 134 s8[16:40]
 #   the dirty-bitmap length in bytes of a file entry (+136 of the entry: pak_dirty_next walks that many bytes of the image's bitmap)
   file_bitmap 136 u16[16:40]
+#   the game code (word +4) and company code (halfword +8) of a file entry: pak_note_delete hands them to osPfsDeleteFile
+  file_game    144 u32[16:40]
+  file_company 148 u16[16:40]
 #   ghost records (game/save/ghost_record_insert.c): the table at the ghost state's slot_table is 40 pointers (rows of three slots; row =
 #   (mode ? 6 : 0) + player) to 44-byte records; a record's handle word points at a heap handle slot whose first word is the payload address of
 #   the ghost block, an 88-byte header followed by the payload. The raw_ members hold bytes of the on-disk header and record no code reads here

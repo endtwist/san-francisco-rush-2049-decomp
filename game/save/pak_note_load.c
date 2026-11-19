@@ -12,106 +12,101 @@
  * and the read is retried while it asks for that. If it gives up and the
  * node is still on the port's list the image is freed again.
  *
+ * Native: the node is a PakNoteHandle, its object a PakNote (length +64, the image handle +72 = `enabled`: the N64 address of a heap handle slot
+ * whose word is the payload), the port a PakState (status, file_busy, file_bitmap of the entry). The retry byte the error callback writes lives in
+ * the cell of the unconverted frame (16 bytes: words 0 and 4 the lock message slots, word 8 the retry byte, word 12 the abort byte). The lock
+ * queue, heap_handle_alloc, memset, osInvalDCache, osPfsReadWriteFile, pak_err_map, heap_free and pak_note_delete (which makes registry calls of
+ * its own) stay registry calls with N64 addresses.
+ *
  * ROM: 0x800A2990 (852 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
-void pp_pak_note_load(u32 node, s32 offset, s32 size);
+void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 
-void pp_pak_note_load(u32 node, s32 offset, s32 size)
+#define PAK_QUEUE 0x801497D0u
+#define PAK_QUEUE_BUF 0x801527E4u
+
+static void load_lock_take(u32 *msg_cell)
 {
-    PP_FRAME(_fp, 16);
-    {
-        u32 req;
-        u32 file;
-        u32 ctl;
-        u32 cur;
-        u32 port;
-        u32 index;
-        u32 rounded;
-        u32 h;
-        u32 buf;
-        s32 result;
-        req = pp_ld_u32(node);
-        port = pp_ld_u8(req + 16 * 1u);
-        index = pp_ld_u8(req + 17 * 1u);
-        if (pp_ld_u32(req + 72 * 1u) != 0)
-            {
-                return;
-            }
-        file = 0x80144030u + port * 772 * 1u + index * 40 * 1u;
-        h = heap_handle_alloc(0, pp_ld_u16(file + 136 * 1u) + pp_ld_u32(req + 64 * 1u));
-        pp_st_u32(req + 72 * 1u, h);
-        rom_memset(pp_ld_u32(h) + pp_ld_u32(req + 64 * 1u), 0, pp_ld_u16(file + 136 * 1u));
-        rom_osInvalDCache(pp_ld_u32(pp_ld_u32(req + 72 * 1u)), pp_ld_s32(req + 64 * 1u));
-        if (LD(siq_created) == 0)
-            {
-                ST(siq_created, 1);
-                rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-                rom_osSendMesg(0x801497D0u, 0, 0);
-            }
-        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
-        ctl = 0x80144030u + port * 772 * 1u;
-        rounded = ((u32)(size + 31) >> 5) << 5;
-        for (; ; )
-            {
-                result = osPfsReadWriteFile(ctl + 12 * 1u, (s32)index, 0, offset, (s32)rounded, pp_ld_u32(pp_ld_u32(req + 72 * 1u)));
-                if (result == 0)
-                    {
-                        rom_osSendMesg(0x801497D0u, 0, 0);
-                        pp_st_u8(file + 134 * 1u, (u8)((u32)size != pp_ld_u32(req + 64 * 1u)));
-                        return;
-                    }
-                pp_st_s32(ctl + 116 * 1u, pak_err_map(result));
-                if (pp_ld_s32(ctl + 116 * 1u) == 9)
-                    {
-                        rom_osSendMesg(0x801497D0u, 0, 0);
-                        pak_note_delete(node);
-                        return;
-                    }
-                rom_osSendMesg(0x801497D0u, 0, 0);
-                ST(st_pak.error_port, (s8)port);
-                pp_call_v(LD(st_pak.error_callback), "iiiiiii", "indirect", 7, pp_ai((u32)(s32)port), pp_ai((u32)pp_ld_s32(ctl + 116 * 1u)), pp_ai(0), pp_ai(0), pp_ai(_fp + 8), pp_ai(_fp + 12), pp_ai(0x8008A6A4u));
-                ST(st_pak.error_port, -1);
-                if (LD(siq_created) == 0)
-                    {
-                        ST(siq_created, 1);
-                        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-                        rom_osSendMesg(0x801497D0u, 0, 0);
-                    }
-                rom_osRecvMesg(0x801497D0u, _fp + 4, 1);
-                if (pp_ld_s8(_fp + 8) == 0)
-                    {
-                        break;
-                    }
-            }
-        cur = pp_ld_u32(0x80144D60u + port * 16 * 1u + 8 * 1u);
-        while (cur != 0)
-            {
-                if (node == cur)
-                    {
-                        buf = pp_ld_u32(req + 72 * 1u);
-                        if (buf != 0)
-                            {
-                                rom_osRecvMesg(0x80152770u, 0, 1);
-                                heap_free(buf, 0);
-                                rom_osSendMesg(0x80152770u, 0, 0);
-                                pp_st_u32(req + 72 * 1u, 0);
-                            }
-                        break;
-                    }
-                cur = pp_ld_u32(pp_ld_u32(cur));
-            }
-        rom_osSendMesg(0x801497D0u, 0, 0);
+    if (siq_created == 0) {
+        siq_created = 1;
+        rom_osCreateMesgQueue(PAK_QUEUE, PAK_QUEUE_BUF, 1);
+        rom_osSendMesg(PAK_QUEUE, 0, 0);
     }
+    rom_osRecvMesg(PAK_QUEUE, nat_map_n64(msg_cell), 1);
+}
+
+void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
+{
+    PakNote *req = node->note;
+    PakState *ctl;
+    u32 *retry = NAT_FRAME_SLOT(16, 8);
+    s32 port = req->port;
+    s32 index = req->file;
+    u32 rounded;
+    u32 h;
+    PakNoteHandle *cur;
+
+    if (req->enabled != 0) {
+        return;
+    }
+    ctl = &NAT_AT(paks, port);
+    h = (u32)heap_handle_alloc(0, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
+    req->enabled = (s32)h;
+    rom_memset(nat_peek_u32(h) + req->length, 0, NAT_AT(ctl->file_bitmap, index));
+    rom_osInvalDCache(nat_peek_u32((u32)req->enabled), req->length);
+    load_lock_take(NAT_FRAME_SLOT(16, 0));
+    rounded = (((u32)size + 31u) >> 5) << 5;
+    for (;;) {
+        s32 result = osPfsReadWriteFile(nat_map_n64(ctl) + 12u, index, 0, offset, (s32)rounded, nat_peek_u32((u32)req->enabled));
+
+        if (result == 0) {
+            rom_osSendMesg(PAK_QUEUE, 0, 0);
+            NAT_AT(ctl->file_busy, index) = (s8)((u32)size != req->length);
+            return;
+        }
+        ctl->status = (u32)pak_err_map(result);
+        if ((s32)ctl->status == 9) {
+            rom_osSendMesg(PAK_QUEUE, 0, 0);
+            pak_note_delete(nat_map_n64(node));
+            return;
+        }
+        rom_osSendMesg(PAK_QUEUE, 0, 0);
+        pak.error_port = (s8)port;
+        pp_call_v(pak_80144008.error_callback, "iiiiiii", "indirect", 7, pp_ai((u32)port), pp_ai(ctl->status), pp_ai(0), pp_ai(0),
+                  pp_ai(nat_map_n64(retry)), pp_ai(nat_map_n64(retry) + 4u), pp_ai(0x8008A6A4u));
+        pak.error_port = -1;
+        load_lock_take(NAT_FRAME_SLOT(16, 4));
+        if ((s8)(*retry >> 24) == 0) {
+            break;
+        }
+    }
+    for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
+        if (node == cur) {
+            u32 buf = (u32)req->enabled;
+
+            if (buf != 0) {
+                rom_osRecvMesg(0x80152770u, 0, 1);
+                heap_free(buf, 0);
+                rom_osSendMesg(0x80152770u, 0, 0);
+                req->enabled = 0;
+            }
+            break;
+        }
+    }
+    rom_osSendMesg(PAK_QUEUE, 0, 0);
 }
 
 PPRet pp_thunk_pak_note_load(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_note_load(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_pak_note_load((PakNoteHandle *)nat_ptr(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_pak_note_load = { "pak_note_load", 0x800A2990u, "iii", 'v', 32, pp_thunk_pak_note_load, 'g' };
