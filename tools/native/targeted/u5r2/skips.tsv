@@ -301,3 +301,51 @@ fix_camera_in_space	3a69821f7b38e840	perturbed index outside the native table (t
 fix_camera_in_space	93ae6150eb207b8f	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
 fix_camera_in_space	4a222fddc1ac4a7a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
 fix_camera_in_space	13a33c42977a3263	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	c81446e4815e4ddd	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	d89ee87b793bdc5d	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	456190a32e066df2	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	1b15ee918136065a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	225879fed3166dbc	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	5673675f1cb717ab	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	bb79d7bff7323798	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	dbf551cfe34b07d3	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	c81483418e49e1e5	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	567e4d99b60abac3	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	4a4757f25e60fc7c	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	20033023270eaacc	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	05b157d9afed4e2a	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	970ce96785dce792	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	c0533c23d80254bd	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	ec4392412497703b	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	4442e408a2070dc2	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	81aa6972f5169934	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	8b95aaace95bb068	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	090802c65d5508fd	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	7cd7d3fa8ae979f1	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	f4efc2ee313378b9	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	a40763a232aa48f4	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	542515ee17c1e422	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	e34f7fd2c3d3e47a	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	9b96b062610e8fc1	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	29529987b8e07d03	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	dee338149538208e	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	b4ccfa63793185da	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	e1cce056abfb797f	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	db8a9173ef0b6208	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	f80f2d320cd078f4	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	f23c25dc1d22287b	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	949a7148ecadc086	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	d50e7eaeeefa5488	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	a55b66b9b8594b9e	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	e509e1f08108c8f2	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	264bf2f7c7460041	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	384bb90041827ef3	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	45802b3d21c7ba57	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	59ed39fb17a167ec	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	71372775a699ae0a	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	721a4d5321f02c33	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	8308b93aabb98bba	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	9f4bd93bde2681e8	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	a880447292a186a5	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	df4f700461a73823	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	e016480a9707b71d	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame

@@ -9,137 +9,58 @@
  *
  * ROM: 0x800EA108 (468 bytes)  DeathCam
  * ROM: 0x800E92C8 (788 bytes)  update_rear_camera
+ *
+ * dc-direct: 0x8008D6FC=render/scene_node_pose_set.c, 0x8008D6B0=math/mat3_copy.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CFDEC=math/interpolate.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef DeathCam                 /* rom_calls.h: the registry call of this function */
+#undef scene_node_pose_set      /* the converted functions, called directly */
+#undef LookInDir
+#undef mat3_mul_vec3
+#undef vec3_mul_mat3
+#undef interpolate
+#include "rear_camera.h"
 
-static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
-void pp_DeathCam(u32 car, u32 pos, u32 uvs);
+void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
+void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
 
-static /* update_rear_camera @ 0x800E92C8 */
-void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
+/* DeathCam @ 0x800EA108: the view's camera eye steps to the rear offset of the car; the car's scene node is posed at `pos` with `uvs`. */
+void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
 {
-    PP_FRAME(_fp, 80);
-    {
-        f32 A;
-        f32 a;
-        f32 B;
-        f32 b;
-        f32 fact;
-        f32 magvel;
-        s16 fixed_cam;
-        s16 flag;
-        s32 pl;
-        pl = pp_ld_s8(car + 860 /*Cr.player*/);
-        if (pp_ld_s8(car + 861 /*Cr.mode*/) == 8)
-            magvel = (f32)0;
-        else
-            magvel = sqrtf(pp_ld_f32(car + 20 /*Cr.vx*/) * pp_ld_f32(car + 20 /*Cr.vx*/) + pp_ld_f32(car + 28 /*Cr.vz*/) * pp_ld_f32(car + 28 /*Cr.vz*/));
-        if (magvel <= 1.0e2f)
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, 0.0f);
-                pp_st_f32(_fp + 0 + 1 * 4u, AB);
-                pp_st_f32(_fp + 0 + 2 * 4u, -ab);
-                if (pp_ld_s8(car + 861 /*Cr.mode*/) == 8)
-                    {
-                        pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                        pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                        pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                    }
-                else
-                    vec3_mul_mat3(_fp + 0, _fp + 24, car + 44 /*Cr.m*/);
-                pp_st_f32(_fp + 24 + 1 * 4u, fabsf(pp_ld_f32(_fp + 24 + 1 * 4u)));
-            }
-        if (magvel > (f32)1)
-            {
-                if (pp_ld_s8(car + 861 /*Cr.mode*/) == 4)
-                    {
-                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(car + 172 /*Cr.f_ac*/));
-                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(car + 168 /*Cr.f_a8*/));
-                        pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-                        vec3_mul_mat3(_fp + 0, _fp + 12, car + 44 /*Cr.m*/);
-                        pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 12 + 0 * 4u));
-                        pp_st_f32(_fp + 12 + 2 * 4u, -pp_ld_f32(_fp + 12 + 2 * 4u));
-                    }
-                else
-                    {
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(car + 20 /*Cr.vx*/));
-                        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(car + 24 /*Cr.vy*/));
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(car + 28 /*Cr.vz*/));
-                        if (ab < (f32)0)
-                            pp_st_f32(_fp + 12 + 1 * 4u, -pp_ld_f32(_fp + 12 + 1 * 4u));
-                        mat3_mul_vec3(_fp + 12, _fp + 0, car + 44 /*Cr.m*/);
-                        pp_st_f32(_fp + 0 + 2 * 4u, fabsf(pp_ld_f32(_fp + 0 + 2 * 4u)));
-                        vec3_mul_mat3(_fp + 0, _fp + 12, car + 44 /*Cr.m*/);
-                        pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 12 + 0 * 4u));
-                        pp_st_f32(_fp + 12 + 2 * 4u, -pp_ld_f32(_fp + 12 + 2 * 4u));
-                    }
-                fact = ab / magvel;
-                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) * fact);
-                pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u) * fact);
-                pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) * fact);
-                a = pp_ld_f32(_fp + 12 + 1 * 4u);
-                b = sqrtf(pp_ld_f32(_fp + 12 + 0 * 4u) * pp_ld_f32(_fp + 12 + 0 * 4u) + pp_ld_f32(_fp + 12 + 2 * 4u) * pp_ld_f32(_fp + 12 + 2 * 4u));
-                if (b > 0.001f)
-                    {
-                        A = (-a * AB) / ab;
-                        fact = (b - A) / b;
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) * fact);
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) * fact);
-                    }
-                B = (b * AB) / ab;
-                pp_st_f32(_fp + 12 + 1 * 4u, fabsf(B - pp_ld_f32(_fp + 12 + 1 * 4u)));
-                if (magvel < 1.0e2f)
-                    interpolate(_fp + 24, _fp + 12, 3, (f32)1, 1.0e2f, magvel, _fp + 12);
-            }
-        else
-            {
-                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u));
-                pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u));
-                pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u));
-            }
-        if (pp_ld_s8(car + 861 /*Cr.mode*/) == 8)
-            ST(rear_view_blend, pl, blend, 0.0f);
-        else
-            if (pp_ld_s8(car + 861 /*Cr.mode*/) == 4)
-                ST(rear_view_blend, pl, blend, 1.0f - magvel / 1.0e2f);
-            else
-                if (magvel < 1.0e2f)
-                    ST(rear_view_blend, pl, blend, 1.0f - magvel * 0.01f);
-                else
-                    ST(rear_view_blend, pl, blend, 0.0f);
-        pp_st_f32(camoff + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-        pp_st_f32(camoff + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u));
-        pp_st_f32(camoff + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u));
-    }
-}
+    s32 slot = car->slot_35C;
+    View *view = &NAT_AT(views, slot);
+    f32 *lag = &NAT_AT(arr_80152708, slot);
+    f32 camoff[3];
+    f32 dir[3];
+    s32 i;
 
-/* DeathCam @ 0x800EA108 */
-void pp_DeathCam(u32 car, u32 pos, u32 uvs)
-{
-    PP_FRAME(_fp, 24);
-    {
-        s32 i;
-        s32 j;
-        s32 slot;
-        slot = pp_ld_s8(car + 860 /*Cr.player*/);
-        scene_node_pose_set(LDR(CarData, car, pose_node), pos, uvs);
-        pp_st_f32(0x80152708u + (u32)slot * 4u, 0.13f);
-        pp_update_rear_camera(car, (f32)30, (f32)16, _fp + 12);
-        for (i = 0; i < 3; i++)
-            pp_st_f32(0x80150B70u + (u32)slot * 152u + 132 /*Fx.v84*/ + (u32)i * 4u, pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*Fx.v84*/ + (u32)i * 4u) * (1.0f - pp_ld_f32(0x80152708u + (u32)slot * 4u)) + (pp_ld_f32(pos + (u32)i * 4u) + pp_ld_f32(_fp + 12 + (u32)i * 4u)) * pp_ld_f32(0x80152708u + (u32)slot * 4u));
-        for (i = 0; i < 3; i++)
-            pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(pos + (u32)i * 4u) - pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*Fx.v84*/ + (u32)i * 4u));
-        LookInDir(_fp + 0, 0x80150B70u + (u32)slot * 152u + 96 /*Fx.n60*/);
-    }
+    scene_node_pose_set((s16)car->model_F4, pos, uvs);
+    *lag = 0.13f;
+    update_rear_camera(car, (f32)30, (f32)16, camoff);
+    for (i = 0; i < 3; i++)
+        view->v84_84[i] = view->v84_84[i] * (1.0f - *lag) + (pos[i] + camoff[i]) * *lag;
+    for (i = 0; i < 3; i++)
+        dir[i] = pos[i] - view->v84_84[i];
+    LookInDir(dir, (f32 (*)[3])view->right);
 }
 
 PPRet pp_thunk_DeathCam(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_DeathCam(a[0].v.i, a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 pos[3], uvs[9];
+    u32 i;
+
+    for (i = 0; i < 3; i++)
+        pos[i] = nt_rdf(a[1].v.i + 4 * i);
+    for (i = 0; a[2].v.i != 0 && i < 9; i++)
+        uvs[i] = nt_rdf(a[2].v.i + 4 * i);
+    DeathCam((const CarData *)nat_ptr(a[0].v.i), pos, a[2].v.i != 0 ? uvs : NULL);
     return r;
 }
 const PPPortInfo pp_info_DeathCam = { "DeathCam", 0x800EA108u, "iii", 'v', 32, pp_thunk_DeathCam, 'g' };
