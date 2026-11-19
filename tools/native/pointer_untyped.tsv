@@ -87,8 +87,6 @@ pp_controls_map_apply	config	interior type ghost+*: the variable is only passed 
 pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_dataGetLayer	auxiliary	function not reached by the 22 sessions and no typed caller argument
 pp_dataGetLayer	entry	function not reached by the 22 sessions and no typed caller argument
-pp_data_layer_compare	left	function not reached by the 22 sessions and no typed caller argument
-pp_data_layer_compare	right	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	m	no usable type (nostruct)
 pp_deflate_slow	s	function not reached by the 22 sessions and no typed caller argument
@@ -112,7 +110,6 @@ pp_hud_speed_bg_anim	obj	the observed values are not in a modelled block (100% n
 pp_hw_ai_set_frequency	frequency	function not reached by the 22 sessions and no typed caller argument
 pp_hw_stream_loop_pad	samples	function not reached by the 22 sessions and no typed caller argument
 pp_hw_subframe_build	_t2	the observed values are not in a modelled block (100% none)
-pp_inpFXCopyCtrl	destination	function not reached by the 22 sessions and no typed caller argument
 pp_layer_set	state	the observed values are not in a modelled block (100% none)
 pp_layer_stop	e	the observed values are not in a modelled block (100% none)
 pp_list_init	list	mixed evidence: top container voice_req_active_list has 16% of the votes
@@ -184,9 +181,6 @@ pp_s3d_emitter_shutdown	state	function not reached by the 22 sessions and no typ
 pp_s3d_fx_params_set	em	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_running_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_starting_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
-pp_salApplyMatrix	in	function not reached by the 22 sessions and no typed caller argument
-pp_salApplyMatrix	out	function not reached by the 22 sessions and no typed caller argument
-pp_salNormalizeVector	vec	function not reached by the 22 sessions and no typed caller argument
 pp_scan_tree	max_code	function not reached by the 22 sessions and no typed caller argument
 pp_scan_tree	s	function not reached by the 22 sessions and no typed caller argument
 pp_scene_mtx_instance	src	mixed evidence: top container hud_options has 40% of the votes

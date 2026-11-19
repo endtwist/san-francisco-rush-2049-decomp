@@ -645,6 +645,75 @@ def g_synth_input_select():
         out.append(S.seed(0x80023754, 'v', [vs_addr(3), base, CMD, flag], m, kids))
     return out
 
+# ---- small leaf functions of the audio code
+def rfloat(r):
+    return r.choice([0.0, 1.0, -1.0, 0.5, 3.0, -7.25, 1e-3, 1e3, r.uniform(-100, 100), r.uniform(-1, 1), r.uniform(-1e6, 1e6)])
+
+
+@gen('salNormalizeVector', 0x80024C9C)
+def g_sal_normalize():
+    r = random.Random(0x80024C9C)
+    out = []
+    for k in range(60):
+        m = S.Mem()
+        a = 0x80260000
+        for i in range(3):
+            m.f32(a + 4 * i, 0.0 if k % 15 == 0 else rfloat(r))
+        out.append(S.seed(0x80024C9C, 'f', [a], m))
+    return out
+
+
+@gen('salApplyMatrix', 0x80024BF0)
+def g_sal_apply_matrix():
+    r = random.Random(0x80024BF0)
+    out = []
+    for k in range(60):
+        m = S.Mem()
+        mat, vin, vout = 0x80260000, 0x80260100, 0x80260200 if k % 4 else 0x80260100
+        for i in range(12):
+            m.f32(mat + 4 * i, rfloat(r))
+        for i in range(3):
+            m.f32(vin + 4 * i, rfloat(r))
+            m.f32(0x80260200 + 4 * i, rfloat(r))
+        out.append(S.seed(0x80024BF0, 'v', [mat, vin, vout], m))
+    return out
+
+
+@gen('data_layer_compare', 0x80016F58)
+def g_layer_compare():
+    r = random.Random(0x80016F58)
+    out = []
+    for k in range(60):
+        m = S.Mem()
+        l, rr = 0x80260000, 0x80260040
+        kl = r.choice([0, 1, 5, 0x7FFF, 0x8000, 0xFFFF, r.getrandbits(16)])
+        kr = kl if k % 4 == 0 else r.choice([0, 1, 5, 0x7FFF, 0x8000, 0xFFFF, r.getrandbits(16)])
+        m.u32(l, r32(r))
+        m.u16(l + 4, kl)
+        m.u32(rr, r32(r))
+        m.u16(rr + 4, kr)
+        out.append(S.seed(0x80016F58, 'i', [l, rr], m))
+    return out
+
+
+@gen('inpFXCopyCtrl', 0x80020DA8)
+def g_inp_fx_copy():
+    r = random.Random(0x80020DA8)
+    out = []
+    ctrls = [0, 1, 31, 32, 63, 64, 100, 127, 128, 129, 130, 131, 132, 133, 134 - 1, 70, 90]
+    for k in range(120):
+        m = S.Mem()
+        d, s = r.randrange(32), r.randrange(32)
+        vs_put(m, 3, 'identifier', r.getrandbits(24) << 8 | d)
+        vs_put(m, 5, 'identifier', r.getrandbits(24) << 8 | s)
+        # the default set's channels: random bytes over both records
+        for ch in (d, s):
+            base = 0x80055000 + ch * 134
+            for off in range(134):
+                m.u8(base + off, r.getrandbits(8))
+        out.append(S.seed(0x80020DA8, 'v', [ctrls[k % len(ctrls)], vs_addr(3), vs_addr(5)], m))
+    return out
+
 
 def main():
     outdir = sys.argv[1]

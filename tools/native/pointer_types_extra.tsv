@@ -113,7 +113,6 @@ pp_pqdownheap	s	internal_state	placeholder	table	record type hint:internal_state
 pp_pqdownheap	tree	ct_data_s	placeholder	table	record type hint:ct_data_s of pointer_types.tsv has no native struct
 pp_profile_controls_default	arg0	ptrshape_75	shape	shape	10 accesses offsets 0:s8,1:s8,2:s8,3:s8,4:s8,5:s8,6:s8,7:s8,8:s8,9:s8
 pp_quat_to_mat3	mat	ptrshape_5	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32
-pp_salApplyMatrix	mat	SalMatrix	placeholder	table	record type hint:SalMatrix of pointer_types.tsv has no native struct
 pp_scan_tree	tree	ct_data_s	placeholder	table	record type hint:ct_data_s of pointer_types.tsv has no native struct
 pp_scene_mtx_axes	m	ptrshape_24	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,16:f32,20:f32,24:f32,32:f32,36:f32,40:f32
 pp_scene_mtx_axes	out	unk_8006A710	placeholder	table	record type unk_8006A710 of pointer_types.tsv has no native struct
@@ -275,3 +274,11 @@ pp_snd_layer_state_init	state	SndLayerState	native	hand r1-U5	converted: paramet
 pp_synth_input_select	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
 pp_synth_input_select	control	ControlInput	native	hand r1-U5	converted: parameter of the native function
 pp_synth_input_select	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function
+pp_salNormalizeVector	vec	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_salApplyMatrix	mat	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_salApplyMatrix	in	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_salApplyMatrix	out	f32	scalar	hand r1-U5	converted: parameter of the native function
+pp_data_layer_compare	left	LayerKey	native	hand r1-U5	converted: parameter of the native function
+pp_data_layer_compare	right	LayerKey	native	hand r1-U5	converted: parameter of the native function
+pp_inpFXCopyCtrl	destination	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_inpFXCopyCtrl	source	VoiceState	native	hand r1-U5	converted: parameter of the native function
