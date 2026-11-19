@@ -1118,14 +1118,14 @@
   "src_sha": "e1daaa65a3bef8e97545f1dbbe6cc774c5d0f36e0982414be96a5ef2fa2898c6"
  },
  "update_game_data": {
-  "cases": 1840,
-  "cases_left_out": 9,
+  "cases": 2785,
+  "cases_left_out": 7,
   "code_lines": 187,
   "equivalent": 1,
   "executed_lines": 185,
-  "killed": 8,
+  "killed": 9,
   "log": [
-   "' < ' -> ' <= ' line 43: SURVIVED",
+   "' < ' -> ' <= ' line 43: killed",
    "' - ' -> ' + ' line 77: killed",
    "' + ' -> ' - ' line 71: EQUIVALENT (identical object)",
    "' - ' -> ' + ' line 98: killed",
@@ -1142,7 +1142,7 @@
   "sites_executed": 63,
   "sites_total": 63,
   "src": "game/cars/update_game_data.c",
-  "src_sha": "1c9ed7c0e86fa1d1f7c7d372131c300ede42b9fb3e5c93b69cfe794ec2735aae",
+  "src_sha": "30dd7f6250e36cadb7cc4cd8fe79554b3aa154239f481cbc7dff3a32f3505ee0",
   "via": "native-diffcheck"
  },
  "video_options_exit": {
