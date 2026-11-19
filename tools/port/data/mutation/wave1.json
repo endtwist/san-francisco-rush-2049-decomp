@@ -4007,25 +4007,23 @@
 "src_sha": "4de42b474304d30bf29868c7c4bcaee173911a5f4b7cecf4c80c1495928c1249"
 },
 "init_collision": {
-"code_lines": 25,
+"cases": 571,
+"code_lines": 16,
 "equivalent": 0,
-"executed_lines": 25,
-"killed": 8,
+"executed_lines": 16,
+"killed": 4,
 "log": [
-"' + ' -> ' - ' line 20: killed",
-"' + ' -> ' - ' line 28: killed",
-"' + ' -> ' - ' line 23: killed",
-"' < ' -> ' <= ' line 18: killed",
-"' + ' -> ' - ' line 33: killed",
-"' < ' -> ' <= ' line 35: killed",
-"' < ' -> ' <= ' line 26: killed",
-"' + ' -> ' - ' line 24: killed"
+"' < ' -> ' <= ' line 46: killed",
+"' < ' -> ' <= ' line 47: killed",
+"' < ' -> ' <= ' line 52: killed",
+"' < ' -> ' <= ' line 50: killed"
 ],
-"mutants": 8,
-"sites_executed": 34,
-"sites_total": 34,
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
 "src": "game/physics/init_collision.c",
-"src_sha": "060066929a9da1e0fd85f60299194ea912b287f5bf7ebe79c74d2a7f193947b2"
+"src_sha": "c5eb4041067cf9dd973ac0d00ba926bdb14262597ecfa017ebcab502564fa884",
+"via": "native-diffcheck"
 },
 "init_road": {
 "code_lines": 67,

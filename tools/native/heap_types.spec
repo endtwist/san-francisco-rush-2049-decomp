@@ -141,3 +141,8 @@ field Car 0x760 f32 unk_760
 struct AntispinRow 12
   gain 0 f32[3]
 root antispin_gain 0x801111E0 AntispinRow 5
+#   the four per-wheel collision-grid cell words of the car (init_collision: each starts at the grid root g_grid_base)
+field Car 0x3A0 u32 unk_3A0
+field Car 0x3A4 u32 unk_3A4
+field Car 0x3A8 u32 unk_3A8
+field Car 0x3AC u32 unk_3AC
