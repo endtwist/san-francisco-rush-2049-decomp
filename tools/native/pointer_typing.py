@@ -182,6 +182,27 @@ def main():
     # ---- flow: a parameter takes the type its typed callers pass (second pass over what is still untyped)
     # (static call-site argument types are not recorded per position in the scan tables; type_propagate.py already did this once
     # for the whole program, so the pass finds nothing new: reported as such)
+    # ---- hand rows (pointer_types_hand.tsv): types decided from code flow; they fill gaps the tool left untyped
+    hpath = os.path.join(HERE, 'pointer_types_hand.tsv')
+    if os.path.exists(hpath):
+        have = {(r[0], r[1]) for r in out}
+        for l in open(hpath):
+            if l.startswith('#') or l.startswith('function\t') or not l.strip():
+                continue
+            fn, var, rt, kind, shape, ev = (l.rstrip('\n').split('\t') + [''] * 6)[:6]
+            if (fn, var) in have:
+                continue
+            if kind == 'native' and rt not in typed:
+                kind = 'placeholder'
+            out.append((fn, var, rt, kind, 'code-flow', ev))
+            untyped[:] = [u for u in untyped if (u[0], u[1]) != (fn, var)]
+            stats['typed by hand (' + kind + ')'] += 1
+            if kind != 'native':
+                cur = placeholders.setdefault(rt, [])
+                for it in [x for x in shape.split(',') if x]:
+                    o, a = it.split(':')
+                    if (int(o), a) not in cur:
+                        cur.append((int(o), a))
     with open(os.path.join(HERE, 'pointer_types_extra.tsv'), 'w') as f:
         f.write('function\tvariable\trecord_type\tkind\tsource\tevidence\n')
         for r in sorted(out):

@@ -1,0 +1,32 @@
+# Pointer types decided by hand from code flow (task U4-dispatch): function, variable, record_type, kind (native | shape | placeholder), shape (offset:kind list of the accesses), evidence.
+# pointer_typing.py merges these rows into pointer_types_extra.tsv (they override an untyped gap, never a trace-derived type).
+function	variable	record_type	kind	shape	evidence
+pp_heap_handle_alloc	h	Heap	native		h = the heap (heap_resolve_arg of the argument): `h + 20 Heap.maxHandles`, `h + 24 Heap.tbl`
+pp_heap_handle_alloc	t	HandleTable	shape	0:u32,4:u32,8:u32	t = h + 24: HandleTable {count +0, slots +4, next +8}, an interior record of Heap
+pp_heap_block_relocate	heap	Heap	native		heap = heap_find(addr): `heap + 8 Heap.first`, `heap + 12 Heap.last`
+pp_heap_block_relocate	n	Block	native		n = b + size + 32: the new block header, `n + 4 Block.next`, `n + 8 Block.prev`
+pp_heap_block_size	block	Block	native		block = heap_block_find(): `Block.size` read
+pp_heap_compact	heap	Heap	native		heap = heap_find(...): Heap.first / Heap.last walks
+pp_results_flow_update	msg	MessageNode	shape	2:u8	msg = snd_cmd_alloc(): +2 operation byte, posted with osSendMesg to the sound command queue 0x801427A8
+pp_audio_options_exit	temp_v0	MessageNode	shape	2:u8	temp_v0 = snd_cmd_alloc(): +2 operation byte
+pp_snd_cmd_post_stop_all	temp_v0	MessageNode	shape	2:u8	temp_v0 = snd_cmd_alloc(): +2 operation byte (7)
+pp_snd_cmd_post_music_stop	temp_v0	MessageNode	shape	2:u8	temp_v0 = snd_cmd_alloc(): +2 operation byte (1)
+pp_audio_options_input	temp_v0	MessageNode	shape	2:u8	temp_v0 = snd_cmd_alloc(): +2 operation byte
+pp_audio_options_input	temp_v0_2	MessageNode	shape	2:u8	temp_v0_2 = snd_cmd_alloc(): +2 operation byte
+pp_audio_options_setup	msg	MessageNode	shape	2:u8	msg = snd_cmd_alloc(): +2 operation byte
+pp_race_teardown	message	MessageNode	shape	2:u8	message = snd_cmd_alloc(): MessageNode.operation +2
+pp_voice_play_3d	object	MessageNode	shape	0:u32,2:u8,4:u32,8:f32,12:f32,16:f32,20:u32	object = snd_cmd_alloc(): +2 kind, +4 value, +8..+16 position, +20 node
+pp_ghost_entry_images_release	h	PakNoteHandle	shape	0:u32	h = a node of the pak note list (Handle.object +0): `*h` is the note object
+pp_pak_note_load	h	HeapHandle	shape	0:u32	h = heap_handle_alloc(): the handle slot, `*h` is the payload address
+pp_snd_listener_add	d	Vec3	shape	0:f32,4:f32,8:f32	d = the listener direction vector read as Vec3 x, y, z
+pp_list_init	list	List	shape	0:u8,1:u8,4:s32,8:u32,12:u32	list = the address of a List {indirect +0, doubly +1, count +4, head +8, tail +12} (voices_init, snd_listener_voice_pools_init)
+pp_dataGetLayer	entry	LookupEntry	shape	0:u32,6:u16	entry = sndBSearch() result: LookupEntry.value +0, .auxiliary +6
+pp_dataGetLayer	auxiliary	CellU16	shape	0:u16	auxiliary = the caller cell the entry auxiliary is stored to (u16)
+pp_controller_missing_ticker	obj	LangStrings	shape	496:u32,500:u32,504:u32,508:u32	obj = *g_lang_strs: the language string table, words +496..+508 read
+pp_update_game_data	curve	ForceCurve	shape	0:f32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32	curve = body_force_curve[..].curve: nine f32 read at +0..+32
+*	*[0x801497C8]	GfxCmd	shape	0:u32,4:u32	the display-list cursor: frame_task_submit appends 8-byte commands at it
+*	*[0x80153F18]	DmaRequest	shape	0:u32,4:u32,8:u32	the request array of the DMA list: 12-byte entries {size +0, devAddr +4, vAddr +8}
+*	*[0x80155230]	PolyCell	placeholder		Pool.mem of the polygon pool at 0x80155220: 36-byte cells (Pool.size = 36), no access shape in these units
+*	*[0x80161430]	GfxCmd	shape	0:u32,4:u32	a pointer into the display list written by scene_walk (_fp+0 + 16) and copied into a command word
+*	*[0x80149770]	ObjectTreeNode	shape	3:u8,4:f32,8:f32,12:f32,16:f32,20:u16,22:u16,24:u16,26:u16	the track object tree: 28-byte nodes {flags +3, minx +4, maxx +8, minz +12, maxz +16, count +20, first +22, child2 +24, child3 +26}
+*	*[0x80042688]	LookupEntry	shape	0:u32,6:u16	data_lookup.keymap_result = sndBSearch() result (LookupEntry.value +0)

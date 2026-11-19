@@ -8,6 +8,7 @@ function	variable	record_type	kind	source	evidence
 *	*[0x8003835C]	heap_8010FC80_6144	native	trace	320/320 weighted votes, all functions
 *	*[0x80042640]	data_registry	native	trace	8485/8485 weighted votes, all functions
 *	*[0x80042678]	data_registry	native	trace	589/589 weighted votes, all functions
+*	*[0x80042688]	LookupEntry	shape	code-flow	data_lookup.keymap_result = sndBSearch() result (LookupEntry.value +0)
 *	*[0x8004BE80]	seq	native	trace	34763/37699 weighted votes, all functions
 *	*[0x80050C54]	vid_list	native	trace	91094/91094 weighted votes, all functions
 *	*[0x8011025C]	heap_800C84FC_320	native	trace	220/220 weighted votes, all functions
@@ -18,10 +19,15 @@ function	variable	record_type	kind	source	evidence
 *	*[0x801407F4]	heap_80097798_4896	placeholder	trace	38994/64836 weighted votes, all functions
 *	*[0x801407FC]	heap_80097798_30656	native	trace	465118/725614 weighted votes, all functions
 *	*[0x80144C48]	heap_800A4CB8_384	native	trace	1259323/1259323 weighted votes, all functions
+*	*[0x80149770]	ObjectTreeNode	shape	code-flow	the track object tree: 28-byte nodes {flags +3, minx +4, maxx +8, minz +12, maxz +16, count +20, first +22, child2 +24, child3 +26}
 *	*[0x801497C0]	heap_80097798_17056	native	trace	242606/281381 weighted votes, all functions
+*	*[0x801497C8]	GfxCmd	shape	code-flow	the display-list cursor: frame_task_submit appends 8-byte commands at it
 *	*[0x801497F0]	heap_80097798_1088	native	trace	39981435/61077271 weighted votes, all functions
 *	*[0x80149800]	heap_80097798_17952	native	trace	1150920/1155684 weighted votes, all functions
 *	*[0x801526F0]	heap_80097798_351456	native	trace	214471/214471 weighted votes, all functions
+*	*[0x80153F18]	DmaRequest	shape	code-flow	the request array of the DMA list: 12-byte entries {size +0, devAddr +4, vAddr +8}
+*	*[0x80155230]	PolyCell	placeholder	code-flow	Pool.mem of the polygon pool at 0x80155220: 36-byte cells (Pool.size = 36), no access shape in these units
+*	*[0x80161430]	GfxCmd	shape	code-flow	a pointer into the display list written by scene_walk (_fp+0 + 16) and copied into a command word
 *	*[0x8017A4E4]	heap_80097798_12864	native	trace	139824/139824 weighted votes, all functions
 *	*[0x8017A4EC]	heap_80097798_12864	native	trace	24385/24385 weighted votes, all functions
 *	*[0x8017A4F0]	heap_80097798_12864	native	trace	4268/4268 weighted votes, all functions
@@ -47,6 +53,10 @@ pp_anim_path_reset	cam	ptrshape_31	shape	shape	7 accesses offsets 20:f32,32:f32,
 pp_anim_state_update	v	ptrshape_3	shape	shape	1 accesses offsets 16:f32
 pp_antispin_gain_get	arg0	ptrshape_61	shape	shape	3 accesses offsets 8:u8,11:s8,13:s8
 pp_attach	o	ptrshape_66	shape	shape	2 accesses offsets 52:s32,86:s16
+pp_audio_options_exit	temp_v0	MessageNode	shape	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte
+pp_audio_options_input	temp_v0	MessageNode	shape	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte
+pp_audio_options_input	temp_v0_2	MessageNode	shape	code-flow	temp_v0_2 = snd_cmd_alloc(): +2 operation byte
+pp_audio_options_setup	msg	MessageNode	shape	code-flow	msg = snd_cmd_alloc(): +2 operation byte
 pp_billboard_yaw_mtx	m	ptrshape_24	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,16:f32,20:f32,24:f32,32:f32,36:f32,40:f32
 pp_blast_effect_spawn	src	ptrshape_74	shape	shape	4 accesses offsets 0:f32,0:s16,4:f32,8:f32
 pp_build_tree	s	internal_state	placeholder	table	record type hint:internal_state of pointer_types.tsv has no native struct
@@ -67,6 +77,9 @@ pp_car_sound_update	model	ptrshape_45	shape	shape	7 accesses offsets 8:u8,1564:u
 pp_coin_object_update	node	ptrshape_36	shape	shape	1 accesses offsets 12:u32
 pp_compress_block	dtree	ct_data_s	placeholder	table	record type hint:ct_data_s of pointer_types.tsv has no native struct
 pp_compress_block	ltree	ct_data_s	placeholder	table	record type hint:ct_data_s of pointer_types.tsv has no native struct
+pp_controller_missing_ticker	obj	LangStrings	shape	code-flow	obj = *g_lang_strs: the language string table, words +496..+508 read
+pp_dataGetLayer	auxiliary	CellU16	shape	code-flow	auxiliary = the caller cell the entry auxiliary is stored to (u16)
+pp_dataGetLayer	entry	LookupEntry	shape	code-flow	entry = sndBSearch() result: LookupEntry.value +0, .auxiliary +6
 pp_debris_object_update	obj	ptrshape_38	shape	shape	2 accesses offsets 12:u32,16:f32
 pp_drivetrain	m	ptrshape_48	shape	shape	13 accesses offsets 10:s8,128:f32,140:f32,956:f32,960:f32,1040:f32,1048:f32,1052
 pp_effect_node_texture_anim_step	obj	ptrshape_44	shape	shape	3 accesses offsets 4:s16,12:u32,16:f32
@@ -78,6 +91,13 @@ pp_fix_camera_in_space	arg2	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f3
 pp_game_load_overlay	loaded	pp_ovl_flag_a	placeholder	trace	58/95 weighted votes; no native struct of that name
 pp_gen_bitlen	s	internal_state	placeholder	table	record type hint:internal_state of pointer_types.tsv has no native struct
 pp_gen_codes	tree	ct_data_s	placeholder	table	record type hint:ct_data_s of pointer_types.tsv has no native struct
+pp_ghost_entry_images_release	h	PakNoteHandle	shape	code-flow	h = a node of the pak note list (Handle.object +0): `*h` is the note object
+pp_heap_block_relocate	heap	Heap	native	code-flow	heap = heap_find(addr): `heap + 8 Heap.first`, `heap + 12 Heap.last`
+pp_heap_block_relocate	n	Block	native	code-flow	n = b + size + 32: the new block header, `n + 4 Block.next`, `n + 8 Block.prev`
+pp_heap_block_size	block	Block	native	code-flow	block = heap_block_find(): `Block.size` read
+pp_heap_compact	heap	Heap	native	code-flow	heap = heap_find(...): Heap.first / Heap.last walks
+pp_heap_handle_alloc	h	Heap	native	code-flow	h = the heap (heap_resolve_arg of the argument): `h + 20 Heap.maxHandles`, `h + 24 Heap.tbl`
+pp_heap_handle_alloc	t	HandleTable	shape	code-flow	t = h + 24: HandleTable {count +0, slots +4, next +8}, an interior record of Heap
 pp_hw_stream_loop_pad	buffer	ptrshape_47	shape	shape	4 accesses offsets 0:s16,2:s16,4:s16,6:s16
 pp_impact_point_record	vec	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_init_block	s	internal_state	placeholder	table	record type hint:internal_state of pointer_types.tsv has no native struct
@@ -86,6 +106,7 @@ pp_init_road	m	ptrshape_72	shape	shape	29 accesses offsets 0:u32,556:f32,560:f32
 pp_init_steady_move_cam	o	ptrshape_16	shape	shape	7 accesses offsets 8:f32,12:f32,16:f32,44:f32,52:f32,68:f32,76:f32
 pp_interpolate	a	ptrshape_14	shape	shape	1 accesses offsets 0:f32
 pp_interpolate	b	ptrshape_14	shape	shape	1 accesses offsets 0:f32
+pp_list_init	list	List	shape	code-flow	list = the address of a List {indirect +0, doubly +1, count +4, head +8, tail +12} (voices_init, snd_listener_voice_pools_init)
 pp_make_quat_from_uvs	arg0	ptrshape_5	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32
 pp_make_quat_from_uvs	arg1	ptrshape_41	shape	shape	4 accesses offsets 0:f32,4:f32,8:f32,12:f32
 pp_mat3_copy	arg0	View	native	trace	715842/839772 weighted votes
@@ -101,6 +122,7 @@ pp_mat3_rotate_z	uv	ptrshape_43	shape	shape	2 accesses offsets 0:f32,12:f32
 pp_movcoll_body_set	arg2	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_movcoll_rotate	origin	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_object_rotate_countdown_update	arg0	ptrshape_36	shape	shape	1 accesses offsets 12:u32
+pp_pak_note_load	h	HeapHandle	shape	code-flow	h = heap_handle_alloc(): the handle slot, `*h` is the payload address
 pp_pak_str_encode	input	unk_801211E0	placeholder	trace	1/1 weighted votes; no native struct of that name
 pp_phys_contact_apply	car	ptrshape_49	shape	shape	33 accesses offsets 64:f32,68:f32,72:f32,76:f32,80:f32,84:f32,196:f32,200:f32,20
 pp_phys_contact_apply	col	ptrshape_50	shape	shape	6 accesses offsets 0:u32,16:f32,20:f32,24:f32,40:s16,44:f32
@@ -113,6 +135,8 @@ pp_pqdownheap	s	internal_state	placeholder	table	record type hint:internal_state
 pp_pqdownheap	tree	ct_data_s	placeholder	table	record type hint:ct_data_s of pointer_types.tsv has no native struct
 pp_profile_controls_default	arg0	ptrshape_75	shape	shape	10 accesses offsets 0:s8,1:s8,2:s8,3:s8,4:s8,5:s8,6:s8,7:s8,8:s8,9:s8
 pp_quat_to_mat3	mat	ptrshape_5	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32
+pp_race_teardown	message	MessageNode	shape	code-flow	message = snd_cmd_alloc(): MessageNode.operation +2
+pp_results_flow_update	msg	MessageNode	shape	code-flow	msg = snd_cmd_alloc(): +2 operation byte, posted with osSendMesg to the sound command queue 0x801427A8
 pp_salApplyMatrix	mat	SalMatrix	placeholder	table	record type hint:SalMatrix of pointer_types.tsv has no native struct
 pp_scan_tree	tree	ct_data_s	placeholder	table	record type hint:ct_data_s of pointer_types.tsv has no native struct
 pp_scene_mtx_axes	m	ptrshape_24	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,16:f32,20:f32,24:f32,32:f32,36:f32,40:f32
@@ -139,6 +163,9 @@ pp_skid_quad_init	color	ptrshape_62	shape	shape	3 accesses offsets 0:u8,1:u8,2:u
 pp_skid_quad_init	slot	ptrshape_64	shape	shape	6 accesses offsets 0:u32,16:f32,68:f32,72:f32,80:f32,84:f32
 pp_skid_segment_update	ns	ptrshape_63	shape	shape	20 accesses offsets 0:u32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,44:f32,
 pp_skid_tire_update	ns	ptrshape_68	shape	shape	10 accesses offsets 4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32,36:f32
+pp_snd_cmd_post_music_stop	temp_v0	MessageNode	shape	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (1)
+pp_snd_cmd_post_stop_all	temp_v0	MessageNode	shape	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (7)
+pp_snd_listener_add	d	Vec3	shape	code-flow	d = the listener direction vector read as Vec3 x, y, z
 pp_sound_node_state_assign	node	ptrshape_58	shape	shape	4 accesses offsets 4:u8,16:s16,101:s8,108:u32
 pp_steady_move_cam	car	ptrshape_21	shape	shape	9 accesses offsets 8:f32,12:f32,16:f32,68:f32,76:f32,860:s8,861:s8,862:s8,896:u
 pp_steady_move_cam	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
@@ -197,6 +224,7 @@ pp_ui_box_text_pair_set	arg1	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u
 pp_ui_box_text_pair_set	arg2	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u8,2:u8,3:u8
 pp_ui_fill_rect	color	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u8,2:u8,3:u8
 pp_ui_palette_set	img	ptrshape_11	shape	shape	8 accesses offsets 0:u8,1:u8,2:u8,3:u8,4:u8,5:u8,6:u8,7:u8
+pp_update_game_data	curve	ForceCurve	shape	code-flow	curve = body_force_curve[..].curve: nine f32 read at +0..+32
 pp_update_rear_camera	car	ptrshape_19	shape	shape	7 accesses offsets 20:f32,24:f32,28:f32,168:f32,172:f32,860:s8,861:s8
 pp_vadd	a	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_vadd	b	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
@@ -212,6 +240,7 @@ pp_vector_copy_scale	arg1	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_venue_object_node_activate	node	ptrshape_59	shape	shape	5 accesses offsets 4:u8,12:s32,16:s16,88:s16,101:s8
 pp_view_screen_point_unproject	cam	ptrshape_25	shape	shape	3 accesses offsets 36:f32,40:f32,44:f32
 pp_view_screen_point_unproject	out	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
+pp_voice_play_3d	object	MessageNode	shape	code-flow	object = snd_cmd_alloc(): +2 kind, +4 value, +8..+16 position, +20 node
 pp_voice_play_3d	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_voice_position_set	p	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_world_raycast	end	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32

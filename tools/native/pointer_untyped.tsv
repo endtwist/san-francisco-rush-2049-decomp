@@ -3,24 +3,18 @@ function	variable	reason
 *	*[0x800382D4]	a pointer word with no trace evidence in the 22 sessions (hw.sfd_used_ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x800382E8]	a pointer word with no trace evidence in the 22 sessions (hw.delay_loop): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80038354]	a pointer word with no trace evidence in the 22 sessions (tail): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80042688]	a pointer word with no trace evidence in the 22 sessions (data_lookup.keymap_result): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80043EB0]	a pointer word with no trace evidence in the 22 sessions (seq.note_free_list): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80116FE4]	a pointer word with no trace evidence in the 22 sessions (code_symbols.chars): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801391F0]	a pointer word with no trace evidence in the 22 sessions (freelist): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801409E8]	a pointer word with no trace evidence in the 22 sessions (unk_801403DC.unk_60C): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801460E8]	a pointer word with no trace evidence in the 22 sessions (unk_801460E8): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80149438]	a pointer word with no trace evidence in the 22 sessions (gfx2p): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80149770]	a pointer word with no trace evidence in the 22 sessions (level.object_tree): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x801497C8]	a pointer word with no trace evidence in the 22 sessions (gfxp): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801497F8]	a pointer word with no trace evidence in the 22 sessions (g_polys): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80150E7C]	a pointer word with no trace evidence in the 22 sessions (unnamed): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80150F38]	a pointer word with no trace evidence in the 22 sessions (movcoll_bodies): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801526DC]	a pointer word with no trace evidence in the 22 sessions (unk_801526D8.unk_4): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80153F18]	a pointer word with no trace evidence in the 22 sessions (unk_80153F18): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80155230]	a pointer word with no trace evidence in the 22 sessions (unk_80155230): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80156948]	a pointer word with no trace evidence in the 22 sessions (unk_80156948): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x8015B250]	a pointer word with no trace evidence in the 22 sessions (gfx_frame.block): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80161430]	a pointer word with no trace evidence in the 22 sessions (unk_80161430): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80161434]	a pointer word with no trace evidence in the 22 sessions (unk_80161434): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x8017A504]	a pointer word with no trace evidence in the 22 sessions (texttab.strings): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	default_car.object	a pointer word with no trace evidence in the 22 sessions (default_car.object): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
@@ -59,10 +53,6 @@ pp__tr_tally	lc	function not reached by the 22 sessions and no typed caller argu
 pp_anim_object_start	node	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_attract_text_draw	blt	the observed values are not in a modelled block (100% none)
 pp_attract_text_draw	t	function not reached by the 22 sessions and no typed caller argument
-pp_audio_options_exit	temp_v0	function not reached by the 22 sessions and no typed caller argument
-pp_audio_options_input	temp_v0	function not reached by the 22 sessions and no typed caller argument
-pp_audio_options_input	temp_v0_2	function not reached by the 22 sessions and no typed caller argument
-pp_audio_options_setup	msg	function not reached by the 22 sessions and no typed caller argument
 pp_battle_round_text_draw	rp	the observed values are not in a modelled block (100% none)
 pp_bi_windup	s	function not reached by the 22 sessions and no typed caller argument
 pp_blast_effect_spawn	rec	interior type ghost+*: the variable is only passed on, no access gives a shape
@@ -82,11 +72,8 @@ pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, n
 pp_code_bits_read	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_code_string_encode	out	the observed values are not in a modelled block (100% none)
 pp_compress_block	s	function not reached by the 22 sessions and no typed caller argument
-pp_controller_missing_ticker	obj	function not reached by the 22 sessions and no typed caller argument
 pp_controls_map_apply	config	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
-pp_dataGetLayer	auxiliary	function not reached by the 22 sessions and no typed caller argument
-pp_dataGetLayer	entry	function not reached by the 22 sessions and no typed caller argument
 pp_data_layer_compare	left	function not reached by the 22 sessions and no typed caller argument
 pp_data_layer_compare	right	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
@@ -98,7 +85,6 @@ pp_flush_pending	strm	function not reached by the 22 sessions and no typed calle
 pp_gen_bitlen	desc	function not reached by the 22 sessions and no typed caller argument
 pp_gen_codes	bl_count	function not reached by the 22 sessions and no typed caller argument
 pp_gfx_lookat_build	l	the observed values are not in a modelled block (100% none)
-pp_ghost_entry_images_release	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_load_inflate	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_slot_bind	h	no usable type (nostruct)
 pp_guLookAtF	mf	the observed values are not in a modelled block (31% none)
@@ -106,13 +92,7 @@ pp_heap_alloc_at	heap	the observed values are not in a modelled block (100% none
 pp_heap_block_alloc	heap	the observed values are not in a modelled block (100% none)
 pp_heap_block_alloc	n	the observed values are not in a modelled block (33% none)
 pp_heap_block_find	heap	the observed values are not in a modelled block (100% none)
-pp_heap_block_relocate	heap	function not reached by the 22 sessions and no typed caller argument
-pp_heap_block_relocate	n	function not reached by the 22 sessions and no typed caller argument
-pp_heap_block_size	block	the observed values are not in a modelled block (27% none)
-pp_heap_compact	heap	the observed values are not in a modelled block (100% none)
 pp_heap_free	heap	function not reached by the 22 sessions and no typed caller argument
-pp_heap_handle_alloc	h	function not reached by the 22 sessions and no typed caller argument
-pp_heap_handle_alloc	t	the observed values are not in a modelled block (100% none)
 pp_heap_init	heap	the observed values are not in a modelled block (100% none)
 pp_hud_speed_bg_anim	obj	the observed values are not in a modelled block (100% none)
 pp_hw_ai_set_frequency	frequency	function not reached by the 22 sessions and no typed caller argument
@@ -121,7 +101,6 @@ pp_hw_subframe_build	_t2	the observed values are not in a modelled block (100% n
 pp_inpFXCopyCtrl	destination	function not reached by the 22 sessions and no typed caller argument
 pp_layer_set	state	the observed values are not in a modelled block (100% none)
 pp_layer_stop	e	the observed values are not in a modelled block (100% none)
-pp_list_init	list	mixed evidence: top container voice_req_active_list has 16% of the votes
 pp_list_remove	list	mixed evidence: top container unk_80146138 has 48% of the votes
 pp_list_remove	object	the observed values are not in a modelled block (100% none)
 pp_longest_match	match	function not reached by the 22 sessions and no typed caller argument
@@ -142,7 +121,6 @@ pp_pak_ghost_compress	arg1	function not reached by the 22 sessions and no typed 
 pp_pak_ghost_compress	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_pak_ghost_compress	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
 pp_pak_note_block_checksum_update	handle	the observed values are not in a modelled block (100% none)
-pp_pak_note_load	h	function not reached by the 22 sessions and no typed caller argument
 pp_pak_note_scan	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
 pp_pak_str_decode	dst	the observed values are not in a modelled block (100% none)
 pp_pak_str_decode	src	interior type PakState+*: the variable is only passed on, no access gives a shape
@@ -170,7 +148,6 @@ pp_profile_view_get	arg0	the observed values are not in a modelled block (100% n
 pp_prompt_box_update	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg2	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg3	function not reached by the 22 sessions and no typed caller argument
-pp_race_teardown	message	the observed values are not in a modelled block (100% none)
 pp_read_buf	strm	function not reached by the 22 sessions and no typed caller argument
 pp_record_set_flag_8000	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_render_display_list	rect	function not reached by the 22 sessions and no typed caller argument
@@ -179,7 +156,6 @@ pp_res_chunks_init	header	mixed evidence: top container heap_80097798_2880 has 1
 pp_res_chunks_rebase	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_res_chunks_rebase	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_res_chunks_rebase	temp_v0_2	function not reached by the 22 sessions and no typed caller argument
-pp_results_flow_update	msg	the observed values are not in a modelled block (100% none)
 pp_road_box_scene_find	position	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_emitter_calc	dop	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_emitter_calc	e	function not reached by the 22 sessions and no typed caller argument
@@ -224,10 +200,7 @@ pp_seq_track_events_handle	_t1	mixed evidence: top container unk_80044514 has 16
 pp_seq_track_events_handle	note	the observed values are not in a modelled block (100% none)
 pp_skid_segment_update	s	interior type track+*: the variable is only passed on, no access gives a shape
 pp_snd_cmd_music_fade_post	temp_v0	the observed values are not in a modelled block (100% none)
-pp_snd_cmd_post_music_stop	temp_v0	function not reached by the 22 sessions and no typed caller argument
-pp_snd_cmd_post_stop_all	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_snd_layer_state_init	arg0	the observed values are not in a modelled block (100% none)
-pp_snd_listener_add	d	the observed values are not in a modelled block (100% none)
 pp_snd_master_volume_queue	temp_v0	the observed values are not in a modelled block (100% none)
 pp_snd_play	object	the observed values are not in a modelled block (100% none)
 pp_snd_start_cmd	object	the observed values are not in a modelled block (100% none)
@@ -267,11 +240,9 @@ pp_ui_box_text_pair_set	arg0	the observed values are not in a modelled block (10
 pp_unl_recompute	base	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_unl_recompute	cup2	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_unl_recompute	stunt	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_update_game_data	curve	interior type snd_priority_tree+*: the variable is only passed on, no access gives a shape
 pp_vec3_mul_mat3	arg0	mixed evidence: top container Car has 41% of the votes
 pp_vec3_mul_mat3_signed	v	the observed values are not in a modelled block (85% none)
 pp_venue_object_node_activate	animation	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_venue_object_spawn_node	node	interior type Car+*: the variable is only passed on, no access gives a shape
-pp_voice_play_3d	object	the observed values are not in a modelled block (100% none)
 w2_clear	slot	mixed evidence: top container unk_80149774 has 37% of the votes
 w2_msg	v	the observed values are not in a modelled block (100% none)
