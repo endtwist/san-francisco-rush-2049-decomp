@@ -13,7 +13,6 @@
  *
  * ROM: 0x800A1E94 (132 bytes)  pak_err_map
  * ROM: 0x800A150C (312 bytes)  pak_str_encode
- * ROM: 0x800A1DD4 (192 bytes)  pak_dirty_mark
  * ROM: 0x800A1C6C (360 bytes)  pak_dirty_next
  */
 #include <stdio.h>
@@ -62,24 +61,7 @@ void pak_str_encode(u32 dst, u32 src, s32 n)
     while ((s32)count < (s32)lim) { gc_w8(dst++, 0); count++; }  /* slt: signed */
 }
 
-void pak_dirty_mark(u32 handle, u32 addr, u32 len, s32 set)
-{
-    /* handle -> obj; obj+0x48 -> {u32 buf}; obj+0x40 = file size; bitmap at buf+size.
-     * The ROM compares addr against [buf, buf+size) but every path computes
-     * the same values, so no clamping actually happens. */
-    const u32 obj = gc_r32(handle);
-    const u32 buf = gc_r32(gc_r32(obj + 0x48));
-    const u32 bitmap = buf + gc_r32(obj + 0x40);
-    u32 first = (addr - buf) >> 5;
-    const u32 last = (addr + len - buf - 1u) >> 5;
-    if (last < first) return;
-    for (; first <= last; first++) {
-        const u32 b = bitmap + (first >> 3);
-        const u8 bit = (u8)(1u << (first & 7u));
-        gc_w8(b, set ? (u8)(gc_r8(b) | bit) : (u8)(gc_r8(b) & (u8)~bit));
-        if (first == 0xFFFFFFFFu) break;
-    }
-}
+/* pak_dirty_mark (0x800A1DD4): native, game/save/pak_dirty_mark.c */
 
 s32 pak_dirty_next(u32 handle, u32 len_out, u32 off_out, u32 ptr_out)
 {

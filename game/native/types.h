@@ -23021,7 +23021,7 @@ struct ProfileRef {
     ProfileSlot *slot;  /* N64 +0x0 */
 };
 
-/* PakNote: 32 bytes native, 76 bytes N64 */
+/* PakNote: 40 bytes native, 76 bytes N64 */
 struct PakNote {
     PakNoteHandle *next;  /* N64 +0x0 */
     PakNoteHandle *prev;  /* N64 +0x4 */
@@ -23029,6 +23029,7 @@ struct PakNote {
     u8 file;  /* N64 +0x11 */
     u32 image;  /* N64 +0x24 */
     u32 bound;  /* N64 +0x28 */
+    u32 length;  /* N64 +0x40 */
     s32 enabled;  /* N64 +0x48 */
 };
 
@@ -27415,12 +27416,11 @@ struct unk_80144D62_t {
     u32 unk_3E;  /* N64 +0x3E */
 };
 
-/* unk_80146088_t: 32 bytes native, 80 bytes N64 */
+/* unk_80146088_t: 28 bytes native, 80 bytes N64 */
 struct unk_80146088_t {
     u8 unk_0[11];  /* N64 +0x0 */
     u8 unk_21;  /* N64 +0x21 */
     u8 unk_22;  /* N64 +0x22 */
-    u32 unk_2C;  /* N64 +0x2C */
     s32 unk_44[3];  /* N64 +0x44 */
 };
 

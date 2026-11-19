@@ -20334,7 +20334,8 @@ member	PakNote	port	0x10	16	1	1	1	be	u8			heap_types.spec	20
 member	PakNote	file	0x11	17	1	1	1	be	u8			heap_types.spec	20
 member	PakNote	image	0x24	20	4	1	4	be	u32			heap_types.spec	20
 member	PakNote	bound	0x28	24	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	enabled	0x48	28	4	1	4	be	s32			heap_types.spec	20
+member	PakNote	length	0x40	28	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	enabled	0x48	32	4	1	4	be	s32			heap_types.spec	20
 member	PakNoteHandle	note	0x0	0	4	1	4	be	ptr	PakNote		heap_types.spec	20
 member	ResSlot	f0	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	ResSlot	loaded	0x1	1	1	1	1	be	s8			heap_types.spec	20
@@ -23849,8 +23850,7 @@ member	unk_80144D62_t	unk_3E	0x3E	4	4	1	4	be	u32			access trace	1
 member	unk_80146088_t	unk_0	0x0	0	1	11	1	be	u8			access trace	11
 member	unk_80146088_t	unk_21	0x21	11	1	1	1	be	u8			access trace	1
 member	unk_80146088_t	unk_22	0x22	12	1	1	1	be	u8			access trace	1
-member	unk_80146088_t	unk_2C	0x2C	16	4	1	4	be	u32			access trace	9
-member	unk_80146088_t	unk_44	0x44	20	4	3	4	be	s32			access trace	845190
+member	unk_80146088_t	unk_44	0x44	16	4	3	4	be	s32			access trace	845190
 member	unk_80149429_t	unk_0_	0x0	0	1	1	1	be	s8		unk_0:u8	access trace	79
 member	unk_80149429_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_80149429_t	unk_4_	0x4	4	1	1	1	be	s8		unk_4:u8	access trace	77

@@ -7,12 +7,12 @@
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)
 - bytes touched in the sessions: 3229474; in a scalar or pointer member (or a u8 array of view-only bytes): 3229474; in a `bytes` member: 0; with no native member: 0
-- of them, before the placeholder pass (blocks the state map and the record tables place): 2332565; the placeholder pass made 660 blocks (411552 access atoms)
+- of them, before the placeholder pass (blocks the state map and the record tables place): 2332569; the placeholder pass made 660 blocks (411551 access atoms)
 - bytes only a state-map row names (no session touched them): in a scalar member 1581, in a `bytes` member 4328 (static heap-block rows with no access shape), with no member 0
 - state-map leaves (static access analysis) whose bytes no root kept and no session touched: 261, given placeholder members
 - literal addresses of the static scan (every ld/st at a constant address in the production sources) whose bytes nothing else covered: 7, given placeholder members
 - arrays that grew to the highest element a session touched: 2782 (rdram_base 1->4, tasktemp 7->8, pifram 1->2, unk_80058DE0 54->57, unk_80058F7C 55->58, unk_8005911C 52->53 ...)
-- typed bytes in blocks that have a named member: 380676; in blocks whose every member is an unk_ name from the access trace: 3078740 (members and plain blocks with a real name: 3133 of 207091)
+- typed bytes in blocks that have a named member: 380932; in blocks whose every member is an unk_ name from the access trace: 3078736 (members and plain blocks with a real name: 3134 of 207091)
 - overlap resolution (one home per byte): plain root elements cut 9569, plain roots wholly owned elsewhere 11576, plain roots with overlapping elements: u8 array 11, struct elements cut 7898, struct members dropped 1988, struct members past the element end 337, struct roots wholly owned elsewhere 928
 
 ## Left out of the model

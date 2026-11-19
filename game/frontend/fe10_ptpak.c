@@ -27,7 +27,6 @@
  * ROM: 0x800DE20C (584 bytes)  pak_error_box
  * ROM: 0x800CD104 (1088 bytes)  profile_note_create
  * ROM: 0x800CC040 (896 bytes)  pak_ghost_save
- * ROM: 0x800A1DD4 (192 bytes)  pak_dirty_mark
  * ROM: 0x800C7818 (1704 bytes)  pak_note_check_repair
  * ROM: 0x800A2D4C (1752 bytes)  pak_note_open
  */
@@ -600,31 +599,7 @@ s32 pak_dirty_next_port(u32 a0, u32 a1, u32 t1, u32 t2)
     return n != 0;
 }
 
-/* ---- 0x800A1DD4 pak_dirty_mark  -------------------------------------------------
- * Leaf, implicit interface (IPA): a0 = file handle, a1 = RAM address, a2 = length, t3 = set (!= 0) / clear;
- * marks the 32-byte blocks [a1 - buf, a1 + a2 - buf - 1] in the bitmap at buf + size. The three range tests
- * against [buf, buf + size) select the same bitmap address on every path (only the re-reads differ). */
-void pak_dirty_mark_port(u32 a0, u32 a1, u32 a2, u32 t3)
-{
-    u32 o = pp_ld_u32(a0);
-    u32 buf = pp_ld_u32(pp_ld_u32(o + 0x48));
-    u32 bm;
-    if (a1 < buf) {
-        bm = buf + pp_ld_u32(o + 0x40);
-    } else {
-        bm = buf + pp_ld_u32(o + 0x40);
-        if (!(a1 < bm)) bm = buf + pp_ld_u32(o + 0x40);
-    }
-    u32 last = (a1 + a2 - buf - 1u) >> 5;
-    u32 k = (a1 - buf) >> 5;
-    if (last < k) return;
-    do {
-        u32 p = (k >> 3) + bm;
-        if (t3 != 0) pp_st_u8(p, (u8)(pp_ld_u8(p) | (1u << (k & 7))));
-        else pp_st_u8(p, (u8)(pp_ld_u8(p) & ~(1u << (k & 7))));
-        k++;
-    } while (!(last < k));
-}
+/* 0x800A1DD4 pak_dirty_mark: native, game/save/pak_dirty_mark.c */
 
 /* ---- 0x800A1F18 track_data_decompress = the pak note flush  --------------------
  * Implicit interface (IPA): a2 = file handle, the mode in the caller's outgoing word sp+4 (this frame's sp+0x74);
@@ -1372,7 +1347,6 @@ static PPRet t_tdd(const PPArg *a) { RET0; r.i = (u32)track_data_decompress_port
 static PPRet t_saves(const PPArg *a) { RET0; save_settings_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i, a[6].v.i); return r; }
 static PPRet t_gnc(const PPArg *a) { RET0; r.i = ghost_note_create_port(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_gsave(const PPArg *a) { RET0; r.i = ghost_record_save_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
-static PPRet t_dmark(const PPArg *a) { RET0; pak_dirty_mark_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static PPRet t_boxcb(const PPArg *a) { RET0; r.i = (u32)fe_pak_box_cb((s32)a[0].v.i); return r; }
 static PPRet t_del(const PPArg *a) { RET0; (void)a; fe_pak_draw_delete(); return r; }
 static PPRet t_dsp(const PPArg *a) { RET0; r.i = draw_speedometer_port(a[0].v.i, a[1].v.i); return r; }
@@ -1396,14 +1370,14 @@ static const PPPortInfo e_tdd   = { "pak_note_flush", 0x800A1F18u, "ii", 'i', 32
 static const PPPortInfo e_saves = { "pak_error_box",       0x800DE20Cu, "iiiiiii", 'v', 32, t_saves, 'h' };
 static const PPPortInfo e_gnc   = { "profile_note_create",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
 static const PPPortInfo e_gsave = { "pak_ghost_save",       0x800CC040u, "iiii", 'i', 32, t_gsave, 'h' };
-static const PPPortInfo e_dmark = { "pak_dirty_mark",       0x800A1DD4u, "iiii", 'v', 32, t_dmark, 'h' };
+extern const PPPortInfo pp_info_pak_dirty_mark;   /* game/save/pak_dirty_mark.c: native */
 static const PPPortInfo e_dsp   = { "pak_note_check_repair",    0x800C7818u, "ii", 'i', 32, t_dsp, 'h' };
 static const PPPortInfo e_tpm   = { "pak_note_open",  0x800A2D4Cu, "iiiiii", 'i', 32, t_tpm, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
+                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &pp_info_pak_dirty_mark, &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
 /* the ports registered in production: ghost_race_setup, the pak manager screen with its page, list, input and draw functions, apply_display_mode,
  * pak_note_flush_locked, mines_object_hit, the dirty-list pair, fe_pak_box_cb, fe_pak_draw_delete, pak_note_open, pak_note_check_repair, pak_note_flush,
  * pak_error_box, profile_note_create and pak_ghost_save */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &e_maxp, &e_mines, &e_pak, &e_list,
-                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_dnext, &e_dmark, &e_boxcb, &e_del,
+                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_dnext, &pp_info_pak_dirty_mark, &e_boxcb, &e_del,
                                                    &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_tpm, &e_dsp, NULL };

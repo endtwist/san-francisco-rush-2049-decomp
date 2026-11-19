@@ -192,15 +192,8 @@ static int test_pak_leaf(const char* dir)
         if (memcmp(gc_ptr(T_DST, 256), c + 68, 256)) fe++;
     }
     printf("%s: pak_str_encode 0x800A150C vs ROM code: %u cases, %d mismatches\n", fe ? "FAIL" : "PASS", cnt, fe);
-    cnt = gc_be32(c); c += 4;
-    for (k = 0; k < cnt; k++, c += 16 + 0x200) {
-        u32 size = gc_be32(c); s32 off = (s32)gc_be32(c + 4);
-        gc_w32(T_H, T_OBJ); gc_w32(T_OBJ + 0x48, T_PP); gc_w32(T_PP, T_BUF); gc_w32(T_OBJ + 0x40, size);
-        gc_write(T_BUF + size, c + 16, 0x100);
-        pak_dirty_mark(T_H, T_BUF + (u32)off, gc_be32(c + 8), (s32)gc_be32(c + 12));
-        if (memcmp(gc_ptr(T_BUF + size, 0x100), c + 16 + 0x100, 0x100)) fm++;
-    }
-    printf("%s: pak_dirty_mark 0x800A1DD4 vs ROM code: %u cases, %d mismatches\n", fm ? "FAIL" : "PASS", cnt, fm);
+    /* pak_dirty_mark (0x800A1DD4) is native: tools/native/diffcheck. Its cases stay in the fixture; skip them. */
+    cnt = gc_be32(c); c += 4 + cnt * (16 + 0x200);
     cnt = gc_be32(c); c += 4;
     for (k = 0; k < cnt; k++, c += 20 + 48 + 4 + 12) {
         u32 size = gc_be32(c), port = gc_be32(c + 4), fil = gc_be32(c + 8), nb = gc_be32(c + 12), nul = gc_be32(c + 16);

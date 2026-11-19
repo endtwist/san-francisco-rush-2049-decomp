@@ -6,28 +6,40 @@
  * the file entry's modified byte (record +0x85 + file * 40) and the
  * port's modified byte (+0x0B) so the next flush writes it back.
  *
+ * Native: the handle is a PakNoteHandle, the note a PakNote (port, file), the port a PakState (`active` = the modified byte) and the
+ * file entry flag paks[port].file_on[file]. A port outside the four records or a file outside the 16 entries is a fault (NAT_AT).
+ *
+ * dc-inline: 0x800A1DD4   (pak_dirty_mark is a native function called directly)
+ *
  * ROM: 0x800A2504 (188 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef pak_dirty_mark   /* the native function (game/save/pak_dirty_mark.c) is called directly */
 
-void pp_pak_note_mark_dirty(u32 h, u32 addr, u32 size);
+void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
 
-void pp_pak_note_mark_dirty(u32 h, u32 addr, u32 size)
+void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size)
 {
-    if (h == 0) return;
-    u32 obj = pp_ld_u32(h);
-    (void)pp_ld_s8(0x80144030u + pp_ld_u8(obj + 0x10) * 772u + pp_ld_u8(obj + 0x11) * 40u + 0x86u); /* $t9, unused by the callee */
+    const PakNote *n;
+
+    if (h == NULL) {
+        return;
+    }
+    n = h->note;
     pak_dirty_mark(h, addr, size, 1);
-    pp_st_s8(0x80144030u + pp_ld_u8(obj + 0x10) * 772u + pp_ld_u8(obj + 0x11) * 40u + 0x85u, 1);
-    ST(paks, pp_ld_u8(obj + 0x10), active, 1);
+    NAT_AT(NAT_AT(paks, n->port).file_on, n->file) = 1;
+    NAT_AT(paks, n->port).active = 1;
 }
 
 PPRet pp_thunk_pak_note_mark_dirty(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_note_mark_dirty(a[0].v.i, a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_pak_note_mark_dirty(a[0].v.i ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i) : NULL, a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_pak_note_mark_dirty = { "pak_note_mark_dirty", 0x800A2504u, "iii", 'v', 32, pp_thunk_pak_note_mark_dirty, 'o' };
