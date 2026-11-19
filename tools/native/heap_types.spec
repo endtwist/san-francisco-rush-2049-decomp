@@ -1001,6 +1001,8 @@ struct PakNote 76
   prev    4  ptr PakNoteHandle
   port    16 u8
   file    17 u8
+  image   36 u32
+  bound   40 u32
   enabled 72 s32
 struct PakNoteHandle 4
   note 0 ptr PakNote
@@ -1601,3 +1603,23 @@ struct GhostRecord 44
 struct GhostSlotTable 160
   recs 0 ptr[40] GhostRecord
 ptrfield ghost_8012E6F8_t 0 GhostSlotTable   # replaces the trace's heap_800CDEEC_160: the table is 40 record pointers
+# ---- round 2, lane r2-B8 (controller_poll, options_menu_setup, options_menu_anim): tables the state map cut or left without members.
+#   stick calibration of the four pads: range X and range Y bytes, 2 bytes a pad (the generated blocks `calib` and `calib_80149AF9` held pad 0 and a
+#   7-byte run without the last byte)
+struct PadCalib 2
+  x 0 s8
+  y 1 s8
+root pad_calib 0x80149AF8 PadCalib 4 fixed
+#   the time of the last auto-repeat pulse of each button bit, per pad: 32 words, 128 bytes a pad (controller_poll)
+struct PadRepeatTs 128
+  ts 0 u32[32]
+root pad_repeat_ts 0x80149B90 PadRepeatTs 4 fixed
+#   an options-screen row (options_menu_setup / options_menu_anim): +0 the kind (an index into the name table arr_801164E8), +4 the scene node, +8 the
+#   slide angle, +12 the node's 3x3 matrix, +48 its position, +60 its alpha. Rows 0..13 are the first node of a row, 14..27 the second, 28..31 the
+#   selector and the arrows (the generated block had the members the sessions touched without the matrix and the first and last position word)
+extend arr_8011650C
+  kind 0 s32
+  mat 12 f32[9]
+  pos 48 f32[3]
+#   the colour word the options rows copy into their scene nodes (alpha is its low byte)
+global unk_80116DB0 0x80116DB0 u32

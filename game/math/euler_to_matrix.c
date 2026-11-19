@@ -9,6 +9,7 @@
  * ROM: 0x8008D764 (268 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk_buf.h"
 #include "rom_calls.h"

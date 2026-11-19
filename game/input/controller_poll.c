@@ -10,9 +10,13 @@
  * the ANY words.
  *
  * ROM: 0x800C95DC (928 bytes)
+ *
+ * Native: the per-pad words are the arrays of the model (pad_calib, stickb, prev, latch, repeat, p1_cur_words, pad_axes, pad_repeat_ts, or_enable); the mutex is
+ * the queue word of unk_80149790. A pad index is bounded by the four pads of the loop.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_controller_poll(void);
@@ -20,85 +24,69 @@ static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
 
 void pp_controller_poll(void)
 {
-    {
-        s32 i;
-        s32 b;
-        s32 held;
-        u32 mask;
-        s32 connected;
-        f32 repeat;
-        f32 x;
-        rom_osRecvMesg(0x801497A8u, 0, 1);
-        if (LD(reset_last) != 0)
-            {
-                ST(reset_last, 0);
-                ST(last_input, LD(g_tick));
-            }
-        pp_st_s32(0x80156944u, 0);
-        pp_st_s32(0x80149784u, 0);
-        pp_st_s32(0x8015694Cu, 0);
-        if (LD(g_suppress) != 0)
-            {
-                ST(g_suppress, (u8)(LD(g_suppress) - 1));
-                for (i = 0; i < 4; i++)
-                    {
-                        pp_st_s32(0x80149B10u + (u32)i * 4u, 0);
-                        pp_st_f32(0x80156958u + (u32)i * 8u + 4 /*.unk4*/, 0.0f);
-                        pp_st_f32(0x80156958u + (u32)i * 8u + 0 /*.unk0*/, 0.0f);
-                        pp_st_s32(0x80143A00u + (u32)i * 4u, 0);
-                        pp_st_s32(0x80156978u + (u32)i * 4u, 0);
-                        pp_st_s32(0x80156998u + (u32)i * 4u, 0);
-                    }
-                rom_osSendMesg(0x801497A8u, 0, 0);
-                return;
-            }
-        repeat = LD(repeat_sec);
-        for (i = 0; i < 4; i++)
-            {
-                x = pp_pad_stick_scale(1.0f, (f32)LD(calib, i, range_x), LD(stickb, i, raw_x));
-                pp_st_f32(0x80156958u + (u32)i * 8u + 4 /*.unk4*/, pp_pad_stick_scale(1.0f, (f32)LD(calib, i, range_y), LD(stickb, i, raw_y)));
-                pp_st_f32(0x80156958u + (u32)i * 8u + 0 /*.unk0*/, x);
-                pp_st_s32(0x80156978u + (u32)i * 4u, pp_ld_s32(0x80149B30u + (u32)i * 4u));
-                held = pp_ld_s32(0x80156978u + (u32)i * 4u);
-                pp_st_s32(0x80156998u + (u32)i * 4u, pp_ld_s32(0x80149B10u + (u32)i * 4u));
-                pp_st_s32(0x80149B10u + (u32)i * 4u, 0);
-                pp_st_s32(0x80143A00u + (u32)i * 4u, 0);
-                if (held != 0)
-                    {
-                        ST(last_input, LD(g_tick));
-                    }
-                connected = LD(or_enable, i, enabled);
-                if (connected)
-                    {
-                        pp_st_s32(0x8015694Cu, pp_ld_s32(0x8015694Cu) | pp_ld_s32(0x80156998u + (u32)i * 4u));
-                        pp_st_s32(0x80156944u, pp_ld_s32(0x80156944u) | held);
-                    }
-                for (b = 0; b < 32; b++)
-                    {
-                        if (b != 0)
-                            {
-                                mask = (u32)(1 << b);
-                                if ((u32)held & mask)
-                                    {
-                                        if (pp_ld_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u) == 0 || (u32)pp_f2i_s32(repeat * LD(ticks_per_sec)) < (u32)LD(g_tick) - pp_ld_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u))
-                                            {
-                                                pp_st_s32(0x80143A00u + (u32)i * 4u, (s32)((u32)pp_ld_s32(0x80143A00u + (u32)i * 4u) | mask));
-                                                pp_st_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u, (u32)LD(g_tick));
-                                            }
-                                    }
-                                else
-                                    {
-                                        pp_st_u32(0x80149B90u + (u32)i * 128u + (u32)b * 4u, 0);
-                                    }
-                            }
-                    }
-                if (connected)
-                    {
-                        pp_st_s32(0x80149784u, pp_ld_s32(0x80149784u) | pp_ld_s32(0x80143A00u + (u32)i * 4u));
-                    }
-            }
-        rom_osSendMesg(0x801497A8u, 0, 0);
+    s32 i;
+    s32 b;
+    s32 held;
+    u32 mask;
+    s32 connected;
+    f32 repeat_time;
+    f32 x;
+    u32 lock = nat_map_n64(&unk_80149790.unk_18);
+
+    rom_osRecvMesg(lock, 0, 1);
+    if (reset_last != 0) {
+        reset_last = 0;
+        last_input = tick;
     }
+    any_cur = 0;
+    any_repeat = 0;
+    any_edge = 0;
+    if (suppress != 0) {
+        suppress = (u8)(suppress - 1);
+        for (i = 0; i < 4; i++) {
+            latch[i].buttons = 0;
+            pad_axes[i].v = 0.0f;
+            pad_axes[i].h = 0.0f;
+            repeat[i].buttons = 0;
+            p1_cur_words[i] = 0;
+            unk_80156998[i] = 0;
+        }
+        rom_osSendMesg(lock, 0, 0);
+        return;
+    }
+    repeat_time = repeat_sec;
+    for (i = 0; i < 4; i++) {
+        x = pp_pad_stick_scale(1.0f, (f32)pad_calib[i].x, stickb[i].raw_x_0);
+        pad_axes[i].v = pp_pad_stick_scale(1.0f, (f32)pad_calib[i].y, stickb[i].raw_y);
+        pad_axes[i].h = x;
+        p1_cur_words[i] = prev[i].buttons;
+        held = (s32)p1_cur_words[i];
+        unk_80156998[i] = latch[i].buttons;
+        latch[i].buttons = 0;
+        repeat[i].buttons = 0;
+        if (held != 0)
+            last_input = tick;
+        connected = or_enable[i].enabled;
+        if (connected) {
+            any_edge |= unk_80156998[i];
+            any_cur |= (u32)held;
+        }
+        for (b = 1; b < 32; b++) {
+            u32 *stamp = &pad_repeat_ts[i].ts[b];
+            mask = 1u << b;
+            if ((u32)held & mask) {
+                if (*stamp == 0 || (u32)pp_f2i_s32(repeat_time * ticks_per_sec) < (u32)tick - *stamp) {
+                    repeat[i].buttons |= mask;
+                    *stamp = (u32)tick;
+                }
+            } else {
+                *stamp = 0;
+            }
+        }
+        if (connected)
+            any_repeat |= repeat[i].buttons;
+    }
+    rom_osSendMesg(lock, 0, 0);
 }
 
 PPRet pp_thunk_controller_poll(const PPArg *a)
@@ -109,21 +97,13 @@ PPRet pp_thunk_controller_poll(const PPArg *a)
 }
 const PPPortInfo pp_info_controller_poll = { "controller_poll", 0x800C95DCu, "", 'v', 32, pp_thunk_controller_poll, 'g' };
 
-static
-f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
+static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {
-    {
-        f32 v;
-        v = ((f32)raw * range) / calib;
-        if (v < -range)
-            {
-                v = -range;
-            }
-        else
-            if (range < v)
-                {
-                    v = range;
-                }
-        return v;
-    }
+    f32 v = ((f32)raw * range) / calib;
+
+    if (v < -range)
+        v = -range;
+    else if (range < v)
+        v = range;
+    return v;
 }

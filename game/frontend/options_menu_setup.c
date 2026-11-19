@@ -4,144 +4,131 @@
  * Creates the screen's models and blits and the row records (14 rows) from the option table, positioning them with title_pos_calc and the camera records, and sets the cursor and scroll state.
  *
  * ROM: 0x800DABDC (1540 bytes)
+ *
+ * Native: the rows are arr_8011650C (32 records of 64 bytes: kind, scene node, angle, matrix, position, alpha; the model's extension of the generated block), the
+ * row enables options_menu_rows. The callees still take N64 addresses: the matrices and the blit scripts are passed as nat_map_n64 of their member, the error word of
+ * MBOX_FindTexture_Err is the cell of its frame slot. The word at 0x8015690C (the pad of player 0) has no member of its own in the model: its bytes are
+ * effect_objs[98].pos[1] (the effect pool's last elements run over it), read as the s32 they are.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
 void pp_options_menu_setup(void);
 
+/* 0x8015690C: the pad index of player 0 (see the header) */
+static s32 player0_pad(void)
+{
+    s32 v;
+
+    memcpy(&v, &effect_objs[98].pos[1], sizeof v);
+    return v;
+}
+
 void pp_options_menu_setup(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s32 sp9C;
-        s32 var_a3;
-        u32 var_v0;
-        f32 temp_f20;
-        f32 temp_f22;
-        s16 temp_s4_3;
-        u32 temp_s1;
-        u32 var_s0;
-        u32 var_v1;
-        s32 temp_a0;
-        s32 temp_s4;
-        s32 temp_s4_2;
-        s32 temp_t9;
-        s32 temp_v0;
-        s32 temp_v1;
-        ST(g_options.synced, 1);
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(13);
-        rom_osSendMesg(0x801461D0u, 0, 0);
-        temp_s4 = 210 - text_line_height() * 2;
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(11);
-        rom_osSendMesg(0x801461D0u, 0, 0);
-        temp_s4_2 = temp_s4 - text_line_height();
-        ST(options_menu.row_count, 0);
-        var_v1 = 0x80116D14u;
-        do
-            {
-                temp_t9 = pp_ld_s32(var_v1);
-                var_v1 = var_v1 + 1 * 4u;
-                if (temp_t9 != 0)
-                    {
-                        ST(options_menu.row_count, (s16)(LD(options_menu.row_count) + 1));
-                    }
-            }
-        while (var_v1 != 0x80116D4Cu);
-        if (LD(options_menu.row_count) < pp_div_s32(temp_s4_2, (s32)pp_call_i(0x800B3F50u, "i", "text_line_height", 1, pp_ai(0))))
-            {
-                ST(options_menu.visible_rows, LD(options_menu.row_count));
-            }
-        else
-            {
-                ST(options_menu.visible_rows, (s16)pp_div_s32(temp_s4_2, text_line_height()));
-            }
-        ST(cursor_116D9C, 0);
-        if (pp_ld_s32(0x80116D14u + (u32)LD(cursor_116D9C) * 4u) == 0)
-            {
-                do
-                    {
-                        ST(cursor_116D9C, (s16)(LD(cursor_116D9C) + 1));
-                        if (LD(cursor_116D9C) >= 14)
-                            {
-                                ST(cursor_116D9C, 0);
-                            }
-                    }
-                while (pp_ld_s32(0x80116D14u + (u32)LD(cursor_116D9C) * 4u) == 0);
-            }
-        ST(options_menu.scroll, LD(cursor_116D9C));
-        pp_st_s32(0x80116DA0u, 0);
-        if (pp_ld_s32(0x801174B4u) & 2080636926)
-            {
-                (s32)pp_call_i(0x800B8374u, "ii", "view_frame_quads_create", 2, pp_ai(0x80116D14u), pp_ai(0));
-                var_s0 = 0x8011650Cu;
-                sp9C = pp_ld_s32(0x80116DACu);
-                do
-                    {
-                        temp_s1 = var_s0 + 3 * 4u;
-                        if (pp_ld_s32(var_s0 + 4 * 1u) == -1)
-                            {
-                                rom_memcpy(temp_s1, 0x8011418Cu, 36);
-                                temp_v1 = pp_ld_s32(var_s0 + 0 * 1u);
-                                temp_a0 = res_record_find_by_name(pp_ld_s32(0x801164E8u + (u32)pp_ld_s32(var_s0 + 0 * 1u) * 4u), 0, (s32)(s8)(LD(g_lang) - 1), 1);
-                                if (temp_v1 == 0 || temp_v1 == 1 || (var_a3 = 0, temp_v1 == 2))
-                                    {
-                                        var_a3 = 270336;
-                                    }
-                                temp_v0 = scene_node_create(temp_a0, temp_s1, -1, var_a3);
-                                pp_st_s32(var_s0 + 4 * 1u, temp_v0);
-                                pp_st_s32(0x8012E700u + (u32)(temp_v0 * 68) * 1u + 60 * 1u, sp9C);
-                            }
-                        var_s0 = var_s0 + 16 * 4u;
-                    }
-                while (var_s0 != 0x80116D0Cu);
-                scene_node_tex_set((s32)pp_ld_s16(0x8011650Cu + 1798 * 1u), MBOX_FindTexture_Err(0x8012102Cu, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                scene_node_tex_set((s32)pp_ld_s16(0x8011650Cu + 1862 * 1u), MBOX_FindTexture_Err(0x80121034u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                rom_memcpy(0x80116C58u, 0x8011418Cu, 36);
-                temp_f20 = pp_ld_f32(0x80124238u);
-                mat3_tilt_x(temp_f20, 0x80116C58u);
-                temp_f22 = pp_ld_f32(0x8012423Cu);
-                pp_st_f32(0x8011650Cu + 1908 * 1u, temp_f22);
-                pp_st_f32(0x8011650Cu + 1912 * 1u, 1.0e2f);
-                pp_st_f32(0x8011650Cu + 1904 * 1u, pp_ld_f32(0x80124240u));
-                (s32)pp_call_i(0x8008B32Cu, "iii", "mat3_scale", 3, pp_ai(0x80116C58u), pp_ai(0x80116C58u), pp_ai(1056964608));
-                rom_memcpy(0x80116C98u, 0x8011418Cu, 36);
-                mat3_tilt_x(temp_f20, 0x80116C98u);
-                pp_st_f32(0x8011650Cu + 1972 * 1u, temp_f22);
-                pp_st_f32(0x8011650Cu + 1976 * 1u, 1.0e2f);
-                pp_st_f32(0x8011650Cu + 1968 * 1u, pp_ld_f32(0x80124244u));
-                scene_node_tex_set((s32)pp_ld_s16(0x8011650Cu + 1990 * 1u), MBOX_FindTexture_Err(0x80121038u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                rom_memcpy(0x80116CD8u, 0x8011418Cu, 36);
-                mat3_tilt_x(temp_f20, 0x80116CD8u);
-                pp_st_f32(0x8011650Cu + 2036 * 1u, 115.0f);
-                pp_st_s32(0x80116CFCu + 0 * 1u, 0);
-                pp_st_f32(0x8011650Cu + 2040 * 1u, 2.0e2f);
-                ST(options_menu.list_mode, 1);
-                ST(options_menu.snap, 1);
-                view_records_reset_all();
-                var_v0 = NewMultiBlit(0, 0, 0x80116D4Cu, 1);
-            }
-        else
-            {
-                ST(options_menu.controller_removed, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(2148886924u) * 16) * 1u) == 0));
-                rom_osRecvMesg(0x801461D0u, 0, 1);
-                text_font_set(13);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                options_title_box_place();
-                temp_s4_3 = (s16)(text_line_height() * 2 + 10);
-                rom_osRecvMesg(0x801461D0u, 0, 1);
-                text_font_set(11);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                ui_box_create(40, temp_s4_3 - 4, 280, text_line_height() * LD(options_menu.visible_rows) + temp_s4_3 + 4, 176, 0, 0, 0);
-                var_v0 = NewMultiBlit(0, 0, 0x80116D70u, 1);
-            }
-        ST(options_menu.blit, (s32)var_v0);
-        (s32)pp_call_i(0x800B6138u, "i", "controller_and_player_input_clear", 1, pp_ai(0));
-        ST(options_menu.built, 1);
+    u32 text_lock = nat_map_n64(&arr_801461C0[4]);
+    s32 sp9C;
+    s32 i;
+    s32 var_v0;
+    s32 temp_s4;
+    s32 temp_s4_2;
+    s16 temp_s4_3;
+    f32 temp_f20;
+    f32 temp_f22;
+
+    options_80117428.synced = 1;
+    rom_osRecvMesg(text_lock, 0, 1);
+    text_font_set(13);
+    rom_osSendMesg(text_lock, 0, 0);
+    temp_s4 = 210 - text_line_height() * 2;
+    rom_osRecvMesg(text_lock, 0, 1);
+    text_font_set(11);
+    rom_osSendMesg(text_lock, 0, 0);
+    temp_s4_2 = temp_s4 - text_line_height();
+    options_menu_80149B84.row_count = 0;
+    for (i = 0; i < 14; i++) {
+        if (options_menu_rows[i].enabled != 0)
+            options_menu_80149B84.row_count = (s16)(options_menu_80149B84.row_count + 1);
     }
+    if (options_menu_80149B84.row_count < pp_div_s32(temp_s4_2, (s32)pp_call_i(0x800B3F50u, "i", "text_line_height", 1, pp_ai(0))))
+        options_menu_80149B84.visible_rows = options_menu_80149B84.row_count;
+    else
+        options_menu_80149B84.visible_rows = (s16)pp_div_s32(temp_s4_2, text_line_height());
+    cursor_116D9C = 0;
+    if (options_menu_rows[0].enabled == 0) {
+        do {
+            cursor_116D9C = (s16)(cursor_116D9C + 1);
+            if (cursor_116D9C >= 14)
+                cursor_116D9C = 0;
+        } while (options_menu_rows[cursor_116D9C].enabled == 0);
+    }
+    options_menu_80149B84.scroll = cursor_116D9C;
+    unk_80116DA0 = 0;
+    if ((s32)gstate & 2080636926) {
+        (s32)pp_call_i(0x800B8374u, "ii", "view_frame_quads_create", 2, pp_ai(nat_map_n64(&options_menu_rows[0])), pp_ai(0));
+        sp9C = unk_80116DAC;
+        for (i = 0; i < 32; i++) {
+            arr_8011650C_t *row = &arr_8011650C[i];
+            if (row->handle == -1) {
+                s32 kind;
+                s32 name;
+                s32 node;
+                s32 flags;
+
+                rom_memcpy(nat_map_n64(row->mat), 0x8011418Cu, 36);
+                kind = row->kind;
+                name = res_record_find_by_name(NAT_AT(arr_801164E8, kind), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+                flags = (kind == 0 || kind == 1 || kind == 2) ? 270336 : 0;
+                node = scene_node_create(name, nat_map_n64(row->mat), -1, flags);
+                row->handle = node;
+                NAT_AT(models, node).v3C = (u32)sp9C;
+            }
+        }
+        scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, MBOX_FindTexture_Err(0x8012102Cu, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, MBOX_FindTexture_Err(0x80121034u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        rom_memcpy(nat_map_n64(arr_8011650C[29].mat), 0x8011418Cu, 36);
+        temp_f20 = unk_80124238;
+        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[29].mat));
+        temp_f22 = unk_8012423C;
+        arr_8011650C[29].pos[1] = temp_f22;
+        arr_8011650C[29].pos[2] = 1.0e2f;
+        arr_8011650C[29].pos[0] = unk_80124240;
+        (s32)pp_call_i(0x8008B32Cu, "iii", "mat3_scale", 3, pp_ai(nat_map_n64(arr_8011650C[29].mat)), pp_ai(nat_map_n64(arr_8011650C[29].mat)), pp_ai(1056964608));
+        rom_memcpy(nat_map_n64(arr_8011650C[30].mat), 0x8011418Cu, 36);
+        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[30].mat));
+        arr_8011650C[30].pos[1] = temp_f22;
+        arr_8011650C[30].pos[2] = 1.0e2f;
+        arr_8011650C[30].pos[0] = unk_80124244;
+        scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, MBOX_FindTexture_Err(0x80121038u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        rom_memcpy(nat_map_n64(arr_8011650C[31].mat), 0x8011418Cu, 36);
+        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[31].mat));
+        arr_8011650C[31].pos[1] = 115.0f;
+        arr_8011650C[31].pos[0] = 0.0f;
+        arr_8011650C[31].pos[2] = 2.0e2f;
+        options_menu.list_mode = 1;
+        options_menu.snap = 1;
+        view_records_reset_all();
+        var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[14]), 1);
+    } else {
+        options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
+        rom_osRecvMesg(text_lock, 0, 1);
+        text_font_set(13);
+        rom_osSendMesg(text_lock, 0, 0);
+        options_title_box_place();
+        temp_s4_3 = (s16)(text_line_height() * 2 + 10);
+        rom_osRecvMesg(text_lock, 0, 1);
+        text_font_set(11);
+        rom_osSendMesg(text_lock, 0, 0);
+        ui_box_create(40, temp_s4_3 - 4, 280, text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
+        var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1);
+    }
+    options_menu.blit = var_v0;
+    (s32)pp_call_i(0x800B6138u, "i", "controller_and_player_input_clear", 1, pp_ai(0));
+    options_menu.built = 1;
 }
 
 PPRet pp_thunk_options_menu_setup(const PPArg *a)

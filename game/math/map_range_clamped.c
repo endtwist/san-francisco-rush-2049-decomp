@@ -10,6 +10,7 @@
  * ROM: 0x800F92C8 (208 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
 f32 map_range_clamped(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2);
 

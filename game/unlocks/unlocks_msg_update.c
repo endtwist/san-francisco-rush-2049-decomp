@@ -9,57 +9,41 @@
  * ROM: 0x800F2718 (368 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_unlocks_msg_update(void);
 
 void pp_unlocks_msg_update(void)
 {
-    {
-        s32 i;
-        s32 done;
-        done = 1;
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                if (LD(new_flag, i, flag) == 1)
-                    {
-                        if ((pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/) & 3) || (s32)pp_call_i(0x800015BCu, "i", "viDeadlinePassed", 1, pp_ai((u32)pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/))))
-                            {
-                                menu_input_sound_play(pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/));
-                                ST(new_flag, i, flag, 0);
-                            }
-                    }
-                else
-                    if (pp_ld_u32(0x80149418u + (u32)i * 4u) != 0)
-                        {
-                            ui_box_release(pp_ld_u32(0x80149418u + (u32)i * 4u));
-                            pp_st_u32(0x80149418u + (u32)i * 4u, 0);
-                        }
+    s32 i;
+    s32 done = 1;
+
+    for (i = 0; i < num_humans; i++) {
+        if (NAT_AT(new_flag, i).flag == 1) {
+            u32 edge = NAT_AT(players, i).edge;
+            if ((edge & 3) || (s32)pp_call_i(0x800015BCu, "i", "viDeadlinePassed", 1, pp_ai(edge))) {
+                menu_input_sound_play(NAT_AT(players, i).edge);
+                NAT_AT(new_flag, i).flag = 0;
             }
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                if (LD(new_flag, i, flag) == 1)
-                    {
-                        done = 0;
-                    }
-            }
-        if (done == 1)
-            {
-                if (LD(g_results.circuit_code_ready))
-                    {
-                        results_screen_mode_set(2);
-                    }
-                else
-                    if (LD(g_game_mode) == 0 || LD(g_game_mode) == 3 || LD(g_game_mode) == 2)
-                        {
-                            results_screen_mode_set(3);
-                        }
-                    else
-                        {
-                            results_screen_mode_set(0);
-                        }
-            }
+        } else if (NAT_AT(results_boxes, i).handle != 0) {
+            ui_box_release(NAT_AT(results_boxes, i).handle);
+            NAT_AT(results_boxes, i).handle = 0;
+        }
+    }
+    for (i = 0; i < num_humans; i++) {
+        if (NAT_AT(new_flag, i).flag == 1)
+            done = 0;
+    }
+    if (done == 1) {
+        if (results_80143CE8.circuit_code_ready)
+            results_screen_mode_set(2);
+        else if (game_mode == 0 || game_mode == 3 || game_mode == 2)
+            results_screen_mode_set(3);
+        else
+            results_screen_mode_set(0);
     }
 }
 
