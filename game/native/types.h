@@ -2753,7 +2753,7 @@ typedef struct unk_80153808_t unk_80153808_t;
 typedef struct unk_80153BC0_t unk_80153BC0_t;
 typedef struct unk_80153F10_t unk_80153F10_t;
 typedef struct unk_80153F60_t unk_80153F60_t;
-typedef struct unk_80154188_t unk_80154188_t;
+typedef struct unk_8015418D_t unk_8015418D_t;
 typedef struct unk_80154455_t unk_80154455_t;
 typedef struct unk_801546B8_t unk_801546B8_t;
 typedef struct unk_80154848_t unk_80154848_t;
@@ -5797,7 +5797,7 @@ enum {
     NAT_SID_unk_80153BC0_t = 2738,
     NAT_SID_unk_80153F10_t = 2739,
     NAT_SID_unk_80153F60_t = 2740,
-    NAT_SID_unk_80154188_t = 2741,
+    NAT_SID_unk_8015418D_t = 2741,
     NAT_SID_unk_80154455_t = 2742,
     NAT_SID_unk_801546B8_t = 2743,
     NAT_SID_unk_80154848_t = 2744,
@@ -30877,22 +30877,21 @@ struct unk_80153F60_t {
     u8 unk_0;  /* N64 +0x0 */
 };
 
-/* unk_80154188_t: 140 bytes native, 587 bytes N64 */
-struct unk_80154188_t {
-    union { u32 unk_0; f32 unk_0_f32; };  /* N64 +0x0 */
-    union { s8 unk_5; u8 unk_5_u8; };  /* N64 +0x5 */
-    u8 unk_6;  /* N64 +0x6 */
-    u8 unk_7;  /* N64 +0x7 */
-    f32 unk_8;  /* N64 +0x8 */
-    f32 unk_24[12];  /* N64 +0x24 */
-    f32 unk_58[12];  /* N64 +0x58 */
-    s16 unk_88[6];  /* N64 +0x88 */
-    s32 unk_1CC;  /* N64 +0x1CC */
-    s32 unk_1D8;  /* N64 +0x1D8 */
-    u32 unk_214;  /* N64 +0x214 */
-    s8 unk_240;  /* N64 +0x240 */
-    u16 unk_248;  /* N64 +0x248 */
-    u8 unk_24A;  /* N64 +0x24A */
+/* unk_8015418D_t: 136 bytes native, 582 bytes N64 */
+struct unk_8015418D_t {
+    union { s8 unk_0; u8 unk_0_u8; };  /* N64 +0x0 */
+    u8 unk_1;  /* N64 +0x1 */
+    u8 unk_2;  /* N64 +0x2 */
+    f32 unk_3;  /* N64 +0x3 */
+    f32 unk_1F[12];  /* N64 +0x1F */
+    f32 unk_53[12];  /* N64 +0x53 */
+    s16 unk_83[6];  /* N64 +0x83 */
+    s32 unk_1C7;  /* N64 +0x1C7 */
+    s32 unk_1D3;  /* N64 +0x1D3 */
+    u32 unk_20F;  /* N64 +0x20F */
+    s8 unk_23B;  /* N64 +0x23B */
+    u16 unk_243;  /* N64 +0x243 */
+    u8 unk_245;  /* N64 +0x245 */
 };
 
 /* unk_80154455_t: 194 bytes native, 451 bytes N64 */
@@ -225204,7 +225203,8 @@ extern calib_80149AF9_t calib_80149AF9;
 extern latch_t latch[4];
 extern prev_t prev[4];
 extern u8 unk_80149B4C[4];
-extern stickb_t stickb[5];
+extern stickb_t stickb[4];
+extern s16 split_quad_top_right_left;
 extern or_enable_t or_enable[4];
 extern stick_dpad_t stick_dpad[4];
 extern u32 scene_boxes;
@@ -225505,7 +225505,8 @@ extern s16 local_player_count;
 extern PromptBox prompt_boxes[8];
 extern ai_base_t ai_base[6];
 extern s16 unk_80154182;
-extern unk_80154188_t unk_80154188;
+extern f32 unk_80154188_f32;
+extern unk_8015418D_t unk_8015418D;
 extern race_hud_t race_hud;
 extern s32 players_hud_blit;
 extern coin_icons_t coin_icons;

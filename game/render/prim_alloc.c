@@ -10,44 +10,46 @@
  * ROM: 0x800A78BC (252 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "poly_native.h"
+#include "thunk_words.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef prim_alloc   /* rom_calls.h names the registry call; this file defines the function */
 
-u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed);
+s32 prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed);
 
-u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed)
+/* Takes the first free record of the pool (a record with a vertex count of 0 below the pool's count, else the one at the count), grows the pool
+ * count and its high-water mark, stores the flags (and the texture parameter when `indexed`), and has poly_record_set fill it in. Returns the
+ * record's index, or -1 when all 200 are in use. `vertices` (positions) and `color` are addresses handed on to poly_record_set. */
+s32 prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed)
 {
-    {
-        s32 i;
-        u32 record;
-        for (i = 0; i < LD(prim_pool.count); i++)
-            {
-                if (!pp_ld_s16(0x8015B268u + (u32)i * 88u + 0 /*Record88.active*/))
-                    break;
-            }
-        if (i >= 200)
-            return 0;
-        record = 0x8015B268u + (u32)i * 88u;
-        if (i >= LD(prim_pool.count))
-            ST(prim_pool.count, i + 1);
-        if (pp_ld_s32(0x8014269Cu) < LD(prim_pool.count))
-            pp_st_s32(0x8014269Cu, LD(prim_pool.count));
-        pp_st_u16(record + 2 /*Record88.flags*/, flags);
-        if (indexed)
-            {
-                pp_st_u16(record + 2 /*Record88.flags*/, (u16)(pp_ld_u16(record + 2 /*Record88.flags*/) | 1024));
-                STR(hud_options_x, record, parameter, parameter);
-            }
-        poly_record_set(record, active, vertices, parameter, color, 0, indexed);
-        return record;
+    s32 i;
+
+    for (i = 0; i < prim_pool.count; i++) {
+        if (POLY_RECORD(i).count == 0)
+            break;
     }
+    if (i >= 200)
+        return -1;
+    if (i >= prim_pool.count)
+        prim_pool.count = i + 1;
+    if (unk_8014269C < prim_pool.count)
+        unk_8014269C = prim_pool.count;
+    POLY_RECORD(i).flags = flags;
+    if (indexed) {
+        POLY_RECORD(i).flags |= 1024;
+        POLY_RECORD(i).parameter = parameter;
+    }
+    poly_record_set(nat_map_n64(&POLY_RECORD(i)), active, vertices, parameter, color, 0, indexed);
+    return i;
 }
 
 PPRet pp_thunk_prim_alloc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_prim_alloc((s32)a[0].v.i, a[1].v.i, (u16)a[2].v.i, a[3].v.i, (u16)a[4].v.i, (s32)a[5].v.i);
+    s32 record = prim_alloc((s32)a[0].v.i, a[1].v.i, (u16)a[2].v.i, a[3].v.i, (u16)a[4].v.i, (s32)a[5].v.i);
+
+    r.i = record < 0 ? 0 : nat_map_n64(&POLY_RECORD(record));
     return r;
 }
 const PPPortInfo pp_info_prim_alloc = { "prim_alloc", 0x800A78BCu, "iiiiii", 'i', 32, pp_thunk_prim_alloc, 'g' };

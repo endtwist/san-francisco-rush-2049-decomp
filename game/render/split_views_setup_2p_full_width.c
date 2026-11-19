@@ -13,109 +13,118 @@
  * ROM: 0x800A6404 (2016 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef split_views_setup_2p_full_width   /* rom_calls.h names the registry call; this file defines the function */
 
-s32 pp_split_views_setup_2p_full_width(s32 count);
+s32 split_views_setup_2p_full_width(s32 count);
 
-/* split_views_setup_2p_full_width @ 0x800A6404 */
-s32 pp_split_views_setup_2p_full_width(s32 count)
+/* The view records of the table at 0x8011EA30 (16 bytes each, seven of them) are written by view_setup, which is not converted yet: it takes the
+ * record's address. They have no native members, so the address is the table base plus 16 per view. */
+static u32 view_record(s32 view)
 {
-    {
-        s32 width;
-        s32 height;
-        if (count > 0)
-            {
-                pp_st_s8(0x80146204u, (s8)count);
-                if (count == 1)
-                    {
-                        width = LD(g_video.width);
-                        height = LD(g_video.height);
-                        view_setup(0, 0x8011EA30u, 0x80149870u, LD(game_car, 6, nav_seg_len), 0.0f, (f32)width, (f32)height, (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2));
-                        ST(split_view_bounds.full.left, 0);
-                        ST(split_view_bounds.full.top, 0);
-                        ST(arr_8017A510, 0, first, 0x8011EA30u);
-                        pp_st_u32(0x8017A510u + 0 * 72u + 4 /*Descriptor72.bounds*/, 0x80149870u);
-                        ST(split_view_bounds.full.right, (s16)pp_ld_u16(0x8002AFC0u + 0 /*Dimension32.half*/ + 1 * 2u));
-                        ST(split_view_bounds.full.bottom, (s16)pp_ld_u16(0x8002AFC4u + 0 /*Dimension32.half*/ + 1 * 2u));
-                        pp_st_s8(0x8017A63Cu, 0);
-                    }
-                else
-                    if (count == 2)
-                        {
-                            width = LD(g_video.width);
-                            height = LD(g_video.height);
-                            view_setup(0, 0x8011EA40u, 0x80149B00u, (LD(game_car, 6, nav_seg_len) * 127.0f) / 9.0e1f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 4));
-                            height = LD(g_video.height);
-                            width = LD(g_video.width);
-                            ST(split_view_bounds.two_player_top.bottom, (s16)(pp_div_s32(height, 2) - 1));
-                            ST(split_view_bounds.two_player_top.right, (s16)width);
-                            ST(split_view_bounds.two_player_top.left, 0);
-                            ST(split_view_bounds.two_player_top.top, 0);
-                            ST(arr_8017A510, 0, first, 0x8011EA40u);
-                            pp_st_u32(0x8017A510u + 0 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B00u);
-                            view_setup(1, 0x8011EA50u, 0x80149B20u, (LD(game_car, 6, nav_seg_len) * 127.0f) / 9.0e1f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height * 3, 4));
-                            height = LD(g_video.height);
-                            ST(split_view_bounds.two_player_bottom.top, (s16)(pp_div_s32(height, 2) + 1));
-                            ST(split_view_bounds.two_player_bottom.left, 0);
-                            ST(arr_8017A510, 1, first, 0x8011EA50u);
-                            pp_st_u32(0x8017A510u + 1 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B20u);
-                            ST(split_view_bounds.two_player_bottom.bottom, (s16)height);
-                            ST(split_view_bounds.two_player_bottom.right, (s16)pp_ld_u16(0x8002AFC0u + 0 /*Dimension32.half*/ + 1 * 2u));
-                            pp_st_s8(0x8017A63Cu, 1);
-                        }
-                    else
-                        if (count == 3 || count == 4)
-                            {
-                                width = LD(g_video.width);
-                                height = LD(g_video.height);
-                                view_setup(0, 0x8011EA60u, 0x80149B40u, LD(game_car, 6, nav_seg_len) * pp_ld_f32(0x80123BDCu), 0.0f, (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2), (f32)(pp_div_s32(width, 4) + 1), (f32)(pp_div_s32(height, 4) + 1));
-                                width = LD(g_video.width);
-                                height = LD(g_video.height);
-                                ST(split_view_bounds.quad_top_left.bottom, (s16)(pp_div_s32(height, 2) - 1));
-                                ST(split_view_bounds.quad_top_left.right, (s16)(pp_div_s32(width, 2) - 1));
-                                ST(split_view_bounds.quad_top_left.left, 0);
-                                ST(split_view_bounds.quad_top_left.top, 0);
-                                ST(arr_8017A510, 0, first, 0x8011EA60u);
-                                pp_st_u32(0x8017A510u + 0 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B40u);
-                                view_setup(1, 0x8011EA70u, 0x80149B58u, LD(game_car, 6, nav_seg_len) * pp_ld_f32(0x80123BE0u), 0.0f, (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height, 4) + 1));
-                                width = LD(g_video.width);
-                                height = LD(g_video.height);
-                                ST(split_view_bounds.quad_top_right.bottom, (s16)(pp_div_s32(height, 2) - 1));
-                                ST(split_view_bounds.quad_top_right.right, (s16)width);
-                                pp_st_s16(0x80149B58u + 0 /*Rectangle8.left*/, (s16)(pp_div_s32(width, 2) + 1));
-                                ST(split_view_bounds.quad_top_right.top, 0);
-                                ST(arr_8017A510, 1, first, 0x8011EA70u);
-                                pp_st_u32(0x8017A510u + 1 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B58u);
-                                view_setup(2, 0x8011EA80u, 0x80149B68u, LD(game_car, 6, nav_seg_len) * pp_ld_f32(0x80123BE4u), 0.0f, (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width, 4) + 1), (f32)(pp_div_s32(height * 3, 4) + 2));
-                                height = LD(g_video.height);
-                                width = LD(g_video.width);
-                                ST(split_view_bounds.quad_bottom_left.bottom, (s16)height);
-                                ST(split_view_bounds.quad_bottom_left.right, (s16)(pp_div_s32(width, 2) - 1));
-                                ST(split_view_bounds.quad_bottom_left.top, (s16)(pp_div_s32(height, 2) + 1));
-                                ST(split_view_bounds.quad_bottom_left.left, 0);
-                                ST(arr_8017A510, 2, first, 0x8011EA80u);
-                                pp_st_u32(0x8017A510u + 2 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B68u);
-                                view_setup(3, 0x8011EA90u, 0x80149B78u, LD(game_car, 6, nav_seg_len) * pp_ld_f32(0x80123BE8u), 0.0f, (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height * 3, 4) + 2));
-                                width = LD(g_video.width);
-                                height = LD(g_video.height);
-                                ST(split_view_bounds.quad_bottom_right.top, (s16)(pp_div_s32(height, 2) + 1));
-                                ST(split_view_bounds.quad_bottom_right.left, (s16)(pp_div_s32(width, 2) + 1));
-                                ST(arr_8017A510, 3, first, 0x8011EA90u);
-                                pp_st_u32(0x8017A510u + 3 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B78u);
-                                ST(split_view_bounds.quad_bottom_right.right, (s16)width);
-                                ST(split_view_bounds.quad_bottom_right.bottom, (s16)height);
-                                pp_st_s8(0x8017A63Cu, 2);
-                            }
-            }
-        return pp_ld_s8(0x8017A63Cu);
+    return 0x8011EA30u + 16u * (u32)nat_index(view, 7, __LINE__);
+}
+
+/* the ROM reads car 6's nav_seg_len for the field of view, one record past the last car: the float at 0x80154188 */
+#define SCALE (unk_80154188_f32)
+
+/* the clip rectangle's address, as view_setup takes it: that of its first member (left) */
+#define RECT(member) nat_map_n64(&split_view_bounds.member)
+
+/* Registers view `slot` in the view table: the view record and its clip rectangle (addresses, as the table's two words hold them). */
+static void view_table_set(s32 slot, u32 record, u32 bounds)
+{
+    NAT_AT(arr_8017A510, slot).first = record;
+    NAT_AT(arr_8017A510, slot).bounds = bounds;
+}
+
+/* Builds the views of the split screen for `count` players (1: the whole screen; 2: top and bottom halves, field of view scale 127/90; 3 or 4:
+ * four quarters) through view_setup, sets each clip rectangle and the view table, and records the layout: 0 one view, 1 two, 2 four. Returns the
+ * stored layout (unchanged when count <= 0). */
+s32 split_views_setup_2p_full_width(s32 count)
+{
+    s32 width;
+    s32 height;
+
+    if (count > 0) {
+        nviews = (u8)count;
+        if (count == 1) {
+            width = video.width;
+            height = video.height;
+            view_setup(0, view_record(0), RECT(full_left), SCALE, 0.0f, (f32)width, (f32)height, (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2));
+            split_view_bounds.full_left = 0;
+            split_view_bounds.full_top = 0;
+            view_table_set(0, view_record(0), RECT(full_left));
+            split_view_bounds.full_right = (s16)video.width;
+            split_view_bounds.full_bottom = (s16)video.height;
+            split_layout = 0;
+        } else if (count == 2) {
+            width = video.width;
+            height = video.height;
+            view_setup(0, view_record(1), RECT(two_player_top_left), (SCALE * 127.0f) / 9.0e1f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 4));
+            height = video.height;
+            width = video.width;
+            split_view_bounds.two_player_top_bottom = (s16)(pp_div_s32(height, 2) - 1);
+            split_view_bounds.two_player_top_right = (s16)width;
+            split_view_bounds.two_player_top_left = 0;
+            split_view_bounds.two_player_top_top = 0;
+            view_table_set(0, view_record(1), RECT(two_player_top_left));
+            view_setup(1, view_record(2), RECT(two_player_bottom_left), (SCALE * 127.0f) / 9.0e1f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height * 3, 4));
+            height = video.height;
+            split_view_bounds.two_player_bottom_top = (s16)(pp_div_s32(height, 2) + 1);
+            split_view_bounds.two_player_bottom_left = 0;
+            view_table_set(1, view_record(2), RECT(two_player_bottom_left));
+            split_view_bounds.two_player_bottom_bottom = (s16)height;
+            split_view_bounds.two_player_bottom_right = (s16)video.width;
+            split_layout = 1;
+        } else if (count == 3 || count == 4) {
+            width = video.width;
+            height = video.height;
+            view_setup(0, view_record(3), RECT(quad_top_left_left), SCALE * unk_80123BDC, 0.0f, (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2), (f32)(pp_div_s32(width, 4) + 1), (f32)(pp_div_s32(height, 4) + 1));
+            width = video.width;
+            height = video.height;
+            split_view_bounds.quad_top_left_bottom = (s16)(pp_div_s32(height, 2) - 1);
+            split_view_bounds.quad_top_left_right = (s16)(pp_div_s32(width, 2) - 1);
+            split_view_bounds.quad_top_left_left = 0;
+            split_view_bounds.quad_top_left_top = 0;
+            view_table_set(0, view_record(3), RECT(quad_top_left_left));
+            view_setup(1, view_record(4), nat_map_n64(&split_quad_top_right_left), SCALE * unk_80123BE0, 0.0f, (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height, 4) + 1));
+            width = video.width;
+            height = video.height;
+            split_view_bounds.quad_top_right_bottom = (s16)(pp_div_s32(height, 2) - 1);
+            split_view_bounds.quad_top_right_right = (s16)width;
+            split_quad_top_right_left = (s16)(pp_div_s32(width, 2) + 1);
+            split_view_bounds.quad_top_right_top = 0;
+            view_table_set(1, view_record(4), nat_map_n64(&split_quad_top_right_left));
+            view_setup(2, view_record(5), RECT(quad_bottom_left_left), SCALE * unk_80123BE4, 0.0f, (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width, 4) + 1), (f32)(pp_div_s32(height * 3, 4) + 2));
+            height = video.height;
+            width = video.width;
+            split_view_bounds.quad_bottom_left_bottom = (s16)height;
+            split_view_bounds.quad_bottom_left_right = (s16)(pp_div_s32(width, 2) - 1);
+            split_view_bounds.quad_bottom_left_top = (s16)(pp_div_s32(height, 2) + 1);
+            split_view_bounds.quad_bottom_left_left = 0;
+            view_table_set(2, view_record(5), RECT(quad_bottom_left_left));
+            view_setup(3, view_record(6), RECT(quad_bottom_right_left), SCALE * unk_80123BE8, 0.0f, (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height * 3, 4) + 2));
+            width = video.width;
+            height = video.height;
+            split_view_bounds.quad_bottom_right_top = (s16)(pp_div_s32(height, 2) + 1);
+            split_view_bounds.quad_bottom_right_left = (s16)(pp_div_s32(width, 2) + 1);
+            view_table_set(3, view_record(6), RECT(quad_bottom_right_left));
+            split_view_bounds.quad_bottom_right_right = (s16)width;
+            split_view_bounds.quad_bottom_right_bottom = (s16)height;
+            split_layout = 2;
+        }
     }
+    return split_layout;
 }
 
 PPRet pp_thunk_split_views_setup_2p_full_width(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_split_views_setup_2p_full_width((s32)a[0].v.i);
+    r.i = (u32)split_views_setup_2p_full_width((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_split_views_setup_2p_full_width = { "split_views_setup_2p_full_width", 0x800A6404u, "i", 'i', 32, pp_thunk_split_views_setup_2p_full_width, 'g' };

@@ -211,3 +211,7 @@ ptrfield arr_8013FEE0_t 20 LightObject
 count arr_80157248 1024
 # car_light_tex_select: a car whose light entry has no object (data == 0) still gets the eight u16 stored, at address 0 + 320 (the ROM does not test it)
 global unk_80000140 0x80000140 u16 8
+# split_views_setup_2p_full_width: the left edge of the top-right quarter view's clip rectangle (0x80149B58), which the state map files under the stick bytes
+array split_quad_top_right_left 0x80149B58 s16 1
+# split_views_setup_2p_full_width: the float at 0x80154188 (the ROM reads it as nav_seg_len of car 6, one record past the six cars), the field-of-view base
+array unk_80154188_f32 0x80154188 f32 1

@@ -4649,7 +4649,8 @@ root	calib_80149AF9		0x80149AF9	0	7	1	7	be	struct	calib_80149AF9_t
 root	latch		0x80149B10	0	4	4	4	be	struct	latch_t			
 root	prev		0x80149B30	0	4	4	4	be	struct	prev_t			
 root	unk_80149B4C		0x80149B4C	0	1	4	1	be	u8				6434152
-root	stickb		0x80149B50	0	2	5	2	be	struct	stickb_t			
+root	stickb		0x80149B50	0	2	4	2	be	struct	stickb_t			
+root	split_quad_top_right_left		0x80149B58	0	2	1	2	be	s16				1000000
 root	or_enable		0x80149B64	0	1	4	1	be	struct	or_enable_t			
 root	stick_dpad		0x80149B74	0	1	4	1	be	struct	stick_dpad_t			
 root	scene_boxes		0x80149B80	0	4	1	4	be	u32				8
@@ -4950,7 +4951,8 @@ root	local_player_count		0x80153FD2	0	2	1	2	be	s16				9
 root	prompt_boxes		0x80153FD8	0	44	8	44	be	struct	PromptBox			
 root	ai_base		0x80154138	0	12	6	12	be	struct	ai_base_t			
 root	unk_80154182		0x80154182	0	2	1	2	be	s16				8
-root	unk_80154188		0x80154188	0	587	1	587	be	struct	unk_80154188_t			
+root	unk_80154188_f32		0x80154188	0	4	1	4	be	f32				1000000
+root	unk_8015418D		0x8015418D	0	582	1	582	be	struct	unk_8015418D_t			
 root	race_hud		0x80154198	0	12	1	12	be	struct	race_hud_t			
 root	players_hud_blit		0x801541A4	0	4	1	4	be	s32				14
 root	coin_icons		0x801541DC	0	2	1	2	be	struct	coin_icons_t			
@@ -29392,20 +29394,19 @@ member	unk_80153BC0_t	unk_2BC	0x2BC	280	4	1	4	be	u32			access trace	66058
 member	unk_80153F10_t	unk_0	0x0	0	1	1	1	be	s8			access trace	87662
 member	unk_80153F10_t	unk_4	0x4	2	2	1	2	be	u16		unk_4_s16:s16	access trace	483856
 member	unk_80153F60_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1260
-member	unk_80154188_t	unk_0	0x0	0	4	1	4	be	u32		unk_0_f32:f32	access trace	578
-member	unk_80154188_t	unk_5	0x5	4	1	1	1	be	s8		unk_5_u8:u8	access trace	87
-member	unk_80154188_t	unk_6	0x6	5	1	1	1	be	u8			access trace	13
-member	unk_80154188_t	unk_7	0x7	6	1	1	1	be	u8			access trace	13
-member	unk_80154188_t	unk_8	0x8	8	4	1	4	be	f32			access trace	92026
-member	unk_80154188_t	unk_24	0x24	12	4	12	4	be	f32			access trace	1899990
-member	unk_80154188_t	unk_58	0x58	60	4	12	4	be	f32			access trace	1899990
-member	unk_80154188_t	unk_88	0x88	108	2	6	52	be	s16			access trace	114
-member	unk_80154188_t	unk_1CC	0x1CC	120	4	1	4	be	s32			access trace	217
-member	unk_80154188_t	unk_1D8	0x1D8	124	4	1	4	be	s32			access trace	12
-member	unk_80154188_t	unk_214	0x214	128	4	1	4	be	u32			access trace	280608
-member	unk_80154188_t	unk_240	0x240	132	1	1	1	be	s8			access trace	91053
-member	unk_80154188_t	unk_248	0x248	134	2	1	2	be	u16			access trace	1
-member	unk_80154188_t	unk_24A	0x24A	136	1	1	1	be	u8			access trace	1
+member	unk_8015418D_t	unk_0	0x0	0	1	1	1	be	s8		unk_0_u8:u8	access trace	87
+member	unk_8015418D_t	unk_1	0x1	1	1	1	1	be	u8			access trace	13
+member	unk_8015418D_t	unk_2	0x2	2	1	1	1	be	u8			access trace	13
+member	unk_8015418D_t	unk_3	0x3	4	4	1	4	be	f32			access trace	92026
+member	unk_8015418D_t	unk_1F	0x1F	8	4	12	4	be	f32			access trace	1899990
+member	unk_8015418D_t	unk_53	0x53	56	4	12	4	be	f32			access trace	1899990
+member	unk_8015418D_t	unk_83	0x83	104	2	6	52	be	s16			access trace	114
+member	unk_8015418D_t	unk_1C7	0x1C7	116	4	1	4	be	s32			access trace	217
+member	unk_8015418D_t	unk_1D3	0x1D3	120	4	1	4	be	s32			access trace	12
+member	unk_8015418D_t	unk_20F	0x20F	124	4	1	4	be	u32			access trace	280608
+member	unk_8015418D_t	unk_23B	0x23B	128	1	1	1	be	s8			access trace	91053
+member	unk_8015418D_t	unk_243	0x243	130	2	1	2	be	u16			access trace	1
+member	unk_8015418D_t	unk_245	0x245	132	1	1	1	be	u8			access trace	1
 member	unk_80154455_t	unk_0	0x0	0	1	7	1	be	u8			access trace	28
 member	unk_80154455_t	unk_18	0x18	7	1	7	1	be	u8			access trace	28
 member	unk_80154455_t	unk_4C	0x4C	14	1	7	1	be	u8			access trace	28
