@@ -254,7 +254,13 @@ root seq_nodes 0x800426B0 SequenceNode 256
 ptrfield seq_80043EB0_t 0 SequenceNode
 struct SequenceContext 4088
   identifier     0      u32
-  bank_b                   136   u32
+#   (r2-U3) the program banks and the program maps of the context (seq_program_map_build, seq_program_change): bank_a / bank_b point at 8-byte
+#   program entries in song data (resource memory: a window under diffcheck, the loader's pointer at the switch), map_a / map_b map a program number to
+#   an entry index (255 = none), programs holds the entry word selected per channel
+  bank_a                   4     ptr
+  map_a                    8     u8[128]
+  bank_b                   136   ptr
+  map_b                    140   u8[128]
   enabled                  272   u32
   second114                276   u32
   fraction118  280      u32
@@ -275,7 +281,7 @@ struct SequenceContext 4088
   highF74      3956     u32
   note_head    3960     ptr SequenceNode
   note_tail    3964     ptr SequenceNode
-  programs_vj_programs     3968  u32
+  programs                 3968  u32[16]
   activeFC0    4032     u8
   inactiveFC1  4033     u8
   speed        4034     u16
@@ -565,6 +571,10 @@ root car_part_slots 0x80139320 CarPartSlot 52
 # ---- lane r1-B3, second part
 #   the priority of a sound node (heap_800992AC_5440, +28): the comparator of the priority tree reads it, the record table names no field there
 field heap_800992AC_5440 0x1C s32 priority
+#   (r2-U3) the voice slot record (heap_800A4CB8_384, 24 bytes a voice, snd_voices.table): the bytes in front of the handle that voice_request_post
+#   reads and clears (names are proposals: in_use = +0, hold = +1: a request for a held voice is dropped instead of queued)
+field heap_800A4CB8_384 0x0 u8 in_use
+field heap_800A4CB8_384 0x1 s8 hold
 #   moving collision (movcoll_restore_tag): the item table is 32-byte records behind the pointer word at 0x801525EC (count: the s16 at
 #   0x8015267C); each item holds the id, the index of its poly (24-byte records of g_polys) and of its vertex (8-byte records of g_verts)
 #   and the 18 and 8 bytes of poly and vertex data it restores

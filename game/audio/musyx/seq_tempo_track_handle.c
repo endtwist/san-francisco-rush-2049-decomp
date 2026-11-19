@@ -32,6 +32,8 @@ void pp_seq_tempo_track_handle(void)
 PPRet pp_thunk_seq_tempo_track_handle(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    if (seq.current_context != NULL && seq.current_context->currentF6C != NULL)
+        mxr_fix(&seq.current_context->currentF6C);   /* the pair list is song data: a window of the image */
     pp_seq_tempo_track_handle();
     return r;
 }

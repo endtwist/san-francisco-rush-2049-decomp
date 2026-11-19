@@ -10,36 +10,43 @@
  * ROM: 0x80017720 (204 bytes)
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "musyx_native.h"
 
-void pp_seq_program_change(u32 context, u8 program, u8 channel);
+void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
 
-void pp_seq_program_change(u32 context, u8 program, u8 channel)
+/* The 32-bit word a program entry selects: high halfword, middle byte, low byte of the 8-byte entry (big-endian song data) */
+static u32 program_word(const u8 *bank, u8 program)
 {
-    {
-        if (channel != 9)
-            {
-                program = pp_ld_u8(context + 8 /*Context.primary_map*/ + program * 1u);
-                if (program != 255)
-                    {
-                        pp_st_u32(context + 3968 /*Context.selected*/ + channel * 4u, ((u32)pp_ld_u16(LDR(seq_8, context, primary) + program * 8u + 0 /*ProgramEntry.high*/) << 16) | pp_ld_u8(LDR(seq_8, context, primary) + program * 8u + 3 /*ProgramEntry.low*/) | ((u32)pp_ld_u8(LDR(seq_8, context, primary) + program * 8u + 2 /*ProgramEntry.middle*/) << 8));
-                    }
-            }
-        else
-            {
-                program = pp_ld_u8(context + 140 /*Context.secondary_map*/ + program * 1u);
-                if (program != 255)
-                    {
-                        pp_st_u32(context + 3968 /*Context.selected*/ + channel * 4u, ((u32)pp_ld_u16(pp_ld_u32(context + 136 /*Context.secondary*/) + program * 8u + 0 /*ProgramEntry.high*/) << 16) | pp_ld_u8(pp_ld_u32(context + 136 /*Context.secondary*/) + program * 8u + 3 /*ProgramEntry.low*/) | ((u32)pp_ld_u8(pp_ld_u32(context + 136 /*Context.secondary*/) + program * 8u + 2 /*ProgramEntry.middle*/) << 8));
-                    }
-            }
+    const u8 *entry = bank + program * 8u;
+    return ((u32)mxr_be16(entry) << 16) | entry[3] | ((u32)entry[2] << 8);
+}
+
+/* Selects the program for a channel: channels other than 9 use the primary bank and map, channel 9 (percussion) the secondary ones. */
+void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel)
+{
+    if (channel != 9) {
+        program = context->map_a[program];
+        if (program != 255)
+            NAT_AT(context->programs, channel) = program_word((const u8 *)context->bank_a, program);
+    } else {
+        program = context->map_b[program];
+        if (program != 255)
+            NAT_AT(context->programs, channel) = program_word((const u8 *)context->bank_b, program);
     }
 }
 
 PPRet pp_thunk_seq_program_change(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_program_change(a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i);
+    {
+        SequenceContext *context = (SequenceContext *)nat_map_host(a[0].v.i);
+        mxr_fix(&context->bank_a);
+        mxr_fix(&context->bank_b);
+        pp_seq_program_change(context, (u8)a[1].v.i, (u8)a[2].v.i);
+    }
     return r;
 }
 const PPPortInfo pp_info_seq_program_change = { "seq_program_change", 0x80017720u, "iii", 'v', 32, pp_thunk_seq_program_change, 'g' };

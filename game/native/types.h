@@ -2540,7 +2540,7 @@ typedef struct unk_800381F8_t unk_800381F8_t;
 typedef struct unk_800382B0_t unk_800382B0_t;
 typedef struct unk_80038318_t unk_80038318_t;
 typedef struct unk_800426BC_t unk_800426BC_t;
-typedef struct unk_80043EC0_t unk_80043EC0_t;
+typedef struct unk_80043FF0_t unk_80043FF0_t;
 typedef struct unk_800586D0_t unk_800586D0_t;
 typedef struct unk_80058D50_t unk_80058D50_t;
 typedef struct unk_80058EC8_t unk_80058EC8_t;
@@ -5591,7 +5591,7 @@ enum {
     NAT_SID_unk_800382B0_t = 2525,
     NAT_SID_unk_80038318_t = 2526,
     NAT_SID_unk_800426BC_t = 2527,
-    NAT_SID_unk_80043EC0_t = 2528,
+    NAT_SID_unk_80043FF0_t = 2528,
     NAT_SID_unk_800586D0_t = 2529,
     NAT_SID_unk_80058D50_t = 2530,
     NAT_SID_unk_80058EC8_t = 2531,
@@ -6479,10 +6479,9 @@ struct arr_800426B0_t {
     u32 previous;  /* N64 +0x4 */
 };
 
-/* seq_80043EB0_t: 24 bytes native, 4048 bytes N64 */
+/* seq_80043EB0_t: 16 bytes native, 4048 bytes N64 */
 struct seq_80043EB0_t {
     SequenceNode *note_free_list;  /* N64 +0x0 */
-    u32 primary;  /* N64 +0xC */
     u32 sequence;  /* N64 +0x114 */
     u16 loop_count;  /* N64 +0xFCE */
 };
@@ -21722,8 +21721,10 @@ struct heap_800A4CB8_1536 {
     union { f32 route; u32 route_bits; };  /* N64 +0x1C */
 };
 
-/* heap_800A4CB8_384: 12 bytes native, 384 bytes N64, heap allocation of 384 bytes */
+/* heap_800A4CB8_384: 16 bytes native, 384 bytes N64, heap allocation of 384 bytes */
 struct heap_800A4CB8_384 {
+    u8 in_use;  /* N64 +0x0 */
+    s8 hold;  /* N64 +0x1 */
     s32 handle;  /* N64 +0x8 */
     s32 resource;  /* N64 +0xC */
     u32 fx_handle;  /* N64 +0x10 */
@@ -22274,10 +22275,13 @@ struct SequenceNode {
     u32 identifier;  /* N64 +0x8 */
 };
 
-/* SequenceContext: 1464 bytes native, 4088 bytes N64 */
+/* SequenceContext: 1800 bytes native, 4088 bytes N64 */
 struct SequenceContext {
     u32 identifier;  /* N64 +0x0 */
-    u32 bank_b;  /* N64 +0x88 */
+    void *bank_a;  /* N64 +0x4 */
+    u8 map_a[128];  /* N64 +0x8 */
+    void *bank_b;  /* N64 +0x88 */
+    u8 map_b[128];  /* N64 +0x8C */
     u32 enabled;  /* N64 +0x110 */
     u32 second114;  /* N64 +0x114 */
     u32 fraction118;  /* N64 +0x118 */
@@ -22298,7 +22302,7 @@ struct SequenceContext {
     u32 highF74;  /* N64 +0xF74 */
     SequenceNode *note_head;  /* N64 +0xF78 */
     SequenceNode *note_tail;  /* N64 +0xF7C */
-    u32 programs_vj_programs;  /* N64 +0xF80 */
+    u32 programs[16];  /* N64 +0xF80 */
     u8 activeFC0;  /* N64 +0xFC0 */
     u8 inactiveFC1;  /* N64 +0xFC1 */
     u16 speed;  /* N64 +0xFC2 */
@@ -23640,14 +23644,28 @@ struct unk_800426BC_t {
     s32 unk_278;  /* N64 +0x278 */
 };
 
-/* unk_80043EC0_t: 1080 bytes native, 1312 bytes N64 */
-struct unk_80043EC0_t {
-    u8 unk_0;  /* N64 +0x0 */
-    union { u32 unk_1_; struct { u8 unk_4; u8 unk_3; u8 unk_2; u8 unk_1; }; };  /* N64 +0x1 */
-    u8 unk_5[123];  /* N64 +0x5 */
-    u8 unk_84[7];  /* N64 +0x84 */
-    u8 unk_8C[120];  /* N64 +0x8C */
-    u32 unk_130[65];  /* N64 +0x130 */
+/* unk_80043FF0_t: 820 bytes native, 1008 bytes N64 */
+struct unk_80043FF0_t {
+    u32 unk_0[65];  /* N64 +0x0 */
+    u32 unk_108[3];  /* N64 +0x108 */
+    u32 unk_118[3];  /* N64 +0x118 */
+    u32 unk_128[3];  /* N64 +0x128 */
+    u32 unk_138[3];  /* N64 +0x138 */
+    u32 unk_148[3];  /* N64 +0x148 */
+    u32 unk_158[3];  /* N64 +0x158 */
+    u32 unk_168[3];  /* N64 +0x168 */
+    u32 unk_178[3];  /* N64 +0x178 */
+    u32 unk_188[3];  /* N64 +0x188 */
+    u32 unk_198[3];  /* N64 +0x198 */
+    u32 unk_1A8[3];  /* N64 +0x1A8 */
+    u32 unk_1B8[3];  /* N64 +0x1B8 */
+    u32 unk_1C8[3];  /* N64 +0x1C8 */
+    u32 unk_1D8[3];  /* N64 +0x1D8 */
+    u32 unk_1E8[3];  /* N64 +0x1E8 */
+    u32 unk_1F8[3];  /* N64 +0x1F8 */
+    u32 unk_208[3];  /* N64 +0x208 */
+    u32 unk_218[3];  /* N64 +0x218 */
+    u32 unk_228[3];  /* N64 +0x228 */
     u32 unk_238[3];  /* N64 +0x238 */
     u32 unk_248[3];  /* N64 +0x248 */
     u32 unk_258[3];  /* N64 +0x258 */
@@ -23675,27 +23693,8 @@ struct unk_80043EC0_t {
     u32 unk_3B8[3];  /* N64 +0x3B8 */
     u32 unk_3C8[3];  /* N64 +0x3C8 */
     u32 unk_3D8[3];  /* N64 +0x3D8 */
-    u32 unk_3E8[3];  /* N64 +0x3E8 */
-    u32 unk_3F8[3];  /* N64 +0x3F8 */
-    u32 unk_408[3];  /* N64 +0x408 */
-    u32 unk_418[3];  /* N64 +0x418 */
-    u32 unk_428[3];  /* N64 +0x428 */
-    u32 unk_438[3];  /* N64 +0x438 */
-    u32 unk_448[3];  /* N64 +0x448 */
-    u32 unk_458[3];  /* N64 +0x458 */
-    u32 unk_468[3];  /* N64 +0x468 */
-    u32 unk_478[3];  /* N64 +0x478 */
-    u32 unk_488[3];  /* N64 +0x488 */
-    u32 unk_498[3];  /* N64 +0x498 */
-    u32 unk_4A8[3];  /* N64 +0x4A8 */
-    u32 unk_4B8[3];  /* N64 +0x4B8 */
-    u32 unk_4C8[3];  /* N64 +0x4C8 */
-    u32 unk_4D8[3];  /* N64 +0x4D8 */
-    u32 unk_4E8[3];  /* N64 +0x4E8 */
-    u32 unk_4F8[3];  /* N64 +0x4F8 */
-    u32 unk_508[3];  /* N64 +0x508 */
-    u32 unk_518;  /* N64 +0x518 */
-    u32 unk_51C;  /* N64 +0x51C */
+    u32 unk_3E8;  /* N64 +0x3E8 */
+    u32 unk_3EC;  /* N64 +0x3EC */
 };
 
 /* unk_800586D0_t: 720 bytes native, 827 bytes N64 */
@@ -218387,8 +218386,7 @@ extern SequenceNode seq_nodes[256];
 extern unk_800426BC_t unk_800426BC;
 extern seq_80043EB0_t seq_80043EB0;
 extern SequenceContext seq_contexts[8];
-extern unk_80043EC0_t unk_80043EC0;
-extern u8 unk_80043F4B;
+extern unk_80043FF0_t unk_80043FF0;
 extern u32 unk_800440F4;
 extern u32 unk_80044104;
 extern u32 unk_80044114;
@@ -218549,7 +218547,6 @@ extern u32 unk_800446C0;
 extern s8 unk_800446C5;
 extern s8 unk_800446C6;
 extern u8 unk_800446C7;
-extern u32 unk_80044E3C[15];
 extern seq_t seq;
 extern u32 ticks_04BE90;
 extern voice_pool_8004BE94_t voice_pool_8004BE94;
