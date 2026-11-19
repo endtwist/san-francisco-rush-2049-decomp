@@ -499,3 +499,72 @@ class that needs a design decision.
 6. Heap objects: allocation-site types (above), `heap_compact` / `heap_block_relocate` (move payload bytes), handle tables.
 7. Function-pointer targets are known only from the 22 sessions (1,499 edges not seen statically); an unseen target would be a missing edge.
 8. `game/runtime` stays untouched until the last wave; display lists stay a byte command buffer.
+
+## Round 1, U5-pointers-audio-core (branch `native/r1-U5-pointers-audio-core`)
+
+Assignment: pointer typing and conversion for audio (musyx, snd, s3d, hw), inflate, memory, math, input, boot, libc, runtime (117 files).
+This branch contains `native/r1-B1` (merged, so that `VoiceState`, `SequenceNode`, `SequenceContext` and the MIDI tables exist).
+
+**Converted and verified: 46 of the 117 units**, on typed pointers and native records (`converted.tsv`, lane `r1-U5`). After the last model change
+all 46 pass diffcheck over the recorded, perturbed and synthetic cases: 19,907 cases, 238 further cases left out by hash with the reason
+(`tools/native/targeted/u5_skips.tsv`: a perturbed word that leaves the function's domain, or bytes of a freed payload that no state member covers).
+
+| group | units | cases that exist | mutation (kill rate, `--per 12`) |
+|---|---|---|---|
+| math (`mat3_copy`, `mat3_mul_vec3`, `vec3_mul_mat3`, `vec3_mul_mat3_signed`, `mtx_rot_to_fixed`) | 5 | 81 .. 86 recorded each, 24 perturbations | 100% |
+| libc (`memmove`, `strstr`) | 2 | 1 and 48 recorded + perturbed | strstr 86%; memmove is one libc call (no mutable site) |
+| heap (`heap_block_find`, `heap_alloc_at`, `heap_free`, `heap_block_alloc`, `heap_init`) | 5 | recorded + synthetic seeds; the last two have no recorded call | 83% .. 100% |
+| synth_mcmd_* (22 commands) | 22 | no session calls any: synthetic seeds only | 83% .. 100%; 5 units are straight stores or one callee call (no mutable site) |
+| sequence note lists (`seq_note_alloc`, `seq_note_free`, `seq_keyoff_note_free`, `seq_note_to_keyoff`, `seq_notes_release`) | 5 | recorded + synthetic | 100%; `seq_notes_release` has loops only |
+| input blocks and vectors (`synth_input_eval`, `synth_input_select`, `snd_layer_state_init`, `salNormalizeVector`, `salApplyMatrix`, `data_layer_compare`, `inpFXCopyCtrl`) | 7 | recorded and/or synthetic | 90% .. 100% |
+
+Whole-game gates on the model change (a tree without converted functions, as the coexistence rule says; the base is the merge base with `main`):
+`tools/native/core_tests.sh` passes (ser_test 4 random images, `bad_bytes=0`, one home per byte; tree_test; heap_test 6 seeds x 600 operations; res_test 183
+resources); `gram.py --native-head` on the 22 sessions: see the last paragraph.
+
+**How the units are verified.**
+
+- A converted function takes real pointers (`f32 *`, `VoiceState *`, `MacroCommand *`, `ControlInput *`, `Heap *`, `Block *`). Where the pointee is storage the model
+  holds as separate members, raw runs or frame cells, the thunk copies it into a local contiguous array or struct and back
+  (`game/native/nat_view.h`: `nat_f32_in/out`, `nat_bytes_in/out`, ...; harness glue that disappears at the switch, the functions keep their typed signature).
+  Bytes that no state member covers are lost on export; that is why the control inputs of `VoiceState` got members for sources 1..3 (81 members), and why
+  three recorded `heap_free` cases are left out (the poison fill of a freed payload writes such bytes).
+- 70 of the 117 units have no recorded call in the 22 sessions (every `synth_mcmd_*`, the deflate code, ...). `tools/native/targeted/synth.py` + `u5_cases.py` write
+  synthetic seed calls (arguments, entry words, the callee calls the function will make, each computed from the function's structure, nothing taken from the ROM);
+  `diffcheck --perturb` runs the unconverted port (the reference) on them, so the expected exit words are the reference's. `DC_PERTURB_SELF=1`
+  (`harness/dc_main.c`) also runs the seed itself on the reference. Steps: `u5_cases.py DIR`, `diffcheck --cases DIR --perturb K F`, append `DIR/perturbed/<ADDR>.dcc`
+  to the perturbed cases of the function.
+- `DC_ALLFAIL=1` makes `dc.py` print every failing hash (`SKIPLIST=`), which is what `--skip` needs.
+- The diffcheck object cache keys on the source file, not on `types.h`: after a model change the build directory has to be emptied, or a stale object runs
+  against the new layout (seen once: 33 false failures of `synth_input_eval`).
+
+**Model changes** (`heap_types.spec`, regenerated; `ser_test` and the serializer round trip re-run): record `MacroCommand` (two words; the opcode views are the bit lanes written
+out in each `synth_mcmd_*`), `VoiceState` members `saved0C`, `trap1C`, `trap20`, `originalVolume34`, `panDelta3C`, `sample5C`, `time90` and the control-input
+sources 1..3, the table `synth_pitch_ratio` (13 u16 at 0x8002D460, game data read at run time). `game/native/nat_audio_types.h`: the views `ControlInput` and `SndLayerState`.
+`tools/native/u5_tables.py` moves the pointer variables of converted units from `pointer_untyped.tsv` to `pointer_types_extra.tsv`.
+
+**Not done: 71 of the 117 units**, with the reason for each group.
+
+- inflate, 17 units (`_tr_flush_block`, `_tr_init`, `_tr_stored_block`, `_tr_tally`, `bi_windup`, `build_tree`, `compress_block`, `deflate_slow`, `fill_window`, `flush_pending`, `gen_bitlen`,
+  `gen_codes`, `init_block`, `longest_match`, `pqdownheap`, `scan_tree`, `send_tree`): the state is a 5,800-byte `internal_state` whose members point to heap buffers (window, prev, head,
+  pending_buf, l_buf, d_buf), a `z_stream`, and static code tables that are ROM data; none of these is in the model, and the model cannot hold an array of `ct_data` records inside a record
+  (spec members are scalars or scalar arrays). Not started.
+- musyx command and sequence engine, 17 units: `synth_mcmd_stop` (direct C call of `pp_synth_mcmd_end`, a unit of another task: the harness cannot intercept it and the unconverted callee reads the mirror),
+  `synth_mcmd_pitch_sweep` (indexes two byte members that the model keeps apart), `synth_mcmd_portamento` and `synth_mcmd_setup_lfo` (the callee takes the address of a frame local),
+  `synth_volume_curve` (the curve payload is raw bytes behind an address that `dataGetCurve` returns), `seq_modwheel_stream_handle`, `seq_pitchbend_stream_handle`, `seq_tempo_track_handle`,
+  `seq_pattern_list_handle`, `seq_track_events_handle`, `seq_program_change`, `seq_program_map_build`, `seqStartPlay`, `seqCrossFade` (byte streams, program tables and the 40-byte track array of
+  `SequenceContext` are not modelled), `synthStartSound`, `synth_voices_update`, `voiceAllocate`.
+- hw, 6 units: `hw_ai_set_frequency` (the word 0x8003828C is in no state block), `hw_frame_begin`, `hw_sample_cache_take_line`, `hw_subframe_build`, `hw_task_submit_frame` (pointer words 0x800382D4,
+  0x80038354 into the audio buffers need `ptrfield` rows and typed buffers), `hw_stream_loop_pad` (design decision "drop the cache write-back" against a recorded callee call).
+- s3d, 5 units (`s3d_emitter_calc`, `s3d_emitter_shutdown`, `s3d_fx_params_set`, `s3d_running_emitter_add`, `s3d_starting_emitter_add`): emitter object records and the `next` / `object` words of the
+  group and node arrays are u32 in the model (`ptrfield` rows and `EmitObject` / `Emitter` records missing).
+- audio, 13 units (`car_paint_palette_build`, `car_sfx_play_at`, `car_sound_update`, `profile_track_option_set`, `snd_cmd_music_fade_post`, `snd_handle_lookup`, `snd_play`, `snd_start_cmd`,
+  `snd_voice_rank_apply`, `sound_emitter_schedule`, `sound_emitters_spatialize`, `text_font_tables_refresh`, `venue_placements_spawn`): the sound node table (68-byte nodes reached through `snd_sources.table`, a
+  `u32` word), the `Sound` / `Cmd` records and the car / venue tables are heap records with members the traces never touched; each needs `ptrfield` rows and array roots.
+- boot 2 (`callback_init`, `struct_callback_init`), input 2 (`controls_map_apply`, `prompt_box_update`), math 1 (`track_coin_mark_collected`): callees that are not convertible (`UpdateBlit`,
+  `profile_ctrl_config_set`, `profile_coins_commit`) and untyped records (`ghost+*`, object resources).
+- memory, 6 units (`list_remove`, `lookup_with_output`, `pool_linked_list_init`, `res_chunks_init`, `res_chunks_rebase`, `res_slot_fixup`): generic over the record they link or fill (an intrusive
+  `next` / `prev` pair at offsets 0 and 4 of unrelated records; chunk tables whose entries are N64 addresses of loaded data); the end state needs per-record typed versions or the loaders.
+- runtime, 2 units (`guLookAtF`, `vsprintf`): host shims with no registry entry; diffcheck reports `NOSRC` for them.
+
+`pointer_untyped.tsv` still has 69 rows of the units above; `schedule.py` still shows 'pointer', 'escape' and 'opaque' reasons for them (schedule.md).
