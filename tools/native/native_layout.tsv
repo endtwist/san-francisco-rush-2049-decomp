@@ -4232,10 +4232,7 @@ root	unk_801349D4		0x801349D4	0	4	1	4	be	s32				1
 root	unk_80134A00		0x80134A00	0	4	1	4	be	u32				1
 root	unk_80134A04		0x80134A04	0	4	1	4	be	u32				1
 root	unk_80138660		0x80138660	0	4	1	4	be	s32				5
-root	arr_80138664		0x80138664	0	1	1	1	be	u8				3
-root	unk_80138665		0x80138665	0	1	1	1	be	u8				1
-root	unk_80138666		0x80138666	0	1	1	1	be	u8				1
-root	unk_80138667		0x80138667	0	1	1	1	be	u8				1
+root	rgb_four		0x80138664	0	1	4	1	be	u8				1000000
 root	arr_80138668		0x80138668	0	2	4	2	be	s16				1
 root	arr_80138670		0x80138670	0	8	64	8	be	struct	arr_80138670_t			
 root	results_menu		0x80138870	0	2420	1	2420	be	struct	results_menu_t			
@@ -4554,7 +4551,7 @@ root	force_scale		0x80142764	0	4	1	4	be	f32				10
 root	split_time		0x80142770	0	4	4	4	be	f32				3
 root	old_trans		0x80142780	0	8	8	8	be	struct	old_trans_t			
 root	cheats_801427A1		0x801427A1	0	1	1	1	be	struct	cheats_801427A1_t			
-root	texframes		0x801427C0	0	2	156	2	be	struct	texframes_t			
+root	texframes		0x801427C0	0	2	157	2	be	struct	texframes_t			
 root	car_models		0x801428F8	0	78	1	78	be	struct	car_models_t			
 root	unk_801428FA		0x801428FA	0	2	1	2	be	u16				1
 root	arr_801428FC		0x801428FC	0	2	4	2	be	u16				1
@@ -4578,7 +4575,7 @@ root	unk_80142A8E		0x80142A8E	0	2	1	2	be	u16				1
 root	split_last		0x80142AC8	0	4	4	4	be	f32				4
 root	old_engines		0x80142AD8	0	4	5	9	be	u32				3
 root	human_nocrash		0x80142B00	0	1	1	1	be	s8				11
-root	gStartTime_80142B08		0x80142B08	0	2	1	2	be	s16				2
+root	car_model_slot		0x80142B08	0	2	13	2	be	s16				1000000
 root	unk_80142D70		0x80142D70	0	2	1	2	be	s16				2
 root	gSyncMagic		0x80142D90	0	2	1	2	be	u16				1
 root	unk_80142DB0		0x80142DB0	0	1	1	1	be	s8				17
@@ -4610,12 +4607,10 @@ root	arr_80143F53		0x80143F53	0	1	1	1	be	s8				16
 root	slots_80143F54_s1		0x80143F54	0	1	4	1	be	struct	slots_80143F54_s1_t			
 root	unk_80143F58		0x80143F58	0	8	1	8	be	struct	unk_80143F58_t			
 root	snd_priority_tree_80143F60		0x80143F60	0	4	1	4	be	struct	snd_priority_tree_80143F60_t			
-root	arr_80143F68		0x80143F68	0	4	3	4	be	struct	arr_80143F68_t			
-root	car_variant_tex		0x80143F74	0	4	13	4	be	struct	car_variant_tex_t			
-root	unk_80143FA8		0x80143FA8	0	4	1	4	be	u32				4
-root	unk_80143FAC		0x80143FAC	0	52	1	52	be	struct	unk_80143FAC_t			
+root	texdef_ref		0x80143F68	0	4	24	4	be	struct	TexDefRef			
 root	unk_80143FC8		0x80143FC8	0	1	1	1	be	struct	unk_80143FC8_t			
 root	object_pool		0x80143FCC	0	12	1	12	be	struct	object_pool_t			
+root	unk_80143FDC		0x80143FDC	0	4	1	4	be	u32				1815
 root	arr_80143FE0		0x80143FE0	0	4	5	4	be	u32				4
 root	framecount		0x80143FF4	0	4	1	4	be	s32				16
 root	snd_free_list		0x80143FF8	0	16	1	16	be	struct	snd_free_list_t			
@@ -5085,7 +5080,7 @@ root	team_kills		0x8015256C	0	1	4	1	be	struct	team_kills_t
 root	hhigh		0x80152570	0	1	1	1	be	s8				33
 root	arr_80152574		0x80152574	0	1	4	1	be	s8				3
 root	arr_80152578		0x80152578	0	4	29	4	be	s32				4
-root	movcoll_items		0x801525EC	0	4	1	4	be	u32				6
+root	movcoll_items		0x801525EC	0	4	1	4	be	ptr				1000000
 root	running		0x801525F0	0	2	1	2	be	s16				9
 root	elimination_timer		0x801525F4	0	5	1	5	be	struct	elimination_timer_t			
 root	unk_801525F9		0x801525F9	0	1	1	1	be	s8				85376
@@ -5372,11 +5367,7 @@ root	unk_80160F44		0x80160F44	0	4	1	4	be	f32				1
 root	unk_80160FB8		0x80160FB8	0	4	1	4	be	f32				7
 root	unk_80160FBC		0x80160FBC	0	4	1	4	be	f32				7
 root	airborne		0x80161360	0	4	1	4	be	s32				10
-root	arr_80161368		0x80161368	0	2	6	2	be	u16				6
-root	unk_80161374		0x80161374	0	2	1	2	be	u16				1
-root	unk_80161376		0x80161376	0	2	1	2	be	u16				2
-root	unk_80161378		0x80161378	0	2	1	2	be	u16				2
-root	unk_8016137A		0x8016137A	0	2	1	2	be	u16				1
+root	arr_80161368		0x80161368	0	2	10	2	be	u16				6
 root	hud_options		0x8016137C	0	1	1	1	be	struct	hud_options_t			
 root	unk_80161380		0x80161380	0	4	1	4	be	s32				3
 root	rates		0x80161388	0	12	1	12	be	struct	rates_t			
@@ -16870,7 +16861,7 @@ member	stunt_rules_t	win_type	0x0	0	4	1	4	be	s32			N2.tsv	7
 member	stunt_rules_t	time_limit_minutes	0x48	4	4	1	4	be	s32			N2.tsv	6
 member	stunt_rules_t	score_limit	0x244	8	4	1	4	be	s32			N2.tsv	4
 member	road_graph_t	branch_count	0x0	0	1	1	1	be	u8			N12.tsv	19
-member	road_graph_t	branches	0x4	4	4	1	4	be	u32			N12.tsv	150
+member	road_graph_t	branches	0x4	8	4	1	4	be	ptr	RoadBranch		N12.tsv	150
 member	arr_80140808_t	unk_0	0x0	0	4	1	4	be	u32		point_vj_point:f32		10
 member	arr_80140808_t	vector_vj_vector	0x4	4	4	1	4	be	f32			decomp struct field Impact24.vector (port generator comment)	1
 member	arr_80140808_t	raw_8	0x8	8	4	2	4	be	f32			view bytes	0
@@ -16920,8 +16911,7 @@ member	texframes_801427C0_s6_t	unk_2	0x2	2	2	1	2	be	u16				3
 member	texframes_801427C0_s6_t	unk_4	0x4	4	2	1	2	be	u16				1
 member	texframes_801427C0_s8_t	unk_1C0_vj_unk_1C0	0x1C0	0	2	1	2	be	u16				2
 member	texframes_801427C0_s8_t	unk_1C4_vj_unk_1C4	0x1C4	2	2	1	2	be	u16				2
-member	car_models_t	detail_model_id	0x0	0	2	1	2	be	u16			N1.tsv	5
-member	car_models_t	extra_detail_model_id	0x4C	2	2	1	2	be	u16			N1.tsv	5
+member	car_models_t	extra_detail_model_id	0x4C	0	2	1	2	be	u16			N1.tsv	5
 member	arr_80142948_t	unk_0	0x0	0	2	1	2	be	u16				2
 member	venue_ids_t	pickup_health_model	0x0	0	2	1	2	be	u16			N3b.tsv	1
 member	venue_ids_t	pickup_armour_model	0x2	2	2	1	2	be	u16			N3b.tsv	1
@@ -16959,6 +16949,7 @@ member	slots_80143F54_s1_t	player	0x0	0	1	1	1	be	s8			N3.tsv	12
 member	unk_80143F58_t	cmp	0x0	0	4	1	4	be	u32			rec H5	13
 member	unk_80143F58_t	count	0x4	4	4	1	4	be	s32			rec H5	13
 member	arr_80143F68_t	unk_0	0x0	0	4	1	4	be	u32				3
+member	arr_80143F68_t	unk_C	0xC	4	4	1	4	be	u32				1
 member	car_variant_tex_t	tex	0x0	0	4	1	4	be	u32			N1.tsv	2
 member	unk_80143FC8_t	unk_0_0_	0x0	0	1	1	1	be	u8			rec H5	3
 member	object_pool_t	count	0x0	0	4	1	4	be	s32			N12.tsv	1
@@ -22391,6 +22382,17 @@ member	SkidMark	enabled	0x20	20	4	1	4	be	s32			heap_types.spec	20
 member	SkidPool	active	0x10	0	4	1	4	be	ptr	SkidMark		heap_types.spec	20
 member	SkidPool	free	0x14	8	4	1	4	be	ptr	SkidMark		heap_types.spec	20
 member	CarPartSlot	node	0x14	0	4	1	4	be	s32			heap_types.spec	20
+member	MovcollItem	id	0x0	0	2	1	2	be	u16			heap_types.spec	20
+member	MovcollItem	poly	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	MovcollItem	poly_data	0x4	4	1	18	1	be	u8			heap_types.spec	20
+member	MovcollItem	vertex	0x16	22	2	1	2	be	u16			heap_types.spec	20
+member	MovcollItem	vertex_data	0x18	24	1	8	1	be	u8			heap_types.spec	20
+member	TexDefRef	def	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	RoadPoint	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	RoadPoint	z	0x4	2	2	1	2	be	s16			heap_types.spec	20
+member	RoadBranch	type	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	RoadBranch	num	0xA	2	2	1	2	be	u16			heap_types.spec	20
+member	RoadBranch	pts	0xC	8	4	1	4	be	ptr	RoadPoint		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -29524,10 +29526,9 @@ member	unk_80142970_t	unk_16C	0x16C	326	1	5	1	be	u8			access trace	70
 member	unk_80142970_t	unk_175	0x175	331	1	5	1	be	u8			access trace	40
 member	unk_80142970_t	unk_17E	0x17E	336	1	5	1	be	u8			access trace	35
 member	unk_80142970_t	unk_187	0x187	341	1	5	1	be	u8			access trace	35
-member	unk_80142970_t	unk_19A	0x19A	346	2	12	2	be	s16			access trace	468
-member	unk_80142970_t	unk_1B6	0x1B6	370	2	3	26	be	u16			access trace	28
-member	unk_80142970_t	unk_200	0x200	376	4	128	4	be	u32			access trace	991452
-member	unk_80142970_t	unk_408	0x408	888	1	20	1	be	u8			access trace	180
+member	unk_80142970_t	unk_1B6	0x1B6	346	2	3	26	be	u16			access trace	28
+member	unk_80142970_t	unk_200	0x200	352	4	128	4	be	u32			access trace	991452
+member	unk_80142970_t	unk_408	0x408	864	1	20	1	be	u8			access trace	180
 member	unk_80142DDC_t	unk_0_	0x0	0	4	1	4	be	f32		unk_0__u32:u32,unk_0__s32:s32,raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0:s8@3	access trace	498951
 member	unk_80142DDC_t	unk_4_	0x4	4	4	1	4	be	f32		raw_7:u8@0,raw_6:u8@1,raw_5:u8@2,unk_4:s8@3	access trace	418680
 member	unk_80142DDC_t	unk_8_	0x8	8	4	1	4	be	f32		raw_B:u8@0,raw_A:u8@1,unk_9:s8@2,unk_8:s8@3	access trace	418358
@@ -29579,12 +29580,6 @@ member	unk_80143EF1_t	unk_3D	0x3D	25	1	5	1	be	u8			access trace	6750
 member	unk_80143EF1_t	unk_47	0x47	30	1	5	1	be	u8			access trace	6750
 member	unk_80143EF1_t	unk_51	0x51	35	1	5	1	be	u8			access trace	6750
 member	unk_80143EF1_t	unk_5B	0x5B	40	1	5	1	be	u8			access trace	6750
-member	unk_80143FAC_t	unk_0	0x0	0	4	1	4	be	s32		unk_0_u32:u32	access trace	684
-member	unk_80143FAC_t	unk_4	0x4	4	4	1	4	be	u32			access trace	31
-member	unk_80143FAC_t	unk_8	0x8	8	4	1	4	be	s32		unk_8_u32:u32	access trace	373
-member	unk_80143FAC_t	unk_C	0xC	12	4	1	4	be	s32		unk_C_u32:u32	access trace	360
-member	unk_80143FAC_t	unk_10	0x10	16	4	3	4	be	u32			access trace	111
-member	unk_80143FAC_t	unk_30	0x30	28	4	1	4	be	u32			access trace	1815
 member	unk_8014403C_t	unk_0_	0x0	0	4	1	4	be	s32		unk_0__u32:u32,unk_3:u8@0,unk_2:u8@1,unk_1:u8@2,unk_0:u8@3	access trace	256
 member	unk_8014403C_t	unk_C_	0xC	4	4	1	4	be	u32		unk_F:u8@0,unk_E:u8@1,unk_D:u8@2,unk_C:u8@3	access trace	25
 member	unk_8014403C_t	unk_10_	0x10	8	4	1	4	be	u32		unk_13:u8@0,unk_12:u8@1,unk_11:u8@2,unk_10:u8@3	access trace	25

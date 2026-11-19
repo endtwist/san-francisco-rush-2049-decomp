@@ -221,3 +221,32 @@ root car_part_slots 0x80139320 CarPartSlot 52
 # ---- lane r1-B3, second part
 #   the priority of a sound node (heap_800992AC_5440, +28): the comparator of the priority tree reads it, the record table names no field there
 field heap_800992AC_5440 0x1C s32 priority
+#   moving collision (movcoll_restore_tag): the item table is 32-byte records behind the pointer word at 0x801525EC (count: the s16 at
+#   0x8015267C); each item holds the id, the index of its poly (24-byte records of g_polys) and of its vertex (8-byte records of g_verts)
+#   and the 18 and 8 bytes of poly and vertex data it restores
+global movcoll_items 0x801525EC ptr
+struct MovcollItem 32
+  id     0 u16
+  poly   2 u16
+  poly_data 4 u8[18]
+  vertex 22 u16
+  vertex_data 24 u8[8]
+#   car model tables (car_model_tables_init): the 13 s16 model slots at 0x80142B08, the four bytes written at 0x80138664, the 24 texture
+#   definition pointers at 0x80143F68, 157 texture ids at 0x801427C0 (156 and the one after), 10 ids at 0x80161368
+array car_model_slot 0x80142B08 s16 13
+array rgb_four 0x80138664 u8 4
+struct TexDefRef 4
+  def 0 ptr
+root texdef_ref 0x80143F68 TexDefRef 24
+count texframes 157
+count arr_80161368 10
+#   the AI road graph (gate_node_cross_find): road_graph.branches (0x801407FC) points at 16-byte branch records (type +0, point count +10,
+#   points +12), each with 6-byte points (x +0, z +4)
+struct RoadPoint 6
+  x 0 s16
+  z 4 s16
+struct RoadBranch 16
+  type 0 u8
+  num  10 u16
+  pts  12 ptr RoadPoint
+ptrfield road_graph_t 4 RoadBranch

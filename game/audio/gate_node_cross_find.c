@@ -13,63 +13,66 @@
  * ROM: 0x800BA46C (432 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include <assert.h>
 
 s32 pp_gate_node_cross_find(s16 who, s16 route);
 
+/* The branch records and their points are heap records behind pointers, not arrays of the native state: element i is made at its N64
+ * address (16-byte branches, 6-byte points). */
+static RoadBranch *road_branch_at(s32 index)
+{
+    return (RoadBranch *)nat_obj_at(NAT_SID_RoadBranch, nat_map_n64(road_graph.branches) + (u32)index * 16u);
+}
+
+static RoadPoint *road_point_at(const RoadBranch *branch, s32 index)
+{
+    return (RoadPoint *)nat_obj_at(NAT_SID_RoadPoint, nat_map_n64(branch->pts) + (u32)index * 6u);
+}
+
 s32 pp_gate_node_cross_find(s16 who, s16 route)
 {
-    PP_FRAME(_fp, 16);
-    {
-        s16 i;
-        s16 prev;
-        s16 side;
-        s16 first;
-        u32 r;
-        first = 1;
-        if (route >= LD(road_graph.branch_count))
-            {
-                return -1;
-            }
-        r = LD(road_graph.branches) + (u32)route * 16u * 1u;
-        if (pp_ld_u8(r + 0 /*.type*/) == 2)
-            {
-                if (who == 0)
-                    {
-                        return 0;
-                    }
-                return -1;
-            }
-        pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(0x80151CE8u + (u32)who * 80u + 24 /*.dx*/));
-        pp_st_f32(_fp + 8 + 1 * 4u, LD(checkpoints, who, normal[2]));
-        for (i = 0; i < pp_ld_u16(r + 10 /*.num*/); i++)
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(r + 12 /*.pts*/) + (u32)i * 6u + 0 /*.x*/) - pp_ld_f32(0x80151CE8u + (u32)who * 80u + 12 /*.x*/));
-                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(r + 12 /*.pts*/) + (u32)i * 6u + 4 /*.z*/) - LD(checkpoints, who, pos[2]));
-                if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u) <= (f32)LD(checkpoints, who, radius2))
-                    {
-                        if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 8 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 8 + 1 * 4u) < 0.0f)
-                            {
-                                side = -1;
-                            }
-                        else
-                            {
-                                side = 1;
-                            }
-                        if (first)
-                            {
-                                prev = side;
-                                first = 0;
-                            }
-                        else
-                            if (prev != side)
-                                {
-                                    return i;
-                                }
-                    }
-            }
+    s16 i;
+    s16 prev = 0;
+    s16 side;
+    s16 first;
+    const RoadBranch *r;
+    const Checkpoint *section;
+    f32 delta[2];
+    f32 normal[2];
+    first = 1;
+    if (route >= road_graph.branch_count)
+        return -1;
+    assert(route >= 0);
+    r = road_branch_at(route);
+    if (r->type == 2) {
+        if (who == 0)
+            return 0;
         return -1;
     }
+    assert(who >= 0 && who < (s32)(sizeof checkpoints / sizeof checkpoints[0]));
+    section = &checkpoints[who];
+    normal[0] = section->normal_C[0];
+    normal[1] = section->normal_C[2];
+    for (i = 0; i < r->num; i++) {
+        const RoadPoint *point = road_point_at(r, i);
+        delta[0] = (f32)(s32)point->x - section->pos_0[0];
+        delta[1] = (f32)(s32)point->z - section->pos_0[2];
+        if (delta[0] * delta[0] + delta[1] * delta[1] <= (f32)section->radius2) {
+            if (delta[0] * normal[0] + delta[1] * normal[1] < 0.0f)
+                side = -1;
+            else
+                side = 1;
+            if (first) {
+                prev = side;
+                first = 0;
+            } else if (prev != side) {
+                return i;
+            }
+        }
+    }
+    return -1;
 }
 
 PPRet pp_thunk_gate_node_cross_find(const PPArg *a)
