@@ -69,7 +69,7 @@ def retreat(D):
     out = []
     for seg, dist, amount in ((-1, 500, 100), (-1, 500, 400), (-1, 100, 500), (-1, 200, 50), (-1, 300, 0), (-1, 299, 0), (-1, 5000, 4800),
                               (0, 50, 20), (0, 50, 50), (0, 10, 40), (1, 3, 100), (2, 100, 200), (3, 0, 0), (3, 7, 7), (3, 7, 8),
-                              (-1, 300, 50), (-1, 301, 400), (-1, 300, 300)):
+                              (-1, 300, 50), (-1, 301, 400), (-1, 300, 300), (0, 400, 150)):
         w = road(CHAIN)
         w[MAP_NET] = 1000 << 16
         w[CP_HDR] = 0x00000000                      # unk_0 = 0, loop_checkpoint = 0
@@ -115,22 +115,27 @@ def box_find(D):
     return out
 
 
-# target_overlap_low (0x8010C588): the test of u6_car_overlap.py with the height window (-2, 4). The car is at the origin of the world,
-# the point at (-4, py, 0), radius 0.5, so (radius + 3.5)^2 = 16 = dx^2 and the gap is exactly 0.
+# target_overlap_low (0x8010C588): the test of u6_car_overlap.py with the height window (-2, 4). The car is at (1.5, cy, -2.0), the point at
+# (px + 1.5, 0.5, -2.0 + dz): dx = 4 + (px + 4), dz = -dz, dy = cy - 0.5; radius 0.5, so (radius + 3.5)^2 = 16 = dx^2 and the gap is exactly 0
+# for px = -4. A car at the origin would make every `car - point` equal to `car + point` on one axis. The distance output is a word of a
+# mapped block (a frame word is not compared).
 DONE_A = 0x8014AA38
 CAR_POS = 0x80152820
+DIST = 0x8010FFD4
 
 
 def overlap_low(D):
-    def one(car_y, px, out, done=1, pz=0.0):
-        words = {DONE_A: done << 8, CAR_POS: fbits(0.0), CAR_POS + 4: fbits(car_y), CAR_POS + 8: fbits(0.0), STACK + 0x10: 0,
-                 STACK + 0x20: fbits(px), STACK + 0x24: fbits(0.0), STACK + 0x28: fbits(pz), STACK + 0x40: fbits(0.5)}
-        return {'args': [STACK + 0x10, STACK + 0x20, STACK + 0x40, STACK + 0x50 if out else 0], 'words': words, 'kids': []}
+    def one(car_y, px, out, done=1, dz=0.0):
+        words = {DONE_A: done << 8, CAR_POS: fbits(1.5), CAR_POS + 4: fbits(car_y + 0.5), CAR_POS + 8: fbits(-2.0), STACK + 0x10: 0,
+                 STACK + 0x20: fbits(px + 1.5), STACK + 0x24: fbits(0.5), STACK + 0x28: fbits(-2.0 + dz), STACK + 0x40: fbits(0.5),
+                 DIST: 0x12345678}
+        return {'args': [STACK + 0x10, STACK + 0x20, STACK + 0x40, DIST if out else 0], 'words': words, 'kids': []}
     out = []
     for dy in (-2.0, -1.9921875, -2.0078125, 3.9921875, 4.0, 4.0078125, 0.0, 18.0):
         for px in (-4.0, -3.9921875, -4.0078125):
             out.append(one(dy, px, True))
     out.append(one(0.0, -4.0, False))
     out.append(one(0.0, -4.0, True, done=0))
-    out.append(one(0.0, -4.0, True, pz=2.0))
+    out.append(one(0.0, -4.0, True, dz=2.0))
+    out.append(one(0.0, -4.0, True, dz=-1.0))
     return out

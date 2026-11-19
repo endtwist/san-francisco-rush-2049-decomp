@@ -14,6 +14,7 @@
  * ROM: 0x800B9740 (408 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
@@ -26,8 +27,8 @@ void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const Ve
     s32 i, j, axis;
 
     for (axis = 0; axis < 3; axis++) {
-        bounds_min[axis] = 32767;
-        bounds_max[axis] = -32767;
+        bounds_min[nat_idx(axis, 3)] = 32767;
+        bounds_max[nat_idx(axis, 3)] = -32767;
     }
     for (i = 0; i < vertex_count; i++) {
         s32 eligible;
@@ -38,7 +39,9 @@ void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const Ve
         } else {
             eligible = 0;
             for (j = 0; j < range_count; j++) {
-                if (i >= ranges[j].first && i < ranges[j].first + ranges[j].count && ranges[j].kind == 1)
+                const VertexRangeV *rg = &ranges[nat_idx(j, (u32)range_count)];
+
+                if (i >= rg->first && i < rg->first + rg->count && rg->kind == 1)
                     eligible = 1;
             }
         }
@@ -48,8 +51,10 @@ void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const Ve
         v[1] = vertices[i].y;
         v[2] = vertices[i].z;
         for (axis = 0; axis < 3; axis++) {
-            bounds_min[axis] = bounds_min[axis] < v[axis] ? bounds_min[axis] : v[axis];
-            bounds_max[axis] = v[axis] < bounds_max[axis] ? bounds_max[axis] : v[axis];
+            s16 *lo = &bounds_min[nat_idx(axis, 3)], *hi = &bounds_max[nat_idx(axis, 3)];
+
+            *lo = *lo < v[axis] ? *lo : v[axis];
+            *hi = v[axis] < *hi ? *hi : v[axis];
         }
     }
 }
