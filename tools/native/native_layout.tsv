@@ -2591,19 +2591,10 @@ root	force_scale		0x80142764	0	4	1	4	be	f32				10
 root	split_time		0x80142770	0	4	4	4	be	f32				3
 root	old_trans		0x80142780	0	8	8	8	be	struct	old_trans_t			
 root	cheats_801427A1		0x801427A1	0	1	1	1	be	struct	cheats_801427A1_t			
-root	texframes		0x801427C0	0	2	196	2	be	struct	texframes_t			
-root	puff_frames		0x80142948	0	18	2	18	be	struct	PuffFrames			
-root	unk_8014296C		0x8014296C	0	2	1	2	be	u16				1
-root	unk_8014296E		0x8014296E	0	2	1	2	be	u16				1
-root	unk_80142970		0x80142970	0	1052	1	1052	be	struct	unk_80142970_t			
-root	unk_80142972		0x80142972	0	2	1	2	be	u16				1
-root	unk_80142998		0x80142998	0	2	1	2	be	u16				3
-root	unk_80142A78		0x80142A78	0	2	1	2	be	u16				3
-root	unk_80142A7A		0x80142A7A	0	2	1	2	be	u16				4
-root	venue_ids		0x80142A82	0	4	1	4	be	struct	venue_ids_t			
-root	unk_80142A8E		0x80142A8E	0	2	1	2	be	u16				1
+root	texframes		0x801427C0	0	2	386	2	be	struct	texframes_t			
 root	split_last		0x80142AC8	0	4	4	4	be	f32				4
 root	old_engines		0x80142AD8	0	4	5	9	be	u32				3
+root	unk_80142ADC		0x80142ADC	0	688	1	688	be	struct	unk_80142ADC_t			
 root	human_nocrash		0x80142B00	0	1	1	1	be	s8				11
 root	car_model_slot		0x80142B08	0	2	13	2	be	s16				1000000
 root	unk_80142D70		0x80142D70	0	2	1	2	be	s16				2
@@ -20472,7 +20463,6 @@ member	EntityPool	size	0x8	8	4	1	4	be	s32			heap_types.spec	20
 member	EntityPool	mem	0xC	16	4	1	4	be	ptr			heap_types.spec	20
 member	EntityPool	active	0x10	24	4	1	4	be	ptr	EffectEntity		heap_types.spec	20
 member	EntityPool	free	0x14	32	4	1	4	be	ptr	EffectEntity		heap_types.spec	20
-member	PuffFrames	frame	0x0	0	2	9	2	be	u16			heap_types.spec	20
 member	VideoNode	kind	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	VideoNode	node	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	VideoNode	ang	0x8	8	4	1	4	be	f32			heap_types.spec	20
@@ -23497,19 +23487,13 @@ member	unk_801426A1_t	unk_113	0x113	196	4	1	4	be	s32			access trace	1982926
 member	unk_801426A1_t	unk_118	0x118	200	1	1	1	be	u8			access trace	1
 member	unk_801426A1_t	unk_119	0x119	202	2	1	2	be	u16			access trace	1
 member	unk_801426A1_t	unk_11B	0x11B	204	4	1	4	be	u32			access trace	991474
-member	unk_80142970_t	unk_0	0x0	0	2	1	2	be	u16			access trace	19
-member	unk_80142970_t	unk_4	0x4	2	2	18	2	be	u16			access trace	378
-member	unk_80142970_t	unk_2A	0x2A	38	2	111	2	be	u16			access trace	2137
-member	unk_80142970_t	unk_10C	0x10C	260	2	3	2	be	u16			access trace	63
-member	unk_80142970_t	unk_116	0x116	266	2	4	2	be	u16			access trace	84
-member	unk_80142970_t	unk_120	0x120	274	2	26	2	be	u16			access trace	16735
-member	unk_80142970_t	unk_16C	0x16C	326	1	5	1	be	u8			access trace	70
-member	unk_80142970_t	unk_175	0x175	331	1	5	1	be	u8			access trace	40
-member	unk_80142970_t	unk_17E	0x17E	336	1	5	1	be	u8			access trace	35
-member	unk_80142970_t	unk_187	0x187	341	1	5	1	be	u8			access trace	35
-member	unk_80142970_t	unk_1B6	0x1B6	346	2	3	26	be	u16			access trace	28
-member	unk_80142970_t	unk_200	0x200	352	4	128	4	be	u32			access trace	991452
-member	unk_80142970_t	unk_408	0x408	864	1	20	1	be	u8			access trace	180
+member	unk_80142ADC_t	unk_0	0x0	0	1	5	1	be	u8			access trace	70
+member	unk_80142ADC_t	unk_9	0x9	5	1	5	1	be	u8			access trace	40
+member	unk_80142ADC_t	unk_12	0x12	10	1	5	1	be	u8			access trace	35
+member	unk_80142ADC_t	unk_1B	0x1B	15	1	5	1	be	u8			access trace	35
+member	unk_80142ADC_t	unk_4A	0x4A	20	2	3	26	be	u16			access trace	28
+member	unk_80142ADC_t	unk_94	0x94	28	4	128	4	be	u32			access trace	991452
+member	unk_80142ADC_t	unk_29C	0x29C	540	1	20	1	be	u8			access trace	180
 member	unk_80143A38_t	unk_0	0x0	0	4	1	4	be	u32			access trace	7
 member	unk_80143A38_t	unk_19	0x19	4	1	1	1	be	u8			access trace	1
 member	unk_80143A38_t	unk_1A	0x1A	6	2	1	2	be	u16			access trace	1

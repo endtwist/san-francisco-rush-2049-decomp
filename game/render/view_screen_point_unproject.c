@@ -38,12 +38,12 @@ static f32 frame_get(u32 n64)
 }
 
 /* view_screen_point_unproject @ 0x800A6094. The view descriptor members (arr_8017A510, the names of the model are placeholders): invx is the x scale,
- * invy the y scale (kept as the word the model types u32), w and h the projection factors, nearz and farz the screen centre. */
+ * invy the y scale, w and h the projection factors, nearz and farz the screen centre. */
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out)
 {
     const arr_8017A510_t *desc = &NAT_AT(arr_8017A510, view);
     f32 x = (((f32)(s32)screen[0] - desc->nearz) * depth) / (desc->invx * desc->w);
-    f32 y = ((desc->farz - (f32)(s32)screen[1]) * depth) / (nat_bits_f32(desc->invy) * desc->h);
+    f32 y = ((desc->farz - (f32)(s32)screen[1]) * depth) / (desc->invy * desc->h);
 
     if (mirror_b.unk_0_0)
         x = -x;

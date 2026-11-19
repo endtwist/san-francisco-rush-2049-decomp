@@ -149,15 +149,15 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     }
     v1 = (s32)(gstate & 256);
     if (v1 != 0 && cheats_8013FECC.car_mines != 0 && c->hidden == 0) {
-        unk_80142998 = (u16)res_record_find_by_name(nat_map_n64(&arr_80123418[35]), 0, (s32)(s8)(lang.unk_0_0 - 1), 0);
+        texframes[236].tex_id_0 = (u16)res_record_find_by_name(nat_map_n64(&arr_80123418[35]), 0, (s32)(s8)(lang.unk_0_0 - 1), 0);
         c->hidden = 1;
         v1 = (s32)(gstate & 256);
     }
     if (v1 != 0 && cheats_8013FECC.car_mines == 0 && c->hidden != 0)
         c->hidden = 0;
     if (c->hidden != 0) {
-        if (tex0 != unk_80142998)
-            SCENE_NODE(ent->handle).id = unk_80142998;
+        if (tex0 != texframes[236].tex_id_0)
+            SCENE_NODE(ent->handle).id = texframes[236].tex_id_0;
         scene_node_hide(m10, 1, 15);
         scene_node_hide(m14, 1, 15);
         visual_part_show_set(ent_addr, c->render_state >= 2, (s32)c->slot_35C);

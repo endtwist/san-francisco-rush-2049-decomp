@@ -22,7 +22,7 @@ void pp_car_trail_slot_init(s16 slot, s16 idx);
 
 #define TRAIL_FIRST 16   /* the trail slots follow the 16 slots before them in the table */
 /* the texture ids of the trail objects are entries 224 + 4 * parameter + idx of the texframes table; the model holds that stretch of the table
- * (0x80142980 ...) as unk_80142970.unk_4, whose element 6 is entry 224 */
+ * (0x80142980 ...) as texframes[218 ...]; the first trail entry is 224 */
 #define TRAIL_TEX_FIRST 6
 
 /* car_trail_slot_init @ 0x800B0A88 */
@@ -47,7 +47,7 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
     pos[2] = 0.0f;
     pos[1] = NAT_AT(arr_8011B4B4, type).unk_4;
     tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + type) * 4 + idx;
-    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(unk_80142970.unk_4, tex + TRAIL_TEX_FIRST), 15, NAT_AT(car_part_slots, slot).id_0[0], 0, (s32)slot, -1, 1);
+    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(texframes, 218 + tex + TRAIL_TEX_FIRST).tex_id_0, 15, NAT_AT(car_part_slots, slot).id_0[0], 0, (s32)slot, -1, 1);
     pos_addr = nat_local_addr(pos, sizeof pos);
     scene_node_pose_set(entry->handle, pos_addr, 0);
     nat_local_release(pos);

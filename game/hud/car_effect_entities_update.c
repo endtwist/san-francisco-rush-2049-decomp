@@ -148,7 +148,7 @@ void pp_car_effect_entities_update(void)
             puff->position[1] = puff->position[1] + 1.25f;
             puff->timer = puff->timer - tick_dt;
             if (puff->timer <= 0.0f) {
-                pp_resource_set_frame(puff->index, NAT_AT(puff_frames, 1).frame[nat_idx(puff->frame, 9)]);
+                pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + 9 + nat_idx(puff->frame, 9)).tex_id_0);
                 puff->frame = (s16)(puff->frame + 1);
                 if (puff->frame >= 8)
                     puff->frame = 0;
@@ -216,7 +216,7 @@ void pp_car_effect_entities_update(void)
             puff->timer = puff->timer - tick_dt;
             if (puff->timer <= 0.0f) {
                 if (unk_80156994 || track_index >= 6) {
-                    pp_resource_set_frame(puff->index, NAT_AT(puff_frames, 0).frame[nat_idx(puff->frame, 9)]);
+                    pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + nat_idx(puff->frame, 9)).tex_id_0);
                     if (puff->flags & 1) {
                         puff->frame = (s16)(puff->frame + 1);
                         if (puff->frame >= 8)

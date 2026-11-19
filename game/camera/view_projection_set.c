@@ -5,7 +5,7 @@
  * zoom).
  *
  * Native: the view is arr_8017A510[idx] (the model's view descriptor; the descriptor pointer the original returns is the descriptor);
- * invy is the model's u32 word holding the float (nat_bits.h); the arctangent and tangent are ROM routines reached through the registry.
+ * invy is a float member; the arctangent and tangent are ROM routines reached through the registry.
  *
  * ROM: 0x800A5744 (452 bytes)
  */
@@ -55,7 +55,7 @@ arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 
     v->fovy = fy;
     v->tanx = rom_tanf(fx / 2.0f);
     v->tany = rom_tanf(v->fovy / 2.0f);
-    v->invy = nat_f32_bits(0.5f / v->tany);   /* the model types the word u32 */
+    v->invy = 0.5f / v->tany;
     v->invx = 0.5f / v->tanx;
     return v;
 }

@@ -1591,10 +1591,7 @@ struct EntityPool 24
   active 16 ptr EffectEntity
   free   20 ptr EffectEntity
 global entity_pool 0x8013F1E0 EntityPool
-# the animation frame table of the dust puffs: two rows of nine halfwords (the generated block has the first eight of row 0)
-struct PuffFrames 18
-  frame 0 u16[9]
-root puff_frames 0x80142948 PuffFrames 2 fixed
+# (the animation frames of the dust puffs, two rows of nine halfwords from 0x80142948, are texframes[196 .. 213]: the same halfwords of the id table)
 # view_frame_quads_create (round 2, B6): the flag words of the frame quads, `(players - 1) * 4 + view`: 16 words from 0x801145E4 (the original reads
 # `players * 4 + view` from 0x801145D4; its first four words, players 0, are the last row's ys of scroll_points and no player count reaches them) and
 # the four parameter bytes copied into the quads' frame (ROM data at 0x8011464C).
