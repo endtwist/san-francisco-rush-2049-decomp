@@ -45,7 +45,14 @@ def main():
         idx = dc.Index(tree)
         addrs = []
         for s in a.fn.split(','):
-            addrs += [t.addr for t in dc.resolve(idx, s)]
+            try:
+                addrs += [t.addr for t in dc.resolve(idx, s)]
+            except dc.NoSource:
+                # a hand port of a built-in table (boot_adapters.c, hand_adapters.c): the recorder works on the address;
+                # only diffcheck needs a source for it
+                if not re.fullmatch(r'(0x)?[0-9A-Fa-f]{8}', s):
+                    raise
+                addrs.append(int(s, 16))
         fns = ','.join('%08X' % x for x in addrs)
     out = os.path.abspath(a.out)
     build = os.path.abspath(a.build)

@@ -8,13 +8,8 @@
  * and sets the pair's matrix entries to 1 when the test returns nonzero. The ROM
  * starts the inner loop at 1 for every i, so i == j is tested and a pair can be
  * tested twice; the C keeps that.
- * trk_edge_near (registry name func_800AD4C8) tests whether point p is
- * within tol (squared) of an edge in the XZ plane and returns 1 if so, else 0.
- * The offset to the nearest point goes to out. out may alias e or p, so the
- * stores follow the ROM's order.
  *
  * ROM: 0x800AEB54 (452 bytes)  race_frame_human_visibility
- * ROM: 0x800AD4C8 (264 bytes)  trk_edge_near
  */
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
@@ -67,35 +62,4 @@ void race_frame_human_visibility(void)
     } while (i < last);
 }
 
-/* ---- 0x800AD4C8 trk_edge_near -------------------------------------------------------
- * A leaf with an IPA float: the squared tolerance arrives in f18; it also clobbers f20 (= 0.0, not saved; no
- * host effect). e = a0 (f32 x +0, z +8), p = a1, out = a2:
- *   t = (e.z * p.z + p.x * e.x) / (e.z^2 + e.x^2)
- *   t < 0: out = (f32 0x801141B0 - p.x, 0, f32 0x801141B8 - p.z)
- *   t > 1: out = (e.x - p.x, 0, e.z - p.z)
- *   else : out = (e.x t - p.x, 0, e.z t - p.z)
- *   -> 0 when tol <= out.z^2 + out.x^2, else 1.
- * The ROM stores out.y before out.x in every branch and re-reads e.z / p.z from memory after
- * the out.x store (out may alias e / p): reproduced. */
-s32 race_frame_edge_near(u32 e, u32 p, u32 out, f32 tol)
-{
-    f32 ez = pp_ld_f32(e + 8), ex = pp_ld_f32(e);
-    f32 pz = pp_ld_f32(p + 8), px = pp_ld_f32(p);
-    f32 len2 = ez * ez + ex * ex;
-    f32 t = (ez * pz + px * ex) / len2;
-    if (t < 0.0f) {
-        pp_st_f32(out + 4, 0.0f);
-        pp_st_f32(out, pp_ld_f32(0x801141B0u) - px);
-        pp_st_f32(out + 8, pp_ld_f32(0x801141B8u) - pp_ld_f32(p + 8));
-    } else if (1.0f < t) {
-        pp_st_f32(out + 4, 0.0f);
-        pp_st_f32(out, ex - px);
-        pp_st_f32(out + 8, pp_ld_f32(e + 8) - pp_ld_f32(p + 8));
-    } else {
-        pp_st_f32(out + 4, 0.0f);
-        pp_st_f32(out, ex * t - px);
-        pp_st_f32(out + 8, pp_ld_f32(e + 8) * t - pp_ld_f32(p + 8));
-    }
-    f32 oz = pp_ld_f32(out + 8), ox = pp_ld_f32(out);
-    return tol <= oz * oz + ox * ox ? 0 : 1;
-}
+/* 0x800AD4C8 trk_edge_near: native, in trk_edge_near.c */

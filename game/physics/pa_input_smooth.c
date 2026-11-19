@@ -1,38 +1,54 @@
 /*
- * phys_input_smooth — computes the engine torque from the torque curve.
+ * engine (engine) — computes the engine torque from the torque curve.
  *
- * Called from the pre-phase. Engine angular speed (car+0x408) times a constant
- * becomes an rpm, and with the throttle (car+0x3D0 times 128, or 0 when
- * car+0x640 is set) is passed to enginetorque with car+0x40C; the result goes to
- * car+0x404. The scale constant differs for car+0x640 set, reverse (gear
- * car+0x3F4 < 0) and forward (0x801243E0, E4, E8). Torque is multiplied by 1.5 when
- * both rear road codes (car+0x614, +0x618) are 1 or 2, and by the constant at
- * 0x801243EC when car+0xA is set and the gear is not 4. No smoothing of input
- * happens here.
+ * Called from the pre-phase. Engine angular speed times a constant becomes an rpm, and with the throttle (times 128, or 0
+ * when the car's enabled byte is set) is passed to enginetorque with the car's torque curve; the result goes to the engine
+ * torque. The scale constant differs for the enabled byte set, reverse (gear < 0) and forward. Torque is multiplied by
+ * 1.5 when both rear road codes are 1 or 2, and by 0.925 when autotrans is set and the gear is not 4. No smoothing of input
+ * happens here. The three scale constants are 9.5493 (rad/s to rpm, 60 / 2 pi), rodata words 0x801243E0, E4 and E8 of the ROM,
+ * and 0x801243EC is 0.925.
+ *
+ * dc-const: 801243E0=4118C9F4,801243E4=4118C9F4,801243E8=4118C9F4,801243EC=3F6CCCCD   (the rodata words compiled in)
  *
  * ROM: 0x800E2F00 (428 bytes)
  */
-#include "physics/physai.h"
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef engine   /* rom_calls.h: the registry call macro of this function */
 
-static f32 torque(u32 car, f32 k, s32 thr)
+void engine(Car *car);
+
+#define K_RPM_DISABLED 0x1.3193e8p+3f   /* 0x801243E0 */
+#define K_RPM_REVERSE  0x1.3193e8p+3f   /* 0x801243E4 */
+#define K_RPM_FORWARD  0x1.3193e8p+3f   /* 0x801243E8 */
+#define K_TORQUE_AUTO  0x1.d9999ap-1f   /* 0x801243EC */
+
+static f32 torque(Car *car, f32 k, s32 thr)
 {
-    s16 rpm = (s16)pp_f2i_s32(LDR(Car, car, engine_rpm) * k);
-    return (f32)(s16)enginetorque(car, (s32)rpm, (s32)(s16)thr, LDW(car + 0x40C));
+    s16 rpm = (s16)pp_f2i_s32(car->engangvel * k);
+    return (f32)(s16)enginetorque(nat_map_n64(car), (s32)rpm, (s32)(s16)thr, (s32)car->torquecurve);
 }
 
-void phys_input_smooth(u32 car)
+void engine(Car *car)
 {
-    if (LDB(car + 0x640) != 0)
-        STR(Car, car, engine_torque, torque(car, RO_F32(0x801243E0u), 0));
-    else if (LDR(Car, car, gear_3f4) < 0)
-        STR(Car, car, engine_torque, torque(car, RO_F32(0x801243E4u), pp_f2i_s32(LDR(Car, car, throttle) * 128.0f)));
+    if (car->enabled != 0)
+        car->engtorque = torque(car, K_RPM_DISABLED, 0);
+    else if (car->gear_3F4 < 0)
+        car->engtorque = torque(car, K_RPM_REVERSE, pp_f2i_s32(car->throttle * 128.0f));
     else
-        STR(Car, car, engine_torque, torque(car, RO_F32(0x801243E8u), pp_f2i_s32(LDR(Car, car, throttle) * 128.0f)));
-    s32 w0 = LDW(car + 0x614), w1 = LDW(car + 0x618);
-    if ((w0 == 1 || w0 == 2) && (w1 == 1 || w1 == 2))
-        STR(Car, car, engine_torque, LDR(Car, car, engine_torque) * 1.5f);
-    if (LDB(car + 0xA) != 0 && LDR(Car, car, gear_3f4) != 4)
-        STR(Car, car, engine_torque, LDR(Car, car, engine_torque) * RO_F32(0x801243ECu));
+        car->engtorque = torque(car, K_RPM_FORWARD, pp_f2i_s32(car->throttle * 128.0f));
+    if ((car->roadcode_2_614 == 1 || car->roadcode_2_614 == 2) && (car->roadcode_3_618 == 1 || car->roadcode_3_618 == 2))
+        car->engtorque = car->engtorque * 1.5f;
+    if (car->autotrans != 0 && car->gear_3F4 != 4)
+        car->engtorque = car->engtorque * K_TORQUE_AUTO;
 }
+
+PPRet pp_thunk_engine(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    engine((Car *)nat_ptr(a[0].v.i));
+    return r;
+}
+const PPPortInfo pp_info_engine = { "engine", 0x800E2F00u, "i", 'v', 32, pp_thunk_engine, 'h' };

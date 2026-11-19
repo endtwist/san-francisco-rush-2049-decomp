@@ -12,7 +12,6 @@
  * ROM: 0x800A5BB8 (372 bytes)  race_load_slots_reset
  * ROM: 0x800BB9B0 (2104 bytes)  race_load_venue
  * ROM: 0x800F6AB8 (2180 bytes)  race_load_ghosts
- * ROM: 0x80096130 (264 bytes)  race_load_slot_release
  * ROM: 0x8009508C (32 bytes)  race_load_cmp_name
  * ROM: 0x8008AD48 (36 bytes)  race_load_cmp_name4
  */
@@ -400,32 +399,4 @@ s32 race_load_cmp_name4(u32 a, u32 b)
     return rom_strcmp(a + 4, b + 4);
 }
 
-/* ---- 0x80096130 resource slot release -------------------------------------
- * Called for every loaded slot by 0x800A5BB8 above and by the state change's
- * pre-process 0x800CA300 (wheel_setup_initial path) on the way into the race.
- * The ROM's gfx-task busy-wait (80096164..80096188) never ends on the host
- * while a task is in flight (seen on the SELECT TRACK -> 0x40000 transition),
- * so the spin hands time on through race_load_spin_hook. ROM order: slot s =
- * 0x80156D38 + 20 i; data = s+0xC; data == 0 -> return; spin while s16
- * 0x8002EB70; osRecvMesg(0x80152770, 0, BLOCK); heap free 0x80095FD8 (a1 =
- * data, a2 = 0; its a0 is not read); osSendMesg(0x80152770, 0, NOBLOCK); s+0xC
- * = 0; memset 8 bytes at 0x801161F4 + 8 i, 0x80151AE8 + 8 i, 0x80138670 + 8 i
- * (the slot's object / texture / palette directories). Frame 0x48 (ROM). */
-/* 0x80096130 */
-void race_load_slot_release(s32 i)
-{
-    PP_FRAME_ROM(sp, 0x48);   /* frame */
-    pp_st_u32(sp + 0x48, (u32)i);
-    u32 s = 0x80156D38u + (u32)i * 20u;
-    u32 data = pp_ld_u32(s + 0xC);
-    if (data == 0) return;
-    spin_gfx_count();
-    rom_osRecvMesg(0x80152770u, 0, 1);
-    heap_free(data, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
-    pp_st_u32(s + 0xC, 0);
-    u32 o = (u32)pp_ld_s32(sp + 0x48) * 8u;
-    rom_memset(0x801161F4u + o, 0, 8);
-    rom_memset(0x80151AE8u + o, 0, 8);
-    rom_memset(0x80138670u + o, 0, 8);
-}
+/* 0x80096130 resource slot release: native, in res_slot_release.c */

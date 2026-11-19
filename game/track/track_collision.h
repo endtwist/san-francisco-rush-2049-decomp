@@ -57,7 +57,7 @@ u16  trk_vidx_decode(u32 src, s32 n, u16 *dst);
 /* 0x800AD650: poly s16 matrix * 2^-14 */
 void trk_poly_mat(f32 out[9], u32 src);
 /* 0x800AD4C8: is local point within sqrt(tol) of edge segment 0->e (xz) */
-s32  trk_edge_near(const f32 e[3], const f32 p[3], f32 tmp[3], f32 tol);
+s32  trk_edge_near_mem(const f32 e[3], const f32 p[3], f32 tmp[3], f32 tol);
 /* 0x800C3AD0: point-over-polygon test (non-ABI in ROM: uses caller s-regs).
  * prev == NULL for the wheel path. Returns 0, 1 (inside) or -1 (on edge). */
 s32  trk_poly_test(u32 poly, u16 *seg_out, f32 lmat[9], f32 lout[3],

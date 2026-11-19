@@ -89,6 +89,22 @@ index of -65536 makes the original write 64 KB below its table; native code cann
 and gives its hash, and `--skip HASH,..` leaves it out. `--mutate` leaves out the cases the unmutated native code
 already fails and says how many.
 
+A converted file can steer the variants with lines in its header comment (read by `dc.py` from the file that holds its `pp_info_<name>`):
+
+- `dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` -- words the variants never change (the ROM rodata constants the converted code
+  has compiled in; `dc-const` also adds the word to every case that lacks it).
+- `dc-vary: ADDR=VAL,ADDR=VAL; ADDR=VAL,...` -- forced variants: for each recorded case whose touched words include every address of a
+  group, one variant with those entry words set, run on the reference like any other. For a boundary a pair of words has to hit exactly
+  (a float difference equal to its limit), which +-1 and random changes never reach.
+
+Where no session calls a function (`NOCASES`), `tools/native/targeted/` holds generators of hand-written cases (`dcc_lib.py` writes the
+record format; `u3_cases.py` is the one for `car_orientation_renormalize`); the unconverted port has to pass them first
+(`diffcheck --cases DIR --tree REFTREE FUNCTION` without `--state`).
+
+A hand port that reads or writes RDRAM through `gc_r*` / `gc_w*` (game/core) is recorded too: the `PP_CALLREC` build reports those
+accesses (`core.c`). A port registered by the built-in table of `game/runtime/hand_adapters.c` has no registry entry the harness can link
+for the unconverted version: the recorded cases replay against its converted file, but `--perturb` has no reference for it (0 variants).
+
 ## Mutation (keeping V3)
 
 V3 is the ROM differential plus an executed-line mutant kill rate of at least 80%. The converted function is

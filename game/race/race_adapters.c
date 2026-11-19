@@ -10,7 +10,6 @@
  * ROM: 0x800D2FA8 (1160 bytes)  race_branch_map
  * ROM: 0x800E5D64 (1296 bytes)  race_replay_step (ghost_frame)
  * ROM: 0x800D169C (556 bytes)  race_route_progress
- * ROM: 0x800E543C (700 bytes)  race_car_reset
  * ROM: 0x800D3B28 (4700 bytes)  race_respawn_place
  * ROM: 0x800EC0DC (180 bytes)  race_frame_players
  * ROM: 0x800FA9B4 (924 bytes)  race_frame_update
@@ -44,7 +43,6 @@ s32 race_branch_remap(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typ
 s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed, s32 depth);
 s32 race_replay_step(s32 player, u32 dt_out);
 void race_route_progress(void);
-void race_car_reset(s32 action, s32 index);
 void race_respawn_place(u32 car);
 
 void race_frame_players(void);
@@ -70,7 +68,6 @@ static PPRet h_branch_map(const PPArg *a)
 }
 static PPRet h_replay_step(const PPArg *a) { RET0; r.i = (u32)race_replay_step((s32)a[0].v.i, a[1].v.i); return r; }
 static PPRet h_route_progress(const PPArg *a) { RET0; (void)a; race_route_progress(); return r; }
-static PPRet h_car_reset(const PPArg *a) { RET0; race_car_reset((s32)a[0].v.i, (s32)a[1].v.i); return r; }
 static PPRet h_respawn_place(const PPArg *a) { RET0; race_respawn_place(a[0].v.i); return r; }
 
 static PPRet h_frame_players(const PPArg *a) { RET0; (void)a; race_frame_players(); return r; }
@@ -90,7 +87,6 @@ static const PPPortInfo hr_branch_remap = { "race_branch_remap", 0x800D3430u, "i
 static const PPPortInfo hr_branch_map = { "race_branch_map", 0x800D2FA8u, "iiiiii", 'i', 32, h_branch_map, 'h' };
 static const PPPortInfo hr_replay_step = { "ghost_frame", 0x800E5D64u, "ii", 'i', 32, h_replay_step, 'h' };
 static const PPPortInfo hr_route_progress = { "race_route_progress", 0x800D169Cu, "", 'v', 32, h_route_progress, 'h' };
-static const PPPortInfo hr_car_reset = { "race_car_reset", 0x800E543Cu, "ii", 'v', 32, h_car_reset, 'h' };
 static const PPPortInfo hr_respawn_place = { "race_respawn_place", 0x800D3B28u, "i", 'v', 32, h_respawn_place, 'h' };
 
 static const PPPortInfo hr_frame_players = { "race_frame_players", 0x800EC0DCu, "", 'v', 32, h_frame_players, 'h' };
@@ -106,8 +102,10 @@ static const PPPortInfo hr_time_limit = { "race_time_limit", 0x800FBED8u, "", 'f
 static const PPPortInfo hr_rank_update = { "race_rank_update", 0x800D1AB0u, "", 'v', 32, h_rank_update, 'h' };
 static const PPPortInfo hr_finish_place = { "race_finish_place", 0x800D1CE0u, "if", 'v', 32, h_finish_place, 'h' };
 
+/* race_car_reset is native: its registry entry (pp_info, thunk) is in its own file */
+extern const PPPortInfo pp_info_race_car_reset;
 static const PPPortInfo *const race_hand_table[] = {
-    &hr_branch_remap, &hr_branch_map, &hr_replay_step, &hr_route_progress, &hr_car_reset, &hr_respawn_place,
+    &hr_branch_remap, &hr_branch_map, &hr_replay_step, &hr_route_progress, &pp_info_race_car_reset, &hr_respawn_place,
     &hr_frame_players, &hr_frame_update, &hr_player_update, &hr_race_init,
     &hr_stunt_frame, &hr_drone_catchup, &hr_race_state, &hr_countdown, &hr_go_reset, &hr_time_limit,
     &hr_rank_update, &hr_finish_place,

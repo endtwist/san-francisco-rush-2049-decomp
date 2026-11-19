@@ -566,3 +566,55 @@ the unconverted reference; mutation by `diffcheck --mutate`). Numbers are in `to
   in `core_tests.sh` (80 million words round-trip, 2,000 reads of the real bank equal the file). The six design-blocked units stay blocked on what
   their own state needs (reasons in `design_decisions.tsv`): the type is no longer what blocks them.
 
+
+## Round 1, U3-handports (branch `native/r1-U3-handports`)
+
+Task: the 32 ROM-only / hand-port callees that `callee_interfaces.tsv` marked `convert`, and the 16 schedule units blocked only by them.
+Measured on the branch, every function by `tools/native/diffcheck` on all recorded calls of the 22 sessions, `--perturb 24`, and
+`--mutate --per 12` (V3 bar: 80% of the executed-line mutants killed; archived in `tools/port/data/mutation/`).
+
+| function | file | recorded cases | perturbed (variants, failing) | mutants killed |
+|---|---|---|---|---|
+| `engine` 0x800E2F00 | physics/pa_input_smooth.c | 82 | 3,100 valid, 0 | 11 of 12 = 92% |
+| `autoshift` 0x800E31D4 | physics/pa_pre_sub.c | 59 | 710, 0 | 12 of 12 = 100% |
+| `car_orientation_renormalize` 0x800CF290 | physics/pa_flag_reset.c | 0 (no session calls it); 5 targeted | 120, 0 | 5 of 5 = 100% |
+| `crash_wreck_timer` 0x800D138C | crash/crash_wreck.c | 10 | 221, 18 out of domain (bound assertion on the slot) | 6 of 7 = 86% (`dc-vary` forced variants for the two float / byte boundaries) |
+| `res_slot_release` 0x80096130 | race/res_slot_release.c | 22 | 180, 8 out of domain | 2 of 2 = 100% |
+| `trk_edge_near` 0x800AD4C8 | race/trk_edge_near.c | 107 | 20,758 valid, 0 (2 of 18,467 cases are NaN-payload variants the unmutated code also fails) | 11 of 12 = 92% |
+| `race_car_tracked` 0x800CF604 | race/race_car_tracked.c | 23 | none: built-in table, no reference | 5 of 6 = 83% |
+| `race_car_snapshot` 0x800D4D84 | race/race_car_snapshot.c | 121 | none: built-in table, no reference | 3 of 3 = 100% |
+| `race_car_reset` 0x800E543C | race/race_car_reset.c | 12 recorded + 15 targeted (`targeted/u3_cases.py`) | 189, 0 | 11 of 12 = 92% |
+| unit `drivetrain` | physics/drivetrain.c | 117 | 291, 0 | 12 of 12 = 100% |
+| unit `track_data_release` | track/track_data_release.c | 1 | 24, 0 | no executed operator site (straight-line code) |
+
+Each converted function has a native-pointer signature (typed `Car *`, `game_car[]`, `cars[]`, `slots[]` members, locals, structured
+control flow), its registry entry (`pp_info_<name>`, thunk) in its own file, and the disposition `native` in `callee_interfaces.py` /
+`.tsv`. Calls to other ROM functions stay `pp_call` with `nat_map_n64(...)` addresses until the switch (the recorded call sequence is
+what diffcheck compares), as in every converted unit.
+
+Findings:
+
+- `race_init` (identity-baseline failure, not diagnosed before): the port writes through the `gc_r*` / `gc_w*` accessors of
+  `game/core/core.c`, which the `PP_CALLREC` recorder did not see, so the recorded touched set missed the stored words (the failing words
+  were `cars[].+0x7DC`, `game_car[].+0xF8` ...). `gc_ptr` now reports to the recorder under `PP_CALLREC` (compiled out otherwise);
+  re-recorded, the identity baseline of `race_init` is 10 of 10. Three of the ports above (`race_car_tracked`, `race_car_snapshot`,
+  `race_car_reset`) could not be recorded before that fix (zero touched words).
+- `race_car_tracked` is called with slot 6 in three recorded calls (one past `game_car[6]`); the original reads the words beyond the
+  table and returns 0. The native function returns 0 for a slot outside the table.
+- `track_collision.c` held a second, emulated-memory copy of `trk_edge_near`; it is `trk_edge_near_mem` now and its caller
+  `trk_poly_test` moves to the native one when it converts.
+- Harness additions (`tools/native/README.md`): `dc-vary:` header lines (forced variants for boundaries a pair of words has to hit),
+  hand-written targeted cases for functions no session calls (`tools/native/targeted/u3_cases.py`), header lines read from the file that
+  holds `pp_info_<name>`, ports of the built-in table of `hand_adapters.c` replay against their converted file. `nat_args.h`: argument
+  marshalling of a thunk for operands that are words of the caller's emulated frame.
+
+Not converted, with the reason (the owner's rule: truly impossible in this assignment, exact reason):
+
+- Units that pass a frame-local buffer to a ROM callee that fills it (`road` / `phys_phase_a` out-point at sp+0xA8, `title_pos_calc` with
+  `mat3_mul_vec3`, `hud_place_counter_draw` text string, `text_sprintf` / `text_printf` 256-byte buffer, `viewport_setup`): the harness
+  documents "a callee that writes into the function's own frame" as not covered, and a native local has no N64 address for the
+  recorded call arguments.
+- Model gaps, which are types-model work (U2) and not this task's files: `arr_80156D38_t` has no owner byte (+6; `res_release_by_id`),
+  `layers_t` / the battle `hud` array have fewer members or elements than the code touches (`rf_car_surface_layers`, `battle_player_reset`
+  with players 1..3), `road_graph.branches` and `routes.points` are untyped `u32` (`race_road_next`, `race_branch_remap`, `ai_drive`),
+  the Controller Pak note objects have no heap type (`pak_dirty_mark`, `pak_note_flush*`, `pak_ghost_*`, `pak_note_check_repair`).

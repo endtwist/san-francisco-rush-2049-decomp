@@ -2672,25 +2672,31 @@
 "src_sha": "09015e86c07eec66c34f8d69a896ab6ff81dc1db8946a5b4c47c431c3e2ed918"
 },
 "drivetrain": {
-"code_lines": 36,
+"cases": 2342,
+"code_lines": 25,
 "equivalent": 0,
-"executed_lines": 36,
-"killed": 8,
+"executed_lines": 25,
+"killed": 12,
 "log": [
-"' + ' -> ' - ' line 30: killed",
-"' + ' -> ' - ' line 39: killed",
-"' + ' -> ' - ' line 44: killed",
-"' + ' -> ' - ' line 24: killed",
-"' + ' -> ' - ' line 27: killed",
-"' + ' -> ' - ' line 21: killed",
+"' + ' -> ' - ' line 45: killed",
+"' + ' -> ' - ' line 37: killed",
+"' + ' -> ' - ' line 43: killed",
+"' == ' -> ' != ' line 35: killed",
+"' + ' -> ' - ' line 40: killed",
+"' != ' -> ' == ' line 28: killed",
 "' + ' -> ' - ' line 46: killed",
-"' + ' -> ' - ' line 47: killed"
+"' + ' -> ' - ' line 36: killed",
+"' * ' -> ' + ' line 48: killed",
+"' <= ' -> ' < ' line 41: killed",
+"' * ' -> ' + ' line 49: killed",
+"' + ' -> ' - ' line 34: killed"
 ],
-"mutants": 8,
-"sites_executed": 132,
-"sites_total": 132,
+"mutants": 12,
+"sites_executed": 20,
+"sites_total": 20,
 "src": "game/physics/drivetrain.c",
-"src_sha": "e6fdf7786e820102d34e1e86b3e283aec1e0eb2498c98290e2b942692f611bb9"
+"src_sha": "a05774855c1bb6d325a40ffbdaf98f693b27a0b675fef689ec2fd745e0cb6f7c",
+"via": "native-diffcheck"
 },
 "effect_entity_pool_init": {
 "code_lines": 24,
@@ -10459,16 +10465,18 @@
 "src_sha": "37cde31cc1be5096d6af740c60e63e85375d181b72f5b4b545da272e0008faf4"
 },
 "track_data_release": {
-"code_lines": 11,
+"cases": 58,
+"code_lines": 9,
 "equivalent": 0,
-"executed_lines": 11,
+"executed_lines": 9,
 "killed": 0,
 "log": [],
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/track/track_data_release.c",
-"src_sha": "21bdbe29f3a5937271d6f919dad6c5b997fc342f3ef96d92f03da2d412e67769"
+"src_sha": "0e1ca0cdbd52d5a3dc2809cd95587d42c20262e51198788d2344445d7e9252b0",
+"via": "native-diffcheck"
 },
 "track_point_list_advance": {
 "cases": 37,

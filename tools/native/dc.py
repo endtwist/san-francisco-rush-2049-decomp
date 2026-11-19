@@ -121,6 +121,18 @@ class Index:
                         continue
                     for m in re.finditer(r'ROM:\s*0x([0-9A-Fa-f]{8})', head):
                         self._rom.setdefault(int(m.group(1), 16), []).append(p)
+                    # an adapter lane file (hand_<key>_register) holds the addresses it registers in its PPPortInfo rows, not
+                    # always in a `ROM:` header line (crash10_adapters.c: `ROM: none`)
+                    if f.endswith('_adapters.c') and f not in ('hand_adapters.c', 'boot_adapters.c'):
+                        try:
+                            body = open(p, errors='replace').read()
+                        except OSError:
+                            body = ''
+                        if re.search(r'hand_\w+_register', body):
+                            for m in re.finditer(r'\{\s*"[^"]*"\s*,\s*0x([0-9A-Fa-f]{8})u?\s*,|\bH[IC]?\(\w+,\s*"[^"]*",\s*0x([0-9A-Fa-f]{8})u?', body):
+                                a = int(m.group(1) or m.group(2), 16)
+                                if p not in self._rom.setdefault(a, []):
+                                    self._rom[a].append(p)
         return self._rom
 
     def target(self, addr, origin=None, hand_src=None):
@@ -132,8 +144,15 @@ class Index:
         if origin == 'h' and hand_src:    # several hand ports of one address exist: the recorded one is named by its registering file
             reg = os.path.join(self.tree, re.sub(r'^game/', '', hand_src))
             if os.path.basename(reg) in ('boot_adapters.c', 'hand_adapters.c') or not re.search(r'hand_\w+_register', open(reg, errors='replace').read() if os.path.exists(reg) else ''):
-                raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table; the harness has no registry entry for it' % (addr, name, hand_src))
-            files = [reg] + [f for f in files if f != reg and not f.endswith('_adapters.c')]
+                # a built-in table: the harness has a registry entry only where the port has been converted (its own file holds
+                # pp_info_<name> for this address)
+                own = [f for f in files if not f.endswith('_adapters.c') and os.path.exists(f)
+                       and re.search(r'PPPortInfo\s+pp_info_\w+\s*=\s*\{\s*"[^"]*"\s*,\s*0x%08X' % addr, open(f, errors='replace').read(), re.I)]
+                if not own:
+                    raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table; the harness has no registry entry for it' % (addr, name, hand_src))
+                files = own
+            else:
+                files = [reg] + [f for f in files if f != reg and not f.endswith('_adapters.c')]
         if origin == 'h' and m:       # production runs the hand port when both exist (hand > registry): that is the one recorded
             ad = [f for f in files if f.endswith('_adapters.c')]
             if not ad:
@@ -154,7 +173,23 @@ class Index:
                 t.key = re.sub(r'_adapters\.c$', '', os.path.basename(ad[0]))
         if not t.src and not t.adapter:
             raise NoSource('no source implements 0x%08X (%s) in %s' % (addr, name, self.tree))
-        if t.origin == 'h' and not t.adapter:
+        if t.origin == 'h' and not t.adapter and t.src and os.path.exists(t.src):
+            # a converted hand port keeps its registry entry (pp_info_<name>, thunk) in its own file: the adapter table of its
+            # lane lists that symbol, or (a port of a built-in table) the entry is the harness's only registry entry for it
+            txt = open(t.src, errors='replace').read()
+            mm = re.search(r'PPPortInfo\s+(pp_info_\w+)\s*=\s*\{\s*"[^"]*"\s*,\s*0x%08X' % addr, txt, re.I)
+            if mm:
+                for dp, dn, fn in os.walk(self.tree):
+                    dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
+                    for f in fn:
+                        if f.endswith('_adapters.c') and f not in ('hand_adapters.c', 'boot_adapters.c'):
+                            ap = os.path.join(dp, f)
+                            body = open(ap, errors='replace').read()
+                            if re.search(r'hand_\w+_register', body) and re.search(r'\b%s\b' % mm.group(1), body):
+                                t.adapter, t.key = ap, re.sub(r'_adapters\.c$', '', f)
+                if not t.adapter:
+                    t.info = mm.group(1)
+        if t.origin == 'h' and not t.adapter and not t.info:
             raise NoSource('0x%08X (%s): a hand port with no *_adapters.c file (registered by a built-in table: boot_adapters.c, hand_adapters.c); the harness has no registry entry for it' % (addr, name))
         if t.src and t.origin != 'h':
             txt = open(t.src, errors='replace').read()
@@ -204,6 +239,45 @@ class Build:
 
     _lock = threading.Lock()
     _plocks = {}
+    _syms = None
+    _funcs = None
+
+    def func_src(self, name):
+        """the one non-test source of the tree that defines the function `name` at the start of a line"""
+        if Build._funcs is None or Build._funcs[0] != self.tree:
+            m = {}
+            for dp, dn, fn in os.walk(self.tree):
+                dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures', 'native')]
+                for f in fn:
+                    if f.endswith('.c'):
+                        p = os.path.join(dp, f)
+                        try:
+                            body = open(p, errors='replace').read()
+                        except OSError:
+                            continue
+                        for mm in re.finditer(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*\{', body):
+                            m.setdefault(mm.group(1), []).append(p)
+            Build._funcs = (self.tree, m)
+        c = Build._funcs[1].get(name, [])
+        return c[0] if len(c) == 1 else None
+
+    def info_src(self, sym):
+        """the source file of the tree that defines the registry entry `sym` (PPPortInfo pp_info_<name> = ...)"""
+        if Build._syms is None or Build._syms[0] != self.tree:
+            m = {}
+            for dp, dn, fn in os.walk(self.tree):
+                dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
+                for f in fn:
+                    if f.endswith('.c') and not f.endswith('_adapters.c'):
+                        p = os.path.join(dp, f)
+                        try:
+                            body = open(p, errors='replace').read()
+                        except OSError:
+                            continue
+                        for mm in re.finditer(r'PPPortInfo\s+(pp_info_\w+)\s*=\s*\{[^}]*,\s*\'h\'\s*\}', body):
+                            m[mm.group(1)] = p
+            Build._syms = (self.tree, m)
+        return Build._syms[1].get(sym)
 
     def obj(self, src, extra=(), tag=''):
         with Build._lock:
@@ -300,6 +374,13 @@ class Build:
                     if os.path.exists(f) and f not in have:
                         have.add(f)
                         objs.append(self.obj(f))
+                # converted hand ports listed by their registry symbol (pp_info_<name>, defined in their own file): the table
+                # of the adapter file names every one, so every one of them is linked
+                for sym in set(re.findall(r'\b(pp_info_\w+)\b', open(t.adapter, errors='replace').read())):
+                    f = self.info_src(sym)
+                    if f and f not in have:
+                        have.add(f)
+                        objs.append(self.obj(f))
         lib = a.lib if a.lib not in (None, True) else None
         if a.lib is True or a.lib is None:
             cand = [os.environ.get('DC_LIB'), os.path.join(os.environ.get('GC_BUILD_DIR', ''), 'ported/libgamecore_ported.a')]
@@ -308,6 +389,23 @@ class Build:
         tmp = '%s.%d.%d' % (name, os.getpid(), threading.get_ident())
         cmd = [CC, '-o', tmp] + list(extra_flags) + objs + ([lib] if lib else []) + ['-lz', '-lm', '-lpthread']
         r = sh(cmd)
+        # a hand-port lane links more sources than its .mk lists (the Makefile's SHIM_DEPS carry some): a function the adapter
+        # table needs and no linked object defines is looked up in the tree's own sources
+        for _round in range(3):
+            if not r.returncode or not any(t.adapter for t in self.targets):
+                break
+            und = sorted(set(re.findall(r'"_?(\w+)", referenced from', r.stderr)))
+            add = []
+            for u in und:
+                f = self.func_src(u)
+                if f and f not in have:
+                    have.add(f)
+                    add.append(f)
+            if not add:
+                break
+            objs += [self.obj(f) for f in add]
+            cmd = [CC, '-o', tmp] + list(extra_flags) + objs + ([lib] if lib else []) + ['-lz', '-lm', '-lpthread']
+            r = sh(cmd)
         if not r.returncode:
             os.replace(tmp, name)
         if r.returncode:
@@ -384,7 +482,7 @@ def perturb(a, t, tree):
     b = Build(ra, rt, [rtgt])
     exe = b.exe([rtgt.src])
     out = os.path.join(a.cases, 'perturbed')
-    cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + files
+    cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + HDR.get(t.addr, []) + files
     r = subprocess.run(cmd, capture_output=True, text=True)
     m = re.search(r'PERTURB \S+ \S+ variants=(\d+) valid=(\d+) from (\d+) cases', r.stdout)
     if not m:
@@ -393,7 +491,51 @@ def perturb(a, t, tree):
     print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases (reference: %s)' % (t.name, t.addr, m.group(2), m.group(1), m.group(3), rt))
 
 
+HDR = {}
+_OWN = {}
+
+
+def own_srcs(tree, addr):
+    """the non-adapter sources of the tree that define the registry entry (PPPortInfo pp_info_<name> = {"name", ADDR ...) of `addr`: where a
+    converted function keeps its dc-keep / dc-const / dc-vary lines when the ROM header search names another file for the address"""
+    if tree not in _OWN:
+        m = {}
+        for dp, dn, fn in os.walk(tree):
+            dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
+            for f in fn:
+                if f.endswith('.c') and not f.endswith('_adapters.c'):
+                    p = os.path.join(dp, f)
+                    try:
+                        body = open(p, errors='replace').read()
+                    except OSError:
+                        continue
+                    for mm in re.finditer(r'PPPortInfo\s+pp_info_\w+\s*=\s*\{\s*"[^"]*"\s*,\s*0x([0-9A-Fa-f]{8})', body):
+                        m.setdefault(int(mm.group(1), 16), []).append(p)
+        _OWN[tree] = m
+    return _OWN[tree].get(addr, [])
+
+
+def hdr_flags(srcs):
+    """`dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` in the header of a converted file (the ROM constants it compiled in:
+    the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
+    a pair of words has to hit exactly): -> harness flags"""
+    keep, const, vary = [], [], []
+    for sp in srcs:
+        try:
+            head = open(sp, errors='replace').read(6000)
+        except (OSError, TypeError):
+            continue
+        for m in re.finditer(r'dc-keep:\s*([0-9A-Fa-f,\- ]+)', head):
+            keep += [x.strip() for x in m.group(1).split(',') if x.strip()]
+        for m in re.finditer(r'dc-const:\s*([0-9A-Fa-f=, ]+)', head):
+            const += [x.strip() for x in m.group(1).split(',') if x.strip()]
+        for m in re.finditer(r'dc-vary:\s*([0-9A-Fa-f=,; ]+)', head):
+            vary.append(m.group(1).strip().replace(' ', ''))
+    return (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else [])
+
+
 def run_exe(exe, addr, files, a, extra=()):
+    extra = list(extra) + HDR.get(addr, [])
     cmd = [exe, '--fn', '0x%08X' % addr, '-t', str(a.t)] + (['-v'] if a.v else []) + (['-x'] if a.x else []) + (['--skip', a.skip] if a.skip else []) + list(extra) + files
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, a.t * 200))
@@ -546,7 +688,8 @@ def mutate(a, tree, idx, t):
     files = case_files(a.cases, t.addr, not a.recorded_only)
     if not files:
         die('%s: no recorded calls to mutate against' % t.name, 1)
-    srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or [t.src]
+    own = own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too
+    srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([own[0]] if own else [t.src])
     src_path = srcs[0]
     b = Build(a, tree, [t])
     exe = b.exe(srcs)
@@ -682,6 +825,8 @@ def main():
             nosrc.append((s, str(e)))
     if a.src and len(targets) != 1:
         die('--src applies to one function')
+    for t in targets:
+        HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src])
     if a.perturb:
         for t in targets:
             perturb(a, t, tree)
@@ -708,8 +853,11 @@ def main():
             for n, r in allres.items():
                 f = part_of(n, a.archive_dir)
                 if not f:
-                    print('archive: %s has no entry in tools/port/data/mutation/*.json; not archived' % n)
-                    continue
+                    # a hand port that never had a part entry (the unconverted ports of the callees of the schedule units): its
+                    # native evidence goes to native-handports.json, in the same layout
+                    f = os.path.join(a.archive_dir or os.path.join(ROOT, 'tools/port/data/mutation'), 'native-handports.json')
+                    if not os.path.exists(f):
+                        open(f, 'w').write('{}\n')
                 d = json.load(open(f)); d[n] = r
                 json.dump(d, open(f, 'w'), indent=1, sort_keys=True); open(f, 'a').write('\n')
                 print('archived %s in %s' % (n, os.path.relpath(f, ROOT) if f.startswith(ROOT) else f))

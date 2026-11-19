@@ -1,42 +1,55 @@
 /*
  * crash_wreck_timer — advances the wreck state of one car each tick.
  *
- * Called for every car the car update processes; index is the car slot (s16). With
- * rec = player record 0x80152818 + index * 0x3B8 and car = 0x8014A250 + index * 0x808,
- * the state byte rec+0x358 works as follows. State 0: once the crash byte car+0x640 is
- * set and rec+0x359 is not positive, it sets rec+0xED = -1 (the race frame update starts
- * the explosion from that), calls the camera helper 0x800C4F68(2, car, 0), moves to
- * state 1 and stamps rec+0x10C with the car clock car+0x714. State 1: after the car
- * clock has advanced by more than 2.25 s in game mode 6 (battle), or 3.5 s otherwise, it
- * moves to state 2, which the car update acts on (respawn). Other states do nothing.
+ * Called for every car the car update processes; index is the car slot (s16). With rec = the car's CarData record and car
+ * the car's Car, the state byte rec->clear works as follows. State 0: once the crash byte car->enabled is set and
+ * rec->pl_excluded is not positive, it sets rec->respawn_event = -1 (the race frame update starts the explosion from that),
+ * calls the camera helper 0x800C4F68(2, car, 0), moves to state 1 and stamps rec->wreck_time with the car clock. State 1:
+ * after the car clock has advanced by more than 2.25 s in game mode 6 (battle), or 3.5 s otherwise, it moves to state 2,
+ * which the car update acts on (respawn). Other states do nothing.
+ *
+ * dc-vary: 80152B70=00000000,8014A890=01000000; 80152B70=01000000,8014A110=00000000,80152924=00000000,8014A964=40600000; 80152B70=01000000,8014A110=00000006,80152924=00000000,8014A964=40100000
+ *   (forced variants for car 0: state 0 with the crash byte set and pl_excluded 0; state 1 with the clock exactly 3.5 s, and in battle 2.25 s, after the stamp)
  *
  * ROM: 0x800D138C (360 bytes)
  */
-#include "crash/crash.h"
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
-#include "state.h"
-
-#define G_MODE  0x8014A110u
-#define G_PREC  0x80152818u
-#define G_CARS  0x8014A250u
+#include "crash/crash.h"
 
 void crash_wreck_timer(s32 index_w)
 {
     s32 i = (s16)index_w;
-    u32 rec = G_PREC + (u32)i * 0x3B8u;
-    s8 st = pp_ld_s8(rec + 0x358);
-    if (st == 0) {
-        if (pp_ld_s8(rec + 0x359) > 0) return;
-        u32 car = G_CARS + (u32)i * 0x808u;
-        if (pp_ld_s8(car + 0x640) == 0) return;
-        pp_st_s8(rec + 0xED, -1);
-        car_place_on_path(2, car, 0);
-        pp_st_s8(rec + 0x358, 1);
-        pp_st_f32(rec + 0x10C, pp_ld_f32(car + 0x714));
-    } else if (st == 1) {
-        u32 car = G_CARS + (u32)i * 0x808u;
-        f32 limit = LD(g_game_mode) == 6 ? 2.25f : 3.5f;
-        f32 dt = pp_ld_f32(car + 0x714) - pp_ld_f32(rec + 0x10C);
-        if (limit < dt) pp_st_s8(rec + 0x358, 2);
+    CarData *rec;
+    Car *car;
+
+    NAT_IDX(i, 6);
+    rec = &game_car[i];
+    car = &cars[i];
+    if (rec->clear == 0) {
+        if (rec->pl_excluded > 0)
+            return;
+        if (car->enabled == 0)
+            return;
+        rec->respawn_event = -1;
+        car_place_on_path(2, nat_map_n64(car), 0);
+        rec->clear = 1;
+        rec->wreck_time = car->clock;
+    } else if (rec->clear == 1) {
+        f32 limit = game_mode == 6 ? 2.25f : 3.5f;
+        f32 dt = car->clock - rec->wreck_time;
+        if (limit < dt)
+            rec->clear = 2;
     }
 }
+
+PPRet pp_thunk_crash_wreck_timer(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    crash_wreck_timer((s32)a[0].v.i);
+    return r;
+}
+const PPPortInfo pp_info_crash_wreck_timer = { "crash_wreck_timer", 0x800D138Cu, "i", 'v', 32, pp_thunk_crash_wreck_timer, 'h' };

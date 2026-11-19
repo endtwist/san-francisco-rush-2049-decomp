@@ -147,8 +147,9 @@ void trk_poly_mat(f32 out[9], u32 src)
     for (int i = 0; i < 9; i++) out[i] = (f32)trk_rs16(src + 2 * i) * k;
 }
 
-/* ---- 0x800AD4C8 (float tolerance arrives in f18 in the ROM) ------------- */
-s32 trk_edge_near(const f32 e[3], const f32 p[3], f32 tmp[3], f32 tol)
+/* ---- 0x800AD4C8 (float tolerance arrives in f18 in the ROM): the emulated-memory copy, named trk_edge_near_mem so that
+ * the native port game/race/trk_edge_near.c can carry the registry name ------------- */
+s32 trk_edge_near_mem(const f32 e[3], const f32 p[3], f32 tmp[3], f32 tol)
 {
     f32 ex = e[0], ez = e[2];
     f32 len2 = ez * ez + ex * ex;
@@ -196,7 +197,7 @@ s32 trk_poly_test(u32 poly, u16 *seg_out, f32 lmat[9], f32 lout[3],
     {
         f32 f0 = (v[2] - lout[2]) * v[0] - v[2] * (v[0] - lout[0]);
         if (f0 < 0.0f) {
-            if (!trk_edge_near(v, lout, tmp, trk_rf(0x80123F70))) return 0;
+            if (!trk_edge_near_mem(v, lout, tmp, trk_rf(0x80123F70))) return 0;
             res = -1;
             goto done;
         }
@@ -206,7 +207,7 @@ s32 trk_poly_test(u32 poly, u16 *seg_out, f32 lmat[9], f32 lout[3],
     {
         f32 f0 = lout[2] * v[0] - v[2] * lout[0];
         if (f0 < 0.0f) {
-            if (!trk_edge_near(v, lout, tmp, trk_rf(0x80123F74))) return 0;
+            if (!trk_edge_near_mem(v, lout, tmp, trk_rf(0x80123F74))) return 0;
             res = -1;
             goto done;
         }
@@ -220,7 +221,7 @@ s32 trk_poly_test(u32 poly, u16 *seg_out, f32 lmat[9], f32 lout[3],
         q[0] = lout[0] - px; q[1] = 0.0f; q[2] = lout[2] - pz;
         f32 f0 = q[2] * e[0] - e[2] * q[0];
         if (f0 < 0.0f) {
-            if (!trk_edge_near(e, q, tmp, trk_rf(0x80123F78))) return 0;
+            if (!trk_edge_near_mem(e, q, tmp, trk_rf(0x80123F78))) return 0;
             res = -1;
             goto done;
         }

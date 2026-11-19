@@ -106,6 +106,9 @@ LIB_SRCS := \
   race/load_frame.c \
   race/player_update.c \
   race/race.c \
+  race/race_car_reset.c \
+  race/race_car_snapshot.c \
+  race/race_car_tracked.c \
   race/race_countdown.c \
   race/race_frame.c \
   race/race_init.c \
@@ -113,6 +116,8 @@ LIB_SRCS := \
   race/race_modes.c \
   race/race_state.c \
   race/replay.c \
+  race/trk_edge_near.c \
+  race/res_slot_release.c \
   race/respawn.c \
   race/rf_quad.c \
   race/rf_sound.c \

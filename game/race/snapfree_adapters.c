@@ -27,7 +27,6 @@ s32 race_load_cmp_name4(u32 a, u32 b);
 static PPRet hs_slots_reset(const PPArg *a) { RET0; (void)a; race_load_slots_reset(); return r; }
 static PPRet hs_venue(const PPArg *a) { RET0; r.i = (u32)race_load_venue((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i); return r; }
 static PPRet hs_ghosts(const PPArg *a) { RET0; (void)a; race_load_ghosts(); return r; }
-static PPRet hs_release(const PPArg *a) { RET0; race_load_slot_release((s32)a[0].v.i); return r; }
 static PPRet hs_cmp(const PPArg *a) { RET0; r.i = (u32)race_load_cmp_name(a[0].v.i, a[1].v.i); return r; }
 static PPRet hs_cmp4(const PPArg *a) { RET0; r.i = (u32)race_load_cmp_name4(a[0].v.i, a[1].v.i); return r; }
 
@@ -41,7 +40,8 @@ static const PPPortInfo hsi_F6AB8 = { "race_load_ghosts", 0x800F6AB8u, "", 'v', 
 static const PPPortInfo hsi_9508C = { "race_load_cmp_name", 0x8009508Cu, "ii", 'i', 32, hs_cmp, 'h' };
 static const PPPortInfo hsi_8AD48 = { "race_load_cmp_name4", 0x8008AD48u, "ii", 'i', 32, hs_cmp4, 'h' };
 
-static const PPPortInfo hsi_96130 = { "res_slot_release", 0x80096130u, "i", 'v', 32, hs_release, 'h' };
 
-static const PPPortInfo *const g_tab[] = { &hsi_A5BB8, &hsi_BB9B0, &hsi_F6AB8, &hsi_9508C, &hsi_8AD48, &hsi_96130, 0 };
+/* res_slot_release is native: its registry entry (pp_info, thunk) is in its own file */
+extern const PPPortInfo pp_info_res_slot_release;
+static const PPPortInfo *const g_tab[] = { &hsi_A5BB8, &hsi_BB9B0, &hsi_F6AB8, &hsi_9508C, &hsi_8AD48, &pp_info_res_slot_release, 0 };
 const PPPortInfo *const *hand_snapfree_register(void) { return g_tab; }

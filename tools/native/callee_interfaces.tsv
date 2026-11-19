@@ -1,28 +1,23 @@
 callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
-pp_call_i	host	pp_call_i	185	dispatch	direct C call of the callee, or a function pointer / enum + table where the target is data	the callee is the escape, not pp_call: judged by the targets observed for the caller	-
-0x800075E0	rom	osSendMesg	122	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
-0x80007270	rom	osRecvMesg	120	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
-pp_call_v	host	pp_call_v	120	dispatch	as pp_call_i	as pp_call_i	-
-pp_copy	host	pp_copy	17	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
-0x80006A00	rom	osCreateMesgQueue	16	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateMesgQueue
+pp_call_i	host	pp_call_i	170	dispatch	direct C call of the callee, or a function pointer / enum + table where the target is data	the callee is the escape, not pp_call: judged by the targets observed for the caller	-
+0x80007270	rom	osRecvMesg	118	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
+0x800075E0	rom	osSendMesg	118	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
+pp_call_v	host	pp_call_v	110	dispatch	as pp_call_i	as pp_call_i	-
+0x80006A00	rom	osCreateMesgQueue	14	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateMesgQueue
 0x800B4360	rom	?	12	convert	native signature when the function is converted	sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)	-
-0x80004990	rom	sprintf	8	native	nat_sprintf(char *dst, const char *fmt, ...)	libc vsnprintf; the ROM sprintf is a host shim (game/native/nat_host.c)	game/native/nat_host.h:nat_sprintf
-0x80007080	rom	osStartThread	7	platform	osStartThread(OSThread *)	game/native/nat_platform.c: the deterministic thread scheduler (host threads under one baton)	game/native/nat_platform.h:osStartThread
-0x800084E0	rom	osInvalDCache	5	platform	osInvalDCache(void *, s32)	game/native/nat_platform.h: inline no-op (cache op vanishes)	game/native/nat_platform.h:osInvalDCache
+pp_copy	host	pp_copy	9	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
+0x80004990	rom	sprintf	7	native	nat_sprintf(char *dst, const char *fmt, ...)	libc vsnprintf; the ROM sprintf is a host shim (game/native/nat_host.c)	game/native/nat_host.h:nat_sprintf
+0x80007080	rom	osStartThread	6	platform	osStartThread(OSThread *)	game/native/nat_platform.c: the deterministic thread scheduler (host threads under one baton)	game/native/nat_platform.h:osStartThread
 0x8000BD90	rom	osStopThread	4	platform	osStopThread(OSThread *)	game/native/nat_platform.c	game/native/nat_platform.h:osStopThread
 0x800A6244	rom	title_pos_calc	4	convert	native signature when the function is converted	title_pos_calc: hand port in boot/boot_menu.c	-
-0x80006F30	rom	osCreateThread	3	platform	osCreateThread(OSThread *, OSId, void (*)(void *), void *, void *, OSPri)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateThread
+0x800084E0	rom	osInvalDCache	3	platform	osInvalDCache(void *, s32)	game/native/nat_platform.h: inline no-op (cache op vanishes)	game/native/nat_platform.h:osInvalDCache
 0x80008630	rom	osPiStartDma	3	platform	osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *)	vanishes into the loaders: nat_res_load / nl_res_load take the file, not a DMA; no cartridge address exists natively	vanishes
-0x8000A194	rom	osMotorInit	3	platform	osMotorInit(OSMesgQueue *, OSPfs *, int)	game/native/nat_platform.c: the host rumble sink (nat_rumble_set_sink / nat_rumble_log)	game/native/nat_platform.h:osMotorInit
-0x80097798	rom	res_request	3	native	nat_res_load(heap, id, file, size, flags, mirror, &err)	boot host function res_request; the native loaders replace it (game/native/nat_res.h; nat_host.h names it nat_res_request)	game/native/nat_res.h:nat_res_load
-0x800CF290	rom	car_orientation_renormalize	3	convert	native signature when the function is converted	car_orientation_renormalize: hand port physics/physai_adapters.c (hp_phys_flag_reset)	-
 0x800026C0	rom	inflate_decompress	2	native	nat_inflate_decompress(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)	boot host function inflate_decompress: a raw DEFLATE stream in a buffer (game/native/nat_host.c; equal to the game's output on all 134 deflate resources)	game/native/nat_host.h:nat_inflate_decompress
-0x80007CA0	rom	osWritebackDCache	2	platform	osWritebackDCache(void *, s32)	game/native/nat_platform.h: no-op	game/native/nat_platform.h:osWritebackDCache
-0x80009F20	rom	__osMotorAccess	2	platform	__osMotorAccess(OSPfs *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:__osMotorAccess
+0x80006F30	rom	osCreateThread	2	platform	osCreateThread(OSThread *, OSId, void (*)(void *), void *, void *, OSPri)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateThread
+0x8000A194	rom	osMotorInit	2	platform	osMotorInit(OSMesgQueue *, OSPfs *, int)	game/native/nat_platform.c: the host rumble sink (nat_rumble_set_sink / nat_rumble_log)	game/native/nat_platform.h:osMotorInit
 0x8000B240	rom	osPfsFreeBlocks	2	platform	osPfsFreeBlocks(OSPfs *, s32 *)	game/native/nat_platform.c	game/native/nat_platform.h:osPfsFreeBlocks
 0x8000D5C0	rom	osVirtualToPhysical	2	platform	osVirtualToPhysical(void *)	vanishes: no physical addresses in native code; DMA is the loader	vanishes
 0x8008EA10	rom	crash_effect_spawn	2	convert	native signature when the function is converted	crash_effect_spawn: hand port crash/crash10_adapters.c	-
-0x80096130	rom	res_slot_release	2	convert	native signature when the function is converted	res_slot_release: hand port race/snapfree_adapters.c	-
 0x800A2378	rom	pak_note_flush_locked	2	convert	native signature when the function is converted	pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)	-
 0x800BE9E8	rom	?	2	convert	native signature when the function is converted	text printf (render/render_adapters.c)	-
 osRecvMesg	host	osRecvMesg	2	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c (semantics of game/core/os_shim.c, plus blocking)	game/native/nat_platform.h:osRecvMesg
@@ -30,31 +25,26 @@ osSendMesg	host	osSendMesg	2	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	gam
 0x80001B44	rom	viewport_setup	1	convert	viewport_setup(Viewport *, ...)	host function of boot/boot_adapters.c: no registry entry, takes the viewport record	-
 0x80002660	rom	lzss_decompress	1	native	nat_lzss_decompress(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)	boot host function lzss_decompress: the game's LZSS in a buffer (game/native/nat_host.c; equal to the game's output on all 48 lzss resources)	game/native/nat_host.h:nat_lzss_decompress
 0x8000697C	rom	inflate_ram	1	native	nat_inflate_ram(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)	boot host function inflate_ram: RAM to RAM raw DEFLATE (ghost data, text); nl_save.c uses the same libz stream	game/native/nat_host.h:nat_inflate_ram
+0x80007CA0	rom	osWritebackDCache	1	platform	osWritebackDCache(void *, s32)	game/native/nat_platform.h: no-op	game/native/nat_platform.h:osWritebackDCache
 0x80008460	rom	osInvalICache	1	platform	osInvalICache(void *, s32)	game/native/nat_platform.h: no-op	game/native/nat_platform.h:osInvalICache
 0x80008590	rom	bzero	1	native	nat_bzero(void *p, size_t n)	libc memset 0 (game/native/nat_host.h)	game/native/nat_host.h:nat_bzero
-0x80009450	rom	osContInit	1	platform	osContInit(OSMesgQueue *, u8 *, OSContStatus *)	game/native/nat_platform.c	game/native/nat_platform.h:osContInit
 0x80009C10	rom	osPfsInitPak	1	platform	osPfsInitPak(OSMesgQueue *, OSPfs *, int)	game/native/nat_platform.c	game/native/nat_platform.h:osPfsInitPak
+0x80009F20	rom	__osMotorAccess	1	platform	__osMotorAccess(OSPfs *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:__osMotorAccess
 0x8000A520	rom	osPfsFileState	1	platform	osPfsFileState(OSPfs *, s32, OSPfsState *)	game/native/nat_platform.c: the host pak image (32 KB, libultra page layout)	game/native/nat_platform.h:osPfsFileState
 0x8000A700	rom	osPfsDeleteFile	1	platform	osPfsDeleteFile(OSPfs *, u16, u32, u8 *, u8 *)	game/native/nat_platform.c	game/native/nat_platform.h:osPfsDeleteFile
 0x8000AEC4	rom	osPfsReadWriteFile	1	platform	osPfsReadWriteFile(OSPfs *, s32, u8, int, int, u8 *)	game/native/nat_platform.c	game/native/nat_platform.h:osPfsReadWriteFile
+0x80097798	rom	res_request	1	native	nat_res_load(heap, id, file, size, flags, mirror, &err)	boot host function res_request; the native loaders replace it (game/native/nat_res.h; nat_host.h names it nat_res_request)	game/native/nat_res.h:nat_res_load
 0x8009EBC0	rom	trk_scenery_cull	1	convert	native signature when the function is converted	trk_scenery_cull: render/render_adapters.c	-
 0x800A1DD4	rom	pak_dirty_mark	1	convert	native signature when the function is converted	pak_dirty_mark: modes/pak.c	-
 0x800A1F18	rom	pak_note_flush	1	convert	native signature when the function is converted	pak_note_flush: save/pak_port_flush.c	-
-0x800AD4C8	rom	trk_edge_near	1	convert	native signature when the function is converted	trk_edge_near: hand port race/load10_adapters.c	-
 0x800B9F60	rom	race_road_next	1	convert	native signature when the function is converted	race_road_next: runtime/hand_adapters.c	-
 0x800C7818	rom	pak_note_check_repair	1	convert	native signature when the function is converted	pak_note_check_repair: frontend/fe10_ptu.c / ptpak	-
 0x800C7EC8	rom	pak_ghost_entry_add	1	convert	native signature when the function is converted	pak_ghost_entry_add: save/pak_note_scan.c	-
 0x800CC040	rom	pak_ghost_save	1	convert	native signature when the function is converted	pak_ghost_save: save/ghost_save_update.c	-
 0x800CF06C	rom	road	1	convert	native signature when the function is converted	road: physics/physai_adapters.c	-
-0x800CF604	rom	race_car_tracked	1	convert	native signature when the function is converted	race_car_tracked: runtime/hand_adapters.c	-
-0x800D138C	rom	crash_wreck_timer	1	convert	native signature when the function is converted	crash_wreck_timer: crash/crash10_adapters.c	-
 0x800D3430	rom	race_branch_remap	1	convert	native signature when the function is converted	race_branch_remap: race/race_adapters.c	-
-0x800D4D84	rom	race_car_snapshot	1	convert	native signature when the function is converted	race_car_snapshot: runtime/hand_adapters.c	-
 0x800DFBA0	rom	rf_car_surface_layers	1	convert	native signature when the function is converted	rf_car_surface_layers: race/raceframe_adapters.c	-
-0x800E2F00	rom	engine	1	convert	native signature when the function is converted	engine: physics/physai_adapters.c	-
-0x800E31D4	rom	autoshift	1	convert	native signature when the function is converted	autoshift: physics/physai_adapters.c	-
 0x800E4B58	rom	ai_drive	1	convert	native signature when the function is converted	ai_drive: physics/physai_adapters.c	-
-0x800E543C	rom	race_car_reset	1	convert	native signature when the function is converted	race_car_reset: race/race_adapters.c	-
 0x80104704	rom	highscore_name_entry_draw	1	convert	native signature when the function is converted	highscore_name_entry_draw: hand port (frontend/fe10_ptend.c)	-
 0x8038A408	rom	?	1	convert	native signature when the function is converted	battle_scorch_place: battle/battle_adapters.c	-
 0x8038C910	rom	?	1	convert	native signature when the function is converted	battle_hud_attach: battle/battle_adapters.c	-
@@ -65,21 +55,16 @@ __builtin_va_end	host	__builtin_va_end	1	scalar	va_end	compiler builtin	compiler
 __builtin_va_start	host	__builtin_va_start	1	scalar	va_start	compiler builtin	compiler:va_start
 pp___write_exponent	host	pp___write_exponent	1	native	snprintf on char * (libc)	a static helper of the ROM printf formatter; the native build formats with the C library (nat_sprintf)	libc:snprintf
 pp_call_f	host	pp_call_f	1	dispatch	as pp_call_i	as pp_call_i	-
-pp_guOrthoF	host	pp_guOrthoF	1	platform	guOrthoF(float mf[4][4], float l, float r, float b, float t, float n, float f, float scale)	libultra gu with a native float matrix	game/native/nat_host.h:guOrthoF
-pp_guPerspectiveF	host	pp_guPerspectiveF	1	platform	guPerspectiveF(float mf[4][4], u16 *persp_norm, float fovy, float aspect, float near, float far, float scale)	libultra gu with a native float matrix (game/native/nat_host.c; the ROM sinf / cosf bit for bit)	game/native/nat_host.h:guPerspectiveF
 pp_Hidden	host	pp_Hidden	0	keep	none: no ROM code in the end state	a static helper of the caller's own file (s32 Hidden(blt, hide)), not a registry shim: it converts with its file. Callers still reaching it (tools/native/callgraph.py): pp_AnimateDot (hud/AnimateDot.c, 2 sites); pp_AnimateTraffic (hud/AnimateTraffic.c, 5 sites); pp_blit_hide_callback (boot/blit_hide_callback.c, 1 site) (also defined in the caller's file: a same-file call, not an escape)	-
 pp_copy_block	host	pp_copy_block	0	native	nat_copy_block(void *dst, const void *src, size_t n)	as pp_copy (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_copy_block
 pp_heap_or_default	host	pp_heap_or_default	0	native	nat_heap_or_default(Heap *)	as pp_heap_resolve_arg (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_heap_or_default
 pp_heap_resolve_arg	host	pp_heap_resolve_arg	0	native	nat_heap_resolve_arg(Heap *) returns the heap or the default heap	game/native/nat_host.h over nat_heap_default() (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_heap_resolve_arg
 pp_heap_resolve_arg_compact	host	pp_heap_resolve_arg_compact	0	native	nat_heap_resolve_arg_compact(Heap *)	as pp_heap_resolve_arg (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_heap_resolve_arg_compact
-pp_interp	host	pp_interp	0	keep	none: no ROM code in the end state	a static helper of the caller's own file (s16 interp(a, b, rem, total) of physics/enginetorque.c), not the MIPS interpreter: it converts with its file. Callers still reaching it (tools/native/callgraph.py): pp_enginetorque (physics/enginetorque.c, 3 sites) (also defined in the caller's file: a same-file call, not an escape)	-
 pp_irand	host	pp_irand	0	native	nat_irand(u32 *seed, u16 max)	the seed is a typed word of the session generator (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_irand
 pp_list_head_clear	host	pp_list_head_clear	0	native	nat_list_head_clear(NatList *)	typed list header of the record the caller owns (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_head_clear
 pp_list_head_init	host	pp_list_head_init	0	native	nat_list_head_init(NatList *, s8 a, s8 b)	as pp_list_head_clear (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_head_init
 pp_list_init	host	pp_list_init	0	native	nat_list_init(NatList *, s8 indirect, s8 doubly)	as pp_list_head_clear (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_init
 pp_mem_free	host	pp_mem_free	0	native	nat_mem_free(u32 addr) = heap lock, nat_heap_free(addr, 0), unlock	game/native/nat_host.h over nat_heap.h and the platform lock queue (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_mem_free
-pp_mmio_note	host	pp_mmio_note	0	platform	vanishes: hardware register note, no game state	DMA_CACHE_SEG rule: game code never touches MMIO; the AI registers are the host variables nat_ai_dacrate / nat_ai_bitrate of osAiSetFrequency (also defined in the caller's file: a same-file call, not an escape)	vanishes
 pp_pool_init	host	pp_pool_init	0	native	nat_pool_init(NatPool *, void *mem, s32 count, s32 size) / nat_pool_header_init(NatPool *, void *mem, s32 size, s32 count, u8 doubly); nat_pool_alloc, nat_pool_node_remove	typed pool record over a caller-owned slot array; ALLOC_ORDER: ascending free list at start, first free taken, LIFO after remove (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_pool_init
 pp_rand_r	host	pp_rand_r	0	native	nat_rand_r(u32 *seed)	typed pointer to the seed (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_rand_r
 pp_read_buf	host	pp_read_buf	0	native	none: zlib's read_buf is internal to libz; the game's deflate files (game/inflate) are replaced by zlib	a static helper of the deflate port; the native build calls deflate() of libz (nl_save.c already uses libz for the ghost frames) (also defined in the caller's file: a same-file call, not an escape)	libz:deflate
-pp_strcpy_	host	pp_strcpy_	0	native	nat_strcpy(char *dst, const char *src)	libc strcpy (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_strcpy
