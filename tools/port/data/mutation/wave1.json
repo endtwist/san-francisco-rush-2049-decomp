@@ -84,25 +84,27 @@
   "src_sha": "33c621f01f519d458a07dd01d57acf2b323076be740086c4a4a6f57b514c47f5"
  },
  "DeathCam": {
-  "code_lines": 17,
+  "cases": 1537,
+  "code_lines": 15,
   "equivalent": 1,
-  "executed_lines": 17,
-  "killed": 5,
+  "executed_lines": 15,
+  "killed": 6,
   "log": [
-   "' + ' -> ' - ' line 126: EQUIVALENT (identical object)",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 120: SURVIVED",
-   "' + ' -> ' - ' line 122: killed",
-   "' < ' -> ' <= ' line 123: killed",
-   "' + ' -> ' - ' line 121: killed",
-   "' + ' -> ' - ' line 124: killed",
-   "' < ' -> ' <= ' line 125: SURVIVED",
-   "' + ' -> ' - ' line 119: killed"
+   "' < ' -> ' <= ' line 48: SURVIVED",
+   "' - ' -> ' + ' line 49: killed",
+   "' * ' -> ' + ' line 47: killed",
+   "' < ' -> ' <= ' line 46: EQUIVALENT (identical object)",
+   "' - ' -> ' + ' line 47: killed",
+   "' + ' -> ' - ' line 47: killed",
+   "' + ' -> ' - ' line 47: killed",
+   "' * ' -> ' + ' line 47: killed"
   ],
   "mutants": 7,
-  "sites_executed": 59,
-  "sites_total": 59,
+  "sites_executed": 8,
+  "sites_total": 8,
   "src": "game/camera/DeathCam.c",
-  "src_sha": "bb1ea9e1c0164bd81c55396e3c6fcc7c83d24487d5ec2dcb8924757843c1fd31"
+  "src_sha": "4196bf4f230abe792d88e498c1043200584261d59feea34229c3bfb845190d0a",
+  "via": "native-diffcheck"
  },
  "FilterBadChars": {
   "code_lines": 15,
