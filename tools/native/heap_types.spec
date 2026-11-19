@@ -71,10 +71,17 @@ count players 4
 global unk_80140800 0x80140800 s32
 global unk_8015698C 0x8015698C s32
 # the sound command pool (game/audio/snd_cmd_alloc.c): 128 blocks of 24 bytes; +0 marker, +2 command kind (written by the front end), +3 busy
+#   (r2-U3) the payload: +4 a word (a node address, a start value, a signed byte, or the float x of a parameter command: callers pun it with nat_bits.h),
+#   +8 / +12 / +16 floats, +20 the node the command is about (snd_play / snd_start_cmd / snd_params_set / snd_free, read by sound_cmd_thread)
 struct SndCmdSlot 24
   id    0 s16
   kind  2 u8
   used  3 s8
+  value 4 u32
+  f8    8 f32
+  f12  12 f32
+  f16  16 f32
+  node 20 ptr heap_800992AC_5440
 global arr_80142DD8 0x80142DD8 SndCmdSlot 128
 global unk_80156998 0x80156998 u32 4
 global unk_80146119 0x80146119 u8
@@ -627,11 +634,14 @@ root poly_vertices_3 0x8015B2AC PolyVertex 200 88
 # ---- lane r1-B4 (game/render car slots): the 21 slots of a car's scene-node slot table, 24 bytes each from car + 272 (CarData is 952 bytes, six cars).
 #      The state map has these bytes only as scattered members of CarData under other names (slot_12C, state_15C, ...), none of them an array. Fields used
 #      by car_slots_clear, car_part_slots_init, car_visuals_hide and the slot callbacks: +4 state (-1: none), +6 handle (scene node, -1: none), +8 index (the
-#      car), +20 cb (code address of the slot's callback, 0: none). One root per car (the spec structs are flat and the car stride is not the slot stride).
+#      car), +12 idx (the trail slot's own number, car_trail_slot_init; r2-B2), +20 cb (code address of the slot's callback, 0: none). One root per car (the spec structs are flat and the car stride is not the slot stride).
 struct CarSlot 24
   state   4  s16
   handle  6  s16
   index   8  s16
+  idx    12  s32
+  angle  12  f32
+  time   16  f32
   cb     20  u32
 root car_slots_0 0x80152928 CarSlot 21
 root car_slots_1 0x80152CE0 CarSlot 21
@@ -730,6 +740,8 @@ struct CarSpec 180
   tire_info_1      0x64 ptr TireDesc
   tire_info_2      0x68 ptr TireDesc
   tire_info_3      0x6C ptr TireDesc
+  tire_x           0x70 f32[4:12]
+  tire_y           0x74 f32[4:12]
   tire_positions   0x78 f32[4:12]
   enginvmi         0xA0 f32
   unk_A4           0xA4 f32
@@ -737,6 +749,10 @@ struct CarSpec 180
   unk_AC           0xAC f32
   unk_B0           0xB0 f32
 root car_specs 0x801108D0 CarSpec 6
+#   (r2-B2, anim_state_update) tire_x / tire_y: the other two floats of each 12-byte tire position (+112 + 12 * tire: x, y, then the z of tire_positions)
+#   the wheel scale tables read by anim_state_update: five rows (the visual row: 0, or the player + 1 in mode 2) of thirteen car types, front then rear
+array wheel_scale_front 0x801112DC f32 65
+array wheel_scale_rear 0x801113E0 f32 65
 #   a tire description: six floats copied into the car's tire record (tire_desc_copy)
 struct TireDesc 24
   v 0 f32[6]
@@ -957,6 +973,9 @@ extend pak_801460E0
   head     8 ptr PakNoteHandle
   tail     12 ptr PakNoteHandle
 #   the 41 option bytes at 0x80146108 (options_defaults_init fills all of them): the bytes no session touched (byte 17 is the global unk_80146119)
+#   the count word of the active voice entity list (+4): voice_play_3d inserts into it with list_insert_before's counting (r2-B2)
+extend voice_entity_active_list
+  count 4 u32
 extend options
   unk_19 25 s8
   unk_1A 26 s8

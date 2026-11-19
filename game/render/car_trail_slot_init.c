@@ -1,47 +1,58 @@
 /*
  * car_trail_slot_init — sets up one trail visual slot (index idx) of a car.
  *
- * The slot lives in the car record at +656 + 24 * idx. In game modes 2 and 6,
- * or when the car's +0x7CA word is nonzero, it only clears the callback.
- * Otherwise it sets the callback (0x800924F4), slot and index, creates a
- * scene object with a texture id from the table at 0x801427C0 (base 224),
- * poses it at a height read from 0x8011B4B8 per car type, hides it and calls
- * car_vis_flag_clear for the slot.
+ * The slot is slot 16 + idx of the car's scene-node slot table (car_native.h). In game modes 2 and 6, or when the car's s7CA word is nonzero, it
+ * only clears the callback. Otherwise it sets the callback (0x800924F4: the slot callback, a code address), the car and the index, creates a
+ * scene object with a texture id from the texframes table (base 224), poses it at a height read from the per-car-type table at 0x8011B4B8,
+ * hides it and calls car_vis_flag_clear for the slot.
  *
  * ROM: 0x800B0A88 (448 bytes)
+ * Native: the pose vector is a local; scene_node_pose_set still takes its N64 address (nat_local_addr) until it is converted. A slot above the
+ * six cars, or a trail slot index past the 21 slots of the table, is a fault (the original wrote into whatever followed the table).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "car_native.h"
 #include "rom_calls.h"
 
 void pp_car_trail_slot_init(s16 slot, s16 idx);
 
+#define TRAIL_FIRST 16   /* the trail slots follow the 16 slots before them in the table */
+/* the texture ids of the trail objects are entries 224 + 4 * parameter + idx of the texframes table; the model holds that stretch of the table
+ * (0x80142980 ...) as unk_80142970.unk_4, whose element 6 is entry 224 */
+#define TRAIL_TEX_FIRST 6
+
 /* car_trail_slot_init @ 0x800B0A88 */
 void pp_car_trail_slot_init(s16 slot, s16 idx)
 {
-    PP_FRAME(_fp, 16);
-    {
-        u32 h;
-        s32 k;
-        s32 b8;
-        if (LD(g_game_mode) == 2 || LD(g_game_mode) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
-            {
-                pp_st_u32(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0);
-                return;
-            }
-        pp_st_u32(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0x800924F4u);
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 8 /*SndSlot.slot*/, slot);
-        pp_st_s32(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 12 /*SndSlot.idx*/, idx);
-        b8 = pp_ld_u8(h + 8 /*HudRec.b8*/);
-        pp_st_f32(_fp + 0 + 0 * 4u, 0.0f);
-        pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x8011B4B8u + (u32)(b8 * 12) * 1u));
-        k = pp_ld_s8(0x80111299u + (u32)(slot * 13 + b8) * 1u) * 4 + idx + 224;
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)scene_node_create_owned((s32)LD(texframes, k, tex_id), 15, pp_ld_s32(0x80139320u + (u32)slot * 64u + 0 /*SndCtl.first*/), 0, (s32)slot, -1, 1));
-        scene_node_pose_set(pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), _fp + 0, 0);
-        scene_node_hide(pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), 1, 15);
-        car_vis_flag_clear(slot, idx);
+    CarSlot *entry = &car_slot_table(slot)[nat_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)];
+    const Car *car = &NAT_AT(cars, slot);
+    s32 type;
+    s32 tex;
+    f32 pos[3];
+    u32 pos_addr;
+
+    if (game_mode == 2 || game_mode == 6 || car->s7CA != 0) {
+        entry->cb = 0;
+        return;
     }
+    entry->cb = 0x800924F4u;
+    entry->index = slot;
+    entry->idx = idx;
+    type = car->car_type;
+    pos[0] = 0.0f;
+    pos[2] = 0.0f;
+    pos[1] = NAT_AT(arr_8011B4B4, type).unk_4;
+    tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + type) * 4 + idx;
+    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(unk_80142970.unk_4, tex + TRAIL_TEX_FIRST), 15, NAT_AT(car_part_slots, slot).id_0[0], 0, (s32)slot, -1, 1);
+    pos_addr = nat_local_addr(pos, sizeof pos);
+    scene_node_pose_set(entry->handle, pos_addr, 0);
+    nat_local_release(pos);
+    scene_node_hide(entry->handle, 1, 15);
+    car_vis_flag_clear(slot, idx);
 }
 
 PPRet pp_thunk_car_trail_slot_init(const PPArg *a)

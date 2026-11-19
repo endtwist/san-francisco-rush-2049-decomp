@@ -1,67 +1,38 @@
 /*
  * voices_shutdown — stops all voices and frees the voice tables.
  *
- * Calls voices_stop_all, then waits until the audio thread has cleared the
- * stop-pending byte 0x8011028C and emptied the request list at 0x80146160
- * (the ROM spins on both; the port calls pp_spin() so the other thread
- * can run). Then clears the running byte 0x80110284 and frees the voice
- * table (*0x80144C48) and the request node pool (*0x80146100), each under
- * the heap lock 0x80152770: take the lock, heap_free (ROM 0x80095FD8),
- * release the lock.
+ * Calls voices_stop_all, then waits until the audio thread has cleared the stop-pending byte and emptied the request list (the ROM spins on
+ * both; pp_spin() lets the other thread run). Then clears the voices-running byte and frees the voice table and the request node pool, each
+ * under the heap lock (take the lock, heap_free, release it).
  *
  * ROM: 0x800A4B6C (232 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-static void pp_heap_lock_take(void);
-static void pp_heap_lock_release(void);
-static void pp_heap_free_with_lock(u32 address);
 void pp_voices_shutdown(void);
 
-static
-void pp_heap_lock_take(void)
+/* frees a heap block (by its N64 address) with the heap lock held */
+static void heap_free_with_lock(u32 block)
 {
-    {
-        rom_osRecvMesg(0x80152770u, 0, 1);
-    }
-}
-
-static
-void pp_heap_lock_release(void)
-{
-    {
-        rom_osSendMesg(0x80152770u, 0, 0);
-    }
-}
-
-static
-void pp_heap_free_with_lock(u32 address)
-{
-    {
-        pp_heap_lock_take();
-        heap_free(address, 0);
-        pp_heap_lock_release();
-    }
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    heap_free(block, 0);
+    rom_osSendMesg(0x80152770u, 0, 0);
 }
 
 void pp_voices_shutdown(void)
 {
-    {
-        voices_stop_all();
-        while (pp_ld_s8(0x8011028Cu) != 0)
-            {
-                pp_spin();   /* ROM: lb / bnel self on 0x8011028C, cleared by another thread */
-            }
-        while (LD(voice_req_active_list.head) != 0)
-            {
-                pp_spin();   /* ROM: lw / bnel self on the list head, emptied by another thread */
-            }
-        ST(snd_manager.voices_running, 0);
-        pp_heap_free_with_lock(LD(snd_voices.table));
-        pp_heap_free_with_lock(LD(voice_req.pool));
-    }
+    voices_stop_all();
+    /* the stop-pending flag is the byte at N64 +0 of the word snd_voices_80110288.stop_pending (its top byte) */
+    while ((s8)((u32)snd_voices_80110288.stop_pending >> 24) != 0)
+        pp_spin();
+    while (voice_req_active_list.head != NULL)
+        pp_spin();
+    snd_manager.voices_running = 0;
+    heap_free_with_lock(nat_map_n64(snd_voices.table));
+    heap_free_with_lock(voice_req.pool);
 }
 
 PPRet pp_thunk_voices_shutdown(const PPArg *a)

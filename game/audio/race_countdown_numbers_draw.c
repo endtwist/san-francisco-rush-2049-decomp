@@ -1,97 +1,87 @@
 /*
  * race_countdown_numbers_draw — draws the race-start countdown number for each player.
  *
- * With show set, for each player (nplayers): a quad of four corner points is
- * built in front of the player's view. Its depth is the fractional part of
- * viGetTimeToDeadline() - 0.001 times 12, but at least 5; the corners (template
- * at 0x801140F8) are rotated by the view matrix with vec3_mul_mat3_signed and
- * offset by the view position. The first time, the texture "CNTDWN3" is looked
- * up (language index from lang - 1) and a polygon record is allocated into
- * 0x80154368[player]. Afterwards, when the countdown value (s16 0x80152032) has
- * dropped below the last drawn value (u16 0x801543A4), the last player's pass
- * loads the texture "CNTDWN%d" for the new number and plays sfx 75 (3), 76 (2)
- * or 77 (otherwise); every pass updates the polygon with poly_record_set. With
- * show clear the polygons are freed and the countdown value is reset to -1.
+ * With show set, for each player (nplayers): a quad of four corner points is built in front of the player's view. Its depth is the fractional
+ * part of viGetTimeToDeadline() - 0.001 times 12, but at least 5; the corners (template arr_801140F8) are rotated by the view matrix with
+ * vec3_mul_mat3_signed and offset by the view position. The first time, the texture "CNTDWN3" is looked up (language index from lang - 1) and a
+ * polygon record is allocated into arr_80154368[player]. Afterwards, when the countdown value (unk_80152032) has dropped below the last drawn
+ * value (unk_801543A4), the last player's pass loads the texture "CNTDWN%d" for the new number and plays sfx 75 (3), 76 (2) or 77 (otherwise);
+ * every pass updates the polygon with poly_record_set. With show clear the polygons are freed and the countdown value is reset to -1.
  *
  * ROM: 0x800B61FC (952 bytes)
+ * Native: the quad and the texture-name buffer are one local; the callees that still take N64 addresses (vec3_mul_mat3_signed, prim_alloc,
+ * poly_record_set, sprintf, MBOX_FindTexture_Err) get them from nat_local_addr / nat_map_n64 until they are converted. The matrix of a view is the
+ * 36 bytes at +48 of its 152-byte record (the model names only some of its words); the name strings are the bytes of unk_80120288.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "render/poly_native.h"
 #include "rom_calls.h"
 
 void pp_race_countdown_numbers_draw(s32 show);
 
+#define VIEW_MATRIX_OFFSET 48u   /* the 3x3 matrix inside a 152-byte view record */
+
 void pp_race_countdown_numbers_draw(s32 show)
 {
-    PP_FRAME(_fp, 80);
-    {
-        s32 player;
-        s32 i;
-        u32 view;
-        f32 t;
-        f32 size;
-        for (player = 0; player < LD(g_nplayers); player++)
-            {
-                if (show)
-                    {
-                        view = 0x80150B70u + (u32)player * 152u;
-                        t = viGetTimeToDeadline() - 0.001f;
-                        size = (t - (f32)pp_f2i_s32(t)) * 12.0f;
-                        if (size < 5.0f)
-                            size = 5.0f;
-                        for (i = 0; i < 4; i++)
-                            {
-                                pp_st_f32(0x801140F8u + (u32)i * 12u + 2 * 4u, size);
-                                vec3_mul_mat3_signed(0x801140F8u + (u32)i * 12u, _fp + 0 + (u32)i * 12u, view + 48 /*.matrix*/);
-                                pp_st_f32(_fp + 0 + (u32)i * 12u + 0 * 4u, pp_ld_f32(_fp + 0 + (u32)i * 12u + 0 * 4u) + pp_ld_f32(view + 36 /*.pos*/ + 0 * 4u));
-                                pp_st_f32(_fp + 0 + (u32)i * 12u + 1 * 4u, pp_ld_f32(_fp + 0 + (u32)i * 12u + 1 * 4u) + pp_ld_f32(view + 36 /*.pos*/ + 1 * 4u));
-                                pp_st_f32(_fp + 0 + (u32)i * 12u + 2 * 4u, pp_ld_f32(_fp + 0 + (u32)i * 12u + 2 * 4u) + pp_ld_f32(view + 36 /*.pos*/ + 2 * 4u));
-                            }
-                        if (pp_ld_u32(0x80154368u + (u32)player * 4u) == 0)
-                            {
-                                MBOX_FindTexture_Err(0x80120288u, 0x80154398u, 0, (s32)(s8)(LD(g_lang) - 1), 1);
-                                pp_st_u32(0x80154368u + (u32)player * 4u, prim_alloc(4, _fp + 0 + 0 * 12u, pp_ld_u16(0x80154398u), 0x801140F4u, (u16)((1 << player) | 33472), 1));
-                                pp_st_u16(0x801543A4u, 4);
-                            }
-                        else
-                            if (pp_ld_s16(0x80152032u) < pp_ld_u16(0x801543A4u))
-                                {
-                                    if (player + 1 == LD(g_nplayers))
-                                        {
-                                            rom_sprintf(_fp + 48, 0x80120290u, (s32)pp_ld_s16(0x80152032u));
-                                            MBOX_FindTexture_Err(_fp + 48, 0x80154398u, 0, (s32)(s8)(LD(g_lang) - 1), 1);
-                                            pp_st_u16(0x801543A4u, (u16)pp_ld_s16(0x80152032u));
-                                            if (pp_ld_s16(0x80152032u) == 3)
-                                                {
-                                                    rom_sfx_play(75, 0, 1, 0);
-                                                }
-                                            else
-                                                if (pp_ld_s16(0x80152032u) == 2)
-                                                    {
-                                                        rom_sfx_play(76, 0, 1, 0);
-                                                    }
-                                                else
-                                                    {
-                                                        rom_sfx_play(77, 0, 1, 0);
-                                                    }
-                                        }
-                                    poly_record_set(pp_ld_u32(0x80154368u + (u32)player * 4u), 4, _fp + 0 + 0 * 12u, pp_ld_u16(0x80154398u), 0x801140F4u, 0, 1);
-                                    ({ u32 _t4 = pp_ld_u32(0x80154368u + (u32)player * 4u) + 2 /*.flags*/; pp_st_u16(_t4, (u16)(pp_ld_u16(_t4) & 32767)); });
-                                }
-                            else
-                                {
-                                    poly_record_set(pp_ld_u32(0x80154368u + (u32)player * 4u), 4, _fp + 0 + 0 * 12u, pp_ld_u16(0x80154398u), 0x801140F4u, 0, 1);
-                                }
-                    }
-                else
-                    if (pp_ld_u32(0x80154368u + (u32)player * 4u) != 0)
-                        {
-                            poly_record_free(pp_ld_u32(0x80154368u + (u32)player * 4u));
-                            pp_st_u32(0x80154368u + (u32)player * 4u, 0);
-                            pp_st_s16(0x80152032u, -1);
-                        }
+    struct {
+        f32 quad[4][3];   /* the four corners */
+        char name[32];    /* the texture name */
+    } frame;
+    u32 fa;
+    s32 player;
+    s32 i;
+
+    memset(&frame, 0, sizeof frame);
+    fa = nat_local_addr(&frame, sizeof frame);
+    for (player = 0; player < nplayers; player++) {
+        u32 *poly = &NAT_AT(arr_80154368, player);
+
+        if (show) {
+            const View *view = &NAT_AT(views, player);
+            f32 t = viGetTimeToDeadline() - 0.001f;
+            f32 size = (t - (f32)pp_f2i_s32(t)) * 12.0f;
+
+            if (size < 5.0f)
+                size = 5.0f;
+            for (i = 0; i < 4; i++) {
+                arr_801140F8[i].unk_8 = size;
+                vec3_mul_mat3_signed(nat_map_n64(&arr_801140F8[i]), fa + (u32)i * 12u, nat_map_n64(view) + VIEW_MATRIX_OFFSET);
+                frame.quad[i][0] += view->pos_24[0];
+                frame.quad[i][1] += view->pos_24[1];
+                frame.quad[i][2] += view->pos_24[2];
             }
+            if (*poly == 0) {
+                MBOX_FindTexture_Err(nat_map_n64(&unk_80120288.unk_0[0]), nat_map_n64(&unk_80154398), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+                *poly = prim_alloc(4, fa, unk_80154398, nat_map_n64(&unk_801140F4), (u16)((1 << player) | 33472), 1);
+                unk_801543A4 = 4;
+            } else if (unk_80152032 < unk_801543A4) {
+                if (player + 1 == nplayers) {
+                    rom_sprintf(fa + (u32)offsetof(__typeof__(frame), name), nat_map_n64(&unk_80120288.unk_0[8]), (s32)unk_80152032);
+                    MBOX_FindTexture_Err(fa + (u32)offsetof(__typeof__(frame), name), nat_map_n64(&unk_80154398), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+                    unk_801543A4 = (u16)unk_80152032;
+                    if (unk_80152032 == 3)
+                        rom_sfx_play(75, 0, 1, 0);
+                    else if (unk_80152032 == 2)
+                        rom_sfx_play(76, 0, 1, 0);
+                    else
+                        rom_sfx_play(77, 0, 1, 0);
+                }
+                poly_record_set(*poly, 4, fa, unk_80154398, nat_map_n64(&unk_801140F4), 0, 1);
+                POLY_RECORD(poly_record_of(*poly)).flags &= 32767;
+            } else {
+                poly_record_set(*poly, 4, fa, unk_80154398, nat_map_n64(&unk_801140F4), 0, 1);
+            }
+        } else if (*poly != 0) {
+            poly_record_free(*poly);
+            *poly = 0;
+            unk_80152032 = -1;
+        }
     }
+    nat_local_release(&frame);
 }
 
 PPRet pp_thunk_race_countdown_numbers_draw(const PPArg *a)

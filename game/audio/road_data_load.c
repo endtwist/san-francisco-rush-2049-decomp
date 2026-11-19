@@ -1,314 +1,204 @@
 /*
  * road_data_load — parses the road-graph data of a loaded track.
  *
- * With no_hud (0x80114650) clear it reads the track blob at *0x80153F20 + 812:
- * a 16-byte header copied to map_net (0x801407F0), the section records (pointer
- * saved at 0x80153E80), a u16 count (0x801527A4) followed by the 6-byte point
- * array (pointer at 0x801409E8, also stored in the header), the per-section
- * point pointers, and four lists with an 8-byte header each (copied to
- * 0x8012E5E8, counts to 0x801527D0, data pointers to 0x80153EF8). Either way it
- * ends by calling gate_cross_indices_update(-1), road_graph_link_build,
- * track_bounds_compute and gate_path_lengths_compute.
+ * With no_hud clear it reads the track blob at track_blob + 812: a 16-byte header copied to the map_net block, the section records (pointer saved
+ * in unk_80153E80), a u16 count (the vertex count) followed by the 6-byte point array (pointer in unk_801409E8, also stored in the header), the
+ * per-section point pointers (the blob's own section records get the address of their point run at +12), and four lists with an 8-byte header
+ * each (copied to routes[], counts to arr_801527D0, data pointers to arr_80153EF8). Either way it ends by calling gate_cross_indices_update(-1),
+ * road_graph_link_build, track_bounds_compute and gate_path_lengths_compute.
  *
- * gate_path_lengths_compute (static) walks the cp_hdr sections in loop order and sums
- * segment lengths along the point lists (sqrt of the squared s16 deltas divided
- * by a per-segment weight byte times the constant at 0x80123DF4), storing the
- * sums as s16 at +42 and +44 of each section; it then sets the header's first
- * field to the first section's +42 value plus 10 and adds a share (the +44
- * values summed, divided by 30) to it and to the selected section's +44.
- * path_point_next returns the section after one, or the first section of the
- * list at its end.
+ * gate_path_lengths_compute (static) walks the checkpoint sections in loop order and sums segment lengths along the route-0 point list (sqrt of the
+ * squared s16 deltas divided by a per-segment weight byte times the constant unk_80123DF4), storing the sums as s16 in timer_a and timer_b of each
+ * section; it then sets the header's first field to the first section's timer_a plus 10 and adds a share (the timer_b values summed, divided by
+ * 30) to it and to the finish section's timer_b. point_next returns the point after one, or the first point of the loop section at the end.
  *
  * ROM: 0x800BAAA0 (696 bytes)
  * ROM: 0x800B93A8 (920 bytes)  gate_path_lengths_compute
  * ROM: 0x800B9338 (112 bytes)  path_point_next
+ * Native: the track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own address words: reads of it go through blob_*
+ * (the word the state holds at the address), the two writes per section record through blob_set_word. The address of a blob offset is a u32 only
+ * inside this file, where the format stores it; every pointer member of the state gets a typed pointer (a token for an address inside the blob).
  */
+#include <math.h>
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_track_b6.h"
 #include "rom_calls.h"
 
-static void pp_gate_path_lengths_compute(void);
-static s16 pp_path_point_next(s16 arg0, s16 arg1);
 void pp_road_data_load(void);
 
-static void pp_gate_path_lengths_compute(void)
+/* ---- the blob (bytes of a loader-owned resource) */
+static u32 blob_word(u32 addr)
 {
-    {
-        f32 sp20;
-        f32 sp1C;
-        f32 sp18;
-        f32 temp_f0;
-        f32 temp_f0_2;
-        f32 temp_f0_3;
-        f32 temp_f10;
-        f32 temp_f22;
-        f32 temp_f6;
-        f32 temp_f8;
-        f32 temp_f8_2;
-        f32 var_f20;
-        f32 var_f20_2;
-        f32 var_f6;
-        f32 var_f8;
-        u32 var_s3;
-        s32 temp_a0_2;
-        s32 var_a0;
-        s32 var_v0_2;
-        s32 var_v0_3;
-        s32 var_v0_4;
-        s32 var_v1;
-        s32 var_v1_3;
-        s32 temp_a0;
-        s32 temp_s0;
-        s32 var_s5;
-        s32 var_s6;
-        s32 var_v0;
-        u16 var_a0_2;
-        u32 temp_t6;
-        u32 temp_t8;
-        u32 temp_s2;
-        u32 temp_v0;
-        u32 temp_v1;
-        u32 var_v1_2;
-        temp_f22 = pp_ld_f32(0x80123DF4u);
-        var_s5 = 0;
-        var_s3 = 0x80151CE8u;
-        var_a0 = pp_ld_s16(var_s3 + 6 * 1u);
-loop_1:
-        var_v0 = var_a0 == 0;
-        if (var_v0 == 0)
-            {
-                var_v0 = var_s5 != 0;
-            }
-        var_s6 = var_v0;
-        if (var_s5 == 0)
-            {
-                var_v1 = var_a0;
-            }
-        else
-            {
-                var_v1 = pp_ld_s16(var_s3 + 4 * 1u);
-            }
-loop_6:
-        var_v0_2 = var_v1 + 1;
-        if (var_v1 + 1 == pp_ld_s16(var_s3 + 8 * 1u))
-            {
-                var_v0_2 = pp_ld_s16(var_s3 + 2 * 1u);
-            }
-        if (var_v0_2 < var_v1)
-            {
-                var_a0_2 = pp_ld_u16(0x8012E5E8u);
-            }
-        else
-            {
-                var_a0_2 = (u16)pp_ld_s16(var_s3 + (u32)(var_v0_2 * 80) * 1u + 48 * 1u);
-            }
-        temp_a0 = var_a0_2 - 1;
-        temp_s2 = var_s3 + (u32)(var_v1 * 80) * 1u;
-        var_v0_3 = pp_ld_s16(temp_s2 + 48 * 1u);
-        var_f20 = 0.0f;
-        if (var_v0_3 < temp_a0)
-            {
-                var_v1_2 = LD(routes, 0, points) + (u32)(var_v0_3 * 8) * 1u;
-                do
-                    {
-                        temp_f6 = (f32)(pp_ld_s16(var_v1_2 + 8 * 1u) - pp_ld_s16(var_v1_2 + 0 * 1u));
-                        sp18 = temp_f6;
-                        temp_f10 = (f32)(pp_ld_s16(var_v1_2 + 10 * 1u) - pp_ld_s16(var_v1_2 + 2 * 1u));
-                        sp1C = temp_f10;
-                        temp_f8 = (f32)(pp_ld_s16(var_v1_2 + 12 * 1u) - pp_ld_s16(var_v1_2 + 4 * 1u));
-                        sp20 = temp_f8;
-                        temp_t6 = pp_ld_u8(var_v1_2 + 6 * 1u);
-                        var_f8 = (f32)temp_t6;
-                        temp_f0 = sqrtf(temp_f8 * temp_f8 + (temp_f6 * temp_f6 + temp_f10 * temp_f10));
-                        var_v0_3 = var_v0_3 + 1;
-                        var_v1_2 = var_v1_2 + 8 * 1u;
-                        var_f20 = var_f20 + temp_f0 / (var_f8 * temp_f22);
-                    }
-                while (var_v0_3 < temp_a0);
-            }
-        temp_s0 = var_v0_3 * 8;
-        sp18 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 0 * 1u));
-        sp1C = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 2 * 1u));
-        temp_v1 = LD(routes, 0, points) + (u32)temp_s0 * 1u;
-        temp_f8_2 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
-        sp20 = temp_f8_2;
-        temp_t8 = pp_ld_u8(temp_v1 + 6 * 1u);
-        var_f6 = (f32)temp_t8;
-        temp_f0_2 = sqrtf(temp_f8_2 * temp_f8_2 + (sp18 * sp18 + sp1C * sp1C));
-        var_v1 = var_v0_2;
-        pp_st_s16(temp_s2 + (u32)var_s5 * 1u + 42 * 1u, (s16)pp_f2i_s32(var_f20 + temp_f0_2 / (var_f6 * temp_f22)));
-        var_a0 = pp_ld_s16(var_s3 + 4 * 1u);
-        if (var_v0_2 != var_a0)
-            {
-                goto loop_6;
-            }
-        if (var_s6 == 0)
-            {
-                var_s6 = 1;
-                goto loop_6;
-            }
-        var_s5 = var_s5 + 2;
-        if (var_s5 < 4)
-            {
-                var_a0 = pp_ld_s16(var_s3 + 6 * 1u);
-                goto loop_1;
-            }
-        temp_a0_2 = var_a0;
-        var_v1_3 = temp_a0_2;
-        pp_st_s16(var_s3 + 0 * 1u, (s16)(pp_ld_s16(var_s3 + 42 * 1u) + 10));
-        var_f20_2 = 0.0f;
-        do
-            {
-                var_v0_4 = var_v1_3 + 1;
-                var_f20_2 = var_f20_2 + (f32)pp_ld_s16(var_s3 + (u32)(var_v1_3 * 80) * 1u + 44 * 1u);
-                if (var_v1_3 == pp_ld_s16(var_s3 + 8 * 1u) - 1)
-                    {
-                        var_v0_4 = pp_ld_s16(var_s3 + 2 * 1u);
-                    }
-                var_v1_3 = var_v0_4;
-            }
-        while (var_v0_4 != temp_a0_2);
-        temp_f0_3 = var_f20_2 / 3.0e1f;
-        temp_v0 = var_s3 + (u32)(temp_a0_2 * 80) * 1u;
-        pp_st_s16(var_s3 + 0 * 1u, (s16)pp_f2i_s32((f32)pp_ld_s16(var_s3 + 0 * 1u) + temp_f0_3));
-        pp_st_s16(temp_v0 + 44 * 1u, (s16)pp_f2i_s32((f32)pp_ld_s16(temp_v0 + 44 * 1u) + temp_f0_3));
-    }
+    return nat_peek_u32(addr & ~3u);
 }
 
-static s16 pp_path_point_next(s16 arg0, s16 arg1)
+static u16 blob_u16(u32 addr)
 {
-    {
-        if (arg0 + 1 == pp_ld_u16(0x8012E5E8u + (u32)(arg1 * 8) * 1u))
-            {
-                return pp_ld_s16((u32)(LD(cp_hdr.loop_checkpoint) * 80) * 1u + (0, 0x80151CE8u) + (u32)(arg1 * 2) * 1u + 48 * 1u);
+    return (u16)(blob_word(addr) >> ((2u - (addr & 2u)) * 8u));
+}
+
+static s16 blob_s16(u32 addr)
+{
+    return (s16)blob_u16(addr);
+}
+
+static u8 blob_u8(u32 addr)
+{
+    return (u8)(blob_word(addr) >> ((3u - (addr & 3u)) * 8u));
+}
+
+static void blob_set_word(u32 addr, u32 value)
+{
+    if (addr & 3u)
+        pp_fault("unaligned blob word", addr);
+    nat_poke_u32(addr, value);
+}
+
+/* the point after `point` on route 0: the next one, or at the end of the route the first point of the loop section */
+static s16 point_next(s16 point)
+{
+    if (point + 1 == route_count(0))
+        return cp_first_point(&checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)], 0);
+    return (s16)(point + 1);
+}
+
+/* the segment from point p to q of route 0 (8-byte records: s16 x, y, z and a weight byte), as the delta vector and the weight byte */
+static f32 segment_length(u32 points, s32 p, s32 q, f32 *weight)
+{
+    f32 dx = (f32)(blob_s16(points + (u32)q * 8u + 0) - blob_s16(points + (u32)p * 8u + 0));
+    f32 dy = (f32)(blob_s16(points + (u32)q * 8u + 2) - blob_s16(points + (u32)p * 8u + 2));
+    f32 dz = (f32)(blob_s16(points + (u32)q * 8u + 4) - blob_s16(points + (u32)p * 8u + 4));
+
+    *weight = (f32)blob_u8(points + (u32)p * 8u + 6);
+    return sqrtf(dz * dz + (dx * dx + dy * dy));
+}
+
+static void gate_path_lengths_compute(void)
+{
+    f32 k = unk_80123DF4;
+    s32 pass;
+    s32 section;
+    s32 sum_section;
+    f32 total;
+
+    for (pass = 0; pass < 2; pass++) {
+        /* a pass with the arming section 0, or the second pass, goes round the loop once; the first one twice */
+        s32 wrapped = cp_hdr.arming_checkpoint == 0 || pass != 0;
+
+        section = pass == 0 ? cp_hdr.arming_checkpoint : cp_hdr.finish_checkpoint;
+        for (;;) {
+            s32 next = section + 1;
+            Checkpoint *cp;
+            s32 end_point, p;
+            u32 points;
+            f32 length = 0.0f, w;
+
+            if (next == cp_hdr.count)
+                next = cp_hdr.loop_checkpoint;
+            if (next < section)
+                end_point = route_count(0);
+            else
+                end_point = (u16)NAT_AT(checkpoints, next).first_point_24_;
+            end_point -= 1;
+            cp = &NAT_AT(checkpoints, section);
+            p = cp->first_point_24_;
+            points = routes[0].points;
+            while (p < end_point) {
+                length = length + segment_length(points, p, p + 1, &w) / (w * k);
+                p++;
             }
-        return (s16)(((u32)arg0 & 4294967295u) + 1);
+            {
+                f32 tail = segment_length(points, p, point_next((s16)p), &w);
+
+                if (pass == 0)
+                    cp->timer_a = (s16)pp_f2i_s32(length + tail / (w * k));
+                else
+                    cp->timer_b = (s16)pp_f2i_s32(length + tail / (w * k));
+            }
+            section = next;
+            if (next != cp_hdr.finish_checkpoint)
+                continue;
+            if (!wrapped) {
+                wrapped = 1;
+                continue;
+            }
+            break;
+        }
+    }
+    section = cp_hdr.finish_checkpoint;
+    cp_hdr.unk_0 = (s16)(checkpoints[0].timer_a + 10);
+    total = 0.0f;
+    sum_section = section;
+    do {
+        s32 next = sum_section + 1;
+
+        total = total + (f32)NAT_AT(checkpoints, sum_section).timer_b;
+        if (sum_section == cp_hdr.count - 1)
+            next = cp_hdr.loop_checkpoint;
+        sum_section = next;
+    } while (sum_section != section);
+    {
+        f32 share = total / 3.0e1f;
+
+        cp_hdr.unk_0 = (s16)pp_f2i_s32((f32)cp_hdr.unk_0 + share);
+        NAT_AT(checkpoints, section).timer_b = (s16)pp_f2i_s32((f32)NAT_AT(checkpoints, section).timer_b + share);
     }
 }
 
 void pp_road_data_load(void)
 {
-    {
-        u32 header = 0x801407F0u;
-        s16 var_s0;
-        s16 var_s0_2;
-        s16 var_s2;
-        s16 var_v0;
-        s32 var_v0_2;
-        u32 temp_s3;
-        u32 temp_s3_2;
-        u32 temp_s3_3;
-        u32 temp_s3_4;
-        u32 temp_s3_5;
-        s32 temp_v0;
-        u32 var_s3;
-        u32 var_v1;
-        u32 temp_s1;
-        u16 temp_v1;
-        if ((s8)pp_ld_u8(0x80114650u) != 0)
-            {
-                pp_gate_path_lengths_compute();
-                gate_cross_indices_update(-1);
-                road_graph_link_build();
-                track_bounds_compute();
-                pp_gate_path_lengths_compute();
-                return;
-            }
-        temp_s3 = pp_ld_u32(0x80153F20u) + 812 * 1u;
-        rom_memcpy(header, temp_s3, 16);
-        temp_s3_2 = temp_s3 + 16 * 1u;
-        pp_st_u32(0x80153E80u, temp_s3_2);
-        temp_s3_3 = temp_s3_2 + (u32)(pp_ld_u8(header + 8 /*.sections*/) * 16) * 1u;
-        var_s0 = 0;
-        if (pp_ld_u8(header + 8 /*.sections*/) > 0)
-            {
-                do
-                    {
-                        var_s0 = (s16)(var_s0 + 1);
-                    }
-                while (var_s0 < pp_ld_u8(header + 8 /*.sections*/));
-                var_s0 = 0;
-            }
-        rom_memcpy(0x801527A4u, temp_s3_3, 2);
-        temp_s3_4 = temp_s3_3 + 2 * 1u;
-        pp_st_u32(0x801409E8u, temp_s3_4);
-        var_s3 = temp_s3_4 + (u32)(pp_ld_u16(header + 0 /*.pointCount*/) * 6) * 1u;
-        if (pp_ld_u16(0x801527A4u) > 0)
-            {
-                do
-                    {
-                        var_v0 = 0;
-loop_7:
-                        var_v0 = (s16)(var_v0 + 1);
-                        if (var_v0 < 3)
-                            {
-                                goto loop_7;
-                            }
-                        var_s0 = (s16)(var_s0 + 1);
-                    }
-                while (var_s0 < pp_ld_u16(0x801527A4u));
-                var_s0 = 0;
-            }
-        pp_st_u32(header + 4 /*.points*/, pp_ld_u32(0x801409E8u));
-        var_v1 = 0;
-        if (pp_ld_u8(header + 8 /*.sections*/) > 0)
-            {
-                var_v1 = pp_ld_u32(0x80153E80u);
-                pp_st_u32(header + 12 /*.records*/, var_v1);
-            }
-        else
-            {
-                pp_st_u32(0x80153E80u, 0);
-                pp_st_u32(header + 12 /*.records*/, 0);
-            }
-        if (pp_ld_u8(header + 8 /*.sections*/) > 0)
-            {
-                do
-                    {
-                        temp_v0 = var_s0 * 16;
-                        pp_st_s32(var_v1 + (u32)temp_v0 * 1u + 12 * 1u, (s32)var_s3);
-                        var_v1 = pp_ld_u32(0x80153E80u);
-                        var_s0 = (s16)(var_s0 + 1);
-                        var_s3 += (u32)(pp_ld_u16(var_v1 + (u32)temp_v0 * 1u + 10 * 1u) * 6) * 1u;
-                    }
-                while (var_s0 < pp_ld_u8(header + 8 /*.sections*/));
-            }
-        var_s2 = 0;
-        do
-            {
-                temp_s1 = (u32)(var_s2 * 8) * 1u + 0x8012E5E8u;
-                var_s0_2 = 0;
-                rom_memcpy(temp_s1, var_s3, 8);
-                temp_v1 = pp_ld_u16(temp_s1 + 0 * 1u);
-                pp_st_s16(0x801527D0u + (u32)var_s2 * 2u, (s16)temp_v1);
-                temp_s3_5 = var_s3 + 8 * 1u;
-                pp_st_u32(0x80153EF8u + (u32)(var_s2 * 4) * 1u, temp_s3_5);
-                pp_st_u32(temp_s1 + 4 * 1u, temp_s3_5);
-                var_s3 = temp_s3_5 + (u32)(temp_v1 * 8) * 1u;
-                if (temp_v1 > 0)
-                    {
-                        do
-                            {
-                                var_v0_2 = 0;
-loop_19:
-                                var_v0_2 = var_v0_2 + 1;
-                                if (var_v0_2 < 3)
-                                    {
-                                        goto loop_19;
-                                    }
-                                var_s0_2 = (s16)(var_s0_2 + 1);
-                            }
-                        while (var_s0_2 < temp_v1);
-                    }
-                var_s2 = (s16)(var_s2 + 1);
-            }
-        while (var_s2 < 4);
+    u32 blob;
+    u32 sections;
+    u32 points;
+    u32 run;
+    s32 i, k;
+
+    if (no_hud != 0) {
+        gate_path_lengths_compute();
         gate_cross_indices_update(-1);
         road_graph_link_build();
         track_bounds_compute();
-        pp_gate_path_lengths_compute();
+        gate_path_lengths_compute();
         return;
     }
+    blob = track_blob + 812;
+    rom_memcpy(nat_map_n64(&map_net), blob, 16);
+    unk_80153E80 = blob + 16;
+    sections = unk_80153E80 + (u32)road_graph.branch_count * 16u;
+    rom_memcpy(nat_map_n64(&track_801527A4.vertex_count), sections, 2);
+    points = sections + 2;
+    unk_801409E8.unk_0 = (s16 *)nat_map_host(points);
+    run = points + (u32)map_net * 6u;
+    route_pts = (RoutePtsBlock *)unk_801409E8.unk_0;
+    if (road_graph.branch_count > 0) {
+        road_graph.branches = (RoadBranchTable *)nat_map_host(unk_80153E80);
+    } else {
+        unk_80153E80 = 0;
+        road_graph.branches = NULL;
+    }
+    for (i = 0; i < road_graph.branch_count; i++) {
+        u32 record = (unk_80153E80 + (u32)i * 16u);
+
+        blob_set_word(record + 12, run);
+        run += (u32)blob_u16(record + 10) * 6u;
+    }
+    for (k = 0; k < 4; k++) {
+        u32 count;
+
+        rom_memcpy(nat_map_n64(&routes[k]), run, 8);
+        count = routes[k].numPoints >> 16;
+        arr_801527D0[k] = (s16)count;
+        arr_80153EF8[k] = run + 8;
+        routes[k].points = run + 8;
+        run = run + 8 + count * 8u;
+    }
+    gate_cross_indices_update(-1);
+    road_graph_link_build();
+    track_bounds_compute();
+    gate_path_lengths_compute();
 }
 
 PPRet pp_thunk_road_data_load(const PPArg *a)

@@ -1,154 +1,191 @@
 /*
  * anim_state_update — per-frame update of one wheel visual of a car.
  *
- * v is the visual record (tire index, car slot, scene object id, accumulated
- * spin angle and its last update time). With op 0 it hides the scene object,
- * clears the callback and object id and returns. Otherwise it shows or hides
- * the object (visual_show_set, visual_part_show_set), takes the wheel height
- * from the suspension plus the tire radius and position from the car config
- * (clamped to 0..0.5, with random jitter when the surface code is 1), adds a
- * camera-shake term for the controlling player's front-left wheel, advances
- * the spin angle by angular velocity times elapsed time (a fixed step above
- * 64 rad/s), steers the front wheels, and for tire 0 picks the blurred or
- * sharp tire texture. It then builds the rotation, applies a per-car-type
- * scale and sets the scene node pose; translucency toggles node flag bit 31.
+ * v is the visual slot (a CarSlot of the car: the tire index in the state word, the scene object in the handle, the car in the index, the
+ * accumulated spin angle and its last update time). With op 0 it hides the scene object, clears the callback and object id and returns.
+ * Otherwise it shows or hides the object (visual_show_set, visual_part_show_set), takes the wheel height from the suspension plus the tire radius
+ * and position from the car spec (clamped to 0..0.5, with random jitter when the surface code is 1), adds a camera-shake term for the controlling
+ * player's front-left wheel, advances the spin angle by angular velocity times elapsed time (a fixed step above 64 rad/s), steers the front
+ * wheels, and for tire 0 picks the blurred or sharp tire texture. It then builds the rotation, applies a per-car-type scale and sets the scene
+ * node pose; translucency toggles node flag bit 31.
  *
  * ROM: 0x8008D93C (1840 bytes)
+ * Native: the pose, matrix and euler angles are one local (nat_local_addr for the callees that still take N64 addresses). The per-tire members
+ * of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches; the byte
+ * 0x8015978C is the high byte of arr_80157248[596].v_0[2] (the model has no member of its own for it).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "car_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_anim_state_update(u32 v, s16 op);
+void pp_anim_state_update(CarSlot *v, s16 op);
+
+static f32 tire_suspension(const Car *m, s32 tire)
+{
+    switch (nat_index(tire, 4, __LINE__)) {
+    case 0: return m->suscomp_0;
+    case 1: return m->suscomp_1_5D0;
+    case 2: return m->suscomp_2;
+    default: return m->suscomp_3;
+    }
+}
+
+static f32 tire_angvel(const Car *m, s32 tire)
+{
+    switch (nat_index(tire, 4, __LINE__)) {
+    case 0: return m->tire0_angvel;
+    case 1: return m->tire1_angvel;
+    case 2: return m->tire2_angvel;
+    default: return m->tire3_angvel;
+    }
+}
+
+static u16 tire_surface_code(const Car *m, s32 tire)
+{
+    return nat_index(tire, 4, __LINE__) < 3 ? m->sviscode[tire] : m->sviscode_3;
+}
+
+static f32 tire_radius(const CarSpec *spec, s32 tire)
+{
+    const TireDesc *d;
+
+    switch (nat_index(tire, 4, __LINE__)) {
+    case 0: d = spec->tire_info_0; break;
+    case 1: d = spec->tire_info_1; break;
+    case 2: d = spec->tire_info_2; break;
+    default: d = spec->tire_info_3; break;
+    }
+    return d->v[0];
+}
+
+/* the byte at N64 0x8015978C */
+static s8 unk_8015978C(void)
+{
+    return (s8)((u16)arr_80157248[596].v_0[2] >> 8);
+}
 
 /* anim_state_update @ 0x8008D93C */
-void pp_anim_state_update(u32 v, s16 op)
+void pp_anim_state_update(CarSlot *v, s16 op)
 {
-    PP_FRAME(_fp, 64);
-    {
-        f32 spring;
-        f32 spring2;
-        f32 t;
-        f32 vel;
-        f32 lastpos;
-        f32 scale;
-        u32 car;
-        u32 m;
-        u32 config;
-        s16 tire;
-        s16 slot;
-        s16 mph;
-        s16 row;
-        s16 index;
-        s8 controller;
-        s32 lucent;
-        s32 show;
-        s32 appearance;
-        if (op == 0)
-            {
-                scene_node_hide(LDR(CarData_x, v, object), 1, 15);
-                STR(CarData_x, v, function, 0);
-                STR(CarData_x, v, object, -1);
-                return;
-            }
-        slot = LDR(CarData_x, v, slot_8);
-        tire = LDR(CarData_x, v, tire);
-        m = 0x8014A250u + (u32)slot * 2056u;
-        car = 0x80152818u + (u32)slot * 952u;
-        spring = pp_ld_f32(m + 1484 /*Model2056.suspension*/ + (u32)tire * 4u);
-        lucent = pp_ld_s8(0x80140418u) != 0;
-        if (!lucent)
-            lucent = (pp_ld_u32(car + 232 /*Car952.appearance*/) & 8) != 0;
-        mph = (s16)(pp_ld_s16(car + 248 /*Car952.mph*/) >> 2);
-        controller = pp_ld_s8(car + 860 /*Car952.controller*/);
-        appearance = (s32)pp_ld_u32(car + 232 /*Car952.appearance*/);
-        if (pp_ld_s8(m + 1996 /*Model2056.mode*/) == 2)
-            row = (s16)(pp_ld_s16(m + 1990 /*Model2056.player*/) + 1);
-        else
-            row = 0;
-        config = pp_ld_u32(0x80110D08u + pp_ld_u8(m + 8 /*Model2056.car_type*/) * 4u);
-        show = (appearance & 16) == 0;
-        if (show)
-            show = pp_ld_s8(car + 863 /*Car952.hidden*/) == 0;
-        if (!visual_show_set(show, v))
-            return;
-        visual_part_show_set(v, pp_ld_s8(car + 861 /*Car952.render_state*/) >= 2, (s32)controller);
-        if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 1)
-            {
-                t = (f32)(mph >> 2) * pp_ld_f32(0x80123940u);
-                if (t > pp_ld_f32(0x8012393Cu))
-                    t = pp_ld_f32(0x8012393Cu);
-                spring = spring + ((f32)rom_rand() * t) / 32768.0f;
-            }
-        if (spring < (f32)0)
-            spring = (f32)0;
-        else
-            if (spring > 0.5f)
-                spring = 0.5f;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(config + 112 /*CarConfig.tire_position*/ + (u32)tire * 12u + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, (pp_ld_f32(pp_ld_u32(config + 96 /*CarConfig.radius*/ + (u32)tire * 4u)) + pp_ld_f32(config + 112 /*CarConfig.tire_position*/ + (u32)tire * 12u + 1 * 4u)) + spring);
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(config + 112 /*CarConfig.tire_position*/ + (u32)tire * 12u + 2 * 4u));
-        if (controller >= 0 && pp_ld_s8(car + 861 /*Car952.render_state*/) == 1 && tire == 0)
-            {
-                t = (f32)(mph >> 2) * pp_ld_f32(0x80123944u);
-                if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 1)
-                    spring2 = (((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t;
-                else
-                    if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 8)
-                        spring2 = (f32)0;
-                    else
-                        spring2 = ((((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
-                ST(views, controller, spring_save, LD(views, controller, spring_save) * 0.75f + spring2);
-            }
-        vel = pp_ld_f32(m + 1080 /*Model2056.tires*/ + (u32)tire * 92u + 64 /*Tire92.angular_velocity*/);
-        lastpos = LDR(CarData_x, v, angle);
-        if (vel > 64.0f)
-            lastpos = lastpos + pp_ld_f32(0x80123948u);
-        else
-            lastpos = lastpos + vel * (pp_ld_f32(0x801543CCu) - pp_ld_f32(v + 16 /*Visual.time*/));
-        STR(CarData_x, v, angle, lastpos);
-        pp_st_f32(v + 16 /*Visual.time*/, pp_ld_f32(0x801543CCu));
-        pp_st_f32(_fp + 48 + 0 * 4u, -lastpos);
-        pp_st_f32(_fp + 48 + 1 * 4u, tire < 2 ? -pp_ld_f32(m + 944 /*Model2056.steering*/) : (f32)0);
-        pp_st_f32(_fp + 48 + 2 * 4u, (f32)0);
-        if (tire == 0)
-            {
-                index = pp_ld_s8(m + 15 /*Model2056.body_type*/);
-                if (vel > 64.0f)
-                    {
-                        if (!pp_ld_s8(0x80156994u) && pp_ld_s8(0x8015978Cu) >= 0 && pp_ld_s8(0x8015978Cu) < 6)
-                            index = 0;
-                        else
-                            index = pp_ld_u8(0x80123264u + (u32)index * 1u);
-                    }
-                else
-                    {
-                        index = (s16)(index + 3);
-                        if (!pp_ld_s8(0x80156994u) && pp_ld_s8(0x8015978Cu) >= 0 && pp_ld_s8(0x8015978Cu) < 6)
-                            index = 16;
-                    }
-                scene_node_tex_set(LDR(CarData_x, v, object), pp_ld_s32(0x80143F68u + (u32)index * 4u), -1);
-            }
-        euler_to_matrix(_fp + 12, _fp + 48);
-        if (tire >= 2)
-            scale = pp_ld_f32(0x801113E0u + (u32)row * 52u + pp_ld_u8(m + 8 /*Model2056.car_type*/) * 4u);
-        else
-            scale = pp_ld_f32(0x801112DCu + (u32)row * 52u + pp_ld_u8(m + 8 /*Model2056.car_type*/) * 4u);
-        if (scale != 1.0f)
-            mat3_scale(_fp + 12, _fp + 12, scale);
-        scene_node_pose_set(LDR(CarData_x, v, object), _fp + 0, _fp + 12);
-        if (lucent)
-            ({ u32 _t1 = 0x8012E700u + (u32)LDR(CarData_x, v, object) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t1, pp_ld_u32(_t1) ^ 2147483648u); });
-        else
-            ({ u32 _t2 = 0x8012E700u + (u32)LDR(CarData_x, v, object) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t2, pp_ld_u32(_t2) & 2147483647u); });
+    struct {
+        f32 pos[3];
+        f32 mat[9];
+        f32 euler[3];
+    } frame;
+    u32 fa;
+    f32 spring, spring2, t, vel, lastpos, scale;
+    const Car *m;
+    const CarData *car;
+    const CarSpec *config;
+    s16 tire, slot, mph, row, index;
+    s8 controller;
+    s32 lucent, show, appearance;
+    u32 v_addr;
+
+    if (op == 0) {
+        scene_node_hide(v->handle, 1, 15);
+        v->cb = 0;
+        v->handle = -1;
+        return;
     }
+    slot = v->index;
+    tire = v->state;
+    m = &NAT_AT(cars, slot);
+    car = &NAT_AT(game_car, slot);
+    spring = tire_suspension(m, tire);
+    lucent = unk_801403DC.unk_3C != 0;
+    if (!lucent)
+        lucent = (car->flags_E8 & 8) != 0;
+    mph = (s16)(car->mph_F8_ >> 2);
+    controller = car->slot_35C;
+    appearance = (s32)car->flags_E8;
+    if (m->kind == 2)
+        row = (s16)(m->slot_7C6 + 1);
+    else
+        row = 0;
+    config = NAT_AT(car_spec_table, m->car_type).spec;
+    show = (appearance & 16) == 0;
+    if (show)
+        show = car->hidden == 0;
+    v_addr = nat_map_n64(v);
+    if (!visual_show_set(show, v_addr))
+        return;
+    visual_part_show_set(v_addr, car->render_state >= 2, (s32)controller);
+    if (tire_surface_code(m, tire) == 1) {
+        t = (f32)(mph >> 2) * unk_80123940;
+        if (t > unk_8012393C)
+            t = unk_8012393C;
+        spring = spring + ((f32)rom_rand() * t) / 32768.0f;
+    }
+    if (spring < (f32)0)
+        spring = (f32)0;
+    else if (spring > 0.5f)
+        spring = 0.5f;
+    memset(&frame, 0, sizeof frame);
+    frame.pos[0] = NAT_AT(config->tire_x, tire);
+    frame.pos[1] = (tire_radius(config, tire) + NAT_AT(config->tire_y, tire)) + spring;
+    frame.pos[2] = NAT_AT(config->tire_positions, tire);
+    if (controller >= 0 && car->render_state == 1 && tire == 0) {
+        View *view = &NAT_AT(views, controller);
+
+        t = (f32)(mph >> 2) * unk_80123944;
+        if (tire_surface_code(m, tire) == 1)
+            spring2 = (((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t;
+        else if (tire_surface_code(m, tire) == 8)
+            spring2 = (f32)0;
+        else
+            spring2 = ((((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
+        view->spring_save = view->spring_save * 0.75f + spring2;
+    }
+    vel = tire_angvel(m, tire);
+    lastpos = v->angle;
+    if (vel > 64.0f)
+        lastpos = lastpos + unk_80123948;
+    else
+        lastpos = lastpos + vel * (race_clock - v->time);
+    v->angle = lastpos;
+    v->time = race_clock;
+    frame.euler[0] = -lastpos;
+    frame.euler[1] = tire < 2 ? -m->steerangle : (f32)0;
+    frame.euler[2] = (f32)0;
+    if (tire == 0) {
+        index = m->body_type;
+        if (vel > 64.0f) {
+            if (!unk_80156994 && unk_8015978C() >= 0 && unk_8015978C() < 6)
+                index = 0;
+            else
+                index = NAT_AT(arr_80123264, index);
+        } else {
+            index = (s16)(index + 3);
+            if (!unk_80156994 && unk_8015978C() >= 0 && unk_8015978C() < 6)
+                index = 16;
+        }
+        scene_node_tex_set(v->handle, nat_map_n64(NAT_AT(texdef_ref, index).def), -1);
+    }
+    fa = nat_local_addr(&frame, sizeof frame);
+    euler_to_matrix(fa + (u32)offsetof(__typeof__(frame), mat), fa + (u32)offsetof(__typeof__(frame), euler));
+    if (tire >= 2)
+        scale = NAT_AT(wheel_scale_rear, row * 13 + m->car_type);
+    else
+        scale = NAT_AT(wheel_scale_front, row * 13 + m->car_type);
+    if (scale != 1.0f)
+        mat3_scale(fa + (u32)offsetof(__typeof__(frame), mat), fa + (u32)offsetof(__typeof__(frame), mat), scale);
+    scene_node_pose_set(v->handle, fa, fa + (u32)offsetof(__typeof__(frame), mat));
+    nat_local_release(&frame);
+    if (lucent)
+        NAT_AT(models, v->handle).flags ^= 2147483648u;
+    else
+        NAT_AT(models, v->handle).flags &= 2147483647u;
 }
 
 PPRet pp_thunk_anim_state_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_state_update(a[0].v.i, (s16)a[1].v.i);
+    pp_anim_state_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_anim_state_update = { "anim_state_update", 0x8008D93Cu, "ii", 'v', 32, pp_thunk_anim_state_update, 'g' };

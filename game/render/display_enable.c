@@ -1,51 +1,48 @@
 /*
  * display_enable — turns the 3D display state on or off.
  *
- * With on set and 0x801174C0 clear, it frees the heap block at 0x8038A400
- * (under the lock queue 0x80152770) if the byte 0x8011ED04 is set, clears that
- * byte, calls sync_maxpath_to_checkpoint (0x800A133C) and sets 0x801174C0. With
- * on clear and 0x801174C0 set, it does the same free using byte 0x8011ED00 and
- * clears 0x801174C0.
+ * With on set and the display flag clear, it frees the overlay block (under the heap lock) if the byte pp_ovl_flag_b is set, clears that byte,
+ * calls sync_maxpath_to_checkpoint and sets the display flag. With on clear and the display flag set, it does the same free using byte
+ * pp_ovl_flag_a and clears the display flag.
  *
  * ROM: 0x800C8FA4 (316 bytes)
+ * Native: the overlay block is the fixed overlay region of the platform (OVERLAY_BASE, where the overlay loader puts a code overlay); heap_free
+ * still takes its N64 address until the heap is converted.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
+#define OVERLAY_BASE 0x8038A400u   /* the overlay region: loaded and released as one heap block */
+
 void pp_display_enable(s32 on);
+
+static void overlay_release(void)
+{
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    heap_free(OVERLAY_BASE, 0);
+    rom_osSendMesg(0x80152770u, 0, 0);
+}
 
 /* display_enable @ 0x800C8FA4 */
 void pp_display_enable(s32 on)
 {
-    {
-        if (on)
-            {
-                if (LD(g_display.enabled) == 0)
-                    {
-                        if (LD(pp_ovl_flag_b))
-                            {
-                                rom_osRecvMesg(0x80152770u, 0, 1);
-                                heap_free(0x8038A400u, 0);
-                                rom_osSendMesg(0x80152770u, 0, 0);
-                                ST(pp_ovl_flag_b, 0);
-                            }
-                        sync_maxpath_to_checkpoint();
-                        ST(g_display.enabled, 1);
-                    }
+    if (on) {
+        if (display.enabled == 0) {
+            if (pp_ovl_flag_b) {
+                overlay_release();
+                pp_ovl_flag_b = 0;
             }
-        else
-            if (LD(g_display.enabled))
-                {
-                    if (LD(pp_ovl_flag_a))
-                        {
-                            rom_osRecvMesg(0x80152770u, 0, 1);
-                            heap_free(0x8038A400u, 0);
-                            rom_osSendMesg(0x80152770u, 0, 0);
-                            ST(pp_ovl_flag_a, 0);
-                        }
-                    ST(g_display.enabled, 0);
-                }
+            sync_maxpath_to_checkpoint();
+            display.enabled = 1;
+        }
+    } else if (display.enabled) {
+        if (pp_ovl_flag_a) {
+            overlay_release();
+            pp_ovl_flag_a = 0;
+        }
+        display.enabled = 0;
     }
 }
 

@@ -1,68 +1,66 @@
 /*
- * audio_thread_main — body of the audio thread (id 9): one MusyX frame per
- * scheduler retrace.
+ * audio_thread_main — body of the audio thread (id 9): one MusyX frame per scheduler retrace.
  *
- * Creates a message queue (0x80152788, 8 slots), registers it as a scheduler
- * client of 0x8002E8E8 and clears the float accumulator at 0x80152748. Then it
- * loops on osRecvMesg. A retrace message (type 1) first waits, if the frame
- * callback word 0x8011EAA8 is set, until the scheduler's current task is no
- * longer the retrace task, then calls the callback, then adds the step at
- * 0x8002AFB8 to the accumulator, wrapping it at 14400.0. A pre-NMI message
- * (type 4) calls snd_pre_nmi through a small wrapper (ROM 0x8008AA20).
+ * Creates a message queue (8 slots), registers it as a scheduler client and clears the float accumulator. Then it loops on osRecvMesg. A retrace
+ * message (type 1) first waits, if the frame callback word (cb_frame) is set, until the scheduler's current task is no longer the retrace task,
+ * then calls the callback, then adds the step (tick_len) to the accumulator (clock), wrapping it at 14400.0. A pre-NMI message (type 4) calls
+ * snd_pre_nmi through a small wrapper (ROM 0x8008AA20).
  *
- * The wait is a busy loop on the original; here each pass calls pp_spin() so
- * the scheduler thread, which ends the wait, can run.
+ * The wait is a busy loop on the original; here each pass calls pp_spin() so the scheduler thread, which ends the wait, can run.
  *
  * ROM: 0x8008AA40 (420 bytes)
+ * Native: the scheduler client record and the received message word are one local that lives as long as the thread (the scheduler keeps the
+ * client's address; nat_local_addr names it for the callees that still take N64 addresses and is never released: the function does not return).
+ * A message is the record the scheduler posts; its first s16 is the kind. The frame callback is a code address of the game
+ * (indirect call through the registry).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
-static void pp_controller_rumble_thunk(void);
+#define SCHEDULER 0x8002E8E8u    /* the scheduler (client list owner); the platform creates it */
+#define AUDIO_QUEUE 0x80152788u  /* the audio thread's message queue (8 slots at 0x801527A8) */
+
 void pp_audio_thread_main(u32 arg);
 
-static
-void pp_controller_rumble_thunk(void)
+static void controller_rumble_thunk(void)
 {
-    {
-        snd_pre_nmi();
-    }
+    snd_pre_nmi();
 }
 
 void pp_audio_thread_main(u32 arg)
 {
-    PP_FRAME(_fp, 16);
-    {
-        pp_st_u32(_fp + 8, 0);
-        rom_osCreateMesgQueue(0x80152788u, 0x801527A8u, 8);
-        osScAddClient(0x8002E8E8u, _fp + 0, 0x80152788u);
-        ST(st_clock, 0.0f);
-        while (1)
-            {
-                rom_osRecvMesg(0x80152788u, _fp + 8, 1);
-                switch ((s32)pp_ld_s16(pp_ld_u32(_fp + 8)))
-                    {
-                        case 1:
-                            if (LD(g_cb_frame) != 0)
-                                {
-                                    while (LD(cur_aud) != 0 && LD(cur_aud) == pp_ld_u32(0x8002E8E8u + 628 /*.cur*/))
-                                        {
-                                            pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it */
-                                        }
-                                    pp_call_v(LD(g_cb_frame), "i", "indirect", 1, pp_ai(LD(g_cb_frame)));
-                                }
-                        ST(st_clock, LD(st_clock) + LD(g_tick_len));
-                        if (LD(st_clock) > 1.44e4f)
-                            {
-                                ST(st_clock, LD(st_clock) - 1.44e4f);
-                            }
-                        break;
-                        case 4:
-                            pp_controller_rumble_thunk();
-                        break;
-                    }
+    static struct {
+        u8 client[8];    /* the OSScClient: next client, message queue (bytes in N64 order, as the callees write them) */
+        u8 message[4];   /* the message word osRecvMesg stores (big-endian) */
+    } frame;
+    u32 fa;
+
+    (void)arg;
+    memset(&frame, 0, sizeof frame);
+    fa = nat_local_addr(&frame, sizeof frame);
+    rom_osCreateMesgQueue(AUDIO_QUEUE, 0x801527A8u, 8);
+    osScAddClient(SCHEDULER, fa, AUDIO_QUEUE);
+    clock = 0.0f;
+    while (1) {
+        rom_osRecvMesg(AUDIO_QUEUE, fa + (u32)offsetof(__typeof__(frame), message), 1);
+        switch ((s32)(s16)(nat_peek_u32(((u32)frame.message[0] << 24) | ((u32)frame.message[1] << 16) | ((u32)frame.message[2] << 8) | frame.message[3]) >> 16)) {
+        case 1:
+            if (cb_frame != 0) {
+                while (cur_aud != 0 && cur_aud == nat_map_n64(gc_aud_sched.unk_274))
+                    pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it */
+                pp_call_v(cb_frame, "i", "indirect", 1, pp_ai(cb_frame));
             }
+            clock = clock + tick_len;
+            if (clock > 1.44e4f)
+                clock = clock - 1.44e4f;
+            break;
+        case 4:
+            controller_rumble_thunk();
+            break;
+        }
     }
 }
 
