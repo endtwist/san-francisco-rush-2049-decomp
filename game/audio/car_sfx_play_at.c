@@ -11,78 +11,68 @@
  * gets the two s16 pan values at 0x8011F020 and 0x8011F040 indexed by direction.
  *
  * ROM: 0x800FEA00 (608 bytes)
+ *
+ * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_view.h"
 #include "rom_calls.h"
+#undef mat3_mul_vec3        /* rom_calls.h: the registry call; the converted function is called directly */
 
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, u32 position, u8 mode);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, u32 position, u8 mode)
+/* car_sfx_play_at @ 0x800FEA00: `position` is a world position (three floats), `slot` the car (game_car[slot]) */
+s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 car = 0x80152818u + (u32)slot * 952u;
-        f32 threshold;
-        f32 magnitude_squared;
-        f32 side_squared;
-        f32 forward_squared;
-        s32 direction;
-        if (LD(g_sfx_enable) == 0)
-            {
-                return -1;
-            }
-        if (pp_ld_u8(0x80153E8Fu + (u32)(slot * 8) * 1u) != 6)
-            {
-                return -1;
-            }
-        {
-            pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(position + 0 * 4u) - pp_ld_f32(car + 8 /*GameCar.position*/ + 0 * 4u));
-            pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(position + 1 * 4u) - pp_ld_f32(car + 8 /*GameCar.position*/ + 1 * 4u));
-            pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(position + 2 * 4u) - pp_ld_f32(car + 8 /*GameCar.position*/ + 2 * 4u));
-        }
-        ;
-        mat3_mul_vec3(_fp + 12, _fp + 0, car + 44 /*GameCar.matrix*/);
-        forward_squared = pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(_fp + 0 + 2 * 4u);
-        side_squared = pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u);
-        direction = 0;
-        magnitude_squared = forward_squared + side_squared;
-        if (magnitude_squared > 1.0f)
-            {
-                forward_squared = forward_squared * (f32)(pp_ld_f32(_fp + 0 + 2 * 4u) >= 0.0f ? 1 : -1);
-                side_squared = side_squared * (f32)(pp_ld_f32(_fp + 0 + 0 * 4u) >= 0.0f ? 1 : -1);
-                threshold = (0.924f * 0.924f) * magnitude_squared;
-                if (threshold < side_squared)
-                    {
-                        direction = 4;
-                    }
-                else
-                    if (side_squared < -threshold)
-                        {
-                            direction = 8;
-                        }
-                if (threshold < forward_squared)
-                    {
-                        direction = direction | 1;
-                    }
-                else
-                    if (forward_squared < -threshold)
-                        {
-                            direction = direction | 2;
-                        }
-            }
-        if (sound == 6)
-            {
-                return snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
-            }
-        return snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)pp_ld_s16(0x8011F020u + (u32)direction * 2u), (f32)pp_ld_s16(0x8011F040u + (u32)direction * 2u));
+    CarData *car;
+    f32 offset[3];
+    f32 local[3];
+    f32 threshold;
+    f32 magnitude_squared;
+    f32 side_squared;
+    f32 forward_squared;
+    s32 direction;
+    if (sfx_enable.unk_0 == 0)
+        return -1;
+    if (NAT_AT(slots, slot).kind_7 != 6)
+        return -1;
+    car = &NAT_AT(game_car, slot);
+    offset[0] = position[0] - car->pos[0];
+    offset[1] = position[1] - car->pos[1];
+    offset[2] = position[2] - car->pos[2];
+    mat3_mul_vec3(offset, local, car->matrix);
+    forward_squared = local[2] * local[2];
+    side_squared = local[0] * local[0];
+    direction = 0;
+    magnitude_squared = forward_squared + side_squared;
+    if (magnitude_squared > 1.0f) {
+        forward_squared = forward_squared * (f32)(local[2] >= 0.0f ? 1 : -1);
+        side_squared = side_squared * (f32)(local[0] >= 0.0f ? 1 : -1);
+        threshold = (0.924f * 0.924f) * magnitude_squared;
+        if (threshold < side_squared)
+            direction = 4;
+        else if (side_squared < -threshold)
+            direction = 8;
+        if (threshold < forward_squared)
+            direction = direction | 1;
+        else if (forward_squared < -threshold)
+            direction = direction | 2;
     }
+    if (sound == 6)
+        return snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
+    return snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(arr_8011F020, direction), (f32)NAT_AT(arr_8011F040, direction));
 }
 
 PPRet pp_thunk_car_sfx_play_at(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_car_sfx_play_at((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i, (u8)a[3].v.i);
+    f32 position[3];
+    nat_f32_in(position, a[2].v.i, 3);
+    r.i = (u32)pp_car_sfx_play_at((s32)a[0].v.i, (s32)a[1].v.i, position, (u8)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_sfx_play_at = { "car_sfx_play_at", 0x800FEA00u, "iiii", 'i', 32, pp_thunk_car_sfx_play_at, 'g' };

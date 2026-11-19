@@ -7302,13 +7302,13 @@ struct text_80118E28_t {
     u32 shadow_color_b;  /* N64 +0x4 */
 };
 
-/* text_t: 560 bytes native, 1569 bytes N64 */
+/* text_t: 572 bytes native, 1569 bytes N64 */
 struct text_t {
     s32 font_slot;  /* N64 +0x0 */
     s32 tex_slot;  /* N64 +0x24 */
     u32 bank;  /* N64 +0x70 */
     u32 glyphs;  /* N64 +0x80 */
-    union { s32 page_tex_A0_; u32 page_tex_A0; };  /* N64 +0xA0 */
+    s32 page_tex[4];  /* N64 +0xA0 */
     s16 char_to_glyph[256];  /* N64 +0xF8 */
     s32 tex_fmt;  /* N64 +0x388 */
     s32 tex_siz;  /* N64 +0x3A8 */
@@ -27513,7 +27513,7 @@ struct unk_80149429_t {
     u16 unk_17[4];  /* N64 +0x17 */
 };
 
-/* unk_80149790_t: 56 bytes native, 152 bytes N64 */
+/* unk_80149790_t: 52 bytes native, 88 bytes N64 */
 struct unk_80149790_t {
     s32 unk_0;  /* N64 +0x0 */
     u32 unk_18;  /* N64 +0x18 */
@@ -27524,7 +27524,6 @@ struct unk_80149790_t {
     u32 unk_44;  /* N64 +0x44 */
     s32 unk_48[3];  /* N64 +0x48 */
     u32 unk_54;  /* N64 +0x54 */
-    union { u32 unk_94; s32 unk_94_s32; };  /* N64 +0x94 */
 };
 
 /* unk_80149A7C_t: 8 bytes native, 8 bytes N64 */

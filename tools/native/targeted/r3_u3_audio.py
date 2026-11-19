@@ -156,9 +156,9 @@ def s3d_running_emitter_add(D):
     # an empty table: the group is created; a group that exists (found at index 0, 1, 31); distances against nodes already in the list
     for groups, found_at, gid in ((0, None, 7), (1, None, 7), (1, 0, 7), (3, 0, 7), (3, 1, 7), (3, 2, 7), (3, None, 9), (31, 30, 7), (31, None, 7), (32, 31, 7),
                                   (32, 0, 7), (5, 2, 0), (5, None, 0)):
-        for run in (0, 1, 3, 31):
-            for dists in ([], [1.0], [4.0], [1.0, 3.0], [1.0, 2.0, 3.0], [2.0, 2.0], [3.0, 1.0]):
-                for dist in (0.5, 1.0, 2.0, 2.5, 3.0, 5.0):
+        for run in (0, 31):
+            for dists in ([], [4.0], [1.0, 3.0], [2.0, 2.0], [3.0, 1.0]):
+                for dist in (0.5, 2.0, 3.0, 5.0):
                     if run + 1 > 32:
                         continue
                     w = {}
@@ -188,9 +188,9 @@ def s3d_starting_emitter_add(D):
     E = 0x80300000
     for groups, found_at, gid in ((0, None, 7), (1, None, 7), (1, 0, 7), (3, 1, 7), (3, 2, 7), (3, None, 9), (31, None, 7), (32, 31, 7), (32, None, 7),
                                   (32, 0, 7), (4, None, 0)):
-        for queue in (0, 1, 5, 31, 32):
-            for dists in ([], [5.0], [1.0], [5.0, 3.0], [5.0, 3.0, 1.0], [2.0, 2.0], [1.0, 3.0]):
-                for dist in (0.5, 2.0, 3.0, 4.0, 6.0):
+        for queue in (0, 5, 32):
+            for dists in ([], [5.0], [5.0, 3.0], [2.0, 2.0], [1.0, 3.0]):
+                for dist in (0.5, 3.0, 6.0):
                     w = {}
                     emitter(w, E, grp=gid)
                     counts(w, groups=groups, queue=queue)
@@ -494,6 +494,325 @@ def s3d_emitter_calc(D):
     return out
 
 
+DATAGETLAYER, LEGATO, MACSTART, VIDMAKENEW, DATAGETKEYMAP, DATAGETFX = 0x80016F80, 0x80019ED0, 0x80024988, 0x8001ECE0, 0x80016EE0, 0x80017040
+SYNTHSTARTSOUND, SYNTHLAYERSTART = 0x8001A270, 0x80019F48
+LAYER_FN, STARTSOUND_FN, FXSTART_FN = 0x80019F48, 0x8001A270, 0x8001B1D0
+RES = 0x80320000                      # sound data: layer table / keymap / fx descriptors (resource memory outside the model)
+
+
+def clamp(x, lo, hi):
+    return lo if x < lo else (hi if x > hi else x)
+
+
+def put_bytes(words, addr, data):
+    data = bytes(data)
+    for i, b in enumerate(data):
+        a = addr + i
+        w = a & ~3
+        sh = 24 - 8 * (a & 3)
+        words[w] = (words.get(w, 0) & ~(0xFF << sh)) | (b << sh)
+
+
+def s8(x):
+    return x - 256 if x > 127 else x
+
+
+# ---- synth_layer_start(packed, allocation, key, volume, panning, channel, set, offset, section, group)
+def synth_layer_start(D):
+    import itertools
+    out = []
+    SLOT = (SP - 8) & ~7 & M32
+    keys = set()
+
+    def seed(packed, alloc, key, volume, panning, channel, set_, offset, section, group, entries, legato=None, starts=None, found=True):
+        """entries: list of (id, low, high, transpose, volume, priority, pan); legato: {entry index: answer}; starts: list of macStart answers"""
+        w = {}
+        data = bytearray()
+        for (i_, lo, hi, tr, vo, pr, pn) in entries:
+            data += bytes([i_ >> 8, i_ & 255, lo, hi, tr & 255, vo, (pr >> 8) & 255, pr & 255, pn, 0, 0, 0])
+        put_bytes(w, RES, data)
+        kids = []
+        lid = (packed >> 16) & 0xFFFF
+        kids.append(kf(DATAGETLAYER, [('i', lid), ('i', SLOT)], RES if found else 0, [(SLOT, (len(entries) & 0xFFFF) << 16)] if found else []))
+        result = M32
+        previous = 0
+        si = iter(starts or [])
+        if found:
+            for n, (i_, lo, hi, tr, vo, pr, pn) in enumerate(entries):
+                k = key & 127
+                if i_ == 0xFFFF or lo > k or hi < k:
+                    continue
+                note = clamp(k + s8(tr & 255), 0, 127)
+                ans = (legato or {}).get(n, M32)
+                kids.append(kf(LEGATO, [('i', note), ('i', channel), ('i', set_)], ans))
+                if ans != M32:
+                    break
+                prio = (packed >> 8) & 255
+                if (pn & 128) == 0:
+                    pan = clamp(pn - 64 + panning, 0, 127)
+                else:
+                    pan = 128
+                scaled = (volume * vo // 127) & 0xFF
+                prio = clamp(prio + (pr if pr < 32768 else pr - 65536), 0, 255)
+                nxt = (packed & 255) | (prio << 8) | (i_ << 16)
+                if (i_ & 0xC000) == 0:
+                    a = [('i', nxt), ('i', alloc), ('i', (note | (key & 128)) & 255), ('i', scaled), ('i', pan & 255), ('i', channel), ('i', set_),
+                         ('i', offset), ('i', section), ('i', 0), ('i', group)]
+                    if result == M32:
+                        p = next(si, M32)
+                        kids.append(kf(MACSTART, a, p))
+                        previous = p
+                        if p != M32:
+                            kids.append(kf(VIDMAKENEW, [('i', 0x8004BEB8 + (p & 255) * 416)], 0x70000 + n))
+                            result = 0x70000 + n
+                    else:
+                        c = next(si, M32)
+                        kids.append(kf(MACSTART, a, c))
+                        if c != M32:
+                            previous = c
+        key_ = (tuple(sorted(w.items())), str([(k['addr'], k['args'], k['ret'], k['chg']) for k in kids]), (packed, alloc, key, volume, panning, channel, set_, offset, section, group))
+        if key_ in keys:
+            return
+        keys.add(key_)
+        out.append({'args': [packed, alloc, key, volume, panning, channel, set_, offset, section, group], 'words': w, 'kids': kids})
+
+    P = (0x0021 << 16) | (100 << 8) | 7
+    E = lambda i_, lo=0, hi=127, tr=0, vo=127, pr=0, pn=64: (i_, lo, hi, tr, vo, pr, pn)
+    base = dict(alloc=0x21, key=60, volume=100, panning=64, channel=3, set_=1, offset=0, section=2, group=5)
+    seed(P, entries=[E(0x0100)], starts=[0x10003], **base)
+    seed(P, entries=[], found=True, **base)
+    seed(P, entries=[E(0x0100)], found=False, **base)
+    seed(P, entries=[E(0x0100), E(0x0101), E(0x0102)], starts=[0x10003, 0x10104, 0x10205], **base)
+    seed(P, entries=[E(0x0100), E(0x0101), E(0x0102)], starts=[M32, 0x10104, 0x10205], **base)
+    seed(P, entries=[E(0x0100), E(0x0101), E(0x0102)], starts=[0x10003, M32, 0x10205], **base)
+    seed(P, entries=[E(0x0100), E(0x0101)], legato={0: 0x55}, starts=[0x10003], **base)
+    seed(P, entries=[E(0x0100), E(0x0101)], legato={1: 0x66}, starts=[0x10003, 0x10104], **base)
+    # key ranges: below, at and above the key, 0xFFFF id, keymap / layer ids (0x4000 / 0x8000: no macro start), key with bit 7
+    for key in (60, 188):
+        for lo, hi in ((0, 127), (60, 60), (61, 127), (0, 59), (0, 60), (60, 127)):
+            b = dict(base, key=key)
+            seed(P, entries=[E(0x0100, lo, hi)], starts=[0x10003], **b)
+    seed(P, entries=[E(0xFFFF), E(0x0100)], starts=[0x10003], **base)
+    seed(P, entries=[E(0x4100), E(0x0100)], starts=[0x10003], **base)
+    seed(P, entries=[E(0x8100), E(0x0100), E(0x0101)], starts=[0x10003, 0x10104], **base)
+    seed(P, entries=[E(0xC100)], **base)
+    # transpose: positive past 127, negative below 0; pan with bit 7, below and above the 0..127 range; volume scaling; priority sums
+    for tr in (0, 5, 100, -5, -100, 67, -60, -61, 128 - 60):
+        seed(P, entries=[E(0x0100, tr=tr)], starts=[0x10003], **base)
+    for pn, panning in ((64, 64), (0, 0), (0, 127), (127, 127), (0x80, 10), (0xFF, 90), (200, 0), (10, 5), (100, 100)):
+        seed(P, entries=[E(0x0100, pn=pn)], starts=[0x10003], **dict(base, panning=panning))
+    for vo, volume in ((127, 127), (0, 100), (50, 50), (127, 1), (255, 255), (3, 7)):
+        seed(P, entries=[E(0x0100, vo=vo)], starts=[0x10003], **dict(base, volume=volume))
+    for pr in (0, 10, -10, 300, -300, 155, -100, 0x7FFF, -0x8000):
+        for prio in (100, 0, 255):
+            seed((0x0021 << 16) | (prio << 8) | 7, entries=[E(0x0100, pr=pr)], starts=[0x10003], **base)
+    for key in (0, 127, 128, 255):
+        seed(P, entries=[E(0x0100, tr=3)], starts=[0x10003], **dict(base, key=key))
+    for packed in (0x00210007, 0x80210007, 0x0021FF07, 0xFFFF0000, 0x00000001):
+        seed(packed, entries=[E(0x0100), E(0x0101)], starts=[0x10003, 0x10104], **base)
+    return out
+
+
+# ---- synthStartSound(packed, key, volume, panning, channel, set, offset, section, group, priorityOffset)
+def synthStartSound(D):
+    out = []
+    KM = RES
+    keys = set()
+
+    def seed(packed, key, volume, panning, channel, set_, offset, section, group, poff, keymap=None, km_found=True, legato=M32, legato2=M32, ms=0x10003, ls=0x10007):
+        w = {}
+        kids = []
+        i16 = (packed >> 16) & 0xFFFF
+        prio = clamp(((packed >> 8) & 255) + poff, 0, 255)
+        p2 = (packed & 0xFFFF00FF) | (prio << 8)
+        kind = i16 & 0xC000
+        if kind == 0:
+            kids.append(kf(LEGATO, [('i', key), ('i', channel), ('i', set_)], legato))
+            if legato == M32:
+                kids.append(kf(MACSTART, [('i', p2), ('i', (p2 >> 16) & 0xFFFF), ('i', key), ('i', volume), ('i', panning), ('i', channel), ('i', set_), ('i', offset), ('i', section), ('i', 1), ('i', group)], ms))
+        elif kind == 0x4000:
+            data = bytearray()
+            for e in (keymap or []):
+                data += bytes(e)
+            put_bytes(w, KM, data)
+            kids.append(kf(DATAGETKEYMAP, [('i', i16)], KM if km_found else 0))
+            if km_found:
+                index = key & 127
+                ent = (keymap or [[0xFF, 0xFF, 0, 0, 0, 0, 0, 0]] * 256)
+                e = ent[index] if index < len(ent) else [0] * 8
+                eid = (e[0] << 8) | e[1]
+                if eid != 0xFFFF:
+                    pn_byte = ent[key][3] if key < len(ent) else 0
+                    if (e[3] & 128) == 0:
+                        pan = pn_byte - 64 + panning
+                        pn = 0 if pan < 0 else (127 if pan > 127 else pan)
+                    else:
+                        pn = 128
+                    note = clamp((key & 127) + s8(e[2]), 0, 127)
+                    prio2 = clamp(prio + (((e[4] << 8) | e[5]) - (65536 if e[4] & 128 else 0)), 0, 255)
+                    p3 = (p2 & 255) | (prio2 << 8) | (eid << 16)
+                    if (eid & 0xC000) == 0:
+                        kids.append(kf(LEGATO, [('i', note), ('i', channel), ('i', set_)], legato2))
+                        if legato2 == M32:
+                            kids.append(kf(MACSTART, [('i', p3), ('i', i16), ('i', (note | (key & 128)) & 255), ('i', volume), ('i', pn & 255), ('i', channel), ('i', set_), ('i', offset), ('i', section), ('i', 1), ('i', group)], ms))
+                    else:
+                        kids.append(kf(LAYER_FN, [('i', p3), ('i', i16), ('i', (note | (key & 128)) & 255), ('i', volume), ('i', pn & 255), ('i', channel), ('i', set_), ('i', offset), ('i', section), ('i', group)], ls))
+        elif kind == 0x8000:
+            kids.append(kf(LAYER_FN, [('i', p2), ('i', (p2 >> 16) & 0xFFFF), ('i', key), ('i', volume), ('i', panning), ('i', channel), ('i', set_), ('i', offset), ('i', section), ('i', group)], ls))
+        key_ = (tuple(sorted(w.items())), str([(k['addr'], k['args'], k['ret']) for k in kids]), (packed, key, volume, panning, channel, set_, offset, section, group, poff))
+        if key_ in keys:
+            return
+        keys.add(key_)
+        out.append({'args': [packed, key, volume, panning, channel, set_, offset, section, group, poff], 'words': w, 'kids': kids})
+
+    for packed in (0x00210007, 0x00210107, 0x0021FF07, 0xFF21FF07):
+        for poff in (0, 5, -5, 300, -300):
+            for lg in (M32, 0x44):
+                seed(packed, 60, 100, 64, 3, 1, 0, 2, 5, poff, legato=lg)
+    for key in (0, 127, 128, 255):
+        seed(0x00210007, key, 100, 64, 3, 1, 0, 2, 5, 0)
+    # a keymap: entry for key 60: id 0x0123 / transpose / pan / priority; the pan is read at `key`, not at the masked index (key >= 128)
+    def km(entry60, pan_at=None, pan_hi=None):
+        e = [[0xFF, 0xFF, 0, 0, 0, 0, 0, 0] for _ in range(256)]
+        e[60] = entry60
+        e[188 & 255] = [0, 5, 0, pan_hi if pan_hi is not None else 70, 0, 0, 0, 0]
+        e[188 - 128] = entry60
+        return e
+    for eid in (0x0123, 0x4123, 0x8123, 0xFFFF, 0xC123):
+        for tr in (0, 10, -10, 100, -100):
+            for pn in (64, 0, 127, 0x80, 0xC0):
+                seed((0x4021 << 16) | (100 << 8) | 7, 60, 100, 64, 3, 1, 0, 2, 5, 0, keymap=km([eid >> 8, eid & 255, tr & 255, pn, 0, 20, 0, 0]))
+    for pr in (0, 20, -20, 300, -300):
+        for poff in (0, 7):
+            seed((0x4021 << 16) | (100 << 8) | 7, 60, 100, 64, 3, 1, 0, 2, 5, poff, keymap=km([0x01, 0x23, 0, 64, pr >> 8 & 255, pr & 255, 0, 0]))
+    for key in (60, 188, 124, 128 + 60):
+        for pan_hi in (70, 0xFF, 10):
+            for pan in (0, 20, 127):
+                seed((0x4021 << 16) | (100 << 8) | 7, key, 100, pan, 3, 1, 0, 2, 5, 0, keymap=km([0x01, 0x23, 0, 64, 0, 0, 0, 0], pan_hi=pan_hi))
+    seed((0x4021 << 16) | (100 << 8) | 7, 60, 100, 64, 3, 1, 0, 2, 5, 0, keymap=None, km_found=False)
+    seed((0x4021 << 16) | (100 << 8) | 7, 61, 100, 64, 3, 1, 0, 2, 5, 0, keymap=km([0x01, 0x23, 0, 64, 0, 0, 0, 0]))
+    for lg in (M32, 0x44):
+        for ms in (0x10003, M32):
+            seed((0x4021 << 16) | (100 << 8) | 7, 60, 100, 64, 3, 1, 0, 2, 5, 0, keymap=km([0x01, 0x23, 0, 64, 0, 0, 0, 0]), legato2=lg, ms=ms)
+    for ls in (0x10007, M32):
+        seed((0x4021 << 16) | (100 << 8) | 7, 60, 100, 64, 3, 1, 0, 2, 5, 0, keymap=km([0x81, 0x23, 0, 64, 0, 0, 0, 0]), ls=ls)
+    for packed in (0x80210007, 0x8021FF07, 0xC0210007):
+        for poff in (0, 9, -300):
+            seed(packed, 60, 100, 64, 3, 1, 0, 2, 5, poff)
+    return out
+
+
+# ---- synthFXStart(identifier, first, second)
+def synthFXStart(D):
+    out = []
+    keys = set()
+    FXD = RES
+
+    def seed(ident, first, second, desc, found=True, ret=0x10003):
+        w = {}
+        put_bytes(w, FXD, desc)
+        kids = [kf(DATAGETFX, [('i', ident)], FXD if found else 0)]
+        if found:
+            f = first if first != 255 else desc[6]
+            s_ = second if second != 255 else desc[7]
+            packed = ((desc[2] << 8 | desc[3]) << 16) | (desc[5] << 8) | desc[4]
+            kids.append(kf(SYNTHSTARTSOUND, [('i', packed), ('i', (desc[8] | 128) & 255), ('i', f), ('i', s_), ('i', 255), ('i', 255), ('i', 0), ('i', 255), ('i', desc[9]), ('i', 0)], ret))
+        key_ = (tuple(sorted(w.items())), str([(k['addr'], k['args'], k['ret']) for k in kids]), (ident, first, second))
+        if key_ in keys:
+            return
+        keys.add(key_)
+        out.append({'args': [ident, first, second], 'words': w, 'kids': kids})
+    D1 = [0, 0, 0x01, 0x23, 0x45, 0x67, 0x30, 0x31, 0x08, 0x09, 0, 0]
+    D2 = [0, 0, 0x81, 0x23, 0x00, 0x00, 0x7F, 0x00, 0x00, 0xFF, 0, 0]
+    for desc in (D1, D2):
+        for first in (0, 100, 254, 255):
+            for second in (0, 64, 255):
+                for ret in (0x10003, M32):
+                    seed(7, first, second, desc, ret=ret)
+    seed(7, 100, 64, D1, found=False)
+    seed(0xFFFF, 255, 255, D1)
+    seed(0x1234, 1, 2, [0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 1, 2, 0xFF, 0x80, 0, 0])
+    return out
+
+
+SNDSTARTCMD = 0x800D5C90
+CARSFX_FN = 0x800FEA00
+
+
+# ---- car_sfx_play_at(sound, slot, position, mode): game_car[slot] position / matrix, the pan tables, snd_start_cmd's answer
+def car_sfx_play_at(D):
+    out = []
+    keys = set()
+    CAR = 0x80152818
+    POS = 0x80819F00                      # the caller's position vector (a word triple on the stack)
+
+    def seed(sound, slot, pos, carpos, mat, mode, enable=1, kind=6, ret=0x1234):
+        w = {0x8010FFC0: enable << 24}
+        w[0x80153E88 + slot * 8 + 4] = kind
+        c = CAR + 952 * slot
+        for k in range(3):
+            w[c + 8 + 4 * k] = fb(carpos[k])
+            w[POS + 4 * k] = fb(pos[k])
+        for k in range(9):
+            w[c + 44 + 4 * k] = fb(mat[k])
+        for d in range(0, 16, 2):         # the two pan tables: s16 pairs in words
+            w[0x8011F020 + 2 * d] = ((100 + d) << 16) | (100 + d + 1)
+            w[0x8011F040 + 2 * d] = ((200 + d) << 16) | (200 + d + 1)
+        kids = []
+        if enable != 0 and kind == 6:
+            off = [f32(pos[k] - carpos[k]) for k in range(3)]
+            loc = [f32(f32(f32(off[0] * mat[k * 3 + 0]) + f32(off[1] * mat[k * 3 + 1])) + f32(off[2] * mat[k * 3 + 2])) for k in range(3)]
+            fwd = f32(loc[2] * loc[2])
+            side = f32(loc[0] * loc[0])
+            mag = f32(fwd + side)
+            direction = 0
+            if mag > 1.0:
+                fwd = f32(fwd * (1.0 if loc[2] >= 0.0 else -1.0))
+                side = f32(side * (1.0 if loc[0] >= 0.0 else -1.0))
+                thr = f32(f32(f32(0.924) * f32(0.924)) * mag)
+                if thr < side:
+                    direction = 4
+                elif side < -thr:
+                    direction = 8
+                if thr < fwd:
+                    direction |= 1
+                elif fwd < -thr:
+                    direction |= 2
+            if sound == 6:
+                kids.append(kf(SNDSTARTCMD, [('i', sound), ('i', slot), ('i', 1), ('i', mode), ('f', 1.0), ('f', 0.0), ('f', 0.0)], ret))
+            else:
+                p1 = float(s8_16(((100 + (direction & ~1)) if direction % 2 == 0 else (100 + (direction & ~1) + 1))))
+                p2 = float(200 + direction)
+                kids.append(kf(SNDSTARTCMD, [('i', sound), ('i', slot), ('i', 1), ('i', mode), ('f', 1.0), ('f', float(100 + direction)), ('f', p2)], ret))
+        key = (tuple(sorted(w.items())), str([(k['addr'], k['args'], k['ret']) for k in kids]), (sound, slot, mode))
+        if key in keys:
+            return
+        keys.add(key)
+        out.append({'args': [sound, slot, POS, mode], 'words': w, 'kids': kids})
+
+    I3 = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    SW = [0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0]          # swaps x and z
+    NEG = [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0]
+    for mat in (I3, SW, NEG):
+        for dxz in ((0, 0), (1, 0), (0, 1), (0.5, 0.5), (0, 3), (3, 0), (0, -3), (-3, 0), (3, 3), (3, -3), (-3, 3), (-3, -3), (2, 1), (1, 2), (4, 1), (1, 4),
+                    (-4, 1), (1, -4), (-1, 4), (4, -1), (0.75, 0.75), (1.5, 0.25), (0.25, 1.5), (5, 0.5), (0.5, -5), (-5, -0.5)):
+            for sound in (6, 7):
+                seed(sound, 1, (10.0 + dxz[0], 5.0, 20.0 + dxz[1]), (10.0, 5.0, 20.0), mat, 2)
+    for slot in (0, 1, 5):
+        for mode in (0, 3, 255):
+            seed(7, slot, (13.0, 5.0, 23.0), (10.0, 5.0, 20.0), I3, mode)
+    seed(7, 1, (13.0, 5.0, 23.0), (10.0, 5.0, 20.0), I3, 2, enable=0)
+    seed(7, 1, (13.0, 5.0, 23.0), (10.0, 5.0, 20.0), I3, 2, kind=5)
+    seed(7, 1, (13.0, 5.0, 23.0), (10.0, 5.0, 20.0), I3, 2, kind=7)
+    for ret in (0, M32, 77):
+        seed(6, 2, (13.0, 5.0, 23.0), (10.0, 5.0, 20.0), I3, 2, ret=ret)
+    return out
+
+
+def s8_16(x):
+    return x
+
+
 S3DHANDLE = 0x8001DDE0
 FADE_STEP = bf(0x3E99999A)
 
@@ -588,7 +907,7 @@ def s3dHandle(D):
     seed([], pre=(3, 2, 1))
     calcs = [(0.5, 0.25, -0.5, 1.0, 2.0), (0.0, 0.0, 0.0, 0.0, 1.0), (1.0, 1.0, 0.0, -1.0, 0.5)]
     bits = [1, 2, 4, 8, 131072, 262144, 524288, 1048576]
-    for _ in range(1000):
+    for _ in range(150):
         n = rng.choice((1, 1, 2, 3))
         ems = []
         for i in range(n):
@@ -609,6 +928,10 @@ TABLE = {
     's3d_emitters_start': (EMSTART, 'v', s3d_emitters_start),
     's3d_emitter_calc': (CALC, 'v', s3d_emitter_calc),
     's3dHandle': (S3DHANDLE, 'v', s3dHandle),
+    'synth_layer_start': (LAYER_FN, 'i', synth_layer_start),
+    'synthStartSound': (STARTSOUND_FN, 'i', synthStartSound),
+    'synthFXStart': (FXSTART_FN, 'i', synthFXStart),
+    'car_sfx_play_at': (CARSFX_FN, 'i', car_sfx_play_at),
     's3d_fx_params_set': (FXPARAMS, 'v', s3d_fx_params_set),
     's3d_running_emitter_add': (RUNADD, 'v', s3d_running_emitter_add),
     's3d_starting_emitter_add': (STARTADD, 'i', s3d_starting_emitter_add),

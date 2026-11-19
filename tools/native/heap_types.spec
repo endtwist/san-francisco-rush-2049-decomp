@@ -1144,6 +1144,8 @@ array unk_8019E068 0x8019E068 u32 6
 #   text state (the text_* functions): the character-to-glyph table is 256 halfwords at text+0xF8 (the generated block holds the first one)
 extend text
   char_to_glyph 248 s16[256]
+#   (round 3, text_font_tables_refresh) the page texture addresses of the font: one word per texture of the font file (1 in the game; the table is 4 words)
+  page_tex 160 s32[4]
 # ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
 # larger block overlaps it (element 0 and elements 1..3 were members of different globals).
 #   current buttons of the four pads (a word each). Pads 2 and 3 share their words with slot -1 of the car model slot table (car_model_slot_init

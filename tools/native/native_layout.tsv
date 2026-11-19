@@ -2765,7 +2765,7 @@ root	text		0x80149780	0	1569	1	1569	be	struct	text_t
 root	any_repeat		0x80149784	0	4	1	4	be	u32				30
 root	hud		0x80149788	0	4	1	4	be	struct	hud_t			
 root	track_index		0x8014978C	0	1	1	1	be	s8				193
-root	unk_80149790		0x80149790	0	152	1	152	be	struct	unk_80149790_t			
+root	unk_80149790		0x80149790	0	88	1	88	be	struct	unk_80149790_t			
 root	unk_80149794		0x80149794	0	1	1	1	be	u8				3
 root	results_menu_boxes		0x80149798	0	4	3	4	be	struct	results_menu_boxes_t			
 root	unk_801497C4		0x801497C4	0	1	1	1	be	u8				3
@@ -13841,17 +13841,17 @@ member	text_t	font_slot	0x0	0	4	1	4	be	s32			N3.tsv	23
 member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
 member	text_t	bank	0x70	8	4	1	4	be	u32			N3.tsv	145
 member	text_t	glyphs	0x80	12	4	1	4	be	u32			N3.tsv	38
-member	text_t	page_tex_A0_	0xA0	16	4	1	4	be	s32		page_tex_A0:u32	N3.tsv	11
-member	text_t	char_to_glyph	0xF8	20	2	256	2	be	s16			heap_types.spec	20
-member	text_t	tex_fmt	0x388	532	4	1	4	be	s32			N3.tsv	11
-member	text_t	tex_siz	0x3A8	536	4	1	4	be	s32			N3.tsv	11
-member	text_t	color	0x3C8	540	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
-member	text_t	line_gap	0x3E0	544	1	1	1	be	s8			N3.tsv	17
-member	text_t	char_gap	0x3F0	545	1	1	1	be	u8			N3.tsv	23
-member	text_t	flags	0x408	548	4	1	4	be	u32			N3.tsv	19
-member	text_t	x	0x612	552	2	1	2	be	s16			N3.tsv	11
-member	text_t	y	0x61E	554	2	1	2	be	s16			N3.tsv	10
-member	text_t	font	0x620	556	1	1	1	be	s8			N3.tsv	32
+member	text_t	page_tex	0xA0	16	4	4	4	be	s32			heap_types.spec	20
+member	text_t	char_to_glyph	0xF8	32	2	256	2	be	s16			heap_types.spec	20
+member	text_t	tex_fmt	0x388	544	4	1	4	be	s32			N3.tsv	11
+member	text_t	tex_siz	0x3A8	548	4	1	4	be	s32			N3.tsv	11
+member	text_t	color	0x3C8	552	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
+member	text_t	line_gap	0x3E0	556	1	1	1	be	s8			N3.tsv	17
+member	text_t	char_gap	0x3F0	557	1	1	1	be	u8			N3.tsv	23
+member	text_t	flags	0x408	560	4	1	4	be	u32			N3.tsv	19
+member	text_t	x	0x612	564	2	1	2	be	s16			N3.tsv	11
+member	text_t	y	0x61E	566	2	1	2	be	s16			N3.tsv	10
+member	text_t	font	0x620	568	1	1	1	be	s8			N3.tsv	32
 member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	results_menu_80114728_t	handle	0x4	4	4	1	4	be	u32			N2.tsv	4
 member	results_menu_80114728_t	y_1C2	0x1C2	8	2	1	2	be	s16			rec H5+review-ok	13
@@ -23921,7 +23921,6 @@ member	unk_80149790_t	unk_40	0x40	28	4	1	4	be	u32			access trace	301299
 member	unk_80149790_t	unk_44	0x44	32	4	1	4	be	u32			access trace	301277
 member	unk_80149790_t	unk_48	0x48	36	4	3	4	be	s32			access trace	5282246
 member	unk_80149790_t	unk_54	0x54	48	4	1	4	be	u32			access trace	602554
-member	unk_80149790_t	unk_94	0x94	52	4	1	4	be	u32		unk_94_s32:s32	access trace	55783
 member	unk_80149A7C_t	unk_0	0x0	0	4	1	4	be	f32			access trace	392
 member	unk_80149A7C_t	unk_4	0x4	4	4	1	4	be	f32			access trace	140
 member	unk_8014A560_t	unk_0_	0x0	0	4	1	4	be	f32		unk_3:s8@0,unk_2:s8@1,unk_1:s8@2,unk_0:s8@3	access trace	144819
