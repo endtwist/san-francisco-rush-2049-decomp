@@ -28,7 +28,7 @@ void car_respawn_start(s16 slot, s32 arg1)
     if (game_mode == 4)
         stunt_abort((s32)slot);
     if (game_mode == 6)
-        pp_call_i(0x8038CA24u, "i", "func_8038ca24", 1, pp_ai((u32)slot));
+        pp_call_v(0x8038CA24u, "i", "func_8038ca24", 1, pp_ai((u32)slot));
     car_place_on_path(2, nat_map_n64(&cars[slot]), 1);
     game_car[slot].clear = 2;
     if (elimination_rule != 0 && arg1 != 0)

@@ -30,8 +30,7 @@ _Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) 
                WHEELPOS_AT(9, dr_tirepos_3_x) && WHEELPOS_AT(10, dr_tirepos_3_y) && WHEELPOS_AT(11, dr_tirepos_3_z),
                "CarData wheel positions are not twelve consecutive floats");
 
-#undef vector_copy_scale   /* the callee converts with pointer arguments (math/vector_copy_scale.c); rom_calls.h names the address form */
-void vector_copy_scale(const f32 *src, f32 *dst);
+void pp_vector_copy_scale(const f32 *src, f32 *dst);   /* converted with pointer arguments (math/vector_copy_scale.c) */
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
 
 /* skid_quad_init @ 0x800AF8C0 */
@@ -50,7 +49,7 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
     for (i = 0; i < 3; i++)
         axle[i] = wheel_pos[NAT_IDX((wheel | 1) * 3 + i, 12)] - wheel_pos[NAT_IDX((wheel & 2) * 3 + i, 12)];
     axle[1] = axle[1] + (wheel_height[NAT_IDX(wheel | 1, 4)] - wheel_height[NAT_IDX(wheel & 2, 4)]);
-    vector_copy_scale(axle, unit);
+    pp_vector_copy_scale(axle, unit);
     for (i = 0; i < 3; i++) {
         wid = unit[i] * 0.75f;
         slot->pos[i] = wheel_pos[NAT_IDX(wheel * 3 + i, 12)];

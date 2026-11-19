@@ -7,63 +7,63 @@
 ## Waves
 | wave | functions | convertible | blocked |
 |---:|---:|---:|---:|
-| 0 | 299 | 104 | 195 |
-| 1 | 103 | 14 | 89 |
-| 2 | 72 | 9 | 63 |
-| 3 | 42 | 3 | 39 |
-| 4 | 25 | 2 | 23 |
+| 0 | 299 | 142 | 157 |
+| 1 | 103 | 32 | 71 |
+| 2 | 72 | 15 | 57 |
+| 3 | 42 | 4 | 38 |
+| 4 | 25 | 3 | 22 |
 | 5 | 9 | 3 | 6 |
 | 6 | 4 | 2 | 2 |
-| 7 | 5 | 0 | 5 |
+| 7 | 5 | 3 | 2 |
 | 8 | 3 | 0 | 3 |
 | 9 | 2 | 0 | 2 |
-| total | 564 | 137 | 427 |
+| total | 564 | 204 | 360 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- escape: 274 units (140 with it as the first reason)
-- pointer: 260 units (249 with it as the first reason)
-- opaque: 53 units (36 with it as the first reason)
-- design: 5 units (1 with it as the first reason)
+- escape: 250 units (169 with it as the first reason)
+- pointer: 152 units (146 with it as the first reason)
+- opaque: 53 units (42 with it as the first reason)
+- design: 5 units (2 with it as the first reason)
 - access: 2 units (1 with it as the first reason)
 
 Blocked units by the set of reasons they have (what clearing one reason alone would free):
-- escape only: 140 units
-- pointer only: 127 units
-- escape+pointer only: 104 units
-- escape+opaque+pointer only: 13 units
-- opaque+pointer only: 13 units
-- escape+opaque only: 13 units
-- opaque only: 10 units
+- escape only: 169 units
+- pointer only: 82 units
+- escape+pointer only: 53 units
+- escape+opaque only: 18 units
+- opaque only: 16 units
+- opaque+pointer only: 9 units
+- escape+opaque+pointer only: 6 units
 - access+opaque+pointer only: 1 units
 - design+escape+opaque only: 1 units
 - access+escape only: 1 units
 
 Top reasons in detail:
 - 53 x opaque: non-linear address expression at SITE
-- 46 x pointer: pointer loaded from 0xADDR has no typed target
 - 17 x escape: address 0xADDR passed to list_remove, which is not convertible
 - 16 x escape: address 0 passed to text_width, which is not convertible
+- 14 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
 - 14 x escape: address 0 passed to pak_note_mark_dirty, which is not convertible
-- 13 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
+- 9 x escape: address 0xADDR passed to ROM-only function 0xADDR (disposition convert)
 - 9 x pointer: pointer variable arg0 has no record type (unknown)
-- 8 x escape: address 0xADDR passed to ROM-only function 0xADDR (disposition convert)
+- 8 x pointer: pointer loaded from 0xADDR has no typed target
 - 8 x pointer: pointer field players.handle has no typed target
 - 7 x pointer: pointer variable s has no record type (unknown)
-- 7 x escape: address 0xADDR passed to MBOX_FindTexture_Err, which is not convertible
-- 7 x pointer: pointer variable temp_v0 has no record type (unknown)
 - 7 x pointer: pointer variable handle has no record type (unknown)
 - 7 x escape: address 0 passed to snd_handle_lookup, which is not convertible
 - 6 x escape: address 0 passed to profile_stats_commit, which is not convertible
-- 6 x pointer: pointer variable m has no record type (Car+*)
+- 5 x pointer: pointer field routes.points has no typed target
 - 5 x escape: address 0 passed to car_spark_update, which is not convertible
 - 4 x pointer: pointer variable s has no record type (hint:internal_state)
-- 4 x pointer: pointer field routes.points has no typed target
-- 4 x pointer: pointer variable h has no record type (unknown)
+- 4 x escape: address 0 passed to cam_view_follow, which is not convertible
 - 4 x escape: address 0 passed to car_matrix_frame_scale, which is not convertible
-- 4 x pointer: pointer variable cam has no record type (Car+*)
-- 4 x pointer: pointer variable node has no record type (ghost+*)
+- 4 x pointer: pointer variable v has no record type (unknown)
+- 4 x pointer: pointer variable temp_v0 has no record type (unknown)
 - 4 x pointer: pointer variable object has no record type (unknown)
 - 3 x escape: address 0 passed to snd_play, which is not convertible
+- 3 x escape: address 0 passed to text_draw_wrapped, which is not convertible
+- 3 x escape: address 0 passed to scene_node_free, which is in a later wave
+- 3 x escape: address 0 passed to car_sfx_play_at, which is not convertible
 
 ## Computed calls (dispatch_sites.tsv)
 - reasons of the form `passed to pp_call_i/_v/_f (disposition dispatch)`: 0; literal registry calls are judged with their callee, computed ones with the static target set of their site

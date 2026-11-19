@@ -105,6 +105,9 @@ VAL_OBJS  := $(BUILD)/obj/rt/pp_fallback_rom.o $(BUILD)/obj/rt/mipsi.o $(BUILD)/
              $(BUILD)/obj/gen_hand/hand_discovered.o
 # hand ports cross-checked by the hand adapters + the core shim
 CORE_SRCS := $(GC)/core/core.c $(GC)/core/os_shim.c
+# the native state (game/native): the globals of the converted functions, the serializer and the native heap. A tree with converted
+# functions links them into every program that links the production library (the converted functions name the native globals).
+NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/loaders/nl_save.c))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 
 .PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link
@@ -182,9 +185,11 @@ $(BUILD)/survey: $(ROOT)/survey.c $(ROOT)/mipsi.c
 
 prodcheck: $(BUILD)/prodcheck
 	$(BUILD)/prodcheck
-$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lm
+$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lm
 
+# the native files use gnu11 (statement expressions, anonymous unions)
+$(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
 # registry conflict check: runtime table checks (regcheck.c)
 # + call-site signatures and IPA register maps (tools/port/regcheck.py)
 regcheck: $(BUILD)/regcheck
@@ -192,20 +197,20 @@ regcheck: $(BUILD)/regcheck
 	@python3 $(GC)/../tools/port/regcheck.py --selftest || exit 1
 	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
 	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(ROOT)/ports.mk || rc=1; exit $$rc
-$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
+$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # production stub inventory: tools/port/stubs.py runs it over
 # the real dumps
 stubscan: $(BUILD)/stubscan
-$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
+$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # shims: production smoke test (no mipsi) and ROM-vs-shim oracle
 shimcheck: $(BUILD)/shimcheck
 	$(BUILD)/shimcheck
 $(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
+	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 SHIM_ORACLE_OBJS := $(BUILD)/obj/shims/shim_oracle.o $(SHIM_OBJS) $(PORT_OBJS) \
 	$(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o

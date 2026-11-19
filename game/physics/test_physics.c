@@ -27,7 +27,7 @@
 
 void car_steer_torque(Car* car);
 void car_integrate(Car* car);
-void mat3_mul_vec3(Vec3* out, const Vec3* v, const float* M);
+void host_mat3_mul_vec3(Vec3* out, const Vec3* v, const float* M);
 void car_vel_remap(const Vec3* vw, Vec3* vl, const float* M);
 
 static int verbose = 0;
@@ -158,19 +158,19 @@ static void test_integrator(const char* tag, int k, const Car* post)
     CHECK_BITS(vl.y, post->velLocal.y, what);
     CHECK_BITS(vl.z, post->velLocal.z, what);
     {   /* upstream: velWorld = M * velLocal (no transpose) after rotation */
-        Vec3 up_; mat3_mul_vec3(&up_, &post->velLocal, post->M);
+        Vec3 up_; host_mat3_mul_vec3(&up_, &post->velLocal, post->M);
         if (!same(up_.x, post->velWorld.x) || !same(up_.z, post->velWorld.z)) refute_remap++;
     }
     for (int i = 0; i < 4; i++) {
         Vec3 w;
-        mat3_mul_vec3(&w, &post->contactsLocal2[i], post->M);
+        host_mat3_mul_vec3(&w, &post->contactsLocal2[i], post->M);
         snprintf(what, sizeof what, "%s car%d integ contactsWorld2[%d]", tag, k, i);
         CHECK_BITS(post->pos.x + w.x, post->contactsWorld2[i].x, what);
         CHECK_BITS(post->pos.y + w.y, post->contactsWorld2[i].y, what);
         CHECK_BITS(post->pos.z + w.z, post->contactsWorld2[i].z, what);
         const float* src = (const float*)(CAR_TYPE(post) + 0x70 + i * 0xC);
         Vec3 t = { src[0], post->timers[i] + src[1], src[2] };
-        mat3_mul_vec3(&w, &t, post->M);
+        host_mat3_mul_vec3(&w, &t, post->M);
         snprintf(what, sizeof what, "%s car%d integ contactsWorld1[%d] (type+0x70 rows)", tag, k, i);
         CHECK_BITS(post->pos.x + w.x, post->contactsWorld1[i].x, what);
         CHECK_BITS(post->pos.y + w.y, post->contactsWorld1[i].y, what);

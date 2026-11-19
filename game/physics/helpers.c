@@ -1,7 +1,7 @@
 /*
  * helpers — math helpers and callee shims for the host-struct car ports.
  *
- * mat3_mul_vec3 and car_vel_remap (3x3 times vector, plain and transposed),
+ * host_mat3_mul_vec3 and car_vel_remap (3x3 times vector, plain and transposed),
  * vec3_inv_len / vec3_normalize (squared length floored at 1e-4),
  * copies of the libultra __sinf and __cosf (double-precision range
  * reduction and polynomial, constants read from the mirror), the three-axis
@@ -29,7 +29,7 @@ void car_input_smooth(Car* car);
 void car_pre_sub(Car* car);
 
 /* 0x8009E820: out[r] = sum_c v[c]*M[c][r]  (M column-major 3x3) */
-void mat3_mul_vec3(Vec3* out, const Vec3* v, const float* M)
+void host_mat3_mul_vec3(Vec3* out, const Vec3* v, const float* M)
 {
     out->x = v->x*M[0] + v->y*M[3] + v->z*M[6];
     out->y = v->x*M[1] + v->y*M[4] + v->z*M[7];

@@ -19,7 +19,7 @@
 #include <math.h>
 #include "car_physics.h"  /* shared ROM-offset Car struct */
 
-extern void mat3_mul_vec3(Vec3* out, const Vec3* v, const float* M); /* 0x8009E820 */
+extern void host_mat3_mul_vec3(Vec3* out, const Vec3* v, const float* M); /* 0x8009E820 */
 extern float vec3_inv_len(const Vec3* v);                              /* 0x8008B424 */
 extern void car_rotate_euler(const Vec3* d, float* M);                /* 0x800D03DC */
 extern void car_vel_remap(const Vec3* vw, Vec3* vl, const float* M);  /* 0x800A61B0 */
@@ -44,8 +44,8 @@ void car_integrate(Car* car)   /* 0x800D0424 */
     const char* type;
 
     car->prevPos = car->pos;                          /* 0x800D0448 */
-    mat3_mul_vec3(&car->worldVecA, &car->localVecA, car->M);
-    mat3_mul_vec3(&car->velWorld,  &car->velLocal,  car->M);
+    host_mat3_mul_vec3(&car->worldVecA, &car->localVecA, car->M);
+    host_mat3_mul_vec3(&car->velWorld,  &car->velLocal,  car->M);
 
     t.x = car->velWorld.x * car->dt;
     t.y = car->velWorld.y * car->dt;
@@ -92,7 +92,7 @@ void car_integrate(Car* car)   /* 0x800D0424 */
     }
     if (0.0f < maxExcess) {
         t.x = 0.0f; t.y = maxExcess; t.z = 0.0f;
-        mat3_mul_vec3(&corr, &t, car->M);             /* 0x800D06B4 */
+        host_mat3_mul_vec3(&corr, &t, car->M);             /* 0x800D06B4 */
         car->pos.x = car->pos.x + corr.x;
         car->pos.y = car->pos.y + corr.y;
         car->pos.z = car->pos.z + corr.z;
@@ -104,13 +104,13 @@ void car_integrate(Car* car)   /* 0x800D0424 */
         t.x = src[0];
         t.y = car->timers[i] + src[1];
         t.z = src[2];
-        mat3_mul_vec3(&car->contactsWorld1[i], &t, car->M);
+        host_mat3_mul_vec3(&car->contactsWorld1[i], &t, car->M);
         car->contactsWorld1[i].x = car->pos.x + car->contactsWorld1[i].x;
         car->contactsWorld1[i].y = car->pos.y + car->contactsWorld1[i].y;
         car->contactsWorld1[i].z = car->pos.z + car->contactsWorld1[i].z;
     }
     for (int i = 0; i < 4; i++) {
-        mat3_mul_vec3(&car->contactsWorld2[i], &car->contactsLocal2[i], car->M);
+        host_mat3_mul_vec3(&car->contactsWorld2[i], &car->contactsLocal2[i], car->M);
         car->contactsWorld2[i].x = car->pos.x + car->contactsWorld2[i].x;
         car->contactsWorld2[i].y = car->pos.y + car->contactsWorld2[i].y;
         car->contactsWorld2[i].z = car->pos.z + car->contactsWorld2[i].z;
