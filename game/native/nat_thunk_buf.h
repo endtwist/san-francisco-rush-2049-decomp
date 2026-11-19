@@ -92,7 +92,7 @@ static inline void nat_bytes_put(u32 n64, const void *src, const void *before, u
  * the state back into the buffers (after the call, so the function sees the callee's stores); nat_alias_end flushes and
  * forgets. Once the callee is converted it takes the pointer itself and the function calls it directly.
  */
-#define NAT_ALIAS_MAX 4
+#define NAT_ALIAS_MAX 8
 typedef struct { void *host; unsigned nwords; u32 n64; u32 before[NAT_THUNK_BUF_WORDS]; } NatAlias;
 static NatAlias nat_alias_tab[NAT_ALIAS_MAX] __attribute__((unused));
 static unsigned nat_alias_n __attribute__((unused));
