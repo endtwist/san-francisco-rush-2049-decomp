@@ -4,60 +4,61 @@
  *
  * Resets the voice (hw_voice_reset), optionally restores the default
  * envelope fields (both time words 0, scale 1.0, release count 20), then
- * copies the SampleInfo's data address, start offset, length, loop start,
+ * copies the SampleInfo's data word, start offset, length, loop start,
  * loop length and format into the voice record. The tail length after the
  * loop is length - loop length - loop start, forced to 0 if it is under 10
- * or the sample does not loop. If the data address is outside the KSEG0
- * region (top nibble not 8) the voice's flag bit 0 is set.
+ * or the sample does not loop. A sample whose source is not resident
+ * (SampleSource kind other than SRC_RESIDENT: a bank sample or a stream)
+ * sets the voice's flag bit 0 (the voice is fed from the cache).
+ *
+ * Native: the sample is the SampleInfo record the lookup filled (unk_80056208), the voice is a voice of audio_voices; whether the data
+ * is resident is the kind of the SampleSource its word names (nl_samplebank.h), not a test of the word's top nibble. The voice keeps the data word
+ * (AudioState.unk_2c): the serializer maps it byte for byte and the command builder (hw_voice_build_sfd) reads it.
  *
  * ROM: 0x800146B4 (488 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/loaders/nl_samplebank.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_hwInitSamplePlayback(u32 index, u32 sample, u8 reset);
+void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset);
 
-void pp_hwInitSamplePlayback(u32 index, u32 sample, u8 reset)
+void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset)
 {
-    {
-        hw_voice_reset((u16)index, 0);
-        if (reset)
-            {
-                pp_st_u16(LD(g_hw.voice_slots) + index * 104u + 32 /*AudioState.ramp20*/, 0);
-                pp_st_u16(LD(g_hw.voice_slots) + index * 104u + 34 /*AudioState.ramp22*/, 0);
-                pp_st_f32(LD(g_hw.voice_slots) + index * 104u + 36 /*AudioState.scale24*/, 1.0f);
-                pp_st_u16(LD(g_hw.voice_slots) + index * 104u + 40 /*AudioState.steps28*/, 20);
-            }
-        pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 44 /*AudioState.data2C*/, LDR(unk_80056208, sample, data));
-        pp_st_f64(LD(g_hw.voice_slots) + index * 104u + 8 /*AudioState.position08*/, (f64)LDR(unk_80056208, sample, offset));
-        pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 16 /*AudioState.position10*/, pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 20 /*AudioState.position14*/, LDR(unk_80056208, sample, offset)));
-        pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 48 /*AudioState.length30*/, LDR(unk_80056208, sample, length));
-        pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 52 /*AudioState.loopStart34*/, LDR(unk_80056208, sample, loopstart));
-        pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 56 /*AudioState.loopLength38*/, LDR(unk_80056208, sample, looplength));
-        pp_st_u8(LD(g_hw.voice_slots) + index * 104u + 93 /*AudioState.format5D*/, LDR(unk_80056208, sample, format));
-        if (pp_ld_u32(LD(g_hw.voice_slots) + index * 104u + 56 /*AudioState.loopLength38*/) != 0)
-            {
-                pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 60 /*AudioState.tail3C*/, pp_ld_u32(LD(g_hw.voice_slots) + index * 104u + 48 /*AudioState.length30*/) - pp_ld_u32(LD(g_hw.voice_slots) + index * 104u + 56 /*AudioState.loopLength38*/) - pp_ld_u32(LD(g_hw.voice_slots) + index * 104u + 52 /*AudioState.loopStart34*/));
-                if (pp_ld_u32(LD(g_hw.voice_slots) + index * 104u + 60 /*AudioState.tail3C*/) < 10)
-                    pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 60 /*AudioState.tail3C*/, 0);
-            }
-        else
-            {
-                pp_st_u32(LD(g_hw.voice_slots) + index * 104u + 60 /*AudioState.tail3C*/, 0);
-            }
-        if ((LDR(unk_80056208, sample, data) & 4026531840u) != 2147483648u)
-            {
-                ({ u32 _t1 = LD(g_hw.voice_slots) + index * 104u + 2 /*AudioState.flags*/; pp_st_u16(_t1, (u16)(pp_ld_u16(_t1) | 1)); });
-            }
+    AudioState *voice;
+    hw_voice_reset((u16)index, 0);
+    voice = MX_VOICE(index);
+    if (reset) {
+        voice->initial_count = 0;
+        voice->decay_count = 0;
+        voice->sustain = 1.0f;
+        voice->release_count = 20;
     }
+    voice->unk_2c = sample->data;
+    voice->position = (f64)sample->offset;
+    voice->current = voice->position14 = sample->offset;
+    voice->length = sample->length;
+    voice->loop_start = sample->loopstart;
+    voice->loop_length = sample->looplength;
+    voice->format = sample->format;
+    if (voice->loop_length != 0) {
+        voice->stop_loop = voice->length - voice->loop_length - voice->loop_start;
+        if (voice->stop_loop < 10)
+            voice->stop_loop = 0;
+    } else {
+        voice->stop_loop = 0;
+    }
+    if (nl_sample_source_from_word(&nl_sample_bank, sample->data).kind != SRC_RESIDENT)
+        voice->flags |= 1;
 }
 
 PPRet pp_thunk_hwInitSamplePlayback(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hwInitSamplePlayback(a[0].v.i, a[1].v.i, (u8)a[2].v.i);
+    pp_hwInitSamplePlayback(a[0].v.i, (const unk_80056208_t *)nat_ptr(a[1].v.i), (u8)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_hwInitSamplePlayback = { "hwInitSamplePlayback", 0x800146B4u, "iii", 'v', 32, pp_thunk_hwInitSamplePlayback, 'g' };

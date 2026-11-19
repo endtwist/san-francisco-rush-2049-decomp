@@ -4300,7 +4300,7 @@
   "via": "native-diffcheck"
  },
  "lang_init": {
-  "cases": 16,
+  "cases": 40,
   "code_lines": 11,
   "equivalent": 0,
   "executed_lines": 11,
@@ -4320,7 +4320,7 @@
   "code_lines": 28,
   "equivalent": 0,
   "executed_lines": 28,
-  "killed": 8,
+  "killed": 12,
   "log": [
    "' < ' -> ' <= ' line 58: killed",
    "' * ' -> ' + ' line 43: killed",
@@ -4329,9 +4329,13 @@
    "' * ' -> ' + ' line 39: killed",
    "' < ' -> ' <= ' line 50: killed",
    "' + ' -> ' - ' line 52: killed",
-   "' < ' -> ' <= ' line 54: killed"
+   "' < ' -> ' <= ' line 54: killed",
+   "' + ' -> ' - ' line 51: killed",
+   "' + ' -> ' - ' line 60: killed",
+   "' + ' -> ' - ' line 55: killed",
+   "' * ' -> ' + ' line 59: killed"
   ],
-  "mutants": 8,
+  "mutants": 12,
   "sites_executed": 14,
   "sites_total": 14,
   "src": "game/frontend/lang_text_parse.c",
@@ -4339,7 +4343,7 @@
   "via": "native-diffcheck"
  },
  "lang_update": {
-  "cases": 3,
+  "cases": 7,
   "code_lines": 7,
   "equivalent": 0,
   "executed_lines": 7,

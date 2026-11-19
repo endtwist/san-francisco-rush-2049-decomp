@@ -443,6 +443,7 @@ struct VoiceState 416
   panning38                56    u32
   words40                  64    u32[2]
   pitch5C                  92    u32
+  sample_data58            88    u32
   sweepNumber48            72    u8[2]
   channel        74  u8
   set            75  u8
@@ -1843,3 +1844,5 @@ ptrfield heap_800B2DF8_832 0 MovcollRec
 #   ghost_44024.base (ghost_8012E6F8 +44024, the word of the profile data block): the profile (the loader's 0x810-byte NlProfile, game/native/loaders/nl_save.h);
 #   no converted code reads the word yet
 ptrfield ghost_8012E6F8_t 44024 ext:NlProfile
+#   0x80153F18: the request array of the DMA list, 12-byte entries (the same record as the request list of the sample cache, 0x8003802C)
+ptrglobal unk_80153F18 PiRequest

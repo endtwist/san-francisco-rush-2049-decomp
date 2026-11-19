@@ -503,15 +503,15 @@
   "via": "native-diffcheck"
  },
  "lang_res_swap": {
-  "cases": 3,
+  "cases": 13,
   "code_lines": 22,
   "equivalent": 0,
   "executed_lines": 18,
-  "killed": 2,
+  "killed": 3,
   "log": [
    "' != ' -> ' == ' line 29: killed",
    "' >= ' -> ' > ' line 28: killed",
-   "' < ' -> ' <= ' line 26: SURVIVED"
+   "' < ' -> ' <= ' line 26: killed"
   ],
   "mutants": 3,
   "sites_executed": 3,

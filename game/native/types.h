@@ -11319,9 +11319,54 @@ struct unk_8004453C_t {
     u32 unk_8004453C;  /* N64 +0x0 */
 };
 
-/* rec2_t: 4 bytes native, 416 bytes N64 */
+/* rec2_t: 144 bytes native, 416 bytes N64 */
 struct rec2_t {
+    u32 unk_0;  /* N64 +0x0 */
+    u32 unk_20_20;  /* N64 +0x20 */
+    u32 time;  /* N64 +0x30 */
+    u32 program_start;  /* N64 +0x11C */
+    heap_80097798_12544 *program_counter;  /* N64 +0x120 */
+    u32 unk_8;  /* N64 +0x124 */
+    u32 next_identifier;  /* N64 +0x12C */
+    u32 parent_identifier;  /* N64 +0x130 */
+    void *sequence_node;  /* N64 +0x134 */
+    u32 unk_1c;  /* N64 +0x138 */
+    u32 unk_20_13C;  /* N64 +0x13C */
+    u32 flags;  /* N64 +0x140 */
+    u32 age_count;  /* N64 +0x144 */
+    u16 age_speed;  /* N64 +0x148 */
+    u8 channel;  /* N64 +0x14A */
+    u8 unk_2f;  /* N64 +0x14B */
+    u32 volume_level;  /* N64 +0x14C */
+    u32 unk_34;  /* N64 +0x150 */
+    u32 panning_level;  /* N64 +0x154 */
+    u32 unk_40;  /* N64 +0x15C */
+    u32 unk_44;  /* N64 +0x160 */
+    u8 unk_48;  /* N64 +0x164 */
+    u8 unk_49;  /* N64 +0x165 */
+    u8 midi_channel;  /* N64 +0x166 */
+    u8 midi_set;  /* N64 +0x167 */
+    u8 is_external;  /* N64 +0x168 */
+    union { u16 original_note; struct { u8 unk_4f; u8 raw_16A; }; };  /* N64 +0x16A */
+    u16 note;  /* N64 +0x16C */
+    u8 volume;  /* N64 +0x16E */
+    u8 panning;  /* N64 +0x16F */
+    u8 channel_index;  /* N64 +0x170 */
+    u8 set_index;  /* N64 +0x171 */
+    u8 section;  /* N64 +0x172 */
     u32 sample_address;  /* N64 +0x174 */
+    u32 unk_178;  /* N64 +0x178 */
+    u32 identifier;  /* N64 +0x17C */
+    u16 macro_id;  /* N64 +0x180 */
+    u8 unk_68;  /* N64 +0x184 */
+    u8 unk_69;  /* N64 +0x185 */
+    u8 unk_6a;  /* N64 +0x186 */
+    u8 unk_6b;  /* N64 +0x187 */
+    u32 vibrato_time;  /* N64 +0x188 */
+    u32 vibrato_period;  /* N64 +0x18C */
+    u32 unk_74;  /* N64 +0x190 */
+    u8 vibrato_key_range;  /* N64 +0x194 */
+    u8 vibrato_cent_range;  /* N64 +0x195 */
 };
 
 /* unk_8006A090_t: 4 bytes native, 1 bytes N64 */
@@ -22426,7 +22471,7 @@ struct SequenceContext {
     u8 pending_FF4;  /* N64 +0xFF4 */
 };
 
-/* VoiceState: 416 bytes native, 416 bytes N64 */
+/* VoiceState: 424 bytes native, 416 bytes N64 */
 struct VoiceState {
     u32 command00;  /* N64 +0x0 */
     u32 current04;  /* N64 +0x4 */
@@ -22458,6 +22503,7 @@ struct VoiceState {
     u8 channel54;  /* N64 +0x54 */
     u8 channel55;  /* N64 +0x55 */
     u8 section56;  /* N64 +0x56 */
+    u32 sample_data58;  /* N64 +0x58 */
     u32 pitch5C;  /* N64 +0x5C */
     u32 identifier;  /* N64 +0x60 */
     u16 macro64;  /* N64 +0x64 */
@@ -217152,9 +217198,6 @@ extern u32 ticks_04BE90;
 extern voice_pool_8004BE94_t voice_pool_8004BE94;
 extern arr_8004BE98_t arr_8004BE98[16];
 extern VoiceState synth_voice_table[32];
-extern u32 unk_8004BF10;
-extern u32 unk_8004C0B0;
-extern rec2_t rec2[30];
 extern u8 arr_8004F2B8[64];
 extern synth_t synth;
 extern ChannelState synth_channels[32];
@@ -219847,7 +219890,7 @@ extern SlotStatus slots[14];
 extern u32 arr_80153EF8[4];
 extern unk_80153F10_t unk_80153F10;
 extern u16 unk_80153F12;
-extern void *unk_80153F18;
+extern PiRequest *unk_80153F18;
 extern u32 unk_80153F1C;
 extern u32 track_blob;
 extern s16 ai_sched_col;
