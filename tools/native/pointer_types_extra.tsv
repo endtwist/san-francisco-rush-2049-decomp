@@ -144,7 +144,6 @@ pp_steady_move_cam	car	ptrshape_21	shape	shape	9 accesses offsets 8:f32,12:f32,1
 pp_steady_move_cam	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_steer_constants	arg0	ptrshape_67	shape	shape	5 accesses offsets 0:u32,964:f32,968:f32,1468:f32,1480:f32
 pp_surface_push_apply	m	ptrshape_69	shape	shape	15 accesses offsets 100:f32,104:f32,108:f32,292:f32,296:f32,300:f32,544:f32,548:
-pp_synth_input_select	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
 pp_synth_mcmd_age_cnt_speed	command	unk_8005622C	placeholder	trace	2968/2968 weighted votes; no native struct of that name
 pp_synth_mcmd_portamento	command	MacroCommand	placeholder	table	record type hint:MacroCommand of pointer_types.tsv has no native struct
 pp_synth_mcmd_setup_lfo	command	MacroCommand_80022C58	placeholder	table	record type hint:MacroCommand_80022C58 of pointer_types.tsv has no native struct
@@ -273,3 +272,6 @@ pp_seq_notes_release	state	SequenceContext	native	hand r1-U5	converted: paramete
 pp_synth_input_eval	voice	VoiceState	native	hand r1-U5	converted: parameter of the native function
 pp_synth_input_eval	input	ControlInput	native	hand r1-U5	converted: parameter of the native function
 pp_snd_layer_state_init	state	SndLayerState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_input_select	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_input_select	control	ControlInput	native	hand r1-U5	converted: parameter of the native function
+pp_synth_input_select	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function

@@ -16,21 +16,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_view.h"
+#include "native/nat_audio_types.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
-
-/* a control input of a voice: up to four sources (controller, how it combines with the value so far, scale in 1/256) and their count;
- * 18 bytes in the voice record (VoiceState.inputN_*), a native struct here */
-typedef struct ControlSource {
-    u8 controller;
-    u8 combine;
-    s16 scale;
-} ControlSource;
-
-typedef struct ControlInput {
-    ControlSource source[4];
-    u8 count;
-} ControlInput;
 
 u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
 

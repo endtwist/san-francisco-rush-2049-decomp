@@ -22224,7 +22224,7 @@ struct SequenceContext {
     u8 pending_FF4;  /* N64 +0xFF4 */
 };
 
-/* VoiceState: 252 bytes native, 416 bytes N64 */
+/* VoiceState: 360 bytes native, 416 bytes N64 */
 struct VoiceState {
     u32 command00;  /* N64 +0x0 */
     u32 current04;  /* N64 +0x4 */
@@ -22293,38 +22293,119 @@ struct VoiceState {
     u8 input0_controller;  /* N64 +0xC4 */
     u8 input0_combine;  /* N64 +0xC5 */
     u16 input0_scale;  /* N64 +0xC6 */
+    u8 input0_controller_1;  /* N64 +0xC8 */
+    u8 input0_combine_1;  /* N64 +0xC9 */
+    u16 input0_scale_1;  /* N64 +0xCA */
+    u8 input0_controller_2;  /* N64 +0xCC */
+    u8 input0_combine_2;  /* N64 +0xCD */
+    u16 input0_scale_2;  /* N64 +0xCE */
+    u8 input0_controller_3;  /* N64 +0xD0 */
+    u8 input0_combine_3;  /* N64 +0xD1 */
+    u16 input0_scale_3;  /* N64 +0xD2 */
     u8 input0_count;  /* N64 +0xD4 */
     u8 input1_controller;  /* N64 +0xD6 */
     u8 input1_combine;  /* N64 +0xD7 */
     u16 input1_scale;  /* N64 +0xD8 */
+    u8 input1_controller_1;  /* N64 +0xDA */
+    u8 input1_combine_1;  /* N64 +0xDB */
+    u16 input1_scale_1;  /* N64 +0xDC */
+    u8 input1_controller_2;  /* N64 +0xDE */
+    u8 input1_combine_2;  /* N64 +0xDF */
+    u16 input1_scale_2;  /* N64 +0xE0 */
+    u8 input1_controller_3;  /* N64 +0xE2 */
+    u8 input1_combine_3;  /* N64 +0xE3 */
+    u16 input1_scale_3;  /* N64 +0xE4 */
     u8 input1_count;  /* N64 +0xE6 */
     u8 input2_controller;  /* N64 +0xE8 */
     u8 input2_combine;  /* N64 +0xE9 */
     u16 input2_scale;  /* N64 +0xEA */
+    u8 input2_controller_1;  /* N64 +0xEC */
+    u8 input2_combine_1;  /* N64 +0xED */
+    u16 input2_scale_1;  /* N64 +0xEE */
+    u8 input2_controller_2;  /* N64 +0xF0 */
+    u8 input2_combine_2;  /* N64 +0xF1 */
+    u16 input2_scale_2;  /* N64 +0xF2 */
+    u8 input2_controller_3;  /* N64 +0xF4 */
+    u8 input2_combine_3;  /* N64 +0xF5 */
+    u16 input2_scale_3;  /* N64 +0xF6 */
     u8 input2_count;  /* N64 +0xF8 */
     u8 input3_controller;  /* N64 +0xFA */
     u8 input3_combine;  /* N64 +0xFB */
     u16 input3_scale;  /* N64 +0xFC */
+    u8 input3_controller_1;  /* N64 +0xFE */
+    u8 input3_combine_1;  /* N64 +0xFF */
+    u16 input3_scale_1;  /* N64 +0x100 */
+    u8 input3_controller_2;  /* N64 +0x102 */
+    u8 input3_combine_2;  /* N64 +0x103 */
+    u16 input3_scale_2;  /* N64 +0x104 */
+    u8 input3_controller_3;  /* N64 +0x106 */
+    u8 input3_combine_3;  /* N64 +0x107 */
+    u16 input3_scale_3;  /* N64 +0x108 */
     u8 input3_count;  /* N64 +0x10A */
     u8 input4_controller;  /* N64 +0x10C */
     u8 input4_combine;  /* N64 +0x10D */
     u16 input4_scale;  /* N64 +0x10E */
+    u8 input4_controller_1;  /* N64 +0x110 */
+    u8 input4_combine_1;  /* N64 +0x111 */
+    u16 input4_scale_1;  /* N64 +0x112 */
+    u8 input4_controller_2;  /* N64 +0x114 */
+    u8 input4_combine_2;  /* N64 +0x115 */
+    u16 input4_scale_2;  /* N64 +0x116 */
+    u8 input4_controller_3;  /* N64 +0x118 */
+    u8 input4_combine_3;  /* N64 +0x119 */
+    u16 input4_scale_3;  /* N64 +0x11A */
     u8 input4_count;  /* N64 +0x11C */
     u8 input5_controller;  /* N64 +0x11E */
     u8 input5_combine;  /* N64 +0x11F */
     u16 input5_scale;  /* N64 +0x120 */
+    u8 input5_controller_1;  /* N64 +0x122 */
+    u8 input5_combine_1;  /* N64 +0x123 */
+    u16 input5_scale_1;  /* N64 +0x124 */
+    u8 input5_controller_2;  /* N64 +0x126 */
+    u8 input5_combine_2;  /* N64 +0x127 */
+    u16 input5_scale_2;  /* N64 +0x128 */
+    u8 input5_controller_3;  /* N64 +0x12A */
+    u8 input5_combine_3;  /* N64 +0x12B */
+    u16 input5_scale_3;  /* N64 +0x12C */
     u8 input5_count;  /* N64 +0x12E */
     u8 input6_controller;  /* N64 +0x130 */
     u8 input6_combine;  /* N64 +0x131 */
     u16 input6_scale;  /* N64 +0x132 */
+    u8 input6_controller_1;  /* N64 +0x134 */
+    u8 input6_combine_1;  /* N64 +0x135 */
+    u16 input6_scale_1;  /* N64 +0x136 */
+    u8 input6_controller_2;  /* N64 +0x138 */
+    u8 input6_combine_2;  /* N64 +0x139 */
+    u16 input6_scale_2;  /* N64 +0x13A */
+    u8 input6_controller_3;  /* N64 +0x13C */
+    u8 input6_combine_3;  /* N64 +0x13D */
+    u16 input6_scale_3;  /* N64 +0x13E */
     u8 input6_count;  /* N64 +0x140 */
     u8 input7_controller;  /* N64 +0x142 */
     u8 input7_combine;  /* N64 +0x143 */
     u16 input7_scale;  /* N64 +0x144 */
+    u8 input7_controller_1;  /* N64 +0x146 */
+    u8 input7_combine_1;  /* N64 +0x147 */
+    u16 input7_scale_1;  /* N64 +0x148 */
+    u8 input7_controller_2;  /* N64 +0x14A */
+    u8 input7_combine_2;  /* N64 +0x14B */
+    u16 input7_scale_2;  /* N64 +0x14C */
+    u8 input7_controller_3;  /* N64 +0x14E */
+    u8 input7_combine_3;  /* N64 +0x14F */
+    u16 input7_scale_3;  /* N64 +0x150 */
     u8 input7_count;  /* N64 +0x152 */
     u8 input8_controller;  /* N64 +0x154 */
     u8 input8_combine;  /* N64 +0x155 */
     u16 input8_scale;  /* N64 +0x156 */
+    u8 input8_controller_1;  /* N64 +0x158 */
+    u8 input8_combine_1;  /* N64 +0x159 */
+    u16 input8_scale_1;  /* N64 +0x15A */
+    u8 input8_controller_2;  /* N64 +0x15C */
+    u8 input8_combine_2;  /* N64 +0x15D */
+    u16 input8_scale_2;  /* N64 +0x15E */
+    u8 input8_controller_3;  /* N64 +0x160 */
+    u8 input8_combine_3;  /* N64 +0x161 */
+    u16 input8_scale_3;  /* N64 +0x162 */
     u8 input8_count;  /* N64 +0x164 */
     u32 lfo_vj_phase;  /* N64 +0x168 */
     u32 lfo_vj_period_16C;  /* N64 +0x16C */

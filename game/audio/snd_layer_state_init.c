@@ -11,12 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_view.h"
-
-/* the layer state of a sound: the layer index and four -2.0 sentinels (20 bytes inside the sound record) */
-typedef struct SndLayerState {
-    s32 layer;
-    f32 value[4];
-} SndLayerState;
+#include "native/nat_audio_types.h"
 
 void pp_snd_layer_state_init(SndLayerState *state);
 

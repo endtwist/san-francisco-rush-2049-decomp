@@ -612,6 +612,39 @@ def g_synth_input_eval():
         out.append(S.seed(0x80021150, 'i', [vs_addr(3), base], m, kids))
     return out
 
+A_TRANSEXCTRL = 0x80021548
+
+
+@gen('synth_input_select', 0x80023754)
+def g_synth_input_select():
+    r = random.Random(0x80023754)
+    out = []
+    for k in range(120):
+        m = S.Mem()
+        vs_random(m, r, 3, ('flags',))
+        base = vs_addr(3) + 196 + 18 * r.randrange(0, 2)          # a control block of the voice (the first two blocks of 9)
+        count = r.choice([0, 1, 2, 3, 4])
+        m.u8(base + 16, count)
+        for i in range(4):
+            m.u8(base + 4 * i, r.getrandbits(8))
+            m.u8(base + 4 * i + 1, r.choice([0, 1, 2]))
+            m.u16(base + 4 * i + 2, r.getrandbits(16))
+        flag = 1 << r.randrange(32)
+        if k % 2 == 0:
+            vs_put(m, 3, 'flags', vget(m, 3, 'flags') | flag)
+        else:
+            vs_put(m, 3, 'flags', vget(m, 3, 'flags') & ~flag & 0xFFFFFFFF)
+        w0 = r32(r)
+        w1 = (r32(r) & ~0xFF) | r.choice([0, 1, 2, 3, r.getrandbits(8)])
+        cmd_put(m, w0, w1)
+        flags = vget(m, 3, 'flags')
+        c = count
+        if not (flags & flag) or (w1 & 255) == 0:
+            c = 0
+        kids = [D.kid(A_TRANSEXCTRL, [(w0 >> 8) & 255], r.getrandbits(8))] if c < 4 else []
+        out.append(S.seed(0x80023754, 'v', [vs_addr(3), base, CMD, flag], m, kids))
+    return out
+
 
 def main():
     outdir = sys.argv[1]
