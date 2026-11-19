@@ -770,25 +770,22 @@
   "via": "native-diffcheck"
  },
  "race_teardown": {
-  "code_lines": 39,
+  "cases": 197,
+  "code_lines": 28,
   "equivalent": 0,
-  "executed_lines": 39,
-  "killed": 7,
+  "executed_lines": 28,
+  "killed": 3,
   "log": [
-   "' < ' -> ' <= ' line 27: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 28: SURVIVED",
-   "' != ' -> ' == ' line 31: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' * ' -> ' + ' line 28: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' + 1990 /*Vehicle2056.resource*/)' -> ' + 1994 /*Vehicle2056.resource*/)' line 28: killed"
+   "' != ' -> ' == ' line 41: killed",
+   "' < ' -> ' <= ' line 45: killed",
+   "' != ' -> ' == ' line 49: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 8,
-  "sites_total": 8,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/race/race_teardown.c",
-  "src_sha": "96b02158a0bec7fe1753b1291dfa12f73e3b26fc72264271821b8ed7cbfcadb2"
+  "src_sha": "df2a755bade25c134ac58fdca92d045a0c703c4499b0509c567a34965227f6c1",
+  "via": "native-diffcheck"
  },
  "render_view": {
   "code_lines": 597,

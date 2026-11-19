@@ -583,7 +583,7 @@ array rgb_four 0x80138664 u8 4
 struct TexDefRef 4
   def 0 ptr
 root texdef_ref 0x80143F68 TexDefRef 24
-count texframes 157
+count texframes 386
 count arr_80161368 10
 #   the AI road graph (gate_node_cross_find): road_graph.branches (0x801407FC) points at 16-byte branch records (type +0, point count +10,
 #   points +12), each with 6-byte points (x +0, z +4)
@@ -740,8 +740,8 @@ struct CarSpec 180
   tire_info_1      0x64 ptr TireDesc
   tire_info_2      0x68 ptr TireDesc
   tire_info_3      0x6C ptr TireDesc
-  tire_x           0x70 f32[4:12]
-  tire_y           0x74 f32[4:12]
+  tire_pos_x       0x70 f32[4:12]
+  tire_pos_y       0x74 f32[4:12]
   tire_positions   0x78 f32[4:12]
   enginvmi         0xA0 f32
   unk_A4           0xA4 f32
@@ -762,6 +762,8 @@ struct CarTuning 44
   unk_C        0xC f32
   clutch_gain 0x10 f32
   unk_14      0x14 f32
+  unk_18      0x18 f32
+  unk_1C      0x1C f32
   scale       0x20 f32
 root car_tunes 0x801116D0 CarTuning 3
 ptrfield Car 0 CarSpec
@@ -1214,7 +1216,13 @@ struct RoadHeader 16
   count 0 u16[6]
 ptrfield unk_801526D8_t 4 RoadHeader
 #   0x80150F38 movcoll_bodies: the moving-collision body table, 64-byte entries in one 832-byte heap block (ai_moving_body_slow_factor.c, object_box_car_collide.c)
-ptrglobal movcoll_bodies heap_800B2DF8_832
+#   r2-B4: each entry is a MovBody; the table is one 832-byte heap block (13 entries), reached as nat_obj_at(NAT_SID_MovBody, base + 64 * i):
+#   the face matrix at +4 (nine floats), the position at +40 and the velocity at +52 (movcoll_body_set.c writes them, ai_moving_body_slow_factor reads +40)
+struct MovBody 64
+  m   4  f32[9]
+  pos 40 f32[3]
+  vel 52 f32[3]
+ptrglobal movcoll_bodies MovBody
 # ---- lane r1-U5-pointers-audio-core
 #   a SoundMacro command: two big-endian words (the loader's words, as host u32 here). The per-opcode views (which bytes mean what) are
 #   bit lanes of the two words, written out in each synth_mcmd_* function; the stream is an array of these 8-byte commands
@@ -1290,3 +1298,122 @@ extend video_options
 struct ButtonName 16
   chars 0 u8[16]
 root button_names 0x801226A8 ButtonName 2 fixed
+# ---- lane r2-B4
+#   tire_force_calc (camera/tire_force_calc.c): the four per-tire basis matrices of the car (3x3 floats, 36 bytes apart, 0x178 .. 0x207: the tire
+#   rotation into the world, the caller passes car + 0x178 + 36 * tire), the two CarTuning floats it scales by (members of the struct CarTuning above), and two ROM float tables:
+#   the surface scale (row = car category * 12, column = tune type * 4: 6 rows of 3) and the gear scale (row = transmission type * 24, column =
+#   gear * 4: 7 rows of 6)
+field Car 0x178 f32 tire_uv_0
+field Car 0x17C f32 tire_uv_1
+field Car 0x180 f32 tire_uv_2
+field Car 0x184 f32 tire_uv_3
+field Car 0x188 f32 tire_uv_4
+field Car 0x18C f32 tire_uv_5
+field Car 0x190 f32 tire_uv_6
+field Car 0x194 f32 tire_uv_7
+field Car 0x198 f32 tire_uv_8
+field Car 0x19C f32 tire_uv_9
+field Car 0x1A0 f32 tire_uv_10
+field Car 0x1A4 f32 tire_uv_11
+field Car 0x1A8 f32 tire_uv_12
+field Car 0x1AC f32 tire_uv_13
+field Car 0x1B0 f32 tire_uv_14
+field Car 0x1B4 f32 tire_uv_15
+field Car 0x1B8 f32 tire_uv_16
+field Car 0x1BC f32 tire_uv_17
+field Car 0x1C0 f32 tire_uv_18
+field Car 0x1C4 f32 tire_uv_19
+field Car 0x1C8 f32 tire_uv_20
+field Car 0x1CC f32 tire_uv_21
+field Car 0x1D0 f32 tire_uv_22
+field Car 0x1D4 f32 tire_uv_23
+field Car 0x1D8 f32 tire_uv_24
+field Car 0x1DC f32 tire_uv_25
+field Car 0x1E0 f32 tire_uv_26
+field Car 0x1E4 f32 tire_uv_27
+field Car 0x1E8 f32 tire_uv_28
+field Car 0x1EC f32 tire_uv_29
+field Car 0x1F0 f32 tire_uv_30
+field Car 0x1F4 f32 tire_uv_31
+field Car 0x1F8 f32 tire_uv_32
+field Car 0x1FC f32 tire_uv_33
+field Car 0x200 f32 tire_uv_34
+field Car 0x204 f32 tire_uv_35
+struct TireScaleRow 12
+  k 0 f32[3]
+root tire_scale 0x80111130 TireScaleRow 6
+struct GearScaleRow 24
+  k 0 f32[6]
+root tire_gear_scale 0x80110F80 GearScaleRow 7
+#   view_fog_update (camera/view_fog_update.c): the per-player-count tables the original indexes with num_humans * 8 + sel * 2 (s16: the fog
+#   distance at 0x8011E7F0, the near clip at 0x8011E810, which is the same run of words: row 4 of the first is row 0 of the second) and
+#   num_humans * 16 + sel * 4 (f32: the fog value at 0x8011E7A8, ends where the s16 run begins), and the per-track fog region lists:
+#   fog_region_tab[track] points at a list of 12-byte regions (x, z, radius, near clip, far clip, fog: s16 each) ended by a zero radius, here at most 32
+#   (the retail data holds only null pointers there)
+struct ViewClipTab 72
+  w 0 s16[36]
+root view_clip_tab 0x8011E7F0 ViewClipTab 1
+struct ViewFogTab 72
+  f 0 f32[18]
+root view_fog_tab 0x8011E7A8 ViewFogTab 1
+struct FogRegionList 384
+  x 0 s16[32:12]
+  z 2 s16[32:12]
+  radius 4 s16[32:12]
+  near_clip 6 s16[32:12]
+  far_clip 8 s16[32:12]
+  fog 10 s16[32:12]
+struct FogRegionTab 60
+  list 0 ptr[15] FogRegionList
+root fog_region_tab 0x8011E76C FogRegionTab 1
+# ---- lane r2-B4: attract_state_run (physics/attract_state_run.c): attract_blit is the handle of the attract element (a Blit)
+global attract_blit 0x80114150 ptr
+ptrglobal attract_blit Blit
+# ---- lane r2-B4: init_road (physics/init_road.c): the Car words the access trace did not show (the callees read them): the last body corner
+#   positions (+676, four 3-vectors), the start position (+1748) and the start orientation (+1760)
+field Car 676 f32 lastBODYRWR_0
+field Car 680 f32 lastBODYRWR_1
+field Car 684 f32 lastBODYRWR_2
+field Car 688 f32 lastBODYRWR_3
+field Car 692 f32 lastBODYRWR_4
+field Car 696 f32 lastBODYRWR_5
+field Car 700 f32 lastBODYRWR_6
+field Car 704 f32 lastBODYRWR_7
+field Car 708 f32 lastBODYRWR_8
+field Car 712 f32 lastBODYRWR_9
+field Car 716 f32 lastBODYRWR_10
+field Car 720 f32 lastBODYRWR_11
+field Car 1748 f32 initpos_0
+field Car 1752 f32 initpos_1
+field Car 1756 f32 initpos_2
+field Car 1760 f32 inituv_0
+field Car 1764 f32 inituv_1
+field Car 1768 f32 inituv_2
+field Car 1772 f32 inituv_3
+field Car 1776 f32 inituv_4
+field Car 1780 f32 inituv_5
+field Car 1784 f32 inituv_6
+field Car 1788 f32 inituv_7
+field Car 1792 f32 inituv_8
+#   the tire corner vectors of a CarSpec are 3-vectors at +0x70 + 12 * i (tire_pos_x, tire_pos_y, tire_positions = z) and the other three road boost halfwords
+field Car 1574 s16 roadboost_1
+field Car 1576 s16 roadboost_2
+field Car 1578 s16 roadboost_3
+# ---- lane r2-B4: movcoll_rotate (physics/movcoll_rotate.c): the vertex table g_verts holds 8-byte records (position: three s16 in 1/32 units
+#   without the fraction, frac: the three 5-bit fractions packed in a u16)
+struct CollVert 8
+  pos 0 s16[3]
+  frac 6 u16
+ptrglobal g_verts CollVert
+# ---- lane r2-B4: venue_ids_init_and_spawn (physics/venue_ids_init_and_spawn.c)
+#   the two cheat bytes g_cheats.cone_mines / car_mines (0x8014FECC / 0x8014FECD: the state map has no field there); the run of string
+#   handles the venue id tables read, 0x8011AF90 .. 0x8011B370 (248 words: four tables of 59, 8, 12 and 150 names); the venue ids at
+#   0x801427C0 are 386 halfwords (texframes: the first 157 are the car model ids, the rest the venue ones)
+global cone_mines 0x8014FECC s8
+global car_mines 0x8014FECD s8
+count arr_8011AF90 248
+# ---- lane r2-B4: hud_place_counter_draw (race/hud_place_counter_draw.c): the layout table of the place counters, 32 words at 0x80115CA8:
+#   (x, y) of the counter of player p of n players at word n * 8 + p * 2 - 8
+struct PlaceLayout 128
+  w 0 s32[32]
+root place_layout 0x80115CA8 PlaceLayout 1

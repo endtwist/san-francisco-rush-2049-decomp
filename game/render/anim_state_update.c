@@ -126,8 +126,8 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     else if (spring > 0.5f)
         spring = 0.5f;
     memset(&frame, 0, sizeof frame);
-    frame.pos[0] = NAT_AT(config->tire_x, tire);
-    frame.pos[1] = (tire_radius(config, tire) + NAT_AT(config->tire_y, tire)) + spring;
+    frame.pos[0] = NAT_AT(config->tire_pos_x, tire);
+    frame.pos[1] = (tire_radius(config, tire) + NAT_AT(config->tire_pos_y, tire)) + spring;
     frame.pos[2] = NAT_AT(config->tire_positions, tire);
     if (controller >= 0 && car->render_state == 1 && tire == 0) {
         View *view = &NAT_AT(views, controller);

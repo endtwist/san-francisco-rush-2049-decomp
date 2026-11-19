@@ -452,25 +452,31 @@
   "src_sha": "597e1c854b1dcd279dcb4066a61b05a3815b3d997b52698719b8cb7d33bbdade"
  },
  "hud_place_counter_draw": {
-  "code_lines": 60,
-  "equivalent": 4,
-  "executed_lines": 60,
-  "killed": 3,
+  "cases": 75,
+  "code_lines": 53,
+  "equivalent": 0,
+  "executed_lines": 52,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 48: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 64: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 70: SURVIVED",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 35: killed",
-   "' + ' -> ' - ' line 42: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 60: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 46: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 62: EQUIVALENT (identical object)"
+   "' + ' -> ' - ' line 70: killed",
+   "' == ' -> ' != ' line 77: killed",
+   "' + ' -> ' - ' line 83: killed",
+   "' * ' -> ' + ' line 69: killed",
+   "' < ' -> ' <= ' line 51: SURVIVED",
+   "' + ' -> ' - ' line 59: killed",
+   "' == ' -> ' != ' line 79: killed",
+   "' != ' -> ' == ' line 73: killed",
+   "' + ' -> ' - ' line 71: killed",
+   "' < ' -> ' <= ' line 76: killed",
+   "' == ' -> ' != ' line 64: killed",
+   "' == ' -> ' != ' line 56: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 102,
-  "sites_total": 102,
+  "mutants": 12,
+  "sites_executed": 33,
+  "sites_total": 33,
   "src": "game/race/hud_place_counter_draw.c",
-  "src_sha": "d88a675963f909a40c2487b248eef4db0c3f071e358092060725260742924ce7"
+  "src_sha": "a9c906a10658362f7f76298170bdaccce5038c4d5bbdb2420c6ce8cf437d74eb",
+  "via": "native-diffcheck"
  },
  "lang_res_swap": {
   "cases": 3,

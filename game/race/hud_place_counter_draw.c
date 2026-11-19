@@ -1,6 +1,5 @@
 /*
  * hud_place_counter_draw — draws the "place/total" position counter for each car.
- *
  * Despite its name it is a position display for the whole race, not a finish handler. For each tracked car
  * (race_car_tracked) whose place is not locked it draws three characters: the car's
  * place as a digit (place + '1'), a "/" and the entrant count (the s16 at 0x801543CA,
@@ -11,91 +10,95 @@
  * returns 1, and draws nothing in attract mode (game state bit 8), with fewer than
  * two entrants, in game mode 1, or while the byte at 0x8016137C is 0.
  *
+ * Native: the string is a local buffer (the original's frame is 8 bytes: the one-character string at +0, the three characters at +4);
+ * the layout table is place_layout (spec: 32 words), the entrant count track_801527A4.nslots, the places game_car[p].place_EE /
+ * place_locked_EF, the colour table arr_80116168[p]. text_draw is the native callee (a direct call in the end state; under the harness
+ * its registry call is replayed with the character staged into the frame words); the other callees keep their registry calls.
+ * The stale frame bytes (+2, +3, +7) are never read.
+ *
  * ROM: 0x80107AF4 (1000 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#undef hud_place_counter_draw   /* rom_calls.h names the callers' macro; this file defines the function */
+#include "native/nat_idx.h"
+#include "native/nat_stage.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-static void pp_font(s32 n);
-s32 pp_hud_place_counter_draw(void);
+s32 hud_place_counter_draw(void);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
 
-static
-void pp_font(s32 n)
+static void font(s32 n)
 {
-    {
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(n);
-        rom_osSendMesg(0x801461D0u, 0, 0);
-    }
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(n);
+    rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
-s32 pp_hud_place_counter_draw(void)
+/* hud_place_counter_draw @ 0x80107AF4 */
+s32 hud_place_counter_draw(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s32 step;
-        s32 p;
-        s32 s6;
-        s32 y0;
-        s32 y1;
-        u32 c;
-        u32 car;
-        u32 pos;
-        if ((LD(g_gstate) & 8) || pp_ld_s16(0x801543CAu) < 2 || LD(g_game_mode) == 1 || LD(hud_options.show_lap_place_counters) == 0)
-            return 1;
-        text_depth_set(0.0f);
-        pp_st_s32(0x80118E24u, 3);
-        pp_st_s32(0x80118E20u, 1);
-        pp_font(LD(g_nplayers) == 1 ? 8 : 5);
-        step = font_char_width(56);
-        pp_st_u8(_fp + 0 + 5 * 1u, 47);
-        pp_st_u8(_fp + 0 + 6 * 1u, (u8)(pp_ld_s16(0x801543CAu) + 48));
-        for (p = 0; p < LD(g_nplayers); p++)
-            {
-                if (rom_race_car_tracked((s16)p) == 0)
-                    continue;
-                car = 0x80152818u + (u32)(p * 952) * 1u;
-                if (pp_ld_u8(car + 239 * 1u) == 1)
-                    continue;
-                pos = 0x80115CA8u + (u32)(LD(g_nplayers) * 32) * 1u + (u32)(p * 8) * 1u;
-                y0 = pp_ld_s32(pos + (u32)-7 * 4u);
-                s6 = pp_ld_s32(pos + (u32)-8 * 4u) - step;
-                pp_st_u8(_fp + 0 + 4 * 1u, (u8)(pp_ld_u8(car + 238 * 1u) + 49));
-                y1 = (s16)(y0 + 1);
-                y0 = (s16)y0;
-                for (c = _fp + 0 + 4 * 1u; c != _fp + 0 + 7 * 1u; c++)
-                    {
-                        pp_st_u8(_fp + 0 + 0 * 1u, pp_ld_u8(c));
-                        pp_st_u8(_fp + 0 + 1 * 1u, 0);
-                        if (c < _fp + 0 + 6 * 1u)
-                            pp_font(LD(g_nplayers) == 1 ? 8 : 5);
-                        else
-                            pp_font(LD(g_nplayers) == 1 ? 5 : 6);
-                        text_color_set(0);
-                        text_draw((s32)(s16)(s6 + 1), y1, _fp + 0);
-                        if (c == _fp + 0 + 4 * 1u)
-                            {
-                                u32 col = 0x80116168u + (u32)(p * 4) * 1u;
-                                set_text_rgba(pp_ld_u8(col + 0 * 1u), pp_ld_u8(col + 1 * 1u), pp_ld_u8(col + 2 * 1u), 255);
-                            }
-                        else
-                            text_color_set(1);
-                        text_draw((s32)(s16)s6, y0, _fp + 0);
-                        s6 = s6 + step;
-                    }
-            }
-        pp_st_s32(0x80118E24u, 3);
-        pp_st_s32(0x80118E20u, 0);
-        text_depth_set(-1.0f);
+    s32 step;
+    s32 p;
+    s32 s6;
+    s32 y0;
+    s32 y1;
+    s32 c;
+    u8 text[3];     /* the frame's +4 .. +6 */
+    u8 ch[2];       /* +0, +1 */
+
+    if ((gstate & 8) || track_801527A4.nslots < 2 || game_mode == 1 || hud_options.show_lap_place_counters == 0)
         return 1;
+    text_depth_set(0.0f);
+    justify_v = 3;
+    justify = 1;
+    font(nplayers == 1 ? 8 : 5);
+    step = font_char_width(56);
+    text[1] = 47;
+    text[2] = (u8)(track_801527A4.nslots + 48);
+    for (p = 0; p < nplayers; p++) {
+        const CarData *car = &game_car[NAT_IDX(p, 6)];
+        s32 col = NAT_IDX(p, 7);
+
+        if (rom_race_car_tracked((s16)p) == 0)
+            continue;
+        if (car->place_locked_EF == 1)
+            continue;
+        y0 = place_layout.w[NAT_IDX(nplayers * 8 + p * 2 - 8 + 1, 32)];
+        s6 = place_layout.w[NAT_IDX(nplayers * 8 + p * 2 - 8, 32)] - step;
+        text[0] = (u8)(car->place_EE + 49);
+        y1 = (s16)(y0 + 1);
+        y0 = (s16)y0;
+        for (c = 0; c != 3; c++) {
+            ch[0] = text[c];
+            ch[1] = 0;
+            if (c < 2)
+                font(nplayers == 1 ? 8 : 5);
+            else
+                font(nplayers == 1 ? 5 : 6);
+            text_color_set(0);
+            if (NAT_HARNESS())
+                nat_stage_bytes(NAT_FRAME_ADDR(8, 0), ch, 2);
+            NAT_CALL(text_draw((s32)(s16)(s6 + 1), y1, NAT_FRAME_ADDR(8, 0)), pp_text_draw((s16)(s6 + 1), (s16)y1, ch));
+            if (c == 0)
+                set_text_rgba(arr_80116168[col].unk_0, arr_80116168[col].unk_1, arr_80116168[col].unk_2, 255);
+            else
+                text_color_set(1);
+            NAT_CALL(text_draw((s32)(s16)s6, y0, NAT_FRAME_ADDR(8, 0)), pp_text_draw((s16)s6, (s16)y0, ch));
+            s6 = s6 + step;
+        }
     }
+    justify_v = 3;
+    justify = 0;
+    text_depth_set(-1.0f);
+    return 1;
 }
 
 PPRet pp_thunk_hud_place_counter_draw(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_hud_place_counter_draw();
+    r.i = (u32)hud_place_counter_draw();
     return r;
 }
 const PPPortInfo pp_info_hud_place_counter_draw = { "hud_place_counter_draw", 0x80107AF4u, "", 'i', 32, pp_thunk_hud_place_counter_draw, 'g' };

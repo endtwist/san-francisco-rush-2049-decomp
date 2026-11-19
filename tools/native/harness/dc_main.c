@@ -111,6 +111,18 @@ trunc:
 }
 
 /* ---- replay state of one case (in the child) ----------------------------------------------------------------------- */
+/* Frame cells a converted function staged for a replayed call (game/native/nat_stage.h: nat_stage_hook). The words the original's callee read
+ * from the caller's own frame are checked only for these: a native function has no frame, so an unstaged frame word is not comparable. */
+extern void (*nat_stage_hook)(u32 n64, u32 words);
+__attribute__((weak)) void (*nat_stage_hook)(u32 n64, u32 words) = 0;
+static unsigned char g_staged[PP_SCRATCH_SIZE / 4 + 1];
+static void stage_mark(u32 n64, u32 words)
+{
+    u32 p = n64 & 0x1FFFFFFFu;
+    if (p < GC_RDRAM_SIZE) return;
+    for (u32 i = 0; i < words; i++) { u32 k = (p - GC_RDRAM_SIZE) / 4 + i; if (k < sizeof g_staged) g_staged[k] = 1; }
+}
+static int stage_is_marked(u32 p) { u32 k = (p - GC_RDRAM_SIZE) / 4; return p >= GC_RDRAM_SIZE && k < sizeof g_staged && g_staged[k]; }
 static int g_perturb_run;      /* 1: running a perturbed variant on the reference to record it: no comparison with the recording */
 static const DCase *cur;
 static u32 next_kid;
@@ -180,7 +192,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         int shown = 0;
         for (u32 i = 0; i < d->nin; i++) {
             u32 p = d->in[2 * i], want = d->in[2 * i + 1];
-            if (!dc_native_identity && p >= GC_RDRAM_SIZE && 0x80000000u + p < cur->entry_sp) continue;   /* the caller's own emulated frame */
+            if (!dc_native_identity && p >= GC_RDRAM_SIZE && 0x80000000u + p < cur->entry_sp && !stage_is_marked(p)) continue;   /* the caller's own emulated frame (unless the native function staged the word) */
             u32 got = peek_word(sr, ss, p);
             if (got != want && shown++ < 3) fail("call %u 0x%08X reads word 0x%08X = %08X, recorded %08X", next_kid - 1, addr, 0x80000000u | p, got, want);
         }
@@ -199,6 +211,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
 static int run_case(const DCase *c)
 {
     cur = c; next_kid = 0; nwhy = 0; why[0] = 0; failed = 0;
+    memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
     memcpy(g_prer, gc_rdram, GC_RDRAM_SIZE); memcpy(g_pres, pp_scratch, PP_SCRATCH_SIZE);

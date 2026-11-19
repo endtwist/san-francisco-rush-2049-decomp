@@ -24,7 +24,7 @@ pp_cam_path_follow	position	Vec3	View	Vec3	0	3	GENERIC	none	a complete record of
 pp_cam_view_follow	carpos	ptrshape_6	View	View	0	1	EXACT	ambiguous	bases 0,4,8,12,16,20
 pp_car_explosion_particles_update	obj	ptrshape_19	ghost	ghost_t	41728	1	MISSING	trace	no member at +8
 pp_car_object_collide	m	ptrshape_54	Car	Car	0	14	EXACT	unique	bases 0
-pp_car_push_apply	car	ptrshape_52	Car	Car	0	4	EXACT	ambiguous	bases 0,240
+pp_car_push_apply	car	ptrshape_52	Car	Car	0	4	EXACT	ambiguous	bases 0,140,240,396,412,424
 pp_car_reckon_snapshot	object	ptrshape_42	Car	Car	0	27	EXACT	unique	bases 0
 pp_car_sound_update	model	ptrshape_35	Car	Car	0	7	EXACT	unique	bases 0
 pp_coin_object_update	node	ptrshape_26	ghost	ghost_t	220	1	INTERIOR	unique	bases 220
@@ -38,7 +38,7 @@ pp_fPathInterp	outMat	ptrshape_2	Car	Car	4	3	INTERIOR	ambiguous	bases 4,16,20,24
 pp_fix_camera_in_space	arg2	Vec3	View	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (View) is one of many callers
 pp_heap_handle_alloc	t	HandleTable				3	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_hw_stream_loop_pad	buffer	ptrshape_37	gfx	gfx_t	0	4	MISSING	none	no member at +0,2,4,6
-pp_init_road	m	ptrshape_53	Car	Car	0	29	MISSING	none	no member at +676,680,684,1748,1752,1756
+pp_init_road	m	ptrshape_53	Car	Car	0	29	EXACT	unique	bases 0
 pp_init_steady_move_cam	o	ptrshape_8	CarData	CarData	0	7	EXACT	ambiguous	bases 0,4,8,12,16,20
 pp_interpolate	a	ptrshape_6	Car	Car	0	1	EXACT	ambiguous	bases 0,4,16,20,24,28
 pp_interpolate	b	ptrshape_6	Car	Car	0	1	EXACT	ambiguous	bases 0,4,16,20,24,28
@@ -55,7 +55,7 @@ pp_movcoll_rotate	origin	Vec3	Car	Vec3	0	3	GENERIC	none	a complete record of its
 pp_object_rotate_countdown_update	arg0	ptrshape_26	ghost	ghost_t	220	1	INTERIOR	unique	bases 220
 pp_pak_note_load	h	HeapHandle				1	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_phys_contact_apply	car	ptrshape_38	Car	Car	0	33	EXACT	unique	bases 0
-pp_phys_contact_apply	col	ptrshape_39	Car	Car	976	6	INTERIOR	ambiguous	bases 976,1960
+pp_phys_contact_apply	col	ptrshape_39	Car	Car	976	6	INTERIOR	ambiguous	bases 976,1780,1960
 pp_poly_record_set	color	ptrshape_17	track			1	NOSTORE	none	container track has no native struct in native_layout.tsv
 pp_poly_record_set	positions	Vec3	track	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (track) is one of many callers
 pp_poly_record_set	record	ptrshape_18	hud_options	hud_options_t	24	7	MISSING	trace	no member at +2,8,12,16,20,22,24
@@ -80,7 +80,7 @@ pp_snd_listener_add	d	Vec3		Vec3	0	3	GENERIC	none	a complete record of its own (
 pp_sound_node_state_assign	node	ptrshape_44	Car	Car	4	4	MISSING	trace	no member at +16,101
 pp_steady_move_cam	car	ptrshape_12	CarData	CarData	0	9	EXACT	unique	bases 0
 pp_steady_move_cam	pos	Vec3	View	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (View) is one of many callers
-pp_surface_push_apply	m	ptrshape_51	Car	Car	0	15	EXACT	ambiguous	bases 0,4,440
+pp_surface_push_apply	m	ptrshape_51	Car	Car	0	15	EXACT	ambiguous	bases 0,4,140,164,440
 pp_target_hit_turn_start	t	ptrshape_22	Car	Car	0	7	MISSING	none	no member at +4,16,90,92
 pp_target_knockdown_start	arg0	ptrshape_27	hud_options	hud_options_t	0	4	MISSING	none	no member at +4,16,90,92
 pp_target_visual_start	t	ptrshape_27	View	View	0	4	MISSING	none	no member at +4,16,90,92

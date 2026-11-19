@@ -27,6 +27,7 @@ typedef struct RoadBranchV {
     u16 next_pos;              /* +2 */
     s8 prev;                   /* +4 */
     u16 prev_pos;              /* +6: also the end point index */
+    s8 section;                /* +8: the route section the node belongs to (road_graph_link_build) */
     u16 num_points;            /* +10: also the length of the node */
     const RoadPointV *points;   /* +12 */
 } RoadBranchV;
@@ -91,6 +92,7 @@ static inline void nt_road_gather(RoadView *v, int with_points, s32 count)
         b->next_pos = nt_get_u16(a + 2);
         b->prev = (s8)nt_get_u8(a + 4);
         b->prev_pos = nt_get_u16(a + 6);
+        b->section = (s8)nt_get_u8(a + 8);
         b->num_points = nt_get_u16(a + 10);
         if (with_points)
             b->points = nt_get_points(nt_word(a + 12), b->num_points);

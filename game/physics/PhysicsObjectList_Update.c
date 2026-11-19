@@ -7,54 +7,42 @@
  * calls it with (record, 1). The next pointer is read before the call.
  * Ends with a call to skid_marks_fade.
  *
+ * Native: the list is freelist, an EffectNode chain (effect_node_pool); the callback word of a node (+20) holds the N64 address of its
+ * target, a computed call that stays a registry call with the node's N64 address (the eight observed targets are units of this branch;
+ * their native form is a dispatch table once they are converted, nat_dispatch.h).
+ *
  * ROM: 0x800B0868 (116 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#undef PhysicsObjectList_Update   /* rom_calls.h names the callers' macro; this file defines the function */
 
-void pp_PhysicsObjectList_Update(void);
+void PhysicsObjectList_Update(void);
 
-
-void pp_PhysicsObjectList_Update(void)
+/* PhysicsObjectList_Update @ 0x800B0868 */
+void PhysicsObjectList_Update(void)
 {
-    {
-        u32 temp_v0;
-        s32 var_a0;
-        s32 var_s0;
-        var_a0 = pp_ld_s32(0x801391F0u);
-        if (pp_ld_s32(0x801391F0u) != 0)
-            {
-                var_s0 = pp_ld_s32((u32)pp_ld_s32(0x801391F0u) + 0 * 1u);
-            }
-        else
-            {
-                var_s0 = 0;
-            }
-        if (var_a0 != 0)
-            {
-                do
-                    {
-                        temp_v0 = pp_ld_u32((u32)var_a0 + 20 * 1u);
-                        if (temp_v0 != 0)
-                            {
-                                (s32)pp_call_i(temp_v0, "ii", "indirect", 2, pp_ai((u32)var_a0), pp_ai(1));
-                            }
-                        var_a0 = var_s0;
-                        if (var_s0 != 0)
-                            {
-                                var_s0 = pp_ld_s32((u32)var_a0 + 0 * 1u);
-                            }
-                    }
-                while (var_a0 != 0);
-            }
-        skid_marks_fade();
+    EffectNode *node = freelist;
+    EffectNode *next = node ? node->next : NULL;
+
+    while (node != NULL) {
+        u32 callback = node->unk_14;
+
+        if (callback != 0)
+            (void)pp_call_i(callback, "ii", "indirect", 2, pp_ai(nat_map_n64(node)), pp_ai(1));
+        node = next;
+        if (next != NULL)
+            next = node->next;
     }
+    skid_marks_fade();
 }
 
 PPRet pp_thunk_PhysicsObjectList_Update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_PhysicsObjectList_Update();
+    PhysicsObjectList_Update();
     return r;
 }
 const PPPortInfo pp_info_PhysicsObjectList_Update = { "PhysicsObjectList_Update", 0x800B0868u, "", 'v', 32, pp_thunk_PhysicsObjectList_Update, 'g' };
