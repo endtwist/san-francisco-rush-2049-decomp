@@ -826,7 +826,8 @@ makes the pak port 67: the original reads 67 * 772 bytes past the pak table, nat
 
 **Model** (`heap_types.spec`, regenerated): `hud_name_pos` (x, y words at 0x80115F88, entry n * 4 + i), `hud_shifter_pos` (x word, y halfword at +6, 0x80115BC8), `rumble_box` (four
 box handles at 0x80154350). Gates after it: `core_tests.sh` (ser_test 4 random images, `bad_bytes=0`, one home per byte; tree_test; heap_test 6 seeds; res_test 183 resources;
-platform_test; sample_test) passes; G-ram `--native-head` on the 22 sessions: see the result line at the end of this section.
+platform_test; sample_test) passes; G-ram `--native-head` on the 22 sessions (head = the merge base's `game/` with this branch's `game/native`, base = the merge base): 22 of 22 sessions identical
+in every field, 140,876 fields compared (6 sessions in one run, 16 in a second: the first run was cut off after 6).
 
 **Not converted: 71 units, with what was found** (the schedule, `tools/native/schedule.md`, has the reason per unit; none of this was impossible, it was not reached):
 
