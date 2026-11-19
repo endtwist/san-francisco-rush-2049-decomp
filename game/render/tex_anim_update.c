@@ -210,11 +210,12 @@ void tex_anim_update(void)
                             oa->index = (s16)(oa->count - 1);
                     }
                     frames = (AnimationFrame *)nat_map_host(oa->frames);
-                    object = (ObjectView *)nat_map_host(frames[oa->object_index].object);
+                    object = (ObjectView *)nat_map_host(frames[nat_index(oa->object_index, 1024, __LINE__)].object);
+                    /* the frame index is kept below the frame count by the wrap above; a stored index outside the table is a fault, not a read past it */
                     if (object->flags & 134217728)
-                        object->commands = frames[oa->index].commands;
+                        object->commands = frames[nat_index(oa->index, oa->count, __LINE__)].commands;
                     else
-                        tex_dl_set_image(object->commands, frames[oa->index].commands);
+                        tex_dl_set_image(object->commands, frames[nat_index(oa->index, oa->count, __LINE__)].commands);
                 }
             }
             oa++;
