@@ -748,18 +748,18 @@
   "src_sha": "ba413b4863d9ce35353941b7a5c49d1ddeae639bdf3cd755390570d674e0900d"
  },
  "race_slot_configs_assign": {
-  "cases": 224,
+  "cases": 888,
   "code_lines": 49,
   "equivalent": 0,
   "executed_lines": 43,
-  "killed": 6,
+  "killed": 7,
   "log": [
    "' - ' -> ' + ' line 51: killed",
    "' == ' -> ' != ' line 80: killed",
    "' < ' -> ' <= ' line 75: killed",
    "' == ' -> ' != ' line 64: SURVIVED",
    "' + ' -> ' - ' line 59: killed",
-   "' - ' -> ' + ' line 50: SURVIVED",
+   "' - ' -> ' + ' line 50: killed",
    "' < ' -> ' <= ' line 71: killed",
    "' == ' -> ' != ' line 76: killed"
   ],

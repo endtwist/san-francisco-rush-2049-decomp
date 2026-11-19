@@ -842,7 +842,7 @@
   "src_sha": "e3f4de7835835087cad6154ca45e36712caf8b9ff3b57806b00da819b768bd2f"
  },
  "billboard_yaw_mtx": {
-  "cases": 977,
+  "cases": 3805,
   "code_lines": 20,
   "equivalent": 0,
   "executed_lines": 20,
