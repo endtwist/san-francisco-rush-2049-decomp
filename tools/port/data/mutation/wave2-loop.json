@@ -1,24 +1,30 @@
 {
  "AnimateShifter": {
-  "code_lines": 48,
-  "equivalent": 1,
-  "executed_lines": 48,
-  "killed": 6,
+  "cases": 32,
+  "code_lines": 50,
+  "equivalent": 0,
+  "executed_lines": 50,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 51: killed",
-   "' + ' -> ' - ' line 64: SURVIVED",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 42: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 47: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 44: killed",
-   "' + ' -> ' - ' line 56: killed",
-   "' + ' -> ' - ' line 58: killed",
-   "' + ' -> ' - ' line 66: killed"
+   "' - ' -> ' + ' line 65: killed",
+   "' == ' -> ' != ' line 69: SURVIVED",
+   "' + ' -> ' - ' line 62: killed",
+   "' == ' -> ' != ' line 55: killed",
+   "' + ' -> ' - ' line 67: killed",
+   "' + ' -> ' - ' line 72: killed",
+   "' * ' -> ' + ' line 57: killed",
+   "' - ' -> ' + ' line 58: killed",
+   "' == ' -> ' != ' line 53: killed",
+   "' < ' -> ' <= ' line 44: killed",
+   "' == ' -> ' != ' line 42: killed",
+   "' * ' -> ' + ' line 66: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 48,
-  "sites_total": 48,
+  "mutants": 12,
+  "sites_executed": 25,
+  "sites_total": 25,
   "src": "game/hud/AnimateShifter.c",
-  "src_sha": "89e45020f865dd97179f44d1d1f4bedb6579c6330b7660c9e9049f6434bf0a25"
+  "src_sha": "1f97a0ac91c87cdf25d5fa3f7c1845ac75a2759ddccad851b824c6aa8237d5f6",
+  "via": "native-diffcheck"
  },
  "AnimateTraffic": {
   "code_lines": 64,
@@ -694,26 +700,26 @@
  },
  "pause_confirm_draw": {
   "cases": 14,
-  "code_lines": 34,
+  "code_lines": 35,
   "equivalent": 0,
-  "executed_lines": 30,
+  "executed_lines": 31,
   "killed": 8,
   "log": [
    "' < ' -> ' <= ' line 40: SURVIVED",
-   "' + ' -> ' - ' line 65: killed",
-   "' + ' -> ' - ' line 61: killed",
-   "' * ' -> ' + ' line 55: killed",
-   "' - ' -> ' + ' line 62: killed",
+   "' + ' -> ' - ' line 62: killed",
+   "' * ' -> ' + ' line 56: killed",
    "' != ' -> ' == ' line 46: killed",
+   "' - ' -> ' + ' line 63: killed",
    "' != ' -> ' == ' line 51: killed",
-   "' * ' -> ' + ' line 61: killed",
-   "' + ' -> ' - ' line 55: killed"
+   "' + ' -> ' - ' line 66: killed",
+   "' * ' -> ' + ' line 62: killed",
+   "' + ' -> ' - ' line 56: killed"
   ],
   "mutants": 9,
   "sites_executed": 9,
   "sites_total": 9,
   "src": "game/hud/pause_confirm_draw.c",
-  "src_sha": "29f3436f803d07dcb7f9133ef1f78623496458d7ba6e2084061425412855f7cb",
+  "src_sha": "cc79df95b9e117d7f17e36d83205746afccb3f54390ad41c8191a3d5a0aa9726",
   "via": "native-diffcheck"
  },
  "pause_panel_setup": {

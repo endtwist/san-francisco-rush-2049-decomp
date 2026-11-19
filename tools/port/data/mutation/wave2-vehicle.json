@@ -763,16 +763,27 @@
   "src_sha": "c4239f3785039acafe45ff2614b66a7b70b135c5af0053eb7320b6439d5a7f78"
  },
  "text_ellipsize_to_width": {
-  "cases": 268,
+  "cases": 378,
   "code_lines": 60,
   "equivalent": 0,
-  "executed_lines": 17,
-  "killed": 1,
+  "executed_lines": 60,
+  "killed": 11,
   "log": [
-   "' >= ' -> ' > ' line 38: killed"
+   "' - ' -> ' + ' line 50: killed",
+   "' >= ' -> ' > ' line 38: killed",
+   "' + ' -> ' - ' line 65: killed",
+   "' == ' -> ' != ' line 78: killed",
+   "' + ' -> ' - ' line 54: killed",
+   "' == ' -> ' != ' line 43: killed",
+   "' - ' -> ' + ' line 69: killed",
+   "' * ' -> ' + ' line 74: killed",
+   "' < ' -> ' <= ' line 46: SURVIVED",
+   "' * ' -> ' + ' line 73: killed",
+   "' - ' -> ' + ' line 70: killed",
+   "' * ' -> ' + ' line 54: killed"
   ],
-  "mutants": 1,
-  "sites_executed": 1,
+  "mutants": 12,
+  "sites_executed": 15,
   "sites_total": 15,
   "src": "game/race/text_ellipsize_to_width.c",
   "src_sha": "c77e1c1d88ee535f2d4e0d1259a9a316fd71b39985aaf31a4b1983dfb79d48ae",

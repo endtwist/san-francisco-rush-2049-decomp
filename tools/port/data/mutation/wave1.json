@@ -2108,25 +2108,31 @@
   "src_sha": "0abf4de79d9b50d96894ad4a2eb590edc3e137c32e025ce47750ac7047e23215"
  },
  "checkword": {
-  "code_lines": 43,
-  "equivalent": 3,
-  "executed_lines": 41,
-  "killed": 3,
+  "cases": 615,
+  "code_lines": 37,
+  "equivalent": 0,
+  "executed_lines": 37,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 58: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 55: SURVIVED",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 40: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 44: SURVIVED",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 25: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 32: killed (timeout)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 27: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 42: EQUIVALENT (identical object)"
+   "' + ' -> ' - ' line 52: killed",
+   "' == ' -> ' != ' line 32: killed",
+   "' == ' -> ' != ' line 56: killed",
+   "' >= ' -> ' > ' line 47: killed",
+   "' == ' -> ' != ' line 49: killed",
+   "' == ' -> ' != ' line 37: killed",
+   "' < ' -> ' <= ' line 58: killed",
+   "' == ' -> ' != ' line 42: killed",
+   "' == ' -> ' != ' line 39: killed",
+   "' + 1)' -> ' + 5)' line 52: killed",
+   "' != ' -> ' == ' line 56: killed",
+   "' <= ' -> ' < ' line 47: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 48,
-  "sites_total": 48,
+  "mutants": 12,
+  "sites_executed": 14,
+  "sites_total": 14,
   "src": "game/frontend/checkword.c",
-  "src_sha": "c1378f6bc34aec6c990d02a65ac201ea39010500d903b265b7d22909a82cccd9"
+  "src_sha": "0d184cdb52b10ee9e602de058f7a676aabdb8a31bd5b5561ef4d25064e76cbea",
+  "via": "native-diffcheck"
  },
  "circle_camera_around_car": {
   "code_lines": 21,

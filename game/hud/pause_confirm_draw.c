@@ -35,7 +35,7 @@ static void draw_centred(s32 x, s32 y, u32 str)
 s32 pp_pause_confirm_draw(Blit *blt)
 {
     u32 lock = nat_map_n64(&arr_801461C0[4]);
-    u32 heading = nat_map_n64(nat_str_entry(lang_text.strs, 0x360));
+    u32 heading;
     const u8 *choices;
     s32 hv = walk_disable < 7;
     s32 hide = blt->hide;
@@ -49,6 +49,7 @@ s32 pp_pause_confirm_draw(Blit *blt)
         hide = blt->hide;
     }
     if (hide != 0) return 1;
+    heading = nat_map_n64(nat_str_entry(lang_text.strs, 0x360));
     text_depth_set(0.0f);
     font_lock_set(lock, 0xD);
     x = pause_panel.anchor_x;
