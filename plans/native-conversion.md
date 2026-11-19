@@ -530,6 +530,17 @@ the unconverted reference; mutation by `diffcheck --mutate`). Numbers are in `to
   (a base offset inside the container at which every shape member has a native member of the same width, trace-observed bases where the sessions
   saw constant offsets) and writes `shape_check.tsv` (every shape and its verdict) and `game/native/shape_check.c` (a `_Static_assert` per shape member and
   per storage member; compiles). Verdicts: see the counts in the commit; MISSING and NOSTORE rows are shapes that do not (yet) fit their container.
+- **More typed global pointer words (part 2b).** The generator takes a pointer to a scalar (`ptrfield TYPE OFF u16`, `ptrglobal NAME u8`: C type `u16 *`, no object made for it) and a `ptrfield` on a struct of the placeholder pass
+  (applied there). 13 more words have a decided pointee read off the code (`pointer_decided.tsv`): `code_symbols.chars` (u8), `freelist` (EffectNode), the vertex table at 0x801409E8 (s16), `checkword`'s pointer (u8), `gfx_frame.block` (u8),
+  the display list cursors `gfx2p`, `gfxp`, 0x80161430 (spec `GfxCmd`), 0x80161434 (`VtxRec`), `g_polys` (`CollPoly`, 24 bytes), `level.object_tree` (`ObjTreeNode`, 28 bytes), the road header at 0x801526DC (`RoadHeader`),
+  `movcoll_bodies` (the 832-byte block, whose first word is a `MovColRecord`). Not decided: the audio words (0x800382D4, 0x800382E8, 0x80042688, 0x80043EB0: the voice / sequence / registry model is the one of `native/r1-B1`,
+  which changes the same records, so they are typed after that merge), and 0x801460E8, 0x80150E7C, 0x80153F18, 0x80155230 and the twelve `name.field` words (no reader names a layout).
+- **Audio units, state of the six.** `hw_codebook_fetch`, `hw_sample_cache_resolve`, `hw_voice_build_sfd`, `hwInitSamplePlayback`, `audio_init` are not converted on this branch: the voice record array and the cache node buffers are the model of
+  `native/r1-B1` (AudioState / VoiceState rows, one record per address) and the platform objects `audio_init` creates (queue, two threads) are U1; the DMA buffers the codebook / sample cache hand to the PI request list
+  have no native object to give `nat_map_n64`. `music_start` is converted (above).
+- **Measured after part 2b.** `core_tests.sh`: ser_test 4 random images 0 bad bytes (8,030 ranges, one home per byte), tree_test, heap_test, res_test (183 resources), sample_test ok. G-ram with the native serializer (`gram.py --native-head`, the
+  reference game code on the regenerated model, because the mixed tree itself cannot run the game: deferred to the switch): 22 of 22 sessions identical on every field (140,876 fields). An attempt with the mixed `game/` as head crashes in
+  `nat_heap_block_find` on native/loop too (before this branch's changes), which is the deferred-to-switch case.
 - **SampleSource / SampleBank (part 1).** Spec structs `SampleSource` {kind, offset, length} and `SampleBank` {rom_base, size, bytes}; loader support
   `game/native/loaders/nl_samplebank.[ch]` (the word codec from / to the N64 word, bank reads over the loader's samples extent); `tools/native/sample_test.c`
   in `core_tests.sh` (80 million words round-trip, 2,000 reads of the real bank equal the file). The six design-blocked units stay blocked on what

@@ -15,15 +15,28 @@ function	variable	record_type	kind	source	evidence
 *	*[0x8011025C]	heap_800C84FC_320	native	decided	spec ptrfield / ptrglobal: 220/220 weighted votes, all functions
 *	*[0x80110260]	heap_800C84FC_2816	native	decided	spec ptrfield / ptrglobal: 704/704 weighted votes, all functions
 *	*[0x80114638]	heap_80097798_285280	native	decided	spec ptrfield / ptrglobal: 1206856/1206856 weighted votes, all functions
+*	*[0x80116FE4]	u8	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): code_symbols.chars: bytes of the symbol table (code_string_encode.c, fe10_ptcir.c)
 *	*[0x8012E6F8]	heap_800CDEEC_160	native	decided	spec ptrfield / ptrglobal: 352/352 weighted votes, all functions
+*	*[0x801391F0]	EffectNode	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): freelist: head of the effect node free list (effect_node_free.c)
 *	*[0x801392D0]	heap_80097798_1194272	native	decided	spec ptrfield / ptrglobal: 1738/1738 weighted votes, all functions
 *	*[0x801407F4]	RoutePtsBlock	native	decided	spec ptrfield / ptrglobal: 38994/64836 weighted votes, all functions
 *	*[0x801407FC]	heap_80097798_30656	native	decided	spec ptrfield / ptrglobal: 465118/725614 weighted votes, all functions
+*	*[0x801409E8]	s16	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): track vertex table, three s16 per 6-byte element (track_bounds_compute.c)
 *	*[0x80144C48]	heap_800A4CB8_384	native	decided	spec ptrfield / ptrglobal: 1259323/1259323 weighted votes, all functions
+*	*[0x80149438]	GfxCmd	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): gfx2p: display list cursor, 8-byte commands
+*	*[0x80149770]	ObjTreeNode	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): level.object_tree: 28-byte tree nodes (race_car_object_hit_test.c)
 *	*[0x801497C0]	heap_80097798_17056	native	decided	spec ptrfield / ptrglobal: 242606/281381 weighted votes, all functions
+*	*[0x801497C8]	GfxCmd	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): gfxp: display list cursor, 8-byte commands (frame_task_submit.c)
 *	*[0x801497F0]	heap_80097798_1088	native	decided	spec ptrfield / ptrglobal: 39981435/61077271 weighted votes, all functions
+*	*[0x801497F8]	CollPoly	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): g_polys: 24-byte collision polygons (track_collision.h, trk_poly_test.c)
 *	*[0x80149800]	heap_80097798_17952	native	decided	spec ptrfield / ptrglobal: 1150920/1155684 weighted votes, all functions
+*	*[0x80150F38]	heap_800B2DF8_832	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): movcoll_bodies: the 64-byte body table in the 832-byte block (object_box_car_collide.c)
+*	*[0x801526DC]	RoadHeader	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): road header: six u16 counts (road_tables_init.c)
 *	*[0x801526F0]	heap_80097798_351456	native	decided	spec ptrfield / ptrglobal: 214471/214471 weighted votes, all functions
+*	*[0x80156948]	u8	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): checkword match pointer into the word (checkword.c)
+*	*[0x8015B250]	u8	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): gfx_frame.block: the frame display list block addressed by byte offset (frame_task_submit.c)
+*	*[0x80161430]	GfxCmd	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): display list pointer of scene_walk.c, 8-byte commands
+*	*[0x80161434]	VtxRec	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): vertex array written by render_view.c, 16-byte vertices
 *	*[0x8017A4E4]	heap_80097798_12864	native	trace	64545/64545 weighted votes, all functions
 *	*[0x8017A4EC]	heap_80097798_12864	native	trace	8/8 weighted votes, all functions
 *	*[0x8017A4F0]	heap_80097798_12864	native	trace	6/6 weighted votes, all functions

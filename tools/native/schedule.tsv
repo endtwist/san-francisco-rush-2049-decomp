@@ -206,7 +206,7 @@ prompt_box_title_draw	frontend/prompt_box_title_draw.c	0x800DC88C	todo	0	S831	1	
 prompt_box_title_three_options_draw	frontend/prompt_box_title_three_options_draw.c	0x800DC99C	todo	0	S832	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
 prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	0x800DCDF4	todo	0	S835	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
 prompt_box_toggle_enable	frontend/prompt_box_toggle_enable.c	0x800DCD58	todo	0	S834	1	no	escape: address 0 passed to menu_input_sound_leftright, which is not convertible
-results_cell_box_draw	frontend/results_cell_box_draw.c	0x80100D5C	todo	0	S955	1	no	pointer: pointer loaded from 0x80149438 has no typed target
+results_cell_box_draw	frontend/results_cell_box_draw.c	0x80100D5C	todo	0	S955	1	yes	
 results_menu_row_blit_update	frontend/results_menu_row_blit_update.c	0x800FF724	todo	0	S950	1	no	escape: address 0 passed to UpdateBlit, which is not convertible
 results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S952	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
 screen_point_lists_scroll	frontend/screen_point_lists_scroll.c	0x800FC9F8	todo	0	S934	1	yes	
@@ -216,9 +216,9 @@ text_char_count	frontend/text_char_count.c	0x800BE744	todo	0	S669	1	yes
 text_strcat	frontend/text_strcat.c	0x800BE4F0	todo	0	S667	1	yes	
 text_strcpy	frontend/text_strcpy.c	0x800BE6A4	todo	0	S668	1	yes	
 ui_clip_rect_set	frontend/ui_clip_rect_set.c	0x8008A3E4	todo	0	S289	1	yes	
-ui_dl_end	frontend/ui_dl_end.c	0x800A48C8	todo	0	S477	1	no	pointer: pointer loaded from 0x80149438 has no typed target
-ui_draw_mode_set	frontend/ui_draw_mode_set.c	0x80086A50	todo	0	S283	1	no	pointer: pointer loaded from 0x80149438 has no typed target
-ui_palette_set	frontend/ui_palette_set.c	0x8008A148	todo	0	S288	1	no	pointer: pointer loaded from 0x80149438 has no typed target
+ui_dl_end	frontend/ui_dl_end.c	0x800A48C8	todo	0	S477	1	yes	
+ui_draw_mode_set	frontend/ui_draw_mode_set.c	0x80086A50	todo	0	S283	1	yes	
+ui_palette_set	frontend/ui_palette_set.c	0x8008A148	todo	0	S288	1	yes	
 AnimateShifter	hud/AnimateShifter.c	0x800EF288	todo	0	S889	1	no	escape: address 0 passed to text_width, which is not convertible
 RemoveBlit	hud/RemoveBlit.c	0x800B358C	todo	0	S582	1	yes	
 RenameBlit	hud/RenameBlit.c	0x800EF5B0	todo	0	S890	1	no	pointer: pointer variable blit has no record type (-); escape: address 0 passed to MBOX_FindTexture_Err, which is in a later wave
@@ -345,7 +345,7 @@ find_best_gear	physics/find_best_gear.c	0x800E313C	todo	0	S852	1	yes
 gate_path_lengths_compute	physics/gate_path_lengths_compute.c	0x800B93A8	todo	0	S638	1	no	pointer: pointer field routes.points has no typed target
 impact_point_record	physics/impact_point_record.c	0x800DED78	todo	0	S843	1	yes	
 init_collision	physics/init_collision.c	0x800D0810	todo	0	S774	1	yes	
-movcoll_disable_tag	physics/movcoll_disable_tag.c	0x800B2CB4	todo	0	S578	1	no	pointer: pointer loaded from 0x801497F8 has no typed target
+movcoll_disable_tag	physics/movcoll_disable_tag.c	0x800B2CB4	todo	0	S578	1	yes	
 movcoll_translate	physics/movcoll_translate.c	0x800C0294	todo	0	S685	1	no	pointer: pointer variable v has no record type (unknown)
 player_xform_table_clear	physics/player_xform_table_clear.c	0x800B90F8	todo	0	S633	1	yes	
 scene_node_create_for_views	physics/scene_node_create_for_views.c	0x800AB70C	todo	0	S523	1	no	escape: address 0 passed to scene_node_create, which is in a later wave
@@ -355,7 +355,7 @@ steer_constants	physics/steer_constants.c	0x800D0894	todo	0	S775	1	yes
 tire_constants	physics/tire_constants.c	0x800D08E4	todo	0	S776	1	yes	
 tire_desc_copy	physics/tire_desc_copy.c	0x800D09E8	todo	0	S777	1	yes	
 transmission	physics/transmission.c	0x800E2C70	todo	0	S850	1	yes	
-venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	todo	0	S525	1	no	pointer: pointer loaded from 0x80150F38 has no typed target; escape: address 0x8011418C passed to mat3_copy, which is not convertible
+venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	todo	0	S525	1	no	pointer: pointer variable animation has no record type (ghost+*); escape: address 0x8011418C passed to mat3_copy, which is not convertible
 whatslips	physics/whatslips.c	0x800E2AC4	todo	0	S849	1	yes	
 wheel_surface_flags_update	physics/wheel_surface_flags_update.c	0x800E7FA0	todo	0	S863	1	yes	
 circuit_code_apply	race/circuit_code_apply.c	0x800FE080	todo	0	S942	1	no	escape: address 0 passed to code_string_decode, which is in a later wave
@@ -375,8 +375,8 @@ display_enable	render/display_enable.c	0x800C8FA4	todo	0	S720	1	no	escape: addre
 display_list_traverse	render/display_list_traverse.c	0x800963E8	todo	0	S404	1	yes	
 dl_tri_winding_flip	render/dl_tri_winding_flip.c	0x8008AD6C	todo	0	S299	1	yes	
 dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	todo	0	S406	1	yes	
-draw_tex_rect	render/draw_tex_rect.c	0x80087110	todo	0	S285	1	no	pointer: pointer loaded from 0x80149438 has no typed target
-gfx_fill_screen	render/gfx_fill_screen.c	0x800F7448	todo	0	S919	1	no	pointer: pointer loaded from 0x801497C8 has no typed target
+draw_tex_rect	render/draw_tex_rect.c	0x80087110	todo	0	S285	1	yes	
+gfx_fill_screen	render/gfx_fill_screen.c	0x800F7448	todo	0	S919	1	yes	
 mat3_rows_rotate_y	render/mat3_rows_rotate_y.c	0x8009EB10	todo	0	S444	1	yes	
 model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	todo	0	S501	1	yes	
 model_part_set	render/model_part_set.c	0x8008B000	todo	0	S301	1	yes	
@@ -492,7 +492,7 @@ path_pos_retreat	track/path_pos_retreat.c	0x800D2CDC	todo	0	S790	1	no	pointer: p
 road_box_scene_find	track/road_box_scene_find.c	0x800AB53C	todo	0	S521	1	no	pointer: pointer variable position has no record type (unknown)
 road_graph_nearest	track/road_graph_nearest.c	0x800B9B64	todo	0	S642	1	yes	
 road_node_walk_check	track/road_node_walk_check.c	0x800B98D8	todo	0	S640	1	yes	
-road_tables_init	track/road_tables_init.c	0x800AB638	todo	0	S522	1	no	pointer: pointer loaded from 0x801526DC has no typed target
+road_tables_init	track/road_tables_init.c	0x800AB638	todo	0	S522	1	yes	
 text_style_reset	track/text_style_reset.c	0x800EDCE8	todo	0	S883	1	yes	
 track_bounds_compute	track/track_bounds_compute.c	0x800B9740	todo	0	S639	1	no	pointer: pointer loaded from 0x801409E8 has no typed target
 track_coin_collected	track/track_coin_collected.c	0x800F7A98	todo	0	S921	1	no	pointer: pointer field default_car.object has no typed target
@@ -573,9 +573,9 @@ FilterBadChars	frontend/FilterBadChars.c	0x800F084C	todo	1	S896	1	no	escape: add
 name_entry_init	frontend/name_entry_init.c	0x800F2888	todo	1	S904	1	no	pointer: pointer variable profile has no record type (unknown)
 name_table_find_or_add	frontend/name_table_find_or_add.c	0x800F1D04	todo	1	S901	1	yes	
 res_record_find_by_name	frontend/res_record_find_by_name.c	0x80092E2C	todo	1	S367	1	yes	
-ui_dl_begin	frontend/ui_dl_begin.c	0x800A4934	todo	1	S478	1	no	pointer: pointer loaded from 0x80149438 has no typed target
-ui_draw_flags_clear	frontend/ui_draw_flags_clear.c	0x8008705C	todo	1	S284	1	no	pointer: pointer loaded from 0x80149438 has no typed target; escape: address 0 passed to ui_draw_mode_set, which is not convertible
-ui_draw_flags_set	frontend/ui_draw_flags_set.c	0x800878E0	todo	1	S286	1	no	pointer: pointer loaded from 0x80149438 has no typed target; escape: address 0 passed to ui_draw_mode_set, which is not convertible
+ui_dl_begin	frontend/ui_dl_begin.c	0x800A4934	todo	1	S478	1	yes	
+ui_draw_flags_clear	frontend/ui_draw_flags_clear.c	0x8008705C	todo	1	S284	1	yes	
+ui_draw_flags_set	frontend/ui_draw_flags_set.c	0x800878E0	todo	1	S286	1	yes	
 AnimateWrongWay	hud/AnimateWrongWay.c	0x80108AB0	todo	1	S969	1	yes	
 MBOX_FindTexture_Err	hud/MBOX_FindTexture_Err.c	0x800B24EC	todo	1	S573	1	yes	
 UpdateBlit	hud/UpdateBlit.c	0x80094EC8	todo	1	S379	1	no	pointer: pointer variable spr has no record type (-)
@@ -624,13 +624,13 @@ car_reckon_snapshot	physics/car_reckon_snapshot.c	0x800D4DFC	todo	1	S794	1	no	es
 car_spark_update	physics/car_spark_update.c	0x8008B69C	todo	1	S310	1	no	escape: address 0 passed to scene_node_orient_place, which is not convertible
 drivetrain	physics/drivetrain.c	0x800E32CC	todo	1	S853	1	no	escape: address 0 passed to ROM-only function 0x800E31D4 (disposition convert)
 init_road	physics/init_road.c	0x800CF374	todo	1	S767	1	no	escape: address 1760 passed to mat3_copy, which is not convertible
-movcoll_body_set	physics/movcoll_body_set.c	0x800AB750	todo	1	S524	1	no	pointer: pointer loaded from 0x80150F38 has no typed target; escape: address 0 passed to mat3_copy, which is not convertible
+movcoll_body_set	physics/movcoll_body_set.c	0x800AB750	todo	1	S524	1	no	pointer: pointer variable arg1 has no record type (unknown); escape: address 0 passed to mat3_copy, which is not convertible
 movcoll_rotate	physics/movcoll_rotate.c	0x800BF838	todo	1	S682	1	no	escape: address 4 passed to trk_poly_mat, which is not convertible
 phys_contact_apply	physics/phys_contact_apply.c	0x800C36A0	todo	1	S697	1	no	escape: address 748 passed to vec3_mul_mat3, which is not convertible
 road_node_section_find	physics/road_node_section_find.c	0x800B9A0C	todo	1	S641	1	yes	
 setFBCollisionForce	physics/setFBCollisionForce.c	0x800CE358	todo	1	S766	1	no	escape: address 1952 passed to mat3_mul_vec3, which is not convertible
 skid_segment_update	physics/skid_segment_update.c	0x800AFB38	todo	1	S556	1	no	pointer: pointer variable s has no record type (track+*); escape: address 0x80155220 passed to obj_pool_alloc, which is not convertible
-surface_push_apply	physics/surface_push_apply.c	0x800E1F80	todo	1	S848	1	no	pointer: pointer loaded from 0x801497F8 has no typed target; escape: address 748 passed to mat3_mul_vec3, which is not convertible
+surface_push_apply	physics/surface_push_apply.c	0x800E1F80	todo	1	S848	1	no	escape: address 748 passed to mat3_mul_vec3, which is not convertible
 player_cleanup_slots	race/player_cleanup_slots.c	0x800C90E0	todo	1	S721	1	yes	
 race_record_begin	race/race_record_begin.c	0x800FDF88	todo	1	S941	1	no	escape: address 0 passed to pak_note_mark_dirty, which is not convertible
 snd_master_volume_queue	race/snd_master_volume_queue.c	0x800C9210	todo	1	S723	1	no	pointer: pointer variable temp_v0 has no record type (unknown)
@@ -743,8 +743,8 @@ text_line_height	frontend/text_line_height.c	0x800B3F50	todo	2	S591	1	yes
 text_spacing_set	frontend/text_spacing_set.c	0x800B41C0	todo	2	S593	1	yes	
 text_width	frontend/text_width.c	0x800B3FA4	todo	2	S592	1	no	opaque: non-linear address expression at frontend/text_width.c:82:65
 ui_box_move	frontend/ui_box_move.c	0x800B39BC	todo	2	S586	1	no	pointer: pointer variable group has no record type (unknown); escape: address 0 passed to UpdateBlit, which is not convertible
-ui_fill_rect	frontend/ui_fill_rect.c	0x8008A46C	todo	2	S290	1	no	pointer: pointer loaded from 0x80149438 has no typed target; escape: address 0 passed to ui_palette_set, which is not convertible
-ui_prim_depth_set	frontend/ui_prim_depth_set.c	0x8008A644	todo	2	S291	1	no	pointer: pointer loaded from 0x80149438 has no typed target
+ui_fill_rect	frontend/ui_fill_rect.c	0x8008A46C	todo	2	S290	1	yes	
+ui_prim_depth_set	frontend/ui_prim_depth_set.c	0x8008A644	todo	2	S291	1	yes	
 AnimateRadar	hud/AnimateRadar.c	0x80108DA8	todo	2	S970	1	no	escape: address 0 passed to UpdateBlit, which is not convertible
 AnimateTach	hud/AnimateTach.c	0x800EF62C	todo	2	S891	1	no	escape: address 0 passed to UpdateBlit, which is not convertible
 AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	todo	2	S972	1	no	opaque: non-linear address expression at hud/AnimateTrackMap.c:83:25; pointer: pointer field rec13.info has no typed target; escape: address 0 passed to UpdateBlit, which is not convertible
@@ -781,14 +781,14 @@ car_explosion_particles_update	objects/car_explosion_particles_update.c	0x80090F
 entity_hierarchy_update	objects/entity_hierarchy_update.c	0x80091F34	todo	2	S356	1	no	escape: address 0x80142728 passed to pp_call_i (disposition dispatch)
 explosion_ring_update	objects/explosion_ring_update.c	0x80090B68	todo	2	S346	1	yes	
 input_and_ctrl_configs_reset	objects/input_and_ctrl_configs_reset.c	0x800EE820	todo	2	S886	1	no	escape: address 0x8013C228 passed to pp_call_v (disposition dispatch)
-object_box_car_collide	objects/object_box_car_collide.c	0x8010C02C	todo	2	S983	1	no	pointer: pointer loaded from 0x80150F38 has no typed target; escape: address 0x8014A344 passed to vec3_mul_mat3, which is not convertible
+object_box_car_collide	objects/object_box_car_collide.c	0x8010C02C	todo	2	S983	1	no	pointer: pointer field heap_800B2DF8_832.record has no typed target; escape: address 0x8014A344 passed to vec3_mul_mat3, which is not convertible
 object_rotate_by_velocity_update	objects/object_rotate_by_velocity_update.c	0x8010E694	todo	2	S996	1	yes	
 object_type_byte3_get	objects/object_type_byte3_get.c	0x800B3F28	todo	2	S590	1	yes	
-tex_image_load_emit	objects/tex_image_load_emit.c	0x80087A08	todo	2	S287	1	no	pointer: pointer loaded from 0x80149438 has no typed target; escape: address 0 passed to ui_draw_mode_set, which is not convertible
+tex_image_load_emit	objects/tex_image_load_emit.c	0x80087A08	todo	2	S287	1	yes	
 text_glyph_height	objects/text_glyph_height.c	0x800B3F00	todo	2	S589	1	yes	
 track_prop_car_match_update	objects/track_prop_car_match_update.c	0x8010D680	todo	2	S988	1	yes	
 track_prop_sound_init	objects/track_prop_sound_init.c	0x8010D85C	todo	2	S989	1	no	escape: address 0 passed to strstr, which is not convertible
-car_skids_update	physics/car_skids_update.c	0x800AFD5C	todo	2	S557	1	no	pointer: pointer loaded from 0x801497F8 has no typed target; escape: address 0 passed to skid_segment_update, which is not convertible
+car_skids_update	physics/car_skids_update.c	0x800AFD5C	todo	2	S557	1	no	escape: address 0 passed to skid_segment_update, which is not convertible
 effect_entity_pool_init	physics/effect_entity_pool_init.c	0x800B9194	todo	2	S635	1	no	escape: address 0x8013F1E0 passed to pool_linked_list_init, which is not convertible
 game_reckon_all	physics/game_reckon_all.c	0x800D4EF4	todo	2	S795	1	no	escape: address 0x8014A53C passed to mat3_copy, which is not convertible
 impact_state_reset	physics/impact_state_reset.c	0x800D5BB0	todo	2	S802	1	no	escape: address 0 passed to snd_free, which is not convertible
@@ -862,7 +862,7 @@ audio_options_title_box_set	frontend/audio_options_title_box_set.c	0x800D67C0	to
 ghost_entry_images_release	frontend/ghost_entry_images_release.c	0x800CBE8C	todo	3	S738	1	no	pointer: pointer variable h has no record type (unknown); escape: address 0x80152770 passed to pp_call_i (disposition dispatch)
 pause_menu_draw	frontend/pause_menu_draw.c	0x8010B7FC	todo	3	S981	1	no	opaque: non-linear address expression at frontend/pause_menu_draw.c:55:35; escape: address 0 passed to UpdateBlit, which is not convertible
 results_standings_text	frontend/results_standings_text.c	0x800F0914	todo	3	S897	1	no	escape: address 0x801461D0 passed to pp_call_i (disposition dispatch)
-text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	todo	3	S616	1	no	opaque: non-linear address expression at frontend/text_glyphs_emit.c:59:24; escape: address 0 passed to tex_image_load_emit, which is not convertible
+text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	todo	3	S616	1	no	opaque: non-linear address expression at frontend/text_glyphs_emit.c:59:24; escape: address 0x80149B48 passed to pp_call_v (disposition dispatch)
 AnimateDot	hud/AnimateDot.c	0x80109A60	todo	3	S973	1	no	escape: address 0 passed to stat_race_update, which is not convertible
 AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	3	S974	1	no	escape: address 0 passed to UpdateBlit, which is not convertible
 AnimateSpeed	hud/AnimateSpeed.c	0x800EF8F4	todo	3	S892	1	no	opaque: non-linear address expression at hud/AnimateSpeed.c:94:23; escape: address 0x801461D0 passed to pp_call_i (disposition dispatch)
@@ -898,12 +898,12 @@ syminit	physics/syminit.c	0x800D11BC	todo	3	S781	1	no	pointer: pointer variable 
 venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	todo	3	S528	1	no	pointer: pointer variable node has no record type (Car+*); opaque: non-linear address expression at physics/venue_object_spawn_node.c:359:33; escape: address 0 passed to strstr, which is not convertible
 hud_place_counter_draw	race/hud_place_counter_draw.c	0x80107AF4	todo	3	S965	1	no	escape: address 0 passed to ROM-only function 0x800CF604 (disposition convert)
 player_conditional_check	race/player_conditional_check.c	0x800D54E0	todo	3	S798	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to voice_release, which is not convertible
-race_car_object_hit_test	race/race_car_object_hit_test.c	0x800BEAA0	todo	3	S672	1	no	pointer: pointer loaded from 0x80149770 has no typed target; escape: address 0x80151AA8 passed to pp_call_v (disposition dispatch)
+race_car_object_hit_test	race/race_car_object_hit_test.c	0x800BEAA0	todo	3	S672	1	no	escape: address 0x80151AA8 passed to pp_call_v (disposition dispatch)
 race_teardown	race/race_teardown.c	0x800D5A04	todo	3	S801	1	no	pointer: pointer variable message has no record type (unknown); escape: address 0x80142728 passed to pp_call_i (disposition dispatch)
 text_ellipsize_to_width	race/text_ellipsize_to_width.c	0x800BE7BC	todo	3	S670	1	no	escape: address 0 passed to text_width, which is not convertible
 car_visuals_hide	render/car_visuals_hide.c	0x800B1F30	todo	3	S571	1	yes	
 car_visuals_update	render/car_visuals_update.c	0x800924F4	todo	3	S362	1	no	pointer: pointer field game_car.pl_input has no typed target; escape: address 0x80142728 passed to pp_call_i (disposition dispatch)
-scene_walk	render/scene_walk.c	0x8009DD88	todo	3	S439	1	no	pointer: pointer loaded from 0x80161430 has no typed target; escape: address 0x801403D8 passed to pp_call_i (disposition dispatch)
+scene_walk	render/scene_walk.c	0x8009DD88	todo	3	S439	1	no	escape: address 0x801403D8 passed to pp_call_i (disposition dispatch)
 screen_dim_curve_set	render/screen_dim_curve_set.c	0x800F6928	todo	3	S917	1	yes	
 blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	todo	3	S549	1	no	opaque: non-linear address expression at save/blast_effect_spawn.c:49:13; pointer: pointer variable rec has no record type (ghost+*); escape: address 0x8011418C passed to mat3_copy, which is not convertible
 pak_note_scan	save/pak_note_scan.c	0x800C813C	todo	3	S715	1	no	pointer: pointer variable temp_v0_3 has no record type (unknown); escape: address 0 passed to pak_poll, which is not convertible
@@ -966,7 +966,7 @@ init_steady_move_cam	camera/init_steady_move_cam.c	0x800FAD50	todo	5	S928	1	no	e
 setcamview	camera/setcamview.c	0x800EB028	todo	5	S876	1	no	escape: address 0 passed to car_matrix_frame_scale, which is not convertible
 text_draw_wrapped	camera/text_draw_wrapped.c	0x800BE078	todo	5	S666	1	no	escape: address 0 passed to text_width, which is not convertible
 car_place_on_path	cars/car_place_on_path.c	0x800C4F68	todo	5	S706	1	no	pointer: pointer field routes.points has no typed target; opaque: non-linear address expression at cars/car_place_on_path.c:75:92; escape: address 1656 passed to car_orient_on_path, which is not convertible
-gfx_frame_begin	frontend/gfx_frame_begin.c	0x800EDDC0	todo	5	S884	1	no	pointer: pointer loaded from 0x801497C8 has no typed target
+gfx_frame_begin	frontend/gfx_frame_begin.c	0x800EDDC0	todo	5	S884	1	yes	
 pause_panel_setup	frontend/pause_panel_setup.c	0x800B4FB0	todo	5	S602	1	no	opaque: non-linear address expression at frontend/pause_panel_setup.c:60:30; escape: address 0 passed to ui_box_create, which is not convertible
 results_menu_boxes_set	frontend/results_menu_boxes_set.c	0x800F857C	todo	5	S924	1	no	escape: address 0x801461D0 passed to pp_call_i (disposition dispatch)
 results_menu_draw	frontend/results_menu_draw.c	0x8010221C	todo	5	S957	1	no	escape: address 0x801461D0 passed to pp_call_i (disposition dispatch)
@@ -974,11 +974,11 @@ results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	5	S89
 hud_rumble_insert_prompt	hud/hud_rumble_insert_prompt.c	0x80106874	todo	5	S961	1	no	escape: address 0x801461D0 passed to pp_call_i (disposition dispatch)
 view_frame_quads_create	objects/view_frame_quads_create.c	0x800B8374	todo	5	S629	1	no	escape: address 0x801202E8 passed to pp_call_i (disposition dispatch)
 view_records_update	objects/view_records_update.c	0x800B811C	todo	5	S626	1	no	escape: address 0x80150B70 passed to mat3_copy, which is not convertible
-PhysicsObjectList_Update	physics/PhysicsObjectList_Update.c	0x800B0868	todo	5	S563	1	no	pointer: pointer loaded from 0x801391F0 has no typed target
+PhysicsObjectList_Update	physics/PhysicsObjectList_Update.c	0x800B0868	todo	5	S563	1	yes	
 attract_state_run	physics/attract_state_run.c	0x800FD024	todo	5	S935	1	no	escape: address 0x80114128 passed to NewMultiBlit, which is not convertible
 race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	5	S894	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41; escape: address 0x801461D0 passed to pp_call_i (disposition dispatch)
 venue_ids_init_and_spawn	physics/venue_ids_init_and_spawn.c	0x800B338C	todo	5	S581	1	no	escape: address 0x8012325C passed to pp_call_i (disposition dispatch)
-frame_task_submit	track/frame_task_submit.c	0x800EDACC	todo	5	S882	1	no	pointer: pointer loaded from 0x801497C8 has no typed target; escape: address 0x8002E998 passed to pp_call_v (disposition dispatch)
+frame_task_submit	track/frame_task_submit.c	0x800EDACC	todo	5	S882	1	no	escape: address 0x8002E998 passed to pp_call_v (disposition dispatch)
 car_models_quads_create	audio/car_models_quads_create.c	0x800B1B48	todo	6	S570	1	no	access: literal address 0x8008C884 (state macro) has no member; escape: address 0 passed to car_model_build, which is not convertible
 hw_subframe_process	audio/musyx/hw_subframe_process.c	0x80013D70	todo	6	S39	1	no	escape: address 0 passed to hw_subframe_build, which is not convertible
 init_view	camera/init_view.c	0x800FADE0	todo	6	S929	1	no	escape: address 0x80152818 passed to pp_call_v (disposition dispatch)
@@ -1001,7 +1001,7 @@ audio_options_input	audio/audio_options_input.c	0x800D7634	todo	8	S814	1	no	poin
 audio_thread_main	audio/audio_thread_main.c	0x8008AA40	todo	8	S295	1	no	escape: address 0x80152788 passed to pp_call_v (disposition dispatch)
 options_screen_draw	frontend/options_screen_draw.c	0x8010AEAC	todo	8	S977	1	no	escape: address 0x801461D0 passed to pp_call_i (disposition dispatch)
 video_options_screen	render/video_options_screen.c	0x800B8C14	todo	8	S632	1	no	escape: address 0 passed to menu_input_sound_leftright, which is not convertible
-ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	todo	9	S446	1	no	pointer: pointer loaded from 0x801497C8 has no typed target; escape: address 0 passed to render_view, which is not convertible
+ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	todo	9	S446	1	no	escape: address 0 passed to render_view, which is not convertible
 fe_screen_dispatch	input/fe_screen_dispatch.c	0x800FD238	todo	9	S936	1	yes	
 RaceStateMachine_Update	race/RaceStateMachine_Update.c	0x800DB81C	todo	9	S821	1	no	pointer: pointer variable v has no record type (unknown); escape: address 0 passed to pause_panel_setup, which is not convertible
 mainui_column_enabled	ai/mainui_column_enabled.c	0x800D8154	memfree				n/a	

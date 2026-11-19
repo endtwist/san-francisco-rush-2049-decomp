@@ -16279,7 +16279,7 @@ member	arr_80116DE4_t	g	0x8	8	1	1	1	be	u8			decomp struct field .g (port generat
 member	arr_80116DE4_t	h	0x9	9	1	1	1	be	u8			decomp struct field .h (port generator comment)	1
 member	arr_80116DE4_t	part_vj_part	0xC	12	4	1	4	be	u32			decomp struct field .part (port generator comment)	6
 member	arr_80116DE4_t	raw_10	0x10	16	4	4	4	be	u32			view bytes	0
-member	code_symbols_t	chars	0x0	0	4	1	4	be	u32			N3b.tsv	5
+member	code_symbols_t	chars	0x0	0	4	1	4	be	ptr			N3b.tsv	5
 member	code_symbols_inverse_t	index	0x0	0	1	1	1	be	u8			N3b.tsv	2
 member	arr_801170B0_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0:s8@3		1
 member	arr_801170B4_t	unk_0_vj_unk_0_0	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0:s8@3		1
@@ -16885,7 +16885,7 @@ member	results_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	15
 member	cont_status_t	status	0x2	0	1	1	1	be	u8			decomp struct field OSContStatus.status (port generator comment)	2
 member	cont_status_t	unk_3	0x3	1	1	1	1	be	u8				3
 member	blit_pool_t	blit	0x0	0	4	1	4	be	ptr	Blit		N3.tsv	6
-member	level_t	object_tree	0x0	0	4	1	4	be	u32			N2.tsv	4
+member	level_t	object_tree	0x0	0	4	1	4	be	ptr	ObjTreeNode		N2.tsv	4
 member	level_t	placement_keys	0x50	8	4	1	4	be	ptr	heap_80097798_17056		N2.tsv	6
 member	unk_80149774_t	unk_0	0x0	0	1	1	1	be	u8				3
 member	results_title_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
@@ -17932,8 +17932,8 @@ member	hud_options_8015B24C_t	flags_1E	0x1E	2	2	1	2	be	u16			rec H5	13
 member	hud_options_8015B24C_t	flags_76	0x76	4	2	1	2	be	u16			rec H5	13
 member	hud_options_8015B24C_t	state	0x7A	6	2	1	2	be	u16			rec H5	13
 member	hud_options_t	show_lap_place_counters	0x0	0	1	1	1	be	s8			N2.tsv	4
-member	gfx_frame_t	block	0x0	0	4	1	4	be	u32			N4b.tsv	32
-member	gfx_frame_t	mtx_cursor	0x10	4	4	1	4	be	u32			N4b.tsv	11
+member	gfx_frame_t	block	0x0	0	4	1	4	be	ptr			N4b.tsv	32
+member	gfx_frame_t	mtx_cursor	0x10	8	4	1	4	be	u32			N4b.tsv	11
 member	scene_t	root	0x0	0	2	1	2	be	s16			N4b.tsv	13
 member	scene_801613B8_t	view_scale	0x0	0	4	1	4	be	f32			N4b.tsv	6
 member	slots_8015B268_t	count	0x0	0	2	1	2	be	s16			decomp struct field .count (port generator comment)	9
@@ -22215,6 +22215,23 @@ member	SongRow	group_id	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	PiRequest	length	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	PiRequest	src	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	PiRequest	dst	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	GfxCmd	w0	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	GfxCmd	w1	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	VtxRec	ob	0x0	0	2	3	2	be	s16			heap_types.spec	20
+member	CollPoly	type	0x0	0	2	1	2	be	u16			heap_types.spec	20
+member	CollPoly	cnt	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	CollPoly	body	0x4	4	2	9	2	be	s16			heap_types.spec	20
+member	CollPoly	off	0x16	22	2	1	2	be	s16			heap_types.spec	20
+member	ObjTreeNode	flags	0x3	0	1	1	1	be	u8			heap_types.spec	20
+member	ObjTreeNode	minx	0x4	4	4	1	4	be	f32			heap_types.spec	20
+member	ObjTreeNode	maxx	0x8	8	4	1	4	be	f32			heap_types.spec	20
+member	ObjTreeNode	minz	0xC	12	4	1	4	be	f32			heap_types.spec	20
+member	ObjTreeNode	maxz	0x10	16	4	1	4	be	f32			heap_types.spec	20
+member	ObjTreeNode	count	0x14	20	2	1	2	be	u16			heap_types.spec	20
+member	ObjTreeNode	first	0x16	22	2	1	2	be	u16			heap_types.spec	20
+member	ObjTreeNode	child2	0x18	24	2	1	2	be	u16			heap_types.spec	20
+member	ObjTreeNode	child3	0x1A	26	2	1	2	be	u16			heap_types.spec	20
+member	RoadHeader	count	0x0	0	2	6	2	be	u16			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -30170,10 +30187,10 @@ member	unk_801403DC_t	unk_5DC	0x5DC	696	4	1	4	be	f32			access trace	8
 member	unk_801403DC_t	unk_5EC	0x5EC	700	4	1	4	be	f32			access trace	8
 member	unk_801403DC_t	unk_5F0	0x5F0	704	4	1	4	be	u32			access trace	8
 member	unk_801403DC_t	unk_604	0x604	708	4	1	4	be	f32			access trace	8
-member	unk_801403DC_t	unk_60C	0x60C	712	4	1	4	be	u32			access trace	76130
-member	unk_801403DC_t	unk_62E	0x62E	716	2	1	2	be	s16		unk_62E_u16:u16	access trace	7168
-member	unk_801403DC_t	unk_630	0x630	718	2	1	2	be	u16			access trace	8
-member	unk_801403DC_t	unk_632	0x632	720	2	1	2	be	u16			access trace	8
+member	unk_801403DC_t	unk_60C	0x60C	712	4	1	4	be	ptr			access trace	76130
+member	unk_801403DC_t	unk_62E	0x62E	720	2	1	2	be	s16		unk_62E_u16:u16	access trace	7168
+member	unk_801403DC_t	unk_630	0x630	722	2	1	2	be	u16			access trace	8
+member	unk_801403DC_t	unk_632	0x632	724	2	1	2	be	u16			access trace	8
 member	unk_80140AD8_t	unk_0	0x0	0	4	1	4	be	s32			access trace	30
 member	unk_80140AD8_t	unk_C	0xC	4	4	1	4	be	s32		unk_C_u32:u32	access trace	14260
 member	unk_80140AD8_t	unk_10	0x10	8	4	1	4	be	u32		unk_10_s32:s32	access trace	24
@@ -31883,7 +31900,7 @@ member	unk_801521D6_t	unk_E	0xE	16	4	1	4	be	u32			access trace	2
 member	unk_801521D6_t	unk_14	0x14	20	2	1	2	be	u16			access trace	1
 member	unk_801521D6_t	unk_16	0x16	24	4	5	4	be	u32			access trace	10
 member	unk_801526D8_t	unk_0	0x0	0	4	1	4	be	u32			access trace	152
-member	unk_801526D8_t	unk_4	0x4	4	4	1	4	be	u32			access trace	37
+member	unk_801526D8_t	unk_4	0x4	8	4	1	4	be	ptr	RoadHeader		access trace	37
 member	unk_80152750_t	unk_0	0x0	0	4	1	4	be	u32			access trace	140832
 member	unk_80152750_t	unk_4	0x4	4	4	1	4	be	u32			access trace	140810
 member	unk_80152750_t	unk_8	0x8	8	4	3	4	be	s32			access trace	2252872

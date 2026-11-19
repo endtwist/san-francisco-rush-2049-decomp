@@ -256,3 +256,52 @@ struct PiRequest 12
   src    4 u32
   dst    8 u32
 ptrglobal recs PiRequest
+
+# ---- U2-types-model part 2b: pointee decisions for global pointer words with no trace evidence, read off the code that uses them.
+# A pointer to a scalar is `ptrfield TYPE OFFSET u16` / `ptrglobal NAME u16` (the C type pointed to; the serializer makes no object for it).
+#   0x80116FE4 code_symbols.chars: the symbol table the code string encoder indexes by byte (code_string_encode.c, fe10_ptcir.c)
+ptrfield code_symbols_t 0 u8
+#   0x801391F0 freelist: the head of the effect node free list (effect_node_free.c: head->next); the pool is effect_node_pool
+ptrglobal freelist EffectNode
+#   0x801409E8 (unk_801403DC +0x60C): the track vertex table, 6-byte elements of three s16 (track_bounds_compute.c: vertex = base + i * 6)
+ptrfield unk_801403DC_t 1548 s16
+#   0x80156948 checkword's static match pointer: a byte of the word being matched (checkword.c)
+ptrglobal unk_80156948 u8
+#   0x8015B250 gfx_frame.block: the frame's display list block, addressed by byte offsets (+640 lookats, +40128 the command area: frame_task_submit.c)
+ptrfield gfx_frame_t 0 u8
+# display list cursors: the next command word pair (gfx2p, gfxp, the list pointers of scene_walk.c) -- 8-byte commands {w0, w1}
+struct GfxCmd 8
+  w0 0 u32
+  w1 4 u32
+ptrglobal gfx2p GfxCmd
+ptrglobal gfxp GfxCmd
+ptrglobal unk_80161430 GfxCmd
+#   0x80161434: the vertex array render_view.c writes (16-byte vertices, the object-space position is three s16 at +0)
+struct VtxRec 16
+  ob 0 s16[3]
+ptrglobal unk_80161434 VtxRec
+#   0x801497F8 g_polys: the collision polygons (track_collision.h, trk_poly_test.c): type +0, vertex count +2, the 3x3 s16 matrix +4, vertex index offset +22
+struct CollPoly 24
+  type 0 u16
+  cnt  2 u16
+  body 4 s16[9]
+  off 22 s16
+ptrglobal g_polys CollPoly
+#   0x80149770 level.object_tree: the object tree, 28-byte nodes (race_car_object_hit_test.c)
+struct ObjTreeNode 28
+  flags  3 u8
+  minx   4 f32
+  maxx   8 f32
+  minz  12 f32
+  maxz  16 f32
+  count 20 u16
+  first 22 u16
+  child2 24 u16
+  child3 26 u16
+ptrfield level_t 0 ObjTreeNode
+#   0x801526DC (unk_801526D8 +4) the road header: six u16 counts, the tables follow it 16 bytes on (road_tables_init.c)
+struct RoadHeader 16
+  count 0 u16[6]
+ptrfield unk_801526D8_t 4 RoadHeader
+#   0x80150F38 movcoll_bodies: the moving-collision body table, 64-byte entries in one 832-byte heap block (ai_moving_body_slow_factor.c, object_box_car_collide.c)
+ptrglobal movcoll_bodies heap_800B2DF8_832

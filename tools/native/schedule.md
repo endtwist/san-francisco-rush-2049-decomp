@@ -7,29 +7,29 @@
 ## Waves
 | wave | functions | convertible | blocked |
 |---:|---:|---:|---:|
-| 0 | 506 | 278 | 228 |
-| 1 | 162 | 69 | 93 |
-| 2 | 153 | 52 | 101 |
+| 0 | 506 | 286 | 220 |
+| 1 | 162 | 72 | 90 |
+| 2 | 153 | 55 | 98 |
 | 3 | 90 | 18 | 72 |
 | 4 | 45 | 9 | 36 |
-| 5 | 24 | 2 | 22 |
+| 5 | 24 | 4 | 20 |
 | 6 | 11 | 0 | 11 |
 | 7 | 7 | 0 | 7 |
 | 8 | 4 | 0 | 4 |
 | 9 | 3 | 1 | 2 |
-| total | 1005 | 429 | 576 |
+| total | 1005 | 445 | 560 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- escape: 428 units (279 with it as the first reason)
-- pointer: 261 units (254 with it as the first reason)
+- escape: 424 units (285 with it as the first reason)
+- pointer: 239 units (232 with it as the first reason)
 - opaque: 51 units (40 with it as the first reason)
 - design: 5 units (2 with it as the first reason)
 - access: 2 units (1 with it as the first reason)
 
 Blocked units by the set of reasons they have (what clearing one reason alone would free):
-- escape only: 279 units
-- pointer only: 128 units
-- escape+pointer only: 115 units
+- escape only: 285 units
+- pointer only: 116 units
+- escape+pointer only: 105 units
 - escape+opaque only: 22 units
 - opaque only: 9 units
 - escape+opaque+pointer only: 8 units
@@ -41,12 +41,12 @@ Blocked units by the set of reasons they have (what clearing one reason alone wo
 Top reasons in detail:
 - 82 x escape: address 0xADDR passed to pp_call_i (disposition dispatch)
 - 51 x opaque: non-linear address expression at SITE
-- 38 x pointer: pointer loaded from 0xADDR has no typed target
 - 22 x escape: address 0 passed to UpdateBlit, which is not convertible
-- 21 x escape: address 0xADDR passed to pp_call_v (disposition dispatch)
+- 22 x escape: address 0xADDR passed to pp_call_v (disposition dispatch)
 - 15 x pointer: pointer variable arg0 has no record type (unknown)
 - 14 x escape: address 0xADDR passed to list_remove, which is not convertible
 - 14 x escape: address 0 passed to pak_note_mark_dirty, which is not convertible
+- 13 x pointer: pointer loaded from 0xADDR has no typed target
 - 13 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
 - 12 x pointer: pointer variable command has no record type (hint:MacroCommand)
 - 9 x escape: address 0 passed to synth_input_select, which is not convertible
