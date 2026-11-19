@@ -110,4 +110,7 @@ static inline const RoadBranchV *road_branch(const RoadView *v, s32 i)
     return &v->branch[nat_idx(i, (u32)v->count)];
 }
 
+/* game/track/road_node_walk_check.c */
+s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth);
+
 #endif

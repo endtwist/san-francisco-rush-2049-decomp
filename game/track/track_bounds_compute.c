@@ -1,65 +1,80 @@
 /*
  * track_bounds_compute — computes the bounding box of the track vertices.
  *
- * Sets the minimum (s16 x, y, z at 0x801407D4) to 32767 and the maximum
- * (0x801407B4) to -32767, then folds in every vertex (6 bytes each from
- * 0x801409E8, count in 0x801527A4) that is eligible: its index is below the
- * vertex selection's primary count (u16 at 0x801407F0), or its address lies in
- * one of the selection's point ranges (16-byte ranges at +12 of that structure).
+ * Sets the minimum (s16 x, y, z) to 32767 and the maximum to -32767, then folds
+ * in every vertex of the track's vertex array that is eligible: its index is
+ * below the vertex selection's primary count (map_net), or it lies in one of the
+ * road descriptors' point ranges whose kind is 1. A descriptor's range is
+ * `count` vertices from its `points` word, which names a place in the vertex
+ * array: the typed parameter holds it as the first vertex index and the count.
+ *
+ * The vertex array, the ranges and the two bounds are typed parameters (the registry thunk gathers
+ * them from the loaded track and writes the bounds back to the state).
  *
  * ROM: 0x800B9740 (408 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
+#include "native/nat_track_u6.h"
 
-void pp_track_bounds_compute(void);
+void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3]);
 
-/* track_bounds_compute @ 0x800B9740 */
-void pp_track_bounds_compute(void)
+void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3])
 {
-    {
-        s32 i;
-        s32 j;
-        s32 axis;
+    s32 i, j, axis;
+
+    for (axis = 0; axis < 3; axis++) {
+        bounds_min[axis] = 32767;
+        bounds_max[axis] = -32767;
+    }
+    for (i = 0; i < vertex_count; i++) {
         s32 eligible;
-        u32 range;
-        u32 vertex;
-        ST(map_min, ST(track_bounds.min_y, pp_st_s16(0x801407D4u + 2 * 2u, 32767)));
-        ST(map_max, ST(track_bounds.max_y, pp_st_s16(0x801407B4u + 2 * 2u, -32767)));
-        for (i = 0; i < pp_ld_u16(0x801527A4u); i++)
-            {
-                if (i < LD(g_map_net))
-                    {
-                        eligible = 1;
-                    }
-                else
-                    {
-                        eligible = 0;
-                        vertex = pp_ld_u32(0x801409E8u) + (u32)i * 6u;
-                        range = LD(road_graph.branches);
-                        for (j = 0; j < LD(road_graph.branch_count); j++, ({ u32 _o = range; range += 16u; _o; }))
-                            {
-                                if (vertex >= pp_ld_u32(range + 12 /*VertexRange.points*/) && vertex < pp_ld_u32(range + 12 /*VertexRange.points*/) + (u32)(s32)pp_ld_u16(range + 10 /*VertexRange.count*/) * 6u && pp_ld_u8(range + 0 /*VertexRange.kind*/) == 1)
-                                    eligible = 1;
-                            }
-                    }
-                if (eligible == 1)
-                    {
-                        vertex = pp_ld_u32(0x801409E8u) + (u32)i * 6u;
-                        for (axis = 0; axis < 3; axis++)
-                            {
-                                pp_st_s16(0x801407D4u + (u32)axis * 2u, (s16)(pp_ld_s16(0x801407D4u + (u32)axis * 2u) < pp_ld_s16(vertex + (u32)axis * 2u) ? (s32)pp_ld_s16(0x801407D4u + (u32)axis * 2u) : (s32)pp_ld_s16(vertex + (u32)axis * 2u)));
-                                pp_st_s16(0x801407B4u + (u32)axis * 2u, (s16)(pp_ld_s16(vertex + (u32)axis * 2u) < pp_ld_s16(0x801407B4u + (u32)axis * 2u) ? (s32)pp_ld_s16(0x801407B4u + (u32)axis * 2u) : (s32)pp_ld_s16(vertex + (u32)axis * 2u)));
-                            }
-                    }
+        s16 v[3];
+
+        if (i < map_net) {
+            eligible = 1;
+        } else {
+            eligible = 0;
+            for (j = 0; j < range_count; j++) {
+                if (i >= ranges[j].first && i < ranges[j].first + ranges[j].count && ranges[j].kind == 1)
+                    eligible = 1;
             }
+        }
+        if (eligible != 1)
+            continue;
+        v[0] = vertices[i].x;
+        v[1] = vertices[i].y;
+        v[2] = vertices[i].z;
+        for (axis = 0; axis < 3; axis++) {
+            bounds_min[axis] = bounds_min[axis] < v[axis] ? bounds_min[axis] : v[axis];
+            bounds_max[axis] = v[axis] < bounds_max[axis] ? bounds_max[axis] : v[axis];
+        }
     }
 }
 
 PPRet pp_thunk_track_bounds_compute(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_track_bounds_compute();
+    {
+        s32 vertex_count = (s32)track_801527A4.vertex_count;
+        u32 vbase = nat_map_n64(unk_801409E8.unk_0);
+        RoadPointV *vertices = nt_get_points(vbase, vertex_count);
+        s32 range_count = (s32)road_graph.branch_count;
+        VertexRangeV *ranges = nt_vertex_ranges_gather(nat_map_n64(road_graph.branches), range_count, vbase);
+        s16 bounds_min[3], bounds_max[3];
+
+        track_bounds_compute(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
+        nt_put_s16(0x801407D4u, bounds_min[0]);
+        nt_put_s16(0x801407D6u, bounds_min[1]);
+        nt_put_s16(0x801407D8u, bounds_min[2]);
+        nt_put_s16(0x801407B4u, bounds_max[0]);
+        nt_put_s16(0x801407B6u, bounds_max[1]);
+        nt_put_s16(0x801407B8u, bounds_max[2]);
+        free(vertices);
+        free(ranges);
+    }
     return r;
 }
 const PPPortInfo pp_info_track_bounds_compute = { "track_bounds_compute", 0x800B9740u, "", 'v', 32, pp_thunk_track_bounds_compute, 'g' };

@@ -1,80 +1,74 @@
 /*
  * gate_route_cross_find — finds the point of a path where a gate crosses it.
  *
- * Like gate_road_cross_find, but it walks a path's 8-byte points (set "path" at
- * 0x8012E5E8 + 8 * path) instead of the road points. The gate record is 80
- * bytes at 0x80151CE8 (direction at +24 and +32, radius at +36). It returns the
- * first point that, with its predecessor, is within the radius and on the other
- * side of the gate; failing that, the nearest point seen. The best index is
- * kept in a stack slot of the ROM's 56-byte frame, which the port reproduces.
+ * Like gate_road_cross_find, but it walks a path's 8-byte points (the route
+ * set `path`) instead of the road points. The gate is a checkpoint record
+ * (80 bytes: position x and z, the first and third floats; direction x and z, the
+ * first and third floats of the normal; squared radius). It
+ * returns the first point that, with its predecessor, is within the radius and
+ * on the other side of the gate; failing that, the nearest point seen. The
+ * best index lived in a stack slot of the ROM's 56-byte frame; here it is a
+ * local that starts at 0.
+ *
+ * The route points are a typed parameter (the registry thunk gathers them from the loaded route).
  *
  * ROM: 0x800BA2B8 (436 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
 
-s16 pp_gate_route_cross_find(s16 gate, s16 path);
+s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
 
-/* NOTE: gate_route_cross_find.closest: ROM stack slot 18(sp) of the 56-byte frame (data/romslots.txt, verified in retail code) */
-
-/* gate_route_cross_find @ 0x800BA2B8 */
-s16 pp_gate_route_cross_find(s16 gate, s16 path)
+s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count)
 {
-    PP_FRAME(_fp, 72);
-    u32 _fp_rom = _fp + 16;   /* the ROM's 56-byte frame (data/romslots.txt) */
-    {
-        f32 best;
-        f32 lastDist;
+    f32 dir[2];
+    f32 best = 1.0e20f;
+    f32 last_dist = 0.0f;
+    s16 last_sign = 0;
+    s16 closest = 0;
+    s16 n, i;
+
+    dir[0] = gate->normal_C[0];
+    dir[1] = gate->normal_C[2];
+    for (n = -1, i = 0; n < count; i++, n++) {
+        f32 d[2];
         f32 dist;
-        f32 dot;
-        s16 n;
-        s16 lastSign;
-        s16 i;
         s16 sign;
-        pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(0x80151CE8u + (u32)gate * 80u + 24 /*Gate.dir*/ + 0 * 4u));
-        pp_st_f32(_fp + 8 + 1 * 4u, LD(checkpoints, gate, normal[2]));
-        best = 1.0e20f;
-        for (n = -1, i = 0; n < pp_ld_u16(0x8012E5E8u + (u32)path * 8u + 0 /*PathDesc.count*/); i++, n++)
-            {
-                if (i == pp_ld_u16(0x8012E5E8u + (u32)path * 8u + 0 /*PathDesc.count*/))
-                    {
-                        i = 0;
-                    }
-                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(LD(routes, path, points) + (u32)i * 8u + 0 /*PathPoint.x*/) - pp_ld_f32(0x80151CE8u + (u32)gate * 80u + 12 /*Gate.pos*/ + 0 * 4u));
-                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(LD(routes, path, points) + (u32)i * 8u + 4 /*PathPoint.z*/) - LD(checkpoints, gate, pos[2]));
-                dist = pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u);
-                if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 8 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 8 + 1 * 4u) < 0.0f)
-                    {
-                        sign = -1;
-                    }
-                else
-                    {
-                        sign = 1;
-                    }
-                if (dist < best)
-                    {
-                        best = dist;
-                        pp_st_s16(_fp_rom + 18, i);
-                    }
-                if (n >= 0 && dist <= (f32)LD(checkpoints, gate, radius2) && lastDist <= (f32)LD(checkpoints, gate, radius2) && sign != lastSign)
-                    {
-                        break;
-                    }
-                lastDist = dist;
-                lastSign = sign;
-            }
-        if (n == pp_ld_u16(0x8012E5E8u + (u32)path * 8u + 0 /*PathDesc.count*/))
-            {
-                return pp_ld_s16(_fp_rom + 18);
-            }
-        return i;
+
+        if (i == count)
+            i = 0;
+        d[0] = (f32)(s32)points[i].x - gate->pos_0[0];
+        d[1] = (f32)(s32)points[i].z - gate->pos_0[2];
+        dist = d[0] * d[0] + d[1] * d[1];
+        sign = d[0] * dir[0] + d[1] * dir[1] < 0.0f ? -1 : 1;
+        if (dist < best) {
+            best = dist;
+            closest = i;
+        }
+        if (n >= 0 && dist <= (f32)gate->radius2 && last_dist <= (f32)gate->radius2 && sign != last_sign)
+            break;
+        last_dist = dist;
+        last_sign = sign;
     }
+    if (n == count)
+        return closest;
+    return i;
 }
 
 PPRet pp_thunk_gate_route_cross_find(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_gate_route_cross_find((s16)a[0].v.i, (s16)a[1].v.i);
+    {
+        s16 gate = (s16)a[0].v.i, path = (s16)a[1].v.i;
+        s32 count = route_count(path);
+        RoadPointV *pts = nt_get_points_stride(routes[nat_idx(path, 4)].points, count, 8);
+
+        r.i = (u32)(s32)gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], pts, count);
+        free(pts);
+    }
     return r;
 }
 const PPPortInfo pp_info_gate_route_cross_find = { "gate_route_cross_find", 0x800BA2B8u, "ii", 'i', 16, pp_thunk_gate_route_cross_find, 'g' };

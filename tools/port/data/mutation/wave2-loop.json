@@ -1093,25 +1093,31 @@
   "via": "native-diffcheck"
  },
  "track_bounds_compute": {
-  "code_lines": 39,
-  "equivalent": 0,
-  "executed_lines": 39,
-  "killed": 8,
+  "cases": 375,
+  "code_lines": 28,
+  "equivalent": 3,
+  "executed_lines": 28,
+  "killed": 5,
   "log": [
-   "' + ' -> ' - ' line 34: killed",
-   "' >= ' -> ' > ' line 37: killed",
-   "' < ' -> ' <= ' line 44: killed",
-   "' + ' -> ' - ' line 47: killed",
-   "' + ' -> ' - ' line 43: killed",
-   "' < ' -> ' <= ' line 26: killed",
-   "' == ' -> ' != ' line 41: killed",
-   "' + ' -> ' - ' line 46: killed"
+   "' < ' -> ' <= ' line 50: EQUIVALENT (identical object)",
+   "' < ' -> ' <= ' line 36: killed",
+   "' < ' -> ' <= ' line 51: EQUIVALENT (identical object)",
+   "' < ' -> ' <= ' line 52: EQUIVALENT (identical object)",
+   "' >= ' -> ' > ' line 41: SURVIVED",
+   "' < ' -> ' <= ' line 40: SURVIVED",
+   "' < ' -> ' <= ' line 28: SURVIVED",
+   "' != ' -> ' == ' line 45: killed",
+   "' < ' -> ' <= ' line 32: SURVIVED",
+   "' < ' -> ' <= ' line 41: killed",
+   "' + ' -> ' - ' line 41: killed",
+   "' == ' -> ' != ' line 41: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 72,
-  "sites_total": 72,
+  "mutants": 9,
+  "sites_executed": 12,
+  "sites_total": 12,
   "src": "game/track/track_bounds_compute.c",
-  "src_sha": "e1daaa65a3bef8e97545f1dbbe6cc774c5d0f36e0982414be96a5ef2fa2898c6"
+  "src_sha": "236c1db18926fdcbe24f7186f96cf25670edb927b951d7f7c4cbb461c925c2e4",
+  "via": "native-diffcheck"
  },
  "update_game_data": {
   "code_lines": 229,
