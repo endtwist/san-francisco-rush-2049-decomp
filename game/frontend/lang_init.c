@@ -8,6 +8,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_language.h"
 #include "rom_calls.h"
 
 void pp_lang_init(void);
@@ -16,7 +17,7 @@ void pp_lang_init(void)
 {
     if (unk_80118EE4 == 0) {
         unk_80118EE4 = 1;
-        language.current = 0;
+        nat_language_set(0);
         unk_80140A10 = unk_8002E860;
         unk_80140AF0 = res_request((s32)unk_8002E860, 0, 0, 0, 0);
         res_slot_activate(unk_80140AF0);

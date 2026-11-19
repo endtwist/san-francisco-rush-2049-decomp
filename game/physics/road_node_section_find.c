@@ -9,81 +9,81 @@
  * link (and its position) one level deeper. Returns 1 when a section was stored.
  * Nothing is clamped.
  *
+ * Native: the graph is road_graph (branch_count and the RoadBranchTable the word at +4 points at, spec: 1916 branches of 16 bytes), the walk
+ * record arr_80143A88[24], the checkpoints checkpoints[] (node, second_point) and cp_hdr.count; the section result goes through the
+ * caller's pointer. No session reaches the function (the graph code uses its own file-local copy): never called.
+ *
  * ROM: 0x800B9A0C (344 bytes)  road_node_section_find
  * ROM: 0x800B98D8 (308 bytes)  road_node_walk_check
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-static s32 pp_road_node_walk_check(s32 node, s32 depth);
-s32 pp_road_node_section_find(s32 node, s32 pos, u32 out, s32 depth);
+static s32 road_node_walk_check(s32 node, s32 depth);
+s32 road_node_section_find(s32 node, s32 pos, s32 *out, s32 depth);
 
-static
-s32 pp_road_node_walk_check(s32 node, s32 depth)
+/* the fields of branch `node` of the road graph's table (16 bytes each; multi-byte fields big endian as in the table's bytes) */
+static const u8 *branch(s32 node)
 {
-    {
-        s32 i;
-        if (node >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)node * 16u + 0 /*.type*/) != 0)
-            {
-                if ((pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) * 16u + 0 /*.type*/) == 0) || (pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) * 16u + 0 /*.type*/) == 0))
-                    {
-                        return 0;
-                    }
-            }
-        pp_st_s32(0x80143A88u + (u32)depth * 4u, node);
-        for (i = 0; i < depth; i++)
-            {
-                if (node == pp_ld_s32(0x80143A88u + (u32)i * 4u))
-                    {
-                        return 0;
-                    }
-            }
-        return 1;
-    }
+    return &road_graph.branches->b[NAT_IDX(node, 1916) * 16];
 }
 
-s32 pp_road_node_section_find(s32 node, s32 pos, u32 out, s32 depth)
+/* road_node_walk_check @ 0x800B98D8 */
+static s32 road_node_walk_check(s32 node, s32 depth)
 {
-    {
-        s32 i;
-        s16 best;
-        if (!pp_road_node_walk_check(node, depth))
-            {
-                return 0;
-            }
-        if (node < 0)
-            {
-                for (i = 1; i < LD(cp_hdr.count); i++)
-                    {
-                        if (pos < LD(checkpoints, i, node))
-                            {
-                                break;
-                            }
-                    }
-                pp_st_s32(out, i - 1);
-                return 1;
-            }
-        best = -1;
-        for (i = 0; i < LD(cp_hdr.count); i++)
-            {
-                if (LD(checkpoints, i, second_point, node) >= 0 && (best < 0 || best < LD(checkpoints, i, second_point, node)) && pos >= LD(checkpoints, i, second_point, node))
-                    {
-                        pp_st_s32(out, i);
-                        best = LD(checkpoints, i, second_point, node);
-                    }
-            }
-        if (best >= 0)
-            {
-                return 1;
-            }
-        return pp_road_node_section_find(pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/), pp_ld_u16(LD(road_graph.branches) + (u32)node * 16u + 2 /*.nextPos*/), out, depth + 1);
+    s32 i;
+
+    if (node >= 0 && branch(node)[0] != 0) {
+        s32 next = (s8)branch(node)[1];
+        s32 prev = (s8)branch(node)[4];
+
+        if ((next >= 0 && branch(next)[0] == 0) || (prev >= 0 && branch(prev)[0] == 0))
+            return 0;
     }
+    arr_80143A88[NAT_IDX(depth, 24)] = node;
+    for (i = 0; i < depth; i++) {
+        if (node == arr_80143A88[i])
+            return 0;
+    }
+    return 1;
+}
+
+/* road_node_section_find @ 0x800B9A0C */
+s32 road_node_section_find(s32 node, s32 pos, s32 *out, s32 depth)
+{
+    s32 i;
+    s16 best;
+
+    if (!road_node_walk_check(node, depth))
+        return 0;
+    if (node < 0) {
+        for (i = 1; i < cp_hdr.count; i++) {
+            if (pos < checkpoints[NAT_IDX(i, 10)].node)
+                break;
+        }
+        *out = i - 1;
+        return 1;
+    }
+    best = -1;
+    for (i = 0; i < cp_hdr.count; i++) {
+        s16 start = checkpoints[NAT_IDX(i, 10)].second_point;
+
+        if (start >= 0 && (best < 0 || best < start) && pos >= start) {
+            *out = i;
+            best = start;
+        }
+    }
+    if (best >= 0)
+        return 1;
+    return road_node_section_find((s8)branch(node)[1], (u16)((branch(node)[2] << 8) | branch(node)[3]), out, depth + 1);
 }
 
 PPRet pp_thunk_road_node_section_find(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_road_node_section_find((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i, (s32)a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)road_node_section_find((s32)a[0].v.i, (s32)a[1].v.i, (s32 *)nat_ptr(a[2].v.i), (s32)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_road_node_section_find = { "road_node_section_find", 0x800B9A0Cu, "iiii", 'i', 32, pp_thunk_road_node_section_find, 'g' };

@@ -9,68 +9,77 @@
  * are written: G_SETTIMG of the table, tile sync, G_SETTILE at TMEM address
  * 256 + first, load sync, G_LOADTLUT of last - first + 1 entries, pipe sync.
  *
+ * Native: the display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette table's address word stays a u32
+ * (it is a display-list address word); the remembered table is track_render_8017A4B0.last_palette_table and the forced-reload word
+ * unk_80161430. No session loads a palette this way: never called.
+ *
  * ROM: 0x80099B30 (204 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_gfx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_tex_tlut_load(u32 gfxp, u32 tex);
+void tex_tlut_load(GfxCmd **gfxp, const Texture36 *tex);
 
-void pp_tex_tlut_load(u32 gfxp, u32 tex)
+/* tex_tlut_load @ 0x80099B30 */
+void tex_tlut_load(GfxCmd **gfxp, const Texture36 *tex)
 {
-    {
-        u32 gfx = pp_ld_u32(gfxp);
-        if (LD(g_track_render.last_palette_table) != pp_ld_s32(tex + 20 /*.table*/) || pp_ld_u32(0x80161430u) != 0)
-            {
-                ST(g_track_render.last_palette_table, pp_ld_s32(tex + 20 /*.table*/));
-                {
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, (u32)pp_ld_s32(tex + 20 /*.table*/));
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (232 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | (((u32)(256 + pp_ld_u8(tex + 16 /*.first*/)) & ((1 << 9) - 1)) << 0));
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((0 & (u32)((1 << 2) - 1)) << 18) | ((0 & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((0 & (u32)((1 << 2) - 1)) << 8) | ((0 & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (240 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(pp_ld_u8(tex + 17 /*.last*/) - pp_ld_u8(tex + 16 /*.first*/) + 1 - 1) & ((1 << 10) - 1)) << 14));
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                    }
-                    ;
-                }
-                ;
-                pp_st_u32(gfxp, gfx);
-            }
+    GfxCmd *gfx = *gfxp;
+
+    if ((u32)track_render_8017A4B0.last_palette_table != tex->table || unk_80161430 != NULL) {
+        track_render_8017A4B0.last_palette_table = (s32)tex->table;
+        /* G_SETTIMG: the palette table */
+        gfx->w0 = (253u << 24) | (0u << 21) | (2u << 19) | ((1 - 1) & 4095u);
+        gfx->w1 = tex->table;
+        gfx++;
+        /* G_RDPTILESYNC */
+        gfx->w0 = 232u << 24;
+        gfx->w1 = 0;
+        gfx++;
+        /* G_SETTILE at the palette's TMEM address 256 + first */
+        gfx->w0 = (245u << 24) | (0u << 21) | (0u << 19) | (0u << 9) | ((u32)(256 + tex->first) & 511u);
+        gfx->w1 = (7u << 24);
+        gfx++;
+        /* G_RDPLOADSYNC */
+        gfx->w0 = 230u << 24;
+        gfx->w1 = 0;
+        gfx++;
+        /* G_LOADTLUT of last - first + 1 entries */
+        gfx->w0 = 240u << 24;
+        gfx->w1 = (7u << 24) | (((u32)(tex->last - tex->first + 1 - 1) & 1023u) << 14);
+        gfx++;
+        /* G_RDPPIPESYNC */
+        gfx->w0 = 231u << 24;
+        gfx->w1 = 0;
+        gfx++;
+        *gfxp = gfx;
     }
+}
+
+/* a word of the image: RDRAM through the state, the caller's emulated frame through its cell */
+static u32 peek_word(u32 n64)
+{
+    return n64 >= 0x80800000u ? *nat_cell(n64) : nat_peek_u32(n64);
 }
 
 PPRet pp_thunk_tex_tlut_load(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_tex_tlut_load(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    /* the display-list write pointer is a word of the image (the renderer's, or the caller's frame): the six commands the function appends
+     * are made in a scratch buffer and written to the image at that pointer, and the pointer is advanced by what was written */
+    GfxCmd buf[6];
+    GfxCmd *write = buf;
+    u32 gfx_addr = peek_word(a[0].v.i);
+    u32 k;
+
+    tex_tlut_load(&write, (const Texture36 *)nat_obj_at(NAT_SID_Texture36, a[1].v.i));
+    for (k = 0; k < (u32)(write - buf); k++) {
+        nat_poke_u32(gfx_addr + 8 * k, buf[k].w0);
+        nat_poke_u32(gfx_addr + 8 * k + 4, buf[k].w1);
+    }
+    if (write != buf)
+        nat_poke_u32(a[0].v.i, gfx_addr + 8 * (u32)(write - buf));
     return r;
 }
 const PPPortInfo pp_info_tex_tlut_load = { "tex_tlut_load", 0x80099B30u, "ii", 'v', 32, pp_thunk_tex_tlut_load, 'g' };

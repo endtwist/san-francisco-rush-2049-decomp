@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_language.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
@@ -117,14 +118,14 @@ void pp_options_menu_input(void)
         if (row == 0) {
             s32 x;
 
-            language.current = (s16)(language.current + dir);
-            x = language.current;
+            nat_language_set((s16)(nat_language_get() + dir));
+            x = nat_language_get();
             if (x < 0) {
-                language.current = 5;
-                x = language.current;
+                nat_language_set(5);
+                x = nat_language_get();
             } else if (x >= 6) {
-                language.current = 0;
-                x = language.current;
+                nat_language_set(0);
+                x = nat_language_get();
             }
             options.language = (s8)x;
             unk_80146119 = 1;

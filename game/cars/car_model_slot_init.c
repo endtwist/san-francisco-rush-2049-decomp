@@ -11,55 +11,54 @@
  * when it reports 512 or more, allocates a new 512-byte block from the
  * heap.
  *
+ * Native: the slots are car_model_slots[] (CarModelSlot, spec: flag, active, marker, value, data a CarModelBuf pointer; the table
+ * starts at index -3, the sessions call with -3 .. 28, from 0x8013FE98), the car kinds slots[] (SlotStatus:
+ * model, car_type, tune_3_, variant_4_); the free-memory query and the allocation are ports reached through the registry, the allocation's
+ * address becomes the slot's pointer.
+ *
  * ROM: 0x800BB02C (276 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#undef car_model_slot_init   /* rom_calls.h names the callers' macro; this file defines the function */
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_car_model_slot_init(s32 index, s32 kind, u32 data);
+void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 
-void pp_car_model_slot_init(s32 index, s32 kind, u32 data)
+/* car_model_slot_init @ 0x800BB02C */
+void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
 {
-    {
-        s32 i;
-        ST(arr_8013FEE0, index, flag, 0);
-        ST(arr_8013FEE0, index, active, 0);
-        ST(arr_8013FEE0, index, marker, 255);
-        ST(arr_8013FEE0, index, value, 32768);
-        if (data != 0)
-            {
-                ST(arr_8013FEE0, index, data, data);
+    CarModelSlot *slot = &car_model_slots[NAT_IDX(index + 3, 32)];   /* the table starts at index -3 */
+    s32 i;
+
+    slot->flag = 0;
+    slot->active = 0;
+    slot->marker = 255;
+    slot->value = 32768;
+    if (data != NULL) {
+        slot->data = data;
+    } else if (heap_free_bytes(0) < 512) {
+        for (i = 0; i < index; i++) {
+            if (kind == slots[i].model) {
+                slot->data = car_model_slots[NAT_IDX(i + 3, 32)].data;
+                slots[index].car_type = slots[i].car_type;
+                slots[index].tune_3_ = slots[i].tune_3_;
+                slots[index].variant_4_ = slots[i].variant_4_;
+                break;
             }
-        else
-            if (heap_free_bytes(0) < 512)
-                {
-                    for (i = 0; i < index; i++)
-                        {
-                            if (kind == LD(slots, i, model))
-                                {
-                                    ST(arr_8013FEE0, index, data, LD(arr_8013FEE0, i, data));
-                                    ST(slots, index, type, LD(slots, i, type));
-                                    ST(slots, index, tune, LD(slots, i, tune));
-                                    ST(slots, index, variant, LD(slots, i, variant));
-                                    break;
-                                }
-                        }
-                    if (i == index)
-                        {
-                        }
-                }
-            else
-                {
-                    pp_st_u32(0x8013FEE0u + (u32)index * 24u + 20 /*Slot24.data*/, heap_alloc(0, 512));
-                }
+        }
+    } else {
+        /* the buffer comes from the game heap (a port reached through the registry); its address is the pointer */
+        slot->data = (CarModelBuf *)nat_map_host((u32)heap_alloc(0, 512));
     }
 }
 
 PPRet pp_thunk_car_model_slot_init(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_model_slot_init((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    car_model_slot_init((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i ? (CarModelBuf *)nat_map_host(a[2].v.i) : NULL);
     return r;
 }
 const PPPortInfo pp_info_car_model_slot_init = { "car_model_slot_init", 0x800BB02Cu, "iii", 'v', 32, pp_thunk_car_model_slot_init, 'g' };

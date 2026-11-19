@@ -6,28 +6,30 @@
  * = 540 / params[+0x50] * a constant at 0x80124134, and car+0x3C8 = params[+0x54]
  * * params[+0x50] / (mass car+0x5BC * params[+0x90] / wheelbase car+0x5C8).
  *
+ * Native: the car is a Car, its parameter record Car.tires (CarSpec unk_50, unk_54, tire_positions[2]); the two results are steergain (+0x3C4) and
+ * unk_3C8 (+0x3C8, a member the spec adds to Car).
+ *
  * ROM: 0x800D0894 (80 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_steer_constants(u32 arg0);
+void steer_constants(Car *m);
 
 /* steer_constants @ 0x800D0894 */
-void pp_steer_constants(u32 arg0)
+void steer_constants(Car *m)
 {
-    {
-        u32 temp_v0;
-        temp_v0 = pp_ld_u32(arg0 + 0 * 1u);
-        pp_st_f32(arg0 + 964 * 1u, (5.4e2f / pp_ld_f32(temp_v0 + 80 * 1u)) * LD(k_steer.gain_scale));
-        pp_st_f32(arg0 + 968 * 1u, (pp_ld_f32(temp_v0 + 84 * 1u) * pp_ld_f32(temp_v0 + 80 * 1u)) / (pp_ld_f32(arg0 + 1468 * 1u) * (pp_ld_f32(temp_v0 + 144 * 1u) / pp_ld_f32(arg0 + 1480 * 1u))));
-    }
+    const CarSpec *spec = m->tires;
+
+    m->steergain = (5.4e2f / spec->unk_50) * k_steer.gain_scale;
+    m->unk_3C8 = (spec->unk_54 * spec->unk_50) / (m->mass * (spec->tire_positions[2] / m->wheelbase_5C8));
 }
 
 PPRet pp_thunk_steer_constants(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_steer_constants(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    steer_constants((Car *)nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_steer_constants = { "steer_constants", 0x800D0894u, "i", 'v', 32, pp_thunk_steer_constants, 'g' };

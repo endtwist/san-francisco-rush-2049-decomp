@@ -8,15 +8,16 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_language.h"
 #include "rom_calls.h"
 
 void pp_lang_update(void);
 
 void pp_lang_update(void)
 {
-    if (language.current != unk_80140A10) {
-        lang_res_swap((s32)unk_80140A10, (s32)language.current);
-        unk_80140A10 = (u8)language.current;
+    if (nat_language_get() != unk_80140A10) {
+        lang_res_swap((s32)unk_80140A10, (s32)nat_language_get());
+        unk_80140A10 = (u8)nat_language_get();
         lang_text_parse();
     }
 }

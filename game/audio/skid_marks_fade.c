@@ -24,8 +24,8 @@ void pp_skid_marks_fade(void);
  * and goes back to the pool. */
 void pp_skid_marks_fade(void)
 {
-    SkidMark *p;
-    SkidMark *next;
+    EffectObj *p;
+    EffectObj *next;
     s32 count = 0;
     u32 amount;
     f32 rate;

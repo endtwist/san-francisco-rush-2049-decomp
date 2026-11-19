@@ -226,3 +226,5 @@ synth_mcmd_vibrato	' < ' -> ' <= ' line 48	centRange == 0: `(u8)-centRange` and 
 synth_portamento_apply	' < ' -> ' <= ' line 31	previous == target makes the step 0 (target - current is 0), so current == target and the second compare is false in both versions; the boundary of the second compare (landing exactly) is killed
 synth_portamento_apply	' > ' -> ' >= ' line 31	previous == target makes the step 0, so current == target and the second compare is false in both versions; the boundary of the second compare (landing exactly) is killed
 synth_mcmd_random_note	' > ' -> ' >= ' line 32	low == high: the swap of two equal bytes changes nothing
+view1_suscomp_offset	' < ' -> ' <= ' line 22	r1-B5: the guard is `rest < t` and the result is `t - rest`; at t == rest the mutant returns t - rest = 0.0f, the value the else path returns: identical behaviour
+whatslips	' < ' -> ' <= ' line 37	r1-B5: the guard is `engangvel < K` and the body stores K; at engangvel == K the mutant stores K into a word that already holds K: identical behaviour

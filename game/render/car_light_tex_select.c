@@ -25,7 +25,7 @@ void car_light_tex_select(const CarSlot *slot, s16 flag)
     s32 car = slot->index;
     u32 car_flags = NAT_AT(game_car, car).flags_E8;
     int lit = (car_flags & 4096) != 0 && (car_flags & 16) == 0;
-    LightObject *light = NAT_AT(arr_8013FEE0, car).data;
+    CarModelBuf *light = NAT_AT(car_model_slots, car + 3).data;
     int night = track_index == 3 || track_index == 5;
     const u16 *table = tables[(flag == 0 || !lit ? 0 : 1) + (night ? 1 : 0)];
     /* the ROM does not test for a car whose light entry has no object: it stores through address 0 + 320, which is low memory (unk_80000140) */
@@ -40,12 +40,12 @@ PPRet pp_thunk_car_light_tex_select(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     const CarSlot *slot = car_slot_at(a[0].v.i);
-    arr_8013FEE0_t *entry = &NAT_AT(arr_8013FEE0, slot->index);
+    CarModelSlot *entry = &NAT_AT(car_model_slots, slot->index + 3);
 
     /* the light object is a heap object the state import has not made (a pointer member of a global block does not get
      * one): make it, as the allocator that built it would have */
     if (entry->data != NULL && nat_obj_n64(entry->data) == 0)
-        entry->data = (LightObject *)nat_obj_at(NAT_SID_LightObject, nat_map_n64(entry->data));
+        entry->data = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, nat_map_n64(entry->data));
     car_light_tex_select(slot, (s16)a[1].v.i);
     return r;
 }
