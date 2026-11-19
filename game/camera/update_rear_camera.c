@@ -61,6 +61,7 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
             w[1] = u[1];
             w[2] = u[2];
         } else {
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(80, 0), u, 3);
             NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(80, 0), NAT_FRAME_ADDR(80, 24), nat_map_n64(car->matrix)),
                      (vec3_mul_mat3)(u, w, car->matrix),
                      nat_local_f32v(NAT_FRAME_ADDR(80, 24), w, 3));
@@ -72,6 +73,7 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
             u[0] = car->V_A4[2];
             u[1] = car->V_A4[1];
             u[2] = 0.0f;
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(80, 0), u, 3);
             NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(80, 0), NAT_FRAME_ADDR(80, 12), nat_map_n64(car->matrix)),
                      (vec3_mul_mat3)(u, v, car->matrix),
                      nat_local_f32v(NAT_FRAME_ADDR(80, 12), v, 3));
@@ -83,10 +85,12 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
             v[2] = car->dir_14[2];
             if (ab < (f32)0)
                 v[1] = -v[1];
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(80, 12), v, 3);
             NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(80, 12), NAT_FRAME_ADDR(80, 0), nat_map_n64(car->matrix)),
                      (mat3_mul_vec3)(v, u, car->matrix),
                      nat_local_f32v(NAT_FRAME_ADDR(80, 0), u, 3));
             u[2] = fabsf(u[2]);
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(80, 0), u, 3);
             NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(80, 0), NAT_FRAME_ADDR(80, 12), nat_map_n64(car->matrix)),
                      (vec3_mul_mat3)(u, v, car->matrix),
                      nat_local_f32v(NAT_FRAME_ADDR(80, 12), v, 3));
@@ -108,6 +112,8 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
         B = (b * AB) / ab;
         v[1] = fabsf(B - v[1]);
         if (magvel < 1.0e2f) {
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(80, 24), w, 3);
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(80, 12), v, 3);
             NAT_CALL(interpolate(NAT_FRAME_ADDR(80, 24), NAT_FRAME_ADDR(80, 12), 3, (f32)1, 1.0e2f, magvel, NAT_FRAME_ADDR(80, 12)),
                      (interpolate)(w, v, 3, (f32)1, 1.0e2f, magvel, v),
                      nat_local_f32v(NAT_FRAME_ADDR(80, 12), v, 3));

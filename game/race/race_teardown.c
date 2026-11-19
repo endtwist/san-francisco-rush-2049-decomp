@@ -4,59 +4,70 @@
  * Stops the sounds, runs the records screen, resets the car sounds, frees the
  * sound listeners and entities, and requests the next game state.
  *
+ * Native: the state is the model's roots (num_cars, cars[].slot_7C6, players_hud_blit, freelist, no_hud, nplayers, gstate_next); the sound
+ * command node is a SndCmdSlot (as results_menu_input posts it); every callee goes through the registry with its integer operands (the
+ * overlay entry fe_after_title_screen at 0x8038F454 has no unit). No session calls the function: its evidence is targeted cases.
+ *
  * ROM: 0x800D5A04 (428 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
+#undef race_teardown   /* rom_calls.h names the callers' macro; this file defines the function */
 
-void pp_race_teardown(void);
+void race_teardown(void);
 
-void pp_race_teardown(void)
+/* the sound command of the end of a race: kind 7 (as post_sound_command of results_menu_input) */
+static void post_sound_command(u8 kind)
 {
-    {
-        s16 i;
-        u32 node;
-        u32 message;
-        race_countdown_numbers_draw(0);
-        race_hud_release();
-        if (pp_ld_u32(0x801541A4u))
-            {
-                RemoveBlit(pp_ld_u32(0x801541A4u));
-                pp_st_u32(0x801541A4u, 0);
-            }
-        for (i = 0; i < LD(g_num_cars); i++)
-            car_sound_reset(LD(cars, i, slot));
-        players_frame_update();
-        snd_listeners_free();
-        while ((node = LD(freelist)) != 0)
-            effect_node_free(node, 1);
-        poly_pool_reset();
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        message = snd_cmd_alloc();
-        pp_st_u8(message + 2 /*MessageNode.operation*/, 7);
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, message, 0);
-        if (LD(g_no_hud))
-            ST(g_gstate_next, 262144);
-        else
-            {
-                ghost_race_setup();
-                track_data_release((s32)LD(g_track_index));
-                ST(g_nplayers, 1);
-                split_views_setup_2p_narrow(1);
-                ST(g_gstate_next, 4);
-                playgame_state_change();
-                pp_call_v(0x8038F454u, "", "fe_after_title_screen", 0);
-            }
-        controller_and_player_input_clear();
+    SndCmdSlot *msg;
+
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    msg->kind = kind;
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
+}
+
+/* race_teardown @ 0x800D5A04 */
+void race_teardown(void)
+{
+    s16 i;
+
+    race_countdown_numbers_draw(0);
+    race_hud_release();
+    if (players_hud_blit != 0) {
+        RemoveBlit(players_hud_blit);
+        players_hud_blit = 0;
     }
+    for (i = 0; i < num_cars; i++)
+        car_sound_reset(cars[NAT_IDX(i, 9)].slot_7C6);
+    players_frame_update();
+    snd_listeners_free();
+    while (freelist != NULL)
+        effect_node_free(nat_map_n64(freelist), 1);
+    poly_pool_reset();
+    post_sound_command(7);
+    if (no_hud) {
+        gstate_next = 262144;
+    } else {
+        ghost_race_setup();
+        track_data_release((s32)track_index);
+        nplayers = 1;
+        split_views_setup_2p_narrow(1);
+        gstate_next = 4;
+        playgame_state_change();
+        pp_call_v(0x8038F454u, "", "fe_after_title_screen", 0);
+    }
+    controller_and_player_input_clear();
 }
 
 PPRet pp_thunk_race_teardown(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_teardown();
+    race_teardown();
     return r;
 }
 const PPPortInfo pp_info_race_teardown = { "race_teardown", 0x800D5A04u, "", 'v', 32, pp_thunk_race_teardown, 'g' };

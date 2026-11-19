@@ -43,6 +43,7 @@ void ai_moving_body_slow_factor(const Car *car, f32 *out)
         delta[0] = body->pos[0] - car->reckonRWR[0];
         delta[1] = body->pos[1] - car->reckonRWR[1];
         delta[2] = body->pos[2] - car->reckonRWR[2];
+        NAT_STAGE_F32V(NAT_FRAME_ADDR(24, 0), delta, 3);
         NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(24, 0), NAT_FRAME_ADDR(24, 12), nat_map_n64(&car->reckon_UV_00)),
                  (mat3_mul_vec3)(delta, local, &car->reckon_UV_00),
                  nat_local_f32v(NAT_FRAME_ADDR(24, 12), local, 3));

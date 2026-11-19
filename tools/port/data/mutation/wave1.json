@@ -1669,25 +1669,25 @@
   "src_sha": "744aecb4a81cf1b77251ebba61a463e1a9cf6331b24d10d6a3ac5db4800cc773"
  },
  "car_reckon_snapshot": {
-  "code_lines": 32,
-  "equivalent": 0,
-  "executed_lines": 32,
-  "killed": 8,
+  "cases": 1777,
+  "code_lines": 19,
+  "equivalent": 1,
+  "executed_lines": 19,
+  "killed": 5,
   "log": [
-   "' + ' -> ' - ' line 35: killed",
-   "' + ' -> ' - ' line 34: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' < ' -> ' <= ' line 20: killed",
-   "' + ' -> ' - ' line 16: killed",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 39: killed"
+   "' * ' -> ' + ' line 37: killed",
+   "' < ' -> ' <= ' line 42: EQUIVALENT (identical object)",
+   "' + ' -> ' - ' line 37: killed",
+   "' * ' -> ' + ' line 37: killed",
+   "' * ' -> ' + ' line 37: killed",
+   "' * ' -> ' + ' line 37: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 146,
-  "sites_total": 146,
+  "mutants": 5,
+  "sites_executed": 6,
+  "sites_total": 6,
   "src": "game/physics/car_reckon_snapshot.c",
-  "src_sha": "f9b5b66a7e9a675665d7237c3409a38f65b8c0a23a0bfef6750eace568c93d98"
+  "src_sha": "0177fe269a953e771cfc443b09190791fbb5c92f44c131c6058c037406b2ddfd",
+  "via": "native-diffcheck"
  },
  "car_respawn_start": {
   "code_lines": 31,
@@ -3195,25 +3195,31 @@
   "src_sha": "1a3a95dd28e5dd527791f3f11cafc57bb0b6031c3b0330c912587bb35614d6dd"
  },
  "game_reckon_all": {
-  "code_lines": 27,
-  "equivalent": 4,
-  "executed_lines": 27,
-  "killed": 4,
+  "cases": 797,
+  "code_lines": 24,
+  "equivalent": 0,
+  "executed_lines": 24,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 26: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 36: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 29: killed",
-   "' < ' -> ' <= ' line 20: killed",
-   "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 22: killed"
+   "' * ' -> ' + ' line 52: SURVIVED",
+   "' + ' -> ' - ' line 48: killed",
+   "' - ' -> ' + ' line 43: killed",
+   "' < ' -> ' <= ' line 40: killed",
+   "' < ' -> ' <= ' line 37: killed",
+   "' * ' -> ' + ' line 54: SURVIVED",
+   "' * ' -> ' + ' line 53: SURVIVED",
+   "' * ' -> ' + ' line 45: killed",
+   "' + ' -> ' - ' line 47: killed",
+   "' + ' -> ' - ' line 49: killed",
+   "' * ' -> ' + ' line 46: killed",
+   "' * ' -> ' + ' line 44: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 118,
-  "sites_total": 118,
+  "mutants": 12,
+  "sites_executed": 13,
+  "sites_total": 13,
   "src": "game/physics/game_reckon_all.c",
-  "src_sha": "031020a6cb21a7655a403addcdfc5ee1e62d9b4062051dd4ad71c8c160718e88"
+  "src_sha": "23a9a878c650502b1f30bddf9e2e8ee904fd17ef17e7d3bf4493c22de753e705",
+  "via": "native-diffcheck"
  },
  "gate_road_cross_find": {
   "code_lines": 52,
@@ -4009,25 +4015,31 @@
   "via": "native-diffcheck"
  },
  "init_road": {
-  "code_lines": 67,
+  "cases": 322,
+  "code_lines": 60,
   "equivalent": 0,
-  "executed_lines": 67,
-  "killed": 8,
+  "executed_lines": 58,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 65: killed",
-   "' < ' -> ' <= ' line 50: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 33: killed",
-   "' + ' -> ' - ' line 75: killed",
-   "' + ' -> ' - ' line 67: killed"
+   "' < ' -> ' <= ' line 88: killed",
+   "' * ' -> ' + ' line 105: killed",
+   "' + ' -> ' - ' line 76: killed",
+   "' * ' -> ' + ' line 110: killed",
+   "' * ' -> ' + ' line 112: killed",
+   "' + ' -> ' - ' line 77: killed",
+   "' * ' -> ' + ' line 106: SURVIVED",
+   "' * ' -> ' + ' line 95: SURVIVED",
+   "' * ' -> ' + ' line 108: killed",
+   "' + ' -> ' - ' line 78: killed",
+   "' * ' -> ' + ' line 111: killed",
+   "' * ' -> ' + ' line 107: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 338,
-  "sites_total": 338,
+  "mutants": 12,
+  "sites_executed": 52,
+  "sites_total": 52,
   "src": "game/physics/init_road.c",
-  "src_sha": "47e4918cc38b1dec238fde744fa7641620a61b4a2aa781b3f91aa209212e9118"
+  "src_sha": "8d7f9b2f13cca056505f38c984fce1c7924bfde421e105180c27b7a089b1089f",
+  "via": "native-diffcheck"
  },
  "init_state_begin": {
   "code_lines": 185,

@@ -17,7 +17,7 @@ u16 car_model_texture_get(s16 car, u8 part);
 u16 car_model_texture_get(s16 car, u8 part)
 {
     if (part == 13)
-        return unk_801428FA;
+        return texframes[157].tex_id_0;
     return NAT_AT(texframes, car * 3).tex_id_0;
 }
 

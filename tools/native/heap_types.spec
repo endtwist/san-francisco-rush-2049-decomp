@@ -573,7 +573,7 @@ array rgb_four 0x80138664 u8 4
 struct TexDefRef 4
   def 0 ptr
 root texdef_ref 0x80143F68 TexDefRef 24
-count texframes 157
+count texframes 386
 count arr_80161368 10
 #   the AI road graph (gate_node_cross_find): road_graph.branches (0x801407FC) points at 16-byte branch records (type +0, point count +10,
 #   points +12), each with 6-byte points (x +0, z +4)
@@ -727,6 +727,8 @@ struct CarSpec 180
   tire_info_1      0x64 ptr TireDesc
   tire_info_2      0x68 ptr TireDesc
   tire_info_3      0x6C ptr TireDesc
+  tire_pos_x       0x70 f32[4:12]
+  tire_pos_y       0x74 f32[4:12]
   tire_positions   0x78 f32[4:12]
   enginvmi         0xA0 f32
   unk_A4           0xA4 f32
@@ -1312,3 +1314,49 @@ struct FogRegionList 384
 struct FogRegionTab 60
   list 0 ptr[15] FogRegionList
 root fog_region_tab 0x8011E76C FogRegionTab 1
+# ---- lane r2-B4: attract_state_run (physics/attract_state_run.c): attract_blit is the handle of the attract element (a Blit)
+global attract_blit 0x80114150 ptr
+ptrglobal attract_blit Blit
+# ---- lane r2-B4: init_road (physics/init_road.c): the Car words the access trace did not show (the callees read them): the last body corner
+#   positions (+676, four 3-vectors), the start position (+1748) and the start orientation (+1760)
+field Car 676 f32 lastBODYRWR_0
+field Car 680 f32 lastBODYRWR_1
+field Car 684 f32 lastBODYRWR_2
+field Car 688 f32 lastBODYRWR_3
+field Car 692 f32 lastBODYRWR_4
+field Car 696 f32 lastBODYRWR_5
+field Car 700 f32 lastBODYRWR_6
+field Car 704 f32 lastBODYRWR_7
+field Car 708 f32 lastBODYRWR_8
+field Car 712 f32 lastBODYRWR_9
+field Car 716 f32 lastBODYRWR_10
+field Car 720 f32 lastBODYRWR_11
+field Car 1748 f32 initpos_0
+field Car 1752 f32 initpos_1
+field Car 1756 f32 initpos_2
+field Car 1760 f32 inituv_0
+field Car 1764 f32 inituv_1
+field Car 1768 f32 inituv_2
+field Car 1772 f32 inituv_3
+field Car 1776 f32 inituv_4
+field Car 1780 f32 inituv_5
+field Car 1784 f32 inituv_6
+field Car 1788 f32 inituv_7
+field Car 1792 f32 inituv_8
+#   the tire corner vectors of a CarSpec are 3-vectors at +0x70 + 12 * i (tire_pos_x, tire_pos_y, tire_positions = z) and the other three road boost halfwords
+field Car 1574 s16 roadboost_1
+field Car 1576 s16 roadboost_2
+field Car 1578 s16 roadboost_3
+# ---- lane r2-B4: movcoll_rotate (physics/movcoll_rotate.c): the vertex table g_verts holds 8-byte records (position: three s16 in 1/32 units
+#   without the fraction, frac: the three 5-bit fractions packed in a u16)
+struct CollVert 8
+  pos 0 s16[3]
+  frac 6 u16
+ptrglobal g_verts CollVert
+# ---- lane r2-B4: venue_ids_init_and_spawn (physics/venue_ids_init_and_spawn.c)
+#   the two cheat bytes g_cheats.cone_mines / car_mines (0x8014FECC / 0x8014FECD: the state map has no field there); the run of string
+#   handles the venue id tables read, 0x8011AF90 .. 0x8011B370 (248 words: four tables of 59, 8, 12 and 150 names); the venue ids at
+#   0x801427C0 are 386 halfwords (texframes: the first 157 are the car model ids, the rest the venue ones)
+global cone_mines 0x8014FECC s8
+global car_mines 0x8014FECD s8
+count arr_8011AF90 248

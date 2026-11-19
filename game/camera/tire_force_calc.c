@@ -98,6 +98,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     }
     vec[2] = traction;
     vec[0] = sideforce;
+    NAT_STAGE_F32V(NAT_FRAME_ADDR(24, 8), vec, 3);
     NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(24, 8), nat_map_n64(forcevec), nat_map_n64(tireuvs)), (vec3_mul_mat3)(vec, forcevec, tireuvs));
     *tire_result(m, tire_index, 0) = sideforce;
     *tire_result(m, tire_index, 1) = traction;

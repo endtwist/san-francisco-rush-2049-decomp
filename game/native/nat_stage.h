@@ -40,6 +40,22 @@ static inline f32 nat_local_f32(u32 n64)
     return f;
 }
 
+/* the opposite direction: a local the original kept in its frame, written into the frame words before a replayed call, so that the words the
+ * callee leaves as they were (the recorded effect lists only words it changed) hold the value the original's frame held at that point */
+static inline void nat_stage_f32v(u32 n64, const f32 *src, int n)
+{
+    for (int i = 0; i < n; i++) {
+        u32 w;
+
+        memcpy(&w, &src[i], 4);
+        *nat_cell(n64 + 4u * (u32)i) = w;
+    }
+}
+
+/* stage a local that is an input of the replayed call that follows (n floats at frame word addr): the harness then checks it against the words
+ * the original's callee read */
+#define NAT_STAGE_F32V(addr, local, n) do { if (NAT_HARNESS()) nat_stage_f32v((addr), (local), (n)); } while (0)
+
 static inline void nat_local_f32v(u32 n64, f32 *dst, int n)
 {
     for (int i = 0; i < n; i++)
