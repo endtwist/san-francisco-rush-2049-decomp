@@ -908,3 +908,10 @@ profile_track_set	save/profile_track_set.c	0x800CDAE0	r3-U1	types.h	PASS	115 cas
 profile_ctrl_config_set	save/profile_ctrl_config_set.c	0x800CCE5C	r3-U1	types.h	PASS	6 cases
 profile_load	save/profile_load.c	0x800CCEFC	r3-U1	types.h	PASS	3 cases
 profile_progress_erase	frontend/profile_progress_erase.c	0x800CD544	r3-U1	types.h	PASS	7 cases
+pak_dirty_mark	save/pak_dirty_mark.c	0x800A1DD4	r3-U1	types.h	PASS	43 cases
+pak_dirty_next	save/pak_dirty_next.c	0x800A1C6C	r3-U1	types.h	PASS	40 cases
+pak_note_flush	save/pak_note_flush.c	0x800A1F18	r3-U1	types.h	PASS	350 cases
+pak_note_flush_locked	save/pak_note_flush_locked.c	0x800A2378	r3-U1	types.h	PASS	83 cases
+pak_note_delete	save/pak_note_delete.c	0x800A2680	r3-U1	types.h	PASS	115 cases
+pak_note_load	save/pak_note_load.c	0x800A2990	r3-U1	types.h	PASS	201 cases
+pak_error_box	frontend/pak_error_box.c	0x800DE20C	r3-U1	types.h	PASS	156 cases

@@ -1033,7 +1033,6 @@ save/pak_ghost_compress.c:69:21:ld:u32:?call:pp_call_i	pak_ghost_compress	save/p
 save/pak_ghost_compress.c:73:9:ld:u32:?call:pp_call_i	pak_ghost_compress	save/pak_ghost_compress.c	73:9	pp_pak_ghost_compress	mech	var_index	var:temp_v0_3	temp_v0_3
 save/profile_option_set.c:261:30:ld:s8:%selector+*[*[0x2C+*[%handle]]]	profile_option_set	save/profile_option_set.c	261:30	pp_profile_option_set	mech	var_index	var:field	field
 save/profile_option_set.c:263:17:st:s8:%selector+*[*[0x2C+*[%handle]]]	profile_option_set	save/profile_option_set.c	263:17	pp_profile_option_set	mech	var_index	var:field	field
-save/pak_note_load.c:47:9:ld:u32:?call:pp_call_i	pak_note_load	save/pak_note_load.c	47:9	pp_pak_note_load	mech	var_index	var:h	h
 hud/hud_finish_panel_anim.c:82:33:ld:u32:?call:	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	82:33	pp_hud_finish_panel_anim	mech	record_ptr	rec:players:handle	LD(players, me, handle)
 hud/hud_finish_panel_anim.c:135:31:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	135:31	pp_hud_finish_panel_anim	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u + pos * 4u
 hud/hud_finish_panel_anim.c:135:67:ld:u16:?call:	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	135:67	pp_hud_finish_panel_anim	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x6E
