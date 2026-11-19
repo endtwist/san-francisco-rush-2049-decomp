@@ -7,60 +7,34 @@
  *
  * ROM: 0x800A47C0 (252 bytes)
  */
+#include <stdlib.h>
+#include <string.h>
 #include "pp_rt.h"
-#include "records.h"
+#include "native/nat.h"
+#include "native/nat_view.h"
 
-u32 pp_memmove(u32 dst, u32 src, u32 n);
+void *pp_memmove(void *dst, const void *src, u32 n);
 
-/* memmove @ 0x800A47C0 */
-u32 pp_memmove(u32 dst, u32 src, u32 n)
+/* memmove @ 0x800A47C0: the game's copy (backwards when the destination overlaps the end of the source, forwards otherwise,
+ * in words when both are aligned) is the C library's overlap-safe copy of n bytes; it returns dst. */
+void *pp_memmove(void *dst, const void *src, u32 n)
 {
-    {
-        u32 d = dst;
-        u32 s = src;
-        if (s < d && d < s + n * 1u)
-            {
-                d += n * 1u;
-                s += n * 1u;
-                if ((d & 3) == 0 && (s & 3) == 0)
-                    {
-                        while (n >= 4)
-                            {
-                                pp_st_u32(d -= 4 * 1u, pp_ld_u32(s - 4 * 1u));
-                                n = n - 4;
-                                s -= 4 * 1u;
-                            }
-                    }
-                while (n--)
-                    {
-                        pp_st_u8(--d, pp_ld_u8(--s));
-                    }
-            }
-        else
-            {
-                if ((d & 3) == 0 && (s & 3) == 0)
-                    {
-                        while (n >= 4)
-                            {
-                                STR(heap_800CA3B4_89056, d, magic, pp_ld_u32(s));
-                                d += 4 * 1u;
-                                s += 4 * 1u;
-                                n = n - 4;
-                            }
-                    }
-                while (n--)
-                    {
-                        pp_st_u8(d++, pp_ld_u8(s++));
-                    }
-            }
-        return dst;
-    }
+    return memmove(dst, src, n);
 }
 
 PPRet pp_thunk_memmove(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_memmove(a[0].v.i, a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    u32 d = a[0].v.i, s = a[1].v.i, n = a[2].v.i;
+    u32 lo = d < s ? d : s, hi = (d > s ? d : s) + n;
+    u8 *buf;
+    if (n == 0) { r.i = d; return r; }
+    buf = (u8 *)malloc(hi - lo);
+    nat_bytes_in(buf, lo, hi - lo);          /* one buffer holds both ranges, so an overlap is the overlap of the original */
+    pp_memmove(buf + (d - lo), buf + (s - lo), n);
+    nat_bytes_out(buf + (d - lo), d, n);      /* only the destination changes */
+    free(buf);
+    r.i = d;
     return r;
 }
 const PPPortInfo pp_info_memmove = { "memmove", 0x800A47C0u, "iii", 'i', 32, pp_thunk_memmove, 'g' };
