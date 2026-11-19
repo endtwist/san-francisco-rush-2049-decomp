@@ -8,6 +8,9 @@
  * after the car clock has advanced by more than 2.25 s in game mode 6 (battle), or 3.5 s otherwise, it moves to state 2,
  * which the car update acts on (respawn). Other states do nothing.
  *
+ * dc-vary: 80152B70=00000000,8014A890=01000000; 80152B70=01000000,8014A110=00000000,80152924=00000000,8014A964=40600000; 80152B70=01000000,8014A110=00000006,80152924=00000000,8014A964=40100000
+ *   (forced variants for car 0: state 0 with the crash byte set and pl_excluded 0; state 1 with the clock exactly 3.5 s, and in battle 2.25 s, after the stamp)
+ *
  * ROM: 0x800D138C (360 bytes)
  */
 #include "pp_rt.h"

@@ -340,6 +340,38 @@ static u32 vary(u32 x, u64 *s)
     default: return lcg(s) % 17;
     }
 }
+/* --vary A=V[,A=V...][;A=V...] (N64 addresses and words, hex): forced variants. Every group makes, for each recorded case whose touched
+ * words include all its addresses, one variant with those entry words set: the boundary a pair of words has to hit exactly (a float
+ * difference equal to its limit, a counter at its edge) that +-1 and random changes never reach. The reference runs the variant, as
+ * for any perturbed case. The converted file lists the groups in `dc-vary:` lines of its header. */
+#define DC_NVARY 64
+static u32 g_vary_a[DC_NVARY], g_vary_v[DC_NVARY]; static int g_vary_g[DC_NVARY]; static int g_nvary, g_nvgroups;
+static void parse_vary(const char *s)
+{
+    while (*s && g_nvary < DC_NVARY) {
+        char *e; u32 a = (u32)strtoul(s, &e, 16);
+        if (*e != '=') break;
+        u32 v = (u32)strtoul(e + 1, &e, 16);
+        g_vary_a[g_nvary] = a; g_vary_v[g_nvary] = v; g_vary_g[g_nvary] = g_nvgroups; g_nvary++;
+        if (*e == ';') { g_nvgroups++; e++; } else if (*e == ',') e++; else break;
+        s = e;
+    }
+    g_nvgroups++;
+}
+static int vary_group(const DCase *c, DCase *v, int grp)
+{
+    int any = 0;
+    *v = *c; v->w = malloc((size_t)c->nw * 12 + 4); memcpy(v->w, c->w, (size_t)c->nw * 12);
+    for (int i = 0; i < g_nvary; i++) {
+        if (g_vary_g[i] != grp) continue;
+        u32 ph = g_vary_a[i] & 0x1FFFFFFFu, hit = 0;
+        for (u32 j = 0; j < c->nw; j++) if (c->w[3 * j] == ph) { v->w[3 * j + 1] = g_vary_v[i]; hit = 1; break; }
+        if (!hit) { free(v->w); return 0; }
+        any = 1;
+    }
+    if (!any) { free(v->w); return 0; }
+    return 1;
+}
 static void add_consts(DCase *c)
 {
     for (int i = 0; i < g_nconst; i++) {
@@ -411,10 +443,11 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
         if (isdup) continue;
         if (maxcases && ran >= maxcases) break;
         ran++;
-        for (int n = 0; n < k; n++) {
+        for (int n = 0; n < k + g_nvgroups; n++) {
             if (ftell(of) > (32L << 20)) break;         /* a function with big touched sets: the first 32 MB of variants */
             DCase v;
-            if (!perturb(c, &v, c->hash * 0x9E3779B97F4A7C15ull + (u64)n * 7919u + 1, n)) continue;
+            if (n >= k) { if (!vary_group(c, &v, n - k)) continue; }
+            else if (!perturb(c, &v, c->hash * 0x9E3779B97F4A7C15ull + (u64)n * 7919u + 1, n)) continue;
             tried++;
             pid_t pid = fork();
             if (pid == 0) {
@@ -452,6 +485,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
+        else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];

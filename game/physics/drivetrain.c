@@ -13,53 +13,46 @@
  * ROM: 0x800E32CC (356 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#undef drivetrain   /* rom_calls.h: the registry call macro of this function */
 
-void pp_drivetrain(u32 m);
+void drivetrain(Car *car);
 
-
-void pp_drivetrain(u32 m)
+void drivetrain(Car *car)
 {
-    {
-        f32 rearload;
-        if (pp_ld_s8(m + 10 /*Model2056.autotrans*/))
-            autoshift(m);
-        engine(m);
-        transmission(m);
-        pp_st_f32(m + 1052 /*Model2056.dwangvel*/, (pp_ld_f32(m + 1072 /*Model2056.tires*/ + 2 * 92u + 72 /*Tire92.angvel*/) + pp_ld_f32(m + 1072 /*Model2056.tires*/ + 3 * 92u + 72 /*Tire92.angvel*/)) * (f32)0.5);
-        whatslips(m);
-        rearload = pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 2 * 12u + 1 * 4u) + pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 3 * 12u + 1 * 4u);
-        if (!pp_ld_s8(m + 1448 /*Model2056.magicdif*/) || rearload < (f32)500)
-            {
-                pp_st_f32(m + 948 /*Model2056.torque*/ + 2 * 4u, pp_ld_f32(m + 948 /*Model2056.torque*/ + 2 * 4u) + pp_ld_f32(m + 1040 /*Model2056.dwtorque*/) * (f32)0.5);
-                pp_st_f32(m + 948 /*Model2056.torque*/ + 3 * 4u, pp_ld_f32(m + 948 /*Model2056.torque*/ + 3 * 4u) + pp_ld_f32(m + 1040 /*Model2056.dwtorque*/) * (f32)0.5);
-            }
-        else
-            if (pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 2 * 12u + 1 * 4u) <= (f32)0)
-                {
-                    pp_st_f32(m + 948 /*Model2056.torque*/ + 2 * 4u, (f32)0);
-                    pp_st_f32(m + 948 /*Model2056.torque*/ + 3 * 4u, pp_ld_f32(m + 948 /*Model2056.torque*/ + 3 * 4u) + pp_ld_f32(m + 1040 /*Model2056.dwtorque*/));
-                }
-            else
-                if (pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 3 * 12u + 1 * 4u) <= (f32)0)
-                    {
-                        pp_st_f32(m + 948 /*Model2056.torque*/ + 3 * 4u, (f32)0);
-                        pp_st_f32(m + 948 /*Model2056.torque*/ + 2 * 4u, pp_ld_f32(m + 948 /*Model2056.torque*/ + 2 * 4u) + pp_ld_f32(m + 1040 /*Model2056.dwtorque*/));
-                    }
-                else
-                    {
-                        pp_st_f32(m + 948 /*Model2056.torque*/ + 2 * 4u, pp_ld_f32(m + 948 /*Model2056.torque*/ + 2 * 4u) + (pp_ld_f32(m + 1040 /*Model2056.dwtorque*/) * pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 2 * 12u + 1 * 4u)) / rearload);
-                        pp_st_f32(m + 948 /*Model2056.torque*/ + 3 * 4u, pp_ld_f32(m + 948 /*Model2056.torque*/ + 3 * 4u) + (pp_ld_f32(m + 1040 /*Model2056.dwtorque*/) * pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 3 * 12u + 1 * 4u)) / rearload);
-                    }
-        pp_st_f32(m + 1072 /*Model2056.tires*/ + 2 * 92u + 20 /*Tire92.invmi*/, pp_ld_f32(m + 1048 /*Model2056.efdwinvmi*/) * (f32)2);
-        pp_st_f32(m + 1072 /*Model2056.tires*/ + 3 * 92u + 20 /*Tire92.invmi*/, pp_ld_f32(m + 1048 /*Model2056.efdwinvmi*/) * (f32)2);
+    f32 rearload;
+    u32 m = nat_map_n64(car);
+
+    if (car->autotrans != 0)
+        autoshift(m);
+    engine(m);
+    transmission(m);
+    car->dwangvel = (car->tire2_angvel + car->tire3_angvel) * 0.5f;
+    whatslips(m);
+    rearload = car->TIREFORCE_2_y_80 + car->TIREFORCE_3_y;
+    if (car->magicdif == 0 || rearload < 500.0f) {
+        car->torque_2 = car->torque_2 + car->dwtorque * 0.5f;
+        car->torque_3 = car->torque_3 + car->dwtorque * 0.5f;
+    } else if (car->TIREFORCE_2_y_80 <= 0.0f) {
+        car->torque_2 = 0.0f;
+        car->torque_3 = car->torque_3 + car->dwtorque;
+    } else if (car->TIREFORCE_3_y <= 0.0f) {
+        car->torque_3 = 0.0f;
+        car->torque_2 = car->torque_2 + car->dwtorque;
+    } else {
+        car->torque_2 = car->torque_2 + (car->dwtorque * car->TIREFORCE_2_y_80) / rearload;
+        car->torque_3 = car->torque_3 + (car->dwtorque * car->TIREFORCE_3_y) / rearload;
     }
+    car->tire2_invmi = car->efdwinvmi * 2.0f;
+    car->tire3_invmi = car->efdwinvmi * 2.0f;
 }
 
 PPRet pp_thunk_drivetrain(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_drivetrain(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    drivetrain((Car *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_drivetrain = { "drivetrain", 0x800E32CCu, "i", 'v', 32, pp_thunk_drivetrain, 'g' };

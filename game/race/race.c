@@ -21,14 +21,12 @@
  * ROM: 0x800D2458 (112 bytes)  race_split_time
  * ROM: 0x800D24C8 (1120 bytes)  race_passed_checkpoint
  * ROM: 0x800F8EC8 (1024 bytes)  race_check_checkpoints
- * ROM: 0x800CF604 (152 bytes)  race_car_tracked
  * ROM: 0x800ECC18 (2644 bytes)  race_distance_update
  * ROM: 0x800B9F60 (172 bytes)  race_road_next
  * ROM: 0x800BA00C (676 bytes)  race_road_length
  * ROM: 0x80098A54 (136 bytes)  race_vec_normalize
  * ROM: none (C helper)  race_vec_mag
  * ROM: 0x800EC270 (136 bytes)  race_record_init
- * ROM: 0x800D4D84 (120 bytes)  race_car_snapshot
  * ROM: part of 0x800E6AF8 (1336 bytes)  race_clock_tick
  */
 #include "race.h"
@@ -467,18 +465,7 @@ f32 race_vec_normalize(f32 v[3])
     return len;
 }
 
-/* ---- 0x800CF604: is the car's distance tracked this tick? ---------------- */
-s32 race_car_tracked(s32 slot)
-{
-    u32 car;
-    s16 s = (s16)slot;
-    if (gc_rs8(race_rec(s) + REC_F358) != 0) return 0;
-    car = race_car(s);
-    if (gc_rs8(car + CAR_F640) != 0) return 0;
-    if (gc_rs16(car + CAR_RESPAWN) != -1) return 0;
-    if (gc_rs8(car + CAR_DONE_B) == 0) return 0;
-    return gc_rs8(car + CAR_F7DF) == 0;
-}
+/* 0x800CF604 race_car_tracked: native, in race_car_tracked.c */
 
 static u32 road_node(s32 i)  { return gc_r32(RACE_ROAD + 4) + (u32)i * 6u; }
 static u32 road_branch(s32 b) { return gc_r32(RACE_ROAD + 0xC) + (u32)b * 16u; }
@@ -756,19 +743,4 @@ void race_clock_tick(void)
     gc_wf32(RACE_G_RACE_CLOCK, (f32)n * gc_rf32(RACE_G_TICK_LEN));
 }
 
-/* ---- 0x800D4D84 race_car_snapshot (120 B) -------------------------------- */
-void race_car_snapshot(s32 car_index, s32 unused)
-{
-    u32 car = race_car(car_index);
-    f32 k = gc_rf32(car + 0x7F4);
-    (void)unused;                               /* a1 spilled, never read */
-    gc_wf32(car + 0x734, gc_rf32(car + 0x214));
-    gc_wf32(car + 0x738, gc_rf32(car + 0x218));
-    gc_wf32(car + 0x73C, gc_rf32(car + 0x21C));
-    gc_wf32(car + 0x740, gc_rf32(car + 0x220) * k);
-    gc_wf32(car + 0x744, gc_rf32(car + 0x224) * k);
-    gc_wf32(car + 0x748, gc_rf32(car + 0x228) * k);
-    gc_wf32(car + 0x74C, gc_rf32(car + 0x22C));
-    gc_wf32(car + 0x750, gc_rf32(car + 0x230));
-    gc_wf32(car + 0x754, gc_rf32(car + 0x234));
-}
+/* 0x800D4D84 race_car_snapshot: native, in race_car_snapshot.c */

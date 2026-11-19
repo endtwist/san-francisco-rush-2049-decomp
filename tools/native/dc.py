@@ -144,8 +144,15 @@ class Index:
         if origin == 'h' and hand_src:    # several hand ports of one address exist: the recorded one is named by its registering file
             reg = os.path.join(self.tree, re.sub(r'^game/', '', hand_src))
             if os.path.basename(reg) in ('boot_adapters.c', 'hand_adapters.c') or not re.search(r'hand_\w+_register', open(reg, errors='replace').read() if os.path.exists(reg) else ''):
-                raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table; the harness has no registry entry for it' % (addr, name, hand_src))
-            files = [reg] + [f for f in files if f != reg and not f.endswith('_adapters.c')]
+                # a built-in table: the harness has a registry entry only where the port has been converted (its own file holds
+                # pp_info_<name> for this address)
+                own = [f for f in files if not f.endswith('_adapters.c') and os.path.exists(f)
+                       and re.search(r'PPPortInfo\s+pp_info_\w+\s*=\s*\{\s*"[^"]*"\s*,\s*0x%08X' % addr, open(f, errors='replace').read(), re.I)]
+                if not own:
+                    raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table; the harness has no registry entry for it' % (addr, name, hand_src))
+                files = own
+            else:
+                files = [reg] + [f for f in files if f != reg and not f.endswith('_adapters.c')]
         if origin == 'h' and m:       # production runs the hand port when both exist (hand > registry): that is the one recorded
             ad = [f for f in files if f.endswith('_adapters.c')]
             if not ad:
@@ -485,12 +492,34 @@ def perturb(a, t, tree):
 
 
 HDR = {}
+_OWN = {}
+
+
+def own_srcs(tree, addr):
+    """the non-adapter sources of the tree that define the registry entry (PPPortInfo pp_info_<name> = {"name", ADDR ...) of `addr`: where a
+    converted function keeps its dc-keep / dc-const / dc-vary lines when the ROM header search names another file for the address"""
+    if tree not in _OWN:
+        m = {}
+        for dp, dn, fn in os.walk(tree):
+            dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
+            for f in fn:
+                if f.endswith('.c') and not f.endswith('_adapters.c'):
+                    p = os.path.join(dp, f)
+                    try:
+                        body = open(p, errors='replace').read()
+                    except OSError:
+                        continue
+                    for mm in re.finditer(r'PPPortInfo\s+pp_info_\w+\s*=\s*\{\s*"[^"]*"\s*,\s*0x([0-9A-Fa-f]{8})', body):
+                        m.setdefault(int(mm.group(1), 16), []).append(p)
+        _OWN[tree] = m
+    return _OWN[tree].get(addr, [])
 
 
 def hdr_flags(srcs):
     """`dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` in the header of a converted file (the ROM constants it compiled in:
-    the variants leave them alone and every case holds them): -> harness flags"""
-    keep, const = [], []
+    the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
+    a pair of words has to hit exactly): -> harness flags"""
+    keep, const, vary = [], [], []
     for sp in srcs:
         try:
             head = open(sp, errors='replace').read(6000)
@@ -500,7 +529,9 @@ def hdr_flags(srcs):
             keep += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-const:\s*([0-9A-Fa-f=, ]+)', head):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
-    return (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else [])
+        for m in re.finditer(r'dc-vary:\s*([0-9A-Fa-f=,; ]+)', head):
+            vary.append(m.group(1).strip().replace(' ', ''))
+    return (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):
@@ -794,7 +825,7 @@ def main():
     if a.src and len(targets) != 1:
         die('--src applies to one function')
     for t in targets:
-        HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + [os.path.abspath(x) for x in a.src])
+        HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src])
     if a.perturb:
         for t in targets:
             perturb(a, t, tree)

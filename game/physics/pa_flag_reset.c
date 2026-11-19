@@ -18,19 +18,21 @@ void car_orientation_renormalize(Car *car);
 
 #define K_RENORM 0x1.001062p+0f   /* 0x80124118, 0x8012411C, 0x80124120: the same word */
 
-static void row_scale(f32 *x, f32 *y, f32 *z)
-{
-    f32 k = vec3_inv_len(nat_map_n64(x)) * K_RENORM;
-    *x = *x * k;
-    *y = *y * k;
-    *z = *z * k;
-}
-
 void car_orientation_renormalize(Car *car)
 {
-    row_scale(&car->UV_00_2EC, &car->UV_01, &car->UV_02_2F4);
-    row_scale(&car->UV_10, &car->UV_11_2FC, &car->UV_12);
-    row_scale(&car->UV_20_304, &car->UV_21, &car->UV_22_30C);
+    f32 *rows[3][3] = {
+        { &car->UV_00_2EC, &car->UV_01, &car->UV_02_2F4 },
+        { &car->UV_10, &car->UV_11_2FC, &car->UV_12 },
+        { &car->UV_20_304, &car->UV_21, &car->UV_22_30C },
+    };
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        f32 k = vec3_inv_len(nat_map_n64(rows[i][0])) * K_RENORM;
+        *rows[i][0] = *rows[i][0] * k;
+        *rows[i][1] = *rows[i][1] * k;
+        *rows[i][2] = *rows[i][2] * k;
+    }
 }
 
 PPRet pp_thunk_car_orientation_renormalize(const PPArg *a)

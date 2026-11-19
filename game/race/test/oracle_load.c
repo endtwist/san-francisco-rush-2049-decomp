@@ -47,19 +47,23 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet);
 void race_load_ghosts(void);
 s32 race_load_cmp_name(u32 a, u32 b);
 s32 race_load_cmp_name4(u32 a, u32 b);
-void race_load_slot_release(s32 i);
+PPRet pp_thunk_res_slot_release(const PPArg *a);      /* game/race/res_slot_release.c (native) */
 extern void (*race_load_spin_hook)(void);
 void race_frame_human_visibility(void);            /* game/race/load_frame.c */
-s32 race_frame_edge_near(u32 e, u32 p, u32 out, f32 tol);
+PPRet pp_thunk_trk_edge_near(const PPArg *a);          /* game/race/trk_edge_near.c (native) */
 
 static u32 run_slots_reset(const u32 *a) { (void)a; race_load_slots_reset(); return 0; }
 static u32 run_venue(const u32 *a) { return (u32)race_load_venue((s32)a[0], (s32)a[1], (s32)a[2]); }
 static u32 run_ghosts(const u32 *a) { (void)a; race_load_ghosts(); return 0; }
 static u32 run_cmp(const u32 *a) { return (u32)race_load_cmp_name(a[0], a[1]); }
 static u32 run_cmp4(const u32 *a) { return (u32)race_load_cmp_name4(a[0], a[1]); }
-static u32 run_release(const u32 *a) { race_load_slot_release((s32)a[0]); return 0; }
+static u32 run_release(const u32 *a) { PPArg x = { 'i', { .i = a[0] } }; pp_thunk_res_slot_release(&x); return 0; }
 static u32 run_visibility(const u32 *a) { (void)a; race_frame_human_visibility(); return 0; }
-static u32 run_edge(const u32 *a) { f32 t; memcpy(&t, &a[3], 4); return (u32)race_frame_edge_near(a[0], a[1], a[2], t); }
+static u32 run_edge(const u32 *a)
+{
+    PPArg x[4] = { { 'i', { .i = a[0] } }, { 'i', { .i = a[1] } }, { 'i', { .i = a[2] } }, { 'f', { .i = a[3] } } };
+    return pp_thunk_trk_edge_near(x).i;
+}
 
 typedef struct {
     const char *name; u32 addr; u32 size; u32 (*run)(const u32 *a);

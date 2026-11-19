@@ -1,4 +1,51 @@
 {
+ "autoshift": {
+  "cases": 4775,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 12,
+  "log": [
+   "' == ' -> ' != ' line 44: killed",
+   "' * ' -> ' + ' line 36: killed",
+   "' + ' -> ' - ' line 34: killed",
+   "' == ' -> ' != ' line 39: killed",
+   "' < ' -> ' <= ' line 48: killed",
+   "' * ' -> ' + ' line 35: killed",
+   "' + ' -> ' - ' line 32: killed",
+   "' > ' -> ' >= ' line 46: killed",
+   "' == ' -> ' != ' line 44: killed",
+   "' + ' -> ' - ' line 36: killed",
+   "' == ' -> ' != ' line 39: killed",
+   "' + ' -> ' - ' line 35: killed"
+  ],
+  "mutants": 12,
+  "sites_executed": 15,
+  "sites_total": 15,
+  "src": "game/physics/pa_pre_sub.c",
+  "src_sha": "5f515335d9bda2ced7d0dca8c23be62d25a8ff722b2bdd765f03b43787ba7f91",
+  "via": "native-diffcheck"
+ },
+ "car_orientation_renormalize": {
+  "cases": 913,
+  "code_lines": 13,
+  "equivalent": 0,
+  "executed_lines": 13,
+  "killed": 5,
+  "log": [
+   "' * ' -> ' + ' line 32: killed",
+   "' < ' -> ' <= ' line 30: killed",
+   "' * ' -> ' + ' line 31: killed",
+   "' * ' -> ' + ' line 33: killed",
+   "' * ' -> ' + ' line 34: killed"
+  ],
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 5,
+  "src": "game/physics/pa_flag_reset.c",
+  "src_sha": "8e8213205f3043905165263441ea7e1d686964c2d384068b4a25838278c31462",
+  "via": "native-diffcheck"
+ },
  "engine": {
   "cases": 2778,
   "code_lines": 11,
@@ -24,6 +71,24 @@
   "sites_total": 12,
   "src": "game/physics/pa_input_smooth.c",
   "src_sha": "c5b02b0231ba2cb7fb5d32810e47f87cdf92e7b551cafc8e2e5677ac331202ce",
+  "via": "native-diffcheck"
+ },
+ "res_slot_release": {
+  "cases": 381,
+  "cases_left_out": 23,
+  "code_lines": 18,
+  "equivalent": 0,
+  "executed_lines": 13,
+  "killed": 2,
+  "log": [
+   "' == ' -> ' != ' line 29: killed",
+   "' != ' -> ' == ' line 31: killed"
+  ],
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 3,
+  "src": "game/race/res_slot_release.c",
+  "src_sha": "c66887942fb5d7db865a6fd91c744842ebbcd0f708003a28c4aa4ab8d6e3001a",
   "via": "native-diffcheck"
  }
 }

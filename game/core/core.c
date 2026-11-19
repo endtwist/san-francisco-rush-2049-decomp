@@ -130,8 +130,20 @@ int gc_addr_valid(u32 addr, u32 len)
     return p < GC_RDRAM_SIZE && len <= GC_RDRAM_SIZE - p;
 }
 
+#ifdef PP_CALLREC
+/* the per-call recorder (tools/native/record_calls.py) sees the words a hand port reads and writes through the gc_* accessors too */
+extern int pp_cr_active;
+void pp_cr_touch(u32 a, u32 n);
+#endif
+
 u8* gc_ptr(u32 addr, u32 len)
 {
+#ifdef PP_CALLREC
+    if (__builtin_expect(pp_cr_active, 0) && gc_addr_valid(addr, len)) {
+        static int in_touch;                 /* the recorder reads the words it records through the accessors */
+        if (!in_touch) { in_touch = 1; pp_cr_touch(addr, len); in_touch = 0; }
+    }
+#endif
     if (!gc_addr_valid(addr, len))
         gc_fatal("RDRAM access out of range: addr=0x%08X len=0x%X", addr, len);
     gc_rdram_init();
