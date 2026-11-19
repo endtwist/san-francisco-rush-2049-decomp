@@ -163,7 +163,11 @@ static const void *resolve_in_struct(const NatStruct *s, u32 rem, char *eh)
         if (d % m->es) continue;
         u32 k = d / m->es;
         if (k >= m->count) continue;
-        return eh + m->native_off + (size_t)k * host_size_of(m);
+        {   /* a member whose native home is the first byte of the record (its N64 offset is not 0: the bytes before it are no state)
+             * has the record's own host address: the pointer to the record is the one that maps back, this one stays a token */
+            const void *p = eh + m->native_off + (size_t)k * host_size_of(m);
+            return p == (const void *)eh ? NULL : p;
+        }
     }
     return NULL;
 }
