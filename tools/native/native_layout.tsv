@@ -3057,13 +3057,13 @@ root	arr_80152578		0x80152578	0	4	29	4	be	s32				4
 root	movcoll_items		0x801525EC	0	4	1	4	be	ptr				1000000
 root	running		0x801525F0	0	2	1	2	be	s16				9
 root	elimination_timer		0x801525F4	0	5	1	5	be	struct	elimination_timer_t			
-root	unk_801525F9		0x801525F9	0	1	1	1	be	s8				85376
+root	wheel_contact_count		0x801525F8	0	1	4	1	be	s8				1000000
 root	audio_801525FC		0x801525FC	0	4	1	4	be	struct	audio_801525FC_t			
 root	arr_80152600		0x80152600	0	4	23	4	be	s32				5
 root	arr_8015265C		0x8015265C	0	4	7	4	be	u32				2
 root	video_options_80152678		0x80152678	0	4	1	4	be	struct	video_options_80152678_t			
 root	movcoll_item_count		0x8015267C	0	8	1	8	be	struct	movcoll_item_count_t			
-root	unk_80152684		0x80152684	0	4	1	4	be	f32				99508
+root	wheel_contact_avg		0x80152680	0	4	4	4	be	f32				1000000
 root	unk_80152690		0x80152690	0	4	1	4	be	u32				2
 root	arr_80152694		0x80152694	0	4	1	4	be	u32				1
 root	slot_table		0x80152698	0	4	1	4	be	struct	slot_table_t			
@@ -15310,9 +15310,7 @@ member	zlib_dist_code_t	code	0x0	0	1	1	1	be	u8			N4b.tsv	6
 member	zlib_length_code_t	code	0x0	0	1	1	1	be	u8			N4b.tsv	6
 member	team_kills_t	kills	0x0	0	1	1	1	be	s8			N2.tsv	10
 member	elimination_timer_t	unk_0	0x0	0	4	1	4	be	f32			N12.tsv	7
-member	elimination_timer_t	count	0x4	4	1	1	1	be	s8			rec H5	13
 member	movcoll_item_count_t	unk_0_0	0x0	0	2	1	2	be	u16			N12.tsv	6
-member	movcoll_item_count_t	unk_0_4	0x4	4	4	1	4	be	f32			rec H5+low-demoted	3
 member	slot_table_t	slot	0x0	0	4	1	4	be	u32			decomp struct field .slot (port generator comment)	32
 member	slot_table_t	unk_4	0x4	4	4	1	4	be	u32				6
 member	vec_t	x	0x0	0	4	1	4	be	f32			decomp struct field V3.x (port generator comment)	11
@@ -19478,9 +19476,13 @@ member	heap_800A4CB8_1536	priority	0x18	40	4	1	4	be	f32		unk_18:u32	rec H3	13
 member	heap_800A4CB8_1536	route	0x1C	44	4	1	4	be	f32		route_bits:u32	rec H3+review-ok	13
 member	heap_800A4CB8_384	in_use	0x0	0	1	1	1	be	u8			rec heap_types.spec	13
 member	heap_800A4CB8_384	hold	0x1	1	1	1	1	be	s8			rec heap_types.spec	13
-member	heap_800A4CB8_384	handle	0x8	4	4	1	4	be	s32			rec H5	13
-member	heap_800A4CB8_384	resource	0xC	8	4	1	4	be	s32			rec H5	13
-member	heap_800A4CB8_384	fx_handle	0x10	12	4	1	4	be	u32			rec H5	13
+member	heap_800A4CB8_384	unk_2	0x2	2	1	1	1	be	s8			rec heap_types.spec	3
+member	heap_800A4CB8_384	unk_3	0x3	3	1	1	1	be	s8			rec heap_types.spec	3
+member	heap_800A4CB8_384	unk_4	0x4	4	1	1	1	be	s8			rec heap_types.spec	3
+member	heap_800A4CB8_384	unk_5	0x5	5	1	1	1	be	s8			rec heap_types.spec	3
+member	heap_800A4CB8_384	handle	0x8	8	4	1	4	be	s32			rec H5	13
+member	heap_800A4CB8_384	resource	0xC	12	4	1	4	be	s32			rec H5	13
+member	heap_800A4CB8_384	fx_handle	0x10	16	4	1	4	be	u32			rec H5	13
 member	heap_800B2DF8_1216	model	0x0	0	4	1	4	be	s32		handle:s16@0,raw_1:u8@2,raw_0:u8@3	rec H5	13
 member	heap_800B2DF8_1216	missing	0x48	4	2	1	2	be	u16			rec H5	13
 member	heap_800B2DF8_1216	number	0x4A	6	2	1	2	be	s16			rec H5	13

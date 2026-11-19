@@ -12,43 +12,57 @@
  * voice_request_surround_pan_set do the same for the other fields.
  *
  * ROM: 0x80095B10 (236 bytes)
+ * Native: the voice entry and the request nodes are heap records (nat_voice.h); the value arrives as float bits and is a float here (the
+ * thunk turns the word into it); a handle whose index is not below the voice count names no entry and is ignored; an exhausted node pool
+ * drops the request. voice_req_find and voice_request_post are called through the registry (voice_request_post takes its node in register
+ * s4 in the ROM, which the registry entry hides).
+ *
+ * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bits.h"
+#include "native/nat_voice.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_voice_request_pan_set(s32 handle, u32 value_bits)
+void pp_voice_request_pan_set(s32 handle, f32 pan);
+
+/* Sets the stream (pan) of the request for the voice `handle` names: the pending kind-3 request when there is one, else a new kind-3
+ * request whose other three parameters are -2.0 (unchanged), posted. */
+void pp_voice_request_pan_set(s32 handle, f32 pan)
 {
-    u32 idx, rec, v, node;
+    heap_800A4CB8_384 *entry;
+    heap_800A4CB8_1536 *node;
+
     if (handle == -1)
         return;
-    idx = (u32)(handle & 0xFF) * 24u;
-    rec = LD(snd_voices.table) + idx;
-    if (LDR(heap_800A4CB8_384, rec, handle) != handle)
+    entry = voice_slot((u32)(handle & 0xFF));
+    if (entry == NULL || entry->handle != handle)
         return;
-    v = voice_req_find(rec);
-    if (v != 0) {
-        pp_st_u32(v + 0x14, value_bits);
+    node = voice_req_node_at(voice_req_find(nat_map_n64(entry)));
+    if (node != NULL) {
+        node->stream = pan;
         return;
     }
-    node = LD(voice_req_free_list.tail);
-    STR(heap_800A4CB8_1536, node, busy, 0);
-    list_remove(0x80146138u, node);
-    STR(heap_800A4CB8_1536, node, kind, 3);
-    pp_st_u32(node + 0x10, 0xC0000000u);                       /* -2.0f */
-    pp_st_u32(node + 0xC, idx + LD(snd_voices.table));
-    pp_st_u32(node + 0x18, 0xC0000000u);
-    pp_st_u32(node + 0x1C, 0xC0000000u);
-    pp_st_u32(node + 0x14, value_bits);
-    /* voice_request_post is IPA: its parameter is s4 (ipa_maps.txt "800953CC s4") */
-    voice_request_post(node);
+    node = voice_req_free_back();
+    if (node == NULL)
+        return;
+    node->busy = 0;
+    list_remove(0x80146138u, nat_map_n64(node));
+    node->kind = 3;
+    node->value = -2.0f;
+    node->key_s32 = entry;
+    node->priority = -2.0f;
+    node->route = -2.0f;
+    node->stream = pan;
+    voice_request_post(nat_map_n64(node));
 }
 
 PPRet pp_thunk_voice_request_pan_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_voice_request_pan_set((s32)a[0].v.i, a[1].v.i);
+    pp_voice_request_pan_set((s32)a[0].v.i, nat_bits_f32(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_voice_request_pan_set = { "voice_request_pan_set", 0x80095B10u, "ii", 'v', 32, pp_thunk_voice_request_pan_set, 'o' };
