@@ -624,11 +624,12 @@ root poly_vertices_3 0x8015B2AC PolyVertex 200 88
 # ---- lane r1-B4 (game/render car slots): the 21 slots of a car's scene-node slot table, 24 bytes each from car + 272 (CarData is 952 bytes, six cars).
 #      The state map has these bytes only as scattered members of CarData under other names (slot_12C, state_15C, ...), none of them an array. Fields used
 #      by car_slots_clear, car_part_slots_init, car_visuals_hide and the slot callbacks: +4 state (-1: none), +6 handle (scene node, -1: none), +8 index (the
-#      car), +20 cb (code address of the slot's callback, 0: none). One root per car (the spec structs are flat and the car stride is not the slot stride).
+#      car), +12 idx (the trail slot's own number, car_trail_slot_init; r2-B2), +20 cb (code address of the slot's callback, 0: none). One root per car (the spec structs are flat and the car stride is not the slot stride).
 struct CarSlot 24
   state   4  s16
   handle  6  s16
   index   8  s16
+  idx    12  s32
   cb     20  u32
 root car_slots_0 0x80152928 CarSlot 21
 root car_slots_1 0x80152CE0 CarSlot 21
