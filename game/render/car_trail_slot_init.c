@@ -3,7 +3,7 @@
  *
  * The slot is slot 16 + idx of the car's scene-node slot table (car_native.h). In game modes 2 and 6, or when the car's s7CA word is nonzero, it
  * only clears the callback. Otherwise it sets the callback (0x800924F4: the slot callback, a code address), the car and the index, creates a
- * scene object with a texture id from the table at 0x801427C0 (base 224), poses it at a height read from the per-car-type table at 0x8011B4B8,
+ * scene object with a texture id from the texframes table (base 224), poses it at a height read from the per-car-type table at 0x8011B4B8,
  * hides it and calls car_vis_flag_clear for the slot.
  *
  * ROM: 0x800B0A88 (448 bytes)
@@ -21,6 +21,9 @@
 void pp_car_trail_slot_init(s16 slot, s16 idx);
 
 #define TRAIL_FIRST 16   /* the trail slots follow the 16 slots before them in the table */
+/* the texture ids of the trail objects are entries 224 + 4 * parameter + idx of the texframes table; the model holds that stretch of the table
+ * (0x80142980 ...) as unk_80142970.unk_4, whose element 6 is entry 224 */
+#define TRAIL_TEX_FIRST 6
 
 /* car_trail_slot_init @ 0x800B0A88 */
 void pp_car_trail_slot_init(s16 slot, s16 idx)
@@ -43,8 +46,8 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
     pos[0] = 0.0f;
     pos[2] = 0.0f;
     pos[1] = NAT_AT(arr_8011B4B4, type).unk_4;
-    tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + type) * 4 + idx + 224;
-    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(texframes, tex).tex_id_0, 15, NAT_AT(car_part_slots, slot).id_0[0], 0, (s32)slot, -1, 1);
+    tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + type) * 4 + idx;
+    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(unk_80142970.unk_4, tex + TRAIL_TEX_FIRST), 15, NAT_AT(car_part_slots, slot).id_0[0], 0, (s32)slot, -1, 1);
     pos_addr = nat_local_addr(pos, sizeof pos);
     scene_node_pose_set(entry->handle, pos_addr, 0);
     nat_local_release(pos);

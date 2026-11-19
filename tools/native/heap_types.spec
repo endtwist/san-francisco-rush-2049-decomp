@@ -71,10 +71,17 @@ count players 4
 global unk_80140800 0x80140800 s32
 global unk_8015698C 0x8015698C s32
 # the sound command pool (game/audio/snd_cmd_alloc.c): 128 blocks of 24 bytes; +0 marker, +2 command kind (written by the front end), +3 busy
+#   (r2-U3) the payload: +4 a word (a node address, a start value, a signed byte, or the float x of a parameter command: callers pun it with nat_bits.h),
+#   +8 / +12 / +16 floats, +20 the node the command is about (snd_play / snd_start_cmd / snd_params_set / snd_free, read by sound_cmd_thread)
 struct SndCmdSlot 24
   id    0 s16
   kind  2 u8
   used  3 s8
+  value 4 u32
+  f8    8 f32
+  f12  12 f32
+  f16  16 f32
+  node 20 ptr heap_800992AC_5440
 global arr_80142DD8 0x80142DD8 SndCmdSlot 128
 global unk_80156998 0x80156998 u32 4
 global unk_80146119 0x80146119 u8
@@ -963,6 +970,9 @@ extend pak_801460E0
   head     8 ptr PakNoteHandle
   tail     12 ptr PakNoteHandle
 #   the 41 option bytes at 0x80146108 (options_defaults_init fills all of them): the bytes no session touched (byte 17 is the global unk_80146119)
+#   the count word of the active voice entity list (+4): voice_play_3d inserts into it with list_insert_before's counting (r2-B2)
+extend voice_entity_active_list
+  count 4 u32
 extend options
   unk_19 25 s8
   unk_1A 26 s8
