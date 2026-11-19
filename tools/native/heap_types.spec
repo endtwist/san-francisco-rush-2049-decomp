@@ -1785,3 +1785,7 @@ struct SmallPool 24
 global small_pool 0x80151AA8 SmallPool
 global unk_80151A70 0x80151A70 ptr
 ptrglobal unk_80151A70 SmallPoolMem
+# the heap handle table (game/memory/heap_alloc.c, heap_free.c): 8-byte slots at 0x802D0FC0, payload address +0; heap_alloc and heap_free write the
+# word at +4 whole (the access trace showed only its low halfword)
+extend rec572
+  unk_4 4 u32
