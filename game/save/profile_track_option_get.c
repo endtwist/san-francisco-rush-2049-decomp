@@ -7,40 +7,45 @@
  *
  * ROM: 0x800B4B00 (148 bytes)
  *
- * Native: the handle chain (profile_chain.h) has no record types in the model yet; the function walks the typed shapes. Never
- * called in the 22 sessions (profile_option_get.c has its own static copy that the game runs): no recorded cases.
+ * Native: the handle chain is the ProfileOwner / ProfileObject / ProfileResource of native/profile_types.h and ends in the loader's typed
+ * profile (NlProfile): the ten bytes at +80 are m_race.opts[0..9]. The option bytes are read as signed bytes, as the original loaded them.
+ * Never called in the 22 sessions (profile_option_get.c has its own static copy that the game runs): the cases are targeted seeds
+ * (tools/native/targeted/r2_b7_profile_track_option_get.py).
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
-#include "save/profile_chain.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 
 s8 profile_track_option_get(const ProfileOwner *owner, u8 selector, s32 mode);
 
 s8 profile_track_option_get(const ProfileOwner *owner, u8 selector, s32 mode)
 {
-    const ProfileFields *fields = owner->object->resource->fields;
+    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+
     (void)mode;
     switch ((s32)selector) {
     case 21:
-        return fields->modeA[0];
+        return (s8)p->m_race.opts[0];
     case 22:
-        return fields->modeA[1];
+        return (s8)p->m_race.opts[1];
     case 23:
-        return fields->modeA[2];
+        return (s8)p->m_race.opts[2];
     case 24:
-        return fields->modeA[3];
+        return (s8)p->m_race.opts[3];
     case 26:
-        return fields->modeA[4];
+        return (s8)p->m_race.opts[4];
     case 27:
-        return fields->modeA[5];
+        return (s8)p->m_race.opts[5];
     case 28:
-        return fields->modeA[6];
+        return (s8)p->m_race.opts[6];
     case 29:
-        return fields->modeA[7];
+        return (s8)p->m_race.opts[7];
     case 30:
-        return fields->modeA[8];
+        return (s8)p->m_race.opts[8];
     case 31:
-        return fields->modeA[9];
+        return (s8)p->m_race.opts[9];
     default:
         return 0;
     }
@@ -49,8 +54,7 @@ s8 profile_track_option_get(const ProfileOwner *owner, u8 selector, s32 mode)
 PPRet pp_thunk_profile_track_option_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    ProfileOwner w; ProfileObject o; ProfileResource res; ProfileFields f;
-    r.i = (u32)(s32)profile_track_option_get(profile_chain_build(a[0].v.i, &w, &o, &res, &f), (u8)a[1].v.i, (s32)a[2].v.i);
+    r.i = (u32)(s32)profile_track_option_get(nat_profile_owner_view(a[0].v.i), (u8)a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_profile_track_option_get = { "profile_track_option_get", 0x800B4B00u, "iii", 'i', 8, pp_thunk_profile_track_option_get, 'g' };

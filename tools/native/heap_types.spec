@@ -1546,3 +1546,58 @@ struct VideoNode 64
   mat  12 f32[9]
   pos  48 f32[3]
 root video_nodes 0x8011A994 VideoNode 12 fixed
+# ---- round 2, batch B7: the HUD position tables and per-player tables of the blit callbacks (game/hud/hud_crossbones_anim.c,
+# hud_elapsed_bg_anim.c, hud_laptime_box_anim.c, hud_laptime_popup_anim.c, hud_odometer_anim.c, hud_icons_task.c).
+#   Position tables, x and y (s32) of an element for the player count n (1 .. 4) and player p: the entry (n - 1) * 4 + p of the table
+#   at the base given (the same layout as speedo_pos above, where the base is one group earlier). The state map has only the entries a session drew.
+root crossbones_pos 0x801160C8 SpeedoSlot 16 fixed
+root odometer_pos 0x80115AE8 SpeedoSlot 16 fixed
+root laptime_pos 0x80115EA8 SpeedoSlot 16 fixed
+#   the elapsed-time background: one entry per player count (n - 1), 8 bytes
+root elapsed_bg_pos 0x80115C88 SpeedoSlot 4 fixed
+#   the lap-time popup timers (seconds left of the popup of player p) at 0x80142740
+array laptime_timer 0x80142740 f32 4 fixed
+#   the lap-time box fade colours: the blit image word of player p points at record p (4 bytes, the alpha is the last byte)
+struct LapColor 4
+  rgb   0 u8[3]
+  alpha 3 u8
+root laptime_color 0x80116188 LapColor 4 fixed
+#   the spin angle of the HUD icons (hud_icons_task advances it by hud_icons.spin_rate * tick_dt)
+global hud_icon_angle 0x80116178 f32
+#   Controller Pak file entries, byte +134 of an entry (+128 + 6): the busy flag pak_note_load sets for a partial read and pak_note_image_free clears
+extend paks
+  file_busy 134 s8[16:40]
+#   ghost records (game/save/ghost_record_insert.c): the table at the ghost state's slot_table is 40 pointers (rows of three slots; row =
+#   (mode ? 6 : 0) + player) to 44-byte records; a record's handle word points at a heap handle slot whose first word is the payload address of
+#   the ghost block, an 88-byte header followed by the payload. The raw_ members hold bytes of the on-disk header and record no code reads here
+#   (the callees copy them whole).
+struct GhostHeader 88
+  raw_0  0  u8[6]
+  player 6  s8
+  mode   7  u8
+  raw_8  8  u8[14]
+  name   22 u8[13]
+  raw_35 35 u8[5]
+  ident  40 u8[8]
+  raw_48 48 u8[8]
+  score  56 f32
+  bytes  60 u32
+  raw_64 64 u8[12]
+  offset 76 u32
+  head   80 u32
+  tail   84 u32
+struct GhostHandle 4
+  header 0 ptr GhostHeader
+struct GhostRecord 44
+  raw_0  0  u8[8]
+  player 8  s8
+  mode   9  u8
+  name   10 u8[13]
+  raw_23 23 u8
+  ident  24 u8[8]
+  score  32 f32
+  raw_36 36 u8[4]
+  handle 40 ptr GhostHandle
+struct GhostSlotTable 160
+  recs 0 ptr[40] GhostRecord
+ptrfield ghost_8012E6F8_t 0 GhostSlotTable   # replaces the trace's heap_800CDEEC_160: the table is 40 record pointers
