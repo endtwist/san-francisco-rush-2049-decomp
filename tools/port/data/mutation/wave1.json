@@ -11681,25 +11681,32 @@
   "src_sha": "312c99a303b14407a647cbbb43470cc8619c09d5fe3feea8c28b3dfc3e5a0f8b"
  },
  "view_fog_update": {
-  "code_lines": 64,
+  "cases": 743,
+  "cases_left_out": 539,
+  "code_lines": 51,
   "equivalent": 0,
-  "executed_lines": 22,
-  "killed": 7,
+  "executed_lines": 51,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 31: SURVIVED",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + 66 /*.far_clip*/)' -> ' + 70 /*.far_clip*/)' line 28: killed",
-   "' + 64 /*.near_clip*/)' -> ' + 68 /*.near_clip*/)' line 27: killed"
+   "' + ' -> ' - ' line 73: killed",
+   "' - ' -> ' + ' line 62: killed",
+   "' < ' -> ' <= ' line 52: killed",
+   "' > ' -> ' >= ' line 69: SURVIVED",
+   "' < ' -> ' <= ' line 61: killed",
+   "' * ' -> ' + ' line 51: killed",
+   "' - ' -> ' + ' line 49: killed",
+   "' + ' -> ' - ' line 72: killed",
+   "' + ' -> ' - ' line 67: killed",
+   "' - ' -> ' + ' line 70: killed",
+   "' >= ' -> ' > ' line 57: killed",
+   "' + ' -> ' - ' line 68: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 27,
-  "sites_total": 131,
+  "mutants": 12,
+  "sites_executed": 30,
+  "sites_total": 30,
   "src": "game/camera/view_fog_update.c",
-  "src_sha": "5c2d2396ac69096e7f91f0e4fcd238447837653c3cbb68b2be76698c701606fc"
+  "src_sha": "605cc6a96ad5fbe8ff14e47c3ce390a8bd5c9ecf5d064bf8172fb7697b7a2c57",
+  "via": "native-diffcheck"
  },
  "view_frame_quads_free": {
   "cases": 37,

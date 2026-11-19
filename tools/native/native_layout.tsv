@@ -2204,10 +2204,9 @@ root	unk_8011B5B6		0x8011B5B6	0	2	1	2	be	u16				1
 root	unk_8011B5B8		0x8011B5B8	0	2	1	2	be	u16				1
 root	unk_8011B5BA		0x8011B5BA	0	2	1	2	be	u16				1
 root	arr_8011B5BC		0x8011B5BC	0	4	3180	4	be	s32				3
-root	arr_8011E76C		0x8011E76C	0	4	15	4	be	u32				1
-root	arr_8011E7A8		0x8011E7A8	0	4	4	16	be	f32				1
-root	arr_8011E7F0		0x8011E7F0	0	2	4	8	be	s16				1
-root	arr_8011E810		0x8011E810	0	2	5	8	be	s16				1
+root	fog_region_tab		0x8011E76C	0	60	1	60	be	struct	FogRegionTab			
+root	view_fog_tab		0x8011E7A8	0	72	1	72	be	struct	ViewFogTab			
+root	view_clip_tab		0x8011E7F0	0	72	1	72	be	struct	ViewClipTab			
 root	arr_8011E838		0x8011E838	0	8	10	8	be	struct	arr_8011E838_t			
 root	arr_8011E888		0x8011E888	0	4	29	4	be	s32				4
 root	arr_8011E8FC		0x8011E8FC	0	4	49	4	be	s32				7
@@ -20770,6 +20769,15 @@ member	SpeedoSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	SpeedoSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	TireScaleRow	k	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	GearScaleRow	k	0x0	0	4	6	4	be	f32			heap_types.spec	20
+member	ViewClipTab	w	0x0	0	2	36	2	be	s16			heap_types.spec	20
+member	ViewFogTab	f	0x0	0	4	18	4	be	f32			heap_types.spec	20
+member	FogRegionList	x	0x0	0	2	32	12	be	s16			heap_types.spec	20
+member	FogRegionList	z	0x2	64	2	32	12	be	s16			heap_types.spec	20
+member	FogRegionList	radius	0x4	128	2	32	12	be	s16			heap_types.spec	20
+member	FogRegionList	near_clip	0x6	192	2	32	12	be	s16			heap_types.spec	20
+member	FogRegionList	far_clip	0x8	256	2	32	12	be	s16			heap_types.spec	20
+member	FogRegionList	fog	0xA	320	2	32	12	be	s16			heap_types.spec	20
+member	FogRegionTab	list	0x0	0	4	15	4	be	ptr	FogRegionList		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

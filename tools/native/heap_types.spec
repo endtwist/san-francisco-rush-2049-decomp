@@ -1291,3 +1291,24 @@ root tire_scale 0x80111130 TireScaleRow 6
 struct GearScaleRow 24
   k 0 f32[6]
 root tire_gear_scale 0x80110F80 GearScaleRow 7
+#   view_fog_update (camera/view_fog_update.c): the per-player-count tables the original indexes with num_humans * 8 + sel * 2 (s16: the fog
+#   distance at 0x8011E7F0, the near clip at 0x8011E810, which is the same run of words: row 4 of the first is row 0 of the second) and
+#   num_humans * 16 + sel * 4 (f32: the fog value at 0x8011E7A8, ends where the s16 run begins), and the per-track fog region lists:
+#   fog_region_tab[track] points at a list of 12-byte regions (x, z, radius, near clip, far clip, fog: s16 each) ended by a zero radius, here at most 32
+#   (the retail data holds only null pointers there)
+struct ViewClipTab 72
+  w 0 s16[36]
+root view_clip_tab 0x8011E7F0 ViewClipTab 1
+struct ViewFogTab 72
+  f 0 f32[18]
+root view_fog_tab 0x8011E7A8 ViewFogTab 1
+struct FogRegionList 384
+  x 0 s16[32:12]
+  z 2 s16[32:12]
+  radius 4 s16[32:12]
+  near_clip 6 s16[32:12]
+  far_clip 8 s16[32:12]
+  fog 10 s16[32:12]
+struct FogRegionTab 60
+  list 0 ptr[15] FogRegionList
+root fog_region_tab 0x8011E76C FogRegionTab 1
