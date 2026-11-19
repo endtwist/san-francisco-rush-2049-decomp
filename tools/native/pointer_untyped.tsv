@@ -1,35 +1,17 @@
 function	variable	reason
-*	*[0x8003802C]	a pointer word with no trace evidence in the 22 sessions (recs): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x800382D4]	a pointer word with no trace evidence in the 22 sessions (hw.sfd_used_ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x800382E8]	a pointer word with no trace evidence in the 22 sessions (hw.delay_loop): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80038354]	a pointer word with no trace evidence in the 22 sessions (tail): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80042688]	a pointer word with no trace evidence in the 22 sessions (data_lookup.keymap_result): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80043EB0]	a pointer word with no trace evidence in the 22 sessions (seq.note_free_list): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80116FE4]	a pointer word with no trace evidence in the 22 sessions (code_symbols.chars): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x801391F0]	a pointer word with no trace evidence in the 22 sessions (freelist): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x801409E8]	a pointer word with no trace evidence in the 22 sessions (unk_801403DC.unk_60C): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801460E8]	a pointer word with no trace evidence in the 22 sessions (unk_801460E8): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80149438]	a pointer word with no trace evidence in the 22 sessions (gfx2p): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80149770]	a pointer word with no trace evidence in the 22 sessions (level.object_tree): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x801497C8]	a pointer word with no trace evidence in the 22 sessions (gfxp): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x801497F8]	a pointer word with no trace evidence in the 22 sessions (g_polys): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80150E7C]	a pointer word with no trace evidence in the 22 sessions (unnamed): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80150F38]	a pointer word with no trace evidence in the 22 sessions (movcoll_bodies): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x801526DC]	a pointer word with no trace evidence in the 22 sessions (unk_801526D8.unk_4): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80153F18]	a pointer word with no trace evidence in the 22 sessions (unk_80153F18): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80155230]	a pointer word with no trace evidence in the 22 sessions (unk_80155230): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80156948]	a pointer word with no trace evidence in the 22 sessions (unk_80156948): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x8015B250]	a pointer word with no trace evidence in the 22 sessions (gfx_frame.block): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80161430]	a pointer word with no trace evidence in the 22 sessions (unk_80161430): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80161434]	a pointer word with no trace evidence in the 22 sessions (unk_80161434): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x8017A504]	a pointer word with no trace evidence in the 22 sessions (texttab.strings): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	default_car.object	a pointer word with no trace evidence in the 22 sessions (default_car.object): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	game_car.pl_input	a pointer word with no trace evidence in the 22 sessions (game_car.pl_input): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	ghost_44024.base	a pointer word with no trace evidence in the 22 sessions (ghost_44024.base): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	heap_80097798_1194272.keys	a pointer word with no trace evidence in the 22 sessions (heap_80097798_1194272.keys): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	heap_800B2DF8_832.record	a pointer word with no trace evidence in the 22 sessions (heap_800B2DF8_832.record): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	heap_800CA3B4_89056.next	a pointer word with no trace evidence in the 22 sessions (heap_800CA3B4_89056.next): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	heap_8010FC80_6144.next_node	a pointer word with no trace evidence in the 22 sessions (heap_8010FC80_6144.next_node): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	model_tabs.ptr	a pointer word with no trace evidence in the 22 sessions (model_tabs.ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	models.obj	a pointer word with no trace evidence in the 22 sessions (models.obj): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	players.handle	a pointer word with no trace evidence in the 22 sessions (players.handle): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
@@ -45,9 +27,7 @@ pp_ForceApart	dir	function not reached by the 22 sessions and no typed caller ar
 pp_NewBlit	object	the observed values are not in a modelled block (100% none)
 pp_NewMultiBlit	curblit	the observed values are not in a modelled block (93% none)
 pp_OverlapTarget	dist	function not reached by the 22 sessions and no typed caller argument
-pp_RenameBlit	blit	no usable type (nostruct)
 pp_UpdateBlit	spr	the observed values are not in a modelled block (100% none)
-pp_UpdateCarObj	car	no usable type (nostruct)
 pp___ecvt_internal	_fp	function not reached by the 22 sessions and no typed caller argument
 pp___ecvt_internal	p	function not reached by the 22 sessions and no typed caller argument
 pp___ecvt_internal	signp	function not reached by the 22 sessions and no typed caller argument
@@ -73,11 +53,9 @@ pp_camera_scene_dir_get	out	function not reached by the 22 sessions and no typed
 pp_camera_scene_trigger_update	cam	the observed values are not in a modelled block (100% none)
 pp_car_exhaust_flames_update	src	interior type hud_options+*: the variable is only passed on, no access gives a shape
 pp_car_explosion_spawn	node	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_car_orient_on_path	m	no usable type (nostruct)
 pp_car_orient_on_path	rec	function not reached by the 22 sessions and no typed caller argument
 pp_car_proximity_test	radial_error	function not reached by the 22 sessions and no typed caller argument
 pp_car_push_apply	dir	function not reached by the 22 sessions and no typed caller argument
-pp_car_sfx_play_at	position	no usable type (nostruct)
 pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, no access gives a shape
 pp_code_bits_read	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_code_string_encode	out	the observed values are not in a modelled block (100% none)

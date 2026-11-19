@@ -142,7 +142,7 @@ class Names:
 
 # ---------------------------------------------------------------------------------------------------- data classes
 class Member:
-    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst')
+    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst', 'ptype')
 
     def __init__(self, name, ctype, off, w, count=1, es=None, weight=1, named=False, src='', target=None):
         self.name, self.ctype, self.off, self.w, self.count = name, ctype, off, w, count
@@ -152,6 +152,7 @@ class Member:
         self.altst = []         # layers of narrower members inside the storage of this member (union views): [[(name, ctype, native offset, width, n64 offset, alts)]]
         self.native_off = None
         self.lit = None
+        self.ptype = None       # a pointer to a scalar (`ptrfield TYPE OFF u16`): the C type pointed to; no object is made for it
 
     def ranges(self):
         return [(self.off + k * self.es, self.off + k * self.es + self.w) for k in range(self.count)]
@@ -216,6 +217,7 @@ class Root:
         self.struct = None      # Struct or None (array / scalar of one type)
         self.ctype = None       # scalar kind when no struct
         self.target = None
+        self.ptype = None       # a root pointer word to a scalar (`ptrglobal NAME u16`)
         self.array = False
         self.src = ''
         self.size = 0           # n64 bytes of one element (stride, or the extent of a single instance)
@@ -878,6 +880,8 @@ class Model:
 
 SPEC = os.path.join(HERE, 'heap_types.spec')
 FIXED_ROOTS = set()   # spec roots with a declared count
+PTR_ROOT_T = {}     # `ptrglobal NAME TARGET` lines of the spec: the pointee of a global pointer word (a root of kind ptr), by root name
+LATE_PTRF = []      # `ptrfield` lines whose record type is made by the placeholder pass (a struct of access-trace members): applied there
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
@@ -921,6 +925,9 @@ def load_spec(names):
             continue
         if f[0] == 'count':
             CNT_OVERRIDE[f[1]] = int(f[2], 0)
+            continue
+        if f[0] == 'ptrglobal':
+            PTR_ROOT_T[f[1]] = f[2]
             continue
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
@@ -1220,6 +1227,9 @@ def build_model():
     structs.extend(sst)
     by_type = {getattr(st, 'rec_type', None) or st.name: st for st in structs}
     for tname, off, target in sptr:
+        if tname not in by_type:
+            LATE_PTRF.append([tname, off, target, False])
+            continue
         st = by_type[tname]
         for m in st.members:
             if m.off == off and m.w == 4:
@@ -1703,6 +1713,17 @@ def add_placeholders(M):
         st.n64_size = extent
         st.views = [(v.name, v.ctype, v.off, v.w, v.count, v.es) for v in views]
         st.sid = len(M.structs)
+        for lp in LATE_PTRF:
+            if lp[0] == st.name:
+                for m in st.members:
+                    if m.off == lp[1] and m.w == 4 and m.ctype != 'bytes':
+                        tgt = M.typed.get(lp[2])
+                        m.ctype = 'ptr'
+                        m.ptype = lp[2] if (tgt is None and lp[2] in SIZE) else None
+                        m.target = tgt
+                        m.alts = []
+                        lp[3] = True
+                        break
         layout_struct(st, names)
         M.structs.append(st)
         r = Root('unk_%08X' % base)
@@ -1791,10 +1812,23 @@ def finalize(M):
             if m.target is not None and isinstance(m.target, str):
                 tgt = typed.get(m.target)
                 m.ctype = 'ptr'
+                m.ptype = m.target if (tgt is None and m.target in SIZE) else None
                 m.target = tgt if (tgt is not None and '+' not in m.target) else None
                 m.alts = []
         layout_struct(st, names)
     M.typed = typed
+    for r in M.roots:
+        tn = PTR_ROOT_T.get(r.name) or PTR_ROOT_T.get(r.cname)
+        if tn is not None and r.ctype == 'ptr':
+            if typed.get(tn) is None and tn in SIZE:
+                r.ptype = tn
+            elif typed.get(tn) is None:
+                raise SystemExit('heap_types.spec: ptrglobal %s: no struct %s' % (r.name, tn))
+            else:
+                r.target = typed[tn]
+    for tn in PTR_ROOT_T:
+        if not any((r.name == tn or r.cname == tn) and r.ctype == 'ptr' for r in M.roots):
+            raise SystemExit('heap_types.spec: ptrglobal %s: no global pointer word of that name' % tn)
 
 
 def finalize_names(M):
@@ -1810,7 +1844,7 @@ def cdecl(m):
     """C member declaration(s) of a member (an anonymous union when it has alternatives)"""
     def one(name, ct, tgt):
         if ct == 'ptr':
-            t = (tgt.name + ' *') if tgt is not None else 'void *'
+            t = (tgt.name + ' *') if tgt is not None else ((m.ptype + ' *') if (m.ptype and name == m.name) else 'void *')
         else:
             t = ct + ' '
         arr = '[%d]' % m.count if m.count > 1 else ''
@@ -1888,7 +1922,7 @@ def root_decl(r, ext):
     pre = 'extern ' if ext else ''
     if r.struct is not None:
         return '%s%s %s%s;' % (pre, r.struct.name, r.cname, '[%d]' % r.count if r.array else '')
-    t = 'void *' if r.ctype == 'ptr' else r.ctype + ' '
+    t = ((r.target.name + ' *') if r.target is not None else ((r.ptype + ' *') if r.ptype else 'void *')) if r.ctype == 'ptr' else r.ctype + ' '
     return '%s%s%s%s;' % (pre, t, r.cname, '[%d]' % r.count if r.array else '')
 
 
@@ -2093,6 +2127,9 @@ def main():
     finalize(M)
     resolve_ownership(M)
     add_placeholders(M)
+    for lp in LATE_PTRF:
+        if not lp[3]:
+            raise SystemExit('heap_types.spec: ptrfield %s +%d: no struct of that name with a 4-byte member there' % (lp[0], lp[1]))
     M.kind = coverage(M)
     finalize_names(M)
     ok = True

@@ -397,10 +397,6 @@ frontend/options_screen_draw.c:94:29:ld:u32:?call:	options_screen_draw	frontend/
 frontend/options_screen_draw.c:94:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	94:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 14 * 4u
 frontend/options_screen_draw.c:94:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	94:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 14 * 4u
 frontend/options_screen_draw.c:97:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	97:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 25 * 4u
-frontend/lang_text_parse.c:42:61:st:u32:?call:+i*4	lang_text_parse	frontend/lang_text_parse.c	42:61	pp_lang_text_parse	mech	var_index	var:_t1	_t1
-frontend/lang_text_parse.c:42:76:ld:u32:?call:+i*4	lang_text_parse	frontend/lang_text_parse.c	42:76	pp_lang_text_parse	mech	var_index	var:_t1	_t1
-frontend/lang_text_parse.c:46:69:st:u32:?call:+i*4	lang_text_parse	frontend/lang_text_parse.c	46:69	pp_lang_text_parse	mech	var_index	var:_t2	_t2
-frontend/lang_text_parse.c:46:84:ld:u32:?call:+i*4	lang_text_parse	frontend/lang_text_parse.c	46:84	pp_lang_text_parse	mech	var_index	var:_t2	_t2
 frontend/results_flow_update.c:32:9:st:u8:?call:pp_call_i	results_flow_update	frontend/results_flow_update.c	32:9	pp_results_flow_update	mech	var_index	var:msg	msg + 2 * 1u
 frontend/res_record_find_by_name.c:17:14:ld:u8:?unop	res_record_find_by_name	frontend/res_record_find_by_name.c	17:14	pp_strcpy_	mech	cursor		s++
 frontend/res_record_find_by_name.c:17:29:st:u8:?unop	res_record_find_by_name	frontend/res_record_find_by_name.c	17:29	pp_strcpy_	mech	cursor		d++

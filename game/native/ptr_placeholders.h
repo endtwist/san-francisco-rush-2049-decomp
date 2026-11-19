@@ -22,7 +22,6 @@ typedef struct Vec3 {
 } Vec3;
 typedef struct ph_ct_data_s ph_ct_data_s;   /* incomplete: record ct_data_s */
 typedef struct ph_gfxp ph_gfxp;   /* incomplete: record gfxp */
-typedef struct ph_heap_80097798_4896 ph_heap_80097798_4896;   /* incomplete: record heap_80097798_4896 */
 typedef struct ph_heap_80097798_4992 ph_heap_80097798_4992;   /* incomplete: record heap_80097798_4992 */
 typedef struct ph_heap_800B10D4_512 ph_heap_800B10D4_512;   /* incomplete: record heap_800B10D4_512 */
 typedef struct ph_heap_800BB02C_512 ph_heap_800BB02C_512;   /* incomplete: record heap_800BB02C_512 */

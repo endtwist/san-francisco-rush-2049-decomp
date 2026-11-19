@@ -519,3 +519,50 @@ class that needs a design decision.
 6. Heap objects: allocation-site types (above), `heap_compact` / `heap_block_relocate` (move payload bytes), handle tables.
 7. Function-pointer targets are known only from the 22 sessions (1,499 edges not seen statically); an unseen target would be a missing edge.
 8. `game/runtime` stays untouched until the last wave; display lists stay a byte command buffer.
+
+## Round 1, U2-types-model (branch `native/r1-U2-types-model`)
+
+Measured on this branch (diffcheck on freshly recorded cases of the unconverted ports of the merge base with the native recorder; perturbation 24 against
+the unconverted reference; mutation by `diffcheck --mutate`). Numbers are in `tools/native/converted.tsv`, `schedule.md`, `shape_check.tsv`.
+
+- **Language text (part 5).** The two diffcheck failures were not a converter bug: the callee replay of the language resource load changes words of the
+  resource buffer that no member covered (the state map had only the words some session read), and the harness export only writes mapped bytes, so those
+  words came back as zero. The model now has `lang_text` (spec `LangText`, the 40-byte context lang_text_parse fills) and `lang_data` (12,896 bytes at
+  0x8019D500, the language data as a byte run: the biggest language the sessions load ends at 0x801A0758). `lang_text_parse` is native (byte run + pointer
+  members; the relocation adds the data's N64 base, which is what the resource file format has). `lang_init`, `lang_update`, `lang_text_parse`: PASS on
+  all recorded cases and on 24 perturbed ones (40 / 7 / 50 cases), mutation 1/1, 1/1, 8/8; `converted.tsv`: 127 PASS, 51 NOCASES, 0 FAIL.
+  `lang_init` still calls `lang_text_parse` through the registry wrapper (a direct call would not be in the call log the harness compares), so the callee
+  replay stays in the harness; it does not hide missing members any more.
+- **Members for the access-blocked units (part 4).** Spec rows: `xform_pool` (`Xform`, 48 bytes, 131 records: `xform_peak` reaches 130 in the sessions),
+  `xform_count`, `xform_peak`, `default_view` (`ViewRecord`, 24 bytes at 0x8011EA18) and `viewport_ptr` (a typed pointer word at 0x801406B8),
+  `song_table` (`SongRow`, 16 rows at 0x8011F070). Converted: `xform_alloc` (59 cases, mutation 4/5; the survivor is the equal-case of a high-water compare), `scene_reset`
+  (23 cases, no mutable site), `music_start` (140 cases, mutation 2/4: the sessions never have a playing song with the same number, and the perturbation
+  cannot make one because the callee arguments change). Not converted: `circuit_session_rebuild` (about 40 raw tables, one recorded case) and
+  `car_models_quads_create` (its callees `car_model_build` / `car_scene_slots_init` are not converted).
+- **Typed global pointer words (part 2).** The generator reads `ptrglobal NAME TARGET` (a root of kind ptr) next to `ptrfield`. 21 of the 26 trace-typed
+  words got a `ptrfield` / `ptrglobal` line with the pointee the trace found; `route_pts` (no native struct: spec `RoutePtsBlock`, 4,896 bytes) and the word at
+  0x801526F0 (it sat in the state map's array `chase_cam[6]`, whose real size is 4: now `chase_cam_target`) too; the three `lang_text` table pointers are
+  decided as pointers into the byte run `lang_data`. Of the 39 words with no trace evidence: `tail`, `recs` (`PiRequest`), `heap_8010FC80_6144.next_node`,
+  `heap_800CA3B4_89056.next` (a `Block`) are decided from the code; 35 words and 4 of the 8 `no usable type` variables are not (each needs a struct whose
+  layout is read off its users: `CamKey`, `ObjRec`, `PathPoint`, `ProgramEntry`, ...). `pointer_decided.tsv` holds the decisions the generator of the pointer table
+  cannot derive. `core_tests.sh`: ser_test 4 random images, 0 bad bytes, 8,049 ranges, one home per byte.
+- **Interior shapes (part 3).** `tools/native/shape_check.py` checks the 143 shape variables against the native storage struct of their container
+  (a base offset inside the container at which every shape member has a native member of the same width, trace-observed bases where the sessions
+  saw constant offsets) and writes `shape_check.tsv` (every shape and its verdict) and `game/native/shape_check.c` (a `_Static_assert` per shape member and
+  per storage member; compiles). Verdicts: see the counts in the commit; MISSING and NOSTORE rows are shapes that do not (yet) fit their container.
+- **More typed global pointer words (part 2b).** The generator takes a pointer to a scalar (`ptrfield TYPE OFF u16`, `ptrglobal NAME u8`: C type `u16 *`, no object made for it) and a `ptrfield` on a struct of the placeholder pass
+  (applied there). 13 more words have a decided pointee read off the code (`pointer_decided.tsv`): `code_symbols.chars` (u8), `freelist` (EffectNode), the vertex table at 0x801409E8 (s16), `checkword`'s pointer (u8), `gfx_frame.block` (u8),
+  the display list cursors `gfx2p`, `gfxp`, 0x80161430 (spec `GfxCmd`), 0x80161434 (`VtxRec`), `g_polys` (`CollPoly`, 24 bytes), `level.object_tree` (`ObjTreeNode`, 28 bytes), the road header at 0x801526DC (`RoadHeader`),
+  `movcoll_bodies` (the 832-byte block, whose first word is a `MovColRecord`). Not decided: the audio words (0x800382D4, 0x800382E8, 0x80042688, 0x80043EB0: the voice / sequence / registry model is the one of `native/r1-B1`,
+  which changes the same records, so they are typed after that merge), and 0x801460E8, 0x80150E7C, 0x80153F18, 0x80155230 and the twelve `name.field` words (no reader names a layout).
+- **Audio units, state of the six.** `hw_codebook_fetch`, `hw_sample_cache_resolve`, `hw_voice_build_sfd`, `hwInitSamplePlayback`, `audio_init` are not converted on this branch: the voice record array and the cache node buffers are the model of
+  `native/r1-B1` (AudioState / VoiceState rows, one record per address) and the platform objects `audio_init` creates (queue, two threads) are U1; the DMA buffers the codebook / sample cache hand to the PI request list
+  have no native object to give `nat_map_n64`. `music_start` is converted (above).
+- **Measured after part 2b.** `core_tests.sh`: ser_test 4 random images 0 bad bytes (8,030 ranges, one home per byte), tree_test, heap_test, res_test (183 resources), sample_test ok. G-ram with the native serializer (`gram.py --native-head`, the
+  reference game code on the regenerated model, because the mixed tree itself cannot run the game: deferred to the switch): 22 of 22 sessions identical on every field (140,876 fields). An attempt with the mixed `game/` as head crashes in
+  `nat_heap_block_find` on native/loop too (before this branch's changes), which is the deferred-to-switch case.
+- **SampleSource / SampleBank (part 1).** Spec structs `SampleSource` {kind, offset, length} and `SampleBank` {rom_base, size, bytes}; loader support
+  `game/native/loaders/nl_samplebank.[ch]` (the word codec from / to the N64 word, bank reads over the loader's samples extent); `tools/native/sample_test.c`
+  in `core_tests.sh` (80 million words round-trip, 2,000 reads of the real bank equal the file). The six design-blocked units stay blocked on what
+  their own state needs (reasons in `design_decisions.tsv`): the type is no longer what blocks them.
+

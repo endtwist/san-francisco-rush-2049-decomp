@@ -182,6 +182,21 @@ def main():
     # ---- flow: a parameter takes the type its typed callers pass (second pass over what is still untyped)
     # (static call-site argument types are not recorded per position in the scan tables; type_propagate.py already did this once
     # for the whole program, so the pass finds nothing new: reported as such)
+    # ---- decisions made by hand from the code (pointer_decided.tsv: function, variable, record type, kind, evidence): they replace the
+    # untyped row of the variable and become a typed one
+    dec = os.path.join(HERE, 'pointer_decided.tsv')
+    if os.path.exists(dec):
+        decided = {}
+        for l in open(dec):
+            r = l.rstrip('\n').split('\t')
+            if len(r) >= 5 and r[0] != 'function':
+                decided[(r[0], r[1])] = r
+        untyped = [u for u in untyped if (u[0], u[1]) not in decided]
+        have = {(o[0], o[1]) for o in out}
+        for (fn, var), r in sorted(decided.items()):
+            if (fn, var) not in have:
+                out.append((fn, var, r[2], r[3], 'decided', r[4]))
+                stats['typed decided'] += 1
     with open(os.path.join(HERE, 'pointer_types_extra.tsv'), 'w') as f:
         f.write('function\tvariable\trecord_type\tkind\tsource\tevidence\n')
         for r in sorted(out):

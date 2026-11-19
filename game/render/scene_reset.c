@@ -7,28 +7,29 @@
  * sets 0x801613B8 to 1.0, clears the u16 at 0x80140618 and points 0x801406B8 at
  * 0x8011EA18.
  *
+ * Native form: the pointed-to record is default_view (spec ViewRecord) and the word at 0x801406B8 is a typed pointer to it.
+ *
  * ROM: 0x800A5B3C (116 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_scene_reset(void);
 
 void pp_scene_reset(void)
 {
-    {
-        pp_st_s32(0x80156990u, 0);
-        pp_st_s32(0x80156CE0u, 0);
-        pp_st_s32(0x801613ACu, 0);
-        pp_st_s32(0x80156BACu, 0);
-        ST(prim_pool.count, 0);
-        ST(g_scene.root, -1);
-        viewport_fullscreen_set();
-        ST(g_scene.view_scale, 1.0f);
-        pp_st_u16(0x80140618u, 0);
-        ST(arr_80140640, 6, handle, (s32)0x8011EA18u);
-    }
+    scene_node_count = 0;
+    unk_80156CBC.unk_24 = 0;
+    ui_801613AC.sprite_count = 0;
+    xform_count = 0;
+    prim_pool.count = 0;
+    scene.root = -1;
+    viewport_fullscreen_set();
+    scene_801613B8.view_scale = 1.0f;
+    unk_801403DC.unk_23C = 0;
+    viewport_ptr = &default_view;
 }
 
 PPRet pp_thunk_scene_reset(const PPArg *a)

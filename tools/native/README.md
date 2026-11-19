@@ -128,6 +128,8 @@ Nothing goes into `game/`. The walk-through with the numbers is in `plans/native
   ASan + UBSan); the whole-game acceptance is `tools/refactor/gram.py --native-head`.
 - `schedule.py`, `unblock.sh`, `callee_interfaces.py`, `opaque_rules.py`, `pointer_typing.py`, `design_decisions.tsv` -- the conversion schedule and
   the tables it reads (plans/native-conversion.md, "Unblock tables"); `unblock.sh` regenerates them in order.
+- `shape_check.py` (+ `shape_check.tsv`, `game/native/shape_check.c`) -- every interior-base shape struct checked against the native storage; `pointer_decided.tsv` -- pointer
+  types decided by hand from the code; `sample_test.c` -- SampleSource / SampleBank (game/native/loaders/nl_samplebank.h).
 - `harness/dc_main.c` -- the replay engine; `harness/dc_iface.h` -- the state module contract;
   `harness/state_identity.c` -- the identity module.
 - `game/runtime/pp_registry.c`, `pp_rt.h` -- the `PP_CALLREC` recorder (off unless built with `PP_CALLREC=1`).
