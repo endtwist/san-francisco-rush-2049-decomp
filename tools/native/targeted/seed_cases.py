@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/native/targeted/seed_cases.py -- targeted cases whose expected result comes from the REFERENCE, not from the author.
 
-  seed_cases.py --cases DIR --ref-tree TREE --fn NAME_OR_ADDR --spec SPEC.py [--tree TREE]
+  seed_cases.py --cases DIR --ref-tree TREE --fn NAME_OR_ADDR --spec SPEC.py [--entry seeds] [--tree TREE]
 
 For a branch or an array index the 22 recorded sessions never reach (a NOCASES function, a boundary such as `mode >= 4` taken at
 exactly 4), the author writes only the *entry*: arguments, the words the call reads (physical address -> value) and, when the
@@ -76,6 +76,7 @@ def main():
     ap.add_argument('--ref-tree', required=True)
     ap.add_argument('--fn', required=True)
     ap.add_argument('--spec', required=True)
+    ap.add_argument('--entry', default='seeds', help='the function of SPEC.py that returns the seeds (default seeds)')
     ap.add_argument('--tree', default=None, help='tree whose registry names the function (default --ref-tree)')
     a = ap.parse_args()
     spec = load_spec(a.spec)
@@ -91,7 +92,7 @@ def main():
         if not t:
             sys.exit('seed_cases: no recording of 0x%08X under %s and the spec has no TEMPLATE' % (addr, a.cases))
         tpl = {'addr': t['addr'], 'sym': t['sym'], 'retk': RETK[t.get('ret', 'v')], 'sp': t.get('sp', 0x8081A000)}
-    seeds = spec.seeds(D)
+    seeds = getattr(spec, a.entry)(D)
     tmp = tempfile.mkdtemp(prefix='seedcases')
     try:
         os.makedirs(os.path.join(tmp, 'seed'))

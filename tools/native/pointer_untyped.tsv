@@ -9,7 +9,6 @@ function	variable	reason
 *	*[0x801391F0]	a pointer word with no trace evidence in the 22 sessions (freelist): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801409E8]	a pointer word with no trace evidence in the 22 sessions (unk_801403DC.unk_60C): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801460E8]	a pointer word with no trace evidence in the 22 sessions (unk_801460E8): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80149438]	a pointer word with no trace evidence in the 22 sessions (gfx2p): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80149770]	a pointer word with no trace evidence in the 22 sessions (level.object_tree): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801497C8]	a pointer word with no trace evidence in the 22 sessions (gfxp): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x801497F8]	a pointer word with no trace evidence in the 22 sessions (g_polys): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
@@ -44,7 +43,6 @@ lfo	ph_addr	function not reached by the 22 sessions and no typed caller argument
 pp_ForceApart	dir	function not reached by the 22 sessions and no typed caller argument
 pp_NewBlit	object	the observed values are not in a modelled block (100% none)
 pp_NewMultiBlit	curblit	the observed values are not in a modelled block (93% none)
-pp_OverlapTarget	dist	function not reached by the 22 sessions and no typed caller argument
 pp_RenameBlit	blit	no usable type (nostruct)
 pp_UpdateBlit	spr	the observed values are not in a modelled block (100% none)
 pp_UpdateCarObj	car	no usable type (nostruct)
@@ -75,7 +73,6 @@ pp_car_exhaust_flames_update	src	interior type hud_options+*: the variable is on
 pp_car_explosion_spawn	node	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_car_orient_on_path	m	no usable type (nostruct)
 pp_car_orient_on_path	rec	function not reached by the 22 sessions and no typed caller argument
-pp_car_proximity_test	radial_error	function not reached by the 22 sessions and no typed caller argument
 pp_car_push_apply	dir	function not reached by the 22 sessions and no typed caller argument
 pp_car_sfx_play_at	position	no usable type (nostruct)
 pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, no access gives a shape
@@ -97,7 +94,6 @@ pp_finish_state_alt	msg	function not reached by the 22 sessions and no typed cal
 pp_flush_pending	strm	function not reached by the 22 sessions and no typed caller argument
 pp_gen_bitlen	desc	function not reached by the 22 sessions and no typed caller argument
 pp_gen_codes	bl_count	function not reached by the 22 sessions and no typed caller argument
-pp_gfx_lookat_build	l	the observed values are not in a modelled block (100% none)
 pp_ghost_entry_images_release	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_load_inflate	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_slot_bind	h	no usable type (nostruct)
@@ -156,23 +152,18 @@ pp_path_walk_prev	outPos	function not reached by the 22 sessions and no typed ca
 pp_player_conditional_check	arg0	the observed values are not in a modelled block (100% none)
 pp_pool_linked_list_init	m	interior type Car+*: the variable is only passed on, no access gives a shape
 pp_pool_linked_list_init	p	mixed evidence: top container unk_80155220 has 35% of the votes
-pp_profile_car_get	a0	the observed values are not in a modelled block (100% none)
-pp_profile_car_part_get	a0	the observed values are not in a modelled block (100% none)
 pp_profile_car_part_set	base	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_profile_circuit_commit	handle	function not reached by the 22 sessions and no typed caller argument
 pp_profile_coins_commit	handle	function not reached by the 22 sessions and no typed caller argument
-pp_profile_colour_get	arg0	the observed values are not in a modelled block (100% none)
 pp_profile_colour_set	handle	function not reached by the 22 sessions and no typed caller argument
 pp_profile_option_set	field	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_profile_stats_commit	handle	the observed values are not in a modelled block (100% none)
 pp_profile_track_option_set	t0	function not reached by the 22 sessions and no typed caller argument
-pp_profile_view_get	arg0	the observed values are not in a modelled block (100% none)
 pp_prompt_box_update	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg2	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg3	function not reached by the 22 sessions and no typed caller argument
 pp_race_teardown	message	the observed values are not in a modelled block (100% none)
 pp_read_buf	strm	function not reached by the 22 sessions and no typed caller argument
-pp_record_set_flag_8000	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_render_display_list	rect	function not reached by the 22 sessions and no typed caller argument
 pp_render_view	vp	the observed values are not in a modelled block (100% none)
 pp_res_chunks_init	header	mixed evidence: top container heap_80097798_2880 has 19% of the votes
@@ -196,12 +187,9 @@ pp_salApplyMatrix	out	function not reached by the 22 sessions and no typed calle
 pp_salNormalizeVector	vec	function not reached by the 22 sessions and no typed caller argument
 pp_scan_tree	max_code	function not reached by the 22 sessions and no typed caller argument
 pp_scan_tree	s	function not reached by the 22 sessions and no typed caller argument
-pp_scene_mtx_instance	src	mixed evidence: top container hud_options has 40% of the votes
-pp_scene_node_color2_set	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_scene_node_model_draw	set	mixed evidence: top container heap_80097798_285280 has 49% of the votes
 pp_scene_node_orient_place	v	interior type hud_options+*: the variable is only passed on, no access gives a shape
 pp_scene_node_pose_set	arg0	function not reached by the 22 sessions and no typed caller argument
-pp_scene_node_tex_set	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_send_all_trees	s	function not reached by the 22 sessions and no typed caller argument
 pp_seqCrossFade	result	function not reached by the 22 sessions and no typed caller argument
 pp_seqStartPlay	map	interior type seq+*: the variable is only passed on, no access gives a shape
@@ -259,8 +247,6 @@ pp_target_overlap_low	radiusp	function not reached by the 22 sessions and no typ
 pp_target_overlap_low	slotp	function not reached by the 22 sessions and no typed caller argument
 pp_target_pickup_collect	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_target_visual_start	v	function not reached by the 22 sessions and no typed caller argument
-pp_time_to_digits	digits	the observed values are not in a modelled block (100% none)
-pp_trk_poly_mat	arg0	no usable type (nostruct)
 pp_trk_road_tube	r0	function not reached by the 22 sessions and no typed caller argument
 pp_ui_box_move	group	the observed values are not in a modelled block (100% none)
 pp_ui_box_text_pair_set	arg0	the observed values are not in a modelled block (100% none)

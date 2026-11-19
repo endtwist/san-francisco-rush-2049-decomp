@@ -8,31 +8,33 @@
  * ROM: 0x800CDDE8 (80 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 
-u8 pp_profile_colour_get(u32 arg0);
+u8 pp_profile_colour_get(const ProfileOwner *owner);
 
-u8 pp_profile_colour_get(u32 arg0)
+u8 pp_profile_colour_get(const ProfileOwner *owner)
 {
-    {
-        u32 p;
-        p = pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u));
-        switch ((s32)pp_ld_u8(p + 71 * 1u))
-            {
-                case 6:
-                    return pp_ld_u8(p + 98 * 1u);
-                case 4:
-                    return pp_ld_u8(p + 114 * 1u);
-                case 5:
-                    return pp_ld_u8(p + 134 * 1u);
-            }
-        return pp_ld_u8(p + 78 * 1u);
+    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+
+    switch (p->head.mode) {                                      /* N64 +71 */
+    case 6:
+        return p->m_battle.colour;                               /* +98 */
+    case 4:
+        return p->m_stunt.colour;                                /* +114 */
+    case 5:
+        return p->m_other.colour;                                /* +134 */
+    default:
+        return p->m_race.colour;                                 /* +78 */
     }
 }
 
 PPRet pp_thunk_profile_colour_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_profile_colour_get(a[0].v.i);
+    r.i = pp_profile_colour_get(nat_profile_owner_view(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_profile_colour_get = { "profile_colour_get", 0x800CDDE8u, "i", 'i', 8, pp_thunk_profile_colour_get, 'g' };

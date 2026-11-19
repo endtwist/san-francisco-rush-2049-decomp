@@ -8,32 +8,33 @@
  * ROM: 0x800CDE88 (80 bytes)
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 
-u8 pp_profile_car_get(u32 a0);
+u8 pp_profile_car_get(const ProfileOwner *owner);
 
-u8 pp_profile_car_get(u32 a0)
+u8 pp_profile_car_get(const ProfileOwner *owner)
 {
-    {
-        u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(a0 + 0 /*.mid*/) + 44 /*.inner*/));
-        switch ((s32)LDR(ghost_47408, v, mode))
-            {
-                case 6:
-                    return pp_ld_u8(v + 97 /*.b97*/);
-                case 4:
-                    return pp_ld_u8(v + 113 /*.b113*/);
-                case 5:
-                    return pp_ld_u8(v + 133 /*.b133*/);
-                default:
-                    return pp_ld_u8(v + 77 /*.b77*/);
-            }
+    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+
+    switch (p->head.mode) {                                      /* N64 +71 */
+    case 6:
+        return p->m_battle.car;                               /* +97 */
+    case 4:
+        return p->m_stunt.car;                                /* +113 */
+    case 5:
+        return p->m_other.car;                                /* +133 */
+    default:
+        return p->m_race.car;                                 /* +77 */
     }
 }
 
 PPRet pp_thunk_profile_car_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_profile_car_get(a[0].v.i);
+    r.i = pp_profile_car_get(nat_profile_owner_view(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_profile_car_get = { "profile_car_get", 0x800CDE88u, "i", 'i', 8, pp_thunk_profile_car_get, 'g' };

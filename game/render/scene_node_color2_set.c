@@ -8,8 +8,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
 
 void pp_scene_node_color2_set(s16 node_index, const s32 *src);
 
@@ -21,7 +21,8 @@ void pp_scene_node_color2_set(s16 node_index, const s32 *src)
 PPRet pp_thunk_scene_node_color2_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_color2_set((s16)a[0].v.i, (const s32 *)nat_ptr(a[1].v.i));
+    s32 value = (s32)nt_rd32(a[1].v.i);
+    pp_scene_node_color2_set((s16)a[0].v.i, &value);
     return r;
 }
 const PPPortInfo pp_info_scene_node_color2_set = { "scene_node_color2_set", 0x80092BC8u, "ii", 'v', 32, pp_thunk_scene_node_color2_set, 'g' };

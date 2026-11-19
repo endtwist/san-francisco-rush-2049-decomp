@@ -25,6 +25,7 @@ function	variable	record_type	kind	source	evidence
 *	*[0x8017A4E4]	heap_80097798_12864	native	trace	139824/139824 weighted votes, all functions
 *	*[0x8017A4EC]	heap_80097798_12864	native	trace	24385/24385 weighted votes, all functions
 *	*[0x8017A4F0]	heap_80097798_12864	native	trace	4268/4268 weighted votes, all functions
+*	*[0x80149438]	Gfx	native	spec	the 2D display list cursor gfx2p points into dl_buffers (heap_types.spec: struct Gfx, root at 0x80124FE8, 2 x 2400 commands); the ui_* functions write w0 / w1 through it
 pp_AnimateFlag	arg0	ptrshape_77	shape	shape	8 accesses offsets 14:s16,16:s16,20:s16,24:s8,25:s8,26:s8,44:u32,48:s32
 pp_DeathCam	pos	ptrshape_14	shape	shape	1 accesses offsets 0:f32
 pp_ForceApart	car	ptrshape_56	shape	shape	3 accesses offsets 292:f32,296:f32,300:f32
@@ -32,8 +33,6 @@ pp_InitBlit	blit	ptrshape_78	shape	shape	13 accesses offsets 0:u32,4:u32,8:u32,1
 pp_LookInDir	dir	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_LookInDir	m	ptrshape_5	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32
 pp_MBOX_FindTexture_Err	out	ptrshape_76	shape	shape	1 accesses offsets 0:s16
-pp_OverlapTarget	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
-pp_OverlapTarget	radiusp	ptrshape_14	shape	shape	1 accesses offsets 0:f32
 pp_View3Cam	arg0	ptrshape_23	shape	shape	8 accesses offsets 20:f32,24:f32,28:f32,56:f32,68:f32,172:f32,860:s8,861:s8
 pp_View3Cam	arg1	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp__tr_init	s	internal_state	placeholder	table	record type hint:internal_state of pointer_types.tsv has no native struct
@@ -59,8 +58,6 @@ pp_car_light_tex_select	o	heap_800BB02C_512	placeholder	trace	1176296/1176296 we
 pp_car_object_collide	m	ptrshape_73	shape	shape	14 accesses offsets 292:f32,296:f32,300:f32,1476:f32,1596:f32,1600:s8,1928:f32,1
 pp_car_paint_palette_build	colors	heap_800B10D4_512	placeholder	trace	321/321 weighted votes; no native struct of that name
 pp_car_pedal_input	in	ptrshape_13	shape	shape	4 accesses offsets 1:u8,24:u32,28:u32,44:u32
-pp_car_proximity_test	point	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
-pp_car_proximity_test	radius_in	ptrshape_14	shape	shape	1 accesses offsets 0:f32
 pp_car_push_apply	car	ptrshape_70	shape	shape	4 accesses offsets 292:f32,296:f32,300:f32,1600:s8
 pp_car_reckon_snapshot	object	ptrshape_54	shape	shape	27 accesses offsets 1256:f32,1328:f32,1348:f32,1420:f32,1484:f32,1516:f32,1844:f
 pp_car_sound_update	model	ptrshape_45	shape	shape	7 accesses offsets 8:u8,1564:u16,1628:s16,1990:s16,1996:s8,2004:s32,2040:f32
@@ -120,7 +117,6 @@ pp_scene_mtx_axes	out	unk_8006A710	placeholder	table	record type unk_8006A710 of
 pp_scene_mtx_axes	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_scene_mtx_far	m	unk_8006A710	placeholder	trace	1092336/1652192 weighted votes; no native struct of that name
 pp_scene_mtx_far	obj	heap_80097798_4992	placeholder	trace	1809696/2122284 weighted votes; no native struct of that name
-pp_scene_mtx_instance	out	unk_8006A710	placeholder	table	record type unk_8006A710 of pointer_types.tsv has no native struct
 pp_scene_node_color_set	arg1	ptrshape_28	shape	shape	1 accesses offsets 0:s32
 pp_scene_node_model_draw	node	ghost	native	trace	7370921/10432025 weighted votes
 pp_scene_node_model_draw	parent	ptrshape_7	shape	shape	1 accesses offsets 8:u32
@@ -179,7 +175,6 @@ pp_track_prop_car_match_update	h	ptrshape_36	shape	shape	1 accesses offsets 12:u
 pp_track_prop_sound_init	obj	ptrshape_34	shape	shape	4 accesses offsets 4:s16,12:u32,16:f32,20:u32
 pp_transmission	arg0	ptrshape_57	shape	shape	6 accesses offsets 0:u32,4:u32,9:s8,1012:s16,1064:f32,1068:f32
 pp_trk_edge_near	p	ptrshape_12	shape	shape	2 accesses offsets 0:f32,8:f32
-pp_trk_poly_mat	arg1	ptrshape_5	shape	shape	9 accesses offsets 0:f32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32
 pp_trk_poly_segment_test	out	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_trk_poly_segment_test	p2	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_trk_poly_test	pt	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
@@ -195,8 +190,6 @@ pp_trk_surface_probe	out	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_trk_surface_probe	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_ui_box_text_pair_set	arg1	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u8,2:u8,3:u8
 pp_ui_box_text_pair_set	arg2	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u8,2:u8,3:u8
-pp_ui_fill_rect	color	ptrshape_10	shape	shape	4 accesses offsets 0:u8,1:u8,2:u8,3:u8
-pp_ui_palette_set	img	ptrshape_11	shape	shape	8 accesses offsets 0:u8,1:u8,2:u8,3:u8,4:u8,5:u8,6:u8,7:u8
 pp_update_rear_camera	car	ptrshape_19	shape	shape	7 accesses offsets 20:f32,24:f32,28:f32,168:f32,172:f32,860:s8,861:s8
 pp_vadd	a	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_vadd	b	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32

@@ -23,10 +23,60 @@ static inline const u8 *nat_bytes_view(u32 n64, u32 len)
     buf = (u8 *)malloc(len ? len : 1);
     for (i = 0; i < len; i++) {
         u32 a = n64 + i;
-        u32 w = nat_peek_u32(a & ~3u);
+        u32 w = (a & 0x1FFFFFFFu) >= GC_RDRAM_SIZE ? *nat_cell(a & ~3u)       /* a word of the caller's emulated frame */
+                                                    : nat_peek_u32(a & ~3u);
         buf[i] = (u8)(w >> (24 - 8 * (a & 3)));
     }
     nat_foreign_add(n64, len, buf, len, 0, 0, "thunk byte view");
     return buf;
 }
+
+/* ---- reading and writing through an N64 address, for pointer arguments the function only reads or writes through (a caller's
+ * local, an out parameter, a vector): the thunk reads the value into a local, passes the local's address, and writes the result
+ * back. A word of the caller's emulated frame is a cell (nat_cell), anything else the native state (nat_peek_u32 / nat_poke_u32).
+ * Sub-word values sit in the word as the game reads them (big-endian: the halfword at +0 is the high half). */
+#define NT_IS_STACK(a) (((a) & 0x1FFFFFFFu) >= GC_RDRAM_SIZE)
+static inline u32 nt_rd32(u32 a) { return NT_IS_STACK(a) ? *nat_cell(a) : nat_peek_u32(a); }
+static inline void nt_wr32(u32 a, u32 v) { if (NT_IS_STACK(a)) *nat_cell(a) = v; else nat_poke_u32(a, v); }
+static inline u16 nt_rd16(u32 a) { return (u16)(nt_rd32(a & ~3u) >> (16 - 8 * (a & 2))); }
+static inline u8 nt_rd8(u32 a) { return (u8)(nt_rd32(a & ~3u) >> (24 - 8 * (a & 3))); }
+static inline void nt_wr16(u32 a, u16 v)
+{
+    u32 sh = 16 - 8 * (a & 2), w = nt_rd32(a & ~3u);
+    nt_wr32(a & ~3u, (w & ~(0xFFFFu << sh)) | ((u32)v << sh));
+}
+static inline void nt_wr8(u32 a, u8 v)
+{
+    u32 sh = 24 - 8 * (a & 3), w = nt_rd32(a & ~3u);
+    nt_wr32(a & ~3u, (w & ~(0xFFu << sh)) | ((u32)v << sh));
+}
+static inline f32 nt_rdf(u32 a) { u32 w = nt_rd32(a); f32 f; memcpy(&f, &w, 4); return f; }
+static inline void nt_wrf(u32 a, f32 f) { u32 w; memcpy(&w, &f, 4); nt_wr32(a, w); }
+
+#ifdef PROFILE_TYPES_H
+/* The profile chain of profile_types.h for the slot at N64 address `slot`: the three records and the NlProfile parsed from the
+ * 0x810 bytes the chain ends at (read from the image of the case). Read-only: nothing is written back. */
+static inline const ProfileOwner *nat_profile_owner_view(u32 slot)
+{
+    ProfileOwner *ow = (ProfileOwner *)calloc(1, sizeof *ow);
+    ProfileObject *ob = (ProfileObject *)calloc(1, sizeof *ob);
+    ProfileResource *rs = (ProfileResource *)calloc(1, sizeof *rs);
+    NlProfile *pf = (NlProfile *)calloc(1, sizeof *pf);
+    u32 obj = nat_peek_u32(slot);
+    u32 handle = obj ? nat_peek_u32(obj + 44) : 0;
+    u32 fields = handle ? nat_peek_u32(handle) : 0;
+    u8 bytes[NL_PROFILE_SIZE];
+    u32 i;
+
+    for (i = 0; i < NL_PROFILE_SIZE; i += 4) {
+        u32 w = fields ? nat_peek_u32(fields + i) : 0;
+        bytes[i] = (u8)(w >> 24); bytes[i + 1] = (u8)(w >> 16); bytes[i + 2] = (u8)(w >> 8); bytes[i + 3] = (u8)w;
+    }
+    nl_profile_parse(pf, bytes, sizeof bytes);
+    rs->fields = fields ? pf : NULL;
+    ob->resource = handle ? rs : NULL;
+    ow->object = obj ? ob : NULL;
+    return ow;
+}
+#endif
 #endif
