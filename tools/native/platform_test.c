@@ -269,6 +269,43 @@ static void test_threads(void)
     test_threads_order();
 }
 
+/* osStopThread of the running thread (it resumes after osStart), osDestroyThread of a runnable one and of a parked one */
+static OSThread tX, tY, tZ;
+static OSMesgQueue zq;
+static OSMesg zqbuf[1];
+static int x_stage, y_ran, z_rc = 99;
+static void entX(void *arg) { (void)arg; x_stage = 1; osStopThread(NULL); x_stage = 2; }
+static void entY(void *arg) { (void)arg; y_ran = 1; }
+static void entZ(void *arg) { OSMesg m; (void)arg; z_rc = osRecvMesg(&zq, &m, OS_MESG_BLOCK); }
+
+static void test_stop_destroy(void)
+{
+    printf("== osStopThread of the running thread, osDestroyThread\n");
+    osCreateThread(&tX, 8, entX, NULL, NULL, 12);
+    osStartThread(&tX);                         /* preempts main, stops itself in the middle */
+    CHECK(x_stage == 1 && tX.state == OS_STATE_STOPPED && !(tX.flags & OS_FLAG_EXITED), "X stopped itself (stage %d)", x_stage);
+    osStartThread(&tX);                         /* runnable again: preempts, continues after its stop and exits */
+    CHECK(x_stage == 2 && (tX.flags & OS_FLAG_EXITED), "X continued after the start (stage %d)", x_stage);
+    int32_t mp = osGetThreadPri(NULL);
+    osSetThreadPri(NULL, 3);
+    osCreateThread(&tY, 9, entY, NULL, NULL, 1);
+    osStartThread(&tY);                         /* lower priority than main: runnable, has not run */
+    CHECK(tY.state == OS_STATE_RUNNABLE && y_ran == 0, "Y waits");
+    osDestroyThread(&tY);
+    osYieldThread();
+    CHECK(y_ran == 0 && tY.state == OS_STATE_STOPPED, "a destroyed runnable thread never runs");
+    osSetThreadPri(NULL, mp);
+    osCreateMesgQueue(&zq, zqbuf, 1);
+    osCreateThread(&tZ, 10, entZ, NULL, NULL, 14);
+    osStartThread(&tZ);                         /* parks on zq */
+    CHECK(tZ.state == OS_STATE_WAITING && tZ.queue == &zq, "Z parked");
+    osDestroyThread(&tZ);
+    CHECK(tZ.queue == NULL && tZ.state == OS_STATE_STOPPED, "destroy takes it off the queue");
+    osSendMesg(&zq, (OSMesg)5, OS_MESG_NOBLOCK);
+    osYieldThread();
+    CHECK(z_rc == 99 && MQ_GET_COUNT(&zq) == 1, "the message stays in the queue (rc %d)", z_rc);
+}
+
 /* ======================================================================== message queues vs os_shim */
 static int test_mesg(unsigned seed)
 {
@@ -485,6 +522,36 @@ static void test_cont(void)
     nat_rumble_set_sink(NULL, NULL);
     for (int i = 0; i < MAXCONTROLLERS; i++) nat_cont_attach(i, 0, 0, 0);
     printf("  osContInit bitpattern/status for 4 slot configurations; rumble: %d calls in order at the sink\n", n);
+}
+
+/* ======================================================================== audio task hand-off */
+static int g_asink_n; static uint32_t g_asink_blocks[8]; static const AudioBlock *g_asink_cmd[8];
+static void asink(const AudioTask *t, void *ud) { (void)ud; if (g_asink_n < 8) { g_asink_blocks[g_asink_n] = t->blocks; g_asink_cmd[g_asink_n] = t->commands; } g_asink_n++; }
+
+static void test_audio_task(void)
+{
+    static uint8_t cmds[3 * NAT_AUDIO_BLOCK_BYTES];
+    AudioTask t, out[NAT_AUDIO_LOG];
+    printf("== audio task hand-off\n");
+    nat_audio_task_clear();
+    nat_audio_set_sink(asink, NULL);
+    g_asink_n = 0;
+    t.commands = (const AudioBlock *)cmds; t.blocks = 0;
+    CHECK(nat_audio_task_submit(&t) == 0 && g_asink_n == 0 && nat_audio_task_total() == 0, "an empty task posts nothing");
+    CHECK(nat_audio_task_submit(NULL) == 0, "NULL posts nothing");
+    t.commands = NULL; t.blocks = 2;
+    CHECK(nat_audio_task_submit(&t) == 0 && g_asink_n == 0, "no command list posts nothing");
+    t.commands = (const AudioBlock *)cmds; t.blocks = 1;
+    CHECK(nat_audio_task_submit(&t) == 1 && g_asink_n == 1 && g_asink_blocks[0] == 1 && g_asink_cmd[0] == t.commands, "one block");
+    t.blocks = 3;
+    CHECK(nat_audio_task_submit(&t) == 1 && g_asink_n == 2 && g_asink_blocks[1] == 3, "three blocks");
+    CHECK(nat_audio_task_log(out, NAT_AUDIO_LOG) == 2 && out[0].blocks == 1 && out[1].blocks == 3 && nat_audio_task_total() == 2, "log in order");
+    for (int i = 0; i < NAT_AUDIO_LOG + 5; i++) nat_audio_task_submit(&t);
+    CHECK(nat_audio_task_log(out, NAT_AUDIO_LOG) == NAT_AUDIO_LOG && nat_audio_task_total() == (unsigned)(NAT_AUDIO_LOG + 7), "log keeps %d, total counts all", NAT_AUDIO_LOG);
+    nat_audio_set_sink(NULL, NULL);
+    CHECK(nat_audio_task_submit(&t) == 1, "no sink: still logged");
+    nat_audio_task_clear();
+    CHECK(nat_audio_task_total() == 0 && nat_audio_task_log(out, NAT_AUDIO_LOG) == 0, "clear");
 }
 
 /* ======================================================================== osAiSetFrequency */
@@ -900,9 +967,11 @@ int main(int argc, char **argv)
     srand(seed);
     memset(g_log, 0, sizeof g_log);
     test_threads();
+    test_stop_destroy();
     if (test_mesg(seed)) g_fail++;
     test_pak(seed);
     test_cont();
+    test_audio_task();
     test_ai();
     test_lists();
     test_pools(seed);

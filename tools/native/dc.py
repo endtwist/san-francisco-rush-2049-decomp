@@ -479,8 +479,18 @@ def perturb(a, t, tree):
         return
     if not files:
         die('%s: no recorded calls to vary' % t.name, 1)
-    b = Build(ra, rt, [rtgt])
-    exe = b.exe([rtgt.src])
+    itg = []                    # callees the native code calls directly (dc-inline): the reference runs them for real, so it links them
+    fl = HDR.get(t.addr, [])
+    for i, x in enumerate(fl):
+        if x == '--inline' and i + 1 < len(fl):
+            itg += [ridx.target(int(h, 16)) for h in fl[i + 1].split(',')]
+    b = Build(ra, rt, [rtgt] + itg)
+    srcs = [rtgt.src]
+    for x in itg:
+        for y in (x.src if isinstance(x.src, (list, tuple)) else [x.src]):
+            if y and y not in srcs:
+                srcs.append(y)
+    exe = b.exe(srcs)
     out = os.path.join(a.cases, 'perturbed')
     cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + HDR.get(t.addr, []) + files
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -518,8 +528,9 @@ def own_srcs(tree, addr):
 def hdr_flags(srcs):
     """`dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` in the header of a converted file (the ROM constants it compiled in:
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
-    a pair of words has to hit exactly): -> harness flags"""
-    keep, const, vary = [], [], []
+    a pair of words has to hit exactly), and `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
+    recorded calls are not expected; link the file with --extra): -> harness flags"""
+    keep, const, vary, inl = [], [], [], []
     for sp in srcs:
         try:
             head = open(sp, errors='replace').read(6000)
@@ -529,9 +540,11 @@ def hdr_flags(srcs):
             keep += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-const:\s*([0-9A-Fa-f=, ]+)', head):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
+        for m in re.finditer(r'dc-inline:\s*([0-9A-Fa-fx,  ]+)', head):
+            inl += [x.strip().replace('0x', '') for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-vary:\s*([0-9A-Fa-f=,; ]+)', head):
             vary.append(m.group(1).strip().replace(' ', ''))
-    return (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else [])
+    return (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--inline', ','.join(inl)] if inl else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):

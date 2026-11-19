@@ -106,7 +106,6 @@ void fe_menu_enter(void);
 void fe_menu_update(void);
 void fe_menu_draw_3d(void);
 s32  fe_menu_screen(u32 elem);
-void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy);
 s32  pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* game/math/sign_extend_call.c */
 void fe_players_screen(void);
 void fe_players_setup(void);
@@ -220,7 +219,6 @@ R(fe_menu_enter, fe_menu_enter(); return 0)
 R(fe_menu_update, fe_menu_update(); return 0)
 R(fe_menu_draw3d, fe_menu_draw_3d(); return 0)
 R(fe_menu_screen, return (u32)fe_menu_screen(a[0]))
-R(title_pos,     fe_title_pos_calc(a[0], a[1], a[2], a[3], a[4]); return 0)
 R(obj_create16,  return (u32)pp_sign_extend_call(a[0], a[1], (s32)a[2], a[3]))
 R(fe_players,    fe_players_screen(); return 0)
 R(fe_pl_setup,   fe_players_setup(); return 0)
@@ -320,7 +318,6 @@ static Target T[] = {
     { "fe_menu_update", 0x8038F79Cu, 0x7F4u, run_fe_menu_update, NULL, 0 },
     { "fe_menu_draw3d", 0x803ADDA8u, 0x418u, run_fe_menu_draw3d, NULL, 0 },
     { "fe_menu_screen", 0x803AE1C0u, 0x35Cu, run_fe_menu_screen, NULL, 1 },
-    { "title_pos",     0x800A6244u, 0x1C0u, run_title_pos,     NULL, 0 },
     { "obj_create16",  0x8008E398u, 0x28u,  run_obj_create16,  NULL, 1 },
     /* players screen (boot_players.c): implicit interfaces as IPA maps */
     { "fe_players",    0x8039842Cu, 0x70Cu, run_fe_players,

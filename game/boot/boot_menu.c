@@ -5,8 +5,7 @@
  * with boot_overlay_add(.., 1) by boot_frontend_install: fe_menu_enter (0x8038FFD8, the first
  * pass of fe_main_menu), fe_menu_update (0x8038F79C, per frame), fe_marker_follow (the
  * easing of the two moving markers), fe_menu_draw_3d (0x803ADDA8, the 3D menu's text layer),
- * fe_menu_screen (0x803AE1C0, the UI element's draw callback) and fe_title_pos_calc
- * (main-image title_pos_calc 0x800A6244 as the menu calls it).
+ * fe_menu_screen (0x803AE1C0, the UI element's draw callback) (title_pos_calc, native, is in title_pos_calc.c).
  * Data (overlay .data/.bss, read from the mirror): 0x803B6610 ten 0x3C-byte menu-row records
  * (+0 string id into the pointer table 0x803B65F0, +4 object handle, +8 f32 highlight eased to
  * the selected or unselected level, +0xC 0x24-byte transform copied from the identity
@@ -20,7 +19,6 @@
  * ROM: 0x8038F79C  fe_menu_update
  * ROM: 0x803ADDA8  fe_menu_draw_3d
  * ROM: 0x803AE1C0  fe_menu_screen
- * ROM: 0x800A6244  fe_title_pos_calc
  */
 #include "boot.h"
 #include "rom_calls.h"
@@ -450,46 +448,7 @@ s32 fe_menu_screen(u32 elem)
     return 1;
 }
 
-/* ---- main-image UI helper reached from the front end ----------------------- */
-
-/* title_pos_calc 0x800A6244 (main image; registry label "brake_light_update"
- * is wrong): project the 3D UI point `node` through the gfx state `gfx`
- * (camera matrix at +0, position at +0x24) for screen record idx
- * (0x8017A510 + idx * 0x48: scales +0x1C/+0x20, aspect +0x24/+0x28, centre
- * +0x2C/+0x30). Camera-space p = M (node - pos) (0x800A61B0), depth clamped
- * to >= 2.5; x = p.x / d * sx * ax + cx, y = cy - p.y / d * sy * ay, each
- * stored as s16 at xy (below -32768.0 -> 0x8000, above the limits
- * *(0x80123BD4) / *(0x80123BD8) -> 0x7FFF); p -> cam when cam != 0. */
-void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy)
-{
-    PP_FRAME_ROM(fp, 0x48);
-    pp_st_u32(fp + 0x48, idx);
-    pp_st_f32(fp + 0x3C, pp_ld_f32(node) - pp_ld_f32(gfx + 0x24));
-    pp_st_f32(fp + 0x40, pp_ld_f32(node + 4) - pp_ld_f32(gfx + 0x28));
-    pp_st_u32(fp + 0x54, cam);
-    pp_st_f32(fp + 0x44, pp_ld_f32(node + 8) - pp_ld_f32(gfx + 0x2C));
-    mat3_mul_vec3(fp + 0x3C, fp + 0x24, gfx);
-    if (pp_ld_f32(fp + 0x2C) < 2.5f) pp_st_f32(fp + 0x2C, 2.5f);
-    f32 inv = 1.0f / pp_ld_f32(fp + 0x2C);
-    u32 rec = pp_ld_u32(fp + 0x48) * 0x48 + 0x8017A510u;
-    f32 x = pp_ld_f32(fp + 0x24) * inv * pp_ld_f32(rec + 0x1C) * pp_ld_f32(rec + 0x24) + pp_ld_f32(rec + 0x2C);
-    pp_st_f32(fp + 0x34, x);
-    f32 y = pp_ld_f32(rec + 0x30) - pp_ld_f32(fp + 0x28) * inv * pp_ld_f32(rec + 0x20) * pp_ld_f32(rec + 0x28);
-    pp_st_f32(fp + 0x38, y);
-    if (x < -32768.0f) pp_st_u16(xy, 0x8000);
-    else if (pp_ld_f32(0x80123BD4u) < pp_ld_f32(fp + 0x34)) pp_st_u16(xy, 0x7FFF);
-    else pp_st_u16(xy, (u16)pp_f2i_s32(pp_ld_f32(fp + 0x34)));
-    f32 y2 = pp_ld_f32(fp + 0x38);
-    if (y2 < -32768.0f) pp_st_u16(xy + 2, 0x8000);
-    else if (pp_ld_f32(0x80123BD8u) < y2) pp_st_u16(xy + 2, 0x7FFF);
-    else pp_st_u16(xy + 2, (u16)pp_f2i_s32(pp_ld_f32(fp + 0x38)));
-    cam = pp_ld_u32(fp + 0x54);
-    if (cam != 0) {
-        pp_st_f32(cam, pp_ld_f32(fp + 0x24));
-        pp_st_f32(cam + 4, pp_ld_f32(fp + 0x28));
-        pp_st_f32(cam + 8, pp_ld_f32(fp + 0x2C));
-    }
-}
+/* title_pos_calc 0x800A6244: native, in title_pos_calc.c */
 
 /* 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
  * object-create wrapper the main menu's row set-up stores the handle of) runs the merged registry's port,
@@ -498,7 +457,5 @@ void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy)
 
 static PPRet t_draw3d(const PPArg *a) { RET0; (void)a; fe_menu_draw_3d(); return r; }
 static PPRet t_screen(const PPArg *a) { RET0; r.i = (u32)fe_menu_screen(a[0].v.i); return r; }
-static PPRet t_tpos(const PPArg *a) { RET0; fe_title_pos_calc(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i); return r; }
 const PPPortInfo fe_803ADDA8 = { "fe_menu_draw_3d", 0x803ADDA8u, "", 'v', 32, t_draw3d, 'h' };
 const PPPortInfo fe_803AE1C0 = { "fe_menu_screen", 0x803AE1C0u, "i", 'i', 32, t_screen, 'h' };
-const PPPortInfo fe_800A6244 = { "title_pos_calc", 0x800A6244u, "iiiii", 'v', 32, t_tpos, 'h' };

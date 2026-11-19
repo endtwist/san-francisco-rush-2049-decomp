@@ -158,6 +158,30 @@
   "src_sha": "103fde8be52358e14e366009045c543bab3f01951a631ca174acb6047136ba27",
   "via": "native-diffcheck"
  },
+ "race_road_next": {
+  "cases": 537,
+  "code_lines": 23,
+  "equivalent": 0,
+  "executed_lines": 18,
+  "killed": 8,
+  "log": [
+   "' < ' -> ' <= ' line 24: killed",
+   "' + ' -> ' - ' line 37: killed",
+   "' + ' -> ' - ' line 38: killed",
+   "' + ' -> ' - ' line 42: killed",
+   "' + ' -> ' - ' line 30: killed",
+   "' + ' -> ' - ' line 25: killed",
+   "' * ' -> ' + ' line 37: SURVIVED",
+   "' == ' -> ' != ' line 38: killed",
+   "' == ' -> ' != ' line 25: killed"
+  ],
+  "mutants": 9,
+  "sites_executed": 9,
+  "sites_total": 9,
+  "src": "game/race/race_road_next.c",
+  "src_sha": "8d0524277e683e35022e9c97afdfc9d4efb87a9826ce6ae3202cdd5980ff0d35",
+  "via": "native-diffcheck"
+ },
  "res_slot_release": {
   "cases": 46,
   "cases_left_out": 1,
@@ -188,6 +212,38 @@
   "sites_total": 0,
   "src": "game/track/sync_maxpath_to_checkpoint.c",
   "src_sha": "20bed504f058d5bf0591a431160f0c9789b27a34a53334280c5e05b27e53955b",
+  "via": "native-diffcheck"
+ },
+ "title_pos_calc": {
+  "cases": 443,
+  "code_lines": 31,
+  "equivalent": 0,
+  "executed_lines": 31,
+  "killed": 14,
+  "log": [
+   "' < ' -> ' <= ' line 49: killed",
+   "' - ' -> ' + ' line 40: killed",
+   "' < ' -> ' <= ' line 41: SURVIVED",
+   "' < ' -> ' <= ' line 43: killed",
+   "' != ' -> ' == ' line 53: killed",
+   "' < ' -> ' <= ' line 47: SURVIVED",
+   "' - ' -> ' + ' line 31: killed",
+   "' < ' -> ' <= ' line 34: SURVIVED",
+   "' - ' -> ' + ' line 32: killed",
+   "' - ' -> ' + ' line 30: killed",
+   "' * ' -> ' + ' line 39: killed",
+   "' * ' -> ' + ' line 40: killed",
+   "' * ' -> ' + ' line 39: killed",
+   "' * ' -> ' + ' line 40: killed",
+   "' * ' -> ' + ' line 39: killed",
+   "' * ' -> ' + ' line 40: killed",
+   "' + ' -> ' - ' line 39: killed"
+  ],
+  "mutants": 17,
+  "sites_executed": 17,
+  "sites_total": 17,
+  "src": "game/boot/title_pos_calc.c",
+  "src_sha": "b38a5c65a777d3b52b777eee3cfb83c2f4b140c7c06b549d55829e239f4667ef",
   "via": "native-diffcheck"
  },
  "trk_edge_near": {

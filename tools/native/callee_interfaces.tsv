@@ -7,7 +7,6 @@ pp_copy	host	pp_copy	9	native	nat_copy(void *dst, const void *src, size_t n): me
 0x80004990	rom	sprintf	7	native	nat_sprintf(char *dst, const char *fmt, ...)	libc vsnprintf; the ROM sprintf is a host shim (game/native/nat_host.c)	game/native/nat_host.h:nat_sprintf
 0x80007080	rom	osStartThread	5	platform	osStartThread(OSThread *)	game/native/nat_platform.c: the deterministic thread scheduler (host threads under one baton)	game/native/nat_platform.h:osStartThread
 0x8000BD90	rom	osStopThread	4	platform	osStopThread(OSThread *)	game/native/nat_platform.c	game/native/nat_platform.h:osStopThread
-0x800A6244	rom	title_pos_calc	4	convert	native signature when the function is converted	title_pos_calc: hand port in boot/boot_menu.c	-
 0x800084E0	rom	osInvalDCache	3	platform	osInvalDCache(void *, s32)	game/native/nat_platform.h: inline no-op (cache op vanishes)	game/native/nat_platform.h:osInvalDCache
 0x80008630	rom	osPiStartDma	3	platform	osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *)	vanishes into the loaders: nat_res_load / nl_res_load take the file, not a DMA; no cartridge address exists natively	vanishes
 0x800026C0	rom	inflate_decompress	2	native	nat_inflate_decompress(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)	boot host function inflate_decompress: a raw DEFLATE stream in a buffer (game/native/nat_host.c; equal to the game's output on all 134 deflate resources)	game/native/nat_host.h:nat_inflate_decompress
@@ -33,7 +32,6 @@ pp_copy	host	pp_copy	9	native	nat_copy(void *dst, const void *src, size_t n): me
 0x8009EBC0	rom	trk_scenery_cull	1	convert	native signature when the function is converted	trk_scenery_cull: render/render_adapters.c	-
 0x800A1DD4	rom	pak_dirty_mark	1	convert	native signature when the function is converted	pak_dirty_mark: modes/pak.c	-
 0x800A1F18	rom	pak_note_flush	1	convert	native signature when the function is converted	pak_note_flush: save/pak_port_flush.c	-
-0x800B9F60	rom	race_road_next	1	convert	native signature when the function is converted	race_road_next: runtime/hand_adapters.c	-
 0x800C7818	rom	pak_note_check_repair	1	convert	native signature when the function is converted	pak_note_check_repair: frontend/fe10_ptu.c / ptpak	-
 0x800C7EC8	rom	pak_ghost_entry_add	1	convert	native signature when the function is converted	pak_ghost_entry_add: save/pak_note_scan.c	-
 0x800CC040	rom	pak_ghost_save	1	convert	native signature when the function is converted	pak_ghost_save: save/ghost_save_update.c	-

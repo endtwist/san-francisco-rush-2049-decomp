@@ -10449,7 +10449,7 @@ struct arr_8017A510_t {
     f32 tanx;  /* N64 +0x14 */
     f32 tany;  /* N64 +0x18 */
     f32 invx;  /* N64 +0x1C */
-    u32 invy;  /* N64 +0x20 */
+    f32 invy;  /* N64 +0x20 */
     f32 w;  /* N64 +0x24 */
     f32 h;  /* N64 +0x28 */
     f32 nearz;  /* N64 +0x2C */
@@ -22671,9 +22671,13 @@ struct RoadPoint {
     s16 z;  /* N64 +0x4 */
 };
 
-/* RoadBranch: 16 bytes native, 16 bytes N64 */
+/* RoadBranch: 24 bytes native, 16 bytes N64 */
 struct RoadBranch {
     u8 type;  /* N64 +0x0 */
+    s8 next;  /* N64 +0x1 */
+    u16 next_pos;  /* N64 +0x2 */
+    s8 prev;  /* N64 +0x4 */
+    u16 prev_pos;  /* N64 +0x6 */
     u16 num;  /* N64 +0xA */
     RoadPoint *pts;  /* N64 +0xC */
 };
