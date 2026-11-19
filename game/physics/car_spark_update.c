@@ -16,146 +16,117 @@
  * model_mat and scene_node_orient_place (0x8008B640).
  *
  * ROM: 0x8008B69C (712 bytes)
+ *
+ * Native: the slot is a CarSlot (state, handle = scene node, index = car), the car record a CarData, the node's transform an Xform;
+ * the node calls, the orientation (LookInDir), the scaling (mat3_scale) and the texture set stay registry calls on the transform's
+ * address. The random generator is the shared seed word. The original reaches the hide at its end by a jump from two places; here
+ * the same two conditions guard the body, and a state below 0 after the body falls through to the hide (which ran twice there too:
+ * once in visual_show_set, once at the end).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "render/car_native.h"
 #include "rom_calls.h"
 
-static s32 pp_visual_show_set(s32 flag, u32 obj);
-static s32 pp_rand(void);
-static f32 pp_Random(f32 max);
-static u32 pp_model_mat(s16 idx);
-static void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz);
-void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_f22, f32 ipa_f24, s16 arg0);
+#undef car_spark_update /* rom_calls.h: the registry call macro of this function */
 
-static
-s32 pp_visual_show_set(s32 flag, u32 obj)
+void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, s16 update);
+
+/* visual_show_set: shows (flag set) or hides the slot's model node; returns the flag */
+static s32 spark_show_set(s32 flag, const CarSlot *slot)
 {
-    {
-        if (flag)
-            {
-                scene_node_show(pp_ld_s16(obj + 6 /*.model*/), 0, 15);
-            }
-        else
-            {
-                scene_node_hide(pp_ld_s16(obj + 6 /*.model*/), 1, 15);
-            }
-        return flag;
+    if (flag)
+        scene_node_show(slot->handle, 0, 15);
+    else
+        scene_node_hide(slot->handle, 1, 15);
+    return flag;
+}
+
+/* rand: steps the shared generator, 15 bits from bit 16 */
+static s32 rand_step(void)
+{
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
+    return (seed.unk_0_0 >> 16) & 32767;
+}
+
+/* Random: a float in [0, max) */
+static f32 random_f32(f32 max)
+{
+    f32 rannum;
+
+    rannum = ((f32)(rand_step() & 32767) * max) / 32768.0f;
+    return rannum;
+}
+
+/* the transform of a scene node */
+static Xform *model_mat(s16 node)
+{
+    return (Xform *)nat_map_host(models[nat_idx(node, 600)].obj);
+}
+
+/* scene_node_orient_place: the position slot holds (x, y, z) while LookInDir builds the matrix from it, then it takes (nx, ny, nz) */
+static void node_orient_place(s32 node, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
+{
+    Xform *v;
+
+    v = model_mat((s16)node);
+    v->pos_x = x;
+    v->pos_y = y;
+    v->pos_z = z;
+    LookInDir(nat_map_n64(&v->pos_x), nat_map_n64(v));
+    v->pos_x = nx;
+    v->pos_y = ny;
+    v->pos_z = nz;
+}
+
+/* places the model at the car's position along (dx, dy, dz) and scales it by speed / 100 below a speed of 100 */
+static void spark_place(const CarSlot *slot, f32 dx, f32 dy, f32 dz)
+{
+    s32 car = (s32)nat_idx(slot->index, 6);
+    s16 t;
+    Xform *m;
+
+    node_orient_place(slot->handle, game_car[car].V_A4[0], game_car[car].V_A4[1], game_car[car].V_A4[2], dx, dy, dz);
+    t = (s16)pp_f2i_s32(cars[car].magvel_3F0);
+    if (t < 100) {
+        m = model_mat(slot->handle);
+        mat3_scale(nat_map_n64(m), nat_map_n64(m), (f32)t / 1.0e2f);
     }
 }
 
-static
-s32 pp_rand(void)
+void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, s16 update)
 {
-    {
-        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
-        return (LD(g_seed) >> 16) & 32767;
+    if (update != 0 && !(gstate & 8) && !(slot->state < 0 && on == 0)) {
+        if (slot->state < 0) {
+            slot->state = 0;
+            spark_place(slot, dx, dy, dz);
+        } else if (on != 0) {
+            spark_place(slot, dx, dy, dz);
+            slot->state = (s16)(slot->state + 1);
+            if (slot->state >= 3)
+                slot->state = pp_f2i_s16(random_f32(4.0f) + 2.0f);
+        } else if (slot->state >= 4) {
+            slot->state = 3;
+        } else {
+            slot->state = (s16)(slot->state - 1);
+        }
+        if (slot->state >= 6)
+            slot->state = 5;
+        if (spark_show_set(slot->state >= 0, slot) != 0) {
+            model_part_set((s32)texframes[nat_idx(id, 386)].tex_id_0, 0, (s32)arr_80161368[nat_idx(slot->state, 10)]);
+            return;
+        }
     }
-}
-
-static
-f32 pp_Random(f32 max)
-{
-    {
-        f32 rannum;
-        rannum = ((f32)(pp_rand() & 32767) * max) / 32768.0f;
-        return rannum;
-    }
-}
-
-static
-u32 pp_model_mat(s16 idx)
-{
-    {
-        return LD(models, idx, obj);
-    }
-}
-
-static
-void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
-{
-    {
-        u32 v;
-        v = pp_model_mat((s16)idx);
-        pp_st_f32(v + 9 * 4u, x);
-        pp_st_f32(v + 10 * 4u, y);
-        pp_st_f32(v + 11 * 4u, z);
-        LookInDir(v + 9 * 4u, v);
-        pp_st_f32(v + 9 * 4u, nx);
-        pp_st_f32(v + 10 * 4u, ny);
-        pp_st_f32(v + 11 * 4u, nz);
-    }
-}
-
-void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_f22, f32 ipa_f24, s16 arg0)
-{
-    {
-        u32 car;
-        s16 t;
-        u32 m;
-        car = 0x80152818u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 952u;
-        if (arg0 != 0 && !(pp_ld_s32(0x801174B4u) & 8))
-            {
-                if (pp_ld_s16(ipa_s1 + 4 /*.state*/) < 0)
-                    {
-                        if (arg1 == 0)
-                            {
-                                goto reload;
-                            }
-                        pp_st_s16(ipa_s1 + 4 /*.state*/, 0);
-                        pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
-                        t = (s16)pp_f2i_s32(LD(cars, pp_ld_s16(ipa_s1 + 8 /*.player*/), magvel));
-                        if (t < 100)
-                            {
-                                m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
-                                mat3_scale(m, m, (f32)t / 1.0e2f);
-                            }
-                    }
-                else
-                    if (arg1 != 0)
-                        {
-                            pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
-                            t = (s16)pp_f2i_s32(LD(cars, pp_ld_s16(ipa_s1 + 8 /*.player*/), magvel));
-                            if (t < 100)
-                                {
-                                    m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
-                                    mat3_scale(m, m, (f32)t / 1.0e2f);
-                                }
-                            pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) + 1));
-                            if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 3)
-                                {
-                                    pp_st_s16(ipa_s1 + 4 /*.state*/, pp_f2i_s16(pp_Random(4.0f) + 2.0f));
-                                }
-                        }
-                    else
-                        if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 4)
-                            {
-                                pp_st_s16(ipa_s1 + 4 /*.state*/, 3);
-                            }
-                        else
-                            {
-                                pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) - 1));
-                            }
-                if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 6)
-                    {
-                        pp_st_s16(ipa_s1 + 4 /*.state*/, 5);
-                    }
-                if (pp_visual_show_set(pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 0, ipa_s1) != 0)
-                    {
-                        model_part_set((s32)LD(texframes, ipa_s2, tex_id), 0, (s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u));
-                        return;
-                    }
-            }
-reload:
-        scene_node_hide(pp_ld_s16(ipa_s1 + 6 /*.model*/), 1, 15);
-        pp_st_s16(ipa_s1 + 4 /*.state*/, -1);
-    }
+    scene_node_hide(slot->handle, 1, 15);
+    slot->state = -1;
 }
 
 PPRet pp_thunk_car_spark_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_spark_update(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, a[3].v.f, a[4].v.f, a[5].v.f, (s16)a[6].v.i);
+    pp_car_spark_update(car_slot_at(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i, a[3].v.f, a[4].v.f, a[5].v.f, (s16)a[6].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_spark_update = { "car_spark_update", 0x8008B69Cu, "iiifffi", 'v', 32, pp_thunk_car_spark_update, 'g' };

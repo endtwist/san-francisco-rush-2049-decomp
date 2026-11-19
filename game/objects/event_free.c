@@ -8,32 +8,34 @@
  * register the caller leaves it in (ipa_s0).
  *
  * ROM: 0x80098874 (100 bytes)
+ *
+ * Native: the entry is an event node (heap_800992AC_384: handle at +8, busy +12, active +13); the two list operations stay registry
+ * calls on the list headers and the node's address, as in event_post. The free list's head word is the model's event_free_list.head.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#undef event_free   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_event_free(u32 ipa_s0);
+void pp_event_free(heap_800992AC_384 *ev);
 
 /* event_free @ 0x80098874 */
-void pp_event_free(u32 ipa_s0)
+void pp_event_free(heap_800992AC_384 *ev)
 {
-    {
-        pp_st_s32(ipa_s0 + 8 * 1u, pp_ld_s32(ipa_s0 + 8 * 1u) & LD(snd_handle.index_mask));
-        if (pp_ld_s8(ipa_s0 + 13 * 1u) != 0)
-            {
-                list_remove(0x80149860u, ipa_s0);
-                pp_st_s8(ipa_s0 + 13 * 1u, 0);
-            }
-        list_insert_before(0x80149808u, ipa_s0, LD(event_free_list.head));
-        pp_st_s8(ipa_s0 + 12 * 1u, 1);
+    ev->handle = (u32)((s32)ev->handle & snd_handle.index_mask);
+    if (ev->active != 0) {
+        list_remove(0x80149860u, nat_map_n64(ev));
+        ev->active = 0;
     }
+    list_insert_before(0x80149808u, nat_map_n64(ev), event_free_list.head);
+    ev->busy = 1;
 }
 
 PPRet pp_thunk_event_free(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_event_free(a[0].v.i);
+    pp_event_free((heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_event_free = { "event_free", 0x80098874u, "i", 'v', 32, pp_thunk_event_free, 'g' };
