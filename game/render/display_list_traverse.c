@@ -14,8 +14,10 @@
  * ROM: 0x800963E8 (468 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "dl_bytes.h"
+#include "thunk_words.h"
 #include "rom_calls.h"
 #undef display_list_traverse   /* rom_calls.h names the registry call; this file defines the function */
 
@@ -64,10 +66,25 @@ void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, u32 cb)
     }
 }
 
+/* The lists a call walks are byte buffers of the loaders (big-endian words) that the native state holds as scattered members. The thunk gives
+ * the call one contiguous window of THUNK_DL_BYTES from the list's address, registered at its N64 address so that the address words of the
+ * lists inside it (nested calls and branches, the callback's argument) map to and from window bytes; the last command of the window is an end
+ * command. The words the call changed are written back. */
+#define THUNK_DL_BYTES 4096u
+
 PPRet pp_thunk_display_list_traverse(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    display_list_traverse((u8 *)nat_map_host(a[0].v.i), a[1].v.i, a[2].v.i, (s32)a[3].v.i, a[4].v.i);
+    ThunkBytes list;
+    u8 *dl = thunk_bytes_load(&list, a[0].v.i, THUNK_DL_BYTES + 8);
+
+    dl_put32(dl + THUNK_DL_BYTES, 0xDF000000u);
+    dl_put32(dl + THUNK_DL_BYTES + 4, 0);
+    memcpy(list.orig + THUNK_DL_BYTES, dl + THUNK_DL_BYTES, 8);
+    nat_foreign_add(list.n64, list.n, dl, list.n, 0, 0, "display list window");
+    display_list_traverse(dl, a[1].v.i, a[2].v.i, (s32)a[3].v.i, a[4].v.i);
+    nat_foreign_remove(dl);
+    thunk_bytes_store(&list);
     return r;
 }
 const PPPortInfo pp_info_display_list_traverse = { "display_list_traverse", 0x800963E8u, "iiiii", 'v', 32, pp_thunk_display_list_traverse, 'g' };

@@ -10,6 +10,7 @@
  * ROM: 0x800B1F30 (220 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "car_native.h"
 #include "rom_calls.h"
