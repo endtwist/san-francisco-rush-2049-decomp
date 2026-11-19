@@ -10330,25 +10330,27 @@
   "src_sha": "ad8c7f1925c66906dbd165eac80a6aac8ae22aa5009456186e0c470745150472"
  },
  "text_wrap_line_count": {
-  "code_lines": 93,
+  "cases": 44,
+  "code_lines": 64,
   "equivalent": 0,
-  "executed_lines": 83,
+  "executed_lines": 60,
   "killed": 8,
   "log": [
-   "' != ' -> ' == ' line 83: killed",
-   "' + ' -> ' - ' line 82: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 62: killed",
-   "' == ' -> ' != ' line 70: killed",
-   "' == ' -> ' != ' line 64: killed",
-   "' * ' -> ' + ' line 66: killed",
-   "' * ' -> ' + ' line 92: killed",
-   "' * ' -> ' + ' line 108: killed"
+   "' == ' -> ' != ' line 73: killed",
+   "' + ' -> ' - ' line 94: killed",
+   "' == ' -> ' != ' line 66: killed",
+   "' != ' -> ' == ' line 78: killed",
+   "' + ' -> ' - ' line 77: killed",
+   "' == ' -> ' != ' line 75: killed",
+   "' == ' -> ' != ' line 46: killed",
+   "' == ' -> ' != ' line 80: killed"
   ],
   "mutants": 8,
-  "sites_executed": 22,
-  "sites_total": 30,
+  "sites_executed": 15,
+  "sites_total": 17,
   "src": "game/camera/text_wrap_line_count.c",
-  "src_sha": "75b88b8fb0006b879d0612358d2bbbefc93087198c4d42a116a46d8c63fba993"
+  "src_sha": "3376fe2fb4bfbd2463cd8406bd078f62e7a99e4478224f5b8c2cb8f4e2d1ff01",
+  "via": "native-diffcheck"
  },
  "time_to_digits": {
   "code_lines": 36,
