@@ -1579,25 +1579,19 @@
 "src_sha": "a8679564e1c944c94481eb8958d3bcc48d1390dc10fac4d64a0f13e19b6b8770"
 },
 "car_path_point_from_section": {
-"code_lines": 7,
-"equivalent": 1,
-"executed_lines": 7,
-"killed": 6,
-"log": [
-"' + ' -> ' - ' line 18: killed",
-"' + ' -> ' - ' line 17: killed",
-"' * ' -> ' + ' line 18: killed",
-"' * ' -> ' + ' line 17: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 18: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 18: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 18: killed",
-"' + ' -> ' - ' line 18: SURVIVED"
-],
-"mutants": 7,
-"sites_executed": 17,
-"sites_total": 17,
+"cases": 74,
+"cases_left_out": 45,
+"code_lines": 6,
+"equivalent": 0,
+"executed_lines": 6,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
 "src": "game/track/car_path_point_from_section.c",
-"src_sha": "921f98d58fb6767c41bb241d6df1a1cde79fabc0b9c3816b7ededd288c59be18"
+"src_sha": "32ba02d1506438d8562c5f66511827cb057b1b34471b90c846584a36a73d3006",
+"via": "native-diffcheck"
 },
 "car_pedal_input": {
 "code_lines": 92,
@@ -1717,25 +1711,19 @@
 "src_sha": "c76a785cd077026b41a1d93a80dbd6176409cac19ad43102ed4d24a3886b4289"
 },
 "car_route_marker_init": {
-"code_lines": 11,
-"equivalent": 1,
-"executed_lines": 11,
-"killed": 6,
-"log": [
-"' + ' -> ' - ' line 17: killed",
-"' + ' -> ' - ' line 20: killed",
-"' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 22: killed",
-"' + ' -> ' - ' line 18: killed",
-"' + ' -> ' - ' line 19: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 17: SURVIVED",
-"' * ' -> ' + ' line 20: killed"
-],
-"mutants": 7,
-"sites_executed": 20,
-"sites_total": 20,
+"cases": 114,
+"cases_left_out": 6,
+"code_lines": 6,
+"equivalent": 0,
+"executed_lines": 6,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
 "src": "game/track/car_route_marker_init.c",
-"src_sha": "f146a91b02f19e4af8ef71326f00ffb6c61adc95562f30114105a6ef4fae8fa2"
+"src_sha": "667397e3af3b025672dbe88a16d812509e871a370a910df36dde04f0bd51f00c",
+"via": "native-diffcheck"
 },
 "car_sfx_play_at": {
 "code_lines": 59,

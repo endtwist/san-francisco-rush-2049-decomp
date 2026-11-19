@@ -91,3 +91,54 @@ player_xform_table_clear	5ba1a02dbeb4abf2	perturbed variant: nplayers above 4 or
 player_xform_table_clear	0b69fe33ca56e666	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
 player_xform_table_clear	3927035cb345fd2d	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
 player_xform_table_clear	3c3a2c20657f1781	perturbed variant: nplayers above 4 or below 0, the original writes past the 4-slot table
+car_path_point_from_section	832fad23f859ce65	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	459d3a675ee47018	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	4323dcb875bee2e7	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	e4dd3db7a6dacab4	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	7c5d8875d09bcfb0	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	bbacd701f03fa002	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	832fbca26859de14	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	832fad23f8598966	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	40ad1bcec2316ec7	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	d0d7aeddab54e51c	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	4083b051f838ab5e	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	437b4a03246ff407	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	d12d8dfabf002796	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	36b919ad1c5be71a	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	0ec234298406f5e7	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	517e16878ef0e155	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	406e3948eb2ac18e	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	fb880efcdf115065	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	9cf1fe459312d24a	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	406e394f6b2dc1b3	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	37ebfa6f93a07786	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	37df8de89144b7c3	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	eac65468bbd15e42	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	40b65b8ae97bcdce	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	5101499d72fa98f2	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	765b42f4e24c8348	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	6982f06eee4c4fea	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	40b65b89e97acdcf	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	3627aa2486f16df4	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	4072f31f4ee90900	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	bb60163a0bb01ffb	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	37d9c9fb39a60390	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	40735b4537978e6d	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	a8444a54ce94383f	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	0ec85a8290e84a80	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	d1318e16cc933127	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	20bf91b12581d6cd	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	3edbf2978ba78490	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	6982f7714c767c90	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	364aa0c1f809816c	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	5d1ae14e0ee222cd	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	510735187b82d671	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	aa69ef09e48cf1dc	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	36bd64f5b50d19b3	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_path_point_from_section	5d8b1857dc447db6	perturbed variant: car index outside 0..5, last_cp outside 0..9 or the point slot outside 0..8: the original reads past the tables
+car_route_marker_init	1b21392c70d70f88	perturbed variant: path slot outside 0..5 (the original writes in a neighbouring record)
+car_route_marker_init	79899fc7d112556e	perturbed variant: path slot outside 0..5 (the original writes in a neighbouring record)
+car_route_marker_init	c389da1a83ce669d	perturbed variant: path slot outside 0..5 (the original writes in a neighbouring record)
+car_route_marker_init	4e64749ff4e9306d	perturbed variant: path slot outside 0..5 (the original writes in a neighbouring record)
+car_route_marker_init	3d2f98124d17ba70	perturbed variant: path slot outside 0..5 (the original writes in a neighbouring record)
+car_route_marker_init	c2310121122d7cc9	perturbed variant: path slot outside 0..5 (the original writes in a neighbouring record)
