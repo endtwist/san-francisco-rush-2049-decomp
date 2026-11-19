@@ -1247,3 +1247,11 @@ root pad_calib 0x80149AF8 PadCalib 4 fixed
 struct PadRepeatTs 128
   ts 0 u32[32]
 root pad_repeat_ts 0x80149B90 PadRepeatTs 4 fixed
+# ---- round 2, lane r2-B9 (event_post): the four argument words of an event record (written by event_post, +28 .. +43; the generated record has no member there)
+field heap_800992AC_384 0x1C s32 arg0
+field heap_800992AC_384 0x20 s32 arg1
+field heap_800992AC_384 0x24 s32 arg2
+field heap_800992AC_384 0x28 s32 arg3
+#   the list link words of an event node (+0 next, +4 prev: the free list, then the event list; written by event_alloc / list_insert_before, which are still registry calls and hold N64 addresses)
+field heap_800992AC_384 0x0 u32 link_next
+field heap_800992AC_384 0x4 u32 link_prev
