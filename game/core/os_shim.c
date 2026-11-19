@@ -20,6 +20,8 @@
 /* ---- message queues ----------------------------------------------------- */
 void osCreateMesgQueue(OSMesgQueue* mq, OSMesg* msg, s32 count)
 {
+    mq->mtqueue = 0;
+    mq->fullqueue = 0;
     mq->validCount = 0;
     mq->first = 0;
     mq->msgCount = count;

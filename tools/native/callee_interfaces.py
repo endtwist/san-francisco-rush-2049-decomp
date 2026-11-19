@@ -8,13 +8,17 @@ Disposition (schedule.py reads the .tsv; native / platform / scalar clear the es
 every observed target of the caller is convertible, the others keep it):
   native    a native-pointer version exists (libc, a typed accessor of game/native, the native heap / loaders): callers pass `T *`
   platform  libultra / platform layer: the standard typed prototype (OSMesgQueue *, OSThread *, OSPfs *, ...); the object it takes
-            is platform state outside the sim-state model (not hashed, not serialized). `where` names the file that has it today
-            (game/core/os_shim.c) or says "at the switch" when only the prototype exists (game/native/nat_platform.h)
+            is platform state outside the sim-state model (not hashed, not serialized). Implemented in game/native/nat_platform.c
+            (prototypes and objects in nat_platform.h); a call that vanishes in the end state (cache ops, MMIO notes, physical
+            addresses, PI DMA) says so in `implemented_in`
   scalar    takes no address: the scan counted a scalar expression
   dispatch  a call through a computed target (pp_call_*): judged by the targets the 22 sessions observed
   convert   a game function without a registry entry (hand port, host function of boot/): must become a unit or be converted
             where it is; callers stay blocked until then
   keep      still takes addresses; reason and how callers pass them in the last column
+Column implemented_in: where the native interface lives -- `file:function` (game/native), `libc:name` / `libz:name` (the C library),
+`vanishes` (the call is deleted by the callers), `-` (dispatch / convert / keep rows). `python3 tools/native/callee_interfaces.py
+--check` verifies every platform / native / scalar row: the function exists in the header, and platform_test.c refers to it.
 
 Data below is the single source; counts come from schedule.py.
 """
@@ -23,67 +27,81 @@ import collections, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+def _keep_callers():
+    """the functions that call pp_interp / pp_Hidden, read from tools/native/callgraph_static.tsv (tools/native/callgraph.py)"""
+    out = collections.defaultdict(list)
+    path = os.path.join(HERE, 'callgraph_static.tsv')
+    if os.path.exists(path):
+        for l in open(path):
+            p = l.rstrip('\n').split('\t')
+            if len(p) >= 5 and p[3] in ('pp_interp', 'pp_Hidden'):
+                out[p[3]].append('%s (%s, %s site%s)' % (p[0], p[1], p[4], '' if p[4] == '1' else 's'))
+    return {k: '; '.join(sorted(v)) if v else 'none' for k, v in ((k, out.get(k, [])) for k in ('pp_interp', 'pp_Hidden'))}
+
+
+KEEP_CALLERS = _keep_callers()
+
 # ---- host / runtime callees: name -> (disposition, native interface, why)
 HOST = {
     'pp_call_i': ('dispatch', 'direct C call of the callee, or a function pointer / enum + table where the target is data',
                   'the callee is the escape, not pp_call: judged by the targets observed for the caller'),
     'pp_call_v': ('dispatch', 'as pp_call_i', 'as pp_call_i'),
     'pp_call_f': ('dispatch', 'as pp_call_i', 'as pp_call_i'),
-    'pp_copy': ('native', 'memcpy(dst, src, n) on typed pointers, or struct assignment', 'a copy of N bytes between two typed objects'),
-    'pp_copy_block': ('native', 'memcpy / struct assignment', 'as pp_copy'),
-    'pp_strcpy_': ('native', 'strcpy on char *', 'libc'),
-    'pp_read_buf': ('native', 'loader accessor: nl_* reads the resource into a typed buffer', 'resource read; game/native/loaders'),
-    'pp_list_head_clear': ('native', 'list_head_clear(ListHead *)', 'typed list head of the record the caller owns'),
-    'pp_list_head_init': ('native', 'list_head_init(ListHead *)', 'as pp_list_head_clear'),
-    'pp_list_init': ('native', 'list_init(List *)', 'as pp_list_head_clear'),
-    'pp_pool_init': ('native', 'pool_init(Pool *, ...)', 'typed pool record'),
-    'pp_mem_free': ('native', 'nat_heap_free(addr, tag) / free', 'game/native/nat_heap.h'),
-    'pp_heap_resolve_arg': ('native', 'nat_heap_find(addr) returns Heap *', 'game/native/nat_heap.h'),
-    'pp_heap_resolve_arg_compact': ('native', 'nat_heap_find(addr)', 'game/native/nat_heap.h'),
-    'pp_heap_or_default': ('native', 'nat_heap_default()', 'game/native/nat_heap.h'),
-    'pp_irand': ('native', 'irand() on the game RNG state (g_seed): no address', 'the argument is a scalar'),
-    'pp_rand_r': ('native', 'rand_r(unsigned *seed) on the native seed member', 'typed pointer to the seed'),
-    'pp_mmio_note': ('platform', 'vanishes: hardware register note, no game state', 'DMA_CACHE_SEG rule: game code never touches MMIO'),
-    'pp_guPerspectiveF': ('platform', 'guPerspectiveF(float mf[4][4], ...)', 'libultra gu with a native float matrix'),
-    'pp_guOrthoF': ('platform', 'guOrthoF(float mf[4][4], ...)', 'libultra gu with a native float matrix'),
-    'pp___write_exponent': ('native', 'static helper of the printf formatter; snprintf on char *', 'host printf'),
+    'pp_copy': ('native', 'nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment', 'a copy of N bytes between two typed objects (regions may overlap)'),
+    'pp_copy_block': ('native', 'nat_copy_block(void *dst, const void *src, size_t n)', 'as pp_copy'),
+    'pp_strcpy_': ('native', 'nat_strcpy(char *dst, const char *src)', 'libc strcpy'),
+    'pp_read_buf': ('native', 'none: zlib\'s read_buf is internal to libz; the game\'s deflate files (game/inflate) are replaced by zlib', 'a static helper of the deflate port; the native build calls deflate() of libz (nl_save.c already uses libz for the ghost frames)'),
+    'pp_list_head_clear': ('native', 'nat_list_head_clear(NatList *)', 'typed list header of the record the caller owns'),
+    'pp_list_head_init': ('native', 'nat_list_head_init(NatList *, s8 a, s8 b)', 'as pp_list_head_clear'),
+    'pp_list_init': ('native', 'nat_list_init(NatList *, s8 indirect, s8 doubly)', 'as pp_list_head_clear'),
+    'pp_pool_init': ('native', 'nat_pool_init(NatPool *, void *mem, s32 count, s32 size) / nat_pool_header_init(NatPool *, void *mem, s32 size, s32 count, u8 doubly); nat_pool_alloc, nat_pool_node_remove', 'typed pool record over a caller-owned slot array; ALLOC_ORDER: ascending free list at start, first free taken, LIFO after remove'),
+    'pp_mem_free': ('native', 'nat_mem_free(u32 addr) = heap lock, nat_heap_free(addr, 0), unlock', 'game/native/nat_host.h over nat_heap.h and the platform lock queue'),
+    'pp_heap_resolve_arg': ('native', 'nat_heap_resolve_arg(Heap *) returns the heap or the default heap', 'game/native/nat_host.h over nat_heap_default()'),
+    'pp_heap_resolve_arg_compact': ('native', 'nat_heap_resolve_arg_compact(Heap *)', 'as pp_heap_resolve_arg'),
+    'pp_heap_or_default': ('native', 'nat_heap_or_default(Heap *)', 'as pp_heap_resolve_arg'),
+    'pp_irand': ('native', 'nat_irand(u32 *seed, u16 max)', 'the seed is a typed word of the session generator'),
+    'pp_rand_r': ('native', 'nat_rand_r(u32 *seed)', 'typed pointer to the seed'),
+    'pp_mmio_note': ('platform', 'vanishes: hardware register note, no game state', 'DMA_CACHE_SEG rule: game code never touches MMIO; the AI registers are the host variables nat_ai_dacrate / nat_ai_bitrate of osAiSetFrequency'),
+    'pp_guPerspectiveF': ('platform', 'guPerspectiveF(float mf[4][4], u16 *persp_norm, float fovy, float aspect, float near, float far, float scale)', 'libultra gu with a native float matrix (game/native/nat_host.c; the ROM sinf / cosf bit for bit)'),
+    'pp_guOrthoF': ('platform', 'guOrthoF(float mf[4][4], float l, float r, float b, float t, float n, float f, float scale)', 'libultra gu with a native float matrix'),
+    'pp___write_exponent': ('native', 'snprintf on char * (libc)', 'a static helper of the ROM printf formatter; the native build formats with the C library (nat_sprintf)'),
     '__builtin_va_start': ('scalar', 'va_start', 'compiler builtin'),
     '__builtin_va_end': ('scalar', 'va_end', 'compiler builtin'),
-    'osRecvMesg': ('platform', 'osRecvMesg(OSMesgQueue *, OSMesg *, s32)', 'game/core/os_shim.c'),
-    'osSendMesg': ('platform', 'osSendMesg(OSMesgQueue *, OSMesg, s32)', 'game/core/os_shim.c'),
-    'pp_interp': ('keep', 'none: runs ROM machine code in the MIPS interpreter', 'no ROM code exists in the end state; the caller must not need it (the interpreter hosts the ROM-only functions that no hand port replaces)'),
-    'pp_Hidden': ('keep', 'none', 'a hidden-argument shim of the registry (runtime/): vanishes with the registry at the switch; callers pass the typed argument directly'),
+    'osRecvMesg': ('platform', 'osRecvMesg(OSMesgQueue *, OSMesg *, s32)', 'game/native/nat_platform.c (semantics of game/core/os_shim.c, plus blocking)'),
+    'osSendMesg': ('platform', 'osSendMesg(OSMesgQueue *, OSMesg, s32)', 'game/native/nat_platform.c'),
+    'pp_interp': ('keep', 'none: no ROM code in the end state', 'a static helper of the caller\'s own file (s16 interp(a, b, rem, total) of physics/enginetorque.c), not the MIPS interpreter: it converts with its file. Callers still reaching it (tools/native/callgraph.py): ' + KEEP_CALLERS['pp_interp']),
+    'pp_Hidden': ('keep', 'none: no ROM code in the end state', 'a static helper of the caller\'s own file (s32 Hidden(blt, hide)), not a registry shim: it converts with its file. Callers still reaching it (tools/native/callgraph.py): ' + KEEP_CALLERS['pp_Hidden']),
 }
 HOST_DEFAULT = ('keep', 'none', 'not classified: runtime helper that takes an address; no native counterpart recorded')
 
 # ---- ROM-only callees (no registry unit): address -> (disposition, native interface, why)
 LIBULTRA_SHIM = 'host shim in game/runtime/shims/shims.c (HLE)'
 ROM = {
-    '0x800075E0': ('platform', 'osSendMesg(OSMesgQueue *, OSMesg, s32)', 'game/core/os_shim.c has it with native pointers; queue objects are platform state'),
-    '0x80007270': ('platform', 'osRecvMesg(OSMesgQueue *, OSMesg *, s32)', 'game/core/os_shim.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)'),
-    '0x80006A00': ('platform', 'osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)', 'game/core/os_shim.c'),
-    '0x80004990': ('native', 'snprintf / sprintf on char *', 'libc; the ROM sprintf is a host shim'),
-    '0x80007080': ('platform', 'osStartThread(OSThread *)', 'prototype in game/native/nat_platform.h, at the switch (host thread layer)'),
-    '0x8000BD90': ('platform', 'osStopThread(OSThread *)', 'prototype in game/native/nat_platform.h; the shim is a no-op'),
-    '0x80006F30': ('platform', 'osCreateThread(OSThread *, OSId, void (*)(void *), void *, void *, OSPri)', 'prototype in game/native/nat_platform.h, at the switch'),
-    '0x800084E0': ('platform', 'osInvalDCache(void *, s32)', 'game/native/nat_platform.h: no-op on the host (cache op vanishes)'),
+    '0x800075E0': ('platform', 'osSendMesg(OSMesgQueue *, OSMesg, s32)', 'game/native/nat_platform.c; queue objects are platform state'),
+    '0x80007270': ('platform', 'osRecvMesg(OSMesgQueue *, OSMesg *, s32)', 'game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)'),
+    '0x80006A00': ('platform', 'osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)', 'game/native/nat_platform.c'),
+    '0x80004990': ('native', 'nat_sprintf(char *dst, const char *fmt, ...)', 'libc vsnprintf; the ROM sprintf is a host shim (game/native/nat_host.c)'),
+    '0x80007080': ('platform', 'osStartThread(OSThread *)', 'game/native/nat_platform.c: the deterministic thread scheduler (host threads under one baton)'),
+    '0x8000BD90': ('platform', 'osStopThread(OSThread *)', 'game/native/nat_platform.c'),
+    '0x80006F30': ('platform', 'osCreateThread(OSThread *, OSId, void (*)(void *), void *, void *, OSPri)', 'game/native/nat_platform.c'),
+    '0x800084E0': ('platform', 'osInvalDCache(void *, s32)', 'game/native/nat_platform.h: inline no-op (cache op vanishes)'),
     '0x80008460': ('platform', 'osInvalICache(void *, s32)', 'game/native/nat_platform.h: no-op'),
     '0x80007CA0': ('platform', 'osWritebackDCache(void *, s32)', 'game/native/nat_platform.h: no-op'),
     '0x8000D5C0': ('platform', 'osVirtualToPhysical(void *)', 'vanishes: no physical addresses in native code; DMA is the loader'),
-    '0x80008630': ('platform', 'osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *)', 'vanishes into the loaders: nat_res_load / nl_res_load take the file, not a DMA'),
-    '0x80008590': ('native', 'memset(p, 0, n)', 'libc'),
-    '0x8000A194': ('platform', 'osMotorInit(OSMesgQueue *, OSPfs *, int)', 'prototype in game/native/nat_platform.h, at the switch (rumble pak)'),
-    '0x80009F20': ('platform', '__osMotorAccess(OSPfs *, s32)', 'prototype in game/native/nat_platform.h, at the switch'),
-    '0x80009450': ('platform', 'osContInit(OSMesgQueue *, u8 *, OSContStatus *)', 'prototype in game/native/nat_platform.h, at the switch'),
-    '0x8000A520': ('platform', 'osPfsFileState(OSPfs *, s32, OSPfsState *)', 'prototype in game/native/nat_platform.h, at the switch (Controller Pak)'),
-    '0x8000B240': ('platform', 'osPfsFreeBlocks(OSPfs *, s32 *)', 'prototype in game/native/nat_platform.h, at the switch'),
-    '0x8000A700': ('platform', 'osPfsDeleteFile(OSPfs *, u16, u32, u8 *, u8 *)', 'prototype in game/native/nat_platform.h, at the switch'),
-    '0x80009C10': ('platform', 'osPfsInitPak(OSMesgQueue *, OSPfs *, int)', 'prototype in game/native/nat_platform.h, at the switch'),
-    '0x8000AEC4': ('platform', 'osPfsReadWriteFile(OSPfs *, s32, u8, int, int, u8 *)', 'prototype in game/native/nat_platform.h, at the switch'),
-    '0x80097798': ('native', 'nat_res_load(heap, id, file, size, flags, mirror, &err)', 'boot host function res_request; the native loaders replace it (game/native/nat_res.h)'),
-    '0x800026C0': ('native', 'the native inflate of game/native/loaders', 'boot host function inflate_decompress'),
-    '0x80002660': ('native', 'the native lzss of game/native/loaders', 'boot host function lzss_decompress'),
-    '0x8000697C': ('native', 'the native inflate of game/native/loaders (nl_save: ghost data)', 'boot host function inflate_ram'),
+    '0x80008630': ('platform', 'osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *)', 'vanishes into the loaders: nat_res_load / nl_res_load take the file, not a DMA; no cartridge address exists natively'),
+    '0x80008590': ('native', 'nat_bzero(void *p, size_t n)', 'libc memset 0 (game/native/nat_host.h)'),
+    '0x8000A194': ('platform', 'osMotorInit(OSMesgQueue *, OSPfs *, int)', 'game/native/nat_platform.c: the host rumble sink (nat_rumble_set_sink / nat_rumble_log)'),
+    '0x80009F20': ('platform', '__osMotorAccess(OSPfs *, s32)', 'game/native/nat_platform.c'),
+    '0x80009450': ('platform', 'osContInit(OSMesgQueue *, u8 *, OSContStatus *)', 'game/native/nat_platform.c'),
+    '0x8000A520': ('platform', 'osPfsFileState(OSPfs *, s32, OSPfsState *)', 'game/native/nat_platform.c: the host pak image (32 KB, libultra page layout)'),
+    '0x8000B240': ('platform', 'osPfsFreeBlocks(OSPfs *, s32 *)', 'game/native/nat_platform.c'),
+    '0x8000A700': ('platform', 'osPfsDeleteFile(OSPfs *, u16, u32, u8 *, u8 *)', 'game/native/nat_platform.c'),
+    '0x80009C10': ('platform', 'osPfsInitPak(OSMesgQueue *, OSPfs *, int)', 'game/native/nat_platform.c'),
+    '0x8000AEC4': ('platform', 'osPfsReadWriteFile(OSPfs *, s32, u8, int, int, u8 *)', 'game/native/nat_platform.c'),
+    '0x80097798': ('native', 'nat_res_load(heap, id, file, size, flags, mirror, &err)', 'boot host function res_request; the native loaders replace it (game/native/nat_res.h; nat_host.h names it nat_res_request)'),
+    '0x800026C0': ('native', 'nat_inflate_decompress(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)', 'boot host function inflate_decompress: a raw DEFLATE stream in a buffer (game/native/nat_host.c; equal to the game\'s output on all 134 deflate resources)'),
+    '0x80002660': ('native', 'nat_lzss_decompress(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)', 'boot host function lzss_decompress: the game\'s LZSS in a buffer (game/native/nat_host.c; equal to the game\'s output on all 48 lzss resources)'),
+    '0x8000697C': ('native', 'nat_inflate_ram(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)', 'boot host function inflate_ram: RAM to RAM raw DEFLATE (ghost data, text); nl_save.c uses the same libz stream'),
     '0x80001B44': ('convert', 'viewport_setup(Viewport *, ...)', 'host function of boot/boot_adapters.c: no registry entry, takes the viewport record'),
 }
 CONVERT_WHY = {
@@ -119,6 +137,72 @@ CONVERT_WHY = {
     '0x800A1F18': 'pak_note_flush: save/pak_port_flush.c',
     '0x800CC040': 'pak_ghost_save: save/ghost_save_update.c',
 }
+
+
+# Where each platform / native / scalar callee is implemented: `file:function` (game/native), libc:/libz: names, `vanishes`
+IMPL = {
+    'pp_copy': 'game/native/nat_host.h:nat_copy', 'pp_copy_block': 'game/native/nat_host.h:nat_copy_block',
+    'pp_strcpy_': 'game/native/nat_host.h:nat_strcpy', 'pp_read_buf': 'libz:deflate',
+    'pp_list_head_clear': 'game/native/nat_host.h:nat_list_head_clear', 'pp_list_head_init': 'game/native/nat_host.h:nat_list_head_init',
+    'pp_list_init': 'game/native/nat_host.h:nat_list_init', 'pp_pool_init': 'game/native/nat_host.h:nat_pool_init',
+    'pp_mem_free': 'game/native/nat_host.h:nat_mem_free', 'pp_heap_resolve_arg': 'game/native/nat_host.h:nat_heap_resolve_arg',
+    'pp_heap_resolve_arg_compact': 'game/native/nat_host.h:nat_heap_resolve_arg_compact',
+    'pp_heap_or_default': 'game/native/nat_host.h:nat_heap_or_default', 'pp_irand': 'game/native/nat_host.h:nat_irand',
+    'pp_rand_r': 'game/native/nat_host.h:nat_rand_r', 'pp_mmio_note': 'vanishes',
+    'pp_guPerspectiveF': 'game/native/nat_host.h:guPerspectiveF', 'pp_guOrthoF': 'game/native/nat_host.h:guOrthoF',
+    'pp___write_exponent': 'libc:snprintf', '__builtin_va_start': 'compiler:va_start', '__builtin_va_end': 'compiler:va_end',
+    'osRecvMesg': 'game/native/nat_platform.h:osRecvMesg', 'osSendMesg': 'game/native/nat_platform.h:osSendMesg',
+    '0x800075E0': 'game/native/nat_platform.h:osSendMesg', '0x80007270': 'game/native/nat_platform.h:osRecvMesg',
+    '0x80006A00': 'game/native/nat_platform.h:osCreateMesgQueue', '0x80004990': 'game/native/nat_host.h:nat_sprintf',
+    '0x80007080': 'game/native/nat_platform.h:osStartThread', '0x8000BD90': 'game/native/nat_platform.h:osStopThread',
+    '0x80006F30': 'game/native/nat_platform.h:osCreateThread', '0x800084E0': 'game/native/nat_platform.h:osInvalDCache',
+    '0x80008460': 'game/native/nat_platform.h:osInvalICache', '0x80007CA0': 'game/native/nat_platform.h:osWritebackDCache',
+    '0x8000D5C0': 'vanishes', '0x80008630': 'vanishes', '0x80008590': 'game/native/nat_host.h:nat_bzero',
+    '0x8000A194': 'game/native/nat_platform.h:osMotorInit', '0x80009F20': 'game/native/nat_platform.h:__osMotorAccess',
+    '0x80009450': 'game/native/nat_platform.h:osContInit', '0x8000A520': 'game/native/nat_platform.h:osPfsFileState',
+    '0x8000B240': 'game/native/nat_platform.h:osPfsFreeBlocks', '0x8000A700': 'game/native/nat_platform.h:osPfsDeleteFile',
+    '0x80009C10': 'game/native/nat_platform.h:osPfsInitPak', '0x8000AEC4': 'game/native/nat_platform.h:osPfsReadWriteFile',
+    '0x80097798': 'game/native/nat_res.h:nat_res_load', '0x800026C0': 'game/native/nat_host.h:nat_inflate_decompress',
+    '0x80002660': 'game/native/nat_host.h:nat_lzss_decompress', '0x8000697C': 'game/native/nat_host.h:nat_inflate_ram',
+}
+
+
+def implemented_in(callee, disp):
+    if disp in ('dispatch', 'convert', 'keep'):
+        return '-'
+    return IMPL.get(callee, '?')
+
+
+def check():
+    """every platform / native / scalar row names an implementation that exists in a header of game/native and that platform_test.c
+    (or codec_check.c, res_test.c) refers to; vanishes / libc / libz / compiler are listed as such"""
+    import csv
+    root = os.path.abspath(os.path.join(HERE, '..', '..'))
+    hdr = {}
+    for h in ('nat_platform.h', 'nat_host.h', 'nat_res.h', 'nat_heap.h'):
+        hdr[h] = open(os.path.join(root, 'game', 'native', h)).read()
+    tests = ''.join(open(os.path.join(HERE, t)).read() for t in ('platform_test.c', 'platform_ref.c', 'res_test.c', 'codec_check.c'))
+    bad = 0
+    n = collections.Counter()
+    for r in csv.DictReader(open(os.path.join(HERE, 'callee_interfaces.tsv')), delimiter='\t'):
+        if r['disposition'] not in ('native', 'platform', 'scalar'):
+            continue
+        impl = r['implemented_in']
+        kind = impl.split(':')[0]
+        if impl in ('vanishes',) or kind in ('libc', 'libz', 'compiler'):
+            n[impl if impl == 'vanishes' else kind] += 1
+            continue
+        path, fn = impl.rsplit(':', 1)
+        h = os.path.basename(path)
+        ok_decl = re.search(r'\b' + re.escape(fn) + r'\b', hdr.get(h, '')) is not None
+        ok_test = re.search(r'\b' + re.escape(fn) + r'\b', tests) is not None
+        if not (ok_decl and ok_test):
+            bad += 1
+            print('CHECK FAIL %-28s %-45s declared %s, tested %s' % (r['callee'], impl, ok_decl, ok_test))
+        else:
+            n['function'] += 1
+    print('callee_interfaces check: %s; %d problems' % (', '.join('%d %s' % (v, k) for k, v in sorted(n.items())), bad))
+    return bad
 
 
 def classify_host(nm):
@@ -173,9 +257,9 @@ def main():
     out = rows(C)
     out.sort(key=lambda r: (-r[3], r[0]))
     with open(os.path.join(HERE, 'callee_interfaces.tsv'), 'w') as f:
-        f.write('callee\tkind\tname\tunits_with_site\tdisposition\tnative_interface\twhy\n')
+        f.write('callee\tkind\tname\tunits_with_site\tdisposition\tnative_interface\twhy\timplemented_in\n')
         for r in out:
-            f.write('\t'.join(str(x) for x in r) + '\n')
+            f.write('\t'.join(str(x) for x in r + (implemented_in(r[0], r[4]),)) + '\n')
     cnt = collections.Counter((r[1], r[4]) for r in out)
     for k, v in sorted(cnt.items()):
         print('%-5s %-9s %d callees' % (k[0], k[1], v))
@@ -183,4 +267,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if '--check' in sys.argv:
+        sys.exit(1 if check() else 0)
     main()

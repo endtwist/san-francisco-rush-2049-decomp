@@ -1,15 +1,32 @@
 /*
- * nat_platform.h -- the platform (libultra) calls the converted code makes, with native-pointer prototypes.
+ * nat_platform.h -- the platform (libultra) layer of the native build: native-pointer prototypes and the platform objects.
  *
- * tools/native/callee_interfaces.tsv lists every callee that took an N64 address and what it becomes; the `platform` rows are here.
- * The objects these functions take (OSMesgQueue, OSThread, OSPfs, ...) are platform state: declared with their libultra types,
- * outside the sim-state model (not hashed, not serialized). Game code passes `&object`, never an address word.
+ * tools/native/callee_interfaces.tsv lists every callee that took an N64 address and what it becomes; the `platform` rows are here,
+ * implemented in game/native/nat_platform.c. The objects these functions take (OSThread, OSMesgQueue, OSPfs, OSContStatus,
+ * OSPfsState, OSIoMesg) are platform state: declared with their libultra members, outside the sim-state model (not hashed, not
+ * serialized). Game code passes `&object`, never an address word.
  *
- *   in game/core/os_shim.c today:  osCreateMesgQueue, osSendMesg, osJamMesg, osRecvMesg (OSMesgQueue *), osSetEventMesg, osViSetEvent
- *   inline here (no host effect):  osInvalDCache, osInvalICache, osWritebackDCache (cache ops vanish); osVirtualToPhysical is
- *                                  deliberately absent: native code has no physical addresses (a DMA is a loader call)
- *   declared here, provided by the platform layer at the switch (the host thread, controller and Controller Pak layers; the
- *   current host shims are the HLE ones of game/runtime/shims/shims.c on N64 addresses): the rest below
+ *   threads        osCreateThread / osStartThread / osStopThread / osDestroyThread / osYieldThread / osGetThreadId / osGetThreadPri /
+ *                  osSetThreadPri: a deterministic scheduler with libultra's rules (highest priority runs, FIFO among equals, a
+ *                  started thread of higher priority preempts the caller, blocking calls switch). One host thread per OSThread but
+ *                  exactly one runs at a time (a baton under one mutex): the hand-off order never depends on the host. The host
+ *                  program's own thread is the implicit thread of priority 0 (libultra's idle thread): it drives retraces.
+ *   message queues osCreateMesgQueue / osSendMesg / osJamMesg / osRecvMesg / osSetEventMesg / osViSetEvent: the semantics of
+ *                  game/core/os_shim.c (the reference of platform_test) plus real blocking: a blocking call that would block
+ *                  parks the thread when another thread can run, and returns -1 (the os_shim answer) when none can.
+ *   controllers    osContInit (host controller table: nat_cont_attach), osMotorInit / __osMotorAccess (a host rumble sink with the
+ *                  exact call sequence: nat_rumble_set_sink / nat_rumble_log)
+ *   Controller Pak osPfsInitPak / osPfsFileState / osPfsFreeBlocks / osPfsDeleteFile / osPfsReadWriteFile / osPfsAllocateFile /
+ *                  osPfsRepairId on a host pak image (32 KB, the libultra page layout: ID page, inode table + backup, directory,
+ *                  data pages); nat_pak_attach / nat_pak_save / nat_pak_load move the image to and from a host file
+ *   audio / clock  osAiSetFrequency (the AI registers are host variables), osGetCount / osGetTime on the retrace count
+ *   inline         osInvalDCache, osInvalICache, osWritebackDCache (cache ops vanish)
+ *   vanishes       osVirtualToPhysical, osPiStartDma (native code has no physical or cartridge addresses: a read of a resource is a
+ *                  loader call, game/native/nat_res.h), the MMIO notes of the AI code
+ *
+ * game/core/core.h declares the same names with the same OSMesgQueue / OSIoMesg layout (the host layer of the emulated runtime,
+ * which nat.h pulls in through pp_rt.h): either header may come first, the types are defined once (NAT_PLATFORM_TYPES). A program
+ * links nat_platform.c or game/core/os_shim.c, never both: the switch removes the second.
  */
 #ifndef NAT_PLATFORM_H
 #define NAT_PLATFORM_H
@@ -17,24 +34,210 @@
 #include <stddef.h>
 #include <stdint.h>
 
-struct OSThread; struct OSPfs; struct OSContStatus; struct OSPfsState; struct OSIoMesg;
-struct OSMesgQueue;
+typedef void *OSMesg;
+typedef int32_t OSPri;
+typedef int32_t OSId;
+typedef uint32_t OSEvent;
+typedef uint64_t OSTime;
 
+struct OSThread; struct OSMesgQueue;
+
+/* ---- threads */
+#define OS_STATE_STOPPED  1
+#define OS_STATE_RUNNABLE 2
+#define OS_STATE_RUNNING  4
+#define OS_STATE_WAITING  8
+#define OS_FLAG_EXITED    0x0100        /* the entry function returned (the thread may be started again) */
+
+typedef struct OSThread {
+    struct OSThread *next;              /* wait queue / run order link */
+    OSPri priority;
+    struct OSMesgQueue *queue;          /* the queue the thread waits on (also while stopped), else NULL */
+    uint16_t state;                     /* OS_STATE_* */
+    uint16_t flags;
+    OSId id;
+    void (*entry)(void *);
+    void *arg;
+    void *host;                         /* the scheduler's record of the thread (platform-private) */
+    uint64_t seq;                       /* order of becoming runnable: FIFO among equal priorities */
+    int32_t wake;                       /* result of a blocking call that was woken without its message (-1: deadlock break) */
+} OSThread;
+
+void osCreateThread(OSThread *t, int32_t id, void (*entry)(void *), void *arg, void *stack_top, int32_t pri);
+void osStartThread(OSThread *t);
+void osStopThread(OSThread *t);                 /* NULL: the calling thread */
+void osDestroyThread(OSThread *t);
+void osYieldThread(void);
+int32_t osGetThreadId(OSThread *t);             /* NULL: the calling thread */
+int32_t osGetThreadPri(OSThread *t);
+void osSetThreadPri(OSThread *t, int32_t pri);
+OSThread *nat_thread_current(void);             /* the running thread (the implicit host thread before any start) */
+
+/* ---- message queues */
+#define OS_MESG_NOBLOCK 0
+#define OS_MESG_BLOCK   1
+
+#ifndef GAMECORE_CORE_H                 /* core.h defines the same two types (NAT_PLATFORM_TYPES tells it not to) */
+#define NAT_PLATFORM_TYPES
+typedef struct OSMesgQueue {
+    struct OSThread *mtqueue;           /* threads blocked in osRecvMesg */
+    struct OSThread *fullqueue;         /* threads blocked in osSendMesg / osJamMesg */
+    int32_t validCount;                 /* messages queued */
+    int32_t first;                      /* index of the oldest */
+    int32_t msgCount;                   /* capacity */
+    OSMesg *msg;                        /* caller-owned buffer */
+} OSMesgQueue;
+typedef struct OSIoMesgHdr { uint16_t type; uint8_t pri; uint8_t status; OSMesgQueue *retQueue; } OSIoMesgHdr;
+typedef struct OSIoMesg {
+    OSIoMesgHdr hdr;
+    void *dramAddr;
+    uint32_t devAddr;
+    uint32_t size;
+    void *piHandle;
+} OSIoMesg;
+#endif
+
+#define MQ_GET_COUNT(mq) ((mq)->validCount)
+#define MQ_IS_EMPTY(mq)  (MQ_GET_COUNT(mq) == 0)
+#define MQ_IS_FULL(mq)   (MQ_GET_COUNT(mq) >= (mq)->msgCount)
+
+void osCreateMesgQueue(OSMesgQueue *mq, OSMesg *msg, int32_t count);
+int32_t osSendMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag);
+int32_t osJamMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag);
+int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag);
+
+/* events (libultra os.h numbering) and the VI retrace */
+#define OS_EVENT_SW1 0
+#define OS_EVENT_SW2 1
+#define OS_EVENT_CART 2
+#define OS_EVENT_COUNTER 3
+#define OS_EVENT_SP 4
+#define OS_EVENT_SI 5
+#define OS_EVENT_AI 6
+#define OS_EVENT_VI 7
+#define OS_EVENT_PI 8
+#define OS_EVENT_DP 9
+#define OS_EVENT_CPU_BREAK 10
+#define OS_EVENT_SP_BREAK 11
+#define OS_EVENT_FAULT 12
+#define OS_EVENT_THREADSTATUS 13
+#define OS_EVENT_PRENMI 14
+#define OS_NUM_EVENTS 15
+#define NAT_VI_HZ 60u
+#define NAT_COUNT_HZ 46875000u
+
+void osSetEventMesg(OSEvent e, OSMesgQueue *mq, OSMesg m);
+void osViSetEvent(OSMesgQueue *mq, OSMesg m, uint32_t retraceCount);
+void nat_post_event(OSEvent e);                 /* deliver event e to the queue registered with osSetEventMesg */
+void nat_vi_retrace(void);                      /* the host shell calls this once per 60 Hz field */
+uint32_t nat_vi_count(void);
+uint32_t osGetCount(void);                      /* retraces * 781250: deterministic */
+OSTime osGetTime(void);
+
+/* ---- audio interface */
+extern int32_t nat_vi_clock;                    /* osViClock (default NTSC 48681812) */
+extern uint32_t nat_ai_dacrate, nat_ai_bitrate; /* the AI_DACRATE / AI_BITRATE registers */
+int32_t osAiSetFrequency(uint32_t frequency);
+
+/* ---- cache operations vanish */
+#ifndef GAMECORE_CORE_H                 /* core.h declares them extern (os_shim.c): a TU that has both takes those */
 static inline void osInvalDCache(void *p, int32_t n) { (void)p; (void)n; }
 static inline void osInvalICache(void *p, int32_t n) { (void)p; (void)n; }
 static inline void osWritebackDCache(void *p, int32_t n) { (void)p; (void)n; }
+#endif
 
-void osStartThread(struct OSThread *t);
-void osStopThread(struct OSThread *t);
-void osCreateThread(struct OSThread *t, int32_t id, void (*entry)(void *), void *arg, void *stack_top, int32_t pri);
+/* ---- controllers, rumble, Controller Pak */
+#define MAXCONTROLLERS 4
+#define CONT_TYPE_NORMAL 0x0005
+#define CONT_CARD_ON 0x01
+#define CONT_CARD_PULL 0x02
+#define CONT_NO_RESPONSE_ERROR 0x8
+#define CONT_ABSOLUTE 0x0001
 
-int32_t osMotorInit(struct OSMesgQueue *mq, struct OSPfs *pfs, int32_t channel);
-int32_t __osMotorAccess(struct OSPfs *pfs, int32_t flag);
-int32_t osContInit(struct OSMesgQueue *mq, uint8_t *bitpattern, struct OSContStatus *status);
-int32_t osPfsInitPak(struct OSMesgQueue *mq, struct OSPfs *pfs, int32_t channel);
-int32_t osPfsFileState(struct OSPfs *pfs, int32_t file_no, struct OSPfsState *state);
-int32_t osPfsFreeBlocks(struct OSPfs *pfs, int32_t *bytes_not_used);
-int32_t osPfsDeleteFile(struct OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name);
-int32_t osPfsReadWriteFile(struct OSPfs *pfs, int32_t file_no, uint8_t flag, int32_t offset, int32_t nbytes, uint8_t *buffer);
+#define PFS_ERR_NOPACK 1
+#define PFS_ERR_NEW_PACK 2
+#define PFS_ERR_INCONSISTENT 3
+#define PFS_ERR_CONTRFAIL 4
+#define PFS_ERR_INVALID 5
+#define PFS_ERR_BAD_DATA 6
+#define PFS_DATA_FULL 7
+#define PFS_DIR_FULL 8
+#define PFS_ERR_EXIST 9
+#define PFS_ERR_ID_FATAL 10
+#define PFS_ERR_DEVICE 11
+
+#define PFS_READ 0
+#define PFS_WRITE 1
+#define PFS_CREATE 2
+#define PFS_INITIALIZED 0x1
+#define PFS_CORRUPTED 0x2
+#define PFS_ID_BROKEN 0x4
+#define PFS_MOTOR_INITIALIZED 0x8
+#define PFS_GBPAK_INITIALIZED 0x10
+#define PFS_ONE_PAGE 1
+#define PFS_PAGE_SIZE 256
+#define PFS_PAGES 128                   /* 32 KB pak */
+#define PFS_FIRST_DATA_PAGE 5
+#define PFS_MAX_FILES 16
+#define MOTOR_START 1
+#define MOTOR_STOP 0
+
+typedef struct OSContStatus {
+    uint16_t type;
+    uint8_t status;
+    uint8_t errnum;
+} OSContStatus;
+
+typedef struct OSPfs {
+    int32_t status;
+    OSMesgQueue *queue;
+    int32_t channel;
+    uint8_t id[32];
+    uint8_t label[32];
+    int32_t version;
+    int32_t dir_size;
+    int32_t inode_table;
+    int32_t minode_table;
+    int32_t dir_table;
+    int32_t inode_start_page;
+    uint8_t banks;
+    uint8_t activebank;
+} OSPfs;
+
+typedef struct OSPfsState {
+    uint32_t file_size;                 /* bytes: pages * 256 */
+    uint32_t game_code;
+    uint16_t company_code;
+    char ext_name[4];
+    char game_name[16];
+} OSPfsState;
+
+/* host side: which controllers are plugged in and with what (default: none) */
+void nat_cont_attach(int channel, int present, int pak, int rumble);
+int32_t osContInit(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status);
+
+/* rumble: the sink sees every __osMotorAccess call in order; the log keeps the last NAT_RUMBLE_LOG of them */
+#define NAT_RUMBLE_LOG 256
+typedef struct NatRumbleEvent { int32_t channel; int32_t flag; } NatRumbleEvent;
+typedef void (*NatRumbleSink)(int channel, int on, void *ud);
+void nat_rumble_set_sink(NatRumbleSink fn, void *ud);
+int nat_rumble_log(NatRumbleEvent *out, int max);   /* events logged since the last clear, oldest first (up to NAT_RUMBLE_LOG) */
+void nat_rumble_clear(void);
+int32_t osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int32_t channel);
+int32_t __osMotorAccess(OSPfs *pfs, int32_t flag);
+
+/* pak: attach a blank formatted-on-demand pak image to a channel (or none), move it to / from a host file */
+int nat_pak_attach(int channel, int present);       /* present 0 removes it; a new pak is zeroed (osPfsInitPak formats it) */
+int nat_pak_save(int channel, const char *path);    /* 0 ok, -1 error */
+int nat_pak_load(int channel, const char *path);    /* attaches the file's 32 KB as the channel's pak; 0 ok, -1 error */
+const uint8_t *nat_pak_image(int channel);          /* the 32 KB image or NULL (tests compare it) */
+int32_t osPfsInitPak(OSMesgQueue *mq, OSPfs *pfs, int32_t channel);
+int32_t osPfsFileState(OSPfs *pfs, int32_t file_no, OSPfsState *state);
+int32_t osPfsFreeBlocks(OSPfs *pfs, int32_t *bytes_not_used);
+int32_t osPfsDeleteFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name);
+int32_t osPfsReadWriteFile(OSPfs *pfs, int32_t file_no, uint8_t flag, int32_t offset, int32_t nbytes, uint8_t *buffer);
+int32_t osPfsAllocateFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name,
+                          int32_t nbytes, int32_t *file_no);
+int32_t osPfsRepairId(OSPfs *pfs);
 
 #endif

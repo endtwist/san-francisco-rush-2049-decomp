@@ -6,6 +6,9 @@
 #   heap_test   the native heap against the game's own heap functions (game/memory/heap_*.c): 5 operations, random sequences
 #   res_test    the 183 resources loaded by the native loaders into the native heap, address map checked against the loaders' own
 #               (needs the resources folder, which is ROM-derived: skipped when RESOURCES_DIR does not exist)
+#   platform_test  the platform layer (game/native/nat_platform.c: threads, message queues, events, controllers, rumble, Controller Pak,
+#               osAiSetFrequency) and the host callees (game/native/nat_host.c: lists, pools, gu, decompressors, ...) against the game's
+#               own code (game/core/os_shim.c, game/memory/pool_*.c, game/runtime/shims/gen/*, ...); see the header of platform_test.c
 # The whole-game acceptance is G-ram with the adapter: tools/refactor/gram.py --native-head (plans/native-conversion.md).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -34,4 +37,25 @@ if [ -d "$RES/data/res" ]; then
   "$B/res_test" "$RES"
 else
   echo "== res_test skipped: no $RES/data/res"
+fi
+echo "== platform_test (platform layer and host callees against the game's own code)"
+# the message queue reference is game/core/os_shim.c under ref_ names (the program also links nat_platform.c)
+cc $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -DosJamMesg=ref_osJamMesg -DosRecvMesg=ref_osRecvMesg \
+   -DosSetEventMesg=ref_osSetEventMesg -Dgc_post_event=ref_gc_post_event -DosViSetEvent=ref_osViSetEvent -Dgc_vi_retrace=ref_gc_vi_retrace \
+   -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o" 2>/dev/null
+cc $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
+   "$B/os_shim_ref.o" "$G/core/core.c" "$G/libultra/osAiSetFrequency.c" "$G/physics/helpers.c" \
+   $M/pool_header_init.c $M/pool_linked_list_init.c "$G/objects/obj_pool_alloc.c" $M/pool_node_remove.c \
+   $M/heap_init.c $M/heap_alloc.c $M/heap_alloc_top.c $M/heap_alloc_at.c $M/heap_free.c $M/heap_block_size.c $M/heap_find.c \
+   $M/heap_block_find.c $M/heap_poison.c "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test" 2>/dev/null
+if "$B/platform_test" 1 > "$B/platform_test.log" 2>&1; then rc=0; else rc=1; fi
+grep -v "^nat_platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
+[ $rc = 0 ] || exit 1
+ROM=${ROM_IMAGE:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
+if [ -f "$ROM" ] && [ -d "$RES/data/res" ]; then
+  echo "== codec_check (nat_inflate_decompress / nat_lzss_decompress on the game's compressed resources; needs the ROM image)"
+  cc $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_host.c" "$G/core/core.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check" 2>/dev/null
+  "$B/codec_check" "$ROM" "$RES"
+else
+  echo "== codec_check skipped: no ROM image or resources folder (development inputs, never committed)"
 fi
