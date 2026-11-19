@@ -268,12 +268,12 @@ prompt_box_mark_done	frontend/prompt_box_mark_done.c	0x800DCCE0	B7	types.h	NOCAS
 prompt_box_mode_clear	frontend/prompt_box_mode_clear.c	0x800DD45C	B7	types.h	NOCASES	no call in the 22 sessions
 res_record_find_by_name	frontend/res_record_find_by_name.c	0x80092E2C	B7	types.h	PASS	41 cases
 screen_point_lists_scroll	frontend/screen_point_lists_scroll.c	0x800FC9F8	B7	types.h	PASS	32 cases
-text_byte_len	frontend/text_byte_len.c	0x800B66B0	B7	no emulated state	PASS	68 cases
-text_char_count	frontend/text_char_count.c	0x800BE744	B7	no emulated state	PASS	1 cases
+text_byte_len	frontend/text_byte_len.c	0x800B66B0	r2-U4	types.h	PASS	1481 cases
+text_char_count	frontend/text_char_count.c	0x800BE744	r2-U4	types.h	PASS	25 cases
 text_line_height	frontend/text_line_height.c	0x800B3F50	B7	types.h	PASS	13 cases
 text_spacing_set	frontend/text_spacing_set.c	0x800B41C0	B7	types.h	PASS	3 cases
-text_strcat	frontend/text_strcat.c	0x800BE4F0	B7	no emulated state	NOCASES	no call in the 22 sessions
-text_strcpy	frontend/text_strcpy.c	0x800BE6A4	B7	no emulated state	PASS	38 cases
+text_strcat	frontend/text_strcat.c	0x800BE4F0	r2-U4	types.h	PASS	1213 cases, 44 left out by hash (targeted/u4r2_skips.tsv)
+text_strcpy	frontend/text_strcpy.c	0x800BE6A4	r2-U4	types.h	PASS	908 cases
 ui_clip_rect_set	frontend/ui_clip_rect_set.c	0x8008A3E4	B7	types.h	PASS	23 cases
 stunt_detect_endo	modes/stunt_detect_endo.c	0x800C220C	B7	types.h	PASS	15 cases
 stunt_detect_roll	modes/stunt_detect_roll.c	0x800C2944	B7	types.h	PASS	5 cases
@@ -677,3 +677,15 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+results_menu_boxes_set	frontend/results_menu_boxes_set.c	0x800F857C	r2-U4	types.h	FAIL	50 cases, 9 left out by hash (targeted/u4r2_skips.tsv)
+checkword	frontend/checkword.c	0x800F0674	r2-U4	types.h	PASS	615 cases
+text_width	frontend/text_width.c	0x800B3FA4	r2-U4	types.h	PASS	1026 cases
+text_right_align_x	audio/text_right_align_x.c	0x800B7170	r2-U4	types.h	PASS	223 cases
+text_draw_fitted	audio/text_draw_fitted.c	0x800BE9A0	r2-U4	types.h	PASS	119 cases
+text_center_x	audio/text_center_x.c	0x800B71A0	r2-U4	types.h	PASS	293 cases
+audio_options_layout_measure	ai/audio_options_layout_measure.c	0x800D6E7C	r2-U4	types.h	PASS	2 cases
+text_ellipsize_to_width	race/text_ellipsize_to_width.c	0x800BE7BC	r2-U4	types.h	PASS	378 cases
+hud_rumble_insert_prompt	hud/hud_rumble_insert_prompt.c	0x80106874	r2-U4	types.h	FAIL	83 cases, 1 left out by hash (targeted/u4r2_skips.tsv)
+AnimateShifter	hud/AnimateShifter.c	0x800EF288	r2-U4	types.h	PASS	32 cases
+pause_confirm_draw	hud/pause_confirm_draw.c	0x8010B9C8	r2-U4	types.h	PASS	14 cases
+hud_player_name_anim	hud/hud_player_name_anim.c	0x80106B3C	r2-U4	types.h	FAIL	81 cases, 1 left out by hash (targeted/u4r2_skips.tsv)
