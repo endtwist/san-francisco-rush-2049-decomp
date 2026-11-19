@@ -26,12 +26,12 @@ void pp_hw_frame_begin(void)
     u16 *used = index == 0 ? &hw.sfd_used0 : &hw.sfd_used1;
     u32 buffer = index == 0 ? hw.sfd_buffer0 : hw.sfd_buffer1;
     (void)NAT_IDX(index, 2);
-    hw.sfd_used_ptr = MX_ADDR(used);
+    hw.sfd_used_ptr = used;
     hw.sfd_current = (heap_8010FC80_7744 *)nat_obj_at(NAT_SID_heap_8010FC80_7744, buffer);
     cursor = MX_ADDR(hw.sfd_current) + 16;
     hw.cmd_cursor_aligned = cursor & ~15u;
     hw.cmd_cursor = cursor;
-    *MX_PTR(u16, hw.sfd_used_ptr) = 0;
+    *hw.sfd_used_ptr = 0;
     hw.sfd_current->counter = 0;   /* the halfword at +0 of the buffer */
 }
 

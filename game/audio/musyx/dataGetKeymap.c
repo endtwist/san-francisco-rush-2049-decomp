@@ -18,9 +18,9 @@ u32 pp_dataGetKeymap(u16 key)
 {
     unk_80042684 = key;
     /* the key record starts 4 bytes before its only member */
-    data_lookup.keymap_result = sndBSearch(MX_ADDR(&unk_80042684) - 4u, MX_ADDR(&arr_8003C618[0]), data_registry.keymap_count, 8, 0x80016E40u);
+    data_lookup.keymap_result = MX_PTR(arr_8003C618_t, sndBSearch(MX_ADDR(&unk_80042684) - 4u, MX_ADDR(&arr_8003C618[0]), data_registry.keymap_count, 8, 0x80016E40u));
     if (data_lookup.keymap_result != 0)
-        return MX_PTR(arr_8003C618_t, data_lookup.keymap_result)->payload;
+        return data_lookup.keymap_result->payload;
     return 0;
 }
 

@@ -1806,3 +1806,26 @@ struct internal_state 5800 heap
   last_eob_len       5788 s32
   bi_buf             5792 u16
   bi_valid           5796 s32
+
+# ---- U2-types-model (round 3), part 2: pointer words that were u32 in types.h. Pointee decided from the code that writes and reads the word.
+#   hw.voice_slots / hw.voice_block 0x80038294 / 0x80038298: the voice block hw_voices_alloc allocates (count x 104 bytes); both hold the same
+#   address, which is the first element of the root audio_voices (the trace votes heap_8010FC80_3328, the record of that first element)
+ptrfield hw_t 652 AudioState
+ptrfield hw_t 656 AudioState
+#   hw.sfd_used_ptr 0x800382D4: the address of the used-block counter of the current command buffer (hw_frame_begin: hw.sfd_used0 or hw.sfd_used1)
+ptrfield hw_t 716 u16
+#   hw.delay_loop 0x800382E8: the loop descriptor of the delay in the current command block (hw_subframe_build stores it in AudioBlock.loop and reads its
+#   length at +4); written only with zero in the game code (hw_delay_alloc, hw_delay_release frees it through the callback when it is not zero)
+struct AudioLoop 8
+  start  0 u32
+  length 4 s32
+ptrfield hw_t 736 AudioLoop
+#   data_lookup.macro_result / curve_result / keymap_result 0x80042640 / 0x80042678 / 0x80042688: the result of sndBSearch over the macro table (8-byte
+#   entries, arr_8003E228), the curve table (CurveEntry) and the keymap table (arr_8003C618): dataGetMacro / dataGetCurve / dataGetKeymap return its payload
+ptrfield data_lookup_t 0 arr_8003E228_t
+ptrfield data_lookup_t 56 CurveEntry
+ptrfield data_lookup_t 72 arr_8003C618_t
+#   snd_buffers.listener / voice_manager 0x8011025C / 0x80110260: the listener block (5 records of 60 bytes) and the voice entity block (64 records of 44
+#   bytes) voice_buffers_alloc makes; typed as the record of the first element (the trace's block types)
+ptrfield snd_buffers_t 0 heap_800C84FC_320
+ptrfield snd_buffers_t 4 heap_800C84FC_2816

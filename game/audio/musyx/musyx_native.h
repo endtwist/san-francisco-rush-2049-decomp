@@ -33,7 +33,7 @@
 #define MX_VOICE(index) mx_voice((s32)(index))
 static inline AudioState *mx_voice(s32 index)
 {
-    AudioState *base = MX_PTR(AudioState, hw.voice_slots);
+    AudioState *base = hw.voice_slots;
     assert(base == audio_voices && index >= 0 && index < MX_COUNT(audio_voices));
     return base + index;
 }

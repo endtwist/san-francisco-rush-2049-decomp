@@ -13370,28 +13370,28 @@ member	hw_t	ai_sample_rate	0x284	44	4	1	4	be	u32			N4b.tsv	8
 member	hw_t	ai_ring_24	0x288	48	1	1	1	be	u8			N4.tsv	5
 member	hw_t	ai_paused	0x289	49	1	1	1	be	u8			N4.tsv	4
 member	hw_t	ai_buffer_count	0x28A	50	2	1	2	be	u16			N4.tsv	13
-member	hw_t	voice_slots	0x28C	52	4	1	4	be	u32			N4.tsv	54
-member	hw_t	voice_block	0x290	56	4	1	4	be	u32			N4.tsv	6
-member	hw_t	voice_count	0x294	60	2	1	2	be	u16			N4.tsv	5
-member	hw_t	sfd_buffer_index	0x296	62	1	1	1	be	u8			N4.tsv	6
-member	hw_t	subframes_left	0x298	64	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	subframes_per_frame	0x29C	68	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	dma_slot_count	0x2A0	72	2	1	2	be	u16			N4b.tsv	5
-member	hw_t	dma_busy	0x2C4	74	1	1	1	be	u8			N4b.tsv	5
-member	hw_t	task_pending	0x2C5	75	1	1	1	be	u8			N4b.tsv	4
-member	hw_t	sfd_block_count	0x2C6	76	2	1	2	be	u16			N4.tsv	8
-member	hw_t	sfd_current	0x2C8	80	4	1	4	be	ptr	heap_8010FC80_7744		N4.tsv	20
-member	hw_t	sfd_used_ptr	0x2CC	88	4	1	4	be	u32			N4.tsv	21
-member	hw_t	sfd_buffer0	0x2D0	92	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_buffer1	0x2D4	96	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_used0	0x2D8	100	2	1	2	be	u16			N4.tsv	1
-member	hw_t	sfd_used1	0x2DA	102	2	1	2	be	u16			N4.tsv	1
-member	hw_t	work_buffer	0x2DC	104	4	1	4	be	u32			N4b.tsv	5
-member	hw_t	delay_loop	0x2E0	108	4	1	4	be	u32			N4b.tsv	7
-member	hw_t	delay_position	0x2E4	112	4	1	4	be	s32			N4b.tsv	6
-member	hw_t	delay_buffer	0x2E8	116	4	1	4	be	u32			N4b.tsv	6
-member	hw_t	last_built_index	0x358	120	2	1	2	be	u16			N4b.tsv	8
-member	hw_t	frame_callback_drain	0x35A	122	2	1	2	be	s16			N4.tsv	4
+member	hw_t	voice_slots	0x28C	56	4	1	4	be	ptr	AudioState		N4.tsv	54
+member	hw_t	voice_block	0x290	64	4	1	4	be	ptr	AudioState		N4.tsv	6
+member	hw_t	voice_count	0x294	72	2	1	2	be	u16			N4.tsv	5
+member	hw_t	sfd_buffer_index	0x296	74	1	1	1	be	u8			N4.tsv	6
+member	hw_t	subframes_left	0x298	76	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	subframes_per_frame	0x29C	80	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	dma_slot_count	0x2A0	84	2	1	2	be	u16			N4b.tsv	5
+member	hw_t	dma_busy	0x2C4	86	1	1	1	be	u8			N4b.tsv	5
+member	hw_t	task_pending	0x2C5	87	1	1	1	be	u8			N4b.tsv	4
+member	hw_t	sfd_block_count	0x2C6	88	2	1	2	be	u16			N4.tsv	8
+member	hw_t	sfd_current	0x2C8	96	4	1	4	be	ptr	heap_8010FC80_7744		N4.tsv	20
+member	hw_t	sfd_used_ptr	0x2CC	104	4	1	4	be	ptr			N4.tsv	21
+member	hw_t	sfd_buffer0	0x2D0	112	4	1	4	be	u32			N4.tsv	2
+member	hw_t	sfd_buffer1	0x2D4	116	4	1	4	be	u32			N4.tsv	2
+member	hw_t	sfd_used0	0x2D8	120	2	1	2	be	u16			N4.tsv	1
+member	hw_t	sfd_used1	0x2DA	122	2	1	2	be	u16			N4.tsv	1
+member	hw_t	work_buffer	0x2DC	124	4	1	4	be	u32			N4b.tsv	5
+member	hw_t	delay_loop	0x2E0	128	4	1	4	be	ptr	AudioLoop		N4b.tsv	7
+member	hw_t	delay_position	0x2E4	136	4	1	4	be	s32			N4b.tsv	6
+member	hw_t	delay_buffer	0x2E8	140	4	1	4	be	u32			N4b.tsv	6
+member	hw_t	last_built_index	0x358	144	2	1	2	be	u16			N4b.tsv	8
+member	hw_t	frame_callback_drain	0x35A	146	2	1	2	be	s16			N4.tsv	4
 member	snd_engine_t	initialized	0x0	0	1	1	1	be	u8			N4b.tsv	35
 member	snd_engine_8004FA18_t	voice_count	0x0	0	1	1	1	be	u8			N4b.tsv	24
 member	snd_rand_t	seed	0x0	0	4	1	4	be	u32			N4b.tsv	3
@@ -13477,9 +13477,9 @@ member	arr_8003E228_t	references	0x6	6	2	1	2	be	u16			decomp struct field Resour
 member	arr_80042230_t	id	0x0	0	2	1	2	be	u16			decomp struct field .id (port generator comment)	3
 member	arr_80042230_t	count	0x2	2	2	1	2	be	u16			decomp struct field .count (port generator comment)	2
 member	arr_80042230_t	descriptors	0x4	4	4	1	4	be	u32			decomp struct field .descriptors (port generator comment)	2
-member	data_lookup_t	macro_result	0x0	0	4	1	4	be	u32			N4b.tsv	3
-member	data_lookup_t	curve_result	0x38	4	4	1	4	be	u32			N4b.tsv	3
-member	data_lookup_t	keymap_result	0x48	8	4	1	4	be	u32			N4b.tsv	3
+member	data_lookup_t	macro_result	0x0	0	4	1	4	be	ptr	arr_8003E228_t		N4b.tsv	3
+member	data_lookup_t	curve_result	0x38	8	4	1	4	be	ptr	CurveEntry		N4b.tsv	3
+member	data_lookup_t	keymap_result	0x48	16	4	1	4	be	ptr	arr_8003C618_t		N4b.tsv	3
 member	unk_80042648_t	key	0x0	0	2	1	2	be	u16			rec H5	13
 member	unk_800426A0_t	key	0x0	0	2	1	2	be	u16			rec H5+review-ok	13
 member	arr_800426B0_t	previous	0x4	0	4	1	4	be	u32			decomp struct field SequenceNode.previous (port generator comment)	2
@@ -13694,10 +13694,10 @@ member	snd_handle_80110254_t	source_serial	0x0	0	4	1	4	be	u32			N4b.tsv	20
 member	snd_handle_80110254_t	event_serial	0x4	4	4	1	4	be	u32			N4b.tsv	5
 member	snd_handle_t	serial_shift	0x0	0	4	1	4	be	s32			N4b.tsv	12
 member	snd_handle_t	index_mask	0xC	4	4	1	4	be	s32			N4b.tsv	35
-member	snd_buffers_t	listener	0x0	0	4	1	4	be	u32			N4b.tsv	14
-member	snd_buffers_t	voice_manager	0x4	4	4	1	4	be	u32			N4b.tsv	14
-member	snd_buffers_t	listener_count	0xC	8	4	1	4	be	s32			N4b.tsv	3
-member	snd_buffers_t	voice_manager_count	0x10	12	4	1	4	be	s32			N4b.tsv	3
+member	snd_buffers_t	listener	0x0	0	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	14
+member	snd_buffers_t	voice_manager	0x4	8	4	1	4	be	ptr	heap_800C84FC_2816		N4b.tsv	14
+member	snd_buffers_t	listener_count	0xC	16	4	1	4	be	s32			N4b.tsv	3
+member	snd_buffers_t	voice_manager_count	0x10	20	4	1	4	be	s32			N4b.tsv	3
 member	events_t	pool	0x0	0	4	1	4	be	u32			N4b.tsv	8
 member	snd_stats_t	playing_count	0x0	0	4	1	4	be	s32			N4b.tsv	1
 member	snd_stats_t	waiting_state1_count	0x4	4	4	1	4	be	s32			N4b.tsv	3
@@ -21921,6 +21921,8 @@ member	internal_state	matches	0x1698	5860	4	1	4	be	u32			heap_types.spec	20
 member	internal_state	last_eob_len	0x169C	5864	4	1	4	be	s32			heap_types.spec	20
 member	internal_state	bi_buf	0x16A0	5868	2	1	2	be	u16			heap_types.spec	20
 member	internal_state	bi_valid	0x16A4	5872	4	1	4	be	s32			heap_types.spec	20
+member	AudioLoop	start	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	AudioLoop	length	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
