@@ -730,6 +730,8 @@ struct CarSpec 180
   tire_info_1      0x64 ptr TireDesc
   tire_info_2      0x68 ptr TireDesc
   tire_info_3      0x6C ptr TireDesc
+  tire_pos_x       0x70 f32[4:12]
+  tire_pos_y       0x74 f32[4:12]
   tire_positions   0x78 f32[4:12]
   enginvmi         0xA0 f32
   unk_A4           0xA4 f32
@@ -1286,3 +1288,10 @@ extend cars
   init_pos   0x6D4 f32[3]
 extend resurrect_nodes
   pos 0 f32[3]
+# ---- lane r2-B5 (cars/update_game_data.c): the tire position (x, y, z) of each of the four tires in the car spec: x and y are the members above,
+#      z is tire_positions (the three floats of tire j are at +0x70 + 12 * j); the roll / pitch curves of the car bodies: three records of nine
+#      floats (the body class of a car type picks one through body_force_curve)
+struct BodyCurve 36
+  v 0 f32[9]
+root body_curves 0x801114F4 BodyCurve 3
+ptrfield body_force_curve_t 0 BodyCurve

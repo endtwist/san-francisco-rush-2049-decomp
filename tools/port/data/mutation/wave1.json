@@ -11339,25 +11339,32 @@
   "src_sha": "1a677c982c98dfdf2b3407d92cbc673b51d17162415fbe82642580d0b254107f"
  },
  "update_resurrecting_car": {
-  "code_lines": 76,
+  "cases": 417,
+  "cases_left_out": 9,
+  "code_lines": 61,
   "equivalent": 1,
-  "executed_lines": 73,
-  "killed": 7,
+  "executed_lines": 59,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 60: killed",
-   "' < ' -> ' <= ' line 57: killed",
-   "' + ' -> ' - ' line 68: killed",
-   "' + ' -> ' - ' line 38: killed",
-   "' + ' -> ' - ' line 62: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 21: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 55: killed",
-   "' + ' -> ' - ' line 43: killed"
+   "' - ' -> ' + ' line 50: SURVIVED",
+   "' - ' -> ' + ' line 75: killed",
+   "' + ' -> ' - ' line 83: SURVIVED",
+   "' + ' -> ' - ' line 87: EQUIVALENT (identical object)",
+   "' < ' -> ' <= ' line 79: SURVIVED",
+   "' + ' -> ' - ' line 74: SURVIVED",
+   "' + ' -> ' - ' line 56: killed",
+   "' + ' -> ' - ' line 73: SURVIVED",
+   "' + ' -> ' - ' line 59: killed",
+   "' + ' -> ' - ' line 51: SURVIVED",
+   "' < ' -> ' <= ' line 70: SURVIVED",
+   "' * ' -> ' + ' line 78: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 175,
-  "sites_total": 175,
+  "mutants": 11,
+  "sites_executed": 34,
+  "sites_total": 34,
   "src": "game/cars/update_resurrecting_car.c",
-  "src_sha": "c77a1bd803397587e98f2881b43958ca09533d4604aebce81bf48f5b468d19e4"
+  "src_sha": "237f143f26308b0f647168027afa22c68e1c5407e215ea12baf336ff2924b4a6",
+  "via": "native-diffcheck"
  },
  "upshift": {
   "code_lines": 16,
