@@ -9,6 +9,7 @@
  * ROM: 0x8008E19C (208 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
 #include "rom_calls.h"

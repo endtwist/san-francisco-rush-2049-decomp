@@ -166,40 +166,16 @@ car_visuals_hide	render/car_visuals_hide.c	0x800B1F30	B4	no emulated state	PASS	
 display_list_traverse	render/display_list_traverse.c	0x800963E8	B4	no emulated state	NOCASES	no call in the 22 sessions
 dl_relocate	render/dl_relocate.c	0x80096734	B4	no emulated state	PASS	32 cases
 dl_tri_winding_flip	render/dl_tri_winding_flip.c	0x8008AD6C	B4	no emulated state	NOCASES	no call in the 22 sessions
-dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	B4	no emulated state	PASS	29 cases
-mat3_rows_rotate_y	render/mat3_rows_rotate_y.c	0x8009EB10	B4	no emulated state	PASS	27 cases
-model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	B4	no emulated state	PASS	42 cases
 model_part_set	render/model_part_set.c	0x8008B000	B4	types.h	PASS	32 cases
-poly_record_free	render/poly_record_free.c	0x8008D0C0	B4	no emulated state	PASS	70 cases
-poly_record_set	render/poly_record_set.c	0x8008C074	B4	no emulated state	PASS	116 cases
-prim_alloc	render/prim_alloc.c	0x800A78BC	B4	no emulated state	PASS	89 cases
 prompt_box_open	render/prompt_box_open.c	0x800DDFAC	B4	types.h	NOCASES	no call in the 22 sessions
-scene_chain_visible	render/scene_chain_visible.c	0x8009DC50	B4	no emulated state	PASS	10 cases
-scene_find_by_name	render/scene_find_by_name.c	0x800A7C9C	B4	no emulated state	NOCASES	no call in the 22 sessions
-scene_mtx_axes	render/scene_mtx_axes.c	0x8009D99C	B4	no emulated state	PASS	135 cases
-scene_mtx_far	render/scene_mtx_far.c	0x8009D708	B4	no emulated state	PASS	119 cases
 scene_node_color_set	render/scene_node_color_set.c	0x8008E06C	B4	types.h	PASS	41 cases
-scene_node_create	render/scene_node_create.c	0x8008E26C	B4	no emulated state	PASS	68 cases
 scene_node_fields_1a_1c_set	render/scene_node_fields_1a_1c_set.c	0x800A79B8	B4	types.h	NOCASES	no call in the 22 sessions
-scene_node_find_parent	render/scene_node_find_parent.c	0x8009002C	B4	no emulated state	PASS	73 cases
-scene_node_find_prev	render/scene_node_find_prev.c	0x8008FFD0	B4	no emulated state	PASS	90 cases
-scene_node_free	render/scene_node_free.c	0x80090088	B4	no emulated state	PASS	73 cases
-scene_node_hide	render/scene_node_hide.c	0x8008AE8C	B4	no emulated state	PASS	86 cases
 scene_node_id_set	render/scene_node_id_set.c	0x80090770	B4	types.h	PASS	4 cases
-scene_node_last_sibling	render/scene_node_last_sibling.c	0x8008E144	B4	no emulated state	PASS	54 cases
-scene_node_link	render/scene_node_link.c	0x8008E19C	B4	no emulated state	PASS	53 cases
 scene_node_matrix_get	render/scene_node_matrix_get.c	0x8008B3A0	B4	types.h	PASS	10 cases
-scene_node_release_one	render/scene_node_release_one.c	0x80090254	B4	no emulated state	PASS	23 cases
-scene_node_show	render/scene_node_show.c	0x8008B0D8	B4	no emulated state	PASS	85 cases
-scene_node_visible	render/scene_node_visible.c	0x8009DD18	B4	no emulated state	PASS	83 cases
-scene_node_world_pos	render/scene_node_world_pos.c	0x800ABBD0	B4	no emulated state	PASS	37 cases
-scene_parent_find	render/scene_parent_find.c	0x800A7BF8	B4	no emulated state	PASS	31 cases
 screen_dim_curve_set	render/screen_dim_curve_set.c	0x800F6928	B4	types.h	PASS	30 cases
 screen_fade_set	render/screen_fade_set.c	0x800ED66C	B4	types.h	PASS	10 cases
 split_views_setup_2p_full_width	render/split_views_setup_2p_full_width.c	0x800A6404	B4	types.h	PASS	5 cases
 tex_anim_update	render/tex_anim_update.c	0x800BD2C8	B4	types.h	PASS	92 cases
-tex_dl_image_get	render/tex_dl_image_get.c	0x800BDA24	B4	no emulated state	PASS	18 cases
-tex_dl_scroll	render/tex_dl_scroll.c	0x800BD104	B4	no emulated state	PASS	35 cases
 billboard_yaw_mtx	camera/billboard_yaw_mtx.c	0x8009E9D8	B5	types.h	PASS	40 cases
 camera_race_setup	camera/camera_race_setup.c	0x800F8D9C	B5	types.h	PASS	76 cases
 car_effect_pools_init	camera/car_effect_pools_init.c	0x800AF51C	B5	types.h	PASS	8 cases
@@ -666,6 +642,34 @@ scene_node_create_for_views	physics/scene_node_create_for_views.c	0x800AB70C	phy
 sym	physics/sym.c	0x800E3724	physics	types.h	PASS	132 cases
 tire_slip_factor_get	physics/tire_slip_factor_get.c	0x800D0AA0	physics	types.h	PASS	12 cases
 upshift	physics/upshift.c	0x800E30F4	physics	types.h	PASS	43 cases
+dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	r2-B3	types.h	PASS	642 cases
+gfx_fill_screen	render/gfx_fill_screen.c	0x800F7448	r2-B3	types.h	PASS	no call in the 22 sessions; 288 targeted cases (reference-run seeds)
+heap_free_locked_tail	render/heap_free_locked_tail.c	0x8010FCC0	r2-B3	types.h	PASS	no call in the 22 sessions; 21 targeted cases (reference-run seeds)
+mat3_rows_rotate_y	render/mat3_rows_rotate_y.c	0x8009EB10	r2-B3	types.h	PASS	92 cases
+model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	r2-B3	types.h	PASS	856 cases
+poly_record_free	render/poly_record_free.c	0x8008D0C0	r2-B3	types.h	PASS	1620 cases
+poly_record_set	render/poly_record_set.c	0x8008C074	r2-B3	types.h	PASS	2308 cases
+prim_alloc	render/prim_alloc.c	0x800A78BC	r2-B3	types.h	PASS	715 cases
+scene_chain_visible	render/scene_chain_visible.c	0x8009DC50	r2-B3	types.h	PASS	326 cases
+scene_find_by_name	render/scene_find_by_name.c	0x800A7C9C	r2-B3	types.h	PASS	no call in the 22 sessions; 40 targeted cases (reference-run seeds)
+scene_mtx_axes	render/scene_mtx_axes.c	0x8009D99C	r2-B3	types.h	PASS	1959 cases
+scene_mtx_far	render/scene_mtx_far.c	0x8009D708	r2-B3	types.h	PASS	1677 cases
+scene_node_create	render/scene_node_create.c	0x8008E26C	r2-B3	types.h	PASS	1117 cases
+scene_node_find_parent	render/scene_node_find_parent.c	0x8009002C	r2-B3	types.h	PASS	1717 cases
+scene_node_find_prev	render/scene_node_find_prev.c	0x8008FFD0	r2-B3	types.h	PASS	2152 cases
+scene_node_free	render/scene_node_free.c	0x80090088	r2-B3	types.h	PASS	597 cases
+scene_node_hide	render/scene_node_hide.c	0x8008AE8C	r2-B3	types.h	PASS	1397 cases
+scene_node_last_sibling	render/scene_node_last_sibling.c	0x8008E144	r2-B3	types.h	PASS	841 cases
+scene_node_link	render/scene_node_link.c	0x8008E19C	r2-B3	types.h	PASS	824 cases
+scene_node_release_one	render/scene_node_release_one.c	0x80090254	r2-B3	types.h	PASS	38 cases
+scene_node_show	render/scene_node_show.c	0x8008B0D8	r2-B3	types.h	PASS	1508 cases
+scene_node_visible	render/scene_node_visible.c	0x8009DD18	r2-B3	types.h	PASS	1506 cases
+scene_node_world_pos	render/scene_node_world_pos.c	0x800ABBD0	r2-B3	types.h	PASS	50 cases
+scene_parent_find	render/scene_parent_find.c	0x800A7BF8	r2-B3	types.h	PASS	351 cases
+tex_dl_image_get	render/tex_dl_image_get.c	0x800BDA24	r2-B3	types.h	PASS	231 cases
+tex_dl_scroll	render/tex_dl_scroll.c	0x800BD104	r2-B3	types.h	PASS	1759 cases
+video_options_draw	render/video_options_draw.c	0x800B59F0	r2-B3	types.h	PASS	229 cases
+view_screen_point_unproject	render/view_screen_point_unproject.c	0x800A6094	r2-B3	types.h	PASS	472 cases
 set_next_game_state	modes/set_next_game_state.c	0x800B5570	race	types.h	PASS	10 cases
 countdown_player_noop	race/countdown_player_noop.c	0x800FBE30	race	types.h	PASS	2 cases
 munge_gLink_data	race/munge_gLink_data.c	0x800EC914	race	types.h	PASS	8 cases

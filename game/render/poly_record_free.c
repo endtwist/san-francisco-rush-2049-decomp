@@ -8,6 +8,7 @@
  * ROM: 0x8008D0C0 (96 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "poly_native.h"
 

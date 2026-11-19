@@ -13,6 +13,7 @@
  * ROM: 0x8009D99C (692 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"

@@ -8,6 +8,7 @@
  * ROM: 0x800ABBD0 (248 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"

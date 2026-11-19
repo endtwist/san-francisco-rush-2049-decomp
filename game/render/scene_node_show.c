@@ -12,6 +12,7 @@
  * ROM: 0x8008B0D8 (404 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
 

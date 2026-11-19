@@ -14,6 +14,7 @@
  * ROM: 0x8008C074 (1232 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "native/ptr_placeholders.h"
 #include "native/loaders/nl_objs.h"
