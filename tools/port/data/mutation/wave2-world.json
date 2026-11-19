@@ -172,7 +172,7 @@
   "sites_executed": 7,
   "sites_total": 11,
   "src": "game/objects/car_anim_slot_update.c",
-  "src_sha": "81edd9a7af9f6fef09ab74b67d88f12698b6d48d4229baa98427e76f657b7ba4",
+  "src_sha": "d300f1c9f6d8d535172776c2fd101202db5ae815b7f0d0ab6b0954aad647030a",
   "via": "native-diffcheck"
  },
  "car_sounds_start": {

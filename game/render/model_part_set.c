@@ -38,7 +38,7 @@ s32 model_part_set(u16 id, s16 part, u16 value);
  * for -1 that is the halfword at +10 of the record header (the ROM's behaviour, kept; an index below -1 reaches the previous record). */
 s32 model_part_set(u16 id, s16 part, u16 value)
 {
-    ModelPartRec *record = (ModelPartRec *)nat_map_host(NAT_AT(model_tabs, id >> 10).ptr) + (id & 1023);
+    ModelPartRec *record = (ModelPartRec *)nat_map_host(nat_map_n64(NAT_AT(model_tabs, id >> 10).ptr)) + (id & 1023);
     s32 i;
 
     if (part >= 0) {
@@ -111,7 +111,7 @@ PPRet pp_thunk_model_part_set(const PPArg *a)
     if (list->count > 0 && (u32)list->count > entries)
         entries = (u32)list->count;
     if (list->ptr != 0) {
-        thunk_array_load(&records, list->ptr, entries, 88, sizeof(ModelPartRec), record_fill, record_spill);
+        thunk_array_load(&records, nat_map_n64(list->ptr), entries, 88, sizeof(ModelPartRec), record_fill, record_spill);
         have = 1;
     }
     r.i = (u32)model_part_set(id, (s16)a[1].v.i, (u16)a[2].v.i);

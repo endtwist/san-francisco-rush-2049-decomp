@@ -937,17 +937,17 @@
   "src_sha": "32911945ab007336e0ccd16007aa73e72e0bbaa2f4dc8ce39ddb1b07614085fc"
  },
  "hwInitSamplePlayback": {
-  "cases": 1520,
+  "cases": 1540,
   "cases_left_out": 68,
   "code_lines": 27,
   "equivalent": 0,
   "executed_lines": 27,
-  "killed": 4,
+  "killed": 5,
   "log": [
    "' != ' -> ' == ' line 54: killed",
    "' != ' -> ' == ' line 47: killed",
    "' - ' -> ' + ' line 48: killed",
-   "' < ' -> ' <= ' line 49: SURVIVED",
+   "' < ' -> ' <= ' line 49: killed",
    "' - ' -> ' + ' line 48: killed"
   ],
   "mutants": 5,

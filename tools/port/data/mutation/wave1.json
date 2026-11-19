@@ -8214,16 +8214,16 @@
  "scene_node_matrix_get": {
   "cases": 86,
   "cases_left_out": 9,
-  "code_lines": 3,
+  "code_lines": 2,
   "equivalent": 0,
-  "executed_lines": 3,
+  "executed_lines": 2,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/render/scene_node_matrix_get.c",
-  "src_sha": "869c95219af20bd34d5d7cb66b6ebe00d3fb2ae36dcf429dd41692b3f7a4d4c6",
+  "src_sha": "2233c59ca65d2e641164f7f302cccf77a28d3db7c04de5adc8309f0ece00d700",
   "via": "native-diffcheck"
  },
  "scene_node_model_draw": {

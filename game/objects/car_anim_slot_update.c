@@ -48,7 +48,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     side_slot = &car_slot_table(car)[16 + side];
     if (side_slot->flags & 16) {
         scene_node_show(record->handle, 0, 15);
-        pose = models[nat_idx(record->handle, 600)].obj;      /* the node's transform: an Xform of the pool */
+        pose = (Xform *)nat_map_host(models[nat_idx(record->handle, 600)].obj);      /* the node's transform: an Xform of the pool */
         mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(pose));
         if (side)
             scale = player->pl_input->sx * 8.0f;

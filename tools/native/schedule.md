@@ -7,30 +7,30 @@
 ## Waves
 | wave | functions | convertible | blocked |
 |---:|---:|---:|---:|
-| 0 | 162 | 54 | 108 |
+| 0 | 162 | 56 | 106 |
 | 1 | 55 | 12 | 43 |
 | 2 | 25 | 3 | 22 |
 | 3 | 14 | 1 | 13 |
 | 4 | 9 | 1 | 8 |
 | 5 | 3 | 0 | 3 |
 | 6 | 1 | 0 | 1 |
-| total | 269 | 71 | 198 |
+| total | 269 | 73 | 196 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- escape: 129 units (82 with it as the first reason)
-- pointer: 80 units (77 with it as the first reason)
-- opaque: 45 units (37 with it as the first reason)
+- escape: 129 units (81 with it as the first reason)
+- pointer: 78 units (75 with it as the first reason)
+- opaque: 45 units (38 with it as the first reason)
 - design: 4 units (1 with it as the first reason)
 - access: 2 units (1 with it as the first reason)
 
 Blocked units by the set of reasons they have (what clearing one reason alone would free):
-- escape only: 82 units
-- pointer only: 40 units
-- escape+pointer only: 29 units
+- escape only: 81 units
+- pointer only: 38 units
+- escape+pointer only: 30 units
 - opaque only: 20 units
-- escape+opaque only: 11 units
+- escape+opaque only: 12 units
 - opaque+pointer only: 6 units
-- escape+opaque+pointer only: 4 units
+- escape+opaque+pointer only: 3 units
 - access+opaque only: 1 units
 - design+escape+opaque only: 1 units
 - access+escape only: 1 units
@@ -45,7 +45,6 @@ Top reasons in detail:
 - 6 x escape: address 0 passed to profile_stats_commit, which is not convertible
 - 4 x escape: address 0 passed to text_draw_wrapped, which is not convertible
 - 4 x pointer: pointer variable object has no record type (unknown)
-- 3 x pointer: pointer field routes.points has no typed target
 - 3 x pointer: pointer variable arg0 has no record type (unknown)
 - 2 x pointer: pointer variable desc has no record type (unknown)
 - 2 x escape: address 0 passed to trk_road_tube, which is not convertible
@@ -61,6 +60,7 @@ Top reasons in detail:
 - 2 x pointer: pointer variable state has no record type (unknown)
 - 2 x escape: address 0 passed to s3d_emitter_shutdown, which is not convertible
 - 2 x escape: address 0 passed to macStart, which is not convertible
+- 2 x escape: address 0 passed to pak_note_delete, which is not convertible
 
 ## Computed calls (dispatch_sites.tsv)
 - reasons of the form `passed to pp_call_i/_v/_f (disposition dispatch)`: 0; literal registry calls are judged with their callee, computed ones with the static target set of their site

@@ -1,5 +1,5 @@
 function	variable	reason
-*	routes.points	a pointer word with no trace evidence in the 22 sessions (routes.points): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
+*	models.obj	a pointer word with no trace evidence in the 22 sessions (models.obj): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 fail_delete	handle	function not reached by the 22 sessions and no typed caller argument
 gain16	k	function not reached by the 22 sessions and no typed caller argument
 lfo	ph_addr	function not reached by the 22 sessions and no typed caller argument

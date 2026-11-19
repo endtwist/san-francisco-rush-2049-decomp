@@ -16,9 +16,7 @@ u32 scene_node_matrix_get(s16 index);
 /* The word is the node's object handle (an N64 address word of the model data): handed back unchanged. */
 u32 scene_node_matrix_get(s16 index)
 {
-    const Xform *obj = NAT_AT(models, index).obj;
-
-    return obj ? nat_map_n64(obj) : 0;
+    return NAT_AT(models, index).obj;
 }
 
 PPRet pp_thunk_scene_node_matrix_get(const PPArg *a)

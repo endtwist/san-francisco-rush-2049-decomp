@@ -1835,9 +1835,9 @@ ptrfield snd_buffers_t 4 heap_800C84FC_2816
 #   that player (SaveSlot, 48 bytes at 0x801391F8 + 48 * i, `data` at +44: arr_801391F8_t). native/profile_types.h names the chain slot -> object -> resource.
 ptrfield PlayerRec 72 default_car_t
 ptrfield default_car_t 0 arr_801391F8_t
-#   models.obj 0x8012E708 + 68 * i (ModelRec.obj, +8): the node's transform, an element of the pool xform_pool (car_anim_slot_update stores into its
-#   matrix elements; scene_node_matrix_get hands the word back)
-ptrfield ModelRec 8 Xform
+#   models.obj 0x8012E708 + 68 * i (ModelRec.obj, +8) is NOT typed: the object handle names a transform whose owner differs (the transform pool, an effect object,
+#   a car part: native/../render/scene_native.h), so a pointer type of one of them would put the f32 at +36 at the wrong native member for the others; the
+#   word stays an address word read through the address map until the owners share a type
 #   heap_800B2DF8_832.record (+0): the first word of a movcoll body, the record the body was made from (object_box_car_collide reads its radius and box):
 #   the same pointer as MovcollBody.record
 ptrfield heap_800B2DF8_832 0 MovcollRec

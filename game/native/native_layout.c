@@ -14564,21 +14564,21 @@ _Static_assert(offsetof(ghost_t, compressed) == 4, "ghost_t.compressed");
 _Static_assert(sizeof(ghost_8015269C_t) == 8, "ghost_8015269C_t size");
 _Static_assert(offsetof(ghost_8015269C_t, list_cursor1) == 0, "ghost_8015269C_t.list_cursor1");
 _Static_assert(offsetof(ghost_8015269C_t, list_cursor2) == 4, "ghost_8015269C_t.list_cursor2");
-_Static_assert(sizeof(ModelRec) == 72, "ModelRec size");
+_Static_assert(sizeof(ModelRec) == 68, "ModelRec size");
 _Static_assert(offsetof(ModelRec, flags) == 0, "ModelRec.flags");
 _Static_assert(offsetof(ModelRec, w4) == 4, "ModelRec.w4");
 _Static_assert(offsetof(ModelRec, obj) == 8, "ModelRec.obj");
-_Static_assert(offsetof(ModelRec, scaleA) == 16, "ModelRec.scaleA");
-_Static_assert(offsetof(ModelRec, scaleB) == 20, "ModelRec.scaleB");
-_Static_assert(offsetof(ModelRec, id) == 24, "ModelRec.id");
-_Static_assert(offsetof(ModelRec, child) == 26, "ModelRec.child");
-_Static_assert(offsetof(ModelRec, sibling) == 28, "ModelRec.sibling");
-_Static_assert(offsetof(ModelRec, raw_1A) == 30, "ModelRec.raw_1A");
-_Static_assert(offsetof(ModelRec, w28_1C) == 32, "ModelRec.w28_1C");
-_Static_assert(offsetof(ModelRec, value) == 56, "ModelRec.value");
-_Static_assert(offsetof(ModelRec, sound) == 60, "ModelRec.sound");
-_Static_assert(offsetof(ModelRec, v3C) == 64, "ModelRec.v3C");
-_Static_assert(offsetof(ModelRec, texture1) == 68, "ModelRec.texture1");
+_Static_assert(offsetof(ModelRec, scaleA) == 12, "ModelRec.scaleA");
+_Static_assert(offsetof(ModelRec, scaleB) == 16, "ModelRec.scaleB");
+_Static_assert(offsetof(ModelRec, id) == 20, "ModelRec.id");
+_Static_assert(offsetof(ModelRec, child) == 22, "ModelRec.child");
+_Static_assert(offsetof(ModelRec, sibling) == 24, "ModelRec.sibling");
+_Static_assert(offsetof(ModelRec, raw_1A) == 26, "ModelRec.raw_1A");
+_Static_assert(offsetof(ModelRec, w28_1C) == 28, "ModelRec.w28_1C");
+_Static_assert(offsetof(ModelRec, value) == 52, "ModelRec.value");
+_Static_assert(offsetof(ModelRec, sound) == 56, "ModelRec.sound");
+_Static_assert(offsetof(ModelRec, v3C) == 60, "ModelRec.v3C");
+_Static_assert(offsetof(ModelRec, texture1) == 64, "ModelRec.texture1");
 _Static_assert(sizeof(arr_80138670_t) == 8, "arr_80138670_t size");
 _Static_assert(offsetof(arr_80138670_t, pal) == 0, "arr_80138670_t.pal");
 _Static_assert(offsetof(arr_80138670_t, count) == 4, "arr_80138670_t.count");
@@ -217071,7 +217071,7 @@ const NatMember nat_members[] = {
     { 8, offsetof(ghost_8015269C_t, list_cursor2), 1, 4, 5, 4, -1, "list_cursor2" },
     { 0, offsetof(ModelRec, flags), 1, 4, 5, 4, -1, "flags" },
     { 4, offsetof(ModelRec, w4), 1, 4, 5, 4, -1, "w4" },
-    { 8, offsetof(ModelRec, obj), 1, 4, 10, 4, 2479, "obj" },
+    { 8, offsetof(ModelRec, obj), 1, 4, 5, 4, -1, "obj" },
     { 12, offsetof(ModelRec, scaleA), 1, 4, 8, 4, -1, "scaleA" },
     { 16, offsetof(ModelRec, scaleB), 1, 4, 8, 4, -1, "scaleB" },
     { 20, offsetof(ModelRec, id), 1, 2, 3, 2, -1, "id" },
