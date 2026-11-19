@@ -14,72 +14,62 @@
  * pointer moves on.
  *
  * ROM: 0x8001DC08 (472 bytes)
+ *
+ * dc-const: 8002D904=3E19999A,8002D908=3DA3D70A   (the two thresholds, rodata words compiled in)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_s3d.h"
 #include "rom_calls.h"
 
 void pp_s3d_emitters_start(void);
 
+/* s3d_emitters_start @ 0x8001DC08 (the thresholds are the rodata floats 0x8002D908 and 0x8002D904, compiled in) */
 void pp_s3d_emitters_start(void)
 {
-    {
-        s32 i;
-        u32 group;
-        u32 entry;
-        u32 state;
-        f32 difference;
-        f32 upper;
-        f32 lower;
-        i = 0;
-        if (LD(s3d.group_count) > 0)
-            {
-                lower = pp_ld_f32(0x8002D908u);
-                upper = pp_ld_f32(0x8002D904u);
-                group = 0x8004FDA0u;
-                do
-                    {
-                        for (entry = pp_ld_u32(group + 4 /*SpatialGroup.pending*/); entry != 0; entry = pp_ld_u32(entry + 0 /*SpatialEntry.next*/))
-                            {
-                                if (pp_ld_u32(group + 8 /*SpatialGroup.active*/) != 0)
-                                    {
-                                        difference = pp_ld_f32(entry + 4 /*SpatialEntry.volume*/) - pp_ld_f32(pp_ld_u32(group + 8 /*SpatialGroup.active*/) + 4 /*SpatialEntry.volume*/);
-                                        if (difference <= lower)
-                                            continue;
-                                        if (difference <= upper)
-                                            {
-                                                ({ u32 _t1 = pp_ld_u32(entry + 24 /*SpatialEntry.emitter*/) + 62 /*Emitter.counter*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; });
-                                                if (pp_ld_u16(pp_ld_u32(entry + 24 /*SpatialEntry.emitter*/) + 62 /*Emitter.counter*/) < 20)
-                                                    continue;
-                                            }
-                                        else
-                                            pp_st_u16(pp_ld_u32(entry + 24 /*SpatialEntry.emitter*/) + 62 /*Emitter.counter*/, 0);
-                                    }
-                                state = pp_ld_u32(entry + 24 /*SpatialEntry.emitter*/);
-                                pp_st_u32(state + 52 /*Emitter.handle*/, synthFXStart(pp_ld_u16(state + 60 /*Emitter.identifier*/), 127, 64));
-                                if (pp_ld_u32(state + 52 /*Emitter.handle*/) == 4294967295u)
-                                    {
-                                        if (!(pp_ld_u32(state + 8 /*Emitter.flags*/) & 2))
-                                            {
-                                                pp_st_u32(state + 8 /*Emitter.flags*/, pp_ld_u32(state + 8 /*Emitter.flags*/) | 262144);
-                                                pp_st_u32(state + 8 /*Emitter.flags*/, pp_ld_u32(state + 8 /*Emitter.flags*/) & ~131072u);
-                                            }
-                                    }
-                                else
-                                    {
-                                        pp_st_f32(state + 64 /*Emitter.fade*/, 0.0f);
-                                        pp_st_u32(state + 8 /*Emitter.flags*/, pp_ld_u32(state + 8 /*Emitter.flags*/) | 1048576);
-                                        s3d_fx_params_set(state, pp_ld_f32(entry + 4 /*SpatialEntry.volume*/), pp_ld_f32(entry + 8 /*SpatialEntry.pan*/), pp_ld_f32(entry + 12 /*SpatialEntry.span*/), pp_ld_f32(entry + 16 /*SpatialEntry.send*/), pp_ld_f32(entry + 20 /*SpatialEntry.pitch*/));
-                                        pp_st_u32(state + 8 /*Emitter.flags*/, pp_ld_u32(state + 8 /*Emitter.flags*/) & ~131072u);
-                                        if (pp_ld_u32(group + 8 /*SpatialGroup.active*/) != 0)
-                                            pp_st_u32(group + 8 /*SpatialGroup.active*/, pp_ld_u32(pp_ld_u32(group + 8 /*SpatialGroup.active*/) + 0 /*SpatialEntry.next*/));
-                                    }
-                            }
-                        i++;
-                        ({ u32 _o = group; group += 12u; _o; });
+    s32 i;
+    arr_8004FF28_t *entry;
+    Emitter *state;
+    f32 difference;
+    f32 upper;
+    f32 lower;
+    if (s3d.group_count > 0) {
+        lower = 0.08f;
+        upper = 0.15f;
+        for (i = 0; i < s3d.group_count; i++) {
+            arr_8004FDA0_t *group = &NAT_AT(arr_8004FDA0, i);
+            for (entry = group->large; entry != NULL; entry = entry->next) {
+                state = nat_emitter(entry->object);
+                if (group->active != NULL) {
+                    difference = entry->distance - group->active->distance;
+                    if (difference <= lower)
+                        continue;
+                    if (difference <= upper) {
+                        state->counter++;
+                        if (state->counter < 20)
+                            continue;
+                    } else {
+                        state->counter = 0;
                     }
-                while (i < LD(s3d.group_count));
+                }
+                state->handle = (u32)synthFXStart(state->sound_id, 127, 64);
+                if (state->handle == 4294967295u) {
+                    if (!(state->flags & 2)) {
+                        state->flags |= 262144;
+                        state->flags &= ~131072u;
+                    }
+                } else {
+                    state->fade = 0.0f;
+                    state->flags |= 1048576;
+                    s3d_fx_params_set(nat_map_n64(state), entry->distance, entry->first, entry->second, entry->third, entry->fourth);
+                    state->flags &= ~131072u;
+                    if (group->active != NULL)
+                        group->active = group->active->next;
+                }
             }
+        }
     }
 }
 

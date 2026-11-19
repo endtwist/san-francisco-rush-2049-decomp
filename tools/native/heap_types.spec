@@ -1738,3 +1738,44 @@ struct Target 112
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+# ---- round 3, task U3-pointers-audio: the MusyX 3D sound records (game/audio/musyx/s3d_*.c, s3dHandle.c, sndRemoveEmitter.c).
+# An Emitter (decomp: StateNode / EmitObject / Emitter) is a 68-byte record that the application hands to the engine; the engine links it
+# into the emitter list (s3d.emitter_list, next / previous), and the per-frame code keeps its position (+12), velocity (+24), the distance
+# range and volume range (+36 .. +48), the voice handle (+52, -1 none), the group id (+56), the sound id (+60), the start counter (+62) and
+# the fade-in value (+64). A listener (S3dListener, the list at 0x8004FD54 = s3d + 4) holds the same position and velocity at +12 / +24, a
+# 3x3 orientation matrix at +72, the front and back ranges (+120 / +124), the speed of sound (+128) and its gain (+132).
+struct Emitter 68
+  next      0 ptr Emitter
+  previous  4 ptr Emitter
+  flags     8 u32
+  pos      12 f32[3]
+  vel      24 f32[3]
+  max_dist 36 f32
+  vol_max  40 f32
+  vol_min  44 f32
+  curve    48 f32
+  handle   52 u32
+  group    56 u32
+  sound_id 60 u16
+  counter  62 u16
+  fade     64 f32
+struct S3dListener 136
+  next      0 ptr S3dListener
+  previous  4 ptr S3dListener
+  flags     8 u32
+  pos      12 f32[3]
+  vel      24 f32[3]
+  matrix   72 f32[12]
+  front   120 f32
+  back    124 f32
+  speed   128 f32
+  gain    132 f32
+extend s3d
+  listeners 4 ptr S3dListener
+ptrfield s3d_t 0 Emitter
+ptrfield arr_8004FDA0_t 4 arr_8004FF28_t
+ptrfield arr_8004FDA0_t 8 arr_800502B0_t
+ptrfield arr_8004FF28_t 0 arr_8004FF28_t
+ptrfield arr_8004FF28_t 24 Emitter
+ptrfield arr_800502B0_t 0 arr_800502B0_t
+ptrfield arr_800502B0_t 8 Emitter

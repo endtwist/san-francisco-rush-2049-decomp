@@ -2586,25 +2586,23 @@
   "src_sha": "3a359a4b8fd97b3114e9a4bb0c495588f612de724d3de938690c01094a8c1f07"
  },
  "s3d_emitter_shutdown": {
-  "code_lines": 13,
-  "equivalent": 3,
-  "executed_lines": 13,
-  "killed": 4,
+  "cases": 415,
+  "cases_left_out": 1,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 23: SURVIVED",
-   "' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 18: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 17: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 19: killed"
+   "' != ' -> ' == ' line 21: killed",
+   "' != ' -> ' == ' line 19: killed",
+   "' != ' -> ' == ' line 26: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 27,
-  "sites_total": 27,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/audio/musyx/s3d_emitter_shutdown.c",
-  "src_sha": "c58c4d381f205e7509c7adeaa959e73099ba3b7ef31667875cc3d465bb1ba199"
+  "src_sha": "09d19767ef4072fc60194c6942aac072726316db289908fe295a28cc1a2f9d7a",
+  "via": "native-diffcheck"
  },
  "s3d_emitters_remove_all": {
   "code_lines": 13,
@@ -2644,25 +2642,27 @@
   "src_sha": "3d4e3cb8b3d4d39a06c7016234a0e5205b54948d4104668951578594c2d15473"
  },
  "s3d_fx_params_set": {
-  "code_lines": 17,
+  "cases": 168,
+  "code_lines": 12,
   "equivalent": 0,
-  "executed_lines": 17,
+  "executed_lines": 12,
   "killed": 8,
   "log": [
+   "' * ' -> ' + ' line 30: killed",
+   "' - ' -> ' + ' line 29: killed",
+   "' + ' -> ' - ' line 28: killed",
    "' * ' -> ' + ' line 24: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 27: killed",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 26: killed",
+   "' * ' -> ' + ' line 26: killed",
+   "' * ' -> ' + ' line 29: killed",
    "' * ' -> ' + ' line 28: killed",
-   "'0x1.fc00000000000p+6f' -> '(0x1.fc00000000000p+6f * 1.0001f)' line 24: killed"
+   "' * ' -> ' + ' line 24: killed"
   ],
   "mutants": 8,
-  "sites_executed": 21,
-  "sites_total": 21,
+  "sites_executed": 8,
+  "sites_total": 8,
   "src": "game/audio/musyx/s3d_fx_params_set.c",
-  "src_sha": "6100351fc2038ee85542c333a5892155daaf8c490ad9d1e863983d64247cad30"
+  "src_sha": "5b325b93ec848278ca1508de57223d152a94b00627bc5cc274a479292b991a0d",
+  "via": "native-diffcheck"
  },
  "s3d_running_emitter_add": {
   "code_lines": 38,

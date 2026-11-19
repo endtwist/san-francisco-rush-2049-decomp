@@ -432,7 +432,6 @@ root	voice_pool		0x8004FA19	0	2731	1	2731	be	struct	voice_pool_t
 root	synth_tick_rate		0x8004FA20	0	4	9	4	be	struct	synth_tick_rate_t			
 root	arr_8004FA50		0x8004FA50	0	24	32	24	be	struct	arr_8004FA50_t			
 root	s3d		0x8004FD50	0	1761	1	1761	be	struct	s3d_t			
-root	unk_8004FD54		0x8004FD54	0	4	1	4	be	u32				2
 root	arr_8004FDA0		0x8004FDA0	0	12	32	12	be	struct	arr_8004FDA0_t			
 root	arr_8004FF28		0x8004FF28	0	28	32	28	be	struct	arr_8004FF28_t			
 root	arr_800502B0		0x800502B0	0	12	32	12	be	struct	arr_800502B0_t			
@@ -13613,23 +13612,24 @@ member	arr_8004FA50_t	buffer	0x8	8	4	1	4	be	u32			decomp struct field SampleBuff
 member	arr_8004FA50_t	samples	0xC	12	4	1	4	be	u32			decomp struct field SampleBuffer.samples (port generator comment)	3
 member	arr_8004FA50_t	position	0x10	16	4	1	4	be	u32			decomp struct field SampleBuffer.position (port generator comment)	11
 member	arr_8004FA50_t	context	0x14	20	4	1	4	be	u32			decomp struct field SampleBuffer.context (port generator comment)	2
-member	s3d_t	emitter_list	0x0	0	4	1	4	be	u32			N4b.tsv	7
-member	s3d_t	group_count	0x1D0	4	1	1	1	be	u8			N4b.tsv	13
-member	s3d_t	start_queue_count	0x558	5	1	1	1	be	u8			N4b.tsv	8
-member	s3d_t	running_entry_count	0x6E0	6	1	1	1	be	u8			N4b.tsv	9
+member	s3d_t	emitter_list	0x0	0	4	1	4	be	ptr	Emitter		N4b.tsv	7
+member	s3d_t	listeners	0x4	8	4	1	4	be	ptr	S3dListener		heap_types.spec	20
+member	s3d_t	group_count	0x1D0	16	1	1	1	be	u8			N4b.tsv	13
+member	s3d_t	start_queue_count	0x558	17	1	1	1	be	u8			N4b.tsv	8
+member	s3d_t	running_entry_count	0x6E0	18	1	1	1	be	u8			N4b.tsv	9
 member	arr_8004FDA0_t	identifier	0x0	0	4	1	4	be	u32			decomp struct field EmitGroup.identifier (port generator comment)	4
-member	arr_8004FDA0_t	large	0x4	4	4	1	4	be	u32			decomp struct field EmitGroup.large (port generator comment)	5
-member	arr_8004FDA0_t	active	0x8	8	4	1	4	be	u32			decomp struct field SpatialGroup.active (port generator comment)	9
-member	arr_8004FF28_t	next	0x0	0	4	1	4	be	u32			decomp struct field LargeNode.next (port generator comment)	2
-member	arr_8004FF28_t	distance	0x4	4	4	1	4	be	f32			decomp struct field LargeNode.distance (port generator comment)	1
-member	arr_8004FF28_t	first	0x8	8	4	1	4	be	f32			decomp struct field LargeNode.first (port generator comment)	1
-member	arr_8004FF28_t	second	0xC	12	4	1	4	be	f32			decomp struct field LargeNode.second (port generator comment)	1
-member	arr_8004FF28_t	third	0x10	16	4	1	4	be	f32			decomp struct field LargeNode.third (port generator comment)	1
-member	arr_8004FF28_t	fourth	0x14	20	4	1	4	be	f32			decomp struct field LargeNode.fourth (port generator comment)	1
-member	arr_8004FF28_t	object	0x18	24	4	1	4	be	u32			decomp struct field LargeNode.object (port generator comment)	1
-member	arr_800502B0_t	next	0x0	0	4	1	4	be	u32			decomp struct field SmallNode.next (port generator comment)	1
-member	arr_800502B0_t	distance	0x4	4	4	1	4	be	f32			decomp struct field SmallNode.distance (port generator comment)	1
-member	arr_800502B0_t	object	0x8	8	4	1	4	be	u32			decomp struct field SmallNode.object (port generator comment)	1
+member	arr_8004FDA0_t	large	0x4	8	4	1	4	be	ptr	arr_8004FF28_t		decomp struct field EmitGroup.large (port generator comment)	5
+member	arr_8004FDA0_t	active	0x8	16	4	1	4	be	ptr	arr_800502B0_t		decomp struct field SpatialGroup.active (port generator comment)	9
+member	arr_8004FF28_t	next	0x0	0	4	1	4	be	ptr	arr_8004FF28_t		decomp struct field LargeNode.next (port generator comment)	2
+member	arr_8004FF28_t	distance	0x4	8	4	1	4	be	f32			decomp struct field LargeNode.distance (port generator comment)	1
+member	arr_8004FF28_t	first	0x8	12	4	1	4	be	f32			decomp struct field LargeNode.first (port generator comment)	1
+member	arr_8004FF28_t	second	0xC	16	4	1	4	be	f32			decomp struct field LargeNode.second (port generator comment)	1
+member	arr_8004FF28_t	third	0x10	20	4	1	4	be	f32			decomp struct field LargeNode.third (port generator comment)	1
+member	arr_8004FF28_t	fourth	0x14	24	4	1	4	be	f32			decomp struct field LargeNode.fourth (port generator comment)	1
+member	arr_8004FF28_t	object	0x18	32	4	1	4	be	ptr	Emitter		decomp struct field LargeNode.object (port generator comment)	1
+member	arr_800502B0_t	next	0x0	0	4	1	4	be	ptr	arr_800502B0_t		decomp struct field SmallNode.next (port generator comment)	1
+member	arr_800502B0_t	distance	0x4	8	4	1	4	be	f32			decomp struct field SmallNode.distance (port generator comment)	1
+member	arr_800502B0_t	object	0x8	16	4	1	4	be	ptr	Emitter		decomp struct field SmallNode.object (port generator comment)	1
 member	unk_80050440_t	unk_0	0x0	0	1	1	1	be	u8				2
 member	unk_80050440_t	previous	0x4	1	1	1	1	be	u8			rec H4	13
 member	unk_80050440_t	next	0x5	2	1	1	1	be	u8			rec H4	13
@@ -20516,6 +20516,30 @@ member	Target	soundPos	0x38	48	4	3	4	be	f32			heap_types.spec	20
 member	Target	state	0x5A	60	2	1	2	be	s16			heap_types.spec	20
 member	Target	slot	0x5C	62	1	1	1	be	s8			heap_types.spec	20
 member	Target	data	0x6C	64	4	1	4	be	ptr	TargetData		heap_types.spec	20
+member	Emitter	next	0x0	0	4	1	4	be	ptr	Emitter		heap_types.spec	20
+member	Emitter	previous	0x4	8	4	1	4	be	ptr	Emitter		heap_types.spec	20
+member	Emitter	flags	0x8	16	4	1	4	be	u32			heap_types.spec	20
+member	Emitter	pos	0xC	20	4	3	4	be	f32			heap_types.spec	20
+member	Emitter	vel	0x18	32	4	3	4	be	f32			heap_types.spec	20
+member	Emitter	max_dist	0x24	44	4	1	4	be	f32			heap_types.spec	20
+member	Emitter	vol_max	0x28	48	4	1	4	be	f32			heap_types.spec	20
+member	Emitter	vol_min	0x2C	52	4	1	4	be	f32			heap_types.spec	20
+member	Emitter	curve	0x30	56	4	1	4	be	f32			heap_types.spec	20
+member	Emitter	handle	0x34	60	4	1	4	be	u32			heap_types.spec	20
+member	Emitter	group	0x38	64	4	1	4	be	u32			heap_types.spec	20
+member	Emitter	sound_id	0x3C	68	2	1	2	be	u16			heap_types.spec	20
+member	Emitter	counter	0x3E	70	2	1	2	be	u16			heap_types.spec	20
+member	Emitter	fade	0x40	72	4	1	4	be	f32			heap_types.spec	20
+member	S3dListener	next	0x0	0	4	1	4	be	ptr	S3dListener		heap_types.spec	20
+member	S3dListener	previous	0x4	8	4	1	4	be	ptr	S3dListener		heap_types.spec	20
+member	S3dListener	flags	0x8	16	4	1	4	be	u32			heap_types.spec	20
+member	S3dListener	pos	0xC	20	4	3	4	be	f32			heap_types.spec	20
+member	S3dListener	vel	0x18	32	4	3	4	be	f32			heap_types.spec	20
+member	S3dListener	matrix	0x48	44	4	12	4	be	f32			heap_types.spec	20
+member	S3dListener	front	0x78	92	4	1	4	be	f32			heap_types.spec	20
+member	S3dListener	back	0x7C	96	4	1	4	be	f32			heap_types.spec	20
+member	S3dListener	speed	0x80	100	4	1	4	be	f32			heap_types.spec	20
+member	S3dListener	gain	0x84	104	4	1	4	be	f32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

@@ -1,0 +1,2 @@
+function	hash	reason
+s3d_emitter_shutdown	554635360f3dc735	a perturbed `next` word of an emitter becomes 0x80000003: the original writes through it at 0x80000007 (outside RAM objects); native code has no object there

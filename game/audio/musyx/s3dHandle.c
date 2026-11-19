@@ -17,147 +17,117 @@
  * ROM: 0x8001D084 (108 bytes)  s3d_emitter_shutdown
  * ROM: 0x8001D928 (28 bytes)  s3d_start_lists_clear
  * ROM: 0x8001DDE0 (736 bytes)  s3dHandle
+ *
+ * dc-const: 8002D90C=3E99999A   (the fade-in step, a rodata word compiled in)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_stage.h"
+#include "native/nat_s3d.h"
 #include "rom_calls.h"
 
-static void pp_s3d_emitter_shutdown(u32 state);
+static void pp_s3d_emitter_shutdown(Emitter *state);
 static void pp_s3d_start_lists_clear(void);
 void pp_s3dHandle(void);
+void (pp_s3d_emitter_calc)(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz);
 
-static void pp_s3d_emitter_shutdown(u32 state)
+/* s3d_emitter_shutdown @ 0x8001D084: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
+static void pp_s3d_emitter_shutdown(Emitter *state)
 {
-    {
-        if (pp_ld_u32(state + 0 /*StateNode.next*/) != 0)
-            pp_st_u32(pp_ld_u32(state + 0 /*StateNode.next*/) + 4 /*StateNode.previous*/, pp_ld_u32(state + 4 /*StateNode.previous*/));
-        if (pp_ld_u32(state + 4 /*StateNode.previous*/) != 0)
-            pp_st_u32(pp_ld_u32(state + 4 /*StateNode.previous*/) + 0 /*StateNode.next*/, pp_ld_u32(state + 0 /*StateNode.next*/));
-        else
-            ST(s3d.emitter_list, pp_ld_u32(state + 0 /*StateNode.next*/));
-        pp_st_u32(state + 8 /*StateNode.flags08*/, pp_ld_u32(state + 8 /*StateNode.flags08*/) & 65535);
-        if (pp_ld_u32(state + 52 /*StateNode.identifier34*/) != 4294967295u)
-            synthSendKeyOff(pp_ld_u32(state + 52 /*StateNode.identifier34*/));
-    }
+    if (state->next != NULL)
+        state->next->previous = state->previous;
+    if (state->previous != NULL)
+        state->previous->next = state->next;
+    else
+        s3d.emitter_list = state->next;
+    state->flags &= 65535u;
+    if (state->handle != 4294967295u)
+        synthSendKeyOff(state->handle);
 }
 
+/* s3d_start_lists_clear @ 0x8001D928 */
 static void pp_s3d_start_lists_clear(void)
 {
-    {
-        ST(s3d.group_count, 0);
-        ST(s3d.start_queue_count, 0);
-        ST(s3d.running_entry_count, 0);
-    }
+    s3d.group_count = 0;
+    s3d.start_queue_count = 0;
+    s3d.running_entry_count = 0;
 }
 
+/* s3dHandle @ 0x8001DDE0 (the fade-in step is the rodata float 0x8002D90C, compiled in). The five results of s3d_emitter_calc are locals; the
+ * original kept them in a 24-byte frame (volume at +0, pans at +4 / +8 / +12, doppler at +16), which is where the harness replay of the call
+ * leaves them (nat_stage.h). A call that finds no listener leaves the pans as they were. */
 void pp_s3dHandle(void)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 emitter;
-        u32 next;
-        pp_s3d_start_lists_clear();
-        emitter = LD(s3d.emitter_list);
-        for (; emitter != 0; emitter = next)
-            {
-                next = pp_ld_u32(emitter + 0 /*StateNode.next*/);
-                if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 262144)
-                    {
-                        pp_s3d_emitter_shutdown(emitter);
+    f32 volume = 0.0f, pan_x = 0.0f, pan_y = 0.0f, pan_z = 0.0f, doppler = 0.0f;
+    Emitter *emitter;
+    Emitter *next;
+    pp_s3d_start_lists_clear();
+    for (emitter = nat_emitter(s3d.emitter_list); emitter != NULL; emitter = next) {
+        next = emitter->next;
+        if (emitter->flags & 262144) {
+            pp_s3d_emitter_shutdown(emitter);
+            continue;
+        }
+        if (emitter->flags & 131073) {
+            NAT_CALL(s3d_emitter_calc(nat_map_n64(emitter), NAT_FRAME_ADDR(24, 0), NAT_FRAME_ADDR(24, 16), NAT_FRAME_ADDR(24, 4), NAT_FRAME_ADDR(24, 8), NAT_FRAME_ADDR(24, 12)),
+                     (pp_s3d_emitter_calc)(emitter, &volume, &doppler, &pan_x, &pan_y, &pan_z),
+                     volume = nat_local_f32(NAT_FRAME_ADDR(24, 0)), pan_x = nat_local_f32(NAT_FRAME_ADDR(24, 4)), pan_y = nat_local_f32(NAT_FRAME_ADDR(24, 8)),
+                     pan_z = nat_local_f32(NAT_FRAME_ADDR(24, 12)), doppler = nat_local_f32(NAT_FRAME_ADDR(24, 16)));
+        }
+        if (!(emitter->flags & 524288)) {
+            if (emitter->flags & 131072) {
+                if (volume == 0.0f && (emitter->flags & 4)) {
+                    emitter->flags |= 524288;
+                    emitter->flags &= (u32)~131072;
+                } else if (emitter->flags & 1) {
+                    if (s3d_starting_emitter_add(nat_map_n64(emitter), volume, pan_x, pan_y, pan_z, doppler))
                         continue;
-                    }
-                if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 131073)
-                    {
-                        s3d_emitter_calc(emitter, _fp + 0, _fp + 16, _fp + 4, _fp + 8, _fp + 12);
-                    }
-                if (!(pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 524288))
-                    {
-                        if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 131072)
-                            {
-                                if (pp_ld_f32(_fp + 0) == 0.0f && (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 4))
-                                    {
-                                        pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 524288);
-                                        pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & (u32)~131072);
-                                        goto found_emitter;
-                                    }
-                                if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 1)
-                                    {
-                                        if (s3d_starting_emitter_add(emitter, pp_ld_f32(_fp + 0), pp_ld_f32(_fp + 4), pp_ld_f32(_fp + 8), pp_ld_f32(_fp + 12), pp_ld_f32(_fp + 16)))
-                                            {
-                                                continue;
-                                            }
-                                    }
-                                else
-                                    {
-                                        if (pp_st_u32(emitter + 52 /*StateNode.identifier34*/, synthFXStart(pp_ld_u16(emitter + 60 /*StateNode.sound_id*/), 127, 64)) == 4294967295u)
-                                            {
-                                                if (!(pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 2))
-                                                    {
-                                                        pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 262144);
-                                                        pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & (u32)~131072);
-                                                    }
-                                                else
-                                                    {
-                                                        continue;
-                                                    }
-                                            }
-                                    }
-                            }
-                        else
-                            if (pp_st_u32(emitter + 52 /*StateNode.identifier34*/, sndFXCheck(pp_ld_u32(emitter + 52 /*StateNode.identifier34*/))) == 4294967295u)
-                                {
-                                    if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 2)
-                                        {
-                                            pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 131072);
-                                        }
-                                    else
-                                        {
-                                            pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 262144);
-                                        }
-                                }
-found_emitter:
-                        if (pp_ld_u32(emitter + 52 /*StateNode.identifier34*/) != 4294967295u)
-                            {
-                                if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 1)
-                                    {
-                                        s3d_running_emitter_add(emitter, pp_ld_f32(_fp + 0));
-                                    }
-                                if (pp_ld_f32(_fp + 0) == 0.0f && (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 4))
-                                    {
-                                        synthSendKeyOff(pp_ld_u32(emitter + 52 /*StateNode.identifier34*/));
-                                        pp_st_u32(emitter + 52 /*StateNode.identifier34*/, 4294967295u);
-                                        if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 2)
-                                            {
-                                                pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 524288);
-                                            }
-                                        else
-                                            {
-                                                pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 262144);
-                                            }
-                                    }
-                                else
-                                    {
-                                        s3d_fx_params_set(emitter, pp_ld_f32(_fp + 0), pp_ld_f32(_fp + 4), pp_ld_f32(_fp + 8), pp_ld_f32(_fp + 12), pp_ld_f32(_fp + 16));
-                                    }
-                            }
-                        if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 1048576)
-                            {
-                                pp_st_f32(emitter + 64 /*StateNode.fade*/, pp_ld_f32(emitter + 64 /*StateNode.fade*/) + pp_ld_f32(0x8002D90Cu));
-                                if (pp_ld_f32(emitter + 64 /*StateNode.fade*/) >= 1.0f)
-                                    {
-                                        pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & (u32)~1048576);
-                                    }
-                            }
-                    }
-                else
-                    if (pp_ld_f32(_fp + 0) != 0.0f)
-                        {
-                            pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & (u32)~524288);
-                            pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 131072);
+                } else {
+                    emitter->handle = (u32)synthFXStart(emitter->sound_id, 127, 64);
+                    if (emitter->handle == 4294967295u) {
+                        if (!(emitter->flags & 2)) {
+                            emitter->flags |= 262144;
+                            emitter->flags &= (u32)~131072;
+                        } else {
+                            continue;
                         }
+                    }
+                }
+            } else {
+                emitter->handle = (u32)sndFXCheck(emitter->handle);
+                if (emitter->handle == 4294967295u) {
+                    if (emitter->flags & 2)
+                        emitter->flags |= 131072;
+                    else
+                        emitter->flags |= 262144;
+                }
             }
-        s3d_emitters_start();
+            if (emitter->handle != 4294967295u) {
+                if (emitter->flags & 1)
+                    s3d_running_emitter_add(nat_map_n64(emitter), volume);
+                if (volume == 0.0f && (emitter->flags & 4)) {
+                    synthSendKeyOff(emitter->handle);
+                    emitter->handle = 4294967295u;
+                    if (emitter->flags & 2)
+                        emitter->flags |= 524288;
+                    else
+                        emitter->flags |= 262144;
+                } else {
+                    s3d_fx_params_set(nat_map_n64(emitter), volume, pan_x, pan_y, pan_z, doppler);
+                }
+            }
+            if (emitter->flags & 1048576) {
+                emitter->fade = emitter->fade + 0.3f;
+                if (emitter->fade >= 1.0f)
+                    emitter->flags &= (u32)~1048576;
+            }
+        } else if (volume != 0.0f) {
+            emitter->flags &= (u32)~524288;
+            emitter->flags |= 131072;
+        }
     }
+    s3d_emitters_start();
 }
 
 PPRet pp_thunk_s3dHandle(const PPArg *a)
