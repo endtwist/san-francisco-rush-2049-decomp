@@ -787,3 +787,28 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 **Left as the lanes reported it** (nothing of it was impossible for the integrator to leave: it is work of later rounds): the unconverted units of B5 (5), B6 (14), B4's
 below-bar evidence (12 functions with a V3 kill rate under 80%), U3 (23 callees and 14 units), U4 (84 units), U5 (70 units), U6 (109 units); `dispatch_model_rows.tsv`
 (U4) is not added to the spec.
+
+## Round 2, B3 (branch `native/r2-B3`, render: scene nodes, polygon records, video options)
+
+28 functions in `game/render`. 24 of them were native in round 1 (lane B4, `converted.tsv` kind `no emulated state`); they now include `native/types.h`
+(the schedule's marker) and were re-verified. `gfx_fill_screen`, `heap_free_locked_tail`, `view_screen_point_unproject` and `video_options_draw` were converted
+here (display list through `gfxp` / `GfxCmd`, the native `heap_free`, `View` / `arr_8017A510_t`, `OptionsRow` / `selector_mat` / `button_names` added to `heap_types.spec`;
+the model is regenerated). Shared files touched: `tools/native/heap_types.spec` and the generated `native_layout.*`, `types.h`, `native_model.md` (additive).
+
+Measured (recorded on a reference tree of `main` plus the `PP_CALLREC` files, 22 sessions; `diffcheck` with the generated state module, `--perturb 24` for the 25 functions
+the sessions call, `--mutate --per 12 --archive`): all 28 pass every case that is inside the function's domain (recorded, perturbed, targeted seeds from `tools/native/targeted/r2_B3/`).
+1,657 perturbed cases are left out by hash, in four classes, all outside the domain: a scene-node or polygon index outside the pool (`native array index out of range`, 1,631
+cases in 15 functions: the original wrote the neighbouring global), a polygon count with bit 31 set that the original's 32-bit address arithmetic wraps back to a valid record
+(`poly_record_free`, 5), words of a node-root word that the model does not hold (`scene_node_release_one`, 2: the low half of `scene.root`'s word), and display-list or vertex blocks
+at addresses no member covers (`dl_vtx_records_mark`, 8, where the reference writes unmapped bytes).
+The three functions no session calls (`gfx_fill_screen`, `heap_free_locked_tail`, `scene_find_by_name`) are checked on reference-run seeds (288, 21, 40) and mutated on them.
+Targeted seeds were added to keep V3 for 12 functions whose boundary tests the sessions never reach (`scene_node_find_prev` 100%, `scene_node_visible` 100%, `scene_node_link` 100%,
+`mat3_rows_rotate_y` 100%, `tex_dl_scroll` 83%, `prim_alloc` 83%, `scene_node_free` 80%, ...).
+
+Mutation (12 mutants per function, tool result): at or above 80% for 21 functions (100% for 16); no killable mutant for `scene_node_hide`, `scene_node_show`, `scene_node_release_one`,
+`heap_free_locked_tail` (0 executed sites). Below 80%: `view_screen_point_unproject` 3/9: the six survivors are the arithmetic of the two point components, which only reach the callee
+`vec3_mul_mat3` through words of the function's own frame, and the harness does not compare frame words (nor do the recorded calls list them as read by the callee);
+`video_options_draw` 9/12 and `scene_node_create` 3/4 (1 counted equivalent): the survivors are `<` to `<=` on a clamp or a high-water mark where the equal case assigns the same value
+(lines 66, 69, 83 of `video_options_draw`, 35 of `scene_node_create`: equivalent by inspection, not by object code, which is all the tool counts); `scene_chain_visible` 1/2: the survivor
+(`child >= 0`) differs only through the function's own recursion, which the original made through the registry and the native code makes directly, so no recorded or seeded call can
+reach it.
