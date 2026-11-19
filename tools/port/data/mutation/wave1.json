@@ -8076,25 +8076,18 @@
   "src_sha": "9ddf3d4d2caf6a62718fe986606d5a6a884208543c0731fee572609e9abc1f7e"
  },
  "scene_node_orient_place": {
-  "code_lines": 13,
+  "cases": 42,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 13,
-  "killed": 8,
-  "log": [
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 33: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' * ' -> ' + ' line 27: killed"
-  ],
-  "mutants": 8,
-  "sites_executed": 14,
-  "sites_total": 14,
+  "executed_lines": 10,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
   "src": "game/render/scene_node_orient_place.c",
-  "src_sha": "f59c362908c78bc74a9b7e55114985aee6ae1ce9ed7e7144baf763f5b140223c"
+  "src_sha": "df7a9521c2549092393aae29700d83f72723e9ac3be6e852278abeb22fa1c917",
+  "via": "native-diffcheck"
  },
  "scene_node_pose_set": {
   "cases": 1287,
