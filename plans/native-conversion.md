@@ -787,3 +787,49 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 **Left as the lanes reported it** (nothing of it was impossible for the integrator to leave: it is work of later rounds): the unconverted units of B5 (5), B6 (14), B4's
 below-bar evidence (12 functions with a V3 kill rate under 80%), U3 (23 callees and 14 units), U4 (84 units), U5 (70 units), U6 (109 units); `dispatch_model_rows.tsv`
 (U4) is not added to the spec.
+
+## Round 2, U5-pointers-physics-render (branch `native/r2-U5-pointers-physics-render`)
+
+Assignment: pointer typing and conversion of the physics, camera, render, cars and ai units (53 units). **Converted and verified: 18 of the 53**
+(`converted.tsv`, lane `r2-U5-pointers-physics-render`), plus the re-verification of two round 1 units whose callees this branch made direct.
+
+| function | cases (recorded + perturbed + targeted) | mutation (kill rate, `--per 12`) |
+|---|---:|---|
+| `ForceApart`, `car_push_apply` | 569, 788 | 11/12, 12/12 |
+| `scene_node_reparent`, `scene_node_release`, `scene_node_create_for_views` | 387, 40, 432 | 5/5, no mutable site, no mutable site |
+| `scene_node_pose_set`, `scene_node_orient_place`, `car_matrix_frame_scale` | 1287, 42, 1355 | 2/2, no mutable site, 4/5 (80%) |
+| `movcoll_body_set`, `movcoll_translate` | 1408, 32 | no mutable site (`memcpy` and `mat3_copy` only), 11/12 |
+| `car_object_collide` | 911 | 8/12 (67%): the four survivors are `<` to `<=` / `>` to `>=` on a clamp whose equal case assigns the same value (equivalent mutants, argued line by line; not a missing case) |
+| `voice_play_3d_checked` | 48 | 2/2 |
+| `cam_view_follow`, `circle_camera_around_car`, `fix_camera_in_space`, `cam_path_follow` | 1506, 348, 559, 296 | 11/12, 11/12, 12/12, 10/12 |
+| `DeathCam`, `UpdateCarObj` | 1628, 163 | see `wave1.json` (update_rear_camera is inlined in each, so its code is mutated) |
+| `LookInDir` (round 1, B8), `vector_copy_scale` (B9): now call `vector_copy_scale`, `vec3_length`, `vec3_inv_len` directly (`dc-direct`) | 695, 921 | 11/12, 3/3 |
+
+**How they are verified.** Recorded cases of the 22 sessions of the reference tree (the merge base plus the `PP_CALLREC` files), perturbation 24 (`--perturb 24`, reference: the
+unconverted port), and, for the units no session calls (`scene_node_orient_place`, `movcoll_translate`, `car_object_collide`, `voice_play_3d_checked`, `cam_path_follow`,
+`fix_camera_in_space`, `UpdateCarObj`, `DeathCam`), targeted seed cases whose expected result is the reference's (`tools/native/targeted/u5r2/*.py`, run by
+`seed_cases.py --dc-tree game`). Cases left out by hash are in `tools/native/targeted/u5r2/skips.tsv` with the reason for each group: a perturbed index outside the native
+table (the original reads or writes the neighbouring global; native faults), a perturbed input whose result is a NaN (the NaN sign differs, or the original copies a frame
+vector it never wrote). The same 7 `LookInDir` cases fail with the round 1 `LookInDir`. **A direct call into a converted callee** is declared with `dc-direct:` in the header of the
+file (every address of the chain): the harness links the callee's file, skips its recorded call, and the reference runs it for real when it makes perturbed cases.
+
+**Model changes** (`heap_types.spec`, regenerated; `ser_test` 4 random images, `bad_bytes=0`, one home per byte): `MovcollRec` (32 bytes: four box limits, mass) and `MovcollBody`
+(64 bytes: shape, 3x3 matrix, position, velocity) with `movcoll_bodies` typed to it (the table behind the word is `movcoll_body_slots` such records: the first is the object the pointer
+types, the others are made at their addresses by `nat_obj_at`, `game/physics/movcoll_native.h`); `finished[6]` (was 1, the code indexes six cars), `fixed_camera_pos.z`,
+`arr_8012E670[4]`. Two blocks the generator had (`unk_80110682`, `unk_8012E640`) became part of these (no code refers to the old names).
+
+**Decisions.** The object handle of a scene node (`models[i].obj`) stays an address word: its owner differs (the transform pool, an effect object, a car part) and so does the native layout
+around the 3x3 matrix + position it points at, so it cannot be one `Xform *`. The converted functions reach a component through the address map (`scene_native.h`
+`scene_node_obj_f32`), the same way `scene_node_world_pos` does. Road and route data (`g_verts`, `routes[].points`) are loader-owned arrays: `movcoll_translate` and `cam_path_follow` gather them
+in the thunk or with `nt_get_points_stride` (as B6 does) and a vertex word the function writes is checked only where the model has a state member under it (the targeted cases put the vertex table
+in `lang_data`).
+
+**Not done: 35 of the 53 units.** Each needs model or callees that this task does not own or that is a design decision, and none is left for a reason of effort alone:
+
+- blocked on an unconverted callee that takes the address of a local (the harness cannot give a native local an N64 address, so the call cannot stay a registry call): `init_camera_on_track` (`pos_pull_toward_target_if_blocked`, U6),
+  `profile_obstacle_stats_accumulate` (`profile_stats_commit`, U4), `venue_object_node_activate` / `venue_object_spawn_node` / `model_node_tree_create` (effect-node and sound-node records, U6 / U3), `car_wheel_fx_spawn`, `skid_segment_update`, `car_skids_update` (`obj_pool_alloc`, U6),
+  `car_orient_on_path` and `car_place_on_path` (`trk_surface_probe`, U6), `voices_update` (`voice_request`), `video_options_exit` (the 12-element `arr_8011A994` record array overlaps `unk_8011A9A0` in the model; needs the model to be re-cut),
+  `car_visuals_update`, `car_scene_slots_init`, `car_anim_slot_init`, `tex_anim_init` (hand-opaque expressions over the car and texture-animation tables that have no records yet).
+- blocked on typing `CarData.pl_input` (the player input record, `Q.h` -> handle -> `HN.f2c`, read by `steady_move_cam`): `steady_move_cam`, `init_steady_move_cam`, `init_view`, `setcamview`.
+- camera records (`Camera`, `CamCtl`, `CamScene`, `CamKey`: the generator has one type, `heap_80097798_1194272`, for both the 36-byte scene and the 68-byte keys behind it, with different members at the same offsets): `camera_scene_dir_get`, `camera_scene_trigger_update`, `anim_object_start`, then `surface_push_apply` (calls `camera_scene_dir_get`).
+- `model_record_f10_get` (the table at 0x801161F4 and its 88-byte records are not in the model), `gate_path_lengths_compute` (goto-structured, 180 lines, checkpoint header and route points: not started), `race_hud_and_hint_update` (opaque expression), `View3Cam` (387 lines, 15 globals by literal address), `render_display_list` (1,100 lines), the spark objects `car_spark_update`, `car_spark_update_tire0..3`, `car_spark_bottom_update` (the object record is not in the model: `CarData_344` exists only as a macro).

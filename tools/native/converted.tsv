@@ -318,7 +318,7 @@ in_any_enable_get	input/in_any_enable_get.c	0x800DDF28	B8	types.h	NOCASES	no cal
 in_stick_dpad_get	input/in_stick_dpad_get.c	0x800DDEA4	B8	types.h	NOCASES	no call in the 22 sessions
 pad_init	input/pad_init.c	0x800E7710	B8	types.h	NOCASES	no call in the 22 sessions
 process_inputs	input/process_inputs.c	0x800C997C	B8	types.h	PASS	45 cases
-LookInDir	math/LookInDir.c	0x8008B4C4	B8	types.h	PASS	78 cases
+LookInDir	math/LookInDir.c	0x8008B4C4	B8	types.h	PASS	695 cases
 asin_acos_kernel	math/asin_acos_kernel.c	0x8009C3F8	B8	types.h	PASS	10 cases
 atan2f	math/atan2f.c	0x8008C768	B8	types.h	PASS	72 cases
 atanf_pos	math/atanf_pos.c	0x8008C680	B8	types.h	PASS	68 cases
@@ -367,7 +367,7 @@ vec2_normalize	math/vec2_normalize.c	0x800BDD90	B9	types.h	PASS	18 cases
 vec3_inv_len	math/vec3_inv_len.c	0x8008B424	B9	types.h	PASS	106 cases
 vec3_length	math/vec3_length.c	0x8008B3C8	B9	types.h	NOSRC	no registry entry for diffcheck (a host function): compared with the unconverted port by its own targeted test
 vec3_normalize	math/vec3_normalize.c	0x8008E0B8	B9	types.h	PASS	70 cases
-vector_copy_scale	math/vector_copy_scale.c	0x8008B474	B9	types.h	PASS	103 cases
+vector_copy_scale	math/vector_copy_scale.c	0x8008B474	B9	types.h	PASS	921 cases
 audio_frame_callback_clear	memory/audio_frame_callback_clear.c	0x8010FC70	B9	types.h	NOCASES	no call in the 22 sessions
 audio_frame_callback_set	memory/audio_frame_callback_set.c	0x8010FC60	B9	types.h	PASS	1 cases
 dma_list_start	memory/dma_list_start.c	0x8010FD1C	B9	types.h	NOCASES	no call in the 22 sessions
@@ -662,7 +662,7 @@ car_auto_clutch	physics/car_auto_clutch.c	0x800E5C9C	physics	types.h	PASS	42 cas
 car_physics_pipeline	physics/car_physics_pipeline.c	0x800E2A64	physics	types.h	PASS	130 cases
 controls	physics/controls.c	0x800E3430	physics	types.h	NOCASES	no call in the 22 sessions
 downshift	physics/downshift.c	0x800E30AC	physics	types.h	PASS	26 cases
-scene_node_create_for_views	physics/scene_node_create_for_views.c	0x800AB70C	physics	no emulated state	NOCASES	no call in the 22 sessions
+scene_node_create_for_views	physics/scene_node_create_for_views.c	0x800AB70C	physics	no emulated state	PASS	432 cases
 sym	physics/sym.c	0x800E3724	physics	types.h	PASS	132 cases
 tire_slip_factor_get	physics/tire_slip_factor_get.c	0x800D0AA0	physics	types.h	PASS	12 cases
 upshift	physics/upshift.c	0x800E30F4	physics	types.h	PASS	43 cases
@@ -677,3 +677,20 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+ForceApart	physics/ForceApart.c	0x800CE1EC	r2-U5-pointers-physics-render	types.h	PASS	569 cases
+scene_node_reparent	render/scene_node_reparent.c	0x800A7AE4	r2-U5-pointers-physics-render	types.h	PASS	387 cases
+car_push_apply	physics/car_push_apply.c	0x800FD8DC	r2-U5-pointers-physics-render	types.h	PASS	788 cases
+scene_node_release	render/scene_node_release.c	0x80090228	r2-U5-pointers-physics-render	types.h	PASS	40 cases
+scene_node_pose_set	render/scene_node_pose_set.c	0x8008D6FC	r2-U5-pointers-physics-render	types.h	PASS	1287 cases
+car_matrix_frame_scale	render/car_matrix_frame_scale.c	0x800E8CB8	r2-U5-pointers-physics-render	types.h	PASS	1355 cases
+scene_node_orient_place	render/scene_node_orient_place.c	0x8008B640	r2-U5-pointers-physics-render	types.h	PASS	42 cases
+movcoll_body_set	physics/movcoll_body_set.c	0x800AB750	r2-U5-pointers-physics-render	types.h	PASS	1408 cases
+movcoll_translate	physics/movcoll_translate.c	0x800C0294	r2-U5-pointers-physics-render	types.h	PASS	32 cases
+car_object_collide	physics/car_object_collide.c	0x800FD9F8	r2-U5-pointers-physics-render	types.h	PASS	911 cases
+voice_play_3d_checked	camera/voice_play_3d_checked.c	0x800AEFE0	r2-U5-pointers-physics-render	types.h	PASS	48 cases
+cam_view_follow	camera/cam_view_follow.c	0x800E8D50	r2-U5-pointers-physics-render	types.h	PASS	1506 cases
+circle_camera_around_car	camera/circle_camera_around_car.c	0x800E9E2C	r2-U5-pointers-physics-render	types.h	PASS	348 cases
+fix_camera_in_space	camera/fix_camera_in_space.c	0x800E9C70	r2-U5-pointers-physics-render	types.h	PASS	559 cases
+cam_path_follow	camera/cam_path_follow.c	0x800E8F10	r2-U5-pointers-physics-render	types.h	PASS	296 cases
+DeathCam	camera/DeathCam.c	0x800EA108	r2-U5-pointers-physics-render	types.h	PASS	1537 cases
+UpdateCarObj	camera/UpdateCarObj.c	0x800EA2DC	r2-U5-pointers-physics-render	types.h	PASS	163 cases
