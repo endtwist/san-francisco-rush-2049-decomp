@@ -43,12 +43,12 @@ typedef void (*NatPakNoteFn)(void *handle);                                   /*
     X(NAT_SH_TARGET_OVERLAP_NONE, 0x8010C7CCu, target_overlap_none) \
     X(NAT_SH_OBJECT_BOX_CAR_COLLIDE, 0x8010C02Cu, object_box_car_collide) \
     X(NAT_SH_CAMERA_SCENE_TRIGGER_UPDATE, 0x8010C2E4u, camera_scene_trigger_update)
-#define NAT_OBJECT_HIT_TARGETS(X) /* ObjectModel.callback of the 122 records (the three entries with a rom_ name have no registry unit) */ \
+#define NAT_OBJECT_HIT_TARGETS(X) /* ObjectModel.callback of the 122 records (0x8010D3C0 and 0x8010C7F4 have no registry unit) */ \
     X(NAT_OH_ANIM_OBJECT_START, 0x800C1604u, anim_object_start) \
     X(NAT_OH_TARGET_PICKUP_COLLECT, 0x8010DF90u, target_pickup_collect) \
     X(NAT_OH_TARGET_VISUAL_START, 0x8010E72Cu, target_visual_start) \
     X(NAT_OH_TARGET_KNOCKDOWN_START, 0x8010D9CCu, target_knockdown_start) \
-    X(NAT_OH_TARGET_HIT_ROM_8010DCFC, 0x8010DCFCu, rom_8010DCFC) \
+    X(NAT_OH_MINES_OBJECT_HIT, 0x8010DCFCu, mines_object_hit) \
     X(NAT_OH_TARGET_HIT_STATIONARY_START, 0x8010DAF8u, target_hit_stationary_start) \
     X(NAT_OH_TARGET_HIT_TURN_START, 0x8010DBB8u, target_hit_turn_start) \
     X(NAT_OH_ROM_8010D3C0, 0x8010D3C0u, rom_8010D3C0) \

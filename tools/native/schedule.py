@@ -462,6 +462,16 @@ def analyze():
             if r['form'] == 'computed':
                 dsites.setdefault(r['site'], set()).update(int(t, 16) for t in r['static_targets'].split(',') if t.strip())
 
+    # names of the hand ports / ROM-only functions that are not registry units: `{ "name", 0xADDRu, ...` of the PPPortInfo records
+    hand_names = {}
+    for dp, dn, fs_ in os.walk(GAME):
+        if os.path.relpath(dp, GAME).startswith(('native', 'tests')):
+            continue
+        for f_ in fs_:
+            if f_.endswith('.c'):
+                for m_ in re.finditer(r'PPPortInfo\s+\w+\s*=\s*\{\s*"(\w+)",\s*(0x[0-9A-Fa-f]{8})u', open(os.path.join(dp, f_), errors='replace').read()):
+                    hand_names.setdefault(int(m_.group(2), 16), m_.group(1))
+
     def blocked_targets(site):
         """names of the static targets of a computed call that cannot take / give native pointers yet; a site without a recorded
         target set is `<no static target set>`"""
@@ -477,7 +487,7 @@ def analyze():
             else:
                 row = iface.get('0x%08X' % t)
                 if not (row and row['disposition'] in NONBLOCK):
-                    bad.append('0x%08X' % t)
+                    bad.append(hand_names.get(t, 'ROM-only 0x%08X' % t))
         return bad
 
     def dispatch_ok(a):
@@ -583,6 +593,16 @@ def analyze():
             det[(k, re.sub(r'0x[0-9A-Fa-f]{6,8}', '0xADDR', re.sub(r'at \S+', 'at SITE', v)))] += 1
     for (k, v), n in det.most_common(25):
         L.append('- %d x %s: %s' % (n, k, v))
+    L.append('')
+    # computed call sites (dispatch_sites.tsv): the static target set of each and the targets that are blocked units, by name
+    L.append('## Computed calls (dispatch_sites.tsv)')
+    ndisp = sum(1 for a in todo for r_ in reasons[a].values() if 'passed to pp_call_' in r_)
+    L.append('- reasons of the form `passed to pp_call_i/_v/_f (disposition dispatch)`: %d; literal registry calls are judged with their callee, computed ones with the static target set of their site' % ndisp)
+    for site in sorted(dsites):
+        tg = sorted(dsites[site])
+        bad = blocked_targets(site)
+        L.append('- %s: %d static target(s) (%s)%s' % (site, len(tg), ', '.join(U[t]['name'] if t in U else hand_names.get(t, 'ROM-only 0x%08X' % t) for t in tg),
+                                                    '; blocked: ' + ', '.join(bad) if bad else '; all convertible'))
     L.append('')
     L.append('## Largest SCCs (units to convert)')
     for i in sorted(members, key=lambda i: -len(members[i]))[:10]:

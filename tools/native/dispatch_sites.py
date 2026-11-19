@@ -94,6 +94,16 @@ def build(raw):
             if f.endswith('.c'):
                 for m in INFO.finditer(open(os.path.join(dp, f), errors='replace').read()):
                     byaddr[int(m.group(3), 16)] = m.group(2)
+    names = {}                                  # hand ports (not registry units): { "name", 0xADDRu, ...
+    for dp, dn, fs in os.walk(GAME):
+        if os.path.relpath(dp, GAME).startswith(('native', 'tests')):
+            continue
+        for f in fs:
+            if f.endswith('.c'):
+                for m in re.finditer(r'PPPortInfo\s+\w+\s*=\s*\{\s*"(\w+)",\s*(0x[0-9A-Fa-f]{8})u', open(os.path.join(dp, f), errors='replace').read()):
+                    names.setdefault(int(m.group(2), 16), m.group(1))
+    for a, n in names.items():
+        byaddr.setdefault(a, n)
     tg = {r['site']: r for r in read_tsv(os.path.join(HERE, 'dispatch_targets.tsv'))}
     dyn = collections.defaultdict(set)
     for e in read_tsv(os.path.join(HERE, 'callgraph_dynamic.tsv')):
