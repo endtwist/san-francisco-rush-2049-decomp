@@ -13,10 +13,10 @@
 #define VOICE_SLOT_N64_SIZE 24u
 
 /* The slot of the voice table at `index`, or NULL when there is no table or the index is beyond the voices the system was started with
- * (the original reads the neighbouring heap block there; a handle only ever carries an index below the count). */
+ * (the original reads the neighbouring heap block there; a handle only ever carries an index below the count, and its low byte is the index, so 255 is the last). */
 static inline heap_800A4CB8_384 *voice_slot(u32 index)
 {
-    if (snd_voices.table == NULL || index >= (u32)snd_voices_801460F4.count)
+    if (snd_voices.table == NULL || index > 255 || index >= (u32)snd_voices_801460F4.count)
         return NULL;
     return (heap_800A4CB8_384 *)nat_obj_at(NAT_SID_heap_800A4CB8_384, nat_map_n64(snd_voices.table) + index * VOICE_SLOT_N64_SIZE);
 }

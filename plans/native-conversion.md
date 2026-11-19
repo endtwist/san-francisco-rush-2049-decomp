@@ -1256,3 +1256,26 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+## Round 3, batch B3 (branch `native/r3-B3`: voice requests, View3Cam)
+
+Converted (6 of 6): `voice_request_pan_set`, `voice_request_start`, `voice_request_stop`, `voice_request_surround_pan_set`, `voice_request_volume_set`, `View3Cam`. All pass diffcheck on
+recorded cases (reference tree: `main` plus the four `PP_CALLREC` files) and `--perturb 24`, with 232 perturbed cases left out by hash (`tools/native/evidence/r3-B3-skips.tsv`, reasons per
+group: a perturbed pointer word that is no RDRAM address, 30 cases of stop / start; a view index outside 0..3, 47 of `View3Cam`; a NaN result that differs only in its sign bit, 155 of
+`View3Cam`). Cases: stop 292, start 1,214, pan_set 840, surround_pan_set 1,338, volume_set 1,547, View3Cam 3,805 (duplicates counted once). No function is unreached in the sessions.
+
+| function | mutants killed (`--perturb 24 --mutate --archive`) |
+|---|---|
+| `voice_request_stop`, `pan_set`, `surround_pan_set`, `volume_set` | 3/3, 3/3, 3/3, 3/3 (100%: every executable site, `--per 12`) |
+| `voice_request_start` | 7/7 (100%, `--per 30`; the first run, 6/9, left the handle counter wrap and the loop bound: the loop bound moved into `voice_slot`, `dc-vary` sets the counter to 0xFFFFFE / 0xFFFFFF / 0x1000000) |
+| `View3Cam` | 27/30 (90%, `--per 30`; the first run, 8/12, left four exact-threshold comparisons: `dc-vary` forces speed exactly 100 and 30 and wheel averages 0.5 / 1.0 / 1.5) |
+
+Design. The voice table slot (`heap_800A4CB8_384`, 24 bytes N64) and the request node (`heap_800A4CB8_1536`) are heap record objects made at their addresses (`game/native/nat_voice.h`: `voice_slot`,
+`voice_req_free_back`, `voice_req_node_at`, thunk helper `voice_req_active_prepare`), as `nat_snd.h` does for sound nodes. The queueing and lookup copies each original file held stay in the file
+(so their lines are mutated with the function); the recorded callee logs (`list_remove`, `list_insert_before`, and for `pan_set` `voice_req_find` / `voice_request_post`) are unchanged. Audit rows: the
+float-bit pan is a float after the thunk (`nat_bits_f32`); null-base rows: an exhausted node pool drops the request (`start` returns -1 before it takes a slot); id-encoding: `voice_slot` refuses an index
+above 255 or not below the voice count (`dc-const` / `dc-keep` hold the count 16, which no recorded stop / pan / volume call read). `View3Cam` calls `car_matrix_frame_scale`, `vec3_length`,
+`vector_copy_scale`, `interpolate` directly (`dc-direct`); its ROM float constants are compiled in (`dc-const`).
+
+Model (heap_types.spec, regenerated): voice slot bytes `unk_2 .. unk_5`; arrays `wheel_contact_count` (s8[4] at 0x801525F8) and `wheel_contact_avg` (f32[4] at 0x80152680), which replace
+`elimination_timer.count`, `unk_801525F9`, `movcoll_item_count.unk_0_4` and `unk_80152684` (no converted file used them). Shared header added: `game/native/nat_voice.h` (new).

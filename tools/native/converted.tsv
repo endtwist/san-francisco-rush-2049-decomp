@@ -899,3 +899,9 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+voice_request_pan_set	audio/voice_request_pan_set.c	0x80095B10	r3-B3	types.h	PASS	840 cases
+voice_request_start	audio/voice_request_start.c	0x80095D04	r3-B3	types.h	PASS	1214 cases
+voice_request_stop	audio/voice_request_stop.c	0x80095924	r3-B3	types.h	PASS	292 cases
+voice_request_surround_pan_set	audio/voice_request_surround_pan_set.c	0x80095A24	r3-B3	types.h	PASS	1338 cases
+voice_request_volume_set	audio/voice_request_volume_set.c	0x80095BFC	r3-B3	types.h	PASS	1547 cases
+View3Cam	camera/View3Cam.c	0x800EA3F4	r3-B3	types.h	PASS	3805 cases

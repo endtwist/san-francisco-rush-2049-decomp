@@ -20,9 +20,10 @@
  * ROM: 0x80095D04 (436 bytes)
  * ROM: 0x800953CC (212 bytes)  voice_request_post
  * Native: the voice entries and the request nodes are heap records (nat_voice.h). The handle carries the slot index in its low byte, so a
- * table of more than 256 voices is not addressable: the scan stops at 256 entries. With the node pool used up the call returns -1 before
+ * table of more than 256 voices is not addressable (voice_slot refuses an index above 255). With the node pool used up the call returns -1 before
  * it takes an entry (the original stores through address 0 + offset there).
  *
+ * dc-vary: 80110288=00FFFFFF; 80110288=00FFFFFE; 80110288=01000000   (the handle counter at its wrap point)
  * dc-keep: 801460F4-801460F7   (the voice count, 16 in every session: a perturbed count would read past the table)
  */
 #include "pp_rt.h"
@@ -76,7 +77,7 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
     submission = voice_req_free_back();
     if (submission == NULL)
         return -1;
-    for (i = 0; i < (u32)snd_voices_801460F4.count && i < 256; i++) {
+    for (i = 0;; i++) {
         heap_800A4CB8_384 *slot = voice_slot(i);
         if (slot == NULL)
             break;
