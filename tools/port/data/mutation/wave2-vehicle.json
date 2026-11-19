@@ -381,25 +381,25 @@
   "src_sha": "88844ac1c93bd4e762fe157fcc8c630c8d1210f0165b70805ce4e77c914336ca"
  },
  "finish_state_alt": {
-  "code_lines": 71,
+  "cases": 33,
+  "cases_left_out": 1,
+  "code_lines": 50,
   "equivalent": 0,
-  "executed_lines": 67,
-  "killed": 7,
+  "executed_lines": 16,
+  "killed": 4,
   "log": [
-   "' == ' -> ' != ' line 28: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' != ' -> ' == ' line 53: killed",
-   "' >= ' -> ' > ' line 38: SURVIVED",
-   "' != ' -> ' == ' line 68: killed",
-   "' != ' -> ' == ' line 61: killed",
-   "' != ' -> ' == ' line 43: killed",
-   "' == ' -> ' != ' line 32: killed"
+   "' == ' -> ' != ' line 71: SURVIVED",
+   "' == ' -> ' != ' line 27: killed",
+   "' != ' -> ' == ' line 47: killed",
+   "' == ' -> ' != ' line 30: killed",
+   "' == ' -> ' != ' line 69: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 12,
-  "sites_total": 12,
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 10,
   "src": "game/race/finish_state_alt.c",
-  "src_sha": "c077ea3210afcbc29d93667aedbe2a8ae92f6175f2d94abaa3757f38c4ea2fb5"
+  "src_sha": "17cf6c4dcd2ad7c2026a48b15a96eff75074e544829477db75bce4fba65e0ada",
+  "via": "native-diffcheck"
  },
  "frame_task_submit": {
   "cases": 868,

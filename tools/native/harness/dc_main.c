@@ -148,6 +148,7 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
     return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
 }
 
+__attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     if (dc_native_identity) { for (int i = 0; i < n; i++) pp_st_u32(0x80000000u | phys[i], val[i]); return; }   /* through pp_p: a PP_CALLREC build sees the callee's effect */
@@ -246,8 +247,22 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     }
     if (d->nchg) {
         u32 *ph = malloc(d->nchg * 4), *va = malloc(d->nchg * 4);
-        for (u32 i = 0; i < d->nchg; i++) { ph[i] = d->chg[2 * i]; va[i] = d->chg[2 * i + 1]; }
-        dc_native_patch(ph, va, (int)d->nchg);
+        u32 np = 0;
+        for (u32 i = 0; i < d->nchg; i++) {
+            u32 p = d->chg[2 * i], v = d->chg[2 * i + 1];
+            if (!dc_native_identity && p >= GC_RDRAM_SIZE && p < GC_RDRAM_SIZE + 0x40000u && (u32)n == d->nargs) {
+                /* a word the callee wrote into the original's frame: when the converted function passed a local (a pseudo address instead of the
+                 * recorded stack address) the word belongs to that local, at the same offset from the recorded argument it was reached through */
+                int best = -1; u32 bbase = 0;
+                for (int j = 0; j < n; j++) {
+                    u32 base = (u32)d->a[j].bits & 0x1FFFFFFFu;
+                    if (arg_is_stack(&d->a[j]) && args[j].k == 'i' && args[j].v.i != (u32)d->a[j].bits && base <= p && (best < 0 || base > bbase) && p - base < 0x400u) { best = j; bbase = base; }
+                }
+                if (best >= 0) { dc_native_poke_local(args[best].v.i + (p - bbase), v); continue; }
+            }
+            ph[np] = p; va[np] = v; np++;
+        }
+        if (np) dc_native_patch(ph, va, (int)np);
         free(ph); free(va);
     }
     r.i = d->ri; r.i2 = d->ri2; memcpy(&r.f, &d->rf, 4); memcpy(&r.d, &d->rd, 8);

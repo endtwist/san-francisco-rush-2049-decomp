@@ -82,6 +82,10 @@ struct SndCmdSlot 24
   f12  12 f32
   f16  16 f32
   node 20 ptr heap_800992AC_5440
+  arg04 4 u32
+  arg08 8 u32
+  byte0C 12 s8
+  byte0D 13 s8
 global arr_80142DD8 0x80142DD8 SndCmdSlot 128
 global unk_80156998 0x80156998 u32 4
 global unk_80146119 0x80146119 u8
@@ -1727,3 +1731,20 @@ count finished 6
 extend fixed_camera_pos
   z 8 f32
 count arr_8012E670 4
+# ---- round 2, task U6: the target objects of the level (game/objects/target_*.c). A Target is a level object record (112 bytes) that the
+# object lists hold; the code reaches it only through a pointer. flags +4 (bit 1 and 2: hit and turning, bit 4: collected, bit 7: all
+# parts collected), node +12 (the scene node handle), type +16 (an index into object_models), uv +20 (the 3x3 frame: the third row, +44,
+# is the direction), soundPos +56, state +90, slot +92 (the car that hit it), data +108 (the coin record of a pickup).
+struct TargetData 76
+  handle 0 s32
+  mask 72 u16
+  coin 74 u16
+struct Target 112
+  flags 4 u8
+  node 12 s32
+  type 16 s16
+  uv 20 f32[9]
+  soundPos 56 f32[3]
+  state 90 s16
+  slot 92 s8
+  data 108 ptr TargetData

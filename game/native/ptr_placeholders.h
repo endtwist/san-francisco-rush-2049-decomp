@@ -53,8 +53,6 @@ typedef struct LookupEntry {
     u8 gap_4[2];
     u16 f_6;  /* N64 +0x6 */
 } LookupEntry;
-typedef struct ph_MacroCommand ph_MacroCommand;   /* incomplete: record MacroCommand */
-typedef struct ph_MacroCommand_80022C58 ph_MacroCommand_80022C58;   /* incomplete: record MacroCommand_80022C58 */
 typedef struct MessageNode {
     u32 f_0;  /* N64 +0x0 */
     u32 f_4;  /* N64 +0x4 */
@@ -72,109 +70,13 @@ typedef struct Vec3 {
 } Vec3;
 typedef struct ph_ct_data_s ph_ct_data_s;   /* incomplete: record ct_data_s */
 typedef struct ph_gfxp ph_gfxp;   /* incomplete: record gfxp */
-typedef struct ph_heap_80097798_4992 ph_heap_80097798_4992;   /* incomplete: record heap_80097798_4992 */
 typedef struct ph_heap_800B10D4_512 ph_heap_800B10D4_512;   /* incomplete: record heap_800B10D4_512 */
 typedef struct ph_internal_state ph_internal_state;   /* incomplete: record internal_state */
-typedef struct ph_pp_ovl_flag_a ph_pp_ovl_flag_a;   /* incomplete: record pp_ovl_flag_a */
+typedef struct ptrshape_1 {
+    u8 gap_0[16];
+    f32 f_16;  /* N64 +0x10 */
+} ptrshape_1;
 typedef struct ptrshape_10 {
-    u8 gap_0[1940];
-    f32 f_1940;  /* N64 +0x794 */
-    f32 f_1944;  /* N64 +0x798 */
-    f32 f_1948;  /* N64 +0x79C */
-} ptrshape_10;
-typedef struct ptrshape_11 {
-    u8 gap_0[20];
-    f32 f_20;  /* N64 +0x14 */
-    f32 f_24;  /* N64 +0x18 */
-    f32 f_28;  /* N64 +0x1C */
-    u8 gap_32[136];
-    f32 f_168;  /* N64 +0xA8 */
-    f32 f_172;  /* N64 +0xAC */
-    u8 gap_176[684];
-    s8 f_860;  /* N64 +0x35C */
-    s8 f_861;  /* N64 +0x35D */
-} ptrshape_11;
-typedef struct ptrshape_12 {
-    u8 gap_0[8];
-    f32 f_8;  /* N64 +0x8 */
-    f32 f_12;  /* N64 +0xC */
-    f32 f_16;  /* N64 +0x10 */
-    u8 gap_20[48];
-    f32 f_68;  /* N64 +0x44 */
-    u8 gap_72[4];
-    f32 f_76;  /* N64 +0x4C */
-    u8 gap_80[780];
-    s8 f_860;  /* N64 +0x35C */
-    s8 f_861;  /* N64 +0x35D */
-    s8 f_862;  /* N64 +0x35E */
-    u8 gap_863[33];
-    u32 f_896;  /* N64 +0x380 */
-} ptrshape_12;
-typedef struct ptrshape_13 {
-    u8 gap_0[80];
-    f32 f_80;  /* N64 +0x50 */
-    f32 f_84;  /* N64 +0x54 */
-} ptrshape_13;
-typedef struct ptrshape_14 {
-    u8 gap_0[20];
-    f32 f_20;  /* N64 +0x14 */
-    f32 f_24;  /* N64 +0x18 */
-    f32 f_28;  /* N64 +0x1C */
-    u8 gap_32[24];
-    f32 f_56;  /* N64 +0x38 */
-    u8 gap_60[8];
-    f32 f_68;  /* N64 +0x44 */
-    u8 gap_72[100];
-    f32 f_172;  /* N64 +0xAC */
-    u8 gap_176[684];
-    s8 f_860;  /* N64 +0x35C */
-    s8 f_861;  /* N64 +0x35D */
-} ptrshape_14;
-typedef struct ptrshape_15 {
-    u8 gap_0[36];
-    f32 f_36;  /* N64 +0x24 */
-    f32 f_40;  /* N64 +0x28 */
-    f32 f_44;  /* N64 +0x2C */
-} ptrshape_15;
-typedef struct ptrshape_16 {
-    f32 f_0;  /* N64 +0x0 */
-    f32 f_4;  /* N64 +0x4 */
-    f32 f_8;  /* N64 +0x8 */
-    u8 gap_12[4];
-    f32 f_16;  /* N64 +0x10 */
-    f32 f_20;  /* N64 +0x14 */
-    f32 f_24;  /* N64 +0x18 */
-    u8 gap_28[4];
-    f32 f_32;  /* N64 +0x20 */
-    f32 f_36;  /* N64 +0x24 */
-    f32 f_40;  /* N64 +0x28 */
-} ptrshape_16;
-typedef struct ptrshape_17 {
-    u32 f_0;  /* N64 +0x0 */
-} ptrshape_17;
-typedef struct ptrshape_18 {
-    u8 gap_0[2];
-    u16 f_2;  /* N64 +0x2 */
-    u8 gap_4[4];
-    f32 f_8;  /* N64 +0x8 */
-    f32 f_12;  /* N64 +0xC */
-    f32 f_16;  /* N64 +0x10 */
-    s16 f_20;  /* N64 +0x14 */
-    s16 f_22;  /* N64 +0x16 */
-    u32 f_24;  /* N64 +0x18 */
-} ptrshape_18;
-typedef struct ptrshape_19 {
-    u8 gap_0[8];
-    s16 f_8;  /* N64 +0x8 */
-} ptrshape_19;
-typedef struct ptrshape_2 {
-    f32 f_0;  /* N64 +0x0 */
-    u8 gap_4[8];
-    f32 f_12;  /* N64 +0xC */
-    u8 gap_16[8];
-    f32 f_24;  /* N64 +0x18 */
-} ptrshape_2;
-typedef struct ptrshape_20 {
     u8 gap_0[16];
     s16 f_16;  /* N64 +0x10 */
     u8 gap_18[78];
@@ -182,8 +84,8 @@ typedef struct ptrshape_20 {
     s8 f_100;  /* N64 +0x64 */
     u8 gap_101[7];
     u32 f_108;  /* N64 +0x6C */
-} ptrshape_20;
-typedef struct ptrshape_21 {
+} ptrshape_10;
+typedef struct ptrshape_11 {
     u8 gap_0[20];
     f32 f_20;  /* N64 +0x14 */
     u8 gap_24[8];
@@ -196,108 +98,32 @@ typedef struct ptrshape_21 {
     f32 f_64;  /* N64 +0x40 */
     u8 gap_68[40];
     u32 f_108;  /* N64 +0x6C */
-} ptrshape_21;
-typedef struct ptrshape_22 {
-    u8 gap_0[4];
-    u8 f_4;  /* N64 +0x4 */
-    u8 gap_5[11];
-    s16 f_16;  /* N64 +0x10 */
-    u8 gap_18[26];
-    f32 f_44;  /* N64 +0x2C */
-    f32 f_48;  /* N64 +0x30 */
-    f32 f_52;  /* N64 +0x34 */
-    u8 gap_56[34];
-    s16 f_90;  /* N64 +0x5A */
-    s8 f_92;  /* N64 +0x5C */
-} ptrshape_22;
-typedef struct ptrshape_23 {
+} ptrshape_11;
+typedef struct ptrshape_12 {
     u8 gap_0[16];
     s16 f_16;  /* N64 +0x10 */
     u8 gap_18[78];
     s32 f_96;  /* N64 +0x60 */
     s8 f_100;  /* N64 +0x64 */
-} ptrshape_23;
-typedef struct ptrshape_24 {
-    u8 gap_0[4];
-    s16 f_4;  /* N64 +0x4 */
-    u8 gap_6[6];
-    u32 f_12;  /* N64 +0xC */
-    f32 f_16;  /* N64 +0x10 */
-    u32 f_20;  /* N64 +0x14 */
-} ptrshape_24;
-typedef struct ptrshape_25 {
+} ptrshape_12;
+typedef struct ptrshape_13 {
     u8 gap_0[4];
     s16 f_4;  /* N64 +0x4 */
     s16 f_6;  /* N64 +0x6 */
     s16 f_8;  /* N64 +0x8 */
     u8 gap_10[6];
     f32 f_16;  /* N64 +0x10 */
-} ptrshape_25;
-typedef struct ptrshape_26 {
+} ptrshape_13;
+typedef struct ptrshape_14 {
     u8 gap_0[12];
     u32 f_12;  /* N64 +0xC */
-} ptrshape_26;
-typedef struct ptrshape_27 {
-    u8 gap_0[4];
-    u8 f_4;  /* N64 +0x4 */
-    u8 gap_5[11];
-    s16 f_16;  /* N64 +0x10 */
-    u8 gap_18[72];
-    s16 f_90;  /* N64 +0x5A */
-    s8 f_92;  /* N64 +0x5C */
-} ptrshape_27;
-typedef struct ptrshape_28 {
+} ptrshape_14;
+typedef struct ptrshape_15 {
     u8 gap_0[12];
     u32 f_12;  /* N64 +0xC */
     f32 f_16;  /* N64 +0x10 */
-} ptrshape_28;
-typedef struct ptrshape_29 {
-    f32 f_0;  /* N64 +0x0 */
-    f32 f_4;  /* N64 +0x4 */
-    f32 f_8;  /* N64 +0x8 */
-    f32 f_12;  /* N64 +0xC */
-    f32 f_16;  /* N64 +0x10 */
-    f32 f_20;  /* N64 +0x14 */
-    f32 f_24;  /* N64 +0x18 */
-    f32 f_28;  /* N64 +0x1C */
-    f32 f_32;  /* N64 +0x20 */
-} ptrshape_29;
-typedef struct ptrshape_3 {
-    u8 gap_0[16];
-    f32 f_16;  /* N64 +0x10 */
-} ptrshape_3;
-typedef struct ptrshape_30 {
-    f32 f_0;  /* N64 +0x0 */
-    f32 f_4;  /* N64 +0x4 */
-    f32 f_8;  /* N64 +0x8 */
-    u8 gap_12[12];
-    f32 f_24;  /* N64 +0x18 */
-    f32 f_28;  /* N64 +0x1C */
-    f32 f_32;  /* N64 +0x20 */
-} ptrshape_30;
-typedef struct ptrshape_31 {
-    u8 gap_0[12];
-    f32 f_12;  /* N64 +0xC */
-    u8 gap_16[8];
-    f32 f_24;  /* N64 +0x18 */
-} ptrshape_31;
-typedef struct ptrshape_32 {
-    f32 f_0;  /* N64 +0x0 */
-    f32 f_4;  /* N64 +0x4 */
-    f32 f_8;  /* N64 +0x8 */
-    f32 f_12;  /* N64 +0xC */
-} ptrshape_32;
-typedef struct ptrshape_33 {
-    f32 f_0;  /* N64 +0x0 */
-    u8 gap_4[20];
-    f32 f_24;  /* N64 +0x18 */
-} ptrshape_33;
-typedef struct ptrshape_34 {
-    f32 f_0;  /* N64 +0x0 */
-    u8 gap_4[8];
-    f32 f_12;  /* N64 +0xC */
-} ptrshape_34;
-typedef struct ptrshape_35 {
+} ptrshape_15;
+typedef struct ptrshape_16 {
     u8 gap_0[8];
     u8 f_8;  /* N64 +0x8 */
     u8 gap_9[1555];
@@ -312,8 +138,8 @@ typedef struct ptrshape_35 {
     s32 f_2004;  /* N64 +0x7D4 */
     u8 gap_2008[32];
     f32 f_2040;  /* N64 +0x7F8 */
-} ptrshape_35;
-typedef struct ptrshape_36 {
+} ptrshape_16;
+typedef struct ptrshape_17 {
     u32 f_0;  /* N64 +0x0 */
     u16 f_4;  /* N64 +0x4 */
     u8 gap_6[2];
@@ -329,78 +155,8 @@ typedef struct ptrshape_36 {
     u32 f_32;  /* N64 +0x20 */
     u16 f_36;  /* N64 +0x24 */
     u8 f_38;  /* N64 +0x26 */
-} ptrshape_36;
-typedef struct ptrshape_37 {
-    s16 f_0;  /* N64 +0x0 */
-    s16 f_2;  /* N64 +0x2 */
-    s16 f_4;  /* N64 +0x4 */
-    s16 f_6;  /* N64 +0x6 */
-} ptrshape_37;
-typedef struct ptrshape_38 {
-    u8 gap_0[64];
-    f32 f_64;  /* N64 +0x40 */
-    f32 f_68;  /* N64 +0x44 */
-    f32 f_72;  /* N64 +0x48 */
-    f32 f_76;  /* N64 +0x4C */
-    f32 f_80;  /* N64 +0x50 */
-    f32 f_84;  /* N64 +0x54 */
-    u8 gap_88[108];
-    f32 f_196;  /* N64 +0xC4 */
-    f32 f_200;  /* N64 +0xC8 */
-    f32 f_204;  /* N64 +0xCC */
-    u8 gap_208[36];
-    f32 f_244;  /* N64 +0xF4 */
-    f32 f_248;  /* N64 +0xF8 */
-    f32 f_252;  /* N64 +0xFC */
-    u8 gap_256[44];
-    f32 f_300;  /* N64 +0x12C */
-    u8 gap_304[252];
-    f32 f_556;  /* N64 +0x22C */
-    f32 f_560;  /* N64 +0x230 */
-    f32 f_564;  /* N64 +0x234 */
-    u8 gap_568[12];
-    f32 f_580;  /* N64 +0x244 */
-    f32 f_584;  /* N64 +0x248 */
-    f32 f_588;  /* N64 +0x24C */
-    u8 gap_592[36];
-    f32 f_628;  /* N64 +0x274 */
-    f32 f_632;  /* N64 +0x278 */
-    f32 f_636;  /* N64 +0x27C */
-    u8 gap_640[132];
-    f32 f_772;  /* N64 +0x304 */
-    f32 f_776;  /* N64 +0x308 */
-    f32 f_780;  /* N64 +0x30C */
-    u8 gap_784[688];
-    f32 f_1472;  /* N64 +0x5C0 */
-    u8 gap_1476[72];
-    s32 f_1548;  /* N64 +0x60C */
-    u8 gap_1552[40];
-    f32 f_1592;  /* N64 +0x638 */
-    u8 gap_1596[344];
-    f32 f_1940;  /* N64 +0x794 */
-    f32 f_1944;  /* N64 +0x798 */
-    f32 f_1948;  /* N64 +0x79C */
-    u8 gap_1952[44];
-    s8 f_1996;  /* N64 +0x7CC */
-    u8 gap_1997[7];
-    u32 f_2004;  /* N64 +0x7D4 */
-} ptrshape_38;
-typedef struct ptrshape_39 {
-    u32 f_0;  /* N64 +0x0 */
-    u8 gap_4[12];
-    f32 f_16;  /* N64 +0x10 */
-    f32 f_20;  /* N64 +0x14 */
-    f32 f_24;  /* N64 +0x18 */
-    u8 gap_28[12];
-    s16 f_40;  /* N64 +0x28 */
-    u8 gap_42[2];
-    f32 f_44;  /* N64 +0x2C */
-} ptrshape_39;
-typedef struct ptrshape_4 {
-    u8 gap_0[4];
-    f32 f_4;  /* N64 +0x4 */
-} ptrshape_4;
-typedef struct ptrshape_40 {
+} ptrshape_17;
+typedef struct ptrshape_18 {
     u8 gap_0[292];
     f32 f_292;  /* N64 +0x124 */
     f32 f_296;  /* N64 +0x128 */
@@ -429,8 +185,8 @@ typedef struct ptrshape_40 {
     s16 f_1990;  /* N64 +0x7C6 */
     u8 gap_1992[4];
     s8 f_1996;  /* N64 +0x7CC */
-} ptrshape_40;
-typedef struct ptrshape_41 {
+} ptrshape_18;
+typedef struct ptrshape_19 {
     u8 gap_0[244];
     f32 f_244;  /* N64 +0xF4 */
     u8 gap_248[4];
@@ -469,53 +225,12 @@ typedef struct ptrshape_41 {
     s16 f_1990;  /* N64 +0x7C6 */
     u8 gap_1992[4];
     s8 f_1996;  /* N64 +0x7CC */
-} ptrshape_41;
-typedef struct ptrshape_42 {
-    u8 gap_0[1256];
-    f32 f_1256;  /* N64 +0x4E8 */
-    u8 gap_1260[68];
-    f32 f_1328;  /* N64 +0x530 */
-    u8 gap_1332[16];
-    f32 f_1348;  /* N64 +0x544 */
-    u8 gap_1352[68];
-    f32 f_1420;  /* N64 +0x58C */
-    u8 gap_1424[60];
-    f32 f_1484;  /* N64 +0x5CC */
-    u8 gap_1488[28];
-    f32 f_1516;  /* N64 +0x5EC */
-    u8 gap_1520[324];
-    f32 f_1844;  /* N64 +0x734 */
-    f32 f_1848;  /* N64 +0x738 */
-    f32 f_1852;  /* N64 +0x73C */
-    f32 f_1856;  /* N64 +0x740 */
-    f32 f_1860;  /* N64 +0x744 */
-    f32 f_1864;  /* N64 +0x748 */
-    f32 f_1868;  /* N64 +0x74C */
-    f32 f_1872;  /* N64 +0x750 */
-    f32 f_1876;  /* N64 +0x754 */
-    s16 f_1880;  /* N64 +0x758 */
-    u8 gap_1882[2];
-    f32 f_1884;  /* N64 +0x75C */
-    u8 gap_1888[12];
-    f32 f_1900;  /* N64 +0x76C */
-    u8 gap_1904[12];
-    f32 f_1916;  /* N64 +0x77C */
-    f32 f_1920;  /* N64 +0x780 */
-    f32 f_1924;  /* N64 +0x784 */
-    f32 f_1928;  /* N64 +0x788 */
-    f32 f_1932;  /* N64 +0x78C */
-    f32 f_1936;  /* N64 +0x790 */
-    f32 f_1940;  /* N64 +0x794 */
-    f32 f_1944;  /* N64 +0x798 */
-    f32 f_1948;  /* N64 +0x79C */
-} ptrshape_42;
-typedef struct ptrshape_43 {
-    u8 gap_0[292];
-    f32 f_292;  /* N64 +0x124 */
-    f32 f_296;  /* N64 +0x128 */
-    f32 f_300;  /* N64 +0x12C */
-} ptrshape_43;
-typedef struct ptrshape_44 {
+} ptrshape_19;
+typedef struct ptrshape_2 {
+    u8 gap_0[4];
+    f32 f_4;  /* N64 +0x4 */
+} ptrshape_2;
+typedef struct ptrshape_20 {
     u8 gap_0[4];
     u8 f_4;  /* N64 +0x4 */
     u8 gap_5[11];
@@ -524,8 +239,8 @@ typedef struct ptrshape_44 {
     s8 f_101;  /* N64 +0x65 */
     u8 gap_102[6];
     u32 f_108;  /* N64 +0x6C */
-} ptrshape_44;
-typedef struct ptrshape_45 {
+} ptrshape_20;
+typedef struct ptrshape_21 {
     u8 gap_0[4];
     u8 f_4;  /* N64 +0x4 */
     u8 gap_5[7];
@@ -535,13 +250,13 @@ typedef struct ptrshape_45 {
     s16 f_88;  /* N64 +0x58 */
     u8 gap_90[11];
     s8 f_101;  /* N64 +0x65 */
-} ptrshape_45;
-typedef struct ptrshape_46 {
+} ptrshape_21;
+typedef struct ptrshape_22 {
     u8 f_0;  /* N64 +0x0 */
     u8 f_1;  /* N64 +0x1 */
     u8 f_2;  /* N64 +0x2 */
-} ptrshape_46;
-typedef struct ptrshape_47 {
+} ptrshape_22;
+typedef struct ptrshape_23 {
     u32 f_0;  /* N64 +0x0 */
     f32 f_4;  /* N64 +0x4 */
     f32 f_8;  /* N64 +0x8 */
@@ -563,54 +278,14 @@ typedef struct ptrshape_47 {
     f32 f_80;  /* N64 +0x50 */
     f32 f_84;  /* N64 +0x54 */
     f32 f_88;  /* N64 +0x58 */
-} ptrshape_47;
-typedef struct ptrshape_48 {
-    u32 f_0;  /* N64 +0x0 */
-    u8 gap_4[72];
-    f32 f_76;  /* N64 +0x4C */
-    f32 f_80;  /* N64 +0x50 */
-    f32 f_84;  /* N64 +0x54 */
-    u8 gap_88[456];
-    f32 f_544;  /* N64 +0x220 */
-    f32 f_548;  /* N64 +0x224 */
-    f32 f_552;  /* N64 +0x228 */
-    f32 f_556;  /* N64 +0x22C */
-    f32 f_560;  /* N64 +0x230 */
-    f32 f_564;  /* N64 +0x234 */
-    f32 f_568;  /* N64 +0x238 */
-    f32 f_572;  /* N64 +0x23C */
-    f32 f_576;  /* N64 +0x240 */
-    u8 gap_580[156];
-    f32 f_736;  /* N64 +0x2E0 */
-    f32 f_740;  /* N64 +0x2E4 */
-    f32 f_744;  /* N64 +0x2E8 */
-    f32 f_748;  /* N64 +0x2EC */
-    f32 f_752;  /* N64 +0x2F0 */
-    f32 f_756;  /* N64 +0x2F4 */
-    f32 f_760;  /* N64 +0x2F8 */
-    f32 f_764;  /* N64 +0x2FC */
-    f32 f_768;  /* N64 +0x300 */
-    f32 f_772;  /* N64 +0x304 */
-    f32 f_776;  /* N64 +0x308 */
-    f32 f_780;  /* N64 +0x30C */
-    u8 gap_784[716];
-    f32 f_1500;  /* N64 +0x5DC */
-    u8 gap_1504[84];
-    f32 f_1588;  /* N64 +0x634 */
-    u8 gap_1592[216];
-    s32 f_1808;  /* N64 +0x710 */
-} ptrshape_48;
-typedef struct ptrshape_49 {
+} ptrshape_23;
+typedef struct ptrshape_24 {
     u8 gap_0[52];
     s32 f_52;  /* N64 +0x34 */
     u8 gap_56[30];
     s16 f_86;  /* N64 +0x56 */
-} ptrshape_49;
-typedef struct ptrshape_5 {
-    u8 gap_0[8];
-    u32 f_8;  /* N64 +0x8 */
-} ptrshape_5;
-typedef struct ptrshape_50 {
+} ptrshape_24;
+typedef struct ptrshape_25 {
     u8 gap_0[4];
     f32 f_4;  /* N64 +0x4 */
     f32 f_8;  /* N64 +0x8 */
@@ -622,8 +297,8 @@ typedef struct ptrshape_50 {
     f32 f_32;  /* N64 +0x20 */
     f32 f_36;  /* N64 +0x24 */
     f32 f_40;  /* N64 +0x28 */
-} ptrshape_50;
-typedef struct ptrshape_51 {
+} ptrshape_25;
+typedef struct ptrshape_26 {
     u8 gap_0[100];
     f32 f_100;  /* N64 +0x64 */
     f32 f_104;  /* N64 +0x68 */
@@ -647,88 +322,13 @@ typedef struct ptrshape_51 {
     f32 f_1588;  /* N64 +0x634 */
     u8 gap_1592[16];
     u32 f_1608;  /* N64 +0x648 */
-} ptrshape_51;
-typedef struct ptrshape_52 {
-    u8 gap_0[292];
-    f32 f_292;  /* N64 +0x124 */
-    f32 f_296;  /* N64 +0x128 */
-    f32 f_300;  /* N64 +0x12C */
-    u8 gap_304[1296];
-    s8 f_1600;  /* N64 +0x640 */
-} ptrshape_52;
-typedef struct ptrshape_53 {
-    u32 f_0;  /* N64 +0x0 */
-    u8 gap_4[552];
-    f32 f_556;  /* N64 +0x22C */
-    f32 f_560;  /* N64 +0x230 */
-    f32 f_564;  /* N64 +0x234 */
-    u8 gap_568[12];
-    f32 f_580;  /* N64 +0x244 */
-    f32 f_584;  /* N64 +0x248 */
-    f32 f_588;  /* N64 +0x24C */
-    u8 gap_592[36];
-    f32 f_628;  /* N64 +0x274 */
-    f32 f_632;  /* N64 +0x278 */
-    f32 f_636;  /* N64 +0x27C */
-    u8 gap_640[36];
-    f32 f_676;  /* N64 +0x2A4 */
-    f32 f_680;  /* N64 +0x2A8 */
-    f32 f_684;  /* N64 +0x2AC */
-    u8 gap_688[796];
-    f32 f_1484;  /* N64 +0x5CC */
-    u8 gap_1488[12];
-    f32 f_1500;  /* N64 +0x5DC */
-    u8 gap_1504[44];
-    u32 f_1548;  /* N64 +0x60C */
-    u8 gap_1552[12];
-    u16 f_1564;  /* N64 +0x61C */
-    u8 gap_1566[6];
-    u16 f_1572;  /* N64 +0x624 */
-    u8 gap_1574[6];
-    u16 f_1580;  /* N64 +0x62C */
-    u8 gap_1582[166];
-    f32 f_1748;  /* N64 +0x6D4 */
-    f32 f_1752;  /* N64 +0x6D8 */
-    f32 f_1756;  /* N64 +0x6DC */
-    u8 gap_1760[108];
-    f32 f_1868;  /* N64 +0x74C */
-    f32 f_1872;  /* N64 +0x750 */
-    f32 f_1876;  /* N64 +0x754 */
-    u8 gap_1880[60];
-    f32 f_1940;  /* N64 +0x794 */
-    f32 f_1944;  /* N64 +0x798 */
-    f32 f_1948;  /* N64 +0x79C */
-    u8 gap_1952[38];
-    s16 f_1990;  /* N64 +0x7C6 */
-} ptrshape_53;
-typedef struct ptrshape_54 {
-    u8 gap_0[292];
-    f32 f_292;  /* N64 +0x124 */
-    f32 f_296;  /* N64 +0x128 */
-    f32 f_300;  /* N64 +0x12C */
-    u8 gap_304[1172];
-    f32 f_1476;  /* N64 +0x5C4 */
-    u8 gap_1480[116];
-    f32 f_1596;  /* N64 +0x63C */
-    s8 f_1600;  /* N64 +0x640 */
-    u8 gap_1601[327];
-    f32 f_1928;  /* N64 +0x788 */
-    f32 f_1932;  /* N64 +0x78C */
-    f32 f_1936;  /* N64 +0x790 */
-    f32 f_1940;  /* N64 +0x794 */
-    f32 f_1944;  /* N64 +0x798 */
-    f32 f_1948;  /* N64 +0x79C */
-    u8 gap_1952[38];
-    s16 f_1990;  /* N64 +0x7C6 */
-    u8 gap_1992[4];
-    s8 f_1996;  /* N64 +0x7CC */
-} ptrshape_54;
-typedef struct ptrshape_55 {
+} ptrshape_26;
+typedef struct ptrshape_27 {
     f32 f_0;  /* N64 +0x0 */
     f32 f_4;  /* N64 +0x4 */
     f32 f_8;  /* N64 +0x8 */
-} ptrshape_55;
-typedef struct ptrshape_56 {
+} ptrshape_27;
+typedef struct ptrshape_28 {
     s8 f_0;  /* N64 +0x0 */
     s8 f_1;  /* N64 +0x1 */
     s8 f_2;  /* N64 +0x2 */
@@ -739,11 +339,8 @@ typedef struct ptrshape_56 {
     s8 f_7;  /* N64 +0x7 */
     s8 f_8;  /* N64 +0x8 */
     s8 f_9;  /* N64 +0x9 */
-} ptrshape_56;
-typedef struct ptrshape_57 {
-    s16 f_0;  /* N64 +0x0 */
-} ptrshape_57;
-typedef struct ptrshape_58 {
+} ptrshape_28;
+typedef struct ptrshape_29 {
     u8 gap_0[14];
     s16 f_14;  /* N64 +0xE */
     s16 f_16;  /* N64 +0x10 */
@@ -756,17 +353,18 @@ typedef struct ptrshape_58 {
     u8 gap_27[17];
     u32 f_44;  /* N64 +0x2C */
     s32 f_48;  /* N64 +0x30 */
-} ptrshape_58;
-typedef struct ptrshape_6 {
-    f32 f_0;  /* N64 +0x0 */
-} ptrshape_6;
-typedef struct ptrshape_7 {
+} ptrshape_29;
+typedef struct ptrshape_3 {
+    u8 gap_0[8];
+    u32 f_8;  /* N64 +0x8 */
+} ptrshape_3;
+typedef struct ptrshape_5 {
     u8 gap_0[12];
     f32 f_12;  /* N64 +0xC */
     f32 f_16;  /* N64 +0x10 */
     f32 f_20;  /* N64 +0x14 */
-} ptrshape_7;
-typedef struct ptrshape_8 {
+} ptrshape_5;
+typedef struct ptrshape_6 {
     u8 gap_0[8];
     f32 f_8;  /* N64 +0x8 */
     f32 f_12;  /* N64 +0xC */
@@ -779,8 +377,8 @@ typedef struct ptrshape_8 {
     f32 f_68;  /* N64 +0x44 */
     u8 gap_72[4];
     f32 f_76;  /* N64 +0x4C */
-} ptrshape_8;
-typedef struct ptrshape_9 {
+} ptrshape_6;
+typedef struct ptrshape_7 {
     u8 gap_0[14];
     s16 f_14;  /* N64 +0xE */
     s16 f_16;  /* N64 +0x10 */
@@ -794,7 +392,37 @@ typedef struct ptrshape_9 {
     s8 f_100;  /* N64 +0x64 */
     u8 gap_101[7];
     u32 f_108;  /* N64 +0x6C */
+} ptrshape_7;
+typedef struct ptrshape_8 {
+    u8 gap_0[8];
+    f32 f_8;  /* N64 +0x8 */
+    f32 f_12;  /* N64 +0xC */
+    f32 f_16;  /* N64 +0x10 */
+    u8 gap_20[48];
+    f32 f_68;  /* N64 +0x44 */
+    u8 gap_72[4];
+    f32 f_76;  /* N64 +0x4C */
+    u8 gap_80[780];
+    s8 f_860;  /* N64 +0x35C */
+    s8 f_861;  /* N64 +0x35D */
+    s8 f_862;  /* N64 +0x35E */
+    u8 gap_863[33];
+    u32 f_896;  /* N64 +0x380 */
+} ptrshape_8;
+typedef struct ptrshape_9 {
+    u8 gap_0[20];
+    f32 f_20;  /* N64 +0x14 */
+    f32 f_24;  /* N64 +0x18 */
+    f32 f_28;  /* N64 +0x1C */
+    u8 gap_32[24];
+    f32 f_56;  /* N64 +0x38 */
+    u8 gap_60[8];
+    f32 f_68;  /* N64 +0x44 */
+    u8 gap_72[100];
+    f32 f_172;  /* N64 +0xAC */
+    u8 gap_176[684];
+    s8 f_860;  /* N64 +0x35C */
+    s8 f_861;  /* N64 +0x35D */
 } ptrshape_9;
-typedef struct ph_unk_8006A710 ph_unk_8006A710;   /* incomplete: record unk_8006A710 */
 
 #endif

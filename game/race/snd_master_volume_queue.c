@@ -9,47 +9,35 @@
  * ROM: 0x800C9210 (204 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
+static u32 f32_bits(f32 v)
+{
+    u32 b;
+    memcpy(&b, &v, sizeof b);
+    return b;
+}
+
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
 {
-    {
-        f32 var_f0;
-        u32 temp_v0;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        temp_v0 = snd_cmd_alloc();
-        pp_st_s8(temp_v0 + 2 * 1u, 10);
-        if (blend < 0.0f)
-            {
-                pp_st_f32(temp_v0 + 4 * 1u, 0.0f);
-            }
-        else
-            {
-                if (blend > 1.0f)
-                    {
-                        var_f0 = 1.0f;
-                    }
-                else
-                    {
-                        var_f0 = blend;
-                    }
-                pp_st_f32(temp_v0 + 4 * 1u, var_f0);
-            }
-        if (amount < 0.0f)
-            {
-                pp_st_f32(temp_v0 + 8 * 1u, 0.0f);
-            }
-        else
-            {
-                pp_st_f32(temp_v0 + 8 * 1u, amount);
-            }
-        pp_st_s8(temp_v0 + 12 * 1u, (s8)first);
-        pp_st_s8(temp_v0 + 13 * 1u, (s8)second);
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, temp_v0, 0);
-    }
+    SndCmdSlot *cmd;
+
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    cmd = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    cmd->kind = 10;
+    if (blend < 0.0f)
+        cmd->arg04 = f32_bits(0.0f);
+    else
+        cmd->arg04 = f32_bits(blend > 1.0f ? 1.0f : blend);
+    cmd->arg08 = f32_bits(amount < 0.0f ? 0.0f : amount);
+    cmd->byte0C = (s8)first;
+    cmd->byte0D = (s8)second;
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
 }
 
 PPRet pp_thunk_snd_master_volume_queue(const PPArg *a)

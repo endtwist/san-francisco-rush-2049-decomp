@@ -7,48 +7,51 @@
  * and 2, links the node into 0x801391F0 and plays the hit sound.
  *
  * ROM: 0x8010D9CC (300 bytes)
+ * Native: Target and EffectNode records; the direction handed to LookInDir is a local with a pseudo address.
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "native/nat_buf.h"
 
-void pp_target_knockdown_start(u32 arg0);
+void pp_target_knockdown_start(Target *t);
 
-/* target_knockdown_start @ 0x8010D9CC */
-void pp_target_knockdown_start(u32 arg0)
+void pp_target_knockdown_start(Target *t)
 {
-    PP_FRAME(_fp, 16);
-    {
-        u32 temp_v0;
-        u32 sp30;
-        u32 temp_v0_2;
-        u32 head;
-        sp30 = (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u + 0x80117530u;
-        pp_st_s16(arg0 + 90 * 1u, 7);
-        temp_v0 = effect_node_alloc();
-        if (temp_v0 != 0)
-            {
-                pp_st_s16(temp_v0 + 4 /*BNode.active*/, 0);
-                pp_st_s32(temp_v0 + 20 /*BNode.stat*/, pp_ld_s32(sp30 + 12 * 1u));
-                pp_st_u32(temp_v0 + 12 /*BNode.owner*/, arg0);
-                pp_st_f32(temp_v0 + 16 /*BNode.timer*/, pp_ld_f32(0x801249BCu));
-                temp_v0_2 = 0x80152818u + (u32)pp_ld_s8(arg0 + 92 * 1u) * 952u;
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(temp_v0_2 + 20 * 1u) * 0.125f);
-                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(temp_v0_2 + 24 * 1u) * 0.125f);
-                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(temp_v0_2 + 28 * 1u) * 0.125f);
-                LookInDir(_fp + 0 + 0 * 4u, arg0 + 20 * 1u);
-                pp_st_u8(arg0 + 4 * 1u, (u8)(pp_ld_u8(arg0 + 4 * 1u) & 65529));
-                head = 0x801391F0u;
-                pp_st_u32(temp_v0 + 0 /*BNode.next*/, pp_ld_u32(head));
-                pp_st_u32(head, temp_v0);
-                car_sfx_play_at(pp_ld_s32(0x8011754Cu + (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u), (s32)pp_ld_s8(arg0 + 92 * 1u), arg0 + 56 * 1u, 2);
-            }
+    const ObjectModel *info = &object_models[nat_idx(t->type, 131)];
+    EffectNode *node;
+
+    t->state = 7;
+    node = (EffectNode *)nat_map_host(effect_node_alloc());
+    if (node != NULL) {
+        const CarData *car;
+        f32 dir[3];
+        u32 dir_addr;
+
+        node->count = 0;
+        node->unk_14 = info->animation;
+        node->link = t;
+        node->value = unk_801249BC;
+        car = &game_car[nat_idx(t->slot, 6)];
+        dir[0] = car->dir_14[0] * 0.125f;
+        dir[1] = car->dir_14[1] * 0.125f;
+        dir[2] = car->dir_14[2] * 0.125f;
+        dir_addr = nat_local_addr(dir, sizeof dir);
+        LookInDir(dir_addr, nat_map_n64(t->uv));
+        nat_local_release(dir);
+        t->flags = (u8)(t->flags & ~6);
+        node->next = freelist;
+        freelist = node;
+        car_sfx_play_at((u32)info->trackA, (s32)t->slot, nat_map_n64(t->soundPos), 2);
     }
 }
 
 PPRet pp_thunk_target_knockdown_start(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_target_knockdown_start(a[0].v.i);
+    pp_target_knockdown_start((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_target_knockdown_start = { "target_knockdown_start", 0x8010D9CCu, "i", 'v', 32, pp_thunk_target_knockdown_start, 'g' };

@@ -704,6 +704,19 @@ u32 *nat_cell(u32 n64)
     return &g_cell[g_ncell++].v;
 }
 
+/* the host address of a registered foreign object (nat_foreign_add) at an N64 address of any range, including a pseudo stack address (nat_local_addr); NULL when none */
+void *nat_foreign_host(u32 n64)
+{
+    const NatForeign *f;
+    init_tables();
+    if (!g_nfor) return NULL;
+    f = foreign_find_n64(PHYS(n64));
+    if (!f) return NULL;
+    u32 d = PHYS(n64) - PHYS(f->n64);
+    if (!f->elem_n64) return (u8 *)f->host + d;
+    return d % f->elem_n64 == 0 ? (u8 *)f->host + (size_t)(d / f->elem_n64) * f->elem_host : NULL;
+}
+
 void *nat_ptr(u32 n64)
 {
     u32 pa = PHYS(n64);

@@ -1,6 +1,5 @@
 expr	addr
 code_symbols.chars	0x80116FE4
-data_lookup.keymap_result	0x80042688
 g_g_polys	0x801497F8
 g_ghost.slot_table	0x8012E6F8
 g_hw.delay_loop	0x800382E8
@@ -10,7 +9,6 @@ g_hw.voice_slots	0x80038294
 g_lang_strs	0x8017A4E4
 g_level.object_tree	0x80149770
 g_level.placement_keys	0x801497C0
-g_tail	0x80038354
 g_text.bank	0x801497F0
 g_text.glyphs	0x80149800
 gfx_frame.block	0x8015B250

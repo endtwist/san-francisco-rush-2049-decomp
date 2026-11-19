@@ -8,36 +8,44 @@
  * vector. Always returns 0.
  *
  * ROM: 0x800C69C0 (224 bytes)
+ * Native: the positions are typed three-float vectors (the thunk hands the caller's: a heap record's field or a frame cell); the
+ * vector and the scratch result are locals with pseudo addresses for the two callees.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "rom_calls.h"
 
-s32 pp_pos_pull_toward_target_if_blocked(u32 pos, u32 target);
+s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
 
-/* pos_pull_toward_target_if_blocked @ 0x800C69C0 */
-s32 pp_pos_pull_toward_target_if_blocked(u32 pos, u32 target)
+s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target)
 {
-    PP_FRAME(_fp, 0x40);
-    const u32 vec = _fp + 0, scratch = _fp + 0x10;
-    u32 hit = pp_call_i(0x800ADD58u, "iiiiii", "world_raycast", 6, pp_ai(target), pp_ai(pos), pp_ai(scratch),
-                        pp_ai(0x3F000000u), pp_ai(1), pp_ai(6));
+    f32 vec[3];
+    u8 scratch[48] = { 0 };
+    u32 vec_addr = nat_local_addr(vec, sizeof vec);
+    u32 scratch_addr = nat_local_addr(scratch, sizeof scratch);
+    u32 hit = (u32)pp_call_i(0x800ADD58u, "iiiiii", "world_raycast", 6, pp_ai(nat_map_n64(target)), pp_ai(nat_map_n64(pos)),
+                             pp_ai(scratch_addr), pp_ai(0x3F000000u), pp_ai(1), pp_ai(6));
+
     if (hit != 0) {
-        pp_st_f32(vec + 0, pp_ld_f32(target + 0) - pp_ld_f32(pos + 0));
-        pp_st_f32(vec + 4, pp_ld_f32(target + 4) - pp_ld_f32(pos + 4));
-        pp_st_f32(vec + 8, pp_ld_f32(target + 8) - pp_ld_f32(pos + 8));
-        pp_call_v(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(vec));
-        f32 py = pp_ld_f32(pos + 4);
-        pp_st_f32(pos + 0, pp_ld_f32(vec + 0) * 0.25f + pp_ld_f32(pos + 0));
-        f32 pz = pp_ld_f32(pos + 8);
-        pp_st_f32(pos + 4, pp_ld_f32(vec + 4) * 0.25f + py);
-        pp_st_f32(pos + 8, pp_ld_f32(vec + 8) * 0.25f + pz);
+        vec[0] = target[0] - pos[0];
+        vec[1] = target[1] - pos[1];
+        vec[2] = target[2] - pos[2];
+        vec3_normalize(vec_addr);
+        pos[0] = vec[0] * 0.25f + pos[0];
+        pos[1] = vec[1] * 0.25f + pos[1];
+        pos[2] = vec[2] * 0.25f + pos[2];
     }
+    nat_local_release(scratch);
+    nat_local_release(vec);
     return 0;
 }
 
 PPRet pp_thunk_pos_pull_toward_target_if_blocked(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_pos_pull_toward_target_if_blocked(a[0].v.i, a[1].v.i);
+    r.i = (u32)pp_pos_pull_toward_target_if_blocked((f32 *)nat_ptr(a[0].v.i), (const f32 *)nat_ptr(a[1].v.i));
     return r;
 }
-const PPPortInfo pp_info_pos_pull_toward_target_if_blocked = { "pos_pull_toward_target_if_blocked", 0x800C69C0u, "ii", 'i', 32, pp_thunk_pos_pull_toward_target_if_blocked, 'o' };
+const PPPortInfo pp_info_pos_pull_toward_target_if_blocked = { "pos_pull_toward_target_if_blocked", 0x800C69C0u, "ii", 'i', 32, pp_thunk_pos_pull_toward_target_if_blocked, 'g' };

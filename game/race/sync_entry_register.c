@@ -7,24 +7,23 @@
  * ROM: 0x800C9194 (124 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 
 void pp_sync_entry_register(s32 arg0, s32 arg1)
 {
-    {
-        u32 sp1C;
-        u32 temp_v0;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        temp_v0 = snd_cmd_alloc();
-        sp1C = temp_v0;
-        pp_st_s8(temp_v0 + 2 * 1u, 0);
-        pp_st_s32(temp_v0 + 4 * 1u, arg0);
-        pp_st_s8(temp_v0 + 8 * 1u, (s8)arg1);
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, sp1C, 0);
-    }
+    SndCmdSlot *cmd;
+
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    cmd = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    cmd->kind = 0;
+    cmd->arg04 = (u32)arg0;
+    cmd->arg08 = (cmd->arg08 & 0x00FFFFFFu) | ((u32)(u8)arg1 << 24);    /* a byte store at +8: the high byte of the big-endian word */
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
 }
 
 PPRet pp_thunk_sync_entry_register(const PPArg *a)

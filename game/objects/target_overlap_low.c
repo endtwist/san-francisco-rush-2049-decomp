@@ -9,55 +9,50 @@
  * ROM: 0x8010C588 (320 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
 
-s32 pp_target_overlap_low(u32 slotp, u32 pos, u32 radiusp, u32 dist);
+s32 pp_target_overlap_low(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
 
 /* target_overlap_low @ 0x8010C588 */
-s32 pp_target_overlap_low(u32 slotp, u32 pos, u32 radiusp, u32 dist)
+s32 pp_target_overlap_low(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist)
 {
-    PP_FRAME(_fp, 24);
-    {
-        f32 dsq;
-        f32 gap;
-        s16 slot = pp_ld_s16(slotp);
-        f32 radius = pp_ld_f32(radiusp);
-        u32 gc;
-        if (LD(cars, slot, done_a) == 0)
-            {
-                return 0;
-            }
-        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(pos + 0 * 4u));
-        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(pos + 1 * 4u));
-        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(pos + 2 * 4u));
-        gc = 0x80152818u;
-        gc += (u32)(s32)slot * 952u;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(gc + 8 /*GameCar.RWR*/ + 0 * 4u) - pp_ld_f32(_fp + 12 + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(gc + 8 /*GameCar.RWR*/ + 1 * 4u) - pp_ld_f32(_fp + 12 + 1 * 4u));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(gc + 8 /*GameCar.RWR*/ + 2 * 4u) - pp_ld_f32(_fp + 12 + 2 * 4u));
-        dsq = pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(_fp + 0 + 2 * 4u);
-        radius = radius + 3.5f;
-        gap = dsq - radius * radius;
-        if (dist)
-            {
-                pp_st_f32(dist, gap);
-            }
-        if (gap > 0.0f)
-            {
-                return 0;
-            }
-        if (pp_ld_f32(_fp + 0 + 1 * 4u) > -2.0f && pp_ld_f32(_fp + 0 + 1 * 4u) < 4.0f)
-            {
-                return 1;
-            }
+    s16 slot = *slotp;
+    f32 radius = *radiusp;
+    const CarData *gc;
+    f32 delta[3];
+    f32 dsq;
+    f32 gap;
+
+    if (NAT_AT(cars, slot).done_a == 0)
         return 0;
-    }
+    gc = &NAT_AT(game_car, slot);
+    delta[0] = gc->pos[0] - pos[0];
+    delta[1] = gc->pos[1] - pos[1];
+    delta[2] = gc->pos[2] - pos[2];
+    dsq = delta[0] * delta[0] + delta[2] * delta[2];
+    radius = radius + 3.5f;
+    gap = dsq - radius * radius;
+    if (dist)
+        *dist = gap;
+    if (gap > 0.0f)
+        return 0;
+    if (delta[1] > -2.0f && delta[1] < 4.0f)
+        return 1;
+    return 0;
 }
 
 PPRet pp_thunk_target_overlap_low(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_target_overlap_low(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i);
+    s16 slot = (s16)nt_rd16(a[0].v.i);
+    f32 pos[3] = { nt_rdf(a[1].v.i), nt_rdf(a[1].v.i + 4), nt_rdf(a[1].v.i + 8) };
+    f32 radius = nt_rdf(a[2].v.i);
+    f32 gap = 0.0f;
+    r.i = (u32)pp_target_overlap_low(&slot, pos, &radius, a[3].v.i ? &gap : NULL);
+    if (a[3].v.i)
+        nt_wrf(a[3].v.i, gap);
     return r;
 }
 const PPPortInfo pp_info_target_overlap_low = { "target_overlap_low", 0x8010C588u, "iiii", 'i', 32, pp_thunk_target_overlap_low, 'g' };

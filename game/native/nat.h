@@ -100,6 +100,7 @@ void nat_scratch_import(const u8 *scratch);
 void nat_scratch_export(u8 *scratch);
 u32 *nat_cell(u32 n64);
 void *nat_ptr(u32 n64);
+void *nat_foreign_host(u32 n64);   /* host address of a registered foreign object, any N64 range (a pseudo local address); NULL if none */
 
 /* ---- address map */
 void *nat_map_host(u32 n64);                  /* N64 address -> native pointer (a token when the address is no member boundary) */

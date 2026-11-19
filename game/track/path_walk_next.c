@@ -3,69 +3,55 @@
  *
  * Starting at node with position pos, it adds pos to *dist and moves to the
  * next node (descriptor +1, position +2) until the node is negative, where it
- * stores pos in *outNode and returns 1. It returns 0 when road_node_walk_check
+ * stores pos in *out_node and returns 1. It returns 0 when road_node_walk_check
  * reports a loop. depth counts the nodes walked; *dist is set to 0 on the
- * first call. This file holds a private copy of road_node_walk_check.
+ * first call. The recursion of the original is a loop; the visited-node check
+ * is the shared road_node_walk_check.
+ *
+ * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
  *
  * ROM: 0x800D2DCC (200 bytes)  path_walk_next
- * ROM: 0x800B98D8 (308 bytes)  road_node_walk_check
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
 
-static s32 pp_road_node_walk_check(s32 node, s32 depth);
-s32 pp_path_walk_next(s32 node, s32 pos, u32 outNode, u32 dist, s32 depth);
+s32 path_walk_next(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *dist, s32 depth);
 
-static /* road_node_walk_check @ 0x800B98D8 */
-s32 pp_road_node_walk_check(s32 node, s32 depth)
+s32 path_walk_next(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *dist, s32 depth)
 {
-    {
-        s32 i;
-        if (node >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)node * 16u + 0 /*.type*/) != 0)
-            {
-                if ((pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) * 16u + 0 /*.type*/) == 0) || (pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) * 16u + 0 /*.type*/) == 0))
-                    {
-                        return 0;
-                    }
-            }
-        pp_st_s32(0x80143A88u + (u32)depth * 4u, node);
-        for (i = 0; i < depth; i++)
-            {
-                if (node == pp_ld_s32(0x80143A88u + (u32)i * 4u))
-                    {
-                        return 0;
-                    }
-            }
-        return 1;
-    }
-}
+    for (;; depth++) {
+        const RoadBranchV *b;
 
-/* time_of_day_select @ 0x800D2DCC */
-s32 pp_path_walk_next(s32 node, s32 pos, u32 outNode, u32 dist, s32 depth)
-{
-    {
-        if (!pp_road_node_walk_check(node, depth))
-            {
-                return 0;
-            }
+        if (!road_node_walk_check(road, node, depth))
+            return 0;
         if (depth == 0)
-            {
-                pp_st_s32(dist, 0);
-            }
-        if (node < 0)
-            {
-                pp_st_s32(outNode, pos);
-                return 1;
-            }
-        pp_st_s32(dist, pp_ld_s32(dist) + pos);
-        return pp_path_walk_next(pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/), pp_ld_u16(LD(road_graph.branches) + (u32)node * 16u + 2 /*.nextPos*/), outNode, dist, depth + 1);
+            *dist = 0;
+        if (node < 0) {
+            *out_node = pos;
+            return 1;
+        }
+        *dist += pos;
+        b = road_branch(road, node);
+        pos = b->next_pos;
+        node = b->next;
     }
 }
 
 PPRet pp_thunk_path_walk_next(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_path_walk_next((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i, a[3].v.i, (s32)a[4].v.i);
+    {
+        RoadView road;
+        s32 out_node = (s32)nt_word(a[2].v.i), dist = (s32)nt_word(a[3].v.i);
+        nt_road_gather(&road, 0, 256);
+        r.i = (u32)path_walk_next(&road, (s32)a[0].v.i, (s32)a[1].v.i, &out_node, &dist, (s32)a[4].v.i);
+        nt_road_free(&road);
+        nt_set_word(a[2].v.i, (u32)out_node);
+        nt_set_word(a[3].v.i, (u32)dist);
+    }
     return r;
 }
 const PPPortInfo pp_info_path_walk_next = { "path_walk_next", 0x800D2DCCu, "iiiii", 'i', 32, pp_thunk_path_walk_next, 'g' };

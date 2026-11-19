@@ -61,20 +61,9 @@ respawn_node_select	cars/respawn_node_select.c:154:39	pp_respawn_node_select	reg
 results_player_panel_anim	frontend/results_player_panel_anim.c:23:12	w2_str	two_bases	LD(menu_assets.header) + idx_off
 results_player_panel_anim	frontend/results_player_panel_anim.c:23:53	w2_str	two_bases	LD(menu_assets.header) + idx_off
 results_player_panel_anim	frontend/results_player_panel_anim.c:68:13	pp_results_player_panel_anim	expression	lay - 0x4E
-seq_pattern_list_handle	audio/musyx/seq_pattern_list_handle.c:43:132	pp_seq_pattern_list_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 296 + i * 16u + 4 ) + 0
-seq_pattern_list_handle	audio/musyx/seq_pattern_list_handle.c:43:32	pp_seq_pattern_list_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 296 + i * 16u + 4 ) + 0
-seq_pattern_list_handle	audio/musyx/seq_pattern_list_handle.c:58:41	pp_seq_pattern_list_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 268 ) + 20
-seq_pattern_list_handle	audio/musyx/seq_pattern_list_handle.c:63:49	pp_seq_pattern_list_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 268 ) + 20
-seq_pattern_list_handle	audio/musyx/seq_pattern_list_handle.c:96:147	pp_seq_pattern_list_handle	two_bases	sequence + pp_ld_u32(sequence + 8 ) * 1u + i * 1u
-seq_pattern_list_handle	audio/musyx/seq_pattern_list_handle.c:96:41	pp_seq_pattern_list_handle	two_bases	sequence + pp_ld_u32(sequence + 8 ) * 1u + i * 1u
-seq_tempo_track_handle	audio/musyx/seq_tempo_track_handle.c:24:104	pp_seq_tempo_track_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 3948 ) + 0
-seq_tempo_track_handle	audio/musyx/seq_tempo_track_handle.c:24:29	pp_seq_tempo_track_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 3948 ) + 0
-seq_tempo_track_handle	audio/musyx/seq_tempo_track_handle.c:26:25	pp_seq_tempo_track_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 3948 ) + 4
-seq_tempo_track_handle	audio/musyx/seq_tempo_track_handle.c:26:25	pp_seq_tempo_track_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 3948 ) + 4
 seq_track_events_handle	audio/musyx/seq_track_events_handle.c:108:85	pp_seq_track_events_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 1384 + i * 40u + 12 ) + 4 * 1u
 seq_track_events_handle	audio/musyx/seq_track_events_handle.c:48:31	pp_seq_track_events_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 1384 + i * 40u + 12 )
 seq_track_events_handle	audio/musyx/seq_track_events_handle.c:92:57	pp_seq_track_events_handle	expression	LD(st_seq.current_context) + 272 + pp_div_s32(number, 32) * 4u
-snd_handle_lookup	audio/snd_handle_lookup.c:23:13	pp_snd_handle_lookup	expression	LD(snd_sources.table) + (h & LD(snd_handle.index_mask)) * 68u + 12
 sound_emitter_schedule	audio/sound_emitter_schedule.c:107:49	pp_sound_emitter_schedule	expression	snd_handle_lookup(temp_v0_2) + 64 * 1u
 sound_emitters_spatialize	audio/sound_emitters_spatialize.c:35:13	pp_sound_emitters_spatialize	register_name	v0 + 0x10
 sound_emitters_spatialize	audio/sound_emitters_spatialize.c:36:13	pp_sound_emitters_spatialize	register_name	v0 + 0x3C

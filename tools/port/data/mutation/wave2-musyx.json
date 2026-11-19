@@ -737,25 +737,31 @@
   "src_sha": "352bedd1203de9b978257de4d908ef2f504507b11505e4f40243ce5d42152107"
  },
  "gate_cross_indices_update": {
-  "code_lines": 75,
+  "cases": 430,
+  "code_lines": 38,
   "equivalent": 0,
-  "executed_lines": 72,
-  "killed": 7,
+  "executed_lines": 38,
+  "killed": 12,
   "log": [
-   "' == ' -> ' != ' line 104: killed",
-   "' + ' -> ' - ' line 137: killed",
-   "' + ' -> ' - ' line 114: killed",
    "' + ' -> ' - ' line 90: killed",
-   "' + ' -> ' - ' line 122: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 124: SURVIVED",
-   "' < ' -> ' <= ' line 86: killed",
-   "' == ' -> ' != ' line 88: killed"
+   "' < ' -> ' <= ' line 98: killed",
+   "' >= ' -> ' > ' line 82: killed",
+   "' + ' -> ' - ' line 99: killed",
+   "' < ' -> ' <= ' line 78: killed",
+   "' == ' -> ' != ' line 80: killed",
+   "' < ' -> ' <= ' line 77: killed",
+   "' - ' -> ' + ' line 83: killed",
+   "' > ' -> ' >= ' line 101: killed",
+   "' < ' -> ' <= ' line 89: killed",
+   "' - ' -> ' + ' line 85: killed",
+   "' + ' -> ' - ' line 106: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 134,
-  "sites_total": 142,
+  "mutants": 12,
+  "sites_executed": 21,
+  "sites_total": 21,
   "src": "game/audio/gate_cross_indices_update.c",
-  "src_sha": "bf984c1cbefb61a353d16d9d1b81669d3a9589e96327fb693dbcd1daa7b3e30e"
+  "src_sha": "18797bb1115036f1f9cbf99c47f3a9452f06e4a768802c7818a83cef17200575",
+  "via": "native-diffcheck"
  },
  "gate_node_cross_find": {
   "cases": 366,

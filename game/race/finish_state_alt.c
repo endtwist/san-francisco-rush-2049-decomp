@@ -13,83 +13,66 @@
  * the boxes when a pad edge bit (any_edge & 7) is set.
  *
  * ROM: 0x800F8B70 (556 bytes)
+ * Native: the results menu, the blit handles and the queue are the native globals; the effect nodes are the typed freelist.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_finish_state_alt(void);
 
 void pp_finish_state_alt(void)
 {
-    {
-        s32 i;
-        u32 msg;
-        u32 e;
-        if (LD(results_menu.shown) == 0)
-            {
-                results_menu_boxes_set(1);
-                ST(results_menu.selected, 0);
-                if (results_menu_row_enabled(0) == 0)
-                    {
-                        for (; ; )
-                            {
-                                i = LD(results_menu.selected) + 1;
-                                ST(results_menu.selected, i);
-                                if (i >= 7)
-                                    {
-                                        ST(results_menu.selected, 0);
-                                        break;
-                                    }
-                                if (results_menu_row_enabled(i) != 0)
-                                    {
-                                        break;
-                                    }
-                            }
-                    }
-                pp_st_s32(0x8011472Cu, NewMultiBlit(0, 0, 0x80114700u, 1));
-                ST(results_menu.shown, 1);
-            }
-        blink_resurrecting_cars();
-        if (LD(g_abort_flag) != 0)
-            {
-                rom_osRecvMesg(0x80142728u, 0, 1);
-                msg = snd_cmd_alloc();
-                pp_st_u8(msg + 2 * 1u, 1);
-                rom_osSendMesg(0x80142728u, 0, 0);
-                rom_osSendMesg(0x801427A8u, msg, 0);
-                track_data_release((s32)LD(g_track_index));
-                while ((e = LD(freelist)) != 0)
-                    {
-                        effect_node_free(e, 1);
-                    }
-                poly_pool_reset();
-                ST(g_nplayers, 1);
-                split_views_setup_2p_narrow(1);
-                if (pp_ld_s32(0x801541A4u) != 0)
-                    {
-                        RemoveBlit(pp_ld_s32(0x801541A4u));
-                        pp_st_s32(0x801541A4u, 0);
-                    }
-                gfx_fill_screen(1);
-                pp_st_s32(0x801174BCu, 1);
-                results_menu_close();
-                ST(g_gstate_next, 4);
-            }
-        else
-            if (LD(results_menu.mode) == 1)
-                {
-                    results_menu_input();
+    if (results_menu_80114728.shown == 0) {
+        results_menu_boxes_set(1);
+        results_menu.selected = 0;
+        if (results_menu_row_enabled(0) == 0) {
+            for (;;) {
+                s32 i = results_menu.selected + 1;
+
+                results_menu.selected = i;
+                if (i >= 7) {
+                    results_menu.selected = 0;
+                    break;
                 }
-            else
-                if (LD(results_menu.mode) == 2)
-                    {
-                        if (LD(g_any_edge) & 7)
-                            {
-                                menu_input_sound_play(4);
-                                results_menu_boxes_set(1);
-                            }
-                    }
+                if (results_menu_row_enabled(i) != 0)
+                    break;
+            }
+        }
+        results_menu_80114728.handle = (u32)NewMultiBlit(0, 0, 0x80114700u, 1);
+        results_menu_80114728.shown = 1;
+    }
+    blink_resurrecting_cars();
+    if (abort_flag != 0) {
+        SndCmdSlot *msg;
+
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+        msg->kind = 1;
+        rom_osSendMesg(0x80142728u, 0, 0);
+        rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
+        track_data_release((s32)track_index);
+        while (freelist != NULL)
+            effect_node_free(nat_map_n64(freelist), 1);
+        poly_pool_reset();
+        nplayers = 1;
+        split_views_setup_2p_narrow(1);
+        if (players_hud_blit != 0) {
+            RemoveBlit(players_hud_blit);
+            players_hud_blit = 0;
+        }
+        gfx_fill_screen(1);
+        gstate_latch = 1;
+        results_menu_close();
+        gstate_next = 4;
+    } else if (results_menu.mode == 1) {
+        results_menu_input();
+    } else if (results_menu.mode == 2) {
+        if (any_edge & 7) {
+            menu_input_sound_play(4);
+            results_menu_boxes_set(1);
+        }
     }
 }
 
