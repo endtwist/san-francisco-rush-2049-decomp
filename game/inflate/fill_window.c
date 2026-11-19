@@ -14,92 +14,98 @@
  * ROM: 0x800AA454 (692 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "deflate_native.h"
+#include "deflate_thunk.h"
 
-static s32 pp_read_buf(u32 strm, u32 buf, u32 size);
-void pp_fill_window(u32 s);
+void fill_window(internal_state *s);
 
-static
-s32 pp_read_buf(u32 strm, u32 buf, u32 size)
+static s32 read_buf(z_stream_s *strm, u8 *buf, u32 size)
 {
-    {
-        u32 len = pp_ld_u32(strm + 4 /*z_stream_s.avail_in*/);
-        if (len > size)
-            len = size;
-        if (len == 0)
-            return 0;
-        pp_st_u32(strm + 4 /*z_stream_s.avail_in*/, pp_ld_u32(strm + 4 /*z_stream_s.avail_in*/) - len);
-        rom_memcpy(buf, pp_ld_u32(strm + 0 /*z_stream_s.next_in*/), len);
-        pp_st_u32(strm + 0 /*z_stream_s.next_in*/, pp_ld_u32(strm + 0 /*z_stream_s.next_in*/) + len * 1u);
-        pp_st_u32(strm + 8 /*z_stream_s.total_in*/, pp_ld_u32(strm + 8 /*z_stream_s.total_in*/) + len);
-        return (s32)len;
-    }
+    u32 len = strm->avail_in;
+
+    if (len > size)
+        len = size;
+    if (len == 0)
+        return 0;
+    strm->avail_in -= len;
+    memcpy(buf, strm->next_in, len);
+    strm->next_in = (u8 *)strm->next_in + len;
+    strm->total_in += len;
+    return (s32)len;
 }
 
-void pp_fill_window(u32 s)
+/* fill_window @ 0x800AA454 */
+void fill_window(internal_state *s)
 {
-    {
-        u32 n;
-        u32 m;
-        u32 p;
-        u32 more;
-        u32 wsize = pp_ld_u32(s + 20 /*internal_state.w_size*/);
-        do
-            {
-                more = pp_ld_u32(s + 36 /*internal_state.window_size*/) - pp_ld_u32(s + 92 /*internal_state.lookahead*/) - pp_ld_u32(s + 84 /*internal_state.strstart*/);
-                if (more == 0 && pp_ld_u32(s + 84 /*internal_state.strstart*/) == 0 && pp_ld_u32(s + 92 /*internal_state.lookahead*/) == 0)
-                    {
-                        more = wsize;
-                    }
-                else
-                    if (more == (u32)-1)
-                        {
-                            more--;
-                        }
-                    else
-                        if (pp_ld_u32(s + 84 /*internal_state.strstart*/) >= wsize + (pp_ld_u32(s + 20 /*internal_state.w_size*/) - (258 + 3 + 1)))
-                            {
-                                rom_memcpy(pp_ld_u32(s + 32 /*internal_state.window*/), pp_ld_u32(s + 32 /*internal_state.window*/) + wsize * 1u, wsize);
-                                pp_st_u32(s + 88 /*internal_state.match_start*/, pp_ld_u32(s + 88 /*internal_state.match_start*/) - wsize);
-                                pp_st_u32(s + 84 /*internal_state.strstart*/, pp_ld_u32(s + 84 /*internal_state.strstart*/) - wsize);
-                                pp_st_s32(s + 68 /*internal_state.block_start*/, pp_ld_s32(s + 68 /*internal_state.block_start*/) - (s32)wsize);
-                                n = pp_ld_u32(s + 52 /*internal_state.hash_size*/);
-                                p = pp_ld_u32(s + 44 /*internal_state.head*/) + n * 2u;
-                                do
-                                    {
-                                        m = pp_ld_u16(({ u32 _o = p; p -= 2u; p; }));
-                                        pp_st_u16(p, (u16)(m >= wsize ? m - wsize : (u32)0));
-                                    }
-                                while (--n);
-                                n = wsize;
-                                p = pp_ld_u32(s + 40 /*internal_state.prev*/) + n * 2u;
-                                do
-                                    {
-                                        m = pp_ld_u16(({ u32 _o = p; p -= 2u; p; }));
-                                        pp_st_u16(p, (u16)(m >= wsize ? m - wsize : (u32)0));
-                                    }
-                                while (--n);
-                                more = more + wsize;
-                            }
-                if (pp_ld_u32(pp_ld_u32(s + 0 /*internal_state.strm*/) + 4 /*z_stream_s.avail_in*/) == 0)
-                    return;
-                ;
-                n = (u32)pp_read_buf(pp_ld_u32(s + 0 /*internal_state.strm*/), pp_ld_u32(s + 32 /*internal_state.window*/) + pp_ld_u32(s + 84 /*internal_state.strstart*/) * 1u + pp_ld_u32(s + 92 /*internal_state.lookahead*/) * 1u, more);
-                pp_st_u32(s + 92 /*internal_state.lookahead*/, pp_ld_u32(s + 92 /*internal_state.lookahead*/) + n);
-                if (pp_ld_u32(s + 92 /*internal_state.lookahead*/) >= 3)
-                    {
-                        pp_st_u32(s + 48 /*internal_state.ins_h*/, pp_ld_u8(pp_ld_u32(s + 32 /*internal_state.window*/) + pp_ld_u32(s + 84 /*internal_state.strstart*/) * 1u));
-                        pp_st_u32(s + 48 /*internal_state.ins_h*/, ((pp_ld_u32(s + 48 /*internal_state.ins_h*/) << (pp_ld_u32(s + 64 /*internal_state.hash_shift*/) & 31)) ^ pp_ld_u8(pp_ld_u32(s + 32 /*internal_state.window*/) + (pp_ld_u32(s + 84 /*internal_state.strstart*/) + 1) * 1u)) & pp_ld_u32(s + 60 /*internal_state.hash_mask*/));
-                    }
-            }
-        while (pp_ld_u32(s + 92 /*internal_state.lookahead*/) < 258 + 3 + 1 && pp_ld_u32(pp_ld_u32(s + 0 /*internal_state.strm*/) + 4 /*z_stream_s.avail_in*/) != 0);
-    }
+    z_stream_s *strm = (z_stream_s *)s->strm;
+    u8 *window = (u8 *)s->window;
+    u32 n;
+    u32 m;
+    u16 *p;
+    u32 more;
+    u32 wsize = s->w_size;
+
+    do {
+        more = s->window_size - s->lookahead - s->strstart;
+        if (more == 0 && s->strstart == 0 && s->lookahead == 0) {
+            more = wsize;
+        } else if (more == (u32)-1) {
+            more--;
+        } else if (s->strstart >= wsize + (s->w_size - MIN_LOOKAHEAD)) {
+            memcpy(window, window + wsize, wsize);
+            s->match_start -= wsize;
+            s->strstart -= wsize;
+            s->block_start -= (s32)wsize;
+            n = s->hash_size;
+            p = (u16 *)s->head + n;
+            do {
+                m = *--p;
+                *p = (u16)(m >= wsize ? m - wsize : (u32)0);
+            } while (--n);
+            n = wsize;
+            p = (u16 *)s->prev + n;
+            do {
+                m = *--p;
+                *p = (u16)(m >= wsize ? m - wsize : (u32)0);
+            } while (--n);
+            more += wsize;
+        }
+        if (strm->avail_in == 0)
+            return;
+        n = (u32)read_buf(strm, window + s->strstart + s->lookahead, more);
+        s->lookahead += n;
+        if (s->lookahead >= MIN_MATCH) {
+            s->ins_h = window[s->strstart];
+            s->ins_h = ((s->ins_h << (s->hash_shift & 31)) ^ window[s->strstart + 1]) & s->hash_mask;
+        }
+    } while (s->lookahead < MIN_LOOKAHEAD && strm->avail_in != 0);
 }
 
 PPRet pp_thunk_fill_window(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_fill_window(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
+    void *strm_word = s->strm;
+    z_stream_s *strm = (z_stream_s *)nat_obj_at(NAT_SID_z_stream_s, nat_map_n64(strm_word));
+    DflBind win, head, prv, in;
+
+    s->strm = strm;
+    dfl_bind(&win, &s->window, s->window_size);
+    dfl_bind16(&head, &s->head, 2 * s->hash_size);
+    dfl_bind16(&prv, &s->prev, 2 * s->w_size);
+    dfl_bind(&in, &strm->next_in, strm->avail_in);
+    fill_window(s);
+    dfl_restore(&win);
+    dfl_restore(&head);
+    dfl_restore(&prv);
+    dfl_restore(&in);
+    s->strm = strm_word;
+    dfl_flush(&win);
+    dfl_flush(&head);
+    dfl_flush(&prv);
+    dfl_flush(&in);
     return r;
 }
 const PPPortInfo pp_info_fill_window = { "fill_window", 0x800AA454u, "i", 'v', 32, pp_thunk_fill_window, 'g' };

@@ -63,3 +63,64 @@ def state(rng, trees='rand'):
         for k in (0, 8):
             put(w, S + OFF[n] + k, 0)
     return w
+
+
+# ---- the static tables of zlib's trees.c as tr_static_init builds them (addresses of the state map)
+LENCODE = 0x80152468      # u8[256]
+DISTCODE = 0x80152260     # u8[512]
+BASE_LENGTH = 0x80152578  # s32[29]
+BASE_DIST = 0x80152600    # s32[30]
+EXTRA_L = 0x8011E888      # s32[29]
+EXTRA_D = 0x8011E8FC      # s32[30]
+EXTRA_BL = 0x8011E974     # s32[19]
+BL_ORDER = 0x8011E9C0     # u8[19]
+XL = (0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0)
+XD = (0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13)
+XBL = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7)
+BLO = (16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15)
+
+
+def zlib_tables(w):
+    length = 0
+    for code in range(28):
+        put(w, BASE_LENGTH + 4 * code, length)
+        for _ in range(1 << XL[code]):
+            put(w, LENCODE + length, code, 1)
+            length += 1
+    put(w, LENCODE + length - 1, 28, 1)
+    put(w, BASE_LENGTH + 4 * 28, 0)
+    dist = 0
+    for code in range(16):
+        put(w, BASE_DIST + 4 * code, dist)
+        for _ in range(1 << XD[code]):
+            put(w, DISTCODE + dist, code, 1)
+            dist += 1
+    dist >>= 7
+    for code in range(16, 30):
+        put(w, BASE_DIST + 4 * code, dist << 7)
+        for _ in range(1 << (XD[code] - 7)):
+            put(w, DISTCODE + 256 + dist, code, 1)
+            dist += 1
+    for i in range(29):
+        put(w, EXTRA_L + 4 * i, XL[i])
+    for i in range(30):
+        put(w, EXTRA_D + 4 * i, XD[i])
+    for i in range(19):
+        put(w, EXTRA_BL + 4 * i, XBL[i])
+        put(w, BL_ORDER + i, BLO[i], 1)
+
+
+MEMCPY = 0x80007C68
+
+
+def memcpy_kid(D, w, dst, src, n):
+    """the call rom_memcpy(dst, src, n) of the original as a callee-log entry: its arguments and the words it changes (read from the entry words w)"""
+    data = bytes(get(w, src + i, 1) for i in range(n))
+    chg = {}
+    for i in range(n):
+        a = dst + i
+        wa = a & ~3
+        cur = chg.get(wa, w.get(wa, 0))
+        sh = 24 - 8 * (a & 3)
+        chg[wa] = (cur & ~(0xFF << sh) & 0xFFFFFFFF) | (data[i] << sh)
+    return D.kid(MEMCPY, [dst, src, n], dst, sorted(chg.items()))

@@ -1992,7 +1992,8 @@ root	view_clip_tab		0x8011E7F0	0	72	1	72	be	struct	ViewClipTab
 root	arr_8011E838		0x8011E838	0	8	10	8	be	struct	arr_8011E838_t			
 root	arr_8011E888		0x8011E888	0	4	29	4	be	s32				4
 root	arr_8011E8FC		0x8011E8FC	0	4	49	4	be	s32				7
-root	zlib_bl_order		0x8011E9C0	0	1	80	1	be	struct	zlib_bl_order_t			
+root	zlib_bl_order		0x8011E9C0	0	1	20	1	be	struct	zlib_bl_order_t			
+root	static_desc		0x8011E9D4	0	20	3	20	be	struct	static_tree_desc_s			
 root	unk_8011EA10		0x8011EA10	0	4	1	4	be	s32				2
 root	default_view		0x8011EA18	0	24	1	24	be	struct	ViewRecord			
 root	viewports		0x8011EA30	0	16	7	16	be	struct	Vp16			
@@ -2430,8 +2431,8 @@ root	unk_801249D8		0x801249D8	0	4	1	4	be	f32				1
 root	unk_801249DC		0x801249DC	0	4	1	4	be	f32				1
 root	unk_801249E0		0x801249E0	0	4	1	4	be	f32				1
 root	unk_801249E4		0x801249E4	0	4	1	4	be	f32				1
-root	gBssStart		0x801249F0	0	4	1	4	be	struct	gBssStart_t			
-root	arr_80124E70		0x80124E70	0	4	30	4	be	struct	arr_80124E70_t			
+root	static_ltree		0x801249F0	0	4	288	4	be	struct	ct_data_s			
+root	static_dtree		0x80124E70	0	4	30	4	be	struct	ct_data_s			
 root	track_render		0x80124EE8	0	38912	1	38912	be	struct	track_render_t			
 root	g_grid_base		0x80124EEC	0	4	1	4	be	u32				22
 root	arr_80124EF0		0x80124EF0	0	16	3	16	be	struct	arr_80124EF0_t			
@@ -3056,8 +3057,7 @@ root	running		0x801525F0	0	2	1	2	be	s16				9
 root	elimination_timer		0x801525F4	0	5	1	5	be	struct	elimination_timer_t			
 root	unk_801525F9		0x801525F9	0	1	1	1	be	s8				85376
 root	audio_801525FC		0x801525FC	0	4	1	4	be	struct	audio_801525FC_t			
-root	arr_80152600		0x80152600	0	4	23	4	be	s32				5
-root	arr_8015265C		0x8015265C	0	4	7	4	be	u32				2
+root	arr_80152600		0x80152600	0	4	30	4	be	s32				5
 root	video_options_80152678		0x80152678	0	4	1	4	be	struct	video_options_80152678_t			
 root	movcoll_item_count		0x8015267C	0	8	1	8	be	struct	movcoll_item_count_t			
 root	unk_80152684		0x80152684	0	4	1	4	be	f32				99508
@@ -21966,6 +21966,18 @@ member	internal_state	bi_buf	0x16A0	5868	2	1	2	be	u16			heap_types.spec	20
 member	internal_state	bi_valid	0x16A4	5872	4	1	4	be	s32			heap_types.spec	20
 member	AudioLoop	start	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	AudioLoop	length	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	z_stream_s	next_in	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	z_stream_s	avail_in	0x4	8	4	1	4	be	u32			heap_types.spec	20
+member	z_stream_s	total_in	0x8	12	4	1	4	be	u32			heap_types.spec	20
+member	z_stream_s	next_out	0xC	16	4	1	4	be	ptr			heap_types.spec	20
+member	z_stream_s	avail_out	0x10	24	4	1	4	be	u32			heap_types.spec	20
+member	z_stream_s	total_out	0x14	28	4	1	4	be	u32			heap_types.spec	20
+member	z_stream_s	state	0x18	32	4	1	4	be	ptr	internal_state		heap_types.spec	20
+member	static_tree_desc_s	static_tree	0x0	0	4	1	4	be	ptr	ct_data_s		heap_types.spec	20
+member	static_tree_desc_s	extra_bits	0x4	8	4	1	4	be	ptr			heap_types.spec	20
+member	static_tree_desc_s	extra_base	0x8	16	4	1	4	be	s32			heap_types.spec	20
+member	static_tree_desc_s	elems	0xC	20	4	1	4	be	s32			heap_types.spec	20
+member	static_tree_desc_s	max_length	0x10	24	4	1	4	be	s32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

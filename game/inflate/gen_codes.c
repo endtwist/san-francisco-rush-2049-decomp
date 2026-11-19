@@ -2,62 +2,51 @@
  * gen_codes — zlib gen_codes: assign canonical Huffman codes.
  *
  * From the per-length counts in bl_count it derives the first code of each
- * length (next_code, kept in a 32-byte stack frame), then gives every symbol
- * 0..max_code with a non-zero length the next code of that length, stored
- * bit-reversed. The static helper bi_reverse reverses the low `len` bits of
- * a code.
+ * length (next_code), then gives every symbol 0..max_code with a non-zero
+ * length the next code of that length, stored bit-reversed (bi_reverse, in
+ * deflate_native.h).
  *
  * ROM: 0x800A8F64 (240 bytes)  gen_codes
  * ROM: 0x800A8F38 (44 bytes)  bi_reverse
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "deflate_native.h"
+#include "native/nat_thunk.h"
 
-void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count);
-static u32 pp_bi_reverse(u32 code, s32 len);
+void gen_codes(ct_data_s *tree, s32 max_code, const u16 *bl_count);
 
-void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
+/* gen_codes @ 0x800A8F64 */
+void gen_codes(ct_data_s *tree, s32 max_code, const u16 *bl_count)
 {
-    PP_FRAME(_fp, 32);
-    {
-        u16 code = 0;
-        s32 bits;
-        s32 n;
-        for (bits = 1; bits <= 15; bits++)
-            {
-                pp_st_u16(_fp + 0 + (u32)bits * 2u, code = (u16)((code + pp_ld_u16(bl_count + (u32)(bits - 1) * 2u)) << 1));
-            }
-        ;
-        ;
-        for (n = 0; n <= max_code; n++)
-            {
-                s32 len = pp_ld_u16(tree + (u32)n * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/);
-                if (len == 0)
-                    continue;
-                pp_st_u16(tree + (u32)n * 4u + 0 /*ct_data_s.fc*/ + 0 /*.code*/, (u16)pp_bi_reverse(({ u32 _t1 = _fp + 0 + (u32)len * 2u; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; }), len));
-                ;
-            }
+    u16 next_code[16] = { 0 };
+    u16 code = 0;
+    s32 bits;
+    s32 n;
+
+    for (bits = 1; bits <= 15; bits++)
+        next_code[bits] = code = (u16)((code + bl_count[bits - 1]) << 1);
+
+    for (n = 0; n <= max_code; n++) {
+        s32 len = ct_len(tree[n]);
+
+        if (len == 0)
+            continue;
+        ct_code(tree[n]) = (u16)bi_reverse(next_code[len]++, len);
     }
 }
 
 PPRet pp_thunk_gen_codes(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_gen_codes(a[0].v.i, (s32)a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    u32 bl = a[2].v.i;
+
+    /* bl_count of a deflate state (build_tree's call) sits at +2848: the state record makes the trees members of it; _tr_init's
+     * static call passes a local array of the caller's frame and a global tree */
+    if (!NT_IS_STACK(bl))
+        nat_obj_at(NAT_SID_internal_state, bl - 2848u);
+    gen_codes((ct_data_s *)nat_ptr(a[0].v.i), (s32)a[1].v.i, (const u16 *)nat_ptr(bl));
     return r;
 }
 const PPPortInfo pp_info_gen_codes = { "gen_codes", 0x800A8F64u, "iii", 'v', 32, pp_thunk_gen_codes, 'g' };
-
-static
-u32 pp_bi_reverse(u32 code, s32 len)
-{
-    {
-        u32 res = 0;
-        do
-            {
-                res = res | (code & 1);
-                code = code >> 1, res = res << 1;
-            }
-        while (--len > 0);
-        return res >> 1;
-    }
-}

@@ -7,37 +7,53 @@
  * pending_out is reset to the start of pending_buf.
  *
  * ROM: 0x800A80D0 (164 bytes)
+ *
+ * dc-inline: 0x80007C68   (memcpy: the native code copies directly)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "deflate_native.h"
+#include "deflate_thunk.h"
 
-void pp_flush_pending(u32 strm);
+void flush_pending(z_stream_s *strm);
 
-void pp_flush_pending(u32 strm)
+/* flush_pending @ 0x800A80D0 */
+void flush_pending(z_stream_s *strm)
 {
-    {
-        u32 len = (u32)pp_ld_s32(pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 12 /*internal_state.pending*/);
-        if (len > pp_ld_u32(strm + 16 /*z_stream_s.avail_out*/))
-            len = pp_ld_u32(strm + 16 /*z_stream_s.avail_out*/);
-        if (len == 0)
-            return;
-        rom_memcpy(pp_ld_u32(strm + 12 /*z_stream_s.next_out*/), pp_ld_u32(pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 8 /*internal_state.pending_out*/), len);
-        pp_st_u32(strm + 12 /*z_stream_s.next_out*/, pp_ld_u32(strm + 12 /*z_stream_s.next_out*/) + len * 1u);
-        ({ u32 _t2 = pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 8 /*internal_state.pending_out*/; pp_st_u32(_t2, pp_ld_u32(_t2) + len * 1u); });
-        pp_st_u32(strm + 20 /*z_stream_s.total_out*/, pp_ld_u32(strm + 20 /*z_stream_s.total_out*/) + len);
-        pp_st_u32(strm + 16 /*z_stream_s.avail_out*/, pp_ld_u32(strm + 16 /*z_stream_s.avail_out*/) - len);
-        ({ u32 _t5 = pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 12 /*internal_state.pending*/; pp_st_s32(_t5, (s32)((u32)pp_ld_s32(_t5) - len)); });
-        if (pp_ld_s32(pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 12 /*internal_state.pending*/) == 0)
-            {
-                pp_st_u32(pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 8 /*internal_state.pending_out*/, pp_ld_u32(pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 4 /*internal_state.pending_buf*/));
-            }
-    }
+    internal_state *s = strm->state;
+    u32 len = (u32)s->pending;
+
+    if (len > strm->avail_out)
+        len = strm->avail_out;
+    if (len == 0)
+        return;
+    memcpy(strm->next_out, s->pending_out, len);
+    strm->next_out = (u8 *)strm->next_out + len;
+    s->pending_out = (u8 *)s->pending_out + len;
+    strm->total_out += len;
+    strm->avail_out -= len;
+    s->pending -= len;
+    if (s->pending == 0)
+        s->pending_out = s->pending_buf;
 }
 
 PPRet pp_thunk_flush_pending(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_flush_pending(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    z_stream_s *strm = (z_stream_s *)nat_obj_at(NAT_SID_z_stream_s, a[0].v.i);
+    internal_state *s = strm->state;
+    DflBind out, pend, pout;
+
+    dfl_bind(&out, &strm->next_out, DFL_BUF_WINDOW);
+    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
+    dfl_bind_inner(&pout, &s->pending_out, &pend);
+    flush_pending(strm);
+    dfl_restore(&out);
+    dfl_restore(&pout);
+    dfl_restore(&pend);
+    dfl_flush(&out);
+    dfl_flush(&pend);
     return r;
 }
 const PPPortInfo pp_info_flush_pending = { "flush_pending", 0x800A80D0u, "i", 'v', 32, pp_thunk_flush_pending, 'g' };
