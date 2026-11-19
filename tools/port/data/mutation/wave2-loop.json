@@ -1205,24 +1205,26 @@
   "src_sha": "2c044ca82767609c6a920e2292a746906d1b05d31bc93b45caa5649fac3576d7"
  },
  "wheel_surface_flags_update": {
-  "code_lines": 133,
-  "equivalent": 0,
-  "executed_lines": 133,
-  "killed": 8,
+  "cases": 1125,
+  "code_lines": 83,
+  "equivalent": 1,
+  "executed_lines": 83,
+  "killed": 5,
   "log": [
-   "' + ' -> ' - ' line 80: killed",
-   "' + ' -> ' - ' line 128: killed",
-   "' + ' -> ' - ' line 47: killed",
-   "' + ' -> ' - ' line 84: killed",
-   "' + ' -> ' - ' line 103: killed",
-   "' + ' -> ' - ' line 33: killed",
-   "' + ' -> ' - ' line 126: killed",
-   "' + ' -> ' - ' line 130: killed"
+   "' * ' -> ' + ' line 95: killed",
+   "' < ' -> ' <= ' line 66: SURVIVED",
+   "' > ' -> ' >= ' line 75: SURVIVED",
+   "' - ' -> ' + ' line 102: killed",
+   "' < ' -> ' <= ' line 98: EQUIVALENT (identical object)",
+   "' != ' -> ' == ' line 59: killed",
+   "' == ' -> ' != ' line 51: killed",
+   "' + ' -> ' - ' line 99: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 187,
-  "sites_total": 187,
+  "mutants": 7,
+  "sites_executed": 32,
+  "sites_total": 32,
   "src": "game/physics/wheel_surface_flags_update.c",
-  "src_sha": "e09fca80e6bdff2ceb84fa10e2f78e61607833f8ca9d4c7ab8fe519930d61f7a"
+  "src_sha": "55fc2d82d45599c99b61c026d076aa426ca3116d17fdc4250e117012d95ac72a",
+  "via": "native-diffcheck"
  }
 }

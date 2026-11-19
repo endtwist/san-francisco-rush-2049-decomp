@@ -2068,25 +2068,27 @@
   "src_sha": "fcddb85c959656e7d4552f2e086f1fcc1d9b47a52508e09c60602ee85e7fb36b"
  },
  "carsetup": {
+  "cases": 279,
   "code_lines": 100,
   "equivalent": 0,
   "executed_lines": 100,
   "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 112: killed",
-   "' + ' -> ' - ' line 84: SURVIVED",
-   "' + ' -> ' - ' line 62: killed",
-   "' + ' -> ' - ' line 99: killed",
-   "' + ' -> ' - ' line 48: killed",
-   "' + ' -> ' - ' line 69: killed",
-   "' + ' -> ' - ' line 43: killed",
-   "' + ' -> ' - ' line 98: killed"
+   "' < ' -> ' <= ' line 101: killed",
+   "' + ' -> ' - ' line 78: killed",
+   "' < ' -> ' <= ' line 97: killed",
+   "' * ' -> ' + ' line 73: SURVIVED",
+   "' + ' -> ' - ' line 77: killed",
+   "' * ' -> ' + ' line 96: killed",
+   "' * ' -> ' + ' line 79: killed",
+   "' + ' -> ' - ' line 102: killed"
   ],
   "mutants": 8,
-  "sites_executed": 526,
-  "sites_total": 526,
+  "sites_executed": 31,
+  "sites_total": 31,
   "src": "game/cars/carsetup.c",
-  "src_sha": "cc5a5274218bde85b49a0f98bc251b9ca6b995a752fb6e4f0e6171cf85bff5bb"
+  "src_sha": "f077c0ffa2f4247fb424c09d038816d1b30f95fe3457f0c995d1542e8406b833",
+  "via": "native-diffcheck"
  },
  "check_if_finished_resurrecting": {
   "code_lines": 49,
@@ -10427,25 +10429,31 @@
   "src_sha": "cb38f8279d75bc151f39911ed844903e8f12a048ab08a8524ec18ca7c70764f1"
  },
  "tire_friction_circle": {
-  "code_lines": 216,
+  "cases": 1029,
+  "code_lines": 177,
   "equivalent": 0,
-  "executed_lines": 195,
-  "killed": 7,
+  "executed_lines": 157,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 206: killed",
-   "' + ' -> ' - ' line 57: killed",
-   "' + ' -> ' - ' line 83: killed",
-   "' + ' -> ' - ' line 183: killed",
-   "' + ' -> ' - ' line 50: killed",
-   "' < ' -> ' <= ' line 177: SURVIVED",
-   "' + ' -> ' - ' line 91: killed",
-   "' * ' -> ' + ' line 36: killed"
+   "' > ' -> ' >= ' line 112: SURVIVED",
+   "' * ' -> ' + ' line 143: killed",
+   "' - ' -> ' + ' line 98: SURVIVED",
+   "' * ' -> ' + ' line 73: killed",
+   "' * ' -> ' + ' line 61: killed",
+   "' * ' -> ' + ' line 174: killed",
+   "' * ' -> ' + ' line 156: killed",
+   "' + ' -> ' - ' line 196: killed",
+   "' * ' -> ' + ' line 197: killed",
+   "' * ' -> ' + ' line 206: killed",
+   "' < ' -> ' <= ' line 175: killed",
+   "' + ' -> ' - ' line 173: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 437,
-  "sites_total": 472,
+  "mutants": 12,
+  "sites_executed": 158,
+  "sites_total": 175,
   "src": "game/camera/tire_friction_circle.c",
-  "src_sha": "b41b2767476b32b5d3b947b9f014648eabfb7baf21fee504af0f7f6fbdec307d"
+  "src_sha": "3a23a75859a3e91fc47d00b7924f82a48e0585fd3063adc273db55c21ae1e0cf",
+  "via": "native-diffcheck"
  },
  "tire_slip_alpha_calc": {
   "code_lines": 26,

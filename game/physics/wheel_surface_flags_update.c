@@ -12,153 +12,118 @@
  * bits clear at zero. All levels and bits are cleared when a rear wheel
  * is on surface 8 or 2, or 0x8013FECB is set.
  *
+ * Native: the car is cars[index] (wheel codes sviscode[3] + sviscode_3, levels level_vj_level + wheel_b..d, flags, the tire members tire0..3_
+ * sideforce / traction, params->scale); the flag-bit tables are arr_80120EBC / ECC / EDC and the curves surface_curves[] (SurfaceCurve, spec:
+ * five s32 thresholds, first and second float thresholds). The segment search never leaves the five thresholds (the sample is clamped to the last one).
+ *
  * ROM: 0x800E7FA0 (1244 bytes)
  */
+#include <math.h>
+#include <stddef.h>
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_wheel_surface_flags_update(s16 index);
+/* the four wheel codes (u16 at +0x61C) and the four level floats (+0x7F8) of a car are consecutive members */
+_Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
+_Static_assert(offsetof(Car, wheel_b) == offsetof(Car, level_vj_level) + 4 && offsetof(Car, wheel_c) == offsetof(Car, level_vj_level) + 8 &&
+               offsetof(Car, wheel_d) == offsetof(Car, level_vj_level) + 12, "the effect levels are not four consecutive floats");
+
+void wheel_surface_flags_update(s16 index);
 
 /* wheel_surface_flags_update @ 0x800E7FA0 */
-void pp_wheel_surface_flags_update(s16 index)
+void wheel_surface_flags_update(s16 index)
 {
-    {
-        s32 blocked;
-        s32 alternate;
-        s32 i;
-        s32 sample;
-        u32 car;
-        s32 segment;
-        u32 lo;
-        f32 a;
-        f32 f;
-        f32 magnitude;
-        f32 scale;
-        u32 curve;
-        car = 0x8014A250u + (u32)index * 2056u;
-        blocked = pp_ld_u16(car + 1564 /*Car.wheel*/ + 1 * 2u) == 8 || pp_ld_u16(car + 1564 /*Car.wheel*/ + 2 * 2u) == 8;
-        alternate = pp_ld_u16(car + 1564 /*Car.wheel*/ + 1 * 2u) == 2 || pp_ld_u16(car + 1564 /*Car.wheel*/ + 2 * 2u) == 2;
-        for (i = 0; i < 4; i++)
-            {
-                if (pp_ld_u16(car + 1564 /*Car.wheel*/ + (u32)i * 2u) == 1)
-                    {
-                        pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) | pp_ld_u32(0x80120ECCu + (u32)i * 4u));
-                    }
-                else
-                    {
-                        pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) & ~(pp_ld_u32(0x80120EDCu + (u32)i * 4u) | pp_ld_u32(0x80120ECCu + (u32)i * 4u)));
-                    }
-            }
-        if (blocked || alternate || LD(race_over) != 0)
-            {
-                for (i = 0; i < 4; i++)
-                    {
-                        pp_st_f32(car + 2040 /*Car.level*/ + (u32)i * 4u, 0.0f);
-                        pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) & ~(pp_ld_u32(0x80120EDCu + (u32)i * 4u) | pp_ld_u32(0x80120EBCu + (u32)i * 4u)));
-                    }
-            }
+    Car *car = &cars[NAT_IDX(index, 9)];
+    const u16 *wheel = car->sviscode;       /* four codes, the fourth is sviscode_3 */
+    f32 *level = &car->level_vj_level;      /* four levels */
+    s32 blocked;
+    s32 alternate;
+    s32 i;
+    s32 sample;
+    s32 segment;
+    f32 f;
+    f32 magnitude;
+    f32 scale;
+    const SurfaceCurve *curve;
+
+    blocked = wheel[1] == 8 || wheel[2] == 8;
+    alternate = wheel[1] == 2 || wheel[2] == 2;
+    for (i = 0; i < 4; i++) {
+        if (wheel[i] == 1)
+            car->flags = car->flags | arr_80120ECC[i];
         else
-            {
-                curve = 0x80120EECu;
-                for (i = 0; i < 4; i++, ({ u32 _o = curve; curve += 28u; _o; }))
-                    {
-                        switch (i)
-                            {
-                                case 0:
-                                    if (fabsf(pp_ld_f32(car + 1244 /*Car.f4DC*/)) > fabsf(pp_ld_f32(car + 1428 /*Car.f594*/)))
-                                        {
-                                            sample = pp_f2i_s32(fabsf(pp_ld_f32(car + 1244 /*Car.f4DC*/)));
-                                        }
-                                    else
-                                        {
-                                            sample = pp_f2i_s32(fabsf(pp_ld_f32(car + 1428 /*Car.f594*/)));
-                                        }
-                                break;
-                                case 1:
-                                    if (fabsf(pp_ld_f32(car + 1152 /*Car.f480*/)) > fabsf(pp_ld_f32(car + 1336 /*Car.f538*/)))
-                                        {
-                                            sample = pp_f2i_s32(fabsf(pp_ld_f32(car + 1152 /*Car.f480*/)));
-                                        }
-                                    else
-                                        {
-                                            sample = pp_f2i_s32(fabsf(pp_ld_f32(car + 1336 /*Car.f538*/)));
-                                        }
-                                break;
-                                case 2:
-                                    if (fabsf(pp_ld_f32(car + 1156 /*Car.f484*/)) > fabsf(pp_ld_f32(car + 1248 /*Car.f4E0*/)))
-                                        {
-                                            sample = pp_f2i_s32(fabsf(pp_ld_f32(car + 1156 /*Car.f484*/)));
-                                        }
-                                    else
-                                        {
-                                            sample = pp_f2i_s32(fabsf(pp_ld_f32(car + 1248 /*Car.f4E0*/)));
-                                        }
-                                break;
-                                case 3:
-                                    sample = pp_f2i_s32(fabsf(pp_ld_f32(car + 1340 /*Car.f53C*/)) + fabsf(pp_ld_f32(car + 1432 /*Car.f598*/)));
-                                break;
-                            }
-                        magnitude = (f32)sample;
-                        if (LD(g_game_mode) == 6)
-                            {
-                                scale = 3.0f;
-                            }
-                        else
-                            {
-                                scale = pp_ld_f32(pp_ld_u32(car + 4 /*Car.params*/) + 32 /*CarParams.scale*/);
-                            }
-                        if ((f32)pp_ld_s32(curve + 0 /*Curve.level*/ + 0 * 4u) * scale <= magnitude)
-                            {
-                                lo = curve + 0 /*Curve.level*/;
-                                if (pp_ld_s32(lo + 4 * 4u) < sample)
-                                    {
-                                        sample = pp_ld_s32(lo + 4 * 4u);
-                                    }
-                                for (segment = 0; segment < 4; segment++, ({ u32 _o = lo; lo += 4u; _o; }))
-                                    {
-                                        if (pp_ld_s32(lo + 1 * 4u) >= sample)
-                                            {
-                                                break;
-                                            }
-                                    }
-                                f = ((f32)(sample - pp_ld_s32(lo + 0 * 4u)) / (f32)(pp_ld_s32(lo + 1 * 4u) - pp_ld_s32(lo + 0 * 4u)) + (f32)segment) * 0.25f;
-                                pp_st_f32(car + 2040 /*Car.level*/ + (u32)i * 4u, f);
-                                if (pp_ld_f32(curve + 20 /*Curve.first*/) < f)
-                                    {
-                                        pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) | pp_ld_u32(0x80120EDCu + (u32)i * 4u));
-                                    }
-                                if (pp_ld_f32(curve + 24 /*Curve.second*/) < pp_ld_f32(car + 2040 /*Car.level*/ + (u32)i * 4u))
-                                    {
-                                        pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) | pp_ld_u32(0x80120EBCu + (u32)i * 4u));
-                                    }
-                            }
-                        else
-                            if (pp_ld_f32(car + 2040 /*Car.level*/ + (u32)i * 4u) != 0.0f)
-                                {
-                                    if (pp_ld_f32(curve + 20 /*Curve.first*/) < pp_ld_f32(car + 2040 /*Car.level*/ + (u32)i * 4u))
-                                        {
-                                            pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) | pp_ld_u32(0x80120EDCu + (u32)i * 4u));
-                                        }
-                                    if (pp_ld_f32(curve + 24 /*Curve.second*/) < pp_ld_f32(car + 2040 /*Car.level*/ + (u32)i * 4u))
-                                        {
-                                            pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) | pp_ld_u32(0x80120EBCu + (u32)i * 4u));
-                                        }
-                                    pp_st_f32(car + 2040 /*Car.level*/ + (u32)i * 4u, pp_ld_f32(car + 2040 /*Car.level*/ + (u32)i * 4u) - 0.125f);
-                                    if (pp_ld_f32(car + 2040 /*Car.level*/ + (u32)i * 4u) <= 0.0f)
-                                        {
-                                            pp_st_f32(car + 2040 /*Car.level*/ + (u32)i * 4u, 0.0f);
-                                            pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) & ~(pp_ld_u32(0x80120EDCu + (u32)i * 4u) | pp_ld_u32(0x80120EBCu + (u32)i * 4u)));
-                                        }
-                                }
-                    }
+            car->flags = car->flags & ~(arr_80120EDC[i] | arr_80120ECC[i]);
+    }
+    if (blocked || alternate || race_over.unk_0_0 != 0) {
+        for (i = 0; i < 4; i++) {
+            level[i] = 0.0f;
+            car->flags = car->flags & ~(arr_80120EDC[i] | arr_80120EBC[i]);
+        }
+    } else {
+        curve = &surface_curves[0];
+        for (i = 0; i < 4; i++, curve++) {
+            switch (i) {
+            case 0:
+                if (fabsf(car->tire1_sideforce) > fabsf(car->tire3_sideforce))
+                    sample = pp_f2i_s32(fabsf(car->tire1_sideforce));
+                else
+                    sample = pp_f2i_s32(fabsf(car->tire3_sideforce));
+                break;
+            case 1:
+                if (fabsf(car->tire0_sideforce) > fabsf(car->tire2_sideforce))
+                    sample = pp_f2i_s32(fabsf(car->tire0_sideforce));
+                else
+                    sample = pp_f2i_s32(fabsf(car->tire2_sideforce));
+                break;
+            case 2:
+                if (fabsf(car->tire0_traction) > fabsf(car->tire1_traction))
+                    sample = pp_f2i_s32(fabsf(car->tire0_traction));
+                else
+                    sample = pp_f2i_s32(fabsf(car->tire1_traction));
+                break;
+            case 3:
+                sample = pp_f2i_s32(fabsf(car->tire2_traction) + fabsf(car->tire3_traction));
+                break;
             }
+            magnitude = (f32)sample;
+            if (game_mode == 6)
+                scale = 3.0f;
+            else
+                scale = car->params->scale;
+            if ((f32)curve->level[0] * scale <= magnitude) {
+                if (curve->level[4] < sample)
+                    sample = curve->level[4];
+                for (segment = 0; segment < 4; segment++) {
+                    if (curve->level[NAT_IDX(segment + 1, 5)] >= sample)
+                        break;
+                }
+                f = ((f32)(sample - curve->level[segment]) / (f32)(curve->level[segment + 1] - curve->level[segment]) + (f32)segment) * 0.25f;
+                level[i] = f;
+                if (curve->first < f)
+                    car->flags = car->flags | arr_80120EDC[i];
+                if (curve->second < level[i])
+                    car->flags = car->flags | arr_80120EBC[i];
+            } else if (level[i] != 0.0f) {
+                if (curve->first < level[i])
+                    car->flags = car->flags | arr_80120EDC[i];
+                if (curve->second < level[i])
+                    car->flags = car->flags | arr_80120EBC[i];
+                level[i] = level[i] - 0.125f;
+                if (level[i] <= 0.0f) {
+                    level[i] = 0.0f;
+                    car->flags = car->flags & ~(arr_80120EDC[i] | arr_80120EBC[i]);
+                }
+            }
+        }
     }
 }
 
 PPRet pp_thunk_wheel_surface_flags_update(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_wheel_surface_flags_update((s16)a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    wheel_surface_flags_update((s16)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_wheel_surface_flags_update = { "wheel_surface_flags_update", 0x800E7FA0u, "i", 'v', 32, pp_thunk_wheel_surface_flags_update, 'g' };

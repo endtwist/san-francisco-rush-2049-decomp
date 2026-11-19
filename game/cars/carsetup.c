@@ -14,130 +14,143 @@
  * to -mass along y and zeroes the dynamic state (gears, forces,
  * velocities, clutch, brake, engine torque).
  *
+ * Native: the car is a Car; its parameter record Car.tires (a CarSpec of car_spec_table, chosen by the car type) and tuning record
+ * Car.params (car_tunes[tune_type_B]) are typed pointers, the torque curve torque_curve; the tire records are the members tire0_* .. tire3_*
+ * (car_tire.h); the four body corners and the other vector members are the car's named members (the port's labels differ: the model's
+ * names are by offset). The six helper routines (mass scale, tire slip factor, antispin gain, tire description copy, tire constants and
+ * steer constants) are ports reached through the registry with the addresses the address map gives the car and its tire records.
+ *
  * ROM: 0x800D0BA0 (1124 bytes)
  */
+#include <math.h>
+#include <stddef.h>
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef carsetup   /* rom_calls.h names the callers' macro; this file defines the function */
+#include "native/car_tire.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-static f32 pp_traction_type_factor_get(u32 m);
-void pp_carsetup(u32 m);
+static f32 traction_type_factor_get(const Car *m);
+void carsetup(Car *m);
 
-static
-f32 pp_traction_type_factor_get(u32 m)
+/* traction_type_factor_get (ROM 0x800D0A1C): the table by the vehicle's traction type */
+static f32 traction_type_factor_get(const Car *m)
 {
-    {
-        return pp_ld_f32(0x8011121Cu + (u32)LDR(Car, m, traction_type) * 4u);
-    }
+    return arr_8011121C[NAT_IDX(m->traction_type, 5)];
 }
 
-void pp_carsetup(u32 m)
+/* carsetup @ 0x800D0BA0 */
+void carsetup(Car *m)
 {
-    {
-        u32 car;
-        u32 size;
-        f32 mass_delta;
-        f32 max_length;
-        f32 resistance;
-        s32 mode;
-        s32 type;
-        s32 i;
-        if (pp_ld_s8(m + 1996 /*Vehicle2056.mode*/) == 2)
-            mode = pp_ld_s16(m + 1990 /*Vehicle2056.active_index*/) + 1;
+    CarTireRef tire[4] = { car_tire_ref(m, 0), car_tire_ref(m, 1), car_tire_ref(m, 2), car_tire_ref(m, 3) };
+    f32 *const brake_gain[4] = { &m->brakegain_0, &m->brakegain_1, &m->brakegain_2, &m->brakegain_3 };
+    f32 *const compression[4] = { &m->suscomp_0, &m->suscomp_1_5D0, &m->suscomp_2, &m->suscomp_3 };
+    f32 *const tire_velocity[4][3] = {
+        { &m->TIREV_0_x, &m->TIREV_0_y_98, &m->TIREV_0_z }, { &m->TIREV_1_x_A0, &m->TIREV_1_y, &m->TIREV_1_z_A8 },
+        { &m->TIREV_2_x, &m->TIREV_2_y, &m->TIREV_2_z }, { &m->TIREV_3_x, &m->TIREV_3_y, &m->TIREV_3_z } };
+    f32 *const tire_force[3][3] = {
+        { &m->TIREFORCE_1_x_70, &m->TIREFORCE_1_y, &m->TIREFORCE_1_z_78 }, { &m->TIREFORCE_2_x, &m->TIREFORCE_2_y_80, &m->TIREFORCE_2_z_84 },
+        { &m->TIREFORCE_3_x_88, &m->TIREFORCE_3_y, &m->TIREFORCE_3_z_90 } };
+    const CarSpec *car;
+    const bounds_t *size;
+    f32 mass_delta;
+    f32 max_length;
+    f32 resistance;
+    s32 mode;
+    s32 type;
+    s32 i;
+
+    if (m->kind == 2)
+        mode = m->slot_7C6 + 1;
+    else
+        mode = 0;
+    type = m->car_type;
+    car = car_spec_table[NAT_IDX(type, 13)].spec;
+    m->params = &car_tunes[NAT_IDX(m->tune_type_B, 3)];
+    m->tires = (CarSpec *)car;
+    m->unk_5b8 = car_param_vals.v[NAT_IDX(car_param_idx.v[NAT_IDX(mode * 13 + type, 68)], 3)];
+    m->mass_scale = car_mass_scale_calc(nat_map_n64(m));
+    mass_delta = mass_part_value[NAT_IDX(m->mass_type, 6)].value - k_car_mass.part_reference_spring;
+    type = m->car_type;
+    m->spring = car_type_spring_base[NAT_IDX(type, 14)].rate + mass_delta * 1.0e3f;
+    m->crashthreshold = car_type_damping_base[NAT_IDX(type, 13)].rate + mass_delta * k_car_mass.damping_per_mass_delta;
+    m->mass = m->mass_scale * force_scale;
+    m->magicdif = (u8)(car_type_drive_flags[NAT_IDX(type, 124)].flags & 1);
+    m->nothrusttorque = (u8)(car_type_drive_flags[type].flags & 2);
+    m->torquecurve = &torque_curve;
+    m->torque_scale = tire_slip_factor_get(nat_map_n64(m));
+    resistance = antispin_gain_get(nat_map_n64(m));
+    m->drag = resistance;
+    m->rolling_resistance = traction_type_factor_get(m);
+    m->wheelbase_5C8 = car->tire_positions[0] - car->tire_positions[6];
+    size = &bounds[type];
+    m->BODYR_0_x = m->BODYR_2_x = size->side;
+    m->BODYR_1_x_100 = m->BODYR_3_x_118 = -size->side;
+    m->BODYR_0_y_F8 = m->BODYR_1_y = size->height;
+    m->BODYR_2_y_110 = m->BODYR_3_y = size->height;
+    m->BODYR_0_z = m->BODYR_1_z_108 = size->front;
+    m->BODYR_2_z = m->BODYR_3_z_120 = -size->rear;
+    max_length = size->rear < size->front ? size->front : size->rear;
+    m->colrad = sqrtf((max_length * max_length + size->side * size->side) + size->height * size->height);
+    for (i = 0; i < 4; i++) {
+        const TireDesc *desc = i == 0 ? car->tire_info_0 : i == 1 ? car->tire_info_1 : i == 2 ? car->tire_info_2 : car->tire_info_3;
+
+        tire_desc_copy(nat_map_n64(desc), nat_map_n64(tire[i].tradius));
+        if (i < 2)
+            tire_constants(nat_map_n64(m), nat_map_n64(tire[i].tradius), -car->tire_positions[(i + 2) * 3]);
         else
-            mode = 0;
-        type = pp_ld_u8(m + 8 /*Vehicle2056.car_type*/);
-        car = pp_ld_u32(0x80110D08u + (u32)type * 4u);
-        pp_st_u32(m + 4 /*Vehicle2056.tune*/, 0x801116D0u + (u32)pp_ld_s8(m + 11 /*Vehicle2056.tune_type*/) * 44u);
-        pp_st_u32(m + 0 /*Vehicle2056.car*/, car);
-        pp_st_f32(m + 1464 /*Vehicle2056.parameter1464*/, pp_ld_f32(0x801112D0u + (u32)pp_ld_s8(0x8011128Cu + (u32)(mode * 13 + type) * 1u) * 4u));
-        pp_st_f32(m + 1472 /*Vehicle2056.mass_scale*/, car_mass_scale_calc(m));
-        mass_delta = LD(mass_part_value, pp_ld_s8(m + 14 /*Vehicle2056.mass_type*/), value) - LD(k_car_mass.part_reference_spring);
-        type = pp_ld_u8(m + 8 /*Vehicle2056.car_type*/);
-        pp_st_f32(m + 1476 /*Vehicle2056.spring*/, LD(car_type_spring_base, type, rate) + mass_delta * 1.0e3f);
-        pp_st_f32(m + 1596 /*Vehicle2056.damping*/, LD(car_type_damping_base, type, rate) + mass_delta * LD(k_car_mass.damping_per_mass_delta));
-        pp_st_f32(m + 1468 /*Vehicle2056.mass*/, pp_ld_f32(m + 1472 /*Vehicle2056.mass_scale*/) * LD(g_force_scale));
-        pp_st_u8(m + 1448 /*Vehicle2056.flags*/ + 0 * 1u, (u8)(pp_ld_s8(0x801114E4u + (u32)type * 1u) & 1));
-        pp_st_u8(m + 1448 /*Vehicle2056.flags*/ + 1 * 1u, (u8)(pp_ld_s8(0x801114E4u + (u32)type * 1u) & 2));
-        pp_st_u32(m + 1036 /*Vehicle2056.torque_curve*/, 0x8011F724u);
-        pp_st_f32(m + 1460 /*Vehicle2056.torque_scale*/, tire_slip_factor_get(m));
-        resistance = antispin_gain_get(m);
-        pp_st_f32(m + 1452 /*Vehicle2056.drag*/, resistance);
-        pp_st_f32(m + 1456 /*Vehicle2056.rolling_resistance*/, pp_traction_type_factor_get(m));
-        pp_st_f32(m + 1480 /*Vehicle2056.wheelbase*/, pp_ld_f32(car + 120 /*Car.tire_positions*/ + 0 * 12u + 0 /*Vec3.x*/) - pp_ld_f32(car + 120 /*Car.tire_positions*/ + 2 * 12u + 0 /*Vec3.x*/));
-        size = 0x8011F844u + pp_ld_u8(m + 8 /*Vehicle2056.car_type*/) * 16u;
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 0 /*Vec3.x*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 0 /*Vec3.x*/, LDR(music_x, size, side)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 0 /*Vec3.x*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 0 /*Vec3.x*/, -LDR(music_x, size, side)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 4 /*Vec3.y*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 4 /*Vec3.y*/, LDR(music_x, size, height)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 4 /*Vec3.y*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 4 /*Vec3.y*/, LDR(music_x, size, height)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 8 /*Vec3.z*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 8 /*Vec3.z*/, LDR(music_x, size, front)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 8 /*Vec3.z*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 8 /*Vec3.z*/, -LDR(music_x, size, rear)));
-        max_length = LDR(music_x, size, rear) < LDR(music_x, size, front) ? LDR(music_x, size, front) : LDR(music_x, size, rear);
-        pp_st_f32(m + 1620 /*Vehicle2056.collision_radius*/, sqrtf((max_length * max_length + LDR(music_x, size, side) * LDR(music_x, size, side)) + LDR(music_x, size, height) * LDR(music_x, size, height)));
-        for (i = 0; i < 4; i++)
-            {
-                tire_desc_copy(pp_ld_u32(car + 96 /*Car.tire_info*/ + (u32)i * 4u), m + 1072 /*Vehicle2056.tires*/ + (u32)i * 92u);
-                if (i < 2)
-                    tire_constants(m, m + 1072 /*Vehicle2056.tires*/ + (u32)i * 92u, -pp_ld_f32(car + 120 /*Car.tire_positions*/ + (u32)(i + 2) * 12u + 0 /*Vec3.x*/));
-                else
-                    tire_constants(m, m + 1072 /*Vehicle2056.tires*/ + (u32)i * 92u, pp_ld_f32(car + 120 /*Car.tire_positions*/ + (u32)(i - 2) * 12u + 0 /*Vec3.x*/));
-                pp_st_f32(m + 1072 /*Vehicle2056.tires*/ + (u32)i * 92u + 0 /*Tire92.values*/ + 18 * 4u, pp_ld_f32(m + 72 /*Vehicle2056.velocity*/) / pp_ld_f32(m + 1072 /*Vehicle2056.tires*/ + (u32)i * 92u + 0 /*Tire92.values*/ + 0 * 4u));
-                pp_st_f32(m + 1484 /*Vehicle2056.compression*/ + (u32)i * 4u, 0.0f);
-                pp_st_f32(m + 148 /*Vehicle2056.tire_velocity*/ + (u32)i * 12u + 0 /*Vec3.x*/, 0.0f);
-                pp_st_f32(m + 148 /*Vehicle2056.tire_velocity*/ + (u32)i * 12u + 4 /*Vec3.y*/, 0.0f);
-                pp_st_f32(m + 148 /*Vehicle2056.tire_velocity*/ + (u32)i * 12u + 8 /*Vec3.z*/, 0.0f);
-            }
-        pp_st_f32(m + 988 /*Vehicle2056.brake_gain*/ + 0 * 4u, (pp_ld_f32(m + 1468 /*Vehicle2056.mass*/) * pp_ld_f32(m + 1072 /*Vehicle2056.tires*/ + 0 * 92u + 0 /*Tire92.values*/ + 4 * 4u)) * LD(car_type_brake_gain_scale, pp_ld_u8(m + 8 /*Vehicle2056.car_type*/), scale));
-        pp_st_f32(m + 988 /*Vehicle2056.brake_gain*/ + 1 * 4u, (pp_ld_f32(m + 1468 /*Vehicle2056.mass*/) * pp_ld_f32(m + 1072 /*Vehicle2056.tires*/ + 1 * 92u + 0 /*Tire92.values*/ + 4 * 4u)) * LD(car_type_brake_gain_scale, pp_ld_u8(m + 8 /*Vehicle2056.car_type*/), scale));
-        pp_st_f32(m + 988 /*Vehicle2056.brake_gain*/ + 2 * 4u, (pp_ld_f32(m + 1468 /*Vehicle2056.mass*/) * pp_ld_f32(m + 1072 /*Vehicle2056.tires*/ + 2 * 92u + 0 /*Tire92.values*/ + 4 * 4u)) * LD(car_type_brake_gain_scale, pp_ld_u8(m + 8 /*Vehicle2056.car_type*/), scale));
-        pp_st_f32(m + 988 /*Vehicle2056.brake_gain*/ + 3 * 4u, (pp_ld_f32(m + 1468 /*Vehicle2056.mass*/) * pp_ld_f32(m + 1072 /*Vehicle2056.tires*/ + 3 * 92u + 0 /*Tire92.values*/ + 4 * 4u)) * LD(car_type_brake_gain_scale, pp_ld_u8(m + 8 /*Vehicle2056.car_type*/), scale));
-        pp_st_f32(m + 1044 /*Vehicle2056.drive_inertia*/, pp_ld_f32(m + 1072 /*Vehicle2056.tires*/ + 2 * 92u + 0 /*Tire92.values*/ + 5 * 4u) / (f32)2);
-        steer_constants(m);
-        pp_st_f32(m + 724 /*Vehicle2056.gravity*/ + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 724 /*Vehicle2056.gravity*/ + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 724 /*Vehicle2056.gravity*/ + 4 /*Vec3.y*/, -pp_ld_f32(m + 1468 /*Vehicle2056.mass*/));
-        pp_st_u8(m + 1840 /*Vehicle2056.ignition*/, 0);
-        pp_st_s16(m + 1014 /*Vehicle2056.gear*/ + 0 * 2u, 0);
-        pp_st_s16(m + 1014 /*Vehicle2056.gear*/ + 1 * 2u, 0);
-        pp_st_f32(m + 1592 /*Vehicle2056.inverse_dt*/, 0.0f);
-        pp_st_f32(m + 88 /*Vehicle2056.time*/ + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 88 /*Vehicle2056.time*/ + 4 /*Vec3.y*/, 0.0f);
-        pp_st_f32(m + 88 /*Vehicle2056.time*/ + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 520 /*Vehicle2056.angular*/ + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 520 /*Vehicle2056.angular*/ + 4 /*Vec3.y*/, 0.0f);
-        pp_st_f32(m + 520 /*Vehicle2056.angular*/ + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 316 /*Vehicle2056.delta*/ + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 316 /*Vehicle2056.delta*/ + 4 /*Vec3.y*/, 0.0f);
-        pp_st_f32(m + 316 /*Vehicle2056.delta*/ + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 0 * 12u + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 0 * 12u + 4 /*Vec3.y*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 0 * 12u + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 1 * 12u + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 1 * 12u + 4 /*Vec3.y*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 1 * 12u + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 2 * 12u + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 2 * 12u + 4 /*Vec3.y*/, 0.0f);
-        pp_st_f32(m + 112 /*Vehicle2056.tire_force*/ + 2 * 12u + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 100 /*Vehicle2056.center_moment*/ + 0 /*Vec3.x*/, 0.0f);
-        pp_st_f32(m + 100 /*Vehicle2056.center_moment*/ + 4 /*Vec3.y*/, 0.0f);
-        pp_st_f32(m + 100 /*Vehicle2056.center_moment*/ + 8 /*Vec3.z*/, 0.0f);
-        pp_st_f32(m + 980 /*Vehicle2056.brake*/, 0.0f);
-        pp_st_f32(m + 1028 /*Vehicle2056.engine_torque*/, 0.0f);
-        pp_st_f32(m + 1056 /*Vehicle2056.drive_values*/ + 0 * 4u, 0.0f);
-        pp_st_f32(m + 1056 /*Vehicle2056.drive_values*/ + 1 * 4u, 0.0f);
-        pp_st_f32(m + 1056 /*Vehicle2056.drive_values*/ + 2 * 4u, 0.0f);
-        pp_st_f32(m + 1056 /*Vehicle2056.drive_values*/ + 3 * 4u, 0.0f);
-        pp_st_f32(m + 1040 /*Vehicle2056.clutch*/, 0.0f);
-        pp_st_f32(m + 1048 /*Vehicle2056.trans_ratio*/, 0.0f);
-        pp_st_f32(m + 1052 /*Vehicle2056.total_ratio*/, 0.0f);
+            tire_constants(nat_map_n64(m), nat_map_n64(tire[i].tradius), car->tire_positions[(i - 2) * 3]);
+        *tire[i].angvel = m->V_z_48 / *tire[i].tradius;
+        *compression[i] = 0.0f;
+        *tire_velocity[i][0] = 0.0f;
+        *tire_velocity[i][1] = 0.0f;
+        *tire_velocity[i][2] = 0.0f;
     }
+    for (i = 0; i < 4; i++)
+        *brake_gain[i] = (m->mass * *tire[i].cfmax) * car_type_brake_gain_scale[NAT_IDX(m->car_type, 13)].scale;
+    m->dwinvmi = *tire[2].invmi / (f32)2;
+    steer_constants(nat_map_n64(m));
+    m->GRW_z = 0.0f;
+    m->GRW_x = 0.0f;
+    m->GRW_y = -m->mass;
+    m->gear_730 = 0;
+    m->commandgear = 0;
+    m->state_3F8 = 0;
+    m->idt_638_ = 0.0f;
+    m->D_x_58 = 0.0f;
+    m->D_y = 0.0f;
+    m->D_z_60 = 0.0f;
+    m->G_x_208 = 0.0f;
+    m->G_y = 0.0f;
+    m->G_z_210 = 0.0f;
+    m->CENTERMOMENT_x = 0.0f;
+    m->CENTERMOMENT_y = 0.0f;
+    m->CENTERMOMENT_z = 0.0f;
+    for (i = 0; i < 3; i++) {
+        *tire_force[i][0] = 0.0f;
+        *tire_force[i][1] = 0.0f;
+        *tire_force[i][2] = 0.0f;
+    }
+    m->TIREFORCE_0_x = 0.0f;
+    m->TIREFORCE_0_y_68 = 0.0f;
+    m->TIREFORCE_0_z = 0.0f;
+    m->brake_3D4 = 0.0f;
+    m->engtorque = 0.0f;
+    m->clutchtorque = 0.0f;
+    m->clutchangvel = 0.0f;
+    m->transratio = 0.0f;
+    m->totalratio = 0.0f;
+    m->dwtorque = 0.0f;
+    m->efdwinvmi = 0.0f;
+    m->dwangvel = 0.0f;
 }
 
 PPRet pp_thunk_carsetup(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_carsetup(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    carsetup((Car *)nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_carsetup = { "carsetup", 0x800D0BA0u, "i", 'v', 32, pp_thunk_carsetup, 'g' };

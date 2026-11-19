@@ -198,6 +198,7 @@ struct CarTuning 44
   unk_8        0x8 f32
   unk_C        0xC f32
   clutch_gain 0x10 f32
+  scale       0x20 f32
 root car_tunes 0x801116D0 CarTuning 3
 ptrfield Car 0 CarSpec
 ptrfield Car 4 CarTuning
@@ -316,3 +317,22 @@ struct Texture36 36
   first 16 u8
   last  17 u8
   table 20 u32
+#   wheel_surface_flags_update (physics/wheel_surface_flags_update.c): the effect-level curves, 28 bytes per channel from 0x80120EEC: five
+#   s32 thresholds, then the two flag thresholds (floats). The state map has the first word and the two floats of each row only. The
+#   state map's count of rows is 18 (other ports read later rows).
+struct SurfaceCurve 28
+  level   0 s32[5]
+  first  20 f32
+  second 24 f32
+root surface_curves 0x80120EEC SurfaceCurve 18
+#   carsetup (cars/carsetup.c): the pointer table of the car parameter records (13 car types at 0x80110D08, several types share a record),
+#   the index table of the mode / type parameter (s8, 13 per mode, 0x8011128C up to 0x801112D0) and the three floats it selects from
+struct CarSpecPtr 4
+  spec 0 ptr CarSpec
+root car_spec_table 0x80110D08 CarSpecPtr 13
+struct CarParamIdx 68
+  v 0 s8[68]
+root car_param_idx 0x8011128C CarParamIdx 1
+struct CarParamVals 12
+  v 0 f32[3]
+root car_param_vals 0x801112D0 CarParamVals 1
