@@ -1236,3 +1236,22 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+
+# The VIDEO options screen (game/render/video_options_draw.c): eight 64-byte button records at 0x8011A994 (rows 0..3 are the left copies of the
+# four buttons, rows 4..7 the right copies), each with the scene node handle (+4), the turn angle (+8), a 3x3 matrix (+12) and a position
+# (+48). The access trace saw the matrices only as scattered words (unk_8011A9A0) and no member for the first word (+0, kept). The ninth
+# record, the cursor model, lies over video_options: its angle and position are video_options.selector_angle / selector_x / y / z, its matrix
+# is added to video_options below (+4, the words between them).
+struct OptionsRow 64
+  unk_0   0 s32
+  handle  4 s32
+  ang     8 f32
+  mat    12 f32[9]
+  pos    48 f32[3]
+root options_rows 0x8011A994 OptionsRow 8 fixed
+extend video_options
+  selector_mat 4 f32[9]
+# The two texture names the screen looks up (rodata, 16 bytes each: "BUTTON_SELECT" and "BUTTON"; the callee reads them by address).
+struct ButtonName 16
+  chars 0 u8[16]
+root button_names 0x801226A8 ButtonName 2 fixed
