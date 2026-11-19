@@ -18,7 +18,7 @@ void pp_res_slot_type_init(s32 arg0);
 /* Sets the type flag of slot `arg0` from the type table entry of its resource id; a non-zero flag raises the byte at lang.unk_0_0 to arg0 + 1 unless that is already above arg0. */
 void pp_res_slot_type_init(s32 arg0)
 {
-    arr_80156D38_t *slot = &NAT_AT(arr_80156D38, arg0);
+    ResSlot *slot = &NAT_AT(arr_80156D38, arg0);
     slot->loaded_3 = NAT_AT(arr_801234AC, slot->type);
     if (slot->loaded_3 != 0) {
         if (!(arg0 < lang.unk_0_0))

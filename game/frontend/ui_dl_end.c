@@ -11,9 +11,9 @@
 #include "native/nat.h"
 #include "native/nat_gfx2d.h"
 
-Gfx *pp_ui_dl_end(void);
+GfxCmd *pp_ui_dl_end(void);
 
-Gfx *pp_ui_dl_end(void)
+GfxCmd *pp_ui_dl_end(void)
 {
     if (gfx2p == NULL)
         return NULL;

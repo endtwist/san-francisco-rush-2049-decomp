@@ -26,6 +26,11 @@ def main():
         for f in git('diff', '--name-only', 'native/core', 'native/c2-' + l, '--', 'game').split():
             if f.endswith('.c'):
                 lane_of.setdefault(f, l)
+    # round 1 lanes (native/r1-*): a file belongs to the first lane (batches before unblock tasks) whose diff against native/core changes it
+    for b in sorted(git('branch', '--list', 'native/r1-*', '--format=%(refname:short)').split()):
+        for f in git('diff', '--name-only', 'native/core', b, '--', 'game').split():
+            if f.endswith('.c'):
+                lane_of.setdefault(f, b[len('native/r1-'):])
     changed = git('diff', '--name-only', 'native/core', 'HEAD', '--', 'game').split()
     out = []
     for f in changed:

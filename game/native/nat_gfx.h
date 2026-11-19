@@ -6,11 +6,7 @@
 #ifndef NAT_GFX_H
 #define NAT_GFX_H
 #include "pp_rt.h"
-
-typedef struct GfxCmd {
-    u32 w0;
-    u32 w1;
-} GfxCmd;
+#include "native/types.h"       /* GfxCmd: two words, the command as the N64 reads it */
 
 /* the largest span of commands a harness thunk copies out of the image for one call */
 #define NAT_GFX_SPAN 4096

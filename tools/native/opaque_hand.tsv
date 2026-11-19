@@ -42,7 +42,6 @@ hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:282:10	pp_hw_voice_build_sfd
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:53:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
 init_state_begin	modes/init_state_begin.c:135:25	pp_init_state_begin	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1787
 init_state_begin	modes/init_state_begin.c:137:25	pp_init_state_begin	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1785
-memmove	libc/memmove.c:29:33	pp_memmove	expression	d -= 4 * 1u
 pause_menu_draw	frontend/pause_menu_draw.c:55:35	pp_pause_menu_draw	no_base	(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u
 pause_panel_setup	frontend/pause_panel_setup.c:39:37	w2_str	two_bases	LD(g_lang_strs) + off
 pause_panel_setup	frontend/pause_panel_setup.c:60:30	pp_pause_panel_setup	two_bases	tab + off + 4
@@ -89,6 +88,9 @@ synth_voices_update	audio/musyx/synth_voices_update.c:49:9	ramp	two_bases	s2 + d
 synth_voices_update	audio/musyx/synth_voices_update.c:51:17	ramp	two_bases	s2 + dst
 synth_voices_update	audio/musyx/synth_voices_update.c:52:9	ramp	two_bases	s2 + dst
 tex_anim_init	camera/tex_anim_init.c:40:56	pp_tex_anim_init	expression	MBOX_FindTexture_Err(pp_ld_u32(row + 0 ), _fp + 0, 0, (LD(g_lang) - 1), 1) + 24
+text_byte_len	frontend/text_byte_len.c:26:29	pp_text_byte_len	no_accessor	 == 0 && str[len - 2] == 0) { break; }
+text_byte_len	frontend/text_byte_len.c:26:68	pp_text_byte_len	no_accessor	
+text_char_count	frontend/text_char_count.c:28:24	pp_text_char_count	no_accessor	
 text_font_tables_refresh	audio/text_font_tables_refresh.c:70:13	pp_text_font_tables_refresh	expression	pp_res_slot_data_get(LD(g_text.font_slot))
 text_glyphs_emit	frontend/text_glyphs_emit.c:105:13	pp_text_glyphs_emit	register_name	v0 + 9
 text_glyphs_emit	frontend/text_glyphs_emit.c:105:42	pp_text_glyphs_emit	register_name	v0 + 7
@@ -105,6 +107,31 @@ text_glyphs_emit	frontend/text_glyphs_emit.c:87:17	pp_text_glyphs_emit	register_
 text_glyphs_emit	frontend/text_glyphs_emit.c:88:24	pp_text_glyphs_emit	register_name	v0 + 6
 text_glyphs_emit	frontend/text_glyphs_emit.c:96:27	pp_text_glyphs_emit	register_name	v0 + 9
 text_glyphs_emit	frontend/text_glyphs_emit.c:96:56	pp_text_glyphs_emit	register_name	v0 + 6
+text_strcat	frontend/text_strcat.c:37:32	pp_text_strcat	no_accessor	5;
+text_strcat	frontend/text_strcat.c:37:46	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:41:25	pp_text_strcat	no_accessor	 buffer[n];
+text_strcat	frontend/text_strcat.c:46:33	pp_text_strcat	no_accessor	 in[1] != 0) { *out++ = *in++; *out++ = *in++; }
+text_strcat	frontend/text_strcat.c:47:33	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:47:49	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:55:33	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:55:49	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:56:33	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:56:49	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:63:33	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:64:33	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:64:49	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:67:17	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:76:24	pp_text_strcat	no_accessor	
+text_strcat	frontend/text_strcat.c:76:40	pp_text_strcat	no_accessor	
+text_strcpy	frontend/text_strcpy.c:23:17	pp_text_strcpy	no_accessor	 *in++;
+text_strcpy	frontend/text_strcpy.c:23:33	pp_text_strcpy	no_accessor	
+text_strcpy	frontend/text_strcpy.c:26:25	pp_text_strcpy	no_accessor	++;
+text_strcpy	frontend/text_strcpy.c:26:41	pp_text_strcpy	no_accessor	
+text_strcpy	frontend/text_strcpy.c:27:25	pp_text_strcpy	no_accessor	
+text_strcpy	frontend/text_strcpy.c:27:41	pp_text_strcpy	no_accessor	
+text_strcpy	frontend/text_strcpy.c:29:17	pp_text_strcpy	no_accessor	;
+text_strcpy	frontend/text_strcpy.c:34:24	pp_text_strcpy	no_accessor	
+text_strcpy	frontend/text_strcpy.c:34:40	pp_text_strcpy	no_accessor	
 text_width	frontend/text_width.c:82:65	pp_text_width	expression	pp_ld_u32(LD(g_text.glyphs) + ch * 12u + 0 ) + prev * 1u
 venue_object_spawn_node	physics/venue_object_spawn_node.c:359:33	pp_venue_object_spawn_node	expression	obj_pool_alloc(0x80151AA8u) + 1 * 4u
 voiceAllocate	audio/musyx/voiceAllocate.c:37:11	pp_voiceAllocate	expression	music ? 0x8004FA1Au : 0x8004FA19u

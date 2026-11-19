@@ -1,14 +1,11 @@
 expr	addr
 code_symbols.chars	0x80116FE4
-data_lookup.curve_result	0x80042678
 data_lookup.keymap_result	0x80042688
-data_lookup.macro_result	0x80042640
 g_g_polys	0x801497F8
 g_ghost.slot_table	0x8012E6F8
 g_hw.delay_loop	0x800382E8
 g_hw.sfd_current	0x800382D0
 g_hw.sfd_used_ptr	0x800382D4
-g_hw.voice_block	0x80038298
 g_hw.voice_slots	0x80038294
 g_lang_strs	0x8017A4E4
 g_level.object_tree	0x80149770
@@ -26,6 +23,4 @@ snd_buffers.listener	0x8011025C
 snd_buffers.voice_manager	0x80110260
 snd_voices.table	0x80144C48
 st_seq.current_context	0x8004BE80
-st_seq.note_free_list	0x80043EB0
 venue_scene_records	0x801392D0
-vid_list.free_nodes	0x80050C54

@@ -5,7 +5,7 @@
  * or its loaded byte (+1) is 0; otherwise returns the slot's byte +3.
  *
  * ROM: 0x80092D80 (76 bytes)
- * Native: the slot index is checked against the table's 64 entries (NAT_AT); loaded_1 is the slot's loaded byte, loaded_3 its type flag.
+ * Native: the slot index is checked against the table's 64 entries (NAT_AT); loaded is the slot's loaded byte (+1), loaded_3 its type flag.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -17,10 +17,10 @@ s8 pp_res_slot_loaded_get(s32 arg0);
 /* The type flag (+3) of slot `arg0` when it has data and is marked loaded (+1); 0 otherwise. */
 s8 pp_res_slot_loaded_get(s32 arg0)
 {
-    const arr_80156D38_t *slot = &NAT_AT(arr_80156D38, arg0);
+    const ResSlot *slot = &NAT_AT(arr_80156D38, arg0);
     if (slot->p0C == 0)
         return 0;
-    if (slot->loaded_1 == 0)
+    if (slot->loaded == 0)
         return 0;
     return slot->loaded_3;
 }

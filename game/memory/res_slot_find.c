@@ -20,7 +20,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
 {
     s32 i;
     for (i = 0; i < 64; i++) {
-        const arr_80156D38_t *slot = &NAT_AT(arr_80156D38, i);
+        const ResSlot *slot = &NAT_AT(arr_80156D38, i);
         if (slot->p0C != 0 && arg0 == slot->type && (arg1 < 0 || arg1 == slot->sub))
             return i;
     }

@@ -28,7 +28,7 @@ void engine(Car *car);
 static f32 torque(Car *car, f32 k, s32 thr)
 {
     s16 rpm = (s16)pp_f2i_s32(car->engangvel * k);
-    return (f32)(s16)enginetorque(nat_map_n64(car), (s32)rpm, (s32)(s16)thr, (s32)car->torquecurve);
+    return (f32)(s16)enginetorque(nat_map_n64(car), (s32)rpm, (s32)(s16)thr, (s32)nat_map_n64(car->torquecurve));
 }
 
 void engine(Car *car)

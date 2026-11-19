@@ -46,7 +46,7 @@ void race_slot_configs_assign(void)
     s32 prior;
     u8 next = 0;
 
-    extra = (s16)(((u32)unk_801426A1.unk_83 << 8) | (u8)old_tracks[7].track1_0);
+    extra = unk_80142724;      /* the extra-cars halfword at 0x80142724 (the two bytes after the seventh option record) */
     if (6 - num_humans < extra)
         extra = 6 - num_humans;
     switch (game_mode) {

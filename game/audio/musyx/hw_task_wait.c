@@ -15,7 +15,7 @@ void pp_hw_task_wait(void);
 void pp_hw_task_wait(void)
 {
     if (hw.task_pending != 0) {
-        pp_call_v(arr_80037FA8[7].size, "", "indirect", 0);
+        pp_call_v(snd_hook_1, "", "indirect", 0);
         osYieldThread();
         hw.task_pending = 0;
     }

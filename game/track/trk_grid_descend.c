@@ -53,7 +53,7 @@ PPRet pp_thunk_trk_grid_descend(const PPArg *a)
     {
         QNode *grid = (QNode *)calloc(QGRID_MAX, sizeof *grid);
         s16 q = nt_get_s16(a[3].v.i);
-        u32 base = g_grid_base;
+        u32 base = g_grid_base != 0 ? g_grid_base : a[0].v.i;     /* the original reads the grid root only when it steps to a child; a call that does not leaves the word out of the case */
         s32 k, j;
         const QNode *res;
 

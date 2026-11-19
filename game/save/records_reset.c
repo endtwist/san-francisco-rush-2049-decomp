@@ -33,7 +33,7 @@ void records_reset(RecordOwners *owners)
         for (j = 0; j < 3; j++)
             for (k = 0; k < 5; k++)
                 owners->entry[i][j][k] = (u32)-1;
-    rom_memset(nat_map_n64(&coins.next_number_special), 0, 260);
+    rom_memset(nat_map_n64(&name_table[0]), 0, 260);
     rom_memset(nat_map_n64(&arr_80151A78[0]), 0, 40);
 }
 

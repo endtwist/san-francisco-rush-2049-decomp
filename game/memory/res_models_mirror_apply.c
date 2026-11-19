@@ -30,7 +30,7 @@ static u32 level_list(const NlModel *m, int k)
 /* When slot `index` is loaded and its mode byte differs from the mirror flag, runs the winding flip over the display list of every level of every model of the slot and stores the flag as the slot's mode. */
 void pp_res_models_mirror_apply(s32 index)
 {
-    arr_80156D38_t *slot = &NAT_AT(arr_80156D38, index);
+    ResSlot *slot = &NAT_AT(arr_80156D38, index);
     model_tabs_t *tab = &NAT_AT(model_tabs, index);
     const NlModel *m;
     s32 i;

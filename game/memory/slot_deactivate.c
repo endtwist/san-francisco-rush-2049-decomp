@@ -20,7 +20,7 @@ void pp_slot_deactivate(s32 index);
 /* Marks resource slot `index` inactive and adjusts the use count of its data block (heap_block_use_count_adjust with 1). */
 void pp_slot_deactivate(s32 index)
 {
-    arr_80156D38_t *slot = &NAT_AT(arr_80156D38, index);
+    ResSlot *slot = &NAT_AT(arr_80156D38, index);
     heap_block_use_count_adjust(slot->p0C, 1);
     slot->active = 0;
 }

@@ -1,6 +1,6 @@
 callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
-0x80007270	rom	osRecvMesg	111	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
-0x800075E0	rom	osSendMesg	111	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
+0x80007270	rom	osRecvMesg	109	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
+0x800075E0	rom	osSendMesg	109	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
 0x800B4360	rom	?	12	convert	native signature when the function is converted	sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)	-
 0x80006A00	rom	osCreateMesgQueue	11	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateMesgQueue
 pp_copy	host	pp_copy	9	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
@@ -17,8 +17,6 @@ pp_copy	host	pp_copy	9	native	nat_copy(void *dst, const void *src, size_t n): me
 0x8008EA10	rom	crash_effect_spawn	2	convert	native signature when the function is converted	crash_effect_spawn: hand port crash/crash10_adapters.c	-
 0x800A2378	rom	pak_note_flush_locked	2	convert	native signature when the function is converted	pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)	-
 0x800BE9E8	rom	?	2	convert	native signature when the function is converted	text printf (render/render_adapters.c)	-
-osRecvMesg	host	osRecvMesg	2	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c (semantics of game/core/os_shim.c, plus blocking)	game/native/nat_platform.h:osRecvMesg
-osSendMesg	host	osSendMesg	2	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osSendMesg
 0x80001B44	rom	viewport_setup	1	convert	viewport_setup(Viewport *, ...)	host function of boot/boot_adapters.c: no registry entry, takes the viewport record	-
 0x80002660	rom	lzss_decompress	1	native	nat_lzss_decompress(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)	boot host function lzss_decompress: the game's LZSS in a buffer (game/native/nat_host.c; equal to the game's output on all 48 lzss resources)	game/native/nat_host.h:nat_lzss_decompress
 0x8000697C	rom	inflate_ram	1	native	nat_inflate_ram(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)	boot host function inflate_ram: RAM to RAM raw DEFLATE (ghost data, text); nl_save.c uses the same libz stream	game/native/nat_host.h:nat_inflate_ram
@@ -51,6 +49,8 @@ osSendMesg	host	osSendMesg	2	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	gam
 0x8039156C	rom	?	1	convert	native signature when the function is converted	battle overlay function (battle/src)	-
 __builtin_va_end	host	__builtin_va_end	1	scalar	va_end	compiler builtin	compiler:va_end
 __builtin_va_start	host	__builtin_va_start	1	scalar	va_start	compiler builtin	compiler:va_start
+osRecvMesg	host	osRecvMesg	1	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c (semantics of game/core/os_shim.c, plus blocking)	game/native/nat_platform.h:osRecvMesg
+osSendMesg	host	osSendMesg	1	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osSendMesg
 pp___write_exponent	host	pp___write_exponent	1	native	snprintf on char * (libc)	a static helper of the ROM printf formatter; the native build formats with the C library (nat_sprintf)	libc:snprintf
 pp_Hidden	host	pp_Hidden	0	keep	none: no ROM code in the end state	a static helper of the caller's own file (s32 Hidden(blt, hide)), not a registry shim: it converts with its file. Callers still reaching it (tools/native/callgraph.py): pp_AnimateDot (hud/AnimateDot.c, 2 sites); pp_AnimateTraffic (hud/AnimateTraffic.c, 5 sites); pp_blit_hide_callback (boot/blit_hide_callback.c, 1 site) (also defined in the caller's file: a same-file call, not an escape)	-
 pp_copy_block	host	pp_copy_block	0	native	nat_copy_block(void *dst, const void *src, size_t n)	as pp_copy (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_copy_block

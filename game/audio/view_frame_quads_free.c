@@ -18,18 +18,20 @@
 
 void pp_view_frame_quads_free(void);
 
-/* Releases the frame blit (arr_801145D4[5]) and the four polygon records of the view frame. */
+/* Releases the frame blit (unk_80114624) and the four polygon records of the view frame. */
 void pp_view_frame_quads_free(void)
 {
     s32 i;
-    if (arr_801145D4[5].unk_0 != 0) {
-        RemoveBlit(arr_801145D4[5].unk_0);
-        arr_801145D4[5].unk_0 = 0;
+    if (unk_80114624 != 0) {
+        RemoveBlit(unk_80114624);
+        unk_80114624 = 0;
     }
-    for (i = 0; i < MX_COUNT(arr_80114628); i++) {
-        if ((s32)NAT_AT(arr_80114628, i) != 0) {
-            poly_record_free(arr_80114628[i]);
-            arr_80114628[i] = 0;
+    for (i = 0; i < MX_COUNT(point_lists); i++) {
+        PointListSlot *slot = &NAT_AT(point_lists, i);
+
+        if (slot->list != NULL) {
+            poly_record_free(nat_map_n64(slot->list));
+            slot->list = NULL;
         }
     }
 }

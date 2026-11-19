@@ -671,6 +671,9 @@ global unk_80156994 0x80156994 s8
 # the count of scene nodes in use (one more than the highest used index), s32 at 0x80156990: a member of the 6056-byte unk_801551EC block
 # before the lane r1-B5 roots (skid_marks, effect_objs) split that block
 global scene_node_count 0x80156990 s32
+#   the frame blit handle of the view frame (view_frame_quads_free): the s32 at 0x80114624, which was element 5 of the 16-byte records at 0x801145D4
+#   before the point list slots (0x80114628) took the neighbouring bytes
+global unk_80114624 0x80114624 s32
 # ---- lane r1-B5: bytes of the car record that the access tables left to placeholder blocks over the same bytes (the record has no member
 # there, so a Car * cannot reach them). `field TYPE OFFSET KIND NAME`: one more member of an existing record type (gen_native.py load_spec_fields).
 #   second front wheel-height word, read by view1_suscomp_offset (camera/view1_suscomp_offset.c)
@@ -728,6 +731,8 @@ struct CarSpec 180
   enginvmi         0xA0 f32
   unk_A4           0xA4 f32
   clutchmaxt       0xA8 f32
+  unk_AC           0xAC f32
+  unk_B0           0xB0 f32
 root car_specs 0x801108D0 CarSpec 6
 #   a tire description: six floats copied into the car's tire record (tire_desc_copy)
 struct TireDesc 24
@@ -737,6 +742,7 @@ struct CarTuning 44
   unk_8        0x8 f32
   unk_C        0xC f32
   clutch_gain 0x10 f32
+  unk_14      0x14 f32
   scale       0x20 f32
 root car_tunes 0x801116D0 CarTuning 3
 ptrfield Car 0 CarSpec
@@ -1006,8 +1012,12 @@ extend text
   char_to_glyph 248 s16[256]
 # ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
 # larger block overlaps it (element 0 and elements 1..3 were members of different globals).
-#   current buttons of the four pads (a word each)
-array pad_cur 0x8013FED0 u32 4
+#   current buttons of the four pads (a word each). Pads 2 and 3 share their words with slot -1 of the car model slot table (car_model_slot_init
+#   writes the slot's active / marker / value / data at 0x8013FED8..0x8013FEDF: the one-home rule gives the bytes to car_model_slots, as the
+#   struct root with more members), so pad_cur holds pads 0 and 1 and pad_homes.h reads pads 2 and 3 from the slot.
+struct PadWord 4
+  buttons 0 u32
+root pad_cur 0x8013FED0 PadWord 4 fixed
 #   the scan's controller word of each pad (the generated root p1_cur had pad 0 only; blocks over the other pads' words kept them)
 array p1_cur_words 0x80156978 u32 4 fixed
 #   stick of each pad: X and Y floats, 8 bytes a pad
@@ -1067,6 +1077,8 @@ global viewport_ptr 0x801406B8 ptr
 ptrglobal viewport_ptr ViewRecord
 
 # ---- U2-types-model, part 2: the pointee of the global pointer words typed from the trace.
+# (integration: data_lookup.macro_result / curve_result, snd_buffers.listener / voice_manager and text.bank / text.glyphs are not typed here: the
+#  converted code of lanes B1 / B4 / B7 holds them as N64 address words)
 # Each line is a ptrfield (a member of a state struct that types.h declared u32) or a ptrglobal (a global pointer word, a root of kind ptr). The
 # pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
 ptrfield hw_t 712 heap_8010FC80_7744   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases in heap_8010FC80_7744 (trace)
@@ -1074,17 +1086,11 @@ ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the obser
 ptrglobal unk_80038350 heap_8010FC80_6144   # 0x80038350: 1122/1122 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal head_038358 heap_8010FC80_6144   # 0x80038358: 932/932 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal unk_8003835C heap_8010FC80_6144   # 0x8003835C: 320/320 of the observed bases in heap_8010FC80_6144 (trace)
-ptrfield data_lookup_t 0 data_registry_t   # data_lookup.macro_result 0x80042640: 8485/8485 of the observed bases in data_registry (trace)
-ptrfield data_lookup_t 56 data_registry_t   # data_lookup.curve_result 0x80042678: 589/589 of the observed bases in data_registry (trace)
-ptrfield snd_buffers_t 0 heap_800C84FC_320   # snd_buffers.listener 0x8011025C: 220/220 of the observed bases in heap_800C84FC_320 (trace)
-ptrfield snd_buffers_t 4 heap_800C84FC_2816   # snd_buffers.voice_manager 0x80110260: 704/704 of the observed bases in heap_800C84FC_2816 (trace)
 ptrglobal unk_80114638 heap_80097798_285280   # 0x80114638: 1206856/1206856 of the observed bases in heap_80097798_285280 (trace)
 ptrfield ghost_8012E6F8_t 0 heap_800CDEEC_160   # ghost_8012E6F8.slot_table 0x8012E6F8: 352/352 of the observed bases in heap_800CDEEC_160 (trace)
 ptrglobal venue_scene_records heap_80097798_1194272   # 0x801392D0: 1738/1738 of the observed bases in heap_80097798_1194272 (trace)
 ptrfield snd_voices_t 0 heap_800A4CB8_384   # snd_voices.table 0x80144C48: 1259323/1259323 of the observed bases in heap_800A4CB8_384 (trace)
 ptrfield level_t 80 heap_80097798_17056   # level.placement_keys 0x801497C0: 242606/281381 of the observed bases in heap_80097798_17056 (trace)
-ptrfield text_t 112 heap_80097798_1088   # text.bank 0x801497F0: 39981435/61077271 of the observed bases in heap_80097798_1088 (trace)
-ptrfield text_t 128 heap_80097798_17952   # text.glyphs 0x80149800: 1150920/1155684 of the observed bases in heap_80097798_17952 (trace)
 # 0x801407F4 (stunt_rules.route_pts): the pointee has no native struct (heap_80097798_4896: the sessions' accesses through the word name no
 # member); the block is the route point list, 4896 bytes, typed as that block of bytes
 struct RoutePtsBlock 4896
@@ -1205,10 +1211,7 @@ root models 0x8012E700 ModelRec 696
 # 2D UI display list (game/frontend/ui_*.c, game/render/draw_tex_rect.c): two 19200-byte command buffers at 0x80124FE8 (index
 # arr_8012E690[4].x), 8 bytes per command; the write cursor gfx2p (0x80149438) points into them. Names: the command words are w0 / w1
 # (the .words/.w0/.w1 hints of the ported code).
-struct Gfx 8
-  w0 0 u32
-  w1 4 u32
-root dl_buffers 0x80124FE8 Gfx 4800
+root dl_buffers 0x80124FE8 GfxCmd 4800
 # The 2D state words next to the cursor. The state map names the bytes of other tables there (routes[4].numPoints, team_table[4], ...:
 # the access trace merged unrelated accesses); the ported code uses them as: draw flags (bit 0x10 / 0x20 / 0x8000 ...), the clip
 # rectangle (0 .. width - 1, 0 .. height - 1: ui_dl_begin), the primitive depth, and the image whose palette was loaded last.

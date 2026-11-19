@@ -12,9 +12,9 @@
 #define GFX2D_BUFFER_CMDS 2400                  /* 19200 bytes / 8 */
 #define GFX2D_BUFFERS 2
 
-static inline Gfx *gfx2d_cursor(void)
+static inline GfxCmd *gfx2d_cursor(void)
 {
-    Gfx *g = (Gfx *)gfx2p;
+    GfxCmd *g = (GfxCmd *)gfx2p;
     if (g < dl_buffers || g >= dl_buffers + GFX2D_BUFFERS * GFX2D_BUFFER_CMDS)
         pp_fault("2D display list cursor outside the command buffers", 0);
     return g;
@@ -23,14 +23,14 @@ static inline Gfx *gfx2d_cursor(void)
 /* append one command */
 static inline void gfx2d_emit(u32 w0, u32 w1)
 {
-    Gfx *g = gfx2d_cursor();
+    GfxCmd *g = gfx2d_cursor();
     g->w0 = w0;
     g->w1 = w1;
     gfx2p = g + 1;
 }
 
 /* the start of command buffer `index` */
-static inline Gfx *gfx2d_buffer(s32 index)
+static inline GfxCmd *gfx2d_buffer(s32 index)
 {
     if (index < 0 || index >= GFX2D_BUFFERS)
         pp_fault("2D display list buffer index", (u32)index);

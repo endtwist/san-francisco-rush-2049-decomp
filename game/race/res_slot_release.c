@@ -22,7 +22,7 @@ void res_slot_release(s32 i);
 
 void res_slot_release(s32 i)
 {
-    arr_80156D38_t *slot;
+    ResSlot *slot;
 
     NAT_IDX(i, 64);
     slot = &arr_80156D38[i];
