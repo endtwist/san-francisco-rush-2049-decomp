@@ -2907,25 +2907,32 @@
   "src_sha": "a4f9b42c73dd044f34ca38532d48c0f1baaf4521ca8b1712c9d0504b83a47a1f"
  },
  "explosion_ring_update": {
-  "code_lines": 59,
+  "cases": 780,
+  "cases_left_out": 1,
+  "code_lines": 45,
   "equivalent": 0,
-  "executed_lines": 59,
-  "killed": 7,
+  "executed_lines": 35,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 61: killed",
-   "' + ' -> ' - ' line 35: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 62: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 44: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 47: SURVIVED"
+   "' >= ' -> ' > ' line 69: SURVIVED",
+   "' <= ' -> ' < ' line 51: SURVIVED",
+   "' + ' -> ' - ' line 72: killed",
+   "' - ' -> ' + ' line 70: killed",
+   "' + ' -> ' - ' line 54: killed",
+   "' - ' -> ' + ' line 50: killed",
+   "' >= ' -> ' > ' line 58: killed",
+   "' != ' -> ' == ' line 59: killed",
+   "' + ' -> ' - ' line 56: killed",
+   "' + ' -> ' - ' line 55: killed",
+   "' >= ' -> ' > ' line 66: killed",
+   "' + 1)' -> ' + 5)' line 72: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 270,
-  "sites_total": 270,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 13,
   "src": "game/objects/explosion_ring_update.c",
-  "src_sha": "19b4a58560ac9d1ea8699c5ec6d5139efcc83ac8af022a0f1c26e95e681c8ffa"
+  "src_sha": "f1667f254bf5b52680258442087ae3f38bf3cbe75ed381ad0f308775eb3d553b",
+  "via": "native-diffcheck"
  },
  "fPathInterp": {
   "cases": 511,

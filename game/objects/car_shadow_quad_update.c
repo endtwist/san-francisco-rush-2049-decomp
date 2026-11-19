@@ -1,144 +1,133 @@
 /*
  * car_shadow_quad_update — per-frame update of the car's ground quad.
  *
- * Visual record callback (v = record, op = 0 frees it: the polygon record at
- * 0x8015B268 + 88 * objnum is released). Otherwise the quad is hidden (flag
- * 0x8000 set) when the wheel air distances (+1900 of the 2056-byte car state)
- * differ by more than 20, when the car's disabled byte (+863) is set, or in
- * related states. If it is shown, the four corners start at the car's tyre
- * positions lowered by the air distance (clamped at 0) plus a margin up to 2,
- * are stretched by a per-body-type scale table (0x8011F914, 16 bytes per body
- * type, type 13 when car flag 16 is set), and are passed to poly_record_set.
- * The alpha at 0x8011AD8F is 255 minus the mean air distance times 8 (clamped
- * to 20..255), at most 192. The car's player bit in the record flags is
- * cleared or set according to the car state bytes at +860 and +861.
+ * Visual record callback (v = the car's slot record, op = 0 frees it: the polygon record of its handle is released). Otherwise the quad
+ * is hidden (flag 0x8000 set) when the wheel air distances differ by more than 20, when the car's hidden byte is set, or in related
+ * states. If it is shown, the four corners start at the car's tire positions lowered by the air distance (clamped at 0) plus a margin up
+ * to 2, are stretched by a per-body-type scale table (arr_8011F914, 16 bytes per body type, type 13 when car flag 16 is set), and are
+ * passed to poly_record_set. The shadow alpha is 255 minus the mean air distance times 8 (clamped to 20..255), at most 192. The car's
+ * player bit in the record flags is cleared or set according to the car state bytes slot_35C and render_state.
+ *
+ * Native: the record is the CarSlot of the car (its handle is the polygon record, its index the car), the car and its model are
+ * game_car[] and cars[]; the corners are a local array. poly_record_set still takes N64 addresses (the polygon record, the corner
+ * array of the original's frame, the colour word): the corners are written to the cells of that frame for the call (nt_frame_base).
  *
  * ROM: 0x8008D120 (1424 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b5.h"
+#include "render/car_native.h"
 #include "rom_calls.h"
 
-void pp_car_shadow_quad_update(u32 v, s16 op);
+#undef car_shadow_quad_update /* rom_calls.h: the registry call macro of this function */
 
-/* car_shadow_quad_update @ 0x8008D120 */
-void pp_car_shadow_quad_update(u32 v, s16 op)
+#define CAR_SHADOW_COLOUR 0x8011AD8Cu      /* the colour word of the shadow polygon: RGB constant, alpha in the last byte (car_shadow_alpha) */
+
+void car_shadow_quad_update(CarSlot *v, s16 op);
+
+void car_shadow_quad_update(CarSlot *v, s16 op)
 {
-    PP_FRAME(_fp, 112);
-    {
-        f32 d1;
-        f32 d2;
-        f32 d3;
-        f32 d4;
-        s32 pad1;
-        u32 poly;
-        s16 i;
-        s16 whl;
-        s32 xlu;
-        u32 car = 0x80152818u + (u32)pp_ld_s16(v + 8 /*Visual.slot*/) * 952u;
-        u32 m = 0x8014A250u + (u32)pp_ld_s16(v + 8 /*Visual.slot*/) * 2056u;
-        f32 wscale;
-        f32 fscale;
-        f32 bscale;
-        f32 len;
-        f32 offset;
-        s32 body;
-        u32 scale;
-        if (op == 0)
-            {
-                if (pp_ld_s16(v + 6 /*Visual.objnum*/) >= 0)
-                    {
-                        poly_record_free(0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u);
-                    }
-                pp_st_u32(v + 20 /*Visual.func*/, 0);
-                pp_st_s16(v + 6 /*Visual.objnum*/, -1);
-                return;
-            }
-        d1 = pp_ld_f32(m + 1900 /*.airdist*/ + 3 * 4u) - pp_ld_f32(m + 1900 /*.airdist*/ + 1 * 4u);
-        offset = pp_ld_f32(m + 1900 /*.airdist*/ + 2 * 4u) - pp_ld_f32(m + 1900 /*.airdist*/ + 0 * 4u);
-        fscale = pp_ld_f32(m + 1900 /*.airdist*/ + 1 * 4u) - pp_ld_f32(m + 1900 /*.airdist*/ + 0 * 4u);
-        bscale = pp_ld_f32(m + 1900 /*.airdist*/ + 3 * 4u) - pp_ld_f32(m + 1900 /*.airdist*/ + 2 * 4u);
-        if (fabsf(d1) > (f32)20 || fabsf(offset) > (f32)20 || fabsf(fscale) > (f32)20 || fabsf(bscale) > (f32)20 || pp_ld_s8(car + 863 /*.unk35F*/) != 0 || pp_ld_s16(m + 1732 /*.moving_state*/) > -1 || (pp_ld_u32(car + 232 /*.flags*/) & 8) || pp_ld_s8(0x80140418u) != 0 || pp_ld_s8(m + 2015 /*.hide_car*/))
-            {
-                poly = 0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u;
-                pp_st_u16(poly + 2 /*.flags*/, (u16)(pp_ld_u16(poly + 2 /*.flags*/) | 32768));
-                return;
-            }
-        for (d1 = (f32)(i = 0); i < 4; i++)
-            {
-                d1 = d1 + pp_st_f32(_fp + 96 + (u32)i * 4u, pp_ld_f32(m + 1900 /*.airdist*/ + (u32)i * 4u));
-                if (pp_ld_f32(_fp + 96 + (u32)i * 4u) < 0.0f)
-                    {
-                        pp_st_f32(_fp + 96 + (u32)i * 4u, 0.0f);
-                    }
-            }
-        d1 = d1 * 0.25f;
-        for (i = 0; i < 4; i++)
-            {
-                whl = (s16)(i < 2 ? (s32)i : 5 - i);
-                offset = pp_ld_f32(_fp + 96 + (u32)whl * 4u) > 1.0e1f ? 2.0f : pp_ld_f32(_fp + 96 + (u32)whl * 4u) * 0.1f + 1.0f;
-                pp_st_f32(_fp + 48 + (u32)i * 12u + 0 * 4u, pp_ld_f32(car + 116 /*.dr_tirepos*/ + (u32)whl * 12u + 0 * 4u));
-                pp_st_f32(_fp + 48 + (u32)i * 12u + 1 * 4u, (pp_ld_f32(car + 116 /*.dr_tirepos*/ + (u32)whl * 12u + 1 * 4u) - pp_ld_f32(_fp + 96 + (u32)whl * 4u)) + offset);
-                pp_st_f32(_fp + 48 + (u32)i * 12u + 2 * 4u, pp_ld_f32(car + 116 /*.dr_tirepos*/ + (u32)whl * 12u + 2 * 4u));
-            }
-        if (pp_ld_u32(car + 232 /*.flags*/) & 16)
-            {
-                body = 13;
-            }
-        else
-            {
-                body = pp_ld_u8(m + 8 /*.body_type*/);
-            }
-        scale = 0x8011F914u + (u32)body * 16u;
-        fscale = pp_ld_f32(scale + 0 * 4u);
-        bscale = pp_ld_f32(scale + 1 * 4u);
-        for (i = 0; i < 3; i++)
-            {
-                len = pp_ld_f32(_fp + 48 + 0 * 12u + (u32)i * 4u) - pp_ld_f32(_fp + 48 + 1 * 12u + (u32)i * 4u);
-                pp_st_f32(_fp + 48 + 0 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 0 * 12u + (u32)i * 4u) + len * fscale);
-                pp_st_f32(_fp + 48 + 1 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 1 * 12u + (u32)i * 4u) - len * fscale);
-                len = pp_ld_f32(_fp + 48 + 3 * 12u + (u32)i * 4u) - pp_ld_f32(_fp + 48 + 2 * 12u + (u32)i * 4u);
-                pp_st_f32(_fp + 48 + 3 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 3 * 12u + (u32)i * 4u) + len * bscale);
-                pp_st_f32(_fp + 48 + 2 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 2 * 12u + (u32)i * 4u) - len * bscale);
-            }
-        fscale = pp_ld_f32(scale + 2 * 4u);
-        bscale = pp_ld_f32(scale + 3 * 4u);
-        for (i = 0; i < 3; i++)
-            {
-                len = pp_ld_f32(_fp + 48 + 0 * 12u + (u32)i * 4u) - pp_ld_f32(_fp + 48 + 3 * 12u + (u32)i * 4u);
-                pp_st_f32(_fp + 48 + 0 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 0 * 12u + (u32)i * 4u) + len * fscale);
-                pp_st_f32(_fp + 48 + 3 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 3 * 12u + (u32)i * 4u) - len * bscale);
-                len = pp_ld_f32(_fp + 48 + 1 * 12u + (u32)i * 4u) - pp_ld_f32(_fp + 48 + 2 * 12u + (u32)i * 4u);
-                pp_st_f32(_fp + 48 + 1 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 1 * 12u + (u32)i * 4u) + len * fscale);
-                pp_st_f32(_fp + 48 + 2 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 2 * 12u + (u32)i * 4u) - len * bscale);
-            }
-        ({ u32 _t10 = 0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u + 2 /*.flags*/; pp_st_u16(_t10, (u16)(pp_ld_u16(_t10) & 32767)); });
-        ST(car_shadow_alpha, pp_f2i_u8(255.0f - (d1 * 8.0f < 2.0e1f ? 2.0e1f : (d1 * 8.0f > 255.0f ? 255.0f : d1 * 8.0f))));
-        if (LD(car_shadow_alpha) > 192)
-            {
-                ST(car_shadow_alpha, 192);
-            }
-        i = pp_ld_s8(car + 860 /*.unk35C*/);
-        if (i >= 0 && (pp_ld_s8(car + 861 /*.unk35D*/) == 0 || pp_ld_s8(car + 861 /*.unk35D*/) == 1))
-            {
-                poly = 0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u;
-                i = (s16)~(1 << i);
-                pp_st_u16(poly + 2 /*.flags*/, (u16)(i & pp_ld_u16(poly + 2 /*.flags*/)));
-            }
-        else
-            {
-                ({ u32 _t11 = 0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u + 2 /*.flags*/; pp_st_u16(_t11, (u16)(pp_ld_u16(_t11) | 15)); });
-            }
-        if (scale == 0)
-            ;
-        poly_record_set(0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u, 4, _fp + 48, 0, 0x8011AD8Cu, 0, 0);
+    u32 fp = nt_frame_base(112);        /* where the original kept its locals: the corners at +48 */
+    f32 wd[4];                          /* the wheel air distances, clamped at 0 */
+    f32 quad[4][3];
+    f32 d1;
+    f32 offset;
+    f32 fscale;
+    f32 bscale;
+    f32 len;
+    s16 i;
+    s16 whl;
+    s32 body;
+    s32 car;
+    Car *m;
+    CarData *gc;
+    PolyRecord *poly;
+    const arr_8011F914_t *scale;
+
+    if (op == 0) {
+        if (v->handle >= 0)
+            poly_record_free(nat_map_n64(&poly_records[nat_idx(v->handle, 200)]));
+        v->cb = 0;
+        v->handle = -1;
+        return;
     }
+    car = (s32)nat_idx(v->index, 6);
+    gc = &game_car[car];
+    m = &cars[car];
+    poly = &poly_records[nat_idx(v->handle, 200)];
+    d1 = m->airdist_76C[3] - m->airdist_76C[1];
+    offset = m->airdist_76C[2] - m->airdist_76C[0];
+    fscale = m->airdist_76C[1] - m->airdist_76C[0];
+    bscale = m->airdist_76C[3] - m->airdist_76C[2];
+    if (fabsf(d1) > (f32)20 || fabsf(offset) > (f32)20 || fabsf(fscale) > (f32)20 || fabsf(bscale) > (f32)20 || gc->hidden != 0
+        || m->respawn > -1 || (gc->flags_E8 & 8) || unk_801403DC.unk_3C != 0 || m->hide_car_7DF_) {
+        poly->flags = (u16)(poly->flags | 32768);
+        return;
+    }
+    for (d1 = (f32)(i = 0); i < 4; i++) {
+        wd[i] = m->airdist_76C[i];
+        d1 = d1 + wd[i];
+        if (wd[i] < 0.0f)
+            wd[i] = 0.0f;
+    }
+    d1 = d1 * 0.25f;
+    for (i = 0; i < 4; i++) {
+        f32 *tp[3];
+
+        whl = (s16)(i < 2 ? (s32)i : 5 - i);
+        car_tirepos(gc, whl, tp);
+        offset = wd[whl] > 1.0e1f ? 2.0f : wd[whl] * 0.1f + 1.0f;
+        quad[i][0] = *tp[0];
+        quad[i][1] = (*tp[1] - wd[whl]) + offset;
+        quad[i][2] = *tp[2];
+    }
+    if (gc->flags_E8 & 16)
+        body = 13;
+    else
+        body = m->car_type;
+    scale = &arr_8011F914[nat_idx(body, 28)];
+    fscale = scale->unk_0;
+    bscale = scale->unk_4;
+    for (i = 0; i < 3; i++) {
+        len = quad[0][i] - quad[1][i];
+        quad[0][i] = quad[0][i] + len * fscale;
+        quad[1][i] = quad[1][i] - len * fscale;
+        len = quad[3][i] - quad[2][i];
+        quad[3][i] = quad[3][i] + len * bscale;
+        quad[2][i] = quad[2][i] - len * bscale;
+    }
+    fscale = scale->unk_8;
+    bscale = scale->unk_C;
+    for (i = 0; i < 3; i++) {
+        len = quad[0][i] - quad[3][i];
+        quad[0][i] = quad[0][i] + len * fscale;
+        quad[3][i] = quad[3][i] - len * bscale;
+        len = quad[1][i] - quad[2][i];
+        quad[1][i] = quad[1][i] + len * fscale;
+        quad[2][i] = quad[2][i] - len * bscale;
+    }
+    poly->flags = (u16)(poly->flags & 32767);
+    car_shadow_alpha = pp_f2i_u8(255.0f - (d1 * 8.0f < 2.0e1f ? 2.0e1f : (d1 * 8.0f > 255.0f ? 255.0f : d1 * 8.0f)));
+    if (car_shadow_alpha > 192)
+        car_shadow_alpha = 192;
+    i = gc->slot_35C;
+    if (i >= 0 && (gc->render_state == 0 || gc->render_state == 1)) {
+        i = (s16)~(1 << i);
+        poly->flags = (u16)(i & poly->flags);
+    } else {
+        poly->flags = (u16)(poly->flags | 15);
+    }
+    nat_st_f32v(fp + 48, &quad[0][0], 12);
+    poly_record_set(nat_map_n64(poly), 4, fp + 48, 0, CAR_SHADOW_COLOUR, 0, 0);
 }
 
 PPRet pp_thunk_car_shadow_quad_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_shadow_quad_update(a[0].v.i, (s16)a[1].v.i);
+    car_shadow_quad_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_shadow_quad_update = { "car_shadow_quad_update", 0x8008D120u, "ii", 'v', 32, pp_thunk_car_shadow_quad_update, 'g' };

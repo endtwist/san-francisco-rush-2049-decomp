@@ -153,4 +153,21 @@ static inline s32 *car_particle_handle(CarParticlePool *pool, s32 piece)
     return all[nat_idx(piece, 5)];
 }
 
+/* The four tire positions of a game car record (CarData dr_tirepos, 12 bytes apart from +116): the model holds them as members of their own,
+ * so this gives the three floats of tire `j` as pointers. */
+static inline void car_tirepos(CarData *c, s32 j, f32 *out[3])
+{
+    f32 *const all[4][3] = {
+        { &c->dr_tirepos_0_dr_tirepos[0], &c->dr_tirepos_0_dr_tirepos[1], &c->dr_tirepos_0_dr_tirepos[2] },
+        { &c->dr_tirepos_1_x, &c->dr_tirepos_1_y, &c->dr_tirepos_1_z },
+        { &c->dr_tirepos_2_x_8C, &c->dr_tirepos_2_y_90, &c->dr_tirepos_2_z_94 },
+        { &c->dr_tirepos_3_x, &c->dr_tirepos_3_y, &c->dr_tirepos_3_z },
+    };
+    s32 k = (s32)nat_idx(j, 4);
+
+    out[0] = all[k][0];
+    out[1] = all[k][1];
+    out[2] = all[k][2];
+}
+
 #endif
