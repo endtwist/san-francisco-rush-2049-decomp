@@ -94,7 +94,7 @@ prompt_box_title_draw	frontend/prompt_box_title_draw.c	0x800DC88C	todo	0	S435	1	
 prompt_box_title_three_options_draw	frontend/prompt_box_title_three_options_draw.c	0x800DC99C	todo	0	S436	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
 prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	0x800DCDF4	todo	0	S438	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
 prompt_box_toggle_enable	frontend/prompt_box_toggle_enable.c	0x800DCD58	todo	0	S437	1	no	escape: address 0 passed to menu_input_sound_leftright, which is not convertible
-results_menu_row_blit_update	frontend/results_menu_row_blit_update.c	0x800FF724	todo	0	S516	1	no	escape: address 0 passed to ROM-only function 0x800A6244 (disposition convert)
+results_menu_row_blit_update	frontend/results_menu_row_blit_update.c	0x800FF724	todo	0	S516	1	yes	
 results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S518	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
 text_byte_len	frontend/text_byte_len.c	0x800B66B0	todo	0	S285	1	no	opaque: non-linear address expression at frontend/text_byte_len.c:26:29
 text_char_count	frontend/text_char_count.c	0x800BE744	todo	0	S317	1	no	opaque: non-linear address expression at frontend/text_char_count.c:28:24
@@ -555,7 +555,7 @@ view_records_reset_all	objects/view_records_reset_all.c	0x800B82C8	todo	6	S295	1
 race_prepare_step	render/race_prepare_step.c	0x800FB2C8	todo	6	S502	1	no	opaque: non-linear address expression at render/race_prepare_step.c:47:5; escape: address 0 passed to ROM-only function 0x8038CA24 (disposition convert)
 audio_options_setup	ai/audio_options_setup.c	0x800D71D0	todo	7	S424	1	yes	
 game_late_init	boot/game_late_init.c	0x800EEA7C	todo	7	S465	1	no	escape: address 0 passed to ROM-only function 0x80001B44 (disposition convert)
-options_hud_list_draw	frontend/options_hud_list_draw.c	0x8010A8D0	todo	7	S541	1	no	escape: address 0x80116CFC passed to ROM-only function 0x800A6244 (disposition convert)
+options_hud_list_draw	frontend/options_hud_list_draw.c	0x8010A8D0	todo	7	S541	1	no	escape: address 0 passed to text_width, which is not convertible
 options_menu_setup	frontend/options_menu_setup.c	0x800DABDC	todo	7	S429	1	yes	
 video_options_screen_setup	objects/video_options_screen_setup.c	0x800B8820	todo	7	S298	1	yes	
 audio_options_input	audio/audio_options_input.c	0x800D7634	todo	8	S425	1	no	escape: address 0 passed to sync_entry_register, which is not convertible
@@ -856,6 +856,7 @@ voices_stop_all	audio/voices_stop_all.c	0x800958B8	native				done
 callback_return_true	boot/callback_return_true.c	0x80100D24	memfree				n/a	
 frame_callback_add	boot/frame_callback_add.c	0x800B7438	native				done	
 frame_callbacks_init	boot/frame_callbacks_init.c	0x800B73E4	native				done	
+title_pos_calc	boot/title_pos_calc.c	0x800A6244	native				done	
 billboard_yaw_mtx	camera/billboard_yaw_mtx.c	0x8009E9D8	native				done	
 camera_list_clear	camera/camera_list_clear.c	0x800BB7F4	native				done	
 camera_race_setup	camera/camera_race_setup.c	0x800F8D9C	native				done	
@@ -1095,6 +1096,7 @@ race_car_tracked	race/race_car_tracked.c	0x800CF604	native				done
 race_clock_preset	race/race_clock_preset.c	0x800E762C	native				done	
 race_go_start	race/race_go_start.c	0x800D60AC	native				done	
 race_lap_state_reset	race/race_lap_state_reset.c	0x800F7EB0	native				done	
+race_road_next	race/race_road_next.c	0x800B9F60	native				done	
 res_slot_release	race/res_slot_release.c	0x80096130	native				done	
 trk_edge_near	race/trk_edge_near.c	0x800AD4C8	native				done	
 car_light_tex_select	render/car_light_tex_select.c	0x8008BEA4	native				done	

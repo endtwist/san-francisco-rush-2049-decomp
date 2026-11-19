@@ -139,6 +139,21 @@ extern int32_t nat_vi_clock;                    /* osViClock (default NTSC 48681
 extern uint32_t nat_ai_dacrate, nat_ai_bitrate; /* the AI_DACRATE / AI_BITRATE registers */
 int32_t osAiSetFrequency(uint32_t frequency);
 
+/* ---- audio task hand-off (audio_task_submit 0x8010FBE0, hw_task_submit 0x80011910)
+ * The RSP microcode task does not exist natively: a frame's command list is handed to the host mixer as an AudioTask, a pointer to
+ * the first of `blocks` AudioBlocks (NAT_AUDIO_BLOCK_BYTES each) and their number. nat_audio_task_submit calls the sink once per
+ * non-empty task (a zero count posts nothing, as hw_task_submit does) and keeps the last NAT_AUDIO_LOG tasks in a log. */
+#define NAT_AUDIO_BLOCK_BYTES 2576
+#define NAT_AUDIO_LOG 64
+typedef struct AudioBlock AudioBlock;
+typedef struct AudioTask { const AudioBlock *commands; uint32_t blocks; } AudioTask;
+typedef void (*NatAudioSink)(const AudioTask *task, void *ud);
+void nat_audio_set_sink(NatAudioSink fn, void *ud);
+int32_t nat_audio_task_submit(const AudioTask *task);   /* 1 if the task was posted to the mixer, 0 if it was empty */
+int nat_audio_task_log(AudioTask *out, int max);        /* tasks posted since the last clear, oldest first */
+unsigned nat_audio_task_total(void);                    /* tasks posted since the last clear (the log keeps NAT_AUDIO_LOG of them) */
+void nat_audio_task_clear(void);
+
 /* ---- cache operations vanish */
 #ifndef GAMECORE_CORE_H                 /* core.h declares them extern (os_shim.c): a TU that has both takes those */
 static inline void osInvalDCache(void *p, int32_t n) { (void)p; (void)n; }

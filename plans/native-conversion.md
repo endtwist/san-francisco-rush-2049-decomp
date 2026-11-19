@@ -787,3 +787,26 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 **Left as the lanes reported it** (nothing of it was impossible for the integrator to leave: it is work of later rounds): the unconverted units of B5 (5), B6 (14), B4's
 below-bar evidence (12 functions with a V3 kill rate under 80%), U3 (23 callees and 14 units), U4 (84 units), U5 (70 units), U6 (109 units); `dispatch_model_rows.tsv`
 (U4) is not added to the spec.
+
+## Round 2, U1-platform-handports (platform layer and ROM-only hand ports)
+
+Branch `native/r2-U1-platform-handports` from `native/loop-r2plan` (parent `native/loop-r1`). Recorded on a reference tree (the merge base `c6757b7a` with this branch's
+`PP_CALLREC` files `pp_registry.c`, `pp_rt.h`, `core.c`, `Makefile`): 46 of the 57 functions of the assignment have recorded calls in the 22 sessions (65.0 MB, not kept).
+
+- Converted with diffcheck, perturbation 24 and mutation V3:
+  - `title_pos_calc` (0x800A6244, `game/boot/title_pos_calc.c`, native signature `title_pos_calc(s32, const f32 *, const f32 *, f32 *, s16 *)`): 443 cases PASS (42
+    recorded, 30 targeted seeds `targeted/u1_title_pos_calc.py` run by the reference, the rest perturbed; 178 perturbed variants whose screen index leaves 0..3 are out of the
+    native table and are skipped by hash). Mutation 14 of 17 killed (82%); the 3 survivors are `<` to `<=` at a value whose result is the same either way (x or y exactly
+    -32768.0, 32767.0 or depth exactly 2.5).
+  - `race_road_next` (0x800B9F60, `game/race/race_road_next.c`, `race_road_next(s32, s32, s32 *, s32 *)`): 537 cases PASS (25 recorded, 24 perturbed variants each); mutation 8 of 9
+    (89%). `RoadBranch` gained the members `next`, `next_pos`, `prev`, `prev_pos` (heap_types.spec) and `arr_8017A510.invy` is an f32.
+  - `callee_interfaces.tsv`: 21 rows at disposition `convert` (were 23); `schedule.tsv`: both functions are `native`.
+- Harness: `dc-inline: ADDR,...` in a converted file's header (`dc.py`, `harness/dc_main.c --inline`) names callees the native code calls directly (a converted function of another
+  file, here `mat3_mul_vec3`). The replay leaves their recorded calls out of the expected call log; the reference of `--perturb` links and runs them for real, so the variant
+  follows the changed inputs.
+- Platform layer: `platform_test` 695,536 checks, 0 failed (was 695,520). New: the audio task hand-off (`AudioTask {const AudioBlock *commands; u32 blocks}`,
+  `nat_audio_task_submit`, sink and log; the interface `audio_task_submit` and `hw_task_submit` take, 9 checks), and osStopThread of the running thread, osDestroyThread of a
+  runnable and of a parked thread (7 checks). osCreateThread / osStartThread / osStopThread (hand-off order), osMotorInit / __osMotorAccess, osContInit and the Controller Pak
+  file system (osPfsInitPak, osPfsFileState, osPfsFreeBlocks, osPfsDeleteFile, osPfsReadWriteFile, osPfsAllocateFile, osPfsRepairId on a host image) have no stub body; the
+  tests cover them (threads: scripted order twice, 2 x 2000 strictly alternating hand-offs; rumble: 8 calls in order at the sink; pak: round trips and random operations against
+  an independent model). `core_tests.sh`: ser_test 4 random images 0 bad bytes, tree_test, heap_test 6 seeds, res_test 183 resources, codec_check 134 / 48, sample_test all ok.

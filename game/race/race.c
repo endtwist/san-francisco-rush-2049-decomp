@@ -22,7 +22,6 @@
  * ROM: 0x800D24C8 (1120 bytes)  race_passed_checkpoint
  * ROM: 0x800F8EC8 (1024 bytes)  race_check_checkpoints
  * ROM: 0x800ECC18 (2644 bytes)  race_distance_update
- * ROM: 0x800B9F60 (172 bytes)  race_road_next
  * ROM: 0x800BA00C (676 bytes)  race_road_length
  * ROM: 0x80098A54 (136 bytes)  race_vec_normalize
  * ROM: none (C helper)  race_vec_mag
@@ -471,26 +470,7 @@ static u32 road_node(s32 i)  { return gc_r32(RACE_ROAD + 4) + (u32)i * 6u; }
 static u32 road_branch(s32 b) { return gc_r32(RACE_ROAD + 0xC) + (u32)b * 16u; }
 static s16 cp_node(s32 c)    { return gc_rs16(race_cp(c) + CP_NODE); }
 
-/* ---- 0x800B9F60: next node along the main road or a branch --------------- */
-void race_road_next(s32 branch, s32 idx, s32* out_branch, s32* out_idx)
-{
-    if (branch < 0) {
-        if (idx + 1 == gc_r16(RACE_ROAD))
-            *out_idx = cp_node(gc_rs16(RACE_CP_HDR + CPH_LOOP));
-        else
-            *out_idx = idx + 1;
-        if (out_branch) *out_branch = -1;
-    } else {
-        u32 br = road_branch(branch);
-        if (idx + 1 == gc_r16(br + 0xA)) {
-            *out_idx = gc_r16(br + 6);
-            *out_branch = gc_rs8(br + 4);
-        } else {
-            *out_idx = idx + 1;
-            *out_branch = branch;
-        }
-    }
-}
+/* 0x800B9F60 race_road_next: native, in race_road_next.c */
 
 /* horizontal length of one road step a -> b (dy forced to 0 in the ROM) */
 static f32 road_step(s32 a, s32 b)

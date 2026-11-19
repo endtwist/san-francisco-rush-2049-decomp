@@ -69,18 +69,6 @@ static PPRet hand_race_lap_time_record(const PPArg *a) { RET0; HOOKS(); race_lap
 static PPRet hand_race_split_time(const PPArg *a) { RET0; HOOKS(); race_split_time((s32)a[0].v.i, a[1].v.f); return r; }
 static PPRet hand_race_distance_update(const PPArg *a) { RET0; (void)a; HOOKS(); race_distance_update(); return r; }
 static PPRet hand_race_road_length(const PPArg *a) { RET0; HOOKS(); r.f = race_road_length((s32)a[0].v.i, (s32)a[1].v.i); return r; }
-static PPRet hand_race_road_next(const PPArg *a)
-{
-    RET0; HOOKS();
-    s32 ob = 0, oi = 0;
-    u32 pb = a[2].v.i, pi = a[3].v.i;
-    /* the ROM always writes *out_idx; *out_branch only when non-NULL on the
-     * main road (the hand port takes a host pointer, NULL allowed) */
-    race_road_next((s32)a[0].v.i, (s32)a[1].v.i, pb ? &ob : NULL, &oi);
-    pp_st_s32(pi, oi);
-    if (pb) pp_st_s32(pb, ob);
-    return r;
-}
 static PPRet hand_race_vec_normalize(const PPArg *a)
 {
     RET0; HOOKS();
@@ -104,9 +92,8 @@ H("race_lap_time_record", 0x800D2054u, "if", 'v', hand_race_lap_time_record)
 H("race_split_time", 0x800D2458u, "if", 'v', hand_race_split_time)
 H("race_distance_update", 0x800ECC18u, "", 'v', hand_race_distance_update)
 H("race_road_length", 0x800BA00Cu, "ii", 'f', hand_race_road_length)
-H("race_road_next", 0x800B9F60u, "iiii", 'v', hand_race_road_next)
 /* race_car_tracked, race_car_snapshot: native, registry entries in race/race_car_tracked.c, race/race_car_snapshot.c */
-extern const PPPortInfo pp_info_race_car_tracked, pp_info_race_car_snapshot;
+extern const PPPortInfo pp_info_race_car_tracked, pp_info_race_car_snapshot, pp_info_race_road_next;
 H("vec3_normalize_safe", 0x80098A54u, "i", 'f', hand_race_vec_normalize)
 H("race_record_init", 0x800EC270u, "ii", 'v', hand_race_record_init)
 H("vec3_length", 0x8008B3C8u, "i", 'f', hand_race_vec_mag)
@@ -121,7 +108,7 @@ static const PPPortInfo *const pp_hand_builtin[] = {
      * Hand ports win only where they agree on the oracle. */
     &hi_hand_race_check_checkpoints, &hi_hand_race_passed_checkpoint,
     &hi_hand_race_lap_time_record, &hi_hand_race_split_time, &hi_hand_race_distance_update,
-    &hi_hand_race_road_length, &hi_hand_race_road_next, &pp_info_race_car_tracked,
+    &hi_hand_race_road_length, &pp_info_race_road_next, &pp_info_race_car_tracked,
     &hi_hand_race_vec_normalize, &pp_info_race_car_snapshot, &hi_hand_race_record_init,
     &hi_hand_race_vec_mag, &hi_hand_race_sim_step,
     0 };

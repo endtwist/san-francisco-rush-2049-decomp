@@ -582,6 +582,10 @@ struct RoadPoint 6
   z 4 s16
 struct RoadBranch 16
   type 0 u8
+  next 1 s8
+  next_pos 2 u16
+  prev 4 s8
+  prev_pos 6 u16
   num  10 u16
   pts  12 ptr RoadPoint
 #   the model record an effect node drives (EffectNode.link; effect_node_texture_anim_step): the record table has no struct for it, only the
@@ -1236,3 +1240,7 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+# ---- round 2 U1-platform-handports
+#   the screen record of the projection helper (title_pos_calc): the second inverse scale at +0x20 is a float (the generated member is a u32)
+extend arr_8017A510
+  invy 32 f32

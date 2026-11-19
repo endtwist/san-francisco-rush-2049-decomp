@@ -112,12 +112,13 @@ ROM = {
     '0x800D4D84': ('native', 'race_car_snapshot(s32 car_index, s32 unused)', 'converted, native signature (race_car_snapshot: game/race/race_car_snapshot.c); diffcheck + mutation V3 (round 1, U3-handports)'),
     '0x800E543C': ('native', 'race_car_reset(s32 action, s32 index)', 'converted, native signature (race_car_reset: game/race/race_car_reset.c); diffcheck + mutation V3 (round 1, U3-handports)'),
     '0x800AD4C8': ('native', 'trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol)', 'converted, native signature (trk_edge_near: game/race/trk_edge_near.c); diffcheck + mutation V3 (round 1, U3-handports)'),
+    '0x800A6244': ('native', 'title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)', 'converted, native signature (title_pos_calc: game/boot/title_pos_calc.c); diffcheck + mutation V3 (round 2, U1-platform-handports)'),
+    '0x800B9F60': ('native', 'race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx)', 'converted, native signature (race_road_next: game/race/race_road_next.c); diffcheck + mutation V3 (round 2, U1-platform-handports)'),
     '0x80001B44': ('convert', 'viewport_setup(Viewport *, ...)', 'host function of boot/boot_adapters.c: no registry entry, takes the viewport record'),
 }
 CONVERT_WHY = {
     '0x800B4360': 'sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)',
     '0x800BE9E8': 'text printf (render/render_adapters.c)',
-    '0x800A6244': 'title_pos_calc: hand port in boot/boot_menu.c',
     '0x800A2378': 'pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)',
     '0x8008EA10': 'crash_effect_spawn: hand port crash/crash10_adapters.c',
     '0x80104704': 'highscore_name_entry_draw: hand port (frontend/fe10_ptend.c)',
@@ -126,7 +127,6 @@ CONVERT_WHY = {
     '0x8038A408': 'battle_scorch_place: battle/battle_adapters.c',
     '0x8038C910': 'battle_hud_attach: battle/battle_adapters.c',
     '0x800DFBA0': 'rf_car_surface_layers: race/raceframe_adapters.c',
-    '0x800B9F60': 'race_road_next: runtime/hand_adapters.c',
     '0x800D3430': 'race_branch_remap: race/race_adapters.c',
     '0x8039156C': 'battle overlay function (battle/src)',
     '0x800E4B58': 'ai_drive: physics/physai_adapters.c',

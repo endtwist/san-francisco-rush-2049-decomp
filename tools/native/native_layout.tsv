@@ -16049,7 +16049,7 @@ member	arr_8017A510_t	fovy	0x10	24	4	1	4	be	f32			decomp struct field View.fovy 
 member	arr_8017A510_t	tanx	0x14	28	4	1	4	be	f32			decomp struct field View.tanx (port generator comment)	2
 member	arr_8017A510_t	tany	0x18	32	4	1	4	be	f32			decomp struct field View.tany (port generator comment)	2
 member	arr_8017A510_t	invx	0x1C	36	4	1	4	be	f32			decomp struct field View.invx (port generator comment)	2
-member	arr_8017A510_t	invy	0x20	40	4	1	4	be	u32			decomp struct field View.invy (port generator comment)	6
+member	arr_8017A510_t	invy	0x20	40	4	1	4	be	f32			heap_types.spec	20
 member	arr_8017A510_t	w	0x24	44	4	1	4	be	f32			decomp struct field .w (port generator comment)	7
 member	arr_8017A510_t	h	0x28	48	4	1	4	be	f32			decomp struct field .h (port generator comment)	7
 member	arr_8017A510_t	nearz	0x2C	52	4	1	4	be	f32			decomp struct field View.nearz (port generator comment)	5
@@ -20536,8 +20536,12 @@ member	TexDefRef	def	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	RoadPoint	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	RoadPoint	z	0x4	2	2	1	2	be	s16			heap_types.spec	20
 member	RoadBranch	type	0x0	0	1	1	1	be	u8			heap_types.spec	20
-member	RoadBranch	num	0xA	2	2	1	2	be	u16			heap_types.spec	20
-member	RoadBranch	pts	0xC	8	4	1	4	be	ptr	RoadPoint		heap_types.spec	20
+member	RoadBranch	next	0x1	1	1	1	1	be	s8			heap_types.spec	20
+member	RoadBranch	next_pos	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	RoadBranch	prev	0x4	4	1	1	1	be	s8			heap_types.spec	20
+member	RoadBranch	prev_pos	0x6	6	2	1	2	be	u16			heap_types.spec	20
+member	RoadBranch	num	0xA	8	2	1	2	be	u16			heap_types.spec	20
+member	RoadBranch	pts	0xC	16	4	1	4	be	ptr	RoadPoint		heap_types.spec	20
 member	TexAnimModel	id	0xE	0	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimModel	type	0x10	2	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimModel	cur	0x50	4	2	1	2	be	s16			heap_types.spec	20

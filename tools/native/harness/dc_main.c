@@ -157,11 +157,27 @@ static int args_equal(const DArg *rec, u32 i, const PPArg *got)
     }
 }
 
+/* --inline ADDR,...: callees the native function calls directly (a converted function in another file): their recorded calls are
+ * left out of the call log (their arguments are native objects the replay has no address for; the callee's own evidence is its
+ * own diffcheck). Not applied to the reference run of --perturb, which still makes the call through the registry. */
+static u32 g_inl[16]; static int g_ninl;
+static void parse_inline(const char *s)
+{
+    while (*s && g_ninl < 16) { char *e; g_inl[g_ninl++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_inl(u32 a) { for (int i = 0; i < g_ninl; i++) if (g_inl[i] == a) return 1; return 0; }
+
+
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
     PPRet r; memset(&r, 0, sizeof r);
     (void)sig;
+    if (g_perturb_run && is_inl(addr)) {      /* the reference runs the callee for real, as the native code does: its result follows the variant's inputs */
+        const PPArg *aa = args;
+        const PPPortInfo *pi = dc_find(addr); if (getenv("DC_DBG")) { FILE *df = fopen("/tmp/native-r2-U1-platform-handports/dbg.log", "a"); fprintf(df, "inl %08X pi=%p next=%u nk=%u\n", addr, (const void *)pi, next_kid, cur->nk); fclose(df); }
+        if (pi && next_kid < cur->nk && cur->kid[next_kid].addr == addr) { next_kid++; return pp_run_port(pi, aa); }
+    }
     if (next_kid >= cur->nk) { fail("extra call %s 0x%08X (recorded %u calls)", label ? label : "?", addr, cur->nk); return r; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X %s, recorded 0x%08X", next_kid - 1, addr, label ? label : "?", d->addr); }
@@ -196,7 +212,19 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     return r;
 }
 
-static int run_case(const DCase *c)
+static int run_case_f(const DCase *c);
+static int run_case(const DCase *c0)
+{
+    if (!g_ninl || g_perturb_run) return run_case_f(c0);
+    DCase cl = *c0; DChild *kk = malloc((c0->nk + 1) * sizeof *kk); cl.nk = 0;
+    for (u32 i = 0; i < c0->nk; i++) if (!is_inl(c0->kid[i].addr)) kk[cl.nk++] = c0->kid[i];
+    cl.kid = kk;
+    int r = run_case_f(&cl);
+    free(kk);
+    return r;
+}
+
+static int run_case_f(const DCase *c)
 {
     cur = c; next_kid = 0; nwhy = 0; why[0] = 0; failed = 0;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
@@ -491,6 +519,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
+        else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
