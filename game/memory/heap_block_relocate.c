@@ -10,113 +10,98 @@
  * heap_free. This is the same move heap_compact performs for each block.
  *
  * ROM: 0x800CB9D0 (516 bytes)
+ *
+ * Native: heap and blocks are the Heap / Block objects (the lookups stay the registry calls heap_find / heap_block_find on N64
+ * addresses, so are the payload move and the final heap_free). The owner is the handle slot: its word is written as an N64 word
+ * (a slot array is a heap block without a record type). A block without an owner (the original wrote through address 0) is not
+ * movable: that write is left out. The old header of an adjacent block is dropped from the model when the split header overlaps it.
+ * Never called in the 22 sessions.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
 #include "rom_calls.h"
 
 void pp_heap_block_relocate(u32 addr);
 
-/* heap_block_relocate @ 0x800CB9D0 */
+/* heap_block_relocate @ 0x800CB9D0: the block holding `addr` moves into the first free block that fits (or the free block just in
+ * front of it), its handle slot follows, and the old block is freed. */
 void pp_heap_block_relocate(u32 addr)
 {
-    PP_FRAME(_fp, 32);
-    {
-        u32 heap;
-        u32 old;
-        u32 after;
-        u32 n;
-        u32 b;
-        u32 next;
-        u32 used;
-        s32 adjacent;
-        u32 size;
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        heap = heap_find(addr);
-        old = heap_block_find(heap, addr, 0);
-        after = pp_ld_u32(old + 4 /*Block.next*/);
-        adjacent = 0;
-        for (b = pp_ld_u32(heap + 8 /*Heap.first*/); b != 0; b = next)
-            {
-                if (b == old)
-                    {
-                        b = 0;
-                        break;
-                    }
-                if (pp_ld_s8(b + 20 /*Block.used*/) != 0)
-                    {
-                        next = pp_ld_u32(b + 4 /*Block.next*/);
-                    }
-                else
-                    {
-                        if (pp_ld_u32(b + 12 /*Block.size*/) >= pp_ld_u32(old + 12 /*Block.size*/))
-                            {
-                                break;
-                            }
-                        next = pp_ld_u32(b + 4 /*Block.next*/);
-                        if (old == next)
-                            {
-                                adjacent = 1;
-                                break;
-                            }
-                    }
+    Heap *heap;
+    Block *old;
+    Block *after;
+    Block *b;
+    Block *next = NULL;
+    Block *n;
+    s32 adjacent = 0;
+    u32 size;
+    u32 used;
+
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    heap = (Heap *)nat_obj_at(NAT_SID_Heap, heap_find(addr));
+    old = (Block *)nat_obj_at(NAT_SID_Block, heap_block_find(nat_heap_n64(heap), addr, 0));
+    after = old->next;
+    for (b = heap->first; b != NULL; b = next) {
+        if (b == old) {
+            b = NULL;
+            break;
+        }
+        if (b->used != 0) {
+            next = b->next;
+        } else {
+            if (b->size >= old->size)
+                break;
+            next = b->next;
+            if (old == next) {
+                adjacent = 1;
+                break;
             }
-        if (b == 0)
-            {
-                rom_osSendMesg(0x80152770u, 0, 0);
-                return;
-            }
-        pp_st_u32(b + 16 /*Block.owner*/, pp_ld_u32(old + 16 /*Block.owner*/));
-        pp_st_u32(pp_ld_u32(b + 16 /*Block.owner*/), b + 32 * 1u);
-        pp_st_s8(b + 20 /*Block.used*/, 1);
-        pp_st_s8(b + 21 /*Block.tag*/, pp_ld_s8(old + 21 /*Block.tag*/));
-        pp_st_u8(b + 22 /*Block.count*/, pp_ld_u8(old + 22 /*Block.count*/));
-        size = pp_ld_u32(old + 12 /*Block.size*/);
-        pp_st_u32(old + 16 /*Block.owner*/, 0);
-        rom_memmove(b + 32 * 1u, old + 32 * 1u, pp_ld_u32(old + 12 /*Block.size*/));
-        if (adjacent || pp_ld_u32(b + 12 /*Block.size*/) - size >= 64)
-            {
-                n = b + size * 1u + 32 * 1u;
-                if (adjacent)
-                    {
-                        pp_st_u32(n + 4 /*Block.next*/, after);
-                    }
-                else
-                    {
-                        pp_st_u32(n + 4 /*Block.next*/, pp_ld_u32(b + 4 /*Block.next*/));
-                    }
-                if (pp_ld_u32(n + 4 /*Block.next*/) != 0)
-                    {
-                        pp_st_u32(pp_ld_u32(n + 4 /*Block.next*/) + 8 /*Block.prev*/, n);
-                    }
-                else
-                    {
-                        pp_st_u32(heap + 12 /*Heap.last*/, n);
-                    }
-                pp_st_u32(n + 8 /*Block.prev*/, b);
-                if (adjacent)
-                    {
-                        used = 0;
-                    }
-                else
-                    {
-                        used = size + 32;
-                    }
-                pp_st_u32(n + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - used);
-                pp_st_u32(n + 16 /*Block.owner*/, 0);
-                pp_st_s8(n + 20 /*Block.used*/, (s8)adjacent);
-                pp_st_s8(n + 21 /*Block.tag*/, 0);
-                pp_st_u8(n + 22 /*Block.count*/, 0);
-                pp_st_u32(n + 0 /*Block.magic*/, 4275878552u);
-                pp_st_u32(b + 4 /*Block.next*/, n);
-                pp_st_u32(b + 12 /*Block.size*/, size);
-                if (adjacent)
-                    {
-                        old = n;
-                    }
-            }
-        heap_free(old + 32 * 1u, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
+        }
     }
+    if (b == NULL) {
+        rom_osSendMesg(0x80152770u, 0, 0);
+        return;
+    }
+    b->owner = old->owner;
+    if (b->owner != NULL)
+        nat_poke_u32(nat_map_n64(b->owner), nat_obj_n64(b) + 32);
+    b->used = 1;
+    b->tag = old->tag;
+    b->lock = old->lock;
+    size = old->size;
+    old->owner = NULL;
+    rom_memmove(nat_obj_n64(b) + 32, nat_obj_n64(old) + 32, old->size);
+    if (adjacent || b->size - size >= 64) {
+        u32 n_at = nat_obj_n64(b) + size + 32;
+        Block *n_next = adjacent ? after : b->next;
+
+        if (adjacent) {
+            nat_obj_free(old);          /* its header bytes are payload bytes now */
+            old = NULL;
+        }
+        n = (Block *)nat_obj_new(NAT_SID_Block, n_at);
+        n->next = n_next;
+        if (n->next != NULL)
+            n->next->prev = n;
+        else
+            heap->last = n;
+        n->prev = b;
+        used = adjacent ? 0 : size + 32;
+        n->size = b->size - used;
+        n->owner = NULL;
+        n->used = (s8)adjacent;
+        n->tag = 0;
+        n->lock = 0;
+        n->magic = NAT_HEAP_MAGIC;
+        b->next = n;
+        b->size = size;
+        if (adjacent)
+            old = n;
+    }
+    heap_free(nat_obj_n64(old) + 32, 0);
+    rom_osSendMesg(0x80152770u, 0, 0);
 }
 
 PPRet pp_thunk_heap_block_relocate(const PPArg *a)
