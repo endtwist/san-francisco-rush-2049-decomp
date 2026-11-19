@@ -15,59 +15,46 @@
  * ROM: 0x800C8918 (628 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
-void pp_voice_manager_shutdown(void);
+void voice_manager_shutdown(void);
 
-void pp_voice_manager_shutdown(void)
+void voice_manager_shutdown(void)
 {
-    {
-        u32 m;
-        u32 end;
-        if (LD(snd_manager.running))
-            {
-                if (LD(snd_buffers.listener))
-                    {
-                        heap_free_locked(LD(snd_buffers.listener));
-                        ST(snd_buffers.listener, 0);
-                    }
-                if (LD(snd_buffers.voice_manager))
-                    {
-                        heap_free_locked(LD(snd_buffers.voice_manager));
-                        ST(snd_buffers.voice_manager, 0);
-                    }
-                snd_cmd_post_music_stop();
-                snd_cmd_post_stop_all();
-                end = 0x801439D8u;
-                do
-                    {
-                        m = 0x80142DD8u;
-                        do
-                            {
-                                if (pp_ld_s8(m + 3 /*ShutdownMsg.used*/))
-                                    {
-                                        break;
-                                    }
-                                ({ u32 _o = m; m += 24u; _o; });
-                            }
-                        while (m != end);
-                        if (m < end) pp_spin();   /* ROM 0x800C8AA4 restart: a slot still in use */
-                    }
-                while (m < end);
-                ST(snd_manager.running, 0);
-                audio_shutdown();
-                heap_free_locked(LD(snd_sources.table));
-                heap_free_locked(LD(snd_priority_tree.nodes));
-                heap_free_locked(LD(g_events.pool));
-            }
+    s32 slot;
+
+    if (!snd_manager.running)
+        return;
+    if (snd_buffers.listener) {
+        heap_free_locked(snd_buffers.listener);
+        snd_buffers.listener = 0;
     }
+    if (snd_buffers.voice_manager) {
+        heap_free_locked(snd_buffers.voice_manager);
+        snd_buffers.voice_manager = 0;
+    }
+    snd_cmd_post_music_stop();
+    snd_cmd_post_stop_all();
+    /* wait until the audio thread has consumed both messages: no slot of the command pool in use. The ROM restarts its scan from the first slot. */
+    for (;;) {
+        for (slot = 0; slot < 128 && !arr_80142DD8[slot].used; slot++)
+            ;
+        if (slot >= 128)
+            break;
+        pp_spin();
+    }
+    snd_manager.running = 0;
+    audio_shutdown();
+    heap_free_locked(snd_sources.table);
+    heap_free_locked(snd_priority_tree.nodes);
+    heap_free_locked(events.pool);
 }
 
 PPRet pp_thunk_voice_manager_shutdown(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voice_manager_shutdown();
+    voice_manager_shutdown();
     return r;
 }
 const PPPortInfo pp_info_voice_manager_shutdown = { "voice_manager_shutdown", 0x800C8918u, "", 'v', 32, pp_thunk_voice_manager_shutdown, 'g' };

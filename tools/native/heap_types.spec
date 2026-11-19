@@ -140,3 +140,74 @@ root models 0x8012E700 ModelRec 373
 #      another block), so the f32 had no home (diffcheck of pt_circuit cases 217 and 219)
 global unk_8034696C 0x8034696C f32
 global unk_803479AC 0x803479AC f32
+# ---- lane r1-B4 (game/render poly_record_*.c, prim_alloc.c): the polygon-record pool, 200 records of 88 bytes at 0x8015B268 (no table has the array:
+#      the state map holds a few touched fields of record 0 under unrelated names). A record is a small header (+0 vertex count, 0 = free; +2 flags;
+#      +4 the texture parameter, (table << 10) | record; +6 z) and four 20-byte vertices from +8. The vertices sit inline in the record, so they are
+#      four arrays with the record stride (poly_vertices_k[r] is vertex k of record r); the spec structs are flat. Names are the ones of the ported code
+#      (Record88.flags, Vertex20.x ...); the count of a record is the `active` flag of prim_alloc.
+struct PolyRecord 88
+  count      0  s16
+  flags      2  u16
+  parameter  4  u16
+  z          6  s16
+struct PolyVertex 20
+  x       0  f32
+  y       4  f32
+  z       8  f32
+  s      12  s16
+  t      14  s16
+  color  16  u32
+root poly_records 0x8015B268 PolyRecord 200
+root poly_vertices_0 0x8015B270 PolyVertex 200 88
+root poly_vertices_1 0x8015B284 PolyVertex 200 88
+root poly_vertices_2 0x8015B298 PolyVertex 200 88
+root poly_vertices_3 0x8015B2AC PolyVertex 200 88
+# ---- lane r1-B4 (game/render car slots): the 21 slots of a car's scene-node slot table, 24 bytes each from car + 272 (CarData is 952 bytes, six cars).
+#      The state map has these bytes only as scattered members of CarData under other names (slot_12C, state_15C, ...), none of them an array. Fields used
+#      by car_slots_clear, car_part_slots_init, car_visuals_hide and the slot callbacks: +4 state (-1: none), +6 handle (scene node, -1: none), +8 index (the
+#      car), +20 cb (code address of the slot's callback, 0: none). One root per car (the spec structs are flat and the car stride is not the slot stride).
+struct CarSlot 24
+  state   4  s16
+  handle  6  s16
+  index   8  s16
+  cb     20  u32
+root car_slots_0 0x80152928 CarSlot 21
+root car_slots_1 0x80152CE0 CarSlot 21
+root car_slots_2 0x80153098 CarSlot 21
+root car_slots_3 0x80153450 CarSlot 21
+root car_slots_4 0x80153808 CarSlot 21
+root car_slots_5 0x80153BC0 CarSlot 21
+# the player records at 0x80139320 are one per car (64 bytes: the six scene-node ids of a car's parts, the car's node ...): six, not the two the sessions touch
+root arr_80139320 0x80139320 arr_80139320_t 6
+# ---- lane r1-B4 (game/render car_light_tex_select.c): the three eight-entry u16 tables of light texture indices at 0x8011B57C / B58C / B59C (the state map
+#      has each entry as a scalar of its own; the function copies a whole table)
+array unk_8011B57C 0x8011B57C u16 8
+array unk_8011B58C 0x8011B58C u16 8
+array unk_8011B59C 0x8011B59C u16 8
+# ---- lane r1-B4 (game/render prompt_box_open.c): the prompt boxes, 44 bytes each, two per player from 0x80153FD8 (so player * 2 + j). The state map holds only
+#      the first box of each player under the members of the 88-byte pair, without the box index.
+struct PromptBox 44
+  busy       0  s8
+  enabled    1  s8
+  unk_2      2  s8
+  player     3  s8
+  primary    4  u8[4]
+  secondary  8  u8[4]
+  previous  12  u8[4]
+  present   16  s8
+  mode      20  s32
+  arg       24  s16[4]
+  unk_20    32  s32
+  deadline  40  u32
+root prompt_boxes 0x80153FD8 PromptBox 8
+# ---- lane r1-B4 (game/audio voice_req_find.c): the head and tail of the active voice-request list are pointers to the 48-byte request records
+ptrfield voice_req_active_list_t 8 heap_800A4CB8_1536
+ptrfield voice_req_active_list_t 12 heap_800A4CB8_1536
+# ---- lane r1-B4 (game/render car_light_tex_select.c): the 512-byte light object a car's light entry points to (arr_8013FEE0[car].data, allocated
+#      by car_model_slot_init). Only the eight u16 light texture indices at +320 are used here; the data word of the entry is a pointer to it.
+struct LightObject 512
+  v  320  u16[8]
+ptrfield arr_8013FEE0_t 20 LightObject
+count arr_80157248 1024
+# car_light_tex_select: a car whose light entry has no object (data == 0) still gets the eight u16 stored, at address 0 + 320 (the ROM does not test it)
+global unk_80000140 0x80000140 u16 8

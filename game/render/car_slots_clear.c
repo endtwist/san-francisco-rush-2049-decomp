@@ -7,29 +7,27 @@
  * ROM: 0x800B27E4 (52 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "car_native.h"
 
-void pp_car_slots_clear(s32 arg0);
+void car_slots_clear(s32 car);
 
-/* car_slots_clear @ 0x800B27E4 */
-void pp_car_slots_clear(s32 arg0)
+/* Empties the 21 scene-node slots of car `car`: no callback, no scene node. */
+void car_slots_clear(s32 car)
 {
-    {
-        s16 i;
-        u32 p;
-        p = (u32)arg0 + 272 * 1u;
-        for (i = 0; i < 21; i++)
-            {
-                p += 24 * 1u;
-                pp_st_s32(p - 4 * 1u, 0);
-                pp_st_s16(p - 18 * 1u, -1);
-            }
+    CarSlot *slots = car_slot_table(car);
+    s32 i;
+
+    for (i = 0; i < CAR_SLOT_COUNT; i++) {
+        slots[i].cb = 0;
+        slots[i].handle = -1;
     }
 }
 
 PPRet pp_thunk_car_slots_clear(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_slots_clear((s32)a[0].v.i);
+    car_slots_clear(car_index_of(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_car_slots_clear = { "car_slots_clear", 0x800B27E4u, "i", 'v', 32, pp_thunk_car_slots_clear, 'g' };

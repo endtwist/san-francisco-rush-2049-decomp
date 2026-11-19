@@ -10,93 +10,43 @@
  * ROM: 0x8008BEA4 (464 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "car_native.h"
 
-void pp_car_light_tex_select(u32 in, s16 flag);
+void car_light_tex_select(const CarSlot *slot, s16 flag);
 
-/* car_light_tex_select @ 0x8008BEA4 */
-void pp_car_light_tex_select(u32 in, s16 flag)
+/* Copies one of the three light texture tables into the light object of the car `slot` belongs to (slot->index): the off tables when `flag` is
+ * 0 or the car's light bit (0x1000) is clear or its 0x10 bit is set, the on tables otherwise; tracks 3 and 5 take the second table of the pair. */
+void car_light_tex_select(const CarSlot *slot, s16 flag)
 {
-    {
-        s32 i;
-        u32 o;
-        s32 ok;
-        i = pp_ld_s16(in + 8 /*.idx*/);
-        ok = (pp_ld_u32(0x80152900u + (u32)i * 952u + 0 /*.flags*/) & 4096) != 0 && (pp_ld_u32(0x80152900u + (u32)i * 952u + 0 /*.flags*/) & 16) == 0;
-        o = LD(arr_8013FEE0, i, data);
-        if (flag == 0 || !ok)
-            {
-                if (LD(g_track_index) == 3 || LD(g_track_index) == 5)
-                    {
-                        do
-                            {
-                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B58Cu + 0 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B58Cu + 1 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B58Cu + 2 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B58Cu + 3 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B58Cu + 4 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B58Cu + 5 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B58Cu + 6 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B58Cu + 7 * 2u));
-                            }
-                        while (0);
-                    }
-                else
-                    {
-                        do
-                            {
-                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B57Cu + 0 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B57Cu + 1 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B57Cu + 2 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B57Cu + 3 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B57Cu + 4 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B57Cu + 5 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B57Cu + 6 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B57Cu + 7 * 2u));
-                            }
-                        while (0);
-                    }
-            }
-        else
-            {
-                if (LD(g_track_index) == 3 || LD(g_track_index) == 5)
-                    {
-                        do
-                            {
-                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B59Cu + 0 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B59Cu + 1 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B59Cu + 2 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B59Cu + 3 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B59Cu + 4 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B59Cu + 5 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B59Cu + 6 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B59Cu + 7 * 2u));
-                            }
-                        while (0);
-                    }
-                else
-                    {
-                        do
-                            {
-                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B58Cu + 0 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B58Cu + 1 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B58Cu + 2 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B58Cu + 3 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B58Cu + 4 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B58Cu + 5 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B58Cu + 6 * 2u));
-                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B58Cu + 7 * 2u));
-                            }
-                        while (0);
-                    }
-            }
-    }
+    static const u16 *const tables[3] = { unk_8011B57C, unk_8011B58C, unk_8011B59C };
+    s32 car = slot->index;
+    u32 car_flags = NAT_AT(game_car, car).flags_E8;
+    int lit = (car_flags & 4096) != 0 && (car_flags & 16) == 0;
+    LightObject *light = NAT_AT(arr_8013FEE0, car).data;
+    int night = track_index == 3 || track_index == 5;
+    const u16 *table = tables[(flag == 0 || !lit ? 0 : 1) + (night ? 1 : 0)];
+    /* the ROM does not test for a car whose light entry has no object: it stores through address 0 + 320, which is low memory (unk_80000140) */
+    u16 *v = light != NULL ? light->v : unk_80000140;
+    s32 k;
+
+    for (k = 0; k < 8; k++)
+        v[k] = table[k];
 }
 
 PPRet pp_thunk_car_light_tex_select(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_light_tex_select(a[0].v.i, (s16)a[1].v.i);
+    const CarSlot *slot = car_slot_at(a[0].v.i);
+    arr_8013FEE0_t *entry = &NAT_AT(arr_8013FEE0, slot->index);
+
+    /* the light object is a heap object the state import has not made (a pointer member of a global block does not get
+     * one): make it, as the allocator that built it would have */
+    if (entry->data != NULL && nat_obj_n64(entry->data) == 0)
+        entry->data = (LightObject *)nat_obj_at(NAT_SID_LightObject, nat_map_n64(entry->data));
+    car_light_tex_select(slot, (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_light_tex_select = { "car_light_tex_select", 0x8008BEA4u, "ii", 'v', 32, pp_thunk_car_light_tex_select, 'g' };

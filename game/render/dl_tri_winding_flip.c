@@ -8,34 +8,42 @@
  * ROM: 0x8008AD6C (164 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "dl_bytes.h"
+#include "thunk_words.h"
 
-s32 pp_dl_tri_winding_flip(u32 command);
+s32 dl_tri_winding_flip(u8 *command);
 
-s32 pp_dl_tri_winding_flip(u32 command)
+/* Swaps the two low bytes of the first word of a triangle command (opcode 5), and of both words of opcodes 6 and 7, in place. Returns the command
+ * length in words (always 2). */
+s32 dl_tri_winding_flip(u8 *command)
 {
-    {
-        u32 first = pp_ld_u32(command);
-        u32 opcode = first & 4278190080u;
-        if (opcode == 83886080)
-            {
-                pp_st_u32(command, (first & 4294901760u) | ((first & 65280) >> 8) | ((first & 255) << 8));
-            }
-        else
-            if (opcode == 117440512 || opcode == 100663296)
-                {
-                    u32 second = pp_ld_u32(command + 1 * 4u);
-                    pp_st_u32(command, (first & 4294901760u) | ((first & 65280) >> 8) | ((first & 255) << 8));
-                    ({ u32 _o = command; command += 4u; _o; });
-                    pp_st_u32(command, (second & 4294901760u) | ((second & 65280) >> 8) | ((second & 255) << 8));
-                }
-        return 2;
+    u8 opcode = command[0];
+
+    if (opcode == 5) {
+        u8 low = command[2];
+
+        command[2] = command[3];
+        command[3] = low;
+    } else if (opcode == 7 || opcode == 6) {
+        u8 low = command[2];
+
+        command[2] = command[3];
+        command[3] = low;
+        low = command[6];
+        command[6] = command[7];
+        command[7] = low;
     }
+    return 2;
 }
 
 PPRet pp_thunk_dl_tri_winding_flip(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dl_tri_winding_flip(a[0].v.i);
+    ThunkBytes command;
+
+    r.i = (u32)dl_tri_winding_flip(thunk_bytes_load(&command, a[0].v.i, 8));
+    thunk_bytes_store(&command);
     return r;
 }
 const PPPortInfo pp_info_dl_tri_winding_flip = { "dl_tri_winding_flip", 0x8008AD6Cu, "i", 'i', 32, pp_thunk_dl_tri_winding_flip, 'g' };

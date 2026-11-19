@@ -10,59 +10,39 @@
  * ROM: 0x800A7E10 (704 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "scene_native.h"
+#include "thunk_words.h"
 
-void pp_model_bbox_vertices(u32 min, u32 max, s16 idx);
+void model_bbox_vertices(const f32 *min, const f32 *max, s16 node);
 
-void pp_model_bbox_vertices(u32 min, u32 max, s16 idx)
+/* Appends the eight corners of the box min..max (x, y, z each) to the bounding-box vertex pool, coordinates times 16 as s16 (corner k takes the
+ * maximum for x when bit 2 of k is set, for y with bit 1, for z with bit 0), marks `node` with the first slot (slot << 3 | 7 in its second flag
+ * word) and moves the pool's slot counter on by 8, raising its high-water mark. */
+void model_bbox_vertices(const f32 *min, const f32 *max, s16 node)
 {
-    {
-        u32 vtx;
-        vtx = 0x80157248u + (u32)pp_ld_s32(0x80156CE0u) * 16u;
-        ST(models, idx, w4, LD(models, idx, w4) | (u32)((pp_ld_s32(0x80156CE0u) << 3) | 7));
-        pp_st_s32(0x80156CE0u, pp_ld_s32(0x80156CE0u) + 8);
-        if (pp_ld_s32(0x80156D30u) < pp_ld_s32(0x80156CE0u))
-            {
-                pp_st_s32(0x80156D30u, pp_ld_s32(0x80156CE0u));
-            }
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(min + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(min + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(min + 2 * 4u) * 16.0f));
-        ({ u32 _o = vtx; vtx += 16u; _o; });
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(min + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(min + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(max + 2 * 4u) * 16.0f));
-        ({ u32 _o = vtx; vtx += 16u; _o; });
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(min + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(max + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(min + 2 * 4u) * 16.0f));
-        ({ u32 _o = vtx; vtx += 16u; _o; });
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(min + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(max + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(max + 2 * 4u) * 16.0f));
-        ({ u32 _o = vtx; vtx += 16u; _o; });
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(max + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(min + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(min + 2 * 4u) * 16.0f));
-        ({ u32 _o = vtx; vtx += 16u; _o; });
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(max + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(min + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(max + 2 * 4u) * 16.0f));
-        ({ u32 _o = vtx; vtx += 16u; _o; });
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(max + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(max + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(min + 2 * 4u) * 16.0f));
-        ({ u32 _o = vtx; vtx += 16u; _o; });
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u, pp_f2i_s16(pp_ld_f32(max + 0 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, pp_f2i_s16(pp_ld_f32(max + 1 * 4u) * 16.0f));
-        pp_st_s16(vtx + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, pp_f2i_s16(pp_ld_f32(max + 2 * 4u) * 16.0f));
+    s32 slot = unk_80156CBC.unk_24;
+    s32 k;
+
+    SCENE_NODE(node).w4 |= (u32)((slot << 3) | 7);
+    unk_80156CBC.unk_24 = slot + 8;
+    if (unk_80156CBC.unk_74 < unk_80156CBC.unk_24)
+        unk_80156CBC.unk_74 = unk_80156CBC.unk_24;
+    for (k = 0; k < 8; k++) {
+        s16 *corner = NAT_AT(arr_80157248, slot + k).v_0;
+
+        corner[0] = pp_f2i_s16(((k & 4) ? max[0] : min[0]) * 16.0f);
+        corner[1] = pp_f2i_s16(((k & 2) ? max[1] : min[1]) * 16.0f);
+        corner[2] = pp_f2i_s16(((k & 1) ? max[2] : min[2]) * 16.0f);
     }
 }
 
 PPRet pp_thunk_model_bbox_vertices(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_model_bbox_vertices(a[0].v.i, a[1].v.i, (s16)a[2].v.i);
+    ThunkWords lo, hi;
+
+    model_bbox_vertices((const f32 *)thunk_words_load(&lo, a[0].v.i, 3), (const f32 *)thunk_words_load(&hi, a[1].v.i, 3), (s16)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_model_bbox_vertices = { "model_bbox_vertices", 0x800A7E10u, "iii", 'v', 32, pp_thunk_model_bbox_vertices, 'g' };
