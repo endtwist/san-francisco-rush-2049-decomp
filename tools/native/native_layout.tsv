@@ -3236,8 +3236,7 @@ root	unk_8014986C		0x8014986C	0	4	1	4	be	u32				1
 root	view_rect_full		0x80149870	0	8	1	8	be	struct	Rect16			
 root	lap_times		0x80149A78	0	32	4	32	be	struct	lap_times_t			
 root	unk_80149A7C		0x80149A7C	0	8	1	8	be	struct	unk_80149A7C_t			
-root	calib		0x80149AF8	0	2	1	2	be	struct	calib_t			
-root	calib_80149AF9		0x80149AF9	0	7	1	7	be	struct	calib_80149AF9_t			
+root	pad_calib		0x80149AF8	0	2	4	2	be	struct	PadCalib			
 root	view_rect_two_top		0x80149B00	0	8	1	8	be	struct	Rect16			
 root	latch		0x80149B10	0	4	4	4	be	struct	latch_t			
 root	view_rect_two_bottom		0x80149B20	0	8	1	8	be	struct	Rect16			
@@ -3252,8 +3251,8 @@ root	stick_dpad		0x80149B74	0	1	4	1	be	struct	stick_dpad_t
 root	view_rect_quad_br		0x80149B78	0	8	1	8	be	struct	Rect16			
 root	scene_boxes		0x80149B80	0	4	1	4	be	u32				8
 root	options_menu_80149B84		0x80149B84	0	544	1	544	be	struct	options_menu_80149B84_t			
-root	repeat_ts		0x80149B90	0	128	4	128	be	struct	repeat_ts_t			
-root	unk_80149B94		0x80149B94	0	510	1	510	be	struct	unk_80149B94_t			
+root	pad_repeat_ts		0x80149B90	0	128	4	128	be	struct	PadRepeatTs			
+root	unk_80149D90		0x80149D90	0	2	1	2	be	s16				1771
 root	unk_80149D94		0x80149D94	0	4	1	4	be	u32				1
 root	menurow		0x80149D98	0	4	1	4	be	u32				10
 root	arr_80149DA8		0x80149DA8	0	10	5	10	be	struct	arr_80149DA8_t			
@@ -15054,12 +15053,13 @@ member	lap_times_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	f32		raw_3:u8@0,raw_2:u8@1,left
 member	calib_80149AF8_t	range_x	0x0	0	1	1	1	be	s8			N3.tsv	1
 member	calib_t	range_x_0	0x0	0	1	1	1	be	s8			N3.tsv	15
 member	calib_t	range_y	0x1	1	1	1	1	be	s8			N3.tsv	15
-member	calib_80149AF9_t	range_x_1	0x1	0	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_2	0x2	1	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_x_3	0x3	2	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_4	0x4	3	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_x_5	0x5	4	1	1	1	be	s8			N3b.tsv	2
-member	calib_80149AF9_t	range_y_6	0x6	5	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_0	0x0	0	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_1	0x1	1	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_2	0x2	2	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_3	0x3	3	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_4	0x4	4	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_x_5	0x5	5	1	1	1	be	s8			N3b.tsv	2
+member	calib_80149AF9_t	range_y_6	0x6	6	1	1	1	be	s8			N3b.tsv	2
 member	latch_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	15
 member	prev_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	6
 member	stickb_t	raw_x_0	0x0	0	1	1	1	be	s8			N3.tsv	9
@@ -20741,6 +20741,9 @@ member	MacroCommand	word0	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	MacroCommand	word1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	SpeedoSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	SpeedoSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	PadCalib	x	0x0	0	1	1	1	be	s8			heap_types.spec	20
+member	PadCalib	y	0x1	1	1	1	1	be	s8			heap_types.spec	20
+member	PadRepeatTs	ts	0x0	0	4	32	4	be	u32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -25131,11 +25134,6 @@ member	unk_80149790_t	unk_54	0x54	48	4	1	4	be	u32			access trace	602554
 member	unk_80149790_t	unk_94	0x94	52	4	1	4	be	u32		unk_94_s32:s32	access trace	55783
 member	unk_80149A7C_t	unk_0	0x0	0	4	1	4	be	f32			access trace	392
 member	unk_80149A7C_t	unk_4	0x4	4	4	1	4	be	f32			access trace	140
-member	unk_80149B94_t	unk_0	0x0	0	4	31	4	be	u32			access trace	2243928
-member	unk_80149B94_t	unk_80	0x80	124	4	31	4	be	u32			access trace	2197425
-member	unk_80149B94_t	unk_100	0x100	248	4	31	4	be	u32			access trace	2185562
-member	unk_80149B94_t	unk_180	0x180	372	4	31	4	be	u32			access trace	2185562
-member	unk_80149B94_t	unk_1FC	0x1FC	496	2	1	2	be	s16			access trace	1771
 member	unk_8014A3C8_t	unk_0_	0x0	0	4	1	4	be	f32		unk_3:s8@0,unk_2:s8@1,unk_1:s8@2,unk_0:s8@3	access trace	586794
 member	unk_8014A3C8_t	unk_4_	0x4	4	4	1	4	be	f32		unk_7:s8@0,unk_6:s8@1,unk_5:s8@2,unk_4:s8@3	access trace	586794
 member	unk_8014A3C8_t	unk_8_	0x8	8	4	1	4	be	f32		unk_B:s8@0,unk_A:s8@1,unk_9:s8@2,unk_8:s8@3	access trace	586794

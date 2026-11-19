@@ -1236,3 +1236,14 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+# ---- round 2, lane r2-B9 (input_init, pad_process): the pad tables the state map cut. Same rows as r2-B8's pad_calib and pad_repeat_ts (B8 adds them for controller_poll).
+#   stick calibration of the four pads: range X and range Y bytes, 2 bytes a pad (the generated blocks `calib` and `calib_80149AF9` held pad 0 and a
+#   7-byte run without the last byte)
+struct PadCalib 2
+  x 0 s8
+  y 1 s8
+root pad_calib 0x80149AF8 PadCalib 4 fixed
+#   the time of the last auto-repeat pulse of each button bit, per pad: 32 words, 128 bytes a pad (controller_poll)
+struct PadRepeatTs 128
+  ts 0 u32[32]
+root pad_repeat_ts 0x80149B90 PadRepeatTs 4 fixed
