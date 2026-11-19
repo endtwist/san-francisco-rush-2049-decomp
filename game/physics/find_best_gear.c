@@ -8,40 +8,38 @@
  * below the second argument the gear goes up by one. The chosen gear is
  * stored in the model (+1012). The third argument is not used.
  *
+ * Native: the model is a Car: the tuning and parameter records are Car.params / Car.tires (CarTuning.unk_C, CarSpec.unk_A4), the ratio
+ * table gear_ratios.v[transmission_type * 6 + gear] (eight rows of six), the driveshaft speed dwangvel and the gear gear_3F4. The loop is the original
+ * goto as a while.
+ *
  * ROM: 0x800E313C (152 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_find_best_gear(u32 arg0, f32 arg1, f32 arg2);
+void find_best_gear(Car *m, f32 limit, f32 unused);
 
-
-void pp_find_best_gear(u32 arg0, f32 arg1, f32 arg2)
+/* find_best_gear @ 0x800E313C */
+void find_best_gear(Car *m, f32 limit, f32 unused)
 {
-    {
-        pp_st_s16(arg0 + 1012 * 1u, 1);
-        if (pp_ld_s16(arg0 + 1012 * 1u) < 4)
-            {
-loop_1:
-                {
-                    f32 product = (pp_ld_f32(pp_ld_u32(arg0 + 4 * 1u) + 12 * 1u) * pp_ld_f32(pp_ld_u32(arg0 + 0 * 1u) + 164 * 1u)) * pp_ld_f32(0x80110EBCu + (u32)pp_ld_s8(arg0 + 9 * 1u) * 24u + (u32)(pp_ld_s16(arg0 + 1012 * 1u) + 1) * 4u);
-                    f32 value = pp_ld_f32(arg0 + 1052 * 1u) * product;
-                    if (!(value < arg1))
-                        {
-                            pp_st_s16(arg0 + 1012 * 1u, (s16)(pp_ld_s16(arg0 + 1012 * 1u) + 1));
-                            if (pp_ld_s16(arg0 + 1012 * 1u) < 4)
-                                {
-                                    goto loop_1;
-                                }
-                        }
-                }
-            }
+    (void)unused;
+    m->gear_3F4 = 1;
+    while (m->gear_3F4 < 4) {
+        f32 product = (m->params->unk_C * m->tires->unk_A4) * gear_ratios.v[NAT_IDX(m->transmission_type * 6 + m->gear_3F4, 48)];
+        f32 value = m->dwangvel * product;
+
+        if (value < limit)
+            break;
+        m->gear_3F4 = (s16)(m->gear_3F4 + 1);
     }
 }
 
 PPRet pp_thunk_find_best_gear(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_find_best_gear(a[0].v.i, a[1].v.f, a[2].v.f);
+    PPRet r; memset(&r, 0, sizeof r);
+    find_best_gear((Car *)nat_map_host(a[0].v.i), a[1].v.f, a[2].v.f);
     return r;
 }
 const PPPortInfo pp_info_find_best_gear = { "find_best_gear", 0x800E313Cu, "iff", 'v', 32, pp_thunk_find_best_gear, 'g' };

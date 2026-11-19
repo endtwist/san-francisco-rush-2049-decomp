@@ -5,53 +5,28 @@
  * slot entries start at 0x80156D38. It calls res_debug_hook first, which has no
  * effect in this build.
  *
+ * Native: the slots are res_slots[] (ResSlot, 20 bytes each, 64 of them); the call to res_debug_hook, an empty function in this
+ * build, is dropped.
+ *
  * ROM: 0x800AC898 (60 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
-s8 pp_player_state_get(s32 index);
+s8 player_state_get(s32 index);
 
-static
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
+/* player_state_get @ 0x800AC898 */
+s8 player_state_get(s32 index)
 {
-    {
-        s32 t;
-        if (arg0)
-            {
-            }
-        if (arg1)
-            {
-            }
-        t = !arg2;
-        if (arg2 != 0)
-            {
-                if (t)
-                    {
-                    }
-                if (t)
-                    {
-                    }
-            }
-        if (t)
-            {
-            }
-    }
-}
-
-s8 pp_player_state_get(s32 index)
-{
-    {
-        pp_res_debug_hook(index, 0, 0);
-        return LD(arr_80156D38, index, loaded);
-    }
+    return res_slots[NAT_IDX(index, 64)].loaded;
 }
 
 PPRet pp_thunk_player_state_get(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_player_state_get((s32)a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)(s32)player_state_get((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_player_state_get = { "player_state_get", 0x800AC898u, "i", 'i', 8, pp_thunk_player_state_get, 'g' };

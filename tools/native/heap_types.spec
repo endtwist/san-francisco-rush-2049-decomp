@@ -156,3 +156,106 @@ root player_xform 0x80124FD0 XformSlot 4
 struct PlaceRow 5
   slot 0 s8[5]
 root places 0x80151AC0 PlaceRow 3
+#   impact_point_record (physics/impact_point_record.c): 4 players x 5 contact points of 24 bytes from 0x80140808 (player * 120 + point * 24):
+#   strongest force, its vector, a timestamp and a flag. The state map has the touched words of a 120-byte row.
+struct ImpactPoint 24
+  force     0 f32
+  vector    4 f32[3]
+  timestamp 16 f32
+  flag      20 s32
+root impact_points 0x80140808 ImpactPoint 20
+#   billboard_yaw_mtx (camera/billboard_yaw_mtx.c): the yaw billboard matrix the renderer builds each view, a 4x4 float matrix (libultra
+#   guLookAtF layout, 64 bytes) at 0x80124F30 next to the view matrix at 0x80124EF0; the state map has the nine touched words as pieces of
+#   three other blocks
+struct Mtx4F 64
+  f 0 f32[16]
+root billboard_mtx 0x80124F30 Mtx4F 1
+#   The car's parameter records (ROM tables the car record points at; enginetorque, find_best_gear, transmission, whatslips,
+#   steer_constants, carsetup, tire_desc_copy). Car+0 is the record of the car type (180 bytes, six distinct ones from 0x801108D0,
+#   chosen through the pointer table at 0x80110D08), Car+4 the tuning record (44 bytes, from 0x801116D0, chosen by tune_type_B).
+#   Names of the ported code (Parameters.enginvmi, .clutchmaxt, Tuning.clutch_gain, Car.tire_info, Car.tire_positions), else unk_<offset>.
+struct CarSpec 180
+  unk_C            0xC f32
+  unk_10           0x10 f32
+  unk_14           0x14 f32
+  unk_50           0x50 f32
+  unk_54           0x54 f32
+  tire_info_0      0x60 ptr TireDesc
+  tire_info_1      0x64 ptr TireDesc
+  tire_info_2      0x68 ptr TireDesc
+  tire_info_3      0x6C ptr TireDesc
+  tire_positions   0x78 f32[12]
+  unk_90           0x90 f32
+  enginvmi         0xA0 f32
+  unk_A4           0xA4 f32
+  clutchmaxt       0xA8 f32
+root car_specs 0x801108D0 CarSpec 6
+#   a tire description: six floats copied into the car's tire record (tire_desc_copy)
+struct TireDesc 24
+  v 0 f32[6]
+root tire_descs 0x8011F814 TireDesc 2
+struct CarTuning 44
+  unk_8        0x8 f32
+  unk_C        0xC f32
+  clutch_gain 0x10 f32
+root car_tunes 0x801116D0 CarTuning 3
+ptrfield Car 0 CarSpec
+ptrfield Car 4 CarTuning
+#   gear ratios: eight transmission types of six floats from 0x80110EC0 (the symbol D_80110EC0 to D_80110F80), entry type * 6 + gear; the
+#   gear below the first (-1) reads the last slot of the row before (find_best_gear, transmission)
+struct GearRatios 192
+  v 0 f32[48]
+root gear_ratios 0x80110EC0 GearRatios 1
+#   engine torque factors: three floats per car category (nine categories, 0x801110C4 to D_80111130), one per tune type (enginetorque)
+struct TorqueFactorRow 12
+  factor 0 f32[3]
+root torque_factors 0x801110C4 TorqueFactorRow 9
+#   the torque curve (enginetorque): 12 s16 per throttle step, 9 steps and the row above the last: 10 rows, 120 words from 0x8011F724
+#   (carsetup stores its address in Car.torquecurve)
+struct TorqueCurve 240
+  v 0 s16[120]
+root torque_curve 0x8011F724 TorqueCurve 1
+ptrfield Car 0x40C TorqueCurve
+#   the car record bytes steer_constants and skid_quad_init use that no port touched in the sessions: the second steering constant
+#   (steer_constants writes it) and the wheel heights of the rear wheels (skid_quad_init)
+field Car 0x3C8 f32 unk_3C8
+field Car 0x764 f32 unk_764
+field Car 0x768 f32 unk_768
+#   a skid-mark effect object: the pool at 0x80155B30 holds 100 of 36 bytes (poly_pool_reset: Pool.mem / count / size). Names of the ported
+#   code (EffectObj.pos, .color, .f8, .f20, .dl, .next); dl is the poly record of the mark
+struct EffectObj 36
+  next  0 ptr EffectObj
+  f8    8 f32
+  dl   12 ptr
+  pos  16 f32[3]
+  color 28 u8[4]
+  f20  32 s32
+root effect_objs 0x80155B30 EffectObj 100
+#   a skid mark in progress under one tire (car_skids_update's ns, segment_midpoint_store, skid_quad_init): 92 bytes, four per car, two
+#   cars (the update does nothing with three or more humans), from 0x80155290. Names of the ported code (.obj .start .pos .lenSq .dir
+#   .quad .left .right)
+struct SkidMark 92
+  obj      0 ptr EffectObj
+  start    4 f32[3]
+  pos     16 f32[3]
+  len_sq  28 f32
+  dir     32 f32[3]
+  quad    44 f32[6]
+  left    68 f32[3]
+  right   80 f32[3]
+root skid_marks 0x80155290 SkidMark 8
+#   the 64 resource slots (20 bytes each from 0x80156D38; player_state_get reads the state byte, player_coin_count and player_cleanup_slots
+#   reach the others through res_slot_find). The state map gives slot 0's bytes +1, +4 and +6 to blocks over the same bytes, so the
+#   array's record lost those members for every slot. Names of the state map (arr_80156D38[i].loaded .active .mode .sub .type .p0C .w10);
+#   +3 and +8 are the access trace's.
+struct ResSlot 20
+  loaded  1 s8
+  active  2 u8
+  loaded_3 3 s8
+  mode    4 u8
+  sub     5 s8
+  type    6 u8
+  unk_8   8 u32
+  p0C    12 u32
+  w10    16 u32
+root res_slots 0x80156D38 ResSlot 64
