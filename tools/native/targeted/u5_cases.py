@@ -714,6 +714,19 @@ def g_inp_fx_copy():
         out.append(S.seed(0x80020DA8, 'v', [ctrls[k % len(ctrls)], vs_addr(3), vs_addr(5)], m))
     return out
 
+A_FRQ2PITCH, A_MCMDWAIT = 0x80014D30, 0x8002193C
+
+
+def sweep_kids(m, w0, w1, r, k, ex):
+    delta = s16(w0 >> 16)
+    arg = delta if delta >= 0 else -delta
+    return [D.kid(A_FRQ2PITCH, [arg & 0xFFFFFFFF], r.choice([0, 1, 100, 0x1000, r.getrandbits(15)])),
+            D.kid(A_MCMDWAIT, [vs_addr(3), CMD], r.choice([0, 1]))]
+
+
+mcmd('synth_mcmd_pitch_sweep', 0x8002300C, n=80, extra_args=lambda r, k: [k % 2], kids=sweep_kids,
+     cmdgen=lambda r, k: ((r.choice([0, 1, 100, 0x7FFF, 0x8000, 0xFFFF, r.getrandbits(16)]) << 16) | r.getrandbits(16), r32(r)))
+
 
 def main():
     outdir = sys.argv[1]

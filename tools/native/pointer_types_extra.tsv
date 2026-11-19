@@ -282,3 +282,5 @@ pp_data_layer_compare	left	LayerKey	native	hand r1-U5	converted: parameter of th
 pp_data_layer_compare	right	LayerKey	native	hand r1-U5	converted: parameter of the native function
 pp_inpFXCopyCtrl	destination	VoiceState	native	hand r1-U5	converted: parameter of the native function
 pp_inpFXCopyCtrl	source	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_pitch_sweep	state	VoiceState	native	hand r1-U5	converted: parameter of the native function
+pp_synth_mcmd_pitch_sweep	command	MacroCommand	native	hand r1-U5	converted: parameter of the native function

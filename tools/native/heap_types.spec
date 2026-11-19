@@ -365,8 +365,7 @@ struct VoiceState 416
   volume30                 48    u32
   panning38                56    u32
   words40                  64    u32[2]
-  pitch_step_reload_48_    72    u8
-  status49                 73    u8
+  sweepNumber48            72    u8[2]
   channel        74  u8
   set            75  u8
   external4C               76    u8
@@ -387,7 +386,7 @@ struct VoiceState 416
   vibrato_value            116   u32
   vibrato_depth_keys       120   u8
   vibrato_depth_cents      121   u8
-  pitch_step_delta         124   u32
+  sweepAddition7C          124   u32[2]
   volume_target            136   u32
   glide                    140   u32
   pitch                    148   u32
@@ -397,7 +396,7 @@ struct VoiceState 416
   deadline9C               156   u32
   pan_ramp_time            168   u32
   pan_target               172   u32
-  pitch_step_count         176   u8
+  sweepCountB0             176   u8[2]
   volume_ramp_time         180   u32
   pitch_bend               184   u16
   allocationBA             186   u16

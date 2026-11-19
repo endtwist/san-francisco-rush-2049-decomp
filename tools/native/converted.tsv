@@ -219,3 +219,4 @@ salNormalizeVector	audio/musyx/salNormalizeVector.c	0x80024C9C	r1-U5	native ptr	
 salApplyMatrix	audio/musyx/salApplyMatrix.c	0x80024BF0	r1-U5	native ptr	PASS	237 cases (synthetic); mutation 11/11 (14 sites, 1 equivalent)
 data_layer_compare	audio/musyx/data_layer_compare.c	0x80016F58	r1-U5	native ptr	PASS	136 cases (synthetic); mutation 1/1
 inpFXCopyCtrl	audio/musyx/inpFXCopyCtrl.c	0x80020DA8	r1-U5	native struct	PASS	437 cases (synthetic; 43 skipped: controller 134 or more / voice index 32 or more); mutation 11/11
+synth_mcmd_pitch_sweep	audio/musyx/synth_mcmd_pitch_sweep.c	0x8002300C	r1-U5	native struct	PASS	160 cases (no recorded call: 80 synthetic seeds + variants; 160 skipped: sweep index outside 0..1); mutation 2/2

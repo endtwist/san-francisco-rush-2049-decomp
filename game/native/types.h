@@ -22224,7 +22224,7 @@ struct SequenceContext {
     u8 pending_FF4;  /* N64 +0xFF4 */
 };
 
-/* VoiceState: 360 bytes native, 416 bytes N64 */
+/* VoiceState: 364 bytes native, 416 bytes N64 */
 struct VoiceState {
     u32 command00;  /* N64 +0x0 */
     u32 current04;  /* N64 +0x4 */
@@ -22245,8 +22245,7 @@ struct VoiceState {
     u32 panning38;  /* N64 +0x38 */
     u32 panDelta3C;  /* N64 +0x3C */
     u32 words40[2];  /* N64 +0x40 */
-    u8 pitch_step_reload_48_;  /* N64 +0x48 */
-    u8 status49;  /* N64 +0x49 */
+    u8 sweepNumber48[2];  /* N64 +0x48 */
     u8 channel;  /* N64 +0x4A */
     u8 set;  /* N64 +0x4B */
     u8 external4C;  /* N64 +0x4C */
@@ -22268,7 +22267,7 @@ struct VoiceState {
     u32 vibrato_value;  /* N64 +0x74 */
     u8 vibrato_depth_keys;  /* N64 +0x78 */
     u8 vibrato_depth_cents;  /* N64 +0x79 */
-    u32 pitch_step_delta;  /* N64 +0x7C */
+    u32 sweepAddition7C[2];  /* N64 +0x7C */
     u32 volume_target;  /* N64 +0x88 */
     u32 glide;  /* N64 +0x8C */
     u32 time90;  /* N64 +0x90 */
@@ -22279,7 +22278,7 @@ struct VoiceState {
     u32 deadline9C;  /* N64 +0x9C */
     u32 pan_ramp_time;  /* N64 +0xA8 */
     u32 pan_target;  /* N64 +0xAC */
-    u8 pitch_step_count;  /* N64 +0xB0 */
+    u8 sweepCountB0[2];  /* N64 +0xB0 */
     u32 volume_ramp_time;  /* N64 +0xB4 */
     u16 pitch_bend;  /* N64 +0xB8 */
     u16 allocationBA;  /* N64 +0xBA */
