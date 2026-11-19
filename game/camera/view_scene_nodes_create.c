@@ -10,7 +10,9 @@
  * ROM: 0x800BB69C (344 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_view_scene_nodes_create(void);
@@ -18,30 +20,31 @@ void pp_view_scene_nodes_create(void);
 /* view_scene_nodes_create @ 0x800BB69C */
 void pp_view_scene_nodes_create(void)
 {
-    {
-        s32 i;
-        u32 dst;
-        s32 handle;
-        s32 val;
-        if (pp_ld_s8(0x8013F1D8u) > 0)
-            {
-                player_xform_table_clear();
-                return;
-            }
-        if (LD(g_track_index) == 7 || LD(g_track_index) == 8 || LD(g_track_index) == 9 || LD(g_track_index) == 10 || LD(g_track_index) == 11 || LD(g_track_index) == 12 || LD(g_track_index) == 13 || LD(g_track_index) == 17 || LD(g_track_index) == 18)
-            {
-                player_xform_table_clear();
-                return;
-            }
-        dst = 0x80124FD0u;
-        for (i = 0; i < (s16)pp_ld_u16(0x80151AD0u); i++)
-            {
-                handle = res_record_find_by_name(0x8012120Cu, 0, (s8)(LD(g_lang) - 1), 1);
-                val = xform_alloc();
-                pp_st_s32(dst, val);
-                scene_node_create(handle, val, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);
-                ({ u32 _o = dst; dst += 4u; _o; });
-            }
+    s32 i;
+    s32 handle;
+    s32 val;
+
+    if (unk_8013F1D8 > 0) {
+        player_xform_table_clear();
+        return;
+    }
+    if (track_index == 7 || track_index == 8 || track_index == 9 || track_index == 10 || track_index == 11 || track_index == 12 ||
+        track_index == 13 || track_index == 17 || track_index == 18) {
+        player_xform_table_clear();
+        return;
+    }
+    /* the player xform table: four words at 0x80124FD0 (scene_extra.unk_0, then unk_80124FD4.unk_0[0..2]) */
+    for (i = 0; i < nplayers; i++) {
+        s32 *slot;
+
+        handle = res_record_find_by_name(nat_map_n64(&arr_801211F8[0x14]), 0, (s8)(lang.unk_0_0 - 1), 1);
+        val = xform_alloc();
+        if (i == 0)
+            slot = &scene_extra.unk_0;
+        else
+            slot = &NAT_AT(unk_80124FD4.unk_0, i - 1);
+        *slot = val;
+        scene_node_create(handle, val, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);
     }
 }
 

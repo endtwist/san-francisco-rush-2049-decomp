@@ -7,6 +7,7 @@
  * ROM: 0x80014550 (68 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_hw_lock_init(void);

@@ -9,6 +9,7 @@
  * ROM: 0x80014624 (44 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_hwIRQEnterCritical(void);
