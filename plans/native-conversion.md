@@ -1256,3 +1256,30 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+## Round 3, batch B8 (branch `native/r3-B8`)
+
+All 9 functions of the entry are native (include `native/types.h`): `car_part_slots_init`, `car_parts_color_set`, `car_slots_clear`, `car_visuals_hide`,
+`display_list_traverse`, `dl_relocate`, `dl_tri_winding_flip` (the seven render files of round 1's B4 lane, now counted native by the schedule: the thunks of
+`display_list_traverse` and `dl_relocate` gather a registered window of the list), `race_car_object_hit_test` and `car_visuals_update` (rewritten; `Target.pos / radius`,
+`ObjNode`, `ObjPool` added to the model).
+
+**How it was verified (measured).** Calls recorded on a reference tree (22 sessions); `display_list_traverse` has no session call and `car_visuals_hide`, `dl_relocate`,
+`race_car_object_hit_test`, `car_visuals_update` got targeted seeds (`tools/native/targeted/r3_B8_*.py`, result recorded by the unconverted port). Then `diffcheck` with
+`--perturb 24`, and `--mutate --per 12 --archive`.
+
+| function | cases passed (recorded + perturbed + targeted) | left out (`tools/native/evidence/r3-B8-skipped-cases.tsv`) | mutants killed |
+|---|---:|---|---|
+| `car_part_slots_init` | 195 | 23: car index outside its table | 6 of 6 |
+| `car_parts_color_set` | 775 | 202: car index or node id outside its table | 2 of 2 (1 equivalent) |
+| `car_slots_clear` | 100 | none | 1 of 1 |
+| `car_visuals_hide` | 335 | none | 4 of 4 |
+| `display_list_traverse` | 1,120 (0 recorded: no session call) | none | 12 of 12 |
+| `dl_relocate` | 819 | none | 9 of 12 = 75% by the tool; the 3 survivors are listed in `equivalent_manual.tsv` (op 5 in `op < 5`; the saved 0xE1 address read only by an opcode 4 that the original faults on) |
+| `dl_tri_winding_flip` | 337 | none | 3 of 3 |
+| `race_car_object_hit_test` | 1,324 | 153: car, tree-node or pool index outside its table | 12 of 12 |
+| `car_visuals_update` | 4,172 | none | 10 of 12 = 83% |
+
+`car_visuals_update` links `mat3_copy`, `mat3_rotate_x`, `scene_node_pose_set` for the direct branch of `NAT_CALL` (`--extra` of those files).
+Shared files touched (additive): `tools/native/heap_types.spec` and the regenerated `game/native/types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`
+(`Target.pos`, `Target.radius`, `ObjNode`, `ObjPool`); `tools/native/converted.tsv` rows of the batch.
