@@ -105,7 +105,7 @@ pp_vadd	a	Vec3	ghost	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3
 pp_vadd	b	Vec3	ghost	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (ghost) is one of many callers
 pp_vadd	out	Vec3	ghost	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (ghost) is one of many callers
 pp_venue_object_node_activate	node	ptrshape_45	Car	Car	24	5	MISSING	trace	no member at +4,16,88,101
-pp_view_screen_point_unproject	cam	ptrshape_15	View	View	0	3	EXACT	ambiguous	bases 0,16,48,52,56,60
+pp_view_screen_point_unproject	cam	ptrshape_15	View	View	0	3	EXACT	ambiguous	bases 0,4,8,12,16,20
 pp_view_screen_point_unproject	out	Vec3	track	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (track) is one of many callers
 pp_voice_play_3d	object	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_voice_play_3d	pos	Vec3	Car	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (Car) is one of many callers

@@ -12,39 +12,33 @@
  * ROM: 0x800B811C (256 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_view_records_update(void);
 
-/* view_records_update @ 0x800B811C */
 void pp_view_records_update(void)
 {
-    {
-        s32 i;
-        u32 e;
-        u32 b;
-        for (i = 0; i < (s16)pp_ld_u16(0x80151AD0u); i++)
-            {
-                e = 0x80150B70u + (u32)i * 152u;
-                b = 0x80150BA0u + (u32)i * 152u;
-                STR(View, e, mirror_x, pp_ld_f32(e + 36 /*.f24*/));
-                STR(View, e, mirror_y, pp_ld_f32(e + 40 /*.f28*/));
-                STR(View, e, mirror_z, pp_ld_f32(e + 44 /*.f2C*/));
-                mat3_copy(e, b);
-                STR(View, e, flip_x, -LDR(View, e, flip_x));
-                STR(View, e, flip_y, -LDR(View, e, flip_y));
-                STR(View, e, flip_z, -LDR(View, e, flip_z));
-                pp_st_f32(e + 72 /*.f48*/, -pp_ld_f32(e + 72 /*.f48*/));
-                if (LD(walk_disable) == 0)
-                    {
-                        view_record_pos_to_player_node(i);
-                    }
-            }
-        hud_icons_task();
-        race_countdown_numbers_draw(pp_ld_s16(0x80152032u) > 0);
+    s32 i;
+
+    for (i = 0; i < nplayers; i++) {
+        View *v = &NAT_AT(views, i);
+
+        v->mirror_x = v->pos_24[0];
+        v->mirror_y = v->pos_24[1];
+        v->mirror_z = v->pos_24[2];
+        mat3_copy(nat_map_n64(&v->rot_0[0]), nat_map_n64(&v->rot_30[0]));
+        v->rot_30[1] = -v->rot_30[1];
+        v->rot_30[2] = -v->rot_30[2];
+        v->rot_30[3] = -v->rot_30[3];
+        v->rot_30[6] = -v->rot_30[6];
+        if (walk_disable == 0)
+            view_record_pos_to_player_node(i);
     }
+    hud_icons_task();
+    race_countdown_numbers_draw(unk_80152032 > 0);
 }
 
 PPRet pp_thunk_view_records_update(const PPArg *a)

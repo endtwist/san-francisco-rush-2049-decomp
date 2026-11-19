@@ -9,23 +9,34 @@
  * ROM: 0x800B821C (172 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_view_record_reset(s16 arg0);
 
-/* view_record_reset @ 0x800B821C */
 void pp_view_record_reset(s16 arg0)
 {
-    {
-        s32 i = (arg0 & 1) ? 0 : ((arg0 & 2) ? 1 : ((arg0 & 4) ? 2 : 3));
-        ST(views, i, player, (s8)i);
-        pp_st_f32(0x80150B70u + (u32)i * 152u + 36 /*PartSlot.f24*/, 0.0f);
-        ST(views, i, pos[1], 0.0f);
-        ST(views, i, pos[2], 0.0f);
-        mat3_copy(0x8011418Cu, 0x80150B70u + (u32)i * 152u);
-        ST(views, i, spring_save, 0.0f);
-    }
+    s32 i;
+    View *v;
+
+    /* the lowest set bit of bits 0..2, else 3 */
+    if (arg0 & 1)
+        i = 0;
+    else if (arg0 & 2)
+        i = 1;
+    else if (arg0 & 4)
+        i = 2;
+    else
+        i = 3;
+    v = &views[i];
+
+    v->player = (s8)i;
+    v->pos_24[0] = 0.0f;
+    v->pos_24[1] = 0.0f;
+    v->pos_24[2] = 0.0f;
+    mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&v->rot_0[0]));
+    v->spring_save = 0.0f;
 }
 
 PPRet pp_thunk_view_record_reset(const PPArg *a)

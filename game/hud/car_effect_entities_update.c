@@ -5,268 +5,238 @@
  * byte (+0x35D), hides or shows the puff's scene node for the player views and scales it by speed; other puffs are handled by type. Uses the frame time 0x8002EB94.
  *
  * ROM: 0x800CADA4 (2420 bytes)
+ * Native: a puff is an EffectEntity of the pool at 0x8013F1E0 (entity_pool, 100 records from 0x8013C378: spec); the cars are cars[] / game_car[]; the
+ * resource records of the scene nodes are models[]. The wheel codes the dust puffs follow are the four halfwords cars[].sviscode[]; the wheel
+ * positions are the twelve consecutive floats from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize and LookInDir
+ * are still registry calls on addresses: the direction and the matrix go through the frame slots of the unconverted port (88-byte frame, direction at
+ * offset 12, matrix at 52; audio/nat_frame.h), which disappear when they take the locals.
  */
+#include <math.h>
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_args.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
-#include "records.h"
+
+#define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
+_Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y) && WHEEL_POS_AT(5, dr_tirepos_1_z) &&
+               WHEEL_POS_AT(6, dr_tirepos_2_x_8C) && WHEEL_POS_AT(7, dr_tirepos_2_y_90) && WHEEL_POS_AT(8, dr_tirepos_2_z_94) &&
+               WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(10, dr_tirepos_3_y) && WHEEL_POS_AT(11, dr_tirepos_3_z),
+               "the wheel positions are not twelve consecutive floats");
+_Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
 
 static s32 pp_rand(void);
 static f32 pp_rand_float_max(f32 max);
 static void pp_resource_set_frame(s16 index, u16 frame);
-static void pp_vadd(u32 a, u32 b, u32 out);
+static s32 puff_handle(const EffectEntity *puff);
+static void puff_remove(EffectEntity *puff);
 void pp_car_effect_entities_update(void);
 
-static
-s32 pp_rand(void)
+static s32 pp_rand(void)
 {
-    {
-        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
-        return (LD(g_seed) >> 16) & 32767;
-    }
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
+    return (seed.unk_0_0 >> 16) & 32767;
 }
 
-static
-f32 pp_rand_float_max(f32 max)
+static f32 pp_rand_float_max(f32 max)
 {
-    {
-        f32 rannum;
-        rannum = ((f32)(pp_rand() & 32767) * max) / 32768.0f;
-        return rannum;
-    }
+    f32 rannum;
+
+    rannum = ((f32)(pp_rand() & 32767) * max) / 32768.0f;
+    return rannum;
 }
 
-static
-void pp_resource_set_frame(s16 index, u16 frame)
+static void pp_resource_set_frame(s16 index, u16 frame)
 {
-    {
-        pp_st_s16(0x8012E700u + (u32)index * 68u + 20 /*Resource.frame*/, (s16)frame);
-    }
+    NAT_AT(models, index).id = frame;
 }
 
-static
-void pp_vadd(u32 a, u32 b, u32 out)
+/* the scene-node handle word of a puff: `handle_hi` is its high half and `index` the low half */
+static s32 puff_handle(const EffectEntity *puff)
 {
-    {
-        pp_st_f32(out + 0 * 4u, pp_ld_f32(a + 0 * 4u) + pp_ld_f32(b + 0 * 4u));
-        pp_st_f32(out + 1 * 4u, pp_ld_f32(a + 1 * 4u) + pp_ld_f32(b + 1 * 4u));
-        pp_st_f32(out + 2 * 4u, pp_ld_f32(a + 2 * 4u) + pp_ld_f32(b + 2 * 4u));
-    }
+    return (s32)(((u32)(u16)puff->handle_hi << 16) | (u16)puff->index);
+}
+
+/* frees the puff's scene node and returns it to the pool */
+static void puff_remove(EffectEntity *puff)
+{
+    scene_node_free(puff->index, 0, 0);
+    pool_node_remove(nat_map_n64(&entity_pool), nat_map_n64(puff));
 }
 
 void pp_car_effect_entities_update(void)
 {
-    PP_FRAME(_fp, 88);
-    {
-        u32 puff;
-        s16 car;
-        s16 type;
-        s16 speed;
-        s16 aspeed;
-        f32 scale;
-        s32 i;
-        s32 j;
-        u32 player;
-        u32 next;
-        for (puff = pp_ld_u32(0x8013F1F0u); puff != 0; puff = next)
-            {
-                next = pp_ld_u32(puff + 0 /*Puff.next*/);
-                car = pp_ld_s16(puff + 84 /*Puff.car*/);
-                type = (s16)((pp_ld_u32(puff + 80 /*Puff.flags*/) >> 17) & 15);
-                if (pp_ld_u32(puff + 80 /*Puff.flags*/) & 16)
-                    {
-                        player = 0x80152818u + (u32)car * 952u;
-                        speed = (s16)(pp_ld_s16(player + 248 /*Player.speed*/) >> 2);
-                        aspeed = pp_f2i_s16(fabsf((f32)speed));
-                        if (pp_ld_s8(player + 861 /*Player.view*/) < 2)
-                            {
-                                scene_node_hide(pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/), 1, 1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31));
-                            }
-                        else
-                            {
-                                scene_node_show(pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/), 0, 1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31));
-                            }
-                        if (pp_ld_u16(0x8014A250u + (u32)car * 2056u + 1564 /*Car.exhaust*/ + (u32)type * 2u) != 2 || aspeed < 10)
-                            {
-                                switch ((s32)type)
-                                    {
-                                        case 0:
-                                            pp_st_u32(0x801392D8u + (u32)car * 4u, pp_ld_u32(0x801392D8u + (u32)car * 4u) & (u32)~256);
-                                        break;
-                                        case 1:
-                                            pp_st_u32(0x801392D8u + (u32)car * 4u, pp_ld_u32(0x801392D8u + (u32)car * 4u) & (u32)~512);
-                                        break;
-                                        case 2:
-                                            pp_st_u32(0x801392D8u + (u32)car * 4u, pp_ld_u32(0x801392D8u + (u32)car * 4u) & (u32)~1024);
-                                        break;
-                                        case 3:
-                                            pp_st_u32(0x801392D8u + (u32)car * 4u, pp_ld_u32(0x801392D8u + (u32)car * 4u) & (u32)~2048);
-                                        break;
-                                    }
-                                goto kill;
-                            }
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 0 * 4u));
-                        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 1 * 4u));
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 2 * 4u));
-                        vec3_normalize(_fp + 12);
-                        LookInDir(_fp + 12, _fp + 52);
-                        mat3_copy(_fp + 52, puff + 4 /*Puff.matrix*/);
-                        if (aspeed < 90)
-                            {
-                                if (speed < 0)
-                                    {
-                                        scale = ((f32)(s32)aspeed / 7.0e1f) * 0.75f + 0.25f;
-                                    }
-                                else
-                                    {
-                                        scale = ((f32)(s32)aspeed / 9.0e1f) * 0.85f + 0.15f;
-                                    }
-                                for (i = 0; i < 3; i++)
-                                    {
-                                        for (j = 0; j < 3; j++)
-                                            {
-                                                pp_st_f32(puff + 4 /*Puff.matrix*/ + (u32)i * 12u + (u32)j * 4u, pp_ld_f32(puff + 4 /*Puff.matrix*/ + (u32)i * 12u + (u32)j * 4u) * scale);
-                                            }
-                                    }
-                            }
-                        pp_st_f32(puff + 40 /*Puff.position*/ + 0 * 4u, pp_ld_f32(player + 116 /*Player.exhaust*/ + (u32)type * 12u + 0 * 4u));
-                        pp_st_f32(puff + 40 /*Puff.position*/ + 1 * 4u, pp_ld_f32(player + 116 /*Player.exhaust*/ + (u32)type * 12u + 1 * 4u));
-                        pp_st_f32(puff + 40 /*Puff.position*/ + 2 * 4u, pp_ld_f32(player + 116 /*Player.exhaust*/ + (u32)type * 12u + 2 * 4u));
-                        pp_vadd(puff + 40 /*Puff.position*/, puff + 68 /*Puff.velocity*/, puff + 40 /*Puff.position*/);
-                        pp_st_f32(puff + 40 /*Puff.position*/ + 1 * 4u, pp_ld_f32(puff + 40 /*Puff.position*/ + 1 * 4u) + 1.25f);
-                        pp_st_f32(puff + 64 /*Puff.timer*/, pp_ld_f32(puff + 64 /*Puff.timer*/) - LD(tick_dt));
-                        if (pp_ld_f32(puff + 64 /*Puff.timer*/) <= 0.0f)
-                            {
-                                pp_resource_set_frame(pp_ld_s16(puff + 52 /*Puff.id*/ + 0 /*Id.part*/ + 2 /*.index*/), pp_ld_u16(0x80142948u + 1 * 18u + (u32)pp_ld_s16(puff + 86 /*Puff.frame*/) * 2u));
-                                pp_st_s16(puff + 86 /*Puff.frame*/, (s16)(pp_ld_s16(puff + 86 /*Puff.frame*/) + 1));
-                                if (pp_ld_s16(puff + 86 /*Puff.frame*/) >= 8)
-                                    {
-                                        pp_st_s16(puff + 86 /*Puff.frame*/, 0);
-                                    }
-                                pp_st_f32(puff + 64 /*Puff.timer*/, 0.0333333f);
-                            }
-                    }
-                else
-                    if (type == 5)
-                        {
-                            do
-                                {
-                                    if (!LD(cars, car, enabled))
-                                        {
-                                            goto kill;
-                                        }
-                                    if (pp_ld_s16(puff + 86 /*Puff.frame*/) == -1)
-                                        {
-                                            if (LD(models, pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/), scaleA) < pp_ld_f32(puff + 60 /*Puff.life*/))
-                                                {
-                                                    ({ u32 _t9 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; pp_st_f32(_t9, pp_ld_f32(_t9) + 0.04f); });
-                                                }
-                                            else
-                                                {
-                                                    pp_st_s16(puff + 86 /*Puff.frame*/, 0);
-                                                }
-                                        }
-                                    else
-                                        {
-                                            if (pp_ld_s16(puff + 86 /*Puff.frame*/) < 8)
-                                                {
-                                                    ({ u32 _t10 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; pp_st_f32(_t10, pp_ld_f32(_t10) - 0.03f); });
-                                                }
-                                            else
-                                                {
-                                                    ({ u32 _t11 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; pp_st_f32(_t11, pp_ld_f32(_t11) + 0.03f); });
-                                                }
-                                            if (pp_ld_s16(puff + 86 /*Puff.frame*/) >= 14)
-                                                {
-                                                    pp_st_s16(puff + 86 /*Puff.frame*/, 0);
-                                                }
-                                            else
-                                                {
-                                                    pp_st_s16(puff + 86 /*Puff.frame*/, (s16)(pp_ld_s16(puff + 86 /*Puff.frame*/) + 1));
-                                                }
-                                        }
-                                    player = 0x80152818u + (u32)car * 952u;
-                                    pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(player + 8 /*Player.position*/ + 0 * 4u));
-                                    pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(player + 8 /*Player.position*/ + 1 * 4u));
-                                    pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(player + 8 /*Player.position*/ + 2 * 4u));
-                                    pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 0 * 12u + 0 * 4u) * pp_ld_f32(puff + 68 /*Puff.velocity*/ + 0 * 4u));
-                                    pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 0 * 12u + 1 * 4u) * pp_ld_f32(puff + 68 /*Puff.velocity*/ + 0 * 4u));
-                                    pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 0 * 12u + 2 * 4u) * pp_ld_f32(puff + 68 /*Puff.velocity*/ + 0 * 4u));
-                                    pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 2 * 12u + 0 * 4u) * pp_ld_f32(puff + 68 /*Puff.velocity*/ + 2 * 4u));
-                                    pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 2 * 12u + 1 * 4u) * pp_ld_f32(puff + 68 /*Puff.velocity*/ + 2 * 4u));
-                                    pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 2 * 12u + 2 * 4u) * pp_ld_f32(puff + 68 /*Puff.velocity*/ + 2 * 4u));
-                                    pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 1 * 12u + 0 * 4u) * pp_ld_f32(0x8011744Cu + LD(cars, car, car_type) * 4u));
-                                    pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 1 * 12u + 1 * 4u) * pp_ld_f32(0x8011744Cu + LD(cars, car, car_type) * 4u));
-                                    pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) + pp_ld_f32(player + 44 /*Player.matrix*/ + 1 * 12u + 2 * 4u) * pp_ld_f32(0x8011744Cu + LD(cars, car, car_type) * 4u));
-                                    pp_st_f32(puff + 40 /*Puff.position*/ + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
-                                    pp_st_f32(puff + 40 /*Puff.position*/ + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));
-                                    pp_st_f32(puff + 40 /*Puff.position*/ + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
-                                }
-                            while (0);
-                        }
-                    else
-                        {
-                            pp_st_f32(puff + 60 /*Puff.life*/, pp_ld_f32(puff + 60 /*Puff.life*/) - LD(tick_dt));
-                            if (pp_ld_f32(puff + 60 /*Puff.life*/) <= 0.0f)
-                                {
-kill:
-                                    scene_node_free(pp_ld_s16(puff + 52 /*Puff.id*/ + 0 /*Id.part*/ + 2 /*.index*/), 0, 0);
-                                    pool_node_remove(0x8013F1E0u, puff);
-                                    continue;
-                                }
-                            LD(tick_dt);
-                            if (pp_ld_f32(puff + 60 /*Puff.life*/) < 1.0f)
-                                {
-                                    if (pp_ld_u8(0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 63 /*Resource.alpha*/) >= 9)
-                                        {
-                                            ({ u32 _t14 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 63 /*Resource.alpha*/; STR(rec3_63, _t14, alpha, (u8)(LDR(rec3_63, _t14, alpha) - 9)); });
-                                        }
-                                }
-                            if (type == 4)
-                                {
-                                    ({ u32 _t15 = puff + 40 /*Puff.position*/ + 0 * 4u; pp_st_f32(_t15, pp_ld_f32(_t15) + (pp_rand_float_max(0.3f) - 0.15f)); });
-                                    ({ u32 _t16 = puff + 40 /*Puff.position*/ + 1 * 4u; pp_st_f32(_t16, pp_ld_f32(_t16) + pp_rand_float_max(0.25f)); });
-                                    ({ u32 _t17 = puff + 40 /*Puff.position*/ + 2 * 4u; pp_st_f32(_t17, pp_ld_f32(_t17) + (pp_rand_float_max(0.15f) - 0.075f)); });
-                                    ({ u32 _t18 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; pp_st_f32(_t18, pp_ld_f32(_t18) + 0.05f); });
-                                }
-                            pp_st_f32(puff + 64 /*Puff.timer*/, pp_ld_f32(puff + 64 /*Puff.timer*/) - LD(tick_dt));
-                            if (pp_ld_f32(puff + 64 /*Puff.timer*/) <= 0.0f)
-                                {
-                                    if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
-                                        {
-                                            pp_resource_set_frame(pp_ld_s16(puff + 52 /*Puff.id*/ + 0 /*Id.part*/ + 2 /*.index*/), pp_ld_u16(0x80142948u + 0 * 18u + (u32)pp_ld_s16(puff + 86 /*Puff.frame*/) * 2u));
-                                            if (pp_ld_u32(puff + 80 /*Puff.flags*/) & 1)
-                                                {
-                                                    pp_st_s16(puff + 86 /*Puff.frame*/, (s16)(pp_ld_s16(puff + 86 /*Puff.frame*/) + 1));
-                                                    if (pp_ld_s16(puff + 86 /*Puff.frame*/) >= 8)
-                                                        {
-                                                            pp_st_s16(puff + 86 /*Puff.frame*/, 0);
-                                                        }
-                                                }
-                                            else
-                                                {
-                                                    pp_st_s16(puff + 86 /*Puff.frame*/, (s16)(pp_ld_s16(puff + 86 /*Puff.frame*/) - 1));
-                                                    if (pp_ld_s16(puff + 86 /*Puff.frame*/) < 0)
-                                                        {
-                                                            pp_st_s16(puff + 86 /*Puff.frame*/, 7);
-                                                        }
-                                                }
-                                        }
-                                    pp_st_f32(puff + 64 /*Puff.timer*/, 0.0333333f);
-                                }
-                            if (type >= 6)
-                                {
-                                    ({ u32 _t22 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; pp_st_f32(_t22, pp_ld_f32(_t22) + 0.03f); });
-                                }
-                            else
-                                {
-                                    ({ u32 _t23 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; STR(rec3_12, _t23, scale, LDR(rec3_12, _t23, scale) + 0.05f); });
-                                }
-                            pp_st_f32(puff + 40 /*Puff.position*/ + 0 * 4u, pp_ld_f32(puff + 40 /*Puff.position*/ + 0 * 4u) + pp_ld_f32(puff + 68 /*Puff.velocity*/ + 0 * 4u) * LD(tick_dt));
-                            pp_st_f32(puff + 40 /*Puff.position*/ + 1 * 4u, pp_ld_f32(puff + 40 /*Puff.position*/ + 1 * 4u) + pp_ld_f32(puff + 68 /*Puff.velocity*/ + 1 * 4u) * LD(tick_dt));
-                            pp_st_f32(puff + 40 /*Puff.position*/ + 2 * 4u, pp_ld_f32(puff + 40 /*Puff.position*/ + 2 * 4u) + pp_ld_f32(puff + 68 /*Puff.velocity*/ + 2 * 4u) * LD(tick_dt));
-                        }
+    EffectEntity *puff;
+    EffectEntity *next;
+    s16 car;
+    s16 type;
+    s16 speed;
+    s16 aspeed;
+    f32 scale;
+    s32 i;
+    s32 j;
+    const CarData *player;
+
+    for (puff = entity_pool.active; puff != NULL; puff = next) {
+        next = puff->next;
+        car = puff->car;
+        type = (s16)((puff->flags >> 17) & 15);
+        if (puff->flags & 16) {
+            u32 dir;
+            u32 mat;
+            u32 *flags;
+
+            player = &NAT_AT(game_car, car);
+            /* the speed is the halfword at +0xF8: the upper half of the word the model holds as mph_F8 */
+            speed = (s16)((s16)((u32)player->mph_F8 >> 16) >> 2);
+            aspeed = pp_f2i_s16(fabsf((f32)speed));
+            if (player->render_state < 2)
+                scene_node_hide(puff_handle(puff), 1, 1 << (player->slot_35C & 31));
+            else
+                scene_node_show(puff_handle(puff), 0, 1 << (player->slot_35C & 31));
+            flags = &NAT_AT(carflags, car).flags;
+            if ((&NAT_AT(cars, car).sviscode[0])[nat_idx(type, 4)] != 2 || aspeed < 10) {
+                switch ((s32)type) {
+                case 0:
+                    *flags = *flags & (u32)~256;
+                    break;
+                case 1:
+                    *flags = *flags & (u32)~512;
+                    break;
+                case 2:
+                    *flags = *flags & (u32)~1024;
+                    break;
+                case 3:
+                    *flags = *flags & (u32)~2048;
+                    break;
+                }
+                puff_remove(puff);
+                continue;
             }
+            dir = nat_map_n64(NAT_FRAME_SLOT(88, 12));
+            mat = nat_map_n64(NAT_FRAME_SLOT(88, 52));
+            nat_st_f32(dir + 0, player->dir_14[0]);
+            nat_st_f32(dir + 4, player->dir_14[1]);
+            nat_st_f32(dir + 8, player->dir_14[2]);
+            vec3_normalize(dir);
+            LookInDir(dir, mat);
+            mat3_copy(mat, nat_map_n64(&puff->matrix[0]));
+            if (aspeed < 90) {
+                if (speed < 0)
+                    scale = ((f32)(s32)aspeed / 7.0e1f) * 0.75f + 0.25f;
+                else
+                    scale = ((f32)(s32)aspeed / 9.0e1f) * 0.85f + 0.15f;
+                for (i = 0; i < 3; i++) {
+                    for (j = 0; j < 3; j++)
+                        puff->matrix[i * 3 + j] = puff->matrix[i * 3 + j] * scale;
+                }
+            }
+            {
+                const f32 *wheel = player->dr_tirepos_0_dr_tirepos;
+                const f32 *w = wheel + nat_idx(type, 4) * 3;
+
+                puff->position[0] = w[0];
+                puff->position[1] = w[1];
+                puff->position[2] = w[2];
+            }
+            puff->position[0] = puff->position[0] + puff->velocity[0];
+            puff->position[1] = puff->position[1] + puff->velocity[1];
+            puff->position[2] = puff->position[2] + puff->velocity[2];
+            puff->position[1] = puff->position[1] + 1.25f;
+            puff->timer = puff->timer - tick_dt;
+            if (puff->timer <= 0.0f) {
+                pp_resource_set_frame(puff->index, NAT_AT(puff_frames, 1).frame[nat_idx(puff->frame, 9)]);
+                puff->frame = (s16)(puff->frame + 1);
+                if (puff->frame >= 8)
+                    puff->frame = 0;
+                puff->timer = 0.0333333f;
+            }
+        } else if (type == 5) {
+            f32 at[3];
+            ModelRec *node;
+
+            if (!NAT_AT(cars, car).enabled) {
+                puff_remove(puff);
+                continue;
+            }
+            node = &NAT_AT(models, puff_handle(puff));
+            if (puff->frame == -1) {
+                if (node->scaleA < puff->life)
+                    node->scaleA = node->scaleA + 0.04f;
+                else
+                    puff->frame = 0;
+            } else {
+                if (puff->frame < 8)
+                    node->scaleA = node->scaleA - 0.03f;
+                else
+                    node->scaleA = node->scaleA + 0.03f;
+                if (puff->frame >= 14)
+                    puff->frame = 0;
+                else
+                    puff->frame = (s16)(puff->frame + 1);
+            }
+            player = &NAT_AT(game_car, car);
+            at[0] = player->pos[0];
+            at[1] = player->pos[1];
+            at[2] = player->pos[2];
+            at[0] = at[0] + player->matrix[0 * 3 + 0] * puff->velocity[0];
+            at[1] = at[1] + player->matrix[0 * 3 + 1] * puff->velocity[0];
+            at[2] = at[2] + player->matrix[0 * 3 + 2] * puff->velocity[0];
+            at[0] = at[0] + player->matrix[2 * 3 + 0] * puff->velocity[2];
+            at[1] = at[1] + player->matrix[2 * 3 + 1] * puff->velocity[2];
+            at[2] = at[2] + player->matrix[2 * 3 + 2] * puff->velocity[2];
+            at[0] = at[0] + player->matrix[1 * 3 + 0] * NAT_AT(arr_8011744C, cars[car].car_type);
+            at[1] = at[1] + player->matrix[1 * 3 + 1] * arr_8011744C[cars[car].car_type];
+            at[2] = at[2] + player->matrix[1 * 3 + 2] * arr_8011744C[cars[car].car_type];
+            puff->position[0] = at[0];
+            puff->position[1] = at[1];
+            puff->position[2] = at[2];
+        } else {
+            ModelRec *node;
+
+            puff->life = puff->life - tick_dt;
+            if (puff->life <= 0.0f) {
+                puff_remove(puff);
+                continue;
+            }
+            node = &NAT_AT(models, puff_handle(puff));
+            if (puff->life < 1.0f) {
+                if (node->alpha >= 9)
+                    node->alpha = (u8)(node->alpha - 9);
+            }
+            if (type == 4) {
+                puff->position[0] = puff->position[0] + (pp_rand_float_max(0.3f) - 0.15f);
+                puff->position[1] = puff->position[1] + pp_rand_float_max(0.25f);
+                puff->position[2] = puff->position[2] + (pp_rand_float_max(0.15f) - 0.075f);
+                node->scaleA = node->scaleA + 0.05f;
+            }
+            puff->timer = puff->timer - tick_dt;
+            if (puff->timer <= 0.0f) {
+                if (unk_80156994 || track_index >= 6) {
+                    pp_resource_set_frame(puff->index, NAT_AT(puff_frames, 0).frame[nat_idx(puff->frame, 9)]);
+                    if (puff->flags & 1) {
+                        puff->frame = (s16)(puff->frame + 1);
+                        if (puff->frame >= 8)
+                            puff->frame = 0;
+                    } else {
+                        puff->frame = (s16)(puff->frame - 1);
+                        if (puff->frame < 0)
+                            puff->frame = 7;
+                    }
+                }
+                puff->timer = 0.0333333f;
+            }
+            if (type >= 6)
+                node->scaleA = node->scaleA + 0.03f;
+            else
+                node->scaleA = node->scaleA + 0.05f;
+            puff->position[0] = puff->position[0] + puff->velocity[0] * tick_dt;
+            puff->position[1] = puff->position[1] + puff->velocity[1] * tick_dt;
+            puff->position[2] = puff->position[2] + puff->velocity[2] * tick_dt;
+        }
     }
 }
 

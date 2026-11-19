@@ -6,105 +6,95 @@
  * ratio), puts the dot at the car's position, and flashes it.
  *
  * ROM: 0x80109A60 (1268 bytes)
+ * Native: the blit is a Blit record, the cars are cars[] / game_car[], the map origin is map_origin[players - 1] (spec) and the texture size
+ * arr_80116198[5].unk_4; the draw slot of the blit is ui_sprites[render_slot].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static s32 pp_Hidden(u32 blt, s32 hide);
-s32 pp_AnimateDot(u32 blt);
+#define MAP_MAX_Z (hud_801407B8.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
+#define MAP_MIN_Z (unk_801403DC.unk_3FC)
+#define MAP_TEXTURE_SIZE (arr_80116198[5].unk_4)
 
-static
-s32 pp_Hidden(u32 blt, s32 hide)
+static s32 pp_Hidden(Blit *blt, s32 hide);
+s32 pp_AnimateDot(Blit *blt);
+
+static s32 pp_Hidden(Blit *blt, s32 hide)
 {
-    {
-        if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
-            {
-                pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
-                UpdateBlit(blt);
-            }
-        return pp_ld_s8(blt + 26 /*Blit.Hide*/);
+    if (hide != blt->hide) {
+        blt->hide = (s8)hide;
+        UpdateBlit(nat_map_n64(blt));
     }
+    return blt->hide;
 }
 
-s32 pp_AnimateDot(u32 blt)
+s32 pp_AnimateDot(Blit *blt)
 {
-    {
-        u32 m;
-        u32 car;
-        s16 b;
-        s16 flash;
-        s16 slot;
-        s16 size;
-        u32 id;
-        s32 world_width;
-        s32 world_height;
-        s32 map_width;
-        s32 map_height;
-        s32 xo;
-        s32 yo;
-        id = LDR(rec13, blt, anim_id);
-        slot = pp_ld_s8(0x80142DB4u + (id & 15) * 1u);
-        if (pp_Hidden(blt, LD(g_nplayers) >= 5 || slot == -1 || !pp_ld_s8(0x80156BDCu)))
-            return 1;
-        m = 0x8014A250u + (u32)slot * 2056u;
-        car = 0x80152818u + (u32)slot * 952u;
-        world_width = LD(map_max) - LD(map_min);
-        world_height = pp_ld_s16(0x801407B4u + 4 /*WorldPoint.z*/) - pp_ld_s16(0x801407D4u + 4 /*WorldPoint.z*/);
-        size = LDR(rec13, blt, height);
-        if (world_height < world_width)
-            {
-                map_width = pp_ld_s32(0x801161C4u) - 8;
-                map_height = pp_div_s32((s32)((u32)world_height * (u32)(pp_ld_s32(0x801161C4u) - 8)), world_width);
-            }
-        else
-            {
-                map_height = pp_ld_s32(0x801161C4u) - 8;
-                map_width = pp_div_s32((s32)((u32)world_width * (u32)(pp_ld_s32(0x801161C4u) - 8)), world_height);
-            }
-        xo = pp_div_s32(pp_ld_s32(0x801161C4u) - map_width - 8, 2) + 4;
-        yo = pp_div_s32(pp_ld_s32(0x801161C4u) - map_height - 8, 2) + 4;
-        STR(rec13, blt, x, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 0 /*MapOrigin.x*/) + xo - pp_div_s32(size + pp_ld_s32(0x801161C4u), 2)));
-        STR(rec13, blt, y, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 4 /*MapOrigin.y*/) + yo - pp_div_s32(size + pp_ld_s32(0x801161C4u), 2)));
-        if (LD(mirror_b))
-            {
-                ({ u32 _t1 = blt + 14 /*Blit.X*/; STR(rec13_14, _t1, x, pp_cv_s16((f32)LDR(rec13_14, _t1, x) + ((pp_ld_f32(car + 8 /*Car.position*/ + 0 * 4u) - (f32)(s32)LD(map_min)) * (f32)map_width) / (f32)world_width)); });
-            }
-        else
-            {
-                ({ u32 _t2 = blt + 14 /*Blit.X*/; STR(rec13_14, _t2, x, pp_cv_s16((f32)LDR(rec13_14, _t2, x) + ((f32)(map_width - 1) - ((pp_ld_f32(car + 8 /*Car.position*/ + 0 * 4u) - (f32)(s32)LD(map_min)) * (f32)map_width) / (f32)world_width))); });
-            }
-        ({ u32 _t3 = blt + 16 /*Blit.Y*/; STR(rec13_16, _t3, y, pp_cv_s16((f32)LDR(rec13_16, _t3, y) + ((pp_ld_f32(car + 8 /*Car.position*/ + 2 * 4u) - (f32)(s32)pp_ld_s16(0x801407D4u + 4 /*WorldPoint.z*/)) * (f32)map_height) / (f32)world_height)); });
-        ({ u32 _t4 = 0x80140BF0u + LDR(rec13, blt, render_slot) * 32u + 21 /*RenderRec.flags*/; pp_st_u8(_t4, (u8)(pp_ld_u8(_t4) | 1)); });
-        if (size)
-            {
-            }
-        flash = (s16)(pp_ld_s8(car + 856 /*Car.dead*/) || pp_ld_s8(m + 1600 /*Model.crash*/) || !pp_ld_s8(m + 2027 /*Model.collidable*/) || pp_ld_s8(m + 2015 /*Model.hide*/) || pp_ld_s16(m + 1732 /*Model.hit_target*/) != -1);
-        if (pp_ld_s8(car + 857 /*Car.active*/) > 0)
-            flash = 0;
-        if (slot < pp_ld_s16(0x801543CAu))
-            {
-                STR(rec13, blt, alpha, (u8)((pp_ld_u32(0x8002E8E8u + 636 /*Clock.tick*/) & 8) && flash ? 64 : 255));
-                if (pp_ld_s8(m + 1996 /*Model.mode*/) == 2)
-                    stat_race_update(blt, (s32)slot, (s32)size, (s32)size);
-                else
-                    if (pp_ld_s8(m + 1996 /*Model.mode*/) == 1)
-                        stat_race_update(blt, 7, (s32)size, (s32)size);
-            }
-        else
-            {
-                return pp_Hidden(blt, 1);
-            }
-        UpdateBlit(blt);
+    const Car *m;
+    const CarData *car;
+    s16 flash;
+    s16 slot;
+    s16 size;
+    u32 id;
+    s32 world_width;
+    s32 world_height;
+    s32 map_width;
+    s32 map_height;
+    s32 xo;
+    s32 yo;
+    const HudXY *origin;
+
+    id = blt->anim_id;
+    slot = arr_80142DB4[id & 15];
+    if (pp_Hidden(blt, nplayers >= 5 || slot == -1 || !unk_80156B88.unk_54))
         return 1;
+    m = &NAT_AT(cars, slot);
+    car = &NAT_AT(game_car, slot);
+    world_width = map_max - map_min;
+    world_height = MAP_MAX_Z - MAP_MIN_Z;
+    size = blt->height;
+    if (world_height < world_width) {
+        map_width = MAP_TEXTURE_SIZE - 8;
+        map_height = pp_div_s32((s32)((u32)world_height * (u32)(MAP_TEXTURE_SIZE - 8)), world_width);
+    } else {
+        map_height = MAP_TEXTURE_SIZE - 8;
+        map_width = pp_div_s32((s32)((u32)world_width * (u32)(MAP_TEXTURE_SIZE - 8)), world_height);
     }
+    xo = pp_div_s32(MAP_TEXTURE_SIZE - map_width - 8, 2) + 4;
+    yo = pp_div_s32(MAP_TEXTURE_SIZE - map_height - 8, 2) + 4;
+    origin = &NAT_AT(map_origin, nplayers - 1);
+    blt->x = (s16)(origin->x + xo - pp_div_s32(size + MAP_TEXTURE_SIZE, 2));
+    blt->y = (s16)(origin->y + yo - pp_div_s32(size + MAP_TEXTURE_SIZE, 2));
+    if (mirror_b.unk_0_0) {
+        blt->x = pp_cv_s16((f32)blt->x + ((car->pos[0] - (f32)(s32)map_min) * (f32)map_width) / (f32)world_width);
+    } else {
+        blt->x = pp_cv_s16((f32)blt->x + ((f32)(map_width - 1) - ((car->pos[0] - (f32)(s32)map_min) * (f32)map_width) / (f32)world_width));
+    }
+    blt->y = pp_cv_s16((f32)blt->y + ((car->pos[2] - (f32)(s32)MAP_MIN_Z) * (f32)map_height) / (f32)world_height);
+    NAT_AT(ui_sprites, blt->render_slot).flags = (u8)(ui_sprites[blt->render_slot].flags | 1);
+    flash = (s16)(car->clear || m->enabled || !m->done_b || m->hide_car_7DF_ || m->respawn != -1);
+    if (car->pl_excluded > 0)
+        flash = 0;
+    if (slot < track_801527A4.nslots) {
+        blt->alpha = (u8)((tick & 8) && flash ? 64 : 255);
+        if (m->kind == 2)
+            stat_race_update(nat_map_n64(blt), (s32)slot, (s32)size, (s32)size);
+        else if (m->kind == 1)
+            stat_race_update(nat_map_n64(blt), 7, (s32)size, (s32)size);
+    } else {
+        return pp_Hidden(blt, 1);
+    }
+    UpdateBlit(nat_map_n64(blt));
+    return 1;
 }
 
 PPRet pp_thunk_AnimateDot(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateDot(a[0].v.i);
+    r.i = (u32)pp_AnimateDot((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_AnimateDot = { "AnimateDot", 0x80109A60u, "i", 'i', 32, pp_thunk_AnimateDot, 'g' };

@@ -12,94 +12,119 @@
  * zero.
  *
  * ROM: 0x800EEDB0 (1240 bytes)
+ * Native: the anchors are clock_anchor[players - 1] and, in mode 4 with two or more players, map_origin[players - 1] (spec); the beep counter is
+ * arr_80116198[4].unk_0. The five digits are a local array; text_draw is still a registry call that takes the address of a string, so each character
+ * goes through the string slot of the unconverted port (216-byte frame, offset 0xC8: character and terminator; audio/nat_frame.h), which disappears
+ * when text_draw takes the string.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "native/nat_nb.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
-#define NPLAYERS 0x80151AD0u
+s32 pp_hud_time_remaining_clock(s32 arg0);
 
 s32 pp_hud_time_remaining_clock(s32 arg0)
 {
-    PP_FRAME(fp, 0xD8);
+    u8 digit[5];
+    u32 str;
+    u32 lock;
+    s32 mode;
+    f32 left;
+    s32 s0;
+    s32 x;
+    s32 y;
+    s32 n;
+    s32 slot;
+    s32 wd;
+    s32 wc;
+    s32 wcol;
+    s32 k;
+
     (void)arg0;
-    if ((s32)(LD(g_gstate) << 9) >= 0)
+    if ((s32)(gstate << 9) >= 0)
         return 1;
-    if (LD(hud_options.clock_enabled) == 0)
+    if (hud_options_8015B24C.clock_enabled == 0)
         return 1;
-    s32 mode = LD(g_game_mode);
-    if (mode == 6 && pp_ld_u32(0x80140B08u) == 0)
+    mode = game_mode;
+    if (mode == 6 && battle_rules.win_type == 0)
         return 1;
-    if (mode == 4 && LD(stunt_rules.win_type) == 1)
+    if (mode == 4 && stunt_rules.win_type == 1)
         return 1;
     if (mode == 0 || mode == 1 || mode == 3)
         return 1;
-    f32 left = viGetTimeToDeadline();
-    s32 s0 = pp_f2i_s32(left);
+    left = viGetTimeToDeadline();
+    s0 = pp_f2i_s32(left);
     if (s0 < 0)
         s0 = 0;
-    pp_st_s32(0x80124F74u, s0);
+    unk_80124F74 = s0;
     if (s0 < 31) {
-        s32 v0 = pp_ld_s32(0x801161B8u);
-        if (!(v0 < s0)) {
-            pp_st_s32(0x801161B8u, v0 < 6 ? v0 - 1 : 5);
-            if (pp_ld_s8(0x8011FFC0u) != 0)
+        s32 beeps = arr_80116198[4].unk_0;
+
+        if (!(beeps < s0)) {
+            arr_80116198[4].unk_0 = beeps < 6 ? beeps - 1 : 5;
+            if (unk_8011FFC0 != 0)
                 snd_play(2, 0, 2, 0);
         }
-        if (pp_ld_s32(0x80124F74u) < 6 && (pp_ld_u32(0x8002EB64u) & 8))
+        if (unk_80124F74 < 6 && (tick & 8))
             return 1;
     } else {
-        pp_st_s32(0x801161B8u, 30);
+        arr_80116198[4].unk_0 = 30;
     }
-    u32 v = (u32)(LD(g_nplayers) << 3) + 0x80115C68u;
-    s32 x = pp_ld_s32(v - 8), y = pp_ld_s32(v - 4);
+    x = NAT_AT(clock_anchor, nplayers - 1).x;
+    y = clock_anchor[nplayers - 1].y;
     text_depth_set(0.0f);
-    ST(justify_v, 3);
-    ST(g_justify, 1);
-    if (LD(g_game_mode) == 4) {
-        s32 n = LD(g_nplayers);
+    justify_v = 3;
+    justify = 1;
+    if (game_mode == 4) {
+        n = nplayers;
         if (n >= 2) {
-            u32 a = (u32)(n << 3) + 0x801160A8u;
-            x = pp_ld_s32(a - 8);
-            y = pp_ld_s32(a - 4);
-            ST(justify_v, 1);
+            x = NAT_AT(map_origin, n - 1).x;
+            y = map_origin[n - 1].y;
+            justify_v = 1;
         }
     }
-    u32 buf = fp + 0xCC;
-    pp_st_u8(buf + 0, (u8)(s0 / 600 + '0'));
-    pp_st_u8(buf + 1, (u8)(s0 / 60 % 10 + '0'));
-    pp_st_u8(buf + 2, ':');
-    pp_st_u8(buf + 3, (u8)(s0 / 10 % 6 + '0'));
-    pp_st_u8(buf + 4, (u8)(s0 % 10 + '0'));
-    s32 n = LD(g_nplayers);
-    s32 slot = n == 1 ? 9 : n < 4 ? 8 : 5;
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    digit[0] = (u8)(s0 / 600 + '0');
+    digit[1] = (u8)(s0 / 60 % 10 + '0');
+    digit[2] = ':';
+    digit[3] = (u8)(s0 / 10 % 6 + '0');
+    digit[4] = (u8)(s0 % 10 + '0');
+    n = nplayers;
+    slot = n == 1 ? 9 : n < 4 ? 8 : 5;
+    lock = nat_map_n64(&arr_801461C0[4]);
+    rom_osRecvMesg(lock, 0, 1);
     text_font_set(slot);
-    rom_osSendMesg(0x801461D0u, 0, 0);
-    s32 wd = font_char_width(0x38) + 1;
-    s32 wc = font_char_width(0x3A);
-    s32 wcol = wc + 1;
-    pp_st_s32(fp + 0xC0, wcol);
+    rom_osSendMesg(lock, 0, 0);
+    wd = font_char_width(0x38) + 1;
+    wc = font_char_width(0x3A);
+    wcol = wc + 1;
     x -= (wd * 3 + wc + 1) / 2;
-    u32 str = fp + 0xC8;
-    for (u32 p = buf; p != buf + 5; p++) {
-        u8 ch = pp_ld_u8(p);
-        pp_st_u8(str + 1, 0);
-        pp_st_u8(str, ch);
-        if (!(p < buf + 1) || ch != '0') {
-            s32 ys = (s16)y, y1 = (s16)(y + 1);
+    str = nat_map_n64(NAT_FRAME_SLOT(0xD8, 0xC8));
+    for (k = 0; k < 5; k++) {
+        u8 ch = digit[k];
+
+        nb_put8(str + 1, 0);
+        nb_put8(str, ch);
+        if (!(k < 1) || ch != '0') {
+            s32 ys = (s16)y;
+            s32 y1 = (s16)(y + 1);
+
             text_color_set(0);
             text_draw((s32)(s16)(x + 1), y1, str);
             text_color_set(14);
             text_draw((s32)(s16)x, ys, str);
         }
-        if (p == buf + 1 || p == buf + 2)
-            x += (wd + pp_ld_s32(fp + 0xC0)) / 2;
+        if (k == 1 || k == 2)
+            x += (wd + wcol) / 2;
         else
             x += wd;
     }
-    ST(justify_v, 3);
-    ST(g_justify, 0);
+    justify_v = 3;
+    justify = 0;
     text_depth_set(-1.0f);
     return 1;
 }

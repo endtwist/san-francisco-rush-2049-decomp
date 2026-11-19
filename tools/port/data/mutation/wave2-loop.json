@@ -21,25 +21,31 @@
   "src_sha": "89e45020f865dd97179f44d1d1f4bedb6579c6330b7660c9e9049f6434bf0a25"
  },
  "AnimateTraffic": {
-  "code_lines": 64,
+  "cases": 287,
+  "code_lines": 61,
   "equivalent": 1,
-  "executed_lines": 60,
-  "killed": 7,
+  "executed_lines": 56,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 81: killed",
-   "' + ' -> ' - ' line 84: killed",
-   "' + ' -> ' - ' line 64: killed",
-   "' + ' -> ' - ' line 62: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 51: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 74: killed",
-   "' + ' -> ' - ' line 59: killed",
-   "' + ' -> ' - ' line 47: killed"
+   "' + ' -> ' - ' line 69: EQUIVALENT (identical object)",
+   "' + ' -> ' - ' line 86: killed",
+   "' * ' -> ' + ' line 91: killed",
+   "' + ' -> ' - ' line 82: killed",
+   "' == ' -> ' != ' line 56: killed",
+   "' - ' -> ' + ' line 85: killed",
+   "' * ' -> ' + ' line 89: killed",
+   "' * ' -> ' + ' line 49: killed",
+   "' - ' -> ' + ' line 93: killed",
+   "' == ' -> ' != ' line 88: killed",
+   "' < ' -> ' <= ' line 83: SURVIVED",
+   "' + ' -> ' - ' line 80: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 195,
-  "sites_total": 197,
+  "mutants": 11,
+  "sites_executed": 42,
+  "sites_total": 42,
   "src": "game/hud/AnimateTraffic.c",
-  "src_sha": "72fd91f6718de16a6ae62d380c4dbcd45b63d9aa3994b23d8c12df5ff9973814"
+  "src_sha": "9b3f7a715606572d9d88d2202ae26cd79067d1db216e2c0eabead0bb9e086025",
+  "via": "native-diffcheck"
  },
  "GetHighScoreName": {
   "code_lines": 157,

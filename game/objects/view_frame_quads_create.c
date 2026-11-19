@@ -8,70 +8,82 @@
  * creating a multi-blit from one of two lists (HUD flag 128 chooses).
  *
  * ROM: 0x800B8374 (732 bytes)
+ * Native: the rectangle rows are scroll_points[(players - 1) * 4 + view] (spec), the primitive lists point_lists[view].list (PointList, made at the
+ * address prim_alloc returns), the texture record point_scroll_dims.dims and the flag table frame_quad_flags ((players - 1) * 4 + view) / scroll_done. MBOX_FindTexture_Err and
+ * prim_alloc are still registry calls on addresses: the twelve quad coordinates, the texture id the first one writes, and the four parameter bytes copied
+ * from 0x8011464C go through the frame slots of the unconverted port (56-byte frame: coordinates at offset 0, id at 48, parameter at 52;
+ * audio/nat_frame.h), which disappear when they take the locals.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_args.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
-#include "records.h"
+
+#define QUAD_TEXTURE_NAME 0x801202E8u /* ROM string: the texture of the frame quads */
+#define QUAD_LIST_FLAG_128 0x8011421Cu /* ROM blit lists: the multi-blit of the frame quads (HUD flag 128 chooses) */
+#define QUAD_LIST_DEFAULT 0x801141D4u
 
 void pp_view_frame_quads_create(void);
 
-/* view_frame_quads_create @ 0x800B8374 */
 void pp_view_frame_quads_create(void)
 {
-    PP_FRAME(_fp, 56);
-    {
-        s32 i;
-        s32 k;
-        f32 scale;
-        f32 left;
-        f32 top;
-        f32 right;
-        f32 bottom;
-        u32 list;
-        pp_st_s32(0x801391E4u, 1025);
-        for (i = 0; i < 4; i++)
-            {
-                pp_copy(_fp + 52, 0x8011464Cu, 4u);
-                pp_st_u32(0x80114638u, MBOX_FindTexture_Err(0x801202E8u, _fp + 48, 0, (s8)(LD(g_lang) - 1), 1));
-                scale = (f32)pp_ld_s32(0x801391E4u);
-                right = pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 1 * 4u) * scale;
-                bottom = pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 3 * 4u) * scale;
-                left = pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 0 * 4u) * scale;
-                top = pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 2 * 4u) * scale;
-                pp_st_f32(_fp + 0 + 0 * 4u, right);
-                pp_st_f32(_fp + 0 + 1 * 4u, bottom);
-                pp_st_f32(_fp + 0 + 2 * 4u, scale);
-                pp_st_f32(_fp + 0 + 3 * 4u, left);
-                pp_st_f32(_fp + 0 + 4 * 4u, bottom);
-                pp_st_f32(_fp + 0 + 5 * 4u, scale);
-                pp_st_f32(_fp + 0 + 6 * 4u, left);
-                pp_st_f32(_fp + 0 + 7 * 4u, top);
-                pp_st_f32(_fp + 0 + 8 * 4u, scale);
-                pp_st_f32(_fp + 0 + 9 * 4u, right);
-                pp_st_f32(_fp + 0 + 10 * 4u, top);
-                pp_st_f32(_fp + 0 + 11 * 4u, scale);
-                pp_st_u32(0x80114628u + (u32)i * 4u, prim_alloc(4, _fp + 0, pp_ld_u16(_fp + 48), _fp + 52, pp_ld_u32(0x801145D4u + (u32)LD(g_nplayers) * 16u + (u32)i * 4u) | 4624, 1));
-                ({ u32 _t1 = pp_ld_u32(0x80114628u + (u32)i * 4u) + 2 /*.flags*/; pp_st_u16(_t1, (u16)(pp_ld_u16(_t1) & 32767)); });
-                if (pp_ld_s32(0x8011463Cu + (u32)(LD(g_nplayers) - 1) * 4u) == 1)
-                    {
-                        list = pp_ld_u32(0x80114628u + (u32)i * 4u);
-                        for (k = 0; k < LDR(hud_options_x, list, count); k++)
-                            {
-                                pp_st_s16(list + 20 /*.pts*/ + (u32)k * 20u + 0 /*.x*/, pp_f2i_s16(pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 24 /*.xs*/ + (u32)k * 4u)));
-                                pp_st_s16(list + 20 /*.pts*/ + (u32)k * 20u + 2 /*.y*/, pp_f2i_s16(pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 40 /*.ys*/ + (u32)k * 4u)));
-                            }
-                    }
+    s32 i;
+    s32 k;
+    f32 scale;
+    f32 left;
+    f32 top;
+    f32 right;
+    f32 bottom;
+    u32 coord;
+    u32 texid;
+    u32 param;
+    PointList *list;
+    const ScrollPoint *row;
+
+    unk_801391E4 = 1025;
+    coord = nat_map_n64(NAT_FRAME_SLOT(56, 0));
+    texid = nat_map_n64(NAT_FRAME_SLOT(56, 48));
+    param = nat_map_n64(NAT_FRAME_SLOT(56, 52));
+    for (i = 0; i < 4; i++) {
+        nat_st_u32(param, frame_quad_param);
+        point_scroll_dims.dims = (ScreenDims *)nat_ptr(MBOX_FindTexture_Err(QUAD_TEXTURE_NAME, texid, 0, (s8)(lang.unk_0_0 - 1), 1));
+        scale = (f32)unk_801391E4;
+        row = &NAT_AT(scroll_points, (nplayers - 1) * 4 + i);
+        right = row->rect[1] * scale;
+        bottom = row->rect[3] * scale;
+        left = row->rect[0] * scale;
+        top = row->rect[2] * scale;
+        nat_st_f32(coord + 0, right);
+        nat_st_f32(coord + 4, bottom);
+        nat_st_f32(coord + 8, scale);
+        nat_st_f32(coord + 12, left);
+        nat_st_f32(coord + 16, bottom);
+        nat_st_f32(coord + 20, scale);
+        nat_st_f32(coord + 24, left);
+        nat_st_f32(coord + 28, top);
+        nat_st_f32(coord + 32, scale);
+        nat_st_f32(coord + 36, right);
+        nat_st_f32(coord + 40, top);
+        nat_st_f32(coord + 44, scale);
+        list = (PointList *)nat_obj_at(NAT_SID_PointList,
+                                       prim_alloc(4, coord, (u16)(nat_ld_u32(texid) >> 16), param, NAT_AT(frame_quad_flags, (nplayers - 1) * 4 + i) | 4624, 1));
+        point_lists[i].list = list;
+        list->flags = (u16)(list->flags & 32767);
+        if (NAT_AT(scroll_done, nplayers - 1) == 1) {
+            for (k = 0; k < list->count; k++) {
+                NAT_AT(list->x, k) = pp_f2i_s16(NAT_AT(row->xs, k));
+                NAT_AT(list->y, k) = pp_f2i_s16(NAT_AT(row->ys, k));
             }
-        if (LD(g_gstate) & 128)
-            {
-                pp_st_u32(0x80114624u, NewMultiBlit(0, 0, 0x8011421Cu, 2));
-            }
-        else
-            {
-                pp_st_u32(0x80114624u, NewMultiBlit(0, 0, 0x801141D4u, 2));
-            }
+        }
     }
+    if (gstate & 128)
+        unk_80114624 = NewMultiBlit(0, 0, QUAD_LIST_FLAG_128, 2);
+    else
+        unk_80114624 = NewMultiBlit(0, 0, QUAD_LIST_DEFAULT, 2);
 }
 
 PPRet pp_thunk_view_frame_quads_create(const PPArg *a)

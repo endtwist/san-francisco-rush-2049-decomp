@@ -11,102 +11,96 @@
  * bit are hidden.
  *
  * ROM: 0x8010D680 (476 bytes)
+ * Native: the node's link is the model record (TexAnimModel, made at its address: flag byte +4, scene-node handle, type halfword +80, UV matrix +20,
+ * data word +108 = address of the velocity vector, AngleVec); the scene-node record is models[]. rotateuv is still a registry call that takes
+ * the address of the scaled angles: they go through the frame slot of the unconverted port (16-byte frame, offset 0; audio/nat_frame.h).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_args.h"
+#include "native/nat_bounds.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_track_prop_car_match_update(u32 h, s16 on);
+void pp_track_prop_car_match_update(EffectNode *node, s16 on);
 
-/* track_prop_car_match_update @ 0x8010D680 */
-void pp_track_prop_car_match_update(u32 h, s16 on)
+void pp_track_prop_car_match_update(EffectNode *node, s16 on)
 {
-    PP_FRAME(_fp, 16);
-    {
-        u32 t;
-        s32 handle;
-        s32 index;
-        s32 ok;
-        u32 flags;
-        s32 i;
-        u32 vel;
-        if (on == 0)
-            {
-                effect_node_free(h, 1);
-                return;
+    TexAnimModel *t;
+    s32 handle;
+    s32 index;
+    u32 flags;
+    s32 i;
+
+    if (on == 0) {
+        effect_node_free(nat_map_n64(node), 1);
+        return;
+    }
+    if (walk_disable != 0)
+        return;
+    t = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(node->link));
+    if (t->flags & 2) {
+        const AngleVec *vel = (const AngleVec *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(t->data));
+        u32 angles = nat_map_n64(NAT_FRAME_SLOT(16, 0));
+
+        nat_st_f32(angles + 0, vel->v[0] * tick_dt);
+        nat_st_f32(angles + 4, vel->v[1] * tick_dt);
+        nat_st_f32(angles + 8, vel->v[2] * tick_dt);
+        rotateuv(angles, nat_map_n64(&t->mat[0]));
+        return;
+    }
+    handle = (s32)(((u32)(u16)t->handle_hi << 16) | (u16)t->id);
+    flags = NAT_AT(models, (s16)handle).flags;
+    if (flags & 2147483648u) {
+        switch ((s32)t->cur) {
+        case 350:
+            index = 0;
+            break;
+        case 351:
+            index = 1;
+            break;
+        case 352:
+            index = 2;
+            break;
+        case 355:
+            index = 3;
+            break;
+        case 356:
+            index = 4;
+            break;
+        case 357:
+            index = 5;
+            break;
+        case 358:
+            index = 6;
+            break;
+        case 360:
+            index = 7;
+            break;
+        default:
+            index = -1;
+            break;
+        }
+        if (index != -1) {
+            for (i = 0; i < num_humans; i++) {
+                if (index == NAT_AT(game_car, i).pl_weapon)
+                    on = 0;
             }
-        if (LD(walk_disable) != 0)
-            return;
-        t = pp_ld_u32(h + 12 /*.thing*/);
-        if (LDR(Car_x, t, node_flags) & 2)
-            {
-                vel = pp_ld_u32(t + 108 /*.vel*/);
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(vel + 0 * 4u) * LD(tick_dt));
-                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(vel + 1 * 4u) * LD(tick_dt));
-                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(vel + 2 * 4u) * LD(tick_dt));
-                rotateuv(_fp + 0, t + 20 /*.pos*/);
-                return;
+            if (on) {
+                scene_node_show(handle, 0, 15);
+                t->flags = (u8)(t->flags | 2);
             }
-        handle = pp_ld_s32(t + 12 /*.handle*/);
-        flags = pp_ld_u32(0x8012E700u + (u32)(s16)handle * 68u + 0 /*.flags*/);
-        if (flags & 2147483648u)
-            {
-                switch ((s32)pp_ld_s16(t + 80 /*.type*/))
-                    {
-                        case 350:
-                            index = 0;
-                        break;
-                        case 351:
-                            index = 1;
-                        break;
-                        case 352:
-                            index = 2;
-                        break;
-                        case 355:
-                            index = 3;
-                        break;
-                        case 356:
-                            index = 4;
-                        break;
-                        case 357:
-                            index = 5;
-                        break;
-                        case 358:
-                            index = 6;
-                        break;
-                        case 360:
-                            index = 7;
-                        break;
-                        default:
-                            index = -1;
-                        break;
-                    }
-                if (index != -1)
-                    {
-                        for (i = 0; i < LD(g_num_humans); i++)
-                            {
-                                if (index == LD(game_car, i, pl_weapon))
-                                    on = 0;
-                            }
-                        if (on)
-                            {
-                                scene_node_show(handle, 0, 15);
-                                STR(Car_x, t, node_flags, (u8)(LDR(Car_x, t, node_flags) | 2));
-                            }
-                    }
-            }
-        else
-            {
-                scene_node_hide(handle, 0, 15);
-            }
+        }
+    } else {
+        scene_node_hide(handle, 0, 15);
     }
 }
 
 PPRet pp_thunk_track_prop_car_match_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_track_prop_car_match_update(a[0].v.i, (s16)a[1].v.i);
+    pp_track_prop_car_match_update((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_track_prop_car_match_update = { "track_prop_car_match_update", 0x8010D680u, "ii", 'v', 32, pp_thunk_track_prop_car_match_update, 'g' };

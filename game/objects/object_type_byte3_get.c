@@ -1,118 +1,43 @@
 /*
- * object_type_byte3_get — returns byte 3 of the current sound bank header.
+ * object_type_byte3_get — returns byte 3 of the current font header.
  *
- * Same as text_glyph_height but returns the byte at +3. It runs
- * text_font_tables_refresh(0) first, which refreshes the cached bank pointers when
- * the bank in resource slot *0x80149780 has changed. The file carries private
- * copies of text_font_tables_refresh, res_slot_data_get and the empty res_debug_hook.
+ * Runs text_font_tables_refresh(0), which re-reads the font metrics address from
+ * resource slot *0x80149780 into 0x801497F0 and, when it changed, rebuilds the
+ * cached pointers: the entry table (12-byte entries after the 16-byte header,
+ * at 0x80149800), the 256-entry id-to-index map at 0x80149878 and a few font
+ * parameters. Then returns the byte at +3 of the header. The original file carries
+ * private copies of res_slot_data_get (data word of the 20-byte resource slot at
+ * 0x80156D38) and the empty res_debug_hook it calls.
  *
  * ROM: 0x800B3F28 (40 bytes)  object_type_byte3_get
  * ROM: 0x800B3D18  text_font_tables_refresh
  * ROM: 0x80096298  res_slot_data_get
  * ROM: 0x80096288  res_debug_hook
+ * Native: the font metrics are the loader's NlFontMetrics reached through the address map (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_font.h"
 
-static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
-static u32 pp_res_slot_data_get(s32 index);
-static void pp_text_font_tables_refresh(s32 force);
 u8 pp_object_type_byte3_get(void);
 
-static /* res_debug_hook @ 0x80096288 */
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
-{
-    {
-        s32 t;
-        if (arg0)
-            {
-            }
-        if (arg1)
-            {
-            }
-        t = !arg2;
-        if (arg2 != 0)
-            {
-                if (t)
-                    {
-                    }
-                if (t)
-                    {
-                    }
-            }
-        if (t)
-            {
-            }
-        /* if (0) block dropped */
-    }
-}
-
-static /* res_slot_data_get @ 0x80096298 */
-u32 pp_res_slot_data_get(s32 index)
-{
-    {
-        pp_res_debug_hook(index, 0, 0);
-        return LD(arr_80156D38, index, p0C);
-    }
-}
-
-static /* text_font_tables_refresh @ 0x800B3D18 */
-void pp_text_font_tables_refresh(s32 force)
-{
-    {
-        u32 p;
-        s32 i;
-        p = pp_ld_u32(pp_res_slot_data_get(LD(g_text.font_slot)));
-        if (force || p != LD(g_text.bank))
-            {
-                ST(g_text.bank, p);
-                p += 16 * 1u;
-                ST(g_text.glyphs, p);
-                p += (u32)(pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 12) * 1u;
-                if (pp_ld_u8(LD(g_text.bank) + 10 /*Bank.f10*/) != 0)
-                    {
-                        for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                            {
-                                pp_st_u32(LD(g_text.glyphs) + (u32)i * 12u + 0 /*.ptr*/, p);
-                                p += (u32)(s32)pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 1u;
-                            }
-                    }
-                for (i = 0; i < 256; i++)
-                    {
-                        pp_st_s16(0x80149878u + (u32)i * 2u, -1);
-                    }
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                    {
-                        pp_st_s16(0x80149878u + pp_ld_u8(LD(g_text.glyphs) + (u32)i * 12u + 4 /*.id*/) * 2u, (s16)i);
-                    }
-            }
-        if (force)
-            {
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 11 /*Bank.f11*/); i++)
-                    {
-                        pp_st_s32(0x80149820u + (u32)i * 4u, pp_ld_s32(0x80151AE8u + (u32)LD(g_text.tex_slot) * 8u + 0 /*.first*/) + i * 36);
-                    }
-                pp_st_u8(0x80149B60u, pp_ld_u8(LD(g_text.bank) + 4 /*Bank.f4*/));
-                ST(g_text.char_gap, pp_ld_u8(LD(g_text.bank) + 8 /*Bank.f8*/));
-            }
-        ST(g_text.tex_fmt, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 4 : 3);
-        ST(g_text.tex_siz, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 0 : 1);
-    }
-}
-
-/* object_type_byte3_get @ 0x800B3F28 */
+/* Header byte 3 of the current font's metrics. */
 u8 pp_object_type_byte3_get(void)
 {
-    {
-        pp_text_font_tables_refresh(0);
-        return pp_ld_u8(LD(g_text.bank) + 3 * 1u);
-    }
+    nat_text_font_tables_refresh();
+    return nat_font_bank(text.bank)->hdr.b3;
 }
 
 PPRet pp_thunk_object_type_byte3_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    NatFontAttach at;
+
+    nat_font_attach(&at);
     r.i = pp_object_type_byte3_get();
+    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_object_type_byte3_get = { "object_type_byte3_get", 0x800B3F28u, "", 'i', 8, pp_thunk_object_type_byte3_get, 'g' };

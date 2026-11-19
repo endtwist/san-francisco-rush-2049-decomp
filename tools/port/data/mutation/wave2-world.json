@@ -21,25 +21,31 @@
   "src_sha": "0d0bb7122891303210a0f18d2eaa6d5c30579cb05c77cb17f43beaa6686e1d09"
  },
  "AnimateWrongWay": {
-  "code_lines": 53,
+  "cases": 7381,
+  "code_lines": 59,
   "equivalent": 0,
-  "executed_lines": 51,
-  "killed": 7,
+  "executed_lines": 59,
+  "killed": 11,
   "log": [
-   "' == ' -> ' != ' line 42: killed",
-   "' == ' -> ' != ' line 53: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' >= ' -> ' > ' line 35: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 64: SURVIVED",
-   "' <= ' -> ' < ' line 33: killed",
-   "' < ' -> ' <= ' line 30: killed"
+   "' < ' -> ' <= ' line 42: killed",
+   "' == ' -> ' != ' line 74: killed",
+   "' - ' -> ' + ' line 63: killed",
+   "' == ' -> ' != ' line 54: killed",
+   "' == ' -> ' != ' line 52: killed",
+   "' < ' -> ' <= ' line 65: killed",
+   "' * ' -> ' + ' line 76: killed",
+   "' == ' -> ' != ' line 36: killed",
+   "' - ' -> ' + ' line 77: killed",
+   "' <= ' -> ' < ' line 48: killed",
+   "' + ' -> ' - ' line 81: killed",
+   "' >= ' -> ' > ' line 50: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 28,
-  "sites_total": 28,
+  "mutants": 12,
+  "sites_executed": 17,
+  "sites_total": 17,
   "src": "game/hud/AnimateWrongWay.c",
-  "src_sha": "3e7646a0c11fc51c2ad943c62172e730c3a5a9c33713633c051fe5088fc707de"
+  "src_sha": "a1cd3a7b73a81f42c04baa25e4e4074aa935be8e390a38bcfcab6b6deed4768c",
+  "via": "native-diffcheck"
  },
  "anim_object_sound_update": {
   "code_lines": 57,
@@ -398,25 +404,31 @@
   "src_sha": "e1324d2a9cd13b2ed3661cae11e130e972f98ac99864f099a77d6613c6daa3bc"
  },
  "hud_time_remaining_clock": {
-  "code_lines": 84,
-  "equivalent": 0,
-  "executed_lines": 75,
-  "killed": 8,
+  "cases": 139,
+  "code_lines": 95,
+  "equivalent": 1,
+  "executed_lines": 81,
+  "killed": 9,
   "log": [
-   "' - ' -> ' + ' line 50: killed",
-   "' == ' -> ' != ' line 26: killed",
-   "' + ' -> ' - ' line 76: killed",
-   "' + ' -> ' - ' line 85: killed",
-   "' + ' -> ' - ' line 67: killed",
-   "' + ' -> ' - ' line 65: killed",
-   "' != ' -> ' == ' line 80: killed",
-   "' == ' -> ' != ' line 70: killed"
+   "' + ' -> ' - ' line 122: killed",
+   "' * ' -> ' + ' line 105: killed",
+   "' + ' -> ' - ' line 117: killed",
+   "' < ' -> ' <= ' line 112: killed",
+   "' == ' -> ' != ' line 51: killed",
+   "' >= ' -> ' > ' line 85: SURVIVED",
+   "' == ' -> ' != ' line 58: killed",
+   "' < ' -> ' <= ' line 62: EQUIVALENT (identical object)",
+   "' == ' -> ' != ' line 97: killed",
+   "' + ' -> ' - ' line 95: killed",
+   "' >= ' -> ' > ' line 49: SURVIVED",
+   "' + ' -> ' - ' line 110: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 63,
-  "sites_total": 66,
+  "mutants": 11,
+  "sites_executed": 38,
+  "sites_total": 45,
   "src": "game/objects/hud_time_remaining_clock.c",
-  "src_sha": "04fe7c5deebac2004f7306222be92b96e21d32d7468dded5a280a6c26b3111b3"
+  "src_sha": "f5cb0802d1d0a4ca9f6573db503942a039649e70dd59c197f5c93160bad40a12",
+  "via": "native-diffcheck"
  },
  "impact_state_reset": {
   "code_lines": 16,
@@ -986,24 +998,30 @@
   "src_sha": "50c96a94515a2aa2760b5f58b0b9d351e99fe6a3391d24032ef0df5e1f42ad5f"
  },
  "view_frame_quads_create": {
-  "code_lines": 55,
-  "equivalent": 2,
-  "executed_lines": 55,
-  "killed": 6,
+  "cases": 203,
+  "code_lines": 54,
+  "equivalent": 1,
+  "executed_lines": 54,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 34: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 23: killed",
-   "' + ' -> ' - ' line 44: killed",
-   "' + ' -> ' - ' line 38: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 46: killed"
+   "' * ' -> ' + ' line 59: killed",
+   "' + ' -> ' - ' line 62: killed",
+   "' + ' -> ' - ' line 67: killed",
+   "' * ' -> ' + ' line 56: killed",
+   "' < ' -> ' <= ' line 51: killed",
+   "' + ' -> ' - ' line 69: killed",
+   "' + ' -> ' - ' line 68: killed",
+   "' < ' -> ' <= ' line 77: killed",
+   "' + ' -> ' - ' line 60: EQUIVALENT (identical object)",
+   "' - ' -> ' + ' line 73: killed",
+   "' + ' -> ' - ' line 63: killed",
+   "' * ' -> ' + ' line 58: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 171,
-  "sites_total": 171,
+  "mutants": 11,
+  "sites_executed": 27,
+  "sites_total": 27,
   "src": "game/objects/view_frame_quads_create.c",
-  "src_sha": "d460ec7321d7f2caa4c6858b712e37d18de06a20f13d157089a8172d0b64c6ce"
+  "src_sha": "5be1307fc428bfb21376fecaf15c8bc806540b2240ac28a711d00e3bcc4aefce",
+  "via": "native-diffcheck"
  }
 }
