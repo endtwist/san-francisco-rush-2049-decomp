@@ -1,6 +1,7 @@
 {
  "AnimateShifter": {
-  "cases": 32,
+  "cases": 380,
+  "cases_left_out": 10,
   "code_lines": 50,
   "equivalent": 0,
   "executed_lines": 50,
@@ -20,10 +21,10 @@
    "' * ' -> ' + ' line 66: killed"
   ],
   "mutants": 12,
-  "sites_executed": 25,
-  "sites_total": 25,
+  "sites_executed": 27,
+  "sites_total": 27,
   "src": "game/hud/AnimateShifter.c",
-  "src_sha": "1f97a0ac91c87cdf25d5fa3f7c1845ac75a2759ddccad851b824c6aa8237d5f6",
+  "src_sha": "9cad2a8ad417a2089132fca38707927eb027bd748f54b8df2d821443af3e1296",
   "via": "native-diffcheck"
  },
  "AnimateTraffic": {
@@ -446,12 +447,12 @@
   "src_sha": "c4f4fe4a547bcd3c9a5e0bfbdc885f8dc655fe84bc48da825a4c51be266cf403"
  },
  "hud_player_name_anim": {
-  "cases": 82,
-  "cases_left_out": 1,
+  "cases": 554,
+  "cases_left_out": 5,
   "code_lines": 45,
   "equivalent": 0,
   "executed_lines": 42,
-  "killed": 11,
+  "killed": 12,
   "log": [
    "' != ' -> ' == ' line 40: killed",
    "' != ' -> ' == ' line 45: killed",
@@ -463,18 +464,19 @@
    "' * ' -> ' + ' line 68: killed",
    "' < ' -> ' <= ' line 56: killed",
    "' >= ' -> ' > ' line 55: killed",
-   "' + ' -> ' - ' line 68: killed"
+   "' + ' -> ' - ' line 68: killed",
+   "' - ' -> ' + ' line 68: killed"
   ],
-  "mutants": 11,
-  "sites_executed": 11,
-  "sites_total": 11,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 12,
   "src": "game/hud/hud_player_name_anim.c",
-  "src_sha": "33a2911951f3f11b197fc9d5d50a7897a141cbcaad4e4c63054a88e8aa65ba2c",
+  "src_sha": "108da6a7926eba71853ffdcd2096b7da40301488da696a8679655158096c585f",
   "via": "native-diffcheck"
  },
  "hud_rumble_insert_prompt": {
-  "cases": 84,
-  "cases_left_out": 1,
+  "cases": 391,
+  "cases_left_out": 30,
   "code_lines": 51,
   "equivalent": 0,
   "executed_lines": 51,
@@ -494,10 +496,10 @@
    "' < ' -> ' <= ' line 47: killed"
   ],
   "mutants": 12,
-  "sites_executed": 20,
-  "sites_total": 20,
+  "sites_executed": 21,
+  "sites_total": 21,
   "src": "game/hud/hud_rumble_insert_prompt.c",
-  "src_sha": "444989a16fff3d03e6863e22f3b603ee43c16f61973f5a7ad63991e56c2dcf81",
+  "src_sha": "65886633488dea10aaa1f19211c9915fa7220871db1e64991df85c11af74ba5a",
   "via": "native-diffcheck"
  },
  "music_start": {
@@ -1152,7 +1154,7 @@
   "sites_executed": 12,
   "sites_total": 12,
   "src": "game/track/track_bounds_compute.c",
-  "src_sha": "665f7b1c987188956af38ccbea195de1382c67e0d32583acfd3edd47d1f4b6e8",
+  "src_sha": "37212e60a07eae55ce2ebd8e467135cb15adbd3ef28ba44fcc083784225d2cf2",
   "via": "native-diffcheck"
  },
  "update_game_data": {

@@ -602,27 +602,29 @@
   "src_sha": "d7125186bda9e0486844a24120bb8ca52570c56e67f184326de356c7f50e9e26"
  },
  "race_hud_release": {
-  "cases": 44,
-  "cases_left_out": 4,
+  "cases": 16,
+  "cases_left_out": 5,
   "code_lines": 35,
   "equivalent": 0,
   "executed_lines": 35,
   "killed": 7,
   "log": [
-   "' > ' -> ' >= ' line 47: killed",
-   "' == ' -> ' != ' line 72: killed",
-   "' + ' -> ' - ' line 63: killed",
-   "' < ' -> ' <= ' line 64: SURVIVED",
-   "' != ' -> ' == ' line 58: killed",
+   "' != ' -> ' == ' line 47: killed",
+   "' != ' -> ' == ' line 38: killed",
+   "' > ' -> ' >= ' line 43: SURVIVED",
+   "' + ' -> ' - ' line 59: SURVIVED",
+   "' < ' -> ' <= ' line 60: SURVIVED",
+   "' != ' -> ' == ' line 64: killed",
    "' != ' -> ' == ' line 54: killed",
-   "' != ' -> ' == ' line 51: killed",
-   "' != ' -> ' == ' line 42: killed"
+   "' == ' -> ' != ' line 68: killed",
+   "' != ' -> ' == ' line 50: killed",
+   "' == ' -> ' != ' line 68: killed"
   ],
-  "mutants": 8,
+  "mutants": 10,
   "sites_executed": 10,
   "sites_total": 10,
   "src": "game/save/race_hud_release.c",
-  "src_sha": "77cf0631be5b296cab610843e56043042cddb3e9943cba91df5064bcd39168e8",
+  "src_sha": "b824b9b6038459923cb9cba601fe1ca2872558b7ca1db4ea3f0a2a4fe6a63e65",
   "via": "native-diffcheck"
  },
  "results_menu_row_blit_update": {
