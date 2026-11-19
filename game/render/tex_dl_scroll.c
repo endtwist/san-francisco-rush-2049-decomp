@@ -28,8 +28,6 @@ void tex_dl_scroll(u8 *commands, s32 x, s32 y, s32 right, s32 bottom)
     for (;; commands += 8) {
         u8 opcode = commands[0];
 
-        if ((opcode & 192) == 64 || (opcode & 192) == 128 || (opcode >= 9 && opcode < 64) || (opcode >= 192 && opcode < 214))
-            continue;
         if (opcode == 242) {
             if (x >= 0) {
                 s32 size = (s32)(((dl_be32(commands + 4) & 0x00FFF000u) >> 12) + 4);

@@ -321,22 +321,26 @@
   "code_lines": 47,
   "equivalent": 0,
   "executed_lines": 42,
-  "killed": 7,
+  "killed": 10,
   "log": [
    "' == ' -> ' != ' line 49: killed",
    "' == ' -> ' != ' line 54: killed",
    "' < ' -> ' <= ' line 53: SURVIVED",
    "' == ' -> ' != ' line 71: killed",
-   "' == ' -> ' != ' line 46: killed",
    "' + ' -> ' - ' line 72: killed",
    "' + ' -> ' - ' line 50: killed",
-   "' + ' -> ' - ' line 51: killed"
+   "' + ' -> ' - ' line 51: killed",
+   "' + ' -> ' - ' line 79: SURVIVED",
+   "' + ' -> ' - ' line 74: killed",
+   "' == ' -> ' != ' line 59: killed",
+   "' == ' -> ' != ' line 49: killed",
+   "' + 4)' -> ' + 8)' line 72: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 27,
-  "sites_total": 28,
+  "mutants": 12,
+  "sites_executed": 21,
+  "sites_total": 22,
   "src": "game/render/dl_relocate.c",
-  "src_sha": "62619c65af473eca350a7c07e69f3677a4348165a2d904d8acf29050c444d115",
+  "src_sha": "a790e08ceff5f0bff5e09280ce3337d619533b76a949c971a492a3abcf6d6020",
   "via": "native-diffcheck"
  },
  "explosion_flipbook_update": {

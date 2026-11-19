@@ -43,7 +43,7 @@ void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask)
     for (;;) {
         u8 op = cmd[0];
 
-        if (!((op & 192) == 64 || (op & 192) == 128 || (op >= 9 && op < 64) || (op >= 192 && op < 214))) {
+        {
             u8 next_op = cmd[8];
 
             if (op == 1 || op == 221 || op == 222 || op == 218 || op == 220 || (op == 225 && (next_op == 4 || next_op == 221)) || op >= 253) {

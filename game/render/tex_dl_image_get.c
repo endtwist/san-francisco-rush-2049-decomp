@@ -16,14 +16,12 @@
 u32 tex_dl_image_get(const u8 *dl);
 
 /* The image address word of a texture display list: the word of its first 0xFD (set texture image) command. The ROM returns the opcode 0xDF
- * itself when the list ends before one (the register still holds it). */
+ * itself when the list ends before one (the register still holds it). Every other command, whatever its opcode, is skipped. */
 u32 tex_dl_image_get(const u8 *dl)
 {
     for (;; dl += 8) {
         u8 op = dl[0];
 
-        if ((op & 192) == 64 || (op & 192) == 128 || (op >= 9 && op < 64) || (op >= 192 && op < 214))
-            continue;
         if (op == 253)
             return dl_be32(dl + 4);
         if (op == 223)
