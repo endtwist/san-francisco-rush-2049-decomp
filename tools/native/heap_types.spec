@@ -1752,3 +1752,9 @@ struct LevelObject 112
   ctrl   108  ptr heap_800B2DF8_1536
 root level_objects 0x8014D280 LevelObject 130 fixed
 count cars 6
+
+# ---- lane r3-B5 (frontend/results_standings_text.c): the five time texts of the standings table, 10 bytes each from 0x80143F20 (the
+# generated arr_80143F20 saw only the first word of each; the text is written whole by sprintf and read by the text callees)
+struct StandingsText 10
+  text 0 u8[10]
+root standings_text 0x80143F20 StandingsText 5 fixed
