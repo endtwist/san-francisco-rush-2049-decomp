@@ -1251,3 +1251,9 @@ struct MovcollBody 64
   pos    40 f32[3]
   vel    52 f32[3]
 ptrglobal movcoll_bodies MovcollBody
+#   the controller byte of a finished car (0 racing, 1 just finished, 2 circling): six cars, 0x80110680 + car (init_view clears six bytes)
+count finished 6
+#   the fixed camera of a view (fix_camera_in_space): its position (3 floats, 12 bytes apart for the four views) and a flag byte per view
+extend fixed_camera_pos
+  z 8 f32
+count arr_8012E670 4

@@ -10,51 +10,65 @@
  * camera matrix at +96.
  *
  * ROM: 0x800E8D50 (448 bytes)
+ *
+ * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef cam_view_follow          /* rom_calls.h: the registry call of this function */
+#undef car_matrix_frame_scale   /* the converted functions, called directly */
+#undef LookInDir
 
-void pp_cam_view_follow(u32 object, u32 carpos, u32 matrix, u32 res);
+void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
+void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 
-/* cam_view_follow @ 0x800E8D50 */
-void pp_cam_view_follow(u32 object, u32 carpos, u32 matrix, u32 res)
+/* cam_view_follow @ 0x800E8D50: the camera of view `object->slot_35C` follows the car at `carpos`; `res` is an offset of the target. */
+void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res)
 {
-    PP_FRAME(_fp, 16);
-    {
-        s32 i;
-        s32 slot = pp_ld_s8(object + 860 /*.slot*/);
-        if (matrix)
-            car_matrix_frame_scale(object, carpos, matrix);
-        if (LD(cars, pp_ld_s8(object + 859 /*.car*/), respawn) >= 0)
-            {
-                pp_st_f32(0x80152708u + (u32)slot * 4u, 0.0f);
-            }
-        else
-            {
-                pp_st_f32(0x80152708u + (u32)slot * 4u, LD(rear_view_blend, slot, blend) * 0.6f);
-                if (LD(ticks_02EB98) == 3)
-                    pp_st_f32(0x80152708u + (u32)slot * 4u, pp_ld_f32(0x80152708u + (u32)slot * 4u) * 0.75f);
-                else
-                    if (LD(ticks_02EB98) == 4)
-                        pp_st_f32(0x80152708u + (u32)slot * 4u, pp_ld_f32(0x80152708u + (u32)slot * 4u) * 0.6f);
-                    else
-                        if (LD(ticks_02EB98) == 5)
-                            pp_st_f32(0x80152708u + (u32)slot * 4u, pp_ld_f32(0x80152708u + (u32)slot * 4u) * 0.5f);
-            }
-        for (i = 0; i < 3; i++)
-            {
-                pp_st_f32(0x80150B70u + (u32)slot * 152u + 132 /*.position*/ + (u32)i * 4u, pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*.position*/ + (u32)i * 4u) * pp_ld_f32(0x80152708u + (u32)slot * 4u) + (pp_ld_f32(carpos + (u32)i * 4u) + pp_ld_f32(res + (u32)i * 4u)) * (1.0f - pp_ld_f32(0x80152708u + (u32)slot * 4u)));
-                pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(carpos + (u32)i * 4u) - pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*.position*/ + (u32)i * 4u));
-            }
-        LookInDir(_fp + 0, 0x80150B70u + (u32)slot * 152u + 96 /*.matrix*/);
+    s32 slot = object->slot_35C;
+    View *view = &NAT_AT(views, slot);
+    f32 *lag = &NAT_AT(arr_80152708, slot);
+    f32 dir[3];
+    s32 i;
+
+    if (matrix != NULL)
+        car_matrix_frame_scale(object, carpos, matrix);
+    if (NAT_AT(cars, object->pl_car).respawn >= 0) {
+        *lag = 0.0f;
+    } else {
+        *lag = NAT_AT(rear_view_blend, slot).blend * 0.6f;
+        if (ticks_02EB98 == 3)
+            *lag = *lag * 0.75f;
+        else if (ticks_02EB98 == 4)
+            *lag = *lag * 0.6f;
+        else if (ticks_02EB98 == 5)
+            *lag = *lag * 0.5f;
     }
+    for (i = 0; i < 3; i++) {
+        view->v84_84[i] = view->v84_84[i] * *lag + (carpos[i] + res[i]) * (1.0f - *lag);
+        dir[i] = carpos[i] - view->v84_84[i];
+    }
+    LookInDir(dir, (f32 (*)[3])view->right);
 }
 
 PPRet pp_thunk_cam_view_follow(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_cam_view_follow(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 carpos[3], mat[9], res[3];
+    u32 i;
+
+    for (i = 0; i < 3; i++) {
+        carpos[i] = nt_rdf(a[1].v.i + 4 * i);
+        res[i] = nt_rdf(a[3].v.i + 4 * i);
+    }
+    for (i = 0; a[2].v.i != 0 && i < 9; i++)
+        mat[i] = nt_rdf(a[2].v.i + 4 * i);
+    cam_view_follow((const CarData *)nat_ptr(a[0].v.i), carpos, a[2].v.i != 0 ? mat : NULL, res);
     return r;
 }
 const PPPortInfo pp_info_cam_view_follow = { "cam_view_follow", 0x800E8D50u, "iiii", 'v', 32, pp_thunk_cam_view_follow, 'g' };
