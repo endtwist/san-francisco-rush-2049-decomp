@@ -13,140 +13,101 @@
  *
  * ROM: 0x800974EC (416 bytes)
  * ROM: none (C helper)  heap_resolve_arg
+ *
+ * Native: the heap is the Heap object (NULL: the default heap); the first handle table is the heap header's own members
+ * (tbl_count, tbl_slots, tbl_next), later tables and every slot array are heap blocks without a record type, read and written as
+ * N64 words (nat_peek_u32 / nat_poke_u32) like heap_block_find does. The first-fit allocation is heap_block_alloc (heap_block_alloc.c).
+ * The returned handle is the slot's N64 address, the value the game's callers keep.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
 #include "rom_calls.h"
+#undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
+#undef heap_block_find
+#undef heap_block_alloc
+#undef heap_alloc_at
+#undef heap_init
 
-static u32 pp_heap_resolve_arg(u32 heap);
-static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
-u32 pp_heap_handle_alloc(u32 heap, u32 size);
+u32 heap_block_alloc(Heap *heap, u32 size, u32 owner, s32 tag);
+u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
-static /* heap_resolve_arg @ 0x80097468 */
-u32 pp_heap_resolve_arg(u32 heap)
+/* A handle table is {count, slots, next}. `t` is 0 for the first table (the heap header's members) or the N64 address of a later one. */
+static u32 tbl_count(const Heap *h, u32 t)
 {
-    {
-        if (heap != 0)
-            {
-                return heap;
-            }
-        return LD(g_heap.default_heap);
-    }
+    return t ? nat_peek_u32(t + 0) : (u32)h->tbl_count;
 }
 
-static /* heap_block_alloc @ 0x80097384 */
-u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
+static u32 tbl_slots(const Heap *h, u32 t)
 {
-    {
-        u32 b;
-        u32 n;
-        u32 total = 0;
-        u32 largest = 0;
-        u32 bs;
-        size = (size + 31) & (u32)~31;
-        for (b = pp_ld_u32(heap + 8 /*Heap.first*/); b != 0; b = pp_ld_u32(b + 4 /*Block.next*/))
-            {
-                if (pp_ld_s8(b + 20 /*Block.used*/) == 0)
-                    {
-                        bs = pp_ld_u32(b + 12 /*Block.size*/);
-                        total = total + bs;
-                        if (largest < bs)
-                            {
-                                largest = bs;
-                            }
-                        if (bs >= size)
-                            {
-                                break;
-                            }
-                    }
-            }
-        bs = pp_ld_u32(b + 12 /*Block.size*/);
-        if (bs - size >= 64)
-            {
-                n = b + size * 1u + 32 * 1u;
-                pp_st_u32(n + 4 /*Block.next*/, pp_ld_u32(b + 4 /*Block.next*/));
-                if (pp_ld_u32(n + 4 /*Block.next*/) != 0)
-                    {
-                        pp_st_u32(pp_ld_u32(n + 4 /*Block.next*/) + 8 /*Block.prev*/, n);
-                    }
-                else
-                    {
-                        pp_st_u32(heap + 12 /*Heap.last*/, n);
-                    }
-                pp_st_u32(n + 8 /*Block.prev*/, b);
-                pp_st_u32(n + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - size - 32);
-                pp_st_u32(n + 16 /*Block.owner*/, 0);
-                pp_st_s8(n + 20 /*Block.used*/, 0);
-                pp_st_u8(n + 21 /*Block.tag*/, 0);
-                pp_st_u8(n + 22 /*Block.pad16*/ + 0 * 1u, 0);
-                pp_st_u32(n + 0 /*Block.magic*/, 4275878552u);
-                pp_st_u32(b + 4 /*Block.next*/, n);
-                pp_st_u32(b + 12 /*Block.size*/, size);
-            }
-        pp_st_s8(b + 20 /*Block.used*/, 1);
-        pp_st_u32(b + 16 /*Block.owner*/, owner);
-        pp_st_u8(b + 21 /*Block.tag*/, (u8)tag);
-#ifdef PP_TRACE
-        pp_trace_alloc(b + 32);
-#endif
-        return b + 32 * 1u;
-    }
+    return t ? nat_peek_u32(t + 4) : (h->tbl_slots ? nat_map_n64(h->tbl_slots) : 0);
 }
 
-/* heap_handle_alloc @ 0x800974EC */
-u32 pp_heap_handle_alloc(u32 heap, u32 size)
+static u32 tbl_next(const Heap *h, u32 t)
 {
-    {
-        u32 h;
-        u32 slot;
-        u32 t;
-        u32 i;
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        h = pp_heap_resolve_arg(heap);
-        t = h + 24 /*Heap.tbl*/;
-        if (pp_ld_u32(t + 4 /*HandleTable.slots*/) == 0)
-            {
-                pp_st_u32(t + 0 /*HandleTable.count*/, pp_ld_u16(h + 20 /*Heap.maxHandles*/));
-                pp_st_u32(t + 4 /*HandleTable.slots*/, pp_heap_block_alloc(h, (u32)(pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4), 0, 1));
-                rom_memset(pp_ld_u32(t + 4 /*HandleTable.slots*/), 0, pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4);
-                pp_st_u32(t + 8 /*HandleTable.next*/, 0);
-            }
-        i = 0;
-        for (; ; )
-            {
-                slot = pp_ld_u32(t + 4 /*HandleTable.slots*/);
-                for (; i < pp_ld_u32(t + 0 /*HandleTable.count*/); i++, ({ u32 _o = slot; slot += 4u; _o; }))
-                    {
-                        if (pp_ld_u32(slot) == 0)
-                            {
-                                break;
-                            }
-                    }
-                if (i < pp_ld_u32(t + 0 /*HandleTable.count*/))
-                    {
-                        break;
-                    }
-                i = 0;
-                if (pp_ld_u32(t + 8 /*HandleTable.next*/) == 0)
-                    {
-                        pp_st_u32(t + 8 /*HandleTable.next*/, pp_heap_block_alloc(h, 12, 0, 1));
-                        pp_st_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 0 /*HandleTable.count*/, pp_ld_u16(h + 20 /*Heap.maxHandles*/));
-                        pp_st_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 4 /*HandleTable.slots*/, pp_heap_block_alloc(h, (u32)(pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4), 0, 1));
-                        rom_memset(pp_ld_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 4 /*HandleTable.slots*/), 0, pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4);
-                        pp_st_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 8 /*HandleTable.next*/, 0);
-                    }
-                t = pp_ld_u32(t + 8 /*HandleTable.next*/);
-            }
-        pp_st_u32(slot, pp_heap_block_alloc(h, size, slot, 0));
-        rom_osSendMesg(0x80152770u, 0, 0);
-        return slot;
+    return t ? nat_peek_u32(t + 8) : (h->tbl_next ? nat_map_n64(h->tbl_next) : 0);
+}
+
+/* A new slot array of max_handles zeroed words, in a heap block of tag 1. */
+static u32 slots_new(Heap *h)
+{
+    u32 slots = heap_block_alloc(h, (u32)(h->max_handles * 4), 0, 1);
+
+    rom_memset(slots, 0, h->max_handles * 4);
+    return slots;
+}
+
+/* heap_handle_alloc @ 0x800974EC: the address of the first free handle slot, now holding the payload of a new block of `size` bytes
+ * whose owner is that slot. A table is added when every slot of every table is taken. */
+u32 pp_heap_handle_alloc(Heap *heap, u32 size)
+{
+    Heap *h;
+    u32 t = 0;
+    u32 slot;
+    u32 i;
+    u32 count;
+
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    h = heap ? heap : nat_heap_default();
+    if (h->tbl_slots == NULL) {
+        h->tbl_count = h->max_handles;
+        h->tbl_slots = nat_map_host(slots_new(h));
+        h->tbl_next = NULL;
     }
+    for (;;) {
+        slot = tbl_slots(h, t);
+        count = tbl_count(h, t);
+        for (i = 0; i < count; i++, slot += 4u) {
+            if (nat_peek_u32(slot) == 0)
+                break;
+        }
+        if (i < count)
+            break;
+        if (tbl_next(h, t) == 0) {
+            u32 next = heap_block_alloc(h, 12, 0, 1);
+            u32 slots;
+
+            if (t == 0)
+                h->tbl_next = nat_map_host(next);
+            else
+                nat_poke_u32(t + 8, next);
+            nat_poke_u32(next + 0, h->max_handles);
+            slots = slots_new(h);
+            nat_poke_u32(next + 4, slots);
+            nat_poke_u32(next + 8, 0);
+        }
+        t = tbl_next(h, t);
+    }
+    nat_poke_u32(slot, heap_block_alloc(h, size, slot, 0));
+    rom_osSendMesg(0x80152770u, 0, 0);
+    return slot;
 }
 
 PPRet pp_thunk_heap_handle_alloc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_heap_handle_alloc(a[0].v.i, a[1].v.i);
+    r.i = pp_heap_handle_alloc(a[0].v.i ? nat_heap_at(a[0].v.i) : NULL, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_heap_handle_alloc = { "heap_handle_alloc", 0x800974ECu, "ii", 'i', 32, pp_thunk_heap_handle_alloc, 'g' };
