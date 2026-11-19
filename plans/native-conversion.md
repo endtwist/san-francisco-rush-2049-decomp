@@ -499,3 +499,29 @@ class that needs a design decision.
 6. Heap objects: allocation-site types (above), `heap_compact` / `heap_block_relocate` (move payload bytes), handle tables.
 7. Function-pointer targets are known only from the 22 sessions (1,499 edges not seen statically); an unseen target would be a missing edge.
 8. `game/runtime` stays untouched until the last wave; display lists stay a byte command buffer.
+
+## Result of U4-dispatch (branch `native/r1-U4-dispatch`, computed calls)
+
+- **The dispatch reasons were scan artefacts.** All 1,651 `ref` rows named `pp_call_i/_v/_f` in `access_scan.tsv.gz` repeat an `arg` row of the same line and
+  address whose hint is the real callee (`rom:0xADDR`), which the escape check already judges with that callee's own verdict. The 83 + 21
+  "passed to pp_call_*" reasons came from those duplicates; `schedule.py` now skips them. `callgraph.py` read the address of a `rom_<name>`
+  wrapper (and of a file-local macro around one) as unknown, and took a literal inside a computed address (`pp_ld_u32(0x80117518u + i * 4u)`)
+  for the target; both are fixed (1,199 wrapper macros of `runtime/rom_calls.h`, only an argument that is the literal itself counts).
+- **`tools/native/dispatch_sites.tsv`** (`dispatch_sites.py`, input `dispatch_units.txt`, `dispatch_targets.tsv`): 904 registry call sites in the 96 files, 894 literal
+  (target = the address) and 10 computed. The computed ones have their full static target set from the writers of the table words:
+  `g_cb_frame` {snd_audio_frame}; `hw.alloc_fn` (word 6 of the `snd_set_hooks` table 0x8011EAAC, const data) {resource_alloc_init};
+  the shape table 0x80117518 (6 tests, indexed by `ObjectModel.kind`); `ObjectModel.callback` (122 records, 9 targets); `st_pak.error_callback`
+  {pak_error_box}; pak note object `+8` {ghost_entries_drop}. Cross-check against `callgraph_dynamic.tsv`: 0 observed targets missing (7 observed
+  edges are calls made inside the bodies of ROM-only callees, which the recorder books against the registry caller).
+- **`game/native/nat_dispatch.h`**: a function-pointer type per signature, X-macro target tables, u8 ids with a rom address table for the words that are serialized
+  (`nat_dispatch_rom` / `nat_dispatch_id`); `tools/native/dispatch_model_rows.tsv` are the model rows for the integrator (nothing in the generator or serializer changed:
+  `ser_test` and the 22-session round trip were not rerun for that reason).
+- **`schedule.py`** takes the target set of a computed site from `dispatch_sites.tsv` and lists, in `schedule.md`, each computed site with its targets and the blocked ones by name.
+  Reasons of the form `passed to pp_call_*`: 0 (was 104). Convertible units 428 -> 458 plus 12 converted here.
+- **Typing** (`pointer_types_hand.tsv`, merged by `pointer_typing.py` into `pointer_types_extra.tsv`): 29 rows, 18 variables of the 96 files and 11 global pointer words, from code flow
+  (`MessageNode`, `Heap`, `Block`, `HandleTable`, `List`, `LookupEntry`, ...). The three pointer fields (`heap_800CA3B4_89056.next`, `game_car.pl_input`, `players.handle`) need
+  a `ptrfield` line, which is a model change and was not made.
+- **Converted and checked** (`converted.tsv`, lane `r1-U4`): 12 units. PASS with perturbation: controller_input_state_clear (120 cases, mutation 1/1), view_scene_nodes_create (38 of 39 cases,
+  mutation 8/8, one perturbed case skipped: hash b682c0226033f15c, an entry word whose low halfword the model does not map), heap_alloc_top (68 cases), hwIRQEnterCritical, hwIRQLeaveCritical,
+  hw_lock_init, sync_acquire_menu (no mutable executed line). NOCASES (no session calls them, nothing to replay): mainui_ncols_update, audio_options_boxes_create_once, dma_thread_main,
+  input_and_ctrl_configs_reset, hw_ai_init (its computed `alloc_fn` call is now the direct call of resource_alloc_init).

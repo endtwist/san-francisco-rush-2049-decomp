@@ -68,7 +68,6 @@ Top reasons in detail:
 ## Computed calls (dispatch_sites.tsv)
 - reasons of the form `passed to pp_call_i/_v/_f (disposition dispatch)`: 0; literal registry calls are judged with their callee, computed ones with the static target set of their site
 - audio/audio_thread_main.c:53: 1 static target(s) (snd_audio_frame); blocked: snd_audio_frame
-- audio/musyx/hw_ai_init.c:26: 1 static target(s) (resource_alloc_init); blocked: resource_alloc_init
 - audio/musyx/hw_ai_thread.c:36: 1 static target(s) (resource_alloc_init); blocked: resource_alloc_init
 - race/race_car_object_hit_test.c:140: 6 static target(s) (object_box_car_collide, camera_scene_trigger_update, OverlapTarget, target_overlap_low, car_proximity_test, target_overlap_none); blocked: object_box_car_collide, camera_scene_trigger_update, OverlapTarget, target_overlap_low, car_proximity_test
 - race/race_car_object_hit_test.c:146: 9 static target(s) (anim_object_start, ROM-only 0x8010C7F4, ROM-only 0x8010D3C0, target_knockdown_start, target_hit_stationary_start, target_hit_turn_start, mines_object_hit, target_pickup_collect, target_visual_start); blocked: anim_object_start, ROM-only 0x8010C7F4, ROM-only 0x8010D3C0, target_knockdown_start, target_hit_stationary_start, target_hit_turn_start, mines_object_hit, target_pickup_collect, target_visual_start

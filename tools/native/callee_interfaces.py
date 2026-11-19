@@ -5,13 +5,14 @@ registry unit of the schedule (host / runtime functions and ROM-only functions),
     python3 tools/native/callee_interfaces.py        (writes the .tsv, prints the counts per disposition)
 
 Disposition (schedule.py reads the .tsv; native / platform / scalar clear the escape of every caller, dispatch clears it when
-every observed target of the caller is convertible, the others keep it):
+every static target of the site is convertible, the others keep it):
   native    a native-pointer version exists (libc, a typed accessor of game/native, the native heap / loaders): callers pass `T *`
   platform  libultra / platform layer: the standard typed prototype (OSMesgQueue *, OSThread *, OSPfs *, ...); the object it takes
             is platform state outside the sim-state model (not hashed, not serialized). `where` names the file that has it today
             (game/core/os_shim.c) or says "at the switch" when only the prototype exists (game/native/nat_platform.h)
   scalar    takes no address: the scan counted a scalar expression
-  dispatch  a call through a computed target (pp_call_*): judged by the targets the 22 sessions observed
+  dispatch  a call through the registry (pp_call_*): a literal address is judged with its callee's own row; a computed target by the static
+            target set of its site (dispatch_sites.tsv: code flow, cross-checked against the observed edges)
   convert   a game function without a registry entry (hand port, host function of boot/): must become a unit or be converted
             where it is; callers stay blocked until then
   keep      still takes addresses; reason and how callers pass them in the last column
@@ -26,7 +27,7 @@ sys.path.insert(0, HERE)
 # ---- host / runtime callees: name -> (disposition, native interface, why)
 HOST = {
     'pp_call_i': ('dispatch', 'direct C call of the callee, or a function pointer / enum + table where the target is data',
-                  'the callee is the escape, not pp_call: judged by the targets observed for the caller'),
+                  'the callee is the escape, not pp_call: a literal target is judged as a direct call; a computed one by the static target set of its site (dispatch_sites.tsv)'),
     'pp_call_v': ('dispatch', 'as pp_call_i', 'as pp_call_i'),
     'pp_call_f': ('dispatch', 'as pp_call_i', 'as pp_call_i'),
     'pp_copy': ('native', 'memcpy(dst, src, n) on typed pointers, or struct assignment', 'a copy of N bytes between two typed objects'),

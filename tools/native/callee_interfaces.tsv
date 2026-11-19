@@ -1,22 +1,20 @@
 callee	kind	name	units_with_site	disposition	native_interface	why
-pp_call_i	host	pp_call_i	185	dispatch	direct C call of the callee, or a function pointer / enum + table where the target is data	the callee is the escape, not pp_call: judged by the targets observed for the caller
-0x800075E0	rom	osSendMesg	122	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/core/os_shim.c has it with native pointers; queue objects are platform state
-0x80007270	rom	osRecvMesg	120	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/core/os_shim.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)
-pp_call_v	host	pp_call_v	120	dispatch	as pp_call_i	as pp_call_i
+0x800075E0	rom	osSendMesg	115	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/core/os_shim.c has it with native pointers; queue objects are platform state
+0x80007270	rom	osRecvMesg	113	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/core/os_shim.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)
 pp_copy	host	pp_copy	17	native	memcpy(dst, src, n) on typed pointers, or struct assignment	a copy of N bytes between two typed objects
-0x80006A00	rom	osCreateMesgQueue	16	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/core/os_shim.c
+0x80006A00	rom	osCreateMesgQueue	13	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/core/os_shim.c
 0x800B4360	rom	?	12	convert	native signature when the function is converted	sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)
 0x80004990	rom	sprintf	8	native	snprintf / sprintf on char *	libc; the ROM sprintf is a host shim
-0x80007080	rom	osStartThread	7	platform	osStartThread(OSThread *)	prototype in game/native/nat_platform.h, at the switch (host thread layer)
+0x80007080	rom	osStartThread	6	platform	osStartThread(OSThread *)	prototype in game/native/nat_platform.h, at the switch (host thread layer)
 0x800084E0	rom	osInvalDCache	5	platform	osInvalDCache(void *, s32)	game/native/nat_platform.h: no-op on the host (cache op vanishes)
 0x8000BD90	rom	osStopThread	4	platform	osStopThread(OSThread *)	prototype in game/native/nat_platform.h; the shim is a no-op
 0x800A6244	rom	title_pos_calc	4	convert	native signature when the function is converted	title_pos_calc: hand port in boot/boot_menu.c
-0x80006F30	rom	osCreateThread	3	platform	osCreateThread(OSThread *, OSId, void (*)(void *), void *, void *, OSPri)	prototype in game/native/nat_platform.h, at the switch
 0x80008630	rom	osPiStartDma	3	platform	osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *)	vanishes into the loaders: nat_res_load / nl_res_load take the file, not a DMA
 0x8000A194	rom	osMotorInit	3	platform	osMotorInit(OSMesgQueue *, OSPfs *, int)	prototype in game/native/nat_platform.h, at the switch (rumble pak)
 0x80097798	rom	res_request	3	native	nat_res_load(heap, id, file, size, flags, mirror, &err)	boot host function res_request; the native loaders replace it (game/native/nat_res.h)
 0x800CF290	rom	car_orientation_renormalize	3	convert	native signature when the function is converted	car_orientation_renormalize: hand port physics/physai_adapters.c (hp_phys_flag_reset)
 0x800026C0	rom	inflate_decompress	2	native	the native inflate of game/native/loaders	boot host function inflate_decompress
+0x80006F30	rom	osCreateThread	2	platform	osCreateThread(OSThread *, OSId, void (*)(void *), void *, void *, OSPri)	prototype in game/native/nat_platform.h, at the switch
 0x80007CA0	rom	osWritebackDCache	2	platform	osWritebackDCache(void *, s32)	game/native/nat_platform.h: no-op
 0x80009F20	rom	__osMotorAccess	2	platform	__osMotorAccess(OSPfs *, s32)	prototype in game/native/nat_platform.h, at the switch
 0x8000B240	rom	osPfsFreeBlocks	2	platform	osPfsFreeBlocks(OSPfs *, s32 *)	prototype in game/native/nat_platform.h, at the switch
@@ -64,12 +62,10 @@ osSendMesg	host	osSendMesg	2	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	gam
 __builtin_va_end	host	__builtin_va_end	1	scalar	va_end	compiler builtin
 __builtin_va_start	host	__builtin_va_start	1	scalar	va_start	compiler builtin
 pp___write_exponent	host	pp___write_exponent	1	native	static helper of the printf formatter; snprintf on char *	host printf
-pp_call_f	host	pp_call_f	1	dispatch	as pp_call_i	as pp_call_i
 pp_guOrthoF	host	pp_guOrthoF	1	platform	guOrthoF(float mf[4][4], ...)	libultra gu with a native float matrix
 pp_guPerspectiveF	host	pp_guPerspectiveF	1	platform	guPerspectiveF(float mf[4][4], ...)	libultra gu with a native float matrix
 pp_Hidden	host	pp_Hidden	0	keep	none	a hidden-argument shim of the registry (runtime/): vanishes with the registry at the switch; callers pass the typed argument directly (also defined in the caller's file: a same-file call, not an escape)
 pp_copy_block	host	pp_copy_block	0	native	memcpy / struct assignment	as pp_copy (also defined in the caller's file: a same-file call, not an escape)
-pp_heap_or_default	host	pp_heap_or_default	0	native	nat_heap_default()	game/native/nat_heap.h (also defined in the caller's file: a same-file call, not an escape)
 pp_heap_resolve_arg	host	pp_heap_resolve_arg	0	native	nat_heap_find(addr) returns Heap *	game/native/nat_heap.h (also defined in the caller's file: a same-file call, not an escape)
 pp_heap_resolve_arg_compact	host	pp_heap_resolve_arg_compact	0	native	nat_heap_find(addr)	game/native/nat_heap.h (also defined in the caller's file: a same-file call, not an escape)
 pp_interp	host	pp_interp	0	keep	none: runs ROM machine code in the MIPS interpreter	no ROM code exists in the end state; the caller must not need it (the interpreter hosts the ROM-only functions that no hand port replaces) (also defined in the caller's file: a same-file call, not an escape)

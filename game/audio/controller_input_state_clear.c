@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_controller_input_state_clear(void);
@@ -33,9 +34,9 @@ void pp_controller_input_state_clear(void)
     unk_801551EC.unk_1794 = 0;
     unk_801551EC.unk_1798 = 0;
     for (i = 0; i < 4; i++) {
-        latch[i].buttons = 0;
-        repeat[i].buttons = 0;
-        unk_80156998[i] = 0;
+        NAT_AT(latch, i).buttons = 0;
+        NAT_AT(repeat, i).buttons = 0;
+        NAT_AT(unk_80156998, i) = 0;
     }
     rom_osSendMesg(0x801497A8u, 0, 0);
 }
