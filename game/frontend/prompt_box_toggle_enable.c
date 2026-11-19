@@ -7,27 +7,25 @@
  * ROM: 0x800DCD58 (156 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 
+/* The 88-byte player record of prompt_boxes holds two 44-byte slots (as in prompt_box_mark_done): arg0 * 2 + arg1 is the flat slot
+ * number, a slot outside the eight is a fault. */
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
 {
-    {
-        s32 temp_s0;
-        u32 temp_s1;
-        temp_s1 = (u32)(arg0 * 88 + arg1 * 44) * 1u + 0x80153FD8u;
-        temp_s0 = pp_ld_s32(temp_s1 + 32 * 1u);
-        if (temp_s0 & 3072)
-            {
-                menu_input_sound_leftright(pp_ld_s32(temp_s1 + 32 * 1u));
-                pp_st_s8(temp_s1 + 1 * 1u, (s8)!pp_ld_s8(temp_s1 + 1 * 1u));
-            }
-        if (pp_ld_s32(temp_s1 + 32 * 1u) & 2)
-            {
-                snd_play(37, 0, 1, 0u);
-                pp_st_s8(temp_s1 + 0 * 1u, 1);
-            }
+    PromptBox *box = &NAT_AT(prompt_boxes, arg0 * 2 + arg1);
+
+    if (box->unk_20 & 3072) {
+        menu_input_sound_leftright(box->unk_20);
+        box->enabled = (s8)!box->enabled;
+    }
+    if (box->unk_20 & 2) {
+        snd_play(37, 0, 1, 0u);
+        box->busy = 1;
     }
 }
 

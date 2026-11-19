@@ -6937,25 +6937,21 @@
   "src_sha": "e7a45ec1e7c761f33de861b814ee6342eca07f56641d453e56ab2f8842b044c9"
  },
  "prompt_box_toggle_enable": {
-  "code_lines": 18,
-  "equivalent": 1,
-  "executed_lines": 18,
-  "killed": 7,
+  "cases": 823,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 23: killed",
-   "' * ' -> ' + ' line 18: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 25: killed",
-   "' * ' -> ' + ' line 23: killed",
-   "' + ' -> ' - ' line 18: killed"
+   "' * ' -> ' + ' line 20: killed",
+   "' + ' -> ' - ' line 20: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 17,
-  "sites_total": 17,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/frontend/prompt_box_toggle_enable.c",
-  "src_sha": "348a7ba061aa5ab8fd87afcf696dbc82b4b806f852f4b05c46c956780be9e102"
+  "src_sha": "e5a5106306a0b873259d1309b7f4b03c0312a8e07e42b6f2b3a4a28bf989f3da",
+  "via": "native-diffcheck"
  },
  "quat_slerp": {
   "code_lines": 64,
