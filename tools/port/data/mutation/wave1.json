@@ -9974,21 +9974,18 @@
   "src_sha": "601719bfda432882df5c4daba94a1f194b932413c5d702fcd0a2674b38b15eb5"
  },
  "text_draw_fitted": {
-  "code_lines": 7,
-  "equivalent": 2,
-  "executed_lines": 7,
-  "killed": 2,
-  "log": [
-   "' + ' -> ' - ' line 18: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 17: EQUIVALENT (identical object)",
-   "' + 0)' -> ' + 4)' line 18: killed",
-   "' + 0)' -> ' + 4)' line 17: killed"
-  ],
-  "mutants": 2,
-  "sites_executed": 4,
-  "sites_total": 4,
+  "cases": 119,
+  "code_lines": 9,
+  "equivalent": 0,
+  "executed_lines": 9,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
   "src": "game/audio/text_draw_fitted.c",
-  "src_sha": "1e6ea06797311d155c965970f0be7b04320741af59c80fce090398254ea00f91"
+  "src_sha": "7c008d48a77fc771c3c99b6de1618af8d84ae1b861c79c469e8dbff7fcf49fcf",
+  "via": "native-diffcheck"
  },
  "text_font_tables_refresh": {
   "code_lines": 41,
