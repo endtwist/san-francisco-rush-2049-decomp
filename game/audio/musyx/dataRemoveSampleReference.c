@@ -22,7 +22,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
     s32 used;
     s32 found;
     u32 i;
-    assert(data_registry_800385A0.sample_dir_count >= 0 && data_registry_800385A0.sample_dir_count <= MX_COUNT(arr_800385A8));
+    MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
     found = 0;
     for (i = 0; i < (u32)data_registry_800385A0.sample_dir_count; i++) {
         used = 0;

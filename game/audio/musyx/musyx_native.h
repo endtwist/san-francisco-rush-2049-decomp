@@ -22,6 +22,8 @@
 
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #define MX_CHECK(i, a) assert((s32)(i) >= 0 && (s32)(i) < MX_COUNT(a))
+/* a count word of game state that has to be a valid number of entries of the native array (guard, not behaviour) */
+#define MX_CHECK_COUNT(n, a) assert((s32)(n) >= 0 && (s32)(n) <= MX_COUNT(a))
 #define MX_ADDR(p) nat_map_n64(p)
 #define MX_PTR(T, addr) ((T *)nat_map_host(addr))
 #define MX_STACK_SLOT 0x80800000u

@@ -21,7 +21,7 @@ void pp_hw_codebook_cache_init(s32 count)
 {
     s32 i;
     heap_8010FC80_1920 *nodes;
-    assert(count >= 0 && count <= MX_COUNT(audio_buffer_nodes));
+    MX_CHECK_COUNT(count, audio_buffer_nodes);
     unk_80038338 = nat_map_host(pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)count * 20u), pp_ai(0)));
     unk_8003833C = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(count * 256)), pp_ai(0));
     rom_osInvalDCache(unk_8003833C, count * 256);

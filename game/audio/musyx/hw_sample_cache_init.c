@@ -21,7 +21,7 @@ void pp_hw_sample_cache_init(u16 count)
 {
     s32 i;
     heap_8010FC80_6144 *nodes;
-    assert(count <= MX_COUNT(audio_cache_nodes));
+    MX_CHECK_COUNT(count, audio_cache_nodes);
     unk_8003834C = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(count * 1536)), pp_ai(0));
     rom_osInvalDCache(unk_8003834C, count * 1536);
     unk_80038350 = nat_map_host(pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(count * 24u), pp_ai(0)));

@@ -27,7 +27,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
     s32 position;
     s32 i;
     s32 j;
-    assert(data_registry.macro_count >= 0 && data_registry.macro_count <= MX_COUNT(arr_8003E228));
+    MX_CHECK_COUNT(data_registry.macro_count, arr_8003E228);
     hwDisableIrq();
     MX_CHECK(id >> 6, macro_ranges);
     range = &macro_ranges[id >> 6];

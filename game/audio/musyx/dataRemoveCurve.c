@@ -19,7 +19,7 @@ s32 pp_dataRemoveCurve(u16 id)
 {
     s32 i;
     s32 j;
-    assert(data_registry_800385A0.curve_count >= 0 && data_registry_800385A0.curve_count <= MX_COUNT(curve_table));
+    MX_CHECK_COUNT(data_registry_800385A0.curve_count, curve_table);
     hwDisableIrq();
     for (i = 0; i < data_registry_800385A0.curve_count && id != curve_table[i].id; i++) {}
     if (i != data_registry_800385A0.curve_count) {

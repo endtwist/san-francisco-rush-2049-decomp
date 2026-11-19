@@ -21,7 +21,7 @@ s32 pp_dataGetSample(u16 identifier, unk_80056208_t *sample)
 {
     s32 i;
     SampleRecord *record;
-    assert(data_registry_800385A0.sample_dir_count >= 0 && data_registry_800385A0.sample_dir_count <= MX_COUNT(arr_800385A8));
+    MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
     unk_80042648.key = identifier;
     for (i = 0; i < data_registry_800385A0.sample_dir_count; i++) {
         record = MX_PTR(SampleRecord, sndBSearch(MX_ADDR(&unk_80042648), arr_800385A8[i].records, (s32)arr_800385A8[i].count, 28u, 0x80016CE0u));

@@ -18,7 +18,7 @@ s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);
 s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
 {
     s32 i;
-    assert(data_registry_80042228.fx_count >= 0 && data_registry_80042228.fx_count <= MX_COUNT(arr_80042230));
+    MX_CHECK_COUNT(data_registry_80042228.fx_count, arr_80042230);
     for (i = 0; i < data_registry_80042228.fx_count && arr_80042230[i].id != id; i++) {}
     if (i == data_registry_80042228.fx_count && data_registry_80042228.fx_count < 128) {
         hwDisableIrq();

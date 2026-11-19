@@ -22,7 +22,7 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
     u16 count;
     u16 i;
     SampleRecord *entry;
-    assert(data_registry_800385A0.sample_dir_count >= 0 && data_registry_800385A0.sample_dir_count <= MX_COUNT(arr_800385A8));
+    MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
     for (index = 0; index < data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != MX_ADDR(records); ++index) {}
     if (index == data_registry_800385A0.sample_dir_count) {
         if (data_registry_800385A0.sample_dir_count < 8) {

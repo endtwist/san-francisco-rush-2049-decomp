@@ -22,7 +22,7 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
     s32 i;
     s32 j;
     CurveEntry *entry;
-    assert(data_registry_800385A0.curve_count >= 0 && data_registry_800385A0.curve_count <= MX_COUNT(curve_table));
+    MX_CHECK_COUNT(data_registry_800385A0.curve_count, curve_table);
     hwDisableIrq();
     for (i = 0; i < data_registry_800385A0.curve_count && curve_table[i].id < id; ++i) {}
     if (i < data_registry_800385A0.curve_count) {

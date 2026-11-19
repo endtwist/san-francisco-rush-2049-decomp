@@ -39,10 +39,10 @@ void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode)
     unk_8004F815 = 16;
     unk_8004F814 = 1;
     for (i = 0; arr_8002D890[i] != 0; i++) {
-        assert(i < MX_COUNT(unk_8004F916));
+        MX_CHECK(i, unk_8004F916);
         unk_8004F916[i] = arr_8002D8A4[i];
     }
-    assert(i < MX_COUNT(unk_8004F916));
+    MX_CHECK(i, unk_8004F916);
     unk_8004F916[i] = 0;
 }
 

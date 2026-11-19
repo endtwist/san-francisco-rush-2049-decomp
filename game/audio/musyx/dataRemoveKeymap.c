@@ -19,7 +19,7 @@ s32 pp_dataRemoveKeymap(u16 id)
 {
     s32 i;
     s32 j;
-    assert(data_registry.keymap_count >= 0 && data_registry.keymap_count <= MX_COUNT(arr_8003C618));
+    MX_CHECK_COUNT(data_registry.keymap_count, arr_8003C618);
     hwDisableIrq();
     for (i = 0; i < data_registry.keymap_count && id != arr_8003C618[i].id; i++) {}
     if (i != data_registry.keymap_count) {

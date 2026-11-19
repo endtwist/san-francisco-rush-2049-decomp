@@ -23,7 +23,7 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
     s32 i;
     s32 j;
     arr_8003CE20_t *entry;
-    assert(data_registry.layer_count >= 0 && data_registry.layer_count <= MX_COUNT(arr_8003CE20));
+    MX_CHECK_COUNT(data_registry.layer_count, arr_8003CE20);
     hwDisableIrq();
     for (i = 0; i < data_registry.layer_count && arr_8003CE20[i].id < id; ++i) {}
     if (i < data_registry.layer_count) {

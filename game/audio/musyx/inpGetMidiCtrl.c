@@ -28,7 +28,7 @@ u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
 {
     const u8 *ctrl = mx_midi_ctrl(channel, set);
     const u8 *pair;
-    assert(controller < 134);
+    MX_CHECK(controller, midi_ctrl_channels[0].ctrl);
     if (controller < 64) {
         pair = ctrl + (controller & 31);
         return (u16)((pair[0] << 7) | pair[32]);

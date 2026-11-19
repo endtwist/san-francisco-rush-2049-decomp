@@ -19,7 +19,7 @@ s32 pp_dataRemoveLayer(u16 id)
 {
     s32 i;
     s32 j;
-    assert(data_registry.layer_count >= 0 && data_registry.layer_count <= MX_COUNT(arr_8003CE20));
+    MX_CHECK_COUNT(data_registry.layer_count, arr_8003CE20);
     hwDisableIrq();
     for (i = 0; i < data_registry.layer_count && arr_8003CE20[i].id != id; i++) {}
     if (i != data_registry.layer_count) {
