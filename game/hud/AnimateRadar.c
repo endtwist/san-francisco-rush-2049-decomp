@@ -6,61 +6,61 @@
  * players it is renamed to the texture at 0x80120E34 with alpha 96. It records the blit's width and height in 0x8011617C and 0x80116180.
  *
  * ROM: 0x80108DA8 (408 bytes)
+ * Native: the blit is a Blit record; the anchor table is radar_anchor[players - 1] (spec: 4 rows of 4 x / y pairs); the texture name is the ROM string
+ * address RenameBlit takes.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
-s32 pp_AnimateRadar(u32 node);
+#define RADAR_TEXTURE_NAME 0x80120E34u /* ROM string: the radar texture for two or more players */
 
-s32 pp_AnimateRadar(u32 node)
+s32 pp_AnimateRadar(Blit *node);
+
+s32 pp_AnimateRadar(Blit *node)
 {
-    {
-        s32 index;
-        s32 hidden;
-        index = pp_ld_s32(node + 44 /*MenuNode.index*/);
-        if (index >= LD(g_nplayers) || (pp_ld_s32(0x801174B4u) & 8) || pp_ld_s16(0x801543CAu) < 2)
-            {
-                pp_st_s32(node + 40 /*MenuNode.word28*/, 0);
-                if (pp_ld_s8(node + 26 /*MenuNode.hidden*/) != 1)
-                    {
-                        pp_st_s8(node + 26 /*MenuNode.hidden*/, 1);
-                        UpdateBlit(node);
-                    }
-                return pp_ld_s8(node + 26 /*MenuNode.hidden*/);
-            }
-        hidden = pp_ld_s8(0x80156CE8u) == 0;
-        if (hidden == 0)
-            {
-                hidden = LD(game_car, index, place_locked) == 1;
-            }
-        if (hidden != pp_ld_s8(node + 26 /*MenuNode.hidden*/))
-            {
-                pp_st_s8(node + 26 /*MenuNode.hidden*/, (s8)hidden);
-                UpdateBlit(node);
-            }
-        if (pp_ld_s8(node + 26 /*MenuNode.hidden*/) != 0)
-            {
-                return 1;
-            }
-        pp_st_s16(node + 14 /*MenuNode.x*/, (s16)pp_ld_s32(0x80116028u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)index * 8u + 0 /*.x*/));
-        pp_st_s16(node + 16 /*MenuNode.y*/, (s16)pp_ld_s32(0x80116028u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)index * 8u + 4 /*.y*/));
-        if (LD(g_nplayers) >= 2)
-            {
-                RenameBlit(node, 0x80120E34u, 0);
-                pp_st_s8(node + 24 /*MenuNode.alpha*/, 96);
-            }
-        UpdateBlit(node);
-        pp_st_s32(0x8011617Cu, pp_ld_s16(node + 20 /*MenuNode.w*/));
-        pp_st_s32(0x80116180u, pp_ld_s16(node + 22 /*MenuNode.h*/));
-        return 1;
+    s32 index;
+    s32 hidden;
+    const HudAnchorRow *anchor;
+
+    index = (s32)node->anim_id;
+    if (index >= nplayers || (gstate & 8) || track_801527A4.nslots < 2) {
+        node->anim_func = 0;
+        if (node->hide != 1) {
+            node->hide = 1;
+            UpdateBlit(nat_map_n64(node));
+        }
+        return node->hide;
     }
+    hidden = unk_80156CBC.unk_2C == 0;
+    if (hidden == 0)
+        hidden = NAT_AT(game_car, index).place_locked_EF == 1;
+    if (hidden != node->hide) {
+        node->hide = (s8)hidden;
+        UpdateBlit(nat_map_n64(node));
+    }
+    if (node->hide != 0)
+        return 1;
+    anchor = &NAT_AT(radar_anchor, nplayers - 1);
+    node->x = (s16)anchor->x[nat_idx(index, 4)];
+    node->y = (s16)anchor->y[index];
+    if (nplayers >= 2) {
+        RenameBlit(nat_map_n64(node), RADAR_TEXTURE_NAME, 0);
+        node->alpha = 96;
+    }
+    UpdateBlit(nat_map_n64(node));
+    radar_w = node->width;
+    radar_h = node->height;
+    return 1;
 }
 
 PPRet pp_thunk_AnimateRadar(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateRadar(a[0].v.i);
+    r.i = (u32)pp_AnimateRadar((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_AnimateRadar = { "AnimateRadar", 0x80108DA8u, "i", 'i', 32, pp_thunk_AnimateRadar, 'g' };

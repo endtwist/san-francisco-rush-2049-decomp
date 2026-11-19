@@ -6,64 +6,53 @@
  * entry (36 bytes each); on a miss it stores 0 and returns 0. err only selects an error report that does nothing here.
  *
  * ROM: 0x800B24EC (364 bytes)
+ * Native: the name is a string at an N64 address (ROM data); the key copy is the frame slot of the unconverted port (40-byte frame, offset 0;
+ * audio/nat_frame.h) because strcpy and bsearch are registry calls on addresses. The id goes out through `out`, which the thunk stores into the
+ * halfword the caller named; the entry is returned as a pointer the address map knows (a token for bank data outside the model).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
-u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err);
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
-u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err)
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
 {
-    PP_FRAME(_fp, 40);
-    {
-        s32 i;
-        u32 found;
-        found = 0;
-        rom_strcpy(_fp + 0, name);
-        if (lo < 0)
-            {
-                lo = 0;
-            }
-        if (hi < 0 || hi >= LD(g_lang))
-            {
-                hi = (s8)(LD(g_lang) - 1);
-            }
-        for (i = lo; i <= hi; i++)
-            {
-                if (!(s8)res_slot_loaded_get(i))
-                    {
-                        continue;
-                    }
-                found = rom_bsearch(_fp + 0, LD(arr_80151AE8, i, first), pp_ld_u32(0x80151AE8u + (u32)i * 8u + 4 /*NameTable.count*/), 36, 0x8009508Cu);
-                if (found != 0)
-                    {
-                        break;
-                    }
-            }
-        if (found == 0)
-            {
-                if (err == 1)
-                    {
-                        ;
-                    }
-                else
-                    if (err == 2)
-                        {
-                            ;
-                        }
-                pp_st_s16(out, 0);
-                return 0;
-            }
-        pp_st_s16(out, (s16)(((s32)(found - LD(arr_80151AE8, i, first)) / 36) | (i << 10)));
-        return found;
+    s32 i;
+    u32 found = 0;
+    u32 key = nat_map_n64(NAT_FRAME_SLOT(40, 0));
+
+    (void)err;
+    rom_strcpy(key, nat_map_n64(name));
+    if (lo < 0)
+        lo = 0;
+    if (hi < 0 || hi >= lang.unk_0_0)
+        hi = (s8)(lang.unk_0_0 - 1);
+    for (i = lo; i <= hi; i++) {
+        if (!(s8)res_slot_loaded_get(i))
+            continue;
+        found = rom_bsearch(key, NAT_AT(arr_80151AE8, i).first, (u32)arr_80151AE8[i].count, 36, 0x8009508Cu);
+        if (found != 0)
+            break;
     }
+    if (found == 0) {
+        *out = 0;
+        return NULL;
+    }
+    *out = (s16)(((s32)(found - arr_80151AE8[i].first) / 36) | (i << 10));
+    return nat_map_host(found);
 }
 
 PPRet pp_thunk_MBOX_FindTexture_Err(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_MBOX_FindTexture_Err(a[0].v.i, a[1].v.i, (s8)a[2].v.i, (s8)a[3].v.i, (s32)a[4].v.i);
+    s16 id = 0;
+    void *entry = pp_MBOX_FindTexture_Err((const char *)nat_ptr(a[0].v.i), &id, (s8)a[2].v.i, (s8)a[3].v.i, (s32)a[4].v.i);
+    nat_store_u16(a[1].v.i, (u16)id);
+    r.i = nat_map_n64(entry);
     return r;
 }
 const PPPortInfo pp_info_MBOX_FindTexture_Err = { "MBOX_FindTexture_Err", 0x800B24ECu, "iiiii", 'i', 32, pp_thunk_MBOX_FindTexture_Err, 'g' };

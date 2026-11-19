@@ -991,10 +991,17 @@ global unk_80142724 0x80142724 s16
 #   20-byte points (x, y halfwords at +0 / +2 of a point, from +20; four points at most: the copies in the velocity row hold four, and the next list starts 88 bytes on); the screen size record pointer at 0x80114638 (width +16, height +18); 16 velocity
 #   rows of 56 bytes from 0x80114264 (dx +16, dy +20, four x copies +24, four y copies +40; row = (players - 1) * 4 + slot); a done flag
 #   per player count at 0x8011463C
-struct PointList 84
-  count 0  s16
-  x     20 s16[4:20]
-  y     22 s16[4:20]
+struct PointList 88
+  count     0  s16
+  flags     2  u16
+  parameter 4  u16
+  z         6  s16
+  vx        8  f32[4:20]
+  vy        12 f32[4:20]
+  vz        16 f32[4:20]
+  x         20 s16[4:20]
+  y         22 s16[4:20]
+  color     24 u32[4:20]
 struct PointListSlot 4
   list 0 ptr PointList
 root point_lists 0x80114628 PointListSlot 4 fixed
@@ -1005,6 +1012,7 @@ struct ScreenDimsRef 4
   dims 0 ptr ScreenDims
 root point_scroll_dims 0x80114638 ScreenDimsRef 1
 struct ScrollPoint 56
+  rect 0 f32[4]
   dx 16 f32
   dy 20 f32
   xs 24 f32[4]
@@ -1256,3 +1264,64 @@ struct AngleVec 12
 struct PakImageObj 48
   image  8 ptr
   linked 44 s32
+# The HUD anchor tables (game/hud/Animate*.c, hud_time_remaining_clock.c): ROM data read as `base + (players - 1) * 32 + slot * 8` (x at +0, y at +4):
+# four rows (one per player count) of four x / y pairs. The state map has the few elements the sessions read, scattered over other blocks.
+struct HudAnchorRow 32
+  x 0 s32[4:8]
+  y 4 s32[4:8]
+root radar_anchor 0x80116028 HudAnchorRow 4 fixed
+root tach_anchor 0x80115B68 HudAnchorRow 4 fixed
+root wrong_way_anchor 0x80115F28 HudAnchorRow 4 fixed
+# ... and the tables of one x / y pair per player count (`base + (players - 1) * 8`): the track-map origin of AnimateDot and the clock position
+struct HudXY 8
+  x 0 s32
+  y 4 s32
+root map_origin 0x801160A8 HudXY 4 fixed
+root clock_anchor 0x80115C68 HudXY 4 fixed
+# the width and height of the radar blit, recorded by AnimateRadar and read by AnimateTraffic
+global radar_w 0x8011617C s32
+global radar_h 0x80116180 s32
+# the start times of the wrong-way warnings (AnimateWrongWay): one f32 per player from 0x801543B8 (the generated block has the first)
+extend track_801527A4
+  wrong_way_time 7188 f32[4]
+# The effect entities (game/hud/car_effect_entities_update.c, physics/effect_entity_pool_init.c): 100 records of 88 bytes at 0x8013C378, the pool
+# header at 0x8013F1E0 (+0 doubly-linked flag, +16 the active list, +20 the free list; +4 count, +8 record size, +12 memory). The first word of a
+# record links the list (the pool walks backwards: the active head is the newest). `handle` is a scene-node handle word, `index` its low half.
+struct EffectEntity 88
+  next      0 ptr EffectEntity
+  matrix    4 f32[9]
+  position  40 f32[3]
+  handle_hi 52 s16
+  index     54 s16
+  life      60 f32
+  timer     64 f32
+  velocity  68 f32[3]
+  flags     80 u32
+  car       84 s16
+  frame     86 s16
+root effect_entities 0x8013C378 EffectEntity 100 fixed
+struct EntityPool 24
+  doubly 0 u8
+  count  4 s32
+  size   8 s32
+  mem    12 ptr
+  active 16 ptr EffectEntity
+  free   20 ptr EffectEntity
+global entity_pool 0x8013F1E0 EntityPool
+# the animation frame table of the dust puffs: two rows of nine halfwords (the generated block has the first eight of row 0)
+struct PuffFrames 18
+  frame 0 u16[9]
+root puff_frames 0x80142948 PuffFrames 2 fixed
+# view_frame_quads_create (round 2, B6): the flag words of the frame quads, `(players - 1) * 4 + view`: 16 words from 0x801145E4 (the original reads
+# `players * 4 + view` from 0x801145D4; its first four words, players 0, are the last row's ys of scroll_points and no player count reaches them) and
+# the four parameter bytes copied into the quads' frame (ROM data at 0x8011464C).
+array frame_quad_flags 0x801145E4 u32 16 fixed
+global frame_quad_param 0x8011464C u32
+# video_options_screen_setup (round 2, B6): the 12 node records of the video options panel, 64 bytes from 0x8011A994: +0 kind (index of the record
+# name table at 0x8011A970), +4 scene node (-1: none), +12 a 3x3 matrix (36 bytes), +48 position (x, y, z).
+struct VideoNode 64
+  kind 0  s32
+  node 4  s32
+  mat  12 f32[9]
+  pos  48 f32[3]
+root video_nodes 0x8011A994 VideoNode 12 fixed

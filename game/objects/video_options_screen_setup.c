@@ -12,101 +12,106 @@
  * state bytes.
  *
  * ROM: 0x800B8820 (1012 bytes)
+ * Native: the 12 records are video_nodes[] (spec: kind, scene node, matrix, position), the panel state is video_options. The matrix copies, the
+ * tilt and scale, the texture and scene-node calls are registry calls on addresses (nat_map_n64 of the members); the out slot of
+ * MBOX_FindTexture_Err is the frame slot of the unconverted port (24-byte frame, offset 0; audio/nat_frame.h) and is not read back. The ROM
+ * lists the multi-blits are made from (0x8011ACA0, 0x8011ACE8) and the texture names (0x8012268C, 0x80122694, 0x80122698) are passed by address.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
+
+#define VIDEO_HUD_MASK 0x7BFFFFFEu    /* the HUD flag bits that select the full panel */
+#define VIDEO_LIST_FULL 0x8011ACA0u   /* ROM blit lists of the multi-blit */
+#define VIDEO_LIST_SMALL 0x8011ACE8u
+#define VIDEO_TEX_A 0x8012268Cu       /* ROM strings: texture names of three of the panel's nodes */
+#define VIDEO_TEX_B 0x80122694u
+#define VIDEO_TEX_C 0x80122698u
 
 void pp_video_options_screen_setup(void);
 
-/* video_options_screen_setup @ 0x800B8820 */
 void pp_video_options_screen_setup(void)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 rec;
-        u32 keep;
-        s32 id;
-        s32 flags;
-        s32 v1;
-        u32 s;
-        f32 ang;
-        s32 idx;
-        pp_st_u8(0x80117428u, 1);
-        video_options_names_layout();
-        if (LD(g_gstate) & 2080636926)
-            {
-                pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
-                keep = pp_ld_u32(0x8011AD88u);
-                for (rec = 0x8011A994u; rec != 0x8011A994u + 768 * 1u; rec += 64 * 1u)
-                    {
-                        if (pp_ld_s32(rec + 4 * 1u) == -1)
-                            {
-                                rom_memcpy(rec + 12 * 1u, 0x8011418Cu, 36);
-                                s = res_record_find_by_name(pp_ld_u32(0x8011A970u + (u32)pp_ld_s32(rec) * 4u), 0, (s32)(s8)(LD(g_lang) - 1), 1);
-                                v1 = pp_ld_s32(rec);
-                                flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
-                                id = scene_node_create(s, rec + 12 * 1u, -1, flags);
-                                pp_st_s32(rec + 4 * 1u, id);
-                                pp_st_u32(0x8012E700u + (u32)(id * 68) * 1u + 60 * 1u, keep);
-                            }
-                    }
-                scene_node_tex_set((s32)pp_ld_s16(0x8011AB9Au), MBOX_FindTexture_Err(0x8012268Cu, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                scene_node_tex_set((s32)pp_ld_s16(0x8011ABDAu), MBOX_FindTexture_Err(0x80122694u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                rom_memcpy(0x8011ABE0u, 0x8011418Cu, 36);
-                ang = pp_ld_f32(0x80123DE4u);
-                mat3_tilt_x(ang, 0x8011ABE0u);
-                pp_st_f32(0x8011AC08u, pp_ld_f32(0x80123DE8u));
-                pp_st_f32(0x8011AC0Cu, 1.0e2f);
-                pp_st_f32(0x8011AC04u, pp_ld_f32(0x80123DECu));
-                mat3_scale(0x8011ABE0u, 0x8011ABE0u, 0.5f);
-                rom_memcpy(0x8011AC20u, 0x8011418Cu, 36);
-                mat3_tilt_x(ang, 0x8011AC20u);
-                pp_st_f32(0x8011AC48u, pp_ld_f32(0x80123DE8u));
-                pp_st_f32(0x8011AC4Cu, 1.0e2f);
-                pp_st_f32(0x8011AC44u, pp_ld_f32(0x80123DF0u));
-                scene_node_tex_set((s32)pp_ld_s16(0x8011AC5Au), MBOX_FindTexture_Err(0x80122698u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
-                rom_memcpy(0x8011AC60u, 0x8011418Cu, 36);
-                mat3_tilt_x(ang, 0x8011AC60u);
-                pp_st_f32(0x8011AC88u, 115.0f);
-                pp_st_f32(0x8011AC84u, 0.0f);
-                pp_st_f32(0x8011AC8Cu, 2.0e2f);
-                ST(video_options.rows_built, 1);
-                ST(video_options.snap_rows, 1);
-                view_records_reset_all();
-                pp_st_s32(0x8011AD34u, NewMultiBlit(0, 0, 0x8011ACA0u, 2));
+    s32 k;
+    u32 keep;
+    s32 id;
+    s32 flags;
+    s32 v1;
+    s32 s;
+    f32 ang;
+    s32 idx;
+    VideoNode *rec;
+    u32 out;
+
+    options_80117428.synced = 1;
+    video_options_names_layout();
+    out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
+    if (gstate & VIDEO_HUD_MASK) {
+        pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
+        keep = unk_8011AD88;
+        for (k = 0; k < 12; k++) {
+            rec = &video_nodes[k];
+            if (rec->node == -1) {
+                rom_memcpy(nat_map_n64(&rec->mat[0]), nat_map_n64(&c_identity[0]), 36);
+                s = res_record_find_by_name(NAT_AT(arr_8011A970, rec->kind), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+                v1 = rec->kind;
+                flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
+                id = scene_node_create(s, nat_map_n64(&rec->mat[0]), -1, flags);
+                rec->node = id;
+                NAT_AT(models, id).v3C = keep;
             }
-        else
-            {
-                pp_st_s32(0x8011AD34u, NewMultiBlit(0, 0, 0x8011ACE8u, 2));
-            }
-        ST(video_options.y_offset, LD(g_options.screen_y_offset));
-        ST(video_options.x_offset, LD(g_options.screen_x_offset));
-        controller_and_player_input_clear();
-        idx = LD(video_options.selected_row);
-        if (pp_ld_s8(0x8011AD40u + (u32)idx * 1u) == 0)
-            {
-                for (; ; )
-                    {
-                        idx++;
-                        ST(video_options.selected_row, idx);
-                        if (idx >= 4)
-                            {
-                                ST(video_options.selected_row, 0);
-                                break;
-                            }
-                        if (pp_ld_s8(0x8011AD40u + (u32)idx * 1u) != 0)
-                            {
-                                break;
-                            }
-                    }
-            }
-        pp_st_u8(0x8011AD54u, 0);
-        pp_st_u8(0x8011AD58u, 0);
-        pp_st_u8(0x8011AD5Cu, 0);
-        ST(video_options.leave_code, 0);
-        pp_st_u8(0x8011AD30u, 1);
+        }
+        scene_node_tex_set((s32)(s16)video_nodes[8].node, MBOX_FindTexture_Err(VIDEO_TEX_A, out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        scene_node_tex_set((s32)(s16)video_nodes[9].node, MBOX_FindTexture_Err(VIDEO_TEX_B, out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        rom_memcpy(nat_map_n64(&video_nodes[9].mat[0]), nat_map_n64(&c_identity[0]), 36);
+        ang = unk_80123DE4;
+        mat3_tilt_x(ang, nat_map_n64(&video_nodes[9].mat[0]));
+        video_nodes[9].pos[1] = unk_80123DE8;
+        video_nodes[9].pos[2] = 1.0e2f;
+        video_nodes[9].pos[0] = unk_80123DEC;
+        mat3_scale(nat_map_n64(&video_nodes[9].mat[0]), nat_map_n64(&video_nodes[9].mat[0]), 0.5f);
+        rom_memcpy(nat_map_n64(&video_nodes[10].mat[0]), nat_map_n64(&c_identity[0]), 36);
+        mat3_tilt_x(ang, nat_map_n64(&video_nodes[10].mat[0]));
+        video_nodes[10].pos[1] = unk_80123DE8;
+        video_nodes[10].pos[2] = 1.0e2f;
+        video_nodes[10].pos[0] = unk_80123DF0;
+        scene_node_tex_set((s32)(s16)video_nodes[11].node, MBOX_FindTexture_Err(VIDEO_TEX_C, out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        rom_memcpy(nat_map_n64(&video_nodes[11].mat[0]), nat_map_n64(&c_identity[0]), 36);
+        mat3_tilt_x(ang, nat_map_n64(&video_nodes[11].mat[0]));
+        video_nodes[11].pos[1] = 115.0f;
+        video_nodes[11].pos[0] = 0.0f;
+        video_nodes[11].pos[2] = 2.0e2f;
+        video_options.rows_built = 1;
+        video_options.snap_rows = 1;
+        view_records_reset_all();
+        video_options.multiblit = NewMultiBlit(0, 0, VIDEO_LIST_FULL, 2);
+    } else {
+        video_options.multiblit = NewMultiBlit(0, 0, VIDEO_LIST_SMALL, 2);
     }
+    video_options.y_offset = options.screen_y_offset;
+    video_options.x_offset = options.screen_x_offset;
+    controller_and_player_input_clear();
+    idx = video_options.selected_row;
+    if (NAT_AT(video_options_slot_active, idx).active == 0) {
+        for (;;) {
+            idx++;
+            video_options.selected_row = idx;
+            if (idx >= 4) {
+                video_options.selected_row = 0;
+                break;
+            }
+            if (video_options_slot_active[idx].active != 0)
+                break;
+        }
+    }
+    video_options.adjust_on_1B8 = 0;
+    video_options.adjust_on_1BB[1] = 0;
+    video_options.swap_rows = 0;
+    video_options.leave_code = 0;
+    video_options.open = 1;
 }
 
 PPRet pp_thunk_video_options_screen_setup(const PPArg *a)
