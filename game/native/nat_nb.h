@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include "nat.h"
 
-typedef struct NbBuf { const void *p; u32 n64, size; } NbBuf;
+typedef struct NbBuf { const void *p; u32 n64, size; void (*sync)(void *); } NbBuf;
 static NbBuf nb_bufs[8];
 static int nb_nbufs;
 static u32 (*nb_prev_hook)(const void *);
@@ -24,7 +24,10 @@ static inline u32 nb_hook(const void *p)
 {
     for (int i = 0; i < nb_nbufs; i++)
         if ((const u8 *)p >= (const u8 *)nb_bufs[i].p && (const u8 *)p < (const u8 *)nb_bufs[i].p + nb_bufs[i].size)
+        {
+            if (nb_bufs[i].sync) nb_bufs[i].sync((void *)nb_bufs[i].p);   /* the address is going to a callee: it has to see the buffer's words */
             return nb_bufs[i].n64 + (u32)((const u8 *)p - (const u8 *)nb_bufs[i].p);
+        }
     return nb_prev_hook ? nb_prev_hook(p) : 0xFFFFFFFFu;
 }
 
@@ -32,8 +35,16 @@ static inline void *nb_register(void *b, u32 n64, u32 size)
 {
     if (!nb_hooked) { nb_prev_hook = nat_foreign_n64; nat_foreign_n64 = nb_hook; nb_hooked = 1; }
     if (nb_nbufs == 8) pp_fault("nat_buf: too many buffers", n64);
-    nb_bufs[nb_nbufs].p = b; nb_bufs[nb_nbufs].n64 = n64; nb_bufs[nb_nbufs].size = size; nb_nbufs++;
+    nb_bufs[nb_nbufs].p = b; nb_bufs[nb_nbufs].n64 = n64; nb_bufs[nb_nbufs].size = size; nb_bufs[nb_nbufs].sync = NULL; nb_nbufs++;
     return b;
+}
+
+/* a buffer whose words a callee reads through the address the native function hands it: `fn` writes the buffer's words to the state, and is called whenever the
+ * address of the buffer is taken (nb_hook). */
+static inline void nb_sync(void *b, void (*fn)(void *))
+{
+    for (int i = 0; i < nb_nbufs; i++)
+        if (nb_bufs[i].p == b) nb_bufs[i].sync = fn;
 }
 
 static inline void nb_free(void *b)
@@ -101,6 +112,37 @@ static inline void nb_store_words(u32 a, const void *b, const void *orig, u32 n)
 {
     for (u32 i = 0; i < n; i++)
         if (((const u32 *)b)[i] != ((const u32 *)orig)[i]) nb_put_u32(a + 4 * i, ((const u32 *)b)[i]);
+}
+
+/* Views: the typed records at the N64 addresses a native function finds in words it reads (the entries a resource table points at). nb_view makes the
+ * host copy of n words at address a when the function asks for it (NULL for address 0), registers it for nat_map_n64, and keeps the loaded words;
+ * nb_views_end writes the words that changed back to the state and frees every view. A view that overlaps an earlier one is out of the function's
+ * domain (the copies would disagree): pp_fault. Once the words are typed pointers the function does not need any of this. */
+#define NB_VIEWS 8
+static struct { u32 *p, *orig; u32 n64, n; } nb_view_tab[NB_VIEWS];
+static int nb_nviews;
+
+static inline void *nb_view(u32 a, u32 nwords)
+{
+    int i;
+    if (a == 0) return NULL;
+    if ((a & 3u) != 0) pp_fault("nat_nb: unaligned view", a);
+    for (i = 0; i < nb_nviews; i++)
+        if (a < nb_view_tab[i].n64 + 4 * nb_view_tab[i].n && nb_view_tab[i].n64 < a + 4 * nwords) pp_fault("nat_nb: overlapping views", a);
+    if (nb_nviews == NB_VIEWS) pp_fault("nat_nb: too many views", a);
+    nb_view_tab[nb_nviews].n64 = a; nb_view_tab[nb_nviews].n = nwords;
+    nb_view_tab[nb_nviews].p = nb_load_words(a, nwords, &nb_view_tab[nb_nviews].orig);
+    return nb_view_tab[nb_nviews++].p;
+}
+
+static inline void nb_views_end(void)
+{
+    while (nb_nviews > 0) {
+        nb_nviews--;
+        nb_store_words(nb_view_tab[nb_nviews].n64, nb_view_tab[nb_nviews].p, nb_view_tab[nb_nviews].orig, nb_view_tab[nb_nviews].n);
+        nb_free(nb_view_tab[nb_nviews].p);
+        free(nb_view_tab[nb_nviews].orig);
+    }
 }
 
 static inline f32 nb_get_f32(u32 a) { u32 w = nb_get_u32(a); f32 f; memcpy(&f, &w, 4); return f; }

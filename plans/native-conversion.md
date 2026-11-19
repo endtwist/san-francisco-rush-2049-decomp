@@ -994,3 +994,57 @@ Branch `native/r2-U1-platform-handports` from `native/loop-r2plan` (parent `nati
   pak_ghost_save 0x800CC040, road 0x800CF06C, race_branch_remap 0x800D3430, rf_car_surface_layers 0x800DFBA0, ai_drive 0x800E4B58, highscore_name_entry_draw 0x80104704, battle
   overlay 0x8038A408, 0x8038C910, 0x8038CA24, 0x8038D3A4, 0x8039156C) and the 34 units owned here. Recordings of all 57 exist for the next attempt (record with the reference
   tree recipe above; a native function that calls a native function of another file needs `dc-inline`).
+
+## Round 2, U2-types-model (branch `native/r2-U2-types-model`)
+
+Measured on this branch: diffcheck on freshly recorded cases (the merge base's unconverted ports plus the `PP_CALLREC` files of this branch, 22 sessions, 36 of the
+67 owned functions have a recorded call), perturbation (24 variants per case unless noted, computed by the unconverted reference), mutation by `diffcheck --mutate
+--per 12 --archive`. `schedule.py` re-run: 554 to convert (564 before), 226 convertible (204), 328 blocked (360); native 596 (586).
+
+**Converted (10 of the 67 owned units), all PASS:**
+
+| function | cases | mutation | notes |
+|---|---:|---|---|
+| `list_remove` | 1,264 | 6/7 = 86% | 7 perturbed cases left out: the list header sits in the exception-vector page (0x80000000), no member there |
+| `pool_linked_list_init` | 157 | 11/11 | 14 perturbed cases left out: node size under a pointer, or node memory running over bytes no member holds |
+| `pool_header_init` | 39 | 4/4 | thunk shadow of the header with `nb_sync` (the callee reads the stored words through the address) |
+| `heap_compact` | 360 | 11/12 = 92% | 37 cases left out: freed-payload poison bytes written by the `heap_free` callee (28 recorded/perturbed, same reason as `heap_free`'s three), perturbed heaps whose block sizes no longer match the chain, one pointer 0x7FFFFFFF. 120 synthetic heaps in `targeted/u2_cases.py` (callee calls predicted by a model of the algorithm, minimal `heap_free` effect) took the kill rate from 7/9 to 11/12 |
+| `res_chunks_init` | 25 | 4/4 | |
+| `res_chunks_rebase` | 136 | 5/5 | 60 seeds in `u2_cases.py`; 167 of 303 cases left out (unaligned or aliasing table / header / entry addresses, which are address errors on the N64, and words outside the model) |
+| `lookup_with_output` | 21 | 3/3 | |
+| `poly_pool_reset` | 41 | 1/1 | pool = `skid_pool`, nodes `effect_objs`, cleared bytes `skid_marks` |
+| `guLookAtF` | 80 | 12/12 | no recorded call: 80 seeds, variants from the reference |
+| `menu_input_sound_play_two_way` | 35 | no executed site | no recorded call: 10 seeds |
+
+New thunk-side helpers (`game/native/nat_nb.h`): `nb_sync` (a registered buffer is written to the state when its address is handed to a callee),
+`nb_view` / `nb_views_end` (typed copies of the records at addresses found in words a function reads; a view that overlaps another is out of domain).
+`game/native/nat_reschunks.h`: `ResHdr`, `ResEnt`, `ResTab` (the resource chunk table words are the file format's own N64 addresses).
+`tools/native/targeted/u2_cases.py`: seeds for the above. The model is unchanged (`types.h`, `native_layout.*` identical to `native/loop`): `core_tests.sh` passes
+(ser_test 4 random images, 0 bad bytes, 8,049 ranges, one home per byte; tree_test, heap_test, res_test, platform_test 695,520 checks, sample_test),
+`make -C game/runtime regcheck`: 0 errors.
+
+**What converting the pool and list callees unblocked (schedule.py):** 17 of the owned units are convertible now with no blocking reason left (`snd_listener_add`,
+`snd_listeners_free`, `snd_listeners_init`, `snd_node_alloc`, `snd_node_free`, `voice_entity_alloc`, `event_alloc`, `event_free`, `ghost_entries_drop`,
+`pak_notes_close_all`, `voice_request_{doppler,pan,start,stop,surround_pan,volume}_set`, `level_object_pools_init`, `effect_entity_pool_init`,
+`snd_cmd_music_fade_handle`, `sound_frame_update`, `sound_cmd_thread`).
+
+**Not done, with the reason found when starting each (none of it is impossible):**
+
+- Model rows that those 17 units need before they can be written as end-state code: the list headers at 0x80146138 (voice request free list), 0x80149808 and 0x80149860
+  (event lists) are loose bytes of the state map (flag bytes, count, and a head/tail word root at +8 each, `unk_80146138`, `voice_req_free_list`, `event_free_list`
+  ...): a `ListHdr` spec struct with three roots replaced them and regenerated cleanly (`ser_test` passed), but it was reverted because no converted function used it
+  yet and the head/tail pointee differs per list. The event pool nodes (`heap_800992AC_384`, 384 bytes) are one object with the members of several nodes mixed (+8 `handle`,
+  +0xC `busy`, +0xD `active`, then +0x18 .. +0x38): a per-node struct array (`handle 8 s32[16:24]` style) has to replace it first. The voice request nodes
+  (`heap_800A4CB8_1536`, link pointers typed) are ready. `effect_entity_pool_init`: the node memory 0x8013C378 (100 x 88 bytes) overlaps `camera_list_8013C300`
+  (4,128 bytes, used by the converted `camera_list_clear`); one of the two has to give the bytes up. `level_object_pools_init` needs the 130 x 112 node array at 0x8014D280
+  and `pool` count / size / mem members (`extend` rows for `pool_13F1E0` and the pool at 0x80143FC8).
+- Inflate (`deflate_*`, `_tr_*`, `build_tree`, `gen_*`, `scan_tree`, `send_tree`, `pqdownheap`, `init_block`, `bi_windup`, `flush_pending`, `fill_window`, `longest_match`,
+  `compress_block`: 22 units, none called by the 22 sessions): the `internal_state` offsets are known (0 `strm` .. 5796 `bi_valid`, trees at 120 / 2412 / 2656, `heap` at 2880,
+  `depth` at 5180, 5,800 bytes) but the generator cannot nest a struct array (`ct_data_s dyn_ltree[573]`): `spec_member` takes scalar arrays only. That generator change, the
+  spec struct and one seed generator per function are the work.
+- SampleSource units (`hw_codebook_fetch`, `hw_voice_build_sfd`, `hw_sample_cache_resolve`, `hwInitSamplePlayback`, `audio_init`, `synth_mcmd_start_sample`,
+  `car_models_quads_create`, `circuit_session_rebuild`): not started; `schedule.py` still lists the design and opaque reasons of `design_decisions.tsv`.
+- `vsprintf`, `modf`, `__ecvt_internal`, `__round_helper` (host shims, no recorded call, 800 lines of address code), `controls_map_apply`, `track_coin_mark_collected`,
+  `res_slot_fixup`, `res_load`, `prompt_box_update`, `pak_poll`: not started (`default_car.object`, `players.handle`, `model_tabs.ptr` have no typed target).
+- Parts 2 and 3 of the goal (the 15 `*` pointer words of `pointer_untyped.tsv` and the 4 + 2 + 24 rows, the 113 shapes of `shape_check.tsv`: still 24 EXACT, 27 GENERIC,
+  17 INTERIOR, 21 MISSING, 24 NOSTORE) and the `gram.py --native-head` re-run: not started. The `lang_*` functions were not touched (PASS entries unchanged).

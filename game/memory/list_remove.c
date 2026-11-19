@@ -9,95 +9,84 @@
  * object).
  *
  * ROM: 0x8009211C (348 bytes)
+ * Native: the header is a ListHead (pointer head and tail), the link record a ListLink, an object of an indirect list a record whose
+ * first member points to its link record; objects stay `void *` because the lists hold records of many types (the thunk presents the
+ * link words as typed shadows, nat_links.h, as in list_insert_before).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_links.h"
 
-void pp_list_remove(u32 list, u32 object);
+typedef struct ListLink { void *next; void *prev; } ListLink;
+typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;
+typedef struct ListObj { ListLink *link; } ListObj;
 
-/* list_remove @ 0x8009211C */
-void pp_list_remove(u32 list, u32 object)
+void pp_list_remove(ListHead *list, void *object);
+
+/* The link record of an object: the object itself, or in an indirect list the record its first member points to. */
+static ListLink *list_link(const ListHead *list, void *object)
 {
-    {
-        u32 node;
-        u32 current;
-        u32 header;
-        u32 next;
-        if (object == 0)
-            return;
-        if (pp_ld_u8(list + 0 /*List.indirect*/))
-            node = pp_ld_u32(object + 0 /*Link.next*/);
+    return list->indirect ? ((ListObj *)object)->link : (ListLink *)object;
+}
+
+/* list_remove @ 0x8009211C: unlinks `object` (NULL is ignored) and counts it out, also when a singly-linked scan does not find it. */
+void pp_list_remove(ListHead *list, void *object)
+{
+    ListLink *node;
+    void *current;
+    ListLink *header;
+    void *next;
+    if (object == NULL)
+        return;
+    node = list_link(list, object);
+    if (list->doubly) {
+        if (node->next != NULL)
+            list_link(list, node->next)->prev = node->prev;
         else
-            node = object;
-        if (pp_ld_u8(list + 1 /*List.doubly*/))
-            {
-                if (pp_ld_u32(node + 0 /*Link.next*/))
-                    {
-                        if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            pp_st_u32(pp_ld_u32(pp_ld_u32(node + 0 /*Link.next*/) + 0 /*Link.next*/) + 4 /*Link.prev*/, pp_ld_u32(node + 4 /*Link.prev*/));
-                        else
-                            pp_st_u32(pp_ld_u32(node + 0 /*Link.next*/) + 4 /*Link.prev*/, pp_ld_u32(node + 4 /*Link.prev*/));
-                    }
-                else
-                    pp_st_u32(list + 12 /*List.tail*/, pp_ld_u32(node + 4 /*Link.prev*/));
-                if (pp_ld_u32(node + 4 /*Link.prev*/))
-                    {
-                        if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            pp_st_u32(pp_ld_u32(pp_ld_u32(node + 4 /*Link.prev*/) + 0 /*Link.next*/) + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                        else
-                            pp_st_u32(pp_ld_u32(node + 4 /*Link.prev*/) + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                    }
-                else
-                    pp_st_u32(list + 8 /*List.head*/, pp_ld_u32(node + 0 /*Link.next*/));
+            list->tail = node->prev;
+        if (node->prev != NULL)
+            list_link(list, node->prev)->next = node->next;
+        else
+            list->head = node->next;
+    } else if (object == list->head) {
+        list->head = node->next;
+        if (list->head == NULL)
+            list->tail = NULL;
+    } else {
+        for (current = list->head; current != NULL; current = next) {
+            header = list_link(list, current);
+            next = header->next;
+            if (object == next) {
+                header->next = node->next;
+                if (node->next == NULL)
+                    list->tail = current;
+                break;
             }
-        else
-            if (object == pp_ld_u32(list + 8 /*List.head*/))
-                {
-                    pp_st_u32(list + 8 /*List.head*/, pp_ld_u32(node + 0 /*Link.next*/));
-                    if (pp_ld_u32(list + 8 /*List.head*/) == 0)
-                        pp_st_u32(list + 12 /*List.tail*/, 0);
-                }
-            else
-                if (pp_ld_u8(list + 0 /*List.indirect*/))
-                    {
-                        current = pp_ld_u32(list + 8 /*List.head*/);
-                        while (current)
-                            {
-                                header = pp_ld_u32(current + 0 /*Link.next*/);
-                                next = pp_ld_u32(header + 0 /*Link.next*/);
-                                if (object == next)
-                                    {
-                                        pp_st_u32(header + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                                        if (pp_ld_u32(node + 0 /*Link.next*/) == 0)
-                                            pp_st_u32(list + 12 /*List.tail*/, current);
-                                        break;
-                                    }
-                                current = next;
-                            }
-                    }
-                else
-                    {
-                        current = pp_ld_u32(list + 8 /*List.head*/);
-                        while (current)
-                            {
-                                header = pp_ld_u32(current + 0 /*Link.next*/);
-                                if (object == header)
-                                    {
-                                        pp_st_u32(current + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                                        if (pp_ld_u32(node + 0 /*Link.next*/) == 0)
-                                            pp_st_u32(list + 12 /*List.tail*/, current);
-                                        break;
-                                    }
-                                current = header;
-                            }
-                    }
-        pp_st_u32(list + 4 /*List.count*/, pp_ld_u32(list + 4 /*List.count*/) - 1);
+        }
     }
+    list->count = list->count - 1;
 }
 
 PPRet pp_thunk_list_remove(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_list_remove(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    u32 la = a[0].v.i, w0 = nb_get_u32(la);
+    ListHead list;
+    u32 head, tail, count0;
+    void *object;
+    list.indirect = (u8)(w0 >> 24); list.doubly = (u8)(w0 >> 16);
+    count0 = list.count = nb_get_u32(la + 4);
+    head = nb_get_u32(la + 8); tail = nb_get_u32(la + 12);
+    list.head = lk_load(head, list.indirect != 0, list.indirect != 0);
+    list.tail = lk_load(tail, list.indirect != 0, list.indirect != 0);
+    object = lk_load(a[1].v.i, list.indirect != 0, list.indirect != 0);
+    pp_list_remove(&list, object);
+    lk_store();
+    if (lk_n64(list.head) != head) nb_put_u32(la + 8, lk_n64(list.head));
+    if (lk_n64(list.tail) != tail) nb_put_u32(la + 12, lk_n64(list.tail));
+    if (list.count != count0) nb_put_u32(la + 4, list.count);
+    lk_free();
     return r;
 }
 const PPPortInfo pp_info_list_remove = { "list_remove", 0x8009211Cu, "ii", 'v', 32, pp_thunk_list_remove, 'g' };

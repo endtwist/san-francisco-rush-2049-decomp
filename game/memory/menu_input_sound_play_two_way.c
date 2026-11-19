@@ -7,6 +7,7 @@
  * ROM: 0x800FEC60 (60 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_menu_input_sound_play_two_way(s32 arg0);
