@@ -554,3 +554,205 @@ view_fog_update	7b13b5c056024c0d	perturbed entry word outside the native table o
 view_fog_update	be4f95b610019c19	perturbed entry word outside the native table or object bound (view, num_humans, selector, track index)
 view_fog_update	45e96e77ef30b209	perturbed entry word outside the native table or object bound (view, num_humans, selector, track index)
 view_fog_update	f09a734aeb4a7ae8	perturbed entry word outside the native table or object bound (view, num_humans, selector, track index)
+player_coin_count	b0fce899b6a85bd6	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	a56034cf9e85f023	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	78af332641598df1	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	fe8d4a007f3cd836	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	072e18231d3d743e	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	c1bdac3f1767bb40	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	2dbab883ca639428	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	afb38c5bad61f5fa	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	a089ef25964f59b6	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	e819b037eb7bd394	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	e3a9d2b222ad9870	perturbed player index outside the 4-entry players table (native table is bounded)
+player_coin_count	bbfc07ce2c4d6147	perturbed player index outside the 4-entry players table (native table is bounded)
+phys_contact_apply	50076dca70f4f272	perturbed corner index outside the fc_corner table or the corner tables (native tables are bounded)
+phys_contact_apply	984c13dd09552614	perturbed corner index outside the fc_corner table or the corner tables (native tables are bounded)
+phys_contact_apply	0a099c465752ddbc	perturbed corner index outside the fc_corner table or the corner tables (native tables are bounded)
+ai_moving_body_slow_factor	130993427b7bf4f4	perturbed body count outside the 13-entry table
+ai_moving_body_slow_factor	3cf217f6fe7992cf	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	d6755b0d1b0f4663	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	3dfa7db32f22b362	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	c40d75ff68da5096	perturbed body count outside the 13-entry table
+ai_moving_body_slow_factor	1065b590f944eb5e	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	b6558e26e0cfdabd	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	79a1ab1346b51436	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	1ba5a0d9ff0a16c5	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	00ede7ed08b5eb39	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	9014aca1e76c8684	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	fc812aaa7d426d60	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+ai_moving_body_slow_factor	5810e1183fa53e3b	perturbed count word with the upper half set: the game reads the body count as an s16, the model keeps the word (s32); outside the domain
+player_coin_count	1f6073612a0f0a17	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	4b9ed7713180ad96	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	95ddad9a00fd19ca	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	8e1937c423633f32	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a5d62a1eef75f572	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	78be4b5eda64263d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	fd7f9caa036de0a7	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	1fb0ef2e47dfb5d6	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	cfc13d03167df78e	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	aadbb340d7dd01d4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	dd55485c00172bba	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	db44b2d2ad452c93	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	5f2a78abfaa82ee2	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	8f8a597d6cd9d24d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	3f05dfd991c70855	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	14bf61d15c5e5b9b	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	f759f710bb9d1c76	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	93747207cf3731f2	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bb556008b66964d8	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	21bb2487f9b15508	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	c3d91e99610c38f9	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	80ff0c193506b5d2	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	65e80a17d54dca00	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	56adfad4341431d1	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	1732cad335690a1a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	4ede23aba4673508	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	cd0e2adf206e4514	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	e26f15068b1ffaea	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	650dc758da9706df	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	ca198db686750816	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	e69cac178e48ae3b	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	f7460204c2706234	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	e3c2b9792df30947	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	fdc03c042baa181e	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	704567910525c78b	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	5572334049906201	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	514199ad04b8ed4a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a99753a0ff4d9f03	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	9ff769a12c019110	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	7915fa1dc1bb9067	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	2b519b5eea736e70	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	8ae3c76d9f1dbe2d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	071b73b7fcd5f853	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	5aa76d82e031565a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	0da77dfa41966d38	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	26fe2d5e4b4bf6c5	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	82c0c68253ece03e	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	526e462929e0b2b5	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	beabcc310e06cf5d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b4b99214da614268	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	be912f02830fec88	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	beabc912b141a45a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b4b992e4394fceb3	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	be9125865a47d682	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	beabcc3cf25f45e4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b4b9952acd91b65f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	be9125f2ef639eba	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	beaaf953a440e804	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b4b98cf68762223a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	be91e306a390b06a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea836300295cf5d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b48b483b84a64268	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	beae012d33f4ec88	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea8090e9e14a45a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b48b48cb7f52ceb3	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	beae03188086d682	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea836c97b3245e4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b48b4e9b1b7ab65f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	beae03c6bc529eba	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea83747f925e804	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b48b4e5bc5a3223a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	be91772f28ffb06a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea22123bfabcf5d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b61dffaea1384268	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc581b00986ec88	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea2215e6f3ea45a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b61dff9d1c1cceb3	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc5feb05758d682	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea22112515045e4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b61dfc84ccc4b65f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc5fec05a009eba	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bea226a80e3be804	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b61dedcd8e31223a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc5871d2371b06a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	76d2cd5682aad720	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	c5548ecda79e7ea6	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	cb7755a1e1dbd788	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	286889e7a87ea1fd	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	9f65262b2e532748	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	dd9ca0c7bb33bf73	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	1c3b97d37173931e	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	e08530f17494c878	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a09330217b23900d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfb9f4c0db6e4ffd	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	6c328fbb50629ab7	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a64a7959b12da6c4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	9a88d0eeba289e71	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	f052cdf1ea73b57a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	0ac87e7ca391b8c7	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	d5e305ed4047c340	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	c7dd19266e839291	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	4c3d2ae4ae107194	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	182344d4f61e97af	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	7e4ec2c58299499b	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	6a10a19827f7545c	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	631a8ec371675571	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	6cf34dec3c9f1da5	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	f9efb38076b746e0	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	0cb9bb58c76f7750	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	e783e4763a2febf7	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	892e10b5c37dc2e7	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	11d0e5ed1b87104e	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a9c3bd2cfd42e5d9	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	1100a1882ab1b59e	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	50681c807e29a4b5	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	0e548ac9dcf01510	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	d1a85f82ec1532a1	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	5157a01120761cd7	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	f7ac13cdcab6e8b2	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bb3d7045823dee54	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc32e84c15acf5d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5d668a279354268	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc0efce8ef3ec88	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc32c7aaefda45a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5d66ed3e9a3ceb3	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc0832389a3d682	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc32eba75bb45e4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5d66ec410a5b65f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc08333ab4f9eba	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfcef63db83ce804	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5d6680209b6223a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bebda432a13cb06a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc18c6e8f29cf5d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5c16ec8180a4268	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bebd19c29ed8ec88	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc18b8189d0a45a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5c11501d476ceb3	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bebd12fd8962d682	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc18dfe3a4e45e4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5c11531ddbeb65f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bebd14e7dc8e9eba	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfc18c7b0451e804	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b5c16e59e287223a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bebabaa0db9bb06a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfa53ad3879dcf5d	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bd9f15ac9bde4268	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a0c0359098fcec88	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfa53ae70bdca45a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bd9f15bcd19aceb3	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a0c035461baed682	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfa53afbec0a45e4	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bd9f134218e2b65f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a0c03576267a9eba	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bfa53801a78de804	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bd9f13f3de5b223a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	a0c061fc6dd7b06a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	7d39d5de7239974f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	13bc42bbd84e446a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	1ab5ce58568406d2	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	9b4a190fb2e39a5f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	6fb8592be8d921e5	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	bf7d7a3c4baa9908	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	768d856a543fc34f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	7a30d0199f75886a	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	c753ed4df0474ad2	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	1f1911a6ab41065f	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	69882b8b3e2855e5	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	c1e4c1ee48ab0d08	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	11ad3c1c0155dbc0	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	fa5cc715759748a3	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	b0207fff11b2a51c	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	cba3272530da1889	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	8398ab3a31452e52	perturbed player index, track mode or selector outside the native tables / a null profile object
+player_coin_count	5c1130926904417e	perturbed player index, track mode or selector outside the native tables / a null profile object

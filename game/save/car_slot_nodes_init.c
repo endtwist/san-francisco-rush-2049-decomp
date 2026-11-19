@@ -37,9 +37,9 @@ void pp_car_slot_nodes_init(s16 arg0)
     if (NAT_AT(cars, arg0).car_type == 2) {
         slot->id_0[2] = scene_node_create_owned((s32)texframes[214].tex_id_0, 15, -1, 270336, (s32)arg0, -1, 1);
         car->scale_374[1] = 0.25f;
-        slot->id_0[3] = scene_node_create_owned((s32)unk_8014296E, 15, -1, 270336, (s32)arg0, -1, 1);
+        slot->id_0[3] = scene_node_create_owned((s32)texframes[215].tex_id_0, 15, -1, 270336, (s32)arg0, -1, 1);
         car->scale_374[2] = 0.5f;
-        slot->id_0[1] = scene_node_create_owned((s32)unk_8014296A, 15, -1, 270336, (s32)arg0, -1, 1);
+        slot->id_0[1] = scene_node_create_owned((s32)texframes[213].tex_id_0, 15, -1, 270336, (s32)arg0, -1, 1);
         car->scale_374[0] = 0.25f;
     }
     if ((game_mode == 6 || game_mode == 4) && num_humans >= 3) {

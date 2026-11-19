@@ -787,3 +787,70 @@ Pointer-to-integer casts that compile silently after a member became a typed poi
 **Left as the lanes reported it** (nothing of it was impossible for the integrator to leave: it is work of later rounds): the unconverted units of B5 (5), B6 (14), B4's
 below-bar evidence (12 functions with a V3 kill rate under 80%), U3 (23 callees and 14 units), U4 (84 units), U5 (70 units), U6 (109 units); `dispatch_model_rows.tsv`
 (U4) is not added to the spec.
+
+## Round 2, batch B4 (branch `native/r2-B4`)
+
+19 of the 21 functions of the entry B4 are converted (the order of the entry): `ai_moving_body_slow_factor`, `tire_force_calc`, `update_rear_camera`,
+`view_fog_update`, `attract_state_run`, `car_reckon_snapshot`, `game_reckon_all`, `init_road`, `movcoll_disable_tag`, `phys_contact_apply`, `positions`,
+`road_graph_link_build`, `hud_place_counter_draw`, `player_coin_count`, `initialize`, `movcoll_rotate`, `race_teardown`, `PhysicsObjectList_Update`,
+`venue_ids_init_and_spawn`. Not converted: `controller_missing_ticker` and `race_car_object_hit_test` (reasons below).
+
+**Evidence** (diffcheck over the recorded calls of the 22 sessions, targeted seeds the reference port recorded, and perturbed cases of the reference;
+mutation 8 to 12 mutants per function, `tools/port/data/mutation/*.json`, `"via": "native-diffcheck"`). Cases = recorded + targeted + perturbed that pass:
+
+| function | cases | mutants killed | note |
+|---|---:|---|---|
+| `ai_moving_body_slow_factor` | 663 | 9/12 = 75% | below the bar by the tool's count: the three survivors (`<` to `<=` at 125, 225 and `val < *out`) store the same value |
+| `tire_force_calc` | 221 | 10/12 = 83% | 100 targeted seeds (limits of `suscomp`, `otsuscomp`, `tirev[1]`, the normal clamps) |
+| `update_rear_camera` | 674 | 7/8 = 88% | never called through the registry (the camera files use a private copy): 62 targeted seeds |
+| `view_fog_update` | 743 | 11/12 = 92% | all 157 recorded calls have the selector at 0: 84 targeted seeds; the region lists are null in the retail data |
+| `attract_state_run` | 1621 | 6/6 | 129 targeted + recorded |
+| `car_reckon_snapshot` | 1777 | 5/5 | |
+| `game_reckon_all` | 209 | 12/12 | 19 targeted seeds (loop bound, in_game, exclusion) |
+| `init_road` | 322 | 10/12 = 83% | |
+| `movcoll_disable_tag` | 45 | 5/6 = 83% | |
+| `phys_contact_apply` | 356 | 12/12 | |
+| `positions` | 376 | 8/8 | |
+| `road_graph_link_build` | 113 | 5/5 | |
+| `hud_place_counter_draw` | 75 | 11/12 = 92% | |
+| `player_coin_count` | 323 | 10/10 | 62 targeted seeds (the sessions only call mode 0) |
+| `initialize` | 82 | 1/1 | one executed mutable site |
+| `movcoll_rotate` | 18 | 7/8 = 88% | one recorded call in the sessions |
+| `race_teardown` | 197 | 3/3 | never called: 48 targeted seeds |
+| `PhysicsObjectList_Update` | 69 | 3/3 | |
+| `venue_ids_init_and_spawn` | 20 | 7/8 = 88% | |
+
+Perturbed cases outside a function's domain (an index past a native table, NaN payloads, a count word whose upper half the game never reads) are left out
+by hash with the reason: `tools/native/targeted/r2_b4_skips.tsv` (function, hash, reason). Targeted seeds: `tools/native/targeted/r2_b4_*.py`
+(`r2_b4_seed.py` runs `seed_cases.py` and adds the words a seed declares that only a callee reads).
+
+**What the lane changed in shared places** (all additive): `game/native/nat_stage.h` (`NAT_CALL`, `NAT_FRAME_ADDR`, `nat_local_f32`, `nat_local_f32v`,
+`nat_stage_f32v`, `nat_stage_bytes`, `NAT_STAGE_F32V`, `nat_stage_hook`); `game/native/nat_track_b6.h` (`RoadBranchV.section`, gathered);
+`tools/native/harness/dc_main.c` (see below); `tools/native/heap_types.spec` (CarTuning.unk_18/unk_1C, Car.tire_uv_0..35, TireScaleRow, GearScaleRow,
+ViewClipTab, ViewFogTab, FogRegionList, FogRegionTab, `global attract_blit ptr` typed Blit, Car.lastBODYRWR/initpos/inituv/roadboost_1..3,
+CarSpec.tire_pos_x/tire_pos_y, CollVert, PlaceLayout, the globals cone_mines / car_mines, `count arr_8011AF90 248`, `count texframes 386`) with `types.h`,
+`native_layout.*`, `native_model.md` and `shape_check.*` regenerated. `texframes` now covers the whole venue-id table (it absorbed the roots
+`unk_801428FA`, `unk_8014296A`, `unk_8014296C`, `unk_8014296E`, `car_models` ...): `game/render/car_model_texture_get.c` and `game/save/car_slot_nodes_init.c`
+(not B4 functions) follow with `texframes[157 / 213 / 214 / 215].tex_id_0`; their diffcheck passes again (17 and 18 recorded cases) and their mutation
+entries were re-measured (2/2 and 1/4: the second was below the bar before).
+
+**Callee operands that are locals.** A converted function that hands a local to a converted callee issues the registry call for the harness (`NAT_CALL`) and takes
+the results from the original's frame words. The harness could not check the values the function computes into such a local (a native function has no
+frame, and the check of the words the callee read skips the function's own frame). `NAT_STAGE_F32V` / `nat_stage_bytes` write the local into the frame words
+before the replayed call and tell the harness (`nat_stage_hook`, a weak pointer in `nat_stage.h`; `dc_main.c` marks the words), which then compares them
+with the recorded words the callee read: mutants of the arithmetic that feeds a callee are killed (`game_reckon_all` 5/8 to 12/12, `phys_contact_apply` 5/8 to 12/12).
+Words a callee leaves as they were are not in its recorded effect: the staged value (the original's frame content at that point) is what the function then reads
+back (`movcoll_rotate`).
+
+**Findings.** `road_node_section_find` (physics, round 1, never called in the sessions) indexes the checkpoint's `second_point` without the path: the original
+reads `second_point[node]`; `road_graph_link_build`'s file-local copy does (members up to 9: `Checkpoint.second_point/raw_2E`, `index`, `checkpoint_cells_tail`),
+the converted standalone function does not. `perturb` of a function whose first arguments are floats (`tire_force_calc`) makes no variants below
+`--perturb 6 * (number of numeric arguments)`: its variants come from the seeds.
+
+**Not converted.**
+- `controller_missing_ticker`: builds its line with two `sprintf` calls whose format strings (0x80120308, 0x8012030C) and the language string pointers are ROM
+  data with no native object, and hands the address of two local buffers to `text_width`, which is not converted (schedule: `opaque`, wave 1) and has no
+  native-pointer interface; all 269 recorded calls take the early return (every pad connected), so its drawing branch has no recorded evidence either.
+- `race_car_object_hit_test`: the level objects it walks (flags +4, type +16, player +92, positions +68 / +84) have no native record type: the model
+  attributes their memory (0x8014D750 ...) to `cars[6..8]`, the placement keys block to `heap_80097798_17056`, and the pool nodes to two scalar roots; it also
+  makes two computed calls (6 shape tests, 9 hit handlers) whose targets are not native units yet. It needs a spec for the object records first.

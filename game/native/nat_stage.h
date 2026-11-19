@@ -40,6 +40,13 @@ static inline f32 nat_local_f32(u32 n64)
     return f;
 }
 
+/* Harness hook (tools/native/harness/dc_main.c sets it): called with the N64 address and the word count of every run of frame cells a staging
+ * helper below writes; the harness then checks those words against the ones the original's callee read (the recorded `in` words of the
+ * call), which it skips for the frame words a native function does not stage. A weak definition: production builds that include this header
+ * link without the harness. */
+extern void (*nat_stage_hook)(u32 n64, u32 words);
+__attribute__((weak)) void (*nat_stage_hook)(u32 n64, u32 words) = 0;
+
 /* the opposite direction: a local the original kept in its frame, written into the frame words before a replayed call, so that the words the
  * callee leaves as they were (the recorded effect lists only words it changed) hold the value the original's frame held at that point */
 static inline void nat_stage_f32v(u32 n64, const f32 *src, int n)
@@ -50,6 +57,22 @@ static inline void nat_stage_f32v(u32 n64, const f32 *src, int n)
         memcpy(&w, &src[i], 4);
         *nat_cell(n64 + 4u * (u32)i) = w;
     }
+    if (nat_stage_hook)
+        nat_stage_hook(n64, (u32)n);
+}
+
+/* a byte buffer the original kept in its frame (a string handed to a replayed callee), written into the frame words big-endian */
+static inline void nat_stage_bytes(u32 n64, const u8 *src, int n)
+{
+    for (int i = 0; i < n; i++) {
+        u32 a = n64 + (u32)i;
+        u32 *cell = nat_cell(a & ~3u);
+        u32 sh = 24u - 8u * (a & 3u);
+
+        *cell = (*cell & ~(0xFFu << sh)) | ((u32)src[i] << sh);
+    }
+    if (nat_stage_hook)
+        nat_stage_hook(n64 & ~3u, (u32)((n + 3 + (int)(n64 & 3u)) / 4));
 }
 
 /* stage a local that is an input of the replayed call that follows (n floats at frame word addr): the harness then checks it against the words

@@ -1360,3 +1360,8 @@ ptrglobal g_verts CollVert
 global cone_mines 0x8014FECC s8
 global car_mines 0x8014FECD s8
 count arr_8011AF90 248
+# ---- lane r2-B4: hud_place_counter_draw (race/hud_place_counter_draw.c): the layout table of the place counters, 32 words at 0x80115CA8:
+#   (x, y) of the counter of player p of n players at word n * 8 + p * 2 - 8
+struct PlaceLayout 128
+  w 0 s32[32]
+root place_layout 0x80115CA8 PlaceLayout 1

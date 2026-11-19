@@ -54,7 +54,7 @@ void initialize(Car *car)
     car->unk_64c = unk_80124164;
     car->thumpflag_642_ = 0;
     for (i = 0; i < 18; i++)
-        vectors[i] = 0.0f;
+        vectors[NAT_IDX(i, 18)] = 0.0f;
     car->engangvel = 0.0f;
     NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(uv)), (mat3_copy)(identity_matrix, uv));
     if (cheats_801427A1.super_speed) {

@@ -2007,7 +2007,7 @@ root	arr_80115BCE		0x80115BCE	0	2	4	32	be	s16				2
 root	arr_80115C60		0x80115C60	0	4	1	8	be	s32				1
 root	arr_80115C64		0x80115C64	0	4	1	8	be	s32				1
 root	clock_pos		0x80115C80	0	8	1	8	be	struct	clock_pos_t			
-root	unk_80115CA8		0x80115CA8	0	8	1	8	be	struct	unk_80115CA8_t			
+root	place_layout		0x80115CA8	0	128	1	128	be	struct	PlaceLayout			
 root	arr_80115D88		0x80115D88	0	32	2	32	be	struct	arr_80115D88_t			
 root	arr_80115D8C		0x80115D8C	0	4	5	32	be	s32				1
 root	arr_80115E88		0x80115E88	0	32	2	32	be	struct	arr_80115E88_t			
@@ -20801,6 +20801,7 @@ member	FogRegionList	fog	0xA	320	2	32	12	be	s16			heap_types.spec	20
 member	FogRegionTab	list	0x0	0	4	15	4	be	ptr	FogRegionList		heap_types.spec	20
 member	CollVert	pos	0x0	0	2	3	2	be	s16			heap_types.spec	20
 member	CollVert	frac	0x6	6	2	1	2	be	u16			heap_types.spec	20
+member	PlaceLayout	w	0x0	0	4	32	4	be	s32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -22548,8 +22549,6 @@ member	unk_80115064_t	unk_998	0x998	2132	4	1	4	be	u32			access trace	2
 member	unk_80115064_t	unk_99C	0x99C	2136	2	8	2	be	s16			access trace	16
 member	unk_80115064_t	unk_9AC	0x9AC	2152	4	4	4	be	u32			access trace	8
 member	unk_80115064_t	unk_9E0	0x9E0	2168	4	1	4	be	u32			access trace	12
-member	unk_80115CA8_t	unk_0	0x0	0	4	1	4	be	s32			access trace	15413
-member	unk_80115CA8_t	unk_4	0x4	4	4	1	4	be	s32			access trace	15413
 member	unk_8011617B_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_8011617B_t	unk_4	0x4	1	1	1	1	be	u8			access trace	1
 member	unk_8011617B_t	unk_8	0x8	2	1	1	1	be	u8			access trace	1
