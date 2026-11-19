@@ -656,25 +656,27 @@
 "via": "native-diffcheck"
 },
 "atan2f": {
-"code_lines": 29,
+"cases": 218,
+"code_lines": 21,
 "equivalent": 0,
-"executed_lines": 29,
+"executed_lines": 21,
 "killed": 5,
 "log": [
-"' == ' -> ' != ' line 18: killed",
-"' > ' -> ' >= ' line 36: SURVIVED",
+"' < ' -> ' <= ' line 30: SURVIVED",
+"' >= ' -> ' > ' line 31: SURVIVED",
+"' == ' -> ' != ' line 22: killed",
+"' - ' -> ' + ' line 32: killed",
+"' > ' -> ' >= ' line 25: SURVIVED",
+"' > ' -> ' >= ' line 36: killed",
 "' + ' -> ' - ' line 34: killed",
-"' < ' -> ' <= ' line 28: SURVIVED",
-"' >= ' -> ' > ' line 30: killed",
-"' == ' -> ' != ' line 16: killed",
-"' > ' -> ' >= ' line 22: SURVIVED",
-"' - ' -> ' + ' line 32: killed"
+"' == ' -> ' != ' line 21: killed"
 ],
 "mutants": 8,
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/math/atan2f.c",
-"src_sha": "fc2ea9837a2776ccc23cce585142caa252756e7c66ba244245389bfd2d759c4e"
+"src_sha": "afe0798ef28e86502042079ce1b63573d2cabc8d5f4d3c1c6e2ca208d5c4f78d",
+"via": "native-diffcheck"
 },
 "atanf": {
 "code_lines": 9,

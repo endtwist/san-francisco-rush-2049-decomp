@@ -265,6 +265,8 @@ def float_cases(cases_dir):
     for in1, in2, x in ((0.0, 10.0, 0.0), (0.0, 10.0, 10.0), (10.0, 0.0, 0.0), (10.0, 0.0, 10.0), (5.0, 5.0, 5.0), (5.0, 5.0005, 5.0)):
         mr.append(([f32bits(in1), f32bits(in2), f32bits(x) + 1, f32bits(100.0), f32bits(200.0)], 0))
     scen[0x800F92C8] = mr
+    # atan2f(y, x), exact zeros and unit values, plus a spare integer argument whose walk makes the seed itself a variant
+    scen[0x8008C768] = [([f32bits(y), f32bits(x), 0], 0) for y, x in ((0.0, 0.0), (1.0, 0.0), (-1.0, 0.0), (0.0, -1.0), (-1.0, -1.0), (1.0, -1.0), (0.0, -0.0))]   # none reaches a ROM atanf call
     # blit_slot_crop_set(slot, a1, a2, a3, a4): every bound at 1, so the walk makes each one 0, the edge of the `< 0` default
     scen[0x80094E00] = [([None, 1, 1, 1, 1], 0), ([None, 1, 1, 1, 1], 0)]
     for addr, lst in scen.items():
@@ -275,10 +277,10 @@ def float_cases(cases_dir):
         cs = []
         for i, (vals, _) in enumerate(lst):
             c = dict(t)
-            if addr in angle:
+            if addr in angle or addr == 0x8008C768:
                 c['kids'] = []          # an angle on the bound takes the path that makes no sin/cos call
             c['seq'] = 7000 + i
-            c['args'] = [(D.KIND_I, vals[k] if k < len(vals) and vals[k] is not None else t['args'][k][1]) for k in range(len(t['args']))]
+            c['args'] = [(D.KIND_I, vals[k] if k < len(vals) and vals[k] is not None else t['args'][k][1]) for k in range(max(len(t['args']), len(vals)))]
             cs.append(c)
         out[addr] = cs
     return out

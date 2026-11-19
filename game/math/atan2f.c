@@ -13,10 +13,10 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 
-f32 atan2f_n(f32 y, f32 x);
+f32 pp_atan2f(f32 y, f32 x);
 
-/* atan2f @ 0x8008C768; named atan2f_n because atan2f is libm's symbol */
-f32 atan2f_n(f32 y, f32 x)
+/* atan2f @ 0x8008C768; named pp_atan2f because atan2f is libm's symbol */
+f32 pp_atan2f(f32 y, f32 x)
 {
     if (y == y + x) {
         if (y == 0.0f) {
@@ -42,7 +42,7 @@ f32 atan2f_n(f32 y, f32 x)
 PPRet pp_thunk_atan2f(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.f = atan2f_n(a[0].v.f, a[1].v.f);
+    r.f = pp_atan2f(a[0].v.f, a[1].v.f);
     return r;
 }
 const PPPortInfo pp_info_atan2f = { "atan2f", 0x8008C768u, "ff", 'f', 32, pp_thunk_atan2f, 'g' };
