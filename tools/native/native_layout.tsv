@@ -3397,10 +3397,6 @@ root	unk_80150B60		0x80150B60	0	4	1	4	be	s32				7
 root	unk_80150B64		0x80150B64	0	4	1	4	be	s32				1
 root	arr_80150B68		0x80150B68	0	1	8	1	be	s8				4
 root	views		0x80150B70	0	152	4	152	be	struct	View			
-root	unk_80150BA0		0x80150BA0	0	36	1	36	be	struct	unk_80150BA0_t			
-root	unk_80150C38		0x80150C38	0	36	1	36	be	struct	unk_80150C38_t			
-root	unk_80150CD0		0x80150CD0	0	36	1	36	be	struct	unk_80150CD0_t			
-root	unk_80150D68		0x80150D68	0	36	1	36	be	struct	unk_80150D68_t			
 root	level_objects_no_hud		0x80150DD0	0	1	1	1	be	s8				6
 root	unlock_tracks		0x80150DD8	0	19	4	19	be	struct	UnlockRec			
 root	arr_80150E28		0x80150E28	0	1	8	1	be	s8				8
@@ -15532,19 +15528,16 @@ member	car_base_t	suspension	0x5CC	0	4	1	4	be	f32			decomp struct field Model205
 member	cameras_t	pos	0x24	0	4	1	4	be	f32			decomp struct field .pos (port generator comment)	2
 member	View	rot_0	0x0	0	4	9	4	be	f32			decomp struct field .rot[3] (port generator comment)	17
 member	View	pos_24	0x24	36	4	3	4	be	f32			decomp struct field .pos[1] (port generator comment)	52
-member	View	flip_x	0x34	48	4	1	4	be	f32			rec H5	13
-member	View	flip_y	0x38	52	4	1	4	be	f32		unk_38:u32	rec H5	13
-member	View	flip_z	0x3C	56	4	1	4	be	f32			rec H5	13
-member	View	unk_48_48_	0x48	60	4	1	4	be	f32			rec H5+low-demoted	3
-member	View	mirror_x	0x54	64	4	1	4	be	f32			rec H5	13
-member	View	mirror_y	0x58	68	4	1	4	be	f32			rec H5	13
-member	View	mirror_z	0x5C	72	4	1	4	be	f32		raw_5F:u8@0,raw_5E:u8@1,unk_5D:u8@2,raw_5C:u8@3	rec H5	13
-member	View	right	0x60	76	4	3	4	be	f32			N2.tsv	18
-member	View	up	0x6C	88	4	3	4	be	f32			N2.tsv	3
-member	View	forward	0x78	100	4	3	4	be	f32			N2.tsv	42
-member	View	v84_84	0x84	112	4	3	4	be	f32			decomp struct field Fx.v84[1] (port generator comment)	18
-member	View	spring_save	0x90	124	4	1	4	be	f32			decomp struct field Control152.spring_save (port generator comment)	4
-member	View	player	0x94	128	1	1	1	be	s8			decomp struct field C97Camera.player (port generator comment)	21
+member	View	rot_30	0x30	48	4	9	4	be	f32			heap_types.spec	20
+member	View	mirror_x	0x54	84	4	1	4	be	f32			rec H5	13
+member	View	mirror_y	0x58	88	4	1	4	be	f32			rec H5	13
+member	View	mirror_z	0x5C	92	4	1	4	be	f32		raw_5F:u8@0,raw_5E:u8@1,unk_5D:u8@2,raw_5C:u8@3	rec H5	13
+member	View	right	0x60	96	4	3	4	be	f32			N2.tsv	18
+member	View	up	0x6C	108	4	3	4	be	f32			N2.tsv	3
+member	View	forward	0x78	120	4	3	4	be	f32			N2.tsv	42
+member	View	v84_84	0x84	132	4	3	4	be	f32			decomp struct field Fx.v84[1] (port generator comment)	18
+member	View	spring_save	0x90	144	4	1	4	be	f32			decomp struct field Control152.spring_save (port generator comment)	4
+member	View	player	0x94	148	1	1	1	be	s8			decomp struct field C97Camera.player (port generator comment)	21
 member	unlock_tracks_80150DD8_t	track1	0x0	0	1	1	1	be	u8			N3.tsv	2
 member	UnlockRec	track1_0_	0x0	0	1	1	1	be	u8			N3.tsv	7
 member	UnlockRec	track2	0x1	1	1	1	1	be	u8			N3.tsv	2
@@ -26109,26 +26102,6 @@ member	unk_8014E82D_t	unk_D	0xD	4	2	1	2	be	u16			access trace	1
 member	unk_8014E8B6_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_8014E8B6_t	unk_2	0x2	2	2	1	2	be	s16			access trace	24
 member	unk_8014E8B6_t	unk_4	0x4	4	2	1	2	be	s16			access trace	12
-member	unk_80150BA0_t	unk_0	0x0	0	4	1	4	be	f32			access trace	77210
-member	unk_80150BA0_t	unk_10	0x10	4	4	1	4	be	f32			access trace	77210
-member	unk_80150BA0_t	unk_14	0x14	8	4	1	4	be	f32			access trace	77210
-member	unk_80150BA0_t	unk_1C	0x1C	12	4	1	4	be	f32			access trace	77210
-member	unk_80150BA0_t	unk_20	0x20	16	4	1	4	be	f32			access trace	77210
-member	unk_80150C38_t	unk_0	0x0	0	4	1	4	be	f32			access trace	32427
-member	unk_80150C38_t	unk_10	0x10	4	4	1	4	be	f32			access trace	32427
-member	unk_80150C38_t	unk_14	0x14	8	4	1	4	be	f32			access trace	32427
-member	unk_80150C38_t	unk_1C	0x1C	12	4	1	4	be	f32			access trace	32427
-member	unk_80150C38_t	unk_20	0x20	16	4	1	4	be	f32			access trace	32427
-member	unk_80150CD0_t	unk_0	0x0	0	4	1	4	be	f32			access trace	108
-member	unk_80150CD0_t	unk_10	0x10	4	4	1	4	be	f32			access trace	108
-member	unk_80150CD0_t	unk_14	0x14	8	4	1	4	be	f32			access trace	108
-member	unk_80150CD0_t	unk_1C	0x1C	12	4	1	4	be	f32			access trace	108
-member	unk_80150CD0_t	unk_20	0x20	16	4	1	4	be	f32			access trace	108
-member	unk_80150D68_t	unk_0	0x0	0	4	1	4	be	f32			access trace	108
-member	unk_80150D68_t	unk_10	0x10	4	4	1	4	be	f32			access trace	108
-member	unk_80150D68_t	unk_14	0x14	8	4	1	4	be	f32			access trace	108
-member	unk_80150D68_t	unk_1C	0x1C	12	4	1	4	be	f32			access trace	108
-member	unk_80150D68_t	unk_20	0x20	16	4	1	4	be	f32			access trace	108
 member	unk_80150EFC_t	unk_0	0x0	0	1	1	1	be	s8			access trace	114
 member	unk_80150EFC_t	unk_1C	0x1C	4	4	8	4	be	u32			access trace	302293
 member	unk_80150FDE_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1

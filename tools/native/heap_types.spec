@@ -1236,3 +1236,9 @@ struct SpeedoSlot 8
   x 0 s32
   y 4 s32
 root speedo_pos 0x80115A48 SpeedoSlot 20
+
+# ---- round 2, batch B6 (game/hud/Animate*.c, game/objects/view_*.c, video_options_screen_setup.c ...)
+# The view record (152 bytes, game/objects/view_records_update.c): the matrix copy at +48 (nine floats; the generated record only has the four
+# elements the update negates) and the previous position at +84 (mirror_x / y / z of the generated record).
+extend views
+  rot_30 48 f32[9]
