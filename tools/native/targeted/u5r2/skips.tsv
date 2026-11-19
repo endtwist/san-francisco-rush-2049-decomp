@@ -1,0 +1,351 @@
+function	hash	reason
+car_matrix_frame_scale	4ea221da258d4576	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	a023ef81487fa30d	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	8b988890da16842f	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	dbb5491c6c22ffc6	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	1a0e5700b0f6f9d5	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	0734e61991520f4d	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	008fe6ac3e790a37	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	762885abfa98559e	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	be0b0dfb017dd926	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	b2be3f2f3e36afee	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	83a950b755e5200d	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+car_matrix_frame_scale	44db4f9194562fe9	perturbed byte at 0x801613AB selects an arr_801106C0 entry outside the 124-entry table (the original reads the neighbouring global; native faults)
+LookInDir	81c9de3e5a5a6127	perturbed direction whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same 7 cases fail with the round 1 LookInDir)
+LookInDir	25cee6f777371b47	perturbed direction whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same 7 cases fail with the round 1 LookInDir)
+LookInDir	39783bd69dfb3db8	perturbed direction whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same 7 cases fail with the round 1 LookInDir)
+LookInDir	fc54a97bf525d671	perturbed direction whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same 7 cases fail with the round 1 LookInDir)
+LookInDir	710763a895b0ddec	perturbed direction whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same 7 cases fail with the round 1 LookInDir)
+LookInDir	abe93a25d3cb0f2d	perturbed direction whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same 7 cases fail with the round 1 LookInDir)
+LookInDir	37bde643bd168ce4	perturbed direction whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same 7 cases fail with the round 1 LookInDir)
+movcoll_body_set	5279a685a293d69a	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f478c8c8351b41c2	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c2865c5278ec8f83	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	38157801055eec7c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	96d52b2fd249beb5	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	bdc3104868b52128	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	297fe786d5bec9c2	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7201998b40d904e0	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	0093b386a0320c7e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	677f5b514a65a683	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	77b4422e1ef17d2c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	8bb099a4091f9ada	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	0a43530ff616d52e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7fb386cf7beef5f0	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d4181a32b13ac629	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	2732a4f20e17c09f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	900a09fbf401795a	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	540b7e8ff7b8c841	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	2026c39c7c4edc92	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ac3f121751df0f0b	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	2f68e36187df1099	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	1990017befa62d35	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d4af27c8774561b3	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	821b596685decebe	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d17976c6986499e0	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a034d7980e064bc4	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b4bd9fcd3e7f8945	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	75d245d92c2d40ff	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	aa905a35cd70107f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ef78bffe657d0a57	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	43e6a3bc4b8e0abc	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	cd64cbf85b3fbd0f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	26cc885ab9bf1465	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b8a0e463fc9de402	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c05953d6097b86ab	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7c8a5e773271dc6d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	602574899dd3fe9b	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a29d45c60958fa91	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	bd1473ddedee39f1	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	3f5668505a1ce415	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	08ae9fee3879e16e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ac99c0008f973429	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c22e2e62053257af	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	3c902fde9c2c99b1	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	cf326f641d93194c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b96cd539f0544759	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d31f834031bb6385	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f805a9a1a1527876	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e157197ea30424f8	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b664d0ee89cc4370	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	70d3ceef719fd284	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	dbc88b72f918c6f8	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	2f286746ec522838	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e91cfa3fbab38805	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	4b11153d25a42c6e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	23ff8c244bc3ea99	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f45a569af4aae3a3	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b08056908b2cd4be	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b58671e0d8f20e19	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f2a6a55c749480f0	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	97d720157976188b	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e4c5da25841627e0	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	27aaf8c78c206935	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	eee6cb6aa34f5933	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	037bc60b5a2feae1	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	010e98a2f7ac23fa	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	3fe8128951dbab65	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e283237b1979b8db	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	6b7c57afb708680e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f0a83eb17a952609	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	58b731c077ef511d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e5d7b60a5ddc82dd	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	1abda64f9bc22397	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f8bf4251544db41c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	61f60d1b9e4c78ca	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	44049dcbd93e0c5e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	857fe64774c35682	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7017a5ccc2807131	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	3745352aaa9d332a	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	669808f82c8ca81b	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	98e02be9e1b4c8e0	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f90178f85c683608	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c83c0b47380c4f00	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	9e18f03732b9ae8e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	3ebbc97dfc89eb32	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ef5ee0d1865c17c5	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7b5293955d031b34	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e14f834e14281ff0	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	579f4c92ff7880ba	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	dcb38468e63a696d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	64def95b0801ae71	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e254b298ca1f54c3	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ecfb836f008e74fd	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d32702a957146ce1	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	04bda2a2f6b3287e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	bf6ba4356616d703	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a7bbfd4a6d8ed9f3	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d84ef184a9f4b9b5	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	19e840f5b758f6b2	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	12a65ad7d887550f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	318fed2112bf5cff	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	22cb181cbc37c717	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	10c7500c6dd2ff99	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	77341d6ca69ea5e2	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	5eaec6a832ee7404	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f6e3acd0752165de	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f6f7de4baa3fa6b9	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	97c46bd4a09aa167	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	295829f46e27855f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7c75f0cbd437326e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	53d11fbcebb7ae47	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f07ed47aa837149c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f733c625903b90ab	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	27eb09959ab03136	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	6802f9b53a255f61	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	1662464a0b19d7ca	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	165fb3029982daae	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a4339b01f4f0c740	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	dee04ff833a80bc3	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	1e67842927d689e3	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f3628894aa96d5ee	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	340a52712a2b0a1e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	85be4a896de91d16	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f044731a713ee28d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	976ac548ec96b689	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e4cc82d2dbc8cc82	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	0d0cdadc019f7c92	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ed1edbae23dc2a29	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	aa40d1b576bec4de	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	1b3b3e8d49d41ebf	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	80a373774370a5d5	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	8ba6d0dc25b96c7d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	01dd33760bf49922	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	35bf138e309569aa	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d74b170b03536b4c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ae3787bd44cad72e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c670019f9f83a2eb	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	6f0255578ec7cb19	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c939170869f9aea5	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	754be235117d5cb5	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	88d0b698c12015c6	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	81553282952e0b93	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	775fc5715a87b36f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	895dc5ab6d474694	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	94c740e823dd453c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	07c78cbf44c99415	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e1b52953700b7371	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e4da556a79850e21	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	3b5c759ca9afcf81	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	75dff1d97f43dd30	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c5d3622ebf12f5f5	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	359e7ec11b6539ff	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	4b5e23e2d300e565	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e5868c736251a476	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	253e4dcc74f0b7bc	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b4bf4e4b4231994d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	6e21f7f9f51cd310	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	abc965ca0152f99d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ec6b166fff19f6c6	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7f1eaa9fe8ce8523	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c3714dc3a549ad12	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	439593fe0e0bdf5b	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	38adf17fce00ba6c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	9385714da3610075	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e7aed6ef6a959b5f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	7b22a07c94731214	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a1e3e81e6e30a6f7	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	6f91afad6930352d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a3c2323ae28100ae	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	eddba9a4f4806b4c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	1f075dbf81450ff7	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b16890f34b6f9022	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	95f56a9811951fcb	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ff61fa3af22c9dee	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	2cc182c1ddd7c622	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a97d3b8735763917	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	d6dbbf29d2cb3c54	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	00a57638e0052fbc	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	62fb2e01d547d780	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	5a77c179836fef5c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	04941df45cf97f8c	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	bd838cc2dded2c49	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	05b604709d95b4ed	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	e4f34ac9ae57eb9f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	81e561ae3c672b82	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	3592b4595c292645	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c0118a5c0624992e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ef6ac3be5a706d69	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b18a4c4e547b3a75	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	684f14fbd992171d	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f0bb118216433d36	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f2d8d7865a97b042	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ce716fe2f3379956	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a94b39816e4b345f	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	c0c043168c0b4fba	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	fcd1808e4d2e146e	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ae7da141b342c207	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	f9e8530dee6b69b9	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	a2bfe099ff1a0611	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	1541fe77f7f1dfc8	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	ce677eaddb0ac6dc	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	9a6d9c2c71a3dbd4	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	da7be6e7dd751f77	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+movcoll_body_set	b933516403860e14	perturbed body index below 0: the original writes below the table (the heap block before it); native faults
+cam_view_follow	bb5a8b6dce02b244	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	db45225a69c0c813	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	d442d8faaa67d522	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	58a4bf04bf3b9dc0	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	65ca738b970ac32a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	39bc2c06f4777b0a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	4f22b2e215434a8d	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	6795c0878bcb53c4	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	73ea21761eb1c048	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	da9c85e487d95d2c	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	f746cb5b7d762ada	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	05fd74c92769f6b1	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	68a5a5e6895a96e8	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	0a4021e5f88c93ff	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	4c2b32b11dc8814a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	28e068e3a06bc873	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	985e8bd04d2dfd4d	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	84cb48433f0d6009	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	51f615a6c2d4fd57	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	b377f02a8eff6422	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	893161ecb58ae326	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	b9793df998a7d6da	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	389d370cadc3d3d2	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	00d38f4d592a8238	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	5ff498088a930a30	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	667fb5f9e8d32cb6	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	9ebe8e1f80eebc4c	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	e0c8baece3c8286d	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	64a03e5f8acfa73f	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	205c2b33417cf548	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	4332afdd404b9234	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	7a4273d634364677	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	b4d651397e309981	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	b033523752c0082b	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	49a79a41234746ff	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	5fb10d1a666aa1a9	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	a528e7f29a4a4440	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	2ef1bcc333a4f050	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	9e413ce831d489a2	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	917d3bab1904dd27	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	069c69ca71c7202c	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	946ced2d53013fa1	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+cam_view_follow	d857b05c36ff4932	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	99eefd1e3027d71a	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	2fc3d7dc014dfebf	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	c0431d089c876f0c	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	28fcbe829f499e45	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	aee74e762846ed32	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	d94c641e8ff895ca	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	0b4c4650b8107843	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	4a0b06a968c86df6	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	b9abeaf4c7959c9c	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	f1d5e29bfb4d5749	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	179d37aca027a998	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	fc4d8298d9e9aea0	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	dbbfa29085efa76b	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	3df52d1c057416cb	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	5e2f09e2512080d7	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	c0aed063f8166b42	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+cam_view_follow	cecb40a1a0734952	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+circle_camera_around_car	832012f56dc5b1a4	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	a0df044476563435	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	8371b96dfd606a83	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	d29258315125e1cd	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	74ed46eafa5e686e	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	efb85b1641d23111	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	c1f98fa6e29a5890	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	01b6ff425a250c61	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	b9b7f823f65d3177	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	dc86d59eb174a4a3	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	ea8b9a2b5561b832	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+circle_camera_around_car	8b5c21975b792c11	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+circle_camera_around_car	8e3b4307c99e3391	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+fix_camera_in_space	ae7ec4e0b0618b9a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+fix_camera_in_space	b08bdaccd69ab3a7	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+fix_camera_in_space	3a69821f7b38e840	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+fix_camera_in_space	93ae6150eb207b8f	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+fix_camera_in_space	4a222fddc1ac4a7a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+fix_camera_in_space	13a33c42977a3263	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	c81446e4815e4ddd	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	d89ee87b793bdc5d	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	456190a32e066df2	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	1b15ee918136065a	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	225879fed3166dbc	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	5673675f1cb717ab	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	bb79d7bff7323798	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	dbf551cfe34b07d3	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	c81483418e49e1e5	perturbed index outside the native table (the original reads or writes the neighbouring global; native faults)
+DeathCam	567e4d99b60abac3	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	4a4757f25e60fc7c	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	20033023270eaacc	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	05b157d9afed4e2a	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	970ce96785dce792	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	c0533c23d80254bd	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	ec4392412497703b	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	4442e408a2070dc2	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	81aa6972f5169934	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	8b95aaace95bb068	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	090802c65d5508fd	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	7cd7d3fa8ae979f1	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	f4efc2ee313378b9	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	a40763a232aa48f4	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	542515ee17c1e422	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	e34f7fd2c3d3e47a	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	9b96b062610e8fc1	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	29529987b8e07d03	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	dee338149538208e	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	b4ccfa63793185da	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	e1cce056abfb797f	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	db8a9173ef0b6208	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	f80f2d320cd078f4	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	f23c25dc1d22287b	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	949a7148ecadc086	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	d50e7eaeeefa5488	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	a55b66b9b8594b9e	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	e509e1f08108c8f2	perturbed inputs whose result is a NaN: the sign bit of the NaN differs between the reference and the native build (the same cases fail with the unconverted-callee LookInDir)
+DeathCam	264bf2f7c7460041	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	384bb90041827ef3	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	45802b3d21c7ba57	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	59ed39fb17a167ec	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	71372775a699ae0a	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	721a4d5321f02c33	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	8308b93aabb98bba	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	9f4bd93bde2681e8	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	a880447292a186a5	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	df4f700461a73823	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame
+DeathCam	e016480a9707b71d	perturbed velocity that is NaN (camera mode 4): the original then copies a frame vector it never wrote (stale stack words); native has no such frame

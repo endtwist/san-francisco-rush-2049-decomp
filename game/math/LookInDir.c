@@ -8,6 +8,8 @@
  * recomputed as the cross product of rows 1 and 2.
  *
  * ROM: 0x8008B4C4 (380 bytes)
+ *
+ * dc-direct: 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -19,27 +21,8 @@
 
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 
-/* Callees that are still ROM-address calls: vector_copy_scale (0x8008B474) and vec3_length (0x8008B3C8) take N64 addresses.
- * Until they are converted these two shims turn the pointers into addresses and keep the state the callee sees and the
- * rows of m in step (nat_alias_*). The converted callees take the pointers directly and the shims go. */
-static void callee_vector_copy_scale(f32 *src, f32 *dst)
-{
-    u32 s = nat_map_n64(src);
-    u32 d = nat_map_n64(dst);
-    nat_alias_flush();
-    vector_copy_scale(s, d);
-    nat_alias_refresh();
-}
-
-static f32 callee_vec3_length(const f32 *v)
-{
-    u32 a = nat_map_n64(v);
-    f32 len;
-    nat_alias_flush();
-    len = vec3_length(a);
-    nat_alias_refresh();
-    return len;
-}
+void pp_vector_copy_scale(const f32 *src, f32 *dst);
+f32 pp_vec3_length(const f32 *v);
 
 /* LookInDir @ 0x8008B4C4 */
 void LookInDir(const f32 *dir, f32 (*m)[3])
@@ -49,11 +32,11 @@ void LookInDir(const f32 *dir, f32 (*m)[3])
     m[2][0] = dir[0];
     m[2][1] = dir[1];
     m[2][2] = dir[2];
-    callee_vector_copy_scale(m[2], m[2]);
+    pp_vector_copy_scale(m[2], m[2]);
     m[0][0] = dir[2];
     m[0][1] = 0.0f;
     m[0][2] = -dir[0];
-    len = callee_vec3_length(m[0]);
+    len = pp_vec3_length(m[0]);
     if (len <= 0.01f) {
         m[0][0] = math.default_dir[0];
         m[0][1] = math.default_dir[1];

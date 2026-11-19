@@ -8,55 +8,49 @@
  * car's force at +0x124.
  *
  * ROM: 0x800FD8DC (284 bytes)
+ *
+ * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
+#undef car_push_apply       /* rom_calls.h: the registry call of this function */
+#undef mat3_mul_vec3        /* the converted function, called directly */
 
-void pp_car_push_apply(u32 car, u32 dir);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void car_push_apply(Car *car, const f32 *dir);
 
-
-void pp_car_push_apply(u32 car, u32 dir)
+/* adds the push along `dir` (a vector, not necessarily a unit one) to the car's force, in the car's frame */
+void car_push_apply(Car *car, const f32 *dir)
 {
-    PP_FRAME(_fp, 24);
-    {
-        f32 mag;
-        f32 len;
-        s32 i;
-        if (pp_ld_s8(car + 1600 /*.unk640*/) == 0)
-            {
-                mag = LD(k_car_push.magnitude_normal);
-            }
-        else
-            {
-                mag = LD(k_car_push.magnitude_crashed);
-            }
-        len = (pp_ld_f32(dir + 0 * 4u) * pp_ld_f32(dir + 0 * 4u) + pp_ld_f32(dir + 1 * 4u) * pp_ld_f32(dir + 1 * 4u)) + pp_ld_f32(dir + 2 * 4u) * pp_ld_f32(dir + 2 * 4u);
-        if (len < LD(k_car_push.min_len2))
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, mag);
-                pp_st_f32(_fp + 0 + 1 * 4u, 0.0f);
-                pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-            }
-        else
-            {
-                len = mag / sqrtf(len);
-                for (i = 0; i < 3; i++)
-                    {
-                        pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(dir + (u32)i * 4u) * len);
-                    }
-            }
-        mat3_mul_vec3(_fp + 0, _fp + 12, car + 1952 /*.unk7A0*/ + 0 * 12u);
-        pp_st_f32(car + 292 /*.unk124*/ + 0 * 4u, pp_ld_f32(car + 292 /*.unk124*/ + 0 * 4u) + pp_ld_f32(_fp + 12 + 0 * 4u));
-        pp_st_f32(car + 292 /*.unk124*/ + 1 * 4u, pp_ld_f32(car + 292 /*.unk124*/ + 1 * 4u) + pp_ld_f32(_fp + 12 + 1 * 4u));
-        pp_st_f32(car + 292 /*.unk124*/ + 2 * 4u, pp_ld_f32(car + 292 /*.unk124*/ + 2 * 4u) + pp_ld_f32(_fp + 12 + 2 * 4u));
+    f32 push[3];
+    f32 frame_push[3];
+    f32 mag = car->enabled == 0 ? k_car_push.magnitude_normal : k_car_push.magnitude_crashed;
+    f32 len = (dir[0] * dir[0] + dir[1] * dir[1]) + dir[2] * dir[2];
+    s32 i;
+
+    if (len < k_car_push.min_len2) {
+        push[0] = mag;
+        push[1] = 0.0f;
+        push[2] = 0.0f;
+    } else {
+        len = mag / sqrtf(len);
+        for (i = 0; i < 3; i++)
+            push[i] = dir[i] * len;
     }
+    mat3_mul_vec3(push, frame_push, &car->reckon_UV_00);
+    car->CENTERFORCE_x = car->CENTERFORCE_x + frame_push[0];
+    car->CENTERFORCE_y = car->CENTERFORCE_y + frame_push[1];
+    car->CENTERFORCE_z = car->CENTERFORCE_z + frame_push[2];
 }
 
 PPRet pp_thunk_car_push_apply(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_push_apply(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 dir[3] = { nt_rdf(a[1].v.i), nt_rdf(a[1].v.i + 4), nt_rdf(a[1].v.i + 8) };
+    car_push_apply((Car *)nat_ptr(a[0].v.i), dir);
     return r;
 }
 const PPPortInfo pp_info_car_push_apply = { "car_push_apply", 0x800FD8DCu, "ii", 'v', 32, pp_thunk_car_push_apply, 'g' };

@@ -16,146 +16,132 @@
  * exceeds 0.8 of the car value at +0x63C.
  *
  * ROM: 0x800FD9F8 (1424 bytes)
+ *
+ * dc-direct: 0x800FD8DC=physics/car_push_apply.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef car_object_collide   /* rom_calls.h: the registry call of this function */
+#undef car_push_apply       /* the converted functions, called directly */
+#undef mat3_mul_vec3
+#undef vec3_mul_mat3
 
-void pp_car_object_collide(s32 arg0, u32 m, u32 m2, u32 dir, u32 pos);
+void car_push_apply(Car *car, const f32 *dir);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+f32 pp_vec3_length(const f32 *v);
+void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32 *dir, const f32 *pos);
 
-
-void pp_car_object_collide(s32 arg0, u32 m, u32 m2, u32 dir, u32 pos)
+/* car_object_collide @ 0x800FD9F8: `car` against the moving collision body `body` (its shape record holds the box limits and the mass);
+ * `pos` is the contact position in the body's frame, `dir` the push direction. `unused` is the first argument, which the code never reads. */
+void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32 *dir, const f32 *pos)
 {
-    PP_FRAME(_fp, 64);
-    {
-        f32 mass;
-        f32 scale;
-        s32 behind;
-        s32 flag;
-        s32 beside;
-        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m + 1940 /*.RWR*/ + 0 * 4u) - pp_ld_f32(m2 + 40 /*.RWR*/ + 0 * 4u));
-        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m + 1940 /*.RWR*/ + 1 * 4u) - pp_ld_f32(m2 + 40 /*.RWR*/ + 1 * 4u));
-        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m + 1940 /*.RWR*/ + 2 * 4u) - pp_ld_f32(m2 + 40 /*.RWR*/ + 2 * 4u));
-        mat3_mul_vec3(_fp + 12, _fp + 48, m2 + 4 /*.UV*/ + 0 * 12u);
-        behind = pp_ld_f32(_fp + 48 + 2 * 4u) < pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 2 * 4u) && pp_ld_f32(_fp + 48 + 2 * 4u) > pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 3 * 4u);
-        beside = pp_ld_f32(_fp + 48 + 0 * 4u) < pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 1 * 4u) && pp_ld_f32(_fp + 48 + 0 * 4u) > pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 0 * 4u);
-        if (behind && beside && pp_ld_s8(m + 1600 /*.unk640*/))
-            {
-                car_push_apply(m, dir);
-                return;
+    const MovcollRec *shape = body->record;
+    f32 rel[3];         /* a difference of the car and the body: position, then velocity */
+    f32 local_pos[3];   /* the car's position in the body's frame */
+    f32 local_vel[3];   /* its velocity in the body's frame */
+    f32 force[3];
+    f32 tmp[3];
+    f32 mass;
+    f32 scale;
+    s32 behind;
+    s32 beside;
+    s32 i;
+
+    (void)unused;
+    for (i = 0; i < 3; i++)
+        rel[i] = car->reckonRWR[i] - body->pos[i];
+    mat3_mul_vec3(rel, local_pos, body->m);
+    behind = local_pos[2] < shape->bodyr[2] && local_pos[2] > shape->bodyr[3];
+    beside = local_pos[0] < shape->bodyr[1] && local_pos[0] > shape->bodyr[0];
+    if (behind && beside && car->enabled) {
+        car_push_apply(car, dir);
+        return;
+    }
+    rel[0] = car->reckon_RWA_x - body->vel[0];
+    rel[1] = car->reckon_RWA_y - body->vel[1];
+    rel[2] = car->reckon_RWA_z - body->vel[2];
+    mat3_mul_vec3(rel, local_vel, body->m);
+    if (behind && !beside) {
+        force[2] = 0.0f;
+    } else {
+        force[2] = local_vel[2] * 2.5e3f;
+        if (pos[2] > 0.0f) {
+            if (force[2] > -4.0e3f)
+                force[2] = -4.0e3f;
+            if (beside) {
+                tmp[2] = pos[2] - shape->bodyr[2];
+                tmp[2] = tmp[2] * (1.0e4f * fabsf(tmp[2]));
+                if (tmp[2] < force[2])
+                    force[2] = tmp[2];
             }
-        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m + 1928 /*.RWV*/ + 0 * 4u) - pp_ld_f32(m2 + 52 /*.RWV*/ + 0 * 4u));
-        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m + 1928 /*.RWV*/ + 1 * 4u) - pp_ld_f32(m2 + 52 /*.RWV*/ + 1 * 4u));
-        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m + 1928 /*.RWV*/ + 2 * 4u) - pp_ld_f32(m2 + 52 /*.RWV*/ + 2 * 4u));
-        mat3_mul_vec3(_fp + 12, _fp + 36, m2 + 4 /*.UV*/ + 0 * 12u);
-        if (behind && !beside)
-            {
-                pp_st_f32(_fp + 0 + 2 * 4u, (f32)0.0);
+        } else if (pos[2] < 0.0f) {
+            if (force[2] < 4.0e3f)
+                force[2] = 4.0e3f;
+            if (beside) {
+                tmp[2] = pos[2] - shape->bodyr[3];
+                tmp[2] = tmp[2] * (1.0e4f * fabsf(tmp[2]));
+                if (tmp[2] > force[2])
+                    force[2] = tmp[2];
             }
-        else
-            {
-                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u) * 2.5e3f);
-                if (pp_ld_f32(pos + 2 * 4u) > 0.0f)
-                    {
-                        if (pp_ld_f32(_fp + 0 + 2 * 4u) > -4.0e3f)
-                            {
-                                pp_st_f32(_fp + 0 + 2 * 4u, -4.0e3f);
-                            }
-                        if (beside)
-                            {
-                                pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(pos + 2 * 4u) - pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 2 * 4u));
-                                ({ u32 _t1 = _fp + 12 + 2 * 4u; pp_st_f32(_t1, pp_ld_f32(_t1) * (1.0e4f * fabsf(pp_ld_f32(_fp + 12 + 2 * 4u)))); });
-                                if (pp_ld_f32(_fp + 12 + 2 * 4u) < pp_ld_f32(_fp + 0 + 2 * 4u))
-                                    {
-                                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u));
-                                    }
-                            }
-                    }
-                else
-                    if (pp_ld_f32(pos + 2 * 4u) < 0.0f)
-                        {
-                            if (pp_ld_f32(_fp + 0 + 2 * 4u) < 4.0e3f)
-                                {
-                                    pp_st_f32(_fp + 0 + 2 * 4u, 4.0e3f);
-                                }
-                            if (beside)
-                                {
-                                    pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(pos + 2 * 4u) - pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 3 * 4u));
-                                    ({ u32 _t2 = _fp + 12 + 2 * 4u; pp_st_f32(_t2, pp_ld_f32(_t2) * (1.0e4f * fabsf(pp_ld_f32(_fp + 12 + 2 * 4u)))); });
-                                    if (pp_ld_f32(_fp + 12 + 2 * 4u) > pp_ld_f32(_fp + 0 + 2 * 4u))
-                                        {
-                                            pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u));
-                                        }
-                                }
-                        }
+        }
+    }
+    if (beside && !behind) {
+        force[0] = 0.0f;
+    } else {
+        force[0] = local_vel[0] * 2.5e3f;
+        if (pos[0] > 0.0f) {
+            if (force[0] > -4.0e3f)
+                force[0] = -4.0e3f;
+            if (behind) {
+                tmp[0] = pos[0] - shape->bodyr[1];
+                tmp[0] = tmp[0] * (2.0e4f * fabsf(tmp[0]));
+                if (tmp[0] < force[0])
+                    force[0] = tmp[0];
             }
-        if (beside && !behind)
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, (f32)0.0);
+        } else if (pos[0] < 0.0f) {
+            if (force[0] < 4.0e3f)
+                force[0] = 4.0e3f;
+            if (behind) {
+                tmp[0] = pos[0] - shape->bodyr[0];
+                tmp[0] = tmp[0] * (2.0e4f * fabsf(tmp[0]));
+                if (tmp[0] > force[0])
+                    force[0] = tmp[0];
             }
-        else
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u) * 2.5e3f);
-                if (pp_ld_f32(pos + 0 * 4u) > 0.0f)
-                    {
-                        if (pp_ld_f32(_fp + 0 + 0 * 4u) > -4.0e3f)
-                            {
-                                pp_st_f32(_fp + 0 + 0 * 4u, -4.0e3f);
-                            }
-                        if (behind)
-                            {
-                                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 1 * 4u));
-                                ({ u32 _t3 = _fp + 12 + 0 * 4u; pp_st_f32(_t3, pp_ld_f32(_t3) * (2.0e4f * fabsf(pp_ld_f32(_fp + 12 + 0 * 4u)))); });
-                                if (pp_ld_f32(_fp + 12 + 0 * 4u) < pp_ld_f32(_fp + 0 + 0 * 4u))
-                                    {
-                                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-                                    }
-                            }
-                    }
-                else
-                    if (pp_ld_f32(pos + 0 * 4u) < 0.0f)
-                        {
-                            if (pp_ld_f32(_fp + 0 + 0 * 4u) < 4.0e3f)
-                                {
-                                    pp_st_f32(_fp + 0 + 0 * 4u, 4.0e3f);
-                                }
-                            if (behind)
-                                {
-                                    pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 0 /*.BODYR*/ + 0 * 4u));
-                                    ({ u32 _t4 = _fp + 12 + 0 * 4u; pp_st_f32(_t4, pp_ld_f32(_t4) * (2.0e4f * fabsf(pp_ld_f32(_fp + 12 + 0 * 4u)))); });
-                                    if (pp_ld_f32(_fp + 12 + 0 * 4u) > pp_ld_f32(_fp + 0 + 0 * 4u))
-                                        {
-                                            pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-                                        }
-                                }
-                        }
-            }
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u) * 1.0e2f);
-        mass = (pp_ld_f32(m + 1476 /*.mass*/) + pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 28 /*.mass*/)) * 0.5f;
-        vec3_mul_mat3(_fp + 0, _fp + 12, m2 + 4 /*.UV*/ + 0 * 12u);
-        mat3_mul_vec3(_fp + 12, _fp + 48, m + 1952 /*.UV*/ + 0 * 12u);
-        scale = pp_ld_f32(pp_ld_u32(m2 + 0 /*.body*/) + 28 /*.mass*/) / mass;
-        pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 48 + 0 * 4u) * scale);
-        pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 48 + 1 * 4u) * scale);
-        pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 48 + 2 * 4u) * scale);
-        pp_st_f32(m + 292 /*.CENTERFORCE*/ + 0 * 4u, pp_ld_f32(m + 292 /*.CENTERFORCE*/ + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u));
-        pp_st_f32(m + 292 /*.CENTERFORCE*/ + 1 * 4u, pp_ld_f32(m + 292 /*.CENTERFORCE*/ + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
-        pp_st_f32(m + 292 /*.CENTERFORCE*/ + 2 * 4u, pp_ld_f32(m + 292 /*.CENTERFORCE*/ + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
-        flag = pp_ld_s8(m + 1996 /*.unk7CC*/) == 2;
-        if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || vec3_length(_fp + 48) > pp_ld_f32(m + 1596 /*.unk63C*/) * 0.8f)
-            {
-                if (LD(g_game_mode) != 6 && pp_ld_s8(m + 1600 /*.unk640*/) == 0 && LD(game_car, pp_ld_s16(m + 1990 /*.net_node*/), pl_excluded) != 2)
-                    {
-                        pp_st_s8(m + 1600 /*.unk640*/, 1);
-                    }
-            }
+        }
+    }
+    force[1] = local_vel[1] * 1.0e2f;
+    mass = (car->spring + shape->mass) * 0.5f;          /* spring: the word at +0x5C4 is the car's mass */
+    vec3_mul_mat3(force, tmp, body->m);
+    mat3_mul_vec3(tmp, local_pos, &car->reckon_UV_00);
+    scale = shape->mass / mass;
+    local_pos[0] = local_pos[0] * scale;
+    local_pos[1] = local_pos[1] * scale;
+    local_pos[2] = local_pos[2] * scale;
+    car->CENTERFORCE_x = car->CENTERFORCE_x - local_pos[0];
+    car->CENTERFORCE_y = car->CENTERFORCE_y - local_pos[1];
+    car->CENTERFORCE_z = car->CENTERFORCE_z - local_pos[2];
+    if (unk_8017A634 == 1 || (unk_8017A634 == 2 && car->kind == 2) || pp_vec3_length(local_pos) > car->crashthreshold * 0.8f) {
+        if (game_mode != 6 && car->enabled == 0 && NAT_AT(game_car, car->slot_7C6).pl_excluded != 2)
+            car->enabled = 1;
     }
 }
 
 PPRet pp_thunk_car_object_collide(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_object_collide((s32)a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 dir[3], pos[3];
+    u32 i;
+
+    for (i = 0; i < 3; i++) {
+        dir[i] = nt_rdf(a[3].v.i + 4 * i);
+        pos[i] = nt_rdf(a[4].v.i + 4 * i);
+    }
+    car_object_collide((s32)a[0].v.i, (Car *)nat_ptr(a[1].v.i), (const MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, a[2].v.i), dir, pos);
     return r;
 }
 const PPPortInfo pp_info_car_object_collide = { "car_object_collide", 0x800FD9F8u, "iiiii", 'v', 32, pp_thunk_car_object_collide, 'g' };

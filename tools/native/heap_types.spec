@@ -1707,3 +1707,23 @@ struct HudShifterSlot 8
 root hud_shifter_pos 0x80115BE8 HudShifterSlot 16 fixed
 # the box handle of the INSERT RUMBLE PAK prompt of each player (hud_rumble_insert_prompt): four words from 0x80154350
 global rumble_box 0x80154350 s32 4
+# ---- round 2, U5-pointers-physics-render
+#   moving collision bodies (movcoll_body_set, car_object_collide, venue_object_node_activate): the table behind the word at 0x80150F38 is
+#   count * 64-byte records (allocated by venue_placements_spawn: heap_alloc(0, count * 64); count at 0x80150F78, next index at 0x80150F80):
+#   +0 the body's shape record, +4 its 3x3 matrix, +40 position, +52 velocity. The shape is a 32-byte row of the object table
+#   (0x80118C10 + index * 32): four box limits (-/+ z at +8/+12 in the 0..3 order the code reads them) and the mass at +28.
+struct MovcollRec 32
+  bodyr  0 f32[4]
+  mass  28 f32
+struct MovcollBody 64
+  record  0 ptr MovcollRec
+  m       4 f32[9]
+  pos    40 f32[3]
+  vel    52 f32[3]
+ptrglobal movcoll_bodies MovcollBody
+#   the controller byte of a finished car (0 racing, 1 just finished, 2 circling): six cars, 0x80110680 + car (init_view clears six bytes)
+count finished 6
+#   the fixed camera of a view (fix_camera_in_space): its position (3 floats, 12 bytes apart for the four views) and a flag byte per view
+extend fixed_camera_pos
+  z 8 f32
+count arr_8012E670 4
