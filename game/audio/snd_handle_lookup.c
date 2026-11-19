@@ -9,29 +9,29 @@
  * ROM: 0x80091BA8 (84 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_snd.h"
 
-u32 pp_snd_handle_lookup(s32 h);
+heap_800992AC_5440 *snd_handle_lookup(s32 h);
 
-u32 pp_snd_handle_lookup(s32 h)
+/* The live node of a handle, or NULL for -1 and for a handle whose slot has been reused. */
+heap_800992AC_5440 *snd_handle_lookup(s32 h)
 {
-    {
-        if (h == -1)
-            {
-                return 0;
-            }
-        if (pp_ld_s32(LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u + 12 /*Entity.id*/) != h)
-            {
-                return 0;
-            }
-        return LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u;
-    }
+    heap_800992AC_5440 *node;
+    if (h == -1)
+        return NULL;
+    node = snd_node_slot((u32)(h & snd_handle.index_mask));
+    if ((s32)node->tag != h)
+        return NULL;
+    return node;
 }
 
 PPRet pp_thunk_snd_handle_lookup(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_snd_handle_lookup((s32)a[0].v.i);
+    heap_800992AC_5440 *node = snd_handle_lookup((s32)a[0].v.i);
+    r.i = node != NULL ? nat_map_n64(node) : 0;
     return r;
 }
 const PPPortInfo pp_info_snd_handle_lookup = { "snd_handle_lookup", 0x80091BA8u, "i", 'i', 32, pp_thunk_snd_handle_lookup, 'g' };
