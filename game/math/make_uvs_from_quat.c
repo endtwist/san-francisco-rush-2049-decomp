@@ -9,6 +9,7 @@
  * ROM: 0x800CFE74 (408 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk_buf.h"
 

@@ -20633,7 +20633,9 @@ member	PakNote	next	0x0	0	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	PakNote	prev	0x4	8	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	PakNote	port	0x10	16	1	1	1	be	u8			heap_types.spec	20
 member	PakNote	file	0x11	17	1	1	1	be	u8			heap_types.spec	20
-member	PakNote	enabled	0x48	20	4	1	4	be	s32			heap_types.spec	20
+member	PakNote	image	0x24	20	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	bound	0x28	24	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	enabled	0x48	28	4	1	4	be	s32			heap_types.spec	20
 member	PakNoteHandle	note	0x0	0	4	1	4	be	ptr	PakNote		heap_types.spec	20
 member	ResSlot	f0	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	ResSlot	loaded	0x1	1	1	1	1	be	s8			heap_types.spec	20

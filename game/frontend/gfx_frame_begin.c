@@ -6,315 +6,104 @@
  * the wheels (split_views_setup_2p_narrow) and world triggers.
  *
  * ROM: 0x800EDDC0 (2076 bytes)
+ *
+ * Native: the frame's display-list block is a native object (nat_gfx3d.h: frame_dl, the head of 40128 bytes and the command area of 4000 commands), the cursor gfxp a pointer
+ * into it, and a command is appended with gfx3d_emit; the frame record is taskrec[frameidx]. The command words that hold an address are the N64 address words the RSP reads
+ * (osVirtualToPhysical of the frame buffers, the ROM display lists at 0x8002E528 / 0x8002E4A0). The matrix cursor gfx_frame.mtx_cursor is the address word of the matrix area.
  */
+
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_gfx3d.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_gfx_frame_begin(void);
 
 void pp_gfx_frame_begin(void)
 {
     {
-        u32 frame;
+        s32 frame;
         u32 color;
         s32 layout;
-        frame = 0x80156BE0u + (u32)pp_ld_s8(0x8015F72Du) * 128u;
-        pp_st_u32(0x8015B250u, LDR(StuntTrick_56, frame, commands));
-        pp_st_u32(0x8015B260u, pp_ld_u32(0x8015B250u) + 1728 * 1u);
-        pp_st_u32(0x801497C8u, pp_ld_u32(0x8015B250u) + 40128 * 1u);
-        do
-            {
-                u32 command = ({ u32 _t1 = 0x801497C8u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3674603520u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t2 = 0x801497C8u; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3724541952u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 0x8002E528u);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t3 = 0x801497C8u; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3724541952u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 0x8002E4A0u);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t4 = 0x801497C8u; u32 _o = pp_ld_u32(_t4); u32 _n = _o + 8; pp_st_u32(_t4, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 4261412864u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(pp_ld_u32(0x8002EBB0u)));
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t5 = 0x801497C8u; u32 _o = pp_ld_u32(_t5); u32 _n = _o + 8; pp_st_u32(_t5, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t6 = 0x801497C8u; u32 _o = pp_ld_u32(_t6); u32 _n = _o + 8; pp_st_u32(_t6, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3808430593u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 3145728);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t7 = 0x801497C8u; u32 _o = pp_ld_u32(_t7); u32 _n = _o + 8; pp_st_u32(_t7, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 4279238656u | (u32)((pp_ld_s32(0x8002AFC0u) - 1) & 4095));
-                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(pp_ld_u32(0x8002EBB0u)));
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t8 = 0x801497C8u; u32 _o = pp_ld_u32(_t8); u32 _n = _o + 8; pp_st_u32(_t8, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 4143972352u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 4294770684u);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t9 = 0x801497C8u; u32 _o = pp_ld_u32(_t9); u32 _n = _o + 8; pp_st_u32(_t9, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | (u32)(((pp_ld_s32(0x8002AFC0u) - 1) & 1023) << 14) | (u32)(((pp_ld_s32(0x8002AFC4u) - 1) & 1023) << 2));
-                pp_st_u32(command + 4 /*Gfx.w1*/, ((0 & 1023) << 14) | ((0 & 1023) << 2));
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t10 = 0x801497C8u; u32 _o = pp_ld_u32(_t10); u32 _n = _o + 8; pp_st_u32(_t10, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3657433087u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 1);
-            }
-        while (0);
-        color = pp_ld_u32(0x80124FC8u);
-        do
-            {
-                u32 command = ({ u32 _t11 = 0x801497C8u; u32 _o = pp_ld_u32(_t11); u32 _n = _o + 8; pp_st_u32(_t11, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t12 = 0x801497C8u; u32 _o = pp_ld_u32(_t12); u32 _n = _o + 8; pp_st_u32(_t12, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 4279238656u | (u32)((pp_ld_s32(0x8002AFC0u) - 1) & 4095));
-                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(LDR(StuntTrick_56, frame, colorbuffer)));
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t13 = 0x801497C8u; u32 _o = pp_ld_u32(_t13); u32 _n = _o + 8; pp_st_u32(_t13, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 4143972352u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, color);
-            }
-        while (0);
-        do
-            {
-                u32 command = ({ u32 _t14 = 0x801497C8u; u32 _o = pp_ld_u32(_t14); u32 _n = _o + 8; pp_st_u32(_t14, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | (u32)(((pp_ld_s32(0x8002AFC0u) - 1) & 1023) << 14) | (u32)(((pp_ld_s32(0x8002AFC4u) - 1) & 1023) << 2));
-                pp_st_u32(command + 4 /*Gfx.w1*/, ((0 & 1023) << 14) | ((0 & 1023) << 2));
-            }
-        while (0);
+        FrameDl *block;
+
+        frame = NAT_IDX(frameidx, 2);
+        block = &frame_dl[frame];
+        gfx_frame.block = block->head;
+        gfx_frame.mtx_cursor = taskrec[frame].commands + GFX3D_MTX_OFFSET;
+        gfxp = block->cmds;
+        gfx3d_emit(3674603520u, 0);
+        gfx3d_emit(3724541952u, 0x8002E528u);
+        gfx3d_emit(3724541952u, 0x8002E4A0u);
+        gfx3d_emit(4261412864u, rom_osVirtualToPhysical(gfx.dl_buffer));
+        gfx3d_emit(3875536896u, 0);
+        gfx3d_emit(3808430593u, 3145728);
+        gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), rom_osVirtualToPhysical(gfx.dl_buffer));
+        gfx3d_emit(4143972352u, 4294770684u);
+        gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
+        gfx3d_emit(3657433087u, 1);
+        color = gfx_80124FC8.fill_color_word;
+        gfx3d_emit(3875536896u, 0);
+        gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), rom_osVirtualToPhysical(taskrec[frame].next_framebuffer));
+        gfx3d_emit(4143972352u, color);
+        gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
         layout = split_views_setup_2p_narrow(0);
         if (layout == 1)
             {
-                do
-                    {
-                        u32 command = ({ u32 _t15 = 0x801497C8u; u32 _o = pp_ld_u32(_t15); u32 _n = _o + 8; pp_st_u32(_t15, _n); _o; });
-                        pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                        pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                    }
-                while (0);
-                do
-                    {
-                        u32 command = ({ u32 _t16 = 0x801497C8u; u32 _o = pp_ld_u32(_t16); u32 _n = _o + 8; pp_st_u32(_t16, _n); _o; });
-                        pp_st_u32(command + 0 /*Gfx.w0*/, 4143972352u);
-                        pp_st_u32(command + 4 /*Gfx.w1*/, 65537);
-                    }
-                while (0);
-                do
-                    {
-                        u32 command = ({ u32 _t17 = 0x801497C8u; u32 _o = pp_ld_u32(_t17); u32 _n = _o + 8; pp_st_u32(_t17, _n); _o; });
-                        pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | (u32)(((pp_ld_s32(0x8002AFC0u) - 1) & 1023) << 14) | (u32)(((pp_ld_s32(0x8002AFC4u) - 1) & 1023) << 2));
-                        pp_st_u32(command + 4 /*Gfx.w1*/, (u32)(((pp_div_s32(pp_ld_s32(0x8002AFC0u) * 3, 4) & 1023) << 14) | ((0 & 1023) << 2)));
-                    }
-                while (0);
-                do
-                    {
-                        u32 command = ({ u32 _t18 = 0x801497C8u; u32 _o = pp_ld_u32(_t18); u32 _n = _o + 8; pp_st_u32(_t18, _n); _o; });
-                        pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                        pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                    }
-                while (0);
-                do
-                    {
-                        u32 command = ({ u32 _t19 = 0x801497C8u; u32 _o = pp_ld_u32(_t19); u32 _n = _o + 8; pp_st_u32(_t19, _n); _o; });
-                        pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | (u32)(((pp_ld_s32(0x8002AFC0u) - 1) & 1023) << 14) | (u32)((pp_div_s32(pp_ld_s32(0x8002AFC4u), 2) & 1023) << 2));
-                        pp_st_u32(command + 4 /*Gfx.w1*/, (u32)(((0 & 1023) << 14) | (((pp_div_s32(pp_ld_s32(0x8002AFC4u), 2) - 1) & 1023) << 2)));
-                    }
-                while (0);
-                do
-                    {
-                        u32 command = ({ u32 _t20 = 0x801497C8u; u32 _o = pp_ld_u32(_t20); u32 _n = _o + 8; pp_st_u32(_t20, _n); _o; });
-                        pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                        pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                    }
-                while (0);
-                do
-                    {
-                        u32 command = ({ u32 _t21 = 0x801497C8u; u32 _o = pp_ld_u32(_t21); u32 _n = _o + 8; pp_st_u32(_t21, _n); _o; });
-                        pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | ((1 & 1023) << 14) | (u32)(((pp_ld_s32(0x8002AFC4u) - 1) & 1023) << 2));
-                        pp_st_u32(command + 4 /*Gfx.w1*/, ((0 & 1023) << 14) | ((0 & 1023) << 2));
-                    }
-                while (0);
+                gfx3d_emit(3875536896u, 0);
+                gfx3d_emit(4143972352u, 65537);
+                gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), (u32)(((pp_div_s32(video.width * 3, 4) & 1023) << 14) | ((0 & 1023) << 2)));
+                gfx3d_emit(3875536896u, 0);
+                gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)((pp_div_s32(video.height, 2) & 1023) << 2), (u32)(((0 & 1023) << 14) | (((pp_div_s32(video.height, 2) - 1) & 1023) << 2)));
+                gfx3d_emit(3875536896u, 0);
+                gfx3d_emit(4127195136u | ((1 & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
             }
         else
             if (layout == 2)
                 {
-                    if (pp_ld_s16(0x80151AD0u) == 3)
+                    if (nplayers == 3)
                         {
-                            do
-                                {
-                                    u32 command = ({ u32 _t22 = 0x801497C8u; u32 _o = pp_ld_u32(_t22); u32 _n = _o + 8; pp_st_u32(_t22, _n); _o; });
-                                    pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                                    pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                                }
-                            while (0);
-                            do
-                                {
-                                    u32 command = ({ u32 _t23 = 0x801497C8u; u32 _o = pp_ld_u32(_t23); u32 _n = _o + 8; pp_st_u32(_t23, _n); _o; });
-                                    pp_st_u32(command + 0 /*Gfx.w0*/, 4143972352u);
-                                    pp_st_u32(command + 4 /*Gfx.w1*/, 65537);
-                                }
-                            while (0);
-                            do
-                                {
-                                    u32 command = ({ u32 _t24 = 0x801497C8u; u32 _o = pp_ld_u32(_t24); u32 _n = _o + 8; pp_st_u32(_t24, _n); _o; });
-                                    pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | (u32)(((pp_ld_s32(0x8002AFC0u) - 1) & 1023) << 14) | (u32)(((pp_ld_s32(0x8002AFC4u) - 1) & 1023) << 2));
-                                    pp_st_u32(command + 4 /*Gfx.w1*/, (u32)(((pp_div_s32(pp_ld_s32(0x8002AFC0u), 2) & 1023) << 14) | ((pp_div_s32(pp_ld_s32(0x8002AFC4u), 2) & 1023) << 2)));
-                                }
-                            while (0);
+                            gfx3d_emit(3875536896u, 0);
+                            gfx3d_emit(4143972352u, 65537);
+                            gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), (u32)(((pp_div_s32(video.width, 2) & 1023) << 14) | ((pp_div_s32(video.height, 2) & 1023) << 2)));
                         }
-                    do
-                        {
-                            u32 command = ({ u32 _t25 = 0x801497C8u; u32 _o = pp_ld_u32(_t25); u32 _n = _o + 8; pp_st_u32(_t25, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                        }
-                    while (0);
-                    do
-                        {
-                            u32 command = ({ u32 _t26 = 0x801497C8u; u32 _o = pp_ld_u32(_t26); u32 _n = _o + 8; pp_st_u32(_t26, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 4143972352u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 65537);
-                        }
-                    while (0);
-                    do
-                        {
-                            u32 command = ({ u32 _t27 = 0x801497C8u; u32 _o = pp_ld_u32(_t27); u32 _n = _o + 8; pp_st_u32(_t27, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | (u32)((pp_div_s32(pp_ld_s32(0x8002AFC0u), 2) & 1023) << 14) | (u32)(((pp_ld_s32(0x8002AFC4u) - 1) & 1023) << 2));
-                            pp_st_u32(command + 4 /*Gfx.w1*/, (u32)((((pp_div_s32(pp_ld_s32(0x8002AFC0u), 2) - 1) & 1023) << 14) | ((0 & 1023) << 2)));
-                        }
-                    while (0);
-                    do
-                        {
-                            u32 command = ({ u32 _t28 = 0x801497C8u; u32 _o = pp_ld_u32(_t28); u32 _n = _o + 8; pp_st_u32(_t28, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                        }
-                    while (0);
-                    do
-                        {
-                            u32 command = ({ u32 _t29 = 0x801497C8u; u32 _o = pp_ld_u32(_t29); u32 _n = _o + 8; pp_st_u32(_t29, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 4127195136u | (u32)(((pp_ld_s32(0x8002AFC0u) - 1) & 1023) << 14) | (u32)((pp_div_s32(pp_ld_s32(0x8002AFC4u), 2) & 1023) << 2));
-                            pp_st_u32(command + 4 /*Gfx.w1*/, (u32)(((0 & 1023) << 14) | (((pp_div_s32(pp_ld_s32(0x8002AFC4u), 2) - 1) & 1023) << 2)));
-                        }
-                    while (0);
+                    gfx3d_emit(3875536896u, 0);
+                    gfx3d_emit(4143972352u, 65537);
+                    gfx3d_emit(4127195136u | (u32)((pp_div_s32(video.width, 2) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), (u32)((((pp_div_s32(video.width, 2) - 1) & 1023) << 14) | ((0 & 1023) << 2)));
+                    gfx3d_emit(3875536896u, 0);
+                    gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)((pp_div_s32(video.height, 2) & 1023) << 2), (u32)(((0 & 1023) << 14) | (((pp_div_s32(video.height, 2) - 1) & 1023) << 2)));
                 }
-        do
-            {
-                u32 command = ({ u32 _t30 = 0x801497C8u; u32 _o = pp_ld_u32(_t30); u32 _n = _o + 8; pp_st_u32(_t30, _n); _o; });
-                pp_st_u32(command + 0 /*Gfx.w0*/, 3875536896u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-            }
-        while (0);
-        switch (pp_ld_s32(0x8015F738u))
+        gfx3d_emit(3875536896u, 0);
+        switch (unk_8015F738)
             {
                 case 0:
-                    do
-                        {
-                            u32 command = ({ u32 _t31 = 0x801497C8u; u32 _o = pp_ld_u32(_t31); u32 _n = _o + 8; pp_st_u32(_t31, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3808432641u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 8192);
-                        }
-                    while (0);
+                    gfx3d_emit(3808432641u, 8192);
                 break;
                 case 1:
-                    do
-                        {
-                            u32 command = ({ u32 _t32 = 0x801497C8u; u32 _o = pp_ld_u32(_t32); u32 _n = _o + 8; pp_st_u32(_t32, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3808432641u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 12288);
-                        }
-                    while (0);
+                    gfx3d_emit(3808432641u, 12288);
                 break;
                 case 2:
-                    do
-                        {
-                            u32 command = ({ u32 _t33 = 0x801497C8u; u32 _o = pp_ld_u32(_t33); u32 _n = _o + 8; pp_st_u32(_t33, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3808432641u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                        }
-                    while (0);
+                    gfx3d_emit(3808432641u, 0);
                 break;
             }
-        switch (pp_ld_s32(0x80161380u))
+        switch (unk_80161380)
             {
                 case 0:
-                    do
-                        {
-                            u32 command = ({ u32 _t34 = 0x801497C8u; u32 _o = pp_ld_u32(_t34); u32 _n = _o + 8; pp_st_u32(_t34, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3808434177u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 192);
-                        }
-                    while (0);
+                    gfx3d_emit(3808434177u, 192);
                 break;
                 case 1:
-                    do
-                        {
-                            u32 command = ({ u32 _t35 = 0x801497C8u; u32 _o = pp_ld_u32(_t35); u32 _n = _o + 8; pp_st_u32(_t35, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3808434177u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 64);
-                        }
-                    while (0);
+                    gfx3d_emit(3808434177u, 64);
                 break;
                 case 2:
-                    do
-                        {
-                            u32 command = ({ u32 _t36 = 0x801497C8u; u32 _o = pp_ld_u32(_t36); u32 _n = _o + 8; pp_st_u32(_t36, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3808434177u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 0);
-                        }
-                    while (0);
+                    gfx3d_emit(3808434177u, 0);
                 break;
                 case 3:
-                    do
-                        {
-                            u32 command = ({ u32 _t37 = 0x801497C8u; u32 _o = pp_ld_u32(_t37); u32 _n = _o + 8; pp_st_u32(_t37, _n); _o; });
-                            pp_st_u32(command + 0 /*Gfx.w0*/, 3808434177u);
-                            pp_st_u32(command + 4 /*Gfx.w1*/, 128);
-                        }
-                    while (0);
+                    gfx3d_emit(3808434177u, 128);
                 break;
             }
-        switch (pp_ld_s32(0x80161398u))
+        switch (unk_80161398)
             {
                 case 0:
                     osViSetSpecialFeatures(128);
@@ -323,7 +112,7 @@ void pp_gfx_frame_begin(void)
                     osViSetSpecialFeatures(64);
                 break;
             }
-        if (pp_ld_s32(0x801613A4u))
+        if (unk_801613A4)
             osViSetSpecialFeatures(16);
         else
             osViSetSpecialFeatures(32);
@@ -332,10 +121,38 @@ void pp_gfx_frame_begin(void)
     }
 }
 
+
+/* ---- the harness: the display-list blocks are outside the serialized state. The pointers into frame_dl (gfx_frame.block, gfxp) map back to the N64 address
+ * of the frame's block (taskrec[i].commands + the byte offset), and the commands the call wrote are put into the image copy so the comparison sees them. */
+FrameDl frame_dl[2];
+
+static u32 frame_dl_n64(const void *p)
+{
+    const u8 *b = (const u8 *)p;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        const u8 *lo = (const u8 *)&frame_dl[i];
+        if (b >= lo && b < lo + sizeof frame_dl[i])
+            return taskrec[i].commands + (u32)(b - lo);
+    }
+    return 0xFFFFFFFFu;
+}
+
 PPRet pp_thunk_gfx_frame_begin(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    s32 i;
+    s32 frame = frameidx;
+    u32 base = frame >= 0 && frame < 2 ? taskrec[frame].commands + GFX3D_CMD_OFFSET : 0;
+
+    nat_foreign_n64 = frame_dl_n64;
+    memset(frame_dl, 0, sizeof frame_dl);
     pp_gfx_frame_begin();
+    for (i = 0; frame >= 0 && frame < 2 && &frame_dl[frame].cmds[i] < gfxp; i++) {
+        nat_poke_u32(base + 8u * (u32)i, frame_dl[frame].cmds[i].w0);
+        nat_poke_u32(base + 8u * (u32)i + 4u, frame_dl[frame].cmds[i].w1);
+    }
     return r;
 }
 const PPPortInfo pp_info_gfx_frame_begin = { "gfx_frame_begin", 0x800EDDC0u, "", 'v', 32, pp_thunk_gfx_frame_begin, 'g' };

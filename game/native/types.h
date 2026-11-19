@@ -22880,12 +22880,14 @@ struct ProfileRef {
     ProfileSlot *slot;  /* N64 +0x0 */
 };
 
-/* PakNote: 24 bytes native, 76 bytes N64 */
+/* PakNote: 32 bytes native, 76 bytes N64 */
 struct PakNote {
     PakNoteHandle *next;  /* N64 +0x0 */
     PakNoteHandle *prev;  /* N64 +0x4 */
     u8 port;  /* N64 +0x10 */
     u8 file;  /* N64 +0x11 */
+    u32 image;  /* N64 +0x24 */
+    u32 bound;  /* N64 +0x28 */
     s32 enabled;  /* N64 +0x48 */
 };
 

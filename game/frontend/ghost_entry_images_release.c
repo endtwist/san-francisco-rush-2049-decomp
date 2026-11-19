@@ -4,156 +4,160 @@
  * If the object's image pointer (+36) is set, takes the lock 0x80152770, frees the image and clears the pointer and field +76 of the object's slot; then frees the object's pak note image (+4) when it has one.
  *
  * ROM: 0x800CBE8C (160 bytes)
+ *
+ * Native: h is a note handle (PakNoteHandle), the object o its note (PakNote: +4 the previous note handle, +36 and +40 the handles of the two ghost image blocks,
+ * +72 the image block of the note's slot, +16 / +17 the pak and file). A handle is the N64 address of a slot of a heap handle table (not mirrored: read and
+ * written through the word accessors, as heap_free does); the file's private heap_find / heap_block_find / heap_free / pak_note_image_free are static copies on
+ * the native heap. No session calls it.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
 #include "rom_calls.h"
+#undef heap_free     /* rom_calls.h names the registry calls; the heap routines of this file are its own copies */
 
-static u32 pp_heap_find(u32 arg0);
-static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
-static void pp_heap_free(u32 address, s32 tag);
-static void pp_pak_note_image_free(u32 h);
-void pp_ghost_entry_images_release(u32 h);
+void pp_ghost_entry_images_release(PakNoteHandle *h);
 
-static
-u32 pp_heap_find(u32 arg0)
+/* heap_find @ 0x80095F8C (this file's private copy): the last heap on the chain whose [first block, end) holds addr */
+static Heap *heap_find_in(u32 addr)
 {
-    {
-        s32 var_v0;
-        s32 var_v1;
-        var_v0 = pp_ld_s32(0x801527C8u);
-        var_v1 = 0;
-        if (var_v0 != 0)
-            {
-                do
-                    {
-                        if (arg0 >= pp_ld_u32((u32)var_v0 + 8 * 1u) && arg0 < pp_ld_u32((u32)var_v0 + 16 * 1u))
-                            {
-                                var_v1 = var_v0;
-                            }
-                        var_v0 = pp_ld_s32((u32)var_v0 + 4 * 1u);
-                    }
-                while (var_v0 != 0);
-            }
-        return (u32)var_v1;
+    Heap *found = NULL;
+    Heap *heap;
+
+    for (heap = nat_heap_default(); heap != NULL; heap = heap->next)
+        if (addr >= nat_obj_n64(heap->first) && addr < heap->end)
+            found = heap;
+    return found;
+}
+
+/* heap_block_find @ 0x80095EF4 (private copy): the block of `heap` with the given tag whose payload holds addr; an address inside a handle table's
+ * slot array is a handle, the payload address is the word in the slot. The first table is the heap header's own, later tables are N64 words. */
+static Block *block_find(Heap *heap, u32 addr, s32 tag)
+{
+    u32 count = (u32)heap->tbl_count;
+    u32 slots = heap->tbl_slots ? nat_map_n64(heap->tbl_slots) : 0;
+    u32 next = heap->tbl_next ? nat_map_n64(heap->tbl_next) : 0;
+    Block *b;
+
+    for (;;) {
+        if (slots == 0)
+            break;
+        if (addr >= slots && addr < slots + count * 4u) {
+            addr = nat_peek_u32(addr);
+            break;
+        }
+        if (next == 0)
+            break;
+        count = nat_peek_u32(next);
+        slots = nat_peek_u32(next + 4);
+        next = nat_peek_u32(next + 8);
+    }
+    for (b = heap->first; b != NULL; b = b->next) {
+        if (tag == b->tag && addr >= nat_obj_n64(b) && (b->next == NULL || addr < nat_obj_n64(b->next)))
+            break;
+    }
+    return b;
+}
+
+/* heap_free @ 0x80095FD8 (private copy): free the block of the tag that holds `address` and merge it with free neighbours; the poison fill of the
+ * freed bytes stays a call (heap_poison): the bytes of a freed payload are not state. */
+static void heap_free_here(u32 address, s32 tag)
+{
+    Heap *heap = heap_find_in(address);
+    Block *block = block_find(heap, address, tag);
+    Block *next;
+    Block *prev;
+
+    heap_poison(nat_obj_n64(block) + 32, block->size);
+    if (block->owner != NULL)
+        nat_poke_u32(nat_map_n64(block->owner), 0);
+    next = block->next;
+    if (next != NULL && !next->used) {
+        block->next = next->next;
+        if (block->next != NULL)
+            block->next->prev = block;
+        else
+            heap->last = block;
+        block->size += next->size + 32;
+        {
+            u32 header = nat_obj_n64(next);
+
+            nat_obj_free(next);
+            heap_poison(header, 32);
+        }
+    }
+    prev = block->prev;
+    block->owner = NULL;
+    block->used = 0;
+    block->tag = 0;
+    block->lock = 0;
+    if (prev != NULL && !prev->used) {
+        prev->next = block->next;
+        if (prev->next != NULL)
+            prev->next->prev = prev;
+        else
+            heap->last = prev;
+        prev->size += block->size + 32;
+        {
+            u32 header = nat_obj_n64(block);
+
+            nat_obj_free(block);
+            heap_poison(header, 32);
+        }
     }
 }
 
-static
-u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
+/* The seat records of a pak's state (PakState +100, 40 bytes each, busy flag at +34 of a record) have no members in the model: the flag is the byte
+ * at 0x80144030 + 772 * port + 100 + 40 * file + 34, cleared through the word accessors of the state. */
+static void pak_seat_busy_clear(u32 port, u32 file)
 {
-    {
-        u32 p;
-        u32 b;
-        p = heap + 24 /*Heap.pool*/;
-        while (1)
-            {
-                if (p == 0 || pp_ld_u32(p + 4 /*Pool.base*/) == 0)
-                    break;
-                if (addr >= pp_ld_u32(p + 4 /*Pool.base*/) && addr < pp_ld_u32(p + 4 /*Pool.base*/) + (u32)pp_ld_s32(p + 0 /*Pool.count*/) * 4u)
-                    {
-                        addr = pp_ld_u32(addr);
-                        break;
-                    }
-                p = pp_ld_u32(p + 8 /*Pool.next*/);
-            }
-        b = pp_ld_u32(heap + 8 /*Heap.blocks*/);
-        while (b != 0)
-            {
-                if (tag != pp_ld_s8(b + 21 /*Block.tag*/) || addr < b || (pp_ld_u32(b + 4 /*Block.next*/) != 0 && addr >= pp_ld_u32(b + 4 /*Block.next*/)))
-                    {
-                        b = pp_ld_u32(b + 4 /*Block.next*/);
-                    }
-                else
-                    break;
-            }
-        return b;
+    u32 addr = 0x80144030u + port * 772u + 100u + file * 40u + 34u;
+    u32 shift = 24u - 8u * (addr & 3u);
+    u32 word = nat_peek_u32(addr & ~3u);
+
+    nat_poke_u32(addr & ~3u, word & ~(0xFFu << shift));
+}
+
+/* pak_note_image_free @ 0x800A25C0 (private copy): frees the image block held in word +72 of the note `h` names and clears the pak seat's busy flag */
+static void note_image_free(PakNoteHandle *h)
+{
+    PakNote *s = h->note;
+
+    if ((u32)s->enabled != 0) {
+        u32 data = (u32)s->enabled;
+
+        rom_osRecvMesg(0x80152770u, 0, 1);
+        heap_free_here(data, 0);
+        rom_osSendMesg(0x80152770u, 0, 0);
+        s->enabled = 0;
+        pak_seat_busy_clear(s->port, s->file);
     }
 }
 
-static
-void pp_heap_free(u32 address, s32 tag)
+void pp_ghost_entry_images_release(PakNoteHandle *h)
 {
-    {
-        u32 heap;
-        u32 block;
-        u32 next;
-        u32 prev;
-        heap = pp_heap_find(address);
-        block = pp_heap_block_find(heap, address, tag);
-        heap_poison(block + 32 * 1u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u));
-        if (pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u))
-            pp_st_u32(pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u), 0);
-        next = pp_ld_u32(block + 4 /*Block.next*/);
-        if (next && pp_ld_s8(next + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(block + 4 /*Block.next*/, pp_ld_u32(next + 4 /*Block.next*/));
-                if (pp_ld_u32(block + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(block + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, block);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, block);
-                pp_st_u32(block + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(next + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(next, 32);
-            }
-        prev = pp_ld_u32(block + 8 /*Block.pad8*/ + 0 * 4u);
-        pp_st_u32(block + 8 /*Block.pad8*/ + 2 * 4u, 0);
-        pp_st_s8(block + 20 /*Block.pad14*/, 0);
-        pp_st_s8(block + 21 /*Block.tag*/, 0);
-        pp_st_u8(block + 22 /*Block.counter*/, 0);
-        if (prev && pp_ld_s8(prev + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(prev + 4 /*Block.next*/, pp_ld_u32(block + 4 /*Block.next*/));
-                if (pp_ld_u32(prev + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(prev + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, prev);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, prev);
-                pp_st_u32(prev + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(prev + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(block, 32);
-            }
-    }
-}
+    PakNote *o = h->note;
 
-static
-void pp_pak_note_image_free(u32 h)
-{
-    {
-        u32 s = pp_ld_u32(h);
-        if (pp_ld_u32(s + 72 /*Slot.data*/) != 0)
-            {
-                u32 data = pp_ld_u32(s + 72 /*Slot.data*/);
-                rom_osRecvMesg(0x80152770u, 0, 1);
-                pp_heap_free(data, 0);
-                rom_osSendMesg(0x80152770u, 0, 0);
-                pp_st_u32(s + 72 /*Slot.data*/, 0);
-                pp_st_u8(0x80144030u + pp_ld_u8(s + 16 /*Slot.id*/) * 772u + 100 /*.seat*/ + pp_ld_u8(s + 17 /*Slot.seat*/) * 40u + 34 /*.busy*/, 0);
-            }
-    }
-}
+    if (o->image != 0) {
+        u32 old = o->image;
 
-void pp_ghost_entry_images_release(u32 h)
-{
-    {
-        u32 o = pp_ld_u32(h);
-        if (pp_ld_u32(o + 36 /*Obj.h36*/) != 0)
-            {
-                u32 old = pp_ld_u32(o + 36 /*Obj.h36*/);
-                rom_osRecvMesg(0x80152770u, 0, 1);
-                pp_heap_free(old, 0);
-                rom_osSendMesg(0x80152770u, 0, 0);
-                pp_st_u32(o + 36 /*Obj.h36*/, 0);
-                pp_st_s32(pp_ld_u32(pp_ld_u32(o + 40 /*Obj.h40*/)) + 76 /*Slot.f76*/, 0);
-                if (pp_ld_u32(o + 4 /*Obj.slot*/) != 0)
-                    {
-                        pp_pak_note_image_free(pp_ld_u32(o + 4 /*Obj.slot*/));
-                        pp_st_u32(o + 40 /*Obj.h40*/, 0);
-                    }
-            }
+        rom_osRecvMesg(0x80152770u, 0, 1);
+        heap_free_here(old, 0);
+        rom_osSendMesg(0x80152770u, 0, 0);
+        o->image = 0;
+        nat_poke_u32(nat_peek_u32(o->bound) + 76, 0);       /* the field +76 of the image block the handle o->bound names */
+        if (o->prev != NULL) {
+            note_image_free(o->prev);
+            o->bound = 0;
+        }
     }
 }
 
 PPRet pp_thunk_ghost_entry_images_release(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ghost_entry_images_release(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_ghost_entry_images_release((PakNoteHandle *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_ghost_entry_images_release = { "ghost_entry_images_release", 0x800CBE8Cu, "i", 'v', 32, pp_thunk_ghost_entry_images_release, 'g' };
