@@ -818,6 +818,8 @@ file (every address of the chain): the harness links the callee's file, skips it
 types, the others are made at their addresses by `nat_obj_at`, `game/physics/movcoll_native.h`); `finished[6]` (was 1, the code indexes six cars), `fixed_camera_pos.z`,
 `arr_8012E670[4]`. Two blocks the generator had (`unk_80110682`, `unk_8012E640`) became part of these (no code refers to the old names).
 
+**Gates after the model change** (head = the merge base's `game/` with this branch's `game/native`, as the coexistence rule says): `ser_test` 4 random images, 0 bad bytes, one home per byte; `gram.py --native-head`: 22 of 22 sessions identical in every field, 140,876 fields, 993 s wall.
+
 **Decisions.** The object handle of a scene node (`models[i].obj`) stays an address word: its owner differs (the transform pool, an effect object, a car part) and so does the native layout
 around the 3x3 matrix + position it points at, so it cannot be one `Xform *`. The converted functions reach a component through the address map (`scene_native.h`
 `scene_node_obj_f32`), the same way `scene_node_world_pos` does. Road and route data (`g_verts`, `routes[].points`) are loader-owned arrays: `movcoll_translate` and `cam_path_follow` gather them
