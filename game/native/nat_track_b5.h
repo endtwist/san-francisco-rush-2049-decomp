@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk_b6.h"
+#include "native/nat_args.h"
 
 /* a node of the collision grid (20 bytes in the resource): next sibling index (-1 ends the chain), quadrant mask, rectangle
  * (upper bounds exclusive) and the four child indices */
@@ -53,6 +54,87 @@ static inline QNode *nt_get_grid(u32 base, s32 n)
             g[k].child[j] = nt_get_u16(p + 12 + 2u * (u32)j);
     }
     return g;
+}
+
+/* one road segment (132 bytes in the resource, 33 words): origin, 3x3 basis, right vector, left and right forward vectors, the half
+ * width and the length / skew / width / height coefficients */
+typedef struct RoadSegV {
+    f32 pos[3];                /* +0 */
+    f32 uvs[9];                /* +12 */
+    f32 right[3];              /* +48 */
+    f32 fwdL[3];               /* +60 */
+    f32 fwdR[3];               /* +72 */
+    f32 half_width;            /* +84 */
+    f32 len0;                  /* +88 */
+    f32 skew0, skew1;          /* +92, +96 */
+    f32 w_l0, w_l1;            /* +100, +104 */
+    f32 w_r0, w_r1;            /* +108, +112 */
+    f32 h_l, h_r;              /* +116, +120 */
+    f32 pad[2];                /* +124, +128 */
+} RoadSegV;
+
+/* gather `n` segments starting at N64 address `base` */
+static inline RoadSegV *nt_get_segs(u32 base, s32 n)
+{
+    RoadSegV *g = (RoadSegV *)calloc((size_t)(n > 0 ? n : 1), sizeof *g);
+    s32 k, j;
+
+    for (k = 0; k < n; k++) {
+        u32 p = base + 132u * (u32)k;
+        f32 *w = (f32 *)&g[k];
+        for (j = 0; j < 33; j++)
+            w[j] = nt_get_f32(p + 4u * (u32)j);
+    }
+    return g;
+}
+
+/* The emulated frame of a converted function that still calls a registered callee with its own locals as arguments (the callee takes N64
+ * addresses): the words the callee wrote are replayed at the addresses of the original's frame, size bytes below the stack pointer the call
+ * started with, and read back from there into the native local. Registry thunks only; vanishes with the callee's native signature. */
+static inline u32 nt_frame_base(u32 size)
+{
+    return (pp_sp - size) & ~7u;
+}
+
+/* a vertex of the collision vertex table (8 bytes): three s16 with the fractional bits of the three coordinates packed in the w word
+ * (x bits 10..14, y bits 5..9, z bits 0..4) */
+typedef struct VertV {
+    s16 x, y, z;
+    u16 w;
+} VertV;
+
+static inline VertV *nt_get_verts(u32 base, s32 n)
+{
+    VertV *g = (VertV *)calloc((size_t)(n > 0 ? n : 1), sizeof *g);
+    s32 k;
+
+    for (k = 0; k < n; k++) {
+        u32 p = base + 8u * (u32)k;
+        g[k].x = nt_get_s16(p);
+        g[k].y = nt_get_s16(p + 2);
+        g[k].z = nt_get_s16(p + 4);
+        g[k].w = nt_get_u16(p + 6);
+    }
+    return g;
+}
+
+/* the position of a vertex: 27 bit fixed point, 5 fractional bits */
+static inline void vert_pos(const VertV *v, f32 out[3])
+{
+    out[0] = (f32)((v->x << 5) + ((v->w & 31744) >> 10)) * 0.03125f;
+    out[1] = (f32)((v->y << 5) + ((v->w & 992) >> 5)) * 0.03125f;
+    out[2] = (f32)((v->z << 5) + (v->w & 31)) * 0.03125f;
+}
+
+/* a u16 of the emulated frame or of the state, and a window of floats that the callee replay may have changed */
+static inline u16 nt_ld_u16(u32 n64)
+{
+    return (u16)(nat_ld_u32(n64 & ~3u) >> (16 - 8 * (n64 & 2u)));
+}
+
+static inline void nt_reload_f32(f32 *p, s32 n)
+{
+    nat_ld_f32v(nat_map_n64(p), p, n);
 }
 
 #endif
