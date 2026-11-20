@@ -11,8 +11,8 @@
  *
  * ROM: 0x800BDAA8 (744 bytes)
  *
- * Native: the rows and sequences are TexAnimRow / TexSequence records of the track data (the lists end at a row with no name / a sequence with
- * no frames; the elements after the first are made at their addresses), the items TexItem records. The resource lookups are registry calls
+ * Native: the table words are the addresses of the track data's TexAnimRow / TexSequence lists (the lists end at a row with no name / a sequence with
+ * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups are registry calls
  * (MBOX_FindTexture_Err, res_palette_find) that write the id into the original's 8-byte frame at +0; the resource entries they return are
  * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get is a registry call.
  */
@@ -30,14 +30,14 @@ void pp_tex_anim_init(void);
 #define SEQ_SIZE 20u
 #define ITEM_SIZE 12u
 
-static TexAnimRow *row_at(const TexAnimRow *first, s32 k)
+static TexAnimRow *row_at(u32 first, s32 k)
 {
-    return (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, nat_map_n64(first) + (u32)k * ROW_SIZE);
+    return (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, first + (u32)k * ROW_SIZE);
 }
 
-static TexSequence *seq_at(const TexSequence *first, s32 k)
+static TexSequence *seq_at(u32 first, s32 k)
 {
-    return (TexSequence *)nat_obj_at(NAT_SID_TexSequence, nat_map_n64(first) + (u32)k * SEQ_SIZE);
+    return (TexSequence *)nat_obj_at(NAT_SID_TexSequence, first + (u32)k * SEQ_SIZE);
 }
 
 static TexItem *item_at(const TexSequence *seq, s32 i)
@@ -54,8 +54,8 @@ static u32 find_texture(u32 name)
 /* tex_anim_init @ 0x800BDAA8 */
 void pp_tex_anim_init(void)
 {
-    const TexAnimRow *first_row;
-    const TexSequence *first_seq;
+    u32 first_row;
+    u32 first_seq;
     u32 resource;
     s32 i, k;
 

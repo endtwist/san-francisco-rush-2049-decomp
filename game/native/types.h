@@ -7709,14 +7709,14 @@ struct arr_80118E34_t {
     u8 color_0[4];  /* N64 +0x0 */
 };
 
-/* tex_flipbook_table_t: 8 bytes native, 4 bytes N64 */
+/* tex_flipbook_table_t: 4 bytes native, 4 bytes N64 */
 struct tex_flipbook_table_t {
-    TexSequence *sequence;  /* N64 +0x0 */
+    u32 sequence;  /* N64 +0x0 */
 };
 
-/* tex_anim_table_t: 8 bytes native, 4 bytes N64 */
+/* tex_anim_table_t: 4 bytes native, 4 bytes N64 */
 struct tex_anim_table_t {
-    TexAnimRow *row;  /* N64 +0x0 */
+    u32 row;  /* N64 +0x0 */
 };
 
 /* arr_8011A994_t: 24 bytes native, 64 bytes N64 */
@@ -9086,7 +9086,7 @@ struct PlayerRec {
     default_car_t *handle_48;  /* N64 +0x48 */
 };
 
-/* Car: 1928 bytes native, 2056 bytes N64 */
+/* Car: 1920 bytes native, 2056 bytes N64 */
 struct Car {
     union { CarSpec *tires; struct { u8 raw_3; u8 raw_2; u8 raw_1; s8 unk_0_vj_unk_0; }; };  /* N64 +0x0 */
     CarTuning *params;  /* N64 +0x4 */
@@ -9461,7 +9461,7 @@ struct Car {
     s8 thumpflag_642_;  /* N64 +0x642 */
     s8 last_collision_kind;  /* N64 +0x643 */
     s16 collision_mask;  /* N64 +0x644 */
-    CollPoly *unk_648;  /* N64 +0x648 */
+    u32 unk_648;  /* N64 +0x648 */
     f32 unk_64c;  /* N64 +0x64C */
     f32 forceavg;  /* N64 +0x650 */
     f32 colrad;  /* N64 +0x654 */

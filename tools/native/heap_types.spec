@@ -2297,9 +2297,9 @@ array unk_8015418C 0x8015418C s8 4 fixed
 # ---- round 4, U5-pointers-render-physics-track: the camera list at 0x8013C300 (anim_object_start appends the scene-camera objects, camera_scene_dir_get
 # walks it) holds words that name path-animated level objects: pool records of level_objects, which a function makes as AnimObj at the word's address
 # (nat_obj_at, as anim_path_reset does); a typed pointer member of a global root would resolve to the LevelObject element instead, so the word stays a u32
-# the surface record under a car (Car.unk_648, surface_push_apply): the collision polygon the car stands on; its flags word (+2) holds the push
+# the surface record under a car (Car.unk_648, surface_push_apply): the collision polygon the car stands on (a CollPoly of the road table, made with
+# nat_obj_at: a typed pointer member of the root Car would be a token, the polygons are loader memory); its flags word (+2) holds the push
 # magnitude in bits 11 to 15 and the direction (three s16 scaled by 1/16384) is the first three body words (+4)
-ptrfield Car 0x648 CollPoly
 # the second colour-table word the scene-camera start copies into the object's scene node (anim_object_start, fe10_attract colour(): 0x80142A7A,
 # a halfword of the frame the game keeps there; no state-map block holds it)
 global unk_80142A7A 0x80142A7A u16
@@ -2323,6 +2323,6 @@ struct TexSequence 20
   time         8 f32
   default_time 12 f32
   items       16 ptr TexItem
-ptrfield tex_anim_table_t 0 TexAnimRow
-ptrfield tex_flipbook_table_t 0 TexSequence
+# (the table words tex_anim_table[].row / tex_flipbook_table[].sequence stay u32: a typed pointer member of a root is a token for data outside the model;
+# the rows and sequences are made with nat_obj_at)
 array unk_8011B5AC 0x8011B5AC u16 8

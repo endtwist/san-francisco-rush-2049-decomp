@@ -12,7 +12,7 @@
  *
  * ROM: 0x800E1F80 (1060 bytes)
  *
- * Native: m is the Car, its push record the CollPoly it stands on (Car.unk_648: flags +2, direction = the first three body words), the
+ * Native: m is the Car, its push record the CollPoly it stands on (the address word Car.unk_648, made with nat_obj_at: flags +2, direction = the first three body words), the
  * wheel loads Car.wheel_gap[], the wheel surfaces the polygon numbers wheelPoly_5A0[] (CollPoly records of the road table). The vectors
  * the original keeps in its frame are locals; the three vector callees are called directly.
  *
@@ -40,7 +40,7 @@ void surface_push_apply(Car *m)
 {
     f32 a[3];      /* the frame's +0 vector */
     f32 b[3];      /* +12 */
-    const CollPoly *p = m->unk_648;
+    const CollPoly *p = (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, m->unk_648);
     s32 i;
     s32 count = 0;
     s32 mag;
