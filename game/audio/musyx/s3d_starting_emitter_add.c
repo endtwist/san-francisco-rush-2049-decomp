@@ -10,75 +10,70 @@
  * ROM: 0x8001DA74 (404 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "rom_calls.h"
 
-s32 pp_s3d_starting_emitter_add(u32 object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
+s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
 
-s32 pp_s3d_starting_emitter_add(u32 object, f32 distance, f32 first, f32 second, f32 third, f32 fourth)
+/* s3d_starting_emitter_add @ 0x8001DA74: queues `object` in its group's start list (the node goes after the entries whose distance value
+ * is not smaller); 0 when the group table or the node pool is full. */
+s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth)
 {
-    {
-        s32 i;
-        u32 group;
-        u32 current;
-        u32 head;
-        u32 next;
-        u32 node;
-        for (i = 0; i < LD(s3d.group_count); i++)
-            {
-                if (LD(arr_8004FDA0, i, identifier) == pp_ld_u32(object + 56 /*EmitObject.group38*/))
-                    break;
-            }
-        if (i == LD(s3d.group_count))
-            {
-                if (LD(s3d.group_count) == 32)
-                    return 0;
-                group = 0x8004FDA0u + (u32)i * 12u;
-                pp_st_u32(group + 4 /*EmitGroup.large*/, 0);
-                pp_st_u32(group + 8 /*EmitGroup.small*/, 0);
-                pp_st_u32(group + 0 /*EmitGroup.identifier*/, pp_ld_u32(object + 56 /*EmitObject.group38*/));
-                ({ u32 _t1 = 0x8004FF20u; u8 _o = pp_ld_u8(_t1); u8 _n = (u8)(_o + 1); pp_st_u8(_t1, _n); _n; });
-            }
-        if (LD(s3d.start_queue_count) == 32)
-            return 0;
-        group = 0x8004FDA0u + (u32)i * 12u;
-        head = pp_ld_u32(group + 4 /*EmitGroup.large*/);
-        current = head;
-        if (head != 0)
-            {
-                next = pp_ld_u32(current + 0 /*LargeNode.next*/);
-                while (next != 0)
-                    {
-                        if (pp_ld_f32(current + 4 /*LargeNode.distance*/) < distance)
-                            break;
-                        current = next;
-                        next = pp_ld_u32(current + 0 /*LargeNode.next*/);
-                    }
-                node = 0x8004FF28u + LD(s3d.start_queue_count) * 28u;
-                pp_st_u32(node + 0 /*LargeNode.next*/, next);
-                pp_st_u32(current + 0 /*LargeNode.next*/, node);
-            }
-        else
-            {
-                node = 0x8004FF28u + LD(s3d.start_queue_count) * 28u;
-                pp_st_u32(node + 0 /*LargeNode.next*/, head);
-                pp_st_u32(group + 4 /*EmitGroup.large*/, node);
-            }
-        node = 0x8004FF28u + LD(s3d.start_queue_count) * 28u;
-        pp_st_f32(node + 4 /*LargeNode.distance*/, distance);
-        pp_st_f32(node + 8 /*LargeNode.first*/, first);
-        pp_st_f32(node + 12 /*LargeNode.second*/, second);
-        pp_st_f32(node + 16 /*LargeNode.third*/, third);
-        pp_st_f32(node + 20 /*LargeNode.fourth*/, fourth);
-        pp_st_u32(node + 24 /*LargeNode.object*/, object);
-        ({ u32 _t2 = 0x800502A8u; u8 _o = pp_ld_u8(_t2); u8 _n = (u8)(_o + 1); pp_st_u8(_t2, _n); _n; });
-        return 1;
+    s32 i;
+    arr_8004FDA0_t *group;
+    arr_8004FF28_t *current;
+    arr_8004FF28_t *head;
+    arr_8004FF28_t *next;
+    arr_8004FF28_t *node;
+    for (i = 0; i < s3d.group_count; i++) {
+        if (NAT_AT(arr_8004FDA0, i).identifier == object->group)
+            break;
     }
+    if (i == s3d.group_count) {
+        if (s3d.group_count == 32)
+            return 0;
+        group = &NAT_AT(arr_8004FDA0, i);
+        group->large = NULL;
+        group->active = NULL;
+        group->identifier = object->group;
+        s3d.group_count++;
+    }
+    if (s3d.start_queue_count == 32)
+        return 0;
+    group = &NAT_AT(arr_8004FDA0, i);
+    head = group->large;
+    current = head;
+    node = &NAT_AT(arr_8004FF28, s3d.start_queue_count);
+    if (head != NULL) {
+        next = current->next;
+        while (next != NULL) {
+            if (current->distance < distance)
+                break;
+            current = next;
+            next = current->next;
+        }
+        node->next = next;
+        current->next = node;
+    } else {
+        node->next = head;
+        group->large = node;
+    }
+    node->distance = distance;
+    node->first = first;
+    node->second = second;
+    node->third = third;
+    node->fourth = fourth;
+    node->object = object;
+    s3d.start_queue_count++;
+    return 1;
 }
 
 PPRet pp_thunk_s3d_starting_emitter_add(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_s3d_starting_emitter_add(a[0].v.i, a[1].v.f, a[2].v.f, a[3].v.f, a[4].v.f, a[5].v.f);
+    r.i = (u32)pp_s3d_starting_emitter_add((Emitter *)nat_obj_at(NAT_SID_Emitter, a[0].v.i), a[1].v.f, a[2].v.f, a[3].v.f, a[4].v.f, a[5].v.f);
     return r;
 }
 const PPPortInfo pp_info_s3d_starting_emitter_add = { "s3d_starting_emitter_add", 0x8001DA74u, "ifffff", 'i', 32, pp_thunk_s3d_starting_emitter_add, 'g' };

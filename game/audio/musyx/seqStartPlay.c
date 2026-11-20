@@ -17,148 +17,133 @@
  * ROM: 0x800178B0 (1160 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "musyx_native.h"
+#include "native/nat_seq.h"
 #include "rom_calls.h"
-#include "records.h"
 
-u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options);
+u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
 
-u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options)
+/* seqStartPlay @ 0x800178B0. bank_a / bank_b are the 8-byte bank records of the sound group (identifier bytes at +0, program channel at +4,
+ * key at +5), program the 132-byte program record (the 16 channel setups from +4), data the song (big-endian: track offsets at +0, master
+ * offset at +12, tempo at +16); the context keeps pointers into them. */
+u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options)
 {
-    {
-        u32 context;
-        u32 bank;
-        u32 map;
-        u32 offsets;
-        u32 offset;
-        s32 slot;
-        s32 i;
-        s32 pass;
-        u8 index;
-        context = 0x80043EB8u;
-        for (slot = 0; slot < 8; slot++, ({ u32 _o = context; context += 4088u; _o; }))
-            {
-                if (pp_ld_u8(context + 4033 /*SequenceContext.available*/))
-                    break;
-            }
-        if (slot != 8)
-            {
-                pp_st_u8(context + 4084 /*SequenceContext.pending*/, 0);
-                pp_st_u32(context + 4 /*SequenceContext.bank_a*/, bank_a);
-                pp_st_u32(context + 136 /*SequenceContext.bank_b*/, bank_b);
-                pp_st_u32(context + 268 /*SequenceContext.data*/, data);
-                seq_program_map_build(context + 8 /*SequenceContext.map_a*/, bank_a);
-                seq_program_map_build(context + 140 /*SequenceContext.map_b*/, pp_ld_u32(context + 136 /*SequenceContext.bank_b*/));
-                pp_st_u8(context + 4036 /*SequenceContext.group*/, (u8)(slot + 23));
-                for (i = 0; i < 64; i++)
-                    pp_st_u8(context + 1320 /*SequenceContext.groups*/ + (u32)i * 1u, pp_ld_u8(context + 4036 /*SequenceContext.group*/));
-                if (!options)
-                    {
-                        pp_st_u32(context + 272 /*SequenceContext.enabled*/ + 0 * 4u, pp_st_u32(context + 272 /*SequenceContext.enabled*/ + 1 * 4u, 4294967295u));
-                        pp_st_u16(context + 4034 /*SequenceContext.speed*/, 256);
-                    }
-                else
-                    {
-                        if (pp_ld_u32(options + 0 /*SequenceOptions.flags*/) & 1)
-                            {
-                                pp_st_u32(context + 272 /*SequenceContext.enabled*/ + 0 * 4u, pp_ld_u32(options + 4 /*SequenceOptions.enabled*/ + 0 * 4u));
-                                pp_st_u32(context + 272 /*SequenceContext.enabled*/ + 1 * 4u, pp_ld_u32(options + 4 /*SequenceOptions.enabled*/ + 1 * 4u));
-                            }
-                        else
-                            pp_st_u32(context + 272 /*SequenceContext.enabled*/ + 0 * 4u, pp_st_u32(context + 272 /*SequenceContext.enabled*/ + 1 * 4u, 4294967295u));
-                        if (pp_ld_u32(options + 0 /*SequenceOptions.flags*/) & 2)
-                            pp_st_u16(context + 4034 /*SequenceContext.speed*/, pp_ld_u16(options + 12 /*SequenceOptions.speed*/));
-                        else
-                            pp_st_u16(context + 4034 /*SequenceContext.speed*/, 256);
-                        if (pp_ld_u32(options + 0 /*SequenceOptions.flags*/) & 8)
-                            {
-                                for (i = 0; i < pp_ld_u8(options + 18 /*SequenceOptions.map_count*/); i++)
-                                    {
-                                        pp_st_u8(context + 1320 /*SequenceContext.groups*/ + pp_ld_u8(pp_ld_u32(options + 20 /*SequenceOptions.map*/) + (u32)i * 2u + 0 /*GroupMap.track*/) * 1u, pp_ld_u8(pp_ld_u32(options + 20 /*SequenceOptions.map*/) + (u32)i * 2u + 1 /*GroupMap.group*/));
-                                        synthSetMusicVolumeType(pp_ld_u8(pp_ld_u32(options + 20 /*SequenceOptions.map*/) + (u32)i * 2u + 1 /*GroupMap.group*/), 0);
-                                    }
-                            }
-                        if (pp_ld_u32(options + 0 /*SequenceOptions.flags*/) & 4)
-                            {
-                                synthVolume(pp_ld_u8(options + 16 /*SequenceOptions.volume*/), pp_ld_u16(options + 14 /*SequenceOptions.fade_time*/), pp_ld_u8(context + 4036 /*SequenceContext.group*/), 0, 0);
-                                for (i = 0; i < pp_ld_u8(options + 24 /*SequenceOptions.fade_count*/); i++)
-                                    {
-                                        synthVolume(pp_ld_u8(options + 16 /*SequenceOptions.volume*/), pp_ld_u16(options + 14 /*SequenceOptions.fade_time*/), pp_ld_u8(pp_ld_u32(options + 28 /*SequenceOptions.fade_groups*/) + (u32)i * 1u), 0, 0);
-                                    }
-                            }
-                    }
-                pp_st_u32(context + 292 /*SequenceContext.tempo*/, pp_ld_u32(data + 16 /*SequenceData.tempo*/));
-                synthSetBpm(pp_ld_u32(data + 16 /*SequenceData.tempo*/), (u8)slot);
-                if (pp_ld_u32(data + 12 /*SequenceData.master_offset*/))
-                    {
-                        pp_st_u32(context + 3944 /*SequenceContext.master*/ + 0 /*SequenceStream.current*/, pp_st_u32(context + 3944 /*SequenceContext.master*/ + 4 /*SequenceStream.start*/, data + pp_ld_u32(data + 12 /*SequenceData.master_offset*/) * 1u));
-                        pp_st_u32(context + 3944 /*SequenceContext.master*/ + 8 /*SequenceStream.time*/, pp_st_u32(context + 3944 /*SequenceContext.master*/ + 12 /*SequenceStream.offset*/, 0));
-                    }
-                else
-                    pp_st_u32(context + 3944 /*SequenceContext.master*/ + 0 /*SequenceStream.current*/, 0);
-                pp_st_u8(context + 4037 /*SequenceContext.state*/, 0);
-                offsets = data + pp_ld_u32(data + 0 /*SequenceData.track_offsets*/) * 1u;
-                for (i = 0; i < 64; i++)
-                    {
-                        pp_st_u8(0x8004F2B8u + (u32)i * 1u, 127);
-                        pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 8 /*SequenceStream.time*/, pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 12 /*SequenceStream.offset*/, 0));
-                        pp_st_u32(context + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/, pp_st_u32(context + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 16 /*SequenceTrack.pitch*/, pp_st_u32(context + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 20 /*SequenceTrack.modulation*/, 0)));
-                        offset = LDA(heap_80097798_45696, offsets, track_offsets, i);
-                        if (offset)
-                            pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 0 /*SequenceStream.current*/, pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 4 /*SequenceStream.start*/, data + offset * 1u));
-                        else
-                            pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 0 /*SequenceStream.current*/, pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 4 /*SequenceStream.start*/, 0));
-                    }
-                pp_st_u32(context + 3960 /*SequenceContext.note_head*/, pp_st_u32(context + 3964 /*SequenceContext.note_tail*/, 0));
-                for (i = 0; i < 16; i++)
-                    inpResetMidiCtrl((u8)i, (u8)slot);
-                for (i = 0; i < 16; i++)
-                    pp_st_u32(context + 3968 /*SequenceContext.programs*/ + (u32)i * 4u, 4294967295u);
-                bank = pp_ld_u32(context + 4 /*SequenceContext.bank_a*/);
-                map = context + 8 /*SequenceContext.map_a*/;
-                for (pass = 0; pass < 2; pass++)
-                    {
-                        for (i = 0; i < 128; i++)
-                            {
-                                index = pp_ld_u8(map + (u32)i * 1u);
-                                if (index != 255 && pp_ld_u8(bank + index * 8u + 4 /*BankRecord.channel*/) != 255)
-                                    {
-                                        pp_st_u32(context + 3968 /*SequenceContext.programs*/ + pp_ld_u8(bank + index * 8u + 4 /*BankRecord.channel*/) * 4u, ((((u32)pp_ld_u8(bank + index * 8u + 0 /*BankRecord.identifier*/ + 0 * 1u) << 8) | pp_ld_u8(bank + index * 8u + 0 /*BankRecord.identifier*/ + 1 * 1u)) << 16) | pp_ld_u8(bank + index * 8u + 0 /*BankRecord.identifier*/ + 3 * 1u) | (u32)(pp_ld_u8(bank + index * 8u + 0 /*BankRecord.identifier*/ + 2 * 1u) << 8));
-                                    }
-                            }
-                        bank = pp_ld_u32(context + 136 /*SequenceContext.bank_b*/);
-                        map = context + 140 /*SequenceContext.map_b*/;
-                    }
-                if (program)
-                    {
-                        for (i = 0; i < 16; i++)
-                            {
-                                seq_program_change(context, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 0 /*ChannelSetup.program*/), (u8)i);
-                                inpSetMidiCtrl(7, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 1 /*ChannelSetup.volume*/));
-                                inpSetMidiCtrl(10, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 2 /*ChannelSetup.pan*/));
-                                inpSetMidiCtrl(91, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 3 /*ChannelSetup.reverb*/));
-                                inpSetMidiCtrl(93, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 4 /*ChannelSetup.chorus*/));
-                            }
-                    }
-                pp_st_u16(context + 4038 /*SequenceContext.counter*/, 0);
-                if (options)
-                    {
-                        if (!(pp_ld_u32(options + 0 /*SequenceOptions.flags*/) & 16))
-                            pp_st_u8(context + 4032 /*SequenceContext.active*/, 1);
-                    }
-                else
-                    pp_st_u8(context + 4032 /*SequenceContext.active*/, 1);
-                offset = seq_public_id_new(slot);
-                pp_st_u8(context + 4033 /*SequenceContext.available*/, 0);
-                return offset;
-            }
-        return 4294967295u;
+    SequenceContext *context;
+    const u8 *bank;
+    const u8 *map;
+    const u8 *offsets;
+    u32 offset;
+    s32 slot;
+    s32 i;
+    s32 pass;
+    u8 index;
+    for (slot = 0; slot < 8; slot++) {
+        if (seq_contexts[slot].inactiveFC1)
+            break;
     }
+    if (slot == 8)
+        return 4294967295u;
+    context = &seq_contexts[slot];
+    context->pending_FF4 = 0;
+    context->bank_a = (void *)bank_a;
+    context->bank_b = (void *)bank_b;
+    context->sequence_data = (void *)data;
+    seq_program_map_build(nat_map_n64(context->map_a), nat_map_n64(bank_a));
+    seq_program_map_build(nat_map_n64(context->map_b), nat_map_n64(context->bank_b));
+    context->channelFC4 = (u8)(slot + 23);
+    for (i = 0; i < 64; i++)
+        context->channels528[i] = context->channelFC4;
+    if (!options) {
+        context->enabled = context->second114 = 4294967295u;
+        context->speed = 256;
+    } else {
+        if (options->flags & 1) {
+            context->enabled = options->enabled[0];
+            context->second114 = options->enabled[1];
+        } else {
+            context->enabled = context->second114 = 4294967295u;
+        }
+        if (options->flags & 2)
+            context->speed = options->speed;
+        else
+            context->speed = 256;
+        if (options->flags & 8) {
+            for (i = 0; i < options->map_count; i++) {
+                NAT_AT(context->channels528, options->map[i * 2 + 0]) = options->map[i * 2 + 1];
+                synthSetMusicVolumeType(options->map[i * 2 + 1], 0);
+            }
+        }
+        if (options->flags & 4) {
+            synthVolume(options->volume, options->fade_time, context->channelFC4, 0, 0);
+            for (i = 0; i < options->fade_count; i++)
+                synthVolume(options->volume, options->fade_time, options->fade_groups[i], 0, 0);
+        }
+    }
+    context->rate124 = mxr_be32(data + 16);
+    synthSetBpm(mxr_be32(data + 16), (u8)slot);
+    if (mxr_be32(data + 12)) {
+        context->timingStartF68 = context->currentF6C = (void *)(data + mxr_be32(data + 12));
+        context->lowF70 = context->highF74 = 0;
+    } else {
+        context->timingStartF68 = NULL;
+    }
+    context->state = 0;
+    offsets = data + mxr_be32(data + 0);
+    for (i = 0; i < 64; i++) {
+        NAT_AT(arr_8004F2B8, i) = 127;
+        context->list_fraction[i] = context->list_time[i] = 0;
+        context->track_events[i] = context->track_pitch_stream[i] = context->track_mod_stream[i] = NULL;
+        offset = mxr_be32(offsets + i * 4u);
+        if (offset)
+            context->list_start[i] = context->list_cursor[i] = (void *)(data + offset);
+        else
+            context->list_start[i] = context->list_cursor[i] = NULL;
+    }
+    context->note_head = context->note_tail = NULL;
+    for (i = 0; i < 16; i++)
+        inpResetMidiCtrl((u8)i, (u8)slot);
+    for (i = 0; i < 16; i++)
+        context->programs[i] = 4294967295u;
+    bank = bank_a;
+    map = context->map_a;
+    for (pass = 0; pass < 2; pass++) {
+        for (i = 0; i < 128; i++) {
+            index = map[i];
+            if (index != 255 && bank[index * 8u + 4] != 255) {
+                NAT_AT(context->programs, bank[index * 8u + 4]) = ((((u32)bank[index * 8u + 0] << 8) | bank[index * 8u + 1]) << 16) | bank[index * 8u + 3] | (u32)(bank[index * 8u + 2] << 8);
+            }
+        }
+        bank = (const u8 *)context->bank_b;
+        map = context->map_b;
+    }
+    if (program) {
+        for (i = 0; i < 16; i++) {
+            seq_program_change(nat_map_n64(context), program[4 + i * 8u + 0], (u8)i);
+            inpSetMidiCtrl(7, (u8)i, (u8)slot, program[4 + i * 8u + 1]);
+            inpSetMidiCtrl(10, (u8)i, (u8)slot, program[4 + i * 8u + 2]);
+            inpSetMidiCtrl(91, (u8)i, (u8)slot, program[4 + i * 8u + 3]);
+            inpSetMidiCtrl(93, (u8)i, (u8)slot, program[4 + i * 8u + 4]);
+        }
+    }
+    context->loop_count = 0;
+    if (options) {
+        if (!(options->flags & 16))
+            context->activeFC0 = 1;
+    } else {
+        context->activeFC0 = 1;
+    }
+    offset = seq_public_id_new(slot);
+    context->inactiveFC1 = 0;
+    return offset;
 }
 
 PPRet pp_thunk_seqStartPlay(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_seqStartPlay(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i);
+    r.i = pp_seqStartPlay(mxr_ptr(a[0].v.i), mxr_ptr(a[1].v.i), mxr_ptr(a[2].v.i), mxr_ptr(a[3].v.i), nat_seq_options_view(a[4].v.i));
     return r;
 }
 const PPPortInfo pp_info_seqStartPlay = { "seqStartPlay", 0x800178B0u, "iiiii", 'i', 32, pp_thunk_seqStartPlay, 'g' };

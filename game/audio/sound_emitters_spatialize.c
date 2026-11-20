@@ -14,87 +14,125 @@
  * 0..1 and the two pans to -1..1 and sent with snd_params_set.
  *
  * ROM: 0x80098AE4 (1236 bytes)
+ *
+ * dc-direct: 0x80098A54=race/race.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef vec3_normalize_safe    /* rom_calls.h: the registry call; race_vec_normalize is called directly */
 
+f32 race_vec_normalize(f32 v[3]);
+void pp_sound_emitters_spatialize(void);
+
+static heap_800C84FC_2816 *entity_obj(u32 n64)
+{
+    return n64 ? (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, n64) : NULL;
+}
+
+static heap_800C84FC_320 *listener_obj(u32 n64)
+{
+    return n64 ? (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, n64) : NULL;
+}
+
+static heap_800992AC_5440 *node_obj(u32 n64)
+{
+    return n64 ? (heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, n64) : NULL;
+}
+
+/* sound_emitters_spatialize @ 0x80098AE4. The emitter list is voice_entity_active_list (records heap_800C84FC_2816: position x_c / y_10 / z, range
+ * `volume`, near and far gain x_1c / y_20, the sound handle `tag`), the listener list snd_listener_list (heap_800C84FC_320: position a_*, the two
+ * basis vectors c_* and d_*); per listener the original kept three float arrays in its frame (gain at +0xC0, side pan at +0xE8, front pan at
+ * +0xD4), here three local arrays. */
 void pp_sound_emitters_spatialize(void)
 {
-    PP_FRAME(fp, 0x178);
-    const u32 S5 = 0x80146188u;
     const f32 zero = 0.0f, one = 1.0f;
-    u32 s4;
+    heap_800C84FC_2816 *emitter;
     rom_osRecvMesg(0x80142728u, 0, 1);
-    s4 = LD(voice_entity_active_list.head);
-    while (s4) {
-        u32 next = LDR(heap_800C84FC_2816, s4, next);
-        u32 v0 = snd_handle_lookup(LDR(heap_800C84FC_2816, s4, tag));
-        u32 s0 = v0;
-        if (pp_ld_u32(v0 + 0x10) == 2 && LDR(heap_800992AC_5440, v0, msg_count) == 0 && LDR(heap_800992AC_5440, v0, looped) == 0 &&
-            voice_is_active(pp_ld_u32(v0 + 0x3C)) == 0) {
-            snd_node_free(s0);     /* s0 = v0 */
-            s4 = next;
+    emitter = entity_obj(voice_entity_active_list.head);
+    while (emitter != NULL) {
+        heap_800C84FC_2816 *next = emitter->next;
+        u32 node_addr = (u32)snd_handle_lookup(emitter->tag);
+        heap_800992AC_5440 *node = node_obj(node_addr);
+        if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && voice_is_active(node->voice_link) == 0) {
+            snd_node_free(node_addr);
+            emitter = next;
             continue;
         }
-        if (pp_ld_s8(s0 + 0x18) != 0) { s4 = next; continue; }
+        if (node->unk_18_s8 != 0) {
+            emitter = next;
+            continue;
+        }
         {
             f32 f20 = zero, f22 = zero, f24 = zero, gain, pan1, pan2;
-            f32 f28 = LDR(heap_800C84FC_2816, s4, f36);
-            u32 a1 = fp + 0xE8, a2 = fp + 0xC0, a3 = fp + 0xD4;    /* s2 / s1 / s3 arrays */
-            u32 p2 = a1, p1 = a2, p3 = a3, d = fp + 0x130;
-            s32 i, n;
-            s0 = LD(snd_listener_list.head);
-            while (s0) {
+            f32 f28 = emitter->f36;
+            f32 gains[8], side[8], front[8];
+            f32 d[3];
+            s32 i, n, k = 0;
+            heap_800C84FC_320 *l;
+            memset(gains, 0, sizeof gains);
+            memset(side, 0, sizeof side);
+            memset(front, 0, sizeof front);
+            for (l = listener_obj(snd_listener_list.head); l != NULL; l = l->next, k++) {
                 f32 dist, m0x, m0y, m0z, m1x, m1y, m1z, cx, cy, cz, dx, dy, dz, P, R, f14, f2, f0;
-                pp_st_f32(d + 0, LDR(heap_800C84FC_2816, s4, x_c) - pp_ld_f32(s0 + 0xC));
-                pp_st_f32(d + 4, LDR(heap_800C84FC_2816, s4, y_10) - pp_ld_f32(s0 + 0x10));
-                pp_st_f32(d + 8, LDR(heap_800C84FC_2816, s4, z) - pp_ld_f32(s0 + 0x14));
-                dist = vec3_normalize_safe(d);
-                m0x = pp_ld_f32(s0 + 0x24); m0y = pp_ld_f32(s0 + 0x28); m0z = pp_ld_f32(s0 + 0x2C);
-                m1x = pp_ld_f32(s0 + 0x30); m1y = pp_ld_f32(s0 + 0x34); m1z = pp_ld_f32(s0 + 0x38);
+                d[0] = emitter->x_c - l->a_x;
+                d[1] = emitter->y_10 - l->a_y;
+                d[2] = emitter->z - l->a_z;
+                dist = race_vec_normalize(d);
+                m0x = l->c_x; m0y = l->c_y; m0z = l->c_z;
+                m1x = l->d_x; m1y = l->d_y; m1z = l->d_z;
                 cx = m1y * m0z - m0y * m1z;
                 cy = m1z * m0x - m0z * m1x;
                 cz = m1x * m0y - m0x * m1y;
-                dx = pp_ld_f32(d + 0); dy = pp_ld_f32(d + 4); dz = pp_ld_f32(d + 8);
+                dx = d[0]; dy = d[1]; dz = d[2];
                 P = dz * cz + (cx * dx + cy * dy);
-                (void)(dz * m1z + (m1x * dx + m1y * dy));        /* computed into a dead slot */
                 R = dz * m0z + (m0x * dx + m0y * dy);
-                pp_st_f32(p2, P);
-                pp_st_f32(p3, R);
-                f14 = LDR(heap_800C84FC_2816, s4, volume);
+                NAT_AT(side, k) = P;
+                NAT_AT(front, k) = R;
+                f14 = emitter->volume;
                 if (zero < f14) {
                     f32 f4 = dist / f14;
-                    f32 f12 = LDR(heap_800C84FC_2816, s4, x_1c);
-                    pp_st_f32(p1, f12 - (f12 - LDR(heap_800C84FC_2816, s4, y_20)) * f4);
-                    f2 = pp_ld_f32(p1);
-                    if (f2 < zero) { pp_st_f32(p1, zero); f2 = pp_ld_f32(p1); }
+                    f32 f12 = emitter->x_1c;
+                    NAT_AT(gains, k) = f12 - (f12 - emitter->y_20) * f4;
+                    f2 = gains[k];
+                    if (f2 < zero) {
+                        gains[k] = zero;
+                        f2 = gains[k];
+                    }
                 } else {
-                    pp_st_f32(p1, LDR(heap_800C84FC_2816, s4, x_1c));
-                    f2 = pp_ld_f32(p1);
+                    NAT_AT(gains, k) = emitter->x_1c;
+                    f2 = gains[k];
                 }
-                f0 = pp_ld_f32(p2);
-                p2 += 4; p3 += 4; p1 += 4;
+                f0 = side[k];
                 f20 = f20 + f2;
-                pp_st_f32(p2 - 4, f0 - f0 * f2);
-                s0 = pp_ld_u32(s0);
+                side[k] = f0 - f0 * f2;
             }
-            if (f20 < zero) gain = zero;
-            else gain = one < f20 ? one : f20;
-            n = LD(snd_listener_list.count);
+            if (f20 < zero)
+                gain = zero;
+            else
+                gain = one < f20 ? one : f20;
+            n = snd_listener_list.count;
             for (i = 0; i < n; i++) {
                 f32 f0;
-                if (f20 == zero) continue;
-                f0 = pp_ld_f32(a2 + 4 * i) / f20;
-                f22 = f22 + pp_ld_f32(a1 + 4 * i) * f0;
-                f24 = f24 + pp_ld_f32(a3 + 4 * i) * f0;
+                if (f20 == zero)
+                    continue;
+                f0 = NAT_AT(gains, i) / f20;
+                f22 = f22 + side[i] * f0;
+                f24 = f24 + front[i] * f0;
             }
-            if (f22 < -one) pan1 = -one; else pan1 = one < f22 ? one : f22;
-            if (f24 < -one) pan2 = -one; else pan2 = one < f24 ? one : f24;
-            snd_params_set(LDR(heap_800C84FC_2816, s4, tag), gain, pan1, pan2, f28);
+            if (f22 < -one)
+                pan1 = -one;
+            else
+                pan1 = one < f22 ? one : f22;
+            if (f24 < -one)
+                pan2 = -one;
+            else
+                pan2 = one < f24 ? one : f24;
+            snd_params_set(emitter->tag, gain, pan1, pan2, f28);
         }
-        s4 = next;
+        emitter = next;
     }
     rom_osSendMesg(0x80142728u, 0, 0);
 }

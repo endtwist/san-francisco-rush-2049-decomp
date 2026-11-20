@@ -9,28 +9,28 @@
  * ROM: 0x8001B1D0 (204 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
+/* synthFXStart @ 0x8001B1D0. The effect descriptor is a 12-byte entry of the loaded sound data (macro id high half at +2, low and middle
+ * bytes at +4 / +5, default volume and pan at +6 / +7, flags at +8, group at +9), read through the window of the address dataGetFX
+ * returned. */
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
 {
-    {
-        u32 preset;
-        u32 result;
-        result = 4294967295u;
-        preset = dataGetFX(identifier);
-        if (preset != 0)
-            {
-                if (first == 255)
-                    first = pp_ld_u8(preset + 6 /*Preset.default_first*/);
-                if (second == 255)
-                    second = pp_ld_u8(preset + 7 /*Preset.default_second*/);
-                result = synthStartSound(((u32)pp_ld_u16(preset + 2 /*Preset.high*/) << 16) | ((u32)pp_ld_u8(preset + 5 /*Preset.middle*/) << 8) | pp_ld_u8(preset + 4 /*Preset.low*/), (u8)(pp_ld_u8(preset + 8 /*Preset.flags*/) | 128), first, second, 255, 255, 0, 255, LDR(heap_80097798_6880, preset, parameter), 0);
-            }
-        return result;
+    u32 result = 4294967295u;
+    const u8 *preset = mxr_from(dataGetFX(identifier));
+    if (preset != NULL) {
+        if (first == 255)
+            first = preset[6];
+        if (second == 255)
+            second = preset[7];
+        result = synthStartSound(((u32)mxr_be16(preset + 2) << 16) | ((u32)preset[5] << 8) | preset[4], (u8)(preset[8] | 128), first, second, 255, 255, 0, 255, preset[9], 0);
     }
+    return result;
 }
 
 PPRet pp_thunk_synthFXStart(const PPArg *a)

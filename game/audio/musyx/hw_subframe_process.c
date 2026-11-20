@@ -10,25 +10,27 @@
  * ROM: 0x80013D70 (124 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 s32 pp_hw_subframe_process(u16 index, u16 count);
 
+/* hw_subframe_process @ 0x80013D70: hw.subframes_left counts the subframes to the next tick of the sequencer and the synth, hw.subframes_per_frame
+ * reloads it; the subframe is built into AI ring buffer `index` (ai_buffers[index], an address word of the audio output buffer). */
 s32 pp_hw_subframe_process(u16 index, u16 count)
 {
-    {
-        if (pp_ld_u8(0x8002C630u) != 0)
-            {
-                if (({ u32 _t1 = 0x800382A0u; u32 _o = pp_ld_u32(_t1); u32 _n = _o - 1; pp_st_u32(_t1, _n); _n; }) == 0)
-                    {
-                        pp_st_u32(0x800382A0u, pp_ld_u32(0x800382A4u));
-                        seqHandle();
-                        synth_update();
-                    }
-            }
-        hw_subframe_build(pp_ld_u32(0x80038228u + index * 4u), count);
-        return 1;
+    if (snd_engine.initialized != 0) {
+        hw.subframes_left = hw.subframes_left - 1;
+        if (hw.subframes_left == 0) {
+            hw.subframes_left = hw.subframes_per_frame;
+            seqHandle();
+            synth_update();
+        }
     }
+    hw_subframe_build(NAT_AT(ai_buffers, index).ptr, count);
+    return 1;
 }
 
 PPRet pp_thunk_hw_subframe_process(const PPArg *a)

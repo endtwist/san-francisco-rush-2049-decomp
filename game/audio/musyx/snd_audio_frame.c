@@ -19,98 +19,81 @@
  * ROM: 0x80013DEC (780 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_snd_audio_frame(void);
 
+/* snd_audio_frame @ 0x80013DEC. The two hooks are code addresses of the hw block (hw.pre_frame_hook, hw.frame_hook) called through the
+ * registry; hw.last_built_index is the ring index built up to, hw.ai_playing_index / hw.ai_ring_24 the AI position, hw.ai_buffer_count the ring
+ * size, hw.sfd_block_count the subframes one frame holds, hw.frame_callback_drain the buffers still to play. */
 void pp_snd_audio_frame(void)
 {
-    {
-        u16 index;
-        u16 offset;
-        u16 count;
-        u16 target;
-        u32 mask;
-        if (pp_ld_u32(0x80038024u) != 0)
-            {
-                pp_call_v(pp_ld_u32(0x80038024u), "", "indirect", 0);
+    u16 index;
+    u16 offset;
+    u16 count;
+    u16 target;
+    u32 mask;
+    if (hw.pre_frame_hook != 0)
+        pp_call_v(hw.pre_frame_hook, "", "indirect", 0);
+    hwIRQEnterCritical();
+    mask = __osDisableInt();
+    if (hw.ai_playing_index == 0)
+        target = (u16)(hw.ai_buffer_count - 1);
+    else
+        target = (u16)(hw.ai_playing_index - 1);
+    __osRestoreInt(mask);
+    if (snd_engine.initialized != 0)
+        s3dHandle();
+    if (hw.last_built_index != 65535) {
+        hw_dma_wait();
+        hw_dma_list_reset();
+        if (hw.frame_hook != 0)
+            pp_call_v(hw.frame_hook, "", "indirect", 0);
+        hw_codebook_cache_age();
+        hw_frame_begin();
+        if (target != hw.last_built_index) {
+            hw_voice_positions_latch();
+            offset = 0;
+            count = 0;
+            if (hw.last_built_index < target) {
+                for (index = hw.last_built_index; index < target && count < hw.sfd_block_count; ) {
+                    hw_subframe_process(index++, offset);
+                    offset = (u16)(offset + 192);
+                    count++;
+                }
+            } else {
+                for (index = hw.last_built_index; index < hw.ai_buffer_count && count < hw.sfd_block_count; ) {
+                    hw_subframe_process(index++, offset);
+                    offset = (u16)(offset + 192);
+                    count++;
+                }
+                for (index = 0; index < target && count < hw.sfd_block_count; ) {
+                    hw_subframe_process(index++, offset);
+                    offset = (u16)(offset + 192);
+                    count++;
+                }
             }
-        hwIRQEnterCritical();
-        mask = __osDisableInt();
-        if (pp_ld_u8(0x80038288u) == 0)
-            {
-                target = (u16)(pp_ld_u16(0x80038292u) - 1);
-            }
-        else
-            {
-                target = (u16)(pp_ld_u8(0x80038288u) - 1);
-            }
-        __osRestoreInt(mask);
-        if (pp_ld_u8(0x8002C630u) != 0)
-            {
-                s3dHandle();
-            }
-        if (pp_ld_u16(0x80038360u) != 65535)
-            {
-                hw_dma_wait();
-                hw_dma_list_reset();
-                if (pp_ld_u32(0x80038020u) != 0)
-                    {
-                        pp_call_v(pp_ld_u32(0x80038020u), "", "indirect", 0);
-                    }
-                hw_codebook_cache_age();
-                hw_frame_begin();
-                if (target != pp_ld_u16(0x80038360u))
-                    {
-                        hw_voice_positions_latch();
-                        offset = 0;
-                        count = 0;
-                        if (pp_ld_u16(0x80038360u) < target)
-                            {
-                                for (index = pp_ld_u16(0x80038360u); index < target && count < pp_ld_u16(0x800382CEu); )
-                                    {
-                                        hw_subframe_process(index++, offset);
-                                        offset = (u16)(offset + 192);
-                                        count++;
-                                    }
-                            }
-                        else
-                            {
-                                for (index = pp_ld_u16(0x80038360u); index < pp_ld_u16(0x80038292u) && count < pp_ld_u16(0x800382CEu); )
-                                    {
-                                        hw_subframe_process(index++, offset);
-                                        offset = (u16)(offset + 192);
-                                        count++;
-                                    }
-                                for (index = 0; index < target && count < pp_ld_u16(0x800382CEu); )
-                                    {
-                                        hw_subframe_process(index++, offset);
-                                        offset = (u16)(offset + 192);
-                                        count++;
-                                    }
-                            }
-                        hw_dma_list_start();
-                        pp_st_s16(0x80038362u, (s16)(pp_ld_s16(0x80038362u) - count));
-                        pp_st_u16(0x80038360u, index);
-                    }
-                stream_buffers_flush();
-                index = (u16)(pp_ld_u8(0x8003829Eu) ^ 1);
-                pp_st_u32(0x800382D4u, 0x800382E0u + index * 2u);
-                pp_st_u32(0x800382D0u, pp_ld_u32(0x800382D8u + index * 4u));
-                hw_task_wait();
-                hw_task_submit_frame();
-                pp_st_u8(0x8003829Eu, (u8)(pp_ld_u8(0x8003829Eu) ^ 1));
-                if (pp_ld_u8(0x8002C630u) != 0)
-                    {
-                        streamHandle();
-                    }
-            }
-        else
-            {
-                pp_st_u16(0x80038360u, target);
-            }
-        hwIRQLeaveCritical();
+            hw_dma_list_start();
+            hw.frame_callback_drain = (s16)(hw.frame_callback_drain - count);
+            hw.last_built_index = index;
+        }
+        stream_buffers_flush();
+        index = (u16)(hw.sfd_buffer_index ^ 1);
+        hw.sfd_used_ptr = MX_ADDR(index == 0 ? &hw.sfd_used0 : &hw.sfd_used1);
+        hw.sfd_current = (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, index == 0 ? hw.sfd_buffer0 : hw.sfd_buffer1);
+        hw_task_wait();
+        hw_task_submit_frame();
+        hw.sfd_buffer_index = (u8)(hw.sfd_buffer_index ^ 1);
+        if (snd_engine.initialized != 0)
+            streamHandle();
+    } else {
+        hw.last_built_index = target;
     }
+    hwIRQLeaveCritical();
 }
 
 PPRet pp_thunk_snd_audio_frame(const PPArg *a)

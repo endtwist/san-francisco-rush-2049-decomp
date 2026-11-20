@@ -233,25 +233,31 @@
   "src_sha": "483322aaa83abd83d56798a048bc6f168823aac62a5c117e011e51fd85fe1afb"
  },
  "car_sound_update": {
-  "code_lines": 96,
+  "cases": 4011,
+  "code_lines": 74,
   "equivalent": 0,
-  "executed_lines": 83,
-  "killed": 8,
+  "executed_lines": 66,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 115: killed",
-   "' + ' -> ' - ' line 58: killed",
-   "' + ' -> ' - ' line 74: killed",
-   "' + ' -> ' - ' line 81: killed",
-   "' + ' -> ' - ' line 129: killed",
-   "' + ' -> ' - ' line 136: killed",
-   "' + ' -> ' - ' line 120: killed",
-   "' + ' -> ' - ' line 135: killed"
+   "' < ' -> ' <= ' line 97: SURVIVED",
+   "' == ' -> ' != ' line 94: killed",
+   "' < ' -> ' <= ' line 99: SURVIVED",
+   "' == ' -> ' != ' line 112: killed",
+   "' <= ' -> ' < ' line 110: killed",
+   "' != ' -> ' == ' line 123: killed",
+   "' - ' -> ' + ' line 130: killed",
+   "' == ' -> ' != ' line 138: killed",
+   "' == ' -> ' != ' line 90: killed",
+   "' < ' -> ' <= ' line 127: killed",
+   "' == ' -> ' != ' line 103: killed",
+   "' * ' -> ' + ' line 95: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 119,
-  "sites_total": 135,
+  "mutants": 12,
+  "sites_executed": 25,
+  "sites_total": 26,
   "src": "game/audio/car_sound_update.c",
-  "src_sha": "c4755fef6c0f4bd9542baeac85064dcad115b34abb6df2be3917cebf65ddbd02"
+  "src_sha": "7dce2d1c2d8dc8cc470ecac98cf2dfde6edb6ddb3abf9e2ad6463bf555aa708c",
+  "via": "native-diffcheck"
  },
  "circuit_code_apply": {
   "code_lines": 82,

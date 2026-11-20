@@ -331,7 +331,7 @@ struct SequenceContext 4088
   secondFE8                4072  u32
   valueFEC                 4076  u16
   flags        4078     u8
-  pendingFF0   4080     u32
+  pendingFF0   4080     ptr
   pending_FF4              4084  u8
   request_pad_4079         4079  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
@@ -954,9 +954,12 @@ root car_particles_5 0x80154E34 CarParticle 4 84
 #   share one buffer per car kind when the heap is short. Typed so the slot's word is a pointer; the buffer's own words are the car
 #   model's (no member: no port of this lane reads them).
 struct CarModelBuf 512
-  unk_0 0 u32
+#   (round 3, car_paint_palette_build) the buffer is the car's 256-colour palette: the 160 colours in front of the light texture indices, those, and
+#   the 88 colours behind them, so that all 512 bytes are state (the palette routine copies a whole palette in and out)
+  palette_lo 0 u16[160]
 #   the eight u16 light texture indices at +320 (car_light_tex_select)
   v 320 u16[8]
+  palette_hi 336 u16[88]
 #   The slot table: 24-byte slots, the sessions use indices -3 .. 28 (the car slots 0..5, the front end's, and -1..-3 for the ghost / empty
 #   slots) from 0x8013FE98 (index -3); the state map had only slots 0..11 from 0x8013FEE0, so the writes at -3..-1 and 28 fell in other
 #   blocks. Field names of the state map (arr_8013FEE0[i].flag .active .marker .value .data).
@@ -1177,6 +1180,8 @@ array unk_8019E068 0x8019E068 u32 6
 #   text state (the text_* functions): the character-to-glyph table is 256 halfwords at text+0xF8 (the generated block holds the first one)
 extend text
   char_to_glyph 248 s16[256]
+#   (round 3, text_font_tables_refresh) the page texture addresses of the font: one word per texture of the font file (1 in the game; the table is 4 words)
+  page_tex 160 s32[4]
 # ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
 # larger block overlaps it (element 0 and elements 1..3 were members of different globals).
 #   current buttons of the four pads (a word each). Pads 2 and 3 share their words with slot -1 of the car model slot table (car_model_slot_init
@@ -1248,7 +1253,7 @@ ptrglobal viewport_ptr ViewRecord
 #  converted code of lanes B1 / B4 / B7 holds them as N64 address words)
 # Each line is a ptrfield (a member of a state struct that types.h declared u32) or a ptrglobal (a global pointer word, a root of kind ptr). The
 # pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
-ptrfield hw_t 712 heap_8010FC80_7744   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases in heap_8010FC80_7744 (trace)
+ptrfield hw_t 712 AudioBlock   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases were the 7744-byte command buffer (trace); round 3 types it AudioBlock (below)
 ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the observed bases in heap_8010FC80_1920 (trace)
 #   active 0x80038344 / freel 0x80038348: the heads of the codebook cache's active list and free list (hw_codebook_cache_init, hw_codebook_fetch: the nodes of unk_80038338)
 ptrglobal active heap_8010FC80_1920
@@ -2025,3 +2030,119 @@ ptrfield Route 4 ext:NlRoutePt8
 # configs are at 0x8013C068 (controls_map_apply indexes them by the player's selector). The trace only touched byte +2 of a config (steer_kind).
 extend ctrl_config
   values 0 s8[10]
+# ---- round 3, task U3-pointers-audio: the MusyX 3D sound records (game/audio/musyx/s3d_*.c, s3dHandle.c, sndRemoveEmitter.c).
+# An Emitter (decomp: StateNode / EmitObject / Emitter) is a 68-byte record that the application hands to the engine; the engine links it
+# into the emitter list (s3d.emitter_list, next / previous), and the per-frame code keeps its position (+12), velocity (+24), the distance
+# range and volume range (+36 .. +48), the voice handle (+52, -1 none), the group id (+56), the sound id (+60), the start counter (+62) and
+# the fade-in value (+64). A listener (S3dListener, the list at 0x8004FD54 = s3d + 4) holds the same position and velocity at +12 / +24, a
+# 3x3 orientation matrix at +72, the front and back ranges (+120 / +124), the speed of sound (+128) and its gain (+132).
+struct Emitter 68
+  next      0 ptr Emitter
+  previous  4 ptr Emitter
+  flags     8 u32
+  pos      12 f32[3]
+  vel      24 f32[3]
+  max_dist 36 f32
+  vol_max  40 f32
+  vol_min  44 f32
+  curve    48 f32
+  handle   52 u32
+  group    56 u32
+  sound_id 60 u16
+  counter  62 u16
+  fade     64 f32
+struct S3dListener 136
+  next      0 ptr S3dListener
+  previous  4 ptr S3dListener
+  flags     8 u32
+  pos      12 f32[3]
+  vel      24 f32[3]
+  matrix   72 f32[12]
+  front   120 f32
+  back    124 f32
+  speed   128 f32
+  gain    132 f32
+extend s3d
+  listeners 4 ptr S3dListener
+ptrfield s3d_t 0 Emitter
+ptrfield arr_8004FDA0_t 4 arr_8004FF28_t
+ptrfield arr_8004FDA0_t 8 arr_800502B0_t
+ptrfield arr_8004FF28_t 0 arr_8004FF28_t
+ptrfield arr_8004FF28_t 24 Emitter
+ptrfield arr_800502B0_t 0 arr_800502B0_t
+ptrfield arr_800502B0_t 8 Emitter
+# ---- round 3, task U3-pointers-audio: the audio command buffer (game/audio/musyx/hw_subframe_build.c, hw_frame_begin.c, hw_voice_build_sfd.c).
+# A command buffer (hw.sfd_buffer0 / sfd_buffer1, hw.sfd_block_count blocks, 3 in the sessions) is a run of 2576-byte blocks: a 16-byte header
+# (count of commands, sample offset, bit mask of changed voices, work buffer address, delay loop record) and 32 commands of 80 bytes. The record
+# is one AudioBlock per block: hw.sfd_current is the first one, the others are made at buffer + 2576 * k. Every command word is a member (an
+# array of 32 with the stride of the command), so what hw_voice_build_sfd writes is state; the two words the block builder reads and writes are
+# named: the status halfword at +44 and the output buffer address at +68 of a command. AudioLoop is the delay loop record (only its length is
+# known). The word hw.delay_loop stays an address word of the hw block (hw_delay_*, the release frees it); a block's `loop` is the typed pointer.
+struct AudioLoop 16
+  length 4 s32
+struct AudioBlock 2576
+  count   0 u16
+  sample  2 u16
+  changed 4 u32
+  work    8 u32
+  loop   12 ptr AudioLoop
+  cmd_w0   16 u32[32:80]
+  cmd_w1   20 u32[32:80]
+  cmd_w2   24 u32[32:80]
+  cmd_w3   28 u32[32:80]
+  cmd_w4   32 u32[32:80]
+  cmd_w5   36 u32[32:80]
+  cmd_w6   40 u32[32:80]
+  cmd_w7   44 u32[32:80]
+  cmd_w8   48 u32[32:80]
+  cmd_w9   52 u32[32:80]
+  cmd_w10  56 u32[32:80]
+  cmd_status  60 u16[32:80]
+  cmd_status_lo 62 u16[32:80]
+  cmd_w12  64 u32[32:80]
+  cmd_w13  68 u32[32:80]
+  cmd_w14  72 u32[32:80]
+  cmd_w15  76 u32[32:80]
+  cmd_w16  80 u32[32:80]
+  cmd_output 84 u32[32:80]
+  cmd_w18  88 u32[32:80]
+  cmd_w19  92 u32[32:80]
+# ---- round 3, U3-pointers-audio: voices_init stores the voice count a second time at 0x80144DB8, which the state map had as best_lap[4] (the lap array has 4 entries)
+count best_lap 4
+global snd_voices_total 0x80144DB8 s32
+# ---- round 3, U3-pointers-audio: the car sound state (car_sounds_start.c, car_sound_update.c).
+# A sound layer state is 20 bytes: the sound handle (-1 none) and four values (level, style and two more; -2.0 means unchanged). A car's sound set
+# (0x80140420 + slot * 84) holds the definition pointer (a CarSndDef: the sound object of each of its two engine layers, 32 bytes apart), the two
+# engine layer states at +4 / +24 and the extra layer state at +64; the wheel layers are 20 bytes at 0x80140640 + slot * 20 and the three impact
+# layers of a player are the 60 bytes at 0x801406C0 + slot * 60. The ready bytes (one per slot, set by car_sounds_start) follow the sound flag.
+struct CarSndDef 64
+  object  0 s32[2:32]
+  scale   4 f32
+  words   8 u16[3]
+  vector 16 f32[3]
+root car_snd_defs 0x8010FD80 CarSndDef 13
+extend arr_80140420
+  definition 0 ptr CarSndDef
+  handle 4 s32[2:20]
+  level  8 f32[2:20]
+  style 12 f32[2:20]
+  value2 16 f32[2:20]
+  value3 20 f32[2:20]
+  extra_handle 64 s32
+  extra_value 68 f32[4]
+extend arr_80140640
+  value2 12 f32
+  value3 16 f32
+extend layers
+  handle 0 s32[3:20]
+  level 4 f32[3:20]
+  style 8 f32[3:20]
+  value2 12 f32[3:20]
+  value3 16 f32[3:20]
+array sfx_ready 0x8010FFC4 s8 8
+global unk_801407D8 0x801407D8 s16
+count arr_8011F060 4
+# ---- round 3, U3-pointers-audio: the tables car_model_build reads. The car texture words are entries 3..15 (and the default one, 16) of texdef_ref; the
+# table that picks a car's texture by variant row (up to 14 rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
+array car_tex_index 0x8011157C s8 182
+global unk_8016137A 0x8016137A u16

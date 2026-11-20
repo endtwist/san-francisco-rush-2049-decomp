@@ -14,60 +14,57 @@
  * (0x8010FFC4) is set.
  *
  * ROM: 0x800D5E64 (584 bytes)
+ *
+ * Native: the car is a Car record, the sound set an element of arr_80140420 (definition pointer, two layer states, the extra layer state),
+ * the definition a CarSndDef. The layer states are reset by snd_layer_state_init, which takes the N64 address of a state.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_car_sounds_start(u32 vehicle);
+void pp_car_sounds_start(Car *vehicle);
 
-void pp_car_sounds_start(u32 vehicle)
+void pp_car_sounds_start(Car *vehicle)
 {
-    {
-        s16 player = pp_ld_s16(vehicle + 1990 /*Vehicle2056.player*/);
-        u32 ready;
-        u32 state;
-        u32 pair;
-        s32 i;
+    s16 player = vehicle->slot_7C6;
+    arr_80140420_t *set;
+    s32 i;
+    if (!sfx_enable.unk_0 || vehicle->enabled)
+        return;
+    set = &NAT_AT(arr_80140420, player);
+    set->definition = &NAT_AT(car_snd_defs, vehicle->category);
+    for (i = 0; i < 2; i++) {
         s32 object;
-        if (!LD(g_sfx_enable) || pp_ld_s8(vehicle + 1600 /*Vehicle2056.disabled*/))
-            return;
-        ready = 0x8010FFC4u + (u32)player * 1u;
-        state = 0x80140420u + (u32)player * 84u;
-        pp_st_u32(state + 0 /*Player84.definition*/, 0x8010FD80u + (u32)LDR(Car, vehicle, category) * 64u);
-        for (i = 0, pair = state + 4 /*Player84.pair*/; i < 2; i++, ({ u32 _o = pair; pair += 20u; _o; }))
-            {
-                snd_layer_state_init(pair);
-                object = pp_ld_s32(pp_ld_u32(state + 0 /*Player84.definition*/) + 0 /*Definitions64.item*/ + (u32)i * 32u + 0 /*Definition32.object*/);
-                if (object != -1)
-                    {
-                        if (pp_ld_s8(vehicle + 1996 /*Vehicle2056.mode*/) == 2)
-                            pp_st_s32(pair + 0 /*State20.handle*/, snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f));
-                        else
-                            pp_st_s32(pair + 0 /*State20.handle*/, voice_play_3d(0x801141B0u, 0x801141B0u, 4.0e2f, 0.0f, 1.0f, 0.0f, object, player, 0, 128));
-                    }
-            }
-        snd_layer_state_init(state + 64 /*Player84.extra*/);
-        snd_layer_state_init(0x80140640u + (u32)player * 20u);
-        if (player < 4)
-            {
-                snd_layer_state_init(0x801406C0u + (u32)player * 60u + 0 /*States60.values*/ + 0 * 20u);
-                snd_layer_state_init(0x801406C0u + (u32)player * 60u + 0 /*States60.values*/ + 1 * 20u);
-                snd_layer_state_init(0x801406C0u + (u32)player * 60u + 0 /*States60.values*/ + 2 * 20u);
-                pp_st_s32(0x80140AE0u + (u32)player * 4u, -1);
-                impact_state_reset(player);
-                pp_st_s32(0x801407E0u + (u32)player * 4u, -1);
-                pp_st_s32(0x801407C0u + (u32)player * 4u, -1);
-            }
-        STR(sfx_enable_4, ready, ready, 1);
+        snd_layer_state_init(nat_map_n64(&set->handle[i]));
+        object = set->definition->object[i];
+        if (object != -1) {
+            if (vehicle->kind == 2)
+                set->handle[i] = (s32)snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f);
+            else
+                set->handle[i] = (s32)voice_play_3d(nat_map_n64(&unk_801141B0), nat_map_n64(&unk_801141B0), 4.0e2f, 0.0f, 1.0f, 0.0f, object,
+                                                    player, 0, 128);
+        }
     }
+    snd_layer_state_init(nat_map_n64(&set->extra_handle));
+    snd_layer_state_init(nat_map_n64(&NAT_AT(arr_80140640, player)));
+    if (player < 4) {
+        snd_layer_state_init(nat_map_n64(&NAT_AT(layers, player).handle[0]));
+        snd_layer_state_init(nat_map_n64(&NAT_AT(layers, player).handle[1]));
+        snd_layer_state_init(nat_map_n64(&NAT_AT(layers, player).handle[2]));
+        NAT_AT(impact_snd_handle, player) = -1;
+        impact_state_reset(player);
+        NAT_AT(arr_801407E0, player) = -1;
+        NAT_AT(arr_801407C0, player) = -1;
+    }
+    NAT_AT(sfx_ready, player) = 1;
 }
 
 PPRet pp_thunk_car_sounds_start(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_sounds_start(a[0].v.i);
+    pp_car_sounds_start((Car *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_car_sounds_start = { "car_sounds_start", 0x800D5E64u, "i", 'v', 32, pp_thunk_car_sounds_start, 'g' };

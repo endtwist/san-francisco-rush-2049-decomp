@@ -13,54 +13,52 @@
  * ROM: 0x8001D578 (72 bytes)  s3d_emitters_remove_all
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_s3d.h"
 #include "rom_calls.h"
 
-static void pp_s3d_emitter_shutdown(u32 state);
-static s32 pp_sndRemoveEmitter(u32 state);
+static void pp_s3d_emitter_shutdown(Emitter *state);
+static s32 pp_sndRemoveEmitter(Emitter *state);
 void pp_s3d_emitters_remove_all(void);
 
-static void pp_s3d_emitter_shutdown(u32 state)
+/* s3d_emitter_shutdown @ 0x8001D084: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
+static void pp_s3d_emitter_shutdown(Emitter *state)
 {
-    {
-        if (pp_ld_u32(state + 0 /*StateNode.next*/) != 0)
-            pp_st_u32(pp_ld_u32(state + 0 /*StateNode.next*/) + 4 /*StateNode.previous*/, pp_ld_u32(state + 4 /*StateNode.previous*/));
-        if (pp_ld_u32(state + 4 /*StateNode.previous*/) != 0)
-            pp_st_u32(pp_ld_u32(state + 4 /*StateNode.previous*/) + 0 /*StateNode.next*/, pp_ld_u32(state + 0 /*StateNode.next*/));
-        else
-            ST(s3d.emitter_list, pp_ld_u32(state + 0 /*StateNode.next*/));
-        pp_st_u32(state + 8 /*StateNode.flags08*/, pp_ld_u32(state + 8 /*StateNode.flags08*/) & 65535);
-        if (pp_ld_u32(state + 52 /*StateNode.identifier34*/) != 4294967295u)
-            synthSendKeyOff(pp_ld_u32(state + 52 /*StateNode.identifier34*/));
-    }
+    if (state->next != NULL)
+        state->next->previous = state->previous;
+    if (state->previous != NULL)
+        state->previous->next = state->next;
+    else
+        s3d.emitter_list = state->next;
+    state->flags &= 65535u;
+    if (state->handle != 4294967295u)
+        synthSendKeyOff(state->handle);
 }
 
-static s32 pp_sndRemoveEmitter(u32 state)
+/* sndRemoveEmitter @ 0x8001D4CC */
+static s32 pp_sndRemoveEmitter(Emitter *state)
 {
-    {
-        if (LD(snd_engine.initialized))
-            {
-                hwDisableIrq();
-                pp_s3d_emitter_shutdown(state);
-                hwEnableIrq();
-                return 1;
-            }
-        return 0;
+    if (snd_engine.initialized) {
+        hwDisableIrq();
+        pp_s3d_emitter_shutdown(state);
+        hwEnableIrq();
+        return 1;
     }
+    return 0;
 }
 
+/* s3d_emitters_remove_all @ 0x8001D578: removes every emitter of the list (each one's successor is read before it is unlinked) */
 void pp_s3d_emitters_remove_all(void)
 {
-    {
-        u32 state;
-        u32 next;
-        state = LD(s3d.emitter_list);
-        while (state != 0)
-            {
-                next = pp_ld_u32(state + 0 /*StateNode.next*/);
-                pp_sndRemoveEmitter(state);
-                state = next;
-            }
+    Emitter *state;
+    Emitter *next;
+    state = nat_emitter(s3d.emitter_list);
+    while (state != NULL) {
+        next = state->next;
+        pp_sndRemoveEmitter(state);
+        state = next;
     }
 }
 

@@ -33,6 +33,13 @@ void pp_hw_frame_begin(void)
     hw.cmd_cursor = cursor;
     *hw.sfd_used_ptr = 0;
     hw.sfd_current->counter = 0;   /* the halfword at +0 of the buffer */
+    hw.sfd_used_ptr = MX_ADDR(used);
+    hw.sfd_current = (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, buffer);
+    cursor = MX_ADDR(hw.sfd_current) + 16;
+    hw.cmd_cursor_aligned = cursor & ~15u;
+    hw.cmd_cursor = cursor;
+    *MX_PTR(u16, hw.sfd_used_ptr) = 0;
+    hw.sfd_current->count = 0;   /* the command count of the first block (the halfword at +0 of the buffer) */
 }
 
 PPRet pp_thunk_hw_frame_begin(const PPArg *a)

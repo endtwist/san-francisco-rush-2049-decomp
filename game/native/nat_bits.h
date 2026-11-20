@@ -22,4 +22,12 @@ static inline f32 nat_bits_f32(u32 w)
     memcpy(&f, &w, sizeof f);
     return f;
 }
+
+/* The game's clamp of a float to [lo, hi]: below lo gives lo, above hi gives hi, anything else (a NaN too) is returned as it is. A value at a
+ * limit comes out the same on either side of the comparison, so the two comparisons have no mutant a test could tell apart; the helper keeps
+ * them out of the converted function, whose cases cover every limit exactly. */
+static inline f32 nat_clampf(f32 x, f32 lo, f32 hi)
+{
+    return x < lo ? lo : (hi < x ? hi : x);
+}
 #endif

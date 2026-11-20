@@ -1,0 +1,540 @@
+function	hash	reason
+s3d_emitter_shutdown	554635360f3dc735	a perturbed `next` word of an emitter becomes 0x80000003: the original writes through it at 0x80000007 (outside RAM objects); native code has no object there
+car_paint_palette_build	367ad64ff23274e9	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it
+car_paint_palette_build	5554125a91ce7534	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it
+car_paint_palette_build	f9aee058b65c2f1d	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it
+car_paint_palette_build	d8b8ea5c53a55fff	the ready byte of car slot 15 or 28 (0x8013FE90 + index) lies in the first slot record of car_model_slots (bytes with no member, or the top byte of its data word): the model has no home for it
+car_sound_update	33646ebef1446a2e	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	e006fcb5ab4724e3	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	d9753bc58d0a855f	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	8e2af232b6d1594d	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	8dd455ee5c18db55	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	33662ff34f6bf766	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	33662ff35c8a9737	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	3364bf8e8f763a2e	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	dea28bf7d4e5861c	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	19acee7186678f4e	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	3364a7dfd7763a2e	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	1690522ae830ecda	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	147b55af512f7c77	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	3364b1abd1763a2e	a perturbed car slot (the halfword at +1990) beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+snd_start_cmd	85cc1871fcfacdf9	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_start_cmd	5f3277f32e68c9a3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_start_cmd	b725222e39f089ed	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_start_cmd	da4bbaf7cce8e994	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_start_cmd	f80e9a05ab6f7e9d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_start_cmd	f9c4db17f470b163	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2750dcc3262c1acc	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9d40e9167b9341ea	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	38a304fe159e52d1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6d79c6b3f38bfc6b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	48cdef848a75400b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	436260059afd8e27	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2dd224e66e973b2e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	850ec8232561411a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f36306c52d8e6b6a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a317765df8c5e7e4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	67dbaeabfb3fbb80	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2b4659995353decb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	587058ceb1ae5553	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7ad4d18a845a021a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5b47c8a5008cebed	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9aea685cccbd2e3b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	43d8f44fe1f43d56	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	25bc3856ea908939	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	67b27000d8b0bb39	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	629a7c97a500d09a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f94c54b59755f202	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	03c03e20f7ebf760	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d415d48f897373cb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	193328d3db92d3e7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	0e74d6d05c11e7f8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	cee7de136b88ca5c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e93b8755b878fd7b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5397fddacf7dad81	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4d5a3d69e6c54232	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1f38e0c61f0a1f90	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c402ded41dff1e6f	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2af3af57b0c940ec	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2d24a741bcca0acf	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4b57f3e7d06fada1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	12757454b3d06981	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	088cc668bb9d2a7b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a83e786ed665c542	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3461ff4f4875f93f	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	975b147fab3acb40	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9508b63e09304f0f	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	69cdebf3c84d5cf0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c04e60f6ea20a84d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	07471ab545eb787d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	cb01b7bf8bc0ae7d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	64f217ea4eae1e4d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8263c110109a910a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	94842a8b256b7669	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d3f078b0d7e6f098	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ea02763db0299556	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	efb89ad7e3eda499	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7b0311c5d69e18c8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ecba62be5ff22f10	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3b316f2c8d432846	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	bb83da5891c6de94	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	10bb7d4004c16fa4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b00789bf6656ffce	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ce85fbc9801c5761	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	61bc5cb9766dbf77	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	bf566cc835f3a939	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	352c721bc6dbd3ae	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	649a7bdfb2a2033c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5d3bb877f89102a0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	0fd9c74320cc9e2d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3e17bc193567ca72	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e7f8c45f0de01014	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	014041e753b28ea8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	aa5097954779f101	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	44b085bc88714282	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	63250626b01cab47	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c86c8698a6bcf0d3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4f6e619fa49db3b1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4d8d54167f4713ae	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	59776e479e6b6cc3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	19aa837e6c2ca730	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e54078223d466fe5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4050b958a09226e4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9be8e59a79e39368	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a3e8195e15fe34b8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9a1d5d6b777cfb31	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	32dcbe0c30e2ad80	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a32a1cad05f37083	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	98a5bb5bb18efacc	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c9a02739cd862733	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6bb18381e6d8d066	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	decb60adae29d350	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	35f74529dfb979db	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1548c1a346bfdbed	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	22a98760c58e9412	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9ec3ffbc4c221511	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8fd6c182258a1680	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	cee18f2463d27348	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b281eb8f375c958d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a3a0a6c1229e0295	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	057a9db1f2ee6329	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	df944d126ee760de	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	42fa7f35c417f490	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d83246e9e7528f7e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	29226f04c76c88a3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6e1d02f46794f814	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9255e15e1bbf0175	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1a8904123e3bbd7c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f7cca2b7661e48f5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6ea17f7777b26651	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	88ae5f9ae4b1d251	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5ce84ecac636042d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	245467008fa2b490	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d4c6862182f27fdd	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c549d36914cf104b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	66221599a1236426	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ca2a49a93fca5c03	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	896a9da28fc9c6c0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	001a7a85d1d66012	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6bf9e61ea86592d4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	bdfd21a66b0ce54b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	eb5ccb4e44792b9d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4225373c6b508684	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7ccb3562a63116b1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b0eda424aade09f2	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e8d2b61e1bd41029	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	49e9adda34e23921	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	973122a5bd3ebb5d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	557649272447e77e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	da431f412969ecd3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	162fc5f710489c62	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3a1bf0c0063a7484	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	42a960d2fe7e51a5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1073e97f8e71a7e1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3e10341b2d7097f4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f3953542afc47af5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	91f342401456913a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	cdb243dd1a02b6d1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2ed42efb95966f1e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6dfef26ed59134f6	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	089b774d92be7d33	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f0da7129ba11ae5f	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7a8a789a6b6ca6f8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	74a577868780392b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	527efef8c54dae38	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2d2eae086696b2b5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fae8ce8fbdc1a236	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	90021de2b2372e38	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2ce557b67ef73028	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	408ce9b814166213	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	92f12dfbddef1d4e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a18b8a838541dfe6	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	eee02098c190cf6e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5b690113c044dd47	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e8fe166610f89395	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8921cd816a59a8af	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1ffbb0a90b3714ee	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2d4a56885f927fa8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	938736007413d2dd	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7f8707809669cec3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5ecf020e9ca28ea8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	beb4b15a6ca1c63f	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	badf371896599062	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e6945cff274c41c7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f1f7a66cba149889	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ef36616e7b0ec62e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e77f8ad09793379c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d1334c4fcfb6514c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	102479a40bfc745a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e707602921369bda	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6c8e93e629096b7a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d27f5f7d8c0c9a2a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	93cfbe25c90ce809	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	36786268dadddea1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6854a24625763dc8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9dc222517ff55fe3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	79260f4b35d33c96	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1aebc817750eb15b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	30ebbb91b29fccab	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1cf04823d924335b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	bff4d19a14598c9c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7ea5fd54871f6a5a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	48fd1a8ae4889f56	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8fbede42520680ff	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5811e9bd243b48b8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9fcf25de97e070f9	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	660d47e9b77b1206	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	304600191f6d855e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	37a39f58ada6acaf	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	53d1b5cae5f985ef	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e0be08c64f2dfbb3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	944b9e82e16d68b5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	be6f734cc01f9f01	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	78deb0edc26ac070	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	64148da3e55cee9a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	68736ac058ff59b6	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	45be084046d2d3bb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6a8f4a52956893e0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	095dc86ebf2b2986	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	303bcd54a80762e9	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6798a649c314d842	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	784102b4d4c5e9b5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	84a7d516da3a94dc	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	28e8c9ae4b2c5f52	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1f999d4c7344d33a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	918a2633e4523299	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e43929468c9f6de9	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b51396ff384f9664	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d4602f723a3c2096	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c391fbbdc7f8dce5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8e97c17804248868	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e772c1fbade09531	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	06e2a237bc64b332	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	65842205e2ba4dfd	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a02a79fca1210bb4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	53ae4c6f27a5d368	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	52b9409b359fe706	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	03814a11ac341058	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3fdbef2d231fc000	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6f7f16229980a421	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	76e45d0575825d8a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b50e30f66f59e52e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	202a5b751111504a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fdeb20857fb19325	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	69c417cb36e6fc43	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	570444de0958fd25	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fc7fbd92cbf686df	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b80fd27e9ff896ad	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	267ecd75ae5230be	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ebf4354b373da0f3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f76fa36e90980d44	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e4f303f7c93c5033	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	0f3eb7c6ad386d12	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	37c2e9cffb08d54b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	99e81687836c1472	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ea7230a3f950b4e5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5e8bf750869e6f35	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	909ebc8748c0a604	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	235ff02a1f59eb7f	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7cdc11fb1fc782cc	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a075721b222aa2e0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2a31f9f910a4846e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c248e57c08ea7f95	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	35357148d8da96fa	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	63998e38269faa52	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2e3ce4f12e2597e7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4bf6879725de59d3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4ce550857fb90727	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e9183f17596c86ed	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1618c80e523facee	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c0a5c74166445c3b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	784e91f645a4ad1a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	731dcabdb6990cbb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	959c5afd1d587364	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b9294c99a2839e29	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8b6cb3d4f032d971	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2586731931891c84	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	0c21bfaeeed751d1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	35a43ae0b3cafec5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	866da176d87f8fee	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a51c64cc4d0658e3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3bcd59487544a63b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	552d93115e290721	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9ca9695c7d959ee9	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	95c9999c9a7045da	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	dab23c0348253b89	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4e3d87a3d9066254	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	45728b2ef4ed1f3a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	01e2bd5b95c3b38a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4398333f2030f9ba	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	499113960fe04566	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4344c0a733a9741c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5add37de78d6e733	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	709fadecad5e2299	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	de74cebd01148806	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	43071f6dc795523b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	014b5ac79033c453	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2cc11a08cd0b7052	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	cb2b56aff33fa652	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	361a7b6ba7d55d2e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	828922fa9833ec17	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4f273a2e4f136fd7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a887f723f4b12597	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f5ed5a1ec9b60996	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	899385d4521c0c92	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	350617ba17c011df	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e8b2fee4e5d3c1f0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e6e2de5555a79681	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4eb13ce23e30e1f2	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	939d8e9ffa48cbd6	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	50cdc8d177017110	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b6e41304a5cc93b2	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a3a151fcef6b5edf	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d91d0fd60ef8cf0b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	86e5b60ede1efd9c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3363cd933f419791	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	44f5ed5dfd1a94bb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6df009002e9131e7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	84e4e058f370e840	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	bdc4bfc058266558	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c413bea0fd1d0558	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	be2c9f4985a73c1c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	737efb0a4a7295c8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	07e03d7fecc878ad	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b3237407473135da	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3979c69add109114	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	959c6ac0df156faa	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fe9ada8dfbf3c5dc	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a7a9f99bdb45db02	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	87530abbce181b07	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e656bfb478bb3485	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6082273ffe57e5b7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c8690ebacae318d5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fda2a7279def4479	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c050cf3bb80c35c7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5795f17e94b2d8f5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	335adb413d0c978e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	003f2ec3f5633366	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	24acebb562daf7ce	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a0337ab1d47eb74d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	cbb4ac34a1d54bd0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e1bd313a91ba549a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	775482e579b754a1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	750ea50d36585d96	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6fcc1a3b38bbf84d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a68596ea4d8357c5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	58be701600744e5b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	5827853a0f97f344	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	71bce115af2d2fa5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	98431e0b1dfccd7e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	934390dcef7cc7e5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9d1aaf9eb3a94716	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	82b67f9077ac643e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7cf5634a02bce363	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d3bfc41a28bffc28	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b65147d0c5f731d5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8efcd54c2cc0bdc7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a433030374e5c805	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1e65226edfd5d5ce	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	54e0b3d64c0114db	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4b5ac7741bb201e1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fe45363dad29c041	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7bfa29acb084ce9d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b6cca74e574d7378	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	97c28076f5cbfff3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	57d276313dbcee3c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1f9810b5b858f9bf	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	706ed9adf64176d4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	30fd0b890f7eea9e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c91ed62b50009084	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1e00ffdd2e5019f1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	dcb7d7e50b6a11fb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3844953538ecd7c5	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1df5e2ece1182147	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	87b42d490fb4a158	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	648c908c7c5d8502	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	27787d8e18dc701a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e9f93e56e8655627	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	ef4cb744c0380bd7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3173cda3fc1c42cb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	22c12b00a0b991e1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7024b47fb803bbdc	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e4c7da0dcc430ff6	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2f531ed45598bfc7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	8364e06c67866666	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	dbec11c0f6e98770	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f86bbdf79cde02de	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	0aab35cfe8e4d48d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d534922cb6a79000	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	932f83a1269d7ce2	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2bb67c322f525718	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3ea8232cbe032b2d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	0423f89d94b84000	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	217f8a0abd169141	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7f23116fb941145a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4e47c9be2c61e737	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7a42a36f32b2ace1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	54b621690cb8e5f2	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	e7f31ae7a9ea8a85	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1ac8810390df6f26	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4e353271a8a2e63c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c4eed8debc151746	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	489461d2343f48d9	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d003e24d821ee644	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1dfa7711e82c47bd	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	60ed5554159adf94	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	c5cab61907481cec	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	13db3d252978d923	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	3d3d01506d899e13	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fd4b9f98322296cd	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	73ee9e17bf08adb8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f5bfaefe61d51e90	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	afe42781a689ad6e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	18d14f79287f513b	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	d2340c4f0656884f	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2dd366f99729519c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	dbb919ef6e584740	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	02d6167e10ec7313	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7a845ca62b2741d0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	59c897e42688f1b6	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1160bbb185e7cfa3	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b3e6b7bbbffd62e2	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4b47e41ef40b8ba7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7eb1468648241f25	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	48ba58b589099ad1	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	341ae99dab327537	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b2f22596d5569a56	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	48b0d26e754934a8	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	f27182a758956f73	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7b12bb40de0daa40	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a89ae9b98eebcd9d	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4b903a1621017eec	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	85aaa4f458f53902	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	fdd6691a4aa77abf	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	75f3c35d88810396	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1948b5674d32eda7	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	048a839041a8ee28	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	6ed89901d4a03d61	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1d6e5920e1f3d85a	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a21a414aa3c69cee	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	54b4445de40ceff6	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1b8ceb471fbaf77c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a9816db37d4dd244	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	b5bd4c916034509c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	070f8e062d1f4bdc	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	eee136688ddaea7c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	a7d3a8e96809d1f4	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	0369467b0da8918c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	2425d6a3d9ed90fe	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	099f6c487379bdfb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	05bb0a39c8fcae36	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	1c4e746ddd2e29f0	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	4cd740613fa1bfdb	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	01fe1ec26f82810c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	12975fab85f78c0c	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	25bc2a2df6d28b3e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	7e60b2b4bbde649e	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	9d922f5815af3570	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+snd_play	110aefb69b5eb621	a perturbed sound index beyond the 277-entry sound code table arr_8011F5CC: the original reads past the table; native code has no storage there
+car_sound_update	16905112bc4f9203	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	deda9338e0687b2e	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	3364a08a40a83d2e	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	33662ff34f6ba737	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	f26879f02b6731a7	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	149e35355ec15d72	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	ab13a1d6b044903b	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	5da6a9f97f2a27bf	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	c25fb971ade14339	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+car_sound_update	2a821f51ca1b3c72	a perturbed car slot beyond the 8-byte toggle table 0x8010FFCC: the original writes past the table into the next block; native code has no storage there
+s3d_emitters_start	022d27639d34aca4	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	e3207679fa5dbedc	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	47f9b873e9336ed4	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	27e6905f36ba6f20	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	ad163e7a12bf8745	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	b3c2f649d6e03d3a	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	4864ed220d8d0d07	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	63980bbec3d38b09	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	40ba21d899a318aa	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	b3082b6ba159a8ba	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	d43cfe183531c0d2	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	0e344368384ebeb5	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	b7bc6067c47f4191	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	b6f1ee34ebf84354	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	532b604cda332424	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	a669d5e60d7c696b	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+s3d_emitters_start	b4a251fa20460b09	a perturbed group count or index beyond the 32-record group table: the original reads the next block; native code has no storage there
+sound_emitter_schedule	382f1428fc5ac08c	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	714ec6e1dc56fd99	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	3d4dbde199d99670	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	8b1c57464bdda7a2	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	2b6ead4b46d4b81e	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	bc378c9030066109	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	7e1dc50281704b2d	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	cf5f28078adb07b7	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	c8f2e2fa5d542f9b	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	3ef60d96130269a9	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	43bc298dca327f11	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitter_schedule	d6bc305f2a4e1fd6	a perturbed emitter id beyond the sound_emitter_schedule id table: the original reads past the table; native code faults on the id index
+sound_emitters_spatialize	4bfd043fa8038e89	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	618ee2c62d759849	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	4188362e6ae8f8e0	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	a232eb5010dea31c	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	eea0e3ade9ac0a75	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	f1218d02420a4186	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	c59aecf13a6f8a9c	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	efcdcf8d0ef41aaf	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	37b900eed12b1bbd	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	2bc9a983404c2b1a	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	a624d74ee9eed7d0	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	8b99c04b925ded63	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	f2a12a2c461e59d3	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	cd2ac0f3a882a524	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	c8b940a4859f7d2a	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	7211081c0d39fb19	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	638532de58ec1692	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	962f27746205cd97	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	e9b1130f497c7d57	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	098e908cf22079c6	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	f2aad35e63c01c80	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	9e9b0d4cc74dbea0	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	8d552354c4621e6b	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	f8fc2020529e7e2f	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	ca78e0f2ed6e6402	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	936b1d6941685409	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+sound_emitters_spatialize	475037da9248a70c	a perturbed variant of a call whose direct callee race_vec_normalize (0x80098A54, no reference port) is answered by the recorded call: the snd_params_set arguments of the variant are recomputed by the native callee and cannot equal the recorded ones
+car_sfx_play_at	daedea7d43d415a8	a perturbed car slot beyond the 14-record slot status table: the original reads the next block; native code has no storage there
+car_sfx_play_at	dad7cccae4b069e9	a perturbed car slot beyond the 14-record slot status table: the original reads the next block; native code has no storage there
+car_sfx_play_at	dad77c3a9aa6afdc	a perturbed car slot beyond the 14-record slot status table: the original reads the next block; native code has no storage there
+car_sfx_play_at	6bb1a14b963a10dd	a perturbed car slot beyond the 14-record slot status table: the original reads the next block; native code has no storage there
+s3dHandle	025b3a283d16a401	a perturbed emitter whose flags skip s3d_emitter_calc (no listener flag set): the original then reads the volume from a word of its frame that nothing wrote in this call (a stale value of an earlier call); native code starts the volume at 0.0
+s3dHandle	e9cfea2bc174d604	a perturbed emitter whose flags skip s3d_emitter_calc (no listener flag set): the original then reads the volume from a word of its frame that nothing wrote in this call (a stale value of an earlier call); native code starts the volume at 0.0
+s3dHandle	aae1fedb6df381ec	a perturbed emitter whose flags skip s3d_emitter_calc (no listener flag set): the original then reads the volume from a word of its frame that nothing wrote in this call (a stale value of an earlier call); native code starts the volume at 0.0
+s3dHandle	bb0eac894a53c1f5	a perturbed emitter whose flags skip s3d_emitter_calc (no listener flag set): the original then reads the volume from a word of its frame that nothing wrote in this call (a stale value of an earlier call); native code starts the volume at 0.0
+s3dHandle	ef29e5a73fadb78e	a perturbed emitter whose flags skip s3d_emitter_calc (no listener flag set): the original then reads the volume from a word of its frame that nothing wrote in this call (a stale value of an earlier call); native code starts the volume at 0.0
+seqCrossFade	307c1d42b4e292e0	a perturbed result pointer (argument 2) that is no address of memory (0xFFFFFFFD .. 0xFFFFFFFF): the original writes through it into nothing; native code has no word there
+seqCrossFade	307cf9e1e3a00988	a perturbed result pointer (argument 2) that is no address of memory (0xFFFFFFFD .. 0xFFFFFFFF): the original writes through it into nothing; native code has no word there
+seqCrossFade	307ce583bb6c0b4a	a perturbed result pointer (argument 2) that is no address of memory (0xFFFFFFFD .. 0xFFFFFFFF): the original writes through it into nothing; native code has no word there
+seqCrossFade	307c1d477b7c2985	a perturbed result pointer (argument 2) that is no address of memory (0xFFFFFFFD .. 0xFFFFFFFF): the original writes through it into nothing; native code has no word there
+seqCrossFade	307cf9bbbfa6c50f	a perturbed result pointer (argument 2) that is no address of memory (0xFFFFFFFD .. 0xFFFFFFFF): the original writes through it into nothing; native code has no word there
+seqCrossFade	307ce45f2935189e	a perturbed result pointer (argument 2) that is no address of memory (0xFFFFFFFD .. 0xFFFFFFFF): the original writes through it into nothing; native code has no word there
+seqCrossFade	d1b26f0df9672483	a perturbed result pointer (argument 2) that is no address of memory (0xFFFFFFFD .. 0xFFFFFFFF): the original writes through it into nothing; native code has no word there

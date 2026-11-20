@@ -18,97 +18,59 @@
  * ROM: 0x800B3D18 (488 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_font.h"
 
-static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
-static u32 pp_res_slot_data_get(s32 index);
 void pp_text_font_tables_refresh(s32 force);
 
-/* Empty hook called by res_slot_data_get (ROM 0x80096288). */
-static
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
-{
-    {
-        s32 t;
-        if (arg0)
-            {
-            }
-        if (arg1)
-            {
-            }
-        t = !arg2;
-        if (arg2 != 0)
-            {
-                if (t)
-                    {
-                    }
-                if (t)
-                    {
-                    }
-            }
-        if (t)
-            {
-            }
-    }
-}
-
-/* Returns the data pointer (+12) of resource slot `index` in the table at 0x80156D38 (20-byte slots) (ROM 0x80096298). */
-static
-u32 pp_res_slot_data_get(s32 index)
-{
-    {
-        pp_res_debug_hook(index, 0, 0);
-        return LD(arr_80156D38, index, p0C);
-    }
-}
-
+/* text_font_tables_refresh @ 0x800B3D18. The font file is the loader's NlFontMetrics (header and glyph records), reached through the
+ * address word the slot data holds (nat_font.h); the glyph records of a font with kerning data get the addresses of their kerning rows
+ * (the rows follow the glyph records, table_count bytes each). Header bytes: +1 mode, +4 line gap, +8 character gap, +10 kerning flag,
+ * +11 texture count, +12 glyph count. */
 void pp_text_font_tables_refresh(s32 force)
 {
-    {
-        u32 p;
-        s32 i;
-        p = pp_ld_u32(pp_res_slot_data_get(LD(g_text.font_slot)));
-        if (force || p != LD(g_text.bank))
-            {
-                ST(g_text.bank, p);
-                p += 16 * 1u;
-                ST(g_text.glyphs, p);
-                p += (u32)(pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 12) * 1u;
-                if (pp_ld_u8(LD(g_text.bank) + 10 /*Bank.f10*/) != 0)
-                    {
-                        for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                            {
-                                pp_st_u32(LD(g_text.glyphs) + (u32)i * 12u + 0 /*.ptr*/, p);
-                                p += (u32)(s32)pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/) * 1u;
-                            }
-                    }
-                for (i = 0; i < 256; i++)
-                    {
-                        pp_st_s16(0x80149878u + (u32)i * 2u, -1);
-                    }
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 12 /*Bank.f12*/); i++)
-                    {
-                        pp_st_s16(0x80149878u + pp_ld_u8(LD(g_text.glyphs) + (u32)i * 12u + 4 /*.id*/) * 2u, (s16)i);
-                    }
+    ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
+    NatFontSlotData *data = (NatFontSlotData *)nat_map_host(slot->p0C);
+    u32 p = data->bank;
+    NlFontMetrics *bank;
+    s32 i;
+    if (force || p != text.bank) {
+        text.bank = p;
+        text.glyphs = p + NL_FONTHDR_SIZE;
+        bank = nat_font_bank(text.bank);
+        p += (u32)(bank->hdr.table_count * 12) * 1u + NL_FONTHDR_SIZE;
+        if (bank->hdr.kerning != 0) {
+            for (i = 0; i < bank->hdr.table_count; i++) {
+                bank->glyph[i].image = p;
+                p += (u32)(s32)bank->hdr.table_count * 1u;
             }
-        if (force)
-            {
-                for (i = 0; i < pp_ld_u8(LD(g_text.bank) + 11 /*Bank.f11*/); i++)
-                    {
-                        pp_st_s32(0x80149820u + (u32)i * 4u, pp_ld_s32(0x80151AE8u + (u32)LD(g_text.tex_slot) * 8u + 0 /*.first*/) + i * 36);
-                    }
-                pp_st_u8(0x80149B60u, pp_ld_u8(LD(g_text.bank) + 4 /*Bank.f4*/));
-                ST(g_text.char_gap, pp_ld_u8(LD(g_text.bank) + 8 /*Bank.f8*/));
-            }
-        ST(g_text.tex_fmt, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 4 : 3);
-        ST(g_text.tex_siz, pp_ld_u8(LD(g_text.bank) + 1 /*Bank.mode*/) == 1 ? 0 : 1);
+        }
+        for (i = 0; i < 256; i++)
+            text.char_to_glyph[i] = -1;
+        for (i = 0; i < bank->hdr.table_count; i++)
+            text.char_to_glyph[bank->glyph[i].code] = (s16)i;
     }
+    bank = nat_font_bank(text.bank);
+    if (force) {
+        for (i = 0; i < bank->hdr.b11; i++)
+            NAT_AT(text.page_tex, i) = (s32)NAT_AT(arr_80151AE8, text.tex_slot).first + i * 36;
+        text.line_gap = (s8)bank->hdr.b4;
+        text.char_gap = bank->hdr.char_gap;
+    }
+    text.tex_fmt = bank->hdr.mode == 1 ? 4 : 3;
+    text.tex_siz = bank->hdr.mode == 1 ? 0 : 1;
 }
 
 PPRet pp_thunk_text_font_tables_refresh(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    NatFontAttach at;
+
+    nat_font_attach(&at);
     pp_text_font_tables_refresh((s32)a[0].v.i);
+    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_text_font_tables_refresh = { "text_font_tables_refresh", 0x800B3D18u, "i", 'v', 32, pp_thunk_text_font_tables_refresh, 'g' };
