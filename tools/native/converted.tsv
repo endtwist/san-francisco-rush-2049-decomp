@@ -916,3 +916,9 @@ voice_request_stop	audio/voice_request_stop.c	0x80095924	r3-B3	types.h	PASS	292 
 voice_request_surround_pan_set	audio/voice_request_surround_pan_set.c	0x80095A24	r3-B3	types.h	PASS	1338 cases
 voice_request_volume_set	audio/voice_request_volume_set.c	0x80095BFC	r3-B3	types.h	PASS	1547 cases
 View3Cam	camera/View3Cam.c	0x800EA3F4	r3-B3	types.h	PASS	3805 cases
+anim_path_reset	objects/anim_path_reset.c	0x800C085C	r3-B6	types.h	PASS	43 cases
+coin_object_update	objects/coin_object_update.c	0x8010E0FC	r3-B6	types.h	PASS	795 cases
+entity_hierarchy_update	objects/entity_hierarchy_update.c	0x80091F34	r3-B6	types.h	PASS	319 cases
+event_free	objects/event_free.c	0x80098874	r3-B6	types.h	PASS	6577 cases
+car_spark_update	physics/car_spark_update.c	0x8008B69C	r3-B6	types.h	PASS	576 cases
+car_spark_bottom_update	physics/car_spark_bottom_update.c	0x8008B964	r3-B6	types.h	PASS	819 cases

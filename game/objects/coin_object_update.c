@@ -16,136 +16,129 @@
  * ROM: 0x8010E0FC (1000 bytes)  coin_object_update
  * ROM: none (C helper)  resource_set_object
  * ROM: none (C helper)  resource_set_color
+ *
+ * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position) and whose data is the coin record
+ * (TargetData: scene node of the coin model, matrix, position, spin, missing mask, number); the two helpers are the object and colour members of
+ * the scene node (ModelRec.id, .v3C), the two colour words the rodata words at 0x80118E14 / 0x80118E18. The spin step is a local (the original's
+ * frame at +0): under the harness the rotation is the registry call on the frame words, in the end state the direct call (nat_stage.h).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static void pp_resource_set_object(s16 index, s16 object);
-static void pp_resource_set_color(s16 index, u32 color);
-void pp_coin_object_update(u32 node, s16 update);
+#undef coin_object_update /* rom_calls.h: the registry call macro of this function */
 
-static /* resource_set_object @ 0x00000000 */
-void pp_resource_set_object(s16 index, s16 object)
+void pp_coin_object_update(EffectNode *node, s16 update);
+void pp_rotateuv(const f32 *angles, f32 *mat);
+
+/* resource_set_object: the object field of a scene resource record */
+static void resource_set_object(s16 index, s16 object)
 {
-    {
-        pp_st_s16(0x8012E700u + (u32)index * 68u + 20 /*Resource.object*/, object);
-    }
+    models[nat_idx(index, 600)].id = (u16)object;
 }
 
-static /* resource_set_color @ 0x00000000 */
-void pp_resource_set_color(s16 index, u32 color)
+/* resource_set_color: the colour word of a scene resource record */
+static void resource_set_color(s16 index, u32 color)
 {
-    {
-        ST(models, index, v3C, pp_ld_u32(color));
-    }
+    models[nat_idx(index, 600)].v3C = color;
+}
+
+/* the scene nodes and pool entry of a finished coin go, and its effect node */
+static void coin_free(EffectNode *node, Target *entity, TargetData *coin)
+{
+    scene_node_free((s16)coin->handle, 0, 0);
+    scene_node_free((s16)entity->node, 0, 0);
+    pool_node_remove(nat_map_n64(&unk_80143FC8), nat_map_n64(entity));
+    effect_node_free(nat_map_n64(node), 1);
 }
 
 /* coin_object_update @ 0x8010E0FC */
-void pp_coin_object_update(u32 node, s16 update)
+void pp_coin_object_update(EffectNode *node, s16 update)
 {
-    PP_FRAME(_fp, 136);
-    {
-        u32 entity;
-        u32 coin;
-        s32 number;
-        s32 i;
-        s32 alone;
-        u32 player;
-        u32 rate;
-        if (!update)
-            {
-                effect_node_free(node, 1);
-                return;
-            }
-        if (LD(walk_disable))
-            return;
-        entity = pp_ld_u32(node + 12 /*Node.entity*/);
-        coin = pp_ld_u32(entity + 108 /*Entity.coin*/);
-        if (LDR(Car_x, entity, node_flags) & 128)
-            {
-                scene_node_free(pp_ld_s16(coin + 2 /*EntityHdr.handle*/), 0, 0);
-                scene_node_free(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), 0, 0);
-                pool_node_remove(0x80143FC8u, entity);
-                effect_node_free(node, 1);
-                return;
-            }
-        if (!(LDR(Car_x, entity, node_flags) & 1))
-            {
-                pp_st_u32(_fp + 12 + 0 * 4u, pp_ld_u32(0x80118E14u));
-                pp_st_u32(_fp + 16 + 0 * 4u, pp_ld_u32(0x80118E18u));
-                if (LDR(Car_x, entity, node_flags) & 64)
-                    {
-                        number = LD(g_coins.next_number_special) + 8;
-                        pp_st_s16(coin + 74 /*Coin.number*/, (s16)number);
-                        ST(g_coins.next_number_special, LD(g_coins.next_number_special) + 1);
-                    }
-                else
-                    {
-                        number = LD(g_coins.next_number);
-                        pp_st_s16(coin + 74 /*Coin.number*/, (s16)number);
-                        ST(g_coins.next_number, LD(g_coins.next_number) + 1);
-                    }
-                pp_resource_set_object(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), (s16)res_record_find_by_name(0x80121DB0u, 0, (s8)(LD(g_lang) - 1), 1));
-                pp_st_f32(coin + 60 /*Coin.spin*/ + 0 * 4u, 0.0f);
-                pp_st_f32(coin + 60 /*Coin.spin*/ + 2 * 4u, 0.0f);
-                pp_st_f32(coin + 60 /*Coin.spin*/ + 1 * 4u, 3.0f);
-                mat3_copy(0x8011418Cu, coin + 4 /*Coin.matrix*/);
-                pp_st_f32(coin + 40 /*Coin.position*/ + 0 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 0 * 4u));
-                pp_st_f32(coin + 40 /*Coin.position*/ + 1 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 1 * 4u));
-                pp_st_f32(coin + 40 /*Coin.position*/ + 2 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 2 * 4u));
-                if (LDR(Car_x, entity, node_flags) & 64)
-                    {
-                        pp_st_s32(coin + 0 /*Coin.model*/, scene_node_create(res_record_find_by_name(0x80121DBCu, 0, (s8)(LD(g_lang) - 1), 1), coin + 4 /*Coin.matrix*/, (s16)-1, 262144));
-                        pp_resource_set_color(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), _fp + 12);
-                    }
-                else
-                    {
-                        pp_st_s32(coin + 0 /*Coin.model*/, scene_node_create(res_record_find_by_name(0x80121DCCu, 0, (s8)(LD(g_lang) - 1), 1), coin + 4 /*Coin.matrix*/, (s16)-1, 262144));
-                        pp_resource_set_color(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), _fp + 16);
-                    }
-                pp_st_u16(coin + 72 /*Coin.missing*/, 0);
-                alone = 1;
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        if (!track_coin_collected(i, number))
-                            {
-                                alone = 0;
-                                pp_st_u16(coin + 72 /*Coin.missing*/, (u16)(pp_ld_u16(coin + 72 /*Coin.missing*/) | (1 << (i & 31))));
-                            }
-                        else
-                            {
-                                player = 0x80152818u + (u32)i * 952u;
-                                scene_node_hide(pp_ld_s32(entity + 12 /*Entity.id*/ + 0 /*Id.handle*/), 1, 1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31));
-                                scene_node_hide(pp_ld_s32(coin + 0 /*Coin.model*/), 1, 1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31));
-                            }
-                    }
-                if (alone)
-                    {
-                        scene_node_free(pp_ld_s16(coin + 2 /*EntityHdr.handle*/), 0, 0);
-                        scene_node_free(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), 0, 0);
-                        pool_node_remove(0x80143FC8u, entity);
-                        effect_node_free(node, 1);
-                        return;
-                    }
-                STR(Car_x, entity, node_flags, (u8)(LDR(Car_x, entity, node_flags) | 1));
-            }
-        rate = pp_ld_u32(entity + 108 /*Entity.coin*/) + 60 /*Coin.spin*/;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(rate + 0 * 4u) * LD(tick_dt));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(rate + 1 * 4u) * LD(tick_dt));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(rate + 2 * 4u) * LD(tick_dt));
-        rotateuv(_fp + 0, coin + 4 /*Coin.matrix*/);
-        if (entity)
-            {
-            }
+    Target *entity;
+    TargetData *coin;
+    u32 color_special;
+    u32 color_normal;
+    s32 number;
+    s32 i;
+    s32 alone;
+    f32 rate[3];
+
+    if (!update) {
+        effect_node_free(nat_map_n64(node), 1);
+        return;
     }
+    if (walk_disable)
+        return;
+    entity = (Target *)nat_obj_at(NAT_SID_Target, nat_map_n64(node->link));
+    coin = entity->data;
+    if (entity->flags & 128) {
+        coin_free(node, entity, coin);
+        return;
+    }
+    if (!(entity->flags & 1)) {
+        color_special = unk_80118E14;
+        color_normal = unk_80118E18;
+        if (entity->flags & 64) {
+            number = coins.next_number_special + 8;
+            coin->coin = (u16)number;
+            coins.next_number_special = coins.next_number_special + 1;
+        } else {
+            number = coins.next_number;
+            coin->coin = (u16)number;
+            coins.next_number = coins.next_number + 1;
+        }
+        resource_set_object((s16)entity->node,
+                            (s16)res_record_find_by_name(nat_map_n64(&unk_80121DB0), 0, (s8)(lang.unk_0_0 - 1), 1));
+        coin->spin[0] = 0.0f;
+        coin->spin[2] = 0.0f;
+        coin->spin[1] = 3.0f;
+        mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(coin->matrix));
+        coin->position[0] = entity->soundPos[0];
+        coin->position[1] = entity->soundPos[1];
+        coin->position[2] = entity->soundPos[2];
+        if (entity->flags & 64) {
+            coin->handle = scene_node_create(res_record_find_by_name(nat_map_n64(&unk_80121DB0.unk_0[12]), 0, (s8)(lang.unk_0_0 - 1), 1),
+                                             nat_map_n64(coin->matrix), (s16)-1, 262144);
+            resource_set_color((s16)entity->node, color_special);
+        } else {
+            coin->handle = scene_node_create(res_record_find_by_name(nat_map_n64(&unk_80121DB0.unk_1C[0]), 0, (s8)(lang.unk_0_0 - 1), 1),
+                                             nat_map_n64(coin->matrix), (s16)-1, 262144);
+            resource_set_color((s16)entity->node, color_normal);
+        }
+        coin->mask = 0;
+        alone = 1;
+        for (i = 0; i < num_humans; i++) {
+            if (!track_coin_collected(i, number)) {
+                alone = 0;
+                coin->mask = (u16)(coin->mask | (1 << (i & 31)));
+            } else {
+                s32 bit = 1 << (game_car[nat_idx(i, 6)].slot_35C & 31);
+
+                scene_node_hide((u32)entity->node, 1, (u32)bit);
+                scene_node_hide((u32)coin->handle, 1, (u32)bit);
+            }
+        }
+        if (alone) {
+            coin_free(node, entity, coin);
+            return;
+        }
+        entity->flags = (u8)(entity->flags | 1);
+    }
+    rate[0] = coin->spin[0] * tick_dt;
+    rate[1] = coin->spin[1] * tick_dt;
+    rate[2] = coin->spin[2] * tick_dt;
+    NAT_STAGE_F32V(NAT_FRAME_ADDR(136, 0), rate, 3);
+    NAT_CALL(rotateuv(NAT_FRAME_ADDR(136, 0), nat_map_n64(coin->matrix)), (pp_rotateuv)(rate, coin->matrix));
 }
 
 PPRet pp_thunk_coin_object_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_coin_object_update(a[0].v.i, (s16)a[1].v.i);
+    pp_coin_object_update((EffectNode *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_coin_object_update = { "coin_object_update", 0x8010E0FCu, "ii", 'v', 32, pp_thunk_coin_object_update, 'g' };
