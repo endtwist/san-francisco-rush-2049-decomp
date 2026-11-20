@@ -1262,7 +1262,7 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 
 Assignment: 25 units (objects, race, track, battle, boot, hud, modes). **Converted and verified: 10 of 25** (`converted.tsv`, lane `r3-U6-pointers-objects-race-hud-modes`). `schedule.py`: 262 units to convert (was 272). Recorded on a
 reference tree (`main` plus the `PP_CALLREC` files of `native/loop`, 22 sessions): 22 of the 25 functions have calls (`debris_object_update`, `trk_road_tube`, `scene_node_model_draw` have none). Every converted function passes diffcheck over all
-recorded cases, the targeted seeds and the perturbed variants (24 per case); the variants that fail by leaving the domain of the function are listed by hash with the reason in `tools/native/evidence/r3-U6-skips.tsv` (4,000 hashes:
+recorded cases, the targeted seeds and the perturbed variants (24 per case); the variants that fail by leaving the domain of the function are listed by hash with the reason in `tools/native/evidence/r3-U6-skips.tsv` (3,266 hashes:
 `stunt_detect_flip` 1,256 and `stunt_detect_spin` 1,332 variants whose player index is outside the four native records, `code_string_encode` 669 whose stream width reaches past the 32-byte bit buffer, `AnimateSpeed` 6, `init_state_begin` 3).
 
 | function | file | cases | mutation (`--per 12`) |
