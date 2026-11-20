@@ -1759,3 +1759,47 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+## Round 4, U4-frontend-save-text (branch `native/r4-U4-frontend-save-text`, from `native/loop`)
+
+Assignment: the front-end text chain, results / pause screens, the ghost chain and the high-score entry (24 functions). **Converted and verified: 11 of 24** (`native` in `schedule.tsv`, lane `r4-U4-frontend-save-text` in `converted.tsv`);
+every number is from `diffcheck` on the recording of the 22 sessions on the merge base with `main` (`PP_CALLREC` build), targeted seeds whose result the reference computed (`seed_cases.py`), `--perturb 24` and `--mutate --per 12`.
+
+| function | cases (recorded + targeted seeds + perturbed, passing) | mutation (`--per 12`) |
+|---|---:|---|
+| `text_glyphs_emit` | 87 + 177 + 572 = 836 | 11/12 = 92% |
+| `text_draw_string` | 88 + 784 + 6,148 = 7,020 | 11/12 = 92% |
+| `text_cmd_queue_replay` | 3 + 81 + 1,189 = 1,273 | 11/12 = 92% (the survivor `op >= 7` to `> 7` is equivalent: operation 7 has no case) |
+| `text_draw_wrapped` | 11 + 0 + 60 = 71 | 10/12 = 83% |
+| `title_text_draw` | 23 + 0 + 28 = 51 | 2/2 |
+| `prompt_box_title_two_options_draw` | 0 + 144 + 505 = 649 | 12/12 |
+| `prompt_box_text_draw` | 0 + 480 + 615 = 1,095 | 12/12 |
+| `pause_menu_draw` | 44 + 0 + 83 = 127 | 12/12 |
+| `pause_panel_setup` | 13 + 0 + 18 = 31 | 9/10 = 90% (2 equivalent) |
+| `attract_text_draw` | 5 + 96 + 503 = 604 | 12/12 |
+| `postrace_screen_draw` | 110 (recorded + perturbed) | 10/12 = 83% |
+
+**Text chain.** `text_glyphs_emit -> text_draw_string -> text_draw_wrapped -> title_text_draw / prompt_box_*_draw` and the command queue (`text_draw_string` appends, `text_cmd_queue_replay` replays) are native on the loader's font
+(`NlFontMetrics`, as `text_width`): no emulated memory, the callees (`text_draw`, `text_width`, `ui_*`, `draw_tex_rect`, `text_strcpy`, ...) stay registry calls with `nat_map_n64` addresses. A string argument is a `u8 *` into a mapped
+window (`nat_win_map`; `text_draw_wrapped` writes the 0xFF marker byte before a 16-bit line and restores it). The 256 / 268-byte frame buffers of the originals (`strcpy` targets, `prompt_box_text_draw`'s string) are local arrays
+at their frame address (`nat_frame_local`). `nat_text.h` holds the queue-active flag: the byte at 0x8011474C is the top byte of the generated float word `arr_8011474C[0]`.
+The seeds found one fault of the first version of `text_glyphs_emit` that no session reaches (the fade byte of the colour, byte 3 of the big-endian word 0x80149B48, is the **low** byte of the host `u32`, not the struct member `raw_3C8`).
+
+**Model** (`heap_types.spec`, regenerated; `ser_test` 4 random images `bad_bytes=0`, 7,114 ranges, one home per byte; `core_tests.sh` passes in full; G-ram `--native-head` result below):
+`track_801527A4.shadow_color` (+0x17BC, the colour word of the style the queue last recorded; amount / x / y / bank / mode / variant were generated members), `count text_cmd_buf 800` (the queue is 800 bytes, the sessions touched 752),
+`title_text` (u8[12] at 0x8012029C: the static title string), `arr_80114A0C.strs` (ptr[11]: the 13 attract pages' string pointers), `pause_pos` (24-byte x / y records from 0x80117110, replaces `arr_801170B0` / `arr_801170B4`
+and the scalars 0x80117128 / 0x8011712C), `entry_name` (u8[24] at 0x80143EF0, replaces the one-byte `unk_80143EF0`).
+
+**Perturbed variants left out by hash** (`tools/native/targeted/r4_u4_skips.tsv`, 74 hashes, each a variant outside the function's domain): a box row / column or a table index perturbed beyond the table (native code faults on the bound where the original reads the
+neighbouring global: `prompt_box_*`, `attract_text_draw`), a language-table pointer word turned into a non-pointer (`attract_text_draw`), and bytes of `input_buffer` / `last_notch` words that no state member covers and the
+callee replay writes (`attract_text_draw`, `pause_panel_setup`: the known category of the earlier rounds).
+
+**Not converted: 13 units.** None of these is impossible; each was not reached in this attempt, and the state of each is:
+- `game_results_exit`, `results_player_panel_anim` (no session calls them; 1,916 and 116 lines): need seeds for the 12-row split-time table and the `results_rows` layout words (`b - 0x4E` is the `results_layout` table `ResultsLayout[16]` already in the model); `results_player_panel_anim` calls `game_results_exit`.
+- `results_screen_mode_set`: the box-handle arrays at 0x80149418 / 0x80146208 / 0x80149778 / 0x80149798 have no typed members yet (`pointer variable slot`); the rect table 0x801148E8 is `unlocks_4`.
+- `GetHighScoreName`: the charset pointer word 0x80117420 (`name_entry_80117420.charset`) points at a static string that needs a spec array at its address, and the per-player cursor halfwords at 0x80144C40 have no member.
+- `profile_slots_init`: the 3 / 36 `GhostRecord` array allocation (`heap_alloc` + `memset`) and the list heads 0x8012E6D8 / 0x80152020 (members at +4 and +12 are not in the model).
+- `blast_effect_spawn`: the effect-node and scene-node records (`track_10292`, `hud_options_x`, `models.v3C`) have no spec structs.
+- `audio_options_draw`: seeds and the `audio_options` members for the four rows; the callee `audio_options_slide_draw` is converted by another lane.
+- the ghost chain `ghost_slot_bind`, `ghost_load_inflate`, `pak_ghost_compress`, `ghost_slot_bind_back_select` (no session calls them) and `pak_note_scan` (calls `pak_poll`): the pak payload model (`h` / `arg0` interior pointers, the code-bit cursor 0x80116FE4) has no decided pointee, so none of the four can be typed.
+- `highscore_name_entry_draw` (0x80104704, `fe10_ptend.c`): not started; `postrace_screen_draw` calls it through the registry.

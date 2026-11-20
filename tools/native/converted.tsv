@@ -1071,3 +1071,14 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	r4-U4-frontend-save-text	types.h	PASS	836 cases
+prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	0x800DCDF4	r4-U4-frontend-save-text	types.h	PASS	649 cases
+text_draw_string	frontend/text_draw_string.c	0x800B6BEC	r4-U4-frontend-save-text	types.h	PASS	7020 cases
+text_cmd_queue_replay	track/text_cmd_queue_replay.c	0x800ED804	r4-U4-frontend-save-text	types.h	PASS	1273 cases
+text_draw_wrapped	camera/text_draw_wrapped.c	0x800BE078	r4-U4-frontend-save-text	types.h	PASS	71 cases
+title_text_draw	frontend/title_text_draw.c	0x80100B8C	r4-U4-frontend-save-text	types.h	PASS	51 cases
+pause_menu_draw	frontend/pause_menu_draw.c	0x8010B7FC	r4-U4-frontend-save-text	types.h	PASS	127 cases
+attract_text_draw	frontend/attract_text_draw.c	0x8010A53C	r4-U4-frontend-save-text	types.h	PASS	604 cases
+prompt_box_text_draw	frontend/prompt_box_text_draw.c	0x800DD0C0	r4-U4-frontend-save-text	types.h	PASS	1095 cases
+pause_panel_setup	frontend/pause_panel_setup.c	0x800B4FB0	r4-U4-frontend-save-text	types.h	PASS	31 cases
+postrace_screen_draw	frontend/postrace_screen_draw.c	0x80105480	r4-U4-frontend-save-text	types.h	PASS	110 cases

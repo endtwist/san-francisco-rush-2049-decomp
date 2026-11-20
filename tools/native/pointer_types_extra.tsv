@@ -30,7 +30,7 @@ function	variable	record_type	kind	source	evidence
 *	*[0x801497C8]	GfxCmd	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): gfxp: display list cursor, 8-byte commands (frame_task_submit.c)
 *	*[0x801497F0]	heap_80097798_1088	native	decided	spec ptrfield / ptrglobal: 39981435/61077271 weighted votes, all functions
 *	*[0x801497F8]	CollPoly	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): g_polys: 24-byte collision polygons (track_collision.h, trk_poly_test.c)
-*	*[0x80149800]	heap_80097798_17952	native	trace	1150920/1155684 weighted votes, all functions
+*	*[0x80149800]	heap_80097798_17952	native	decided	spec ptrfield / ptrglobal: 1150920/1155684 weighted votes, all functions
 *	*[0x80150E7C]	Slot136	placeholder	decided	arr_80150E68[5]: the base of the 136-byte venue object slots venue_placements_spawn walks ({object[3] s32 at +0, active s16 at +134}); no converted function reads it yet, the unit that does (venue_placements_spawn) types the array with a spec struct
 *	*[0x80150F38]	heap_800B2DF8_832	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): movcoll_bodies: the 64-byte body table in the 832-byte block (object_box_car_collide.c)
 *	*[0x801526DC]	RoadHeader	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): road header: six u16 counts (road_tables_init.c)

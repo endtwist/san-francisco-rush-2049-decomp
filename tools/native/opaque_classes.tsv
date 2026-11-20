@@ -102,14 +102,6 @@ frontend/results_player_panel_anim.c:56:80:ld:u32:?call:	results_player_panel_an
 frontend/results_player_panel_anim.c:68:13:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	68:13	pp_results_player_panel_anim	hand	expression		lay - 0x4E
 frontend/results_player_panel_anim.c:23:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	results_player_panel_anim	frontend/results_player_panel_anim.c	23:12	w2_str	hand	two_bases		LD(menu_assets.header) + idx_off
 frontend/results_player_panel_anim.c:23:53:ld:u16:%idx_off+?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	23:53	w2_str	hand	two_bases		LD(menu_assets.header) + idx_off
-frontend/title_text_draw.c:28:17:ld:u32:?call:	title_text_draw	frontend/title_text_draw.c	28:17	pp_title_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 33 * 4u
-frontend/title_text_draw.c:36:17:ld:u32:?call:	title_text_draw	frontend/title_text_draw.c	36:17	pp_title_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 32 * 4u
-frontend/postrace_screen_draw.c:79:44:ld:u16:?call:	postrace_screen_draw	frontend/postrace_screen_draw.c	79:44	pp_postrace_screen_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x36
-frontend/postrace_screen_draw.c:80:23:ld:u32:?call:*5+?call:pp_ld_u16*4	postrace_screen_draw	frontend/postrace_screen_draw.c	80:23	pp_postrace_screen_draw	mech	var_index	var:tt	tt + (LD(g_results.record_kind) * 4)
-frontend/postrace_screen_draw.c:81:40:ld:u16:?call:	postrace_screen_draw	frontend/postrace_screen_draw.c	81:40	pp_postrace_screen_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x36
-frontend/postrace_screen_draw.c:82:9:ld:u32:?call:*5+?call:pp_ld_u16*4	postrace_screen_draw	frontend/postrace_screen_draw.c	82:9	pp_postrace_screen_draw	mech	var_index	var:tt	tt + (LD(g_results.record_kind) * 4)
-frontend/postrace_screen_draw.c:92:49:ld:u16:?call:	postrace_screen_draw	frontend/postrace_screen_draw.c	92:49	pp_postrace_screen_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x6E
-frontend/postrace_screen_draw.c:93:13:ld:u32:?call:+?call:pp_ld_u16*4+r*4	postrace_screen_draw	frontend/postrace_screen_draw.c	93:13	pp_postrace_screen_draw	mech	var_index	var:col	col
 frontend/GetHighScoreName.c:153:137:ld:u8:*[0x80117420]+?call:	GetHighScoreName	frontend/GetHighScoreName.c	153:137	pp_GetHighScoreName	hand	expression		pp_ld_u32(0x80117420u) + LD(name_entry, player, cell) * 1u
 frontend/options_title_box_place.c:22:60:ld:u32:?call:	options_title_box_place	frontend/options_title_box_place.c	22:60	pp_options_title_box_place	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
 frontend/options_title_box_place.c:25:13:ld:u32:?call:	options_title_box_place	frontend/options_title_box_place.c	25:13	pp_options_title_box_place	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xC8
@@ -117,47 +109,11 @@ frontend/profile_slots_init.c:50:17:ld:u32:?call:	profile_slots_init	frontend/pr
 frontend/profile_slots_init.c:70:17:st:u32:?call:+i*4	profile_slots_init	frontend/profile_slots_init.c	70:17	pp_profile_slots_init	mech	global_ptr	glob:g_ghost.slot_table	LD(g_ghost.slot_table) + i * 4u
 frontend/results_standings_stunt_draw.c:83:26:ld:u32:?call:	results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	83:26	pp_results_standings_stunt_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x208
 frontend/results_standings_stunt_draw.c:86:26:ld:u32:?call:	results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	86:26	pp_results_standings_stunt_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x354
-frontend/prompt_box_title_two_options_draw.c:43:5:ld:u32:?call:	prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	43:5	pp_prompt_box_title_two_options_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3B0
-frontend/prompt_box_title_two_options_draw.c:46:5:ld:u32:?call:+?call:pp_ld_u16*4	prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	46:5	pp_prompt_box_title_two_options_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/prompt_box_title_two_options_draw.c:46:5:ld:u16:?call:	prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	46:5	pp_prompt_box_title_two_options_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/text_glyphs_emit.c:59:24:ld:u8:s3+t2	text_glyphs_emit	frontend/text_glyphs_emit.c	59:24	pp_text_glyphs_emit	hand	two_bases		t2 + s3
-frontend/text_glyphs_emit.c:59:49:ld:u8:s3+t2	text_glyphs_emit	frontend/text_glyphs_emit.c	59:49	pp_text_glyphs_emit	hand	two_bases		t2 + s3 + 1
-frontend/text_glyphs_emit.c:60:24:ld:u8:s3+t2	text_glyphs_emit	frontend/text_glyphs_emit.c	60:24	pp_text_glyphs_emit	hand	two_bases		t2 + s3
-frontend/text_glyphs_emit.c:65:23:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	65:23	pp_text_glyphs_emit	hand	register_name		v0 + 2
-frontend/text_glyphs_emit.c:65:42:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	65:42	pp_text_glyphs_emit	hand	register_name		v0 + 3
-frontend/text_glyphs_emit.c:73:17:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	73:17	pp_text_glyphs_emit	hand	register_name		v0 + 0xA
-frontend/text_glyphs_emit.c:73:44:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	73:44	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:74:23:ld:u8:*[?call:+s1*12]+v1	text_glyphs_emit	frontend/text_glyphs_emit.c	74:23	pp_text_glyphs_emit	hand	expression		pp_ld_u32(LD(g_text.glyphs) + s1 * 12) + v1
-frontend/text_glyphs_emit.c:74:32:ld:u32:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	74:32	pp_text_glyphs_emit	mech	global_ptr	glob:g_text.glyphs	LD(g_text.glyphs) + s1 * 12
-frontend/text_glyphs_emit.c:78:22:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	78:22	pp_text_glyphs_emit	mech	var_index	var:g	g + 5
-frontend/text_glyphs_emit.c:85:18:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	85:18	pp_text_glyphs_emit	mech	var_index	var:g	g + 8
-frontend/text_glyphs_emit.c:86:18:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	86:18	pp_text_glyphs_emit	mech	var_index	var:g	g + 6
-frontend/text_glyphs_emit.c:87:17:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	87:17	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:88:24:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	88:24	pp_text_glyphs_emit	hand	register_name		v0 + 6
-frontend/text_glyphs_emit.c:91:26:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	91:26	pp_text_glyphs_emit	mech	var_index	var:g	g + 9
-frontend/text_glyphs_emit.c:91:48:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	91:48	pp_text_glyphs_emit	mech	var_index	var:g	g + 7
-frontend/text_glyphs_emit.c:96:27:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	96:27	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:96:56:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	96:56	pp_text_glyphs_emit	hand	register_name		v0 + 6
-frontend/text_glyphs_emit.c:97:51:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	97:51	pp_text_glyphs_emit	mech	var_index	var:g	g + 8
-frontend/text_glyphs_emit.c:97:69:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	97:69	pp_text_glyphs_emit	mech	var_index	var:g	g + 6
-frontend/text_glyphs_emit.c:105:13:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	105:13	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:105:42:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	105:42	pp_text_glyphs_emit	hand	register_name		v0 + 7
-frontend/text_glyphs_emit.c:106:42:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	106:42	pp_text_glyphs_emit	hand	register_name		v0 + 6
 frontend/game_results_exit.c:79:17:ld:u32:?call:	game_results_exit	frontend/game_results_exit.c	79:17	pp_game_results_exit	hand	expression		b - 0x4E
 frontend/game_results_exit.c:38:12:ld:u32:%extra+?call:+?call:pp_ld_u16*4	game_results_exit	frontend/game_results_exit.c	38:12	w2_string	hand	two_bases		tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
 frontend/game_results_exit.c:38:28:ld:u16:%idx_off+?call:	game_results_exit	frontend/game_results_exit.c	38:28	w2_string	hand	two_bases		LD(menu_assets.header) + idx_off
 frontend/audio_options_title_box_set.c:54:151:ld:u32:?call:	audio_options_title_box_set	frontend/audio_options_title_box_set.c	54:151	pp_audio_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 233 * 4u
 frontend/audio_options_title_box_set.c:59:21:ld:u32:?call:	audio_options_title_box_set	frontend/audio_options_title_box_set.c	59:21	pp_audio_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 52 * 4u
-frontend/prompt_box_text_draw.c:36:5:ld:u32:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	36:5	pp_prompt_box_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x1A0
-frontend/prompt_box_text_draw.c:37:5:ld:u32:?call:+?cond	prompt_box_text_draw	frontend/prompt_box_text_draw.c	37:5	pp_prompt_box_text_draw	hand	expression		LD(g_lang_strs) + (wide ? 0x19C : 0x198)
-frontend/prompt_box_text_draw.c:58:9:ld:u32:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	58:9	pp_prompt_box_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3B0
-frontend/prompt_box_text_draw.c:64:9:ld:u32:?call:+?call:pp_ld_u16*4	prompt_box_text_draw	frontend/prompt_box_text_draw.c	64:9	pp_prompt_box_text_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/prompt_box_text_draw.c:64:9:ld:u16:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	64:9	pp_prompt_box_text_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/attract_text_draw.c:46:44:ld:u16:?call:	attract_text_draw	frontend/attract_text_draw.c	46:44	pp_attract_text_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header)
-frontend/attract_text_draw.c:47:19:ld:u32:*[0x80154394]*4+?call:+?call:pp_ld_u16*4	attract_text_draw	frontend/attract_text_draw.c	47:19	pp_attract_text_draw	mech	var_index	var:t	t
-frontend/pause_panel_setup.c:59:49:ld:u16:?call:	pause_panel_setup	frontend/pause_panel_setup.c	59:49	pp_pause_panel_setup	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x70
-frontend/pause_panel_setup.c:60:30:ld:u32:?call:+?call:pp_ld_u16*4+off	pause_panel_setup	frontend/pause_panel_setup.c	60:30	pp_pause_panel_setup	hand	two_bases		tab + off + 4
-frontend/pause_panel_setup.c:39:37:ld:u32:%off+?call:	pause_panel_setup	frontend/pause_panel_setup.c	39:37	w2_str	hand	two_bases		LD(g_lang_strs) + off
 frontend/audio_options_slide_draw.c:50:13:ld:u32:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	50:13	pp_audio_options_slide_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xD0
 frontend/audio_options_slide_draw.c:51:35:ld:u32:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	51:35	pp_audio_options_slide_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xD0
 frontend/audio_options_slide_draw.c:64:19:ld:u32:?call:+?call:pp_ld_u16*4+i*4	audio_options_slide_draw	frontend/audio_options_slide_draw.c	64:19	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x4E) * 4 + i * 4
@@ -167,8 +123,6 @@ frontend/audio_options_slide_draw.c:77:35:ld:u32:?call:+?call:pp_ld_u16*4	audio_
 frontend/audio_options_slide_draw.c:77:76:ld:u16:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	77:76	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x20
 frontend/audio_options_slide_draw.c:83:21:ld:u32:?call:*5+?call:pp_ld_u16*4	audio_options_slide_draw	frontend/audio_options_slide_draw.c	83:21	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (LD(g_options.music_mode) * 4) + pp_ld_u16(LD(menu_assets.header) + 0x50) 
 frontend/audio_options_slide_draw.c:84:38:ld:u16:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	84:38	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x50
-frontend/pause_menu_draw.c:55:35:ld:u32:*[0x8017A4F0]+?call:pp_ld_u16*4+var_s2	pause_menu_draw	frontend/pause_menu_draw.c	55:35	pp_pause_menu_draw	hand	no_base		(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u
-frontend/pause_menu_draw.c:55:76:ld:u16:?call:	pause_menu_draw	frontend/pause_menu_draw.c	55:76	pp_pause_menu_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 112 * 1u
 frontend/audio_options_draw.c:51:23:ld:u32:?call:+?call:pp_ld_u16*4+row*4	audio_options_draw	frontend/audio_options_draw.c	51:23	pp_audio_options_draw	hand	expression		tbl(0x4E) + row * 4u
 frontend/audio_options_draw.c:53:9:ld:u32:?call:+?call:pp_ld_u16*4+row*4	audio_options_draw	frontend/audio_options_draw.c	53:9	pp_audio_options_draw	hand	expression		tbl(0x4E) + row * 4u
 frontend/audio_options_draw.c:65:35:ld:u32:?call:+?call:pp_ld_u16*4	audio_options_draw	frontend/audio_options_draw.c	65:35	pp_audio_options_draw	hand	expression		tbl(0x20)
