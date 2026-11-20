@@ -1256,3 +1256,52 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+
+## Round 3, U6-pointers-objects-race-hud-modes (branch `native/r3-U6-pointers-objects-race-hud-modes`, from `native/loop`)
+
+Assignment: 25 units (objects, race, track, battle, boot, hud, modes). **Converted and verified: 10 of 25** (`converted.tsv`, lane `r3-U6-pointers-objects-race-hud-modes`). `schedule.py`: 262 units to convert (was 272). Recorded on a
+reference tree (`main` plus the `PP_CALLREC` files of `native/loop`, 22 sessions): 22 of the 25 functions have calls (`debris_object_update`, `trk_road_tube`, `scene_node_model_draw` have none). Every converted function passes diffcheck over all
+recorded cases, the targeted seeds and the perturbed variants (24 per case); the variants that fail by leaving the domain of the function are listed by hash with the reason in `tools/native/evidence/r3-U6-skips.tsv` (4,000 hashes:
+`stunt_detect_flip` 1,256 and `stunt_detect_spin` 1,332 variants whose player index is outside the four native records, `code_string_encode` 669 whose stream width reaches past the 32-byte bit buffer, `AnimateSpeed` 6, `init_state_begin` 3).
+
+| function | file | cases | mutation (`--per 12`) |
+|---|---|---:|---|
+| `stunt_detect_flip` | modes | 8,182 | 11 of 12 = 92% |
+| `stunt_detect_spin` | modes | 8,278 | 10 of 12 = 83% |
+| `code_string_encode` | modes | 4,253 | 5 of 5 |
+| `snd_listener_voice_pools_init` | hud | 1 | 9 of 11 = 82% |
+| `AnimateSpeed` | hud | 368 | **7 of 12 = 58%, below the bar**: the five survivors (`+ 0x30` of two digits, `metric != 0`, `f0 < 0`, the speed product) change only the digit buffer, a local that `text_draw` reads from the original's frame; the harness compares no frame word, and `f0 < 0.0` to `<=` is equivalent (negating 0.0). Same harness limit as `target_knockdown_start` (round 2) |
+| `circuit_code_build` | save | 1 (one recorded call, perturbation keeps no variant: the callee log changes) | 2 of 2 |
+| `init_state_begin` | modes | 480 | 10 of 12 = 83% (survivors: `i < num_humans` to `<=` needs a seed with a handle in the next player slot, and one `mirror_mode >= 2`) |
+| `unl_recompute` | modes | 1,742 | 12 of 12 (`r3u6_unl.py`: every threshold of the mileage, stunt-point and battle-point totals at the threshold, one below and one above) |
+| `pak_note_block_checksum_update` | objects | 23 | 3 of 3 |
+| `player_conditional_check` | race | 25 | 1 of 1 |
+
+**Seeds:** `tools/native/targeted/r3u6_code.py` (`code_string_encode`: 230 seeds, 212 recorded by the reference), `r3u6_stunt.py` (the two detectors: 1,260 and 1,242 seeds, every side of the window, assist and limit tests), `r3u6_unl.py` (75 threshold seeds);
+`init_state_begin` takes `dc-vary` variants of the mirror mode word.
+
+**Opaque rows rewritten:** `AnimateSpeed` `LD(g_lang_strs) + (metric ? 0x32C : 0x328)` is `nat_str_entry(lang_text.strs, metric ? 0x32C : 0x328)`; `init_state_begin.c:135 / 137` the option byte run is a switch over the members of
+`options` (byte 17 is `unk_80146119`, the model keeps it apart) and the circuit rows `circuit_schedule[race_index]` / `arr_801543D8[race_index]`; `stunt_detect_flip.c:219` and `stunt_detect_spin.c:216` call `nat_stunt_award` (`native/nat_stunt.h`).
+
+**Model, loader and harness changes** (`core_tests.sh`, G-ram below):
+- `heap_types.spec`: `global unk_8013C090 f32` (the float `snd_listener_voice_pools_init` stores; `ctrl_config` shrinks to its four rows), `field heap_800C84FC_320 +4 u32 prev` (the link `list_insert_before` writes).
+- `tools/loaders/layouts.spec`: `ProfSession` members `b5`, `b7`, `b8`, `b9`, `w12` (`nl_gen.h` regenerated): the circuit session bytes `circuit_code_build` writes into the code stream and `init_state_begin` reads at profile +1785 / +1787.
+- `native/profile_types.h`, `native/nat_thunk.h`: the profile views carry the N64 words behind the typed pointers (`ProfileResource.fields_n64`, `ProfileObject.lookup`), and `nat_profile_store` writes a changed profile back (a writer of the profile: `pak_note_block_checksum_update`).
+- `native/nat_font.h`: `nat_font_bank` decodes a font the thunk did not register (a font a callee installed during the call: `text_font_set` followed by the refresh) on first use; the eight text functions that use the header were re-recorded and pass (117 unique cases).
+
+**Gates (measured):** `core_tests.sh`: `ser_test` 4 random images, 0 bad bytes, 6,532 ranges, 3,459,416 mapped bytes, one home per byte; `platform_test` 695,536 checks, 0 failed; the other standalone tests pass.
+G-ram `--native-head` (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base `c6757b7a`): **22 of 22 sessions identical in every field, 140,876 fields, 730 s**.
+
+**Left (15 units), with the reason of each:**
+- `car_sounds_stop`: converted and verified in this session (12 recorded cases, 288 perturbations of which 96 valid, mutation 7 of 7) and then **reverted**. It needs the sound layers as members (`arr_80140420` handle and values of its four 20-byte layers, `arr_80140640`
+  values 2 and 3, `layers`, `sfx_enable.ready_all`); every one of those `extend` lines takes bytes from the 1,056-byte block `unk_801403DC` and the generator then drops that block's members (64 to 52, 40 or 9) that converted files read
+  (`options_defaults_init` `unk_3D4`, `AnimateDot` `unk_3FC`, `scene_reset` `unk_23C`). The block's members have to be re-homed first (a model decision for the lane that owns `unk_801403DC`).
+- `car_engine_sound_update`: the same layer members, and the car sound definition rows at 0x8010FD80 (one struct root whose `u16` members the model holds as `f32` views). `schedule.py` lists it as convertible since `player_conditional_check` is native.
+- `trk_surface_probe`, `trk_road_tube`, `world_raycast`: the road segment table behind `g_segs` (132-byte records of the loaded track) has no typed view, and the callees `coll_quad_find`, `trk_polylist_decode`, `trk_poly_test`, `trk_rot01`, `trk_rot12`, `fPathInterp` fill the caller's frame cells. Not started.
+- `AnimateTrackMap`: `Blit.info` is an untyped pointer; the texture record it points at (`data` at +24, a 64 by 64 4-bit buffer) has no model entry. Not started.
+- `RaceStateMachine_Update`: the level object list is `Target` records of the object pool (members +0 next, +96, +100 are not in the spec), the table at 0x8015418C indexed by the pad is not a model array (`track_801527A4.unk_0_19E8` is its first byte), and 15 callees. Analysed, not converted.
+- `race_stats_commit`: writes the stats of the profile (`NlProfile.track` is read-only in the views, the record layout of the global table at 0x80150F88 is not in the model: `samples`, `means`, counts, distance), the `places` table and `players.handle`. Analysed, not converted.
+- `car_exhaust_flames_update`: the scene nodes behind `ModelRec.obj` (a `u32` address of a node with the matrix at +0 and the translation at +36) have no record type. Analysed, not converted.
+- `object_box_car_collide`: the `object` argument is a record at 0x8014E4F0 .. (not `cars[]`: `rec_Car_1640` is the decompiler's name) with the table index at +101; no model entry. `MovcollBody` / `MovcollRec` of round 2 cover the box records it reads. Analysed, not converted.
+- `debris_object_update`, `playgame_state_change` (610 lines), `race_car_reset_check`, `scene_node_model_draw` (1,454 lines), `scene_walk` (1,841 lines): not started.

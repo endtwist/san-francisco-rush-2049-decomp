@@ -230,9 +230,9 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
         for (i = 0; i < num_humans; i++) {
             for (j = 0; j < 4; j++)
                 NAT_AT(NAT_AT(unlock_circuits, i).circuit, j) = 1;
-            if (unk_80156994 == 0)
-                NAT_AT(unlock_circuits, i).circuit[2] = 0;
         }
+        if (unk_80156994 == 0)
+            NAT_AT(unlock_circuits, i).circuit[2] = 0;      /* once, after the loop, with i == num_humans (the original's brace): a fifth player's row is past the table */
     } else {
         i = 0;
         if (i < num_humans) {
