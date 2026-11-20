@@ -17,7 +17,6 @@
  * recorded ones (nat_stage.h; the original's frame is 40 bytes: the offset at +0, the corner at +12, the box-frame point at +24).
  *
  * ROM: 0x8010C02C (696 bytes)
- * dc-direct: 0x800FD9F8=physics/car_object_collide.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800A61B0=math/mat3_mul_vec3.c
  */
 #include <stddef.h>
 #include "pp_rt.h"

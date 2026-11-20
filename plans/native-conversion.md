@@ -1759,3 +1759,34 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+## Round 4, batch B2 (branch `native/r4-B2`, audio and objects)
+
+`car_sounds_stop` and `object_box_car_collide` (entry B2 of `tools/native/rounds/round4.json`, in its order) are native C: typed `Car`, `arr_80140420_t`, `arr_80140640_t`, `layers_t`, `Target`,
+`MovcollBody` / `MovcollRec`, real locals, no `PP_FRAME`. Recorded on a reference tree (`c6757b7a` plus the four `PP_CALLREC` files), 22 sessions; `diffcheck` with the generated state module,
+`--perturb 24`, mutation `--per 12` / `--per 30` (`"via": "native-diffcheck"`, `native-handports.json`, `wave1.json`). Both functions are called in the sessions (10 and 9 sessions).
+
+| function | recorded | seeds | cases that pass (distinct) | skipped | mutants killed |
+|---|---:|---:|---:|---:|---|
+| `car_sounds_stop` | 12 distinct | 524 (`targeted/r4_B2_car_sounds_stop.py`: slots 0..5, ready byte, modes 2 / 0 / 1 / 3, every mix of live and empty handles, the impact layers and handles of mode 2) | 2,250 | 38 | 7/7 (100%, 7 executed sites) |
+| `object_box_car_collide` | 55 distinct | 517 (`targeted/r4_B2_object_box_car_collide.py`: centre distance exactly at, below and above the radius sum, car not collidable, every corner as the first inside, points on and just outside each of the six limits) | 10,813 | 38 | 24/24 (100%, 24 executed sites, on the 572 recorded and seeded cases) |
+
+Evidence class kept (V3, both at 100%). The recorded sessions of `object_box_car_collide` stop at the radius test; the corner loop is reached only by the seeds. Seed notes:
+- A seed's callee answers (`vec3_mul_mat3`, `mat3_mul_vec3` results) are chosen by the author; the reference does not run the callees, so the record it writes carries no words-read for them
+  and the harness could not check the corner and offset vectors the function leaves in the frame (the first mutation run left the six arithmetic sites of the corner on 18/24). `targeted/r4_B2_add_in_words.py`
+  puts the words the callees would read back into the reference's records; the unconverted port is run on the result first (`diffcheck --cases DIR --tree REF`, 572 of 572 pass, the words are enforced there),
+  then the native code. Seeds that differ only in a callee's answer collapse into one case unless an entry word differs: the unused low half of the slot cell tells them apart.
+- `dc-direct` in the header of a file that calls its callees through `NAT_CALL` hides the callee calls from the harness (a missing call is not flagged: a function that returned at once passed 572 of 572);
+  `object_box_car_collide` has no `dc-direct` line, its diffcheck links the callee files with `--extra` (`car_object_collide.c`, `vec3_mul_mat3.c`, `mat3_mul_vec3.c`, `car_push_apply.c`, `vec3_length.c`).
+
+Skipped perturbed variants (`tools/native/evidence/r4-B2-skips.tsv`, 76 hashes, all outside the domain): a car slot outside the tables (`car_sounds_stop` outside 0..7 at `NAT_AT(sfx_ready, slot)`: 38;
+`object_box_car_collide` outside 0..5 at `NAT_AT(cars, slot)`: 38). The audit rows are resolved: `car_sounds_stop` row 64 (OOB overlay aliasing: every table indexed through `NAT_AT`, the mode 2 tables hold the
+four local players, a slot of 4 or 5 in mode 2 faults); `object_box_car_collide` rows D01735 (frame -> locals, three vectors), D01502 / D01420 (the stale frame word and the never-written reads: every value read
+comes from the image or a local), D00652 (`arr[i]` over `cars` and `movcoll_body(index)`, the index and the table pointer tested first), D00071 (the frame locals handed to the callees are `&local`; under the
+harness `NAT_CALL` replays the registry call, with the 40-byte frame of the original at +0 offset, +12 corner, +24 box-frame point).
+
+Model change (additive, `heap_types.spec`; `types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md` regenerated with `gen_native.py`; `shape_check.py` unchanged): `MovcollRec.bodyy` (+16, two floats: the box's upper
+and lower y limit), `MovcollRec.radius` (+24), `Target.index` (+101, s8: the slot of the object's moving collision body, read by `object_box_car_collide`; `venue_object_spawn_node` stores it as `Node.index`). Names are proposals.
+Shared files touched: `tools/native/heap_types.spec` and the five generated files above, `tools/native/converted.tsv` (two rows), `tools/port/data/mutation/native-handports.json` and `wave1.json` (two entries).
+Gates: `make -C game/runtime regcheck` 0 errors (1,172 registry entries, 240 hand entries; regcheck.py 3,291 call sites); `tools/native/core_tests.sh` exit 0 (`platform_test: 695536 checks, 0 failed`,
+`codec_check: deflate 134/134, lzss 48/48`) after the model change.

@@ -46,6 +46,28 @@
   "src_sha": "8e8213205f3043905165263441ea7e1d686964c2d384068b4a25838278c31462",
   "via": "native-diffcheck"
  },
+ "car_sounds_stop": {
+  "cases": 2250,
+  "code_lines": 33,
+  "equivalent": 0,
+  "executed_lines": 33,
+  "killed": 7,
+  "log": [
+   "' != ' -> ' == ' line 57: killed",
+   "' != ' -> ' == ' line 55: killed",
+   "' == ' -> ' != ' line 53: killed",
+   "' == ' -> ' != ' line 63: killed",
+   "' < ' -> ' <= ' line 65: killed",
+   "' < ' -> ' <= ' line 56: killed",
+   "' != ' -> ' == ' line 60: killed"
+  ],
+  "mutants": 7,
+  "sites_executed": 7,
+  "sites_total": 7,
+  "src": "game/audio/car_sounds_stop.c",
+  "src_sha": "26d6972053a45db43d5704939bdfa86f657d7a907720d45f7f37ff874fd689ea",
+  "via": "native-diffcheck"
+ },
  "crash_wreck_timer": {
   "cases": 601,
   "cases_left_out": 55,
