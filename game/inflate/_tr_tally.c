@@ -58,8 +58,8 @@ PPRet pp_thunk__tr_tally(const PPArg *a)
     internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
     DflBind lb, db;
 
-    dfl_bind(&lb, &s->l_buf, s->lit_bufsize);
-    dfl_bind16(&db, &s->d_buf, 2 * s->lit_bufsize);
+    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
+    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
     r.i = (u32)_tr_tally(s, a[1].v.i, a[2].v.i);
     dfl_restore(&lb);
     dfl_restore(&db);

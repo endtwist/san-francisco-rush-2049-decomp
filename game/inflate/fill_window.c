@@ -12,6 +12,8 @@
  * advances next_in, avail_in and total_in; it has no ROM address of its own.
  *
  * ROM: 0x800AA454 (692 bytes)
+ *
+ * dc-inline: 0x80007C68   (memcpy: the window slide and read_buf copy directly)
  */
 #include "pp_rt.h"
 #include "native/types.h"

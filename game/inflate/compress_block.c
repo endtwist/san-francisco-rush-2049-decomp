@@ -65,8 +65,8 @@ PPRet pp_thunk_compress_block(const PPArg *a)
     DflBind pend, lb, db;
 
     dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
-    dfl_bind(&lb, &s->l_buf, s->lit_bufsize);
-    dfl_bind16(&db, &s->d_buf, 2 * s->lit_bufsize);
+    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
+    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
     compress_block(s, (const ct_data_s *)nat_ptr(a[1].v.i), (const ct_data_s *)nat_ptr(a[2].v.i));
     dfl_restore(&pend);
     dfl_restore(&lb);

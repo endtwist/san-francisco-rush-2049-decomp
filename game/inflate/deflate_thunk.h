@@ -17,6 +17,7 @@
 
 /* bytes of each buffer a thunk binds: the game's sizes are window 2048, prev 2048, head 4096, overlay 4096, bound with 16384 bytes of room (windowBits 10, memLevel 4) */
 #define DFL_BUF_WINDOW 4608u
+#define DFL_MAX_BIND 65536u
 
 typedef struct DflBind {
     void **slot;      /* the state member */
@@ -33,8 +34,8 @@ static inline u8 *dfl_bind(DflBind *b, void **slot, u32 len)
 {
     u32 i;
 
-    if (len > 2 * DFL_BUF_WINDOW)
-        len = 2 * DFL_BUF_WINDOW;      /* a perturbed size outside the game's: the case fails on its own */
+    if (len > DFL_MAX_BIND)
+        len = DFL_MAX_BIND;            /* a perturbed size outside the game's: the case fails on its own */
     b->slot = slot;
     b->n64 = *slot ? nat_map_n64(*slot) : 0;
     b->base = NULL;
@@ -69,8 +70,8 @@ static inline u16 *dfl_bind16(DflBind *b, void **slot, u32 len)
     u32 i;
     u16 *h;
 
-    if (len > 2 * DFL_BUF_WINDOW)
-        len = 2 * DFL_BUF_WINDOW;      /* a perturbed size outside the game's: the case fails on its own */
+    if (len > DFL_MAX_BIND)
+        len = DFL_MAX_BIND;            /* a perturbed size outside the game's: the case fails on its own */
     b->slot = slot;
     b->n64 = *slot ? nat_map_n64(*slot) : 0;
     b->base = NULL;
@@ -133,12 +134,12 @@ static inline void dfl_flush(DflBind *b)
     if (b->owns && b->base) {
         if (b->is16) {
             for (i = 0; i < b->len / 2; i++)
-                if (((u16 *)b->base)[i] != ((u16 *)b->orig)[i])
-                    nt_wr16(b->base_n64 + 2 * i, ((u16 *)b->base)[i]);
+                if (((u16 *)b->base)[i] != ((u16 *)b->orig)[i]) {
+                    nt_wr16(b->base_n64 + 2 * i, ((u16 *)b->base)[i]); }
         } else {
             for (i = 0; i < b->len; i++)
-                if (b->base[i] != b->orig[i])
-                    nt_wr8(b->base_n64 + i, b->base[i]);
+                if (b->base[i] != b->orig[i]) {
+                    nt_wr8(b->base_n64 + i, b->base[i]); }
         }
         free(b->base);
         free(b->orig);

@@ -49,8 +49,8 @@ PPRet pp_thunk_model_record_f10_get(const PPArg *a)
     if (idx >= 0 && idx < 64 && idx < lang.unk_0_0 && model_tabs[idx].count > 0) {
         base = model_tabs[idx].ptr ? nat_map_n64(model_tabs[idx].ptr) : 0;
         count = model_tabs[idx].count > 1024 ? 1024 : model_tabs[idx].count;
-        models = (NlModel *)calloc((size_t)count, sizeof *models);
-        for (s32 i = 0; i < count; i++) {
+        models = (NlModel *)calloc((size_t)count + 1, sizeof *models);       /* one record past the count, read from the image: a boundary index must not reach it */
+        for (s32 i = 0; i <= count; i++) {
             u32 w = nat_peek_u32(base + 88u * (u32)i + 16u);
             memcpy(&models[i].radius, &w, sizeof w);
         }

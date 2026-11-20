@@ -43,17 +43,16 @@ PPRet pp_thunk_flush_pending(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r);
     z_stream_s *strm = (z_stream_s *)nat_obj_at(NAT_SID_z_stream_s, a[0].v.i);
     internal_state *s = strm->state;
-    DflBind out, pend, pout;
+    DflBind out, pout;
 
+    /* the call reads through pending_out only (pending_buf is a pointer value it may copy): that member's bytes are the source */
     dfl_bind(&out, &strm->next_out, DFL_BUF_WINDOW);
-    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
-    dfl_bind_inner(&pout, &s->pending_out, &pend);
+    dfl_bind(&pout, &s->pending_out, DFL_BUF_WINDOW);
     flush_pending(strm);
     dfl_restore(&out);
     dfl_restore(&pout);
-    dfl_restore(&pend);
     dfl_flush(&out);
-    dfl_flush(&pend);
+    dfl_flush(&pout);
     return r;
 }
 const PPPortInfo pp_info_flush_pending = { "flush_pending", 0x800A80D0u, "i", 'v', 32, pp_thunk_flush_pending, 'g' };
