@@ -23,7 +23,6 @@ pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, n
 pp_code_bits_read	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_code_string_encode	out	the observed values are not in a modelled block (100% none)
 pp_compress_block	s	function not reached by the 22 sessions and no typed caller argument
-pp_controls_map_apply	config	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	m	no usable type (nostruct)

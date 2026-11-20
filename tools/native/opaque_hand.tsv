@@ -35,9 +35,6 @@ hud_coin_icons_draw	hud/hud_coin_icons_draw.c:61:47	pp_hud_coin_icons_draw	expre
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:62:74	pp_hud_coin_icons_draw	expression	a0 - 0x1C
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:70:55	pp_hud_coin_icons_draw	expression	a0 - 0x20
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:71:61	pp_hud_coin_icons_draw	expression	a0 - 0x1C
-hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:63:5	pp_hw_codebook_fetch	two_bases	LD(g_recs) + LD(nrec) * 12u + 4
-hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:64:5	pp_hw_codebook_fetch	two_bases	LD(g_recs) + LD(nrec) * 12u + 0
-hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:65:5	pp_hw_codebook_fetch	two_bases	LD(g_recs) + LD(nrec) * 12u + 8
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:282:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:53:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
 init_state_begin	modes/init_state_begin.c:135:25	pp_init_state_begin	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1787
