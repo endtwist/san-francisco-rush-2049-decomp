@@ -1071,3 +1071,5 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+visual_objects_update	render/visual_objects_update.c	0x800B55FC	r4-B3	types.h	PASS	11 cases
+results_flow_update	frontend/results_flow_update.c	0x800F5F90	r4-B3	types.h	PASS	3851 cases (162 targeted seeds, none recorded in the sessions)

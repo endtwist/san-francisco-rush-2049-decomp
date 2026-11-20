@@ -89,7 +89,7 @@ void pp_results_flow_update(void)
             u32 time_bits;
 
             for (i = 0; i < 6; i++)
-                places[i] = (u8)game_car[i].place_EE;
+                places[i] = (u8)NAT_AT(game_car, i).place_EE;
             keep = circuit.race_index;
             memcpy(&time_bits, &time, sizeof time_bits);
             if (NAT_HARNESS())
