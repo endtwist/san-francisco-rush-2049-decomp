@@ -10,61 +10,84 @@
  * (object_manager_update is the text width). Returns 1.
  *
  * ROM: 0x8010B5D0 (556 bytes)
+ * Native: the task record is a Blit; the 56-byte frame buffer is a local array (nat_frame_local; it starts from the bytes the original's frame held and is staged
+ * for the text callees that read it); the player's name is the string inside the note object the player handle names (nat_peek_u32 of the handle's first word, as
+ * results_standings_text); the strings are the language tables (nat_be32 of the entries, handed on as addresses); the formats 0x801210CC and 0x801210E0 are ROM
+ * strings handed to the text sprintf callee as their addresses.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_bounds.h"
+#include "native/nat_str.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
-s32 pp_battle_round_text_draw(u32 rec)
+s32 pp_battle_round_text_draw(Blit *rec);
+
+s32 pp_battle_round_text_draw(Blit *rec)
 {
-    PP_FRAME(fp, 0x98);
-    if (pp_ld_s8(rec + 0x1A) != 0) {
-        pp_st_s8(rec + 0x1A, 0);
-        UpdateBlit(rec);
-        if (pp_ld_s8(rec + 0x1A) != 0)
+    u8 buf[0x38];
+    u32 buf_addr;
+    s32 x, y;
+    u32 str;
+    u32 w;
+
+    if (rec->hide != 0) {
+        rec->hide = 0;
+        UpdateBlit(nat_map_n64(rec));
+        if (rec->hide != 0)
             return 1;
     }
+    memset(buf, 0, sizeof buf);
+    buf_addr = nat_frame_local(buf, sizeof buf, 0x98, 0x60);
+    NAT_LOAD_BYTES(buf_addr, buf, sizeof buf);
     text_depth_set(0.0f);
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    pp_st_u32(fp + 0x44, text_font_set(13));
-    rom_osSendMesg(0x801461D0u, 0, 0);
-    s32 x = LD(pause_panel.anchor_x), y = LD(pause_panel.anchor_y);
-    u32 buf = fp + 0x60, str = buf;
-    pp_st_u32(fp + 0x88, buf);
-    pp_st_u32(fp + 0x90, (u32)x);
-    pp_st_u32(fp + 0x8C, (u32)y);
-    if (pp_ld_s8(0x80117350u) != 0) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x801210CCu),
-                  pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
+    rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
+    text_font_set(13);
+    rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
+    x = pause_panel.anchor_x;
+    y = pause_panel.anchor_y;
+    str = buf_addr;
+    if (unk_80117284.unk_CC != 0) {
+        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x801210CCu),
+                  pp_ai((u32)unk_8015698C + 1u), pp_ai(nat_be32(lang_text.strs, 0x3A4)));
         text_color_set(1);
     } else {
-        s32 st = LD(walk_disable);
+        s32 st = walk_disable;
+
         if (st == 7 || st == 8) {
-            u32 idx = pp_ld_u16(LD(menu_assets.header) + 0x70);
-            str = pp_ld_u32(LD(menu_assets.strings) + idx * 4u + (u32)st * 4u);
-            pp_st_u32(fp + 0x88, str);
+            u32 idx = nat_be16(lang_text.header, 0x70);
+
+            str = nat_be32(lang_text.strings, idx * 4u + (u32)st * 4u);
             text_color_set(1);
         } else if (st == 6) {
-            pp_st_u8(buf, 0);
+            buf[0] = 0;
         } else {
-            u32 t = LD(p1_cur, 5, buttons);
-            u32 rp = LD(players, t, handle);
-            u32 idx = pp_ld_u16(LD(menu_assets.header) + 0x70);
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x801210E0u),
-                      pp_ai(pp_ld_u32(rp) + 0x14), pp_ai(pp_ld_u32(LD(menu_assets.strings) + idx * 4u)));
-            text_color_set(pp_ld_u32(0x801146ACu + LD(p1_cur, 5, buttons) * 4u));
+            u32 t = (u32)unk_8015698C;
+            const default_car_t *handle = NAT_AT(players, t).handle_48;
+            u32 rp = handle ? nat_map_n64(handle) : 0;
+            u32 idx = nat_be16(lang_text.header, 0x70);
+
+            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x801210E0u),
+                      pp_ai(nat_peek_u32(rp) + 0x14u), pp_ai(nat_be32(lang_text.strings, idx * 4u)));
+            text_color_set(NAT_AT(arr_801146AC, t));
         }
     }
-    u32 w = text_width(str, -1);
+    if (str == buf_addr)
+        NAT_STAGE_BYTES(buf_addr, buf, sizeof buf);
+    w = (u32)text_width(str, -1);
     text_draw((s32)(s16)((u32)x - (w >> 1)), y, str);
     text_depth_set(-1.0f);
+    nat_local_release(buf);
     return 1;
 }
 
 PPRet pp_thunk_battle_round_text_draw(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_battle_round_text_draw(a[0].v.i);
+    r.i = (u32)pp_battle_round_text_draw((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_battle_round_text_draw = { "battle_round_text_draw", 0x8010B5D0u, "i", 'i', 32, pp_thunk_battle_round_text_draw, 'o' };

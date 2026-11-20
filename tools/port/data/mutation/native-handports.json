@@ -349,6 +349,38 @@
   "src_sha": "20bed504f058d5bf0591a431160f0c9789b27a34a53334280c5e05b27e53955b",
   "via": "native-diffcheck"
  },
+ "text_printf / music_tempo_adjust": {
+  "cases": 228,
+  "code_lines": 15,
+  "equivalent": 0,
+  "executed_lines": 15,
+  "killed": 1,
+  "log": [
+   "' == ' -> ' != ' line 33: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/render/rdl_text_printf.c",
+  "src_sha": "011a082c816c8c129c6e955091f1d89ed2061ab04d75a7244044a8ab962888d0",
+  "via": "native-diffcheck"
+ },
+ "text_sprintf": {
+  "cases": 166,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 1,
+  "log": [
+   "' == ' -> ' != ' line 32: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/render/rdl_text_sprintf.c",
+  "src_sha": "b46b20c8d39978c7dbf4553b0a71da24504300a7468d01bfa9740dcac04b660f",
+  "via": "native-diffcheck"
+ },
  "title_pos_calc": {
   "cases": 443,
   "code_lines": 31,
