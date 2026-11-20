@@ -30,3 +30,4 @@ Delete the diffcheck build directory after any change to `types.h` or a header (
   `diffcheck --perturb 24` run on the copies (3,264 cases on the merged tree, as B2 measured).
 - G-ram `--native-head`: `git archive <merge base> game` twice (base, head), the head's `game/native` replaced by the branch's, `tools/refactor/gram.py --native-head --base BASE/game --head HEAD/game`.
 - The `frontend` suite's fe10 oracle runs the Controller Pak ports; those that are native read the native state, so five kinds are skipped there (`test_fe10.sh`).
+- Reference copies of the Controller Pak ports (`splitref.py REF_COPY`): pak_dirty_next / pak_dirty_mark / pak_note_flush / pak_error_box in files of their own, needed by the perturbation and seed runs of the functions that call them directly (dc-inline): pak_note_flush, pak_note_mark_dirty, pak_port_flush, pak_note_flush_locked, pak_error_box, profile_*_set, profile_ctrl_config_set, profile_progress_erase, profile_load.
