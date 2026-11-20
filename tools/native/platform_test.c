@@ -26,7 +26,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+/* the game's deflate state model (native/types.h) has the tag of the system zlib's stream */
+#define z_stream_s sys_z_stream_s
 #include <zlib.h>
+#undef z_stream_s
 
 float gc_rom_sinf(float x);
 float gc_rom_cosf(float x);
