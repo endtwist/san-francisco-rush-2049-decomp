@@ -171,8 +171,19 @@ def seeds(D):
         models = [rnd.randint(0, 12) for _ in range(13)]
         arch = [rnd.choice([100, 5000, 40000]) for _ in range(13)]
         big = 0x7FFFFFF
-        pool = [big, 20000, 600, 100, 0, 6000, 45000]
+        pool = [big, 20000, 600, 100, 0, 6000, 45000, 612, 5512, 40512, 611, 5511, 40511, 613]
         free_seq = [rnd.choice(pool) for _ in range(120)]
         find_seq = [rnd.choice([-1, 5, -1, 7]) for _ in range(60)]
         add(build(0, gs, kinds, nhum, rnd.getrandbits(32), models, arch, free_seq, find_seq, []))
+    # the thresholds exactly: free bytes at, below and above the model's need, for every slot kind, constant over the whole run; all models fit / none fits
+    for kinds in ([1] * 6, [2] * 6, [1, 2, 1, 2, 0, 1], [0] * 6):
+        for gs in (0, 8):
+            for v in (0, 1511, 1512, 1513, 100000):
+                for fnd in (-1, 5):
+                    add(build(0, gs, kinds, rnd.choice([1, 2, 4]), rnd.getrandbits(32), [rnd.randint(0, 12) for _ in range(13)], [1000] * 13, [v] * 200, [fnd] * 100, []))
+    # a mixed run: room for the first models only (the following-model search and the reuse draw below the human count)
+    for n in range(60):
+        kinds = [rnd.choice([1, 1, 2]) for _ in range(6)]
+        add(build(0, rnd.choice([0, 8]), kinds, rnd.randint(1, 3), rnd.getrandbits(32), [rnd.randint(0, 12) for _ in range(13)], [1000] * 13,
+                  [rnd.choice([1512, 1511, 0, 100000]) for _ in range(200)], [rnd.choice([-1, 5]) for _ in range(100)], []))
     return out
