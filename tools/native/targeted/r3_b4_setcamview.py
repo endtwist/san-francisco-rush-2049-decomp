@@ -86,6 +86,8 @@ def seeds(D):
                 vel = (30.0 * (1 if n % 3 else 0), 1.0, 40.0 * (1 if n % 3 else 0)) if variant % 3 else (3.0, 0.0, -4.0)
                 e = base_words(w, p, q, slot, mode, respawn, vel, n, variant)
                 cam = L.VIEWS0 + 152 * slot
+                if mode == 1 and variant >= 4:
+                    L.putf(w, 0x80110694, -60.0)        # the chase camera's vertical offset below the smoothed velocity: the eye is lowered (y < 0)
                 kids = []
                 if mode == 1:
                     kids = [D.kid(OS_STOP, [THREAD]), D.kid(OS_START, [THREAD])]
