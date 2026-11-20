@@ -23462,9 +23462,11 @@ struct HudShifterSlot {
     s16 y;  /* N64 +0x6 */
 };
 
-/* MovcollRec: 20 bytes native, 32 bytes N64 */
+/* MovcollRec: 32 bytes native, 32 bytes N64 */
 struct MovcollRec {
     f32 bodyr[4];  /* N64 +0x0 */
+    f32 bodyy[2];  /* N64 +0x10 */
+    f32 radius;  /* N64 +0x18 */
     f32 mass;  /* N64 +0x1C */
 };
 
@@ -23498,6 +23500,7 @@ struct Target {
     f32 radius;  /* N64 +0x54 */
     s16 state;  /* N64 +0x5A */
     s8 slot;  /* N64 +0x5C */
+    s8 index;  /* N64 +0x65 */
     TargetData *data;  /* N64 +0x6C */
 };
 

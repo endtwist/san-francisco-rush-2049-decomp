@@ -1782,8 +1782,11 @@ global rumble_box 0x80154350 s32 4
 #   count * 64-byte records (allocated by venue_placements_spawn: heap_alloc(0, count * 64); count at 0x80150F78, next index at 0x80150F80):
 #   +0 the body's shape record, +4 its 3x3 matrix, +40 position, +52 velocity. The shape is a 32-byte row of the object table
 #   (0x80118C10 + index * 32): four box limits (-/+ z at +8/+12 in the 0..3 order the code reads them) and the mass at +28.
+#   Round 4, B2 (object_box_car_collide): the box's two y limits at +16 (upper) and +20 (lower) and its bounding radius at +24 (names are proposals).
 struct MovcollRec 32
   bodyr  0 f32[4]
+  bodyy 16 f32[2]
+  radius 24 f32
   mass  28 f32
 struct MovcollBody 64
   record  0 ptr MovcollRec
@@ -1801,6 +1804,8 @@ count arr_8012E670 4
 # object lists hold; the code reaches it only through a pointer. flags +4 (bit 1 and 2: hit and turning, bit 4: collected, bit 7: all
 # parts collected), node +12 (the scene node handle), type +16 (an index into object_models), uv +20 (the 3x3 frame: the third row, +44,
 # is the direction), soundPos +56, state +90, slot +92 (the car that hit it), data +108 (the coin record of a pickup).
+# Round 4, B2: index +101, the slot of the object's moving collision body in the table at 0x80150F38 (venue_object_spawn_node stores it as Node.index;
+# object_box_car_collide reads it; the name is a proposal).
 struct TargetData 76
   handle 0 s32
   matrix 4 f32[9]
@@ -1819,6 +1824,7 @@ struct Target 112
   radius 84 f32
   state 90 s16
   slot 92 s8
+  index 101 s8
   data 108 ptr TargetData
 
 # ---- round 3, batch B1 (game/audio/snd_listener_add.c, snd_listeners_free.c, audio_options_setup.c, audio_options_input.c)
