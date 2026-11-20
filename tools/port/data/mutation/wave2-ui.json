@@ -277,25 +277,31 @@
   "src_sha": "39dbf82cd5aa56553c1684ec5c23c2944dbf02b0e3d2869d7d72691398611788"
  },
  "options_hud_list_draw": {
-  "code_lines": 90,
-  "equivalent": 1,
-  "executed_lines": 69,
-  "killed": 6,
+  "cases": 105,
+  "code_lines": 83,
+  "equivalent": 0,
+  "executed_lines": 62,
+  "killed": 10,
   "log": [
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 28: EQUIVALENT (identical object)",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 48: SURVIVED",
-   "' < ' -> ' <= ' line 38: killed",
-   "' + ' -> ' - ' line 71: killed",
-   "' + ' -> ' - ' line 62: killed",
-   "'0x1.f900000000000p+14f' -> '(0x1.f900000000000p+14f * 1.0001f)' line 25: killed",
-   "' + ' -> ' - ' line 40: killed",
-   "' + ' -> ' - ' line 56: killed"
+   "' < ' -> ' <= ' line 67: SURVIVED",
+   "' * ' -> ' + ' line 79: killed",
+   "' * ' -> ' + ' line 88: killed",
+   "' + ' -> ' - ' line 75: killed",
+   "' * ' -> ' + ' line 62: killed",
+   "' * ' -> ' + ' line 85: killed",
+   "' * ' -> ' + ' line 82: killed",
+   "' - ' -> ' + ' line 63: killed",
+   "' * ' -> ' + ' line 94: killed",
+   "' * ' -> ' + ' line 91: killed",
+   "' > ' -> ' >= ' line 70: SURVIVED",
+   "' * ' -> ' + ' line 97: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 164,
-  "sites_total": 261,
+  "mutants": 12,
+  "sites_executed": 14,
+  "sites_total": 21,
   "src": "game/frontend/options_hud_list_draw.c",
-  "src_sha": "bada3c64a997661a1923831e1b9ea6150e8ff49411f87fc8d91976488fb09e88"
+  "src_sha": "9bcde0ada8ac201349856f66007a104221534b679903f7e5ff98c856bbfdc7f2",
+  "via": "native-diffcheck"
  },
  "options_menu_setup": {
   "cases": 16,

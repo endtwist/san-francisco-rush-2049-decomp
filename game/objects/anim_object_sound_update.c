@@ -14,72 +14,89 @@
  * ROM: 0x800BF45C (796 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-#define CLIP(h, a3, sp10) voice_position_set(h, obj + 0x38, 0x801141B0u, a3, sp10)
+void pp_anim_object_sound_update(LevelObject *o);
 
-static inline f32 bits_f(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
-
-void pp_anim_object_sound_update(u32 obj)
+/* The voice is moved to the object's position with the listener vector at unk_801141B0 (N64 addresses for the registry call). */
+static void voice_clip(s32 handle, LevelObject *o, f32 level, f32 style)
 {
-    s8 st = pp_ld_s8(obj + 0x64);
-    if (st == 1) {
-        s32 h = (s32)pp_ld_u32(obj + 0x60);
-        if (h == -1) return;
-        s32 mode = (s32)LD(object_models, pp_ld_s16(obj + 0x10), loop_track);
-        f32 f22 = 1.0f, f0 = 1.0f;
+    voice_position_set(handle, nat_map_n64(o->pos), nat_map_n64(&unk_801141B0), level, style);
+}
+
+/* anim_object_sound_update @ 0x800BF45C: o is an entry of the level-object pool; ctrl is its animation control record. */
+void pp_anim_object_sound_update(LevelObject *o)
+{
+    ObjectModel *m;
+    s32 h;
+    s32 mode;
+    s32 id;
+    f32 vol = 0.0f;
+    f32 pitch = 1.0f;
+    s32 handle;
+
+    if (o->state == 1) {
+        f32 blend = 1.0f;
+
+        h = o->handle;
+        if (h == -1)
+            return;
+        mode = (s32)NAT_AT(object_models, o->model).loop_track;
         if (mode == 1) {
-            u32 t = pp_ld_u32(obj + 0x6C);
-            s32 v1 = pp_cv_s32(pp_ld_f32(t + 0x14));
-            s32 a0 = pp_cv_s32(pp_ld_f32(t + 0x10));
-            if (v1 == 0) v1 = a0 != 0 ? a0 : 1;
-            s32 ax = a0 < 0 ? -a0 : a0, vx = v1 < 0 ? -v1 : v1;
-            f32 r = ((f32)ax / (f32)vx) * 0.5f + 0.5f;
-            f0 = r < 0.0f ? 0.0f : (1.0f < r ? 1.0f : r);
+            /* the control record is a heap record: the pointer of the pool entry is a token until the object is made */
+            heap_800B2DF8_1536 *c = (heap_800B2DF8_1536 *)nat_obj_at(NAT_SID_heap_800B2DF8_1536, nat_map_n64(o->ctrl));
+            s32 den = pp_cv_s32(c->unk_14);
+            s32 num = pp_cv_s32(c->unk_10);
+            s32 aden, anum;
+            f32 r;
+
+            if (den == 0)
+                den = num != 0 ? num : 1;
+            anum = num < 0 ? -num : num;
+            aden = den < 0 ? -den : den;
+            r = ((f32)anum / (f32)aden) * 0.5f + 0.5f;
+            blend = r < 0.0f ? 0.0f : (1.0f < r ? 1.0f : r);
         }
         if (mode == 0x12)
-            CLIP((u32)h, bits_f(0x3F4CCCCDu), f22);
+            voice_clip(h, o, 0.8f, 1.0f);
         else if (mode == 0x61)
-            CLIP((u32)h, f22, 0.75f);
+            voice_clip(h, o, 1.0f, 0.75f);
         else
-            CLIP((u32)h, 0.75f * f0 + 0.25f, f0);
+            voice_clip(h, o, 0.75f * blend + 0.25f, blend);
         return;
     }
-    if (st == 2) {
-        anim_object_sound_start_a(obj);
+    if (o->state == 2) {
+        anim_object_sound_start_a(nat_map_n64(o));
         return;
     }
-    if (voice_is_playing(pp_ld_u32(obj + 0x60)) != 0)
+    if (voice_is_playing(o->handle) != 0)
         return;
-    voice_release(pp_ld_u32(obj + 0x60));
-    u32 v1 = 0x80117530u + (u32)(s32)pp_ld_s16(obj + 0x10) * 48u;
-    s32 a2 = (s32)pp_ld_u32(v1 + 0x20);
-    if (a2 == -1) {
-        pp_st_u32(obj + 0x60, (u32)-1);
-        pp_st_u8(obj + 0x64, 1);
+    voice_release(o->handle);
+    m = &NAT_AT(object_models, o->model);
+    id = (s32)m->loop_track;
+    if (id == -1) {
+        o->handle = -1;
+        o->state = 1;
         return;
     }
-    f32 f20 = 0.0f, f22 = 1.0f;
-    u32 v0;
-    if (LD(g_sfx_enable) == 0) {
-        v0 = (u32)-1;
+    if (sfx_enable.unk_0 == 0) {
+        handle = -1;
     } else {
-        f32 f0 = pp_ld_f32(v1 + 0x2C);
-        u32 t0 = pp_ld_u32(v1 + 0x28);
-        v0 = voice_play_3d(obj + 0x38, 0x801141B0u, f0, f20, f22, f20, a2, 0, t0, 0x80);
-        v1 = 0x80117530u + (u32)(s32)pp_ld_s16(obj + 0x10) * 48u;
+        handle = voice_play_3d(nat_map_n64(o->pos), nat_map_n64(&unk_801141B0), m->voice_volume, vol, pitch, vol, id, 0, m->voice_value, 0x80);
     }
-    pp_st_u32(obj + 0x60, v0);
-    if ((s32)pp_ld_u32(v1 + 0x20) == 1)
-        CLIP(v0, f20, f22);
-    pp_st_u8(obj + 0x64, 1);
+    o->handle = handle;
+    if ((s32)m->loop_track == 1)
+        voice_clip(handle, o, vol, pitch);
+    o->state = 1;
 }
 
 PPRet pp_thunk_anim_object_sound_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_anim_object_sound_update(a[0].v.i);
+    pp_anim_object_sound_update((LevelObject *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_anim_object_sound_update = { "anim_object_sound_update", 0x800BF45Cu, "i", 'v', 32, pp_thunk_anim_object_sound_update, 'o' };

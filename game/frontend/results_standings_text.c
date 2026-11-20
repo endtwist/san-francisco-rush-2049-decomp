@@ -5,9 +5,17 @@
  * name (table 0x801147C8, 55 entries) and a random time. It then refreshes the title box 0x80149778.
  *
  * ROM: 0x800F0914 (1584 bytes)
+ *
+ * Native: the five text rows are StandingsText (10 bytes each, heap_types.spec; the original's sprintf wrote them through the table's own address), the ids and
+ * times of the records are rank_ids[group].id[] / rank_weights[group].weight[], a name is the N64 address the text callees take (a row of name_table, an entry of
+ * the table of random names, or the name inside the note object a player handle names), sprintf is still the host callee (registry call on the row's N64 address and the ROM format string, "%01d:%02d.%03d" in both cases); nat_sprintf replaces it at the switch.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
@@ -30,56 +38,64 @@ void pp_results_standings_text(void);
 /* results_standings_text @ 0x800F0914: hand decompiled (wave2/loop) */
 void pp_results_standings_text(void)
 {
-    s32 mirror = LD(hhigh);
-    s32 track = LD(g_track_index);
-    ST(g_results.records_group, (s16)((mirror ? 6 : 0) + track));
-    s32 kind = LD(g_results.record_kind);
-    s32 row = LD(g_results.records_group);
-    u32 ent = 0x80151690u + (u32)(row * 60) + (u32)(kind * 20);          /* $s3 */
-    u32 tim = 0x80150F88u + (u32)(row * 96) + (u32)(kind * 20) + 4u;     /* $s4 */
-    f32 t = pp_ld_f32(0x8002E870u + (u32)((mirror ? 0x13 : 0) * 4) + (u32)(track * 4));
-    u32 seed = w2_f2u(t * pp_ld_f32(0x801245B4u));
+    s32 mirror = hhigh;
+    s32 track = track_index;
+    s32 kind;
+    s32 row;
+    f32 t;
+    u32 seed;
+    s32 i;
+
+    results_80142528.records_group = (s16)((mirror ? 6 : 0) + track);
+    kind = results.record_kind;
+    row = results_80142528.records_group;
+    t = NAT_AT(arr_8002E870, (mirror ? 0x13 : 0) + track);
+    seed = w2_f2u(t * unk_801245B4);
     if (kind == 1) {
+        s32 m;
+
         seed = w2_rand(seed);
-        s32 m = (s32)((seed >> 16) & 0x7FFF) % 2000;
+        m = (s32)((seed >> 16) & 0x7FFF) % 2000;
         t = t + (1.0f + (f32)m / 1000.0f);
     }
-    u32 name = 0x80143FE0u;                                              /* $s0 */
-    for (u32 txt = 0x80143F20u; txt != 0x80143F52u; txt += 10, name += 4, tim += 4, ent += 4) {
-        s32 e = pp_ld_s32(ent);
-        u32 fmt, secs, ms;
+    for (i = 0; i < 5; i++) {
+        s32 e = NAT_AT(rank_ids[NAT_IDX(row, 12)].id, kind * 5 + i);
+        u32 secs, ms, fmt;
+
         if (e == -1) {
             seed = w2_rand(seed);
-            pp_st_u32(name, pp_ld_u32(0x801147C8u + (u32)((s32)((seed >> 16) & 0x7FFF) % 55 * 4)));
+            arr_80143FE0[i] = gPlayerInputEnabled[(s32)((seed >> 16) & 0x7FFF) % 55];
             seed = w2_rand(seed);
             t = t + (f32)((s32)((seed >> 16) & 0x7FFF) % 1000) / 1000.0f;
             secs = w2_f2u(t);
             ms = w2_f2u(t * 1000.0f) % 1000u;
             fmt = 0x8012060Cu;
         } else {
-            if ((u32)e < 0x15u) pp_st_u32(name, (u32)(e * 13) + 0x80151968u);
-            else pp_st_u32(name, pp_ld_u32((u32)e) + 0x14u);
-            t = pp_ld_f32(tim);
+            if ((u32)e < 0x15u)
+                arr_80143FE0[i] = nat_map_n64(&NAT_AT(name_table, e));
+            else
+                arr_80143FE0[i] = nat_peek_u32((u32)e) + 0x14u;      /* the slot a player handle names: the name inside its note object */
+            t = NAT_AT(rank_weights[NAT_IDX(row, 12)].weight, kind * 5 + i);
             secs = w2_f2u(t);
             seed = secs;
             ms = w2_f2u(t * 1000.0f) % 1000u;
             fmt = 0x8012061Cu;
         }
-        pp_call_v(0x80004990u, "iiiii", "func_80004990", 5, pp_ai(txt), pp_ai(fmt), pp_ai(secs / 60u),
-                  pp_ai(secs % 60u), pp_ai(ms));
+        pp_call_v(0x80004990u, "iiiii", "func_80004990", 5, pp_ai(nat_map_n64(&NAT_AT(standings_text, i))), pp_ai(fmt), pp_ai(secs / 60u), pp_ai(secs % 60u), pp_ai(ms));
     }
-    const u32 s = 0x80149778u;
-    if (LD(g_results.title_box) == 0) return;
+    if (results_title_boxes[0].handle == 0)
+        return;
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(0xDu);          /* IPA: $s2 */
+    text_font_set(0xDu);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    u32 g = 0x8017A4E0u;
-    u32 tab = pp_ld_u32(g + 0x10) + pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
-    u32 obj = pp_ld_u32(tab + (u32)(LD(g_results.record_kind) * 4));
-    s32 width = text_width(obj, -1);
-    s32 sum = text_line_height();
-    s32 half = width / 2;
-    ui_box_move(LD(g_results.title_box), 0x98 - half, 6, half + 0xA8, sum + 0xE);
+    {
+        u32 obj = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+        s32 width = text_width(obj, -1);
+        s32 sum = text_line_height();
+        s32 half = width / 2;
+
+        ui_box_move(results_title_boxes[0].handle, 0x98 - half, 6, half + 0xA8, sum + 0xE);
+    }
 }
 
 PPRet pp_thunk_results_standings_text(const PPArg *a)

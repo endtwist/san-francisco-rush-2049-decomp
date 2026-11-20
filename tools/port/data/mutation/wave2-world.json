@@ -48,25 +48,31 @@
   "via": "native-diffcheck"
  },
  "anim_object_sound_update": {
-  "code_lines": 57,
-  "equivalent": 0,
-  "executed_lines": 57,
-  "killed": 8,
+  "cases": 2136,
+  "code_lines": 59,
+  "equivalent": 2,
+  "executed_lines": 59,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 67: killed",
-   "' + ' -> ' - ' line 51: killed",
-   "' == ' -> ' != ' line 50: killed",
-   "' == ' -> ' != ' line 19: killed",
-   "' + ' -> ' - ' line 61: killed",
-   "' * ' -> ' + ' line 38: killed",
-   "' == ' -> ' != ' line 33: killed",
-   "' + ' -> ' - ' line 62: killed"
+   "' * ' -> ' + ' line 68: killed",
+   "' == ' -> ' != ' line 48: killed",
+   "' != ' -> ' == ' line 57: killed",
+   "' == ' -> ' != ' line 85: killed",
+   "' == ' -> ' != ' line 63: killed",
+   "' == ' -> ' != ' line 71: killed",
+   "' * ' -> ' + ' line 60: killed",
+   "' < ' -> ' <= ' line 59: EQUIVALENT (identical object)",
+   "' == ' -> ' != ' line 65: killed",
+   "' < ' -> ' <= ' line 58: EQUIVALENT (identical object)",
+   "' < ' -> ' <= ' line 61: SURVIVED",
+   "' == ' -> ' != ' line 45: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 49,
-  "sites_total": 49,
+  "mutants": 10,
+  "sites_executed": 20,
+  "sites_total": 20,
   "src": "game/objects/anim_object_sound_update.c",
-  "src_sha": "8489bfec500b2f012a70a56e1130b532d6a98fe8dee27c88773102d6683bca98"
+  "src_sha": "b7b3a8bd019043218e030d397b990db8ac5bf8fe9ad86b6a8296b490b582c025",
+  "via": "native-diffcheck"
  },
  "anim_state_update": {
   "cases": 1376,
