@@ -1855,3 +1855,8 @@ ptrfield model_tabs_t 0 ext:NlModel
 #   routes.points 0x8012E5EC + 8 * k (Route.points, +4): the 8-byte points of the k-th AI path (NlRoutePath.pts of the route resource, native/loaders/nl_formats.h);
 #   road_data_load points it behind the path header it copies, the path and camera code reads the points through it
 ptrfield Route 4 ext:NlRoutePt8
+
+# ---- U2-types-model round 3: control configs. A player's button config is 10 signed bytes (an index into ctrl_button_table per button); the five
+# configs are at 0x8013C068 (controls_map_apply indexes them by the player's selector). The trace only touched byte +2 of a config (steer_kind).
+extend ctrl_config
+  values 0 s8[10]
