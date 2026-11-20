@@ -6114,30 +6114,30 @@
   "via": "native-diffcheck"
  },
  "text_glyphs_emit": {
-  "cases": 242,
+  "cases": 836,
   "code_lines": 54,
   "equivalent": 0,
-  "executed_lines": 52,
-  "killed": 9,
+  "executed_lines": 54,
+  "killed": 11,
   "log": [
    "' == ' -> ' != ' line 78: killed",
    "' != ' -> ' == ' line 92: killed",
-   "' + ' -> ' - ' line 71: SURVIVED",
+   "' + ' -> ' - ' line 71: killed",
    "' != ' -> ' == ' line 95: killed",
    "' < ' -> ' <= ' line 100: killed",
    "' == ' -> ' != ' line 72: killed",
    "' == ' -> ' != ' line 62: killed",
-   "' <= ' -> ' < ' line 69: SURVIVED",
+   "' <= ' -> ' < ' line 69: killed",
    "' - ' -> ' + ' line 63: killed",
    "' - ' -> ' + ' line 53: killed",
-   "' + ' -> ' - ' line 94: killed",
-   "' > ' -> ' >= ' line 84: SURVIVED"
+   "' + ' -> ' - ' line 79: SURVIVED",
+   "' + ' -> ' - ' line 94: killed"
   ],
   "mutants": 12,
-  "sites_executed": 36,
+  "sites_executed": 37,
   "sites_total": 37,
   "src": "game/frontend/text_glyphs_emit.c",
-  "src_sha": "335eae683b3a2393766f552c80cba8ade98512647162b555ea8c03c31c893082",
+  "src_sha": "b6ebc39472896db43c30f7639414745b57111e412f2e7e4282e35d10723a0a1f",
   "via": "native-diffcheck"
  },
  "vidGetInternalId": {
