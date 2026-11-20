@@ -240,7 +240,7 @@ PPRet pp_thunk_setcamview(const PPArg *a)
     const ProfileOwner *owner = NULL;
 
     if (e->pl_input != NULL && e->pl_input->handle_48 != 0)
-        owner = nat_profile_owner_view(e->pl_input->handle_48);
+        owner = nat_profile_owner_view(nat_map_n64(e->pl_input->handle_48));
     setcamview(e, owner);
     return r;
 }

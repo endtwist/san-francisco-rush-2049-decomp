@@ -234,7 +234,7 @@ PPRet pp_thunk_steady_move_cam(const PPArg *a)
     for (i = 0; a[3].v.i != 0 && i < 9; i++)
         uvs[i] = nt_rdf(a[3].v.i + 4 * i);
     if (car->pl_input != NULL && car->pl_input->handle_48 != 0)
-        owner = nat_profile_owner_view(car->pl_input->handle_48);
+        owner = nat_profile_owner_view(nat_map_n64(car->pl_input->handle_48));
     steady_move_cam((s16)a[0].v.i, car, pos, a[3].v.i != 0 ? uvs : NULL, owner);
     for (i = 0; i < 3; i++)
         nt_wrf(a[2].v.i + 4 * i, pos[i]);
