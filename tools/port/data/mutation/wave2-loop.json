@@ -564,22 +564,22 @@
   "via": "native-diffcheck"
  },
  "options_defaults_init": {
-  "cases": 18,
+  "cases": 2874,
   "code_lines": 77,
   "equivalent": 0,
   "executed_lines": 77,
   "killed": 4,
   "log": [
-   "' > ' -> ' >= ' line 99: killed",
-   "' >= ' -> ' > ' line 100: killed",
-   "' < ' -> ' <= ' line 76: killed",
-   "' < ' -> ' <= ' line 69: killed"
+   "' >= ' -> ' > ' line 101: killed",
+   "' < ' -> ' <= ' line 77: killed",
+   "' > ' -> ' >= ' line 100: killed",
+   "' < ' -> ' <= ' line 70: killed"
   ],
   "mutants": 4,
   "sites_executed": 4,
   "sites_total": 4,
   "src": "game/frontend/options_defaults_init.c",
-  "src_sha": "e72a346bbb2de2c156b415bd46dc268f0a2b64b65a9f490f42132678ae29b99b",
+  "src_sha": "03b8cbeb9230b634dfc9732693a1a08a6554f7760f30cbba346170580591f655",
   "via": "native-diffcheck"
  },
  "options_menu_input": {
@@ -1014,7 +1014,7 @@
   "sites_executed": 41,
   "sites_total": 41,
   "src": "game/camera/setcamview.c",
-  "src_sha": "8c19fe6e8ec700f4817fd5c565eb891ee57f3aace724fde3219c976c57fa1f18",
+  "src_sha": "ffe6cf3774c1c706b13b46980636729d72887205b83633d57faccf31e033e0c4",
   "via": "native-diffcheck"
  },
  "snd_listener_add": {

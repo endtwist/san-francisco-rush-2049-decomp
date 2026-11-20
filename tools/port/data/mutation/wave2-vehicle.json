@@ -67,7 +67,8 @@
   "via": "native-diffcheck"
  },
  "audio_options_setup": {
-  "cases": 913,
+  "cases": 12814,
+  "cases_left_out": 79,
   "code_lines": 80,
   "equivalent": 0,
   "executed_lines": 80,
@@ -90,7 +91,7 @@
   "sites_executed": 14,
   "sites_total": 14,
   "src": "game/ai/audio_options_setup.c",
-  "src_sha": "93cb3754fc0f8bc8e4cf9803a3781baa3b38b4937db3e1d985b22191cfe70bf5",
+  "src_sha": "a2b23a771ce7580fe966956fd1ec0fe1c7c83ca278e31583c606facc7c3bc715",
   "via": "native-diffcheck"
  },
  "car_draw_cb": {
@@ -342,12 +343,12 @@
   "via": "native-diffcheck"
  },
  "ctrl_map_entry_valid": {
-  "cases": 51,
-  "cases_left_out": 22,
+  "cases": 630,
+  "cases_left_out": 566,
   "code_lines": 7,
   "equivalent": 0,
   "executed_lines": 7,
-  "killed": 8,
+  "killed": 10,
   "log": [
    "' != ' -> ' == ' line 36: killed",
    "' * ' -> ' + ' line 32: killed",
@@ -356,9 +357,11 @@
    "' == ' -> ' != ' line 36: killed",
    "' != ' -> ' == ' line 37: killed",
    "' != ' -> ' == ' line 36: killed",
-   "' != ' -> ' == ' line 37: killed"
+   "' != ' -> ' == ' line 37: killed",
+   "' == ' -> ' != ' line 36: killed",
+   "' == ' -> ' != ' line 36: killed"
   ],
-  "mutants": 8,
+  "mutants": 10,
   "sites_executed": 10,
   "sites_total": 10,
   "src": "game/input/ctrl_map_entry_valid.c",
@@ -590,7 +593,7 @@
   "code_lines": 54,
   "equivalent": 0,
   "executed_lines": 54,
-  "killed": 8,
+  "killed": 11,
   "log": [
    "' + ' -> ' - ' line 62: killed",
    "' == ' -> ' != ' line 82: killed",
@@ -599,13 +602,17 @@
    "' != ' -> ' == ' line 73: killed",
    "' != ' -> ' == ' line 88: killed",
    "' + ' -> ' - ' line 87: killed",
-   "' != ' -> ' == ' line 93: killed"
+   "' != ' -> ' == ' line 93: killed",
+   "' == ' -> ' != ' line 64: killed",
+   "' + ' -> ' - ' line 61: killed",
+   "' + ' -> ' - ' line 71: SURVIVED",
+   "' + ' -> ' - ' line 62: killed"
   ],
-  "mutants": 8,
+  "mutants": 12,
   "sites_executed": 19,
   "sites_total": 19,
   "src": "game/save/pak_note_delete.c",
-  "src_sha": "aa9c751f41f83dfddf4293c808e1a4c12da51e0aeb3fac8bba7f58349dfa0564",
+  "src_sha": "2daac27be8552bf981144e9f32b6862988b1e533362f9a9bf24c101dd8a638c4",
   "via": "native-diffcheck"
  },
  "pak_note_load": {

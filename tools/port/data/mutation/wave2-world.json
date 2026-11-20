@@ -921,7 +921,7 @@
   "sites_executed": 13,
   "sites_total": 22,
   "src": "game/frontend/results_screen_step.c",
-  "src_sha": "9c5d46b3b8e51296801372422aa289c25b3b27d7989dd11b1d1962fa6008e363",
+  "src_sha": "c42fcf18e37292a2228ee3e4eda002e5b2698dc624abc3cd23ec6dbe310d1536",
   "via": "native-diffcheck"
  },
  "snd_cmd_music_fade_handle": {
