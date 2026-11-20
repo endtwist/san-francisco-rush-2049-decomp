@@ -2237,25 +2237,21 @@
   "via": "native-diffcheck"
  },
  "circuit_code_build": {
-  "code_lines": 31,
+  "cases": 1,
+  "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 31,
-  "killed": 6,
+  "executed_lines": 15,
+  "killed": 2,
   "log": [
-   "' - ' -> ' + ' line 30: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 29: SURVIVED",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 32: SURVIVED",
-   "' * ' -> ' + ' line 37: killed"
+   "' < ' -> ' <= ' line 41: killed",
+   "' - ' -> ' + ' line 34: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 25,
-  "sites_total": 25,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/save/circuit_code_build.c",
-  "src_sha": "906fc25f89481abdfa7881273316a419bcbae5d40eec906a930a942fc6bf05b1"
+  "src_sha": "d958799791b33f9ec2c9b62c33c7f7cc32087cc09f9d21ca07125846b41830bb",
+  "via": "native-diffcheck"
  },
  "circuit_session_rebuild": {
   "code_lines": 159,
@@ -4163,25 +4159,32 @@
   "via": "native-diffcheck"
  },
  "init_state_begin": {
-  "code_lines": 185,
+  "cases": 405,
+  "cases_left_out": 3,
+  "code_lines": 175,
   "equivalent": 0,
-  "executed_lines": 96,
-  "killed": 8,
+  "executed_lines": 172,
+  "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 41: killed",
-   "' >= ' -> ' > ' line 71: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' + ' -> ' - ' line 74: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 68: killed",
-   "' + ' -> ' - ' line 35: killed",
-   "' + ' -> ' - ' line 78: killed"
+   "' > ' -> ' >= ' line 215: killed",
+   "' != ' -> ' == ' line 68: killed",
+   "' >= ' -> ' > ' line 124: SURVIVED",
+   "' > ' -> ' >= ' line 176: killed",
+   "' >= ' -> ' > ' line 108: SURVIVED",
+   "' > ' -> ' >= ' line 198: killed",
+   "' >= ' -> ' > ' line 216: SURVIVED",
+   "' > ' -> ' >= ' line 123: killed",
+   "' > ' -> ' >= ' line 107: killed",
+   "' < ' -> ' <= ' line 67: SURVIVED",
+   "' < ' -> ' <= ' line 69: killed",
+   "' >= ' -> ' > ' line 177: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 78,
-  "sites_total": 175,
+  "mutants": 12,
+  "sites_executed": 15,
+  "sites_total": 15,
   "src": "game/modes/init_state_begin.c",
-  "src_sha": "87e17494723137cd24368b817adb6f0a88c72b6f6aa91371ef27fddae7e94adc"
+  "src_sha": "7c6dca0db2c90d9abd89f59ff624d9bc416e8e66fe9bad0f97b9240964d5f702",
+  "via": "native-diffcheck"
  },
  "init_steady_move_cam": {
   "code_lines": 9,
@@ -5573,25 +5576,22 @@
   "via": "native-diffcheck"
  },
  "pak_note_block_checksum_update": {
-  "code_lines": 7,
-  "equivalent": 2,
-  "executed_lines": 7,
-  "killed": 6,
+  "cases": 23,
+  "code_lines": 8,
+  "equivalent": 0,
+  "executed_lines": 8,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 64: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 66: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 65: killed",
-   "' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)' line 64: killed",
-   "' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)' line 66: killed",
-   "' * ' -> ' + ' line 65: killed",
-   "' + ' -> ' - ' line 64: killed",
-   "' + ' -> ' - ' line 66: killed"
+   "' + ' -> ' - ' line 35: killed",
+   "' + ' -> ' - ' line 34: killed",
+   "' + ' -> ' - ' line 34: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 14,
-  "sites_total": 14,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/objects/pak_note_block_checksum_update.c",
-  "src_sha": "45a3b7d47788a9664798266f1d0c01422004e878c976811378dccf39810275be"
+  "src_sha": "1a1bd8ad3c841c99206dfd9568448a2e925208b0bf415535529e53de37ebcd25",
+  "via": "native-diffcheck"
  },
  "pak_note_image_free": {
   "cases": 49,
@@ -6053,18 +6053,20 @@
   "via": "native-diffcheck"
  },
  "player_conditional_check": {
-  "code_lines": 13,
+  "cases": 25,
+  "code_lines": 9,
   "equivalent": 0,
-  "executed_lines": 13,
-  "killed": 0,
+  "executed_lines": 7,
+  "killed": 1,
   "log": [
-   "' != ' -> ' == ' line 16: SURVIVED"
+   "' != ' -> ' == ' line 27: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
   "src": "game/race/player_conditional_check.c",
-  "src_sha": "cf1e455ac7c32a3390f2daa03fb40e9c1806c6f133cf89d1f972177dced112e1"
+  "src_sha": "411ed03c43e2f0b287165c96a1abb672111f3a449e46b7cd2f5f345e527b4d48",
+  "via": "native-diffcheck"
  },
  "player_mode_set": {
   "code_lines": 17,
@@ -8895,25 +8897,30 @@
   "src_sha": "e66f64ad8f35d02cdd65dc187cc310888f91eae8dae031daa19fc4ec7e50431b"
  },
  "snd_listener_voice_pools_init": {
-  "code_lines": 33,
+  "cases": 1,
+  "code_lines": 30,
   "equivalent": 0,
-  "executed_lines": 33,
-  "killed": 7,
+  "executed_lines": 30,
+  "killed": 9,
   "log": [
-   "' < ' -> ' <= ' line 48: killed",
-   "' > ' -> ' >= ' line 43: SURVIVED",
-   "' < ' -> ' <= ' line 57: killed",
-   "' + ' -> ' - ' line 59: killed",
-   "' + ' -> ' - ' line 51: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "' + ' -> ' - ' line 50: killed",
-   "' + ' -> ' - ' line 61: killed"
+   "' * ' -> ' + ' line 51: killed",
+   "' + ' -> ' - ' line 45: killed",
+   "' < ' -> ' <= ' line 34: killed",
+   "' > ' -> ' >= ' line 30: SURVIVED",
+   "' < ' -> ' <= ' line 44: killed",
+   "' + ' -> ' - ' line 35: killed",
+   "' * ' -> ' + ' line 32: killed",
+   "' * ' -> ' + ' line 42: killed",
+   "' * ' -> ' + ' line 45: killed",
+   "' > ' -> ' >= ' line 30: SURVIVED",
+   "' * ' -> ' + ' line 35: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 36,
-  "sites_total": 36,
+  "mutants": 11,
+  "sites_executed": 11,
+  "sites_total": 11,
   "src": "game/hud/snd_listener_voice_pools_init.c",
-  "src_sha": "5dddb239700f767fcad514a3ed561dd53d91ac33570a6f301530e844c4d84f12"
+  "src_sha": "9e46fe23c746fd7639b1d0a60c36776c36662ce2d16cb45824d37466caf0c9fa",
+  "via": "native-diffcheck"
  },
  "snd_listeners_free": {
   "code_lines": 10,
@@ -9508,37 +9515,32 @@
   "via": "native-diffcheck"
  },
  "stunt_detect_flip": {
-  "code_lines": 57,
-  "equivalent": 7,
-  "executed_lines": 57,
-  "killed": 12,
+  "cases": 55,
+  "cases_left_out": 29,
+  "code_lines": 40,
+  "equivalent": 0,
+  "executed_lines": 25,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 203: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 209: killed",
-   "' + ' -> ' - ' line 202: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 211: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 229: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 233: killed",
-   "' + ' -> ' - ' line 220: killed",
-   "' + ' -> ' - ' line 192: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 186: killed",
-   "' + ' -> ' - ' line 215: killed",
-   "' + ' -> ' - ' line 222: killed",
-   "' + ' -> ' - ' line 199: killed",
-   "' + ' -> ' - ' line 206: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 197: killed",
-   "' + ' -> ' - ' line 212: killed",
-   "' + ' -> ' - ' line 201: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 227: killed",
-   "' + ' -> ' - ' line 230: SURVIVED",
-   "' + ' -> ' - ' line 232: killed",
-   "' + ' -> ' - ' line 198: killed"
+   "' != ' -> ' == ' line 33: killed",
+   "' + ' -> ' - ' line 38: SURVIVED",
+   "' != ' -> ' == ' line 60: killed",
+   "' < ' -> ' <= ' line 47: SURVIVED",
+   "' < ' -> ' <= ' line 43: killed",
+   "' + ' -> ' - ' line 36: SURVIVED",
+   "' + ' -> ' - ' line 37: SURVIVED",
+   "' != ' -> ' == ' line 48: SURVIVED",
+   "' >= ' -> ' > ' line 33: SURVIVED",
+   "' < ' -> ' <= ' line 60: SURVIVED",
+   "' < ' -> ' <= ' line 47: SURVIVED",
+   "' < ' -> ' <= ' line 43: killed"
   ],
-  "mutants": 13,
-  "sites_executed": 118,
-  "sites_total": 118,
+  "mutants": 12,
+  "sites_executed": 15,
+  "sites_total": 18,
   "src": "game/modes/stunt_detect_flip.c",
-  "src_sha": "a478a40fdc74a16ece1ba2a2912cdb046d7b36f95575622e461d30814e560be2"
+  "src_sha": "bc1d7102a433f24e1748b3da3b35948f9106cbeddda79468dba28afb90a122c0",
+  "via": "native-diffcheck"
  },
  "stunt_detect_roll": {
   "cases": 263,
@@ -11355,25 +11357,31 @@
   "via": "native-diffcheck"
  },
  "unl_recompute": {
-  "code_lines": 295,
-  "equivalent": 2,
-  "executed_lines": 295,
-  "killed": 5,
+  "cases": 190,
+  "code_lines": 184,
+  "equivalent": 0,
+  "executed_lines": 151,
+  "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 236: SURVIVED",
-   "' < ' -> ' <= ' line 59: killed",
-   "' + ' -> ' - ' line 67: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 190: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 228: killed",
-   "' + ' -> ' - ' line 265: killed",
-   "' + ' -> ' - ' line 167: killed",
-   "' + ' -> ' - ' line 225: EQUIVALENT (identical object)"
+   "' != ' -> ' == ' line 246: killed",
+   "' >= ' -> ' > ' line 224: SURVIVED",
+   "' < ' -> ' <= ' line 198: killed",
+   "' < ' -> ' <= ' line 231: killed",
+   "' != ' -> ' == ' line 117: killed",
+   "' >= ' -> ' > ' line 219: SURVIVED",
+   "' >= ' -> ' > ' line 225: SURVIVED",
+   "' + ' -> ' - ' line 161: killed",
+   "' == ' -> ' != ' line 158: killed",
+   "' >= ' -> ' > ' line 190: SURVIVED",
+   "' >= ' -> ' > ' line 221: SURVIVED",
+   "' == ' -> ' != ' line 241: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 575,
-  "sites_total": 575,
+  "mutants": 12,
+  "sites_executed": 82,
+  "sites_total": 96,
   "src": "game/modes/unl_recompute.c",
-  "src_sha": "a8c22450386c9c29125b1327b84d57a766dedab192ddfd37e963adb3aec3cec4"
+  "src_sha": "851d9d1d346809caf008b378a33634f072ddd3c25b54f50f233cc30fb7f90685",
+  "via": "native-diffcheck"
  },
  "unl_tire_unlocked": {
   "cases": 57,

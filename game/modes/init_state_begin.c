@@ -7,211 +7,239 @@
  * and applies the settings of the current game mode (0x8014A110, modes 0 to 6): total
  * laps, the opponent count, mirror mode, the weapons and damage switches, difficulty
  * (diff), the elimination rule and so on. Some of those come from the options
- * table, some are fixed per mode and in mode 3 they come from the circuit session
- * and the player's profile. In attract mode the settings are fixed demo values (3 laps
+ * table, some are fixed per mode and in mode 3 they come from the circuit
+ * session and the player's profile. In attract mode the settings are fixed demo values (3 laps
  * and so on). Finally, for game states whose bits are in the mask 0x7BF0FFFE, the two
  * switches at 0x80140A04 and 0x8013F1D9 are cleared.
  *
  * ROM: 0x800C9BE0 (1816 bytes)
+ * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global unk_80146119: the model keeps it apart); the
+ * circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and arr_801543D8[race_index] (bytes 3 and 4); the player's profile is the ProfileOwner chain
+ * that the thunk builds from players[current].handle_48 (session bytes b5 and b7 at profile +1785 and +1787); profile_option_set still takes the handle as an N64 address.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
 
-void pp_init_state_begin(void);
+void pp_init_state_begin(const ProfileOwner *owner);
+
+/* the byte at 0x80146108 + i of the original's option run (i < 21) */
+static s8 option_byte(s32 i)
+{
+    switch (i) {
+    case 0: return options.value;
+    case 1: return options.radar_on;
+    case 2: return options.clock_on;
+    case 3: return options.countdown_clock_on;
+    case 4: return options.tach_on;
+    case 5: return options.speedo_on;
+    case 6: return options.odometer_on;
+    case 7: return options.counters_on;
+    case 8: return options.shifter_on;
+    case 9: return options.metric;
+    case 10: return options.player_arrows;
+    case 11: return options.coin_display;
+    case 12: return options.music_volume;
+    case 13: return options.sfx_volume;
+    case 14: return options.song;
+    case 15: return options.music_mode;
+    case 16: return options.language;
+    case 17: return (s8)unk_80146119;
+    case 18: return options.wrong_way_on;
+    case 19: return options.screen_x_offset;
+    case 20: return options.screen_y_offset;
+    default: pp_fault("option_byte: index outside the 21 option bytes", (u32)i); return 0;
+    }
+}
 
 /* init_state_begin @ 0x800C9BE0 */
-void pp_init_state_begin(void)
+void pp_init_state_begin(const ProfileOwner *owner)
 {
-    {
-        s32 i;
-        s32 setting;
-        s8 configuration_mode;
-        u32 options;
-        u32 player;
-        if (!(LD(g_gstate) & 8))
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        if (LD(players, i, handle) != 0)
-                            {
-                                for (setting = 0; setting < 21; setting++)
-                                    {
-                                        profile_option_set(LD(players, i, handle), (u8)setting, pp_ld_s8(0x80146108u + (u32)setting * 1u));
-                                    }
-                            }
-                    }
+    s32 i;
+    s32 setting;
+    s8 configuration_mode;
+
+    if (!(gstate & 8)) {
+        for (i = 0; i < num_humans; i++) {
+            if (NAT_AT(players, i).handle_48 != 0) {
+                for (setting = 0; setting < 21; setting++) {
+                    profile_option_set(NAT_AT(players, i).handle_48, (u8)setting, option_byte(setting));
+                }
             }
-        pp_st_s8(0x80156BDCu, LD(g_opt));
-        pp_st_s8(0x80156CE8u, LD(g_options.radar_on));
-        ST(clock_on, pp_ld_s8(0x80146108u + 2 * 1u));
-        ST(hud_options.clock_enabled, LD(g_options.countdown_clock_on));
-        ST(g_hud.tach_on, LD(g_options.tach_on));
-        ST(speedo_on, pp_ld_s8(0x80146108u + 5 * 1u));
-        ST(hud_options.show_lap_place_counters, LD(g_options.counters_on));
-        ST(g_hud.shifter_on, LD(g_options.shifter_on));
-        ST(metric, pp_ld_s8(0x80146108u + 9 * 1u));
-        pp_st_s8(0x801613A8u, LD(g_options.player_arrows));
-        ST(g_hud.wrong_way_on, LD(g_options.wrong_way_on));
-        if (LD(g_gstate) & 8)
-            {
-                ST(total_laps, 3);
-                pp_st_s16(0x80142724u, 6);
-                ST(hhigh, 0);
-                ST(mirror_b, 0);
-                ST(mirror_c, 0);
-                pp_st_s8(0x8013F1D8u, 0);
-                pp_st_s8(0x80142726u, 0);
-                pp_st_s8(0x801543C8u, 1);
-                ST(g_diff, 2);
-                pp_st_s8(0x80150EFCu, 2);
-                ST(elimination_rule, 0);
-            }
-        else
-            {
-                switch (LD(g_game_mode))
-                    {
-                        case 0:
-                            ST(total_laps, LD(g_options.laps));
-                        pp_st_s16(0x80142724u, LD(g_options.extra_cars));
-                        if (LD(g_num_humans) >= 3)
-                            pp_st_s16(0x80142724u, 0);
-                        ST(hhigh, LD(g_options.track_variant));
-                        configuration_mode = LD(g_options.mirror_mode);
-                        ST(mirror_b, (s8)(configuration_mode > 0));
-                        ST(mirror_c, (s8)(configuration_mode >= 2));
-                        pp_st_s8(0x8013F1D8u, pp_ld_s8(0x80146108u + 29 * 1u));
-                        pp_st_s8(0x80142726u, pp_ld_s8(0x80146108u + 30 * 1u));
-                        pp_st_s8(0x801543C8u, LD(g_options.ai_difficulty));
-                        ST(g_diff, LD(g_options.diff));
-                        pp_st_s8(0x80150EFCu, pp_ld_s8(0x80146108u + 26 * 1u));
-                        ST(elimination_rule, pp_ld_s8(0x80146108u + 31 * 1u));
-                        ST(g_hud.odometer_on, LD(g_options.odometer_on));
-                        pp_st_s8(0x801613A9u, LD(g_options.coin_display));
-                        break;
-                        case 1:
-                            ST(total_laps, 1);
-                        pp_st_s16(0x80142724u, 0);
-                        ST(hhigh, LD(g_options.track_variant));
-                        configuration_mode = LD(g_options.mirror_mode);
-                        ST(mirror_b, (s8)(configuration_mode > 0));
-                        ST(mirror_c, (s8)(configuration_mode >= 2));
-                        pp_st_s8(0x8013F1D8u, pp_ld_s8(0x80146108u + 29 * 1u));
-                        pp_st_s8(0x80142726u, pp_ld_s8(0x80146108u + 30 * 1u));
-                        pp_st_s8(0x801543C8u, LD(g_options.ai_difficulty));
-                        ST(g_diff, LD(g_options.diff));
-                        pp_st_s8(0x80150EFCu, pp_ld_s8(0x80146108u + 26 * 1u));
-                        ST(elimination_rule, 0);
-                        ST(g_hud.odometer_on, LD(g_options.odometer_on));
-                        pp_st_s8(0x801613A9u, LD(g_options.coin_display));
-                        break;
-                        case 2:
-                            ST(total_laps, 3);
-                        pp_st_s16(0x80142724u, 0);
-                        ST(hhigh, LD(g_options.track_variant));
-                        ST(mirror_b, 0);
-                        ST(mirror_c, 0);
-                        pp_st_s8(0x8013F1D8u, pp_ld_s8(0x80146108u + 29 * 1u));
-                        pp_st_s8(0x80142726u, 0);
-                        pp_st_s8(0x801543C8u, 1);
-                        ST(g_diff, 2);
-                        ST(old_tracks, 4, track1, pp_ld_s8(0x80146108u + 25 * 1u));
-                        pp_st_s8(0x80150EFCu, 0);
-                        ST(elimination_rule, 0);
-                        ST(g_hud.odometer_on, LD(g_options.odometer_on));
-                        pp_st_s8(0x801613A9u, LD(g_options.coin_display));
-                        break;
-                        case 3:
-                            ST(total_laps, 3);
-                        pp_st_s16(0x80142724u, 5);
-                        options = 0x801543D8u + (u32)LD(g_circuit.race_index) * 5u;
-                        ST(hhigh, (s8)pp_ld_u8(options + 1 * 1u));
-                        ST(mirror_b, (s8)pp_ld_u8(options + 2 * 1u));
-                        ST(mirror_c, 0);
-                        pp_st_s8(0x8013F1D8u, (s8)pp_ld_u8(options + 3 * 1u));
-                        pp_st_s8(0x80142726u, (s8)pp_ld_u8(options + 4 * 1u));
-                        pp_st_s8(0x801543C8u, 1);
-                        player = LD(players, pp_ld_u8(0x801543D4u), handle);
-                        ST(g_diff, (s8)pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 /*Player.state*/) + 44 /*PlayerState.profile*/) + 0 /*Profile.stats*/) + 1787 /*Stats.option_b*/));
-                        pp_st_s8(0x80150EFCu, 2);
-                        ST(elimination_rule, (s8)pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 /*Player.state*/) + 44 /*PlayerState.profile*/) + 0 /*Profile.stats*/) + 1785 /*Stats.option_a*/));
-                        ST(g_hud.odometer_on, LD(g_options.odometer_on));
-                        pp_st_s8(0x801613A9u, LD(g_options.coin_display));
-                        break;
-                        case 4:
-                            ST(total_laps, 1);
-                        pp_st_s16(0x80142724u, 0);
-                        ST(hhigh, 0);
-                        configuration_mode = LD(g_options.mirror_mode);
-                        ST(mirror_b, (s8)(configuration_mode > 0));
-                        ST(mirror_c, (s8)(configuration_mode >= 2));
-                        pp_st_s8(0x8013F1D8u, 0);
-                        pp_st_s8(0x80142726u, pp_ld_s8(0x80146108u + 30 * 1u));
-                        pp_st_s8(0x801543C8u, LD(g_options.ai_difficulty));
-                        ST(g_diff, 0);
-                        pp_st_s8(0x80150EFCu, 0);
-                        ST(elimination_rule, 0);
-                        ST(stunt_rules.win_type, LD(g_options.stunt_win_type));
-                        pp_st_s32(0x801407DCu, pp_ld_s8(0x80146108u + 33 * 1u));
-                        ST(stunt_rules.score_limit, LD(g_options.stunt_score_limit));
-                        ST(stunt_rules.time_limit_minutes, LD(g_options.stunt_time_limit_minutes));
-                        pp_st_s32(0x80140AD8u, pp_ld_s8(0x80146108u + 36 * 1u));
-                        pp_st_s8(0x80156BDCu, 0);
-                        ST(g_hud.odometer_on, 0);
-                        pp_st_s8(0x801613A9u, LD(g_options.coin_display));
-                        break;
-                        case 5:
-                            ST(total_laps, 1);
-                        pp_st_s16(0x80142724u, 0);
-                        ST(hhigh, 0);
-                        configuration_mode = LD(g_options.mirror_mode);
-                        ST(mirror_b, (s8)(configuration_mode > 0));
-                        ST(mirror_c, (s8)(configuration_mode >= 2));
-                        pp_st_s8(0x8013F1D8u, 0);
-                        pp_st_s8(0x80142726u, 0);
-                        pp_st_s8(0x801543C8u, LD(g_options.ai_difficulty));
-                        ST(g_diff, 0);
-                        pp_st_s8(0x80150EFCu, 0);
-                        ST(elimination_rule, 0);
-                        pp_st_s8(0x80156BDCu, 0);
-                        ST(g_hud.odometer_on, 0);
-                        pp_st_s8(0x801613A9u, 0);
-                        break;
-                        case 6:
-                            ST(total_laps, 1);
-                        pp_st_s16(0x80142724u, 0);
-                        ST(hhigh, 0);
-                        configuration_mode = LD(g_options.mirror_mode);
-                        ST(mirror_b, (s8)(configuration_mode > 0));
-                        ST(mirror_c, (s8)(configuration_mode >= 2));
-                        pp_st_s8(0x8013F1D8u, 0);
-                        pp_st_s8(0x80142726u, pp_ld_s8(0x80146108u + 30 * 1u));
-                        pp_st_s8(0x801543C8u, LD(g_options.ai_difficulty));
-                        ST(g_diff, 0);
-                        pp_st_s8(0x80150EFCu, 0);
-                        ST(elimination_rule, 0);
-                        ST(speedo_on, 0);
-                        ST(g_battle_rules.win_type, LD(g_options.battle_win_type));
-                        ST(g_battle_rules.kill_limit, LD(g_options.battle_kill_limit));
-                        ST(g_battle_rules.time_limit_minutes, LD(g_options.battle_time_limit_minutes));
-                        pp_st_s8(0x80156BDCu, 0);
-                        ST(g_hud.odometer_on, 0);
-                        pp_st_s8(0x801613A9u, 0);
-                        break;
-                    }
-            }
-        if (LD(g_gstate) & 2080636926)
-            {
-                ST(mirror_b, 0);
-                ST(mirror_c, 0);
-            }
+        }
+    }
+    unk_80156B88.unk_54 = options.value;
+    unk_80156CBC.unk_2C = options.radar_on;
+    clock_on = options.clock_on;
+    hud_options_8015B24C.clock_enabled = options.countdown_clock_on;
+    hud_8015B25C.tach_on = options.tach_on;
+    speedo_on = options.speedo_on;
+    hud_options.show_lap_place_counters = options.counters_on;
+    hud_80161394.shifter_on = options.shifter_on;
+    metric = options.metric;
+    unk_801613A8 = options.player_arrows;
+    hud_80161394.wrong_way_on = options.wrong_way_on;
+    if (gstate & 8) {
+        total_laps = 3;
+        unk_80142724 = 6;
+        hhigh = 0;
+        mirror_b.unk_0_0 = 0;
+        mirror_c = 0;
+        unk_8013F1D8 = 0;
+        unk_80142726 = 0;
+        unk_8015439C.unk_2C = 1;
+        diff = 2;
+        unk_80150EFC.unk_0 = 2;
+        elimination_rule = 0;
+    } else {
+        switch (game_mode) {
+        case 0:
+            total_laps = options.track_value;
+            unk_80142724 = options.extra_cars;
+            if (num_humans >= 3)
+                unk_80142724 = 0;
+            hhigh = options.track_variant;
+            configuration_mode = options.mirror_mode;
+            mirror_b.unk_0_0 = (s8)(configuration_mode > 0);
+            mirror_c = (s8)(configuration_mode >= 2);
+            unk_8013F1D8 = options.unk_1D;
+            unk_80142726 = options.unk_1E;
+            unk_8015439C.unk_2C = options.ai_difficulty;
+            diff = options.diff;
+            unk_80150EFC.unk_0 = options.unk_1A;
+            elimination_rule = options.elimination_rule;
+            hud_8015F734.odometer_on = options.odometer_on;
+            unk_801613A9 = options.coin_display;
+            break;
+        case 1:
+            total_laps = 1;
+            unk_80142724 = 0;
+            hhigh = options.track_variant;
+            configuration_mode = options.mirror_mode;
+            mirror_b.unk_0_0 = (s8)(configuration_mode > 0);
+            mirror_c = (s8)(configuration_mode >= 2);
+            unk_8013F1D8 = options.unk_1D;
+            unk_80142726 = options.unk_1E;
+            unk_8015439C.unk_2C = options.ai_difficulty;
+            diff = options.diff;
+            unk_80150EFC.unk_0 = options.unk_1A;
+            elimination_rule = 0;
+            hud_8015F734.odometer_on = options.odometer_on;
+            unk_801613A9 = options.coin_display;
+            break;
+        case 2:
+            total_laps = 3;
+            unk_80142724 = 0;
+            hhigh = options.track_variant;
+            mirror_b.unk_0_0 = 0;
+            mirror_c = 0;
+            unk_8013F1D8 = options.unk_1D;
+            unk_80142726 = 0;
+            unk_8015439C.unk_2C = 1;
+            diff = 2;
+            NAT_AT(old_tracks, 4).track1_0 = options.unk_19;
+            unk_80150EFC.unk_0 = 0;
+            elimination_rule = 0;
+            hud_8015F734.odometer_on = options.odometer_on;
+            unk_801613A9 = options.coin_display;
+            break;
+        case 3: {
+            const NlProfSession *session;
+
+            total_laps = 3;
+            unk_80142724 = 5;
+            hhigh = (s8)NAT_AT(circuit_schedule, circuit.race_index).direction;
+            mirror_b.unk_0_0 = (s8)NAT_AT(circuit_schedule, circuit.race_index).mirror;
+            mirror_c = 0;
+            unk_8013F1D8 = (s8)NAT_AT(arr_801543D8, circuit.race_index).unk_3;
+            unk_80142726 = (s8)NAT_AT(arr_801543D8, circuit.race_index).unk_4;
+            unk_8015439C.unk_2C = 1;
+            if (owner == NULL)
+                pp_fault("init_state_begin: no profile for the current player", 0);
+            session = &owner->object->resource->fields->session;
+            diff = (s8)session->b7;
+            unk_80150EFC.unk_0 = 2;
+            elimination_rule = (s8)session->b5;
+            hud_8015F734.odometer_on = options.odometer_on;
+            unk_801613A9 = options.coin_display;
+            break;
+        }
+        case 4:
+            total_laps = 1;
+            unk_80142724 = 0;
+            hhigh = 0;
+            configuration_mode = options.mirror_mode;
+            mirror_b.unk_0_0 = (s8)(configuration_mode > 0);
+            mirror_c = (s8)(configuration_mode >= 2);
+            unk_8013F1D8 = 0;
+            unk_80142726 = options.unk_1E;
+            unk_8015439C.unk_2C = options.ai_difficulty;
+            diff = 0;
+            unk_80150EFC.unk_0 = 0;
+            elimination_rule = 0;
+            stunt_rules.win_type = options.stunt_win_type;
+            unk_801407DC = options.unk_21;
+            stunt_rules.score_limit = options.stunt_score_limit;
+            stunt_rules.time_limit_minutes = options.stunt_time_limit_minutes;
+            unk_80140AD8 = options.unk_24;
+            unk_80156B88.unk_54 = 0;
+            hud_8015F734.odometer_on = 0;
+            unk_801613A9 = options.coin_display;
+            break;
+        case 5:
+            total_laps = 1;
+            unk_80142724 = 0;
+            hhigh = 0;
+            configuration_mode = options.mirror_mode;
+            mirror_b.unk_0_0 = (s8)(configuration_mode > 0);
+            mirror_c = (s8)(configuration_mode >= 2);
+            unk_8013F1D8 = 0;
+            unk_80142726 = 0;
+            unk_8015439C.unk_2C = options.ai_difficulty;
+            diff = 0;
+            unk_80150EFC.unk_0 = 0;
+            elimination_rule = 0;
+            unk_80156B88.unk_54 = 0;
+            hud_8015F734.odometer_on = 0;
+            unk_801613A9 = 0;
+            break;
+        case 6:
+            total_laps = 1;
+            unk_80142724 = 0;
+            hhigh = 0;
+            configuration_mode = options.mirror_mode;
+            mirror_b.unk_0_0 = (s8)(configuration_mode > 0);
+            mirror_c = (s8)(configuration_mode >= 2);
+            unk_8013F1D8 = 0;
+            unk_80142726 = options.unk_1E;
+            unk_8015439C.unk_2C = options.ai_difficulty;
+            diff = 0;
+            unk_80150EFC.unk_0 = 0;
+            elimination_rule = 0;
+            speedo_on = 0;
+            battle_rules.win_type = options.battle_win_type;
+            battle_rules_80142510.kill_limit = options.battle_kill_limit;
+            battle_rules.time_limit_minutes = options.battle_time_limit_minutes;
+            unk_80156B88.unk_54 = 0;
+            hud_8015F734.odometer_on = 0;
+            unk_801613A9 = 0;
+            break;
+        }
+    }
+    if (gstate & 2080636926) {
+        mirror_b.unk_0_0 = 0;
+        mirror_c = 0;
     }
 }
 
 PPRet pp_thunk_init_state_begin(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_init_state_begin();
+    pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(players[unk_801543D4].handle_48) : NULL);
     return r;
 }
 const PPPortInfo pp_info_init_state_begin = { "init_state_begin", 0x800C9BE0u, "", 'v', 32, pp_thunk_init_state_begin, 'g' };
