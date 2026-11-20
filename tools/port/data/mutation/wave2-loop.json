@@ -705,25 +705,22 @@
   "src_sha": "e36a606019fd5972601c17ae915d626abeca55413054c245a0220f519d5e1fc9"
  },
  "pak_notes_close_all": {
-  "code_lines": 29,
-  "equivalent": 2,
-  "executed_lines": 23,
-  "killed": 6,
+  "cases": 81,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 37: killed",
-   "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 21: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 38: killed"
+   "' != ' -> ' == ' line 33: killed",
+   "' != ' -> ' == ' line 30: killed",
+   "' != ' -> ' == ' line 26: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 26,
-  "sites_total": 28,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/save/pak_notes_close_all.c",
-  "src_sha": "8420beba6e314d82ef451e5c950563b26c17072071970d1440b154acd24a16af"
+  "src_sha": "0c6b7a50ac60793d06cce1e18cebdbf9c2fe3c2b1573b53cd77091410ad7c0eb",
+  "via": "native-diffcheck"
  },
  "pause_confirm_draw": {
   "cases": 14,
@@ -1203,25 +1200,23 @@
   "via": "native-diffcheck"
  },
  "video_options_exit": {
-  "code_lines": 35,
+  "cases": 86,
+  "code_lines": 22,
   "equivalent": 0,
-  "executed_lines": 35,
-  "killed": 8,
+  "executed_lines": 22,
+  "killed": 4,
   "log": [
-   "' != ' -> ' == ' line 38: killed",
-   "' != ' -> ' == ' line 27: killed",
-   "' != ' -> ' == ' line 34: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' != ' -> ' == ' line 19: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' * ' -> ' + ' line 30: killed"
+   "' != ' -> ' == ' line 37: killed",
+   "' == ' -> ' != ' line 25: killed",
+   "' != ' -> ' == ' line 29: killed",
+   "' < ' -> ' <= ' line 28: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 10,
-  "sites_total": 10,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/render/video_options_exit.c",
-  "src_sha": "5f3d096a8501b6fc1b764fea8b8f88f93be91d637ad481539012bfcf10dfb993"
+  "src_sha": "ed140671799b9904dc7e3cbc9ed0286c0e3ee9d721ee7c906c06f85d9980cbcf",
+  "via": "native-diffcheck"
  },
  "view_setup": {
   "cases": 12,

@@ -286,7 +286,7 @@ code_bits_write	save/code_bits_write.c	0x800DC1AC	B7	types.h	PASS	5 cases
 ghost_ref_replace	save/ghost_ref_replace.c	0x800949D4	B7	types.h	NOCASES	no call in the 22 sessions
 lang_res_swap	save/lang_res_swap.c	0x800A501C	B7	types.h	PASS	1 cases
 option_default_get	save/option_default_get.c	0x800CCB40	B7	types.h	PASS	12 cases
-pak_block_checksum	save/pak_block_checksum.c	0x800B466C	B7	no emulated state	PASS	10 cases
+pak_block_checksum	save/pak_block_checksum.c	0x800B466C	B7	types.h	PASS	196 cases
 pak_enabled_get	save/pak_enabled_get.c	0x800A1A3C	B7	types.h	PASS	6 cases
 pak_entry_alloc	save/pak_entry_alloc.c	0x800C7200	B7	types.h	NOCASES	no call in the 22 sessions
 pak_free_notes_count	save/pak_free_notes_count.c	0x800A3518	B7	types.h	PASS	2 cases
@@ -301,7 +301,7 @@ pak_state_byte6_get	save/pak_state_byte6_get.c	0x80094FC4	B7	types.h	PASS	3 case
 pak_state_reset	save/pak_state_reset.c	0x800A3724	B7	types.h	PASS	4 cases
 pak_str_encode	save/pak_str_encode.c	0x800A150C	B7	types.h	PASS	2 cases
 pak_system_init	save/pak_system_init.c	0x800A4508	B7	types.h	NOCASES	no call in the 22 sessions
-profile_controls_default	save/profile_controls_default.c	0x800C77C4	B7	no emulated state	PASS	4 cases
+profile_controls_default	save/profile_controls_default.c	0x800C77C4	B7	types.h	PASS	90 cases
 profile_mode_get	save/profile_mode_get.c	0x800CDED8	B7	types.h	PASS	2 cases
 blit_slot_callback_flag_set	input/blit_slot_callback_flag_set.c	0x80094D20	B8	types.h	PASS	53 cases
 blit_slot_crop_set	input/blit_slot_crop_set.c	0x80094E00	B8	types.h	PASS	69 cases
@@ -340,12 +340,12 @@ mat3_turn_z	math/mat3_turn_z.c	0x800B5940	B8	types.h	PASS	59 cases
 profile_track_get	save/profile_track_get.c	0x800CDC3C	B8	types.h	PASS	6 cases
 profile_track_option_get	save/profile_track_option_get.c	0x800B4B00	B8	types.h	PASS	104 cases
 race_hud_release	save/race_hud_release.c	0x800D58CC	B8	types.h	PASS	8 cases
-records_merge_player	save/records_merge_player.c	0x800C734C	B8	no emulated state	PASS	3 cases
+records_merge_player	save/records_merge_player.c	0x800C734C	B8	types.h	PASS	1594 cases
 records_reset	save/records_reset.c	0x800C9480	B8	types.h	PASS	1 cases
 records_tables_clear	save/records_tables_clear.c	0x800C9404	B8	types.h	PASS	1 cases
 rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	B8	types.h	NOCASES	no call in the 22 sessions
 scene_node_create_owned	save/scene_node_create_owned.c	0x800AF5E0	B8	types.h	PASS	38 cases
-stats_totals_accumulate	save/stats_totals_accumulate.c	0x800F769C	B8	no emulated state	PASS	3 cases
+stats_totals_accumulate	save/stats_totals_accumulate.c	0x800F769C	B8	types.h	PASS	301 cases
 frame_callback_add	boot/frame_callback_add.c	0x800B7438	B9	types.h	PASS	1 cases
 frame_callbacks_init	boot/frame_callbacks_init.c	0x800B73E4	B9	types.h	PASS	1 cases
 memcmp	libc/memcmp.c	0x800A1910	B9	types.h	PASS	11 cases
@@ -888,6 +888,11 @@ path_walk_prev	track/path_walk_prev.c	0x800D2E94	r2-U6-pointers-objects-race-tra
 road_box_scene_find	track/road_box_scene_find.c	0x800AB53C	r2-U6-pointers-objects-race-track	types.h	PASS	12 cases
 track_bounds_compute	track/track_bounds_compute.c	0x800B9740	r2-U6-pointers-objects-race-track	types.h	PASS	45 cases
 track_coin_collected	track/track_coin_collected.c	0x800F7A98	r2-U6-pointers-objects-race-track	types.h	PASS	15 cases
+snd_cmd_music_fade_handle	render/snd_cmd_music_fade_handle.c	0x800954A8	r3-B9	types.h	PASS	16 cases
+video_options_exit	render/video_options_exit.c	0x800B5688	r3-B9	types.h	PASS	86 cases
+video_options_screen	render/video_options_screen.c	0x800B8C14	r3-B9	types.h	PASS	2427 cases
+ghost_entries_drop	save/ghost_entries_drop.c	0x80094C28	r3-B9	types.h	PASS	171 cases
+pak_notes_close_all	save/pak_notes_close_all.c	0x800A3640	r3-B9	types.h	PASS	81 cases
 set_next_game_state	modes/set_next_game_state.c	0x800B5570	race	types.h	PASS	10 cases
 countdown_player_noop	race/countdown_player_noop.c	0x800FBE30	race	types.h	PASS	2 cases
 munge_gLink_data	race/munge_gLink_data.c	0x800EC914	race	types.h	PASS	8 cases

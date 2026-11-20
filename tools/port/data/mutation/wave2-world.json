@@ -894,25 +894,20 @@
   "via": "native-diffcheck"
  },
  "snd_cmd_music_fade_handle": {
-  "code_lines": 11,
+  "cases": 16,
+  "code_lines": 12,
   "equivalent": 0,
-  "executed_lines": 11,
-  "killed": 8,
+  "executed_lines": 10,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 14: killed",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 16: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "' + ' -> ' - ' line 13: killed",
-   "' + 9 /*Node.busy*/)' -> ' + 13 /*Node.busy*/)' line 14: killed",
-   "' + 12 /*Node.entry*/)' -> ' + 16 /*Node.entry*/)' line 17: killed",
-   "' + 8 /*Node.kind*/)' -> ' + 12 /*Node.kind*/)' line 16: killed"
+   "' == ' -> ' != ' line 22: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 10,
-  "sites_total": 10,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/render/snd_cmd_music_fade_handle.c",
-  "src_sha": "cffc6e6e97fcf0ff45f844570956d0b133ed702c23602d077a03cdf64110bde3"
+  "src_sha": "9593f77b1f3cf41e62f296e4a2095f5e127b581912c6ee0eaeaec3dd33a1d054",
+  "via": "native-diffcheck"
  },
  "text_byte_len": {
   "cases": 1481,

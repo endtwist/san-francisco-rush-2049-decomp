@@ -17,6 +17,7 @@
  * from the image and writes the changed bytes back; the caller passes the real records once the model has them).
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/nat.h"
 #include "save/records_rows.h"
