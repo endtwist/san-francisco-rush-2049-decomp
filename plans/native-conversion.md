@@ -1759,3 +1759,49 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+## Round 4, U6-objects-race-battle (branch `native/r4-U6-objects-race-battle`, from `native/loop`)
+
+Assignment: the five ROM-only battle overlay functions and 9 owned units. **Converted and verified: 13 of 14** (5 callee functions, 8 of the 9 units). `schedule.py`: 88 units to convert (was 94). Recorded on a reference tree (the merge base `c6757b7a` with
+the `PP_CALLREC` files of `native/loop`, 22 sessions; `battle/prod/bx_ext_pp.c` of that scratch tree also names the registry signatures of six callees so that seeds make the calls the sessions made): 12 of the 14 functions have recorded calls (`debris_object_update`
+and `battle_apply_damage` have none). Every converted function passes diffcheck over its recorded cases, its seeds and 24 perturbed variants of every case; each variant that leaves the function's domain (an index outside a native table, a pointer word that
+names no native object) is listed by hash with the reason in `tools/native/evidence/r4-U6-skips.tsv`.
+
+| function | ROM | file | cases (all) | seeds | mutation (`--per 12`, `--per 30` where marked) |
+|---|---|---|---:|---|---|
+| `battle_player_reset` | 0x8038CA24 | `battle/battle_player_reset.c` | 34 | recorded only | 1 of 1 |
+| `battle_apply_damage` | 0x8038D3A4 | `battle/battle_apply_damage.c` | 6,734 | `r4_u6_battle_apply_damage.py` (3,476: every branch) | 5 of 6 = 83% |
+| `battle_hud_attach` | 0x8038C910 | `battle/battle_hud_attach.c` | 649 | `r4_u6_battle_hud_attach.py` (172) | 1 of 1 |
+| `battle_scorch_place` | 0x8038A408 | `battle/battle_scorch_place.c` | 753 | `r4_u6_battle_scorch_place.py` (106: gates, hit patterns, pair limits, ring) | 12 of 12 |
+| `fe_car_slots_reset` | 0x8039156C | `frontend/fe_car_slots_reset.c` | 2 | recorded only | 2 of 2 |
+| `car_slots_shuffle_load` | 0x800BB140 | `cars/car_slots_shuffle_load.c` | 932 | `r4_u6_car_slots_shuffle_load.py` (842: a model of the original's loop; room thresholds) | 10 of 12 = 83% |
+| `AnimateTrackMap` | 0x80109468 | `hud/AnimateTrackMap.c` | 81 | recorded only | 11 of 12 = 92% |
+| `race_car_reset_check` | 0x800CF69C | `race/race_car_reset_check.c` | 3,262 | `r4_u6_race_car_reset_check.py` (180: first loop boundaries) | 25 of 28 = 89% (`--per 30`) |
+| `RaceStateMachine_Update` | 0x800DB81C | `race/RaceStateMachine_Update.c` | 5,802 | `r4_u6_race_state_machine.py` (900 of 900 accepted by the reference) | 12 of 12 |
+| `explosion_flipbook_update` | 0x800908A0 | `objects/explosion_flipbook_update.c` | 779 | recorded only | 10 of 12 = 83% |
+| `setFBCollisionForce` | 0x800CE358 | `physics/setFBCollisionForce.c` | 613 | recorded only | 24 of 30 = 80% (`--per 30`) |
+| `debris_object_update` | 0x8010E4E4 | `objects/debris_object_update.c` | 2,232 | `r4_u6_debris_object_update.py` (168 of 168) | 9 of 11 = 82% (1 equivalent) |
+| `car_exhaust_flames_update` | 0x800930A4 | `objects/car_exhaust_flames_update.c` | 553 | recorded only | 10 of 12 = 83% |
+
+All 13 mutation entries are archived (`tools/port/data/mutation`, `"via": "native-diffcheck"`, sha256 of the source current).
+
+**Hand ports out of the battle translation unit.** The four battle overlay functions and `fe_car_slots_reset` live in files of their own (the way `pak_error_box` left `fe10_ptpak.c`); `battle_adapters.c` and `fe10_carfns1.c` list their `pp_info_*` entries, `playthru_adapters.mk` / `fe10_adapters.mk`
+list the files. The remaining battle code reaches `battle_apply_damage` through the registry (`battle.h`, `ext_call4`), and the oracle cases of the removed functions are gone from `game/battle/test` (`test.sh`: the other cases and the 14-frame trace still pass); `test_fe10.sh` links `fe_car_slots_reset.c` and defers its kind `car_156c`
+(6 cases) to the switch. The overlay dispatch of the old hand port (image B resident or not) does not exist in the native form.
+
+**Model rows** (`heap_types.spec`, regenerated; `ser_test` and the serializer round trip re-run, below): `BattleLock` (268 bytes x 4 from 0x80399120: five handle words, flash time) and `BattleHud` (328 bytes x 4 from 0x80399550: five handles, centre marker, flag, frame, timer) replace the s16 views of the
+state map; `MountRow` / `MountVec` (156-byte rows of 13 vectors from 0x803943A4; the generated `mount_tab` had 168-byte records); `ScorchRing` (0x80399A70: full flag, next slot, 25 poly record pointers, sprite id); `SceneObj` (heap record: the nine matrix floats and the translation behind `ModelRec.obj`); `TexAnimModel.pos` (+56). The HUD
+draw record of a player is slot 20 of its `car_slots_N` table (CarSlot: state, handle, index, time, cb): no new member.
+
+**Verification notes.**
+- `battle_scorch_place`, `race_car_reset_check` (and `debris_object_update`) hand locals to callees that are not converted: the replay stages the floats into the original's frame cells and reads the results from them (`nat_stage.h`); `race_car_reset_check` takes the road descriptors and route points as the thunk-gathered views of `nat_track_b6.h`.
+- `setFBCollisionForce` calls `mat3_mul_vec3`, `vec3_mul_mat3`, `vec3_length` and `ForceApart` directly (`dc-direct`); its three vector copy loops are unrolled (the `i < 3` to `<= 3` mutants write past a local array and are invisible to the harness).
+- `AnimateTrackMap`: the original's search of the road descriptors for point i sat under `i >= map_net` inside a loop that runs while `i < map_net`; it never ran and is not carried over (the opaque row `AnimateTrackMap.c:83` and the three `race_car_reset_check.c` rows are rewritten: typed views).
+- `explosion_flipbook_update` hands over the three floats of the scene object's translation from the thunk (`models[handle].obj + 36`): the `models.obj` word stays an address word (U2 decides its pointee); `car_exhaust_flames_update` makes the scene objects with `nat_obj_at(NAT_SID_SceneObj, models[id].obj)` and does not retype the word.
+- A skip list by hash for every perturbed variant that is outside the function's domain: `RaceStateMachine_Update` 858 (a player index outside the four records, or the level object list head moved to a word that is no object), `battle_apply_damage` 803, `battle_scorch_place` 359, `battle_hud_attach` 36, `race_car_reset_check` 22, `debris_object_update` 10, `setFBCollisionForce` 8,
+  `explosion_flipbook_update` 7, `battle_player_reset` 5.
+- Seeds that pass through the reference (`seed_cases.py`): a scenario whose callee log differs from the reference's run is dropped by the harness; accepted: apply_damage 3,212 of 3,476, scorch_place 64 of 106, hud_attach 104 of 172, shuffle_load 842 of 842, race_state_machine 900 of 900, debris 168 of 168, race_car_reset_check 174 of 180.
+
+**Not converted: `race_prepare_step`** (0x800FB2C8, 290 lines). The callee `battle_player_reset` (0x8038CA24) it waited for is native now and `rom_race_car_reset` etc. are registry calls. What is left is model work: the fog colour rows `0x80114658 + 3 * old_trans[4].unlocked` (the generated `battle_state` has only the first row's bytes), the float
+`game_car[6].nav_seg_len` that the original writes through a seventh car record (0x801541A8, typed only as halfwords of `unk_80154188`), `g_scene.view_scale` (0x801613B8), `ai_count` / `rr_count` halves (`hi16_set`), the s16 words 0x80153F08 / 0x80153F40 (members of `track_801527A4`), the byte runs at 0x801439F8 and 0x80143A10, the command block byte at +2 of `snd_cmd_alloc` (the `post_sound_command` form of
+`results_menu_input.c` covers it), and about twenty `pp_call` callees with frame-free arguments. The opaque row `race_prepare_step.c:47` is therefore still listed. No part of the function was started in native C.
