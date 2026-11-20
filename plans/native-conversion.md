@@ -1684,3 +1684,78 @@ G-ram `--native-head` (head = the merge base's `game/` with this tree's `game/na
 - `car_exhaust_flames_update`: the scene nodes behind `ModelRec.obj` (a `u32` address of a node with the matrix at +0 and the translation at +36) have no record type. Analysed, not converted.
 - `object_box_car_collide`: the `object` argument is a record at 0x8014E4F0 .. (not `cars[]`: `rec_Car_1640` is the decompiler's name) with the table index at +101; no model entry. `MovcollBody` / `MovcollRec` of round 2 cover the box records it reads. Analysed, not converted.
 - `debris_object_update`, `playgame_state_change` (610 lines), `race_car_reset_check`, `scene_node_model_draw` (1,454 lines), `scene_walk` (1,841 lines): not started.
+
+## Round 3 integration (branch `native/loop`)
+
+The 15 round 3 branches are merged in the order B1 .. B9, U1 .. U6 (one merge commit each, a syntax-only compile of the 889 to 1,064 files that include `native/types.h`
+after each merge). Generated files (`types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`, `shape_check.*`, `ptr_placeholders.h`, the callee, opaque and
+pointer tables, schedule) were regenerated from the merged spec and generator, never merged by hand; the mutation archives are merged by function (three functions were
+measured by two sides: `player_coin_count` and `track_coin_collected` are re-measured on the merged source, `profile_track_set` keeps U1's measurement of the same source sha).
+Two files that two lanes had written but never committed are taken from their worktrees: B5's `results_menu_row_blit_update` (native C, its spec rows and seed spec; the
+lane's diffcheck had not finished) and U1's `game/frontend/pak_error_box.c` with its seed spec (the lane's mutation entry names it and its sha matches).
+
+**What the merge changed in the model (each one a few lines of spec):**
+
+- The level-object pool (130 records of 112 bytes at 0x8014D280) was typed by B4, B5, B6 and B8 four ways. One `LevelObject` (B4's `next` +0, B5's `model`, `pos`, `handle`, `state`,
+  `ctrl`), one root `level_objects`; B6's link-only root `level_obj_links` is gone (the link is `LevelObject.next`). The two pool headers at 0x80143FC8 (`level_obj_pool`) and
+  0x80151AA8 (B4's `small_pool`, B8's `obj_pool`) are `LevelObjPool` and one `ObjPool` over `ObjNode`: the 15 nodes of the battle pool are 15 heap records of 8 bytes (B8's `ObjNode`,
+  link and `Target`), not a block with link members; `level_object_pools_init` makes them with `nat_obj_new`. `coin_object_update` follows (`level_obj_pool`).
+- `PakNote` +8 is `func` (B9's completion callback); U1's `done` was the same word, `pak_note_delete` follows.
+- `ctrl_config` is four rows with `values` (U2); B5's `kind` is the same ten bytes. `AudioLoop` is one 16-byte record (U2's `start` / `length`, U3's size); `hw.sfd_used_ptr` and
+  `hw.delay_loop` are typed pointers (U2) next to U3's `AudioBlock` (`hw_frame_begin`, `hw_subframe_build`, `snd_audio_frame` follow).
+- `car_tex_index` (U3, 182 bytes from 0x8011157C) covers the byte tables `arr_8011157C`, `car_model_type` (+136) and `car_part9` (+68) that U4's `profile_car_parts_default_set`
+  read; the file reads them through it. U3's word at 0x8016137A is the tenth halfword of `arr_80161368` (the table `car_model_tables_init` fills), not a global of its own.
+- `ProfileObject.note_n64` (U4) is U6's `lookup` (the note image word at +8). `PlayerRec.handle_48` is a typed pointer (U4): the callers of B4 (`setcamview`, `steady_move_cam`), U6
+  (`init_state_begin`, `unl_recompute`, `circuit_code_build`) and B9 (`ghost_entries_drop`) go through `nat_map_n64`. `snd_buffers.listener` / `voice_manager` are typed (U2):
+  U6's `snd_listener_voice_pools_init` follows. `audio_options.blit` is a `Blit *` (B4): B1's `audio_options_setup` makes it with `nat_obj_at`.
+- U5's `z_stream_s` has the tag of the system zlib's stream: `nat_host.c` and `platform_test.c` include zlib.h under an alias for the tag.
+
+A silent kind of break found by the merge: a pointer compared with a `u32` (`ghost_entries_drop`, `-Wpointer-integer-compare`) and a table that a new global cut short (`arr_80161368`: the
+generator shrinks an array over a spec global, and `NAT_AT` then traps where the old code indexed; `layout_base.tsv` against the merged layout lists the 11 roots whose count changed
+and the 150 that vanished into another one, none is read by a file that still compiles).
+
+**Production-link programs** (`regcheck`, `prodcheck`, `stubscan`, `shimcheck`): the Makefile's `NATIVE_DEPS` also links `native/nat_res_fill.c`, `native/nat_host.c` and `boot/title_pos_calc.c`
+(called directly by B5's two frontend files and by `res_load`); five `INLSIG` lines in `tools/port/data/regcheck_allow.txt` for native signatures (`init_state_begin`,
+`unl_recompute`, `circuit_code_build`, `track_coin_mark_collected`, `voice_request_pan_set`). The frontend suite's fe10 oracle (`game/frontend/test_fe10.sh`) links the converted pak files with the
+native state and defers its five kinds that run native ports (`maxpath` = `pak_note_flush_locked`, `paktdd` = `pak_note_flush`, `pakdmark`, `pakdnext`, `saveset`: 510 cases) to the switch.
+
+**Gates (measured on the final tree):**
+
+- Syntax-only compile of the 1,064 files that include `native/types.h`: 0 errors; the warning pass (`-Wpointer-to-int-cast -Wint-to-pointer-cast -Wint-conversion -Wincompatible-pointer-types
+  -Wfloat-conversion`) shows only B9's `!pad->connected != flag` (the original's precedence, kept).
+- `tools/native/core_tests.sh`: `ser_test` on 4 random images, 0 bad bytes, 3,463,648 mapped bytes in 7,115 ranges, one home per byte (every member byte has one native home); `tree_test`, `nested_test`,
+  `heap_test` (6 seeds of 600 operations), `res_test` (183 resources, 1,510 map entries), `platform_test` (695,536 checks, 0 failed), `codec_check` (deflate 134/134, lzss 48/48), `sample_test`: pass.
+- G-ram `--native-head` (head = the merge base's `game/` with this tree's `game/native/`, `tools/native/integrate/README.md`): 22 of 22 sessions identical in every field, 140,876 fields, 816 s wall.
+- `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop3/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and `race` defer to the switch, `ai` has no suite, `track` needs the legacy dumps). The first run
+  failed in `frontend` (the fe10 oracle linked `fe10_ptpak.c`, whose table names the converted pak files): fixed as above.
+- `make -C game/runtime regcheck`: 0 errors (1,172 registry entries, 240 hand entries; `regcheck.py`: 3,291 pp_call sites, 994 inlined copies, 107 IPA-mapped addresses, 40 allow-listed).
+- Host functions without a registry entry: `b9_shim_diff` 253,000 comparisons, 0 failed (`vec3_length`, the `gu*`, `mem*`, `str*`, `modff`, `os*` shims); `r3_vsprintf_diff` 1,500,000 checks, 0 failures
+  (`vsprintf`, `modf`, `__ecvt_internal`, `__round_helper`).
+
+**Diffcheck of every converted function (measured; 1,072 functions in the files that differ from `native/core`, `converted.tsv` regenerated by `converted_status.py`, which knows the `native/r3-*` lanes):**
+recorded on a reference tree (the merge base `c6757b7a` with the `PP_CALLREC` files of this branch, 22 sessions), the lanes' seed generators re-run on it
+(`tools/native/integrate/r3_seeds.sh`: the TEMPLATE specs, the r2u6 entries, the exact seeds of b1 / u2 / u5, the b8 variants, the specs without TEMPLATE, the synth cases), one clean build directory:
+**972 PASS (132,766 cases), 99 NOCASES, 1 NOSRC** (`vec3_length`, a host function without a registry entry: `b9_shim_diff`). The 163 functions that round 3 converted ran with perturbation (8 variants of every case), the functions
+that the integration edited or re-seeded with 24 (the pak ports and their callers on a reference tree that has the unconverted pak ports in files of their own, `splitref.py`, because the lanes'
+`dc-inline` callees need one: 40 to 350 cases each, the numbers of U1's report). The first full run on the merged tree (recorded cases and seeds) failed in one function (`car_model_tables_init`, through the
+`arr_80161368` cut) and could not link two (`res_load`: the zlib tag; `profile_init`: a symbol that the driver's index resolved to another file); the perturbed runs then found only variants outside the
+domain (below), and the run of the seeds of `unl_recompute` found that the 12-site sample of the integration's first measurement lacked U6's threshold seeds (7/12 without them, 12/12 with).
+
+- Perturbed variants outside a function's domain (3,686 hashes in 29 functions, `tools/native/evidence/r3-integration-skips.tsv`; the lanes' own lists stay): an index outside its native table (the native
+  array traps, the original read the neighbouring words), a pointer argument that is no address of the stack or of a native object, a word whose half no member holds. Left out with `--skip`.
+- Mutation (V3), re-measured with `--per 12` and archived for the 43 functions whose archived entry no longer matched the merged source or that had no entry for the current cases (`tools/port/data/mutation`):
+  `car_model_build` 11/12, `hw_codebook_fetch` 8/8, `hw_frame_begin` 3/3, `hw_subframe_build` 11/12, `snd_audio_frame` 11/12, `macHandle` 10/12, `dataGetKeymap` 2/2, `ghost_entries_drop` 6/6,
+  `pak_note_delete` 11/12, `scene_find_by_name` 4/4, `venue_ids_init_and_spawn` 11/12, `player_coin_count` 10/10, `track_coin_collected` 8/8 (4 equivalent), `level_object_pools_init` 4/4,
+  `profile_car_parts_default_set` 6/6, `snd_listener_voice_pools_init` 9/11, `init_state_begin` 10/12, `profile_load` 1/1, `pak_note_block_checksum_update` 3/3, `audio_options_setup` 12/12,
+  `cam_path_follow` 11/12, `steady_move_cam` 11/12, `setcamview` 10/12, `unl_recompute` 12/12 (with U6's threshold seeds), `circuit_code_build` 2/2, `results_screen_step` 10/12, `coin_object_update` 10/10,
+  `results_menu_row_blit_update` 11/12 (33,834 cases), `AnimateDot` 11/12, `ctrl_map_entry_valid` 10/10, `in_any_enable_get` 3/3, `in_stick_dpad_get` 3/3, `pad_init` 1/1, `car_steer_input` 18/22 (82%, all sites),
+  `car_pedal_input` 17/22 (77%, all sites: the five survivors are `<` to `<=` on a clamp at 0 and on `brake_min`, and `*` to `+` on a sign test that is never negative), `prompt_box_mark_done` 3/3,
+  `prompt_box_mode_clear` 6/6, `options_defaults_init` 4/4, the four `car_spark_update_tire*` 5/5, `scene_reset` and `voiceKill` and `heap_free_locked_tail` (no killable mutant). No entry is stale any more
+  (the check: the sha256 of the source against `src_sha`). New in the list below the 80% bar: `synth_mcmd_start_sample` 3/5 (U2), `model_record_f10_get` 1/2 (U5, argued unreachable), `dl_relocate` 9/12
+  (B8, three survivors logged as equivalent), `AnimateSpeed` 7/12 (U6, a digit buffer the harness does not compare); `car_pedal_input` was 5/8.
+- Seeds added by the integration (`tools/native/targeted/r3_int_*.py`): `prompt_box_mark_done` (528), `prompt_box_mode_clear` (128), `options_defaults_init` (121: the 41 option defaults, the volume and fade calls),
+  for the three functions whose archived entries could not be re-measured without a call.
+- The 99 NOCASES: 37 musyx units no session calls (`dataInsertKeymap` .. `voiceInitPrioSort`, `hw*`, `inp*`, `seq*`, `sndQuit` ...), 18 host shims (`runtime/shims/gen`: compared by `platform_test`, `b9_shim_diff` and
+  `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
+  trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
+  (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
