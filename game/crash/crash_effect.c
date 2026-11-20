@@ -480,10 +480,11 @@ PPRet pp_thunk_crash_effect_spawn(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
     f32 vec[3];
+    int has_vec = a[1].v.i >= 6 && a[3].v.i != 0;   /* only the trail types (6 and 7) read the offsets */
 
-    if (a[3].v.i != 0)
+    if (has_vec)
         nat_ld_f32v(a[3].v.i, vec, 3);
-    crash_effect_spawn((s32)a[0].v.i, a[1].v.i, (s32)a[2].v.i, a[3].v.i != 0 ? vec : NULL);
+    crash_effect_spawn((s32)a[0].v.i, a[1].v.i, (s32)a[2].v.i, has_vec ? vec : NULL);
     return r;
 }
 const PPPortInfo pp_info_crash_effect_spawn = { "crash_effect_spawn", 0x8008EA10u, "iiii", 'v', 32, pp_thunk_crash_effect_spawn, 'h' };

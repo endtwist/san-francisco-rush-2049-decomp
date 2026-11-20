@@ -1,4 +1,32 @@
 {
+ "ai_drive": {
+  "cases": 54,
+  "cases_left_out": 285,
+  "code_lines": 165,
+  "equivalent": 0,
+  "executed_lines": 148,
+  "killed": 3,
+  "log": [
+   "' * ' -> ' + ' line 223: killed",
+   "' < ' -> ' <= ' line 160: SURVIVED",
+   "' < ' -> ' <= ' line 243: SURVIVED",
+   "' + ' -> ' - ' line 190: SURVIVED",
+   "' - ' -> ' + ' line 179: killed",
+   "' < ' -> ' <= ' line 155: SURVIVED",
+   "' < ' -> ' <= ' line 153: SURVIVED",
+   "' < ' -> ' <= ' line 185: SURVIVED",
+   "' < ' -> ' <= ' line 265: SURVIVED",
+   "' < ' -> ' <= ' line 137: killed",
+   "' < ' -> ' <= ' line 230: SURVIVED",
+   "' < ' -> ' <= ' line 215: SURVIVED"
+  ],
+  "mutants": 12,
+  "sites_executed": 77,
+  "sites_total": 79,
+  "src": "game/ai/ai_drive.c",
+  "src_sha": "20a462466642297ee34ac889ff38878e794ea3c21efe56c2338a8cd51ba3b8ea",
+  "via": "native-diffcheck"
+ },
  "autoshift": {
   "cases": 740,
   "code_lines": 20,
@@ -44,6 +72,34 @@
   "sites_total": 5,
   "src": "game/physics/pa_flag_reset.c",
   "src_sha": "8e8213205f3043905165263441ea7e1d686964c2d384068b4a25838278c31462",
+  "via": "native-diffcheck"
+ },
+ "crash_effect_spawn": {
+  "cases": 892,
+  "cases_left_out": 306,
+  "code_lines": 355,
+  "equivalent": 1,
+  "executed_lines": 303,
+  "killed": 10,
+  "log": [
+   "' < ' -> ' <= ' line 134: EQUIVALENT (identical object)",
+   "' == ' -> ' != ' line 468: killed",
+   "' == ' -> ' != ' line 404: killed",
+   "' == ' -> ' != ' line 283: killed",
+   "' * ' -> ' + ' line 384: killed",
+   "' < ' -> ' <= ' line 167: SURVIVED",
+   "' * ' -> ' + ' line 249: killed",
+   "' * ' -> ' + ' line 265: killed",
+   "' == ' -> ' != ' line 225: killed",
+   "' + ' -> ' - ' line 436: killed",
+   "' * ' -> ' + ' line 230: killed",
+   "' * ' -> ' + ' line 430: killed"
+  ],
+  "mutants": 11,
+  "sites_executed": 184,
+  "sites_total": 212,
+  "src": "game/crash/crash_effect.c",
+  "src_sha": "412f442e6319ed665b1d3cc9b04f58067902328d5b9a86b034f4845cd8331b1d",
   "via": "native-diffcheck"
  },
  "crash_wreck_timer": {
@@ -333,6 +389,33 @@
   "sites_total": 3,
   "src": "game/race/res_slot_release.c",
   "src_sha": "9899bd22988e5f829b64a900eaf7118f7f7db0bf016f4d795bf29aa0afcd790b",
+  "via": "native-diffcheck"
+ },
+ "road": {
+  "cases": 495,
+  "code_lines": 43,
+  "equivalent": 0,
+  "executed_lines": 43,
+  "killed": 7,
+  "log": [
+   "' * ' -> ' + ' line 65: killed",
+   "' < ' -> ' <= ' line 53: killed",
+   "' * ' -> ' + ' line 61: killed",
+   "' - ' -> ' + ' line 69: killed",
+   "' < ' -> ' <= ' line 57: killed",
+   "' < ' -> ' <= ' line 76: SURVIVED",
+   "' - ' -> ' + ' line 81: killed",
+   "' < ' -> ' <= ' line 73: SURVIVED",
+   "' < ' -> ' <= ' line 77: killed",
+   "' < ' -> ' <= ' line 82: SURVIVED",
+   "' > ' -> ' >= ' line 84: SURVIVED",
+   "' > ' -> ' >= ' line 71: SURVIVED"
+  ],
+  "mutants": 12,
+  "sites_executed": 13,
+  "sites_total": 13,
+  "src": "game/physics/pa_phase_a.c",
+  "src_sha": "72ce8fd6136a3c6dee39b9f036815033ad9832ae9789f5badeacf125a97e75c4",
   "via": "native-diffcheck"
  },
  "sync_maxpath_to_checkpoint": {

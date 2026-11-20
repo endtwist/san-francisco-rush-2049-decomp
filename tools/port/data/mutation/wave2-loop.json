@@ -262,25 +262,31 @@
   "src_sha": "97ee549fac1ef067a609437d2105ff6b4e36edc935be29726ff55a78da1a38b2"
  },
  "car_explosion_spawn": {
-  "code_lines": 72,
-  "equivalent": 3,
-  "executed_lines": 71,
-  "killed": 5,
+  "cases": 61,
+  "code_lines": 63,
+  "equivalent": 0,
+  "executed_lines": 61,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 72: killed",
-   "' + ' -> ' - ' line 17: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 54: killed",
-   "' + ' -> ' - ' line 66: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 44: EQUIVALENT (identical object)"
+   "' < ' -> ' <= ' line 85: SURVIVED",
+   "' != ' -> ' == ' line 90: killed",
+   "' - ' -> ' + ' line 78: killed",
+   "' + ' -> ' - ' line 66: killed",
+   "' < ' -> ' <= ' line 55: killed",
+   "' - ' -> ' + ' line 64: killed",
+   "' != ' -> ' == ' line 60: killed",
+   "' - ' -> ' + ' line 75: killed",
+   "' * ' -> ' + ' line 72: killed",
+   "' != ' -> ' == ' line 45: killed",
+   "' * ' -> ' + ' line 81: killed",
+   "' < ' -> ' <= ' line 104: SURVIVED"
   ],
-  "mutants": 5,
-  "sites_executed": 262,
-  "sites_total": 266,
+  "mutants": 12,
+  "sites_executed": 21,
+  "sites_total": 21,
   "src": "game/objects/car_explosion_spawn.c",
-  "src_sha": "0bb9df524c9673a3c61621b0d9e35eec80f9d7d428e804e125b16186296a4893"
+  "src_sha": "a0ad08a0b5f23243c594a96aa4db89802449a79890a7f5906210a53317d1dda9",
+  "via": "native-diffcheck"
  },
  "car_shadow_quad_update": {
   "cases": 1383,
@@ -1102,25 +1108,21 @@
   "via": "native-diffcheck"
  },
  "syminit": {
-  "code_lines": 16,
+  "cases": 196,
+  "code_lines": 11,
   "equivalent": 0,
-  "executed_lines": 16,
-  "killed": 8,
+  "executed_lines": 11,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' * ' -> ' + ' line 20: killed",
-   "' * ' -> ' + ' line 21: killed"
+   "' * ' -> ' + ' line 32: killed",
+   "' * ' -> ' + ' line 32: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 17,
-  "sites_total": 17,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/physics/syminit.c",
-  "src_sha": "3eb01ba554465d308ab1e5a9c14ff6196f02bdcc3e2e66a73f62cbdaa795c50d"
+  "src_sha": "0d51c6d908690c38a62bbe42ae4dc172088e0f59590a0e98a76bc32925919eb2",
+  "via": "native-diffcheck"
  },
  "text_draw": {
   "code_lines": 27,

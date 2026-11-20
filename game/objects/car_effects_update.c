@@ -8,6 +8,9 @@
  * the car's callback slots (21 entries of 24 bytes) that have a function set, and finishes
  * with car_skids_update.
  *
+ * dc-vary: 8002AFB4=42480000,80124F70=0000002F,80123C10=3F800000; 8002AFB4=41F00000,8014A108=00020000,80124F70=0000002F,80123C14=3F800000; 8002AFB4=41F00000,8014A108=00010000,80124F70=0000002F,80123C18=3F800000
+ *   (forced variants: the race clock value (47 * 64 / 3000 = 1) exactly at the threshold of each of the three branches: 50 ticks, two or more humans, fewer)
+ *
  * ROM: 0x800B0180 (848 bytes)
  * Native: the car is player, its model cars[player] (the four effect states are the halfwords from sviscode, checked by crash_effect.c)
  * and its game record game_car[player], whose 21 scene-node slots are the CarSlot table of the car (car_native.h). crash_effect_spawn
