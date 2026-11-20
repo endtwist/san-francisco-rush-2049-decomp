@@ -16,7 +16,7 @@
 #include "rom_calls.h"
 
 #define MAP_MAX_Z (hud_801407B8.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
-#define MAP_MIN_Z (unk_801403DC.unk_3FC)
+#define MAP_MIN_Z (unk_801407D8)
 #define MAP_TEXTURE_SIZE (arr_80116198[5].unk_4)
 
 static s32 pp_Hidden(Blit *blt, s32 hide);

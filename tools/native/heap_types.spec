@@ -1823,3 +1823,41 @@ struct AudioBlock 2576
 # ---- round 3, U3-pointers-audio: voices_init stores the voice count a second time at 0x80144DB8, which the state map had as best_lap[4] (the lap array has 4 entries)
 count best_lap 4
 global snd_voices_total 0x80144DB8 s32
+# ---- round 3, U3-pointers-audio: the car sound state (car_sounds_start.c, car_sound_update.c).
+# A sound layer state is 20 bytes: the sound handle (-1 none) and four values (level, style and two more; -2.0 means unchanged). A car's sound set
+# (0x80140420 + slot * 84) holds the definition pointer (a CarSndDef: the sound object of each of its two engine layers, 32 bytes apart), the two
+# engine layer states at +4 / +24 and the extra layer state at +64; the wheel layers are 20 bytes at 0x80140640 + slot * 20 and the three impact
+# layers of a player are the 60 bytes at 0x801406C0 + slot * 60. The ready bytes (one per slot, set by car_sounds_start) follow the sound flag.
+struct CarSndDef 64
+  object  0 s32[2:32]
+  scale   4 f32
+  words   8 u16[3]
+  vector 16 f32[3]
+root car_snd_defs 0x8010FD80 CarSndDef 13
+extend arr_80140420
+  definition 0 ptr CarSndDef
+  handle 4 s32[2:20]
+  level  8 f32[2:20]
+  style 12 f32[2:20]
+  value2 16 f32[2:20]
+  value3 20 f32[2:20]
+  extra_handle 64 s32
+  extra_value 68 f32[4]
+extend arr_80140640
+  value2 12 f32
+  value3 16 f32
+extend layers
+  handle 0 s32[3:20]
+  level 4 f32[3:20]
+  style 8 f32[3:20]
+  value2 12 f32[3:20]
+  value3 16 f32[3:20]
+array sfx_ready 0x8010FFC4 s8 8
+global unk_801407D8 0x801407D8 s16
+array car_hit_sound 0x801115CD s8 52
+count arr_8011F060 4
+# ---- round 3, U3-pointers-audio: the tables car_model_build reads. The car texture words (13 cars and the default one at 0x80143FA8), the table that
+# picks a car's texture by variant row (five rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
+array car_tex_table 0x80143F74 u32 14
+count arr_8011157C 65
+global unk_8016137A 0x8016137A u16

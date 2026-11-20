@@ -15,45 +15,78 @@
  * written against the disassembly (jump table at 0x80123C38).
  *
  * ROM: 0x800B4738 (224 bytes)
+ *
+ * Native: the cell is the ProfileOwner of native/profile_types.h (slot -> object -> resource -> NlProfile); the ten bytes at +80 are
+ * m_race.opts[0..9] and the checksum word at +72 is m_race.cs. The two callees take the N64 addresses of the profile bytes and of the
+ * note image: the chain records carry them until the pak layer is native (fields_n64, note_n64), and the thunk writes the changed profile
+ * bytes back.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 
-void pp_profile_track_option_set(u32 a0, u32 a2, u32 t0)
+void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2);
+
+void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
 {
-    u32 t9 = pp_ld_u32(t0);
+    ProfileObject *object = owner->object;                      /* t9 */
+    ProfileResource *resource = object->resource;
+    NlProfile *profile = resource->fields;                      /* a3: obj */
     u32 code = a0 & 0xFF;
-    s32 val = (s8)a2;                                   /* sll 24 / sra 24 */
-    u32 obj = pp_ld_u32(pp_ld_u32(t9 + 0x2C));          /* a3 */
+    s32 val = (s8)a2;                                           /* sll 24 / sra 24 */
     u32 idx = code - 0x15;
-    u32 p;
-    if (idx >= 11) return;
-    switch (idx) {                                      /* jump table @0x80123C38 */
-    case 0: p = obj + 0x50; break;
-    case 1: p = obj + 0x51; break;
-    case 2: p = obj + 0x52; break;
-    case 3: p = obj + 0x53; break;
-    case 4: return;                                     /* code 0x19 -> epilogue */
-    case 5: p = obj + 0x54; break;
-    case 6: p = obj + 0x55; break;
-    case 7: p = obj + 0x56; break;
-    case 8: p = obj + 0x57; break;
-    case 9: p = obj + 0x58; break;
-    default: p = obj + 0x59; break;
+    u8 *p;
+    u32 v0;
+    if (idx >= 11)
+        return;
+    switch (idx) {                                              /* jump table @0x80123C38 */
+    case 0: p = &profile->m_race.opts[0]; break;
+    case 1: p = &profile->m_race.opts[1]; break;
+    case 2: p = &profile->m_race.opts[2]; break;
+    case 3: p = &profile->m_race.opts[3]; break;
+    case 4: return;                                             /* code 0x19 -> epilogue */
+    case 5: p = &profile->m_race.opts[4]; break;
+    case 6: p = &profile->m_race.opts[5]; break;
+    case 7: p = &profile->m_race.opts[6]; break;
+    case 8: p = &profile->m_race.opts[7]; break;
+    case 9: p = &profile->m_race.opts[8]; break;
+    default: p = &profile->m_race.opts[9]; break;
     }
-    if (val == pp_ld_s8(p)) return;
-    pp_st_s8(p, (s8)val);                               /* delay slot: before the call */
-    u32 v0 = pp_call_i(0x800B466Cu, "iiii", "pak_block_checksum", 4,
-                       pp_ai(obj + 0x4C), pp_ai(0x10), pp_ai((u32)val), pp_ai(obj));
-    pp_st_u32(obj + 0x48, v0);
-    t9 = pp_ld_u32(t0);
-    pp_call_v(0x800A2504u, "iiii", "pak_note_mark_dirty", 4,
-              pp_ai(pp_ld_u32(t9 + 8)), pp_ai(obj + 0x48), pp_ai(0x14), pp_ai(obj));
+    if (val == (s8)*p)
+        return;
+    *p = (u8)val;                                               /* delay slot: before the call */
+    v0 = pp_call_i(0x800B466Cu, "iiii", "pak_block_checksum", 4, pp_ai(resource->fields_n64 + 0x4C), pp_ai(0x10), pp_ai((u32)val),
+                   pp_ai(resource->fields_n64));
+    profile->m_race.cs = v0;
+    pp_call_v(0x800A2504u, "iiii", "pak_note_mark_dirty", 4, pp_ai(object->note_n64), pp_ai(resource->fields_n64 + 0x48), pp_ai(0x14),
+              pp_ai(resource->fields_n64));
 }
 
 PPRet pp_thunk_profile_track_option_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_track_option_set(a[0].v.i, a[1].v.i, a[2].v.i);
+    {
+        u32 slot = a[2].v.i;
+        u32 obj = nat_peek_u32(slot);
+        u32 handle = obj ? nat_peek_u32(obj + 44) : 0;
+        u32 fields = handle ? nat_peek_u32(handle) : 0;
+        const ProfileOwner *view = nat_profile_owner_view(slot);
+        u8 before[NL_PROFILE_SIZE], after[NL_PROFILE_SIZE];
+        u32 i;
+        ProfileObject *ob = view->object;
+        if (ob == NULL || ob->resource == NULL || ob->resource->fields == NULL)
+            pp_fault("profile_track_option_set: no profile behind the slot", slot);
+        ob->note_n64 = nat_peek_u32(obj + 8);
+        ob->resource->fields_n64 = fields;
+        nl_profile_serialize(ob->resource->fields, before, sizeof before);
+        pp_profile_track_option_set(view, a[0].v.i, a[1].v.i);
+        nl_profile_serialize(ob->resource->fields, after, sizeof after);
+        for (i = 0; i < NL_PROFILE_SIZE; i += 4)
+            if (memcmp(before + i, after + i, 4) != 0)
+                nat_poke_u32(fields + i, ((u32)after[i] << 24) | ((u32)after[i + 1] << 16) | ((u32)after[i + 2] << 8) | after[i + 3]);
+    }
     return r;
 }
 const PPPortInfo pp_info_profile_track_option_set = { "profile_track_option_set", 0x800B4738u, "iii", 'v', 32, pp_thunk_profile_track_option_set, 'o' };

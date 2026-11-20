@@ -28,7 +28,7 @@ void pp_scene_reset(void)
     scene.root = -1;
     viewport_fullscreen_set();
     scene_801613B8.view_scale = 1.0f;
-    unk_801403DC.unk_23C = 0;
+    unk_80140618 = 0;
     viewport_ptr = &default_view;
 }
 

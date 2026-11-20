@@ -131,7 +131,7 @@ void pp_options_defaults_init(void)
     unk_8017A634 = 0;
     cheats.battle_paint_shop_value = cheat_allcars = cheat_alltracks = cheat_allparts = 0;
     cheats_801427A1.super_speed = 0;
-    unk_801403DC.unk_3D4 = 0;
+    unk_801407B0 = 0;
     unk_801613AB = 0;
     unk_801407D0 = 0;
     padkind[0] = 0;
