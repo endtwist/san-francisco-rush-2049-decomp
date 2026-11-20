@@ -13,98 +13,96 @@
  * snd_start_cmd).
  *
  * ROM: 0x80095A24 (236 bytes)
+ * Native: the voice entry and the request nodes are heap records (nat_voice.h); a handle whose index is not below the voice count names
+ * no entry and is ignored; an exhausted node pool drops the request.
+ *
+ * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_voice.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static void pp_voice_request_post(u32 node);
-static u32 pp_voice_req_find(u32 entry);
 void pp_voice_request_surround_pan_set(s32 handle, f32 value);
 
-/* Queues a voice request node on the pending list 0x80146160. A kind 2 request for an entry whose flag byte +1 is 0 instead moves that entry's pending requests back to the free list 0x80146138 and clears the entry (ROM 0x800953CC). */
-static
-void pp_voice_request_post(u32 node)
+/* Queues a voice request (ROM 0x800953CC, a copy of voice_request_post held in this file): a request of kind 2 for a voice that is not held
+ * cancels the requests queued for the same voice (they go back to the free list), clears the voice and goes to the free list itself; every
+ * other request is queued as active. The lists are the game's generic lists (list_remove / list_insert_before take the list and the record
+ * by address). */
+static void post_request(heap_800A4CB8_1536 *req)
 {
-    {
-        u32 entry;
-        u32 cur;
-        u32 next;
-        if (pp_ld_u8(node + 8 /*Node.kind*/) != 4 && pp_ld_u8(node + 8 /*Node.kind*/) == 2 && pp_ld_s8(pp_ld_u32(node + 12 /*Node.entry*/) + 0 /*Entry.flags*/ + 1 * 1u) == 0)
-            {
-                entry = pp_ld_u32(node + 12 /*Node.entry*/);
-                cur = LD(voice_req_active_list.tail);
-                while (cur)
-                    {
-                        next = pp_ld_u32(cur + 4 /*Node.next*/);
-                        if (entry == pp_ld_u32(cur + 12 /*Node.entry*/))
-                            {
-                                list_remove(0x80146160u, cur);
-                                list_insert_before(0x80146138u, cur, LD(voice_req_free_list.head));
-                                entry = pp_ld_u32(node + 12 /*Node.entry*/);
-                            }
-                        cur = next;
-                    }
-                pp_st_s8(entry + 0 /*Entry.flags*/ + 0 * 1u, 0);
-                pp_st_s32(entry + 8 /*Entry.handle*/, 0);
-                list_insert_before(0x80146138u, node, LD(voice_req_free_list.head));
+    const u32 active = 0x80146160u, freel = 0x80146138u;
+    if (req->kind == 2) {
+        heap_800A4CB8_384 *voice = req->key_s32;
+        if (voice->hold == 0) {
+            heap_800A4CB8_1536 *node = voice_req_active_list.tail;
+            while (node != NULL) {
+                heap_800A4CB8_384 *node_voice = node->key_s32;
+                heap_800A4CB8_1536 *previous = node->prev_link;
+                if (voice == node_voice) {
+                    list_remove(active, nat_map_n64(node));
+                    list_insert_before(freel, nat_map_n64(node), voice_req_free_list.head);
+                    voice = req->key_s32;
+                }
+                node = previous;
             }
-        else
-            list_insert_before(0x80146160u, node, LD(voice_req_active_list.head));
+            voice->in_use = 0;
+            voice->handle = 0;
+            list_insert_before(freel, nat_map_n64(req), voice_req_free_list.head);
+            return;
+        }
     }
+    list_insert_before(active, nat_map_n64(req), nat_map_n64(voice_req_active_list.head));
 }
 
-/* Finds the pending request of kind 3 for a voice entry, or 0 (ROM 0x800956BC). */
-static
-u32 pp_voice_req_find(u32 entry)
+/* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice `key` (ROM 0x800956BC, a copy of
+ * voice_req_find held in this file), or NULL. */
+static heap_800A4CB8_1536 *find_request(const heap_800A4CB8_384 *key)
 {
-    {
-        u32 p = LD(voice_req_active_list.tail);
-        while (p)
-            {
-                if (entry == pp_ld_u32(p + 12 /*Node.entry*/) && LDR(heap_800A4CB8_1536, p, kind) == 3)
-                    return p;
-                p = LDR(heap_800A4CB8_1536, p, prev_link);
-            }
-        return 0;
+    heap_800A4CB8_1536 *node;
+    for (node = voice_req_active_list.tail; node != NULL; node = node->prev_link) {
+        if (node->key_s32 == key && node->kind == 3)
+            return node;
     }
+    return NULL;
 }
 
+/* Sets the third parameter (priority) of the request for the voice `handle` names: the pending kind-3 request when there is one, else a
+ * new kind-3 request whose other three parameters are -2.0 (unchanged). */
 void pp_voice_request_surround_pan_set(s32 handle, f32 value)
 {
-    {
-        s32 offset;
-        u32 node;
-        if (handle != -1)
-            {
-                offset = (handle & 255) * 24;
-                if (handle == pp_ld_s32(LD(snd_voices.table) + (u32)offset * 1u + 8 * 1u))
-                    {
-                        node = pp_voice_req_find((u32)offset * 1u + LD(snd_voices.table));
-                        if (node == 0)
-                            {
-                                node = LD(voice_req_free_list.tail);
-                                STR(heap_800A4CB8_1536, node, busy, 0);
-                                list_remove(0x80146138u, node);
-                                STR(heap_800A4CB8_1536, node, kind, 3);
-                                pp_st_f32(node + 16 /*Node.value*/, -2.0f);
-                                pp_st_u32(node + 12 /*Node.entry*/, (u32)offset * 1u + LD(snd_voices.table));
-                                pp_st_f32(node + 20 /*Node.stream*/, -2.0f);
-                                pp_st_f32(node + 28 /*Node.route*/, -2.0f);
-                                STR(heap_800A4CB8_1536, node, priority, value);
-                                pp_voice_request_post(node);
-                            }
-                        else
-                            STR(heap_800A4CB8_1536, node, priority, value);
-                    }
-            }
+    heap_800A4CB8_384 *entry;
+    heap_800A4CB8_1536 *node;
+
+    if (handle == -1)
+        return;
+    entry = voice_slot((u32)(handle & 255));
+    if (entry == NULL || entry->handle != handle)
+        return;
+    node = find_request(entry);
+    if (node != NULL) {
+        node->priority = value;
+        return;
     }
+    node = voice_req_free_back();
+    if (node == NULL)
+        return;
+    node->busy = 0;
+    list_remove(0x80146138u, nat_map_n64(node));
+    node->kind = 3;
+    node->value = -2.0f;
+    node->key_s32 = entry;
+    node->stream = -2.0f;
+    node->route = -2.0f;
+    node->priority = value;
+    post_request(node);
 }
 
 PPRet pp_thunk_voice_request_surround_pan_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
+    voice_req_active_prepare();
     pp_voice_request_surround_pan_set((s32)a[0].v.i, a[1].v.f);
     return r;
 }

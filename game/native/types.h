@@ -9918,16 +9918,14 @@ struct team_kills_t {
     s8 kills;  /* N64 +0x0 */
 };
 
-/* elimination_timer_t: 8 bytes native, 5 bytes N64 */
+/* elimination_timer_t: 4 bytes native, 5 bytes N64 */
 struct elimination_timer_t {
     f32 unk_0;  /* N64 +0x0 */
-    s8 count;  /* N64 +0x4 */
 };
 
-/* movcoll_item_count_t: 8 bytes native, 8 bytes N64 */
+/* movcoll_item_count_t: 2 bytes native, 8 bytes N64 */
 struct movcoll_item_count_t {
     u16 unk_0_0;  /* N64 +0x0 */
-    f32 unk_0_4;  /* N64 +0x4 */
 };
 
 /* slot_table_t: 8 bytes native, 4 bytes N64 */
@@ -21793,10 +21791,14 @@ struct heap_800A4CB8_1536 {
     union { f32 route; u32 route_bits; };  /* N64 +0x1C */
 };
 
-/* heap_800A4CB8_384: 16 bytes native, 384 bytes N64, heap allocation of 384 bytes */
+/* heap_800A4CB8_384: 20 bytes native, 384 bytes N64, heap allocation of 384 bytes */
 struct heap_800A4CB8_384 {
     u8 in_use;  /* N64 +0x0 */
     s8 hold;  /* N64 +0x1 */
+    s8 unk_2;  /* N64 +0x2 */
+    s8 unk_3;  /* N64 +0x3 */
+    s8 unk_4;  /* N64 +0x4 */
+    s8 unk_5;  /* N64 +0x5 */
     s32 handle;  /* N64 +0x8 */
     s32 resource;  /* N64 +0xC */
     u32 fx_handle;  /* N64 +0x10 */
@@ -219710,13 +219712,13 @@ extern s32 arr_80152578[29];
 extern void *movcoll_items;
 extern s16 running;
 extern elimination_timer_t elimination_timer;
-extern s8 unk_801525F9;
+extern s8 wheel_contact_count[4];
 extern audio_801525FC_t audio_801525FC;
 extern s32 arr_80152600[23];
 extern u32 arr_8015265C[7];
 extern video_options_80152678_t video_options_80152678;
 extern movcoll_item_count_t movcoll_item_count;
-extern f32 unk_80152684;
+extern f32 wheel_contact_avg[4];
 extern u32 unk_80152690;
 extern u32 arr_80152694[1];
 extern slot_table_t slot_table[1];
