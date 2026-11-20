@@ -7,58 +7,58 @@
 ## Waves
 | wave | functions | convertible | blocked |
 |---:|---:|---:|---:|
-| 0 | 67 | 9 | 58 |
-| 1 | 13 | 0 | 13 |
-| 2 | 9 | 0 | 9 |
+| 0 | 67 | 11 | 56 |
+| 1 | 13 | 1 | 12 |
+| 2 | 9 | 1 | 8 |
 | 3 | 4 | 0 | 4 |
 | 4 | 1 | 0 | 1 |
-| total | 94 | 9 | 85 |
+| total | 94 | 13 | 81 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- pointer: 59 units (55 with it as the first reason)
-- escape: 52 units (14 with it as the first reason)
-- opaque: 23 units (15 with it as the first reason)
+- escape: 51 units (34 with it as the first reason)
+- pointer: 27 units (26 with it as the first reason)
+- opaque: 23 units (20 with it as the first reason)
 - access: 2 units (1 with it as the first reason)
 - design: 1 units (0 with it as the first reason)
 
 Blocked units by the set of reasons they have (what clearing one reason alone would free):
-- escape+pointer only: 30 units
-- pointer only: 17 units
-- escape only: 14 units
-- opaque only: 7 units
-- opaque+pointer only: 7 units
-- escape+opaque only: 4 units
-- escape+opaque+pointer only: 3 units
-- access+opaque+pointer only: 1 units
+- escape only: 34 units
+- pointer only: 14 units
+- opaque only: 12 units
+- escape+pointer only: 9 units
+- escape+opaque only: 6 units
+- opaque+pointer only: 2 units
+- access+opaque only: 1 units
+- escape+opaque+pointer only: 1 units
 - access+escape only: 1 units
 - design+opaque+pointer only: 1 units
 
 Top reasons in detail:
 - 23 x opaque: non-linear address expression at SITE
-- 21 x pointer: pointer loaded from 0xADDR has no typed target
 - 11 x escape: address 0xADDR passed to ROM-only function 0xADDR (disposition convert)
 - 11 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
-- 5 x pointer: pointer field players.handle has no typed target
 - 2 x escape: address 0 passed to trk_road_tube, which is not convertible
 - 2 x access: literal address 0xADDR (state macro) has no member
 - 2 x escape: address 0 passed to text_draw_wrapped, which is not convertible
 - 2 x pointer: pointer variable node has no record type (ghost+*)
+- 2 x pointer: pointer variable k has no record type (unknown)
 - 2 x escape: address 0 passed to venue_object_spawn_node, which is not convertible
-- 2 x pointer: pointer variable node has no record type (Car+*)
 - 2 x escape: address 1 passed to ROM-only function 0xADDR (disposition convert)
+- 1 x pointer: pointer variable rp has no record type (unknown)
 - 1 x pointer: pointer variable r0 has no record type (unknown)
 - 1 x pointer: pointer variable node has no record type (hint:Node)
 - 1 x escape: address 0 passed to render_display_list, which is not convertible
-- 1 x pointer: pointer variable start has no record type (CarData+*)
 - 1 x escape: address 0xADDR passed to text_glyphs_emit, which is not convertible
-- 1 x pointer: pointer variable msg has no record type (unknown)
 - 1 x escape: address 0 passed to game_results_exit, which is not convertible
 - 1 x escape: address 0xADDR passed to text_draw_wrapped, which is not convertible
-- 1 x escape: address 0 passed to ghost_record_match, which is not convertible
+- 1 x pointer: pointer variable slot has no record type (unknown)
 - 1 x escape: address 0 passed to text_glyphs_emit, which is not convertible
 - 1 x escape: address 0 passed to ghost_slot_bind, which is not convertible
 - 1 x pointer: pointer variable blt has no record type (unknown)
 - 1 x escape: address 0 passed to audio_options_slide_draw, which is not convertible
+- 1 x escape: address 0 passed to render_view, which is not convertible
+- 1 x pointer: pointer variable arg3 has no record type (unknown)
+- 1 x escape: address 0 passed to prompt_box_text_draw, which is not convertible
 
 ## Computed calls (dispatch_sites.tsv)
 - reasons of the form `passed to pp_call_i/_v/_f (disposition dispatch)`: 0; literal registry calls are judged with their callee, computed ones with the static target set of their site

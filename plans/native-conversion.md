@@ -1711,8 +1711,8 @@ lane's diffcheck had not finished) and U1's `game/frontend/pak_error_box.c` with
 - U5's `z_stream_s` has the tag of the system zlib's stream: `nat_host.c` and `platform_test.c` include zlib.h under an alias for the tag.
 
 A silent kind of break found by the merge: a pointer compared with a `u32` (`ghost_entries_drop`, `-Wpointer-integer-compare`) and a table that a new global cut short (`arr_80161368`: the
-generator shrinks an array over a spec global, and `NAT_AT` then traps where the old code indexed; `layout_base.tsv` against the merged layout lists the 11 roots whose count changed
-and the 150 that vanished into another one, none is read by a file that still compiles).
+generator shrinks an array over a spec global, and `NAT_AT` then traps where the old code indexed; the layout of `native/loop` against the merged one lists the 11 roots whose count changed
+and the 150 that vanished into another one; none of the latter is named by a file that still compiles).
 
 **Production-link programs** (`regcheck`, `prodcheck`, `stubscan`, `shimcheck`): the Makefile's `NATIVE_DEPS` also links `native/nat_res_fill.c`, `native/nat_host.c` and `boot/title_pos_calc.c`
 (called directly by B5's two frontend files and by `res_load`); five `INLSIG` lines in `tools/port/data/regcheck_allow.txt` for native signatures (`init_state_begin`,
