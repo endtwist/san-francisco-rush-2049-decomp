@@ -214,25 +214,31 @@
   "via": "native-diffcheck"
  },
  "audio_options_input": {
-  "code_lines": 244,
-  "equivalent": 1,
-  "executed_lines": 244,
-  "killed": 6,
+  "cases": 3081,
+  "code_lines": 103,
+  "equivalent": 0,
+  "executed_lines": 103,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 61: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 134: killed",
-   "' < ' -> ' <= ' line 128: killed",
-   "' == ' -> ' != ' line 93: killed",
-   "' + ' -> ' - ' line 217: killed",
-   "' == ' -> ' != ' line 224: killed",
-   "' + ' -> ' - ' line 238: killed",
-   "' + ' -> ' - ' line 62: SURVIVED"
+   "' == ' -> ' != ' line 149: killed",
+   "' + ' -> ' - ' line 126: killed",
+   "' >= ' -> ' > ' line 128: killed",
+   "' >= ' -> ' > ' line 93: killed",
+   "' != ' -> ' == ' line 162: killed",
+   "' == ' -> ' != ' line 100: killed",
+   "' == ' -> ' != ' line 83: killed",
+   "' + ' -> ' - ' line 109: killed",
+   "' < ' -> ' <= ' line 131: killed",
+   "' + ' -> ' - ' line 91: killed",
+   "' < ' -> ' <= ' line 112: killed",
+   "' + ' -> ' - ' line 117: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 91,
-  "sites_total": 91,
+  "mutants": 12,
+  "sites_executed": 22,
+  "sites_total": 22,
   "src": "game/audio/audio_options_input.c",
-  "src_sha": "8cec197f11be63ca0f7ecb78c9715cf6239399762e88fa4d4a33f8ce91d8aacb"
+  "src_sha": "2ffb831056b7905c9a2440b7e5abebf50a37eb44bd23b67e097c26a362893b2b",
+  "via": "native-diffcheck"
  },
  "audio_options_slide_draw": {
   "code_lines": 81,
@@ -996,46 +1002,39 @@
   "src_sha": "32f2a351adf53f7d134892d65f2edf4aa7b922af51ab8fd6f9039d48a8e29f99"
  },
  "snd_listener_add": {
+  "cases": 113,
   "code_lines": 29,
-  "equivalent": 2,
-  "executed_lines": 29,
-  "killed": 6,
+  "equivalent": 0,
+  "executed_lines": 25,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 34: killed",
-   "' + ' -> ' - ' line 38: killed",
-   "' + ' -> ' - ' line 37: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 22: EQUIVALENT (identical object)"
+   "' == ' -> ' != ' line 29: killed",
+   "' == ' -> ' != ' line 32: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 84,
-  "sites_total": 84,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/audio/snd_listener_add.c",
-  "src_sha": "2be582c836419b9fcc9855fc500ac4afae6f23fa44af4f8c223ceba2701d9fc6"
+  "src_sha": "68b813a497aa97d418962fee2700973a9e82f60a60cda00b593104e3336eb9d5",
+  "via": "native-diffcheck"
  },
  "snd_listeners_init": {
-  "code_lines": 16,
-  "equivalent": 1,
-  "executed_lines": 16,
-  "killed": 7,
+  "cases": 538,
+  "code_lines": 13,
+  "equivalent": 0,
+  "executed_lines": 13,
+  "killed": 3,
   "log": [
-   "'0x1.4000000000000p+3f' -> '(0x1.4000000000000p+3f * 1.0001f)' line 26: killed",
-   "' != ' -> ' == ' line 21: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' < ' -> ' <= ' line 19: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 21: EQUIVALENT (identical object)",
-   "' + 68 /*.message*/)' -> ' + 72 /*.message*/)' line 24: killed",
-   "' + 68 /*.message*/)' -> ' + 72 /*.message*/)' line 22: killed"
+   "' < ' -> ' <= ' line 28: killed",
+   "' != ' -> ' == ' line 29: killed",
+   "' == ' -> ' != ' line 29: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 16,
-  "sites_total": 16,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/audio/snd_listeners_init.c",
-  "src_sha": "e1f4b8d910098e7b4f97bcdd0e0a6c861319fd2827adfc4d07ec9eab11642180"
+  "src_sha": "d562ba367f889ab0ee5e915b2773d48a828dfeb8dc76c176f319f1c478fa9cd3",
+  "via": "native-diffcheck"
  },
  "sound_emitter_schedule": {
   "code_lines": 95,

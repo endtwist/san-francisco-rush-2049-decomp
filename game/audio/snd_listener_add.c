@@ -8,49 +8,63 @@
  * ready flag (+9) and returns the node.
  *
  * ROM: 0x800D63EC (324 bytes)
+ * Native: the node is a heap_800C84FC_320 object (the model keeps the list head as an address word, so it is made with nat_obj_at) and the
+ * function returns it; NULL is the handle -1. The four vectors are float triples (the thunk reads each one into a local, whatever model blocks
+ * the caller's addresses fall in). An empty free list (the original stored through address 0) takes no node: the lock is released and the
+ * result is NULL. The two list routines are still registry calls and take the header and the node as N64 addresses from the address map.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
-#include "records.h"
 
-u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d);
+typedef heap_800C84FC_320 ListenerNode;
 
-u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d)
+ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
+
+ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3])
 {
-    {
-        u32 packet;
-        u32 result;
-        if (!LD(snd_buffers.listener))
-            return (u32)-1;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        packet = LD(snd_listener_free_list.head);
-        list_remove(0x80146170u, packet + 0 /*Packet.link*/);
-        STR(heap_800C84FC_320, packet, type, 0);
-        result = packet;
-        STR(heap_800C84FC_320, packet, a_x, LDR(unk_801141B0, a, x));
-        STR(heap_800C84FC_320, packet, a_y, LDR(unk_801141B0, a, y));
-        STR(heap_800C84FC_320, packet, a_z, LDR(unk_801141B0, a, z));
-        pp_st_f32(packet + 24 /*Packet.b*/ + 0 /*Vec3.x*/, LDR(unk_801141B0, b, x));
-        STR(heap_800C84FC_320, packet, b_y, LDR(unk_801141B0, b, y));
-        STR(heap_800C84FC_320, packet, b_z, LDR(unk_801141B0, b, z));
-        STR(heap_800C84FC_320, packet, c_x, LDR(unk_801141A4, c, x));
-        STR(heap_800C84FC_320, packet, c_y, LDR(unk_801141A4, c, y));
-        STR(heap_800C84FC_320, packet, c_z, LDR(unk_801141A4, c, z));
-        STR(heap_800C84FC_320, packet, d_x, pp_ld_f32(d + 0 /*Vec3.x*/));
-        STR(heap_800C84FC_320, packet, d_y, pp_ld_f32(d + 4 /*Vec3.y*/));
-        STR(heap_800C84FC_320, packet, d_z, pp_ld_f32(d + 8 /*Vec3.z*/));
-        list_insert_before(0x80146188u, packet + 0 /*Packet.link*/, LD(snd_listener_list.head));
-        STR(heap_800C84FC_320, packet, ready, 1);
+    ListenerNode *node;
+    if (snd_buffers.listener == 0)
+        return NULL;
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    if (snd_listener_free_list.head == 0) {
         rom_osSendMesg(0x80142728u, 0, 0);
-        return result;
+        return NULL;
     }
+    node = (ListenerNode *)nat_obj_at(NAT_SID_heap_800C84FC_320, snd_listener_free_list.head);
+    list_remove(nat_map_n64(&snd_listener_free_list), nat_map_n64(node));
+    node->type = 0;
+    node->a_x = a[0];
+    node->a_y = a[1];
+    node->a_z = a[2];
+    node->b_x = b[0];
+    node->b_y = b[1];
+    node->b_z = b[2];
+    node->c_x = c[0];
+    node->c_y = c[1];
+    node->c_z = c[2];
+    node->d_x = d[0];
+    node->d_y = d[1];
+    node->d_z = d[2];
+    list_insert_before(nat_map_n64(&snd_listener_list), nat_map_n64(node), snd_listener_list.head);
+    node->ready = 1;
+    rom_osSendMesg(0x80142728u, 0, 0);
+    return node;
 }
 
 PPRet pp_thunk_snd_listener_add(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_snd_listener_add(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 v[4][3];
+    ListenerNode *node;
+    int k, j;
+    for (k = 0; k < 4; k++)
+        for (j = 0; j < 3; j++)
+            v[k][j] = nt_rdf(a[k].v.i + 4 * (u32)j);
+    node = pp_snd_listener_add(v[0], v[1], v[2], v[3]);
+    r.i = node ? nat_map_n64(node) : (u32)-1;
     return r;
 }
 const PPPortInfo pp_info_snd_listener_add = { "snd_listener_add", 0x800D63ECu, "iiii", 'i', 32, pp_thunk_snd_listener_add, 'g' };

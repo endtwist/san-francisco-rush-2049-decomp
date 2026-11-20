@@ -21843,9 +21843,10 @@ struct heap_800C84FC_2816 {
     u32 tag;  /* N64 +0x28 */
 };
 
-/* heap_800C84FC_320: 64 bytes native, 320 bytes N64, heap allocation of 320 bytes */
+/* heap_800C84FC_320: 72 bytes native, 320 bytes N64, heap allocation of 320 bytes */
 struct heap_800C84FC_320 {
     heap_800C84FC_320 *next;  /* N64 +0x0 */
+    heap_800C84FC_320 *prev;  /* N64 +0x4 */
     u8 type;  /* N64 +0x8 */
     u8 ready;  /* N64 +0x9 */
     f32 a_x;  /* N64 +0xC */

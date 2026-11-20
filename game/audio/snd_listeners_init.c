@@ -9,28 +9,30 @@
  * byte 0x80146115 divided by 10.0 and the f32 at 0x801241AC.
  *
  * ROM: 0x800D6530 (352 bytes)
+ * Native: the player records are players[] (the loop bound is checked against its length), the flags word is gstate and the byte at 0x80146115
+ * options.sfx_volume. snd_listener_add and snd_master_volume_queue are registry calls: the vectors go to the first as the N64 addresses of the
+ * model's float triples, its result (the listener node's address, or -1) is the player's handle word.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_snd_listeners_init(void);
 
 void pp_snd_listeners_init(void)
 {
-    {
-        u32 record;
-        if (!(pp_ld_s32(0x801174B4u) & 8))
-            {
-                for (record = 0x8014A118u; record < 0x8014A118u + (u32)(s32)LD(g_num_humans) * 76u; ({ u32 _o = record; record += 76u; _o; }))
-                    {
-                        if (LD(g_game_mode) != 2 || pp_ld_u8(record + 0 /*.fields*/ + 0 * 1u) == 0)
-                            pp_st_s32(record + 68 /*.message*/, snd_listener_add(0x801141B0u, 0x801141B0u, 0x801141A4u, 0x80114198u));
-                        else
-                            pp_st_s32(record + 68 /*.message*/, -1);
-                    }
-                snd_master_volume_queue((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x801241ACu), 0, 1);
-            }
+    s32 i;
+    if (!(gstate & 8)) {
+        for (i = 0; i < num_humans; i++) {
+            if (game_mode != 2 || NAT_AT(players, i).raw_0 == 0)
+                players[i].handle_44 = snd_listener_add(nat_map_n64(&unk_801141B0), nat_map_n64(&unk_801141B0), nat_map_n64(&unk_801141A4),
+                                                        nat_map_n64(&arr_80114198[0]));
+            else
+                players[i].handle_44 = -1;
+        }
+        snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_801241AC, 0, 1);
     }
 }
 

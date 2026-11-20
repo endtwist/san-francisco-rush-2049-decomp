@@ -19507,20 +19507,21 @@ member	heap_800C84FC_2816	y_20	0x20	36	4	1	4	be	f32			rec H4	13
 member	heap_800C84FC_2816	f36	0x24	40	4	1	4	be	f32			rec H4	13
 member	heap_800C84FC_2816	tag	0x28	44	4	1	4	be	u32			rec H4	13
 member	heap_800C84FC_320	next	0x0	0	4	1	4	be	ptr	heap_800C84FC_320		rec H4	13
-member	heap_800C84FC_320	type	0x8	8	1	1	1	be	u8			rec H4	13
-member	heap_800C84FC_320	ready	0x9	9	1	1	1	be	u8			rec H4	13
-member	heap_800C84FC_320	a_x	0xC	12	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	a_y	0x10	16	4	1	4	be	f32			rec H4+review-ok	13
-member	heap_800C84FC_320	a_z	0x14	20	4	1	4	be	f32			rec H4+review-ok	13
-member	heap_800C84FC_320	b_x	0x18	24	4	1	4	be	f32		raw_1B:u8@0,raw_1A:u8@1,raw_19:u8@2,skip_flag:s8@3	rec H4	13
-member	heap_800C84FC_320	b_y	0x1C	28	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	b_z	0x20	32	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	c_x	0x24	36	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	c_y	0x28	40	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	c_z	0x2C	44	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	d_x	0x30	48	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	d_y	0x34	52	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	d_z	0x38	56	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	prev	0x4	8	4	1	4	be	ptr	heap_800C84FC_320		rec heap_types.spec	13
+member	heap_800C84FC_320	type	0x8	16	1	1	1	be	u8			rec H4	13
+member	heap_800C84FC_320	ready	0x9	17	1	1	1	be	u8			rec H4	13
+member	heap_800C84FC_320	a_x	0xC	20	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	a_y	0x10	24	4	1	4	be	f32			rec H4+review-ok	13
+member	heap_800C84FC_320	a_z	0x14	28	4	1	4	be	f32			rec H4+review-ok	13
+member	heap_800C84FC_320	b_x	0x18	32	4	1	4	be	f32		raw_1B:u8@0,raw_1A:u8@1,raw_19:u8@2,skip_flag:s8@3	rec H4	13
+member	heap_800C84FC_320	b_y	0x1C	36	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	b_z	0x20	40	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	c_x	0x24	44	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	c_y	0x28	48	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	c_z	0x2C	52	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	d_x	0x30	56	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	d_y	0x34	60	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	d_z	0x38	64	4	1	4	be	f32			rec H4	13
 member	heap_800CA3B4_200576	pos_x	0x0	0	4	1	4	be	ptr		unk_2_u16:u16@0,scene_node_id_0:s16@2,unk_3_s8:s8@0,unk_2_s8:s8@1,unk_1_s8:s8@2,unk_0_s8:s8@3,unk_1_u8:u8@2,unk_0_u8:u8@3	rec H1	13
 member	heap_800CA3B4_200576	pos_y	0x4	8	4	1	4	be	f32		node_handle:s32,unk_4_u32:u32,unk_6_s16:s16@0,unk_5_s8:s8@2,unk_4_u8:u8@3,unk_7:u8@0,unk_6_u8:u8@1,unk_5_u8:u8@2	rec H1	13
 member	heap_800CA3B4_200576	pos_z	0x8	12	4	1	4	be	f32		unk_8:u32,unk_b_s8:s8@0,color_b_s8:s8@1,color_g_s8:s8@2,color_r_s8:s8@3	rec H1+review-ok	13

@@ -10,219 +10,116 @@
  * address is returned. The free list is assumed not to be empty.
  *
  * ROM: 0x80092278 (232 bytes)
+ * Native: the node is a heap_800992AC_5440 object and the function returns it (the model keeps the list heads as address words, so it is made with
+ * nat_obj_at). Both lists are initialised direct and doubly linked (list_head_init in boot_gfx.c; nothing changes the flag bytes), so the
+ * unlink and the insert have that case only and fault on a list with other flags. An empty free list (the original stored through address 0)
+ * gives NULL and changes nothing. The waiting list's head is the word `list2`.
+ * Never called in the 22 sessions: the sound callers (snd_play, snd_start_cmd, voice_play_3d) carry static copies of this function.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-u32 pp_snd_node_alloc(void);
-static void pp_list_remove(u32 list, u32 object);
-static void pp_list_insert_before(u32 list, u32 object, u32 before);
+typedef heap_800992AC_5440 SndNode;
 
-u32 pp_snd_node_alloc(void)
+SndNode *pp_snd_node_alloc(void);
+
+static SndNode *node_at(u32 address)
 {
-    {
-        u32 node = LD(snd_free_list.head);
-        if (node == 0)
-            {
-            }
-        pp_st_u32(node + 12 /*Node68.tag*/, (LD(snd_handle.source_serial) << (pp_ld_u32(0x801460F8u) & 31)) | (pp_ld_u32(node + 12 /*Node68.tag*/) & pp_ld_u32(0x80146104u)));
-        if (LD(snd_handle.source_serial) >= (~pp_ld_u32(0x80146104u) >> ((pp_ld_u32(0x801460F8u) + 1) & 31)))
-            ST(snd_handle.source_serial, 1);
+    return address ? (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, address) : NULL;
+}
+
+/* the header words of a node list of the model */
+typedef struct NodeList {
+    u8 *indirect;
+    u8 *doubly;
+    u32 *count;
+    u32 *head;
+    u32 *tail;
+} NodeList;
+
+static void list_check(const NodeList *l)
+{
+    if (*l->indirect != 0 || *l->doubly != 1)
+        pp_fault("list is not direct and doubly linked", ((u32)*l->indirect << 8) | *l->doubly);
+}
+
+/* list_remove @ 0x8009211C for a direct doubly linked list */
+static void node_remove(const NodeList *l, SndNode *node)
+{
+    if (node == NULL)
+        return;
+    list_check(l);
+    if (node->next_node)
+        node->next_node->prev_node = node->prev_node;
+    else
+        *l->tail = nat_map_n64(node->prev_node);
+    if (node->prev_node)
+        node->prev_node->next_node = node->next_node;
+    else
+        *l->head = nat_map_n64(node->next_node);
+    *l->count = *l->count - 1;
+}
+
+/* list_insert_before @ 0x80091FBC for a direct doubly linked list: before `before`, or at the tail when it is NULL */
+static void node_insert_before(const NodeList *l, SndNode *node, SndNode *before)
+{
+    if (node == NULL)
+        return;
+    list_check(l);
+    if (before) {
+        if (before->prev_node)
+            before->prev_node->next_node = node;
         else
-            ({ u32 _t1 = 0x80110254u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; });
-        pp_st_u32(node + 64 /*Node68.p64*/, 0);
-        pp_st_f32(node + 36 /*Node68.f36*/, 0.0f);
-        pp_st_f32(node + 40 /*Node68.f40*/, 0.0f);
-        pp_st_f32(node + 44 /*Node68.f44*/, 0.0f);
-        pp_st_f32(node + 32 /*Node68.f32*/, -1.0f);
-        pp_st_f32(node + 48 /*Node68.f48*/, 1.0f);
-        pp_list_remove(0x80143FF8u, node);
-        pp_list_insert_before(0x80144C50u, node, LD(list2));
-        pp_st_u32(node + 8 /*Node68.list*/, 0x80144C50u);
-        return node;
+            *l->head = nat_map_n64(node);
+        node->prev_node = before->prev_node;
+        before->prev_node = node;
+    } else {
+        SndNode *tail = node_at(*l->tail);
+
+        node->prev_node = tail;
+        if (tail)
+            tail->next_node = node;
+        else
+            *l->head = nat_map_n64(node);
+        *l->tail = nat_map_n64(node);
     }
+    node->next_node = before;
+    *l->count = *l->count + 1;
+}
+
+SndNode *pp_snd_node_alloc(void)
+{
+    NodeList free_l = { &snd_free_list.indirect, &snd_free_list.doubly, &snd_free_list.count, &snd_free_list.head, &snd_free_list.tail };
+    NodeList wait_l = { &snd_wait_list.indirect, &snd_wait_list.doubly, &snd_wait_list.count, &list2, &snd_wait_list.tail };
+    SndNode *node = node_at(snd_free_list.head);
+
+    if (node == NULL)
+        return NULL;
+    node->tag = ((u32)snd_handle_80110254.source_serial << ((u32)snd_handle.serial_shift & 31)) | (node->tag & (u32)snd_handle.index_mask);
+    if (snd_handle_80110254.source_serial >= (~(u32)snd_handle.index_mask >> (((u32)snd_handle.serial_shift + 1) & 31)))
+        snd_handle_80110254.source_serial = 1;
+    else
+        snd_handle_80110254.source_serial = snd_handle_80110254.source_serial + 1;
+    node->camera = NULL;
+    node->pos_x = 0.0f;
+    node->pos_y = 0.0f;
+    node->pos_z = 0.0f;
+    node->start = -1.0f;
+    node->pos_w = 1.0f;
+    node_remove(&free_l, node);
+    node_insert_before(&wait_l, node, node_at(list2));
+    node->owner_list = nat_map_n64(&snd_wait_list);
+    return node;
 }
 
 PPRet pp_thunk_snd_node_alloc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_snd_node_alloc();
+    {
+        SndNode *node = pp_snd_node_alloc();
+        r.i = node ? nat_map_n64(node) : 0;
+    }
     return r;
 }
 const PPPortInfo pp_info_snd_node_alloc = { "snd_node_alloc", 0x80092278u, "", 'i', 32, pp_thunk_snd_node_alloc, 'g' };
-
-/* Unlinks `object` from the list header `list` (head +8, tail +12, count +4, flag bytes +0 indirect and +1 doubly linked) and decrements the count (ROM 0x8009211C). */
-static
-void pp_list_remove(u32 list, u32 object)
-{
-    {
-        u32 node;
-        u32 current;
-        u32 header;
-        u32 next;
-        if (object == 0)
-            return;
-        if (pp_ld_u8(list + 0 /*List.indirect*/))
-            node = pp_ld_u32(object + 0 /*Link.next*/);
-        else
-            node = object;
-        if (pp_ld_u8(list + 1 /*List.doubly*/))
-            {
-                if (pp_ld_u32(node + 0 /*Link.next*/))
-                    {
-                        if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            pp_st_u32(pp_ld_u32(pp_ld_u32(node + 0 /*Link.next*/) + 0 /*Link.next*/) + 4 /*Link.prev*/, pp_ld_u32(node + 4 /*Link.prev*/));
-                        else
-                            pp_st_u32(pp_ld_u32(node + 0 /*Link.next*/) + 4 /*Link.prev*/, pp_ld_u32(node + 4 /*Link.prev*/));
-                    }
-                else
-                    pp_st_u32(list + 12 /*List.tail*/, pp_ld_u32(node + 4 /*Link.prev*/));
-                if (pp_ld_u32(node + 4 /*Link.prev*/))
-                    {
-                        if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            pp_st_u32(pp_ld_u32(pp_ld_u32(node + 4 /*Link.prev*/) + 0 /*Link.next*/) + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                        else
-                            pp_st_u32(pp_ld_u32(node + 4 /*Link.prev*/) + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                    }
-                else
-                    pp_st_u32(list + 8 /*List.head*/, pp_ld_u32(node + 0 /*Link.next*/));
-            }
-        else
-            if (object == pp_ld_u32(list + 8 /*List.head*/))
-                {
-                    pp_st_u32(list + 8 /*List.head*/, pp_ld_u32(node + 0 /*Link.next*/));
-                    if (pp_ld_u32(list + 8 /*List.head*/) == 0)
-                        pp_st_u32(list + 12 /*List.tail*/, 0);
-                }
-            else
-                if (pp_ld_u8(list + 0 /*List.indirect*/))
-                    {
-                        current = pp_ld_u32(list + 8 /*List.head*/);
-                        while (current)
-                            {
-                                header = pp_ld_u32(current + 0 /*Link.next*/);
-                                next = pp_ld_u32(header + 0 /*Link.next*/);
-                                if (object == next)
-                                    {
-                                        pp_st_u32(header + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                                        if (pp_ld_u32(node + 0 /*Link.next*/) == 0)
-                                            pp_st_u32(list + 12 /*List.tail*/, current);
-                                        break;
-                                    }
-                                current = next;
-                            }
-                    }
-                else
-                    {
-                        current = pp_ld_u32(list + 8 /*List.head*/);
-                        while (current)
-                            {
-                                header = pp_ld_u32(current + 0 /*Link.next*/);
-                                if (object == header)
-                                    {
-                                        pp_st_u32(current + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                                        if (pp_ld_u32(node + 0 /*Link.next*/) == 0)
-                                            pp_st_u32(list + 12 /*List.tail*/, current);
-                                        break;
-                                    }
-                                current = header;
-                            }
-                    }
-        ({ u32 _t1 = list + 4 /*List.count*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o - 1; pp_st_u32(_t1, _n); _o; });
-    }
-}
-
-/* Links `object` into the list header `list` before node `before` and increments the count (ROM 0x80091FBC). */
-static
-void pp_list_insert_before(u32 list, u32 object, u32 before)
-{
-    {
-        u32 node;
-        u32 at;
-        u32 current;
-        u32 header;
-        u32 next;
-        if (object == 0)
-            return;
-        if (pp_ld_u8(list + 0 /*List.indirect*/))
-            {
-                node = pp_ld_u32(object + 0 /*Link.next*/);
-                if (before)
-                    at = pp_ld_u32(before + 0 /*Link.next*/);
-                else
-                    at = 0;
-            }
-        else
-            {
-                node = object;
-                at = before;
-            }
-        if (before)
-            {
-                if (pp_ld_u8(list + 1 /*List.doubly*/))
-                    {
-                        if (pp_ld_u32(at + 4 /*Link.prev*/))
-                            {
-                                if (pp_ld_u8(list + 0 /*List.indirect*/))
-                                    pp_st_u32(pp_ld_u32(pp_ld_u32(at + 4 /*Link.prev*/) + 0 /*Link.next*/) + 0 /*Link.next*/, object);
-                                else
-                                    pp_st_u32(pp_ld_u32(at + 4 /*Link.prev*/) + 0 /*Link.next*/, object);
-                            }
-                        else
-                            pp_st_u32(list + 8 /*List.head*/, object);
-                        pp_st_u32(node + 4 /*Link.prev*/, pp_ld_u32(at + 4 /*Link.prev*/));
-                        pp_st_u32(at + 4 /*Link.prev*/, object);
-                    }
-                else
-                    if (before == pp_ld_u32(list + 8 /*List.head*/))
-                        pp_st_u32(list + 8 /*List.head*/, object);
-                    else
-                        if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            {
-                                current = pp_ld_u32(list + 8 /*List.head*/);
-                                while (current)
-                                    {
-                                        header = pp_ld_u32(current + 0 /*Link.next*/);
-                                        next = pp_ld_u32(header + 0 /*Link.next*/);
-                                        if (before == next)
-                                            {
-                                                pp_st_u32(header + 0 /*Link.next*/, object);
-                                                next = pp_ld_u32(pp_ld_u32(current + 0 /*Link.next*/) + 0 /*Link.next*/);
-                                            }
-                                        current = next;
-                                    }
-                            }
-                        else
-                            {
-                                current = pp_ld_u32(list + 8 /*List.head*/);
-                                while (current)
-                                    {
-                                        header = pp_ld_u32(current + 0 /*Link.next*/);
-                                        if (before == header)
-                                            {
-                                                pp_st_u32(current + 0 /*Link.next*/, object);
-                                                header = object;
-                                            }
-                                        current = header;
-                                    }
-                            }
-            }
-        else
-            {
-                if (pp_ld_u8(list + 1 /*List.doubly*/))
-                    pp_st_u32(node + 4 /*Link.prev*/, pp_ld_u32(list + 12 /*List.tail*/));
-                if (pp_ld_u32(list + 12 /*List.tail*/))
-                    {
-                        if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            pp_st_u32(pp_ld_u32(pp_ld_u32(list + 12 /*List.tail*/) + 0 /*Link.next*/) + 0 /*Link.next*/, object);
-                        else
-                            pp_st_u32(pp_ld_u32(list + 12 /*List.tail*/) + 0 /*Link.next*/, object);
-                    }
-                else
-                    pp_st_u32(list + 8 /*List.head*/, object);
-                pp_st_u32(list + 12 /*List.tail*/, object);
-            }
-        pp_st_u32(node + 0 /*Link.next*/, before);
-        ({ u32 _t1 = list + 4 /*List.count*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; });
-    }
-}

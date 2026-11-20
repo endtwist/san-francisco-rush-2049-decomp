@@ -899,3 +899,9 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+snd_listener_add	audio/snd_listener_add.c	0x800D63EC	r3-B1	types.h	PASS	113 cases
+snd_listeners_free	audio/snd_listeners_free.c	0x800D5374	r3-B1	types.h	PASS	30 cases
+snd_listeners_init	audio/snd_listeners_init.c	0x800D6530	r3-B1	types.h	PASS	1222 cases
+snd_node_alloc	audio/snd_node_alloc.c	0x80092278	r3-B1	types.h	PASS	622 cases (no session call: seeds)
+audio_options_setup	ai/audio_options_setup.c	0x800D71D0	r3-B1	types.h	PASS	2898 cases
+audio_options_input	audio/audio_options_input.c	0x800D7634	r3-B1	types.h	PASS	7157 cases

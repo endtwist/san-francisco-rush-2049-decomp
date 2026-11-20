@@ -67,25 +67,31 @@
   "via": "native-diffcheck"
  },
  "audio_options_setup": {
-  "code_lines": 94,
+  "cases": 913,
+  "code_lines": 80,
   "equivalent": 0,
-  "executed_lines": 91,
-  "killed": 6,
+  "executed_lines": 80,
+  "killed": 12,
   "log": [
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 59: SURVIVED",
-   "' + ' -> ' - ' line 40: killed",
-   "' == ' -> ' != ' line 77: killed",
-   "' < ' -> ' <= ' line 87: killed",
-   "' == ' -> ' != ' line 39: killed",
-   "'0x1.9000000000000p+7f' -> '(0x1.9000000000000p+7f * 1.0001f)' line 64: killed",
-   "'0x1.9000000000000p+6f' -> '(0x1.9000000000000p+6f * 1.0001f)' line 51: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 45: SURVIVED"
+   "' == ' -> ' != ' line 124: killed",
+   "' - ' -> ' + ' line 122: killed",
+   "' == ' -> ' != ' line 123: killed",
+   "' >= ' -> ' > ' line 127: killed",
+   "' == ' -> ' != ' line 119: killed",
+   "' == ' -> ' != ' line 172: killed",
+   "' == ' -> ' != ' line 161: killed",
+   "' < ' -> ' <= ' line 170: killed",
+   "' - ' -> ' + ' line 132: killed",
+   "' - ' -> ' + ' line 131: killed",
+   "' - ' -> ' + ' line 145: killed",
+   "' < ' -> ' <= ' line 118: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 52,
-  "sites_total": 52,
+  "mutants": 12,
+  "sites_executed": 14,
+  "sites_total": 14,
   "src": "game/ai/audio_options_setup.c",
-  "src_sha": "a81d1382cabbfc9f0360ffc69bcccea9423e26a9589fa521e26c03a8a3992c7d"
+  "src_sha": "93cb3754fc0f8bc8e4cf9803a3781baa3b38b4937db3e1d985b22191cfe70bf5",
+  "via": "native-diffcheck"
  },
  "car_draw_cb": {
   "cases": 1315,
