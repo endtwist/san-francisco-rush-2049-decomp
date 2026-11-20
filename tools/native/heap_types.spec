@@ -1090,7 +1090,6 @@ struct PakNote 76
   file    17 u8
   image   36 u32
   bound   40 u32
-  done    8  u32
   length  64 u32
   enabled 72 s32
 struct PakNoteHandle 4

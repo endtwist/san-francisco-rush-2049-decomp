@@ -85,8 +85,8 @@ void pak_note_delete(PakNoteHandle *node)
         }
     }
     osPfsFreeBlocks(nat_map_n64(ctl) + 12u, nat_map_n64(ctl) + 120u);
-    if (req->done != 0) {
-        pp_call_v(req->done, "i", "indirect", 1, pp_ai(nat_map_n64(node)));
+    if (req->func != 0) {
+        pp_call_v(req->func, "i", "indirect", 1, pp_ai(nat_map_n64(node)));
     }
     NAT_AT(ctl->file_size, file) = 0;
     buf = (u32)req->enabled;
