@@ -2285,3 +2285,28 @@ root results_layout 0x80113EE4 ResultsLayout 16 fixed
 extend arr_80149DA8
   on 0 s8[10]
 array unk_8015418C 0x8015418C s8 4 fixed
+# ---- round 4, U2-types-model (circuit_session_rebuild, modes/circuit_session_rebuild.c)
+#   a standings row (76 bytes, six from 0x80154450, one per racer): id +0 (the computer opponent's driver id, 0..54), place +1, score +2, per race of the
+#   schedule the finishing position (3 bits of the saved result, 6 = did not run) +4 and the points that position earns +28 (24 races), and the twelve
+#   skill values of an opponent +52; the generated block named only the first byte of each run
+extend gShadowTextureId
+  races 4 u8[24]
+  points 28 u8[24]
+  skill 52 s16[12]
+#   the skill table of the computer opponents: five rows of twelve words (an opponent takes one row, rows are shuffled among the opponents)
+struct SkillRow 48
+  skill 0 s32[12]
+root skill_rows 0x801117C4 SkillRow 5 fixed
+#   the saved scores of a controller port's circuit session (six halfwords a port, from 0x80155148; the count of finished races of a port is the byte
+#   at 0x80155140 + port, arr_80155140): the standings are seeded from them when the saved session record's flag is set
+struct CircuitScoreRow 12
+  score 0 u16[6]
+root circuit_score_rows 0x80155148 CircuitScoreRow 4 fixed
+# ---- round 4, U2-types-model (car_models_quads_create, audio/car_models_quads_create.c)
+#   the four corners of the unit quad that the car overlay polygons take as their positions (0x8011AD90, three floats each; the generated block had the
+#   first two floats of three corners); a Vec3 array for prim_alloc
+struct QuadCorner 12
+  x 0 f32
+  y 4 f32
+  z 8 f32
+root corner 0x8011AD90 QuadCorner 4 fixed

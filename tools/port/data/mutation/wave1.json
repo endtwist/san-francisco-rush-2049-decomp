@@ -2354,25 +2354,31 @@
   "via": "native-diffcheck"
  },
  "circuit_session_rebuild": {
-  "code_lines": 159,
+  "cases": 7482,
+  "code_lines": 118,
   "equivalent": 1,
-  "executed_lines": 159,
-  "killed": 6,
+  "executed_lines": 118,
+  "killed": 10,
   "log": [
-   "' < ' -> ' <= ' line 147: killed",
-   "' + ' -> ' - ' line 48: killed",
-   "' + ' -> ' - ' line 94: killed",
-   "' + ' -> ' - ' line 156: killed",
-   "' + ' -> ' - ' line 83: killed",
-   "' + ' -> ' - ' line 151: killed",
-   "' + ' -> ' - ' line 184: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 68: SURVIVED"
+   "' * ' -> ' + ' line 179: killed",
+   "' + ' -> ' - ' line 148: killed",
+   "' < ' -> ' <= ' line 132: killed",
+   "' - ' -> ' + ' line 134: killed",
+   "' - ' -> ' + ' line 115: killed",
+   "' < ' -> ' <= ' line 173: killed",
+   "' == ' -> ' != ' line 108: killed",
+   "' == ' -> ' != ' line 146: killed",
+   "' < ' -> ' <= ' line 201: EQUIVALENT (identical object)",
+   "' < ' -> ' <= ' line 194: killed",
+   "' < ' -> ' <= ' line 130: SURVIVED",
+   "' != ' -> ' == ' line 141: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 530,
-  "sites_total": 530,
+  "mutants": 11,
+  "sites_executed": 52,
+  "sites_total": 52,
   "src": "game/modes/circuit_session_rebuild.c",
-  "src_sha": "c807fccb94621fed4681f18ac629d5023a8dd1f018f9a5995cb3ec51e8050038"
+  "src_sha": "8588e90093fd182b89287a427ca5eaaab171d6edb96e01c0aa7b78b514f6e833",
+  "via": "native-diffcheck"
  },
  "circuit_stats_add": {
   "cases": 240,

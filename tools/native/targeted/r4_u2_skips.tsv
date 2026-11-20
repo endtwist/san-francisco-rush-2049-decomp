@@ -1,0 +1,97 @@
+function	hash	reason
+circuit_session_rebuild	bb09a5410e18875d	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	a3198d5ee53540c9	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	586c6f714993597d	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	9791b135cc81ecbd	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	afefd26e4f46d7ed	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	0fc60dc4b17e0703	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	0773ca5f71198090	perturbed race limit past the 24 races of a standings row
+circuit_session_rebuild	d3ab9ce2a6db3fac	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	d33a6658440ee4cd	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	95105e81f3eb973b	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	4b928ede8aafeeb7	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	0a10a7a694228b7b	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	8c7af76137bfd18d	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	4bac52e5bd0639b2	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	cd9571cc1fbdbd94	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	10a5e484103e7f98	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	43b4a303f519a8b0	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	0c497eb97354227b	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	c8b9b3bf8d99d2b2	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	657e356aa0148b89	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	e91e2213ee107a9b	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	b75cf270eff0607e	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	65a071714e10acac	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	6a4ef529de4fa995	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	781d62b71ce9e67b	perturbed controller port outside the four score rows
+circuit_session_rebuild	773b8aad02a0cbfb	perturbed controller port outside the four score rows
+circuit_session_rebuild	b70e5ff9b7600bf9	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	a48f3e92ab80af43	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	98a58358c02726aa	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	d8ccbb93753e4524	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	7534ac4a34e938ec	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	812a443e59085431	perturbed controller port outside the four score rows
+circuit_session_rebuild	a6e646db02c23ef6	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	926572dd4ae5e3ff	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	9125ecfdf9b35cb2	perturbed race index past the 24 schedule rows (circuit.race_index)
+circuit_session_rebuild	ea4511d20d0b93a6	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	054d0578f9e216e6	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	3d1adec66f6e7351	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	acd581162d2b08f4	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	0627edbbf7bda211	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	ead985118130f4de	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	e3d1ad62ec2340dc	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	602614aeb1bd3390	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	7561a74885722621	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	c09e168db332247e	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	89509028adcda064	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	8c68a6b141659461	perturbed controller port outside the four score rows
+circuit_session_rebuild	eb04eec385838ea9	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	52374719062c2156	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	350d80906822ff43	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	f20eb2770625c738	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	c54bdf8012873004	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	a46d4bbd95a67ac5	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	07b752aafa595207	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	bd4f4eb6e76ab093	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	956052c6ca04f132	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	19a1fb372b1869c2	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	cba140bcd8894e4f	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	79536b46b756e1b8	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	8f1cb5c783f55f2b	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	31655a16aded8db3	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	9297df0f2b00f710	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	f1e3014c94c1ff91	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	fe7ef578db952170	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	593bf660d230f44f	perturbed controller port outside the four score rows
+circuit_session_rebuild	379a85de1efa2bae	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	b6f3c29c1f512883	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	e169c9de2a765f30	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	8247e34de2c80073	perturbed controller port outside the four score rows
+circuit_session_rebuild	64e41263d02481cb	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	0c8d27ffba5e5096	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	3f26b6173fb37fe4	perturbed controller port outside the four score rows
+circuit_session_rebuild	ee71d0d6e60c1e76	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	69038aaffae1710a	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	021adf3a47341a08	perturbed race limit past the 24 races of a standings row
+circuit_session_rebuild	0b3e60344d50be60	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	46fc979ba14d43c1	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	97e54e943349abfb	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	b71c27d77a62d8ef	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	adcdd79f171c1db1	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	8cc50eb1c7d76f32	perturbed controller port outside the four score rows
+circuit_session_rebuild	6c4e3c387cf93b8b	perturbed race limit past the 24 races of a standings row
+circuit_session_rebuild	d0ec41c4f5f86cf6	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	b7c31c82e277f5a7	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	78ae05c03fd3e1cc	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	8810761e416df0b1	perturbed race limit past the 24 races of a standings row
+circuit_session_rebuild	ef3cd4ae9306bf83	perturbed race limit past the 24 races of a standings row
+circuit_session_rebuild	a9a1a957128c4ce1	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	8dc5450124dcd18d	perturbed controller port outside the four score rows
+circuit_session_rebuild	72a895621adc895c	perturbed mode outside the four rows of circuit_mode
+circuit_session_rebuild	ce051e049c40f2a3	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	3450a8628eb2e170	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	952ec1f21ac7cdee	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	e2c5150010d6c4ea	perturbed track count past the eight counts of arr_80154FD0
+circuit_session_rebuild	413caca94621f14b	perturbed number of humans: the opponents' racer index outside the six rows
+circuit_session_rebuild	d1f810718a7c4419	perturbed mode outside the four rows of circuit_mode
