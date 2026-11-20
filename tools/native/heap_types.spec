@@ -586,8 +586,19 @@ array last_started_sets 0x80056160 u8 128
 struct RankIds 60
   id 0 s32[15]
 root rank_ids 0x80151690 RankIds 12
+#   (round 3, U4: the race statistics of a track, race_stats_commit_mode2 / race_distance_stats_commit: the group is the track's 96-byte statistics
+#   record, in the session from 0x80150F88 and with the same layout in the profile (ProfileBlock.prog_a): checksum word, the three lists of five times
+#   (weight[10 .. 14], +44 .. +63, are the five best times of the track), the lap-time sum +64, the counters flagged +68, count +70, samples +78,
+#   updates +84 and the distance word +88)
 struct RankWeights 96
+  checksum 0  u32
   weight 4 f32[15]
+  sum      64 f32
+  flagged  68 u16
+  count    70 u16
+  samples  78 u16
+  updates  84 u16
+  distance 88 u32
 root rank_weights 0x80150F88 RankWeights 12
 #   the part of a checkpoint section (80 bytes, checkpoints[]) that gate_table_load clears and the state map holds as separate
 #   half-words of one flat block: s16 cells at +56 .. +73 (the cells before it, +34 .. +55, are members of Checkpoint)
@@ -1056,6 +1067,12 @@ root ghost_refs_b 0x80152028 GhostRefHeadB 1
 #   the note handle of its file (+8), the profile name (+20, 13 bytes), a copy of the controller configuration (+33, 11 bytes) and the link
 #   to the data's handle slot (+44); the data handle slot is read through the same type (its first word is the block).
 struct ProfileBlock 2064
+#   (round 3, U4) the pak note's header bytes (0..27: profile_init clears and sets byte +12), the general options (a checksum word at +28 and the
+#   21 option bytes from +32; profile_option_get / profile_option_set), the bytes up to the controller checksum at +56 are the note's own. The
+#   block is the whole note image, from +0 to +0x810
+  head     0   u8[28]
+  opt_sum  28  u32
+  opts     32  u8[24]
   ctrl_sum 56  s32
   ctrl     60  u8[11]
   mode     71  u8
@@ -1075,14 +1092,28 @@ struct ProfileBlock 2064
   prog_d   1644 u8[24]
   prog_e   1668 u8[112]
   rec      1780 u8[76]
+#   (round 3, U4) the per-car set-up table: 13 records of 16 bytes up to the note's 0x810 bytes
+  cars     1856 u8[208]
 struct ProfileSlot 48
   data 0  ptr ProfileBlock
   note 8  ptr PakNoteHandle
   name 20 u8[13]
   ctrl 33 u8[11]
-  next 44 ptr ProfileSlot
+  next 44 ptr ProfileData
+#   (round 3, U4) the data handle a slot's link points at: the four static ones at 0x801392F0 and the one pak_note_load leaves in the note's
+#   handle slot (a heap handle slot); its word is the block
+struct ProfileData 4
+  data 0 ptr ProfileBlock
 struct ProfileRef 4
   slot 0 ptr ProfileSlot
+#   the four profiles of the game (game/frontend/profile_slots_init.c): the handles at 0x80146150 (default_car[i]: a ProfileRef, its word is the
+#   slot record), the slot records (48 bytes) at 0x801391F8, the data handles at 0x801392F0 and the bodies (2064 bytes) at 0x8013A028
+ptrfield default_car_t 0 ProfileSlot
+#   the profile handle of a player record (+72): the address of one of the four default_car entries (set on first use from the player's port)
+ptrfield PlayerRec 72 default_car_t
+root profile_slots 0x801391F8 ProfileSlot 4 fixed
+root profile_data_refs 0x801392F0 ProfileData 4 fixed
+root profile_bodies 0x8013A028 ProfileBlock 4 fixed
 #   Controller Pak note pool (game/save/pak_system_init.c, pak_port_dirty_refresh.c, pak_note_link.c): 64 note handles of 4 bytes (a pointer to the
 #   note record) at 0x80144C60 and 64 note records of 76 bytes at 0x80144DC0. A list links handles (indirect list: the handle's first word
 #   points at the record, whose first two words are the next and previous handles; word +8 is the completion callback, a code address called
@@ -2001,11 +2032,6 @@ ptrfield data_lookup_t 72 arr_8003C618_t
 #   bytes) voice_buffers_alloc makes; typed as the record of the first element (the trace's block types)
 ptrfield snd_buffers_t 0 heap_800C84FC_320
 ptrfield snd_buffers_t 4 heap_800C84FC_2816
-#   players.handle 0x8014A160 (+0x48 of the player record): the player's profile slot, the address of a cell of default_car[] (player_coin_count and
-#   track_coin_collected store &default_car[selector] on first use; pak_ghost_save takes it); default_car.object 0x80146150 + 4 * i: the save slot record of
-#   that player (SaveSlot, 48 bytes at 0x801391F8 + 48 * i, `data` at +44: arr_801391F8_t). native/profile_types.h names the chain slot -> object -> resource.
-ptrfield PlayerRec 72 default_car_t
-ptrfield default_car_t 0 arr_801391F8_t
 #   models.obj 0x8012E708 + 68 * i (ModelRec.obj, +8) is NOT typed: the object handle names a transform whose owner differs (the transform pool, an effect object,
 #   a car part: native/../render/scene_native.h), so a pointer type of one of them would put the f32 at +36 at the wrong native member for the others; the
 #   word stays an address word read through the address map until the owners share a type
@@ -2145,3 +2171,71 @@ count arr_8011F060 4
 # table that picks a car's texture by variant row (up to 14 rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
 array car_tex_index 0x8011157C s8 182
 global unk_8016137A 0x8016137A u16
+# ---- round 3, task U4: frontend and save.
+#   the symbol table of the circuit code (code_symbols.chars points at it: 32 characters, code_bits_begin inverts it)
+array code_symbol_chars 0x8012108C u8 32
+#   the default part tables of the cars (profile_car_parts_default_set, profile_init): 13 bytes from the base of each generated block (the access
+#   trace saw bytes 0 and 13 only)
+extend car_trans
+  defaults 0 s8[13]
+extend car_engine
+  defaults 0 s8[13]
+extend car_tire
+  defaults 0 s8[13]
+extend car_frame
+  defaults 0 s8[13]
+extend car_part9
+  defaults 0 s8[13]
+#   the active byte of a Controller Pak file entry (+4 of the 40-byte entry at +128; pak_file_active_set); the generated one-byte member
+#   `files` at +132 is entry 0
+extend paks
+  file_active 132 s8[16:40]
+#   the name being entered by each local player (13 bytes, name_entry_init / GetHighScoreName): the generated block has the first byte of each
+root entry_names 0x80143A50 HighName 4 fixed
+#   the session statistics the race-end functions add to (and copy into the profile's progress regions, which are note bytes: ProfileBlock.prog_*):
+#   stunt arena records (game/audio/stunt_stats_add.c, 64 bytes x 4 from 0x80151410: checksum word, maximum score +4, best rate +8, total +12,
+#   frame count +16, extra counter +18, ten counters from +20), battle records (game/render/profile_battle_stats_accumulate.c, 12 bytes x 8 from
+#   0x80151578), the obstacle record (game/render/profile_obstacle_stats_accumulate.c, 24 bytes at 0x801515F8)
+struct StuntStat 64
+  checksum 0  u32
+  maximum  4  u32
+  rate     8  u32
+  total    12 u32
+  frames   16 u16
+  extra    18 u16
+  counters 20 u32[10]
+root stunt_stats 0x80151410 StuntStat 4 fixed
+struct BattleStat 12
+  checksum 0  u32
+  count    4  u16
+  wins     6  u16
+  others   8  u16
+  absolute 10 u16
+root battle_stats 0x80151578 BattleStat 8 fixed
+struct ObstacleStat 24
+  checksum 0  u32
+  minimum  4  f32
+  total    8  f32
+  count    12 u16
+  finished 14 u16
+  sum      16 u16
+  enabled  18 u16
+  enabled_finished 20 u16
+root obstacle_stats 0x801515F8 ObstacleStat 1 fixed
+#   the lap times of a player (race_stats_commit_mode2: up to eight floats from 0x80149A78 + player * 32; the generated block has the first)
+extend lap_times
+  t 0 f32[8]
+#   the score matrix of a battle (battle_stats_accumulate: who scored on whom, s8 at 0x80149428 + row * 4 + column; the generated block has the first byte of each row)
+array score_grid 0x80149428 s8 16
+#   the circuit statistics (game/save/circuit_stats_add.c): 28-byte records, one per circuit kind, in the session (4 from 0x80151618) and in the profile
+#   (ProfileBlock.prog_e): checksum word, races +4, placings 1st/2nd/3rd +6 (three halfwords), counters +12 and +14, best score +16, best time +20, score sum +24
+struct CircuitStat 28
+  checksum 0  u32
+  total    4  u16
+  count    6  u16[3]
+  unkC     12 u16
+  unkE     14 u16
+  best     16 u16
+  bestTime 20 f32
+  sum      24 s32
+root circuit_stats 0x80151618 CircuitStat 4 fixed

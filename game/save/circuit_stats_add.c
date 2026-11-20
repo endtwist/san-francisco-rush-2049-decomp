@@ -14,70 +14,104 @@
  * selected by the player's byte 1. Finishes by calling
  * profile_circuit_commit for the profile and kind.
  *
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the kind is the byte at +1788, the record the 28 big-endian bytes at +1668 + 28 * kind, read into a CircuitStat,
+ * updated and written back; the time to compare is the float at +1796); the session copy is circuit_stats[] (four records). One update routine
+ * serves both. A kind outside the profile's four is a fault. profile_circuit_commit stays a registry call with the N64 address of the handle.
+ *
  * ROM: 0x800F43B8 (576 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
 
 void pp_circuit_stats_add(void);
 
+static void stat_load(CircuitStat *s, const u8 *b)
+{
+    s32 i;
+
+    s->checksum = pb_get32(b);
+    s->total = pb_get16(b + 4);
+    for (i = 0; i < 3; i++) {
+        s->count[i] = pb_get16(b + 6 + 2 * i);
+    }
+    s->unkC = pb_get16(b + 12);
+    s->unkE = pb_get16(b + 14);
+    s->best = pb_get16(b + 16);
+    s->bestTime = pb_getf(b + 20);
+    s->sum = (s32)pb_get32(b + 24);
+}
+
+static void stat_store(const CircuitStat *s, u8 *b)
+{
+    s32 i;
+
+    pb_put32(b, s->checksum);
+    pb_put16(b + 4, s->total);
+    for (i = 0; i < 3; i++) {
+        pb_put16(b + 6 + 2 * i, s->count[i]);
+    }
+    pb_put16(b + 12, s->unkC);
+    pb_put16(b + 14, s->unkE);
+    pb_put16(b + 16, s->best);
+    pb_putf(b + 20, s->bestTime);
+    pb_put32(b + 24, (u32)s->sum);
+}
+
+static void stat_add(CircuitStat *rec, f32 time)
+{
+    u8 place = gShadowTextureId[0].place;
+
+    rec->total = (u16)(rec->total + 1);
+    if (place == 0) {
+        rec->count[0] = (u16)(rec->count[0] + 1);
+    } else if (place == 1) {
+        rec->count[1] = (u16)(rec->count[1] + 1);
+    } else if (place == 2) {
+        rec->count[2] = (u16)(rec->count[2] + 1);
+    }
+    if (elimination_rule) {
+        rec->unkC = (u16)(rec->unkC + 1);
+        if (place < 3) {
+            rec->unkE = (u16)(rec->unkE + 1);
+        }
+    }
+    rec->sum = rec->sum + gShadowTextureId[0].h2;
+    if (rec->best < gShadowTextureId[0].h2) {
+        rec->best = gShadowTextureId[0].h2;
+    }
+    if (rec->bestTime == 0.0f || time < rec->bestTime) {
+        rec->bestTime = time;
+    }
+}
+
 void pp_circuit_stats_add(void)
 {
-    {
-        s32 i;
-        s32 idx;
-        u32 rec;
-        if (LD(players, pp_ld_u8(0x801543D4u), handle) == 0)
-            {
-                ST(players, pp_ld_u8(0x801543D4u), handle, 0x80146150u + LD(players, pp_ld_u8(0x801543D4u), port) * 4u);
-            }
-        idx = pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.data*/) + 0 /*.base*/) + 1788 /*.unk6FC*/);
-        for (i = 0; i < 2; i++)
-            {
-                if (i == 0)
-                    {
-                        rec = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.data*/) + 0 /*.base*/) + 1668 /*.recs*/ + (u32)idx * 28u;
-                    }
-                else
-                    {
-                        rec = 0x80151618u + (u32)idx * 28u;
-                    }
-                pp_st_u16(rec + 4 /*.total*/, (u16)(pp_ld_u16(rec + 4 /*.total*/) + 1));
-                if (LD(gShadowTextureId, 0, place) == 0)
-                    {
-                        pp_st_u16(rec + 6 /*.count*/ + 0 * 2u, (u16)(pp_ld_u16(rec + 6 /*.count*/ + 0 * 2u) + 1));
-                    }
-                else
-                    if (LD(gShadowTextureId, 0, place) == 1)
-                        {
-                            pp_st_u16(rec + 6 /*.count*/ + 1 * 2u, (u16)(pp_ld_u16(rec + 6 /*.count*/ + 1 * 2u) + 1));
-                        }
-                    else
-                        if (LD(gShadowTextureId, 0, place) == 2)
-                            {
-                                pp_st_u16(rec + 6 /*.count*/ + 2 * 2u, (u16)(pp_ld_u16(rec + 6 /*.count*/ + 2 * 2u) + 1));
-                            }
-                if (LD(elimination_rule))
-                    {
-                        pp_st_u16(rec + 12 /*.unkC*/, (u16)(pp_ld_u16(rec + 12 /*.unkC*/) + 1));
-                        if (LD(gShadowTextureId, 0, place) < 3)
-                            {
-                                pp_st_u16(rec + 14 /*.unkE*/, (u16)(pp_ld_u16(rec + 14 /*.unkE*/) + 1));
-                            }
-                    }
-                pp_st_s32(rec + 24 /*.sum*/, pp_ld_s32(rec + 24 /*.sum*/) + LD(gShadowTextureId, 0, h2));
-                if (pp_ld_u16(rec + 16 /*.best*/) < LD(gShadowTextureId, 0, h2))
-                    {
-                        pp_st_u16(rec + 16 /*.best*/, LD(gShadowTextureId, 0, h2));
-                    }
-                if (pp_ld_f32(rec + 20 /*.bestTime*/) == 0.0f || pp_ld_f32(pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.data*/) + 0 /*.base*/) + 1796 /*.unk704*/) < pp_ld_f32(rec + 20 /*.bestTime*/))
-                    {
-                        pp_st_f32(rec + 20 /*.bestTime*/, pp_ld_f32(pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.data*/) + 0 /*.base*/) + 1796 /*.unk704*/));
-                    }
-            }
-        profile_circuit_commit(LD(players, pp_ld_u8(0x801543D4u), handle), (u8)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.data*/) + 0 /*.base*/) + 1788 /*.unk6FC*/));
+    PlayerRec *player = &NAT_AT(players, unk_801543D4);
+    ProfileSlot *slot;
+    ProfileBlock *data;
+    CircuitStat rec;
+    s32 kind;
+    f32 time;
+    u8 *bytes;
+
+    if (player->handle_48 == NULL) {
+        player->handle_48 = &NAT_AT(default_car, player->port);
     }
+    slot = player->handle_48->object;
+    data = pb_data(slot);
+    kind = (s8)*pb_at(data, 1788, 1);
+    time = pb_getf(pb_at(data, 1796, 4));
+    bytes = pb_at(data, 1668u + (u32)(kind * 28), 28);
+    stat_load(&rec, bytes);
+    stat_add(&rec, time);
+    stat_store(&rec, bytes);
+    stat_add(&NAT_AT(circuit_stats, kind), time);
+    profile_circuit_commit(nat_map_n64(player->handle_48), (u8)(s8)*pb_at(data, 1788, 1));
 }
 
 PPRet pp_thunk_circuit_stats_add(const PPArg *a)

@@ -3,66 +3,65 @@
  *
  * For each human player (0x8014A108) clears the entry buffers (0x801424F0, 0x80143A50, 0x80144010, 0x80151AC0), copies the player's saved name (strcpy) into the entry and sets the entry flag array 0x80143F18; also sets 0x801148D4.
  *
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot 0x801424F0[i] holds the
+ * N64 address of that profile handle (a name-source word, read by the name entry screen) or the name-table index of the player's port
+ * (arr_801148D4[port]); the entered names are entry_names[i] (13 bytes) and the table of preset names name_table[]. strcpy, memset and
+ * strlen are hosted routines: registry calls with the N64 addresses of the typed buffers. A preset index outside the 20 names is a fault.
+ *
  * ROM: 0x800F2888 (416 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_name_entry_init(void);
 
 void pp_name_entry_init(void)
 {
-    {
-        s32 i;
-        s32 j;
-        s32 k;
-        u32 profile;
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                profile = LD(players, i, handle);
-                if (pp_ld_s32(pp_ld_u32(profile) + 8 /*.unk08*/) == 0)
-                    {
-                        pp_st_s32(0x801424F0u + (u32)i * 4u, pp_ld_s32(0x801148D4u + LD(players, i, port) * 4u));
-                    }
-                else
-                    {
-                        pp_st_s32(0x801424F0u + (u32)i * 4u, (s32)profile);
-                    }
-                for (j = 0; j < 3; j++)
-                    {
-                        for (k = 0; k < 5; k++)
-                            {
-                                if (pp_ld_s8(0x80151AC0u + (u32)j * 5u + (u32)k * 1u) == i)
-                                    {
-                                        ST(new_aux, i, flag, 1);
-                                    }
-                            }
-                    }
-                if (LD(new_aux, i, flag) == 0)
-                    {
-                        continue;
-                    }
-                if (pp_ld_s32(pp_ld_u32(profile) + 8 /*.unk08*/) == 0)
-                    {
-                        ST(new_aux, i, flag, 1);
-                        ST(name_entry, i, cell, -1);
-                        if ((u32)pp_ld_s32(0x801424F0u + (u32)i * 4u) == 4294967295u)
-                            {
-                                rom_memset(0x80143A50u + (u32)i * 13u, 0, 13);
-                            }
-                        else
-                            {
-                                rom_strcpy(0x80143A50u + (u32)i * 13u, 0x80151968u + (u32)pp_ld_s32(0x801424F0u + (u32)i * 4u) * 13u);
-                            }
-                        pp_st_s16(0x80144C40u + (u32)i * 2u, (s16)rom_strlen(0x80143A50u + (u32)i * 13u));
-                    }
-                else
-                    {
-                        ST(new_aux, i, flag, 0);
-                        rom_strcpy(0x80143A50u + (u32)i * 13u, pp_ld_u32(profile) + 20 /*.name*/);
-                    }
+    s32 i;
+    s32 j;
+    s32 k;
+    default_car_t *profile;
+    u32 entry;
+
+    for (i = 0; i < num_humans; i++) {
+        PlayerRec *player = &NAT_AT(players, i);
+
+        profile = player->handle_48;
+        if (profile == NULL) {
+            pp_fault("name_entry_init: player has no profile handle", (u32)i);
+        }
+        if (profile->object->note == NULL) {
+            NAT_AT(arr_801424F0, i) = NAT_AT(arr_801148D4, player->port);
+        } else {
+            NAT_AT(arr_801424F0, i) = (s32)nat_map_n64(profile);
+        }
+        for (j = 0; j < 3; j++) {
+            for (k = 0; k < 5; k++) {
+                if (places[j].slot[k] == i) {
+                    NAT_AT(new_aux, i).flag = 1;
+                }
             }
+        }
+        if (NAT_AT(new_aux, i).flag == 0) {
+            continue;
+        }
+        entry = nat_map_n64(&NAT_AT(entry_names, i));
+        if (profile->object->note == NULL) {
+            NAT_AT(new_aux, i).flag = 1;
+            NAT_AT(name_entry, i).cell = -1;
+            if ((u32)NAT_AT(arr_801424F0, i) == 4294967295u) {
+                rom_memset(entry, 0, 13);
+            } else {
+                rom_strcpy(entry, nat_map_n64(&NAT_AT(name_table, NAT_AT(arr_801424F0, i))));
+            }
+            NAT_AT(arr_80144C40, i) = (s16)rom_strlen(entry);
+        } else {
+            NAT_AT(new_aux, i).flag = 0;
+            rom_strcpy(entry, nat_map_n64(&profile->object->name[0]));
+        }
     }
 }
 

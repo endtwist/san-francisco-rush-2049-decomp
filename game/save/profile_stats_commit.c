@@ -9,55 +9,57 @@
  * +1212 + mode * 24 (checksum over 20 bytes). The checksum is recomputed and the
  * whole block marked dirty in the pak note.
  *
+ * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
+ *
+ * dc-inline: 0x800B466C
+ *
  * ROM: 0x800CD8EC (372 bytes)
  */
+
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
-void pp_profile_stats_commit(u32 handle, u8 mode);
+u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-void pp_profile_stats_commit(u32 handle, u8 mode)
+void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
+
+void pp_profile_stats_commit(ProfileRef *handle, u8 mode)
 {
-    {
-        u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
-        u32 record;
-        if ((mode >= 0 && mode < 6) || (mode >= 19 && mode < 25))
-            {
-                if (mode >= 19)
-                    record = data + (u32)(mode * 96) * 1u - 1108 * 1u;
-                else
-                    record = data + (u32)(mode * 96) * 1u + 140 * 1u;
-                STR(ghost_47548, record, checksum, pak_block_checksum(record + 4 * 1u, 92));
-                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record, 96);
-            }
-        else
-            if (mode >= 6 && mode < 14)
-                {
-                    record = data + (u32)(mode * 12) * 1u;
-                    pp_st_u32(record + 1476 * 1u, pak_block_checksum(record + 1480 * 1u, 8));
-                    pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record + 1476 * 1u, 12);
-                }
-            else
-                if (mode >= 14 && mode < 18)
-                    {
-                        record = data + (u32)(mode * 64) * 1u;
-                        pp_st_u32(record + 396 * 1u, pak_block_checksum(record + 400 * 1u, 60));
-                        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record + 396 * 1u, 64);
-                    }
-                else
-                    {
-                        record = data + (u32)(mode * 24) * 1u;
-                        pp_st_u32(record + 1212 * 1u, pak_block_checksum(record + 1216 * 1u, 20));
-                        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record + 1212 * 1u, 24);
-                    }
+    ProfileSlot *slot = handle->slot;
+    ProfileBlock *data = slot->next->data;
+    u32 off;
+    u32 len;
+    u8 *record;
+
+    if (mode < 6) {
+        off = 140 + (u32)(mode * 96);
+        len = 96;
+    } else if (mode >= 19 && mode < 25) {
+        off = (u32)(mode * 96) - 1108;
+        len = 96;
+    } else if (mode >= 6 && mode < 14) {
+        off = 1476 + (u32)(mode * 12);
+        len = 12;
+    } else if (mode >= 14 && mode < 18) {
+        off = 396 + (u32)(mode * 64);
+        len = 64;
+    } else {
+        off = 1212 + (u32)(mode * 24);
+        len = 24;
     }
+    record = pb_at(data, off, len);
+    pb_put32(record, pp_pak_block_checksum(record + 4, len - 4));
+    pak_note_mark_dirty(pb_note(slot), nat_map_n64(record), len);
 }
 
 PPRet pp_thunk_profile_stats_commit(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_stats_commit(a[0].v.i, (u8)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_profile_stats_commit((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_profile_stats_commit = { "profile_stats_commit", 0x800CD8ECu, "ii", 'v', 32, pp_thunk_profile_stats_commit, 'g' };

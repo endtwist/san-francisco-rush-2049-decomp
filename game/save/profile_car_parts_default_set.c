@@ -7,36 +7,45 @@
  * 0x80111604, 0x80111648, 0x8011168C, 0x8011157C, 0x801115C0); options 10 and 11
  * come from two float tables (0x801112DC, 0x801113E0) converted as value * 100 - 75.
  *
+ * Native: the profile is a ProfileRef; the ten byte tables and the two float tables are the model's own arrays (car_trans.defaults,
+ * car_engine.defaults, car_tire.defaults, car_frame.defaults, car_param_idx.v, car_model_type, arr_80111648, arr_8011168C,
+ * arr_8011157C, car_part9.defaults, wheel_scale_front, wheel_scale_rear); a car index outside the 13 cars is a fault (the original read the
+ * bytes after the table). profile_car_part_set stays a registry call with the N64 address of the profile (a native function, converted in
+ * the same task, that the harness checks by its arguments).
+ *
  * ROM: 0x800C760C (440 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-void pp_profile_car_parts_default_set(u32 p, s32 idx);
+void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
 
-void pp_profile_car_parts_default_set(u32 p, s32 idx)
+void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx)
 {
-    {
-        profile_car_part_set(p, (u8)idx, 0, pp_ld_s8(0x8011103Cu + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 1, pp_ld_s8(0x80111080u + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 2, pp_ld_s8(0x8011119Cu + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 3, pp_ld_s8(0x80111230u + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 4, pp_ld_s8(0x8011128Cu + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 5, LD(car_model_type, idx, type));
-        profile_car_part_set(p, (u8)idx, 6, pp_ld_s8(0x80111648u + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 7, pp_ld_s8(0x8011168Cu + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 8, pp_ld_s8(0x8011157Cu + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 9, pp_ld_s8(0x801115C0u + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 10, pp_f2i_s8(pp_ld_f32(0x801112DCu + (u32)idx * 4u) * 1.0e2f - 75.0f));
-        profile_car_part_set(p, (u8)idx, 11, pp_f2i_s8(pp_ld_f32(0x801113E0u + (u32)idx * 4u) * 1.0e2f - 75.0f));
-    }
+    u32 handle = nat_map_n64(p);
+
+    (void)NAT_AT(car_model_type, idx);    /* the 13 cars: every table below has one entry per car */
+    profile_car_part_set(handle, (u8)idx, 0, NAT_AT(car_trans.defaults, idx));
+    profile_car_part_set(handle, (u8)idx, 1, NAT_AT(car_engine.defaults, idx));
+    profile_car_part_set(handle, (u8)idx, 2, NAT_AT(car_tire.defaults, idx));
+    profile_car_part_set(handle, (u8)idx, 3, NAT_AT(car_frame.defaults, idx));
+    profile_car_part_set(handle, (u8)idx, 4, NAT_AT(car_param_idx.v, idx));
+    profile_car_part_set(handle, (u8)idx, 5, NAT_AT(car_model_type, idx).type);
+    profile_car_part_set(handle, (u8)idx, 6, NAT_AT(arr_80111648, idx));
+    profile_car_part_set(handle, (u8)idx, 7, NAT_AT(arr_8011168C, idx));
+    profile_car_part_set(handle, (u8)idx, 8, NAT_AT(arr_8011157C, idx));
+    profile_car_part_set(handle, (u8)idx, 9, NAT_AT(car_part9.defaults, idx));
+    profile_car_part_set(handle, (u8)idx, 10, pp_f2i_s8(NAT_AT(wheel_scale_front, idx) * 1.0e2f - 75.0f));
+    profile_car_part_set(handle, (u8)idx, 11, pp_f2i_s8(NAT_AT(wheel_scale_rear, idx) * 1.0e2f - 75.0f));
 }
 
 PPRet pp_thunk_profile_car_parts_default_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_car_parts_default_set(a[0].v.i, (s32)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_profile_car_parts_default_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_profile_car_parts_default_set = { "profile_car_parts_default_set", 0x800C760Cu, "ii", 'v', 32, pp_thunk_profile_car_parts_default_set, 'g' };

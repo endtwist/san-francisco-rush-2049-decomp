@@ -8,30 +8,43 @@
  * (pak_block_checksum) and those 16 bytes are marked dirty in the profile's pak
  * note (pak_note_mark_dirty).
  *
+ * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
+ *
+ * dc-inline: 0x800B466C
+ *
  * ROM: 0x800C7578 (148 bytes)
  */
+
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
-void pp_profile_car_part_set(u32 obj, u8 index, u8 field, s8 value);
+u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-void pp_profile_car_part_set(u32 obj, u8 index, u8 field, s8 value)
+void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
+
+void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value)
 {
-    {
-        u32 base = pp_ld_u32(pp_ld_u32(pp_ld_u32(obj + 0 * 1u) + 44 * 1u) + 0 * 1u);
-        if ((s8)pp_ld_u8(base + (u32)(index * 16 + field + 1860) * 1u) != value)
-            {
-                pp_st_u8(base + (u32)(index * 16 + field + 1860) * 1u, (u8)value);
-                pp_st_u32(base + (u32)(index * 16) * 1u + 1856 * 1u, pak_block_checksum(base + (u32)(index * 16) * 1u + 1860 * 1u, 12));
-                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(obj + 0 * 1u) + 8 * 1u), base + (u32)(index * 16) * 1u + 1856 * 1u, 16);
-            }
+    ProfileSlot *slot = obj->slot;
+    ProfileBlock *base = slot->next->data;
+    u8 *option = pb_at(base, (u32)(index * 16 + field + 1860), 1);
+    u8 *car;
+
+    if ((s8)*option != value) {
+        *option = (u8)value;
+        car = pb_at(base, 1856 + (u32)(index * 16), 16);
+        pb_put32(car, pp_pak_block_checksum(car + 4, 12));
+        pak_note_mark_dirty(pb_note(slot), nat_map_n64(car), 16);
     }
 }
 
 PPRet pp_thunk_profile_car_part_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_car_part_set(a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i, (s8)a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_profile_car_part_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i, (u8)a[2].v.i, (s8)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_profile_car_part_set = { "profile_car_part_set", 0x800C7578u, "iiii", 'v', 32, pp_thunk_profile_car_part_set, 'g' };

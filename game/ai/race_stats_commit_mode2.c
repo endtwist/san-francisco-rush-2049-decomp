@@ -15,86 +15,132 @@
  * offset by 6 when 0x80152570 is set, and the commit argument by 19.
  * The name is the original's; the code does not assign drones.
  *
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the track's record is the 96 big-endian bytes at +140 + 96 * table, read into a RankWeights (the model's record of
+ * the session table at 0x80150F88: the five best times are weight[10 .. 14]), updated and written back); the session table is rank_weights[]
+ * (twelve records). One update routine serves both; the second set also shifts the rank holders: the player bytes at 0x80151AC0 + 10 + k
+ * (places[2].slot[k]; the byte before the first, +9, is places[1].slot[4]) and the handle words of rank_ids[table].id[10 + k] (the N64 address of
+ * the player's handle). A table outside the profile's twelve records or the session's is a fault. profile_stats_commit stays a registry call
+ * with the N64 address of the handle.
+ *
  * ROM: 0x800F4FEC (1236 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_race_stats_commit_mode2(void);
 
+static void stat_load(RankWeights *s, const u8 *b)
+{
+    s32 i;
+
+    s->checksum = pb_get32(b);
+    for (i = 10; i < 15; i++) {
+        s->weight[i] = pb_getf(b + 4 + 4 * i);
+    }
+    s->sum = pb_getf(b + 64);
+    s->flagged = pb_get16(b + 68);
+    s->count = pb_get16(b + 70);
+    s->samples = pb_get16(b + 78);
+    s->updates = pb_get16(b + 84);
+    s->distance = pb_get32(b + 88);
+}
+
+static void stat_store(const RankWeights *s, u8 *b)
+{
+    s32 i;
+
+    pb_put32(b, s->checksum);
+    for (i = 10; i < 15; i++) {
+        pb_putf(b + 4 + 4 * i, s->weight[i]);
+    }
+    pb_putf(b + 64, s->sum);
+    pb_put16(b + 68, s->flagged);
+    pb_put16(b + 70, s->count);
+    pb_put16(b + 78, s->samples);
+    pb_put16(b + 84, s->updates);
+    pb_put32(b + 88, s->distance);
+}
+
+/* the rank-holder byte at 0x80151AC0 + f: five bytes a row of `places` */
+static s8 *holder_byte(s32 f)
+{
+    return &NAT_AT(places, f / 5).slot[f % 5];
+}
+
+static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const PlayerRec *record)
+{
+    const CarData *model = &NAT_AT(game_car, (u32)record->car >> 24);
+    f32 time;
+    s32 i;
+    s32 j;
+    s32 sample;
+
+    if (model->place_locked_EF) {
+        time = model->fintime;
+        for (i = 0; i < 5; i++) {
+            if (stats->weight[10 + i] == 0.0f || time < stats->weight[10 + i]) {
+                for (j = 4; j > i; j--) {
+                    stats->weight[10 + j] = stats->weight[10 + j - 1];
+                    if (which == 1) {
+                        *holder_byte(10 + j) = *holder_byte(9 + j);
+                        NAT_AT(rank_ids, table).id[10 + j] = NAT_AT(rank_ids, table).id[10 + j - 1];
+                    }
+                }
+                stats->weight[10 + i] = time;
+                if (which == 1) {
+                    *holder_byte(10 + j) = (s8)player;
+                    if (record->handle_48->object->note != NULL) {
+                        NAT_AT(rank_ids, table).id[10 + i] = (s32)nat_map_n64(record->handle_48);
+                    }
+                }
+                break;
+            }
+        }
+    }
+    stats->count = (u16)(stats->count + 1);
+    stats->updates = (u16)(stats->updates + 1);
+    stats->samples = (u16)(stats->samples + record->count);
+    stats->flagged = (u16)(stats->flagged + NAT_AT(lap_index, player));
+    for (sample = 0; sample < NAT_AT(lap_index, player); sample++) {
+        stats->sum = stats->sum + NAT_AT(lap_times, player).t[sample];
+    }
+    stats->distance = pp_f2i_u32((f32)stats->distance + model->odo / 528.0f);
+}
 
 void pp_race_stats_commit_mode2(void)
 {
-    {
-        s32 player;
-        s32 which;
-        s32 i;
-        s32 j;
-        s32 sample;
-        s32 table = LD(g_track_index);
-        s32 refresh = LD(g_track_index);
-        u32 record;
-        u32 stats;
-        u32 model;
-        f32 time;
-        if (LD(hhigh))
-            {
-                table = table + 6;
-                refresh = refresh + 19;
-            }
-        for (player = 0; player < LD(g_num_humans); player++)
-            {
-                record = 0x8014A118u + (u32)player * 76u;
-                if (pp_ld_u32(record + 72 /*Player.handle*/) == 0)
-                    pp_st_u32(record + 72 /*Player.handle*/, 0x80146150u + pp_ld_u8(record + 1 /*Player.selector*/) * 4u);
-                if (pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) == 0)
-                    return;
-                for (which = 0; which < 2; which++)
-                    {
-                        if (which == 0)
-                            stats = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(table * 96) * 1u + 140 * 1u;
-                        else
-                            stats = 0x80150F88u + (u32)table * 96u;
-                        model = 0x80152818u + pp_ld_u8(record + 0 /*Player.index*/) * 952u;
-                        if (pp_ld_s8(model + 239 /*Model952.eligible*/))
-                            {
-                                time = pp_ld_f32(model + 240 /*Model952.time*/);
-                                for (i = 0; i < 5; i++)
-                                    {
-                                        if (pp_ld_f32(stats + 44 /*Stats96.ranks*/ + (u32)i * 4u) == 0.0f || time < pp_ld_f32(stats + 44 /*Stats96.ranks*/ + (u32)i * 4u))
-                                            {
-                                                for (j = 4; j > i; j--)
-                                                    {
-                                                        pp_st_f32(stats + 44 /*Stats96.ranks*/ + (u32)j * 4u, pp_ld_f32(stats + 44 /*Stats96.ranks*/ + (u32)(j - 1) * 4u));
-                                                        if (which == 1)
-                                                            {
-                                                                ST(places, 10 + j, player, LD(places, 9 + j, player));
-                                                                pp_st_u32(0x80151690u + (u32)table * 60u + 40 /*Ranks60.ranks*/ + (u32)j * 4u, pp_ld_u32(0x80151690u + (u32)table * 60u + 40 /*Ranks60.ranks*/ + (u32)(j - 1) * 4u));
-                                                            }
-                                                    }
-                                                pp_st_f32(stats + 44 /*Stats96.ranks*/ + (u32)i * 4u, time);
-                                                if (which == 1)
-                                                    {
-                                                        ST(places, 10 + j, player, (s8)player);
-                                                        if (pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 8 /*Object.context*/) != 0)
-                                                            pp_st_u32(0x80151690u + (u32)table * 60u + 40 /*Ranks60.ranks*/ + (u32)i * 4u, pp_ld_u32(record + 72 /*Player.handle*/));
-                                                    }
-                                                break;
-                                            }
-                                    }
-                            }
-                        STR(ghost_47548, stats, count, (u16)(LDR(ghost_47548, stats, count) + 1));
-                        STR(ghost_47548, stats, updates, (u16)(LDR(ghost_47548, stats, updates) + 1));
-                        STR(ghost_47548, stats, samples, (u16)(LDR(ghost_47548, stats, samples) + pp_ld_u16(record + 64 /*Player.count*/)));
-                        STR(ghost_47548, stats, flagged, (u16)(LDR(ghost_47548, stats, flagged) + pp_ld_u8(0x80144018u + (u32)player * 1u)));
-                        for (sample = 0; sample < pp_ld_u8(0x80144018u + (u32)player * 1u); sample++)
-                            STR(ghost_47548, stats, sum, LDR(ghost_47548, stats, sum) + pp_ld_f32(0x80149A78u + (u32)player * 32u + (u32)sample * 4u));
-                        STR(ghost_47548, stats, distance, pp_f2i_u32((f32)LDR(ghost_47548, stats, distance) + pp_ld_f32(model + 264 /*Model952.distance*/) / 528.0f));
-                    }
-                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)refresh);
-            }
+    s32 player;
+    s32 table = track_index;
+    s32 refresh = track_index;
+
+    if (hhigh) {
+        table = table + 6;
+        refresh = refresh + 19;
+    }
+    for (player = 0; player < num_humans; player++) {
+        PlayerRec *record = &NAT_AT(players, player);
+        ProfileSlot *slot;
+        RankWeights stats;
+        u8 *bytes;
+
+        if (record->handle_48 == NULL) {
+            record->handle_48 = &NAT_AT(default_car, record->port);
+        }
+        slot = record->handle_48->object;
+        if (slot->next == NULL) {
+            return;
+        }
+        bytes = pb_at(pb_data(slot), 140u + (u32)(table * 96), 96);
+        stat_load(&stats, bytes);
+        stat_add(&stats, 0, table, player, record);
+        stat_store(&stats, bytes);
+        stat_add(&NAT_AT(rank_weights, table), 1, table, player, record);
+        profile_stats_commit(nat_map_n64(record->handle_48), (u8)refresh);
     }
 }
 
