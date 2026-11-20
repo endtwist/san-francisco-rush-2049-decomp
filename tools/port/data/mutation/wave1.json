@@ -12185,25 +12185,22 @@
   "src_sha": "3bf7d88dc02285dd0f78702b9b96fafc04278efd9b9d0a1f4c9e8cbbbacc445e"
  },
  "visual_objects_update": {
-  "code_lines": 16,
-  "equivalent": 1,
-  "executed_lines": 16,
-  "killed": 6,
+  "cases": 11,
+  "code_lines": 12,
+  "equivalent": 0,
+  "executed_lines": 12,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 20: killed",
-   "' < ' -> ' <= ' line 18: killed",
-   "' + ' -> ' - ' line 22: EQUIVALENT (identical object)",
-   "' * ' -> ' + ' line 20: killed",
-   "' + 0 /*VisualNode.body*/)' -> ' + 4 /*VisualNode.body*/)' line 22: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + 8 /*VisualList.head*/)' -> ' + 12 /*VisualList.head*/)' line 20: SURVIVED"
+   "' != ' -> ' == ' line 32: killed",
+   "' < ' -> ' <= ' line 31: killed",
+   "' != ' -> ' == ' line 33: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 13,
-  "sites_total": 13,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/render/visual_objects_update.c",
-  "src_sha": "075d59b15974e7b3d76e159fa7a5733be687508b35a620d5eb6b467965b5244f"
+  "src_sha": "cc8fb030fc040fc6d4429b299cfefdc3acbbaaa60641f9470ac324f93eb70830",
+  "via": "native-diffcheck"
  },
  "visual_part_show_set": {
   "cases": 262,

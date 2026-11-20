@@ -29,7 +29,7 @@ void pp_visual_objects_update(s32 action)
     PakNoteHandle *node;
 
     for (i = 0; i < 4; i++) {
-        for (node = pak_note_lists[i].head; node != NULL; node = node->note->next) {
+        for (node = NAT_AT(pak_note_lists, i).head; node != NULL; node = node->note->next) {
             if (node->note->enabled != 0) {
                 NAT_CALL(pp_call_i(0x800A2378u, "ii", "pak_note_flush_locked", 2, pp_ai(nat_map_n64(node)), pp_ai(action)),
                          (pak_note_flush_locked)(node, action));
