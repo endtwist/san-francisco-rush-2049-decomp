@@ -26,6 +26,27 @@
   "src_sha": "a8042c532789da9bac73048d7467c2c61c1639eeccf09182266973541ab4498a",
   "via": "native-diffcheck"
  },
+ "battle_apply_damage": {
+  "cases": 6734,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 5,
+  "log": [
+   "' > ' -> ' >= ' line 37: SURVIVED",
+   "' == ' -> ' != ' line 29: killed",
+   "' == ' -> ' != ' line 31: killed",
+   "' != ' -> ' == ' line 26: killed",
+   "' - ' -> ' + ' line 36: killed",
+   "' * ' -> ' + ' line 34: killed"
+  ],
+  "mutants": 6,
+  "sites_executed": 6,
+  "sites_total": 6,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b1/game/battle/battle_apply_damage.c",
+  "src_sha": "8a569746c7d6b62aa0ac4870ead3101414169572fd462566f2612305cde3531b",
+  "via": "native-diffcheck"
+ },
  "battle_hud_attach": {
   "cases": 649,
   "code_lines": 15,
