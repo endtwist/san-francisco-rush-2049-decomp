@@ -117,10 +117,10 @@ def write(path, cases):
     open(path, 'wb').write(bytes(b))
 
 
-def kid(addr, args=(), ret=0, chg=()):
-    """a call the function under test makes: integer arguments, the return value, the words (address, value) it changes"""
-    return {'addr': addr, 'args': [(KIND_I, a & 0xFFFFFFFF) for a in args], 'ret': (ret & 0xFFFFFFFF, 0, 0, 0),
-            'chg': [(a & 0x1FFFFFFF, v & 0xFFFFFFFF) for a, v in chg], 'in': []}
+def kid(addr, args=(), ret=0, chg=(), ins=()):
+    """a call the function under test makes: integer arguments (a float is ('f', IEEE bits)), the return value, the words (address, value) it changes"""
+    return {'addr': addr, 'args': [((102, a[1] & 0xFFFFFFFF) if isinstance(a, tuple) else (KIND_I, a & 0xFFFFFFFF)) for a in args], 'ret': (ret & 0xFFFFFFFF, 0, 0, 0),
+            'chg': [(a & 0x1FFFFFFF, v & 0xFFFFFFFF) for a, v in chg], 'in': [(a & 0x1FFFFFFF, v & 0xFFFFFFFF) for a, v in ins]}
 
 
 def case(template, args, words, kids, seq):

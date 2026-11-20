@@ -55,7 +55,7 @@ static void w2_copy_tint(void)
 /* audio_options_slide_draw @ 0x800FEE04: hand decompiled (wave2/loop) */
 void pp_audio_options_slide_draw(void)
 {
-    u8 buf[0x34];
+    u8 buf[0x35];                 /* the 52 bytes of the original's frame, and a terminator after them for the upper-casing loop */
     u32 buf_addr;
     s16 out[2];
     s32 i;
@@ -64,7 +64,8 @@ void pp_audio_options_slide_draw(void)
     f32 l28, l26, l24, l22;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 0xF0, 0xBC);
+    buf_addr = nat_frame_local(buf, 0x34, 0xF0, 0xBC);
+    NAT_LOAD_BYTES(buf_addr, buf, 0x34);
     text_depth_set(0.0f);
     justify_v = 1;
     justify = 0;
@@ -128,10 +129,11 @@ void pp_audio_options_slide_draw(void)
             break;
         }
         }
-        for (u8 *p = buf; p < buf + sizeof buf && *p != 0; p++) {
+        for (u8 *p = buf; *p != 0; p++) {
             u8 c = *p;
             *p = c >= 0x61 && c < 0x7B ? (u8)(c ^ 0x20) : c;
         }
+        NAT_STAGE_BYTES(buf_addr, buf, 0x34);
         w2_pos(arr_801102B4[i + 4].pos_30, out);
         x = out[0] - 0x23;
         y = out[1];

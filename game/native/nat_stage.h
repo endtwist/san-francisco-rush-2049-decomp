@@ -85,6 +85,20 @@ static inline void nat_stage_bytes(u32 n64, const u8 *src, int n)
         nat_stage_hook(n64 & ~3u, (u32)((n + 3 + (int)(n64 & 3u)) / 4));
 }
 
+/* the bytes the original's frame held at entry (a buffer it never initialised: a callee that writes the buffer in part reads the rest back, and the harness compares
+ * that word with the recording). A local array of the converted function starts from them under the harness; in the end state it is plain uninitialised stack. */
+static inline void nat_load_bytes(u32 n64, u8 *dst, int n)
+{
+    for (int i = 0; i < n; i++) {
+        u32 a = n64 + (u32)i;
+
+        dst[i] = (u8)(*nat_cell(a & ~3u) >> (24u - 8u * (a & 3u)));
+    }
+}
+#define NAT_LOAD_BYTES(addr, local, n) do { if (NAT_HARNESS()) nat_load_bytes((addr), (local), (n)); } while (0)
+
+#define NAT_STAGE_BYTES(addr, local, n) do { if (NAT_HARNESS()) nat_stage_bytes((addr), (local), (n)); } while (0)
+
 /* stage a local that is an input of the replayed call that follows (n floats at frame word addr): the harness then checks it against the words
  * the original's callee read */
 #define NAT_STAGE_F32V(addr, local, n) do { if (NAT_HARNESS()) nat_stage_f32v((addr), (local), (n)); } while (0)
