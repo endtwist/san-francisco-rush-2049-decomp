@@ -9,8 +9,8 @@
  * 0x80151AA8. pool_init fills a pool header (memory, count, entry size) and
  * builds its free list.
  *
- * Native: the pools are the header records level_obj_pool (memory: the 130 records level_objects) and small_pool (memory: the heap block
- * small_pool_mem, 15 nodes of 8 bytes, of which the model has the link words); pool_init is the helper below, one per header type, with
+ * Native: the pools are the header records level_obj_pool (memory: the 130 records level_objects) and obj_pool (memory: the heap block
+ * unk_80151A70, 15 nodes of 8 bytes, each an ObjNode); pool_init is the helper below, one per header type, with
  * the game's own slot size as the value it stores (the size word of the header is game data, not sizeof). The counter group cleared at
  * the end is the words the race code keeps for the level (unk_80150B64, unk_80151408, arr_80151528, movcoll_body_slots, unk_80151688,
  * unk_801515F0, coins). The heap block of the small pool (heap_alloc: its result is an address word until the heap is typed) and the battle
@@ -56,10 +56,13 @@ static void level_pool_init(LevelObjPool *p, LevelObject *mem, s32 count, s32 si
     mem[count - 1].next = NULL;
 }
 
-/* the same for the 15-node pool of the battle mode: the memory is a heap block of 8-byte nodes whose first word is the link */
-static void small_pool_init(SmallPool *p, SmallPoolMem *mem, s32 count, s32 size)
+/* the same for the 15-node pool of the battle mode: the memory is a heap block of 8-byte nodes, each a heap record whose first word is the link
+ * (the nodes are made at the block's addresses, the first node is the block) */
+static void node_pool_init(ObjPool *p, ObjNode *mem, s32 count, s32 size)
 {
     s32 i;
+    ObjNode *node[SMALL_POOL_NODES];
+    u32 base;
 
     p->mem = mem;
     p->count = count;
@@ -67,11 +70,15 @@ static void small_pool_init(SmallPool *p, SmallPoolMem *mem, s32 count, s32 size
     p->doubly = 0;
     p->active = NULL;
     p->free = mem;
-    if (mem != NULL) {
-        for (i = 0; i < count - 1; i++)
-            mem->link[NAT_IDX(i, SMALL_POOL_NODES)] = &mem->link[NAT_IDX(i + 1, SMALL_POOL_NODES)];
-        mem->link[count - 1] = NULL;
-    }
+    if (mem == NULL)
+        return;
+    base = nat_map_n64(mem);
+    node[0] = mem;
+    for (i = 1; i < count; i++)
+        node[NAT_IDX(i, SMALL_POOL_NODES)] = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, base + (u32)i * 8u);
+    for (i = 0; i < count - 1; i++)
+        node[NAT_IDX(i, SMALL_POOL_NODES)]->link = node[NAT_IDX(i + 1, SMALL_POOL_NODES)];
+    node[count - 1]->link = NULL;
 }
 
 /* level_object_pools_init @ 0x800BB834 */
@@ -99,11 +106,11 @@ void pp_level_object_pools_init(s32 arg0)
             u32 block;
 
             block = (u32)heap_alloc(0, 120);
-            unk_80151A70 = (SmallPoolMem *)nat_obj_new(NAT_SID_SmallPoolMem, block);
+            unk_80151A70 = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
         }
         arr_80150E28[5] = 16;
         pp_call_v(0x803914A8u, "", "func_803914A8", 0);
-        small_pool_init(&small_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
+        node_pool_init(&obj_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
     }
     movcoll_body_slots = 0;
     unk_80151688 = 0;

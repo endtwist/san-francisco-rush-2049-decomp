@@ -1775,9 +1775,6 @@ extend audio_options
 #   the level-object pool (level_object_pools_init): the header is the pool record (flag, slot count, slot size, slot memory, used list, free list;
 #   the layout of NatPool in native/nat_host.h) and the memory is 130 records of 112 bytes at 0x8014D280, chained through the first word. The
 #   record is the one the target_* functions reach as Target; its link and its other bytes are named here only as far as the pool needs.
-struct LevelObject 112
-  next 0 ptr LevelObject
-  data 4 u8[108]
 struct LevelObjPool 24
   doubly 0 u8
   count 4 s32
@@ -1786,7 +1783,6 @@ struct LevelObjPool 24
   active 16 ptr LevelObject
   free 20 ptr LevelObject
 global level_obj_pool 0x80143FC8 LevelObjPool
-root level_objects 0x8014D280 LevelObject 130 fixed
 #   the list of disallowed words (FilterBadChars): 22 string pointers at 0x801149B4 into the bytes of the strings (0x80120678, 164 bytes: the
 #   words are game data, loaded with the state); the list ends at the first entry that is null or points at an empty string
 struct BadWordTable 88
@@ -1796,18 +1792,8 @@ array bad_word_text 0x80120678 u8 164 fixed
 #   the 15-node pool of the battle mode (level_object_pools_init, mode 6): the header at 0x80151AA8 (the pool record layout above), its memory a heap
 #   block of 120 bytes whose address is kept in 0x80151A70. The nodes are 8 bytes, a link word and a payload word; the model has the link words
 #   (the payload is not touched by the pool code)
-struct SmallPoolMem 120
-  link 0 ptr[15:8]
-struct SmallPool 24
-  doubly 0 u8
-  count 4 s32
-  size 8 s32
-  mem 12 ptr SmallPoolMem
-  active 16 ptr
-  free 20 ptr
-global small_pool 0x80151AA8 SmallPool
 global unk_80151A70 0x80151A70 ptr
-ptrglobal unk_80151A70 SmallPoolMem
+ptrglobal unk_80151A70 ObjNode
 # the heap handle table (game/memory/heap_alloc.c, heap_free.c): 8-byte slots at 0x802D0FC0, payload address +0; heap_alloc and heap_free write the
 # word at +4 whole (the access trace showed only its low halfword)
 extend rec572
@@ -1818,6 +1804,7 @@ extend rec572
 #   model: index into object_models (0x80117530); pos: world position; handle: the positioned voice (-1 none); state: 0 idle, 1 looping,
 #   2 second voice; ctrl: the animation control record (heap_800B2DF8_1536: scene, time, key index, mode, ...)
 struct LevelObject 112
+  next     0  ptr LevelObject
   model   16  s16
   pos     56  f32[3]
   handle  96  s32
@@ -1866,9 +1853,7 @@ struct AnimObj 112
 # links it into the pool's chain (pool_node_remove rewrites the link words of the neighbours of the node it removes, whatever type they are:
 # targets, coins, path objects). Records the code reaches through a pointer are objects (Target, AnimObj: the link is their member +0); the root
 # keeps the link of every other record.
-struct LevelObjLink 112
-  link 0 ptr
-root level_obj_links 0x8014D280 LevelObjLink 130 fixed
+# (integration: the root of these records is level_objects, whose member next is the link every record has; B6's separate link-only root is gone.)
 # ---- round 3, batch B8 (game/race/race_car_object_hit_test.c): the level object pool of battle mode. Proposals for the naming lane.
 # The pool header at 0x80151AA8 (obj_pool_alloc / pool_node_remove address it): the list of active nodes +16 (the last node, linked back
 # through +0), the free list +20 (the nodes' object words are stale there: untyped). A node is 8 bytes: the link and the level object (a Target
@@ -1876,7 +1861,13 @@ root level_obj_links 0x8014D280 LevelObjLink 130 fixed
 struct ObjNode 8
   link 0 ptr ObjNode
   obj  4 ptr Target
+#   (integration with round 3 B4: the same header is the 15-node pool of level_object_pools_init, mode 6: the pool record layout of LevelObjPool;
+#   its nodes are 15 heap records of 8 bytes in one 120-byte block whose address is kept in 0x80151A70, the first node)
 struct ObjPool 24
+  doubly 0 u8
+  count 4 s32
+  size 8 s32
+  mem 12 ptr ObjNode
   active 16 ptr ObjNode
   free   20 ptr
 global obj_pool 0x80151AA8 ObjPool

@@ -151,9 +151,9 @@ void pp_audio_options_setup(void)
         audio_options.rows_built = 1;
         audio_options.snap = 1;
         view_records_reset_all();
-        audio_options.blit = NewMultiBlit(0, 0, nat_map_n64(&unk_801104B8.unk_108), 1);
+        audio_options.blit = (Blit *)nat_obj_at(NAT_SID_Blit, (u32)NewMultiBlit(0, 0, nat_map_n64(&unk_801104B8.unk_108), 1));
     } else {
-        audio_options.blit = NewMultiBlit(0, 0, AUDIO_BLIT_SMALL, 2);
+        audio_options.blit = (Blit *)nat_obj_at(NAT_SID_Blit, (u32)NewMultiBlit(0, 0, AUDIO_BLIT_SMALL, 2));
     }
     controller_and_player_input_clear();
     audio_options.leave_state = 0;

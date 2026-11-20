@@ -51,7 +51,7 @@ static void coin_free(EffectNode *node, Target *entity, TargetData *coin)
 {
     scene_node_free((s16)coin->handle, 0, 0);
     scene_node_free((s16)entity->node, 0, 0);
-    pool_node_remove(nat_map_n64(&unk_80143FC8), nat_map_n64(entity));
+    pool_node_remove(nat_map_n64(&level_obj_pool), nat_map_n64(entity));
     effect_node_free(nat_map_n64(node), 1);
 }
 
