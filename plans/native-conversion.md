@@ -1765,19 +1765,19 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
 Assignment: the front-end text chain, results / pause screens, the ghost chain and the high-score entry (24 functions). **Converted and verified: 11 of 24** (`native` in `schedule.tsv`, lane `r4-U4-frontend-save-text` in `converted.tsv`);
 every number is from `diffcheck` on the recording of the 22 sessions on the merge base with `main` (`PP_CALLREC` build), targeted seeds whose result the reference computed (`seed_cases.py`), `--perturb 24` and `--mutate --per 12`.
 
-| function | cases (recorded + targeted seeds + perturbed, passing) | mutation (`--per 12`) |
+| function | cases passing (the recorded and seed counts are the inputs, the rest are perturbed variants) | mutation (`--per 12`) |
 |---|---:|---|
-| `text_glyphs_emit` | 87 + 177 + 572 = 836 | 11/12 = 92% |
-| `text_draw_string` | 88 + 784 + 6,148 = 7,020 | 11/12 = 92% |
-| `text_cmd_queue_replay` | 3 + 81 + 1,189 = 1,273 | 11/12 = 92% (the survivor `op >= 7` to `> 7` is equivalent: operation 7 has no case) |
-| `text_draw_wrapped` | 11 + 0 + 60 = 71 | 10/12 = 83% |
-| `title_text_draw` | 23 + 0 + 28 = 51 | 2/2 |
-| `prompt_box_title_two_options_draw` | 0 + 144 + 505 = 649 | 12/12 |
-| `prompt_box_text_draw` | 0 + 480 + 615 = 1,095 | 12/12 |
-| `pause_menu_draw` | 44 + 0 + 83 = 127 | 12/12 |
-| `pause_panel_setup` | 13 + 0 + 18 = 31 | 9/10 = 90% (2 equivalent) |
-| `attract_text_draw` | 5 + 96 + 503 = 604 | 12/12 |
-| `postrace_screen_draw` | 110 (recorded + perturbed) | 10/12 = 83% |
+| `text_glyphs_emit` | 836 (87 recorded, 177 seeds) | 11/12 = 92% |
+| `text_draw_string` | 7,020 (88 recorded, 784 seeds) | 11/12 = 92% |
+| `text_cmd_queue_replay` | 1,273 (3 recorded, 81 seeds) | 11/12 = 92% (the survivor `op >= 7` to `> 7` is equivalent: operation 7 has no case) |
+| `text_draw_wrapped` | 71 (11 recorded) | 10/12 = 83% |
+| `title_text_draw` | 51 (23 recorded) | 2/2 |
+| `prompt_box_title_two_options_draw` | 649 (144 seeds) | 12/12 |
+| `prompt_box_text_draw` | 1,095 (480 seeds) | 12/12 |
+| `pause_menu_draw` | 127 (44 recorded) | 12/12 |
+| `pause_panel_setup` | 31 (13 recorded) | 9/10 = 90% (2 equivalent) |
+| `attract_text_draw` | 604 (5 recorded, 96 seeds) | 12/12 |
+| `postrace_screen_draw` | 110 | 10/12 = 83% |
 
 **Text chain.** `text_glyphs_emit -> text_draw_string -> text_draw_wrapped -> title_text_draw / prompt_box_*_draw` and the command queue (`text_draw_string` appends, `text_cmd_queue_replay` replays) are native on the loader's font
 (`NlFontMetrics`, as `text_width`): no emulated memory, the callees (`text_draw`, `text_width`, `ui_*`, `draw_tex_rect`, `text_strcpy`, ...) stay registry calls with `nat_map_n64` addresses. A string argument is a `u8 *` into a mapped
