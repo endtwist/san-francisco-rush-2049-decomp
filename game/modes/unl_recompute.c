@@ -271,7 +271,7 @@ PPRet pp_thunk_unl_recompute(const PPArg *a)
         s32 i;
 
         for (i = 0; i < 4; i++)
-            owners[i] = nat_profile_owner_view(players[i].handle_48);
+            owners[i] = nat_profile_owner_view(nat_map_n64(players[i].handle_48));
         pp_unl_recompute(owners);
     }
     return r;

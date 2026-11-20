@@ -69,7 +69,7 @@ void pp_init_state_begin(const ProfileOwner *owner)
         for (i = 0; i < num_humans; i++) {
             if (NAT_AT(players, i).handle_48 != 0) {
                 for (setting = 0; setting < 21; setting++) {
-                    profile_option_set(NAT_AT(players, i).handle_48, (u8)setting, option_byte(setting));
+                    profile_option_set(nat_map_n64(NAT_AT(players, i).handle_48), (u8)setting, option_byte(setting));
                 }
             }
         }
@@ -241,7 +241,7 @@ void pp_init_state_begin(const ProfileOwner *owner)
 PPRet pp_thunk_init_state_begin(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(players[unk_801543D4].handle_48) : NULL);
+    pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
     return r;
 }
 const PPPortInfo pp_info_init_state_begin = { "init_state_begin", 0x800C9BE0u, "", 'v', 32, pp_thunk_init_state_begin, 'g' };

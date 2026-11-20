@@ -46,7 +46,7 @@ void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner)
 PPRet pp_thunk_circuit_code_build(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_circuit_code_build((s32)a[0].v.i, nat_profile_owner_view(NAT_AT(players, unk_801543D4).handle_48));
+    pp_circuit_code_build((s32)a[0].v.i, nat_profile_owner_view(nat_map_n64(NAT_AT(players, unk_801543D4).handle_48)));
     return r;
 }
 const PPPortInfo pp_info_circuit_code_build = { "circuit_code_build", 0x800F42C8u, "i", 'v', 32, pp_thunk_circuit_code_build, 'g' };

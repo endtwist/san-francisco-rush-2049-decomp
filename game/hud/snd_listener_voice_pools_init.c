@@ -22,6 +22,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4)
 {
     s32 i;
+    u32 block;
 
     LIST_INIT(snd_listener_free_list);
     LIST_INIT(snd_listener_list);
@@ -29,20 +30,22 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
     LIST_INIT(voice_entity_active_list);
     if (numA > 0 && numB > 0) {
         snd_buffers.listener_count = numA;
-        snd_buffers.listener = (u32)heap_alloc(0, (s32)((u32)snd_buffers.listener_count * 60u));
-        heap_block_use_count_adjust(snd_buffers.listener, 0);
+        block = (u32)heap_alloc(0, (s32)((u32)snd_buffers.listener_count * 60u));
+        snd_buffers.listener = (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, block);
+        heap_block_use_count_adjust(block, 0);
         for (i = 0; i < snd_buffers.listener_count; i++) {
-            heap_800C84FC_320 *rec = (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, snd_buffers.listener + (u32)i * 60u);
+            heap_800C84FC_320 *rec = (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, block + (u32)i * 60u);
 
             rec->type = 1;
             rec->ready = 0;
             list_insert_before(nat_map_n64(&snd_listener_free_list), nat_map_n64(rec), snd_listener_free_list.head);
         }
         snd_buffers.voice_manager_count = numB;
-        snd_buffers.voice_manager = (u32)heap_alloc(0, (s32)((u32)snd_buffers.voice_manager_count * 44u));
-        heap_block_use_count_adjust(snd_buffers.voice_manager, 0);
+        block = (u32)heap_alloc(0, (s32)((u32)snd_buffers.voice_manager_count * 44u));
+        snd_buffers.voice_manager = (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, block);
+        heap_block_use_count_adjust(block, 0);
         for (i = 0; i < snd_buffers.voice_manager_count; i++) {
-            heap_800C84FC_2816 *rec = (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, snd_buffers.voice_manager + (u32)i * 44u);
+            heap_800C84FC_2816 *rec = (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, block + (u32)i * 44u);
 
             rec->active = 1;
             rec->queued = 0;
