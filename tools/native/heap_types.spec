@@ -2265,3 +2265,24 @@ root static_dtree 0x80124E70 ct_data_s 30 fixed
 # ---- round 3, U6-pointers-objects-race-hud-modes
 #   snd_listener_voice_pools_init: the float 0x8013C090 (its second argument f32 arg3) sits where the model has the fifth 10-byte row of ctrl_config (only its steer_kind byte is a member)
 global unk_8013C090 0x8013C090 f32
+# ---- lane r3-B5 (frontend/results_menu_row_blit_update.c): the results screen's row tables
+#   ResultsRow: the 17 rows of one player's results list (64 bytes, the same record as a row of the options slide list arr_8011650C: kind and scene-node
+#   handle first, the screen position of the row at +0x30, its alpha at +0x3C); four players, 0x80111998 + 1088 * player
+#   ResultsLayout: the position of a row of the results menu without a projected list, one 24-byte record per (player count, player) from the one-player
+#   group at 0x80113EE4 (+0 the y, +8 the menu height that mainui_ncols_update reads, +12 the x)
+struct ResultsRow 64
+  kind   0 s32
+  handle 4 s32
+  pos   48 f32[3]
+  alpha 60 u8
+root results_rows 0x80111998 ResultsRow 68 fixed
+struct ResultsLayout 24
+  y      0 s32
+  height 8 s32
+  x     12 s32
+root results_layout 0x80113EE4 ResultsLayout 16 fixed
+#   the enable byte of each of the ten rows of a player (the generated block saw the first word), the control kind of each row of a control configuration
+#   (the generated block saw the steer kind at +2) and the per-player byte after the field of view word of the split-screen block (unk_80154188 +4..+7; its generated unk_5..unk_7 had no user)
+extend arr_80149DA8
+  on 0 s8[10]
+array unk_8015418C 0x8015418C s8 4 fixed

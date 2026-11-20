@@ -1,9 +1,6 @@
 unit	file:line	function	why	expression
-AnimateSpeed	hud/AnimateSpeed.c:94:23	pp_AnimateSpeed	expression	LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328)
-AnimateSpeed	hud/AnimateSpeed.c:97:19	pp_AnimateSpeed	expression	LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328)
 AnimateTrackMap	hud/AnimateTrackMap.c:83:25	pp_AnimateTrackMap	expression	pp_ld_u32(LDR(rec13, blt, info) + 24 ) + (pp_div_s32(pz * pp_ld_s32(0x801161C4u), 2) + px) * 1u
 GetHighScoreName	frontend/GetHighScoreName.c:153:137	pp_GetHighScoreName	expression	pp_ld_u32(0x80117420u) + LD(name_entry, player, cell) * 1u
-audio_init	audio/audio_init.c:53:17	pp_audio_init	expression	dst[k]
 audio_options_draw	frontend/audio_options_draw.c:21:63	tbl	two_bases	LD(menu_assets.header) + idxoff
 audio_options_draw	frontend/audio_options_draw.c:51:23	pp_audio_options_draw	expression	tbl(0x4E) + row * 4u
 audio_options_draw	frontend/audio_options_draw.c:53:9	pp_audio_options_draw	expression	tbl(0x4E) + row * 4u
@@ -14,17 +11,7 @@ blast_effect_spawn	save/blast_effect_spawn.c:51:13	pp_blast_effect_spawn	registe
 blast_effect_spawn	save/blast_effect_spawn.c:53:35	pp_blast_effect_spawn	register_name	t0 + 8
 blast_effect_spawn	save/blast_effect_spawn.c:67:13	pp_blast_effect_spawn	register_name	t0
 car_anim_slot_init	render/car_anim_slot_init.c:39:9	pp_car_anim_slot_init	no_base	(pp_scene_node_matrix_get(hd) + 40)
-car_paint_palette_build	audio/car_paint_palette_build.c:73:9	pp_car_paint_palette_build	expression	pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp
-car_place_on_path	cars/car_place_on_path.c:75:92	pp_car_place_on_path	two_bases	LD(route_pts) + LD(checkpoints, pp_ld_s16(state + 2018 ), node) * 6u + 0
-car_place_on_path	cars/car_place_on_path.c:76:92	pp_car_place_on_path	two_bases	LD(route_pts) + LD(checkpoints, pp_ld_s16(state + 2018 ), node) * 6u + 2
-car_place_on_path	cars/car_place_on_path.c:77:92	pp_car_place_on_path	two_bases	LD(route_pts) + LD(checkpoints, pp_ld_s16(state + 2018 ), node) * 6u + 4
 circuit_session_rebuild	modes/circuit_session_rebuild.c:170:173	pp_circuit_session_rebuild	expression	info + 20 + (i * 9 + (x >> 3)) * 1u
-code_string_encode	modes/code_string_encode.c:78:25	pp_code_string_encode	expression	out + n++ * 1u
-code_string_encode	modes/code_string_encode.c:89:17	pp_code_string_encode	expression	out + n++ * 1u
-compress_block	inflate/compress_block.c:30:26	pp_compress_block	expression	pp_ld_u32(s + 5756 ) + lx++ * 1u
-deflate_slow	inflate/deflate_slow.c:1395:174	pp_deflate_slow	expression	pp_ld_u32(s + 40 ) + (pp_ld_u32(s + 84 ) & pp_ld_u32(s + 28 )) * 2u
-deflate_slow	inflate/deflate_slow.c:1418:190	pp_deflate_slow	expression	pp_ld_u32(s + 40 ) + (pp_ld_u32(s + 84 ) & pp_ld_u32(s + 28 )) * 2u
-fill_window	inflate/fill_window.c:91:68	pp_fill_window	two_bases	pp_ld_u32(s + 32 ) + pp_ld_u32(s + 84 ) * 1u
 game_results_exit	frontend/game_results_exit.c:38:12	w2_string	two_bases	tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
 game_results_exit	frontend/game_results_exit.c:38:28	w2_string	two_bases	LD(menu_assets.header) + idx_off
 game_results_exit	frontend/game_results_exit.c:79:17	pp_game_results_exit	expression	b - 0x4E
@@ -34,8 +21,6 @@ hud_coin_icons_draw	hud/hud_coin_icons_draw.c:70:55	pp_hud_coin_icons_draw	expre
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:71:61	pp_hud_coin_icons_draw	expression	a0 - 0x1C
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:282:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:53:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
-init_state_begin	modes/init_state_begin.c:135:25	pp_init_state_begin	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1787
-init_state_begin	modes/init_state_begin.c:137:25	pp_init_state_begin	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1785
 pause_menu_draw	frontend/pause_menu_draw.c:55:35	pp_pause_menu_draw	no_base	(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u
 pause_panel_setup	frontend/pause_panel_setup.c:39:37	w2_str	two_bases	LD(g_lang_strs) + off
 pause_panel_setup	frontend/pause_panel_setup.c:60:30	pp_pause_panel_setup	two_bases	tab + off + 4
@@ -54,23 +39,7 @@ respawn_node_select	cars/respawn_node_select.c:154:39	pp_respawn_node_select	reg
 results_player_panel_anim	frontend/results_player_panel_anim.c:23:12	w2_str	two_bases	LD(menu_assets.header) + idx_off
 results_player_panel_anim	frontend/results_player_panel_anim.c:23:53	w2_str	two_bases	LD(menu_assets.header) + idx_off
 results_player_panel_anim	frontend/results_player_panel_anim.c:68:13	pp_results_player_panel_anim	expression	lay - 0x4E
-seq_track_events_handle	audio/musyx/seq_track_events_handle.c:108:85	pp_seq_track_events_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 1384 + i * 40u + 12 ) + 4 * 1u
-seq_track_events_handle	audio/musyx/seq_track_events_handle.c:48:31	pp_seq_track_events_handle	expression	pp_ld_u32(LD(st_seq.current_context) + 1384 + i * 40u + 12 )
-seq_track_events_handle	audio/musyx/seq_track_events_handle.c:92:57	pp_seq_track_events_handle	expression	LD(st_seq.current_context) + 272 + pp_div_s32(number, 32) * 4u
-sound_emitter_schedule	audio/sound_emitter_schedule.c:107:49	pp_sound_emitter_schedule	expression	snd_handle_lookup(temp_v0_2) + 64 * 1u
-sound_emitters_spatialize	audio/sound_emitters_spatialize.c:35:13	pp_sound_emitters_spatialize	register_name	v0 + 0x10
-sound_emitters_spatialize	audio/sound_emitters_spatialize.c:36:13	pp_sound_emitters_spatialize	register_name	v0 + 0x3C
-stunt_detect_flip	modes/stunt_detect_flip.c:219:198	pp_stunt_detect_flip	expression	(c = 0x80152818u + idx * 952u) + 232
-stunt_detect_spin	modes/stunt_detect_spin.c:216:198	pp_stunt_detect_spin	expression	(c = 0x80152818u + idx * 952u) + 232
-synth_voices_update	audio/musyx/synth_voices_update.c:46:19	ramp	two_bases	s2 + target
-synth_voices_update	audio/musyx/synth_voices_update.c:46:45	ramp	two_bases	s2 + time
-synth_voices_update	audio/musyx/synth_voices_update.c:46:74	ramp	two_bases	s2 + rate
-synth_voices_update	audio/musyx/synth_voices_update.c:47:5	ramp	two_bases	s2 + dst
-synth_voices_update	audio/musyx/synth_voices_update.c:49:9	ramp	two_bases	s2 + dst
-synth_voices_update	audio/musyx/synth_voices_update.c:51:17	ramp	two_bases	s2 + dst
-synth_voices_update	audio/musyx/synth_voices_update.c:52:9	ramp	two_bases	s2 + dst
 tex_anim_init	camera/tex_anim_init.c:40:56	pp_tex_anim_init	expression	MBOX_FindTexture_Err(pp_ld_u32(row + 0 ), _fp + 0, 0, (LD(g_lang) - 1), 1) + 24
-text_font_tables_refresh	audio/text_font_tables_refresh.c:70:13	pp_text_font_tables_refresh	expression	pp_res_slot_data_get(LD(g_text.font_slot))
 text_glyphs_emit	frontend/text_glyphs_emit.c:105:13	pp_text_glyphs_emit	register_name	v0 + 9
 text_glyphs_emit	frontend/text_glyphs_emit.c:105:42	pp_text_glyphs_emit	register_name	v0 + 7
 text_glyphs_emit	frontend/text_glyphs_emit.c:106:42	pp_text_glyphs_emit	register_name	v0 + 6
@@ -87,8 +56,6 @@ text_glyphs_emit	frontend/text_glyphs_emit.c:88:24	pp_text_glyphs_emit	register_
 text_glyphs_emit	frontend/text_glyphs_emit.c:96:27	pp_text_glyphs_emit	register_name	v0 + 9
 text_glyphs_emit	frontend/text_glyphs_emit.c:96:56	pp_text_glyphs_emit	register_name	v0 + 6
 venue_object_spawn_node	physics/venue_object_spawn_node.c:359:33	pp_venue_object_spawn_node	expression	obj_pool_alloc(0x80151AA8u) + 1 * 4u
-voiceAllocate	audio/musyx/voiceAllocate.c:37:11	pp_voiceAllocate	expression	music ? 0x8004FA1Au : 0x8004FA19u
-voiceAllocate	audio/musyx/voiceAllocate.c:38:11	pp_voiceAllocate	expression	music ? 0x800504C2u : 0x800504C3u
 voices_update	camera/voices_update.c:120:111	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
 voices_update	camera/voices_update.c:120:37	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
 voices_update	camera/voices_update.c:120:74	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u

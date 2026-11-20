@@ -28,7 +28,7 @@ function	variable	record_type	kind	source	evidence
 *	*[0x80149770]	ObjTreeNode	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): level.object_tree: 28-byte tree nodes (race_car_object_hit_test.c)
 *	*[0x801497C0]	heap_80097798_17056	native	decided	spec ptrfield / ptrglobal: 242606/281381 weighted votes, all functions
 *	*[0x801497C8]	GfxCmd	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): gfxp: display list cursor, 8-byte commands (frame_task_submit.c)
-*	*[0x801497F0]	heap_80097798_1088	native	trace	39981435/61077271 weighted votes, all functions
+*	*[0x801497F0]	heap_80097798_1088	native	decided	spec ptrfield / ptrglobal: 39981435/61077271 weighted votes, all functions
 *	*[0x801497F8]	CollPoly	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): g_polys: 24-byte collision polygons (track_collision.h, trk_poly_test.c)
 *	*[0x80149800]	heap_80097798_17952	native	trace	1150920/1155684 weighted votes, all functions
 *	*[0x80150E7C]	Slot136	placeholder	decided	arr_80150E68[5]: the base of the 136-byte venue object slots venue_placements_spawn walks ({object[3] s32 at +0, active s16 at +134}); no converted function reads it yet, the unit that does (venue_placements_spawn) types the array with a spec struct
@@ -49,34 +49,25 @@ function	variable	record_type	kind	source	evidence
 *	heap_800CA3B4_89056.next	Block	native	decided	ptrfield: Block.next (heap_compact.c reads the same word as Block.next at +4)
 *	heap_8010FC80_6144.next_node	heap_8010FC80_6144	native	decided	ptrfield: the node's other link (hw_sample_cache_resolve.c)
 *	model_tabs.ptr	NlModel	placeholder	decided	ptrfield model_tabs_t +0 ext:NlModel (heap_types.spec, round 3): the loader's model records of the slot's resource (native/loaders/nl_objs.h)
-*	players.handle	default_car_t	native	decided	ptrfield PlayerRec +72 (heap_types.spec, round 3): the address of a cell of default_car[] (player_coin_count, track_coin_collected, pak_ghost_save)
+*	players.handle	default_car_t	native	decided	ptrfield PlayerRec 72 default_car_t (heap_types.spec, round 3 U4): the address of one of the four default_car entries (the profile handle: its word is the ProfileSlot), set from the player port on first use; the chain slot -> ProfileData -> ProfileBlock (the note image) is typed in the same spec
 *	results_menu_x.ptr	NlModel	placeholder	decided	the same words as model_tabs.ptr (the legacy record name of 0x801161F4 + 8 * slot)
-pp_AnimateFlag	arg0	ptrshape_29	shape	shape	8 accesses offsets 14:s16,16:s16,20:s16,24:s8,25:s8,26:s8,44:u32,48:s32
+pp_AnimateFlag	arg0	ptrshape_19	shape	shape	8 accesses offsets 14:s16,16:s16,20:s16,24:s8,25:s8,26:s8,44:u32,48:s32
 pp_RenameBlit	blit	Blit	native	decided	Blit.name +0, info +8, texIndex +12 (RenameBlit.c); Blit is the heap_types.spec struct
 pp_UpdateCarObj	car	Car	native	decided	the car record of the cars array (every access in UpdateCarObj.c is a Car member)
-pp_View3Cam	arg0	ptrshape_9	shape	shape	8 accesses offsets 20:f32,24:f32,28:f32,56:f32,68:f32,172:f32,860:s8,861:s8
-pp_View3Cam	arg1	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
-pp_anim_object_sound_start_a	cam	ptrshape_12	shape	shape	3 accesses offsets 16:s16,96:s32,100:s8
-pp_anim_object_sound_start_b	cam	ptrshape_12	shape	shape	3 accesses offsets 16:s16,96:s32,100:s8
-pp_anim_object_sound_update	obj	ptrshape_10	shape	shape	5 accesses offsets 16:s16,96:u32,100:s8,100:u8,108:u32
-pp_anim_object_start	cam	ptrshape_7	shape	shape	8 accesses offsets 14:s16,16:s16,56:f32,60:f32,64:f32,90:s16,100:s8,108:u32
-pp_anim_path_reset	cam	ptrshape_11	shape	shape	7 accesses offsets 20:f32,32:f32,44:f32,56:f32,60:f32,64:f32,108:u32
-pp_attach	o	ptrshape_24	shape	shape	2 accesses offsets 52:s32,86:s16
+pp_anim_object_start	cam	ptrshape_6	shape	shape	8 accesses offsets 14:s16,16:s16,56:f32,60:f32,64:f32,90:s16,100:s8,108:u32
+pp_attach	o	ptrshape_15	shape	shape	2 accesses offsets 52:s32,86:s16
 pp_audio_options_exit	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_audio_options_input	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_audio_options_input	temp_v0_2	SndCmdSlot	native	code-flow	temp_v0_2 = snd_cmd_alloc(): +2 operation byte (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_audio_options_setup	msg	SndCmdSlot	native	code-flow	msg = snd_cmd_alloc(): +2 operation byte (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
-pp_blast_effect_spawn	src	ptrshape_27	shape	shape	4 accesses offsets 0:f32,0:s16,4:f32,8:f32
+pp_blast_effect_spawn	src	ptrshape_18	shape	shape	4 accesses offsets 0:f32,0:s16,4:f32,8:f32
 pp_car_orient_on_path	m	Mat3x3	native	decided	matrix_heading(m, ..) and the floats m[0], m[5], ... of a 3x3 matrix (car_orient_on_path.c)
-pp_car_paint_palette_build	colors	heap_800B10D4_512	placeholder	trace	321/321 weighted votes; no native struct of that name
 pp_car_sfx_play_at	position	Vec3	placeholder	decided	a world position rotated with mat3_mul_vec3 (car_sfx_play_at.c): three floats, the shape of ptr_placeholders.h
-pp_car_sound_update	model	ptrshape_16	shape	shape	7 accesses offsets 8:u8,1564:u16,1628:s16,1990:s16,1996:s8,2004:s32,2040:f32
-pp_coin_object_update	node	ptrshape_14	shape	shape	1 accesses offsets 12:u32
 pp_controller_missing_ticker	obj	LangStrings	shape	code-flow	obj = *g_lang_strs: the language string table, words +496..+508 read
 pp_dataGetLayer	auxiliary	CellU16	shape	code-flow	auxiliary = the caller cell the entry auxiliary is stored to (u16)
 pp_dataGetLayer	entry	arr_8003CE20_t	native	code-flow	entry = sndBSearch() result over the layer table arr_8003CE20 (12-byte entries: payload +0, parameter +6)
-pp_debris_object_update	obj	ptrshape_15	shape	shape	2 accesses offsets 12:u32,16:f32
-pp_explosion_flipbook_update	node	ptrshape_13	shape	shape	4 accesses offsets 4:s16,6:s16,8:s16,16:f32
+pp_debris_object_update	obj	ptrshape_8	shape	shape	2 accesses offsets 12:u32,16:f32
+pp_explosion_flipbook_update	node	ptrshape_7	shape	shape	4 accesses offsets 4:s16,6:s16,8:s16,16:f32
 pp_ghost_entry_images_release	h	PakNoteHandle	native	code-flow	h = a node of the pak note list (Handle.object +0): `*h` is the note object
 pp_heap_block_relocate	heap	Heap	native	code-flow	heap = heap_find(addr): `heap + 8 Heap.first`, `heap + 12 Heap.last`
 pp_heap_block_relocate	n	Block	native	code-flow	n = b + size + 32: the new block header, `n + 4 Block.next`, `n + 8 Block.prev`
@@ -84,36 +75,30 @@ pp_heap_block_size	block	Block	native	code-flow	block = heap_block_find(): `Bloc
 pp_heap_compact	heap	Heap	native	code-flow	heap = heap_find(...): Heap.first / Heap.last walks
 pp_heap_handle_alloc	h	Heap	native	code-flow	h = the heap (heap_resolve_arg of the argument): `h + 20 Heap.maxHandles`, `h + 24 Heap.tbl`
 pp_heap_handle_alloc	t	HandleTable	shape	code-flow	t = h + 24: HandleTable {count +0, slots +4, next +8}, an interior record of Heap
-pp_init_steady_move_cam	o	ptrshape_6	shape	shape	7 accesses offsets 8:f32,12:f32,16:f32,44:f32,52:f32,68:f32,76:f32
 pp_list_init	list	List	shape	code-flow	list = the address of a List {indirect +0, doubly +1, count +4, head +8, tail +12} (voices_init, snd_listener_voice_pools_init)
 pp_pak_note_load	h	HeapHandle	shape	code-flow	h = heap_handle_alloc(): the handle slot, `*h` is the payload address
-pp_profile_controls_default	arg0	ptrshape_28	shape	shape	10 accesses offsets 0:s8,1:s8,2:s8,3:s8,4:s8,5:s8,6:s8,7:s8,8:s8,9:s8
 pp_race_teardown	message	SndCmdSlot	native	code-flow	message = snd_cmd_alloc(): MessageNode.operation +2 (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_results_flow_update	msg	SndCmdSlot	native	code-flow	msg = snd_cmd_alloc(): +2 operation byte, posted with osSendMesg to the sound command queue 0x801427A8 (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_scene_node_model_draw	node	ghost	native	trace	7370921/10432025 weighted votes
 pp_scene_node_model_draw	parent	ptrshape_3	shape	shape	1 accesses offsets 8:u32
 pp_scene_walk	gp	gfxp	placeholder	trace	292984/292984 weighted votes; no native struct of that name
-pp_seqCrossFade	state	ptrshape_17	shape	shape	12 accesses offsets 0:u32,4:u16,8:u32,12:u16,16:u32,20:u16,22:u16,24:u8,28:u32,3
-pp_seqStartPlay	options	SequenceOptions	placeholder	table	record type hint:SequenceOptions of pointer_types.tsv has no native struct
-pp_setFBCollisionForce	m1	ptrshape_18	shape	shape	19 accesses offsets 292:f32,296:f32,300:f32,544:f32,548:f32,552:f32,1008:f32,147
-pp_setFBCollisionForce	m2	ptrshape_19	shape	shape	25 accesses offsets 244:f32,252:f32,256:f32,268:f32,280:f32,288:f32,292:f32,296:
-pp_skid_mark_alloc	color	ptrshape_22	shape	shape	3 accesses offsets 0:u8,1:u8,2:u8
-pp_skid_segment_update	ns	ptrshape_23	shape	shape	20 accesses offsets 0:u32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,44:f32,
-pp_skid_tire_update	ns	ptrshape_25	shape	shape	10 accesses offsets 4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32,36:f32
+pp_setFBCollisionForce	m1	ptrshape_9	shape	shape	19 accesses offsets 292:f32,296:f32,300:f32,544:f32,548:f32,552:f32,1008:f32,147
+pp_setFBCollisionForce	m2	ptrshape_10	shape	shape	25 accesses offsets 244:f32,252:f32,256:f32,268:f32,280:f32,288:f32,292:f32,296:
+pp_skid_mark_alloc	color	ptrshape_13	shape	shape	3 accesses offsets 0:u8,1:u8,2:u8
+pp_skid_segment_update	ns	ptrshape_14	shape	shape	20 accesses offsets 0:u32,4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,44:f32,
+pp_skid_tire_update	ns	ptrshape_16	shape	shape	10 accesses offsets 4:f32,8:f32,12:f32,16:f32,20:f32,24:f32,28:f32,32:f32,36:f32
 pp_snd_cmd_post_music_stop	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (1) (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_snd_cmd_post_stop_all	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (7) (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_snd_listener_add	d	Vec3	shape	code-flow	d = the listener direction vector read as Vec3 x, y, z
-pp_sound_node_state_assign	node	ptrshape_20	shape	shape	4 accesses offsets 4:u8,16:s16,101:s8,108:u32
-pp_steady_move_cam	car	ptrshape_8	shape	shape	9 accesses offsets 8:f32,12:f32,16:f32,68:f32,76:f32,860:s8,861:s8,862:s8,896:u
-pp_steady_move_cam	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
-pp_surface_push_apply	m	ptrshape_26	shape	shape	15 accesses offsets 100:f32,104:f32,108:f32,292:f32,296:f32,300:f32,544:f32,548:
+pp_sound_node_state_assign	node	ptrshape_11	shape	shape	4 accesses offsets 4:u8,16:s16,101:s8,108:u32
+pp_surface_push_apply	m	ptrshape_17	shape	shape	15 accesses offsets 100:f32,104:f32,108:f32,292:f32,296:f32,300:f32,544:f32,548:
 pp_trk_road_tube	outMatrix	ptrshape_1	shape	shape	1 accesses offsets 16:f32
 pp_trk_road_tube	outPosition	ptrshape_2	shape	shape	1 accesses offsets 4:f32
 pp_trk_surface_probe	mat	ptrshape_5	shape	shape	3 accesses offsets 12:f32,16:f32,20:f32
 pp_trk_surface_probe	out	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_trk_surface_probe	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_update_game_data	curve	ForceCurve	shape	code-flow	curve = body_force_curve[..].curve: nine f32 read at +0..+32
-pp_venue_object_node_activate	node	ptrshape_21	shape	shape	5 accesses offsets 4:u8,12:s32,16:s16,88:s16,101:s8
+pp_venue_object_node_activate	node	ptrshape_12	shape	shape	5 accesses offsets 4:u8,12:s32,16:s16,88:s16,101:s8
 pp_voice_play_3d	object	SndCmdSlot	native	code-flow	object = snd_cmd_alloc(): +2 kind, +4 value, +8..+16 position, +20 node (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_world_raycast	end	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_world_raycast	start	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32

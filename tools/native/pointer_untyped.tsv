@@ -1,96 +1,34 @@
 function	variable	reason
 *	models.obj	a pointer word with no trace evidence in the 22 sessions (models.obj): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-fail_delete	handle	function not reached by the 22 sessions and no typed caller argument
 gain16	k	function not reached by the 22 sessions and no typed caller argument
-lfo	ph_addr	function not reached by the 22 sessions and no typed caller argument
-pp__tr_flush_block	s	function not reached by the 22 sessions and no typed caller argument
-pp__tr_stored_block	s	function not reached by the 22 sessions and no typed caller argument
-pp__tr_tally	lc	function not reached by the 22 sessions and no typed caller argument
 pp_anim_object_start	node	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_attract_text_draw	blt	the observed values are not in a modelled block (100% none)
 pp_attract_text_draw	t	function not reached by the 22 sessions and no typed caller argument
 pp_battle_round_text_draw	rp	the observed values are not in a modelled block (100% none)
-pp_bi_windup	s	function not reached by the 22 sessions and no typed caller argument
 pp_blast_effect_spawn	rec	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_build_bl_tree	s	function not reached by the 22 sessions and no typed caller argument
-pp_build_tree	desc	function not reached by the 22 sessions and no typed caller argument
 pp_camera_scene_dir_get	out	function not reached by the 22 sessions and no typed caller argument
 pp_camera_scene_trigger_update	cam	the observed values are not in a modelled block (100% none)
 pp_car_exhaust_flames_update	src	interior type hud_options+*: the variable is only passed on, no access gives a shape
 pp_car_explosion_spawn	node	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_car_orient_on_path	rec	function not reached by the 22 sessions and no typed caller argument
 pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, no access gives a shape
-pp_code_bits_read	arg0	function not reached by the 22 sessions and no typed caller argument
-pp_code_string_encode	out	the observed values are not in a modelled block (100% none)
-pp_compress_block	s	function not reached by the 22 sessions and no typed caller argument
-pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	m	no usable type (nostruct)
-pp_deflate_slow	s	function not reached by the 22 sessions and no typed caller argument
-pp_fill_window	s	function not reached by the 22 sessions and no typed caller argument
-pp_flush_pending	strm	function not reached by the 22 sessions and no typed caller argument
-pp_gen_bitlen	desc	function not reached by the 22 sessions and no typed caller argument
-pp_gen_codes	bl_count	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_load_inflate	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_slot_bind	h	no usable type (nostruct)
-pp_hw_subframe_build	_t2	the observed values are not in a modelled block (100% none)
-pp_layer_set	state	the observed values are not in a modelled block (100% none)
-pp_layer_stop	e	the observed values are not in a modelled block (100% none)
-pp_longest_match	match	function not reached by the 22 sessions and no typed caller argument
-pp_longest_match	s	function not reached by the 22 sessions and no typed caller argument
-pp_longest_match	scan	function not reached by the 22 sessions and no typed caller argument
-pp_name_entry_init	profile	the observed values are not in a modelled block (100% none)
-pp_pak_block_verify	handle	function not reached by the 22 sessions and no typed caller argument
-pp_pak_file_active_set	handle	the observed values are not in a modelled block (100% none)
 pp_pak_ghost_compress	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_pak_ghost_compress	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_pak_ghost_compress	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_pak_ghost_compress	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
-pp_pak_note_block_checksum_update	handle	the observed values are not in a modelled block (100% none)
 pp_pak_note_scan	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
-pp_pak_str_decode	dst	the observed values are not in a modelled block (100% none)
-pp_pak_str_decode	src	interior type PakState+*: the variable is only passed on, no access gives a shape
-pp_player_conditional_check	arg0	the observed values are not in a modelled block (100% none)
-pp_profile_car_part_set	base	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_profile_circuit_commit	handle	function not reached by the 22 sessions and no typed caller argument
-pp_profile_coins_commit	handle	function not reached by the 22 sessions and no typed caller argument
-pp_profile_colour_set	handle	function not reached by the 22 sessions and no typed caller argument
-pp_profile_option_set	field	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_profile_stats_commit	handle	the observed values are not in a modelled block (100% none)
-pp_profile_track_option_set	t0	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg2	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg3	function not reached by the 22 sessions and no typed caller argument
-pp_read_buf	strm	function not reached by the 22 sessions and no typed caller argument
 pp_render_display_list	rect	function not reached by the 22 sessions and no typed caller argument
 pp_render_view	vp	the observed values are not in a modelled block (100% none)
-pp_s3d_emitter_calc	dop	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_emitter_calc	e	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_emitter_calc	px	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_emitter_calc	py	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_emitter_calc	pz	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_emitter_calc	vol	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_emitter_shutdown	state	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_fx_params_set	em	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_running_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
-pp_s3d_starting_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
-pp_scan_tree	max_code	function not reached by the 22 sessions and no typed caller argument
-pp_scan_tree	s	function not reached by the 22 sessions and no typed caller argument
 pp_scene_node_model_draw	set	mixed evidence: top container heap_80097798_285280 has 49% of the votes
-pp_send_all_trees	s	function not reached by the 22 sessions and no typed caller argument
-pp_seqCrossFade	result	function not reached by the 22 sessions and no typed caller argument
-pp_seqStartPlay	map	interior type seq+*: the variable is only passed on, no access gives a shape
-pp_seq_track_events_handle	_t1	mixed evidence: top container unk_80044514 has 16% of the votes
-pp_seq_track_events_handle	note	the observed values are not in a modelled block (100% none)
 pp_skid_segment_update	s	interior type track+*: the variable is only passed on, no access gives a shape
-pp_snd_play	object	the observed values are not in a modelled block (100% none)
-pp_snd_start_cmd	object	the observed values are not in a modelled block (100% none)
 pp_syminit	arg0	mixed evidence: top container Car has 49% of the votes
-pp_synthStartSound	keymap	function not reached by the 22 sessions and no typed caller argument
 pp_trk_road_tube	r0	function not reached by the 22 sessions and no typed caller argument
-pp_unl_recompute	base	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_unl_recompute	cup2	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_unl_recompute	stunt	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_venue_object_node_activate	animation	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_venue_object_spawn_node	node	interior type Car+*: the variable is only passed on, no access gives a shape
 w2_clear	slot	mixed evidence: top container unk_80149774 has 37% of the votes

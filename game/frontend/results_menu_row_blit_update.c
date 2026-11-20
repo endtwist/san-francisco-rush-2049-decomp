@@ -6,250 +6,189 @@
  * position 0x8014A100[player].
  *
  * ROM: 0x800FF724 (1732 bytes)
+ *
+ * Native: the blit is a Blit (anim_id is the selector word), the result rows are ResultsRow (position and alpha), the layout table ResultsLayout (rows of the
+ * 24-byte records for one to four players, heap_types.spec), the enable bytes arr_80149DA8[].on, the control kinds ctrl_config[].values, the per-player byte
+ * unk_8015418C; title_pos_calc is the native function (replayed from the call log under the harness, nat_stage.h), the blit callees take the blit's
+ * N64 address. A table indexed `player * stride + row` keeps its flat index (a row past the player's part reads the next one, as in the original).
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
 
-s32 pp_results_menu_row_blit_update(u32 arg0);
+s32 pp_results_menu_row_blit_update(Blit *blit);
+void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
-s32 pp_results_menu_row_blit_update(u32 arg0)
+/* the first view record of a player is the projection title_pos_calc takes: nine matrix floats and the position, contiguous */
+_Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
+
+/* the original's 8-byte frame: the two halfwords title_pos_calc writes (x at +0, y at +2) */
+#define XY_SLOT NAT_FRAME_ADDR(8, 0)
+
+/* the tables below are indexed by `player * N + row` in the original with a row that may leave its player's part: the flat index is kept and
+ * only its end is tested */
+static ResultsRow *result_row(s32 player, s32 row)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s32 sp68;
-        s32 sp64;
-        s32 sp60;
-        f32 sp54;
-        u32 sp2C;
-        s32 sp28;
-        u32 sp24;
-        u32 temp_t8_2;
-        s16 temp_a2;
-        s16 temp_a2_2;
-        s16 temp_t0;
-        s16 var_a0;
-        s16 var_a1;
-        s32 temp_t6;
-        s32 temp_t7;
-        s32 temp_t8;
-        s32 temp_v0_2;
-        s32 temp_v1_3;
-        s32 var_t2;
-        s32 var_t3;
-        s32 var_t4;
-        s32 var_v0_2;
-        s32 var_v0_3;
-        s32 var_v1;
-        s8 temp_t8_3;
-        s8 temp_t8_4;
-        s8 temp_t9;
-        s8 temp_v0_4;
-        s8 var_v0;
-        s8 var_v1_2;
-        s8 var_v1_3;
-        u32 temp_t6_2;
-        u32 temp_v0;
-        u32 temp_v1;
-        u32 temp_v1_2;
-        u8 temp_v0_3;
-        temp_v0 = pp_ld_u32(arg0 + 44 /*Sprite.selector*/);
-        temp_t6 = (s32)((temp_v0 >> 4) & 15);
-        temp_t8 = (s32)((temp_v0 >> 12) & 15);
-        var_t4 = temp_t8;
-        temp_t0 = LD(results_scroll, temp_t8, position);
-        temp_t7 = (s32)((temp_v0 >> 8) & 15);
-        var_t2 = (s32)(temp_v0 & 15);
-        sp64 = (s32)(((temp_v0 >> 16) & 255) - 1);
-        var_t3 = temp_t0 + var_t2 - 1;
-        sp54 = pp_ld_f32(0x80112A9Cu);
-        if (LD(g_nplayers) >= 2)
-            {
-                sp54 = pp_ld_f32(0x80112A9Cu) * 0.5f;
-            }
-        var_a0 = 0;
-        var_a1 = 0;
-        if (var_t2 > 0)
-            {
-                do
-                    {
-                        var_v1 = 1;
-                        if (temp_t0 + var_a1 == 8)
-                            {
-                                var_v1 = 0;
-                            }
-                        if (var_v1 == 0)
-                            {
-                                var_t3 = var_t3 + 1;
-                            }
-                        else
-                            {
-                                var_a0 = (s16)(var_a0 + 1);
-                            }
-                        var_a1 = (s16)(var_a1 + 1);
-                    }
-                while (var_a0 < var_t2);
-            }
-        temp_t8_2 = 0x8014A118u + (u32)var_t4 * 76u;
-        sp2C = temp_t8_2;
-        var_v0 = (s8)(pp_ld_u8(temp_t8_2 + 1 /*PlayerInput.state*/) == 5);
-        if (var_v0 == 0 && (temp_t6 == 0 || (temp_t8_3 = (s8)(pp_ld_s8(0x80149DA8u + (u32)var_t4 * 10u + (u32)var_t3 * 1u) == 0), var_v0 = temp_t8_3, temp_t8_3 == 0)))
-            {
-                var_v0 = (s8)((var_t3 < 10) ^ 1);
-                if (var_v0 == 0)
-                    {
-                        temp_t9 = (s8)(pp_ld_s8(0x8015418Cu + (u32)var_t4 * 1u) == 0);
-                        var_v0 = temp_t9;
-                        if (temp_t9 == 0)
-                            {
-                                var_v0 = (s8)(LD(g_ncols) < var_t2);
-                            }
-                    }
-            }
-        var_v1_2 = pp_ld_s8(arg0 + 26 /*Sprite.hidden*/);
-        if (var_v0 != var_v1_2)
-            {
-                pp_st_s8(arg0 + 26 /*Sprite.hidden*/, var_v0);
-                sp68 = var_t4;
-                sp60 = var_t3;
-                UpdateBlit(arg0);
-                var_v1_2 = pp_ld_s8(arg0 + 26 /*Sprite.hidden*/);
-            }
-        if (var_v1_2 != 0)
-            {
-            }
-        else
-            {
-                sp28 = temp_t6 != 0;
-                if (temp_t7 != 0)
-                    {
-                        if (LD(g_nplayers) >= 2)
-                            {
-                                sp60 = var_t3;
-                                sp68 = var_t4;
-                                RenameBlit(arg0, 0x80120234u, 0);
-                            }
-                        if (pp_ld_s32(0x80154618u + (u32)var_t4 * 4u) != 0)
-                            {
-                                temp_v1 = 0x80111998u + (u32)var_t4 * 1088u + (u32)var_t3 * 64u;
-                                sp24 = temp_v1;
-                                sp60 = var_t3;
-                                sp68 = var_t4;
-                                title_pos_calc(var_t4, temp_v1 + 48 * 1u, 0x80150B70u + (u32)var_t4 * 152u, 0, _fp + 0);
-                                var_t3 = sp60;
-                                var_t4 = sp68;
-                                pp_st_s16(arg0 + 14 /*Sprite.x*/, (s16)pp_f2i_s32((f32)pp_ld_s16(_fp + 0 + 0 * 2u) + ((55.0f * sp54) * 3.0e2f) / LD(g_mainui.layout.depth)));
-                                pp_st_s16(arg0 + 16 /*Sprite.y*/, (s16)(pp_ld_s16(_fp + 0 + 1 * 2u) - pp_div_s32(pp_ld_s16(arg0 + 22 /*Sprite.height*/), 2)));
-                                pp_st_u8(arg0 + 24 /*Sprite.alpha*/, pp_ld_u8(sp24 + 60 * 1u));
-                            }
-                        else
-                            {
-                                temp_v0_2 = var_t4 * 24;
-                                pp_st_s16(arg0 + 14 /*Sprite.x*/, (s16)(pp_ld_s32(0x80113EE0u + (u32)(LD(g_nplayers) * 96) * 1u + (u32)temp_v0_2 * 1u - 80 * 1u) + 20));
-                                pp_st_s16(arg0 + 16 /*Sprite.y*/, (s16)(pp_ld_s32(0x80113EE0u + (u32)(LD(g_nplayers) * 96) * 1u + (u32)temp_v0_2 * 1u - 92 * 1u) + var_t2 * 16 + 8));
-                            }
-                        if (sp28 != 0)
-                            {
-                                var_v0_2 = 10;
-                                if (LD(g_nplayers) == 1)
-                                    {
-                                        var_v0_2 = 20;
-                                    }
-                                pp_st_s16(arg0 + 14 /*Sprite.x*/, (s16)(pp_ld_s16(arg0 + 14 /*Sprite.x*/) + var_v0_2));
-                            }
-                        sp60 = var_t3;
-                        sp68 = var_t4;
-                        UpdateBlit(arg0);
-                        temp_t6_2 = pp_ld_u32(arg0 + 44 /*Sprite.selector*/) & 16773375;
-                        pp_st_u32(arg0 + 44 /*Sprite.selector*/, temp_t6_2);
-                        if (sp28 != 0)
-                            {
-                                temp_a2 = pp_ld_s16(arg0 + 22 /*Sprite.height*/);
-                                pp_st_u32(arg0 + 44 /*Sprite.selector*/, (temp_t6_2 & 65535) | 1835008);
-                                sp68 = var_t4;
-                                sp60 = var_t3;
-                                stat_race_update(arg0, pp_ld_s32(0x801140E8u), (s32)temp_a2, (s32)temp_a2);
-                            }
-                    }
-                if (pp_ld_s32(0x80154618u + (u32)var_t4 * 4u) != 0)
-                    {
-                        temp_v1_2 = 0x80111998u + (u32)var_t4 * 1088u + (u32)var_t3 * 64u;
-                        sp24 = temp_v1_2;
-                        sp60 = var_t3;
-                        title_pos_calc(var_t4, temp_v1_2 + 48 * 1u, 0x80150B70u + (u32)var_t4 * 152u, 0, _fp + 0);
-                        pp_st_s16(arg0 + 14 /*Sprite.x*/, (s16)pp_f2i_s32((f32)pp_ld_s16(_fp + 0 + 0 * 2u) + ((75.0f * sp54) * 3.0e2f) / LD(g_mainui.layout.depth)));
-                        pp_st_s16(arg0 + 16 /*Sprite.y*/, (s16)(pp_ld_s16(_fp + 0 + 1 * 2u) - pp_div_s32(pp_ld_s16(arg0 + 22 /*Sprite.height*/), 2)));
-                        pp_st_u16(arg0 + 18 /*Sprite.half18*/, 32512);
-                        if (sp28 != 0)
-                            {
-                                var_v0_3 = 10;
-                                if (LD(g_nplayers) == 1)
-                                    {
-                                        var_v0_3 = 20;
-                                    }
-                                pp_st_s16(arg0 + 14 /*Sprite.x*/, (s16)(pp_ld_s16(arg0 + 14 /*Sprite.x*/) + var_v0_3));
-                            }
-                        temp_v0_3 = pp_ld_u8(sp24 + 60 * 1u);
-                        if (temp_v0_3 >= 255)
-                            {
-                                pp_st_u8(arg0 + 24 /*Sprite.alpha*/, 254);
-                            }
-                        else
-                            {
-                                pp_st_u8(arg0 + 24 /*Sprite.alpha*/, temp_v0_3);
-                            }
-                        var_v1_3 = pp_ld_s8(arg0 + 26 /*Sprite.hidden*/);
-                        temp_t8_4 = (s8)(pp_ld_u8(arg0 + 24 /*Sprite.alpha*/) == 0);
-                        if (temp_t8_4 != var_v1_3)
-                            {
-                                pp_st_s8(arg0 + 26 /*Sprite.hidden*/, temp_t8_4);
-                                UpdateBlit(arg0);
-                                var_v1_3 = pp_ld_s8(arg0 + 26 /*Sprite.hidden*/);
-                            }
-                        if (var_v1_3 != 0)
-                            {
-                            }
-                        else
-                            {
-                                UpdateBlit(arg0);
-                                goto block_46;
-                            }
-                    }
-                else
-                    {
-                        pp_st_u8(arg0 + 24 /*Sprite.alpha*/, 254);
-                        sp60 = var_t3;
-                        UpdateBlit(arg0);
-block_46:
-                        if (sp28 != 0)
-                            {
-                            }
-                        else
-                            {
-                                temp_v0_4 = pp_ld_s8(0x8013C068u + pp_ld_u8(sp2C + 1 /*PlayerInput.state*/) * 10u + (u32)sp60 * 1u);
-                                temp_v1_3 = temp_v0_4 + 1;
-                                if (sp64 != temp_v0_4)
-                                    {
-                                        sp64 = temp_v0_4;
-                                        pp_st_u32(arg0 + 44 /*Sprite.selector*/, (pp_ld_u32(arg0 + 44 /*Sprite.selector*/) & 65535) | (u32)((temp_v1_3 << 16) & 16711680));
-                                        if (sp64 == 25 && (sp60 == 0 || sp60 == 1))
-                                            {
-                                                sp64 = temp_v1_3;
-                                            }
-                                        temp_a2_2 = pp_ld_s16(arg0 + 22 /*Sprite.height*/);
-                                        stat_race_update(arg0, pp_ld_s32(0x8011407Cu + (u32)sp64 * 4u), (s32)temp_a2_2, (s32)temp_a2_2);
-                                    }
-                            }
-                    }
-            }
-        return 1;
+    return &NAT_AT(results_rows, player * 17 + row);
+}
+
+/* The enable byte of a row. The table is four players of ten rows (0x80149DA8..0x80149DD0); the original read on through the next player's bytes and, for
+ * the last player, past the table into the text buffer length. A row from 10 on is hidden whatever its byte holds (the caller tests row < 10 next), so a
+ * read past the table is 0 here. */
+static s8 row_flag(s32 player, s32 row)
+{
+    s32 flat = player * 10 + row;
+
+    if (flat >= 40)
+        return 0;
+    return NAT_AT(arr_80149DA8, nat_index(flat, 40, __LINE__) / 10).on[flat % 10];
+}
+
+/* the control kind of row `row` of the configuration `state` (four configurations of ten rows; a row is below 10 here, the others are hidden first) */
+static s8 row_kind(s32 state, s32 row)
+{
+    s32 flat = state * 10 + row;
+
+    return NAT_AT(ctrl_config, nat_index(flat, 40, __LINE__) / 10).values[flat % 10];
+}
+
+/* where title_pos_calc puts a result row of `player` on the screen */
+static void row_pos(s32 player, const ResultsRow *rec, s16 xy[2])
+{
+    NAT_CALL(title_pos_calc(player, nat_map_n64(rec->pos), nat_map_n64(&NAT_AT(views, player)), 0, XY_SLOT),
+             (title_pos_calc)(player, rec->pos, NAT_AT(views, player).rot_0, NULL, xy),
+             nat_local_s16v(XY_SLOT, xy, 2));
+}
+
+/* results_menu_row_blit_update @ 0x800FF724: blit callback of one results-menu row; blit.anim_id is the selector (player bits 12..15, flags and the row
+ * count in the lower bits, the kind of the shown row bits 16..23). */
+s32 pp_results_menu_row_blit_update(Blit *blit)
+{
+    u32 selector = blit->anim_id;
+    s32 stat = (s32)((selector >> 4) & 15);          /* the row shows a statistic */
+    s32 player = (s32)((selector >> 12) & 15);
+    s32 shown = (s32)((selector >> 8) & 15);         /* a position pass is due */
+    s32 count = (s32)(selector & 15);
+    s32 last = (s32)(((selector >> 16) & 255) - 1);  /* the kind last drawn */
+    s16 scroll = NAT_AT(results_scroll, player).position;
+    s32 row = scroll + count - 1;
+    f32 scale = unk_80112A9C.unk_0;
+    s16 seen = 0;
+    s16 pass = 0;
+    s8 hidden;
+    s8 want;
+    s16 xy[2];
+
+    if (nplayers >= 2)
+        scale = unk_80112A9C.unk_0 * 0.5f;
+    if (count > 0) {
+        do {
+            s32 skipped = 1;
+
+            if (scroll + pass == 8)
+                skipped = 0;
+            if (skipped == 0)
+                row = row + 1;
+            else
+                seen = (s16)(seen + 1);
+            pass = (s16)(pass + 1);
+        } while (seen < count);
     }
+    want = (s8)(NAT_AT(players, player).port == 5);
+    if (want == 0 && (stat == 0 || (want = (s8)(row_flag(player, row) == 0)) == 0)) {
+        want = (s8)((row < 10) ^ 1);
+        if (want == 0) {
+            want = (s8)(NAT_AT(unk_8015418C, player) == 0);
+            if (want == 0)
+                want = (s8)(ncols < count);
+        }
+    }
+    hidden = blit->hide;
+    if (want != hidden) {
+        blit->hide = want;
+        UpdateBlit(nat_map_n64(blit));
+        hidden = blit->hide;
+    }
+    if (hidden != 0)
+        return 1;
+    if (shown != 0) {
+        if (nplayers >= 2)
+            RenameBlit(nat_map_n64(blit), 0x80120234u, 0);       /* the ROM string of the second-player label */
+        if (NAT_AT(arr_80154618, player) != 0) {
+            const ResultsRow *rec = result_row(player, row);
+
+            row_pos(player, rec, xy);
+            blit->x = (s16)pp_f2i_s32((f32)xy[0] + ((55.0f * scale) * 3.0e2f) / mainui.layout_depth);
+            blit->y = (s16)(xy[1] - blit->height / 2);
+            blit->alpha = rec->alpha;
+        } else {
+            const ResultsLayout *slot = &NAT_AT(results_layout, (nplayers - 1) * 4 + player);
+
+            blit->x = (s16)(slot->x + 20);
+            blit->y = (s16)(slot->y + count * 16 + 8);
+        }
+        if (stat != 0)
+            blit->x = (s16)(blit->x + (nplayers == 1 ? 20 : 10));
+        UpdateBlit(nat_map_n64(blit));
+        blit->anim_id = blit->anim_id & 16773375u;
+        if (stat != 0) {
+            s16 h = blit->height;
+
+            blit->anim_id = (blit->anim_id & 65535u) | 1835008u;
+            stat_race_update(nat_map_n64(blit), unk_801140E8, (s32)h, (s32)h);
+        }
+    }
+    if (NAT_AT(arr_80154618, player) != 0) {
+        const ResultsRow *rec = result_row(player, row);
+        u8 alpha;
+
+        row_pos(player, rec, xy);
+        blit->x = (s16)pp_f2i_s32((f32)xy[0] + ((75.0f * scale) * 3.0e2f) / mainui.layout_depth);
+        blit->y = (s16)(xy[1] - blit->height / 2);
+        blit->state = 32512;
+        if (stat != 0)
+            blit->x = (s16)(blit->x + (nplayers == 1 ? 20 : 10));
+        alpha = rec->alpha;
+        blit->alpha = alpha >= 255 ? 254 : alpha;
+        hidden = blit->hide;
+        want = (s8)(blit->alpha == 0);
+        if (want != hidden) {
+            blit->hide = want;
+            UpdateBlit(nat_map_n64(blit));
+            hidden = blit->hide;
+        }
+        if (hidden != 0)
+            return 1;
+        UpdateBlit(nat_map_n64(blit));
+    } else {
+        blit->alpha = 254;
+        UpdateBlit(nat_map_n64(blit));
+    }
+    if (stat == 0) {
+        s8 kind = row_kind(NAT_AT(players, player).port, row);
+
+        if (last != kind) {
+            s32 next = kind + 1;
+            s16 h;
+
+            last = kind;
+            blit->anim_id = (blit->anim_id & 65535u) | (u32)((next << 16) & 16711680);
+            if (last == 25 && (row == 0 || row == 1))
+                last = next;
+            h = blit->height;
+            stat_race_update(nat_map_n64(blit), NAT_AT(arr_8011407C, last), (s32)h, (s32)h);
+        }
+    }
+    return 1;
 }
 
 PPRet pp_thunk_results_menu_row_blit_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_results_menu_row_blit_update(a[0].v.i);
+    r.i = (u32)pp_results_menu_row_blit_update((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_results_menu_row_blit_update = { "results_menu_row_blit_update", 0x800FF724u, "i", 'i', 32, pp_thunk_results_menu_row_blit_update, 'g' };
