@@ -20088,10 +20088,11 @@ member	TexAnimModel	handle_hi	0xC	2	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimModel	id	0xE	4	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimModel	type	0x10	6	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimModel	mat	0x14	8	4	9	4	be	f32			heap_types.spec	20
-member	TexAnimModel	cur	0x50	44	2	1	2	be	s16			heap_types.spec	20
-member	TexAnimModel	base	0x58	46	2	1	2	be	s16			heap_types.spec	20
-member	TexAnimModel	count	0x5A	48	2	1	2	be	s16			heap_types.spec	20
-member	TexAnimModel	data	0x6C	56	4	1	4	be	ptr			heap_types.spec	20
+member	TexAnimModel	pos	0x38	44	4	3	4	be	f32			heap_types.spec	20
+member	TexAnimModel	cur	0x50	56	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimModel	base	0x58	58	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimModel	count	0x5A	60	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimModel	data	0x6C	64	4	1	4	be	ptr			heap_types.spec	20
 member	PolyRecord	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	PolyRecord	flags	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	PolyRecord	parameter	0x4	4	2	1	2	be	u16			heap_types.spec	20

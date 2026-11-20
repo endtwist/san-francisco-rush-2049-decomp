@@ -79,25 +79,31 @@
   "via": "native-diffcheck"
  },
  "AnimateTrackMap": {
-  "code_lines": 127,
-  "equivalent": 1,
-  "executed_lines": 113,
-  "killed": 7,
+  "cases": 81,
+  "code_lines": 82,
+  "equivalent": 0,
+  "executed_lines": 77,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 109: killed",
-   "' != ' -> ' == ' line 35: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 52: killed",
-   "' + ' -> ' - ' line 37: killed",
-   "' * ' -> ' + ' line 72: killed",
-   "' - ' -> ' + ' line 75: killed",
-   "' < ' -> ' <= ' line 76: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 48: EQUIVALENT (identical object)"
+   "' - ' -> ' + ' line 72: killed",
+   "' < ' -> ' <= ' line 87: SURVIVED",
+   "' <= ' -> ' < ' line 98: killed",
+   "' - ' -> ' + ' line 74: killed",
+   "' == ' -> ' != ' line 61: killed",
+   "' - ' -> ' + ' line 92: killed",
+   "' - ' -> ' + ' line 91: killed",
+   "' - ' -> ' + ' line 96: killed",
+   "' - ' -> ' + ' line 71: killed",
+   "' - ' -> ' + ' line 68: killed",
+   "' - ' -> ' + ' line 93: killed",
+   "' == ' -> ' != ' line 95: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 158,
-  "sites_total": 204,
-  "src": "game/hud/AnimateTrackMap.c",
-  "src_sha": "33c621f01f519d458a07dd01d57acf2b323076be740086c4a4a6f57b514c47f5"
+  "mutants": 12,
+  "sites_executed": 58,
+  "sites_total": 60,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b2/game/hud/AnimateTrackMap.c",
+  "src_sha": "35abc3518d9c4bea144ca7a7f7f100bc2f18fcc1013866c941c4f9768b80d3b7",
+  "via": "native-diffcheck"
  },
  "DeathCam": {
   "cases": 1628,

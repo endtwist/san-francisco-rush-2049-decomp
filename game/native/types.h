@@ -22742,13 +22742,14 @@ struct RoadBranch {
     RoadPoint *pts;  /* N64 +0xC */
 };
 
-/* TexAnimModel: 64 bytes native, 112 bytes N64 */
+/* TexAnimModel: 72 bytes native, 112 bytes N64 */
 struct TexAnimModel {
     u8 flags;  /* N64 +0x4 */
     s16 handle_hi;  /* N64 +0xC */
     s16 id;  /* N64 +0xE */
     s16 type;  /* N64 +0x10 */
     f32 mat[9];  /* N64 +0x14 */
+    f32 pos[3];  /* N64 +0x38 */
     s16 cur;  /* N64 +0x50 */
     s16 base;  /* N64 +0x58 */
     s16 count;  /* N64 +0x5A */

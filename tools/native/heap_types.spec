@@ -669,6 +669,7 @@ struct TexAnimModel 112
   id    14 s16
   type  16 s16
   mat   20 f32[9]
+  pos   56 f32[3]
   cur   80 s16
   base  88 s16
   count 90 s16
@@ -2316,3 +2317,4 @@ struct ScorchRing 108
   mark   4   ptr[25] PolyRecord
   sprite 104 u16
 root scorch_ring 0x80399A70 ScorchRing 1 fixed
+#   round 4 (U6, debris_object_update): the world position of the model at +56 (the three floats after the matrix; TexAnimModel.pos); the debris model's data word (+108) points at two AngleVec records, the angular velocity and the velocity (+12)
