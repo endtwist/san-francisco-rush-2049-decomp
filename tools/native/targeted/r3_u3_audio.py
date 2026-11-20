@@ -381,7 +381,7 @@ def s3d_emitter_calc(D):
     out = []
     EA = 0x80300000
     LS = 0x80310000
-    OUT = SP - 0x1000                   # the five result words (the caller's frame in the real game)
+    OUT = SP + 0x200                   # the five result words (the caller's frame in the real game)
     FP = ((SP - 0xC8) & ~7) + 0xA0      # vec
 
     def seed(e, ls, ans):
@@ -500,6 +500,23 @@ def s3d_emitter_calc(D):
     out.append(seed(emt(), [la], [rc]))
     out.append(seed(emt(flags=8, vel=(3.0, 4.0, 0.0)), [la, lb, ld], [ra, rb, rd]))
     out.append(seed(emt(flags=0x80000), [la, lb], [ra, rb]))
+    # random but exact operands (quarters): curves, ranges, velocities, speeds and listener sets, to give every arithmetic site a different value
+    import random
+    rng = random.Random(20261119)
+
+    def q(lo, hi):
+        return rng.randrange(int(lo * 4), int(hi * 4) + 1) / 4.0
+    for _ in range(160):
+        e = emt(flags=rng.choice((0, 8, 0x80000, 0x20000, 1)), pos=(q(-8, 8), q(-8, 8), q(-8, 8)), vel=(q(-4, 4), q(-4, 4), q(-4, 4)),
+                maxd=rng.choice((4.0, 8.0, 16.0, 32.0)), vmax=q(0, 2), vmin=q(0, 1), curve=rng.choice((0.0, 0.25, 0.5, 0.75, 1.0, 1.5, -0.5)))
+        ls = []
+        ans = []
+        for _k in range(rng.choice((1, 1, 2, 3))):
+            ls.append(lst(pos=(q(-8, 8), q(-8, 8), q(-8, 8)), vel=(q(-4, 4), q(-4, 4), q(-4, 4)), flags=rng.choice((0, 1)), front=q(1, 8), back=q(1, 8),
+                          speed=rng.choice((340.0, 8.0, 16.0, 64.0)), gain=q(0, 2)))
+            ans.append(rng.choice(((None, None), ([q(-2, 2), q(-2, 2), q(-8, 8)], [0.5, 0.25, 0.125]), ([q(-2, 2), q(-2, 2), 0.0], [0.25, 0.5, 0.75]),
+                                   ([0.0, 0.0, 0.0], None))))
+        out.append(seed(e, ls, ans))
     return out
 
 
@@ -930,6 +947,18 @@ def car_sfx_play_at(D):
     seed(7, 1, (13.0, 5.0, 23.0), (10.0, 5.0, 20.0), I3, 2, kind=7)
     for ret in (0, M32, 77):
         seed(6, 2, (13.0, 5.0, 23.0), (10.0, 5.0, 20.0), I3, 2, ret=ret)
+    # the offset's y component reaches the local vector through a matrix row that couples it
+    YC = [1.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0]
+    for dy in (0.0, 2.0, -3.0):
+        for dxz in ((0, 0), (3, 3), (-3, 3), (3, -3), (0, 4), (4, 0)):
+            seed(7, 1, (10.0 + dxz[0], dy, 20.0 + dxz[1]), (10.0, 0.0, 20.0), YC, 2)
+    # a side or forward share exactly at the threshold (0.924^2 times the squared length): the comparison is true on neither side of the limit
+    # (the side values were found by searching the floats around the analytic solution; the exact forms are checked by the reference run)
+    for z, sv in ((3.0, 7.2490973472595215), (4.0, 9.665462493896484), (6.0, 14.498194694519043), (16.0, 38.66184997558594)):
+        for xs in (1.0, -1.0):
+            for zs in (1.0, -1.0):
+                seed(7, 1, (xs * sv, 0.0, zs * z), (0.0, 0.0, 0.0), I3, 2)      # side at the limit
+                seed(7, 1, (zs * z, 0.0, xs * sv), (0.0, 0.0, 0.0), I3, 2)      # forward at the limit
     return out
 
 
@@ -1283,6 +1312,96 @@ def profile_track_option_set(D):
     return out
 
 
+def from_recorded(D, addr, edits, limit=24):
+    """seeds made of recorded calls of the function (entry words, callee log) with changed arguments; `edits` is a list of {argument index: value}"""
+    import glob
+    out = []
+    seen = set()
+    for f in sorted(glob.glob(os.path.join(os.environ.get('DC_CASES', ''), '*', '%08X.dcc' % addr))):
+        if '/targeted/' in f or '/perturbed/' in f:
+            continue
+        for c in D.read(f):
+            args = [a[1] for a in c['args']]
+            key = tuple(args) + tuple(len(c['kids']) for _ in (0,))
+            if key in seen or len(c['kids']) < 3:
+                continue
+            seen.add(key)
+            words = {a: e for a, e, x in c['w']}
+            for ed in edits:
+                na = list(args)
+                for i, v in ed.items():
+                    na[i] = v
+                out.append({'args': na, 'words': dict(words), 'kids': c['kids']})
+            if len(seen) >= limit:
+                return out
+    return out
+
+
+# ---- macStart: the offset (the program counter starts `offset` commands in), the section and the group, which no session varies
+def macStart(D):
+    return from_recorded(D, 0x80024988, [{7: 1}, {7: 5, 8: 3}, {7: 0xFFFF, 8: 0xFF, 10: 9}, {7: 2, 3: 100, 4: 20}])
+
+
+# ---- synth_voices_update: the fader groups (volume fade and pause fade) of the 32 channels, a fade ending exactly on this tick, and the action
+# (stop, pause, mute) its mode asks the sequencer for
+def synth_voices_update(D):
+    import glob
+    SEQ_STOP, SEQ_PAUSE, SEQ_MUTE = 0x80018D40, 0x80018C2C, 0x800190AC
+    CH, TICK = 0x8004F300, 0x8004BE90
+    base = None
+    for f in sorted(glob.glob(os.path.join(os.environ.get('DC_CASES', ''), '*', '8001A658.dcc'))):
+        if '/targeted/' in f or '/perturbed/' in f:
+            continue
+        for c in D.read(f):
+            if len(c['kids']) >= 1:
+                base = c
+                break
+        if base:
+            break
+    out = []
+    if base is None:
+        return out
+    words0 = {a: e for a, e, x in base['w']}
+    for a in list(words0):
+        if CH <= a < CH + 40 * 32:
+            del words0[a]
+    tick = 4
+    rows = []
+    for time in (tick, tick + 1, tick - 1, 256 * 4 + tick, 256 * 4, 3, 0):
+        for mode in (0, 1, 2, 3):
+            for target, delta in ((1000, 2), (10, 5), (0, 0)):
+                rows.append((time, mode, target, delta))
+    k = 0
+    while k < len(rows):
+        group = rows[k:k + 4]
+        k += 4
+        w = dict(words0)
+        w[TICK] = tick
+        kids = list(base['kids'][:-1])
+        for i in range(32):
+            a = CH + 40 * i
+            for o in range(0, 40, 4):
+                w[a + o] = 0
+        for i, (time, mode, target, delta) in enumerate(group):
+            a = CH + 40 * i
+            w[a + 4], w[a + 8], w[a + 12], w[a + 16] = target, delta, time & M32, 0x60 + i
+            w[a + 20] = (7 << 24) | (mode << 16)
+            # the pause fader: the same numbers, shifted
+            w[a + 28], w[a + 32], w[a + 36] = target, delta, (time + 1) & M32
+            if time != 0:
+                v1 = (time - tick) & M32
+                if not (v1 < 0x80000000 and v1 > 0):
+                    if mode == 1:
+                        kids.append(kf(SEQ_STOP, [('i', 0x60 + i)], 0))
+                    elif mode == 2:
+                        kids.append(kf(SEQ_PAUSE, [('i', 0x60 + i)], 0))
+                    elif mode == 3:
+                        kids.append(kf(SEQ_MUTE, [('i', 0x60 + i), ('i', 0), ('i', 0)], 0))
+        kids.append(base['kids'][-1])
+        out.append({'args': [a_[1] for a_ in base['args']], 'words': w, 'kids': kids})
+    return out
+
+
 TABLE = {
     's3d_emitter_shutdown': (SHUTDOWN, 'v', s3d_emitter_shutdown),
     'sndRemoveEmitter': (REMOVE, 'i', sndRemoveEmitter),
@@ -1298,6 +1417,8 @@ TABLE = {
     's3d_fx_params_set': (FXPARAMS, 'v', s3d_fx_params_set),
     's3d_running_emitter_add': (RUNADD, 'v', s3d_running_emitter_add),
     's3d_starting_emitter_add': (STARTADD, 'i', s3d_starting_emitter_add),
+    'macStart': (0x80024988, 'i', macStart),
+    'synth_voices_update': (0x8001A658, 'v', synth_voices_update),
     'snd_play': (0x80092360, 'i', snd_play),
     'snd_start_cmd': (0x800D5C90, 'i', snd_start_cmd),
     'car_sounds_start': (0x800D5E64, 'v', car_sounds_start),
