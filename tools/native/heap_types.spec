@@ -937,6 +937,8 @@ struct CarParticlePool 400
 #   car_explosion_particles_update (objects/car_explosion_particles_update.c): the car position the pool follows (+376), the colour alpha
 #   (+388), the phase counter (+389), the remaining life (+392) and the timer (+396); the four particles are CarParticle records
 #   (84-byte steps from +4; their handle is the pool's handle_0..3, the fifth handle_4 is the glow node)
+#   glow_mat (+340, round 4 U3, car_explosion_spawn): the glow node's matrix, nine floats ahead of its position
+  glow_mat 340 f32[9]
   pos 376 f32[3]
   alpha 388 u8
   phase 389 u8
@@ -1586,11 +1588,17 @@ ptrfield CarData 896 PlayerRec
 #      the position it flies from (+0x6D4) and the third coordinate of the waypoint table (12 bytes per node from 0x80161450; the generated
 #      block has x and y only)
 extend cars
+  wheel_basis 0x310 f32[36]
   quat_start 0x69C f32[4]
   quat_end   0x6AC f32[4]
   init_pos   0x6D4 f32[3]
 extend resurrect_nodes
   pos 0 f32[3]
+# ---- round 4, U3 (crash/crash_effect.c): the trail points of a car (24 bytes from 0x8013C098: the type 6 point at +0, the type 7 point at +12; the
+#      generated block has the first only) and the exhaust alpha of each car (one byte per car from 0x8013A020)
+extend arr_8013C098
+  trail_b 12 f32[3]
+array crash_fx_alpha 0x8013A020 u8 6 fixed
 # ---- lane r2-B5 (cars/update_game_data.c): the tire position (x, y, z) of each of the four tires in the car spec: x and y are the members above,
 #      z is tire_positions (the three floats of tire j are at +0x70 + 12 * j); the roll / pitch curves of the car bodies: three records of nine
 #      floats (the body class of a car type picks one through body_force_curve)

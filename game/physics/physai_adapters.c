@@ -24,7 +24,7 @@
 #define AI(k) (a[k].v.i)
 
 #define V1(fn) static PPRet hp_##fn(const PPArg *a) { RET0; fn(AI(0)); return r; }
-V1(phys_phase_a) V1(phys_phase_b) V1(phys_phase_c) V1(phys_phase_d) V1(phys_phase_e) V1(phys_phase_f)
+V1(phys_phase_b) V1(phys_phase_c) V1(phys_phase_d) V1(phys_phase_e) V1(phys_phase_f)
 V1(phys_phase_g) V1(phys_wheel_pre_pass)
 V1(phys_phase_a_tail) V1(ai_drive) V1(ai_steer_target)
 
@@ -44,7 +44,8 @@ static PPRet hp_ai_path_nearest(const PPArg *a)
 }
 
 #define HI(id, nm, ad, sg, rt, fn) static const PPPortInfo hpi_##id = { nm, ad, sg, rt, 32, fn, 'h' };
-HI(CF06C, "road",        0x800CF06Cu, "i",        'v', hp_phys_phase_a)
+/* road: native, its registry entry (pp_info, thunk) is in pa_phase_a.c */
+extern const PPPortInfo pp_info_road;
 HI(E23A4, "forces1",        0x800E23A4u, "i",        'v', hp_phys_phase_b)
 HI(E1C30, "forces2",        0x800E1C30u, "i",        'v', hp_phys_phase_c)
 HI(E1AA0, "antispin",        0x800E1AA0u, "i",        'v', hp_phys_phase_d)
@@ -64,7 +65,7 @@ HI(E451C, "ai_path_search",      0x800E451Cu, "iii",      'v', hp_ai_path_search
 HI(E4300, "ai_path_nearest",     0x800E4300u, "iiiii",    'i', hp_ai_path_nearest)
 
 static const PPPortInfo *const pp_hand_physai_registry[] = {
-    &hpi_CF06C, &hpi_E23A4, &hpi_E1C30, &hpi_E1AA0, &hpi_E15A0, &hpi_E1540, &hpi_E114C, &hpi_C6404,
+    &pp_info_road, &hpi_E23A4, &hpi_E1C30, &hpi_E1AA0, &hpi_E15A0, &hpi_E1540, &hpi_E114C, &hpi_C6404,
     &hpi_C6AA0, &hpi_BCEE4, &pp_info_engine, &pp_info_autoshift, &pp_info_car_orientation_renormalize, &hpi_CED3C, &hpi_E4B58, &hpi_E398C,
     &hpi_E451C, &hpi_E4300, &hpi_C5644,
     0 };

@@ -34,5 +34,5 @@ void crash_wreck_timer(s32 index);
 /* 0x8008EA10 (5544 bytes): car effect spawner (particles): type 5 = the wreck explosion
  * (caller 0x80090308), 0..4 per-frame wheel / exhaust effects (0x800B0180), 6 / 7 trails
  * (0x800924F4, vec = 3 offsets). slot s16 in a0. */
-void crash_effect_spawn(s32 slot, u32 type, s32 alt, u32 vec);
+void crash_effect_spawn(s32 slot, u32 type, s32 alt, const f32 *vec);   /* native (crash_effect.c) */
 #endif

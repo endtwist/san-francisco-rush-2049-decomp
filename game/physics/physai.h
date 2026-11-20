@@ -41,7 +41,7 @@
 #define PA_REC_STRIDE  0x3B8u
 
 /* pipeline 0x800E2A64 order: A B C D E F G, then the integrator 0x800D0424 */
-void phys_phase_a(u32 car);        /* 0x800CF06C */
+/* 0x800CF06C road: native (pa_phase_a.c), road(Car *) */
 void phys_phase_b(u32 car);        /* 0x800E23A4 */
 void phys_phase_c(u32 car);        /* 0x800E1C30 */
 void phys_phase_d(u32 car);        /* 0x800E1AA0 */
