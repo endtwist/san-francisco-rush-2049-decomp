@@ -10654,25 +10654,31 @@
   "via": "native-diffcheck"
  },
  "track_coin_mark_collected": {
-  "code_lines": 40,
+  "cases": 1537,
+  "code_lines": 33,
   "equivalent": 0,
-  "executed_lines": 28,
-  "killed": 7,
+  "executed_lines": 33,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 34: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' >= ' -> ' > ' line 39: SURVIVED",
-   "' + ' -> ' - ' line 22: killed",
-   "' >= ' -> ' > ' line 20: killed",
-   "' + ' -> ' - ' line 35: killed"
+   "' == ' -> ' != ' line 47: killed",
+   "' == ' -> ' != ' line 60: killed",
+   "' + ' -> ' - ' line 50: killed",
+   "' + ' -> ' - ' line 54: killed",
+   "' - ' -> ' + ' line 62: killed",
+   "' - ' -> ' + ' line 65: killed",
+   "' >= ' -> ' > ' line 45: killed",
+   "' != ' -> ' == ' line 51: killed",
+   "' >= ' -> ' > ' line 58: killed",
+   "' + ' -> ' - ' line 50: killed",
+   "' + ' -> ' - ' line 54: killed",
+   "' - ' -> ' + ' line 62: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 72,
-  "sites_total": 106,
+  "mutants": 12,
+  "sites_executed": 15,
+  "sites_total": 15,
   "src": "game/math/track_coin_mark_collected.c",
-  "src_sha": "37cde31cc1be5096d6af740c60e63e85375d181b72f5b4b545da272e0008faf4"
+  "src_sha": "3ea3e1295fdeee2f286c9fe681572918ad23c995958343657db1bb09b95588e0",
+  "via": "native-diffcheck"
  },
  "track_data_release": {
   "cases": 58,
