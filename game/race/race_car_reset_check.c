@@ -8,136 +8,156 @@
  * skip the loop. On a child route the heading target is read from the child
  * record's point array (+0xC), not +4.
  *
+ * Native: the cars are Car and CarData records (cars[], game_car[]), the player inputs players[]; the road descriptors and the route points are the
+ * typed views the thunk gathers (nat_track_b6.h: RoadView with the child routes' point lists, RoadPointV for route_pts). race_road_next and mat3_mul_vec3
+ * are native callees whose results the replay takes from the original's frame cells (nat_stage.h: the 32-byte frame holds the heading vector at +0, its
+ * rotation at +12 and the segment and point at +24 / +28); race_car_tracked, car_respawn_start, car_place_on_path and atan2f are registry calls.
+ *
  * ROM: 0x800CF69C (1548 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#include "native/nat_idx.h"
+#include "native/nat_stage.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
 
-void pp_race_car_reset_check(void);
+#define ROUTE_PTS_N 816
+#define FRAME 32u
 
-void pp_race_car_reset_check(void)
+void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts);
+void (race_road_next)(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
+void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
+
+void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
 {
-    PP_FRAME(_fp, 32);
-    {
-        u32 vehicle;
-        u32 model;
-        u32 input;
-        s16 reset_index;
-        s16 car_index;
-        s16 player_index;
-        s16 owner;
-        s16 force;
-        s16 j;
-        s32 factor;
-        if (pp_ld_f32(0x801543CCu) < 5.0f)
-            {
-                for (reset_index = 0; reset_index < 6; reset_index++)
-                    {
-                        ST(cars, reset_index, timer, 0.0f);
-                        ST(game_car, reset_index, start, 0.0f);
-                        ST(game_car, reset_index, angle, 0.0f);
-                    }
-                return;
+    Car *vehicle;
+    CarData *model;
+    const PlayerRec *input;
+    s16 reset_index;
+    s16 car_index;
+    s16 player_index;
+    s16 owner;
+    s16 force;
+    s16 j;
+    s32 factor;
+    s32 segment;
+    s32 point;
+    f32 heading[3];
+    f32 rotated[3];
+
+    if (race_clock < 5.0f) {
+        for (reset_index = 0; reset_index < 6; reset_index++) {
+            cars[nat_idx(reset_index, 6)].stuck_time = 0.0f;
+            game_car[nat_idx(reset_index, 6)].start = 0.0f;
+            game_car[nat_idx(reset_index, 6)].angle = 0.0f;
+        }
+        return;
+    }
+    for (car_index = 0; car_index < num_cars; car_index++) {
+        owner = cars[nat_idx(car_index, 6)].slot_7C6;
+        vehicle = &cars[nat_idx(owner, 6)];
+        model = &game_car[nat_idx(owner, 6)];
+        if (!vehicle->s7CA && slots[nat_idx(owner, 14)].kind_7 != 6)
+            continue;
+        force = vehicle->force;
+        if (model->pos[1] < -1.9e2f && !model->pl_excluded && !model->clear && vehicle->respawn == -1) {
+            vehicle->state_6CC = 1;
+            car_respawn_start((u32)vehicle->slot_7C6, 0);
+            return;
+        }
+        if (game_mode == 4 || game_mode == 5 || game_mode == 6)
+            continue;
+        if ((gstate & 4194312) && game_mode != 1 && !cheats_8013FECC.auto_abort && !race_over_b && !race_over.unk_0_0 && model->place_locked_EF != 1
+            && rom_race_car_tracked(vehicle->slot_7C6) && vehicle->drone_scale_7EC > unk_80124124 && (vehicle->magvel_3F0 < 25.0f || force)) {
+            if (!force) {
+                if (vehicle->stuck_time == 0.0f)
+                    vehicle->stuck_time = vehicle->clock;
+                else {
+                    input = &players[nat_idx(owner, 4)];
+                    factor = 1;
+                    if (input->reverse & input->cur)
+                        factor = 2;
+                    if (factor == 4)
+                        vehicle->stuck_time = vehicle->clock;
+                    else if (6.0f * (f32)factor < vehicle->clock - vehicle->stuck_time)
+                        force = 1;
+                }
             }
-        for (car_index = 0; car_index < LD(g_num_cars) /* ROM 0x800CF748 lb v1,0x2744(0x80150000) */; car_index++)
-            {
-                owner = LD(cars, car_index, slot);
-                vehicle = 0x8014A250u + (u32)owner * 2056u;
-                model = 0x80152818u + (u32)owner * 952u;
-                if (!pp_ld_s16(vehicle + 1994 /*Vehicle2056.special*/) && LD(slots, owner, kind) != 6)
-                    continue;
-                force = pp_ld_s16(vehicle + 2016 /*Vehicle2056.force*/);
-                if (pp_ld_f32(model + 8 /*Model952.position*/ + 4 /*Vec3.y*/) < -1.9e2f && !pp_ld_s8(model + 857 /*Model952.active*/) && !pp_ld_s8(model + 856 /*Model952.clear*/) && pp_ld_s16(vehicle + 1732 /*Vehicle2056.phase*/) == -1)
-                    {
-                        pp_st_s8(vehicle + 1740 /*Vehicle2056.state*/, 1);
-                        car_respawn_start(pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/), 0);
-                        return;
-                    }
-                if (LD(g_game_mode) == 4 || LD(g_game_mode) == 5 || LD(g_game_mode) == 6)
-                    continue;
-                if ((LD(g_gstate) & 4194312) && LD(g_game_mode) != 1 && !LD(g_cheats.auto_abort) && !LD(race_over_b) && !LD(race_over) && pp_ld_s8(model + 239 /*Model952.marker*/) != 1 && rom_race_car_tracked(pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/)) && pp_ld_f32(vehicle + 2028 /*Vehicle2056.update*/) > pp_ld_f32(0x80124124u) && (pp_ld_f32(vehicle + 1008 /*Vehicle2056.speed*/) < 25.0f || force))
-                    {
-                        if (!force)
-                            {
-                                if (pp_ld_f32(vehicle + 2008 /*Vehicle2056.timer*/) == 0.0f)
-                                    pp_st_f32(vehicle + 2008 /*Vehicle2056.timer*/, pp_ld_f32(vehicle + 1812 /*Vehicle2056.clock*/));
-                                else
-                                    {
-                                        input = 0x8014A118u + (u32)owner * 76u;
-                                        factor = 1;
-                                        if (pp_ld_u32(input + 44 /*Input76.mask*/) & pp_ld_u32(input + 8 /*Input76.pressed*/))
-                                            factor = 2;
-                                        if (factor == 4)
-                                            pp_st_f32(vehicle + 2008 /*Vehicle2056.timer*/, pp_ld_f32(vehicle + 1812 /*Vehicle2056.clock*/));
-                                        else
-                                            if (6.0f * (f32)factor < pp_ld_f32(vehicle + 1812 /*Vehicle2056.clock*/) - pp_ld_f32(vehicle + 2008 /*Vehicle2056.timer*/))
-                                                force = 1;
-                                    }
-                            }
-                        if (force)
-                            {
-                                car_place_on_path(2, vehicle, 1);
-                                pp_st_s8(model + 856 /*Model952.clear*/, 2);
-                                pp_st_s8(model + 857 /*Model952.active*/, -1);
-                                pp_st_f32(vehicle + 2008 /*Vehicle2056.timer*/, 0.0f);
-                                pp_st_s8(vehicle + 1740 /*Vehicle2056.state*/, 1);
-                            }
-                    }
-                else
-                    pp_st_f32(vehicle + 2008 /*Vehicle2056.timer*/, 0.0f);
+            if (force) {
+                car_place_on_path(2, nat_map_n64(vehicle), 1);
+                model->clear = 2;
+                model->pl_excluded = -1;
+                vehicle->stuck_time = 0.0f;
+                vehicle->state_6CC = 1;
             }
-        for (player_index = 0; player_index < LD(g_num_humans); player_index++)
-            {
-                owner = pp_ld_u8(0x8014A118u + (u32)player_index * 76u + 0 /*Input76.player*/);
-                model = 0x80152818u + (u32)owner * 952u;
-                vehicle = 0x8014A250u + (u32)owner * 2056u;
-                if (pp_ld_f32(model + 256 /*Model952.progress*/) > pp_ld_f32(model + 260 /*Model952.previous*/))
-                    {
-                        pp_st_f32(model + 832 /*Model952.start*/, 0.0f);
-                        pp_st_f32(model + 260 /*Model952.previous*/, pp_ld_f32(model + 256 /*Model952.progress*/));
-                        pp_st_f32(model + 868 /*Model952.angle*/, 0.0f);
-                        continue;
-                    }
-                if (!rom_race_car_tracked(pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/)))
-                    {
-                        pp_st_f32(model + 832 /*Model952.start*/, 0.0f);
-                        pp_st_f32(model + 868 /*Model952.angle*/, 0.0f);
-                        continue;
-                    }
-                if (pp_ld_f32(model + 832 /*Model952.start*/) == 0.0f)
-                    {
-                        pp_st_f32(model + 832 /*Model952.start*/, pp_ld_f32(vehicle + 1812 /*Vehicle2056.clock*/));
-                        continue;
-                    }
-                if (!(2.0f < pp_ld_f32(vehicle + 1812 /*Vehicle2056.clock*/) - pp_ld_f32(model + 832 /*Model952.start*/)))
-                    continue;
-                pp_st_s32(_fp + 24, pp_ld_s16(model + 250 /*Model952.segment*/));
-                pp_st_s32(_fp + 28, pp_ld_s16(model + 252 /*Model952.point*/));
-                for (j = 0; j < 5; j++)
-                    rom_race_road_next(pp_ld_s32(_fp + 24), pp_ld_s32(_fp + 28), _fp + 24, _fp + 28);
-                if (pp_ld_s32(_fp + 24) >= 0)
-                    {
-                        pp_st_f32(_fp + 0 + 0 /*Vec3.x*/, (f32)(s32)pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 lw tN,0xc(v0)*/) + (u32)pp_ld_s32(_fp + 28) * 6u + 0 /*Point6.x*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 0 /*Vec3.x*/));
-                        pp_st_f32(_fp + 0 + 4 /*Vec3.y*/, (f32)(s32)pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 lw tN,0xc(v0)*/) + (u32)pp_ld_s32(_fp + 28) * 6u + 2 /*Point6.y*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 4 /*Vec3.y*/));
-                        pp_st_f32(_fp + 0 + 8 /*Vec3.z*/, (f32)(s32)pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 lw tN,0xc(v0)*/) + (u32)pp_ld_s32(_fp + 28) * 6u + 4 /*Point6.z*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 8 /*Vec3.z*/));
-                    }
-                else
-                    {
-                        pp_st_f32(_fp + 0 + 0 /*Vec3.x*/, (f32)(s32)pp_ld_s16(LD(route_pts) + (u32)pp_ld_s32(_fp + 28) * 6u + 0 /*Point6.x*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 0 /*Vec3.x*/));
-                        pp_st_f32(_fp + 0 + 4 /*Vec3.y*/, (f32)(s32)pp_ld_s16(LD(route_pts) + (u32)pp_ld_s32(_fp + 28) * 6u + 2 /*Point6.y*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 4 /*Vec3.y*/));
-                        pp_st_f32(_fp + 0 + 8 /*Vec3.z*/, (f32)(s32)pp_ld_s16(LD(route_pts) + (u32)pp_ld_s32(_fp + 28) * 6u + 4 /*Point6.z*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 8 /*Vec3.z*/));
-                    }
-                mat3_mul_vec3(_fp + 0, _fp + 12, model + 44 /*Model952.basis*/);
-                pp_st_f32(model + 868 /*Model952.angle*/, rom_atan2f(pp_ld_f32(_fp + 12 + 0 /*Vec3.x*/), pp_ld_f32(_fp + 12 + 8 /*Vec3.z*/)));
-            }
+        } else
+            vehicle->stuck_time = 0.0f;
+    }
+    for (player_index = 0; player_index < num_humans; player_index++) {
+        owner = (u8)((u32)players[nat_idx(player_index, 4)].car >> 24);     /* the player byte: the first byte of the input record */
+        model = &game_car[nat_idx(owner, 6)];
+        vehicle = &cars[nat_idx(owner, 6)];
+        if (model->distance_100 > model->last_distance) {
+            model->start = 0.0f;
+            model->last_distance = model->distance_100;
+            model->angle = 0.0f;
+            continue;
+        }
+        if (!rom_race_car_tracked(vehicle->slot_7C6)) {
+            model->start = 0.0f;
+            model->angle = 0.0f;
+            continue;
+        }
+        if (model->start == 0.0f) {
+            model->start = vehicle->clock;
+            continue;
+        }
+        if (!(2.0f < vehicle->clock - model->start))
+            continue;
+        segment = model->branch;     /* N64 +0xFA: the low half of the word at +0xF8 */
+        point = model->node;
+        if (NAT_HARNESS()) {      /* the original's frame holds the start of the walk (the callee's unchanged outputs are not in the recording) */
+            *nat_cell(NAT_FRAME_ADDR(FRAME, 24)) = (u32)segment;
+            *nat_cell(NAT_FRAME_ADDR(FRAME, 28)) = (u32)point;
+        }
+        for (j = 0; j < 5; j++) {
+            NAT_CALL(rom_race_road_next(segment, point, NAT_FRAME_ADDR(FRAME, 24), NAT_FRAME_ADDR(FRAME, 28)),
+                     (race_road_next)(segment, point, &segment, &point),
+                     segment = (s32)*nat_cell(NAT_FRAME_ADDR(FRAME, 24)), point = (s32)*nat_cell(NAT_FRAME_ADDR(FRAME, 28)));
+        }
+        if (segment >= 0) {
+            const RoadPointV *p = &road_branch(road, segment)->points[nat_idx(point, road_branch(road, segment)->num_points)];
+
+            heading[0] = (f32)(s32)p->x - model->pos[0];
+            heading[1] = (f32)(s32)p->y - model->pos[1];
+            heading[2] = (f32)(s32)p->z - model->pos[2];
+        } else {
+            const RoadPointV *p = &route_pts[nat_idx(point, ROUTE_PTS_N)];
+
+            heading[0] = (f32)(s32)p->x - model->pos[0];
+            heading[1] = (f32)(s32)p->y - model->pos[1];
+            heading[2] = (f32)(s32)p->z - model->pos[2];
+        }
+        NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, 0), heading, 3);
+        NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(FRAME, 0), NAT_FRAME_ADDR(FRAME, 12), nat_map_n64(model->matrix)),
+                 (mat3_mul_vec3)(heading, rotated, model->matrix),
+                 nat_local_f32v(NAT_FRAME_ADDR(FRAME, 12), rotated, 3));
+        model->angle = rom_atan2f(rotated[0], rotated[2]);
     }
 }
 
 PPRet pp_thunk_race_car_reset_check(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_car_reset_check();
+    RoadView rv;
+    RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
+
+    nt_road_gather(&rv, 1, road_graph.branch_count);
+    pp_race_car_reset_check(&rv, rpts);
+    nt_road_free(&rv);
+    free(rpts);
     return r;
 }
 const PPPortInfo pp_info_race_car_reset_check = { "race_car_reset_check", 0x800CF69Cu, "", 'v', 32, pp_thunk_race_car_reset_check, 'g' };
