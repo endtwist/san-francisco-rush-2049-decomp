@@ -10,7 +10,7 @@
  * resource is not loaded.
  *
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the distance is the big-endian word at +140 + 96 * table + 88); the global table is arr_80150F88[table].distance
+ * native/nat_profile_blk.h: the distance is the big-endian word at +140 + 96 * table + 88); the session table is rank_weights[table].distance
  * (twelve records). The player's car is game_car[index] (index: the byte at +0 of the player record). A table index outside the profile's
  * progress region or the twelve records is a fault. profile_stats_commit stays a registry call with the N64 address of the handle.
  *
@@ -51,7 +51,7 @@ void pp_race_distance_stats_commit(void)
         model = &NAT_AT(game_car, (u32)record->car >> 24);
         distance = pb_at(pb_data(slot), 140u + (u32)(table * 96) + 88u, 4);
         pb_put32(distance, pp_cv_u32((f32)pb_get32(distance) + model->odo / 528.0f));
-        NAT_AT(arr_80150F88, table).distance = pp_cv_u32((f32)NAT_AT(arr_80150F88, table).distance + model->odo / 528.0f);
+        NAT_AT(rank_weights, table).distance = pp_cv_u32((f32)NAT_AT(rank_weights, table).distance + model->odo / 528.0f);
         profile_stats_commit(nat_map_n64(record->handle_48), (u8)refresh);
     }
 }

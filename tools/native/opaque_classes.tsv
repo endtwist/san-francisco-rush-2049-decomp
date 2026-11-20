@@ -382,9 +382,6 @@ frontend/ui_frame_draw.c:352:33:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_dra
 frontend/ui_frame_draw.c:352:33.1:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33.1	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
 frontend/ui_frame_draw.c:352:33:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
 frontend/ui_frame_draw.c:352:33.1:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33.1	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
-frontend/name_entry_init.c:24:31:ld:u32:?call:	name_entry_init	frontend/name_entry_init.c	24:31	pp_name_entry_init	mech	var_index	var:profile	profile
-frontend/name_entry_init.c:46:31:ld:u32:?call:	name_entry_init	frontend/name_entry_init.c	46:31	pp_name_entry_init	mech	var_index	var:profile	profile
-frontend/name_entry_init.c:63:25:ld:u32:?call:	name_entry_init	frontend/name_entry_init.c	63:25	pp_name_entry_init	mech	var_index	var:profile	profile
 input/controls_map_apply.c:42:88:ld:s8:config+i	controls_map_apply	input/controls_map_apply.c	42:88	pp_controls_map_apply	mech	var_index	var:config	config + i * 1u
 input/prompt_box_update.c:134:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	134:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 404 * 1u
 input/prompt_box_update.c:136:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	136:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 408 * 1u
@@ -985,7 +982,6 @@ physics/venue_object_spawn_node.c:353:29:st:s32:?call:pp_call_i	venue_object_spa
 physics/venue_object_spawn_node.c:353:62:ld:s32:%index*36+?call:	venue_object_spawn_node	physics/venue_object_spawn_node.c	353:62	pp_venue_object_spawn_node	mech	global_ptr	glob:venue_scene_records	LD(venue_scene_records) + index * 36u + 32
 physics/venue_object_spawn_node.c:359:33:st:u32:?call:pp_call_i	venue_object_spawn_node	physics/venue_object_spawn_node.c	359:33	pp_venue_object_spawn_node	hand	expression		obj_pool_alloc(0x80151AA8u) + 1 * 4u
 save/ghost_record_match.c:27:17:ld:u32:?call:	ghost_record_match	save/ghost_record_match.c	27:17	pp_ghost_record_match	mech	record_ptr	rec:players:handle	LD(players, 0, handle)
-save/code_bits_begin.c:28:25:ld:u8:?call:+i	code_bits_begin	save/code_bits_begin.c	28:25	pp_code_bits_begin	mech	global_ptr	glob:code_symbols.chars	LD(code_symbols.chars) + i * 1u
 save/pak_note_scan.c:109:91:ld:u32:?call:pp_call_i	pak_note_scan	save/pak_note_scan.c	109:91	pp_pak_note_scan	mech	var_index	var:temp_v0_3	temp_v0_3
 save/pak_note_scan.c:121:89:st:u32:?call:pp_call_i	pak_note_scan	save/pak_note_scan.c	121:89	pp_pak_note_scan	mech	var_index	var:temp_v0_3	temp_v0_3
 save/blast_effect_spawn.c:49:13:st:u32:?call:pp_call_i	blast_effect_spawn	save/blast_effect_spawn.c	49:13	pp_blast_effect_spawn	hand	register_name		t0 + 0x14
@@ -1005,34 +1001,8 @@ save/blast_effect_spawn.c:95:5:st:s16:?call:pp_call_i	blast_effect_spawn	save/bl
 save/blast_effect_spawn.c:96:5:st:u32:?call:pp_call_i	blast_effect_spawn	save/blast_effect_spawn.c	96:5	pp_blast_effect_spawn	mech	var_index	var:rec	rec
 save/blast_effect_spawn.c:98:5:ld:s16:?call:pp_call_i	blast_effect_spawn	save/blast_effect_spawn.c	98:5	pp_blast_effect_spawn	mech	var_index	var:rec	rec + 6
 save/blast_effect_spawn.c:112:9:ld:s16:?call:pp_call_i	blast_effect_spawn	save/blast_effect_spawn.c	112:9	pp_blast_effect_spawn	mech	var_index	var:rec	rec + 6
-save/circuit_stats_add.c:35:44:ld:u32:?call:	circuit_stats_add	save/circuit_stats_add.c	35:44	pp_circuit_stats_add	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
-save/circuit_stats_add.c:40:51:ld:u32:?call:	circuit_stats_add	save/circuit_stats_add.c	40:51	pp_circuit_stats_add	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
-save/circuit_stats_add.c:74:96:ld:u32:?call:	circuit_stats_add	save/circuit_stats_add.c	74:96	pp_circuit_stats_add	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
-save/circuit_stats_add.c:76:89:ld:u32:?call:	circuit_stats_add	save/circuit_stats_add.c	76:89	pp_circuit_stats_add	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
-save/circuit_stats_add.c:79:9:ld:u32:?call:	circuit_stats_add	save/circuit_stats_add.c	79:9	pp_circuit_stats_add	hand	expression		pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 ) + 0 ) + 1788
-save/profile_car_part_set.c:22:17:ld:u8:%field+%index*16+*[*[0x2C+*[%obj]]]	profile_car_part_set	save/profile_car_part_set.c	22:17	pp_profile_car_part_set	mech	var_index	var:base	base + (index * 16 + field + 1860) * 1u
-save/profile_car_part_set.c:24:17:st:u8:%field+%index*16+*[*[0x2C+*[%obj]]]	profile_car_part_set	save/profile_car_part_set.c	24:17	pp_profile_car_part_set	mech	var_index	var:base	base + (index * 16 + field + 1860) * 1u
-save/circuit_code_pack.c:39:39:ld:u32:?call:	circuit_code_pack	save/circuit_code_pack.c	39:39	pp_circuit_code_pack	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle) + 0
-save/circuit_code_pack.c:52:25:st:u8:*[*[0x2C+*[?call:]]]+?bin9+i*9	circuit_code_pack	save/circuit_code_pack.c	52:25	pp_circuit_code_pack	hand	expression		session + 20 + (i * 9 + (bit >> 3)) * 1u
-save/circuit_code_pack.c:52:108:ld:u8:*[*[0x2C+*[?call:]]]+?bin9+i*9	circuit_code_pack	save/circuit_code_pack.c	52:108	pp_circuit_code_pack	hand	expression		session + 20 + (i * 9 + (bit >> 3)) * 1u
-save/circuit_code_pack.c:52:210:ld:u8:%values+i	circuit_code_pack	save/circuit_code_pack.c	52:210	pp_circuit_code_pack	mech	var_index	var:values	values + i * 1u
-save/circuit_code_pack.c:53:25:st:u8:%values+i	circuit_code_pack	save/circuit_code_pack.c	53:25	pp_circuit_code_pack	mech	var_index	var:values	values + i * 1u
-save/circuit_code_pack.c:53:61:ld:u8:%values+i	circuit_code_pack	save/circuit_code_pack.c	53:61	pp_circuit_code_pack	mech	var_index	var:values	values + i * 1u
-save/pak_str_decode.c:33:21:ld:u8:%in+i	pak_str_decode	save/pak_str_decode.c	33:21	pp_pak_str_decode	mech	var_index	var:src	src + i * 1u
-save/pak_str_decode.c:33:57:ld:u8:%in+i	pak_str_decode	save/pak_str_decode.c	33:57	pp_pak_str_decode	mech	var_index	var:src	src + i * 1u
-save/pak_str_decode.c:41:21:ld:u8:%in+i	pak_str_decode	save/pak_str_decode.c	41:21	pp_pak_str_decode	mech	var_index	var:src	src + i * 1u
-save/pak_str_decode.c:47:62:ld:u8:%in+i	pak_str_decode	save/pak_str_decode.c	47:62	pp_pak_str_decode	mech	var_index	var:src	src + i * 1u
-save/pak_str_decode.c:56:17:st:u8:?unop	pak_str_decode	save/pak_str_decode.c	56:17	pp_pak_str_decode	mech	cursor		dst++
-save/pak_str_decode.c:59:25:st:u8:?unop	pak_str_decode	save/pak_str_decode.c	59:25	pp_pak_str_decode	mech	literal_table	abs:0x8011EAEC	0x8011EAECu + pp_ld_u8(_fp_rom + 32 + i * 1u) * 2u
-save/pak_str_decode.c:60:25:st:u8:?unop	pak_str_decode	save/pak_str_decode.c	60:25	pp_pak_str_decode	mech	literal_table	abs:0x8011EAEC	0x8011EAECu + pp_ld_u8(_fp_rom + 32 + i * 1u) * 2u
-save/pak_str_decode.c:62:17:st:u8:?unop	pak_str_decode	save/pak_str_decode.c	62:17	pp_pak_str_decode	mech	cursor		dst++
-save/pak_str_decode.c:69:25:st:u8:dst+i	pak_str_decode	save/pak_str_decode.c	69:25	pp_pak_str_decode	mech	var_index	var:dst	dst + i * 1u
-save/pak_str_decode.c:71:17:st:u8:dst+i	pak_str_decode	save/pak_str_decode.c	71:17	pp_pak_str_decode	mech	var_index	var:dst	dst + i * 1u
-save/profile_option_get.c:145:24:ld:s8:%selector+*[*[0x2C+*[%owner]]]	profile_option_get	save/profile_option_get.c	145:24	pp_profile_option_get	hand	expression		pp_ld_u32(pp_ld_u32(pp_ld_u32(owner + 0 ) + 44 ) + 0 ) + 32 + selector * 1u
 save/pak_ghost_compress.c:69:21:ld:u32:?call:pp_call_i	pak_ghost_compress	save/pak_ghost_compress.c	69:21	pp_pak_ghost_compress	mech	var_index	var:temp_v0	temp_v0
 save/pak_ghost_compress.c:73:9:ld:u32:?call:pp_call_i	pak_ghost_compress	save/pak_ghost_compress.c	73:9	pp_pak_ghost_compress	mech	var_index	var:temp_v0_3	temp_v0_3
-save/profile_option_set.c:261:30:ld:s8:%selector+*[*[0x2C+*[%handle]]]	profile_option_set	save/profile_option_set.c	261:30	pp_profile_option_set	mech	var_index	var:field	field
-save/profile_option_set.c:263:17:st:s8:%selector+*[*[0x2C+*[%handle]]]	profile_option_set	save/profile_option_set.c	263:17	pp_profile_option_set	mech	var_index	var:field	field
 save/pak_note_load.c:47:9:ld:u32:?call:pp_call_i	pak_note_load	save/pak_note_load.c	47:9	pp_pak_note_load	mech	var_index	var:h	h
 hud/hud_finish_panel_anim.c:82:33:ld:u32:?call:	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	82:33	pp_hud_finish_panel_anim	mech	record_ptr	rec:players:handle	LD(players, me, handle)
 hud/hud_finish_panel_anim.c:135:31:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	135:31	pp_hud_finish_panel_anim	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u + pos * 4u

@@ -267,7 +267,7 @@ def gate2(a, work, t0, base, head):
         if not os.path.isdir(os.path.join(t, 'ported')) and not os.path.isfile(os.path.join(t, 'runtime', 'pp_rt.h')):
             sys.exit('gram: no game tree at %s' % t)
     res = resources(work)
-    nm = lambda t: os.path.basename(t) if os.path.dirname(t) == os.path.realpath(ROOT) else 'scratch-' + os.path.basename(t)
+    nm = lambda t: os.path.basename(t) if os.path.dirname(t) == os.path.realpath(ROOT) else 'scratch-%s-%s' % (os.path.basename(os.path.dirname(t)), os.path.basename(t))   # two scratch trees named `game` (base and head roots) get their own build dirs
     with cf.ThreadPoolExecutor(2) as ex:   # the two runners build side by side (separate build dirs)
         fut = {t: ex.submit(build_runner, t, os.path.join(work, 'build-' + nm(t)), os.path.join(work, 'build-%s.log' % nm(t)))
                for t in {base, head}}

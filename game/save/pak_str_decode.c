@@ -10,8 +10,7 @@
  *
  * Native: `in` and `out` are byte runs the caller owns; the function gets them as pointers (the thunk reads the codes into a buffer and
  * writes the output bytes back), the staging area is a 32-byte local and the table is pak.char_table. More than 32 codes is a fault (the
- * original wrote past its staging area into the rest of its frame). The decoder returns the number of bytes it wrote; pp_pak_str_decode
- * has none to return.
+ * original wrote past its staging area into the rest of its frame). The function returns the number of bytes it wrote (the ROM routine returns nothing; its callers ignore the register), which the thunk writes back.
  *
  * ROM: 0x800A1644 (716 bytes)
  */
@@ -20,10 +19,9 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 
-void pp_pak_str_decode(u8 *out, const u8 *in, u8 len);
-static u32 str_decode(u8 *out, const u8 *in, u8 len);
+u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len);
 
-static u32 str_decode(u8 *out, const u8 *in, u8 len)
+u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
 {
     u8 buf[32];
     s32 i;
@@ -67,11 +65,6 @@ static u32 str_decode(u8 *out, const u8 *in, u8 len)
     return (u32)(dst - out);
 }
 
-void pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
-{
-    (void)str_decode(out, in, len);
-}
-
 PPRet pp_thunk_pak_str_decode(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
@@ -86,7 +79,7 @@ PPRet pp_thunk_pak_str_decode(const PPArg *a)
     for (i = 0; i < len; i++) {
         in[i] = nt_rd8(a[1].v.i + i);
     }
-    n = str_decode(out, in, len);
+    n = pp_pak_str_decode(out, in, len);
     for (i = 0; i < n; i++) {
         nt_wr8(a[0].v.i + i, out[i]);
     }

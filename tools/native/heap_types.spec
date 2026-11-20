@@ -583,8 +583,19 @@ array last_started_sets 0x80056160 u8 128
 struct RankIds 60
   id 0 s32[15]
 root rank_ids 0x80151690 RankIds 12
+#   (round 3, U4: the race statistics of a track, race_stats_commit_mode2 / race_distance_stats_commit: the group is the track's 96-byte statistics
+#   record, in the session from 0x80150F88 and with the same layout in the profile (ProfileBlock.prog_a): checksum word, the three lists of five times
+#   (weight[10 .. 14], +44 .. +63, are the five best times of the track), the lap-time sum +64, the counters flagged +68, count +70, samples +78,
+#   updates +84 and the distance word +88)
 struct RankWeights 96
+  checksum 0  u32
   weight 4 f32[15]
+  sum      64 f32
+  flagged  68 u16
+  count    70 u16
+  samples  78 u16
+  updates  84 u16
+  distance 88 u32
 root rank_weights 0x80150F88 RankWeights 12
 #   the part of a checkpoint section (80 bytes, checkpoints[]) that gate_table_load clears and the state map holds as separate
 #   half-words of one flat block: s16 cells at +56 .. +73 (the cells before it, +34 .. +55, are members of Checkpoint)
@@ -1839,9 +1850,9 @@ struct ObstacleStat 24
   enabled  18 u16
   enabled_finished 20 u16
 root obstacle_stats 0x801515F8 ObstacleStat 1 fixed
-#   the distance word of the global track statistics (race_distance_stats_commit; 96-byte records from 0x80150F88)
-extend arr_80150F88
-  distance 88 u32
+#   the lap times of a player (race_stats_commit_mode2: up to eight floats from 0x80149A78 + player * 32; the generated block has the first)
+extend lap_times
+  t 0 f32[8]
 #   the score matrix of a battle (battle_stats_accumulate: who scored on whom, s8 at 0x80149428 + row * 4 + column; the generated block has the first byte of each row)
 array score_grid 0x80149428 s8 16
 #   the circuit statistics (game/save/circuit_stats_add.c): 28-byte records, one per circuit kind, in the session (4 from 0x80151618) and in the profile

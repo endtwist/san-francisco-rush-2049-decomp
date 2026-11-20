@@ -2788,7 +2788,6 @@ root	event_list		0x80149868	0	4	1	4	be	struct	event_list_t
 root	unk_8014986C		0x8014986C	0	4	1	4	be	u32				1
 root	view_rect_full		0x80149870	0	8	1	8	be	struct	Rect16			
 root	lap_times		0x80149A78	0	32	4	32	be	struct	lap_times_t			
-root	unk_80149A7C		0x80149A7C	0	8	1	8	be	struct	unk_80149A7C_t			
 root	pad_calib		0x80149AF8	0	2	4	2	be	struct	PadCalib			
 root	view_rect_two_top		0x80149B00	0	8	1	8	be	struct	Rect16			
 root	latch		0x80149B10	0	4	4	4	be	struct	latch_t			
@@ -14563,7 +14562,7 @@ member	split_view_bounds_t	quad_bottom_right_left	0x308	46	2	1	2	be	s16			N1.tsv
 member	split_view_bounds_t	quad_bottom_right_top	0x30A	48	2	1	2	be	s16			N1.tsv	2
 member	split_view_bounds_t	quad_bottom_right_right	0x30C	50	2	1	2	be	s16			N1.tsv	2
 member	split_view_bounds_t	quad_bottom_right_bottom	0x30E	52	2	1	2	be	s16			N1.tsv	2
-member	lap_times_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	f32		raw_3:u8@0,raw_2:u8@1,left:s16@2		17
+member	lap_times_t	t	0x0	0	4	8	4	be	f32			heap_types.spec	20
 member	calib_80149AF8_t	range_x	0x0	0	1	1	1	be	s8			N3.tsv	1
 member	calib_t	range_x_0	0x0	0	1	1	1	be	s8			N3.tsv	15
 member	calib_t	range_y	0x1	1	1	1	1	be	s8			N3.tsv	15
@@ -15181,19 +15180,12 @@ member	unlock_frames_t	item2	0x2	2	1	1	1	be	u8			N3.tsv	2
 member	unlock_frames_t	item3	0x3	3	1	1	1	be	u8			N3.tsv	2
 member	unlock_frames_t	item4	0x4	4	1	1	1	be	u8			N3.tsv	2
 member	unlock_frames_t	item5	0x5	5	1	1	1	be	u8			N3.tsv	2
-member	arr_80150F88_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	f32				1
-member	arr_80150F88_t	unk_40	0x40	4	4	1	4	be	f32				2
-member	arr_80150F88_t	unk_44	0x44	8	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_46	0x46	10	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_48	0x48	12	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_4A	0x4A	14	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_4C	0x4C	16	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_4E	0x4E	18	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_50	0x50	20	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_52	0x52	22	2	1	2	be	u16				2
-member	arr_80150F88_t	unk_54	0x54	24	2	1	2	be	u16				2
-member	arr_80150F88_t	distance	0x58	28	4	1	4	be	u32			heap_types.spec	20
-member	arr_80150F88_t	unk_5C	0x5C	32	2	1	2	be	u16				2
+member	arr_80150F88_t	unk_48	0x48	0	2	1	2	be	u16				2
+member	arr_80150F88_t	unk_4A	0x4A	2	2	1	2	be	u16				2
+member	arr_80150F88_t	unk_4C	0x4C	4	2	1	2	be	u16				2
+member	arr_80150F88_t	unk_50	0x50	6	2	1	2	be	u16				2
+member	arr_80150F88_t	unk_52	0x52	8	2	1	2	be	u16				2
+member	arr_80150F88_t	unk_5C	0x5C	10	2	1	2	be	u16				2
 member	arr_80151410_t	unk_3C	0x3C	0	2	1	2	be	u16				2
 member	arr_80151528_t	w_0	0x0	0	4	4	4	be	s32			decomp struct field .w[1] (port generator comment)	6
 member	arr_80151528_t	raw_10	0x10	16	4	1	4	be	u32			view bytes	0
@@ -20126,7 +20118,14 @@ member	ChannelLink	previous	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	ChannelLink	next	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	ChannelLink	active	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	RankIds	id	0x0	0	4	15	4	be	s32			heap_types.spec	20
-member	RankWeights	weight	0x4	0	4	15	4	be	f32			heap_types.spec	20
+member	RankWeights	checksum	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	RankWeights	weight	0x4	4	4	15	4	be	f32			heap_types.spec	20
+member	RankWeights	sum	0x40	64	4	1	4	be	f32			heap_types.spec	20
+member	RankWeights	flagged	0x44	68	2	1	2	be	u16			heap_types.spec	20
+member	RankWeights	count	0x46	70	2	1	2	be	u16			heap_types.spec	20
+member	RankWeights	samples	0x4E	72	2	1	2	be	u16			heap_types.spec	20
+member	RankWeights	updates	0x54	74	2	1	2	be	u16			heap_types.spec	20
+member	RankWeights	distance	0x58	76	4	1	4	be	u32			heap_types.spec	20
 member	CheckpointCellsTail	cell	0x38	0	2	9	2	be	s16			heap_types.spec	20
 member	SkidPool	active	0x10	0	4	1	4	be	ptr	EffectObj		heap_types.spec	20
 member	SkidPool	free	0x14	8	4	1	4	be	ptr	EffectObj		heap_types.spec	20
@@ -22773,8 +22772,6 @@ member	unk_80149790_t	unk_44	0x44	32	4	1	4	be	u32			access trace	301277
 member	unk_80149790_t	unk_48	0x48	36	4	3	4	be	s32			access trace	5282246
 member	unk_80149790_t	unk_54	0x54	48	4	1	4	be	u32			access trace	602554
 member	unk_80149790_t	unk_94	0x94	52	4	1	4	be	u32		unk_94_s32:s32	access trace	55783
-member	unk_80149A7C_t	unk_0	0x0	0	4	1	4	be	f32			access trace	392
-member	unk_80149A7C_t	unk_4	0x4	4	4	1	4	be	f32			access trace	140
 member	unk_8014A560_t	unk_0_	0x0	0	4	1	4	be	f32		unk_3:s8@0,unk_2:s8@1,unk_1:s8@2,unk_0:s8@3	access trace	144819
 member	unk_8014A560_t	unk_4_	0x4	4	4	1	4	be	f32		unk_7:s8@0,unk_6:s8@1,unk_5:s8@2,unk_4:s8@3	access trace	144819
 member	unk_8014A560_t	unk_8_	0x8	8	4	1	4	be	f32		unk_B:s8@0,unk_A:s8@1,unk_9:s8@2,unk_8:s8@3	access trace	144819
