@@ -2325,3 +2325,4 @@ struct TexSequence 20
   items       16 ptr TexItem
 ptrfield tex_anim_table_t 0 TexAnimRow
 ptrfield tex_flipbook_table_t 0 TexSequence
+array unk_8011B5AC 0x8011B5AC u16 8

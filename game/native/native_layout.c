@@ -1946,14 +1946,7 @@ u32 unk_8011B578;
 u16 unk_8011B57C[8];
 u16 unk_8011B58C[8];
 u16 unk_8011B59C[8];
-u16 unk_8011B5AC;
-u16 unk_8011B5AE;
-u16 unk_8011B5B0;
-u16 unk_8011B5B2;
-u16 unk_8011B5B4;
-u16 unk_8011B5B6;
-u16 unk_8011B5B8;
-u16 unk_8011B5BA;
+u16 unk_8011B5AC[8];
 s32 arr_8011B5BC[3180];
 FogRegionTab fog_region_tab;
 ViewFogTab view_fog_tab;
@@ -419707,14 +419700,7 @@ const NatRoot nat_roots[] = {
     { "unk_8011B57C", (void *)unk_8011B57C, 0x8011B57Cu, 8, 2, 2, -1, 3, 2 },
     { "unk_8011B58C", (void *)unk_8011B58C, 0x8011B58Cu, 8, 2, 2, -1, 3, 2 },
     { "unk_8011B59C", (void *)unk_8011B59C, 0x8011B59Cu, 8, 2, 2, -1, 3, 2 },
-    { "unk_8011B5AC", (void *)&unk_8011B5AC, 0x8011B5ACu, 1, 2, 2, -1, 3, 2 },
-    { "unk_8011B5AE", (void *)&unk_8011B5AE, 0x8011B5AEu, 1, 2, 2, -1, 3, 2 },
-    { "unk_8011B5B0", (void *)&unk_8011B5B0, 0x8011B5B0u, 1, 2, 2, -1, 3, 2 },
-    { "unk_8011B5B2", (void *)&unk_8011B5B2, 0x8011B5B2u, 1, 2, 2, -1, 3, 2 },
-    { "unk_8011B5B4", (void *)&unk_8011B5B4, 0x8011B5B4u, 1, 2, 2, -1, 3, 2 },
-    { "unk_8011B5B6", (void *)&unk_8011B5B6, 0x8011B5B6u, 1, 2, 2, -1, 3, 2 },
-    { "unk_8011B5B8", (void *)&unk_8011B5B8, 0x8011B5B8u, 1, 2, 2, -1, 3, 2 },
-    { "unk_8011B5BA", (void *)&unk_8011B5BA, 0x8011B5BAu, 1, 2, 2, -1, 3, 2 },
+    { "unk_8011B5AC", (void *)unk_8011B5AC, 0x8011B5ACu, 8, 2, 2, -1, 3, 2 },
     { "arr_8011B5BC", (void *)arr_8011B5BC, 0x8011B5BCu, 3180, 4, 4, -1, 4, 4 },
     { "fog_region_tab", (void *)&fog_region_tab, 0x8011E76Cu, 1, 60, sizeof(FogRegionTab), 2500, 0, 0 },
     { "view_fog_tab", (void *)&view_fog_tab, 0x8011E7A8u, 1, 72, sizeof(ViewFogTab), 2498, 0, 0 },
@@ -430977,7 +430963,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13213;
+const unsigned nat_nroots = 13206;
 const NatHeapType nat_heap_types[] = {
     { 28, 2547 },
     { 160, 2384 },

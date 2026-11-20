@@ -22,121 +22,65 @@
  * ROM: 0x800B0C48 (600 bytes)
  * ROM: 0x800B08FC (396 bytes)  car_anim_slot_init
  * ROM: 0x800B0A88 (448 bytes)  car_trail_slot_init
+ *
+ * Native: the car's slot table is car_slot_table(slot) (car_native.h: slot 0, the voice slots 6 to 9), the block behind the model slot
+ * pointer a CarModelBuf (car_model_slots[3 + slot].data: the two tables are its `v` and the first eight words of `palette_hi`), the slot
+ * table of the part records car_part_slots[slot].details_1C_. The two slot initialisers are the converted functions (render/), called
+ * directly; car_slot_nodes_init, car_part_slots_init and the battle overlay call stay registry calls. A slot above the six cars is a fault.
+ *
+ * dc-direct: 0x800B0A88=render/car_trail_slot_init.c, 0x800B08FC=render/car_anim_slot_init.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "render/car_native.h"
 #include "rom_calls.h"
+#undef car_scene_slots_init   /* rom_calls.h: the registry call of this function */
 
-static void pp_car_anim_slot_init(s16 slot, s16 idx);
-static void pp_car_trail_slot_init(s16 slot, s16 idx);
 void pp_car_scene_slots_init(s16 slot);
+void pp_car_trail_slot_init(s16 slot, s16 idx);
+void pp_car_anim_slot_init(s16 slot, s16 idx);
 
-static void pp_car_anim_slot_init(s16 slot, s16 idx)
-{
-    {
-        u32 h;
-        s32 k;
-        s32 hd;
-        if (LD(g_game_mode) == 2 || LD(g_game_mode) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
-            {
-                pp_st_u32(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0);
-                return;
-            }
-        pp_st_u32(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0x80091874u);
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 8 /*SndSlot.slot*/, slot);
-        pp_st_s32(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 12 /*SndSlot.idx*/, idx);
-        k = pp_ld_s8(0x80111299u + (u32)(slot * 13 + pp_ld_u8(h + 8 /*HudRec.b8*/)) * 1u) * 4 + idx + 226;
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)scene_node_create_owned((s32)LD(texframes, k, tex_id), 15, (s32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), 0, (s32)slot, -1, 1));
-        hd = pp_ld_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/);
-        pp_st_f32((u32)(pp_ld_s32(0x8012E708u + (u32)(hd * 68) * 1u) + 40), pp_ld_f32(0x80123C1Cu));
-        scene_node_hide(pp_ld_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), 1, 15);
-    }
-}
-
-static void pp_car_trail_slot_init(s16 slot, s16 idx)
-{
-    PP_FRAME(_fp, 16);
-    {
-        u32 h;
-        s32 k;
-        s32 b8;
-        if (LD(g_game_mode) == 2 || LD(g_game_mode) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
-            {
-                pp_st_u32(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0);
-                return;
-            }
-        pp_st_u32(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0x800924F4u);
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 8 /*SndSlot.slot*/, slot);
-        pp_st_s32(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 12 /*SndSlot.idx*/, idx);
-        b8 = pp_ld_u8(h + 8 /*HudRec.b8*/);
-        pp_st_f32(_fp + 0 + 0 * 4u, 0.0f);
-        pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x8011B4B8u + (u32)(b8 * 12) * 1u));
-        k = pp_ld_s8(0x80111299u + (u32)(slot * 13 + b8) * 1u) * 4 + idx + 224;
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)scene_node_create_owned((s32)LD(texframes, k, tex_id), 15, pp_ld_s32(0x80139320u + (u32)slot * 64u + 0 /*SndCtl.first*/), 0, (s32)slot, -1, 1));
-        scene_node_pose_set(pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), _fp + 0, 0);
-        scene_node_hide(pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), 1, 15);
-        car_vis_flag_clear(slot, idx);
-    }
-}
-
+/* car_scene_slots_init @ 0x800B0C48 */
 void pp_car_scene_slots_init(s16 slot)
 {
-    {
-        u32 dst;
-        u32 car;
-        s16 i;
-        s32 t;
-        car_slot_nodes_init(slot);
-        car_part_slots_init(slot);
-        t = pp_ld_s32(0x801174B4u) & 8;
-        if (t == 0 || (t != 0 && pp_ld_s8(0x80156994u) != 0))
-            {
-                pp_car_trail_slot_init(slot, 0);
-                pp_car_trail_slot_init(slot, 1);
-                pp_car_anim_slot_init(slot, 0);
-                pp_car_anim_slot_init(slot, 1);
-            }
-        if (LD(g_game_mode) == 6)
-            {
-                (s32)pp_call_i(0x8038C910u, "i", "func_8038c910", 1, pp_ai((u32)slot));
-            }
-        dst = pp_ld_u32(0x8013FEF4u + (u32)slot * 24 * 1u);
-        if (LD(g_track_index) == 3 || LD(g_track_index) == 5)
-            {
-                pp_st_u16(dst + 320 * 1u + 0 * 2u, pp_ld_u16(0x8011B58Cu + 0 * 2u));
-                pp_st_u16(dst + 320 * 1u + 1 * 2u, pp_ld_u16(0x8011B58Cu + 1 * 2u));
-                pp_st_u16(dst + 320 * 1u + 2 * 2u, pp_ld_u16(0x8011B58Cu + 2 * 2u));
-                pp_st_u16(dst + 320 * 1u + 3 * 2u, pp_ld_u16(0x8011B58Cu + 3 * 2u));
-                pp_st_u16(dst + 320 * 1u + 4 * 2u, pp_ld_u16(0x8011B58Cu + 4 * 2u));
-                pp_st_u16(dst + 320 * 1u + 5 * 2u, pp_ld_u16(0x8011B58Cu + 5 * 2u));
-                pp_st_u16(dst + 320 * 1u + 6 * 2u, pp_ld_u16(0x8011B58Cu + 6 * 2u));
-                pp_st_u16(dst + 320 * 1u + 7 * 2u, pp_ld_u16(0x8011B58Cu + 7 * 2u));
-                pp_st_u16(dst + 336 * 1u + 0 * 2u, pp_ld_u16(0x8011B5ACu + 0 * 2u));
-                pp_st_u16(dst + 336 * 1u + 1 * 2u, pp_ld_u16(0x8011B5ACu + 1 * 2u));
-                pp_st_u16(dst + 336 * 1u + 2 * 2u, pp_ld_u16(0x8011B5ACu + 2 * 2u));
-                pp_st_u16(dst + 336 * 1u + 3 * 2u, pp_ld_u16(0x8011B5ACu + 3 * 2u));
-                pp_st_u16(dst + 336 * 1u + 4 * 2u, pp_ld_u16(0x8011B5ACu + 4 * 2u));
-                pp_st_u16(dst + 336 * 1u + 5 * 2u, pp_ld_u16(0x8011B5ACu + 5 * 2u));
-                pp_st_u16(dst + 336 * 1u + 6 * 2u, pp_ld_u16(0x8011B5ACu + 6 * 2u));
-                pp_st_u16(dst + 336 * 1u + 7 * 2u, pp_ld_u16(0x8011B5ACu + 7 * 2u));
-            }
-        car = 0x80152818u + (u32)slot * 952u;
-        pp_st_u32(car + 272 /*CarS.snd*/ + 0 * 24u + 20 /*SndSlot.cb*/, 0x8008BEA4u);
-        pp_st_s16(car + 272 /*CarS.snd*/ + 0 * 24u + 8 /*SndSlot.slot*/, slot);
-        i = 0;
-        do
-            {
-                pp_st_s16(car + 272 /*CarS.snd*/ + (u32)(6 + i) * 24u + 4 /*SndSlot.f4*/, i);
-                pp_st_u32(car + 272 /*CarS.snd*/ + (u32)(6 + i) * 24u + 20 /*SndSlot.cb*/, 0x8008D93Cu);
-                pp_st_s16(car + 272 /*CarS.snd*/ + (u32)(6 + i) * 24u + 8 /*SndSlot.slot*/, slot);
-                pp_st_s32(car + 272 /*CarS.snd*/ + (u32)(6 + i) * 24u + 12 /*SndSlot.idx*/, 0);
-                pp_st_f32(car + 272 /*CarS.snd*/ + (u32)(6 + i) * 24u + 16 /*SndSlot.t*/, pp_ld_f32(0x801543CCu));
-                pp_st_s16(car + 272 /*CarS.snd*/ + (u32)(6 + i) * 24u + 6 /*SndSlot.handle*/, (s16)pp_ld_s32(0x80139320u + (u32)slot * 64u + 28 /*SndCtl.vals*/ + (u32)i * 4u));
-                i++;
-            }
-        while (i < 4);
+    CarSlot *table = car_slot_table(slot);
+    CarModelBuf *dst;
+    s16 i;
+    s32 t;
+
+    car_slot_nodes_init(slot);
+    car_part_slots_init(slot);
+    t = gstate & 8;
+    if (t == 0 || (t != 0 && unk_80156994 != 0)) {
+        pp_car_trail_slot_init(slot, 0);
+        pp_car_trail_slot_init(slot, 1);
+        pp_car_anim_slot_init(slot, 0);
+        pp_car_anim_slot_init(slot, 1);
     }
+    if (game_mode == 6) {
+        (void)(s32)pp_call_i(0x8038C910u, "i", "func_8038c910", 1, pp_ai((u32)slot));
+    }
+    dst = NAT_AT(car_model_slots, 3 + slot).data;
+    if (track_index == 3 || track_index == 5) {
+        for (i = 0; i < 8; i++) {
+            dst->v[i] = unk_8011B58C[i];
+            dst->palette_hi[i] = unk_8011B5AC[i];
+        }
+    }
+    table[0].cb = 0x8008BEA4u;
+    table[0].index = slot;
+    i = 0;
+    do {
+        table[6 + i].state = i;
+        table[6 + i].cb = 0x8008D93Cu;
+        table[6 + i].index = slot;
+        table[6 + i].idx = 0;
+        table[6 + i].time = race_clock;
+        table[6 + i].handle = (s16)NAT_AT(car_part_slots, slot).details_1C_[i];
+        i++;
+    } while (i < 4);
 }
 
 PPRet pp_thunk_car_scene_slots_init(const PPArg *a)

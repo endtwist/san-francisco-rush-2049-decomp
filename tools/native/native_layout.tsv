@@ -1944,14 +1944,7 @@ root	unk_8011B578		0x8011B578	0	4	1	4	be	u32				1
 root	unk_8011B57C		0x8011B57C	0	2	8	2	be	u16				1000000
 root	unk_8011B58C		0x8011B58C	0	2	8	2	be	u16				1000000
 root	unk_8011B59C		0x8011B59C	0	2	8	2	be	u16				1000000
-root	unk_8011B5AC		0x8011B5AC	0	2	1	2	be	u16				1
-root	unk_8011B5AE		0x8011B5AE	0	2	1	2	be	u16				1
-root	unk_8011B5B0		0x8011B5B0	0	2	1	2	be	u16				1
-root	unk_8011B5B2		0x8011B5B2	0	2	1	2	be	u16				1
-root	unk_8011B5B4		0x8011B5B4	0	2	1	2	be	u16				1
-root	unk_8011B5B6		0x8011B5B6	0	2	1	2	be	u16				1
-root	unk_8011B5B8		0x8011B5B8	0	2	1	2	be	u16				1
-root	unk_8011B5BA		0x8011B5BA	0	2	1	2	be	u16				1
+root	unk_8011B5AC		0x8011B5AC	0	2	8	2	be	u16				1000000
 root	arr_8011B5BC		0x8011B5BC	0	4	3180	4	be	s32				3
 root	fog_region_tab		0x8011E76C	0	60	1	60	be	struct	FogRegionTab			
 root	view_fog_tab		0x8011E7A8	0	72	1	72	be	struct	ViewFogTab			
