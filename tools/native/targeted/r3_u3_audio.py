@@ -1402,6 +1402,62 @@ def synth_voices_update(D):
     return out
 
 
+# ---- seqCrossFade(request, result, unlocked): no session calls it
+def seqCrossFade(D):
+    out = []
+    R = 0x80300000
+    RES = SP + 0x100
+    FP = (SP - 32) & ~7
+    GETID, SEQVOL, SNDVOL, CONT, SNDCONT, MUTE, SNDMUTE, SPEED, SNDSPEED, PLAY, SNDPLAY = (0x80017644, 0x80019194, 0x80019370, 0x80018FEC, 0x8001906C,
+                                                                                         0x800190AC, 0x80019144, 0x80018F20, 0x80018FA4, 0x8001558C, 0x800156E8)
+    seen = set()
+
+    def seed(flags, unlocked, has_result, idx, nidx, play_ret, ident=0x00070005, nid=0x00090006, dur=300, ndur=200, chan=77, first=0x1111, second=0x2222,
+             value=1234, stream=0x80321000, group=5, program=6):
+        w = {R: ident, R + 4: dur << 16, R + 8: nid, R + 12: ndur << 16, R + 16: stream, R + 20: (group << 16) | program, R + 24: chan << 24,
+             R + 28: first, R + 32: second, R + 36: (value << 16) | (flags << 8)}
+        w[RES] = 0x12345678
+        kids = [kf(GETID, [('i', ident)], idx)]
+        if idx != M32:
+            if idx < 8 and (flags & 4):
+                pass
+            elif not (flags & 4):
+                vol = SEQVOL if unlocked else SNDVOL
+                mode = 2 if flags & 1 else (3 if flags & 64 else 1)
+                kids.append(kf(vol, [('i', 0), ('i', dur), ('i', ident), ('i', mode)], 0))
+                if has_result:
+                    if flags & 2:
+                        kids.append(kf(GETID, [('i', nid)], nidx))
+                        if nidx != M32:
+                            kids.append(kf(CONT if unlocked else SNDCONT, [('i', nid)], 0))
+                            kids.append(kf(vol, [('i', chan), ('i', ndur), ('i', nid), ('i', 0)], 0))
+                            if flags & 16:
+                                kids.append(kf(MUTE if unlocked else SNDMUTE, [('i', nid), ('i', first), ('i', second)], 0))
+                            if flags & 32:
+                                kids.append(kf(SPEED if unlocked else SNDSPEED, [('i', nid), ('i', value)], 0))
+                    else:
+                        if unlocked:
+                            kids.append(kf(PLAY, [('i', group), ('i', program), ('i', stream), ('i', FP), ('i', 1)], play_ret))
+                        else:
+                            kids.append(kf(SNDPLAY, [('i', group), ('i', program), ('i', stream), ('i', FP)], play_ret))
+                        if play_ret != M32 and (flags & 128):
+                            kids.append(kf(MUTE if unlocked else SNDMUTE, [('i', play_ret & M32), ('i', 0), ('i', 0)], 0))
+        key = (tuple(sorted(w.items())), str([(k['addr'], k['args'], k['ret']) for k in kids]), unlocked, has_result)
+        if key in seen:
+            return
+        seen.add(key)
+        out.append({'args': [R, RES if has_result else 0, unlocked], 'words': w, 'kids': kids})
+
+    for flags in (0, 1, 2, 3, 4, 5, 8, 16, 32, 64, 128, 6, 18, 34, 50, 66, 130, 24, 56, 72, 146, 240, 255, 129, 65):
+        for unlocked in (1, 0):
+            for has_result in (1, 0):
+                for idx in (0, 7, M32):
+                    for nidx in (3, M32):
+                        for play_ret in (5, M32):
+                            seed(flags, unlocked, has_result, idx, nidx, play_ret)
+    return out
+
+
 TABLE = {
     's3d_emitter_shutdown': (SHUTDOWN, 'v', s3d_emitter_shutdown),
     'sndRemoveEmitter': (REMOVE, 'i', sndRemoveEmitter),
@@ -1419,6 +1475,7 @@ TABLE = {
     's3d_starting_emitter_add': (STARTADD, 'i', s3d_starting_emitter_add),
     'macStart': (0x80024988, 'i', macStart),
     'synth_voices_update': (0x8001A658, 'v', synth_voices_update),
+    'seqCrossFade': (0x80019490, 'v', seqCrossFade),
     'snd_play': (0x80092360, 'i', snd_play),
     'snd_start_cmd': (0x800D5C90, 'i', snd_start_cmd),
     'car_sounds_start': (0x800D5E64, 'v', car_sounds_start),

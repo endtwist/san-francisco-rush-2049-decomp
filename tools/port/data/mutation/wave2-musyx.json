@@ -2802,25 +2802,25 @@
   "src_sha": "ae15861f2d6a515497d57afef48cde0c8b01031f58e5f7191efa6a623e4b2a39"
  },
  "seqCrossFade": {
-  "code_lines": 105,
-  "equivalent": 3,
-  "executed_lines": 103,
-  "killed": 4,
+  "cases": 2387,
+  "cases_left_out": 7,
+  "code_lines": 102,
+  "equivalent": 0,
+  "executed_lines": 102,
+  "killed": 5,
   "log": [
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 62: SURVIVED",
-   "' != ' -> ' == ' line 20: killed",
-   "' + ' -> ' - ' line 49: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 48: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 65: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 27: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 85: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 57: killed"
+   "' != ' -> ' == ' line 87: killed",
+   "' != ' -> ' == ' line 126: killed",
+   "' != ' -> ' == ' line 85: killed",
+   "' != ' -> ' == ' line 130: killed",
+   "' != ' -> ' == ' line 43: killed"
   ],
   "mutants": 5,
-  "sites_executed": 201,
-  "sites_total": 201,
+  "sites_executed": 5,
+  "sites_total": 5,
   "src": "game/audio/musyx/seqCrossFade.c",
-  "src_sha": "b532904d55665f56df8cf94ec63c903ec09724e73a3555fd0812b1d37631251d"
+  "src_sha": "e12429b534062e2ca45c771cd3306c0f15e7204c01c7c11161463b8940170b90",
+  "via": "native-diffcheck"
  },
  "seqGetPrivateId": {
   "code_lines": 13,
