@@ -2767,15 +2767,14 @@ root	unk_80149D94		0x80149D94	0	4	1	4	be	u32				1
 root	menurow		0x80149D98	0	4	1	4	be	u32				10
 root	arr_80149DA8		0x80149DA8	0	10	4	10	be	struct	arr_80149DA8_t			
 root	arr_80149DD4		0x80149DD4	0	1	4	1	be	u8				5
-root	text_cmd_buf		0x80149DD8	0	1	752	1	be	struct	text_cmd_buf_t			
-root	arr_8014A0C8		0x8014A0C8	0	4	2	76	be	u32				1
-root	arr_8014A0CC		0x8014A0CC	0	1	1	76	be	u8				3
+root	text_cmd_buf		0x80149DD8	0	1	800	1	be	struct	text_cmd_buf_t			
 root	arr_8014A0F8		0x8014A0F8	0	2	4	2	be	s16				22
 root	results_scroll		0x8014A100	0	2	4	2	be	struct	results_scroll_t			
 root	num_humans		0x8014A108	0	2	1	2	be	s16				332
 root	ncols		0x8014A10A	0	2	1	2	be	s16				7
 root	shown		0x8014A10C	0	1	4	1	be	u8				4
 root	game_mode		0x8014A110	0	4	1	4	be	s32				305
+root	unk_8014A114		0x8014A114	0	4	1	4	be	u32				1
 root	players		0x8014A118	0	76	4	76	be	struct	PlayerRec			
 root	ui		0x8014A248	0	4	1	4	be	struct	ui_t			
 root	cars		0x8014A250	0	2056	6	2056	be	struct	Car			
@@ -3011,10 +3010,6 @@ root	track_blob		0x80153F20	0	4	1	4	be	u32				4
 root	ai_sched_col		0x80153F24	0	2	1	2	be	s16				6
 root	ai_steer		0x80153F28	0	4	6	4	be	f32				3
 root	ai_brake		0x80153F48	0	4	6	4	be	f32				17
-root	unk_80153F60		0x80153F60	0	1	1	1	be	struct	unk_80153F60_t			
-root	unk_80153F61		0x80153F61	0	1	1	1	be	u8				1
-root	unk_80153F62		0x80153F62	0	1	1	1	be	u8				1
-root	unk_80153F63		0x80153F63	0	1	1	1	be	u8				1
 root	ai_gas		0x80153F68	0	4	6	4	be	f32				19
 root	ai_prev		0x80153F88	0	12	6	12	be	struct	ai_prev_t			
 root	local_player_count		0x80153FD2	0	2	1	2	be	s16				9
@@ -15179,16 +15174,17 @@ member	rear_view_blend_t	blend	0x0	0	4	1	4	be	f32			N2.tsv	21
 member	track_801527A4_t	vertex_count	0x0	0	2	1	2	be	u16			N2.tsv	3
 member	track_801527A4_t	sched_row	0x1764	2	2	1	2	be	s16			rec H5	13
 member	track_801527A4_t	ai_cursor	0x179C	4	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	amount	0x17DC	8	4	1	4	be	f32			rec H5	13
-member	track_801527A4_t	x	0x182C	12	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	y	0x19DC	14	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	bank	0x19E0	16	1	1	1	be	s8			rec H5	13
-member	track_801527A4_t	mode	0x19F0	17	1	1	1	be	s8			rec H5	13
-member	track_801527A4_t	variant	0x19F8	18	1	1	1	be	s8			rec H5	13
-member	track_801527A4_t	unk_0_s16	0x1A04	20	2	1	2	be	s16		unk_0_u16:u16	rec H4	3
-member	track_801527A4_t	wrong_way_time	0x1C14	24	4	4	4	be	f32			heap_types.spec	20
-member	track_801527A4_t	nslots	0x1C26	40	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	unk_0_2A44	0x2A44	44	4	1	4	be	s32			rec H5	3
+member	track_801527A4_t	shadow_color	0x17BC	8	4	1	4	be	u32			heap_types.spec	20
+member	track_801527A4_t	amount	0x17DC	12	4	1	4	be	f32			rec H5	13
+member	track_801527A4_t	x	0x182C	16	2	1	2	be	s16			rec H5	13
+member	track_801527A4_t	y	0x19DC	18	2	1	2	be	s16			rec H5	13
+member	track_801527A4_t	bank	0x19E0	20	1	1	1	be	s8			rec H5	13
+member	track_801527A4_t	mode	0x19F0	21	1	1	1	be	s8			rec H5	13
+member	track_801527A4_t	variant	0x19F8	22	1	1	1	be	s8			rec H5	13
+member	track_801527A4_t	unk_0_s16	0x1A04	24	2	1	2	be	s16		unk_0_u16:u16	rec H4	3
+member	track_801527A4_t	wrong_way_time	0x1C14	28	4	4	4	be	f32			heap_types.spec	20
+member	track_801527A4_t	nslots	0x1C26	44	2	1	2	be	s16			rec H5	13
+member	track_801527A4_t	unk_0_2A44	0x2A44	48	4	1	4	be	s32			rec H5	3
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3		1
@@ -25633,7 +25629,6 @@ member	unk_80153BC0_t	unk_2B0	0x2B0	128	4	3	4	be	s32			access trace	1100484
 member	unk_80153BC0_t	unk_2BC	0x2BC	140	4	1	4	be	u32			access trace	66058
 member	unk_80153F10_t	unk_0	0x0	0	1	1	1	be	s8			access trace	87662
 member	unk_80153F10_t	unk_4	0x4	2	2	1	2	be	u16		unk_4_s16:s16	access trace	483856
-member	unk_80153F60_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1260
 member	unk_80154188_t	unk_0	0x0	0	4	1	4	be	u32		unk_0_f32:f32	access trace	578
 member	unk_80154188_t	unk_8	0x8	4	4	1	4	be	f32			access trace	92026
 member	unk_80154188_t	unk_24	0x24	8	4	12	4	be	f32			access trace	1899990

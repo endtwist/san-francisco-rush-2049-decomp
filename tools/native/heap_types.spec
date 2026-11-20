@@ -2285,3 +2285,9 @@ root results_layout 0x80113EE4 ResultsLayout 16 fixed
 extend arr_80149DA8
   on 0 s8[10]
 array unk_8015418C 0x8015418C s8 4 fixed
+# ---- round 4, U4-frontend-save-text: the text command queue (text_draw_string appends, text_cmd_queue_replay replays)
+# the style the queue last recorded: its colour word is at 0x80153F60 (+0x17BC of the track block); amount, x, y, bank (font), mode (line gap) and variant
+# (character gap) are the generated members of the same block. The queue itself is 800 bytes at 0x80149DD8 (the generator counted the 752 the sessions touched).
+extend track_801527A4
+  shadow_color 6076 u32
+count text_cmd_buf 800

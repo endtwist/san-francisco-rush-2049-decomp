@@ -696,25 +696,31 @@
   "src_sha": "5c7e451d500643413b5ee59d4f272d2950fd93fbe4550eb7588822a808992c00"
  },
  "text_draw_string": {
-  "code_lines": 180,
+  "cases": 7020,
+  "code_lines": 102,
   "equivalent": 0,
-  "executed_lines": 156,
-  "killed": 6,
+  "executed_lines": 102,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 126: killed",
-   "' != ' -> ' == ' line 97: SURVIVED",
-   "' + ' -> ' - ' line 107: killed",
-   "' + ' -> ' - ' line 140: killed",
-   "' + ' -> ' - ' line 118: killed",
-   "' + ' -> ' - ' line 150: killed",
-   "' != ' -> ' == ' line 62: SURVIVED",
-   "' + ' -> ' - ' line 189: killed"
+   "' != ' -> ' == ' line 76: killed",
+   "' + ' -> ' - ' line 136: killed",
+   "' == ' -> ' != ' line 63: killed",
+   "' != ' -> ' == ' line 80: killed",
+   "' != ' -> ' == ' line 77: killed",
+   "' + ' -> ' - ' line 113: killed",
+   "' + ' -> ' - ' line 143: killed",
+   "' + ' -> ' - ' line 141: killed",
+   "' != ' -> ' == ' line 102: killed",
+   "' < ' -> ' <= ' line 55: SURVIVED",
+   "' + ' -> ' - ' line 127: killed",
+   "' != ' -> ' == ' line 109: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 109,
-  "sites_total": 132,
+  "mutants": 12,
+  "sites_executed": 43,
+  "sites_total": 43,
   "src": "game/frontend/text_draw_string.c",
-  "src_sha": "a52f85b6f3b587363e68b940f224ddc280fe216680a5c6fbd96b24be7715cf86"
+  "src_sha": "935e9a174450de99c6bfadf6febdc81a700165f75a3cc5aab3eb314e9f4d8e9d",
+  "via": "native-diffcheck"
  },
  "text_font_set": {
   "code_lines": 24,
