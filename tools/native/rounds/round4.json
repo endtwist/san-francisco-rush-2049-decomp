@@ -1,0 +1,432 @@
+{
+ "head": "c5d993a070ee5746d6a9a683cdc2fd3adb807644",
+ "base": "native/loop (c5d993a0)",
+ "remaining": 94,
+ "convertible": 13,
+ "blocked": 81,
+ "batches": [
+  {
+   "id": "B1",
+   "files": [
+    "game/audio/car_engine_sound_update.c"
+   ],
+   "functions": [
+    "car_engine_sound_update"
+   ],
+   "waves": [
+    0
+   ],
+   "lines": 161
+  },
+  {
+   "id": "B2",
+   "files": [
+    "game/audio/car_sounds_stop.c",
+    "game/objects/object_box_car_collide.c"
+   ],
+   "functions": [
+    "car_sounds_stop",
+    "object_box_car_collide"
+   ],
+   "waves": [
+    0
+   ],
+   "lines": 187
+  },
+  {
+   "id": "B3",
+   "files": [
+    "game/render/visual_objects_update.c",
+    "game/frontend/results_flow_update.c"
+   ],
+   "functions": [
+    "visual_objects_update",
+    "results_flow_update"
+   ],
+   "waves": [
+    0,
+    1
+   ],
+   "lines": 172
+  },
+  {
+   "id": "B4",
+   "files": [
+    "game/inflate/deflate_mem.c",
+    "game/race/race_record_begin.c"
+   ],
+   "functions": [
+    "deflate_mem",
+    "race_record_begin"
+   ],
+   "waves": [
+    0
+   ],
+   "lines": 177
+  },
+  {
+   "id": "B5",
+   "files": [
+    "game/physics/gate_path_lengths_compute.c"
+   ],
+   "functions": [
+    "gate_path_lengths_compute"
+   ],
+   "waves": [
+    0
+   ],
+   "lines": 180
+  },
+  {
+   "id": "B6",
+   "files": [
+    "game/race/circuit_code_apply.c",
+    "game/save/ghost_record_match.c"
+   ],
+   "functions": [
+    "circuit_code_apply",
+    "ghost_record_match"
+   ],
+   "waves": [
+    0
+   ],
+   "lines": 197
+  },
+  {
+   "id": "B7",
+   "files": [
+    "game/race/race_stats_commit.c"
+   ],
+   "functions": [
+    "race_stats_commit"
+   ],
+   "waves": [
+    0
+   ],
+   "lines": 164
+  },
+  {
+   "id": "B8",
+   "files": [
+    "game/save/profile_load_or_init.c"
+   ],
+   "functions": [
+    "profile_load_or_init"
+   ],
+   "waves": [
+    0
+   ],
+   "lines": 144
+  },
+  {
+   "id": "B9",
+   "files": [
+    "game/modes/playgame_state_change.c"
+   ],
+   "functions": [
+    "playgame_state_change"
+   ],
+   "waves": [
+    2
+   ],
+   "lines": 610
+  }
+ ],
+ "unblock": [
+  {
+   "id": "U1-platform-handports",
+   "title": "Platform bodies, text/viewport/pak-ghost hand ports, pak_poll chain",
+   "files": [
+    "game/audio/video_options_title_box_set.c",
+    "game/battle/battle_round_text_draw.c",
+    "game/frontend/audio_options_slide_draw.c",
+    "game/frontend/audio_options_title_box_set.c",
+    "game/frontend/options_screen_draw.c",
+    "game/frontend/options_title_box_place.c",
+    "game/frontend/results_standings_stunt_draw.c",
+    "game/hud/AnimateFlag.c",
+    "game/hud/hud_coin_icons_draw.c",
+    "game/hud/hud_lap_counter_anim.c",
+    "game/objects/video_options_names_layout.c",
+    "game/save/ghost_save_update.c",
+    "game/save/pak_poll.c",
+    "game/boot/game_late_init.c",
+    "game/hud/hud_finish_panel_anim.c",
+    "game/render/render_view.c",
+    "game/frontend/ui_frame_draw.c",
+    "game/native/nat_platform.h",
+    "game/native/nat_platform.c",
+    "game/native/nat_host.h",
+    "game/native/nat_host.c",
+    "game/core/os_shim.c",
+    "game/core/core.h",
+    "game/native/nat_dispatch.h",
+    "game/battle/prod",
+    "game/runtime/hand_discovered.c",
+    "tools/native/callee_interfaces.py",
+    "tools/native/platform_ref.c",
+    "game/render/rdl_hud.c",
+    "game/render/render_adapters.c",
+    "game/boot/boot_adapters.c",
+    "game/boot/boot_vi.c",
+    "game/track/track_render.c",
+    "game/track/track_render.h",
+    "game/frontend/fe10_ptu.c",
+    "game/frontend/fe10_ptpak.c",
+    "game/frontend/fe_t3_gen.c",
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_ext.c",
+    "game/boot/boot_frontend.c",
+    "game/boot/boot_menu.c",
+    "game/debugmenu/debugmenu.c"
+   ],
+   "unit_files": 17,
+   "functions": [
+    "video_options_title_box_set",
+    "battle_round_text_draw",
+    "audio_options_slide_draw",
+    "audio_options_title_box_set",
+    "options_screen_draw",
+    "options_title_box_place",
+    "results_standings_stunt_draw",
+    "AnimateFlag",
+    "hud_coin_icons_draw",
+    "hud_lap_counter_anim",
+    "video_options_names_layout",
+    "ghost_save_update",
+    "pak_poll",
+    "game_late_init",
+    "hud_finish_panel_anim",
+    "render_view",
+    "ui_frame_draw",
+    "rdl_sprintf_wrapper (0x800B4360)",
+    "rdl_text_printf (0x800BE9E8)",
+    "viewport_setup (0x80001B44)",
+    "trk_scenery_cull (0x8009EBC0)",
+    "pak_ghost_entry_add (0x800C7EC8)",
+    "pak_ghost_save (0x800CC040)",
+    "pak_note_check_repair (0x800C7818)"
+   ],
+   "goal": "Remove the ROM-only convert callees 0x800B4360 and 0x800BE9E8 (the variadic text routines rdl_sprintf_wrapper / rdl_text_printf in game/render/rdl_hud.c, 14 call sites in 12 unit files: give them a native signature that takes a format and typed arguments instead of reading the caller's argument slots, and change every call site), viewport_setup 0x80001B44 (host function without a registry entry: add the entry or a native body), trk_scenery_cull 0x8009EBC0, pak_ghost_entry_add 0x800C7EC8, pak_ghost_save 0x800CC040, pak_note_check_repair 0x800C7818 (hand port that profile_load still calls through the registry), plus pak_poll's computed call (state its static target set in dispatch_targets/callgraph so the schedule can judge it). Each gets a native-pointer signature in callee_interfaces.tsv (disposition native) and its own conversion and verification. Platform: nat_platform.c bodies for osCreateThread, osStartThread, osStopThread, osMotorInit, __osMotorAccess, osContInit, osPfsInitPak, osPfsFileState, osPfsFreeBlocks, osPfsDeleteFile, osPfsReadWriteFile exist and are measured by platform_test; extend platform_test and platform_ref.c for any path without a check, state in plans/native-conversion.md that osPiStartDma is gone and osViClock is nat_vi_clock, and re-state pp_interp / pp_Hidden as no ROM code in the end state. Done: no callee_interfaces.tsv row has disposition convert; schedule.md shows 0 'ROM-only function (disposition convert)' reasons for 0x800B4360, 0x800BE9E8, 0x80001B44, 0x8009EBC0, 0x800C7EC8, 0x800CC040. Method for every owned unit: native C (typed pointers, real locals, structured control flow, no emulated memory for game state), callees first in wave order; diffcheck over all recorded calls with --perturb 24 and mutation V3 at 80% (a seed generator in tools/native/targeted/ with an assertion per branch and index for units no session calls, compared against the unconverted port on a reference tree); names and facts from rushtherock only. Table rows (pointer_types_extra.tsv, heap_types.spec, opaque_hand.tsv, callee_interfaces.tsv) are appended; the integrator regenerates generated files. Done: schedule.py shows 0 reasons for every owned unit; each owned function PASS or targeted-tested. Shared with the integrator (append rows only): tools/native/gen_native.py, game/native/types.h, game/native/native_layout.c, tools/native/native_layout.tsv, tools/native/native_model.md, tools/native/heap_types.spec, game/native/ptr_placeholders.h, tools/native/pointer_types_extra.tsv, tools/native/pointer_untyped.tsv, tools/native/pointer_decided.tsv, tools/native/shape_check.tsv, game/native/shape_check.c, tools/native/opaque_hand.tsv, tools/native/callee_interfaces.tsv, tools/native/schedule.tsv, tools/native/schedule.md, tools/native/converted.tsv."
+  },
+  {
+   "id": "U2-types-model",
+   "title": "Types and model: SampleSource units, 25 pointer words, shapes, core units",
+   "files": [
+    "game/audio/musyx/hw_voice_build_sfd.c",
+    "game/modes/circuit_session_rebuild.c",
+    "game/input/prompt_box_update.c",
+    "game/audio/car_models_quads_create.c",
+    "game/native/loaders/nl_samplebank.c",
+    "game/native/loaders/nl_samplebank.h",
+    "tools/native/shape_check.py",
+    "tools/native/design_decisions.tsv"
+   ],
+   "unit_files": 4,
+   "functions": [
+    "hw_voice_build_sfd",
+    "circuit_session_rebuild",
+    "prompt_box_update",
+    "car_models_quads_create"
+   ],
+   "goal": "Model gaps and the 4 core units. (1) SampleSource: hw_voice_build_sfd (command and block structs shared with the merged AudioBlock; hw word 0x80038034; f64_trunc_u32 as a native conversion), car_models_quads_create (CarData members for the three 24-byte quad records at +512, the colour word 0x8011AD8C, prim_alloc with native pointers), circuit_session_rebuild (racer array at 0x80154450, 5-byte schedule rows 0x801543D8, counts 0x80154FD0, skill tables 0x801117C4 / 0x80111794 / 0x801117A4), prompt_box_update (frame of 1,768 bytes, 13 callees, language string tables as loader data; its callee prompt_box_text_draw is U4's, use its prototype). (2) Pointer words: enumerate with a script every global word that the trace types as a pointer but types.h still has as u32 (the 25 trace-typed words, plus text.bank, text.glyphs, arr_80150E68[5] and models.obj, the one '*' row of pointer_untyped.tsv) and decide each pointee from callers, allocation sites and writers; add ptrfield / ptrglobal lines to heap_types.spec; retype the converted users that change (the eight users of text.bank / text.glyphs go through nat_font.h). Done: pointer_untyped.tsv has no '*' row and no converted function treats a pointer word typed u32. (3) shape_check.tsv has 29 rows, 11 EXACT, 6 MISSING, 10 NOSTORE, 2 INTERIOR: make every row EXACT or remove the shape by typing its variable (storage structs for the NOSTORE rows rec13, LangStrings, HandleTable, List, skid-mark records, loader arrays; members for MISSING Car +908 / +12 / +1214 / +4 / +24, ghost_t +0 / +41744, seq, snd_priority_tree; interior types for ghost_t +220 / +224 and Car +1868 / +4) with _Static_assert on offsetof against native_layout.tsv; the other tasks consume these through spec lines. Nested struct-array support in gen_native.py for internal_state / ct_data_s if not present. (4) lang_init, lang_update, lang_text_parse, lang_res_swap are PASS in converted.tsv on this tree: keep them PASS after the model changes and raise lang_res_swap to the mutation bar. (5) Run tools/refactor/gram.py --native-head and core_tests.sh after the model changes and report the measured result. Method for every owned unit: native C (typed pointers, real locals, structured control flow, no emulated memory for game state), callees first in wave order; diffcheck over all recorded calls with --perturb 24 and mutation V3 at 80% (a seed generator in tools/native/targeted/ with an assertion per branch and index for units no session calls, compared against the unconverted port on a reference tree); names and facts from rushtherock only. Table rows (pointer_types_extra.tsv, heap_types.spec, opaque_hand.tsv, callee_interfaces.tsv) are appended; the integrator regenerates generated files. Done: schedule.py shows 0 reasons for every owned unit; each owned function PASS or targeted-tested. Shared with the integrator (append rows only): tools/native/gen_native.py, game/native/types.h, game/native/native_layout.c, tools/native/native_layout.tsv, tools/native/native_model.md, tools/native/heap_types.spec, game/native/ptr_placeholders.h, tools/native/pointer_types_extra.tsv, tools/native/pointer_untyped.tsv, tools/native/pointer_decided.tsv, tools/native/shape_check.tsv, game/native/shape_check.c, tools/native/opaque_hand.tsv, tools/native/callee_interfaces.tsv, tools/native/schedule.tsv, tools/native/schedule.md, tools/native/converted.tsv."
+  },
+  {
+   "id": "U3-handports-cars-crash",
+   "title": "ROM-only hand ports: crash_effect_spawn, road, ai_drive, rf_car_surface_layers, race_branch_remap, plus cars units",
+   "files": [
+    "game/cars/respawn_node_select.c",
+    "game/objects/car_explosion_spawn.c",
+    "game/physics/syminit.c",
+    "game/cars/check_if_finished_resurrecting.c",
+    "game/cars/update_model.c",
+    "game/objects/car_effects_update.c",
+    "game/crash/crash_effect.c",
+    "game/crash/crash10_adapters.c",
+    "game/crash/crash.h",
+    "game/physics/physai_adapters.c",
+    "game/physics/physai.h",
+    "game/physics/pa_phase_a.c",
+    "game/physics/ai_driver.c",
+    "game/ai/ai_drive.c",
+    "game/ai/ai.h",
+    "game/race/rf_sound.c",
+    "game/race/raceframe.h",
+    "game/race/raceframe_adapters.c",
+    "game/race/branch.c",
+    "game/race/race_adapters.c",
+    "game/race/race.c",
+    "game/race/race.h",
+    "game/runtime/pp_fallback_rom.c",
+    "game/render/car_visuals_update.c"
+   ],
+   "unit_files": 6,
+   "functions": [
+    "respawn_node_select",
+    "car_explosion_spawn",
+    "syminit",
+    "check_if_finished_resurrecting",
+    "update_model",
+    "car_effects_update",
+    "crash_effect_spawn (0x8008EA10)",
+    "road (0x800CF06C)",
+    "ai_drive (0x800E4B58)",
+    "rf_car_surface_layers (0x800DFBA0)",
+    "race_branch_remap (0x800D3430)"
+   ],
+   "goal": "Convert the five ROM-only hand ports that cars, physics and race units escape to, with native-pointer signatures recorded in callee_interfaces.tsv: crash_effect_spawn (5,544 bytes), road (pa_phase_a / physai_adapters), ai_drive (game/ai/ai_drive.c, ai_driver.c), rf_car_surface_layers (rf_sound.c), race_branch_remap with race_branch_map (type the 16-byte road branch records now opaque as RoadBranchTable.b[30656] as a struct array through heap_types.spec). Where a function has no schedule row, add it to the schedule inputs (callgraph.py, address_audit_merge.py). Then convert the owned units (functions list), typing their own pointers from code flow. Done: callee_interfaces.tsv has no convert row for these five addresses; Method for every owned unit: native C (typed pointers, real locals, structured control flow, no emulated memory for game state), callees first in wave order; diffcheck over all recorded calls with --perturb 24 and mutation V3 at 80% (a seed generator in tools/native/targeted/ with an assertion per branch and index for units no session calls, compared against the unconverted port on a reference tree); names and facts from rushtherock only. Table rows (pointer_types_extra.tsv, heap_types.spec, opaque_hand.tsv, callee_interfaces.tsv) are appended; the integrator regenerates generated files. Done: schedule.py shows 0 reasons for every owned unit; each owned function PASS or targeted-tested. Shared with the integrator (append rows only): tools/native/gen_native.py, game/native/types.h, game/native/native_layout.c, tools/native/native_layout.tsv, tools/native/native_model.md, tools/native/heap_types.spec, game/native/ptr_placeholders.h, tools/native/pointer_types_extra.tsv, tools/native/pointer_untyped.tsv, tools/native/pointer_decided.tsv, tools/native/shape_check.tsv, game/native/shape_check.c, tools/native/opaque_hand.tsv, tools/native/callee_interfaces.tsv, tools/native/schedule.tsv, tools/native/schedule.md, tools/native/converted.tsv."
+  },
+  {
+   "id": "U4-frontend-save-text",
+   "title": "Frontend and save: text chain, results/pause, ghost chain, highscore entry",
+   "files": [
+    "game/frontend/GetHighScoreName.c",
+    "game/frontend/attract_text_draw.c",
+    "game/frontend/game_results_exit.c",
+    "game/frontend/ghost_slot_bind_back_select.c",
+    "game/frontend/pause_menu_draw.c",
+    "game/frontend/pause_panel_setup.c",
+    "game/frontend/postrace_screen_draw.c",
+    "game/frontend/profile_slots_init.c",
+    "game/frontend/prompt_box_text_draw.c",
+    "game/frontend/prompt_box_title_two_options_draw.c",
+    "game/frontend/results_player_panel_anim.c",
+    "game/frontend/results_screen_mode_set.c",
+    "game/frontend/text_glyphs_emit.c",
+    "game/save/blast_effect_spawn.c",
+    "game/save/ghost_load_inflate.c",
+    "game/save/ghost_slot_bind.c",
+    "game/save/pak_ghost_compress.c",
+    "game/frontend/audio_options_draw.c",
+    "game/frontend/text_draw_string.c",
+    "game/save/pak_note_scan.c",
+    "game/track/text_cmd_queue_replay.c",
+    "game/camera/text_draw_wrapped.c",
+    "game/frontend/title_text_draw.c",
+    "game/frontend/fe10_ptend.c",
+    "game/frontend/fe10_ptres.c",
+    "game/frontend/fe10_menudraw.c"
+   ],
+   "unit_files": 23,
+   "functions": [
+    "GetHighScoreName",
+    "attract_text_draw",
+    "game_results_exit",
+    "ghost_slot_bind_back_select",
+    "pause_menu_draw",
+    "pause_panel_setup",
+    "postrace_screen_draw",
+    "profile_slots_init",
+    "prompt_box_text_draw",
+    "prompt_box_title_two_options_draw",
+    "results_player_panel_anim",
+    "results_screen_mode_set",
+    "text_glyphs_emit",
+    "blast_effect_spawn",
+    "ghost_load_inflate",
+    "ghost_slot_bind",
+    "pak_ghost_compress",
+    "audio_options_draw",
+    "text_draw_string",
+    "pak_note_scan",
+    "text_cmd_queue_replay",
+    "text_draw_wrapped",
+    "title_text_draw",
+    "highscore_name_entry_draw (0x80104704)"
+   ],
+   "goal": "Frontend and save: the text chain text_glyphs_emit -> text_draw_string -> text_draw_wrapped -> title_text_draw / prompt_box_*_draw / game_results_exit chain, options / audio options / pause / results screens, the ghost chain (ghost_slot_bind -> ghost_load_inflate -> pak_ghost_compress, ghost_slot_bind_back_select), pak_note_scan, blast_effect_spawn, plus the ROM-only callee highscore_name_entry_draw 0x80104704 (game/frontend/fe10_ptend.c) with a native signature. Static pointer typing from code flow and allocation sites: char indexing in text_glyphs_emit.c:59 and prompt_box_text_draw.c:37, the Blit pointer of attract_text_draw, ghost slot variables, h of ghost_load_inflate / ghost_slot_bind / pak_ghost_compress (arg0, +4 rows in pointer_untyped.tsv) from the Controller Pak payload model (players[i].handle, code-bit cursor 0x80116FE4). Rewrite the opaque_hand.tsv rows of these files (GetHighScoreName, audio_options_draw, game_results_exit, pause_menu_draw, pause_panel_setup, profile_slots_init, prompt_box_text_draw, results_player_panel_anim, blast_effect_spawn, text_glyphs_emit 15 rows) as indexed fields or typed pointers keeping the audit row's native_replacement; state the end-state home of the string-pointer table at 0x801149B4 (loaded resource). Cross-task callees (U1 text routines, U2 prompt_box_update) are used by prototype. Method for every owned unit: native C (typed pointers, real locals, structured control flow, no emulated memory for game state), callees first in wave order; diffcheck over all recorded calls with --perturb 24 and mutation V3 at 80% (a seed generator in tools/native/targeted/ with an assertion per branch and index for units no session calls, compared against the unconverted port on a reference tree); names and facts from rushtherock only. Table rows (pointer_types_extra.tsv, heap_types.spec, opaque_hand.tsv, callee_interfaces.tsv) are appended; the integrator regenerates generated files. Done: schedule.py shows 0 reasons for every owned unit; each owned function PASS or targeted-tested. Shared with the integrator (append rows only): tools/native/gen_native.py, game/native/types.h, game/native/native_layout.c, tools/native/native_layout.tsv, tools/native/native_model.md, tools/native/heap_types.spec, game/native/ptr_placeholders.h, tools/native/pointer_types_extra.tsv, tools/native/pointer_untyped.tsv, tools/native/pointer_decided.tsv, tools/native/shape_check.tsv, game/native/shape_check.c, tools/native/opaque_hand.tsv, tools/native/callee_interfaces.tsv, tools/native/schedule.tsv, tools/native/schedule.md, tools/native/converted.tsv."
+  },
+  {
+   "id": "U5-pointers-render-physics-track",
+   "title": "Render, camera, physics, track, audio scene: typing, opaque rewrites, conversion",
+   "files": [
+    "game/camera/anim_object_start.c",
+    "game/camera/camera_scene_dir_get.c",
+    "game/camera/camera_scene_trigger_update.c",
+    "game/camera/tex_anim_init.c",
+    "game/camera/trk_surface_probe.c",
+    "game/camera/voices_update.c",
+    "game/physics/car_wheel_fx_spawn.c",
+    "game/physics/race_hud_and_hint_update.c",
+    "game/physics/skid_segment_update.c",
+    "game/physics/surface_push_apply.c",
+    "game/physics/venue_object_node_activate.c",
+    "game/render/car_anim_slot_init.c",
+    "game/render/render_display_list.c",
+    "game/track/trk_road_tube.c",
+    "game/track/world_raycast.c",
+    "game/audio/car_scene_slots_init.c",
+    "game/physics/car_skids_update.c",
+    "game/physics/venue_object_spawn_node.c",
+    "game/track/scene_node_model_draw.c",
+    "game/audio/venue_placements_spawn.c",
+    "game/physics/model_node_tree_create.c",
+    "game/render/scene_walk.c",
+    "game/track/track_collision.c",
+    "game/render/render_adapters.mk"
+   ],
+   "unit_files": 22,
+   "functions": [
+    "anim_object_start",
+    "camera_scene_dir_get",
+    "camera_scene_trigger_update",
+    "tex_anim_init",
+    "trk_surface_probe",
+    "voices_update",
+    "car_wheel_fx_spawn",
+    "race_hud_and_hint_update",
+    "skid_segment_update",
+    "surface_push_apply",
+    "venue_object_node_activate",
+    "car_anim_slot_init",
+    "render_display_list",
+    "trk_road_tube",
+    "world_raycast",
+    "car_scene_slots_init",
+    "car_skids_update",
+    "venue_object_spawn_node",
+    "scene_node_model_draw",
+    "venue_placements_spawn",
+    "model_node_tree_create",
+    "scene_walk"
+   ],
+   "goal": "Static pointer typing, opaque rewrites and conversion of the render / camera / physics / track / audio-scene units in the functions list (render_display_list, scene_node_model_draw, scene_walk, model_node_tree_create, venue_object_spawn_node / node_activate, venue_placements_spawn, trk_road_tube, trk_surface_probe, world_raycast, car_wheel_fx_spawn, skid_segment_update, car_skids_update, surface_push_apply, anim_object_start, camera_scene_dir_get, camera_scene_trigger_update, tex_anim_init, voices_update, car_anim_slot_init, car_scene_slots_init, race_hud_and_hint_update). Type from code flow, callers and allocation sites (no session needed): rect / vp / cam / out / node / o / s / r0 variables, track+* interiors, camera and cars heap records, ghost+* node records (anim_object_start, venue_object_node_activate) through heap_types.spec. Rewrite the opaque_hand.tsv rows (tex_anim_init.c:40, voices_update.c:120, car_anim_slot_init.c:39, race_hud_and_hint_update.c:37 / 3 rows, venue_object_spawn_node.c:359). Method for every owned unit: native C (typed pointers, real locals, structured control flow, no emulated memory for game state), callees first in wave order; diffcheck over all recorded calls with --perturb 24 and mutation V3 at 80% (a seed generator in tools/native/targeted/ with an assertion per branch and index for units no session calls, compared against the unconverted port on a reference tree); names and facts from rushtherock only. Table rows (pointer_types_extra.tsv, heap_types.spec, opaque_hand.tsv, callee_interfaces.tsv) are appended; the integrator regenerates generated files. Done: schedule.py shows 0 reasons for every owned unit; each owned function PASS or targeted-tested. Shared with the integrator (append rows only): tools/native/gen_native.py, game/native/types.h, game/native/native_layout.c, tools/native/native_layout.tsv, tools/native/native_model.md, tools/native/heap_types.spec, game/native/ptr_placeholders.h, tools/native/pointer_types_extra.tsv, tools/native/pointer_untyped.tsv, tools/native/pointer_decided.tsv, tools/native/shape_check.tsv, game/native/shape_check.c, tools/native/opaque_hand.tsv, tools/native/callee_interfaces.tsv, tools/native/schedule.tsv, tools/native/schedule.md, tools/native/converted.tsv."
+  },
+  {
+   "id": "U6-objects-race-battle",
+   "title": "Objects, race, hud, boot, modes and the five battle overlay functions",
+   "files": [
+    "game/cars/car_slots_shuffle_load.c",
+    "game/hud/AnimateTrackMap.c",
+    "game/objects/car_exhaust_flames_update.c",
+    "game/objects/debris_object_update.c",
+    "game/physics/setFBCollisionForce.c",
+    "game/race/race_car_reset_check.c",
+    "game/objects/explosion_flipbook_update.c",
+    "game/race/RaceStateMachine_Update.c",
+    "game/render/race_prepare_step.c",
+    "game/battle/battle_adapters.c",
+    "game/battle/src"
+   ],
+   "unit_files": 9,
+   "functions": [
+    "car_slots_shuffle_load",
+    "AnimateTrackMap",
+    "car_exhaust_flames_update",
+    "debris_object_update",
+    "setFBCollisionForce",
+    "race_car_reset_check",
+    "explosion_flipbook_update",
+    "RaceStateMachine_Update",
+    "race_prepare_step",
+    "0x8038A408",
+    "0x8038C910",
+    "0x8038CA24",
+    "0x8038D3A4",
+    "0x8039156C (battle overlay functions)"
+   ],
+   "goal": "Convert the five ROM-only battle overlay functions at 0x8038A408, 0x8038C910, 0x8038CA24, 0x8038D3A4 and 0x8039156C (game/battle/src, battle_adapters.c) with native signatures recorded in callee_interfaces.tsv, then the owned units (functions list: object / effect records debris, explosion, exhaust, node; race records RaceStateMachine_Update v, race_car_reset_check; hud AnimateTrackMap; setFBCollisionForce; race_prepare_step; car_slots_shuffle_load; explosion_flipbook_update with the models.obj word once U2 decides its pointee). Type from code flow and allocation sites; rewrite the opaque_hand.tsv rows (AnimateTrackMap.c:83, race_car_reset_check.c:121-123, race_prepare_step.c:47). Cross-task callees (U1 text routines, U3 hand ports, U4 pause_panel_setup) are used by prototype. Method for every owned unit: native C (typed pointers, real locals, structured control flow, no emulated memory for game state), callees first in wave order; diffcheck over all recorded calls with --perturb 24 and mutation V3 at 80% (a seed generator in tools/native/targeted/ with an assertion per branch and index for units no session calls, compared against the unconverted port on a reference tree); names and facts from rushtherock only. Table rows (pointer_types_extra.tsv, heap_types.spec, opaque_hand.tsv, callee_interfaces.tsv) are appended; the integrator regenerates generated files. Done: schedule.py shows 0 reasons for every owned unit; each owned function PASS or targeted-tested. Shared with the integrator (append rows only): tools/native/gen_native.py, game/native/types.h, game/native/native_layout.c, tools/native/native_layout.tsv, tools/native/native_model.md, tools/native/heap_types.spec, game/native/ptr_placeholders.h, tools/native/pointer_types_extra.tsv, tools/native/pointer_untyped.tsv, tools/native/pointer_decided.tsv, tools/native/shape_check.tsv, game/native/shape_check.c, tools/native/opaque_hand.tsv, tools/native/callee_interfaces.tsv, tools/native/schedule.tsv, tools/native/schedule.md, tools/native/converted.tsv."
+  }
+ ],
+ "notes": "Planned on native/loop %s (the round 3 integration); tools/native/schedule.py on this tree reproduced the committed schedule.tsv and schedule.md unchanged: 94 units to convert, 13 convertible, 81 blocked (1,063 native, 49 memfree, 2 platform). Batches: the 13 convertible functions (one per file) in 9 batches of whole files, balanced by lines plus 30 per function, ordered by wave then file inside a batch. Unblock: 6 tasks owning all 81 blocked units once (units escaping to a ROM-only convert callee go to the task that converts that callee; design / access to U2; pointer / opaque by directory; callee-only blocked units follow their deepest blocked callee) plus pak_poll (computed call, U1), each task also owning the files of its hand ports; files are disjoint across tasks and batches (checked by script). Tasks share only table inputs the integrator regenerates. Carried: lang_init / lang_update PASS in converted.tsv (U2 keeps them); mutation bar misses (car_pedal_input 17/22, synth_mcmd_start_sample 3/5, model_record_f10_get 1/2, dl_relocate 9/12, AnimateSpeed 7/12) and 99 NOCASES belong to converted functions in files outside batches and tasks, not tasks here; the switch of the whole game to native state is the integrator's final step."
+}
