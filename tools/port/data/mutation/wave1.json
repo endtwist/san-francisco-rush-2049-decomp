@@ -12104,25 +12104,20 @@
   "src_sha": "17d78bdb9c7a14aa873ecf326bfadb940095d1720e081cf8936b496d93241213"
  },
  "voice_entity_alloc": {
-  "code_lines": 13,
+  "cases": 123,
+  "code_lines": 9,
   "equivalent": 0,
-  "executed_lines": 13,
-  "killed": 8,
+  "executed_lines": 8,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' * ' -> ' + ' line 21: killed",
-   "' * ' -> ' + ' line 17: killed",
-   "' * ' -> ' + ' line 23: killed",
-   "' * ' -> ' + ' line 22: killed"
+   "' == ' -> ' != ' line 26: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 9,
-  "sites_total": 9,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/audio/voice_entity_alloc.c",
-  "src_sha": "7ee02ed1c4f547fe3a54c00326beb81f8253525a9debadc027bc0836b4a7e9d0"
+  "src_sha": "bcb7a425fb25deafcc627259505edaabf6b14499e4ff473f1a2d5725aa03644a",
+  "via": "native-diffcheck"
  },
  "voice_is_active": {
   "cases": 205,

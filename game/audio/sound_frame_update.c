@@ -17,90 +17,94 @@
  * case it finally calls voices_update under the lock.
  *
  * ROM: 0x80098FB8 (756 bytes)
+ * Native: the sounds are heap records (heap_800992AC_5440) reached through the list head words of the model (nat_obj_at); the tree entries are
+ * 12-byte records of the array behind snd_priority_tree.nodes (heap_800992AC_960). The rank counter the in-order walk increments is the word
+ * of the frame the unconverted tree_walk takes by address (NAT_FRAME_SLOT): this function never reads it back. Everything else it does is
+ * calls through the registry, in the original's order.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "nat_frame.h"
 #include "rom_calls.h"
-#include "records.h"
+
+typedef heap_800992AC_5440 SndNode;
 
 void pp_sound_frame_update(void);
 
+static SndNode *node_at(u32 address)
+{
+    return address ? (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, address) : NULL;
+}
+
+/* Gives the sound its priority and files it in the priority tree: the next free 12-byte entry of the tree's array takes the sound. */
+static void sound_tree_insert(SndNode *effect)
+{
+    heap_800992AC_960 *entry;
+
+    effect->priority = snd_priority_calc(nat_map_n64(effect));
+    entry = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree.nodes + (u32)unk_80143F58.count * 12u);
+    entry->sound = effect;
+    tree_insert(nat_map_n64(&unk_80143F58), nat_map_n64(&snd_priority_tree_80143F60.root), nat_map_n64(entry));
+}
+
+/* One frame of the sound manager: rebuilds the priority tree from the playing and waiting sounds, ranks it (snd_voice_rank_apply queues the
+ * stop and start commands), sends the queued commands and updates the voices. */
 void pp_sound_frame_update(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        u32 effect;
-        u32 next;
-        u32 node;
-        s32 i;
-        if (LD(snd_manager.running))
-            {
-                sound_emitters_spatialize();
-                sound_emitter_schedule();
-                rom_osRecvMesg(0x80142728u, 0, 1);
-                ST(snd_priority_tree.root, 0);
-                pp_st_s32(0x80143F58u + 4 /*Tree.count*/, 0);
-                ST(snd_cmds.stop_count, 0);
-                ST(snd_cmds.start_count, 0);
-                effect = pp_ld_u32(0x80144020u + 8 /*List.head*/);
-                while (effect)
-                    {
-                        next = pp_ld_u32(effect + 0 * 1u);
-                        if (!voice_is_active(pp_ld_s32(effect + 60 * 1u)))
-                            {
-                                if (pp_ld_s8(effect + 25 * 1u))
-                                    snd_node_requeue_state3(effect);
-                                else
-                                    snd_node_free(effect);
-                            }
-                        else
-                            {
-                                pp_st_s32(effect + 28 * 1u, snd_priority_calc(effect));
-                                node = LD(snd_priority_tree.nodes) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
-                                STR(heap_800992AC_960, node, sound, effect);
-                                tree_insert(0x80143F58u, 0x80143F58u + 8 /*Tree.root*/, node);
-                            }
-                        effect = next;
-                    }
-                ST(snd_stats.playing_count, (s32)pp_ld_u32(0x80144020u + 4 /*List.count*/));
-                ST(snd_stats.waiting_other_count, 0);
-                ST(snd_stats.waiting_state1_count, 0);
-                effect = LD(list2);
-                while (effect)
-                    {
-                        next = pp_ld_u32(effect + 0 * 1u);
-                        if (!pp_ld_s8(effect + 25 * 1u))
-                            {
-                                pp_st_f32(effect + 32 * 1u, pp_ld_f32(effect + 32 * 1u) - 1.0f);
-                                if (pp_ld_f32(effect + 32 * 1u) < -1.0e1f)
-                                    {
-                                        snd_node_free(effect);
-                                        effect = next;
-                                        continue;
-                                    }
-                            }
-                        if (pp_ld_s32(effect + 16 * 1u) == 1)
-                            ST(snd_stats.waiting_state1_count, LD(snd_stats.waiting_state1_count) + 1);
-                        else
-                            ST(snd_stats.waiting_other_count, LD(snd_stats.waiting_other_count) + 1);
-                        pp_st_s32(effect + 28 * 1u, snd_priority_calc(effect));
-                        node = LD(snd_priority_tree.nodes) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
-                        STR(heap_800992AC_960, node, sound, effect);
-                        tree_insert(0x80143F58u, 0x80143F58u + 8 /*Tree.root*/, node);
-                        effect = next;
-                    }
-                pp_st_s32(_fp + 0, 0);
-                tree_walk(0x80143F58u, LD(snd_priority_tree.root), _fp + 0, 0x800951E0u);
-                rom_osSendMesg(0x80142728u, 0, 0);
-                for (i = 0; i < LD(snd_cmds.stop_count); i++)
-                    rom_osSendMesg(0x801427A8u, pp_ld_u32(0x80143CF0u + (u32)i * 4u), 0);
-                for (i = 0; i < LD(snd_cmds.start_count); i++)
-                    rom_osSendMesg(0x801427A8u, pp_ld_u32(0x80143AE8u + (u32)i * 4u), 0);
-            }
+    SndNode *effect;
+    SndNode *next;
+    s32 i;
+
+    if (snd_manager.running) {
+        sound_emitters_spatialize();
+        sound_emitter_schedule();
         rom_osRecvMesg(0x80142728u, 0, 1);
-        voices_update();
+        snd_priority_tree_80143F60.root = 0;
+        unk_80143F58.count = 0;
+        snd_cmds.stop_count = 0;
+        snd_cmds.start_count = 0;
+        for (effect = node_at(snd_playing_list.head); effect != NULL; effect = next) {
+            next = effect->next_node;
+            if (!voice_is_active(effect->voice_link)) {
+                if (effect->looped)
+                    snd_node_requeue_state3(nat_map_n64(effect));
+                else
+                    snd_node_free(nat_map_n64(effect));
+            } else {
+                sound_tree_insert(effect);
+            }
+        }
+        snd_stats.playing_count = (s32)snd_playing_list.count;
+        snd_stats.waiting_other_count = 0;
+        snd_stats.waiting_state1_count = 0;
+        for (effect = node_at(list2); effect != NULL; effect = next) {
+            next = effect->next_node;
+            if (!effect->looped) {
+                effect->start = effect->start - 1.0f;
+                if (effect->start < -1.0e1f) {
+                    snd_node_free(nat_map_n64(effect));
+                    continue;
+                }
+            }
+            if (effect->state_s32 == 1)
+                snd_stats.waiting_state1_count = snd_stats.waiting_state1_count + 1;
+            else
+                snd_stats.waiting_other_count = snd_stats.waiting_other_count + 1;
+            sound_tree_insert(effect);
+        }
+        *NAT_FRAME_SLOT(8, 0) = 0;
+        tree_walk(nat_map_n64(&unk_80143F58), snd_priority_tree_80143F60.root, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0x800951E0u);
         rom_osSendMesg(0x80142728u, 0, 0);
+        for (i = 0; i < snd_cmds.stop_count; i++)
+            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143CF0, i), 0);
+        for (i = 0; i < snd_cmds.start_count; i++)
+            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143AE8, i), 0);
     }
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    voices_update();
+    rom_osSendMesg(0x80142728u, 0, 0);
 }
 
 PPRet pp_thunk_sound_frame_update(const PPArg *a)

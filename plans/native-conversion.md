@@ -1299,3 +1299,11 @@ perturbed: the list helpers fault, as `voice_play_3d`'s do). Evidence class: the
 `tools/native/core_tests.sh` after the model change: exit 0 (the end of its output: `platform_test: 695536 checks, 0 failed`, `codec_check: deflate 134/134 resources equal, lzss 48/48`, sample_test ok; the serializer tests above them ran in the same exit status).
 `make -C game/runtime regcheck` (this tree): 1172 registry entries, 240 hand entries, 0 errors; regcheck.py 3391 call sites, 1109 inlined copies, 35 allow-listed, 0 errors.
 Not done here (integrator): `schedule.tsv` / `schedule.md` regeneration, `converted_status.py` lane list for `native/r3-*` (the six rows are in `converted.tsv` by hand), G-ram after the one-member model change.
+## Round 3, B2 (branch `native/r3-B2`, audio: sound nodes, voice requests, command thread)
+
+`snd_node_free`, `voice_entity_alloc`, `voice_request_doppler_set`, `sound_frame_update`, `sound_cmd_thread` (entry B2 of `tools/native/rounds/round3.json`) are native C. All five pass
+diffcheck on recorded, perturbed and seeded cases (123, 1,122, 1,080, 141 and 3,264 cases) and keep V3 (mutation 1/1, 6/6, 2/2, 6/6, 40/40; `via: native-diffcheck` entries in
+`tools/port/data/mutation/`). `sound_cmd_thread` is never called in the 22 sessions (a thread main that never returns); its loop body, which holds its logic, is verified through a
+scratch registration (`tools/native/targeted/r3_B2_sound_cmd.py`, mutation through `r3_B2_sound_cmd_mutate.py`). 60 perturbed variants are left out with reasons
+(`tools/native/evidence/r3-B2-skips.tsv`): an indirect list header the native list copies fault on, the unmodelled flag byte at 0x80144020, one callee word. Numbers and
+details: `tools/native/evidence/r3-B2.md`. No header, model or table changed; `regcheck` 0 errors.

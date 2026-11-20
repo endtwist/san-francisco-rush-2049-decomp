@@ -6,32 +6,37 @@
  * the entity and returns it. The only caller is voice_play_3d.
  *
  * ROM: 0x800AED20 (68 bytes)
+ * Native: the free list head word of the model names a voice entity (a heap object); the entity is a typed pointer here and the list work stays
+ * with list_remove, which takes the list header and the record by address.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-u32 pp_voice_entity_alloc(void);
+typedef heap_800C84FC_2816 VoiceEntity;
 
-u32 pp_voice_entity_alloc(void)
+VoiceEntity *pp_voice_entity_alloc(void);
+
+/* The first entity of the free list, unlinked and marked not active; NULL when the list is empty. */
+VoiceEntity *pp_voice_entity_alloc(void)
 {
-    {
-        u32 sp1C;
-        if (LD(voice_entity_free_list.head) == 0)
-            {
-                return 0;
-            }
-        sp1C = LD(voice_entity_free_list.head);
-        list_remove(0x801461B0u, LD(voice_entity_free_list.head));
-        pp_st_s8(sp1C + 8 * 1u, 0);
-        return sp1C;
-    }
+    VoiceEntity *entity;
+
+    if (voice_entity_free_list.head == 0)
+        return NULL;
+    entity = (VoiceEntity *)nat_obj_at(NAT_SID_heap_800C84FC_2816, voice_entity_free_list.head);
+    list_remove(nat_map_n64(&voice_entity_free_list), nat_map_n64(entity));
+    entity->active = 0;
+    return entity;
 }
 
 PPRet pp_thunk_voice_entity_alloc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_voice_entity_alloc();
+    VoiceEntity *entity = pp_voice_entity_alloc();
+
+    r.i = entity != NULL ? nat_map_n64(entity) : 0;
     return r;
 }
 const PPPortInfo pp_info_voice_entity_alloc = { "voice_entity_alloc", 0x800AED20u, "", 'i', 32, pp_thunk_voice_entity_alloc, 'g' };
