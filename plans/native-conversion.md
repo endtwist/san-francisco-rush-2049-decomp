@@ -1311,3 +1311,4 @@ in U1, U3 and U4 and their registry thunks take the addresses.
 - Shapes: 25 rows are not EXACT (11 MISSING: `Car` +908 / +12 / +1214 / +4 / +24, `ghost_t` +0 / +41744, `seq`, `snd_priority_tree`; 4 INTERIOR: `ghost_t` +220 / +224, `Car` +1868 / +4; 10
   NOSTORE: loader arrays and `rec13`, `LangStrings`, `HandleTable`, `List`, skid-mark records). Each needs a nested struct or members in a record that belongs to the owner of the function
   that uses the shape.
+- Gates after the last model change: `gram.py --native-head` (head = the merge base's `game/` with this tree's `game/native/`): 22 of 22 sessions identical in every field, 140,876 fields, 1,020 s wall at `-j 2`; `core_tests.sh` as above.
