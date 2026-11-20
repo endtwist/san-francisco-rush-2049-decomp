@@ -58,39 +58,21 @@ static s16 next_pt(s16 i, s16 path)
     return (s16)path_point_next((s32)i, (s32)path);
 }
 
-/* The route point lists are loader-owned runs behind routes[k].points: the model's pointer reaches the first record only, so the points of
- * a route are gathered once from the state (as the track functions do), a cache of the four routes for the length of the call. */
-typedef struct RouteCache { NlRoutePt8 *pts[4]; s32 count[4]; } RouteCache;
-
-static const NlRoutePt8 *route_points(RouteCache *rc, s16 path)
+/* A route's points are a loader-owned run behind routes[k].points (8 bytes each: x, y, z, speed, type): the model's pointer reaches the first record
+ * only, so a point is read from the state by its address, as the track functions do (the end state indexes routes[k].points). */
+static NlRoutePt8 route_point(s16 path, s16 index)
 {
     u32 k = nat_idx(path, 4);
+    u32 base = routes[k].points ? nat_map_n64(routes[k].points) : 0;
+    u32 at = base + 8u * (u32)(s32)index;
+    NlRoutePt8 pt;
 
-    if (rc->pts[k] == NULL) {
-        u32 base = routes[k].points ? nat_map_n64(routes[k].points) : 0;
-        s32 n = route_count((s32)k);
-        s32 i;
-
-        rc->count[k] = n;
-        rc->pts[k] = (NlRoutePt8 *)calloc((size_t)(n > 0 ? n : 1), sizeof(NlRoutePt8));
-        for (i = 0; i < n; i++) {
-            NlRoutePt8 *pt = &rc->pts[k][i];
-
-            pt->x = nt_get_s16(base + 8u * (u32)i);
-            pt->y = nt_get_s16(base + 8u * (u32)i + 2);
-            pt->z = nt_get_s16(base + 8u * (u32)i + 4);
-            pt->speed = nt_get_u8(base + 8u * (u32)i + 6);
-            pt->type = nt_get_u8(base + 8u * (u32)i + 7);
-        }
-    }
-    return rc->pts[k];
-}
-
-static const NlRoutePt8 *route_point(RouteCache *rc, s16 path, s16 index)
-{
-    const NlRoutePt8 *pts = route_points(rc, path);
-
-    return &pts[nat_idx(index, (u32)rc->count[nat_idx(path, 4)])];
+    pt.x = nt_get_s16(at);
+    pt.y = nt_get_s16(at + 2);
+    pt.z = nt_get_s16(at + 4);
+    pt.speed = nt_get_u8(at + 6);
+    pt.type = nt_get_u8(at + 7);
+    return pt;
 }
 
 static void path_search(u32 flag, Car *car, CarData *nav)
@@ -101,7 +83,6 @@ static void path_search(u32 flag, Car *car, CarData *nav)
 void ai_drive(Car *car)
 {
     s32 slot = car->slot_7C6;
-    RouteCache rc;
     CarData *nav = &NAT_AT(game_car, slot);
     s16 ni;
     f32 t;
@@ -111,8 +92,8 @@ void ai_drive(Car *car)
     f32 a;
     f32 g;
     s16 sel;
-    const NlRoutePt8 *p;
-    const NlRoutePt8 *q;
+    NlRoutePt8 p;
+    NlRoutePt8 q;
     s16 idx;
     f32 rem;
     f32 seg;
@@ -128,7 +109,6 @@ void ai_drive(Car *car)
     s32 far;
     f32 *target = &nav->nav_target_328;
 
-    memset(&rc, 0, sizeof rc);
     path_search(1, car, nav);
     if (nav->nav_seg_len <= nav->nav_along) {
         point_set(nav, next_pt(point_of(nav), path_of(nav)));
@@ -145,8 +125,8 @@ void ai_drive(Car *car)
     else if (1.0f < t)
         t = 1.0f;
     k = unk_80124454;
-    f0 = (f32)route_point(&rc, path_of(nav), point_of(nav))->speed * k;
-    f1 = (f32)route_point(&rc, path_of(nav), ni)->speed * k;
+    f0 = (f32)route_point(path_of(nav), point_of(nav)).speed * k;
+    f1 = (f32)route_point(path_of(nav), ni).speed * k;
     nav->nav_target_speed = (f1 - f0) * t + f0;
     a = nav->nav_across;
     a = 0.0f < a ? a : -a;
@@ -162,9 +142,9 @@ void ai_drive(Car *car)
 
     /* look-ahead along the selected path */
     sel = path_of(nav);
-    p = route_point(&rc, sel, point_of(nav));
+    p = route_point(sel, point_of(nav));
     idx = next_pt(point_of(nav), sel);
-    q = route_point(&rc, path_of(nav), idx);
+    q = route_point(path_of(nav), idx);
     rem = nav->nav_along + 80.0f;
     rem = rem - nav->nav_seg_len;
     seg = nav->nav_seg_len;
@@ -175,10 +155,10 @@ void ai_drive(Car *car)
 
         p = q;
         idx = next_pt(idx, path_of(nav));
-        q = route_point(&rc, path_of(nav), idx);
-        dx = (f32)(q->x - p->x);
-        dy = (f32)(q->y - p->y);
-        dz = (f32)(q->z - p->z);
+        q = route_point(path_of(nav), idx);
+        dx = (f32)(q.x - p.x);
+        dy = (f32)(q.y - p.y);
+        dz = (f32)(q.z - p.z);
         seg = sqrtf(dx * dx + dy * dy + dz * dz);
         rem = rem - seg;
     }
@@ -193,9 +173,9 @@ void ai_drive(Car *car)
         w = 0.0f;
     else if (1.0f < w)
         w = 1.0f;
-    target[0] = (f32)(q->x - p->x) * w + (f32)p->x;
-    target[1] = (f32)(q->y - p->y) * w + (f32)p->y;
-    target[2] = (f32)(q->z - p->z) * w + (f32)p->z;
+    target[0] = (f32)(q.x - p.x) * w + (f32)p.x;
+    target[1] = (f32)(q.y - p.y) * w + (f32)p.y;
+    target[2] = (f32)(q.z - p.z) * w + (f32)p.z;
     rom_ai_steer_target((s32)car->slot_7C6);
 
     /* throttle law (0x800E5074..0x800E52C4) */
@@ -270,12 +250,6 @@ void ai_drive(Car *car)
         car->force = 0;
     if (100.0f < fabsf(nav->nav_along) || 100.0f < fabsf(nav->nav_across))
         car->force = 1;
-    {
-        s32 r;
-
-        for (r = 0; r < 4; r++)
-            free(rc.pts[r]);
-    }
 }
 
 PPRet pp_thunk_ai_drive(const PPArg *a)

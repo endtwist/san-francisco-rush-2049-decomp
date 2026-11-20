@@ -1,30 +1,29 @@
 {
  "ai_drive": {
-  "cases": 54,
-  "cases_left_out": 285,
-  "code_lines": 165,
+  "cases": 337,
+  "code_lines": 158,
   "equivalent": 0,
-  "executed_lines": 148,
-  "killed": 3,
+  "executed_lines": 144,
+  "killed": 5,
   "log": [
-   "' * ' -> ' + ' line 223: killed",
-   "' < ' -> ' <= ' line 160: SURVIVED",
-   "' < ' -> ' <= ' line 243: SURVIVED",
-   "' + ' -> ' - ' line 190: SURVIVED",
-   "' - ' -> ' + ' line 179: killed",
-   "' < ' -> ' <= ' line 155: SURVIVED",
-   "' < ' -> ' <= ' line 153: SURVIVED",
-   "' < ' -> ' <= ' line 185: SURVIVED",
-   "' < ' -> ' <= ' line 265: SURVIVED",
-   "' < ' -> ' <= ' line 137: killed",
-   "' < ' -> ' <= ' line 230: SURVIVED",
-   "' < ' -> ' <= ' line 215: SURVIVED"
+   "' < ' -> ' <= ' line 223: SURVIVED",
+   "' - ' -> ' + ' line 138: killed",
+   "' * ' -> ' + ' line 139: killed",
+   "' < ' -> ' <= ' line 140: SURVIVED",
+   "' < ' -> ' <= ' line 132: SURVIVED",
+   "' < ' -> ' <= ' line 225: SURVIVED",
+   "' - ' -> ' + ' line 160: killed",
+   "' - ' -> ' + ' line 163: killed",
+   "' < ' -> ' <= ' line 251: SURVIVED",
+   "' + ' -> ' - ' line 170: SURVIVED",
+   "' < ' -> ' <= ' line 190: SURVIVED",
+   "' - ' -> ' + ' line 161: killed"
   ],
   "mutants": 12,
-  "sites_executed": 77,
-  "sites_total": 79,
+  "sites_executed": 78,
+  "sites_total": 78,
   "src": "game/ai/ai_drive.c",
-  "src_sha": "20a462466642297ee34ac889ff38878e794ea3c21efe56c2338a8cd51ba3b8ea",
+  "src_sha": "375caefed21debab736685d820588e4b0b3a73462c6038f1afbeda3310c5c6d4",
   "via": "native-diffcheck"
  },
  "autoshift": {
@@ -283,6 +282,23 @@
   "src_sha": "e7f0c1c885ebc729d621c82391049d60402de5f78394dd422a54d3666c1fc2ef",
   "via": "native-diffcheck"
  },
+ "race_branch_remap": {
+  "cases": 1059,
+  "cases_left_out": 27,
+  "code_lines": 7,
+  "equivalent": 0,
+  "executed_lines": 7,
+  "killed": 1,
+  "log": [
+   "' != ' -> ' == ' line 169: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/race/branch.c",
+  "src_sha": "a7546b2653cedc9fbdc28d5d926dfd908844135e524ffed84df9abf9fbc8fb8b",
+  "via": "native-diffcheck"
+ },
  "race_car_reset": {
   "cases": 1943,
   "code_lines": 48,
@@ -389,6 +405,34 @@
   "sites_total": 3,
   "src": "game/race/res_slot_release.c",
   "src_sha": "9899bd22988e5f829b64a900eaf7118f7f7db0bf016f4d795bf29aa0afcd790b",
+  "via": "native-diffcheck"
+ },
+ "rf_car_surface_layers": {
+  "cases": 1221,
+  "cases_left_out": 61,
+  "code_lines": 57,
+  "equivalent": 1,
+  "executed_lines": 57,
+  "killed": 10,
+  "log": [
+   "' == ' -> ' != ' line 82: killed",
+   "' == ' -> ' != ' line 106: killed",
+   "' - ' -> ' + ' line 102: killed",
+   "' < ' -> ' <= ' line 100: EQUIVALENT (identical object)",
+   "' < ' -> ' <= ' line 80: SURVIVED",
+   "' < ' -> ' <= ' line 109: killed",
+   "' * ' -> ' + ' line 101: killed",
+   "' < ' -> ' <= ' line 105: killed",
+   "' == ' -> ' != ' line 69: killed",
+   "' != ' -> ' == ' line 116: killed",
+   "' == ' -> ' != ' line 73: killed",
+   "' == ' -> ' != ' line 95: killed"
+  ],
+  "mutants": 11,
+  "sites_executed": 17,
+  "sites_total": 17,
+  "src": "game/race/rf_sound.c",
+  "src_sha": "a317ef266cdce386d78ade744dfc465d2908cca83cf2b58bc59197352ac1c596",
   "via": "native-diffcheck"
  },
  "road": {
