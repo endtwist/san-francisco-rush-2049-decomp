@@ -7208,25 +7208,22 @@
   "via": "native-diffcheck"
  },
  "race_record_begin": {
-  "code_lines": 17,
+  "cases": 390,
+  "code_lines": 14,
   "equivalent": 0,
-  "executed_lines": 17,
-  "killed": 8,
+  "executed_lines": 14,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 26: killed"
+   "' + ' -> ' - ' line 42: killed",
+   "' != ' -> ' == ' line 45: killed",
+   "' + ' -> ' - ' line 44: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 29,
-  "sites_total": 29,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/race/race_record_begin.c",
-  "src_sha": "57cc25629941771a89bc7483e23d1360ed60c85b9f33059434fff1ed1fe6ff91"
+  "src_sha": "31caf16d39d95c9ccb612a0bc994635824406e617428376e66da478d1b7234b1",
+  "via": "native-diffcheck"
  },
  "race_stats_commit": {
   "code_lines": 140,
