@@ -1785,7 +1785,7 @@ window (`nat_win_map`; `text_draw_wrapped` writes the 0xFF marker byte before a 
 at their frame address (`nat_frame_local`). `nat_text.h` holds the queue-active flag: the byte at 0x8011474C is the top byte of the generated float word `arr_8011474C[0]`.
 The seeds found one fault of the first version of `text_glyphs_emit` that no session reaches (the fade byte of the colour, byte 3 of the big-endian word 0x80149B48, is the **low** byte of the host `u32`, not the struct member `raw_3C8`).
 
-**Model** (`heap_types.spec`, regenerated; `ser_test` 4 random images `bad_bytes=0`, 7,114 ranges, one home per byte; `core_tests.sh` passes in full; G-ram `--native-head` result below):
+**Model** (`heap_types.spec`, regenerated; `ser_test` 4 random images `bad_bytes=0`, 7,114 ranges, one home per byte; `core_tests.sh` passes in full; G-ram `--native-head`: **22 of 22 sessions identical in every field, 140,876 fields compared, 1,216 s wall** (head = the merge base's `game/` with this branch's `game/native`, base = the merge base, -j 2)):
 `track_801527A4.shadow_color` (+0x17BC, the colour word of the style the queue last recorded; amount / x / y / bank / mode / variant were generated members), `count text_cmd_buf 800` (the queue is 800 bytes, the sessions touched 752),
 `title_text` (u8[12] at 0x8012029C: the static title string), `arr_80114A0C.strs` (ptr[11]: the 13 attract pages' string pointers), `pause_pos` (24-byte x / y records from 0x80117110, replaces `arr_801170B0` / `arr_801170B4`
 and the scalars 0x80117128 / 0x8011712C), `entry_name` (u8[24] at 0x80143EF0, replaces the one-byte `unk_80143EF0`).
