@@ -53,3 +53,8 @@ CALLSIG 0x800BCBB8 pa_phase_b.c # call "iiiififfffffif" vs registry port "iiiifi
 INLSIG 0x800A11E4 playgame_state_change.c # copy "iiiiii" vs registry "iiiiiiii" (k:0 slots elided)
 INLSIG 0x800F7A98 track_coin_collected.c # native signature (player, default owner, reference car, bit: the thunk gathers the four typed objects from the two image words); not an inlined copy of the ROM routine
 INLSIG 0x800AD734 trk_poly_segment_test.c # native signature (11 typed parameters: the thunk reads the polygon, vertices and index runs from the image); not an inlined copy of the ROM routine
+INLSIG 0x800C9BE0 init_state_begin.c # native signature (the player's profile chain as a typed owner; the thunk builds it from players[current].handle); not an inlined copy of the ROM routine
+INLSIG 0x800F2A28 unl_recompute.c # native signature (four profile owner chains built by the thunk from players[i].handle); not an inlined copy of the ROM routine
+INLSIG 0x800F42C8 circuit_code_build.c # native signature (the output word and the owner chain built by the thunk from players[current].handle); not an inlined copy of the ROM routine
+INLSIG 0x800F7C20 track_coin_mark_collected.c # native signature (typed track, owner and car objects gathered by the thunk); not an inlined copy of the ROM routine
+INLSIG 0x80095B10 voice_request_pan_set.c # native signature (the pan is an f32 member, the registry port passes its bits in an integer register); not an inlined copy of the ROM routine

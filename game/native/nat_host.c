@@ -13,7 +13,10 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+/* the game's deflate state model (native/types.h, the z_stream_s of the game's zlib) has the tag of the system zlib's stream */
+#define z_stream_s sys_z_stream_s
 #include <zlib.h>
+#undef z_stream_s
 
 int nat_sprintf(char *dst, const char *fmt, ...)
 {
