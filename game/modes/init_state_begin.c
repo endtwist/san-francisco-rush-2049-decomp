@@ -143,7 +143,7 @@ void pp_init_state_begin(const ProfileOwner *owner)
             unk_80142726 = 0;
             unk_8015439C.unk_2C = 1;
             diff = 2;
-            NAT_AT(old_tracks, 4).track1_0 = options.unk_19;
+            old_track_flag = options.unk_19;
             unk_80150EFC.unk_0 = 0;
             elimination_rule = 0;
             hud_8015F734.odometer_on = options.odometer_on;
