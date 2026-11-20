@@ -19,8 +19,10 @@
 #include "native/loaders/nl_core.h"
 #include "native/loaders/nl_save.h"
 
-typedef struct ProfileResource { NlProfile *fields; u32 fields_n64; } ProfileResource;   /* handle payload, N64 +0; the N64 address of the profile bytes for the pak layer calls */
-typedef struct ProfileObject { ProfileResource *resource; u32 note_n64; } ProfileObject; /* N64 +44; the note image (N64 +8) as the address the pak layer takes */
+/* `fields_n64` and `note_n64` are the N64 words behind the typed pointers (the profile image's address, the pak note image at +8 of the object): a writer of the profile
+ * hands them to the callees that still take the pak note and the dirty range as addresses (pak_note_mark_dirty); the end state passes the pointers. */
+typedef struct ProfileResource { NlProfile *fields; u32 fields_n64; } ProfileResource;   /* handle payload, N64 +0 */
+typedef struct ProfileObject { ProfileResource *resource; u32 note_n64; } ProfileObject;   /* N64 +44; the note image N64 +8 */
 typedef struct ProfileOwner { ProfileObject *object; } ProfileOwner;            /* N64 +0 */
 
 #endif

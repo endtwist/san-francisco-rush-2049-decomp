@@ -6,67 +6,51 @@
  * 1100 * arg2 (0x80139318), arg3 (0x8013C090) and the byte arg4 (0x801497E8).
  *
  * ROM: 0x800C84FC (572 bytes)
+ * Native: the four list heads are the model's snd_listener_free_list, snd_listener_list, voice_entity_free_list and voice_entity_active_list; the listener records
+ * (60 bytes, heap_800C84FC_320) and the voice records (44 bytes, heap_800C84FC_2816) are heap objects made over the block heap_alloc returns, and the list
+ * routine still takes the head, the node and the head's first node as N64 addresses (registry call).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-static void pp_list_head_clear(u32 list);
-static void pp_list_init(u32 list, s8 indirect, s8 doubly);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 
-static
-void pp_list_head_clear(u32 list)
-{
-    {
-        pp_st_u32(list + 8 /*List.head*/, 0);
-        pp_st_u32(list + 12 /*List.tail*/, 0);
-        pp_st_u32(list + 4 /*List.count*/, 0);
-    }
-}
-
-static
-void pp_list_init(u32 list, s8 indirect, s8 doubly)
-{
-    {
-        pp_st_u8(list + 0 /*List.indirect*/, (u8)indirect);
-        pp_st_u8(list + 1 /*List.doubly*/, (u8)doubly);
-        pp_list_head_clear(list);
-    }
-}
+#define LIST_INIT(l) do { (l).indirect = 0; (l).doubly = 1; (l).head = 0; (l).tail = 0; (l).count = 0; } while (0)
 
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4)
 {
-    {
-        s32 i;
-        pp_list_init(0x80146170u, 0, 1);
-        pp_list_init(0x80146188u, 0, 1);
-        pp_list_init(0x801461B0u, 0, 1);
-        pp_list_init(0x801461E8u, 0, 1);
-        if (numA > 0 && numB > 0)
-            {
-                ST(snd_buffers.listener_count, numA);
-                pp_st_u32(0x8011025Cu, heap_alloc(0, (s32)((u32)LD(snd_buffers.listener_count) * 60u)));
-                heap_block_use_count_adjust(LD(snd_buffers.listener), 0);
-                for (i = 0; i < LD(snd_buffers.listener_count); i++)
-                    {
-                        pp_st_s8(LD(snd_buffers.listener) + (u32)i * 60u + 8 /*.unk8*/, 1);
-                        pp_st_s8(LD(snd_buffers.listener) + (u32)i * 60u + 9 /*.unk9*/, 0);
-                        list_insert_before(0x80146170u, LD(snd_buffers.listener) + (u32)i * 60u + 0 /*.link*/, LD(snd_listener_free_list.head));
-                    }
-                ST(snd_buffers.voice_manager_count, numB);
-                pp_st_u32(0x80110260u, heap_alloc(0, (s32)((u32)LD(snd_buffers.voice_manager_count) * 44u)));
-                heap_block_use_count_adjust(LD(snd_buffers.voice_manager), 0);
-                for (i = 0; i < LD(snd_buffers.voice_manager_count); i++)
-                    {
-                        pp_st_s8(LD(snd_buffers.voice_manager) + (u32)i * 44u + 8 /*.unk8*/, 1);
-                        pp_st_s8(LD(snd_buffers.voice_manager) + (u32)i * 44u + 9 /*.unk9*/, 0);
-                        list_insert_before(0x801461B0u, LD(snd_buffers.voice_manager) + (u32)i * 44u + 0 /*.link*/, LD(voice_entity_free_list.head));
-                    }
-                pp_st_f32(0x80139318u, 1.1e3f * arg2);
-                pp_st_f32(0x8013C090u, arg3);
-                pp_st_u8(0x801497E8u, (u8)arg4);
-            }
+    s32 i;
+
+    LIST_INIT(snd_listener_free_list);
+    LIST_INIT(snd_listener_list);
+    LIST_INIT(voice_entity_free_list);
+    LIST_INIT(voice_entity_active_list);
+    if (numA > 0 && numB > 0) {
+        snd_buffers.listener_count = numA;
+        snd_buffers.listener = (u32)heap_alloc(0, (s32)((u32)snd_buffers.listener_count * 60u));
+        heap_block_use_count_adjust(snd_buffers.listener, 0);
+        for (i = 0; i < snd_buffers.listener_count; i++) {
+            heap_800C84FC_320 *rec = (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, snd_buffers.listener + (u32)i * 60u);
+
+            rec->type = 1;
+            rec->ready = 0;
+            list_insert_before(nat_map_n64(&snd_listener_free_list), nat_map_n64(rec), snd_listener_free_list.head);
+        }
+        snd_buffers.voice_manager_count = numB;
+        snd_buffers.voice_manager = (u32)heap_alloc(0, (s32)((u32)snd_buffers.voice_manager_count * 44u));
+        heap_block_use_count_adjust(snd_buffers.voice_manager, 0);
+        for (i = 0; i < snd_buffers.voice_manager_count; i++) {
+            heap_800C84FC_2816 *rec = (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, snd_buffers.voice_manager + (u32)i * 44u);
+
+            rec->active = 1;
+            rec->queued = 0;
+            list_insert_before(nat_map_n64(&voice_entity_free_list), nat_map_n64(rec), voice_entity_free_list.head);
+        }
+        unk_80139318 = 1.1e3f * arg2;
+        unk_8013C090 = arg3;
+        unk_801497E8 = (u8)arg4;
     }
 }
 

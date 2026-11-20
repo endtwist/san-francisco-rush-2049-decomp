@@ -9,75 +9,41 @@
  *
  * ROM: 0x800CD748 (80 bytes)  pak_note_block_checksum_update
  * ROM: 0x800B466C  pak_block_checksum
+ *
+ * Native: the handle is the ProfileOwner chain of native/profile_types.h ending in the loader's NlProfile; the block is NlProfile.session (+1780) and its checksum word
+ * session.cs; the fold is nl_pak_block_checksum over the serialized block (the loader's pak_block_checksum). pak_note_mark_dirty still takes the pak note
+ * (the object's note_n64 word) and the block as an N64 address: the view carries both (ProfileObject.note_n64, ProfileResource.fields_n64). The thunk writes the profile back.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static u32 pp_pak_block_checksum(u32 data, u32 size);
-void pp_pak_note_block_checksum_update(u32 handle);
-
-static /* format_string_parse @ 0x800B466C */
-u32 pp_pak_block_checksum(u32 data, u32 size)
-{
-    {
-        u32 cursor = data;
-        u32 result = 0;
-        u32 value;
-        while (size != 0)
-            {
-                value = pp_ld_u8(cursor);
-                switch (value & 7)
-                    {
-                        case ((u32)0):
-                            result = result - value;
-                        cursor++;
-                        break;
-                        case ((u32)1):
-                            result = result | value;
-                        cursor++;
-                        break;
-                        case ((u32)2):
-                            result = result & value;
-                        cursor++;
-                        break;
-                        case ((u32)3):
-                            result = result ^ value;
-                        cursor++;
-                        break;
-                        case ((u32)4):
-                            result = result * value;
-                        cursor++;
-                        break;
-                        case ((u32)5):
-                            result = pp_div_u32(result, value);
-                        cursor++;
-                        break;
-                        default:
-                            result = result + value;
-                        cursor++;
-                        break;
-                    }
-                size--;
-            }
-        return result;
-    }
-}
+void pp_pak_note_block_checksum_update(const ProfileOwner *handle);
 
 /* pak_note_block_checksum_update @ 0x800CD748 */
-void pp_pak_note_block_checksum_update(u32 handle)
+void pp_pak_note_block_checksum_update(const ProfileOwner *handle)
 {
-    {
-        u32 record = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + 1780 * 1u;
-        STR(ghost_49188, record, checksum, pp_pak_block_checksum(record + 4 * 1u, 72));
-        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record, 76);
-    }
+    ProfileResource *resource = handle->object->resource;
+    NlProfile *profile = resource->fields;
+    u8 image[NL_PROFILE_SIZE];
+
+    nl_profile_serialize(profile, image, sizeof image);
+    profile->session.cs = nl_pak_block_checksum(image + 0x6F4 + 4, 72);
+    pak_note_mark_dirty(handle->object->note_n64, resource->fields_n64 + 1780, 76);
 }
 
 PPRet pp_thunk_pak_note_block_checksum_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_note_block_checksum_update(a[0].v.i);
+    {
+        const ProfileOwner *owner = nat_profile_owner_view(a[0].v.i);
+
+        pp_pak_note_block_checksum_update(owner);
+        nat_profile_store(owner);
+    }
     return r;
 }
 const PPPortInfo pp_info_pak_note_block_checksum_update = { "pak_note_block_checksum_update", 0x800CD748u, "i", 'v', 32, pp_thunk_pak_note_block_checksum_update, 'g' };

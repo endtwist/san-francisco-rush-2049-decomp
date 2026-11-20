@@ -10,316 +10,270 @@
  * loaded is skipped. The same function exists in game/unlocks as unl_recompute.
  *
  * ROM: 0x800F2A28 (2728 bytes)
+ * Native: the profiles are the ProfileOwner chains of native/profile_types.h (one per player, built by the thunk from players[i].handle_48), ending in the loader's NlProfile:
+ * track[k].coins (+92) and .mileage (+88), stunt[k].coins (+60) and .points (+12) (the cup records at +1292), battle[k].points (+8) (the records at +1548), and
+ * circuit[k].first / second / third (+6 / +8 / +10 of the records at +1668, the "modes" of the original at +1644 + 28 * (k + 1)); the unlock tables are the unlock_* rows,
+ * the 19 track flags unlock_tracks[i] reached by index through unlock_track(); bit counts are the callee unl_bitcount.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "native/nat_stage.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_unl_recompute(void);
+s32 pp_unl_bitcount(u32 x, u8 n);
+void pp_unl_recompute(const ProfileOwner *const owners[4]);
+
+/* flag j (0 .. 18) of player i's track unlock row */
+static u8 *unlock_track(s32 i, s32 j)
+{
+    UnlockRec *r = &NAT_AT(unlock_tracks, i);
+
+    switch (j) {
+    case 0: return &r->track1_0_;
+    case 1: return &r->track2;
+    case 2: return &r->track3;
+    case 3: return &r->track4;
+    case 4: return &r->track5;
+    case 5: return &r->track6;
+    case 6: return &r->dm1;
+    case 7: return &r->dm2;
+    case 8: return &r->dm3;
+    case 9: return &r->dm4;
+    case 10: return &r->dm5;
+    case 11: return &r->dm6;
+    case 12: return &r->dm7;
+    case 13: return &r->dm8;
+    case 14: return &r->stunt1;
+    case 15: return &r->stunt2;
+    case 16: return &r->stunt3;
+    case 17: return &r->stunt4;
+    case 18: return &r->obstacle;
+    default: pp_fault("unlock_track: flag outside the 19 track flags", (u32)j); return NULL;
+    }
+}
+
+/* the profile of owner `o`, NULL when the player's profile is not loaded */
+static const NlProfile *loaded_profile(const ProfileOwner *o)
+{
+    if (o == NULL || o->object == NULL || o->object->resource == NULL)
+        return NULL;
+    if (o->object->resource->fields == NULL)
+        pp_fault("unl_recompute: the profile resource has no data", 0);
+    return o->object->resource->fields;
+}
+
+static s32 bitcount(u32 bits)
+{
+    s32 count;
+
+    NAT_CALL(count = unl_bitcount(bits, 16), count = pp_unl_bitcount(bits, 16));
+    return count;
+}
 
 /* unl_recompute @ 0x800F2A28 */
-void pp_unl_recompute(void)
+void pp_unl_recompute(const ProfileOwner *const owners[4])
 {
-    {
-        s16 i;
-        s16 j;
-        s32 k;
-        s32 n0;
-        s32 n1;
-        s32 n2;
-        s32 n3;
-        u32 p;
-        u32 track;
-        u32 cup;
-        s32 sum;
-        u32 data;
-        s32 total;
-        s32 total2;
-        u32 cup2;
-        u32 stunt;
-        s32 q;
-        u32 data4;
-        u32 base;
-        s8 flag;
-        if (LD(cheat_allcars) == 1)
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        for (j = 0; j < 13; j++)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + (u32)j * 1u, 1);
-                            }
-                    }
+    s16 i;
+    s16 j;
+    s32 k;
+    s32 n0;
+    s32 n1;
+    s32 n2;
+    s32 n3;
+    s32 sum;
+    s32 total;
+    s32 total2;
+    s32 q;
+    const NlProfile *profile;
+
+    if (cheat_allcars == 1) {
+        for (i = 0; i < num_humans; i++)
+            for (j = 0; j < 13; j++)
+                NAT_AT(NAT_AT(unlock_cars, i).car, j) = 1;
+    } else {
+        for (i = 0; i < num_humans; i++) {
+            n0 = 0;
+            n1 = 0;
+            n2 = 0;
+            n3 = 0;
+            profile = loaded_profile(owners[nat_idx(i, 4)]);
+            if (profile == NULL)
+                continue;
+            for (j = 0; j < 13; j++) {
+                if (j < 6)
+                    NAT_AT(NAT_AT(unlock_cars, i).car, j) = 1;
+                else
+                    NAT_AT(NAT_AT(unlock_cars, i).car, j) = 0;
             }
-        else
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        p = 0x8014A118u + (u32)i * 76u;
-                        n0 = 0;
-                        n1 = 0;
-                        n2 = 0;
-                        n3 = 0;
-                        if (pp_ld_u32(pp_ld_u32(pp_ld_u32(p + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/) == 0)
-                            {
-                                continue;
-                            }
-                        for (j = 0; j < 13; j++)
-                            {
-                                if (j < 6)
-                                    {
-                                        pp_st_s8(0x80150E30u + (u32)i * 13u + (u32)j * 1u, 1);
-                                    }
-                                else
-                                    {
-                                        pp_st_s8(0x80150E30u + (u32)i * 13u + (u32)j * 1u, 0);
-                                    }
-                            }
-                        for (k = 0; k != 6; k++)
-                            {
-                                track = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(p + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/) + 0 /*.base*/) + 140 /*.tracks*/ + (u32)k * 96u;
-                                n0 = n0 + unl_bitcount(pp_ld_u16(track + 92 /*.unk5C*/) & 255, 16);
-                                n1 = n1 + unl_bitcount(pp_ld_u16(track + 92 /*.unk5C*/) & 65280, 16);
-                            }
-                        for (k = 0; k != 4; k++)
-                            {
-                                cup = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(p + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/) + 0 /*.base*/) + 1292 /*.cups*/ + (u32)k * 64u;
-                                n2 = n2 + unl_bitcount(pp_ld_u16(cup + 60 /*.unk3C*/) & 255, 16);
-                                n3 = n3 + unl_bitcount(pp_ld_u16(cup + 60 /*.unk3C*/) & 65280, 16);
-                            }
-                        if (n0 >= 48)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + 6 * 1u, 1);
-                            }
-                        if (n1 >= 24)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + 7 * 1u, 1);
-                            }
-                        if (n1 >= 36)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + 8 * 1u, 1);
-                            }
-                        if (n2 >= 32)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + 9 * 1u, 1);
-                            }
-                        if (n3 >= 16)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + 10 * 1u, 1);
-                            }
-                        if (n3 >= 24)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + 11 * 1u, 1);
-                            }
-                        if (n0 >= 48 && n1 >= 48 && n2 >= 32 && n3 >= 32)
-                            {
-                                pp_st_s8(0x80150E30u + (u32)i * 13u + 12 * 1u, 1);
-                            }
-                    }
+            for (k = 0; k != 6; k++) {
+                n0 = n0 + bitcount(profile->track[k].coins & 255);
+                n1 = n1 + bitcount(profile->track[k].coins & 65280);
             }
-        if (LD(cheat_allparts) == 1)
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        if (pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/) == 0)
-                            {
-                                continue;
-                            }
-                        for (j = 0; j < 8; j++)
-                            {
-                                if (j == 6 || j == 7)
-                                    {
-                                        pp_st_s8(0x80150EB8u + (u32)i * 8u + (u32)j * 1u, 0);
-                                    }
-                                else
-                                    {
-                                        pp_st_s8(0x80150EB8u + (u32)i * 8u + (u32)j * 1u, 1);
-                                    }
-                            }
-                        for (j = 0; j < 9; j++)
-                            {
-                                pp_st_s8(0x80150ED8u + (u32)i * 9u + (u32)j * 1u, 1);
-                            }
-                        for (j = 0; j < 5; j++)
-                            {
-                                pp_st_s8(0x80150F00u + (u32)i * 5u + (u32)j * 1u, 1);
-                            }
-                        for (j = 0; j < 6; j++)
-                            {
-                                pp_st_s8(0x80150F40u + (u32)i * 6u + (u32)j * 1u, 1);
-                            }
-                    }
+            for (k = 0; k != 4; k++) {
+                n2 = n2 + bitcount(profile->stunt[k].coins & 255);
+                n3 = n3 + bitcount(profile->stunt[k].coins & 65280);
             }
-        else
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        sum = 0;
-                        data = pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/);
-                        if (data == 0)
-                            {
-                                continue;
-                            }
-                        for (k = 0; k < 12; k++)
-                            {
-                                sum = sum + pp_ld_s32(LDR(ghost_44024, data, base) + 140 /*.tracks*/ + (u32)k * 96u + 88 /*.unk58*/);
-                            }
-                        sum = pp_div_s32(sum, 10);
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 0 * 1u, 1);
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 1 * 1u, 1);
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 2 * 1u, (s8)(sum >= 200));
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 3 * 1u, (s8)(sum >= 200));
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 4 * 1u, (s8)(sum >= 500));
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 5 * 1u, (s8)(sum >= 500));
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 6 * 1u, 0);
-                        pp_st_s8(0x80150EB8u + (u32)i * 8u + 7 * 1u, 0);
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 0 * 1u, 1);
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 1 * 1u, 1);
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 2 * 1u, 1);
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 3 * 1u, (s8)(sum >= 250));
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 4 * 1u, (s8)(sum >= 500));
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 5 * 1u, (s8)(sum >= 800));
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 6 * 1u, (s8)(sum >= 1200));
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 7 * 1u, (s8)(sum >= 1600));
-                        pp_st_s8(0x80150ED8u + (u32)i * 9u + 8 * 1u, (s8)(sum >= 2000));
-                        pp_st_s8(0x80150F00u + (u32)i * 5u + 0 * 1u, 1);
-                        pp_st_s8(0x80150F00u + (u32)i * 5u + 1 * 1u, (s8)(sum >= 300));
-                        pp_st_s8(0x80150F00u + (u32)i * 5u + 2 * 1u, (s8)(sum >= 1200));
-                        pp_st_s8(0x80150F00u + (u32)i * 5u + 3 * 1u, (s8)(sum >= 100));
-                        pp_st_s8(0x80150F00u + (u32)i * 5u + 4 * 1u, (s8)(sum >= 600));
-                        pp_st_s8(0x80150F40u + (u32)i * 6u + 0 * 1u, 1);
-                        pp_st_s8(0x80150F40u + (u32)i * 6u + 1 * 1u, 1);
-                        pp_st_s8(0x80150F40u + (u32)i * 6u + 2 * 1u, 1);
-                        pp_st_s8(0x80150F40u + (u32)i * 6u + 3 * 1u, (s8)(sum >= 150));
-                        pp_st_s8(0x80150F40u + (u32)i * 6u + 4 * 1u, (s8)(sum >= 400));
-                        pp_st_s8(0x80150F40u + (u32)i * 6u + 5 * 1u, (s8)(sum >= 700));
-                    }
+            if (n0 >= 48)
+                NAT_AT(unlock_cars, i).car[6] = 1;
+            if (n1 >= 24)
+                NAT_AT(unlock_cars, i).car[7] = 1;
+            if (n1 >= 36)
+                NAT_AT(unlock_cars, i).car[8] = 1;
+            if (n2 >= 32)
+                NAT_AT(unlock_cars, i).car[9] = 1;
+            if (n3 >= 16)
+                NAT_AT(unlock_cars, i).car[10] = 1;
+            if (n3 >= 24)
+                NAT_AT(unlock_cars, i).car[11] = 1;
+            if (n0 >= 48 && n1 >= 48 && n2 >= 32 && n3 >= 32)
+                NAT_AT(unlock_cars, i).car[12] = 1;
+        }
+    }
+    if (cheat_allparts == 1) {
+        for (i = 0; i < num_humans; i++) {
+            if (loaded_profile(owners[nat_idx(i, 4)]) == NULL)
+                continue;
+            for (j = 0; j < 8; j++) {
+                if (j == 6 || j == 7)
+                    NAT_AT(NAT_AT(unlock_trans, i).trans, j) = 0;
+                else
+                    NAT_AT(NAT_AT(unlock_trans, i).trans, j) = 1;
             }
-        if (LD(cheat_alltracks) == 1)
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        for (j = 0; j < 19; j++)
-                            {
-                                pp_st_s8(0x80150DD8u + (u32)i * 19u + (u32)j * 1u, 1);
-                            }
+            for (j = 0; j < 9; j++)
+                NAT_AT(NAT_AT(unlock_engines, i).engine, j) = 1;
+            for (j = 0; j < 5; j++)
+                NAT_AT(NAT_AT(unlock_tires, i).tire, j) = 1;
+            for (j = 0; j < 6; j++)
+                NAT_AT(NAT_AT(unlock_frames, i).frame, j) = 1;
+        }
+    } else {
+        for (i = 0; i < num_humans; i++) {
+            sum = 0;
+            profile = loaded_profile(owners[nat_idx(i, 4)]);
+            if (profile == NULL)
+                continue;
+            for (k = 0; k < 12; k++)
+                sum = sum + profile->track[k].mileage;
+            sum = pp_div_s32(sum, 10);
+            NAT_AT(unlock_trans, i).trans[0] = 1;
+            NAT_AT(unlock_trans, i).trans[1] = 1;
+            NAT_AT(unlock_trans, i).trans[2] = (s8)(sum >= 200);
+            NAT_AT(unlock_trans, i).trans[3] = (s8)(sum >= 200);
+            NAT_AT(unlock_trans, i).trans[4] = (s8)(sum >= 500);
+            NAT_AT(unlock_trans, i).trans[5] = (s8)(sum >= 500);
+            NAT_AT(unlock_trans, i).trans[6] = 0;
+            NAT_AT(unlock_trans, i).trans[7] = 0;
+            NAT_AT(unlock_engines, i).engine[0] = 1;
+            NAT_AT(unlock_engines, i).engine[1] = 1;
+            NAT_AT(unlock_engines, i).engine[2] = 1;
+            NAT_AT(unlock_engines, i).engine[3] = (s8)(sum >= 250);
+            NAT_AT(unlock_engines, i).engine[4] = (s8)(sum >= 500);
+            NAT_AT(unlock_engines, i).engine[5] = (s8)(sum >= 800);
+            NAT_AT(unlock_engines, i).engine[6] = (s8)(sum >= 1200);
+            NAT_AT(unlock_engines, i).engine[7] = (s8)(sum >= 1600);
+            NAT_AT(unlock_engines, i).engine[8] = (s8)(sum >= 2000);
+            NAT_AT(unlock_tires, i).tire[0] = 1;
+            NAT_AT(unlock_tires, i).tire[1] = (s8)(sum >= 300);
+            NAT_AT(unlock_tires, i).tire[2] = (s8)(sum >= 1200);
+            NAT_AT(unlock_tires, i).tire[3] = (s8)(sum >= 100);
+            NAT_AT(unlock_tires, i).tire[4] = (s8)(sum >= 600);
+            NAT_AT(unlock_frames, i).frame[0] = 1;
+            NAT_AT(unlock_frames, i).frame[1] = 1;
+            NAT_AT(unlock_frames, i).frame[2] = 1;
+            NAT_AT(unlock_frames, i).frame[3] = (s8)(sum >= 150);
+            NAT_AT(unlock_frames, i).frame[4] = (s8)(sum >= 400);
+            NAT_AT(unlock_frames, i).frame[5] = (s8)(sum >= 700);
+        }
+    }
+    if (cheat_alltracks == 1) {
+        for (i = 0; i < num_humans; i++)
+            for (j = 0; j < 19; j++)
+                *unlock_track(i, j) = 1;
+    } else {
+        for (i = 0; i < num_humans; i++) {
+            total2 = 0;
+            total = 0;
+            for (j = 0; j < 19; j++)
+                *unlock_track(i, j) = 0;
+            *unlock_track(i, 0) = 1;
+            *unlock_track(i, 1) = 1;
+            *unlock_track(i, 2) = 1;
+            *unlock_track(i, 3) = 1;
+            *unlock_track(i, 14) = 1;
+            *unlock_track(i, 6) = 1;
+            *unlock_track(i, 7) = 1;
+            *unlock_track(i, 8) = 1;
+            *unlock_track(i, 9) = 1;
+            profile = loaded_profile(owners[nat_idx(i, 4)]);
+            if (profile == NULL)
+                continue;
+            for (k = 0; k < 4; k++)
+                total = total + profile->stunt[k].points;
+            for (q = 0; q < 8; q++)
+                total2 = total2 + profile->battle[q].points;
+            *unlock_track(i, 15) = (u8)(total >= 100000);
+            *unlock_track(i, 16) = (u8)(total >= 250000);
+            *unlock_track(i, 17) = (u8)(total >= 500000);
+            *unlock_track(i, 18) = (u8)(total >= 1000000);
+            *unlock_track(i, 10) = (u8)(total2 >= 100);
+            *unlock_track(i, 11) = (u8)(total2 >= 250);
+            *unlock_track(i, 12) = (u8)(total2 >= 500);
+            *unlock_track(i, 13) = (u8)(total2 >= 1000);
+        }
+    }
+    if (cheat_alltracks == 1) {
+        for (i = 0; i < num_humans; i++) {
+            for (j = 0; j < 4; j++)
+                NAT_AT(NAT_AT(unlock_circuits, i).circuit, j) = 1;
+        }
+        if (unk_80156994 == 0)
+            NAT_AT(unlock_circuits, i).circuit[2] = 0;      /* once, after the loop, with i == num_humans (the original's brace): a fifth player's row is past the table */
+    } else {
+        i = 0;
+        if (i < num_humans) {
+            do {
+                profile = loaded_profile(owners[nat_idx(i, 4)]);
+                if (profile == NULL)
+                    continue;
+                for (j = 0; j < 4; j++)
+                    NAT_AT(NAT_AT(unlock_circuits, i).circuit, j) = 0;
+                NAT_AT(unlock_circuits, i).circuit[0] = 1;
+                if (profile->circuit[0].first != 0 || profile->circuit[0].second != 0 || profile->circuit[0].third != 0 || circuit_placed.item1 != 0) {
+                    NAT_AT(unlock_circuits, i).circuit[1] = 1;
+                    *unlock_track(i, 4) = 1;
+                }
+                if (unk_80156994 == 0) {
+                    if (profile->circuit[1].first != 0 || profile->circuit[1].second != 0 || profile->circuit[1].third != 0 || circuit_placed.item3 != 0)
+                        NAT_AT(unlock_circuits, i).circuit[3] = 1;
+                } else {
+                    if (profile->circuit[1].first != 0 || profile->circuit[1].second != 0 || profile->circuit[1].third != 0 || circuit_placed.item2 != 0) {
+                        NAT_AT(unlock_circuits, i).circuit[2] = 1;
+                        *unlock_track(i, 5) = 1;
                     }
-            }
-        else
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        total2 = 0;
-                        total = 0;
-                        for (j = 0; j < 19; j++)
-                            {
-                                pp_st_s8(0x80150DD8u + (u32)i * 19u + (u32)j * 1u, 0);
-                            }
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 0 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 1 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 2 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 3 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 14 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 6 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 7 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 8 * 1u, 1);
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 9 * 1u, 1);
-                        data = pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/);
-                        if (data == 0)
-                            {
-                                continue;
-                            }
-                        cup2 = LDR(ghost_44024, data, base) + 1292 /*.cups*/;
-                        stunt = LDR(ghost_44024, data, base) + 1548 /*.stunts*/;
-                        for (k = 0; k < 4; k++)
-                            {
-                                total = total + pp_ld_s32(cup2 + (u32)k * 64u + 12 /*.unk0C*/);
-                            }
-                        for (q = 0; q < 8; q++)
-                            {
-                                total2 = total2 + pp_ld_u16(stunt + (u32)q * 12u + 8 /*.unk8*/);
-                            }
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 15 * 1u, (s8)(total >= 100000));
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 16 * 1u, (s8)(total >= 250000));
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 17 * 1u, (s8)(total >= 500000));
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 18 * 1u, (s8)(total >= 1000000));
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 10 * 1u, (s8)(total2 >= 100));
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 11 * 1u, (s8)(total2 >= 250));
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 12 * 1u, (s8)(total2 >= 500));
-                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 13 * 1u, (s8)(total2 >= 1000));
-                    }
-            }
-        if (LD(cheat_alltracks) == 1)
-            {
-                for (i = 0; i < LD(g_num_humans); i++)
-                    {
-                        for (j = 0; j < 4; j++)
-                            {
-                                pp_st_s8(0x80150E88u + (u32)i * 4u + (u32)j * 1u, 1);
-                            }
-                    }
-                if (pp_ld_s8(0x80156994u) == 0)
-                    {
-                        pp_st_s8(0x80150E88u + (u32)i * 4u + 2 * 1u, 0);
-                    }
-            }
-        else
-            {
-                i = 0;
-                if (i < LD(g_num_humans))
-                    {
-                        do
-                            {
-                                data4 = pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/);
-                                if (data4 == 0)
-                                    {
-                                        continue;
-                                    }
-                                base = LDR(ghost_44024, data4, base);
-                                for (j = 0; j < 4; j++)
-                                    {
-                                        pp_st_s8(0x80150E88u + (u32)i * 4u + (u32)j * 1u, 0);
-                                    }
-                                pp_st_s8(0x80150E88u + (u32)i * 4u + 0 * 1u, 1);
-                                if (pp_ld_u16(base + 1644 /*.modes*/ + 1 * 28u + 2 /*.unk2*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 1 * 28u + 4 /*.unk4*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 1 * 28u + 6 /*.unk6*/) != 0 || pp_ld_s8(0x80150F7Cu + 1 * 1u) != 0)
-                                    {
-                                        pp_st_s8(0x80150E88u + (u32)i * 4u + 1 * 1u, 1);
-                                        pp_st_s8(0x80150DD8u + (u32)i * 19u + 4 * 1u, 1);
-                                    }
-                                if (pp_ld_s8(0x80156994u) == 0)
-                                    {
-                                        if (pp_ld_u16(base + 1644 /*.modes*/ + 2 * 28u + 2 /*.unk2*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 2 * 28u + 4 /*.unk4*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 2 * 28u + 6 /*.unk6*/) != 0 || pp_ld_s8(0x80150F7Cu + 3 * 1u) != 0)
-                                            {
-                                                pp_st_s8(0x80150E88u + (u32)i * 4u + 3 * 1u, 1);
-                                            }
-                                    }
-                                else
-                                    {
-                                        if (pp_ld_u16(base + 1644 /*.modes*/ + 2 * 28u + 2 /*.unk2*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 2 * 28u + 4 /*.unk4*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 2 * 28u + 6 /*.unk6*/) != 0 || pp_ld_s8(0x80150F7Cu + 2 * 1u) != 0)
-                                            {
-                                                pp_st_s8(0x80150E88u + (u32)i * 4u + 2 * 1u, 1);
-                                                pp_st_s8(0x80150DD8u + (u32)i * 19u + 5 * 1u, 1);
-                                            }
-                                        if (pp_ld_u16(base + 1644 /*.modes*/ + 3 * 28u + 2 /*.unk2*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 3 * 28u + 4 /*.unk4*/) != 0 || pp_ld_u16(base + 1644 /*.modes*/ + 3 * 28u + 6 /*.unk6*/) != 0 || pp_ld_s8(0x80150F7Cu + 3 * 1u) != 0)
-                                            {
-                                                pp_st_s8(0x80150E88u + (u32)i * 4u + 3 * 1u, 1);
-                                            }
-                                    }
-                            }
-                        while (++i < LD(g_num_humans));
-                        if (data4)
-                            {
-                            }
-                    }
-            }
+                    if (profile->circuit[2].first != 0 || profile->circuit[2].second != 0 || profile->circuit[2].third != 0 || circuit_placed.item3 != 0)
+                        NAT_AT(unlock_circuits, i).circuit[3] = 1;
+                }
+            } while (++i < num_humans);
+        }
     }
 }
 
 PPRet pp_thunk_unl_recompute(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_unl_recompute();
+    {
+        const ProfileOwner *owners[4];
+        s32 i;
+
+        for (i = 0; i < 4; i++)
+            owners[i] = nat_profile_owner_view(players[i].handle_48);
+        pp_unl_recompute(owners);
+    }
     return r;
 }
 const PPPortInfo pp_info_unl_recompute = { "unl_recompute", 0x800F2A28u, "", 'v', 32, pp_thunk_unl_recompute, 'g' };

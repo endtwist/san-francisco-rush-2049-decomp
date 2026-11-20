@@ -993,3 +993,13 @@ model_record_f10_get	render/model_record_f10_get.c	0x800ABB58	r3-U5-pointers-phy
 pqdownheap	inflate/pqdownheap.c	0x800A928C	r3-U5-pointers-physics-render-inflate	types.h	PASS	859 cases; 33 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
 scan_tree	inflate/scan_tree.c	0x800A9710	r3-U5-pointers-physics-render-inflate	types.h	PASS	1809 cases; 280 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
 send_tree	inflate/send_tree.c	0x800A8778	r3-U5-pointers-physics-render-inflate	types.h	PASS	4428 cases; 31 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+stunt_detect_flip	modes/stunt_detect_flip.c	0x800C2430	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	8182 cases
+stunt_detect_spin	modes/stunt_detect_spin.c	0x800C26C4	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	8278 cases
+code_string_encode	modes/code_string_encode.c	0x800DC3F8	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	4253 cases
+snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	0x800C84FC	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	1 cases
+AnimateSpeed	hud/AnimateSpeed.c	0x800EF8F4	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	368 cases
+circuit_code_build	save/circuit_code_build.c	0x800F42C8	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	1 cases
+init_state_begin	modes/init_state_begin.c	0x800C9BE0	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	480 cases
+unl_recompute	modes/unl_recompute.c	0x800F2A28	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	1742 cases
+pak_note_block_checksum_update	objects/pak_note_block_checksum_update.c	0x800CD748	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	23 cases
+player_conditional_check	race/player_conditional_check.c	0x800D54E0	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	25 cases

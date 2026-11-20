@@ -16,8 +16,6 @@ menu_assets.header	0x8017A4EC
 menu_assets.strings	0x8017A4F0
 road_graph.branches	0x801407FC
 route_pts	0x801407F4
-snd_buffers.listener	0x8011025C
-snd_buffers.voice_manager	0x80110260
 snd_voices.table	0x80144C48
 st_seq.current_context	0x8004BE80
 venue_scene_records	0x801392D0

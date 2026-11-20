@@ -1,24 +1,31 @@
 {
  "AnimateSpeed": {
-  "code_lines": 84,
-  "equivalent": 2,
-  "executed_lines": 83,
-  "killed": 4,
+  "cases": 368,
+  "cases_left_out": 6,
+  "code_lines": 83,
+  "equivalent": 0,
+  "executed_lines": 80,
+  "killed": 7,
   "log": [
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 75: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 80: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 74: SURVIVED",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 93: killed",
-   "' - ' -> ' + ' line 64: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 47: SURVIVED",
-   "' + ' -> ' - ' line 101: killed",
-   "' + ' -> ' - ' line 53: killed"
+   "' != ' -> ' == ' line 87: killed",
+   "' + ' -> ' - ' line 106: killed",
+   "' * ' -> ' + ' line 73: killed",
+   "' + ' -> ' - ' line 77: SURVIVED",
+   "' + ' -> ' - ' line 110: killed",
+   "' + ' -> ' - ' line 78: SURVIVED",
+   "' == ' -> ' != ' line 79: killed",
+   "' != ' -> ' == ' line 108: killed",
+   "' < ' -> ' <= ' line 70: SURVIVED",
+   "' != ' -> ' == ' line 68: SURVIVED",
+   "' != ' -> ' == ' line 111: killed",
+   "' * ' -> ' + ' line 67: SURVIVED"
   ],
-  "mutants": 6,
-  "sites_executed": 66,
-  "sites_total": 66,
+  "mutants": 12,
+  "sites_executed": 29,
+  "sites_total": 30,
   "src": "game/hud/AnimateSpeed.c",
-  "src_sha": "42bae126851d33adbb7f6903bc97688aa3d146073a5d054111704772e23b878a"
+  "src_sha": "ae059462a17812afc6c56407c97168c619fbcf77950199fe01c31caba44caa36",
+  "via": "native-diffcheck"
  },
  "attract_state_run": {
   "cases": 1621,

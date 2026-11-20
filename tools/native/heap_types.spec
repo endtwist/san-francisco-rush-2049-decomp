@@ -2262,3 +2262,6 @@ struct static_tree_desc_s 20
 root static_desc 0x8011E9D4 static_tree_desc_s 3 fixed
 root static_ltree 0x801249F0 ct_data_s 288 fixed
 root static_dtree 0x80124E70 ct_data_s 30 fixed
+# ---- round 3, U6-pointers-objects-race-hud-modes
+#   snd_listener_voice_pools_init: the float 0x8013C090 (its second argument f32 arg3) sits where the model has the fifth 10-byte row of ctrl_config (only its steer_kind byte is a member)
+global unk_8013C090 0x8013C090 f32

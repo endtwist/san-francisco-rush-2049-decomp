@@ -2496,9 +2496,10 @@ root	car_part_slots		0x80139320	0	64	52	64	be	struct	CarPartSlot
 root	unk_8013A021		0x8013A021	0	1	1	1	be	u8				37
 root	profile_bodies		0x8013A028	0	2064	4	2064	be	struct	ProfileBlock			
 root	ctrl_config		0x8013C068	0	10	4	10	be	struct	ctrl_config_t			
-root	unk_8013C090		0x8013C090	0	32	1	32	be	struct	unk_8013C090_t			
+root	unk_8013C090		0x8013C090	0	4	1	4	be	f32				1000000
 root	blast_effects		0x8013C094	0	2	1	2	be	struct	blast_effects_t			
 root	arr_8013C098		0x8013C098	0	24	6	24	be	struct	arr_8013C098_t			
+root	unk_8013C0A4		0x8013C0A4	0	4	3	4	be	f32				522
 root	unk_8013C228		0x8013C228	0	1	10	1	be	u8				1100
 root	unk_8013C234		0x8013C234	0	4	1	4	be	s32				2
 root	blast_effects_8013C238		0x8013C238	0	4	50	4	be	struct	blast_effects_8013C238_t			
@@ -23811,8 +23812,6 @@ member	unk_801391FC_t	unk_6C	0x6C	32	4	1	4	be	u32			access trace	22
 member	unk_801391FC_t	unk_90	0x90	36	4	1	4	be	u32			access trace	22
 member	unk_801391FC_t	unk_98	0x98	40	4	1	4	be	u32			access trace	22
 member	unk_801391FC_t	unk_9C	0x9C	44	4	1	4	be	u32			access trace	22
-member	unk_8013C090_t	unk_0	0x0	0	4	1	4	be	f32			access trace	22
-member	unk_8013C090_t	unk_14	0x14	4	4	3	4	be	f32			access trace	522
 member	unk_8013E5E4_t	unk_0_	0x0	0	4	1	4	be	u32		unk_3:u8@0,unk_2:u8@1,unk_1:u8@2,unk_0:u8@3	access trace	1
 member	unk_8013E5E4_t	unk_8_	0x8	4	4	1	4	be	u32		unk_B:u8@0,unk_A:u8@1,unk_9:u8@2,unk_8:u8@3	access trace	1
 member	unk_8013E5E4_t	unk_C_	0xC	8	4	1	4	be	u32		unk_F:u8@0,unk_E:u8@1,unk_D:u8@2,unk_C:u8@3	access trace	1
