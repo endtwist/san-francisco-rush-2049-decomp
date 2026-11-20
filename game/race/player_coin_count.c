@@ -4,7 +4,7 @@
  * for the current track (track_index) and mode. lane is the bit mask the count
  * uses (0xFF00 or 0xFF).
  *
- * Native: the player is players[index] (its handle word is the N64 address of the profile slot, default_car[selector], set on first use; the
+ * Native: the player is players[index] (its handle is a pointer to the profile slot, default_car[selector], set on first use; the
  * selector is the byte at +1 of the first word, `car`), the profile is reached through the typed chain of profile_types.h (slot, object,
  * resource, NlProfile) that the thunk builds from the handle; the coins are NlProfile.track[mode].coins (modes 0..5) and
  * NlProfile.stunt[mode - 14].coins (modes 14..17). The bit count is the callee unl_bitcount (a direct call in the end state; under the
@@ -42,15 +42,15 @@ u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
     if (mode >= 0 && mode < 6) {
         const ProfileResource *resource;
 
-        if (player->handle_48 == 0)
-            player->handle_48 = nat_map_n64(&default_car[NAT_IDX(player_selector(player), 4)]);
+        if (player->handle_48 == NULL)
+            player->handle_48 = &default_car[NAT_IDX(player_selector(player), 4)];
         resource = owner->object->resource;
         if (resource == NULL)
             return 16;
         bits = resource->fields->track[mode].coins;
     } else if (mode >= 14 && mode < 18) {
-        if (player->handle_48 == 0)
-            player->handle_48 = nat_map_n64(&default_car[NAT_IDX(player_selector(player), 4)]);
+        if (player->handle_48 == NULL)
+            player->handle_48 = &default_car[NAT_IDX(player_selector(player), 4)];
         bits = owner->object->resource->fields->stunt[mode - 14].coins;
     } else {
         bits = 0;
@@ -72,7 +72,7 @@ PPRet pp_thunk_player_coin_count(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     PlayerRec *player = &players[NAT_IDX(a[0].v.i, 4)];
-    u32 handle = player->handle_48 ? player->handle_48 : nat_map_n64(&default_car[NAT_IDX(player_selector(player), 4)]);
+    u32 handle = nat_map_n64(player->handle_48 ? player->handle_48 : &default_car[NAT_IDX(player_selector(player), 4)]);
 
     r.i = player_coin_count((s32)a[0].v.i, (s32)a[1].v.i, nat_profile_owner_view(handle));
     return r;

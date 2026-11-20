@@ -33,7 +33,7 @@ u32 pp_track_coin_collected(const PlayerRec *player, const ProfileOwner *default
         return 1;
     selector = track_index;
     if (selector >= 0 && selector < 6) {
-        if (player->handle_48 == 0) {
+        if (player->handle_48 == NULL) {
             profile = default_owner->object->resource->fields;         /* slot +0, object +44, handle +0 */
         } else {
             if (ref_car->resource == NULL)
@@ -43,7 +43,7 @@ u32 pp_track_coin_collected(const PlayerRec *player, const ProfileOwner *default
         return profile->track[selector].coins & mask;                 /* +232 + selector * 96 */
     }
     if (selector >= 14 && selector < 18) {
-        if (player->handle_48 == 0)
+        if (player->handle_48 == NULL)
             profile = default_owner->object->resource->fields;
         else
             profile = ref_car->resource->fields;
@@ -59,8 +59,8 @@ PPRet pp_thunk_track_coin_collected(const PPArg *a)
         s32 index = (s32)a[0].v.i;
         const PlayerRec *player = &players[nat_idx(index, 4)];
         const ProfileOwner *owner = nat_profile_owner_view(nat_map_n64(&default_car[nat_idx(player->port, 4)]));
-        u32 ref = player->handle_48;
-        const ProfileObject *ref_car = ref ? nat_profile_object_view(nat_peek_u32(ref)) : NULL;
+        u32 ref = player->handle_48 ? nat_map_n64(player->handle_48) : 0;
+        const ProfileObject *ref_car = player->handle_48 ? nat_profile_object_view(nat_peek_u32(ref)) : NULL;
 
         r.i = pp_track_coin_collected(player, owner, ref_car, (s32)a[1].v.i);
     }

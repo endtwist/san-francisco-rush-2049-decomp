@@ -16,291 +16,111 @@
  * and, xor, multiply, divide or add.
  * The table at +80 is written by a helper named profile_track_option_set in the code.
  *
+ * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h). The four tables are one selector-to-byte map each (option_table_index, shared with profile_option_get by
+ * copy: each file keeps its own static helper), the checksum is the native pp_pak_block_checksum over the table's bytes (stored in the group's checksum member) and the dirty range
+ * is the N64 address of that member, passed with the note handle to pak_note_mark_dirty (a registry call). A handle with
+ * a note but no data link is a fault (the original read through address 0).
+ *
+ * dc-inline: 0x800B466C
+ *
  * ROM: 0x800B4818 (720 bytes)
  * ROM: 0x800B4738  profile_track_option_set
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
-static u32 pp_pak_block_checksum(u32 data, u32 size);
-static void pp_profile_track_option_set(u32 handle, u8 selector, s8 value);
-static void pp_profile_option_primary_set(u32 handle, u8 selector, s8 value);
-static void pp_profile_option_secondary_set(u32 handle, u8 selector, s8 value);
-static void pp_profile_option_fallback_set(u32 handle, u8 selector, s8 value);
-void pp_profile_option_set(u32 handle, u8 selector, s8 value);
+u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-static
-u32 pp_pak_block_checksum(u32 data, u32 size)
+void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
+
+/* the byte (0-based) of the table that `selector` names, -1 for a selector the table has no byte for; table 0: +80, 1: +100, 2: +116, 3: +136 */
+static s32 option_table_index(s32 table, u8 selector)
 {
-    {
-        u32 cursor = data;
-        u32 result = 0;
-        u32 value;
-        while (size != 0)
-            {
-                value = pp_ld_u8(cursor);
-                switch (value & 7)
-                    {
-                        case ((u32)0):
-                            result = result - value;
-                        cursor++;
-                        break;
-                        case ((u32)1):
-                            result = result | value;
-                        cursor++;
-                        break;
-                        case ((u32)2):
-                            result = result & value;
-                        cursor++;
-                        break;
-                        case ((u32)3):
-                            result = result ^ value;
-                        cursor++;
-                        break;
-                        case ((u32)4):
-                            result = result * value;
-                        cursor++;
-                        break;
-                        case ((u32)5):
-                            result = pp_div_u32(result, value);
-                        cursor++;
-                        break;
-                        default:
-                            result = result + value;
-                        cursor++;
-                        break;
-                    }
-                size--;
-            }
-        return result;
+    switch (selector) {
+    case 21: return table == 0 ? 0 : -1;
+    case 22: return table == 0 ? 1 : -1;
+    case 23: return table == 0 ? 2 : 0;
+    case 24: return table == 0 ? 3 : -1;
+    case 26: return table == 0 ? 4 : -1;
+    case 27: return table == 0 ? 5 : -1;
+    case 28: return table == 0 ? 6 : 1;
+    case 29: return table == 0 ? 7 : 2;
+    case 30: return table == 0 ? 8 : 3;
+    case 31: return table == 0 ? 9 : -1;
+    case 32: return table == 2 ? 4 : -1;
+    case 33: return table == 2 ? 5 : -1;
+    case 34: return table == 2 ? 6 : -1;
+    case 35: return table == 2 ? 7 : -1;
+    case 36: return table == 2 ? 8 : -1;
+    case 37: return table == 1 ? 4 : -1;
+    case 38: return table == 1 ? 5 : -1;
+    case 39: return table == 1 ? 6 : -1;
+    case 40: return table == 1 ? 7 : -1;
+    default: return -1;
     }
 }
 
-static
-void pp_profile_track_option_set(u32 handle, u8 selector, s8 value)
+void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value)
 {
-    {
-        u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
-        u32 field;
-        switch ((s32)selector)
-            {
-                case 21:
-                    field = data + 80 * 1u;
-                break;
-                case 22:
-                    field = data + 81 * 1u;
-                break;
-                case 23:
-                    field = data + 82 * 1u;
-                break;
-                case 24:
-                    field = data + 83 * 1u;
-                break;
-                case 26:
-                    field = data + 84 * 1u;
-                break;
-                case 27:
-                    field = data + 85 * 1u;
-                break;
-                case 28:
-                    field = data + 86 * 1u;
-                break;
-                case 29:
-                    field = data + 87 * 1u;
-                break;
-                case 30:
-                    field = data + 88 * 1u;
-                break;
-                case 31:
-                    field = data + 89 * 1u;
-                break;
-                default:
-                    return;
-            }
-        if (value == pp_ld_s8(field))
-            return;
-        pp_st_s8(field, value);
-        pp_st_u32(data + 72 * 1u, pp_pak_block_checksum(data + 76 * 1u, 16));
-        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 72 * 1u, 20);
-    }
-}
+    ProfileSlot *slot = handle->slot;
+    ProfileBlock *data;
+    s32 mode;
+    s32 table;
+    s32 index;
+    u8 *field;
+    u32 *words;
+    /* per table: first byte, bytes the checksum covers, bytes marked dirty from the checksum word (sum_a / sum_6 / sum_4 / sum_5) */
+    static const u32 first[4] = { 80, 100, 116, 136 };
+    static const u32 sum_len[4] = { 16, 12, 16, 8 };
+    static const u32 dirty_len[4] = { 20, 16, 20, 12 };
 
-static
-void pp_profile_option_primary_set(u32 handle, u8 selector, s8 value)
-{
-    {
-        u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
-        u32 field;
-        switch ((s32)selector)
-            {
-                case 23:
-                    field = data + 100 * 1u;
-                break;
-                case 28:
-                    field = data + 101 * 1u;
-                break;
-                case 29:
-                    field = data + 102 * 1u;
-                break;
-                case 30:
-                    field = data + 103 * 1u;
-                break;
-                case 37:
-                    field = data + 104 * 1u;
-                break;
-                case 38:
-                    field = data + 105 * 1u;
-                break;
-                case 39:
-                    field = data + 106 * 1u;
-                break;
-                case 40:
-                    field = data + 107 * 1u;
-                break;
-                default:
-                    return;
-            }
-        if (value == pp_ld_s8(field))
-            return;
-        pp_st_s8(field, value);
-        pp_st_u32(data + 92 * 1u, pp_pak_block_checksum(data + 96 * 1u, 12));
-        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 92 * 1u, 16);
+    if (slot->next == NULL) {
+        return;
     }
-}
-
-static
-void pp_profile_option_secondary_set(u32 handle, u8 selector, s8 value)
-{
-    {
-        u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
-        u32 field;
-        switch ((s32)selector)
-            {
-                case 23:
-                    field = data + 116 * 1u;
-                break;
-                case 28:
-                    field = data + 117 * 1u;
-                break;
-                case 29:
-                    field = data + 118 * 1u;
-                break;
-                case 30:
-                    field = data + 119 * 1u;
-                break;
-                case 32:
-                    field = data + 120 * 1u;
-                break;
-                case 33:
-                    field = data + 121 * 1u;
-                break;
-                case 34:
-                    field = data + 122 * 1u;
-                break;
-                case 35:
-                    field = data + 123 * 1u;
-                break;
-                case 36:
-                    field = data + 124 * 1u;
-                break;
-                default:
-                    return;
-            }
-        if (value == pp_ld_s8(field))
+    data = pb_data(slot);
+    if (selector < 21) {
+        field = pb_at(data, 32u + selector, 1);
+        if (value == (s8)*field) {
             return;
-        pp_st_s8(field, value);
-        pp_st_u32(data + 108 * 1u, pp_pak_block_checksum(data + 112 * 1u, 16));
-        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 108 * 1u, 20);
+        }
+        *field = (u8)value;
+        data->opt_sum = pp_pak_block_checksum(pb_at(data, 32, 21), 21);
+        pak_note_mark_dirty(pb_note(slot), nat_map_n64(&data->opt_sum), 25);
+        return;
     }
-}
-
-static
-void pp_profile_option_fallback_set(u32 handle, u8 selector, s8 value)
-{
-    {
-        u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
-        u32 field;
-        switch ((s32)selector)
-            {
-                case 23:
-                    field = data + 136 * 1u;
-                break;
-                case 28:
-                    field = data + 137 * 1u;
-                break;
-                case 29:
-                    field = data + 138 * 1u;
-                break;
-                case 30:
-                    field = data + 139 * 1u;
-                break;
-                default:
-                    return;
-            }
-        if (value == pp_ld_s8(field))
-            return;
-        pp_st_s8(field, value);
-        pp_st_u32(data + 128 * 1u, pp_pak_block_checksum(data + 132 * 1u, 8));
-        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 128 * 1u, 12);
+    mode = track_index;
+    if ((mode >= 0 && mode < 6) || (mode >= 19 && mode < 25)) {
+        table = 0;
+    } else if (mode >= 6 && mode < 14) {
+        table = 1;
+    } else if (mode >= 14 && mode < 18) {
+        table = 2;
+    } else {
+        table = 3;
     }
-}
-
-void pp_profile_option_set(u32 handle, u8 selector, s8 value)
-{
-    {
-        u32 data;
-        u32 field;
-        s32 mode;
-        if (pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) == 0)
-            return;
-        data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
-        if (selector < 21)
-            {
-                field = data + 32 * 1u + (u32)(s32)selector * 1u;
-                if (value == pp_ld_s8(field))
-                    return;
-                pp_st_s8(field, value);
-                pp_st_u32(data + 28 * 1u, pp_pak_block_checksum(data + 32 * 1u, 21));
-                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 28 * 1u, 25);
-                return;
-            }
-        mode = LD(g_track_index);
-        if (mode >= 0 && mode < 6)
-            {
-                pp_profile_track_option_set(handle, selector, value);
-                return;
-            }
-        else
-            if (mode >= 19 && mode < 25)
-                {
-                    pp_profile_track_option_set(handle, selector, value);
-                    return;
-                }
-            else
-                if (mode >= 6 && mode < 14)
-                    {
-                        pp_profile_option_primary_set(handle, selector, value);
-                        return;
-                    }
-                else
-                    if (mode >= 14 && mode < 18)
-                        {
-                            pp_profile_option_secondary_set(handle, selector, value);
-                            return;
-                        }
-                    else
-                        {
-                            pp_profile_option_fallback_set(handle, selector, value);
-                            return;
-                        }
+    index = option_table_index(table, selector);
+    if (index < 0) {
+        return;
     }
+    field = pb_at(data, first[table] + (u32)index, 1);
+    if (value == (s8)*field) {
+        return;
+    }
+    *field = (u8)value;
+    words = table == 0 ? &data->sum_a : table == 1 ? &data->sum_6 : table == 2 ? &data->sum_4 : &data->sum_5;
+    *words = pp_pak_block_checksum(pb_at(data, first[table], sum_len[table]), sum_len[table]);
+    pak_note_mark_dirty(pb_note(slot), nat_map_n64(words), dirty_len[table]);
 }
 
 PPRet pp_thunk_profile_option_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_option_set(a[0].v.i, (u8)a[1].v.i, (s8)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_profile_option_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i, (s8)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_profile_option_set = { "profile_option_set", 0x800B4818u, "iii", 'v', 32, pp_thunk_profile_option_set, 'g' };

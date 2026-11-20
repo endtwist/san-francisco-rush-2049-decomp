@@ -40,7 +40,7 @@ s32 pp_profile_load(ProfileRef *h)
     if (data == 0) {
         return 0;
     }
-    obj->next = (ProfileSlot *)nat_obj_at(NAT_SID_ProfileSlot, data);
+    obj->next = (ProfileData *)nat_obj_at(NAT_SID_ProfileData, data);
     if (pak_note_check_repair(nat_map_n64(h), 0) && !pak_note_check_repair(nat_map_n64(h), 1)) {
         return 0;
     }

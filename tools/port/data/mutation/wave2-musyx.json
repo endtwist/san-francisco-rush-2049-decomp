@@ -2299,25 +2299,31 @@
   "src_sha": "af00e1eab86ab2c32bf4bd27a83e342529cfb0f6138ed8a7b29522cfe7d6afe3"
  },
  "profile_option_set": {
-  "code_lines": 49,
-  "equivalent": 2,
-  "executed_lines": 49,
+  "cases": 196,
+  "code_lines": 48,
+  "equivalent": 0,
+  "executed_lines": 40,
   "killed": 6,
   "log": [
-   "' + ' -> ' - ' line 242: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 243: killed",
-   "' + ' -> ' - ' line 240: EQUIVALENT (identical object)",
-   "' >= ' -> ' > ' line 266: killed",
-   "' >= ' -> ' > ' line 272: killed",
-   "' >= ' -> ' > ' line 260: killed",
-   "' + ' -> ' - ' line 245: killed",
-   "' >= ' -> ' > ' line 254: killed"
+   "' >= ' -> ' > ' line 101: SURVIVED",
+   "' + ' -> ' - ' line 87: killed",
+   "' + ' -> ' - ' line 110: killed",
+   "' >= ' -> ' > ' line 97: SURVIVED",
+   "' < ' -> ' <= ' line 86: killed",
+   "' == ' -> ' != ' line 111: killed",
+   "' < ' -> ' <= ' line 107: SURVIVED",
+   "' == ' -> ' != ' line 88: killed",
+   "' >= ' -> ' > ' line 99: SURVIVED",
+   "' == ' -> ' != ' line 82: killed",
+   "' < ' -> ' <= ' line 101: SURVIVED",
+   "' < ' -> ' <= ' line 97: SURVIVED"
   ],
-  "mutants": 6,
-  "sites_executed": 35,
-  "sites_total": 35,
+  "mutants": 12,
+  "sites_executed": 15,
+  "sites_total": 18,
   "src": "game/save/profile_option_set.c",
-  "src_sha": "c3ec52022bfbee993aa42e60320e5af02b6c8010c3a03b2e37dfa148158e3748"
+  "src_sha": "ac5b388330014332c3bdd78ad9c6fa781f4e8f5425dc9d76555afabe079b3fd5",
+  "via": "native-diffcheck"
  },
  "profile_track_option_set": {
   "code_lines": 30,

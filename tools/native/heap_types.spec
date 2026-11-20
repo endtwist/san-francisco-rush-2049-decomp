@@ -1050,6 +1050,12 @@ root ghost_refs_b 0x80152028 GhostRefHeadB 1
 #   the note handle of its file (+8), the profile name (+20, 13 bytes), a copy of the controller configuration (+33, 11 bytes) and the link
 #   to the data's handle slot (+44); the data handle slot is read through the same type (its first word is the block).
 struct ProfileBlock 2064
+#   (round 3, U4) the pak note's header bytes (0..27: profile_init clears and sets byte +12), the general options (a checksum word at +28 and the
+#   21 option bytes from +32; profile_option_get / profile_option_set), the bytes up to the controller checksum at +56 are the note's own. The
+#   block is the whole note image, from +0 to +0x810
+  head     0   u8[28]
+  opt_sum  28  u32
+  opts     32  u8[24]
   ctrl_sum 56  s32
   ctrl     60  u8[11]
   mode     71  u8
@@ -1069,14 +1075,28 @@ struct ProfileBlock 2064
   prog_d   1644 u8[24]
   prog_e   1668 u8[112]
   rec      1780 u8[76]
+#   (round 3, U4) the per-car set-up table: 13 records of 16 bytes up to the note's 0x810 bytes
+  cars     1856 u8[208]
 struct ProfileSlot 48
   data 0  ptr ProfileBlock
   note 8  ptr PakNoteHandle
   name 20 u8[13]
   ctrl 33 u8[11]
-  next 44 ptr ProfileSlot
+  next 44 ptr ProfileData
+#   (round 3, U4) the data handle a slot's link points at: the four static ones at 0x801392F0 and the one pak_note_load leaves in the note's
+#   handle slot (a heap handle slot); its word is the block
+struct ProfileData 4
+  data 0 ptr ProfileBlock
 struct ProfileRef 4
   slot 0 ptr ProfileSlot
+#   the four profiles of the game (game/frontend/profile_slots_init.c): the handles at 0x80146150 (default_car[i]: a ProfileRef, its word is the
+#   slot record), the slot records (48 bytes) at 0x801391F8, the data handles at 0x801392F0 and the bodies (2064 bytes) at 0x8013A028
+ptrfield default_car_t 0 ProfileSlot
+#   the profile handle of a player record (+72): the address of one of the four default_car entries (set on first use from the player's port)
+ptrfield PlayerRec 72 default_car_t
+root profile_slots 0x801391F8 ProfileSlot 4 fixed
+root profile_data_refs 0x801392F0 ProfileData 4 fixed
+root profile_bodies 0x8013A028 ProfileBlock 4 fixed
 #   Controller Pak note pool (game/save/pak_system_init.c, pak_port_dirty_refresh.c, pak_note_link.c): 64 note handles of 4 bytes (a pointer to the
 #   note record) at 0x80144C60 and 64 note records of 76 bytes at 0x80144DC0. A list links handles (indirect list: the handle's first word
 #   points at the record, whose first two words are the next and previous handles). The port of a note is byte +16, its file entry byte +17,
@@ -1768,3 +1788,22 @@ struct Target 112
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+# ---- round 3, task U4: frontend and save.
+#   the symbol table of the circuit code (code_symbols.chars points at it: 32 characters, code_bits_begin inverts it)
+array code_symbol_chars 0x8012108C u8 32
+#   the default part tables of the cars (profile_car_parts_default_set, profile_init): 13 bytes from the base of each generated block (the access
+#   trace saw bytes 0 and 13 only)
+extend car_trans
+  defaults 0 s8[13]
+extend car_engine
+  defaults 0 s8[13]
+extend car_tire
+  defaults 0 s8[13]
+extend car_frame
+  defaults 0 s8[13]
+extend car_part9
+  defaults 0 s8[13]
+#   the active byte of a Controller Pak file entry (+4 of the 40-byte entry at +128; pak_file_active_set); the generated one-byte member
+#   `files` at +132 is entry 0
+extend paks
+  file_active 132 s8[16:40]
