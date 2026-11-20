@@ -16,3 +16,17 @@ Work directory `/tmp/native-integrate` (edit the paths at the top of a script to
 5. `combine.py` -- `dc_final.json` of the last result per function; `tools/native/converted_status.py dc_final.json` writes `converted.tsv`.
 
 Delete the diffcheck build directory after any change to `types.h` or a header (its key is the source files only).
+
+## Round 3 additions
+
+- `r3_seeds.sh` runs every seed generator of the repository in one go (step 3 above): the TEMPLATE specs and the r2u6 entries (`tg.py`, `tg_entries.py`), the specs that name their function and
+  entry, the generators with their own command line, the exact seeds (`b1_cases`, `u2_cases`, `u5_cases`) and the `b8_cases` variants. `W=/tmp/native-integrate tools/native/integrate/r3_seeds.sh`.
+- The reference tree is `git archive <merge base with main> game` plus the four `PP_CALLREC` files of the branch. `fnlist.py` after any file moves; record again for the addresses it adds
+  (`record_calls --fn ADDR,ADDR`, appended).
+- `mkskips.py` takes every `*skips*` file of `targeted/` and `evidence/` (first column the function name, every 16-digit hash of the row): the integration's own list is
+  `tools/native/evidence/r3-integration-skips.tsv`. A perturbed variant that the native code faults on is one of three classes (an index outside the native table, a pointer that is no
+  address of the stack or of a native object, a word whose half no member holds); `--perturb 8` over the converted functions of round 3 and `--perturb 24` over the edited ones found them.
+- `sound_cmd_thread` has no callable thunk: `r3_B2_sound_cmd.py make_trees REF_COPY NATIVE_COPY` registers its loop body in scratch copies of both trees, `seed_cases.py` and
+  `diffcheck --perturb 24` run on the copies (3,264 cases on the merged tree, as B2 measured).
+- G-ram `--native-head`: `git archive <merge base> game` twice (base, head), the head's `game/native` replaced by the branch's, `tools/refactor/gram.py --native-head --base BASE/game --head HEAD/game`.
+- The `frontend` suite's fe10 oracle runs the Controller Pak ports; those that are native read the native state, so five kinds are skipped there (`test_fe10.sh`).

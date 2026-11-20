@@ -4,7 +4,9 @@ for l in open('/tmp/native-integrate/fnlist.tsv'):
     p=l.rstrip('\n').split('\t')
     if len(p)>=3: fn[p[0]]=p[1]
 R=__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','..','..'))+'/'
-files=['tools/native/targeted/r2_b4_skips.tsv','tools/native/targeted/u4r2_skips.tsv','tools/native/targeted/u5_skips.tsv','tools/native/targeted/u5r2/skips.tsv','tools/native/targeted/r2u6_skips.tsv','tools/native/evidence/r1-B3-skips.tsv','tools/native/evidence/r1-B5-skipped-cases.tsv','tools/native/evidence/r2-B5-skipped-cases.tsv','tools/native/evidence/r2-B6-skips.tsv','tools/native/targeted/b9_skips.txt','tools/native/targeted/r2_b9_skips.txt']
+import glob
+files=[f for f in sorted(glob.glob(R+'tools/native/targeted/*skips*')+glob.glob(R+'tools/native/targeted/*/skips*')+glob.glob(R+'tools/native/evidence/*skip*')) ]
+files=[f[len(R):] for f in files]
 S=collections.defaultdict(set)
 for f in files:
     for l in open(R+f):

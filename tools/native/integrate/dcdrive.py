@@ -53,7 +53,8 @@ seen = set()
 fns = [f for f in fns if not (f[1] in seen or seen.add(f[1]))]
 
 
-SPECIAL = {0x800A557C: [ROOT + '/tools/native/targeted/b9_modff_replay.c']}
+SPECIAL = {0x800A557C: [ROOT + '/tools/native/targeted/b9_modff_replay.c'],
+           0x800CCCCC: [ROOT + '/game/save/profile_car_parts_default_set.c']}      # profile_init calls it directly; the symbol index picks another file
 
 
 def run(f):
