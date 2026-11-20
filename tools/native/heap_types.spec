@@ -1901,8 +1901,11 @@ root standings_text 0x80143F20 StandingsText 5 fixed
 # at the record's address, the keys of the array through anim_key (objects/anim_path_reset.c).
 struct AnimKey 68
   pos 0 f32[3]
+  dir 12 f32[3]
   scale 24 f32[3]
   rot 36 f32[4]
+  f3c 60 f32
+  key_flags 64 s32
 struct AnimCtl 72
   scene 0 ptr AnimScene
   t 4 f32
@@ -1914,13 +1917,18 @@ struct AnimCtl 72
 struct AnimScene 36
   flags 16 s32
   count 20 s16
+  id 22 s16
   keys 28 ptr AnimKey
   cur 32 ptr AnimCtl
 struct AnimObj 112
   link 0 ptr
   flags 4 u8
+  slot 14 s16
+  tbl 16 s16
   m 20 f32[9]
   pos 56 f32[3]
+  s5a 90 s16
+  state 100 s8
   ctl 108 ptr AnimCtl
 # (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
 # free call takes), the coin's matrix +4, position +40, spin rates +60 (rotation per second about x, y, z), the missing mask +72, the number +74
@@ -2285,3 +2293,6 @@ root results_layout 0x80113EE4 ResultsLayout 16 fixed
 extend arr_80149DA8
   on 0 s8[10]
 array unk_8015418C 0x8015418C s8 4 fixed
+# ---- round 4, U5-pointers-render-physics-track: the camera list at 0x8013C300 (anim_object_start appends the scene-camera objects, camera_scene_dir_get and
+# camera_scene_trigger_update walk it): each word is a path-animated level object
+ptrfield camera_list_8013C300_t 0 AnimObj
