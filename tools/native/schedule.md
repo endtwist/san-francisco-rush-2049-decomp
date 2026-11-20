@@ -2,6 +2,8 @@
 
 - registry units: 1203; native (converted by a lane): 889; memory-free (nothing to convert): 49; platform layer (design_decisions.tsv, leave the schedule): 2; to convert: 263
 - call graph over the units to convert: 263 nodes, 199 static edges, 1525 edges seen only in the 22 sessions (function pointers and computed addresses), 263 SCCs
+- registry units: 1208; native (converted by a lane): 896; memory-free (nothing to convert): 49; platform layer (design_decisions.tsv, leave the schedule): 2; to convert: 261
+- call graph over the units to convert: 261 nodes, 197 static edges, 1531 edges seen only in the 22 sessions (function pointers and computed addresses), 261 SCCs
 - non-trivial SCCs: 0 (static and traced edges together form a DAG over the units); units that call themselves: 3
 
 ## Waves
@@ -10,23 +12,27 @@
 | 0 | 155 | 38 | 117 |
 | 1 | 54 | 11 | 43 |
 | 2 | 26 | 2 | 24 |
+| 0 | 156 | 50 | 106 |
+| 1 | 52 | 11 | 41 |
+| 2 | 25 | 2 | 23 |
 | 3 | 15 | 1 | 14 |
 | 4 | 9 | 1 | 8 |
 | 5 | 3 | 0 | 3 |
 | 6 | 1 | 0 | 1 |
 | total | 263 | 53 | 210 |
+| total | 261 | 65 | 196 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- escape: 135 units (78 with it as the first reason)
+- escape: 112 units (64 with it as the first reason)
 - pointer: 99 units (95 with it as the first reason)
 - opaque: 45 units (34 with it as the first reason)
 - design: 5 units (2 with it as the first reason)
 - access: 2 units (1 with it as the first reason)
 
 Blocked units by the set of reasons they have (what clearing one reason alone would free):
-- escape only: 78 units
-- pointer only: 47 units
-- escape+pointer only: 37 units
+- escape only: 64 units
+- pointer only: 56 units
+- escape+pointer only: 28 units
 - opaque only: 17 units
 - escape+opaque only: 11 units
 - opaque+pointer only: 7 units
@@ -37,9 +43,8 @@ Blocked units by the set of reasons they have (what clearing one reason alone wo
 
 Top reasons in detail:
 - 45 x opaque: non-linear address expression at SITE
-- 14 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
-- 14 x escape: address 0 passed to pak_note_mark_dirty, which is not convertible
 - 11 x escape: address 0xADDR passed to ROM-only function 0xADDR (disposition convert)
+- 11 x escape: address 0 passed to ROM-only function 0xADDR (disposition convert)
 - 8 x pointer: pointer field players.handle has no typed target
 - 7 x pointer: pointer variable s has no record type (unknown)
 - 7 x pointer: pointer variable handle has no record type (unknown)
@@ -54,13 +59,14 @@ Top reasons in detail:
 - 2 x pointer: pointer variable desc has no record type (unknown)
 - 2 x escape: address 0 passed to trk_road_tube, which is not convertible
 - 2 x access: literal address 0xADDR (state macro) has no member
-- 2 x escape: address 0 passed to profile_load, which is not convertible
 - 2 x pointer: pointer variable k has no record type (unknown)
 - 2 x escape: address 0 passed to venue_object_spawn_node, which is not convertible
 - 2 x escape: address 0xADDR passed to player_conditional_check, which is not convertible
 - 2 x escape: address 0 passed to snd_start_cmd, which is not convertible
 - 2 x pointer: pointer variable list has no record type (unk_80146138)
 - 2 x pointer: pointer variable state has no record type (unknown)
+- 2 x escape: address 0 passed to s3d_emitter_shutdown, which is not convertible
+- 2 x escape: address 0 passed to macStart, which is not convertible
 
 ## Computed calls (dispatch_sites.tsv)
 - reasons of the form `passed to pp_call_i/_v/_f (disposition dispatch)`: 0; literal registry calls are judged with their callee, computed ones with the static target set of their site
@@ -70,11 +76,12 @@ Top reasons in detail:
 - race/race_car_object_hit_test.c:146: 9 static target(s) (anim_object_start, ROM-only 0x8010C7F4, ROM-only 0x8010D3C0, target_knockdown_start, target_hit_stationary_start, target_hit_turn_start, mines_object_hit, target_pickup_collect, target_visual_start); blocked: anim_object_start, ROM-only 0x8010C7F4, ROM-only 0x8010D3C0, mines_object_hit
 - race/race_car_object_hit_test.c:56: 6 static target(s) (object_box_car_collide, camera_scene_trigger_update, OverlapTarget, target_overlap_low, car_proximity_test, target_overlap_none); blocked: object_box_car_collide, camera_scene_trigger_update
 - race/race_car_object_hit_test.c:62: 9 static target(s) (anim_object_start, ROM-only 0x8010C7F4, ROM-only 0x8010D3C0, target_knockdown_start, target_hit_stationary_start, target_hit_turn_start, mines_object_hit, target_pickup_collect, target_visual_start); blocked: anim_object_start, ROM-only 0x8010C7F4, ROM-only 0x8010D3C0, mines_object_hit
-- save/pak_note_delete.c:54: 1 static target(s) (pak_error_box); blocked: pak_error_box
+- save/pak_note_delete.c:54: 1 static target(s) (pak_error_box); all convertible
 - save/pak_note_delete.c:86: 1 static target(s) (ghost_entries_drop); all convertible
-- save/pak_note_load.c:76: 1 static target(s) (pak_error_box); blocked: pak_error_box
+- save/pak_note_load.c:76: 1 static target(s) (pak_error_box); all convertible
 - save/pak_notes_close_all.c:31: 1 static target(s) (ghost_entries_drop); all convertible
 
 ## Largest SCCs (units to convert)
 
 SCC sizes: 1 x263
+SCC sizes: 1 x261

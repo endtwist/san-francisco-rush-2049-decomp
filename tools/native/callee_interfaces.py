@@ -114,6 +114,9 @@ ROM = {
     '0x800AD4C8': ('native', 'trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol)', 'converted, native signature (trk_edge_near: game/race/trk_edge_near.c); diffcheck + mutation V3 (round 1, U3-handports)'),
     '0x800A6244': ('native', 'title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)', 'converted, native signature (title_pos_calc: game/boot/title_pos_calc.c); diffcheck + mutation V3 (round 2, U1-platform-handports)'),
     '0x800B9F60': ('native', 'race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx)', 'converted, native signature (race_road_next: game/race/race_road_next.c); diffcheck + mutation V3 (round 2, U1-platform-handports)'),
+    '0x800A1DD4': ('native', 'pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set)', 'converted, native signature (pak_dirty_mark: game/save/pak_dirty_mark.c); diffcheck + mutation V3 (round 3, U1-platform-handports)'),
+    '0x800A1F18': ('native', 'pak_note_flush(PakNoteHandle *h, s32 mode)', 'converted, native signature (pak_note_flush: game/save/pak_note_flush.c); diffcheck + seeds + mutation V3 (round 3, U1-platform-handports)'),
+    '0x800A2378': ('native', 'pak_note_flush_locked(PakNoteHandle *h, s32 mode)', 'converted, native signature (pak_note_flush_locked: game/save/pak_note_flush_locked.c); diffcheck + seeds + mutation V3 (round 3, U1-platform-handports)'),
     '0x80001B44': ('convert', 'viewport_setup(Viewport *, ...)', 'host function of boot/boot_adapters.c: no registry entry, takes the viewport record'),
 }
 CONVERT_WHY = {

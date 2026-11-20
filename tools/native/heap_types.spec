@@ -1043,10 +1043,37 @@ root ghost_refs_a 0x8012E6E0 GhostRefHeadA 1
 root ghost_refs_b 0x80152028 GhostRefHeadB 1
 #   profile handles (game/save/profile_mode_get.c): a handle variable points at a slot record; the slot's link (+44) gives the slot whose first
 #   word points at the profile data block; byte +71 of the block is the game mode. The chain is made of heap objects (no static block).
-struct ProfileBlock 72
-  mode 71 u8
+#   (round 3, U1: the profile setters of game/save and objects/profile_mode_set.c.) The data block is the pak note's image (0x810 bytes in the
+#   file, the dirty bitmap after it): the controller configuration (checksum word +56, 11 bytes +60), the game mode +71, and the four mode
+#   groups, each a checksum word followed by the bytes it covers: modes 0..3 +72 / +76 (16 bytes: track +76, car +77, view +79, option bytes
+#   from +80), mode 6 +92 / +96 (12), mode 4 +108 / +112 (16), mode 5 +128 / +132 (8). A slot record (the owner object of a profile handle) is
+#   the note handle of its file (+8), the profile name (+20, 13 bytes), a copy of the controller configuration (+33, 11 bytes) and the link
+#   to the data's handle slot (+44); the data handle slot is read through the same type (its first word is the block).
+struct ProfileBlock 2064
+  ctrl_sum 56  s32
+  ctrl     60  u8[11]
+  mode     71  u8
+  sum_a    72  u32
+  a        76  u8[16]
+  sum_6    92  u32
+  b6       96  u8[12]
+  sum_4    108 u32
+  b4       112 u8[16]
+  sum_5    128 u32
+  b5       132 u8[8]
+#   the progress regions profile_progress_erase clears (and marks dirty): 1152 bytes at +140, 256 at +1292, 96 at +1548, 24 at +1644, 112 at +1668 and
+#   the 76-byte race record at +1780 (race_record_begin clears it, then sets its fields)
+  prog_a   140  u8[1152]
+  prog_b   1292 u8[256]
+  prog_c   1548 u8[96]
+  prog_d   1644 u8[24]
+  prog_e   1668 u8[112]
+  rec      1780 u8[76]
 struct ProfileSlot 48
   data 0  ptr ProfileBlock
+  note 8  ptr PakNoteHandle
+  name 20 u8[13]
+  ctrl 33 u8[11]
   next 44 ptr ProfileSlot
 struct ProfileRef 4
   slot 0 ptr ProfileSlot
@@ -1063,6 +1090,8 @@ struct PakNote 76
   file    17 u8
   image   36 u32
   bound   40 u32
+  done    8  u32
+  length  64 u32
   enabled 72 s32
 struct PakNoteHandle 4
   note 0 ptr PakNote
@@ -1621,6 +1650,11 @@ global hud_icon_angle 0x80116178 f32
 #   Controller Pak file entries, byte +134 of an entry (+128 + 6): the busy flag pak_note_load sets for a partial read and pak_note_image_free clears
 extend paks
   file_busy 134 s8[16:40]
+#   the dirty-bitmap length in bytes of a file entry (+136 of the entry: pak_dirty_next walks that many bytes of the image's bitmap)
+  file_bitmap 136 u16[16:40]
+#   the game code (word +4) and company code (halfword +8) of a file entry: pak_note_delete hands them to osPfsDeleteFile
+  file_game    144 u32[16:40]
+  file_company 148 u16[16:40]
 #   ghost records (game/save/ghost_record_insert.c): the table at the ghost state's slot_table is 40 pointers (rows of three slots; row =
 #   (mode ? 6 : 0) + player) to 44-byte records; a record's handle word points at a heap handle slot whose first word is the payload address of
 #   the ghost block, an 88-byte header followed by the payload. The raw_ members hold bytes of the on-disk header and record no code reads here

@@ -13,8 +13,6 @@
  *
  * ROM: 0x800A1E94 (132 bytes)  pak_err_map
  * ROM: 0x800A150C (312 bytes)  pak_str_encode
- * ROM: 0x800A1DD4 (192 bytes)  pak_dirty_mark
- * ROM: 0x800A1C6C (360 bytes)  pak_dirty_next
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,60 +60,9 @@ void pak_str_encode(u32 dst, u32 src, s32 n)
     while ((s32)count < (s32)lim) { gc_w8(dst++, 0); count++; }  /* slt: signed */
 }
 
-void pak_dirty_mark(u32 handle, u32 addr, u32 len, s32 set)
-{
-    /* handle -> obj; obj+0x48 -> {u32 buf}; obj+0x40 = file size; bitmap at buf+size.
-     * The ROM compares addr against [buf, buf+size) but every path computes
-     * the same values, so no clamping actually happens. */
-    const u32 obj = gc_r32(handle);
-    const u32 buf = gc_r32(gc_r32(obj + 0x48));
-    const u32 bitmap = buf + gc_r32(obj + 0x40);
-    u32 first = (addr - buf) >> 5;
-    const u32 last = (addr + len - buf - 1u) >> 5;
-    if (last < first) return;
-    for (; first <= last; first++) {
-        const u32 b = bitmap + (first >> 3);
-        const u8 bit = (u8)(1u << (first & 7u));
-        gc_w8(b, set ? (u8)(gc_r8(b) | bit) : (u8)(gc_r8(b) & (u8)~bit));
-        if (first == 0xFFFFFFFFu) break;
-    }
-}
+/* pak_dirty_mark (0x800A1DD4): native, game/save/pak_dirty_mark.c */
 
-s32 pak_dirty_next(u32 handle, u32 len_out, u32 off_out, u32 ptr_out)
-{
-    const u32 obj = gc_r32(handle);
-    u32 buf, bitmap, slot, byte, blocks;
-    int found = 0;
-    if (gc_r32(obj + 0x48) == 0) return 0;
-    gc_w32(len_out, 0);
-    buf = gc_r32(gc_r32(obj + 0x48));
-    bitmap = buf + gc_r32(obj + 0x40);
-    slot = PAK_STATE_BASE + gc_r8(obj + 0x10) * PAK_STATE_STRIDE + gc_r8(obj + 0x11) * PAK_SLOT_STRIDE;
-    for (byte = 0; byte < gc_r16(slot + 0x88) && !found; byte++) {
-        const u8 bits = gc_r8(bitmap + byte);
-        u32 bit;
-        if (bits == 0) continue;      /* NOTE: an all-clean byte does NOT end a run */
-        for (bit = 0; bit < 8; bit++) {
-            const u32 run = gc_r32(len_out);
-            if (bits & (1u << bit)) {
-                if (run == 0) {
-                    const u32 off = ((byte << 3) + bit) << 5;
-                    gc_w32(off_out, off);
-                    gc_w32(ptr_out, off + buf);
-                    gc_w32(len_out, 1);
-                } else {
-                    gc_w32(len_out, run + 1);
-                }
-            } else if (run != 0) {
-                found = 1;
-                break;
-            }
-        }
-    }
-    blocks = gc_r32(len_out) << 5;     /* blocks -> bytes */
-    gc_w32(len_out, blocks);
-    return blocks != 0;
-}
+/* pak_dirty_next (0x800A1C6C): native, game/save/pak_dirty_next.c */
 
 /* ---------------- host PFS image reader ---------------- */
 int pak_pfs_list(const u8* pak, PakDirEntry* out, int max)

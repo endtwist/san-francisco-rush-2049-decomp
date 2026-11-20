@@ -8,55 +8,60 @@
  * stopping at the first failure; each success sets the result byte.
  * Returns 1 when the whole list was processed, 0 if a flush failed.
  *
+ * Native: the port is a PakState (result, active = the modified byte, busy, file_on), the list pak_note_lists[index] of PakNoteHandle with
+ * the next handle in the note; the lock-queue calls stay registry calls (message slot: cell of the unconverted frame, 8 bytes, word 0);
+ * pak_note_flush is called through its registry macro with the handle's N64 address until the switch (it makes registry calls of its own,
+ * which a direct call would put into this function's replay log). A port outside the four records or a file index outside the 16 entries is a
+ * fault (NAT_AT).
+ *
  * ROM: 0x800A21A4 (468 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
 s32 pp_pak_port_flush(s32 index, s32 mode);
 
 s32 pp_pak_port_flush(s32 index, s32 mode)
 {
-    PP_FRAME(_fp, 8);
-    {
-        u32 channel = 0x80144030u + (u32)index * 772u;
-        u32 node;
-        u32 next;
-        u32 file;
-        pp_st_s8(channel + 8 /*C96Channel.result*/, 0);
-        if (!pp_ld_s8(channel + 11 /*C96Channel.modified*/))
-            return 1;
-        if (!LD(siq_created))
-            {
-                ST(siq_created, 1);
-                rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-                rom_osSendMesg(0x801497D0u, 0, 0);
-            }
-        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
-        pp_st_s8(channel + 7 /*C96Channel.busy*/, 1);
-        node = LD(pak_note_lists, index, head);
-        while (node)
-            {
-                file = pp_ld_u32(node + 0 /*C96Handle.file*/);
-                next = pp_ld_u32(file + 0 /*C96File.next*/);
-                if (pp_ld_u32(file + 72 /*C96File.data*/) && pp_ld_s8(channel + 132 /*C96Channel.slots*/ + pp_ld_u8(file + 17 /*C96File.slot*/) * 40u + 1 /*C96Slot.modified*/))
-                    {
-                        if (!pak_note_flush(node, mode))
-                            break;
-                        pp_st_s8(channel + 8 /*C96Channel.result*/, 1);
-                    }
-                node = next;
-            }
-        pp_st_s8(channel + 7 /*C96Channel.busy*/, 0);
-        rom_osSendMesg(0x801497D0u, 0, 0);
-        return node == 0;
+    PakState *port = &NAT_AT(paks, index);
+    PakNoteHandle *node;
+
+    port->result = 0;
+    if (!port->active) {
+        return 1;
     }
+    if (!siq_created) {
+        siq_created = 1;
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+        rom_osSendMesg(0x801497D0u, 0, 0);
+    }
+    rom_osRecvMesg(0x801497D0u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 1);
+    port->busy = 1;
+    node = pak_note_lists[index].head;
+    while (node != NULL) {
+        PakNote *file = node->note;
+        PakNoteHandle *next = file->next;
+
+        if (file->enabled != 0 && NAT_AT(port->file_on, file->file) != 0) {
+            if (!pak_note_flush(nat_map_n64(node), (u32)mode)) {
+                break;
+            }
+            port->result = 1;
+        }
+        node = next;
+    }
+    port->busy = 0;
+    rom_osSendMesg(0x801497D0u, 0, 0);
+    return node == NULL;
 }
 
 PPRet pp_thunk_pak_port_flush(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     r.i = (u32)pp_pak_port_flush((s32)a[0].v.i, (s32)a[1].v.i);
     return r;
 }

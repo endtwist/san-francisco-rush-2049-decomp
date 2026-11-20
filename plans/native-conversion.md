@@ -1412,3 +1412,89 @@ the reference records the result): `video_options_exit` 30 of 30 and `ghost_entr
 neighbouring words.
 Mutation: 100% for eight functions; `stats_totals_accumulate` 10 of 12 = 83% (the two survivors are `<` to `<=` on a maximum, where equal values assign the value already there; entered in
 `equivalent_manual.tsv`). All nine keep V3. The native sources of the four re-verified functions carry new `src_sha` entries.
+## Round 3, U1-platform-handports (branch `native/r3-U1-platform-handports`, from `native/loop`)
+
+The assignment is 21 ROM-only `convert` callees, 42 owned units and the platform check. This task did not finish it: 16 functions are converted and verified (6 callees, 10 units; pak_error_box is the 17th file), everything below the
+tables is open work. Recorded on a reference tree (the merge base `c6757b7a` with the `PP_CALLREC` files of `native/loop`; the reference copies of `pak_dirty_mark`, `pak_dirty_next` and `pak_note_flush`
+were split out of `fe10_ptpak.c` into their own files so that `--perturb` can link them as inline callees): 48 of the 63 functions of the assignment have recorded calls in the 22 sessions (67 MB,
+not kept); `pak_dirty_mark`, `pak_dirty_next`, `pak_note_flush` and `pak_note_flush_locked` are each called in one session only.
+
+### Converted (diffcheck on a clean build directory, perturbation 24, mutation V3, all `PASS`)
+
+| function | ROM | file | cases (recorded + seeds / with perturbation) | mutation |
+|---|---|---|---|---|
+| `pak_dirty_mark` (callee) | 0x800A1DD4 | `game/save/pak_dirty_mark.c` | 2 / 43 | 7 of 8 = 88% |
+| `pak_dirty_next` (helper of the flush, not in the assignment) | 0x800A1C6C | `game/save/pak_dirty_next.c` | 2 / 40 (4 skipped) | 8 of 8 |
+| `pak_note_flush` (callee) | 0x800A1F18 | `game/save/pak_note_flush.c` | 33 (1 recorded + 32 seeds) / 350 (7 skipped) | 8 of 8 |
+| `pak_note_flush_locked` (callee) | 0x800A2378 | `game/save/pak_note_flush_locked.c` | 11 (1 + 18 seeds, 8 duplicates) / 83 (9 skipped) | 1 of 1 |
+| `pak_note_mark_dirty` | 0x800A2504 | `game/save/pak_note_mark_dirty.c` | 8 / 76 | 1 of 1 |
+| `pak_port_flush` | 0x800A21A4 | `game/save/pak_port_flush.c` | 14 (3 + 11 seeds) / 102 (14 skipped) | 4 of 4 |
+| `profile_mode_set` | 0x800CDA90 | `game/objects/profile_mode_set.c` | 8 / 72 | 1 of 1 |
+| `profile_car_set` | 0x800CCA04 | `game/save/profile_car_set.c` | 7 / 87 | 2 of 2 |
+| `profile_view_set` | 0x800CC8C8 | `game/save/profile_view_set.c` | 7 / 87 | 3 of 3 |
+| `profile_track_set` | 0x800CDAE0 | `game/save/profile_track_set.c` | 38 (7 + 31 seeds) / 115 | 4 of 4 |
+| `profile_ctrl_config_set` | 0x800CCE5C | `game/save/profile_ctrl_config_set.c` | 6 seeds (no session calls it) / 6 | 3 of 3 |
+| `profile_load` | 0x800CCEFC | `game/save/profile_load.c` | 3 / 3 | 1 of 1 |
+| `profile_progress_erase` | 0x800CD544 | `game/frontend/profile_progress_erase.c` | 7 seeds (no session calls it) / 7 | 5 of 5 |
+
+- The seeds are `tools/native/targeted/r3_u1_*.py` (entry words and the callee log only; the reference records the result, `seed_cases.py`). Skipped perturbed cases (`tools/native/evidence/r3-U1-skips.tsv`, one
+  row per hash with the reason; the file also keeps the hashes of superseded perturbation runs): every one is a variant whose note record names a port (+16) or a file entry (+17) outside the 4 ports / 16 entries;
+  the original indexes past the port table, native code faults on `NAT_AT`.
+- Mutation survivor: `pak_dirty_mark`, `last < first` to `<=` (a one-block range is not in a recorded or perturbed case).
+- Where a converted callee makes registry calls of its own (`pak_note_flush`: write-back, `osPfsReadWriteFile`, `pak_err_map`, lock queue, error callback), its callers `pak_note_flush_locked`,
+  `pak_port_flush` call it through the registry macro with `nat_map_n64(handle)` until the switch: a direct call (`dc-inline`) would put those calls into the caller's replay log, which records only what the
+  caller itself calls. Callees without registry calls of their own (`pak_dirty_mark`, `pak_dirty_next`, `pak_note_mark_dirty`, `pak_port_dirty_refresh`, `pak_block_checksum`, `profile_mode_set`) are called directly (`dc-inline`).
+- Model (heap_types.spec, `gen_native.py` rerun): `PakNote.length` (+64), `paks[].file_bitmap` (+136 of the file entry), `ProfileBlock` (2064 bytes: control config +56 / +60, mode +71, the four mode groups with
+  their checksum words, the six progress regions +140 ... +1780), `ProfileSlot` (note handle +8, name +20, control config +33). `ser_test` 4 random images 0 bad bytes (`core_tests.sh`, platform_test 695,536 checks, 0 failed).
+  The first member of a heap record has the address of the record: `&p->ctrl_sum` is `nat_map_n64(p)`, so `profile_ctrl_config_set` takes the dirty address as `nat_map_n64(p) + 56`.
+- Harness: `diffcheck` builds are keyed by source files only: after the `types.h` change every build directory was deleted and the 13 functions re-run from scratch (earlier results were discarded).
+  `tools/refactor/gram.py` named both scratch roots `build-scratch-game` (the base and head builds overwrote each other); the build directory now carries the root's name.
+- Removed from the unconverted hand ports: `pak_dirty_mark_port`, `pak_dirty_next_port`, `track_data_decompress_port`, `maxpath_zero_controls` (`fe10_ptpak.c`), `pak_dirty_mark`, `pak_dirty_next` and their cases in
+  `game/modes/pak.c`, `pak.h`, `test_modes.c` (that test compared them with the ROM; the native versions have diffcheck instead). The hand-port registrations point at the native entries
+  (`playthru_adapters.mk` lists the new files).
+
+Second session (continued from the commit above), converted the same way (`tools/native/targeted/r3_u1_pak_note_delete.py`, `r3_u1_pak_note_load.py`, `r3_u1_pak_error_box.py`; no session calls any of the three, so every case is a
+seed whose result the reference recorded; scratch reference tree with `pak_error_box` split out of `fe10_ptpak.c` into its own file so `--perturb` can link it):
+
+| function | ROM | file | cases (seeds / with perturbation) | mutation |
+|---|---|---|---|---|
+| `pak_note_delete` (unit) | 0x800A2680 | `game/save/pak_note_delete.c` | 16 / 115 | 8 of 8 = 100% |
+| `pak_note_load` (unit) | 0x800A2990 | `game/save/pak_note_load.c` | 20 / 201 | 7 of 8 = 88% (`retry + 4` argument address survives) |
+| `pak_error_box` (callee: the error callback of the pak spine) | 0x800DE20C | `game/frontend/pak_error_box.c` | 12 / 156 | 8 of 8 = 100% |
+
+- Model: `PakNote.done` (+8, the completion callback address), `paks[].file_game` (+144 of the file entry) and `paks[].file_company` (+148). `ser_test` 4 random images 0 bad bytes, `platform_test` 695,536 checks 0 failed
+  (`core_tests.sh`). The thunks of `pak_note_delete` / `pak_note_load` use `nat_ptr` (pool handles), not `nat_obj_at`, which would make a second object for a handle that is already a member of the pool.
+- `pak_error_box` was the body of `save_settings_port` in `fe10_ptpak.c` (removed there; the hand-port tables and `playthru_adapters.mk` point at the new file). Its frame cells (0x98 bytes) hold the six fog arrays that
+  `view_fog_get` fills and the done byte `prompt_box_update` sets; it also writes the caller's three argument slots (frame +0x98, +0xA0, +0xA4) because the replay compares them.
+- `gram.py --native-head` on the 22 sessions after the model change (base = merge base `game/`, head = the same with this tree's `game/native/`): 22 of 22 sessions identical in every field, 140,876 fields, 988 s wall.
+- `schedule.md` after both sessions: 261 units to convert (was 272 at the start of the round), 65 convertible, 196 blocked; 896 native. `converted.tsv`: 16 rows of lane `r3-U1`.
+
+### What remains of the assignment (not done)
+
+- 17 rows of `callee_interfaces.tsv` at `convert` (0x800B4360 and 0x800BE9E8: the variadic text routines `rdl_sprintf_wrapper` / `rdl_text_printf` of `game/render/rdl_hud.c`, which read their arguments from the ROM
+  caller's slots by the format string; `crash_effect_spawn` 5,544 bytes; `viewport_setup` (host function without a registry entry); `trk_scenery_cull`; `pak_ghost_entry_add`; `pak_ghost_save`; `road`;
+  `race_branch_remap` (+ `race_branch_map`: needs a typed model of the 16-byte road branch records, now the opaque `RoadBranchTable.b[30656]`); `rf_car_surface_layers`; `ai_drive`;
+  `highscore_name_entry_draw`; five battle overlay functions), `pak_note_check_repair` (hand port) and the 29 owned units whose reason in `schedule.tsv` is one of those callees or a pointer / opaque reason.
+  `profile_load_or_init` needs `profile_init` (not converted; it reads ROM tables at 0x8011103C ... 0x801113E0 that no native constant holds).
+- The platform check and the `keep` rows (items 3 and 4 of the goal) are as stated above and were not re-run beyond `platform_test`.
+
+### Tables
+
+- `callee_interfaces.tsv`: rows at disposition `convert` 21 to 17 (`pak_dirty_mark`, `pak_note_flush`, `pak_note_flush_locked` are `native`; `pak_note_check_repair` 0x800C7818 left the table because its only caller in
+  a unit still to convert (`profile_load`) is converted, **but it is still an unconverted ROM-only hand port that `profile_load` calls through the registry**). The table does not say 0 `convert` rows.
+- `schedule.md`: 263 units to convert (was 272), 65 convertible, 198 blocked; 893 native.
+- `converted.tsv`: 9 rows (lane `r3-U1`).
+
+### Platform check (os_shim.c against nat_platform.c)
+
+All 11 functions have a body in `game/native/nat_platform.c` (no stub): `osCreateThread` 16 lines, `osStartThread` 16, `osStopThread` 12, `osMotorInit` 10, `__osMotorAccess` 10, `osContInit` 15,
+`osPfsInitPak` 24, `osPfsFileState` 16, `osPfsFreeBlocks` 8, `osPfsDeleteFile` 18, `osPfsReadWriteFile` 26; each is declared in `nat_platform.h` and referenced by `platform_test.c` (2 to 16 references).
+`game/core/os_shim.c` has none of the thread, motor and pak functions (it only has the message queues), so the reference of those paths is the independent model inside `platform_test.c`.
+`osPiStartDma` has no declaration and no body in `nat_platform.h` / `nat_platform.c` (it appears in a comment): removed, it vanishes into the loaders. `osViClock` is the variable `nat_vi_clock` (defined with its
+default 48681812 and used by `osAiSetFrequency`). `platform_test`: 695,536 checks, 0 failed (unchanged: no path was found without a check).
+
+### The two `keep` rows
+
+`pp_interp` and `pp_Hidden` are no longer rows of `callee_interfaces.tsv` (no unit still to convert calls them) and `callee_interfaces.py` keeps both entries as "no ROM code in the end state". Remaining callers
+(`callgraph.py` rerun on this tree): `pp_interp` none (its caller `enginetorque` is converted and `interp` is a static function of `physics/enginetorque.c`); `pp_Hidden`: `pp_AnimateDot` (2 sites) and
+`pp_AnimateTraffic` (5 sites), both converted, and `Hidden` is a static function of each of the two files (and of `boot/blit_hide_callback.c`).

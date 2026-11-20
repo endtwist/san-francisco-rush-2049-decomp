@@ -459,25 +459,22 @@
   "src_sha": "3df0835be7df7978027ae254138fd80c71ea8c4a91a1ff734960dabf155745e3"
  },
  "profile_ctrl_config_set": {
-  "code_lines": 16,
+  "cases": 6,
+  "code_lines": 13,
   "equivalent": 0,
-  "executed_lines": 16,
-  "killed": 8,
+  "executed_lines": 13,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' * ' -> ' + ' line 21: killed"
+   "' != ' -> ' == ' line 35: killed",
+   "' != ' -> ' == ' line 37: killed",
+   "' + ' -> ' - ' line 41: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 20,
-  "sites_total": 20,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/save/profile_ctrl_config_set.c",
-  "src_sha": "a697e46d4e76e6c29126c16dda54cc72da833a4fac221b31b757fed6dd484ff7"
+  "src_sha": "50dacbdad965f7d5e16f42515a0fa013d2efb06bc9ba9296a162ee5a971af541",
+  "via": "native-diffcheck"
  },
  "prompt_box_text_draw": {
   "code_lines": 47,

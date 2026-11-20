@@ -11,56 +11,54 @@
  * menu item (cheat_menu_on) is switched on, cheat values 14, 15 and 16 are set
  * to 1 and byte 0x801148E4 is set to 1.
  *
+ * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44, name +20, control config +33); the link is made with
+ * nat_obj_at on the handle slot pak_note_load leaves in the note (PakNote.enabled), which is the profile's data handle. pak_note_load,
+ * pak_note_check_repair, profile_ctrl_config_set and strcmp are not converted or make registry calls of their own: they stay registry
+ * calls with the N64 addresses of the typed objects (nat_map_n64) until the switch.
+ *
  * ROM: 0x800CCEFC (348 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-s32 pp_profile_load(u32 h);
+s32 pp_profile_load(ProfileRef *h);
 
-s32 pp_profile_load(u32 h)
+s32 pp_profile_load(ProfileRef *h)
 {
-    {
-        u32 obj;
-        u32 data;
-        s32 i;
-        obj = pp_ld_u32(h);
-        if (pp_ld_u32(obj + 44 * 1u) != 0)
-            {
-                return 1;
-            }
-        pak_note_load(pp_ld_u32(obj + 8 * 1u), 0, pp_ld_s32(pp_ld_u32(pp_ld_u32(obj + 8 * 1u)) + 64 * 1u));
-        data = pp_ld_u32(pp_ld_u32(pp_ld_u32(obj + 8 * 1u)) + 72 * 1u);
-        if (data == 0)
-            {
-                return 0;
-            }
-        pp_st_u32(obj + 44 * 1u, data);
-        if (pak_note_check_repair(h, 0) && !pak_note_check_repair(h, 1))
-            {
-                return 0;
-            }
-        profile_ctrl_config_set(h, obj + 33 * 1u);
-        if (rom_strcmp(obj + 20 * 1u, 0x801211CCu) == 0)
-            {
-                ST(g_cheat_menu_on, 1);
-                for (i = 1; i < 21; i++)
-                    {
-                    }
-                ST(cheat_allcars, 1);
-                ST(cheat_alltracks, 1);
-                ST(cheat_allparts, 1);
-                ST(g_unlocks.all_unlocked, 1);
-            }
+    ProfileSlot *obj = h->slot;
+    PakNote *note;
+    u32 data;
+
+    if (obj->next != NULL) {
         return 1;
     }
+    note = obj->note->note;
+    pak_note_load(nat_map_n64(obj->note), 0, (u32)(s32)note->length);
+    data = (u32)note->enabled;
+    if (data == 0) {
+        return 0;
+    }
+    obj->next = (ProfileSlot *)nat_obj_at(NAT_SID_ProfileSlot, data);
+    if (pak_note_check_repair(nat_map_n64(h), 0) && !pak_note_check_repair(nat_map_n64(h), 1)) {
+        return 0;
+    }
+    profile_ctrl_config_set(nat_map_n64(h), nat_map_n64(&obj->ctrl[0]));
+    if (rom_strcmp(nat_map_n64(&obj->name[0]), 0x801211CCu) == 0) {
+        cheat_menu_on = 1;
+        cheat_allcars = 1;
+        cheat_alltracks = 1;
+        cheat_allparts = 1;
+        unlocks.all_unlocked = 1;
+    }
+    return 1;
 }
 
 PPRet pp_thunk_profile_load(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_profile_load(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)pp_profile_load((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_profile_load = { "profile_load", 0x800CCEFCu, "i", 'i', 32, pp_thunk_profile_load, 'g' };
