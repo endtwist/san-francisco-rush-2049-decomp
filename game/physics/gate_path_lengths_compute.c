@@ -13,6 +13,7 @@
  *
  * The route points are a typed parameter (the registry thunk gathers them from the loaded route 0: the walk reads the point count
  * only where a section wraps, so the points are bounded by what an s16 index can name, not by the count).
+ * dc-const: 8012E5E8=00280000   (route 0 has 40 points in the seeds: the point count is read only where a section wraps, so no recorded word held it for the other calls)
  *
  * ROM: 0x800B93A8 (920 bytes)
  */

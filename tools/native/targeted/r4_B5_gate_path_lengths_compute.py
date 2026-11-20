@@ -74,8 +74,10 @@ def seeds(D):
         ncp = rng.randint(1, 10)
         finish = rng.randint(0, ncp - 1)
         loop = rng.randint(0, finish)
+        if rng.random() < 0.2:
+            finish = loop = ncp - 1       # the last section loops to itself: its next checkpoint is not behind it
         arming = rng.choice([0, 0, rng.randint(0, ncp - 1)])
-        npts = rng.randint(2, 40)
+        npts = 40                         # the dc-const of the file: the point count word is in every case
         kind = rng.randint(0, 3)
         first = [rng.randint(0, npts - 1) for _ in range(10)]
         if kind == 1:
