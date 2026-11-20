@@ -12,101 +12,117 @@
  * data +1780 of the player's object), copies the six values as s16 into a 12-byte row
  * of 0x80155148, calls circuit_session_rebuild and returns 1.
  *
+ * Native: the fields are a local byte array of big-endian words (a frame the callee code_bits_read writes through: nat_frame_local gives it the address the original's
+ * frame slot had for the nine calls), the ranking is a local array of indices. The limit table is circuit_mode[].track_count (an index of four or
+ * more is a fault: the original read the words behind the table), the weight table arr_8011176C[], the player's session record the bytes at +1780
+ * of the profile block (nat_profile_blk.h), the per-port values arr_80155140[] and circuit_scores[port].h[] (the 12-byte rows of 0x80155148,
+ * heap_types.spec). The code string is a byte run the caller owns (the thunk opens a window on it for the call to code_string_decode). A field
+ * that code_bits_read could not read keeps 0 (the original used whatever its frame held). race_record_begin, circuit_session_rebuild and the
+ * bit-stream routines stay registry calls. No session calls it: verified on seeds that the reference port records.
+ *
  * ROM: 0x800FE080 (1068 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
 
-s32 pp_circuit_code_apply(u32 code);
+s32 pp_circuit_code_apply(const u8 *code);
 
-s32 pp_circuit_code_apply(u32 code)
+#define FRAME_SIZE 72u   /* the original's frame: the fields at +0 .. +40, the ranking at +44 */
+
+/* the fields of the code in the order they are read: limit index (3 bits), flag (1), multiplier (5), word (20), byte (3), six 9-bit values */
+enum { F_INDEX, F_FLAG, F_MULT, F_WORD, F_BYTE, F_VALUES, F_COUNT = F_VALUES + 6 };
+
+s32 pp_circuit_code_apply(const u8 *code)
 {
-    PP_FRAME(_fp, 72);
-    {
-        u32 obj;
-        u32 session;
-        s32 i;
-        s32 j;
-        s32 t;
-        u32 wsum;
-        u32 vsum;
-        u32 dst;
-        obj = pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u + 72 * 1u));
-        session = pp_ld_u32(pp_ld_u32(obj + 44 * 1u)) + 1780 * 1u;
-        code_bits_begin(86, 14);
-        if (code_string_decode(code) == 0)
-            {
-                return 0;
-            }
-        code_bits_read(_fp + 0, 3);
-        code_bits_read(_fp + 4, 1);
-        code_bits_read(_fp + 8, 5);
-        code_bits_read(_fp + 12, 20);
-        code_bits_read(_fp + 16, 3);
-        for (i = 0; i < 6; i++)
-            {
-                code_bits_read(_fp + 20 + (u32)i * 4u, 9);
-            }
-        if (pp_ld_u32(_fp + 8) == 0 || pp_ld_u32(_fp + 8) >= pp_ld_u32(0x80111784u + pp_ld_u32(_fp + 0) * 4u) * 4)
-            {
-                return 0;
-            }
-        for (i = 0; i < 6; i++)
-            {
-                pp_st_s32(_fp + 44 + (u32)i * 4u, i);
-            }
-        for (i = 0; i < 5; i++)
-            {
-                for (j = i + 1; j < 6; j++)
-                    {
-                        if (pp_ld_u32(_fp + 20 + (u32)pp_ld_s32(_fp + 44 + (u32)i * 4u) * 4u) < pp_ld_u32(_fp + 20 + (u32)pp_ld_s32(_fp + 44 + (u32)j * 4u) * 4u))
-                            {
-                                t = pp_ld_s32(_fp + 44 + (u32)i * 4u) ^ pp_ld_s32(_fp + 44 + (u32)j * 4u);
-                                pp_st_s32(_fp + 44 + (u32)i * 4u, t);
-                                pp_st_s32(_fp + 44 + (u32)j * 4u, pp_ld_s32(_fp + 44 + (u32)j * 4u) ^ t);
-                                pp_st_s32(_fp + 44 + (u32)i * 4u, pp_ld_s32(_fp + 44 + (u32)i * 4u) ^ pp_ld_s32(_fp + 44 + (u32)j * 4u));
-                            }
-                    }
-            }
-        if (pp_ld_u32(0x8011176Cu + 0 * 4u) * pp_ld_u32(_fp + 8) < pp_ld_u32(_fp + 20 + (u32)pp_ld_s32(_fp + 44 + 0 * 4u) * 4u))
-            {
-                return 0;
-            }
-        wsum = 0;
-        for (i = 0; i < 6; i++)
-            {
-                wsum = wsum + pp_ld_u32(0x8011176Cu + (u32)i * 4u);
-            }
-        vsum = 0;
-        for (i = 0; i < 6; i++)
-            {
-                vsum = vsum + pp_ld_u32(_fp + 20 + (u32)pp_ld_s32(_fp + 44 + (u32)i * 4u) * 4u);
-            }
-        if (vsum != wsum * pp_ld_u32(_fp + 8))
-            {
-                return 0;
-            }
-        race_record_begin(pp_ld_u32(_fp + 0));
-        pp_st_u8(session + 6 * 1u, 1);
-        pp_st_u8(session + 5 * 1u, (u8)pp_ld_u32(_fp + 4));
-        pp_st_u8(session + 9 * 1u, (u8)pp_ld_u32(_fp + 8));
-        pp_st_u8(0x80155140u + pp_ld_u8(0x8014A118u + (u32)(pp_ld_u8(0x801543D4u) * 76 + 1) * 1u) * 1u, (u8)pp_ld_u32(_fp + 8));
-        pp_st_u32(session + 12 * 1u, pp_ld_u32(_fp + 12));
-        pp_st_u8(session + 7 * 1u, (u8)pp_ld_u32(_fp + 16));
-        dst = 0x80155148u + (u32)(pp_ld_u8(0x8014A118u + (u32)(pp_ld_u8(0x801543D4u) * 76 + 1) * 1u) * 12) * 1u;
-        for (i = 0; i < 6; i++)
-            {
-                pp_st_s16(dst + (u32)i * 2u, (s16)pp_ld_u32(_fp + 20 + (u32)i * 4u));
-            }
-        circuit_session_rebuild();
-        return 1;
+    u8 raw[4 * F_COUNT] = { 0 };   /* the frame bytes as the callee writes them (big-endian words) */
+    u32 f[F_COUNT];
+    s32 order[6];
+    s32 i;
+    s32 j;
+    s32 t;
+    u32 wsum;
+    u32 vsum;
+    u32 at;
+    ProfileBlock *data;
+    PlayerRec *player;
+
+    code_bits_begin(86, 14);
+    if (code_string_decode(nat_map_n64(code)) == 0) {
+        return 0;
     }
+    at = nat_frame_local(raw, sizeof raw, FRAME_SIZE, 0);
+    code_bits_read(at + 4u * F_INDEX, 3);
+    code_bits_read(at + 4u * F_FLAG, 1);
+    code_bits_read(at + 4u * F_MULT, 5);
+    code_bits_read(at + 4u * F_WORD, 20);
+    code_bits_read(at + 4u * F_BYTE, 3);
+    for (i = 0; i < 6; i++) {
+        code_bits_read(at + 4u * (F_VALUES + (u32)i), 9);
+    }
+    nat_local_release(raw);
+    for (i = 0; i < F_COUNT; i++) {
+        f[i] = pb_get32(raw + 4 * i);
+    }
+    if (f[F_MULT] == 0 || f[F_MULT] >= (u32)NAT_AT(circuit_mode, f[F_INDEX]).track_count * 4) {
+        return 0;
+    }
+    for (i = 0; i < 6; i++) {
+        order[i] = i;
+    }
+    for (i = 0; i < 5; i++) {
+        for (j = i + 1; j < 6; j++) {
+            if (f[F_VALUES + (u32)order[i]] < f[F_VALUES + (u32)order[j]]) {
+                t = order[i];
+                order[i] = order[j];
+                order[j] = t;
+            }
+        }
+    }
+    if ((u32)arr_8011176C[0] * f[F_MULT] < f[F_VALUES + (u32)order[0]]) {
+        return 0;
+    }
+    wsum = 0;
+    for (i = 0; i < 6; i++) {
+        wsum = wsum + (u32)arr_8011176C[i];
+    }
+    vsum = 0;
+    for (i = 0; i < 6; i++) {
+        vsum = vsum + f[F_VALUES + (u32)order[i]];
+    }
+    if (vsum != wsum * f[F_MULT]) {
+        return 0;
+    }
+    data = pb_data(NAT_AT(players, unk_801543D4).handle_48->object);
+    race_record_begin(f[F_INDEX]);
+    *pb_at(data, 1786, 1) = 1;
+    *pb_at(data, 1785, 1) = (u8)f[F_FLAG];
+    *pb_at(data, 1789, 1) = (u8)f[F_MULT];
+    player = &NAT_AT(players, unk_801543D4);
+    NAT_AT(arr_80155140, player->port) = (u8)f[F_MULT];
+    pb_put32(pb_at(data, 1792, 4), f[F_WORD]);
+    *pb_at(data, 1787, 1) = (u8)f[F_BYTE];
+    for (i = 0; i < 6; i++) {
+        NAT_AT(circuit_scores, player->port).h[i] = (u16)(s16)f[F_VALUES + (u32)i];
+    }
+    circuit_session_rebuild();
+    return 1;
 }
 
 PPRet pp_thunk_circuit_code_apply(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_circuit_code_apply(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatWin w;
+    const u8 *code = nat_win_open(&w, a[0].v.i, NAT_WIN);
+
+    nat_win_map(&w);
+    r.i = (u32)pp_circuit_code_apply(code);
+    nat_win_unmap(&w);
+    nat_win_close(&w);
     return r;
 }
 const PPPortInfo pp_info_circuit_code_apply = { "circuit_code_apply", 0x800FE080u, "i", 'i', 32, pp_thunk_circuit_code_apply, 'g' };

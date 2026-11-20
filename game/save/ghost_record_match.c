@@ -13,73 +13,98 @@
  * reference's, else 2. The scan does not stop at the first match, so the
  * last matching entry wins.
  *
+ * Native: the slot is paks[idx] (enabled, retained_5, rumble_pak), the pad pads[idx].connected, the results arr_80146198[] (the link record of the
+ * match, as its N64 address: unconverted readers take it) and arr_801461C0[]. The list at 0x80152028 is the chain of pak_note_scan: the head
+ * word and every list word is a PakEntrySlot (a slot of pak_entry_slots whose first word is the entry), the entry's first word the next slot
+ * (the head is declared GhostRefB* for the other users of the list; it is the same record). An entry's note word is the handle of the Controller
+ * Pak note that holds the ghost (its record's port byte +16 is the id compared with idx, its name +18). The reference is player 0's profile slot
+ * (players[0].handle_48 -> slot): its note, its two words (+12, +16) and its name. A null link or note where the original read low memory is a
+ * fault. strncmp and strcmp stay registry calls on the addresses of the byte runs. No session calls it: verified on seeds that the reference
+ * port records.
+ *
  * ROM: 0x800F0F44 (464 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_ghost_record_match(s32 idx);
 
+/* the reference: player 0's profile slot */
+static const ProfileSlot *reference_slot(void)
+{
+    if (players[0].handle_48 == NULL || players[0].handle_48->object == NULL)
+        pp_fault("ghost_record_match: player 0 has no profile slot", 0);
+    return players[0].handle_48->object;
+}
+
+/* the note record behind a note handle */
+static const PakNote *handle_note(const PakNoteHandle *handle)
+{
+    if (handle == NULL || handle->note == NULL)
+        pp_fault("ghost_record_match: note handle without a note", 0);
+    return handle->note;
+}
+
 void pp_ghost_record_match(s32 idx)
 {
-    {
-        u32 r = pp_ld_u32(LD(players, 0, handle));   /* double indirection: the reference is **0x8014A160 */
-        u32 sl;
-        u32 n;
-        u32 o;
-        pp_st_s32(0x80146198u + (u32)idx * 4u, 0);
-        if (LD(pads, idx, connected) == 0)
-            {
-                pp_st_s32(0x801461C0u + (u32)idx * 4u, -4);
-                return;
-            }
-        sl = 0x80144030u + (u32)idx * 772u;
-        if (pp_ld_s8(sl + 1 /*Slot.b1*/) == 0)
-            {
-                pp_st_s32(0x801461C0u + (u32)idx * 4u, -1);
-                return;
-            }
-        if (pp_ld_s8(sl + 5 /*Slot.b5*/) != 0)
-            {
-                pp_st_s32(0x801461C0u + (u32)idx * 4u, -2);
-                return;
-            }
-        if (pp_ld_s8(sl + 6 /*Slot.b6*/) != 0)
-            {
-                pp_st_s32(0x801461C0u + (u32)idx * 4u, -3);
-                return;
-            }
-        pp_st_s32(0x801461C0u + (u32)idx * 4u, 0);
-        if (LD(g_game_mode) == 2)
-            {
-                for (n = LD(head_152028); n != 0; n = pp_ld_u32(o + 0 /*Obj.next*/))
-                    {
-                        o = pp_ld_u32(n);
-                        if (pp_ld_u32(o + 4 /*Obj.q*/) == 0)
-                            continue;
-                        if (pp_ld_u8(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.q*/)) + 16 /*Q.id*/) != idx)
-                            continue;
-                        if (LD(g_track_index) != pp_ld_s8(o + 8 /*Obj.b8*/))
-                            continue;
-                        if (LD(hhigh) != pp_ld_u8(o + 9 /*Obj.b9*/))
-                            continue;
-                        if (rom_strncmp(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.q*/)) + 18 /*Q.name*/, pp_ld_u32(pp_ld_u32(r + 8 /*Ref.qq*/)) + 18 /*Q.name*/, 14) != 0)
-                            continue;
-                        pp_st_s32(0x80146198u + (u32)idx * 4u, (s32)n);
-                        if (rom_strcmp(o + 10 /*Obj.pos*/, r + 20 /*Ref.pos*/) == 0 && pp_ld_s32(o + 24 /*Obj.w24*/) == pp_ld_s32(r + 12 /*Ref.w12*/) && pp_ld_s32(o + 28 /*Obj.w28*/) == pp_ld_s32(r + 16 /*Ref.w16*/))
-                            pp_st_s32(0x801461C0u + (u32)idx * 4u, 1);
-                        else
-                            pp_st_s32(0x801461C0u + (u32)idx * 4u, 2);
-                    }
-            }
+    PakEntrySlot *link;
+    PakEntry *entry;
+    const PakState *slot;
+    const ProfileSlot *ref;
+
+    NAT_AT(arr_80146198, idx) = 0;
+    if (NAT_AT(pads, idx).connected == 0) {
+        NAT_AT(arr_801461C0, idx) = -4;
+        return;
+    }
+    slot = &NAT_AT(paks, idx);
+    if (slot->enabled == 0) {
+        NAT_AT(arr_801461C0, idx) = -1;
+        return;
+    }
+    if (slot->retained_5 != 0) {
+        NAT_AT(arr_801461C0, idx) = -2;
+        return;
+    }
+    if (slot->rumble_pak != 0) {
+        NAT_AT(arr_801461C0, idx) = -3;
+        return;
+    }
+    NAT_AT(arr_801461C0, idx) = 0;
+    if (game_mode == 2) {
+        for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry->next) {
+            entry = link->entry;
+            if (entry == NULL)
+                pp_fault("ghost_record_match: list link without an entry", 0);
+            if (entry->note == NULL)
+                continue;
+            if (handle_note(entry->note)->port != idx)
+                continue;
+            if (track_index != entry->track)
+                continue;
+            if (hhigh != entry->hhigh)
+                continue;
+            ref = reference_slot();
+            if (rom_strncmp(nat_map_n64(handle_note(entry->note)->name), nat_map_n64(handle_note(ref->note)->name), 14) != 0)
+                continue;
+            NAT_AT(arr_80146198, idx) = nat_map_n64(link);
+            if (rom_strcmp(nat_map_n64(entry->name), nat_map_n64(ref->name)) == 0 && entry->ident_a == ref->w12 && entry->ident_b == ref->w16)
+                NAT_AT(arr_801461C0, idx) = 1;
+            else
+                NAT_AT(arr_801461C0, idx) = 2;
+        }
     }
 }
 
 PPRet pp_thunk_ghost_record_match(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
+    /* the harness state keeps the list head as a plain word of the image: make it the slot it names */
+    ghost_refs_b.first = (GhostRefB *)nat_map_host(nat_peek_u32(0x80152028u));
     pp_ghost_record_match((s32)a[0].v.i);
     return r;
 }
-const PPPortInfo pp_info_ghost_record_match = { "ghost_record_match", 0x800F0F44u, "i", 'v', 32, pp_thunk_ghost_record_match, 'o' };
+const PPPortInfo pp_info_ghost_record_match = { "ghost_record_match", 0x800F0F44u, "i", 'v', 32, pp_thunk_ghost_record_match, 'g' };
