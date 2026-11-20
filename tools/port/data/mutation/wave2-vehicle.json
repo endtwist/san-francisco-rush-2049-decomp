@@ -637,25 +637,26 @@
   "via": "native-diffcheck"
  },
  "race_stats_commit_mode2": {
-  "code_lines": 71,
+  "cases": 158,
+  "code_lines": 28,
   "equivalent": 0,
-  "executed_lines": 70,
-  "killed": 8,
+  "executed_lines": 28,
+  "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 72: killed",
-   "' + ' -> ' - ' line 75: killed",
-   "' + ' -> ' - ' line 35: killed",
-   "' + ' -> ' - ' line 61: killed",
-   "' < ' -> ' <= ' line 38: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 54: killed",
-   "' + ' -> ' - ' line 80: killed"
+   "' + ' -> ' - ' line 123: killed",
+   "' < ' -> ' <= ' line 125: killed",
+   "' == ' -> ' != ' line 131: killed",
+   "' + ' -> ' - ' line 122: killed",
+   "' + ' -> ' - ' line 138: killed",
+   "' == ' -> ' != ' line 135: killed",
+   "' * ' -> ' + ' line 138: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 145,
-  "sites_total": 153,
+  "mutants": 7,
+  "sites_executed": 7,
+  "sites_total": 7,
   "src": "game/ai/race_stats_commit_mode2.c",
-  "src_sha": "21c067598bb93387abf59e55cee185a44016a38ca09f5a52edc7b00dd8bc2e1b"
+  "src_sha": "4a803c2b28d68361097a0c70536699cf3e7c9aabcad02b0e88de1a5363eba21b",
+  "via": "native-diffcheck"
  },
  "res_release_by_id": {
   "cases": 28,

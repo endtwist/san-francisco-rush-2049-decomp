@@ -546,25 +546,31 @@
   "src_sha": "9616023dc372310a1d05842998a12e8c0c6b444953860201f83a6ae6d0d4e407"
  },
  "pak_block_verify": {
-  "code_lines": 33,
-  "equivalent": 1,
-  "executed_lines": 33,
-  "killed": 7,
+  "cases": 24,
+  "code_lines": 27,
+  "equivalent": 0,
+  "executed_lines": 27,
+  "killed": 12,
   "log": [
-   "' != ' -> ' == ' line 34: killed",
-   "' != ' -> ' == ' line 49: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 30: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 32: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' == ' -> ' != ' line 44: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' != ' -> ' == ' line 20: killed"
+   "' != ' -> ' == ' line 53: killed",
+   "' + ' -> ' - ' line 60: killed",
+   "' + ' -> ' - ' line 51: killed",
+   "' != ' -> ' == ' line 63: killed",
+   "' == ' -> ' != ' line 57: killed",
+   "' + ' -> ' - ' line 45: killed",
+   "' != ' -> ' == ' line 47: killed",
+   "' + ' -> ' - ' line 60: killed",
+   "' != ' -> ' == ' line 51: killed",
+   "' + 4)' -> ' + 8)' line 45: killed",
+   "' == ' -> ' != ' line 60: killed",
+   "' != ' -> ' == ' line 45: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 22,
-  "sites_total": 22,
+  "mutants": 12,
+  "sites_executed": 13,
+  "sites_total": 13,
   "src": "game/save/pak_block_verify.c",
-  "src_sha": "7c2a8356baf542e56779afef54e0ad81046ae440c8e1681820bc8a8605057e34"
+  "src_sha": "a2d4782d62c62fc512e8b349c393358cf368bc67ccaa11d567c86750ddbd82b1",
+  "via": "native-diffcheck"
  },
  "pak_state_reset": {
   "cases": 4,
@@ -623,25 +629,25 @@
   "src_sha": "e983ff04f4d62093d31ece98d5f08c571730a25aab9ad12a8f2de1467a81e7bd"
  },
  "profile_battle_stats_accumulate": {
-  "code_lines": 39,
+  "cases": 140,
+  "code_lines": 23,
   "equivalent": 0,
-  "executed_lines": 39,
-  "killed": 8,
+  "executed_lines": 23,
+  "killed": 6,
   "log": [
-   "' - ' -> ' + ' line 17: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' < ' -> ' <= ' line 28: killed",
-   "' + ' -> ' - ' line 39: killed",
-   "' + ' -> ' - ' line 43: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' < ' -> ' <= ' line 21: killed"
+   "' + ' -> ' - ' line 86: killed",
+   "' < ' -> ' <= ' line 73: killed",
+   "' == ' -> ' != ' line 79: killed",
+   "' - ' -> ' + ' line 71: killed",
+   "' == ' -> ' != ' line 83: killed",
+   "' * ' -> ' + ' line 86: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 76,
-  "sites_total": 76,
+  "mutants": 6,
+  "sites_executed": 6,
+  "sites_total": 6,
   "src": "game/render/profile_battle_stats_accumulate.c",
-  "src_sha": "685c2043b4f133d916275af06a637e1fb468bce7459603af7e2d63e7d0496dc4"
+  "src_sha": "07f4144e360959484560cc190eabacedab682a7c5b08445426c6675a39af0770",
+  "via": "native-diffcheck"
  },
  "profile_car_part_set": {
   "cases": 634,
@@ -742,25 +748,29 @@
   "src_sha": "771c5a86d409a1deb07766e7a492ed610fe868b7455688a40427d0bfb7230cd3"
  },
  "race_distance_stats_commit": {
-  "code_lines": 32,
+  "cases": 144,
+  "code_lines": 27,
   "equivalent": 0,
-  "executed_lines": 32,
-  "killed": 7,
+  "executed_lines": 27,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' < ' -> ' <= ' line 31: killed",
-   "' + ' -> ' - ' line 39: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' == ' -> ' != ' line 33: SURVIVED",
-   "' < ' -> ' <= ' line 24: killed",
-   "' + ' -> ' - ' line 27: killed"
+   "' + ' -> ' - ' line 35: killed",
+   "' == ' -> ' != ' line 44: killed",
+   "' + ' -> ' - ' line 53: killed",
+   "' + ' -> ' - ' line 52: killed",
+   "' + ' -> ' - ' line 36: killed",
+   "' < ' -> ' <= ' line 38: killed",
+   "' + ' -> ' - ' line 54: killed",
+   "' == ' -> ' != ' line 48: killed",
+   "' * ' -> ' + ' line 52: killed",
+   "' + ' -> ' - ' line 52: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 54,
-  "sites_total": 54,
+  "mutants": 10,
+  "sites_executed": 10,
+  "sites_total": 10,
   "src": "game/race/race_distance_stats_commit.c",
-  "src_sha": "22497f35192a444ab0f1ca51756c4c495980e5975aa51765f6eb982554844f75"
+  "src_sha": "f18b1d312af95020d0512ba8fdcffb9a0ee97405d0124fb65a8402d5b103b4e7",
+  "via": "native-diffcheck"
  },
  "race_hud_and_hint_update": {
   "code_lines": 86,
