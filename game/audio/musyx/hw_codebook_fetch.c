@@ -16,10 +16,10 @@
  * ROM: 0x80012234 (372 bytes)
  */
 #include "pp_rt.h"
-#include <stdlib.h>
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_stage.h"
+#include "native/nat_pireq.h"
 #include "rom_calls.h"
 
 u32 pp_hw_codebook_fetch(u32 id);
@@ -68,33 +68,14 @@ u32 pp_hw_codebook_fetch(u32 id)
     return node->unk_8;
 }
 
-/* The request list is the array the allocator gave hw_dma_init (`recs` points at its first entry): the diffcheck thunk reads the entries up to the one the call
- * writes out of the state into a host array, runs the function on it and writes the changed words back. In the end state recs is the array itself. */
+/* The request list is the allocator's array in the end state; under the harness the thunk gives the function a host array of the entries it can reach (nat_pireq.h). */
 PPRet pp_thunk_hw_codebook_fetch(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    PiRequest *saved = recs;
-    u32 base = recs != NULL ? nat_map_n64(recs) : 0;
-    u32 words = 3u * ((u32)nrec + 1u);
-    u32 *window = NULL;
-    u32 *orig = NULL;
-    u32 i;
-    if (base != 0) {
-        window = (u32 *)calloc(words, sizeof *window);
-        orig = (u32 *)calloc(words, sizeof *orig);
-        for (i = 0; i < words; i++)
-            window[i] = orig[i] = nat_peek_u32(base + 4u * i);
-        recs = (PiRequest *)window;
-    }
+    NatPiWindow window;
+    nat_pireq_open(&window, 1);
     r.i = pp_hw_codebook_fetch(a[0].v.i);
-    if (window != NULL) {
-        recs = saved;
-        for (i = 0; i < words; i++)
-            if (window[i] != orig[i])
-                nat_poke_u32(base + 4u * i, window[i]);
-        free(window);
-        free(orig);
-    }
+    nat_pireq_close(&window);
     return r;
 }
 const PPPortInfo pp_info_hw_codebook_fetch = { "hw_codebook_fetch", 0x80012234u, "i", 'i', 32, pp_thunk_hw_codebook_fetch, 'o' };
