@@ -8332,9 +8332,9 @@ struct blast_effects_8013C238_t {
     u32 node;  /* N64 +0x0 */
 };
 
-/* camera_list_8013C300_t: 8 bytes native, 4 bytes N64 */
+/* camera_list_8013C300_t: 4 bytes native, 4 bytes N64 */
 struct camera_list_8013C300_t {
-    AnimObj *camera;  /* N64 +0x0 */
+    u32 camera;  /* N64 +0x0 */
 };
 
 /* arr_8013E5D8_t: 8 bytes native, 816 bytes N64 */

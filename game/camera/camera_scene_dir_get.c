@@ -6,7 +6,7 @@
  *
  * ROM: 0x800C1A00 (352 bytes)
  *
- * Native: the list is camera_list_8013C300[] (AnimObj pointers, camera_list.count of them), the control record an AnimCtl, the scene an
+ * Native: the list is camera_list_8013C300[] (camera_list.count words, each the address of an AnimObj made with nat_obj_at), the control record an AnimCtl, the scene an
  * AnimScene and the keys AnimKey records (camera_native.h). `out` is three floats the caller owns: a pointer to a local in the end state,
  * the address of the caller's frame vector under the harness (the thunk writes the result back).
  */
@@ -26,7 +26,8 @@ void camera_scene_dir_get(s32 id, f32 *out)
     out[1] = 0.0f;
     out[2] = 0.0f;
     for (i = 0; i < camera_list.count; i++) {
-        const AnimCtl *ctl = camera_list_8013C300[nat_idx(i, 30)].camera->ctl;
+        const AnimObj *cam = (const AnimObj *)nat_obj_at(NAT_SID_AnimObj, camera_list_8013C300[nat_idx(i, 30)].camera);
+        const AnimCtl *ctl = cam->ctl;
         const AnimScene *sc = ctl->scene;
 
         if (id == sc->id) {

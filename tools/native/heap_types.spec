@@ -2294,9 +2294,9 @@ root results_layout 0x80113EE4 ResultsLayout 16 fixed
 extend arr_80149DA8
   on 0 s8[10]
 array unk_8015418C 0x8015418C s8 4 fixed
-# ---- round 4, U5-pointers-render-physics-track: the camera list at 0x8013C300 (anim_object_start appends the scene-camera objects, camera_scene_dir_get and
-# camera_scene_trigger_update walk it): each word is a path-animated level object
-ptrfield camera_list_8013C300_t 0 AnimObj
+# ---- round 4, U5-pointers-render-physics-track: the camera list at 0x8013C300 (anim_object_start appends the scene-camera objects, camera_scene_dir_get
+# walks it) holds words that name path-animated level objects: pool records of level_objects, which a function makes as AnimObj at the word's address
+# (nat_obj_at, as anim_path_reset does); a typed pointer member of a global root would resolve to the LevelObject element instead, so the word stays a u32
 # the surface record under a car (Car.unk_648, surface_push_apply): the collision polygon the car stands on; its flags word (+2) holds the push
 # magnitude in bits 11 to 15 and the direction (three s16 scaled by 1/16384) is the first three body words (+4)
 ptrfield Car 0x648 CollPoly

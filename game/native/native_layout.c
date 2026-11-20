@@ -14469,7 +14469,7 @@ _Static_assert(offsetof(arr_8013C098_t, unk_4_vj_unk_4) == 4, "arr_8013C098_t.un
 _Static_assert(offsetof(arr_8013C098_t, unk_8_vj_unk_8) == 8, "arr_8013C098_t.unk_8_vj_unk_8");
 _Static_assert(sizeof(blast_effects_8013C238_t) == 4, "blast_effects_8013C238_t size");
 _Static_assert(offsetof(blast_effects_8013C238_t, node) == 0, "blast_effects_8013C238_t.node");
-_Static_assert(sizeof(camera_list_8013C300_t) == 8, "camera_list_8013C300_t size");
+_Static_assert(sizeof(camera_list_8013C300_t) == 4, "camera_list_8013C300_t size");
 _Static_assert(offsetof(camera_list_8013C300_t, camera) == 0, "camera_list_8013C300_t.camera");
 _Static_assert(sizeof(arr_8013E5D8_t) == 8, "arr_8013E5D8_t size");
 _Static_assert(offsetof(arr_8013E5D8_t, unk_8) == 0, "arr_8013E5D8_t.unk_8");
@@ -216438,7 +216438,7 @@ const NatMember nat_members[] = {
     { 4, offsetof(arr_8013C098_t, unk_4_vj_unk_4), 1, 4, 8, 4, -1, "unk_4_vj_unk_4" },
     { 8, offsetof(arr_8013C098_t, unk_8_vj_unk_8), 1, 4, 8, 4, -1, "unk_8_vj_unk_8" },
     { 0, offsetof(blast_effects_8013C238_t, node), 1, 4, 5, 4, -1, "node" },
-    { 0, offsetof(camera_list_8013C300_t, camera), 1, 4, 10, 4, 2532, "camera" },
+    { 0, offsetof(camera_list_8013C300_t, camera), 1, 4, 5, 4, -1, "camera" },
     { 8, offsetof(arr_8013E5D8_t, unk_8), 1, 4, 5, 4, -1, "unk_8" },
     { 44, offsetof(arr_8013E5D8_t, unk_2C), 1, 4, 5, 4, -1, "unk_2C" },
     { 0, offsetof(camera_list_t, count), 1, 4, 4, 4, -1, "count" },
