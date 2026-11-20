@@ -65,7 +65,6 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
     s32 flag;
     s32 k;
     s32 time;
-    s32 i;
     const f32 *box = body_box(m2);
     CarData *c1;
     CarData *c2;
@@ -88,8 +87,9 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
             m1->RWV_z_228 = m1->RWV_z_228 * 0.5f;
         }
     }
-    for (i = 0; i < 3; i++)
-        rel[i] = m1->reckonRWR[i] - m2->reckonRWR[i];
+    rel[0] = m1->reckonRWR[0] - m2->reckonRWR[0];
+    rel[1] = m1->reckonRWR[1] - m2->reckonRWR[1];
+    rel[2] = m1->reckonRWR[2] - m2->reckonRWR[2];
     mat3_mul_vec3(rel, local_b, body_matrix(m2));
     beside = local_b[2] < box[0 * 3 + 2] && local_b[2] > box[3 * 3 + 2];
     behind = local_b[0] < box[0 * 3 + 0] && local_b[0] > box[3 * 3 + 0];
@@ -97,8 +97,9 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
         c1 = player_of(m1);
         c2 = player_of(m2);
         if (c1->pl_weapon == 5 && m2->respawn == -1 && c1->pl_refire_time <= (f32)0 && c2->clear == 0) {
-            for (i = 0; i < 3; i++)
-                rel[i] = m2->reckonRWR[i] - m1->reckonRWR[i];
+            rel[0] = m2->reckonRWR[0] - m1->reckonRWR[0];
+            rel[1] = m2->reckonRWR[1] - m1->reckonRWR[1];
+            rel[2] = m2->reckonRWR[2] - m1->reckonRWR[2];
             mat3_mul_vec3(rel, local_c, body_matrix(m1));
             if (local_c[2] > 2.25f) {
                 c1->pl_refire_time = 0.3333333f;
@@ -121,8 +122,9 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
         ForceApart(m, m1, m2, dir);
         return;
     }
-    for (i = 0; i < 3; i++)
-        rel[i] = (&m1->reckon_RWA_x)[i] - (&m2->reckon_RWA_x)[i];
+    rel[0] = m1->reckon_RWA_x - m2->reckon_RWA_x;
+    rel[1] = m1->reckon_RWA_y - m2->reckon_RWA_y;
+    rel[2] = m1->reckon_RWA_z - m2->reckon_RWA_z;
     mat3_mul_vec3(rel, local_a, body_matrix(m2));
     if (beside) {
         force[2] = (f32)0;
