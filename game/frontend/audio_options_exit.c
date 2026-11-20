@@ -94,7 +94,7 @@ void pp_audio_options_exit(void)
             s32 handle = row_handle(k);
 
             if (handle != HANDLE_NONE) {
-                NAT_CALL(scene_node_free(handle, 0, 0), (scene_node_free)((s16)handle, 0, 0));
+                NAT_CALL(scene_node_free((s16)handle, 0, 0),(scene_node_free)((s16)handle, 0, 0));
                 row_handle_clear(k);
             }
         }
