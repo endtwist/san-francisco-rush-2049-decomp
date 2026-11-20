@@ -7,6 +7,7 @@
  * helper copies are described in car_spark_update.c.
  *
  * ROM: 0x8008BA84 (264 bytes)
+ * dc-vary: 8014A640=41A80000; 8014AE48=41A80000; 8014B650=41A80000; 8014BE58=41A80000; 8014C660=41A80000; 8014CE68=41A80000
  * Native: the slot is a CarSlot of the car's table (state, handle = the scene node, index = the car), the car a CarData of game_car[] and its
  * physics record a Car of cars[]; the effect node's transform is an Xform (the node's object word, mapped by the address map). The scene
  * node calls, LookInDir, mat3_scale and model_part_set are registry calls on addresses until they are called directly; the matrix and the

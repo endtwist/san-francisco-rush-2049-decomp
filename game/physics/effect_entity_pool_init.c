@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_effect_entity_pool_init(void);
@@ -30,11 +31,11 @@ void pp_effect_entity_pool_init(void)
     entity_pool.doubly = 0;
     pool_linked_list_init(nat_map_n64(&entity_pool));
     for (i = 0; i < 6; i++) {
-        carflags[i].flags = 0;
+        NAT_AT(carflags, i).flags = 0;
     }
     if (unk_80156994 || track_index >= 6) {
         for (i = 0; i < 6; i++) {
-            MBOX_FindTexture_Err(arr_80117480[i], nat_map_n64(&arr_8013F380[i]), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+            MBOX_FindTexture_Err(NAT_AT(arr_80117480, i), nat_map_n64(&NAT_AT(arr_8013F380, i)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
         }
     }
 }
