@@ -47,7 +47,7 @@ def seeds(D):
                                 lib.putf(w, m + off + 4 * j, lib.rnd_f(rng))
                         for j in range(9):
                             lib.putf(w, m + 748 + 4 * j, lib.rnd_f(rng, -1, 1))
-                        lib.putf(w, m + 0x5BC, rng.choice([1.0, 80.0, 123.5]))
+                        lib.putf(w, m + 0x5C0, rng.choice([1.0, 80.0, 123.5]))
                         lib.putf(w, m + 1588, lib.rnd_f(rng, 0.5, 2))
                         if fl & 0x20:
                             lib.put(w, lib.CAM_COUNT, 2)

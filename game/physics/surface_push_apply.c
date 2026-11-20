@@ -12,7 +12,7 @@
  *
  * ROM: 0x800E1F80 (1060 bytes)
  *
- * Native: m is the Car, its push record the CollPoly it stands on (the address word Car.unk_648, made with nat_obj_at: flags +2, direction = the first three body words), the
+ * Native: m is the Car (the mass the code scales by is the word at +0x5C0, Car.mass_scale: the old name `Car_x.mass`), its push record the CollPoly it stands on (the address word Car.unk_648, made with nat_obj_at: flags +2, direction = the first three body words), the
  * wheel loads Car.wheel_gap[], the wheel surfaces the polygon numbers wheelPoly_5A0[] (CollPoly records of the road table). The vectors
  * the original keeps in its frame are locals; the three vector callees are called directly.
  *
@@ -60,7 +60,7 @@ void surface_push_apply(Car *m)
             a[2] = (f32)(s32)p->body[2] * (1.0f / 16384.0f);
             d = (a[0] * uv[0] + a[1] * uv[1]) + a[2] * uv[2];
             d = (f32)mag * 1.4666667f - d;
-            d = d * m->mass;
+            d = d * m->mass_scale;
             b[0] = a[0] * d;
             b[1] = a[1] * d;
             b[2] = a[2] * d;
@@ -103,9 +103,9 @@ void surface_push_apply(Car *m)
                 a[1] = (f32)(s32)p->body[1] * (1.0f / 16384.0f);
                 a[2] = (f32)(s32)p->body[2] * (1.0f / 16384.0f);
             }
-            a[0] = a[0] * (3.0e1f * m->mass);
-            a[1] = a[1] * (3.0e1f * m->mass);
-            a[2] = a[2] * (3.0e1f * m->mass);
+            a[0] = a[0] * (3.0e1f * m->mass_scale);
+            a[1] = a[1] * (3.0e1f * m->mass_scale);
+            a[2] = a[2] * (3.0e1f * m->mass_scale);
             mat3_mul_vec3(a, b, body_uv);
             w[0] = w[0] + b[0];
             w[1] = w[1] + b[1];
