@@ -3,11 +3,6 @@ function	variable	reason
 fail_delete	handle	function not reached by the 22 sessions and no typed caller argument
 gain16	k	function not reached by the 22 sessions and no typed caller argument
 lfo	ph_addr	function not reached by the 22 sessions and no typed caller argument
-pp___ecvt_internal	_fp	function not reached by the 22 sessions and no typed caller argument
-pp___ecvt_internal	p	function not reached by the 22 sessions and no typed caller argument
-pp___ecvt_internal	signp	function not reached by the 22 sessions and no typed caller argument
-pp___round_helper	exponent	function not reached by the 22 sessions and no typed caller argument
-pp___round_helper	sign	function not reached by the 22 sessions and no typed caller argument
 pp__tr_flush_block	s	function not reached by the 22 sessions and no typed caller argument
 pp__tr_stored_block	s	function not reached by the 22 sessions and no typed caller argument
 pp__tr_tally	lc	function not reached by the 22 sessions and no typed caller argument
@@ -45,7 +40,6 @@ pp_layer_stop	e	the observed values are not in a modelled block (100% none)
 pp_longest_match	match	function not reached by the 22 sessions and no typed caller argument
 pp_longest_match	s	function not reached by the 22 sessions and no typed caller argument
 pp_longest_match	scan	function not reached by the 22 sessions and no typed caller argument
-pp_modf	ip	function not reached by the 22 sessions and no typed caller argument
 pp_name_entry_init	profile	the observed values are not in a modelled block (100% none)
 pp_pak_block_verify	handle	function not reached by the 22 sessions and no typed caller argument
 pp_pak_file_active_set	handle	the observed values are not in a modelled block (100% none)

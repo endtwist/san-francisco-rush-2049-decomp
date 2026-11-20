@@ -99,30 +99,3 @@ voiceAllocate	audio/musyx/voiceAllocate.c:38:11	pp_voiceAllocate	expression	musi
 voices_update	camera/voices_update.c:120:111	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
 voices_update	camera/voices_update.c:120:37	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
 voices_update	camera/voices_update.c:120:74	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
-vsprintf	runtime/shims/gen/vsprintf.c:134:42	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:146:41	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:189:29	pp_vsprintf	expression	cp = _fp + 8
-vsprintf	runtime/shims/gen/vsprintf.c:189:56	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:197:198	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:197:309	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:197:62	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:210:55	pp_vsprintf	expression	(ap = ((ap + (8u > 4 ? 7 : 3)) & (8u > 4 ? -8 : -4)) + (8u > 4 ? 8 : 4) * 1u) + -1 * 8u
-vsprintf	runtime/shims/gen/vsprintf.c:244:43	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:247:47	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:249:47	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:254:188	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:254:299	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:254:52	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:258:38	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:265:39	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:286:188	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:286:299	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:286:52	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:291:192	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:291:303	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:291:56	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:300:184	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:300:295	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:300:48	pp_vsprintf	expression	(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-vsprintf	runtime/shims/gen/vsprintf.c:335:53	pp_vsprintf	expression	xdigs + (_ulong & 15) * 1u
-vsprintf	runtime/shims/gen/vsprintf.c:335:68	pp_vsprintf	expression	xdigs + (_ulong & 15) * 1u

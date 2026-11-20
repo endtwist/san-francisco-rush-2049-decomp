@@ -457,6 +457,60 @@
   "src": "game/camera/View3Cam.c",
   "src_sha": "42f966dc10b48bf732c93fcbb99480e79025a64a767149b6fa5337215c24cfa3"
  },
+ "__ecvt_internal": {
+  "code_lines": 121,
+  "equivalent": 0,
+  "executed_lines": 121,
+  "killed": 16,
+  "log": [
+   "' == ' -> ' != ' line 576: killed",
+   "' - ' -> ' + ' line 485: killed",
+   "' == ' -> ' != ' line 563: killed",
+   "' != ' -> ' == ' line 478: killed",
+   "' < ' -> ' <= ' line 472: killed",
+   "' - ' -> ' + ' line 525: killed",
+   "' && ' -> ' || ' line 542: killed",
+   "' == ' -> ' != ' line 530: killed",
+   "' - ' -> ' + ' line 463: killed",
+   "' && ' -> ' || ' line 497: killed",
+   "' * ' -> ' + ' line 565: killed",
+   "' < ' -> ' <= ' line 549: killed",
+   "' - ' -> ' + ' line 501: killed",
+   "' != ' -> ' == ' line 523: killed",
+   "' && ' -> ' || ' line 564: killed",
+   "' || ' -> ' && ' line 515: killed"
+  ],
+  "mutants": 16,
+  "sites_executed": 58,
+  "src": "game/runtime/shims/gen/vsprintf.c",
+  "src_sha": "110d185c1d7770e6a3d94641a5335150d00a324bf582f029f49febff0a9f11bd",
+  "via": "native-diffcheck"
+ },
+ "__round_helper": {
+  "code_lines": 32,
+  "equivalent": 0,
+  "executed_lines": 32,
+  "killed": 12,
+  "log": [
+   "' != ' -> ' == ' line 589: killed",
+   "' == ' -> ' != ' line 613: killed",
+   "' <= ' -> ' < ' line 599: killed",
+   "' != ' -> ' == ' line 617: killed",
+   "' == ' -> ' != ' line 615: killed",
+   "' > ' -> ' >= ' line 594: killed",
+   "' == ' -> ' != ' line 619: killed",
+   "' == ' -> ' != ' line 596: killed",
+   "' == ' -> ' != ' line 602: killed",
+   "' != ' -> ' == ' line 603: killed",
+   "' - ' -> ' + ' line 592: killed",
+   "' * ' -> ' + ' line 590: killed"
+  ],
+  "mutants": 12,
+  "sites_executed": 12,
+  "src": "game/runtime/shims/gen/vsprintf.c",
+  "src_sha": "110d185c1d7770e6a3d94641a5335150d00a324bf582f029f49febff0a9f11bd",
+  "via": "native-diffcheck"
+ },
  "_tr_flush_block": {
   "code_lines": 104,
   "equivalent": 1,
@@ -5024,6 +5078,31 @@
   "sites_total": 15,
   "src": "game/render/model_record_f10_get.c",
   "src_sha": "7fa50e97f0d60dfd6a944bc18351f03381ff32dd6581d16ec04641500a285e4e"
+ },
+ "modf": {
+  "code_lines": 23,
+  "equivalent": 4,
+  "executed_lines": 23,
+  "killed": 8,
+  "log": [
+   "' + ' -> ' - ' line 148: killed",
+   "' > ' -> ' >= ' line 138: killed",
+   "' - ' -> ' + ' line 141: EQUIVALENT (the integer part is never one short of x: no double of the 2 million tried in every magnitude reaches it)",
+   "' - ' -> ' + ' line 145: killed",
+   "' > ' -> ' >= ' line 129: EQUIVALENT (x = 0: the two arms are +0 and -0 and only the magnitude is used)",
+   "' >= ' -> ' > ' line 130: EQUIVALENT (at exactly 2^52 the rounding path gives the same integer part and a fraction of 0)",
+   "' >= ' -> ' > ' line 143: killed",
+   "' + ' -> ' - ' line 134: killed",
+   "' - ' -> ' + ' line 135: killed",
+   "' < ' -> ' <= ' line 136: killed",
+   "' - ' -> ' + ' line 137: killed",
+   "' + ' -> ' - ' line 142: EQUIVALENT (only reached through the line above)"
+  ],
+  "mutants": 8,
+  "sites_executed": 13,
+  "src": "game/runtime/shims/gen/vsprintf.c",
+  "src_sha": "110d185c1d7770e6a3d94641a5335150d00a324bf582f029f49febff0a9f11bd",
+  "via": "native-diffcheck"
  },
  "movcoll_body_set": {
   "cases": 1408,
@@ -12336,6 +12415,35 @@
   "sites_total": 2,
   "src": "game/audio/voices_stop_all.c",
   "src_sha": "8ed782a894c114e362796a9cc74aa9b567fc53def7ff9e4a65589efcf07069a0",
+  "via": "native-diffcheck"
+ },
+ "vsprintf": {
+  "code_lines": 274,
+  "equivalent": 1,
+  "executed_lines": 274,
+  "killed": 15,
+  "log": [
+   "' + ' -> ' - ' line 225: killed",
+   "' >= ' -> ' > ' line 373: killed",
+   "' <= ' -> ' < ' line 224: killed",
+   "' - ' -> ' + ' line 428: killed",
+   "' + ' -> ' - ' line 410: killed",
+   "' > ' -> ' >= ' line 415: EQUIVALENT (both arms are the same value when the two are equal)",
+   "' + ' -> ' - ' line 290: killed",
+   "' + ' -> ' - ' line 236: killed",
+   "' != ' -> ' == ' line 179: killed",
+   "' <= ' -> ' < ' line 238: killed",
+   "' != ' -> ' == ' line 283: killed",
+   "' == ' -> ' != ' line 218: killed",
+   "' == ' -> ' != ' line 286: killed",
+   "' + ' -> ' - ' line 435: killed",
+   "' == ' -> ' != ' line 416: killed",
+   "' < ' -> ' <= ' line 262: killed"
+  ],
+  "mutants": 15,
+  "sites_executed": 62,
+  "src": "game/runtime/shims/gen/vsprintf.c",
+  "src_sha": "110d185c1d7770e6a3d94641a5335150d00a324bf582f029f49febff0a9f11bd",
   "via": "native-diffcheck"
  },
  "whatslips": {

@@ -3,8 +3,8 @@ callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
 0x800075E0	rom	osSendMesg	57	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
 0x800B4360	rom	?	12	convert	native signature when the function is converted	sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)	-
 0x80006A00	rom	osCreateMesgQueue	7	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateMesgQueue
-pp_copy	host	pp_copy	7	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
 0x80004990	rom	sprintf	6	native	nat_sprintf(char *dst, const char *fmt, ...)	libc vsnprintf; the ROM sprintf is a host shim (game/native/nat_host.c)	game/native/nat_host.h:nat_sprintf
+pp_copy	host	pp_copy	6	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
 0x80007080	rom	osStartThread	2	platform	osStartThread(OSThread *)	game/native/nat_platform.c: the deterministic thread scheduler (host threads under one baton)	game/native/nat_platform.h:osStartThread
 0x800084E0	rom	osInvalDCache	2	platform	osInvalDCache(void *, s32)	game/native/nat_platform.h: inline no-op (cache op vanishes)	game/native/nat_platform.h:osInvalDCache
 0x8000B240	rom	osPfsFreeBlocks	2	platform	osPfsFreeBlocks(OSPfs *, s32 *)	game/native/nat_platform.c	game/native/nat_platform.h:osPfsFreeBlocks
@@ -43,7 +43,6 @@ pp_copy	host	pp_copy	7	native	nat_copy(void *dst, const void *src, size_t n): me
 0x8039156C	rom	?	1	convert	native signature when the function is converted	battle overlay function (battle/src)	-
 osRecvMesg	host	osRecvMesg	1	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c (semantics of game/core/os_shim.c, plus blocking)	game/native/nat_platform.h:osRecvMesg
 osSendMesg	host	osSendMesg	1	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osSendMesg
-pp___write_exponent	host	pp___write_exponent	1	native	snprintf on char * (libc)	a static helper of the ROM printf formatter; the native build formats with the C library (nat_sprintf)	libc:snprintf
 pp_copy_block	host	pp_copy_block	0	native	nat_copy_block(void *dst, const void *src, size_t n)	as pp_copy (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_copy_block
 pp_irand	host	pp_irand	0	native	nat_irand(u32 *seed, u16 max)	the seed is a typed word of the session generator (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_irand
 pp_list_head_clear	host	pp_list_head_clear	0	native	nat_list_head_clear(NatList *)	typed list header of the record the caller owns (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_head_clear
