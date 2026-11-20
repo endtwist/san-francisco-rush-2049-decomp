@@ -650,6 +650,7 @@ count arr_80161368 10
 #   points +12), each with 6-byte points (x +0, z +4)
 struct RoadPoint 6
   x 0 s16
+  y 2 s16
   z 4 s16
 struct RoadBranch 16
   type 0 u8
@@ -1303,9 +1304,9 @@ ptrglobal venue_scene_records heap_80097798_1194272   # 0x801392D0: 1738/1738 of
 ptrfield snd_voices_t 0 heap_800A4CB8_384   # snd_voices.table 0x80144C48: 1259323/1259323 of the observed bases in heap_800A4CB8_384 (trace)
 ptrfield level_t 80 heap_80097798_17056   # level.placement_keys 0x801497C0: 242606/281381 of the observed bases in heap_80097798_17056 (trace)
 # 0x801407F4 (stunt_rules.route_pts): the pointee has no native struct (heap_80097798_4896: the sessions' accesses through the word name no
-# member); the block is the route point list, 4896 bytes, typed as that block of bytes
+# member); the block is the route point list, 4896 bytes. Round 4 (U3, cars/respawn_node_select.c): typed as its 816 points of 6 bytes
 struct RoutePtsBlock 4896
-  raw 0 s8[4896]
+  pts 0 RoadPoint[816:6]
 ptrglobal route_pts RoutePtsBlock
 # 0x801526F0: the word right after the four chase_cam[] floats (0x801526E0..0x801526EF; the state map's array of 6 had grown over it): the
 # pointee is the 351456-byte heap block (heap_80097798_351456) that took all the observed bases

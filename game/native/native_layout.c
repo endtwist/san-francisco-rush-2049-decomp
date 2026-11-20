@@ -22497,9 +22497,10 @@ _Static_assert(offsetof(MovcollItem, vertex) == 22, "MovcollItem.vertex");
 _Static_assert(offsetof(MovcollItem, vertex_data) == 24, "MovcollItem.vertex_data");
 _Static_assert(sizeof(TexDefRef) == 8, "TexDefRef size");
 _Static_assert(offsetof(TexDefRef, def) == 0, "TexDefRef.def");
-_Static_assert(sizeof(RoadPoint) == 4, "RoadPoint size");
+_Static_assert(sizeof(RoadPoint) == 6, "RoadPoint size");
 _Static_assert(offsetof(RoadPoint, x) == 0, "RoadPoint.x");
-_Static_assert(offsetof(RoadPoint, z) == 2, "RoadPoint.z");
+_Static_assert(offsetof(RoadPoint, y) == 2, "RoadPoint.y");
+_Static_assert(offsetof(RoadPoint, z) == 4, "RoadPoint.z");
 _Static_assert(sizeof(RoadBranch) == 24, "RoadBranch size");
 _Static_assert(offsetof(RoadBranch, type) == 0, "RoadBranch.type");
 _Static_assert(offsetof(RoadBranch, next) == 1, "RoadBranch.next");
@@ -38132,7 +38133,2455 @@ _Static_assert(offsetof(Xform, pos_z) == 44, "Xform.pos_z");
 _Static_assert(sizeof(ViewRecord) == 24, "ViewRecord size");
 _Static_assert(offsetof(ViewRecord, w) == 0, "ViewRecord.w");
 _Static_assert(sizeof(RoutePtsBlock) == 4896, "RoutePtsBlock size");
-_Static_assert(offsetof(RoutePtsBlock, raw) == 0, "RoutePtsBlock.raw");
+_Static_assert(offsetof(RoutePtsBlock, pts) == 0, "RoutePtsBlock.pts");
+_Static_assert(offsetof(RoutePtsBlock, pts[0].x) == 0, "RoutePtsBlock.pts[0].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[0].y) == 2, "RoutePtsBlock.pts[0].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[0].z) == 4, "RoutePtsBlock.pts[0].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[1].x) == 6, "RoutePtsBlock.pts[1].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[1].y) == 8, "RoutePtsBlock.pts[1].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[1].z) == 10, "RoutePtsBlock.pts[1].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[2].x) == 12, "RoutePtsBlock.pts[2].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[2].y) == 14, "RoutePtsBlock.pts[2].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[2].z) == 16, "RoutePtsBlock.pts[2].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[3].x) == 18, "RoutePtsBlock.pts[3].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[3].y) == 20, "RoutePtsBlock.pts[3].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[3].z) == 22, "RoutePtsBlock.pts[3].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[4].x) == 24, "RoutePtsBlock.pts[4].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[4].y) == 26, "RoutePtsBlock.pts[4].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[4].z) == 28, "RoutePtsBlock.pts[4].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[5].x) == 30, "RoutePtsBlock.pts[5].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[5].y) == 32, "RoutePtsBlock.pts[5].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[5].z) == 34, "RoutePtsBlock.pts[5].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[6].x) == 36, "RoutePtsBlock.pts[6].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[6].y) == 38, "RoutePtsBlock.pts[6].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[6].z) == 40, "RoutePtsBlock.pts[6].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[7].x) == 42, "RoutePtsBlock.pts[7].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[7].y) == 44, "RoutePtsBlock.pts[7].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[7].z) == 46, "RoutePtsBlock.pts[7].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[8].x) == 48, "RoutePtsBlock.pts[8].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[8].y) == 50, "RoutePtsBlock.pts[8].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[8].z) == 52, "RoutePtsBlock.pts[8].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[9].x) == 54, "RoutePtsBlock.pts[9].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[9].y) == 56, "RoutePtsBlock.pts[9].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[9].z) == 58, "RoutePtsBlock.pts[9].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[10].x) == 60, "RoutePtsBlock.pts[10].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[10].y) == 62, "RoutePtsBlock.pts[10].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[10].z) == 64, "RoutePtsBlock.pts[10].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[11].x) == 66, "RoutePtsBlock.pts[11].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[11].y) == 68, "RoutePtsBlock.pts[11].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[11].z) == 70, "RoutePtsBlock.pts[11].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[12].x) == 72, "RoutePtsBlock.pts[12].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[12].y) == 74, "RoutePtsBlock.pts[12].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[12].z) == 76, "RoutePtsBlock.pts[12].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[13].x) == 78, "RoutePtsBlock.pts[13].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[13].y) == 80, "RoutePtsBlock.pts[13].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[13].z) == 82, "RoutePtsBlock.pts[13].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[14].x) == 84, "RoutePtsBlock.pts[14].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[14].y) == 86, "RoutePtsBlock.pts[14].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[14].z) == 88, "RoutePtsBlock.pts[14].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[15].x) == 90, "RoutePtsBlock.pts[15].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[15].y) == 92, "RoutePtsBlock.pts[15].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[15].z) == 94, "RoutePtsBlock.pts[15].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[16].x) == 96, "RoutePtsBlock.pts[16].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[16].y) == 98, "RoutePtsBlock.pts[16].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[16].z) == 100, "RoutePtsBlock.pts[16].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[17].x) == 102, "RoutePtsBlock.pts[17].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[17].y) == 104, "RoutePtsBlock.pts[17].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[17].z) == 106, "RoutePtsBlock.pts[17].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[18].x) == 108, "RoutePtsBlock.pts[18].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[18].y) == 110, "RoutePtsBlock.pts[18].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[18].z) == 112, "RoutePtsBlock.pts[18].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[19].x) == 114, "RoutePtsBlock.pts[19].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[19].y) == 116, "RoutePtsBlock.pts[19].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[19].z) == 118, "RoutePtsBlock.pts[19].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[20].x) == 120, "RoutePtsBlock.pts[20].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[20].y) == 122, "RoutePtsBlock.pts[20].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[20].z) == 124, "RoutePtsBlock.pts[20].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[21].x) == 126, "RoutePtsBlock.pts[21].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[21].y) == 128, "RoutePtsBlock.pts[21].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[21].z) == 130, "RoutePtsBlock.pts[21].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[22].x) == 132, "RoutePtsBlock.pts[22].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[22].y) == 134, "RoutePtsBlock.pts[22].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[22].z) == 136, "RoutePtsBlock.pts[22].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[23].x) == 138, "RoutePtsBlock.pts[23].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[23].y) == 140, "RoutePtsBlock.pts[23].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[23].z) == 142, "RoutePtsBlock.pts[23].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[24].x) == 144, "RoutePtsBlock.pts[24].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[24].y) == 146, "RoutePtsBlock.pts[24].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[24].z) == 148, "RoutePtsBlock.pts[24].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[25].x) == 150, "RoutePtsBlock.pts[25].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[25].y) == 152, "RoutePtsBlock.pts[25].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[25].z) == 154, "RoutePtsBlock.pts[25].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[26].x) == 156, "RoutePtsBlock.pts[26].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[26].y) == 158, "RoutePtsBlock.pts[26].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[26].z) == 160, "RoutePtsBlock.pts[26].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[27].x) == 162, "RoutePtsBlock.pts[27].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[27].y) == 164, "RoutePtsBlock.pts[27].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[27].z) == 166, "RoutePtsBlock.pts[27].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[28].x) == 168, "RoutePtsBlock.pts[28].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[28].y) == 170, "RoutePtsBlock.pts[28].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[28].z) == 172, "RoutePtsBlock.pts[28].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[29].x) == 174, "RoutePtsBlock.pts[29].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[29].y) == 176, "RoutePtsBlock.pts[29].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[29].z) == 178, "RoutePtsBlock.pts[29].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[30].x) == 180, "RoutePtsBlock.pts[30].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[30].y) == 182, "RoutePtsBlock.pts[30].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[30].z) == 184, "RoutePtsBlock.pts[30].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[31].x) == 186, "RoutePtsBlock.pts[31].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[31].y) == 188, "RoutePtsBlock.pts[31].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[31].z) == 190, "RoutePtsBlock.pts[31].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[32].x) == 192, "RoutePtsBlock.pts[32].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[32].y) == 194, "RoutePtsBlock.pts[32].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[32].z) == 196, "RoutePtsBlock.pts[32].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[33].x) == 198, "RoutePtsBlock.pts[33].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[33].y) == 200, "RoutePtsBlock.pts[33].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[33].z) == 202, "RoutePtsBlock.pts[33].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[34].x) == 204, "RoutePtsBlock.pts[34].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[34].y) == 206, "RoutePtsBlock.pts[34].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[34].z) == 208, "RoutePtsBlock.pts[34].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[35].x) == 210, "RoutePtsBlock.pts[35].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[35].y) == 212, "RoutePtsBlock.pts[35].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[35].z) == 214, "RoutePtsBlock.pts[35].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[36].x) == 216, "RoutePtsBlock.pts[36].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[36].y) == 218, "RoutePtsBlock.pts[36].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[36].z) == 220, "RoutePtsBlock.pts[36].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[37].x) == 222, "RoutePtsBlock.pts[37].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[37].y) == 224, "RoutePtsBlock.pts[37].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[37].z) == 226, "RoutePtsBlock.pts[37].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[38].x) == 228, "RoutePtsBlock.pts[38].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[38].y) == 230, "RoutePtsBlock.pts[38].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[38].z) == 232, "RoutePtsBlock.pts[38].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[39].x) == 234, "RoutePtsBlock.pts[39].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[39].y) == 236, "RoutePtsBlock.pts[39].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[39].z) == 238, "RoutePtsBlock.pts[39].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[40].x) == 240, "RoutePtsBlock.pts[40].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[40].y) == 242, "RoutePtsBlock.pts[40].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[40].z) == 244, "RoutePtsBlock.pts[40].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[41].x) == 246, "RoutePtsBlock.pts[41].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[41].y) == 248, "RoutePtsBlock.pts[41].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[41].z) == 250, "RoutePtsBlock.pts[41].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[42].x) == 252, "RoutePtsBlock.pts[42].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[42].y) == 254, "RoutePtsBlock.pts[42].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[42].z) == 256, "RoutePtsBlock.pts[42].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[43].x) == 258, "RoutePtsBlock.pts[43].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[43].y) == 260, "RoutePtsBlock.pts[43].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[43].z) == 262, "RoutePtsBlock.pts[43].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[44].x) == 264, "RoutePtsBlock.pts[44].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[44].y) == 266, "RoutePtsBlock.pts[44].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[44].z) == 268, "RoutePtsBlock.pts[44].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[45].x) == 270, "RoutePtsBlock.pts[45].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[45].y) == 272, "RoutePtsBlock.pts[45].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[45].z) == 274, "RoutePtsBlock.pts[45].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[46].x) == 276, "RoutePtsBlock.pts[46].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[46].y) == 278, "RoutePtsBlock.pts[46].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[46].z) == 280, "RoutePtsBlock.pts[46].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[47].x) == 282, "RoutePtsBlock.pts[47].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[47].y) == 284, "RoutePtsBlock.pts[47].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[47].z) == 286, "RoutePtsBlock.pts[47].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[48].x) == 288, "RoutePtsBlock.pts[48].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[48].y) == 290, "RoutePtsBlock.pts[48].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[48].z) == 292, "RoutePtsBlock.pts[48].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[49].x) == 294, "RoutePtsBlock.pts[49].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[49].y) == 296, "RoutePtsBlock.pts[49].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[49].z) == 298, "RoutePtsBlock.pts[49].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[50].x) == 300, "RoutePtsBlock.pts[50].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[50].y) == 302, "RoutePtsBlock.pts[50].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[50].z) == 304, "RoutePtsBlock.pts[50].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[51].x) == 306, "RoutePtsBlock.pts[51].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[51].y) == 308, "RoutePtsBlock.pts[51].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[51].z) == 310, "RoutePtsBlock.pts[51].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[52].x) == 312, "RoutePtsBlock.pts[52].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[52].y) == 314, "RoutePtsBlock.pts[52].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[52].z) == 316, "RoutePtsBlock.pts[52].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[53].x) == 318, "RoutePtsBlock.pts[53].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[53].y) == 320, "RoutePtsBlock.pts[53].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[53].z) == 322, "RoutePtsBlock.pts[53].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[54].x) == 324, "RoutePtsBlock.pts[54].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[54].y) == 326, "RoutePtsBlock.pts[54].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[54].z) == 328, "RoutePtsBlock.pts[54].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[55].x) == 330, "RoutePtsBlock.pts[55].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[55].y) == 332, "RoutePtsBlock.pts[55].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[55].z) == 334, "RoutePtsBlock.pts[55].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[56].x) == 336, "RoutePtsBlock.pts[56].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[56].y) == 338, "RoutePtsBlock.pts[56].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[56].z) == 340, "RoutePtsBlock.pts[56].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[57].x) == 342, "RoutePtsBlock.pts[57].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[57].y) == 344, "RoutePtsBlock.pts[57].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[57].z) == 346, "RoutePtsBlock.pts[57].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[58].x) == 348, "RoutePtsBlock.pts[58].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[58].y) == 350, "RoutePtsBlock.pts[58].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[58].z) == 352, "RoutePtsBlock.pts[58].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[59].x) == 354, "RoutePtsBlock.pts[59].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[59].y) == 356, "RoutePtsBlock.pts[59].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[59].z) == 358, "RoutePtsBlock.pts[59].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[60].x) == 360, "RoutePtsBlock.pts[60].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[60].y) == 362, "RoutePtsBlock.pts[60].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[60].z) == 364, "RoutePtsBlock.pts[60].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[61].x) == 366, "RoutePtsBlock.pts[61].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[61].y) == 368, "RoutePtsBlock.pts[61].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[61].z) == 370, "RoutePtsBlock.pts[61].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[62].x) == 372, "RoutePtsBlock.pts[62].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[62].y) == 374, "RoutePtsBlock.pts[62].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[62].z) == 376, "RoutePtsBlock.pts[62].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[63].x) == 378, "RoutePtsBlock.pts[63].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[63].y) == 380, "RoutePtsBlock.pts[63].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[63].z) == 382, "RoutePtsBlock.pts[63].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[64].x) == 384, "RoutePtsBlock.pts[64].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[64].y) == 386, "RoutePtsBlock.pts[64].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[64].z) == 388, "RoutePtsBlock.pts[64].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[65].x) == 390, "RoutePtsBlock.pts[65].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[65].y) == 392, "RoutePtsBlock.pts[65].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[65].z) == 394, "RoutePtsBlock.pts[65].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[66].x) == 396, "RoutePtsBlock.pts[66].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[66].y) == 398, "RoutePtsBlock.pts[66].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[66].z) == 400, "RoutePtsBlock.pts[66].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[67].x) == 402, "RoutePtsBlock.pts[67].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[67].y) == 404, "RoutePtsBlock.pts[67].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[67].z) == 406, "RoutePtsBlock.pts[67].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[68].x) == 408, "RoutePtsBlock.pts[68].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[68].y) == 410, "RoutePtsBlock.pts[68].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[68].z) == 412, "RoutePtsBlock.pts[68].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[69].x) == 414, "RoutePtsBlock.pts[69].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[69].y) == 416, "RoutePtsBlock.pts[69].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[69].z) == 418, "RoutePtsBlock.pts[69].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[70].x) == 420, "RoutePtsBlock.pts[70].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[70].y) == 422, "RoutePtsBlock.pts[70].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[70].z) == 424, "RoutePtsBlock.pts[70].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[71].x) == 426, "RoutePtsBlock.pts[71].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[71].y) == 428, "RoutePtsBlock.pts[71].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[71].z) == 430, "RoutePtsBlock.pts[71].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[72].x) == 432, "RoutePtsBlock.pts[72].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[72].y) == 434, "RoutePtsBlock.pts[72].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[72].z) == 436, "RoutePtsBlock.pts[72].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[73].x) == 438, "RoutePtsBlock.pts[73].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[73].y) == 440, "RoutePtsBlock.pts[73].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[73].z) == 442, "RoutePtsBlock.pts[73].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[74].x) == 444, "RoutePtsBlock.pts[74].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[74].y) == 446, "RoutePtsBlock.pts[74].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[74].z) == 448, "RoutePtsBlock.pts[74].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[75].x) == 450, "RoutePtsBlock.pts[75].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[75].y) == 452, "RoutePtsBlock.pts[75].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[75].z) == 454, "RoutePtsBlock.pts[75].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[76].x) == 456, "RoutePtsBlock.pts[76].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[76].y) == 458, "RoutePtsBlock.pts[76].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[76].z) == 460, "RoutePtsBlock.pts[76].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[77].x) == 462, "RoutePtsBlock.pts[77].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[77].y) == 464, "RoutePtsBlock.pts[77].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[77].z) == 466, "RoutePtsBlock.pts[77].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[78].x) == 468, "RoutePtsBlock.pts[78].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[78].y) == 470, "RoutePtsBlock.pts[78].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[78].z) == 472, "RoutePtsBlock.pts[78].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[79].x) == 474, "RoutePtsBlock.pts[79].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[79].y) == 476, "RoutePtsBlock.pts[79].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[79].z) == 478, "RoutePtsBlock.pts[79].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[80].x) == 480, "RoutePtsBlock.pts[80].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[80].y) == 482, "RoutePtsBlock.pts[80].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[80].z) == 484, "RoutePtsBlock.pts[80].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[81].x) == 486, "RoutePtsBlock.pts[81].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[81].y) == 488, "RoutePtsBlock.pts[81].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[81].z) == 490, "RoutePtsBlock.pts[81].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[82].x) == 492, "RoutePtsBlock.pts[82].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[82].y) == 494, "RoutePtsBlock.pts[82].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[82].z) == 496, "RoutePtsBlock.pts[82].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[83].x) == 498, "RoutePtsBlock.pts[83].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[83].y) == 500, "RoutePtsBlock.pts[83].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[83].z) == 502, "RoutePtsBlock.pts[83].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[84].x) == 504, "RoutePtsBlock.pts[84].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[84].y) == 506, "RoutePtsBlock.pts[84].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[84].z) == 508, "RoutePtsBlock.pts[84].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[85].x) == 510, "RoutePtsBlock.pts[85].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[85].y) == 512, "RoutePtsBlock.pts[85].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[85].z) == 514, "RoutePtsBlock.pts[85].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[86].x) == 516, "RoutePtsBlock.pts[86].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[86].y) == 518, "RoutePtsBlock.pts[86].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[86].z) == 520, "RoutePtsBlock.pts[86].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[87].x) == 522, "RoutePtsBlock.pts[87].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[87].y) == 524, "RoutePtsBlock.pts[87].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[87].z) == 526, "RoutePtsBlock.pts[87].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[88].x) == 528, "RoutePtsBlock.pts[88].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[88].y) == 530, "RoutePtsBlock.pts[88].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[88].z) == 532, "RoutePtsBlock.pts[88].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[89].x) == 534, "RoutePtsBlock.pts[89].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[89].y) == 536, "RoutePtsBlock.pts[89].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[89].z) == 538, "RoutePtsBlock.pts[89].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[90].x) == 540, "RoutePtsBlock.pts[90].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[90].y) == 542, "RoutePtsBlock.pts[90].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[90].z) == 544, "RoutePtsBlock.pts[90].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[91].x) == 546, "RoutePtsBlock.pts[91].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[91].y) == 548, "RoutePtsBlock.pts[91].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[91].z) == 550, "RoutePtsBlock.pts[91].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[92].x) == 552, "RoutePtsBlock.pts[92].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[92].y) == 554, "RoutePtsBlock.pts[92].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[92].z) == 556, "RoutePtsBlock.pts[92].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[93].x) == 558, "RoutePtsBlock.pts[93].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[93].y) == 560, "RoutePtsBlock.pts[93].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[93].z) == 562, "RoutePtsBlock.pts[93].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[94].x) == 564, "RoutePtsBlock.pts[94].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[94].y) == 566, "RoutePtsBlock.pts[94].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[94].z) == 568, "RoutePtsBlock.pts[94].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[95].x) == 570, "RoutePtsBlock.pts[95].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[95].y) == 572, "RoutePtsBlock.pts[95].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[95].z) == 574, "RoutePtsBlock.pts[95].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[96].x) == 576, "RoutePtsBlock.pts[96].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[96].y) == 578, "RoutePtsBlock.pts[96].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[96].z) == 580, "RoutePtsBlock.pts[96].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[97].x) == 582, "RoutePtsBlock.pts[97].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[97].y) == 584, "RoutePtsBlock.pts[97].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[97].z) == 586, "RoutePtsBlock.pts[97].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[98].x) == 588, "RoutePtsBlock.pts[98].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[98].y) == 590, "RoutePtsBlock.pts[98].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[98].z) == 592, "RoutePtsBlock.pts[98].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[99].x) == 594, "RoutePtsBlock.pts[99].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[99].y) == 596, "RoutePtsBlock.pts[99].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[99].z) == 598, "RoutePtsBlock.pts[99].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[100].x) == 600, "RoutePtsBlock.pts[100].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[100].y) == 602, "RoutePtsBlock.pts[100].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[100].z) == 604, "RoutePtsBlock.pts[100].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[101].x) == 606, "RoutePtsBlock.pts[101].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[101].y) == 608, "RoutePtsBlock.pts[101].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[101].z) == 610, "RoutePtsBlock.pts[101].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[102].x) == 612, "RoutePtsBlock.pts[102].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[102].y) == 614, "RoutePtsBlock.pts[102].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[102].z) == 616, "RoutePtsBlock.pts[102].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[103].x) == 618, "RoutePtsBlock.pts[103].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[103].y) == 620, "RoutePtsBlock.pts[103].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[103].z) == 622, "RoutePtsBlock.pts[103].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[104].x) == 624, "RoutePtsBlock.pts[104].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[104].y) == 626, "RoutePtsBlock.pts[104].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[104].z) == 628, "RoutePtsBlock.pts[104].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[105].x) == 630, "RoutePtsBlock.pts[105].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[105].y) == 632, "RoutePtsBlock.pts[105].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[105].z) == 634, "RoutePtsBlock.pts[105].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[106].x) == 636, "RoutePtsBlock.pts[106].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[106].y) == 638, "RoutePtsBlock.pts[106].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[106].z) == 640, "RoutePtsBlock.pts[106].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[107].x) == 642, "RoutePtsBlock.pts[107].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[107].y) == 644, "RoutePtsBlock.pts[107].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[107].z) == 646, "RoutePtsBlock.pts[107].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[108].x) == 648, "RoutePtsBlock.pts[108].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[108].y) == 650, "RoutePtsBlock.pts[108].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[108].z) == 652, "RoutePtsBlock.pts[108].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[109].x) == 654, "RoutePtsBlock.pts[109].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[109].y) == 656, "RoutePtsBlock.pts[109].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[109].z) == 658, "RoutePtsBlock.pts[109].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[110].x) == 660, "RoutePtsBlock.pts[110].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[110].y) == 662, "RoutePtsBlock.pts[110].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[110].z) == 664, "RoutePtsBlock.pts[110].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[111].x) == 666, "RoutePtsBlock.pts[111].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[111].y) == 668, "RoutePtsBlock.pts[111].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[111].z) == 670, "RoutePtsBlock.pts[111].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[112].x) == 672, "RoutePtsBlock.pts[112].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[112].y) == 674, "RoutePtsBlock.pts[112].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[112].z) == 676, "RoutePtsBlock.pts[112].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[113].x) == 678, "RoutePtsBlock.pts[113].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[113].y) == 680, "RoutePtsBlock.pts[113].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[113].z) == 682, "RoutePtsBlock.pts[113].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[114].x) == 684, "RoutePtsBlock.pts[114].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[114].y) == 686, "RoutePtsBlock.pts[114].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[114].z) == 688, "RoutePtsBlock.pts[114].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[115].x) == 690, "RoutePtsBlock.pts[115].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[115].y) == 692, "RoutePtsBlock.pts[115].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[115].z) == 694, "RoutePtsBlock.pts[115].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[116].x) == 696, "RoutePtsBlock.pts[116].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[116].y) == 698, "RoutePtsBlock.pts[116].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[116].z) == 700, "RoutePtsBlock.pts[116].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[117].x) == 702, "RoutePtsBlock.pts[117].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[117].y) == 704, "RoutePtsBlock.pts[117].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[117].z) == 706, "RoutePtsBlock.pts[117].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[118].x) == 708, "RoutePtsBlock.pts[118].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[118].y) == 710, "RoutePtsBlock.pts[118].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[118].z) == 712, "RoutePtsBlock.pts[118].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[119].x) == 714, "RoutePtsBlock.pts[119].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[119].y) == 716, "RoutePtsBlock.pts[119].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[119].z) == 718, "RoutePtsBlock.pts[119].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[120].x) == 720, "RoutePtsBlock.pts[120].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[120].y) == 722, "RoutePtsBlock.pts[120].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[120].z) == 724, "RoutePtsBlock.pts[120].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[121].x) == 726, "RoutePtsBlock.pts[121].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[121].y) == 728, "RoutePtsBlock.pts[121].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[121].z) == 730, "RoutePtsBlock.pts[121].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[122].x) == 732, "RoutePtsBlock.pts[122].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[122].y) == 734, "RoutePtsBlock.pts[122].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[122].z) == 736, "RoutePtsBlock.pts[122].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[123].x) == 738, "RoutePtsBlock.pts[123].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[123].y) == 740, "RoutePtsBlock.pts[123].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[123].z) == 742, "RoutePtsBlock.pts[123].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[124].x) == 744, "RoutePtsBlock.pts[124].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[124].y) == 746, "RoutePtsBlock.pts[124].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[124].z) == 748, "RoutePtsBlock.pts[124].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[125].x) == 750, "RoutePtsBlock.pts[125].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[125].y) == 752, "RoutePtsBlock.pts[125].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[125].z) == 754, "RoutePtsBlock.pts[125].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[126].x) == 756, "RoutePtsBlock.pts[126].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[126].y) == 758, "RoutePtsBlock.pts[126].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[126].z) == 760, "RoutePtsBlock.pts[126].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[127].x) == 762, "RoutePtsBlock.pts[127].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[127].y) == 764, "RoutePtsBlock.pts[127].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[127].z) == 766, "RoutePtsBlock.pts[127].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[128].x) == 768, "RoutePtsBlock.pts[128].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[128].y) == 770, "RoutePtsBlock.pts[128].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[128].z) == 772, "RoutePtsBlock.pts[128].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[129].x) == 774, "RoutePtsBlock.pts[129].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[129].y) == 776, "RoutePtsBlock.pts[129].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[129].z) == 778, "RoutePtsBlock.pts[129].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[130].x) == 780, "RoutePtsBlock.pts[130].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[130].y) == 782, "RoutePtsBlock.pts[130].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[130].z) == 784, "RoutePtsBlock.pts[130].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[131].x) == 786, "RoutePtsBlock.pts[131].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[131].y) == 788, "RoutePtsBlock.pts[131].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[131].z) == 790, "RoutePtsBlock.pts[131].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[132].x) == 792, "RoutePtsBlock.pts[132].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[132].y) == 794, "RoutePtsBlock.pts[132].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[132].z) == 796, "RoutePtsBlock.pts[132].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[133].x) == 798, "RoutePtsBlock.pts[133].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[133].y) == 800, "RoutePtsBlock.pts[133].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[133].z) == 802, "RoutePtsBlock.pts[133].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[134].x) == 804, "RoutePtsBlock.pts[134].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[134].y) == 806, "RoutePtsBlock.pts[134].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[134].z) == 808, "RoutePtsBlock.pts[134].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[135].x) == 810, "RoutePtsBlock.pts[135].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[135].y) == 812, "RoutePtsBlock.pts[135].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[135].z) == 814, "RoutePtsBlock.pts[135].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[136].x) == 816, "RoutePtsBlock.pts[136].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[136].y) == 818, "RoutePtsBlock.pts[136].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[136].z) == 820, "RoutePtsBlock.pts[136].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[137].x) == 822, "RoutePtsBlock.pts[137].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[137].y) == 824, "RoutePtsBlock.pts[137].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[137].z) == 826, "RoutePtsBlock.pts[137].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[138].x) == 828, "RoutePtsBlock.pts[138].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[138].y) == 830, "RoutePtsBlock.pts[138].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[138].z) == 832, "RoutePtsBlock.pts[138].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[139].x) == 834, "RoutePtsBlock.pts[139].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[139].y) == 836, "RoutePtsBlock.pts[139].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[139].z) == 838, "RoutePtsBlock.pts[139].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[140].x) == 840, "RoutePtsBlock.pts[140].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[140].y) == 842, "RoutePtsBlock.pts[140].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[140].z) == 844, "RoutePtsBlock.pts[140].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[141].x) == 846, "RoutePtsBlock.pts[141].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[141].y) == 848, "RoutePtsBlock.pts[141].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[141].z) == 850, "RoutePtsBlock.pts[141].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[142].x) == 852, "RoutePtsBlock.pts[142].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[142].y) == 854, "RoutePtsBlock.pts[142].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[142].z) == 856, "RoutePtsBlock.pts[142].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[143].x) == 858, "RoutePtsBlock.pts[143].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[143].y) == 860, "RoutePtsBlock.pts[143].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[143].z) == 862, "RoutePtsBlock.pts[143].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[144].x) == 864, "RoutePtsBlock.pts[144].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[144].y) == 866, "RoutePtsBlock.pts[144].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[144].z) == 868, "RoutePtsBlock.pts[144].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[145].x) == 870, "RoutePtsBlock.pts[145].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[145].y) == 872, "RoutePtsBlock.pts[145].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[145].z) == 874, "RoutePtsBlock.pts[145].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[146].x) == 876, "RoutePtsBlock.pts[146].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[146].y) == 878, "RoutePtsBlock.pts[146].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[146].z) == 880, "RoutePtsBlock.pts[146].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[147].x) == 882, "RoutePtsBlock.pts[147].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[147].y) == 884, "RoutePtsBlock.pts[147].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[147].z) == 886, "RoutePtsBlock.pts[147].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[148].x) == 888, "RoutePtsBlock.pts[148].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[148].y) == 890, "RoutePtsBlock.pts[148].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[148].z) == 892, "RoutePtsBlock.pts[148].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[149].x) == 894, "RoutePtsBlock.pts[149].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[149].y) == 896, "RoutePtsBlock.pts[149].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[149].z) == 898, "RoutePtsBlock.pts[149].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[150].x) == 900, "RoutePtsBlock.pts[150].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[150].y) == 902, "RoutePtsBlock.pts[150].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[150].z) == 904, "RoutePtsBlock.pts[150].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[151].x) == 906, "RoutePtsBlock.pts[151].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[151].y) == 908, "RoutePtsBlock.pts[151].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[151].z) == 910, "RoutePtsBlock.pts[151].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[152].x) == 912, "RoutePtsBlock.pts[152].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[152].y) == 914, "RoutePtsBlock.pts[152].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[152].z) == 916, "RoutePtsBlock.pts[152].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[153].x) == 918, "RoutePtsBlock.pts[153].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[153].y) == 920, "RoutePtsBlock.pts[153].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[153].z) == 922, "RoutePtsBlock.pts[153].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[154].x) == 924, "RoutePtsBlock.pts[154].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[154].y) == 926, "RoutePtsBlock.pts[154].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[154].z) == 928, "RoutePtsBlock.pts[154].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[155].x) == 930, "RoutePtsBlock.pts[155].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[155].y) == 932, "RoutePtsBlock.pts[155].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[155].z) == 934, "RoutePtsBlock.pts[155].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[156].x) == 936, "RoutePtsBlock.pts[156].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[156].y) == 938, "RoutePtsBlock.pts[156].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[156].z) == 940, "RoutePtsBlock.pts[156].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[157].x) == 942, "RoutePtsBlock.pts[157].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[157].y) == 944, "RoutePtsBlock.pts[157].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[157].z) == 946, "RoutePtsBlock.pts[157].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[158].x) == 948, "RoutePtsBlock.pts[158].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[158].y) == 950, "RoutePtsBlock.pts[158].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[158].z) == 952, "RoutePtsBlock.pts[158].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[159].x) == 954, "RoutePtsBlock.pts[159].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[159].y) == 956, "RoutePtsBlock.pts[159].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[159].z) == 958, "RoutePtsBlock.pts[159].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[160].x) == 960, "RoutePtsBlock.pts[160].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[160].y) == 962, "RoutePtsBlock.pts[160].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[160].z) == 964, "RoutePtsBlock.pts[160].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[161].x) == 966, "RoutePtsBlock.pts[161].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[161].y) == 968, "RoutePtsBlock.pts[161].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[161].z) == 970, "RoutePtsBlock.pts[161].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[162].x) == 972, "RoutePtsBlock.pts[162].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[162].y) == 974, "RoutePtsBlock.pts[162].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[162].z) == 976, "RoutePtsBlock.pts[162].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[163].x) == 978, "RoutePtsBlock.pts[163].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[163].y) == 980, "RoutePtsBlock.pts[163].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[163].z) == 982, "RoutePtsBlock.pts[163].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[164].x) == 984, "RoutePtsBlock.pts[164].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[164].y) == 986, "RoutePtsBlock.pts[164].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[164].z) == 988, "RoutePtsBlock.pts[164].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[165].x) == 990, "RoutePtsBlock.pts[165].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[165].y) == 992, "RoutePtsBlock.pts[165].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[165].z) == 994, "RoutePtsBlock.pts[165].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[166].x) == 996, "RoutePtsBlock.pts[166].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[166].y) == 998, "RoutePtsBlock.pts[166].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[166].z) == 1000, "RoutePtsBlock.pts[166].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[167].x) == 1002, "RoutePtsBlock.pts[167].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[167].y) == 1004, "RoutePtsBlock.pts[167].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[167].z) == 1006, "RoutePtsBlock.pts[167].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[168].x) == 1008, "RoutePtsBlock.pts[168].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[168].y) == 1010, "RoutePtsBlock.pts[168].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[168].z) == 1012, "RoutePtsBlock.pts[168].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[169].x) == 1014, "RoutePtsBlock.pts[169].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[169].y) == 1016, "RoutePtsBlock.pts[169].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[169].z) == 1018, "RoutePtsBlock.pts[169].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[170].x) == 1020, "RoutePtsBlock.pts[170].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[170].y) == 1022, "RoutePtsBlock.pts[170].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[170].z) == 1024, "RoutePtsBlock.pts[170].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[171].x) == 1026, "RoutePtsBlock.pts[171].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[171].y) == 1028, "RoutePtsBlock.pts[171].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[171].z) == 1030, "RoutePtsBlock.pts[171].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[172].x) == 1032, "RoutePtsBlock.pts[172].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[172].y) == 1034, "RoutePtsBlock.pts[172].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[172].z) == 1036, "RoutePtsBlock.pts[172].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[173].x) == 1038, "RoutePtsBlock.pts[173].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[173].y) == 1040, "RoutePtsBlock.pts[173].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[173].z) == 1042, "RoutePtsBlock.pts[173].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[174].x) == 1044, "RoutePtsBlock.pts[174].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[174].y) == 1046, "RoutePtsBlock.pts[174].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[174].z) == 1048, "RoutePtsBlock.pts[174].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[175].x) == 1050, "RoutePtsBlock.pts[175].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[175].y) == 1052, "RoutePtsBlock.pts[175].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[175].z) == 1054, "RoutePtsBlock.pts[175].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[176].x) == 1056, "RoutePtsBlock.pts[176].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[176].y) == 1058, "RoutePtsBlock.pts[176].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[176].z) == 1060, "RoutePtsBlock.pts[176].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[177].x) == 1062, "RoutePtsBlock.pts[177].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[177].y) == 1064, "RoutePtsBlock.pts[177].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[177].z) == 1066, "RoutePtsBlock.pts[177].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[178].x) == 1068, "RoutePtsBlock.pts[178].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[178].y) == 1070, "RoutePtsBlock.pts[178].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[178].z) == 1072, "RoutePtsBlock.pts[178].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[179].x) == 1074, "RoutePtsBlock.pts[179].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[179].y) == 1076, "RoutePtsBlock.pts[179].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[179].z) == 1078, "RoutePtsBlock.pts[179].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[180].x) == 1080, "RoutePtsBlock.pts[180].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[180].y) == 1082, "RoutePtsBlock.pts[180].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[180].z) == 1084, "RoutePtsBlock.pts[180].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[181].x) == 1086, "RoutePtsBlock.pts[181].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[181].y) == 1088, "RoutePtsBlock.pts[181].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[181].z) == 1090, "RoutePtsBlock.pts[181].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[182].x) == 1092, "RoutePtsBlock.pts[182].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[182].y) == 1094, "RoutePtsBlock.pts[182].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[182].z) == 1096, "RoutePtsBlock.pts[182].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[183].x) == 1098, "RoutePtsBlock.pts[183].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[183].y) == 1100, "RoutePtsBlock.pts[183].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[183].z) == 1102, "RoutePtsBlock.pts[183].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[184].x) == 1104, "RoutePtsBlock.pts[184].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[184].y) == 1106, "RoutePtsBlock.pts[184].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[184].z) == 1108, "RoutePtsBlock.pts[184].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[185].x) == 1110, "RoutePtsBlock.pts[185].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[185].y) == 1112, "RoutePtsBlock.pts[185].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[185].z) == 1114, "RoutePtsBlock.pts[185].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[186].x) == 1116, "RoutePtsBlock.pts[186].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[186].y) == 1118, "RoutePtsBlock.pts[186].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[186].z) == 1120, "RoutePtsBlock.pts[186].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[187].x) == 1122, "RoutePtsBlock.pts[187].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[187].y) == 1124, "RoutePtsBlock.pts[187].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[187].z) == 1126, "RoutePtsBlock.pts[187].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[188].x) == 1128, "RoutePtsBlock.pts[188].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[188].y) == 1130, "RoutePtsBlock.pts[188].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[188].z) == 1132, "RoutePtsBlock.pts[188].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[189].x) == 1134, "RoutePtsBlock.pts[189].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[189].y) == 1136, "RoutePtsBlock.pts[189].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[189].z) == 1138, "RoutePtsBlock.pts[189].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[190].x) == 1140, "RoutePtsBlock.pts[190].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[190].y) == 1142, "RoutePtsBlock.pts[190].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[190].z) == 1144, "RoutePtsBlock.pts[190].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[191].x) == 1146, "RoutePtsBlock.pts[191].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[191].y) == 1148, "RoutePtsBlock.pts[191].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[191].z) == 1150, "RoutePtsBlock.pts[191].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[192].x) == 1152, "RoutePtsBlock.pts[192].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[192].y) == 1154, "RoutePtsBlock.pts[192].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[192].z) == 1156, "RoutePtsBlock.pts[192].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[193].x) == 1158, "RoutePtsBlock.pts[193].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[193].y) == 1160, "RoutePtsBlock.pts[193].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[193].z) == 1162, "RoutePtsBlock.pts[193].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[194].x) == 1164, "RoutePtsBlock.pts[194].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[194].y) == 1166, "RoutePtsBlock.pts[194].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[194].z) == 1168, "RoutePtsBlock.pts[194].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[195].x) == 1170, "RoutePtsBlock.pts[195].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[195].y) == 1172, "RoutePtsBlock.pts[195].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[195].z) == 1174, "RoutePtsBlock.pts[195].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[196].x) == 1176, "RoutePtsBlock.pts[196].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[196].y) == 1178, "RoutePtsBlock.pts[196].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[196].z) == 1180, "RoutePtsBlock.pts[196].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[197].x) == 1182, "RoutePtsBlock.pts[197].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[197].y) == 1184, "RoutePtsBlock.pts[197].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[197].z) == 1186, "RoutePtsBlock.pts[197].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[198].x) == 1188, "RoutePtsBlock.pts[198].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[198].y) == 1190, "RoutePtsBlock.pts[198].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[198].z) == 1192, "RoutePtsBlock.pts[198].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[199].x) == 1194, "RoutePtsBlock.pts[199].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[199].y) == 1196, "RoutePtsBlock.pts[199].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[199].z) == 1198, "RoutePtsBlock.pts[199].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[200].x) == 1200, "RoutePtsBlock.pts[200].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[200].y) == 1202, "RoutePtsBlock.pts[200].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[200].z) == 1204, "RoutePtsBlock.pts[200].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[201].x) == 1206, "RoutePtsBlock.pts[201].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[201].y) == 1208, "RoutePtsBlock.pts[201].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[201].z) == 1210, "RoutePtsBlock.pts[201].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[202].x) == 1212, "RoutePtsBlock.pts[202].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[202].y) == 1214, "RoutePtsBlock.pts[202].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[202].z) == 1216, "RoutePtsBlock.pts[202].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[203].x) == 1218, "RoutePtsBlock.pts[203].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[203].y) == 1220, "RoutePtsBlock.pts[203].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[203].z) == 1222, "RoutePtsBlock.pts[203].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[204].x) == 1224, "RoutePtsBlock.pts[204].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[204].y) == 1226, "RoutePtsBlock.pts[204].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[204].z) == 1228, "RoutePtsBlock.pts[204].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[205].x) == 1230, "RoutePtsBlock.pts[205].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[205].y) == 1232, "RoutePtsBlock.pts[205].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[205].z) == 1234, "RoutePtsBlock.pts[205].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[206].x) == 1236, "RoutePtsBlock.pts[206].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[206].y) == 1238, "RoutePtsBlock.pts[206].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[206].z) == 1240, "RoutePtsBlock.pts[206].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[207].x) == 1242, "RoutePtsBlock.pts[207].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[207].y) == 1244, "RoutePtsBlock.pts[207].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[207].z) == 1246, "RoutePtsBlock.pts[207].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[208].x) == 1248, "RoutePtsBlock.pts[208].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[208].y) == 1250, "RoutePtsBlock.pts[208].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[208].z) == 1252, "RoutePtsBlock.pts[208].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[209].x) == 1254, "RoutePtsBlock.pts[209].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[209].y) == 1256, "RoutePtsBlock.pts[209].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[209].z) == 1258, "RoutePtsBlock.pts[209].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[210].x) == 1260, "RoutePtsBlock.pts[210].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[210].y) == 1262, "RoutePtsBlock.pts[210].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[210].z) == 1264, "RoutePtsBlock.pts[210].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[211].x) == 1266, "RoutePtsBlock.pts[211].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[211].y) == 1268, "RoutePtsBlock.pts[211].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[211].z) == 1270, "RoutePtsBlock.pts[211].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[212].x) == 1272, "RoutePtsBlock.pts[212].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[212].y) == 1274, "RoutePtsBlock.pts[212].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[212].z) == 1276, "RoutePtsBlock.pts[212].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[213].x) == 1278, "RoutePtsBlock.pts[213].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[213].y) == 1280, "RoutePtsBlock.pts[213].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[213].z) == 1282, "RoutePtsBlock.pts[213].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[214].x) == 1284, "RoutePtsBlock.pts[214].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[214].y) == 1286, "RoutePtsBlock.pts[214].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[214].z) == 1288, "RoutePtsBlock.pts[214].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[215].x) == 1290, "RoutePtsBlock.pts[215].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[215].y) == 1292, "RoutePtsBlock.pts[215].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[215].z) == 1294, "RoutePtsBlock.pts[215].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[216].x) == 1296, "RoutePtsBlock.pts[216].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[216].y) == 1298, "RoutePtsBlock.pts[216].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[216].z) == 1300, "RoutePtsBlock.pts[216].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[217].x) == 1302, "RoutePtsBlock.pts[217].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[217].y) == 1304, "RoutePtsBlock.pts[217].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[217].z) == 1306, "RoutePtsBlock.pts[217].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[218].x) == 1308, "RoutePtsBlock.pts[218].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[218].y) == 1310, "RoutePtsBlock.pts[218].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[218].z) == 1312, "RoutePtsBlock.pts[218].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[219].x) == 1314, "RoutePtsBlock.pts[219].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[219].y) == 1316, "RoutePtsBlock.pts[219].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[219].z) == 1318, "RoutePtsBlock.pts[219].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[220].x) == 1320, "RoutePtsBlock.pts[220].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[220].y) == 1322, "RoutePtsBlock.pts[220].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[220].z) == 1324, "RoutePtsBlock.pts[220].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[221].x) == 1326, "RoutePtsBlock.pts[221].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[221].y) == 1328, "RoutePtsBlock.pts[221].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[221].z) == 1330, "RoutePtsBlock.pts[221].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[222].x) == 1332, "RoutePtsBlock.pts[222].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[222].y) == 1334, "RoutePtsBlock.pts[222].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[222].z) == 1336, "RoutePtsBlock.pts[222].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[223].x) == 1338, "RoutePtsBlock.pts[223].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[223].y) == 1340, "RoutePtsBlock.pts[223].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[223].z) == 1342, "RoutePtsBlock.pts[223].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[224].x) == 1344, "RoutePtsBlock.pts[224].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[224].y) == 1346, "RoutePtsBlock.pts[224].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[224].z) == 1348, "RoutePtsBlock.pts[224].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[225].x) == 1350, "RoutePtsBlock.pts[225].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[225].y) == 1352, "RoutePtsBlock.pts[225].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[225].z) == 1354, "RoutePtsBlock.pts[225].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[226].x) == 1356, "RoutePtsBlock.pts[226].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[226].y) == 1358, "RoutePtsBlock.pts[226].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[226].z) == 1360, "RoutePtsBlock.pts[226].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[227].x) == 1362, "RoutePtsBlock.pts[227].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[227].y) == 1364, "RoutePtsBlock.pts[227].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[227].z) == 1366, "RoutePtsBlock.pts[227].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[228].x) == 1368, "RoutePtsBlock.pts[228].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[228].y) == 1370, "RoutePtsBlock.pts[228].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[228].z) == 1372, "RoutePtsBlock.pts[228].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[229].x) == 1374, "RoutePtsBlock.pts[229].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[229].y) == 1376, "RoutePtsBlock.pts[229].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[229].z) == 1378, "RoutePtsBlock.pts[229].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[230].x) == 1380, "RoutePtsBlock.pts[230].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[230].y) == 1382, "RoutePtsBlock.pts[230].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[230].z) == 1384, "RoutePtsBlock.pts[230].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[231].x) == 1386, "RoutePtsBlock.pts[231].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[231].y) == 1388, "RoutePtsBlock.pts[231].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[231].z) == 1390, "RoutePtsBlock.pts[231].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[232].x) == 1392, "RoutePtsBlock.pts[232].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[232].y) == 1394, "RoutePtsBlock.pts[232].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[232].z) == 1396, "RoutePtsBlock.pts[232].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[233].x) == 1398, "RoutePtsBlock.pts[233].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[233].y) == 1400, "RoutePtsBlock.pts[233].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[233].z) == 1402, "RoutePtsBlock.pts[233].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[234].x) == 1404, "RoutePtsBlock.pts[234].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[234].y) == 1406, "RoutePtsBlock.pts[234].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[234].z) == 1408, "RoutePtsBlock.pts[234].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[235].x) == 1410, "RoutePtsBlock.pts[235].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[235].y) == 1412, "RoutePtsBlock.pts[235].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[235].z) == 1414, "RoutePtsBlock.pts[235].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[236].x) == 1416, "RoutePtsBlock.pts[236].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[236].y) == 1418, "RoutePtsBlock.pts[236].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[236].z) == 1420, "RoutePtsBlock.pts[236].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[237].x) == 1422, "RoutePtsBlock.pts[237].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[237].y) == 1424, "RoutePtsBlock.pts[237].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[237].z) == 1426, "RoutePtsBlock.pts[237].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[238].x) == 1428, "RoutePtsBlock.pts[238].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[238].y) == 1430, "RoutePtsBlock.pts[238].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[238].z) == 1432, "RoutePtsBlock.pts[238].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[239].x) == 1434, "RoutePtsBlock.pts[239].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[239].y) == 1436, "RoutePtsBlock.pts[239].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[239].z) == 1438, "RoutePtsBlock.pts[239].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[240].x) == 1440, "RoutePtsBlock.pts[240].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[240].y) == 1442, "RoutePtsBlock.pts[240].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[240].z) == 1444, "RoutePtsBlock.pts[240].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[241].x) == 1446, "RoutePtsBlock.pts[241].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[241].y) == 1448, "RoutePtsBlock.pts[241].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[241].z) == 1450, "RoutePtsBlock.pts[241].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[242].x) == 1452, "RoutePtsBlock.pts[242].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[242].y) == 1454, "RoutePtsBlock.pts[242].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[242].z) == 1456, "RoutePtsBlock.pts[242].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[243].x) == 1458, "RoutePtsBlock.pts[243].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[243].y) == 1460, "RoutePtsBlock.pts[243].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[243].z) == 1462, "RoutePtsBlock.pts[243].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[244].x) == 1464, "RoutePtsBlock.pts[244].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[244].y) == 1466, "RoutePtsBlock.pts[244].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[244].z) == 1468, "RoutePtsBlock.pts[244].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[245].x) == 1470, "RoutePtsBlock.pts[245].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[245].y) == 1472, "RoutePtsBlock.pts[245].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[245].z) == 1474, "RoutePtsBlock.pts[245].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[246].x) == 1476, "RoutePtsBlock.pts[246].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[246].y) == 1478, "RoutePtsBlock.pts[246].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[246].z) == 1480, "RoutePtsBlock.pts[246].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[247].x) == 1482, "RoutePtsBlock.pts[247].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[247].y) == 1484, "RoutePtsBlock.pts[247].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[247].z) == 1486, "RoutePtsBlock.pts[247].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[248].x) == 1488, "RoutePtsBlock.pts[248].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[248].y) == 1490, "RoutePtsBlock.pts[248].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[248].z) == 1492, "RoutePtsBlock.pts[248].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[249].x) == 1494, "RoutePtsBlock.pts[249].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[249].y) == 1496, "RoutePtsBlock.pts[249].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[249].z) == 1498, "RoutePtsBlock.pts[249].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[250].x) == 1500, "RoutePtsBlock.pts[250].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[250].y) == 1502, "RoutePtsBlock.pts[250].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[250].z) == 1504, "RoutePtsBlock.pts[250].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[251].x) == 1506, "RoutePtsBlock.pts[251].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[251].y) == 1508, "RoutePtsBlock.pts[251].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[251].z) == 1510, "RoutePtsBlock.pts[251].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[252].x) == 1512, "RoutePtsBlock.pts[252].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[252].y) == 1514, "RoutePtsBlock.pts[252].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[252].z) == 1516, "RoutePtsBlock.pts[252].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[253].x) == 1518, "RoutePtsBlock.pts[253].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[253].y) == 1520, "RoutePtsBlock.pts[253].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[253].z) == 1522, "RoutePtsBlock.pts[253].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[254].x) == 1524, "RoutePtsBlock.pts[254].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[254].y) == 1526, "RoutePtsBlock.pts[254].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[254].z) == 1528, "RoutePtsBlock.pts[254].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[255].x) == 1530, "RoutePtsBlock.pts[255].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[255].y) == 1532, "RoutePtsBlock.pts[255].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[255].z) == 1534, "RoutePtsBlock.pts[255].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[256].x) == 1536, "RoutePtsBlock.pts[256].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[256].y) == 1538, "RoutePtsBlock.pts[256].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[256].z) == 1540, "RoutePtsBlock.pts[256].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[257].x) == 1542, "RoutePtsBlock.pts[257].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[257].y) == 1544, "RoutePtsBlock.pts[257].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[257].z) == 1546, "RoutePtsBlock.pts[257].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[258].x) == 1548, "RoutePtsBlock.pts[258].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[258].y) == 1550, "RoutePtsBlock.pts[258].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[258].z) == 1552, "RoutePtsBlock.pts[258].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[259].x) == 1554, "RoutePtsBlock.pts[259].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[259].y) == 1556, "RoutePtsBlock.pts[259].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[259].z) == 1558, "RoutePtsBlock.pts[259].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[260].x) == 1560, "RoutePtsBlock.pts[260].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[260].y) == 1562, "RoutePtsBlock.pts[260].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[260].z) == 1564, "RoutePtsBlock.pts[260].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[261].x) == 1566, "RoutePtsBlock.pts[261].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[261].y) == 1568, "RoutePtsBlock.pts[261].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[261].z) == 1570, "RoutePtsBlock.pts[261].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[262].x) == 1572, "RoutePtsBlock.pts[262].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[262].y) == 1574, "RoutePtsBlock.pts[262].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[262].z) == 1576, "RoutePtsBlock.pts[262].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[263].x) == 1578, "RoutePtsBlock.pts[263].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[263].y) == 1580, "RoutePtsBlock.pts[263].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[263].z) == 1582, "RoutePtsBlock.pts[263].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[264].x) == 1584, "RoutePtsBlock.pts[264].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[264].y) == 1586, "RoutePtsBlock.pts[264].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[264].z) == 1588, "RoutePtsBlock.pts[264].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[265].x) == 1590, "RoutePtsBlock.pts[265].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[265].y) == 1592, "RoutePtsBlock.pts[265].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[265].z) == 1594, "RoutePtsBlock.pts[265].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[266].x) == 1596, "RoutePtsBlock.pts[266].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[266].y) == 1598, "RoutePtsBlock.pts[266].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[266].z) == 1600, "RoutePtsBlock.pts[266].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[267].x) == 1602, "RoutePtsBlock.pts[267].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[267].y) == 1604, "RoutePtsBlock.pts[267].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[267].z) == 1606, "RoutePtsBlock.pts[267].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[268].x) == 1608, "RoutePtsBlock.pts[268].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[268].y) == 1610, "RoutePtsBlock.pts[268].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[268].z) == 1612, "RoutePtsBlock.pts[268].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[269].x) == 1614, "RoutePtsBlock.pts[269].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[269].y) == 1616, "RoutePtsBlock.pts[269].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[269].z) == 1618, "RoutePtsBlock.pts[269].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[270].x) == 1620, "RoutePtsBlock.pts[270].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[270].y) == 1622, "RoutePtsBlock.pts[270].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[270].z) == 1624, "RoutePtsBlock.pts[270].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[271].x) == 1626, "RoutePtsBlock.pts[271].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[271].y) == 1628, "RoutePtsBlock.pts[271].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[271].z) == 1630, "RoutePtsBlock.pts[271].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[272].x) == 1632, "RoutePtsBlock.pts[272].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[272].y) == 1634, "RoutePtsBlock.pts[272].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[272].z) == 1636, "RoutePtsBlock.pts[272].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[273].x) == 1638, "RoutePtsBlock.pts[273].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[273].y) == 1640, "RoutePtsBlock.pts[273].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[273].z) == 1642, "RoutePtsBlock.pts[273].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[274].x) == 1644, "RoutePtsBlock.pts[274].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[274].y) == 1646, "RoutePtsBlock.pts[274].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[274].z) == 1648, "RoutePtsBlock.pts[274].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[275].x) == 1650, "RoutePtsBlock.pts[275].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[275].y) == 1652, "RoutePtsBlock.pts[275].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[275].z) == 1654, "RoutePtsBlock.pts[275].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[276].x) == 1656, "RoutePtsBlock.pts[276].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[276].y) == 1658, "RoutePtsBlock.pts[276].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[276].z) == 1660, "RoutePtsBlock.pts[276].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[277].x) == 1662, "RoutePtsBlock.pts[277].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[277].y) == 1664, "RoutePtsBlock.pts[277].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[277].z) == 1666, "RoutePtsBlock.pts[277].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[278].x) == 1668, "RoutePtsBlock.pts[278].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[278].y) == 1670, "RoutePtsBlock.pts[278].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[278].z) == 1672, "RoutePtsBlock.pts[278].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[279].x) == 1674, "RoutePtsBlock.pts[279].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[279].y) == 1676, "RoutePtsBlock.pts[279].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[279].z) == 1678, "RoutePtsBlock.pts[279].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[280].x) == 1680, "RoutePtsBlock.pts[280].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[280].y) == 1682, "RoutePtsBlock.pts[280].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[280].z) == 1684, "RoutePtsBlock.pts[280].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[281].x) == 1686, "RoutePtsBlock.pts[281].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[281].y) == 1688, "RoutePtsBlock.pts[281].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[281].z) == 1690, "RoutePtsBlock.pts[281].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[282].x) == 1692, "RoutePtsBlock.pts[282].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[282].y) == 1694, "RoutePtsBlock.pts[282].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[282].z) == 1696, "RoutePtsBlock.pts[282].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[283].x) == 1698, "RoutePtsBlock.pts[283].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[283].y) == 1700, "RoutePtsBlock.pts[283].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[283].z) == 1702, "RoutePtsBlock.pts[283].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[284].x) == 1704, "RoutePtsBlock.pts[284].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[284].y) == 1706, "RoutePtsBlock.pts[284].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[284].z) == 1708, "RoutePtsBlock.pts[284].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[285].x) == 1710, "RoutePtsBlock.pts[285].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[285].y) == 1712, "RoutePtsBlock.pts[285].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[285].z) == 1714, "RoutePtsBlock.pts[285].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[286].x) == 1716, "RoutePtsBlock.pts[286].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[286].y) == 1718, "RoutePtsBlock.pts[286].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[286].z) == 1720, "RoutePtsBlock.pts[286].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[287].x) == 1722, "RoutePtsBlock.pts[287].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[287].y) == 1724, "RoutePtsBlock.pts[287].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[287].z) == 1726, "RoutePtsBlock.pts[287].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[288].x) == 1728, "RoutePtsBlock.pts[288].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[288].y) == 1730, "RoutePtsBlock.pts[288].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[288].z) == 1732, "RoutePtsBlock.pts[288].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[289].x) == 1734, "RoutePtsBlock.pts[289].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[289].y) == 1736, "RoutePtsBlock.pts[289].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[289].z) == 1738, "RoutePtsBlock.pts[289].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[290].x) == 1740, "RoutePtsBlock.pts[290].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[290].y) == 1742, "RoutePtsBlock.pts[290].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[290].z) == 1744, "RoutePtsBlock.pts[290].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[291].x) == 1746, "RoutePtsBlock.pts[291].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[291].y) == 1748, "RoutePtsBlock.pts[291].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[291].z) == 1750, "RoutePtsBlock.pts[291].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[292].x) == 1752, "RoutePtsBlock.pts[292].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[292].y) == 1754, "RoutePtsBlock.pts[292].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[292].z) == 1756, "RoutePtsBlock.pts[292].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[293].x) == 1758, "RoutePtsBlock.pts[293].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[293].y) == 1760, "RoutePtsBlock.pts[293].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[293].z) == 1762, "RoutePtsBlock.pts[293].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[294].x) == 1764, "RoutePtsBlock.pts[294].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[294].y) == 1766, "RoutePtsBlock.pts[294].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[294].z) == 1768, "RoutePtsBlock.pts[294].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[295].x) == 1770, "RoutePtsBlock.pts[295].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[295].y) == 1772, "RoutePtsBlock.pts[295].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[295].z) == 1774, "RoutePtsBlock.pts[295].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[296].x) == 1776, "RoutePtsBlock.pts[296].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[296].y) == 1778, "RoutePtsBlock.pts[296].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[296].z) == 1780, "RoutePtsBlock.pts[296].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[297].x) == 1782, "RoutePtsBlock.pts[297].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[297].y) == 1784, "RoutePtsBlock.pts[297].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[297].z) == 1786, "RoutePtsBlock.pts[297].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[298].x) == 1788, "RoutePtsBlock.pts[298].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[298].y) == 1790, "RoutePtsBlock.pts[298].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[298].z) == 1792, "RoutePtsBlock.pts[298].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[299].x) == 1794, "RoutePtsBlock.pts[299].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[299].y) == 1796, "RoutePtsBlock.pts[299].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[299].z) == 1798, "RoutePtsBlock.pts[299].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[300].x) == 1800, "RoutePtsBlock.pts[300].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[300].y) == 1802, "RoutePtsBlock.pts[300].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[300].z) == 1804, "RoutePtsBlock.pts[300].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[301].x) == 1806, "RoutePtsBlock.pts[301].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[301].y) == 1808, "RoutePtsBlock.pts[301].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[301].z) == 1810, "RoutePtsBlock.pts[301].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[302].x) == 1812, "RoutePtsBlock.pts[302].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[302].y) == 1814, "RoutePtsBlock.pts[302].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[302].z) == 1816, "RoutePtsBlock.pts[302].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[303].x) == 1818, "RoutePtsBlock.pts[303].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[303].y) == 1820, "RoutePtsBlock.pts[303].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[303].z) == 1822, "RoutePtsBlock.pts[303].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[304].x) == 1824, "RoutePtsBlock.pts[304].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[304].y) == 1826, "RoutePtsBlock.pts[304].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[304].z) == 1828, "RoutePtsBlock.pts[304].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[305].x) == 1830, "RoutePtsBlock.pts[305].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[305].y) == 1832, "RoutePtsBlock.pts[305].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[305].z) == 1834, "RoutePtsBlock.pts[305].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[306].x) == 1836, "RoutePtsBlock.pts[306].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[306].y) == 1838, "RoutePtsBlock.pts[306].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[306].z) == 1840, "RoutePtsBlock.pts[306].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[307].x) == 1842, "RoutePtsBlock.pts[307].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[307].y) == 1844, "RoutePtsBlock.pts[307].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[307].z) == 1846, "RoutePtsBlock.pts[307].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[308].x) == 1848, "RoutePtsBlock.pts[308].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[308].y) == 1850, "RoutePtsBlock.pts[308].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[308].z) == 1852, "RoutePtsBlock.pts[308].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[309].x) == 1854, "RoutePtsBlock.pts[309].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[309].y) == 1856, "RoutePtsBlock.pts[309].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[309].z) == 1858, "RoutePtsBlock.pts[309].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[310].x) == 1860, "RoutePtsBlock.pts[310].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[310].y) == 1862, "RoutePtsBlock.pts[310].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[310].z) == 1864, "RoutePtsBlock.pts[310].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[311].x) == 1866, "RoutePtsBlock.pts[311].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[311].y) == 1868, "RoutePtsBlock.pts[311].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[311].z) == 1870, "RoutePtsBlock.pts[311].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[312].x) == 1872, "RoutePtsBlock.pts[312].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[312].y) == 1874, "RoutePtsBlock.pts[312].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[312].z) == 1876, "RoutePtsBlock.pts[312].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[313].x) == 1878, "RoutePtsBlock.pts[313].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[313].y) == 1880, "RoutePtsBlock.pts[313].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[313].z) == 1882, "RoutePtsBlock.pts[313].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[314].x) == 1884, "RoutePtsBlock.pts[314].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[314].y) == 1886, "RoutePtsBlock.pts[314].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[314].z) == 1888, "RoutePtsBlock.pts[314].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[315].x) == 1890, "RoutePtsBlock.pts[315].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[315].y) == 1892, "RoutePtsBlock.pts[315].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[315].z) == 1894, "RoutePtsBlock.pts[315].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[316].x) == 1896, "RoutePtsBlock.pts[316].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[316].y) == 1898, "RoutePtsBlock.pts[316].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[316].z) == 1900, "RoutePtsBlock.pts[316].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[317].x) == 1902, "RoutePtsBlock.pts[317].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[317].y) == 1904, "RoutePtsBlock.pts[317].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[317].z) == 1906, "RoutePtsBlock.pts[317].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[318].x) == 1908, "RoutePtsBlock.pts[318].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[318].y) == 1910, "RoutePtsBlock.pts[318].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[318].z) == 1912, "RoutePtsBlock.pts[318].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[319].x) == 1914, "RoutePtsBlock.pts[319].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[319].y) == 1916, "RoutePtsBlock.pts[319].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[319].z) == 1918, "RoutePtsBlock.pts[319].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[320].x) == 1920, "RoutePtsBlock.pts[320].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[320].y) == 1922, "RoutePtsBlock.pts[320].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[320].z) == 1924, "RoutePtsBlock.pts[320].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[321].x) == 1926, "RoutePtsBlock.pts[321].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[321].y) == 1928, "RoutePtsBlock.pts[321].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[321].z) == 1930, "RoutePtsBlock.pts[321].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[322].x) == 1932, "RoutePtsBlock.pts[322].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[322].y) == 1934, "RoutePtsBlock.pts[322].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[322].z) == 1936, "RoutePtsBlock.pts[322].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[323].x) == 1938, "RoutePtsBlock.pts[323].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[323].y) == 1940, "RoutePtsBlock.pts[323].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[323].z) == 1942, "RoutePtsBlock.pts[323].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[324].x) == 1944, "RoutePtsBlock.pts[324].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[324].y) == 1946, "RoutePtsBlock.pts[324].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[324].z) == 1948, "RoutePtsBlock.pts[324].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[325].x) == 1950, "RoutePtsBlock.pts[325].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[325].y) == 1952, "RoutePtsBlock.pts[325].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[325].z) == 1954, "RoutePtsBlock.pts[325].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[326].x) == 1956, "RoutePtsBlock.pts[326].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[326].y) == 1958, "RoutePtsBlock.pts[326].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[326].z) == 1960, "RoutePtsBlock.pts[326].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[327].x) == 1962, "RoutePtsBlock.pts[327].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[327].y) == 1964, "RoutePtsBlock.pts[327].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[327].z) == 1966, "RoutePtsBlock.pts[327].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[328].x) == 1968, "RoutePtsBlock.pts[328].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[328].y) == 1970, "RoutePtsBlock.pts[328].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[328].z) == 1972, "RoutePtsBlock.pts[328].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[329].x) == 1974, "RoutePtsBlock.pts[329].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[329].y) == 1976, "RoutePtsBlock.pts[329].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[329].z) == 1978, "RoutePtsBlock.pts[329].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[330].x) == 1980, "RoutePtsBlock.pts[330].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[330].y) == 1982, "RoutePtsBlock.pts[330].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[330].z) == 1984, "RoutePtsBlock.pts[330].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[331].x) == 1986, "RoutePtsBlock.pts[331].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[331].y) == 1988, "RoutePtsBlock.pts[331].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[331].z) == 1990, "RoutePtsBlock.pts[331].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[332].x) == 1992, "RoutePtsBlock.pts[332].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[332].y) == 1994, "RoutePtsBlock.pts[332].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[332].z) == 1996, "RoutePtsBlock.pts[332].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[333].x) == 1998, "RoutePtsBlock.pts[333].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[333].y) == 2000, "RoutePtsBlock.pts[333].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[333].z) == 2002, "RoutePtsBlock.pts[333].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[334].x) == 2004, "RoutePtsBlock.pts[334].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[334].y) == 2006, "RoutePtsBlock.pts[334].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[334].z) == 2008, "RoutePtsBlock.pts[334].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[335].x) == 2010, "RoutePtsBlock.pts[335].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[335].y) == 2012, "RoutePtsBlock.pts[335].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[335].z) == 2014, "RoutePtsBlock.pts[335].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[336].x) == 2016, "RoutePtsBlock.pts[336].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[336].y) == 2018, "RoutePtsBlock.pts[336].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[336].z) == 2020, "RoutePtsBlock.pts[336].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[337].x) == 2022, "RoutePtsBlock.pts[337].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[337].y) == 2024, "RoutePtsBlock.pts[337].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[337].z) == 2026, "RoutePtsBlock.pts[337].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[338].x) == 2028, "RoutePtsBlock.pts[338].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[338].y) == 2030, "RoutePtsBlock.pts[338].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[338].z) == 2032, "RoutePtsBlock.pts[338].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[339].x) == 2034, "RoutePtsBlock.pts[339].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[339].y) == 2036, "RoutePtsBlock.pts[339].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[339].z) == 2038, "RoutePtsBlock.pts[339].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[340].x) == 2040, "RoutePtsBlock.pts[340].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[340].y) == 2042, "RoutePtsBlock.pts[340].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[340].z) == 2044, "RoutePtsBlock.pts[340].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[341].x) == 2046, "RoutePtsBlock.pts[341].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[341].y) == 2048, "RoutePtsBlock.pts[341].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[341].z) == 2050, "RoutePtsBlock.pts[341].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[342].x) == 2052, "RoutePtsBlock.pts[342].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[342].y) == 2054, "RoutePtsBlock.pts[342].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[342].z) == 2056, "RoutePtsBlock.pts[342].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[343].x) == 2058, "RoutePtsBlock.pts[343].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[343].y) == 2060, "RoutePtsBlock.pts[343].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[343].z) == 2062, "RoutePtsBlock.pts[343].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[344].x) == 2064, "RoutePtsBlock.pts[344].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[344].y) == 2066, "RoutePtsBlock.pts[344].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[344].z) == 2068, "RoutePtsBlock.pts[344].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[345].x) == 2070, "RoutePtsBlock.pts[345].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[345].y) == 2072, "RoutePtsBlock.pts[345].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[345].z) == 2074, "RoutePtsBlock.pts[345].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[346].x) == 2076, "RoutePtsBlock.pts[346].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[346].y) == 2078, "RoutePtsBlock.pts[346].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[346].z) == 2080, "RoutePtsBlock.pts[346].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[347].x) == 2082, "RoutePtsBlock.pts[347].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[347].y) == 2084, "RoutePtsBlock.pts[347].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[347].z) == 2086, "RoutePtsBlock.pts[347].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[348].x) == 2088, "RoutePtsBlock.pts[348].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[348].y) == 2090, "RoutePtsBlock.pts[348].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[348].z) == 2092, "RoutePtsBlock.pts[348].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[349].x) == 2094, "RoutePtsBlock.pts[349].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[349].y) == 2096, "RoutePtsBlock.pts[349].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[349].z) == 2098, "RoutePtsBlock.pts[349].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[350].x) == 2100, "RoutePtsBlock.pts[350].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[350].y) == 2102, "RoutePtsBlock.pts[350].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[350].z) == 2104, "RoutePtsBlock.pts[350].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[351].x) == 2106, "RoutePtsBlock.pts[351].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[351].y) == 2108, "RoutePtsBlock.pts[351].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[351].z) == 2110, "RoutePtsBlock.pts[351].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[352].x) == 2112, "RoutePtsBlock.pts[352].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[352].y) == 2114, "RoutePtsBlock.pts[352].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[352].z) == 2116, "RoutePtsBlock.pts[352].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[353].x) == 2118, "RoutePtsBlock.pts[353].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[353].y) == 2120, "RoutePtsBlock.pts[353].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[353].z) == 2122, "RoutePtsBlock.pts[353].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[354].x) == 2124, "RoutePtsBlock.pts[354].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[354].y) == 2126, "RoutePtsBlock.pts[354].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[354].z) == 2128, "RoutePtsBlock.pts[354].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[355].x) == 2130, "RoutePtsBlock.pts[355].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[355].y) == 2132, "RoutePtsBlock.pts[355].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[355].z) == 2134, "RoutePtsBlock.pts[355].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[356].x) == 2136, "RoutePtsBlock.pts[356].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[356].y) == 2138, "RoutePtsBlock.pts[356].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[356].z) == 2140, "RoutePtsBlock.pts[356].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[357].x) == 2142, "RoutePtsBlock.pts[357].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[357].y) == 2144, "RoutePtsBlock.pts[357].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[357].z) == 2146, "RoutePtsBlock.pts[357].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[358].x) == 2148, "RoutePtsBlock.pts[358].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[358].y) == 2150, "RoutePtsBlock.pts[358].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[358].z) == 2152, "RoutePtsBlock.pts[358].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[359].x) == 2154, "RoutePtsBlock.pts[359].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[359].y) == 2156, "RoutePtsBlock.pts[359].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[359].z) == 2158, "RoutePtsBlock.pts[359].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[360].x) == 2160, "RoutePtsBlock.pts[360].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[360].y) == 2162, "RoutePtsBlock.pts[360].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[360].z) == 2164, "RoutePtsBlock.pts[360].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[361].x) == 2166, "RoutePtsBlock.pts[361].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[361].y) == 2168, "RoutePtsBlock.pts[361].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[361].z) == 2170, "RoutePtsBlock.pts[361].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[362].x) == 2172, "RoutePtsBlock.pts[362].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[362].y) == 2174, "RoutePtsBlock.pts[362].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[362].z) == 2176, "RoutePtsBlock.pts[362].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[363].x) == 2178, "RoutePtsBlock.pts[363].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[363].y) == 2180, "RoutePtsBlock.pts[363].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[363].z) == 2182, "RoutePtsBlock.pts[363].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[364].x) == 2184, "RoutePtsBlock.pts[364].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[364].y) == 2186, "RoutePtsBlock.pts[364].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[364].z) == 2188, "RoutePtsBlock.pts[364].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[365].x) == 2190, "RoutePtsBlock.pts[365].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[365].y) == 2192, "RoutePtsBlock.pts[365].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[365].z) == 2194, "RoutePtsBlock.pts[365].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[366].x) == 2196, "RoutePtsBlock.pts[366].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[366].y) == 2198, "RoutePtsBlock.pts[366].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[366].z) == 2200, "RoutePtsBlock.pts[366].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[367].x) == 2202, "RoutePtsBlock.pts[367].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[367].y) == 2204, "RoutePtsBlock.pts[367].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[367].z) == 2206, "RoutePtsBlock.pts[367].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[368].x) == 2208, "RoutePtsBlock.pts[368].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[368].y) == 2210, "RoutePtsBlock.pts[368].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[368].z) == 2212, "RoutePtsBlock.pts[368].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[369].x) == 2214, "RoutePtsBlock.pts[369].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[369].y) == 2216, "RoutePtsBlock.pts[369].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[369].z) == 2218, "RoutePtsBlock.pts[369].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[370].x) == 2220, "RoutePtsBlock.pts[370].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[370].y) == 2222, "RoutePtsBlock.pts[370].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[370].z) == 2224, "RoutePtsBlock.pts[370].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[371].x) == 2226, "RoutePtsBlock.pts[371].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[371].y) == 2228, "RoutePtsBlock.pts[371].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[371].z) == 2230, "RoutePtsBlock.pts[371].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[372].x) == 2232, "RoutePtsBlock.pts[372].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[372].y) == 2234, "RoutePtsBlock.pts[372].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[372].z) == 2236, "RoutePtsBlock.pts[372].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[373].x) == 2238, "RoutePtsBlock.pts[373].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[373].y) == 2240, "RoutePtsBlock.pts[373].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[373].z) == 2242, "RoutePtsBlock.pts[373].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[374].x) == 2244, "RoutePtsBlock.pts[374].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[374].y) == 2246, "RoutePtsBlock.pts[374].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[374].z) == 2248, "RoutePtsBlock.pts[374].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[375].x) == 2250, "RoutePtsBlock.pts[375].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[375].y) == 2252, "RoutePtsBlock.pts[375].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[375].z) == 2254, "RoutePtsBlock.pts[375].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[376].x) == 2256, "RoutePtsBlock.pts[376].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[376].y) == 2258, "RoutePtsBlock.pts[376].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[376].z) == 2260, "RoutePtsBlock.pts[376].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[377].x) == 2262, "RoutePtsBlock.pts[377].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[377].y) == 2264, "RoutePtsBlock.pts[377].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[377].z) == 2266, "RoutePtsBlock.pts[377].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[378].x) == 2268, "RoutePtsBlock.pts[378].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[378].y) == 2270, "RoutePtsBlock.pts[378].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[378].z) == 2272, "RoutePtsBlock.pts[378].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[379].x) == 2274, "RoutePtsBlock.pts[379].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[379].y) == 2276, "RoutePtsBlock.pts[379].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[379].z) == 2278, "RoutePtsBlock.pts[379].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[380].x) == 2280, "RoutePtsBlock.pts[380].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[380].y) == 2282, "RoutePtsBlock.pts[380].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[380].z) == 2284, "RoutePtsBlock.pts[380].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[381].x) == 2286, "RoutePtsBlock.pts[381].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[381].y) == 2288, "RoutePtsBlock.pts[381].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[381].z) == 2290, "RoutePtsBlock.pts[381].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[382].x) == 2292, "RoutePtsBlock.pts[382].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[382].y) == 2294, "RoutePtsBlock.pts[382].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[382].z) == 2296, "RoutePtsBlock.pts[382].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[383].x) == 2298, "RoutePtsBlock.pts[383].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[383].y) == 2300, "RoutePtsBlock.pts[383].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[383].z) == 2302, "RoutePtsBlock.pts[383].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[384].x) == 2304, "RoutePtsBlock.pts[384].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[384].y) == 2306, "RoutePtsBlock.pts[384].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[384].z) == 2308, "RoutePtsBlock.pts[384].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[385].x) == 2310, "RoutePtsBlock.pts[385].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[385].y) == 2312, "RoutePtsBlock.pts[385].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[385].z) == 2314, "RoutePtsBlock.pts[385].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[386].x) == 2316, "RoutePtsBlock.pts[386].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[386].y) == 2318, "RoutePtsBlock.pts[386].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[386].z) == 2320, "RoutePtsBlock.pts[386].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[387].x) == 2322, "RoutePtsBlock.pts[387].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[387].y) == 2324, "RoutePtsBlock.pts[387].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[387].z) == 2326, "RoutePtsBlock.pts[387].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[388].x) == 2328, "RoutePtsBlock.pts[388].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[388].y) == 2330, "RoutePtsBlock.pts[388].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[388].z) == 2332, "RoutePtsBlock.pts[388].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[389].x) == 2334, "RoutePtsBlock.pts[389].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[389].y) == 2336, "RoutePtsBlock.pts[389].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[389].z) == 2338, "RoutePtsBlock.pts[389].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[390].x) == 2340, "RoutePtsBlock.pts[390].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[390].y) == 2342, "RoutePtsBlock.pts[390].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[390].z) == 2344, "RoutePtsBlock.pts[390].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[391].x) == 2346, "RoutePtsBlock.pts[391].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[391].y) == 2348, "RoutePtsBlock.pts[391].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[391].z) == 2350, "RoutePtsBlock.pts[391].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[392].x) == 2352, "RoutePtsBlock.pts[392].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[392].y) == 2354, "RoutePtsBlock.pts[392].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[392].z) == 2356, "RoutePtsBlock.pts[392].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[393].x) == 2358, "RoutePtsBlock.pts[393].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[393].y) == 2360, "RoutePtsBlock.pts[393].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[393].z) == 2362, "RoutePtsBlock.pts[393].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[394].x) == 2364, "RoutePtsBlock.pts[394].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[394].y) == 2366, "RoutePtsBlock.pts[394].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[394].z) == 2368, "RoutePtsBlock.pts[394].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[395].x) == 2370, "RoutePtsBlock.pts[395].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[395].y) == 2372, "RoutePtsBlock.pts[395].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[395].z) == 2374, "RoutePtsBlock.pts[395].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[396].x) == 2376, "RoutePtsBlock.pts[396].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[396].y) == 2378, "RoutePtsBlock.pts[396].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[396].z) == 2380, "RoutePtsBlock.pts[396].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[397].x) == 2382, "RoutePtsBlock.pts[397].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[397].y) == 2384, "RoutePtsBlock.pts[397].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[397].z) == 2386, "RoutePtsBlock.pts[397].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[398].x) == 2388, "RoutePtsBlock.pts[398].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[398].y) == 2390, "RoutePtsBlock.pts[398].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[398].z) == 2392, "RoutePtsBlock.pts[398].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[399].x) == 2394, "RoutePtsBlock.pts[399].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[399].y) == 2396, "RoutePtsBlock.pts[399].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[399].z) == 2398, "RoutePtsBlock.pts[399].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[400].x) == 2400, "RoutePtsBlock.pts[400].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[400].y) == 2402, "RoutePtsBlock.pts[400].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[400].z) == 2404, "RoutePtsBlock.pts[400].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[401].x) == 2406, "RoutePtsBlock.pts[401].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[401].y) == 2408, "RoutePtsBlock.pts[401].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[401].z) == 2410, "RoutePtsBlock.pts[401].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[402].x) == 2412, "RoutePtsBlock.pts[402].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[402].y) == 2414, "RoutePtsBlock.pts[402].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[402].z) == 2416, "RoutePtsBlock.pts[402].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[403].x) == 2418, "RoutePtsBlock.pts[403].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[403].y) == 2420, "RoutePtsBlock.pts[403].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[403].z) == 2422, "RoutePtsBlock.pts[403].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[404].x) == 2424, "RoutePtsBlock.pts[404].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[404].y) == 2426, "RoutePtsBlock.pts[404].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[404].z) == 2428, "RoutePtsBlock.pts[404].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[405].x) == 2430, "RoutePtsBlock.pts[405].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[405].y) == 2432, "RoutePtsBlock.pts[405].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[405].z) == 2434, "RoutePtsBlock.pts[405].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[406].x) == 2436, "RoutePtsBlock.pts[406].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[406].y) == 2438, "RoutePtsBlock.pts[406].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[406].z) == 2440, "RoutePtsBlock.pts[406].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[407].x) == 2442, "RoutePtsBlock.pts[407].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[407].y) == 2444, "RoutePtsBlock.pts[407].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[407].z) == 2446, "RoutePtsBlock.pts[407].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[408].x) == 2448, "RoutePtsBlock.pts[408].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[408].y) == 2450, "RoutePtsBlock.pts[408].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[408].z) == 2452, "RoutePtsBlock.pts[408].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[409].x) == 2454, "RoutePtsBlock.pts[409].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[409].y) == 2456, "RoutePtsBlock.pts[409].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[409].z) == 2458, "RoutePtsBlock.pts[409].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[410].x) == 2460, "RoutePtsBlock.pts[410].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[410].y) == 2462, "RoutePtsBlock.pts[410].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[410].z) == 2464, "RoutePtsBlock.pts[410].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[411].x) == 2466, "RoutePtsBlock.pts[411].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[411].y) == 2468, "RoutePtsBlock.pts[411].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[411].z) == 2470, "RoutePtsBlock.pts[411].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[412].x) == 2472, "RoutePtsBlock.pts[412].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[412].y) == 2474, "RoutePtsBlock.pts[412].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[412].z) == 2476, "RoutePtsBlock.pts[412].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[413].x) == 2478, "RoutePtsBlock.pts[413].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[413].y) == 2480, "RoutePtsBlock.pts[413].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[413].z) == 2482, "RoutePtsBlock.pts[413].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[414].x) == 2484, "RoutePtsBlock.pts[414].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[414].y) == 2486, "RoutePtsBlock.pts[414].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[414].z) == 2488, "RoutePtsBlock.pts[414].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[415].x) == 2490, "RoutePtsBlock.pts[415].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[415].y) == 2492, "RoutePtsBlock.pts[415].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[415].z) == 2494, "RoutePtsBlock.pts[415].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[416].x) == 2496, "RoutePtsBlock.pts[416].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[416].y) == 2498, "RoutePtsBlock.pts[416].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[416].z) == 2500, "RoutePtsBlock.pts[416].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[417].x) == 2502, "RoutePtsBlock.pts[417].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[417].y) == 2504, "RoutePtsBlock.pts[417].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[417].z) == 2506, "RoutePtsBlock.pts[417].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[418].x) == 2508, "RoutePtsBlock.pts[418].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[418].y) == 2510, "RoutePtsBlock.pts[418].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[418].z) == 2512, "RoutePtsBlock.pts[418].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[419].x) == 2514, "RoutePtsBlock.pts[419].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[419].y) == 2516, "RoutePtsBlock.pts[419].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[419].z) == 2518, "RoutePtsBlock.pts[419].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[420].x) == 2520, "RoutePtsBlock.pts[420].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[420].y) == 2522, "RoutePtsBlock.pts[420].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[420].z) == 2524, "RoutePtsBlock.pts[420].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[421].x) == 2526, "RoutePtsBlock.pts[421].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[421].y) == 2528, "RoutePtsBlock.pts[421].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[421].z) == 2530, "RoutePtsBlock.pts[421].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[422].x) == 2532, "RoutePtsBlock.pts[422].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[422].y) == 2534, "RoutePtsBlock.pts[422].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[422].z) == 2536, "RoutePtsBlock.pts[422].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[423].x) == 2538, "RoutePtsBlock.pts[423].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[423].y) == 2540, "RoutePtsBlock.pts[423].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[423].z) == 2542, "RoutePtsBlock.pts[423].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[424].x) == 2544, "RoutePtsBlock.pts[424].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[424].y) == 2546, "RoutePtsBlock.pts[424].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[424].z) == 2548, "RoutePtsBlock.pts[424].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[425].x) == 2550, "RoutePtsBlock.pts[425].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[425].y) == 2552, "RoutePtsBlock.pts[425].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[425].z) == 2554, "RoutePtsBlock.pts[425].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[426].x) == 2556, "RoutePtsBlock.pts[426].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[426].y) == 2558, "RoutePtsBlock.pts[426].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[426].z) == 2560, "RoutePtsBlock.pts[426].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[427].x) == 2562, "RoutePtsBlock.pts[427].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[427].y) == 2564, "RoutePtsBlock.pts[427].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[427].z) == 2566, "RoutePtsBlock.pts[427].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[428].x) == 2568, "RoutePtsBlock.pts[428].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[428].y) == 2570, "RoutePtsBlock.pts[428].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[428].z) == 2572, "RoutePtsBlock.pts[428].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[429].x) == 2574, "RoutePtsBlock.pts[429].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[429].y) == 2576, "RoutePtsBlock.pts[429].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[429].z) == 2578, "RoutePtsBlock.pts[429].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[430].x) == 2580, "RoutePtsBlock.pts[430].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[430].y) == 2582, "RoutePtsBlock.pts[430].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[430].z) == 2584, "RoutePtsBlock.pts[430].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[431].x) == 2586, "RoutePtsBlock.pts[431].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[431].y) == 2588, "RoutePtsBlock.pts[431].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[431].z) == 2590, "RoutePtsBlock.pts[431].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[432].x) == 2592, "RoutePtsBlock.pts[432].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[432].y) == 2594, "RoutePtsBlock.pts[432].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[432].z) == 2596, "RoutePtsBlock.pts[432].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[433].x) == 2598, "RoutePtsBlock.pts[433].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[433].y) == 2600, "RoutePtsBlock.pts[433].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[433].z) == 2602, "RoutePtsBlock.pts[433].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[434].x) == 2604, "RoutePtsBlock.pts[434].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[434].y) == 2606, "RoutePtsBlock.pts[434].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[434].z) == 2608, "RoutePtsBlock.pts[434].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[435].x) == 2610, "RoutePtsBlock.pts[435].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[435].y) == 2612, "RoutePtsBlock.pts[435].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[435].z) == 2614, "RoutePtsBlock.pts[435].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[436].x) == 2616, "RoutePtsBlock.pts[436].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[436].y) == 2618, "RoutePtsBlock.pts[436].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[436].z) == 2620, "RoutePtsBlock.pts[436].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[437].x) == 2622, "RoutePtsBlock.pts[437].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[437].y) == 2624, "RoutePtsBlock.pts[437].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[437].z) == 2626, "RoutePtsBlock.pts[437].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[438].x) == 2628, "RoutePtsBlock.pts[438].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[438].y) == 2630, "RoutePtsBlock.pts[438].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[438].z) == 2632, "RoutePtsBlock.pts[438].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[439].x) == 2634, "RoutePtsBlock.pts[439].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[439].y) == 2636, "RoutePtsBlock.pts[439].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[439].z) == 2638, "RoutePtsBlock.pts[439].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[440].x) == 2640, "RoutePtsBlock.pts[440].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[440].y) == 2642, "RoutePtsBlock.pts[440].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[440].z) == 2644, "RoutePtsBlock.pts[440].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[441].x) == 2646, "RoutePtsBlock.pts[441].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[441].y) == 2648, "RoutePtsBlock.pts[441].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[441].z) == 2650, "RoutePtsBlock.pts[441].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[442].x) == 2652, "RoutePtsBlock.pts[442].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[442].y) == 2654, "RoutePtsBlock.pts[442].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[442].z) == 2656, "RoutePtsBlock.pts[442].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[443].x) == 2658, "RoutePtsBlock.pts[443].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[443].y) == 2660, "RoutePtsBlock.pts[443].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[443].z) == 2662, "RoutePtsBlock.pts[443].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[444].x) == 2664, "RoutePtsBlock.pts[444].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[444].y) == 2666, "RoutePtsBlock.pts[444].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[444].z) == 2668, "RoutePtsBlock.pts[444].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[445].x) == 2670, "RoutePtsBlock.pts[445].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[445].y) == 2672, "RoutePtsBlock.pts[445].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[445].z) == 2674, "RoutePtsBlock.pts[445].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[446].x) == 2676, "RoutePtsBlock.pts[446].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[446].y) == 2678, "RoutePtsBlock.pts[446].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[446].z) == 2680, "RoutePtsBlock.pts[446].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[447].x) == 2682, "RoutePtsBlock.pts[447].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[447].y) == 2684, "RoutePtsBlock.pts[447].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[447].z) == 2686, "RoutePtsBlock.pts[447].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[448].x) == 2688, "RoutePtsBlock.pts[448].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[448].y) == 2690, "RoutePtsBlock.pts[448].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[448].z) == 2692, "RoutePtsBlock.pts[448].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[449].x) == 2694, "RoutePtsBlock.pts[449].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[449].y) == 2696, "RoutePtsBlock.pts[449].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[449].z) == 2698, "RoutePtsBlock.pts[449].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[450].x) == 2700, "RoutePtsBlock.pts[450].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[450].y) == 2702, "RoutePtsBlock.pts[450].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[450].z) == 2704, "RoutePtsBlock.pts[450].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[451].x) == 2706, "RoutePtsBlock.pts[451].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[451].y) == 2708, "RoutePtsBlock.pts[451].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[451].z) == 2710, "RoutePtsBlock.pts[451].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[452].x) == 2712, "RoutePtsBlock.pts[452].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[452].y) == 2714, "RoutePtsBlock.pts[452].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[452].z) == 2716, "RoutePtsBlock.pts[452].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[453].x) == 2718, "RoutePtsBlock.pts[453].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[453].y) == 2720, "RoutePtsBlock.pts[453].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[453].z) == 2722, "RoutePtsBlock.pts[453].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[454].x) == 2724, "RoutePtsBlock.pts[454].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[454].y) == 2726, "RoutePtsBlock.pts[454].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[454].z) == 2728, "RoutePtsBlock.pts[454].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[455].x) == 2730, "RoutePtsBlock.pts[455].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[455].y) == 2732, "RoutePtsBlock.pts[455].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[455].z) == 2734, "RoutePtsBlock.pts[455].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[456].x) == 2736, "RoutePtsBlock.pts[456].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[456].y) == 2738, "RoutePtsBlock.pts[456].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[456].z) == 2740, "RoutePtsBlock.pts[456].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[457].x) == 2742, "RoutePtsBlock.pts[457].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[457].y) == 2744, "RoutePtsBlock.pts[457].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[457].z) == 2746, "RoutePtsBlock.pts[457].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[458].x) == 2748, "RoutePtsBlock.pts[458].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[458].y) == 2750, "RoutePtsBlock.pts[458].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[458].z) == 2752, "RoutePtsBlock.pts[458].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[459].x) == 2754, "RoutePtsBlock.pts[459].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[459].y) == 2756, "RoutePtsBlock.pts[459].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[459].z) == 2758, "RoutePtsBlock.pts[459].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[460].x) == 2760, "RoutePtsBlock.pts[460].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[460].y) == 2762, "RoutePtsBlock.pts[460].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[460].z) == 2764, "RoutePtsBlock.pts[460].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[461].x) == 2766, "RoutePtsBlock.pts[461].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[461].y) == 2768, "RoutePtsBlock.pts[461].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[461].z) == 2770, "RoutePtsBlock.pts[461].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[462].x) == 2772, "RoutePtsBlock.pts[462].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[462].y) == 2774, "RoutePtsBlock.pts[462].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[462].z) == 2776, "RoutePtsBlock.pts[462].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[463].x) == 2778, "RoutePtsBlock.pts[463].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[463].y) == 2780, "RoutePtsBlock.pts[463].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[463].z) == 2782, "RoutePtsBlock.pts[463].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[464].x) == 2784, "RoutePtsBlock.pts[464].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[464].y) == 2786, "RoutePtsBlock.pts[464].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[464].z) == 2788, "RoutePtsBlock.pts[464].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[465].x) == 2790, "RoutePtsBlock.pts[465].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[465].y) == 2792, "RoutePtsBlock.pts[465].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[465].z) == 2794, "RoutePtsBlock.pts[465].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[466].x) == 2796, "RoutePtsBlock.pts[466].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[466].y) == 2798, "RoutePtsBlock.pts[466].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[466].z) == 2800, "RoutePtsBlock.pts[466].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[467].x) == 2802, "RoutePtsBlock.pts[467].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[467].y) == 2804, "RoutePtsBlock.pts[467].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[467].z) == 2806, "RoutePtsBlock.pts[467].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[468].x) == 2808, "RoutePtsBlock.pts[468].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[468].y) == 2810, "RoutePtsBlock.pts[468].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[468].z) == 2812, "RoutePtsBlock.pts[468].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[469].x) == 2814, "RoutePtsBlock.pts[469].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[469].y) == 2816, "RoutePtsBlock.pts[469].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[469].z) == 2818, "RoutePtsBlock.pts[469].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[470].x) == 2820, "RoutePtsBlock.pts[470].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[470].y) == 2822, "RoutePtsBlock.pts[470].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[470].z) == 2824, "RoutePtsBlock.pts[470].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[471].x) == 2826, "RoutePtsBlock.pts[471].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[471].y) == 2828, "RoutePtsBlock.pts[471].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[471].z) == 2830, "RoutePtsBlock.pts[471].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[472].x) == 2832, "RoutePtsBlock.pts[472].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[472].y) == 2834, "RoutePtsBlock.pts[472].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[472].z) == 2836, "RoutePtsBlock.pts[472].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[473].x) == 2838, "RoutePtsBlock.pts[473].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[473].y) == 2840, "RoutePtsBlock.pts[473].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[473].z) == 2842, "RoutePtsBlock.pts[473].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[474].x) == 2844, "RoutePtsBlock.pts[474].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[474].y) == 2846, "RoutePtsBlock.pts[474].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[474].z) == 2848, "RoutePtsBlock.pts[474].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[475].x) == 2850, "RoutePtsBlock.pts[475].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[475].y) == 2852, "RoutePtsBlock.pts[475].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[475].z) == 2854, "RoutePtsBlock.pts[475].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[476].x) == 2856, "RoutePtsBlock.pts[476].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[476].y) == 2858, "RoutePtsBlock.pts[476].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[476].z) == 2860, "RoutePtsBlock.pts[476].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[477].x) == 2862, "RoutePtsBlock.pts[477].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[477].y) == 2864, "RoutePtsBlock.pts[477].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[477].z) == 2866, "RoutePtsBlock.pts[477].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[478].x) == 2868, "RoutePtsBlock.pts[478].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[478].y) == 2870, "RoutePtsBlock.pts[478].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[478].z) == 2872, "RoutePtsBlock.pts[478].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[479].x) == 2874, "RoutePtsBlock.pts[479].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[479].y) == 2876, "RoutePtsBlock.pts[479].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[479].z) == 2878, "RoutePtsBlock.pts[479].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[480].x) == 2880, "RoutePtsBlock.pts[480].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[480].y) == 2882, "RoutePtsBlock.pts[480].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[480].z) == 2884, "RoutePtsBlock.pts[480].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[481].x) == 2886, "RoutePtsBlock.pts[481].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[481].y) == 2888, "RoutePtsBlock.pts[481].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[481].z) == 2890, "RoutePtsBlock.pts[481].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[482].x) == 2892, "RoutePtsBlock.pts[482].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[482].y) == 2894, "RoutePtsBlock.pts[482].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[482].z) == 2896, "RoutePtsBlock.pts[482].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[483].x) == 2898, "RoutePtsBlock.pts[483].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[483].y) == 2900, "RoutePtsBlock.pts[483].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[483].z) == 2902, "RoutePtsBlock.pts[483].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[484].x) == 2904, "RoutePtsBlock.pts[484].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[484].y) == 2906, "RoutePtsBlock.pts[484].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[484].z) == 2908, "RoutePtsBlock.pts[484].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[485].x) == 2910, "RoutePtsBlock.pts[485].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[485].y) == 2912, "RoutePtsBlock.pts[485].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[485].z) == 2914, "RoutePtsBlock.pts[485].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[486].x) == 2916, "RoutePtsBlock.pts[486].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[486].y) == 2918, "RoutePtsBlock.pts[486].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[486].z) == 2920, "RoutePtsBlock.pts[486].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[487].x) == 2922, "RoutePtsBlock.pts[487].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[487].y) == 2924, "RoutePtsBlock.pts[487].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[487].z) == 2926, "RoutePtsBlock.pts[487].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[488].x) == 2928, "RoutePtsBlock.pts[488].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[488].y) == 2930, "RoutePtsBlock.pts[488].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[488].z) == 2932, "RoutePtsBlock.pts[488].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[489].x) == 2934, "RoutePtsBlock.pts[489].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[489].y) == 2936, "RoutePtsBlock.pts[489].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[489].z) == 2938, "RoutePtsBlock.pts[489].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[490].x) == 2940, "RoutePtsBlock.pts[490].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[490].y) == 2942, "RoutePtsBlock.pts[490].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[490].z) == 2944, "RoutePtsBlock.pts[490].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[491].x) == 2946, "RoutePtsBlock.pts[491].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[491].y) == 2948, "RoutePtsBlock.pts[491].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[491].z) == 2950, "RoutePtsBlock.pts[491].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[492].x) == 2952, "RoutePtsBlock.pts[492].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[492].y) == 2954, "RoutePtsBlock.pts[492].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[492].z) == 2956, "RoutePtsBlock.pts[492].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[493].x) == 2958, "RoutePtsBlock.pts[493].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[493].y) == 2960, "RoutePtsBlock.pts[493].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[493].z) == 2962, "RoutePtsBlock.pts[493].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[494].x) == 2964, "RoutePtsBlock.pts[494].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[494].y) == 2966, "RoutePtsBlock.pts[494].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[494].z) == 2968, "RoutePtsBlock.pts[494].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[495].x) == 2970, "RoutePtsBlock.pts[495].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[495].y) == 2972, "RoutePtsBlock.pts[495].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[495].z) == 2974, "RoutePtsBlock.pts[495].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[496].x) == 2976, "RoutePtsBlock.pts[496].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[496].y) == 2978, "RoutePtsBlock.pts[496].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[496].z) == 2980, "RoutePtsBlock.pts[496].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[497].x) == 2982, "RoutePtsBlock.pts[497].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[497].y) == 2984, "RoutePtsBlock.pts[497].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[497].z) == 2986, "RoutePtsBlock.pts[497].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[498].x) == 2988, "RoutePtsBlock.pts[498].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[498].y) == 2990, "RoutePtsBlock.pts[498].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[498].z) == 2992, "RoutePtsBlock.pts[498].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[499].x) == 2994, "RoutePtsBlock.pts[499].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[499].y) == 2996, "RoutePtsBlock.pts[499].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[499].z) == 2998, "RoutePtsBlock.pts[499].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[500].x) == 3000, "RoutePtsBlock.pts[500].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[500].y) == 3002, "RoutePtsBlock.pts[500].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[500].z) == 3004, "RoutePtsBlock.pts[500].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[501].x) == 3006, "RoutePtsBlock.pts[501].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[501].y) == 3008, "RoutePtsBlock.pts[501].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[501].z) == 3010, "RoutePtsBlock.pts[501].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[502].x) == 3012, "RoutePtsBlock.pts[502].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[502].y) == 3014, "RoutePtsBlock.pts[502].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[502].z) == 3016, "RoutePtsBlock.pts[502].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[503].x) == 3018, "RoutePtsBlock.pts[503].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[503].y) == 3020, "RoutePtsBlock.pts[503].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[503].z) == 3022, "RoutePtsBlock.pts[503].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[504].x) == 3024, "RoutePtsBlock.pts[504].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[504].y) == 3026, "RoutePtsBlock.pts[504].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[504].z) == 3028, "RoutePtsBlock.pts[504].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[505].x) == 3030, "RoutePtsBlock.pts[505].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[505].y) == 3032, "RoutePtsBlock.pts[505].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[505].z) == 3034, "RoutePtsBlock.pts[505].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[506].x) == 3036, "RoutePtsBlock.pts[506].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[506].y) == 3038, "RoutePtsBlock.pts[506].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[506].z) == 3040, "RoutePtsBlock.pts[506].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[507].x) == 3042, "RoutePtsBlock.pts[507].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[507].y) == 3044, "RoutePtsBlock.pts[507].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[507].z) == 3046, "RoutePtsBlock.pts[507].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[508].x) == 3048, "RoutePtsBlock.pts[508].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[508].y) == 3050, "RoutePtsBlock.pts[508].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[508].z) == 3052, "RoutePtsBlock.pts[508].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[509].x) == 3054, "RoutePtsBlock.pts[509].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[509].y) == 3056, "RoutePtsBlock.pts[509].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[509].z) == 3058, "RoutePtsBlock.pts[509].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[510].x) == 3060, "RoutePtsBlock.pts[510].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[510].y) == 3062, "RoutePtsBlock.pts[510].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[510].z) == 3064, "RoutePtsBlock.pts[510].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[511].x) == 3066, "RoutePtsBlock.pts[511].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[511].y) == 3068, "RoutePtsBlock.pts[511].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[511].z) == 3070, "RoutePtsBlock.pts[511].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[512].x) == 3072, "RoutePtsBlock.pts[512].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[512].y) == 3074, "RoutePtsBlock.pts[512].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[512].z) == 3076, "RoutePtsBlock.pts[512].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[513].x) == 3078, "RoutePtsBlock.pts[513].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[513].y) == 3080, "RoutePtsBlock.pts[513].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[513].z) == 3082, "RoutePtsBlock.pts[513].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[514].x) == 3084, "RoutePtsBlock.pts[514].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[514].y) == 3086, "RoutePtsBlock.pts[514].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[514].z) == 3088, "RoutePtsBlock.pts[514].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[515].x) == 3090, "RoutePtsBlock.pts[515].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[515].y) == 3092, "RoutePtsBlock.pts[515].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[515].z) == 3094, "RoutePtsBlock.pts[515].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[516].x) == 3096, "RoutePtsBlock.pts[516].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[516].y) == 3098, "RoutePtsBlock.pts[516].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[516].z) == 3100, "RoutePtsBlock.pts[516].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[517].x) == 3102, "RoutePtsBlock.pts[517].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[517].y) == 3104, "RoutePtsBlock.pts[517].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[517].z) == 3106, "RoutePtsBlock.pts[517].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[518].x) == 3108, "RoutePtsBlock.pts[518].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[518].y) == 3110, "RoutePtsBlock.pts[518].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[518].z) == 3112, "RoutePtsBlock.pts[518].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[519].x) == 3114, "RoutePtsBlock.pts[519].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[519].y) == 3116, "RoutePtsBlock.pts[519].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[519].z) == 3118, "RoutePtsBlock.pts[519].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[520].x) == 3120, "RoutePtsBlock.pts[520].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[520].y) == 3122, "RoutePtsBlock.pts[520].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[520].z) == 3124, "RoutePtsBlock.pts[520].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[521].x) == 3126, "RoutePtsBlock.pts[521].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[521].y) == 3128, "RoutePtsBlock.pts[521].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[521].z) == 3130, "RoutePtsBlock.pts[521].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[522].x) == 3132, "RoutePtsBlock.pts[522].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[522].y) == 3134, "RoutePtsBlock.pts[522].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[522].z) == 3136, "RoutePtsBlock.pts[522].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[523].x) == 3138, "RoutePtsBlock.pts[523].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[523].y) == 3140, "RoutePtsBlock.pts[523].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[523].z) == 3142, "RoutePtsBlock.pts[523].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[524].x) == 3144, "RoutePtsBlock.pts[524].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[524].y) == 3146, "RoutePtsBlock.pts[524].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[524].z) == 3148, "RoutePtsBlock.pts[524].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[525].x) == 3150, "RoutePtsBlock.pts[525].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[525].y) == 3152, "RoutePtsBlock.pts[525].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[525].z) == 3154, "RoutePtsBlock.pts[525].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[526].x) == 3156, "RoutePtsBlock.pts[526].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[526].y) == 3158, "RoutePtsBlock.pts[526].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[526].z) == 3160, "RoutePtsBlock.pts[526].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[527].x) == 3162, "RoutePtsBlock.pts[527].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[527].y) == 3164, "RoutePtsBlock.pts[527].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[527].z) == 3166, "RoutePtsBlock.pts[527].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[528].x) == 3168, "RoutePtsBlock.pts[528].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[528].y) == 3170, "RoutePtsBlock.pts[528].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[528].z) == 3172, "RoutePtsBlock.pts[528].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[529].x) == 3174, "RoutePtsBlock.pts[529].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[529].y) == 3176, "RoutePtsBlock.pts[529].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[529].z) == 3178, "RoutePtsBlock.pts[529].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[530].x) == 3180, "RoutePtsBlock.pts[530].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[530].y) == 3182, "RoutePtsBlock.pts[530].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[530].z) == 3184, "RoutePtsBlock.pts[530].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[531].x) == 3186, "RoutePtsBlock.pts[531].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[531].y) == 3188, "RoutePtsBlock.pts[531].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[531].z) == 3190, "RoutePtsBlock.pts[531].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[532].x) == 3192, "RoutePtsBlock.pts[532].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[532].y) == 3194, "RoutePtsBlock.pts[532].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[532].z) == 3196, "RoutePtsBlock.pts[532].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[533].x) == 3198, "RoutePtsBlock.pts[533].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[533].y) == 3200, "RoutePtsBlock.pts[533].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[533].z) == 3202, "RoutePtsBlock.pts[533].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[534].x) == 3204, "RoutePtsBlock.pts[534].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[534].y) == 3206, "RoutePtsBlock.pts[534].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[534].z) == 3208, "RoutePtsBlock.pts[534].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[535].x) == 3210, "RoutePtsBlock.pts[535].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[535].y) == 3212, "RoutePtsBlock.pts[535].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[535].z) == 3214, "RoutePtsBlock.pts[535].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[536].x) == 3216, "RoutePtsBlock.pts[536].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[536].y) == 3218, "RoutePtsBlock.pts[536].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[536].z) == 3220, "RoutePtsBlock.pts[536].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[537].x) == 3222, "RoutePtsBlock.pts[537].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[537].y) == 3224, "RoutePtsBlock.pts[537].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[537].z) == 3226, "RoutePtsBlock.pts[537].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[538].x) == 3228, "RoutePtsBlock.pts[538].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[538].y) == 3230, "RoutePtsBlock.pts[538].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[538].z) == 3232, "RoutePtsBlock.pts[538].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[539].x) == 3234, "RoutePtsBlock.pts[539].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[539].y) == 3236, "RoutePtsBlock.pts[539].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[539].z) == 3238, "RoutePtsBlock.pts[539].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[540].x) == 3240, "RoutePtsBlock.pts[540].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[540].y) == 3242, "RoutePtsBlock.pts[540].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[540].z) == 3244, "RoutePtsBlock.pts[540].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[541].x) == 3246, "RoutePtsBlock.pts[541].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[541].y) == 3248, "RoutePtsBlock.pts[541].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[541].z) == 3250, "RoutePtsBlock.pts[541].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[542].x) == 3252, "RoutePtsBlock.pts[542].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[542].y) == 3254, "RoutePtsBlock.pts[542].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[542].z) == 3256, "RoutePtsBlock.pts[542].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[543].x) == 3258, "RoutePtsBlock.pts[543].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[543].y) == 3260, "RoutePtsBlock.pts[543].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[543].z) == 3262, "RoutePtsBlock.pts[543].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[544].x) == 3264, "RoutePtsBlock.pts[544].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[544].y) == 3266, "RoutePtsBlock.pts[544].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[544].z) == 3268, "RoutePtsBlock.pts[544].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[545].x) == 3270, "RoutePtsBlock.pts[545].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[545].y) == 3272, "RoutePtsBlock.pts[545].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[545].z) == 3274, "RoutePtsBlock.pts[545].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[546].x) == 3276, "RoutePtsBlock.pts[546].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[546].y) == 3278, "RoutePtsBlock.pts[546].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[546].z) == 3280, "RoutePtsBlock.pts[546].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[547].x) == 3282, "RoutePtsBlock.pts[547].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[547].y) == 3284, "RoutePtsBlock.pts[547].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[547].z) == 3286, "RoutePtsBlock.pts[547].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[548].x) == 3288, "RoutePtsBlock.pts[548].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[548].y) == 3290, "RoutePtsBlock.pts[548].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[548].z) == 3292, "RoutePtsBlock.pts[548].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[549].x) == 3294, "RoutePtsBlock.pts[549].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[549].y) == 3296, "RoutePtsBlock.pts[549].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[549].z) == 3298, "RoutePtsBlock.pts[549].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[550].x) == 3300, "RoutePtsBlock.pts[550].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[550].y) == 3302, "RoutePtsBlock.pts[550].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[550].z) == 3304, "RoutePtsBlock.pts[550].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[551].x) == 3306, "RoutePtsBlock.pts[551].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[551].y) == 3308, "RoutePtsBlock.pts[551].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[551].z) == 3310, "RoutePtsBlock.pts[551].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[552].x) == 3312, "RoutePtsBlock.pts[552].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[552].y) == 3314, "RoutePtsBlock.pts[552].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[552].z) == 3316, "RoutePtsBlock.pts[552].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[553].x) == 3318, "RoutePtsBlock.pts[553].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[553].y) == 3320, "RoutePtsBlock.pts[553].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[553].z) == 3322, "RoutePtsBlock.pts[553].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[554].x) == 3324, "RoutePtsBlock.pts[554].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[554].y) == 3326, "RoutePtsBlock.pts[554].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[554].z) == 3328, "RoutePtsBlock.pts[554].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[555].x) == 3330, "RoutePtsBlock.pts[555].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[555].y) == 3332, "RoutePtsBlock.pts[555].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[555].z) == 3334, "RoutePtsBlock.pts[555].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[556].x) == 3336, "RoutePtsBlock.pts[556].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[556].y) == 3338, "RoutePtsBlock.pts[556].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[556].z) == 3340, "RoutePtsBlock.pts[556].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[557].x) == 3342, "RoutePtsBlock.pts[557].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[557].y) == 3344, "RoutePtsBlock.pts[557].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[557].z) == 3346, "RoutePtsBlock.pts[557].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[558].x) == 3348, "RoutePtsBlock.pts[558].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[558].y) == 3350, "RoutePtsBlock.pts[558].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[558].z) == 3352, "RoutePtsBlock.pts[558].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[559].x) == 3354, "RoutePtsBlock.pts[559].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[559].y) == 3356, "RoutePtsBlock.pts[559].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[559].z) == 3358, "RoutePtsBlock.pts[559].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[560].x) == 3360, "RoutePtsBlock.pts[560].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[560].y) == 3362, "RoutePtsBlock.pts[560].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[560].z) == 3364, "RoutePtsBlock.pts[560].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[561].x) == 3366, "RoutePtsBlock.pts[561].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[561].y) == 3368, "RoutePtsBlock.pts[561].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[561].z) == 3370, "RoutePtsBlock.pts[561].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[562].x) == 3372, "RoutePtsBlock.pts[562].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[562].y) == 3374, "RoutePtsBlock.pts[562].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[562].z) == 3376, "RoutePtsBlock.pts[562].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[563].x) == 3378, "RoutePtsBlock.pts[563].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[563].y) == 3380, "RoutePtsBlock.pts[563].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[563].z) == 3382, "RoutePtsBlock.pts[563].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[564].x) == 3384, "RoutePtsBlock.pts[564].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[564].y) == 3386, "RoutePtsBlock.pts[564].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[564].z) == 3388, "RoutePtsBlock.pts[564].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[565].x) == 3390, "RoutePtsBlock.pts[565].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[565].y) == 3392, "RoutePtsBlock.pts[565].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[565].z) == 3394, "RoutePtsBlock.pts[565].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[566].x) == 3396, "RoutePtsBlock.pts[566].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[566].y) == 3398, "RoutePtsBlock.pts[566].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[566].z) == 3400, "RoutePtsBlock.pts[566].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[567].x) == 3402, "RoutePtsBlock.pts[567].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[567].y) == 3404, "RoutePtsBlock.pts[567].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[567].z) == 3406, "RoutePtsBlock.pts[567].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[568].x) == 3408, "RoutePtsBlock.pts[568].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[568].y) == 3410, "RoutePtsBlock.pts[568].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[568].z) == 3412, "RoutePtsBlock.pts[568].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[569].x) == 3414, "RoutePtsBlock.pts[569].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[569].y) == 3416, "RoutePtsBlock.pts[569].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[569].z) == 3418, "RoutePtsBlock.pts[569].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[570].x) == 3420, "RoutePtsBlock.pts[570].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[570].y) == 3422, "RoutePtsBlock.pts[570].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[570].z) == 3424, "RoutePtsBlock.pts[570].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[571].x) == 3426, "RoutePtsBlock.pts[571].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[571].y) == 3428, "RoutePtsBlock.pts[571].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[571].z) == 3430, "RoutePtsBlock.pts[571].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[572].x) == 3432, "RoutePtsBlock.pts[572].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[572].y) == 3434, "RoutePtsBlock.pts[572].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[572].z) == 3436, "RoutePtsBlock.pts[572].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[573].x) == 3438, "RoutePtsBlock.pts[573].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[573].y) == 3440, "RoutePtsBlock.pts[573].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[573].z) == 3442, "RoutePtsBlock.pts[573].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[574].x) == 3444, "RoutePtsBlock.pts[574].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[574].y) == 3446, "RoutePtsBlock.pts[574].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[574].z) == 3448, "RoutePtsBlock.pts[574].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[575].x) == 3450, "RoutePtsBlock.pts[575].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[575].y) == 3452, "RoutePtsBlock.pts[575].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[575].z) == 3454, "RoutePtsBlock.pts[575].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[576].x) == 3456, "RoutePtsBlock.pts[576].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[576].y) == 3458, "RoutePtsBlock.pts[576].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[576].z) == 3460, "RoutePtsBlock.pts[576].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[577].x) == 3462, "RoutePtsBlock.pts[577].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[577].y) == 3464, "RoutePtsBlock.pts[577].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[577].z) == 3466, "RoutePtsBlock.pts[577].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[578].x) == 3468, "RoutePtsBlock.pts[578].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[578].y) == 3470, "RoutePtsBlock.pts[578].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[578].z) == 3472, "RoutePtsBlock.pts[578].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[579].x) == 3474, "RoutePtsBlock.pts[579].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[579].y) == 3476, "RoutePtsBlock.pts[579].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[579].z) == 3478, "RoutePtsBlock.pts[579].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[580].x) == 3480, "RoutePtsBlock.pts[580].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[580].y) == 3482, "RoutePtsBlock.pts[580].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[580].z) == 3484, "RoutePtsBlock.pts[580].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[581].x) == 3486, "RoutePtsBlock.pts[581].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[581].y) == 3488, "RoutePtsBlock.pts[581].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[581].z) == 3490, "RoutePtsBlock.pts[581].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[582].x) == 3492, "RoutePtsBlock.pts[582].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[582].y) == 3494, "RoutePtsBlock.pts[582].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[582].z) == 3496, "RoutePtsBlock.pts[582].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[583].x) == 3498, "RoutePtsBlock.pts[583].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[583].y) == 3500, "RoutePtsBlock.pts[583].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[583].z) == 3502, "RoutePtsBlock.pts[583].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[584].x) == 3504, "RoutePtsBlock.pts[584].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[584].y) == 3506, "RoutePtsBlock.pts[584].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[584].z) == 3508, "RoutePtsBlock.pts[584].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[585].x) == 3510, "RoutePtsBlock.pts[585].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[585].y) == 3512, "RoutePtsBlock.pts[585].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[585].z) == 3514, "RoutePtsBlock.pts[585].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[586].x) == 3516, "RoutePtsBlock.pts[586].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[586].y) == 3518, "RoutePtsBlock.pts[586].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[586].z) == 3520, "RoutePtsBlock.pts[586].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[587].x) == 3522, "RoutePtsBlock.pts[587].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[587].y) == 3524, "RoutePtsBlock.pts[587].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[587].z) == 3526, "RoutePtsBlock.pts[587].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[588].x) == 3528, "RoutePtsBlock.pts[588].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[588].y) == 3530, "RoutePtsBlock.pts[588].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[588].z) == 3532, "RoutePtsBlock.pts[588].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[589].x) == 3534, "RoutePtsBlock.pts[589].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[589].y) == 3536, "RoutePtsBlock.pts[589].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[589].z) == 3538, "RoutePtsBlock.pts[589].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[590].x) == 3540, "RoutePtsBlock.pts[590].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[590].y) == 3542, "RoutePtsBlock.pts[590].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[590].z) == 3544, "RoutePtsBlock.pts[590].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[591].x) == 3546, "RoutePtsBlock.pts[591].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[591].y) == 3548, "RoutePtsBlock.pts[591].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[591].z) == 3550, "RoutePtsBlock.pts[591].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[592].x) == 3552, "RoutePtsBlock.pts[592].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[592].y) == 3554, "RoutePtsBlock.pts[592].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[592].z) == 3556, "RoutePtsBlock.pts[592].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[593].x) == 3558, "RoutePtsBlock.pts[593].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[593].y) == 3560, "RoutePtsBlock.pts[593].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[593].z) == 3562, "RoutePtsBlock.pts[593].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[594].x) == 3564, "RoutePtsBlock.pts[594].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[594].y) == 3566, "RoutePtsBlock.pts[594].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[594].z) == 3568, "RoutePtsBlock.pts[594].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[595].x) == 3570, "RoutePtsBlock.pts[595].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[595].y) == 3572, "RoutePtsBlock.pts[595].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[595].z) == 3574, "RoutePtsBlock.pts[595].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[596].x) == 3576, "RoutePtsBlock.pts[596].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[596].y) == 3578, "RoutePtsBlock.pts[596].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[596].z) == 3580, "RoutePtsBlock.pts[596].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[597].x) == 3582, "RoutePtsBlock.pts[597].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[597].y) == 3584, "RoutePtsBlock.pts[597].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[597].z) == 3586, "RoutePtsBlock.pts[597].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[598].x) == 3588, "RoutePtsBlock.pts[598].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[598].y) == 3590, "RoutePtsBlock.pts[598].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[598].z) == 3592, "RoutePtsBlock.pts[598].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[599].x) == 3594, "RoutePtsBlock.pts[599].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[599].y) == 3596, "RoutePtsBlock.pts[599].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[599].z) == 3598, "RoutePtsBlock.pts[599].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[600].x) == 3600, "RoutePtsBlock.pts[600].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[600].y) == 3602, "RoutePtsBlock.pts[600].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[600].z) == 3604, "RoutePtsBlock.pts[600].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[601].x) == 3606, "RoutePtsBlock.pts[601].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[601].y) == 3608, "RoutePtsBlock.pts[601].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[601].z) == 3610, "RoutePtsBlock.pts[601].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[602].x) == 3612, "RoutePtsBlock.pts[602].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[602].y) == 3614, "RoutePtsBlock.pts[602].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[602].z) == 3616, "RoutePtsBlock.pts[602].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[603].x) == 3618, "RoutePtsBlock.pts[603].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[603].y) == 3620, "RoutePtsBlock.pts[603].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[603].z) == 3622, "RoutePtsBlock.pts[603].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[604].x) == 3624, "RoutePtsBlock.pts[604].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[604].y) == 3626, "RoutePtsBlock.pts[604].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[604].z) == 3628, "RoutePtsBlock.pts[604].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[605].x) == 3630, "RoutePtsBlock.pts[605].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[605].y) == 3632, "RoutePtsBlock.pts[605].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[605].z) == 3634, "RoutePtsBlock.pts[605].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[606].x) == 3636, "RoutePtsBlock.pts[606].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[606].y) == 3638, "RoutePtsBlock.pts[606].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[606].z) == 3640, "RoutePtsBlock.pts[606].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[607].x) == 3642, "RoutePtsBlock.pts[607].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[607].y) == 3644, "RoutePtsBlock.pts[607].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[607].z) == 3646, "RoutePtsBlock.pts[607].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[608].x) == 3648, "RoutePtsBlock.pts[608].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[608].y) == 3650, "RoutePtsBlock.pts[608].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[608].z) == 3652, "RoutePtsBlock.pts[608].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[609].x) == 3654, "RoutePtsBlock.pts[609].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[609].y) == 3656, "RoutePtsBlock.pts[609].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[609].z) == 3658, "RoutePtsBlock.pts[609].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[610].x) == 3660, "RoutePtsBlock.pts[610].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[610].y) == 3662, "RoutePtsBlock.pts[610].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[610].z) == 3664, "RoutePtsBlock.pts[610].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[611].x) == 3666, "RoutePtsBlock.pts[611].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[611].y) == 3668, "RoutePtsBlock.pts[611].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[611].z) == 3670, "RoutePtsBlock.pts[611].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[612].x) == 3672, "RoutePtsBlock.pts[612].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[612].y) == 3674, "RoutePtsBlock.pts[612].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[612].z) == 3676, "RoutePtsBlock.pts[612].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[613].x) == 3678, "RoutePtsBlock.pts[613].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[613].y) == 3680, "RoutePtsBlock.pts[613].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[613].z) == 3682, "RoutePtsBlock.pts[613].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[614].x) == 3684, "RoutePtsBlock.pts[614].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[614].y) == 3686, "RoutePtsBlock.pts[614].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[614].z) == 3688, "RoutePtsBlock.pts[614].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[615].x) == 3690, "RoutePtsBlock.pts[615].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[615].y) == 3692, "RoutePtsBlock.pts[615].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[615].z) == 3694, "RoutePtsBlock.pts[615].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[616].x) == 3696, "RoutePtsBlock.pts[616].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[616].y) == 3698, "RoutePtsBlock.pts[616].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[616].z) == 3700, "RoutePtsBlock.pts[616].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[617].x) == 3702, "RoutePtsBlock.pts[617].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[617].y) == 3704, "RoutePtsBlock.pts[617].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[617].z) == 3706, "RoutePtsBlock.pts[617].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[618].x) == 3708, "RoutePtsBlock.pts[618].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[618].y) == 3710, "RoutePtsBlock.pts[618].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[618].z) == 3712, "RoutePtsBlock.pts[618].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[619].x) == 3714, "RoutePtsBlock.pts[619].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[619].y) == 3716, "RoutePtsBlock.pts[619].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[619].z) == 3718, "RoutePtsBlock.pts[619].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[620].x) == 3720, "RoutePtsBlock.pts[620].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[620].y) == 3722, "RoutePtsBlock.pts[620].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[620].z) == 3724, "RoutePtsBlock.pts[620].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[621].x) == 3726, "RoutePtsBlock.pts[621].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[621].y) == 3728, "RoutePtsBlock.pts[621].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[621].z) == 3730, "RoutePtsBlock.pts[621].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[622].x) == 3732, "RoutePtsBlock.pts[622].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[622].y) == 3734, "RoutePtsBlock.pts[622].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[622].z) == 3736, "RoutePtsBlock.pts[622].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[623].x) == 3738, "RoutePtsBlock.pts[623].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[623].y) == 3740, "RoutePtsBlock.pts[623].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[623].z) == 3742, "RoutePtsBlock.pts[623].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[624].x) == 3744, "RoutePtsBlock.pts[624].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[624].y) == 3746, "RoutePtsBlock.pts[624].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[624].z) == 3748, "RoutePtsBlock.pts[624].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[625].x) == 3750, "RoutePtsBlock.pts[625].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[625].y) == 3752, "RoutePtsBlock.pts[625].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[625].z) == 3754, "RoutePtsBlock.pts[625].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[626].x) == 3756, "RoutePtsBlock.pts[626].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[626].y) == 3758, "RoutePtsBlock.pts[626].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[626].z) == 3760, "RoutePtsBlock.pts[626].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[627].x) == 3762, "RoutePtsBlock.pts[627].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[627].y) == 3764, "RoutePtsBlock.pts[627].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[627].z) == 3766, "RoutePtsBlock.pts[627].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[628].x) == 3768, "RoutePtsBlock.pts[628].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[628].y) == 3770, "RoutePtsBlock.pts[628].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[628].z) == 3772, "RoutePtsBlock.pts[628].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[629].x) == 3774, "RoutePtsBlock.pts[629].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[629].y) == 3776, "RoutePtsBlock.pts[629].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[629].z) == 3778, "RoutePtsBlock.pts[629].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[630].x) == 3780, "RoutePtsBlock.pts[630].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[630].y) == 3782, "RoutePtsBlock.pts[630].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[630].z) == 3784, "RoutePtsBlock.pts[630].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[631].x) == 3786, "RoutePtsBlock.pts[631].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[631].y) == 3788, "RoutePtsBlock.pts[631].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[631].z) == 3790, "RoutePtsBlock.pts[631].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[632].x) == 3792, "RoutePtsBlock.pts[632].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[632].y) == 3794, "RoutePtsBlock.pts[632].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[632].z) == 3796, "RoutePtsBlock.pts[632].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[633].x) == 3798, "RoutePtsBlock.pts[633].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[633].y) == 3800, "RoutePtsBlock.pts[633].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[633].z) == 3802, "RoutePtsBlock.pts[633].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[634].x) == 3804, "RoutePtsBlock.pts[634].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[634].y) == 3806, "RoutePtsBlock.pts[634].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[634].z) == 3808, "RoutePtsBlock.pts[634].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[635].x) == 3810, "RoutePtsBlock.pts[635].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[635].y) == 3812, "RoutePtsBlock.pts[635].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[635].z) == 3814, "RoutePtsBlock.pts[635].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[636].x) == 3816, "RoutePtsBlock.pts[636].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[636].y) == 3818, "RoutePtsBlock.pts[636].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[636].z) == 3820, "RoutePtsBlock.pts[636].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[637].x) == 3822, "RoutePtsBlock.pts[637].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[637].y) == 3824, "RoutePtsBlock.pts[637].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[637].z) == 3826, "RoutePtsBlock.pts[637].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[638].x) == 3828, "RoutePtsBlock.pts[638].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[638].y) == 3830, "RoutePtsBlock.pts[638].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[638].z) == 3832, "RoutePtsBlock.pts[638].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[639].x) == 3834, "RoutePtsBlock.pts[639].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[639].y) == 3836, "RoutePtsBlock.pts[639].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[639].z) == 3838, "RoutePtsBlock.pts[639].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[640].x) == 3840, "RoutePtsBlock.pts[640].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[640].y) == 3842, "RoutePtsBlock.pts[640].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[640].z) == 3844, "RoutePtsBlock.pts[640].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[641].x) == 3846, "RoutePtsBlock.pts[641].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[641].y) == 3848, "RoutePtsBlock.pts[641].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[641].z) == 3850, "RoutePtsBlock.pts[641].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[642].x) == 3852, "RoutePtsBlock.pts[642].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[642].y) == 3854, "RoutePtsBlock.pts[642].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[642].z) == 3856, "RoutePtsBlock.pts[642].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[643].x) == 3858, "RoutePtsBlock.pts[643].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[643].y) == 3860, "RoutePtsBlock.pts[643].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[643].z) == 3862, "RoutePtsBlock.pts[643].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[644].x) == 3864, "RoutePtsBlock.pts[644].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[644].y) == 3866, "RoutePtsBlock.pts[644].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[644].z) == 3868, "RoutePtsBlock.pts[644].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[645].x) == 3870, "RoutePtsBlock.pts[645].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[645].y) == 3872, "RoutePtsBlock.pts[645].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[645].z) == 3874, "RoutePtsBlock.pts[645].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[646].x) == 3876, "RoutePtsBlock.pts[646].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[646].y) == 3878, "RoutePtsBlock.pts[646].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[646].z) == 3880, "RoutePtsBlock.pts[646].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[647].x) == 3882, "RoutePtsBlock.pts[647].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[647].y) == 3884, "RoutePtsBlock.pts[647].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[647].z) == 3886, "RoutePtsBlock.pts[647].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[648].x) == 3888, "RoutePtsBlock.pts[648].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[648].y) == 3890, "RoutePtsBlock.pts[648].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[648].z) == 3892, "RoutePtsBlock.pts[648].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[649].x) == 3894, "RoutePtsBlock.pts[649].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[649].y) == 3896, "RoutePtsBlock.pts[649].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[649].z) == 3898, "RoutePtsBlock.pts[649].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[650].x) == 3900, "RoutePtsBlock.pts[650].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[650].y) == 3902, "RoutePtsBlock.pts[650].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[650].z) == 3904, "RoutePtsBlock.pts[650].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[651].x) == 3906, "RoutePtsBlock.pts[651].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[651].y) == 3908, "RoutePtsBlock.pts[651].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[651].z) == 3910, "RoutePtsBlock.pts[651].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[652].x) == 3912, "RoutePtsBlock.pts[652].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[652].y) == 3914, "RoutePtsBlock.pts[652].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[652].z) == 3916, "RoutePtsBlock.pts[652].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[653].x) == 3918, "RoutePtsBlock.pts[653].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[653].y) == 3920, "RoutePtsBlock.pts[653].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[653].z) == 3922, "RoutePtsBlock.pts[653].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[654].x) == 3924, "RoutePtsBlock.pts[654].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[654].y) == 3926, "RoutePtsBlock.pts[654].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[654].z) == 3928, "RoutePtsBlock.pts[654].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[655].x) == 3930, "RoutePtsBlock.pts[655].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[655].y) == 3932, "RoutePtsBlock.pts[655].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[655].z) == 3934, "RoutePtsBlock.pts[655].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[656].x) == 3936, "RoutePtsBlock.pts[656].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[656].y) == 3938, "RoutePtsBlock.pts[656].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[656].z) == 3940, "RoutePtsBlock.pts[656].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[657].x) == 3942, "RoutePtsBlock.pts[657].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[657].y) == 3944, "RoutePtsBlock.pts[657].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[657].z) == 3946, "RoutePtsBlock.pts[657].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[658].x) == 3948, "RoutePtsBlock.pts[658].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[658].y) == 3950, "RoutePtsBlock.pts[658].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[658].z) == 3952, "RoutePtsBlock.pts[658].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[659].x) == 3954, "RoutePtsBlock.pts[659].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[659].y) == 3956, "RoutePtsBlock.pts[659].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[659].z) == 3958, "RoutePtsBlock.pts[659].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[660].x) == 3960, "RoutePtsBlock.pts[660].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[660].y) == 3962, "RoutePtsBlock.pts[660].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[660].z) == 3964, "RoutePtsBlock.pts[660].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[661].x) == 3966, "RoutePtsBlock.pts[661].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[661].y) == 3968, "RoutePtsBlock.pts[661].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[661].z) == 3970, "RoutePtsBlock.pts[661].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[662].x) == 3972, "RoutePtsBlock.pts[662].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[662].y) == 3974, "RoutePtsBlock.pts[662].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[662].z) == 3976, "RoutePtsBlock.pts[662].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[663].x) == 3978, "RoutePtsBlock.pts[663].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[663].y) == 3980, "RoutePtsBlock.pts[663].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[663].z) == 3982, "RoutePtsBlock.pts[663].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[664].x) == 3984, "RoutePtsBlock.pts[664].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[664].y) == 3986, "RoutePtsBlock.pts[664].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[664].z) == 3988, "RoutePtsBlock.pts[664].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[665].x) == 3990, "RoutePtsBlock.pts[665].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[665].y) == 3992, "RoutePtsBlock.pts[665].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[665].z) == 3994, "RoutePtsBlock.pts[665].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[666].x) == 3996, "RoutePtsBlock.pts[666].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[666].y) == 3998, "RoutePtsBlock.pts[666].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[666].z) == 4000, "RoutePtsBlock.pts[666].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[667].x) == 4002, "RoutePtsBlock.pts[667].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[667].y) == 4004, "RoutePtsBlock.pts[667].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[667].z) == 4006, "RoutePtsBlock.pts[667].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[668].x) == 4008, "RoutePtsBlock.pts[668].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[668].y) == 4010, "RoutePtsBlock.pts[668].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[668].z) == 4012, "RoutePtsBlock.pts[668].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[669].x) == 4014, "RoutePtsBlock.pts[669].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[669].y) == 4016, "RoutePtsBlock.pts[669].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[669].z) == 4018, "RoutePtsBlock.pts[669].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[670].x) == 4020, "RoutePtsBlock.pts[670].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[670].y) == 4022, "RoutePtsBlock.pts[670].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[670].z) == 4024, "RoutePtsBlock.pts[670].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[671].x) == 4026, "RoutePtsBlock.pts[671].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[671].y) == 4028, "RoutePtsBlock.pts[671].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[671].z) == 4030, "RoutePtsBlock.pts[671].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[672].x) == 4032, "RoutePtsBlock.pts[672].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[672].y) == 4034, "RoutePtsBlock.pts[672].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[672].z) == 4036, "RoutePtsBlock.pts[672].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[673].x) == 4038, "RoutePtsBlock.pts[673].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[673].y) == 4040, "RoutePtsBlock.pts[673].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[673].z) == 4042, "RoutePtsBlock.pts[673].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[674].x) == 4044, "RoutePtsBlock.pts[674].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[674].y) == 4046, "RoutePtsBlock.pts[674].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[674].z) == 4048, "RoutePtsBlock.pts[674].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[675].x) == 4050, "RoutePtsBlock.pts[675].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[675].y) == 4052, "RoutePtsBlock.pts[675].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[675].z) == 4054, "RoutePtsBlock.pts[675].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[676].x) == 4056, "RoutePtsBlock.pts[676].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[676].y) == 4058, "RoutePtsBlock.pts[676].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[676].z) == 4060, "RoutePtsBlock.pts[676].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[677].x) == 4062, "RoutePtsBlock.pts[677].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[677].y) == 4064, "RoutePtsBlock.pts[677].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[677].z) == 4066, "RoutePtsBlock.pts[677].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[678].x) == 4068, "RoutePtsBlock.pts[678].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[678].y) == 4070, "RoutePtsBlock.pts[678].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[678].z) == 4072, "RoutePtsBlock.pts[678].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[679].x) == 4074, "RoutePtsBlock.pts[679].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[679].y) == 4076, "RoutePtsBlock.pts[679].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[679].z) == 4078, "RoutePtsBlock.pts[679].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[680].x) == 4080, "RoutePtsBlock.pts[680].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[680].y) == 4082, "RoutePtsBlock.pts[680].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[680].z) == 4084, "RoutePtsBlock.pts[680].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[681].x) == 4086, "RoutePtsBlock.pts[681].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[681].y) == 4088, "RoutePtsBlock.pts[681].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[681].z) == 4090, "RoutePtsBlock.pts[681].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[682].x) == 4092, "RoutePtsBlock.pts[682].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[682].y) == 4094, "RoutePtsBlock.pts[682].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[682].z) == 4096, "RoutePtsBlock.pts[682].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[683].x) == 4098, "RoutePtsBlock.pts[683].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[683].y) == 4100, "RoutePtsBlock.pts[683].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[683].z) == 4102, "RoutePtsBlock.pts[683].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[684].x) == 4104, "RoutePtsBlock.pts[684].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[684].y) == 4106, "RoutePtsBlock.pts[684].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[684].z) == 4108, "RoutePtsBlock.pts[684].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[685].x) == 4110, "RoutePtsBlock.pts[685].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[685].y) == 4112, "RoutePtsBlock.pts[685].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[685].z) == 4114, "RoutePtsBlock.pts[685].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[686].x) == 4116, "RoutePtsBlock.pts[686].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[686].y) == 4118, "RoutePtsBlock.pts[686].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[686].z) == 4120, "RoutePtsBlock.pts[686].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[687].x) == 4122, "RoutePtsBlock.pts[687].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[687].y) == 4124, "RoutePtsBlock.pts[687].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[687].z) == 4126, "RoutePtsBlock.pts[687].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[688].x) == 4128, "RoutePtsBlock.pts[688].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[688].y) == 4130, "RoutePtsBlock.pts[688].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[688].z) == 4132, "RoutePtsBlock.pts[688].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[689].x) == 4134, "RoutePtsBlock.pts[689].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[689].y) == 4136, "RoutePtsBlock.pts[689].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[689].z) == 4138, "RoutePtsBlock.pts[689].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[690].x) == 4140, "RoutePtsBlock.pts[690].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[690].y) == 4142, "RoutePtsBlock.pts[690].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[690].z) == 4144, "RoutePtsBlock.pts[690].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[691].x) == 4146, "RoutePtsBlock.pts[691].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[691].y) == 4148, "RoutePtsBlock.pts[691].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[691].z) == 4150, "RoutePtsBlock.pts[691].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[692].x) == 4152, "RoutePtsBlock.pts[692].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[692].y) == 4154, "RoutePtsBlock.pts[692].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[692].z) == 4156, "RoutePtsBlock.pts[692].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[693].x) == 4158, "RoutePtsBlock.pts[693].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[693].y) == 4160, "RoutePtsBlock.pts[693].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[693].z) == 4162, "RoutePtsBlock.pts[693].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[694].x) == 4164, "RoutePtsBlock.pts[694].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[694].y) == 4166, "RoutePtsBlock.pts[694].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[694].z) == 4168, "RoutePtsBlock.pts[694].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[695].x) == 4170, "RoutePtsBlock.pts[695].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[695].y) == 4172, "RoutePtsBlock.pts[695].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[695].z) == 4174, "RoutePtsBlock.pts[695].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[696].x) == 4176, "RoutePtsBlock.pts[696].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[696].y) == 4178, "RoutePtsBlock.pts[696].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[696].z) == 4180, "RoutePtsBlock.pts[696].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[697].x) == 4182, "RoutePtsBlock.pts[697].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[697].y) == 4184, "RoutePtsBlock.pts[697].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[697].z) == 4186, "RoutePtsBlock.pts[697].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[698].x) == 4188, "RoutePtsBlock.pts[698].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[698].y) == 4190, "RoutePtsBlock.pts[698].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[698].z) == 4192, "RoutePtsBlock.pts[698].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[699].x) == 4194, "RoutePtsBlock.pts[699].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[699].y) == 4196, "RoutePtsBlock.pts[699].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[699].z) == 4198, "RoutePtsBlock.pts[699].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[700].x) == 4200, "RoutePtsBlock.pts[700].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[700].y) == 4202, "RoutePtsBlock.pts[700].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[700].z) == 4204, "RoutePtsBlock.pts[700].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[701].x) == 4206, "RoutePtsBlock.pts[701].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[701].y) == 4208, "RoutePtsBlock.pts[701].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[701].z) == 4210, "RoutePtsBlock.pts[701].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[702].x) == 4212, "RoutePtsBlock.pts[702].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[702].y) == 4214, "RoutePtsBlock.pts[702].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[702].z) == 4216, "RoutePtsBlock.pts[702].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[703].x) == 4218, "RoutePtsBlock.pts[703].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[703].y) == 4220, "RoutePtsBlock.pts[703].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[703].z) == 4222, "RoutePtsBlock.pts[703].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[704].x) == 4224, "RoutePtsBlock.pts[704].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[704].y) == 4226, "RoutePtsBlock.pts[704].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[704].z) == 4228, "RoutePtsBlock.pts[704].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[705].x) == 4230, "RoutePtsBlock.pts[705].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[705].y) == 4232, "RoutePtsBlock.pts[705].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[705].z) == 4234, "RoutePtsBlock.pts[705].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[706].x) == 4236, "RoutePtsBlock.pts[706].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[706].y) == 4238, "RoutePtsBlock.pts[706].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[706].z) == 4240, "RoutePtsBlock.pts[706].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[707].x) == 4242, "RoutePtsBlock.pts[707].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[707].y) == 4244, "RoutePtsBlock.pts[707].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[707].z) == 4246, "RoutePtsBlock.pts[707].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[708].x) == 4248, "RoutePtsBlock.pts[708].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[708].y) == 4250, "RoutePtsBlock.pts[708].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[708].z) == 4252, "RoutePtsBlock.pts[708].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[709].x) == 4254, "RoutePtsBlock.pts[709].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[709].y) == 4256, "RoutePtsBlock.pts[709].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[709].z) == 4258, "RoutePtsBlock.pts[709].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[710].x) == 4260, "RoutePtsBlock.pts[710].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[710].y) == 4262, "RoutePtsBlock.pts[710].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[710].z) == 4264, "RoutePtsBlock.pts[710].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[711].x) == 4266, "RoutePtsBlock.pts[711].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[711].y) == 4268, "RoutePtsBlock.pts[711].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[711].z) == 4270, "RoutePtsBlock.pts[711].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[712].x) == 4272, "RoutePtsBlock.pts[712].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[712].y) == 4274, "RoutePtsBlock.pts[712].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[712].z) == 4276, "RoutePtsBlock.pts[712].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[713].x) == 4278, "RoutePtsBlock.pts[713].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[713].y) == 4280, "RoutePtsBlock.pts[713].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[713].z) == 4282, "RoutePtsBlock.pts[713].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[714].x) == 4284, "RoutePtsBlock.pts[714].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[714].y) == 4286, "RoutePtsBlock.pts[714].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[714].z) == 4288, "RoutePtsBlock.pts[714].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[715].x) == 4290, "RoutePtsBlock.pts[715].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[715].y) == 4292, "RoutePtsBlock.pts[715].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[715].z) == 4294, "RoutePtsBlock.pts[715].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[716].x) == 4296, "RoutePtsBlock.pts[716].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[716].y) == 4298, "RoutePtsBlock.pts[716].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[716].z) == 4300, "RoutePtsBlock.pts[716].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[717].x) == 4302, "RoutePtsBlock.pts[717].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[717].y) == 4304, "RoutePtsBlock.pts[717].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[717].z) == 4306, "RoutePtsBlock.pts[717].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[718].x) == 4308, "RoutePtsBlock.pts[718].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[718].y) == 4310, "RoutePtsBlock.pts[718].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[718].z) == 4312, "RoutePtsBlock.pts[718].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[719].x) == 4314, "RoutePtsBlock.pts[719].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[719].y) == 4316, "RoutePtsBlock.pts[719].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[719].z) == 4318, "RoutePtsBlock.pts[719].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[720].x) == 4320, "RoutePtsBlock.pts[720].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[720].y) == 4322, "RoutePtsBlock.pts[720].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[720].z) == 4324, "RoutePtsBlock.pts[720].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[721].x) == 4326, "RoutePtsBlock.pts[721].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[721].y) == 4328, "RoutePtsBlock.pts[721].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[721].z) == 4330, "RoutePtsBlock.pts[721].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[722].x) == 4332, "RoutePtsBlock.pts[722].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[722].y) == 4334, "RoutePtsBlock.pts[722].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[722].z) == 4336, "RoutePtsBlock.pts[722].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[723].x) == 4338, "RoutePtsBlock.pts[723].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[723].y) == 4340, "RoutePtsBlock.pts[723].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[723].z) == 4342, "RoutePtsBlock.pts[723].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[724].x) == 4344, "RoutePtsBlock.pts[724].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[724].y) == 4346, "RoutePtsBlock.pts[724].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[724].z) == 4348, "RoutePtsBlock.pts[724].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[725].x) == 4350, "RoutePtsBlock.pts[725].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[725].y) == 4352, "RoutePtsBlock.pts[725].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[725].z) == 4354, "RoutePtsBlock.pts[725].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[726].x) == 4356, "RoutePtsBlock.pts[726].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[726].y) == 4358, "RoutePtsBlock.pts[726].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[726].z) == 4360, "RoutePtsBlock.pts[726].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[727].x) == 4362, "RoutePtsBlock.pts[727].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[727].y) == 4364, "RoutePtsBlock.pts[727].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[727].z) == 4366, "RoutePtsBlock.pts[727].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[728].x) == 4368, "RoutePtsBlock.pts[728].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[728].y) == 4370, "RoutePtsBlock.pts[728].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[728].z) == 4372, "RoutePtsBlock.pts[728].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[729].x) == 4374, "RoutePtsBlock.pts[729].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[729].y) == 4376, "RoutePtsBlock.pts[729].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[729].z) == 4378, "RoutePtsBlock.pts[729].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[730].x) == 4380, "RoutePtsBlock.pts[730].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[730].y) == 4382, "RoutePtsBlock.pts[730].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[730].z) == 4384, "RoutePtsBlock.pts[730].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[731].x) == 4386, "RoutePtsBlock.pts[731].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[731].y) == 4388, "RoutePtsBlock.pts[731].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[731].z) == 4390, "RoutePtsBlock.pts[731].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[732].x) == 4392, "RoutePtsBlock.pts[732].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[732].y) == 4394, "RoutePtsBlock.pts[732].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[732].z) == 4396, "RoutePtsBlock.pts[732].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[733].x) == 4398, "RoutePtsBlock.pts[733].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[733].y) == 4400, "RoutePtsBlock.pts[733].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[733].z) == 4402, "RoutePtsBlock.pts[733].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[734].x) == 4404, "RoutePtsBlock.pts[734].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[734].y) == 4406, "RoutePtsBlock.pts[734].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[734].z) == 4408, "RoutePtsBlock.pts[734].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[735].x) == 4410, "RoutePtsBlock.pts[735].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[735].y) == 4412, "RoutePtsBlock.pts[735].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[735].z) == 4414, "RoutePtsBlock.pts[735].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[736].x) == 4416, "RoutePtsBlock.pts[736].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[736].y) == 4418, "RoutePtsBlock.pts[736].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[736].z) == 4420, "RoutePtsBlock.pts[736].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[737].x) == 4422, "RoutePtsBlock.pts[737].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[737].y) == 4424, "RoutePtsBlock.pts[737].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[737].z) == 4426, "RoutePtsBlock.pts[737].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[738].x) == 4428, "RoutePtsBlock.pts[738].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[738].y) == 4430, "RoutePtsBlock.pts[738].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[738].z) == 4432, "RoutePtsBlock.pts[738].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[739].x) == 4434, "RoutePtsBlock.pts[739].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[739].y) == 4436, "RoutePtsBlock.pts[739].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[739].z) == 4438, "RoutePtsBlock.pts[739].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[740].x) == 4440, "RoutePtsBlock.pts[740].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[740].y) == 4442, "RoutePtsBlock.pts[740].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[740].z) == 4444, "RoutePtsBlock.pts[740].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[741].x) == 4446, "RoutePtsBlock.pts[741].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[741].y) == 4448, "RoutePtsBlock.pts[741].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[741].z) == 4450, "RoutePtsBlock.pts[741].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[742].x) == 4452, "RoutePtsBlock.pts[742].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[742].y) == 4454, "RoutePtsBlock.pts[742].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[742].z) == 4456, "RoutePtsBlock.pts[742].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[743].x) == 4458, "RoutePtsBlock.pts[743].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[743].y) == 4460, "RoutePtsBlock.pts[743].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[743].z) == 4462, "RoutePtsBlock.pts[743].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[744].x) == 4464, "RoutePtsBlock.pts[744].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[744].y) == 4466, "RoutePtsBlock.pts[744].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[744].z) == 4468, "RoutePtsBlock.pts[744].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[745].x) == 4470, "RoutePtsBlock.pts[745].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[745].y) == 4472, "RoutePtsBlock.pts[745].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[745].z) == 4474, "RoutePtsBlock.pts[745].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[746].x) == 4476, "RoutePtsBlock.pts[746].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[746].y) == 4478, "RoutePtsBlock.pts[746].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[746].z) == 4480, "RoutePtsBlock.pts[746].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[747].x) == 4482, "RoutePtsBlock.pts[747].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[747].y) == 4484, "RoutePtsBlock.pts[747].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[747].z) == 4486, "RoutePtsBlock.pts[747].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[748].x) == 4488, "RoutePtsBlock.pts[748].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[748].y) == 4490, "RoutePtsBlock.pts[748].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[748].z) == 4492, "RoutePtsBlock.pts[748].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[749].x) == 4494, "RoutePtsBlock.pts[749].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[749].y) == 4496, "RoutePtsBlock.pts[749].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[749].z) == 4498, "RoutePtsBlock.pts[749].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[750].x) == 4500, "RoutePtsBlock.pts[750].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[750].y) == 4502, "RoutePtsBlock.pts[750].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[750].z) == 4504, "RoutePtsBlock.pts[750].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[751].x) == 4506, "RoutePtsBlock.pts[751].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[751].y) == 4508, "RoutePtsBlock.pts[751].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[751].z) == 4510, "RoutePtsBlock.pts[751].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[752].x) == 4512, "RoutePtsBlock.pts[752].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[752].y) == 4514, "RoutePtsBlock.pts[752].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[752].z) == 4516, "RoutePtsBlock.pts[752].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[753].x) == 4518, "RoutePtsBlock.pts[753].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[753].y) == 4520, "RoutePtsBlock.pts[753].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[753].z) == 4522, "RoutePtsBlock.pts[753].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[754].x) == 4524, "RoutePtsBlock.pts[754].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[754].y) == 4526, "RoutePtsBlock.pts[754].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[754].z) == 4528, "RoutePtsBlock.pts[754].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[755].x) == 4530, "RoutePtsBlock.pts[755].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[755].y) == 4532, "RoutePtsBlock.pts[755].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[755].z) == 4534, "RoutePtsBlock.pts[755].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[756].x) == 4536, "RoutePtsBlock.pts[756].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[756].y) == 4538, "RoutePtsBlock.pts[756].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[756].z) == 4540, "RoutePtsBlock.pts[756].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[757].x) == 4542, "RoutePtsBlock.pts[757].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[757].y) == 4544, "RoutePtsBlock.pts[757].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[757].z) == 4546, "RoutePtsBlock.pts[757].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[758].x) == 4548, "RoutePtsBlock.pts[758].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[758].y) == 4550, "RoutePtsBlock.pts[758].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[758].z) == 4552, "RoutePtsBlock.pts[758].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[759].x) == 4554, "RoutePtsBlock.pts[759].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[759].y) == 4556, "RoutePtsBlock.pts[759].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[759].z) == 4558, "RoutePtsBlock.pts[759].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[760].x) == 4560, "RoutePtsBlock.pts[760].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[760].y) == 4562, "RoutePtsBlock.pts[760].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[760].z) == 4564, "RoutePtsBlock.pts[760].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[761].x) == 4566, "RoutePtsBlock.pts[761].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[761].y) == 4568, "RoutePtsBlock.pts[761].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[761].z) == 4570, "RoutePtsBlock.pts[761].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[762].x) == 4572, "RoutePtsBlock.pts[762].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[762].y) == 4574, "RoutePtsBlock.pts[762].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[762].z) == 4576, "RoutePtsBlock.pts[762].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[763].x) == 4578, "RoutePtsBlock.pts[763].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[763].y) == 4580, "RoutePtsBlock.pts[763].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[763].z) == 4582, "RoutePtsBlock.pts[763].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[764].x) == 4584, "RoutePtsBlock.pts[764].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[764].y) == 4586, "RoutePtsBlock.pts[764].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[764].z) == 4588, "RoutePtsBlock.pts[764].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[765].x) == 4590, "RoutePtsBlock.pts[765].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[765].y) == 4592, "RoutePtsBlock.pts[765].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[765].z) == 4594, "RoutePtsBlock.pts[765].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[766].x) == 4596, "RoutePtsBlock.pts[766].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[766].y) == 4598, "RoutePtsBlock.pts[766].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[766].z) == 4600, "RoutePtsBlock.pts[766].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[767].x) == 4602, "RoutePtsBlock.pts[767].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[767].y) == 4604, "RoutePtsBlock.pts[767].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[767].z) == 4606, "RoutePtsBlock.pts[767].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[768].x) == 4608, "RoutePtsBlock.pts[768].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[768].y) == 4610, "RoutePtsBlock.pts[768].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[768].z) == 4612, "RoutePtsBlock.pts[768].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[769].x) == 4614, "RoutePtsBlock.pts[769].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[769].y) == 4616, "RoutePtsBlock.pts[769].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[769].z) == 4618, "RoutePtsBlock.pts[769].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[770].x) == 4620, "RoutePtsBlock.pts[770].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[770].y) == 4622, "RoutePtsBlock.pts[770].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[770].z) == 4624, "RoutePtsBlock.pts[770].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[771].x) == 4626, "RoutePtsBlock.pts[771].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[771].y) == 4628, "RoutePtsBlock.pts[771].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[771].z) == 4630, "RoutePtsBlock.pts[771].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[772].x) == 4632, "RoutePtsBlock.pts[772].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[772].y) == 4634, "RoutePtsBlock.pts[772].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[772].z) == 4636, "RoutePtsBlock.pts[772].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[773].x) == 4638, "RoutePtsBlock.pts[773].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[773].y) == 4640, "RoutePtsBlock.pts[773].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[773].z) == 4642, "RoutePtsBlock.pts[773].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[774].x) == 4644, "RoutePtsBlock.pts[774].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[774].y) == 4646, "RoutePtsBlock.pts[774].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[774].z) == 4648, "RoutePtsBlock.pts[774].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[775].x) == 4650, "RoutePtsBlock.pts[775].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[775].y) == 4652, "RoutePtsBlock.pts[775].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[775].z) == 4654, "RoutePtsBlock.pts[775].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[776].x) == 4656, "RoutePtsBlock.pts[776].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[776].y) == 4658, "RoutePtsBlock.pts[776].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[776].z) == 4660, "RoutePtsBlock.pts[776].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[777].x) == 4662, "RoutePtsBlock.pts[777].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[777].y) == 4664, "RoutePtsBlock.pts[777].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[777].z) == 4666, "RoutePtsBlock.pts[777].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[778].x) == 4668, "RoutePtsBlock.pts[778].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[778].y) == 4670, "RoutePtsBlock.pts[778].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[778].z) == 4672, "RoutePtsBlock.pts[778].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[779].x) == 4674, "RoutePtsBlock.pts[779].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[779].y) == 4676, "RoutePtsBlock.pts[779].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[779].z) == 4678, "RoutePtsBlock.pts[779].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[780].x) == 4680, "RoutePtsBlock.pts[780].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[780].y) == 4682, "RoutePtsBlock.pts[780].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[780].z) == 4684, "RoutePtsBlock.pts[780].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[781].x) == 4686, "RoutePtsBlock.pts[781].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[781].y) == 4688, "RoutePtsBlock.pts[781].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[781].z) == 4690, "RoutePtsBlock.pts[781].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[782].x) == 4692, "RoutePtsBlock.pts[782].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[782].y) == 4694, "RoutePtsBlock.pts[782].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[782].z) == 4696, "RoutePtsBlock.pts[782].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[783].x) == 4698, "RoutePtsBlock.pts[783].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[783].y) == 4700, "RoutePtsBlock.pts[783].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[783].z) == 4702, "RoutePtsBlock.pts[783].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[784].x) == 4704, "RoutePtsBlock.pts[784].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[784].y) == 4706, "RoutePtsBlock.pts[784].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[784].z) == 4708, "RoutePtsBlock.pts[784].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[785].x) == 4710, "RoutePtsBlock.pts[785].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[785].y) == 4712, "RoutePtsBlock.pts[785].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[785].z) == 4714, "RoutePtsBlock.pts[785].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[786].x) == 4716, "RoutePtsBlock.pts[786].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[786].y) == 4718, "RoutePtsBlock.pts[786].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[786].z) == 4720, "RoutePtsBlock.pts[786].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[787].x) == 4722, "RoutePtsBlock.pts[787].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[787].y) == 4724, "RoutePtsBlock.pts[787].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[787].z) == 4726, "RoutePtsBlock.pts[787].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[788].x) == 4728, "RoutePtsBlock.pts[788].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[788].y) == 4730, "RoutePtsBlock.pts[788].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[788].z) == 4732, "RoutePtsBlock.pts[788].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[789].x) == 4734, "RoutePtsBlock.pts[789].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[789].y) == 4736, "RoutePtsBlock.pts[789].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[789].z) == 4738, "RoutePtsBlock.pts[789].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[790].x) == 4740, "RoutePtsBlock.pts[790].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[790].y) == 4742, "RoutePtsBlock.pts[790].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[790].z) == 4744, "RoutePtsBlock.pts[790].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[791].x) == 4746, "RoutePtsBlock.pts[791].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[791].y) == 4748, "RoutePtsBlock.pts[791].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[791].z) == 4750, "RoutePtsBlock.pts[791].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[792].x) == 4752, "RoutePtsBlock.pts[792].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[792].y) == 4754, "RoutePtsBlock.pts[792].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[792].z) == 4756, "RoutePtsBlock.pts[792].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[793].x) == 4758, "RoutePtsBlock.pts[793].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[793].y) == 4760, "RoutePtsBlock.pts[793].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[793].z) == 4762, "RoutePtsBlock.pts[793].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[794].x) == 4764, "RoutePtsBlock.pts[794].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[794].y) == 4766, "RoutePtsBlock.pts[794].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[794].z) == 4768, "RoutePtsBlock.pts[794].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[795].x) == 4770, "RoutePtsBlock.pts[795].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[795].y) == 4772, "RoutePtsBlock.pts[795].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[795].z) == 4774, "RoutePtsBlock.pts[795].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[796].x) == 4776, "RoutePtsBlock.pts[796].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[796].y) == 4778, "RoutePtsBlock.pts[796].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[796].z) == 4780, "RoutePtsBlock.pts[796].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[797].x) == 4782, "RoutePtsBlock.pts[797].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[797].y) == 4784, "RoutePtsBlock.pts[797].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[797].z) == 4786, "RoutePtsBlock.pts[797].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[798].x) == 4788, "RoutePtsBlock.pts[798].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[798].y) == 4790, "RoutePtsBlock.pts[798].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[798].z) == 4792, "RoutePtsBlock.pts[798].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[799].x) == 4794, "RoutePtsBlock.pts[799].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[799].y) == 4796, "RoutePtsBlock.pts[799].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[799].z) == 4798, "RoutePtsBlock.pts[799].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[800].x) == 4800, "RoutePtsBlock.pts[800].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[800].y) == 4802, "RoutePtsBlock.pts[800].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[800].z) == 4804, "RoutePtsBlock.pts[800].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[801].x) == 4806, "RoutePtsBlock.pts[801].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[801].y) == 4808, "RoutePtsBlock.pts[801].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[801].z) == 4810, "RoutePtsBlock.pts[801].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[802].x) == 4812, "RoutePtsBlock.pts[802].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[802].y) == 4814, "RoutePtsBlock.pts[802].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[802].z) == 4816, "RoutePtsBlock.pts[802].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[803].x) == 4818, "RoutePtsBlock.pts[803].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[803].y) == 4820, "RoutePtsBlock.pts[803].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[803].z) == 4822, "RoutePtsBlock.pts[803].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[804].x) == 4824, "RoutePtsBlock.pts[804].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[804].y) == 4826, "RoutePtsBlock.pts[804].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[804].z) == 4828, "RoutePtsBlock.pts[804].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[805].x) == 4830, "RoutePtsBlock.pts[805].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[805].y) == 4832, "RoutePtsBlock.pts[805].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[805].z) == 4834, "RoutePtsBlock.pts[805].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[806].x) == 4836, "RoutePtsBlock.pts[806].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[806].y) == 4838, "RoutePtsBlock.pts[806].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[806].z) == 4840, "RoutePtsBlock.pts[806].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[807].x) == 4842, "RoutePtsBlock.pts[807].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[807].y) == 4844, "RoutePtsBlock.pts[807].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[807].z) == 4846, "RoutePtsBlock.pts[807].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[808].x) == 4848, "RoutePtsBlock.pts[808].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[808].y) == 4850, "RoutePtsBlock.pts[808].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[808].z) == 4852, "RoutePtsBlock.pts[808].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[809].x) == 4854, "RoutePtsBlock.pts[809].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[809].y) == 4856, "RoutePtsBlock.pts[809].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[809].z) == 4858, "RoutePtsBlock.pts[809].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[810].x) == 4860, "RoutePtsBlock.pts[810].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[810].y) == 4862, "RoutePtsBlock.pts[810].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[810].z) == 4864, "RoutePtsBlock.pts[810].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[811].x) == 4866, "RoutePtsBlock.pts[811].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[811].y) == 4868, "RoutePtsBlock.pts[811].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[811].z) == 4870, "RoutePtsBlock.pts[811].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[812].x) == 4872, "RoutePtsBlock.pts[812].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[812].y) == 4874, "RoutePtsBlock.pts[812].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[812].z) == 4876, "RoutePtsBlock.pts[812].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[813].x) == 4878, "RoutePtsBlock.pts[813].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[813].y) == 4880, "RoutePtsBlock.pts[813].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[813].z) == 4882, "RoutePtsBlock.pts[813].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[814].x) == 4884, "RoutePtsBlock.pts[814].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[814].y) == 4886, "RoutePtsBlock.pts[814].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[814].z) == 4888, "RoutePtsBlock.pts[814].z");
+_Static_assert(offsetof(RoutePtsBlock, pts[815].x) == 4890, "RoutePtsBlock.pts[815].x");
+_Static_assert(offsetof(RoutePtsBlock, pts[815].y) == 4892, "RoutePtsBlock.pts[815].y");
+_Static_assert(offsetof(RoutePtsBlock, pts[815].z) == 4894, "RoutePtsBlock.pts[815].z");
 _Static_assert(sizeof(Mat3x3) == 36, "Mat3x3 size");
 _Static_assert(offsetof(Mat3x3, m) == 0, "Mat3x3.m");
 _Static_assert(sizeof(SampleSource) == 12, "SampleSource size");
@@ -237425,6 +239874,7 @@ const NatMember nat_members[] = {
     { 24, offsetof(MovcollItem, vertex_data), 8, 1, 1, 1, -1, "vertex_data" },
     { 0, offsetof(TexDefRef, def), 1, 4, 10, 4, -1, "def" },
     { 0, offsetof(RoadPoint, x), 1, 2, 2, 2, -1, "x" },
+    { 2, offsetof(RoadPoint, y), 1, 2, 2, 2, -1, "y" },
     { 4, offsetof(RoadPoint, z), 1, 2, 2, 2, -1, "z" },
     { 0, offsetof(RoadBranch, type), 1, 1, 1, 1, -1, "type" },
     { 1, offsetof(RoadBranch, next), 1, 1, 0, 1, -1, "next" },
@@ -252999,7 +255449,2454 @@ const NatMember nat_members[] = {
     { 40, offsetof(Xform, pos_y), 1, 4, 8, 4, -1, "pos_y" },
     { 44, offsetof(Xform, pos_z), 1, 4, 8, 4, -1, "pos_z" },
     { 0, offsetof(ViewRecord, w), 6, 4, 5, 4, -1, "w" },
-    { 0, offsetof(RoutePtsBlock, raw), 4896, 1, 0, 1, -1, "raw" },
+    { 0, offsetof(RoutePtsBlock, pts[0].x), 1, 2, 2, 2, -1, "pts[0].x" },
+    { 2, offsetof(RoutePtsBlock, pts[0].y), 1, 2, 2, 2, -1, "pts[0].y" },
+    { 4, offsetof(RoutePtsBlock, pts[0].z), 1, 2, 2, 2, -1, "pts[0].z" },
+    { 6, offsetof(RoutePtsBlock, pts[1].x), 1, 2, 2, 2, -1, "pts[1].x" },
+    { 8, offsetof(RoutePtsBlock, pts[1].y), 1, 2, 2, 2, -1, "pts[1].y" },
+    { 10, offsetof(RoutePtsBlock, pts[1].z), 1, 2, 2, 2, -1, "pts[1].z" },
+    { 12, offsetof(RoutePtsBlock, pts[2].x), 1, 2, 2, 2, -1, "pts[2].x" },
+    { 14, offsetof(RoutePtsBlock, pts[2].y), 1, 2, 2, 2, -1, "pts[2].y" },
+    { 16, offsetof(RoutePtsBlock, pts[2].z), 1, 2, 2, 2, -1, "pts[2].z" },
+    { 18, offsetof(RoutePtsBlock, pts[3].x), 1, 2, 2, 2, -1, "pts[3].x" },
+    { 20, offsetof(RoutePtsBlock, pts[3].y), 1, 2, 2, 2, -1, "pts[3].y" },
+    { 22, offsetof(RoutePtsBlock, pts[3].z), 1, 2, 2, 2, -1, "pts[3].z" },
+    { 24, offsetof(RoutePtsBlock, pts[4].x), 1, 2, 2, 2, -1, "pts[4].x" },
+    { 26, offsetof(RoutePtsBlock, pts[4].y), 1, 2, 2, 2, -1, "pts[4].y" },
+    { 28, offsetof(RoutePtsBlock, pts[4].z), 1, 2, 2, 2, -1, "pts[4].z" },
+    { 30, offsetof(RoutePtsBlock, pts[5].x), 1, 2, 2, 2, -1, "pts[5].x" },
+    { 32, offsetof(RoutePtsBlock, pts[5].y), 1, 2, 2, 2, -1, "pts[5].y" },
+    { 34, offsetof(RoutePtsBlock, pts[5].z), 1, 2, 2, 2, -1, "pts[5].z" },
+    { 36, offsetof(RoutePtsBlock, pts[6].x), 1, 2, 2, 2, -1, "pts[6].x" },
+    { 38, offsetof(RoutePtsBlock, pts[6].y), 1, 2, 2, 2, -1, "pts[6].y" },
+    { 40, offsetof(RoutePtsBlock, pts[6].z), 1, 2, 2, 2, -1, "pts[6].z" },
+    { 42, offsetof(RoutePtsBlock, pts[7].x), 1, 2, 2, 2, -1, "pts[7].x" },
+    { 44, offsetof(RoutePtsBlock, pts[7].y), 1, 2, 2, 2, -1, "pts[7].y" },
+    { 46, offsetof(RoutePtsBlock, pts[7].z), 1, 2, 2, 2, -1, "pts[7].z" },
+    { 48, offsetof(RoutePtsBlock, pts[8].x), 1, 2, 2, 2, -1, "pts[8].x" },
+    { 50, offsetof(RoutePtsBlock, pts[8].y), 1, 2, 2, 2, -1, "pts[8].y" },
+    { 52, offsetof(RoutePtsBlock, pts[8].z), 1, 2, 2, 2, -1, "pts[8].z" },
+    { 54, offsetof(RoutePtsBlock, pts[9].x), 1, 2, 2, 2, -1, "pts[9].x" },
+    { 56, offsetof(RoutePtsBlock, pts[9].y), 1, 2, 2, 2, -1, "pts[9].y" },
+    { 58, offsetof(RoutePtsBlock, pts[9].z), 1, 2, 2, 2, -1, "pts[9].z" },
+    { 60, offsetof(RoutePtsBlock, pts[10].x), 1, 2, 2, 2, -1, "pts[10].x" },
+    { 62, offsetof(RoutePtsBlock, pts[10].y), 1, 2, 2, 2, -1, "pts[10].y" },
+    { 64, offsetof(RoutePtsBlock, pts[10].z), 1, 2, 2, 2, -1, "pts[10].z" },
+    { 66, offsetof(RoutePtsBlock, pts[11].x), 1, 2, 2, 2, -1, "pts[11].x" },
+    { 68, offsetof(RoutePtsBlock, pts[11].y), 1, 2, 2, 2, -1, "pts[11].y" },
+    { 70, offsetof(RoutePtsBlock, pts[11].z), 1, 2, 2, 2, -1, "pts[11].z" },
+    { 72, offsetof(RoutePtsBlock, pts[12].x), 1, 2, 2, 2, -1, "pts[12].x" },
+    { 74, offsetof(RoutePtsBlock, pts[12].y), 1, 2, 2, 2, -1, "pts[12].y" },
+    { 76, offsetof(RoutePtsBlock, pts[12].z), 1, 2, 2, 2, -1, "pts[12].z" },
+    { 78, offsetof(RoutePtsBlock, pts[13].x), 1, 2, 2, 2, -1, "pts[13].x" },
+    { 80, offsetof(RoutePtsBlock, pts[13].y), 1, 2, 2, 2, -1, "pts[13].y" },
+    { 82, offsetof(RoutePtsBlock, pts[13].z), 1, 2, 2, 2, -1, "pts[13].z" },
+    { 84, offsetof(RoutePtsBlock, pts[14].x), 1, 2, 2, 2, -1, "pts[14].x" },
+    { 86, offsetof(RoutePtsBlock, pts[14].y), 1, 2, 2, 2, -1, "pts[14].y" },
+    { 88, offsetof(RoutePtsBlock, pts[14].z), 1, 2, 2, 2, -1, "pts[14].z" },
+    { 90, offsetof(RoutePtsBlock, pts[15].x), 1, 2, 2, 2, -1, "pts[15].x" },
+    { 92, offsetof(RoutePtsBlock, pts[15].y), 1, 2, 2, 2, -1, "pts[15].y" },
+    { 94, offsetof(RoutePtsBlock, pts[15].z), 1, 2, 2, 2, -1, "pts[15].z" },
+    { 96, offsetof(RoutePtsBlock, pts[16].x), 1, 2, 2, 2, -1, "pts[16].x" },
+    { 98, offsetof(RoutePtsBlock, pts[16].y), 1, 2, 2, 2, -1, "pts[16].y" },
+    { 100, offsetof(RoutePtsBlock, pts[16].z), 1, 2, 2, 2, -1, "pts[16].z" },
+    { 102, offsetof(RoutePtsBlock, pts[17].x), 1, 2, 2, 2, -1, "pts[17].x" },
+    { 104, offsetof(RoutePtsBlock, pts[17].y), 1, 2, 2, 2, -1, "pts[17].y" },
+    { 106, offsetof(RoutePtsBlock, pts[17].z), 1, 2, 2, 2, -1, "pts[17].z" },
+    { 108, offsetof(RoutePtsBlock, pts[18].x), 1, 2, 2, 2, -1, "pts[18].x" },
+    { 110, offsetof(RoutePtsBlock, pts[18].y), 1, 2, 2, 2, -1, "pts[18].y" },
+    { 112, offsetof(RoutePtsBlock, pts[18].z), 1, 2, 2, 2, -1, "pts[18].z" },
+    { 114, offsetof(RoutePtsBlock, pts[19].x), 1, 2, 2, 2, -1, "pts[19].x" },
+    { 116, offsetof(RoutePtsBlock, pts[19].y), 1, 2, 2, 2, -1, "pts[19].y" },
+    { 118, offsetof(RoutePtsBlock, pts[19].z), 1, 2, 2, 2, -1, "pts[19].z" },
+    { 120, offsetof(RoutePtsBlock, pts[20].x), 1, 2, 2, 2, -1, "pts[20].x" },
+    { 122, offsetof(RoutePtsBlock, pts[20].y), 1, 2, 2, 2, -1, "pts[20].y" },
+    { 124, offsetof(RoutePtsBlock, pts[20].z), 1, 2, 2, 2, -1, "pts[20].z" },
+    { 126, offsetof(RoutePtsBlock, pts[21].x), 1, 2, 2, 2, -1, "pts[21].x" },
+    { 128, offsetof(RoutePtsBlock, pts[21].y), 1, 2, 2, 2, -1, "pts[21].y" },
+    { 130, offsetof(RoutePtsBlock, pts[21].z), 1, 2, 2, 2, -1, "pts[21].z" },
+    { 132, offsetof(RoutePtsBlock, pts[22].x), 1, 2, 2, 2, -1, "pts[22].x" },
+    { 134, offsetof(RoutePtsBlock, pts[22].y), 1, 2, 2, 2, -1, "pts[22].y" },
+    { 136, offsetof(RoutePtsBlock, pts[22].z), 1, 2, 2, 2, -1, "pts[22].z" },
+    { 138, offsetof(RoutePtsBlock, pts[23].x), 1, 2, 2, 2, -1, "pts[23].x" },
+    { 140, offsetof(RoutePtsBlock, pts[23].y), 1, 2, 2, 2, -1, "pts[23].y" },
+    { 142, offsetof(RoutePtsBlock, pts[23].z), 1, 2, 2, 2, -1, "pts[23].z" },
+    { 144, offsetof(RoutePtsBlock, pts[24].x), 1, 2, 2, 2, -1, "pts[24].x" },
+    { 146, offsetof(RoutePtsBlock, pts[24].y), 1, 2, 2, 2, -1, "pts[24].y" },
+    { 148, offsetof(RoutePtsBlock, pts[24].z), 1, 2, 2, 2, -1, "pts[24].z" },
+    { 150, offsetof(RoutePtsBlock, pts[25].x), 1, 2, 2, 2, -1, "pts[25].x" },
+    { 152, offsetof(RoutePtsBlock, pts[25].y), 1, 2, 2, 2, -1, "pts[25].y" },
+    { 154, offsetof(RoutePtsBlock, pts[25].z), 1, 2, 2, 2, -1, "pts[25].z" },
+    { 156, offsetof(RoutePtsBlock, pts[26].x), 1, 2, 2, 2, -1, "pts[26].x" },
+    { 158, offsetof(RoutePtsBlock, pts[26].y), 1, 2, 2, 2, -1, "pts[26].y" },
+    { 160, offsetof(RoutePtsBlock, pts[26].z), 1, 2, 2, 2, -1, "pts[26].z" },
+    { 162, offsetof(RoutePtsBlock, pts[27].x), 1, 2, 2, 2, -1, "pts[27].x" },
+    { 164, offsetof(RoutePtsBlock, pts[27].y), 1, 2, 2, 2, -1, "pts[27].y" },
+    { 166, offsetof(RoutePtsBlock, pts[27].z), 1, 2, 2, 2, -1, "pts[27].z" },
+    { 168, offsetof(RoutePtsBlock, pts[28].x), 1, 2, 2, 2, -1, "pts[28].x" },
+    { 170, offsetof(RoutePtsBlock, pts[28].y), 1, 2, 2, 2, -1, "pts[28].y" },
+    { 172, offsetof(RoutePtsBlock, pts[28].z), 1, 2, 2, 2, -1, "pts[28].z" },
+    { 174, offsetof(RoutePtsBlock, pts[29].x), 1, 2, 2, 2, -1, "pts[29].x" },
+    { 176, offsetof(RoutePtsBlock, pts[29].y), 1, 2, 2, 2, -1, "pts[29].y" },
+    { 178, offsetof(RoutePtsBlock, pts[29].z), 1, 2, 2, 2, -1, "pts[29].z" },
+    { 180, offsetof(RoutePtsBlock, pts[30].x), 1, 2, 2, 2, -1, "pts[30].x" },
+    { 182, offsetof(RoutePtsBlock, pts[30].y), 1, 2, 2, 2, -1, "pts[30].y" },
+    { 184, offsetof(RoutePtsBlock, pts[30].z), 1, 2, 2, 2, -1, "pts[30].z" },
+    { 186, offsetof(RoutePtsBlock, pts[31].x), 1, 2, 2, 2, -1, "pts[31].x" },
+    { 188, offsetof(RoutePtsBlock, pts[31].y), 1, 2, 2, 2, -1, "pts[31].y" },
+    { 190, offsetof(RoutePtsBlock, pts[31].z), 1, 2, 2, 2, -1, "pts[31].z" },
+    { 192, offsetof(RoutePtsBlock, pts[32].x), 1, 2, 2, 2, -1, "pts[32].x" },
+    { 194, offsetof(RoutePtsBlock, pts[32].y), 1, 2, 2, 2, -1, "pts[32].y" },
+    { 196, offsetof(RoutePtsBlock, pts[32].z), 1, 2, 2, 2, -1, "pts[32].z" },
+    { 198, offsetof(RoutePtsBlock, pts[33].x), 1, 2, 2, 2, -1, "pts[33].x" },
+    { 200, offsetof(RoutePtsBlock, pts[33].y), 1, 2, 2, 2, -1, "pts[33].y" },
+    { 202, offsetof(RoutePtsBlock, pts[33].z), 1, 2, 2, 2, -1, "pts[33].z" },
+    { 204, offsetof(RoutePtsBlock, pts[34].x), 1, 2, 2, 2, -1, "pts[34].x" },
+    { 206, offsetof(RoutePtsBlock, pts[34].y), 1, 2, 2, 2, -1, "pts[34].y" },
+    { 208, offsetof(RoutePtsBlock, pts[34].z), 1, 2, 2, 2, -1, "pts[34].z" },
+    { 210, offsetof(RoutePtsBlock, pts[35].x), 1, 2, 2, 2, -1, "pts[35].x" },
+    { 212, offsetof(RoutePtsBlock, pts[35].y), 1, 2, 2, 2, -1, "pts[35].y" },
+    { 214, offsetof(RoutePtsBlock, pts[35].z), 1, 2, 2, 2, -1, "pts[35].z" },
+    { 216, offsetof(RoutePtsBlock, pts[36].x), 1, 2, 2, 2, -1, "pts[36].x" },
+    { 218, offsetof(RoutePtsBlock, pts[36].y), 1, 2, 2, 2, -1, "pts[36].y" },
+    { 220, offsetof(RoutePtsBlock, pts[36].z), 1, 2, 2, 2, -1, "pts[36].z" },
+    { 222, offsetof(RoutePtsBlock, pts[37].x), 1, 2, 2, 2, -1, "pts[37].x" },
+    { 224, offsetof(RoutePtsBlock, pts[37].y), 1, 2, 2, 2, -1, "pts[37].y" },
+    { 226, offsetof(RoutePtsBlock, pts[37].z), 1, 2, 2, 2, -1, "pts[37].z" },
+    { 228, offsetof(RoutePtsBlock, pts[38].x), 1, 2, 2, 2, -1, "pts[38].x" },
+    { 230, offsetof(RoutePtsBlock, pts[38].y), 1, 2, 2, 2, -1, "pts[38].y" },
+    { 232, offsetof(RoutePtsBlock, pts[38].z), 1, 2, 2, 2, -1, "pts[38].z" },
+    { 234, offsetof(RoutePtsBlock, pts[39].x), 1, 2, 2, 2, -1, "pts[39].x" },
+    { 236, offsetof(RoutePtsBlock, pts[39].y), 1, 2, 2, 2, -1, "pts[39].y" },
+    { 238, offsetof(RoutePtsBlock, pts[39].z), 1, 2, 2, 2, -1, "pts[39].z" },
+    { 240, offsetof(RoutePtsBlock, pts[40].x), 1, 2, 2, 2, -1, "pts[40].x" },
+    { 242, offsetof(RoutePtsBlock, pts[40].y), 1, 2, 2, 2, -1, "pts[40].y" },
+    { 244, offsetof(RoutePtsBlock, pts[40].z), 1, 2, 2, 2, -1, "pts[40].z" },
+    { 246, offsetof(RoutePtsBlock, pts[41].x), 1, 2, 2, 2, -1, "pts[41].x" },
+    { 248, offsetof(RoutePtsBlock, pts[41].y), 1, 2, 2, 2, -1, "pts[41].y" },
+    { 250, offsetof(RoutePtsBlock, pts[41].z), 1, 2, 2, 2, -1, "pts[41].z" },
+    { 252, offsetof(RoutePtsBlock, pts[42].x), 1, 2, 2, 2, -1, "pts[42].x" },
+    { 254, offsetof(RoutePtsBlock, pts[42].y), 1, 2, 2, 2, -1, "pts[42].y" },
+    { 256, offsetof(RoutePtsBlock, pts[42].z), 1, 2, 2, 2, -1, "pts[42].z" },
+    { 258, offsetof(RoutePtsBlock, pts[43].x), 1, 2, 2, 2, -1, "pts[43].x" },
+    { 260, offsetof(RoutePtsBlock, pts[43].y), 1, 2, 2, 2, -1, "pts[43].y" },
+    { 262, offsetof(RoutePtsBlock, pts[43].z), 1, 2, 2, 2, -1, "pts[43].z" },
+    { 264, offsetof(RoutePtsBlock, pts[44].x), 1, 2, 2, 2, -1, "pts[44].x" },
+    { 266, offsetof(RoutePtsBlock, pts[44].y), 1, 2, 2, 2, -1, "pts[44].y" },
+    { 268, offsetof(RoutePtsBlock, pts[44].z), 1, 2, 2, 2, -1, "pts[44].z" },
+    { 270, offsetof(RoutePtsBlock, pts[45].x), 1, 2, 2, 2, -1, "pts[45].x" },
+    { 272, offsetof(RoutePtsBlock, pts[45].y), 1, 2, 2, 2, -1, "pts[45].y" },
+    { 274, offsetof(RoutePtsBlock, pts[45].z), 1, 2, 2, 2, -1, "pts[45].z" },
+    { 276, offsetof(RoutePtsBlock, pts[46].x), 1, 2, 2, 2, -1, "pts[46].x" },
+    { 278, offsetof(RoutePtsBlock, pts[46].y), 1, 2, 2, 2, -1, "pts[46].y" },
+    { 280, offsetof(RoutePtsBlock, pts[46].z), 1, 2, 2, 2, -1, "pts[46].z" },
+    { 282, offsetof(RoutePtsBlock, pts[47].x), 1, 2, 2, 2, -1, "pts[47].x" },
+    { 284, offsetof(RoutePtsBlock, pts[47].y), 1, 2, 2, 2, -1, "pts[47].y" },
+    { 286, offsetof(RoutePtsBlock, pts[47].z), 1, 2, 2, 2, -1, "pts[47].z" },
+    { 288, offsetof(RoutePtsBlock, pts[48].x), 1, 2, 2, 2, -1, "pts[48].x" },
+    { 290, offsetof(RoutePtsBlock, pts[48].y), 1, 2, 2, 2, -1, "pts[48].y" },
+    { 292, offsetof(RoutePtsBlock, pts[48].z), 1, 2, 2, 2, -1, "pts[48].z" },
+    { 294, offsetof(RoutePtsBlock, pts[49].x), 1, 2, 2, 2, -1, "pts[49].x" },
+    { 296, offsetof(RoutePtsBlock, pts[49].y), 1, 2, 2, 2, -1, "pts[49].y" },
+    { 298, offsetof(RoutePtsBlock, pts[49].z), 1, 2, 2, 2, -1, "pts[49].z" },
+    { 300, offsetof(RoutePtsBlock, pts[50].x), 1, 2, 2, 2, -1, "pts[50].x" },
+    { 302, offsetof(RoutePtsBlock, pts[50].y), 1, 2, 2, 2, -1, "pts[50].y" },
+    { 304, offsetof(RoutePtsBlock, pts[50].z), 1, 2, 2, 2, -1, "pts[50].z" },
+    { 306, offsetof(RoutePtsBlock, pts[51].x), 1, 2, 2, 2, -1, "pts[51].x" },
+    { 308, offsetof(RoutePtsBlock, pts[51].y), 1, 2, 2, 2, -1, "pts[51].y" },
+    { 310, offsetof(RoutePtsBlock, pts[51].z), 1, 2, 2, 2, -1, "pts[51].z" },
+    { 312, offsetof(RoutePtsBlock, pts[52].x), 1, 2, 2, 2, -1, "pts[52].x" },
+    { 314, offsetof(RoutePtsBlock, pts[52].y), 1, 2, 2, 2, -1, "pts[52].y" },
+    { 316, offsetof(RoutePtsBlock, pts[52].z), 1, 2, 2, 2, -1, "pts[52].z" },
+    { 318, offsetof(RoutePtsBlock, pts[53].x), 1, 2, 2, 2, -1, "pts[53].x" },
+    { 320, offsetof(RoutePtsBlock, pts[53].y), 1, 2, 2, 2, -1, "pts[53].y" },
+    { 322, offsetof(RoutePtsBlock, pts[53].z), 1, 2, 2, 2, -1, "pts[53].z" },
+    { 324, offsetof(RoutePtsBlock, pts[54].x), 1, 2, 2, 2, -1, "pts[54].x" },
+    { 326, offsetof(RoutePtsBlock, pts[54].y), 1, 2, 2, 2, -1, "pts[54].y" },
+    { 328, offsetof(RoutePtsBlock, pts[54].z), 1, 2, 2, 2, -1, "pts[54].z" },
+    { 330, offsetof(RoutePtsBlock, pts[55].x), 1, 2, 2, 2, -1, "pts[55].x" },
+    { 332, offsetof(RoutePtsBlock, pts[55].y), 1, 2, 2, 2, -1, "pts[55].y" },
+    { 334, offsetof(RoutePtsBlock, pts[55].z), 1, 2, 2, 2, -1, "pts[55].z" },
+    { 336, offsetof(RoutePtsBlock, pts[56].x), 1, 2, 2, 2, -1, "pts[56].x" },
+    { 338, offsetof(RoutePtsBlock, pts[56].y), 1, 2, 2, 2, -1, "pts[56].y" },
+    { 340, offsetof(RoutePtsBlock, pts[56].z), 1, 2, 2, 2, -1, "pts[56].z" },
+    { 342, offsetof(RoutePtsBlock, pts[57].x), 1, 2, 2, 2, -1, "pts[57].x" },
+    { 344, offsetof(RoutePtsBlock, pts[57].y), 1, 2, 2, 2, -1, "pts[57].y" },
+    { 346, offsetof(RoutePtsBlock, pts[57].z), 1, 2, 2, 2, -1, "pts[57].z" },
+    { 348, offsetof(RoutePtsBlock, pts[58].x), 1, 2, 2, 2, -1, "pts[58].x" },
+    { 350, offsetof(RoutePtsBlock, pts[58].y), 1, 2, 2, 2, -1, "pts[58].y" },
+    { 352, offsetof(RoutePtsBlock, pts[58].z), 1, 2, 2, 2, -1, "pts[58].z" },
+    { 354, offsetof(RoutePtsBlock, pts[59].x), 1, 2, 2, 2, -1, "pts[59].x" },
+    { 356, offsetof(RoutePtsBlock, pts[59].y), 1, 2, 2, 2, -1, "pts[59].y" },
+    { 358, offsetof(RoutePtsBlock, pts[59].z), 1, 2, 2, 2, -1, "pts[59].z" },
+    { 360, offsetof(RoutePtsBlock, pts[60].x), 1, 2, 2, 2, -1, "pts[60].x" },
+    { 362, offsetof(RoutePtsBlock, pts[60].y), 1, 2, 2, 2, -1, "pts[60].y" },
+    { 364, offsetof(RoutePtsBlock, pts[60].z), 1, 2, 2, 2, -1, "pts[60].z" },
+    { 366, offsetof(RoutePtsBlock, pts[61].x), 1, 2, 2, 2, -1, "pts[61].x" },
+    { 368, offsetof(RoutePtsBlock, pts[61].y), 1, 2, 2, 2, -1, "pts[61].y" },
+    { 370, offsetof(RoutePtsBlock, pts[61].z), 1, 2, 2, 2, -1, "pts[61].z" },
+    { 372, offsetof(RoutePtsBlock, pts[62].x), 1, 2, 2, 2, -1, "pts[62].x" },
+    { 374, offsetof(RoutePtsBlock, pts[62].y), 1, 2, 2, 2, -1, "pts[62].y" },
+    { 376, offsetof(RoutePtsBlock, pts[62].z), 1, 2, 2, 2, -1, "pts[62].z" },
+    { 378, offsetof(RoutePtsBlock, pts[63].x), 1, 2, 2, 2, -1, "pts[63].x" },
+    { 380, offsetof(RoutePtsBlock, pts[63].y), 1, 2, 2, 2, -1, "pts[63].y" },
+    { 382, offsetof(RoutePtsBlock, pts[63].z), 1, 2, 2, 2, -1, "pts[63].z" },
+    { 384, offsetof(RoutePtsBlock, pts[64].x), 1, 2, 2, 2, -1, "pts[64].x" },
+    { 386, offsetof(RoutePtsBlock, pts[64].y), 1, 2, 2, 2, -1, "pts[64].y" },
+    { 388, offsetof(RoutePtsBlock, pts[64].z), 1, 2, 2, 2, -1, "pts[64].z" },
+    { 390, offsetof(RoutePtsBlock, pts[65].x), 1, 2, 2, 2, -1, "pts[65].x" },
+    { 392, offsetof(RoutePtsBlock, pts[65].y), 1, 2, 2, 2, -1, "pts[65].y" },
+    { 394, offsetof(RoutePtsBlock, pts[65].z), 1, 2, 2, 2, -1, "pts[65].z" },
+    { 396, offsetof(RoutePtsBlock, pts[66].x), 1, 2, 2, 2, -1, "pts[66].x" },
+    { 398, offsetof(RoutePtsBlock, pts[66].y), 1, 2, 2, 2, -1, "pts[66].y" },
+    { 400, offsetof(RoutePtsBlock, pts[66].z), 1, 2, 2, 2, -1, "pts[66].z" },
+    { 402, offsetof(RoutePtsBlock, pts[67].x), 1, 2, 2, 2, -1, "pts[67].x" },
+    { 404, offsetof(RoutePtsBlock, pts[67].y), 1, 2, 2, 2, -1, "pts[67].y" },
+    { 406, offsetof(RoutePtsBlock, pts[67].z), 1, 2, 2, 2, -1, "pts[67].z" },
+    { 408, offsetof(RoutePtsBlock, pts[68].x), 1, 2, 2, 2, -1, "pts[68].x" },
+    { 410, offsetof(RoutePtsBlock, pts[68].y), 1, 2, 2, 2, -1, "pts[68].y" },
+    { 412, offsetof(RoutePtsBlock, pts[68].z), 1, 2, 2, 2, -1, "pts[68].z" },
+    { 414, offsetof(RoutePtsBlock, pts[69].x), 1, 2, 2, 2, -1, "pts[69].x" },
+    { 416, offsetof(RoutePtsBlock, pts[69].y), 1, 2, 2, 2, -1, "pts[69].y" },
+    { 418, offsetof(RoutePtsBlock, pts[69].z), 1, 2, 2, 2, -1, "pts[69].z" },
+    { 420, offsetof(RoutePtsBlock, pts[70].x), 1, 2, 2, 2, -1, "pts[70].x" },
+    { 422, offsetof(RoutePtsBlock, pts[70].y), 1, 2, 2, 2, -1, "pts[70].y" },
+    { 424, offsetof(RoutePtsBlock, pts[70].z), 1, 2, 2, 2, -1, "pts[70].z" },
+    { 426, offsetof(RoutePtsBlock, pts[71].x), 1, 2, 2, 2, -1, "pts[71].x" },
+    { 428, offsetof(RoutePtsBlock, pts[71].y), 1, 2, 2, 2, -1, "pts[71].y" },
+    { 430, offsetof(RoutePtsBlock, pts[71].z), 1, 2, 2, 2, -1, "pts[71].z" },
+    { 432, offsetof(RoutePtsBlock, pts[72].x), 1, 2, 2, 2, -1, "pts[72].x" },
+    { 434, offsetof(RoutePtsBlock, pts[72].y), 1, 2, 2, 2, -1, "pts[72].y" },
+    { 436, offsetof(RoutePtsBlock, pts[72].z), 1, 2, 2, 2, -1, "pts[72].z" },
+    { 438, offsetof(RoutePtsBlock, pts[73].x), 1, 2, 2, 2, -1, "pts[73].x" },
+    { 440, offsetof(RoutePtsBlock, pts[73].y), 1, 2, 2, 2, -1, "pts[73].y" },
+    { 442, offsetof(RoutePtsBlock, pts[73].z), 1, 2, 2, 2, -1, "pts[73].z" },
+    { 444, offsetof(RoutePtsBlock, pts[74].x), 1, 2, 2, 2, -1, "pts[74].x" },
+    { 446, offsetof(RoutePtsBlock, pts[74].y), 1, 2, 2, 2, -1, "pts[74].y" },
+    { 448, offsetof(RoutePtsBlock, pts[74].z), 1, 2, 2, 2, -1, "pts[74].z" },
+    { 450, offsetof(RoutePtsBlock, pts[75].x), 1, 2, 2, 2, -1, "pts[75].x" },
+    { 452, offsetof(RoutePtsBlock, pts[75].y), 1, 2, 2, 2, -1, "pts[75].y" },
+    { 454, offsetof(RoutePtsBlock, pts[75].z), 1, 2, 2, 2, -1, "pts[75].z" },
+    { 456, offsetof(RoutePtsBlock, pts[76].x), 1, 2, 2, 2, -1, "pts[76].x" },
+    { 458, offsetof(RoutePtsBlock, pts[76].y), 1, 2, 2, 2, -1, "pts[76].y" },
+    { 460, offsetof(RoutePtsBlock, pts[76].z), 1, 2, 2, 2, -1, "pts[76].z" },
+    { 462, offsetof(RoutePtsBlock, pts[77].x), 1, 2, 2, 2, -1, "pts[77].x" },
+    { 464, offsetof(RoutePtsBlock, pts[77].y), 1, 2, 2, 2, -1, "pts[77].y" },
+    { 466, offsetof(RoutePtsBlock, pts[77].z), 1, 2, 2, 2, -1, "pts[77].z" },
+    { 468, offsetof(RoutePtsBlock, pts[78].x), 1, 2, 2, 2, -1, "pts[78].x" },
+    { 470, offsetof(RoutePtsBlock, pts[78].y), 1, 2, 2, 2, -1, "pts[78].y" },
+    { 472, offsetof(RoutePtsBlock, pts[78].z), 1, 2, 2, 2, -1, "pts[78].z" },
+    { 474, offsetof(RoutePtsBlock, pts[79].x), 1, 2, 2, 2, -1, "pts[79].x" },
+    { 476, offsetof(RoutePtsBlock, pts[79].y), 1, 2, 2, 2, -1, "pts[79].y" },
+    { 478, offsetof(RoutePtsBlock, pts[79].z), 1, 2, 2, 2, -1, "pts[79].z" },
+    { 480, offsetof(RoutePtsBlock, pts[80].x), 1, 2, 2, 2, -1, "pts[80].x" },
+    { 482, offsetof(RoutePtsBlock, pts[80].y), 1, 2, 2, 2, -1, "pts[80].y" },
+    { 484, offsetof(RoutePtsBlock, pts[80].z), 1, 2, 2, 2, -1, "pts[80].z" },
+    { 486, offsetof(RoutePtsBlock, pts[81].x), 1, 2, 2, 2, -1, "pts[81].x" },
+    { 488, offsetof(RoutePtsBlock, pts[81].y), 1, 2, 2, 2, -1, "pts[81].y" },
+    { 490, offsetof(RoutePtsBlock, pts[81].z), 1, 2, 2, 2, -1, "pts[81].z" },
+    { 492, offsetof(RoutePtsBlock, pts[82].x), 1, 2, 2, 2, -1, "pts[82].x" },
+    { 494, offsetof(RoutePtsBlock, pts[82].y), 1, 2, 2, 2, -1, "pts[82].y" },
+    { 496, offsetof(RoutePtsBlock, pts[82].z), 1, 2, 2, 2, -1, "pts[82].z" },
+    { 498, offsetof(RoutePtsBlock, pts[83].x), 1, 2, 2, 2, -1, "pts[83].x" },
+    { 500, offsetof(RoutePtsBlock, pts[83].y), 1, 2, 2, 2, -1, "pts[83].y" },
+    { 502, offsetof(RoutePtsBlock, pts[83].z), 1, 2, 2, 2, -1, "pts[83].z" },
+    { 504, offsetof(RoutePtsBlock, pts[84].x), 1, 2, 2, 2, -1, "pts[84].x" },
+    { 506, offsetof(RoutePtsBlock, pts[84].y), 1, 2, 2, 2, -1, "pts[84].y" },
+    { 508, offsetof(RoutePtsBlock, pts[84].z), 1, 2, 2, 2, -1, "pts[84].z" },
+    { 510, offsetof(RoutePtsBlock, pts[85].x), 1, 2, 2, 2, -1, "pts[85].x" },
+    { 512, offsetof(RoutePtsBlock, pts[85].y), 1, 2, 2, 2, -1, "pts[85].y" },
+    { 514, offsetof(RoutePtsBlock, pts[85].z), 1, 2, 2, 2, -1, "pts[85].z" },
+    { 516, offsetof(RoutePtsBlock, pts[86].x), 1, 2, 2, 2, -1, "pts[86].x" },
+    { 518, offsetof(RoutePtsBlock, pts[86].y), 1, 2, 2, 2, -1, "pts[86].y" },
+    { 520, offsetof(RoutePtsBlock, pts[86].z), 1, 2, 2, 2, -1, "pts[86].z" },
+    { 522, offsetof(RoutePtsBlock, pts[87].x), 1, 2, 2, 2, -1, "pts[87].x" },
+    { 524, offsetof(RoutePtsBlock, pts[87].y), 1, 2, 2, 2, -1, "pts[87].y" },
+    { 526, offsetof(RoutePtsBlock, pts[87].z), 1, 2, 2, 2, -1, "pts[87].z" },
+    { 528, offsetof(RoutePtsBlock, pts[88].x), 1, 2, 2, 2, -1, "pts[88].x" },
+    { 530, offsetof(RoutePtsBlock, pts[88].y), 1, 2, 2, 2, -1, "pts[88].y" },
+    { 532, offsetof(RoutePtsBlock, pts[88].z), 1, 2, 2, 2, -1, "pts[88].z" },
+    { 534, offsetof(RoutePtsBlock, pts[89].x), 1, 2, 2, 2, -1, "pts[89].x" },
+    { 536, offsetof(RoutePtsBlock, pts[89].y), 1, 2, 2, 2, -1, "pts[89].y" },
+    { 538, offsetof(RoutePtsBlock, pts[89].z), 1, 2, 2, 2, -1, "pts[89].z" },
+    { 540, offsetof(RoutePtsBlock, pts[90].x), 1, 2, 2, 2, -1, "pts[90].x" },
+    { 542, offsetof(RoutePtsBlock, pts[90].y), 1, 2, 2, 2, -1, "pts[90].y" },
+    { 544, offsetof(RoutePtsBlock, pts[90].z), 1, 2, 2, 2, -1, "pts[90].z" },
+    { 546, offsetof(RoutePtsBlock, pts[91].x), 1, 2, 2, 2, -1, "pts[91].x" },
+    { 548, offsetof(RoutePtsBlock, pts[91].y), 1, 2, 2, 2, -1, "pts[91].y" },
+    { 550, offsetof(RoutePtsBlock, pts[91].z), 1, 2, 2, 2, -1, "pts[91].z" },
+    { 552, offsetof(RoutePtsBlock, pts[92].x), 1, 2, 2, 2, -1, "pts[92].x" },
+    { 554, offsetof(RoutePtsBlock, pts[92].y), 1, 2, 2, 2, -1, "pts[92].y" },
+    { 556, offsetof(RoutePtsBlock, pts[92].z), 1, 2, 2, 2, -1, "pts[92].z" },
+    { 558, offsetof(RoutePtsBlock, pts[93].x), 1, 2, 2, 2, -1, "pts[93].x" },
+    { 560, offsetof(RoutePtsBlock, pts[93].y), 1, 2, 2, 2, -1, "pts[93].y" },
+    { 562, offsetof(RoutePtsBlock, pts[93].z), 1, 2, 2, 2, -1, "pts[93].z" },
+    { 564, offsetof(RoutePtsBlock, pts[94].x), 1, 2, 2, 2, -1, "pts[94].x" },
+    { 566, offsetof(RoutePtsBlock, pts[94].y), 1, 2, 2, 2, -1, "pts[94].y" },
+    { 568, offsetof(RoutePtsBlock, pts[94].z), 1, 2, 2, 2, -1, "pts[94].z" },
+    { 570, offsetof(RoutePtsBlock, pts[95].x), 1, 2, 2, 2, -1, "pts[95].x" },
+    { 572, offsetof(RoutePtsBlock, pts[95].y), 1, 2, 2, 2, -1, "pts[95].y" },
+    { 574, offsetof(RoutePtsBlock, pts[95].z), 1, 2, 2, 2, -1, "pts[95].z" },
+    { 576, offsetof(RoutePtsBlock, pts[96].x), 1, 2, 2, 2, -1, "pts[96].x" },
+    { 578, offsetof(RoutePtsBlock, pts[96].y), 1, 2, 2, 2, -1, "pts[96].y" },
+    { 580, offsetof(RoutePtsBlock, pts[96].z), 1, 2, 2, 2, -1, "pts[96].z" },
+    { 582, offsetof(RoutePtsBlock, pts[97].x), 1, 2, 2, 2, -1, "pts[97].x" },
+    { 584, offsetof(RoutePtsBlock, pts[97].y), 1, 2, 2, 2, -1, "pts[97].y" },
+    { 586, offsetof(RoutePtsBlock, pts[97].z), 1, 2, 2, 2, -1, "pts[97].z" },
+    { 588, offsetof(RoutePtsBlock, pts[98].x), 1, 2, 2, 2, -1, "pts[98].x" },
+    { 590, offsetof(RoutePtsBlock, pts[98].y), 1, 2, 2, 2, -1, "pts[98].y" },
+    { 592, offsetof(RoutePtsBlock, pts[98].z), 1, 2, 2, 2, -1, "pts[98].z" },
+    { 594, offsetof(RoutePtsBlock, pts[99].x), 1, 2, 2, 2, -1, "pts[99].x" },
+    { 596, offsetof(RoutePtsBlock, pts[99].y), 1, 2, 2, 2, -1, "pts[99].y" },
+    { 598, offsetof(RoutePtsBlock, pts[99].z), 1, 2, 2, 2, -1, "pts[99].z" },
+    { 600, offsetof(RoutePtsBlock, pts[100].x), 1, 2, 2, 2, -1, "pts[100].x" },
+    { 602, offsetof(RoutePtsBlock, pts[100].y), 1, 2, 2, 2, -1, "pts[100].y" },
+    { 604, offsetof(RoutePtsBlock, pts[100].z), 1, 2, 2, 2, -1, "pts[100].z" },
+    { 606, offsetof(RoutePtsBlock, pts[101].x), 1, 2, 2, 2, -1, "pts[101].x" },
+    { 608, offsetof(RoutePtsBlock, pts[101].y), 1, 2, 2, 2, -1, "pts[101].y" },
+    { 610, offsetof(RoutePtsBlock, pts[101].z), 1, 2, 2, 2, -1, "pts[101].z" },
+    { 612, offsetof(RoutePtsBlock, pts[102].x), 1, 2, 2, 2, -1, "pts[102].x" },
+    { 614, offsetof(RoutePtsBlock, pts[102].y), 1, 2, 2, 2, -1, "pts[102].y" },
+    { 616, offsetof(RoutePtsBlock, pts[102].z), 1, 2, 2, 2, -1, "pts[102].z" },
+    { 618, offsetof(RoutePtsBlock, pts[103].x), 1, 2, 2, 2, -1, "pts[103].x" },
+    { 620, offsetof(RoutePtsBlock, pts[103].y), 1, 2, 2, 2, -1, "pts[103].y" },
+    { 622, offsetof(RoutePtsBlock, pts[103].z), 1, 2, 2, 2, -1, "pts[103].z" },
+    { 624, offsetof(RoutePtsBlock, pts[104].x), 1, 2, 2, 2, -1, "pts[104].x" },
+    { 626, offsetof(RoutePtsBlock, pts[104].y), 1, 2, 2, 2, -1, "pts[104].y" },
+    { 628, offsetof(RoutePtsBlock, pts[104].z), 1, 2, 2, 2, -1, "pts[104].z" },
+    { 630, offsetof(RoutePtsBlock, pts[105].x), 1, 2, 2, 2, -1, "pts[105].x" },
+    { 632, offsetof(RoutePtsBlock, pts[105].y), 1, 2, 2, 2, -1, "pts[105].y" },
+    { 634, offsetof(RoutePtsBlock, pts[105].z), 1, 2, 2, 2, -1, "pts[105].z" },
+    { 636, offsetof(RoutePtsBlock, pts[106].x), 1, 2, 2, 2, -1, "pts[106].x" },
+    { 638, offsetof(RoutePtsBlock, pts[106].y), 1, 2, 2, 2, -1, "pts[106].y" },
+    { 640, offsetof(RoutePtsBlock, pts[106].z), 1, 2, 2, 2, -1, "pts[106].z" },
+    { 642, offsetof(RoutePtsBlock, pts[107].x), 1, 2, 2, 2, -1, "pts[107].x" },
+    { 644, offsetof(RoutePtsBlock, pts[107].y), 1, 2, 2, 2, -1, "pts[107].y" },
+    { 646, offsetof(RoutePtsBlock, pts[107].z), 1, 2, 2, 2, -1, "pts[107].z" },
+    { 648, offsetof(RoutePtsBlock, pts[108].x), 1, 2, 2, 2, -1, "pts[108].x" },
+    { 650, offsetof(RoutePtsBlock, pts[108].y), 1, 2, 2, 2, -1, "pts[108].y" },
+    { 652, offsetof(RoutePtsBlock, pts[108].z), 1, 2, 2, 2, -1, "pts[108].z" },
+    { 654, offsetof(RoutePtsBlock, pts[109].x), 1, 2, 2, 2, -1, "pts[109].x" },
+    { 656, offsetof(RoutePtsBlock, pts[109].y), 1, 2, 2, 2, -1, "pts[109].y" },
+    { 658, offsetof(RoutePtsBlock, pts[109].z), 1, 2, 2, 2, -1, "pts[109].z" },
+    { 660, offsetof(RoutePtsBlock, pts[110].x), 1, 2, 2, 2, -1, "pts[110].x" },
+    { 662, offsetof(RoutePtsBlock, pts[110].y), 1, 2, 2, 2, -1, "pts[110].y" },
+    { 664, offsetof(RoutePtsBlock, pts[110].z), 1, 2, 2, 2, -1, "pts[110].z" },
+    { 666, offsetof(RoutePtsBlock, pts[111].x), 1, 2, 2, 2, -1, "pts[111].x" },
+    { 668, offsetof(RoutePtsBlock, pts[111].y), 1, 2, 2, 2, -1, "pts[111].y" },
+    { 670, offsetof(RoutePtsBlock, pts[111].z), 1, 2, 2, 2, -1, "pts[111].z" },
+    { 672, offsetof(RoutePtsBlock, pts[112].x), 1, 2, 2, 2, -1, "pts[112].x" },
+    { 674, offsetof(RoutePtsBlock, pts[112].y), 1, 2, 2, 2, -1, "pts[112].y" },
+    { 676, offsetof(RoutePtsBlock, pts[112].z), 1, 2, 2, 2, -1, "pts[112].z" },
+    { 678, offsetof(RoutePtsBlock, pts[113].x), 1, 2, 2, 2, -1, "pts[113].x" },
+    { 680, offsetof(RoutePtsBlock, pts[113].y), 1, 2, 2, 2, -1, "pts[113].y" },
+    { 682, offsetof(RoutePtsBlock, pts[113].z), 1, 2, 2, 2, -1, "pts[113].z" },
+    { 684, offsetof(RoutePtsBlock, pts[114].x), 1, 2, 2, 2, -1, "pts[114].x" },
+    { 686, offsetof(RoutePtsBlock, pts[114].y), 1, 2, 2, 2, -1, "pts[114].y" },
+    { 688, offsetof(RoutePtsBlock, pts[114].z), 1, 2, 2, 2, -1, "pts[114].z" },
+    { 690, offsetof(RoutePtsBlock, pts[115].x), 1, 2, 2, 2, -1, "pts[115].x" },
+    { 692, offsetof(RoutePtsBlock, pts[115].y), 1, 2, 2, 2, -1, "pts[115].y" },
+    { 694, offsetof(RoutePtsBlock, pts[115].z), 1, 2, 2, 2, -1, "pts[115].z" },
+    { 696, offsetof(RoutePtsBlock, pts[116].x), 1, 2, 2, 2, -1, "pts[116].x" },
+    { 698, offsetof(RoutePtsBlock, pts[116].y), 1, 2, 2, 2, -1, "pts[116].y" },
+    { 700, offsetof(RoutePtsBlock, pts[116].z), 1, 2, 2, 2, -1, "pts[116].z" },
+    { 702, offsetof(RoutePtsBlock, pts[117].x), 1, 2, 2, 2, -1, "pts[117].x" },
+    { 704, offsetof(RoutePtsBlock, pts[117].y), 1, 2, 2, 2, -1, "pts[117].y" },
+    { 706, offsetof(RoutePtsBlock, pts[117].z), 1, 2, 2, 2, -1, "pts[117].z" },
+    { 708, offsetof(RoutePtsBlock, pts[118].x), 1, 2, 2, 2, -1, "pts[118].x" },
+    { 710, offsetof(RoutePtsBlock, pts[118].y), 1, 2, 2, 2, -1, "pts[118].y" },
+    { 712, offsetof(RoutePtsBlock, pts[118].z), 1, 2, 2, 2, -1, "pts[118].z" },
+    { 714, offsetof(RoutePtsBlock, pts[119].x), 1, 2, 2, 2, -1, "pts[119].x" },
+    { 716, offsetof(RoutePtsBlock, pts[119].y), 1, 2, 2, 2, -1, "pts[119].y" },
+    { 718, offsetof(RoutePtsBlock, pts[119].z), 1, 2, 2, 2, -1, "pts[119].z" },
+    { 720, offsetof(RoutePtsBlock, pts[120].x), 1, 2, 2, 2, -1, "pts[120].x" },
+    { 722, offsetof(RoutePtsBlock, pts[120].y), 1, 2, 2, 2, -1, "pts[120].y" },
+    { 724, offsetof(RoutePtsBlock, pts[120].z), 1, 2, 2, 2, -1, "pts[120].z" },
+    { 726, offsetof(RoutePtsBlock, pts[121].x), 1, 2, 2, 2, -1, "pts[121].x" },
+    { 728, offsetof(RoutePtsBlock, pts[121].y), 1, 2, 2, 2, -1, "pts[121].y" },
+    { 730, offsetof(RoutePtsBlock, pts[121].z), 1, 2, 2, 2, -1, "pts[121].z" },
+    { 732, offsetof(RoutePtsBlock, pts[122].x), 1, 2, 2, 2, -1, "pts[122].x" },
+    { 734, offsetof(RoutePtsBlock, pts[122].y), 1, 2, 2, 2, -1, "pts[122].y" },
+    { 736, offsetof(RoutePtsBlock, pts[122].z), 1, 2, 2, 2, -1, "pts[122].z" },
+    { 738, offsetof(RoutePtsBlock, pts[123].x), 1, 2, 2, 2, -1, "pts[123].x" },
+    { 740, offsetof(RoutePtsBlock, pts[123].y), 1, 2, 2, 2, -1, "pts[123].y" },
+    { 742, offsetof(RoutePtsBlock, pts[123].z), 1, 2, 2, 2, -1, "pts[123].z" },
+    { 744, offsetof(RoutePtsBlock, pts[124].x), 1, 2, 2, 2, -1, "pts[124].x" },
+    { 746, offsetof(RoutePtsBlock, pts[124].y), 1, 2, 2, 2, -1, "pts[124].y" },
+    { 748, offsetof(RoutePtsBlock, pts[124].z), 1, 2, 2, 2, -1, "pts[124].z" },
+    { 750, offsetof(RoutePtsBlock, pts[125].x), 1, 2, 2, 2, -1, "pts[125].x" },
+    { 752, offsetof(RoutePtsBlock, pts[125].y), 1, 2, 2, 2, -1, "pts[125].y" },
+    { 754, offsetof(RoutePtsBlock, pts[125].z), 1, 2, 2, 2, -1, "pts[125].z" },
+    { 756, offsetof(RoutePtsBlock, pts[126].x), 1, 2, 2, 2, -1, "pts[126].x" },
+    { 758, offsetof(RoutePtsBlock, pts[126].y), 1, 2, 2, 2, -1, "pts[126].y" },
+    { 760, offsetof(RoutePtsBlock, pts[126].z), 1, 2, 2, 2, -1, "pts[126].z" },
+    { 762, offsetof(RoutePtsBlock, pts[127].x), 1, 2, 2, 2, -1, "pts[127].x" },
+    { 764, offsetof(RoutePtsBlock, pts[127].y), 1, 2, 2, 2, -1, "pts[127].y" },
+    { 766, offsetof(RoutePtsBlock, pts[127].z), 1, 2, 2, 2, -1, "pts[127].z" },
+    { 768, offsetof(RoutePtsBlock, pts[128].x), 1, 2, 2, 2, -1, "pts[128].x" },
+    { 770, offsetof(RoutePtsBlock, pts[128].y), 1, 2, 2, 2, -1, "pts[128].y" },
+    { 772, offsetof(RoutePtsBlock, pts[128].z), 1, 2, 2, 2, -1, "pts[128].z" },
+    { 774, offsetof(RoutePtsBlock, pts[129].x), 1, 2, 2, 2, -1, "pts[129].x" },
+    { 776, offsetof(RoutePtsBlock, pts[129].y), 1, 2, 2, 2, -1, "pts[129].y" },
+    { 778, offsetof(RoutePtsBlock, pts[129].z), 1, 2, 2, 2, -1, "pts[129].z" },
+    { 780, offsetof(RoutePtsBlock, pts[130].x), 1, 2, 2, 2, -1, "pts[130].x" },
+    { 782, offsetof(RoutePtsBlock, pts[130].y), 1, 2, 2, 2, -1, "pts[130].y" },
+    { 784, offsetof(RoutePtsBlock, pts[130].z), 1, 2, 2, 2, -1, "pts[130].z" },
+    { 786, offsetof(RoutePtsBlock, pts[131].x), 1, 2, 2, 2, -1, "pts[131].x" },
+    { 788, offsetof(RoutePtsBlock, pts[131].y), 1, 2, 2, 2, -1, "pts[131].y" },
+    { 790, offsetof(RoutePtsBlock, pts[131].z), 1, 2, 2, 2, -1, "pts[131].z" },
+    { 792, offsetof(RoutePtsBlock, pts[132].x), 1, 2, 2, 2, -1, "pts[132].x" },
+    { 794, offsetof(RoutePtsBlock, pts[132].y), 1, 2, 2, 2, -1, "pts[132].y" },
+    { 796, offsetof(RoutePtsBlock, pts[132].z), 1, 2, 2, 2, -1, "pts[132].z" },
+    { 798, offsetof(RoutePtsBlock, pts[133].x), 1, 2, 2, 2, -1, "pts[133].x" },
+    { 800, offsetof(RoutePtsBlock, pts[133].y), 1, 2, 2, 2, -1, "pts[133].y" },
+    { 802, offsetof(RoutePtsBlock, pts[133].z), 1, 2, 2, 2, -1, "pts[133].z" },
+    { 804, offsetof(RoutePtsBlock, pts[134].x), 1, 2, 2, 2, -1, "pts[134].x" },
+    { 806, offsetof(RoutePtsBlock, pts[134].y), 1, 2, 2, 2, -1, "pts[134].y" },
+    { 808, offsetof(RoutePtsBlock, pts[134].z), 1, 2, 2, 2, -1, "pts[134].z" },
+    { 810, offsetof(RoutePtsBlock, pts[135].x), 1, 2, 2, 2, -1, "pts[135].x" },
+    { 812, offsetof(RoutePtsBlock, pts[135].y), 1, 2, 2, 2, -1, "pts[135].y" },
+    { 814, offsetof(RoutePtsBlock, pts[135].z), 1, 2, 2, 2, -1, "pts[135].z" },
+    { 816, offsetof(RoutePtsBlock, pts[136].x), 1, 2, 2, 2, -1, "pts[136].x" },
+    { 818, offsetof(RoutePtsBlock, pts[136].y), 1, 2, 2, 2, -1, "pts[136].y" },
+    { 820, offsetof(RoutePtsBlock, pts[136].z), 1, 2, 2, 2, -1, "pts[136].z" },
+    { 822, offsetof(RoutePtsBlock, pts[137].x), 1, 2, 2, 2, -1, "pts[137].x" },
+    { 824, offsetof(RoutePtsBlock, pts[137].y), 1, 2, 2, 2, -1, "pts[137].y" },
+    { 826, offsetof(RoutePtsBlock, pts[137].z), 1, 2, 2, 2, -1, "pts[137].z" },
+    { 828, offsetof(RoutePtsBlock, pts[138].x), 1, 2, 2, 2, -1, "pts[138].x" },
+    { 830, offsetof(RoutePtsBlock, pts[138].y), 1, 2, 2, 2, -1, "pts[138].y" },
+    { 832, offsetof(RoutePtsBlock, pts[138].z), 1, 2, 2, 2, -1, "pts[138].z" },
+    { 834, offsetof(RoutePtsBlock, pts[139].x), 1, 2, 2, 2, -1, "pts[139].x" },
+    { 836, offsetof(RoutePtsBlock, pts[139].y), 1, 2, 2, 2, -1, "pts[139].y" },
+    { 838, offsetof(RoutePtsBlock, pts[139].z), 1, 2, 2, 2, -1, "pts[139].z" },
+    { 840, offsetof(RoutePtsBlock, pts[140].x), 1, 2, 2, 2, -1, "pts[140].x" },
+    { 842, offsetof(RoutePtsBlock, pts[140].y), 1, 2, 2, 2, -1, "pts[140].y" },
+    { 844, offsetof(RoutePtsBlock, pts[140].z), 1, 2, 2, 2, -1, "pts[140].z" },
+    { 846, offsetof(RoutePtsBlock, pts[141].x), 1, 2, 2, 2, -1, "pts[141].x" },
+    { 848, offsetof(RoutePtsBlock, pts[141].y), 1, 2, 2, 2, -1, "pts[141].y" },
+    { 850, offsetof(RoutePtsBlock, pts[141].z), 1, 2, 2, 2, -1, "pts[141].z" },
+    { 852, offsetof(RoutePtsBlock, pts[142].x), 1, 2, 2, 2, -1, "pts[142].x" },
+    { 854, offsetof(RoutePtsBlock, pts[142].y), 1, 2, 2, 2, -1, "pts[142].y" },
+    { 856, offsetof(RoutePtsBlock, pts[142].z), 1, 2, 2, 2, -1, "pts[142].z" },
+    { 858, offsetof(RoutePtsBlock, pts[143].x), 1, 2, 2, 2, -1, "pts[143].x" },
+    { 860, offsetof(RoutePtsBlock, pts[143].y), 1, 2, 2, 2, -1, "pts[143].y" },
+    { 862, offsetof(RoutePtsBlock, pts[143].z), 1, 2, 2, 2, -1, "pts[143].z" },
+    { 864, offsetof(RoutePtsBlock, pts[144].x), 1, 2, 2, 2, -1, "pts[144].x" },
+    { 866, offsetof(RoutePtsBlock, pts[144].y), 1, 2, 2, 2, -1, "pts[144].y" },
+    { 868, offsetof(RoutePtsBlock, pts[144].z), 1, 2, 2, 2, -1, "pts[144].z" },
+    { 870, offsetof(RoutePtsBlock, pts[145].x), 1, 2, 2, 2, -1, "pts[145].x" },
+    { 872, offsetof(RoutePtsBlock, pts[145].y), 1, 2, 2, 2, -1, "pts[145].y" },
+    { 874, offsetof(RoutePtsBlock, pts[145].z), 1, 2, 2, 2, -1, "pts[145].z" },
+    { 876, offsetof(RoutePtsBlock, pts[146].x), 1, 2, 2, 2, -1, "pts[146].x" },
+    { 878, offsetof(RoutePtsBlock, pts[146].y), 1, 2, 2, 2, -1, "pts[146].y" },
+    { 880, offsetof(RoutePtsBlock, pts[146].z), 1, 2, 2, 2, -1, "pts[146].z" },
+    { 882, offsetof(RoutePtsBlock, pts[147].x), 1, 2, 2, 2, -1, "pts[147].x" },
+    { 884, offsetof(RoutePtsBlock, pts[147].y), 1, 2, 2, 2, -1, "pts[147].y" },
+    { 886, offsetof(RoutePtsBlock, pts[147].z), 1, 2, 2, 2, -1, "pts[147].z" },
+    { 888, offsetof(RoutePtsBlock, pts[148].x), 1, 2, 2, 2, -1, "pts[148].x" },
+    { 890, offsetof(RoutePtsBlock, pts[148].y), 1, 2, 2, 2, -1, "pts[148].y" },
+    { 892, offsetof(RoutePtsBlock, pts[148].z), 1, 2, 2, 2, -1, "pts[148].z" },
+    { 894, offsetof(RoutePtsBlock, pts[149].x), 1, 2, 2, 2, -1, "pts[149].x" },
+    { 896, offsetof(RoutePtsBlock, pts[149].y), 1, 2, 2, 2, -1, "pts[149].y" },
+    { 898, offsetof(RoutePtsBlock, pts[149].z), 1, 2, 2, 2, -1, "pts[149].z" },
+    { 900, offsetof(RoutePtsBlock, pts[150].x), 1, 2, 2, 2, -1, "pts[150].x" },
+    { 902, offsetof(RoutePtsBlock, pts[150].y), 1, 2, 2, 2, -1, "pts[150].y" },
+    { 904, offsetof(RoutePtsBlock, pts[150].z), 1, 2, 2, 2, -1, "pts[150].z" },
+    { 906, offsetof(RoutePtsBlock, pts[151].x), 1, 2, 2, 2, -1, "pts[151].x" },
+    { 908, offsetof(RoutePtsBlock, pts[151].y), 1, 2, 2, 2, -1, "pts[151].y" },
+    { 910, offsetof(RoutePtsBlock, pts[151].z), 1, 2, 2, 2, -1, "pts[151].z" },
+    { 912, offsetof(RoutePtsBlock, pts[152].x), 1, 2, 2, 2, -1, "pts[152].x" },
+    { 914, offsetof(RoutePtsBlock, pts[152].y), 1, 2, 2, 2, -1, "pts[152].y" },
+    { 916, offsetof(RoutePtsBlock, pts[152].z), 1, 2, 2, 2, -1, "pts[152].z" },
+    { 918, offsetof(RoutePtsBlock, pts[153].x), 1, 2, 2, 2, -1, "pts[153].x" },
+    { 920, offsetof(RoutePtsBlock, pts[153].y), 1, 2, 2, 2, -1, "pts[153].y" },
+    { 922, offsetof(RoutePtsBlock, pts[153].z), 1, 2, 2, 2, -1, "pts[153].z" },
+    { 924, offsetof(RoutePtsBlock, pts[154].x), 1, 2, 2, 2, -1, "pts[154].x" },
+    { 926, offsetof(RoutePtsBlock, pts[154].y), 1, 2, 2, 2, -1, "pts[154].y" },
+    { 928, offsetof(RoutePtsBlock, pts[154].z), 1, 2, 2, 2, -1, "pts[154].z" },
+    { 930, offsetof(RoutePtsBlock, pts[155].x), 1, 2, 2, 2, -1, "pts[155].x" },
+    { 932, offsetof(RoutePtsBlock, pts[155].y), 1, 2, 2, 2, -1, "pts[155].y" },
+    { 934, offsetof(RoutePtsBlock, pts[155].z), 1, 2, 2, 2, -1, "pts[155].z" },
+    { 936, offsetof(RoutePtsBlock, pts[156].x), 1, 2, 2, 2, -1, "pts[156].x" },
+    { 938, offsetof(RoutePtsBlock, pts[156].y), 1, 2, 2, 2, -1, "pts[156].y" },
+    { 940, offsetof(RoutePtsBlock, pts[156].z), 1, 2, 2, 2, -1, "pts[156].z" },
+    { 942, offsetof(RoutePtsBlock, pts[157].x), 1, 2, 2, 2, -1, "pts[157].x" },
+    { 944, offsetof(RoutePtsBlock, pts[157].y), 1, 2, 2, 2, -1, "pts[157].y" },
+    { 946, offsetof(RoutePtsBlock, pts[157].z), 1, 2, 2, 2, -1, "pts[157].z" },
+    { 948, offsetof(RoutePtsBlock, pts[158].x), 1, 2, 2, 2, -1, "pts[158].x" },
+    { 950, offsetof(RoutePtsBlock, pts[158].y), 1, 2, 2, 2, -1, "pts[158].y" },
+    { 952, offsetof(RoutePtsBlock, pts[158].z), 1, 2, 2, 2, -1, "pts[158].z" },
+    { 954, offsetof(RoutePtsBlock, pts[159].x), 1, 2, 2, 2, -1, "pts[159].x" },
+    { 956, offsetof(RoutePtsBlock, pts[159].y), 1, 2, 2, 2, -1, "pts[159].y" },
+    { 958, offsetof(RoutePtsBlock, pts[159].z), 1, 2, 2, 2, -1, "pts[159].z" },
+    { 960, offsetof(RoutePtsBlock, pts[160].x), 1, 2, 2, 2, -1, "pts[160].x" },
+    { 962, offsetof(RoutePtsBlock, pts[160].y), 1, 2, 2, 2, -1, "pts[160].y" },
+    { 964, offsetof(RoutePtsBlock, pts[160].z), 1, 2, 2, 2, -1, "pts[160].z" },
+    { 966, offsetof(RoutePtsBlock, pts[161].x), 1, 2, 2, 2, -1, "pts[161].x" },
+    { 968, offsetof(RoutePtsBlock, pts[161].y), 1, 2, 2, 2, -1, "pts[161].y" },
+    { 970, offsetof(RoutePtsBlock, pts[161].z), 1, 2, 2, 2, -1, "pts[161].z" },
+    { 972, offsetof(RoutePtsBlock, pts[162].x), 1, 2, 2, 2, -1, "pts[162].x" },
+    { 974, offsetof(RoutePtsBlock, pts[162].y), 1, 2, 2, 2, -1, "pts[162].y" },
+    { 976, offsetof(RoutePtsBlock, pts[162].z), 1, 2, 2, 2, -1, "pts[162].z" },
+    { 978, offsetof(RoutePtsBlock, pts[163].x), 1, 2, 2, 2, -1, "pts[163].x" },
+    { 980, offsetof(RoutePtsBlock, pts[163].y), 1, 2, 2, 2, -1, "pts[163].y" },
+    { 982, offsetof(RoutePtsBlock, pts[163].z), 1, 2, 2, 2, -1, "pts[163].z" },
+    { 984, offsetof(RoutePtsBlock, pts[164].x), 1, 2, 2, 2, -1, "pts[164].x" },
+    { 986, offsetof(RoutePtsBlock, pts[164].y), 1, 2, 2, 2, -1, "pts[164].y" },
+    { 988, offsetof(RoutePtsBlock, pts[164].z), 1, 2, 2, 2, -1, "pts[164].z" },
+    { 990, offsetof(RoutePtsBlock, pts[165].x), 1, 2, 2, 2, -1, "pts[165].x" },
+    { 992, offsetof(RoutePtsBlock, pts[165].y), 1, 2, 2, 2, -1, "pts[165].y" },
+    { 994, offsetof(RoutePtsBlock, pts[165].z), 1, 2, 2, 2, -1, "pts[165].z" },
+    { 996, offsetof(RoutePtsBlock, pts[166].x), 1, 2, 2, 2, -1, "pts[166].x" },
+    { 998, offsetof(RoutePtsBlock, pts[166].y), 1, 2, 2, 2, -1, "pts[166].y" },
+    { 1000, offsetof(RoutePtsBlock, pts[166].z), 1, 2, 2, 2, -1, "pts[166].z" },
+    { 1002, offsetof(RoutePtsBlock, pts[167].x), 1, 2, 2, 2, -1, "pts[167].x" },
+    { 1004, offsetof(RoutePtsBlock, pts[167].y), 1, 2, 2, 2, -1, "pts[167].y" },
+    { 1006, offsetof(RoutePtsBlock, pts[167].z), 1, 2, 2, 2, -1, "pts[167].z" },
+    { 1008, offsetof(RoutePtsBlock, pts[168].x), 1, 2, 2, 2, -1, "pts[168].x" },
+    { 1010, offsetof(RoutePtsBlock, pts[168].y), 1, 2, 2, 2, -1, "pts[168].y" },
+    { 1012, offsetof(RoutePtsBlock, pts[168].z), 1, 2, 2, 2, -1, "pts[168].z" },
+    { 1014, offsetof(RoutePtsBlock, pts[169].x), 1, 2, 2, 2, -1, "pts[169].x" },
+    { 1016, offsetof(RoutePtsBlock, pts[169].y), 1, 2, 2, 2, -1, "pts[169].y" },
+    { 1018, offsetof(RoutePtsBlock, pts[169].z), 1, 2, 2, 2, -1, "pts[169].z" },
+    { 1020, offsetof(RoutePtsBlock, pts[170].x), 1, 2, 2, 2, -1, "pts[170].x" },
+    { 1022, offsetof(RoutePtsBlock, pts[170].y), 1, 2, 2, 2, -1, "pts[170].y" },
+    { 1024, offsetof(RoutePtsBlock, pts[170].z), 1, 2, 2, 2, -1, "pts[170].z" },
+    { 1026, offsetof(RoutePtsBlock, pts[171].x), 1, 2, 2, 2, -1, "pts[171].x" },
+    { 1028, offsetof(RoutePtsBlock, pts[171].y), 1, 2, 2, 2, -1, "pts[171].y" },
+    { 1030, offsetof(RoutePtsBlock, pts[171].z), 1, 2, 2, 2, -1, "pts[171].z" },
+    { 1032, offsetof(RoutePtsBlock, pts[172].x), 1, 2, 2, 2, -1, "pts[172].x" },
+    { 1034, offsetof(RoutePtsBlock, pts[172].y), 1, 2, 2, 2, -1, "pts[172].y" },
+    { 1036, offsetof(RoutePtsBlock, pts[172].z), 1, 2, 2, 2, -1, "pts[172].z" },
+    { 1038, offsetof(RoutePtsBlock, pts[173].x), 1, 2, 2, 2, -1, "pts[173].x" },
+    { 1040, offsetof(RoutePtsBlock, pts[173].y), 1, 2, 2, 2, -1, "pts[173].y" },
+    { 1042, offsetof(RoutePtsBlock, pts[173].z), 1, 2, 2, 2, -1, "pts[173].z" },
+    { 1044, offsetof(RoutePtsBlock, pts[174].x), 1, 2, 2, 2, -1, "pts[174].x" },
+    { 1046, offsetof(RoutePtsBlock, pts[174].y), 1, 2, 2, 2, -1, "pts[174].y" },
+    { 1048, offsetof(RoutePtsBlock, pts[174].z), 1, 2, 2, 2, -1, "pts[174].z" },
+    { 1050, offsetof(RoutePtsBlock, pts[175].x), 1, 2, 2, 2, -1, "pts[175].x" },
+    { 1052, offsetof(RoutePtsBlock, pts[175].y), 1, 2, 2, 2, -1, "pts[175].y" },
+    { 1054, offsetof(RoutePtsBlock, pts[175].z), 1, 2, 2, 2, -1, "pts[175].z" },
+    { 1056, offsetof(RoutePtsBlock, pts[176].x), 1, 2, 2, 2, -1, "pts[176].x" },
+    { 1058, offsetof(RoutePtsBlock, pts[176].y), 1, 2, 2, 2, -1, "pts[176].y" },
+    { 1060, offsetof(RoutePtsBlock, pts[176].z), 1, 2, 2, 2, -1, "pts[176].z" },
+    { 1062, offsetof(RoutePtsBlock, pts[177].x), 1, 2, 2, 2, -1, "pts[177].x" },
+    { 1064, offsetof(RoutePtsBlock, pts[177].y), 1, 2, 2, 2, -1, "pts[177].y" },
+    { 1066, offsetof(RoutePtsBlock, pts[177].z), 1, 2, 2, 2, -1, "pts[177].z" },
+    { 1068, offsetof(RoutePtsBlock, pts[178].x), 1, 2, 2, 2, -1, "pts[178].x" },
+    { 1070, offsetof(RoutePtsBlock, pts[178].y), 1, 2, 2, 2, -1, "pts[178].y" },
+    { 1072, offsetof(RoutePtsBlock, pts[178].z), 1, 2, 2, 2, -1, "pts[178].z" },
+    { 1074, offsetof(RoutePtsBlock, pts[179].x), 1, 2, 2, 2, -1, "pts[179].x" },
+    { 1076, offsetof(RoutePtsBlock, pts[179].y), 1, 2, 2, 2, -1, "pts[179].y" },
+    { 1078, offsetof(RoutePtsBlock, pts[179].z), 1, 2, 2, 2, -1, "pts[179].z" },
+    { 1080, offsetof(RoutePtsBlock, pts[180].x), 1, 2, 2, 2, -1, "pts[180].x" },
+    { 1082, offsetof(RoutePtsBlock, pts[180].y), 1, 2, 2, 2, -1, "pts[180].y" },
+    { 1084, offsetof(RoutePtsBlock, pts[180].z), 1, 2, 2, 2, -1, "pts[180].z" },
+    { 1086, offsetof(RoutePtsBlock, pts[181].x), 1, 2, 2, 2, -1, "pts[181].x" },
+    { 1088, offsetof(RoutePtsBlock, pts[181].y), 1, 2, 2, 2, -1, "pts[181].y" },
+    { 1090, offsetof(RoutePtsBlock, pts[181].z), 1, 2, 2, 2, -1, "pts[181].z" },
+    { 1092, offsetof(RoutePtsBlock, pts[182].x), 1, 2, 2, 2, -1, "pts[182].x" },
+    { 1094, offsetof(RoutePtsBlock, pts[182].y), 1, 2, 2, 2, -1, "pts[182].y" },
+    { 1096, offsetof(RoutePtsBlock, pts[182].z), 1, 2, 2, 2, -1, "pts[182].z" },
+    { 1098, offsetof(RoutePtsBlock, pts[183].x), 1, 2, 2, 2, -1, "pts[183].x" },
+    { 1100, offsetof(RoutePtsBlock, pts[183].y), 1, 2, 2, 2, -1, "pts[183].y" },
+    { 1102, offsetof(RoutePtsBlock, pts[183].z), 1, 2, 2, 2, -1, "pts[183].z" },
+    { 1104, offsetof(RoutePtsBlock, pts[184].x), 1, 2, 2, 2, -1, "pts[184].x" },
+    { 1106, offsetof(RoutePtsBlock, pts[184].y), 1, 2, 2, 2, -1, "pts[184].y" },
+    { 1108, offsetof(RoutePtsBlock, pts[184].z), 1, 2, 2, 2, -1, "pts[184].z" },
+    { 1110, offsetof(RoutePtsBlock, pts[185].x), 1, 2, 2, 2, -1, "pts[185].x" },
+    { 1112, offsetof(RoutePtsBlock, pts[185].y), 1, 2, 2, 2, -1, "pts[185].y" },
+    { 1114, offsetof(RoutePtsBlock, pts[185].z), 1, 2, 2, 2, -1, "pts[185].z" },
+    { 1116, offsetof(RoutePtsBlock, pts[186].x), 1, 2, 2, 2, -1, "pts[186].x" },
+    { 1118, offsetof(RoutePtsBlock, pts[186].y), 1, 2, 2, 2, -1, "pts[186].y" },
+    { 1120, offsetof(RoutePtsBlock, pts[186].z), 1, 2, 2, 2, -1, "pts[186].z" },
+    { 1122, offsetof(RoutePtsBlock, pts[187].x), 1, 2, 2, 2, -1, "pts[187].x" },
+    { 1124, offsetof(RoutePtsBlock, pts[187].y), 1, 2, 2, 2, -1, "pts[187].y" },
+    { 1126, offsetof(RoutePtsBlock, pts[187].z), 1, 2, 2, 2, -1, "pts[187].z" },
+    { 1128, offsetof(RoutePtsBlock, pts[188].x), 1, 2, 2, 2, -1, "pts[188].x" },
+    { 1130, offsetof(RoutePtsBlock, pts[188].y), 1, 2, 2, 2, -1, "pts[188].y" },
+    { 1132, offsetof(RoutePtsBlock, pts[188].z), 1, 2, 2, 2, -1, "pts[188].z" },
+    { 1134, offsetof(RoutePtsBlock, pts[189].x), 1, 2, 2, 2, -1, "pts[189].x" },
+    { 1136, offsetof(RoutePtsBlock, pts[189].y), 1, 2, 2, 2, -1, "pts[189].y" },
+    { 1138, offsetof(RoutePtsBlock, pts[189].z), 1, 2, 2, 2, -1, "pts[189].z" },
+    { 1140, offsetof(RoutePtsBlock, pts[190].x), 1, 2, 2, 2, -1, "pts[190].x" },
+    { 1142, offsetof(RoutePtsBlock, pts[190].y), 1, 2, 2, 2, -1, "pts[190].y" },
+    { 1144, offsetof(RoutePtsBlock, pts[190].z), 1, 2, 2, 2, -1, "pts[190].z" },
+    { 1146, offsetof(RoutePtsBlock, pts[191].x), 1, 2, 2, 2, -1, "pts[191].x" },
+    { 1148, offsetof(RoutePtsBlock, pts[191].y), 1, 2, 2, 2, -1, "pts[191].y" },
+    { 1150, offsetof(RoutePtsBlock, pts[191].z), 1, 2, 2, 2, -1, "pts[191].z" },
+    { 1152, offsetof(RoutePtsBlock, pts[192].x), 1, 2, 2, 2, -1, "pts[192].x" },
+    { 1154, offsetof(RoutePtsBlock, pts[192].y), 1, 2, 2, 2, -1, "pts[192].y" },
+    { 1156, offsetof(RoutePtsBlock, pts[192].z), 1, 2, 2, 2, -1, "pts[192].z" },
+    { 1158, offsetof(RoutePtsBlock, pts[193].x), 1, 2, 2, 2, -1, "pts[193].x" },
+    { 1160, offsetof(RoutePtsBlock, pts[193].y), 1, 2, 2, 2, -1, "pts[193].y" },
+    { 1162, offsetof(RoutePtsBlock, pts[193].z), 1, 2, 2, 2, -1, "pts[193].z" },
+    { 1164, offsetof(RoutePtsBlock, pts[194].x), 1, 2, 2, 2, -1, "pts[194].x" },
+    { 1166, offsetof(RoutePtsBlock, pts[194].y), 1, 2, 2, 2, -1, "pts[194].y" },
+    { 1168, offsetof(RoutePtsBlock, pts[194].z), 1, 2, 2, 2, -1, "pts[194].z" },
+    { 1170, offsetof(RoutePtsBlock, pts[195].x), 1, 2, 2, 2, -1, "pts[195].x" },
+    { 1172, offsetof(RoutePtsBlock, pts[195].y), 1, 2, 2, 2, -1, "pts[195].y" },
+    { 1174, offsetof(RoutePtsBlock, pts[195].z), 1, 2, 2, 2, -1, "pts[195].z" },
+    { 1176, offsetof(RoutePtsBlock, pts[196].x), 1, 2, 2, 2, -1, "pts[196].x" },
+    { 1178, offsetof(RoutePtsBlock, pts[196].y), 1, 2, 2, 2, -1, "pts[196].y" },
+    { 1180, offsetof(RoutePtsBlock, pts[196].z), 1, 2, 2, 2, -1, "pts[196].z" },
+    { 1182, offsetof(RoutePtsBlock, pts[197].x), 1, 2, 2, 2, -1, "pts[197].x" },
+    { 1184, offsetof(RoutePtsBlock, pts[197].y), 1, 2, 2, 2, -1, "pts[197].y" },
+    { 1186, offsetof(RoutePtsBlock, pts[197].z), 1, 2, 2, 2, -1, "pts[197].z" },
+    { 1188, offsetof(RoutePtsBlock, pts[198].x), 1, 2, 2, 2, -1, "pts[198].x" },
+    { 1190, offsetof(RoutePtsBlock, pts[198].y), 1, 2, 2, 2, -1, "pts[198].y" },
+    { 1192, offsetof(RoutePtsBlock, pts[198].z), 1, 2, 2, 2, -1, "pts[198].z" },
+    { 1194, offsetof(RoutePtsBlock, pts[199].x), 1, 2, 2, 2, -1, "pts[199].x" },
+    { 1196, offsetof(RoutePtsBlock, pts[199].y), 1, 2, 2, 2, -1, "pts[199].y" },
+    { 1198, offsetof(RoutePtsBlock, pts[199].z), 1, 2, 2, 2, -1, "pts[199].z" },
+    { 1200, offsetof(RoutePtsBlock, pts[200].x), 1, 2, 2, 2, -1, "pts[200].x" },
+    { 1202, offsetof(RoutePtsBlock, pts[200].y), 1, 2, 2, 2, -1, "pts[200].y" },
+    { 1204, offsetof(RoutePtsBlock, pts[200].z), 1, 2, 2, 2, -1, "pts[200].z" },
+    { 1206, offsetof(RoutePtsBlock, pts[201].x), 1, 2, 2, 2, -1, "pts[201].x" },
+    { 1208, offsetof(RoutePtsBlock, pts[201].y), 1, 2, 2, 2, -1, "pts[201].y" },
+    { 1210, offsetof(RoutePtsBlock, pts[201].z), 1, 2, 2, 2, -1, "pts[201].z" },
+    { 1212, offsetof(RoutePtsBlock, pts[202].x), 1, 2, 2, 2, -1, "pts[202].x" },
+    { 1214, offsetof(RoutePtsBlock, pts[202].y), 1, 2, 2, 2, -1, "pts[202].y" },
+    { 1216, offsetof(RoutePtsBlock, pts[202].z), 1, 2, 2, 2, -1, "pts[202].z" },
+    { 1218, offsetof(RoutePtsBlock, pts[203].x), 1, 2, 2, 2, -1, "pts[203].x" },
+    { 1220, offsetof(RoutePtsBlock, pts[203].y), 1, 2, 2, 2, -1, "pts[203].y" },
+    { 1222, offsetof(RoutePtsBlock, pts[203].z), 1, 2, 2, 2, -1, "pts[203].z" },
+    { 1224, offsetof(RoutePtsBlock, pts[204].x), 1, 2, 2, 2, -1, "pts[204].x" },
+    { 1226, offsetof(RoutePtsBlock, pts[204].y), 1, 2, 2, 2, -1, "pts[204].y" },
+    { 1228, offsetof(RoutePtsBlock, pts[204].z), 1, 2, 2, 2, -1, "pts[204].z" },
+    { 1230, offsetof(RoutePtsBlock, pts[205].x), 1, 2, 2, 2, -1, "pts[205].x" },
+    { 1232, offsetof(RoutePtsBlock, pts[205].y), 1, 2, 2, 2, -1, "pts[205].y" },
+    { 1234, offsetof(RoutePtsBlock, pts[205].z), 1, 2, 2, 2, -1, "pts[205].z" },
+    { 1236, offsetof(RoutePtsBlock, pts[206].x), 1, 2, 2, 2, -1, "pts[206].x" },
+    { 1238, offsetof(RoutePtsBlock, pts[206].y), 1, 2, 2, 2, -1, "pts[206].y" },
+    { 1240, offsetof(RoutePtsBlock, pts[206].z), 1, 2, 2, 2, -1, "pts[206].z" },
+    { 1242, offsetof(RoutePtsBlock, pts[207].x), 1, 2, 2, 2, -1, "pts[207].x" },
+    { 1244, offsetof(RoutePtsBlock, pts[207].y), 1, 2, 2, 2, -1, "pts[207].y" },
+    { 1246, offsetof(RoutePtsBlock, pts[207].z), 1, 2, 2, 2, -1, "pts[207].z" },
+    { 1248, offsetof(RoutePtsBlock, pts[208].x), 1, 2, 2, 2, -1, "pts[208].x" },
+    { 1250, offsetof(RoutePtsBlock, pts[208].y), 1, 2, 2, 2, -1, "pts[208].y" },
+    { 1252, offsetof(RoutePtsBlock, pts[208].z), 1, 2, 2, 2, -1, "pts[208].z" },
+    { 1254, offsetof(RoutePtsBlock, pts[209].x), 1, 2, 2, 2, -1, "pts[209].x" },
+    { 1256, offsetof(RoutePtsBlock, pts[209].y), 1, 2, 2, 2, -1, "pts[209].y" },
+    { 1258, offsetof(RoutePtsBlock, pts[209].z), 1, 2, 2, 2, -1, "pts[209].z" },
+    { 1260, offsetof(RoutePtsBlock, pts[210].x), 1, 2, 2, 2, -1, "pts[210].x" },
+    { 1262, offsetof(RoutePtsBlock, pts[210].y), 1, 2, 2, 2, -1, "pts[210].y" },
+    { 1264, offsetof(RoutePtsBlock, pts[210].z), 1, 2, 2, 2, -1, "pts[210].z" },
+    { 1266, offsetof(RoutePtsBlock, pts[211].x), 1, 2, 2, 2, -1, "pts[211].x" },
+    { 1268, offsetof(RoutePtsBlock, pts[211].y), 1, 2, 2, 2, -1, "pts[211].y" },
+    { 1270, offsetof(RoutePtsBlock, pts[211].z), 1, 2, 2, 2, -1, "pts[211].z" },
+    { 1272, offsetof(RoutePtsBlock, pts[212].x), 1, 2, 2, 2, -1, "pts[212].x" },
+    { 1274, offsetof(RoutePtsBlock, pts[212].y), 1, 2, 2, 2, -1, "pts[212].y" },
+    { 1276, offsetof(RoutePtsBlock, pts[212].z), 1, 2, 2, 2, -1, "pts[212].z" },
+    { 1278, offsetof(RoutePtsBlock, pts[213].x), 1, 2, 2, 2, -1, "pts[213].x" },
+    { 1280, offsetof(RoutePtsBlock, pts[213].y), 1, 2, 2, 2, -1, "pts[213].y" },
+    { 1282, offsetof(RoutePtsBlock, pts[213].z), 1, 2, 2, 2, -1, "pts[213].z" },
+    { 1284, offsetof(RoutePtsBlock, pts[214].x), 1, 2, 2, 2, -1, "pts[214].x" },
+    { 1286, offsetof(RoutePtsBlock, pts[214].y), 1, 2, 2, 2, -1, "pts[214].y" },
+    { 1288, offsetof(RoutePtsBlock, pts[214].z), 1, 2, 2, 2, -1, "pts[214].z" },
+    { 1290, offsetof(RoutePtsBlock, pts[215].x), 1, 2, 2, 2, -1, "pts[215].x" },
+    { 1292, offsetof(RoutePtsBlock, pts[215].y), 1, 2, 2, 2, -1, "pts[215].y" },
+    { 1294, offsetof(RoutePtsBlock, pts[215].z), 1, 2, 2, 2, -1, "pts[215].z" },
+    { 1296, offsetof(RoutePtsBlock, pts[216].x), 1, 2, 2, 2, -1, "pts[216].x" },
+    { 1298, offsetof(RoutePtsBlock, pts[216].y), 1, 2, 2, 2, -1, "pts[216].y" },
+    { 1300, offsetof(RoutePtsBlock, pts[216].z), 1, 2, 2, 2, -1, "pts[216].z" },
+    { 1302, offsetof(RoutePtsBlock, pts[217].x), 1, 2, 2, 2, -1, "pts[217].x" },
+    { 1304, offsetof(RoutePtsBlock, pts[217].y), 1, 2, 2, 2, -1, "pts[217].y" },
+    { 1306, offsetof(RoutePtsBlock, pts[217].z), 1, 2, 2, 2, -1, "pts[217].z" },
+    { 1308, offsetof(RoutePtsBlock, pts[218].x), 1, 2, 2, 2, -1, "pts[218].x" },
+    { 1310, offsetof(RoutePtsBlock, pts[218].y), 1, 2, 2, 2, -1, "pts[218].y" },
+    { 1312, offsetof(RoutePtsBlock, pts[218].z), 1, 2, 2, 2, -1, "pts[218].z" },
+    { 1314, offsetof(RoutePtsBlock, pts[219].x), 1, 2, 2, 2, -1, "pts[219].x" },
+    { 1316, offsetof(RoutePtsBlock, pts[219].y), 1, 2, 2, 2, -1, "pts[219].y" },
+    { 1318, offsetof(RoutePtsBlock, pts[219].z), 1, 2, 2, 2, -1, "pts[219].z" },
+    { 1320, offsetof(RoutePtsBlock, pts[220].x), 1, 2, 2, 2, -1, "pts[220].x" },
+    { 1322, offsetof(RoutePtsBlock, pts[220].y), 1, 2, 2, 2, -1, "pts[220].y" },
+    { 1324, offsetof(RoutePtsBlock, pts[220].z), 1, 2, 2, 2, -1, "pts[220].z" },
+    { 1326, offsetof(RoutePtsBlock, pts[221].x), 1, 2, 2, 2, -1, "pts[221].x" },
+    { 1328, offsetof(RoutePtsBlock, pts[221].y), 1, 2, 2, 2, -1, "pts[221].y" },
+    { 1330, offsetof(RoutePtsBlock, pts[221].z), 1, 2, 2, 2, -1, "pts[221].z" },
+    { 1332, offsetof(RoutePtsBlock, pts[222].x), 1, 2, 2, 2, -1, "pts[222].x" },
+    { 1334, offsetof(RoutePtsBlock, pts[222].y), 1, 2, 2, 2, -1, "pts[222].y" },
+    { 1336, offsetof(RoutePtsBlock, pts[222].z), 1, 2, 2, 2, -1, "pts[222].z" },
+    { 1338, offsetof(RoutePtsBlock, pts[223].x), 1, 2, 2, 2, -1, "pts[223].x" },
+    { 1340, offsetof(RoutePtsBlock, pts[223].y), 1, 2, 2, 2, -1, "pts[223].y" },
+    { 1342, offsetof(RoutePtsBlock, pts[223].z), 1, 2, 2, 2, -1, "pts[223].z" },
+    { 1344, offsetof(RoutePtsBlock, pts[224].x), 1, 2, 2, 2, -1, "pts[224].x" },
+    { 1346, offsetof(RoutePtsBlock, pts[224].y), 1, 2, 2, 2, -1, "pts[224].y" },
+    { 1348, offsetof(RoutePtsBlock, pts[224].z), 1, 2, 2, 2, -1, "pts[224].z" },
+    { 1350, offsetof(RoutePtsBlock, pts[225].x), 1, 2, 2, 2, -1, "pts[225].x" },
+    { 1352, offsetof(RoutePtsBlock, pts[225].y), 1, 2, 2, 2, -1, "pts[225].y" },
+    { 1354, offsetof(RoutePtsBlock, pts[225].z), 1, 2, 2, 2, -1, "pts[225].z" },
+    { 1356, offsetof(RoutePtsBlock, pts[226].x), 1, 2, 2, 2, -1, "pts[226].x" },
+    { 1358, offsetof(RoutePtsBlock, pts[226].y), 1, 2, 2, 2, -1, "pts[226].y" },
+    { 1360, offsetof(RoutePtsBlock, pts[226].z), 1, 2, 2, 2, -1, "pts[226].z" },
+    { 1362, offsetof(RoutePtsBlock, pts[227].x), 1, 2, 2, 2, -1, "pts[227].x" },
+    { 1364, offsetof(RoutePtsBlock, pts[227].y), 1, 2, 2, 2, -1, "pts[227].y" },
+    { 1366, offsetof(RoutePtsBlock, pts[227].z), 1, 2, 2, 2, -1, "pts[227].z" },
+    { 1368, offsetof(RoutePtsBlock, pts[228].x), 1, 2, 2, 2, -1, "pts[228].x" },
+    { 1370, offsetof(RoutePtsBlock, pts[228].y), 1, 2, 2, 2, -1, "pts[228].y" },
+    { 1372, offsetof(RoutePtsBlock, pts[228].z), 1, 2, 2, 2, -1, "pts[228].z" },
+    { 1374, offsetof(RoutePtsBlock, pts[229].x), 1, 2, 2, 2, -1, "pts[229].x" },
+    { 1376, offsetof(RoutePtsBlock, pts[229].y), 1, 2, 2, 2, -1, "pts[229].y" },
+    { 1378, offsetof(RoutePtsBlock, pts[229].z), 1, 2, 2, 2, -1, "pts[229].z" },
+    { 1380, offsetof(RoutePtsBlock, pts[230].x), 1, 2, 2, 2, -1, "pts[230].x" },
+    { 1382, offsetof(RoutePtsBlock, pts[230].y), 1, 2, 2, 2, -1, "pts[230].y" },
+    { 1384, offsetof(RoutePtsBlock, pts[230].z), 1, 2, 2, 2, -1, "pts[230].z" },
+    { 1386, offsetof(RoutePtsBlock, pts[231].x), 1, 2, 2, 2, -1, "pts[231].x" },
+    { 1388, offsetof(RoutePtsBlock, pts[231].y), 1, 2, 2, 2, -1, "pts[231].y" },
+    { 1390, offsetof(RoutePtsBlock, pts[231].z), 1, 2, 2, 2, -1, "pts[231].z" },
+    { 1392, offsetof(RoutePtsBlock, pts[232].x), 1, 2, 2, 2, -1, "pts[232].x" },
+    { 1394, offsetof(RoutePtsBlock, pts[232].y), 1, 2, 2, 2, -1, "pts[232].y" },
+    { 1396, offsetof(RoutePtsBlock, pts[232].z), 1, 2, 2, 2, -1, "pts[232].z" },
+    { 1398, offsetof(RoutePtsBlock, pts[233].x), 1, 2, 2, 2, -1, "pts[233].x" },
+    { 1400, offsetof(RoutePtsBlock, pts[233].y), 1, 2, 2, 2, -1, "pts[233].y" },
+    { 1402, offsetof(RoutePtsBlock, pts[233].z), 1, 2, 2, 2, -1, "pts[233].z" },
+    { 1404, offsetof(RoutePtsBlock, pts[234].x), 1, 2, 2, 2, -1, "pts[234].x" },
+    { 1406, offsetof(RoutePtsBlock, pts[234].y), 1, 2, 2, 2, -1, "pts[234].y" },
+    { 1408, offsetof(RoutePtsBlock, pts[234].z), 1, 2, 2, 2, -1, "pts[234].z" },
+    { 1410, offsetof(RoutePtsBlock, pts[235].x), 1, 2, 2, 2, -1, "pts[235].x" },
+    { 1412, offsetof(RoutePtsBlock, pts[235].y), 1, 2, 2, 2, -1, "pts[235].y" },
+    { 1414, offsetof(RoutePtsBlock, pts[235].z), 1, 2, 2, 2, -1, "pts[235].z" },
+    { 1416, offsetof(RoutePtsBlock, pts[236].x), 1, 2, 2, 2, -1, "pts[236].x" },
+    { 1418, offsetof(RoutePtsBlock, pts[236].y), 1, 2, 2, 2, -1, "pts[236].y" },
+    { 1420, offsetof(RoutePtsBlock, pts[236].z), 1, 2, 2, 2, -1, "pts[236].z" },
+    { 1422, offsetof(RoutePtsBlock, pts[237].x), 1, 2, 2, 2, -1, "pts[237].x" },
+    { 1424, offsetof(RoutePtsBlock, pts[237].y), 1, 2, 2, 2, -1, "pts[237].y" },
+    { 1426, offsetof(RoutePtsBlock, pts[237].z), 1, 2, 2, 2, -1, "pts[237].z" },
+    { 1428, offsetof(RoutePtsBlock, pts[238].x), 1, 2, 2, 2, -1, "pts[238].x" },
+    { 1430, offsetof(RoutePtsBlock, pts[238].y), 1, 2, 2, 2, -1, "pts[238].y" },
+    { 1432, offsetof(RoutePtsBlock, pts[238].z), 1, 2, 2, 2, -1, "pts[238].z" },
+    { 1434, offsetof(RoutePtsBlock, pts[239].x), 1, 2, 2, 2, -1, "pts[239].x" },
+    { 1436, offsetof(RoutePtsBlock, pts[239].y), 1, 2, 2, 2, -1, "pts[239].y" },
+    { 1438, offsetof(RoutePtsBlock, pts[239].z), 1, 2, 2, 2, -1, "pts[239].z" },
+    { 1440, offsetof(RoutePtsBlock, pts[240].x), 1, 2, 2, 2, -1, "pts[240].x" },
+    { 1442, offsetof(RoutePtsBlock, pts[240].y), 1, 2, 2, 2, -1, "pts[240].y" },
+    { 1444, offsetof(RoutePtsBlock, pts[240].z), 1, 2, 2, 2, -1, "pts[240].z" },
+    { 1446, offsetof(RoutePtsBlock, pts[241].x), 1, 2, 2, 2, -1, "pts[241].x" },
+    { 1448, offsetof(RoutePtsBlock, pts[241].y), 1, 2, 2, 2, -1, "pts[241].y" },
+    { 1450, offsetof(RoutePtsBlock, pts[241].z), 1, 2, 2, 2, -1, "pts[241].z" },
+    { 1452, offsetof(RoutePtsBlock, pts[242].x), 1, 2, 2, 2, -1, "pts[242].x" },
+    { 1454, offsetof(RoutePtsBlock, pts[242].y), 1, 2, 2, 2, -1, "pts[242].y" },
+    { 1456, offsetof(RoutePtsBlock, pts[242].z), 1, 2, 2, 2, -1, "pts[242].z" },
+    { 1458, offsetof(RoutePtsBlock, pts[243].x), 1, 2, 2, 2, -1, "pts[243].x" },
+    { 1460, offsetof(RoutePtsBlock, pts[243].y), 1, 2, 2, 2, -1, "pts[243].y" },
+    { 1462, offsetof(RoutePtsBlock, pts[243].z), 1, 2, 2, 2, -1, "pts[243].z" },
+    { 1464, offsetof(RoutePtsBlock, pts[244].x), 1, 2, 2, 2, -1, "pts[244].x" },
+    { 1466, offsetof(RoutePtsBlock, pts[244].y), 1, 2, 2, 2, -1, "pts[244].y" },
+    { 1468, offsetof(RoutePtsBlock, pts[244].z), 1, 2, 2, 2, -1, "pts[244].z" },
+    { 1470, offsetof(RoutePtsBlock, pts[245].x), 1, 2, 2, 2, -1, "pts[245].x" },
+    { 1472, offsetof(RoutePtsBlock, pts[245].y), 1, 2, 2, 2, -1, "pts[245].y" },
+    { 1474, offsetof(RoutePtsBlock, pts[245].z), 1, 2, 2, 2, -1, "pts[245].z" },
+    { 1476, offsetof(RoutePtsBlock, pts[246].x), 1, 2, 2, 2, -1, "pts[246].x" },
+    { 1478, offsetof(RoutePtsBlock, pts[246].y), 1, 2, 2, 2, -1, "pts[246].y" },
+    { 1480, offsetof(RoutePtsBlock, pts[246].z), 1, 2, 2, 2, -1, "pts[246].z" },
+    { 1482, offsetof(RoutePtsBlock, pts[247].x), 1, 2, 2, 2, -1, "pts[247].x" },
+    { 1484, offsetof(RoutePtsBlock, pts[247].y), 1, 2, 2, 2, -1, "pts[247].y" },
+    { 1486, offsetof(RoutePtsBlock, pts[247].z), 1, 2, 2, 2, -1, "pts[247].z" },
+    { 1488, offsetof(RoutePtsBlock, pts[248].x), 1, 2, 2, 2, -1, "pts[248].x" },
+    { 1490, offsetof(RoutePtsBlock, pts[248].y), 1, 2, 2, 2, -1, "pts[248].y" },
+    { 1492, offsetof(RoutePtsBlock, pts[248].z), 1, 2, 2, 2, -1, "pts[248].z" },
+    { 1494, offsetof(RoutePtsBlock, pts[249].x), 1, 2, 2, 2, -1, "pts[249].x" },
+    { 1496, offsetof(RoutePtsBlock, pts[249].y), 1, 2, 2, 2, -1, "pts[249].y" },
+    { 1498, offsetof(RoutePtsBlock, pts[249].z), 1, 2, 2, 2, -1, "pts[249].z" },
+    { 1500, offsetof(RoutePtsBlock, pts[250].x), 1, 2, 2, 2, -1, "pts[250].x" },
+    { 1502, offsetof(RoutePtsBlock, pts[250].y), 1, 2, 2, 2, -1, "pts[250].y" },
+    { 1504, offsetof(RoutePtsBlock, pts[250].z), 1, 2, 2, 2, -1, "pts[250].z" },
+    { 1506, offsetof(RoutePtsBlock, pts[251].x), 1, 2, 2, 2, -1, "pts[251].x" },
+    { 1508, offsetof(RoutePtsBlock, pts[251].y), 1, 2, 2, 2, -1, "pts[251].y" },
+    { 1510, offsetof(RoutePtsBlock, pts[251].z), 1, 2, 2, 2, -1, "pts[251].z" },
+    { 1512, offsetof(RoutePtsBlock, pts[252].x), 1, 2, 2, 2, -1, "pts[252].x" },
+    { 1514, offsetof(RoutePtsBlock, pts[252].y), 1, 2, 2, 2, -1, "pts[252].y" },
+    { 1516, offsetof(RoutePtsBlock, pts[252].z), 1, 2, 2, 2, -1, "pts[252].z" },
+    { 1518, offsetof(RoutePtsBlock, pts[253].x), 1, 2, 2, 2, -1, "pts[253].x" },
+    { 1520, offsetof(RoutePtsBlock, pts[253].y), 1, 2, 2, 2, -1, "pts[253].y" },
+    { 1522, offsetof(RoutePtsBlock, pts[253].z), 1, 2, 2, 2, -1, "pts[253].z" },
+    { 1524, offsetof(RoutePtsBlock, pts[254].x), 1, 2, 2, 2, -1, "pts[254].x" },
+    { 1526, offsetof(RoutePtsBlock, pts[254].y), 1, 2, 2, 2, -1, "pts[254].y" },
+    { 1528, offsetof(RoutePtsBlock, pts[254].z), 1, 2, 2, 2, -1, "pts[254].z" },
+    { 1530, offsetof(RoutePtsBlock, pts[255].x), 1, 2, 2, 2, -1, "pts[255].x" },
+    { 1532, offsetof(RoutePtsBlock, pts[255].y), 1, 2, 2, 2, -1, "pts[255].y" },
+    { 1534, offsetof(RoutePtsBlock, pts[255].z), 1, 2, 2, 2, -1, "pts[255].z" },
+    { 1536, offsetof(RoutePtsBlock, pts[256].x), 1, 2, 2, 2, -1, "pts[256].x" },
+    { 1538, offsetof(RoutePtsBlock, pts[256].y), 1, 2, 2, 2, -1, "pts[256].y" },
+    { 1540, offsetof(RoutePtsBlock, pts[256].z), 1, 2, 2, 2, -1, "pts[256].z" },
+    { 1542, offsetof(RoutePtsBlock, pts[257].x), 1, 2, 2, 2, -1, "pts[257].x" },
+    { 1544, offsetof(RoutePtsBlock, pts[257].y), 1, 2, 2, 2, -1, "pts[257].y" },
+    { 1546, offsetof(RoutePtsBlock, pts[257].z), 1, 2, 2, 2, -1, "pts[257].z" },
+    { 1548, offsetof(RoutePtsBlock, pts[258].x), 1, 2, 2, 2, -1, "pts[258].x" },
+    { 1550, offsetof(RoutePtsBlock, pts[258].y), 1, 2, 2, 2, -1, "pts[258].y" },
+    { 1552, offsetof(RoutePtsBlock, pts[258].z), 1, 2, 2, 2, -1, "pts[258].z" },
+    { 1554, offsetof(RoutePtsBlock, pts[259].x), 1, 2, 2, 2, -1, "pts[259].x" },
+    { 1556, offsetof(RoutePtsBlock, pts[259].y), 1, 2, 2, 2, -1, "pts[259].y" },
+    { 1558, offsetof(RoutePtsBlock, pts[259].z), 1, 2, 2, 2, -1, "pts[259].z" },
+    { 1560, offsetof(RoutePtsBlock, pts[260].x), 1, 2, 2, 2, -1, "pts[260].x" },
+    { 1562, offsetof(RoutePtsBlock, pts[260].y), 1, 2, 2, 2, -1, "pts[260].y" },
+    { 1564, offsetof(RoutePtsBlock, pts[260].z), 1, 2, 2, 2, -1, "pts[260].z" },
+    { 1566, offsetof(RoutePtsBlock, pts[261].x), 1, 2, 2, 2, -1, "pts[261].x" },
+    { 1568, offsetof(RoutePtsBlock, pts[261].y), 1, 2, 2, 2, -1, "pts[261].y" },
+    { 1570, offsetof(RoutePtsBlock, pts[261].z), 1, 2, 2, 2, -1, "pts[261].z" },
+    { 1572, offsetof(RoutePtsBlock, pts[262].x), 1, 2, 2, 2, -1, "pts[262].x" },
+    { 1574, offsetof(RoutePtsBlock, pts[262].y), 1, 2, 2, 2, -1, "pts[262].y" },
+    { 1576, offsetof(RoutePtsBlock, pts[262].z), 1, 2, 2, 2, -1, "pts[262].z" },
+    { 1578, offsetof(RoutePtsBlock, pts[263].x), 1, 2, 2, 2, -1, "pts[263].x" },
+    { 1580, offsetof(RoutePtsBlock, pts[263].y), 1, 2, 2, 2, -1, "pts[263].y" },
+    { 1582, offsetof(RoutePtsBlock, pts[263].z), 1, 2, 2, 2, -1, "pts[263].z" },
+    { 1584, offsetof(RoutePtsBlock, pts[264].x), 1, 2, 2, 2, -1, "pts[264].x" },
+    { 1586, offsetof(RoutePtsBlock, pts[264].y), 1, 2, 2, 2, -1, "pts[264].y" },
+    { 1588, offsetof(RoutePtsBlock, pts[264].z), 1, 2, 2, 2, -1, "pts[264].z" },
+    { 1590, offsetof(RoutePtsBlock, pts[265].x), 1, 2, 2, 2, -1, "pts[265].x" },
+    { 1592, offsetof(RoutePtsBlock, pts[265].y), 1, 2, 2, 2, -1, "pts[265].y" },
+    { 1594, offsetof(RoutePtsBlock, pts[265].z), 1, 2, 2, 2, -1, "pts[265].z" },
+    { 1596, offsetof(RoutePtsBlock, pts[266].x), 1, 2, 2, 2, -1, "pts[266].x" },
+    { 1598, offsetof(RoutePtsBlock, pts[266].y), 1, 2, 2, 2, -1, "pts[266].y" },
+    { 1600, offsetof(RoutePtsBlock, pts[266].z), 1, 2, 2, 2, -1, "pts[266].z" },
+    { 1602, offsetof(RoutePtsBlock, pts[267].x), 1, 2, 2, 2, -1, "pts[267].x" },
+    { 1604, offsetof(RoutePtsBlock, pts[267].y), 1, 2, 2, 2, -1, "pts[267].y" },
+    { 1606, offsetof(RoutePtsBlock, pts[267].z), 1, 2, 2, 2, -1, "pts[267].z" },
+    { 1608, offsetof(RoutePtsBlock, pts[268].x), 1, 2, 2, 2, -1, "pts[268].x" },
+    { 1610, offsetof(RoutePtsBlock, pts[268].y), 1, 2, 2, 2, -1, "pts[268].y" },
+    { 1612, offsetof(RoutePtsBlock, pts[268].z), 1, 2, 2, 2, -1, "pts[268].z" },
+    { 1614, offsetof(RoutePtsBlock, pts[269].x), 1, 2, 2, 2, -1, "pts[269].x" },
+    { 1616, offsetof(RoutePtsBlock, pts[269].y), 1, 2, 2, 2, -1, "pts[269].y" },
+    { 1618, offsetof(RoutePtsBlock, pts[269].z), 1, 2, 2, 2, -1, "pts[269].z" },
+    { 1620, offsetof(RoutePtsBlock, pts[270].x), 1, 2, 2, 2, -1, "pts[270].x" },
+    { 1622, offsetof(RoutePtsBlock, pts[270].y), 1, 2, 2, 2, -1, "pts[270].y" },
+    { 1624, offsetof(RoutePtsBlock, pts[270].z), 1, 2, 2, 2, -1, "pts[270].z" },
+    { 1626, offsetof(RoutePtsBlock, pts[271].x), 1, 2, 2, 2, -1, "pts[271].x" },
+    { 1628, offsetof(RoutePtsBlock, pts[271].y), 1, 2, 2, 2, -1, "pts[271].y" },
+    { 1630, offsetof(RoutePtsBlock, pts[271].z), 1, 2, 2, 2, -1, "pts[271].z" },
+    { 1632, offsetof(RoutePtsBlock, pts[272].x), 1, 2, 2, 2, -1, "pts[272].x" },
+    { 1634, offsetof(RoutePtsBlock, pts[272].y), 1, 2, 2, 2, -1, "pts[272].y" },
+    { 1636, offsetof(RoutePtsBlock, pts[272].z), 1, 2, 2, 2, -1, "pts[272].z" },
+    { 1638, offsetof(RoutePtsBlock, pts[273].x), 1, 2, 2, 2, -1, "pts[273].x" },
+    { 1640, offsetof(RoutePtsBlock, pts[273].y), 1, 2, 2, 2, -1, "pts[273].y" },
+    { 1642, offsetof(RoutePtsBlock, pts[273].z), 1, 2, 2, 2, -1, "pts[273].z" },
+    { 1644, offsetof(RoutePtsBlock, pts[274].x), 1, 2, 2, 2, -1, "pts[274].x" },
+    { 1646, offsetof(RoutePtsBlock, pts[274].y), 1, 2, 2, 2, -1, "pts[274].y" },
+    { 1648, offsetof(RoutePtsBlock, pts[274].z), 1, 2, 2, 2, -1, "pts[274].z" },
+    { 1650, offsetof(RoutePtsBlock, pts[275].x), 1, 2, 2, 2, -1, "pts[275].x" },
+    { 1652, offsetof(RoutePtsBlock, pts[275].y), 1, 2, 2, 2, -1, "pts[275].y" },
+    { 1654, offsetof(RoutePtsBlock, pts[275].z), 1, 2, 2, 2, -1, "pts[275].z" },
+    { 1656, offsetof(RoutePtsBlock, pts[276].x), 1, 2, 2, 2, -1, "pts[276].x" },
+    { 1658, offsetof(RoutePtsBlock, pts[276].y), 1, 2, 2, 2, -1, "pts[276].y" },
+    { 1660, offsetof(RoutePtsBlock, pts[276].z), 1, 2, 2, 2, -1, "pts[276].z" },
+    { 1662, offsetof(RoutePtsBlock, pts[277].x), 1, 2, 2, 2, -1, "pts[277].x" },
+    { 1664, offsetof(RoutePtsBlock, pts[277].y), 1, 2, 2, 2, -1, "pts[277].y" },
+    { 1666, offsetof(RoutePtsBlock, pts[277].z), 1, 2, 2, 2, -1, "pts[277].z" },
+    { 1668, offsetof(RoutePtsBlock, pts[278].x), 1, 2, 2, 2, -1, "pts[278].x" },
+    { 1670, offsetof(RoutePtsBlock, pts[278].y), 1, 2, 2, 2, -1, "pts[278].y" },
+    { 1672, offsetof(RoutePtsBlock, pts[278].z), 1, 2, 2, 2, -1, "pts[278].z" },
+    { 1674, offsetof(RoutePtsBlock, pts[279].x), 1, 2, 2, 2, -1, "pts[279].x" },
+    { 1676, offsetof(RoutePtsBlock, pts[279].y), 1, 2, 2, 2, -1, "pts[279].y" },
+    { 1678, offsetof(RoutePtsBlock, pts[279].z), 1, 2, 2, 2, -1, "pts[279].z" },
+    { 1680, offsetof(RoutePtsBlock, pts[280].x), 1, 2, 2, 2, -1, "pts[280].x" },
+    { 1682, offsetof(RoutePtsBlock, pts[280].y), 1, 2, 2, 2, -1, "pts[280].y" },
+    { 1684, offsetof(RoutePtsBlock, pts[280].z), 1, 2, 2, 2, -1, "pts[280].z" },
+    { 1686, offsetof(RoutePtsBlock, pts[281].x), 1, 2, 2, 2, -1, "pts[281].x" },
+    { 1688, offsetof(RoutePtsBlock, pts[281].y), 1, 2, 2, 2, -1, "pts[281].y" },
+    { 1690, offsetof(RoutePtsBlock, pts[281].z), 1, 2, 2, 2, -1, "pts[281].z" },
+    { 1692, offsetof(RoutePtsBlock, pts[282].x), 1, 2, 2, 2, -1, "pts[282].x" },
+    { 1694, offsetof(RoutePtsBlock, pts[282].y), 1, 2, 2, 2, -1, "pts[282].y" },
+    { 1696, offsetof(RoutePtsBlock, pts[282].z), 1, 2, 2, 2, -1, "pts[282].z" },
+    { 1698, offsetof(RoutePtsBlock, pts[283].x), 1, 2, 2, 2, -1, "pts[283].x" },
+    { 1700, offsetof(RoutePtsBlock, pts[283].y), 1, 2, 2, 2, -1, "pts[283].y" },
+    { 1702, offsetof(RoutePtsBlock, pts[283].z), 1, 2, 2, 2, -1, "pts[283].z" },
+    { 1704, offsetof(RoutePtsBlock, pts[284].x), 1, 2, 2, 2, -1, "pts[284].x" },
+    { 1706, offsetof(RoutePtsBlock, pts[284].y), 1, 2, 2, 2, -1, "pts[284].y" },
+    { 1708, offsetof(RoutePtsBlock, pts[284].z), 1, 2, 2, 2, -1, "pts[284].z" },
+    { 1710, offsetof(RoutePtsBlock, pts[285].x), 1, 2, 2, 2, -1, "pts[285].x" },
+    { 1712, offsetof(RoutePtsBlock, pts[285].y), 1, 2, 2, 2, -1, "pts[285].y" },
+    { 1714, offsetof(RoutePtsBlock, pts[285].z), 1, 2, 2, 2, -1, "pts[285].z" },
+    { 1716, offsetof(RoutePtsBlock, pts[286].x), 1, 2, 2, 2, -1, "pts[286].x" },
+    { 1718, offsetof(RoutePtsBlock, pts[286].y), 1, 2, 2, 2, -1, "pts[286].y" },
+    { 1720, offsetof(RoutePtsBlock, pts[286].z), 1, 2, 2, 2, -1, "pts[286].z" },
+    { 1722, offsetof(RoutePtsBlock, pts[287].x), 1, 2, 2, 2, -1, "pts[287].x" },
+    { 1724, offsetof(RoutePtsBlock, pts[287].y), 1, 2, 2, 2, -1, "pts[287].y" },
+    { 1726, offsetof(RoutePtsBlock, pts[287].z), 1, 2, 2, 2, -1, "pts[287].z" },
+    { 1728, offsetof(RoutePtsBlock, pts[288].x), 1, 2, 2, 2, -1, "pts[288].x" },
+    { 1730, offsetof(RoutePtsBlock, pts[288].y), 1, 2, 2, 2, -1, "pts[288].y" },
+    { 1732, offsetof(RoutePtsBlock, pts[288].z), 1, 2, 2, 2, -1, "pts[288].z" },
+    { 1734, offsetof(RoutePtsBlock, pts[289].x), 1, 2, 2, 2, -1, "pts[289].x" },
+    { 1736, offsetof(RoutePtsBlock, pts[289].y), 1, 2, 2, 2, -1, "pts[289].y" },
+    { 1738, offsetof(RoutePtsBlock, pts[289].z), 1, 2, 2, 2, -1, "pts[289].z" },
+    { 1740, offsetof(RoutePtsBlock, pts[290].x), 1, 2, 2, 2, -1, "pts[290].x" },
+    { 1742, offsetof(RoutePtsBlock, pts[290].y), 1, 2, 2, 2, -1, "pts[290].y" },
+    { 1744, offsetof(RoutePtsBlock, pts[290].z), 1, 2, 2, 2, -1, "pts[290].z" },
+    { 1746, offsetof(RoutePtsBlock, pts[291].x), 1, 2, 2, 2, -1, "pts[291].x" },
+    { 1748, offsetof(RoutePtsBlock, pts[291].y), 1, 2, 2, 2, -1, "pts[291].y" },
+    { 1750, offsetof(RoutePtsBlock, pts[291].z), 1, 2, 2, 2, -1, "pts[291].z" },
+    { 1752, offsetof(RoutePtsBlock, pts[292].x), 1, 2, 2, 2, -1, "pts[292].x" },
+    { 1754, offsetof(RoutePtsBlock, pts[292].y), 1, 2, 2, 2, -1, "pts[292].y" },
+    { 1756, offsetof(RoutePtsBlock, pts[292].z), 1, 2, 2, 2, -1, "pts[292].z" },
+    { 1758, offsetof(RoutePtsBlock, pts[293].x), 1, 2, 2, 2, -1, "pts[293].x" },
+    { 1760, offsetof(RoutePtsBlock, pts[293].y), 1, 2, 2, 2, -1, "pts[293].y" },
+    { 1762, offsetof(RoutePtsBlock, pts[293].z), 1, 2, 2, 2, -1, "pts[293].z" },
+    { 1764, offsetof(RoutePtsBlock, pts[294].x), 1, 2, 2, 2, -1, "pts[294].x" },
+    { 1766, offsetof(RoutePtsBlock, pts[294].y), 1, 2, 2, 2, -1, "pts[294].y" },
+    { 1768, offsetof(RoutePtsBlock, pts[294].z), 1, 2, 2, 2, -1, "pts[294].z" },
+    { 1770, offsetof(RoutePtsBlock, pts[295].x), 1, 2, 2, 2, -1, "pts[295].x" },
+    { 1772, offsetof(RoutePtsBlock, pts[295].y), 1, 2, 2, 2, -1, "pts[295].y" },
+    { 1774, offsetof(RoutePtsBlock, pts[295].z), 1, 2, 2, 2, -1, "pts[295].z" },
+    { 1776, offsetof(RoutePtsBlock, pts[296].x), 1, 2, 2, 2, -1, "pts[296].x" },
+    { 1778, offsetof(RoutePtsBlock, pts[296].y), 1, 2, 2, 2, -1, "pts[296].y" },
+    { 1780, offsetof(RoutePtsBlock, pts[296].z), 1, 2, 2, 2, -1, "pts[296].z" },
+    { 1782, offsetof(RoutePtsBlock, pts[297].x), 1, 2, 2, 2, -1, "pts[297].x" },
+    { 1784, offsetof(RoutePtsBlock, pts[297].y), 1, 2, 2, 2, -1, "pts[297].y" },
+    { 1786, offsetof(RoutePtsBlock, pts[297].z), 1, 2, 2, 2, -1, "pts[297].z" },
+    { 1788, offsetof(RoutePtsBlock, pts[298].x), 1, 2, 2, 2, -1, "pts[298].x" },
+    { 1790, offsetof(RoutePtsBlock, pts[298].y), 1, 2, 2, 2, -1, "pts[298].y" },
+    { 1792, offsetof(RoutePtsBlock, pts[298].z), 1, 2, 2, 2, -1, "pts[298].z" },
+    { 1794, offsetof(RoutePtsBlock, pts[299].x), 1, 2, 2, 2, -1, "pts[299].x" },
+    { 1796, offsetof(RoutePtsBlock, pts[299].y), 1, 2, 2, 2, -1, "pts[299].y" },
+    { 1798, offsetof(RoutePtsBlock, pts[299].z), 1, 2, 2, 2, -1, "pts[299].z" },
+    { 1800, offsetof(RoutePtsBlock, pts[300].x), 1, 2, 2, 2, -1, "pts[300].x" },
+    { 1802, offsetof(RoutePtsBlock, pts[300].y), 1, 2, 2, 2, -1, "pts[300].y" },
+    { 1804, offsetof(RoutePtsBlock, pts[300].z), 1, 2, 2, 2, -1, "pts[300].z" },
+    { 1806, offsetof(RoutePtsBlock, pts[301].x), 1, 2, 2, 2, -1, "pts[301].x" },
+    { 1808, offsetof(RoutePtsBlock, pts[301].y), 1, 2, 2, 2, -1, "pts[301].y" },
+    { 1810, offsetof(RoutePtsBlock, pts[301].z), 1, 2, 2, 2, -1, "pts[301].z" },
+    { 1812, offsetof(RoutePtsBlock, pts[302].x), 1, 2, 2, 2, -1, "pts[302].x" },
+    { 1814, offsetof(RoutePtsBlock, pts[302].y), 1, 2, 2, 2, -1, "pts[302].y" },
+    { 1816, offsetof(RoutePtsBlock, pts[302].z), 1, 2, 2, 2, -1, "pts[302].z" },
+    { 1818, offsetof(RoutePtsBlock, pts[303].x), 1, 2, 2, 2, -1, "pts[303].x" },
+    { 1820, offsetof(RoutePtsBlock, pts[303].y), 1, 2, 2, 2, -1, "pts[303].y" },
+    { 1822, offsetof(RoutePtsBlock, pts[303].z), 1, 2, 2, 2, -1, "pts[303].z" },
+    { 1824, offsetof(RoutePtsBlock, pts[304].x), 1, 2, 2, 2, -1, "pts[304].x" },
+    { 1826, offsetof(RoutePtsBlock, pts[304].y), 1, 2, 2, 2, -1, "pts[304].y" },
+    { 1828, offsetof(RoutePtsBlock, pts[304].z), 1, 2, 2, 2, -1, "pts[304].z" },
+    { 1830, offsetof(RoutePtsBlock, pts[305].x), 1, 2, 2, 2, -1, "pts[305].x" },
+    { 1832, offsetof(RoutePtsBlock, pts[305].y), 1, 2, 2, 2, -1, "pts[305].y" },
+    { 1834, offsetof(RoutePtsBlock, pts[305].z), 1, 2, 2, 2, -1, "pts[305].z" },
+    { 1836, offsetof(RoutePtsBlock, pts[306].x), 1, 2, 2, 2, -1, "pts[306].x" },
+    { 1838, offsetof(RoutePtsBlock, pts[306].y), 1, 2, 2, 2, -1, "pts[306].y" },
+    { 1840, offsetof(RoutePtsBlock, pts[306].z), 1, 2, 2, 2, -1, "pts[306].z" },
+    { 1842, offsetof(RoutePtsBlock, pts[307].x), 1, 2, 2, 2, -1, "pts[307].x" },
+    { 1844, offsetof(RoutePtsBlock, pts[307].y), 1, 2, 2, 2, -1, "pts[307].y" },
+    { 1846, offsetof(RoutePtsBlock, pts[307].z), 1, 2, 2, 2, -1, "pts[307].z" },
+    { 1848, offsetof(RoutePtsBlock, pts[308].x), 1, 2, 2, 2, -1, "pts[308].x" },
+    { 1850, offsetof(RoutePtsBlock, pts[308].y), 1, 2, 2, 2, -1, "pts[308].y" },
+    { 1852, offsetof(RoutePtsBlock, pts[308].z), 1, 2, 2, 2, -1, "pts[308].z" },
+    { 1854, offsetof(RoutePtsBlock, pts[309].x), 1, 2, 2, 2, -1, "pts[309].x" },
+    { 1856, offsetof(RoutePtsBlock, pts[309].y), 1, 2, 2, 2, -1, "pts[309].y" },
+    { 1858, offsetof(RoutePtsBlock, pts[309].z), 1, 2, 2, 2, -1, "pts[309].z" },
+    { 1860, offsetof(RoutePtsBlock, pts[310].x), 1, 2, 2, 2, -1, "pts[310].x" },
+    { 1862, offsetof(RoutePtsBlock, pts[310].y), 1, 2, 2, 2, -1, "pts[310].y" },
+    { 1864, offsetof(RoutePtsBlock, pts[310].z), 1, 2, 2, 2, -1, "pts[310].z" },
+    { 1866, offsetof(RoutePtsBlock, pts[311].x), 1, 2, 2, 2, -1, "pts[311].x" },
+    { 1868, offsetof(RoutePtsBlock, pts[311].y), 1, 2, 2, 2, -1, "pts[311].y" },
+    { 1870, offsetof(RoutePtsBlock, pts[311].z), 1, 2, 2, 2, -1, "pts[311].z" },
+    { 1872, offsetof(RoutePtsBlock, pts[312].x), 1, 2, 2, 2, -1, "pts[312].x" },
+    { 1874, offsetof(RoutePtsBlock, pts[312].y), 1, 2, 2, 2, -1, "pts[312].y" },
+    { 1876, offsetof(RoutePtsBlock, pts[312].z), 1, 2, 2, 2, -1, "pts[312].z" },
+    { 1878, offsetof(RoutePtsBlock, pts[313].x), 1, 2, 2, 2, -1, "pts[313].x" },
+    { 1880, offsetof(RoutePtsBlock, pts[313].y), 1, 2, 2, 2, -1, "pts[313].y" },
+    { 1882, offsetof(RoutePtsBlock, pts[313].z), 1, 2, 2, 2, -1, "pts[313].z" },
+    { 1884, offsetof(RoutePtsBlock, pts[314].x), 1, 2, 2, 2, -1, "pts[314].x" },
+    { 1886, offsetof(RoutePtsBlock, pts[314].y), 1, 2, 2, 2, -1, "pts[314].y" },
+    { 1888, offsetof(RoutePtsBlock, pts[314].z), 1, 2, 2, 2, -1, "pts[314].z" },
+    { 1890, offsetof(RoutePtsBlock, pts[315].x), 1, 2, 2, 2, -1, "pts[315].x" },
+    { 1892, offsetof(RoutePtsBlock, pts[315].y), 1, 2, 2, 2, -1, "pts[315].y" },
+    { 1894, offsetof(RoutePtsBlock, pts[315].z), 1, 2, 2, 2, -1, "pts[315].z" },
+    { 1896, offsetof(RoutePtsBlock, pts[316].x), 1, 2, 2, 2, -1, "pts[316].x" },
+    { 1898, offsetof(RoutePtsBlock, pts[316].y), 1, 2, 2, 2, -1, "pts[316].y" },
+    { 1900, offsetof(RoutePtsBlock, pts[316].z), 1, 2, 2, 2, -1, "pts[316].z" },
+    { 1902, offsetof(RoutePtsBlock, pts[317].x), 1, 2, 2, 2, -1, "pts[317].x" },
+    { 1904, offsetof(RoutePtsBlock, pts[317].y), 1, 2, 2, 2, -1, "pts[317].y" },
+    { 1906, offsetof(RoutePtsBlock, pts[317].z), 1, 2, 2, 2, -1, "pts[317].z" },
+    { 1908, offsetof(RoutePtsBlock, pts[318].x), 1, 2, 2, 2, -1, "pts[318].x" },
+    { 1910, offsetof(RoutePtsBlock, pts[318].y), 1, 2, 2, 2, -1, "pts[318].y" },
+    { 1912, offsetof(RoutePtsBlock, pts[318].z), 1, 2, 2, 2, -1, "pts[318].z" },
+    { 1914, offsetof(RoutePtsBlock, pts[319].x), 1, 2, 2, 2, -1, "pts[319].x" },
+    { 1916, offsetof(RoutePtsBlock, pts[319].y), 1, 2, 2, 2, -1, "pts[319].y" },
+    { 1918, offsetof(RoutePtsBlock, pts[319].z), 1, 2, 2, 2, -1, "pts[319].z" },
+    { 1920, offsetof(RoutePtsBlock, pts[320].x), 1, 2, 2, 2, -1, "pts[320].x" },
+    { 1922, offsetof(RoutePtsBlock, pts[320].y), 1, 2, 2, 2, -1, "pts[320].y" },
+    { 1924, offsetof(RoutePtsBlock, pts[320].z), 1, 2, 2, 2, -1, "pts[320].z" },
+    { 1926, offsetof(RoutePtsBlock, pts[321].x), 1, 2, 2, 2, -1, "pts[321].x" },
+    { 1928, offsetof(RoutePtsBlock, pts[321].y), 1, 2, 2, 2, -1, "pts[321].y" },
+    { 1930, offsetof(RoutePtsBlock, pts[321].z), 1, 2, 2, 2, -1, "pts[321].z" },
+    { 1932, offsetof(RoutePtsBlock, pts[322].x), 1, 2, 2, 2, -1, "pts[322].x" },
+    { 1934, offsetof(RoutePtsBlock, pts[322].y), 1, 2, 2, 2, -1, "pts[322].y" },
+    { 1936, offsetof(RoutePtsBlock, pts[322].z), 1, 2, 2, 2, -1, "pts[322].z" },
+    { 1938, offsetof(RoutePtsBlock, pts[323].x), 1, 2, 2, 2, -1, "pts[323].x" },
+    { 1940, offsetof(RoutePtsBlock, pts[323].y), 1, 2, 2, 2, -1, "pts[323].y" },
+    { 1942, offsetof(RoutePtsBlock, pts[323].z), 1, 2, 2, 2, -1, "pts[323].z" },
+    { 1944, offsetof(RoutePtsBlock, pts[324].x), 1, 2, 2, 2, -1, "pts[324].x" },
+    { 1946, offsetof(RoutePtsBlock, pts[324].y), 1, 2, 2, 2, -1, "pts[324].y" },
+    { 1948, offsetof(RoutePtsBlock, pts[324].z), 1, 2, 2, 2, -1, "pts[324].z" },
+    { 1950, offsetof(RoutePtsBlock, pts[325].x), 1, 2, 2, 2, -1, "pts[325].x" },
+    { 1952, offsetof(RoutePtsBlock, pts[325].y), 1, 2, 2, 2, -1, "pts[325].y" },
+    { 1954, offsetof(RoutePtsBlock, pts[325].z), 1, 2, 2, 2, -1, "pts[325].z" },
+    { 1956, offsetof(RoutePtsBlock, pts[326].x), 1, 2, 2, 2, -1, "pts[326].x" },
+    { 1958, offsetof(RoutePtsBlock, pts[326].y), 1, 2, 2, 2, -1, "pts[326].y" },
+    { 1960, offsetof(RoutePtsBlock, pts[326].z), 1, 2, 2, 2, -1, "pts[326].z" },
+    { 1962, offsetof(RoutePtsBlock, pts[327].x), 1, 2, 2, 2, -1, "pts[327].x" },
+    { 1964, offsetof(RoutePtsBlock, pts[327].y), 1, 2, 2, 2, -1, "pts[327].y" },
+    { 1966, offsetof(RoutePtsBlock, pts[327].z), 1, 2, 2, 2, -1, "pts[327].z" },
+    { 1968, offsetof(RoutePtsBlock, pts[328].x), 1, 2, 2, 2, -1, "pts[328].x" },
+    { 1970, offsetof(RoutePtsBlock, pts[328].y), 1, 2, 2, 2, -1, "pts[328].y" },
+    { 1972, offsetof(RoutePtsBlock, pts[328].z), 1, 2, 2, 2, -1, "pts[328].z" },
+    { 1974, offsetof(RoutePtsBlock, pts[329].x), 1, 2, 2, 2, -1, "pts[329].x" },
+    { 1976, offsetof(RoutePtsBlock, pts[329].y), 1, 2, 2, 2, -1, "pts[329].y" },
+    { 1978, offsetof(RoutePtsBlock, pts[329].z), 1, 2, 2, 2, -1, "pts[329].z" },
+    { 1980, offsetof(RoutePtsBlock, pts[330].x), 1, 2, 2, 2, -1, "pts[330].x" },
+    { 1982, offsetof(RoutePtsBlock, pts[330].y), 1, 2, 2, 2, -1, "pts[330].y" },
+    { 1984, offsetof(RoutePtsBlock, pts[330].z), 1, 2, 2, 2, -1, "pts[330].z" },
+    { 1986, offsetof(RoutePtsBlock, pts[331].x), 1, 2, 2, 2, -1, "pts[331].x" },
+    { 1988, offsetof(RoutePtsBlock, pts[331].y), 1, 2, 2, 2, -1, "pts[331].y" },
+    { 1990, offsetof(RoutePtsBlock, pts[331].z), 1, 2, 2, 2, -1, "pts[331].z" },
+    { 1992, offsetof(RoutePtsBlock, pts[332].x), 1, 2, 2, 2, -1, "pts[332].x" },
+    { 1994, offsetof(RoutePtsBlock, pts[332].y), 1, 2, 2, 2, -1, "pts[332].y" },
+    { 1996, offsetof(RoutePtsBlock, pts[332].z), 1, 2, 2, 2, -1, "pts[332].z" },
+    { 1998, offsetof(RoutePtsBlock, pts[333].x), 1, 2, 2, 2, -1, "pts[333].x" },
+    { 2000, offsetof(RoutePtsBlock, pts[333].y), 1, 2, 2, 2, -1, "pts[333].y" },
+    { 2002, offsetof(RoutePtsBlock, pts[333].z), 1, 2, 2, 2, -1, "pts[333].z" },
+    { 2004, offsetof(RoutePtsBlock, pts[334].x), 1, 2, 2, 2, -1, "pts[334].x" },
+    { 2006, offsetof(RoutePtsBlock, pts[334].y), 1, 2, 2, 2, -1, "pts[334].y" },
+    { 2008, offsetof(RoutePtsBlock, pts[334].z), 1, 2, 2, 2, -1, "pts[334].z" },
+    { 2010, offsetof(RoutePtsBlock, pts[335].x), 1, 2, 2, 2, -1, "pts[335].x" },
+    { 2012, offsetof(RoutePtsBlock, pts[335].y), 1, 2, 2, 2, -1, "pts[335].y" },
+    { 2014, offsetof(RoutePtsBlock, pts[335].z), 1, 2, 2, 2, -1, "pts[335].z" },
+    { 2016, offsetof(RoutePtsBlock, pts[336].x), 1, 2, 2, 2, -1, "pts[336].x" },
+    { 2018, offsetof(RoutePtsBlock, pts[336].y), 1, 2, 2, 2, -1, "pts[336].y" },
+    { 2020, offsetof(RoutePtsBlock, pts[336].z), 1, 2, 2, 2, -1, "pts[336].z" },
+    { 2022, offsetof(RoutePtsBlock, pts[337].x), 1, 2, 2, 2, -1, "pts[337].x" },
+    { 2024, offsetof(RoutePtsBlock, pts[337].y), 1, 2, 2, 2, -1, "pts[337].y" },
+    { 2026, offsetof(RoutePtsBlock, pts[337].z), 1, 2, 2, 2, -1, "pts[337].z" },
+    { 2028, offsetof(RoutePtsBlock, pts[338].x), 1, 2, 2, 2, -1, "pts[338].x" },
+    { 2030, offsetof(RoutePtsBlock, pts[338].y), 1, 2, 2, 2, -1, "pts[338].y" },
+    { 2032, offsetof(RoutePtsBlock, pts[338].z), 1, 2, 2, 2, -1, "pts[338].z" },
+    { 2034, offsetof(RoutePtsBlock, pts[339].x), 1, 2, 2, 2, -1, "pts[339].x" },
+    { 2036, offsetof(RoutePtsBlock, pts[339].y), 1, 2, 2, 2, -1, "pts[339].y" },
+    { 2038, offsetof(RoutePtsBlock, pts[339].z), 1, 2, 2, 2, -1, "pts[339].z" },
+    { 2040, offsetof(RoutePtsBlock, pts[340].x), 1, 2, 2, 2, -1, "pts[340].x" },
+    { 2042, offsetof(RoutePtsBlock, pts[340].y), 1, 2, 2, 2, -1, "pts[340].y" },
+    { 2044, offsetof(RoutePtsBlock, pts[340].z), 1, 2, 2, 2, -1, "pts[340].z" },
+    { 2046, offsetof(RoutePtsBlock, pts[341].x), 1, 2, 2, 2, -1, "pts[341].x" },
+    { 2048, offsetof(RoutePtsBlock, pts[341].y), 1, 2, 2, 2, -1, "pts[341].y" },
+    { 2050, offsetof(RoutePtsBlock, pts[341].z), 1, 2, 2, 2, -1, "pts[341].z" },
+    { 2052, offsetof(RoutePtsBlock, pts[342].x), 1, 2, 2, 2, -1, "pts[342].x" },
+    { 2054, offsetof(RoutePtsBlock, pts[342].y), 1, 2, 2, 2, -1, "pts[342].y" },
+    { 2056, offsetof(RoutePtsBlock, pts[342].z), 1, 2, 2, 2, -1, "pts[342].z" },
+    { 2058, offsetof(RoutePtsBlock, pts[343].x), 1, 2, 2, 2, -1, "pts[343].x" },
+    { 2060, offsetof(RoutePtsBlock, pts[343].y), 1, 2, 2, 2, -1, "pts[343].y" },
+    { 2062, offsetof(RoutePtsBlock, pts[343].z), 1, 2, 2, 2, -1, "pts[343].z" },
+    { 2064, offsetof(RoutePtsBlock, pts[344].x), 1, 2, 2, 2, -1, "pts[344].x" },
+    { 2066, offsetof(RoutePtsBlock, pts[344].y), 1, 2, 2, 2, -1, "pts[344].y" },
+    { 2068, offsetof(RoutePtsBlock, pts[344].z), 1, 2, 2, 2, -1, "pts[344].z" },
+    { 2070, offsetof(RoutePtsBlock, pts[345].x), 1, 2, 2, 2, -1, "pts[345].x" },
+    { 2072, offsetof(RoutePtsBlock, pts[345].y), 1, 2, 2, 2, -1, "pts[345].y" },
+    { 2074, offsetof(RoutePtsBlock, pts[345].z), 1, 2, 2, 2, -1, "pts[345].z" },
+    { 2076, offsetof(RoutePtsBlock, pts[346].x), 1, 2, 2, 2, -1, "pts[346].x" },
+    { 2078, offsetof(RoutePtsBlock, pts[346].y), 1, 2, 2, 2, -1, "pts[346].y" },
+    { 2080, offsetof(RoutePtsBlock, pts[346].z), 1, 2, 2, 2, -1, "pts[346].z" },
+    { 2082, offsetof(RoutePtsBlock, pts[347].x), 1, 2, 2, 2, -1, "pts[347].x" },
+    { 2084, offsetof(RoutePtsBlock, pts[347].y), 1, 2, 2, 2, -1, "pts[347].y" },
+    { 2086, offsetof(RoutePtsBlock, pts[347].z), 1, 2, 2, 2, -1, "pts[347].z" },
+    { 2088, offsetof(RoutePtsBlock, pts[348].x), 1, 2, 2, 2, -1, "pts[348].x" },
+    { 2090, offsetof(RoutePtsBlock, pts[348].y), 1, 2, 2, 2, -1, "pts[348].y" },
+    { 2092, offsetof(RoutePtsBlock, pts[348].z), 1, 2, 2, 2, -1, "pts[348].z" },
+    { 2094, offsetof(RoutePtsBlock, pts[349].x), 1, 2, 2, 2, -1, "pts[349].x" },
+    { 2096, offsetof(RoutePtsBlock, pts[349].y), 1, 2, 2, 2, -1, "pts[349].y" },
+    { 2098, offsetof(RoutePtsBlock, pts[349].z), 1, 2, 2, 2, -1, "pts[349].z" },
+    { 2100, offsetof(RoutePtsBlock, pts[350].x), 1, 2, 2, 2, -1, "pts[350].x" },
+    { 2102, offsetof(RoutePtsBlock, pts[350].y), 1, 2, 2, 2, -1, "pts[350].y" },
+    { 2104, offsetof(RoutePtsBlock, pts[350].z), 1, 2, 2, 2, -1, "pts[350].z" },
+    { 2106, offsetof(RoutePtsBlock, pts[351].x), 1, 2, 2, 2, -1, "pts[351].x" },
+    { 2108, offsetof(RoutePtsBlock, pts[351].y), 1, 2, 2, 2, -1, "pts[351].y" },
+    { 2110, offsetof(RoutePtsBlock, pts[351].z), 1, 2, 2, 2, -1, "pts[351].z" },
+    { 2112, offsetof(RoutePtsBlock, pts[352].x), 1, 2, 2, 2, -1, "pts[352].x" },
+    { 2114, offsetof(RoutePtsBlock, pts[352].y), 1, 2, 2, 2, -1, "pts[352].y" },
+    { 2116, offsetof(RoutePtsBlock, pts[352].z), 1, 2, 2, 2, -1, "pts[352].z" },
+    { 2118, offsetof(RoutePtsBlock, pts[353].x), 1, 2, 2, 2, -1, "pts[353].x" },
+    { 2120, offsetof(RoutePtsBlock, pts[353].y), 1, 2, 2, 2, -1, "pts[353].y" },
+    { 2122, offsetof(RoutePtsBlock, pts[353].z), 1, 2, 2, 2, -1, "pts[353].z" },
+    { 2124, offsetof(RoutePtsBlock, pts[354].x), 1, 2, 2, 2, -1, "pts[354].x" },
+    { 2126, offsetof(RoutePtsBlock, pts[354].y), 1, 2, 2, 2, -1, "pts[354].y" },
+    { 2128, offsetof(RoutePtsBlock, pts[354].z), 1, 2, 2, 2, -1, "pts[354].z" },
+    { 2130, offsetof(RoutePtsBlock, pts[355].x), 1, 2, 2, 2, -1, "pts[355].x" },
+    { 2132, offsetof(RoutePtsBlock, pts[355].y), 1, 2, 2, 2, -1, "pts[355].y" },
+    { 2134, offsetof(RoutePtsBlock, pts[355].z), 1, 2, 2, 2, -1, "pts[355].z" },
+    { 2136, offsetof(RoutePtsBlock, pts[356].x), 1, 2, 2, 2, -1, "pts[356].x" },
+    { 2138, offsetof(RoutePtsBlock, pts[356].y), 1, 2, 2, 2, -1, "pts[356].y" },
+    { 2140, offsetof(RoutePtsBlock, pts[356].z), 1, 2, 2, 2, -1, "pts[356].z" },
+    { 2142, offsetof(RoutePtsBlock, pts[357].x), 1, 2, 2, 2, -1, "pts[357].x" },
+    { 2144, offsetof(RoutePtsBlock, pts[357].y), 1, 2, 2, 2, -1, "pts[357].y" },
+    { 2146, offsetof(RoutePtsBlock, pts[357].z), 1, 2, 2, 2, -1, "pts[357].z" },
+    { 2148, offsetof(RoutePtsBlock, pts[358].x), 1, 2, 2, 2, -1, "pts[358].x" },
+    { 2150, offsetof(RoutePtsBlock, pts[358].y), 1, 2, 2, 2, -1, "pts[358].y" },
+    { 2152, offsetof(RoutePtsBlock, pts[358].z), 1, 2, 2, 2, -1, "pts[358].z" },
+    { 2154, offsetof(RoutePtsBlock, pts[359].x), 1, 2, 2, 2, -1, "pts[359].x" },
+    { 2156, offsetof(RoutePtsBlock, pts[359].y), 1, 2, 2, 2, -1, "pts[359].y" },
+    { 2158, offsetof(RoutePtsBlock, pts[359].z), 1, 2, 2, 2, -1, "pts[359].z" },
+    { 2160, offsetof(RoutePtsBlock, pts[360].x), 1, 2, 2, 2, -1, "pts[360].x" },
+    { 2162, offsetof(RoutePtsBlock, pts[360].y), 1, 2, 2, 2, -1, "pts[360].y" },
+    { 2164, offsetof(RoutePtsBlock, pts[360].z), 1, 2, 2, 2, -1, "pts[360].z" },
+    { 2166, offsetof(RoutePtsBlock, pts[361].x), 1, 2, 2, 2, -1, "pts[361].x" },
+    { 2168, offsetof(RoutePtsBlock, pts[361].y), 1, 2, 2, 2, -1, "pts[361].y" },
+    { 2170, offsetof(RoutePtsBlock, pts[361].z), 1, 2, 2, 2, -1, "pts[361].z" },
+    { 2172, offsetof(RoutePtsBlock, pts[362].x), 1, 2, 2, 2, -1, "pts[362].x" },
+    { 2174, offsetof(RoutePtsBlock, pts[362].y), 1, 2, 2, 2, -1, "pts[362].y" },
+    { 2176, offsetof(RoutePtsBlock, pts[362].z), 1, 2, 2, 2, -1, "pts[362].z" },
+    { 2178, offsetof(RoutePtsBlock, pts[363].x), 1, 2, 2, 2, -1, "pts[363].x" },
+    { 2180, offsetof(RoutePtsBlock, pts[363].y), 1, 2, 2, 2, -1, "pts[363].y" },
+    { 2182, offsetof(RoutePtsBlock, pts[363].z), 1, 2, 2, 2, -1, "pts[363].z" },
+    { 2184, offsetof(RoutePtsBlock, pts[364].x), 1, 2, 2, 2, -1, "pts[364].x" },
+    { 2186, offsetof(RoutePtsBlock, pts[364].y), 1, 2, 2, 2, -1, "pts[364].y" },
+    { 2188, offsetof(RoutePtsBlock, pts[364].z), 1, 2, 2, 2, -1, "pts[364].z" },
+    { 2190, offsetof(RoutePtsBlock, pts[365].x), 1, 2, 2, 2, -1, "pts[365].x" },
+    { 2192, offsetof(RoutePtsBlock, pts[365].y), 1, 2, 2, 2, -1, "pts[365].y" },
+    { 2194, offsetof(RoutePtsBlock, pts[365].z), 1, 2, 2, 2, -1, "pts[365].z" },
+    { 2196, offsetof(RoutePtsBlock, pts[366].x), 1, 2, 2, 2, -1, "pts[366].x" },
+    { 2198, offsetof(RoutePtsBlock, pts[366].y), 1, 2, 2, 2, -1, "pts[366].y" },
+    { 2200, offsetof(RoutePtsBlock, pts[366].z), 1, 2, 2, 2, -1, "pts[366].z" },
+    { 2202, offsetof(RoutePtsBlock, pts[367].x), 1, 2, 2, 2, -1, "pts[367].x" },
+    { 2204, offsetof(RoutePtsBlock, pts[367].y), 1, 2, 2, 2, -1, "pts[367].y" },
+    { 2206, offsetof(RoutePtsBlock, pts[367].z), 1, 2, 2, 2, -1, "pts[367].z" },
+    { 2208, offsetof(RoutePtsBlock, pts[368].x), 1, 2, 2, 2, -1, "pts[368].x" },
+    { 2210, offsetof(RoutePtsBlock, pts[368].y), 1, 2, 2, 2, -1, "pts[368].y" },
+    { 2212, offsetof(RoutePtsBlock, pts[368].z), 1, 2, 2, 2, -1, "pts[368].z" },
+    { 2214, offsetof(RoutePtsBlock, pts[369].x), 1, 2, 2, 2, -1, "pts[369].x" },
+    { 2216, offsetof(RoutePtsBlock, pts[369].y), 1, 2, 2, 2, -1, "pts[369].y" },
+    { 2218, offsetof(RoutePtsBlock, pts[369].z), 1, 2, 2, 2, -1, "pts[369].z" },
+    { 2220, offsetof(RoutePtsBlock, pts[370].x), 1, 2, 2, 2, -1, "pts[370].x" },
+    { 2222, offsetof(RoutePtsBlock, pts[370].y), 1, 2, 2, 2, -1, "pts[370].y" },
+    { 2224, offsetof(RoutePtsBlock, pts[370].z), 1, 2, 2, 2, -1, "pts[370].z" },
+    { 2226, offsetof(RoutePtsBlock, pts[371].x), 1, 2, 2, 2, -1, "pts[371].x" },
+    { 2228, offsetof(RoutePtsBlock, pts[371].y), 1, 2, 2, 2, -1, "pts[371].y" },
+    { 2230, offsetof(RoutePtsBlock, pts[371].z), 1, 2, 2, 2, -1, "pts[371].z" },
+    { 2232, offsetof(RoutePtsBlock, pts[372].x), 1, 2, 2, 2, -1, "pts[372].x" },
+    { 2234, offsetof(RoutePtsBlock, pts[372].y), 1, 2, 2, 2, -1, "pts[372].y" },
+    { 2236, offsetof(RoutePtsBlock, pts[372].z), 1, 2, 2, 2, -1, "pts[372].z" },
+    { 2238, offsetof(RoutePtsBlock, pts[373].x), 1, 2, 2, 2, -1, "pts[373].x" },
+    { 2240, offsetof(RoutePtsBlock, pts[373].y), 1, 2, 2, 2, -1, "pts[373].y" },
+    { 2242, offsetof(RoutePtsBlock, pts[373].z), 1, 2, 2, 2, -1, "pts[373].z" },
+    { 2244, offsetof(RoutePtsBlock, pts[374].x), 1, 2, 2, 2, -1, "pts[374].x" },
+    { 2246, offsetof(RoutePtsBlock, pts[374].y), 1, 2, 2, 2, -1, "pts[374].y" },
+    { 2248, offsetof(RoutePtsBlock, pts[374].z), 1, 2, 2, 2, -1, "pts[374].z" },
+    { 2250, offsetof(RoutePtsBlock, pts[375].x), 1, 2, 2, 2, -1, "pts[375].x" },
+    { 2252, offsetof(RoutePtsBlock, pts[375].y), 1, 2, 2, 2, -1, "pts[375].y" },
+    { 2254, offsetof(RoutePtsBlock, pts[375].z), 1, 2, 2, 2, -1, "pts[375].z" },
+    { 2256, offsetof(RoutePtsBlock, pts[376].x), 1, 2, 2, 2, -1, "pts[376].x" },
+    { 2258, offsetof(RoutePtsBlock, pts[376].y), 1, 2, 2, 2, -1, "pts[376].y" },
+    { 2260, offsetof(RoutePtsBlock, pts[376].z), 1, 2, 2, 2, -1, "pts[376].z" },
+    { 2262, offsetof(RoutePtsBlock, pts[377].x), 1, 2, 2, 2, -1, "pts[377].x" },
+    { 2264, offsetof(RoutePtsBlock, pts[377].y), 1, 2, 2, 2, -1, "pts[377].y" },
+    { 2266, offsetof(RoutePtsBlock, pts[377].z), 1, 2, 2, 2, -1, "pts[377].z" },
+    { 2268, offsetof(RoutePtsBlock, pts[378].x), 1, 2, 2, 2, -1, "pts[378].x" },
+    { 2270, offsetof(RoutePtsBlock, pts[378].y), 1, 2, 2, 2, -1, "pts[378].y" },
+    { 2272, offsetof(RoutePtsBlock, pts[378].z), 1, 2, 2, 2, -1, "pts[378].z" },
+    { 2274, offsetof(RoutePtsBlock, pts[379].x), 1, 2, 2, 2, -1, "pts[379].x" },
+    { 2276, offsetof(RoutePtsBlock, pts[379].y), 1, 2, 2, 2, -1, "pts[379].y" },
+    { 2278, offsetof(RoutePtsBlock, pts[379].z), 1, 2, 2, 2, -1, "pts[379].z" },
+    { 2280, offsetof(RoutePtsBlock, pts[380].x), 1, 2, 2, 2, -1, "pts[380].x" },
+    { 2282, offsetof(RoutePtsBlock, pts[380].y), 1, 2, 2, 2, -1, "pts[380].y" },
+    { 2284, offsetof(RoutePtsBlock, pts[380].z), 1, 2, 2, 2, -1, "pts[380].z" },
+    { 2286, offsetof(RoutePtsBlock, pts[381].x), 1, 2, 2, 2, -1, "pts[381].x" },
+    { 2288, offsetof(RoutePtsBlock, pts[381].y), 1, 2, 2, 2, -1, "pts[381].y" },
+    { 2290, offsetof(RoutePtsBlock, pts[381].z), 1, 2, 2, 2, -1, "pts[381].z" },
+    { 2292, offsetof(RoutePtsBlock, pts[382].x), 1, 2, 2, 2, -1, "pts[382].x" },
+    { 2294, offsetof(RoutePtsBlock, pts[382].y), 1, 2, 2, 2, -1, "pts[382].y" },
+    { 2296, offsetof(RoutePtsBlock, pts[382].z), 1, 2, 2, 2, -1, "pts[382].z" },
+    { 2298, offsetof(RoutePtsBlock, pts[383].x), 1, 2, 2, 2, -1, "pts[383].x" },
+    { 2300, offsetof(RoutePtsBlock, pts[383].y), 1, 2, 2, 2, -1, "pts[383].y" },
+    { 2302, offsetof(RoutePtsBlock, pts[383].z), 1, 2, 2, 2, -1, "pts[383].z" },
+    { 2304, offsetof(RoutePtsBlock, pts[384].x), 1, 2, 2, 2, -1, "pts[384].x" },
+    { 2306, offsetof(RoutePtsBlock, pts[384].y), 1, 2, 2, 2, -1, "pts[384].y" },
+    { 2308, offsetof(RoutePtsBlock, pts[384].z), 1, 2, 2, 2, -1, "pts[384].z" },
+    { 2310, offsetof(RoutePtsBlock, pts[385].x), 1, 2, 2, 2, -1, "pts[385].x" },
+    { 2312, offsetof(RoutePtsBlock, pts[385].y), 1, 2, 2, 2, -1, "pts[385].y" },
+    { 2314, offsetof(RoutePtsBlock, pts[385].z), 1, 2, 2, 2, -1, "pts[385].z" },
+    { 2316, offsetof(RoutePtsBlock, pts[386].x), 1, 2, 2, 2, -1, "pts[386].x" },
+    { 2318, offsetof(RoutePtsBlock, pts[386].y), 1, 2, 2, 2, -1, "pts[386].y" },
+    { 2320, offsetof(RoutePtsBlock, pts[386].z), 1, 2, 2, 2, -1, "pts[386].z" },
+    { 2322, offsetof(RoutePtsBlock, pts[387].x), 1, 2, 2, 2, -1, "pts[387].x" },
+    { 2324, offsetof(RoutePtsBlock, pts[387].y), 1, 2, 2, 2, -1, "pts[387].y" },
+    { 2326, offsetof(RoutePtsBlock, pts[387].z), 1, 2, 2, 2, -1, "pts[387].z" },
+    { 2328, offsetof(RoutePtsBlock, pts[388].x), 1, 2, 2, 2, -1, "pts[388].x" },
+    { 2330, offsetof(RoutePtsBlock, pts[388].y), 1, 2, 2, 2, -1, "pts[388].y" },
+    { 2332, offsetof(RoutePtsBlock, pts[388].z), 1, 2, 2, 2, -1, "pts[388].z" },
+    { 2334, offsetof(RoutePtsBlock, pts[389].x), 1, 2, 2, 2, -1, "pts[389].x" },
+    { 2336, offsetof(RoutePtsBlock, pts[389].y), 1, 2, 2, 2, -1, "pts[389].y" },
+    { 2338, offsetof(RoutePtsBlock, pts[389].z), 1, 2, 2, 2, -1, "pts[389].z" },
+    { 2340, offsetof(RoutePtsBlock, pts[390].x), 1, 2, 2, 2, -1, "pts[390].x" },
+    { 2342, offsetof(RoutePtsBlock, pts[390].y), 1, 2, 2, 2, -1, "pts[390].y" },
+    { 2344, offsetof(RoutePtsBlock, pts[390].z), 1, 2, 2, 2, -1, "pts[390].z" },
+    { 2346, offsetof(RoutePtsBlock, pts[391].x), 1, 2, 2, 2, -1, "pts[391].x" },
+    { 2348, offsetof(RoutePtsBlock, pts[391].y), 1, 2, 2, 2, -1, "pts[391].y" },
+    { 2350, offsetof(RoutePtsBlock, pts[391].z), 1, 2, 2, 2, -1, "pts[391].z" },
+    { 2352, offsetof(RoutePtsBlock, pts[392].x), 1, 2, 2, 2, -1, "pts[392].x" },
+    { 2354, offsetof(RoutePtsBlock, pts[392].y), 1, 2, 2, 2, -1, "pts[392].y" },
+    { 2356, offsetof(RoutePtsBlock, pts[392].z), 1, 2, 2, 2, -1, "pts[392].z" },
+    { 2358, offsetof(RoutePtsBlock, pts[393].x), 1, 2, 2, 2, -1, "pts[393].x" },
+    { 2360, offsetof(RoutePtsBlock, pts[393].y), 1, 2, 2, 2, -1, "pts[393].y" },
+    { 2362, offsetof(RoutePtsBlock, pts[393].z), 1, 2, 2, 2, -1, "pts[393].z" },
+    { 2364, offsetof(RoutePtsBlock, pts[394].x), 1, 2, 2, 2, -1, "pts[394].x" },
+    { 2366, offsetof(RoutePtsBlock, pts[394].y), 1, 2, 2, 2, -1, "pts[394].y" },
+    { 2368, offsetof(RoutePtsBlock, pts[394].z), 1, 2, 2, 2, -1, "pts[394].z" },
+    { 2370, offsetof(RoutePtsBlock, pts[395].x), 1, 2, 2, 2, -1, "pts[395].x" },
+    { 2372, offsetof(RoutePtsBlock, pts[395].y), 1, 2, 2, 2, -1, "pts[395].y" },
+    { 2374, offsetof(RoutePtsBlock, pts[395].z), 1, 2, 2, 2, -1, "pts[395].z" },
+    { 2376, offsetof(RoutePtsBlock, pts[396].x), 1, 2, 2, 2, -1, "pts[396].x" },
+    { 2378, offsetof(RoutePtsBlock, pts[396].y), 1, 2, 2, 2, -1, "pts[396].y" },
+    { 2380, offsetof(RoutePtsBlock, pts[396].z), 1, 2, 2, 2, -1, "pts[396].z" },
+    { 2382, offsetof(RoutePtsBlock, pts[397].x), 1, 2, 2, 2, -1, "pts[397].x" },
+    { 2384, offsetof(RoutePtsBlock, pts[397].y), 1, 2, 2, 2, -1, "pts[397].y" },
+    { 2386, offsetof(RoutePtsBlock, pts[397].z), 1, 2, 2, 2, -1, "pts[397].z" },
+    { 2388, offsetof(RoutePtsBlock, pts[398].x), 1, 2, 2, 2, -1, "pts[398].x" },
+    { 2390, offsetof(RoutePtsBlock, pts[398].y), 1, 2, 2, 2, -1, "pts[398].y" },
+    { 2392, offsetof(RoutePtsBlock, pts[398].z), 1, 2, 2, 2, -1, "pts[398].z" },
+    { 2394, offsetof(RoutePtsBlock, pts[399].x), 1, 2, 2, 2, -1, "pts[399].x" },
+    { 2396, offsetof(RoutePtsBlock, pts[399].y), 1, 2, 2, 2, -1, "pts[399].y" },
+    { 2398, offsetof(RoutePtsBlock, pts[399].z), 1, 2, 2, 2, -1, "pts[399].z" },
+    { 2400, offsetof(RoutePtsBlock, pts[400].x), 1, 2, 2, 2, -1, "pts[400].x" },
+    { 2402, offsetof(RoutePtsBlock, pts[400].y), 1, 2, 2, 2, -1, "pts[400].y" },
+    { 2404, offsetof(RoutePtsBlock, pts[400].z), 1, 2, 2, 2, -1, "pts[400].z" },
+    { 2406, offsetof(RoutePtsBlock, pts[401].x), 1, 2, 2, 2, -1, "pts[401].x" },
+    { 2408, offsetof(RoutePtsBlock, pts[401].y), 1, 2, 2, 2, -1, "pts[401].y" },
+    { 2410, offsetof(RoutePtsBlock, pts[401].z), 1, 2, 2, 2, -1, "pts[401].z" },
+    { 2412, offsetof(RoutePtsBlock, pts[402].x), 1, 2, 2, 2, -1, "pts[402].x" },
+    { 2414, offsetof(RoutePtsBlock, pts[402].y), 1, 2, 2, 2, -1, "pts[402].y" },
+    { 2416, offsetof(RoutePtsBlock, pts[402].z), 1, 2, 2, 2, -1, "pts[402].z" },
+    { 2418, offsetof(RoutePtsBlock, pts[403].x), 1, 2, 2, 2, -1, "pts[403].x" },
+    { 2420, offsetof(RoutePtsBlock, pts[403].y), 1, 2, 2, 2, -1, "pts[403].y" },
+    { 2422, offsetof(RoutePtsBlock, pts[403].z), 1, 2, 2, 2, -1, "pts[403].z" },
+    { 2424, offsetof(RoutePtsBlock, pts[404].x), 1, 2, 2, 2, -1, "pts[404].x" },
+    { 2426, offsetof(RoutePtsBlock, pts[404].y), 1, 2, 2, 2, -1, "pts[404].y" },
+    { 2428, offsetof(RoutePtsBlock, pts[404].z), 1, 2, 2, 2, -1, "pts[404].z" },
+    { 2430, offsetof(RoutePtsBlock, pts[405].x), 1, 2, 2, 2, -1, "pts[405].x" },
+    { 2432, offsetof(RoutePtsBlock, pts[405].y), 1, 2, 2, 2, -1, "pts[405].y" },
+    { 2434, offsetof(RoutePtsBlock, pts[405].z), 1, 2, 2, 2, -1, "pts[405].z" },
+    { 2436, offsetof(RoutePtsBlock, pts[406].x), 1, 2, 2, 2, -1, "pts[406].x" },
+    { 2438, offsetof(RoutePtsBlock, pts[406].y), 1, 2, 2, 2, -1, "pts[406].y" },
+    { 2440, offsetof(RoutePtsBlock, pts[406].z), 1, 2, 2, 2, -1, "pts[406].z" },
+    { 2442, offsetof(RoutePtsBlock, pts[407].x), 1, 2, 2, 2, -1, "pts[407].x" },
+    { 2444, offsetof(RoutePtsBlock, pts[407].y), 1, 2, 2, 2, -1, "pts[407].y" },
+    { 2446, offsetof(RoutePtsBlock, pts[407].z), 1, 2, 2, 2, -1, "pts[407].z" },
+    { 2448, offsetof(RoutePtsBlock, pts[408].x), 1, 2, 2, 2, -1, "pts[408].x" },
+    { 2450, offsetof(RoutePtsBlock, pts[408].y), 1, 2, 2, 2, -1, "pts[408].y" },
+    { 2452, offsetof(RoutePtsBlock, pts[408].z), 1, 2, 2, 2, -1, "pts[408].z" },
+    { 2454, offsetof(RoutePtsBlock, pts[409].x), 1, 2, 2, 2, -1, "pts[409].x" },
+    { 2456, offsetof(RoutePtsBlock, pts[409].y), 1, 2, 2, 2, -1, "pts[409].y" },
+    { 2458, offsetof(RoutePtsBlock, pts[409].z), 1, 2, 2, 2, -1, "pts[409].z" },
+    { 2460, offsetof(RoutePtsBlock, pts[410].x), 1, 2, 2, 2, -1, "pts[410].x" },
+    { 2462, offsetof(RoutePtsBlock, pts[410].y), 1, 2, 2, 2, -1, "pts[410].y" },
+    { 2464, offsetof(RoutePtsBlock, pts[410].z), 1, 2, 2, 2, -1, "pts[410].z" },
+    { 2466, offsetof(RoutePtsBlock, pts[411].x), 1, 2, 2, 2, -1, "pts[411].x" },
+    { 2468, offsetof(RoutePtsBlock, pts[411].y), 1, 2, 2, 2, -1, "pts[411].y" },
+    { 2470, offsetof(RoutePtsBlock, pts[411].z), 1, 2, 2, 2, -1, "pts[411].z" },
+    { 2472, offsetof(RoutePtsBlock, pts[412].x), 1, 2, 2, 2, -1, "pts[412].x" },
+    { 2474, offsetof(RoutePtsBlock, pts[412].y), 1, 2, 2, 2, -1, "pts[412].y" },
+    { 2476, offsetof(RoutePtsBlock, pts[412].z), 1, 2, 2, 2, -1, "pts[412].z" },
+    { 2478, offsetof(RoutePtsBlock, pts[413].x), 1, 2, 2, 2, -1, "pts[413].x" },
+    { 2480, offsetof(RoutePtsBlock, pts[413].y), 1, 2, 2, 2, -1, "pts[413].y" },
+    { 2482, offsetof(RoutePtsBlock, pts[413].z), 1, 2, 2, 2, -1, "pts[413].z" },
+    { 2484, offsetof(RoutePtsBlock, pts[414].x), 1, 2, 2, 2, -1, "pts[414].x" },
+    { 2486, offsetof(RoutePtsBlock, pts[414].y), 1, 2, 2, 2, -1, "pts[414].y" },
+    { 2488, offsetof(RoutePtsBlock, pts[414].z), 1, 2, 2, 2, -1, "pts[414].z" },
+    { 2490, offsetof(RoutePtsBlock, pts[415].x), 1, 2, 2, 2, -1, "pts[415].x" },
+    { 2492, offsetof(RoutePtsBlock, pts[415].y), 1, 2, 2, 2, -1, "pts[415].y" },
+    { 2494, offsetof(RoutePtsBlock, pts[415].z), 1, 2, 2, 2, -1, "pts[415].z" },
+    { 2496, offsetof(RoutePtsBlock, pts[416].x), 1, 2, 2, 2, -1, "pts[416].x" },
+    { 2498, offsetof(RoutePtsBlock, pts[416].y), 1, 2, 2, 2, -1, "pts[416].y" },
+    { 2500, offsetof(RoutePtsBlock, pts[416].z), 1, 2, 2, 2, -1, "pts[416].z" },
+    { 2502, offsetof(RoutePtsBlock, pts[417].x), 1, 2, 2, 2, -1, "pts[417].x" },
+    { 2504, offsetof(RoutePtsBlock, pts[417].y), 1, 2, 2, 2, -1, "pts[417].y" },
+    { 2506, offsetof(RoutePtsBlock, pts[417].z), 1, 2, 2, 2, -1, "pts[417].z" },
+    { 2508, offsetof(RoutePtsBlock, pts[418].x), 1, 2, 2, 2, -1, "pts[418].x" },
+    { 2510, offsetof(RoutePtsBlock, pts[418].y), 1, 2, 2, 2, -1, "pts[418].y" },
+    { 2512, offsetof(RoutePtsBlock, pts[418].z), 1, 2, 2, 2, -1, "pts[418].z" },
+    { 2514, offsetof(RoutePtsBlock, pts[419].x), 1, 2, 2, 2, -1, "pts[419].x" },
+    { 2516, offsetof(RoutePtsBlock, pts[419].y), 1, 2, 2, 2, -1, "pts[419].y" },
+    { 2518, offsetof(RoutePtsBlock, pts[419].z), 1, 2, 2, 2, -1, "pts[419].z" },
+    { 2520, offsetof(RoutePtsBlock, pts[420].x), 1, 2, 2, 2, -1, "pts[420].x" },
+    { 2522, offsetof(RoutePtsBlock, pts[420].y), 1, 2, 2, 2, -1, "pts[420].y" },
+    { 2524, offsetof(RoutePtsBlock, pts[420].z), 1, 2, 2, 2, -1, "pts[420].z" },
+    { 2526, offsetof(RoutePtsBlock, pts[421].x), 1, 2, 2, 2, -1, "pts[421].x" },
+    { 2528, offsetof(RoutePtsBlock, pts[421].y), 1, 2, 2, 2, -1, "pts[421].y" },
+    { 2530, offsetof(RoutePtsBlock, pts[421].z), 1, 2, 2, 2, -1, "pts[421].z" },
+    { 2532, offsetof(RoutePtsBlock, pts[422].x), 1, 2, 2, 2, -1, "pts[422].x" },
+    { 2534, offsetof(RoutePtsBlock, pts[422].y), 1, 2, 2, 2, -1, "pts[422].y" },
+    { 2536, offsetof(RoutePtsBlock, pts[422].z), 1, 2, 2, 2, -1, "pts[422].z" },
+    { 2538, offsetof(RoutePtsBlock, pts[423].x), 1, 2, 2, 2, -1, "pts[423].x" },
+    { 2540, offsetof(RoutePtsBlock, pts[423].y), 1, 2, 2, 2, -1, "pts[423].y" },
+    { 2542, offsetof(RoutePtsBlock, pts[423].z), 1, 2, 2, 2, -1, "pts[423].z" },
+    { 2544, offsetof(RoutePtsBlock, pts[424].x), 1, 2, 2, 2, -1, "pts[424].x" },
+    { 2546, offsetof(RoutePtsBlock, pts[424].y), 1, 2, 2, 2, -1, "pts[424].y" },
+    { 2548, offsetof(RoutePtsBlock, pts[424].z), 1, 2, 2, 2, -1, "pts[424].z" },
+    { 2550, offsetof(RoutePtsBlock, pts[425].x), 1, 2, 2, 2, -1, "pts[425].x" },
+    { 2552, offsetof(RoutePtsBlock, pts[425].y), 1, 2, 2, 2, -1, "pts[425].y" },
+    { 2554, offsetof(RoutePtsBlock, pts[425].z), 1, 2, 2, 2, -1, "pts[425].z" },
+    { 2556, offsetof(RoutePtsBlock, pts[426].x), 1, 2, 2, 2, -1, "pts[426].x" },
+    { 2558, offsetof(RoutePtsBlock, pts[426].y), 1, 2, 2, 2, -1, "pts[426].y" },
+    { 2560, offsetof(RoutePtsBlock, pts[426].z), 1, 2, 2, 2, -1, "pts[426].z" },
+    { 2562, offsetof(RoutePtsBlock, pts[427].x), 1, 2, 2, 2, -1, "pts[427].x" },
+    { 2564, offsetof(RoutePtsBlock, pts[427].y), 1, 2, 2, 2, -1, "pts[427].y" },
+    { 2566, offsetof(RoutePtsBlock, pts[427].z), 1, 2, 2, 2, -1, "pts[427].z" },
+    { 2568, offsetof(RoutePtsBlock, pts[428].x), 1, 2, 2, 2, -1, "pts[428].x" },
+    { 2570, offsetof(RoutePtsBlock, pts[428].y), 1, 2, 2, 2, -1, "pts[428].y" },
+    { 2572, offsetof(RoutePtsBlock, pts[428].z), 1, 2, 2, 2, -1, "pts[428].z" },
+    { 2574, offsetof(RoutePtsBlock, pts[429].x), 1, 2, 2, 2, -1, "pts[429].x" },
+    { 2576, offsetof(RoutePtsBlock, pts[429].y), 1, 2, 2, 2, -1, "pts[429].y" },
+    { 2578, offsetof(RoutePtsBlock, pts[429].z), 1, 2, 2, 2, -1, "pts[429].z" },
+    { 2580, offsetof(RoutePtsBlock, pts[430].x), 1, 2, 2, 2, -1, "pts[430].x" },
+    { 2582, offsetof(RoutePtsBlock, pts[430].y), 1, 2, 2, 2, -1, "pts[430].y" },
+    { 2584, offsetof(RoutePtsBlock, pts[430].z), 1, 2, 2, 2, -1, "pts[430].z" },
+    { 2586, offsetof(RoutePtsBlock, pts[431].x), 1, 2, 2, 2, -1, "pts[431].x" },
+    { 2588, offsetof(RoutePtsBlock, pts[431].y), 1, 2, 2, 2, -1, "pts[431].y" },
+    { 2590, offsetof(RoutePtsBlock, pts[431].z), 1, 2, 2, 2, -1, "pts[431].z" },
+    { 2592, offsetof(RoutePtsBlock, pts[432].x), 1, 2, 2, 2, -1, "pts[432].x" },
+    { 2594, offsetof(RoutePtsBlock, pts[432].y), 1, 2, 2, 2, -1, "pts[432].y" },
+    { 2596, offsetof(RoutePtsBlock, pts[432].z), 1, 2, 2, 2, -1, "pts[432].z" },
+    { 2598, offsetof(RoutePtsBlock, pts[433].x), 1, 2, 2, 2, -1, "pts[433].x" },
+    { 2600, offsetof(RoutePtsBlock, pts[433].y), 1, 2, 2, 2, -1, "pts[433].y" },
+    { 2602, offsetof(RoutePtsBlock, pts[433].z), 1, 2, 2, 2, -1, "pts[433].z" },
+    { 2604, offsetof(RoutePtsBlock, pts[434].x), 1, 2, 2, 2, -1, "pts[434].x" },
+    { 2606, offsetof(RoutePtsBlock, pts[434].y), 1, 2, 2, 2, -1, "pts[434].y" },
+    { 2608, offsetof(RoutePtsBlock, pts[434].z), 1, 2, 2, 2, -1, "pts[434].z" },
+    { 2610, offsetof(RoutePtsBlock, pts[435].x), 1, 2, 2, 2, -1, "pts[435].x" },
+    { 2612, offsetof(RoutePtsBlock, pts[435].y), 1, 2, 2, 2, -1, "pts[435].y" },
+    { 2614, offsetof(RoutePtsBlock, pts[435].z), 1, 2, 2, 2, -1, "pts[435].z" },
+    { 2616, offsetof(RoutePtsBlock, pts[436].x), 1, 2, 2, 2, -1, "pts[436].x" },
+    { 2618, offsetof(RoutePtsBlock, pts[436].y), 1, 2, 2, 2, -1, "pts[436].y" },
+    { 2620, offsetof(RoutePtsBlock, pts[436].z), 1, 2, 2, 2, -1, "pts[436].z" },
+    { 2622, offsetof(RoutePtsBlock, pts[437].x), 1, 2, 2, 2, -1, "pts[437].x" },
+    { 2624, offsetof(RoutePtsBlock, pts[437].y), 1, 2, 2, 2, -1, "pts[437].y" },
+    { 2626, offsetof(RoutePtsBlock, pts[437].z), 1, 2, 2, 2, -1, "pts[437].z" },
+    { 2628, offsetof(RoutePtsBlock, pts[438].x), 1, 2, 2, 2, -1, "pts[438].x" },
+    { 2630, offsetof(RoutePtsBlock, pts[438].y), 1, 2, 2, 2, -1, "pts[438].y" },
+    { 2632, offsetof(RoutePtsBlock, pts[438].z), 1, 2, 2, 2, -1, "pts[438].z" },
+    { 2634, offsetof(RoutePtsBlock, pts[439].x), 1, 2, 2, 2, -1, "pts[439].x" },
+    { 2636, offsetof(RoutePtsBlock, pts[439].y), 1, 2, 2, 2, -1, "pts[439].y" },
+    { 2638, offsetof(RoutePtsBlock, pts[439].z), 1, 2, 2, 2, -1, "pts[439].z" },
+    { 2640, offsetof(RoutePtsBlock, pts[440].x), 1, 2, 2, 2, -1, "pts[440].x" },
+    { 2642, offsetof(RoutePtsBlock, pts[440].y), 1, 2, 2, 2, -1, "pts[440].y" },
+    { 2644, offsetof(RoutePtsBlock, pts[440].z), 1, 2, 2, 2, -1, "pts[440].z" },
+    { 2646, offsetof(RoutePtsBlock, pts[441].x), 1, 2, 2, 2, -1, "pts[441].x" },
+    { 2648, offsetof(RoutePtsBlock, pts[441].y), 1, 2, 2, 2, -1, "pts[441].y" },
+    { 2650, offsetof(RoutePtsBlock, pts[441].z), 1, 2, 2, 2, -1, "pts[441].z" },
+    { 2652, offsetof(RoutePtsBlock, pts[442].x), 1, 2, 2, 2, -1, "pts[442].x" },
+    { 2654, offsetof(RoutePtsBlock, pts[442].y), 1, 2, 2, 2, -1, "pts[442].y" },
+    { 2656, offsetof(RoutePtsBlock, pts[442].z), 1, 2, 2, 2, -1, "pts[442].z" },
+    { 2658, offsetof(RoutePtsBlock, pts[443].x), 1, 2, 2, 2, -1, "pts[443].x" },
+    { 2660, offsetof(RoutePtsBlock, pts[443].y), 1, 2, 2, 2, -1, "pts[443].y" },
+    { 2662, offsetof(RoutePtsBlock, pts[443].z), 1, 2, 2, 2, -1, "pts[443].z" },
+    { 2664, offsetof(RoutePtsBlock, pts[444].x), 1, 2, 2, 2, -1, "pts[444].x" },
+    { 2666, offsetof(RoutePtsBlock, pts[444].y), 1, 2, 2, 2, -1, "pts[444].y" },
+    { 2668, offsetof(RoutePtsBlock, pts[444].z), 1, 2, 2, 2, -1, "pts[444].z" },
+    { 2670, offsetof(RoutePtsBlock, pts[445].x), 1, 2, 2, 2, -1, "pts[445].x" },
+    { 2672, offsetof(RoutePtsBlock, pts[445].y), 1, 2, 2, 2, -1, "pts[445].y" },
+    { 2674, offsetof(RoutePtsBlock, pts[445].z), 1, 2, 2, 2, -1, "pts[445].z" },
+    { 2676, offsetof(RoutePtsBlock, pts[446].x), 1, 2, 2, 2, -1, "pts[446].x" },
+    { 2678, offsetof(RoutePtsBlock, pts[446].y), 1, 2, 2, 2, -1, "pts[446].y" },
+    { 2680, offsetof(RoutePtsBlock, pts[446].z), 1, 2, 2, 2, -1, "pts[446].z" },
+    { 2682, offsetof(RoutePtsBlock, pts[447].x), 1, 2, 2, 2, -1, "pts[447].x" },
+    { 2684, offsetof(RoutePtsBlock, pts[447].y), 1, 2, 2, 2, -1, "pts[447].y" },
+    { 2686, offsetof(RoutePtsBlock, pts[447].z), 1, 2, 2, 2, -1, "pts[447].z" },
+    { 2688, offsetof(RoutePtsBlock, pts[448].x), 1, 2, 2, 2, -1, "pts[448].x" },
+    { 2690, offsetof(RoutePtsBlock, pts[448].y), 1, 2, 2, 2, -1, "pts[448].y" },
+    { 2692, offsetof(RoutePtsBlock, pts[448].z), 1, 2, 2, 2, -1, "pts[448].z" },
+    { 2694, offsetof(RoutePtsBlock, pts[449].x), 1, 2, 2, 2, -1, "pts[449].x" },
+    { 2696, offsetof(RoutePtsBlock, pts[449].y), 1, 2, 2, 2, -1, "pts[449].y" },
+    { 2698, offsetof(RoutePtsBlock, pts[449].z), 1, 2, 2, 2, -1, "pts[449].z" },
+    { 2700, offsetof(RoutePtsBlock, pts[450].x), 1, 2, 2, 2, -1, "pts[450].x" },
+    { 2702, offsetof(RoutePtsBlock, pts[450].y), 1, 2, 2, 2, -1, "pts[450].y" },
+    { 2704, offsetof(RoutePtsBlock, pts[450].z), 1, 2, 2, 2, -1, "pts[450].z" },
+    { 2706, offsetof(RoutePtsBlock, pts[451].x), 1, 2, 2, 2, -1, "pts[451].x" },
+    { 2708, offsetof(RoutePtsBlock, pts[451].y), 1, 2, 2, 2, -1, "pts[451].y" },
+    { 2710, offsetof(RoutePtsBlock, pts[451].z), 1, 2, 2, 2, -1, "pts[451].z" },
+    { 2712, offsetof(RoutePtsBlock, pts[452].x), 1, 2, 2, 2, -1, "pts[452].x" },
+    { 2714, offsetof(RoutePtsBlock, pts[452].y), 1, 2, 2, 2, -1, "pts[452].y" },
+    { 2716, offsetof(RoutePtsBlock, pts[452].z), 1, 2, 2, 2, -1, "pts[452].z" },
+    { 2718, offsetof(RoutePtsBlock, pts[453].x), 1, 2, 2, 2, -1, "pts[453].x" },
+    { 2720, offsetof(RoutePtsBlock, pts[453].y), 1, 2, 2, 2, -1, "pts[453].y" },
+    { 2722, offsetof(RoutePtsBlock, pts[453].z), 1, 2, 2, 2, -1, "pts[453].z" },
+    { 2724, offsetof(RoutePtsBlock, pts[454].x), 1, 2, 2, 2, -1, "pts[454].x" },
+    { 2726, offsetof(RoutePtsBlock, pts[454].y), 1, 2, 2, 2, -1, "pts[454].y" },
+    { 2728, offsetof(RoutePtsBlock, pts[454].z), 1, 2, 2, 2, -1, "pts[454].z" },
+    { 2730, offsetof(RoutePtsBlock, pts[455].x), 1, 2, 2, 2, -1, "pts[455].x" },
+    { 2732, offsetof(RoutePtsBlock, pts[455].y), 1, 2, 2, 2, -1, "pts[455].y" },
+    { 2734, offsetof(RoutePtsBlock, pts[455].z), 1, 2, 2, 2, -1, "pts[455].z" },
+    { 2736, offsetof(RoutePtsBlock, pts[456].x), 1, 2, 2, 2, -1, "pts[456].x" },
+    { 2738, offsetof(RoutePtsBlock, pts[456].y), 1, 2, 2, 2, -1, "pts[456].y" },
+    { 2740, offsetof(RoutePtsBlock, pts[456].z), 1, 2, 2, 2, -1, "pts[456].z" },
+    { 2742, offsetof(RoutePtsBlock, pts[457].x), 1, 2, 2, 2, -1, "pts[457].x" },
+    { 2744, offsetof(RoutePtsBlock, pts[457].y), 1, 2, 2, 2, -1, "pts[457].y" },
+    { 2746, offsetof(RoutePtsBlock, pts[457].z), 1, 2, 2, 2, -1, "pts[457].z" },
+    { 2748, offsetof(RoutePtsBlock, pts[458].x), 1, 2, 2, 2, -1, "pts[458].x" },
+    { 2750, offsetof(RoutePtsBlock, pts[458].y), 1, 2, 2, 2, -1, "pts[458].y" },
+    { 2752, offsetof(RoutePtsBlock, pts[458].z), 1, 2, 2, 2, -1, "pts[458].z" },
+    { 2754, offsetof(RoutePtsBlock, pts[459].x), 1, 2, 2, 2, -1, "pts[459].x" },
+    { 2756, offsetof(RoutePtsBlock, pts[459].y), 1, 2, 2, 2, -1, "pts[459].y" },
+    { 2758, offsetof(RoutePtsBlock, pts[459].z), 1, 2, 2, 2, -1, "pts[459].z" },
+    { 2760, offsetof(RoutePtsBlock, pts[460].x), 1, 2, 2, 2, -1, "pts[460].x" },
+    { 2762, offsetof(RoutePtsBlock, pts[460].y), 1, 2, 2, 2, -1, "pts[460].y" },
+    { 2764, offsetof(RoutePtsBlock, pts[460].z), 1, 2, 2, 2, -1, "pts[460].z" },
+    { 2766, offsetof(RoutePtsBlock, pts[461].x), 1, 2, 2, 2, -1, "pts[461].x" },
+    { 2768, offsetof(RoutePtsBlock, pts[461].y), 1, 2, 2, 2, -1, "pts[461].y" },
+    { 2770, offsetof(RoutePtsBlock, pts[461].z), 1, 2, 2, 2, -1, "pts[461].z" },
+    { 2772, offsetof(RoutePtsBlock, pts[462].x), 1, 2, 2, 2, -1, "pts[462].x" },
+    { 2774, offsetof(RoutePtsBlock, pts[462].y), 1, 2, 2, 2, -1, "pts[462].y" },
+    { 2776, offsetof(RoutePtsBlock, pts[462].z), 1, 2, 2, 2, -1, "pts[462].z" },
+    { 2778, offsetof(RoutePtsBlock, pts[463].x), 1, 2, 2, 2, -1, "pts[463].x" },
+    { 2780, offsetof(RoutePtsBlock, pts[463].y), 1, 2, 2, 2, -1, "pts[463].y" },
+    { 2782, offsetof(RoutePtsBlock, pts[463].z), 1, 2, 2, 2, -1, "pts[463].z" },
+    { 2784, offsetof(RoutePtsBlock, pts[464].x), 1, 2, 2, 2, -1, "pts[464].x" },
+    { 2786, offsetof(RoutePtsBlock, pts[464].y), 1, 2, 2, 2, -1, "pts[464].y" },
+    { 2788, offsetof(RoutePtsBlock, pts[464].z), 1, 2, 2, 2, -1, "pts[464].z" },
+    { 2790, offsetof(RoutePtsBlock, pts[465].x), 1, 2, 2, 2, -1, "pts[465].x" },
+    { 2792, offsetof(RoutePtsBlock, pts[465].y), 1, 2, 2, 2, -1, "pts[465].y" },
+    { 2794, offsetof(RoutePtsBlock, pts[465].z), 1, 2, 2, 2, -1, "pts[465].z" },
+    { 2796, offsetof(RoutePtsBlock, pts[466].x), 1, 2, 2, 2, -1, "pts[466].x" },
+    { 2798, offsetof(RoutePtsBlock, pts[466].y), 1, 2, 2, 2, -1, "pts[466].y" },
+    { 2800, offsetof(RoutePtsBlock, pts[466].z), 1, 2, 2, 2, -1, "pts[466].z" },
+    { 2802, offsetof(RoutePtsBlock, pts[467].x), 1, 2, 2, 2, -1, "pts[467].x" },
+    { 2804, offsetof(RoutePtsBlock, pts[467].y), 1, 2, 2, 2, -1, "pts[467].y" },
+    { 2806, offsetof(RoutePtsBlock, pts[467].z), 1, 2, 2, 2, -1, "pts[467].z" },
+    { 2808, offsetof(RoutePtsBlock, pts[468].x), 1, 2, 2, 2, -1, "pts[468].x" },
+    { 2810, offsetof(RoutePtsBlock, pts[468].y), 1, 2, 2, 2, -1, "pts[468].y" },
+    { 2812, offsetof(RoutePtsBlock, pts[468].z), 1, 2, 2, 2, -1, "pts[468].z" },
+    { 2814, offsetof(RoutePtsBlock, pts[469].x), 1, 2, 2, 2, -1, "pts[469].x" },
+    { 2816, offsetof(RoutePtsBlock, pts[469].y), 1, 2, 2, 2, -1, "pts[469].y" },
+    { 2818, offsetof(RoutePtsBlock, pts[469].z), 1, 2, 2, 2, -1, "pts[469].z" },
+    { 2820, offsetof(RoutePtsBlock, pts[470].x), 1, 2, 2, 2, -1, "pts[470].x" },
+    { 2822, offsetof(RoutePtsBlock, pts[470].y), 1, 2, 2, 2, -1, "pts[470].y" },
+    { 2824, offsetof(RoutePtsBlock, pts[470].z), 1, 2, 2, 2, -1, "pts[470].z" },
+    { 2826, offsetof(RoutePtsBlock, pts[471].x), 1, 2, 2, 2, -1, "pts[471].x" },
+    { 2828, offsetof(RoutePtsBlock, pts[471].y), 1, 2, 2, 2, -1, "pts[471].y" },
+    { 2830, offsetof(RoutePtsBlock, pts[471].z), 1, 2, 2, 2, -1, "pts[471].z" },
+    { 2832, offsetof(RoutePtsBlock, pts[472].x), 1, 2, 2, 2, -1, "pts[472].x" },
+    { 2834, offsetof(RoutePtsBlock, pts[472].y), 1, 2, 2, 2, -1, "pts[472].y" },
+    { 2836, offsetof(RoutePtsBlock, pts[472].z), 1, 2, 2, 2, -1, "pts[472].z" },
+    { 2838, offsetof(RoutePtsBlock, pts[473].x), 1, 2, 2, 2, -1, "pts[473].x" },
+    { 2840, offsetof(RoutePtsBlock, pts[473].y), 1, 2, 2, 2, -1, "pts[473].y" },
+    { 2842, offsetof(RoutePtsBlock, pts[473].z), 1, 2, 2, 2, -1, "pts[473].z" },
+    { 2844, offsetof(RoutePtsBlock, pts[474].x), 1, 2, 2, 2, -1, "pts[474].x" },
+    { 2846, offsetof(RoutePtsBlock, pts[474].y), 1, 2, 2, 2, -1, "pts[474].y" },
+    { 2848, offsetof(RoutePtsBlock, pts[474].z), 1, 2, 2, 2, -1, "pts[474].z" },
+    { 2850, offsetof(RoutePtsBlock, pts[475].x), 1, 2, 2, 2, -1, "pts[475].x" },
+    { 2852, offsetof(RoutePtsBlock, pts[475].y), 1, 2, 2, 2, -1, "pts[475].y" },
+    { 2854, offsetof(RoutePtsBlock, pts[475].z), 1, 2, 2, 2, -1, "pts[475].z" },
+    { 2856, offsetof(RoutePtsBlock, pts[476].x), 1, 2, 2, 2, -1, "pts[476].x" },
+    { 2858, offsetof(RoutePtsBlock, pts[476].y), 1, 2, 2, 2, -1, "pts[476].y" },
+    { 2860, offsetof(RoutePtsBlock, pts[476].z), 1, 2, 2, 2, -1, "pts[476].z" },
+    { 2862, offsetof(RoutePtsBlock, pts[477].x), 1, 2, 2, 2, -1, "pts[477].x" },
+    { 2864, offsetof(RoutePtsBlock, pts[477].y), 1, 2, 2, 2, -1, "pts[477].y" },
+    { 2866, offsetof(RoutePtsBlock, pts[477].z), 1, 2, 2, 2, -1, "pts[477].z" },
+    { 2868, offsetof(RoutePtsBlock, pts[478].x), 1, 2, 2, 2, -1, "pts[478].x" },
+    { 2870, offsetof(RoutePtsBlock, pts[478].y), 1, 2, 2, 2, -1, "pts[478].y" },
+    { 2872, offsetof(RoutePtsBlock, pts[478].z), 1, 2, 2, 2, -1, "pts[478].z" },
+    { 2874, offsetof(RoutePtsBlock, pts[479].x), 1, 2, 2, 2, -1, "pts[479].x" },
+    { 2876, offsetof(RoutePtsBlock, pts[479].y), 1, 2, 2, 2, -1, "pts[479].y" },
+    { 2878, offsetof(RoutePtsBlock, pts[479].z), 1, 2, 2, 2, -1, "pts[479].z" },
+    { 2880, offsetof(RoutePtsBlock, pts[480].x), 1, 2, 2, 2, -1, "pts[480].x" },
+    { 2882, offsetof(RoutePtsBlock, pts[480].y), 1, 2, 2, 2, -1, "pts[480].y" },
+    { 2884, offsetof(RoutePtsBlock, pts[480].z), 1, 2, 2, 2, -1, "pts[480].z" },
+    { 2886, offsetof(RoutePtsBlock, pts[481].x), 1, 2, 2, 2, -1, "pts[481].x" },
+    { 2888, offsetof(RoutePtsBlock, pts[481].y), 1, 2, 2, 2, -1, "pts[481].y" },
+    { 2890, offsetof(RoutePtsBlock, pts[481].z), 1, 2, 2, 2, -1, "pts[481].z" },
+    { 2892, offsetof(RoutePtsBlock, pts[482].x), 1, 2, 2, 2, -1, "pts[482].x" },
+    { 2894, offsetof(RoutePtsBlock, pts[482].y), 1, 2, 2, 2, -1, "pts[482].y" },
+    { 2896, offsetof(RoutePtsBlock, pts[482].z), 1, 2, 2, 2, -1, "pts[482].z" },
+    { 2898, offsetof(RoutePtsBlock, pts[483].x), 1, 2, 2, 2, -1, "pts[483].x" },
+    { 2900, offsetof(RoutePtsBlock, pts[483].y), 1, 2, 2, 2, -1, "pts[483].y" },
+    { 2902, offsetof(RoutePtsBlock, pts[483].z), 1, 2, 2, 2, -1, "pts[483].z" },
+    { 2904, offsetof(RoutePtsBlock, pts[484].x), 1, 2, 2, 2, -1, "pts[484].x" },
+    { 2906, offsetof(RoutePtsBlock, pts[484].y), 1, 2, 2, 2, -1, "pts[484].y" },
+    { 2908, offsetof(RoutePtsBlock, pts[484].z), 1, 2, 2, 2, -1, "pts[484].z" },
+    { 2910, offsetof(RoutePtsBlock, pts[485].x), 1, 2, 2, 2, -1, "pts[485].x" },
+    { 2912, offsetof(RoutePtsBlock, pts[485].y), 1, 2, 2, 2, -1, "pts[485].y" },
+    { 2914, offsetof(RoutePtsBlock, pts[485].z), 1, 2, 2, 2, -1, "pts[485].z" },
+    { 2916, offsetof(RoutePtsBlock, pts[486].x), 1, 2, 2, 2, -1, "pts[486].x" },
+    { 2918, offsetof(RoutePtsBlock, pts[486].y), 1, 2, 2, 2, -1, "pts[486].y" },
+    { 2920, offsetof(RoutePtsBlock, pts[486].z), 1, 2, 2, 2, -1, "pts[486].z" },
+    { 2922, offsetof(RoutePtsBlock, pts[487].x), 1, 2, 2, 2, -1, "pts[487].x" },
+    { 2924, offsetof(RoutePtsBlock, pts[487].y), 1, 2, 2, 2, -1, "pts[487].y" },
+    { 2926, offsetof(RoutePtsBlock, pts[487].z), 1, 2, 2, 2, -1, "pts[487].z" },
+    { 2928, offsetof(RoutePtsBlock, pts[488].x), 1, 2, 2, 2, -1, "pts[488].x" },
+    { 2930, offsetof(RoutePtsBlock, pts[488].y), 1, 2, 2, 2, -1, "pts[488].y" },
+    { 2932, offsetof(RoutePtsBlock, pts[488].z), 1, 2, 2, 2, -1, "pts[488].z" },
+    { 2934, offsetof(RoutePtsBlock, pts[489].x), 1, 2, 2, 2, -1, "pts[489].x" },
+    { 2936, offsetof(RoutePtsBlock, pts[489].y), 1, 2, 2, 2, -1, "pts[489].y" },
+    { 2938, offsetof(RoutePtsBlock, pts[489].z), 1, 2, 2, 2, -1, "pts[489].z" },
+    { 2940, offsetof(RoutePtsBlock, pts[490].x), 1, 2, 2, 2, -1, "pts[490].x" },
+    { 2942, offsetof(RoutePtsBlock, pts[490].y), 1, 2, 2, 2, -1, "pts[490].y" },
+    { 2944, offsetof(RoutePtsBlock, pts[490].z), 1, 2, 2, 2, -1, "pts[490].z" },
+    { 2946, offsetof(RoutePtsBlock, pts[491].x), 1, 2, 2, 2, -1, "pts[491].x" },
+    { 2948, offsetof(RoutePtsBlock, pts[491].y), 1, 2, 2, 2, -1, "pts[491].y" },
+    { 2950, offsetof(RoutePtsBlock, pts[491].z), 1, 2, 2, 2, -1, "pts[491].z" },
+    { 2952, offsetof(RoutePtsBlock, pts[492].x), 1, 2, 2, 2, -1, "pts[492].x" },
+    { 2954, offsetof(RoutePtsBlock, pts[492].y), 1, 2, 2, 2, -1, "pts[492].y" },
+    { 2956, offsetof(RoutePtsBlock, pts[492].z), 1, 2, 2, 2, -1, "pts[492].z" },
+    { 2958, offsetof(RoutePtsBlock, pts[493].x), 1, 2, 2, 2, -1, "pts[493].x" },
+    { 2960, offsetof(RoutePtsBlock, pts[493].y), 1, 2, 2, 2, -1, "pts[493].y" },
+    { 2962, offsetof(RoutePtsBlock, pts[493].z), 1, 2, 2, 2, -1, "pts[493].z" },
+    { 2964, offsetof(RoutePtsBlock, pts[494].x), 1, 2, 2, 2, -1, "pts[494].x" },
+    { 2966, offsetof(RoutePtsBlock, pts[494].y), 1, 2, 2, 2, -1, "pts[494].y" },
+    { 2968, offsetof(RoutePtsBlock, pts[494].z), 1, 2, 2, 2, -1, "pts[494].z" },
+    { 2970, offsetof(RoutePtsBlock, pts[495].x), 1, 2, 2, 2, -1, "pts[495].x" },
+    { 2972, offsetof(RoutePtsBlock, pts[495].y), 1, 2, 2, 2, -1, "pts[495].y" },
+    { 2974, offsetof(RoutePtsBlock, pts[495].z), 1, 2, 2, 2, -1, "pts[495].z" },
+    { 2976, offsetof(RoutePtsBlock, pts[496].x), 1, 2, 2, 2, -1, "pts[496].x" },
+    { 2978, offsetof(RoutePtsBlock, pts[496].y), 1, 2, 2, 2, -1, "pts[496].y" },
+    { 2980, offsetof(RoutePtsBlock, pts[496].z), 1, 2, 2, 2, -1, "pts[496].z" },
+    { 2982, offsetof(RoutePtsBlock, pts[497].x), 1, 2, 2, 2, -1, "pts[497].x" },
+    { 2984, offsetof(RoutePtsBlock, pts[497].y), 1, 2, 2, 2, -1, "pts[497].y" },
+    { 2986, offsetof(RoutePtsBlock, pts[497].z), 1, 2, 2, 2, -1, "pts[497].z" },
+    { 2988, offsetof(RoutePtsBlock, pts[498].x), 1, 2, 2, 2, -1, "pts[498].x" },
+    { 2990, offsetof(RoutePtsBlock, pts[498].y), 1, 2, 2, 2, -1, "pts[498].y" },
+    { 2992, offsetof(RoutePtsBlock, pts[498].z), 1, 2, 2, 2, -1, "pts[498].z" },
+    { 2994, offsetof(RoutePtsBlock, pts[499].x), 1, 2, 2, 2, -1, "pts[499].x" },
+    { 2996, offsetof(RoutePtsBlock, pts[499].y), 1, 2, 2, 2, -1, "pts[499].y" },
+    { 2998, offsetof(RoutePtsBlock, pts[499].z), 1, 2, 2, 2, -1, "pts[499].z" },
+    { 3000, offsetof(RoutePtsBlock, pts[500].x), 1, 2, 2, 2, -1, "pts[500].x" },
+    { 3002, offsetof(RoutePtsBlock, pts[500].y), 1, 2, 2, 2, -1, "pts[500].y" },
+    { 3004, offsetof(RoutePtsBlock, pts[500].z), 1, 2, 2, 2, -1, "pts[500].z" },
+    { 3006, offsetof(RoutePtsBlock, pts[501].x), 1, 2, 2, 2, -1, "pts[501].x" },
+    { 3008, offsetof(RoutePtsBlock, pts[501].y), 1, 2, 2, 2, -1, "pts[501].y" },
+    { 3010, offsetof(RoutePtsBlock, pts[501].z), 1, 2, 2, 2, -1, "pts[501].z" },
+    { 3012, offsetof(RoutePtsBlock, pts[502].x), 1, 2, 2, 2, -1, "pts[502].x" },
+    { 3014, offsetof(RoutePtsBlock, pts[502].y), 1, 2, 2, 2, -1, "pts[502].y" },
+    { 3016, offsetof(RoutePtsBlock, pts[502].z), 1, 2, 2, 2, -1, "pts[502].z" },
+    { 3018, offsetof(RoutePtsBlock, pts[503].x), 1, 2, 2, 2, -1, "pts[503].x" },
+    { 3020, offsetof(RoutePtsBlock, pts[503].y), 1, 2, 2, 2, -1, "pts[503].y" },
+    { 3022, offsetof(RoutePtsBlock, pts[503].z), 1, 2, 2, 2, -1, "pts[503].z" },
+    { 3024, offsetof(RoutePtsBlock, pts[504].x), 1, 2, 2, 2, -1, "pts[504].x" },
+    { 3026, offsetof(RoutePtsBlock, pts[504].y), 1, 2, 2, 2, -1, "pts[504].y" },
+    { 3028, offsetof(RoutePtsBlock, pts[504].z), 1, 2, 2, 2, -1, "pts[504].z" },
+    { 3030, offsetof(RoutePtsBlock, pts[505].x), 1, 2, 2, 2, -1, "pts[505].x" },
+    { 3032, offsetof(RoutePtsBlock, pts[505].y), 1, 2, 2, 2, -1, "pts[505].y" },
+    { 3034, offsetof(RoutePtsBlock, pts[505].z), 1, 2, 2, 2, -1, "pts[505].z" },
+    { 3036, offsetof(RoutePtsBlock, pts[506].x), 1, 2, 2, 2, -1, "pts[506].x" },
+    { 3038, offsetof(RoutePtsBlock, pts[506].y), 1, 2, 2, 2, -1, "pts[506].y" },
+    { 3040, offsetof(RoutePtsBlock, pts[506].z), 1, 2, 2, 2, -1, "pts[506].z" },
+    { 3042, offsetof(RoutePtsBlock, pts[507].x), 1, 2, 2, 2, -1, "pts[507].x" },
+    { 3044, offsetof(RoutePtsBlock, pts[507].y), 1, 2, 2, 2, -1, "pts[507].y" },
+    { 3046, offsetof(RoutePtsBlock, pts[507].z), 1, 2, 2, 2, -1, "pts[507].z" },
+    { 3048, offsetof(RoutePtsBlock, pts[508].x), 1, 2, 2, 2, -1, "pts[508].x" },
+    { 3050, offsetof(RoutePtsBlock, pts[508].y), 1, 2, 2, 2, -1, "pts[508].y" },
+    { 3052, offsetof(RoutePtsBlock, pts[508].z), 1, 2, 2, 2, -1, "pts[508].z" },
+    { 3054, offsetof(RoutePtsBlock, pts[509].x), 1, 2, 2, 2, -1, "pts[509].x" },
+    { 3056, offsetof(RoutePtsBlock, pts[509].y), 1, 2, 2, 2, -1, "pts[509].y" },
+    { 3058, offsetof(RoutePtsBlock, pts[509].z), 1, 2, 2, 2, -1, "pts[509].z" },
+    { 3060, offsetof(RoutePtsBlock, pts[510].x), 1, 2, 2, 2, -1, "pts[510].x" },
+    { 3062, offsetof(RoutePtsBlock, pts[510].y), 1, 2, 2, 2, -1, "pts[510].y" },
+    { 3064, offsetof(RoutePtsBlock, pts[510].z), 1, 2, 2, 2, -1, "pts[510].z" },
+    { 3066, offsetof(RoutePtsBlock, pts[511].x), 1, 2, 2, 2, -1, "pts[511].x" },
+    { 3068, offsetof(RoutePtsBlock, pts[511].y), 1, 2, 2, 2, -1, "pts[511].y" },
+    { 3070, offsetof(RoutePtsBlock, pts[511].z), 1, 2, 2, 2, -1, "pts[511].z" },
+    { 3072, offsetof(RoutePtsBlock, pts[512].x), 1, 2, 2, 2, -1, "pts[512].x" },
+    { 3074, offsetof(RoutePtsBlock, pts[512].y), 1, 2, 2, 2, -1, "pts[512].y" },
+    { 3076, offsetof(RoutePtsBlock, pts[512].z), 1, 2, 2, 2, -1, "pts[512].z" },
+    { 3078, offsetof(RoutePtsBlock, pts[513].x), 1, 2, 2, 2, -1, "pts[513].x" },
+    { 3080, offsetof(RoutePtsBlock, pts[513].y), 1, 2, 2, 2, -1, "pts[513].y" },
+    { 3082, offsetof(RoutePtsBlock, pts[513].z), 1, 2, 2, 2, -1, "pts[513].z" },
+    { 3084, offsetof(RoutePtsBlock, pts[514].x), 1, 2, 2, 2, -1, "pts[514].x" },
+    { 3086, offsetof(RoutePtsBlock, pts[514].y), 1, 2, 2, 2, -1, "pts[514].y" },
+    { 3088, offsetof(RoutePtsBlock, pts[514].z), 1, 2, 2, 2, -1, "pts[514].z" },
+    { 3090, offsetof(RoutePtsBlock, pts[515].x), 1, 2, 2, 2, -1, "pts[515].x" },
+    { 3092, offsetof(RoutePtsBlock, pts[515].y), 1, 2, 2, 2, -1, "pts[515].y" },
+    { 3094, offsetof(RoutePtsBlock, pts[515].z), 1, 2, 2, 2, -1, "pts[515].z" },
+    { 3096, offsetof(RoutePtsBlock, pts[516].x), 1, 2, 2, 2, -1, "pts[516].x" },
+    { 3098, offsetof(RoutePtsBlock, pts[516].y), 1, 2, 2, 2, -1, "pts[516].y" },
+    { 3100, offsetof(RoutePtsBlock, pts[516].z), 1, 2, 2, 2, -1, "pts[516].z" },
+    { 3102, offsetof(RoutePtsBlock, pts[517].x), 1, 2, 2, 2, -1, "pts[517].x" },
+    { 3104, offsetof(RoutePtsBlock, pts[517].y), 1, 2, 2, 2, -1, "pts[517].y" },
+    { 3106, offsetof(RoutePtsBlock, pts[517].z), 1, 2, 2, 2, -1, "pts[517].z" },
+    { 3108, offsetof(RoutePtsBlock, pts[518].x), 1, 2, 2, 2, -1, "pts[518].x" },
+    { 3110, offsetof(RoutePtsBlock, pts[518].y), 1, 2, 2, 2, -1, "pts[518].y" },
+    { 3112, offsetof(RoutePtsBlock, pts[518].z), 1, 2, 2, 2, -1, "pts[518].z" },
+    { 3114, offsetof(RoutePtsBlock, pts[519].x), 1, 2, 2, 2, -1, "pts[519].x" },
+    { 3116, offsetof(RoutePtsBlock, pts[519].y), 1, 2, 2, 2, -1, "pts[519].y" },
+    { 3118, offsetof(RoutePtsBlock, pts[519].z), 1, 2, 2, 2, -1, "pts[519].z" },
+    { 3120, offsetof(RoutePtsBlock, pts[520].x), 1, 2, 2, 2, -1, "pts[520].x" },
+    { 3122, offsetof(RoutePtsBlock, pts[520].y), 1, 2, 2, 2, -1, "pts[520].y" },
+    { 3124, offsetof(RoutePtsBlock, pts[520].z), 1, 2, 2, 2, -1, "pts[520].z" },
+    { 3126, offsetof(RoutePtsBlock, pts[521].x), 1, 2, 2, 2, -1, "pts[521].x" },
+    { 3128, offsetof(RoutePtsBlock, pts[521].y), 1, 2, 2, 2, -1, "pts[521].y" },
+    { 3130, offsetof(RoutePtsBlock, pts[521].z), 1, 2, 2, 2, -1, "pts[521].z" },
+    { 3132, offsetof(RoutePtsBlock, pts[522].x), 1, 2, 2, 2, -1, "pts[522].x" },
+    { 3134, offsetof(RoutePtsBlock, pts[522].y), 1, 2, 2, 2, -1, "pts[522].y" },
+    { 3136, offsetof(RoutePtsBlock, pts[522].z), 1, 2, 2, 2, -1, "pts[522].z" },
+    { 3138, offsetof(RoutePtsBlock, pts[523].x), 1, 2, 2, 2, -1, "pts[523].x" },
+    { 3140, offsetof(RoutePtsBlock, pts[523].y), 1, 2, 2, 2, -1, "pts[523].y" },
+    { 3142, offsetof(RoutePtsBlock, pts[523].z), 1, 2, 2, 2, -1, "pts[523].z" },
+    { 3144, offsetof(RoutePtsBlock, pts[524].x), 1, 2, 2, 2, -1, "pts[524].x" },
+    { 3146, offsetof(RoutePtsBlock, pts[524].y), 1, 2, 2, 2, -1, "pts[524].y" },
+    { 3148, offsetof(RoutePtsBlock, pts[524].z), 1, 2, 2, 2, -1, "pts[524].z" },
+    { 3150, offsetof(RoutePtsBlock, pts[525].x), 1, 2, 2, 2, -1, "pts[525].x" },
+    { 3152, offsetof(RoutePtsBlock, pts[525].y), 1, 2, 2, 2, -1, "pts[525].y" },
+    { 3154, offsetof(RoutePtsBlock, pts[525].z), 1, 2, 2, 2, -1, "pts[525].z" },
+    { 3156, offsetof(RoutePtsBlock, pts[526].x), 1, 2, 2, 2, -1, "pts[526].x" },
+    { 3158, offsetof(RoutePtsBlock, pts[526].y), 1, 2, 2, 2, -1, "pts[526].y" },
+    { 3160, offsetof(RoutePtsBlock, pts[526].z), 1, 2, 2, 2, -1, "pts[526].z" },
+    { 3162, offsetof(RoutePtsBlock, pts[527].x), 1, 2, 2, 2, -1, "pts[527].x" },
+    { 3164, offsetof(RoutePtsBlock, pts[527].y), 1, 2, 2, 2, -1, "pts[527].y" },
+    { 3166, offsetof(RoutePtsBlock, pts[527].z), 1, 2, 2, 2, -1, "pts[527].z" },
+    { 3168, offsetof(RoutePtsBlock, pts[528].x), 1, 2, 2, 2, -1, "pts[528].x" },
+    { 3170, offsetof(RoutePtsBlock, pts[528].y), 1, 2, 2, 2, -1, "pts[528].y" },
+    { 3172, offsetof(RoutePtsBlock, pts[528].z), 1, 2, 2, 2, -1, "pts[528].z" },
+    { 3174, offsetof(RoutePtsBlock, pts[529].x), 1, 2, 2, 2, -1, "pts[529].x" },
+    { 3176, offsetof(RoutePtsBlock, pts[529].y), 1, 2, 2, 2, -1, "pts[529].y" },
+    { 3178, offsetof(RoutePtsBlock, pts[529].z), 1, 2, 2, 2, -1, "pts[529].z" },
+    { 3180, offsetof(RoutePtsBlock, pts[530].x), 1, 2, 2, 2, -1, "pts[530].x" },
+    { 3182, offsetof(RoutePtsBlock, pts[530].y), 1, 2, 2, 2, -1, "pts[530].y" },
+    { 3184, offsetof(RoutePtsBlock, pts[530].z), 1, 2, 2, 2, -1, "pts[530].z" },
+    { 3186, offsetof(RoutePtsBlock, pts[531].x), 1, 2, 2, 2, -1, "pts[531].x" },
+    { 3188, offsetof(RoutePtsBlock, pts[531].y), 1, 2, 2, 2, -1, "pts[531].y" },
+    { 3190, offsetof(RoutePtsBlock, pts[531].z), 1, 2, 2, 2, -1, "pts[531].z" },
+    { 3192, offsetof(RoutePtsBlock, pts[532].x), 1, 2, 2, 2, -1, "pts[532].x" },
+    { 3194, offsetof(RoutePtsBlock, pts[532].y), 1, 2, 2, 2, -1, "pts[532].y" },
+    { 3196, offsetof(RoutePtsBlock, pts[532].z), 1, 2, 2, 2, -1, "pts[532].z" },
+    { 3198, offsetof(RoutePtsBlock, pts[533].x), 1, 2, 2, 2, -1, "pts[533].x" },
+    { 3200, offsetof(RoutePtsBlock, pts[533].y), 1, 2, 2, 2, -1, "pts[533].y" },
+    { 3202, offsetof(RoutePtsBlock, pts[533].z), 1, 2, 2, 2, -1, "pts[533].z" },
+    { 3204, offsetof(RoutePtsBlock, pts[534].x), 1, 2, 2, 2, -1, "pts[534].x" },
+    { 3206, offsetof(RoutePtsBlock, pts[534].y), 1, 2, 2, 2, -1, "pts[534].y" },
+    { 3208, offsetof(RoutePtsBlock, pts[534].z), 1, 2, 2, 2, -1, "pts[534].z" },
+    { 3210, offsetof(RoutePtsBlock, pts[535].x), 1, 2, 2, 2, -1, "pts[535].x" },
+    { 3212, offsetof(RoutePtsBlock, pts[535].y), 1, 2, 2, 2, -1, "pts[535].y" },
+    { 3214, offsetof(RoutePtsBlock, pts[535].z), 1, 2, 2, 2, -1, "pts[535].z" },
+    { 3216, offsetof(RoutePtsBlock, pts[536].x), 1, 2, 2, 2, -1, "pts[536].x" },
+    { 3218, offsetof(RoutePtsBlock, pts[536].y), 1, 2, 2, 2, -1, "pts[536].y" },
+    { 3220, offsetof(RoutePtsBlock, pts[536].z), 1, 2, 2, 2, -1, "pts[536].z" },
+    { 3222, offsetof(RoutePtsBlock, pts[537].x), 1, 2, 2, 2, -1, "pts[537].x" },
+    { 3224, offsetof(RoutePtsBlock, pts[537].y), 1, 2, 2, 2, -1, "pts[537].y" },
+    { 3226, offsetof(RoutePtsBlock, pts[537].z), 1, 2, 2, 2, -1, "pts[537].z" },
+    { 3228, offsetof(RoutePtsBlock, pts[538].x), 1, 2, 2, 2, -1, "pts[538].x" },
+    { 3230, offsetof(RoutePtsBlock, pts[538].y), 1, 2, 2, 2, -1, "pts[538].y" },
+    { 3232, offsetof(RoutePtsBlock, pts[538].z), 1, 2, 2, 2, -1, "pts[538].z" },
+    { 3234, offsetof(RoutePtsBlock, pts[539].x), 1, 2, 2, 2, -1, "pts[539].x" },
+    { 3236, offsetof(RoutePtsBlock, pts[539].y), 1, 2, 2, 2, -1, "pts[539].y" },
+    { 3238, offsetof(RoutePtsBlock, pts[539].z), 1, 2, 2, 2, -1, "pts[539].z" },
+    { 3240, offsetof(RoutePtsBlock, pts[540].x), 1, 2, 2, 2, -1, "pts[540].x" },
+    { 3242, offsetof(RoutePtsBlock, pts[540].y), 1, 2, 2, 2, -1, "pts[540].y" },
+    { 3244, offsetof(RoutePtsBlock, pts[540].z), 1, 2, 2, 2, -1, "pts[540].z" },
+    { 3246, offsetof(RoutePtsBlock, pts[541].x), 1, 2, 2, 2, -1, "pts[541].x" },
+    { 3248, offsetof(RoutePtsBlock, pts[541].y), 1, 2, 2, 2, -1, "pts[541].y" },
+    { 3250, offsetof(RoutePtsBlock, pts[541].z), 1, 2, 2, 2, -1, "pts[541].z" },
+    { 3252, offsetof(RoutePtsBlock, pts[542].x), 1, 2, 2, 2, -1, "pts[542].x" },
+    { 3254, offsetof(RoutePtsBlock, pts[542].y), 1, 2, 2, 2, -1, "pts[542].y" },
+    { 3256, offsetof(RoutePtsBlock, pts[542].z), 1, 2, 2, 2, -1, "pts[542].z" },
+    { 3258, offsetof(RoutePtsBlock, pts[543].x), 1, 2, 2, 2, -1, "pts[543].x" },
+    { 3260, offsetof(RoutePtsBlock, pts[543].y), 1, 2, 2, 2, -1, "pts[543].y" },
+    { 3262, offsetof(RoutePtsBlock, pts[543].z), 1, 2, 2, 2, -1, "pts[543].z" },
+    { 3264, offsetof(RoutePtsBlock, pts[544].x), 1, 2, 2, 2, -1, "pts[544].x" },
+    { 3266, offsetof(RoutePtsBlock, pts[544].y), 1, 2, 2, 2, -1, "pts[544].y" },
+    { 3268, offsetof(RoutePtsBlock, pts[544].z), 1, 2, 2, 2, -1, "pts[544].z" },
+    { 3270, offsetof(RoutePtsBlock, pts[545].x), 1, 2, 2, 2, -1, "pts[545].x" },
+    { 3272, offsetof(RoutePtsBlock, pts[545].y), 1, 2, 2, 2, -1, "pts[545].y" },
+    { 3274, offsetof(RoutePtsBlock, pts[545].z), 1, 2, 2, 2, -1, "pts[545].z" },
+    { 3276, offsetof(RoutePtsBlock, pts[546].x), 1, 2, 2, 2, -1, "pts[546].x" },
+    { 3278, offsetof(RoutePtsBlock, pts[546].y), 1, 2, 2, 2, -1, "pts[546].y" },
+    { 3280, offsetof(RoutePtsBlock, pts[546].z), 1, 2, 2, 2, -1, "pts[546].z" },
+    { 3282, offsetof(RoutePtsBlock, pts[547].x), 1, 2, 2, 2, -1, "pts[547].x" },
+    { 3284, offsetof(RoutePtsBlock, pts[547].y), 1, 2, 2, 2, -1, "pts[547].y" },
+    { 3286, offsetof(RoutePtsBlock, pts[547].z), 1, 2, 2, 2, -1, "pts[547].z" },
+    { 3288, offsetof(RoutePtsBlock, pts[548].x), 1, 2, 2, 2, -1, "pts[548].x" },
+    { 3290, offsetof(RoutePtsBlock, pts[548].y), 1, 2, 2, 2, -1, "pts[548].y" },
+    { 3292, offsetof(RoutePtsBlock, pts[548].z), 1, 2, 2, 2, -1, "pts[548].z" },
+    { 3294, offsetof(RoutePtsBlock, pts[549].x), 1, 2, 2, 2, -1, "pts[549].x" },
+    { 3296, offsetof(RoutePtsBlock, pts[549].y), 1, 2, 2, 2, -1, "pts[549].y" },
+    { 3298, offsetof(RoutePtsBlock, pts[549].z), 1, 2, 2, 2, -1, "pts[549].z" },
+    { 3300, offsetof(RoutePtsBlock, pts[550].x), 1, 2, 2, 2, -1, "pts[550].x" },
+    { 3302, offsetof(RoutePtsBlock, pts[550].y), 1, 2, 2, 2, -1, "pts[550].y" },
+    { 3304, offsetof(RoutePtsBlock, pts[550].z), 1, 2, 2, 2, -1, "pts[550].z" },
+    { 3306, offsetof(RoutePtsBlock, pts[551].x), 1, 2, 2, 2, -1, "pts[551].x" },
+    { 3308, offsetof(RoutePtsBlock, pts[551].y), 1, 2, 2, 2, -1, "pts[551].y" },
+    { 3310, offsetof(RoutePtsBlock, pts[551].z), 1, 2, 2, 2, -1, "pts[551].z" },
+    { 3312, offsetof(RoutePtsBlock, pts[552].x), 1, 2, 2, 2, -1, "pts[552].x" },
+    { 3314, offsetof(RoutePtsBlock, pts[552].y), 1, 2, 2, 2, -1, "pts[552].y" },
+    { 3316, offsetof(RoutePtsBlock, pts[552].z), 1, 2, 2, 2, -1, "pts[552].z" },
+    { 3318, offsetof(RoutePtsBlock, pts[553].x), 1, 2, 2, 2, -1, "pts[553].x" },
+    { 3320, offsetof(RoutePtsBlock, pts[553].y), 1, 2, 2, 2, -1, "pts[553].y" },
+    { 3322, offsetof(RoutePtsBlock, pts[553].z), 1, 2, 2, 2, -1, "pts[553].z" },
+    { 3324, offsetof(RoutePtsBlock, pts[554].x), 1, 2, 2, 2, -1, "pts[554].x" },
+    { 3326, offsetof(RoutePtsBlock, pts[554].y), 1, 2, 2, 2, -1, "pts[554].y" },
+    { 3328, offsetof(RoutePtsBlock, pts[554].z), 1, 2, 2, 2, -1, "pts[554].z" },
+    { 3330, offsetof(RoutePtsBlock, pts[555].x), 1, 2, 2, 2, -1, "pts[555].x" },
+    { 3332, offsetof(RoutePtsBlock, pts[555].y), 1, 2, 2, 2, -1, "pts[555].y" },
+    { 3334, offsetof(RoutePtsBlock, pts[555].z), 1, 2, 2, 2, -1, "pts[555].z" },
+    { 3336, offsetof(RoutePtsBlock, pts[556].x), 1, 2, 2, 2, -1, "pts[556].x" },
+    { 3338, offsetof(RoutePtsBlock, pts[556].y), 1, 2, 2, 2, -1, "pts[556].y" },
+    { 3340, offsetof(RoutePtsBlock, pts[556].z), 1, 2, 2, 2, -1, "pts[556].z" },
+    { 3342, offsetof(RoutePtsBlock, pts[557].x), 1, 2, 2, 2, -1, "pts[557].x" },
+    { 3344, offsetof(RoutePtsBlock, pts[557].y), 1, 2, 2, 2, -1, "pts[557].y" },
+    { 3346, offsetof(RoutePtsBlock, pts[557].z), 1, 2, 2, 2, -1, "pts[557].z" },
+    { 3348, offsetof(RoutePtsBlock, pts[558].x), 1, 2, 2, 2, -1, "pts[558].x" },
+    { 3350, offsetof(RoutePtsBlock, pts[558].y), 1, 2, 2, 2, -1, "pts[558].y" },
+    { 3352, offsetof(RoutePtsBlock, pts[558].z), 1, 2, 2, 2, -1, "pts[558].z" },
+    { 3354, offsetof(RoutePtsBlock, pts[559].x), 1, 2, 2, 2, -1, "pts[559].x" },
+    { 3356, offsetof(RoutePtsBlock, pts[559].y), 1, 2, 2, 2, -1, "pts[559].y" },
+    { 3358, offsetof(RoutePtsBlock, pts[559].z), 1, 2, 2, 2, -1, "pts[559].z" },
+    { 3360, offsetof(RoutePtsBlock, pts[560].x), 1, 2, 2, 2, -1, "pts[560].x" },
+    { 3362, offsetof(RoutePtsBlock, pts[560].y), 1, 2, 2, 2, -1, "pts[560].y" },
+    { 3364, offsetof(RoutePtsBlock, pts[560].z), 1, 2, 2, 2, -1, "pts[560].z" },
+    { 3366, offsetof(RoutePtsBlock, pts[561].x), 1, 2, 2, 2, -1, "pts[561].x" },
+    { 3368, offsetof(RoutePtsBlock, pts[561].y), 1, 2, 2, 2, -1, "pts[561].y" },
+    { 3370, offsetof(RoutePtsBlock, pts[561].z), 1, 2, 2, 2, -1, "pts[561].z" },
+    { 3372, offsetof(RoutePtsBlock, pts[562].x), 1, 2, 2, 2, -1, "pts[562].x" },
+    { 3374, offsetof(RoutePtsBlock, pts[562].y), 1, 2, 2, 2, -1, "pts[562].y" },
+    { 3376, offsetof(RoutePtsBlock, pts[562].z), 1, 2, 2, 2, -1, "pts[562].z" },
+    { 3378, offsetof(RoutePtsBlock, pts[563].x), 1, 2, 2, 2, -1, "pts[563].x" },
+    { 3380, offsetof(RoutePtsBlock, pts[563].y), 1, 2, 2, 2, -1, "pts[563].y" },
+    { 3382, offsetof(RoutePtsBlock, pts[563].z), 1, 2, 2, 2, -1, "pts[563].z" },
+    { 3384, offsetof(RoutePtsBlock, pts[564].x), 1, 2, 2, 2, -1, "pts[564].x" },
+    { 3386, offsetof(RoutePtsBlock, pts[564].y), 1, 2, 2, 2, -1, "pts[564].y" },
+    { 3388, offsetof(RoutePtsBlock, pts[564].z), 1, 2, 2, 2, -1, "pts[564].z" },
+    { 3390, offsetof(RoutePtsBlock, pts[565].x), 1, 2, 2, 2, -1, "pts[565].x" },
+    { 3392, offsetof(RoutePtsBlock, pts[565].y), 1, 2, 2, 2, -1, "pts[565].y" },
+    { 3394, offsetof(RoutePtsBlock, pts[565].z), 1, 2, 2, 2, -1, "pts[565].z" },
+    { 3396, offsetof(RoutePtsBlock, pts[566].x), 1, 2, 2, 2, -1, "pts[566].x" },
+    { 3398, offsetof(RoutePtsBlock, pts[566].y), 1, 2, 2, 2, -1, "pts[566].y" },
+    { 3400, offsetof(RoutePtsBlock, pts[566].z), 1, 2, 2, 2, -1, "pts[566].z" },
+    { 3402, offsetof(RoutePtsBlock, pts[567].x), 1, 2, 2, 2, -1, "pts[567].x" },
+    { 3404, offsetof(RoutePtsBlock, pts[567].y), 1, 2, 2, 2, -1, "pts[567].y" },
+    { 3406, offsetof(RoutePtsBlock, pts[567].z), 1, 2, 2, 2, -1, "pts[567].z" },
+    { 3408, offsetof(RoutePtsBlock, pts[568].x), 1, 2, 2, 2, -1, "pts[568].x" },
+    { 3410, offsetof(RoutePtsBlock, pts[568].y), 1, 2, 2, 2, -1, "pts[568].y" },
+    { 3412, offsetof(RoutePtsBlock, pts[568].z), 1, 2, 2, 2, -1, "pts[568].z" },
+    { 3414, offsetof(RoutePtsBlock, pts[569].x), 1, 2, 2, 2, -1, "pts[569].x" },
+    { 3416, offsetof(RoutePtsBlock, pts[569].y), 1, 2, 2, 2, -1, "pts[569].y" },
+    { 3418, offsetof(RoutePtsBlock, pts[569].z), 1, 2, 2, 2, -1, "pts[569].z" },
+    { 3420, offsetof(RoutePtsBlock, pts[570].x), 1, 2, 2, 2, -1, "pts[570].x" },
+    { 3422, offsetof(RoutePtsBlock, pts[570].y), 1, 2, 2, 2, -1, "pts[570].y" },
+    { 3424, offsetof(RoutePtsBlock, pts[570].z), 1, 2, 2, 2, -1, "pts[570].z" },
+    { 3426, offsetof(RoutePtsBlock, pts[571].x), 1, 2, 2, 2, -1, "pts[571].x" },
+    { 3428, offsetof(RoutePtsBlock, pts[571].y), 1, 2, 2, 2, -1, "pts[571].y" },
+    { 3430, offsetof(RoutePtsBlock, pts[571].z), 1, 2, 2, 2, -1, "pts[571].z" },
+    { 3432, offsetof(RoutePtsBlock, pts[572].x), 1, 2, 2, 2, -1, "pts[572].x" },
+    { 3434, offsetof(RoutePtsBlock, pts[572].y), 1, 2, 2, 2, -1, "pts[572].y" },
+    { 3436, offsetof(RoutePtsBlock, pts[572].z), 1, 2, 2, 2, -1, "pts[572].z" },
+    { 3438, offsetof(RoutePtsBlock, pts[573].x), 1, 2, 2, 2, -1, "pts[573].x" },
+    { 3440, offsetof(RoutePtsBlock, pts[573].y), 1, 2, 2, 2, -1, "pts[573].y" },
+    { 3442, offsetof(RoutePtsBlock, pts[573].z), 1, 2, 2, 2, -1, "pts[573].z" },
+    { 3444, offsetof(RoutePtsBlock, pts[574].x), 1, 2, 2, 2, -1, "pts[574].x" },
+    { 3446, offsetof(RoutePtsBlock, pts[574].y), 1, 2, 2, 2, -1, "pts[574].y" },
+    { 3448, offsetof(RoutePtsBlock, pts[574].z), 1, 2, 2, 2, -1, "pts[574].z" },
+    { 3450, offsetof(RoutePtsBlock, pts[575].x), 1, 2, 2, 2, -1, "pts[575].x" },
+    { 3452, offsetof(RoutePtsBlock, pts[575].y), 1, 2, 2, 2, -1, "pts[575].y" },
+    { 3454, offsetof(RoutePtsBlock, pts[575].z), 1, 2, 2, 2, -1, "pts[575].z" },
+    { 3456, offsetof(RoutePtsBlock, pts[576].x), 1, 2, 2, 2, -1, "pts[576].x" },
+    { 3458, offsetof(RoutePtsBlock, pts[576].y), 1, 2, 2, 2, -1, "pts[576].y" },
+    { 3460, offsetof(RoutePtsBlock, pts[576].z), 1, 2, 2, 2, -1, "pts[576].z" },
+    { 3462, offsetof(RoutePtsBlock, pts[577].x), 1, 2, 2, 2, -1, "pts[577].x" },
+    { 3464, offsetof(RoutePtsBlock, pts[577].y), 1, 2, 2, 2, -1, "pts[577].y" },
+    { 3466, offsetof(RoutePtsBlock, pts[577].z), 1, 2, 2, 2, -1, "pts[577].z" },
+    { 3468, offsetof(RoutePtsBlock, pts[578].x), 1, 2, 2, 2, -1, "pts[578].x" },
+    { 3470, offsetof(RoutePtsBlock, pts[578].y), 1, 2, 2, 2, -1, "pts[578].y" },
+    { 3472, offsetof(RoutePtsBlock, pts[578].z), 1, 2, 2, 2, -1, "pts[578].z" },
+    { 3474, offsetof(RoutePtsBlock, pts[579].x), 1, 2, 2, 2, -1, "pts[579].x" },
+    { 3476, offsetof(RoutePtsBlock, pts[579].y), 1, 2, 2, 2, -1, "pts[579].y" },
+    { 3478, offsetof(RoutePtsBlock, pts[579].z), 1, 2, 2, 2, -1, "pts[579].z" },
+    { 3480, offsetof(RoutePtsBlock, pts[580].x), 1, 2, 2, 2, -1, "pts[580].x" },
+    { 3482, offsetof(RoutePtsBlock, pts[580].y), 1, 2, 2, 2, -1, "pts[580].y" },
+    { 3484, offsetof(RoutePtsBlock, pts[580].z), 1, 2, 2, 2, -1, "pts[580].z" },
+    { 3486, offsetof(RoutePtsBlock, pts[581].x), 1, 2, 2, 2, -1, "pts[581].x" },
+    { 3488, offsetof(RoutePtsBlock, pts[581].y), 1, 2, 2, 2, -1, "pts[581].y" },
+    { 3490, offsetof(RoutePtsBlock, pts[581].z), 1, 2, 2, 2, -1, "pts[581].z" },
+    { 3492, offsetof(RoutePtsBlock, pts[582].x), 1, 2, 2, 2, -1, "pts[582].x" },
+    { 3494, offsetof(RoutePtsBlock, pts[582].y), 1, 2, 2, 2, -1, "pts[582].y" },
+    { 3496, offsetof(RoutePtsBlock, pts[582].z), 1, 2, 2, 2, -1, "pts[582].z" },
+    { 3498, offsetof(RoutePtsBlock, pts[583].x), 1, 2, 2, 2, -1, "pts[583].x" },
+    { 3500, offsetof(RoutePtsBlock, pts[583].y), 1, 2, 2, 2, -1, "pts[583].y" },
+    { 3502, offsetof(RoutePtsBlock, pts[583].z), 1, 2, 2, 2, -1, "pts[583].z" },
+    { 3504, offsetof(RoutePtsBlock, pts[584].x), 1, 2, 2, 2, -1, "pts[584].x" },
+    { 3506, offsetof(RoutePtsBlock, pts[584].y), 1, 2, 2, 2, -1, "pts[584].y" },
+    { 3508, offsetof(RoutePtsBlock, pts[584].z), 1, 2, 2, 2, -1, "pts[584].z" },
+    { 3510, offsetof(RoutePtsBlock, pts[585].x), 1, 2, 2, 2, -1, "pts[585].x" },
+    { 3512, offsetof(RoutePtsBlock, pts[585].y), 1, 2, 2, 2, -1, "pts[585].y" },
+    { 3514, offsetof(RoutePtsBlock, pts[585].z), 1, 2, 2, 2, -1, "pts[585].z" },
+    { 3516, offsetof(RoutePtsBlock, pts[586].x), 1, 2, 2, 2, -1, "pts[586].x" },
+    { 3518, offsetof(RoutePtsBlock, pts[586].y), 1, 2, 2, 2, -1, "pts[586].y" },
+    { 3520, offsetof(RoutePtsBlock, pts[586].z), 1, 2, 2, 2, -1, "pts[586].z" },
+    { 3522, offsetof(RoutePtsBlock, pts[587].x), 1, 2, 2, 2, -1, "pts[587].x" },
+    { 3524, offsetof(RoutePtsBlock, pts[587].y), 1, 2, 2, 2, -1, "pts[587].y" },
+    { 3526, offsetof(RoutePtsBlock, pts[587].z), 1, 2, 2, 2, -1, "pts[587].z" },
+    { 3528, offsetof(RoutePtsBlock, pts[588].x), 1, 2, 2, 2, -1, "pts[588].x" },
+    { 3530, offsetof(RoutePtsBlock, pts[588].y), 1, 2, 2, 2, -1, "pts[588].y" },
+    { 3532, offsetof(RoutePtsBlock, pts[588].z), 1, 2, 2, 2, -1, "pts[588].z" },
+    { 3534, offsetof(RoutePtsBlock, pts[589].x), 1, 2, 2, 2, -1, "pts[589].x" },
+    { 3536, offsetof(RoutePtsBlock, pts[589].y), 1, 2, 2, 2, -1, "pts[589].y" },
+    { 3538, offsetof(RoutePtsBlock, pts[589].z), 1, 2, 2, 2, -1, "pts[589].z" },
+    { 3540, offsetof(RoutePtsBlock, pts[590].x), 1, 2, 2, 2, -1, "pts[590].x" },
+    { 3542, offsetof(RoutePtsBlock, pts[590].y), 1, 2, 2, 2, -1, "pts[590].y" },
+    { 3544, offsetof(RoutePtsBlock, pts[590].z), 1, 2, 2, 2, -1, "pts[590].z" },
+    { 3546, offsetof(RoutePtsBlock, pts[591].x), 1, 2, 2, 2, -1, "pts[591].x" },
+    { 3548, offsetof(RoutePtsBlock, pts[591].y), 1, 2, 2, 2, -1, "pts[591].y" },
+    { 3550, offsetof(RoutePtsBlock, pts[591].z), 1, 2, 2, 2, -1, "pts[591].z" },
+    { 3552, offsetof(RoutePtsBlock, pts[592].x), 1, 2, 2, 2, -1, "pts[592].x" },
+    { 3554, offsetof(RoutePtsBlock, pts[592].y), 1, 2, 2, 2, -1, "pts[592].y" },
+    { 3556, offsetof(RoutePtsBlock, pts[592].z), 1, 2, 2, 2, -1, "pts[592].z" },
+    { 3558, offsetof(RoutePtsBlock, pts[593].x), 1, 2, 2, 2, -1, "pts[593].x" },
+    { 3560, offsetof(RoutePtsBlock, pts[593].y), 1, 2, 2, 2, -1, "pts[593].y" },
+    { 3562, offsetof(RoutePtsBlock, pts[593].z), 1, 2, 2, 2, -1, "pts[593].z" },
+    { 3564, offsetof(RoutePtsBlock, pts[594].x), 1, 2, 2, 2, -1, "pts[594].x" },
+    { 3566, offsetof(RoutePtsBlock, pts[594].y), 1, 2, 2, 2, -1, "pts[594].y" },
+    { 3568, offsetof(RoutePtsBlock, pts[594].z), 1, 2, 2, 2, -1, "pts[594].z" },
+    { 3570, offsetof(RoutePtsBlock, pts[595].x), 1, 2, 2, 2, -1, "pts[595].x" },
+    { 3572, offsetof(RoutePtsBlock, pts[595].y), 1, 2, 2, 2, -1, "pts[595].y" },
+    { 3574, offsetof(RoutePtsBlock, pts[595].z), 1, 2, 2, 2, -1, "pts[595].z" },
+    { 3576, offsetof(RoutePtsBlock, pts[596].x), 1, 2, 2, 2, -1, "pts[596].x" },
+    { 3578, offsetof(RoutePtsBlock, pts[596].y), 1, 2, 2, 2, -1, "pts[596].y" },
+    { 3580, offsetof(RoutePtsBlock, pts[596].z), 1, 2, 2, 2, -1, "pts[596].z" },
+    { 3582, offsetof(RoutePtsBlock, pts[597].x), 1, 2, 2, 2, -1, "pts[597].x" },
+    { 3584, offsetof(RoutePtsBlock, pts[597].y), 1, 2, 2, 2, -1, "pts[597].y" },
+    { 3586, offsetof(RoutePtsBlock, pts[597].z), 1, 2, 2, 2, -1, "pts[597].z" },
+    { 3588, offsetof(RoutePtsBlock, pts[598].x), 1, 2, 2, 2, -1, "pts[598].x" },
+    { 3590, offsetof(RoutePtsBlock, pts[598].y), 1, 2, 2, 2, -1, "pts[598].y" },
+    { 3592, offsetof(RoutePtsBlock, pts[598].z), 1, 2, 2, 2, -1, "pts[598].z" },
+    { 3594, offsetof(RoutePtsBlock, pts[599].x), 1, 2, 2, 2, -1, "pts[599].x" },
+    { 3596, offsetof(RoutePtsBlock, pts[599].y), 1, 2, 2, 2, -1, "pts[599].y" },
+    { 3598, offsetof(RoutePtsBlock, pts[599].z), 1, 2, 2, 2, -1, "pts[599].z" },
+    { 3600, offsetof(RoutePtsBlock, pts[600].x), 1, 2, 2, 2, -1, "pts[600].x" },
+    { 3602, offsetof(RoutePtsBlock, pts[600].y), 1, 2, 2, 2, -1, "pts[600].y" },
+    { 3604, offsetof(RoutePtsBlock, pts[600].z), 1, 2, 2, 2, -1, "pts[600].z" },
+    { 3606, offsetof(RoutePtsBlock, pts[601].x), 1, 2, 2, 2, -1, "pts[601].x" },
+    { 3608, offsetof(RoutePtsBlock, pts[601].y), 1, 2, 2, 2, -1, "pts[601].y" },
+    { 3610, offsetof(RoutePtsBlock, pts[601].z), 1, 2, 2, 2, -1, "pts[601].z" },
+    { 3612, offsetof(RoutePtsBlock, pts[602].x), 1, 2, 2, 2, -1, "pts[602].x" },
+    { 3614, offsetof(RoutePtsBlock, pts[602].y), 1, 2, 2, 2, -1, "pts[602].y" },
+    { 3616, offsetof(RoutePtsBlock, pts[602].z), 1, 2, 2, 2, -1, "pts[602].z" },
+    { 3618, offsetof(RoutePtsBlock, pts[603].x), 1, 2, 2, 2, -1, "pts[603].x" },
+    { 3620, offsetof(RoutePtsBlock, pts[603].y), 1, 2, 2, 2, -1, "pts[603].y" },
+    { 3622, offsetof(RoutePtsBlock, pts[603].z), 1, 2, 2, 2, -1, "pts[603].z" },
+    { 3624, offsetof(RoutePtsBlock, pts[604].x), 1, 2, 2, 2, -1, "pts[604].x" },
+    { 3626, offsetof(RoutePtsBlock, pts[604].y), 1, 2, 2, 2, -1, "pts[604].y" },
+    { 3628, offsetof(RoutePtsBlock, pts[604].z), 1, 2, 2, 2, -1, "pts[604].z" },
+    { 3630, offsetof(RoutePtsBlock, pts[605].x), 1, 2, 2, 2, -1, "pts[605].x" },
+    { 3632, offsetof(RoutePtsBlock, pts[605].y), 1, 2, 2, 2, -1, "pts[605].y" },
+    { 3634, offsetof(RoutePtsBlock, pts[605].z), 1, 2, 2, 2, -1, "pts[605].z" },
+    { 3636, offsetof(RoutePtsBlock, pts[606].x), 1, 2, 2, 2, -1, "pts[606].x" },
+    { 3638, offsetof(RoutePtsBlock, pts[606].y), 1, 2, 2, 2, -1, "pts[606].y" },
+    { 3640, offsetof(RoutePtsBlock, pts[606].z), 1, 2, 2, 2, -1, "pts[606].z" },
+    { 3642, offsetof(RoutePtsBlock, pts[607].x), 1, 2, 2, 2, -1, "pts[607].x" },
+    { 3644, offsetof(RoutePtsBlock, pts[607].y), 1, 2, 2, 2, -1, "pts[607].y" },
+    { 3646, offsetof(RoutePtsBlock, pts[607].z), 1, 2, 2, 2, -1, "pts[607].z" },
+    { 3648, offsetof(RoutePtsBlock, pts[608].x), 1, 2, 2, 2, -1, "pts[608].x" },
+    { 3650, offsetof(RoutePtsBlock, pts[608].y), 1, 2, 2, 2, -1, "pts[608].y" },
+    { 3652, offsetof(RoutePtsBlock, pts[608].z), 1, 2, 2, 2, -1, "pts[608].z" },
+    { 3654, offsetof(RoutePtsBlock, pts[609].x), 1, 2, 2, 2, -1, "pts[609].x" },
+    { 3656, offsetof(RoutePtsBlock, pts[609].y), 1, 2, 2, 2, -1, "pts[609].y" },
+    { 3658, offsetof(RoutePtsBlock, pts[609].z), 1, 2, 2, 2, -1, "pts[609].z" },
+    { 3660, offsetof(RoutePtsBlock, pts[610].x), 1, 2, 2, 2, -1, "pts[610].x" },
+    { 3662, offsetof(RoutePtsBlock, pts[610].y), 1, 2, 2, 2, -1, "pts[610].y" },
+    { 3664, offsetof(RoutePtsBlock, pts[610].z), 1, 2, 2, 2, -1, "pts[610].z" },
+    { 3666, offsetof(RoutePtsBlock, pts[611].x), 1, 2, 2, 2, -1, "pts[611].x" },
+    { 3668, offsetof(RoutePtsBlock, pts[611].y), 1, 2, 2, 2, -1, "pts[611].y" },
+    { 3670, offsetof(RoutePtsBlock, pts[611].z), 1, 2, 2, 2, -1, "pts[611].z" },
+    { 3672, offsetof(RoutePtsBlock, pts[612].x), 1, 2, 2, 2, -1, "pts[612].x" },
+    { 3674, offsetof(RoutePtsBlock, pts[612].y), 1, 2, 2, 2, -1, "pts[612].y" },
+    { 3676, offsetof(RoutePtsBlock, pts[612].z), 1, 2, 2, 2, -1, "pts[612].z" },
+    { 3678, offsetof(RoutePtsBlock, pts[613].x), 1, 2, 2, 2, -1, "pts[613].x" },
+    { 3680, offsetof(RoutePtsBlock, pts[613].y), 1, 2, 2, 2, -1, "pts[613].y" },
+    { 3682, offsetof(RoutePtsBlock, pts[613].z), 1, 2, 2, 2, -1, "pts[613].z" },
+    { 3684, offsetof(RoutePtsBlock, pts[614].x), 1, 2, 2, 2, -1, "pts[614].x" },
+    { 3686, offsetof(RoutePtsBlock, pts[614].y), 1, 2, 2, 2, -1, "pts[614].y" },
+    { 3688, offsetof(RoutePtsBlock, pts[614].z), 1, 2, 2, 2, -1, "pts[614].z" },
+    { 3690, offsetof(RoutePtsBlock, pts[615].x), 1, 2, 2, 2, -1, "pts[615].x" },
+    { 3692, offsetof(RoutePtsBlock, pts[615].y), 1, 2, 2, 2, -1, "pts[615].y" },
+    { 3694, offsetof(RoutePtsBlock, pts[615].z), 1, 2, 2, 2, -1, "pts[615].z" },
+    { 3696, offsetof(RoutePtsBlock, pts[616].x), 1, 2, 2, 2, -1, "pts[616].x" },
+    { 3698, offsetof(RoutePtsBlock, pts[616].y), 1, 2, 2, 2, -1, "pts[616].y" },
+    { 3700, offsetof(RoutePtsBlock, pts[616].z), 1, 2, 2, 2, -1, "pts[616].z" },
+    { 3702, offsetof(RoutePtsBlock, pts[617].x), 1, 2, 2, 2, -1, "pts[617].x" },
+    { 3704, offsetof(RoutePtsBlock, pts[617].y), 1, 2, 2, 2, -1, "pts[617].y" },
+    { 3706, offsetof(RoutePtsBlock, pts[617].z), 1, 2, 2, 2, -1, "pts[617].z" },
+    { 3708, offsetof(RoutePtsBlock, pts[618].x), 1, 2, 2, 2, -1, "pts[618].x" },
+    { 3710, offsetof(RoutePtsBlock, pts[618].y), 1, 2, 2, 2, -1, "pts[618].y" },
+    { 3712, offsetof(RoutePtsBlock, pts[618].z), 1, 2, 2, 2, -1, "pts[618].z" },
+    { 3714, offsetof(RoutePtsBlock, pts[619].x), 1, 2, 2, 2, -1, "pts[619].x" },
+    { 3716, offsetof(RoutePtsBlock, pts[619].y), 1, 2, 2, 2, -1, "pts[619].y" },
+    { 3718, offsetof(RoutePtsBlock, pts[619].z), 1, 2, 2, 2, -1, "pts[619].z" },
+    { 3720, offsetof(RoutePtsBlock, pts[620].x), 1, 2, 2, 2, -1, "pts[620].x" },
+    { 3722, offsetof(RoutePtsBlock, pts[620].y), 1, 2, 2, 2, -1, "pts[620].y" },
+    { 3724, offsetof(RoutePtsBlock, pts[620].z), 1, 2, 2, 2, -1, "pts[620].z" },
+    { 3726, offsetof(RoutePtsBlock, pts[621].x), 1, 2, 2, 2, -1, "pts[621].x" },
+    { 3728, offsetof(RoutePtsBlock, pts[621].y), 1, 2, 2, 2, -1, "pts[621].y" },
+    { 3730, offsetof(RoutePtsBlock, pts[621].z), 1, 2, 2, 2, -1, "pts[621].z" },
+    { 3732, offsetof(RoutePtsBlock, pts[622].x), 1, 2, 2, 2, -1, "pts[622].x" },
+    { 3734, offsetof(RoutePtsBlock, pts[622].y), 1, 2, 2, 2, -1, "pts[622].y" },
+    { 3736, offsetof(RoutePtsBlock, pts[622].z), 1, 2, 2, 2, -1, "pts[622].z" },
+    { 3738, offsetof(RoutePtsBlock, pts[623].x), 1, 2, 2, 2, -1, "pts[623].x" },
+    { 3740, offsetof(RoutePtsBlock, pts[623].y), 1, 2, 2, 2, -1, "pts[623].y" },
+    { 3742, offsetof(RoutePtsBlock, pts[623].z), 1, 2, 2, 2, -1, "pts[623].z" },
+    { 3744, offsetof(RoutePtsBlock, pts[624].x), 1, 2, 2, 2, -1, "pts[624].x" },
+    { 3746, offsetof(RoutePtsBlock, pts[624].y), 1, 2, 2, 2, -1, "pts[624].y" },
+    { 3748, offsetof(RoutePtsBlock, pts[624].z), 1, 2, 2, 2, -1, "pts[624].z" },
+    { 3750, offsetof(RoutePtsBlock, pts[625].x), 1, 2, 2, 2, -1, "pts[625].x" },
+    { 3752, offsetof(RoutePtsBlock, pts[625].y), 1, 2, 2, 2, -1, "pts[625].y" },
+    { 3754, offsetof(RoutePtsBlock, pts[625].z), 1, 2, 2, 2, -1, "pts[625].z" },
+    { 3756, offsetof(RoutePtsBlock, pts[626].x), 1, 2, 2, 2, -1, "pts[626].x" },
+    { 3758, offsetof(RoutePtsBlock, pts[626].y), 1, 2, 2, 2, -1, "pts[626].y" },
+    { 3760, offsetof(RoutePtsBlock, pts[626].z), 1, 2, 2, 2, -1, "pts[626].z" },
+    { 3762, offsetof(RoutePtsBlock, pts[627].x), 1, 2, 2, 2, -1, "pts[627].x" },
+    { 3764, offsetof(RoutePtsBlock, pts[627].y), 1, 2, 2, 2, -1, "pts[627].y" },
+    { 3766, offsetof(RoutePtsBlock, pts[627].z), 1, 2, 2, 2, -1, "pts[627].z" },
+    { 3768, offsetof(RoutePtsBlock, pts[628].x), 1, 2, 2, 2, -1, "pts[628].x" },
+    { 3770, offsetof(RoutePtsBlock, pts[628].y), 1, 2, 2, 2, -1, "pts[628].y" },
+    { 3772, offsetof(RoutePtsBlock, pts[628].z), 1, 2, 2, 2, -1, "pts[628].z" },
+    { 3774, offsetof(RoutePtsBlock, pts[629].x), 1, 2, 2, 2, -1, "pts[629].x" },
+    { 3776, offsetof(RoutePtsBlock, pts[629].y), 1, 2, 2, 2, -1, "pts[629].y" },
+    { 3778, offsetof(RoutePtsBlock, pts[629].z), 1, 2, 2, 2, -1, "pts[629].z" },
+    { 3780, offsetof(RoutePtsBlock, pts[630].x), 1, 2, 2, 2, -1, "pts[630].x" },
+    { 3782, offsetof(RoutePtsBlock, pts[630].y), 1, 2, 2, 2, -1, "pts[630].y" },
+    { 3784, offsetof(RoutePtsBlock, pts[630].z), 1, 2, 2, 2, -1, "pts[630].z" },
+    { 3786, offsetof(RoutePtsBlock, pts[631].x), 1, 2, 2, 2, -1, "pts[631].x" },
+    { 3788, offsetof(RoutePtsBlock, pts[631].y), 1, 2, 2, 2, -1, "pts[631].y" },
+    { 3790, offsetof(RoutePtsBlock, pts[631].z), 1, 2, 2, 2, -1, "pts[631].z" },
+    { 3792, offsetof(RoutePtsBlock, pts[632].x), 1, 2, 2, 2, -1, "pts[632].x" },
+    { 3794, offsetof(RoutePtsBlock, pts[632].y), 1, 2, 2, 2, -1, "pts[632].y" },
+    { 3796, offsetof(RoutePtsBlock, pts[632].z), 1, 2, 2, 2, -1, "pts[632].z" },
+    { 3798, offsetof(RoutePtsBlock, pts[633].x), 1, 2, 2, 2, -1, "pts[633].x" },
+    { 3800, offsetof(RoutePtsBlock, pts[633].y), 1, 2, 2, 2, -1, "pts[633].y" },
+    { 3802, offsetof(RoutePtsBlock, pts[633].z), 1, 2, 2, 2, -1, "pts[633].z" },
+    { 3804, offsetof(RoutePtsBlock, pts[634].x), 1, 2, 2, 2, -1, "pts[634].x" },
+    { 3806, offsetof(RoutePtsBlock, pts[634].y), 1, 2, 2, 2, -1, "pts[634].y" },
+    { 3808, offsetof(RoutePtsBlock, pts[634].z), 1, 2, 2, 2, -1, "pts[634].z" },
+    { 3810, offsetof(RoutePtsBlock, pts[635].x), 1, 2, 2, 2, -1, "pts[635].x" },
+    { 3812, offsetof(RoutePtsBlock, pts[635].y), 1, 2, 2, 2, -1, "pts[635].y" },
+    { 3814, offsetof(RoutePtsBlock, pts[635].z), 1, 2, 2, 2, -1, "pts[635].z" },
+    { 3816, offsetof(RoutePtsBlock, pts[636].x), 1, 2, 2, 2, -1, "pts[636].x" },
+    { 3818, offsetof(RoutePtsBlock, pts[636].y), 1, 2, 2, 2, -1, "pts[636].y" },
+    { 3820, offsetof(RoutePtsBlock, pts[636].z), 1, 2, 2, 2, -1, "pts[636].z" },
+    { 3822, offsetof(RoutePtsBlock, pts[637].x), 1, 2, 2, 2, -1, "pts[637].x" },
+    { 3824, offsetof(RoutePtsBlock, pts[637].y), 1, 2, 2, 2, -1, "pts[637].y" },
+    { 3826, offsetof(RoutePtsBlock, pts[637].z), 1, 2, 2, 2, -1, "pts[637].z" },
+    { 3828, offsetof(RoutePtsBlock, pts[638].x), 1, 2, 2, 2, -1, "pts[638].x" },
+    { 3830, offsetof(RoutePtsBlock, pts[638].y), 1, 2, 2, 2, -1, "pts[638].y" },
+    { 3832, offsetof(RoutePtsBlock, pts[638].z), 1, 2, 2, 2, -1, "pts[638].z" },
+    { 3834, offsetof(RoutePtsBlock, pts[639].x), 1, 2, 2, 2, -1, "pts[639].x" },
+    { 3836, offsetof(RoutePtsBlock, pts[639].y), 1, 2, 2, 2, -1, "pts[639].y" },
+    { 3838, offsetof(RoutePtsBlock, pts[639].z), 1, 2, 2, 2, -1, "pts[639].z" },
+    { 3840, offsetof(RoutePtsBlock, pts[640].x), 1, 2, 2, 2, -1, "pts[640].x" },
+    { 3842, offsetof(RoutePtsBlock, pts[640].y), 1, 2, 2, 2, -1, "pts[640].y" },
+    { 3844, offsetof(RoutePtsBlock, pts[640].z), 1, 2, 2, 2, -1, "pts[640].z" },
+    { 3846, offsetof(RoutePtsBlock, pts[641].x), 1, 2, 2, 2, -1, "pts[641].x" },
+    { 3848, offsetof(RoutePtsBlock, pts[641].y), 1, 2, 2, 2, -1, "pts[641].y" },
+    { 3850, offsetof(RoutePtsBlock, pts[641].z), 1, 2, 2, 2, -1, "pts[641].z" },
+    { 3852, offsetof(RoutePtsBlock, pts[642].x), 1, 2, 2, 2, -1, "pts[642].x" },
+    { 3854, offsetof(RoutePtsBlock, pts[642].y), 1, 2, 2, 2, -1, "pts[642].y" },
+    { 3856, offsetof(RoutePtsBlock, pts[642].z), 1, 2, 2, 2, -1, "pts[642].z" },
+    { 3858, offsetof(RoutePtsBlock, pts[643].x), 1, 2, 2, 2, -1, "pts[643].x" },
+    { 3860, offsetof(RoutePtsBlock, pts[643].y), 1, 2, 2, 2, -1, "pts[643].y" },
+    { 3862, offsetof(RoutePtsBlock, pts[643].z), 1, 2, 2, 2, -1, "pts[643].z" },
+    { 3864, offsetof(RoutePtsBlock, pts[644].x), 1, 2, 2, 2, -1, "pts[644].x" },
+    { 3866, offsetof(RoutePtsBlock, pts[644].y), 1, 2, 2, 2, -1, "pts[644].y" },
+    { 3868, offsetof(RoutePtsBlock, pts[644].z), 1, 2, 2, 2, -1, "pts[644].z" },
+    { 3870, offsetof(RoutePtsBlock, pts[645].x), 1, 2, 2, 2, -1, "pts[645].x" },
+    { 3872, offsetof(RoutePtsBlock, pts[645].y), 1, 2, 2, 2, -1, "pts[645].y" },
+    { 3874, offsetof(RoutePtsBlock, pts[645].z), 1, 2, 2, 2, -1, "pts[645].z" },
+    { 3876, offsetof(RoutePtsBlock, pts[646].x), 1, 2, 2, 2, -1, "pts[646].x" },
+    { 3878, offsetof(RoutePtsBlock, pts[646].y), 1, 2, 2, 2, -1, "pts[646].y" },
+    { 3880, offsetof(RoutePtsBlock, pts[646].z), 1, 2, 2, 2, -1, "pts[646].z" },
+    { 3882, offsetof(RoutePtsBlock, pts[647].x), 1, 2, 2, 2, -1, "pts[647].x" },
+    { 3884, offsetof(RoutePtsBlock, pts[647].y), 1, 2, 2, 2, -1, "pts[647].y" },
+    { 3886, offsetof(RoutePtsBlock, pts[647].z), 1, 2, 2, 2, -1, "pts[647].z" },
+    { 3888, offsetof(RoutePtsBlock, pts[648].x), 1, 2, 2, 2, -1, "pts[648].x" },
+    { 3890, offsetof(RoutePtsBlock, pts[648].y), 1, 2, 2, 2, -1, "pts[648].y" },
+    { 3892, offsetof(RoutePtsBlock, pts[648].z), 1, 2, 2, 2, -1, "pts[648].z" },
+    { 3894, offsetof(RoutePtsBlock, pts[649].x), 1, 2, 2, 2, -1, "pts[649].x" },
+    { 3896, offsetof(RoutePtsBlock, pts[649].y), 1, 2, 2, 2, -1, "pts[649].y" },
+    { 3898, offsetof(RoutePtsBlock, pts[649].z), 1, 2, 2, 2, -1, "pts[649].z" },
+    { 3900, offsetof(RoutePtsBlock, pts[650].x), 1, 2, 2, 2, -1, "pts[650].x" },
+    { 3902, offsetof(RoutePtsBlock, pts[650].y), 1, 2, 2, 2, -1, "pts[650].y" },
+    { 3904, offsetof(RoutePtsBlock, pts[650].z), 1, 2, 2, 2, -1, "pts[650].z" },
+    { 3906, offsetof(RoutePtsBlock, pts[651].x), 1, 2, 2, 2, -1, "pts[651].x" },
+    { 3908, offsetof(RoutePtsBlock, pts[651].y), 1, 2, 2, 2, -1, "pts[651].y" },
+    { 3910, offsetof(RoutePtsBlock, pts[651].z), 1, 2, 2, 2, -1, "pts[651].z" },
+    { 3912, offsetof(RoutePtsBlock, pts[652].x), 1, 2, 2, 2, -1, "pts[652].x" },
+    { 3914, offsetof(RoutePtsBlock, pts[652].y), 1, 2, 2, 2, -1, "pts[652].y" },
+    { 3916, offsetof(RoutePtsBlock, pts[652].z), 1, 2, 2, 2, -1, "pts[652].z" },
+    { 3918, offsetof(RoutePtsBlock, pts[653].x), 1, 2, 2, 2, -1, "pts[653].x" },
+    { 3920, offsetof(RoutePtsBlock, pts[653].y), 1, 2, 2, 2, -1, "pts[653].y" },
+    { 3922, offsetof(RoutePtsBlock, pts[653].z), 1, 2, 2, 2, -1, "pts[653].z" },
+    { 3924, offsetof(RoutePtsBlock, pts[654].x), 1, 2, 2, 2, -1, "pts[654].x" },
+    { 3926, offsetof(RoutePtsBlock, pts[654].y), 1, 2, 2, 2, -1, "pts[654].y" },
+    { 3928, offsetof(RoutePtsBlock, pts[654].z), 1, 2, 2, 2, -1, "pts[654].z" },
+    { 3930, offsetof(RoutePtsBlock, pts[655].x), 1, 2, 2, 2, -1, "pts[655].x" },
+    { 3932, offsetof(RoutePtsBlock, pts[655].y), 1, 2, 2, 2, -1, "pts[655].y" },
+    { 3934, offsetof(RoutePtsBlock, pts[655].z), 1, 2, 2, 2, -1, "pts[655].z" },
+    { 3936, offsetof(RoutePtsBlock, pts[656].x), 1, 2, 2, 2, -1, "pts[656].x" },
+    { 3938, offsetof(RoutePtsBlock, pts[656].y), 1, 2, 2, 2, -1, "pts[656].y" },
+    { 3940, offsetof(RoutePtsBlock, pts[656].z), 1, 2, 2, 2, -1, "pts[656].z" },
+    { 3942, offsetof(RoutePtsBlock, pts[657].x), 1, 2, 2, 2, -1, "pts[657].x" },
+    { 3944, offsetof(RoutePtsBlock, pts[657].y), 1, 2, 2, 2, -1, "pts[657].y" },
+    { 3946, offsetof(RoutePtsBlock, pts[657].z), 1, 2, 2, 2, -1, "pts[657].z" },
+    { 3948, offsetof(RoutePtsBlock, pts[658].x), 1, 2, 2, 2, -1, "pts[658].x" },
+    { 3950, offsetof(RoutePtsBlock, pts[658].y), 1, 2, 2, 2, -1, "pts[658].y" },
+    { 3952, offsetof(RoutePtsBlock, pts[658].z), 1, 2, 2, 2, -1, "pts[658].z" },
+    { 3954, offsetof(RoutePtsBlock, pts[659].x), 1, 2, 2, 2, -1, "pts[659].x" },
+    { 3956, offsetof(RoutePtsBlock, pts[659].y), 1, 2, 2, 2, -1, "pts[659].y" },
+    { 3958, offsetof(RoutePtsBlock, pts[659].z), 1, 2, 2, 2, -1, "pts[659].z" },
+    { 3960, offsetof(RoutePtsBlock, pts[660].x), 1, 2, 2, 2, -1, "pts[660].x" },
+    { 3962, offsetof(RoutePtsBlock, pts[660].y), 1, 2, 2, 2, -1, "pts[660].y" },
+    { 3964, offsetof(RoutePtsBlock, pts[660].z), 1, 2, 2, 2, -1, "pts[660].z" },
+    { 3966, offsetof(RoutePtsBlock, pts[661].x), 1, 2, 2, 2, -1, "pts[661].x" },
+    { 3968, offsetof(RoutePtsBlock, pts[661].y), 1, 2, 2, 2, -1, "pts[661].y" },
+    { 3970, offsetof(RoutePtsBlock, pts[661].z), 1, 2, 2, 2, -1, "pts[661].z" },
+    { 3972, offsetof(RoutePtsBlock, pts[662].x), 1, 2, 2, 2, -1, "pts[662].x" },
+    { 3974, offsetof(RoutePtsBlock, pts[662].y), 1, 2, 2, 2, -1, "pts[662].y" },
+    { 3976, offsetof(RoutePtsBlock, pts[662].z), 1, 2, 2, 2, -1, "pts[662].z" },
+    { 3978, offsetof(RoutePtsBlock, pts[663].x), 1, 2, 2, 2, -1, "pts[663].x" },
+    { 3980, offsetof(RoutePtsBlock, pts[663].y), 1, 2, 2, 2, -1, "pts[663].y" },
+    { 3982, offsetof(RoutePtsBlock, pts[663].z), 1, 2, 2, 2, -1, "pts[663].z" },
+    { 3984, offsetof(RoutePtsBlock, pts[664].x), 1, 2, 2, 2, -1, "pts[664].x" },
+    { 3986, offsetof(RoutePtsBlock, pts[664].y), 1, 2, 2, 2, -1, "pts[664].y" },
+    { 3988, offsetof(RoutePtsBlock, pts[664].z), 1, 2, 2, 2, -1, "pts[664].z" },
+    { 3990, offsetof(RoutePtsBlock, pts[665].x), 1, 2, 2, 2, -1, "pts[665].x" },
+    { 3992, offsetof(RoutePtsBlock, pts[665].y), 1, 2, 2, 2, -1, "pts[665].y" },
+    { 3994, offsetof(RoutePtsBlock, pts[665].z), 1, 2, 2, 2, -1, "pts[665].z" },
+    { 3996, offsetof(RoutePtsBlock, pts[666].x), 1, 2, 2, 2, -1, "pts[666].x" },
+    { 3998, offsetof(RoutePtsBlock, pts[666].y), 1, 2, 2, 2, -1, "pts[666].y" },
+    { 4000, offsetof(RoutePtsBlock, pts[666].z), 1, 2, 2, 2, -1, "pts[666].z" },
+    { 4002, offsetof(RoutePtsBlock, pts[667].x), 1, 2, 2, 2, -1, "pts[667].x" },
+    { 4004, offsetof(RoutePtsBlock, pts[667].y), 1, 2, 2, 2, -1, "pts[667].y" },
+    { 4006, offsetof(RoutePtsBlock, pts[667].z), 1, 2, 2, 2, -1, "pts[667].z" },
+    { 4008, offsetof(RoutePtsBlock, pts[668].x), 1, 2, 2, 2, -1, "pts[668].x" },
+    { 4010, offsetof(RoutePtsBlock, pts[668].y), 1, 2, 2, 2, -1, "pts[668].y" },
+    { 4012, offsetof(RoutePtsBlock, pts[668].z), 1, 2, 2, 2, -1, "pts[668].z" },
+    { 4014, offsetof(RoutePtsBlock, pts[669].x), 1, 2, 2, 2, -1, "pts[669].x" },
+    { 4016, offsetof(RoutePtsBlock, pts[669].y), 1, 2, 2, 2, -1, "pts[669].y" },
+    { 4018, offsetof(RoutePtsBlock, pts[669].z), 1, 2, 2, 2, -1, "pts[669].z" },
+    { 4020, offsetof(RoutePtsBlock, pts[670].x), 1, 2, 2, 2, -1, "pts[670].x" },
+    { 4022, offsetof(RoutePtsBlock, pts[670].y), 1, 2, 2, 2, -1, "pts[670].y" },
+    { 4024, offsetof(RoutePtsBlock, pts[670].z), 1, 2, 2, 2, -1, "pts[670].z" },
+    { 4026, offsetof(RoutePtsBlock, pts[671].x), 1, 2, 2, 2, -1, "pts[671].x" },
+    { 4028, offsetof(RoutePtsBlock, pts[671].y), 1, 2, 2, 2, -1, "pts[671].y" },
+    { 4030, offsetof(RoutePtsBlock, pts[671].z), 1, 2, 2, 2, -1, "pts[671].z" },
+    { 4032, offsetof(RoutePtsBlock, pts[672].x), 1, 2, 2, 2, -1, "pts[672].x" },
+    { 4034, offsetof(RoutePtsBlock, pts[672].y), 1, 2, 2, 2, -1, "pts[672].y" },
+    { 4036, offsetof(RoutePtsBlock, pts[672].z), 1, 2, 2, 2, -1, "pts[672].z" },
+    { 4038, offsetof(RoutePtsBlock, pts[673].x), 1, 2, 2, 2, -1, "pts[673].x" },
+    { 4040, offsetof(RoutePtsBlock, pts[673].y), 1, 2, 2, 2, -1, "pts[673].y" },
+    { 4042, offsetof(RoutePtsBlock, pts[673].z), 1, 2, 2, 2, -1, "pts[673].z" },
+    { 4044, offsetof(RoutePtsBlock, pts[674].x), 1, 2, 2, 2, -1, "pts[674].x" },
+    { 4046, offsetof(RoutePtsBlock, pts[674].y), 1, 2, 2, 2, -1, "pts[674].y" },
+    { 4048, offsetof(RoutePtsBlock, pts[674].z), 1, 2, 2, 2, -1, "pts[674].z" },
+    { 4050, offsetof(RoutePtsBlock, pts[675].x), 1, 2, 2, 2, -1, "pts[675].x" },
+    { 4052, offsetof(RoutePtsBlock, pts[675].y), 1, 2, 2, 2, -1, "pts[675].y" },
+    { 4054, offsetof(RoutePtsBlock, pts[675].z), 1, 2, 2, 2, -1, "pts[675].z" },
+    { 4056, offsetof(RoutePtsBlock, pts[676].x), 1, 2, 2, 2, -1, "pts[676].x" },
+    { 4058, offsetof(RoutePtsBlock, pts[676].y), 1, 2, 2, 2, -1, "pts[676].y" },
+    { 4060, offsetof(RoutePtsBlock, pts[676].z), 1, 2, 2, 2, -1, "pts[676].z" },
+    { 4062, offsetof(RoutePtsBlock, pts[677].x), 1, 2, 2, 2, -1, "pts[677].x" },
+    { 4064, offsetof(RoutePtsBlock, pts[677].y), 1, 2, 2, 2, -1, "pts[677].y" },
+    { 4066, offsetof(RoutePtsBlock, pts[677].z), 1, 2, 2, 2, -1, "pts[677].z" },
+    { 4068, offsetof(RoutePtsBlock, pts[678].x), 1, 2, 2, 2, -1, "pts[678].x" },
+    { 4070, offsetof(RoutePtsBlock, pts[678].y), 1, 2, 2, 2, -1, "pts[678].y" },
+    { 4072, offsetof(RoutePtsBlock, pts[678].z), 1, 2, 2, 2, -1, "pts[678].z" },
+    { 4074, offsetof(RoutePtsBlock, pts[679].x), 1, 2, 2, 2, -1, "pts[679].x" },
+    { 4076, offsetof(RoutePtsBlock, pts[679].y), 1, 2, 2, 2, -1, "pts[679].y" },
+    { 4078, offsetof(RoutePtsBlock, pts[679].z), 1, 2, 2, 2, -1, "pts[679].z" },
+    { 4080, offsetof(RoutePtsBlock, pts[680].x), 1, 2, 2, 2, -1, "pts[680].x" },
+    { 4082, offsetof(RoutePtsBlock, pts[680].y), 1, 2, 2, 2, -1, "pts[680].y" },
+    { 4084, offsetof(RoutePtsBlock, pts[680].z), 1, 2, 2, 2, -1, "pts[680].z" },
+    { 4086, offsetof(RoutePtsBlock, pts[681].x), 1, 2, 2, 2, -1, "pts[681].x" },
+    { 4088, offsetof(RoutePtsBlock, pts[681].y), 1, 2, 2, 2, -1, "pts[681].y" },
+    { 4090, offsetof(RoutePtsBlock, pts[681].z), 1, 2, 2, 2, -1, "pts[681].z" },
+    { 4092, offsetof(RoutePtsBlock, pts[682].x), 1, 2, 2, 2, -1, "pts[682].x" },
+    { 4094, offsetof(RoutePtsBlock, pts[682].y), 1, 2, 2, 2, -1, "pts[682].y" },
+    { 4096, offsetof(RoutePtsBlock, pts[682].z), 1, 2, 2, 2, -1, "pts[682].z" },
+    { 4098, offsetof(RoutePtsBlock, pts[683].x), 1, 2, 2, 2, -1, "pts[683].x" },
+    { 4100, offsetof(RoutePtsBlock, pts[683].y), 1, 2, 2, 2, -1, "pts[683].y" },
+    { 4102, offsetof(RoutePtsBlock, pts[683].z), 1, 2, 2, 2, -1, "pts[683].z" },
+    { 4104, offsetof(RoutePtsBlock, pts[684].x), 1, 2, 2, 2, -1, "pts[684].x" },
+    { 4106, offsetof(RoutePtsBlock, pts[684].y), 1, 2, 2, 2, -1, "pts[684].y" },
+    { 4108, offsetof(RoutePtsBlock, pts[684].z), 1, 2, 2, 2, -1, "pts[684].z" },
+    { 4110, offsetof(RoutePtsBlock, pts[685].x), 1, 2, 2, 2, -1, "pts[685].x" },
+    { 4112, offsetof(RoutePtsBlock, pts[685].y), 1, 2, 2, 2, -1, "pts[685].y" },
+    { 4114, offsetof(RoutePtsBlock, pts[685].z), 1, 2, 2, 2, -1, "pts[685].z" },
+    { 4116, offsetof(RoutePtsBlock, pts[686].x), 1, 2, 2, 2, -1, "pts[686].x" },
+    { 4118, offsetof(RoutePtsBlock, pts[686].y), 1, 2, 2, 2, -1, "pts[686].y" },
+    { 4120, offsetof(RoutePtsBlock, pts[686].z), 1, 2, 2, 2, -1, "pts[686].z" },
+    { 4122, offsetof(RoutePtsBlock, pts[687].x), 1, 2, 2, 2, -1, "pts[687].x" },
+    { 4124, offsetof(RoutePtsBlock, pts[687].y), 1, 2, 2, 2, -1, "pts[687].y" },
+    { 4126, offsetof(RoutePtsBlock, pts[687].z), 1, 2, 2, 2, -1, "pts[687].z" },
+    { 4128, offsetof(RoutePtsBlock, pts[688].x), 1, 2, 2, 2, -1, "pts[688].x" },
+    { 4130, offsetof(RoutePtsBlock, pts[688].y), 1, 2, 2, 2, -1, "pts[688].y" },
+    { 4132, offsetof(RoutePtsBlock, pts[688].z), 1, 2, 2, 2, -1, "pts[688].z" },
+    { 4134, offsetof(RoutePtsBlock, pts[689].x), 1, 2, 2, 2, -1, "pts[689].x" },
+    { 4136, offsetof(RoutePtsBlock, pts[689].y), 1, 2, 2, 2, -1, "pts[689].y" },
+    { 4138, offsetof(RoutePtsBlock, pts[689].z), 1, 2, 2, 2, -1, "pts[689].z" },
+    { 4140, offsetof(RoutePtsBlock, pts[690].x), 1, 2, 2, 2, -1, "pts[690].x" },
+    { 4142, offsetof(RoutePtsBlock, pts[690].y), 1, 2, 2, 2, -1, "pts[690].y" },
+    { 4144, offsetof(RoutePtsBlock, pts[690].z), 1, 2, 2, 2, -1, "pts[690].z" },
+    { 4146, offsetof(RoutePtsBlock, pts[691].x), 1, 2, 2, 2, -1, "pts[691].x" },
+    { 4148, offsetof(RoutePtsBlock, pts[691].y), 1, 2, 2, 2, -1, "pts[691].y" },
+    { 4150, offsetof(RoutePtsBlock, pts[691].z), 1, 2, 2, 2, -1, "pts[691].z" },
+    { 4152, offsetof(RoutePtsBlock, pts[692].x), 1, 2, 2, 2, -1, "pts[692].x" },
+    { 4154, offsetof(RoutePtsBlock, pts[692].y), 1, 2, 2, 2, -1, "pts[692].y" },
+    { 4156, offsetof(RoutePtsBlock, pts[692].z), 1, 2, 2, 2, -1, "pts[692].z" },
+    { 4158, offsetof(RoutePtsBlock, pts[693].x), 1, 2, 2, 2, -1, "pts[693].x" },
+    { 4160, offsetof(RoutePtsBlock, pts[693].y), 1, 2, 2, 2, -1, "pts[693].y" },
+    { 4162, offsetof(RoutePtsBlock, pts[693].z), 1, 2, 2, 2, -1, "pts[693].z" },
+    { 4164, offsetof(RoutePtsBlock, pts[694].x), 1, 2, 2, 2, -1, "pts[694].x" },
+    { 4166, offsetof(RoutePtsBlock, pts[694].y), 1, 2, 2, 2, -1, "pts[694].y" },
+    { 4168, offsetof(RoutePtsBlock, pts[694].z), 1, 2, 2, 2, -1, "pts[694].z" },
+    { 4170, offsetof(RoutePtsBlock, pts[695].x), 1, 2, 2, 2, -1, "pts[695].x" },
+    { 4172, offsetof(RoutePtsBlock, pts[695].y), 1, 2, 2, 2, -1, "pts[695].y" },
+    { 4174, offsetof(RoutePtsBlock, pts[695].z), 1, 2, 2, 2, -1, "pts[695].z" },
+    { 4176, offsetof(RoutePtsBlock, pts[696].x), 1, 2, 2, 2, -1, "pts[696].x" },
+    { 4178, offsetof(RoutePtsBlock, pts[696].y), 1, 2, 2, 2, -1, "pts[696].y" },
+    { 4180, offsetof(RoutePtsBlock, pts[696].z), 1, 2, 2, 2, -1, "pts[696].z" },
+    { 4182, offsetof(RoutePtsBlock, pts[697].x), 1, 2, 2, 2, -1, "pts[697].x" },
+    { 4184, offsetof(RoutePtsBlock, pts[697].y), 1, 2, 2, 2, -1, "pts[697].y" },
+    { 4186, offsetof(RoutePtsBlock, pts[697].z), 1, 2, 2, 2, -1, "pts[697].z" },
+    { 4188, offsetof(RoutePtsBlock, pts[698].x), 1, 2, 2, 2, -1, "pts[698].x" },
+    { 4190, offsetof(RoutePtsBlock, pts[698].y), 1, 2, 2, 2, -1, "pts[698].y" },
+    { 4192, offsetof(RoutePtsBlock, pts[698].z), 1, 2, 2, 2, -1, "pts[698].z" },
+    { 4194, offsetof(RoutePtsBlock, pts[699].x), 1, 2, 2, 2, -1, "pts[699].x" },
+    { 4196, offsetof(RoutePtsBlock, pts[699].y), 1, 2, 2, 2, -1, "pts[699].y" },
+    { 4198, offsetof(RoutePtsBlock, pts[699].z), 1, 2, 2, 2, -1, "pts[699].z" },
+    { 4200, offsetof(RoutePtsBlock, pts[700].x), 1, 2, 2, 2, -1, "pts[700].x" },
+    { 4202, offsetof(RoutePtsBlock, pts[700].y), 1, 2, 2, 2, -1, "pts[700].y" },
+    { 4204, offsetof(RoutePtsBlock, pts[700].z), 1, 2, 2, 2, -1, "pts[700].z" },
+    { 4206, offsetof(RoutePtsBlock, pts[701].x), 1, 2, 2, 2, -1, "pts[701].x" },
+    { 4208, offsetof(RoutePtsBlock, pts[701].y), 1, 2, 2, 2, -1, "pts[701].y" },
+    { 4210, offsetof(RoutePtsBlock, pts[701].z), 1, 2, 2, 2, -1, "pts[701].z" },
+    { 4212, offsetof(RoutePtsBlock, pts[702].x), 1, 2, 2, 2, -1, "pts[702].x" },
+    { 4214, offsetof(RoutePtsBlock, pts[702].y), 1, 2, 2, 2, -1, "pts[702].y" },
+    { 4216, offsetof(RoutePtsBlock, pts[702].z), 1, 2, 2, 2, -1, "pts[702].z" },
+    { 4218, offsetof(RoutePtsBlock, pts[703].x), 1, 2, 2, 2, -1, "pts[703].x" },
+    { 4220, offsetof(RoutePtsBlock, pts[703].y), 1, 2, 2, 2, -1, "pts[703].y" },
+    { 4222, offsetof(RoutePtsBlock, pts[703].z), 1, 2, 2, 2, -1, "pts[703].z" },
+    { 4224, offsetof(RoutePtsBlock, pts[704].x), 1, 2, 2, 2, -1, "pts[704].x" },
+    { 4226, offsetof(RoutePtsBlock, pts[704].y), 1, 2, 2, 2, -1, "pts[704].y" },
+    { 4228, offsetof(RoutePtsBlock, pts[704].z), 1, 2, 2, 2, -1, "pts[704].z" },
+    { 4230, offsetof(RoutePtsBlock, pts[705].x), 1, 2, 2, 2, -1, "pts[705].x" },
+    { 4232, offsetof(RoutePtsBlock, pts[705].y), 1, 2, 2, 2, -1, "pts[705].y" },
+    { 4234, offsetof(RoutePtsBlock, pts[705].z), 1, 2, 2, 2, -1, "pts[705].z" },
+    { 4236, offsetof(RoutePtsBlock, pts[706].x), 1, 2, 2, 2, -1, "pts[706].x" },
+    { 4238, offsetof(RoutePtsBlock, pts[706].y), 1, 2, 2, 2, -1, "pts[706].y" },
+    { 4240, offsetof(RoutePtsBlock, pts[706].z), 1, 2, 2, 2, -1, "pts[706].z" },
+    { 4242, offsetof(RoutePtsBlock, pts[707].x), 1, 2, 2, 2, -1, "pts[707].x" },
+    { 4244, offsetof(RoutePtsBlock, pts[707].y), 1, 2, 2, 2, -1, "pts[707].y" },
+    { 4246, offsetof(RoutePtsBlock, pts[707].z), 1, 2, 2, 2, -1, "pts[707].z" },
+    { 4248, offsetof(RoutePtsBlock, pts[708].x), 1, 2, 2, 2, -1, "pts[708].x" },
+    { 4250, offsetof(RoutePtsBlock, pts[708].y), 1, 2, 2, 2, -1, "pts[708].y" },
+    { 4252, offsetof(RoutePtsBlock, pts[708].z), 1, 2, 2, 2, -1, "pts[708].z" },
+    { 4254, offsetof(RoutePtsBlock, pts[709].x), 1, 2, 2, 2, -1, "pts[709].x" },
+    { 4256, offsetof(RoutePtsBlock, pts[709].y), 1, 2, 2, 2, -1, "pts[709].y" },
+    { 4258, offsetof(RoutePtsBlock, pts[709].z), 1, 2, 2, 2, -1, "pts[709].z" },
+    { 4260, offsetof(RoutePtsBlock, pts[710].x), 1, 2, 2, 2, -1, "pts[710].x" },
+    { 4262, offsetof(RoutePtsBlock, pts[710].y), 1, 2, 2, 2, -1, "pts[710].y" },
+    { 4264, offsetof(RoutePtsBlock, pts[710].z), 1, 2, 2, 2, -1, "pts[710].z" },
+    { 4266, offsetof(RoutePtsBlock, pts[711].x), 1, 2, 2, 2, -1, "pts[711].x" },
+    { 4268, offsetof(RoutePtsBlock, pts[711].y), 1, 2, 2, 2, -1, "pts[711].y" },
+    { 4270, offsetof(RoutePtsBlock, pts[711].z), 1, 2, 2, 2, -1, "pts[711].z" },
+    { 4272, offsetof(RoutePtsBlock, pts[712].x), 1, 2, 2, 2, -1, "pts[712].x" },
+    { 4274, offsetof(RoutePtsBlock, pts[712].y), 1, 2, 2, 2, -1, "pts[712].y" },
+    { 4276, offsetof(RoutePtsBlock, pts[712].z), 1, 2, 2, 2, -1, "pts[712].z" },
+    { 4278, offsetof(RoutePtsBlock, pts[713].x), 1, 2, 2, 2, -1, "pts[713].x" },
+    { 4280, offsetof(RoutePtsBlock, pts[713].y), 1, 2, 2, 2, -1, "pts[713].y" },
+    { 4282, offsetof(RoutePtsBlock, pts[713].z), 1, 2, 2, 2, -1, "pts[713].z" },
+    { 4284, offsetof(RoutePtsBlock, pts[714].x), 1, 2, 2, 2, -1, "pts[714].x" },
+    { 4286, offsetof(RoutePtsBlock, pts[714].y), 1, 2, 2, 2, -1, "pts[714].y" },
+    { 4288, offsetof(RoutePtsBlock, pts[714].z), 1, 2, 2, 2, -1, "pts[714].z" },
+    { 4290, offsetof(RoutePtsBlock, pts[715].x), 1, 2, 2, 2, -1, "pts[715].x" },
+    { 4292, offsetof(RoutePtsBlock, pts[715].y), 1, 2, 2, 2, -1, "pts[715].y" },
+    { 4294, offsetof(RoutePtsBlock, pts[715].z), 1, 2, 2, 2, -1, "pts[715].z" },
+    { 4296, offsetof(RoutePtsBlock, pts[716].x), 1, 2, 2, 2, -1, "pts[716].x" },
+    { 4298, offsetof(RoutePtsBlock, pts[716].y), 1, 2, 2, 2, -1, "pts[716].y" },
+    { 4300, offsetof(RoutePtsBlock, pts[716].z), 1, 2, 2, 2, -1, "pts[716].z" },
+    { 4302, offsetof(RoutePtsBlock, pts[717].x), 1, 2, 2, 2, -1, "pts[717].x" },
+    { 4304, offsetof(RoutePtsBlock, pts[717].y), 1, 2, 2, 2, -1, "pts[717].y" },
+    { 4306, offsetof(RoutePtsBlock, pts[717].z), 1, 2, 2, 2, -1, "pts[717].z" },
+    { 4308, offsetof(RoutePtsBlock, pts[718].x), 1, 2, 2, 2, -1, "pts[718].x" },
+    { 4310, offsetof(RoutePtsBlock, pts[718].y), 1, 2, 2, 2, -1, "pts[718].y" },
+    { 4312, offsetof(RoutePtsBlock, pts[718].z), 1, 2, 2, 2, -1, "pts[718].z" },
+    { 4314, offsetof(RoutePtsBlock, pts[719].x), 1, 2, 2, 2, -1, "pts[719].x" },
+    { 4316, offsetof(RoutePtsBlock, pts[719].y), 1, 2, 2, 2, -1, "pts[719].y" },
+    { 4318, offsetof(RoutePtsBlock, pts[719].z), 1, 2, 2, 2, -1, "pts[719].z" },
+    { 4320, offsetof(RoutePtsBlock, pts[720].x), 1, 2, 2, 2, -1, "pts[720].x" },
+    { 4322, offsetof(RoutePtsBlock, pts[720].y), 1, 2, 2, 2, -1, "pts[720].y" },
+    { 4324, offsetof(RoutePtsBlock, pts[720].z), 1, 2, 2, 2, -1, "pts[720].z" },
+    { 4326, offsetof(RoutePtsBlock, pts[721].x), 1, 2, 2, 2, -1, "pts[721].x" },
+    { 4328, offsetof(RoutePtsBlock, pts[721].y), 1, 2, 2, 2, -1, "pts[721].y" },
+    { 4330, offsetof(RoutePtsBlock, pts[721].z), 1, 2, 2, 2, -1, "pts[721].z" },
+    { 4332, offsetof(RoutePtsBlock, pts[722].x), 1, 2, 2, 2, -1, "pts[722].x" },
+    { 4334, offsetof(RoutePtsBlock, pts[722].y), 1, 2, 2, 2, -1, "pts[722].y" },
+    { 4336, offsetof(RoutePtsBlock, pts[722].z), 1, 2, 2, 2, -1, "pts[722].z" },
+    { 4338, offsetof(RoutePtsBlock, pts[723].x), 1, 2, 2, 2, -1, "pts[723].x" },
+    { 4340, offsetof(RoutePtsBlock, pts[723].y), 1, 2, 2, 2, -1, "pts[723].y" },
+    { 4342, offsetof(RoutePtsBlock, pts[723].z), 1, 2, 2, 2, -1, "pts[723].z" },
+    { 4344, offsetof(RoutePtsBlock, pts[724].x), 1, 2, 2, 2, -1, "pts[724].x" },
+    { 4346, offsetof(RoutePtsBlock, pts[724].y), 1, 2, 2, 2, -1, "pts[724].y" },
+    { 4348, offsetof(RoutePtsBlock, pts[724].z), 1, 2, 2, 2, -1, "pts[724].z" },
+    { 4350, offsetof(RoutePtsBlock, pts[725].x), 1, 2, 2, 2, -1, "pts[725].x" },
+    { 4352, offsetof(RoutePtsBlock, pts[725].y), 1, 2, 2, 2, -1, "pts[725].y" },
+    { 4354, offsetof(RoutePtsBlock, pts[725].z), 1, 2, 2, 2, -1, "pts[725].z" },
+    { 4356, offsetof(RoutePtsBlock, pts[726].x), 1, 2, 2, 2, -1, "pts[726].x" },
+    { 4358, offsetof(RoutePtsBlock, pts[726].y), 1, 2, 2, 2, -1, "pts[726].y" },
+    { 4360, offsetof(RoutePtsBlock, pts[726].z), 1, 2, 2, 2, -1, "pts[726].z" },
+    { 4362, offsetof(RoutePtsBlock, pts[727].x), 1, 2, 2, 2, -1, "pts[727].x" },
+    { 4364, offsetof(RoutePtsBlock, pts[727].y), 1, 2, 2, 2, -1, "pts[727].y" },
+    { 4366, offsetof(RoutePtsBlock, pts[727].z), 1, 2, 2, 2, -1, "pts[727].z" },
+    { 4368, offsetof(RoutePtsBlock, pts[728].x), 1, 2, 2, 2, -1, "pts[728].x" },
+    { 4370, offsetof(RoutePtsBlock, pts[728].y), 1, 2, 2, 2, -1, "pts[728].y" },
+    { 4372, offsetof(RoutePtsBlock, pts[728].z), 1, 2, 2, 2, -1, "pts[728].z" },
+    { 4374, offsetof(RoutePtsBlock, pts[729].x), 1, 2, 2, 2, -1, "pts[729].x" },
+    { 4376, offsetof(RoutePtsBlock, pts[729].y), 1, 2, 2, 2, -1, "pts[729].y" },
+    { 4378, offsetof(RoutePtsBlock, pts[729].z), 1, 2, 2, 2, -1, "pts[729].z" },
+    { 4380, offsetof(RoutePtsBlock, pts[730].x), 1, 2, 2, 2, -1, "pts[730].x" },
+    { 4382, offsetof(RoutePtsBlock, pts[730].y), 1, 2, 2, 2, -1, "pts[730].y" },
+    { 4384, offsetof(RoutePtsBlock, pts[730].z), 1, 2, 2, 2, -1, "pts[730].z" },
+    { 4386, offsetof(RoutePtsBlock, pts[731].x), 1, 2, 2, 2, -1, "pts[731].x" },
+    { 4388, offsetof(RoutePtsBlock, pts[731].y), 1, 2, 2, 2, -1, "pts[731].y" },
+    { 4390, offsetof(RoutePtsBlock, pts[731].z), 1, 2, 2, 2, -1, "pts[731].z" },
+    { 4392, offsetof(RoutePtsBlock, pts[732].x), 1, 2, 2, 2, -1, "pts[732].x" },
+    { 4394, offsetof(RoutePtsBlock, pts[732].y), 1, 2, 2, 2, -1, "pts[732].y" },
+    { 4396, offsetof(RoutePtsBlock, pts[732].z), 1, 2, 2, 2, -1, "pts[732].z" },
+    { 4398, offsetof(RoutePtsBlock, pts[733].x), 1, 2, 2, 2, -1, "pts[733].x" },
+    { 4400, offsetof(RoutePtsBlock, pts[733].y), 1, 2, 2, 2, -1, "pts[733].y" },
+    { 4402, offsetof(RoutePtsBlock, pts[733].z), 1, 2, 2, 2, -1, "pts[733].z" },
+    { 4404, offsetof(RoutePtsBlock, pts[734].x), 1, 2, 2, 2, -1, "pts[734].x" },
+    { 4406, offsetof(RoutePtsBlock, pts[734].y), 1, 2, 2, 2, -1, "pts[734].y" },
+    { 4408, offsetof(RoutePtsBlock, pts[734].z), 1, 2, 2, 2, -1, "pts[734].z" },
+    { 4410, offsetof(RoutePtsBlock, pts[735].x), 1, 2, 2, 2, -1, "pts[735].x" },
+    { 4412, offsetof(RoutePtsBlock, pts[735].y), 1, 2, 2, 2, -1, "pts[735].y" },
+    { 4414, offsetof(RoutePtsBlock, pts[735].z), 1, 2, 2, 2, -1, "pts[735].z" },
+    { 4416, offsetof(RoutePtsBlock, pts[736].x), 1, 2, 2, 2, -1, "pts[736].x" },
+    { 4418, offsetof(RoutePtsBlock, pts[736].y), 1, 2, 2, 2, -1, "pts[736].y" },
+    { 4420, offsetof(RoutePtsBlock, pts[736].z), 1, 2, 2, 2, -1, "pts[736].z" },
+    { 4422, offsetof(RoutePtsBlock, pts[737].x), 1, 2, 2, 2, -1, "pts[737].x" },
+    { 4424, offsetof(RoutePtsBlock, pts[737].y), 1, 2, 2, 2, -1, "pts[737].y" },
+    { 4426, offsetof(RoutePtsBlock, pts[737].z), 1, 2, 2, 2, -1, "pts[737].z" },
+    { 4428, offsetof(RoutePtsBlock, pts[738].x), 1, 2, 2, 2, -1, "pts[738].x" },
+    { 4430, offsetof(RoutePtsBlock, pts[738].y), 1, 2, 2, 2, -1, "pts[738].y" },
+    { 4432, offsetof(RoutePtsBlock, pts[738].z), 1, 2, 2, 2, -1, "pts[738].z" },
+    { 4434, offsetof(RoutePtsBlock, pts[739].x), 1, 2, 2, 2, -1, "pts[739].x" },
+    { 4436, offsetof(RoutePtsBlock, pts[739].y), 1, 2, 2, 2, -1, "pts[739].y" },
+    { 4438, offsetof(RoutePtsBlock, pts[739].z), 1, 2, 2, 2, -1, "pts[739].z" },
+    { 4440, offsetof(RoutePtsBlock, pts[740].x), 1, 2, 2, 2, -1, "pts[740].x" },
+    { 4442, offsetof(RoutePtsBlock, pts[740].y), 1, 2, 2, 2, -1, "pts[740].y" },
+    { 4444, offsetof(RoutePtsBlock, pts[740].z), 1, 2, 2, 2, -1, "pts[740].z" },
+    { 4446, offsetof(RoutePtsBlock, pts[741].x), 1, 2, 2, 2, -1, "pts[741].x" },
+    { 4448, offsetof(RoutePtsBlock, pts[741].y), 1, 2, 2, 2, -1, "pts[741].y" },
+    { 4450, offsetof(RoutePtsBlock, pts[741].z), 1, 2, 2, 2, -1, "pts[741].z" },
+    { 4452, offsetof(RoutePtsBlock, pts[742].x), 1, 2, 2, 2, -1, "pts[742].x" },
+    { 4454, offsetof(RoutePtsBlock, pts[742].y), 1, 2, 2, 2, -1, "pts[742].y" },
+    { 4456, offsetof(RoutePtsBlock, pts[742].z), 1, 2, 2, 2, -1, "pts[742].z" },
+    { 4458, offsetof(RoutePtsBlock, pts[743].x), 1, 2, 2, 2, -1, "pts[743].x" },
+    { 4460, offsetof(RoutePtsBlock, pts[743].y), 1, 2, 2, 2, -1, "pts[743].y" },
+    { 4462, offsetof(RoutePtsBlock, pts[743].z), 1, 2, 2, 2, -1, "pts[743].z" },
+    { 4464, offsetof(RoutePtsBlock, pts[744].x), 1, 2, 2, 2, -1, "pts[744].x" },
+    { 4466, offsetof(RoutePtsBlock, pts[744].y), 1, 2, 2, 2, -1, "pts[744].y" },
+    { 4468, offsetof(RoutePtsBlock, pts[744].z), 1, 2, 2, 2, -1, "pts[744].z" },
+    { 4470, offsetof(RoutePtsBlock, pts[745].x), 1, 2, 2, 2, -1, "pts[745].x" },
+    { 4472, offsetof(RoutePtsBlock, pts[745].y), 1, 2, 2, 2, -1, "pts[745].y" },
+    { 4474, offsetof(RoutePtsBlock, pts[745].z), 1, 2, 2, 2, -1, "pts[745].z" },
+    { 4476, offsetof(RoutePtsBlock, pts[746].x), 1, 2, 2, 2, -1, "pts[746].x" },
+    { 4478, offsetof(RoutePtsBlock, pts[746].y), 1, 2, 2, 2, -1, "pts[746].y" },
+    { 4480, offsetof(RoutePtsBlock, pts[746].z), 1, 2, 2, 2, -1, "pts[746].z" },
+    { 4482, offsetof(RoutePtsBlock, pts[747].x), 1, 2, 2, 2, -1, "pts[747].x" },
+    { 4484, offsetof(RoutePtsBlock, pts[747].y), 1, 2, 2, 2, -1, "pts[747].y" },
+    { 4486, offsetof(RoutePtsBlock, pts[747].z), 1, 2, 2, 2, -1, "pts[747].z" },
+    { 4488, offsetof(RoutePtsBlock, pts[748].x), 1, 2, 2, 2, -1, "pts[748].x" },
+    { 4490, offsetof(RoutePtsBlock, pts[748].y), 1, 2, 2, 2, -1, "pts[748].y" },
+    { 4492, offsetof(RoutePtsBlock, pts[748].z), 1, 2, 2, 2, -1, "pts[748].z" },
+    { 4494, offsetof(RoutePtsBlock, pts[749].x), 1, 2, 2, 2, -1, "pts[749].x" },
+    { 4496, offsetof(RoutePtsBlock, pts[749].y), 1, 2, 2, 2, -1, "pts[749].y" },
+    { 4498, offsetof(RoutePtsBlock, pts[749].z), 1, 2, 2, 2, -1, "pts[749].z" },
+    { 4500, offsetof(RoutePtsBlock, pts[750].x), 1, 2, 2, 2, -1, "pts[750].x" },
+    { 4502, offsetof(RoutePtsBlock, pts[750].y), 1, 2, 2, 2, -1, "pts[750].y" },
+    { 4504, offsetof(RoutePtsBlock, pts[750].z), 1, 2, 2, 2, -1, "pts[750].z" },
+    { 4506, offsetof(RoutePtsBlock, pts[751].x), 1, 2, 2, 2, -1, "pts[751].x" },
+    { 4508, offsetof(RoutePtsBlock, pts[751].y), 1, 2, 2, 2, -1, "pts[751].y" },
+    { 4510, offsetof(RoutePtsBlock, pts[751].z), 1, 2, 2, 2, -1, "pts[751].z" },
+    { 4512, offsetof(RoutePtsBlock, pts[752].x), 1, 2, 2, 2, -1, "pts[752].x" },
+    { 4514, offsetof(RoutePtsBlock, pts[752].y), 1, 2, 2, 2, -1, "pts[752].y" },
+    { 4516, offsetof(RoutePtsBlock, pts[752].z), 1, 2, 2, 2, -1, "pts[752].z" },
+    { 4518, offsetof(RoutePtsBlock, pts[753].x), 1, 2, 2, 2, -1, "pts[753].x" },
+    { 4520, offsetof(RoutePtsBlock, pts[753].y), 1, 2, 2, 2, -1, "pts[753].y" },
+    { 4522, offsetof(RoutePtsBlock, pts[753].z), 1, 2, 2, 2, -1, "pts[753].z" },
+    { 4524, offsetof(RoutePtsBlock, pts[754].x), 1, 2, 2, 2, -1, "pts[754].x" },
+    { 4526, offsetof(RoutePtsBlock, pts[754].y), 1, 2, 2, 2, -1, "pts[754].y" },
+    { 4528, offsetof(RoutePtsBlock, pts[754].z), 1, 2, 2, 2, -1, "pts[754].z" },
+    { 4530, offsetof(RoutePtsBlock, pts[755].x), 1, 2, 2, 2, -1, "pts[755].x" },
+    { 4532, offsetof(RoutePtsBlock, pts[755].y), 1, 2, 2, 2, -1, "pts[755].y" },
+    { 4534, offsetof(RoutePtsBlock, pts[755].z), 1, 2, 2, 2, -1, "pts[755].z" },
+    { 4536, offsetof(RoutePtsBlock, pts[756].x), 1, 2, 2, 2, -1, "pts[756].x" },
+    { 4538, offsetof(RoutePtsBlock, pts[756].y), 1, 2, 2, 2, -1, "pts[756].y" },
+    { 4540, offsetof(RoutePtsBlock, pts[756].z), 1, 2, 2, 2, -1, "pts[756].z" },
+    { 4542, offsetof(RoutePtsBlock, pts[757].x), 1, 2, 2, 2, -1, "pts[757].x" },
+    { 4544, offsetof(RoutePtsBlock, pts[757].y), 1, 2, 2, 2, -1, "pts[757].y" },
+    { 4546, offsetof(RoutePtsBlock, pts[757].z), 1, 2, 2, 2, -1, "pts[757].z" },
+    { 4548, offsetof(RoutePtsBlock, pts[758].x), 1, 2, 2, 2, -1, "pts[758].x" },
+    { 4550, offsetof(RoutePtsBlock, pts[758].y), 1, 2, 2, 2, -1, "pts[758].y" },
+    { 4552, offsetof(RoutePtsBlock, pts[758].z), 1, 2, 2, 2, -1, "pts[758].z" },
+    { 4554, offsetof(RoutePtsBlock, pts[759].x), 1, 2, 2, 2, -1, "pts[759].x" },
+    { 4556, offsetof(RoutePtsBlock, pts[759].y), 1, 2, 2, 2, -1, "pts[759].y" },
+    { 4558, offsetof(RoutePtsBlock, pts[759].z), 1, 2, 2, 2, -1, "pts[759].z" },
+    { 4560, offsetof(RoutePtsBlock, pts[760].x), 1, 2, 2, 2, -1, "pts[760].x" },
+    { 4562, offsetof(RoutePtsBlock, pts[760].y), 1, 2, 2, 2, -1, "pts[760].y" },
+    { 4564, offsetof(RoutePtsBlock, pts[760].z), 1, 2, 2, 2, -1, "pts[760].z" },
+    { 4566, offsetof(RoutePtsBlock, pts[761].x), 1, 2, 2, 2, -1, "pts[761].x" },
+    { 4568, offsetof(RoutePtsBlock, pts[761].y), 1, 2, 2, 2, -1, "pts[761].y" },
+    { 4570, offsetof(RoutePtsBlock, pts[761].z), 1, 2, 2, 2, -1, "pts[761].z" },
+    { 4572, offsetof(RoutePtsBlock, pts[762].x), 1, 2, 2, 2, -1, "pts[762].x" },
+    { 4574, offsetof(RoutePtsBlock, pts[762].y), 1, 2, 2, 2, -1, "pts[762].y" },
+    { 4576, offsetof(RoutePtsBlock, pts[762].z), 1, 2, 2, 2, -1, "pts[762].z" },
+    { 4578, offsetof(RoutePtsBlock, pts[763].x), 1, 2, 2, 2, -1, "pts[763].x" },
+    { 4580, offsetof(RoutePtsBlock, pts[763].y), 1, 2, 2, 2, -1, "pts[763].y" },
+    { 4582, offsetof(RoutePtsBlock, pts[763].z), 1, 2, 2, 2, -1, "pts[763].z" },
+    { 4584, offsetof(RoutePtsBlock, pts[764].x), 1, 2, 2, 2, -1, "pts[764].x" },
+    { 4586, offsetof(RoutePtsBlock, pts[764].y), 1, 2, 2, 2, -1, "pts[764].y" },
+    { 4588, offsetof(RoutePtsBlock, pts[764].z), 1, 2, 2, 2, -1, "pts[764].z" },
+    { 4590, offsetof(RoutePtsBlock, pts[765].x), 1, 2, 2, 2, -1, "pts[765].x" },
+    { 4592, offsetof(RoutePtsBlock, pts[765].y), 1, 2, 2, 2, -1, "pts[765].y" },
+    { 4594, offsetof(RoutePtsBlock, pts[765].z), 1, 2, 2, 2, -1, "pts[765].z" },
+    { 4596, offsetof(RoutePtsBlock, pts[766].x), 1, 2, 2, 2, -1, "pts[766].x" },
+    { 4598, offsetof(RoutePtsBlock, pts[766].y), 1, 2, 2, 2, -1, "pts[766].y" },
+    { 4600, offsetof(RoutePtsBlock, pts[766].z), 1, 2, 2, 2, -1, "pts[766].z" },
+    { 4602, offsetof(RoutePtsBlock, pts[767].x), 1, 2, 2, 2, -1, "pts[767].x" },
+    { 4604, offsetof(RoutePtsBlock, pts[767].y), 1, 2, 2, 2, -1, "pts[767].y" },
+    { 4606, offsetof(RoutePtsBlock, pts[767].z), 1, 2, 2, 2, -1, "pts[767].z" },
+    { 4608, offsetof(RoutePtsBlock, pts[768].x), 1, 2, 2, 2, -1, "pts[768].x" },
+    { 4610, offsetof(RoutePtsBlock, pts[768].y), 1, 2, 2, 2, -1, "pts[768].y" },
+    { 4612, offsetof(RoutePtsBlock, pts[768].z), 1, 2, 2, 2, -1, "pts[768].z" },
+    { 4614, offsetof(RoutePtsBlock, pts[769].x), 1, 2, 2, 2, -1, "pts[769].x" },
+    { 4616, offsetof(RoutePtsBlock, pts[769].y), 1, 2, 2, 2, -1, "pts[769].y" },
+    { 4618, offsetof(RoutePtsBlock, pts[769].z), 1, 2, 2, 2, -1, "pts[769].z" },
+    { 4620, offsetof(RoutePtsBlock, pts[770].x), 1, 2, 2, 2, -1, "pts[770].x" },
+    { 4622, offsetof(RoutePtsBlock, pts[770].y), 1, 2, 2, 2, -1, "pts[770].y" },
+    { 4624, offsetof(RoutePtsBlock, pts[770].z), 1, 2, 2, 2, -1, "pts[770].z" },
+    { 4626, offsetof(RoutePtsBlock, pts[771].x), 1, 2, 2, 2, -1, "pts[771].x" },
+    { 4628, offsetof(RoutePtsBlock, pts[771].y), 1, 2, 2, 2, -1, "pts[771].y" },
+    { 4630, offsetof(RoutePtsBlock, pts[771].z), 1, 2, 2, 2, -1, "pts[771].z" },
+    { 4632, offsetof(RoutePtsBlock, pts[772].x), 1, 2, 2, 2, -1, "pts[772].x" },
+    { 4634, offsetof(RoutePtsBlock, pts[772].y), 1, 2, 2, 2, -1, "pts[772].y" },
+    { 4636, offsetof(RoutePtsBlock, pts[772].z), 1, 2, 2, 2, -1, "pts[772].z" },
+    { 4638, offsetof(RoutePtsBlock, pts[773].x), 1, 2, 2, 2, -1, "pts[773].x" },
+    { 4640, offsetof(RoutePtsBlock, pts[773].y), 1, 2, 2, 2, -1, "pts[773].y" },
+    { 4642, offsetof(RoutePtsBlock, pts[773].z), 1, 2, 2, 2, -1, "pts[773].z" },
+    { 4644, offsetof(RoutePtsBlock, pts[774].x), 1, 2, 2, 2, -1, "pts[774].x" },
+    { 4646, offsetof(RoutePtsBlock, pts[774].y), 1, 2, 2, 2, -1, "pts[774].y" },
+    { 4648, offsetof(RoutePtsBlock, pts[774].z), 1, 2, 2, 2, -1, "pts[774].z" },
+    { 4650, offsetof(RoutePtsBlock, pts[775].x), 1, 2, 2, 2, -1, "pts[775].x" },
+    { 4652, offsetof(RoutePtsBlock, pts[775].y), 1, 2, 2, 2, -1, "pts[775].y" },
+    { 4654, offsetof(RoutePtsBlock, pts[775].z), 1, 2, 2, 2, -1, "pts[775].z" },
+    { 4656, offsetof(RoutePtsBlock, pts[776].x), 1, 2, 2, 2, -1, "pts[776].x" },
+    { 4658, offsetof(RoutePtsBlock, pts[776].y), 1, 2, 2, 2, -1, "pts[776].y" },
+    { 4660, offsetof(RoutePtsBlock, pts[776].z), 1, 2, 2, 2, -1, "pts[776].z" },
+    { 4662, offsetof(RoutePtsBlock, pts[777].x), 1, 2, 2, 2, -1, "pts[777].x" },
+    { 4664, offsetof(RoutePtsBlock, pts[777].y), 1, 2, 2, 2, -1, "pts[777].y" },
+    { 4666, offsetof(RoutePtsBlock, pts[777].z), 1, 2, 2, 2, -1, "pts[777].z" },
+    { 4668, offsetof(RoutePtsBlock, pts[778].x), 1, 2, 2, 2, -1, "pts[778].x" },
+    { 4670, offsetof(RoutePtsBlock, pts[778].y), 1, 2, 2, 2, -1, "pts[778].y" },
+    { 4672, offsetof(RoutePtsBlock, pts[778].z), 1, 2, 2, 2, -1, "pts[778].z" },
+    { 4674, offsetof(RoutePtsBlock, pts[779].x), 1, 2, 2, 2, -1, "pts[779].x" },
+    { 4676, offsetof(RoutePtsBlock, pts[779].y), 1, 2, 2, 2, -1, "pts[779].y" },
+    { 4678, offsetof(RoutePtsBlock, pts[779].z), 1, 2, 2, 2, -1, "pts[779].z" },
+    { 4680, offsetof(RoutePtsBlock, pts[780].x), 1, 2, 2, 2, -1, "pts[780].x" },
+    { 4682, offsetof(RoutePtsBlock, pts[780].y), 1, 2, 2, 2, -1, "pts[780].y" },
+    { 4684, offsetof(RoutePtsBlock, pts[780].z), 1, 2, 2, 2, -1, "pts[780].z" },
+    { 4686, offsetof(RoutePtsBlock, pts[781].x), 1, 2, 2, 2, -1, "pts[781].x" },
+    { 4688, offsetof(RoutePtsBlock, pts[781].y), 1, 2, 2, 2, -1, "pts[781].y" },
+    { 4690, offsetof(RoutePtsBlock, pts[781].z), 1, 2, 2, 2, -1, "pts[781].z" },
+    { 4692, offsetof(RoutePtsBlock, pts[782].x), 1, 2, 2, 2, -1, "pts[782].x" },
+    { 4694, offsetof(RoutePtsBlock, pts[782].y), 1, 2, 2, 2, -1, "pts[782].y" },
+    { 4696, offsetof(RoutePtsBlock, pts[782].z), 1, 2, 2, 2, -1, "pts[782].z" },
+    { 4698, offsetof(RoutePtsBlock, pts[783].x), 1, 2, 2, 2, -1, "pts[783].x" },
+    { 4700, offsetof(RoutePtsBlock, pts[783].y), 1, 2, 2, 2, -1, "pts[783].y" },
+    { 4702, offsetof(RoutePtsBlock, pts[783].z), 1, 2, 2, 2, -1, "pts[783].z" },
+    { 4704, offsetof(RoutePtsBlock, pts[784].x), 1, 2, 2, 2, -1, "pts[784].x" },
+    { 4706, offsetof(RoutePtsBlock, pts[784].y), 1, 2, 2, 2, -1, "pts[784].y" },
+    { 4708, offsetof(RoutePtsBlock, pts[784].z), 1, 2, 2, 2, -1, "pts[784].z" },
+    { 4710, offsetof(RoutePtsBlock, pts[785].x), 1, 2, 2, 2, -1, "pts[785].x" },
+    { 4712, offsetof(RoutePtsBlock, pts[785].y), 1, 2, 2, 2, -1, "pts[785].y" },
+    { 4714, offsetof(RoutePtsBlock, pts[785].z), 1, 2, 2, 2, -1, "pts[785].z" },
+    { 4716, offsetof(RoutePtsBlock, pts[786].x), 1, 2, 2, 2, -1, "pts[786].x" },
+    { 4718, offsetof(RoutePtsBlock, pts[786].y), 1, 2, 2, 2, -1, "pts[786].y" },
+    { 4720, offsetof(RoutePtsBlock, pts[786].z), 1, 2, 2, 2, -1, "pts[786].z" },
+    { 4722, offsetof(RoutePtsBlock, pts[787].x), 1, 2, 2, 2, -1, "pts[787].x" },
+    { 4724, offsetof(RoutePtsBlock, pts[787].y), 1, 2, 2, 2, -1, "pts[787].y" },
+    { 4726, offsetof(RoutePtsBlock, pts[787].z), 1, 2, 2, 2, -1, "pts[787].z" },
+    { 4728, offsetof(RoutePtsBlock, pts[788].x), 1, 2, 2, 2, -1, "pts[788].x" },
+    { 4730, offsetof(RoutePtsBlock, pts[788].y), 1, 2, 2, 2, -1, "pts[788].y" },
+    { 4732, offsetof(RoutePtsBlock, pts[788].z), 1, 2, 2, 2, -1, "pts[788].z" },
+    { 4734, offsetof(RoutePtsBlock, pts[789].x), 1, 2, 2, 2, -1, "pts[789].x" },
+    { 4736, offsetof(RoutePtsBlock, pts[789].y), 1, 2, 2, 2, -1, "pts[789].y" },
+    { 4738, offsetof(RoutePtsBlock, pts[789].z), 1, 2, 2, 2, -1, "pts[789].z" },
+    { 4740, offsetof(RoutePtsBlock, pts[790].x), 1, 2, 2, 2, -1, "pts[790].x" },
+    { 4742, offsetof(RoutePtsBlock, pts[790].y), 1, 2, 2, 2, -1, "pts[790].y" },
+    { 4744, offsetof(RoutePtsBlock, pts[790].z), 1, 2, 2, 2, -1, "pts[790].z" },
+    { 4746, offsetof(RoutePtsBlock, pts[791].x), 1, 2, 2, 2, -1, "pts[791].x" },
+    { 4748, offsetof(RoutePtsBlock, pts[791].y), 1, 2, 2, 2, -1, "pts[791].y" },
+    { 4750, offsetof(RoutePtsBlock, pts[791].z), 1, 2, 2, 2, -1, "pts[791].z" },
+    { 4752, offsetof(RoutePtsBlock, pts[792].x), 1, 2, 2, 2, -1, "pts[792].x" },
+    { 4754, offsetof(RoutePtsBlock, pts[792].y), 1, 2, 2, 2, -1, "pts[792].y" },
+    { 4756, offsetof(RoutePtsBlock, pts[792].z), 1, 2, 2, 2, -1, "pts[792].z" },
+    { 4758, offsetof(RoutePtsBlock, pts[793].x), 1, 2, 2, 2, -1, "pts[793].x" },
+    { 4760, offsetof(RoutePtsBlock, pts[793].y), 1, 2, 2, 2, -1, "pts[793].y" },
+    { 4762, offsetof(RoutePtsBlock, pts[793].z), 1, 2, 2, 2, -1, "pts[793].z" },
+    { 4764, offsetof(RoutePtsBlock, pts[794].x), 1, 2, 2, 2, -1, "pts[794].x" },
+    { 4766, offsetof(RoutePtsBlock, pts[794].y), 1, 2, 2, 2, -1, "pts[794].y" },
+    { 4768, offsetof(RoutePtsBlock, pts[794].z), 1, 2, 2, 2, -1, "pts[794].z" },
+    { 4770, offsetof(RoutePtsBlock, pts[795].x), 1, 2, 2, 2, -1, "pts[795].x" },
+    { 4772, offsetof(RoutePtsBlock, pts[795].y), 1, 2, 2, 2, -1, "pts[795].y" },
+    { 4774, offsetof(RoutePtsBlock, pts[795].z), 1, 2, 2, 2, -1, "pts[795].z" },
+    { 4776, offsetof(RoutePtsBlock, pts[796].x), 1, 2, 2, 2, -1, "pts[796].x" },
+    { 4778, offsetof(RoutePtsBlock, pts[796].y), 1, 2, 2, 2, -1, "pts[796].y" },
+    { 4780, offsetof(RoutePtsBlock, pts[796].z), 1, 2, 2, 2, -1, "pts[796].z" },
+    { 4782, offsetof(RoutePtsBlock, pts[797].x), 1, 2, 2, 2, -1, "pts[797].x" },
+    { 4784, offsetof(RoutePtsBlock, pts[797].y), 1, 2, 2, 2, -1, "pts[797].y" },
+    { 4786, offsetof(RoutePtsBlock, pts[797].z), 1, 2, 2, 2, -1, "pts[797].z" },
+    { 4788, offsetof(RoutePtsBlock, pts[798].x), 1, 2, 2, 2, -1, "pts[798].x" },
+    { 4790, offsetof(RoutePtsBlock, pts[798].y), 1, 2, 2, 2, -1, "pts[798].y" },
+    { 4792, offsetof(RoutePtsBlock, pts[798].z), 1, 2, 2, 2, -1, "pts[798].z" },
+    { 4794, offsetof(RoutePtsBlock, pts[799].x), 1, 2, 2, 2, -1, "pts[799].x" },
+    { 4796, offsetof(RoutePtsBlock, pts[799].y), 1, 2, 2, 2, -1, "pts[799].y" },
+    { 4798, offsetof(RoutePtsBlock, pts[799].z), 1, 2, 2, 2, -1, "pts[799].z" },
+    { 4800, offsetof(RoutePtsBlock, pts[800].x), 1, 2, 2, 2, -1, "pts[800].x" },
+    { 4802, offsetof(RoutePtsBlock, pts[800].y), 1, 2, 2, 2, -1, "pts[800].y" },
+    { 4804, offsetof(RoutePtsBlock, pts[800].z), 1, 2, 2, 2, -1, "pts[800].z" },
+    { 4806, offsetof(RoutePtsBlock, pts[801].x), 1, 2, 2, 2, -1, "pts[801].x" },
+    { 4808, offsetof(RoutePtsBlock, pts[801].y), 1, 2, 2, 2, -1, "pts[801].y" },
+    { 4810, offsetof(RoutePtsBlock, pts[801].z), 1, 2, 2, 2, -1, "pts[801].z" },
+    { 4812, offsetof(RoutePtsBlock, pts[802].x), 1, 2, 2, 2, -1, "pts[802].x" },
+    { 4814, offsetof(RoutePtsBlock, pts[802].y), 1, 2, 2, 2, -1, "pts[802].y" },
+    { 4816, offsetof(RoutePtsBlock, pts[802].z), 1, 2, 2, 2, -1, "pts[802].z" },
+    { 4818, offsetof(RoutePtsBlock, pts[803].x), 1, 2, 2, 2, -1, "pts[803].x" },
+    { 4820, offsetof(RoutePtsBlock, pts[803].y), 1, 2, 2, 2, -1, "pts[803].y" },
+    { 4822, offsetof(RoutePtsBlock, pts[803].z), 1, 2, 2, 2, -1, "pts[803].z" },
+    { 4824, offsetof(RoutePtsBlock, pts[804].x), 1, 2, 2, 2, -1, "pts[804].x" },
+    { 4826, offsetof(RoutePtsBlock, pts[804].y), 1, 2, 2, 2, -1, "pts[804].y" },
+    { 4828, offsetof(RoutePtsBlock, pts[804].z), 1, 2, 2, 2, -1, "pts[804].z" },
+    { 4830, offsetof(RoutePtsBlock, pts[805].x), 1, 2, 2, 2, -1, "pts[805].x" },
+    { 4832, offsetof(RoutePtsBlock, pts[805].y), 1, 2, 2, 2, -1, "pts[805].y" },
+    { 4834, offsetof(RoutePtsBlock, pts[805].z), 1, 2, 2, 2, -1, "pts[805].z" },
+    { 4836, offsetof(RoutePtsBlock, pts[806].x), 1, 2, 2, 2, -1, "pts[806].x" },
+    { 4838, offsetof(RoutePtsBlock, pts[806].y), 1, 2, 2, 2, -1, "pts[806].y" },
+    { 4840, offsetof(RoutePtsBlock, pts[806].z), 1, 2, 2, 2, -1, "pts[806].z" },
+    { 4842, offsetof(RoutePtsBlock, pts[807].x), 1, 2, 2, 2, -1, "pts[807].x" },
+    { 4844, offsetof(RoutePtsBlock, pts[807].y), 1, 2, 2, 2, -1, "pts[807].y" },
+    { 4846, offsetof(RoutePtsBlock, pts[807].z), 1, 2, 2, 2, -1, "pts[807].z" },
+    { 4848, offsetof(RoutePtsBlock, pts[808].x), 1, 2, 2, 2, -1, "pts[808].x" },
+    { 4850, offsetof(RoutePtsBlock, pts[808].y), 1, 2, 2, 2, -1, "pts[808].y" },
+    { 4852, offsetof(RoutePtsBlock, pts[808].z), 1, 2, 2, 2, -1, "pts[808].z" },
+    { 4854, offsetof(RoutePtsBlock, pts[809].x), 1, 2, 2, 2, -1, "pts[809].x" },
+    { 4856, offsetof(RoutePtsBlock, pts[809].y), 1, 2, 2, 2, -1, "pts[809].y" },
+    { 4858, offsetof(RoutePtsBlock, pts[809].z), 1, 2, 2, 2, -1, "pts[809].z" },
+    { 4860, offsetof(RoutePtsBlock, pts[810].x), 1, 2, 2, 2, -1, "pts[810].x" },
+    { 4862, offsetof(RoutePtsBlock, pts[810].y), 1, 2, 2, 2, -1, "pts[810].y" },
+    { 4864, offsetof(RoutePtsBlock, pts[810].z), 1, 2, 2, 2, -1, "pts[810].z" },
+    { 4866, offsetof(RoutePtsBlock, pts[811].x), 1, 2, 2, 2, -1, "pts[811].x" },
+    { 4868, offsetof(RoutePtsBlock, pts[811].y), 1, 2, 2, 2, -1, "pts[811].y" },
+    { 4870, offsetof(RoutePtsBlock, pts[811].z), 1, 2, 2, 2, -1, "pts[811].z" },
+    { 4872, offsetof(RoutePtsBlock, pts[812].x), 1, 2, 2, 2, -1, "pts[812].x" },
+    { 4874, offsetof(RoutePtsBlock, pts[812].y), 1, 2, 2, 2, -1, "pts[812].y" },
+    { 4876, offsetof(RoutePtsBlock, pts[812].z), 1, 2, 2, 2, -1, "pts[812].z" },
+    { 4878, offsetof(RoutePtsBlock, pts[813].x), 1, 2, 2, 2, -1, "pts[813].x" },
+    { 4880, offsetof(RoutePtsBlock, pts[813].y), 1, 2, 2, 2, -1, "pts[813].y" },
+    { 4882, offsetof(RoutePtsBlock, pts[813].z), 1, 2, 2, 2, -1, "pts[813].z" },
+    { 4884, offsetof(RoutePtsBlock, pts[814].x), 1, 2, 2, 2, -1, "pts[814].x" },
+    { 4886, offsetof(RoutePtsBlock, pts[814].y), 1, 2, 2, 2, -1, "pts[814].y" },
+    { 4888, offsetof(RoutePtsBlock, pts[814].z), 1, 2, 2, 2, -1, "pts[814].z" },
+    { 4890, offsetof(RoutePtsBlock, pts[815].x), 1, 2, 2, 2, -1, "pts[815].x" },
+    { 4892, offsetof(RoutePtsBlock, pts[815].y), 1, 2, 2, 2, -1, "pts[815].y" },
+    { 4894, offsetof(RoutePtsBlock, pts[815].z), 1, 2, 2, 2, -1, "pts[815].z" },
     { 0, offsetof(Mat3x3, m), 9, 4, 8, 4, -1, "m" },
     { 0, offsetof(SampleSource, kind), 1, 1, 1, 1, -1, "kind" },
     { 4, offsetof(SampleSource, offset), 1, 4, 5, 4, -1, "offset" },
@@ -444837,7 +449734,7 @@ const NatMember nat_members[] = {
     { 16920, offsetof(unk_804DAABC_t, unk_4218_), 1, 4, 4, 4, -1, "unk_4218_" },
     { 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 214281;
+const unsigned nat_nmembers = 216729;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -447263,643 +452160,643 @@ const NatStruct nat_structs[] = {
     { "CarPartSlot", 64, sizeof(CarPartSlot), 6859, 5, 0, 64 },
     { "MovcollItem", 32, sizeof(MovcollItem), 6864, 5, 0, 32 },
     { "TexDefRef", 4, sizeof(TexDefRef), 6869, 1, 0, 4 },
-    { "RoadPoint", 6, sizeof(RoadPoint), 6870, 2, 0, 6 },
-    { "RoadBranch", 16, sizeof(RoadBranch), 6872, 8, 0, 16 },
-    { "TexAnimModel", 112, sizeof(TexAnimModel), 6880, 9, 0, 112 },
-    { "PolyRecord", 88, sizeof(PolyRecord), 6889, 4, 0, 8 },
-    { "PolyVertex", 20, sizeof(PolyVertex), 6893, 6, 0, 20 },
-    { "CarSlot", 24, sizeof(CarSlot), 6899, 6, 0, 24 },
-    { "PromptBox", 44, sizeof(PromptBox), 6905, 12, 0, 44 },
-    { "AntispinRow", 12, sizeof(AntispinRow), 6917, 1, 0, 12 },
-    { "XformSlot", 4, sizeof(XformSlot), 6918, 1, 0, 4 },
-    { "PlaceRow", 5, sizeof(PlaceRow), 6919, 1, 0, 5 },
-    { "ImpactPoint", 24, sizeof(ImpactPoint), 6920, 4, 0, 24 },
-    { "Mtx4F", 64, sizeof(Mtx4F), 6924, 1, 0, 64 },
-    { "CarSpec", 180, sizeof(CarSpec), 6925, 17, 0, 180 },
-    { "TireDesc", 24, sizeof(TireDesc), 6942, 1, 0, 24 },
-    { "CarTuning", 44, sizeof(CarTuning), 6943, 7, 0, 36 },
-    { "GearRatios", 192, sizeof(GearRatios), 6950, 1, 0, 192 },
-    { "TorqueFactorRow", 12, sizeof(TorqueFactorRow), 6951, 1, 0, 12 },
-    { "TorqueCurve", 240, sizeof(TorqueCurve), 6952, 1, 0, 240 },
-    { "EffectObj", 36, sizeof(EffectObj), 6953, 6, 0, 36 },
-    { "SkidMark", 92, sizeof(SkidMark), 6959, 8, 0, 92 },
-    { "Vp16", 16, sizeof(Vp16), 6967, 2, 0, 16 },
-    { "Rect16", 8, sizeof(Rect16), 6969, 4, 0, 8 },
-    { "CarEffectRec", 60, sizeof(CarEffectRec), 6973, 6, 0, 60 },
-    { "CarParticlePool", 400, sizeof(CarParticlePool), 6979, 11, 0, 400 },
-    { "CarParticle", 80, sizeof(CarParticle), 6990, 11, 0, 80 },
-    { "CarModelBuf", 512, sizeof(CarModelBuf), 7001, 3, 0, 512 },
-    { "CarModelSlot", 24, sizeof(CarModelSlot), 7004, 6, 0, 24 },
-    { "Texture36", 36, sizeof(Texture36), 7010, 3, 0, 24 },
-    { "SurfaceCurve", 28, sizeof(SurfaceCurve), 7013, 3, 0, 28 },
-    { "CarSpecPtr", 4, sizeof(CarSpecPtr), 7016, 1, 0, 4 },
-    { "CarParamIdx", 68, sizeof(CarParamIdx), 7017, 1, 0, 68 },
-    { "CarParamVals", 12, sizeof(CarParamVals), 7018, 1, 0, 12 },
-    { "RoadBranchTable", 30656, sizeof(RoadBranchTable), 7019, 15328, 0, 30656 },
-    { "HighName", 13, sizeof(HighName), 22347, 1, 0, 13 },
-    { "PakEntry", 44, sizeof(PakEntry), 22348, 1, 0, 4 },
-    { "PakEntrySlot", 4, sizeof(PakEntrySlot), 22349, 1, 0, 4 },
-    { "GhostRefA", 12, sizeof(GhostRefA), 22350, 2, 0, 12 },
-    { "GhostRefB", 8, sizeof(GhostRefB), 22352, 2, 0, 8 },
-    { "GhostRefHeadA", 4, sizeof(GhostRefHeadA), 22354, 1, 0, 4 },
-    { "GhostRefHeadB", 4, sizeof(GhostRefHeadB), 22355, 1, 0, 4 },
-    { "ProfileBlock", 2064, sizeof(ProfileBlock), 22356, 21, 0, 2064 },
-    { "ProfileSlot", 48, sizeof(ProfileSlot), 22377, 5, 0, 48 },
-    { "ProfileData", 4, sizeof(ProfileData), 22382, 1, 0, 4 },
-    { "ProfileRef", 4, sizeof(ProfileRef), 22383, 1, 0, 4 },
-    { "PakNote", 76, sizeof(PakNote), 22384, 9, 0, 76 },
-    { "PakNoteHandle", 4, sizeof(PakNoteHandle), 22393, 1, 0, 4 },
-    { "ResSlot", 20, sizeof(ResSlot), 22394, 10, 0, 20 },
-    { "PointList", 88, sizeof(PointList), 22404, 10, 0, 88 },
-    { "PointListSlot", 4, sizeof(PointListSlot), 22414, 1, 0, 4 },
-    { "ScreenDims", 20, sizeof(ScreenDims), 22415, 2, 0, 20 },
-    { "ScreenDimsRef", 4, sizeof(ScreenDimsRef), 22417, 1, 0, 4 },
-    { "ScrollPoint", 56, sizeof(ScrollPoint), 22418, 5, 0, 56 },
-    { "PadWord", 4, sizeof(PadWord), 22423, 1, 0, 4 },
-    { "PadStick", 8, sizeof(PadStick), 22424, 2, 0, 8 },
-    { "PadAxis", 8, sizeof(PadAxis), 22426, 2, 0, 8 },
-    { "LangText", 40, sizeof(LangText), 22428, 12, 0, 40 },
-    { "Xform", 48, sizeof(Xform), 22440, 4, 0, 48 },
-    { "ViewRecord", 24, sizeof(ViewRecord), 22444, 1, 0, 24 },
-    { "RoutePtsBlock", 4896, sizeof(RoutePtsBlock), 22445, 1, 0, 4896 },
-    { "Mat3x3", 36, sizeof(Mat3x3), 22446, 1, 0, 36 },
-    { "SampleSource", 12, sizeof(SampleSource), 22447, 3, 0, 12 },
-    { "SampleBank", 12, sizeof(SampleBank), 22450, 3, 0, 12 },
-    { "SongRow", 4, sizeof(SongRow), 22453, 2, 0, 4 },
-    { "PiRequest", 12, sizeof(PiRequest), 22455, 3, 0, 12 },
-    { "GfxCmd", 8, sizeof(GfxCmd), 22458, 2, 0, 8 },
-    { "VtxRec", 16, sizeof(VtxRec), 22460, 1, 0, 6 },
-    { "CollPoly", 24, sizeof(CollPoly), 22461, 4, 0, 24 },
-    { "ObjTreeNode", 28, sizeof(ObjTreeNode), 22465, 9, 0, 28 },
-    { "RoadHeader", 16, sizeof(RoadHeader), 22474, 1, 0, 12 },
-    { "MacroCommand", 8, sizeof(MacroCommand), 22475, 2, 0, 8 },
-    { "SpeedoSlot", 8, sizeof(SpeedoSlot), 22477, 2, 0, 8 },
-    { "TireScaleRow", 12, sizeof(TireScaleRow), 22479, 1, 0, 12 },
-    { "GearScaleRow", 24, sizeof(GearScaleRow), 22480, 1, 0, 24 },
-    { "ViewClipTab", 72, sizeof(ViewClipTab), 22481, 1, 0, 72 },
-    { "ViewFogTab", 72, sizeof(ViewFogTab), 22482, 1, 0, 72 },
-    { "FogRegionList", 384, sizeof(FogRegionList), 22483, 6, 0, 384 },
-    { "FogRegionTab", 60, sizeof(FogRegionTab), 22489, 1, 0, 60 },
-    { "CollVert", 8, sizeof(CollVert), 22490, 2, 0, 8 },
-    { "PlaceLayout", 128, sizeof(PlaceLayout), 22492, 1, 0, 128 },
-    { "BodyCurve", 36, sizeof(BodyCurve), 22493, 1, 0, 36 },
-    { "AngleVec", 12, sizeof(AngleVec), 22494, 1, 0, 12 },
-    { "PakImageObj", 48, sizeof(PakImageObj), 22495, 2, 0, 48 },
-    { "HudAnchorRow", 32, sizeof(HudAnchorRow), 22497, 2, 0, 32 },
-    { "HudXY", 8, sizeof(HudXY), 22499, 2, 0, 8 },
-    { "EffectEntity", 88, sizeof(EffectEntity), 22501, 11, 0, 88 },
-    { "EntityPool", 24, sizeof(EntityPool), 22512, 6, 0, 24 },
-    { "VideoNode", 64, sizeof(VideoNode), 22518, 5, 0, 60 },
-    { "LapColor", 4, sizeof(LapColor), 22523, 2, 0, 4 },
-    { "GhostHeader", 88, sizeof(GhostHeader), 22525, 14, 0, 88 },
-    { "GhostHandle", 4, sizeof(GhostHandle), 22539, 1, 0, 4 },
-    { "GhostRecord", 44, sizeof(GhostRecord), 22540, 9, 0, 44 },
-    { "GhostSlotTable", 160, sizeof(GhostSlotTable), 22549, 1, 0, 160 },
-    { "PadCalib", 2, sizeof(PadCalib), 22550, 2, 0, 2 },
-    { "PadRepeatTs", 128, sizeof(PadRepeatTs), 22552, 1, 0, 128 },
-    { "HudNameSlot", 8, sizeof(HudNameSlot), 22553, 2, 0, 8 },
-    { "HudShifterSlot", 8, sizeof(HudShifterSlot), 22555, 2, 0, 8 },
-    { "MovcollRec", 32, sizeof(MovcollRec), 22557, 2, 0, 32 },
-    { "MovcollBody", 64, sizeof(MovcollBody), 22559, 4, 0, 64 },
-    { "TargetData", 76, sizeof(TargetData), 22563, 6, 0, 76 },
-    { "Target", 112, sizeof(Target), 22569, 11, 0, 112 },
-    { "CamHold", 4, sizeof(CamHold), 22580, 1, 0, 4 },
-    { "LevelObjPool", 24, sizeof(LevelObjPool), 22581, 6, 0, 24 },
-    { "BadWordTable", 88, sizeof(BadWordTable), 22587, 1, 0, 88 },
-    { "LevelObject", 112, sizeof(LevelObject), 22588, 6, 0, 112 },
-    { "StandingsText", 10, sizeof(StandingsText), 22594, 1, 0, 10 },
-    { "AnimKey", 68, sizeof(AnimKey), 22595, 3, 0, 52 },
-    { "AnimCtl", 72, sizeof(AnimCtl), 22598, 7, 0, 72 },
-    { "AnimScene", 36, sizeof(AnimScene), 22605, 4, 0, 36 },
-    { "AnimObj", 112, sizeof(AnimObj), 22609, 5, 0, 112 },
-    { "ObjNode", 8, sizeof(ObjNode), 22614, 2, 0, 8 },
-    { "ObjPool", 24, sizeof(ObjPool), 22616, 6, 0, 24 },
-    { "ct_data_s", 4, sizeof(ct_data_s), 22622, 2, 0, 4 },
-    { "tree_desc_s", 12, sizeof(tree_desc_s), 22624, 3, 0, 12 },
-    { "internal_state", 5800, sizeof(internal_state), 22627, 1400, 5800, 5800 },
-    { "Emitter", 68, sizeof(Emitter), 24027, 14, 0, 68 },
-    { "S3dListener", 136, sizeof(S3dListener), 24041, 10, 0, 136 },
-    { "AudioLoop", 16, sizeof(AudioLoop), 24051, 2, 0, 8 },
-    { "AudioBlock", 2576, sizeof(AudioBlock), 24053, 26, 0, 2576 },
-    { "CarSndDef", 64, sizeof(CarSndDef), 24079, 4, 0, 36 },
-    { "StuntStat", 64, sizeof(StuntStat), 24083, 7, 0, 60 },
-    { "BattleStat", 12, sizeof(BattleStat), 24090, 5, 0, 12 },
-    { "ObstacleStat", 24, sizeof(ObstacleStat), 24095, 8, 0, 22 },
-    { "CircuitStat", 28, sizeof(CircuitStat), 24103, 8, 0, 28 },
-    { "z_stream_s", 28, sizeof(z_stream_s), 24111, 7, 28, 28 },
-    { "static_tree_desc_s", 20, sizeof(static_tree_desc_s), 24118, 5, 0, 20 },
-    { "ResultsRow", 64, sizeof(ResultsRow), 24123, 4, 0, 61 },
-    { "ResultsLayout", 24, sizeof(ResultsLayout), 24127, 3, 0, 16 },
-    { "unk_8002B1B0_t", 80, sizeof(unk_8002B1B0_t), 24130, 9, 0, 80 },
-    { "unk_8002E8E8_t", 240, sizeof(unk_8002E8E8_t), 24139, 18, 0, 240 },
-    { "unk_8002EA88_t", 64, sizeof(unk_8002EA88_t), 24157, 8, 0, 64 },
-    { "unk_8002EC00_t", 540, sizeof(unk_8002EC00_t), 24165, 60, 0, 540 },
-    { "unk_8002F180_t", 44, sizeof(unk_8002F180_t), 24225, 4, 0, 44 },
-    { "unk_800344E0_t", 64, sizeof(unk_800344E0_t), 24229, 3, 0, 64 },
-    { "unk_800345D0_t", 64, sizeof(unk_800345D0_t), 24232, 8, 0, 64 },
-    { "unk_80034690_t", 64, sizeof(unk_80034690_t), 24240, 3, 0, 64 },
-    { "unk_80034780_t", 64, sizeof(unk_80034780_t), 24243, 8, 0, 64 },
-    { "unk_80034840_t", 64, sizeof(unk_80034840_t), 24251, 3, 0, 64 },
-    { "unk_80034930_t", 64, sizeof(unk_80034930_t), 24254, 8, 0, 64 },
-    { "unk_800349F0_t", 64, sizeof(unk_800349F0_t), 24262, 3, 0, 64 },
-    { "unk_80034AE0_t", 64, sizeof(unk_80034AE0_t), 24265, 8, 0, 64 },
-    { "unk_80034BA0_t", 64, sizeof(unk_80034BA0_t), 24273, 3, 0, 64 },
-    { "unk_80034C90_t", 64, sizeof(unk_80034C90_t), 24276, 8, 0, 64 },
-    { "unk_80034D50_t", 64, sizeof(unk_80034D50_t), 24284, 3, 0, 64 },
-    { "unk_80034E40_t", 64, sizeof(unk_80034E40_t), 24287, 8, 0, 64 },
-    { "unk_80034F00_t", 64, sizeof(unk_80034F00_t), 24295, 3, 0, 64 },
-    { "unk_80034FF0_t", 64, sizeof(unk_80034FF0_t), 24298, 8, 0, 64 },
-    { "unk_800350B0_t", 64, sizeof(unk_800350B0_t), 24306, 3, 0, 64 },
-    { "unk_800351A0_t", 64, sizeof(unk_800351A0_t), 24309, 8, 0, 64 },
-    { "unk_80035260_t", 64, sizeof(unk_80035260_t), 24317, 3, 0, 64 },
-    { "unk_80035350_t", 64, sizeof(unk_80035350_t), 24320, 8, 0, 64 },
-    { "unk_80035410_t", 92, sizeof(unk_80035410_t), 24328, 7, 0, 92 },
-    { "unk_80035528_t", 8, sizeof(unk_80035528_t), 24335, 2, 0, 8 },
-    { "unk_800355E0_t", 64, sizeof(unk_800355E0_t), 24337, 8, 0, 64 },
-    { "unk_800367B0_t", 20, sizeof(unk_800367B0_t), 24345, 2, 0, 20 },
-    { "unk_80037AA0_t", 203, sizeof(unk_80037AA0_t), 24347, 26, 0, 203 },
-    { "unk_80037C30_t", 384, sizeof(unk_80037C30_t), 24373, 71, 0, 384 },
-    { "unk_80038040_t", 64, sizeof(unk_80038040_t), 24444, 10, 0, 64 },
-    { "unk_80038130_t", 64, sizeof(unk_80038130_t), 24454, 8, 0, 64 },
-    { "unk_800381F8_t", 40, sizeof(unk_800381F8_t), 24462, 4, 0, 40 },
-    { "unk_800382B0_t", 28, sizeof(unk_800382B0_t), 24466, 5, 0, 28 },
-    { "unk_80038318_t", 108, sizeof(unk_80038318_t), 24471, 7, 0, 108 },
-    { "unk_800586D0_t", 827, sizeof(unk_800586D0_t), 24478, 75, 0, 827 },
-    { "unk_80058D50_t", 144, sizeof(unk_80058D50_t), 24553, 10, 0, 144 },
-    { "unk_80058EC8_t", 180, sizeof(unk_80058EC8_t), 24563, 7, 0, 180 },
-    { "unk_80059068_t", 180, sizeof(unk_80059068_t), 24570, 8, 0, 180 },
-    { "unk_800591F4_t", 200, sizeof(unk_800591F4_t), 24578, 11, 0, 200 },
-    { "unk_80059370_t", 236, sizeof(unk_80059370_t), 24589, 14, 0, 236 },
-    { "unk_80059548_t", 180, sizeof(unk_80059548_t), 24603, 9, 0, 180 },
-    { "unk_800596E8_t", 180, sizeof(unk_800596E8_t), 24612, 10, 0, 180 },
-    { "unk_800598B0_t", 140, sizeof(unk_800598B0_t), 24622, 8, 0, 140 },
-    { "unk_80059A28_t", 180, sizeof(unk_80059A28_t), 24630, 9, 0, 180 },
-    { "unk_80059BC8_t", 180, sizeof(unk_80059BC8_t), 24639, 10, 0, 180 },
-    { "unk_80059D68_t", 180, sizeof(unk_80059D68_t), 24649, 8, 0, 180 },
-    { "unk_80059F08_t", 180, sizeof(unk_80059F08_t), 24657, 7, 0, 180 },
-    { "unk_8005A0A8_t", 180, sizeof(unk_8005A0A8_t), 24664, 10, 0, 180 },
-    { "unk_8005A25C_t", 160, sizeof(unk_8005A25C_t), 24674, 9, 0, 160 },
-    { "unk_8005A3E8_t", 180, sizeof(unk_8005A3E8_t), 24683, 10, 0, 180 },
-    { "unk_8005A588_t", 180, sizeof(unk_8005A588_t), 24693, 10, 0, 180 },
-    { "unk_8005A728_t", 180, sizeof(unk_8005A728_t), 24703, 10, 0, 180 },
-    { "unk_8005A8C8_t", 180, sizeof(unk_8005A8C8_t), 24713, 10, 0, 180 },
-    { "unk_8005AA68_t", 180, sizeof(unk_8005AA68_t), 24723, 8, 0, 180 },
-    { "unk_8005AC08_t", 180, sizeof(unk_8005AC08_t), 24731, 10, 0, 180 },
-    { "unk_8005ADA8_t", 180, sizeof(unk_8005ADA8_t), 24741, 8, 0, 180 },
-    { "unk_8005AF5C_t", 160, sizeof(unk_8005AF5C_t), 24749, 8, 0, 160 },
-    { "unk_8005B0E8_t", 180, sizeof(unk_8005B0E8_t), 24757, 9, 0, 180 },
-    { "unk_8005B288_t", 192, sizeof(unk_8005B288_t), 24766, 11, 0, 192 },
-    { "unk_8005B428_t", 180, sizeof(unk_8005B428_t), 24777, 10, 0, 180 },
-    { "unk_8005B5C8_t", 180, sizeof(unk_8005B5C8_t), 24787, 10, 0, 180 },
-    { "unk_8005B768_t", 180, sizeof(unk_8005B768_t), 24797, 10, 0, 180 },
-    { "unk_8005B908_t", 184, sizeof(unk_8005B908_t), 24807, 11, 0, 184 },
-    { "unk_8005BAA8_t", 180, sizeof(unk_8005BAA8_t), 24818, 10, 0, 180 },
-    { "unk_8005BC48_t", 180, sizeof(unk_8005BC48_t), 24828, 9, 0, 180 },
-    { "unk_8005BDB0_t", 236, sizeof(unk_8005BDB0_t), 24837, 14, 0, 236 },
-    { "unk_8005BF88_t", 180, sizeof(unk_8005BF88_t), 24851, 10, 0, 180 },
-    { "unk_8005C118_t", 196, sizeof(unk_8005C118_t), 24861, 11, 0, 196 },
-    { "unk_8005C2C8_t", 180, sizeof(unk_8005C2C8_t), 24872, 9, 0, 180 },
-    { "unk_8005C468_t", 180, sizeof(unk_8005C468_t), 24881, 9, 0, 180 },
-    { "unk_8005C608_t", 180, sizeof(unk_8005C608_t), 24890, 10, 0, 180 },
-    { "unk_8005C7A8_t", 104, sizeof(unk_8005C7A8_t), 24900, 5, 0, 104 },
-    { "unk_80062448_t", 180, sizeof(unk_80062448_t), 24905, 10, 0, 180 },
-    { "unk_800625E8_t", 180, sizeof(unk_800625E8_t), 24915, 10, 0, 180 },
-    { "unk_80062788_t", 180, sizeof(unk_80062788_t), 24925, 10, 0, 180 },
-    { "unk_80062928_t", 196, sizeof(unk_80062928_t), 24935, 10, 0, 196 },
-    { "unk_80062AC8_t", 180, sizeof(unk_80062AC8_t), 24945, 10, 0, 180 },
-    { "unk_80062C68_t", 180, sizeof(unk_80062C68_t), 24955, 10, 0, 180 },
-    { "unk_80062E08_t", 180, sizeof(unk_80062E08_t), 24965, 10, 0, 180 },
-    { "unk_80062FA8_t", 180, sizeof(unk_80062FA8_t), 24975, 10, 0, 180 },
-    { "unk_80063148_t", 180, sizeof(unk_80063148_t), 24985, 10, 0, 180 },
-    { "unk_800632E8_t", 180, sizeof(unk_800632E8_t), 24995, 10, 0, 180 },
-    { "unk_80063488_t", 180, sizeof(unk_80063488_t), 25005, 10, 0, 180 },
-    { "unk_80063628_t", 180, sizeof(unk_80063628_t), 25015, 10, 0, 180 },
-    { "unk_800637C8_t", 180, sizeof(unk_800637C8_t), 25025, 10, 0, 180 },
-    { "unk_80063968_t", 180, sizeof(unk_80063968_t), 25035, 10, 0, 180 },
-    { "unk_80063B08_t", 180, sizeof(unk_80063B08_t), 25045, 8, 0, 180 },
-    { "unk_80063CA8_t", 180, sizeof(unk_80063CA8_t), 25053, 7, 0, 180 },
-    { "unk_80063E5C_t", 160, sizeof(unk_80063E5C_t), 25060, 7, 0, 160 },
-    { "unk_80063FE8_t", 180, sizeof(unk_80063FE8_t), 25067, 10, 0, 180 },
-    { "unk_80064188_t", 180, sizeof(unk_80064188_t), 25077, 10, 0, 180 },
-    { "unk_80064328_t", 180, sizeof(unk_80064328_t), 25087, 10, 0, 180 },
-    { "unk_800644C8_t", 180, sizeof(unk_800644C8_t), 25097, 10, 0, 180 },
-    { "unk_80064668_t", 180, sizeof(unk_80064668_t), 25107, 10, 0, 180 },
-    { "unk_80064808_t", 180, sizeof(unk_80064808_t), 25117, 10, 0, 180 },
-    { "unk_800649A8_t", 180, sizeof(unk_800649A8_t), 25127, 10, 0, 180 },
-    { "unk_80064B48_t", 180, sizeof(unk_80064B48_t), 25137, 10, 0, 180 },
-    { "unk_80064CE8_t", 212, sizeof(unk_80064CE8_t), 25147, 8, 0, 212 },
-    { "unk_80064E38_t", 260, sizeof(unk_80064E38_t), 25155, 13, 0, 260 },
-    { "unk_80065028_t", 180, sizeof(unk_80065028_t), 25168, 10, 0, 180 },
-    { "unk_800651C8_t", 180, sizeof(unk_800651C8_t), 25178, 10, 0, 180 },
-    { "unk_80065368_t", 180, sizeof(unk_80065368_t), 25188, 10, 0, 180 },
-    { "unk_80065508_t", 180, sizeof(unk_80065508_t), 25198, 10, 0, 180 },
-    { "unk_800656A8_t", 180, sizeof(unk_800656A8_t), 25208, 10, 0, 180 },
-    { "unk_80065848_t", 180, sizeof(unk_80065848_t), 25218, 10, 0, 180 },
-    { "unk_800659E8_t", 180, sizeof(unk_800659E8_t), 25228, 10, 0, 180 },
-    { "unk_8006A094_t", 823, sizeof(unk_8006A094_t), 25238, 38, 0, 823 },
-    { "unk_8006CD50_t", 44, sizeof(unk_8006CD50_t), 25276, 2, 0, 44 },
-    { "unk_80075E68_t", 44, sizeof(unk_80075E68_t), 25278, 2, 0, 44 },
-    { "unk_8010FDE4_t", 152, sizeof(unk_8010FDE4_t), 25280, 6, 0, 152 },
-    { "unk_801104B8_t", 300, sizeof(unk_801104B8_t), 25286, 34, 0, 300 },
-    { "unk_801108E8_t", 72, sizeof(unk_801108E8_t), 25320, 4, 0, 72 },
-    { "unk_8011099C_t", 72, sizeof(unk_8011099C_t), 25324, 4, 0, 72 },
-    { "unk_80110A50_t", 72, sizeof(unk_80110A50_t), 25328, 4, 0, 72 },
-    { "unk_80110B04_t", 72, sizeof(unk_80110B04_t), 25332, 4, 0, 72 },
-    { "unk_80110BB8_t", 72, sizeof(unk_80110BB8_t), 25336, 4, 0, 72 },
-    { "unk_80110C6C_t", 72, sizeof(unk_80110C6C_t), 25340, 4, 0, 72 },
-    { "unk_80110E87_t", 24, sizeof(unk_80110E87_t), 25344, 5, 0, 24 },
-    { "unk_8011104A_t", 93, sizeof(unk_8011104A_t), 25349, 6, 0, 93 },
-    { "unk_80111656_t", 162, sizeof(unk_80111656_t), 25355, 6, 0, 162 },
-    { "unk_801117C8_t", 236, sizeof(unk_801117C8_t), 25361, 5, 0, 236 },
-    { "unk_80112A9C_t", 8, sizeof(unk_80112A9C_t), 25366, 2, 0, 8 },
-    { "unk_801140F4_t", 89, sizeof(unk_801140F4_t), 25368, 23, 0, 89 },
-    { "unk_801141A0_t", 196, sizeof(unk_801141A0_t), 25391, 10, 0, 196 },
-    { "unk_8011466A_t", 39, sizeof(unk_8011466A_t), 25401, 3, 0, 39 },
-    { "unk_801146EC_t", 56, sizeof(unk_801146EC_t), 25404, 4, 0, 56 },
-    { "unk_801148A8_t", 36, sizeof(unk_801148A8_t), 25408, 4, 0, 36 },
-    { "unk_80115064_t", 2532, sizeof(unk_80115064_t), 25412, 209, 0, 2532 },
-    { "unk_80117284_t", 242, sizeof(unk_80117284_t), 25621, 21, 0, 242 },
-    { "unk_80118EE8_t", 252, sizeof(unk_80118EE8_t), 25642, 2, 0, 252 },
-    { "unk_801192B4_t", 202, sizeof(unk_801192B4_t), 25644, 41, 0, 202 },
-    { "unk_801198CC_t", 122, sizeof(unk_801198CC_t), 25685, 25, 0, 122 },
-    { "unk_8011A038_t", 102, sizeof(unk_8011A038_t), 25710, 21, 0, 102 },
-    { "unk_8011A254_t", 182, sizeof(unk_8011A254_t), 25731, 37, 0, 182 },
-    { "unk_8011A808_t", 20, sizeof(unk_8011A808_t), 25768, 7, 0, 20 },
-    { "unk_8011ACA0_t", 72, sizeof(unk_8011ACA0_t), 25775, 5, 0, 72 },
-    { "unk_8011AD60_t", 88, sizeof(unk_8011AD60_t), 25780, 6, 0, 88 },
-    { "unk_8011AE5C_t", 95, sizeof(unk_8011AE5C_t), 25786, 11, 0, 95 },
-    { "unk_8011AF28_t", 83, sizeof(unk_8011AF28_t), 25797, 6, 0, 83 },
-    { "unk_8011F6E4_t", 63, sizeof(unk_8011F6E4_t), 25803, 11, 0, 63 },
-    { "unk_80120288_t", 111, sizeof(unk_80120288_t), 25814, 6, 0, 111 },
-    { "unk_80120E94_t", 12, sizeof(unk_80120E94_t), 25820, 4, 0, 12 },
-    { "unk_801210C4_t", 34, sizeof(unk_801210C4_t), 25824, 2, 0, 34 },
-    { "unk_80121DB0_t", 44, sizeof(unk_80121DB0_t), 25826, 2, 0, 44 },
-    { "unk_80122743_t", 269, sizeof(unk_80122743_t), 25828, 20, 0, 269 },
-    { "unk_8012289B_t", 513, sizeof(unk_8012289B_t), 25848, 36, 0, 513 },
-    { "unk_801391FC_t", 160, sizeof(unk_801391FC_t), 25884, 12, 0, 160 },
-    { "unk_8013E5E4_t", 32, sizeof(unk_8013E5E4_t), 25896, 7, 0, 32 },
-    { "unk_8013FE9A_t", 38, sizeof(unk_8013FE9A_t), 25903, 2, 0, 38 },
-    { "unk_801402B8_t", 24, sizeof(unk_801402B8_t), 25905, 5, 0, 24 },
-    { "unk_801403DC_t", 61, sizeof(unk_801403DC_t), 25910, 9, 0, 61 },
-    { "unk_801407F2_t", 10, sizeof(unk_801407F2_t), 25919, 2, 0, 10 },
-    { "unk_80142504_t", 92, sizeof(unk_80142504_t), 25921, 6, 0, 92 },
-    { "unk_801426A1_t", 287, sizeof(unk_801426A1_t), 25927, 29, 0, 287 },
-    { "unk_80142ADC_t", 688, sizeof(unk_80142ADC_t), 25956, 7, 0, 688 },
-    { "unk_8014403C_t", 2352, sizeof(unk_8014403C_t), 25963, 267, 0, 2352 },
-    { "unk_801449AE_t", 658, sizeof(unk_801449AE_t), 26230, 68, 0, 658 },
-    { "unk_80144D62_t", 66, sizeof(unk_80144D62_t), 26298, 2, 0, 66 },
-    { "unk_80146088_t", 80, sizeof(unk_80146088_t), 26300, 4, 0, 80 },
-    { "unk_80149790_t", 88, sizeof(unk_80149790_t), 26304, 9, 0, 88 },
-    { "unk_80149D90_t", 68, sizeof(unk_80149D90_t), 26313, 2, 0, 68 },
-    { "unk_8014A64A_t", 2, sizeof(unk_8014A64A_t), 26315, 2, 0, 2 },
-    { "unk_8014A7ED_t", 15, sizeof(unk_8014A7ED_t), 26317, 3, 0, 15 },
-    { "unk_8014A896_t", 26, sizeof(unk_8014A896_t), 26320, 4, 0, 26 },
-    { "unk_8014A916_t", 14, sizeof(unk_8014A916_t), 26324, 6, 0, 14 },
-    { "unk_8014A96E_t", 62, sizeof(unk_8014A96E_t), 26330, 5, 0, 62 },
-    { "unk_8014AA22_t", 2, sizeof(unk_8014AA22_t), 26335, 2, 0, 2 },
-    { "unk_8014AE52_t", 2, sizeof(unk_8014AE52_t), 26337, 2, 0, 2 },
-    { "unk_8014AFF5_t", 15, sizeof(unk_8014AFF5_t), 26339, 3, 0, 15 },
-    { "unk_8014B09E_t", 26, sizeof(unk_8014B09E_t), 26342, 4, 0, 26 },
-    { "unk_8014B11E_t", 14, sizeof(unk_8014B11E_t), 26346, 6, 0, 14 },
-    { "unk_8014B176_t", 62, sizeof(unk_8014B176_t), 26352, 5, 0, 62 },
-    { "unk_8014B22A_t", 2, sizeof(unk_8014B22A_t), 26357, 2, 0, 2 },
-    { "unk_8014B65A_t", 2, sizeof(unk_8014B65A_t), 26359, 2, 0, 2 },
-    { "unk_8014B7FD_t", 15, sizeof(unk_8014B7FD_t), 26361, 3, 0, 15 },
-    { "unk_8014B8A6_t", 26, sizeof(unk_8014B8A6_t), 26364, 4, 0, 26 },
-    { "unk_8014B926_t", 14, sizeof(unk_8014B926_t), 26368, 6, 0, 14 },
-    { "unk_8014B97E_t", 62, sizeof(unk_8014B97E_t), 26374, 5, 0, 62 },
-    { "unk_8014BA32_t", 2, sizeof(unk_8014BA32_t), 26379, 2, 0, 2 },
-    { "unk_8014BE62_t", 2, sizeof(unk_8014BE62_t), 26381, 2, 0, 2 },
-    { "unk_8014C005_t", 15, sizeof(unk_8014C005_t), 26383, 3, 0, 15 },
-    { "unk_8014C0AE_t", 26, sizeof(unk_8014C0AE_t), 26386, 4, 0, 26 },
-    { "unk_8014C12E_t", 14, sizeof(unk_8014C12E_t), 26390, 6, 0, 14 },
-    { "unk_8014C186_t", 62, sizeof(unk_8014C186_t), 26396, 5, 0, 62 },
-    { "unk_8014C23A_t", 2, sizeof(unk_8014C23A_t), 26401, 2, 0, 2 },
-    { "unk_8014C66A_t", 2, sizeof(unk_8014C66A_t), 26403, 2, 0, 2 },
-    { "unk_8014C80D_t", 15, sizeof(unk_8014C80D_t), 26405, 3, 0, 15 },
-    { "unk_8014C8B6_t", 26, sizeof(unk_8014C8B6_t), 26408, 4, 0, 26 },
-    { "unk_8014C936_t", 14, sizeof(unk_8014C936_t), 26412, 6, 0, 14 },
-    { "unk_8014C98E_t", 62, sizeof(unk_8014C98E_t), 26418, 5, 0, 62 },
-    { "unk_8014CA42_t", 2, sizeof(unk_8014CA42_t), 26423, 2, 0, 2 },
-    { "unk_8014CE72_t", 2, sizeof(unk_8014CE72_t), 26425, 2, 0, 2 },
-    { "unk_8014CF5D_t", 2, sizeof(unk_8014CF5D_t), 26427, 2, 0, 2 },
-    { "unk_8014D015_t", 15, sizeof(unk_8014D015_t), 26429, 3, 0, 15 },
-    { "unk_8014D0BE_t", 26, sizeof(unk_8014D0BE_t), 26432, 4, 0, 26 },
-    { "unk_8014D13E_t", 14, sizeof(unk_8014D13E_t), 26436, 6, 0, 14 },
-    { "unk_8014D196_t", 62, sizeof(unk_8014D196_t), 26442, 5, 0, 62 },
-    { "unk_8014D24A_t", 5762, sizeof(unk_8014D24A_t), 26447, 614, 0, 5762 },
-    { "unk_80150EFC_t", 60, sizeof(unk_80150EFC_t), 27061, 2, 0, 60 },
-    { "unk_80150FDE_t", 10, sizeof(unk_80150FDE_t), 27063, 2, 0, 10 },
-    { "unk_8015103E_t", 10, sizeof(unk_8015103E_t), 27065, 2, 0, 10 },
-    { "unk_8015109E_t", 10, sizeof(unk_8015109E_t), 27067, 2, 0, 10 },
-    { "unk_801510FE_t", 10, sizeof(unk_801510FE_t), 27069, 2, 0, 10 },
-    { "unk_8015115E_t", 10, sizeof(unk_8015115E_t), 27071, 2, 0, 10 },
-    { "unk_801511BE_t", 10, sizeof(unk_801511BE_t), 27073, 2, 0, 10 },
-    { "unk_8015121E_t", 10, sizeof(unk_8015121E_t), 27075, 2, 0, 10 },
-    { "unk_8015127E_t", 10, sizeof(unk_8015127E_t), 27077, 2, 0, 10 },
-    { "unk_801512DE_t", 10, sizeof(unk_801512DE_t), 27079, 2, 0, 10 },
-    { "unk_8015133E_t", 10, sizeof(unk_8015133E_t), 27081, 2, 0, 10 },
-    { "unk_8015139E_t", 10, sizeof(unk_8015139E_t), 27083, 2, 0, 10 },
-    { "unk_801513FE_t", 10, sizeof(unk_801513FE_t), 27085, 2, 0, 10 },
-    { "unk_80151CF2_t", 2, sizeof(unk_80151CF2_t), 27087, 2, 0, 2 },
-    { "unk_80151D3E_t", 2, sizeof(unk_80151D3E_t), 27089, 2, 0, 2 },
-    { "unk_80151D8E_t", 2, sizeof(unk_80151D8E_t), 27091, 2, 0, 2 },
-    { "unk_80151DDE_t", 2, sizeof(unk_80151DDE_t), 27093, 2, 0, 2 },
-    { "unk_80151E2E_t", 2, sizeof(unk_80151E2E_t), 27095, 2, 0, 2 },
-    { "unk_80151E7E_t", 2, sizeof(unk_80151E7E_t), 27097, 2, 0, 2 },
-    { "unk_80151ECE_t", 2, sizeof(unk_80151ECE_t), 27099, 2, 0, 2 },
-    { "unk_80151F1E_t", 2, sizeof(unk_80151F1E_t), 27101, 2, 0, 2 },
-    { "unk_80151F6E_t", 2, sizeof(unk_80151F6E_t), 27103, 2, 0, 2 },
-    { "unk_80151FBE_t", 2, sizeof(unk_80151FBE_t), 27105, 2, 0, 2 },
-    { "unk_8015200E_t", 2, sizeof(unk_8015200E_t), 27107, 2, 0, 2 },
-    { "unk_801526D8_t", 8, sizeof(unk_801526D8_t), 27109, 2, 0, 8 },
-    { "unk_80152750_t", 120, sizeof(unk_80152750_t), 27111, 11, 0, 120 },
-    { "unk_80152928_t", 636, sizeof(unk_80152928_t), 27122, 66, 0, 636 },
-    { "unk_80152CE0_t", 636, sizeof(unk_80152CE0_t), 27188, 68, 0, 636 },
-    { "unk_80153098_t", 636, sizeof(unk_80153098_t), 27256, 68, 0, 636 },
-    { "unk_80153450_t", 636, sizeof(unk_80153450_t), 27324, 68, 0, 636 },
-    { "unk_80153808_t", 636, sizeof(unk_80153808_t), 27392, 68, 0, 636 },
-    { "unk_80153BC0_t", 704, sizeof(unk_80153BC0_t), 27460, 72, 0, 704 },
-    { "unk_80153F10_t", 6, sizeof(unk_80153F10_t), 27532, 2, 0, 6 },
-    { "unk_80153F60_t", 1, sizeof(unk_80153F60_t), 27534, 1, 0, 1 },
-    { "unk_80154188_t", 398, sizeof(unk_80154188_t), 27535, 5, 0, 398 },
-    { "unk_8015439C_t", 45, sizeof(unk_8015439C_t), 27540, 2, 0, 45 },
-    { "unk_80154455_t", 451, sizeof(unk_80154455_t), 27542, 17, 0, 451 },
-    { "unk_801551EC_t", 156, sizeof(unk_801551EC_t), 27559, 3, 0, 156 },
-    { "unk_80156B88_t", 96, sizeof(unk_80156B88_t), 27562, 12, 0, 96 },
-    { "unk_80156C3C_t", 44, sizeof(unk_80156C3C_t), 27574, 2, 0, 44 },
-    { "unk_80156CBC_t", 120, sizeof(unk_80156CBC_t), 27576, 6, 0, 120 },
-    { "unk_801613C1_t", 111, sizeof(unk_801613C1_t), 27582, 8, 0, 111 },
-    { "unk_801615E8_t", 333, sizeof(unk_801615E8_t), 27590, 42, 0, 333 },
-    { "unk_801617A0_t", 132, sizeof(unk_801617A0_t), 27632, 17, 0, 132 },
-    { "unk_80161920_t", 257, sizeof(unk_80161920_t), 27649, 35, 0, 257 },
-    { "unk_80161A6C_t", 261, sizeof(unk_80161A6C_t), 27684, 37, 0, 261 },
-    { "unk_80161C60_t", 702, sizeof(unk_80161C60_t), 27721, 95, 0, 702 },
-    { "unk_80161F80_t", 718, sizeof(unk_80161F80_t), 27816, 107, 0, 718 },
-    { "unk_801622A0_t", 1822, sizeof(unk_801622A0_t), 27923, 266, 0, 1822 },
-    { "unk_80162A60_t", 1272, sizeof(unk_80162A60_t), 28189, 192, 0, 1272 },
-    { "unk_8016DC98_t", 6976, sizeof(unk_8016DC98_t), 28381, 1044, 0, 6976 },
-    { "unk_8017A498_t", 64, sizeof(unk_8017A498_t), 29425, 4, 0, 64 },
-    { "unk_8017A640_t", 2167, sizeof(unk_8017A640_t), 29429, 27, 0, 2167 },
-    { "unk_8019D4E0_t_1", 12, sizeof(unk_8019D4E0_t_1), 29456, 2, 0, 12 },
-    { "unk_801A0768_t", 114, sizeof(unk_801A0768_t), 29458, 3, 0, 114 },
-    { "unk_801A0F88_t_1", 104, sizeof(unk_801A0F88_t_1), 29461, 4, 0, 104 },
-    { "unk_801A1076_t", 260, sizeof(unk_801A1076_t), 29465, 34, 0, 260 },
-    { "unk_801A1428_t_1", 116, sizeof(unk_801A1428_t_1), 29499, 4, 0, 116 },
-    { "unk_801A19E0_t_1", 338, sizeof(unk_801A19E0_t_1), 29503, 4, 0, 338 },
-    { "unk_801A1EB8_t", 92, sizeof(unk_801A1EB8_t), 29507, 3, 0, 92 },
-    { "unk_801A1FBC_t_1", 82, sizeof(unk_801A1FBC_t_1), 29510, 4, 0, 82 },
-    { "unk_801A20E8_t", 277, sizeof(unk_801A20E8_t), 29514, 12, 0, 277 },
-    { "unk_801A29E8_t", 6, sizeof(unk_801A29E8_t), 29526, 2, 0, 6 },
-    { "unk_801A37C0_t", 134, sizeof(unk_801A37C0_t), 29528, 6, 0, 134 },
-    { "unk_801A4128_t", 54, sizeof(unk_801A4128_t), 29534, 4, 0, 54 },
-    { "unk_801A4808_t", 6, sizeof(unk_801A4808_t), 29538, 2, 0, 6 },
-    { "unk_801A4A9E_t", 34, sizeof(unk_801A4A9E_t), 29540, 2, 0, 34 },
-    { "unk_801A4E30_t", 6, sizeof(unk_801A4E30_t), 29542, 2, 0, 6 },
-    { "unk_801A4FD8_t", 6, sizeof(unk_801A4FD8_t), 29544, 2, 0, 6 },
-    { "unk_801A5304_t_1", 104, sizeof(unk_801A5304_t_1), 29546, 6, 0, 104 },
-    { "unk_801A8520_t_1", 12, sizeof(unk_801A8520_t_1), 29552, 2, 0, 12 },
-    { "unk_801A9240_t", 2031, sizeof(unk_801A9240_t), 29554, 77, 0, 2031 },
-    { "unk_801A9C74_t_1", 1995, sizeof(unk_801A9C74_t_1), 29631, 74, 0, 1995 },
-    { "unk_801AB0A0_t_1", 2031, sizeof(unk_801AB0A0_t_1), 29705, 75, 0, 2031 },
-    { "unk_801ABAD4_t_1", 1995, sizeof(unk_801ABAD4_t_1), 29780, 72, 0, 1995 },
-    { "unk_801AE280_t", 12, sizeof(unk_801AE280_t), 29852, 2, 0, 12 },
-    { "unk_802142C0_t_1", 32, sizeof(unk_802142C0_t_1), 29854, 6, 0, 32 },
-    { "unk_80215AF8_t", 7808, sizeof(unk_80215AF8_t), 29860, 601, 0, 7808 },
-    { "unk_80217BF8_t", 336, sizeof(unk_80217BF8_t), 30461, 30, 0, 336 },
-    { "unk_80217D98_t", 200, sizeof(unk_80217D98_t), 30491, 17, 0, 200 },
-    { "unk_80217EF8_t", 108264, sizeof(unk_80217EF8_t), 30508, 13024, 0, 108264 },
-    { "unk_8023270C_t", 17554, sizeof(unk_8023270C_t), 43532, 2266, 0, 17554 },
-    { "unk_80236D74_t", 11128, sizeof(unk_80236D74_t), 45798, 1532, 0, 11128 },
-    { "unk_80243154_t", 37786, sizeof(unk_80243154_t), 47330, 5726, 0, 37786 },
-    { "unk_8024C660_t", 1280, sizeof(unk_8024C660_t), 53056, 151, 0, 1280 },
-    { "unk_8024CDE4_t", 1308, sizeof(unk_8024CDE4_t), 53207, 29, 0, 1308 },
-    { "unk_8024D4F4_t", 15096, sizeof(unk_8024D4F4_t), 53236, 2397, 0, 15096 },
-    { "unk_80264638_t", 4536, sizeof(unk_80264638_t), 55633, 1118, 0, 4536 },
-    { "unk_8026588C_t", 24804, sizeof(unk_8026588C_t), 56751, 2309, 0, 24804 },
-    { "unk_8026BED4_t", 4884, sizeof(unk_8026BED4_t), 59060, 599, 0, 4884 },
-    { "unk_80271CF4_t", 19188, sizeof(unk_80271CF4_t), 59659, 1943, 0, 19188 },
-    { "unk_8028DEF4_t", 3948, sizeof(unk_8028DEF4_t), 61602, 688, 0, 3948 },
-    { "unk_8028FD2C_t", 304, sizeof(unk_8028FD2C_t), 62290, 38, 0, 304 },
-    { "unk_80290A94_t", 260, sizeof(unk_80290A94_t), 62328, 33, 0, 260 },
-    { "unk_80291564_t", 28, sizeof(unk_80291564_t), 62361, 4, 0, 28 },
-    { "unk_8029185C_t", 11428, sizeof(unk_8029185C_t), 62365, 139, 0, 11428 },
-    { "unk_802948F0_t", 9664, sizeof(unk_802948F0_t), 62504, 918, 0, 9664 },
-    { "unk_8029801C_t", 184, sizeof(unk_8029801C_t), 63422, 42, 0, 184 },
-    { "unk_8029B474_t", 4, sizeof(unk_8029B474_t), 63464, 1, 0, 4 },
-    { "unk_8029B500_t", 72, sizeof(unk_8029B500_t), 63465, 2, 0, 72 },
-    { "unk_8029B7A4_t", 36, sizeof(unk_8029B7A4_t), 63467, 5, 0, 36 },
-    { "unk_8029B9F4_t", 276, sizeof(unk_8029B9F4_t), 63472, 35, 0, 276 },
-    { "unk_8029BF08_t", 10736, sizeof(unk_8029BF08_t), 63507, 342, 0, 10736 },
-    { "unk_8029F408_t", 2572, sizeof(unk_8029F408_t), 63849, 323, 0, 2572 },
-    { "unk_8029FFDC_t", 8130, sizeof(unk_8029FFDC_t), 64172, 876, 0, 8130 },
-    { "unk_802A28A4_t", 8396, sizeof(unk_802A28A4_t), 65048, 1228, 0, 8396 },
-    { "unk_802A5224_t", 962, sizeof(unk_802A5224_t), 66276, 112, 0, 962 },
-    { "unk_802AA0F4_t", 20172, sizeof(unk_802AA0F4_t), 66388, 1006, 0, 20172 },
-    { "unk_802AF744_t", 1252, sizeof(unk_802AF744_t), 67394, 157, 0, 1252 },
-    { "unk_802B04A8_t", 2950, sizeof(unk_802B04A8_t), 67551, 473, 0, 2950 },
-    { "unk_802B81F4_t", 17284, sizeof(unk_802B81F4_t), 68024, 2400, 0, 17284 },
-    { "unk_802BC87C_t", 6372, sizeof(unk_802BC87C_t), 70424, 433, 0, 6372 },
-    { "unk_802BE654_t", 2690, sizeof(unk_802BE654_t), 70857, 176, 0, 2690 },
-    { "unk_802BF23C_t", 4636, sizeof(unk_802BF23C_t), 71033, 254, 0, 4636 },
-    { "unk_802C0E50_t", 22, sizeof(unk_802C0E50_t), 71287, 4, 0, 22 },
-    { "unk_802C1404_t", 212, sizeof(unk_802C1404_t), 71291, 27, 0, 212 },
-    { "unk_802C3174_t", 820, sizeof(unk_802C3174_t), 71318, 91, 0, 820 },
-    { "unk_802C3D54_t", 52, sizeof(unk_802C3D54_t), 71409, 7, 0, 52 },
-    { "unk_802C4BBC_t", 36, sizeof(unk_802C4BBC_t), 71416, 5, 0, 36 },
-    { "unk_802C4C3C_t", 212, sizeof(unk_802C4C3C_t), 71421, 36, 0, 212 },
-    { "unk_802C64B4_t", 420, sizeof(unk_802C64B4_t), 71457, 53, 0, 420 },
-    { "unk_802C6CB4_t", 84, sizeof(unk_802C6CB4_t), 71510, 11, 0, 84 },
-    { "unk_802C6D60_t", 1000, sizeof(unk_802C6D60_t), 71521, 31, 0, 1000 },
-    { "unk_802C7E08_t", 5176, sizeof(unk_802C7E08_t), 71552, 554, 0, 5176 },
-    { "unk_802C9B48_t", 5880, sizeof(unk_802C9B48_t), 72106, 105, 0, 5880 },
-    { "unk_802CB29C_t", 4, sizeof(unk_802CB29C_t), 72211, 1, 0, 4 },
-    { "unk_802CB2FC_t", 124, sizeof(unk_802CB2FC_t), 72212, 16, 0, 124 },
-    { "unk_802CBE7C_t", 340, sizeof(unk_802CBE7C_t), 72228, 43, 0, 340 },
-    { "unk_802CCAC8_t", 160, sizeof(unk_802CCAC8_t), 72271, 29, 0, 160 },
-    { "unk_802CD4AC_t", 4, sizeof(unk_802CD4AC_t), 72300, 1, 0, 4 },
-    { "unk_802CD6A4_t", 6426, sizeof(unk_802CD6A4_t), 72301, 432, 0, 6426 },
-    { "unk_802CF750_t", 6256, sizeof(unk_802CF750_t), 72733, 784, 0, 6256 },
-    { "unk_802D1830_t", 21320, sizeof(unk_802D1830_t), 73517, 1641, 0, 21320 },
-    { "unk_802D6BFC_t", 2332, sizeof(unk_802D6BFC_t), 75158, 292, 0, 2332 },
-    { "unk_802D75EC_t", 28, sizeof(unk_802D75EC_t), 75450, 4, 0, 28 },
-    { "unk_802D7BCC_t", 2548, sizeof(unk_802D7BCC_t), 75454, 10, 0, 2548 },
-    { "unk_802D88BC_t", 20, sizeof(unk_802D88BC_t), 75464, 3, 0, 20 },
-    { "unk_802D8EE0_t", 14032, sizeof(unk_802D8EE0_t), 75467, 1521, 0, 14032 },
-    { "unk_802DC60C_t", 156, sizeof(unk_802DC60C_t), 76988, 15, 0, 156 },
-    { "unk_802DC760_t", 4748, sizeof(unk_802DC760_t), 77003, 648, 0, 4748 },
-    { "unk_802FE8BC_t", 12700, sizeof(unk_802FE8BC_t), 77651, 1129, 0, 12700 },
-    { "unk_80301F18_t", 3824, sizeof(unk_80301F18_t), 78780, 323, 0, 3824 },
-    { "unk_80302E74_t", 60, sizeof(unk_80302E74_t), 79103, 8, 0, 60 },
-    { "unk_80303820_t", 31134, sizeof(unk_80303820_t), 79111, 4057, 0, 31134 },
-    { "unk_8030B21C_t", 23394, sizeof(unk_8030B21C_t), 83168, 3020, 0, 23394 },
-    { "unk_803111B0_t", 710, sizeof(unk_803111B0_t), 86188, 102, 0, 710 },
-    { "unk_803129C0_t", 20056, sizeof(unk_803129C0_t), 86290, 1921, 0, 20056 },
-    { "unk_803178F4_t", 68, sizeof(unk_803178F4_t), 88211, 9, 0, 68 },
-    { "unk_80317BDC_t", 5954, sizeof(unk_80317BDC_t), 88220, 738, 0, 5954 },
-    { "unk_803193EC_t", 19648, sizeof(unk_803193EC_t), 88958, 1395, 0, 19648 },
-    { "unk_80321788_t", 464, sizeof(unk_80321788_t), 90353, 70, 0, 464 },
-    { "unk_80321B6C_t", 1116, sizeof(unk_80321B6C_t), 90423, 30, 0, 1116 },
-    { "unk_8032269C_t", 17524, sizeof(unk_8032269C_t), 90453, 2184, 0, 17524 },
-    { "unk_80326B88_t", 3406, sizeof(unk_80326B88_t), 92637, 185, 0, 3406 },
-    { "unk_803295BC_t", 268, sizeof(unk_803295BC_t), 92822, 34, 0, 268 },
-    { "unk_8032970C_t", 4372, sizeof(unk_8032970C_t), 92856, 335, 0, 4372 },
-    { "unk_8032BBE8_t", 6398, sizeof(unk_8032BBE8_t), 93191, 610, 0, 6398 },
-    { "unk_80344D7C_t", 18800, sizeof(unk_80344D7C_t), 93801, 3296, 0, 18800 },
-    { "unk_8035C384_t", 169916, sizeof(unk_8035C384_t), 97097, 11136, 0, 169916 },
-    { "unk_80387D50_t", 96, sizeof(unk_80387D50_t), 108233, 13, 0, 96 },
-    { "unk_80387E4C_t", 92, sizeof(unk_80387E4C_t), 108246, 12, 0, 92 },
-    { "unk_80387F44_t", 92, sizeof(unk_80387F44_t), 108258, 12, 0, 92 },
-    { "unk_8038803C_t", 92, sizeof(unk_8038803C_t), 108270, 12, 0, 92 },
-    { "unk_80388134_t", 92, sizeof(unk_80388134_t), 108282, 12, 0, 92 },
-    { "unk_8038822C_t", 92, sizeof(unk_8038822C_t), 108294, 12, 0, 92 },
-    { "unk_80388324_t", 92, sizeof(unk_80388324_t), 108306, 12, 0, 92 },
-    { "unk_8038841C_t", 92, sizeof(unk_8038841C_t), 108318, 12, 0, 92 },
-    { "unk_80388514_t", 92, sizeof(unk_80388514_t), 108330, 12, 0, 92 },
-    { "unk_8038860C_t", 92, sizeof(unk_8038860C_t), 108342, 12, 0, 92 },
-    { "unk_80388704_t", 92, sizeof(unk_80388704_t), 108354, 12, 0, 92 },
-    { "unk_803887FC_t", 92, sizeof(unk_803887FC_t), 108366, 12, 0, 92 },
-    { "unk_803888F4_t", 92, sizeof(unk_803888F4_t), 108378, 12, 0, 92 },
-    { "unk_803889EC_t", 92, sizeof(unk_803889EC_t), 108390, 12, 0, 92 },
-    { "unk_80388AE4_t", 92, sizeof(unk_80388AE4_t), 108402, 12, 0, 92 },
-    { "unk_80388BDC_t", 92, sizeof(unk_80388BDC_t), 108414, 12, 0, 92 },
-    { "unk_80388CD4_t", 92, sizeof(unk_80388CD4_t), 108426, 12, 0, 92 },
-    { "unk_80388DCC_t", 92, sizeof(unk_80388DCC_t), 108438, 12, 0, 92 },
-    { "unk_80388EC4_t", 92, sizeof(unk_80388EC4_t), 108450, 12, 0, 92 },
-    { "unk_80388FBC_t", 92, sizeof(unk_80388FBC_t), 108462, 12, 0, 92 },
-    { "unk_803890B4_t", 92, sizeof(unk_803890B4_t), 108474, 12, 0, 92 },
-    { "unk_803891AC_t", 92, sizeof(unk_803891AC_t), 108486, 12, 0, 92 },
-    { "unk_803892A4_t", 92, sizeof(unk_803892A4_t), 108498, 12, 0, 92 },
-    { "unk_8038939C_t", 92, sizeof(unk_8038939C_t), 108510, 12, 0, 92 },
-    { "unk_80389494_t", 660, sizeof(unk_80389494_t), 108522, 58, 0, 660 },
-    { "unk_80389E28_t", 6, sizeof(unk_80389E28_t), 108580, 2, 0, 6 },
-    { "unk_8038A0B8_t", 6, sizeof(unk_8038A0B8_t), 108582, 2, 0, 6 },
-    { "unk_8038A168_t", 88, sizeof(unk_8038A168_t), 108584, 11, 0, 88 },
-    { "unk_80393F38_t", 56, sizeof(unk_80393F38_t), 108595, 4, 0, 56 },
-    { "unk_803942D0_t", 2092, sizeof(unk_803942D0_t), 108599, 123, 0, 2092 },
-    { "unk_80394D3C_t", 8, sizeof(unk_80394D3C_t), 108722, 2, 0, 8 },
-    { "unk_80394DAC_t", 2896, sizeof(unk_80394DAC_t), 108724, 131, 0, 2896 },
-    { "unk_80395C04_t", 532, sizeof(unk_80395C04_t), 108855, 14, 0, 532 },
-    { "unk_80395E85_t", 6123, sizeof(unk_80395E85_t), 108869, 281, 0, 6123 },
-    { "unk_80399124_t", 1070, sizeof(unk_80399124_t), 109150, 69, 0, 1070 },
-    { "unk_80399658_t", 68, sizeof(unk_80399658_t), 109219, 2, 0, 68 },
-    { "unk_80399ADA_t", 1126, sizeof(unk_80399ADA_t), 109221, 22, 0, 1126 },
-    { "unk_8039A534_t", 2432, sizeof(unk_8039A534_t), 109243, 39, 0, 2432 },
-    { "unk_803AF9B4_t", 11320, sizeof(unk_803AF9B4_t), 109282, 1243, 0, 11320 },
-    { "unk_803B2859_t", 1975, sizeof(unk_803B2859_t), 110525, 246, 0, 1975 },
-    { "unk_803B3054_t", 2056, sizeof(unk_803B3054_t), 110771, 189, 0, 2056 },
-    { "unk_803B4284_t", 1072, sizeof(unk_803B4284_t), 110960, 172, 0, 1072 },
-    { "unk_803B4718_t", 3384, sizeof(unk_803B4718_t), 111132, 630, 0, 3384 },
-    { "unk_803B5598_t", 568, sizeof(unk_803B5598_t), 111762, 29, 0, 568 },
-    { "unk_803B5B18_t", 632, sizeof(unk_803B5B18_t), 111791, 24, 0, 632 },
-    { "unk_803B5ED1_t", 23, sizeof(unk_803B5ED1_t), 111815, 7, 0, 23 },
-    { "unk_803B5F34_t", 985, sizeof(unk_803B5F34_t), 111822, 177, 0, 985 },
-    { "unk_803B64E4_t", 3805, sizeof(unk_803B64E4_t), 111999, 639, 0, 3805 },
-    { "unk_803B759C_t", 376, sizeof(unk_803B759C_t), 112638, 75, 0, 376 },
-    { "unk_803B77D8_t", 584, sizeof(unk_803B77D8_t), 112713, 7, 0, 584 },
-    { "unk_803B7CD5_t", 1599, sizeof(unk_803B7CD5_t), 112720, 24, 0, 1599 },
-    { "unk_803B839D_t", 692, sizeof(unk_803B839D_t), 112744, 135, 0, 692 },
-    { "unk_803B8AD4_t", 289, sizeof(unk_803B8AD4_t), 112879, 29, 0, 289 },
-    { "unk_803B9228_t", 76, sizeof(unk_803B9228_t), 112908, 13, 0, 76 },
-    { "unk_803B9334_t", 248, sizeof(unk_803B9334_t), 112921, 5, 0, 248 },
-    { "unk_803B9484_t", 488, sizeof(unk_803B9484_t), 112926, 5, 0, 488 },
-    { "unk_803B9720_t", 672, sizeof(unk_803B9720_t), 112931, 8, 0, 672 },
-    { "unk_803B9A8E_t", 3602, sizeof(unk_803B9A8E_t), 112939, 292, 0, 3602 },
-    { "unk_803BA909_t", 479, sizeof(unk_803BA909_t), 113231, 84, 0, 479 },
-    { "unk_803BABE4_t", 36, sizeof(unk_803BABE4_t), 113315, 2, 0, 36 },
-    { "unk_803BAC64_t", 356, sizeof(unk_803BAC64_t), 113317, 45, 0, 356 },
-    { "unk_803BAE1C_t", 21716, sizeof(unk_803BAE1C_t), 113362, 357, 0, 21716 },
-    { "unk_803CE5F8_t", 134612, sizeof(unk_803CE5F8_t), 113719, 21399, 0, 134612 },
-    { "unk_803EF718_t", 2, sizeof(unk_803EF718_t), 135118, 1, 0, 2 },
-    { "unk_803F0898_t", 2, sizeof(unk_803F0898_t), 135119, 1, 0, 2 },
-    { "unk_803F2ED8_t", 66, sizeof(unk_803F2ED8_t), 135120, 2, 0, 66 },
-    { "unk_803F2FC8_t", 32, sizeof(unk_803F2FC8_t), 135122, 8, 0, 32 },
-    { "unk_803F3498_t", 66, sizeof(unk_803F3498_t), 135130, 2, 0, 66 },
-    { "unk_803F49D8_t", 834, sizeof(unk_803F49D8_t), 135132, 209, 0, 834 },
-    { "unk_803F5378_t", 48, sizeof(unk_803F5378_t), 135341, 12, 0, 48 },
-    { "unk_803F5558_t", 2, sizeof(unk_803F5558_t), 135353, 1, 0, 2 },
-    { "unk_803F5648_t", 18, sizeof(unk_803F5648_t), 135354, 5, 0, 18 },
-    { "unk_803F6198_t", 50, sizeof(unk_803F6198_t), 135359, 13, 0, 50 },
-    { "unk_803F6978_t", 528, sizeof(unk_803F6978_t), 135372, 132, 0, 528 },
-    { "unk_803F6C28_t", 162, sizeof(unk_803F6C28_t), 135504, 41, 0, 162 },
-    { "unk_803F70D8_t", 130, sizeof(unk_803F70D8_t), 135545, 16, 0, 130 },
-    { "unk_803F7248_t", 2, sizeof(unk_803F7248_t), 135561, 1, 0, 2 },
-    { "unk_803F7598_t", 2, sizeof(unk_803F7598_t), 135562, 1, 0, 2 },
-    { "unk_803F7BA8_t", 178, sizeof(unk_803F7BA8_t), 135563, 41, 0, 178 },
-    { "unk_803F7CE8_t", 98, sizeof(unk_803F7CE8_t), 135604, 25, 0, 98 },
-    { "unk_803F80D8_t", 498, sizeof(unk_803F80D8_t), 135629, 120, 0, 498 },
-    { "unk_803F86E0_t", 362, sizeof(unk_803F86E0_t), 135749, 91, 0, 362 },
-    { "unk_803F8B98_t", 562, sizeof(unk_803F8B98_t), 135840, 141, 0, 562 },
-    { "unk_803F90B8_t", 3280, sizeof(unk_803F90B8_t), 135981, 817, 0, 3280 },
-    { "unk_803F9E48_t", 2, sizeof(unk_803F9E48_t), 136798, 1, 0, 2 },
-    { "unk_803FA198_t", 66, sizeof(unk_803FA198_t), 136799, 2, 0, 66 },
-    { "unk_803FA258_t", 66, sizeof(unk_803FA258_t), 136801, 17, 0, 66 },
-    { "unk_803FA3C8_t", 2, sizeof(unk_803FA3C8_t), 136818, 1, 0, 2 },
-    { "unk_803FA718_t", 66, sizeof(unk_803FA718_t), 136819, 17, 0, 66 },
-    { "unk_803FA7A8_t", 224, sizeof(unk_803FA7A8_t), 136836, 52, 0, 224 },
-    { "unk_803FA928_t", 34, sizeof(unk_803FA928_t), 136888, 9, 0, 34 },
-    { "unk_803FAC98_t", 66, sizeof(unk_803FAC98_t), 136897, 2, 0, 66 },
-    { "unk_803FAD58_t", 370, sizeof(unk_803FAD58_t), 136899, 84, 0, 370 },
-    { "unk_803FB2A8_t", 178, sizeof(unk_803FB2A8_t), 136983, 19, 0, 178 },
-    { "unk_803FB448_t", 2, sizeof(unk_803FB448_t), 137002, 1, 0, 2 },
-    { "unk_803FB828_t", 306, sizeof(unk_803FB828_t), 137003, 66, 0, 306 },
-    { "unk_803FBDD8_t", 176, sizeof(unk_803FBDD8_t), 137069, 18, 0, 176 },
-    { "unk_803FC318_t", 272, sizeof(unk_803FC318_t), 137087, 67, 0, 272 },
-    { "unk_803FC498_t", 50, sizeof(unk_803FC498_t), 137154, 13, 0, 50 },
-    { "unk_803FC818_t", 2, sizeof(unk_803FC818_t), 137167, 1, 0, 2 },
-    { "unk_803FCD98_t", 562, sizeof(unk_803FCD98_t), 137168, 126, 0, 562 },
-    { "unk_803FD3A8_t", 418, sizeof(unk_803FD3A8_t), 137294, 84, 0, 418 },
-    { "unk_803FD898_t", 176, sizeof(unk_803FD898_t), 137378, 28, 0, 176 },
-    { "unk_803FE080_t", 1384, sizeof(unk_803FE080_t), 137406, 346, 0, 1384 },
-    { "unk_803FEE98_t", 2, sizeof(unk_803FEE98_t), 137752, 1, 0, 2 },
-    { "unk_803FFA98_t", 306, sizeof(unk_803FFA98_t), 137753, 72, 0, 306 },
-    { "unk_803FFC38_t", 48, sizeof(unk_803FFC38_t), 137825, 12, 0, 48 },
-    { "unk_80400048_t", 258, sizeof(unk_80400048_t), 137837, 65, 0, 258 },
-    { "unk_80400498_t", 562, sizeof(unk_80400498_t), 137902, 123, 0, 562 },
-    { "unk_80400778_t", 48, sizeof(unk_80400778_t), 138025, 12, 0, 48 },
-    { "unk_80400B18_t", 66, sizeof(unk_80400B18_t), 138037, 6, 0, 66 },
-    { "unk_80400C48_t", 18, sizeof(unk_80400C48_t), 138043, 4, 0, 18 },
-    { "unk_804010E0_t", 234, sizeof(unk_804010E0_t), 138047, 59, 0, 234 },
-    { "unk_80407A1C_t", 103708, sizeof(unk_80407A1C_t), 138106, 39168, 0, 103708 },
-    { "unk_80420F7C_t", 44, sizeof(unk_80420F7C_t), 177274, 3, 0, 44 },
-    { "unk_804213FC_t", 3052, sizeof(unk_804213FC_t), 177277, 380, 0, 3052 },
-    { "unk_804222BC_t", 2882, sizeof(unk_804222BC_t), 177657, 359, 0, 2882 },
-    { "unk_80423074_t", 3476, sizeof(unk_80423074_t), 178016, 428, 0, 3476 },
-    { "unk_80423EC0_t", 104, sizeof(unk_80423EC0_t), 178444, 7, 0, 104 },
-    { "unk_8042412C_t", 7492, sizeof(unk_8042412C_t), 178451, 937, 0, 7492 },
-    { "unk_804264B4_t", 2132, sizeof(unk_804264B4_t), 179388, 255, 0, 2132 },
-    { "unk_80426F64_t", 155458, sizeof(unk_80426F64_t), 179643, 2764, 0, 155458 },
-    { "unk_8044CF08_t", 8950, sizeof(unk_8044CF08_t), 182407, 593, 0, 8950 },
-    { "unk_8044F250_t", 16790, sizeof(unk_8044F250_t), 183000, 2103, 0, 16790 },
-    { "unk_804534E8_t", 35254, sizeof(unk_804534E8_t), 185103, 2656, 0, 35254 },
-    { "unk_8045BEF4_t", 14594, sizeof(unk_8045BEF4_t), 187759, 633, 0, 14594 },
-    { "unk_8045F87C_t", 44, sizeof(unk_8045F87C_t), 188392, 6, 0, 44 },
-    { "unk_8045FBAC_t", 23564, sizeof(unk_8045FBAC_t), 188398, 3117, 0, 23564 },
-    { "unk_8046583C_t", 7596, sizeof(unk_8046583C_t), 191515, 936, 0, 7596 },
-    { "unk_8047A6B4_t", 11660, sizeof(unk_8047A6B4_t), 192451, 585, 0, 11660 },
-    { "unk_8047D4A0_t", 352, sizeof(unk_8047D4A0_t), 193036, 31, 0, 352 },
-    { "unk_8047D66C_t", 156, sizeof(unk_8047D66C_t), 193067, 9, 0, 156 },
-    { "unk_8047D77C_t", 5588, sizeof(unk_8047D77C_t), 193076, 483, 0, 5588 },
-    { "unk_8047F1BC_t", 21372, sizeof(unk_8047F1BC_t), 193559, 2559, 0, 21372 },
-    { "unk_80485630_t", 1008, sizeof(unk_80485630_t), 196118, 129, 0, 1008 },
-    { "unk_80485A80_t", 4568, sizeof(unk_80485A80_t), 196247, 579, 0, 4568 },
-    { "unk_80486CB4_t", 4018, sizeof(unk_80486CB4_t), 196826, 170, 0, 4018 },
-    { "unk_804882E8_t", 4, sizeof(unk_804882E8_t), 196996, 1, 0, 4 },
-    { "unk_8049FB2C_t", 1268, sizeof(unk_8049FB2C_t), 196997, 57, 0, 1268 },
-    { "unk_804A00C0_t", 18136, sizeof(unk_804A00C0_t), 197054, 2262, 0, 18136 },
-    { "unk_804A4848_t", 7936, sizeof(unk_804A4848_t), 199316, 996, 0, 7936 },
-    { "unk_804A67FC_t", 40522, sizeof(unk_804A67FC_t), 200312, 2884, 0, 40522 },
-    { "unk_804B07AC_t", 1284, sizeof(unk_804B07AC_t), 203196, 31, 0, 1284 },
-    { "unk_804B0D7C_t", 5402, sizeof(unk_804B0D7C_t), 203227, 666, 0, 5402 },
-    { "unk_804B23AC_t", 68, sizeof(unk_804B23AC_t), 203893, 3, 0, 68 },
-    { "unk_804B2B1C_t", 30724, sizeof(unk_804B2B1C_t), 203896, 1673, 0, 30724 },
-    { "unk_804BA39C_t", 46546, sizeof(unk_804BA39C_t), 205569, 1251, 0, 46546 },
-    { "unk_804C5A6C_t", 8596, sizeof(unk_804C5A6C_t), 206820, 1043, 0, 8596 },
-    { "unk_804C7C44_t", 10364, sizeof(unk_804C7C44_t), 207863, 1291, 0, 10364 },
-    { "unk_804CA54C_t", 5130, sizeof(unk_804CA54C_t), 209154, 617, 0, 5130 },
-    { "unk_804CB9D8_t", 26094, sizeof(unk_804CB9D8_t), 209771, 1483, 0, 26094 },
-    { "unk_804D2014_t", 33194, sizeof(unk_804D2014_t), 211254, 1394, 0, 33194 },
-    { "unk_804DAABC_t", 16924, sizeof(unk_804DAABC_t), 212648, 1633, 0, 16924 },
+    { "RoadPoint", 6, sizeof(RoadPoint), 6870, 3, 0, 6 },
+    { "RoadBranch", 16, sizeof(RoadBranch), 6873, 8, 0, 16 },
+    { "TexAnimModel", 112, sizeof(TexAnimModel), 6881, 9, 0, 112 },
+    { "PolyRecord", 88, sizeof(PolyRecord), 6890, 4, 0, 8 },
+    { "PolyVertex", 20, sizeof(PolyVertex), 6894, 6, 0, 20 },
+    { "CarSlot", 24, sizeof(CarSlot), 6900, 6, 0, 24 },
+    { "PromptBox", 44, sizeof(PromptBox), 6906, 12, 0, 44 },
+    { "AntispinRow", 12, sizeof(AntispinRow), 6918, 1, 0, 12 },
+    { "XformSlot", 4, sizeof(XformSlot), 6919, 1, 0, 4 },
+    { "PlaceRow", 5, sizeof(PlaceRow), 6920, 1, 0, 5 },
+    { "ImpactPoint", 24, sizeof(ImpactPoint), 6921, 4, 0, 24 },
+    { "Mtx4F", 64, sizeof(Mtx4F), 6925, 1, 0, 64 },
+    { "CarSpec", 180, sizeof(CarSpec), 6926, 17, 0, 180 },
+    { "TireDesc", 24, sizeof(TireDesc), 6943, 1, 0, 24 },
+    { "CarTuning", 44, sizeof(CarTuning), 6944, 7, 0, 36 },
+    { "GearRatios", 192, sizeof(GearRatios), 6951, 1, 0, 192 },
+    { "TorqueFactorRow", 12, sizeof(TorqueFactorRow), 6952, 1, 0, 12 },
+    { "TorqueCurve", 240, sizeof(TorqueCurve), 6953, 1, 0, 240 },
+    { "EffectObj", 36, sizeof(EffectObj), 6954, 6, 0, 36 },
+    { "SkidMark", 92, sizeof(SkidMark), 6960, 8, 0, 92 },
+    { "Vp16", 16, sizeof(Vp16), 6968, 2, 0, 16 },
+    { "Rect16", 8, sizeof(Rect16), 6970, 4, 0, 8 },
+    { "CarEffectRec", 60, sizeof(CarEffectRec), 6974, 6, 0, 60 },
+    { "CarParticlePool", 400, sizeof(CarParticlePool), 6980, 11, 0, 400 },
+    { "CarParticle", 80, sizeof(CarParticle), 6991, 11, 0, 80 },
+    { "CarModelBuf", 512, sizeof(CarModelBuf), 7002, 3, 0, 512 },
+    { "CarModelSlot", 24, sizeof(CarModelSlot), 7005, 6, 0, 24 },
+    { "Texture36", 36, sizeof(Texture36), 7011, 3, 0, 24 },
+    { "SurfaceCurve", 28, sizeof(SurfaceCurve), 7014, 3, 0, 28 },
+    { "CarSpecPtr", 4, sizeof(CarSpecPtr), 7017, 1, 0, 4 },
+    { "CarParamIdx", 68, sizeof(CarParamIdx), 7018, 1, 0, 68 },
+    { "CarParamVals", 12, sizeof(CarParamVals), 7019, 1, 0, 12 },
+    { "RoadBranchTable", 30656, sizeof(RoadBranchTable), 7020, 15328, 0, 30656 },
+    { "HighName", 13, sizeof(HighName), 22348, 1, 0, 13 },
+    { "PakEntry", 44, sizeof(PakEntry), 22349, 1, 0, 4 },
+    { "PakEntrySlot", 4, sizeof(PakEntrySlot), 22350, 1, 0, 4 },
+    { "GhostRefA", 12, sizeof(GhostRefA), 22351, 2, 0, 12 },
+    { "GhostRefB", 8, sizeof(GhostRefB), 22353, 2, 0, 8 },
+    { "GhostRefHeadA", 4, sizeof(GhostRefHeadA), 22355, 1, 0, 4 },
+    { "GhostRefHeadB", 4, sizeof(GhostRefHeadB), 22356, 1, 0, 4 },
+    { "ProfileBlock", 2064, sizeof(ProfileBlock), 22357, 21, 0, 2064 },
+    { "ProfileSlot", 48, sizeof(ProfileSlot), 22378, 5, 0, 48 },
+    { "ProfileData", 4, sizeof(ProfileData), 22383, 1, 0, 4 },
+    { "ProfileRef", 4, sizeof(ProfileRef), 22384, 1, 0, 4 },
+    { "PakNote", 76, sizeof(PakNote), 22385, 9, 0, 76 },
+    { "PakNoteHandle", 4, sizeof(PakNoteHandle), 22394, 1, 0, 4 },
+    { "ResSlot", 20, sizeof(ResSlot), 22395, 10, 0, 20 },
+    { "PointList", 88, sizeof(PointList), 22405, 10, 0, 88 },
+    { "PointListSlot", 4, sizeof(PointListSlot), 22415, 1, 0, 4 },
+    { "ScreenDims", 20, sizeof(ScreenDims), 22416, 2, 0, 20 },
+    { "ScreenDimsRef", 4, sizeof(ScreenDimsRef), 22418, 1, 0, 4 },
+    { "ScrollPoint", 56, sizeof(ScrollPoint), 22419, 5, 0, 56 },
+    { "PadWord", 4, sizeof(PadWord), 22424, 1, 0, 4 },
+    { "PadStick", 8, sizeof(PadStick), 22425, 2, 0, 8 },
+    { "PadAxis", 8, sizeof(PadAxis), 22427, 2, 0, 8 },
+    { "LangText", 40, sizeof(LangText), 22429, 12, 0, 40 },
+    { "Xform", 48, sizeof(Xform), 22441, 4, 0, 48 },
+    { "ViewRecord", 24, sizeof(ViewRecord), 22445, 1, 0, 24 },
+    { "RoutePtsBlock", 4896, sizeof(RoutePtsBlock), 22446, 2448, 0, 4896 },
+    { "Mat3x3", 36, sizeof(Mat3x3), 24894, 1, 0, 36 },
+    { "SampleSource", 12, sizeof(SampleSource), 24895, 3, 0, 12 },
+    { "SampleBank", 12, sizeof(SampleBank), 24898, 3, 0, 12 },
+    { "SongRow", 4, sizeof(SongRow), 24901, 2, 0, 4 },
+    { "PiRequest", 12, sizeof(PiRequest), 24903, 3, 0, 12 },
+    { "GfxCmd", 8, sizeof(GfxCmd), 24906, 2, 0, 8 },
+    { "VtxRec", 16, sizeof(VtxRec), 24908, 1, 0, 6 },
+    { "CollPoly", 24, sizeof(CollPoly), 24909, 4, 0, 24 },
+    { "ObjTreeNode", 28, sizeof(ObjTreeNode), 24913, 9, 0, 28 },
+    { "RoadHeader", 16, sizeof(RoadHeader), 24922, 1, 0, 12 },
+    { "MacroCommand", 8, sizeof(MacroCommand), 24923, 2, 0, 8 },
+    { "SpeedoSlot", 8, sizeof(SpeedoSlot), 24925, 2, 0, 8 },
+    { "TireScaleRow", 12, sizeof(TireScaleRow), 24927, 1, 0, 12 },
+    { "GearScaleRow", 24, sizeof(GearScaleRow), 24928, 1, 0, 24 },
+    { "ViewClipTab", 72, sizeof(ViewClipTab), 24929, 1, 0, 72 },
+    { "ViewFogTab", 72, sizeof(ViewFogTab), 24930, 1, 0, 72 },
+    { "FogRegionList", 384, sizeof(FogRegionList), 24931, 6, 0, 384 },
+    { "FogRegionTab", 60, sizeof(FogRegionTab), 24937, 1, 0, 60 },
+    { "CollVert", 8, sizeof(CollVert), 24938, 2, 0, 8 },
+    { "PlaceLayout", 128, sizeof(PlaceLayout), 24940, 1, 0, 128 },
+    { "BodyCurve", 36, sizeof(BodyCurve), 24941, 1, 0, 36 },
+    { "AngleVec", 12, sizeof(AngleVec), 24942, 1, 0, 12 },
+    { "PakImageObj", 48, sizeof(PakImageObj), 24943, 2, 0, 48 },
+    { "HudAnchorRow", 32, sizeof(HudAnchorRow), 24945, 2, 0, 32 },
+    { "HudXY", 8, sizeof(HudXY), 24947, 2, 0, 8 },
+    { "EffectEntity", 88, sizeof(EffectEntity), 24949, 11, 0, 88 },
+    { "EntityPool", 24, sizeof(EntityPool), 24960, 6, 0, 24 },
+    { "VideoNode", 64, sizeof(VideoNode), 24966, 5, 0, 60 },
+    { "LapColor", 4, sizeof(LapColor), 24971, 2, 0, 4 },
+    { "GhostHeader", 88, sizeof(GhostHeader), 24973, 14, 0, 88 },
+    { "GhostHandle", 4, sizeof(GhostHandle), 24987, 1, 0, 4 },
+    { "GhostRecord", 44, sizeof(GhostRecord), 24988, 9, 0, 44 },
+    { "GhostSlotTable", 160, sizeof(GhostSlotTable), 24997, 1, 0, 160 },
+    { "PadCalib", 2, sizeof(PadCalib), 24998, 2, 0, 2 },
+    { "PadRepeatTs", 128, sizeof(PadRepeatTs), 25000, 1, 0, 128 },
+    { "HudNameSlot", 8, sizeof(HudNameSlot), 25001, 2, 0, 8 },
+    { "HudShifterSlot", 8, sizeof(HudShifterSlot), 25003, 2, 0, 8 },
+    { "MovcollRec", 32, sizeof(MovcollRec), 25005, 2, 0, 32 },
+    { "MovcollBody", 64, sizeof(MovcollBody), 25007, 4, 0, 64 },
+    { "TargetData", 76, sizeof(TargetData), 25011, 6, 0, 76 },
+    { "Target", 112, sizeof(Target), 25017, 11, 0, 112 },
+    { "CamHold", 4, sizeof(CamHold), 25028, 1, 0, 4 },
+    { "LevelObjPool", 24, sizeof(LevelObjPool), 25029, 6, 0, 24 },
+    { "BadWordTable", 88, sizeof(BadWordTable), 25035, 1, 0, 88 },
+    { "LevelObject", 112, sizeof(LevelObject), 25036, 6, 0, 112 },
+    { "StandingsText", 10, sizeof(StandingsText), 25042, 1, 0, 10 },
+    { "AnimKey", 68, sizeof(AnimKey), 25043, 3, 0, 52 },
+    { "AnimCtl", 72, sizeof(AnimCtl), 25046, 7, 0, 72 },
+    { "AnimScene", 36, sizeof(AnimScene), 25053, 4, 0, 36 },
+    { "AnimObj", 112, sizeof(AnimObj), 25057, 5, 0, 112 },
+    { "ObjNode", 8, sizeof(ObjNode), 25062, 2, 0, 8 },
+    { "ObjPool", 24, sizeof(ObjPool), 25064, 6, 0, 24 },
+    { "ct_data_s", 4, sizeof(ct_data_s), 25070, 2, 0, 4 },
+    { "tree_desc_s", 12, sizeof(tree_desc_s), 25072, 3, 0, 12 },
+    { "internal_state", 5800, sizeof(internal_state), 25075, 1400, 5800, 5800 },
+    { "Emitter", 68, sizeof(Emitter), 26475, 14, 0, 68 },
+    { "S3dListener", 136, sizeof(S3dListener), 26489, 10, 0, 136 },
+    { "AudioLoop", 16, sizeof(AudioLoop), 26499, 2, 0, 8 },
+    { "AudioBlock", 2576, sizeof(AudioBlock), 26501, 26, 0, 2576 },
+    { "CarSndDef", 64, sizeof(CarSndDef), 26527, 4, 0, 36 },
+    { "StuntStat", 64, sizeof(StuntStat), 26531, 7, 0, 60 },
+    { "BattleStat", 12, sizeof(BattleStat), 26538, 5, 0, 12 },
+    { "ObstacleStat", 24, sizeof(ObstacleStat), 26543, 8, 0, 22 },
+    { "CircuitStat", 28, sizeof(CircuitStat), 26551, 8, 0, 28 },
+    { "z_stream_s", 28, sizeof(z_stream_s), 26559, 7, 28, 28 },
+    { "static_tree_desc_s", 20, sizeof(static_tree_desc_s), 26566, 5, 0, 20 },
+    { "ResultsRow", 64, sizeof(ResultsRow), 26571, 4, 0, 61 },
+    { "ResultsLayout", 24, sizeof(ResultsLayout), 26575, 3, 0, 16 },
+    { "unk_8002B1B0_t", 80, sizeof(unk_8002B1B0_t), 26578, 9, 0, 80 },
+    { "unk_8002E8E8_t", 240, sizeof(unk_8002E8E8_t), 26587, 18, 0, 240 },
+    { "unk_8002EA88_t", 64, sizeof(unk_8002EA88_t), 26605, 8, 0, 64 },
+    { "unk_8002EC00_t", 540, sizeof(unk_8002EC00_t), 26613, 60, 0, 540 },
+    { "unk_8002F180_t", 44, sizeof(unk_8002F180_t), 26673, 4, 0, 44 },
+    { "unk_800344E0_t", 64, sizeof(unk_800344E0_t), 26677, 3, 0, 64 },
+    { "unk_800345D0_t", 64, sizeof(unk_800345D0_t), 26680, 8, 0, 64 },
+    { "unk_80034690_t", 64, sizeof(unk_80034690_t), 26688, 3, 0, 64 },
+    { "unk_80034780_t", 64, sizeof(unk_80034780_t), 26691, 8, 0, 64 },
+    { "unk_80034840_t", 64, sizeof(unk_80034840_t), 26699, 3, 0, 64 },
+    { "unk_80034930_t", 64, sizeof(unk_80034930_t), 26702, 8, 0, 64 },
+    { "unk_800349F0_t", 64, sizeof(unk_800349F0_t), 26710, 3, 0, 64 },
+    { "unk_80034AE0_t", 64, sizeof(unk_80034AE0_t), 26713, 8, 0, 64 },
+    { "unk_80034BA0_t", 64, sizeof(unk_80034BA0_t), 26721, 3, 0, 64 },
+    { "unk_80034C90_t", 64, sizeof(unk_80034C90_t), 26724, 8, 0, 64 },
+    { "unk_80034D50_t", 64, sizeof(unk_80034D50_t), 26732, 3, 0, 64 },
+    { "unk_80034E40_t", 64, sizeof(unk_80034E40_t), 26735, 8, 0, 64 },
+    { "unk_80034F00_t", 64, sizeof(unk_80034F00_t), 26743, 3, 0, 64 },
+    { "unk_80034FF0_t", 64, sizeof(unk_80034FF0_t), 26746, 8, 0, 64 },
+    { "unk_800350B0_t", 64, sizeof(unk_800350B0_t), 26754, 3, 0, 64 },
+    { "unk_800351A0_t", 64, sizeof(unk_800351A0_t), 26757, 8, 0, 64 },
+    { "unk_80035260_t", 64, sizeof(unk_80035260_t), 26765, 3, 0, 64 },
+    { "unk_80035350_t", 64, sizeof(unk_80035350_t), 26768, 8, 0, 64 },
+    { "unk_80035410_t", 92, sizeof(unk_80035410_t), 26776, 7, 0, 92 },
+    { "unk_80035528_t", 8, sizeof(unk_80035528_t), 26783, 2, 0, 8 },
+    { "unk_800355E0_t", 64, sizeof(unk_800355E0_t), 26785, 8, 0, 64 },
+    { "unk_800367B0_t", 20, sizeof(unk_800367B0_t), 26793, 2, 0, 20 },
+    { "unk_80037AA0_t", 203, sizeof(unk_80037AA0_t), 26795, 26, 0, 203 },
+    { "unk_80037C30_t", 384, sizeof(unk_80037C30_t), 26821, 71, 0, 384 },
+    { "unk_80038040_t", 64, sizeof(unk_80038040_t), 26892, 10, 0, 64 },
+    { "unk_80038130_t", 64, sizeof(unk_80038130_t), 26902, 8, 0, 64 },
+    { "unk_800381F8_t", 40, sizeof(unk_800381F8_t), 26910, 4, 0, 40 },
+    { "unk_800382B0_t", 28, sizeof(unk_800382B0_t), 26914, 5, 0, 28 },
+    { "unk_80038318_t", 108, sizeof(unk_80038318_t), 26919, 7, 0, 108 },
+    { "unk_800586D0_t", 827, sizeof(unk_800586D0_t), 26926, 75, 0, 827 },
+    { "unk_80058D50_t", 144, sizeof(unk_80058D50_t), 27001, 10, 0, 144 },
+    { "unk_80058EC8_t", 180, sizeof(unk_80058EC8_t), 27011, 7, 0, 180 },
+    { "unk_80059068_t", 180, sizeof(unk_80059068_t), 27018, 8, 0, 180 },
+    { "unk_800591F4_t", 200, sizeof(unk_800591F4_t), 27026, 11, 0, 200 },
+    { "unk_80059370_t", 236, sizeof(unk_80059370_t), 27037, 14, 0, 236 },
+    { "unk_80059548_t", 180, sizeof(unk_80059548_t), 27051, 9, 0, 180 },
+    { "unk_800596E8_t", 180, sizeof(unk_800596E8_t), 27060, 10, 0, 180 },
+    { "unk_800598B0_t", 140, sizeof(unk_800598B0_t), 27070, 8, 0, 140 },
+    { "unk_80059A28_t", 180, sizeof(unk_80059A28_t), 27078, 9, 0, 180 },
+    { "unk_80059BC8_t", 180, sizeof(unk_80059BC8_t), 27087, 10, 0, 180 },
+    { "unk_80059D68_t", 180, sizeof(unk_80059D68_t), 27097, 8, 0, 180 },
+    { "unk_80059F08_t", 180, sizeof(unk_80059F08_t), 27105, 7, 0, 180 },
+    { "unk_8005A0A8_t", 180, sizeof(unk_8005A0A8_t), 27112, 10, 0, 180 },
+    { "unk_8005A25C_t", 160, sizeof(unk_8005A25C_t), 27122, 9, 0, 160 },
+    { "unk_8005A3E8_t", 180, sizeof(unk_8005A3E8_t), 27131, 10, 0, 180 },
+    { "unk_8005A588_t", 180, sizeof(unk_8005A588_t), 27141, 10, 0, 180 },
+    { "unk_8005A728_t", 180, sizeof(unk_8005A728_t), 27151, 10, 0, 180 },
+    { "unk_8005A8C8_t", 180, sizeof(unk_8005A8C8_t), 27161, 10, 0, 180 },
+    { "unk_8005AA68_t", 180, sizeof(unk_8005AA68_t), 27171, 8, 0, 180 },
+    { "unk_8005AC08_t", 180, sizeof(unk_8005AC08_t), 27179, 10, 0, 180 },
+    { "unk_8005ADA8_t", 180, sizeof(unk_8005ADA8_t), 27189, 8, 0, 180 },
+    { "unk_8005AF5C_t", 160, sizeof(unk_8005AF5C_t), 27197, 8, 0, 160 },
+    { "unk_8005B0E8_t", 180, sizeof(unk_8005B0E8_t), 27205, 9, 0, 180 },
+    { "unk_8005B288_t", 192, sizeof(unk_8005B288_t), 27214, 11, 0, 192 },
+    { "unk_8005B428_t", 180, sizeof(unk_8005B428_t), 27225, 10, 0, 180 },
+    { "unk_8005B5C8_t", 180, sizeof(unk_8005B5C8_t), 27235, 10, 0, 180 },
+    { "unk_8005B768_t", 180, sizeof(unk_8005B768_t), 27245, 10, 0, 180 },
+    { "unk_8005B908_t", 184, sizeof(unk_8005B908_t), 27255, 11, 0, 184 },
+    { "unk_8005BAA8_t", 180, sizeof(unk_8005BAA8_t), 27266, 10, 0, 180 },
+    { "unk_8005BC48_t", 180, sizeof(unk_8005BC48_t), 27276, 9, 0, 180 },
+    { "unk_8005BDB0_t", 236, sizeof(unk_8005BDB0_t), 27285, 14, 0, 236 },
+    { "unk_8005BF88_t", 180, sizeof(unk_8005BF88_t), 27299, 10, 0, 180 },
+    { "unk_8005C118_t", 196, sizeof(unk_8005C118_t), 27309, 11, 0, 196 },
+    { "unk_8005C2C8_t", 180, sizeof(unk_8005C2C8_t), 27320, 9, 0, 180 },
+    { "unk_8005C468_t", 180, sizeof(unk_8005C468_t), 27329, 9, 0, 180 },
+    { "unk_8005C608_t", 180, sizeof(unk_8005C608_t), 27338, 10, 0, 180 },
+    { "unk_8005C7A8_t", 104, sizeof(unk_8005C7A8_t), 27348, 5, 0, 104 },
+    { "unk_80062448_t", 180, sizeof(unk_80062448_t), 27353, 10, 0, 180 },
+    { "unk_800625E8_t", 180, sizeof(unk_800625E8_t), 27363, 10, 0, 180 },
+    { "unk_80062788_t", 180, sizeof(unk_80062788_t), 27373, 10, 0, 180 },
+    { "unk_80062928_t", 196, sizeof(unk_80062928_t), 27383, 10, 0, 196 },
+    { "unk_80062AC8_t", 180, sizeof(unk_80062AC8_t), 27393, 10, 0, 180 },
+    { "unk_80062C68_t", 180, sizeof(unk_80062C68_t), 27403, 10, 0, 180 },
+    { "unk_80062E08_t", 180, sizeof(unk_80062E08_t), 27413, 10, 0, 180 },
+    { "unk_80062FA8_t", 180, sizeof(unk_80062FA8_t), 27423, 10, 0, 180 },
+    { "unk_80063148_t", 180, sizeof(unk_80063148_t), 27433, 10, 0, 180 },
+    { "unk_800632E8_t", 180, sizeof(unk_800632E8_t), 27443, 10, 0, 180 },
+    { "unk_80063488_t", 180, sizeof(unk_80063488_t), 27453, 10, 0, 180 },
+    { "unk_80063628_t", 180, sizeof(unk_80063628_t), 27463, 10, 0, 180 },
+    { "unk_800637C8_t", 180, sizeof(unk_800637C8_t), 27473, 10, 0, 180 },
+    { "unk_80063968_t", 180, sizeof(unk_80063968_t), 27483, 10, 0, 180 },
+    { "unk_80063B08_t", 180, sizeof(unk_80063B08_t), 27493, 8, 0, 180 },
+    { "unk_80063CA8_t", 180, sizeof(unk_80063CA8_t), 27501, 7, 0, 180 },
+    { "unk_80063E5C_t", 160, sizeof(unk_80063E5C_t), 27508, 7, 0, 160 },
+    { "unk_80063FE8_t", 180, sizeof(unk_80063FE8_t), 27515, 10, 0, 180 },
+    { "unk_80064188_t", 180, sizeof(unk_80064188_t), 27525, 10, 0, 180 },
+    { "unk_80064328_t", 180, sizeof(unk_80064328_t), 27535, 10, 0, 180 },
+    { "unk_800644C8_t", 180, sizeof(unk_800644C8_t), 27545, 10, 0, 180 },
+    { "unk_80064668_t", 180, sizeof(unk_80064668_t), 27555, 10, 0, 180 },
+    { "unk_80064808_t", 180, sizeof(unk_80064808_t), 27565, 10, 0, 180 },
+    { "unk_800649A8_t", 180, sizeof(unk_800649A8_t), 27575, 10, 0, 180 },
+    { "unk_80064B48_t", 180, sizeof(unk_80064B48_t), 27585, 10, 0, 180 },
+    { "unk_80064CE8_t", 212, sizeof(unk_80064CE8_t), 27595, 8, 0, 212 },
+    { "unk_80064E38_t", 260, sizeof(unk_80064E38_t), 27603, 13, 0, 260 },
+    { "unk_80065028_t", 180, sizeof(unk_80065028_t), 27616, 10, 0, 180 },
+    { "unk_800651C8_t", 180, sizeof(unk_800651C8_t), 27626, 10, 0, 180 },
+    { "unk_80065368_t", 180, sizeof(unk_80065368_t), 27636, 10, 0, 180 },
+    { "unk_80065508_t", 180, sizeof(unk_80065508_t), 27646, 10, 0, 180 },
+    { "unk_800656A8_t", 180, sizeof(unk_800656A8_t), 27656, 10, 0, 180 },
+    { "unk_80065848_t", 180, sizeof(unk_80065848_t), 27666, 10, 0, 180 },
+    { "unk_800659E8_t", 180, sizeof(unk_800659E8_t), 27676, 10, 0, 180 },
+    { "unk_8006A094_t", 823, sizeof(unk_8006A094_t), 27686, 38, 0, 823 },
+    { "unk_8006CD50_t", 44, sizeof(unk_8006CD50_t), 27724, 2, 0, 44 },
+    { "unk_80075E68_t", 44, sizeof(unk_80075E68_t), 27726, 2, 0, 44 },
+    { "unk_8010FDE4_t", 152, sizeof(unk_8010FDE4_t), 27728, 6, 0, 152 },
+    { "unk_801104B8_t", 300, sizeof(unk_801104B8_t), 27734, 34, 0, 300 },
+    { "unk_801108E8_t", 72, sizeof(unk_801108E8_t), 27768, 4, 0, 72 },
+    { "unk_8011099C_t", 72, sizeof(unk_8011099C_t), 27772, 4, 0, 72 },
+    { "unk_80110A50_t", 72, sizeof(unk_80110A50_t), 27776, 4, 0, 72 },
+    { "unk_80110B04_t", 72, sizeof(unk_80110B04_t), 27780, 4, 0, 72 },
+    { "unk_80110BB8_t", 72, sizeof(unk_80110BB8_t), 27784, 4, 0, 72 },
+    { "unk_80110C6C_t", 72, sizeof(unk_80110C6C_t), 27788, 4, 0, 72 },
+    { "unk_80110E87_t", 24, sizeof(unk_80110E87_t), 27792, 5, 0, 24 },
+    { "unk_8011104A_t", 93, sizeof(unk_8011104A_t), 27797, 6, 0, 93 },
+    { "unk_80111656_t", 162, sizeof(unk_80111656_t), 27803, 6, 0, 162 },
+    { "unk_801117C8_t", 236, sizeof(unk_801117C8_t), 27809, 5, 0, 236 },
+    { "unk_80112A9C_t", 8, sizeof(unk_80112A9C_t), 27814, 2, 0, 8 },
+    { "unk_801140F4_t", 89, sizeof(unk_801140F4_t), 27816, 23, 0, 89 },
+    { "unk_801141A0_t", 196, sizeof(unk_801141A0_t), 27839, 10, 0, 196 },
+    { "unk_8011466A_t", 39, sizeof(unk_8011466A_t), 27849, 3, 0, 39 },
+    { "unk_801146EC_t", 56, sizeof(unk_801146EC_t), 27852, 4, 0, 56 },
+    { "unk_801148A8_t", 36, sizeof(unk_801148A8_t), 27856, 4, 0, 36 },
+    { "unk_80115064_t", 2532, sizeof(unk_80115064_t), 27860, 209, 0, 2532 },
+    { "unk_80117284_t", 242, sizeof(unk_80117284_t), 28069, 21, 0, 242 },
+    { "unk_80118EE8_t", 252, sizeof(unk_80118EE8_t), 28090, 2, 0, 252 },
+    { "unk_801192B4_t", 202, sizeof(unk_801192B4_t), 28092, 41, 0, 202 },
+    { "unk_801198CC_t", 122, sizeof(unk_801198CC_t), 28133, 25, 0, 122 },
+    { "unk_8011A038_t", 102, sizeof(unk_8011A038_t), 28158, 21, 0, 102 },
+    { "unk_8011A254_t", 182, sizeof(unk_8011A254_t), 28179, 37, 0, 182 },
+    { "unk_8011A808_t", 20, sizeof(unk_8011A808_t), 28216, 7, 0, 20 },
+    { "unk_8011ACA0_t", 72, sizeof(unk_8011ACA0_t), 28223, 5, 0, 72 },
+    { "unk_8011AD60_t", 88, sizeof(unk_8011AD60_t), 28228, 6, 0, 88 },
+    { "unk_8011AE5C_t", 95, sizeof(unk_8011AE5C_t), 28234, 11, 0, 95 },
+    { "unk_8011AF28_t", 83, sizeof(unk_8011AF28_t), 28245, 6, 0, 83 },
+    { "unk_8011F6E4_t", 63, sizeof(unk_8011F6E4_t), 28251, 11, 0, 63 },
+    { "unk_80120288_t", 111, sizeof(unk_80120288_t), 28262, 6, 0, 111 },
+    { "unk_80120E94_t", 12, sizeof(unk_80120E94_t), 28268, 4, 0, 12 },
+    { "unk_801210C4_t", 34, sizeof(unk_801210C4_t), 28272, 2, 0, 34 },
+    { "unk_80121DB0_t", 44, sizeof(unk_80121DB0_t), 28274, 2, 0, 44 },
+    { "unk_80122743_t", 269, sizeof(unk_80122743_t), 28276, 20, 0, 269 },
+    { "unk_8012289B_t", 513, sizeof(unk_8012289B_t), 28296, 36, 0, 513 },
+    { "unk_801391FC_t", 160, sizeof(unk_801391FC_t), 28332, 12, 0, 160 },
+    { "unk_8013E5E4_t", 32, sizeof(unk_8013E5E4_t), 28344, 7, 0, 32 },
+    { "unk_8013FE9A_t", 38, sizeof(unk_8013FE9A_t), 28351, 2, 0, 38 },
+    { "unk_801402B8_t", 24, sizeof(unk_801402B8_t), 28353, 5, 0, 24 },
+    { "unk_801403DC_t", 61, sizeof(unk_801403DC_t), 28358, 9, 0, 61 },
+    { "unk_801407F2_t", 10, sizeof(unk_801407F2_t), 28367, 2, 0, 10 },
+    { "unk_80142504_t", 92, sizeof(unk_80142504_t), 28369, 6, 0, 92 },
+    { "unk_801426A1_t", 287, sizeof(unk_801426A1_t), 28375, 29, 0, 287 },
+    { "unk_80142ADC_t", 688, sizeof(unk_80142ADC_t), 28404, 7, 0, 688 },
+    { "unk_8014403C_t", 2352, sizeof(unk_8014403C_t), 28411, 267, 0, 2352 },
+    { "unk_801449AE_t", 658, sizeof(unk_801449AE_t), 28678, 68, 0, 658 },
+    { "unk_80144D62_t", 66, sizeof(unk_80144D62_t), 28746, 2, 0, 66 },
+    { "unk_80146088_t", 80, sizeof(unk_80146088_t), 28748, 4, 0, 80 },
+    { "unk_80149790_t", 88, sizeof(unk_80149790_t), 28752, 9, 0, 88 },
+    { "unk_80149D90_t", 68, sizeof(unk_80149D90_t), 28761, 2, 0, 68 },
+    { "unk_8014A64A_t", 2, sizeof(unk_8014A64A_t), 28763, 2, 0, 2 },
+    { "unk_8014A7ED_t", 15, sizeof(unk_8014A7ED_t), 28765, 3, 0, 15 },
+    { "unk_8014A896_t", 26, sizeof(unk_8014A896_t), 28768, 4, 0, 26 },
+    { "unk_8014A916_t", 14, sizeof(unk_8014A916_t), 28772, 6, 0, 14 },
+    { "unk_8014A96E_t", 62, sizeof(unk_8014A96E_t), 28778, 5, 0, 62 },
+    { "unk_8014AA22_t", 2, sizeof(unk_8014AA22_t), 28783, 2, 0, 2 },
+    { "unk_8014AE52_t", 2, sizeof(unk_8014AE52_t), 28785, 2, 0, 2 },
+    { "unk_8014AFF5_t", 15, sizeof(unk_8014AFF5_t), 28787, 3, 0, 15 },
+    { "unk_8014B09E_t", 26, sizeof(unk_8014B09E_t), 28790, 4, 0, 26 },
+    { "unk_8014B11E_t", 14, sizeof(unk_8014B11E_t), 28794, 6, 0, 14 },
+    { "unk_8014B176_t", 62, sizeof(unk_8014B176_t), 28800, 5, 0, 62 },
+    { "unk_8014B22A_t", 2, sizeof(unk_8014B22A_t), 28805, 2, 0, 2 },
+    { "unk_8014B65A_t", 2, sizeof(unk_8014B65A_t), 28807, 2, 0, 2 },
+    { "unk_8014B7FD_t", 15, sizeof(unk_8014B7FD_t), 28809, 3, 0, 15 },
+    { "unk_8014B8A6_t", 26, sizeof(unk_8014B8A6_t), 28812, 4, 0, 26 },
+    { "unk_8014B926_t", 14, sizeof(unk_8014B926_t), 28816, 6, 0, 14 },
+    { "unk_8014B97E_t", 62, sizeof(unk_8014B97E_t), 28822, 5, 0, 62 },
+    { "unk_8014BA32_t", 2, sizeof(unk_8014BA32_t), 28827, 2, 0, 2 },
+    { "unk_8014BE62_t", 2, sizeof(unk_8014BE62_t), 28829, 2, 0, 2 },
+    { "unk_8014C005_t", 15, sizeof(unk_8014C005_t), 28831, 3, 0, 15 },
+    { "unk_8014C0AE_t", 26, sizeof(unk_8014C0AE_t), 28834, 4, 0, 26 },
+    { "unk_8014C12E_t", 14, sizeof(unk_8014C12E_t), 28838, 6, 0, 14 },
+    { "unk_8014C186_t", 62, sizeof(unk_8014C186_t), 28844, 5, 0, 62 },
+    { "unk_8014C23A_t", 2, sizeof(unk_8014C23A_t), 28849, 2, 0, 2 },
+    { "unk_8014C66A_t", 2, sizeof(unk_8014C66A_t), 28851, 2, 0, 2 },
+    { "unk_8014C80D_t", 15, sizeof(unk_8014C80D_t), 28853, 3, 0, 15 },
+    { "unk_8014C8B6_t", 26, sizeof(unk_8014C8B6_t), 28856, 4, 0, 26 },
+    { "unk_8014C936_t", 14, sizeof(unk_8014C936_t), 28860, 6, 0, 14 },
+    { "unk_8014C98E_t", 62, sizeof(unk_8014C98E_t), 28866, 5, 0, 62 },
+    { "unk_8014CA42_t", 2, sizeof(unk_8014CA42_t), 28871, 2, 0, 2 },
+    { "unk_8014CE72_t", 2, sizeof(unk_8014CE72_t), 28873, 2, 0, 2 },
+    { "unk_8014CF5D_t", 2, sizeof(unk_8014CF5D_t), 28875, 2, 0, 2 },
+    { "unk_8014D015_t", 15, sizeof(unk_8014D015_t), 28877, 3, 0, 15 },
+    { "unk_8014D0BE_t", 26, sizeof(unk_8014D0BE_t), 28880, 4, 0, 26 },
+    { "unk_8014D13E_t", 14, sizeof(unk_8014D13E_t), 28884, 6, 0, 14 },
+    { "unk_8014D196_t", 62, sizeof(unk_8014D196_t), 28890, 5, 0, 62 },
+    { "unk_8014D24A_t", 5762, sizeof(unk_8014D24A_t), 28895, 614, 0, 5762 },
+    { "unk_80150EFC_t", 60, sizeof(unk_80150EFC_t), 29509, 2, 0, 60 },
+    { "unk_80150FDE_t", 10, sizeof(unk_80150FDE_t), 29511, 2, 0, 10 },
+    { "unk_8015103E_t", 10, sizeof(unk_8015103E_t), 29513, 2, 0, 10 },
+    { "unk_8015109E_t", 10, sizeof(unk_8015109E_t), 29515, 2, 0, 10 },
+    { "unk_801510FE_t", 10, sizeof(unk_801510FE_t), 29517, 2, 0, 10 },
+    { "unk_8015115E_t", 10, sizeof(unk_8015115E_t), 29519, 2, 0, 10 },
+    { "unk_801511BE_t", 10, sizeof(unk_801511BE_t), 29521, 2, 0, 10 },
+    { "unk_8015121E_t", 10, sizeof(unk_8015121E_t), 29523, 2, 0, 10 },
+    { "unk_8015127E_t", 10, sizeof(unk_8015127E_t), 29525, 2, 0, 10 },
+    { "unk_801512DE_t", 10, sizeof(unk_801512DE_t), 29527, 2, 0, 10 },
+    { "unk_8015133E_t", 10, sizeof(unk_8015133E_t), 29529, 2, 0, 10 },
+    { "unk_8015139E_t", 10, sizeof(unk_8015139E_t), 29531, 2, 0, 10 },
+    { "unk_801513FE_t", 10, sizeof(unk_801513FE_t), 29533, 2, 0, 10 },
+    { "unk_80151CF2_t", 2, sizeof(unk_80151CF2_t), 29535, 2, 0, 2 },
+    { "unk_80151D3E_t", 2, sizeof(unk_80151D3E_t), 29537, 2, 0, 2 },
+    { "unk_80151D8E_t", 2, sizeof(unk_80151D8E_t), 29539, 2, 0, 2 },
+    { "unk_80151DDE_t", 2, sizeof(unk_80151DDE_t), 29541, 2, 0, 2 },
+    { "unk_80151E2E_t", 2, sizeof(unk_80151E2E_t), 29543, 2, 0, 2 },
+    { "unk_80151E7E_t", 2, sizeof(unk_80151E7E_t), 29545, 2, 0, 2 },
+    { "unk_80151ECE_t", 2, sizeof(unk_80151ECE_t), 29547, 2, 0, 2 },
+    { "unk_80151F1E_t", 2, sizeof(unk_80151F1E_t), 29549, 2, 0, 2 },
+    { "unk_80151F6E_t", 2, sizeof(unk_80151F6E_t), 29551, 2, 0, 2 },
+    { "unk_80151FBE_t", 2, sizeof(unk_80151FBE_t), 29553, 2, 0, 2 },
+    { "unk_8015200E_t", 2, sizeof(unk_8015200E_t), 29555, 2, 0, 2 },
+    { "unk_801526D8_t", 8, sizeof(unk_801526D8_t), 29557, 2, 0, 8 },
+    { "unk_80152750_t", 120, sizeof(unk_80152750_t), 29559, 11, 0, 120 },
+    { "unk_80152928_t", 636, sizeof(unk_80152928_t), 29570, 66, 0, 636 },
+    { "unk_80152CE0_t", 636, sizeof(unk_80152CE0_t), 29636, 68, 0, 636 },
+    { "unk_80153098_t", 636, sizeof(unk_80153098_t), 29704, 68, 0, 636 },
+    { "unk_80153450_t", 636, sizeof(unk_80153450_t), 29772, 68, 0, 636 },
+    { "unk_80153808_t", 636, sizeof(unk_80153808_t), 29840, 68, 0, 636 },
+    { "unk_80153BC0_t", 704, sizeof(unk_80153BC0_t), 29908, 72, 0, 704 },
+    { "unk_80153F10_t", 6, sizeof(unk_80153F10_t), 29980, 2, 0, 6 },
+    { "unk_80153F60_t", 1, sizeof(unk_80153F60_t), 29982, 1, 0, 1 },
+    { "unk_80154188_t", 398, sizeof(unk_80154188_t), 29983, 5, 0, 398 },
+    { "unk_8015439C_t", 45, sizeof(unk_8015439C_t), 29988, 2, 0, 45 },
+    { "unk_80154455_t", 451, sizeof(unk_80154455_t), 29990, 17, 0, 451 },
+    { "unk_801551EC_t", 156, sizeof(unk_801551EC_t), 30007, 3, 0, 156 },
+    { "unk_80156B88_t", 96, sizeof(unk_80156B88_t), 30010, 12, 0, 96 },
+    { "unk_80156C3C_t", 44, sizeof(unk_80156C3C_t), 30022, 2, 0, 44 },
+    { "unk_80156CBC_t", 120, sizeof(unk_80156CBC_t), 30024, 6, 0, 120 },
+    { "unk_801613C1_t", 111, sizeof(unk_801613C1_t), 30030, 8, 0, 111 },
+    { "unk_801615E8_t", 333, sizeof(unk_801615E8_t), 30038, 42, 0, 333 },
+    { "unk_801617A0_t", 132, sizeof(unk_801617A0_t), 30080, 17, 0, 132 },
+    { "unk_80161920_t", 257, sizeof(unk_80161920_t), 30097, 35, 0, 257 },
+    { "unk_80161A6C_t", 261, sizeof(unk_80161A6C_t), 30132, 37, 0, 261 },
+    { "unk_80161C60_t", 702, sizeof(unk_80161C60_t), 30169, 95, 0, 702 },
+    { "unk_80161F80_t", 718, sizeof(unk_80161F80_t), 30264, 107, 0, 718 },
+    { "unk_801622A0_t", 1822, sizeof(unk_801622A0_t), 30371, 266, 0, 1822 },
+    { "unk_80162A60_t", 1272, sizeof(unk_80162A60_t), 30637, 192, 0, 1272 },
+    { "unk_8016DC98_t", 6976, sizeof(unk_8016DC98_t), 30829, 1044, 0, 6976 },
+    { "unk_8017A498_t", 64, sizeof(unk_8017A498_t), 31873, 4, 0, 64 },
+    { "unk_8017A640_t", 2167, sizeof(unk_8017A640_t), 31877, 27, 0, 2167 },
+    { "unk_8019D4E0_t_1", 12, sizeof(unk_8019D4E0_t_1), 31904, 2, 0, 12 },
+    { "unk_801A0768_t", 114, sizeof(unk_801A0768_t), 31906, 3, 0, 114 },
+    { "unk_801A0F88_t_1", 104, sizeof(unk_801A0F88_t_1), 31909, 4, 0, 104 },
+    { "unk_801A1076_t", 260, sizeof(unk_801A1076_t), 31913, 34, 0, 260 },
+    { "unk_801A1428_t_1", 116, sizeof(unk_801A1428_t_1), 31947, 4, 0, 116 },
+    { "unk_801A19E0_t_1", 338, sizeof(unk_801A19E0_t_1), 31951, 4, 0, 338 },
+    { "unk_801A1EB8_t", 92, sizeof(unk_801A1EB8_t), 31955, 3, 0, 92 },
+    { "unk_801A1FBC_t_1", 82, sizeof(unk_801A1FBC_t_1), 31958, 4, 0, 82 },
+    { "unk_801A20E8_t", 277, sizeof(unk_801A20E8_t), 31962, 12, 0, 277 },
+    { "unk_801A29E8_t", 6, sizeof(unk_801A29E8_t), 31974, 2, 0, 6 },
+    { "unk_801A37C0_t", 134, sizeof(unk_801A37C0_t), 31976, 6, 0, 134 },
+    { "unk_801A4128_t", 54, sizeof(unk_801A4128_t), 31982, 4, 0, 54 },
+    { "unk_801A4808_t", 6, sizeof(unk_801A4808_t), 31986, 2, 0, 6 },
+    { "unk_801A4A9E_t", 34, sizeof(unk_801A4A9E_t), 31988, 2, 0, 34 },
+    { "unk_801A4E30_t", 6, sizeof(unk_801A4E30_t), 31990, 2, 0, 6 },
+    { "unk_801A4FD8_t", 6, sizeof(unk_801A4FD8_t), 31992, 2, 0, 6 },
+    { "unk_801A5304_t_1", 104, sizeof(unk_801A5304_t_1), 31994, 6, 0, 104 },
+    { "unk_801A8520_t_1", 12, sizeof(unk_801A8520_t_1), 32000, 2, 0, 12 },
+    { "unk_801A9240_t", 2031, sizeof(unk_801A9240_t), 32002, 77, 0, 2031 },
+    { "unk_801A9C74_t_1", 1995, sizeof(unk_801A9C74_t_1), 32079, 74, 0, 1995 },
+    { "unk_801AB0A0_t_1", 2031, sizeof(unk_801AB0A0_t_1), 32153, 75, 0, 2031 },
+    { "unk_801ABAD4_t_1", 1995, sizeof(unk_801ABAD4_t_1), 32228, 72, 0, 1995 },
+    { "unk_801AE280_t", 12, sizeof(unk_801AE280_t), 32300, 2, 0, 12 },
+    { "unk_802142C0_t_1", 32, sizeof(unk_802142C0_t_1), 32302, 6, 0, 32 },
+    { "unk_80215AF8_t", 7808, sizeof(unk_80215AF8_t), 32308, 601, 0, 7808 },
+    { "unk_80217BF8_t", 336, sizeof(unk_80217BF8_t), 32909, 30, 0, 336 },
+    { "unk_80217D98_t", 200, sizeof(unk_80217D98_t), 32939, 17, 0, 200 },
+    { "unk_80217EF8_t", 108264, sizeof(unk_80217EF8_t), 32956, 13024, 0, 108264 },
+    { "unk_8023270C_t", 17554, sizeof(unk_8023270C_t), 45980, 2266, 0, 17554 },
+    { "unk_80236D74_t", 11128, sizeof(unk_80236D74_t), 48246, 1532, 0, 11128 },
+    { "unk_80243154_t", 37786, sizeof(unk_80243154_t), 49778, 5726, 0, 37786 },
+    { "unk_8024C660_t", 1280, sizeof(unk_8024C660_t), 55504, 151, 0, 1280 },
+    { "unk_8024CDE4_t", 1308, sizeof(unk_8024CDE4_t), 55655, 29, 0, 1308 },
+    { "unk_8024D4F4_t", 15096, sizeof(unk_8024D4F4_t), 55684, 2397, 0, 15096 },
+    { "unk_80264638_t", 4536, sizeof(unk_80264638_t), 58081, 1118, 0, 4536 },
+    { "unk_8026588C_t", 24804, sizeof(unk_8026588C_t), 59199, 2309, 0, 24804 },
+    { "unk_8026BED4_t", 4884, sizeof(unk_8026BED4_t), 61508, 599, 0, 4884 },
+    { "unk_80271CF4_t", 19188, sizeof(unk_80271CF4_t), 62107, 1943, 0, 19188 },
+    { "unk_8028DEF4_t", 3948, sizeof(unk_8028DEF4_t), 64050, 688, 0, 3948 },
+    { "unk_8028FD2C_t", 304, sizeof(unk_8028FD2C_t), 64738, 38, 0, 304 },
+    { "unk_80290A94_t", 260, sizeof(unk_80290A94_t), 64776, 33, 0, 260 },
+    { "unk_80291564_t", 28, sizeof(unk_80291564_t), 64809, 4, 0, 28 },
+    { "unk_8029185C_t", 11428, sizeof(unk_8029185C_t), 64813, 139, 0, 11428 },
+    { "unk_802948F0_t", 9664, sizeof(unk_802948F0_t), 64952, 918, 0, 9664 },
+    { "unk_8029801C_t", 184, sizeof(unk_8029801C_t), 65870, 42, 0, 184 },
+    { "unk_8029B474_t", 4, sizeof(unk_8029B474_t), 65912, 1, 0, 4 },
+    { "unk_8029B500_t", 72, sizeof(unk_8029B500_t), 65913, 2, 0, 72 },
+    { "unk_8029B7A4_t", 36, sizeof(unk_8029B7A4_t), 65915, 5, 0, 36 },
+    { "unk_8029B9F4_t", 276, sizeof(unk_8029B9F4_t), 65920, 35, 0, 276 },
+    { "unk_8029BF08_t", 10736, sizeof(unk_8029BF08_t), 65955, 342, 0, 10736 },
+    { "unk_8029F408_t", 2572, sizeof(unk_8029F408_t), 66297, 323, 0, 2572 },
+    { "unk_8029FFDC_t", 8130, sizeof(unk_8029FFDC_t), 66620, 876, 0, 8130 },
+    { "unk_802A28A4_t", 8396, sizeof(unk_802A28A4_t), 67496, 1228, 0, 8396 },
+    { "unk_802A5224_t", 962, sizeof(unk_802A5224_t), 68724, 112, 0, 962 },
+    { "unk_802AA0F4_t", 20172, sizeof(unk_802AA0F4_t), 68836, 1006, 0, 20172 },
+    { "unk_802AF744_t", 1252, sizeof(unk_802AF744_t), 69842, 157, 0, 1252 },
+    { "unk_802B04A8_t", 2950, sizeof(unk_802B04A8_t), 69999, 473, 0, 2950 },
+    { "unk_802B81F4_t", 17284, sizeof(unk_802B81F4_t), 70472, 2400, 0, 17284 },
+    { "unk_802BC87C_t", 6372, sizeof(unk_802BC87C_t), 72872, 433, 0, 6372 },
+    { "unk_802BE654_t", 2690, sizeof(unk_802BE654_t), 73305, 176, 0, 2690 },
+    { "unk_802BF23C_t", 4636, sizeof(unk_802BF23C_t), 73481, 254, 0, 4636 },
+    { "unk_802C0E50_t", 22, sizeof(unk_802C0E50_t), 73735, 4, 0, 22 },
+    { "unk_802C1404_t", 212, sizeof(unk_802C1404_t), 73739, 27, 0, 212 },
+    { "unk_802C3174_t", 820, sizeof(unk_802C3174_t), 73766, 91, 0, 820 },
+    { "unk_802C3D54_t", 52, sizeof(unk_802C3D54_t), 73857, 7, 0, 52 },
+    { "unk_802C4BBC_t", 36, sizeof(unk_802C4BBC_t), 73864, 5, 0, 36 },
+    { "unk_802C4C3C_t", 212, sizeof(unk_802C4C3C_t), 73869, 36, 0, 212 },
+    { "unk_802C64B4_t", 420, sizeof(unk_802C64B4_t), 73905, 53, 0, 420 },
+    { "unk_802C6CB4_t", 84, sizeof(unk_802C6CB4_t), 73958, 11, 0, 84 },
+    { "unk_802C6D60_t", 1000, sizeof(unk_802C6D60_t), 73969, 31, 0, 1000 },
+    { "unk_802C7E08_t", 5176, sizeof(unk_802C7E08_t), 74000, 554, 0, 5176 },
+    { "unk_802C9B48_t", 5880, sizeof(unk_802C9B48_t), 74554, 105, 0, 5880 },
+    { "unk_802CB29C_t", 4, sizeof(unk_802CB29C_t), 74659, 1, 0, 4 },
+    { "unk_802CB2FC_t", 124, sizeof(unk_802CB2FC_t), 74660, 16, 0, 124 },
+    { "unk_802CBE7C_t", 340, sizeof(unk_802CBE7C_t), 74676, 43, 0, 340 },
+    { "unk_802CCAC8_t", 160, sizeof(unk_802CCAC8_t), 74719, 29, 0, 160 },
+    { "unk_802CD4AC_t", 4, sizeof(unk_802CD4AC_t), 74748, 1, 0, 4 },
+    { "unk_802CD6A4_t", 6426, sizeof(unk_802CD6A4_t), 74749, 432, 0, 6426 },
+    { "unk_802CF750_t", 6256, sizeof(unk_802CF750_t), 75181, 784, 0, 6256 },
+    { "unk_802D1830_t", 21320, sizeof(unk_802D1830_t), 75965, 1641, 0, 21320 },
+    { "unk_802D6BFC_t", 2332, sizeof(unk_802D6BFC_t), 77606, 292, 0, 2332 },
+    { "unk_802D75EC_t", 28, sizeof(unk_802D75EC_t), 77898, 4, 0, 28 },
+    { "unk_802D7BCC_t", 2548, sizeof(unk_802D7BCC_t), 77902, 10, 0, 2548 },
+    { "unk_802D88BC_t", 20, sizeof(unk_802D88BC_t), 77912, 3, 0, 20 },
+    { "unk_802D8EE0_t", 14032, sizeof(unk_802D8EE0_t), 77915, 1521, 0, 14032 },
+    { "unk_802DC60C_t", 156, sizeof(unk_802DC60C_t), 79436, 15, 0, 156 },
+    { "unk_802DC760_t", 4748, sizeof(unk_802DC760_t), 79451, 648, 0, 4748 },
+    { "unk_802FE8BC_t", 12700, sizeof(unk_802FE8BC_t), 80099, 1129, 0, 12700 },
+    { "unk_80301F18_t", 3824, sizeof(unk_80301F18_t), 81228, 323, 0, 3824 },
+    { "unk_80302E74_t", 60, sizeof(unk_80302E74_t), 81551, 8, 0, 60 },
+    { "unk_80303820_t", 31134, sizeof(unk_80303820_t), 81559, 4057, 0, 31134 },
+    { "unk_8030B21C_t", 23394, sizeof(unk_8030B21C_t), 85616, 3020, 0, 23394 },
+    { "unk_803111B0_t", 710, sizeof(unk_803111B0_t), 88636, 102, 0, 710 },
+    { "unk_803129C0_t", 20056, sizeof(unk_803129C0_t), 88738, 1921, 0, 20056 },
+    { "unk_803178F4_t", 68, sizeof(unk_803178F4_t), 90659, 9, 0, 68 },
+    { "unk_80317BDC_t", 5954, sizeof(unk_80317BDC_t), 90668, 738, 0, 5954 },
+    { "unk_803193EC_t", 19648, sizeof(unk_803193EC_t), 91406, 1395, 0, 19648 },
+    { "unk_80321788_t", 464, sizeof(unk_80321788_t), 92801, 70, 0, 464 },
+    { "unk_80321B6C_t", 1116, sizeof(unk_80321B6C_t), 92871, 30, 0, 1116 },
+    { "unk_8032269C_t", 17524, sizeof(unk_8032269C_t), 92901, 2184, 0, 17524 },
+    { "unk_80326B88_t", 3406, sizeof(unk_80326B88_t), 95085, 185, 0, 3406 },
+    { "unk_803295BC_t", 268, sizeof(unk_803295BC_t), 95270, 34, 0, 268 },
+    { "unk_8032970C_t", 4372, sizeof(unk_8032970C_t), 95304, 335, 0, 4372 },
+    { "unk_8032BBE8_t", 6398, sizeof(unk_8032BBE8_t), 95639, 610, 0, 6398 },
+    { "unk_80344D7C_t", 18800, sizeof(unk_80344D7C_t), 96249, 3296, 0, 18800 },
+    { "unk_8035C384_t", 169916, sizeof(unk_8035C384_t), 99545, 11136, 0, 169916 },
+    { "unk_80387D50_t", 96, sizeof(unk_80387D50_t), 110681, 13, 0, 96 },
+    { "unk_80387E4C_t", 92, sizeof(unk_80387E4C_t), 110694, 12, 0, 92 },
+    { "unk_80387F44_t", 92, sizeof(unk_80387F44_t), 110706, 12, 0, 92 },
+    { "unk_8038803C_t", 92, sizeof(unk_8038803C_t), 110718, 12, 0, 92 },
+    { "unk_80388134_t", 92, sizeof(unk_80388134_t), 110730, 12, 0, 92 },
+    { "unk_8038822C_t", 92, sizeof(unk_8038822C_t), 110742, 12, 0, 92 },
+    { "unk_80388324_t", 92, sizeof(unk_80388324_t), 110754, 12, 0, 92 },
+    { "unk_8038841C_t", 92, sizeof(unk_8038841C_t), 110766, 12, 0, 92 },
+    { "unk_80388514_t", 92, sizeof(unk_80388514_t), 110778, 12, 0, 92 },
+    { "unk_8038860C_t", 92, sizeof(unk_8038860C_t), 110790, 12, 0, 92 },
+    { "unk_80388704_t", 92, sizeof(unk_80388704_t), 110802, 12, 0, 92 },
+    { "unk_803887FC_t", 92, sizeof(unk_803887FC_t), 110814, 12, 0, 92 },
+    { "unk_803888F4_t", 92, sizeof(unk_803888F4_t), 110826, 12, 0, 92 },
+    { "unk_803889EC_t", 92, sizeof(unk_803889EC_t), 110838, 12, 0, 92 },
+    { "unk_80388AE4_t", 92, sizeof(unk_80388AE4_t), 110850, 12, 0, 92 },
+    { "unk_80388BDC_t", 92, sizeof(unk_80388BDC_t), 110862, 12, 0, 92 },
+    { "unk_80388CD4_t", 92, sizeof(unk_80388CD4_t), 110874, 12, 0, 92 },
+    { "unk_80388DCC_t", 92, sizeof(unk_80388DCC_t), 110886, 12, 0, 92 },
+    { "unk_80388EC4_t", 92, sizeof(unk_80388EC4_t), 110898, 12, 0, 92 },
+    { "unk_80388FBC_t", 92, sizeof(unk_80388FBC_t), 110910, 12, 0, 92 },
+    { "unk_803890B4_t", 92, sizeof(unk_803890B4_t), 110922, 12, 0, 92 },
+    { "unk_803891AC_t", 92, sizeof(unk_803891AC_t), 110934, 12, 0, 92 },
+    { "unk_803892A4_t", 92, sizeof(unk_803892A4_t), 110946, 12, 0, 92 },
+    { "unk_8038939C_t", 92, sizeof(unk_8038939C_t), 110958, 12, 0, 92 },
+    { "unk_80389494_t", 660, sizeof(unk_80389494_t), 110970, 58, 0, 660 },
+    { "unk_80389E28_t", 6, sizeof(unk_80389E28_t), 111028, 2, 0, 6 },
+    { "unk_8038A0B8_t", 6, sizeof(unk_8038A0B8_t), 111030, 2, 0, 6 },
+    { "unk_8038A168_t", 88, sizeof(unk_8038A168_t), 111032, 11, 0, 88 },
+    { "unk_80393F38_t", 56, sizeof(unk_80393F38_t), 111043, 4, 0, 56 },
+    { "unk_803942D0_t", 2092, sizeof(unk_803942D0_t), 111047, 123, 0, 2092 },
+    { "unk_80394D3C_t", 8, sizeof(unk_80394D3C_t), 111170, 2, 0, 8 },
+    { "unk_80394DAC_t", 2896, sizeof(unk_80394DAC_t), 111172, 131, 0, 2896 },
+    { "unk_80395C04_t", 532, sizeof(unk_80395C04_t), 111303, 14, 0, 532 },
+    { "unk_80395E85_t", 6123, sizeof(unk_80395E85_t), 111317, 281, 0, 6123 },
+    { "unk_80399124_t", 1070, sizeof(unk_80399124_t), 111598, 69, 0, 1070 },
+    { "unk_80399658_t", 68, sizeof(unk_80399658_t), 111667, 2, 0, 68 },
+    { "unk_80399ADA_t", 1126, sizeof(unk_80399ADA_t), 111669, 22, 0, 1126 },
+    { "unk_8039A534_t", 2432, sizeof(unk_8039A534_t), 111691, 39, 0, 2432 },
+    { "unk_803AF9B4_t", 11320, sizeof(unk_803AF9B4_t), 111730, 1243, 0, 11320 },
+    { "unk_803B2859_t", 1975, sizeof(unk_803B2859_t), 112973, 246, 0, 1975 },
+    { "unk_803B3054_t", 2056, sizeof(unk_803B3054_t), 113219, 189, 0, 2056 },
+    { "unk_803B4284_t", 1072, sizeof(unk_803B4284_t), 113408, 172, 0, 1072 },
+    { "unk_803B4718_t", 3384, sizeof(unk_803B4718_t), 113580, 630, 0, 3384 },
+    { "unk_803B5598_t", 568, sizeof(unk_803B5598_t), 114210, 29, 0, 568 },
+    { "unk_803B5B18_t", 632, sizeof(unk_803B5B18_t), 114239, 24, 0, 632 },
+    { "unk_803B5ED1_t", 23, sizeof(unk_803B5ED1_t), 114263, 7, 0, 23 },
+    { "unk_803B5F34_t", 985, sizeof(unk_803B5F34_t), 114270, 177, 0, 985 },
+    { "unk_803B64E4_t", 3805, sizeof(unk_803B64E4_t), 114447, 639, 0, 3805 },
+    { "unk_803B759C_t", 376, sizeof(unk_803B759C_t), 115086, 75, 0, 376 },
+    { "unk_803B77D8_t", 584, sizeof(unk_803B77D8_t), 115161, 7, 0, 584 },
+    { "unk_803B7CD5_t", 1599, sizeof(unk_803B7CD5_t), 115168, 24, 0, 1599 },
+    { "unk_803B839D_t", 692, sizeof(unk_803B839D_t), 115192, 135, 0, 692 },
+    { "unk_803B8AD4_t", 289, sizeof(unk_803B8AD4_t), 115327, 29, 0, 289 },
+    { "unk_803B9228_t", 76, sizeof(unk_803B9228_t), 115356, 13, 0, 76 },
+    { "unk_803B9334_t", 248, sizeof(unk_803B9334_t), 115369, 5, 0, 248 },
+    { "unk_803B9484_t", 488, sizeof(unk_803B9484_t), 115374, 5, 0, 488 },
+    { "unk_803B9720_t", 672, sizeof(unk_803B9720_t), 115379, 8, 0, 672 },
+    { "unk_803B9A8E_t", 3602, sizeof(unk_803B9A8E_t), 115387, 292, 0, 3602 },
+    { "unk_803BA909_t", 479, sizeof(unk_803BA909_t), 115679, 84, 0, 479 },
+    { "unk_803BABE4_t", 36, sizeof(unk_803BABE4_t), 115763, 2, 0, 36 },
+    { "unk_803BAC64_t", 356, sizeof(unk_803BAC64_t), 115765, 45, 0, 356 },
+    { "unk_803BAE1C_t", 21716, sizeof(unk_803BAE1C_t), 115810, 357, 0, 21716 },
+    { "unk_803CE5F8_t", 134612, sizeof(unk_803CE5F8_t), 116167, 21399, 0, 134612 },
+    { "unk_803EF718_t", 2, sizeof(unk_803EF718_t), 137566, 1, 0, 2 },
+    { "unk_803F0898_t", 2, sizeof(unk_803F0898_t), 137567, 1, 0, 2 },
+    { "unk_803F2ED8_t", 66, sizeof(unk_803F2ED8_t), 137568, 2, 0, 66 },
+    { "unk_803F2FC8_t", 32, sizeof(unk_803F2FC8_t), 137570, 8, 0, 32 },
+    { "unk_803F3498_t", 66, sizeof(unk_803F3498_t), 137578, 2, 0, 66 },
+    { "unk_803F49D8_t", 834, sizeof(unk_803F49D8_t), 137580, 209, 0, 834 },
+    { "unk_803F5378_t", 48, sizeof(unk_803F5378_t), 137789, 12, 0, 48 },
+    { "unk_803F5558_t", 2, sizeof(unk_803F5558_t), 137801, 1, 0, 2 },
+    { "unk_803F5648_t", 18, sizeof(unk_803F5648_t), 137802, 5, 0, 18 },
+    { "unk_803F6198_t", 50, sizeof(unk_803F6198_t), 137807, 13, 0, 50 },
+    { "unk_803F6978_t", 528, sizeof(unk_803F6978_t), 137820, 132, 0, 528 },
+    { "unk_803F6C28_t", 162, sizeof(unk_803F6C28_t), 137952, 41, 0, 162 },
+    { "unk_803F70D8_t", 130, sizeof(unk_803F70D8_t), 137993, 16, 0, 130 },
+    { "unk_803F7248_t", 2, sizeof(unk_803F7248_t), 138009, 1, 0, 2 },
+    { "unk_803F7598_t", 2, sizeof(unk_803F7598_t), 138010, 1, 0, 2 },
+    { "unk_803F7BA8_t", 178, sizeof(unk_803F7BA8_t), 138011, 41, 0, 178 },
+    { "unk_803F7CE8_t", 98, sizeof(unk_803F7CE8_t), 138052, 25, 0, 98 },
+    { "unk_803F80D8_t", 498, sizeof(unk_803F80D8_t), 138077, 120, 0, 498 },
+    { "unk_803F86E0_t", 362, sizeof(unk_803F86E0_t), 138197, 91, 0, 362 },
+    { "unk_803F8B98_t", 562, sizeof(unk_803F8B98_t), 138288, 141, 0, 562 },
+    { "unk_803F90B8_t", 3280, sizeof(unk_803F90B8_t), 138429, 817, 0, 3280 },
+    { "unk_803F9E48_t", 2, sizeof(unk_803F9E48_t), 139246, 1, 0, 2 },
+    { "unk_803FA198_t", 66, sizeof(unk_803FA198_t), 139247, 2, 0, 66 },
+    { "unk_803FA258_t", 66, sizeof(unk_803FA258_t), 139249, 17, 0, 66 },
+    { "unk_803FA3C8_t", 2, sizeof(unk_803FA3C8_t), 139266, 1, 0, 2 },
+    { "unk_803FA718_t", 66, sizeof(unk_803FA718_t), 139267, 17, 0, 66 },
+    { "unk_803FA7A8_t", 224, sizeof(unk_803FA7A8_t), 139284, 52, 0, 224 },
+    { "unk_803FA928_t", 34, sizeof(unk_803FA928_t), 139336, 9, 0, 34 },
+    { "unk_803FAC98_t", 66, sizeof(unk_803FAC98_t), 139345, 2, 0, 66 },
+    { "unk_803FAD58_t", 370, sizeof(unk_803FAD58_t), 139347, 84, 0, 370 },
+    { "unk_803FB2A8_t", 178, sizeof(unk_803FB2A8_t), 139431, 19, 0, 178 },
+    { "unk_803FB448_t", 2, sizeof(unk_803FB448_t), 139450, 1, 0, 2 },
+    { "unk_803FB828_t", 306, sizeof(unk_803FB828_t), 139451, 66, 0, 306 },
+    { "unk_803FBDD8_t", 176, sizeof(unk_803FBDD8_t), 139517, 18, 0, 176 },
+    { "unk_803FC318_t", 272, sizeof(unk_803FC318_t), 139535, 67, 0, 272 },
+    { "unk_803FC498_t", 50, sizeof(unk_803FC498_t), 139602, 13, 0, 50 },
+    { "unk_803FC818_t", 2, sizeof(unk_803FC818_t), 139615, 1, 0, 2 },
+    { "unk_803FCD98_t", 562, sizeof(unk_803FCD98_t), 139616, 126, 0, 562 },
+    { "unk_803FD3A8_t", 418, sizeof(unk_803FD3A8_t), 139742, 84, 0, 418 },
+    { "unk_803FD898_t", 176, sizeof(unk_803FD898_t), 139826, 28, 0, 176 },
+    { "unk_803FE080_t", 1384, sizeof(unk_803FE080_t), 139854, 346, 0, 1384 },
+    { "unk_803FEE98_t", 2, sizeof(unk_803FEE98_t), 140200, 1, 0, 2 },
+    { "unk_803FFA98_t", 306, sizeof(unk_803FFA98_t), 140201, 72, 0, 306 },
+    { "unk_803FFC38_t", 48, sizeof(unk_803FFC38_t), 140273, 12, 0, 48 },
+    { "unk_80400048_t", 258, sizeof(unk_80400048_t), 140285, 65, 0, 258 },
+    { "unk_80400498_t", 562, sizeof(unk_80400498_t), 140350, 123, 0, 562 },
+    { "unk_80400778_t", 48, sizeof(unk_80400778_t), 140473, 12, 0, 48 },
+    { "unk_80400B18_t", 66, sizeof(unk_80400B18_t), 140485, 6, 0, 66 },
+    { "unk_80400C48_t", 18, sizeof(unk_80400C48_t), 140491, 4, 0, 18 },
+    { "unk_804010E0_t", 234, sizeof(unk_804010E0_t), 140495, 59, 0, 234 },
+    { "unk_80407A1C_t", 103708, sizeof(unk_80407A1C_t), 140554, 39168, 0, 103708 },
+    { "unk_80420F7C_t", 44, sizeof(unk_80420F7C_t), 179722, 3, 0, 44 },
+    { "unk_804213FC_t", 3052, sizeof(unk_804213FC_t), 179725, 380, 0, 3052 },
+    { "unk_804222BC_t", 2882, sizeof(unk_804222BC_t), 180105, 359, 0, 2882 },
+    { "unk_80423074_t", 3476, sizeof(unk_80423074_t), 180464, 428, 0, 3476 },
+    { "unk_80423EC0_t", 104, sizeof(unk_80423EC0_t), 180892, 7, 0, 104 },
+    { "unk_8042412C_t", 7492, sizeof(unk_8042412C_t), 180899, 937, 0, 7492 },
+    { "unk_804264B4_t", 2132, sizeof(unk_804264B4_t), 181836, 255, 0, 2132 },
+    { "unk_80426F64_t", 155458, sizeof(unk_80426F64_t), 182091, 2764, 0, 155458 },
+    { "unk_8044CF08_t", 8950, sizeof(unk_8044CF08_t), 184855, 593, 0, 8950 },
+    { "unk_8044F250_t", 16790, sizeof(unk_8044F250_t), 185448, 2103, 0, 16790 },
+    { "unk_804534E8_t", 35254, sizeof(unk_804534E8_t), 187551, 2656, 0, 35254 },
+    { "unk_8045BEF4_t", 14594, sizeof(unk_8045BEF4_t), 190207, 633, 0, 14594 },
+    { "unk_8045F87C_t", 44, sizeof(unk_8045F87C_t), 190840, 6, 0, 44 },
+    { "unk_8045FBAC_t", 23564, sizeof(unk_8045FBAC_t), 190846, 3117, 0, 23564 },
+    { "unk_8046583C_t", 7596, sizeof(unk_8046583C_t), 193963, 936, 0, 7596 },
+    { "unk_8047A6B4_t", 11660, sizeof(unk_8047A6B4_t), 194899, 585, 0, 11660 },
+    { "unk_8047D4A0_t", 352, sizeof(unk_8047D4A0_t), 195484, 31, 0, 352 },
+    { "unk_8047D66C_t", 156, sizeof(unk_8047D66C_t), 195515, 9, 0, 156 },
+    { "unk_8047D77C_t", 5588, sizeof(unk_8047D77C_t), 195524, 483, 0, 5588 },
+    { "unk_8047F1BC_t", 21372, sizeof(unk_8047F1BC_t), 196007, 2559, 0, 21372 },
+    { "unk_80485630_t", 1008, sizeof(unk_80485630_t), 198566, 129, 0, 1008 },
+    { "unk_80485A80_t", 4568, sizeof(unk_80485A80_t), 198695, 579, 0, 4568 },
+    { "unk_80486CB4_t", 4018, sizeof(unk_80486CB4_t), 199274, 170, 0, 4018 },
+    { "unk_804882E8_t", 4, sizeof(unk_804882E8_t), 199444, 1, 0, 4 },
+    { "unk_8049FB2C_t", 1268, sizeof(unk_8049FB2C_t), 199445, 57, 0, 1268 },
+    { "unk_804A00C0_t", 18136, sizeof(unk_804A00C0_t), 199502, 2262, 0, 18136 },
+    { "unk_804A4848_t", 7936, sizeof(unk_804A4848_t), 201764, 996, 0, 7936 },
+    { "unk_804A67FC_t", 40522, sizeof(unk_804A67FC_t), 202760, 2884, 0, 40522 },
+    { "unk_804B07AC_t", 1284, sizeof(unk_804B07AC_t), 205644, 31, 0, 1284 },
+    { "unk_804B0D7C_t", 5402, sizeof(unk_804B0D7C_t), 205675, 666, 0, 5402 },
+    { "unk_804B23AC_t", 68, sizeof(unk_804B23AC_t), 206341, 3, 0, 68 },
+    { "unk_804B2B1C_t", 30724, sizeof(unk_804B2B1C_t), 206344, 1673, 0, 30724 },
+    { "unk_804BA39C_t", 46546, sizeof(unk_804BA39C_t), 208017, 1251, 0, 46546 },
+    { "unk_804C5A6C_t", 8596, sizeof(unk_804C5A6C_t), 209268, 1043, 0, 8596 },
+    { "unk_804C7C44_t", 10364, sizeof(unk_804C7C44_t), 210311, 1291, 0, 10364 },
+    { "unk_804CA54C_t", 5130, sizeof(unk_804CA54C_t), 211602, 617, 0, 5130 },
+    { "unk_804CB9D8_t", 26094, sizeof(unk_804CB9D8_t), 212219, 1483, 0, 26094 },
+    { "unk_804D2014_t", 33194, sizeof(unk_804D2014_t), 213702, 1394, 0, 33194 },
+    { "unk_804DAABC_t", 16924, sizeof(unk_804DAABC_t), 215096, 1633, 0, 16924 },
 };
 const unsigned nat_nstructs = 3061;
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */

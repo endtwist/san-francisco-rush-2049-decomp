@@ -22709,9 +22709,10 @@ struct TexDefRef {
     void *def;  /* N64 +0x0 */
 };
 
-/* RoadPoint: 4 bytes native, 6 bytes N64 */
+/* RoadPoint: 6 bytes native, 6 bytes N64 */
 struct RoadPoint {
     s16 x;  /* N64 +0x0 */
+    s16 y;  /* N64 +0x2 */
     s16 z;  /* N64 +0x4 */
 };
 
@@ -23191,7 +23192,7 @@ struct ViewRecord {
 
 /* RoutePtsBlock: 4896 bytes native, 4896 bytes N64 */
 struct RoutePtsBlock {
-    s8 raw[4896];  /* N64 +0x0 */
+    RoadPoint pts[816];  /* N64 +0x0 */
 };
 
 /* Mat3x3: 36 bytes native, 36 bytes N64 */
