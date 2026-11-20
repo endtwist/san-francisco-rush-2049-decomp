@@ -130,7 +130,7 @@ void pp_car_sound_update(Car *model)
         timer_sec - NAT_AT(arr_80110020, original_slot) > 0.1f) {
         NAT_AT(arr_80110020, original_slot) = timer_sec;
         NAT_AT(arr_801407E0, original_slot) =
-            (s32)snd_play(NAT_AT(car_hit_sound, original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
+            (s32)snd_play(NAT_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
     }
     if (model->bog_state == 1) {
         NAT_AT(arr_801407C0, original_slot) = (s32)snd_play(25, original_slot, 2, 1);

@@ -176,25 +176,23 @@
   "via": "native-diffcheck"
  },
  "car_sounds_start": {
-  "code_lines": 40,
-  "equivalent": 2,
-  "executed_lines": 40,
-  "killed": 6,
+  "cases": 1802,
+  "code_lines": 33,
+  "equivalent": 0,
+  "executed_lines": 33,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 42: killed",
-   "' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
    "' < ' -> ' <= ' line 38: killed",
-   "' + ' -> ' - ' line 43: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 45: killed",
-   "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 28: killed"
+   "' != ' -> ' == ' line 42: killed",
+   "' < ' -> ' <= ' line 52: killed",
+   "' == ' -> ' != ' line 43: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 65,
-  "sites_total": 65,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/audio/car_sounds_start.c",
-  "src_sha": "5784e366eb88635a815dd4a2ebbc5bed4c4403e6b185b912c7c26ca3b1603c59"
+  "src_sha": "b133c9c7dbac5a8ac36082bc5166e642d566834d2208375b4eb031aff793b530",
+  "via": "native-diffcheck"
  },
  "car_visuals_update": {
   "code_lines": 136,

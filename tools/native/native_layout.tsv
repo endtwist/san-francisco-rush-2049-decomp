@@ -1584,16 +1584,10 @@ root	car_type_drive_flags		0x801114E4	0	1	16	1	be	struct	car_type_drive_flags_t
 root	body_curves		0x801114F4	0	36	3	36	be	struct	BodyCurve			
 root	body_force_curve		0x80111560	0	4	3	4	be	struct	body_force_curve_t			
 root	car_type_body_class		0x8011156C	0	1	16	1	be	struct	car_type_body_class_t			
-root	arr_8011157C		0x8011157C	0	1	13	1	be	s8				4
-root	car_part8		0x80111589	0	1	1	1	be	struct	car_part8_t			
-root	unk_8011158A		0x8011158A	0	67	1	67	be	struct	unk_8011158A_t			
-root	car_part9		0x801115C0	0	14	1	14	be	struct	car_part9_t			
-root	car_hit_sound		0x801115CD	0	1	52	1	be	s8				1000000
-root	car_model_type		0x80111604	0	1	13	1	be	struct	car_model_type_t			
-root	arr_80111611		0x80111611	0	1	4	13	be	u8				4
-root	unk_80111612		0x80111612	0	230	1	230	be	struct	unk_80111612_t			
+root	car_tex_index		0x8011157C	0	1	182	1	be	s8				1000000
 root	arr_80111648		0x80111648	0	1	13	1	be	s8				4
 root	arr_80111655		0x80111655	0	1	4	13	be	u8				4
+root	unk_80111656		0x80111656	0	162	1	162	be	struct	unk_80111656_t			
 root	arr_8011168C		0x8011168C	0	1	13	1	be	s8				4
 root	arr_80111699		0x80111699	0	1	4	13	be	s8				4
 root	car_tunes		0x801116D0	0	44	3	44	be	struct	CarTuning			
@@ -13789,6 +13783,7 @@ member	arr_8011157C_sD_t	unk_0_vj_unk_0	0x0	0	1	1	1	be	s8				1
 member	arr_8011157C_sD_t	unk_D_vj_unk_D	0xD	1	1	1	1	be	u8				2
 member	car_part8_t	current	0x0	0	1	1	1	be	s8			N3.tsv	3
 member	car_part9_t	default_	0x0	0	1	1	1	be	s8			N3.tsv	4
+member	car_part9_t	current	0xD	1	1	1	1	be	s8			N3.tsv	2
 member	car_model_type_t	type	0x0	0	1	1	1	be	s8			N1.tsv	4
 member	tune_table_t	mass_factor	0x0	0	4	1	4	be	f32			N1.tsv	1
 member	circuit_mode_t	track_count	0x0	0	4	1	4	be	s32			N3b.tsv	3
@@ -21818,20 +21813,12 @@ member	unk_8011119D_t	unk_0	0x0	0	1	12	1	be	s8			access trace	1132
 member	unk_8011119D_t	unk_D	0xD	12	1	25	1	be	s8			access trace	1081
 member	unk_80111231_t	unk_0	0x0	0	1	12	1	be	s8			access trace	1132
 member	unk_80111231_t	unk_D	0xD	12	1	25	1	be	s8			access trace	1249
-member	unk_8011158A_t	unk_0	0x0	0	1	1	1	be	u8			access trace	12
-member	unk_8011158A_t	unk_1	0x1	1	1	1	1	be	s8		unk_1_u8:u8	access trace	1101
-member	unk_8011158A_t	unk_2	0x2	2	1	12	1	be	u8			access trace	126
-member	unk_8011158A_t	unk_E	0xE	14	1	1	1	be	s8		unk_E_u8:u8	access trace	210
-member	unk_8011158A_t	unk_F	0xF	15	1	10	1	be	u8			access trace	20
-member	unk_8011158A_t	unk_37	0x37	25	1	12	1	be	s8			access trace	1068
-member	unk_80111612_t	unk_0	0x0	0	1	12	1	be	u8			access trace	10810
-member	unk_80111612_t	unk_D	0xD	12	1	12	1	be	u8			access trace	24
-member	unk_80111612_t	unk_44	0x44	24	1	12	1	be	u8			access trace	10810
-member	unk_80111612_t	unk_51	0x51	36	1	12	1	be	u8			access trace	24
-member	unk_80111612_t	unk_88	0x88	48	1	12	1	be	s8			access trace	10810
-member	unk_80111612_t	unk_95	0x95	60	1	12	1	be	u8			access trace	24
-member	unk_80111612_t	unk_BE	0xBE	72	4	1	4	be	f32			access trace	301630
-member	unk_80111612_t	unk_E2	0xE2	76	4	1	4	be	f32			access trace	55321
+member	unk_80111656_t	unk_0	0x0	0	1	12	1	be	u8			access trace	10810
+member	unk_80111656_t	unk_D	0xD	12	1	12	1	be	u8			access trace	24
+member	unk_80111656_t	unk_44	0x44	24	1	12	1	be	s8			access trace	10810
+member	unk_80111656_t	unk_51	0x51	36	1	12	1	be	u8			access trace	24
+member	unk_80111656_t	unk_7A	0x7A	48	4	1	4	be	f32			access trace	301630
+member	unk_80111656_t	unk_9E	0x9E	52	4	1	4	be	f32			access trace	55321
 member	unk_801117C8_t	unk_0	0x0	0	4	11	4	be	s32			access trace	44
 member	unk_801117C8_t	unk_30	0x30	44	4	11	4	be	s32			access trace	44
 member	unk_801117C8_t	unk_60	0x60	88	4	11	4	be	s32			access trace	44

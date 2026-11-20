@@ -279,13 +279,15 @@ def s3d_emitters_start(D):
     EM = 0x80300000
     cnt = [0]
 
-    def seed(groups):
+    def seed(groups, count=None):
         """groups: list of dict(active=[dists] or None, queue=[dict(dist, p, flags, counter, sound, handle_answer)])"""
         w = {}
         kids = []
         n_nodes = 0
         n_small = 0
+        live = len(groups) if count is None else count
         for g, G in enumerate(groups):
+            kids_g = kids if g < live else []
             w[group(g)] = 100 + g
             act = G['active']
             if act:
@@ -323,13 +325,13 @@ def s3d_emitters_start(D):
                     else:
                         counter = 0
                 h = e['answer']
-                kids.append(kf(SFXSTART, [('i', e['sound']), ('i', 127), ('i', 64)], h))
+                kids_g.append(kf(SFXSTART, [('i', e['sound']), ('i', 127), ('i', 64)], h))
                 if h != M32:
-                    kids.append(kf(FXPARAMS, [('i', ea), ('f', e['dist'])] + [('f', p) for p in e['p']], 0))
+                    kids_g.append(kf(FXPARAMS, [('i', ea), ('f', e['dist'])] + [('f', p) for p in e['p']], 0))
                     if active_i is not None:
                         active_i = active_i + 1 if active_i + 1 < len(act) else None
             n_nodes += len(q)
-        counts(w, groups=len(groups), queue=n_nodes, running=n_small)
+        counts(w, groups=live, queue=n_nodes, running=n_small)
         w[0x8002D904] = 0x3E19999A      # the two thresholds: rodata the unconverted port reads (compiled into the native code)
         w[0x8002D908] = 0x3DA3D70A
         return {'args': [], 'words': w, 'kids': kids}
@@ -360,6 +362,13 @@ def s3d_emitters_start(D):
     out.append(seed([dict(active=[1.0], queue=[E(1.0 + 0.125 * j, counter=j * 7) for j in range(6)])]))
     for flg in (0, 2, 0xFFFFFFFF, 0x20002, 0x100000):
         out.append(seed([dict(active=None, queue=[E(1.0, flags=flg, answer=M32)])]))
+    # the margin exactly at each threshold (the active distance 0.0 keeps the subtraction exact), with the counter on both sides of 20
+    for margin in (LOWER, UPPER):
+        for counter in (0, 18, 19, 20):
+            out.append(seed([dict(active=[0.0], queue=[E(margin, counter=counter)])]))
+    # a group record beyond the group count is not walked
+    out.append(seed([dict(active=None, queue=[E(1.0)]), dict(active=None, queue=[E(2.0)])], count=1))
+    out.append(seed([dict(active=None, queue=[]), dict(active=[0.5], queue=[E(3.0)])], count=1))
     return out
 
 
@@ -1036,6 +1045,244 @@ def s3dHandle(D):
     return out
 
 
+# ---- the car sound units and the sound command units (snd_play, snd_start_cmd, car_sounds_start, car_sound_update, profile_track_option_set)
+LOCK, CMDQ = 0x80142728, 0x801427A8
+RECV, SEND = 0x80007270, 0x800075E0
+CMD_ALLOC, LAYER_INIT = 0x80091B00, 0x800D54BC
+SND_PLAY, SND_FREE, VOICE3D, IMPACT_RESET = 0x80092360, 0x80091C04, 0x800AED64, 0x800D5BB0
+ENGINE_UPD, VOLUME_SET, HIER_UPD, SURFACE, IMPACT_FB = 0x800E0050, 0x80091E5C, 0x80091F34, 0x800DFBA0, 0x800DEF68
+CARS_BASE = 0x8014A250
+REF141 = 0x801141B0
+FREE_L, WAIT_L, WAIT_HEAD = 0x80143FF8, 0x80144C50, 0x80144C58
+SHIFT, MASK, SERIAL, CODES = 0x801460F8, 0x80146104, 0x80110254, 0x8011F5CC
+NODES = 0x80310000
+CMD0 = 0x80142DD8
+
+
+def put16(words, addr, val):
+    w = addr & ~3
+    sh = 16 - 8 * (addr & 2)
+    words[w] = (words.get(w, 0) & ~(0xFFFF << sh)) | ((val & 0xFFFF) << sh)
+
+
+def node_at(k):
+    return NODES + 68 * k
+
+
+def snd_lists(w, nfree, wait, serial, shift=4, mask=0xF, index=0):
+    w[FREE_L] = 0x00010000
+    w[FREE_L + 4] = nfree + 3
+    w[FREE_L + 8] = node_at(0)
+    w[FREE_L + 12] = node_at(nfree - 1)
+    for k in range(nfree):
+        w[node_at(k)] = node_at(k + 1) if k + 1 < nfree else 0
+        w[node_at(k) + 4] = node_at(k - 1) if k else 0
+        w[node_at(k) + 12] = 0x00000A00 + k
+    w[WAIT_L] = 0x00010000
+    w[WAIT_L + 4] = wait
+    w[WAIT_HEAD] = node_at(10) if wait else 0
+    w[WAIT_L + 12] = node_at(10 + wait - 1) if wait else 0
+    for k in range(wait):
+        w[node_at(10 + k)] = node_at(10 + k + 1) if k + 1 < wait else 0
+        w[node_at(10 + k) + 4] = node_at(10 + k - 1) if k else 0
+    w[SHIFT], w[MASK], w[SERIAL] = shift, mask, serial
+    w[CODES + (index & ~3)] = 0x01020304
+
+
+def snd_kids(cmd):
+    return [kf(RECV, [('i', LOCK), ('i', 0), ('i', 1)], 0), kf(CMD_ALLOC, [], cmd, [(cmd, 0xFFFF0001)]),
+            kf(SEND, [('i', LOCK), ('i', 0), ('i', 0)], 0), kf(SEND, [('i', CMDQ), ('i', cmd), ('i', 0)], 0)]
+
+
+def snd_play(D):
+    out = []
+    for nfree in (1, 2):
+        for wait in (0, 1, 2):
+            for serial, shift, mask in ((3, 4, 0xF), (15, 4, 0xF), (0x7FFFFFF, 4, 0xF), (1, 28, 0xFFFFFFF)):
+                for index in (0, 5, 40, 276):
+                    for value, mode in ((0, 0), (1, 3), (2, 255)):
+                        w = {}
+                        snd_lists(w, nfree, wait, serial, shift, mask, index)
+                        out.append({'args': [index, 77, value, mode], 'words': w, 'kids': snd_kids(CMD0 + 24 * 3)})
+    return out
+
+
+def snd_start_cmd(D):
+    out = []
+    vals = (-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0)
+    for x in vals:
+        for y in vals:
+            for z in (-1.0, 0.0, 1.0, 1.5):
+                w = {}
+                snd_lists(w, 2, 1, 3, 4, 0xF, 5)
+                out.append({'args': [5, 77, 1, 3, ('f', fb(x)), ('f', fb(y)), ('f', fb(z))], 'words': w, 'kids': snd_kids(CMD0 + 24 * 3)})
+    for nfree, wait, serial, shift, mask, index in ((1, 0, 15, 4, 0xF, 0), (2, 2, 0x7FFFFFF, 4, 0xF, 40), (1, 1, 1, 28, 0xFFFFFFF, 276)):
+        w = {}
+        snd_lists(w, nfree, wait, serial, shift, mask, index)
+        out.append({'args': [index, 9, 2, 255, ('f', fb(0.25)), ('f', fb(-0.25)), ('f', fb(0.75))], 'words': w, 'kids': snd_kids(CMD0)})
+    return out
+
+
+# ---- car_sounds_start(vehicle): the Car record at CARS_BASE + 2056 * slot
+def car_sounds_start(D):
+    out = []
+    DEFS = 0x8010FD80
+    for slot in (0, 1, 3, 4, 5):
+        for enable, disabled in ((1, 0), (0, 0), (1, 1)):
+            for category in (0, 5, 8):
+                for kind in (2, 0, 3):
+                    for objs in ((-1, -1), (7, -1), (-1, 9), (7, 9)):
+                        w = {0x8010FFC0: enable << 24}
+                        c = CARS_BASE + 2056 * slot
+                        put16(w, c + 1990, slot)
+                        put_bytes(w, c + 1600, [disabled])
+                        put_bytes(w, c + 12, [category])
+                        put_bytes(w, c + 1996, [kind])
+                        d = DEFS + 64 * category
+                        w[d] = objs[0] & M32
+                        w[d + 32] = objs[1] & M32
+                        kids = []
+                        if enable and not disabled:
+                            st = 0x80140420 + 84 * slot
+                            for i in range(2):
+                                kids.append(kf(LAYER_INIT, [('i', st + 4 + 20 * i)], 0))
+                                if objs[i] != -1:
+                                    if kind == 2:
+                                        kids.append(kf(0x800D5C90, [('i', objs[i] & M32), ('i', slot), ('i', 0), ('i', 0), ('f', 0.0), ('f', 0.0), ('f', 0.0)], 0x500 + i))
+                                    else:
+                                        kids.append(kf(VOICE3D, [('i', REF141), ('i', REF141), ('f', 400.0), ('f', 0.0), ('f', 1.0), ('f', 0.0), ('i', objs[i] & M32),
+                                                                 ('i', slot), ('i', 0), ('i', 128)], 0x600 + i))
+                            kids.append(kf(LAYER_INIT, [('i', st + 64)], 0))
+                            kids.append(kf(LAYER_INIT, [('i', 0x80140640 + 20 * slot)], 0))
+                            if slot < 4:
+                                for j in range(3):
+                                    kids.append(kf(LAYER_INIT, [('i', 0x801406C0 + 60 * slot + 20 * j)], 0))
+                                kids.append(kf(IMPACT_RESET, [('i', slot)], 0))
+                        out.append({'args': [c], 'words': w, 'kids': kids})
+    return out
+
+
+# ---- car_sound_update(vehicle)
+def car_sound_update(D):
+    out = []
+    TIMER = 0x8002EB90
+    WEIGHT = 0x8011F060
+    HIT = 0x801115CD
+    seen = set()
+
+    def seed(slot, enable=1, toggle=0, ready=1, kind=2, contacts=(1, 1, 1, 1), power=(0.0, 0.0, 0.0, 0.0), weights=(1.0, 1.0, 1.0, 1.0), handle=-1,
+             lvl=0.0, sty=0.0, timer=10.0, last=0.0, flags=0, edge=0, other=0, car_type=1, hit=3, bog=0, h407=-1, ret=0x321):
+        w = {0x8010FFC0: enable << 24}
+        c = CARS_BASE + 2056 * slot
+        put16(w, c + 1990, slot)
+        put_bytes(w, c + 1996, [kind])
+        put_bytes(w, 0x8010FFCC + slot, [toggle])
+        put_bytes(w, 0x8010FFC4 + slot, [ready])
+        for i in range(4):
+            put16(w, c + 1564 + 2 * i, contacts[i])
+            w[c + 2040 + 4 * i] = fb(power[i])
+            w[WEIGHT + 4 * i] = fb(weights[i])
+        e = 0x80140640 + 20 * slot
+        w[e], w[e + 4], w[e + 8] = handle & M32, fb(lvl), fb(sty)
+        w[TIMER] = fb(timer)
+        w[0x80110020 + 4 * slot] = fb(last)
+        w[c + 2004] = flags
+        w[0x8014A118 + 76 * slot + 4] = edge
+        w[0x8014A118 + 76 * slot + 56] = other
+        put_bytes(w, c + 8, [car_type])
+        put_bytes(w, HIT + slot * 13 + car_type, [hit])
+        put16(w, c + 1628, bog)
+        w[0x801407C0 + 4 * slot] = h407 & M32
+        kids = []
+        if enable and not toggle and ready:
+            kids.append(kf(ENGINE_UPD, [('i', c)], 0))
+            if kind == 2:
+                style, level = 0.5, 0.0
+                for i in range(4):
+                    if contacts[i] == 0:
+                        wt = f32(power[i] * weights[i])
+                        v = f32(f32(wt - f32(weights[i] / 2.0)) + 1.0)
+                        style = v if style < v else style
+                        v = f32(wt * f32(0.6))
+                        level = v if level < v else level
+                h = handle
+                if h == -1 and level > 0.0:
+                    h = ret
+                    kids.append(kf(SND_PLAY, [('i', 36), ('i', slot), ('i', 2), ('i', 2)], ret))
+                if h != -1:
+                    if level <= 0.0:
+                        kids.append(kf(SND_FREE, [('i', h & M32)], 0))
+                        kids.append(kf(LAYER_INIT, [('i', e)], 0))
+                    else:
+                        if level != f32(lvl):
+                            kids.append(kf(VOLUME_SET, [('i', h & M32), ('f', level)], 0))
+                        if style != f32(sty):
+                            kids.append(kf(HIER_UPD, [('i', h & M32), ('f', style)], 0))
+                kids.append(kf(SURFACE, [('i', c)], 0))
+                kids.append(kf(IMPACT_FB, [('i', c)], 0))
+                l = last if f32(timer) >= f32(last) else 0.0
+                if not (flags & 16) and (edge & other) and f32(timer - l) > f32(0.1):
+                    kids.append(kf(SND_PLAY, [('i', hit + 26), ('i', slot), ('i', 1), ('i', 4)], 0x777))
+                if bog == 1:
+                    kids.append(kf(SND_PLAY, [('i', 25), ('i', slot), ('i', 2), ('i', 1)], 0x888))
+                elif bog == 3:
+                    kids.append(kf(SND_FREE, [('i', h407 & M32)], 0))
+        key = (tuple(sorted(w.items())), str([(k['addr'], k['args'], k['ret']) for k in kids]))
+        if key in seen:
+            return
+        seen.add(key)
+        out.append({'args': [c], 'words': w, 'kids': kids})
+
+    seed(0, enable=0)
+    seed(0, toggle=1)
+    seed(1, ready=0)
+    seed(2, kind=0)
+    seed(2, kind=3)
+    for slot in (0, 1, 3):
+        for contacts in ((0, 1, 1, 1), (1, 0, 1, 1), (1, 1, 0, 1), (1, 1, 1, 0), (0, 0, 0, 0), (1, 1, 1, 1)):
+            for power in ((0.0,) * 4, (1.0, 2.0, 3.0, 4.0), (-1.0, -2.0, 0.5, 0.25), (0.25, 0.25, 0.25, 0.25), (4.0, 0.5, 0.0, 2.0)):
+                for handle, lvl, sty in ((-1, 0.0, 0.0), (5, 0.0, 0.0), (5, 1.5, 1.0), (5, 0.5, 0.5)):
+                    seed(slot, contacts=contacts, power=power, handle=handle, lvl=lvl, sty=sty)
+    for weights in ((1.0, 2.0, 0.5, 4.0), (0.0, 0.0, 0.0, 0.0), (2.0, 2.0, 2.0, 2.0)):
+        seed(1, contacts=(0, 0, 0, 0), power=(1.0, 2.0, 3.0, 4.0), weights=weights, handle=5, lvl=1.0, sty=1.0)
+    # the one-shot: the timer against the last time, the words against each other and the flag, the car type row
+    for timer, last in ((10.0, 0.0), (10.0, 9.9375), (10.0, 9.875), (1.0, 5.0), (10.0, 10.0), (10.0, 9.9)):
+        for flags in (0, 16, 0x1F):
+            for edge, other in ((0, 0), (1, 1), (6, 2), (4, 3)):
+                for car_type in (0, 1, 12):
+                    seed(2, timer=timer, last=last, flags=flags, edge=edge, other=other, car_type=car_type, hit=car_type % 5)
+    for bog in (0, 1, 2, 3, 4, -1):
+        for slot in (0, 3):
+            seed(slot, bog=bog, h407=7 if slot else -1)
+    return out
+
+
+# ---- profile_track_option_set(code, value, cell): the profile behind the cell
+def profile_track_option_set(D):
+    out = []
+    S, O, H, F, N = 0x80300000, 0x80300100, 0x80300200, 0x80300400, 0x80300500
+    for code in range(0x12, 0x23):
+        for stored, val in ((0, 5), (5, 5), (-3, 5), (7, -128), (-128, -128), (0, 127), (127, -1), (-1, 0xFF)):
+            w = {S: O, O + 0x2C: H, O + 8: N, H: F}
+            idx = code - 0x15
+            slot = None
+            if 0 <= idx < 11 and idx != 4:
+                slot = idx if idx < 4 else idx - 1
+                put_bytes(w, F + 0x50 + slot, [stored & 0xFF])
+            w[F + 0x48] = 0x11223344
+            w[F + 0x4C] = 0x01020304
+            w[F + 0x58] = 0x090A0B0C
+            kids = []
+            if slot is not None:
+                sv = s8(stored & 0xFF)
+                nv = s8(val & 0xFF)
+                if sv != nv:
+                    kids.append(kf(0x800B466C, [('i', F + 0x4C), ('i', 0x10), ('i', nv & M32), ('i', F)], 0x5A5A0001 + code))
+                    kids.append(kf(0x800A2504, [('i', N), ('i', F + 0x48), ('i', 0x14), ('i', F)], 0))
+            out.append({'args': [code, val & M32, S], 'words': w, 'kids': kids})
+    return out
+
+
 TABLE = {
     's3d_emitter_shutdown': (SHUTDOWN, 'v', s3d_emitter_shutdown),
     'sndRemoveEmitter': (REMOVE, 'i', sndRemoveEmitter),
@@ -1051,12 +1298,17 @@ TABLE = {
     's3d_fx_params_set': (FXPARAMS, 'v', s3d_fx_params_set),
     's3d_running_emitter_add': (RUNADD, 'v', s3d_running_emitter_add),
     's3d_starting_emitter_add': (STARTADD, 'i', s3d_starting_emitter_add),
+    'snd_play': (0x80092360, 'i', snd_play),
+    'snd_start_cmd': (0x800D5C90, 'i', snd_start_cmd),
+    'car_sounds_start': (0x800D5E64, 'v', car_sounds_start),
+    'car_sound_update': (0x800E05F0, 'v', car_sound_update),
+    'profile_track_option_set': (0x800B4738, 'ov', profile_track_option_set),
 }
 
 
 def run(cases, ref_tree, fn, dc_tree=None):
     addr, ret, seeds = TABLE[fn]
-    tpl = {'addr': addr, 'sym': fn.encode(), 'retk': S.RETK[ret], 'sp': SP}
+    tpl = {'addr': addr, 'sym': fn.encode(), 'retk': 0x6F76 if ret == 'ov' else S.RETK[ret], 'sp': SP}
     sd = seeds(D)
     tmp = tempfile.mkdtemp(prefix='seedcases')
     try:

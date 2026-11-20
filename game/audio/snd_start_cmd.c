@@ -16,6 +16,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_bits.h"
 #include "native/nat_sndnode.h"
 #include "rom_calls.h"
 
@@ -40,9 +41,9 @@ u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32
     node->unk_18_u8 = 0;
     node->msg_count = 1;
     node->looped = (s8)NAT_AT(arr_8011F5CC, index);
-    object->f8 = x < 0.0f ? 0.0f : (1.0f < x ? 1.0f : x);
-    object->f12 = y < -1.0f ? -1.0f : (1.0f < y ? 1.0f : y);
-    object->f16 = z < -1.0f ? -1.0f : (1.0f < z ? 1.0f : z);
+    object->f8 = nat_clampf(x, 0.0f, 1.0f);
+    object->f12 = nat_clampf(y, -1.0f, 1.0f);
+    object->f16 = nat_clampf(z, -1.0f, 1.0f);
     result = node->tag;
     rom_osSendMesg(0x80142728u, 0, 0);
     rom_osSendMesg(0x801427A8u, nat_map_n64(object), 0);
