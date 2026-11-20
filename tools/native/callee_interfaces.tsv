@@ -1,6 +1,6 @@
 callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
-0x80007270	rom	osRecvMesg	27	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
-0x800075E0	rom	osSendMesg	26	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
+0x80007270	rom	osRecvMesg	26	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
+0x800075E0	rom	osSendMesg	25	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
 pp_copy	host	pp_copy	4	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
 0x80004990	rom	sprintf	3	native	nat_sprintf(char *dst, const char *fmt, ...)	libc vsnprintf; the ROM sprintf is a host shim (game/native/nat_host.c)	game/native/nat_host.h:nat_sprintf
 0x80006A00	rom	osCreateMesgQueue	2	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateMesgQueue

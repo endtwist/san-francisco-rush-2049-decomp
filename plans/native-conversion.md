@@ -1807,7 +1807,7 @@ registry entry for a port of a built-in table.
   never reaches the colour test: equivalent); `video_options_names_layout` `<` to `<=` in the name-width test (equal width: the second measurement returns the same value); `battle_round_text_draw` the second state test (`st == 8`).
 - `pak_poll`: its four computed calls (`st_pak.error_callback`, word 0x80144008, always `pak_error_box` 0x800DE20C) have a static target set (`dispatch_targets.tsv`, `dispatch_units.txt`, rows appended to
   `dispatch_sites.tsv` by hand: `dispatch_sites.py` stops on this tree at `audio/audio_thread_main.c:54`, a line the round 3 edit moved from 53; the integrator regenerates). `schedule.py`: `pak_poll` is convertible.
-- Schedule (`unblock.sh` on this branch): 86 units to convert (94 at the start of the round), `converted.tsv` has 11 rows of lane `r4-U1`. `callee_interfaces.tsv`: the rows at `convert` for the callees of this
+- Schedule (`unblock.sh` on this branch): 85 units to convert (94 at the start of the round), 16 convertible, 69 blocked, `converted.tsv` has 11 rows of lane `r4-U1`. `callee_interfaces.tsv`: the rows at `convert` for the callees of this
   assignment are `trk_scenery_cull`, `pak_ghost_entry_add`, `pak_ghost_save` (the rest, `crash_effect_spawn`, `road`, `race_branch_remap`, `ai_drive`, `highscore_name_entry_draw`, the five battle overlay functions,
   belong to other tasks).
 

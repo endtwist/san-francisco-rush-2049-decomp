@@ -4,36 +4,35 @@ car_sounds_stop	audio/car_sounds_stop.c	0x800D5524	todo	0	S51	1	yes
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	0x80012D18	todo	0	S0	1	no	pointer: pointer variable k has no record type (unknown); opaque: non-linear address expression at audio/musyx/hw_voice_build_sfd.c:53:10; design: design: audit DMA_CACHE_SEG (cart-address): needs-type, native equivalent decided (u32 byte offsets + SampleSource, pieces resolved by t
 anim_object_start	camera/anim_object_start.c	0x800C1604	todo	0	S35	1	no	pointer: pointer variable node has no record type (ghost+*)
 camera_scene_dir_get	camera/camera_scene_dir_get.c	0x800C1A00	todo	0	S36	1	no	pointer: pointer variable out has no record type (unknown)
-camera_scene_trigger_update	camera/camera_scene_trigger_update.c	0x8010C2E4	todo	0	S84	1	no	pointer: pointer variable cam has no record type (unknown)
+camera_scene_trigger_update	camera/camera_scene_trigger_update.c	0x8010C2E4	todo	0	S83	1	no	pointer: pointer variable cam has no record type (unknown)
 tex_anim_init	camera/tex_anim_init.c	0x800BDAA8	todo	0	S33	1	no	opaque: non-linear address expression at camera/tex_anim_init.c:40:56
 trk_surface_probe	camera/trk_surface_probe.c	0x800C4200	todo	0	S37	1	no	escape: address 0 passed to trk_road_tube, which is not convertible
 voices_update	camera/voices_update.c	0x80097CA0	todo	0	S5	1	no	opaque: non-linear address expression at camera/voices_update.c:120:37
 car_slots_shuffle_load	cars/car_slots_shuffle_load.c	0x800BB140	todo	0	S32	1	no	escape: address 0 passed to ROM-only function 0x8039156C (disposition convert)
 respawn_node_select	cars/respawn_node_select.c	0x800D348C	todo	0	S50	1	no	opaque: non-linear address expression at cars/respawn_node_select.c:154:39; escape: address 0 passed to ROM-only function 0x800D3430 (disposition convert)
 GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	todo	0	S65	1	no	opaque: non-linear address expression at frontend/GetHighScoreName.c:153:137
-attract_text_draw	frontend/attract_text_draw.c	0x8010A53C	todo	0	S81	1	no	pointer: pointer variable blt has no record type (unknown)
+attract_text_draw	frontend/attract_text_draw.c	0x8010A53C	todo	0	S80	1	no	pointer: pointer variable blt has no record type (unknown)
 audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	0	S72	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:51:23
 game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	0	S73	1	no	opaque: non-linear address expression at frontend/game_results_exit.c:79:17; escape: address 0 passed to text_draw_wrapped, which is not convertible
 ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	todo	0	S43	1	no	escape: address 0 passed to ghost_slot_bind, which is not convertible
-pause_menu_draw	frontend/pause_menu_draw.c	0x8010B7FC	todo	0	S82	1	no	opaque: non-linear address expression at frontend/pause_menu_draw.c:55:35
+pause_menu_draw	frontend/pause_menu_draw.c	0x8010B7FC	todo	0	S81	1	no	opaque: non-linear address expression at frontend/pause_menu_draw.c:55:35
 pause_panel_setup	frontend/pause_panel_setup.c	0x800B4FB0	todo	0	S26	1	no	opaque: non-linear address expression at frontend/pause_panel_setup.c:60:30
-postrace_screen_draw	frontend/postrace_screen_draw.c	0x80105480	todo	0	S77	1	no	escape: address 0 passed to ROM-only function 0x80104704 (disposition convert)
+postrace_screen_draw	frontend/postrace_screen_draw.c	0x80105480	todo	0	S76	1	no	escape: address 0 passed to ROM-only function 0x80104704 (disposition convert)
 profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	0	S45	1	no	opaque: non-linear address expression at frontend/profile_slots_init.c:50:17
 prompt_box_text_draw	frontend/prompt_box_text_draw.c	0x800DD0C0	todo	0	S54	1	no	opaque: non-linear address expression at frontend/prompt_box_text_draw.c:37:5
 prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	0x800DCDF4	todo	0	S53	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
 results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S74	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
 results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	0	S63	1	no	pointer: pointer variable slot has no record type (unknown)
-results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	0x80101D84	todo	0	S76	1	yes	
 text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	todo	0	S28	1	no	opaque: non-linear address expression at frontend/text_glyphs_emit.c:59:24
-AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S80	1	yes	
-AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	todo	0	S79	1	no	opaque: non-linear address expression at hud/AnimateTrackMap.c:83:25
+AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S79	1	yes	
+AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	todo	0	S78	1	no	opaque: non-linear address expression at hud/AnimateTrackMap.c:83:25
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S30	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47
 deflate_mem	inflate/deflate_mem.c	0x800AAE68	todo	0	S12	1	yes	
 circuit_session_rebuild	modes/circuit_session_rebuild.c	0x800F34D8	todo	0	S66	1	no	opaque: non-linear address expression at modes/circuit_session_rebuild.c:170:173; access: literal address 0x80111794 (state macro) has no member
 car_exhaust_flames_update	objects/car_exhaust_flames_update.c	0x800930A4	todo	0	S4	1	no	pointer: pointer variable src has no record type (hud_options+*)
 car_explosion_spawn	objects/car_explosion_spawn.c	0x80090308	todo	0	S2	1	no	pointer: pointer variable node has no record type (ghost+*); escape: address 0 passed to ROM-only function 0x8008EA10 (disposition convert)
-debris_object_update	objects/debris_object_update.c	0x8010E4E4	todo	0	S85	1	no	pointer: pointer variable k has no record type (unknown)
-object_box_car_collide	objects/object_box_car_collide.c	0x8010C02C	todo	0	S83	1	yes	
+debris_object_update	objects/debris_object_update.c	0x8010E4E4	todo	0	S84	1	no	pointer: pointer variable k has no record type (unknown)
+object_box_car_collide	objects/object_box_car_collide.c	0x8010C02C	todo	0	S82	1	yes	
 car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	0x8008E408	todo	0	S1	1	no	pointer: pointer variable o has no record type (track+*)
 gate_path_lengths_compute	physics/gate_path_lengths_compute.c	0x800B93A8	todo	0	S31	1	yes	
 race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	0	S61	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41
@@ -81,7 +80,7 @@ model_node_tree_create	physics/model_node_tree_create.c	0x800AC3D8	todo	2	S15	1	
 RaceStateMachine_Update	race/RaceStateMachine_Update.c	0x800DB81C	todo	2	S52	1	no	pointer: pointer variable v has no record type (unknown); escape: address 0 passed to pause_panel_setup, which is not convertible
 scene_walk	render/scene_walk.c	0x8009DD88	todo	2	S8	1	no	escape: address 0 passed to scene_node_model_draw, which is not convertible
 title_text_draw	frontend/title_text_draw.c	0x80100B8C	todo	3	S75	1	no	escape: address 0x8012029C passed to text_draw_wrapped, which is not convertible
-hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	todo	3	S78	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
+hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	todo	3	S77	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
 race_prepare_step	render/race_prepare_step.c	0x800FB2C8	todo	3	S69	1	no	opaque: non-linear address expression at render/race_prepare_step.c:47:5; escape: address 0 passed to ROM-only function 0x8038CA24 (disposition convert)
 render_view	render/render_view.c	0x8009F058	todo	3	S9	1	no	pointer: pointer variable vp has no record type (unknown); escape: address 0 passed to ROM-only function 0x8009EBC0 (disposition convert)
 ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	todo	4	S10	1	no	escape: address 0 passed to render_view, which is not convertible
@@ -620,6 +619,7 @@ results_menu_row_enabled	frontend/results_menu_row_enabled.c	0x800F84B0	native		
 results_order_build	frontend/results_order_build.c	0x80105B74	native				done	
 results_screen_step	frontend/results_screen_step.c	0x800F64D4	native				done	
 results_sort	frontend/results_sort.c	0x800F7F3C	native				done	
+results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	0x80101D84	native				done	
 results_standings_text	frontend/results_standings_text.c	0x800F0914	native				done	
 screen_point_lists_scroll	frontend/screen_point_lists_scroll.c	0x800FC9F8	native				done	
 set_text_rgba	frontend/set_text_rgba.c	0x800B7360	native				done	
