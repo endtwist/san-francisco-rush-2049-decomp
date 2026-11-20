@@ -3,7 +3,7 @@
 - global blocks (roots): 13210  (11142 scalars or arrays of scalars, 2068 structs or arrays of structs) and 0 untyped byte runs
 - struct types: 3067  (47 of them heap record types), members: 197821
 - pointer members: 238, with a typed target: 144
-- union alternatives: 18482, views kept out of the structs: 2590, bytes members covering view-only bytes: 482
+- union alternatives: 18482, views kept out of the structs: 2595, bytes members covering view-only bytes: 482
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)
 - bytes touched in the sessions: 3229474; in a scalar or pointer member (or a u8 array of view-only bytes): 3229474; in a `bytes` member: 0; with no native member: 0
@@ -12,8 +12,8 @@
 - state-map leaves (static access analysis) whose bytes no root kept and no session touched: 253, given placeholder members
 - literal addresses of the static scan (every ld/st at a constant address in the production sources) whose bytes nothing else covered: 5, given placeholder members
 - arrays that grew to the highest element a session touched: 2764 (rdram_base 1->4, tasktemp 7->8, pifram 1->2, unk_80058DE0 54->57, unk_80058F7C 55->58, unk_8005911C 52->53 ...)
-- typed bytes in blocks that have a named member: 394863; in blocks whose every member is an unk_ name from the access trace: 3068785 (members and plain blocks with a real name: 3225 of 206331)
-- overlap resolution (one home per byte): plain root elements cut 9563, plain roots wholly owned elsewhere 11647, plain roots with overlapping elements: u8 array 11, struct elements cut 7971, struct members dropped 2080, struct members past the element end 337, struct roots wholly owned elsewhere 940
+- typed bytes in blocks that have a named member: 394983; in blocks whose every member is an unk_ name from the access trace: 3068665 (members and plain blocks with a real name: 3230 of 206331)
+- overlap resolution (one home per byte): plain root elements cut 9563, plain roots wholly owned elsewhere 11647, plain roots with overlapping elements: u8 array 11, struct elements cut 7971, struct members dropped 2085, struct members past the element end 337, struct roots wholly owned elsewhere 940
 
 ## Left out of the model
 - address passed (no size): 617 rows
@@ -217,7 +217,7 @@
 - `unlock_engines_t`: u8 item8@0x8, u8 item7@0x7, u8 item6@0x6, u8 item5@0x5, u8 item4@0x4, u8 item3@0x3, u8 item2@0x2, u8 item1@0x1, u8 item0_0_@0x0
 - `unlock_tires_t`: u8 item4@0x4, u8 item3@0x3, u8 item2@0x2, u8 item1@0x1, u8 item0_0_@0x0
 - `unlock_frames_t`: u8 item5@0x5, u8 item4@0x4, u8 item3@0x3, u8 item2@0x2, u8 item1@0x1, u8 item0_0_@0x0
-- `arr_80150F88_t`: u32 unk_58@0x58, u16 unk_54@0x54, u16 unk_4E@0x4E, u16 unk_46@0x46, u16 unk_44@0x44, f32 unk_40@0x40, f32 unk_8_vj_unk_8@0x8, f32 unk_4_vj_unk_4_4@0x4, f32 unk_0_vj_unk_0@0x0
+- `arr_80150F88_t`: u32 unk_58@0x58, u16 unk_54@0x54, u16 unk_52@0x52, u16 unk_50@0x50, u16 unk_4E@0x4E, u16 unk_4C@0x4C, u16 unk_4A@0x4A, u16 unk_48@0x48, u16 unk_46@0x46, u16 unk_44@0x44, f32 unk_40@0x40, f32 unk_8_vj_unk_8@0x8 ...
 - `arr_80151410_t`: u32 unk_14_vj_unk_14@0x14, u16 unk_12@0x12, u16 unk_10@0x10, u32 unk_C@0xC, u32 max1@0x8, u32 max0@0x4
 - `arr_80151528_t`: u32 w_0_@0x0x5, s32 w_0__@0x0, u32 unk_0_vj_unk_0@0x0
 - `arr_80151578_t`: u16 unk_A@0xA, u16 unk_8@0x8, u16 unk_6@0x6, u16 unk_4@0x4

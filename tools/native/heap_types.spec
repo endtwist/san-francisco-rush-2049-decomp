@@ -589,14 +589,20 @@ root rank_ids 0x80151690 RankIds 12
 #   (round 3, U4: the race statistics of a track, race_stats_commit_mode2 / race_distance_stats_commit: the group is the track's 96-byte statistics
 #   record, in the session from 0x80150F88 and with the same layout in the profile (ProfileBlock.prog_a): checksum word, the three lists of five times
 #   (weight[10 .. 14], +44 .. +63, are the five best times of the track), the lap-time sum +64, the counters flagged +68, count +70, samples +78,
-#   updates +84 and the distance word +88)
+#   updates +84 and the distance word +88; round 4, B7, race_stats_commit: the first, second and third place counts +72 / +74 / +76, the flag count +80
+#   and the all-laps flag count +82 as well)
 struct RankWeights 96
   checksum 0  u32
   weight 4 f32[15]
   sum      64 f32
   flagged  68 u16
   count    70 u16
+  first_count  72 u16
+  second_count 74 u16
+  third_count  76 u16
   samples  78 u16
+  flag_count 80 u16
+  flag_all_samples_count 82 u16
   updates  84 u16
   distance 88 u32
 root rank_weights 0x80150F88 RankWeights 12

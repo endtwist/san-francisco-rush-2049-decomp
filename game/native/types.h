@@ -9705,13 +9705,8 @@ struct unlock_frames_t {
     u8 item5;  /* N64 +0x5 */
 };
 
-/* arr_80150F88_t: 12 bytes native, 96 bytes N64 */
+/* arr_80150F88_t: 2 bytes native, 96 bytes N64 */
 struct arr_80150F88_t {
-    u16 unk_48;  /* N64 +0x48 */
-    u16 unk_4A;  /* N64 +0x4A */
-    u16 unk_4C;  /* N64 +0x4C */
-    u16 unk_50;  /* N64 +0x50 */
-    u16 unk_52;  /* N64 +0x52 */
     u16 unk_5C;  /* N64 +0x5C */
 };
 
@@ -22674,14 +22669,19 @@ struct RankIds {
     s32 id[15];  /* N64 +0x0 */
 };
 
-/* RankWeights: 80 bytes native, 96 bytes N64 */
+/* RankWeights: 92 bytes native, 96 bytes N64 */
 struct RankWeights {
     u32 checksum;  /* N64 +0x0 */
     f32 weight[15];  /* N64 +0x4 */
     f32 sum;  /* N64 +0x40 */
     u16 flagged;  /* N64 +0x44 */
     u16 count;  /* N64 +0x46 */
+    u16 first_count;  /* N64 +0x48 */
+    u16 second_count;  /* N64 +0x4A */
+    u16 third_count;  /* N64 +0x4C */
     u16 samples;  /* N64 +0x4E */
+    u16 flag_count;  /* N64 +0x50 */
+    u16 flag_all_samples_count;  /* N64 +0x52 */
     u16 updates;  /* N64 +0x54 */
     u32 distance;  /* N64 +0x58 */
 };

@@ -1759,3 +1759,18 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+## Round 4, batch B7 (branch `native/r4-B7`)
+
+`race_stats_commit` (race/race_stats_commit.c, ROM 0x800F56E0) is native (includes `native/types.h`). The profile's track record is the 96 big-endian bytes of the note image
+(`pb_at`), read into a `RankWeights`, updated and written back; the session table is `rank_weights[]`; one routine serves both sets (as in `race_stats_commit_mode2`), the second also
+shifts the rank-holder bytes (`places[k / 5].slot[k % 5]`) and the handle words (`rank_ids[table].id[k]`). Every array index is bound-checked (`NAT_AT`).
+
+**Measured.** Recorded calls: 3 (2 of 22 sessions: `pt_race_end`, `pt_circuit`); targeted seeds `tools/native/targeted/r4_b7_race_stats_commit.py`: 324 (1, 2, 4 players, tracks 0 / 2 / 5 with the high byte
+clear and set, insertion at every position of both five-entry lists, empty and filled lists, places 1 to 3 with the car count 1 to 4, elimination rule, note present or not,
+early return, unset handle); `--perturb 24`: 6,860 valid variants of 7,848. `diffcheck` PASS on 7,041 cases. Left out (`tools/native/evidence/r4-B7-skips.tsv`): 123 perturbed variants whose car index byte
+is outside 0..5 (the original reads the car record of a car the table does not have; the native table traps). Mutation `--per 24` with perturbation: 7 of 7 killed (V3 kept; archived in
+`tools/port/data/mutation/wave1.json`).
+
+Shared files touched (additive): `tools/native/heap_types.spec` and the regenerated `game/native/types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md` (`RankWeights`: `first_count`
++72, `second_count` +74, `third_count` +76, `flag_count` +80, `flag_all_samples_count` +82); `tools/native/converted.tsv` row. `core_tests.sh` passes.
