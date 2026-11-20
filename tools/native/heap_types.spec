@@ -2140,11 +2140,19 @@ global snd_voices_total 0x80144DB8 s32
 # (0x80140420 + slot * 84) holds the definition pointer (a CarSndDef: the sound object of each of its two engine layers, 32 bytes apart), the two
 # engine layer states at +4 / +24 and the extra layer state at +64; the wheel layers are 20 bytes at 0x80140640 + slot * 20 and the three impact
 # layers of a player are the 60 bytes at 0x801406C0 + slot * 60. The ready bytes (one per slot, set by car_sounds_start) follow the sound flag.
+# round 4, B1 (car_engine_sound_update): each engine layer record (32 bytes, two per definition) also holds the tuning that the engine sound reads:
+# two reference rpm values (the volume is their ratio scaled), three rpm breakpoints and the pitch at each (proposed names; they replace the
+# layer-0-only members scale / words / vector, which no converted file used and which covered the same bytes as these)
 struct CarSndDef 64
   object  0 s32[2:32]
-  scale   4 f32
-  words   8 u16[3]
-  vector 16 f32[3]
+  rpm_ref0 4 u16[2:32]
+  rpm_ref1 6 u16[2:32]
+  bp0     8 u16[2:32]
+  bp1    10 u16[2:32]
+  bp2    12 u16[2:32]
+  pitch0 16 f32[2:32]
+  pitch1 20 f32[2:32]
+  pitch2 24 f32[2:32]
 root car_snd_defs 0x8010FD80 CarSndDef 13
 extend arr_80140420
   definition 0 ptr CarSndDef

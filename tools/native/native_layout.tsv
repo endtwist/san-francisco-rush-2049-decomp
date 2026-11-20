@@ -1504,8 +1504,6 @@ root	unk_80075E68		0x80075E68	0	44	1	44	be	struct	unk_80075E68_t
 root	unk_80075E8C		0x80075E8C	0	4	1	4	be	u32				4
 root	unk_80075E94		0x80075E94	0	4	1405	4	be	u32				4364
 root	car_snd_defs		0x8010FD80	0	64	9	64	be	struct	CarSndDef			
-root	unk_8010FDA0		0x8010FDA0	0	32	1	32	be	struct	unk_8010FDA0_t			
-root	unk_8010FDE4		0x8010FDE4	0	152	1	152	be	struct	unk_8010FDE4_t			
 root	sfx_enable		0x8010FFC0	0	5	1	5	be	struct	sfx_enable_t			
 root	sfx_ready		0x8010FFC4	0	1	8	1	be	s8				1000000
 root	arr_8010FFCC		0x8010FFCC	0	1	8	1	be	s8				4
@@ -15943,14 +15941,15 @@ member	rec2_t	vibrato_cent_range	0x195	137	1	1	1	be	u8			rec H2+review-ok	13
 member	unk_8006A090_t	unk_8006A090_0__	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,unk_8006A090_0:u8@3,unk_8006A090_0_:s16@2	trace	122
 member	unk_80073D50_t	unk_80073D50	0x0	0	4	1	4	be	u32			trace	8761
 member	unk_8010FD84_t	unk_8010FD84_0_	0x0	0	4	1	4	be	f32		raw_3:u8@0,raw_2:u8@1,unk_8010FD84_0:u16@2	trace	21
-member	unk_8010FDA0_t	r0	0x4	0	2	1	2	be	u16			rec H4	13
-member	unk_8010FDA0_t	r1	0x6	2	2	1	2	be	u16			rec H4	13
-member	unk_8010FDA0_t	b0	0x8	4	2	1	2	be	u16			rec H4	13
-member	unk_8010FDA0_t	b1	0xA	6	2	1	2	be	u16			rec H4	13
-member	unk_8010FDA0_t	b2	0xC	8	2	1	2	be	u16			rec H4	13
-member	unk_8010FDA0_t	p0	0x10	12	4	1	4	be	f32			rec H4	13
-member	unk_8010FDA0_t	p1	0x14	16	4	1	4	be	f32			rec H4	13
-member	unk_8010FDA0_t	p2	0x18	20	4	1	4	be	f32			rec H4	13
+member	unk_8010FDA0_t	unk_8010FDA0	0x0	0	4	1	4	be	s32			trace	7
+member	unk_8010FDA0_t	r0	0x4	4	2	1	2	be	u16			rec H4	13
+member	unk_8010FDA0_t	r1	0x6	6	2	1	2	be	u16			rec H4	13
+member	unk_8010FDA0_t	b0	0x8	8	2	1	2	be	u16			rec H4	13
+member	unk_8010FDA0_t	b1	0xA	10	2	1	2	be	u16			rec H4	13
+member	unk_8010FDA0_t	b2	0xC	12	2	1	2	be	u16			rec H4	13
+member	unk_8010FDA0_t	p0	0x10	16	4	1	4	be	f32			rec H4	13
+member	unk_8010FDA0_t	p1	0x14	20	4	1	4	be	f32			rec H4	13
+member	unk_8010FDA0_t	p2	0x18	24	4	1	4	be	f32			rec H4	13
 member	unk_801150A8_t	unk_801150A8_0_	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,unk_801150A8_0:s16@2	trace	3
 member	unk_8011528C_t	unk_8011528C_0_	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,unk_8011528C_0:s16@2	trace	3
 member	unk_80115348_t	unk_80115348_0_	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,unk_80115348_0:s16@2	trace	3
@@ -21960,9 +21959,14 @@ member	AudioBlock	cmd_output	0x54	2200	4	32	80	be	u32			heap_types.spec	20
 member	AudioBlock	cmd_w18	0x58	2328	4	32	80	be	u32			heap_types.spec	20
 member	AudioBlock	cmd_w19	0x5C	2456	4	32	80	be	u32			heap_types.spec	20
 member	CarSndDef	object	0x0	0	4	2	32	be	s32			heap_types.spec	20
-member	CarSndDef	scale	0x4	8	4	1	4	be	f32			heap_types.spec	20
-member	CarSndDef	words	0x8	12	2	3	2	be	u16			heap_types.spec	20
-member	CarSndDef	vector	0x10	20	4	3	4	be	f32			heap_types.spec	20
+member	CarSndDef	rpm_ref0	0x4	8	2	2	32	be	u16			heap_types.spec	20
+member	CarSndDef	rpm_ref1	0x6	12	2	2	32	be	u16			heap_types.spec	20
+member	CarSndDef	bp0	0x8	16	2	2	32	be	u16			heap_types.spec	20
+member	CarSndDef	bp1	0xA	20	2	2	32	be	u16			heap_types.spec	20
+member	CarSndDef	bp2	0xC	24	2	2	32	be	u16			heap_types.spec	20
+member	CarSndDef	pitch0	0x10	28	4	2	32	be	f32			heap_types.spec	20
+member	CarSndDef	pitch1	0x14	36	4	2	32	be	f32			heap_types.spec	20
+member	CarSndDef	pitch2	0x18	44	4	2	32	be	f32			heap_types.spec	20
 member	StuntStat	checksum	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	StuntStat	maximum	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	StuntStat	rate	0x8	8	4	1	4	be	u32			heap_types.spec	20
@@ -23160,12 +23164,6 @@ member	unk_8006CD50_t	unk_0	0x0	0	4	1	4	be	u32			access trace	4094
 member	unk_8006CD50_t	unk_8	0x8	4	4	9	4	be	u32			access trace	36846
 member	unk_80075E68_t	unk_0	0x0	0	4	9	4	be	u32			access trace	44308
 member	unk_80075E68_t	unk_28	0x28	36	4	1	4	be	u32			access trace	4885
-member	unk_8010FDE4_t	unk_0	0x0	0	2	5	2	be	u16			access trace	110983
-member	unk_8010FDE4_t	unk_C	0xC	12	4	3	4	be	f32			access trace	25470
-member	unk_8010FDE4_t	unk_40	0x40	24	2	5	2	be	u16			access trace	52558
-member	unk_8010FDE4_t	unk_4C	0x4C	36	4	3	4	be	f32			access trace	10792
-member	unk_8010FDE4_t	unk_80	0x80	48	2	5	2	be	u16			access trace	52068
-member	unk_8010FDE4_t	unk_8C	0x8C	60	4	3	4	be	f32			access trace	10324
 member	unk_801104B8_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_801104B8_t	unk_40	0x40	2	2	1	2	be	u16			access trace	1
 member	unk_801104B8_t	unk_48_	0x48	4	4	1	4	be	f32		unk_4B:u8@0,unk_4A:u8@1,unk_49:u8@2,unk_48:u8@3	access trace	662

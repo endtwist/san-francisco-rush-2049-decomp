@@ -17,145 +17,112 @@
  * has no handle.
  *
  * ROM: 0x800E0050 (1440 bytes)
+ *
+ * Native: the car is a Car record, its sound set an element of arr_80140420 (definition pointer, the two layer states, the extra layer state),
+ * the definition a CarSndDef whose layer records hold the tuning. Each layer state caches the last pitch (level) and volume (style) that was
+ * sent. The positions given to voice_position_set are address-map addresses of the car's position and of the identity vector. Audit row
+ * B00029 (rng-coupled-to-audio-state): the draws stay on the game RNG through rand_float_max, in the original's order and under the same
+ * voice_is_playing condition; the call sequence is part of the behaviour.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static void pp_eng_volume(s32 h, f32 value);
-void pp_car_engine_sound_update(u32 m);
+#define GSTATE_RACE_RUNNING 0x400000u
 
-static
-void pp_eng_volume(s32 h, f32 value)
+static void pp_eng_volume(s32 handle, f32 value);
+void pp_car_engine_sound_update(Car *vehicle);
+
+/* Sets the volume of a sound handle under the sound command lock. */
+static void pp_eng_volume(s32 handle, f32 value)
 {
-    {
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
-        rom_osSendMesg(0x80142728u, 0, 0);
-    }
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
+    rom_osSendMesg(0x80142728u, 0, 0);
 }
 
-void pp_car_engine_sound_update(u32 m)
+void pp_car_engine_sound_update(Car *vehicle)
 {
-    PP_FRAME(_fp, 8);
-    {
-        f32 rpm;
-        f32 load;
-        s32 slot;
-        s32 i;
-        u32 set;
-        u32 t;
+    f32 rpm;
+    f32 load;
+    s32 player = vehicle->slot_7C6;
+    arr_80140420_t *set;
+    s32 i;
+
+    if (sfx_enable.unk_0 == 0)
+        return;
+    if (vehicle->rpm < 0)
+        rpm = (f32)-vehicle->rpm;
+    else
+        rpm = (f32)vehicle->rpm;
+    load = vehicle->engtorque;
+    if (!(gstate & GSTATE_RACE_RUNNING) && vehicle->kind != 2 && !(rpm < 8.9e2f))
+        rpm = 8.9e2f;
+    set = &NAT_AT(arr_80140420, player);
+    for (i = 0; i < 2; i++) {
+        const CarSndDef *def;
         f32 vol;
         f32 pitch;
-        f32 k;
-        u32 pos;
-        u32 ref;
-        slot = pp_ld_s16(m + 1990 /*.slot*/);
-        if (LD(g_sfx_enable) == 0)
-            {
-                return;
+
+        if (set->handle[i] == -1)
+            return;
+        def = set->definition;
+        vol = ((f32)def->rpm_ref0[i] / (f32)def->rpm_ref1[i]) * (rpm / (f32)(s32)def->rpm_ref0[i] - 1.0f) + 1.0f;
+        vol = vol < 0.0f ? 0.0f : (vol > 2.0f ? 2.0f : vol);
+        if (rpm < (f32)(s32)def->bp0[i]) {
+            pitch = def->pitch0[i];
+        } else if (rpm < (f32)(s32)def->bp1[i]) {
+            pitch = (rpm - (f32)(s32)def->bp0[i]) / (f32)(def->bp1[i] - def->bp0[i]);
+            pitch = (def->pitch1[i] - def->pitch0[i]) * pitch + def->pitch0[i];
+        } else if (rpm < (f32)(s32)def->bp2[i]) {
+            pitch = (rpm - (f32)(s32)def->bp1[i]) / (f32)(def->bp2[i] - def->bp1[i]);
+            pitch = (def->pitch2[i] - def->pitch1[i]) * pitch + def->pitch1[i];
+        } else {
+            pitch = def->pitch2[i];
+        }
+        pitch = pitch * (0.85f + ((load + 2.0e2f) / 9.0e2f) * 0.15f);
+        if (vehicle->kind == 2) {
+            pitch = pitch * (0.8f - 0.05f * (f32)(game_mode == 2 ? 1 : (s32)num_humans));
+            if (vol != set->style[i]) {
+                set->style[i] = vol;
+                pp_eng_volume(set->handle[i], vol);
             }
-        if (pp_ld_s16(m + 2000 /*.rpm*/) < 0)
-            {
-                rpm = (f32)-pp_ld_s16(m + 2000 /*.rpm*/);
+            if (pitch != set->level[i]) {
+                set->level[i] = pitch;
+                snd_volume_set(set->handle[i], pitch);
             }
-        else
-            {
-                rpm = (f32)pp_ld_s16(m + 2000 /*.rpm*/);
-            }
-        load = LDR(Car, m, engine_torque);
-        if (!(LD(g_gstate) & 4194304) && pp_ld_s8(m + 1996 /*.unk7CC*/) != 2 && !(rpm < 8.9e2f))
-            {
-                rpm = 8.9e2f;
-            }
-        set = 0x80140420u + (u32)slot * 84u;
-        ref = 0x801141B0u;
-        for (i = 0; i < 2; i++)
-            {
-                if (pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/) == -1)
-                    {
-                        return;
+        } else {
+            const u32 ref = nat_map_n64(&unk_801141B0);
+            const u32 pos = nat_map_n64(&vehicle->RWR);
+
+            pitch = pitch * 0.75f;
+            if (gstate & GSTATE_RACE_RUNNING) {
+                if (set->extra_handle != -1)
+                    player_conditional_check(nat_map_n64(&set->extra_handle), 1);
+            } else if (0.75f < (f32)(s32)unk_80152032) {
+                if (set->extra_handle == -1 || voice_is_playing(set->extra_handle) == 0) {
+                    if (pp_f2i_s32(rand_float_max(5.0f)) == 0) {
+                        set->extra_handle = (s32)voice_play_3d(ref, (s32)ref, 4.0e2f, 0.0f, 1.0f, 0.0f,
+                                                               pp_f2i_s32(rand_float_max(3.0f) + 98.0f), player, 0, 128);
+                        voice_position_set(set->extra_handle, (s32)pos, (s32)ref, 0.8f, -2.0f);
                     }
-                t = pp_ld_u32(set + 0 /*.tbl*/) + (u32)i * 32u;
-                vol = ((f32)pp_ld_u16(t + 4 /*.r0*/) / (f32)pp_ld_u16(t + 6 /*.r1*/)) * (rpm / (f32)(s32)pp_ld_u16(t + 4 /*.r0*/) - 1.0f) + 1.0f;
-                vol = vol < 0.0f ? 0.0f : (vol > 2.0f ? 2.0f : vol);
-                if (rpm < (f32)(s32)pp_ld_u16(t + 8 /*.b0*/))
-                    {
-                        pitch = pp_ld_f32(t + 16 /*.p0*/);
-                    }
-                else
-                    if (rpm < (f32)(s32)pp_ld_u16(t + 10 /*.b1*/))
-                        {
-                            pitch = (rpm - (f32)(s32)pp_ld_u16(t + 8 /*.b0*/)) / (f32)(pp_ld_u16(t + 10 /*.b1*/) - pp_ld_u16(t + 8 /*.b0*/));
-                            pitch = (pp_ld_f32(t + 20 /*.p1*/) - pp_ld_f32(t + 16 /*.p0*/)) * pitch + pp_ld_f32(t + 16 /*.p0*/);
-                        }
-                    else
-                        if (rpm < (f32)(s32)pp_ld_u16(t + 12 /*.b2*/))
-                            {
-                                pitch = (rpm - (f32)(s32)pp_ld_u16(t + 10 /*.b1*/)) / (f32)(pp_ld_u16(t + 12 /*.b2*/) - pp_ld_u16(t + 10 /*.b1*/));
-                                pitch = (pp_ld_f32(t + 24 /*.p2*/) - pp_ld_f32(t + 20 /*.p1*/)) * pitch + pp_ld_f32(t + 20 /*.p1*/);
-                            }
-                        else
-                            {
-                                pitch = pp_ld_f32(t + 24 /*.p2*/);
-                            }
-                pitch = pitch * (0.85f + ((load + 2.0e2f) / 9.0e2f) * 0.15f);
-                if (pp_ld_s8(m + 1996 /*.unk7CC*/) == 2)
-                    {
-                        pitch = pitch * (0.8f - 0.05f * (f32)(LD(g_game_mode) == 2 ? 1 : (s32)LD(g_num_humans)));
-                        if (vol != pp_ld_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 1 * 4u))
-                            {
-                                pp_st_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 1 * 4u, vol);
-                                pp_eng_volume(pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/), vol);
-                            }
-                        if (pitch != pp_ld_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 0 * 4u))
-                            {
-                                pp_st_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 0 * 4u, pitch);
-                                snd_volume_set(pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/), pitch);
-                            }
-                    }
-                else
-                    {
-                        pitch = pitch * 0.75f;
-                        pos = m + 556 /*.pos*/;
-                        if (LD(g_gstate) & 4194304)
-                            {
-                                if (pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/) != -1)
-                                    {
-                                        player_conditional_check(set + 4 /*.rec*/ + 3 * 20u, 1);
-                                    }
-                            }
-                        else
-                            if (0.75f < (f32)(s32)pp_ld_s16(0x80152032u))
-                                {
-                                    if (pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/) == -1 || voice_is_playing(pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/)) == 0)
-                                        {
-                                            if (pp_f2i_s32(rand_float_max(5.0f)) == 0)
-                                                {
-                                                    pp_st_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/, voice_play_3d(ref, (s32)ref, 4.0e2f, 0.0f, 1.0f, 0.0f, pp_f2i_s32(rand_float_max(3.0f) + 98.0f), slot, 0, 128));
-                                                    voice_position_set(pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/), (s32)pos, (s32)ref, 0.8f, -2.0f);
-                                                }
-                                        }
-                                }
-                        if (vol != pp_ld_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 1 * 4u))
-                            {
-                                pp_st_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 1 * 4u, vol);
-                            }
-                        else
-                            {
-                                vol = -2.0f;
-                            }
-                        voice_position_set(pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/), (s32)pos, (s32)ref, pitch, vol);
-                    }
+                }
             }
+            if (vol != set->style[i])
+                set->style[i] = vol;
+            else
+                vol = -2.0f;
+            voice_position_set(set->handle[i], (s32)pos, (s32)ref, pitch, vol);
+        }
     }
 }
 
 PPRet pp_thunk_car_engine_sound_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_engine_sound_update(a[0].v.i);
+    pp_car_engine_sound_update((Car *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_car_engine_sound_update = { "car_engine_sound_update", 0x800E0050u, "i", 'v', 32, pp_thunk_car_engine_sound_update, 'g' };
