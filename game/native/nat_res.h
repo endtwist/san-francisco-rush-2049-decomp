@@ -20,4 +20,11 @@ NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t s
 NlRes *nat_res_get(const NatRes *r);
 u32 nat_res_base(const NatRes *r);                    /* N64 address of the resource block */
 void nat_res_release(NatRes *r);
+
+/* The resource store: the bytes of each resource as the cartridge table holds them (the platform layer fills it from the extracted resources folder;
+ * the web build ships those files). nat_res_fill is what res_load did with a PI DMA, lzss_decompress or inflate_decompress of the cartridge: it writes
+ * resource `res_id` into dst[0..cap) by the method of the game's table (0 raw copy, 1 LZSS, anything else raw DEFLATE) and returns the bytes written, or -1
+ * when the resource is not in the store, the stream is bad or the output does not fit. */
+void nat_res_store_set(int res_id, const unsigned char *bytes, size_t size);
+int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap);
 #endif
