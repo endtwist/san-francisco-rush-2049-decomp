@@ -1071,3 +1071,15 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+road	physics/pa_phase_a.c	0x800CF06C	r4-U3-handports-cars-crash	types.h	PASS	6038 cases (137 recorded, perturbation 24, seeds); mutation 8/12
+syminit	physics/syminit.c	0x800D11BC	r4-U3-handports-cars-crash	types.h	PASS	367 cases; mutation 2/2
+check_if_finished_resurrecting	cars/check_if_finished_resurrecting.c	0x800D1248	r4-U3-handports-cars-crash	types.h	PASS	82 cases; mutation 1/1
+crash_effect_spawn	crash/crash_effect.c	0x8008EA10	r4-U3-handports-cars-crash	types.h	PASS	1174 cases (24 out-of-domain variants skipped); mutation 10/11
+car_explosion_spawn	objects/car_explosion_spawn.c	0x80090308	r4-U3-handports-cars-crash	types.h	PASS	61 cases; mutation 10/12
+car_effects_update	objects/car_effects_update.c	0x800B0180	r4-U3-handports-cars-crash	types.h	PASS	429 cases; mutation 10/11
+ai_drive	ai/ai_drive.c	0x800E4B58	r4-U3-handports-cars-crash	types.h	PASS	337 cases (2 out-of-domain variants skipped); mutation 5/12 (survivors are exact-boundary comparisons)
+rf_car_surface_layers	race/rf_sound.c	0x800DFBA0	r4-U3-handports-cars-crash	types.h	PASS	1221 cases; mutation 10/11
+race_branch_remap	race/branch.c	0x800D3430	r4-U3-handports-cars-crash	types.h	PASS	1059 cases (27 out-of-domain variants skipped); mutation 1/1
+race_branch_map	race/branch.c	0x800D2FA8	r4-U3-handports-cars-crash	types.h	PASS	983 cases (seeds only, no session calls it; 135 negative-depth variants skipped); mutation 11/12
+respawn_node_select	cars/respawn_node_select.c	0x800D348C	r4-U3-handports-cars-crash	types.h	PASS	424 cases; mutation 2/2
+update_model	cars/update_model.c	0x800E56F8	r4-U3-handports-cars-crash	types.h	PASS	240 cases (1 out-of-domain variant skipped); mutation 7/12

@@ -1108,14 +1108,14 @@
   "via": "native-diffcheck"
  },
  "syminit": {
-  "cases": 196,
+  "cases": 367,
   "code_lines": 11,
   "equivalent": 0,
   "executed_lines": 11,
-  "killed": 1,
+  "killed": 2,
   "log": [
    "' * ' -> ' + ' line 32: killed",
-   "' * ' -> ' + ' line 32: SURVIVED"
+   "' * ' -> ' + ' line 32: killed"
   ],
   "mutants": 2,
   "sites_executed": 2,

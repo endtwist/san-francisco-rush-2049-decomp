@@ -1759,3 +1759,19 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+## Round 4, U3-handports-cars-crash (branch `native/r4-U3-handports-cars-crash`)
+
+Converted to native C with native signatures: `crash_effect_spawn(slot, type, alt, const f32 *vec)`, `road(Car *)`, `ai_drive(Car *)`, `rf_car_surface_layers(Car *)`,
+`race_branch_remap` and `race_branch_map` (`s32 *` results), and the six units `syminit`, `check_if_finished_resurrecting`, `update_model`,
+`respawn_node_select`, `car_explosion_spawn`, `car_effects_update`. `schedule.py`: 0 reasons for all six, the six hand ports are units (native, done);
+`callee_interfaces.tsv` has no convert row for the five addresses. diffcheck PASS on recorded cases, perturbation 24 and seeds for all twelve
+(`converted.tsv` has the counts); skip list `tools/native/targeted/r4_U3_skips.tsv` (out-of-domain variants only: an index outside a native table).
+Mutation (executed-line mutants, `--per 12`): road 8/12, syminit 2/2, check_if_finished_resurrecting 1/1, crash_effect_spawn 10/11, car_explosion_spawn 10/12,
+car_effects_update 10/11, ai_drive 5/12, rf_car_surface_layers 10/11, race_branch_remap 1/1, race_branch_map 11/12, respawn_node_select 2/2, update_model 7/12.
+The misses (road, ai_drive, update_model) are below 80%: the survivors are `<` to `<=` and `>` to `>=` on clamps and thresholds where the mutant stores the same value
+at the boundary, and update_model's respawn tests, whose other side changes the callee log.
+Model (heap_types.spec): `RoadBranchTable.b` is RoadBranch[1916] (section added), `RoutePtsBlock.pts` is RoadPoint[816] (y added), Car.wheel_basis, arr_8013C098.trail_b,
+crash_fx_alpha[6], CarParticlePool.glow_mat. `ser_test` (core_tests.sh) passes, G-ram `--native-head` 22 of 22 sessions identical on 140,876 fields.
+The pointer words road_graph.branches are tokens until an object exists, so the thunks bind the table (`nat_road_table.h`); point lists (branch points, route points) are gathered from the state.
+Not typed: update_model's game mode 2 chain from the slot node table 0x80152698 (no session reaches it, no record type is evidenced; read with nat_peek_u32).

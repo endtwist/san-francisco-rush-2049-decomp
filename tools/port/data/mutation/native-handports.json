@@ -74,8 +74,7 @@
   "via": "native-diffcheck"
  },
  "crash_effect_spawn": {
-  "cases": 892,
-  "cases_left_out": 306,
+  "cases": 1174,
   "code_lines": 355,
   "equivalent": 1,
   "executed_lines": 303,
@@ -98,7 +97,7 @@
   "sites_executed": 184,
   "sites_total": 212,
   "src": "game/crash/crash_effect.c",
-  "src_sha": "412f442e6319ed665b1d3cc9b04f58067902328d5b9a86b034f4845cd8331b1d",
+  "src_sha": "92c3417580977ba1a28f911fc520c0bb17e8dd2d198e225f327375eb3407c0ae",
   "via": "native-diffcheck"
  },
  "crash_wreck_timer": {
@@ -282,9 +281,36 @@
   "src_sha": "e7f0c1c885ebc729d621c82391049d60402de5f78394dd422a54d3666c1fc2ef",
   "via": "native-diffcheck"
  },
+ "race_branch_map": {
+  "cases": 983,
+  "cases_left_out": 135,
+  "code_lines": 93,
+  "equivalent": 0,
+  "executed_lines": 38,
+  "killed": 11,
+  "log": [
+   "' - ' -> ' + ' line 85: killed",
+   "' - ' -> ' + ' line 95: SURVIVED",
+   "' == ' -> ' != ' line 67: killed",
+   "' == ' -> ' != ' line 78: killed",
+   "' < ' -> ' <= ' line 72: killed",
+   "' + ' -> ' - ' line 96: killed",
+   "' + ' -> ' - ' line 105: killed",
+   "' >= ' -> ' > ' line 98: killed",
+   "' < ' -> ' <= ' line 84: killed",
+   "' != ' -> ' == ' line 92: killed",
+   "' == ' -> ' != ' line 73: killed",
+   "' + ' -> ' - ' line 87: killed"
+  ],
+  "mutants": 12,
+  "sites_executed": 23,
+  "sites_total": 46,
+  "src": "game/race/branch.c",
+  "src_sha": "a7546b2653cedc9fbdc28d5d926dfd908844135e524ffed84df9abf9fbc8fb8b",
+  "via": "native-diffcheck"
+ },
  "race_branch_remap": {
   "cases": 1059,
-  "cases_left_out": 27,
   "code_lines": 7,
   "equivalent": 0,
   "executed_lines": 7,
@@ -436,18 +462,18 @@
   "via": "native-diffcheck"
  },
  "road": {
-  "cases": 495,
+  "cases": 6038,
   "code_lines": 43,
   "equivalent": 0,
   "executed_lines": 43,
-  "killed": 7,
+  "killed": 8,
   "log": [
    "' * ' -> ' + ' line 65: killed",
    "' < ' -> ' <= ' line 53: killed",
    "' * ' -> ' + ' line 61: killed",
    "' - ' -> ' + ' line 69: killed",
    "' < ' -> ' <= ' line 57: killed",
-   "' < ' -> ' <= ' line 76: SURVIVED",
+   "' < ' -> ' <= ' line 76: killed",
    "' - ' -> ' + ' line 81: killed",
    "' < ' -> ' <= ' line 73: SURVIVED",
    "' < ' -> ' <= ' line 77: killed",
