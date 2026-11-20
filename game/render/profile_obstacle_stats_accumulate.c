@@ -11,55 +11,95 @@
  * profile_stats_commit for the player. Stops at once if a profile has no
  * resource.
  *
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the record is the 24 big-endian bytes at +1644 + 24 * (track_index - 18), read into an ObstacleStat, updated and
+ * written back); the session copy is obstacle_stats[] (one record). One update routine serves both. A record outside the profile's or the
+ * session's is a fault. The player's car is game_car[index] (index: the byte at +0 of the player record). profile_stats_commit stays a
+ * registry call with the N64 address of the handle.
+ *
  * ROM: 0x800F4B8C (520 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
 
 void pp_profile_obstacle_stats_accumulate(void);
 
+static void stat_load(ObstacleStat *s, const u8 *b)
+{
+    s->checksum = pb_get32(b);
+    s->minimum = pb_getf(b + 4);
+    s->total = pb_getf(b + 8);
+    s->count = pb_get16(b + 12);
+    s->finished = pb_get16(b + 14);
+    s->sum = pb_get16(b + 16);
+    s->enabled = pb_get16(b + 18);
+    s->enabled_finished = pb_get16(b + 20);
+}
+
+static void stat_store(const ObstacleStat *s, u8 *b)
+{
+    pb_put32(b, s->checksum);
+    pb_putf(b + 4, s->minimum);
+    pb_putf(b + 8, s->total);
+    pb_put16(b + 12, s->count);
+    pb_put16(b + 14, s->finished);
+    pb_put16(b + 16, s->sum);
+    pb_put16(b + 18, s->enabled);
+    pb_put16(b + 20, s->enabled_finished);
+}
+
+static void stat_add(ObstacleStat *stats, s32 player, const PlayerRec *record)
+{
+    const CarData *model = &NAT_AT(game_car, (u32)record->car >> 24);
+
+    stats->total = stats->total + model->fintime;
+    stats->count = (u16)(stats->count + 1);
+    if (NAT_AT(lap_index, player) == 1) {
+        stats->finished = (u16)(stats->finished + 1);
+        if (stats->minimum == 0.0f || model->fintime < stats->minimum) {
+            stats->minimum = model->fintime;
+        }
+    }
+    stats->sum = (u16)(stats->sum + record->count);
+    if (elimination_rule) {
+        stats->enabled = (u16)(stats->enabled + 1);
+        if (NAT_AT(lap_index, player) == 1) {
+            stats->enabled_finished = (u16)(stats->enabled_finished + 1);
+        }
+    }
+}
+
 void pp_profile_obstacle_stats_accumulate(void)
 {
-    {
-        s32 player;
-        s32 which;
-        s32 table = LD(g_track_index) - 18;
-        u32 record;
-        u32 stats;
-        u32 model;
-        for (player = 0; player < LD(g_num_humans); player++)
-            {
-                record = 0x8014A118u + (u32)player * 76u;
-                if (pp_ld_u32(record + 72 /*Player.handle*/) == 0)
-                    pp_st_u32(record + 72 /*Player.handle*/, 0x80146150u + pp_ld_u8(record + 1 /*Player.selector*/) * 4u);
-                if (pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) == 0)
-                    return;
-                for (which = 0; which < 2; which++)
-                    {
-                        if (which == 0)
-                            stats = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(table * 24) * 1u + 1644 * 1u;
-                        else
-                            stats = 0x801515F8u + (u32)table * 24u;
-                        model = 0x80152818u + pp_ld_u8(record + 0 /*Player.index*/) * 952u;
-                        pp_st_f32(stats + 8 /*Stats24.total*/, pp_ld_f32(stats + 8 /*Stats24.total*/) + pp_ld_f32(model + 240 /*Model952.time*/));
-                        pp_st_u16(stats + 12 /*Stats24.count*/, (u16)(pp_ld_u16(stats + 12 /*Stats24.count*/) + 1));
-                        if (pp_ld_u8(0x80144018u + (u32)player * 1u) == 1)
-                            {
-                                pp_st_u16(stats + 14 /*Stats24.finished*/, (u16)(pp_ld_u16(stats + 14 /*Stats24.finished*/) + 1));
-                                if (pp_ld_f32(stats + 4 /*Stats24.minimum*/) == 0.0f || pp_ld_f32(model + 240 /*Model952.time*/) < pp_ld_f32(stats + 4 /*Stats24.minimum*/))
-                                    pp_st_f32(stats + 4 /*Stats24.minimum*/, pp_ld_f32(model + 240 /*Model952.time*/));
-                            }
-                        pp_st_u16(stats + 16 /*Stats24.sum*/, (u16)(pp_ld_u16(stats + 16 /*Stats24.sum*/) + pp_ld_u16(record + 64 /*Player.count*/)));
-                        if (LD(elimination_rule))
-                            {
-                                pp_st_u16(stats + 18 /*Stats24.enabled*/, (u16)(pp_ld_u16(stats + 18 /*Stats24.enabled*/) + 1));
-                                if (pp_ld_u8(0x80144018u + (u32)player * 1u) == 1)
-                                    pp_st_u16(stats + 20 /*Stats24.enabled_finished*/, (u16)(pp_ld_u16(stats + 20 /*Stats24.enabled_finished*/) + 1));
-                            }
-                    }
-                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)LD(g_track_index));
-            }
+    s32 player;
+    s32 table = track_index - 18;
+
+    for (player = 0; player < num_humans; player++) {
+        PlayerRec *record = &NAT_AT(players, player);
+        ProfileSlot *slot;
+        ObstacleStat stats;
+        u8 *bytes;
+
+        if (record->handle_48 == NULL) {
+            record->handle_48 = &NAT_AT(default_car, record->port);
+        }
+        slot = record->handle_48->object;
+        if (slot->next == NULL) {
+            return;
+        }
+        bytes = pb_at(pb_data(slot), 1644u + (u32)(table * 24), 24);
+        stat_load(&stats, bytes);
+        stat_add(&stats, player, record);
+        stat_store(&stats, bytes);
+        if (table != 0) {
+            pp_fault("profile_obstacle_stats_accumulate: session record outside the one obstacle table", (u32)table);
+        }
+        stat_add(&obstacle_stats, player, record);
+        profile_stats_commit(nat_map_n64(record->handle_48), (u8)track_index);
     }
 }
 

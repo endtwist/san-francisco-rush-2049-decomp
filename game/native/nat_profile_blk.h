@@ -46,6 +46,34 @@ static inline void pb_put32(u8 *p, u32 v)
     p[3] = (u8)v;
 }
 
+static inline u16 pb_get16(const u8 *p)
+{
+    return (u16)(((u32)p[0] << 8) | (u32)p[1]);
+}
+
+static inline void pb_put16(u8 *p, u16 v)
+{
+    p[0] = (u8)(v >> 8);
+    p[1] = (u8)v;
+}
+
+static inline f32 pb_getf(const u8 *p)
+{
+    u32 w = pb_get32(p);
+    f32 f;
+
+    memcpy(&f, &w, sizeof f);
+    return f;
+}
+
+static inline void pb_putf(u8 *p, f32 f)
+{
+    u32 w;
+
+    memcpy(&w, &f, sizeof w);
+    pb_put32(p, w);
+}
+
 /* the N64 address of the slot's note handle (0 for a slot with none), the first argument of pak_note_mark_dirty */
 static inline u32 pb_note(const ProfileSlot *s)
 {

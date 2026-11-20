@@ -1807,3 +1807,52 @@ extend car_part9
 #   `files` at +132 is entry 0
 extend paks
   file_active 132 s8[16:40]
+#   the name being entered by each local player (13 bytes, name_entry_init / GetHighScoreName): the generated block has the first byte of each
+root entry_names 0x80143A50 HighName 4 fixed
+#   the session statistics the race-end functions add to (and copy into the profile's progress regions, which are note bytes: ProfileBlock.prog_*):
+#   stunt arena records (game/audio/stunt_stats_add.c, 64 bytes x 4 from 0x80151410: checksum word, maximum score +4, best rate +8, total +12,
+#   frame count +16, extra counter +18, ten counters from +20), battle records (game/render/profile_battle_stats_accumulate.c, 12 bytes x 8 from
+#   0x80151578), the obstacle record (game/render/profile_obstacle_stats_accumulate.c, 24 bytes at 0x801515F8)
+struct StuntStat 64
+  checksum 0  u32
+  maximum  4  u32
+  rate     8  u32
+  total    12 u32
+  frames   16 u16
+  extra    18 u16
+  counters 20 u32[10]
+root stunt_stats 0x80151410 StuntStat 4 fixed
+struct BattleStat 12
+  checksum 0  u32
+  count    4  u16
+  wins     6  u16
+  others   8  u16
+  absolute 10 u16
+root battle_stats 0x80151578 BattleStat 8 fixed
+struct ObstacleStat 24
+  checksum 0  u32
+  minimum  4  f32
+  total    8  f32
+  count    12 u16
+  finished 14 u16
+  sum      16 u16
+  enabled  18 u16
+  enabled_finished 20 u16
+root obstacle_stats 0x801515F8 ObstacleStat 1 fixed
+#   the distance word of the global track statistics (race_distance_stats_commit; 96-byte records from 0x80150F88)
+extend arr_80150F88
+  distance 88 u32
+#   the score matrix of a battle (battle_stats_accumulate: who scored on whom, s8 at 0x80149428 + row * 4 + column; the generated block has the first byte of each row)
+array score_grid 0x80149428 s8 16
+#   the circuit statistics (game/save/circuit_stats_add.c): 28-byte records, one per circuit kind, in the session (4 from 0x80151618) and in the profile
+#   (ProfileBlock.prog_e): checksum word, races +4, placings 1st/2nd/3rd +6 (three halfwords), counters +12 and +14, best score +16, best time +20, score sum +24
+struct CircuitStat 28
+  checksum 0  u32
+  total    4  u16
+  count    6  u16[3]
+  unkC     12 u16
+  unkE     14 u16
+  best     16 u16
+  bestTime 20 f32
+  sum      24 s32
+root circuit_stats 0x80151618 CircuitStat 4 fixed

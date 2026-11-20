@@ -16,76 +16,102 @@
  * place below level 2, a top-4 place at level 0. It ends by updating the
  * pak note checksum of the player's handle.
  *
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the 76-byte session is the bytes at +1780: level +7, mode +8, length +9, score (float) +16, the nine-byte packed fields
+ * from +20). `values` is a byte run the caller owns: the function gets a pointer, the thunk reads the bytes first and writes the changed ones
+ * back. No first or second place among the six rankings is a fault (the original used whatever the registers held). circuit_session_rebuild,
+ * circuit_stats_add and pak_note_block_checksum_update stay registry calls.
+ *
  * ROM: 0x800F45F8 (900 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_profile_blk.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
 
-void pp_circuit_code_pack(u32 values, f32 time);
+void pp_circuit_code_pack(u8 *values, f32 time);
 
-void pp_circuit_code_pack(u32 values, f32 time)
+void pp_circuit_code_pack(u8 *values, f32 time)
 {
-    {
-        u32 session;
-        s32 count;
-        s32 i;
-        s32 j;
-        s32 bit;
-        s32 best;
-        s32 first;
-        s32 second;
-        s32 difference;
-        session = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + 1780 * 1u;
-        count = 6 - (LD(g_num_humans) == 1 ? 0 : 2);
-        if (pp_ld_u8(0x801543D4u) > 0)
-            {
-                pp_st_u8(values + 0 * 1u, (u8)(pp_ld_u8(values + 0 * 1u) ^ pp_ld_u8(values + 1 * 1u)));
-                pp_st_u8(values + 1 * 1u, (u8)(pp_ld_u8(values + 1 * 1u) ^ pp_ld_u8(values + 0 * 1u)));
-                pp_st_u8(values + 0 * 1u, (u8)(pp_ld_u8(values + 0 * 1u) ^ pp_ld_u8(values + 1 * 1u)));
-            }
-        for (i = 0; i < count; i++)
-            {
-                bit = LD(g_circuit.race_index) * 3;
-                for (j = 0; j < 3; j++)
-                    {
-                        pp_st_u8(session + 20 /*Session76.packed*/ + (u32)(i * 9 + (bit >> 3)) * 1u, (u8)((pp_ld_u8(session + 20 /*Session76.packed*/ + (u32)(i * 9 + (bit >> 3)) * 1u) & ~(1 << (bit & 7))) | ((pp_ld_u8(values + (u32)i * 1u) & 1) << (bit & 7))));
-                        pp_st_u8(values + (u32)i * 1u, (u8)(pp_ld_u8(values + (u32)i * 1u) >> 1));
-                        bit++;
-                    }
-            }
-        pp_st_f32(session + 16 /*Session76.score*/, pp_ld_f32(session + 16 /*Session76.score*/) + time);
-        pp_st_s8(session + 9 /*Session76.length*/, (s8)(pp_ld_s8(session + 9 /*Session76.length*/) + 1));
-        circuit_session_rebuild();
-        ST(g_circuit.race_index, (s8)(LD(g_circuit.race_index) - 1));
-        if (pp_ld_s8(session + 9 /*Session76.length*/) >= pp_ld_s8(0x80154640u))
-            circuit_stats_add();
-        if (pp_ld_s8(session + 8 /*Session76.mode*/) == 3)
-            {
-                if (LD(g_num_humans) == 1)
-                    best = LD(gShadowTextureId, 0, place);
-                else
-                    best = LD(gShadowTextureId, 0, place) < LD(gShadowTextureId, 1, place) ? (s32)LD(gShadowTextureId, 0, place) : (s32)LD(gShadowTextureId, 1, place);
-                for (i = 0; i < 6; i++)
-                    {
-                        if (LD(gShadowTextureId, i, place) == 0)
-                            first = i;
-                        else
-                            if (LD(gShadowTextureId, i, place) == 1)
-                                second = i;
-                    }
-                difference = LD(gShadowTextureId, first, h2) - LD(gShadowTextureId, second, h2);
-                if ((best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 5 && difference >= 20) || (best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 4 && difference >= 6) || (best < 2 && pp_ld_u8(session + 7 /*Session76.level*/) < 3) || (best < 3 && pp_ld_u8(session + 7 /*Session76.level*/) < 2) || (best < 4 && pp_ld_u8(session + 7 /*Session76.level*/) <= 0))
-                    pp_st_u8(session + 7 /*Session76.level*/, (u8)(pp_ld_u8(session + 7 /*Session76.level*/) + 1));
-            }
-        pak_note_block_checksum_update(LD(players, pp_ld_u8(0x801543D4u), handle));
+    PlayerRec *player = &NAT_AT(players, unk_801543D4);
+    ProfileBlock *data = pb_data(player->handle_48->object);
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 bit;
+    s32 best;
+    s32 first = -1;
+    s32 second = -1;
+    s32 difference;
+    u8 *length = pb_at(data, 1789, 1);
+    u8 *level = pb_at(data, 1787, 1);
+
+    count = 6 - (num_humans == 1 ? 0 : 2);
+    if (unk_801543D4 > 0) {
+        values[0] = (u8)(values[0] ^ values[1]);
+        values[1] = (u8)(values[1] ^ values[0]);
+        values[0] = (u8)(values[0] ^ values[1]);
     }
+    for (i = 0; i < count; i++) {
+        bit = circuit.race_index * 3;
+        for (j = 0; j < 3; j++) {
+            u8 *packed = pb_at(data, 1800u + (u32)(i * 9 + (bit >> 3)), 1);
+
+            *packed = (u8)((*packed & ~(1 << (bit & 7))) | ((values[i] & 1) << (bit & 7)));
+            values[i] = (u8)(values[i] >> 1);
+            bit++;
+        }
+    }
+    pb_putf(pb_at(data, 1796, 4), pb_getf(pb_at(data, 1796, 4)) + time);
+    *length = (u8)((s8)*length + 1);
+    circuit_session_rebuild();
+    circuit.race_index = (s8)(circuit.race_index - 1);
+    if ((s8)*length >= unk_80154640) {
+        circuit_stats_add();
+    }
+    if ((s8)*pb_at(data, 1788, 1) == 3) {
+        if (num_humans == 1) {
+            best = gShadowTextureId[0].place;
+        } else {
+            best = gShadowTextureId[0].place < gShadowTextureId[1].place ? (s32)gShadowTextureId[0].place : (s32)gShadowTextureId[1].place;
+        }
+        for (i = 0; i < 6; i++) {
+            if (gShadowTextureId[i].place == 0) {
+                first = i;
+            } else if (gShadowTextureId[i].place == 1) {
+                second = i;
+            }
+        }
+        if (first < 0 || second < 0) {
+            pp_fault("circuit_code_pack: no first or second place", 0);
+        }
+        difference = gShadowTextureId[first].h2 - gShadowTextureId[second].h2;
+        if ((best == 0 && *level < 5 && difference >= 20) || (best == 0 && *level < 4 && difference >= 6) || (best < 2 && *level < 3) ||
+            (best < 3 && *level < 2) || (best < 4 && *level <= 0)) {
+            *level = (u8)(*level + 1);
+        }
+    }
+    pak_note_block_checksum_update(nat_map_n64(player->handle_48));
 }
 
 PPRet pp_thunk_circuit_code_pack(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_circuit_code_pack(a[0].v.i, a[1].v.f);
+    PPRet r; memset(&r, 0, sizeof r);
+    u8 values[6], before[6];
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        values[i] = before[i] = nt_rd8(a[0].v.i + i);
+    }
+    pp_circuit_code_pack(values, a[1].v.f);
+    for (i = 0; i < 6; i++) {
+        if (values[i] != before[i]) {
+            nt_wr8(a[0].v.i + i, values[i]);
+        }
+    }
     return r;
 }
 const PPPortInfo pp_info_circuit_code_pack = { "circuit_code_pack", 0x800F45F8u, "if", 'v', 32, pp_thunk_circuit_code_pack, 'g' };

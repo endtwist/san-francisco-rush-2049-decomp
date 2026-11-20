@@ -11,53 +11,84 @@
  * profile_stats_commit for the player. Stops at once if a profile has no
  * resource.
  *
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the record is the 12 big-endian bytes at +1548 + 12 * (track_index - 6), read into a BattleStat, updated and
+ * written back); the session copy is battle_stats[] (eight records). One update routine serves both; the score matrix is score_grid[row * 4 +
+ * column]. A record outside the profile's eight or the session's eight is a fault. profile_stats_commit stays a registry call with the N64
+ * address of the handle.
+ *
  * ROM: 0x800F497C (528 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_profile_battle_stats_accumulate(void);
 
+static void stat_load(BattleStat *s, const u8 *b)
+{
+    s->checksum = pb_get32(b);
+    s->count = pb_get16(b + 4);
+    s->wins = pb_get16(b + 6);
+    s->others = pb_get16(b + 8);
+    s->absolute = pb_get16(b + 10);
+}
+
+static void stat_store(const BattleStat *s, u8 *b)
+{
+    pb_put32(b, s->checksum);
+    pb_put16(b + 4, s->count);
+    pb_put16(b + 6, s->wins);
+    pb_put16(b + 8, s->others);
+    pb_put16(b + 10, s->absolute);
+}
+
+static void stat_add(BattleStat *stats, s32 player)
+{
+    s32 other;
+    s32 value;
+
+    for (other = 0; other < num_humans; other++) {
+        if (other != player) {
+            stats->others = (u16)(stats->others + NAT_AT(score_grid, player * 4 + other));
+        }
+        value = NAT_AT(score_grid, other * 4 + player);
+        stats->absolute = (u16)(stats->absolute + (value >= 0 ? value : -value));
+    }
+    stats->count = (u16)(stats->count + 1);
+    if (player == slots_80143F54_s1[0].player || NAT_AT(team_table, player) == NAT_AT(team_table, slots_80143F54_s1[0].player) ||
+        NAT_AT(arr_80150B68, player) == 1) {
+        stats->wins = (u16)(stats->wins + 1);
+    }
+}
+
 void pp_profile_battle_stats_accumulate(void)
 {
-    {
-        s32 player;
-        s32 which;
-        s32 other;
-        s32 value;
-        s32 table = LD(g_track_index) - 6;
-        u8 refresh;
-        u32 record;
-        u32 stats;
-        for (player = 0; player < LD(g_num_humans); player++)
-            {
-                record = 0x8014A118u + (u32)player * 76u;
-                if (pp_ld_u32(record + 72 /*Player.handle*/) == 0)
-                    pp_st_u32(record + 72 /*Player.handle*/, 0x80146150u + pp_ld_u8(record + 1 /*Player.selector*/) * 4u);
-                if (pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) == 0)
-                    return;
-                for (which = 0; which < 2; which++)
-                    {
-                        if (which == 0)
-                            stats = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(table * 12) * 1u + 1548 * 1u;
-                        else
-                            stats = 0x80151578u + (u32)table * 12u;
-                        for (other = 0; other < LD(g_num_humans); other++)
-                            {
-                                if (other != player)
-                                    STR(ghost_48956, stats, others, (u16)(LDR(ghost_48956, stats, others) + pp_ld_s8(0x80149428u + (u32)player * 4u + (u32)other * 1u)));
-                                value = pp_ld_s8(0x80149428u + (u32)other * 4u + (u32)player * 1u);
-                                STR(ghost_48956, stats, absolute, (u16)(LDR(ghost_48956, stats, absolute) + (value >= 0 ? value : -value)));
-                            }
-                        STR(ghost_48956, stats, count, (u16)(LDR(ghost_48956, stats, count) + 1));
-                        if (player == pp_ld_s8(0x80143F54u) || pp_ld_s8(0x8012E67Cu + (u32)player * 1u) == pp_ld_s8(0x8012E67Cu + (u32)pp_ld_s8(0x80143F54u) * 1u) || pp_ld_s8(0x80150B68u + (u32)player * 1u) == 1)
-                            STR(ghost_48956, stats, wins, (u16)(LDR(ghost_48956, stats, wins) + 1));
-                    }
-                refresh = (u8)LD(g_track_index);
-                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), refresh);
-            }
+    s32 player;
+    s32 table = track_index - 6;
+
+    for (player = 0; player < num_humans; player++) {
+        PlayerRec *record = &NAT_AT(players, player);
+        ProfileSlot *slot;
+        BattleStat stats;
+        u8 *bytes;
+
+        if (record->handle_48 == NULL) {
+            record->handle_48 = &NAT_AT(default_car, record->port);
+        }
+        slot = record->handle_48->object;
+        if (slot->next == NULL) {
+            return;
+        }
+        bytes = pb_at(pb_data(slot), 1548u + (u32)(table * 12), 12);
+        stat_load(&stats, bytes);
+        stat_add(&stats, player);
+        stat_store(&stats, bytes);
+        stat_add(&NAT_AT(battle_stats, table), player);
+        profile_stats_commit(nat_map_n64(record->handle_48), (u8)track_index);
     }
 }
 
