@@ -157,7 +157,7 @@ Note: diffcheck keys its build directory on the source files only, so delete the
 - `proof.sh`, `proof/` -- the worked example.
 - `gen_native.py` (+ `heap_types.spec`) -- the generator of `game/native/types.h`, `native_layout.c`, `native_layout.tsv`,
   `native_raw.tsv`, `native_model.md`; `harness/state_native.c` -- the state module on the generated serializer.
-- `core_tests.sh`, `ser_test.c`, `heap_test.c`, `res_test.c`, `tree_test.c` -- standalone tests of the native state (no game,
+- `core_tests.sh`, `ser_test.c`, `heap_test.c`, `res_test.c`, `tree_test.c`, `nested_test.c` (nested struct arrays on `internal_state`) -- standalone tests of the native state (no game,
   ASan + UBSan); the whole-game acceptance is `tools/refactor/gram.py --native-head`.
 - `schedule.py`, `unblock.sh`, `callee_interfaces.py`, `opaque_rules.py`, `pointer_typing.py`, `design_decisions.tsv` -- the conversion schedule and
   the tables it reads (plans/native-conversion.md, "Unblock tables"); `unblock.sh` regenerates them in order.

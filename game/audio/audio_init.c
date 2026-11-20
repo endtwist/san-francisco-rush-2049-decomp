@@ -1,80 +1,85 @@
 /*
- * audio_init — starts the audio system or re-initialises MusyX.
+ * audio_init — starts (or restarts) the audio system.
  *
- * Takes three arguments; their low bytes go to sndInit / snd_reinit as (a0, a2,
- * a1) after the rate 0x5622. u8 0x80151960 is set to (a2 < 1), and the flags
- * word passed on is 0x80000 in that case, else 0x10000.
+ * Takes the voice count, the number of voices handed to the voice manager and a mode (a2 < 1: 0x80000 flags, else 0x10000). On the first call it makes
+ * the audio message queue and starts two threads, the DMA thread (priority 10, ROM 0x8008AC74) and the audio thread (priority 9, ROM 0x8008AA40), resets
+ * the race resource slots, loads and activates the three audio resources 6..8 (their data words go to 0x80152464, 0x801526D8 and 0x80152690), stores the
+ * sample bank's cartridge offset (0x39B40) and installs the callback table. Then it either shuts down a running sound system (silence, wait until
+ * idle, pop the four groups, quit) and re-initialises it with snd_reinit, or initialises it with sndInit and marks it initialised. Finally it pushes the
+ * four sample groups of the song table (rows 12..15), sets the volumes and initialises the voices.
  *
- * First call (s8 0x8011EAA4 == 0): creates the message queue 0x80152750, the
- * DMA-list thread (0x80035260, id 3, priority 10) and the audio thread
- * (0x800350B0, id 9, priority 9), calls race_load_slots_reset, requests,
- * activates and hooks resources 6, 7 and 8 (their data pointers go to
- * 0x80152464, 0x801526D8 and 0x80152690), sets 0x801525FC to 0x39B40 (the ROM
- * offset of the sample bank) and calls snd_set_hooks(0x8011EAAC). Engine start:
- * if already initialised it calls sndSilence, waits until sndIsIdle, pops four
- * groups, calls sndQuit and then snd_reinit; otherwise it calls sndInit and
- * sets 0x8011EAA4 to 1.
+ * Native: the flag and slot words are the model's (audio.initialized, music.song_handle, unk_80151960, unk_80152464 / 80152690 / 801526D8, the
+ * resource slots arr_80156D38, song_table, audio_801525FC.sample_bank_rom_offset). The platform objects it creates are model roots: the audio queue
+ * (unk_80152750), the DMA thread record (unk_80035260) and the audio thread record (unk_800350B0); the platform layer's osCreateMesgQueue /
+ * osCreateThread / osStartThread take them by address, as do the callees that are not converted in this task (race_load_slots_reset, res_request,
+ * voices_init) and the sound API (snd*: they take the resource words, which are loader data until the switch), so all of these stay registry
+ * calls. The sample bank offset is the SampleBank's rom_base (nl_samplebank.h); the group words are SampleSource words kept as the API takes them.
  *
- * Either way it then pushes the sample groups for the four u16 ids at
- * 0x8011F0A2 + 4 * k with sndPushGroup, sets sndVolume(0x7F, 0, 0xFF) and
- * sndMasterVolume(0x7F, 0, 1, 1), calls voices_init(a1) and sets s32 0x8011EAA0
- * to -1. The ROM keeps its arguments in the caller's argument home slots and
- * reads the bytes back from there; the port keeps that (PP_FRAME_ROM).
- *
- * ROM: 0x800A5D34 (836 bytes)
+ * ROM: 0x800A5D34 (352 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+
+void pp_audio_init(u32 a0, u32 a1, u32 a2);
+
+#define AUDIO_QUEUE_BUFFER_OFFSET 0x1Cu      /* the queue's message slot, inside the queue record at 0x80152750 */
+#define DMA_THREAD_STACK 0x80033EA0u
+#define AUDIO_THREAD_STACK 0x8002F660u
+#define SOUND_HOOKS 0x8011EAACu              /* the callback table of the sound system (data segment) */
+#define SAMPLE_BANK_ROM_OFFSET 0x39B40u
+#define GROUP_ROWS 4
+#define FIRST_GROUP_ROW 12                   /* the song table rows 12..15 name the sample groups */
 
 void pp_audio_init(u32 a0, u32 a1, u32 a2)
 {
-    PP_FRAME_ROM(fp, 0x30);
-    u32 t7 = (s32)a2 < 1 ? 1u : 0u, v, s0;
-    pp_st_u32(fp + 0x30, a0);
-    pp_st_u32(fp + 0x34, a1);
-    pp_st_u32(fp + 0x38, a2);
-    pp_st_u8(0x80151960u, (u8)t7);
-    pp_st_u32(fp + 0x2C, (t7 & 0xFF) ? 0x80000u : 0x10000u);
-    v = (u32)(s32)LD(g_audio.initialized);
+    u32 flags;
+    u32 k;
+    u32 v;
+    unk_80151960 = (s32)a2 < 1 ? 1 : 0;
+    flags = unk_80151960 ? 0x80000u : 0x10000u;
+    v = (u32)(s32)audio.initialized;
     if (v == 0) {
-        rom_osCreateMesgQueue(0x80152750u, 0x8015276Cu, 1);
-        osCreateThread(0x80035260u, 3, 0x8008AC74u, 0, 0x80033EA0u, 10);
-        osStartThread(0x80035260u);
-        osCreateThread(0x800350B0u, 9, 0x8008AA40u, 0, 0x8002F660u, 9);
-        osStartThread(0x800350B0u);
+        u32 *destination[3];
+        destination[0] = &unk_80152464;
+        destination[1] = &unk_801526D8.unk_0;
+        destination[2] = &unk_80152690;
+        rom_osCreateMesgQueue(nat_map_n64(&unk_80152750), nat_map_n64(&unk_80152750) + AUDIO_QUEUE_BUFFER_OFFSET, 1);
+        osCreateThread(nat_map_n64(&unk_80035260), 3, 0x8008AC74u, 0, DMA_THREAD_STACK, 10);
+        osStartThread(nat_map_n64(&unk_80035260));
+        osCreateThread(nat_map_n64(&unk_800350B0), 9, 0x8008AA40u, 0, AUDIO_THREAD_STACK, 9);
+        osStartThread(nat_map_n64(&unk_800350B0));
         rom_race_load_slots_reset();
-        {
-            static const u32 dst[3] = {0x80152464u, 0x801526D8u, 0x80152690u};
-            for (u32 k = 0; k < 3; k++) {
-                s0 = res_request(6 + k, 0, 0, 0, 0);
-                res_slot_activate(s0);
-                res_debug_hook(s0, 0, 0);
-                pp_st_u32(dst[k], LD(arr_80156D38, s0, p0C));
-            }
+        for (k = 0; k < 3; k++) {
+            s32 slot = res_request(6 + k, 0, 0, 0, 0);
+            res_slot_activate(slot);
+            res_debug_hook(slot, 0, 0);
+            *destination[k] = NAT_AT(arr_80156D38, slot).p0C;
         }
-        ST(g_audio.sample_bank_rom_offset, 0x39B40u);
-        snd_set_hooks(0x8011EAACu);
-        v = (u32)(s32)LD(g_audio.initialized);
+        audio_801525FC.sample_bank_rom_offset = SAMPLE_BANK_ROM_OFFSET;
+        snd_set_hooks(SOUND_HOOKS);
+        v = (u32)(s32)audio.initialized;
     }
     if (v != 0) {
         sndSilence();
         while (sndIsIdle() == 0)
-            pp_spin();   /* ROM 0x800A5F5C..64: polls until the audio thread has idled every voice */
-        for (s0 = 0; s0 != 4; s0++)
+            pp_spin();                                   /* the original polls until the audio thread has idled every voice */
+        for (k = 0; k != 4; k++)
             sndPopGroup();
         sndQuit();
-        snd_reinit(0x5622, pp_ld_u8(fp + 0x33), pp_ld_u8(fp + 0x3B), pp_ld_u8(fp + 0x37), 0, pp_ld_u32(fp + 0x2C));
+        snd_reinit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
     } else {
-        sndInit(0x5622, pp_ld_u8(fp + 0x33), pp_ld_u8(fp + 0x3B), pp_ld_u8(fp + 0x37), 0, pp_ld_u32(fp + 0x2C));
-        pp_st_u8(0x8011EAA4u, 1);
+        sndInit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
+        audio.initialized = 1;
     }
-    for (s0 = 0x8011F0A0u; s0 != 0x8011F0B0u; s0 += 4)
-        sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(s0 + 2), LD(g_audio.sample_bank_rom_offset), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
+    for (k = 0; k < GROUP_ROWS; k++)
+        sndPushGroup(unk_80152464, song_table[FIRST_GROUP_ROW + k].group_id, audio_801525FC.sample_bank_rom_offset, unk_80152690, unk_801526D8.unk_0);
     sndVolume(0x7F, 0, 0xFF);
     sndMasterVolume(0x7F, 0, 1, 1);
-    voices_init(pp_ld_u32(fp + 0x34));
-    pp_st_u32(0x8011EAA0u, 0xFFFFFFFFu);
+    voices_init(a1);
+    music.song_handle = -1;
 }
 
 PPRet pp_thunk_audio_init(const PPArg *a)

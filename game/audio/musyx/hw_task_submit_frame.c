@@ -15,7 +15,7 @@ void pp_hw_task_submit_frame(void);
 /* Hands the current command buffer and the number of blocks built in it (the halfword sfd_used_ptr points at) to the task submit */
 void pp_hw_task_submit_frame(void)
 {
-    hw_task_submit(MX_ADDR(hw.sfd_current), *MX_PTR(u16, hw.sfd_used_ptr));
+    hw_task_submit(MX_ADDR(hw.sfd_current), *hw.sfd_used_ptr);
 }
 
 PPRet pp_thunk_hw_task_submit_frame(const PPArg *a)

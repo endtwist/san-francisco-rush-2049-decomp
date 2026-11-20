@@ -26,7 +26,8 @@ s16 scene_find_by_name(const char *name)
 
     for (i = 0; i < SCENE_NODE_COUNT; i++) {
         u16 id = SCENE_NODE(i).id;
-        u32 record = NAT_AT(model_tabs, id >> 10).ptr + (u32)(id & 1023) * 88u;
+        const model_tabs_t *tab = &NAT_AT(model_tabs, id >> 10);
+        u32 record = (tab->ptr ? nat_map_n64(tab->ptr) : 0) + (u32)(id & 1023) * 88u;
 
         if (rom_strcmp(nat_map_n64(name), record) == 0)
             return (s16)i;

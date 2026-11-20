@@ -1,25 +1,18 @@
 function	variable	shape	container	storage_struct	base	members	verdict	evidence	detail
-*	*[0x80042688]	LookupEntry				2	NOSTORE	none	container ? has no native struct in native_layout.tsv
-*	*[0x80153F18]	DmaRequest				3	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_AnimateFlag	arg0	ptrshape_29	rec13			8	NOSTORE	none	container rec13 has no native struct in native_layout.tsv
 pp_View3Cam	arg0	ptrshape_9	CarData	CarData	0	8	EXACT	ambiguous	bases 0,40,68
-pp_View3Cam	arg1	Vec3	View	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (View) is one of many callers
+pp_View3Cam	arg1	Vec3	View	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (View) is one of many callers
 pp_anim_object_sound_start_a	cam	ptrshape_12	Car	Car	908	3	MISSING	trace	no member at +16,100
 pp_anim_object_sound_start_b	cam	ptrshape_12	Car	Car	908	3	MISSING	trace	no member at +16,100
 pp_anim_object_sound_update	obj	ptrshape_10	Car	Car	12	4	MISSING	trace	no member at +16,100
 pp_anim_object_start	cam	ptrshape_7	Car	Car	1214	8	MISSING	trace	no member at +14,16,56,60,64,90,100,108
 pp_anim_path_reset	cam	ptrshape_11	Car	Car	1868	7	INTERIOR	trace	bases 1868
 pp_attach	o	ptrshape_24				2	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_audio_options_exit	temp_v0	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_audio_options_input	temp_v0	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_audio_options_input	temp_v0_2	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_audio_options_setup	msg	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_blast_effect_spawn	src	ptrshape_27	View	View	0	3	EXACT	ambiguous	bases 0,4,8,12,16,20
 pp_car_sound_update	model	ptrshape_16	Car	Car	0	7	EXACT	unique	bases 0
 pp_coin_object_update	node	ptrshape_14	ghost	ghost_t	220	1	INTERIOR	unique	bases 220
 pp_controller_missing_ticker	obj	LangStrings				4	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_dataGetLayer	auxiliary	CellU16				1	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_dataGetLayer	entry	LookupEntry				2	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_debris_object_update	obj	ptrshape_15	ghost	ghost_t	0	2	MISSING	none	no member at +12,16
 pp_explosion_flipbook_update	node	ptrshape_13	ghost	ghost_t	41744	4	MISSING	trace	no member at +4,6,8,16
 pp_heap_handle_alloc	t	HandleTable				3	NOSTORE	none	container ? has no native struct in native_layout.tsv
@@ -27,8 +20,6 @@ pp_init_steady_move_cam	o	ptrshape_6	CarData	CarData	0	7	EXACT	ambiguous	bases 0
 pp_list_init	list	List	unk_80146138			5	NOSTORE	none	container unk_80146138 has no native struct in native_layout.tsv
 pp_pak_note_load	h	HeapHandle				1	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_profile_controls_default	arg0	ptrshape_28	ghost	ghost_t	0	10	MISSING	none	no member at +1,2,3,4,5,6,7,8
-pp_race_teardown	message	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_results_flow_update	msg	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
 pp_scene_node_model_draw	parent	ptrshape_3	ghost	ghost_t	224	1	INTERIOR	unique	bases 224
 pp_seqCrossFade	state	ptrshape_17	seq	seq_t	0	12	MISSING	none	no member at +4,12,16,20,22,24,28,32
 pp_setFBCollisionForce	m1	ptrshape_18	Car	Car	0	19	EXACT	unique	bases 0
@@ -36,20 +27,17 @@ pp_setFBCollisionForce	m2	ptrshape_19	Car	Car	0	25	EXACT	unique	bases 0
 pp_skid_mark_alloc	color	ptrshape_22	unk_8011AD8C			3	NOSTORE	none	container unk_8011AD8C has no native struct in native_layout.tsv
 pp_skid_segment_update	ns	ptrshape_23	track			20	NOSTORE	none	container track has no native struct in native_layout.tsv
 pp_skid_tire_update	ns	ptrshape_25	track			10	NOSTORE	none	container track has no native struct in native_layout.tsv
-pp_snd_cmd_post_music_stop	temp_v0	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_snd_cmd_post_stop_all	temp_v0	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_snd_listener_add	d	Vec3		Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (?) is one of many callers
+pp_snd_listener_add	d	Vec3		Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (?) is one of many callers
 pp_sound_node_state_assign	node	ptrshape_20	Car	Car	4	4	MISSING	trace	no member at +16,101
 pp_steady_move_cam	car	ptrshape_8	CarData	CarData	0	9	EXACT	unique	bases 0
-pp_steady_move_cam	pos	Vec3	View	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (View) is one of many callers
+pp_steady_move_cam	pos	Vec3	View	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (View) is one of many callers
 pp_surface_push_apply	m	ptrshape_26	Car	Car	0	15	EXACT	ambiguous	bases 0,4,128,140,164,188
 pp_trk_road_tube	outMatrix	ptrshape_1	Car	Car	0	1	EXACT	ambiguous	bases 0,4,8,12,16,20
 pp_trk_road_tube	outPosition	ptrshape_2	Car	Car	0	1	EXACT	ambiguous	bases 0,12,16,20,24,28
 pp_trk_surface_probe	mat	ptrshape_5	Car	Car	4	3	INTERIOR	ambiguous	bases 4,8,12,16,20,24
-pp_trk_surface_probe	out	Vec3	Car	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (Car) is one of many callers
-pp_trk_surface_probe	pos	Vec3	Car	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (Car) is one of many callers
+pp_trk_surface_probe	out	Vec3	Car	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (Car) is one of many callers
+pp_trk_surface_probe	pos	Vec3	Car	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (Car) is one of many callers
 pp_update_game_data	curve	ForceCurve	snd_priority_tree	snd_priority_tree_t	0	9	MISSING	none	no member at +4,8,12,16,20,24,28,32
 pp_venue_object_node_activate	node	ptrshape_21	Car	Car	24	5	MISSING	trace	no member at +4,16,88,101
-pp_voice_play_3d	object	MessageNode				6	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_world_raycast	end	Vec3	View	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (View) is one of many callers
-pp_world_raycast	start	Vec3	CarData	Vec3	0	3	GENERIC	none	a complete record of its own (Vec3: 3 floats): a helper that takes Vec3*; the container the votes name (CarData) is one of many callers
+pp_world_raycast	end	Vec3	View	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (View) is one of many callers
+pp_world_raycast	start	Vec3	CarData	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (CarData) is one of many callers

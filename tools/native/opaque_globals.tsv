@@ -12,7 +12,6 @@ g_level.placement_keys	0x801497C0
 g_text.bank	0x801497F0
 g_text.glyphs	0x80149800
 gfx_frame.block	0x8015B250
-head_038358	0x80038358
 menu_assets.header	0x8017A4EC
 menu_assets.strings	0x8017A4F0
 road_graph.branches	0x801407FC

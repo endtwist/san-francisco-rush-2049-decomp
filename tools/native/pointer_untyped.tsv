@@ -1,25 +1,8 @@
 function	variable	reason
-*	*[0x800382D4]	a pointer word with no trace evidence in the 22 sessions (hw.sfd_used_ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x800382E8]	a pointer word with no trace evidence in the 22 sessions (hw.delay_loop): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	*[0x80150E7C]	a pointer word with no trace evidence in the 22 sessions (unnamed): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	default_car.object	a pointer word with no trace evidence in the 22 sessions (default_car.object): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	ghost_44024.base	a pointer word with no trace evidence in the 22 sessions (ghost_44024.base): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	heap_80097798_1194272.keys	a pointer word with no trace evidence in the 22 sessions (heap_80097798_1194272.keys): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	heap_800B2DF8_832.record	a pointer word with no trace evidence in the 22 sessions (heap_800B2DF8_832.record): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	model_tabs.ptr	a pointer word with no trace evidence in the 22 sessions (model_tabs.ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	models.obj	a pointer word with no trace evidence in the 22 sessions (models.obj): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	players.handle	a pointer word with no trace evidence in the 22 sessions (players.handle): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	rec13.info	a pointer word with no trace evidence in the 22 sessions (rec13.info): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	results_menu_x.ptr	a pointer word with no trace evidence in the 22 sessions (results_menu_x.ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	routes.points	a pointer word with no trace evidence in the 22 sessions (routes.points): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 fail_delete	handle	function not reached by the 22 sessions and no typed caller argument
 gain16	k	function not reached by the 22 sessions and no typed caller argument
 lfo	ph_addr	function not reached by the 22 sessions and no typed caller argument
-pp___ecvt_internal	_fp	function not reached by the 22 sessions and no typed caller argument
-pp___ecvt_internal	p	function not reached by the 22 sessions and no typed caller argument
-pp___ecvt_internal	signp	function not reached by the 22 sessions and no typed caller argument
-pp___round_helper	exponent	function not reached by the 22 sessions and no typed caller argument
-pp___round_helper	sign	function not reached by the 22 sessions and no typed caller argument
 pp__tr_flush_block	s	function not reached by the 22 sessions and no typed caller argument
 pp__tr_stored_block	s	function not reached by the 22 sessions and no typed caller argument
 pp__tr_tally	lc	function not reached by the 22 sessions and no typed caller argument
@@ -40,7 +23,6 @@ pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, n
 pp_code_bits_read	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_code_string_encode	out	the observed values are not in a modelled block (100% none)
 pp_compress_block	s	function not reached by the 22 sessions and no typed caller argument
-pp_controls_map_apply	config	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	m	no usable type (nostruct)
@@ -57,7 +39,6 @@ pp_layer_stop	e	the observed values are not in a modelled block (100% none)
 pp_longest_match	match	function not reached by the 22 sessions and no typed caller argument
 pp_longest_match	s	function not reached by the 22 sessions and no typed caller argument
 pp_longest_match	scan	function not reached by the 22 sessions and no typed caller argument
-pp_modf	ip	function not reached by the 22 sessions and no typed caller argument
 pp_name_entry_init	profile	the observed values are not in a modelled block (100% none)
 pp_pak_block_verify	handle	function not reached by the 22 sessions and no typed caller argument
 pp_pak_file_active_set	handle	the observed values are not in a modelled block (100% none)

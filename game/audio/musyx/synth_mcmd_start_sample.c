@@ -10,49 +10,49 @@
  * flag 0x200), the sample info and address are stored in the voice (offsets
  * 0x5C and 0x58) and flag 0x20 (start pending) is set.
  *
+ * Native: the sample is the SampleInfo record unk_80056208 (the lookup's out parameter, handed on to hwInitSamplePlayback), the voice
+ * state and the command are typed records; the two words stored into the voice are the SampleInfo's rate word and its data word
+ * (the data word is the sample's SampleSource word, nl_samplebank.h).
+ *
  * ROM: 0x80022874 (460 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-u8 pp_synth_mcmd_start_sample(u32 state, u32 command);
+u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_start_sample(u32 state, u32 command)
+u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command)
 {
-    {
-        if (dataGetSample((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8), 0x80056208u) == 0)
-            {
-                switch ((s32)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24))
-                    {
-                        case 0:
-                            pp_st_u32(0x80056208u + 8 /*SampleInfo.offset*/, pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u));
-                        break;
-                        case 1:
-                            pp_st_u32(0x80056208u + 8 /*SampleInfo.offset*/, pp_div_u32(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) * (127u - (pp_ld_u32(state + 48 /*MacroState.volume30*/) >> 16)), 127u));
-                        break;
-                        case 2:
-                            pp_st_u32(0x80056208u + 8 /*SampleInfo.offset*/, pp_div_u32(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) * (pp_ld_u32(state + 48 /*MacroState.volume30*/) >> 16), 127u));
-                        break;
-                        default:
-                            pp_st_u32(0x80056208u + 8 /*SampleInfo.offset*/, 0);
-                    }
-                if (pp_ld_u32(0x80056208u + 8 /*SampleInfo.offset*/) >= pp_ld_u32(0x80056208u + 12 /*SampleInfo.length*/))
-                    {
-                        pp_st_u32(0x80056208u + 8 /*SampleInfo.offset*/, pp_ld_u32(0x80056208u + 12 /*SampleInfo.length*/) - 1);
-                    }
-                hwInitSamplePlayback(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255, 0x80056208u, (u8)((pp_ld_u32(state + 36 /*MacroState.flags24*/) & 512) == 0));
-                pp_st_u32(state + 92 /*MacroState.sampleInfo5C*/, pp_ld_u32(0x80056208u + 0 /*SampleInfo.info*/));
-                pp_st_u32(state + 88 /*MacroState.sampleAddress58*/, pp_ld_u32(0x80056208u + 4 /*SampleInfo.address*/));
-                pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 32);
-            }
-        return 0;
+    if (dataGetSample((u16)(command->unk_0 >> 8), nat_map_n64(&unk_80056208)) == 0) {
+        switch ((s32)(u8)(command->unk_0 >> 24)) {
+        case 0:
+            unk_80056208.offset = command->unk_4;
+            break;
+        case 1:
+            unk_80056208.offset = pp_div_u32(command->unk_4 * (127u - (state->volume30 >> 16)), 127u);
+            break;
+        case 2:
+            unk_80056208.offset = pp_div_u32(command->unk_4 * (state->volume30 >> 16), 127u);
+            break;
+        default:
+            unk_80056208.offset = 0;
+        }
+        if (unk_80056208.offset >= unk_80056208.length)
+            unk_80056208.offset = unk_80056208.length - 1;
+        hwInitSamplePlayback(state->identifier & 255, nat_map_n64(&unk_80056208), (u8)((state->flags & 512) == 0));
+        state->pitch5C = unk_80056208.frequency;
+        state->sample_data58 = unk_80056208.data;
+        state->flags |= 32;
     }
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_start_sample(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_start_sample(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_start_sample((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_start_sample = { "synth_mcmd_start_sample", 0x80022874u, "ii", 'i', 8, pp_thunk_synth_mcmd_start_sample, 'g' };

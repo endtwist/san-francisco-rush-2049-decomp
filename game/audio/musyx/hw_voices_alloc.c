@@ -22,11 +22,11 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
 {
     u16 i;
     hw.voice_count = count;
-    hw.voice_block = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.voice_count * 104u), pp_ai(0));
+    hw.voice_block = MX_PTR(AudioState, pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.voice_count * 104u), pp_ai(0)));
     hw.voice_slots = hw.voice_block;
     hw.sfd_buffer_index = 0;
     for (i = 0; i < hw.voice_count; i++) {
-        AudioState *voice = MX_PTR(AudioState, hw.voice_block) + i;
+        AudioState *voice = hw.voice_block + i;
         assert(voice == &audio_voices[i]);
         voice->active = 0;
         voice->changed = 0;

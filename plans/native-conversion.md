@@ -1498,3 +1498,58 @@ default 48681812 and used by `osAiSetFrequency`). `platform_test`: 695,536 check
 `pp_interp` and `pp_Hidden` are no longer rows of `callee_interfaces.tsv` (no unit still to convert calls them) and `callee_interfaces.py` keeps both entries as "no ROM code in the end state". Remaining callers
 (`callgraph.py` rerun on this tree): `pp_interp` none (its caller `enginetorque` is converted and `interp` is a static function of `physics/enginetorque.c`); `pp_Hidden`: `pp_AnimateDot` (2 sites) and
 `pp_AnimateTraffic` (5 sites), both converted, and `Hidden` is a static function of each of the two files (and of `boot/blit_hide_callback.c`).
+## Round 3, U2-types-model (branch `native/r3-U2-types-model`)
+
+Entry `U2-types-model` of `tools/native/rounds/round3.json` (18 units). Measured on this branch; evidence of each function is in its file header, `tools/port/data/mutation/*.json`
+(`via: native-diffcheck`), `tools/native/targeted/r3_*` (seeds, skip rows in `r3_u2_skips.tsv` with a reason per group) and `tools/native/design_decisions.tsv`.
+
+**Converted (14 of 18):** `hwInitSamplePlayback`, `synth_mcmd_start_sample`, `macHandle` (first session), `vsprintf`, `modf`, `__ecvt_internal`, `__round_helper`, `hw_codebook_fetch`,
+`hw_sample_cache_resolve`, `res_slot_fixup`, `res_load`, `track_coin_mark_collected`, `controls_map_apply`, `audio_init`. All 14 are `native` in `schedule.tsv`.
+
+| function | evidence | mutation (V3, `--per 12`) |
+|---|---|---|
+| `hwInitSamplePlayback`, `synth_mcmd_start_sample`, `macHandle` | recorded + perturbed 24 (1,540 / 589 / 1,275 cases) | first session's archive |
+| `vsprintf`, `modf`, `__ecvt_internal`, `__round_helper` | no session calls them: `targeted/r3_vsprintf_diff.sh`, 1,500,000 random comparisons (formats with every flag, width, precision, `*`, length, conversion and invalid ones; doubles of every magnitude, Inf, NaN, strings, `%n`; digit strings) against the unconverted file, 0 differ | 15/15, 8/8, 16/16, 12/12 (`r3_vsprintf_mutate.py`; 5 mutants equivalent by analysis, listed in the script) |
+| `hw_codebook_fetch` | 92 recorded + 24 perturbed, 680 cases | 8/8 |
+| `hw_sample_cache_resolve` | 109 recorded + 24 perturbed, 1,688 cases | 12/12 |
+| `res_slot_fixup` | 22 recorded + 24 perturbed, 231 cases (10 slot-71 variants skipped) | 10/11 (91%) |
+| `res_load` | 25 recorded + 24 perturbed, 126 cases | 5/6 (83%) |
+| `track_coin_mark_collected` | no session: 166 seeds (`r3_track_coin_mark_collected.py`), perturbed 24, 1,537 cases | 12/12 |
+| `controls_map_apply` | 3 recorded + 52 seeds (`r3_controls_map_apply.py`), perturbed 24, 772 cases | 6/6 |
+| `audio_init` | no session: 9 seeds of 17 (`r3_audio_init.py`; the seeds that make the initialised byte change in the start-up branch and the ones with more than one idle poll are not recorded by the reference), perturbed 24, 20 cases | 10/10 |
+
+How the functions are written. The libc group takes byte pointers and an argument area (`NatVa`: the big-endian stack words the caller laid out, doubles on an 8-byte
+boundary); the ROM's frame buffers are locals and its data-segment constants (digit strings, Inf, NaN, `(null)`, the two rounding constants 0.01 and 0.0001, read from a RAM dump) are compiled in.
+`hw_codebook_fetch` / `hw_sample_cache_resolve` keep the faithful port: the cache nodes and list heads are typed pointers (`active` and `freel` were `void *` and are typed now), the PI request
+list is `recs[nrec]` (the harness thunk hands the function a host window of the entries it can reach, `game/native/nat_pireq.h`), the data-cache hint is the recorded call under the harness and
+no call in the end state, and the `id` / tag / ROM-base words are SampleSource words that are only compared and added to (`design_decisions.tsv` rows now say `converted`; the "decided"
+copy-from-bank form with no request stays a change for the updated version). `res_slot_fixup` / `res_load` do on the resource words what the original did (the relocation is the
+addition the file format asks for, `nat_word_get / put`), the callees are the recorded calls (`NAT_CALL`); the end state of `res_load` reads the resource through the new resource store
+(`nat_res_fill`, `game/native/nat_res_fill.c`: copy, LZSS or DEFLATE of the extracted file, by the method of the game's table). `track_coin_mark_collected` writes the loader's `NlProfile`
+through the chain of `profile_types.h` (`nat_profile_rw.h`: the thunk parses the profile out of the state, flushes it before the replayed `profile_coins_commit` and at the end).
+`controls_map_apply` and `audio_init` call `profile_ctrl_config_set`, `voices_init`, the sound API and the platform objects through registry calls on the addresses of typed model objects
+(`ctrl_config` rows are now `s8 values[10]`; the queue and the two thread records are model roots), the way the converted `profile_ctrl_config_set` calls `memcmp`: those callees convert
+in U1, U3 and U4 and their registry thunks take the addresses.
+
+**Model:** `ptrglobal active / freel`; `extend ctrl_config` (`values`, which also settles `ctrl_config[4]`: the fifth row overlapped `blast_effects`); `AudioPieces` (nat_audio_types.h);
+`shape_check.py` counts `Vec3` / `Mat4` as concrete structs (EXACT, `sizeof` asserted): 17 EXACT, 4 INTERIOR, 11 MISSING, 10 NOSTORE (was 10 / 4 / 11 / 10 and 7 GENERIC).
+`core_tests.sh`: ser_test, nested_test, tree_test, heap_test, platform_test (695,536 checks), codec_check, sample_test pass. `lang_init`, `lang_update`, `lang_text_parse` PASS with
+`--perturb 24`, `lang_res_swap` on its recorded case; the users of the retyped `active` / `freel` / `recs` (`hw_codebook_cache_age / init`, `hw_sample_cache_take_line`,
+`hw_dma_list_reset / start`, `hw_dma_init`, `hw_sample_cache_init`) PASS.
+
+**Not done, with the reason:**
+
+- `hw_voice_build_sfd`: its command (80 bytes) and block (2,576 bytes with the command counter) have no spec struct in this branch, and U3 defines `AudioBlock` in its own branch for the same
+  bytes (its `hw_subframe_build` calls this unit); the unit also stores the data-cache result in a word of `hw` that has no member (0x80038034) and calls `f64_trunc_u32` (ROM-only).
+- `prompt_box_update` (339 lines, frame of 1,768 bytes, 13 callees including U4's `prompt_box_text_draw`, `menu_assets` / language string tables as loader data).
+- `circuit_session_rebuild`: the racer record array at 0x80154450 (76 bytes), the 5-byte schedule rows at 0x801543D8, the counts at 0x80154FD0, the skill tables at 0x801117C4 / 0x80111794 /
+  0x801117A4 and the profile chain have no members; one recorded call only.
+- `car_models_quads_create`: `CarData` has no members for its three 24-byte records at +512 (the quad records), the colour word at 0x8011AD8C lies inside `unk_8011AD60` with no member, and
+  `prim_alloc` takes N64 addresses of a frame-local colour record and the corner table.
+- Pointer words: `pointer_untyped.tsv` keeps one `*` row, `models.obj` (its pointee is a transform whose owner type differs: the pool, an effect object, a car part; typing it as one of them
+  puts `pos` at the wrong native member for the others); `text.bank`, `text.glyphs` and `arr_80150E68[5]` are still `u32` words that converted code reads through the address map
+  (`nat_font.h`, `font_char_width`, the `text_*` functions): their pointees are `NlFontMetrics` / its glyph array and a `Slot136` run, and retyping them changes eight converted users.
+- Shapes: 25 rows are not EXACT (11 MISSING: `Car` +908 / +12 / +1214 / +4 / +24, `ghost_t` +0 / +41744, `seq`, `snd_priority_tree`; 4 INTERIOR: `ghost_t` +220 / +224, `Car` +1868 / +4; 10
+  NOSTORE: loader arrays and `rec13`, `LangStrings`, `HandleTable`, `List`, skid-mark records). Each needs a nested struct or members in a record that belongs to the owner of the function
+  that uses the shape.
+- Gates after the last model change: `gram.py --native-head` (head = the merge base's `game/` with this tree's `game/native/`): 22 of 22 sessions identical in every field, 140,876 fields, 1,020 s wall at `-j 2`; `core_tests.sh` as above.

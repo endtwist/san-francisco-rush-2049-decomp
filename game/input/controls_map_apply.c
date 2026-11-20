@@ -7,42 +7,48 @@
  * (and to the per-port save slot 0x80146150 when there is no handle or mode is set). Finally each of the ten bindings of the
  * record (+0x18) is looked up from its configuration byte in the button table 0x801118E4.
  *
+ * Native: the rows are ctrl_config[port].values (the default row unk_8013C228) of the model, the changed flags arr_80139300, the player records
+ * players[]; the ten bindings of a record are the ten consecutive words gas .. btn731 (+0x18..+0x3C, asserted below). profile_ctrl_config_set stays
+ * a registry call on the addresses of the typed handle and row (it converts in its own task and its registry thunk takes the addresses).
+ *
  * ROM: 0x800D7E88 (496 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include <stddef.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
 void pp_controls_map_apply(s32 mode);
 
+_Static_assert(offsetof(PlayerRec, btn731) - offsetof(PlayerRec, gas) == 9 * sizeof(u32), "the ten bindings of a player record are consecutive words");
+
+/* the player's port: byte 1 of the first word of the record (big-endian), the selector of its configuration row */
+static u32 player_port(const PlayerRec *player)
+{
+    return ((u32)player->car >> 16) & 0xFFu;
+}
+
 void pp_controls_map_apply(s32 mode)
 {
-    {
-        u32 record;
-        u32 config;
-        s32 i;
-        if (LD(g_num_humans) > 0)
-            {
-                record = 0x8014A118u;
-                do
-                    {
-                        if (mode)
-                            config = 0x8013C228u;
-                        else
-                            config = 0x8013C068u + pp_ld_u8(record + 1 /*Player76.selector*/) * 10u + 0 /*Bindings10.values*/;
-                        if (pp_ld_u8(record + 1 /*Player76.selector*/) != 5 && pp_ld_s8(0x80139300u + pp_ld_u8(record + 1 /*Player76.selector*/) * 1u))
-                            {
-                                pp_st_s8(0x80139300u + pp_ld_u8(record + 1 /*Player76.selector*/) * 1u, 0);
-                                if (pp_ld_u32(record + 72 /*Player76.handle*/))
-                                    profile_ctrl_config_set(pp_ld_u32(record + 72 /*Player76.handle*/), config);
-                                if (!pp_ld_u32(record + 72 /*Player76.handle*/) || mode)
-                                    profile_ctrl_config_set(0x80146150u + pp_ld_u8(record + 1 /*Player76.selector*/) * 4u, config);
-                            }
-                        for (i = 0; i < 10; i++)
-                            pp_st_u32(record + 24 /*Player76.bindings*/ + (u32)i * 4u, LD(ctrl_button_table, pp_ld_s8(config + (u32)i * 1u), binding));
-                    }
-                while (({ u32 _o = record; record += 76u; record; }) < 0x8014A118u + (u32)(s32)LD(g_num_humans) * 76u);
-            }
+    s32 n = num_humans;
+    s32 p;
+    s32 i;
+    for (p = 0; p < n; p++) {
+        PlayerRec *player = &players[NAT_IDX(p, 4)];
+        u32 port = player_port(player);
+        const s8 *config = mode ? (const s8 *)unk_8013C228 : ctrl_config[NAT_IDX(port, 4)].values;
+        u32 *bindings = &player->gas;
+        if (port != 5 && arr_80139300[NAT_IDX(port, 8)] != 0) {
+            arr_80139300[port] = 0;
+            if (player->handle_48 != NULL)
+                profile_ctrl_config_set(nat_map_n64(player->handle_48), nat_map_n64(config));
+            if (player->handle_48 == NULL || mode)
+                profile_ctrl_config_set(nat_map_n64(&default_car[NAT_IDX(port, 4)]), nat_map_n64(config));
+        }
+        for (i = 0; i < 10; i++)
+            bindings[i] = ctrl_button_table[NAT_IDX(config[i], 26)].binding;
     }
 }
 

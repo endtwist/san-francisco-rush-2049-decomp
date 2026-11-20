@@ -303,25 +303,25 @@
   "via": "native-diffcheck"
  },
  "controls_map_apply": {
-  "code_lines": 29,
-  "equivalent": 1,
-  "executed_lines": 29,
-  "killed": 7,
+  "cases": 772,
+  "code_lines": 20,
+  "equivalent": 0,
+  "executed_lines": 20,
+  "killed": 6,
   "log": [
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 18: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 33: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 26: killed",
+   "' != ' -> ' == ' line 45: killed",
    "' < ' -> ' <= ' line 38: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 27: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 32: killed"
+   "' == ' -> ' != ' line 47: killed",
+   "' < ' -> ' <= ' line 50: killed",
+   "' != ' -> ' == ' line 43: killed",
+   "' != ' -> ' == ' line 43: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 47,
-  "sites_total": 47,
+  "mutants": 6,
+  "sites_executed": 6,
+  "sites_total": 6,
   "src": "game/input/controls_map_apply.c",
-  "src_sha": "f7d837341270e2d25e06c554f8e6cccdad95e8739586d24ec2a37371cb9c282c"
+  "src_sha": "72763c88f79000a98906635d1eada99192e90e7fc954839145387df771ab2260",
+  "via": "native-diffcheck"
  },
  "ctrl_map_entry_valid": {
   "cases": 51,
@@ -512,15 +512,15 @@
   "via": "native-diffcheck"
  },
  "lang_res_swap": {
-  "cases": 3,
+  "cases": 13,
   "code_lines": 22,
   "equivalent": 0,
   "executed_lines": 18,
-  "killed": 2,
+  "killed": 3,
   "log": [
    "' != ' -> ' == ' line 29: killed",
    "' >= ' -> ' > ' line 28: killed",
-   "' < ' -> ' <= ' line 26: SURVIVED"
+   "' < ' -> ' <= ' line 26: killed"
   ],
   "mutants": 3,
   "sites_executed": 3,

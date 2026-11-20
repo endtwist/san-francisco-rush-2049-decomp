@@ -5,6 +5,9 @@
 #include "native/ptr_placeholders.h"
 #include <stddef.h>
 
+/* the complete records (verdict EXACT, evidence concrete): three and sixteen consecutive floats, no padding */
+_Static_assert(sizeof(Vec3) == 12 && offsetof(Vec3, f_4) == 4 && offsetof(Vec3, f_8) == 8, "Vec3 is three floats");
+
 _Static_assert(offsetof(ptrshape_9, f_20) == 20, "ptrshape_9: CarData.dir_14");
 _Static_assert(offsetof(CarData, dir_14) + 0 == 20, "CarData.dir_14 native offset");
 _Static_assert(offsetof(ptrshape_9, f_24) == 24, "ptrshape_9: CarData.dir_14");

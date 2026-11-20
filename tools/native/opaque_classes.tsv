@@ -144,12 +144,6 @@ track/world_raycast.c:104:21:ld:u8:?call:pp_call_i	world_raycast	track/world_ray
 track/world_raycast.c:111:29:ld:u8:?unop	world_raycast	track/world_raycast.c	111:29	pp_world_raycast	mech	cursor		p++
 track/world_raycast.c:116:38:ld:u16:?call:+?call:pp_ld_u16*24	world_raycast	track/world_raycast.c	116:38	pp_world_raycast	mech	var_index	var:poly	poly + 0
 track/world_raycast.c:116:88:ld:u16:?call:+?call:pp_ld_u16*24	world_raycast	track/world_raycast.c	116:88	pp_world_raycast	mech	var_index	var:poly	poly + 0
-memory/res_slot_fixup.c:115:49:ld:s16:?call:+i*88	res_slot_fixup	memory/res_slot_fixup.c	115:49	pp_res_slot_fixup	mech	record_ptr	rec:model_tabs:ptr	LD(model_tabs, slot, ptr) + i * 88u + 22
-memory/res_slot_fixup.c:119:41:ld:u32:?call:+i*88+j*16	res_slot_fixup	memory/res_slot_fixup.c	119:41	pp_res_slot_fixup	mech	record_ptr	rec:results_menu_x:ptr	LDR(results_menu_x, objs, ptr) + i * 88u + 32 + j * 16u + 0
-memory/res_slot_fixup.c:127:106:st:u32:?call:+i*36	res_slot_fixup	memory/res_slot_fixup.c	127:106	pp_res_slot_fixup	mech	var_index	var:_t5	_t5
-memory/res_slot_fixup.c:127:121:ld:u32:?call:+i*36	res_slot_fixup	memory/res_slot_fixup.c	127:121	pp_res_slot_fixup	mech	var_index	var:_t5	_t5
-memory/res_slot_fixup.c:128:106:st:u32:?call:+i*36	res_slot_fixup	memory/res_slot_fixup.c	128:106	pp_res_slot_fixup	mech	var_index	var:_t6	_t6
-memory/res_slot_fixup.c:128:121:ld:u32:?call:+i*36	res_slot_fixup	memory/res_slot_fixup.c	128:121	pp_res_slot_fixup	mech	var_index	var:_t6	_t6
 modes/stunt_detect_spin.c:216:198:ld:s32:?bin22	stunt_detect_spin	modes/stunt_detect_spin.c	216:198	pp_stunt_detect_spin	hand	expression		(c = 0x80152818u + idx * 952u) + 232
 modes/init_state_begin.c:135:25:ld:u32:?call:	init_state_begin	modes/init_state_begin.c	135:25	pp_init_state_begin	hand	expression		pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1787
 modes/init_state_begin.c:137:25:ld:u32:?call:	init_state_begin	modes/init_state_begin.c	137:25	pp_init_state_begin	hand	expression		pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1785
@@ -385,7 +379,6 @@ frontend/ui_frame_draw.c:352:33.1:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_
 frontend/name_entry_init.c:24:31:ld:u32:?call:	name_entry_init	frontend/name_entry_init.c	24:31	pp_name_entry_init	mech	var_index	var:profile	profile
 frontend/name_entry_init.c:46:31:ld:u32:?call:	name_entry_init	frontend/name_entry_init.c	46:31	pp_name_entry_init	mech	var_index	var:profile	profile
 frontend/name_entry_init.c:63:25:ld:u32:?call:	name_entry_init	frontend/name_entry_init.c	63:25	pp_name_entry_init	mech	var_index	var:profile	profile
-input/controls_map_apply.c:42:88:ld:s8:config+i	controls_map_apply	input/controls_map_apply.c	42:88	pp_controls_map_apply	mech	var_index	var:config	config + i * 1u
 input/prompt_box_update.c:134:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	134:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 404 * 1u
 input/prompt_box_update.c:136:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	136:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 408 * 1u
 input/prompt_box_update.c:168:42:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	168:42	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 428 * 1u
@@ -473,67 +466,6 @@ camera/car_orient_on_path.c:95:64:ld:u16:%path*16+?call:	car_orient_on_path	came
 camera/init_camera_on_track.c:28:43:ld:s16:?call:+index*8	init_camera_on_track	camera/init_camera_on_track.c	28:43	pp_init_camera_on_track	mech	record_ptr	rec:routes:points	LD(routes, pp_ld_s16(object + 828 ), points) + index * 8u + 0
 camera/init_camera_on_track.c:29:43:ld:s16:?call:+index*8	init_camera_on_track	camera/init_camera_on_track.c	29:43	pp_init_camera_on_track	mech	record_ptr	rec:routes:points	LD(routes, pp_ld_s16(object + 828 ), points) + index * 8u + 2
 camera/init_camera_on_track.c:30:43:ld:s16:?call:+index*8	init_camera_on_track	camera/init_camera_on_track.c	30:43	pp_init_camera_on_track	mech	record_ptr	rec:routes:points	LD(routes, pp_ld_s16(object + 828 ), points) + index * 8u + 4
-runtime/shims/gen/vsprintf.c:122:22:ld:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	122:22	pp_vsprintf	mech	cursor		fmt++
-runtime/shims/gen/vsprintf.c:134:42:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	134:42	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:144:39:ld:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	144:39	pp_vsprintf	mech	cursor		fmt++
-runtime/shims/gen/vsprintf.c:146:41:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	146:41	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:154:38:ld:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	154:38	pp_vsprintf	mech	cursor		fmt++
-runtime/shims/gen/vsprintf.c:174:38:ld:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	174:38	pp_vsprintf	mech	cursor		fmt++
-runtime/shims/gen/vsprintf.c:189:29:st:u8:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	189:29	pp_vsprintf	hand	expression		cp = _fp + 8
-runtime/shims/gen/vsprintf.c:189:56:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	189:56	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:197:62:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	197:62	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:197:198:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	197:198	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:197:309:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	197:309	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:210:55:ld:f64:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	210:55	pp_vsprintf	hand	expression		(ap = ((ap + (8u > 4 ? 7 : 3)) & (8u > 4 ? -8 : -4)) + (8u > 4 ? 8 : 4) * 1u) + -1 * 8u
-runtime/shims/gen/vsprintf.c:244:43:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	244:43	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:247:47:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	247:47	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:249:47:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	249:47	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:254:52:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	254:52	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:254:188:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	254:188	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:254:299:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	254:299	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:258:38:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	258:38	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:265:39:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	265:39	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:286:52:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	286:52	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:286:188:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	286:188	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:286:299:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	286:299	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:291:56:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	291:56	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:291:192:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	291:192	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:291:303:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	291:303	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:300:48:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	300:48	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:300:184:ld:s32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	300:184	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:300:295:ld:u32:?bin22	vsprintf	runtime/shims/gen/vsprintf.c	300:295	pp_vsprintf	hand	expression		(ap = ((ap + (4u > 4 ? 7 : 3)) & (4u > 4 ? -8 : -4)) + (4u > 4 ? 8 : 4) * 1u) + -1 * 4u
-runtime/shims/gen/vsprintf.c:317:53:st:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	317:53	pp_vsprintf	mech	cursor		--cp
-runtime/shims/gen/vsprintf.c:322:45:st:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	322:45	pp_vsprintf	mech	cursor		--cp
-runtime/shims/gen/vsprintf.c:327:53:st:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	327:53	pp_vsprintf	mech	cursor		--cp
-runtime/shims/gen/vsprintf.c:330:41:st:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	330:41	pp_vsprintf	mech	cursor		--cp
-runtime/shims/gen/vsprintf.c:335:53:st:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	335:53	pp_vsprintf	hand	expression		xdigs + (_ulong & 15) * 1u
-runtime/shims/gen/vsprintf.c:335:68:ld:u8:?bin17+xdigs	vsprintf	runtime/shims/gen/vsprintf.c	335:68	pp_vsprintf	hand	expression		xdigs + (_ulong & 15) * 1u
-runtime/shims/gen/vsprintf.c:343:53:st:u8:?unop	vsprintf	runtime/shims/gen/vsprintf.c	343:53	pp_vsprintf	mech	cursor		--cp
-runtime/shims/gen/vsprintf.c:544:25:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	544:25	pp___ecvt_internal	mech	var_index	var:_fp	_fp + 16
-runtime/shims/gen/vsprintf.c:553:44:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	553:44	pp___ecvt_internal	mech	var_index	var:p	p
-runtime/shims/gen/vsprintf.c:556:25:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	556:25	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:558:21:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	558:21	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:565:37:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	565:37	pp___ecvt_internal	mech	var_index	var:_fp	_fp + 16
-runtime/shims/gen/vsprintf.c:571:32:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	571:32	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:579:33:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	579:33	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:579:47:ld:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	579:47	pp___ecvt_internal	mech	cursor		++p
-runtime/shims/gen/vsprintf.c:581:37:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	581:37	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:583:37:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	583:37	pp___ecvt_internal	mech	var_index	var:p	p
-runtime/shims/gen/vsprintf.c:600:37:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	600:37	pp___ecvt_internal	mech	var_index	var:_fp	_fp + 16
-runtime/shims/gen/vsprintf.c:602:41:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	602:41	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:606:37:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	606:37	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:608:41:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	608:41	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:616:37:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	616:37	pp___ecvt_internal	mech	var_index	var:_fp	_fp + 16
-runtime/shims/gen/vsprintf.c:622:32:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	622:32	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:626:46:ld:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	626:46	pp___ecvt_internal	mech	cursor		--t
-runtime/shims/gen/vsprintf.c:646:40:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	646:40	pp___ecvt_internal	mech	var_index	var:p	p
-runtime/shims/gen/vsprintf.c:649:21:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	649:21	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:653:25:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	653:25	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:664:41:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	664:41	pp___ecvt_internal	mech	var_index	var:_fp	_fp + 16
-runtime/shims/gen/vsprintf.c:670:41:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	670:41	pp___ecvt_internal	mech	var_index	var:_fp	_fp + 16
-runtime/shims/gen/vsprintf.c:677:36:st:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	677:36	pp___ecvt_internal	mech	cursor		t++
-runtime/shims/gen/vsprintf.c:682:50:ld:u8:?unop	__ecvt_internal	runtime/shims/gen/vsprintf.c	682:50	pp___ecvt_internal	mech	cursor		--t
-runtime/shims/gen/vsprintf.c:732:41:st:u8:?unop	__round_helper	runtime/shims/gen/vsprintf.c	732:41	pp___round_helper	mech	cursor		--end
 render/snd_cmd_music_fade_handle.c:24:9:st:u32:?call:	snd_cmd_music_fade_handle	render/snd_cmd_music_fade_handle.c	24:9	pp_snd_cmd_music_fade_handle	mech	var_index	var:node	node + 12
 render/snd_cmd_music_fade_handle.c:25:9:st:f32:?call:	snd_cmd_music_fade_handle	render/snd_cmd_music_fade_handle.c	25:9	pp_snd_cmd_music_fade_handle	mech	var_index	var:node	node + 16
 render/model_record_f10_get.c:33:16:ld:f32:?bin17*88+?call:	model_record_f10_get	render/model_record_f10_get.c	33:16	pp_model_record_f10_get	mech	record_ptr	rec:results_menu_x:ptr	LDR(results_menu_x, e, ptr) + (sub * 88) * 1u + 16 * 1u
@@ -577,9 +509,6 @@ objects/car_exhaust_flames_update.c:83:121:ld:f32:?call:	car_exhaust_flames_upda
 objects/car_exhaust_flames_update.c:84:37:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	84:37	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 6 * 4u
 objects/car_exhaust_flames_update.c:85:37:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	85:37	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 7 * 4u
 objects/car_exhaust_flames_update.c:86:37:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	86:37	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 8 * 4u
-math/track_coin_mark_collected.c:35:48:ld:u32:?call:	track_coin_mark_collected	math/track_coin_mark_collected.c	35:48	pp_track_coin_mark_collected	mech	record_ptr	rec:default_car:object	LD(default_car, pp_ld_u8(record + 1 ), object) + 44
-math/track_coin_mark_collected.c:36:48:ld:u32:?call:	track_coin_mark_collected	math/track_coin_mark_collected.c	36:48	pp_track_coin_mark_collected	mech	record_ptr	rec:default_car:object	LD(default_car, pp_ld_u8(record + 1 ), object) + 44
-math/track_coin_mark_collected.c:53:52:ld:u32:?call:	track_coin_mark_collected	math/track_coin_mark_collected.c	53:52	pp_track_coin_mark_collected	mech	record_ptr	rec:default_car:object	LD(default_car, pp_ld_u8(record + 1 ), object) + 44
 audio/sound_emitter_schedule.c:74:45:ld:s32:?call:pp_call_i	sound_emitter_schedule	audio/sound_emitter_schedule.c	74:45	pp_sound_emitter_schedule	mech	var_index	var:temp_v0	temp_v0 + 16 * 1u
 audio/sound_emitter_schedule.c:74:87:ld:u8:?call:pp_call_i	sound_emitter_schedule	audio/sound_emitter_schedule.c	74:87	pp_sound_emitter_schedule	mech	var_index	var:temp_v0	temp_v0 + 26 * 1u
 audio/sound_emitter_schedule.c:74:128:ld:s32:?call:pp_call_i	sound_emitter_schedule	audio/sound_emitter_schedule.c	74:128	pp_sound_emitter_schedule	mech	var_index	var:temp_v0	temp_v0 + 60 * 1u
@@ -738,28 +667,6 @@ audio/musyx/hw_subframe_build.c:69:17:ld:u16:?call:	hw_subframe_build	audio/musy
 audio/musyx/hw_subframe_build.c:70:17:ld:u16:?call:	hw_subframe_build	audio/musyx/hw_subframe_build.c	70:17	pp_hw_subframe_build	mech	global_ptr	glob:g_hw.sfd_used_ptr	LD(g_hw.sfd_used_ptr)
 audio/musyx/hw_subframe_build.c:71:17:st:u16:?call:+?call:pp_ld_u16*2576	hw_subframe_build	audio/musyx/hw_subframe_build.c	71:17	pp_hw_subframe_build	mech	global_ptr	glob:g_hw.sfd_current	LD(g_hw.sfd_current) + pp_ld_u16(LD(g_hw.sfd_used_ptr)) * 2576u + 0
 audio/musyx/hw_subframe_build.c:71:50:ld:u16:?call:	hw_subframe_build	audio/musyx/hw_subframe_build.c	71:50	pp_hw_subframe_build	mech	global_ptr	glob:g_hw.sfd_used_ptr	LD(g_hw.sfd_used_ptr)
-audio/musyx/hwInitSamplePlayback.c:28:17:st:u16:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	28:17	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 32
-audio/musyx/hwInitSamplePlayback.c:29:17:st:u16:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	29:17	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 34
-audio/musyx/hwInitSamplePlayback.c:30:17:st:f32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	30:17	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 36
-audio/musyx/hwInitSamplePlayback.c:31:17:st:u16:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	31:17	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 40
-audio/musyx/hwInitSamplePlayback.c:33:9:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	33:9	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 44
-audio/musyx/hwInitSamplePlayback.c:34:9:st:f64:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	34:9	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 8
-audio/musyx/hwInitSamplePlayback.c:35:9:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	35:9	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 16
-audio/musyx/hwInitSamplePlayback.c:35:87:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	35:87	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 20
-audio/musyx/hwInitSamplePlayback.c:36:9:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	36:9	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 48
-audio/musyx/hwInitSamplePlayback.c:37:9:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	37:9	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 52
-audio/musyx/hwInitSamplePlayback.c:38:9:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	38:9	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 56
-audio/musyx/hwInitSamplePlayback.c:39:9:st:u8:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	39:9	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 93
-audio/musyx/hwInitSamplePlayback.c:40:13:ld:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	40:13	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 56
-audio/musyx/hwInitSamplePlayback.c:42:17:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	42:17	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 60
-audio/musyx/hwInitSamplePlayback.c:42:91:ld:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	42:91	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 48
-audio/musyx/hwInitSamplePlayback.c:42:169:ld:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	42:169	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 56
-audio/musyx/hwInitSamplePlayback.c:42:251:ld:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	42:251	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 52
-audio/musyx/hwInitSamplePlayback.c:43:21:ld:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	43:21	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 60
-audio/musyx/hwInitSamplePlayback.c:44:21:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	44:21	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 60
-audio/musyx/hwInitSamplePlayback.c:48:17:st:u32:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	48:17	pp_hwInitSamplePlayback	mech	global_ptr	glob:g_hw.voice_slots	LD(g_hw.voice_slots) + index * 104u + 60
-audio/musyx/hwInitSamplePlayback.c:52:92:st:u16:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	52:92	pp_hwInitSamplePlayback	mech	var_index	var:_t1	_t1
-audio/musyx/hwInitSamplePlayback.c:52:113:ld:u16:%index*104+?call:	hwInitSamplePlayback	audio/musyx/hwInitSamplePlayback.c	52:113	pp_hwInitSamplePlayback	mech	var_index	var:_t1	_t1
 audio/musyx/seq_track_events_handle.c:44:21:ld:u32:?call:+i*40	seq_track_events_handle	audio/musyx/seq_track_events_handle.c	44:21	pp_seq_track_events_handle	mech	global_ptr	glob:st_seq.current_context	LD(st_seq.current_context) + 1384 + i * 40u + 12
 audio/musyx/seq_track_events_handle.c:46:24:ld:u32:?call:+i*40	seq_track_events_handle	audio/musyx/seq_track_events_handle.c	46:24	pp_seq_track_events_handle	mech	global_ptr	glob:st_seq.current_context	LD(st_seq.current_context) + 1384 + i * 40u + 12
 audio/musyx/seq_track_events_handle.c:48:31:ld:u32:?call:+i*40	seq_track_events_handle	audio/musyx/seq_track_events_handle.c	48:31	pp_seq_track_events_handle	hand	expression		pp_ld_u32(LD(st_seq.current_context) + 1384 + i * 40u + 12 )
@@ -787,15 +694,6 @@ audio/musyx/seq_track_events_handle.c:117:153:st:u32:?call:+i*40	seq_track_event
 audio/musyx/seq_track_events_handle.c:117:168:ld:u32:?call:+i*40	seq_track_events_handle	audio/musyx/seq_track_events_handle.c	117:168	pp_seq_track_events_handle	mech	var_index	var:_t1	_t1
 audio/musyx/voiceAllocate.c:37:11:ld:u8:?cond	voiceAllocate	audio/musyx/voiceAllocate.c	37:11	pp_voiceAllocate	hand	expression		music ? 0x8004FA1Au : 0x8004FA19u
 audio/musyx/voiceAllocate.c:38:11:ld:u8:?cond	voiceAllocate	audio/musyx/voiceAllocate.c	38:11	pp_voiceAllocate	hand	expression		music ? 0x800504C2u : 0x800504C3u
-audio/musyx/hw_sample_cache_resolve.c:84:13:st:u32:?call:	hw_sample_cache_resolve	audio/musyx/hw_sample_cache_resolve.c	84:13	pp_hw_sample_cache_resolve	mech	global_ptr	glob:head_038358	LD(head_038358)
-audio/musyx/hw_codebook_fetch.c:33:20:ld:u32:?call:	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	33:20	pp_hw_codebook_fetch	mech	var_index	var:n	n + 8
-audio/musyx/hw_codebook_fetch.c:41:13:st:u32:?call:	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	41:13	pp_hw_codebook_fetch	mech	var_index	var:nx	nx + 4
-audio/musyx/hw_codebook_fetch.c:45:13:st:u32:?call:	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	45:13	pp_hw_codebook_fetch	mech	var_index	var:head	head + 4
-audio/musyx/hw_codebook_fetch.c:63:5:st:u32:?call:*13	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	63:5	pp_hw_codebook_fetch	hand	two_bases		LD(g_recs) + LD(nrec) * 12u + 4
-audio/musyx/hw_codebook_fetch.c:64:5:st:u32:?call:*13	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	64:5	pp_hw_codebook_fetch	hand	two_bases		LD(g_recs) + LD(nrec) * 12u + 0
-audio/musyx/hw_codebook_fetch.c:65:5:st:u32:?call:*13	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	65:5	pp_hw_codebook_fetch	hand	two_bases		LD(g_recs) + LD(nrec) * 12u + 8
-audio/musyx/hw_codebook_fetch.c:65:48:ld:u32:?call:	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	65:48	pp_hw_codebook_fetch	mech	var_index	var:n	n + 8
-audio/musyx/hw_codebook_fetch.c:67:12:ld:u32:?call:	hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c	67:12	pp_hw_codebook_fetch	mech	var_index	var:n	n + 8
 audio/musyx/synth_voices_update.c:46:19:ld:u32:%s2+%target	synth_voices_update	audio/musyx/synth_voices_update.c	46:19	ramp	hand	two_bases		s2 + target
 audio/musyx/synth_voices_update.c:46:45:ld:u32:%s2+%time	synth_voices_update	audio/musyx/synth_voices_update.c	46:45	ramp	hand	two_bases		s2 + time
 audio/musyx/synth_voices_update.c:46:74:ld:u32:%rate+%s2	synth_voices_update	audio/musyx/synth_voices_update.c	46:74	ramp	hand	two_bases		s2 + rate

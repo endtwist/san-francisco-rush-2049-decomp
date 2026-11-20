@@ -79,7 +79,7 @@ PPRet pp_thunk_path_nearest_point_set(const PPArg *a)
         RoadPointV *search;
 
         scan_range(state, path, &start, &stop);
-        search = nt_get_points_stride(routes[nat_idx(path, 6)].points, stop, 8);
+        search = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 6)].points), stop, 8);
         u32 base = selector >= 0 ? nt_word(nat_map_n64(road_graph.branches) + (u32)selector * 16u + 12u) : nat_map_n64(route_pts);
         RoadPointV *ref = nt_get_points(base, (s32)point + 1);
 

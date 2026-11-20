@@ -30,9 +30,9 @@ u32 pp_dataGetMacro(u16 key)
         unk_80042630 = first;
         MX_CHECK(first, arr_8003E228);
         /* the key record starts 4 bytes before its only member */
-        data_lookup.macro_result = sndBSearch(MX_ADDR(&unk_80042638) - 4u, MX_ADDR(&arr_8003E228[first]), count, 8, 0x80016BF8u);
+        data_lookup.macro_result = MX_PTR(arr_8003E228_t, sndBSearch(MX_ADDR(&unk_80042638) - 4u, MX_ADDR(&arr_8003E228[first]), count, 8, 0x80016BF8u));
         if (data_lookup.macro_result != 0) {
-            return MX_PTR(arr_8003E228_t, data_lookup.macro_result)->payload;
+            return data_lookup.macro_result->payload;
         }
     }
     return 0;

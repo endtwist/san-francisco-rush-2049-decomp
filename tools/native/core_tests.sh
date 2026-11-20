@@ -2,6 +2,7 @@
 # tools/native/core_tests.sh [BUILD_DIR] -- the standalone tests of the native state (game/native): no game runtime is linked, nothing
 # is recorded. Each program is built with AddressSanitizer and UBSan.
 #   ser_test    the serializer: random RDRAM images round-trip byte for byte, one native home per byte, pointer statistics
+#   nested_test nested struct arrays of the model (spec member STRUCT[N:ES]) on internal_state: element leaves, export, pointers to elements
 #   tree_test   a heap object graph made by nat_obj_at, walked by the converted tree_walk of tools/native/proof, exported again
 #   heap_test   the native heap against the game's own heap functions (game/memory/heap_*.c): 5 operations, random sequences
 #   sample_test SampleSource / SampleBank (game/native/loaders/nl_samplebank.h): the word codec round-trips 80 million words; the real sample bank
@@ -25,6 +26,9 @@ M=$G/memory
 echo "== ser_test (random images)"
 cc $CF $NAT "$HERE/ser_test.c" -lm -o "$B/ser_test" 2>/dev/null
 "$B/ser_test" --random 4 1
+echo "== nested_test (nested struct arrays: the deflate state internal_state)"
+cc $CF $NAT "$HERE/nested_test.c" -lm -o "$B/nested_test" 2>/dev/null
+"$B/nested_test"
 echo "== tree_test"
 cc $CF $NAT "$HERE/proof/tree_walk.c" "$HERE/tree_test.c" -lm -o "$B/tree_test" 2>/dev/null
 "$B/tree_test"

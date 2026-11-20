@@ -16,121 +16,143 @@
  * 0x80096734. Ids 101-119 also get their PTHD records offset. It finishes by
  * setting the loaded byte and calling res_models_mirror_apply.
  *
+ * Native: the slot, the three per-slot tables, the count of PTHD records and the flags are the model's members. The chunk table is a local ResTab
+ * (res_chunks_init / res_chunks_rebase / lookup_with_output of game/memory take it by pointer); the chunk records themselves (object, texture,
+ * palette and path records of the resource) are words of the resource at the addresses the chunk table gives: the relocation is the addition the
+ * file format asks for, done on those words (nat_word_get / nat_word_put). The native loader of the end state (nl_res, nat_res_load) builds these
+ * records with absolute pointers and does none of this; until the switch the function does what the original did to the words.
+ * Under the harness the callees are the recorded calls (NAT_CALL), their effect on the chunk table cells comes from the recording.
+ *
  * ROM: 0x80096CA8 (1204 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/nat_view.h"
+#include "native/nat_reschunks.h"
 #include "rom_calls.h"
-#include "records.h"
+
+typedef struct DlCmd {
+    u32 w0, w1;
+} DlCmd;
 
 void pp_res_slot_fixup(s32 slot, s32 first);
+void pp_res_chunks_init(ResTab *table, u32 header);
+void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
+s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
+/* rom_calls.h names the registry calls of these two: the native functions are declared and called by the parenthesised name */
+void (dl_image_addrs_rebase)(DlCmd *start, DlCmd *end, s32 base);
+void (dl_relocate)(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask);
+void pp_res_models_mirror_apply(s32 index);
+
+#define FRAME_SIZE 32      /* PP_FRAME size of the original */
+#define CTX_SLOT 20        /* its chunk table (ResTab, 12 bytes) */
+#define SIZE_SLOT 8        /* the size lookup_with_output returned for the texture display lists */
+#define CTX_ADDR NAT_FRAME_ADDR(FRAME_SIZE, CTX_SLOT)
+#define SIZE_ADDR NAT_FRAME_ADDR(FRAME_SIZE, SIZE_SLOT)
+
+#define KEY_OBHD 1329743940   /* 'OBHD' */
+#define KEY_TXHD 1415071812   /* 'TXHD' */
+#define KEY_PLHD 1347176516   /* 'PLHD' */
+#define KEY_PTHD 1347700804   /* 'PTHD' */
+#define KEY_TXLD 1415072836   /* 'TXLD' */
+#define KEY_IMAG 1229799751   /* 'IMAG' */
+
+/* the word at N64 address `a` of the resource, and a halfword of it (big-endian) */
+static u32 res_word(u32 a) { return nat_word_get(a); }
+static s16 res_half(u32 a) { return (s16)(nat_word_get(a & ~3u) >> ((a & 2u) ? 0 : 16)); }
+static void res_word_add(u32 a, u32 delta) { nat_word_put(a, nat_word_get(a) + delta); }
 
 /* res_slot_fixup @ 0x80096CA8 */
 void pp_res_slot_fixup(s32 slot, s32 first)
 {
-    PP_FRAME(_fp, 32);
-    {
-        u32 r;
-        s32 flags;
-        u32 src;
-        u32 base;
-        u32 objs;
-        u32 texs;
-        u32 pals;
-        s32 i;
-        s32 j;
-        s32 fix;
-        s32 tx;
-        s32 img;
-        r = 0x80156D38u + (u32)slot * 20u;
-        flags = 0;
-        if (pp_ld_s8(r + 3 /*ResSlot.f3*/) == 0)
-            {
-                pp_st_s8(r + 1 /*ResSlot.loaded*/, 1);
-                return;
+    ResSlot *r = &NAT_AT(arr_80156D38, slot);
+    model_tabs_t *objs = &NAT_AT(model_tabs, slot);
+    arr_80151AE8_t *texs = &NAT_AT(arr_80151AE8, slot);
+    arr_80138670_t *pals = &NAT_AT(arr_80138670, slot);
+    ResTab ctx;
+    u32 flags = 0;
+    u32 src;
+    u32 base = 0;
+    u32 objs_addr;
+    u32 paths_addr = 0;
+    u32 tex_lists;
+    s32 tex_size = 0;
+    u32 image;
+    s32 i;
+    s32 j;
+    s32 value;
+    u32 delta;
+    (void)ctx;
+    if (r->loaded_3 == 0) {
+        r->loaded = 1;
+        return;
+    }
+    if (first != 0 || r->sub != 0) {
+        if (num_humans == 1)
+            flags = 2;
+        else if (num_humans == 2)
+            flags = 4;
+        if (hhigh != 0)
+            flags = flags | 16;
+        else
+            flags = flags | 8;
+        if (r->sub != 0)
+            src = res_word(r->p0C);
+        else
+            src = r->p0C;
+        if (first != 0) {
+            NAT_CALL(res_chunks_init(CTX_ADDR, src), pp_res_chunks_init(&ctx, src));
+        } else {
+            base = res_word(r->p0C) - r->w10;
+            NAT_CALL(res_chunks_rebase(CTX_ADDR, (s32)src, (s32)base), pp_res_chunks_rebase(&ctx, src, base));
+        }
+        r->w10 = res_word(r->p0C);
+        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_OBHD, nat_map_n64(&objs->count)), value = pp_lookup_with_output(&ctx, KEY_OBHD, &objs->count));
+        objs_addr = (u32)value;
+        objs->ptr = (NlModel *)nat_map_host(objs_addr);
+        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_TXHD, nat_map_n64(&texs->count)), value = pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count));
+        texs->first = (u32)value;
+        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_PLHD, nat_map_n64(&pals->count)), value = pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count));
+        pals->pal = (u32)value;
+        if (r->type >= 101 && r->type < 120) {
+            NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_PTHD, nat_map_n64(&unk_801392D4)), value = pp_lookup_with_output(&ctx, KEY_PTHD, &unk_801392D4.unk_0));
+            paths_addr = (u32)value;
+            venue_scene_records = (heap_80097798_1194272 *)nat_map_host(paths_addr);
+        }
+        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_TXLD, SIZE_ADDR), value = pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size));
+        tex_lists = (u32)value;
+        NAT_CALL(tex_size = (s32)*nat_cell(SIZE_ADDR), (void)0);
+        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_IMAG, 0), value = pp_lookup_with_output(&ctx, KEY_IMAG, NULL));
+        image = (u32)value;
+        NAT_CALL(dl_image_addrs_rebase(tex_lists, tex_lists + (u32)tex_size, (s32)image),
+                 (dl_image_addrs_rebase)((DlCmd *)nat_map_host(tex_lists), (DlCmd *)nat_map_host(tex_lists + (u32)tex_size), (s32)image));
+        for (i = 0; i < texs->count; i++)
+            res_word_add(texs->first + (u32)i * 36u + 24u, image);
+        for (i = 0; i < pals->count; i++)
+            res_word_add(pals->pal + (u32)i * 24u + 20u, image);
+        delta = first != 0 ? src : base;
+        if (first != 0) {
+            for (i = 0; i < objs->count; i++) {
+                for (j = 0; j < res_half(objs_addr + (u32)i * 88u + 22u); j++) {
+                    u32 sub = objs_addr + (u32)i * 88u + 32u + (u32)j * 16u;
+                    res_word_add(sub + 0, delta);
+                    res_word_add(sub + 4, delta);
+                    NAT_CALL(dl_relocate(res_word(sub + 0), (s32)delta, -1, mirror_b.unk_0_0 != 0, flags),
+                             (dl_relocate)((u8 *)nat_map_host(res_word(sub + 0)), (s32)delta, -1, mirror_b.unk_0_0 != 0, flags));
+                }
             }
-        if (first != 0 || pp_ld_s8(r + 5 /*ResSlot.f5*/) != 0)
-            {
-                if (LD(g_num_humans) == 1)
-                    {
-                        flags = 2;
-                    }
-                else
-                    if (LD(g_num_humans) == 2)
-                        {
-                            flags = 4;
-                        }
-                if (LD(hhigh) != 0)
-                    {
-                        flags = flags | 16;
-                    }
-                else
-                    {
-                        flags = flags | 8;
-                    }
-                if (pp_ld_s8(r + 5 /*ResSlot.f5*/) != 0)
-                    {
-                        src = pp_ld_u32(pp_ld_u32(r + 12 /*ResSlot.p0C*/));
-                    }
-                else
-                    {
-                        src = pp_ld_u32(r + 12 /*ResSlot.p0C*/);
-                    }
-                if (first != 0)
-                    {
-                        res_chunks_init(_fp + 0 + 20 /*ParseCtx.ctx*/, src);
-                        base = pp_ld_u32(_fp + 0 + 0 /*ParseCtx.base*/);
-                    }
-                else
-                    {
-                        base = pp_ld_u32(pp_ld_u32(r + 12 /*ResSlot.p0C*/)) - pp_ld_u32(r + 16 /*ResSlot.w10*/) * 1u;
-                        res_chunks_rebase(_fp + 0 + 20 /*ParseCtx.ctx*/, (s32)src, (s32)base);
-                    }
-                objs = 0x801161F4u + (u32)slot * 8u;
-                pp_st_u32(r + 16 /*ResSlot.w10*/, pp_ld_u32(pp_ld_u32(r + 12 /*ResSlot.p0C*/)));
-                STR(results_menu_x, objs, ptr, (u32)lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1329743940, objs + 4 /*Tab.count*/));
-                texs = 0x80151AE8u + (u32)slot * 8u;
-                pp_st_u32(texs + 0 /*Tab.ptr*/, (u32)lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1415071812, texs + 4 /*Tab.count*/));
-                pals = 0x80138670u + (u32)slot * 8u;
-                pp_st_u32(pals + 0 /*Tab.ptr*/, (u32)lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1347176516, pals + 4 /*Tab.count*/));
-                if (pp_ld_u8(r + 6 /*ResSlot.type*/) >= 101 && pp_ld_u8(r + 6 /*ResSlot.type*/) < 120)
-                    {
-                        pp_st_u32(0x801392D0u, (u32)lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1347700804, 0x801392D4u));
-                    }
-                tx = lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1415072836, _fp + 0 + 8 /*ParseCtx.size*/);
-                img = lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1229799751, 0);
-                dl_image_addrs_rebase(tx, tx + pp_ld_s32(_fp + 0 + 8 /*ParseCtx.size*/), img);
-                for (i = 0; i < pp_ld_s32(texs + 4 /*Tab.count*/); i++)
-                    {
-                        ({ u32 _t1 = pp_ld_u32(texs + 0 /*Tab.ptr*/) + (u32)i * 36u + 24 /*TexRec.w18*/; STR(heap_80097798_285280, _t1, w0, LDR(heap_80097798_285280, _t1, w0) + (u32)img * 1u); });
-                    }
-                for (i = 0; i < pp_ld_s32(pals + 4 /*Tab.count*/); i++)
-                    {
-                        ({ u32 _t2 = pp_ld_u32(pals + 0 /*Tab.ptr*/) + (u32)i * 24u + 20 /*PalRec.w14*/; STR(heap_80097798_285280, _t2, w0, LDR(heap_80097798_285280, _t2, w0) + (u32)img * 1u); });
-                    }
-                if (first != 0)
-                    {
-                        for (i = 0; i < LDR(results_menu_x, objs, count); i++)
-                            {
-                                for (j = 0; j < pp_ld_s16(LD(model_tabs, slot, ptr) + (u32)i * 88u + 22 /*ObjRec.nsub*/); j++)
-                                    {
-                                        ({ u32 _t3 = LDR(results_menu_x, objs, ptr) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/; STR(heap_80097798_285280, _t3, w0, LDR(heap_80097798_285280, _t3, w0) + (first != 0 ? src : base) * 1u); });
-                                        ({ u32 _t4 = LDR(results_menu_x, objs, ptr) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 4 /*SubRec.b*/; STR(heap_80097798_285280, _t4, w0, LDR(heap_80097798_285280, _t4, w0) + (first != 0 ? src : base) * 1u); });
-                                        dl_relocate(pp_ld_u32(LDR(results_menu_x, objs, ptr) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/), (s32)(first != 0 ? src : base), -1, LD(mirror_b) != 0, flags);
-                                    }
-                            }
-                    }
-                if (pp_ld_u8(r + 6 /*ResSlot.type*/) >= 101 && pp_ld_u8(r + 6 /*ResSlot.type*/) < 120)
-                    {
-                        for (i = 0; i < pp_ld_s32(0x801392D4u); i++)
-                            {
-                                ({ u32 _t5 = LD(venue_scene_records) + (u32)i * 36u + 28 /*TexRec.w1C*/; pp_st_u32(_t5, pp_ld_u32(_t5) + (first != 0 ? src : base) * 1u); });
-                                ({ u32 _t6 = LD(venue_scene_records) + (u32)i * 36u + 24 /*TexRec.w18*/; pp_st_u32(_t6, pp_ld_u32(_t6) + (first != 0 ? src : base) * 1u); });
-                            }
-                    }
-                pp_st_s8(r + 1 /*ResSlot.loaded*/, 1);
-                res_models_mirror_apply(slot);
+        }
+        if (r->type >= 101 && r->type < 120) {
+            for (i = 0; i < unk_801392D4.unk_0; i++) {
+                res_word_add(paths_addr + (u32)i * 36u + 28u, delta);
+                res_word_add(paths_addr + (u32)i * 36u + 24u, delta);
             }
+        }
+        r->loaded = 1;
+        NAT_CALL(res_models_mirror_apply(slot), pp_res_models_mirror_apply(slot));
     }
 }
 

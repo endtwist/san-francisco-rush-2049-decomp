@@ -17,6 +17,9 @@
 
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 
+/* the N64 address of the record table of a bank (the search callee still takes it); 0 when the bank has none */
+static u32 bank_addr(const model_tabs_t *tab) { return tab->ptr ? nat_map_n64(tab->ptr) : 0; }
+
 /* The name (up to 16 characters; a null or empty name becomes "AAANULLOBJ", the string the original read from 0x80120E68) is copied into the
  * 88-byte search key with the strncpy callee, and every loaded bank (model_tabs[i]: the address of its table of 88-byte records and the record count;
  * lang.unk_0_0 is the bank count) is searched with the bsearch callee. The callees still take N64 addresses (nat_map_n64 / nat_local_addr) and
@@ -47,7 +50,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
         if ((s8)res_slot_loaded_get(i) == 0) {
             continue;
         }
-        found = rom_bsearch(key_addr, NAT_AT(model_tabs, i).ptr, (u32)NAT_AT(model_tabs, i).count, 88u, 0x80095120u);
+        found = rom_bsearch(key_addr, bank_addr(&NAT_AT(model_tabs, i)), (u32)NAT_AT(model_tabs, i).count, 88u, 0x80095120u);
         if (found != 0) {
             break;
         }
@@ -56,7 +59,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
     if (found == 0) {
         return -1;
     }
-    return ((s32)(found - model_tabs[i].ptr) / 88) | (i << 10);
+    return ((s32)(found - bank_addr(&model_tabs[i])) / 88) | (i << 10);
 }
 
 PPRet pp_thunk_res_record_find_by_name(const PPArg *a)

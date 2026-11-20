@@ -3,6 +3,8 @@
 # each member line is `name N64_OFFSET KIND [TARGET]`, KIND one of s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr; for ptr, TARGET
 # is a struct name (omitted: untyped). Sources are named per struct; the offsets are the ones the ported code uses.
 # A member kind may be an array: KIND[N] (N elements one width apart) or KIND[N:ES] (N elements ES bytes apart, as in a table of records).
+# KIND may also be the name of another spec struct: STRUCT[N:ES] is a nested array of records (ES defaults to the struct's size); the C struct has the
+# array, the serializer tables list the leaf members of every element. `struct NAME SIZE heap` makes NAME the record type of a heap block of SIZE bytes.
 # `root NAME ADDR STRUCT COUNT [STRIDE] [fixed]`: a global array of a spec struct; `fixed` keeps COUNT (the generator otherwise grows an array over
 # free bytes the sessions touched). `extend BLOCK` + indented member lines: members added to a generated block (a root of the state map, by its
 # name) before overlaps are settled; an extension member replaces the generated members that share a byte with it.
@@ -441,6 +443,7 @@ struct VoiceState 416
   panning38                56    u32
   words40                  64    u32[2]
   pitch5C                  92    u32
+  sample_data58            88    u32
   sweepNumber48            72    u8[2]
   channel        74  u8
   set            75  u8
@@ -1247,6 +1250,9 @@ ptrglobal viewport_ptr ViewRecord
 # pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
 ptrfield hw_t 712 heap_8010FC80_7744   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases in heap_8010FC80_7744 (trace)
 ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the observed bases in heap_8010FC80_1920 (trace)
+#   active 0x80038344 / freel 0x80038348: the heads of the codebook cache's active list and free list (hw_codebook_cache_init, hw_codebook_fetch: the nodes of unk_80038338)
+ptrglobal active heap_8010FC80_1920
+ptrglobal freel heap_8010FC80_1920
 ptrglobal unk_80038350 heap_8010FC80_6144   # 0x80038350: 1122/1122 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal head_038358 heap_8010FC80_6144   # 0x80038358: 932/932 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal unk_8003835C heap_8010FC80_6144   # 0x8003835C: 320/320 of the observed bases in heap_8010FC80_6144 (trace)
@@ -1904,3 +1910,118 @@ struct ObjPool 24
   active 16 ptr ObjNode
   free   20 ptr
 global obj_pool 0x80151AA8 ObjPool
+# ---- U2-types-model (round 3), part 2: the deflate state of the game's zlib (game/inflate/*.c). The offsets and names are the ones the ported code
+# carries in its `s + OFF /*internal_state.NAME*/` comments (zlib 1.0.4 deflate.h on the N64: 32-bit pointers, big endian); widths from the accesses.
+# ct_data_s is one code / frequency / father / length node of a Huffman tree (4 bytes); the trees are nested struct arrays (dyn_ltree 573 nodes,
+# dyn_dtree 61, bl_tree 39), the descriptors tree_desc_s are three words.
+struct ct_data_s 4
+  freq 0 u16
+  code 0 u16
+  dad  2 u16
+  len  2 u16
+struct tree_desc_s 12
+  dyn_tree  0 ptr ct_data_s
+  max_code  4 s32
+  stat_desc 8 ptr
+struct internal_state 5800 heap
+  strm                  0 ptr
+  pending_buf           4 ptr
+  pending_out           8 ptr
+  pending              12 s32
+  w_size               20 u32
+  w_bits               24 u32
+  w_mask               28 u32
+  window               32 ptr
+  window_size          36 u32
+  prev                 40 ptr
+  head                 44 ptr
+  ins_h                48 u32
+  hash_size            52 u32
+  hash_bits            56 u32
+  hash_mask            60 u32
+  hash_shift           64 u32
+  block_start          68 s32
+  match_length         72 u32
+  prev_match           76 u16
+  match_available      80 s32
+  strstart             84 u32
+  match_start          88 u32
+  lookahead            92 u32
+  prev_length          96 u32
+  max_chain_length    100 u32
+  max_lazy_match      104 u32
+  level               108 s32
+  good_match          112 u32
+  nice_match          116 s32
+  dyn_ltree           120 ct_data_s[573:4]
+  dyn_dtree          2412 ct_data_s[61:4]
+  bl_tree            2656 ct_data_s[39:4]
+  l_desc             2812 tree_desc_s
+  d_desc             2824 tree_desc_s
+  bl_desc            2836 tree_desc_s
+  bl_count           2848 u16[16]
+  heap               2880 s32[573]
+  heap_len           5172 s32
+  heap_max           5176 s32
+  depth              5180 u8[573]
+  l_buf              5756 ptr
+  lit_bufsize        5760 u32
+  last_lit           5764 u32
+  d_buf              5768 ptr
+  opt_len            5772 u32
+  static_len         5776 u32
+  compressed_len     5780 u32
+  matches            5784 u32
+  last_eob_len       5788 s32
+  bi_buf             5792 u16
+  bi_valid           5796 s32
+
+# ---- U2-types-model (round 3), part 2: pointer words that were u32 in types.h. Pointee decided from the code that writes and reads the word.
+#   hw.voice_slots / hw.voice_block 0x80038294 / 0x80038298: the voice block hw_voices_alloc allocates (count x 104 bytes); both hold the same
+#   address, which is the first element of the root audio_voices (the trace votes heap_8010FC80_3328, the record of that first element)
+ptrfield hw_t 652 AudioState
+ptrfield hw_t 656 AudioState
+#   hw.sfd_used_ptr 0x800382D4: the address of the used-block counter of the current command buffer (hw_frame_begin: hw.sfd_used0 or hw.sfd_used1)
+ptrfield hw_t 716 u16
+#   hw.delay_loop 0x800382E8: the loop descriptor of the delay in the current command block (hw_subframe_build stores it in AudioBlock.loop and reads its
+#   length at +4); written only with zero in the game code (hw_delay_alloc, hw_delay_release frees it through the callback when it is not zero)
+struct AudioLoop 8
+  start  0 u32
+  length 4 s32
+ptrfield hw_t 736 AudioLoop
+#   data_lookup.macro_result / curve_result / keymap_result 0x80042640 / 0x80042678 / 0x80042688: the result of sndBSearch over the macro table (8-byte
+#   entries, arr_8003E228), the curve table (CurveEntry) and the keymap table (arr_8003C618): dataGetMacro / dataGetCurve / dataGetKeymap return its payload
+ptrfield data_lookup_t 0 arr_8003E228_t
+ptrfield data_lookup_t 56 CurveEntry
+ptrfield data_lookup_t 72 arr_8003C618_t
+#   snd_buffers.listener / voice_manager 0x8011025C / 0x80110260: the listener block (5 records of 60 bytes) and the voice entity block (64 records of 44
+#   bytes) voice_buffers_alloc makes; typed as the record of the first element (the trace's block types)
+ptrfield snd_buffers_t 0 heap_800C84FC_320
+ptrfield snd_buffers_t 4 heap_800C84FC_2816
+#   players.handle 0x8014A160 (+0x48 of the player record): the player's profile slot, the address of a cell of default_car[] (player_coin_count and
+#   track_coin_collected store &default_car[selector] on first use; pak_ghost_save takes it); default_car.object 0x80146150 + 4 * i: the save slot record of
+#   that player (SaveSlot, 48 bytes at 0x801391F8 + 48 * i, `data` at +44: arr_801391F8_t). native/profile_types.h names the chain slot -> object -> resource.
+ptrfield PlayerRec 72 default_car_t
+ptrfield default_car_t 0 arr_801391F8_t
+#   models.obj 0x8012E708 + 68 * i (ModelRec.obj, +8) is NOT typed: the object handle names a transform whose owner differs (the transform pool, an effect object,
+#   a car part: native/../render/scene_native.h), so a pointer type of one of them would put the f32 at +36 at the wrong native member for the others; the
+#   word stays an address word read through the address map until the owners share a type
+#   heap_800B2DF8_832.record (+0): the first word of a movcoll body, the record the body was made from (object_box_car_collide reads its radius and box):
+#   the same pointer as MovcollBody.record
+ptrfield heap_800B2DF8_832 0 MovcollRec
+#   ghost_44024.base (ghost_8012E6F8 +44024, the word of the profile data block): the profile (the loader's 0x810-byte NlProfile, game/native/loaders/nl_save.h);
+#   no converted code reads the word yet
+ptrfield ghost_8012E6F8_t 44024 ext:NlProfile
+#   0x80153F18: the request array of the DMA list, 12-byte entries (the same record as the request list of the sample cache, 0x8003802C)
+ptrglobal unk_80153F18 PiRequest
+#   model_tabs.ptr 0x801161F4 + 8 * slot (the legacy record results_menu_x): the table of 88-byte object records of the resource in the slot (OBHD, `count`
+#   records, four levels each): the loader's NlModel array (game/native/loaders/nl_objs.h). The loader owns the memory; the model points at it.
+ptrfield model_tabs_t 0 ext:NlModel
+#   routes.points 0x8012E5EC + 8 * k (Route.points, +4): the 8-byte points of the k-th AI path (NlRoutePath.pts of the route resource, native/loaders/nl_formats.h);
+#   road_data_load points it behind the path header it copies, the path and camera code reads the points through it
+ptrfield Route 4 ext:NlRoutePt8
+
+# ---- U2-types-model round 3: control configs. A player's button config is 10 signed bytes (an index into ctrl_button_table per button); the five
+# configs are at 0x8013C068 (controls_map_apply indexes them by the player's selector). The trace only touched byte +2 of a config (steer_kind).
+extend ctrl_config
+  values 0 s8[10]

@@ -59,7 +59,7 @@ PPRet pp_thunk_track_coin_collected(const PPArg *a)
         s32 index = (s32)a[0].v.i;
         const PlayerRec *player = &players[nat_idx(index, 4)];
         const ProfileOwner *owner = nat_profile_owner_view(nat_map_n64(&default_car[nat_idx(player->port, 4)]));
-        u32 ref = player->handle_48;
+        u32 ref = player->handle_48 ? nat_map_n64(player->handle_48) : 0;
         const ProfileObject *ref_car = ref ? nat_profile_object_view(nat_peek_u32(ref)) : NULL;
 
         r.i = pp_track_coin_collected(player, owner, ref_car, (s32)a[1].v.i);

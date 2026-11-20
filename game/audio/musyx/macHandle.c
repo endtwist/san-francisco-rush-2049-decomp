@@ -15,20 +15,24 @@
  * wait-for-key-off, or when the hardware voice goes inactive for a
  * wait-for-sample-end; a deadline of 0xFFFFFFFF waits forever.
  *
+ * Native: the voice state is a VoiceState, the current command the global cmd (cmd_t, a shared copy of the command being run), the
+ * counters globals of the model. The handlers are the synth_mcmd_* functions; each is called with the addresses of the voice state and of the
+ * command (the registry call of the original, checked against the recorded call log under the harness).
+ *
  * ROM: 0x80023E9C (2796 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
-#define CMD    0x80056228u   /* shared copy of the current 8-byte macro command */
-#define COUNT  0x80056200u   /* u8 commands executed in this slice */
-#define TICKS  0x8004BE90u   /* u32 ticks per audio frame */
+void pp_macHandle(VoiceState *v);
 
-static u32 handler(u32 v, u32 op)
+static u32 handler(VoiceState *v, u32 op)
 {
-#define H(addr, nm) return pp_call_i(addr, "ii", nm, 2, pp_ai(v), pp_ai(CMD)) & 0xFF
-#define H3(addr, nm, k) return pp_call_i(addr, "iii", nm, 3, pp_ai(v), pp_ai(CMD), pp_ai(k)) & 0xFF
+#define H(addr, nm) return pp_call_i(addr, "ii", nm, 2, pp_ai(nat_map_n64(v)), pp_ai(nat_map_n64(&cmd))) & 0xFF
+#define H3(addr, nm, k) return pp_call_i(addr, "iii", nm, 3, pp_ai(nat_map_n64(v)), pp_ai(nat_map_n64(&cmd)), pp_ai(k)) & 0xFF
     switch (op) {
     case 0x00: H(0x80021BC0u, "synth_mcmd_end");
     case 0x01: H(0x80021BF0u, "synth_mcmd_stop");
@@ -96,139 +100,135 @@ static u32 handler(u32 v, u32 op)
 #undef H3
 }
 
-void pp_macHandle(u32 v)
+
+void pp_macHandle(VoiceState *v)
 {
-    u32 f = pp_ld_u32(v + 0x24), t, i;
+    u32 f = v->flags, t;
 
     if (f & 3) {
         if (f & 1) {
-            pp_st_u32(v + 0x24, f & ~1u);
-            hwBreak(pp_ld_u32(v + 0x60) & 0xFF);
-            f = pp_ld_u32(v + 0x24);
+            v->flags = f & ~1u;
+            hwBreak(v->identifier & 0xFF);
+            f = v->flags;
         }
         if (f & 0x40) {
-            pp_st_u32(v + 0x24, 0);
-            voiceFree(v);
+            v->flags = 0;
+            voiceFree(nat_map_n64(v));
             return;
         }
-        inpInit(v);
+        inpInit(nat_map_n64(v));
         {
-            u32 b52 = pp_ld_u8(v + 0x52), b53 = pp_ld_u8(v + 0x53), b54 = pp_ld_u8(v + 0x54);
-            u32 b55 = pp_ld_u8(v + 0x55), b56 = pp_ld_u8(v + 0x56), r, v1;
-            pp_st_u32(v + 0x38, b53 << 16);
-            pp_st_u32(v + 0x30, b52 << 16);
-            pp_st_u32(v + 0x34, b52 << 16);
-            pp_st_u8(v + 0x4A, (u8)b54);
-            pp_st_u8(v + 0x4B, (u8)b55);
-            pp_st_u8(v + 0x2F, (u8)b56);
+            u32 b52 = v->volume52, b53 = v->panning53, b54 = v->channel54;
+            u32 b55 = v->channel55, b56 = v->section56, r, v1;
+            v->panning38 = b53 << 16;
+            v->volume30 = b52 << 16;
+            v->originalVolume34 = b52 << 16;
+            v->channel = (u8)b54;
+            v->set = (u8)b55;
+            v->volume_curve = (u8)b56;
             r = inpGetMidiLastNote(b54, b55);
             /* ROM: v1 = (+0x4E << 8) | +0x4F, used only as a byte: the low byte +0x4F */
-            v1 = pp_ld_u8(v + 0x4F);
-            pp_st_u8(v + 0xC1, (u8)(r == 0xFF ? v1 : r));
-            inpSetMidiLastNote(pp_ld_u8(v + 0x4A), pp_ld_u8(v + 0x4B), v1);
+            v1 = v->base_key & 0xFF;
+            v->original_key = (u8)(r == 0xFF ? v1 : r);
+            inpSetMidiLastNote(v->channel, v->set, v1);
         }
-        voiceSetLastStarted(v);
-        t = pp_ld_u32(v + 0x24);
-        pp_st_u8(v + 0x68, 0);
-        pp_st_u8(v + 0x170, 0);
-        pp_st_u8(v + 0x17C, 0);
-        pp_st_u8(v + 0xB8, 0x20);
-        pp_st_u32(v + 0x8C, 0);
-        pp_st_u32(v + 0x90, 0x64);
-        pp_st_u8(v + 0x6A, 2);
-        pp_st_u8(v + 0x6B, 2);
-        pp_st_u32(v + 0x16C, 0);
-        pp_st_u32(v + 0x178, 0);
-        pp_st_u32(v + 0x1C, 0);
-        pp_st_u32(v + 0x20, 0);
-        pp_st_u32(v + 0x5C, 0x4000AC44u);
-        pp_st_u32(v + 0x24, t & 8);
-        pp_st_u8(v + 0x98, 0);
-        pp_st_u8(v + 0x99, 0x80);
-        pp_st_u8(v + 0x9A, 0);
-        pp_st_u8(v + 0x69, 0);
-        pp_st_u8(v + 0x48, 0);
-        pp_st_u8(v + 0x49, 0);
-        pp_st_u32(v + 0x40, 0);
-        pp_st_u32(v + 0x44, 0);
-        pp_st_u8(v + 0x171, 0);
-        pp_st_u8(v + 0x17D, 0);
-        pp_st_u8(v + 0xB9, 0x00);
-        pp_st_u8(v + 0xC2, 0);
-        pp_st_u8(v + 0xC3, 0);
-        pp_st_u8(v + 0xBE, pp_ld_u8(v + 0xBF));
-        for (i = 0; i < 16; i++)
-            pp_st_u16(v + 0x180 + 2 * i, 0);
-        pp_st_u32(v + 0xA0, 0);
-        pp_st_u32(v + 0xA4, 0);
+        voiceSetLastStarted(nat_map_n64(v));
+        t = v->flags;
+        v->loop68 = 0;
+        v->lfo170 = 0;
+        v->lfo17C = 0;
+        v->pitch_bend = 0x2000;
+        v->glide = 0;
+        v->stored90 = 0x64;
+        v->bend_range_down = 2;
+        v->bend_range_up = 2;
+        v->lfo_vj_period_16C = 0;
+        v->lfo_1_period = 0;
+        v->trap1C = 0;
+        v->trap20 = 0;
+        v->pitch5C = 0x4000AC44u;
+        v->flags = t & 8;
+        v->state98 = 0;
+        v->depth99 = 0x80;
+        v->flag9A = 0;
+        v->sweepNumber48[0] = 0;
+        v->sweepNumber48[1] = 0;
+        v->words40[0] = 0;
+        v->words40[1] = 0;
+        v->output_level = 0;
+        v->output_level_lo = 0;
+        v->groupBE = v->groupBF;
+        memset(v->variables, 0, sizeof v->variables);
+        v->wait_base = 0;
+        v->wait_clock = 0;
     }
 
     /* .L800240AC: pending jump */
-    t = pp_ld_u32(v + 0x20);
+    t = v->trap20;
     if (t != 0) {
-        f = pp_ld_u32(v + 0x24);
+        f = v->flags;
         if (!(f & 0x40000000u) && (f & 8)) {
-            u32 ret = pp_ld_u32(v + 0x1C);
-            pp_st_u32(v + 0x04, t);
-            pp_st_u32(v + 0x9C, 0);
-            pp_st_u32(v + 0x1C, 0);
-            pp_st_u32(v + 0x20, 0);
-            pp_st_u32(v + 0x00, ret);
+            u32 ret = v->trap1C;
+            v->current04 = t;
+            v->deadline9C = 0;
+            v->trap1C = 0;
+            v->trap20 = 0;
+            v->command00 = ret;
         }
     }
 
-    if (pp_ld_u32(v + 0x9C) == 0) {
+    if (v->deadline9C == 0) {
         /* run macro commands */
-        ST(st_count, 0);
+        count = 0;
         for (;;) {
-            u32 n = (u32)LD(st_count) + 1, pc, op;
-            ST(st_count, (u8)n);
+            u32 n = (u32)count + 1, pc, op;
+            count = (u8)n;
             if ((n & 0xFF) >= 0x21)
                 break;
-            pc = pp_ld_u32(v + 4);
-            ST(g_cmd, pp_ld_u32(pc));
-            pp_st_u32(CMD + 4, pp_ld_u32(pp_ld_u32(v + 4) + 4));
-            pp_st_u32(v + 4, pp_ld_u32(v + 4) + 8);
-            op = LD(g_cmd) & 0x7F;
+            pc = v->current04;
+            cmd.unk_0 = mx_ld_u32(pc);
+            cmd.unk_4 = mx_ld_u32(v->current04 + 4);
+            v->current04 += 8;
+            op = cmd.unk_0 & 0x7F;
             if (op < 0x72 && handler(v, op) != 0)
                 break;
         }
-        pp_st_u32(v + 0xA4, pp_ld_u32(v + 0xA4) + LD(ticks_04BE90));
+        v->wait_clock += ticks_04BE90;
         return;
     }
 
     /* .L80024880: waiting */
-    t = pp_ld_u32(v + 0xA4);
-    f = pp_ld_u32(v + 0x24);
-    pp_st_u32(v + 0xA4, t + LD(ticks_04BE90));
+    t = v->wait_clock;
+    f = v->flags;
+    v->wait_clock = t + ticks_04BE90;
     if ((f & 4) && !(f & 0x40000000u) && (f & 8)) {
-        u32 now = pp_ld_u32(v + 0xA4);
-        pp_st_u32(v + 0x24, f & ~4u);
-        f = pp_ld_u32(v + 0x24);
-        pp_st_u32(v + 0x9C, 0);
-        pp_st_u32(v + 0xA0, now);
+        u32 now = v->wait_clock;
+        v->flags = f & ~4u;
+        f = v->flags;
+        v->deadline9C = 0;
+        v->wait_base = now;
     }
     if (f & 0x100000u) {
-        if (hwIsActive(pp_ld_u32(v + 0x60) & 0xFF) == 0) {
-            u32 fl = pp_ld_u32(v + 0x24), now = pp_ld_u32(v + 0xA4);
-            pp_st_u32(v + 0x24, fl & 0xFFEFFFFFu);
-            pp_st_u32(v + 0x9C, 0);
-            pp_st_u32(v + 0xA0, now);
+        if (hwIsActive(v->identifier & 0xFF) == 0) {
+            u32 fl = v->flags, now = v->wait_clock;
+            v->flags = fl & 0xFFEFFFFFu;
+            v->deadline9C = 0;
+            v->wait_base = now;
         }
     }
-    t = pp_ld_u32(v + 0x9C);
+    t = v->deadline9C;
     if (t == 0xFFFFFFFFu)
         return;
-    if (pp_ld_u32(v + 0xA4) < t)
+    if (v->wait_clock < t)
         return;
-    pp_st_u32(v + 0xA0, t);
-    pp_st_u32(v + 0x9C, 0);
+    v->wait_base = t;
+    v->deadline9C = 0;
 }
 
 PPRet pp_thunk_macHandle(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_macHandle(a[0].v.i);
+    pp_macHandle((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_macHandle = { "macHandle", 0x80023E9Cu, "i", 'v', 32, pp_thunk_macHandle, 'o' };

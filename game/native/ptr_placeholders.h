@@ -9,11 +9,6 @@
 typedef struct CellU16 {
     u16 f_0;  /* N64 +0x0 */
 } CellU16;
-typedef struct DmaRequest {
-    u32 f_0;  /* N64 +0x0 */
-    u32 f_4;  /* N64 +0x4 */
-    u32 f_8;  /* N64 +0x8 */
-} DmaRequest;
 typedef struct ForceCurve {
     f32 f_0;  /* N64 +0x0 */
     f32 f_4;  /* N64 +0x4 */
@@ -48,19 +43,6 @@ typedef struct List {
     u32 f_8;  /* N64 +0x8 */
     u32 f_12;  /* N64 +0xC */
 } List;
-typedef struct LookupEntry {
-    u32 f_0;  /* N64 +0x0 */
-    u8 gap_4[2];
-    u16 f_6;  /* N64 +0x6 */
-} LookupEntry;
-typedef struct MessageNode {
-    u32 f_0;  /* N64 +0x0 */
-    u32 f_4;  /* N64 +0x4 */
-    f32 f_8;  /* N64 +0x8 */
-    f32 f_12;  /* N64 +0xC */
-    f32 f_16;  /* N64 +0x10 */
-    u32 f_20;  /* N64 +0x14 */
-} MessageNode;
 typedef struct ph_PolyCell ph_PolyCell;   /* incomplete: record PolyCell */
 typedef struct ph_SequenceOptions ph_SequenceOptions;   /* incomplete: record SequenceOptions */
 typedef struct Vec3 {
@@ -68,10 +50,8 @@ typedef struct Vec3 {
     f32 f_4;  /* N64 +0x4 */
     f32 f_8;  /* N64 +0x8 */
 } Vec3;
-typedef struct ph_ct_data_s ph_ct_data_s;   /* incomplete: record ct_data_s */
 typedef struct ph_gfxp ph_gfxp;   /* incomplete: record gfxp */
 typedef struct ph_heap_800B10D4_512 ph_heap_800B10D4_512;   /* incomplete: record heap_800B10D4_512 */
-typedef struct ph_internal_state ph_internal_state;   /* incomplete: record internal_state */
 typedef struct ptrshape_1 {
     u8 gap_0[16];
     f32 f_16;  /* N64 +0x10 */
