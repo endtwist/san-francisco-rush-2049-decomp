@@ -2170,7 +2170,6 @@ count arr_8011F060 4
 # ---- round 3, U3-pointers-audio: the tables car_model_build reads. The car texture words are entries 3..15 (and the default one, 16) of texdef_ref; the
 # table that picks a car's texture by variant row (up to 14 rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
 array car_tex_index 0x8011157C s8 182
-global unk_8016137A 0x8016137A u16
 # ---- round 3, task U4: frontend and save.
 #   the symbol table of the circuit code (code_symbols.chars points at it: 32 characters, code_bits_begin inverts it)
 array code_symbol_chars 0x8012108C u8 32

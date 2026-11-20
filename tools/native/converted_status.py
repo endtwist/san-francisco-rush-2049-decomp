@@ -36,6 +36,11 @@ def main():
         for f in git('diff', '--name-only', 'native/core', b, '--', 'game').split():
             if f.endswith('.c'):
                 lane_of.setdefault(f, b[len('native/'):])
+    # round 3 lanes (native/r3-*): the same, after the round 2 lanes
+    for b in sorted(git('branch', '--list', 'native/r3-*', '--format=%(refname:short)').split()):
+        for f in git('diff', '--name-only', 'native/core', b, '--', 'game').split():
+            if f.endswith('.c'):
+                lane_of.setdefault(f, b[len('native/'):])
     changed = git('diff', '--name-only', 'native/core', 'HEAD', '--', 'game').split()
     out = []
     for f in changed:

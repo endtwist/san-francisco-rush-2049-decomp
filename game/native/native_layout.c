@@ -3134,8 +3134,7 @@ hud_8015F734_t hud_8015F734;
 s32 unk_8015F738;
 Xform xform_pool[131];
 s32 airborne;
-u16 arr_80161368[9];
-u16 unk_8016137A;
+u16 arr_80161368[10];
 hud_options_t hud_options;
 s32 unk_80161380;
 rates_t rates;
@@ -420837,8 +420836,7 @@ const NatRoot nat_roots[] = {
     { "unk_8015F738", (void *)&unk_8015F738, 0x8015F738u, 1, 4, 4, -1, 4, 4 },
     { "xform_pool", (void *)xform_pool, 0x8015F740u, 131, 48, sizeof(Xform), 2480, 0, 0 },
     { "airborne", (void *)&airborne, 0x80161360u, 1, 4, 4, -1, 4, 4 },
-    { "arr_80161368", (void *)arr_80161368, 0x80161368u, 9, 2, 2, -1, 3, 2 },
-    { "unk_8016137A", (void *)&unk_8016137A, 0x8016137Au, 1, 2, 2, -1, 3, 2 },
+    { "arr_80161368", (void *)arr_80161368, 0x80161368u, 10, 2, 2, -1, 3, 2 },
     { "hud_options", (void *)&hud_options, 0x8016137Cu, 1, 1, sizeof(hud_options_t), 482, 0, 0 },
     { "unk_80161380", (void *)&unk_80161380, 0x80161380u, 1, 4, 4, -1, 4, 4 },
     { "rates", (void *)&rates, 0x80161388u, 1, 12, sizeof(rates_t), 488, 0, 0 },
@@ -430917,7 +430915,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13211;
+const unsigned nat_nroots = 13210;
 const NatHeapType nat_heap_types[] = {
     { 28, 2547 },
     { 160, 2384 },

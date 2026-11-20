@@ -46,7 +46,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     slot->id_0[0] = scene_node_create_owned(NAT_AT(texframes, resource_index + 0).tex_id_0, palette, (s16)-1, base | 24, index, 0, mode);
     slot->body_10 = scene_node_create_owned(NAT_AT(texframes, resource_index + 1).tex_id_0, palette, (s16)slot->id_0[0], base | 128, index, (s16)-1, mode);
     slot->node = scene_node_create_owned(NAT_AT(texframes, resource_index + 2).tex_id_0, palette, (s16)slot->id_0[0], base | 2637952, index, (s16)-1, mode);
-    texture = unk_8016137A;
+    texture = NAT_AT(arr_80161368, 9);   /* the texture index word of the model file, the tenth halfword of the table */
     scene_node_tex_set((s16)slot->node, NAT_AT(arr_80151AE8, texture >> 10).first + (u32)((texture & 1023) * 36), -1);
     model = &NAT_AT(models, (s16)slot->node);
     if (!mode) {

@@ -3132,8 +3132,7 @@ root	hud_8015F734		0x8015F734	0	1	1	1	be	struct	hud_8015F734_t
 root	unk_8015F738		0x8015F738	0	4	1	4	be	s32				3
 root	xform_pool		0x8015F740	0	48	131	48	be	struct	Xform			
 root	airborne		0x80161360	0	4	1	4	be	s32				10
-root	arr_80161368		0x80161368	0	2	9	2	be	u16				6
-root	unk_8016137A		0x8016137A	0	2	1	2	be	u16				1000000
+root	arr_80161368		0x80161368	0	2	10	2	be	u16				6
 root	hud_options		0x8016137C	0	1	1	1	be	struct	hud_options_t			
 root	unk_80161380		0x80161380	0	4	1	4	be	s32				3
 root	rates		0x80161388	0	12	1	12	be	struct	rates_t			
