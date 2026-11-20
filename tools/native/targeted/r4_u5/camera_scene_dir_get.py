@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
 
 TEMPLATE = {'addr': 0x800C1A00, 'sym': b'camera_scene_dir_get', 'ret': 'v'}
+OUT = 0x80152818 + 0xA4      # three consecutive f32 members of a car record (game_car[0].V_A4): mapped, so the written result shows
 
 
 def seeds(D):
@@ -28,5 +29,5 @@ def seeds(D):
                     for k in range(count):
                         lib.camera(w, k, ids[k], idx=idx, mode=mode, f10=lib.rnd_f(rng, -2, 2), rng=rng)
                     query = 99 if want == 99 else 10 + min(want, 3) if want < 3 else 13
-                    out.append({'args': [query, lib.STACK - 64], 'words': w, 'kids': []})
+                    out.append({'args': [query, OUT], 'words': w, 'kids': []})
     return out

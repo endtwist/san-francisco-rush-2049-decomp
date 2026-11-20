@@ -21,6 +21,7 @@
 #include <stddef.h>
 #include "pp_rt.h"
 #include "native/nat_idx.h"
+#include "native/types.h"
 #include "native/nat_thunk.h"
 #include "camera/camera_native.h"
 

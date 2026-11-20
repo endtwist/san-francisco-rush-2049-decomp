@@ -22,6 +22,7 @@
 #include "rom_calls.h"
 #undef anim_object_start     /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
+#include "native/types.h"
 #include "native/nat_stage.h"
 #include "camera_native.h"
 
