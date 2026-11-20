@@ -8,6 +8,9 @@
  * Native: the rows are arr_801102B4[] (the angle at +8 and the anchor vector at +0x30; the value anchors are the rows four on), the title anchor is audio_options.rows_11_pos_pos, the strings are the
  * language tables (nat_be32 of the entries, handed on as addresses to the callees that still take them), the 52-byte value buffer is a local array (nat_frame_local) and the screen position of
  * title_pos_calc is a local s16 pair (NAT_CALL). The limits at 0x80124828 ... 0x80124838 are unk_80124828 ... .
+ *
+ * dc-const: 80124828=4032B8C2,8012482C=3EB2B8C2,80124830=401C61AA,80124834=3F32B8C2,80124838=3FC90FDB   (the limits and the colour threshold compiled in)
+ * dc-vary: 801102BC=4032B8C2; 801102BC=3EB2B8C2; 801102BC=401C61AA; 801102BC=3F32B8C2; 801102BC=3FC90FDB; 801102FC=4032B8C2; 801102FC=3EB2B8C2; 801102FC=401C61AA; 801102FC=3F32B8C2; 801102FC=3FC90FDB; 8011033C=4032B8C2; 8011033C=3EB2B8C2; 8011033C=401C61AA; 8011033C=3F32B8C2; 8011033C=3FC90FDB; 8011037C=4032B8C2; 8011037C=3EB2B8C2; 8011037C=401C61AA; 8011037C=3F32B8C2; 8011037C=3FC90FDB
  */
 #include "pp_rt.h"
 #include "native/types.h"

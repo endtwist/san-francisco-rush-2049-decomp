@@ -117,12 +117,12 @@ ROM = {
     '0x800A1DD4': ('native', 'pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set)', 'converted, native signature (pak_dirty_mark: game/save/pak_dirty_mark.c); diffcheck + mutation V3 (round 3, U1-platform-handports)'),
     '0x800A1F18': ('native', 'pak_note_flush(PakNoteHandle *h, s32 mode)', 'converted, native signature (pak_note_flush: game/save/pak_note_flush.c); diffcheck + seeds + mutation V3 (round 3, U1-platform-handports)'),
     '0x800A2378': ('native', 'pak_note_flush_locked(PakNoteHandle *h, s32 mode)', 'converted, native signature (pak_note_flush_locked: game/save/pak_note_flush_locked.c); diffcheck + seeds + mutation V3 (round 3, U1-platform-handports)'),
+    '0x800B4360': ('native', 'pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args)', 'converted, native signature (text_sprintf: game/render/rdl_text_sprintf.c; the arguments are the typed list of game/render/rdl_text.h, one per conversion of the format); diffcheck + mutation V3 (round 4, U1-platform-handports)'),
+    '0x800BE9E8': ('native', 'pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)', 'converted, native signature (text_printf: game/render/rdl_text_printf.c; typed argument list as text_sprintf); diffcheck + seeds + mutation V3 (round 4, U1-platform-handports)'),
     '0x80001B44': ('convert', 'viewport_setup(Viewport *, ...)', 'host function of boot/boot_adapters.c: no registry entry, takes the viewport record'),
 }
 CONVERT_WHY = {
-    '0x800B4360': 'sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)',
-    '0x800BE9E8': 'text printf (render/render_adapters.c)',
-    '0x800A2378': 'pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)',
+        '0x800A2378': 'pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)',
     '0x8008EA10': 'crash_effect_spawn: hand port crash/crash10_adapters.c',
     '0x80104704': 'highscore_name_entry_draw: hand port (frontend/fe10_ptend.c)',
     '0x8038CA24': 'battle_player_reset: battle/battle_adapters.c',
@@ -145,6 +145,7 @@ CONVERT_WHY = {
 
 # Where each platform / native / scalar callee is implemented: `file:function` (game/native), libc:/libz: names, `vanishes`
 IMPL = {
+    '0x800B4360': 'converted:game/render/rdl_text_sprintf.c', '0x800BE9E8': 'converted:game/render/rdl_text_printf.c',
     'pp_copy': 'game/native/nat_host.h:nat_copy', 'pp_copy_block': 'game/native/nat_host.h:nat_copy_block',
     'pp_strcpy_': 'game/native/nat_host.h:nat_strcpy', 'pp_read_buf': 'libz:deflate',
     'pp_list_head_clear': 'game/native/nat_host.h:nat_list_head_clear', 'pp_list_head_init': 'game/native/nat_host.h:nat_list_head_init',
@@ -193,7 +194,7 @@ def check():
             continue
         impl = r['implemented_in']
         kind = impl.split(':')[0]
-        if impl in ('vanishes',) or kind in ('libc', 'libz', 'compiler'):
+        if impl in ('vanishes',) or kind in ('libc', 'libz', 'compiler', 'converted'):
             n[impl if impl == 'vanishes' else kind] += 1
             continue
         path, fn = impl.rsplit(':', 1)

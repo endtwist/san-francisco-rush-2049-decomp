@@ -54,48 +54,6 @@ track/world_raycast.c:116:88:ld:u16:?call:+?call:pp_ld_u16*24	world_raycast	trac
 modes/circuit_session_rebuild.c:58:33:ld:u32:?call:	circuit_session_rebuild	modes/circuit_session_rebuild.c	58:33	pp_circuit_session_rebuild	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
 modes/circuit_session_rebuild.c:170:173:ld:u8:*[*[0x2C+*[?call:]]]+?bin9+i*9	circuit_session_rebuild	modes/circuit_session_rebuild.c	170:173	pp_circuit_session_rebuild	hand	expression		info + 20 + (i * 9 + (x >> 3)) * 1u
 modes/playgame_state_change.c:399:155:ld:u32:?call:	playgame_state_change	modes/playgame_state_change.c	399:155	pp_playgame_state_change	mech	record_ptr	rec:players:handle	LD(players, var_a2, handle)
-frontend/options_screen_draw.c:36:151:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	36:151	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 233 * 4u
-frontend/options_screen_draw.c:41:25:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	41:25	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 50 * 4u
-frontend/options_screen_draw.c:58:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	58:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 13 * 4u
-frontend/options_screen_draw.c:58:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	58:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 13 * 4u
-frontend/options_screen_draw.c:58:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	58:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 13 * 4u
-frontend/options_screen_draw.c:61:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	61:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 15 * 4u
-frontend/options_screen_draw.c:61:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	61:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 15 * 4u
-frontend/options_screen_draw.c:61:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	61:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 15 * 4u
-frontend/options_screen_draw.c:64:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	64:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 16 * 4u
-frontend/options_screen_draw.c:64:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	64:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 16 * 4u
-frontend/options_screen_draw.c:64:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	64:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 16 * 4u
-frontend/options_screen_draw.c:67:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	67:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 17 * 4u
-frontend/options_screen_draw.c:67:29:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	options_screen_draw	frontend/options_screen_draw.c	67:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 17 * 4u
-frontend/options_screen_draw.c:67:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	67:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 17 * 4u
-frontend/options_screen_draw.c:70:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	70:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 18 * 4u
-frontend/options_screen_draw.c:70:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	70:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 18 * 4u
-frontend/options_screen_draw.c:70:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	70:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 18 * 4u
-frontend/options_screen_draw.c:73:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	73:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 19 * 4u
-frontend/options_screen_draw.c:73:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	73:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 19 * 4u
-frontend/options_screen_draw.c:73:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	73:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 19 * 4u
-frontend/options_screen_draw.c:76:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	76:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 20 * 4u
-frontend/options_screen_draw.c:76:29:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	options_screen_draw	frontend/options_screen_draw.c	76:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 20 * 4u
-frontend/options_screen_draw.c:76:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	76:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 20 * 4u
-frontend/options_screen_draw.c:79:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	79:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 21 * 4u
-frontend/options_screen_draw.c:79:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	79:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 21 * 4u
-frontend/options_screen_draw.c:79:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	79:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 21 * 4u
-frontend/options_screen_draw.c:82:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	82:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 22 * 4u
-frontend/options_screen_draw.c:82:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	82:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 22 * 4u
-frontend/options_screen_draw.c:82:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	82:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 22 * 4u
-frontend/options_screen_draw.c:85:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	85:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 23 * 4u
-frontend/options_screen_draw.c:85:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	85:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 23 * 4u
-frontend/options_screen_draw.c:85:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	85:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 23 * 4u
-frontend/options_screen_draw.c:88:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	88:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 24 * 4u
-frontend/options_screen_draw.c:88:29:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	options_screen_draw	frontend/options_screen_draw.c	88:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 24 * 4u
-frontend/options_screen_draw.c:88:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	88:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 24 * 4u
-frontend/options_screen_draw.c:91:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	91:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 26 * 4u
-frontend/options_screen_draw.c:91:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	91:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 26 * 4u
-frontend/options_screen_draw.c:91:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	91:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 26 * 4u
-frontend/options_screen_draw.c:94:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	94:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 14 * 4u
-frontend/options_screen_draw.c:94:29:ld:u32:?call:*5+?call:pp_ld_u16*4	options_screen_draw	frontend/options_screen_draw.c	94:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 14 * 4u
-frontend/options_screen_draw.c:94:29:ld:u16:?call:	options_screen_draw	frontend/options_screen_draw.c	94:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 14 * 4u
-frontend/options_screen_draw.c:97:29:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	97:29	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 25 * 4u
 frontend/results_flow_update.c:32:9:st:u8:?call:pp_call_i	results_flow_update	frontend/results_flow_update.c	32:9	pp_results_flow_update	mech	var_index	var:msg	msg + 2 * 1u
 frontend/results_player_panel_anim.c:53:29:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	53:29	pp_results_player_panel_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
 frontend/results_player_panel_anim.c:56:80:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	56:80	pp_results_player_panel_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x94
@@ -111,8 +69,6 @@ frontend/postrace_screen_draw.c:82:9:ld:u32:?call:*5+?call:pp_ld_u16*4	postrace_
 frontend/postrace_screen_draw.c:92:49:ld:u16:?call:	postrace_screen_draw	frontend/postrace_screen_draw.c	92:49	pp_postrace_screen_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x6E
 frontend/postrace_screen_draw.c:93:13:ld:u32:?call:+?call:pp_ld_u16*4+r*4	postrace_screen_draw	frontend/postrace_screen_draw.c	93:13	pp_postrace_screen_draw	mech	var_index	var:col	col
 frontend/GetHighScoreName.c:153:137:ld:u8:*[0x80117420]+?call:	GetHighScoreName	frontend/GetHighScoreName.c	153:137	pp_GetHighScoreName	hand	expression		pp_ld_u32(0x80117420u) + LD(name_entry, player, cell) * 1u
-frontend/options_title_box_place.c:22:60:ld:u32:?call:	options_title_box_place	frontend/options_title_box_place.c	22:60	pp_options_title_box_place	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
-frontend/options_title_box_place.c:25:13:ld:u32:?call:	options_title_box_place	frontend/options_title_box_place.c	25:13	pp_options_title_box_place	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xC8
 frontend/profile_slots_init.c:50:17:ld:u32:?call:	profile_slots_init	frontend/profile_slots_init.c	50:17	pp_profile_slots_init	hand	expression		pp_ld_u32(LD(default_car, i, object) + 44 )
 frontend/profile_slots_init.c:70:17:st:u32:?call:+i*4	profile_slots_init	frontend/profile_slots_init.c	70:17	pp_profile_slots_init	mech	global_ptr	glob:g_ghost.slot_table	LD(g_ghost.slot_table) + i * 4u
 frontend/results_standings_stunt_draw.c:83:26:ld:u32:?call:	results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	83:26	pp_results_standings_stunt_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x208
@@ -146,8 +102,6 @@ frontend/text_glyphs_emit.c:106:42:ld:u8:?call:	text_glyphs_emit	frontend/text_g
 frontend/game_results_exit.c:79:17:ld:u32:?call:	game_results_exit	frontend/game_results_exit.c	79:17	pp_game_results_exit	hand	expression		b - 0x4E
 frontend/game_results_exit.c:38:12:ld:u32:%extra+?call:+?call:pp_ld_u16*4	game_results_exit	frontend/game_results_exit.c	38:12	w2_string	hand	two_bases		tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
 frontend/game_results_exit.c:38:28:ld:u16:%idx_off+?call:	game_results_exit	frontend/game_results_exit.c	38:28	w2_string	hand	two_bases		LD(menu_assets.header) + idx_off
-frontend/audio_options_title_box_set.c:54:151:ld:u32:?call:	audio_options_title_box_set	frontend/audio_options_title_box_set.c	54:151	pp_audio_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 233 * 4u
-frontend/audio_options_title_box_set.c:59:21:ld:u32:?call:	audio_options_title_box_set	frontend/audio_options_title_box_set.c	59:21	pp_audio_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 52 * 4u
 frontend/prompt_box_text_draw.c:36:5:ld:u32:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	36:5	pp_prompt_box_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x1A0
 frontend/prompt_box_text_draw.c:37:5:ld:u32:?call:+?cond	prompt_box_text_draw	frontend/prompt_box_text_draw.c	37:5	pp_prompt_box_text_draw	hand	expression		LD(g_lang_strs) + (wide ? 0x19C : 0x198)
 frontend/prompt_box_text_draw.c:58:9:ld:u32:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	58:9	pp_prompt_box_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3B0
@@ -158,15 +112,6 @@ frontend/attract_text_draw.c:47:19:ld:u32:*[0x80154394]*4+?call:+?call:pp_ld_u16
 frontend/pause_panel_setup.c:59:49:ld:u16:?call:	pause_panel_setup	frontend/pause_panel_setup.c	59:49	pp_pause_panel_setup	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x70
 frontend/pause_panel_setup.c:60:30:ld:u32:?call:+?call:pp_ld_u16*4+off	pause_panel_setup	frontend/pause_panel_setup.c	60:30	pp_pause_panel_setup	hand	two_bases		tab + off + 4
 frontend/pause_panel_setup.c:39:37:ld:u32:%off+?call:	pause_panel_setup	frontend/pause_panel_setup.c	39:37	w2_str	hand	two_bases		LD(g_lang_strs) + off
-frontend/audio_options_slide_draw.c:50:13:ld:u32:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	50:13	pp_audio_options_slide_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xD0
-frontend/audio_options_slide_draw.c:51:35:ld:u32:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	51:35	pp_audio_options_slide_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xD0
-frontend/audio_options_slide_draw.c:64:19:ld:u32:?call:+?call:pp_ld_u16*4+i*4	audio_options_slide_draw	frontend/audio_options_slide_draw.c	64:19	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x4E) * 4 + i * 4
-frontend/audio_options_slide_draw.c:64:60:ld:u16:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	64:60	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x4E
-frontend/audio_options_slide_draw.c:76:30:ld:u32:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	76:30	pp_audio_options_slide_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x88
-frontend/audio_options_slide_draw.c:77:35:ld:u32:?call:+?call:pp_ld_u16*4	audio_options_slide_draw	frontend/audio_options_slide_draw.c	77:35	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x20) * 4
-frontend/audio_options_slide_draw.c:77:76:ld:u16:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	77:76	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x20
-frontend/audio_options_slide_draw.c:83:21:ld:u32:?call:*5+?call:pp_ld_u16*4	audio_options_slide_draw	frontend/audio_options_slide_draw.c	83:21	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (LD(g_options.music_mode) * 4) + pp_ld_u16(LD(menu_assets.header) + 0x50) 
-frontend/audio_options_slide_draw.c:84:38:ld:u16:?call:	audio_options_slide_draw	frontend/audio_options_slide_draw.c	84:38	pp_audio_options_slide_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x50
 frontend/pause_menu_draw.c:55:35:ld:u32:*[0x8017A4F0]+?call:pp_ld_u16*4+var_s2	pause_menu_draw	frontend/pause_menu_draw.c	55:35	pp_pause_menu_draw	hand	no_base		(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u
 frontend/pause_menu_draw.c:55:76:ld:u16:?call:	pause_menu_draw	frontend/pause_menu_draw.c	55:76	pp_pause_menu_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 112 * 1u
 frontend/audio_options_draw.c:51:23:ld:u32:?call:+?call:pp_ld_u16*4+row*4	audio_options_draw	frontend/audio_options_draw.c	51:23	pp_audio_options_draw	hand	expression		tbl(0x4E) + row * 4u
@@ -352,8 +297,6 @@ audio/venue_placements_spawn.c:458:31:ld:u32:?call:+i*4	venue_placements_spawn	a
 audio/venue_placements_spawn.c:464:41:st:u32:?call:+i*4	venue_placements_spawn	audio/venue_placements_spawn.c	464:41	pp_venue_placements_spawn	mech	global_ptr	glob:g_level.placement_keys	LD(g_level.placement_keys) + i * 4u
 audio/venue_placements_spawn.c:469:36:ld:u32:?call:+i*4	venue_placements_spawn	audio/venue_placements_spawn.c	469:36	pp_venue_placements_spawn	mech	global_ptr	glob:g_level.placement_keys	LD(g_level.placement_keys) + i * 4u
 audio/venue_placements_spawn.c:471:33:st:u32:?call:+i*4	venue_placements_spawn	audio/venue_placements_spawn.c	471:33	pp_venue_placements_spawn	mech	global_ptr	glob:g_level.placement_keys	LD(g_level.placement_keys) + i * 4u
-audio/video_options_title_box_set.c:33:60:ld:u32:?call:	video_options_title_box_set	audio/video_options_title_box_set.c	33:60	pp_video_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
-audio/video_options_title_box_set.c:36:14:ld:u32:?call:	video_options_title_box_set	audio/video_options_title_box_set.c	36:14	pp_video_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xD4
 audio/musyx/hw_voice_build_sfd.c:53:10:ld:u16:?call:	hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	53:10	pp_hw_voice_build_sfd	hand	no_accessor		BLOCK();
 audio/musyx/hw_voice_build_sfd.c:282:10:ld:u16:?call:	hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	282:10	pp_hw_voice_build_sfd	hand	no_accessor		BLOCK();
 race/race_car_reset_check.c:121:79:ld:u32:*[0x18+sp]*16+?call:	race_car_reset_check	race/race_car_reset_check.c	121:79	pp_race_car_reset_check	hand	expression		LD(road_graph.branches) + pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 
@@ -537,5 +480,3 @@ hud/hud_coin_icons_draw.c:61:47:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	h
 hud/hud_coin_icons_draw.c:62:74:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	62:74	pp_hud_coin_icons_draw	hand	expression		a0 - 0x1C
 hud/hud_coin_icons_draw.c:70:55:ld:s32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	70:55	pp_hud_coin_icons_draw	hand	expression		a0 - 0x20
 hud/hud_coin_icons_draw.c:71:61:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	71:61	pp_hud_coin_icons_draw	hand	expression		a0 - 0x1C
-hud/hud_lap_counter_anim.c:55:137:ld:s32:?call:	hud_lap_counter_anim	hud/hud_lap_counter_anim.c	55:137	pp_hud_lap_counter_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 824
-hud/hud_lap_counter_anim.c:57:125:ld:s32:?call:	hud_lap_counter_anim	hud/hud_lap_counter_anim.c	57:125	pp_hud_lap_counter_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 824
