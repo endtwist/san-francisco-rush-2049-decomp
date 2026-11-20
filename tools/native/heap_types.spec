@@ -2239,3 +2239,26 @@ struct CircuitStat 28
   bestTime 20 f32
   sum      24 s32
 root circuit_stats 0x80151618 CircuitStat 4 fixed
+# ---- U5-pointers-physics-render-inflate (round 3): the stream record of the game's zlib. deflate_mem keeps it in its frame (z_stream_s at _fp + 0): next_in /
+# next_out are the caller's buffers (raw bytes), state is the internal_state above. Names are the ones the ported code carries (`z_stream_s.next_in`, ...).
+struct z_stream_s 28 heap
+  next_in   0 ptr
+  avail_in  4 u32
+  total_in  8 u32
+  next_out 12 ptr
+  avail_out 16 u32
+  total_out 20 u32
+  state    24 ptr internal_state
+
+# The static tables of the compressor (zlib trees.c): the three static tree descriptors are ROM data (static_l_desc, static_d_desc, static_bl_desc), the static literal
+# and distance trees are filled by tr_static_init (_tr_init) on first use. base_dist has 30 entries (the generated block had the 23 the sessions touched).
+count arr_80152600 30
+struct static_tree_desc_s 20
+  static_tree 0  ptr ct_data_s
+  extra_bits  4  ptr
+  extra_base  8  s32
+  elems      12  s32
+  max_length 16  s32
+root static_desc 0x8011E9D4 static_tree_desc_s 3 fixed
+root static_ltree 0x801249F0 ct_data_s 288 fixed
+root static_dtree 0x80124E70 ct_data_s 30 fixed

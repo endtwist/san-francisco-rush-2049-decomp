@@ -207,6 +207,8 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         const PPArg *aa = args;
         const PPPortInfo *pi = dc_find(addr);
         if (pi && next_kid < cur->nk && cur->kid[next_kid].addr == addr) { next_kid++; return pp_run_port(pi, aa); }
+        /* a seed that lists no call of an inline callee (a targeted case of a function that calls memcpy any number of times): the reference runs it for real too */
+        if (pi && getenv("DC_PERTURB_EXACT")) return pp_run_port(pi, aa);
     }
     if (g_perturb_run && is_direct(addr)) {     /* the reference runs a direct callee for real: a variant's callee results follow its inputs */
         const PPPortInfo *p = dc_find(addr);

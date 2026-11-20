@@ -10,51 +10,61 @@
  * matches are under half the symbols.
  *
  * ROM: 0x800AA028 (508 bytes)
+ *
+ * dc-keep: 80152260-80152567,8011E8FC-8011E96F   (the length / distance code tables and the distance extra bits: the variants keep them valid)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "deflate_native.h"
+#include "deflate_thunk.h"
 
-s32 pp__tr_tally(u32 s, u32 dist, u32 lc);
+s32 _tr_tally(internal_state *s, u32 dist, u32 lc);
 
-s32 pp__tr_tally(u32 s, u32 dist, u32 lc)
+/* _tr_tally @ 0x800AA028 */
+s32 _tr_tally(internal_state *s, u32 dist, u32 lc)
 {
-    {
-        pp_st_u16(pp_ld_u32(s + 5768 /*internal_state.d_buf*/) + pp_ld_u32(s + 5764 /*internal_state.last_lit*/) * 2u, (u16)dist);
-        pp_st_u8(pp_ld_u32(s + 5756 /*internal_state.l_buf*/) + ({ u32 _t1 = s + 5764 /*internal_state.last_lit*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; }) * 1u, (u8)lc);
-        if (dist == 0)
-            {
-                pp_st_u16(s + 120 /*internal_state.dyn_ltree*/ + lc * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/, (u16)(pp_ld_u16(s + 120 /*internal_state.dyn_ltree*/ + lc * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) + 1));
-            }
-        else
-            {
-                pp_st_u32(s + 5784 /*internal_state.matches*/, pp_ld_u32(s + 5784 /*internal_state.matches*/) + 1);
-                dist--;
-                ;
-                ({ u32 _t4 = s + 120 /*internal_state.dyn_ltree*/ + (u32)(LD(zlib_length_code, lc, code) + 256 + 1) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/; u16 _o = pp_ld_u16(_t4); u16 _n = (u16)(_o + 1); pp_st_u16(_t4, _n); _o; });
-                ({ u32 _t5 = s + 2412 /*internal_state.dyn_dtree*/ + (u32)(dist < 256 ? (s32)LD(zlib_dist_code, dist, code) : (s32)LD(zlib_dist_code, 256 + (dist >> 7), code)) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/; u16 _o = pp_ld_u16(_t5); u16 _n = (u16)(_o + 1); pp_st_u16(_t5, _n); _o; });
-            }
-        if (pp_ld_s32(s + 108 /*internal_state.level*/) > 2 && (pp_ld_u32(s + 5764 /*internal_state.last_lit*/) & 4095) == 0)
-            {
-                u32 out_length = pp_ld_u32(s + 5764 /*internal_state.last_lit*/) * 8;
-                u32 in_length = (u32)((s32)pp_ld_u32(s + 84 /*internal_state.strstart*/) - pp_ld_s32(s + 68 /*internal_state.block_start*/));
-                s32 dcode;
-                for (dcode = 0; dcode < 30; dcode++)
-                    {
-                        out_length = out_length + pp_ld_u16(s + 2412 /*internal_state.dyn_dtree*/ + (u32)dcode * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) * (u32)(5 + pp_ld_s32(0x8011E8FCu + (u32)dcode * 4u));
-                    }
-                out_length = out_length >> 3;
-                ;
-                if (pp_ld_u32(s + 5784 /*internal_state.matches*/) < pp_div_u32(pp_ld_u32(s + 5764 /*internal_state.last_lit*/), 2) && out_length < pp_div_u32(in_length, 2))
-                    return 1;
-            }
-        return pp_ld_u32(s + 5764 /*internal_state.last_lit*/) == pp_ld_u32(s + 5760 /*internal_state.lit_bufsize*/) - 1;
+    u16 *d_buf = (u16 *)s->d_buf;
+    u8 *l_buf = (u8 *)s->l_buf;
+
+    d_buf[s->last_lit] = (u16)dist;
+    l_buf[s->last_lit++] = (u8)lc;
+    if (dist == 0) {
+        s->dyn_ltree[lc].freq++;
+    } else {
+        s->matches++;
+        dist--;
+        s->dyn_ltree[zlib_length_code[lc].code + LITERALS + 1].freq++;
+        s->dyn_dtree[dist < 256 ? zlib_dist_code[dist].code : zlib_dist_code[256 + (dist >> 7)].code].freq++;
     }
+
+    if (s->level > 2 && (s->last_lit & 4095) == 0) {
+        u32 out_length = s->last_lit * 8;
+        u32 in_length = (u32)((s32)s->strstart - s->block_start);
+        s32 dcode;
+
+        for (dcode = 0; dcode < D_CODES; dcode++)
+            out_length += s->dyn_dtree[dcode].freq * (u32)(5 + arr_8011E8FC[dcode]);
+        out_length >>= 3;
+        if (s->matches < s->last_lit / 2 && out_length < in_length / 2)
+            return 1;
+    }
+    return s->last_lit == s->lit_bufsize - 1;
 }
 
 PPRet pp_thunk__tr_tally(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp__tr_tally(a[0].v.i, a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
+    DflBind lb, db;
+
+    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
+    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
+    r.i = (u32)_tr_tally(s, a[1].v.i, a[2].v.i);
+    dfl_restore(&lb);
+    dfl_restore(&db);
+    dfl_flush(&lb);
+    dfl_flush(&db);
     return r;
 }
 const PPPortInfo pp_info__tr_tally = { "_tr_tally", 0x800AA028u, "iii", 'i', 32, pp_thunk__tr_tally, 'g' };

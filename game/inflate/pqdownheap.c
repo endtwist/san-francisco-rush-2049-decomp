@@ -9,34 +9,40 @@
  * ROM: 0x800A928C (260 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "deflate_native.h"
 
-void pp_pqdownheap(u32 s, u32 tree, s32 k);
+void pqdownheap(internal_state *s, ct_data_s *tree, s32 k);
 
-void pp_pqdownheap(u32 s, u32 tree, s32 k)
+/* zlib's smaller(): node n orders before node m by frequency, then by depth */
+static int smaller(const internal_state *s, const ct_data_s *tree, s32 n, s32 m)
 {
-    {
-        s32 v = pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)k * 4u);
-        s32 j = k << 1;
-        while (j <= pp_ld_s32(s + 5172 /*internal_state.heap_len*/))
-            {
-                if (j < pp_ld_s32(s + 5172 /*internal_state.heap_len*/) && (pp_ld_u16(tree + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)(j + 1) * 4u) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) < pp_ld_u16(tree + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)j * 4u) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) || (pp_ld_u16(tree + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)(j + 1) * 4u) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) == pp_ld_u16(tree + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)j * 4u) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) && pp_ld_u8(s + 5180 /*internal_state.depth*/ + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)(j + 1) * 4u) * 1u) <= pp_ld_u8(s + 5180 /*internal_state.depth*/ + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)j * 4u) * 1u))))
-                    {
-                        j++;
-                    }
-                if (pp_ld_u16(tree + (u32)v * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) < pp_ld_u16(tree + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)j * 4u) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) || (pp_ld_u16(tree + (u32)v * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) == pp_ld_u16(tree + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)j * 4u) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/) && pp_ld_u8(s + 5180 /*internal_state.depth*/ + (u32)v * 1u) <= pp_ld_u8(s + 5180 /*internal_state.depth*/ + (u32)pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)j * 4u) * 1u)))
-                    break;
-                pp_st_s32(s + 2880 /*internal_state.heap*/ + (u32)k * 4u, pp_ld_s32(s + 2880 /*internal_state.heap*/ + (u32)j * 4u));
-                k = j;
-                j = j << 1;
-            }
-        pp_st_s32(s + 2880 /*internal_state.heap*/ + (u32)k * 4u, v);
+    return tree[n].freq < tree[m].freq || (tree[n].freq == tree[m].freq && s->depth[n] <= s->depth[m]);
+}
+
+/* pqdownheap @ 0x800A928C */
+void pqdownheap(internal_state *s, ct_data_s *tree, s32 k)
+{
+    s32 v = s->heap[k];
+    s32 j = k << 1;
+
+    while (j <= s->heap_len) {
+        if (j < s->heap_len && smaller(s, tree, s->heap[j + 1], s->heap[j]))
+            j++;
+        if (smaller(s, tree, v, s->heap[j]))
+            break;
+        s->heap[k] = s->heap[j];
+        k = j;
+        j = j << 1;
     }
+    s->heap[k] = v;
 }
 
 PPRet pp_thunk_pqdownheap(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pqdownheap(a[0].v.i, a[1].v.i, (s32)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pqdownheap((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i), (ct_data_s *)nat_ptr(a[1].v.i), (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_pqdownheap = { "pqdownheap", 0x800A928Cu, "iii", 'v', 32, pp_thunk_pqdownheap, 'g' };
