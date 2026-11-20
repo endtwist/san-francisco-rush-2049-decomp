@@ -1082,3 +1082,4 @@ options_title_box_place	frontend/options_title_box_place.c	0x800DA174	r4-U1	type
 audio_options_title_box_set	frontend/audio_options_title_box_set.c	0x800D67C0	r4-U1	types.h	PASS	179 cases (64 seeds)
 battle_round_text_draw	battle/battle_round_text_draw.c	0x8010B5D0	r4-U1	types.h	PASS	113 cases
 viewport_setup	boot/viewport_setup.c	0x80001B44	r4-U1	types.h	PASS	405 cases (24 seeds)
+results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	0x80101D84	r4-U1	types.h	PASS	79 cases (8 seeds, 4 recorded)

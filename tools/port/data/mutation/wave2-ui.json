@@ -674,25 +674,31 @@
   "via": "native-diffcheck"
  },
  "results_standings_stunt_draw": {
-  "code_lines": 90,
-  "equivalent": 2,
-  "executed_lines": 86,
-  "killed": 6,
+  "cases": 79,
+  "code_lines": 95,
+  "equivalent": 0,
+  "executed_lines": 94,
+  "killed": 12,
   "log": [
-   "' > ' -> ' >= ' line 46: killed",
-   "' != ' -> ' == ' line 106: killed",
-   "' + ' -> ' - ' line 42: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 91: killed",
-   "' + ' -> ' - ' line 45: killed",
-   "' * ' -> ' + ' line 70: killed",
-   "' + ' -> ' - ' line 49: EQUIVALENT (identical object)",
-   "' * ' -> ' + ' line 107: killed"
+   "' * ' -> ' + ' line 68: killed",
+   "' == ' -> ' != ' line 100: killed",
+   "' < ' -> ' <= ' line 75: killed",
+   "' - ' -> ' + ' line 59: killed",
+   "' != ' -> ' == ' line 120: killed",
+   "' < ' -> ' <= ' line 74: killed",
+   "' - ' -> ' + ' line 88: killed",
+   "' < ' -> ' <= ' line 51: killed",
+   "' == ' -> ' != ' line 109: killed",
+   "' == ' -> ' != ' line 102: killed",
+   "' < ' -> ' <= ' line 50: killed",
+   "' == ' -> ' != ' line 78: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 73,
-  "sites_total": 75,
+  "mutants": 12,
+  "sites_executed": 41,
+  "sites_total": 41,
   "src": "game/frontend/results_standings_stunt_draw.c",
-  "src_sha": "5c7e451d500643413b5ee59d4f272d2950fd93fbe4550eb7588822a808992c00"
+  "src_sha": "175d17fcebbf4cfcd25c3e7267b30854aa58a45fbe12d14c30cfca7db32a4440",
+  "via": "native-diffcheck"
  },
  "text_draw_string": {
   "code_lines": 180,
