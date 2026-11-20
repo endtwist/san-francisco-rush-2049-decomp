@@ -2,109 +2,156 @@
  * ai_drive — the per-step driver for one AI car: path following, target
  * speed, throttle/brake and steering.
  *
- * Runs the path search on the car's navigation record (the record of the
- * car's slot at car+0x7C6, +0x314), advances to the next or previous path
+ * Runs the path search on the car's navigation record (the block of the car's
+ * game record, game_car[slot], from nav_along), advances to the next or previous path
  * point when the car has passed the end of its segment, and sets the target
- * speed (nav+0x10) from the speed flags of the two bounding points, reduced
+ * speed (nav_target_speed) from the speed flags of the two bounding points, reduced
  * for a large sideways offset and floored at 28. A look-ahead of 80 units
- * along the path gives the target point (nav+0x14), which ai_steer_target
+ * along the path gives the target point (nav_target_328 ..), which ai_steer_target
  * then turns into a steering target. The throttle law compares the target
- * speed (scaled per difficulty, 0x801543C8; reversing uses a separate
- * factor table, forward travel a per-difficulty floor) with the car's
- * speed: gas (0x80153F68[slot], car+0x72C) integrates the error, brake
- * (0x80153F48[slot], car+0x728) takes over below -0.75, both clamped to
- * [0,1]. Steering (0x80153F28[slot], car+0x720) is 1 minus the target
- * heading angle scaled by a constant. car+0x7E0 is set when the car has
+ * speed (scaled per difficulty, spd_mul; reversing uses a separate
+ * factor table, forward travel a per-difficulty floor, spd_floor) with the car's
+ * speed: gas (ai_gas[slot], car->gas) integrates the error, brake
+ * (ai_brake[slot], car->brake_728) takes over below -0.75, both clamped to
+ * [0,1]. Steering (ai_steer[slot], car->steer) is 1 minus the target
+ * heading angle scaled by a constant. car->force is set when the car has
  * been off the path for over a second at point 11 or later, or is more
  * than 100 units along/across from it. A segment shorter than a constant
- * prints a debug message. The speed tables and constants are read from
- * the mirror; 28, 80, 100 and 0.75 are ROM immediates.
+ * prints a debug message. 28, 80, 100 and 0.75 are ROM immediates.
  *
  * ROM: 0x800E4B58 (2268 bytes)
+ * Native: takes the Car; the navigation record is game_car[car->slot_7C6] (CarData). The point index and the path of the car are the high halves of
+ * its words nav_point and route (the model holds the words); the route's points are the loader-owned point list behind routes[path].points
+ * (8 bytes each: x, y, z, speed, type). The path search, the steering target, the path point walkers, atan2f and the debug text are registry
+ * calls that take the navigation record's address.
  */
-#include "ai/ai.h"
+#include <stddef.h>
+#include <math.h>
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
+#include "native/loaders/nl_gen.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "ai/ai.h"
 
-#define CLOCK     0x801543CCu
-#define PATHS     0x8012E5E8u
-#define DIFF      0x801543C8u
-#define SPD_MUL   0x801161D4u   /* f32[] per difficulty, reversing */
-#define SPD_FLOOR 0x801161E4u   /* f32[] per difficulty: speed floor */
-#define AI_GAS    0x80153F68u
-#define AI_BRAKE  0x80153F48u
-#define AI_STEER  0x80153F28u
+#undef ai_drive
+
+_Static_assert(offsetof(CarData, unk_330) == offsetof(CarData, nav_target_328) + 2 * sizeof(f32) && offsetof(CarData, unk_32C) == offsetof(CarData, nav_target_328) + sizeof(f32),
+               "the target point is not three consecutive floats");
+
+void ai_drive(Car *car);
+
+#define DEBUG_TEXT 0x80120E50u   /* the ROM string the short-segment message prints */
+
+/* the point index and the path of the navigation record: the high halves of the words nav_point and route */
+static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
+static void point_set(CarData *g, s16 v) { g->nav_point = (s32)(((u32)(u16)v << 16) | ((u32)g->nav_point & 0xFFFFu)); }
+static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
 
 static s16 next_pt(s16 i, s16 path)
 {
     return (s16)path_point_next((s32)i, (s32)path);
 }
-static u32 pts_of(s16 path) { return LD(routes, path, points); }
-static void path_search(u32 flag, u32 car, u32 nav)
+
+static const NlRoutePt8 *route_points(s16 path)
 {
-    rom_ai_path_search(flag, car, nav);
+    return routes[nat_idx(path, 4)].points;
 }
 
-void ai_drive(u32 car)
+static void path_search(u32 flag, Car *car, CarData *nav)
 {
-    u32 nav = PA_RECS + (u32)(s32)LDH(car + 0x7C6) * PA_REC_STRIDE + 0x314;
+    rom_ai_path_search(flag, nat_map_n64(car), nat_map_n64(&nav->nav_along));
+}
+
+void ai_drive(Car *car)
+{
+    s32 slot = car->slot_7C6;
+    CarData *nav = &NAT_AT(game_car, slot);
+    s16 ni;
+    f32 t;
+    const NlRoutePt8 *pts;
+    f32 k;
+    f32 f0;
+    f32 f1;
+    f32 a;
+    f32 g;
+    s16 sel;
+    const NlRoutePt8 *p;
+    const NlRoutePt8 *q;
+    s16 idx;
+    f32 rem;
+    f32 seg;
+    f32 w;
+    f32 cl;
+    f32 vy;
+    f32 s;
+    s8 dif;
+    f32 G;
+    f32 B;
+    f32 ang;
+    f32 st;
+    s32 far;
+    f32 *target = &nav->nav_target_328;
+
     path_search(1, car, nav);
-    if (LDF(nav + 0xC) <= LDF(nav + 0)) {
-        STH(nav + 0x24, next_pt(LDH(nav + 0x24), LDH(nav + 0x28)));
-        STF(nav + 0x20, LDF(CLOCK));
+    if (nav->nav_seg_len <= nav->nav_along) {
+        point_set(nav, next_pt(point_of(nav), path_of(nav)));
+        nav->nav_switch_time = race_clock;
         path_search(0, car, nav);
-    } else if (LDF(nav + 0) < 0.0f) {
-        STH(nav + 0x24, (s16)pp_call_i(0x800DC080u, "ii", "path_point_prev", 2, pp_ai((u32)(s32)LDH(nav + 0x24)),
-                                        pp_ai((u32)(s32)LDH(nav + 0x28))));
+    } else if (nav->nav_along < 0.0f) {
+        point_set(nav, (s16)path_point_prev((s32)point_of(nav), (s32)path_of(nav)));
         path_search(0, car, nav);
     }
-    s16 ni = next_pt(LDH(nav + 0x24), LDH(nav + 0x28));
-    f32 t = LDF(nav + 0) / LDF(nav + 0xC);
+    ni = next_pt(point_of(nav), path_of(nav));
+    t = nav->nav_along / nav->nav_seg_len;
     if (t < 0.0f)
         t = 0.0f;
     else if (1.0f < t)
         t = 1.0f;
-    u32 pts = pts_of(LDH(nav + 0x28));
-    f32 k = RO_F32(0x80124454u);
-    f32 f0 = (f32)LDUB(pts + (u32)(s32)LDH(nav + 0x24) * 8u + 6) * k;
-    f32 f1 = (f32)LDUB(pts + (u32)(s32)ni * 8u + 6) * k;
-    STF(nav + 0x10, (f1 - f0) * t + f0);
-    f32 a = LDF(nav + 4);
+    pts = route_points(path_of(nav));
+    k = unk_80124454;
+    f0 = (f32)pts[point_of(nav)].speed * k;
+    f1 = (f32)pts[ni].speed * k;
+    nav->nav_target_speed = (f1 - f0) * t + f0;
+    a = nav->nav_across;
     a = 0.0f < a ? a : -a;
-    f32 g;
-    if (a < RO_F32(0x80124458u))
+    if (a < unk_80124458)
         g = 1.0f;
     else if (80.0f < a)
-        g = RO_F32(0x8012445Cu);
+        g = unk_8012445C;
     else
-        g = 1.0f - a * a * RO_F32(0x80124460u);
-    STF(nav + 0x10, LDF(nav + 0x10) * g);
-    if (LDF(nav + 0x10) < 28.0f)
-        STF(nav + 0x10, 28.0f);
+        g = 1.0f - a * a * unk_80124460;
+    nav->nav_target_speed = nav->nav_target_speed * g;
+    if (nav->nav_target_speed < 28.0f)
+        nav->nav_target_speed = 28.0f;
 
     /* look-ahead along the selected path */
-    s16 sel = LDH(nav + 0x28);
-    u32 p = pts_of(sel) + (u32)(s32)LDH(nav + 0x24) * 8u;
-    s16 idx = next_pt(LDH(nav + 0x24), sel);
-    u32 q = pts_of(LDH(nav + 0x28)) + (u32)(s32)idx * 8u;
-    f32 rem = LDF(nav + 0) + 80.0f;
-    rem = rem - LDF(nav + 0xC);
-    f32 seg = LDF(nav + 0xC);
+    sel = path_of(nav);
+    p = &route_points(sel)[point_of(nav)];
+    idx = next_pt(point_of(nav), sel);
+    q = &route_points(path_of(nav))[idx];
+    rem = nav->nav_along + 80.0f;
+    rem = rem - nav->nav_seg_len;
+    seg = nav->nav_seg_len;
     while (0.0f < rem) {
+        f32 dx;
+        f32 dy;
+        f32 dz;
+
         p = q;
-        idx = next_pt(idx, LDH(nav + 0x28));
-        q = pts_of(LDH(nav + 0x28)) + (u32)(s32)idx * 8u;
-        f32 dx = (f32)(LDH(q + 0) - LDH(p + 0));
-        f32 dy = (f32)(LDH(q + 2) - LDH(p + 2));
-        f32 dz = (f32)(LDH(q + 4) - LDH(p + 4));
+        idx = next_pt(idx, path_of(nav));
+        q = &route_points(path_of(nav))[idx];
+        dx = (f32)(q->x - p->x);
+        dy = (f32)(q->y - p->y);
+        dz = (f32)(q->z - p->z);
         seg = sqrtf(dx * dx + dy * dy + dz * dz);
         rem = rem - seg;
     }
-    f32 w;
-    if (seg < RO_F32(0x80124464u)) {
+    if (seg < unk_80124464) {
         text_color_set(5);
-        text_draw(0x50, 0xA0, 0x80120E50u);
+        text_draw(0x50, 0xA0, DEBUG_TEXT);
         w = 1.0f;
     } else {
         w = (seg + rem) / seg;
@@ -113,79 +160,89 @@ void ai_drive(u32 car)
         w = 0.0f;
     else if (1.0f < w)
         w = 1.0f;
-    for (u32 c = 0; c < 3; c++)
-        STF(nav + 0x14 + 4 * c, (f32)(LDH(q + 2 * c) - LDH(p + 2 * c)) * w + (f32)LDH(p + 2 * c));
-    rom_ai_steer_target((s32)LDH(car + 0x7C6));
+    target[0] = (f32)(q->x - p->x) * w + (f32)p->x;
+    target[1] = (f32)(q->y - p->y) * w + (f32)p->y;
+    target[2] = (f32)(q->z - p->z) * w + (f32)p->z;
+    rom_ai_steer_target((s32)car->slot_7C6);
 
     /* throttle law (0x800E5074..0x800E52C4) */
-    f32 vy = LDF(car + 0x224);
-    f32 s = LDF(nav + 0x10);
-    s8 dif = LDB(DIFF);
+    vy = car->RWV_y;
+    s = nav->nav_target_speed;
+    dif = unk_8015439C.unk_2C;
     if (vy < 0.0f) {
-        s = s * LDF(SPD_MUL + 4 * (u32)(s32)dif);
+        s = s * spd_mul[nat_idx(dif, 4)];
     } else {
-        f32 fl = LDF(SPD_FLOOR + 4 * (u32)(s32)dif);
+        f32 fl = spd_floor[nat_idx(dif, 4)];
+
         if (s < fl)
             s = fl;
     }
-    s = s * LDF(car + 0x7EC);
-    s16 slot = LDH(car + 0x7C6);
-    u32 gas = AI_GAS + 4 * (u32)(s32)slot, brake = AI_BRAKE + 4 * (u32)(s32)slot;
-    f32 G;
-    if (dif < 2 && (LDB(car + 0x488) == 40 || LDB(car + 0x4E4) == 40)) {
-        STF(gas, 0.0f);
-        G = LDF(gas);
-        STF(brake, 0.0f);
+    s = s * car->drone_scale_7EC;
+    slot = car->slot_7C6;
+    if (dif < 2 && (car->tire0_slipflag == 40 || car->tire1_slipflag == 40)) {
+        NAT_AT(ai_gas, slot) = 0.0f;
+        G = NAT_AT(ai_gas, slot);
+        NAT_AT(ai_brake, slot) = 0.0f;
     } else {
-        f32 vx = LDF(car + 0x220), vz = LDF(car + 0x228);
-        f32 want = s * LD(ai_speed_scale);
+        f32 vx = car->RWV_x_220;
+        f32 vz = car->RWV_z_228;
+        f32 want = s * ai_speed_scale;
         f32 have = sqrtf(vx * vx + vy * vy + vz * vz);
         f32 e = want - have;
+
         if (want < have)
             e = e * 0.5f;
-        STF(gas, LDF(gas) + e * LD(ai_throttle_int_gain));
-        G = LDF(gas);
+        NAT_AT(ai_gas, slot) = NAT_AT(ai_gas, slot) + e * ai_throttle_int_gain;
+        G = NAT_AT(ai_gas, slot);
         if (G < -0.75f)
-            STF(brake, LDF(brake) - (G + 0.75f) / 4.0f);
+            NAT_AT(ai_brake, slot) = NAT_AT(ai_brake, slot) - (G + 0.75f) / 4.0f;
         else
-            STF(brake, 0.0f);
+            NAT_AT(ai_brake, slot) = 0.0f;
     }
     if (G < 0.0f) {
-        STF(gas, 0.0f);
-        G = LDF(gas);
+        NAT_AT(ai_gas, slot) = 0.0f;
+        G = NAT_AT(ai_gas, slot);
     } else if (1.0f < G) {
-        STF(gas, 1.0f);
-        G = LDF(gas);
+        NAT_AT(ai_gas, slot) = 1.0f;
+        G = NAT_AT(ai_gas, slot);
     }
-    f32 B = LDF(brake);
+    B = NAT_AT(ai_brake, slot);
     if (B < 0.0f)
-        STF(brake, 0.0f);
+        NAT_AT(ai_brake, slot) = 0.0f;
     else if (1.0f < B)
-        STF(brake, 1.0f);
-    STF(car + 0x72C, G);
-    STF(car + 0x728, LDF(brake));
+        NAT_AT(ai_brake, slot) = 1.0f;
+    car->gas = G;
+    car->brake_728 = NAT_AT(ai_brake, slot);
 
     /* steering */
-    s16 slot2 = LDH(car + 0x7C6);
-    STF(nav + 0x14, LDF(nav + 0x14) * (LDF(car + 0x634) * RO_F32(0x80124470u)));
-    f32 ang = rom_atan2f(LDR(CarData_788, nav, dir_z), LDF(nav + 0x14));
-    f32 c;
+    slot = car->slot_7C6;
+    target[0] = target[0] * (car->dt_634_ * unk_80124470);
+    ang = rom_atan2f(nav->unk_330, target[0]);
     if (ang < 0.0f) {
-        c = 0.0f;
+        cl = 0.0f;
     } else {
-        f32 pi = RO_F32(0x80124474u);
-        c = pi < ang ? pi : ang;
+        f32 pi = unk_80124474;
+
+        cl = pi < ang ? pi : ang;
     }
-    f32 st = 1.0f - c * RO_F32(0x80124478u);
-    STF(AI_STEER + 4 * (u32)(s32)slot2, st);
-    STF(car + 0x720, st);
-    s32 far = 0;
-    if (1.0f < LDF(CLOCK) - LDF(nav + 0x20))
+    st = 1.0f - cl * unk_80124478;
+    NAT_AT(ai_steer, slot) = st;
+    car->steer = st;
+    far = 0;
+    if (1.0f < race_clock - nav->nav_switch_time)
         far = 1;
     if (far)
-        STH(car + 0x7E0, (s16)(LDH(nav + 0x24) >= 11));
+        car->force = (s16)(point_of(nav) >= 11);
     else
-        STH(car + 0x7E0, 0);
-    if (100.0f < fabsf(LDF(nav + 0)) || 100.0f < fabsf(LDF(nav + 4)))
-        STH(car + 0x7E0, 1);
+        car->force = 0;
+    if (100.0f < fabsf(nav->nav_along) || 100.0f < fabsf(nav->nav_across))
+        car->force = 1;
 }
+
+PPRet pp_thunk_ai_drive(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    ai_drive((Car *)nat_ptr(a[0].v.i));
+    return r;
+}
+const PPPortInfo pp_info_ai_drive = { "ai_drive", 0x800E4B58u, "i", 'v', 32, pp_thunk_ai_drive, 'h' };

@@ -14,13 +14,13 @@
 #include <string.h>
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet hr_layers(const PPArg *a) { RET0; rf_car_surface_layers(a[0].v.i); return r; }
 static PPRet hr_layer(const PPArg *a)  { RET0; rf_layer_update(a[0].v.i, a[1].v.f, a[2].v.f); return r; }
 static PPRet hr_quad(const PPArg *a)   { RET0; rf_car_quad(a[0].v.i, a[1].v.i); return r; }
 
-static const PPPortInfo hri_DFBA0 = { "rf_car_surface_layers", 0x800DFBA0u, "i",   'v', 32, hr_layers, 'h' };
+/* rf_car_surface_layers is native: its registry entry (pp_info, thunk) is in rf_sound.c */
+extern const PPPortInfo pp_info_rf_car_surface_layers;
 static const PPPortInfo hri_DFB08 = { "rf_layer_update",       0x800DFB08u, "iff", 'v', 32, hr_layer,  'h' };
 static const PPPortInfo hri_8C884 = { "rf_car_quad",           0x8008C884u, "ii",  'v', 32, hr_quad,   'h' };
 
-static const PPPortInfo *const g_tab[] = { &hri_DFBA0, &hri_DFB08, &hri_8C884, 0 };
+static const PPPortInfo *const g_tab[] = { &pp_info_rf_car_surface_layers, &hri_DFB08, &hri_8C884, 0 };
 const PPPortInfo *const *hand_raceframe_register(void) { return g_tab; }
