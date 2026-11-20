@@ -74,7 +74,6 @@ s32  bsp_pad_read(void);
 s32  bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);
 void bsp_vi_tick_start(void);
 void bv_mode_build(void);
-void bv_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void bv_time_enable(void);
 void bv_time_disable(void);
 void bv_deadline_set(f32 secs);
@@ -187,7 +186,6 @@ R(lzss_wrap,     return (u32)bsp_lzss(a[0], a[1]))
 R(inflate_wrap,  return (u32)bsp_inflate(a[0], a[1], a[2]))
 R(ai_next,       return (u32)audio_ai_set_next_buffer(a[0], a[1]))
 R(mode_build,    bv_mode_build(); return 0)
-R(viewport,      bv_viewport_setup(a[0], a[1], (s32)a[2], (s32)a[3]); return 0)
 R(time_enable,   bv_time_enable(); return 0)
 R(time_disable,  bv_time_disable(); return 0)
 R(deadline_set,  bv_deadline_set(F(a[0])); return 0)
@@ -286,7 +284,6 @@ static Target T[] = {
     { "inflate_wrap",  0x800026C0u, 0x60u,  run_inflate_wrap,  NULL, 1 },
     { "ai_next",       0x8000BE70u, 0x90u,  run_ai_next,       NULL, 1 },   /* batch 13 */
     { "mode_build",    0x800015F0u, 0x554u, run_mode_build,    NULL, 0 },
-    { "viewport",      0x80001B44u, 0x21Cu, run_viewport,      NULL, 0 },
     { "time_enable",   0x800013C0u, 0x14u,  run_time_enable,   NULL, 0 },
     { "time_disable",  0x800013DCu, 0x10u,  run_time_disable,  NULL, 0 },
     { "deadline_set",  0x800014F0u, 0x44u,  run_deadline_set,  NULL, 0 },

@@ -31,7 +31,6 @@ void bsp_loader_thread(u32 arg);
 s32  bsp_pad_read(void);
 void bsp_sim_thread(u32 arg);
 void bv_mode_build(void);
-void bv_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);
 s32  bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);
 void bsp_vi_tick_start(void);
@@ -75,7 +74,6 @@ static PPRet t_loader(const PPArg *a)    { RET0; bsp_loader_thread(I(0)); return
 static PPRet t_padread(const PPArg *a)   { RET0; (void)a; r.i = (u32)bsp_pad_read(); return r; }
 static PPRet t_sim(const PPArg *a)       { RET0; bsp_sim_thread(I(0)); return r; }
 static PPRet t_vimode_build(const PPArg *a) { RET0; (void)a; bv_mode_build(); return r; }
-static PPRet t_viewport(const PPArg *a)  { RET0; bv_viewport_setup(I(0), I(1), (s32)I(2), (s32)I(3)); return r; }
 static PPRet t_gfx_init(const PPArg *a)  { RET0; bg_gfx_init(I(0), I(1), I(2), I(3), I(4), a[5].v.f, a[6].v.f, I(7)); return r; }
 static PPRet t_res_req(const PPArg *a)   { RET0; r.i = (u32)bsp_resource_request(I(0), I(1), I(2), I(3), I(4)); return r; }
 static PPRet t_tick_start(const PPArg *a){ RET0; (void)a; bsp_vi_tick_start(); return r; }
@@ -130,7 +128,6 @@ E(loader_thread_main,       0x800AC75Cu, "i",     'v', t_loader)
 E(pad_read,            0x800E73D8u, "",      'i', t_padread)
 E(sim_thread,          0x800E7808u, "i",     'v', t_sim)
 E(vi_mode_build,       0x800015F0u, "",      'v', t_vimode_build)
-E(viewport_setup,      0x80001B44u, "iiii",  'v', t_viewport)
 E(voice_manager_start,            0x800C8B8Cu, "iiiiiffi", 'v', t_gfx_init)
 E(viTickStart,         0x80001350u, "",      'v', t_tick_start)
 E(res_request,    0x80097798u, "iiiii", 'i', t_res_req)
@@ -150,6 +147,7 @@ E(game_loop,           0x800FD464u, "",      'i', t_game_loop)
 #undef E
 
 extern const PPPortInfo pp_info_title_pos_calc;   /* title_pos_calc.c: native */
+extern const PPPortInfo pp_info_viewport_setup;   /* viewport_setup.c: native */
 extern const PPPortInfo fe_800D7DC4, fe_800D7D40;   /* boot_players.c: main-image helpers of the players screen */
 
 static const PPPortInfo *const g_boot_hand[] = {
@@ -158,7 +156,7 @@ static const PPPortInfo *const g_boot_hand[] = {
     &hb_sched_start_task, &hb___scYield, &hb___scSchedule, &hb_vi_mode_tick, &hb_vi_mode_index,
     &hb_boot_main, &hb_idle_thread, &hb_main_thread_entry, &hb_game_thread, &hb_decomp_lock_init,
     &hb_decomp_lock_take, &hb_decomp_lock_give, &hb_lzss_decompress, &hb_inflate_decompress,
-    &hb_set_fpcsr, &hb_lzss_decode, &hb_inflate_rom, &hb_loader_thread_main, &hb_pad_read, &hb_sim_thread, &hb_vi_mode_build, &hb_viewport_setup, &hb_voice_manager_start, &hb_viTickStart, &hb_res_request, &hb_viTimeEnable, &hb_empty_800013D4, &hb_viTimeDisable, &hb_empty_800013EC,
+    &hb_set_fpcsr, &hb_lzss_decode, &hb_inflate_rom, &hb_loader_thread_main, &hb_pad_read, &hb_sim_thread, &hb_vi_mode_build, &pp_info_viewport_setup, &hb_voice_manager_start, &hb_viTickStart, &hb_res_request, &hb_viTimeEnable, &hb_empty_800013D4, &hb_viTimeDisable, &hb_empty_800013EC,
     &hb_empty_800014E8, &hb_viScheduleTick, &hb_empty_80001534, &hb_viDeadlineAdd, &hb_empty_80001570,
     &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015E4, &hb_game_loop, &pp_info_title_pos_calc, &fe_800D7DC4, &fe_800D7D40, NULL
 };

@@ -20,6 +20,7 @@ LIB_SRCS := \
   boot/boot_libultra.c \
   boot/boot_menu.c \
   boot/title_pos_calc.c \
+  boot/viewport_setup.c \
   boot/boot_mode.c \
   boot/boot_online.c \
   boot/boot_os.c \

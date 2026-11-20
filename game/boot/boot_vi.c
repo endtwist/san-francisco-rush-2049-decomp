@@ -1,7 +1,7 @@
 /*
  * boot_vi — the game's VI mode and screen geometry set-up.
  *
- * Hand ports. bv_viewport_setup(tvType, modeIndex, width, height) (0x80001B44) and
+ * Hand ports. viewport_setup(tvType, modeIndex, width, height) (0x80001B44) is native (viewport_setup.c) and
  * bv_mode_build (0x800015F0), which builds a custom OSViMode from the base mode, the
  * screen geometry and the offsets into one of two buffers (0x8002EC00 / 0x8002EC50,
  * current in 0x8002B014); vi_mode_tick (0x80001D60, in boot_sched.c) sets it two
@@ -13,7 +13,6 @@
  * (0x8002B1B0 + 0x50 * index), 0x8002ECA0..ECA6 base x/y start/end, 0x8002ECA8 / ECAA / ECB0 /
  * ECB2 offsets (per-tvType table 0x8002AFF8, 8 bytes per entry), 0x8002ECAC / ECAE width and height.
  *
- * ROM: 0x80001B44  bv_viewport_setup
  * ROM: 0x800015F0  bv_mode_build
  * ROM: 0x800014F0  bv_deadline_set
  * ROM: 0x8000153C  bv_deadline_add
@@ -93,40 +92,7 @@ void bv_mode_build(void)
     osSetIntMask(pp_ld_u32(fp + 0x34));
 }
 
-/* 0x80001B44 viewport_setup(tvType, modeIndex, width, height) */
-void bv_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
-{
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    if (tv == 0) {
-        ST(ticks_per_sec, 50.0f);
-        ST(g_tick_len, LD(gViewportFloatC));
-    } else {
-        ST(ticks_per_sec, 60.0f);
-        ST(g_tick_len, LD(gViewportFloatD));
-    }
-    pp_st_u16(0x8002EBF8u, (u16)tv);
-    ST(gViewportY, (u16)mode);
-    ST(gViewportStruct, mode * 0x50u + 0x8002B1B0u);
-    u32 b = LD(gViewportStruct);
-    pp_st_u16(0x8002ECA0u, (u16)((pp_ld_u32(b + 0x1C) >> 16) & 0x3FF));
-    pp_st_u16(0x8002ECA4u, (u16)(pp_ld_u32(b + 0x1C) & 0x3FF));
-    pp_st_u16(0x8002ECA2u, (u16)((pp_ld_u32(b + 0x30) >> 16) & 0x3FF));
-    pp_st_u16(0x8002ECA6u, (u16)(pp_ld_u32(b + 0x30) & 0x3FF));
-    if (pp_ld_u32(0x8002B014u) == 0) {
-        u32 e = 0x8002AFF8u + (u32)(LD(gViewportX) * 8);
-        pp_st_u16(0x8002ECA8u, pp_ld_u16(e + 0));
-        pp_st_u16(0x8002ECAAu, pp_ld_u16(e + 2));
-        pp_st_u16(0x8002ECB0u, pp_ld_u16(e + 4));
-        pp_st_u16(0x8002ECB2u, pp_ld_u16(e + 6));
-    } else {
-        f32 fx = (f32)w / (f32)LD(gViewportScale);
-        f32 fy = (f32)h / (f32)LD(gViewportScaleYAlt);
-        viewport_scale(fx, fy);
-    }
-    pp_st_u16(0x8002ECACu, (u16)w);
-    pp_st_u16(0x8002ECAEu, (u16)h);
-    vi_mode_build();
-}
+/* 0x80001B44 viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */
 
 /* ---- frame timing helpers 0x800013C0..0x800015E4 (gViTickCounter is the
  * scheduler's frame count, sc+0x27C = 0x8002EB64) ------------------------- */
