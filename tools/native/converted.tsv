@@ -1071,3 +1071,5 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+circuit_code_apply	race/circuit_code_apply.c	0x800FE080	r4-B6	types.h	PASS	5497 cases
+ghost_record_match	save/ghost_record_match.c	0x800F0F44	r4-B6	types.h	PASS	2209 cases

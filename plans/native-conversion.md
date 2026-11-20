@@ -1759,3 +1759,27 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+## Round 4, batch B6 (branch `native/r4-B6`)
+
+Both functions of the entry are native, in its order: `circuit_code_apply` (race) and `ghost_record_match` (save). Neither is called in the 22 sessions
+(`record_calls --fn` on a reference tree, `merge base c6757b7a` plus the four `PP_CALLREC` files: 0 functions recorded), so both run on seeds that the
+reference port records (`tools/native/targeted/r4_B6_circuit_code_apply.py` 308 seeds, `r4_B6_ghost_record_match.py` 475 seeds, `seed_cases.py`), then
+`--perturb 24` and `--mutate --per 12 --archive`.
+
+| function | cases that pass | left out (`tools/native/evidence/r4-B6-skips.tsv`) | mutants killed | evidence |
+|---|---:|---|---|---|
+| `circuit_code_apply` | 5,497 (308 seeds, the rest perturbed variants) | 56: 35 with the player index or a limit index outside its table (nat_index fault), 21 where the perturbed frame slot already held the value the callee `code_bits_read` writes (the recorded callee changes no word, the native local starts at 0) | 10/11 = 91% (1 equivalent) | kept (V3) |
+| `ghost_record_match` | 2,209 (336 distinct seeds, the rest perturbed variants) | 218: the slot index outside the four-entry tables | 12/12 | kept (V3) |
+
+- `circuit_code_apply`: the nine fields are read through `code_bits_read` into a local byte array of big-endian words (`nat_frame_local`, the frame address the original's slot had), the
+  ranking is a local index array, the session record is bytes +1780 of the profile block (`nat_profile_blk.h`). The code string is a window the thunk opens. A table index
+  of four or more (the 3-bit limit index) is a fault. `dc-const` in the header adds weights 1..5 (`0x80111770 ..`) to the cases that lack them: a code the bound check rejects never reads
+  them, and without them the replay's sum check rejects what a mutant let through (the survivors `<`/`+` of the ranking were 7/9 = 78% before).
+- `ghost_record_match`: the list at `0x80152028` is the `pak_note_scan` chain of `PakEntrySlot` / `PakEntry`; the head is declared `GhostRefB*` for the other users of the list and is cast
+  to the slot type. The reference is player 0's profile slot, the id and name come from the Controller Pak note behind the entry's note handle. `strncmp` / `strcmp` stay registry calls.
+
+**Shared inputs changed (additive, `tools/native/heap_types.spec`; `types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md` regenerated with `gen_native.py`)**
+- `PakEntry`: the placeholder `unk_0` is now `next` (ptr PakEntrySlot), plus `note` +4 (ptr PakNoteHandle), `track` +8, `hhigh` +9, `name` +10 (13 bytes), `ident_a` +24, `ident_b` +28.
+- `ProfileSlot`: `w12` +12, `w16` +16. `PakNote`: `name` +18 (14 bytes).
+- new `CircuitScoreRow` (12 bytes, six halfwords `h`) and root `circuit_scores` (4 rows at 0x80155148), replacing the generated `arr_80155148` (no source used it).

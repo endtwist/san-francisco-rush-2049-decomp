@@ -103,6 +103,19 @@ def seeds(D):
             elif variant == 9:
                 v = [rnd.randrange(512) for _ in range(6)]
             add(variant % 4, [variant % 4, variant & 1, m, 0xFFFFF if variant & 1 else 0, 7 if variant & 2 else 0] + v, salt=variant)
+    # the value over its bound (the sum right, so only the bound check rejects it) at each of the six positions: the ranking has to bring it to the front
+    for pos in range(6):
+        for m in (2, 5, 12):
+            for other in range(6):
+                if other == pos:
+                    continue
+                v = valid(m)
+                over = W[0] * m + 1 - v[pos]
+                v[pos] += over
+                v[other] -= over
+                if v[other] < 0:
+                    continue
+                add((pos + m) % 4, [pos % 4, other & 1, m, 100 * pos + other, (pos + other) % 8] + v, salt=pos + other)
     # large values (above 255, above 32767 cannot happen with 9 bits): a plain valid code with the largest at 400..511
     for k2 in range(8):
         v = [400 + 10 * k2, 300 - 10 * k2, 200, 100, 50, 25]

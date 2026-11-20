@@ -51,7 +51,9 @@ circuit_code_apply	b0ca52f1c5e7103b	index-out-of-range
 circuit_code_apply	4b31426c8d197444	index-out-of-range
 circuit_code_apply	a3fc0a87404ebc32	index-out-of-range
 circuit_code_apply	e9930bfdd56a569a	stale-frame-word
-circuit_code_apply	7248a84c01d95f1c	stale-frame-word
+circuit_code_apply	c22bfd24aa7e31a2	stale-frame-word
+circuit_code_apply	5b6f109908fbd3e6	index-out-of-range
+circuit_code_apply	111385ee7cbcd863	stale-frame-word
 ghost_record_match	0458ca0e6f451fcc	index-out-of-range
 ghost_record_match	05706956825b1437	index-out-of-range
 ghost_record_match	0dbe95f00bb1e2b7	index-out-of-range
