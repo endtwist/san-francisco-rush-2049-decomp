@@ -1855,8 +1855,7 @@ extend layers
 array sfx_ready 0x8010FFC4 s8 8
 global unk_801407D8 0x801407D8 s16
 count arr_8011F060 4
-# ---- round 3, U3-pointers-audio: the tables car_model_build reads. The car texture words (13 cars and the default one at 0x80143FA8), the table that
-# picks a car's texture by variant row (five rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
-array car_tex_table 0x80143F74 u32 14
+# ---- round 3, U3-pointers-audio: the tables car_model_build reads. The car texture words are entries 3..15 (and the default one, 16) of texdef_ref; the
+# table that picks a car's texture by variant row (up to 14 rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
 array car_tex_index 0x8011157C s8 182
 global unk_8016137A 0x8016137A u16

@@ -2629,8 +2629,7 @@ s8 arr_80143F53[1];
 slots_80143F54_s1_t slots_80143F54_s1[4];
 unk_80143F58_t unk_80143F58;
 snd_priority_tree_80143F60_t snd_priority_tree_80143F60;
-TexDefRef texdef_ref[3];
-u32 car_tex_table[21];
+TexDefRef texdef_ref[24];
 unk_80143FC8_t unk_80143FC8;
 object_pool_t object_pool;
 u32 unk_80143FDC;
@@ -418634,8 +418633,7 @@ const NatRoot nat_roots[] = {
     { "slots_80143F54_s1", (void *)slots_80143F54_s1, 0x80143F54u, 4, 1, sizeof(slots_80143F54_s1_t), 355, 0, 0 },
     { "unk_80143F58", (void *)&unk_80143F58, 0x80143F58u, 1, 8, sizeof(unk_80143F58_t), 356, 0, 0 },
     { "snd_priority_tree_80143F60", (void *)&snd_priority_tree_80143F60, 0x80143F60u, 1, 4, sizeof(snd_priority_tree_80143F60_t), 88, 0, 0 },
-    { "texdef_ref", (void *)texdef_ref, 0x80143F68u, 3, 4, sizeof(TexDefRef), 2423, 0, 0 },
-    { "car_tex_table", (void *)car_tex_table, 0x80143F74u, 21, 4, 4, -1, 5, 4 },
+    { "texdef_ref", (void *)texdef_ref, 0x80143F68u, 24, 4, sizeof(TexDefRef), 2423, 0, 0 },
     { "unk_80143FC8", (void *)&unk_80143FC8, 0x80143FC8u, 1, 1, sizeof(unk_80143FC8_t), 359, 0, 0 },
     { "object_pool", (void *)&object_pool, 0x80143FCCu, 1, 12, sizeof(object_pool_t), 360, 0, 0 },
     { "unk_80143FDC", (void *)&unk_80143FDC, 0x80143FDCu, 1, 4, 4, -1, 5, 4 },
@@ -429325,7 +429323,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13317;
+const unsigned nat_nroots = 13316;
 const NatHeapType nat_heap_types[] = {
     { 160, 2384 },
     { 192, 2359 },

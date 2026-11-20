@@ -67,9 +67,9 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     if (unk_80156994 || track_index >= 6) {
         car = index % 13;
         variant = NAT_AT(slots, car).kind_7 == 6 ? car + 1 : 0;
-        scene_node_tex_set((s16)slot->details_1C_[0], NAT_AT(car_tex_table, NAT_AT(car_tex_index, variant * 13 + car)), -1);
+        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def), -1);
     } else {
-        scene_node_tex_set((s16)slot->details_1C_[0], car_tex_table[13], -1);
+        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 16).def), -1);
     }
     if (mode) {
         for (k = 4; k < 9; k++)

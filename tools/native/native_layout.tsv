@@ -2627,8 +2627,7 @@ root	arr_80143F53		0x80143F53	0	1	1	1	be	s8				16
 root	slots_80143F54_s1		0x80143F54	0	1	4	1	be	struct	slots_80143F54_s1_t			
 root	unk_80143F58		0x80143F58	0	8	1	8	be	struct	unk_80143F58_t			
 root	snd_priority_tree_80143F60		0x80143F60	0	4	1	4	be	struct	snd_priority_tree_80143F60_t			
-root	texdef_ref		0x80143F68	0	4	3	4	be	struct	TexDefRef			
-root	car_tex_table		0x80143F74	0	4	21	4	be	u32				1000000
+root	texdef_ref		0x80143F68	0	4	24	4	be	struct	TexDefRef			
 root	unk_80143FC8		0x80143FC8	0	1	1	1	be	struct	unk_80143FC8_t			
 root	object_pool		0x80143FCC	0	12	1	12	be	struct	object_pool_t			
 root	unk_80143FDC		0x80143FDC	0	4	1	4	be	u32				1815
