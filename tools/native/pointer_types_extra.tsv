@@ -13,8 +13,8 @@ function	variable	record_type	kind	source	evidence
 *	*[0x80042688]	LookupEntry	shape	code-flow	data_lookup.keymap_result = sndBSearch() result (LookupEntry.value +0)
 *	*[0x8004BE80]	seq	native	decided	spec ptrfield / ptrglobal: 34763/37699 weighted votes, all functions
 *	*[0x80050C54]	vid_list	native	decided	spec ptrfield / ptrglobal: 91094/91094 weighted votes, all functions
-*	*[0x8011025C]	heap_800C84FC_320	native	trace	220/220 weighted votes, all functions
-*	*[0x80110260]	heap_800C84FC_2816	native	trace	704/704 weighted votes, all functions
+*	*[0x8011025C]	heap_800C84FC_320	native	decided	spec ptrfield / ptrglobal: 220/220 weighted votes, all functions
+*	*[0x80110260]	heap_800C84FC_2816	native	decided	spec ptrfield / ptrglobal: 704/704 weighted votes, all functions
 *	*[0x80114638]	heap_80097798_285280	native	decided	spec ptrfield / ptrglobal: 1206856/1206856 weighted votes, all functions
 *	*[0x80116FE4]	u8	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): code_symbols.chars: bytes of the symbol table (code_string_encode.c, fe10_ptcir.c)
 *	*[0x8012E6F8]	heap_800CDEEC_160	native	decided	spec ptrfield / ptrglobal: 352/352 weighted votes, all functions

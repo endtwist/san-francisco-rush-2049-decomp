@@ -1,6 +1,6 @@
 callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
-0x80007270	rom	osRecvMesg	59	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
-0x800075E0	rom	osSendMesg	57	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
+0x80007270	rom	osRecvMesg	58	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
+0x800075E0	rom	osSendMesg	56	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
 0x800B4360	rom	?	12	convert	native signature when the function is converted	sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)	-
 0x80006A00	rom	osCreateMesgQueue	7	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateMesgQueue
 pp_copy	host	pp_copy	7	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy

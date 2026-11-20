@@ -1,6 +1,4 @@
 unit	file:line	function	why	expression
-AnimateSpeed	hud/AnimateSpeed.c:94:23	pp_AnimateSpeed	expression	LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328)
-AnimateSpeed	hud/AnimateSpeed.c:97:19	pp_AnimateSpeed	expression	LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328)
 AnimateTrackMap	hud/AnimateTrackMap.c:83:25	pp_AnimateTrackMap	expression	pp_ld_u32(LDR(rec13, blt, info) + 24 ) + (pp_div_s32(pz * pp_ld_s32(0x801161C4u), 2) + px) * 1u
 GetHighScoreName	frontend/GetHighScoreName.c:153:137	pp_GetHighScoreName	expression	pp_ld_u32(0x80117420u) + LD(name_entry, player, cell) * 1u
 audio_init	audio/audio_init.c:53:17	pp_audio_init	expression	dst[k]
@@ -22,8 +20,6 @@ circuit_code_pack	save/circuit_code_pack.c:52:108	pp_circuit_code_pack	expressio
 circuit_code_pack	save/circuit_code_pack.c:52:25	pp_circuit_code_pack	expression	session + 20 + (i * 9 + (bit >> 3)) * 1u
 circuit_session_rebuild	modes/circuit_session_rebuild.c:170:173	pp_circuit_session_rebuild	expression	info + 20 + (i * 9 + (x >> 3)) * 1u
 circuit_stats_add	save/circuit_stats_add.c:79:9	pp_circuit_stats_add	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 ) + 0 ) + 1788
-code_string_encode	modes/code_string_encode.c:78:25	pp_code_string_encode	expression	out + n++ * 1u
-code_string_encode	modes/code_string_encode.c:89:17	pp_code_string_encode	expression	out + n++ * 1u
 compress_block	inflate/compress_block.c:30:26	pp_compress_block	expression	pp_ld_u32(s + 5756 ) + lx++ * 1u
 deflate_slow	inflate/deflate_slow.c:1395:174	pp_deflate_slow	expression	pp_ld_u32(s + 40 ) + (pp_ld_u32(s + 84 ) & pp_ld_u32(s + 28 )) * 2u
 deflate_slow	inflate/deflate_slow.c:1418:190	pp_deflate_slow	expression	pp_ld_u32(s + 40 ) + (pp_ld_u32(s + 84 ) & pp_ld_u32(s + 28 )) * 2u
@@ -40,8 +36,6 @@ hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:64:5	pp_hw_codebook_fetch	two_
 hw_codebook_fetch	audio/musyx/hw_codebook_fetch.c:65:5	pp_hw_codebook_fetch	two_bases	LD(g_recs) + LD(nrec) * 12u + 8
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:282:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:53:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
-init_state_begin	modes/init_state_begin.c:135:25	pp_init_state_begin	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1787
-init_state_begin	modes/init_state_begin.c:137:25	pp_init_state_begin	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1785
 pause_menu_draw	frontend/pause_menu_draw.c:55:35	pp_pause_menu_draw	no_base	(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u
 pause_panel_setup	frontend/pause_panel_setup.c:39:37	w2_str	two_bases	LD(g_lang_strs) + off
 pause_panel_setup	frontend/pause_panel_setup.c:60:30	pp_pause_panel_setup	two_bases	tab + off + 4
@@ -67,8 +61,6 @@ seq_track_events_handle	audio/musyx/seq_track_events_handle.c:92:57	pp_seq_track
 sound_emitter_schedule	audio/sound_emitter_schedule.c:107:49	pp_sound_emitter_schedule	expression	snd_handle_lookup(temp_v0_2) + 64 * 1u
 sound_emitters_spatialize	audio/sound_emitters_spatialize.c:35:13	pp_sound_emitters_spatialize	register_name	v0 + 0x10
 sound_emitters_spatialize	audio/sound_emitters_spatialize.c:36:13	pp_sound_emitters_spatialize	register_name	v0 + 0x3C
-stunt_detect_flip	modes/stunt_detect_flip.c:219:198	pp_stunt_detect_flip	expression	(c = 0x80152818u + idx * 952u) + 232
-stunt_detect_spin	modes/stunt_detect_spin.c:216:198	pp_stunt_detect_spin	expression	(c = 0x80152818u + idx * 952u) + 232
 synth_voices_update	audio/musyx/synth_voices_update.c:46:19	ramp	two_bases	s2 + target
 synth_voices_update	audio/musyx/synth_voices_update.c:46:45	ramp	two_bases	s2 + time
 synth_voices_update	audio/musyx/synth_voices_update.c:46:74	ramp	two_bases	s2 + rate

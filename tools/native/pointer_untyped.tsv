@@ -3,7 +3,6 @@ function	variable	reason
 *	*[0x800382E8]	a pointer word with no trace evidence in the 22 sessions (hw.delay_loop): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	*[0x80150E7C]	a pointer word with no trace evidence in the 22 sessions (unnamed): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	default_car.object	a pointer word with no trace evidence in the 22 sessions (default_car.object): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
-*	ghost_44024.base	a pointer word with no trace evidence in the 22 sessions (ghost_44024.base): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	heap_80097798_1194272.keys	a pointer word with no trace evidence in the 22 sessions (heap_80097798_1194272.keys): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	heap_800B2DF8_832.record	a pointer word with no trace evidence in the 22 sessions (heap_800B2DF8_832.record): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 *	model_tabs.ptr	a pointer word with no trace evidence in the 22 sessions (model_tabs.ptr): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
@@ -38,7 +37,6 @@ pp_car_explosion_spawn	node	interior type ghost+*: the variable is only passed o
 pp_car_orient_on_path	rec	function not reached by the 22 sessions and no typed caller argument
 pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, no access gives a shape
 pp_code_bits_read	arg0	function not reached by the 22 sessions and no typed caller argument
-pp_code_string_encode	out	the observed values are not in a modelled block (100% none)
 pp_compress_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_controls_map_apply	config	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
@@ -65,11 +63,9 @@ pp_pak_ghost_compress	arg0	function not reached by the 22 sessions and no typed 
 pp_pak_ghost_compress	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_pak_ghost_compress	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_pak_ghost_compress	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
-pp_pak_note_block_checksum_update	handle	the observed values are not in a modelled block (100% none)
 pp_pak_note_scan	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
 pp_pak_str_decode	dst	the observed values are not in a modelled block (100% none)
 pp_pak_str_decode	src	interior type PakState+*: the variable is only passed on, no access gives a shape
-pp_player_conditional_check	arg0	the observed values are not in a modelled block (100% none)
 pp_profile_car_part_set	base	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_profile_circuit_commit	handle	function not reached by the 22 sessions and no typed caller argument
 pp_profile_coins_commit	handle	function not reached by the 22 sessions and no typed caller argument
@@ -107,9 +103,6 @@ pp_snd_start_cmd	object	the observed values are not in a modelled block (100% no
 pp_syminit	arg0	mixed evidence: top container Car has 49% of the votes
 pp_synthStartSound	keymap	function not reached by the 22 sessions and no typed caller argument
 pp_trk_road_tube	r0	function not reached by the 22 sessions and no typed caller argument
-pp_unl_recompute	base	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_unl_recompute	cup2	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_unl_recompute	stunt	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_venue_object_node_activate	animation	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_venue_object_spawn_node	node	interior type Car+*: the variable is only passed on, no access gives a shape
 w2_clear	slot	mixed evidence: top container unk_80149774 has 37% of the votes

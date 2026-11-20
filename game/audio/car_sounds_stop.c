@@ -14,76 +14,72 @@
  * The static helper (ROM 0x800D54E0) does the stop and reset of one layer.
  *
  * ROM: 0x800D5524 (628 bytes)  car_sounds_stop
+ *
+ * Native: the car is a Car, the slot's sound set arr_80140420[slot] (definition word, then four layers whose handles and values are the members handle[] and v0[] .. v3[]),
+ * the wheel layer arr_80140640[slot], the impact layers layers[slot] (handle[] / v0[] .. v3[]), the ready flags sfx_enable.ready_all[slot]. The reset of a layer is the
+ * callee snd_layer_state_init, still called through the registry with the layer's address (the address of its handle member).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-static void pp_player_conditional_check(u32 rec, s32 arg1);
-void pp_car_sounds_stop(u32 m);
+void pp_car_sounds_stop(Car *m);
 
-static
-void pp_player_conditional_check(u32 rec, s32 arg1)
+/* the helper of the original (player_conditional_check): release the voice or free the sound of the layer's handle, then reset the layer */
+static void layer_stop(const s32 *handle, s32 release)
 {
-    {
-        if (arg1 != 0)
-            {
-                voice_release(pp_ld_s32(rec + 0 /*.handle*/));
-            }
-        else
-            {
-                snd_free(pp_ld_s32(rec + 0 /*.handle*/));
-            }
-        snd_layer_state_init(rec);
+    if (release != 0) {
+        voice_release(*handle);
+    } else {
+        snd_free(*handle);
     }
+    snd_layer_state_init(nat_map_n64(handle));
 }
 
-void pp_car_sounds_stop(u32 m)
+/* car_sounds_stop @ 0x800D5524 */
+void pp_car_sounds_stop(Car *m)
 {
-    {
-        s32 slot = pp_ld_s16(m + 1990 /*.slot*/);
-        s32 i;
-        if (pp_ld_s8(0x8010FFC4u + (u32)slot * 1u))
-            {
-                pp_st_s8(0x8010FFC4u + (u32)slot * 1u, 0);
-                pp_st_s8(0x8010FFCCu + (u32)slot * 1u, (s8)((slot & 1) == 0));
-                for (i = 0; i < 2; i++)
-                    {
-                        if (i)
-                            {
-                            }
-                        if (pp_ld_s32(0x80140420u + (u32)slot * 84u + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/) != -1)
-                            {
-                                pp_player_conditional_check(0x80140420u + (u32)slot * 84u + 4 /*.rec*/ + (u32)i * 20u, pp_ld_s8(m + 1996 /*.unk7CC*/) != 2);
-                            }
-                    }
-                if (pp_ld_s32(0x80140420u + (u32)slot * 84u + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/) != -1)
-                    {
-                        pp_player_conditional_check(0x80140420u + (u32)slot * 84u + 4 /*.rec*/ + 3 * 20u, pp_ld_s8(m + 1996 /*.unk7CC*/) != 2);
-                    }
-                pp_player_conditional_check(0x80140640u + (u32)slot * 20u, pp_ld_s8(m + 1996 /*.unk7CC*/) != 2);
-                if (pp_ld_s8(m + 1996 /*.unk7CC*/) == 2)
-                    {
-                        pp_player_conditional_check(0x801406C0u + (u32)slot * 60u + 0 * 20u, 0);
-                        pp_player_conditional_check(0x801406C0u + (u32)slot * 60u + 1 * 20u, 0);
-                        pp_player_conditional_check(0x801406C0u + (u32)slot * 60u + 2 * 20u, 0);
-                        snd_free(pp_ld_s32(0x80140AE0u + (u32)slot * 4u));
-                        pp_st_s32(0x80140AE0u + (u32)slot * 4u, -1);
-                        ST(impact_state, slot, scrape_state, 0);
-                        pp_st_f32(0x80140B10u + (u32)slot * 4u, 0.0f);
-                        snd_free(pp_ld_s32(0x801407E0u + (u32)slot * 4u));
-                        pp_st_s32(0x801407E0u + (u32)slot * 4u, -1);
-                        snd_free(pp_ld_s32(0x801407C0u + (u32)slot * 4u));
-                        pp_st_s32(0x801407C0u + (u32)slot * 4u, -1);
-                    }
+    s32 slot = m->slot_7C6;
+    s32 i;
+
+    if (NAT_AT(sfx_enable.ready_all, slot)) {
+        arr_80140420_t *set = &NAT_AT(arr_80140420, slot);
+
+        sfx_enable.ready_all[slot] = 0;
+        NAT_AT(arr_8010FFCC, slot) = (s8)((slot & 1) == 0);
+        for (i = 0; i < 2; i++) {
+            if (set->handle[i] != -1) {
+                layer_stop(&set->handle[i], m->kind != 2);
             }
+        }
+        if (set->handle[3] != -1) {
+            layer_stop(&set->handle[3], m->kind != 2);
+        }
+        layer_stop(&NAT_AT(arr_80140640, slot).handle, m->kind != 2);
+        if (m->kind == 2) {
+            layers_t *impact = &NAT_AT(layers, slot);
+
+            layer_stop(&impact->handle[0], 0);
+            layer_stop(&impact->handle[1], 0);
+            layer_stop(&impact->handle[2], 0);
+            snd_free(NAT_AT(impact_snd_handle, slot));
+            NAT_AT(impact_snd_handle, slot) = -1;
+            NAT_AT(impact_scrape_state, slot) = 0;
+            NAT_AT(impact_state_80140B10, slot).scrape_time = 0.0f;
+            snd_free(NAT_AT(arr_801407E0, slot));
+            NAT_AT(arr_801407E0, slot) = -1;
+            snd_free(NAT_AT(arr_801407C0, slot));
+            NAT_AT(arr_801407C0, slot) = -1;
+        }
     }
 }
 
 PPRet pp_thunk_car_sounds_stop(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_sounds_stop(a[0].v.i);
+    pp_car_sounds_stop((Car *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_car_sounds_stop = { "car_sounds_stop", 0x800D5524u, "i", 'v', 32, pp_thunk_car_sounds_stop, 'g' };

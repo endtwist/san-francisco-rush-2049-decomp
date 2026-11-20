@@ -1744,3 +1744,24 @@ struct Target 112
 global unk_8013C090 0x8013C090 f32
 #   the list links of a listener record (+0 next is generated; +4 prev is written by list_insert_before)
 field heap_800C84FC_320 0x4 u32 prev
+#   sound layers (car_sounds_stop, car_sounds_start, car_engine_sound_update, player_conditional_check): a layer is 20 bytes, the sound handle (s32, -1: none) and four
+#   values (f32, -2.0: unchanged). The six sound sets of 84 bytes from 0x80140420 hold the definition row address (+0) and four layers from +4 (the two engine layers,
+#   one unused, the extra layer); the wheel layers (20 bytes, one per car slot) start at 0x80140640 and the three impact layers of each of four players (60 bytes) at 0x801406C0.
+extend arr_80140420
+  handle 4 s32[4:20]
+  v0     8 f32[4:20]
+  v1     12 f32[4:20]
+  v2     16 f32[4:20]
+  v3     20 f32[4:20]
+extend arr_80140640
+  v2 12 f32
+  v3 16 f32
+extend layers
+  handle 0 s32[3:20]
+  v0     4 f32[3:20]
+  v1     8 f32[3:20]
+  v2     12 f32[3:20]
+  v3     16 f32[3:20]
+#   the per-slot ready flags of the car sounds (0x8010FFC4 + slot, eight slots: car_sounds_start sets, car_sounds_stop clears): the model has the first byte as sfx_enable.ready
+extend sfx_enable
+  ready_all 4 s8[8]

@@ -150,34 +150,6 @@ memory/res_slot_fixup.c:127:106:st:u32:?call:+i*36	res_slot_fixup	memory/res_slo
 memory/res_slot_fixup.c:127:121:ld:u32:?call:+i*36	res_slot_fixup	memory/res_slot_fixup.c	127:121	pp_res_slot_fixup	mech	var_index	var:_t5	_t5
 memory/res_slot_fixup.c:128:106:st:u32:?call:+i*36	res_slot_fixup	memory/res_slot_fixup.c	128:106	pp_res_slot_fixup	mech	var_index	var:_t6	_t6
 memory/res_slot_fixup.c:128:121:ld:u32:?call:+i*36	res_slot_fixup	memory/res_slot_fixup.c	128:121	pp_res_slot_fixup	mech	var_index	var:_t6	_t6
-modes/stunt_detect_spin.c:216:198:ld:s32:?bin22	stunt_detect_spin	modes/stunt_detect_spin.c	216:198	pp_stunt_detect_spin	hand	expression		(c = 0x80152818u + idx * 952u) + 232
-modes/init_state_begin.c:135:25:ld:u32:?call:	init_state_begin	modes/init_state_begin.c	135:25	pp_init_state_begin	hand	expression		pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1787
-modes/init_state_begin.c:137:25:ld:u32:?call:	init_state_begin	modes/init_state_begin.c	137:25	pp_init_state_begin	hand	expression		pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 0 ) + 44 ) + 0 ) + 1785
-modes/unl_recompute.c:125:39:ld:u32:?call:	unl_recompute	modes/unl_recompute.c	125:39	pp_unl_recompute	mech	record_ptr	rec:players:handle	LD(players, i, handle) + 0
-modes/unl_recompute.c:159:42:ld:u32:?call:	unl_recompute	modes/unl_recompute.c	159:42	pp_unl_recompute	mech	record_ptr	rec:players:handle	LD(players, i, handle) + 0
-modes/unl_recompute.c:166:45:ld:s32:?call:+k*96	unl_recompute	modes/unl_recompute.c	166:45	pp_unl_recompute	mech	record_ptr	rec:ghost_44024:base	LDR(ghost_44024, data, base) + 140 + k * 96u + 88
-modes/unl_recompute.c:228:42:ld:u32:?call:	unl_recompute	modes/unl_recompute.c	228:42	pp_unl_recompute	mech	record_ptr	rec:players:handle	LD(players, i, handle) + 0
-modes/unl_recompute.c:237:49:ld:s32:?call:+k*64	unl_recompute	modes/unl_recompute.c	237:49	pp_unl_recompute	mech	var_index	var:cup2	cup2 + k * 64u + 12
-modes/unl_recompute.c:241:51:ld:u16:?call:+q*12	unl_recompute	modes/unl_recompute.c	241:51	pp_unl_recompute	mech	var_index	var:stunt	stunt + q * 12u + 8
-modes/unl_recompute.c:274:51:ld:u32:?call:	unl_recompute	modes/unl_recompute.c	274:51	pp_unl_recompute	mech	record_ptr	rec:players:handle	LD(players, i, handle) + 0
-modes/unl_recompute.c:285:37:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	285:37	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 1 * 28u + 2
-modes/unl_recompute.c:285:103:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	285:103	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 1 * 28u + 4
-modes/unl_recompute.c:285:169:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	285:169	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 1 * 28u + 6
-modes/unl_recompute.c:292:45:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	292:45	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 2 * 28u + 2
-modes/unl_recompute.c:292:111:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	292:111	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 2 * 28u + 4
-modes/unl_recompute.c:292:177:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	292:177	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 2 * 28u + 6
-modes/unl_recompute.c:299:45:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	299:45	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 2 * 28u + 2
-modes/unl_recompute.c:299:111:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	299:111	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 2 * 28u + 4
-modes/unl_recompute.c:299:177:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	299:177	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 2 * 28u + 6
-modes/unl_recompute.c:304:45:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	304:45	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 3 * 28u + 2
-modes/unl_recompute.c:304:111:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	304:111	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 3 * 28u + 4
-modes/unl_recompute.c:304:177:ld:u16:?call:	unl_recompute	modes/unl_recompute.c	304:177	pp_unl_recompute	mech	var_index	var:base	base + 1644 + 3 * 28u + 6
-modes/code_string_encode.c:78:25:st:u8:%out+?unop	code_string_encode	modes/code_string_encode.c	78:25	pp_code_string_encode	hand	expression		out + n++ * 1u
-modes/code_string_encode.c:78:50:ld:u8:?call:+acc	code_string_encode	modes/code_string_encode.c	78:50	pp_code_string_encode	mech	global_ptr	glob:code_symbols.chars	LD(code_symbols.chars) + acc * 1u
-modes/code_string_encode.c:89:17:st:u8:%out+?unop	code_string_encode	modes/code_string_encode.c	89:17	pp_code_string_encode	hand	expression		out + n++ * 1u
-modes/code_string_encode.c:89:42:ld:u8:?call:+acc	code_string_encode	modes/code_string_encode.c	89:42	pp_code_string_encode	mech	global_ptr	glob:code_symbols.chars	LD(code_symbols.chars) + acc * 1u
-modes/code_string_encode.c:91:9:st:u8:%out+n	code_string_encode	modes/code_string_encode.c	91:9	pp_code_string_encode	mech	var_index	var:out	out + n * 1u
-modes/stunt_detect_flip.c:219:198:ld:s32:?bin22	stunt_detect_flip	modes/stunt_detect_flip.c	219:198	pp_stunt_detect_flip	hand	expression		(c = 0x80152818u + idx * 952u) + 232
 modes/circuit_session_rebuild.c:58:33:ld:u32:?call:	circuit_session_rebuild	modes/circuit_session_rebuild.c	58:33	pp_circuit_session_rebuild	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
 modes/circuit_session_rebuild.c:170:173:ld:u8:*[*[0x2C+*[?call:]]]+?bin9+i*9	circuit_session_rebuild	modes/circuit_session_rebuild.c	170:173	pp_circuit_session_rebuild	hand	expression		info + 20 + (i * 9 + (x >> 3)) * 1u
 modes/playgame_state_change.c:399:155:ld:u32:?call:	playgame_state_change	modes/playgame_state_change.c	399:155	pp_playgame_state_change	mech	record_ptr	rec:players:handle	LD(players, var_a2, handle)
@@ -1047,14 +1019,6 @@ hud/AnimateTrackMap.c:99:42:ld:u16:?call:+j*16	AnimateTrackMap	hud/AnimateTrackM
 hud/AnimateTrackMap.c:103:34:ld:s16:?call:+i*6	AnimateTrackMap	hud/AnimateTrackMap.c	103:34	pp_AnimateTrackMap	mech	global_ptr	glob:route_pts	LD(route_pts) + i * 6u + 0 + 0 * 2u
 hud/AnimateTrackMap.c:104:34:ld:s16:?call:+i*6	AnimateTrackMap	hud/AnimateTrackMap.c	104:34	pp_AnimateTrackMap	mech	global_ptr	glob:route_pts	LD(route_pts) + i * 6u + 0 + 2 * 2u
 hud/AnimateTrackMap.c:112:47:ld:u32:?call:	AnimateTrackMap	hud/AnimateTrackMap.c	112:47	pp_AnimateTrackMap	mech	record_ptr	rec:rec13:info	LDR(rec13, blt, info) + 24
-hud/AnimateSpeed.c:87:18:ld:u8:?call:	AnimateSpeed	hud/AnimateSpeed.c	87:18	pp_AnimateSpeed	mech	global_ptr	glob:g_text.bank	LD(g_text.bank) + 2
-hud/AnimateSpeed.c:89:23:ld:u8:?call:	AnimateSpeed	hud/AnimateSpeed.c	89:23	pp_AnimateSpeed	mech	global_ptr	glob:g_text.bank	LD(g_text.bank) + 3
-hud/AnimateSpeed.c:94:23:ld:u32:?call:+?cond	AnimateSpeed	hud/AnimateSpeed.c	94:23	pp_AnimateSpeed	hand	expression		LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328)
-hud/AnimateSpeed.c:97:19:ld:u32:?call:+?cond	AnimateSpeed	hud/AnimateSpeed.c	97:19	pp_AnimateSpeed	hand	expression		LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328)
-hud/snd_listener_voice_pools_init.c:53:25:st:s8:?call:+i*60	snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	53:25	pp_snd_listener_voice_pools_init	mech	global_ptr	glob:snd_buffers.listener	LD(snd_buffers.listener) + i * 60u + 8
-hud/snd_listener_voice_pools_init.c:54:25:st:s8:?call:+i*60	snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	54:25	pp_snd_listener_voice_pools_init	mech	global_ptr	glob:snd_buffers.listener	LD(snd_buffers.listener) + i * 60u + 9
-hud/snd_listener_voice_pools_init.c:62:25:st:s8:?call:+i*44	snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	62:25	pp_snd_listener_voice_pools_init	mech	global_ptr	glob:snd_buffers.voice_manager	LD(snd_buffers.voice_manager) + i * 44u + 8
-hud/snd_listener_voice_pools_init.c:63:25:st:s8:?call:+i*44	snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	63:25	pp_snd_listener_voice_pools_init	mech	global_ptr	glob:snd_buffers.voice_manager	LD(snd_buffers.voice_manager) + i * 44u + 9
 hud/hud_coin_icons_draw.c:61:47:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	61:47	pp_hud_coin_icons_draw	hand	expression		a0 - 0x20
 hud/hud_coin_icons_draw.c:62:74:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	62:74	pp_hud_coin_icons_draw	hand	expression		a0 - 0x1C
 hud/hud_coin_icons_draw.c:70:55:ld:s32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	70:55	pp_hud_coin_icons_draw	hand	expression		a0 - 0x20
