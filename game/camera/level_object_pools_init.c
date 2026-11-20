@@ -9,66 +9,107 @@
  * 0x80151AA8. pool_init fills a pool header (memory, count, entry size) and
  * builds its free list.
  *
+ * Native: the pools are the header records level_obj_pool (memory: the 130 records level_objects) and small_pool (memory: the heap block
+ * small_pool_mem, 15 nodes of 8 bytes, of which the model has the link words); pool_init is the helper below, one per header type, with
+ * the game's own slot size as the value it stores (the size word of the header is game data, not sizeof). The counter group cleared at
+ * the end is the words the race code keeps for the level (unk_80150B64, unk_80151408, arr_80151528, movcoll_body_slots, unk_80151688,
+ * unk_801515F0, coins). The heap block of the small pool (heap_alloc: its result is an address word until the heap is typed) and the battle
+ * counter reset (func_803914A8, a ROM-only overlay function) are registry calls; camera_list_clear is the native function, called directly.
+ *
  * ROM: 0x800BB834 (380 bytes)  level_object_pools_init
  * ROM: none (C helper)  pool_init
+ *
+ * dc-direct: 0x800BB7F4=camera/camera_list_clear.c, 0x800B04D0=memory/pool_linked_list_init.c
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef level_object_pools_init   /* rom_calls.h: the registry call of this function */
+#undef camera_list_clear         /* the converted function, called directly */
+#undef pool_linked_list_init     /* folded into the helpers below (the same free list) */
 
-static void pp_pool_init(u32 p, u32 mem, s32 count, s32 size);
+void camera_list_clear(void);
 void pp_level_object_pools_init(s32 arg0);
 
-static /* pool_init @ 0x00000000 */
-void pp_pool_init(u32 p, u32 mem, s32 count, s32 size)
+#define LEVEL_OBJECTS 130
+#define LEVEL_OBJECT_SIZE 112      /* the game's record size, the value the header stores */
+#define SMALL_POOL_NODES 15
+#define SMALL_POOL_NODE_SIZE 8
+
+/* pool_init for the level-object pool: header words, then the free list of pool_linked_list_init (no active slot, the free head is the
+ * first record, record i points at record i + 1 and the last at none). */
+static void level_pool_init(LevelObjPool *p, LevelObject *mem, s32 count, s32 size)
 {
-    {
-        pp_st_u32(p + 12 /*.mem*/, mem);
-        pp_st_s32(p + 4 /*.count*/, count);
-        pp_st_s32(p + 8 /*.size*/, size);
-        pp_st_u8(p + 0 /*.b0*/, 0);
-        pool_linked_list_init(p);
+    s32 i;
+
+    p->mem = mem;
+    p->count = count;
+    p->size = size;
+    p->doubly = 0;
+    p->active = NULL;
+    p->free = mem;
+    for (i = 0; i < count - 1; i++)
+        mem[NAT_IDX(i, LEVEL_OBJECTS)].next = &mem[NAT_IDX(i + 1, LEVEL_OBJECTS)];
+    mem[count - 1].next = NULL;
+}
+
+/* the same for the 15-node pool of the battle mode: the memory is a heap block of 8-byte nodes whose first word is the link */
+static void small_pool_init(SmallPool *p, SmallPoolMem *mem, s32 count, s32 size)
+{
+    s32 i;
+
+    p->mem = mem;
+    p->count = count;
+    p->size = size;
+    p->doubly = 0;
+    p->active = NULL;
+    p->free = mem;
+    if (mem != NULL) {
+        for (i = 0; i < count - 1; i++)
+            mem->link[NAT_IDX(i, SMALL_POOL_NODES)] = &mem->link[NAT_IDX(i + 1, SMALL_POOL_NODES)];
+        mem->link[count - 1] = NULL;
     }
 }
 
 /* level_object_pools_init @ 0x800BB834 */
 void pp_level_object_pools_init(s32 arg0)
 {
-    {
-        s16 i;
-        pp_pool_init(0x80143FC8u, 0x8014D280u, 130, 112);
-        pp_st_s8(0x80150DD0u, LD(g_no_hud));
-        camera_list_clear();
-        pp_st_s32(0x80150B64u, 0);
-        for (i = 0; i < 8; i++)
-            {
-                pp_st_u8(0x80150E28u + (u32)i * 1u, 0);
-            }
-        pp_st_s32(0x80151408u, 0);
-        for (i = 0; i < 4; i++)
-            {
-                pp_st_s32(0x80151528u + (u32)i * 20u + 0 /*.w*/ + 0 * 4u, 0);
-                ST(arr_80151528, i, w[1], 0);
-                ST(arr_80151528, i, w[2], 0);
-                ST(arr_80151528, i, w[3], 0);
-                pp_st_s32(0x80151528u + (u32)i * 20u + 0 /*.w*/ + 4 * 4u, 0);
-            }
-        if (LD(g_game_mode) == 6)
-            {
-                if (pp_ld_s8(0x80150DD0u) == 0)
-                    {
-                        pp_st_u32(0x80151A70u, heap_alloc(0, 120));
-                    }
-                pp_st_u8(0x80150E28u + 5 * 1u, 16);
-                pp_call_v(0x803914A8u, "", "func_803914A8", 0);
-                pp_pool_init(0x80151AA8u, pp_ld_u32(0x80151A70u), 15, 8);
-            }
-        pp_st_s32(0x80150F78u, 0);
-        pp_st_s32(0x80151688u, pp_ld_s32(0x80151688u) * 0);
-        pp_st_s32(0x801515F0u, 0);
-        ST(g_coins.next_number, LD(g_coins.next_number) * 0);
-        ST(g_coins.next_number_special, 0);
+    s32 i;
+
+    (void)arg0;
+    level_pool_init(&level_obj_pool, level_objects, LEVEL_OBJECTS, LEVEL_OBJECT_SIZE);
+    level_objects_no_hud = no_hud;
+    camera_list_clear();
+    unk_80150B64 = 0;
+    for (i = 0; i < 8; i++)
+        NAT_AT(arr_80150E28, i) = 0;
+    unk_80151408 = 0;
+    for (i = 0; i < 4; i++) {
+        NAT_AT(arr_80151528, i).w_0[0] = 0;
+        NAT_AT(arr_80151528, i).w_0[1] = 0;
+        NAT_AT(arr_80151528, i).w_0[2] = 0;
+        NAT_AT(arr_80151528, i).w_0[3] = 0;
+        NAT_AT(arr_80151528, i).raw_10 = 0;
     }
+    if (game_mode == 6) {
+        if (level_objects_no_hud == 0) {
+            u32 block;
+
+            block = (u32)heap_alloc(0, 120);
+            unk_80151A70 = (SmallPoolMem *)nat_obj_new(NAT_SID_SmallPoolMem, block);
+        }
+        arr_80150E28[5] = 16;
+        pp_call_v(0x803914A8u, "", "func_803914A8", 0);
+        small_pool_init(&small_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
+    }
+    movcoll_body_slots = 0;
+    unk_80151688 = 0;
+    unk_801515F0 = 0;
+    coins.next_number = 0;
+    coins.next_number_special = 0;
 }
 
 PPRet pp_thunk_level_object_pools_init(const PPArg *a)

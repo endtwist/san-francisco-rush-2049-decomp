@@ -981,25 +981,31 @@
   "src_sha": "5d1fd9614ecf1fdc8382c1b4e530437e436829d180776980074a9c42bc689d8e"
  },
  "setcamview": {
-  "code_lines": 129,
+  "cases": 5320,
+  "code_lines": 127,
   "equivalent": 0,
-  "executed_lines": 127,
-  "killed": 7,
+  "executed_lines": 125,
+  "killed": 10,
   "log": [
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 109: SURVIVED",
-   "' + ' -> ' - ' line 60: killed",
-   "' + ' -> ' - ' line 61: killed",
-   "' + ' -> ' - ' line 133: killed",
-   "' + ' -> ' - ' line 82: killed",
-   "' + ' -> ' - ' line 98: killed",
-   "' + ' -> ' - ' line 77: killed",
-   "' + ' -> ' - ' line 76: killed"
+   "' + ' -> ' - ' line 119: killed",
+   "' < ' -> ' <= ' line 188: killed",
+   "' * ' -> ' + ' line 169: killed",
+   "' < ' -> ' <= ' line 176: SURVIVED",
+   "' - ' -> ' + ' line 170: killed",
+   "' + ' -> ' - ' line 111: killed",
+   "' < ' -> ' <= ' line 146: SURVIVED",
+   "' - ' -> ' + ' line 177: killed",
+   "' - ' -> ' + ' line 171: killed",
+   "' * ' -> ' + ' line 156: killed",
+   "' == ' -> ' != ' line 164: killed",
+   "' + ' -> ' - ' line 167: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 158,
-  "sites_total": 159,
+  "mutants": 12,
+  "sites_executed": 41,
+  "sites_total": 41,
   "src": "game/camera/setcamview.c",
-  "src_sha": "32f2a351adf53f7d134892d65f2edf4aa7b922af51ab8fd6f9039d48a8e29f99"
+  "src_sha": "8c19fe6e8ec700f4817fd5c565eb891ee57f3aace724fde3219c976c57fa1f18",
+  "via": "native-diffcheck"
  },
  "snd_listener_add": {
   "cases": 113,

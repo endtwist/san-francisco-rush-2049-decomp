@@ -1496,11 +1496,10 @@ struct CollVert 8
   frac 6 u16
 ptrglobal g_verts CollVert
 # ---- lane r2-B4: venue_ids_init_and_spawn (physics/venue_ids_init_and_spawn.c)
-#   the two cheat bytes g_cheats.cone_mines / car_mines (0x8014FECC / 0x8014FECD: the state map has no field there); the run of string
-#   handles the venue id tables read, 0x8011AF90 .. 0x8011B370 (248 words: four tables of 59, 8, 12 and 150 names); the venue ids at
+#   (the two cheat bytes g_cheats.cone_mines / car_mines are cheats_8013FECC.cone_mines / car_mines, 0x8013FECC; round 3 B4 removed the globals
+#   cone_mines / car_mines this block declared at 0x8014FECC, which is a level-object record, and venue_ids_init_and_spawn reads the real ones)
+#   the run of string handles the venue id tables read, 0x8011AF90 .. 0x8011B370 (248 words: four tables of 59, 8, 12 and 150 names); the venue ids at
 #   0x801427C0 are 386 halfwords (texframes: the first 157 are the car model ids, the rest the venue ones)
-global cone_mines 0x8014FECC s8
-global car_mines 0x8014FECD s8
 count arr_8011AF90 248
 # ---- lane r2-B4: hud_place_counter_draw (race/hud_place_counter_draw.c): the layout table of the place counters, 32 words at 0x80115CA8:
 #   (x, y) of the counter of player p of n players at word n * 8 + p * 2 - 8
@@ -1753,3 +1752,55 @@ field heap_800A4CB8_384 0x5 s8 unk_5
 #   wheel contacts of each view's car (wheel_contacts in race/player_update.c): the count of wheels in contact and their average; View3Cam reads both
 array wheel_contact_count 0x801525F8 s8 4
 array wheel_contact_avg 0x80152680 f32 4
+# ---- round 3, batch B4 (level_object_pools_init, steady_move_cam, audio_options_exit, init_view)
+#   the steady-move camera's start point per view (steady_move_cam): the state map has x and z of arr_8012E690[] as words, the code uses floats
+extend arr_8012E690
+  x 0 f32
+  z 8 f32
+#   the camera hold time per view (race/player_update.c G_DELAY, cleared by init_view); the table ends where arr_801106C0 starts
+struct CamHold 4
+  time 0 f32
+root cam_hold 0x801106B4 CamHold 3 fixed
+#   the blit of the race-setup page (audio_options_exit hands it to RemoveBlit)
+extend audio_options
+  blit 374 ptr Blit
+#   the level-object pool (level_object_pools_init): the header is the pool record (flag, slot count, slot size, slot memory, used list, free list;
+#   the layout of NatPool in native/nat_host.h) and the memory is 130 records of 112 bytes at 0x8014D280, chained through the first word. The
+#   record is the one the target_* functions reach as Target; its link and its other bytes are named here only as far as the pool needs.
+struct LevelObject 112
+  next 0 ptr LevelObject
+  data 4 u8[108]
+struct LevelObjPool 24
+  doubly 0 u8
+  count 4 s32
+  size 8 s32
+  mem 12 ptr LevelObject
+  active 16 ptr LevelObject
+  free 20 ptr LevelObject
+global level_obj_pool 0x80143FC8 LevelObjPool
+root level_objects 0x8014D280 LevelObject 130 fixed
+#   the list of disallowed words (FilterBadChars): 22 string pointers at 0x801149B4 into the bytes of the strings (0x80120678, 164 bytes: the
+#   words are game data, loaded with the state); the list ends at the first entry that is null or points at an empty string
+struct BadWordTable 88
+  word 0 ptr[22] u8
+global bad_words 0x801149B4 BadWordTable
+array bad_word_text 0x80120678 u8 164 fixed
+#   the 15-node pool of the battle mode (level_object_pools_init, mode 6): the header at 0x80151AA8 (the pool record layout above), its memory a heap
+#   block of 120 bytes whose address is kept in 0x80151A70. The nodes are 8 bytes, a link word and a payload word; the model has the link words
+#   (the payload is not touched by the pool code)
+struct SmallPoolMem 120
+  link 0 ptr[15:8]
+struct SmallPool 24
+  doubly 0 u8
+  count 4 s32
+  size 8 s32
+  mem 12 ptr SmallPoolMem
+  active 16 ptr
+  free 20 ptr
+global small_pool 0x80151AA8 SmallPool
+global unk_80151A70 0x80151A70 ptr
+ptrglobal unk_80151A70 SmallPoolMem
+# the heap handle table (game/memory/heap_alloc.c, heap_free.c): 8-byte slots at 0x802D0FC0, payload address +0; heap_alloc and heap_free write the
+# word at +4 whole (the access trace showed only its low halfword)
+extend rec572
+  unk_4 4 u32

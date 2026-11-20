@@ -127,25 +127,22 @@
   "via": "native-diffcheck"
  },
  "FilterBadChars": {
-  "code_lines": 15,
-  "equivalent": 4,
-  "executed_lines": 15,
-  "killed": 4,
+  "cases": 669,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 22: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
-   "' + 0)' -> ' + 4)' line 21: killed",
-   "' != ' -> ' == ' line 22: killed",
-   "' + 0)' -> ' + 4)' line 19: killed",
-   "' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
-   "' + 0 /*.p*/)' -> ' + 4 /*.p*/)' line 21: killed"
+   "' == ' -> ' != ' line 40: killed",
+   "' < ' -> ' <= ' line 37: killed",
+   "' == ' -> ' != ' line 40: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 8,
-  "sites_total": 8,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/frontend/FilterBadChars.c",
-  "src_sha": "ba90bda51b47380795752c2cebbd4e44f70ef3b43cddd11c7adde6370ea6ddd2"
+  "src_sha": "577f1b8c32d9cca3cdf539dde004a0ab2ce75b228b506bf0080fc131dc6decf3",
+  "via": "native-diffcheck"
  },
  "ForceApart": {
   "cases": 569,
@@ -4208,46 +4205,47 @@
   "src_sha": "87e17494723137cd24368b817adb6f0a88c72b6f6aa91371ef27fddae7e94adc"
  },
  "init_steady_move_cam": {
-  "code_lines": 9,
-  "equivalent": 4,
-  "executed_lines": 9,
-  "killed": 4,
+  "cases": 242,
+  "code_lines": 7,
+  "equivalent": 0,
+  "executed_lines": 7,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 18: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 17: EQUIVALENT (identical object)",
-   "' + 0)' -> ' + 4)' line 20: killed",
-   "' + 0)' -> ' + 4)' line 18: killed",
-   "' + 0)' -> ' + 4)' line 19: killed",
-   "' + 0)' -> ' + 4)' line 17: killed"
+   "' + ' -> ' - ' line 32: killed",
+   "' + ' -> ' - ' line 33: killed",
+   "' + ' -> ' - ' line 31: killed",
+   "' * ' -> ' + ' line 33: killed",
+   "' * ' -> ' + ' line 31: killed",
+   "' + ' -> ' - ' line 33: killed",
+   "' + ' -> ' - ' line 31: killed",
+   "' * ' -> ' + ' line 33: killed",
+   "' * ' -> ' + ' line 31: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 58,
-  "sites_total": 58,
+  "mutants": 9,
+  "sites_executed": 9,
+  "sites_total": 9,
   "src": "game/camera/init_steady_move_cam.c",
-  "src_sha": "2ab63de0fcf2cb907eace1ba6705fc3e78b383ad37e432a7c0be87cdf4836916"
+  "src_sha": "2ffe8713bfce6c854530fca6edf196e3b5317283ca351cfce246c3897d9878e3",
+  "via": "native-diffcheck"
  },
  "init_view": {
-  "code_lines": 19,
+  "cases": 991,
+  "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 19,
-  "killed": 8,
+  "executed_lines": 15,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' < ' -> ' <= ' line 27: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' < ' -> ' <= ' line 18: killed",
-   "' * ' -> ' + ' line 29: killed"
+   "' < ' -> ' <= ' line 33: killed",
+   "' < ' -> ' <= ' line 40: killed",
+   "' < ' -> ' <= ' line 45: killed",
+   "' - ' -> ' + ' line 43: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 18,
-  "sites_total": 18,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/camera/init_view.c",
-  "src_sha": "085c9d442bbbd9b3671d407bf601b275d3e76afd66297963ce31d1549e353f1d"
+  "src_sha": "162bb66d71ebfd40142d6b04d146efceacaf65d46a86d4ea5e20daa100c25cf1",
+  "via": "native-diffcheck"
  },
  "init_view3": {
   "code_lines": 19,
@@ -4379,25 +4377,23 @@
   "via": "native-diffcheck"
  },
  "level_object_pools_init": {
-  "code_lines": 37,
+  "cases": 212,
+  "code_lines": 33,
   "equivalent": 0,
-  "executed_lines": 37,
-  "killed": 7,
+  "executed_lines": 33,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 43: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' == ' -> ' != ' line 47: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "' * ' -> ' + ' line 60: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' < ' -> ' <= ' line 39: SURVIVED",
-   "' + ' -> ' - ' line 44: killed"
+   "' == ' -> ' != ' line 97: killed",
+   "' < ' -> ' <= ' line 90: killed",
+   "' == ' -> ' != ' line 98: killed",
+   "' < ' -> ' <= ' line 87: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 40,
-  "sites_total": 40,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/camera/level_object_pools_init.c",
-  "src_sha": "e6cb9002b2deaa615f1398b2b6c04d36396390e67cc5a5b65c4f8130ff9e6afe"
+  "src_sha": "6a3c6b26cab744c1550cf19b7076ca2af23451fd45fa7bfca1e300dccc6e6f97",
+  "via": "native-diffcheck"
  },
  "list_insert_before": {
   "code_lines": 91,
@@ -9291,25 +9287,31 @@
   "via": "native-diffcheck"
  },
  "steady_move_cam": {
-  "code_lines": 102,
-  "equivalent": 3,
-  "executed_lines": 95,
-  "killed": 4,
+  "cases": 1594,
+  "code_lines": 84,
+  "equivalent": 0,
+  "executed_lines": 67,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 167: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 146: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 183: SURVIVED",
-   "' + ' -> ' - ' line 129: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 178: killed",
-   "' + ' -> ' - ' line 197: killed",
-   "' + ' -> ' - ' line 203: killed",
-   "' + ' -> ' - ' line 209: killed"
+   "' + ' -> ' - ' line 174: killed",
+   "' * ' -> ' + ' line 168: killed",
+   "' + ' -> ' - ' line 172: killed",
+   "' * ' -> ' + ' line 180: killed",
+   "' - ' -> ' + ' line 164: killed",
+   "' * ' -> ' + ' line 179: killed",
+   "' - ' -> ' + ' line 209: killed",
+   "' - ' -> ' + ' line 165: killed",
+   "' < ' -> ' <= ' line 147: SURVIVED",
+   "' + ' -> ' - ' line 212: killed",
+   "' - ' -> ' + ' line 150: killed",
+   "' + ' -> ' - ' line 205: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 712,
-  "sites_total": 730,
+  "mutants": 12,
+  "sites_executed": 37,
+  "sites_total": 41,
   "src": "game/camera/steady_move_cam.c",
-  "src_sha": "dd264eaf2ed076655c9991883dacebbef186280d2cb7cc50cc1957f14309bb71"
+  "src_sha": "35b4d508ad1424e5d91396c541f3b7d8be68cc61e0e3c987f87d47b48adf24ab",
+  "via": "native-diffcheck"
  },
  "steer_constants": {
   "cases": 117,

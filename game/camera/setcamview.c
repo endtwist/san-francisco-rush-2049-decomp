@@ -6,145 +6,227 @@
  * table (chase, death, orbit, fixed, steady-move, backward and fixed-direction
  * cameras).
  *
+ * Native: the car is a CarData, the camera record views[car->slot_35C] (its eye is pos_24, the orientation rot_0, the view matrix the three
+ * vectors right / up / forward from +0x60, the smoothed point v84_84), the car's physics record cars[car->pl_car]. The jump table is a switch
+ * on the car's camera mode. The camera functions are the native ones, called directly; the orientation operand of the original (the car
+ * record + 0x50) is the nine floats from dr_uvs_tilt_00. The profile chain of the car's player (profile_types.h) is a parameter, which the
+ * thunk builds from the player's handle word; only the steady-move camera reads it. The thread stop and start around the chase camera's
+ * force average are platform calls on the game thread (0x80034840) and keep their address operand; the ray test (pos_pull_toward_target_if_blocked)
+ * is a callee that keeps its registry call: its vector operand is a local the original kept in its frame. The orbit camera makes registry calls of its
+ * own (sin and cos), so it is replayed under the harness too (a callee called directly cannot make registry calls: its calls are not in the log of the
+ * caller) and is the direct call in the end state.
+ *
  * ROM: 0x800EB028 (1640 bytes)
+ *
+ * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800EAFDC=camera/view1_suscomp_offset.c, 0x800EA108=camera/DeathCam.c, 0x800EA2DC=camera/UpdateCarObj.c, 0x800E9C70=camera/fix_camera_in_space.c, 0x800E95DC=camera/steady_move_cam.c, 0x800E8F10=camera/cam_path_follow.c, 0x800E8D50=camera/cam_view_follow.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x800CFDEC=math/interpolate.c, 0x800E9234=camera/init_view3.c, 0x800CDE38=save/profile_view_get.c, 0x800B9338=track/path_point_next.c
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_stage.h"
+#include "native/nat_bounds.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
+#undef setcamview                    /* rom_calls.h: the registry call of this function */
+#undef car_matrix_frame_scale        /* the converted functions, called directly */
+#undef mat3_copy
+#undef vec3_mul_mat3
+#undef view1_suscomp_offset
+#undef DeathCam
+#undef UpdateCarObj
+#undef fix_camera_in_space
+#undef steady_move_cam
+#undef cam_path_follow
 
-#define CALL4(addr, lab, a, b, c, d) pp_call_v(addr, "iiii", lab, 4, pp_ai(a), pp_ai(b), pp_ai(c), pp_ai(d))
-#define CALL3(addr, lab, a, b, c) pp_call_v(addr, "iii", lab, 3, pp_ai(a), pp_ai(b), pp_ai(c))
-#define CALL2(addr, lab, a, b) pp_call_v(addr, "ii", lab, 2, pp_ai(a), pp_ai(b))
+#define GAME_THREAD 0x80034840u          /* the OSThread of the game loop */
 
-static void w2_mu(u32 a, u32 b) { CALL2(0x8008D6B0u, "mat3_copy", a, b); }
-static void w2_xf(u32 in, u32 out, u32 m) { CALL3(0x8009E820u, "vec3_mul_mat3", in, out, m); }
-static void w2_ei(u32 a, u32 b) { CALL2(0x800C69C0u, "pos_pull_toward_target_if_blocked", a, b); }
-/* cam eye += xf result (sp+0x40), operand order out + eye */
-static void w2_add_eye(u32 cam, u32 v)
+void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
+void mat3_copy(const f32 *src, f32 *dst);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+f32 view1_suscomp_offset(const Car *car);
+void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
+void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos);
+void (circle_camera_around_car)(const CarData *object, const f32 *carpos, const f32 *matrix);
+void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
+void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
+void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
+s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
+void setcamview(CarData *e, const ProfileOwner *owner);
+
+/* the eye leaves the call as the sum of the call's result and the eye (operand order: result first) */
+static void eye_add(View *cam, const f32 *v)
 {
-    pp_st_f32(cam + 0x24, pp_ld_f32(v + 0) + pp_ld_f32(cam + 0x24));
-    pp_st_f32(cam + 0x28, pp_ld_f32(v + 4) + pp_ld_f32(cam + 0x28));
-    pp_st_f32(cam + 0x2C, pp_ld_f32(v + 8) + pp_ld_f32(cam + 0x2C));
-}
-static void w2_eye_from_84(u32 cam)
-{
-    f32 x = pp_ld_f32(cam + 0x84), y = pp_ld_f32(cam + 0x88), z = pp_ld_f32(cam + 0x8C);
-    pp_st_f32(cam + 0x24, x); pp_st_f32(cam + 0x28, y); pp_st_f32(cam + 0x2C, z);
-}
-static void w2_save_eye(u32 cam, u32 v)
-{
-    f32 x = pp_ld_f32(cam + 0x24), y = pp_ld_f32(cam + 0x28), z = pp_ld_f32(cam + 0x2C);
-    pp_st_f32(v + 0, x); pp_st_f32(v + 4, y); pp_st_f32(v + 8, z);
+    cam->pos_24[0] = v[0] + cam->pos_24[0];
+    cam->pos_24[1] = v[1] + cam->pos_24[1];
+    cam->pos_24[2] = v[2] + cam->pos_24[2];
 }
 
-void pp_setcamview(u32 e);
+static void eye_from_smoothed(View *cam)
+{
+    f32 x = cam->v84_84[0], y = cam->v84_84[1], z = cam->v84_84[2];
+
+    cam->pos_24[0] = x;
+    cam->pos_24[1] = y;
+    cam->pos_24[2] = z;
+}
+
+static void eye_save(const View *cam, f32 *v)
+{
+    f32 x = cam->pos_24[0], y = cam->pos_24[1], z = cam->pos_24[2];
+
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+/* the view matrix (right, up, forward: nine floats from +0x60) becomes the orientation */
+static void matrix_from_view(View *cam)
+{
+    mat3_copy(cam->right, cam->rot_0);
+}
+
+/* pos_pull_toward_target_if_blocked @ 0x800C69C0: pulls the eye a quarter of the way toward `target` when a ray between them hits. Under the
+ * harness the call is the registry call (the callee is checked on its own); `target` is then either state (the car's position) or `local`, the
+ * vector the original kept in its frame (+0x4C of the 0x60-byte frame), which is written into the frame words the callee reads. */
+static void pull_eye_if_blocked(View *cam, const f32 *target, int local)
+{
+    if (local)
+        NAT_STAGE_F32V(NAT_FRAME_ADDR(0x60, 0x4C), target, 3);
+    NAT_CALL((void)pos_pull_toward_target_if_blocked(nat_map_n64(cam->pos_24), local ? NAT_FRAME_ADDR(0x60, 0x4C) : nat_map_n64(target)),
+             (void)pp_pos_pull_toward_target_if_blocked(cam->pos_24, target));
+}
 
 /* setcamview @ 0x800EB028 */
-void pp_setcamview(u32 e)
+void setcamview(CarData *e, const ProfileOwner *owner)
 {
-    PP_FRAME(_fp, 0x60);
-    u32 out = _fp + 0x40, v = _fp + 0x4C;
-    u32 pl = 0x8014A250u + (u32)(pp_ld_s8(e + 0x35B) * 0x808);
-    s32 ci = pp_ld_s8(e + 0x35C);
-    u32 cam = 0x80150B70u + (u32)(ci * 0x98);
-    pp_st_f32(cam + 0x24, pp_ld_f32(e + 8));
-    pp_st_f32(cam + 0x28, pp_ld_f32(e + 0xC));
-    pp_st_f32(cam + 0x2C, pp_ld_f32(e + 0x10));
-    pp_st_f32(cam + 0x28, pp_ld_f32(cam + 0x28) + 0.25f);
-    switch (pp_ld_u8(e + 0x35D)) {
+    Car *pl = &NAT_AT(cars, e->pl_car);
+    View *cam = &NAT_AT(views, e->slot_35C);
+    f32 out[3];
+    f32 v[3];
+
+    cam->pos_24[0] = e->pos[0];
+    cam->pos_24[1] = e->pos[1];
+    cam->pos_24[2] = e->pos[2];
+    cam->pos_24[1] = cam->pos_24[1] + 0.25f;
+    switch ((u8)e->render_state) {
     case 0: {
-        CALL3(0x800E8CB8u, "car_matrix_frame_scale", e, cam + 0x24, e + 0x50);
-        pp_st_f32(v + 0, 0.0f);
-        f32 h = view1_suscomp_offset(pl);
-        pp_st_f32(v + 4, h + pp_ld_f32(0x80110688u));
-        pp_st_f32(v + 8, pp_ld_f32(0x8011068Cu));
-        w2_mu(e + 0x2C, cam);
-        w2_xf(v, out, cam);
-        w2_add_eye(cam, out);
+        f32 h;
+
+        car_matrix_frame_scale(e, cam->pos_24, &e->dr_uvs_tilt_00);
+        v[0] = 0.0f;
+        h = view1_suscomp_offset(pl);
+        v[1] = h + unk_80110688;
+        v[2] = unk_8011068C;
+        mat3_copy(e->matrix, cam->rot_0);
+        vec3_mul_mat3(v, out, cam->rot_0);
+        eye_add(cam, out);
         break;
     }
     case 1: {
-        osStopThread(0x80034840u);
-        f32 k = pp_ld_f32(0x80124548u), lo = pp_ld_f32(0x8012454Cu), hi = pp_ld_f32(0x80124550u);
-        for (u32 j = 0; j < 16; j += 8) {
-            u32 p = pl + j;
-            if (hi < pp_ld_f32(p + 0x160)) pp_st_f32(p + 0x160, hi);
-            if (pp_ld_f32(p + 0x16C) < lo) pp_st_f32(p + 0x16C, lo);
-            if (hi < pp_ld_f32(p + 0x148)) pp_st_f32(p + 0x148, hi);
-            if (pp_ld_f32(p + 0x154) < lo) pp_st_f32(p + 0x154, lo);
-            pp_st_f32(v + j, pp_ld_f32(p + 0x160) * k);
-            pp_st_f32(v + j, pp_ld_f32(v + j) + pp_ld_f32(p + 0x16C) * k);
-            f32 a = pp_ld_f32(p + 0x148);
-            pp_st_f32(p + 0x160, 0.0f);
-            pp_st_f32(p + 0x16C, 0.0f);
-            pp_st_f32(v + j, pp_ld_f32(v + j) + a * k);
-            pp_st_f32(v + j, pp_ld_f32(v + j) + pp_ld_f32(p + 0x154) * k);
-            pp_st_f32(p + 0x148, 0.0f);
-            pp_st_f32(p + 0x154, 0.0f);
+        f32 k, lo, hi, d, nd, y;
+        vec_t *vel = &NAT_AT(vec, e->slot_35C);
+        s32 lane;
+
+        osStopThread(GAME_THREAD);
+        k = unk_80124548;
+        lo = unk_8012454C;
+        hi = unk_80124550;
+        for (lane = 0; lane < 2; lane++) {
+            f32 *cf0 = lane == 0 ? &pl->peak_center_force_0_x : &pl->peak_center_force_0_z;
+            f32 *cf1 = lane == 0 ? &pl->peak_center_force_1_x : &pl->peak_center_force_1_z;
+            f32 *bf0 = lane == 0 ? &pl->peak_body_force_0_x : &pl->peak_body_force_0_z;
+            f32 *bf1 = lane == 0 ? &pl->peak_body_force_1_x : &pl->peak_body_force_1_z;
+            f32 a;
+
+            if (hi < *cf0)
+                *cf0 = hi;
+            if (*cf1 < lo)
+                *cf1 = lo;
+            if (hi < *bf0)
+                *bf0 = hi;
+            if (*bf1 < lo)
+                *bf1 = lo;
+            v[lane * 2] = *cf0 * k;
+            v[lane * 2] = v[lane * 2] + *cf1 * k;
+            a = *bf0;
+            *cf0 = 0.0f;
+            *cf1 = 0.0f;
+            v[lane * 2] = v[lane * 2] + a * k;
+            v[lane * 2] = v[lane * 2] + *bf1 * k;
+            *bf0 = 0.0f;
+            *bf1 = 0.0f;
         }
-        osStartThread(0x80034840u);
-        f32 d = pp_ld_f32(0x8011069Cu), nd = 1.0f - d;
-        u32 vel = 0x801526A8u + (u32)(ci * 12);
-        for (u32 j = 0; j < 16; j += 8) {
-            f32 a = pp_ld_f32(v + j) * nd;
-            pp_st_f32(vel + j, a + pp_ld_f32(vel + j) * d);
+        osStartThread(GAME_THREAD);
+        d = unk_8011069C;
+        nd = 1.0f - d;
+        for (lane = 0; lane < 2; lane++) {
+            f32 *w = lane == 0 ? &vel->x : &vel->z;
+            f32 a = v[lane * 2] * nd;
+
+            *w = a + *w * d;
         }
-        pp_st_f32(vel + 4, pp_ld_f32(vel + 4) * pp_ld_f32(0x801106A0u) - pp_ld_f32(cam + 0x90));
-        pp_st_f32(v + 0, pp_ld_f32(0x80110690u) - pp_ld_f32(vel + 0));
-        pp_st_f32(v + 4, pp_ld_f32(0x80110694u) - pp_ld_f32(vel + 4));
-        pp_st_f32(v + 8, pp_ld_f32(0x80110698u) - pp_ld_f32(vel + 8));
-        w2_mu(e + 0x50, cam);
-        w2_xf(v, out, cam);
-        f32 y = pp_ld_f32(out + 4);
-        if (y < 0.0f) pp_st_f32(cam + 0x28, pp_ld_f32(cam + 0x28) - y * pp_ld_f32(0x80124554u));
-        CALL3(0x800E8CB8u, "car_matrix_frame_scale", e, cam + 0x24, cam);
-        w2_add_eye(cam, out);
+        vel->y = vel->y * unk_801106A0.unk_0 - cam->spring_save;
+        v[0] = unk_80110690 - vel->x;
+        v[1] = unk_80110694 - vel->y;
+        v[2] = unk_80110698 - vel->z;
+        mat3_copy(&e->dr_uvs_tilt_00, cam->rot_0);
+        vec3_mul_mat3(v, out, cam->rot_0);
+        y = out[1];
+        if (y < 0.0f)
+            cam->pos_24[1] = cam->pos_24[1] - y * unk_80124554;
+        car_matrix_frame_scale(e, cam->pos_24, cam->rot_0);
+        eye_add(cam, out);
         break;
     }
-    case 2: case 3:
-        w2_save_eye(cam, v);
-        CALL2(0x800EA3F4u, "View3Cam", e, cam + 0x24);
-        w2_mu(cam + 0x60, cam);
-        w2_eye_from_84(cam);
-        if (pp_ld_s16(pl + 0x6C4) < 0) w2_ei(cam + 0x24, v);
+    case 2:
+    case 3:
+        eye_save(cam, v);
+        View3Cam(nat_map_n64(e), nat_map_n64(cam->pos_24));
+        matrix_from_view(cam);
+        eye_from_smoothed(cam);
+        if (pl->respawn < 0)
+            pull_eye_if_blocked(cam, v, 1);
         break;
     case 10:
-        w2_save_eye(cam, v);
-        CALL4(0x800EA2DCu, "UpdateCarObj", e, cam + 0x24, e + 0x50, v);
-        w2_mu(cam + 0x60, cam);
-        w2_eye_from_84(cam);
-        w2_ei(cam + 0x24, v);
+        eye_save(cam, v);
+        UpdateCarObj(e, cam->pos_24, &e->dr_uvs_tilt_00, v);
+        matrix_from_view(cam);
+        eye_from_smoothed(cam);
+        pull_eye_if_blocked(cam, v, 1);
         break;
     case 8:
-        w2_save_eye(cam, v);
-        CALL4(0x800EA2DCu, "UpdateCarObj", e, cam + 0x24, e + 0x50, v);
-        w2_mu(cam + 0x60, cam);
-        w2_eye_from_84(cam);
+        eye_save(cam, v);
+        UpdateCarObj(e, cam->pos_24, &e->dr_uvs_tilt_00, v);
+        matrix_from_view(cam);
+        eye_from_smoothed(cam);
         break;
     case 4:
-        CALL3(0x800EA108u, "DeathCam", e, cam + 0x24, e + 0x50);
-        w2_eye_from_84(cam);
-        w2_mu(cam + 0x60, cam);
-        w2_ei(cam + 0x24, e + 8);
+        DeathCam(e, cam->pos_24, &e->dr_uvs_tilt_00);
+        eye_from_smoothed(cam);
+        matrix_from_view(cam);
+        pull_eye_if_blocked(cam, e->pos, 0);
         break;
     case 5:
-        CALL3(0x800E9E2Cu, "circle_camera_around_car", e, cam + 0x24, e + 0x50);
-        w2_eye_from_84(cam);
-        w2_mu(cam + 0x60, cam);
+        NAT_CALL(circle_camera_around_car(nat_map_n64(e), nat_map_n64(cam->pos_24), nat_map_n64(&e->dr_uvs_tilt_00)),
+                 (circle_camera_around_car)(e, cam->pos_24, &e->dr_uvs_tilt_00));
+        eye_from_smoothed(cam);
+        matrix_from_view(cam);
         break;
     case 6:
-        CALL4(0x800E9C70u, "fix_camera_in_space", 2, e, cam + 0x24, e + 0x50);
-        w2_eye_from_84(cam);
-        w2_mu(cam + 0x60, cam);
+        fix_camera_in_space(2, e, cam->pos_24, &e->dr_uvs_tilt_00);
+        eye_from_smoothed(cam);
+        matrix_from_view(cam);
         break;
     case 7:
-        CALL4(0x800E95DCu, "steady_move_cam", 2, e, cam + 0x24, e + 0x50);
-        w2_eye_from_84(cam);
-        w2_mu(cam + 0x60, cam);
+        steady_move_cam(2, e, cam->pos_24, &e->dr_uvs_tilt_00, owner);
+        eye_from_smoothed(cam);
+        matrix_from_view(cam);
         break;
     case 9:
-        CALL4(0x800E8F10u, "cam_path_follow", 2, e, cam + 0x24, e + 0x50);
-        w2_eye_from_84(cam);
-        w2_mu(cam + 0x60, cam);
+        cam_path_follow(2, e, cam->pos_24, &e->dr_uvs_tilt_00);
+        eye_from_smoothed(cam);
+        matrix_from_view(cam);
         break;
     default:
         break;
@@ -154,7 +236,12 @@ void pp_setcamview(u32 e)
 PPRet pp_thunk_setcamview(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_setcamview(a[0].v.i);
+    CarData *e = (CarData *)nat_ptr(a[0].v.i);
+    const ProfileOwner *owner = NULL;
+
+    if (e->pl_input != NULL && e->pl_input->handle_48 != 0)
+        owner = nat_profile_owner_view(e->pl_input->handle_48);
+    setcamview(e, owner);
     return r;
 }
 const PPPortInfo pp_info_setcamview = { "setcamview", 0x800EB028u, "i", 'v', 32, pp_thunk_setcamview, 'o' };
