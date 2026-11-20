@@ -8,200 +8,151 @@
  * (effect_node_alloc) for the per-type callbacks of the table at 0x80117530.
  *
  * ROM: 0x800C1604 (1020 bytes)
+ *
+ * Native: the object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the
+ * table at 0x80117530 is object_models[], the colour table models[], the camera list camera_list_8013C300[] (AnimObj pointers) with
+ * camera_list.count, the effect node an EffectNode pushed on `freelist`. The original's private copy of anim_path_reset is the converted
+ * pp_anim_path_reset (objects/anim_path_reset.c), called directly. The vectors and the matrix the original keeps in its 112-byte frame
+ * (a +48, v +60, m +72) are locals; calls that hand them on are NAT_CALLs (nat_stage.h: the registry call under the harness, the direct
+ * call in the end state).
+ *
+ * dc-direct: 0x800C085C=objects/anim_path_reset.c
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef anim_object_start     /* rom_calls.h: the registry call of this function */
+#include "native/nat_idx.h"
+#include "native/nat_stage.h"
+#include "camera_native.h"
 
-static void pp_anim_path_reset(s32 idx, u32 cam);
-static void pp_scene_node_model_id_set(s32 slot, u16 v);
-void pp_anim_object_start(u32 cam);
+void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
+void (mat3_transpose)(f32 (*a)[3]);
+void (movcoll_translate)(s32 id, const f32 *off);
+void (movcoll_rotate)(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3]);
+EffectNode *(effect_node_alloc)(void);
+void pp_anim_path_reset(s32 idx, AnimObj *cam);
+void anim_object_start(AnimObj *cam);
 
-static /* camera_build_view_matrix @ 0x800C085C */
-void pp_anim_path_reset(s32 idx, u32 cam)
-{
-    {
-        u32 ctl;
-        u32 sc;
-        s32 i;
-        ctl = pp_ld_u32(cam + 108 /*Camera.ctl*/);
-        sc = LDR(heap_800B2DF8_1536, ctl, scene);
-        if ((pp_ld_s32(sc + 16 /*CamScene.flags*/) & 1) && idx >= LDR(heap_80097798_1194272, sc, count) - 1)
-            {
-                STR(heap_800B2DF8_1536, ctl, mode, 8);
-            }
-        else
-            {
-                STR(heap_800B2DF8_1536, ctl, mode, 4);
-            }
-        STR(heap_800B2DF8_1536, ctl, idx, (s16)idx);
-        STR(heap_800B2DF8_1536, ctl, t, 0.0f);
-        pp_st_f32(ctl + 16 /*CamCtl.f10*/, 0.0f);
-        pp_st_f32(cam + 56 /*Camera.pos*/ + 0 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 0 /*CamKey.pos*/ + 0 * 4u));
-        pp_st_f32(cam + 56 /*Camera.pos*/ + 1 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 0 /*CamKey.pos*/ + 1 * 4u));
-        pp_st_f32(cam + 56 /*Camera.pos*/ + 2 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 0 /*CamKey.pos*/ + 2 * 4u));
-        pp_st_f32(ctl + 24 /*CamCtl.look*/ + 0 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 0 /*CamKey.pos*/ + 0 * 4u));
-        pp_st_f32(ctl + 24 /*CamCtl.look*/ + 1 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 0 /*CamKey.pos*/ + 1 * 4u));
-        pp_st_f32(ctl + 24 /*CamCtl.look*/ + 2 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 0 /*CamKey.pos*/ + 2 * 4u));
-        if (pp_ld_s32(sc + 16 /*CamScene.flags*/) & 192)
-            {
-                pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 256);
-                STR(heap_80097798_1194272, sc, current_ctl, ctl);
-            }
-        if (pp_ld_s32(sc + 16 /*CamScene.flags*/) & 20480)
-            {
-                pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 1024);
-            }
-        quat_to_mat3(cam + 20 /*Camera.m*/, LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 36 /*CamKey.rot*/, 1);
-        mat3_copy(cam + 20 /*Camera.m*/, ctl + 36 /*CamCtl.mat*/);
-        mat3_transpose(ctl + 36 /*CamCtl.mat*/);
-        for (i = 0; i < 3; i++)
-            {
-                pp_st_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 24 /*CamKey.scale*/ + 0 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u));
-                pp_st_f32(cam + 20 /*Camera.m*/ + 1 * 12u + (u32)i * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 24 /*CamKey.scale*/ + 1 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 1 * 12u + (u32)i * 4u));
-                pp_st_f32(cam + 20 /*Camera.m*/ + 2 * 12u + (u32)i * 4u, pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)LDR(heap_800B2DF8_1536, ctl, idx) * 68u + 24 /*CamKey.scale*/ + 2 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 2 * 12u + (u32)i * 4u));
-            }
-    }
-}
-
-static /* scene_node_model_id_set @ 0x800C15FC */
-void pp_scene_node_model_id_set(s32 slot, u16 v)
-{
-    {
-        u32 base;
-        u32 p;
-        base = 0x8012E714u;
-        p = base + (u32)(slot * 68) * 1u;
-        pp_st_u16(p, v);
-    }
-}
+#define FRAME 112
+#define F_A 48     /* the frame's vector at +48 */
+#define F_V 60     /* +60 */
+#define F_M 72     /* the matrix at +72 */
 
 /* anim_object_start @ 0x800C1604 */
-void pp_anim_object_start(u32 cam)
+void anim_object_start(AnimObj *cam)
 {
-    PP_FRAME(_fp, 112);
-    {
-        pp_st_u8(_fp + 44 + 0, 255);
-        pp_st_u8(_fp + 44 + 1, 0);
-        pp_st_u8(_fp + 44 + 2, 0);
-        pp_st_u8(_fp + 44 + 3, 255);
-        u32 tbl;
-        u32 sc;
-        u32 ctl;
-        s32 i;
-        f32 mx;
-        u32 node;
-        s32 unused1;
-        s32 unused2;
-        pp_st_s8(cam + 100 /*Camera.state*/, 2);
-        tbl = 0x80117530u + (u32)pp_ld_s16(cam + 16 /*Camera.tbl*/) * 48u;
-        ctl = pp_ld_u32(cam + 108 /*Camera.ctl*/);
-        sc = pp_ld_u32(pp_ld_u32(cam + 108 /*Camera.ctl*/) + 0 /*CamCtl.scene*/);
-        if (!(LDR(Car_x, cam, node_flags) & 1))
-            {
-                STR(heap_800B2DF8_1536, ctl, mode, 0);
-                STR(heap_800B2DF8_1536, ctl, t, 0.0f);
-                if (LD(g_game_mode) == 2 && LDR(heap_80097798_1194272, sc, id) > 0)
-                    {
-                        u32 s;
-                        s32 j;
-                        s = pp_ld_u32(pp_ld_u32(cam + 108 /*Camera.ctl*/) + 0 /*CamCtl.scene*/);
-                        for (j = 0; j < LDR(heap_80097798_1194272, s, count); j++)
-                            {
-                                u32 k = LDR(heap_80097798_1194272, s, keys) + (u32)j * 68u;
-                                if (pp_ld_s32(LDR(heap_80097798_1194272, s, keys) + (u32)j * 68u + 64 /*CamKey.flags*/) & 16777216)
-                                    {
-                                        pp_st_f32(cam + 56 /*Camera.pos*/ + 0 * 4u, pp_ld_f32(k + 0 /*CamKey.pos*/ + 0 * 4u));
-                                        pp_st_f32(cam + 56 /*Camera.pos*/ + 1 * 4u, pp_ld_f32(k + 0 /*CamKey.pos*/ + 1 * 4u));
-                                        pp_st_f32(cam + 56 /*Camera.pos*/ + 2 * 4u, pp_ld_f32(k + 0 /*CamKey.pos*/ + 2 * 4u));
-                                        quat_to_mat3(cam + 20 /*Camera.m*/, k + 36 /*CamKey.rot*/, 1);
-                                    }
-                            }
-                        if (pp_ld_s32(s + 16 /*CamScene.flags*/) & 32)
-                            {
-                                pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, s, keys) + 0 * 68u + 0 /*CamKey.pos*/ + 0 * 4u));
-                                pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, s, keys) + 0 * 68u + 0 /*CamKey.pos*/ + 1 * 4u));
-                                pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(LDR(heap_80097798_1194272, s, keys) + 0 * 68u + 0 /*CamKey.pos*/ + 2 * 4u));
-                                quat_to_mat3(_fp + 72, LDR(heap_80097798_1194272, s, keys) + 0 * 68u + 36 /*CamKey.rot*/, 1);
-                                mat3_transpose(_fp + 72);
-                                pp_st_f32(_fp + 60 + 0 * 4u, pp_ld_f32(cam + 56 /*Camera.pos*/ + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u));
-                                pp_st_f32(_fp + 60 + 1 * 4u, pp_ld_f32(cam + 56 /*Camera.pos*/ + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
-                                pp_st_f32(_fp + 60 + 2 * 4u, pp_ld_f32(cam + 56 /*Camera.pos*/ + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
-                                movcoll_translate((s32)LDR(heap_80097798_1194272, s, id), _fp + 60);
-                                movcoll_rotate((s32)LDR(heap_80097798_1194272, s, id), cam + 56 /*Camera.pos*/, _fp + 72, cam + 20 /*Camera.m*/);
-                            }
-                    }
-                else
-                    {
-                        if (pp_ld_s32(sc + 16 /*CamScene.flags*/) & 32)
-                            {
-                                pp_st_u32(0x8013C300u + (u32)({ u32 _t1 = 0x8013F1DCu; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _o; }) * 4u, cam);
-                            }
-                        mx = 0.0f;
-                        for (i = 0; i < LDR(heap_80097798_1194272, sc, count); i++)
-                            {
-                                if (mx < pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)i * 68u + 60 /*CamKey.f3C*/))
-                                    {
-                                        mx = pp_ld_f32(LDR(heap_80097798_1194272, sc, keys) + (u32)i * 68u + 60 /*CamKey.f3C*/);
-                                    }
-                            }
-                        pp_st_f32(ctl + 20 /*CamCtl.f14*/, mx);
-                        for (i = 0; i < LDR(heap_80097798_1194272, sc, count); i++)
-                            {
-                                if ((pp_ld_s32(LDR(heap_80097798_1194272, sc, keys) + (u32)i * 68u + 64 /*CamKey.flags*/) & 1) && !(pp_ld_s32(LDR(heap_80097798_1194272, sc, keys) + (u32)i * 68u + 64 /*CamKey.flags*/) & 4096))
-                                    {
-                                        pp_anim_path_reset(i, cam);
-                                        ({ u32 _t2 = LDR(heap_80097798_1194272, sc, keys) + (u32)i * 68u + 64 /*CamKey.flags*/; pp_st_s32(_t2, pp_ld_s32(_t2) | 4096); });
-                                        i = LDR(heap_80097798_1194272, sc, count);
-                                    }
-                            }
-                        if (pp_ld_s16(tbl + 20 /*CamTbl.s14*/) == 361)
-                            {
-                                pp_st_s16(cam + 90 /*Camera.s5A*/, 4);
-                            }
-                        else
-                            if (pp_ld_s16(tbl + 20 /*CamTbl.s14*/) == 365)
-                                {
-                                    pp_st_s16(cam + 90 /*Camera.s5A*/, 20);
-                                }
-                        if ((pp_ld_s32(sc + 16 /*CamScene.flags*/) & 64) && !(pp_ld_s32(sc + 16 /*CamScene.flags*/) & 16384))
-                            {
-                                pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) & ~1048576);
-                                pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 2098176);
-                                if (!(pp_ld_s32(sc + 16 /*CamScene.flags*/) & 32768))
-                                    {
-                                        pp_scene_node_model_id_set(pp_ld_s16(cam + 14 /*Camera.slot*/), pp_ld_u16(0x80142A7Au));
-                                    }
-                            }
-                        node = effect_node_alloc();
-                        if (node != 0)
-                            {
-                                pp_st_s16(node + 4 /*CamNode.s04*/, 0);
-                                pp_st_s32(node + 20 /*CamNode.w14*/, pp_ld_s32(tbl + 12 /*CamTbl.w0C*/));
-                                pp_st_u32(node + 12 /*CamNode.cam*/, cam);
-                                if (pp_ld_s16(tbl + 20 /*CamTbl.s14*/) == 361)
-                                    {
-                                        pp_st_f32(node + 16 /*CamNode.f10*/, 0.25f);
-                                    }
-                                else
-                                    if (pp_ld_s16(tbl + 20 /*CamTbl.s14*/) == 365)
-                                        {
-                                            pp_st_f32(node + 16 /*CamNode.f10*/, 0.0425f);
-                                        }
-                                pp_st_u32(node + 0 /*CamNode.next*/, LD(freelist));
-                                ST(freelist, node);
-                            }
-                    }
-                STR(Car_x, cam, node_flags, (u8)(LDR(Car_x, cam, node_flags) | 1));
+    const ObjectModel *tbl;
+    AnimCtl *ctl;
+    AnimScene *sc;
+    s32 i;
+    f32 mx;
+    EffectNode *node;
+
+    cam->state = 2;
+    tbl = &object_models[nat_idx(cam->tbl, 131)];
+    ctl = cam->ctl;
+    sc = ctl->scene;
+    if (!(cam->flags & 1)) {
+        ctl->mode = 0;
+        ctl->t = 0.0f;
+        if (game_mode == 2 && sc->id > 0) {
+            AnimScene *s = ctl->scene;
+            s32 j;
+
+            for (j = 0; j < s->count; j++) {
+                const AnimKey *k = anim_scene_key(s, j);
+
+                if (k->key_flags & 16777216) {
+                    cam->pos[0] = k->pos[0];
+                    cam->pos[1] = k->pos[1];
+                    cam->pos[2] = k->pos[2];
+                    NAT_CALL(quat_to_mat3(nat_map_n64(cam->m), nat_map_n64(k->rot), 1),
+                             pp_quat_to_mat3(cam->m, k->rot, 1));
+                }
             }
+            if (s->flags & 32) {
+                const AnimKey *k0 = anim_scene_key(s, 0);
+                f32 a[3];
+                f32 v[3];
+                f32 m[9];
+
+                a[0] = k0->pos[0];
+                a[1] = k0->pos[1];
+                a[2] = k0->pos[2];
+                NAT_CALL(quat_to_mat3(NAT_FRAME_ADDR(FRAME, F_M), nat_map_n64(k0->rot), 1),
+                         pp_quat_to_mat3(m, k0->rot, 1),
+                         nat_local_f32v(NAT_FRAME_ADDR(FRAME, F_M), m, 9));
+                NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, F_M), m, 9);
+                NAT_CALL(mat3_transpose(NAT_FRAME_ADDR(FRAME, F_M)),
+                         (mat3_transpose)((f32 (*)[3])m),
+                         nat_local_f32v(NAT_FRAME_ADDR(FRAME, F_M), m, 9));
+                v[0] = cam->pos[0] - a[0];
+                v[1] = cam->pos[1] - a[1];
+                v[2] = cam->pos[2] - a[2];
+                NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, F_V), v, 3);
+                NAT_CALL(movcoll_translate((s32)s->id, NAT_FRAME_ADDR(FRAME, F_V)),
+                         (movcoll_translate)((s32)s->id, v));
+                NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, F_M), m, 9);
+                NAT_CALL(movcoll_rotate((s32)s->id, nat_map_n64(cam->pos), NAT_FRAME_ADDR(FRAME, F_M), nat_map_n64(cam->m)),
+                         (movcoll_rotate)((s32)s->id, cam->pos, (const f32 (*)[3])m, (const f32 (*)[3])cam->m));
+            }
+        } else {
+            if (sc->flags & 32) {
+                camera_list_8013C300[nat_idx(camera_list.count, 30)].camera = cam;
+                camera_list.count = camera_list.count + 1;
+            }
+            mx = 0.0f;
+            for (i = 0; i < sc->count; i++) {
+                if (mx < anim_scene_key(sc, i)->f3c)
+                    mx = anim_scene_key(sc, i)->f3c;
+            }
+            ctl->f14 = mx;
+            for (i = 0; i < sc->count; i++) {
+                AnimKey *k = anim_scene_key(sc, i);
+
+                if ((k->key_flags & 1) && !(k->key_flags & 4096)) {
+                    pp_anim_path_reset(i, cam);
+                    k->key_flags = k->key_flags | 4096;
+                    i = sc->count;
+                }
+            }
+            if (tbl->shape == 361)
+                cam->s5a = 4;
+            else if (tbl->shape == 365)
+                cam->s5a = 20;
+            if ((sc->flags & 64) && !(sc->flags & 16384)) {
+                sc->flags = sc->flags & ~1048576;
+                sc->flags = sc->flags | 2098176;
+                if (!(sc->flags & 32768))
+                    models[nat_idx(cam->slot, 600)].id = unk_80142A7A;
+            }
+            {
+                u32 node_addr = 0;
+
+                NAT_CALL(node_addr = (u32)effect_node_alloc(),
+                         node = (effect_node_alloc)(),
+                         node = node_addr ? (EffectNode *)nat_ptr(node_addr) : NULL);
+            }
+            if (node != NULL) {
+                node->count = 0;
+                node->unk_14 = tbl->animation;
+                node->link = cam;
+                if (tbl->shape == 361)
+                    node->value = 0.25f;
+                else if (tbl->shape == 365)
+                    node->value = 0.0425f;
+                node->next = freelist;
+                freelist = node;
+            }
+        }
+        cam->flags = (u8)(cam->flags | 1);
     }
 }
 
 PPRet pp_thunk_anim_object_start(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_object_start(a[0].v.i);
+    anim_object_start((AnimObj *)nat_obj_at(NAT_SID_AnimObj, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_anim_object_start = { "anim_object_start", 0x800C1604u, "i", 'v', 32, pp_thunk_anim_object_start, 'g' };

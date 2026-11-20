@@ -2717,7 +2717,7 @@ typedef struct unk_801403DC_t unk_801403DC_t;
 typedef struct unk_801407F2_t unk_801407F2_t;
 typedef struct unk_80142504_t unk_80142504_t;
 typedef struct unk_801426A1_t unk_801426A1_t;
-typedef struct unk_80142ADC_t unk_80142ADC_t;
+typedef struct unk_80142A7C_t unk_80142A7C_t;
 typedef struct unk_8014403C_t unk_8014403C_t;
 typedef struct unk_801449AE_t unk_801449AE_t;
 typedef struct unk_80144D62_t unk_80144D62_t;
@@ -5791,7 +5791,7 @@ enum {
     NAT_SID_unk_801407F2_t = 2702,
     NAT_SID_unk_80142504_t = 2703,
     NAT_SID_unk_801426A1_t = 2704,
-    NAT_SID_unk_80142ADC_t = 2705,
+    NAT_SID_unk_80142A7C_t = 2705,
     NAT_SID_unk_8014403C_t = 2706,
     NAT_SID_unk_801449AE_t = 2707,
     NAT_SID_unk_80144D62_t = 2708,
@@ -9080,7 +9080,7 @@ struct PlayerRec {
     default_car_t *handle_48;  /* N64 +0x48 */
 };
 
-/* Car: 1920 bytes native, 2056 bytes N64 */
+/* Car: 1928 bytes native, 2056 bytes N64 */
 struct Car {
     union { CarSpec *tires; struct { u8 raw_3; u8 raw_2; u8 raw_1; s8 unk_0_vj_unk_0; }; };  /* N64 +0x0 */
     CarTuning *params;  /* N64 +0x4 */
@@ -9455,7 +9455,7 @@ struct Car {
     s8 thumpflag_642_;  /* N64 +0x642 */
     s8 last_collision_kind;  /* N64 +0x643 */
     s16 collision_mask;  /* N64 +0x644 */
-    u32 unk_648;  /* N64 +0x648 */
+    CollPoly *unk_648;  /* N64 +0x648 */
     f32 unk_64c;  /* N64 +0x64C */
     f32 forceavg;  /* N64 +0x650 */
     f32 colrad;  /* N64 +0x654 */
@@ -23553,6 +23553,7 @@ struct AnimCtl {
     s16 idx;  /* N64 +0xC */
     u16 mode;  /* N64 +0xE */
     f32 f10;  /* N64 +0x10 */
+    f32 f14;  /* N64 +0x14 */
     f32 look[3];  /* N64 +0x18 */
     f32 mat[9];  /* N64 +0x24 */
 };
@@ -26260,15 +26261,18 @@ struct unk_801426A1_t {
     u32 unk_11B;  /* N64 +0x11B */
 };
 
-/* unk_80142ADC_t: 560 bytes native, 688 bytes N64 */
-struct unk_80142ADC_t {
-    u8 unk_0[5];  /* N64 +0x0 */
-    u8 unk_9[5];  /* N64 +0x9 */
-    u8 unk_12[5];  /* N64 +0x12 */
-    u8 unk_1B[5];  /* N64 +0x1B */
-    u16 unk_4A[3];  /* N64 +0x4A */
-    u32 unk_94[128];  /* N64 +0x94 */
-    u8 unk_29C[20];  /* N64 +0x29C */
+/* unk_80142A7C_t: 624 bytes native, 784 bytes N64 */
+struct unk_80142A7C_t {
+    u16 unk_0[3];  /* N64 +0x0 */
+    u16 unk_A[4];  /* N64 +0xA */
+    u16 unk_14[26];  /* N64 +0x14 */
+    u8 unk_60[5];  /* N64 +0x60 */
+    u8 unk_69[5];  /* N64 +0x69 */
+    u8 unk_72[5];  /* N64 +0x72 */
+    u8 unk_7B[5];  /* N64 +0x7B */
+    u16 unk_AA[3];  /* N64 +0xAA */
+    u32 unk_F4[128];  /* N64 +0xF4 */
+    u8 unk_2FC[20];  /* N64 +0x2FC */
 };
 
 /* unk_8014403C_t: 1448 bytes native, 2352 bytes N64 */
@@ -218817,10 +218821,13 @@ extern f32 force_scale;
 extern f32 split_time[4];
 extern old_trans_t old_trans[8];
 extern cheats_801427A1_t cheats_801427A1;
-extern texframes_t texframes[386];
+extern texframes_t texframes[349];
+extern u16 unk_80142A7A;
+extern unk_80142A7C_t unk_80142A7C;
+extern venue_ids_t venue_ids;
+extern u16 unk_80142A8E;
 extern f32 split_last[4];
 extern u32 old_engines[5];
-extern unk_80142ADC_t unk_80142ADC;
 extern s8 human_nocrash;
 extern s16 car_model_slot[13];
 extern s16 unk_80142D70;

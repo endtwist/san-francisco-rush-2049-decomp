@@ -1912,6 +1912,7 @@ struct AnimCtl 72
   idx 12 s16
   mode 14 u16
   f10 16 f32
+  f14 20 f32
   look 24 f32[3]
   mat 36 f32[9]
 struct AnimScene 36
@@ -2296,3 +2297,9 @@ array unk_8015418C 0x8015418C s8 4 fixed
 # ---- round 4, U5-pointers-render-physics-track: the camera list at 0x8013C300 (anim_object_start appends the scene-camera objects, camera_scene_dir_get and
 # camera_scene_trigger_update walk it): each word is a path-animated level object
 ptrfield camera_list_8013C300_t 0 AnimObj
+# the surface record under a car (Car.unk_648, surface_push_apply): the collision polygon the car stands on; its flags word (+2) holds the push
+# magnitude in bits 11 to 15 and the direction (three s16 scaled by 1/16384) is the first three body words (+4)
+ptrfield Car 0x648 CollPoly
+# the second colour-table word the scene-camera start copies into the object's scene node (anim_object_start, fe10_attract colour(): 0x80142A7A,
+# a halfword of the frame the game keeps there; no state-map block holds it)
+global unk_80142A7A 0x80142A7A u16
