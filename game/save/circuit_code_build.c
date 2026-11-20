@@ -11,50 +11,42 @@
  * s8 at 0x80154628; afterwards it passes arg0 to code_string_encode.
  *
  * ROM: 0x800F42C8 (240 bytes)
+ * Native: the player's profile is the ProfileOwner chain of native/profile_types.h that the thunk builds from players[current].handle_48 (the original
+ * indexed the table of four with the current-player byte unchecked: a byte past 3 is a fault); the session block is NlProfile.session (b8, b5, b9, w12, b7), the six
+ * ranking entries are gShadowTextureId[k].h2; the bit writers and the string encoder are callees that still take their arguments as N64 addresses and words.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
 
-void pp_circuit_code_build(s32 arg0);
+void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner);
 
-void pp_circuit_code_build(s32 arg0)
+void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner)
 {
-    {
-        u32 var_s0;
-        u32 new_var3;
-        u32 new_var2;
-        u32 temp_s0;
-        s32 new_var;
-        temp_s0 = (u32)(pp_ld_s32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 44 * 1u)) + 1780);
-        circuit_session_rebuild();
-        do
-            {
-                ST(g_circuit.race_index, (s8)(LD(g_circuit.race_index) - 1));
-                code_bits_begin(86u, 14u);
-                code_bits_write(pp_ld_s8(temp_s0 + 8 * 1u), 3u);
-                new_var3 = temp_s0 + 5 * 1u;
-                code_bits_write(pp_ld_u8(new_var3), 1u);
-                code_bits_write(pp_ld_s8(temp_s0 - (u32)-9 * 1u), 5u);
-                code_bits_write(pp_ld_u32(temp_s0 + 12 * 1u), 20u);
-                code_bits_write(pp_ld_u8(temp_s0 + 7 * 1u), 3u);
-                var_s0 = 0x80154450u;
-                do
-                    {
-                        code_bits_write(pp_ld_u16(var_s0 + 2 * 1u), 9u);
-                        var_s0 += 76 * 1u;
-                    }
-                while (var_s0 != 0x80154618u);
-                code_string_encode(arg0);
-            }
-        while (0);
-    }
+    const NlProfSession *session = &owner->object->resource->fields->session;
+    s32 i;
+
+    circuit_session_rebuild();
+    circuit.race_index = (s8)(circuit.race_index - 1);
+    code_bits_begin(86u, 14u);
+    code_bits_write((u32)(s32)session->b8, 3u);
+    code_bits_write(session->b5, 1u);
+    code_bits_write((u32)(s32)session->b9, 5u);
+    code_bits_write(session->w12, 20u);
+    code_bits_write(session->b7, 3u);
+    for (i = 0; i < 6; i++)
+        code_bits_write(gShadowTextureId[i].h2, 9u);
+    code_string_encode(arg0);
 }
 
 PPRet pp_thunk_circuit_code_build(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_circuit_code_build((s32)a[0].v.i);
+    pp_circuit_code_build((s32)a[0].v.i, nat_profile_owner_view(NAT_AT(players, unk_801543D4).handle_48));
     return r;
 }
 const PPPortInfo pp_info_circuit_code_build = { "circuit_code_build", 0x800F42C8u, "i", 'v', 32, pp_thunk_circuit_code_build, 'g' };

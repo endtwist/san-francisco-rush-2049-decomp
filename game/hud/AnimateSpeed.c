@@ -6,109 +6,128 @@
  * (string table +0x32C or +0x328) below.
  *
  * ROM: 0x800EF8F4 (1460 bytes)
+ * Native: the players are cars[i] / game_car[i], the anchors speedo_pos (flat entry n * 4 + i), the units label the language string at +0x32C (km/h) or
+ * +0x328 of lang_text.strs (native/nat_str.h); the two text buffers are locals that get their frame addresses for text_draw (nat_frame_local); the font
+ * header bytes are the loader's NlFontMetrics (native/nat_font.h).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
+#include "native/nat_font.h"
 #include "rom_calls.h"
 
-s32 pp_AnimateSpeed(u32 arg0);
+s32 pp_AnimateSpeed(s32 arg0);
 
-#define MQ 0x801461D0u                     /* osRecvMesg/osJamMesg queue */
-static void locked_slot(s32 sel)
+static void locked_slot(u32 lock, s32 sel)
 {
-    rom_osRecvMesg(MQ, 0, 1);
+    rom_osRecvMesg(lock, 0, 1);
     text_font_set(sel);
-    rom_osSendMesg(MQ, 0, 0);
+    rom_osSendMesg(lock, 0, 0);
 }
 
-s32 pp_AnimateSpeed(u32 arg0)
+s32 pp_AnimateSpeed(s32 arg0)
 {
-    PP_FRAME(fp, 0x120);
-    const u32 buf = fp + 0x114;            /* 2-byte string: char, NUL */
-    const u32 digits = fp + 0x118;         /* 3 ASCII digits */
+    u32 lock = nat_map_n64(&arr_801461C0[4]);      /* 0x801461D0 */
+    u8 buf[4];                                     /* 2-byte string: char, NUL (frame +0x114) */
+    u8 digits[4];                                  /* 3 ASCII digits (frame +0x118) */
+    u32 buf_addr;
+    u32 digits_addr;
     s32 step, i;
-    u32 rec;
-    (void)arg0;                            /* ROM only spills it to its home slot */
 
-    if (LD(speedo_on) == 0)
+    (void)arg0;                                    /* ROM only spills it to its home slot */
+    if (speedo_on == 0)
         return 1;
+    memset(buf, 0, sizeof buf);
+    memset(digits, 0, sizeof digits);
+    buf_addr = nat_frame_local(buf, sizeof buf, 0x120, 0x114);
+    digits_addr = nat_frame_local(digits, sizeof digits, 0x120, 0x118);
+    (void)digits_addr;
     text_depth_set(0.0f);
-    pp_st_s32(0x80118E24u, 3);
-    pp_st_s32(0x80118E20u, 1);
-    locked_slot(LD(g_nplayers) == 1 ? 4 : 1);
+    justify_v = 3;
+    justify = 1;
+    locked_slot(lock, nplayers == 1 ? 4 : 1);
     step = font_char_width(0x38) + 1;
 
-    rec = 0x8014A250u;                      /* sp+0x50: per-player 0x808-byte records */
-    for (i = 0; i < LD(g_nplayers); i++, rec += 0x808) {
-        s32 np = LD(g_nplayers);
+    for (i = 0; i < nplayers; i++) {
+        s32 np = nplayers;
         f32 f0, f6;
         s32 x, y, ylab, d;
         s16 y16;
-        u32 s0;
+        s32 k;
+        const SpeedoSlot *at;
+        const u8 *lab;
+        NlFontMetrics *bank;
+        u8 t1;
 
-        if (LD(game_car, pp_ld_s16(rec + 0x7C6), place_locked) == 1)
+        if (NAT_AT(game_car, NAT_AT(cars, i).slot_7C6).place_locked_EF == 1)
             continue;
-        f0 = (f32)(pp_ld_s16(0x80152818u + (u32)i * 0x3B8u + 0xF8) >> 2) * LD(speed_k);
-        if (LD(metric) != 0)
-            f0 = f0 * LD(speed_kph);
+        f0 = (f32)(NAT_AT(game_car, i).branch >> 2) * speed_k;
+        if (metric != 0)
+            f0 = f0 * speed_kph;
         if (f0 < 0.0f)
             f0 = -f0;
         f6 = f0 / 100.0f;
-        {
-            u32 v = 0x80115A68u + (u32)np * 32u + (u32)i * 8u;
-            y = pp_ld_s32(v - 0x1C);
-            x = pp_ld_s32(v - 0x20) - step;
-        }
-        pp_st_u8(digits + 0, (u8)(pp_rem_s32(pp_f2i_s32(f6), 10) + 0x30));
-        pp_st_u8(digits + 1, (u8)(pp_rem_s32(pp_f2i_s32(f0 / 10.0f), 10) + 0x30));
-        pp_st_u8(digits + 2, (u8)(pp_rem_s32(pp_f2i_s32(f0), 10) + 0x30));
-        locked_slot(np == 1 ? 4 : 1);
+        at = &NAT_AT(speedo_pos, np * 4 + i);
+        y = at->y;
+        x = at->x - step;
+        digits[0] = (u8)(pp_rem_s32(pp_f2i_s32(f6), 10) + 0x30);
+        digits[1] = (u8)(pp_rem_s32(pp_f2i_s32(f0 / 10.0f), 10) + 0x30);
+        digits[2] = (u8)(pp_rem_s32(pp_f2i_s32(f0), 10) + 0x30);
+        locked_slot(lock, np == 1 ? 4 : 1);
 
-        y16 = (s16)y;                      /* lh 0x10a(sp): low half of the y word */
-        for (s0 = digits; s0 != digits + 3; s0++, x += step) {
+        y16 = (s16)y;                              /* lh 0x10a(sp): low half of the y word */
+        for (k = 0; k != 3; k++, x += step) {
             u8 c;
-            pp_st_u8(buf + 1, 0);
-            c = pp_ld_u8(s0);
-            if (c != 0x3A && c != 0x2E) {  /* not ':' / '.': draw the '8' ghost first */
-                pp_st_u8(buf, 0x38);
+
+            buf[1] = 0;
+            c = digits[k];
+            if (c != 0x3A && c != 0x2E) {          /* not ':' / '.': draw the '8' ghost first */
+                buf[0] = 0x38;
                 text_color_set(0);
-                text_draw((s32)(s16)x, (s32)y16, buf);
-                c = pp_ld_u8(s0);
+                text_draw((s32)(s16)x, (s32)y16, buf_addr);
+                c = digits[k];
             }
-            pp_st_u8(buf, c);
+            buf[0] = c;
             text_color_set(14);
-            text_draw((s32)(s16)x, (s32)y16, buf);
+            text_draw((s32)(s16)x, (s32)y16, buf_addr);
         }
 
-        x = pp_ld_s32(0x80115A48u + (u32)LD(g_nplayers) * 32u + (u32)i * 8u);
-        {   /* inlined object_bytes_sum_global() font metrics (two text_font_tables_refresh(t0=0)) */
-            u8 t1;
-            text_font_tables_refresh(0);
-            t1 = pp_ld_u8(LD(g_text.bank) + 2);
-            text_font_tables_refresh(0);
-            d = (s16)(pp_ld_u8(LD(g_text.bank) + 3) + t1);
-        }
+        x = NAT_AT(speedo_pos, nplayers * 4 + i).x;
+        /* inlined object_bytes_sum_global(): the font metrics after two text_font_tables_refresh(0) calls */
+        text_font_tables_refresh(0);
+        bank = nat_font_bank(text.bank);
+        t1 = bank->hdr.b2;
+        text_font_tables_refresh(0);
+        bank = nat_font_bank(text.bank);
+        d = (s16)(bank->hdr.b3 + t1);
         ylab = y + d - 4;
-        locked_slot(12);
-        {
-            u32 lab = pp_ld_u32(LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328));
-            text_color_set(0);
-            text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), lab);
-            lab = pp_ld_u32(LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328));
-            text_color_set(1);
-            text_draw((s32)(s16)x, (s32)(s16)ylab, lab);
-        }
+        locked_slot(lock, 12);
+        lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
+        text_color_set(0);
+        text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), nat_map_n64(lab));
+        lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
+        text_color_set(1);
+        text_draw((s32)(s16)x, (s32)(s16)ylab, nat_map_n64(lab));
     }
-    pp_st_s32(0x80118E24u, 3);
-    pp_st_s32(0x80118E20u, 0);
+    justify_v = 3;
+    justify = 0;
     text_depth_set(-1.0f);
+    nat_local_release(buf);
+    nat_local_release(digits);
     return 1;
 }
 
 PPRet pp_thunk_AnimateSpeed(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateSpeed(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatFontAttach at;
+
+    nat_font_attach(&at);
+    r.i = (u32)pp_AnimateSpeed((s32)a[0].v.i);
+    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_AnimateSpeed = { "AnimateSpeed", 0x800EF8F4u, "i", 'i', 32, pp_thunk_AnimateSpeed, 'o' };

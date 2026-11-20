@@ -34,10 +34,22 @@ static inline const u8 *nat_font_kern_row(const NlFontMetrics *bank, const NlFon
     return bank->kern + (g->image - bank->nkern);
 }
 
-/* the metrics loaded at an N64 address, NULL when none is registered there */
+static inline NlFontMetrics *nat_font_adopt(u32 n64);
+
+/* the metrics loaded at an N64 address; an address the thunk did not register (a font a callee installed during the call, such as the slot font of a
+ * text_font_set) is decoded from the state on first use (nat_font_adopt, thunk-side glue) */
 static inline NlFontMetrics *nat_font_bank(u32 n64)
 {
-    return n64 ? (NlFontMetrics *)nat_map_host(n64) : NULL;
+    void *p;
+
+    if (n64 == 0) {
+        return NULL;
+    }
+    if (nat_foreign_host(n64) == NULL) {
+        return nat_font_adopt(n64);
+    }
+    p = nat_map_host(n64);
+    return (NlFontMetrics *)p;
 }
 
 static inline void nat_text_font_tables_refresh(void)
@@ -126,6 +138,24 @@ static inline void nat_font_open(NatFontAttach *a, u32 addr)
                     sizeof(NlFontGlyph), "font glyphs");
 }
 
+/* fonts decoded on first use during a call (nat_font_bank); nat_font_detach writes them back and drops them */
+#define NAT_FONT_LAZY 8
+static NatFontAttach nat_font_lazy[NAT_FONT_LAZY];
+static int nat_font_lazy_n;
+
+static inline NlFontMetrics *nat_font_adopt(u32 n64)
+{
+    NatFontAttach *a;
+
+    if (nat_font_lazy_n == NAT_FONT_LAZY) {
+        pp_fault("nat_font_adopt: too many fonts", n64);
+    }
+    a = &nat_font_lazy[nat_font_lazy_n++];
+    memset(a, 0, sizeof *a);
+    nat_font_open(a, n64);
+    return (NlFontMetrics *)nat_map_host(n64);
+}
+
 static inline void nat_font_attach(NatFontAttach *a)
 {
     ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
@@ -143,6 +173,28 @@ static inline void nat_font_attach(NatFontAttach *a)
 static inline void nat_font_detach(NatFontAttach *a)
 {
     int k;
+
+    while (nat_font_lazy_n > 0) {
+        NatFontAttach *l = &nat_font_lazy[--nat_font_lazy_n];
+        int j;
+
+        for (j = 0; j < l->n; j++) {
+            NlFontMetrics *m = &l->m[j];
+            u32 count = m->hdr.table_count;
+
+            nl_FontHdr_write(&m->hdr, l->win[j].p);
+            for (u32 i = 0; i < count; i++) {
+                nl_FontGlyph_write(&m->glyph[i], l->win[j].p + NL_FONTHDR_SIZE + NL_FONTGLYPH_SIZE * i);
+            }
+            nat_foreign_remove(m->glyph);
+            nat_foreign_remove(m);
+            nat_win_close(&l->win[j]);
+            if (m->kern != NULL) {
+                nat_win_close(&l->kwin[j]);
+            }
+            free(m->glyph);
+        }
+    }
 
     for (k = 0; k < a->n; k++) {
         NlFontMetrics *m = &a->m[k];

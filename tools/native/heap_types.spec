@@ -1738,3 +1738,9 @@ struct Target 112
   state 90 s16
   slot 92 s8
   data 108 ptr TargetData
+
+# ---- round 3, U6-pointers-objects-race-hud-modes
+#   snd_listener_voice_pools_init: the float 0x8013C090 (its second argument f32 arg3) sits where the model has the fifth 10-byte row of ctrl_config (only its steer_kind byte is a member)
+global unk_8013C090 0x8013C090 f32
+#   the list links of a listener record (+0 next is generated; +4 prev is written by list_insert_before)
+field heap_800C84FC_320 0x4 u32 prev

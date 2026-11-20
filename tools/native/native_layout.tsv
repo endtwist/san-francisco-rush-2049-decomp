@@ -2497,7 +2497,8 @@ root	arr_80139308		0x80139308	0	4	4	4	be	f32				4
 root	unk_80139318		0x80139318	0	4	1	4	be	f32				1
 root	car_part_slots		0x80139320	0	64	52	64	be	struct	CarPartSlot			
 root	unk_8013A021		0x8013A021	0	8335	1	8335	be	struct	unk_8013A021_t			
-root	ctrl_config		0x8013C068	0	10	5	10	be	struct	ctrl_config_t			
+root	ctrl_config		0x8013C068	0	10	4	10	be	struct	ctrl_config_t			
+root	unk_8013C090		0x8013C090	0	4	1	4	be	f32				1000000
 root	blast_effects		0x8013C094	0	2	1	2	be	struct	blast_effects_t			
 root	arr_8013C098		0x8013C098	0	24	6	24	be	struct	arr_8013C098_t			
 root	unk_8013C228		0x8013C228	0	1	10	1	be	u8				1100
@@ -19507,20 +19508,21 @@ member	heap_800C84FC_2816	y_20	0x20	36	4	1	4	be	f32			rec H4	13
 member	heap_800C84FC_2816	f36	0x24	40	4	1	4	be	f32			rec H4	13
 member	heap_800C84FC_2816	tag	0x28	44	4	1	4	be	u32			rec H4	13
 member	heap_800C84FC_320	next	0x0	0	4	1	4	be	ptr	heap_800C84FC_320		rec H4	13
-member	heap_800C84FC_320	type	0x8	8	1	1	1	be	u8			rec H4	13
-member	heap_800C84FC_320	ready	0x9	9	1	1	1	be	u8			rec H4	13
-member	heap_800C84FC_320	a_x	0xC	12	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	a_y	0x10	16	4	1	4	be	f32			rec H4+review-ok	13
-member	heap_800C84FC_320	a_z	0x14	20	4	1	4	be	f32			rec H4+review-ok	13
-member	heap_800C84FC_320	b_x	0x18	24	4	1	4	be	f32		raw_1B:u8@0,raw_1A:u8@1,raw_19:u8@2,skip_flag:s8@3	rec H4	13
-member	heap_800C84FC_320	b_y	0x1C	28	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	b_z	0x20	32	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	c_x	0x24	36	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	c_y	0x28	40	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	c_z	0x2C	44	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	d_x	0x30	48	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	d_y	0x34	52	4	1	4	be	f32			rec H4	13
-member	heap_800C84FC_320	d_z	0x38	56	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	prev	0x4	8	4	1	4	be	u32			rec heap_types.spec	13
+member	heap_800C84FC_320	type	0x8	12	1	1	1	be	u8			rec H4	13
+member	heap_800C84FC_320	ready	0x9	13	1	1	1	be	u8			rec H4	13
+member	heap_800C84FC_320	a_x	0xC	16	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	a_y	0x10	20	4	1	4	be	f32			rec H4+review-ok	13
+member	heap_800C84FC_320	a_z	0x14	24	4	1	4	be	f32			rec H4+review-ok	13
+member	heap_800C84FC_320	b_x	0x18	28	4	1	4	be	f32		raw_1B:u8@0,raw_1A:u8@1,raw_19:u8@2,skip_flag:s8@3	rec H4	13
+member	heap_800C84FC_320	b_y	0x1C	32	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	b_z	0x20	36	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	c_x	0x24	40	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	c_y	0x28	44	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	c_z	0x2C	48	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	d_x	0x30	52	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	d_y	0x34	56	4	1	4	be	f32			rec H4	13
+member	heap_800C84FC_320	d_z	0x38	60	4	1	4	be	f32			rec H4	13
 member	heap_800CA3B4_200576	pos_x	0x0	0	4	1	4	be	ptr		unk_2_u16:u16@0,scene_node_id_0:s16@2,unk_3_s8:s8@0,unk_2_s8:s8@1,unk_1_s8:s8@2,unk_0_s8:s8@3,unk_1_u8:u8@2,unk_0_u8:u8@3	rec H1	13
 member	heap_800CA3B4_200576	pos_y	0x4	8	4	1	4	be	f32		node_handle:s32,unk_4_u32:u32,unk_6_s16:s16@0,unk_5_s8:s8@2,unk_4_u8:u8@3,unk_7:u8@0,unk_6_u8:u8@1,unk_5_u8:u8@2	rec H1	13
 member	heap_800CA3B4_200576	pos_z	0x8	12	4	1	4	be	f32		unk_8:u32,unk_b_s8:s8@0,color_b_s8:s8@1,color_g_s8:s8@2,color_r_s8:s8@3	rec H1+review-ok	13
@@ -23368,9 +23370,7 @@ member	unk_8013A021_t	unk_204B	0x204B	8223	1	8	1	be	u8			access trace	252
 member	unk_8013A021_t	unk_2054	0x2054	8231	1	9	1	be	u8			access trace	212
 member	unk_8013A021_t	unk_205E	0x205E	8240	1	9	1	be	u8			access trace	198
 member	unk_8013A021_t	unk_2068	0x2068	8249	1	7	1	be	u8			access trace	154
-member	unk_8013A021_t	unk_206F	0x206F	8256	2	1	2	be	u16			access trace	1
-member	unk_8013A021_t	unk_2072	0x2072	8258	1	1	1	be	u8			access trace	1
-member	unk_8013A021_t	unk_2083	0x2083	8260	4	3	4	be	f32			access trace	522
+member	unk_8013A021_t	unk_2083	0x2083	8256	4	3	4	be	f32			access trace	522
 member	unk_8013E5E4_t	unk_0_	0x0	0	4	1	4	be	u32		unk_3:u8@0,unk_2:u8@1,unk_1:u8@2,unk_0:u8@3	access trace	1
 member	unk_8013E5E4_t	unk_8_	0x8	4	4	1	4	be	u32		unk_B:u8@0,unk_A:u8@1,unk_9:u8@2,unk_8:u8@3	access trace	1
 member	unk_8013E5E4_t	unk_C_	0xC	8	4	1	4	be	u32		unk_F:u8@0,unk_E:u8@1,unk_D:u8@2,unk_C:u8@3	access trace	1

@@ -21846,6 +21846,7 @@ struct heap_800C84FC_2816 {
 /* heap_800C84FC_320: 64 bytes native, 320 bytes N64, heap allocation of 320 bytes */
 struct heap_800C84FC_320 {
     heap_800C84FC_320 *next;  /* N64 +0x0 */
+    u32 prev;  /* N64 +0x4 */
     u8 type;  /* N64 +0x8 */
     u8 ready;  /* N64 +0x9 */
     f32 a_x;  /* N64 +0xC */
@@ -25852,7 +25853,7 @@ struct unk_801391F8_t {
     u32 unk_FC[3];  /* N64 +0xFC */
 };
 
-/* unk_8013A021_t: 8272 bytes native, 8335 bytes N64 */
+/* unk_8013A021_t: 8268 bytes native, 8335 bytes N64 */
 struct unk_8013A021_t {
     u8 unk_0;  /* N64 +0x0 */
     u32 unk_7[3];  /* N64 +0x7 */
@@ -26887,8 +26888,6 @@ struct unk_8013A021_t {
     u8 unk_2054[9];  /* N64 +0x2054 */
     u8 unk_205E[9];  /* N64 +0x205E */
     u8 unk_2068[7];  /* N64 +0x2068 */
-    u16 unk_206F;  /* N64 +0x206F */
-    u8 unk_2072;  /* N64 +0x2072 */
     f32 unk_2083[3];  /* N64 +0x2083 */
 };
 
@@ -219149,7 +219148,8 @@ extern f32 arr_80139308[4];
 extern f32 unk_80139318;
 extern CarPartSlot car_part_slots[52];
 extern unk_8013A021_t unk_8013A021;
-extern ctrl_config_t ctrl_config[5];
+extern ctrl_config_t ctrl_config[4];
+extern f32 unk_8013C090;
 extern blast_effects_t blast_effects;
 extern arr_8013C098_t arr_8013C098[6];
 extern u8 unk_8013C228[10];

@@ -251,6 +251,11 @@ struct ProfCircuit 28
   10  u16  third
 struct ProfSession 76
   0   u32  cs
+  5   u8   b5
+  7   u8   b7
+  8   s8   b8
+  9   s8   b9
+  12  u32  w12
 struct ProfCar 16
   0   u32  cs
   4   u8   opts 12

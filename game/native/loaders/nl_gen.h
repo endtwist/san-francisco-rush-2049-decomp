@@ -1015,21 +1015,45 @@ static inline void nl_ProfCircuit_write(const void *src, u8 *p)
 
 typedef struct NlProfSession {
     u32 cs;   /* +0x00 */
-    u8 pad_04[72];
+    u8 pad_04[1];
+    u8 b5;   /* +0x05 */
+    u8 pad_06[1];
+    u8 b7;   /* +0x07 */
+    s8 b8;   /* +0x08 */
+    s8 b9;   /* +0x09 */
+    u8 pad_0A[2];
+    u32 w12;   /* +0x0C */
+    u8 pad_10[60];
 } NlProfSession;
 #define NL_PROFSESSION_SIZE 76
-#define NL_PROFSESSION_NAMED 4
+#define NL_PROFSESSION_NAMED 12
 static inline void nl_ProfSession_read(void *dst, const u8 *p)
 {
     NlProfSession *o = (NlProfSession *)dst;
     o->cs = nl_be32(p + 0);
-    memcpy(o->pad_04, p + 4, 72);
+    memcpy(o->pad_04, p + 4, 1);
+    o->b5 = p[5];
+    memcpy(o->pad_06, p + 6, 1);
+    o->b7 = p[7];
+    o->b8 = (s8)p[8];
+    o->b9 = (s8)p[9];
+    memcpy(o->pad_0A, p + 10, 2);
+    o->w12 = nl_be32(p + 12);
+    memcpy(o->pad_10, p + 16, 60);
 }
 static inline void nl_ProfSession_write(const void *src, u8 *p)
 {
     const NlProfSession *o = (const NlProfSession *)src;
     nl_put32(p + 0, (u32)(o->cs));
-    memcpy(p + 4, o->pad_04, 72);
+    memcpy(p + 4, o->pad_04, 1);
+    p[5] = (u8)(o->b5);
+    memcpy(p + 6, o->pad_06, 1);
+    p[7] = (u8)(o->b7);
+    p[8] = (u8)(o->b8);
+    p[9] = (u8)(o->b9);
+    memcpy(p + 10, o->pad_0A, 2);
+    nl_put32(p + 12, (u32)(o->w12));
+    memcpy(p + 16, o->pad_10, 60);
 }
 
 typedef struct NlProfCar {
