@@ -213,3 +213,8 @@ race_record_begin	fdce40d17db95807	perturbed track argument outside 0..3 (NAT_AT
 race_record_begin	fe8f8969a967f97f	perturbed track argument outside 0..3 (NAT_AT fault on arr_801117B4; the original read the words after the table)
 race_record_begin	ff5eda214a88e77d	perturbed track argument outside 0..3 (NAT_AT fault on arr_801117B4; the original read the words after the table)
 race_record_begin	ffd1172d4e21f222	perturbed track argument outside 0..3 (NAT_AT fault on arr_801117B4; the original read the words after the table)
+deflate_mem	e159bb1ee6349767	pending bytes written over the halfword part of the shared symbol buffer (pending output beyond lit_bufsize): the original leaves the last writer of those dead bytes, the host array keeps halfwords there
+deflate_mem	567e19147f813d41	pending bytes written over the halfword part of the shared symbol buffer (pending output beyond lit_bufsize): the original leaves the last writer of those dead bytes, the host array keeps halfwords there
+deflate_mem	ea013d5be7f1fe50	pending bytes written over the halfword part of the shared symbol buffer (pending output beyond lit_bufsize): the original leaves the last writer of those dead bytes, the host array keeps halfwords there
+deflate_mem	8b0d0ddbee535b57	pending bytes written over the halfword part of the shared symbol buffer (pending output beyond lit_bufsize): the original leaves the last writer of those dead bytes, the host array keeps halfwords there
+deflate_mem	b738314db93027ac	pending bytes written over the halfword part of the shared symbol buffer (pending output beyond lit_bufsize): the original leaves the last writer of those dead bytes, the host array keeps halfwords there

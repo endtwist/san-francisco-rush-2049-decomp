@@ -2668,25 +2668,31 @@
   "src_sha": "a9f910971b83f26df52cabc7286229e58c6c23318934c8644b2474fa44618a2f"
  },
  "deflate_mem": {
-  "code_lines": 76,
-  "equivalent": 3,
-  "executed_lines": 76,
-  "killed": 4,
+  "cases": 187,
+  "code_lines": 111,
+  "equivalent": 0,
+  "executed_lines": 71,
+  "killed": 11,
   "log": [
-   "' + ' -> ' - ' line 55: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 81: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "' + ' -> ' - ' line 77: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 107: SURVIVED",
-   "' + ' -> ' - ' line 49: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 73: killed",
-   "' + ' -> ' - ' line 66: killed"
+   "' + ' -> ' - ' line 215: killed",
+   "' - ' -> ' + ' line 183: killed",
+   "' + ' -> ' - ' line 172: killed",
+   "' + ' -> ' - ' line 165: killed",
+   "' + ' -> ' - ' line 218: killed",
+   "' * ' -> ' + ' line 170: killed",
+   "' * ' -> ' + ' line 168: killed",
+   "' + ' -> ' - ' line 162: killed",
+   "' + ' -> ' - ' line 169: killed",
+   "' * ' -> ' + ' line 182: killed",
+   "' + ' -> ' - ' line 173: killed",
+   "' + ' -> ' - ' line 214: SURVIVED"
   ],
-  "mutants": 5,
-  "sites_executed": 197,
-  "sites_total": 197,
+  "mutants": 12,
+  "sites_executed": 37,
+  "sites_total": 59,
   "src": "game/inflate/deflate_mem.c",
-  "src_sha": "99544968e91883792d9414636cf0b7a9952b2a2917a45eac607f39fa042248b4"
+  "src_sha": "0c7e84e47b0e73a33751662f8daf0cf9d7285defec3a1549703c52a2cc4f8edd",
+  "via": "native-diffcheck"
  },
  "deflate_slow": {
   "cases": 1925,
