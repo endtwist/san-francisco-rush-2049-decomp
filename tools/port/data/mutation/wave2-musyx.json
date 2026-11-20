@@ -142,29 +142,29 @@
   "src_sha": "ddaf1cc5e63ba152cdf2a282feddc5950126b9ef80949a04561c964300977cc8"
  },
  "car_slots_shuffle_load": {
-  "cases": 792,
+  "cases": 932,
   "code_lines": 91,
   "equivalent": 0,
-  "executed_lines": 77,
-  "killed": 8,
+  "executed_lines": 91,
+  "killed": 10,
   "log": [
    "' < ' -> ' <= ' line 71: killed",
+   "' < ' -> ' <= ' line 115: SURVIVED",
    "' != ' -> ' == ' line 77: killed",
-   "' < ' -> ' <= ' line 129: SURVIVED",
+   "' < ' -> ' <= ' line 129: killed",
    "' + ' -> ' - ' line 107: killed",
    "' < ' -> ' <= ' line 74: SURVIVED",
-   "' >= ' -> ' > ' line 134: SURVIVED",
+   "' >= ' -> ' > ' line 134: killed",
    "' < ' -> ' <= ' line 69: killed",
    "' < ' -> ' <= ' line 96: killed",
    "' < ' -> ' <= ' line 126: killed",
    "' * ' -> ' + ' line 73: killed",
-   "' + ' -> ' - ' line 87: killed",
-   "' < ' -> ' <= ' line 83: SURVIVED"
+   "' + ' -> ' - ' line 87: killed"
   ],
   "mutants": 12,
-  "sites_executed": 27,
+  "sites_executed": 30,
   "sites_total": 30,
-  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b1/game/cars/car_slots_shuffle_load.c",
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b2/game/cars/car_slots_shuffle_load.c",
   "src_sha": "b8791df7ed0b275a93f1dcfba3043b451470f9eb3646f0124c271f2c6f645d4c",
   "via": "native-diffcheck"
  },

@@ -8700,25 +8700,31 @@
   "via": "native-diffcheck"
  },
  "setFBCollisionForce": {
-  "code_lines": 179,
+  "cases": 613,
+  "code_lines": 137,
   "equivalent": 0,
-  "executed_lines": 121,
-  "killed": 8,
+  "executed_lines": 111,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 38: killed",
-   "' == ' -> ' != ' line 53: killed",
-   "' + ' -> ' - ' line 167: killed",
-   "' + ' -> ' - ' line 91: killed",
-   "' + ' -> ' - ' line 89: killed",
-   "' + ' -> ' - ' line 35: killed",
-   "' + ' -> ' - ' line 43: killed",
-   "' + ' -> ' - ' line 164: killed"
+   "' >= ' -> ' > ' line 73: killed",
+   "' + ' -> ' - ' line 185: killed",
+   "' * ' -> ' + ' line 87: killed",
+   "' * ' -> ' + ' line 79: killed",
+   "' + ' -> ' - ' line 186: killed",
+   "' + ' -> ' - ' line 187: killed",
+   "' * ' -> ' + ' line 182: killed",
+   "' < ' -> ' <= ' line 124: SURVIVED",
+   "' - ' -> ' + ' line 147: killed",
+   "' > ' -> ' >= ' line 160: SURVIVED",
+   "' * ' -> ' + ' line 130: killed",
+   "' < ' -> ' <= ' line 154: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 482,
-  "sites_total": 661,
-  "src": "game/physics/setFBCollisionForce.c",
-  "src_sha": "e23047016c7ba754f9cf35dbc710fc830d7fb7529975d1c0efd848b9bcdf0713"
+  "mutants": 12,
+  "sites_executed": 79,
+  "sites_total": 98,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b3/game/physics/setFBCollisionForce.c",
+  "src_sha": "1f0b25d72ad43abf8d006ca36bfae1604a3f6c8094ca554b51a2bb4356a50189",
+  "via": "native-diffcheck"
  },
  "set_catchup": {
   "code_lines": 64,

@@ -27,18 +27,18 @@
   "via": "native-diffcheck"
  },
  "battle_hud_attach": {
-  "cases": 6,
+  "cases": 649,
   "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 14,
-  "killed": 0,
+  "executed_lines": 15,
+  "killed": 1,
   "log": [
-   "' >= ' -> ' > ' line 28: SURVIVED"
+   "' >= ' -> ' > ' line 28: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
-  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b1/game/battle/battle_hud_attach.c",
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b2/game/battle/battle_hud_attach.c",
   "src_sha": "41d7aafcc3b9b97f26d1bdc0c4808143af814af122c213e530d0f43bf6b86808",
   "via": "native-diffcheck"
  },
