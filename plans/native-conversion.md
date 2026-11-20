@@ -1311,6 +1311,7 @@ seed whose result the reference recorded; scratch reference tree with `pak_error
   (`core_tests.sh`). The thunks of `pak_note_delete` / `pak_note_load` use `nat_ptr` (pool handles), not `nat_obj_at`, which would make a second object for a handle that is already a member of the pool.
 - `pak_error_box` was the body of `save_settings_port` in `fe10_ptpak.c` (removed there; the hand-port tables and `playthru_adapters.mk` point at the new file). Its frame cells (0x98 bytes) hold the six fog arrays that
   `view_fog_get` fills and the done byte `prompt_box_update` sets; it also writes the caller's three argument slots (frame +0x98, +0xA0, +0xA4) because the replay compares them.
+- `gram.py --native-head` on the 22 sessions after the model change (base = merge base `game/`, head = the same with this tree's `game/native/`): 22 of 22 sessions identical in every field, 140,876 fields, 988 s wall.
 - `schedule.md` after both sessions: 261 units to convert (was 272 at the start of the round), 65 convertible, 196 blocked; 896 native. `converted.tsv`: 16 rows of lane `r3-U1`.
 
 ### What remains of the assignment (not done)
