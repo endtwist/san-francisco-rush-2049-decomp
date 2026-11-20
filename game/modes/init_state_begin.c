@@ -16,6 +16,8 @@
  * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global unk_80146119: the model keeps it apart); the
  * circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and arr_801543D8[race_index] (bytes 3 and 4); the player's profile is the ProfileOwner chain
  * that the thunk builds from players[current].handle_48 (session bytes b5 and b7 at profile +1785 and +1787); profile_option_set still takes the handle as an N64 address.
+ *
+ * dc-vary: 80146124=02000000; 80146124=01000000; 80146124=03000000
  */
 #include "pp_rt.h"
 #include "native/types.h"
