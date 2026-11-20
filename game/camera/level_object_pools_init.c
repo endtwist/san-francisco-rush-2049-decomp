@@ -25,6 +25,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 #undef level_object_pools_init   /* rom_calls.h: the registry call of this function */
 #undef camera_list_clear         /* the converted function, called directly */
@@ -84,14 +85,14 @@ void pp_level_object_pools_init(s32 arg0)
     camera_list_clear();
     unk_80150B64 = 0;
     for (i = 0; i < 8; i++)
-        arr_80150E28[i] = 0;
+        NAT_AT(arr_80150E28, i) = 0;
     unk_80151408 = 0;
     for (i = 0; i < 4; i++) {
-        arr_80151528[i].w_0[0] = 0;
-        arr_80151528[i].w_0[1] = 0;
-        arr_80151528[i].w_0[2] = 0;
-        arr_80151528[i].w_0[3] = 0;
-        arr_80151528[i].raw_10 = 0;
+        NAT_AT(arr_80151528, i).w_0[0] = 0;
+        NAT_AT(arr_80151528, i).w_0[1] = 0;
+        NAT_AT(arr_80151528, i).w_0[2] = 0;
+        NAT_AT(arr_80151528, i).w_0[3] = 0;
+        NAT_AT(arr_80151528, i).raw_10 = 0;
     }
     if (game_mode == 6) {
         if (level_objects_no_hud == 0) {

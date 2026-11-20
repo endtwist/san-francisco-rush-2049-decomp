@@ -4355,25 +4355,23 @@
   "via": "native-diffcheck"
  },
  "level_object_pools_init": {
-  "code_lines": 37,
+  "cases": 212,
+  "code_lines": 33,
   "equivalent": 0,
-  "executed_lines": 37,
-  "killed": 7,
+  "executed_lines": 33,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 43: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' == ' -> ' != ' line 47: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "' * ' -> ' + ' line 60: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' < ' -> ' <= ' line 39: SURVIVED",
-   "' + ' -> ' - ' line 44: killed"
+   "' == ' -> ' != ' line 97: killed",
+   "' < ' -> ' <= ' line 90: killed",
+   "' == ' -> ' != ' line 98: killed",
+   "' < ' -> ' <= ' line 87: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 40,
-  "sites_total": 40,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/camera/level_object_pools_init.c",
-  "src_sha": "e6cb9002b2deaa615f1398b2b6c04d36396390e67cc5a5b65c4f8130ff9e6afe"
+  "src_sha": "6a3c6b26cab744c1550cf19b7076ca2af23451fd45fa7bfca1e300dccc6e6f97",
+  "via": "native-diffcheck"
  },
  "list_insert_before": {
   "code_lines": 91,
