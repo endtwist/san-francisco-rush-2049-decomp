@@ -1,6 +1,6 @@
 {
  "AnimateDot": {
-  "cases": 18962,
+  "cases": 3345,
   "code_lines": 57,
   "equivalent": 0,
   "executed_lines": 57,
@@ -23,7 +23,7 @@
   "sites_executed": 40,
   "sites_total": 40,
   "src": "game/hud/AnimateDot.c",
-  "src_sha": "7a64d78940c22b1c3502c101819ad690d0f15a0ff45c80a1b1e6c5f3706c1e8f",
+  "src_sha": "501676040557c68a498bf5a1b154e457f001cca4c8ba298fa2369e82556bbaa5",
   "via": "native-diffcheck"
  },
  "AnimateRadar": {
@@ -1733,7 +1733,7 @@
   "code_lines": 53,
   "equivalent": 0,
   "executed_lines": 52,
-  "killed": 9,
+  "killed": 17,
   "log": [
    "' != ' -> ' == ' line 47: killed",
    "' * ' -> ' + ' line 63: SURVIVED",
@@ -1746,9 +1746,19 @@
    "' == ' -> ' != ' line 30: killed",
    "' != ' -> ' == ' line 25: killed",
    "' * ' -> ' + ' line 70: killed",
-   "' < ' -> ' <= ' line 51: SURVIVED"
+   "' < ' -> ' <= ' line 51: SURVIVED",
+   "' == ' -> ' != ' line 37: killed",
+   "' == ' -> ' != ' line 49: killed",
+   "' == ' -> ' != ' line 54: killed",
+   "' < ' -> ' <= ' line 63: SURVIVED",
+   "' + ' -> ' - ' line 72: killed",
+   "' + ' -> ' - ' line 66: killed",
+   "' < ' -> ' <= ' line 69: SURVIVED",
+   "' == ' -> ' != ' line 30: killed",
+   "' - ' -> ' + ' line 70: killed",
+   "' == ' -> ' != ' line 49: killed"
   ],
-  "mutants": 12,
+  "mutants": 22,
   "sites_executed": 22,
   "sites_total": 24,
   "src": "game/input/car_pedal_input.c",
@@ -2111,7 +2121,7 @@
   "code_lines": 35,
   "equivalent": 0,
   "executed_lines": 35,
-  "killed": 9,
+  "killed": 18,
   "log": [
    "' - ' -> ' + ' line 47: killed",
    "' < ' -> ' <= ' line 34: killed",
@@ -2124,9 +2134,19 @@
    "' * ' -> ' + ' line 45: killed",
    "' >= ' -> ' > ' line 43: SURVIVED",
    "' < ' -> ' <= ' line 48: killed",
-   "' < ' -> ' <= ' line 46: SURVIVED"
+   "' < ' -> ' <= ' line 46: SURVIVED",
+   "' != ' -> ' == ' line 27: killed",
+   "' != ' -> ' == ' line 53: killed",
+   "' * ' -> ' + ' line 43: killed",
+   "' - ' -> ' + ' line 46: killed",
+   "' == ' -> ' != ' line 53: killed",
+   "' >= ' -> ' > ' line 43: SURVIVED",
+   "' + ' -> ' - ' line 46: killed",
+   "' == ' -> ' != ' line 53: killed",
+   "' * ' -> ' + ' line 43: killed",
+   "' != ' -> ' == ' line 53: killed"
   ],
-  "mutants": 12,
+  "mutants": 22,
   "sites_executed": 22,
   "sites_total": 22,
   "src": "game/input/car_steer_input.c",
