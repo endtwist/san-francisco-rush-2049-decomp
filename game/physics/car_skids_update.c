@@ -13,210 +13,113 @@
  * from 0x8011AD8C for terrain 0 and 0x80117438 otherwise.
  *
  * ROM: 0x800AFD5C (1060 bytes)
+ *
+ * Native: the car is cars[slot] (terrain halfwords sviscode[] / sviscode_3, wheel surfaces wheelPoly_5A0[], the airborne halfword respawn)
+ * and game_car[slot] (wheel flags flags_E8, the twelve wheel-position floats); the four marks are skid_marks[4 * slot + i]. The original's
+ * private copies of skid_quad_init, skid_mark_alloc and skid_segment_update are the converted functions (physics/skid_quad_init.c,
+ * skid_segment_update.c), and segment_midpoint_store too, all called directly; only skid_tire_update, which the original keeps in
+ * this file, is here. The colour is the address of a three-byte table colour (see skid_segment_update.c).
+ *
+ * dc-direct: 0x800AFB38=physics/skid_segment_update.c, 0x800AF8C0=physics/skid_quad_init.c, 0x800AF844=physics/segment_midpoint_store.c, 0x8008B474=math/vector_copy_scale.c
  */
+#include <stddef.h>
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#undef car_skids_update       /* rom_calls.h: the registry call of this function */
+#undef segment_midpoint_store
+#include "native/nat_idx.h"
+#include "native/nat_thunk.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "camera/camera_native.h"
 
-static void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
-static u32 pp_skid_mark_alloc(u32 color);
-static void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color);
-static void pp_skid_tire_update(u32 ns, s16 slot, u32 tire, u32 color);
-void pp_car_skids_update(s32 slot);
+/* the four terrain halfwords are sviscode[0..2] and sviscode_3 */
+_Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "Car terrain halfwords are not contiguous");
+/* the twelve wheel-position floats of a car (CarData, N64 +0x74) are consecutive members */
+#define WHEELPOS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
+_Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) && WHEELPOS_AT(5, dr_tirepos_1_z) &&
+               WHEELPOS_AT(6, dr_tirepos_2_x_8C) && WHEELPOS_AT(7, dr_tirepos_2_y_90) && WHEELPOS_AT(8, dr_tirepos_2_z_94) &&
+               WHEELPOS_AT(9, dr_tirepos_3_x) && WHEELPOS_AT(10, dr_tirepos_3_y) && WHEELPOS_AT(11, dr_tirepos_3_z),
+               "CarData wheel positions are not twelve consecutive floats");
 
-static
-void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
+void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
+void skid_segment_update(SkidMark *ns, s16 slot, u32 tire, u32 color);
+void (segment_midpoint_store)(SkidMark *p);
+void car_skids_update(s32 slot);
+
+/* skid_tire_update: extends the mark of one tyre, starting a new segment once the tyre has moved a unit past the last one */
+static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, u32 color)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 m = 0x8014A250u + (u32)player * 2056u;
-        u32 obj = pp_ld_u32(slot + 0 /*.obj*/);
-        s16 i;
-        f32 up;
-        f32 wid;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 0 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 1 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 1 * 4u));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 2 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 2 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + (pp_ld_f32(m + 1884 /*.wheelHeight*/ + (wheel | 1) * 4u) - pp_ld_f32(m + 1884 /*.wheelHeight*/ + (wheel & 2) * 4u)));
-        vector_copy_scale(_fp + 0, _fp + 12);
+    const f32 *wheel_pos = game_car[NAT_IDX(slot, 6)].dr_tirepos_0_dr_tirepos;
+    f32 a[3];       /* the frame's +0 vector */
+    f32 b[3];       /* +12 */
+    f32 lensq;
+    f32 len;
+    f32 ds;
+    f32 invlen;
+    u8 rgb[3];
+    s32 i;
+
+    rgb[0] = nt_rd8(color + 0);
+    rgb[1] = nt_rd8(color + 1);
+    rgb[2] = nt_rd8(color + 2);
+    skid_quad_init(ns, slot, tire, rgb);
+    for (i = 0; i < 3; i++)
+        a[i] = wheel_pos[NAT_IDX(tire * 3 + i, 12)] - ns->start[i];
+    lensq = (a[0] * a[0] + a[1] * a[1]) + a[2] * a[2];
+    if (ns->len_sq > 0.0f) {
+        len = sqrtf(lensq);
         for (i = 0; i < 3; i++)
-            {
-                wid = pp_ld_f32(_fp + 12 + (u32)i * 4u) * 0.75f;
-                pp_st_f32(slot + 16 /*.pos*/ + (u32)i * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + wheel * 12u + (u32)i * 4u));
-                pp_st_f32(slot + 68 /*.left*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) - wid);
-                pp_st_f32(slot + 80 /*.right*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) + wid);
-            }
-        up = LD(k_skid.road_lift);
-        pp_st_f32(slot + 68 /*.left*/ + 1 * 4u, pp_ld_f32(slot + 68 /*.left*/ + 1 * 4u) + up);
-        pp_st_f32(slot + 80 /*.right*/ + 1 * 4u, pp_ld_f32(slot + 80 /*.right*/ + 1 * 4u) + up);
-        pp_st_f32(obj + 8 /*EffectObj.f8*/, LD(g_timer_sec));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 0 * 1u, pp_ld_u8(color + 0 * 1u));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 1 * 1u, pp_ld_u8(color + 1 * 1u));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 2 * 1u, pp_ld_u8(color + 2 * 1u));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 3 * 1u, 192);
-        poly_record_set(pp_ld_u32(obj + 12 /*EffectObj.dl*/), 4, slot + 44 /*.quad*/, 0, obj + 28 /*EffectObj.color*/, 0, 0);
+            b[i] = ns->dir[i] * len;
+        for (i = 0; i < 3; i++)
+            a[i] = ns->pos[i] - b[i];
+        ds = (a[0] * a[0] + a[1] * a[1]) + a[2] * a[2];
+        if (ds > 1.0f || lensq < ns->len_sq) {
+            (segment_midpoint_store)(ns);
+            skid_segment_update(ns, slot, tire, color);
+        }
+    } else if (lensq > 0.1f) {
+        invlen = 1.0f / sqrtf(lensq);
+        for (i = 0; i < 3; i++)
+            ns->dir[i] = a[i] * invlen;
+        ns->len_sq = lensq;
     }
 }
 
-static
-u32 pp_skid_mark_alloc(u32 color)
+/* car_skids_update @ 0x800AFD5C */
+void car_skids_update(s32 slot)
 {
-    {
-        s32 i;
-        u32 s;
-        u32 fars;
-        f32 d;
-        f32 dsq;
-        f32 fardsq;
-        s = obj_pool_alloc(0x80155220u);
-        if (s == 0)
-            {
-                fardsq = -1.0f;
-                fars = pp_ld_u32(0x80155220u + 4 * 4u);
-                for (s = pp_ld_u32(0x80155220u + 4 * 4u); pp_ld_u32(s + 0 /*EffectObj.next*/); s = pp_ld_u32(s + 0 /*EffectObj.next*/))
-                    {
-                        for (dsq = 0.0f, i = 0; i < 3; i++)
-                            {
-                                d = pp_ld_f32(s + 16 /*EffectObj.pos*/ + (u32)i * 4u) - pp_ld_f32(0x80150B70u + 36 /*.pos*/ + (u32)i * 4u);
-                                dsq = dsq + d * d;
-                            }
-                        if (dsq > fardsq)
-                            {
-                                fardsq = dsq;
-                                fars = s;
-                            }
-                    }
-                s = fars;
-                poly_record_free(pp_ld_u32(s + 12 /*EffectObj.dl*/));
-                pool_node_remove(0x80155220u, s);
-                s = obj_pool_alloc(0x80155220u);
-            }
-        pp_st_s32(s + 32 /*EffectObj.f20*/, 0);
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 0 * 1u, pp_ld_u8(color + 0 * 1u));
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 1 * 1u, pp_ld_u8(color + 1 * 1u));
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 2 * 1u, pp_ld_u8(color + 2 * 1u));
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 3 * 1u, 192);
-        pp_st_u32(s + 12 /*EffectObj.dl*/, prim_alloc(4, 0x8011AD90u, pp_ld_u16(0x80161378u), color, ((pp_ld_s32(0x801174B4u) & 256) ? 1 : 15) | 4608, 1));
-        if (pp_ld_u32(s + 12 /*EffectObj.dl*/) == 0)
-            {
-                pool_node_remove(0x80155220u, s);
-                return 0;
-            }
-        return s;
-    }
-}
+    const Car *m;
+    const u16 *terrain;
+    SkidMark *ns;
+    s32 i;
+    s32 on;
+    s32 laston;
+    u32 color;
 
-static
-void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color)
-{
-    {
-        u32 s;
-        s = pp_skid_mark_alloc(color);
-        if (s == 0)
-            {
-                return;
-            }
-        pp_st_u32(ns + 0 /*.obj*/, s);
-        pp_st_f32(ns + 28 /*.lenSq*/, 0.0f);
-        pp_skid_quad_init(ns, slot, tire, color);
-        pp_st_f32(ns + 4 /*.start*/ + 0 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 0 * 4u));
-        pp_st_f32(ns + 4 /*.start*/ + 1 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 1 * 4u));
-        pp_st_f32(ns + 4 /*.start*/ + 2 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 2 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 0 * 4u, pp_ld_f32(ns + 80 /*.right*/ + 0 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 1 * 4u, pp_ld_f32(ns + 80 /*.right*/ + 1 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 2 * 4u, pp_ld_f32(ns + 80 /*.right*/ + 2 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 3 * 4u, pp_ld_f32(ns + 68 /*.left*/ + 0 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 4 * 4u, pp_ld_f32(ns + 68 /*.left*/ + 1 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 5 * 4u, pp_ld_f32(ns + 68 /*.left*/ + 2 * 4u));
-        poly_record_set(pp_ld_u32(s + 12 /*EffectObj.dl*/), 4, ns + 44 /*.quad*/, 0, 0, 0, 0);
-    }
-}
-
-static
-void pp_skid_tire_update(u32 ns, s16 slot, u32 tire, u32 color)
-{
-    PP_FRAME(_fp, 24);
-    {
-        f32 lensq;
-        f32 len;
-        f32 ds;
-        f32 invlen;
-        pp_skid_quad_init(ns, slot, tire, color);
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(0x80152818u + (u32)slot * 952u + 116 /*.wheelPos*/ + tire * 12u + 0 * 4u) - pp_ld_f32(ns + 4 /*.start*/ + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x80152818u + (u32)slot * 952u + 116 /*.wheelPos*/ + tire * 12u + 1 * 4u) - pp_ld_f32(ns + 4 /*.start*/ + 1 * 4u));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(0x80152818u + (u32)slot * 952u + 116 /*.wheelPos*/ + tire * 12u + 2 * 4u) - pp_ld_f32(ns + 4 /*.start*/ + 2 * 4u));
-        lensq = (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u)) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(_fp + 0 + 2 * 4u);
-        if (pp_ld_f32(ns + 28 /*.lenSq*/) > 0.0f)
-            {
-                len = sqrtf(lensq);
-                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(ns + 32 /*.dir*/ + 0 * 4u) * len);
-                pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(ns + 32 /*.dir*/ + 1 * 4u) * len);
-                pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(ns + 32 /*.dir*/ + 2 * 4u) * len);
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 0 * 4u) - pp_ld_f32(_fp + 12 + 0 * 4u));
-                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 1 * 4u) - pp_ld_f32(_fp + 12 + 1 * 4u));
-                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 2 * 4u) - pp_ld_f32(_fp + 12 + 2 * 4u));
-                ds = (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u)) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(_fp + 0 + 2 * 4u);
-                if (ds > 1.0f || lensq < pp_ld_f32(ns + 28 /*.lenSq*/))
-                    {
-                        segment_midpoint_store(ns);
-                        pp_skid_segment_update(ns, slot, tire, color);
-                    }
-            }
-        else
-            if (lensq > 0.1f)
-                {
-                    invlen = 1.0f / sqrtf(lensq);
-                    pp_st_f32(ns + 32 /*.dir*/ + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * invlen);
-                    pp_st_f32(ns + 32 /*.dir*/ + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * invlen);
-                    pp_st_f32(ns + 32 /*.dir*/ + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * invlen);
-                    pp_st_f32(ns + 28 /*.lenSq*/, lensq);
-                }
-    }
-}
-
-
-void pp_car_skids_update(s32 slot)
-{
-    {
-        s32 i;
-        u32 m;
-        u32 ns;
-        s32 on;
-        s32 laston;
-        u32 color;
-        if (LD(g_num_humans) >= 3)
-            {
-                return;
-            }
-        m = 0x8014A250u + (u32)slot * 2056u;
-        ns = 0x80155290u + (u32)slot * 368u;
-        for (i = 0; i < 4; i++, ({ u32 _o = ns; ns += 92u; _o; }))
-            {
-                on = (pp_ld_u32(0x80152818u + (u32)slot * 952u + 232 /*.wheelFlags*/) & pp_ld_u32(0x8011743Cu + (u32)i * 4u)) != 0 && pp_ld_s16(m + 1732 /*.airborne*/ + 0 * 2u) == -1 && pp_ld_u16(m + 1564 /*.terrain*/ + (u32)i * 2u) != 8 && (pp_ld_u16(LD(g_g_polys) + pp_ld_u16(m + 1440 /*.surface*/ + (u32)i * 2u) * 24u + 2 /*.flags*/) & 48) == 0;
-                laston = pp_ld_u32(ns + 0 /*.obj*/) != 0;
-                color = pp_ld_u16(m + 1564 /*.terrain*/ + (u32)i * 2u) == 0 ? 0x8011AD8Cu : 0x80117438u;
-                if (!laston && on)
-                    {
-                        pp_skid_segment_update(ns, (s16)slot, (u32)i, color);
-                    }
-                else
-                    if (laston && on)
-                        {
-                            pp_skid_tire_update(ns, (s16)slot, (u32)i, color);
-                        }
-                    else
-                        if (laston && !on)
-                            {
-                                segment_midpoint_store(ns);
-                            }
-            }
+    if (num_humans >= 3)
+        return;
+    m = &cars[NAT_IDX(slot, 6)];
+    terrain = &m->sviscode[0];
+    for (i = 0; i < 4; i++) {
+        ns = &skid_marks[nat_idx(slot * 4 + i, 24)];
+        on = (game_car[NAT_IDX(slot, 6)].flags_E8 & arr_8011743C[i]) != 0 && m->respawn == -1 && terrain[i] != 8 && (coll_poly_at(m->wheelPoly_5A0[i])->cnt & 48) == 0;
+        laston = ns->obj != NULL;
+        color = terrain[i] == 0 ? 0x8011AD8Cu : 0x80117438u;
+        if (!laston && on) {
+            skid_segment_update(ns, (s16)slot, (u32)i, color);
+        } else if (laston && on) {
+            skid_tire_update(ns, (s16)slot, (u32)i, color);
+        } else if (laston && !on) {
+            (segment_midpoint_store)(ns);
+        }
     }
 }
 
 PPRet pp_thunk_car_skids_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_skids_update((s32)a[0].v.i);
+    car_skids_update((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_skids_update = { "car_skids_update", 0x800AFD5Cu, "i", 'v', 32, pp_thunk_car_skids_update, 'g' };
