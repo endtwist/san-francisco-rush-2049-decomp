@@ -13,157 +13,177 @@
  * follow the car flags (0x10 hides, 0x08 makes translucent).
  *
  * ROM: 0x800924F4 (1676 bytes)
+ * Native: v is a CarSlot (state = the scale step, handle = the scene object, index = the car, flags, time), the car's model record is
+ * cars[slot] and its game record game_car[slot]. The scale vector and the matrix are one local frame (the original's 48 bytes: the vector at
+ * +0, the matrix at +12); the callees that take them are the native functions, called directly in the end state, and under the harness their
+ * registry calls are replayed (nat_stage.h). The growth and shrink steps of the original share one body that the shrink branch enters with
+ * a goto; here the branch decides first (`growing`). The sound start of the two show paths is one helper.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "car_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
-void pp_car_visuals_update(u32 v, s16 op);
+void pp_car_visuals_update(CarSlot *v, s16 op);
 
-/* buffer_swap @ 0x800924F4 */
-void pp_car_visuals_update(u32 v, s16 op)
+void (scene_node_pose_set)(s16 node, const f32 *pos, const f32 *mat);
+void (mat3_copy)(const f32 *src, f32 *dst);
+void (mat3_rotate_x)(f32 angle, f32 (*uv)[3]);
+
+#define FRAME_SIZE 48
+#define FRAME_POS NAT_FRAME_ADDR(FRAME_SIZE, 0)
+#define FRAME_MAT NAT_FRAME_ADDR(FRAME_SIZE, 12)
+
+#define FLAG_REVERSE   1u        /* the slot is the second trail of the car */
+#define FLAG_ANIM_ON   0x10u     /* the trail is shown */
+#define FLAG_GROW      0x100u
+#define FLAG_SHRINK    0x200u
+#define FLAG_ACTIVE    0x1000u
+#define STEPS 6
+
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity at 0x8011418C */
+
+/* The original's frame: the scale vector (+0) and the object's matrix (+12). */
+typedef struct Frame {
+    f32 pos[3];
+    f32 mat[9];
+} Frame;
+
+/* Starts the car's sound 61 and sets its parameters under the sound command lock. */
+static void sound_start(Car *model)
 {
-    PP_FRAME(_fp, 48);
-    {
-        s16 slot;
-        s32 reverse;
-        s32 lucent;
-        s32 hulk;
-        f32 sign;
-        s32 handle;
-        u32 model;
-        u32 car;
-        slot = LDR(CarData_656, v, slot);
-        if (op == 0)
-            {
-                if (LDR(CarData_656, v, object) >= 0)
-                    scene_node_hide(LDR(CarData_656, v, object), 0, 15);
-                pp_st_u32(v + 20 /*B137Visual24.callback*/, 0);
-                STR(CarData_656, v, object, -1);
-                return;
+    s32 handle = snd_play(61, model->slot_7C6, 2, 2);
+
+    model->sound = handle;
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
+    rom_osSendMesg(0x80142728u, 0, 0);
+    snd_volume_set(model->sound, 0.5f);
+}
+
+static void sound_release(Car *model)
+{
+    if (model->sound != -1) {
+        snd_free(model->sound);
+        model->sound = -1;
+    }
+}
+
+/* One scale step of the trail object: the vector scaled by step / 6, posed, and the next step's time. */
+static void scale_step(CarSlot *v, Frame *frame, s32 delta, f32 interval)
+{
+    frame->pos[0] = frame->pos[0] * ((f32)v->state / 6.0f);
+    NAT_STAGE_F32V(FRAME_POS, frame->pos, 3);
+    NAT_CALL(scene_node_pose_set(v->handle, FRAME_POS, 0), (scene_node_pose_set)(v->handle, frame->pos, NULL));
+    v->state = (s16)(v->state + delta);
+    v->time = race_clock + interval;
+}
+
+/* car_visuals_update @ 0x800924F4 */
+void pp_car_visuals_update(CarSlot *v, s16 op)
+{
+    Frame frame;
+    s16 slot;
+    s32 reverse;
+    s32 lucent;
+    s32 hulk;
+    f32 sign;
+    Car *model;
+    const CarData *car;
+
+    if (op == 0) {
+        if (v->handle >= 0)
+            scene_node_hide(v->handle, 0, 15);
+        v->cb = 0;
+        v->handle = -1;
+        return;
+    }
+    slot = v->index;
+    reverse = (v->flags & FLAG_REVERSE) != 0;
+    sign = reverse ? 1.0f : -1.0f;
+    model = &NAT_AT(cars, slot);
+    frame.pos[0] = sign * NAT_AT(arr_8011B4B4, model->car_type).unk_0;
+    frame.pos[1] = NAT_AT(arr_8011B4B4, model->car_type).unk_4;
+    frame.pos[2] = 0.0f;
+    if (model->state_3F8 == 0 || race_over.unk_0_0 != 0) {
+        if (v->flags & FLAG_ANIM_ON) {
+            v->flags = v->flags & (u32)~FLAG_GROW;
+            v->flags = v->flags | 4608;
+            if (model->sound == -1)
+                sound_start(model);
+        } else if (!(v->flags & FLAG_ACTIVE)) {
+            car_vis_flag_clear(slot, (s16)reverse);
+            scene_node_hide(v->handle, 0, 15);
+            return;
+        }
+    }
+    if (model->state_3F8 != 0 && !(v->flags & FLAG_ANIM_ON)) {
+        scene_node_show(v->handle, 0, 15);
+        v->flags = v->flags | 4368;
+        v->state = 0;
+        v->time = race_clock + unk_801239F0;
+        if (model->sound == -1)
+            sound_start(model);
+    }
+    if (v->flags & FLAG_ACTIVE) {
+        s32 growing = (v->flags & FLAG_GROW) != 0;
+
+        if (!growing && (v->flags & FLAG_SHRINK) && model->state_3F8 != 0 && race_over.unk_0_0 == 0) {
+            v->flags = v->flags & (u32)~FLAG_SHRINK;
+            v->flags = v->flags | FLAG_GROW;
+            growing = 1;
+        }
+        if (growing) {
+            if (v->time < race_clock) {
+                scale_step(v, &frame, 1, unk_801239F4);
+                if (v->state == STEPS) {
+                    v->flags = v->flags & (u32)~4352;
+                    sound_release(model);
+                }
             }
-        reverse = (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 1) != 0;
-        sign = reverse ? 1.0f : -1.0f;
-        model = 0x8014A250u + (u32)slot * 2056u;
-        pp_st_f32(_fp + 0 + 0 * 4u, sign * pp_ld_f32(0x8011B4B4u + pp_ld_u8(model + 8 /*B137Model2056.type*/) * 12u + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x8011B4B4u + pp_ld_u8(model + 8 /*B137Model2056.type*/) * 12u + 1 * 4u));
-        pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-        if (pp_ld_s16(model + 1016 /*B137Model2056.state*/) == 0 || LD(race_over) != 0)
-            {
-                if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 16)
-                    {
-                        pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) & (u32)~256);
-                        pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) | 4608);
-                        if (pp_ld_s32(model + 1020 /*B137Model2056.sound*/) == -1)
-                            {
-                                handle = snd_play(61, pp_ld_s16(model + 1990 /*B137Model2056.player*/), 2, 2);
-                                pp_st_s32(model + 1020 /*B137Model2056.sound*/, handle);
-                                rom_osRecvMesg(0x80142728u, 0, 1);
-                                snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
-                                rom_osSendMesg(0x80142728u, 0, 0);
-                                snd_volume_set(pp_ld_s32(model + 1020 /*B137Model2056.sound*/), 0.5f);
-                            }
-                    }
-                else
-                    if (!(pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 4096))
-                        {
-                            car_vis_flag_clear(slot, (s16)reverse);
-                            scene_node_hide(LDR(CarData_656, v, object), 0, 15);
-                            return;
-                        }
+        } else if (v->flags & FLAG_SHRINK) {
+            if (v->time < race_clock) {
+                scale_step(v, &frame, -1, unk_801239F8);
+                if (v->state == -1) {
+                    v->flags = v->flags & (u32)~4624;
+                    sound_release(model);
+                }
             }
-        if (pp_ld_s16(model + 1016 /*B137Model2056.state*/) != 0 && !(pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 16))
-            {
-                scene_node_show(LDR(CarData_656, v, object), 0, 15);
-                pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) | 4368);
-                STR(CarData_656, v, index, 0);
-                STR(CarData_656, v, time, pp_ld_f32(0x801543CCu) + pp_ld_f32(0x801239F0u));
-                if (pp_ld_s32(model + 1020 /*B137Model2056.sound*/) == -1)
-                    {
-                        handle = snd_play(61, pp_ld_s16(model + 1990 /*B137Model2056.player*/), 2, 2);
-                        pp_st_s32(model + 1020 /*B137Model2056.sound*/, handle);
-                        rom_osRecvMesg(0x80142728u, 0, 1);
-                        snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
-                        rom_osSendMesg(0x80142728u, 0, 0);
-                        snd_volume_set(pp_ld_s32(model + 1020 /*B137Model2056.sound*/), 0.5f);
-                    }
-            }
-        if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 4096)
-            {
-                if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 256)
-                    {
-grow:
-                        if (LDR(CarData_656, v, time) < pp_ld_f32(0x801543CCu))
-                            {
-                                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * ((f32)LDR(CarData_656, v, index) / 6.0f));
-                                scene_node_pose_set(LDR(CarData_656, v, object), _fp + 0, 0);
-                                STR(CarData_656, v, index, (s16)(LDR(CarData_656, v, index) + 1));
-                                STR(CarData_656, v, time, pp_ld_f32(0x801543CCu) + pp_ld_f32(0x801239F4u));
-                                if (LDR(CarData_656, v, index) == 6)
-                                    {
-                                        pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) & (u32)~4352);
-                                        if (pp_ld_s32(model + 1020 /*B137Model2056.sound*/) != -1)
-                                            {
-                                                snd_free(pp_ld_s32(model + 1020 /*B137Model2056.sound*/));
-                                                pp_st_s32(model + 1020 /*B137Model2056.sound*/, -1);
-                                            }
-                                    }
-                            }
-                    }
-                else
-                    if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 512)
-                        {
-                            if (pp_ld_s16(model + 1016 /*B137Model2056.state*/) != 0 && LD(race_over) == 0)
-                                {
-                                    pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) & (u32)~512);
-                                    pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) | 256);
-                                    goto grow;
-                                }
-                            if (LDR(CarData_656, v, time) < pp_ld_f32(0x801543CCu))
-                                {
-                                    pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * ((f32)LDR(CarData_656, v, index) / 6.0f));
-                                    scene_node_pose_set(LDR(CarData_656, v, object), _fp + 0, 0);
-                                    STR(CarData_656, v, index, (s16)(LDR(CarData_656, v, index) - 1));
-                                    STR(CarData_656, v, time, pp_ld_f32(0x801543CCu) + pp_ld_f32(0x801239F8u));
-                                    if (LDR(CarData_656, v, index) == -1)
-                                        {
-                                            pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) & (u32)~4624);
-                                            if (pp_ld_s32(model + 1020 /*B137Model2056.sound*/) != -1)
-                                                {
-                                                    snd_free(pp_ld_s32(model + 1020 /*B137Model2056.sound*/));
-                                                    pp_st_s32(model + 1020 /*B137Model2056.sound*/, -1);
-                                                }
-                                        }
-                                }
-                        }
-            }
-        if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 16)
-            {
-                mat3_copy(0x8011418Cu, _fp + 12);
-                mat3_rotate_x(pp_ld_f32(LD(game_car, slot, pl_input) + 20 /*B137Pose.angle*/) * pp_ld_f32(0x801239FCu), _fp + 12);
-                scene_node_pose_set(LDR(CarData_656, v, object), 0, _fp + 12);
-                if (LD(g_num_humans) == 1)
-                    rom_crash_effect_spawn(slot, reverse ? 7 : 6, 0, _fp + 0);
-            }
-        car = 0x80152818u + (u32)slot * 952u;
-        hulk = (pp_ld_u32(car + 232 /*B137Car952.flags*/) & 16) != 0;
-        lucent = pp_ld_s8(0x80140418u) != 0 || (pp_ld_u32(car + 232 /*B137Car952.flags*/) & 8) != 0;
-        if (visual_show_set(!hulk && !pp_ld_s8(car + 863 /*B137Car952.hidden*/), v))
-            {
-                visual_part_show_set(v, pp_ld_s8(car + 861 /*B137Car952.quality*/) >= 2, (s32)pp_ld_s8(car + 860 /*B137Car952.part*/));
-                if (lucent)
-                    ({ u32 _t12 = 0x8012E700u + (u32)LDR(CarData_656, v, object) * 68u + 0 /*B137Object68.flags*/; pp_st_u32(_t12, pp_ld_u32(_t12) ^ 2147483648u); });
-                else
-                    ({ u32 _t13 = 0x8012E700u + (u32)LDR(CarData_656, v, object) * 68u + 0 /*B137Object68.flags*/; pp_st_u32(_t13, pp_ld_u32(_t13) & 2147483647); });
-            }
+        }
+    }
+    if (v->flags & FLAG_ANIM_ON) {
+        NAT_CALL(mat3_copy(nat_map_n64(&c_identity[0]), FRAME_MAT), (mat3_copy)(identity, frame.mat),
+                 nat_local_f32v(FRAME_MAT, frame.mat, 9));
+        NAT_STAGE_F32V(FRAME_MAT, frame.mat, 9);
+        NAT_CALL(mat3_rotate_x(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, FRAME_MAT),
+                 (mat3_rotate_x)(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, (f32 (*)[3])frame.mat),
+                 nat_local_f32v(FRAME_MAT, frame.mat, 9));
+        NAT_STAGE_F32V(FRAME_MAT, frame.mat, 9);
+        NAT_CALL(scene_node_pose_set(v->handle, 0, FRAME_MAT), (scene_node_pose_set)(v->handle, NULL, frame.mat));
+        if (num_humans == 1) {
+            NAT_STAGE_F32V(FRAME_POS, frame.pos, 3);
+            rom_crash_effect_spawn(slot, reverse ? 7 : 6, 0, FRAME_POS);
+        }
+    }
+    car = &NAT_AT(game_car, slot);
+    hulk = (car->flags_E8 & 16) != 0;
+    lucent = unk_801403DC.unk_3C != 0 || (car->flags_E8 & 8) != 0;
+    if (visual_show_set(!hulk && !car->hidden, nat_map_n64(v))) {
+        visual_part_show_set(nat_map_n64(v), car->render_state >= 2, (s32)car->slot_35C);
+        if (lucent)
+            NAT_AT(models, v->handle).flags ^= 2147483648u;
+        else
+            NAT_AT(models, v->handle).flags &= 2147483647u;
     }
 }
 
 PPRet pp_thunk_car_visuals_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_visuals_update(a[0].v.i, (s16)a[1].v.i);
+    pp_car_visuals_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_visuals_update = { "car_visuals_update", 0x800924F4u, "ii", 'v', 32, pp_thunk_car_visuals_update, 'g' };

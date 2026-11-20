@@ -8,6 +8,7 @@
  * ROM: 0x8008AD6C (164 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "native/nat.h"
 #include "dl_bytes.h"
 #include "thunk_words.h"

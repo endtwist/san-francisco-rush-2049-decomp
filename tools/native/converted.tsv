@@ -158,14 +158,14 @@ voice_manager_shutdown	audio/voice_manager_shutdown.c	0x800C8918	B4	types.h	NOCA
 voice_req_find	audio/voice_req_find.c	0x800956BC	B4	types.h	PASS	87 cases
 car_light_tex_select	render/car_light_tex_select.c	0x8008BEA4	B4	types.h	PASS	46 cases
 car_model_texture_get	render/car_model_texture_get.c	0x80092B80	B4	types.h	PASS	17 cases
-car_part_slots_init	render/car_part_slots_init.c	0x800AC8D4	B4	no emulated state	PASS	14 cases
-car_parts_color_set	render/car_parts_color_set.c	0x80092FE0	B4	no emulated state	PASS	58 cases
-car_slots_clear	render/car_slots_clear.c	0x800B27E4	B4	no emulated state	PASS	4 cases
+car_part_slots_init	render/car_part_slots_init.c	0x800AC8D4	r3-B8	types.h	PASS	195 cases
+car_parts_color_set	render/car_parts_color_set.c	0x80092FE0	r3-B8	types.h	PASS	775 cases
+car_slots_clear	render/car_slots_clear.c	0x800B27E4	r3-B8	types.h	PASS	100 cases
 car_vis_flag_clear	render/car_vis_flag_clear.c	0x80092484	B4	types.h	PASS	17 cases
-car_visuals_hide	render/car_visuals_hide.c	0x800B1F30	B4	no emulated state	PASS	4 cases
-display_list_traverse	render/display_list_traverse.c	0x800963E8	B4	no emulated state	NOCASES	no call in the 22 sessions
-dl_relocate	render/dl_relocate.c	0x80096734	B4	no emulated state	PASS	32 cases
-dl_tri_winding_flip	render/dl_tri_winding_flip.c	0x8008AD6C	B4	no emulated state	PASS	20 cases
+car_visuals_hide	render/car_visuals_hide.c	0x800B1F30	r3-B8	types.h	PASS	335 cases
+display_list_traverse	render/display_list_traverse.c	0x800963E8	r3-B8	types.h	PASS	1120 cases
+dl_relocate	render/dl_relocate.c	0x80096734	r3-B8	types.h	PASS	819 cases
+dl_tri_winding_flip	render/dl_tri_winding_flip.c	0x8008AD6C	r3-B8	types.h	PASS	337 cases
 dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	B4	types.h	PASS	29 cases
 mat3_rows_rotate_y	render/mat3_rows_rotate_y.c	0x8009EB10	B4	types.h	PASS	48 cases
 model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	B4	types.h	PASS	42 cases
@@ -922,3 +922,5 @@ entity_hierarchy_update	objects/entity_hierarchy_update.c	0x80091F34	r3-B6	types
 event_free	objects/event_free.c	0x80098874	r3-B6	types.h	PASS	6577 cases
 car_spark_update	physics/car_spark_update.c	0x8008B69C	r3-B6	types.h	PASS	576 cases
 car_spark_bottom_update	physics/car_spark_bottom_update.c	0x8008B964	r3-B6	types.h	PASS	819 cases
+car_visuals_update	render/car_visuals_update.c	0x800924F4	r3-B8	types.h	PASS	4172 cases
+race_car_object_hit_test	race/race_car_object_hit_test.c	0x800BEAA0	r3-B8	types.h	PASS	1324 cases
