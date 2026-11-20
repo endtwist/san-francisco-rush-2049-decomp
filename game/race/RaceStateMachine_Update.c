@@ -10,58 +10,89 @@
  * menu_input_sound_updown, menu_input_sound_leftright and menu_input_sound_play take the pad
  * word in $a0, which this function leaves there; keep the load order.
  *
+ * Native: the state word is walk_disable (the model names it by its other reader), the pad words players[], the controller records pads[], the level
+ * objects the active list of level_obj_pool; the original's three exits (start the race, leave through the teardown, leave through the control
+ * byte) are the exit kinds below. Every screen update, sound and menu call is a registry call.
+ *
  * ROM: 0x800DB81C (2148 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-#define GSTATE 0x801170FCu
-#define MENUROW 0x80149D98u
-static void B4FB0(s32 m) { pause_panel_setup(m); }
-static void call0(u32 a, const char *l) { pp_call_v(a, "", l, 0); }
-static void w2_msg(s32 code)
-{
-    rom_osRecvMesg(0x80142728u, 0, 1);
-    u32 v = snd_cmd_alloc();
-    pp_st_u8(v + 2, (u8)code);
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, v, 0);
-}
-static void w2_reset_seq(void) { B4FB0(0); call0(0x800013DCu, "func_800013DC"); w2_msg(7); }
-static u32 w2_flags(void) { return pp_ld_u32(0x8014A11Cu + (u32)(pp_ld_s32(0x8015698Cu) * 0x4C)); }
-static void w2_D6160(s32 m) { music_start_selected(m); }
+#define MENU_STATE walk_disable        /* 0x801170FC */
+#define CONTROLLER_PRESENT unk_80117284.unk_CC      /* 0x80117350 */
+#define MENU_FLIP unk_80117284.unk_D0               /* 0x80117354 */
+#define SELECTED_PLAYER unk_8015698C                /* 0x8015698C: p1_cur[5].buttons, the player that opened the menu */
+
+enum { EXIT_NONE, EXIT_TEARDOWN, EXIT_CONTROL_BYTE };
 
 void pp_RaceStateMachine_Update(void);
 
+/* posts a command block of the given kind to the sound thread's queue */
+static void post_sound_command(u8 kind)
+{
+    SndCmdSlot *msg;
+
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    msg->kind = kind;
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
+}
+
+static void reset_sequence(void)
+{
+    pause_panel_setup(0);
+    pp_call_v(0x800013DCu, "", "func_800013DC", 0);
+    post_sound_command(7);
+}
+
+/* the pad edge word of the player that opened the menu */
+static u32 menu_flags(void)
+{
+    return NAT_AT(players, SELECTED_PLAYER).edge;
+}
+
 void pp_RaceStateMachine_Update(void)
 {
-    PP_FRAME(_fp, 0x110);
-    (void)_fp;
-    if (pp_ld_u32(GSTATE) != 0)
+    s32 exit_kind = EXIT_NONE;
+    u32 state;
+
+    if (MENU_STATE != 0)
         pak_note_scan(0, 0);
-    switch (pp_ld_u32(GSTATE)) {
+    switch (MENU_STATE) {
     case 0: {
-        s32 n = LD(g_nplayers), i;
-        if (n <= 0) return;
+        s32 n = nplayers;
+        s32 i;
+        LevelObject *obj;
+
+        if (n <= 0)
+            return;
         for (i = 0; i < n; i++) {
-            int hit = (pp_ld_u32(0x8014A118u + (u32)(i * 0x4C) + 4) & 1) != 0;
-            if (!hit) hit = pp_ld_s8(0x80156CF0u + (u32)(i * 16)) == 0;
-            if (hit) break;
+            int hit = (NAT_AT(players, i).edge & 1) != 0;
+
+            if (!hit)
+                hit = NAT_AT(pads, i).connected == 0;
+            if (hit)
+                break;
         }
-        if (i >= n) return;
-        ST(p1_cur, 5, buttons, (u32)i);
-        pp_st_u8(0x80117350u, pp_ld_s8(0x80156CF0u + (u32)(i * 16)) == 0);
-        B4FB0(1);
-        ST(menurow, 0);
-        call0(0x800013C0u, "func_800013C0");
-        w2_msg(7);
-        snd_master_volume_queue(0.0f, pp_ld_f32(0x801242A8u), 1, 0);
-        call0(0x800D5374u, "snd_listeners_free");
-        call0(0x800D5798u, "players_frame_update");
-        for (u32 p = LD(g_race_state.level_object_list); p; p = pp_ld_u32(p)) {
-            pp_st_u8(p + 0x64, 2);
-            pp_st_u32(p + 0x60, (u32)-1);
+        if (i >= n)
+            return;
+        SELECTED_PLAYER = i;
+        CONTROLLER_PRESENT = (u8)(NAT_AT(pads, i).connected == 0);
+        pause_panel_setup(1);
+        menurow = 0;
+        pp_call_v(0x800013C0u, "", "func_800013C0", 0);
+        post_sound_command(7);
+        snd_master_volume_queue(0.0f, unk_801242A8, 1, 0);
+        pp_call_v(0x800D5374u, "", "snd_listeners_free", 0);
+        pp_call_v(0x800D5798u, "", "players_frame_update", 0);
+        for (obj = level_obj_pool.active; obj != NULL; obj = obj->next) {
+            obj->state = 2;
+            obj->handle = -1;
         }
         player_mode_set(-1, 1);
         visual_objects_update(1);
@@ -69,114 +100,139 @@ void pp_RaceStateMachine_Update(void)
         break;
     }
     case 1: {
-        u32 f = w2_flags();
+        u32 f = menu_flags();
+        int start_race = 0;
+
         if (f & 2) {
             snd_play(0x25, 0, 1, 0);
-            switch (LD(menurow)) {
+            switch (menurow) {
             case 0:
-            row0:
-                B4FB0(0);
-                call0(0x800013DCu, "func_800013DC");
-                call0(0x800D6530u, "snd_listeners_init");
-                w2_msg(9);
-                w2_D6160(1);
-                if (!((LD(g_gstate) << 10) & 0x80000000u)) w2_D6160(0);
-                call0(0x800D60ACu, "race_go_start");
-                player_mode_set(-1, 0);
-                return;
-            case 1: B4FB0(5); break;
-            case 2:
-                pp_st_u8(0x8015418Cu + LD(p1_cur, 5, buttons), 1);
-                B4FB0(4);
+                start_race = 1;
                 break;
-            case 3: B4FB0(2); break;
-            case 4: B4FB0(3); break;
-            case 5: B4FB0(6); break;
+            case 1: pause_panel_setup(5); break;
+            case 2:
+                NAT_AT(unk_8015418C, SELECTED_PLAYER) = 1;
+                pause_panel_setup(4);
+                break;
+            case 3: pause_panel_setup(2); break;
+            case 4: pause_panel_setup(3); break;
+            case 5: pause_panel_setup(6); break;
             case 6:
-                if (pp_ld_f32(0x801543CCu) < 15.0f) { pp_st_u8(0x80114650u, 1); goto e68; }
-                B4FB0(7);
+                if (race_clock < 15.0f) {
+                    no_hud = 1;
+                    exit_kind = EXIT_TEARDOWN;
+                } else
+                    pause_panel_setup(7);
                 break;
             case 7:
-                if (pp_ld_f32(0x801543CCu) < 15.0f) {
-                    u32 o = LD(g_gstate);
-                    pp_st_u8(0x80114650u, 0);
-                    if (!((o << 9) & 0x80000000u)) goto e68;
-                    goto de0;
-                }
-                B4FB0(8);
+                if (race_clock < 15.0f) {
+                    u32 o = gstate;
+
+                    no_hud = 0;
+                    exit_kind = ((o << 9) & 0x80000000u) ? EXIT_CONTROL_BYTE : EXIT_TEARDOWN;
+                } else
+                    pause_panel_setup(8);
                 break;
             default: break;
             }
         } else if (f & 0x400) {
+            s32 r;
+
             menu_input_sound_updown(f);
-            s32 r = pp_ld_s32(MENUROW) - 1;
-            ST(menurow, (u32)r);
-            if (r < 0) ST(menurow, 7);
+            r = (s32)menurow - 1;
+            menurow = (u32)r;
+            if (r < 0)
+                menurow = 7;
         } else if (f & 0x800) {
+            s32 r;
+
             menu_input_sound_updown(f);
-            s32 r = pp_ld_s32(MENUROW) + 1;
-            ST(menurow, (u32)r);
-            if (!(r < 8)) ST(menurow, 0);
+            r = (s32)menurow + 1;
+            menurow = (u32)r;
+            if (!(r < 8))
+                menurow = 0;
         } else if (f & 5) {
             menu_input_sound_play(f);
-            goto row0;
+            start_race = 1;
+        }
+        if (start_race) {
+            pause_panel_setup(0);
+            pp_call_v(0x800013DCu, "", "func_800013DC", 0);
+            pp_call_v(0x800D6530u, "", "snd_listeners_init", 0);
+            post_sound_command(9);
+            music_start_selected(1);
+            if (!((gstate << 10) & 0x80000000u))
+                music_start_selected(0);
+            pp_call_v(0x800D60ACu, "", "race_go_start", 0);
+            player_mode_set(-1, 0);
+            return;
         }
         break;
     }
-    case 2: call0(0x800D7634u, "audio_options_input"); break;
-    case 3: call0(0x800B8C14u, "video_options_screen"); break;
-    case 4: call0(0x800D91A0u, "func_800D91A0"); break;
-    case 5: call0(0x800DB1E0u, "options_menu_input"); break;
+    case 2: pp_call_v(0x800D7634u, "", "audio_options_input", 0); break;
+    case 3: pp_call_v(0x800B8C14u, "", "video_options_screen", 0); break;
+    case 4: pp_call_v(0x800D91A0u, "", "func_800D91A0", 0); break;
+    case 5: pp_call_v(0x800DB1E0u, "", "options_menu_input", 0); break;
     case 6: {
-        u32 f = w2_flags();
-        if (f & 7) { menu_input_sound_play(f); B4FB0(1); }
+        u32 f = menu_flags();
+
+        if (f & 7) {
+            menu_input_sound_play(f);
+            pause_panel_setup(1);
+        }
         break;
     }
-    case 7: case 8: {
-        u32 f = w2_flags();
+    case 7:
+    case 8: {
+        u32 f = menu_flags();
+
         if (f & 0x3000) {
-            pp_st_u8(0x80117354u, pp_ld_s8(0x80117354u) == 0);
+            MENU_FLIP = (u8)(MENU_FLIP == 0);
             menu_input_sound_leftright(f);
-            f = w2_flags();
+            f = menu_flags();
         }
         if (f & 2) {
-            if (pp_ld_s8(0x80117354u) != 0) {
-                u32 o = LD(g_gstate);
-                u32 st = pp_ld_u32(GSTATE);
-                if (((o << 9) & 0x80000000u) && st == 8) goto de0;
-                pp_st_u8(0x80114650u, st == 7);
-                goto e68;
-            }
-            B4FB0(1);
+            if (MENU_FLIP != 0) {
+                u32 o = gstate;
+                u32 st = (u32)MENU_STATE;
+
+                if (((o << 9) & 0x80000000u) && st == 8) {
+                    exit_kind = EXIT_CONTROL_BYTE;
+                } else {
+                    no_hud = (s8)(st == 7);
+                    exit_kind = EXIT_TEARDOWN;
+                }
+            } else
+                pause_panel_setup(1);
         } else if (f & 5) {
             menu_input_sound_play(f);
-            B4FB0(1);
+            pause_panel_setup(1);
         }
         break;
     }
     default: break;
     }
-    goto tail;
-de0:
-    ST(gRaceControlByte, 1);
-    w2_reset_seq();
-    goto tail;
-e68:
-    w2_reset_seq();
-    call0(0x800D5A04u, "race_teardown");
-tail:;
-    u32 st = pp_ld_u32(GSTATE);
-    if (st != 0) {
-        u32 c = 0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16);
-        if ((u32)(pp_ld_s8(c) == 0) != (u32)(s32)pp_ld_s8(0x80117350u)) {
-            pp_st_u8(0x80117350u, pp_ld_s8(c) == 0);
-            if (st != 5 && st != 4 && st != 2 && st != 3) call0(0x800B438Cu, "pause_msg_box_update");
+    if (exit_kind == EXIT_CONTROL_BYTE) {
+        gRaceControlByte = 1;
+        reset_sequence();
+    } else if (exit_kind == EXIT_TEARDOWN) {
+        reset_sequence();
+        pp_call_v(0x800D5A04u, "", "race_teardown", 0);
+    }
+    state = (u32)MENU_STATE;
+    if (state != 0) {
+        const PadState *pad = &NAT_AT(pads, SELECTED_PLAYER);
+
+        if ((u32)(pad->connected == 0) != (u32)(s32)CONTROLLER_PRESENT) {
+            CONTROLLER_PRESENT = (u8)(pad->connected == 0);
+            if (state != 5 && state != 4 && state != 2 && state != 3)
+                pp_call_v(0x800B438Cu, "", "pause_msg_box_update", 0);
         }
     }
-    if (LD(g_abort_flag) != 0) {
-        pp_st_u8(0x80114650u, 0);
-        w2_reset_seq();
-        call0(0x800D5A04u, "race_teardown");
+    if (abort_flag != 0) {
+        no_hud = 0;
+        reset_sequence();
+        pp_call_v(0x800D5A04u, "", "race_teardown", 0);
     }
 }
 
