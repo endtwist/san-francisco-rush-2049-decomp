@@ -6,15 +6,23 @@
  * under the 0x801461D0 text lock.
  *
  * ROM: 0x800DD0C0 (908 bytes)
+ * Native: the slot record is prompt_boxes[row * 2 + col] (x, y, width, height are its arg[0 .. 3], the option flag its enabled byte; a record outside the eight is a fault); the game
+ * state is gstate; the string pieces are entries of the language table (native/nat_str.h) and of the menu-asset table (lang_text.strings with the header halfword +0x32); the
+ * string buffer is a local array at its frame address (nat_frame_local) for the text_strcpy / text_strcat callees.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
+
+#undef prompt_box_text_draw /* rom_calls.h: the registry call macro of this function */
 
 void pp_prompt_box_text_draw(s32 row, s32 col);
 
 #define LOCK 0x801461D0u
-#define UI   0x8017A4E0u                  /* fp: UI context (text table pointers at +4/+0xC/+0x10) */
 
 static void slot_locked(s32 sel)
 {
@@ -25,52 +33,51 @@ static void slot_locked(s32 sel)
 
 void pp_prompt_box_text_draw(s32 row, s32 col)
 {
-    PP_FRAME(fp, 0x1B8);
-    u32 buf = fp + 0xAC;
-    s32 wide = (LD(g_gstate) & 0x7C03FFFEu) == 0;
+    u8 str[268];
+    u32 buf;
+    s32 wide = (gstate & 0x7C03FFFEu) == 0;
     s32 v1, s4, a2, x, y, h;
-    u32 r;
+    const PromptBox *r;
 
+    buf = nat_frame_local(str, sizeof str, 0x1B8, 0xAC);
     slot_locked(11);
     text_color_set(1);
-    text_strcpy(buf, pp_ld_u32(LD(g_lang_strs) + 0x1A0));
-    text_strcat(buf, pp_ld_u32(LD(g_lang_strs) + (wide ? 0x19C : 0x198)));
-    ST(g_justify, 1);
-    ST(justify_v, 1);
+    text_strcpy(buf, nat_map_n64(nat_str_entry(lang_text.strs, 0x1A0)));
+    text_strcat(buf, nat_map_n64(nat_str_entry(lang_text.strs, wide ? 0x19C : 0x198)));
+    justify = 1;
+    justify_v = 1;
     v1 = wide ? 40 : 20;
     s4 = wide ? 40 : 20;
-    r = 0x80153FD8u + (u32)(row * 88) + (u32)(col * 44);
-    a2 = pp_ld_s16(r + 0x1C);
-    h = pp_ld_s16(r + 0x1E);
-    x = (s16)(a2 / 2 + pp_ld_s16(r + 0x18));
-    y = (s16)((h - v1) / 2 + pp_ld_s16(r + 0x1A) + 20);
+    r = &NAT_AT(prompt_boxes, row * 2 + col);
+    a2 = r->arg[2];
+    h = r->arg[3];
+    x = (s16)(a2 / 2 + r->arg[0]);
+    y = (s16)((h - v1) / 2 + r->arg[1] + 20);
     text_draw_wrapped(x, y, a2, (s32)(s16)(h - s4), -1, 0, buf);
     if (wide) {
         s32 n = text_line_height();
-        s32 cx = pp_ld_s16(r + 0x1C) / 2 + pp_ld_s16(r + 0x18);
-        s32 base = pp_ld_s16(r + 0x1E) + pp_ld_s16(r + 0x1A) - n * 3;
+        s32 cx = r->arg[2] / 2 + r->arg[0];
+        s32 base = r->arg[3] + r->arg[1] - n * 3;
         s32 flag;
-        flag = pp_ld_s8(r + 1);
+
+        flag = r->enabled;
         slot_locked(flag ? 11 : 10);
-        flag = pp_ld_s8(r + 1);
         text_color_set(flag ? 1 : 0x16);
-        flag = pp_ld_s8(r + 1);
-        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), pp_ld_u32(LD(g_lang_strs) + 0x3B0));
-        flag = pp_ld_s8(r + 1);
+        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), nat_map_n64(nat_str_entry(lang_text.strs, 0x3B0)));
         slot_locked(flag ? 10 : 11);
-        flag = pp_ld_s8(r + 1);
         text_color_set(flag ? 0x16 : 1);
-        flag = pp_ld_s8(r + 1);
-        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u));
+        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)),
+                  nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u)));
     }
-    ST(justify_v, 3);
-    ST(g_justify, 0);
+    justify_v = 3;
+    justify = 0;
     slot_locked(11);
+    nat_local_release(str);
 }
 
 PPRet pp_thunk_prompt_box_text_draw(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     pp_prompt_box_text_draw((s32)a[0].v.i, (s32)a[1].v.i);
     return r;
 }

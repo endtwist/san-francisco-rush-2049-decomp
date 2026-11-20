@@ -166,25 +166,31 @@
   "via": "native-diffcheck"
  },
  "attract_text_draw": {
-  "code_lines": 35,
+  "cases": 604,
+  "code_lines": 31,
   "equivalent": 0,
-  "executed_lines": 35,
-  "killed": 8,
+  "executed_lines": 31,
+  "killed": 12,
   "log": [
-   "' < ' -> ' <= ' line 51: killed",
-   "' == ' -> ' != ' line 26: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' - ' -> ' + ' line 39: killed",
-   "' - ' -> ' + ' line 38: killed",
-   "' != ' -> ' == ' line 34: killed",
-   "' != ' -> ' == ' line 29: killed",
-   "' - ' -> ' + ' line 40: killed"
+   "' - ' -> ' + ' line 46: killed",
+   "' == ' -> ' != ' line 34: killed",
+   "' - ' -> ' + ' line 44: killed",
+   "' == ' -> ' != ' line 30: killed",
+   "' != ' -> ' == ' line 41: killed",
+   "' < ' -> ' <= ' line 56: killed",
+   "' != ' -> ' == ' line 36: killed",
+   "' - ' -> ' + ' line 45: killed",
+   "' * ' -> ' + ' line 53: killed",
+   "' - ' -> ' + ' line 46: killed",
+   "' * ' -> ' + ' line 45: killed",
+   "' + ' -> ' - ' line 53: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 22,
-  "sites_total": 22,
+  "mutants": 12,
+  "sites_executed": 14,
+  "sites_total": 14,
   "src": "game/frontend/attract_text_draw.c",
-  "src_sha": "69c0f099fc142fcaa287543dc7b86e6f591dcd796e7bde6877ab864c497e45cd"
+  "src_sha": "000045257469205f255888e6b6df7824417e9ffe58c9836a3e3c38d2ab5f1194",
+  "via": "native-diffcheck"
  },
  "audio_options_anim": {
   "cases": 54,

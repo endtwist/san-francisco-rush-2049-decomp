@@ -2293,3 +2293,6 @@ extend track_801527A4
 count text_cmd_buf 800
 # the static title text (title_text_draw passes the string at 0x8012029C to text_draw_wrapped): the 12 bytes between the name strings of unk_80120288
 array title_text 0x8012029C u8 12 fixed
+# the attract-mode text pages (attract_text_draw): 13 rows of 44 bytes, each up to 11 string pointers (the text of the page, static strings of the game's data)
+extend arr_80114A0C
+  strs 0 ptr[11]

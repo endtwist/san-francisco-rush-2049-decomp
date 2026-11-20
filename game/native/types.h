@@ -7385,9 +7385,9 @@ struct unlocks_t {
     s16 h;  /* N64 +0xA */
 };
 
-/* arr_80114A0C_t: 4 bytes native, 44 bytes N64 */
+/* arr_80114A0C_t: 88 bytes native, 44 bytes N64 */
 struct arr_80114A0C_t {
-    u32 unk_0_vj_unk_0;  /* N64 +0x0 */
+    void *strs[11];  /* N64 +0x0 */
 };
 
 /* speedo_pos_t: 8 bytes native, 32 bytes N64 */

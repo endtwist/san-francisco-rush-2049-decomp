@@ -13754,7 +13754,7 @@ member	unlocks_t	all_unlocked	0x0	0	1	1	1	be	s8			N3.tsv	4
 member	unlocks_t	x	0x4	2	2	1	2	be	s16			rec H5	13
 member	unlocks_t	w	0x8	4	2	1	2	be	s16			rec H5	13
 member	unlocks_t	h	0xA	6	2	1	2	be	s16			rec H5	13
-member	arr_80114A0C_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	u32				3
+member	arr_80114A0C_t	strs	0x0	0	4	11	4	be	ptr			heap_types.spec	20
 member	speedo_pos_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	s32				5
 member	speedo_pos_t	unk_4_vj_unk_4	0x4	4	4	1	4	be	s32				1
 member	arr_80115AC8_t	x_vj_x	0x0	0	4	1	4	be	s32			decomp struct field .x (port generator comment)	4

@@ -13929,8 +13929,8 @@ _Static_assert(offsetof(unlocks_t, all_unlocked) == 0, "unlocks_t.all_unlocked")
 _Static_assert(offsetof(unlocks_t, x) == 2, "unlocks_t.x");
 _Static_assert(offsetof(unlocks_t, w) == 4, "unlocks_t.w");
 _Static_assert(offsetof(unlocks_t, h) == 6, "unlocks_t.h");
-_Static_assert(sizeof(arr_80114A0C_t) == 4, "arr_80114A0C_t size");
-_Static_assert(offsetof(arr_80114A0C_t, unk_0_vj_unk_0) == 0, "arr_80114A0C_t.unk_0_vj_unk_0");
+_Static_assert(sizeof(arr_80114A0C_t) == 88, "arr_80114A0C_t size");
+_Static_assert(offsetof(arr_80114A0C_t, strs) == 0, "arr_80114A0C_t.strs");
 _Static_assert(sizeof(speedo_pos_t) == 8, "speedo_pos_t size");
 _Static_assert(offsetof(speedo_pos_t, unk_0_vj_unk_0) == 0, "speedo_pos_t.unk_0_vj_unk_0");
 _Static_assert(offsetof(speedo_pos_t, unk_4_vj_unk_4) == 4, "speedo_pos_t.unk_4_vj_unk_4");
@@ -216002,7 +216002,7 @@ const NatMember nat_members[] = {
     { 4, offsetof(unlocks_t, x), 1, 2, 2, 2, -1, "x" },
     { 8, offsetof(unlocks_t, w), 1, 2, 2, 2, -1, "w" },
     { 10, offsetof(unlocks_t, h), 1, 2, 2, 2, -1, "h" },
-    { 0, offsetof(arr_80114A0C_t, unk_0_vj_unk_0), 1, 4, 5, 4, -1, "unk_0_vj_unk_0" },
+    { 0, offsetof(arr_80114A0C_t, strs), 11, 4, 10, 4, -1, "strs" },
     { 0, offsetof(speedo_pos_t, unk_0_vj_unk_0), 1, 4, 4, 4, -1, "unk_0_vj_unk_0" },
     { 4, offsetof(speedo_pos_t, unk_4_vj_unk_4), 1, 4, 4, 4, -1, "unk_4_vj_unk_4" },
     { 0, offsetof(arr_80115AC8_t, x_vj_x), 1, 4, 4, 4, -1, "x_vj_x" },
@@ -414799,7 +414799,7 @@ const NatStruct nat_structs[] = {
     { "results_80149778_t", 4, sizeof(results_80149778_t), 541, 1, 0, 4 },
     { "arr_801148C0_t", 48, sizeof(arr_801148C0_t), 542, 2, 0, 4 },
     { "unlocks_t", 12, sizeof(unlocks_t), 544, 4, 0, 12 },
-    { "arr_80114A0C_t", 44, sizeof(arr_80114A0C_t), 548, 1, 0, 4 },
+    { "arr_80114A0C_t", 44, sizeof(arr_80114A0C_t), 548, 1, 0, 44 },
     { "speedo_pos_t", 32, sizeof(speedo_pos_t), 549, 2, 0, 8 },
     { "arr_80115AC8_t", 32, sizeof(arr_80115AC8_t), 551, 1, 0, 4 },
     { "clock_pos_t", 8, sizeof(clock_pos_t), 552, 2, 0, 8 },
