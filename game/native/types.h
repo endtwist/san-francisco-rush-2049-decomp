@@ -218235,6 +218235,7 @@ extern arr_8011F914_t arr_8011F914[28];
 extern remap_t remap[315];
 extern s8 unk_8011FFC0;
 extern unk_80120288_t unk_80120288;
+extern u8 title_text[12];
 extern f32 arr_801202F8[224];
 extern u8 bad_word_text[164];
 extern u8 unk_801209C4[970];

@@ -1997,6 +1997,7 @@ root	arr_8011F914		0x8011F914	0	16	28	16	be	struct	arr_8011F914_t
 root	remap		0x8011FAD4	0	4	315	4	be	struct	remap_t			
 root	unk_8011FFC0		0x8011FFC0	0	1	1	1	be	s8				1
 root	unk_80120288		0x80120288	0	111	1	111	be	struct	unk_80120288_t			
+root	title_text		0x8012029C	0	1	12	1	be	u8				1000000
 root	arr_801202F8		0x801202F8	0	4	224	4	be	f32				1
 root	bad_word_text		0x80120678	0	1	164	1	be	u8				1000000
 root	unk_801209C4		0x801209C4	0	1	970	1	be	u8				619

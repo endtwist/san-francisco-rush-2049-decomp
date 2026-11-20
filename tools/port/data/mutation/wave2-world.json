@@ -603,25 +603,31 @@
   "via": "native-diffcheck"
  },
  "pause_menu_draw": {
-  "code_lines": 52,
+  "cases": 127,
+  "code_lines": 28,
   "equivalent": 0,
-  "executed_lines": 50,
-  "killed": 8,
+  "executed_lines": 24,
+  "killed": 12,
   "log": [
-   "' != ' -> ' == ' line 21: killed",
-   "' - ' -> ' + ' line 52: killed",
-   "' + ' -> ' - ' line 55: killed",
-   "' != ' -> ' == ' line 27: killed",
-   "' + ' -> ' - ' line 53: killed",
-   "' * ' -> ' + ' line 37: killed",
-   "' == ' -> ' != ' line 46: killed",
-   "' + ' -> ' - ' line 20: killed"
+   "' - ' -> ' + ' line 50: killed",
+   "' != ' -> ' == ' line 45: killed",
+   "' != ' -> ' == ' line 34: killed",
+   "' == ' -> ' != ' line 48: killed",
+   "' == ' -> ' != ' line 39: killed",
+   "' * ' -> ' + ' line 49: killed",
+   "' + ' -> ' - ' line 51: killed",
+   "' * ' -> ' + ' line 43: killed",
+   "' + ' -> ' - ' line 49: killed",
+   "' + ' -> ' - ' line 43: killed",
+   "' * ' -> ' + ' line 49: killed",
+   "' + ' -> ' - ' line 49: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 26,
-  "sites_total": 26,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 12,
   "src": "game/frontend/pause_menu_draw.c",
-  "src_sha": "770db02b7dd90e6411639aba8290661e700f8e742ccbb68397c7c1f6a616353c"
+  "src_sha": "2bb8516bb1758e49aff976aed38dff5daaee9ba230e6a2a6f8828f8c6352e080",
+  "via": "native-diffcheck"
  },
  "postrace_screen_draw": {
   "code_lines": 103,
@@ -967,23 +973,21 @@
   "via": "native-diffcheck"
  },
  "title_text_draw": {
-  "code_lines": 30,
+  "cases": 51,
+  "code_lines": 22,
   "equivalent": 0,
-  "executed_lines": 30,
-  "killed": 6,
+  "executed_lines": 18,
+  "killed": 2,
   "log": [
-   "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 41: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' == ' -> ' != ' line 21: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' * ' -> ' + ' line 28: killed",
-   "' * ' -> ' + ' line 36: killed"
+   "' == ' -> ' != ' line 35: killed",
+   "' * ' -> ' + ' line 43: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 6,
-  "sites_total": 6,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 3,
   "src": "game/frontend/title_text_draw.c",
-  "src_sha": "353521b1dd0f31df1d75809f92281983fb4e599ef5e1b51259afe701fb73b8a4"
+  "src_sha": "e89e256e8af3f63df8dbb0f6ea2f1c9383f0c4d08aec82a77f4df77c6cb2594b",
+  "via": "native-diffcheck"
  },
  "video_options_names_layout": {
   "code_lines": 42,

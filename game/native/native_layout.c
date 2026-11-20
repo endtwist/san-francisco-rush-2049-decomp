@@ -1999,6 +1999,7 @@ arr_8011F914_t arr_8011F914[28];
 remap_t remap[315];
 s8 unk_8011FFC0;
 unk_80120288_t unk_80120288;
+u8 title_text[12];
 f32 arr_801202F8[224];
 u8 bad_word_text[164];
 u8 unk_801209C4[970];
@@ -419694,6 +419695,7 @@ const NatRoot nat_roots[] = {
     { "remap", (void *)remap, 0x8011FAD4u, 315, 4, sizeof(remap_t), 241, 0, 0 },
     { "unk_8011FFC0", (void *)&unk_8011FFC0, 0x8011FFC0u, 1, 1, 1, -1, 0, 1 },
     { "unk_80120288", (void *)&unk_80120288, 0x80120288u, 1, 111, sizeof(unk_80120288_t), 2691, 0, 0 },
+    { "title_text", (void *)title_text, 0x8012029Cu, 12, 1, 1, -1, 1, 1 },
     { "arr_801202F8", (void *)arr_801202F8, 0x801202F8u, 224, 4, 4, -1, 8, 4 },
     { "bad_word_text", (void *)bad_word_text, 0x80120678u, 164, 1, 1, -1, 1, 1 },
     { "unk_801209C4", (void *)unk_801209C4, 0x801209C4u, 970, 1, 1, -1, 1, 1 },
@@ -430903,7 +430905,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13205;
+const unsigned nat_nroots = 13206;
 const NatHeapType nat_heap_types[] = {
     { 28, 2547 },
     { 160, 2384 },
