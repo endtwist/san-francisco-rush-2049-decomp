@@ -630,25 +630,31 @@
   "via": "native-diffcheck"
  },
  "postrace_screen_draw": {
-  "code_lines": 103,
+  "cases": 110,
+  "code_lines": 104,
   "equivalent": 0,
-  "executed_lines": 92,
-  "killed": 8,
+  "executed_lines": 93,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 55: killed",
-   "' < ' -> ' <= ' line 106: killed",
-   "' < ' -> ' <= ' line 68: killed",
-   "' - ' -> ' + ' line 49: killed",
-   "' + ' -> ' - ' line 57: killed",
-   "' - ' -> ' + ' line 43: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 71: killed"
+   "' > ' -> ' >= ' line 75: SURVIVED",
+   "' - ' -> ' + ' line 143: killed",
+   "' - ' -> ' + ' line 72: killed",
+   "' == ' -> ' != ' line 87: killed",
+   "' + ' -> ' - ' line 84: killed",
+   "' - ' -> ' + ' line 66: killed",
+   "' < ' -> ' <= ' line 97: SURVIVED",
+   "' - ' -> ' + ' line 118: killed",
+   "' < ' -> ' <= ' line 119: killed",
+   "' == ' -> ' != ' line 98: killed",
+   "' + ' -> ' - ' line 134: killed",
+   "' - ' -> ' + ' line 122: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 65,
-  "sites_total": 65,
+  "mutants": 12,
+  "sites_executed": 35,
+  "sites_total": 35,
   "src": "game/frontend/postrace_screen_draw.c",
-  "src_sha": "e983ff04f4d62093d31ece98d5f08c571730a25aab9ad12a8f2de1467a81e7bd"
+  "src_sha": "d11b33386aec79542c4f397ef7c23557d837ce78f9a9868fc5b09c638daac542",
+  "via": "native-diffcheck"
  },
  "profile_battle_stats_accumulate": {
   "cases": 140,

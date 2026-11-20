@@ -2592,8 +2592,7 @@ s32 arr_80143A88[24];
 u32 arr_80143AE8[128];
 results_80143CE8_t results_80143CE8;
 u32 arr_80143CF0[128];
-u8 unk_80143EF0;
-u8 unk_80143EF1[20];
+u8 entry_name[24];
 race_state_t race_state;
 s8 crash_effect_early;
 new_aux_t new_aux[4];
@@ -420293,8 +420292,7 @@ const NatRoot nat_roots[] = {
     { "arr_80143AE8", (void *)arr_80143AE8, 0x80143AE8u, 128, 4, 4, -1, 5, 4 },
     { "results_80143CE8", (void *)&results_80143CE8, 0x80143CE8u, 1, 1, sizeof(results_80143CE8_t), 166, 0, 0 },
     { "arr_80143CF0", (void *)arr_80143CF0, 0x80143CF0u, 128, 4, 4, -1, 5, 4 },
-    { "unk_80143EF0", (void *)&unk_80143EF0, 0x80143EF0u, 1, 1, 1, -1, 1, 1 },
-    { "unk_80143EF1", (void *)unk_80143EF1, 0x80143EF1u, 20, 1, 1, -1, 1, 1 },
+    { "entry_name", (void *)entry_name, 0x80143EF0u, 24, 1, 1, -1, 1, 1 },
     { "race_state", (void *)&race_state, 0x80143F10u, 1, 204, sizeof(race_state_t), 353, 0, 0 },
     { "crash_effect_early", (void *)&crash_effect_early, 0x80143F14u, 1, 1, 1, -1, 0, 1 },
     { "new_aux", (void *)new_aux, 0x80143F18u, 4, 1, sizeof(new_aux_t), 354, 0, 0 },
@@ -430909,7 +430907,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13205;
+const unsigned nat_nroots = 13204;
 const NatHeapType nat_heap_types[] = {
     { 28, 2547 },
     { 160, 2384 },

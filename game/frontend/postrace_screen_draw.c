@@ -6,52 +6,82 @@
  * time via text_ellipsize_to_width, score right-aligned at x 0x130).
  *
  * ROM: 0x80105480 (1780 bytes)
+ * Native: the screen state is cur_80140B20, the entered name entry_name, the entry flags new_aux[i].flag, the record kind results.record_kind, the team slots places[kind].slot[row],
+ * the colours arr_801146AC, the table names arr_80143FE0 (string addresses) and standings_text[r].text; the strings are entries of the language table (native/nat_str.h) and
+ * of the menu-asset table (lang_text.strings with the header halfwords +0x36 and +0x6E); the rank format is the static string at 0x80120674. The three frame buffers
+ * (one glyph with its terminator, the rank text, the ellipsized name) are local arrays at their frame addresses for the callees that take N64 addresses.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
-#define LOCK()   (u32)rom_osRecvMesg(0x801461D0u, 0, 1)
-#define UNLOCK() (u32)rom_osSendMesg(0x801461D0u, 0, 0)
-#define SLOT(k)  (u32)text_font_set(k)
+#undef postrace_screen_draw /* rom_calls.h: the registry call macro of this function */
+
+s32 pp_postrace_screen_draw(s32 arg0);
+
+#define LOCK()   (void)rom_osRecvMesg(0x801461D0u, 0, 1)
+#define UNLOCK() (void)rom_osSendMesg(0x801461D0u, 0, 0)
+#define SLOT(k)  (void)text_font_set(k)
 #define COLOR(c) text_color_set(c)
 #define DRAW(x, y, s) text_draw((u32)(s32)(s16)(x), (u32)(s32)(s16)(y), s)
-static u32 width(u32 s) { return text_width(s, -1); }
-static u32 str(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
+#define FRAME 0x248u
+
+static u32 width(u32 s) { return (u32)text_width(s, -1); }
+
+/* the team colour of a row of the table of the current record kind (1 when the slot is empty) */
 static void team_color(s32 row)
 {
-    s32 v = pp_ld_s8(0x80151AC0u + (u32)(LD(g_results.record_kind) * 5) + (u32)row);
-    COLOR(v == -1 ? 1u : pp_ld_u32(0x801146ACu + (u32)v * 4u));
+    s32 v = NAT_AT(places, results.record_kind).slot[nat_index(row, 5, __LINE__)];
+
+    COLOR(v == -1 ? 1u : NAT_AT(arr_801146AC, v));
 }
 
 s32 pp_postrace_screen_draw(s32 arg0)
 {
-    PP_FRAME(fp, 0x248);
+    u8 glyph[2];
+    u8 rank[104];
+    u8 name[256];
+    u32 glyph_a, rank_a, name_a;
+
     (void)arg0;
+    glyph_a = nat_frame_local(glyph, sizeof glyph, FRAME, 0x1F0);
+    rank_a = nat_frame_local(rank, sizeof rank, FRAME, 0x188);
+    name_a = nat_frame_local(name, sizeof name, FRAME, 0x88);
     text_depth_set(0.0f);
-    switch (pp_ld_u32(0x80140B20u)) {
+    switch ((u32)cur_80140B20) {
     case 1:
         rom_unlocks_msg_draw();
         break;
     case 2: {
+        u32 nm = nat_map_n64(entry_name);
+        u32 len;
+        s32 n, per, x0, x, y;
+
         LOCK(); SLOT(11); UNLOCK();
         COLOR(1);
-        DRAW(0xA0 - (width(str(0x100)) >> 1), 0x50, str(0x100));
-        DRAW(0xA0 - (width(str(0x104)) >> 1), 0x78, str(0x104));
-        u32 nm = 0x80143EF0u;
-        u32 len = text_char_count(nm);
-        s32 n = len < 23 ? text_char_count(nm) : 22;
-        s32 per = (n + 1) / 2;
-        pp_st_u8(fp + 0x1F1, 0);
-        s32 x0 = 0xA0 - per * 10 / 2;
-        s32 x = x0, y = 0x5F;
+        DRAW(0xA0 - (width(nat_map_n64(nat_str_entry(lang_text.strs, 0x100))) >> 1), 0x50, nat_map_n64(nat_str_entry(lang_text.strs, 0x100)));
+        DRAW(0xA0 - (width(nat_map_n64(nat_str_entry(lang_text.strs, 0x104))) >> 1), 0x78, nat_map_n64(nat_str_entry(lang_text.strs, 0x104)));
+        len = (u32)text_char_count(nm);
+        n = len < 23 ? text_char_count(nm) : 22;
+        per = (n + 1) / 2;
+        glyph[1] = 0;
+        x0 = 0xA0 - per * 10 / 2;
+        x = x0;
+        y = 0x5F;
         if (n > 0) {
             s32 k = 0;
-            u32 p = nm;
+            s32 p = 0;
+
             do {
-                pp_st_u8(fp + 0x1F0, pp_ld_u8(p));
-                u32 w = width(fp + 0x1F0);
-                DRAW((u32)(x + 5) - (w >> 1), y, fp + 0x1F0);
+                u32 w;
+
+                glyph[0] = entry_name[nat_index(p, sizeof entry_name, __LINE__)];
+                w = width(glyph_a);
+                DRAW((u32)(x + 5) - (w >> 1), y, glyph_a);
                 k++;
                 x += 10;
                 if (k % per == 0) { x = x0; y += 10; }
@@ -61,11 +91,13 @@ s32 pp_postrace_screen_draw(s32 arg0)
         break;
     }
     case 3: {
-        s32 np = LD(g_num_humans);
-        for (s32 i = 0; i < np; i++) {
-            if (LD(new_aux, i, flag) == 1) {
+        s32 np = num_humans;
+        s32 i;
+
+        for (i = 0; i < np; i++) {
+            if (NAT_AT(new_aux, i).flag == 1) {
                 highscore_name_entry_draw(i);
-                np = LD(g_num_humans);
+                np = num_humans;
             }
         }
         break;
@@ -74,35 +106,38 @@ s32 pp_postrace_screen_draw(s32 arg0)
         rom_ghost_save_draw();
         break;
     case 5: {
+        u32 w;
+        s32 y = 0x4C;
+        s32 r;
+        const u8 *title;
+
         LOCK(); SLOT(13); UNLOCK();
         COLOR(1);
-        u32 tt = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x36) * 4u;
-        u32 w = width(pp_ld_u32(tt + (u32)(LD(g_results.record_kind) * 4)));
-        tt = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x36) * 4u;
-        DRAW(0xA0 - (w >> 1), 10, pp_ld_u32(tt + (u32)(LD(g_results.record_kind) * 4)));
-        u32 buf = fp + 0x188;
-        s32 y = 0x4C;
-        for (s32 r = 0; r < 5; r++, y += 0x18) {
-            rom_sprintf(buf, 0x80120674u, r + 1);
+        title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+        w = width(nat_map_n64(title));
+        DRAW(0xA0 - (w >> 1), 10, nat_map_n64(title));
+        for (r = 0; r < 5; r++, y += 0x18) {
+            u32 wr;
+
+            rom_sprintf(rank_a, nat_map_n64(&arr_801202F8[(0x80120674u - 0x801202F8u) / 4u]), r + 1);
             LOCK(); SLOT(5); UNLOCK();
             team_color(r);
-            u32 wr = width(buf);
-            DRAW(0x10, y, buf);
+            wr = width(rank_a);
+            DRAW(0x10, y, rank_a);
             LOCK(); SLOT(11); UNLOCK();
-            u32 col = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u + (u32)r * 4u;
-            DRAW(wr + 0x10, y + 2, pp_ld_u32(col));
+            DRAW(wr + 0x10, y + 2, nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)r * 4u)));
         }
-        u32 tb = fp + 0x88;
-        for (s32 r = 0; r < 5; r++) {
+        for (r = 0; r < 5; r++) {
             LOCK(); SLOT(10); UNLOCK();
             team_color(r);
-            text_ellipsize_to_width(tb, pp_ld_u32(0x80143FE0u + (u32)r * 4u), 0xA0);
-            DRAW(0x45, 0x50 + r * 0x18, tb);
+            text_ellipsize_to_width(name_a, NAT_AT(arr_80143FE0, r), 0xA0);
+            DRAW(0x45, 0x50 + r * 0x18, name_a);
         }
-        for (s32 r = 0; r < 5; r++) {
-            u32 nm = 0x80143F20u + (u32)r * 10u;
+        for (r = 0; r < 5; r++) {
+            u32 nm = nat_map_n64(NAT_AT(standings_text, r).text);
+
             LOCK();
-            pp_st_u32(fp + 0x7C, SLOT(2));
+            SLOT(2);
             UNLOCK();
             team_color(r);
             DRAW(0x130 - width(nm), 0x50 + r * 0x18, nm);
@@ -113,6 +148,9 @@ s32 pp_postrace_screen_draw(s32 arg0)
         break;
     }
     text_depth_set(-1.0f);
+    nat_local_release(name);
+    nat_local_release(rank);
+    nat_local_release(glyph);
     return 1;
 }
 

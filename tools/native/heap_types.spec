@@ -2301,3 +2301,5 @@ struct PausePos 24
   x 0 s32
   y 4 s32
 root pause_pos 0x80117110 PausePos 16 fixed
+# the entered high-score name (postrace_screen_draw lays out at most 22 characters of it, text_char_count measures up to its terminator): 24 bytes from 0x80143EF0
+array entry_name 0x80143EF0 u8 24 fixed

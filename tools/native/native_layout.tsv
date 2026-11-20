@@ -2590,8 +2590,7 @@ root	arr_80143A88		0x80143A88	0	4	24	4	be	s32				10
 root	arr_80143AE8		0x80143AE8	0	4	128	4	be	u32				2
 root	results_80143CE8		0x80143CE8	0	1	1	1	be	struct	results_80143CE8_t			
 root	arr_80143CF0		0x80143CF0	0	4	128	4	be	u32				2
-root	unk_80143EF0		0x80143EF0	0	1	1	1	be	u8				3
-root	unk_80143EF1		0x80143EF1	0	1	20	1	be	u8				4622
+root	entry_name		0x80143EF0	0	1	24	1	be	u8				1000000
 root	race_state		0x80143F10	0	204	1	204	be	struct	race_state_t			
 root	crash_effect_early		0x80143F14	0	1	1	1	be	s8				4
 root	new_aux		0x80143F18	0	1	4	1	be	struct	new_aux_t			
