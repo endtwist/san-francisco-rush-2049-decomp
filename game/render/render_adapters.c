@@ -10,11 +10,9 @@
  *               NULL = the ROM behaviour.
  *   0x8010761C  race clock HUD element (rdl_hud.c).
  *   0x800B4360  sprintf wrapper and 0x800BE9E8 text printf (the variadic
- *               ports in rdl_hud.c). They take every argument word the ROM
+ *               ports of rdl_text_sprintf.c and rdl_text_printf.c). They take every argument word the ROM
  *               caller placed, so they can shadow the generated
- *               fcvt_wrapper / music_tempo_adjust entries. rdl_hud_vararg_ports()
- *               stays for the app and tools that install them explicitly
- *               (re-adding the same entry is a no-op).
+ *               fcvt_wrapper / music_tempo_adjust entries.
  * rdl_hud.c is compiled into this unit.
  *
  * ROM: none (C helper)
@@ -45,6 +43,10 @@ static PPRet hr_race_clock(const PPArg *a)
 
 static const PPPortInfo hri_cull  = { "trk_scenery_cull", 0x8009EBC0u, "iii", 'v', 32, hr_scenery_cull, 'h' };
 static const PPPortInfo hri_clock = { "hud_race_clock",   0x8010761Cu, "i",   'i', 32, hr_race_clock,   'h' };
-static const PPPortInfo *const pp_hand_render_registry[] = { &hri_cull, &hri_clock, &hri_sprintf, &hri_printf, 0 };
+extern const PPPortInfo pp_info_text_sprintf, pp_info_text_printf;
+static const PPPortInfo *const pp_hand_render_registry[] = { &hri_cull, &hri_clock, &pp_info_text_sprintf, &pp_info_text_printf, 0 };
+
+static const PPPortInfo *const k_vararg_ports[] = { &pp_info_text_sprintf, &pp_info_text_printf, 0 };
+const PPPortInfo *const *rdl_hud_vararg_ports(void) { return k_vararg_ports; }
 
 const PPPortInfo *const *hand_render_register(void) { return pp_hand_render_registry; }

@@ -61,6 +61,16 @@ static inline void nat_stage_f32v(u32 n64, const f32 *src, int n)
         nat_stage_hook(n64, (u32)n);
 }
 
+/* integer words (u32) the original kept in its frame (the argument slots a replayed vsprintf walks) */
+static inline void nat_stage_u32v(u32 n64, const u32 *src, int n)
+{
+    for (int i = 0; i < n; i++)
+        *nat_cell(n64 + 4u * (u32)i) = src[i];
+    if (nat_stage_hook && n > 0)
+        nat_stage_hook(n64, (u32)n);
+}
+#define NAT_STAGE_U32V(addr, local, n) do { if (NAT_HARNESS()) nat_stage_u32v((addr), (local), (n)); } while (0)
+
 /* a byte buffer the original kept in its frame (a string handed to a replayed callee), written into the frame words big-endian */
 static inline void nat_stage_bytes(u32 n64, const u8 *src, int n)
 {

@@ -12,16 +12,10 @@
  * buffer but not drawn. It runs under the gfx lock queue 0x801461D0 only for
  * the font select.
  *
- * rdl_sprintf_wrapper is sprintf(dst, fmt, ...) and rdl_text_printf is
- * printf(x, y, fmt, ...) into a 256-byte buffer followed by text_draw. Both
- * call vsprintf (0x80002CD0) with the extra arguments laid out in memory as the
- * ROM caller's argument slots, so "%d" and "%f" read the right values; the
- * number of slots is bounded from the format string. rdl_hud_vararg_ports lists
- * the two as installable ports.
+ * The two variadic text routines (sprintf 0x800B4360, printf 0x800BE9E8) are in rdl_text_sprintf.c and
+ * rdl_text_printf.c (native signatures with a typed argument array, rdl_text.h).
  *
  * ROM: 0x8010761C (1240 bytes)  rdl_hud_race_clock
- * ROM: 0x800B4360 (size not recorded)  rdl_sprintf_wrapper
- * ROM: 0x800BE9E8 (size not recorded)  rdl_text_printf
  */
 #include "../runtime/pp_rt.h"
 #include "rom_calls.h"
@@ -105,96 +99,3 @@ s32 rdl_hud_race_clock(u32 obj)
     text_depth_set(-1.0f);
     return 1;
 }
-
-/* 0x800B4360 sprintf wrapper: the ROM
- * spills a1..a3 to its caller's argument home slots and calls the BSD vsprintf
- * 0x80002CD0 (shim "fcvt") with ap = &a2 — so the varargs continue into the
- * caller's outgoing-argument area (a4.. at caller sp+0x10..):
- *     800B4368 sw a2,0x28(sp); sw a1,0x24(sp); sw a3,0x2C(sp)
- *     800B4374 jal 0x80002CD0 ; addiu a2,sp,0x28
- * Here the caller's PPArgs are laid out as the o32 slots the ROM would walk
- * (double/long 8-aligned, as the sprintf shim does). A port thunk is not told
- * how many args the caller passed, so the count is bounded from the format
- * string: every '%' and every '*' may consume one argument. That never
- * under-counts ("%%" is counted twice; extra slots are shadow-stack words
- * vsprintf does not read). The cap of 14 format slots keeps text_printf at 17
- * PPArgs, inside PP_MAXARGS (32). */
-static int fmt_nargs(u32 fmt)
-{
-    int n = 0;
-    for (u32 p = fmt;; p++) {
-        u8 c = pp_ld_u8(p);
-        if (!c) break;
-        if (c == '%' || c == '*') n++;
-    }
-    return n < 14 ? n : 14;
-}
-
-/* lay a[first..] out as o32 argument slots starting at `base` (the slot of
- * a[first]); doubles/longs take an even slot pair counted from `align0` (the
- * absolute slot index of a[first]). `base` must be 4*align0 mod 8 so the pair
- * is 8-aligned in memory, where vsprintf's ap rounding looks for it. */
-static void va_layout(const PPArg *a, int first, int n, u32 base, int align0)
-{
-    int slot = align0;
-    for (int i = first; i < n && slot - align0 < 36; i++) {
-        char k = a[i].k;
-        if (k == 'd' || k == 'l') {
-            u64 u;
-            slot = (slot + 1) & ~1;
-            if (k == 'd') memcpy(&u, &a[i].v.d, 8); else u = a[i].v.l;
-            pp_st_u32(base + 4u * (u32)(slot - align0), (u32)(u >> 32));
-            pp_st_u32(base + 4u * (u32)(slot - align0) + 4u, (u32)u);
-            slot += 2;
-        } else {
-            u32 w;
-            if (k == 'f') memcpy(&w, &a[i].v.f, 4); else w = a[i].v.i;
-            pp_st_u32(base + 4u * (u32)(slot - align0), w);
-            slot++;
-        }
-    }
-}
-
-s32 rdl_sprintf_wrapper(const PPArg *a)
-{
-    int n = 2 + fmt_nargs(a[1].v.i);
-    PP_FRAME(fr, 8 * 20);     /* fr = slot 2 (a2): the ap the ROM passes (&a2 in the caller's home area) */
-    va_layout(a, 2, n, fr, 2);
-    return rom_vsprintf(a[0].v.i, a[1].v.i, fr);
-}
-
-/* 0x800BE9E8 text printf:
- * (x, y, fmt, ...) -> vsprintf into a 256-byte buffer on its frame, then
- * draw_text 0x800B71D4((s16)x, (s16)y, buf). ROM:
- *     800BE9E8 addiu sp,-0x120; sw a0..a3 to the home slots 0x120..0x12C
- *     800BEA04 addiu a2,sp,0x12C (ap = &a3); jal 0x80002CD0; addiu a0,sp,0x20
- *     800BEA10 lh a0,0x122(sp); lh a1,0x126(sp); jal 0x800B71D4; addiu a2,sp,0x20 */
-void rdl_text_printf(const PPArg *a)
-{
-    int n = 3 + fmt_nargs(a[2].v.i);
-    PP_FRAME(fr, 0x100 + 8 * 21);   /* 256-byte buffer, then the vararg slots from a3 */
-    /* slot k sits at caller sp + 4k with sp 8-aligned: slot 3 is 4 mod 8, so
-     * the double after it (vsprintf rounds ap up to 8) lands in slots 4-5 */
-    u32 buf = fr, va = fr + 0x104u;
-    va_layout(a, 3, n, va, 3);
-    rom_vsprintf(buf, a[2].v.i, va);
-    text_draw((s32)(s16)a[0].v.i, (s32)(s16)a[1].v.i, buf);
-}
-
-/* ---- registration of the vararg ports ------------------------------------ */
-static PPRet hr_sprintf(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)rdl_sprintf_wrapper(a);
-    return r;
-}
-static PPRet hr_text_printf(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    rdl_text_printf(a);
-    return r;
-}
-static const PPPortInfo hri_sprintf = { "text_sprintf", 0x800B4360u, "ii",  'v', 32, hr_sprintf,     'h' };
-static const PPPortInfo hri_printf  = { "text_printf",     0x800BE9E8u, "iii", 'v', 32, hr_text_printf, 'h' };
-static const PPPortInfo *const k_vararg_ports[] = { &hri_sprintf, &hri_printf, 0 };
-const PPPortInfo *const *rdl_hud_vararg_ports(void) { return k_vararg_ports; }

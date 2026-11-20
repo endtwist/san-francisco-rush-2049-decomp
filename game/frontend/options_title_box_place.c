@@ -5,34 +5,46 @@
  * (0x80116DA4) with ui_box_move, or creates it with ui_box_create, centred at x 152 and y 6 and as wide as the text plus margins.
  *
  * ROM: 0x800DA174 (332 bytes)
+ * Native: the 68-byte frame buffer is a local array (nat_frame_local); the strings are `const u8 *` of the language table (native/nat_str.h) passed on as addresses to the callees that still take
+ * them; the box handle is options_menu.title_box.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
+
+void pp_options_title_box_place(void);
 
 void pp_options_title_box_place(void)
 {
-    PP_FRAME(fp, 0x48);                   /* char buf[] at ROM sp+0x44 */
-    u32 buf = fp, w, v;
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    u8 buf[0x44];
+    u32 buf_addr;
+    u32 w, v;
+    s32 half;
+
+    memset(buf, 0, sizeof buf);
+    buf_addr = nat_frame_local(buf, sizeof buf, 0x48, 0);
+    rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
     text_font_set(13);
-    rom_osSendMesg(0x801461D0u, 0, 0);
-    if (LD(options_menu.controller_removed) != 0) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x80121004u),
-                  pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
-        w = text_width(buf, -1);
+    rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
+    if (options_menu.controller_removed != 0) {
+        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x80121004u),
+                  pp_ai((u32)unk_8015698C + 1u), pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 0x3A4))));
+        w = (u32)text_width(buf_addr, -1);
     } else {
-        w = text_width(pp_ld_u32(LD(g_lang_strs) + 0xC8), -1);
+        w = (u32)text_width(nat_map_n64(nat_str_entry(lang_text.strs, 0xC8)), -1);
     }
-    s32 half = (s32)w / 2;
-    if (LD(options_menu.title_box) != 0) {
-        v = text_line_height();
-        ui_box_move(LD(options_menu.title_box), 0x98 - half, 6, half + 0xA8, v + 14);
+    half = (s32)w / 2;
+    if (options_menu.title_box != 0) {
+        v = (u32)text_line_height();
+        ui_box_move(options_menu.title_box, (u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14);
     } else {
-        v = text_line_height();
-        v = ui_box_create(0x98 - half, 6, half + 0xA8, v + 14, 0xB0, 0, 0, 0);
-        ST(options_menu.title_box, v);
+        v = (u32)text_line_height();
+        options_menu.title_box = (u32)ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0);
     }
+    nat_local_release(buf);
 }
 
 PPRet pp_thunk_options_title_box_place(const PPArg *a)

@@ -5,68 +5,43 @@
  * moves the box with ui_box_move or creates it with ui_box_create, centred at x 152.
  *
  * ROM: 0x800D67C0 (332 bytes)
+ * Native: the frame buffer (80 bytes) is a local array (nat_frame_local); the strings are `const u8 *` of the language table (native/nat_str.h) passed on as addresses to the callees that still take them;
+ * the box handle is audio_options.title_box; the lock word is arr_801461C0[4].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
-static void pp_gfx_lock(void);
-static void pp_gfx_unlock(void);
-static s32 pp_font_set(s32 font);
 void pp_audio_options_title_box_set(void);
-
-static
-void pp_gfx_lock(void)
-{
-    {
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-    }
-}
-
-static
-void pp_gfx_unlock(void)
-{
-    {
-        rom_osSendMesg(0x801461D0u, 0, 0);
-    }
-}
-
-static
-s32 pp_font_set(s32 font)
-{
-    {
-        s32 old;
-        pp_gfx_lock();
-        old = text_font_set(font);
-        pp_gfx_unlock();
-        return old;
-    }
-}
 
 void pp_audio_options_title_box_set(void)
 {
-    PP_FRAME(_fp, 80);
-    {
-        s32 w;
-        pp_font_set(13);
-        if (LD(audio_options.controller_flag))
-            {
-                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(_fp + 0), pp_ai(0x8011F6B0u), pp_ai((u32)(pp_ld_s32(0x8015698Cu) + 1)), pp_ai(pp_ld_u32(LD(g_lang_strs) + 233 * 4u)));
-                w = text_width(_fp + 0, -1);
-            }
-        else
-            {
-                w = text_width(pp_ld_u32(LD(g_lang_strs) + 52 * 4u), -1);
-            }
-        if (LD(audio_options.title_box))
-            {
-                ui_box_move(LD(audio_options.title_box), 152 - pp_div_s32(w, 2), 6, pp_div_s32(w, 2) + 168, (s16)text_line_height() + 14);
-            }
-        else
-            {
-                pp_st_s32(0x80110648u, ui_box_create(152 - pp_div_s32(w, 2), 6, pp_div_s32(w, 2) + 168, (s16)text_line_height() + 14, 176, 0, 0, 0));
-            }
+    u8 buf[80];
+    u32 buf_addr;
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    s32 w;
+
+    memset(buf, 0, sizeof buf);
+    buf_addr = nat_frame_local(buf, sizeof buf, 80, 0);
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(13);
+    rom_osSendMesg(lock, 0, 0);
+    if (audio_options.controller_flag) {
+        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x8011F6B0u), pp_ai((u32)(unk_8015698C + 1)),
+                  pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 233 * 4u))));
+        w = text_width(buf_addr, -1);
+    } else {
+        w = text_width(nat_map_n64(nat_str_entry(lang_text.strs, 52 * 4u)), -1);
     }
+    if (audio_options.title_box) {
+        ui_box_move(audio_options.title_box, (u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)text_line_height() + 14));
+    } else {
+        audio_options.title_box = (u32)ui_box_create((u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)text_line_height() + 14), 176, 0, 0, 0);
+    }
+    nat_local_release(buf);
 }
 
 PPRet pp_thunk_audio_options_title_box_set(const PPArg *a)
