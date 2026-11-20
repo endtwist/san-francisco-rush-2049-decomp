@@ -2303,3 +2303,25 @@ ptrfield Car 0x648 CollPoly
 # the second colour-table word the scene-camera start copies into the object's scene node (anim_object_start, fe10_attract colour(): 0x80142A7A,
 # a halfword of the frame the game keeps there; no state-map block holds it)
 global unk_80142A7A 0x80142A7A u16
+# ---- round 4, U5-pointers-render-physics-track (camera/tex_anim_init.c): the texture animation tables of the track data. A scroll / palette row
+# (20 bytes, the list of a track ends at the row whose name is 0): the resource name +0 (a string address), kind +9, timer +12, the resolved
+# resource data +16. A flipbook sequence (20 bytes, the list ends at count 0): frame count +0, last frame +2, current frame +6, timer +8,
+# the timer's reload value +12, the items +16 (12 bytes: resource name +0, resolved resource +4, output image or display list +8).
+struct TexAnimRow 20
+  name  0 u32
+  kind  9 s8
+  time 12 f32
+  data 16 u32
+struct TexItem 12
+  name     0 u32
+  resource 4 u32
+  output   8 u32
+struct TexSequence 20
+  count        0 s16
+  maximum      2 s16
+  current      6 s16
+  time         8 f32
+  default_time 12 f32
+  items       16 ptr TexItem
+ptrfield tex_anim_table_t 0 TexAnimRow
+ptrfield tex_flipbook_table_t 0 TexSequence

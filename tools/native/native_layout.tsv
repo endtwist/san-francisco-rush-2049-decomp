@@ -13917,8 +13917,8 @@ member	ObjectModel	trackB	0x24	36	4	1	4	be	s32			decomp struct field CamTbl.trac
 member	ObjectModel	voice_value	0x28	40	4	1	4	be	s32			N12.tsv	3
 member	ObjectModel	voice_volume	0x2C	44	4	1	4	be	f32			N12.tsv	3
 member	arr_80118E34_t	color_0	0x0	0	1	4	1	be	u8			decomp struct field Color8.color[2] (port generator comment)	2
-member	tex_flipbook_table_t	sequence	0x0	0	4	1	4	be	u32			N2.tsv	3
-member	tex_anim_table_t	row	0x0	0	4	1	4	be	u32			N2.tsv	3
+member	tex_flipbook_table_t	sequence	0x0	0	4	1	4	be	ptr	TexSequence		N2.tsv	3
+member	tex_anim_table_t	row	0x0	0	4	1	4	be	ptr	TexAnimRow		N2.tsv	3
 member	arr_8011A994_t	unk_0	0x0	0	4	1	4	be	s32				2
 member	arr_8011A994_t	handle	0x4	4	4	1	4	be	s32			decomp struct field .handle (port generator comment)	5
 member	arr_8011A994_t	ang	0x8	8	4	1	4	be	f32			decomp struct field .ang (port generator comment)	15
@@ -22022,6 +22022,19 @@ member	ResultsRow	alpha	0x3C	20	1	1	1	be	u8			heap_types.spec	20
 member	ResultsLayout	y	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	ResultsLayout	height	0x8	4	4	1	4	be	s32			heap_types.spec	20
 member	ResultsLayout	x	0xC	8	4	1	4	be	s32			heap_types.spec	20
+member	TexAnimRow	name	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	TexAnimRow	kind	0x9	4	1	1	1	be	s8			heap_types.spec	20
+member	TexAnimRow	time	0xC	8	4	1	4	be	f32			heap_types.spec	20
+member	TexAnimRow	data	0x10	12	4	1	4	be	u32			heap_types.spec	20
+member	TexItem	name	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	TexItem	resource	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	TexItem	output	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	TexSequence	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	maximum	0x2	2	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	current	0x6	4	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	time	0x8	8	4	1	4	be	f32			heap_types.spec	20
+member	TexSequence	default_time	0xC	12	4	1	4	be	f32			heap_types.spec	20
+member	TexSequence	items	0x10	16	4	1	4	be	ptr	TexItem		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
