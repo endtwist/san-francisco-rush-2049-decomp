@@ -26,6 +26,22 @@
   "src_sha": "a8042c532789da9bac73048d7467c2c61c1639eeccf09182266973541ab4498a",
   "via": "native-diffcheck"
  },
+ "battle_player_reset": {
+  "cases": 34,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 1,
+  "log": [
+   "' < ' -> ' <= ' line 36: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/battle/battle_player_reset.c",
+  "src_sha": "d929b86596208ab61cc8ea20cc5827330d6ad04a594e5aec241ab49f2e903841",
+  "via": "native-diffcheck"
+ },
  "car_orientation_renormalize": {
   "cases": 913,
   "code_lines": 13,

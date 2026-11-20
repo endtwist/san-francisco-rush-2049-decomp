@@ -43,36 +43,7 @@
  * ------------------------------------------------------------------------ */
 void b_8038A400(void) {}
 
-/* ------------------------------------------------------------------------
- * 0x8038CA24, 236 B, hand. Reset one player's battle state (weapon none,
- * ammo -1, status flags cleared) and its HUD/lock-on slots. Game callers:
- * 0x800C554C, 0x800D34BC, 0x800FBA8C (a0 = s16 player index).
- * Validation: case CA24_*.
- * ------------------------------------------------------------------------ */
-void b_8038CA24_player_battle_reset(s32 player)
-{
-    s32 p = (s16)player;
-    u32 pl = player_addr(p);
-    u32 hud = 0x80399550u + (u32)p * 328u;
-    u32 lock = 0x80399120u + (u32)p * 268u;
-
-    WU32(pl + PL_FLAGS, 0);
-    WU8(pl + PL_3A2, 0);
-    WU8(pl + PL_3A0, 0);
-    WU32(pl + PL_3A4, 0);
-    WU8(pl + PL_WEAPON, 8);
-    WU8(pl + PL_AMMO, 0xFF);
-    WU8(0x80399118u + (u32)p, 9);
-    WU32(hud + 0x104, 0xFFFFFFFFu);
-    WU8(hud + 0x138, 0xFF);
-    WF32(hud + 0x144, 0.0f);
-    WF32(lock + 0x108, 0.0f);
-    WU32(lock + 0x00, 0xFFFFFFFFu);
-    WU32(lock + 0x04, 0xFFFFFFFFu);
-    WU32(lock + 0x08, 0xFFFFFFFFu);
-    WU32(lock + 0x0C, 0xFFFFFFFFu);
-    WU32(lock + 0x10, 0xFFFFFFFFu);
-}
+/* 0x8038CA24 b_8038CA24_player_battle_reset: native, game/battle/battle_player_reset.c */
 
 /* ------------------------------------------------------------------------
  * 0x8038D1A8, 88 B, hand (also byte-matched upstream: cloud/matches/ovl_b).
@@ -105,35 +76,7 @@ u32 b_8038D328_fx_create(s32 res_index, u32 a2, u32 a3, s32 no_transform)
     return node;
 }
 
-/* ------------------------------------------------------------------------
- * 0x8038D3A4, 244 B, hand. Apply `amount` damage from player record
- * `source` to player record `target` (health s16 @ +0x386). Ignored if the
- * target's car is dead, same car, or same team. Armour flag (+0x38C & 4)
- * scales by binary32 0.2f then truncates. Wraps through s16 BEFORE the <= 0
- * test (cf. cloud/work/small_overlay_service_pair). On depletion: health 0,
- * kill credit 0x800C55E4(src car, dst car, 1), car marked dead.
- * Validation: case D3A4_* (+ indirectly every D798 case).
- * ------------------------------------------------------------------------ */
-void b_8038D3A4_apply_damage(u32 source, u32 target, s32 amount)
-{
-    s32 tcar = BS8(target + PL_CAR);
-    s32 scar;
-    s32 old;
-
-    if (BS8(car_addr(tcar) + CAR_DEAD) != 0) return;
-    scar = BS8(source + PL_CAR);
-    if (scar == tcar) return;
-    if (BS8(CAR_TEAM_TABLE + (u32)tcar) == BS8(CAR_TEAM_TABLE + (u32)scar)) return;
-    if (BU32(target + PL_FLAGS) & 4u)
-        amount = trunc_w((f32)amount * FC(0x3E4CCCCD));
-    old = BS16(target + PL_HEALTH);
-    WU16(target + PL_LAST_HIT, (u32)amount);
-    WU16(target + PL_HEALTH, (u32)(old - amount));
-    if (BS16(target + PL_HEALTH) > 0) return;
-    WU16(target + PL_HEALTH, 0);
-    ext_800C55E4(BS8(source + PL_CAR), BS8(target + PL_CAR), 1);
-    WU8(car_addr(BS8(target + PL_CAR)) + CAR_DEAD, 1);
-}
+/* 0x8038D3A4 b_8038D3A4_apply_damage: native, game/battle/battle_apply_damage.c (battle.h calls it through bx_ext_invoke) */
 
 /* ------------------------------------------------------------------------
  * 0x8038D798, 736 B, hand. Radial (explosion) damage around `origin`:
@@ -305,31 +248,7 @@ void b_8038AA14_lock_release(s32 player)
     for (k = 0; k < 5; k++) release_slot(lock + 4u * (u32)k);
 }
 
-/* ------------------------------------------------------------------------
- * 0x8038C910, 276 B, hand. a0 = player (s16). If the player's HUD slot is
- * unused (s16 +0x2F6 < 0): install the HUD draw callback 0x8038AA8C at
- * +0x304, player id at +0x2F8, time 0x8002EB90 at +0x300, allocate its HUD
- * object with 0x800AF5E0 (BU16 0x80142972, 0xF, 0x80139320[p*16], 0x2000,
- * p, -1, 1) into 0x80139338[p*16] and +0x2F6, and offset it by the weapon-1
- * mount 0x803943A4 + 12*model + 0x9C (0x8008D6FC). Game caller 0x800B0D1C.
- * Validation: case C910_*.
- * ------------------------------------------------------------------------ */
-void b_8038C910_hud_attach(s32 player)
-{
-    s32 p = (s16)player;
-    u32 pl = player_addr(p), v1 = pl + 0x2F0, t1;
-    u32 h;
-    if (BS16(pl + 0x2F6) >= 0) return;
-    WU16(v1 + 4, 0);
-    WU32(v1 + 0x14, 0x8038AA8Cu);
-    WU16(v1 + 8, (u32)p);
-    WF32(v1 + 0x10, BF32(0x8002EB90u));
-    t1 = 0x80139320u + (u32)p * 64u;
-    h = ext_800AF5E0(BU16(0x80142972u), 0xF, BU32(t1), 0x2000, (u32)p, 0xFFFFFFFFu, 1);
-    WU32(t1 + 0x18, h);
-    WU16(v1 + 6, h);
-    ext_8008D6FC(BS16(v1 + 6), 0x803943A4u + BU8(car_addr(p) + 8) * 12u + 0x9C, 0);
-}
+/* 0x8038C910 b_8038C910_hud_attach: native, game/battle/battle_hud_attach.c */
 
 /* ------------------------------------------------------------------------
  * 0x803908D0, 560 B, hand. Battle/HUD module init (game caller 0x800FBB18):
