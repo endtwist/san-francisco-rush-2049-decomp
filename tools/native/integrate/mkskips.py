@@ -11,7 +11,7 @@ S=collections.defaultdict(set)
 for f in files:
     for l in open(R+f):
         if l.startswith('#'): continue
-        name=re.split(r'[\t ]',l.strip())[0]
+        toks=re.split(r'[\t ]',l.strip()); name=next((t for t in toks[:3] if t in fn),toks[0])   # the function is the first column, or the second where the hash comes first (r3-U1-skips.tsv)
         for h in re.findall(r'\b[0-9a-f]{16}\b',l): S[name].add(h)
 n=0
 with open('/tmp/native-integrate/skips.tsv','w') as o:
