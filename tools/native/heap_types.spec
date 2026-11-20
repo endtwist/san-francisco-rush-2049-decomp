@@ -2296,3 +2296,8 @@ array title_text 0x8012029C u8 12 fixed
 # the attract-mode text pages (attract_text_draw): 13 rows of 44 bytes, each up to 11 string pointers (the text of the page, static strings of the game's data)
 extend arr_80114A0C
   strs 0 ptr[11]
+# the pause panel anchor positions (pause_panel_setup): one x / y pair per human player and layout, element ((humans - 1) * 4 + player) of 24-byte records from 0x80117110
+struct PausePos 24
+  x 0 s32
+  y 4 s32
+root pause_pos 0x80117110 PausePos 16 fixed

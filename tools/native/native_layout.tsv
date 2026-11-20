@@ -1845,12 +1845,11 @@ root	unk_80116DB8		0x80116DB8	0	1	1	1	be	s8				2
 root	arr_80116DE4		0x80116DE4	0	32	16	32	be	struct	arr_80116DE4_t			
 root	code_symbols		0x80116FE4	0	4	1	4	be	struct	code_symbols_t			
 root	code_symbols_inverse		0x80116FE8	0	1	200	1	be	struct	code_symbols_inverse_t			
-root	arr_801170B0		0x801170B0	0	96	2	96	be	struct	arr_801170B0_t			
-root	arr_801170B4		0x801170B4	0	96	2	96	be	struct	arr_801170B4_t			
+root	arr_801170B0		0x801170B0	0	96	1	96	be	struct	arr_801170B0_t			
+root	arr_801170B4		0x801170B4	0	96	1	96	be	struct	arr_801170B4_t			
 root	code_bits		0x801170E8	0	20	1	20	be	struct	code_bits_t			
 root	walk_disable		0x801170FC	0	4	1	4	be	s32				35
-root	unk_80117128		0x80117128	0	4	1	4	be	s32				1
-root	unk_8011712C		0x8011712C	0	4	1	4	be	s32				2
+root	pause_pos		0x80117110	0	24	16	24	be	struct	PausePos			
 root	pause_panel		0x80117280	0	208	1	208	be	struct	pause_panel_t			
 root	unk_80117284		0x80117284	0	242	1	242	be	struct	unk_80117284_t			
 root	unk_801172DA		0x801172DA	0	2	1	2	be	s16				1
@@ -22007,6 +22006,8 @@ member	ResultsRow	alpha	0x3C	20	1	1	1	be	u8			heap_types.spec	20
 member	ResultsLayout	y	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	ResultsLayout	height	0x8	4	4	1	4	be	s32			heap_types.spec	20
 member	ResultsLayout	x	0xC	8	4	1	4	be	s32			heap_types.spec	20
+member	PausePos	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	PausePos	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
