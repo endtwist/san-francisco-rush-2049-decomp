@@ -1990,9 +1990,7 @@ ptrfield hw_t 656 AudioState
 ptrfield hw_t 716 u16
 #   hw.delay_loop 0x800382E8: the loop descriptor of the delay in the current command block (hw_subframe_build stores it in AudioBlock.loop and reads its
 #   length at +4); written only with zero in the game code (hw_delay_alloc, hw_delay_release frees it through the callback when it is not zero)
-struct AudioLoop 8
-  start  0 u32
-  length 4 s32
+#   (integration with U3: one record, AudioLoop below, 16 bytes with the start word at +0)
 ptrfield hw_t 736 AudioLoop
 #   data_lookup.macro_result / curve_result / keymap_result 0x80042640 / 0x80042678 / 0x80042688: the result of sndBSearch over the macro table (8-byte
 #   entries, arr_8003E228), the curve table (CurveEntry) and the keymap table (arr_8003C618): dataGetMacro / dataGetCurve / dataGetKeymap return its payload
@@ -2077,8 +2075,9 @@ ptrfield arr_800502B0_t 8 Emitter
 # is one AudioBlock per block: hw.sfd_current is the first one, the others are made at buffer + 2576 * k. Every command word is a member (an
 # array of 32 with the stride of the command), so what hw_voice_build_sfd writes is state; the two words the block builder reads and writes are
 # named: the status halfword at +44 and the output buffer address at +68 of a command. AudioLoop is the delay loop record (only its length is
-# known). The word hw.delay_loop stays an address word of the hw block (hw_delay_*, the release frees it); a block's `loop` is the typed pointer.
+# known). hw.delay_loop (U2) and a block's `loop` are typed pointers to it.
 struct AudioLoop 16
+  start  0 u32
   length 4 s32
 struct AudioBlock 2576
   count   0 u16

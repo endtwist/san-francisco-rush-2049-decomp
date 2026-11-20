@@ -32,7 +32,7 @@ static AudioBlock *audio_block(u32 k)
 }
 
 /* the number of blocks built so far in the buffer: the halfword the word hw.sfd_used_ptr points at (hw.sfd_used0 or sfd_used1) */
-#define USED (*MX_PTR(u16, hw.sfd_used_ptr))
+#define USED (*hw.sfd_used_ptr)
 
 /* hw_subframe_build @ 0x800139D4 */
 void pp_hw_subframe_build(u32 output, u16 samples)
@@ -63,7 +63,7 @@ void pp_hw_subframe_build(u32 output, u16 samples)
     }
     block->work = hw.work_buffer;
     block->changed = changed;
-    block->loop = hw.delay_loop != 0 ? (AudioLoop *)nat_obj_at(NAT_SID_AudioLoop, hw.delay_loop) : NULL;
+    block->loop = hw.delay_loop;
     if (block->loop != NULL) {
         block->sample = (u16)pp_div_s32(hw.delay_position, 192);
         hw.delay_position = hw.delay_position + 192;

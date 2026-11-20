@@ -83,7 +83,7 @@ void pp_snd_audio_frame(void)
         }
         stream_buffers_flush();
         index = (u16)(hw.sfd_buffer_index ^ 1);
-        hw.sfd_used_ptr = MX_ADDR(index == 0 ? &hw.sfd_used0 : &hw.sfd_used1);
+        hw.sfd_used_ptr = index == 0 ? &hw.sfd_used0 : &hw.sfd_used1;
         hw.sfd_current = (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, index == 0 ? hw.sfd_buffer0 : hw.sfd_buffer1);
         hw_task_wait();
         hw_task_submit_frame();

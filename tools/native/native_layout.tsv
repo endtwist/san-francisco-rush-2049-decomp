@@ -21971,8 +21971,6 @@ member	internal_state	matches	0x1698	5860	4	1	4	be	u32			heap_types.spec	20
 member	internal_state	last_eob_len	0x169C	5864	4	1	4	be	s32			heap_types.spec	20
 member	internal_state	bi_buf	0x16A0	5868	2	1	2	be	u16			heap_types.spec	20
 member	internal_state	bi_valid	0x16A4	5872	4	1	4	be	s32			heap_types.spec	20
-member	AudioLoop	start	0x0	0	4	1	4	be	u32			heap_types.spec	20
-member	AudioLoop	length	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	Emitter	next	0x0	0	4	1	4	be	ptr	Emitter		heap_types.spec	20
 member	Emitter	previous	0x4	8	4	1	4	be	ptr	Emitter		heap_types.spec	20
 member	Emitter	flags	0x8	16	4	1	4	be	u32			heap_types.spec	20
@@ -21997,7 +21995,8 @@ member	S3dListener	front	0x78	92	4	1	4	be	f32			heap_types.spec	20
 member	S3dListener	back	0x7C	96	4	1	4	be	f32			heap_types.spec	20
 member	S3dListener	speed	0x80	100	4	1	4	be	f32			heap_types.spec	20
 member	S3dListener	gain	0x84	104	4	1	4	be	f32			heap_types.spec	20
-member	AudioLoop_1	length	0x4	0	4	1	4	be	s32			heap_types.spec	20
+member	AudioLoop	start	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	AudioLoop	length	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	AudioBlock	count	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	AudioBlock	sample	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	AudioBlock	changed	0x4	4	4	1	4	be	u32			heap_types.spec	20
