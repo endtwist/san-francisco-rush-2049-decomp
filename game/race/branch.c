@@ -23,6 +23,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_road_table.h"
 #include "rom_calls.h"
 
 #undef race_branch_remap
@@ -176,6 +177,7 @@ s32 race_branch_remap(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_t
 PPRet pp_thunk_race_branch_remap(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
+    nat_road_table();
     r.i = (u32)race_branch_remap((s32)a[0].v.i, (s32)a[1].v.i, (s32 *)nat_ptr(a[2].v.i), (s32 *)nat_ptr(a[3].v.i), (s32)a[4].v.i);
     return r;
 }
@@ -184,6 +186,7 @@ const PPPortInfo pp_info_race_branch_remap = { "race_branch_remap", 0x800D3430u,
 PPRet pp_thunk_race_branch_map(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
+    nat_road_table();
     r.i = (u32)race_branch_map((s32)a[0].v.i, (s32)a[1].v.i, (s32 *)nat_ptr(a[2].v.i), (s32 *)nat_ptr(a[3].v.i), (s32)a[4].v.i, (s32)a[5].v.i);
     return r;
 }

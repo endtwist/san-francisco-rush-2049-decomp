@@ -21,12 +21,16 @@
  * registry call with the original's frame words (a 0xC8-byte frame: the path at +0x84, the node at +0x80).
  */
 #include <stddef.h>
+#include <stdlib.h>
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/nat_track_b6.h"
+#include "native/nat_thunk_b6.h"
+#include "native/nat_road_table.h"
 #include "rom_calls.h"
 
 #undef race_branch_remap
@@ -43,12 +47,17 @@ s32 (race_branch_remap)(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop
 _Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, raw_2E) + 4 * sizeof(s16) && offsetof(Checkpoint, raw_2E) == offsetof(Checkpoint, second_point) + sizeof(s16),
                "the section window halfwords of a checkpoint row are not consecutive");
 
-/* the halfword at +0x2C + 2 * k of a checkpoint row: second_point (k = 0), raw_2E[k - 1] (k = 1 to 4), index (k = 5) */
-static s16 cp_window(const Checkpoint *c, s32 k)
+/* the halfword at +0x2C + 2 * k of checkpoint row i: second_point (k = 0), raw_2E[k - 1] (k = 1 to 4), index (k = 5), then the cells of
+ * checkpoint_cells_tail (+0x38 .., k = 6 to 14) */
+static s16 cp_window(s32 i, s32 k)
 {
-    if (k < 0 || k > 5)
-        pp_fault("checkpoint window index outside the row's named halfwords", (u32)k);
-    return (&c->second_point)[k];
+    const Checkpoint *c = &checkpoints[nat_idx(i, 10)];
+
+    if (k >= 0 && k <= 4)
+        return cp_second_point(c, k);
+    if (k == 5)
+        return c->index;
+    return checkpoint_cells_tail[i].cell[nat_idx(k - 6, 9)];
 }
 
 /* a word the replayed callee reads or leaves as it was is the value the original's frame held */
@@ -76,13 +85,46 @@ static const RoadBranch *branch_at(s32 k)
     return &road_graph.branches->b[nat_idx(k, BRANCHES)];
 }
 
-static const RoadPoint *route_point(s32 i)
+/* the points of a side path are a separate heap block: gathered from the state by their address (the end state indexes br->pts) */
+static RoadPoint *points_gather(const RoadBranch *br)
 {
-    return &route_pts->pts[nat_idx(i, ROUTE_POINTS)];
+    s32 n = br->num;
+    u32 base = br->pts ? nat_map_n64(br->pts) : 0;
+    RoadPoint *p = (RoadPoint *)calloc((size_t)(n > 0 ? n : 1), sizeof *p);
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        p[i].x = nt_get_s16(base + 6u * (u32)i);
+        p[i].y = nt_get_s16(base + 6u * (u32)i + 2);
+        p[i].z = nt_get_s16(base + 6u * (u32)i + 4);
+    }
+    return p;
+}
+
+/* the main path's points (map_net of them): the block route_pts names also holds the side paths' lists (one vertex table), so it is gathered from the
+ * state like them (the end state indexes route_pts->pts) */
+static RoadPoint *route_gather(void)
+{
+    s32 n = map_net;
+    u32 base = route_pts ? nat_map_n64(route_pts) : 0;
+    RoadPoint *p = (RoadPoint *)calloc((size_t)(n > 0 ? n : 1), sizeof *p);
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        p[i].x = nt_get_s16(base + 6u * (u32)i);
+        p[i].y = nt_get_s16(base + 6u * (u32)i + 2);
+        p[i].z = nt_get_s16(base + 6u * (u32)i + 4);
+    }
+    return p;
+}
+
+static const RoadPoint *route_point(const RoadPoint *route, s32 i)
+{
+    return &route[nat_idx(i, (u32)map_net)];
 }
 
 /* modes other than 5 and 6: the nearest main-path node, then the side paths and the section windows */
-static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *node)
+static void select_nearest(const Car *car, const RoadPoint *route, s32 mode, f32 f26, s32 *path, s32 *node)
 {
     f32 best = f26;
     s32 t3 = map_net;
@@ -93,7 +135,7 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
     s32 k;
 
     for (a3 = 0; a3 < t3; a3++) {
-        f32 d = dist3(route_point(a3), x, y, z);
+        f32 d = dist3(route_point(route, a3), x, y, z);
 
         if (d < best) {
             best = d;
@@ -109,9 +151,10 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
         for (a1 = 0; a1 < t0; a1++) {
             const RoadBranch *br = branch_at(a1);
             s32 n = br->num;
+            RoadPoint *pts = points_gather(br);
 
             for (a3 = 0; a3 < n; a3++) {
-                f32 d = dist3(&br->pts[a3], x, y, z);
+                f32 d = dist3(&pts[a3], x, y, z);
 
                 if (d < best) {
                     *node = a3;
@@ -120,6 +163,7 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
                     n = br->num;
                 }
             }
+            free(pts);
         }
     }
     k = *path;
@@ -135,8 +179,8 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
     k = *path;
     if (k >= 0) {
         s32 a0 = car->last_cp;
-        const Checkpoint *cpa = &checkpoints[nat_idx(a0, 10)];
-        const Checkpoint *cpn = &checkpoints[nat_idx(car->next_cp, 10)];
+        s32 cpa = a0;
+        s32 cpn = car->next_cp;
 
         if (cp_window(cpa, k) >= 0) {
             s32 a2 = cp_window(cpn, k);
@@ -147,12 +191,13 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
 
                 if (!(!(t7 < v0) && !(a2 < t7)) && !(a2 < v0)) {
                     const RoadBranch *br = branch_at(*path);
+                    RoadPoint *pts = points_gather(br);
                     s32 lim;
 
                     a3 = v0;
                     best = f26;
                     do {
-                        f32 d = dist3(&br->pts[a3], x, y, z);
+                        f32 d = dist3(&pts[nat_idx(a3, (u32)br->num)], x, y, z);
 
                         if (d < best) {
                             *node = a3;
@@ -161,6 +206,7 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
                         lim = cp_window(cpn, k);
                         a3++;
                     } while (!(lim < a3));
+                    free(pts);
                 }
             } else {
                 s32 v0 = cp_window(cpa, k);
@@ -194,7 +240,7 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
             return;
         best = f26;
         do {
-            f32 d = dist3(route_point(a3), x, y, z);
+            f32 d = dist3(route_point(route, a3), x, y, z);
 
             if (d < best) {
                 best = d;
@@ -211,6 +257,7 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
     s32 node = 0;
     f32 f26 = unk_80124180;
     s32 mode = game_mode;
+    RoadPoint *route = route_gather();
 
     if (mode == 6) {
         s32 cnt;
@@ -255,7 +302,7 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
 
                     if (a1 == car->slot_7C6)
                         continue;
-                    nd = route_point(a2);
+                    nd = route_point(route, a2);
                     nx = (f32)nd->x;
                     nz = (f32)nd->z;
                     other = &NAT_AT(cars, a1);
@@ -284,8 +331,9 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
     } else if (mode == 5) {
         node = car->path_node;
     } else {
-        select_nearest(car, mode, f26, &path, &node);
+        select_nearest(car, route, mode, f26, &path, &node);
     }
+    free(route);
     *out_path = path;
     *out_node = node;
 }
@@ -293,6 +341,7 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
 PPRet pp_thunk_respawn_node_select(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
+    nat_road_table();
     pp_respawn_node_select((Car *)nat_ptr(a[0].v.i), (s32 *)nat_ptr(a[1].v.i), (s32 *)nat_ptr(a[2].v.i));
     return r;
 }

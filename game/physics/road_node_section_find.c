@@ -20,14 +20,15 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_road_table.h"
 
 static s32 road_node_walk_check(s32 node, s32 depth);
 s32 road_node_section_find(s32 node, s32 pos, s32 *out, s32 depth);
 
 /* the fields of branch `node` of the road graph's table (16 bytes each; multi-byte fields big endian as in the table's bytes) */
-static const u8 *branch(s32 node)
+static const RoadBranch *branch(s32 node)
 {
-    return &road_graph.branches->b[NAT_IDX(node, 1916) * 16];
+    return &road_graph.branches->b[NAT_IDX(node, 1916)];
 }
 
 /* road_node_walk_check @ 0x800B98D8 */
@@ -35,11 +36,11 @@ static s32 road_node_walk_check(s32 node, s32 depth)
 {
     s32 i;
 
-    if (node >= 0 && branch(node)[0] != 0) {
-        s32 next = (s8)branch(node)[1];
-        s32 prev = (s8)branch(node)[4];
+    if (node >= 0 && branch(node)->type != 0) {
+        s32 next = branch(node)->next;
+        s32 prev = branch(node)->prev;
 
-        if ((next >= 0 && branch(next)[0] == 0) || (prev >= 0 && branch(prev)[0] == 0))
+        if ((next >= 0 && branch(next)->type == 0) || (prev >= 0 && branch(prev)->type == 0))
             return 0;
     }
     arr_80143A88[NAT_IDX(depth, 24)] = node;
@@ -77,12 +78,13 @@ s32 road_node_section_find(s32 node, s32 pos, s32 *out, s32 depth)
     }
     if (best >= 0)
         return 1;
-    return road_node_section_find((s8)branch(node)[1], (u16)((branch(node)[2] << 8) | branch(node)[3]), out, depth + 1);
+    return road_node_section_find(branch(node)->next, branch(node)->next_pos, out, depth + 1);
 }
 
 PPRet pp_thunk_road_node_section_find(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
+    nat_road_table();
     r.i = (u32)road_node_section_find((s32)a[0].v.i, (s32)a[1].v.i, (s32 *)nat_ptr(a[2].v.i), (s32)a[3].v.i);
     return r;
 }

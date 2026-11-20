@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_args.h"
+#include "native/nat_road_table.h"
 #include "rom_calls.h"
 #undef race_road_next   /* rom_calls.h: the registry call macro of this function */
 
@@ -48,6 +49,8 @@ PPRet pp_thunk_race_road_next(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
     s32 ob = 0, oi = 0;
+
+    nat_road_table();
     u32 pb = a[2].v.i, pi = a[3].v.i;
     race_road_next((s32)a[0].v.i, (s32)a[1].v.i, pb ? &ob : NULL, &oi);
     nat_st_u32(pi, (u32)oi);

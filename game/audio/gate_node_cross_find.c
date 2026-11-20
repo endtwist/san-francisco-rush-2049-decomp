@@ -16,6 +16,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
+#include "native/nat_road_table.h"
 #include <assert.h>
 
 s32 pp_gate_node_cross_find(s16 who, s16 route);
@@ -78,7 +79,8 @@ s32 pp_gate_node_cross_find(s16 who, s16 route)
 
 PPRet pp_thunk_gate_node_cross_find(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
+    nat_road_table();
     r.i = (u32)pp_gate_node_cross_find((s16)a[0].v.i, (s16)a[1].v.i);
     return r;
 }
