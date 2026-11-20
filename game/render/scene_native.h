@@ -15,12 +15,13 @@
 #define SCENE_NODE(i) NAT_AT(models, i)
 #define SCENE_NODE_COUNT (scene_node_count)   /* 0x80156990 */
 
-/* The object record behind a node's object handle word (`obj`) is a transform: a 3x3 matrix at +0 and the position at +36. Its owner
- * differs (the transform pool, an effect object, a car part), and so does the native layout around it, so the handle stays an address
- * word and a component is reached where the address map puts it: the f32 at byte `off` of the record of `node`. */
+/* The object record behind a node's object pointer (`obj`, an Xform) is a transform: a 3x3 matrix at +0 and the position at +36. Its owner
+ * differs (the transform pool, an effect object, a car part, a row of a menu list), and so does the native layout around it: the models.obj
+ * pointer is typed with the transform's own struct and every owner has the matrix and the position as consecutive floats; a component is
+ * reached where the address map puts it (the harness registers the owners it reads), the f32 at byte `off` of the record of `node`. */
 static inline f32 *scene_node_obj_f32(s32 node, u32 off)
 {
-    return (f32 *)nat_map_host(SCENE_NODE(node).obj + off);
+    return (f32 *)nat_map_host(nat_map_n64(SCENE_NODE(node).obj) + off);
 }
 
 #endif

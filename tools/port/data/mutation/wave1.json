@@ -6513,24 +6513,24 @@
   "via": "native-diffcheck"
  },
  "prim_alloc": {
-  "cases": 715,
-  "code_lines": 19,
+  "cases": 831,
+  "code_lines": 20,
   "equivalent": 0,
-  "executed_lines": 19,
+  "executed_lines": 20,
   "killed": 5,
   "log": [
-   "' >= ' -> ' > ' line 35: killed",
-   "' < ' -> ' <= ' line 37: SURVIVED",
-   "' >= ' -> ' > ' line 33: killed",
-   "' == ' -> ' != ' line 30: killed",
-   "' < ' -> ' <= ' line 29: killed",
-   "' + ' -> ' - ' line 36: killed"
+   "' == ' -> ' != ' line 44: killed",
+   "' < ' -> ' <= ' line 51: SURVIVED",
+   "' + ' -> ' - ' line 50: killed",
+   "' >= ' -> ' > ' line 47: killed",
+   "' >= ' -> ' > ' line 49: killed",
+   "' < ' -> ' <= ' line 43: killed"
   ],
   "mutants": 6,
   "sites_executed": 6,
   "sites_total": 6,
   "src": "game/render/prim_alloc.c",
-  "src_sha": "36d7c754fa8b15ee095e4973f45ea5873bb77541bde4ba0390dcd59b50d0e650",
+  "src_sha": "b71c4bfded95190922f9d8d835be531a47aa6d05ddac46252504429eb9929b88",
   "via": "native-diffcheck"
  },
  "process_inputs": {

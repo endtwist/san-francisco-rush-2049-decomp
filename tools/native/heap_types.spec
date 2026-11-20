@@ -2105,33 +2105,38 @@ ptrfield arr_800502B0_t 8 Emitter
 struct AudioLoop 16
   start  0 u32
   length 4 s32
+# round 4 (U2-types-model): the 80-byte command is a struct of its own (hw_voice_build_sfd fills it, hw_subframe_build closes the block with its output
+# address). Gains: the four start values (the voice's gain as a 16.16 word) and per-frame steps; phase = the sub-sample position in 1/65536, rate = the voice's
+# pitch; pieces = where the first and the second part of the read lie (AudioPieces: two RAM addresses and two lengths); blocks_a / blocks_b the 32-sample
+# blocks of each piece (ADPCM), skip_a / skip_b the samples to skip at the start of each; codebook = the codebook address of ADPCM, which the PCM format holds
+# as two halfword lengths; output = the output buffer address (the last command of a block); end_a / end_b the end positions, step_len the samples a
+# frame step covers, loop_skip the lead-in of a read that starts inside the loop.
+struct AudioPieces 12
+  ram 0 u32[2]
+  len 8 u16[2]
+struct AudioCmd 80
+  start    0 u32[4]
+  step    16 u32[4]
+  phase   32 u16
+  rate    34 u16
+  pieces  36 AudioPieces[2:12]
+  blocks_a 60 u8
+  blocks_b 61 u8
+  skip_a  62 u8
+  skip_b  63 u8
+  codebook 64 u32
+  output  68 u32
+  end_a   72 u16
+  end_b   74 u16
+  step_len 76 u16
+  loop_skip 78 u16
 struct AudioBlock 2576
   count   0 u16
   sample  2 u16
   changed 4 u32
   work    8 u32
   loop   12 ptr AudioLoop
-  cmd_w0   16 u32[32:80]
-  cmd_w1   20 u32[32:80]
-  cmd_w2   24 u32[32:80]
-  cmd_w3   28 u32[32:80]
-  cmd_w4   32 u32[32:80]
-  cmd_w5   36 u32[32:80]
-  cmd_w6   40 u32[32:80]
-  cmd_w7   44 u32[32:80]
-  cmd_w8   48 u32[32:80]
-  cmd_w9   52 u32[32:80]
-  cmd_w10  56 u32[32:80]
-  cmd_status  60 u16[32:80]
-  cmd_status_lo 62 u16[32:80]
-  cmd_w12  64 u32[32:80]
-  cmd_w13  68 u32[32:80]
-  cmd_w14  72 u32[32:80]
-  cmd_w15  76 u32[32:80]
-  cmd_w16  80 u32[32:80]
-  cmd_output 84 u32[32:80]
-  cmd_w18  88 u32[32:80]
-  cmd_w19  92 u32[32:80]
+  cmd    16 AudioCmd[32:80]
 # ---- round 3, U3-pointers-audio: voices_init stores the voice count a second time at 0x80144DB8, which the state map had as best_lap[4] (the lap array has 4 entries)
 count best_lap 4
 global snd_voices_total 0x80144DB8 s32
@@ -2310,3 +2315,22 @@ struct QuadCorner 12
   y 4 f32
   z 8 f32
 root corner 0x8011AD90 QuadCorner 4 fixed
+# ---- round 4, U2-types-model: pointer words that the state still held as u32
+#   text.bank / text.glyphs (text_t +112 / +128, 0x801497F0 / 0x80149800): the loaded font's metrics (the loader's NlFontMetrics: header, glyph records, kerning rows)
+#   and its glyph records (NlFontGlyph, the run behind the header); the loader owns the memory, the model points at it (the converted text_* functions read them
+#   through native/nat_font.h)
+ptrfield text_t 112 ext:NlFontMetrics
+ptrfield text_t 128 ext:NlFontGlyph
+#   arr_80150E68[5] (0x80150E7C): the base of the venue object slots venue_placements_spawn walks, 136 bytes each (three scene-node handles at +0, the active
+#   halfword at +134); it is a pointer of its own, not an element of the eight-word table around it
+struct VenueSlot 136
+  object 0 s32[3]
+  active 134 s16
+count arr_80150E68 5
+global venue_slots 0x80150E7C ptr
+ptrglobal venue_slots VenueSlot
+#   models.obj (ModelRec +8, 0x8012E708 + 68 * i): the scene node's transform, an Xform (3x3 matrix at +0, position at +36). scene_node_create receives the
+#   address of the transform embedded in the node's owner (a pool transform, a particle, an object or a menu row) and stores it; every reader
+#   (scene_node_world_pos, scene_node_matrix_get, car_anim_slot_update, car_spark_*) goes to the matrix and the position floats. The owners' native records
+#   hold the matrix and the position as consecutive floats, so one pointee type serves all of them.
+ptrfield ModelRec 8 Xform

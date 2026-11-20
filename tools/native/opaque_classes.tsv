@@ -51,8 +51,6 @@ track/world_raycast.c:104:21:ld:u8:?call:pp_call_i	world_raycast	track/world_ray
 track/world_raycast.c:111:29:ld:u8:?unop	world_raycast	track/world_raycast.c	111:29	pp_world_raycast	mech	cursor		p++
 track/world_raycast.c:116:38:ld:u16:?call:+?call:pp_ld_u16*24	world_raycast	track/world_raycast.c	116:38	pp_world_raycast	mech	var_index	var:poly	poly + 0
 track/world_raycast.c:116:88:ld:u16:?call:+?call:pp_ld_u16*24	world_raycast	track/world_raycast.c	116:88	pp_world_raycast	mech	var_index	var:poly	poly + 0
-modes/circuit_session_rebuild.c:58:33:ld:u32:?call:	circuit_session_rebuild	modes/circuit_session_rebuild.c	58:33	pp_circuit_session_rebuild	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
-modes/circuit_session_rebuild.c:170:173:ld:u8:*[*[0x2C+*[?call:]]]+?bin9+i*9	circuit_session_rebuild	modes/circuit_session_rebuild.c	170:173	pp_circuit_session_rebuild	hand	expression		info + 20 + (i * 9 + (x >> 3)) * 1u
 modes/playgame_state_change.c:399:155:ld:u32:?call:	playgame_state_change	modes/playgame_state_change.c	399:155	pp_playgame_state_change	mech	record_ptr	rec:players:handle	LD(players, var_a2, handle)
 frontend/options_screen_draw.c:36:151:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	36:151	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 233 * 4u
 frontend/options_screen_draw.c:41:25:ld:u32:?call:	options_screen_draw	frontend/options_screen_draw.c	41:25	pp_options_screen_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 50 * 4u
@@ -354,8 +352,6 @@ audio/venue_placements_spawn.c:469:36:ld:u32:?call:+i*4	venue_placements_spawn	a
 audio/venue_placements_spawn.c:471:33:st:u32:?call:+i*4	venue_placements_spawn	audio/venue_placements_spawn.c	471:33	pp_venue_placements_spawn	mech	global_ptr	glob:g_level.placement_keys	LD(g_level.placement_keys) + i * 4u
 audio/video_options_title_box_set.c:33:60:ld:u32:?call:	video_options_title_box_set	audio/video_options_title_box_set.c	33:60	pp_video_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
 audio/video_options_title_box_set.c:36:14:ld:u32:?call:	video_options_title_box_set	audio/video_options_title_box_set.c	36:14	pp_video_options_title_box_set	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0xD4
-audio/musyx/hw_voice_build_sfd.c:53:10:ld:u16:?call:	hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	53:10	pp_hw_voice_build_sfd	hand	no_accessor		BLOCK();
-audio/musyx/hw_voice_build_sfd.c:282:10:ld:u16:?call:	hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	282:10	pp_hw_voice_build_sfd	hand	no_accessor		BLOCK();
 race/race_car_reset_check.c:121:79:ld:u32:*[0x18+sp]*16+?call:	race_car_reset_check	race/race_car_reset_check.c	121:79	pp_race_car_reset_check	hand	expression		LD(road_graph.branches) + pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 
 race/race_car_reset_check.c:122:79:ld:u32:*[0x18+sp]*16+?call:	race_car_reset_check	race/race_car_reset_check.c	122:79	pp_race_car_reset_check	hand	expression		LD(road_graph.branches) + pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 
 race/race_car_reset_check.c:123:79:ld:u32:*[0x18+sp]*16+?call:	race_car_reset_check	race/race_car_reset_check.c	123:79	pp_race_car_reset_check	hand	expression		LD(road_graph.branches) + pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 

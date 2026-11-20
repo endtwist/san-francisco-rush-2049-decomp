@@ -30,7 +30,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen)
     const u8 *s;
 
     text_font_tables_refresh(0);
-    bank = nat_font_bank(text.bank);
+    bank = nat_font_current();
     pos = 0;
     if (str[0] == 255) {
         s = str + 1;

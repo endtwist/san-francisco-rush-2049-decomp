@@ -4,7 +4,7 @@
  * Waits for the font setup, stores value in byte +9 of the font record (pointer 0x801497F0) and returns the old value.
  *
  * ROM: 0x800B41C0 (64 bytes)
- * Native: the font metrics are the loader's NlFontMetrics reached through the address map (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
+ * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,7 +21,7 @@ s8 pp_text_spacing_set(s8 value)
     s8 old;
 
     nat_text_font_tables_refresh();
-    bank = nat_font_bank(text.bank);
+    bank = text.bank;
     old = (s8)bank->hdr.monospace;
     bank->hdr.monospace = (u8)value;
     return old;

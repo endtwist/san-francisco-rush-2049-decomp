@@ -4,7 +4,7 @@
  * Each text function of the original holds a private copy of text_font_tables_refresh (ROM 0x800B3D18) and calls it with `force` 0, so the
  * force branch (page texture addresses, line and character gap) never runs and is not carried over. The refresh follows the font slot
  * (arr_80156D38[text.font_slot].p0C: the slot data, whose first word is the address of the font metrics) and, when that is not the
- * font text.bank names, installs it: text.bank / text.glyphs (address words of the model), the glyph image addresses of a font with kerning data, and
+ * font text.bank names, installs it: text.bank / text.glyphs (pointers of the model to the loader's metrics and glyph records), the glyph image addresses of a font with kerning data, and
  * the character-to-glyph table. The font metrics are the loader's NlFontMetrics (header and glyph records, game/native/loaders): a native
  * function reaches them through the address map (nat_map_host of an address word), as the renderer reaches display lists.
  *
@@ -52,6 +52,13 @@ static inline NlFontMetrics *nat_font_bank(u32 n64)
     return (NlFontMetrics *)p;
 }
 
+/* the font text.bank names once a replayed text_font_tables_refresh (a registry callee: the harness applies its effect word by word, so the pointer
+ * word may be a token for a font nobody registered) has installed it: decoded on first use. In the end state this is text.bank itself. */
+static inline NlFontMetrics *nat_font_current(void)
+{
+    return text.bank != NULL ? nat_font_bank(nat_map_n64(text.bank)) : NULL;
+}
+
 static inline void nat_text_font_tables_refresh(void)
 {
     ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
@@ -59,11 +66,11 @@ static inline void nat_text_font_tables_refresh(void)
     NlFontMetrics *bank = nat_font_bank(data->bank);
     s32 i;
 
-    if (bank != nat_font_bank(text.bank)) {
+    if (bank != text.bank) {
         u32 p;
 
-        text.bank = data->bank;
-        text.glyphs = data->bank + NL_FONTHDR_SIZE;
+        text.bank = bank;
+        text.glyphs = bank->glyph;
         p = data->bank + NL_FONTHDR_SIZE + (u32)bank->hdr.table_count * NL_FONTGLYPH_SIZE;
         if (bank->hdr.kerning != 0) {
             for (i = 0; i < bank->hdr.table_count; i++) {
@@ -91,6 +98,7 @@ typedef struct NatFontAttach {
     NatWin win[2];
     NatWin kwin[2];
     NlFontMetrics m[2];
+    u32 bank_n64, glyphs_n64;   /* text.bank / text.glyphs as the addresses the export writes */
 } NatFontAttach;
 
 static inline void nat_font_open(NatFontAttach *a, u32 addr)
@@ -166,14 +174,22 @@ static inline void nat_font_attach(NatFontAttach *a)
     if (a->data_addr) {
         nat_foreign_add(a->data_addr, 4, &a->data, sizeof a->data, 0, 0, "font slot data");
     }
-    nat_font_open(a, text.bank);
+    nat_font_open(a, text.bank != NULL ? nat_map_n64(text.bank) : 0);
     nat_font_open(a, a->data.bank);
+    /* the pointer words of the model now name the registered objects (the import left tokens for the addresses) */
+    a->bank_n64 = text.bank != NULL ? nat_map_n64(text.bank) : 0;
+    a->glyphs_n64 = text.glyphs != NULL ? nat_map_n64(text.glyphs) : 0;
+    text.bank = (NlFontMetrics *)nat_map_host(a->bank_n64);
+    text.glyphs = (NlFontGlyph *)nat_map_host(a->glyphs_n64);
 }
 
 static inline void nat_font_detach(NatFontAttach *a)
 {
     int k;
 
+    /* the objects go away: the pointer words go back to the addresses (tokens) that the export turns into words */
+    a->bank_n64 = text.bank != NULL ? nat_map_n64(text.bank) : 0;
+    a->glyphs_n64 = text.glyphs != NULL ? nat_map_n64(text.glyphs) : 0;
     while (nat_font_lazy_n > 0) {
         NatFontAttach *l = &nat_font_lazy[--nat_font_lazy_n];
         int j;
@@ -215,6 +231,8 @@ static inline void nat_font_detach(NatFontAttach *a)
     if (a->data_addr) {
         nat_foreign_remove(&a->data);
     }
+    text.bank = (NlFontMetrics *)nat_map_host(a->bank_n64);
+    text.glyphs = (NlFontGlyph *)nat_map_host(a->glyphs_n64);
 }
 
 #endif

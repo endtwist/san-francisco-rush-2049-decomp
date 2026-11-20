@@ -19,276 +19,267 @@
  * stores the resulting active state in the voice.
  *
  * ROM: 0x80012D18 (3148 bytes)
+ * Native: the voice is an AudioState of audio_voices, the command an AudioCmd of the current AudioBlock (spec: start / step gains, phase, rate, the two
+ * AudioPieces, block counts, skips, codebook, end positions). The frame of the original (0x78 bytes: the piece lengths, the phases, the active state byte) is
+ * locals. The two read pieces are (start, length) pairs A / B and, for a read that wraps, D / C; `marker` is -1 for a read inside the loop or the sample, -2
+ * for the end of a one-shot, otherwise the offset where the loop restarts. A sample's `unk_2c` is its base, a SampleSource word (read from the voice, added to
+ * the piece offsets, handed on to the cache). The PCM format keeps two u16 lengths in the word that the ADPCM format uses for the codebook address
+ * (`codebook`, high and low half). A voice format other than 0 and 3 leaves the original reading frame words it never wrote (nothing is defined for it): the
+ * halves of the command it would have used are 0 here. f64_trunc_u32 is the truncation of the double (pp_f64_trunc_u32), the data-cache hint the end of the
+ * command's cursor pair (pp_dcache_create_dirty_range): both are the recorded calls under the harness.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
-#define BLOCK() (LD(g_hw.sfd_current) + (u32)pp_ld_u16(LD(g_hw.sfd_used_ptr)) * 0xA10u)
+void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);
+void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
+u32 pp_hw_codebook_fetch(u32 id);
+void pp_hw_env_update(AudioState *audio, u16 samples, u8 *active);
+void pp_hw_voice_advance(AudioState *audio, u16 samples);
+f64 pp_f64_trunc_u32(f64 value);
+u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
-static void dma_pieces(u32 fp, u32 dst, u32 a1, u32 a2, u32 a3, u32 v1, u32 t4, u32 t5)
+#define USED (*hw.sfd_used_ptr)
+#define SUBFRAME 0xC0u                   /* frames of a subframe: the sample count handed to the envelope and voice steps */
+#define FRAME_SIZE 0x78                  /* the original's PP_ROM frame: the active state byte at 0x6B */
+#define STATE_OFFSET 0x6B
+
+/* block `k` of the current command buffer (the same helper as hw_subframe_build: the blocks are 2576 bytes apart) */
+static AudioBlock *audio_block(u32 k)
 {
-    pp_st_u32(fp + 0x50, t5);
-    pp_st_u32(fp + 0x4C, t4);
-    pp_st_u32(fp + 0x40, v1);
-    hw_sample_cache_resolve(dst, a1, a2, a3);
+    return (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, MX_ADDR(hw.sfd_current) + k * 2576u);
 }
 
-/* trunc.w.s of (f32)(s16) x f32 -> s16 */
-static s32 gain16(u32 s0, u32 k)
+/* the halves of the word the PCM format reads as two lengths (big-endian: the first length is the high half) */
+static void half_hi(u32 *word, u16 v) { *word = (*word & 0x0000FFFFu) | ((u32)v << 16); }
+static void half_lo(u32 *word, u16 v) { *word = (*word & 0xFFFF0000u) | v; }
+
+/* the gain of input k of the voice: the halfword times the voice's value, truncated to a halfword */
+static s16 gain16(const AudioState *voice, s32 k)
 {
-    f32 p = (f32)(s32)pp_ld_s16(s0 + 0x40 + 2 * k) * LDR(heap_8010FC80_3328, s0, value);
-    return (s16)pp_f2i_s32(p);
+    s16 raw;
+
+    switch (k) {
+    case 0: raw = (s16)voice->value40; break;
+    case 1: raw = (s16)voice->value42; break;
+    case 2: raw = (s16)voice->value44; break;
+    default: raw = (s16)voice->value46; break;
+    }
+    return (s16)pp_f2i_s32((f32)(s32)raw * voice->value);
 }
 
-void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
+/* the piece lookup of a streamed sample (one registry call under the harness) */
+static void pieces_resolve(AudioPieces *out, u32 offset, u32 length, u32 base)
 {
-    PP_FRAME_ROM(fp, 0x78);
-    const u32 s0 = a0;
-    u32 v1, v0, n, t0, a3, t1 = 0, t2, t4, t5, sp54, sp58, sp5C, sp44, sp48 = 0, sp60 = 0, q;
+    NAT_CALL(hw_sample_cache_resolve(nat_map_n64(out), offset, length, base), pp_hw_sample_cache_resolve(out, offset, length, base));
+}
+
+/* the byte of the original's frame that a replayed callee gets the address of */
+static u8 frame_byte_get(u32 n64)
+{
+    return (u8)(*nat_cell(n64 & ~3u) >> (24u - 8u * (n64 & 3u)));
+}
+
+void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
+{
+    AudioBlock *block = audio_block(USED);
+    AudioCmd *cmd = &NAT_AT(block->cmd, block->count);
+    const u32 base = voice->unk_2c;
+    u32 length_pos;                  /* n: samples of this read (the sub-frame's pitch step and 6 more) */
+    u32 pos;                         /* the integer play position */
+    u32 a3;                          /* the loop end */
+    u32 loop_len;
+    u32 A;                           /* start of the first piece */
+    u32 B;                           /* its length less the 6 samples of lead-in */
+    u32 C = 0;                       /* the length of the second piece (a wrapped read) less the lead-in, 0: none */
+    u32 D = 0;                       /* its start */
+    u32 marker;
+    u32 t5 = 0;
+    u32 len_a;                       /* B + 6 */
+    u32 len_b = 0;                   /* C + 6 */
+    u32 t1;                          /* the phase of the first piece within its unit */
+    u32 q = 0;                       /* the phase of the second piece within its unit */
+    u8 state = 2;                    /* the new active state of the voice (the original's frame byte) */
     f64 f0;
-    (void)a1;
+    u32 k;
 
-    v0 = BLOCK();
-    v1 = v0 + LDR(heap_8010FC80_7744, v0, counter) * 0x50u + 0x10;
-    {
-        u32 na = LD(g_hw.cmd_cursor) + 0x50;
-        ST(g_hw.cmd_cursor, na);
-        pp_st_u32(fp + 0x40, v1);
-        pp_st_u32(0x80038034u, dcache_create_dirty_range(LD(g_hw.cmd_cursor_aligned), na));
-    }
-    n = ((LDR(heap_8010FC80_3328, s0, rate) * 192u + 0xFFFu) >> 12) + 6;
-    pp_st_u32(fp + 0x74, n);
-    f0 = f64_trunc_u32(LDR(heap_8010FC80_3328, s0, position));
-    pp_st_u8(fp + 0x6B, 2);
-    t0 = LDR(heap_8010FC80_3328, s0, loop_length);
-    a3 = LDR(heap_8010FC80_3328, s0, loop_start) + LDR(heap_8010FC80_3328, s0, loop_length);
-    t5 = 0;
-    if (t0 != 0 && (LDR(heap_8010FC80_3328, s0, held) != 0 || LDR(heap_8010FC80_3328, s0, stop_loop) == 0) &&
-        !(a3 < (v0 = pp_f2i_u32(f0)))) {
-        if (!(a3 < v0 + n)) {
-            sp5C = v0; sp54 = n - 6; sp58 = 0; t4 = (u32)-1;
+    (void)unused;
+    hw.cmd_cursor = hw.cmd_cursor + 0x50;
+    NAT_CALL(hw.cmd_cursor_aligned = dcache_create_dirty_range(hw.cmd_cursor_aligned, hw.cmd_cursor),
+             hw.cmd_cursor_aligned = pp_dcache_create_dirty_range(hw.cmd_cursor_aligned, hw.cmd_cursor));
+    length_pos = (((u32)voice->rate * 192u + 0xFFFu) >> 12) + 6;
+    NAT_CALL(f0 = f64_trunc_u32(voice->position), f0 = pp_f64_trunc_u32(voice->position));
+    loop_len = voice->loop_length;
+    a3 = voice->loop_start + voice->loop_length;
+    pos = pp_f2i_u32(f0);
+    if (loop_len != 0 && (voice->held != 0 || voice->stop_loop == 0) && !(a3 < pos)) {
+        if (!(a3 < pos + length_pos)) {
+            A = pos;
+            B = length_pos - 6;
+            marker = (u32)-1;
         } else {
-            u32 lp = LDR(heap_8010FC80_3328, s0, loop_start), a2w = n - a3 + v0;
-            if (!(lp < v0)) {
-                sp5C = v0; sp58 = 0;
-                sp54 = LDR(heap_8010FC80_3328, s0, loop_start) - v0 + LDR(heap_8010FC80_3328, s0, loop_length);
-                t5 = 0;
-                t4 = LDR(heap_8010FC80_3328, s0, loop_start) - v0;
-            } else if (t0 < a2w || !(a2w < v0 - lp)) {
-                sp5C = lp;
-                t5 = v0 - lp;
-                sp58 = 0; t4 = 0;
-                sp54 = LDR(heap_8010FC80_3328, s0, loop_length);
+            u32 lp = voice->loop_start;
+            u32 wrapped = length_pos - a3 + pos;     /* samples of the read past the loop end */
+
+            if (!(lp < pos)) {
+                A = pos;
+                B = voice->loop_start - pos + voice->loop_length;
+                marker = voice->loop_start - pos;
+            } else if (loop_len < wrapped || !(wrapped < pos - lp)) {
+                A = lp;
+                t5 = pos - lp;
+                B = voice->loop_length;
+                marker = 0;
             } else {
-                sp54 = a3 - v0; sp5C = v0;
-                sp58 = a2w - 6; t4 = 0;
-                sp60 = LDR(heap_8010FC80_3328, s0, loop_start);
-                pp_st_u32(fp + 0x60, sp60);
+                B = a3 - pos;
+                A = pos;
+                C = wrapped - 6;
+                marker = 0;
+                D = voice->loop_start;
             }
         }
     } else {
-        t5 = 0; t4 = (u32)-1;
-        v0 = pp_f2i_u32(f0);
-        if (!(v0 + n < LDR(heap_8010FC80_3328, s0, length))) {
-            sp5C = v0; t5 = 0; sp58 = 0;
-            sp54 = LDR(heap_8010FC80_3328, s0, length) - v0 + 0x20;
-            t4 = (u32)-2;
-            pp_st_u8(fp + 0x6B, 0);
+        marker = (u32)-1;
+        if (!(pos + length_pos < voice->length)) {
+            A = pos;
+            B = voice->length - pos + 0x20;
+            marker = (u32)-2;
+            state = 0;
         } else {
-            sp5C = v0; sp54 = n - 6; sp58 = 0;
+            A = pos;
+            B = length_pos - 6;
         }
     }
-    pp_st_u32(fp + 0x5C, sp5C); pp_st_u32(fp + 0x54, sp54); pp_st_u32(fp + 0x58, sp58);
-    sp44 = sp54 + 6;
-    pp_st_u32(fp + 0x44, sp44);
-    if (sp58 != 0) {
-        sp48 = sp58 + 6;
-        pp_st_u32(fp + 0x48, sp48);
-    } else {
-        sp48 = pp_ld_u32(fp + 0x48);   /* only read when sp58 != 0 */
-    }
-    sp60 = pp_ld_u32(fp + 0x60);
+    len_a = B + 6;
+    if (C != 0)
+        len_b = C + 6;
 
-    if (pp_ld_u16(s0 + 2) & 1) {                       /* resident sample: stream pieces */
-        u32 fmt = LDR(heap_8010FC80_3328, s0, format);
-        if (fmt == 0) {
-            if (sp58 == 0) {
-                pp_st_u32(v1 + 0x30, 0);
-                pp_st_u16(v1 + 0x42, 0);
-            } else {
-                u32 base = pp_ld_u32(s0 + 0x2C);
-                t0 = sp60 & 3;
-                pp_st_u16(fp + 0x3C, (u16)t0);
-                dma_pieces(fp, v1 + 0x30, ((sp60 & 0xFFFC) << 1) + base, ((sp48 + t0 + 3) & 0xFFFC) << 1,
-                           base, v1, t4, t5);
-                v1 = pp_ld_u32(fp + 0x40); t4 = pp_ld_u32(fp + 0x4C); t5 = pp_ld_u32(fp + 0x50);
-                pp_st_u16(v1 + 0x42, (u16)pp_ld_u32(fp + 0x48));
-                pp_st_u8(v1 + 0x3F, (u8)pp_ld_u16(fp + 0x3C));
-            }
-            {
-                u32 base = pp_ld_u32(s0 + 0x2C);
-                t1 = sp5C & 3;
-                pp_st_u16(fp + 0x3E, (u16)t1);
-                dma_pieces(fp, v1 + 0x24, ((sp5C & 0xFFFC) << 1) + base, ((sp44 + t1 + 3) & 0xFFFC) << 1,
-                           base, v1, t4, t5);
-                v1 = pp_ld_u32(fp + 0x40); t1 = pp_ld_u16(fp + 0x3E);
-                t4 = pp_ld_u32(fp + 0x4C); t5 = pp_ld_u32(fp + 0x50);
-            }
-            goto L3498;
-        } else if (fmt != 3) {
-            t1 = pp_ld_u16(fp + 0x3E);
-            q = pp_ld_u16(fp + 0x3C);
-            goto L34AC;
-        }
-        if (sp58 == 0) {
-            pp_st_u32(v1 + 0x30, 0);
-            pp_st_u8(v1 + 0x3D, 0);
+    if (voice->format == 0) {
+        /* PCM16: two bytes a sample; a piece starts on a word of samples */
+        if (C == 0) {
+            cmd->pieces[1].ram[0] = 0;
+            half_lo(&cmd->codebook, 0);
         } else {
-            u32 base = pp_ld_u32(s0 + 0x2C);
-            t0 = sp60 & 0x3F;
+            u32 phase = D & 3;
+
+            if (voice->flags & 1) {
+                pieces_resolve(&cmd->pieces[1], ((D & 0xFFFCu) << 1) + base, ((len_b + phase + 3) & 0xFFFCu) << 1, base);
+            } else {
+                cmd->pieces[1].ram[0] = ((D & 0xFFFCu) << 1) + base;
+                cmd->pieces[1].len[1] = 0;
+                cmd->pieces[1].len[0] = (u16)(((len_b + phase + 3) & 0xFFFCu) << 1);
+            }
+            half_lo(&cmd->codebook, (u16)len_b);
+            cmd->skip_b = (u8)phase;
+            q = phase;
+        }
+        t1 = A & 3;
+        if (voice->flags & 1) {
+            pieces_resolve(&cmd->pieces[0], ((A & 0xFFFCu) << 1) + base, ((len_a + t1 + 3) & 0xFFFCu) << 1, base);
+        } else {
+            cmd->pieces[0].ram[0] = ((A & 0xFFFCu) << 1) + base;
+            cmd->pieces[0].len[1] = 0;
+            cmd->pieces[0].len[0] = (u16)(((len_a + t1 + 3) & 0xFFFCu) << 1);
+        }
+        cmd->blocks_a = 0;
+        cmd->skip_a = (u8)t1;
+        half_hi(&cmd->codebook, (u16)len_a);
+    } else if (voice->format == 3) {
+        /* ADPCM: blocks of 64 samples in 0x28 bytes after the 0x100-byte codebook; a piece is read in half blocks */
+        u32 t0;
+        u32 t2;
+
+        if (C == 0) {
+            cmd->pieces[1].ram[0] = 0;
+            cmd->blocks_b = 0;
+        } else {
+            t0 = D & 0x3F;
             t1 = t0 & 0x1F;
-            pp_st_u32(fp + 0x2C, t1);
-            pp_st_u16(fp + 0x3C, (u16)t0);
-            dma_pieces(fp, v1 + 0x30, (sp60 >> 6) * 0x28u + base + 0x100,
-                       ((((sp48 + t1 + 0x1F) >> 5) + (u32)((s32)t0 >> 5) + 1) >> 1) * 0x28u,
-                       base + 0x100, v1, t4, t5);
-            v1 = pp_ld_u32(fp + 0x40);
-            t4 = pp_ld_u32(fp + 0x4C); t5 = pp_ld_u32(fp + 0x50);
-            pp_st_u8(v1 + 0x3F, (u8)pp_ld_u16(fp + 0x3C));
-            {
-                u32 t6 = pp_ld_u32(fp + 0x2C);
-                pp_st_u16(fp + 0x3C, (u16)t6);
-                pp_st_u8(v1 + 0x3D, (u8)((pp_ld_u32(fp + 0x48) + t6 + 0x1F) >> 5));
-            }
-        }
-        {
-            u32 base = pp_ld_u32(s0 + 0x2C);
-            t0 = sp5C & 0x3F;
-            t2 = t0 & 0x1F;
-            pp_st_u32(fp + 0x2C, t2);
-            pp_st_u16(fp + 0x3E, (u16)t0);
-            dma_pieces(fp, v1 + 0x24, (sp5C >> 6) * 0x28u + base + 0x100,
-                       ((((sp44 + t2 + 0x1F) >> 5) + (u32)((s32)t0 >> 5) + 1) >> 1) * 0x28u,
-                       base + 0x100, v1, t4, t5);
-            v0 = hw_codebook_fetch(pp_ld_u32(s0 + 0x2C));
-            v1 = pp_ld_u32(fp + 0x40); t1 = pp_ld_u16(fp + 0x3E); t2 = pp_ld_u32(fp + 0x2C);
-            t4 = pp_ld_u32(fp + 0x4C); t5 = pp_ld_u32(fp + 0x50);
-            pp_st_u32(v1 + 0x40, v0);
-        }
-        goto L33D8;
-    } else {                                            /* sample already in RDRAM */
-        u32 fmt = LDR(heap_8010FC80_3328, s0, format);
-        if (fmt == 0) {
-            if (sp58 == 0) {
-                pp_st_u32(v1 + 0x30, 0);
-                pp_st_u16(v1 + 0x42, 0);
+            if (voice->flags & 1) {
+                pieces_resolve(&cmd->pieces[1], (D >> 6) * 0x28u + base + 0x100, ((((len_b + t1 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
             } else {
-                pp_st_u16(fp + 0x3C, (u16)(sp60 & 3));
-                pp_st_u32(v1 + 0x30, ((sp60 & 0xFFFC) << 1) + pp_ld_u32(s0 + 0x2C));
-                pp_st_u16(v1 + 0x3A, 0);
-                pp_st_u16(v1 + 0x38, (u16)(((pp_ld_u32(fp + 0x48) + pp_ld_u16(fp + 0x3C) + 3) & 0xFFFC) << 1));
-                pp_st_u16(v1 + 0x42, (u16)pp_ld_u32(fp + 0x48));
-                pp_st_u8(v1 + 0x3F, (u8)pp_ld_u16(fp + 0x3C));
+                cmd->pieces[1].ram[0] = (D >> 6) * 0x28u + base + 0x100;
+                cmd->pieces[1].len[1] = 0;
+                cmd->pieces[1].len[0] = (u16)(((((len_b + t1 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u);
             }
-            pp_st_u32(v1 + 0x24, ((sp5C & 0xFFFC) << 1) + pp_ld_u32(s0 + 0x2C));
-            t1 = sp5C & 3;
-            pp_st_u16(v1 + 0x2E, 0);
-            pp_st_u16(v1 + 0x2C, (u16)(((sp44 + t1 + 3) & 0xFFFC) << 1));
-            goto L3498;
-        } else if (fmt != 3) {
-            t1 = pp_ld_u16(fp + 0x3E);
-            q = pp_ld_u16(fp + 0x3C);
-            goto L34AC;
+            cmd->skip_b = (u8)t0;
+            cmd->blocks_b = (u8)((len_b + t1 + 0x1F) >> 5);
+            q = t1;
         }
-        if (sp58 == 0) {
-            pp_st_u32(v1 + 0x30, 0);
-            pp_st_u8(v1 + 0x3D, 0);
+        t0 = A & 0x3F;
+        t2 = t0 & 0x1F;
+        if (voice->flags & 1) {
+            pieces_resolve(&cmd->pieces[0], (A >> 6) * 0x28u + base + 0x100, ((((len_a + t2 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
+            NAT_CALL(cmd->codebook = hw_codebook_fetch(base), cmd->codebook = pp_hw_codebook_fetch(base));
         } else {
-            u32 a0b = sp60 & 0x3F;
-            t1 = a0b & 0x1F;
-            pp_st_u32(v1 + 0x30, (sp60 >> 6) * 0x28u + pp_ld_u32(s0 + 0x2C) + 0x100);
-            pp_st_u16(v1 + 0x3A, 0);
-            pp_st_u8(v1 + 0x3F, (u8)a0b);
-            pp_st_u16(v1 + 0x38, (u16)(((((pp_ld_u32(fp + 0x48) + t1 + 0x1F) >> 5) + (u32)((s32)a0b / 32) + 1) >> 1) * 0x28u));
-            pp_st_u8(v1 + 0x3D, (u8)((pp_ld_u32(fp + 0x48) + t1 + 0x1F) >> 5));
-            pp_st_u16(fp + 0x3C, (u16)t1);
+            cmd->pieces[0].ram[0] = (A >> 6) * 0x28u + base + 0x100;
+            cmd->pieces[0].len[1] = 0;
+            cmd->pieces[0].len[0] = (u16)(((((len_a + t2 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u);
+            cmd->codebook = base;
         }
-        {
-            t1 = sp5C & 0x3F;
-            t2 = t1 & 0x1F;
-            pp_st_u32(v1 + 0x24, (sp5C >> 6) * 0x28u + pp_ld_u32(s0 + 0x2C) + 0x100);
-            pp_st_u16(v1 + 0x2E, 0);
-            pp_st_u16(v1 + 0x2C, (u16)(((((sp44 + t2 + 0x1F) >> 5) + (u32)((s32)t1 / 32) + 1) >> 1) * 0x28u));
-            pp_st_u32(v1 + 0x40, pp_ld_u32(s0 + 0x2C));
-        }
-    }
-L33D8:
-    q = pp_ld_u16(fp + 0x3C);
-    pp_st_u8(v1 + 0x3E, (u8)t1);
-    t1 = t2 & 0xFFFF;
-    pp_st_u8(v1 + 0x3C, (u8)((sp44 + t1 + 0x1F) >> 5));
-    goto L34AC;
-L3498:
-    pp_st_u8(v1 + 0x3C, 0);
-    pp_st_u8(v1 + 0x3E, (u8)t1);
-    pp_st_u16(v1 + 0x40, (u16)sp44);
-    q = pp_ld_u16(fp + 0x3C);
-L34AC:
-    pp_st_u16(v1 + 0x4E, (u16)t5);
-    if (t4 == (u32)-1) {
-        pp_st_u16(v1 + 0x48, 0x4000);
-    } else if (t4 == (u32)-2) {
-        pp_st_u16(v1 + 0x48, (u16)(sp54 + t1));
-        pp_st_u16(v1 + 0x4A, (u16)(sp54 + t1 - 0x20));
+        cmd->skip_a = (u8)t0;
+        t1 = t2 & 0xFFFFu;
+        cmd->blocks_a = (u8)((len_a + t1 + 0x1F) >> 5);
     } else {
-        pp_st_u16(v1 + 0x48, (u16)(sp54 + t1));
-        if (pp_ld_u32(v1 + 0x30) != 0)
-            pp_st_u16(v1 + 0x4A, (u16)((q + t4) | 0x8000u));
+        t1 = 0;
+    }
+
+    cmd->loop_skip = (u16)t5;
+    if (marker == (u32)-1) {
+        cmd->end_a = 0x4000;
+    } else if (marker == (u32)-2) {
+        cmd->end_a = (u16)(B + t1);
+        cmd->end_b = (u16)(B + t1 - 0x20);
+    } else {
+        cmd->end_a = (u16)(B + t1);
+        if (cmd->pieces[1].ram[0] != 0)
+            cmd->end_b = (u16)((q + marker) | 0x8000u);
         else
-            pp_st_u16(v1 + 0x4A, (u16)(t1 + t4));
+            cmd->end_b = (u16)(t1 + marker);
     }
-    pp_st_u8(s0 + 0x60, (u8)a2);
-    pp_st_u32(fp + 0x40, v1);
-    hw_env_update(s0, 0xC0, fp + 0x6B);
-    v1 = pp_ld_u32(fp + 0x40);
-    if (LDR(heap_8010FC80_3328, s0, active) == 1) {
-        for (u32 k = 0; k < 4; k++) {
-            s32 g = gain16(s0, k);
-            pp_st_u16(s0 + 0x18 + 2 * k, (u16)g);
-            pp_st_u32(v1 + 4 * k, (u32)g << 16);
+    voice->bit_index = (u8)bit_index;
+    NAT_CALL((nat_stage_bytes(NAT_FRAME_ADDR(FRAME_SIZE, STATE_OFFSET), &state, 1), hw_env_update(nat_map_n64(voice), SUBFRAME, NAT_FRAME_ADDR(FRAME_SIZE, STATE_OFFSET))),
+             pp_hw_env_update(voice, SUBFRAME, &state),
+             state = frame_byte_get(NAT_FRAME_ADDR(FRAME_SIZE, STATE_OFFSET)));
+    if (voice->active == 1) {
+        for (k = 0; k < 4; k++) {
+            s32 g = gain16(voice, (s32)k);
+
+            voice->fields18[k] = (u16)g;
+            cmd->start[k] = (u32)g << 16;
         }
-        pp_st_u32(v1 + 0x10, 0);
-        pp_st_u32(v1 + 0x14, 0);
-        pp_st_u32(v1 + 0x18, 0);
-        pp_st_u32(v1 + 0x1C, 0);
+        for (k = 0; k < 4; k++)
+            cmd->step[k] = 0;
     } else {
-        for (u32 k = 0; k < 4; k++)
-            pp_st_u32(v1 + 4 * k, (u32)(s32)pp_ld_s16(s0 + 0x18 + 2 * k) << 16);
-        for (u32 k = 0; k < 4; k++) {
-            s32 g = gain16(s0, k);
-            pp_st_u16(s0 + 0x18 + 2 * k, (u16)g);
-            pp_st_u32(v1 + 0x10 + 4 * k, (u32)pp_div_s32((s32)(((u32)g << 16) - pp_ld_u32(v1 + 4 * k)), 192));
+        for (k = 0; k < 4; k++)
+            cmd->start[k] = (u32)(s32)(s16)voice->fields18[k] << 16;
+        for (k = 0; k < 4; k++) {
+            s32 g = gain16(voice, (s32)k);
+
+            voice->fields18[k] = (u16)g;
+            cmd->step[k] = (u32)pp_div_s32((s32)(((u32)g << 16) - cmd->start[k]), 192);
         }
     }
-    pp_st_u16(v1 + 0x22, LDR(heap_8010FC80_3328, s0, rate));
-    pp_st_u32(fp + 0x40, v1);
-    f0 = f64_trunc_u32(LDR(heap_8010FC80_3328, s0, position));
-    v1 = pp_ld_u32(fp + 0x40);
-    pp_st_u16(v1 + 0x20, (u16)pp_f2i_u32((LDR(heap_8010FC80_3328, s0, position) - f0) * 65536.0));
-    pp_st_u32(v1 + 0x44, 0);
-    pp_st_u16(v1 + 0x4C, (u16)(pp_ld_u32(fp + 0x44) * ((u32)LDR(heap_8010FC80_3328, s0, rate) << 4) + pp_ld_u16(v1 + 0x20)));
-    v0 = BLOCK();
-    STR(heap_8010FC80_7744, v0, counter, (u16)(LDR(heap_8010FC80_7744, v0, counter) + 1));
-    hw_voice_advance(s0, 0xC0);
-    STR(heap_8010FC80_3328, s0, active, pp_ld_u8(fp + 0x6B));
+    cmd->rate = voice->rate;
+    NAT_CALL(f0 = f64_trunc_u32(voice->position), f0 = pp_f64_trunc_u32(voice->position));
+    cmd->phase = (u16)pp_f2i_u32((voice->position - f0) * 65536.0);
+    cmd->output = 0;
+    cmd->step_len = (u16)(len_a * ((u32)voice->rate << 4) + cmd->phase);
+    block = audio_block(USED);
+    block->count = (u16)(block->count + 1);
+    NAT_CALL(hw_voice_advance(nat_map_n64(voice), SUBFRAME), pp_hw_voice_advance(voice, SUBFRAME));
+    voice->active = state;
 }
 
 PPRet pp_thunk_hw_voice_build_sfd(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_hw_voice_build_sfd(a[0].v.i, a[1].v.i, a[2].v.i);
+    pp_hw_voice_build_sfd((AudioState *)nat_ptr(a[0].v.i), a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_hw_voice_build_sfd = { "hw_voice_build_sfd", 0x80012D18u, "iii", 'v', 32, pp_thunk_hw_voice_build_sfd, 'o' };

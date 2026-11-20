@@ -30,8 +30,8 @@ function	variable	record_type	kind	source	evidence
 *	*[0x801497C8]	GfxCmd	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): gfxp: display list cursor, 8-byte commands (frame_task_submit.c)
 *	*[0x801497F0]	heap_80097798_1088	native	decided	spec ptrfield / ptrglobal: 39981435/61077271 weighted votes, all functions
 *	*[0x801497F8]	CollPoly	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): g_polys: 24-byte collision polygons (track_collision.h, trk_poly_test.c)
-*	*[0x80149800]	heap_80097798_17952	native	trace	1150920/1155684 weighted votes, all functions
-*	*[0x80150E7C]	Slot136	placeholder	decided	arr_80150E68[5]: the base of the 136-byte venue object slots venue_placements_spawn walks ({object[3] s32 at +0, active s16 at +134}); no converted function reads it yet, the unit that does (venue_placements_spawn) types the array with a spec struct
+*	*[0x80149800]	heap_80097798_17952	native	decided	spec ptrfield / ptrglobal: 1150920/1155684 weighted votes, all functions
+*	*[0x80150E7C]	VenueSlot	native	decided	venue_slots: ptrglobal venue_slots VenueSlot (heap_types.spec, round 4): the base of the 136-byte venue object slots venue_placements_spawn walks (object[3] s32 at +0, active s16 at +134); a pointer of its own, no longer element 5 of arr_80150E68
 *	*[0x80150F38]	heap_800B2DF8_832	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): movcoll_bodies: the 64-byte body table in the 832-byte block (object_box_car_collide.c)
 *	*[0x801526DC]	RoadHeader	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): road header: six u16 counts (road_tables_init.c)
 *	*[0x801526F0]	heap_80097798_351456	native	decided	spec ptrfield / ptrglobal: 214471/214471 weighted votes, all functions
@@ -49,8 +49,11 @@ function	variable	record_type	kind	source	evidence
 *	heap_800CA3B4_89056.next	Block	native	decided	ptrfield: Block.next (heap_compact.c reads the same word as Block.next at +4)
 *	heap_8010FC80_6144.next_node	heap_8010FC80_6144	native	decided	ptrfield: the node's other link (hw_sample_cache_resolve.c)
 *	model_tabs.ptr	NlModel	placeholder	decided	ptrfield model_tabs_t +0 ext:NlModel (heap_types.spec, round 3): the loader's model records of the slot's resource (native/loaders/nl_objs.h)
+*	models.obj	Xform	native	decided	ptrfield ModelRec +8 Xform (heap_types.spec, round 4): the scene node transform, a 3x3 matrix at +0 and the position at +36, embedded in the node owner (pool transform, particle, object, menu row); written by scene_node_create, read by scene_node_world_pos, scene_node_matrix_get, car_anim_slot_update, car_spark_*
 *	players.handle	default_car_t	native	decided	ptrfield PlayerRec 72 default_car_t (heap_types.spec, round 3 U4): the address of one of the four default_car entries (the profile handle: its word is the ProfileSlot), set from the player port on first use; the chain slot -> ProfileData -> ProfileBlock (the note image) is typed in the same spec
 *	results_menu_x.ptr	NlModel	placeholder	decided	the same words as model_tabs.ptr (the legacy record name of 0x801161F4 + 8 * slot)
+*	text.bank	NlFontMetrics	placeholder	decided	ptrfield text_t +112 ext:NlFontMetrics (heap_types.spec, round 4): the loaded font (native/loaders/nl_formats.h); the model points at loader memory, the text_* functions read it through native/nat_font.h
+*	text.glyphs	NlFontGlyph	placeholder	decided	ptrfield text_t +128 ext:NlFontGlyph (heap_types.spec, round 4): the glyph records behind the font header (NlFontMetrics.glyph)
 pp_AnimateFlag	arg0	ptrshape_19	shape	shape	8 accesses offsets 14:s16,16:s16,20:s16,24:s8,25:s8,26:s8,44:u32,48:s32
 pp_RenameBlit	blit	Blit	native	decided	Blit.name +0, info +8, texIndex +12 (RenameBlit.c); Blit is the heap_types.spec struct
 pp_UpdateCarObj	car	Car	native	decided	the car record of the cars array (every access in UpdateCarObj.c is a Car member)

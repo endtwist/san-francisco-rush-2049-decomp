@@ -11,7 +11,6 @@ blast_effect_spawn	save/blast_effect_spawn.c:51:13	pp_blast_effect_spawn	registe
 blast_effect_spawn	save/blast_effect_spawn.c:53:35	pp_blast_effect_spawn	register_name	t0 + 8
 blast_effect_spawn	save/blast_effect_spawn.c:67:13	pp_blast_effect_spawn	register_name	t0
 car_anim_slot_init	render/car_anim_slot_init.c:39:9	pp_car_anim_slot_init	no_base	(pp_scene_node_matrix_get(hd) + 40)
-circuit_session_rebuild	modes/circuit_session_rebuild.c:170:173	pp_circuit_session_rebuild	expression	info + 20 + (i * 9 + (x >> 3)) * 1u
 game_results_exit	frontend/game_results_exit.c:38:12	w2_string	two_bases	tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
 game_results_exit	frontend/game_results_exit.c:38:28	w2_string	two_bases	LD(menu_assets.header) + idx_off
 game_results_exit	frontend/game_results_exit.c:79:17	pp_game_results_exit	expression	b - 0x4E
@@ -19,8 +18,6 @@ hud_coin_icons_draw	hud/hud_coin_icons_draw.c:61:47	pp_hud_coin_icons_draw	expre
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:62:74	pp_hud_coin_icons_draw	expression	a0 - 0x1C
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:70:55	pp_hud_coin_icons_draw	expression	a0 - 0x20
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c:71:61	pp_hud_coin_icons_draw	expression	a0 - 0x1C
-hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:282:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
-hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c:53:10	pp_hw_voice_build_sfd	no_accessor	BLOCK();
 pause_menu_draw	frontend/pause_menu_draw.c:55:35	pp_pause_menu_draw	no_base	(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u
 pause_panel_setup	frontend/pause_panel_setup.c:39:37	w2_str	two_bases	LD(g_lang_strs) + off
 pause_panel_setup	frontend/pause_panel_setup.c:60:30	pp_pause_panel_setup	two_bases	tab + off + 4
