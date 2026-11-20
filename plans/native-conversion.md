@@ -1759,3 +1759,73 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+## Round 4, U1-platform-handports (branch `native/r4-U1-platform-handports`, from `native/loop`)
+
+The assignment is 17 unit files, 7 hand ports (`rdl_sprintf_wrapper` / `rdl_text_printf` 0x800B4360 / 0x800BE9E8, `viewport_setup`, `trk_scenery_cull`, `pak_ghost_entry_add`, `pak_ghost_save`,
+`pak_note_check_repair`), the computed call of `pak_poll` and the platform check. Calls were recorded on a reference tree that is the merge base `c6757b7a` with the `PP_CALLREC` files of
+`native/loop` (`core.c`, `core.h`, `os_shim.c`, `runtime/Makefile`, `pp_registry.c`, `pp_rt.h`; a reference tree of `native/loop` itself does not link: the runner needs the native loaders), 22 sessions;
+24 addresses recorded, 15 have calls (`video_options_title_box_set`, `audio_options_title_box_set`, `options_title_box_place`, `results_standings_stunt_draw`, `ghost_save_update`, `game_late_init`, `pak_ghost_entry_add`,
+`pak_ghost_save` and `pak_note_check_repair` have none). The reference copy of `viewport_setup` is a file of its own in the reference tree (`boot/viewport_setup.c` with `#include "boot_vi.c"`), as the harness has no
+registry entry for a port of a built-in table.
+
+### Converted (diffcheck with the generated state module, perturbation 24, mutation V3 with `--per 12 --archive`)
+
+| function | ROM | file | cases (all kinds) | mutation |
+|---|---|---|---|---|
+| `text_sprintf` (callee) | 0x800B4360 | `game/render/rdl_text_sprintf.c` | 166 | 1 of 1 |
+| `text_printf` (callee) | 0x800BE9E8 | `game/render/rdl_text_printf.c` | 228 (14 seeds) | 1 of 1 |
+| `viewport_setup` (callee) | 0x80001B44 | `game/boot/viewport_setup.c` | 405 (24 seeds) | 11 of 11 (1 equivalent) |
+| `hud_lap_counter_anim` | 0x80107EDC | `game/hud/hud_lap_counter_anim.c` | 130 | 12 of 12 |
+| `options_screen_draw` | 0x8010AEAC | `game/frontend/options_screen_draw.c` | 465 (37 seeds) | 11 of 12 = 92% |
+| `audio_options_slide_draw` | 0x800FEE04 | `game/frontend/audio_options_slide_draw.c` | 237 (12 seeds) | 11 of 12 = 92% |
+| `video_options_names_layout` | 0x800B8650 | `game/objects/video_options_names_layout.c` | 248 (20 seeds) | 11 of 12 = 92% |
+| `video_options_title_box_set` | 0x800B574C | `game/audio/video_options_title_box_set.c` | 179 (64 seeds) | 9 of 9 |
+| `options_title_box_place` | 0x800DA174 | `game/frontend/options_title_box_place.c` | 173 (64 seeds) | 10 of 10 |
+| `audio_options_title_box_set` | 0x800D67C0 | `game/frontend/audio_options_title_box_set.c` | 179 (64 seeds) | 12 of 12 |
+| `battle_round_text_draw` | 0x8010B5D0 | `game/battle/battle_round_text_draw.c` | 113 | 8 of 9 = 89% |
+
+- The text routines take a format and a typed argument list instead of reading the caller's argument slots (`game/render/rdl_text.h`: `RdlArg`, an integer or a pointer, ended by `k == 0`; the thunk reads the
+  format to know which word is a `"%s"` pointer). No caller passes a floating point value (the 14 call sites in 12 files pass integers and string addresses), so the ROM routine's double and 64-bit layout has no native
+  counterpart. The argument words vsprintf walks are a local array staged into the original's frame words (`NAT_STAGE_U32V`, `nat_stage_u32v` in `nat_stage.h`): the harness compares them with the words the replayed
+  vsprintf read (changing one by one fails 52 cases). The two routines are split out of `rdl_hud.c` into files of their own (`render_adapters.mk` lists them; `rdl_hud_vararg_ports()` moved to `render_adapters.c`).
+  `callee_interfaces.tsv`: both rows are `native`.
+- `viewport_setup` is a boot hand port; the native version is its own file (`boot_adapters.c`, `runtime/Makefile` NATIVE_DEPS and `lib.mk` point at it; `bv_viewport_setup` is gone from `boot_vi.c`, its row
+  from `boot/test/oracle_boot.c`). The VI mode table at 0x8002B1B0 and the per-TV-type offset table at 0x8002AFF8 are ROM data of the boot block that no native array holds: they are read with `nat_peek_u32`
+  (state words of the model where a session read them). The recorded call is one (TV 1, mode 0, 320 x 220, no mode buffer); the 24 seeds take the 50 Hz branch, other types and modes, both table fields with bits above
+  the 10-bit masks and the branch with a mode buffer (viewport_scale with both quotients).
+- Seeds: `tools/native/targeted/r4_u1_*.py` (entry words and the callee log the original makes; the reference records the result: `seed_cases.py`). New helpers: `dcc_lib.kid` takes float arguments (`('f', bits)`) and
+  read words (`ins`); `inject_in.py` puts the words a callee reads (the upper-cased text `audio_options_slide_draw` draws) into the seeds the reference recorded, and the identity run of the reference
+  (`diffcheck --cases DIR --tree REFTREE FUNCTION`, no `--state`) passes them first; `nat_stage.h` gains `NAT_LOAD_BYTES` (a frame buffer starts from the bytes the original's frame held: a callee that writes it in part
+  reads the rest back) and `NAT_STAGE_BYTES`. `dc.py`: the mutation step tries each name of a two-name level-table entry (`text_printf / music_tempo_adjust`).
+- ROM constants compiled in with `dc-const`: the five limits of `audio_options_slide_draw` (0x80124828 ... 0x80124838) and the 32 words of the lap counter anchors of `hud_lap_counter_anim` (0x80115DA8; the
+  values come from the shipped `.data/.rodata` block `Rush2049-Mac/Resources/data/code/gamecode/data_8010FD80.bin`).
+- Survivors: `options_screen_draw` `<` to `<=` in the scroll test; `audio_options_slide_draw` `<` to `<=` against the colour threshold (0x80124838 lies inside the skip window of the angle test, so an angle equal to it
+  never reaches the colour test: equivalent); `video_options_names_layout` `<` to `<=` in the name-width test (equal width: the second measurement returns the same value); `battle_round_text_draw` the second state test (`st == 8`).
+- `pak_poll`: its four computed calls (`st_pak.error_callback`, word 0x80144008, always `pak_error_box` 0x800DE20C) have a static target set (`dispatch_targets.tsv`, `dispatch_units.txt`, rows appended to
+  `dispatch_sites.tsv` by hand: `dispatch_sites.py` stops on this tree at `audio/audio_thread_main.c:54`, a line the round 3 edit moved from 53; the integrator regenerates). `schedule.py`: `pak_poll` is convertible.
+- Schedule (`unblock.sh` on this branch): 86 units to convert (94 at the start of the round), `converted.tsv` has 11 rows of lane `r4-U1`. `callee_interfaces.tsv`: the rows at `convert` for the callees of this
+  assignment are `trk_scenery_cull`, `pak_ghost_entry_add`, `pak_ghost_save` (the rest, `crash_effect_spawn`, `road`, `race_branch_remap`, `ai_drive`, `highscore_name_entry_draw`, the five battle overlay functions,
+  belong to other tasks).
+
+### Platform layer (checked again, not changed)
+
+All 11 functions of the list have a body in `game/native/nat_platform.c`, a declaration in `nat_platform.h` and references in `platform_test.c` (2 to 16 each; grep, this round); `osPiStartDma` has no declaration and no body (`nat_platform.h` lists it as vanishing: native code
+has no cartridge addresses; the loaders read resources); `osViClock` is the variable `nat_vi_clock` (default 48681812, used by `osAiSetFrequency`); `pp_interp` and `pp_Hidden` are no ROM code in the end state
+(`interp` is a static function of `physics/enginetorque.c`, `Hidden` a static function of `boot/blit_hide_callback.c`, `hud/AnimateDot.c` and `hud/AnimateTraffic.c`; `grep pp_info_interp\|pp_info_Hidden game/` finds no registry entry).
+`tools/native/core_tests.sh` result: see the commit message of the last commit of this branch.
+
+### What remains of the assignment (not done)
+
+Measured: 11 of the 24 functions and callees of the entry are converted and verified (3 of the 7 hand ports/callees, 8 of the 17 unit files); `pak_poll` is convertible.
+
+- Units not converted: `hud_coin_icons_draw` (the 104-byte coin records at 0x801541A8, two 52-byte icon records per player, are not a model struct: the access trace names them as overlapping `unk_` and
+  `track_801527A4` members, so the unit needs a model type first, then `heap_types.spec` / `gen_native.py` and the serializer round trip; the anchor tables 0x80115E28 and 0x80394050 are rodata of two data
+  blocks), `AnimateFlag` (a seed generator for its text branch: the decompiled port reads two uninitialised locals, the low halves of `sp+0x84` and `sp+0x80`), `results_standings_stunt_draw` (no session calls it:
+  needs a seed generator of about 40 callee calls), `hud_finish_panel_anim` (calls `text_draw_wrapped`, which is not convertible: `schedule.md` reason `escape: text_draw_wrapped`), `ghost_save_update`
+  (calls `pak_ghost_save`), `pak_poll` (650 lines of goto-structured generated code over the pak spine; convertible, not started), `game_late_init` (convertible now that `viewport_setup` is native: about 30 callee calls
+  and 25 globals, no session calls it, so it needs a seed generator), `render_view` (needs `trk_scenery_cull` and a record type for the viewport pointer `vp`), `ui_frame_draw` (needs `render_view`).
+- Hand ports not converted: `trk_scenery_cull` (the per-track scenery mask tables at 0x8011B898 ... 0x8011E75C, 11 KB of boot-block rodata, have no native array and no loader; a native home for them is a model
+  decision), `pak_ghost_entry_add`, `pak_ghost_save`, `pak_note_check_repair` (the ghost note list: records of 0x30 / 0x300 bytes at 0x8013E5D8 / 0x8013C128 and the note object graph have no model type; no session
+  calls them, so the work is the model rows, a seed generator and the conversion).
+- `platform_test` and `platform_ref.c` were not extended: the existence of a body, a declaration and test references was checked for the 11 functions, the paths were not audited one by one.

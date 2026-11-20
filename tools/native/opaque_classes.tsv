@@ -1,10 +1,4 @@
 key	unit	file	line	function	class	rule	base	expression
-battle/battle_round_text_draw.c:38:60:ld:u32:?call:	battle_round_text_draw	battle/battle_round_text_draw.c	38:60	pp_battle_round_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
-battle/battle_round_text_draw.c:43:23:ld:u16:?call:	battle_round_text_draw	battle/battle_round_text_draw.c	43:23	pp_battle_round_text_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x70
-battle/battle_round_text_draw.c:44:19:ld:u32:?call:*5+?call:pp_ld_u16*4	battle_round_text_draw	battle/battle_round_text_draw.c	44:19	pp_battle_round_text_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + idx * 4u + st * 4u
-battle/battle_round_text_draw.c:52:23:ld:u16:?call:	battle_round_text_draw	battle/battle_round_text_draw.c	52:23	pp_battle_round_text_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x70
-battle/battle_round_text_draw.c:54:29:ld:u32:?call:	battle_round_text_draw	battle/battle_round_text_draw.c	54:29	pp_battle_round_text_draw	mech	var_index	var:rp	rp
-battle/battle_round_text_draw.c:54:58:ld:u32:?call:+?call:pp_ld_u16*4	battle_round_text_draw	battle/battle_round_text_draw.c	54:58	pp_battle_round_text_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + idx * 4u
 track/trk_road_tube.c:58:16:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	58:16	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
 track/trk_road_tube.c:70:17:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	70:17	pp_trk_road_tube	mech	var_index	var:r0	r0 + 88
 track/trk_road_tube.c:70:80:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	70:80	pp_trk_road_tube	mech	var_index	var:r0	r0 + 88

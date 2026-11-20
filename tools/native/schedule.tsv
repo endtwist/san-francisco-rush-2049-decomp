@@ -60,7 +60,7 @@ profile_load_or_init	save/profile_load_or_init.c	0x800CD058	todo	0	S44	1	yes
 trk_road_tube	track/trk_road_tube.c	0x800AD128	todo	0	S16	1	no	pointer: pointer variable r0 has no record type (unknown)
 world_raycast	track/world_raycast.c	0x800ADD58	todo	0	S17	1	no	escape: address 0 passed to trk_road_tube, which is not convertible
 car_scene_slots_init	audio/car_scene_slots_init.c	0x800B0C48	todo	1	S23	1	no	escape: address 0 passed to car_anim_slot_init, which is not convertible
-game_late_init	boot/game_late_init.c	0x800EEA7C	todo	1	S60	1	no	escape: address 0 passed to ROM-only function 0x80001B44 (disposition convert)
+game_late_init	boot/game_late_init.c	0x800EEA7C	todo	1	S60	1	yes	
 check_if_finished_resurrecting	cars/check_if_finished_resurrecting.c	0x800D1248	todo	1	S49	1	no	escape: address 0 passed to syminit, which is not convertible
 results_flow_update	frontend/results_flow_update.c	0x800F5F90	todo	1	S68	1	yes	
 text_draw_string	frontend/text_draw_string.c	0x800B6BEC	todo	1	S29	1	no	escape: address 0 passed to text_glyphs_emit, which is not convertible
@@ -524,6 +524,7 @@ frame_callbacks_init	boot/frame_callbacks_init.c	0x800B73E4	native				done
 sfx_flag_set_effects_volume	boot/sfx_flag_set_effects_volume.c	0x800FB234	native				done	
 struct_callback_init	boot/struct_callback_init.c	0x8010B528	native				done	
 title_pos_calc	boot/title_pos_calc.c	0x800A6244	native				done	
+viewport_setup	boot/viewport_setup.c	0x80001B44	native				done	
 DeathCam	camera/DeathCam.c	0x800EA108	native				done	
 UpdateCarObj	camera/UpdateCarObj.c	0x800EA2DC	native				done	
 View3Cam	camera/View3Cam.c	0x800EA3F4	native				done	

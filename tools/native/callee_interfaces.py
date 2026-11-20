@@ -119,7 +119,7 @@ ROM = {
     '0x800A2378': ('native', 'pak_note_flush_locked(PakNoteHandle *h, s32 mode)', 'converted, native signature (pak_note_flush_locked: game/save/pak_note_flush_locked.c); diffcheck + seeds + mutation V3 (round 3, U1-platform-handports)'),
     '0x800B4360': ('native', 'pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args)', 'converted, native signature (text_sprintf: game/render/rdl_text_sprintf.c; the arguments are the typed list of game/render/rdl_text.h, one per conversion of the format); diffcheck + mutation V3 (round 4, U1-platform-handports)'),
     '0x800BE9E8': ('native', 'pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)', 'converted, native signature (text_printf: game/render/rdl_text_printf.c; typed argument list as text_sprintf); diffcheck + seeds + mutation V3 (round 4, U1-platform-handports)'),
-    '0x80001B44': ('convert', 'viewport_setup(Viewport *, ...)', 'host function of boot/boot_adapters.c: no registry entry, takes the viewport record'),
+    '0x80001B44': ('native', 'pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)', 'converted, native signature (viewport_setup: game/boot/viewport_setup.c; the VI mode table is ROM data read through nat_peek_u32); diffcheck + seeds + mutation V3 (round 4, U1-platform-handports)'),
 }
 CONVERT_WHY = {
         '0x800A2378': 'pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)',
@@ -145,6 +145,7 @@ CONVERT_WHY = {
 
 # Where each platform / native / scalar callee is implemented: `file:function` (game/native), libc:/libz: names, `vanishes`
 IMPL = {
+    '0x80001B44': 'converted:game/boot/viewport_setup.c',
     '0x800B4360': 'converted:game/render/rdl_text_sprintf.c', '0x800BE9E8': 'converted:game/render/rdl_text_printf.c',
     'pp_copy': 'game/native/nat_host.h:nat_copy', 'pp_copy_block': 'game/native/nat_host.h:nat_copy_block',
     'pp_strcpy_': 'game/native/nat_host.h:nat_strcpy', 'pp_read_buf': 'libz:deflate',

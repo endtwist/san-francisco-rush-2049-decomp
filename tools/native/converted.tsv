@@ -1071,3 +1071,14 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+text_sprintf	render/rdl_text_sprintf.c	0x800B4360	r4-U1	types.h	PASS	166 cases
+text_printf	render/rdl_text_printf.c	0x800BE9E8	r4-U1	types.h	PASS	228 cases (14 seeds)
+hud_lap_counter_anim	hud/hud_lap_counter_anim.c	0x80107EDC	r4-U1	types.h	PASS	130 cases
+options_screen_draw	frontend/options_screen_draw.c	0x8010AEAC	r4-U1	types.h	PASS	465 cases (37 seeds)
+audio_options_slide_draw	frontend/audio_options_slide_draw.c	0x800FEE04	r4-U1	types.h	PASS	237 cases (12 seeds)
+video_options_names_layout	objects/video_options_names_layout.c	0x800B8650	r4-U1	types.h	PASS	248 cases (20 seeds)
+video_options_title_box_set	audio/video_options_title_box_set.c	0x800B574C	r4-U1	types.h	PASS	179 cases (64 seeds)
+options_title_box_place	frontend/options_title_box_place.c	0x800DA174	r4-U1	types.h	PASS	173 cases (64 seeds)
+audio_options_title_box_set	frontend/audio_options_title_box_set.c	0x800D67C0	r4-U1	types.h	PASS	179 cases (64 seeds)
+battle_round_text_draw	battle/battle_round_text_draw.c	0x8010B5D0	r4-U1	types.h	PASS	113 cases
+viewport_setup	boot/viewport_setup.c	0x80001B44	r4-U1	types.h	PASS	405 cases (24 seeds)

@@ -4,7 +4,6 @@ gain16	k	function not reached by the 22 sessions and no typed caller argument
 pp_anim_object_start	node	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_attract_text_draw	blt	the observed values are not in a modelled block (100% none)
 pp_attract_text_draw	t	function not reached by the 22 sessions and no typed caller argument
-pp_battle_round_text_draw	rp	the observed values are not in a modelled block (100% none)
 pp_blast_effect_spawn	rec	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_camera_scene_dir_get	out	function not reached by the 22 sessions and no typed caller argument
 pp_camera_scene_trigger_update	cam	the observed values are not in a modelled block (100% none)
