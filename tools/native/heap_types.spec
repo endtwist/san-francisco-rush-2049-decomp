@@ -1220,6 +1220,9 @@ ptrglobal viewport_ptr ViewRecord
 # pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
 ptrfield hw_t 712 heap_8010FC80_7744   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases in heap_8010FC80_7744 (trace)
 ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the observed bases in heap_8010FC80_1920 (trace)
+#   active 0x80038344 / freel 0x80038348: the heads of the codebook cache's active list and free list (hw_codebook_cache_init, hw_codebook_fetch: the nodes of unk_80038338)
+ptrglobal active heap_8010FC80_1920
+ptrglobal freel heap_8010FC80_1920
 ptrglobal unk_80038350 heap_8010FC80_6144   # 0x80038350: 1122/1122 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal head_038358 heap_8010FC80_6144   # 0x80038358: 932/932 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal unk_8003835C heap_8010FC80_6144   # 0x8003835C: 320/320 of the observed bases in heap_8010FC80_6144 (trace)

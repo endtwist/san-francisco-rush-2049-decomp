@@ -1196,25 +1196,27 @@
   "via": "native-diffcheck"
  },
  "hw_codebook_fetch": {
-  "code_lines": 41,
+  "cases": 680,
+  "code_lines": 42,
   "equivalent": 0,
-  "executed_lines": 41,
+  "executed_lines": 38,
   "killed": 8,
   "log": [
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 57: killed",
-   "' != ' -> ' == ' line 52: killed",
-   "' != ' -> ' == ' line 39: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' != ' -> ' == ' line 36: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 65: killed"
+   "' == ' -> ' != ' line 34: killed",
+   "' + ' -> ' - ' line 61: killed",
+   "' != ' -> ' == ' line 43: killed",
+   "' != ' -> ' == ' line 47: killed",
+   "' != ' -> ' == ' line 40: killed",
+   "' + ' -> ' - ' line 67: killed",
+   "' != ' -> ' == ' line 33: killed",
+   "' + 1)' -> ' + 5)' line 67: killed"
   ],
   "mutants": 8,
-  "sites_executed": 33,
-  "sites_total": 33,
+  "sites_executed": 8,
+  "sites_total": 11,
   "src": "game/audio/musyx/hw_codebook_fetch.c",
-  "src_sha": "b488bb46ecdf845fe1e9f94c5aec0e09292c393a69b761bb5130441015aeb9e0"
+  "src_sha": "dc7c8b8c86b6e89ac7e1ee9f6eecfa5a3c1b79ec94a26dc986b6836d108f872a",
+  "via": "native-diffcheck"
  },
  "hw_delay_alloc": {
   "code_lines": 17,
