@@ -657,6 +657,7 @@ struct RoadBranch 16
   next_pos 2 u16
   prev 4 s8
   prev_pos 6 u16
+  section 8 s8
   num  10 u16
   pts  12 ptr RoadPoint
 #   the model record an effect node drives (EffectNode.link; effect_node_texture_anim_step): the record table has no struct for it, only the
@@ -1013,8 +1014,10 @@ root car_param_vals 0x801112D0 CarParamVals 1
 #   branches of 16 bytes: type u8 +0, next s8 +1, nextPos u16 +2, prev s8 +4, ...) road_graph.branches points at; the block's size is fixed
 #   by its allocation site (heap_80097798_30656, every observed base of the word lands in it). Kept as the bytes the road graph code reads
 #   at record * 16 + offset.
+#   Round 4 (U3, race/branch.c): the table is typed as its 1916 branch records of 16 bytes (RoadBranch, above; section +8 is the route section the node
+#   belongs to, road_graph_link_build)
 struct RoadBranchTable 30656
-  b 0 u8[30656]
+  b 0 RoadBranch[1916:16]
 ptrfield road_graph_t 4 RoadBranchTable
 # ---- lane r1-B7: bytes of existing blocks that the access trace never touched but the converted functions read or write.
 # `extend BLOCK` adds members to a generated block (root name) or record type; N64 offsets inside the record; KIND[N:ES] is N elements ES bytes apart.

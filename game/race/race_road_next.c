@@ -33,8 +33,7 @@ void race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx)
             *out_branch = -1;
     } else {
         const RoadBranch *br;
-        NAT_IDX(branch, 256);
-        br = (const RoadBranch *)nat_obj_at(NAT_SID_RoadBranch, nat_map_n64(road_graph.branches) + (u32)branch * 16u);
+        br = &road_graph.branches->b[nat_idx(branch, 1916)];
         if (idx + 1 == (s32)br->num) {
             *out_idx = br->prev_pos;
             *out_branch = br->prev;

@@ -22722,6 +22722,7 @@ struct RoadBranch {
     u16 next_pos;  /* N64 +0x2 */
     s8 prev;  /* N64 +0x4 */
     u16 prev_pos;  /* N64 +0x6 */
+    s8 section;  /* N64 +0x8 */
     u16 num;  /* N64 +0xA */
     RoadPoint *pts;  /* N64 +0xC */
 };
@@ -22985,9 +22986,9 @@ struct CarParamVals {
     f32 v[3];  /* N64 +0x0 */
 };
 
-/* RoadBranchTable: 30656 bytes native, 30656 bytes N64 */
+/* RoadBranchTable: 45984 bytes native, 30656 bytes N64 */
 struct RoadBranchTable {
-    u8 b[30656];  /* N64 +0x0 */
+    RoadBranch b[1916];  /* N64 +0x0 */
 };
 
 /* HighName: 13 bytes native, 13 bytes N64 */
