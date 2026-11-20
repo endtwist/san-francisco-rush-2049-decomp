@@ -45,6 +45,7 @@ function	variable	record_type	kind	source	evidence
 *	*[0x8017A4F0]	heap_80097798_12864	native	trace	6/6 weighted votes, all functions
 *	heap_800CA3B4_89056.next	Block	native	decided	ptrfield: Block.next (heap_compact.c reads the same word as Block.next at +4)
 *	heap_8010FC80_6144.next_node	heap_8010FC80_6144	native	decided	ptrfield: the node's other link (hw_sample_cache_resolve.c)
+*	players.handle	default_car_t	native	decided	ptrfield PlayerRec 72 default_car_t (heap_types.spec, round 3 U4): the address of one of the four default_car entries (the profile handle: its word is the ProfileSlot), set from the player port on first use; the chain slot -> ProfileData -> ProfileBlock (the note image) is typed in the same spec
 pp_AnimateFlag	arg0	ptrshape_29	shape	shape	8 accesses offsets 14:s16,16:s16,20:s16,24:s8,25:s8,26:s8,44:u32,48:s32
 pp_RenameBlit	blit	Blit	native	decided	Blit.name +0, info +8, texIndex +12 (RenameBlit.c); Blit is the heap_types.spec struct
 pp_UpdateCarObj	car	Car	native	decided	the car record of the cars array (every access in UpdateCarObj.c is a Car member)

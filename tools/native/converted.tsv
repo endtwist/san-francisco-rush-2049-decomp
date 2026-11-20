@@ -923,3 +923,5 @@ circuit_stats_add	save/circuit_stats_add.c	0x800F43B8	r3-U4	types.h	PASS	240 cas
 circuit_code_pack	save/circuit_code_pack.c	0x800F45F8	r3-U4	types.h	PASS	265 cases
 pause_panel_clear	frontend/pause_panel_clear.c	0x800B4E68	r3-U4	types.h	PASS	118 cases
 race_stats_commit_mode2	ai/race_stats_commit_mode2.c	0x800F4FEC	r3-U4	types.h	PASS	158 cases
+prompt_box_title_draw	frontend/prompt_box_title_draw.c	0x800DC88C	r3-U4	types.h	PASS	64 cases
+prompt_box_title_three_options_draw	frontend/prompt_box_title_three_options_draw.c	0x800DC99C	r3-U4	types.h	PASS	192 cases

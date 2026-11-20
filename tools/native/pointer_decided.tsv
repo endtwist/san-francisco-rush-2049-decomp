@@ -46,3 +46,4 @@ pp_car_sfx_play_at	position	Vec3	placeholder	a world position rotated with mat3_
 *	*[0x80149770]	ObjTreeNode	native	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): level.object_tree: 28-byte tree nodes (race_car_object_hit_test.c)
 *	*[0x801526DC]	RoadHeader	native	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): road header: six u16 counts (road_tables_init.c)
 *	*[0x80150F38]	heap_800B2DF8_832	native	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): movcoll_bodies: the 64-byte body table in the 832-byte block (object_box_car_collide.c)
+*	players.handle	default_car_t	native	ptrfield PlayerRec 72 default_car_t (heap_types.spec, round 3 U4): the address of one of the four default_car entries (the profile handle: its word is the ProfileSlot), set from the player port on first use; the chain slot -> ProfileData -> ProfileBlock (the note image) is typed in the same spec
