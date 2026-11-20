@@ -484,20 +484,7 @@ s32 fe_car_ghost_next(u32 s1, s32 d)
     return (s32)s1;
 }
 
-/* ---- 0x8039156C ---------------------------------------------------------- */
-void fe_car_slots_reset(void)
-{
-    u32 v1 = 0x80153E88u;
-    for (s32 v0 = 0; v0 < 13; v0++, v1 += 8) pp_st_u8(v1 + 1, (u8)v0);
-    for (u32 r = 0x803BA230u; r != 0x803BA2F0u; r += 0x30) {
-        for (u32 k = 0xC; k != 0x3C; k += 0xC) {
-            u32 q = r + k % 0x30;
-            pp_st_u32(q, 0xFFFFFFFFu);
-            pp_st_u8(q + 5, 0xFF);
-            pp_st_u8(q + 4, 0);
-        }
-    }
-}
+/* 0x8039156C fe_car_slots_reset: native, game/frontend/fe_car_slots_reset.c */
 
 /* ---- 0x80391470 ---------------------------------------------------------- */
 static void rec18(u32 r)
@@ -744,7 +731,6 @@ static PPRet t_d494(const PPArg *a) { RET0; r.i = (u32)fe_car_row_ok((s32)a[0].v
 static PPRet t_e3bc(const PPArg *a) { RET0; fe_car_rows_build((s32)a[0].v.i); return r; }
 static PPRet t_ff04(const PPArg *a) { RET0; (void)a; fe_car_rows_setup(); return r; }
 static PPRet t_e200(const PPArg *a) { RET0; r.i = (u32)fe_car_ghost_next(a[0].v.i, (s32)a[1].v.i); return r; }
-static PPRet t_156c(const PPArg *a) { RET0; (void)a; fe_car_slots_reset(); return r; }
 static PPRet t_1470(const PPArg *a) { RET0; (void)a; fe_car_models_reset(); return r; }
 static PPRet t_d6a4(const PPArg *a) { RET0; fe_car_rows_update((s32)a[0].v.i); return r; }
 static const PPPortInfo e_leave = { "fe_car_leave", 0x8039D05Cu, "", 'v', 32, t_leave, 'A' };
@@ -754,8 +740,8 @@ static const PPPortInfo e_d494 = { "fe_car_row_ok", 0x8039D494u, "ii", 'i', 32, 
 static const PPPortInfo e_e3bc = { "fe_car_rows_build", 0x8039E3BCu, "i", 'v', 32, t_e3bc, 'A' };
 static const PPPortInfo e_ff04 = { "fe_car_rows_setup", 0x8039FF04u, "", 'v', 32, t_ff04, 'A' };
 static const PPPortInfo e_e200 = { "fe_car_ghost_next", 0x8039E200u, "ii", 'i', 32, t_e200, 'A' };
-static const PPPortInfo e_156c = { "fe_car_slots_reset", 0x8039156Cu, "", 'v', 32, t_156c, 'A' };
+extern const PPPortInfo pp_info_fe_car_slots_reset;   /* game/frontend/fe_car_slots_reset.c: native */
 static const PPPortInfo e_1470 = { "fe_car_models_reset", 0x80391470u, "", 'v', 32, t_1470, 'A' };
 static const PPPortInfo e_d6a4 = { "fe_car_rows_update", 0x8039D6A4u, "i", 'v', 32, t_d6a4, 'A' };
 const PPPortInfo *const fe10_carfns1_entries[] = { &e_leave, &e_0498, &e_d300, &e_d494, &e_e3bc, &e_ff04, &e_e200,
-                                                   &e_156c, &e_1470, &e_d6a4, NULL };
+                                                   &pp_info_fe_car_slots_reset, &e_1470, &e_d6a4, NULL };
