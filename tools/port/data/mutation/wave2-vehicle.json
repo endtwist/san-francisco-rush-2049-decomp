@@ -279,25 +279,28 @@
   "src_sha": "2882e9411d76507cbc5b9b61ca0c146443b194b111dca55b8ca153bfdf5500ac"
  },
  "controller_missing_ticker": {
-  "code_lines": 52,
+  "cases": 275,
+  "code_lines": 51,
   "equivalent": 0,
-  "executed_lines": 20,
-  "killed": 7,
+  "executed_lines": 51,
+  "killed": 9,
   "log": [
-   "' < ' -> ' <= ' line 23: killed",
-   "' == ' -> ' != ' line 22: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' < ' -> ' <= ' line 31: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 22: SURVIVED",
-   "' * ' -> ' + ' line 25: killed",
-   "' * ' -> ' + ' line 25: killed",
-   "' == ' -> ' != ' line 25: killed"
+   "' == ' -> ' != ' line 44: killed",
+   "' - ' -> ' + ' line 78: killed",
+   "' < ' -> ' <= ' line 45: killed",
+   "' - ' -> ' + ' line 79: killed",
+   "' + ' -> ' - ' line 59: killed",
+   "' == ' -> ' != ' line 46: killed",
+   "' < ' -> ' <= ' line 51: killed",
+   "' < ' -> ' <= ' line 79: killed",
+   "' + 1)' -> ' + 5)' line 59: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 8,
-  "sites_total": 39,
+  "mutants": 9,
+  "sites_executed": 9,
+  "sites_total": 9,
   "src": "game/race/controller_missing_ticker.c",
-  "src_sha": "23f6cbe476d1a314f1a6832cdc1e2540f9e03890e249fdf65f6bd45e4947aeea"
+  "src_sha": "b96f2f60765b9e5a3025ff6b5009c205822134622641a87c1c68f0d9580ede68",
+  "via": "native-diffcheck"
  },
  "controls_map_apply": {
   "code_lines": 29,

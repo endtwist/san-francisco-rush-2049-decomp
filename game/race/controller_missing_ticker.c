@@ -13,65 +13,74 @@
  * line has scrolled fully off the left edge (text_width measures it) it wraps to 320.
  *
  * ROM: 0x800FBC30 (496 bytes)
+ * Native: the pads are pads[] (PadState.connected), the language strings are entries of lang_text.strs (native/nat_str.h, byte offsets 496 .. 512), the scroll
+ * position is controller_missing_x and the first pad without a controller unk_801613B0. The two buffers the original kept in its 264-byte frame (the number at
+ * +0, 8 bytes; the line at +8, 256 bytes) are local arrays that get the address of those frame slots (nat_frame_local) for the callees that still take
+ * N64 addresses (sprintf, strcat, text_draw, text_width, and the two format strings, which are ROM data); the callees' writes into them land in the locals.
+ * The font lock is the queue at 0x801461D0 (platform state).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
 void pp_controller_missing_ticker(void);
 
 void pp_controller_missing_ticker(void)
 {
-    PP_FRAME(_fp, 264);
-    {
-        s32 n;
-        s32 i;
-        u32 obj;
-        u32 v;
-        s32 x;
-        s32 w;
-        n = LD(g_game_mode) == 2 ? 1 : (s32)LD(g_num_humans);
-        for (i = 0; i < n; i++)
-            {
-                if (pp_ld_s8(0x80156CF0u + (u32)(i * 16) * 1u) == 0)
-                    {
-                        break;
-                    }
-            }
-        pp_st_s32(0x801613B0u, i);
-        if (!(i < n))
-            {
-                ST(controller_missing_x, 320);
-                return;
-            }
-        rom_sprintf(_fp + 0, 0x80120308u, i + 1);
-        obj = LD(g_lang_strs);
-        (s32)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai(_fp + 8), pp_ai(0x8012030Cu), pp_ai(pp_ld_u32(obj + 496 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 500 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 504 * 1u)), pp_ai((u32)n), pp_ai(pp_ld_u32(obj + 508 * 1u)));
-        rom_strcat(_fp + 8, pp_ld_u32(LD(g_lang_strs) + 512 * 1u));
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(11);
-        rom_osSendMesg(0x801461D0u, 0, 0);
-        text_color_set(22);
-        v = LD(g_gstate);
-        if (!(v & 1) && !(v & 2))
-            {
-                if ((v & 1073741824) || (v & 4) || (v & 8))
-                    {
-                        text_draw((s32)(s16)LD(controller_missing_x), 8, _fp + 8);
-                    }
-                else
-                    {
-                        text_draw((s32)(s16)LD(controller_missing_x), 205, _fp + 8);
-                    }
-            }
-        x = LD(controller_missing_x);
-        w = text_width(_fp + 8, -1);
-        ST(controller_missing_x, x - 1);
-        if (x - 1 < -w)
-            {
-                ST(controller_missing_x, 320);
-            }
+    u8 number[8];
+    u8 line[256];
+    u32 number_addr;
+    u32 line_addr;
+    s32 n;
+    s32 i;
+    u32 state;
+    s32 x;
+    s32 w;
+
+    n = game_mode == 2 ? 1 : (s32)num_humans;
+    for (i = 0; i < n; i++) {
+        if (NAT_AT(pads, i).connected == 0) {
+            break;
+        }
     }
+    unk_801613B0 = i;
+    if (!(i < n)) {
+        controller_missing_x = 320;
+        return;
+    }
+    memset(number, 0, sizeof number);
+    memset(line, 0, sizeof line);
+    number_addr = nat_frame_local(number, sizeof number, 264, 0);
+    line_addr = nat_frame_local(line, sizeof line, 264, 8);
+    rom_sprintf(number_addr, 0x80120308u, i + 1);
+    (void)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai(line_addr), pp_ai(0x8012030Cu), pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 496))), pp_ai(number_addr),
+                    pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 500))), pp_ai(number_addr), pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 504))), pp_ai((u32)n),
+                    pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 508))));
+    rom_strcat(line_addr, nat_map_n64(nat_str_entry(lang_text.strs, 512)));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(11);
+    rom_osSendMesg(0x801461D0u, 0, 0);
+    text_color_set(22);
+    state = gstate;
+    if (!(state & 1) && !(state & 2)) {
+        if ((state & 1073741824) || (state & 4) || (state & 8)) {
+            text_draw((s32)(s16)controller_missing_x, 8, line_addr);
+        } else {
+            text_draw((s32)(s16)controller_missing_x, 205, line_addr);
+        }
+    }
+    x = controller_missing_x;
+    w = text_width(line_addr, -1);
+    controller_missing_x = x - 1;
+    if (x - 1 < -w) {
+        controller_missing_x = 320;
+    }
+    nat_local_release(number);
+    nat_local_release(line);
 }
 
 PPRet pp_thunk_controller_missing_ticker(const PPArg *a)
