@@ -26,8 +26,7 @@ python3 tools/native/integrate/tg_entries.py
 # the spec that needs a recording of another function
 HFL_CASES=$C python3 $T/seed_cases.py --cases "$C" --ref-tree "$REF" --tree game --fn 0x8010FCC0 --spec $T/r2_B3/heap_free_locked_tail.py 2>&1 | tail -1
 
-# 2. specs without a TEMPLATE line (named by function and entry here); pak_note_flush and the U1 profile setters need the dc-inline copies of the
-#    pak ports in the reference tree (they are in fe10_ptpak.c there): not run, see plans/native-conversion.md
+# 2. specs without a TEMPLATE line (named by function and entry here)
 sc pak_note_flush_locked r3_u1_pak_note_flush_locked.py --dc-tree game
 sc pak_port_flush r3_u1_pak_port_flush.py --dc-tree game
 sc prompt_box_title_draw r3_u4_prompt_box_title.py
@@ -42,6 +41,16 @@ sc 0x80109A60 r2_B6_AnimateDot.py          # AnimateDot: the 60k-seed specs of r
 for t in 0 1 2 3; do
   echo "== car_spark_update_tire$t"
   python3 $T/r2_b4_seed.py --cases "$C" --ref-tree "$REF" --fn car_spark_update_tire$t --spec $T/r3_b7_car_spark_update.py --entry seeds_t$t 2>&1 | tail -2 | cut -c1-200
+done
+
+# 2b. the U1 specs whose functions call the pak ports directly (dc-inline): the reference tree needs files of their own for those ports (splitref.py, on a copy)
+REF2=$W/ref2/game
+if [ ! -d "$REF2" ]; then mkdir -p "$W/ref2"; cp -R "$REF" "$REF2"; python3 tools/native/integrate/splitref.py "$REF2"; fi
+for p in "pak_note_flush r3_u1_pak_note_flush.py" "pak_error_box r3_u1_pak_error_box.py" "profile_ctrl_config_set r3_u1_profile_ctrl_config_set.py" \
+         "profile_progress_erase r3_u1_profile_progress_erase.py" "profile_track_set r3_u1_profile_setters.py"; do
+  set -- $p
+  echo "== $1"
+  python3 $T/seed_cases.py --cases "$C" --ref-tree "$REF2" --tree game --fn $1 --spec $T/$2 --dc-tree game 2>&1 | tail -2 | cut -c1-200
 done
 
 # 3. generators with their own command line
