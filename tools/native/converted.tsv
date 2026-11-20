@@ -899,3 +899,24 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+_tr_flush_block	inflate/_tr_flush_block.c	0x800A99C8	r3-U5-pointers-physics-render-inflate	types.h	PASS	3105 cases; 216 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+_tr_init	inflate/_tr_init.c	0x800AAB3C	r3-U5-pointers-physics-render-inflate	types.h	PASS	234 cases
+_tr_stored_block	inflate/_tr_stored_block.c	0x800A8D9C	r3-U5-pointers-physics-render-inflate	types.h	PASS	4080 cases
+_tr_tally	inflate/_tr_tally.c	0x800AA028	r3-U5-pointers-physics-render-inflate	types.h	PASS	7578 cases; 113 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+bi_windup	inflate/bi_windup.c	0x800A8174	r3-U5-pointers-physics-render-inflate	types.h	PASS	4161 cases; 290 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+build_tree	inflate/build_tree.c	0x800A9390	r3-U5-pointers-physics-render-inflate	types.h	PASS	1369 cases; 10 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+car_orient_on_path	camera/car_orient_on_path.c	0x800C46D0	r3-U5-pointers-physics-render-inflate	types.h	PASS	301 cases; 44 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+car_place_on_path	cars/car_place_on_path.c	0x800C4F68	r3-U5-pointers-physics-render-inflate	types.h	PASS	2050 cases
+compress_block	inflate/compress_block.c	0x800A8284	r3-U5-pointers-physics-render-inflate	types.h	PASS	4090 cases; 103 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+deflate_slow	inflate/deflate_slow.c	0x800AA708	r3-U5-pointers-physics-render-inflate	types.h	PASS	1925 cases; 64 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+fill_window	inflate/fill_window.c	0x800AA454	r3-U5-pointers-physics-render-inflate	types.h	PASS	1967 cases; 21 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+flush_pending	inflate/flush_pending.c	0x800A80D0	r3-U5-pointers-physics-render-inflate	types.h	PASS	1067 cases; 14 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+gen_bitlen	inflate/gen_bitlen.c	0x800A9054	r3-U5-pointers-physics-render-inflate	types.h	PASS	980 cases; 194 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+gen_codes	inflate/gen_codes.c	0x800A8F64	r3-U5-pointers-physics-render-inflate	types.h	PASS	2204 cases; 99 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+init_block	inflate/init_block.c	0x800A81FC	r3-U5-pointers-physics-render-inflate	types.h	PASS	156 cases
+init_camera_on_track	camera/init_camera_on_track.c	0x800EB690	r3-U5-pointers-physics-render-inflate	types.h	PASS	1238 cases; 34 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+longest_match	inflate/longest_match.c	0x800AA224	r3-U5-pointers-physics-render-inflate	types.h	PASS	19320 cases; 201 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+model_record_f10_get	render/model_record_f10_get.c	0x800ABB58	r3-U5-pointers-physics-render-inflate	types.h	PASS	771 cases; 64 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+pqdownheap	inflate/pqdownheap.c	0x800A928C	r3-U5-pointers-physics-render-inflate	types.h	PASS	859 cases; 33 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+scan_tree	inflate/scan_tree.c	0x800A9710	r3-U5-pointers-physics-render-inflate	types.h	PASS	1809 cases; 280 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)
+send_tree	inflate/send_tree.c	0x800A8778	r3-U5-pointers-physics-render-inflate	types.h	PASS	4428 cases; 31 perturbed variants outside the domain left out by hash (tools/native/targeted/r3_u5_skips.tsv)

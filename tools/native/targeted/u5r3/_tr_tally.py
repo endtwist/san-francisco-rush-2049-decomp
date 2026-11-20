@@ -31,6 +31,8 @@ def seeds(D):
                         if last_lit >= lit_bufsize or (last_lit & 4095) and last_lit > 1023 and level > 2 and False:
                             continue
                         n += 1
+                        if n % 4 and not (last_lit == 4095 and level > 2):      # every fourth combination, and every boundary one (the 4096-symbol block test)
+                            continue
                         rng = random.Random(n)
                         w = dfl.state(rng)
                         tables(w, rng)

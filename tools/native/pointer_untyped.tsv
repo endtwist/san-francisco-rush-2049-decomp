@@ -1,5 +1,4 @@
 function	variable	reason
-*	routes.points	a pointer word with no trace evidence in the 22 sessions (routes.points): its pointee needs deciding, then a `ptrfield` line in heap_types.spec
 fail_delete	handle	function not reached by the 22 sessions and no typed caller argument
 gain16	k	function not reached by the 22 sessions and no typed caller argument
 lfo	ph_addr	function not reached by the 22 sessions and no typed caller argument
@@ -8,43 +7,26 @@ pp___ecvt_internal	p	function not reached by the 22 sessions and no typed caller
 pp___ecvt_internal	signp	function not reached by the 22 sessions and no typed caller argument
 pp___round_helper	exponent	function not reached by the 22 sessions and no typed caller argument
 pp___round_helper	sign	function not reached by the 22 sessions and no typed caller argument
-pp__tr_flush_block	s	function not reached by the 22 sessions and no typed caller argument
-pp__tr_stored_block	s	function not reached by the 22 sessions and no typed caller argument
-pp__tr_tally	lc	function not reached by the 22 sessions and no typed caller argument
 pp_anim_object_start	node	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_attract_text_draw	blt	the observed values are not in a modelled block (100% none)
 pp_attract_text_draw	t	function not reached by the 22 sessions and no typed caller argument
 pp_battle_round_text_draw	rp	the observed values are not in a modelled block (100% none)
-pp_bi_windup	s	function not reached by the 22 sessions and no typed caller argument
 pp_blast_effect_spawn	rec	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_build_bl_tree	s	function not reached by the 22 sessions and no typed caller argument
-pp_build_tree	desc	function not reached by the 22 sessions and no typed caller argument
 pp_camera_scene_dir_get	out	function not reached by the 22 sessions and no typed caller argument
 pp_camera_scene_trigger_update	cam	the observed values are not in a modelled block (100% none)
 pp_car_exhaust_flames_update	src	interior type hud_options+*: the variable is only passed on, no access gives a shape
 pp_car_explosion_spawn	node	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_car_orient_on_path	rec	function not reached by the 22 sessions and no typed caller argument
 pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, no access gives a shape
 pp_code_bits_read	arg0	function not reached by the 22 sessions and no typed caller argument
 pp_code_string_encode	out	the observed values are not in a modelled block (100% none)
-pp_compress_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_controls_map_apply	config	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_copy_block	s	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
 pp_debris_remove	m	no usable type (nostruct)
-pp_deflate_slow	s	function not reached by the 22 sessions and no typed caller argument
-pp_fill_window	s	function not reached by the 22 sessions and no typed caller argument
-pp_flush_pending	strm	function not reached by the 22 sessions and no typed caller argument
-pp_gen_bitlen	desc	function not reached by the 22 sessions and no typed caller argument
-pp_gen_codes	bl_count	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_load_inflate	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_slot_bind	h	no usable type (nostruct)
 pp_hw_subframe_build	_t2	the observed values are not in a modelled block (100% none)
 pp_layer_set	state	the observed values are not in a modelled block (100% none)
 pp_layer_stop	e	the observed values are not in a modelled block (100% none)
-pp_longest_match	match	function not reached by the 22 sessions and no typed caller argument
-pp_longest_match	s	function not reached by the 22 sessions and no typed caller argument
-pp_longest_match	scan	function not reached by the 22 sessions and no typed caller argument
 pp_modf	ip	function not reached by the 22 sessions and no typed caller argument
 pp_name_entry_init	profile	the observed values are not in a modelled block (100% none)
 pp_pak_block_verify	handle	function not reached by the 22 sessions and no typed caller argument
@@ -68,7 +50,6 @@ pp_profile_track_option_set	t0	function not reached by the 22 sessions and no ty
 pp_prompt_box_update	arg1	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg2	function not reached by the 22 sessions and no typed caller argument
 pp_prompt_box_update	arg3	function not reached by the 22 sessions and no typed caller argument
-pp_read_buf	strm	function not reached by the 22 sessions and no typed caller argument
 pp_render_display_list	rect	function not reached by the 22 sessions and no typed caller argument
 pp_render_view	vp	the observed values are not in a modelled block (100% none)
 pp_s3d_emitter_calc	dop	function not reached by the 22 sessions and no typed caller argument
@@ -81,10 +62,7 @@ pp_s3d_emitter_shutdown	state	function not reached by the 22 sessions and no typ
 pp_s3d_fx_params_set	em	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_running_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
 pp_s3d_starting_emitter_add	object	function not reached by the 22 sessions and no typed caller argument
-pp_scan_tree	max_code	function not reached by the 22 sessions and no typed caller argument
-pp_scan_tree	s	function not reached by the 22 sessions and no typed caller argument
 pp_scene_node_model_draw	set	mixed evidence: top container heap_80097798_285280 has 49% of the votes
-pp_send_all_trees	s	function not reached by the 22 sessions and no typed caller argument
 pp_seqCrossFade	result	function not reached by the 22 sessions and no typed caller argument
 pp_seqStartPlay	map	interior type seq+*: the variable is only passed on, no access gives a shape
 pp_seq_track_events_handle	_t1	mixed evidence: top container unk_80044514 has 16% of the votes

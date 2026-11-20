@@ -463,25 +463,31 @@
   "via": "native-diffcheck"
  },
  "init_camera_on_track": {
-  "code_lines": 41,
-  "equivalent": 2,
-  "executed_lines": 39,
-  "killed": 5,
+  "cases": 1238,
+  "code_lines": 45,
+  "equivalent": 0,
+  "executed_lines": 45,
+  "killed": 10,
   "log": [
-   "' >= ' -> ' > ' line 17: killed",
-   "' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 47: killed",
-   "' + ' -> ' - ' line 48: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 15: EQUIVALENT (identical object)",
-   "'0x1.9000000000000p+7f' -> '(0x1.9000000000000p+7f * 1.0001f)' line 33: SURVIVED"
+   "' != ' -> ' == ' line 59: killed",
+   "' - ' -> ' + ' line 57: killed",
+   "' * ' -> ' + ' line 71: SURVIVED",
+   "' < ' -> ' <= ' line 58: killed",
+   "' + ' -> ' - ' line 34: killed",
+   "' * ' -> ' + ' line 69: killed",
+   "' != ' -> ' == ' line 52: killed",
+   "' >= ' -> ' > ' line 43: killed",
+   "' - ' -> ' + ' line 56: killed",
+   "' != ' -> ' == ' line 53: killed",
+   "' + ' -> ' - ' line 71: SURVIVED",
+   "' * ' -> ' + ' line 58: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 172,
-  "sites_total": 176,
+  "mutants": 12,
+  "sites_executed": 17,
+  "sites_total": 17,
   "src": "game/camera/init_camera_on_track.c",
-  "src_sha": "4c3f907079b2a2b195e744b55fd9880cff8db3a657f2f133476d3bbb5d7085b1"
+  "src_sha": "7da3ccf383190044d8b8b86fa2689f1880fbb5575278cafbb216e7dd9d721269",
+  "via": "native-diffcheck"
  },
  "object_bytes23_sum": {
   "code_lines": 7,

@@ -1256,3 +1256,87 @@ the 42 of B1, B2, B3, B4, B6, U3, U4, U6 whose lane did not finish or re-run it)
 - `gram.py --native-head` on the 22 sessions (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base): 22 of 22 sessions identical in every field, 140,876 fields, 573 s wall (the run before the last model change: 515 s, the same fields).
 - `game/run_all.sh` (`GC_BUILD_DIR=/tmp/fsLoop2/ra`, `-j 2`): 14 pass, 0 fail, 9 skip (the six oracle suites and the `race` stage defer to the switch; `ai` has no suite; `track` needs the legacy dumps).
 - `make -C game/runtime regcheck`: 0 errors (3,398 call sites, 1,114 inlined copies, 35 allow-listed lines).
+
+## Round 3, U5-pointers-physics-render-inflate (branch `native/r3-U5-pointers-physics-render-inflate`)
+
+Assignment: physics, camera, render, cars, ai, inflate and runtime shims (39 units). **Converted and verified: 21 of the 39** (all `native` in `schedule.tsv`, lane `r3-U5-pointers-physics-render-inflate` in `converted.tsv`): 17 of the 18 units of `game/inflate`
+(every one but `deflate_mem`: `_tr_init`, `_tr_tally`, `bi_windup`, `compress_block`, `fill_window`, `flush_pending`, `gen_bitlen`, `gen_codes`, `init_block`, `longest_match`,
+`pqdownheap`, `scan_tree`, `send_tree`, `_tr_stored_block`, `build_tree`, `_tr_flush_block`, `deflate_slow`) and four camera / car / render units (`model_record_f10_get`,
+`init_camera_on_track`, `car_orient_on_path`, `car_place_on_path`).
+
+| function | cases (targeted seeds + recorded + perturbed, passing / left out) | mutation (`--per 12`) |
+|---|---:|---|
+| `_tr_flush_block` | 288 seeds + 3033 perturbed, 3105 / 216 | 9/11 (82%) |
+| `_tr_init` | 18 seeds + 216 perturbed, 234 / 0 | no mutable site |
+| `_tr_stored_block` | 336 seeds + 3744 perturbed, 4080 / 0 | 6/6 (100%) |
+| `_tr_tally` | 684 seeds + 7524 perturbed, 7578 / 113 | 11/12 (92%) |
+| `bi_windup` | 420 seeds + 4400 perturbed, 4161 / 290 | 2/2 (100%) |
+| `build_tree` | 108 seeds + 1271 perturbed, 1369 / 10 | 9/9 (100%) |
+| `car_orient_on_path` | 42 seeds + 309 perturbed, 301 / 44 | 12/12 (100%) |
+| `car_place_on_path` | 384 seeds + 2152 perturbed, 2050 / 0 | 12/12 (100%) |
+| `compress_block` | 360 seeds + 3858 perturbed, 4090 / 103 | 11/11 (100%) |
+| `deflate_slow` | 328 seeds + 1663 perturbed, 1925 / 64 | 10/11 (91%) |
+| `fill_window` | 168 seeds + 1831 perturbed, 1967 / 21 | 9/10 (90%) |
+| `flush_pending` | 120 seeds + 1015 perturbed, 1067 / 14 | 4/4 (100%) |
+| `gen_bitlen` | 96 seeds + 1079 perturbed, 980 / 194 | 12/12 (100%) |
+| `gen_codes` | 189 seeds + 2192 perturbed, 2204 / 99 | 5/5 (100%) |
+| `init_block` | 12 seeds + 144 perturbed, 156 / 0 | 3/3 (100%) |
+| `init_camera_on_track` | 147 seeds + 1129 perturbed, 1238 / 34 | 10/12 (83%) |
+| `longest_match` | 1556 seeds + 18451 perturbed, 19320 / 201 | 10/10 (100%) |
+| `model_record_f10_get` | 108 seeds + 1221 perturbed, 771 / 64 | 1/2 (50%) |
+| `pqdownheap` | 102 seeds + 1191 perturbed, 859 / 33 | 3/3 (100%) |
+| `scan_tree` | 174 seeds + 2014 perturbed, 1809 / 280 | 12/12 (100%) |
+| `send_tree` | 375 seeds + 4263 perturbed, 4428 / 31 | 12/12 (100%) |
+
+**Mutation.** Every row is at or above the V3 bar of 80% except `model_record_f10_get` (1 of 2): the survivor is `idx >= lang.unk_0_0` to `>`, which differs only for an id equal to the list count, where the original returns before it reads the table, so no case can hold the table words the mutant would read (the recorded and the targeted cases pass; the mutant is unreachable by the harness, not an untested branch). The survivors of the other rows are single mutants, not argued equivalent: `_tr_tally` `dcode < D_CODES` to `<=` (reads `dyn_dtree[30].freq`, which no case makes non-zero), `fill_window` and `deflate_slow` `lookahead < MIN_LOOKAHEAD` to `<=` (no case holds a lookahead of exactly 262 at that test), `_tr_flush_block` two `+` to `-` in `opt_lenb = (opt_len + 3 + 7) >> 3` (a 4-bit change that no case turns into a different block type), `init_camera_on_track` two mutants of the height `pos[1]` of the random placement (the callee log only holds the address of that vector, so its value is not observed). Boundary seeds for these were not added in this attempt. `_tr_init` has no mutable site (its code is calls and stores).
+
+**How they are verified.** `tools/native/diffcheck` with the generated state module, perturbation 12, the recorded cases of the 22 sessions
+where a session calls the unit (`model_record_f10_get`, `init_camera_on_track`, `car_orient_on_path`, `car_place_on_path`), and for every unit no session calls (all of
+`game/inflate`) targeted seeds whose result is the reference's (`tools/native/targeted/u5r3/*.py`: `dfl.py` / `dfl2.py` are the shared builders of an `internal_state`, the static
+trees and a Huffman heap as `build_tree` leaves it, the state `deflate_mem` hands `deflate_slow`; the seeds of `flush_pending` and `init_camera_on_track` / `car_orient_on_path` /
+`car_place_on_path` declare the callee log, with floats as the IEEE bits). The reference is the merge base's unconverted port (`ref/game` of the build recipe). Cases left out by hash are in
+`tools/native/targeted/r3_u5_skips.tsv` with the reason of each group, and every group is a perturbed variant outside the domain:
+
+- `fault`: a pointer word perturbed into a non-pointer, or a length beyond the buffers: the original reads through it as a raw address, the native state has no object there (the replay faults);
+- `oob` / `len15` / `bits` / `negmax` / `treeidx` / `window`: a perturbed counter, index or code length that lands outside the buffer or array the native code (or the thunk) bounds
+  (`pending`, `last_lit`, `strstart`, `cur_match`, `max_code`, a code length above 15 / 16): the original writes or reads the neighbouring words of RDRAM, native code cannot;
+- `overlay`: dead bytes of the shared `pending_buf` / `d_buf` / `l_buf` allocation (zlib's overlay): the original leaves the last writer of the shared bytes, the native code keeps the arrays
+  apart and the live bytes are equal;
+- `uninit_heading` (`car_orient_on_path`): `matrix_heading` leaves its out value unwritten in the recording and the original then reads that stack slot (an uninitialised local).
+
+**Method that unblocks the "callee takes the address of a local" units.** Round 2 listed `init_camera_on_track`, `car_orient_on_path` and `car_place_on_path` as blocked on a callee that
+takes the address of a local. `nat_local_addr` (`native/nat_buf.h`) gives a native local a pseudo stack address for the call and the harness applies the callee's recorded writes to it, so the
+callee stays a registry call; the route and road tables are typed views the thunk gathers (`RoadPointV`, `RoadView`, `Position16V`, the B6 pattern) and the checkpoint records are read through
+`cp_first_point` and the `.node` member (the table `checkpoints[]` starts 12 bytes after the header word `0x80151CE8` that the original names).
+
+**Thunks of the deflate units** (`game/inflate/deflate_thunk.h`). The state `internal_state` is a native record; its `window`, `prev`, `head`, `pending_buf`, `l_buf`, `d_buf` and the stream's
+`next_in` / `next_out` are raw heap bytes the model does not type. A thunk binds a host copy of each buffer to its member for the call (`dfl_bind`, halfword arrays `dfl_bind16`), runs the
+function and writes back only the bytes or halfwords the call changed (the buffers overlay each other in the game's allocation). Sizes are fixed (the state's own sizes are words a call may
+not read and a replay holds as 0). Native code uses the members as ordinary `u8 *` / `u16 *`.
+
+**Harness change** (`tools/native/harness/dc_main.c`): when a targeted seed lists no call of an inline callee (`dc-inline`, here `memcpy` 0x80007C68 in `flush_pending`, `fill_window`,
+`deflate_slow`), the reference runs that callee for real instead of failing with "extra call" (a seed cannot know how many `memcpy` calls a whole compression makes).
+
+**Model changes** (`heap_types.spec`, regenerated): `z_stream_s` (28 bytes), `static_tree_desc_s` (20 bytes), the roots `static_desc` (0x8011E9D4, 3), `static_ltree` (0x801249F0, 288),
+`static_dtree` (0x80124E70, 30), `arr_80152600` counted 30 (the 23 the sessions touched were too few). Gates: `core_tests.sh` ser_test 4 random images 0 bad bytes (6,531 ranges, one home per
+byte), `nested_test`, `tree_test`, `heap_test`, `res_test` (183 resources) ok; `gram.py --native-head` (head = the merge base's `game/` with this branch's `game/native/`, base = the merge base):
+**22 of 22 sessions identical in every field, 140,876 fields, 856 s wall**. `make -C game/runtime regcheck` does not link on the mixed tree (undefined `static_ltree` ...: the native
+globals are defined by `game/native`, which the runtime library does not carry): deferred to switch, as for the earlier rounds' converted units.
+
+**Not done: 18 of the 39 units.** Each is work not finished in this attempt, not an impossibility; the exact state of each:
+
+- `deflate_mem` (0x800AAE68): allocates the state, window, prev, head and overlay from the game heap (`heap_alloc` registry calls) and frees them through `zcfree`; the converted form needs the
+  payload buffers as host objects with the original's leftover bytes exported (the replay compares them), plus seeds that declare five `heap_alloc`, the `memset` and the `heap_free` chain and
+  run `_tr_init` / `deflate_slow` directly. Not started. Everything it calls is converted.
+- `camera_scene_dir_get`, `camera_scene_trigger_update`, `anim_object_start`, then `surface_push_apply` (calls `camera_scene_dir_get`): the camera records. `camera_list_8013C300[i].camera` is a
+  `u32` word to an animated-object record (an interior of the 2,056-byte car-slot array, `ctl` at +108), `ctl` -> `heap_800B2DF8_1536`, scene -> `heap_80097798_1194272`; the generator has one type
+  for the 36-byte scene and the 68-byte keys behind it, with different members at the same offsets. Needs `Camera` / `CamCtl` / `CamScene` / `CamKey` in the spec and typed `ptrfield`s.
+- `tex_anim_init` (hand-opaque `MBOX_FindTexture_Err(...) + 24` over the texture-animation records), `race_hud_and_hint_update` (`icon_f[i][j]`, `icon_h[i][j]` and `menu_assets.strings` two-base
+  tables), `car_anim_slot_init` (`scene_node_matrix_get(hd) + 40`, the `SndSlot` records at `players + 704`) and `car_scene_slots_init` (calls `car_anim_slot_init`): the records behind
+  those expressions have no spec struct.
+- `gate_path_lengths_compute` (goto-structured, 180 lines): reads and writes the checkpoint header words at +42, +44 and +48 of the 80-byte records (`cp_hdr`, `checkpoints[]` and
+  `cp_hdr_80151CE8` are three models over the same bytes and no member names those halfwords).
+- `car_wheel_fx_spawn`, `skid_segment_update`, `car_skids_update`, `venue_object_node_activate`, `venue_object_spawn_node`, `model_node_tree_create`, `voices_update`, `render_display_list`
+  (1,100 lines): the track / effect-node / voice / display-list records (`track+*`, `ghost+*`, `Car+*` interiors and `rect`) have no spec struct yet; not started.
+
+The remaining step of each is typing, not a blocker outside this task's files.

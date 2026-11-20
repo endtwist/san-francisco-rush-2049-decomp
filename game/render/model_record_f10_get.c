@@ -46,7 +46,7 @@ PPRet pp_thunk_model_record_f10_get(const PPArg *a)
     /* The records of a list are loader objects at their N64 addresses; a state imported from an image has them as words. When the
      * call will read one, the thunk makes the records the loader would have (the radius word) and lets the address map resolve the
      * table word to them. */
-    if (idx >= 0 && idx < 64 && idx < lang.unk_0_0 && model_tabs[idx].count > 0) {
+    if (idx >= 0 && idx < 64 && model_tabs[idx].count > 0) {   /* the records exist whether or not the list is open: an out-of-range id must not reach them */
         base = model_tabs[idx].ptr ? nat_map_n64(model_tabs[idx].ptr) : 0;
         count = model_tabs[idx].count > 1024 ? 1024 : model_tabs[idx].count;
         models = (NlModel *)calloc((size_t)count + 1, sizeof *models);       /* one record past the count, read from the image: a boundary index must not reach it */

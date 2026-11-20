@@ -15,19 +15,12 @@ blast_effect_spawn	save/blast_effect_spawn.c:53:35	pp_blast_effect_spawn	registe
 blast_effect_spawn	save/blast_effect_spawn.c:67:13	pp_blast_effect_spawn	register_name	t0
 car_anim_slot_init	render/car_anim_slot_init.c:39:9	pp_car_anim_slot_init	no_base	(pp_scene_node_matrix_get(hd) + 40)
 car_paint_palette_build	audio/car_paint_palette_build.c:73:9	pp_car_paint_palette_build	expression	pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp
-car_place_on_path	cars/car_place_on_path.c:75:92	pp_car_place_on_path	two_bases	LD(route_pts) + LD(checkpoints, pp_ld_s16(state + 2018 ), node) * 6u + 0
-car_place_on_path	cars/car_place_on_path.c:76:92	pp_car_place_on_path	two_bases	LD(route_pts) + LD(checkpoints, pp_ld_s16(state + 2018 ), node) * 6u + 2
-car_place_on_path	cars/car_place_on_path.c:77:92	pp_car_place_on_path	two_bases	LD(route_pts) + LD(checkpoints, pp_ld_s16(state + 2018 ), node) * 6u + 4
 circuit_code_pack	save/circuit_code_pack.c:52:108	pp_circuit_code_pack	expression	session + 20 + (i * 9 + (bit >> 3)) * 1u
 circuit_code_pack	save/circuit_code_pack.c:52:25	pp_circuit_code_pack	expression	session + 20 + (i * 9 + (bit >> 3)) * 1u
 circuit_session_rebuild	modes/circuit_session_rebuild.c:170:173	pp_circuit_session_rebuild	expression	info + 20 + (i * 9 + (x >> 3)) * 1u
 circuit_stats_add	save/circuit_stats_add.c:79:9	pp_circuit_stats_add	expression	pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 ) + 0 ) + 1788
 code_string_encode	modes/code_string_encode.c:78:25	pp_code_string_encode	expression	out + n++ * 1u
 code_string_encode	modes/code_string_encode.c:89:17	pp_code_string_encode	expression	out + n++ * 1u
-compress_block	inflate/compress_block.c:30:26	pp_compress_block	expression	pp_ld_u32(s + 5756 ) + lx++ * 1u
-deflate_slow	inflate/deflate_slow.c:1395:174	pp_deflate_slow	expression	pp_ld_u32(s + 40 ) + (pp_ld_u32(s + 84 ) & pp_ld_u32(s + 28 )) * 2u
-deflate_slow	inflate/deflate_slow.c:1418:190	pp_deflate_slow	expression	pp_ld_u32(s + 40 ) + (pp_ld_u32(s + 84 ) & pp_ld_u32(s + 28 )) * 2u
-fill_window	inflate/fill_window.c:91:68	pp_fill_window	two_bases	pp_ld_u32(s + 32 ) + pp_ld_u32(s + 84 ) * 1u
 game_results_exit	frontend/game_results_exit.c:38:12	w2_string	two_bases	tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
 game_results_exit	frontend/game_results_exit.c:38:28	w2_string	two_bases	LD(menu_assets.header) + idx_off
 game_results_exit	frontend/game_results_exit.c:79:17	pp_game_results_exit	expression	b - 0x4E
