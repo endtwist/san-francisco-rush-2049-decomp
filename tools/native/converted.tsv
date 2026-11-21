@@ -1071,3 +1071,5 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+car_sounds_stop	audio/car_sounds_stop.c	0x800D5524	r4-B2	types.h	PASS	2250 cases
+object_box_car_collide	objects/object_box_car_collide.c	0x8010C02C	r4-B2	types.h	PASS	10813 cases

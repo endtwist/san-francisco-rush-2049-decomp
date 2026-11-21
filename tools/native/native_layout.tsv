@@ -20437,7 +20437,9 @@ member	HudNameSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	HudShifterSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	HudShifterSlot	y	0x6	4	2	1	2	be	s16			heap_types.spec	20
 member	MovcollRec	bodyr	0x0	0	4	4	4	be	f32			heap_types.spec	20
-member	MovcollRec	mass	0x1C	16	4	1	4	be	f32			heap_types.spec	20
+member	MovcollRec	bodyy	0x10	16	4	2	4	be	f32			heap_types.spec	20
+member	MovcollRec	radius	0x18	24	4	1	4	be	f32			heap_types.spec	20
+member	MovcollRec	mass	0x1C	28	4	1	4	be	f32			heap_types.spec	20
 member	MovcollBody	record	0x0	0	4	1	4	be	ptr	MovcollRec		heap_types.spec	20
 member	MovcollBody	m	0x4	8	4	9	4	be	f32			heap_types.spec	20
 member	MovcollBody	pos	0x28	44	4	3	4	be	f32			heap_types.spec	20
@@ -20458,6 +20460,7 @@ member	Target	pos	0x44	68	4	3	4	be	f32			heap_types.spec	20
 member	Target	radius	0x54	80	4	1	4	be	f32			heap_types.spec	20
 member	Target	state	0x5A	84	2	1	2	be	s16			heap_types.spec	20
 member	Target	slot	0x5C	86	1	1	1	be	s8			heap_types.spec	20
+member	Target	index	0x65	87	1	1	1	be	s8			heap_types.spec	20
 member	Target	data	0x6C	88	4	1	4	be	ptr	TargetData		heap_types.spec	20
 member	CamHold	time	0x0	0	4	1	4	be	f32			heap_types.spec	20
 member	LevelObjPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
