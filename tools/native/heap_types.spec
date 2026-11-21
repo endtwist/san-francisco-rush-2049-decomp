@@ -2892,3 +2892,5 @@ array players_name_pending 0x803BADCC s8 4 fixed
 array players_answer_yes 0x803BADD0 u8 4 fixed
 array players_dialog_open 0x803BADD4 s8 4 fixed
 array players_dialog_text 0x803BADD8 u8 52 fixed
+#   (L15) the three blit descriptors of the audio options screen (36 bytes each): the full screen's one-element group, then the two-element group of the small screen (NewMultiBlit reads them)
+root audio_options_blits 0x801105C0 BlitDescriptor 3 fixed

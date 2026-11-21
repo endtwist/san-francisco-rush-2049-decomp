@@ -1524,8 +1524,9 @@ root	snd_voices_80110288		0x80110288	0	8	1	8	be	struct	snd_voices_80110288_t
 root	audio_options_res_names		0x80110290	0	4	9	4	be	struct	audio_options_res_names_t			
 root	arr_801102B4		0x801102B4	0	64	8	64	be	struct	arr_801102B4_t			
 root	audio_options_rows		0x801102B4	0	64	12	64	be	struct	audio_options_rows_t			
-root	unk_801104B8		0x801104B8	0	300	1	300	be	struct	unk_801104B8_t			
+root	unk_801104B8		0x801104B8	0	236	1	236	be	struct	unk_801104B8_t			
 root	audio_options		0x801104BA	0	422	1	422	be	struct	audio_options_t			
+root	audio_options_blits		0x801105C0	0	36	3	36	be	struct	BlitDescriptor			
 root	unk_80110660		0x80110660	0	4	1	4	be	u32				1
 root	blit_empty_image		0x80110664	0	4	1	4	be	u32				1000000
 root	finish_cam		0x80110668	0	4	6	4	be	struct	finish_cam_t			
@@ -41747,9 +41748,6 @@ member	unk_801104B8_t	unk_DC_	0xDC	104	4	1	4	be	f32		unk_DF:u8@0,unk_DE:u8@1,unk
 member	unk_801104B8_t	unk_E0_	0xE0	108	4	1	4	be	f32		unk_E3:u8@0,unk_E2:u8@1,unk_E1:u8@2,unk_E0:u8@3	access trace	660
 member	unk_801104B8_t	unk_E4_	0xE4	112	4	1	4	be	f32		unk_E7:u8@0,unk_E6:u8@1,unk_E5:u8@2,unk_E4:u8@3	access trace	663
 member	unk_801104B8_t	unk_E8_	0xE8	116	4	1	4	be	f32		unk_EB:u8@0,unk_EA:u8@1,unk_E9:u8@2,unk_E8:u8@3	access trace	663
-member	unk_801104B8_t	unk_108	0x108	120	4	1	4	be	u32			access trace	2
-member	unk_801104B8_t	unk_10C	0x10C	124	2	8	2	be	s16			access trace	10
-member	unk_801104B8_t	unk_11C	0x11C	140	4	4	4	be	u32			access trace	6
 member	unk_801108E8_t	unk_0	0x0	0	4	5	4	be	f32			access trace	1277864
 member	unk_801108E8_t	unk_18	0x18	20	4	8	4	be	f32			access trace	1277864
 member	unk_801108E8_t	unk_40	0x40	52	4	1	4	be	f32			access trace	154989

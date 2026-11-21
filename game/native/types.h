@@ -25796,7 +25796,7 @@ struct unk_80075E68_t {
     u32 unk_28;  /* N64 +0x28 */
 };
 
-/* unk_801104B8_t: 156 bytes native, 300 bytes N64 */
+/* unk_801104B8_t: 120 bytes native, 236 bytes N64 */
 struct unk_801104B8_t {
     u16 unk_0;  /* N64 +0x0 */
     u16 unk_40;  /* N64 +0x40 */
@@ -25829,9 +25829,6 @@ struct unk_801104B8_t {
     union { f32 unk_E0_; struct { u8 unk_E3; u8 unk_E2; u8 unk_E1; u8 unk_E0; }; };  /* N64 +0xE0 */
     union { f32 unk_E4_; struct { u8 unk_E7; u8 unk_E6; u8 unk_E5; u8 unk_E4; }; };  /* N64 +0xE4 */
     union { f32 unk_E8_; struct { u8 unk_EB; u8 unk_EA; u8 unk_E9; u8 unk_E8; }; };  /* N64 +0xE8 */
-    u32 unk_108;  /* N64 +0x108 */
-    s16 unk_10C[8];  /* N64 +0x10C */
-    u32 unk_11C[4];  /* N64 +0x11C */
 };
 
 /* unk_801108E8_t: 60 bytes native, 72 bytes N64 */
@@ -216843,6 +216840,7 @@ extern arr_801102B4_t arr_801102B4[8];
 extern audio_options_rows_t audio_options_rows[12];
 extern unk_801104B8_t unk_801104B8;
 extern audio_options_t audio_options;
+extern BlitDescriptor audio_options_blits[3];
 extern u32 unk_80110660;
 extern u32 blit_empty_image;
 extern finish_cam_t finish_cam[6];
