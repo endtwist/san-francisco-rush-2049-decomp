@@ -41,20 +41,15 @@
 #define PA_REC_STRIDE  0x3B8u
 
 /* pipeline 0x800E2A64 order: A B C D E F G, then the integrator 0x800D0424 */
-/* 0x800CF06C road: native (pa_phase_a.c), road(Car *) */
-void phys_phase_b(u32 car);        /* 0x800E23A4 */
+/* native, taking the Car (their entries are in their own files): 0x800CF06C road (pa_phase_a.c), 0x800E23A4 phys_phase_b, 0x800E1540 phys_phase_f,
+ * 0x800C6404 phys_wheel_pre_pass, 0x800C6AA0 phys_wheel_force, 0x800CED3C phys_phase_a_tail, 0x800C5644 phys_face_contact */
 void phys_phase_c(u32 car);        /* 0x800E1C30 */
 void phys_phase_d(u32 car);        /* 0x800E1AA0 */
 void phys_phase_e(u32 car);        /* 0x800E15A0 */
-void phys_phase_f(u32 car);        /* 0x800E1540 */
 void phys_phase_g(u32 car);        /* 0x800E114C */
-void phys_wheel_pre_pass(u32 car); /* 0x800C6404 */
-void phys_wheel_force(u32 car, u32 tire_world, u32 out, u32 road_code, u32 basis, s32 wheel); /* 0x800C6AA0 */
 void phys_contact_impulse(u32 a0, u32 a1, u32 a2, f32 a3, u32 s10, u32 s14, u32 s18, u32 s1c); /* 0x800BCEE4 */
 void phys_input_smooth(u32 car);   /* 0x800E2F00 */
 void phys_pre_sub(u32 car);        /* 0x800E31D4 */
 void phys_flag_reset(u32 car);     /* 0x800CF290 */
 f32  phys_ground_speed(u32 vec);   /* 0x8008B3C8 */
-void phys_phase_a_tail(u32 car);   /* 0x800CED3C */
-void phys_face_contact(u32 car, u32 face, u32 hit); /* 0x800C5644 (recursive) */
 #endif

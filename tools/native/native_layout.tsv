@@ -1541,12 +1541,6 @@ root	arr_801106C0		0x801106C0	0	4	124	4	be	f32				7
 root	arr_801108B0		0x801108B0	0	4	6	4	be	u32				1
 root	arr_801108C8		0x801108C8	0	4	5	4	be	f32				10
 root	car_specs		0x801108D0	0	180	6	180	be	struct	CarSpec			
-root	unk_801108E8		0x801108E8	0	72	1	72	be	struct	unk_801108E8_t			
-root	unk_8011099C		0x8011099C	0	72	1	72	be	struct	unk_8011099C_t			
-root	unk_80110A50		0x80110A50	0	72	1	72	be	struct	unk_80110A50_t			
-root	unk_80110B04		0x80110B04	0	72	1	72	be	struct	unk_80110B04_t			
-root	unk_80110BB8		0x80110BB8	0	72	1	72	be	struct	unk_80110BB8_t			
-root	unk_80110C6C		0x80110C6C	0	72	1	72	be	struct	unk_80110C6C_t			
 root	car_spec_table		0x80110D08	0	4	13	4	be	struct	CarSpecPtr			
 root	arr_80110D3C		0x80110D3C	0	4	13	4	be	u32				1
 root	arr_80110D70		0x80110D70	0	4	13	4	be	u32				3
@@ -20164,20 +20158,26 @@ member	Mtx4F	f	0x0	0	4	16	4	be	f32			heap_types.spec	20
 member	CarSpec	unk_C	0xC	0	4	1	4	be	f32			heap_types.spec	20
 member	CarSpec	unk_10	0x10	4	4	1	4	be	f32			heap_types.spec	20
 member	CarSpec	unk_14	0x14	8	4	1	4	be	f32			heap_types.spec	20
-member	CarSpec	unk_50	0x50	12	4	1	4	be	f32			heap_types.spec	20
-member	CarSpec	unk_54	0x54	16	4	1	4	be	f32			heap_types.spec	20
-member	CarSpec	tire_info_0	0x60	24	4	1	4	be	ptr	TireDesc		heap_types.spec	20
-member	CarSpec	tire_info_1	0x64	32	4	1	4	be	ptr	TireDesc		heap_types.spec	20
-member	CarSpec	tire_info_2	0x68	40	4	1	4	be	ptr	TireDesc		heap_types.spec	20
-member	CarSpec	tire_info_3	0x6C	48	4	1	4	be	ptr	TireDesc		heap_types.spec	20
-member	CarSpec	tire_pos_x	0x70	56	4	4	12	be	f32			heap_types.spec	20
-member	CarSpec	tire_pos_y	0x74	72	4	4	12	be	f32			heap_types.spec	20
-member	CarSpec	tire_positions	0x78	88	4	4	12	be	f32			heap_types.spec	20
-member	CarSpec	enginvmi	0xA0	104	4	1	4	be	f32			heap_types.spec	20
-member	CarSpec	unk_A4	0xA4	108	4	1	4	be	f32			heap_types.spec	20
-member	CarSpec	clutchmaxt	0xA8	112	4	1	4	be	f32			heap_types.spec	20
-member	CarSpec	unk_AC	0xAC	116	4	1	4	be	f32			heap_types.spec	20
-member	CarSpec	unk_B0	0xB0	120	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	springrate	0x18	12	4	4	4	be	f32			heap_types.spec	20
+member	CarSpec	arspringrate	0x28	28	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	cdamping	0x30	32	4	4	4	be	f32			heap_types.spec	20
+member	CarSpec	rdamping	0x40	48	4	4	4	be	f32			heap_types.spec	20
+member	CarSpec	unk_50	0x50	64	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	unk_54	0x54	68	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	drag_quad	0x58	72	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	drag_const	0x5C	76	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	tire_info_0	0x60	80	4	1	4	be	ptr	TireDesc		heap_types.spec	20
+member	CarSpec	tire_info_1	0x64	88	4	1	4	be	ptr	TireDesc		heap_types.spec	20
+member	CarSpec	tire_info_2	0x68	96	4	1	4	be	ptr	TireDesc		heap_types.spec	20
+member	CarSpec	tire_info_3	0x6C	104	4	1	4	be	ptr	TireDesc		heap_types.spec	20
+member	CarSpec	tire_pos_x	0x70	112	4	4	12	be	f32			heap_types.spec	20
+member	CarSpec	tire_pos_y	0x74	128	4	4	12	be	f32			heap_types.spec	20
+member	CarSpec	tire_positions	0x78	144	4	4	12	be	f32			heap_types.spec	20
+member	CarSpec	enginvmi	0xA0	160	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	unk_A4	0xA4	164	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	clutchmaxt	0xA8	168	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	unk_AC	0xAC	172	4	1	4	be	f32			heap_types.spec	20
+member	CarSpec	unk_B0	0xB0	176	4	1	4	be	f32			heap_types.spec	20
 member	TireDesc	v	0x0	0	4	6	4	be	f32			heap_types.spec	20
 member	CarTuning	unk_8	0x8	0	4	1	4	be	f32			heap_types.spec	20
 member	CarTuning	unk_C	0xC	4	4	1	4	be	f32			heap_types.spec	20
@@ -41721,30 +41721,6 @@ member	unk_801104B8_t	unk_E8_	0xE8	116	4	1	4	be	f32		unk_EB:u8@0,unk_EA:u8@1,unk
 member	unk_801104B8_t	unk_108	0x108	120	4	1	4	be	u32			access trace	2
 member	unk_801104B8_t	unk_10C	0x10C	124	2	8	2	be	s16			access trace	10
 member	unk_801104B8_t	unk_11C	0x11C	140	4	4	4	be	u32			access trace	6
-member	unk_801108E8_t	unk_0	0x0	0	4	5	4	be	f32			access trace	1277864
-member	unk_801108E8_t	unk_18	0x18	20	4	8	4	be	f32			access trace	1277864
-member	unk_801108E8_t	unk_40	0x40	52	4	1	4	be	f32			access trace	154989
-member	unk_801108E8_t	unk_44	0x44	56	4	1	4	be	f32			access trace	159733
-member	unk_8011099C_t	unk_0	0x0	0	4	5	4	be	f32			access trace	70328
-member	unk_8011099C_t	unk_18	0x18	20	4	8	4	be	f32			access trace	70328
-member	unk_8011099C_t	unk_40	0x40	52	4	1	4	be	f32			access trace	8791
-member	unk_8011099C_t	unk_44	0x44	56	4	1	4	be	f32			access trace	8791
-member	unk_80110A50_t	unk_0	0x0	0	4	5	4	be	f32			access trace	55256
-member	unk_80110A50_t	unk_18	0x18	20	4	8	4	be	f32			access trace	55256
-member	unk_80110A50_t	unk_40	0x40	52	4	1	4	be	f32			access trace	6907
-member	unk_80110A50_t	unk_44	0x44	56	4	1	4	be	f32			access trace	6907
-member	unk_80110B04_t	unk_0	0x0	0	4	5	4	be	f32			access trace	73992
-member	unk_80110B04_t	unk_18	0x18	20	4	8	4	be	f32			access trace	73992
-member	unk_80110B04_t	unk_40	0x40	52	4	1	4	be	f32			access trace	9249
-member	unk_80110B04_t	unk_44	0x44	56	4	1	4	be	f32			access trace	9249
-member	unk_80110BB8_t	unk_0	0x0	0	4	5	4	be	f32			access trace	70328
-member	unk_80110BB8_t	unk_18	0x18	20	4	8	4	be	f32			access trace	70328
-member	unk_80110BB8_t	unk_40	0x40	52	4	1	4	be	f32			access trace	8791
-member	unk_80110BB8_t	unk_44	0x44	56	4	1	4	be	f32			access trace	8791
-member	unk_80110C6C_t	unk_0	0x0	0	4	5	4	be	f32			access trace	70352
-member	unk_80110C6C_t	unk_18	0x18	20	4	8	4	be	f32			access trace	70352
-member	unk_80110C6C_t	unk_40	0x40	52	4	1	4	be	f32			access trace	8794
-member	unk_80110C6C_t	unk_44	0x44	56	4	1	4	be	f32			access trace	8794
 member	unk_80110E87_t	unk_0	0x0	0	1	1	1	be	s8		unk_0_u8:u8	access trace	938
 member	unk_80110E87_t	unk_1	0x1	1	1	3	1	be	u8			access trace	36
 member	unk_80110E87_t	unk_7	0x7	4	1	6	1	be	u8			access trace	54

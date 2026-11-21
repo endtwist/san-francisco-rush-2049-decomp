@@ -841,8 +841,14 @@ struct CarSpec 180
   unk_C            0xC f32
   unk_10           0x10 f32
   unk_14           0x14 f32
+  springrate       0x18 f32[4]
+  arspringrate     0x28 f32
+  cdamping         0x30 f32[4]
+  rdamping         0x40 f32[4]
   unk_50           0x50 f32
   unk_54           0x54 f32
+  drag_quad        0x58 f32
+  drag_const       0x5C f32
   tire_info_0      0x60 ptr TireDesc
   tire_info_1      0x64 ptr TireDesc
   tire_info_2      0x68 ptr TireDesc
