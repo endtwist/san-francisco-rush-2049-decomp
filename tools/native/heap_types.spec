@@ -1090,9 +1090,11 @@ struct PakEntrySlot 4
 root pak_entry_slots 0x8013F1F8 PakEntrySlot 64 fixed
 #   ghost id lists (game/save/ghost_ref_replace.c): two list heads, each a pointer to a link record whose first word points to the next entry;
 #   the id sits at +8 of an entry in the first list and at +4 in the second
-struct GhostRefA 12
+struct GhostRefA 48
   next 0 ptr GhostRefA
   id   8 s32
+#   (round 5, U3) the object of the first list is a profile slot record (48 bytes, ProfileSlot): pak_ghost_entry_add compares its name (+20) to sort the list
+  name 20 u8[13]
 struct GhostRefB 8
   next 0 ptr GhostRefB
   id   4 s32
@@ -2529,3 +2531,12 @@ extend battle_state
 # ---- round 5, U3-pak-save (blast_effect_spawn, pak_note_scan, pak_ghost_entry_add, pak_ghost_save, pak_note_check_repair, ghost_save_update)
 #   the 50 transforms blast_effect_spawn positions at a car or a point (car_effect_pools_init allocates them with xform_alloc): each word is an element of xform_pool
 ptrfield blast_effects_8013C238_t 0 Xform
+#   the ghost the save screen offers (ghost_t +0xE8, ghost_save_update, pak_ghost_save, results_screen_step): the entry slot pak_ghost_compress returns (the slot's word is the
+#   PakEntry whose data is the ghost block); 0 once it is saved or dropped
+ptrfield ghost_t 232 PakEntrySlot
+#   the selected row of the ghost save screen (0x80144DA0: ghost_save_update; 0 slot, 1 unused, 2 save, 3 done): replaces the generated unk_3E of unk_80144D62
+global ghost_save_row 0x80144DA0 s32
+#   the ghost profiles pak_ghost_entry_add makes (4 ports of 16 file entries): 64 handle cells (a pointer to the slot) from 0x8013C128 and 64 slot records (ProfileSlot, 48 bytes) from
+#   0x8013E5D8; the cell and the slot of a note are at index port * 16 + file
+root ghost_profile_refs 0x8013C128 ProfileRef 64 fixed
+root ghost_profile_slots 0x8013E5D8 ProfileSlot 64 fixed

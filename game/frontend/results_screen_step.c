@@ -10,9 +10,11 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
 void pp_results_screen_step(void);
+s32 (pak_ghost_save)(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
 
 void pp_results_screen_step(void)
 {
@@ -54,13 +56,14 @@ void pp_results_screen_step(void)
         if (flag == 1) {
             if (game_mode == 2 && unk_80140800 != 0) {
                 res_release_by_id(track_index + 139);
-                ghost.compressed = pak_ghost_compress(unk_80140800, nat_map_n64(&unk_803BA7EB));
+                ghost.compressed = (PakEntrySlot *)nat_ptr((u32)pak_ghost_compress(unk_80140800, nat_map_n64(&unk_803BA7EB)));
                 unk_80140800 = 0;
                 if (unlocks.all_unlocked != 0) {
                     results_screen_mode_set(4);
                 } else {
-                    pp_call_v(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)ghost.save_port), pp_ai(nat_map_n64(players[0].handle_48)), pp_ai((u32)ghost.compressed), pp_ai(1));
-                    ghost.compressed = 0;
+                    NAT_CALL(pak_ghost_save((s32)ghost.save_port, nat_map_n64(players[0].handle_48), nat_map_n64(ghost.compressed), 1),
+                             (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, 1));
+                    ghost.compressed = NULL;
                     results_screen_mode_set(5);
                 }
             } else {

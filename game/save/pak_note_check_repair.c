@@ -1,143 +1,199 @@
 /*
- * pak_note_check_repair (hand port, moved out of fe10_ptpak.c).
+ * pak_note_check_repair — checks the blocks of a profile note and, in repair mode, rewrites the bad ones.
+ *
+ * Takes a profile handle and a repair flag; returns 1 when a block of the note image is found bad, else 0. The image is the ProfileBlock the slot's data
+ * handle points at, the pak handle the slot's note handle.
+ *  - Version byte (+0xC) not 0x10: with repair the note is deleted (pak_note_delete) and the result is 0; without it the result is 1.
+ *  - Each block's stored checksum word is compared with pak_block_checksum over the bytes after it. A bad block, with repair:
+ *      header (+0 over +4, 0x18): the checksum is stored again and marked dirty (4 bytes);
+ *      general options (+0x1C over +0x20, 0x15): the 21 live option bytes are written back with profile_option_set;
+ *      control config (+0x38 over +0x3C, 0xB): the defaults (profile_controls_default of the slot's copy, whose last byte is set to 1) are copied in, the
+ *        checksum is stored again, 0xF bytes marked dirty;
+ *      the four mode groups (+0x48 / +0x5C / +0x6C / +0x80 over 0x10 / 0xC / 0x10 / 8): the per-track options 0x15 .. 0x28 are written back from the live
+ *        bytes with the track index set to 0 / 6 / 0xE / 0x12 around it, the group (checksum word and bytes) is zeroed and marked dirty;
+ *    then the record tables (+0x8C 6 x 0x60, +0x50C 4 x 0x40, +0x60C 8 x 0xC, +0x66C 1 x 0x18, +0x684 4 x 0x1C, +0x6F4 1 x 0x4C): each entry's first word
+ *    against the sum of the rest, a bad entry zeroed and marked dirty; and the 13 car records (+0x740, 16 bytes, the sum over 12): a bad one is rebuilt
+ *    with profile_car_parts_default_set and marked dirty.
+ *
+ * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, copy of the control config +33, link +44) -> ProfileData -> ProfileBlock; the stored
+ * checksum words are members (opt_sum, ctrl_sum, sum_a / sum_6 / sum_4 / sum_5) or the first word of a byte table entry (read and written big-endian
+ * with be32 / put_be32), the live options the members of `options` in N64 order (option_cell, option_cell2). pak_block_checksum is the native pp_pak_block_checksum over
+ * the block's bytes, called directly. pak_note_mark_dirty, pak_note_delete, profile_option_set, profile_controls_default and
+ * profile_car_parts_default_set are registry calls with the N64 address of the typed objects (a dirty range is the address of the block bytes) until the
+ * switch; the clears and the copy are the C library in the end state. A handle without a slot or data link is a fault (the original read low memory).
+ *
+ * dc-inline: 0x800B466C
  *
  * ROM: 0x800C7818 (1704 bytes)
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_stage.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#undef pak_note_check_repair   /* rom_calls.h: the registry call macro of this function */
+#undef pak_block_checksum      /* the native function (game/save/pak_block_checksum.c) is called directly */
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
+u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-/* ---- 0x800C7818 draw_speedometer = the settings note check / repair  ----------------
- * ("draw_speedometer" is a historical name: the code draws nothing.) Implicit interface (IPA, callers 0x800C7FB8 /
- * 0x800C7FE4 / 0x800CCF8C / 0x800CCFA0): h = the note handle in fp, repair = the caller's outgoing word sp+4 (this
- * frame's sp+0x24); frame 0x20, s0..s7 are used without saving them (no caller reads them). Note object o = *h, its
- * image s7 = **(o + 0x2C), its pak handle *(o + 8). Returns 1 when a block of the image is found bad, else 0:
- *  - version byte s7+0xC != 0x10: repair -> delete the note (0x800A2680 (*(o + 8))) and return 0; else bad;
- *  - each block's stored checksum against 0x800B466C (data, length); a bad block, with repair: header (+0 over +4,
- *    0x18) re-summed and written (0x800A2504 (pak handle, block, length)); +0x1C (+0x20, 0x15) the 21 option bytes
- *    reset to the defaults 0x80146108 through the setter 0x800B4818 (h, i, value) (it writes them itself); +0x38 (+0x3C,
- *    0xB) 0x800C77C4 (o + 0x21) fills the default 10 bytes, o+0x2B = 1, bcopy 0x80007C68 (+0x3C, o + 0x21, 0xB), re-summed,
- *    written (0xF); +0x48 / +0x5C / +0x6C / +0x80 (+4, 0x10 / 0xC / 0x10 / 8): the setter for options 0x15..0x28 from
- *    0x8014611D with the byte 0x8014978C = 0 / 6 / 0xE / 0x12 around it (restored after), the block cleared (0x80002790)
- *    and written (0x14 / 0x10 / 0x14 / 0xC); then the record tables +0x8C (6 x 0x60), +0x50C (4 x 0x40), +0x60C
- *    (8 x 0xC), +0x66C (1 x 0x18), +0x684 (4 x 0x1C), +0x6F4 (1 x 0x4C): each entry's word 0 against the sum of the
- *    entry's next (size - 4) bytes, a bad entry cleared and written; +0x740 (13 x 0x10, sums of 0xC): a bad entry is
- *    rebuilt by 0x800C760C (implicit s1 = h, s2 = the entry index) and written (0x10). */
-static void dsp_write(u32 h, u32 blk, u32 n)
+/* option i of the 21 general options (the byte 0x80146108 + i) */
+static s8 *option_cell(s32 i)
 {
-    pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(h) + 8), blk, n);
+    s8 *const cells[21] = {
+        &options.value, &options.radar_on, &options.clock_on, &options.countdown_clock_on, &options.tach_on, &options.speedo_on,
+        &options.odometer_on, &options.counters_on, &options.shifter_on, &options.metric, &options.player_arrows, &options.coin_display,
+        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&unk_80146119,
+        &options.wrong_way_on, &options.screen_x_offset, &options.screen_y_offset,
+    };
+
+    return cells[i];
 }
 
-static void dsp_reset_opts(u32 h, u32 k, u32 blk, u32 n)
+/* option byte 0x15 + j of the options array, the 20 per-track options (the byte 0x8014611D + j) */
+static s8 *option_cell2(s32 j)
 {
-    s8 s3 = LD(g_track_index);
-    pp_st_u8(0x8014978Cu, (u8)k);
-    u32 s1 = 0x8014611Du;
-    for (u32 i = 0x15; i != 0x29; i++, s1++)
-        profile_option_set(h, i & 0xFF, (s32)pp_ld_s8(s1));
-    pp_st_u8(0x8014978Cu, (u8)s3);
-    rom_memset(blk, 0, n);
-    dsp_write(h, blk, n);
+    s8 *const cells[20] = {
+        &options.track_value, &options.extra_cars, &options.ai_difficulty, &options.diff, &options.unk_19, &options.unk_1A, &options.track_variant,
+        &options.mirror_mode, &options.unk_1D, &options.unk_1E, &options.elimination_rule, &options.stunt_win_type, &options.unk_21,
+        &options.stunt_score_limit, &options.stunt_time_limit_minutes, &options.unk_24, &options.battle_win_type, &options.battle_kill_limit,
+        &options.battle_time_limit_minutes, &options.unk_28,
+    };
+
+    return cells[j];
 }
 
-static u32 dsp_sum(u32 p, u32 n)
+static u32 be32(const u8 *p) { return nat_be32(p, 0); }
+
+static void put_be32(u8 *p, u32 v)
 {
-    return pak_block_checksum(p, n);
+    p[0] = (u8)(v >> 24);
+    p[1] = (u8)(v >> 16);
+    p[2] = (u8)(v >> 8);
+    p[3] = (u8)v;
 }
 
-static u32 dsp_table(u32 h, u32 rep, u32 s7, u32 off, u32 stride, u32 lim)
+/* the note's handle of the slot, marked dirty for `n` bytes at the N64 address `addr` of the block */
+static void write_range(const ProfileSlot *slot, u32 addr, u32 n)
 {
-    u32 bad = 0;
-    for (u32 i = 0; i < lim; i += stride) {
-        u32 e = s7 + off + i;
-        u32 v = dsp_sum(e + 4, stride - 4);
-        if (v != pp_ld_u32(e)) {
+    pak_note_mark_dirty(nat_map_n64(slot->note), addr, n);
+}
+
+/* a table of `lim / stride` entries from `base`: the first word of an entry is the sum of the rest */
+static s32 table_check(const ProfileSlot *slot, s32 repair, u8 *base, u32 stride, u32 lim)
+{
+    s32 bad = 0;
+    u32 i;
+
+    for (i = 0; i < lim; i += stride) {
+        u8 *e = base + i;
+
+        if (pp_pak_block_checksum(e + 4, stride - 4) != be32(e)) {
             bad = 1;
-            if (rep != 0) {
-                rom_memset(e, 0, stride);
-                dsp_write(h, e, stride);
+            if (repair != 0) {
+                NAT_CALL(rom_memset(nat_map_n64(base) + i, 0, stride), memset(e, 0, stride));
+                write_range(slot, nat_map_n64(base) + i, stride);
             }
         }
     }
     return bad;
 }
 
-u32 draw_speedometer_port(u32 h, u32 rep)
+/* a mode group: the group's options 0x15 .. 0x28 are written back (the track index set to `track` around it), the group cleared and marked dirty */
+static void group_reset(ProfileRef *handle, const ProfileSlot *slot, u32 *sum, u8 *bytes, u32 nbytes, s32 track)
 {
-    PP_FRAME_ROM(sp, 0x20);
-    u32 res = 0;
-    u32 o = pp_ld_u32(h);
-    u32 s7 = pp_ld_u32(pp_ld_u32(o + 0x2C));
-    if (pp_ld_u8(s7 + 0xC) != 0x10) {
-        if (rep != 0) {
-            pak_note_delete(pp_ld_u32(o + 8));
+    s8 saved = track_index;
+    s32 i;
+
+    track_index = (s8)(u8)track;
+    for (i = 0x15; i != 0x29; i++)
+        profile_option_set(nat_map_n64(handle), (u32)(i & 0xFF), (s32)*option_cell2(i - 0x15));
+    track_index = saved;
+    NAT_CALL(rom_memset(nat_map_n64(sum), 0, 4 + nbytes), *sum = 0; memset(bytes, 0, nbytes));
+    write_range(slot, nat_map_n64(sum), 4 + nbytes);
+}
+
+s32 pak_note_check_repair(ProfileRef *handle, s32 repair)
+{
+    s32 result = 0;
+    ProfileSlot *slot = handle->slot;
+    ProfileBlock *block;
+    s32 i;
+    s32 b;
+
+    if (slot == NULL || slot->next == NULL || slot->next->data == NULL)
+        pp_fault("pak_note_check_repair: profile without data", 0);
+    block = slot->next->data;
+    if (block->head[12] != 0x10) {
+        if (repair != 0) {
+            pak_note_delete(nat_map_n64(slot->note));
             return 0;
         }
-        res = 1;
+        result = 1;
     }
-    u32 v = dsp_sum(s7 + 4, 0x18);
-    if (v != pp_ld_u32(s7)) {
-        res = 1;
-        if (rep != 0) {
-            pp_st_u32(s7, dsp_sum(s7 + 4, 0x18));
-            dsp_write(h, s7, 4);
+    if (pp_pak_block_checksum(&block->head[4], 0x18) != be32(block->head)) {
+        result = 1;
+        if (repair != 0) {
+            put_be32(block->head, pp_pak_block_checksum(&block->head[4], 0x18));
+            write_range(slot, nat_map_n64(block->head), 4);
         }
     }
-    v = dsp_sum(s7 + 0x20, 0x15);
-    if (v != pp_ld_u32(s7 + 0x1C)) {
-        res = 1;
-        if (rep != 0) {
-            for (u32 i = 0; i != 0x15; i++)
-                profile_option_set(h, i & 0xFF, (s32)pp_ld_s8(0x80146108u + i));
+    if (pp_pak_block_checksum(block->opts, 0x15) != block->opt_sum) {
+        result = 1;
+        if (repair != 0) {
+            for (i = 0; i != 0x15; i++)
+                profile_option_set(nat_map_n64(handle), (u32)(i & 0xFF), (s32)*option_cell(i));
         }
     }
-    v = dsp_sum(s7 + 0x3C, 0xB);
-    if (v != pp_ld_u32(s7 + 0x38)) {
-        res = 1;
-        if (rep != 0) {
-            profile_controls_default(pp_ld_u32(h) + 0x21);
-            pp_st_u8(pp_ld_u32(h) + 0x2B, 1);
-            rom_memcpy(s7 + 0x3C, pp_ld_u32(h) + 0x21, 0xB);
-            pp_st_u32(s7 + 0x38, dsp_sum(s7 + 0x3C, 0xB));
-            dsp_write(h, s7 + 0x38, 0xF);
+    if (pp_pak_block_checksum(block->ctrl, 0xB) != (u32)block->ctrl_sum) {
+        result = 1;
+        if (repair != 0) {
+            profile_controls_default(nat_map_n64(&slot->ctrl[0]));
+            slot->ctrl[10] = 1;
+            NAT_CALL(rom_memcpy(nat_map_n64(&block->ctrl[0]), nat_map_n64(&slot->ctrl[0]), 0xB), memcpy(block->ctrl, slot->ctrl, 11));
+            block->ctrl_sum = (s32)pp_pak_block_checksum(block->ctrl, 0xB);
+            write_range(slot, nat_map_n64(&block->ctrl_sum), 0xF);
         }
     }
-    static const u32 OPT[4][4] = { { 0x48, 0x10, 0, 0x14 }, { 0x5C, 0xC, 6, 0x10 }, { 0x6C, 0x10, 0xE, 0x14 }, { 0x80, 8, 0x12, 0xC } };
-    for (int b = 0; b < 4; b++) {
-        u32 blk = s7 + OPT[b][0];
-        v = dsp_sum(blk + 4, OPT[b][1]);
-        if (v != pp_ld_u32(blk)) {
-            res = 1;
-            if (rep != 0) dsp_reset_opts(h, OPT[b][2], blk, OPT[b][3]);
+    for (b = 0; b < 4; b++) {
+        static const u32 LEN[4] = { 0x10, 0xC, 0x10, 8 };
+        static const s32 TRACK[4] = { 0, 6, 0xE, 0x12 };
+        u32 *sum = b == 0 ? &block->sum_a : b == 1 ? &block->sum_6 : b == 2 ? &block->sum_4 : &block->sum_5;
+        u8 *bytes = b == 0 ? block->a : b == 1 ? block->b6 : b == 2 ? block->b4 : block->b5;
+
+        if (pp_pak_block_checksum(bytes, LEN[b]) != *sum) {
+            result = 1;
+            if (repair != 0)
+                group_reset(handle, slot, sum, bytes, LEN[b], TRACK[b]);
         }
     }
-    res |= dsp_table(h, rep, s7, 0x8C, 0x60, 0x240);
-    res |= dsp_table(h, rep, s7, 0x50C, 0x40, 0x100);
-    res |= dsp_table(h, rep, s7, 0x60C, 0xC, 0x60);
-    res |= dsp_table(h, rep, s7, 0x66C, 0x18, 0x18);
-    res |= dsp_table(h, rep, s7, 0x684, 0x1C, 0x70);
-    res |= dsp_table(h, rep, s7, 0x6F4, 0x4C, 0x4C);
-    for (u32 i = 0; i != 0xD; i++) {
-        u32 e = s7 + 0x740 + (i << 4);
-        v = dsp_sum(e + 4, 0xC);
-        if (v != pp_ld_u32(e)) {
-            res = 1;
-            if (rep != 0) {
-                profile_car_parts_default_set(h, i);
-                dsp_write(h, e, 0x10);
+    result |= table_check(slot, repair, block->prog_a, 0x60, 0x240);
+    result |= table_check(slot, repair, block->prog_b, 0x40, 0x100);
+    result |= table_check(slot, repair, block->prog_c, 0xC, 0x60);
+    result |= table_check(slot, repair, block->prog_d, 0x18, 0x18);
+    result |= table_check(slot, repair, block->prog_e, 0x1C, 0x70);
+    result |= table_check(slot, repair, block->rec, 0x4C, 0x4C);
+    for (i = 0; i != 0xD; i++) {
+        u8 *e = &block->cars[i << 4];
+
+        if (pp_pak_block_checksum(e + 4, 0xC) != be32(e)) {
+            result = 1;
+            if (repair != 0) {
+                profile_car_parts_default_set(nat_map_n64(handle), (u32)i);
+                write_range(slot, nat_map_n64(block->cars) + (u32)(i << 4), 0x10);
             }
         }
     }
-    (void)sp;
-    return res;
+    return result;
 }
 
+PPRet pp_thunk_pak_note_check_repair(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    ProfileRef *handle = (ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i);   /* a heap object: its pointer members make the slot, the data handle and the block */
 
-static PPRet t_dsp(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = draw_speedometer_port(a[0].v.i, a[1].v.i); return r; }
-const PPPortInfo pp_info_pak_note_check_repair = { "pak_note_check_repair", 0x800C7818u, "ii", 'i', 32, t_dsp, 'h' };
+    r.i = (u32)pak_note_check_repair(handle, (s32)a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_pak_note_check_repair = { "pak_note_check_repair", 0x800C7818u, "ii", 'i', 32, pp_thunk_pak_note_check_repair, 'h' };

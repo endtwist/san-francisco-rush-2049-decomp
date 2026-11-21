@@ -55,7 +55,7 @@ void pp_results_flow_update(void)
     s32 i;
     s32 add;
 
-    ghost.compressed = 0;
+    ghost.compressed = NULL;
     rom_osRecvMesg(0x80142728u, 0, 1);
     slot = pp_snd_cmd_alloc();
     slot->kind = 1;

@@ -92,7 +92,7 @@ def main():
     if tpl is None:
         if not t:
             sys.exit('seed_cases: no recording of 0x%08X under %s and the spec has no TEMPLATE' % (addr, a.cases))
-        tpl = {'addr': t['addr'], 'sym': t['sym'], 'retk': RETK[t.get('ret', 'v')], 'sp': t.get('sp', 0x8081A000)}
+        tpl = {'addr': t['addr'], 'sym': t['sym'], 'retk': t.get('retk', RETK[t.get('ret', 'v')]), 'sp': t.get('sp', 0x8081A000)}
     seeds = getattr(spec, a.entry)(D)
     tmp = tempfile.mkdtemp(prefix='seedcases')
     try:
