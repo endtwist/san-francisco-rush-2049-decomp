@@ -13,17 +13,29 @@
  *
  * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44, name +20, control config +33); the link is made with
  * nat_obj_at on the handle slot pak_note_load leaves in the note (PakNote.enabled), which is the profile's data handle. pak_note_load,
- * pak_note_check_repair, profile_ctrl_config_set and strcmp are not converted or make registry calls of their own: they stay registry
- * calls with the N64 addresses of the typed objects (nat_map_n64) until the switch.
+ * profile_ctrl_config_set and strcmp are not converted or make registry calls of their own: they stay registry
+ * calls with the N64 addresses of the typed objects (nat_map_n64) until the switch; pak_note_check_repair is converted (game/save/pak_note_check_repair.c)
+ * and is a direct call in the end state.
  *
  * ROM: 0x800CCEFC (348 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
 s32 pp_profile_load(ProfileRef *h);
+s32 (pak_note_check_repair)(ProfileRef *handle, s32 repair);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
+
+/* the check of the note's data: the registry call in the harness, the direct call in the end state */
+static s32 check(ProfileRef *h, s32 repair)
+{
+    s32 result = 0;
+
+    NAT_CALL(result = pak_note_check_repair(nat_map_n64(h), (u32)repair), result = (pak_note_check_repair)(h, repair));
+    return result;
+}
 
 s32 pp_profile_load(ProfileRef *h)
 {
@@ -41,7 +53,7 @@ s32 pp_profile_load(ProfileRef *h)
         return 0;
     }
     obj->next = (ProfileData *)nat_obj_at(NAT_SID_ProfileData, data);
-    if (pak_note_check_repair(nat_map_n64(h), 0) && !pak_note_check_repair(nat_map_n64(h), 1)) {
+    if (check(h, 0) && !check(h, 1)) {
         return 0;
     }
     profile_ctrl_config_set(nat_map_n64(h), nat_map_n64(&obj->ctrl[0]));

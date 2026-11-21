@@ -25,7 +25,7 @@ def seeds(D):
             sh = 24 - 8 * (a & 3)
             w[wa] = (w.get(wa, 0) & ~(0xFF << sh)) | (b << sh)
 
-    def one(c=1, f=2, existing=(), listed=False, enabled=True, checks=(0,), synced=0, sort_at=None, opt_vals=None, length=0x810, kslot=7):
+    def one(c=1, f=2, existing=(), listed=False, enabled=True, checks=(0,), synced=0, sort_at=None, zero_at=None, opt_vals=None, length=0x810, kslot=7):
         """existing: indices (0..15) of the ghost profiles already in the list; listed: the handle is one of them; checks: the results of pak_note_check_repair (pass 0, pass 1);
         sort_at: the position of the first entry that sorts above the new one (None: none)"""
         w = {}
@@ -78,7 +78,7 @@ def seeds(D):
             kids.append(D.kid(VIEW, [vals[19] if vals[19] < 128 else vals[19] - 256 & 0xFFFFFFFF, vals[20] if vals[20] < 128 else vals[20] - 256 & 0xFFFFFFFF]))
         before = 0
         for j, (sj, rj) in enumerate(nodes):
-            gt = 1 if sort_at == j else -1
+            gt = 1 if sort_at == j else (0 if zero_at == j else -1)
             kids.append(D.kid(STRCMP, [rj + 0x14, r_new + 0x14], gt))
             if gt > 0:
                 before = sj
@@ -103,4 +103,6 @@ def seeds(D):
         out.append(one(c=2, f=7, existing=[0, 1, 2], sort_at=sort_at, synced=0))
     out.append(one(c=2, f=7, existing=[4], sort_at=0, synced=1))
     out.append(one(c=2, f=7, existing=[4, 5], sort_at=None, synced=1, checks=(1, 1)))
+    out.append(one(c=2, f=7, existing=[0, 1, 2], sort_at=2, zero_at=1, synced=1))     # an equal name does not stop the walk
+    out.append(one(c=2, f=7, existing=[0, 1], sort_at=None, zero_at=0, synced=1))
     return out

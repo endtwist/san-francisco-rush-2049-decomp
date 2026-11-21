@@ -132,6 +132,9 @@ ROM = {
     '0x8038CA24': ('native', 'battle_player_reset(s32 player)', 'converted, native signature (battle_player_reset: game/battle/battle_player_reset.c); diffcheck + mutation V3 (round 4, U6-objects-race-battle)'),
     '0x8038D3A4': ('native', 'battle_apply_damage(CarData *source, CarData *target, s32 amount)', 'converted, native signature (battle_apply_damage: game/battle/battle_apply_damage.c); diffcheck + seeds + mutation V3 (round 4, U6-objects-race-battle)'),
     '0x8039156C': ('native', 'fe_car_slots_reset(void)', 'converted, native signature (fe_car_slots_reset: game/frontend/fe_car_slots_reset.c); diffcheck + mutation V3 (round 4, U6-objects-race-battle)'),
+    '0x800C7EC8': ('native', 'pak_ghost_entry_add(PakNoteHandle *entry)', 'converted, native signature (pak_ghost_entry_add: game/save/pak_ghost_entry_add.c; returns the ProfileRef cell of the ghost profile, NULL for none); diffcheck + seeds + mutation V3 (round 5, U3-pak-save)'),
+    '0x800CC040': ('native', 'pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard)', 'converted, native signature (pak_ghost_save: game/save/pak_ghost_save.c); diffcheck + seeds + mutation V3 (round 5, U3-pak-save)'),
+    '0x800C7818': ('native', 'pak_note_check_repair(ProfileRef *handle, s32 repair)', 'converted, native signature (pak_note_check_repair: game/save/pak_note_check_repair.c); diffcheck + seeds + mutation V3 (round 5, U3-pak-save)'),
 }
 CONVERT_WHY = {
         '0x800A2378': 'pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)',

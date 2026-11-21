@@ -92,8 +92,8 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
                     old->ident_a == (s32)nat_be32(ghost->ident, 0) && old->ident_b == (s32)nat_be32(ghost->ident, 4) &&
                     ghost->player == old->track && ghost->mode == old->hhigh) {
                     for (i = 0; i < 4; i++) {
-                        if (nat_map_n64(ghost_binds[i].slot) == nat_map_n64(link)) {
-                            ghost_binds[i].slot = NULL;
+                        if (nat_map_n64(NAT_AT(ghost_binds, i).slot) == nat_map_n64(link)) {
+                            NAT_AT(ghost_binds, i).slot = NULL;
                             break;
                         }
                     }
