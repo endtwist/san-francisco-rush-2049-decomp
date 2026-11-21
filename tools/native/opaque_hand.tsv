@@ -1,10 +1,1 @@
 unit	file:line	function	why	expression
-blast_effect_spawn	save/blast_effect_spawn.c:49:13	pp_blast_effect_spawn	register_name	t0 + 0x14
-blast_effect_spawn	save/blast_effect_spawn.c:50:13	pp_blast_effect_spawn	register_name	t0 + 8
-blast_effect_spawn	save/blast_effect_spawn.c:51:13	pp_blast_effect_spawn	register_name	t0 + 0x10
-blast_effect_spawn	save/blast_effect_spawn.c:53:35	pp_blast_effect_spawn	register_name	t0 + 8
-blast_effect_spawn	save/blast_effect_spawn.c:67:13	pp_blast_effect_spawn	register_name	t0
-venue_object_spawn_node	physics/venue_object_spawn_node.c:359:33	pp_venue_object_spawn_node	expression	obj_pool_alloc(0x80151AA8u) + 1 * 4u
-voices_update	camera/voices_update.c:120:111	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
-voices_update	camera/voices_update.c:120:37	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
-voices_update	camera/voices_update.c:120:74	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u

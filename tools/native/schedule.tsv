@@ -1,28 +1,4 @@
 function	file	rom	status	wave	scc	scc_size	convertible	blocking_reason
-voices_update	camera/voices_update.c	0x80097CA0	todo	0	S0	1	no	opaque: non-linear address expression at camera/voices_update.c:120:37
-GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	todo	0	S18	1	no	opaque: non-linear address expression at frontend/GetHighScoreName.c:153:137
-audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	0	S19	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:51:23; pointer: pointer loaded from 0x8017A4F0 has no typed target
-game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	0	S20	1	no	opaque: non-linear address expression at frontend/game_results_exit.c:79:17
-profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	0	S14	1	no	opaque: non-linear address expression at frontend/profile_slots_init.c:50:17
-results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S21	1	no	pointer: pointer loaded from 0x8017A4E4 has no typed target; opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
-AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S23	1	no	pointer: pointer variable arg0 has no record type (rec13+*)
-hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S12	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47
-hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	todo	0	S22	1	no	pointer: pointer field players.handle has no typed target
-race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	0	S16	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41; pointer: pointer loaded from 0x8017A4EC has no typed target
-venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	todo	0	S7	1	no	pointer: pointer variable node has no record type (Car+*)
-render_display_list	render/render_display_list.c	0x80099BFC	todo	0	S1	1	no	pointer: pointer variable rect has no record type (unknown)
-blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	todo	0	S10	1	no	pointer: pointer variable src has no record type (View+*); opaque: non-linear address expression at save/blast_effect_spawn.c:49:13
-ghost_save_update	save/ghost_save_update.c	0x800F1930	todo	0	S17	1	no	escape: address 0 passed to ROM-only function 0x800CC040 (disposition convert)
-pak_poll	save/pak_poll.c	0x800A377C	todo	0	S6	1	yes	
-game_late_init	boot/game_late_init.c	0x800EEA7C	todo	1	S15	1	yes	
-venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	todo	1	S8	1	no	pointer: pointer variable node has no record type (Car+*); opaque: non-linear address expression at physics/venue_object_spawn_node.c:359:33
-pak_note_scan	save/pak_note_scan.c	0x800C813C	todo	1	S13	1	no	pointer: pointer variable temp_v0_3 has no record type (unknown); escape: address 0 passed to ROM-only function 0x800C7EC8 (disposition convert)
-scene_node_model_draw	track/scene_node_model_draw.c	0x8009C8F0	todo	1	S2	1	no	pointer: pointer variable node has no record type (hint:Node); escape: address 0 passed to render_display_list, which is not convertible
-venue_placements_spawn	audio/venue_placements_spawn.c	0x800B2DF8	todo	2	S11	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
-model_node_tree_create	physics/model_node_tree_create.c	0x800AC3D8	todo	2	S9	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
-scene_walk	render/scene_walk.c	0x8009DD88	todo	2	S3	1	no	pointer: pointer variable gp has no record type (gfxp); escape: address 0 passed to scene_node_model_draw, which is not convertible
-render_view	render/render_view.c	0x8009F058	todo	3	S4	1	no	pointer: pointer variable vp has no record type (unknown); escape: address 0 passed to ROM-only function 0x8009EBC0 (disposition convert)
-ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	todo	4	S5	1	no	escape: address 0 passed to render_view, which is not convertible
 ai_drive	ai/ai_drive.c	0x800E4B58	native				done	
 audio_options_layout_measure	ai/audio_options_layout_measure.c	0x800D6E7C	native				done	
 audio_options_setup	ai/audio_options_setup.c	0x800D71D0	native				done	
@@ -436,6 +412,7 @@ text_right_align_x	audio/text_right_align_x.c	0x800B7170	native				done
 ui_box_release	audio/ui_box_release.c	0x800DC720	native				done	
 ui_boxes_release_all	audio/ui_boxes_release_all.c	0x800B45BC	native				done	
 validate_and_call	audio/validate_and_call.c	0x80095120	native				done	
+venue_placements_spawn	audio/venue_placements_spawn.c	0x800B2DF8	native				done	
 video_options_title_box_set	audio/video_options_title_box_set.c	0x800B574C	native				done	
 view_frame_quads_free	audio/view_frame_quads_free.c	0x800B557C	native				done	
 voice_buffers_free	audio/voice_buffers_free.c	0x800C885C	memfree				n/a	
@@ -469,6 +446,7 @@ callback_init	boot/callback_init.c	0x80100D30	native				done
 callback_return_true	boot/callback_return_true.c	0x80100D24	memfree				n/a	
 frame_callback_add	boot/frame_callback_add.c	0x800B7438	native				done	
 frame_callbacks_init	boot/frame_callbacks_init.c	0x800B73E4	native				done	
+game_late_init	boot/game_late_init.c	0x800EEA7C	native				done	
 sfx_flag_set_effects_volume	boot/sfx_flag_set_effects_volume.c	0x800FB234	native				done	
 struct_callback_init	boot/struct_callback_init.c	0x8010B528	native				done	
 title_pos_calc	boot/title_pos_calc.c	0x800A6244	native				done	
@@ -517,6 +495,7 @@ view_vec_clear	camera/view_vec_clear.c	0x800F8E90	native				done
 viewport_fullscreen_set	camera/viewport_fullscreen_set.c	0x800A5A40	native				done	
 viewport_scale	camera/viewport_scale.c	0x800A7508	native				done	
 voice_play_3d_checked	camera/voice_play_3d_checked.c	0x800AEFE0	native				done	
+voices_update	camera/voices_update.c	0x80097CA0	native				done	
 blink_resurrecting_cars	cars/blink_resurrecting_cars.c	0x800CFCA8	native				done	
 car_mass_scale_calc	cars/car_mass_scale_calc.c	0x800D0B14	native				done	
 car_model_build	cars/car_model_build.c	0x800B15B4	native				done	
@@ -533,9 +512,11 @@ update_resurrecting_car	cars/update_resurrecting_car.c	0x800D000C	native				done
 crash_effect_spawn	crash/crash_effect.c	0x8008EA10	native				done	
 crash_wreck_timer	crash/crash_wreck.c	0x800D138C	native				done	
 FilterBadChars	frontend/FilterBadChars.c	0x800F084C	native				done	
+GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	native				done	
 attract_demo_race	frontend/attract_demo_race.c	0x800FCDF8	native				done	
 attract_slots_setup	frontend/attract_slots_setup.c	0x800EC190	native				done	
 attract_text_draw	frontend/attract_text_draw.c	0x8010A53C	native				done	
+audio_options_draw	frontend/audio_options_draw.c	0x800FF298	native				done	
 audio_options_exit	frontend/audio_options_exit.c	0x800D6698	native				done	
 audio_options_slide_draw	frontend/audio_options_slide_draw.c	0x800FEE04	native				done	
 audio_options_title_box_set	frontend/audio_options_title_box_set.c	0x800D67C0	native				done	
@@ -544,6 +525,7 @@ exit_game_hook	frontend/exit_game_hook.c	0x800EE7AC	memfree				n/a
 fe_car_slots_reset	frontend/fe_car_slots_reset.c	0x8039156C	native				done	
 font_char_width	frontend/font_char_width.c	0x800BDDFC	native				done	
 font_size_set	frontend/font_size_set.c	0x800B42F0	native				done	
+game_results_exit	frontend/game_results_exit.c	0x800FFDE8	native				done	
 gfx_frame_begin	frontend/gfx_frame_begin.c	0x800EDDC0	native				done	
 ghost_entry_images_release	frontend/ghost_entry_images_release.c	0x800CBE8C	native				done	
 ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	native				done	
@@ -569,6 +551,7 @@ pause_panel_clear	frontend/pause_panel_clear.c	0x800B4E68	native				done
 pause_panel_setup	frontend/pause_panel_setup.c	0x800B4FB0	native				done	
 postrace_screen_draw	frontend/postrace_screen_draw.c	0x80105480	native				done	
 profile_progress_erase	frontend/profile_progress_erase.c	0x800CD544	native				done	
+profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	native				done	
 prompt_box_mark_done	frontend/prompt_box_mark_done.c	0x800DCCE0	native				done	
 prompt_box_mode_clear	frontend/prompt_box_mode_clear.c	0x800DD45C	native				done	
 prompt_box_text_draw	frontend/prompt_box_text_draw.c	0x800DD0C0	native				done	
@@ -586,6 +569,7 @@ results_menu_input	frontend/results_menu_input.c	0x800F87A0	native				done
 results_menu_row_blit_update	frontend/results_menu_row_blit_update.c	0x800FF724	native				done	
 results_menu_row_enabled	frontend/results_menu_row_enabled.c	0x800F84B0	native				done	
 results_order_build	frontend/results_order_build.c	0x80105B74	native				done	
+results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	native				done	
 results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	native				done	
 results_screen_step	frontend/results_screen_step.c	0x800F64D4	native				done	
 results_sort	frontend/results_sort.c	0x800F7F3C	native				done	
@@ -625,9 +609,11 @@ ui_draw_flags_set	frontend/ui_draw_flags_set.c	0x800878E0	native				done
 ui_draw_mode_set	frontend/ui_draw_mode_set.c	0x80086A50	native				done	
 ui_fade_apply	frontend/ui_fade_apply.c	0x8008A38C	native				done	
 ui_fill_rect	frontend/ui_fill_rect.c	0x8008A46C	native				done	
+ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	native				done	
 ui_palette_set	frontend/ui_palette_set.c	0x8008A148	native				done	
 ui_prim_depth_set	frontend/ui_prim_depth_set.c	0x8008A644	native				done	
 AnimateDot	hud/AnimateDot.c	0x80109A60	native				done	
+AnimateFlag	hud/AnimateFlag.c	0x80109F54	native				done	
 AnimateRadar	hud/AnimateRadar.c	0x80108DA8	native				done	
 AnimateShifter	hud/AnimateShifter.c	0x800EF288	native				done	
 AnimateSpeed	hud/AnimateSpeed.c	0x800EF8F4	native				done	
@@ -645,8 +631,10 @@ UpdateBlit	hud/UpdateBlit.c	0x80094EC8	native				done
 ZOID_AddBlit	hud/ZOID_AddBlit.c	0x800A79F4	native				done	
 audio_options_boxes_create_once	hud/audio_options_boxes_create_once.c	0x800FECA4	native				done	
 car_effect_entities_update	hud/car_effect_entities_update.c	0x800CADA4	native				done	
+hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	native				done	
 hud_crossbones_anim	hud/hud_crossbones_anim.c	0x80105DA8	native				done	
 hud_elapsed_bg_anim	hud/hud_elapsed_bg_anim.c	0x801073D8	native				done	
+hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	native				done	
 hud_icons_task	hud/hud_icons_task.c	0x800B7FF8	native				done	
 hud_lap_counter_anim	hud/hud_lap_counter_anim.c	0x80107EDC	native				done	
 hud_laptime_box_anim	hud/hud_laptime_box_anim.c	0x80108154	native				done	
@@ -920,6 +908,7 @@ impact_state_reset	physics/impact_state_reset.c	0x800D5BB0	native				done
 init_collision	physics/init_collision.c	0x800D0810	native				done	
 init_road	physics/init_road.c	0x800CF374	native				done	
 initialize	physics/initialize.c	0x800D1004	native				done	
+model_node_tree_create	physics/model_node_tree_create.c	0x800AC3D8	native				done	
 movcoll_body_set	physics/movcoll_body_set.c	0x800AB750	native				done	
 movcoll_disable_tag	physics/movcoll_disable_tag.c	0x800B2CB4	native				done	
 movcoll_rotate	physics/movcoll_rotate.c	0x800BF838	native				done	
@@ -931,6 +920,7 @@ autoshift	physics/pa_pre_sub.c	0x800E31D4	native				done
 phys_contact_apply	physics/phys_contact_apply.c	0x800C36A0	native				done	
 player_xform_table_clear	physics/player_xform_table_clear.c	0x800B90F8	native				done	
 positions	physics/positions.c	0x800D0424	native				done	
+race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	native				done	
 road_graph_link_build	physics/road_graph_link_build.c	0x800B9D68	native				done	
 road_node_section_find	physics/road_node_section_find.c	0x800B9A0C	native				done	
 scene_node_create_for_views	physics/scene_node_create_for_views.c	0x800AB70C	native				done	
@@ -949,6 +939,8 @@ tire_slip_factor_get	physics/tire_slip_factor_get.c	0x800D0AA0	native				done
 transmission	physics/transmission.c	0x800E2C70	native				done	
 upshift	physics/upshift.c	0x800E30F4	native				done	
 venue_ids_init_and_spawn	physics/venue_ids_init_and_spawn.c	0x800B338C	native				done	
+venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	native				done	
+venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	native				done	
 whatslips	physics/whatslips.c	0x800E2AC4	native				done	
 wheel_surface_flags_update	physics/wheel_surface_flags_update.c	0x800E7FA0	native				done	
 RaceStateMachine_Update	race/RaceStateMachine_Update.c	0x800DB81C	native				done	
@@ -1025,6 +1017,8 @@ race_prepare_step	render/race_prepare_step.c	0x800FB2C8	native				done
 text_printf	render/rdl_text_printf.c	0x800BE9E8	native				done	
 text_sprintf	render/rdl_text_sprintf.c	0x800B4360	native				done	
 record_set_flag_8000	render/record_set_flag_8000.c	0x8008C874	native				done	
+render_display_list	render/render_display_list.c	0x80099BFC	native				done	
+render_view	render/render_view.c	0x8009F058	native				done	
 rgba5551_lerp	render/rgba5551_lerp.c	0x800B0EA0	memfree				n/a	
 scene_chain_visible	render/scene_chain_visible.c	0x8009DC50	native				done	
 scene_cleanup_slots	render/scene_cleanup_slots.c	0x800C70BC	memfree				n/a	
@@ -1055,6 +1049,7 @@ scene_node_visible	render/scene_node_visible.c	0x8009DD18	native				done
 scene_node_world_pos	render/scene_node_world_pos.c	0x800ABBD0	native				done	
 scene_parent_find	render/scene_parent_find.c	0x800A7BF8	native				done	
 scene_reset	render/scene_reset.c	0x800A5B3C	native				done	
+scene_walk	render/scene_walk.c	0x8009DD88	native				done	
 screen_dim_curve_set	render/screen_dim_curve_set.c	0x800F6928	native				done	
 screen_fade_set	render/screen_fade_set.c	0x800ED66C	native				done	
 snd_cmd_music_fade_handle	render/snd_cmd_music_fade_handle.c	0x800954A8	native				done	
@@ -1093,6 +1088,7 @@ __ecvt_internal	runtime/shims/gen/vsprintf.c	0x80003C3C	native				done
 __round_helper	runtime/shims/gen/vsprintf.c	0x80004674	native				done	
 modf	runtime/shims/gen/vsprintf.c	0x800028A0	native				done	
 vsprintf	runtime/shims/gen/vsprintf.c	0x80002CD0	native				done	
+blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	native				done	
 car_slot_nodes_init	save/car_slot_nodes_init.c	0x800AF690	native				done	
 circuit_code_build	save/circuit_code_build.c	0x800F42C8	native				done	
 circuit_code_pack	save/circuit_code_pack.c	0x800F45F8	native				done	
@@ -1106,6 +1102,7 @@ ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	native				done
 ghost_record_insert	save/ghost_record_insert.c	0x800CB748	native				done	
 ghost_record_match	save/ghost_record_match.c	0x800F0F44	native				done	
 ghost_ref_replace	save/ghost_ref_replace.c	0x800949D4	native				done	
+ghost_save_update	save/ghost_save_update.c	0x800F1930	native				done	
 ghost_slot_bind	save/ghost_slot_bind.c	0x800CBF2C	native				done	
 lang_res_swap	save/lang_res_swap.c	0x800A501C	native				done	
 option_default_get	save/option_default_get.c	0x800CCB40	native				done	
@@ -1121,9 +1118,12 @@ pak_file_active_set	save/pak_file_active_set.c	0x800A3424	native				done
 pak_free_notes_count	save/pak_free_notes_count.c	0x800A3518	native				done	
 pak_free_pages	save/pak_free_pages.c	0x800A35BC	native				done	
 pak_ghost_compress	save/pak_ghost_compress.c	0x800CC50C	native				done	
+pak_ghost_entry_add	save/pak_ghost_entry_add.c	0x800C7EC8	native				done	
+pak_ghost_save	save/pak_ghost_save.c	0x800CC040	native				done	
 pak_insert_poll	save/pak_insert_poll.c	0x800A43FC	native				done	
 pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	native				done	
 pak_lock	save/pak_lock.c	0x8008A704	native				done	
+pak_note_check_repair	save/pak_note_check_repair.c	0x800C7818	native				done	
 pak_note_delete	save/pak_note_delete.c	0x800A2680	native				done	
 pak_note_flush	save/pak_note_flush.c	0x800A1F18	native				done	
 pak_note_flush_locked	save/pak_note_flush_locked.c	0x800A2378	native				done	
@@ -1131,7 +1131,9 @@ pak_note_image_free	save/pak_note_image_free.c	0x800A25C0	native				done
 pak_note_link	save/pak_note_link.c	0x800A2D0C	native				done	
 pak_note_load	save/pak_note_load.c	0x800A2990	native				done	
 pak_note_mark_dirty	save/pak_note_mark_dirty.c	0x800A2504	native				done	
+pak_note_scan	save/pak_note_scan.c	0x800C813C	native				done	
 pak_notes_close_all	save/pak_notes_close_all.c	0x800A3640	native				done	
+pak_poll	save/pak_poll.c	0x800A377C	native				done	
 pak_port_dirty_refresh	save/pak_port_dirty_refresh.c	0x800A1BB4	native				done	
 pak_port_flush	save/pak_port_flush.c	0x800A21A4	native				done	
 pak_present_get	save/pak_present_get.c	0x800A361C	native				done	
@@ -1194,6 +1196,7 @@ road_box_scene_find	track/road_box_scene_find.c	0x800AB53C	native				done
 road_graph_nearest	track/road_graph_nearest.c	0x800B9B64	native				done	
 road_node_walk_check	track/road_node_walk_check.c	0x800B98D8	native				done	
 road_tables_init	track/road_tables_init.c	0x800AB638	native				done	
+scene_node_model_draw	track/scene_node_model_draw.c	0x8009C8F0	native				done	
 sync_maxpath_to_checkpoint	track/sync_maxpath_to_checkpoint.c	0x800A133C	native				done	
 text_cmd_queue_replay	track/text_cmd_queue_replay.c	0x800ED804	native				done	
 text_style_reset	track/text_style_reset.c	0x800EDCE8	native				done	
@@ -1209,6 +1212,7 @@ trk_polylist_decode	track/trk_polylist_decode.c	0x800ADCE0	native				done
 trk_road_tube	track/trk_road_tube.c	0x800AD128	native				done	
 trk_rot01	track/trk_rot01.c	0x800AD090	native				done	
 trk_rot12	track/trk_rot12.c	0x800ACFF8	native				done	
+trk_scenery_cull	track/trk_scenery_cull.c	0x8009EBC0	native				done	
 trk_seg_local	track/trk_seg_local.c	0x800ACB74	native				done	
 trk_vidx_decode	track/trk_vidx_decode.c	0x800AD5D0	native				done	
 world_raycast	track/world_raycast.c	0x800ADD58	native				done	
