@@ -30,7 +30,6 @@ prompt_box_update	input/prompt_box_update.c:277:25.1	pp_prompt_box_update	regist
 race_hud_and_hint_update	physics/race_hud_and_hint_update.c:37:41	pp_race_hud_and_hint_update	expression	icon_f[i][j]
 race_hud_and_hint_update	physics/race_hud_and_hint_update.c:38:41	pp_race_hud_and_hint_update	expression	icon_h[i][j]
 race_hud_and_hint_update	physics/race_hud_and_hint_update.c:86:17	pp_race_hud_and_hint_update	two_bases	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header)) * 4u + pp_ld_u32(hint) * 4u
-race_prepare_step	render/race_prepare_step.c:47:5	post_status	no_accessor	SB(m + 2, code);
 respawn_node_select	cars/respawn_node_select.c:154:39	pp_respawn_node_select	register_name	a1 + 0xC
 results_player_panel_anim	frontend/results_player_panel_anim.c:23:12	w2_str	two_bases	LD(menu_assets.header) + idx_off
 results_player_panel_anim	frontend/results_player_panel_anim.c:23:53	w2_str	two_bases	LD(menu_assets.header) + idx_off
