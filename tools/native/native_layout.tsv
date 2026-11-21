@@ -2299,25 +2299,7 @@ root	unk_801243E0		0x801243E0	0	4	1	4	be	f32				2
 root	unk_801243E4		0x801243E4	0	4	1	4	be	f32				2
 root	unk_801243E8		0x801243E8	0	4	1	4	be	f32				2
 root	unk_801243EC		0x801243EC	0	4	1	4	be	f32				2
-root	unk_80124408		0x80124408	0	4	1	4	be	f32				2
-root	unk_8012440C		0x8012440C	0	4	1	4	be	f32				4
-root	unk_80124410		0x80124410	0	4	1	4	be	f32				2
-root	unk_80124414		0x80124414	0	4	1	4	be	f32				2
-root	unk_80124418		0x80124418	0	4	1	4	be	f32				2
-root	unk_8012441C		0x8012441C	0	4	1	4	be	f32				2
-root	unk_80124420		0x80124420	0	4	1	4	be	f32				2
-root	unk_80124424		0x80124424	0	4	1	4	be	f32				2
-root	unk_80124428		0x80124428	0	4	1	4	be	f32				2
-root	unk_8012442C		0x8012442C	0	4	1	4	be	f32				2
-root	unk_80124430		0x80124430	0	4	1	4	be	f32				2
-root	unk_80124434		0x80124434	0	4	1	4	be	f32				2
-root	unk_80124438		0x80124438	0	4	1	4	be	f32				2
-root	unk_8012443C		0x8012443C	0	4	1	4	be	f32				2
-root	unk_80124440		0x80124440	0	4	1	4	be	f32				2
-root	unk_80124444		0x80124444	0	4	1	4	be	f32				2
-root	unk_80124448		0x80124448	0	4	1	4	be	f32				2
-root	unk_8012444C		0x8012444C	0	4	1	4	be	f32				2
-root	unk_80124450		0x80124450	0	4	1	4	be	f32				2
+root	ai_path_consts		0x80124408	0	4	19	4	be	f32				1000000
 root	unk_80124454		0x80124454	0	4	1	4	be	f32				3
 root	unk_80124458		0x80124458	0	4	1	4	be	f32				2
 root	unk_8012445C		0x8012445C	0	4	1	4	be	f32				2
@@ -2975,10 +2957,10 @@ root	ai_sched_col		0x80153F24	0	2	1	2	be	s16				6
 root	ai_steer		0x80153F28	0	4	6	4	be	f32				3
 root	ai_brake		0x80153F48	0	4	6	4	be	f32				17
 root	ai_gas		0x80153F68	0	4	6	4	be	f32				19
-root	ai_prev		0x80153F88	0	12	6	12	be	struct	ai_prev_t			
+root	ai_prev		0x80153F88	0	12	6	12	be	struct	AiVec3			
 root	local_player_count		0x80153FD2	0	2	1	2	be	s16				9
 root	prompt_boxes		0x80153FD8	0	44	8	44	be	struct	PromptBox			
-root	ai_base		0x80154138	0	12	6	12	be	struct	ai_base_t			
+root	ai_base		0x80154138	0	12	6	12	be	struct	AiVec3			
 root	unk_80154182		0x80154182	0	2	1	2	be	s16				8
 root	unk_80154188		0x80154188	0	12	1	12	be	struct	unk_80154188_t			
 root	unk_8015418C		0x8015418C	0	1	4	1	be	s8				1000000
@@ -40567,6 +40549,7 @@ member	PlayersLayout	height	0x8	8	4	1	4	be	s32			heap_types.spec	20
 member	PlayersLayout	x	0xC	12	4	1	4	be	s32			heap_types.spec	20
 member	UiBoxRef	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
 member	ProfileCursor	slot	0x0	0	4	1	4	be	ptr	ProfileRef		heap_types.spec	20
+member	AiVec3	v	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

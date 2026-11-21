@@ -2,116 +2,142 @@
  * ai_path_search — scores the four AI paths against the car and fills in
  * the car's position along the chosen path.
  *
- * nav (the AI navigation record): +0 distance along the segment, +4 across,
- * +8 across of the next segment, +0xC segment length, +0x20 time of the
- * last path switch, +0x24 point, +0x26 switch flag, +0x28 selected path,
- * +0x2A preferred path. When the flag argument is set, more than half a
- * second has passed since the last search and it is this car's turn in the
- * round-robin list (0x80154182 steps through 0x801527D8), every path is
- * scored from the nearest point to the car (ai_path_nearest): closeness to
- * the line, how well the car's speed matches the point's speed flag, a
- * bonus for the preferred path and one for matching the heading. The first
- * best score wins and, if it differs from the current path, switches the
- * navigation record to it. Finally the segment vector, its normalised
- * length and the car's offset along and across it are computed. Constants
- * 0.5, 400, 10 and 1 are ROM immediates. The path-count word at
- * 0x80152768 is read as a halfword, as in the ROM.
+ * nav (the AI navigation record, the block of the car's game record from nav_along): nav_along the distance along the segment, nav_across across,
+ * cross across of the next segment, nav_seg_len the segment length, nav_switch_time the time of the last path switch, the point (high half of
+ * nav_point), nav_switch_flag the switch flag, the selected path (high half of route) and the preferred path (its low half). When the flag argument is set,
+ * more than half a second has passed since the last search and it is this car's turn in the round-robin list (rr_idx steps through rr_list), every path
+ * is scored from the nearest point to the car (ai_path_nearest): closeness to the line, how well the car's speed matches the point's speed flag, a
+ * bonus for the preferred path and one for matching the heading. The first best score wins and, if it differs from the current path, switches the
+ * navigation record to it. Finally the segment vector, its normalised length and the car's offset along and across it are computed. Constants
+ * 0.5, 400, 10 and 1 are ROM immediates. The path-count word rr_count is read as a halfword (its high half), as in the ROM.
  *
  * ROM: 0x800E451C (1588 bytes)
+ * Native: takes the Car and its CarData; the points are ai_route_point(path, index), the ROM floats ai_path_consts; the segment vector is a local pair that vec2_normalize
+ * normalises in place; ai_path_search (the registry entry the ROM callers use) takes the addresses of the car and of the navigation record.
+ *
+ * dc-direct: 0x800E4300=ai/ai_path_nearest.c, 0x800B9338=track/path_point_next.c, 0x800BDD90=math/vec2_normalize.c
  */
+#include <math.h>
 #include "ai/ai.h"
-#include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "ai/ai_route.h"
+#include "native/nat_bounds.h"
 
-#define CLOCK      0x801543CCu
-#define LAST_T     0x80154190u
-#define RR_IDX     0x80154182u
-#define RR_LIST    0x801527D8u
-#define RR_COUNT   0x80152768u
-#define PATHS      0x8012E5E8u
+#undef path_point_next
+#undef vec2_normalize
 
-static s16 next_point(s16 i, s16 path)
+s16 path_point_next(s16 point, s16 path);
+f32 pp_vec2_normalize(f32 *v);
+s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cur);
+void pp_ai_path_search(s32 flag, Car *car, CarData *nav);
+
+/* the point index and the path of the navigation record: the high halves of the words nav_point and route */
+static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
+static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
+static s16 preferred_path_of(const CarData *g) { return (s16)((u32)g->route & 0xFFFFu); }
+
+void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
 {
-    return (s16)path_point_next((s32)i, (s32)path);
-}
-static u32 point_addr(s16 path, s16 i) { return LD(routes, path, points) + (u32)(s32)i * 8u; }
+    s16 pos[3];
+    f32 v[2];
+    f32 now;
+    s16 path;
+    s16 n1;
+    NlRoutePt8 p0;
+    NlRoutePt8 p1;
+    NlRoutePt8 p2;
+    f32 dx, dz;
 
-void ai_path_search(u32 flag, u32 car, u32 nav)
-{
-    /* the ROM frame (addiu sp,-0xE8): s16 pos[3] at sp+0x60, the segment
-     * vector at sp+0x38 (normalised in place by 0x800BDD90); 0x800E4300
-     * spills its arguments into sp+4..0x13 of this frame */
-    PP_FRAME(fp, 0xE8);
-    const u32 pos16 = fp + 0x60, v = fp + 0x38;
-    if (LDH(nav + 0x26) >= 0) {
-        STH(nav + 0x26, -1);
-        STF(nav + 0x20, LDF(CLOCK));
+    if (nav->nav_switch_flag >= 0) {
+        nav->nav_switch_flag = -1;
+        nav->nav_switch_time = race_clock;
     }
-    f32 now = LDF(CLOCK);
-    if (flag != 0 && now - LDF(LAST_T) > 0.5f &&
-        (LDH(RR_IDX) == -1 || LDH(car + 0x7C6) == LDH(RR_LIST + 2 * (u32)(s32)LDH(RR_IDX)))) {
+    now = race_clock;
+    if (flag != 0 && now - unk_80154188.unk_8 > 0.5f && (unk_80154182 == -1 || car->slot_7C6 == NAT_AT(rr_list, unk_80154182))) {
         s16 i = 0;
-        if (LDH(RR_COUNT) > 0) {
-            do {
-                STH(RR_IDX, (s16)(LDH(RR_IDX) + 1));
-                if (!(LDH(RR_IDX) < LDH(RR_COUNT)))
-                    STH(RR_IDX, 0);
-                if (LD(cars, LDH(RR_LIST + 2 * (u32)(s32)LDH(RR_IDX)), s7CA) != 0)
-                    break;
-                i = (s16)(i + 1);
-            } while (i < LDH(RR_COUNT));
-        }
-        STF(LAST_T, now);
-        f32 cx = LDF(car + 0x794), cz = LDF(car + 0x79C);
         s16 best = 0, sel = -1;
         f32 best_score = 0.0f;
-        f32 vx = LDF(car + 0x220), vy = LDF(car + 0x224), vz = LDF(car + 0x228);
-        f32 len = vx * vx + vz * vz;
+        f32 cx, cz;
+        f32 vx, vy, vz;
+        f32 len;
         f32 dir0, dir1, dir2;
-        if (len < RO_F32(0x80124440u)) {
-            dir2 = 0.0f; dir0 = 0.0f; dir1 = 0.0f;
+        f32 thr;
+        f32 tot;
+        f32 tm;
+        s16 cur;
+
+        if ((s16)((u32)rr_count >> 16) > 0) {
+            do {
+                unk_80154182 = (s16)(unk_80154182 + 1);
+                if (!(unk_80154182 < (s16)((u32)rr_count >> 16)))
+                    unk_80154182 = 0;
+                if (NAT_AT(cars, NAT_AT(rr_list, unk_80154182)).s7CA != 0)
+                    break;
+                i = (s16)(i + 1);
+            } while (i < (s16)((u32)rr_count >> 16));
+        }
+        unk_80154188.unk_8 = now;
+        cx = car->reckonRWR[0];
+        cz = car->reckonRWR[2];
+        vx = car->RWV_x_220;
+        vy = car->RWV_y;
+        vz = car->RWV_z_228;
+        len = vx * vx + vz * vz;
+        if (len < ai_path_consts[AI_HEADING_MIN_SQ]) {
+            dir2 = 0.0f;
+            dir0 = 0.0f;
+            dir1 = 0.0f;
         } else {
             f32 inv = 1.0f / sqrtf(len);
+
             dir2 = inv;
             dir1 = vz * inv;
             dir0 = vx * inv;
         }
-        f32 thr = RO_F32(0x80124444u);
-        f32 tot = vy * vy + len;
-        f32 tm = now;
-        for (s16 cur = 0; cur != 4; cur++) {
+        thr = ai_path_consts[AI_SPEED_MATCH_TOLERANCE];
+        tot = vy * vy + len;
+        tm = now;
+        for (cur = 0; cur != 4; cur++) {
             f32 score = 0.0f;
-            STH(pos16 + 0, (s16)pp_f2i_s32(LDF(car + 0x794)));
-            STH(pos16 + 2, (s16)pp_f2i_s32(LDF(car + 0x798)));
-            STH(pos16 + 4, (s16)pp_f2i_s32(LDF(car + 0x79C)));
-            s16 pi = (s16)rom_ai_path_nearest(pos16, (s32)LDH(nav + 0x28), (s32)LDH(nav + 0x24), (s32)LDH(car + 0x7E2), (s32)cur);
-            u32 p0 = point_addr(cur, pi);
-            f32 pz = (f32)LDH(p0 + 4), px = (f32)LDH(p0 + 0);
-            u32 p1 = point_addr(cur, next_point(pi, cur));
-            f32 dz = pz - cz, dx = px - cx;
-            f32 qz = (f32)LDH(p1 + 4), qx = (f32)LDH(p1 + 0);
+            s16 pi;
+            NlRoutePt8 q0, q1;
+            f32 pz, px, qz, qx, fl, sp, e;
+
+            pos[0] = (s16)pp_f2i_s32(car->reckonRWR[0]);
+            pos[1] = (s16)pp_f2i_s32(car->reckonRWR[1]);
+            pos[2] = (s16)pp_f2i_s32(car->reckonRWR[2]);
+            pi = (s16)pp_ai_path_nearest(pos, (s32)path_of(nav), (s32)point_of(nav), (s32)car->last_cp, (s32)cur);
+            q0 = ai_route_point(cur, pi);
+            pz = (f32)q0.z;
+            px = (f32)q0.x;
+            q1 = ai_route_point(cur, path_point_next(pi, cur));
+            dz = pz - cz;
+            dx = px - cx;
+            qz = (f32)q1.z;
+            qx = (f32)q1.x;
             if (dz * dz + dx * dx < 400.0f) {
                 f32 ex = px - qx, ez = pz - qz, nz = -ez;
                 f32 l = sqrtf(ex * ex + nz * nz);
-                if (RO_F32(0x80124448u) < l) {
+
+                if (ai_path_consts[AI_LINE_MIN_LENGTH] < l) {
                     f32 d = fabsf((ex * cz + nz * cx) + (px * ez - pz * ex)) / l;
+
                     if (d < 10.0f)
-                        score = 1.0f - d * RO_F32(0x8012444Cu);
+                        score = 1.0f - d * ai_path_consts[AI_LINE_DISTANCE_SCALE];
                 }
             }
-            f32 fl = (f32)LDUB(point_addr(cur, pi) + 6);
-            f32 sp = fl * RO_F32(0x80124450u);
-            f32 e = fabsf(tot - sp * sp);
+            fl = (f32)ai_route_point(cur, pi).speed;
+            sp = fl * ai_path_consts[AI_SPEED_FLAG_UNIT_SCORE];
+            e = fabsf(tot - sp * sp);
             if (e < thr)
                 score = score + (1.0f - e / thr) * 0.5f;
-            if (cur == LDH(nav + 0x2A))
+            if (cur == preferred_path_of(nav))
                 score = score + 1.0f;
             if (dir2 == 0.0f) {
                 score = score + 1.0f;
             } else {
                 f32 sz = qz - pz, sx = qx - px;
                 f32 inv = 1.0f / sqrtf(sz * sz + sx * sx);
+
                 score = score + ((dir1 * (sz * inv) + dir0 * (sx * inv)) + 1.0f) * 0.5f;
             }
             if (best_score < score) {
@@ -120,24 +146,30 @@ void ai_path_search(u32 flag, u32 car, u32 nav)
                 sel = cur;
             }
         }
-        if (sel != -1 && sel != LDH(nav + 0x28)) {
-            STH(nav + 0x24, best);
-            STH(nav + 0x26, -1);
-            STH(nav + 0x28, sel);
-            STF(nav + 0x20, tm);
+        if (sel != -1 && sel != path_of(nav)) {
+            nav->nav_point = (s32)(((u32)(u16)best << 16) | ((u32)nav->nav_point & 0xFFFFu));
+            nav->nav_switch_flag = -1;
+            nav->route = (s32)(((u32)(u16)sel << 16) | ((u32)nav->route & 0xFFFFu));
+            nav->nav_switch_time = tm;
         }
     }
-    s16 path = LDH(nav + 0x28);
-    u32 p0 = point_addr(path, LDH(nav + 0x24));
-    s16 n1 = next_point(LDH(nav + 0x24), LDH(nav + 0x28));
-    u32 p1 = point_addr(LDH(nav + 0x28), n1);
-    STF(v + 0, (f32)(LDH(p1 + 0) - LDH(p0 + 0)));
-    STF(v + 4, (f32)(LDH(p1 + 4) - LDH(p0 + 4)));
-    STF(nav + 0xC, pp_call_f(0x800BDD90u, "i", "vec2_normalize", 1, pp_ai(v)));
-    f32 dx = LDF(car + 0x22C) - (f32)LDH(p0 + 0);
-    f32 dz = LDF(car + 0x234) - (f32)LDH(p0 + 4);
-    STF(nav + 0, LDF(v + 0) * dx + dz * LDF(v + 4));
-    STF(nav + 4, dx * LDF(v + 4) - LDF(v + 0) * dz);
-    u32 p2 = point_addr(LDH(nav + 0x28), next_point(n1, LDH(nav + 0x28)));
-    STR(CarData_788, nav, cross, (f32)(LDH(p2 + 0) - LDH(p0 + 0)) * LDF(v + 4) - LDF(v + 0) * (f32)(LDH(p2 + 4) - LDH(p0 + 4)));
+    path = path_of(nav);
+    p0 = ai_route_point(path, point_of(nav));
+    n1 = path_point_next(point_of(nav), path_of(nav));
+    p1 = ai_route_point(path_of(nav), n1);
+    v[0] = (f32)(p1.x - p0.x);
+    v[1] = (f32)(p1.z - p0.z);
+    nav->nav_seg_len = pp_vec2_normalize(v);
+    dx = car->RWR[0] - (f32)p0.x;
+    dz = car->RWR[2] - (f32)p0.z;
+    nav->nav_along = v[0] * dx + dz * v[1];
+    nav->nav_across = dx * v[1] - v[0] * dz;
+    p2 = ai_route_point(path_of(nav), path_point_next(n1, path_of(nav)));
+    nav->cross = (f32)(p2.x - p0.x) * v[1] - v[0] * (f32)(p2.z - p0.z);
+}
+
+/* the registry entry: the car and the navigation record (the block of its game record from nav_along) as addresses */
+void ai_path_search(u32 flag, u32 car, u32 nav)
+{
+    pp_ai_path_search((s32)flag, (Car *)nat_ptr(car), (CarData *)((u8 *)nat_ptr(nav) - offsetof(CarData, nav_along)));
 }

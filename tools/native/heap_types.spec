@@ -2894,3 +2894,11 @@ array players_dialog_open 0x803BADD4 s8 4 fixed
 array players_dialog_text 0x803BADD8 u8 52 fixed
 #   (L15) the three blit descriptors of the audio options screen (36 bytes each): the full screen's one-element group, then the two-element group of the small screen (NewMultiBlit reads them)
 root audio_options_blits 0x801105C0 BlitDescriptor 3 fixed
+# ---- L15, game/ai: the AI's constants and per-car targets
+#   the ROM float constants of the AI (ai_steer_target, ai_path_search, ai_path_nearest; the entry names are AI_* of game/ai/ai_route.h)
+array ai_path_consts 0x80124408 f32 19 fixed
+#   the target the AI steered to last step (ai_prev) and the base the point types 3 and 4 blend against (ai_base), one vector a car
+struct AiVec3 12
+  v 0 f32[3]
+root ai_prev 0x80153F88 AiVec3 6 fixed
+root ai_base 0x80154138 AiVec3 6 fixed
