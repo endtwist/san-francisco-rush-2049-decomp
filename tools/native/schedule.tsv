@@ -34,7 +34,7 @@ AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S86	1	no	escape: address 1 passe
 AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	todo	0	S85	1	no	opaque: non-linear address expression at hud/AnimateTrackMap.c:83:25
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S31	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47; escape: address 0x80120E2C passed to ROM-only function 0x800B4360 (disposition convert)
 hud_lap_counter_anim	hud/hud_lap_counter_anim.c	0x80107EDC	todo	0	S84	1	no	escape: address 1 passed to ROM-only function 0x800BE9E8 (disposition convert)
-deflate_mem	inflate/deflate_mem.c	0x800AAE68	todo	0	S12	1	yes	
+deflate_mem	inflate/deflate_mem.c	0x800AAE68	native				done	
 circuit_session_rebuild	modes/circuit_session_rebuild.c	0x800F34D8	todo	0	S70	1	no	opaque: non-linear address expression at modes/circuit_session_rebuild.c:170:173; access: literal address 0x80111794 (state macro) has no member
 car_exhaust_flames_update	objects/car_exhaust_flames_update.c	0x800930A4	todo	0	S4	1	no	pointer: pointer variable src has no record type (hud_options+*)
 car_explosion_spawn	objects/car_explosion_spawn.c	0x80090308	todo	0	S2	1	no	pointer: pointer variable node has no record type (ghost+*); escape: address 0 passed to ROM-only function 0x8008EA10 (disposition convert)
@@ -51,7 +51,7 @@ syminit	physics/syminit.c	0x800D11BC	todo	0	S50	1	no	pointer: pointer variable a
 venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	todo	0	S13	1	no	pointer: pointer variable animation has no record type (ghost+*)
 circuit_code_apply	race/circuit_code_apply.c	0x800FE080	todo	0	S75	1	yes	
 race_car_reset_check	race/race_car_reset_check.c	0x800CF69C	todo	0	S49	1	no	opaque: non-linear address expression at race/race_car_reset_check.c:121:79
-race_record_begin	race/race_record_begin.c	0x800FDF88	todo	0	S74	1	yes	
+race_record_begin	race/race_record_begin.c	0x800FDF88	native				done	
 race_stats_commit	race/race_stats_commit.c	0x800F56E0	todo	0	S71	1	yes	
 car_anim_slot_init	render/car_anim_slot_init.c	0x800B08FC	todo	0	S22	1	no	opaque: non-linear address expression at render/car_anim_slot_init.c:39:9
 render_display_list	render/render_display_list.c	0x80099BFC	todo	0	S6	1	no	pointer: pointer variable rect has no record type (unknown)
