@@ -1,7 +1,7 @@
 /*
  * fe10_ptcir — the CIRCUIT select screen (front-end state 0x4000).
  *
- * fe_cir_screen is the per-frame handler; fe_cir_setup, fe_cir_models, fe_cir_layout and fe_cir_build create the 12 model records (0x803B30C0, 0x40 bytes each) and lay out the circuits; fe_cir_row_ok tells whether
+ * fe_cir_screen is the per-frame handler; fe_cir_setup, fe_cir_models, fe_cir_layout and fe_cir_build create the 12 model records (cir_models, 0x40 bytes each) and lay out the circuits; fe_cir_row_ok tells whether
  * a circuit is offered; fe_cir_code_input handles the cheat-code matcher for the screen; fe_cir_leave closes it; unl_circuit_progress opens the next circuit when a circuit is won; the fe_cir_str_* functions
  * format the screen's text lines. fe_cir_draw is the blit draw callback (also defined in fe10_ptcird.c).
  *
@@ -19,807 +19,1053 @@
  * ROM: 0x8039BA28 (184 bytes)  fe_cir_str_a28
  * ROM: 0x8039BAE0 (160 bytes)  fe_cir_str_ae0
  * ROM: 0x803A5948 (4320 bytes)  fe_cir_draw
+ * Native: the model records are cir_models[12] (id, scene node, highlight tilt, 3x3 transform, position, alpha), the screen's flags and floats are the cir_* globals, the
+ * constants of the layout are cir_consts, the text pool is cir_text (offsets named below), the progress record of the local profile is circuit_progress (the race
+ * record bytes of the profile block). The text helpers take their buffer as a `u8 *` (the thunks hand them a window of the caller's bytes). The callees take typed pointers
+ * (their own ports); circuit_session_rebuild still takes the profile through the registry (its port builds a profile view in its thunk) and the scene functions
+ * scene_node_tex_set / sign_extend_call still take the address of a texture entry / matrix (nat_map_n64) until scene_node_create is converted.
  */
-#include "runtime/pp_rt.h"
+#include "pp_rt.h"
 #include <string.h>
 #include <math.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_str.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "render/rdl_text.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
-#define AF pp_af
-#define F pp_ld_f32
-#define SF pp_st_f32
+/* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
+#undef scene_node_color_set
+#undef scene_node_release_one
+#undef scene_node_show
+#undef scene_node_hide
+#undef mat3_scale
+#undef mat3_tilt_x
+#undef mat3_turn_z
+#undef mat3_rotate_y
+#undef mat3_copy
+#undef RemoveBlit
 
-#define IDENT    0x8011418Cu
-#define DT       0x8002EB94u
-#define EDGE     0x8015694Cu
-#define NPLAYERS 0x8014A108u
-#define REC0     0x8014A118u
-#define MODELS   0x803B30C0u
-#define MODELS_E 0x803B33C0u
-#define BUILT    0x803B33C0u
-#define SNAP     0x803B33C4u
-#define SCALE    0x803B33C8u
-#define PITCH    0x803B33CCu
-#define XPOS     0x803B33D0u
-#define SETUP    0x803B340Cu
-#define LEAVE    0x803B3410u
-#define DLG      0x803B3414u
-#define DLG2     0x803B3418u
-#define KIND0    0x803B3424u
-#define KIND1    0x803B3428u
-#define SPIN     0x803B342Cu
-#define TROPHY   0x803B3448u
-#define TROPHYT  0x803B344Cu
-#define BOX      0x803BACF0u
-#define ROW      0x803BACF8u
-#define CIRCUIT  0x803BAD38u
-#define PROG     0x803BAD90u
-#define YESNO    0x803BADC4u
+/* callee ports: the native functions of their files, called directly */
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void scene_node_color_set(s16 index, const u32 *color);
+void pp_scene_node_color2_set(s16 node_index, const s32 *src);
+void scene_node_release_one(s16 index);
+void scene_node_show(s32 node, s32 mode, u32 views);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
+void mat3_turn_z(f32 angle, f32 (*uv)[3]);
+void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
+void mat3_copy(const f32 *src, f32 *dst);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+u8 *pp_text_strcpy(u8 *destination, const u8 *source);
+u8 *pp_text_strcat(u8 *destination, const u8 *source);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
+s32 pp_text_width(const u8 *str, s16 maxlen);
+u8 pp_text_glyph_height(void);
+s32 pp_font_size_set(s32 sel);
+void pp_profile_mode_set(ProfileRef *arg0, s32 arg1);
+void pp_view_records_reset_all(void);
+void pp_view_frame_quads_create(void);
+void pp_view_frame_quads_free(void);
+arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_ui_box_release(arr_80116DE4_t *box);
+void RemoveBlit(Blit *blit);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
+s32 pp_unl_any_circuit(s32 field);
+void pp_race_record_begin(s32 arg0);
+s32 pp_circuit_code_apply(const u8 *code);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_menu_input_sound_play_two_way(s32 arg0);
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_menu_input_sound_updown(s32 arg0);
+s8 pp_pak_present_get(s32 port);
+void pp_set_next_game_state(s32 arg0);
 
-static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
-static u32 prof(u32 k) { return LD(players, k, handle); }
+void fe_cir_models(void);
+void fe_cir_code_input(void);
+
+/* the offsets of the strings of the text pool cir_text */
+#define TEXT_CODE_PLACEHOLDER 0xE7    /* the starting text of the code buffer */
+#define TEXT_TROPHY_NAME      0xFF
+#define TEXT_FMT_RACE         0x143   /* the race number */
+#define TEXT_FMT_RACES_LEFT   0x147
+#define TEXT_SEPARATOR        0x14B
+#define TEXT_FMT_POINTS       0x14F
+#define TEXT_TEX_HEADING      0x157
+#define TEXT_TEX_TROPHY_A     0x167
+#define TEXT_TEX_TROPHY_B     0x16F
+#define TEXT_TEX_TROPHY_C     0x173
+#define TEXT_TEX_ROW_ON       0x177
+#define TEXT_TEX_ROW_OFF      0x187
+
+/* the strings of the language table the layout reads (byte offsets into lang_text.strs) */
+#define LANG_RACES_WORD     0x118   /* "race" */
+#define LANG_RACES_WORDS    0x11C   /* "races" */
+
+#define MODELS 12
+#define MODEL_SUB1 4         /* the sub-records of rows 1 and 2 */
+#define MODEL_SUB2 5
+#define MODEL_TROPHY 7
+#define SPEED_LIMIT_ROWS 60.0f
+
+/* the identity matrix the ROM keeps at c_identity (nine floats): the start of every transform of the screen */
+static const f32 identity_matrix[3][3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
+
+static s8 lang_bank(void)
+{
+    return (s8)(lang.unk_0_0 - 1);
+}
+
+static ProfileRef *profile_ref(s32 k)
+{
+    return (ProfileRef *)NAT_AT(players, k).handle_48;
+}
+
+static const u8 *lang_str(u32 off)
+{
+    return nat_str_entry(lang_text.strs, off);
+}
+
+static f32 (*matrix_rows(f32 *m))[3]
+{
+    return (f32 (*)[3])m;
+}
+
+/* the local player's progress record: +4 started, +8 circuits won, +9 race */
+enum { PROGRESS_STARTED = 4, PROGRESS_WON = 8, PROGRESS_RACE = 9 };
 
 /* ---- 0x8039A448 ------------------------------------------------------------------------------ */
 u32 fe_cir_row_ok(s32 a0)
 {
     if (a0 == 3) {
-        u32 w = pp_ld_u32(pp_ld_u32(prof(pp_ld_u8(0x801543D4u))) + 8);
-        if (w != 0) return 0;
+        PakNoteHandle *note = NAT_AT(players, unk_801543D4).handle_48->object->note;
+
+        if (note != NULL)
+            return 0;
     }
-    if (a0 == 0) return LD(kind0) != 0;
-    if (a0 != 1) return 1;
-    return LD(kind1) != 0;
+    if (a0 == 0)
+        return cir_continue_offered != 0;
+    if (a0 != 1)
+        return 1;
+    return cir_started != 0;
 }
-static u32 row_ok(u32 r) { return CI(0x8039A448u, "i", "fe_cir_row_ok", 1, A(r)); }
+static u32 row_ok(s32 r) { return fe_cir_row_ok(r); }
 
 /* ---- 0x8039B00C ------------------------------------------------------------------------------ */
 void fe_cir_leave(void)
 {
-    PP_FRAME_ROM(sp, 0x18); (void)sp;
-    for (u32 s0 = MODELS; s0 != MODELS_E; s0 += 0x40) {
-        u32 v0 = pp_ld_u32(s0 + 4);
-        if (v0 == 0xFFFFFFFFu) continue;
-        if (LD(g_gstate) & 0x7C03FFFEu)
-            scene_node_release_one((s32)(s16)v0);
-        pp_st_u32(s0 + 4, 0xFFFFFFFFu);
+    s32 i;
+
+    for (i = 0; i < MODELS; i++) {
+        CirModel *m = &cir_models[i];
+
+        if (m->node == -1)
+            continue;
+        if (gstate & 0x7C03FFFEu)
+            scene_node_release_one((s16)m->node);
+        m->node = -1;
     }
-    ST(models_e, 0);
-    u32 a0 = pp_ld_u32(0x803B3408u);
-    if (a0 != 0) { RemoveBlit(a0); pp_st_u32(0x803B3408u, 0); }
-    a0 = LD(g_box);
-    if (a0 != 0) { ui_box_release(a0); ST(g_box, 0); }
-    u32 v0 = LD(g_trophy);
-    if (v0 != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)v0); ST(g_trophy, 0xFFFFFFFFu); }
-    v0 = LD(trophyt);
-    if (v0 != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)v0); ST(trophyt, 0xFFFFFFFFu); }
-    view_frame_quads_free();
-    ST(setup_3B340C, 0);
+    cir_built = 0;
+    if (cir_blit != NULL) {
+        RemoveBlit(cir_blit);
+        cir_blit = NULL;
+    }
+    if (cir_box != NULL) {
+        pp_ui_box_release(cir_box);
+        cir_box = NULL;
+    }
+    if (cir_trophy != -1) {
+        scene_node_release_one((s16)cir_trophy);
+        cir_trophy = -1;
+    }
+    if (cir_trophy_text != -1) {
+        scene_node_release_one((s16)cir_trophy_text);
+        cir_trophy_text = -1;
+    }
+    pp_view_frame_quads_free();
+    cir_ready = 0;
 }
 
-/* the text-table string -> text object (0x800B24EC (table, out, 0, language, 1)) */
-static u32 txt(u32 fp, u32 table, u32 out)
+/* the texture entry of a name of the text pool (the language bank of the screen) */
+static const void *texture(u32 text_off)
 {
-    u32 a3 = lang();
-    pp_st_u32(fp + 0x10, 1);
-    return MBOX_FindTexture_Err(table, out, 0, a3, 1);
+    s16 id;
+
+    return pp_MBOX_FindTexture_Err((const char *)&cir_text[text_off], &id, 0, lang_bank(), 1);
+}
+
+static void set_texture(s16 node, const void *tex)
+{
+    pp_scene_node_tex_set(node, (s32)nat_map_n64(tex), -1);
 }
 
 /* ---- 0x8039B560 ------------------------------------------------------------------------------ */
 void fe_cir_build(void)
 {
-    PP_FRAME_ROM(fp, 0x48);
-    u32 s7 = fp + 0x44;
-    pp_st_u32(s7, pp_ld_u32(0x803B3458u));
-    for (u32 s0 = MODELS; s0 != MODELS_E; s0 += 0x40) {
-        u32 s1 = s0 + 0xC;
-        if (pp_ld_u32(s0 + 4) != 0xFFFFFFFFu) continue;
-        rom_memcpy(s1, IDENT, 0x24);
-        u32 a2 = lang();
-        u32 v0 = res_record_find_by_name(pp_ld_u32(0x803B309Cu + 4u * pp_ld_u32(s0)), 0, a2, 1);
-        u32 v1 = pp_ld_u32(s0);
-        u32 a3 = v1 == 0 || v1 == 1 || v1 == 2 ? 0x00042000u : 0;
-        v0 = sign_extend_call(v0, s1, 0xFFFFFFFFu, a3);
-        pp_st_u32(s0 + 4, v0);
-        scene_node_color_set((s32)(s16)v0, s7);
+    u32 tint = cir_build_tint;
+    s32 i;
+    const f32 hundred = 100.0f, half = 0.5f;
+    f32 tilt, lower_y, upper_y;
+    CirModel *m;
+
+    for (i = 0; i < MODELS; i++) {
+        s32 rec;
+        u32 flags;
+
+        m = &cir_models[i];
+        if (m->node != -1)
+            continue;
+        memcpy(m->xform, identity_matrix, sizeof m->xform);
+        rec = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(cir_model_names, m->id)), 0, lang_bank(), 1);
+        flags = m->id == 0 || m->id == 1 || m->id == 2 ? 0x00042000u : 0;
+        m->node = pp_sign_extend_call((u32)rec, nat_map_n64(m->xform), -1, flags);
+        scene_node_color_set((s16)m->node, &tint);
     }
-    u32 s2 = fp + 0x3E;
-    u32 v0 = txt(fp, 0x803B87A8u, s2);
-    const u32 s0 = MODELS;
-    scene_node_tex_set((s32)pp_ld_s16(s0 + 0x186), v0, 0xFFFFFFFFu);
-    u32 s1 = 0x803B324Cu;
-    rom_memcpy(s1, IDENT, 0x24);
-    f32 f22 = F(0x803B9594u);
-    mat3_tilt_x(f22, s1);
+    set_texture((s16)cir_models[6].node, texture(TEXT_TEX_HEADING));
+    m = &cir_models[6];
+    memcpy(m->xform, identity_matrix, sizeof m->xform);
+    tilt = cir_consts.tilt;
+    mat3_tilt_x(tilt, matrix_rows(m->xform));
+    m->pos[1] = 115.0f;
+    m->pos[0] = 0.0f;
+    m->pos[2] = 200.0f;
+    set_texture((s16)cir_models[7].node, texture(TEXT_TEX_TROPHY_A));
+    set_texture((s16)cir_models[8].node, texture(TEXT_TEX_TROPHY_B));
+    m = &cir_models[8];
+    memcpy(m->xform, identity_matrix, sizeof m->xform);
+    mat3_tilt_x(tilt, matrix_rows(m->xform));
+    lower_y = cir_consts.lower_y;
     {
-        u32 a3 = lang();
-        pp_st_u32(fp + 0x10, 1);
-        SF(s0 + 0x1B4, 115.0f);
-        SF(s0 + 0x1B0, 0.0f);
-        SF(s0 + 0x1B8, 200.0f);
-        v0 = MBOX_FindTexture_Err(0x803B87B8u, s2, 0, a3, 1);
+        f32 x = cir_consts.model8_x;
+
+        m->pos[2] = hundred;
+        m->pos[1] = lower_y;
+        m->pos[0] = x;
     }
-    scene_node_tex_set((s32)pp_ld_s16(s0 + 0x1C6), v0, 0xFFFFFFFFu);
-    v0 = txt(fp, 0x803B87C0u, s2);
-    scene_node_tex_set((s32)pp_ld_s16(s0 + 0x206), v0, 0xFFFFFFFFu);
-    s1 = 0x803B32CCu;
-    rom_memcpy(s1, IDENT, 0x24);
-    mat3_tilt_x(f22, s1);
-    const f32 f20 = 100.0f, f26 = 0.5f;
-    f32 f24 = F(0x803B9598u);
-    f32 f10 = F(0x803B959Cu);
-    SF(s0 + 0x238, f20);
-    SF(s0 + 0x234, f24);
-    SF(s0 + 0x230, f10);
-    mat3_scale(s1, s1, f26);
-    s1 = 0x803B330Cu;
-    rom_memcpy(s1, IDENT, 0x24);
-    mat3_tilt_x(f22, s1);
-    mat3_turn_z(F(0x803B95A0u), s1);
+    mat3_scale((const f32 (*)[3])m->xform, matrix_rows(m->xform), half);
+    m = &cir_models[9];
+    memcpy(m->xform, identity_matrix, sizeof m->xform);
+    mat3_tilt_x(tilt, matrix_rows(m->xform));
+    mat3_turn_z(cir_consts.model9_turn, matrix_rows(m->xform));
     {
-        u32 a3 = lang();
-        f32 f4 = F(0x803B95A4u);
-        SF(s0 + 0x274, f24);
-        SF(s0 + 0x278, f20);
-        pp_st_u32(fp + 0x10, 1);
-        SF(s0 + 0x270, f4);
-        v0 = MBOX_FindTexture_Err(0x803B87C4u, s2, 0, a3, 1);
+        f32 x = cir_consts.model9_x;
+
+        m->pos[1] = lower_y;
+        m->pos[2] = hundred;
+        m->pos[0] = x;
     }
-    scene_node_tex_set((s32)pp_ld_s16(s0 + 0x286), v0, 0xFFFFFFFFu);
-    s1 = 0x803B334Cu;
-    rom_memcpy(s1, IDENT, 0x24);
-    mat3_tilt_x(f22, s1);
-    f24 = F(0x803B95A8u);
-    f32 f6 = F(0x803B95ACu);
-    SF(s0 + 0x2B8, f20);
-    SF(s0 + 0x2B4, f24);
-    SF(s0 + 0x2B0, f6);
-    mat3_scale(s1, s1, f26);
-    s1 = 0x803B338Cu;
-    rom_memcpy(s1, IDENT, 0x24);
-    mat3_tilt_x(f22, s1);
-    f32 f8 = F(0x803B95B0u);
-    SF(s0 + 0x2F4, f24);
-    SF(s0 + 0x2F8, f20);
-    SF(s0 + 0x2F0, f8);
-    ST(models_e, 1);
-    ST(snap_3B33C4, 1);
-    view_records_reset_all();
+    set_texture((s16)cir_models[9].node, texture(TEXT_TEX_TROPHY_C));
+    m = &cir_models[10];
+    memcpy(m->xform, identity_matrix, sizeof m->xform);
+    mat3_tilt_x(tilt, matrix_rows(m->xform));
+    upper_y = cir_consts.upper_y;
+    {
+        f32 x = cir_consts.model10_x;
+
+        m->pos[2] = hundred;
+        m->pos[1] = upper_y;
+        m->pos[0] = x;
+    }
+    mat3_scale((const f32 (*)[3])m->xform, matrix_rows(m->xform), half);
+    m = &cir_models[11];
+    memcpy(m->xform, identity_matrix, sizeof m->xform);
+    mat3_tilt_x(tilt, matrix_rows(m->xform));
+    {
+        f32 x = cir_consts.model11_x;
+
+        m->pos[1] = upper_y;
+        m->pos[2] = hundred;
+        m->pos[0] = x;
+    }
+    cir_built = 1;
+    cir_snap = 1;
+    pp_view_records_reset_all();
 }
 
 /* ---- 0x8039B120 (leaf) ----------------------------------------------------------------------- */
 /* the circuit kinds offered from the progress record (+4 started, +8 circuits won, +9 race): kind 0 while
- * the race < the limit s8 0x80154640 and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
- * == 3 unlock bytes of the tables 0x80150E88 / 0x80150DDC / 0x80150F7C; won == 2 outside attract hides kind 0 */
+ * the race < the limit s8 unk_80154640 and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
+ * == 3 unlock bytes of the tables unlock_circuits / unlock_tracks / circuit_placed; won == 2 outside attract hides kind 0 */
 void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
 {
-    const u32 v1 = LD(g_prog);
-    u32 v0 = (u32)(LDR(ghost_49188, v1, lim) < pp_ld_s8(0x80154640u));
-    if (v0 != 0) v0 = (u32)(pp_ld_u8(v1 + 4) != 0);
-    pp_st_u8(KIND0, (u8)v0);
-    pp_st_u8(KIND1, pp_ld_u8(v1 + 4));
-    s32 a0 = LDR(ghost_49188, v1, mode);
-    if (a0 > 0) {
-        ST(unlock_circuits, 0, item1, 1);
-        ST(unlock_tracks, 0, track5, 1);
-        pp_st_u8(0x80150F7Du, 1);
-        a0 = LDR(ghost_49188, v1, mode);
+    const u8 *rec = circuit_progress;
+    s32 offered = (s8)rec[PROGRESS_RACE] < unk_80154640;
+    s32 won;
+    s32 attract_flag;
+
+    if (offered != 0)
+        offered = rec[PROGRESS_STARTED] != 0;
+    cir_continue_offered = (s8)offered;
+    cir_started = (s8)rec[PROGRESS_STARTED];
+    won = (s8)rec[PROGRESS_WON];
+    if (won > 0) {
+        unlock_circuits[0].circuit[1] = 1;
+        unlock_tracks[0].track5 = 1;
+        circuit_placed.item1 = 1;
+        won = (s8)rec[PROGRESS_WON];
     }
-    if (!(a0 < 2) && pp_ld_s8(0x80156994u) != 0) {
-        ST(unlock_circuits, 0, item2, 1);
-        ST(unlock_tracks, 0, track6, 1);
-        pp_st_u8(0x80150F7Eu, 1);
-        a0 = LDR(ghost_49188, v1, mode);
+    if (!(won < 2) && unk_80156994 != 0) {
+        unlock_circuits[0].circuit[2] = 1;
+        unlock_tracks[0].track6 = 1;
+        circuit_placed.item2 = 1;
+        won = (s8)rec[PROGRESS_WON];
     }
-    s32 att = pp_ld_s8(0x80156994u);
-    if (a0 == 3) {
-        ST(unlock_circuits, 0, item3, 1);
-        pp_st_u8(0x80150F7Fu, 1);
+    attract_flag = unk_80156994;
+    if (won == 3) {
+        unlock_circuits[0].circuit[3] = 1;
+        circuit_placed.item3 = 1;
     }
-    if (att == 0 && LDR(ghost_49188, v1, mode) == 2) pp_st_u8(KIND0, 0);
+    if (attract_flag == 0 && (s8)rec[PROGRESS_WON] == 2)
+        cir_continue_offered = 0;
 }
 
-/* ---- the layout / draw text helpers (ROM: buffer in s0, player in s1 / s2; see the header) -------- */
-#define STRTAB 0x8017A4E0u
-static void strcpy_(u32 d, u32 s) { text_strcpy(d, s); }
-static void strcat_(u32 d, u32 s) { text_strcat(d, s); }
-static void sprintf_(u32 d, u32 f, u32 v) { CI(0x800B4360u, "iii", "text_sprintf", 3, A(d), A(f), A(v)); }
-static u32 str_(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
-
-/* 0x8039B908 (buffer, player): string +0x140, the player's u16 0x80154452 [0x4C p] through format 0x803B87A0,
- * string +0x208 */
-void fe_cir_str_908(u32 buf, u32 p)
+/* ---- the layout / draw text helpers ---------------------------------------------------------- */
+#define TMP_LEN 64
+static void sprintf_int(u8 *tmp, u32 fmt_off, s32 value)
 {
-    PP_FRAME_ROM(fp, 0x38);
-    strcpy_(buf, str_(0x140));
-    const u32 s3 = fp + 0x18;   /* frame */
-    sprintf_(s3, 0x803B87A0u, LD(gShadowTextureId, p, h2));
-    strcat_(buf, s3);
-    strcat_(buf, str_(0x208));
+    RdlArg args[2];
+
+    args[0].k = 'i';
+    args[0].v.i = value;
+    args[1].k = 0;
+    nat_local_addr(tmp, TMP_LEN);
+    pp_text_sprintf(tmp, &cir_text[fmt_off], args);
+    nat_local_release(tmp);
 }
 
-/* 0x8039B988 (buffer, player): string +0x134, the name table word +0x10 [the player's byte 0x80154451 [0x4C p]]
- * [u16 (*(table +0xC)) +0x6C], 0x803B879C, string +0x204 */
-void fe_cir_str_988(u32 buf, u32 p)
+/* 0x8039B908 (buffer, player): string +0x140, the player's points (gShadowTextureId[p].h2) through the points format, string +0x208 */
+void fe_cir_str_908(u8 *buf, s32 p)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    strcpy_(buf, str_(0x134));
-    u32 k = LD(gShadowTextureId, p, place);
-    u32 t = LD(menu_assets.strings) + k * 4u;
-    u32 i = pp_ld_u16(LD(menu_assets.header) + 0x6C);
-    strcat_(buf, pp_ld_u32(t + i * 4u));
-    strcat_(buf, 0x803B879Cu);
-    strcat_(buf, str_(0x204));
+    u8 tmp[TMP_LEN];
+
+    memset(tmp, 0, sizeof tmp);
+    pp_text_strcpy(buf, lang_str(0x140));
+    sprintf_int(tmp, TEXT_FMT_POINTS, NAT_AT(gShadowTextureId, p).h2);
+    pp_text_strcat(buf, tmp);
+    pp_text_strcat(buf, lang_str(0x208));
 }
 
-/* 0x8039BA28 (buffer): string +0x120, races left (s8 0x80154640 - record +9) through 0x803B8798, then +0x118
- * when exactly 1 left else +0x11C, string +0x124 */
-void fe_cir_str_a28(u32 buf)
+/* 0x8039B988 (buffer, player): string +0x134, the standing's name (the menu asset string of the player's place, offset by the header halfword +0x6C), the separator, string +0x204 */
+void fe_cir_str_988(u8 *buf, s32 p)
 {
-    PP_FRAME_ROM(fp, 0x40);
-    strcpy_(buf, str_(0x120));
-    const u32 s2 = fp + 0x20;   /* frame */
-    sprintf_(s2, 0x803B8798u, (u32)(pp_ld_s8(0x80154640u) - pp_ld_s8(LD(g_prog) + 9)));
-    strcat_(buf, s2);
-    if (pp_ld_s8(0x80154640u) - pp_ld_s8(LD(g_prog) + 9) == 1) strcat_(buf, str_(0x118));
-    else strcat_(buf, str_(0x11C));
-    strcat_(buf, str_(0x124));
+    u32 k, i;
+
+    pp_text_strcpy(buf, lang_str(0x134));
+    k = NAT_AT(gShadowTextureId, p).place;
+    i = nat_be16(lang_text.header, 0x6C);
+    pp_text_strcat(buf, nat_str_entry(lang_text.strings, k * 4u + i * 4u));
+    pp_text_strcat(buf, &cir_text[TEXT_SEPARATOR]);
+    pp_text_strcat(buf, lang_str(0x204));
 }
 
-/* 0x8039BAE0 (buffer): string +0x128, the race (record +9) through 0x803B8794, then +0x118 when the race
- * is 1 else +0x11C, string +0x12C */
-void fe_cir_str_ae0(u32 buf)
+/* 0x8039BA28 (buffer): string +0x120, races left (unk_80154640 - record race) through the races-left format, then "race" when exactly 1 left else "races", string +0x124 */
+void fe_cir_str_a28(u8 *buf)
 {
-    PP_FRAME_ROM(fp, 0x40);
-    strcpy_(buf, str_(0x128));
-    const u32 s2 = fp + 0x20;   /* frame */
-    sprintf_(s2, 0x803B8794u, (u32)pp_ld_s8(LD(g_prog) + 9));
-    strcat_(buf, s2);
-    if (pp_ld_s8(LD(g_prog) + 9) == 1) strcat_(buf, str_(0x118));
-    else strcat_(buf, str_(0x11C));
-    strcat_(buf, str_(0x12C));
+    u8 tmp[TMP_LEN];
+    s32 left = unk_80154640 - (s8)circuit_progress[PROGRESS_RACE];
+
+    memset(tmp, 0, sizeof tmp);
+    pp_text_strcpy(buf, lang_str(0x120));
+    sprintf_int(tmp, TEXT_FMT_RACES_LEFT, left);
+    pp_text_strcat(buf, tmp);
+    if (unk_80154640 - (s8)circuit_progress[PROGRESS_RACE] == 1)
+        pp_text_strcat(buf, lang_str(LANG_RACES_WORD));
+    else
+        pp_text_strcat(buf, lang_str(LANG_RACES_WORDS));
+    pp_text_strcat(buf, lang_str(0x124));
 }
 
-/* s16 0x803B9A86 = max (itself, w) */
+/* 0x8039BAE0 (buffer): string +0x128, the race (record race) through the race format, then "race" when the race is 1 else "races", string +0x12C */
+void fe_cir_str_ae0(u8 *buf)
+{
+    u8 tmp[TMP_LEN];
+
+    memset(tmp, 0, sizeof tmp);
+    pp_text_strcpy(buf, lang_str(0x128));
+    sprintf_int(tmp, TEXT_FMT_RACE, (s8)circuit_progress[PROGRESS_RACE]);
+    pp_text_strcat(buf, tmp);
+    if ((s8)circuit_progress[PROGRESS_RACE] == 1)
+        pp_text_strcat(buf, lang_str(LANG_RACES_WORD));
+    else
+        pp_text_strcat(buf, lang_str(LANG_RACES_WORDS));
+    pp_text_strcat(buf, lang_str(0x12C));
+}
+
+/* the box width = max (itself, w) */
 static void maxw(u32 w)
 {
-    s32 v1 = pp_ld_s16(0x803B9A86u);
-    if ((s32)w < v1) pp_st_s16(0x803B9A86u, (s16)v1);
-    else pp_st_s16(0x803B9A86u, (s16)w);
+    s32 v1 = cir_box_width;
+
+    if ((s32)w < v1)
+        cir_box_width = (s16)v1;
+    else
+        cir_box_width = (s16)w;
 }
 
 /* ---- 0x8039BB80 ------------------------------------------------------------------------------ */
 void fe_cir_layout(void)
 {
-    const u32 s3 = 0x803B9A86u;
-    pp_st_s16(s3, 0);
-    s32 t6 = LD(kind1);
-    PP_FRAME_ROM(sp, 0xA0);
-    pp_st_s16(0x803B9A88u, 0);
+    s32 t6;
+
+    cir_box_width = 0;
+    t6 = cir_started;
+    cir_box_height = 0;
     if (t6 != 0) {
-        font_size_set(0xB);
-        u32 s6 = sp + 0x50;
-        if (LD(kind0) != 0) {
-            pp_st_s16(0x803B9A88u, (s16)(pp_ld_s16(0x803B9A88u) + 0x23));
-            u32 v0 = text_width(pp_ld_u32(LD(g_lang_strs) + 0x10C), 0xFFFFFFFFu);
-            maxw(v0);
-            CV(0x8039BAE0u, "i", "func_8039BAE0", 1, A(s6));
-            maxw(text_width(s6, 0xFFFFFFFFu));
-            CV(0x8039BA28u, "i", "func_8039BA28", 1, A(s6));
-            maxw(text_width(s6, 0xFFFFFFFFu));
-        } else {
-            pp_st_s16(0x803B9A88u, (s16)(pp_ld_s16(0x803B9A88u) + 0xF));
-            u32 v0 = text_width(pp_ld_u32(LD(g_lang_strs) + 0x130), 0xFFFFFFFFu);
-            maxw(v0);
-        }
-        u32 v0 = text_glyph_height();
-        pp_st_s16(0x803B9A88u, (s16)(pp_ld_s16(0x803B9A88u) + (s32)v0 + 0x1E));
+        u8 text[0x50];
         s32 s4 = 0, s7 = 0, np;
-        u32 s5 = pp_ld_u8(0x801543D4u);
+        u32 s5;
+
+        pp_font_size_set(0xB);
+        memset(text, 0, sizeof text);
+        if (cir_continue_offered != 0) {
+            cir_box_height = (s16)(cir_box_height + 0x23);
+            maxw((u32)pp_text_width(lang_str(0x10C), -1));
+            fe_cir_str_ae0(text);
+            maxw((u32)pp_text_width(text, -1));
+            fe_cir_str_a28(text);
+            maxw((u32)pp_text_width(text, -1));
+        } else {
+            cir_box_height = (s16)(cir_box_height + 0xF);
+            maxw((u32)pp_text_width(lang_str(0x130), -1));
+        }
+        cir_box_height = (s16)(cir_box_height + (s32)pp_text_glyph_height() + 0x1E);
+        s5 = unk_801543D4;
         for (;;) {
-            u32 a1 = pp_ld_u32(prof(s5)) + 0x14;
-            text_strcpy(s6, a1);
-            s32 w = text_width(s6, 0xFFFFFFFFu);
-            if (!(w < s4)) s4 = w;
-            CV(0x8039B988u, "ii", "func_8039B988", 2, A(s6), A(s5));
-            w = text_width(s6, 0xFFFFFFFFu);
-            if (!(w < s4)) s4 = w;
-            CV(0x8039B908u, "ii", "func_8039B908", 2, A(s6), A(s5));
-            w = text_width(s6, 0xFFFFFFFFu);
-            if (!(w < s4)) s4 = w;
-            u32 t8 = s5 ^ 1;
-            np = LD(g_num_humans);
-            if (np == 1) break;
+            s32 w;
+            u32 t8;
+
+            pp_text_strcpy(text, NAT_AT(players, s5).handle_48->object->name);
+            w = pp_text_width(text, -1);
+            if (!(w < s4))
+                s4 = w;
+            fe_cir_str_988(text, (s32)s5);
+            w = pp_text_width(text, -1);
+            if (!(w < s4))
+                s4 = w;
+            fe_cir_str_908(text, (s32)s5);
+            w = pp_text_width(text, -1);
+            if (!(w < s4))
+                s4 = w;
+            t8 = s5 ^ 1;
+            np = num_humans;
+            if (np == 1)
+                break;
             s7++;
             s5 = t8;
-            if (s7 == 2) break;
+            if (s7 == 2)
+                break;
         }
-        if (!(np < 2)) pp_st_s16(s3, (s16)(s4 + 0xA0));
-        else {
-            s32 v1 = pp_ld_s16(s3);
-            if (s4 < v1) pp_st_s16(s3, (s16)v1);
-            else pp_st_s16(s3, (s16)s4);
+        if (!(np < 2)) {
+            cir_box_width = (s16)(s4 + 0xA0);
+        } else {
+            s32 v1 = cir_box_width;
+
+            if (s4 < v1)
+                cir_box_width = (s16)v1;
+            else
+                cir_box_width = (s16)s4;
         }
     }
-    pp_st_s16(s3, (s16)(pp_ld_s16(s3) + 0x14));
-    s32 v0 = pp_ld_s16(0x803B9A8Cu), t9 = pp_ld_s16(0x803B9A88u);
-    s32 t7 = -v0 - t9 + 0xDC;
-    s32 t8 = (t7 < 0 ? t7 + 1 : t7) >> 1;
-    pp_st_s16(0x803B9A8Au, (s16)(v0 + t8));
+    cir_box_width = (s16)(cir_box_width + 0x14);
+    {
+        s32 v0 = cir_box_top, t9 = cir_box_height;
+        s32 t7 = -v0 - t9 + 0xDC;
+        s32 t8 = (t7 < 0 ? t7 + 1 : t7) >> 1;
+
+        cir_box_y = (s16)(v0 + t8);
+    }
 }
 
 /* ---- 0x8039BE48 ------------------------------------------------------------------------------ */
 void fe_cir_setup(void)
 {
-    PP_FRAME_ROM(fp, 0x40);
-    for (s32 s0 = 0; s0 < LD(g_num_humans); s0++)
-        profile_mode_set(prof((u32)s0), pp_ld_u32(0x8014A110u));
-    pp_st_u32(CIRCUIT, 0);
-    u32 v0 = LD(g_prog);
-    if (pp_ld_u8(v0 + 4) != 0 && LDR(ghost_49188, v0, lim) == 0) {
-        pp_st_u8(v0 + 4, 0);
-        v0 = LD(g_prog);
+    s32 i;
+    const u8 *rec;
+
+    for (i = 0; i < num_humans; i++)
+        pp_profile_mode_set(profile_ref(i), game_mode);
+    cir_circuit = 0;
+    rec = circuit_progress;
+    if (rec[PROGRESS_STARTED] != 0 && (s8)rec[PROGRESS_RACE] == 0) {
+        circuit_progress[PROGRESS_STARTED] = 0;
+        rec = circuit_progress;
     }
-    pp_st_s16(0x803B9A84u, LDR(ghost_49188, v0, lim));
-    if (pp_ld_u8(v0 + 4) != 0) {
+    cir_race_pick = (s8)rec[PROGRESS_RACE];
+    if (rec[PROGRESS_STARTED] != 0) {
         circuit_session_rebuild();
-        u32 t8 = LD(g_prog);
-        if (!(pp_ld_s8(t8 + 9) < pp_ld_s8(0x80154640u))) {
-            s32 k = pp_ld_s8(0x80154451u);
-            pp_st_u8(SPIN, 1);
+        rec = circuit_progress;
+        if (!((s8)rec[PROGRESS_RACE] < unk_80154640)) {
+            s32 k = (s8)NAT_AT(gShadowTextureId, 0).place;
+
+            cir_spin = 1;
             if (k < 3) {
-                u32 s0 = (u32)k * 4u;
-                u32 a2 = lang();
-                u32 v = res_record_find_by_name(pp_ld_u32(0x803B3430u + s0), 0, a2, 1);
-                v = sign_extend_call(v, 0x803B9A50u, 0xFFFFFFFFu, 0);
-                ST(g_trophy, v);
-                a2 = lang();
-                v = res_record_find_by_name(pp_ld_u32(0x803B343Cu + s0), 0, a2, 1);
-                v = sign_extend_call(v, IDENT, LD(g_trophy), 0x002C6084u);
-                ST(trophyt, v);
-                v = txt(fp, 0x803B8750u, fp + 0x32);
-                scene_node_tex_set((s32)pp_ld_s16(TROPHYT + 2), v, 0xFFFFFFFFu);
-                u32 h = LD(trophyt);
-                ST(models, h, scaleB, F(0x803B95B4u));
-                scene_node_color_set((s32)(s16)h, 0x803B3450u);
-                scene_node_color2_set((s32)pp_ld_s16(TROPHYT + 2), 0x803B3450u);
-                scene_node_show(LD(g_trophy), 0, 0xF);
-                mat3_copy(IDENT, 0x803B9A50u);
-                SF(0x803B9A50u + 0x28, -13.0f);
-                SF(0x803B9A50u + 0x24, 0.0f);
-                SF(0x803B9A50u + 0x2C, 65.0f);
-                view_records_reset_all();
+                s32 v;
+                s32 node;
+
+                v = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(cir_trophy_names, k)), 0, lang_bank(), 1);
+                v = pp_sign_extend_call((u32)v, nat_map_n64(cir_trophy_xform), -1, 0);
+                cir_trophy = v;
+                v = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(cir_trophy_text_names, k)), 0, lang_bank(), 1);
+                v = pp_sign_extend_call((u32)v, nat_map_n64(&c_identity[0]), cir_trophy, 0x002C6084u);
+                cir_trophy_text = v;
+                set_texture((s16)cir_trophy_text, texture(TEXT_TROPHY_NAME));
+                node = cir_trophy_text;
+                NAT_AT(models, node).scaleB = cir_consts.trophy_node_size;
+                scene_node_color_set((s16)node, &cir_trophy_tint);
+                pp_scene_node_color2_set((s16)cir_trophy_text, (const s32 *)&cir_trophy_tint);
+                scene_node_show(cir_trophy, 0, 0xF);
+                mat3_copy(&identity_matrix[0][0], cir_trophy_xform);
+                cir_trophy_xform[10] = -13.0f;
+                cir_trophy_xform[9] = 0.0f;
+                cir_trophy_xform[11] = 65.0f;
+                pp_view_records_reset_all();
             }
         }
     }
-    CV(0x8039B120u, "", "unl_circuit_progress", 0);
-    ST(g_row, 0);
-    pp_st_u8(DLG, 0);
-    pp_st_u8(DLG2, 0);
-    ST(yesno, 0);
-    CV(0x8039BB80u, "", "fe_cir_layout", 0);
-    view_frame_quads_create();
-    CV(0x8039B560u, "", "fe_cir_build", 0);
-    pp_st_u32(fp + 0x10, 0xC0);
-    pp_st_u32(fp + 0x14, 0);
-    pp_st_u32(fp + 0x18, 0);
-    pp_st_u32(fp + 0x1C, 0);
-    pp_st_u32(BOX, ui_box_create(-0x14, 0, -10, 10, 0xC0, 0, 0, 0));
-    pp_st_u32(0x803B3408u, NewMultiBlit(0, 0, 0x803B33E4u, 1));
-    ST(setup_3B340C, 1);
+    fe_cir_unl_progress();
+    cir_row = 0;
+    cir_code_dialog = 0;
+    cir_confirm_dialog = 0;
+    cir_confirm_yes = 0;
+    fe_cir_layout();
+    pp_view_frame_quads_create();
+    fe_cir_build();
+    cir_box = pp_ui_box_create(-0x14, 0, -10, 10, 0xC0, 0, 0, 0);
+    cir_blit = pp_NewMultiBlit(0, 0, &cir_blit_desc, 1);
+    cir_ready = 1;
 }
 
 /* cursor step: dir +1 / -1 until fe_cir_row_ok */
-static void step_row(u32 s5, s32 dir)
+static void step_row(s32 dir)
 {
     for (;;) {
-        s32 a0 = pp_ld_s32(s5) + dir;
-        pp_st_s32(s5, a0);
-        if (dir > 0) { if (!(a0 < 4)) { pp_st_s32(s5, 0); a0 = 0; } }
-        else if (a0 < 0) { pp_st_s32(s5, 3); a0 = 3; }
-        if (row_ok((u32)a0) != 0) break;
+        s32 a0 = cir_row + dir;
+
+        cir_row = a0;
+        if (dir > 0) {
+            if (!(a0 < 4)) {
+                cir_row = 0;
+                a0 = 0;
+            }
+        } else if (a0 < 0) {
+            cir_row = 3;
+            a0 = 3;
+        }
+        if (row_ok(a0) != 0)
+            break;
     }
 }
 
 /* ---- 0x8039C140 ------------------------------------------------------------------------------ */
 void fe_cir_screen(void)
 {
-    PP_FRAME_ROM(fp, 0x88);
-    u32 t9 = pp_ld_u32(prof(pp_ld_u8(0x801543D4u)));
-    u32 t6 = pp_ld_u32(t9 + 0x2C);
-    ST(g_prog, LDR(ghost_44024, t6, base) + 0x6F4);
-    u32 v0 = LD(g_gstate_latch);
-    if (v0 != 1) {
-        if (LD(g_gstate) != v0) { set_next_game_state(0x80); return; }
-        ST(g_gstate_latch, 1);
+    u32 latch;
+    s32 i;
+
+    circuit_progress = NAT_AT(players, unk_801543D4).handle_48->object->next->data->rec;
+    latch = gstate_latch;
+    if (latch != 1) {
+        if (gstate != latch) {
+            pp_set_next_game_state(0x80);
+            return;
+        }
+        gstate_latch = 1;
     }
-    if (pp_ld_s8(SETUP) == 0) CV(0x8039BE48u, "", "fe_cir_setup", 0);
-    const u32 s5 = ROW;
-    if (row_ok(LD(g_row)) == 0) step_row(s5, 1);
-    if (LD(g_spin) != 0) {
-        f32 f6 = LD(tick_dt), f10 = F(0x803B95B8u);
+    if (cir_ready == 0)
+        fe_cir_setup();
+    if (row_ok(cir_row) == 0)
+        step_row(1);
+    if (cir_spin != 0) {
+        f32 f6 = tick_dt, f10 = cir_consts.trophy_spin_size;
         f32 f8 = -90.0f * f6;
         f32 f12 = f8 * f10;
-        mat3_rotate_y(f12, 0x803B9A50u);
-        if (LD(g_any_edge) & 7) {
-            u32 h = LD(g_trophy);
-            if (h != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)h); ST(g_trophy, 0xFFFFFFFFu); }
-            h = LD(trophyt);
-            if (h != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)h); ST(trophyt, 0xFFFFFFFFu); }
-            menu_input_sound_play_two_way(LD(g_any_edge));
-            pp_st_u8(SPIN, 0);
-            ST(snap_3B33C4, 1);
+
+        mat3_rotate_y(f12, matrix_rows(cir_trophy_xform));
+        if (any_edge & 7) {
+            if (cir_trophy != -1) {
+                scene_node_release_one((s16)cir_trophy);
+                cir_trophy = -1;
+            }
+            if (cir_trophy_text != -1) {
+                scene_node_release_one((s16)cir_trophy_text);
+                cir_trophy_text = -1;
+            }
+            pp_menu_input_sound_play_two_way((s32)any_edge);
+            cir_spin = 0;
+            cir_snap = 1;
         }
-    } else if (LD(g_dlg) != 0) {
-        CV(0x8039B214u, "", "func_8039B214", 0);
+    } else if (cir_code_dialog != 0) {
+        fe_cir_code_input();
     } else {
-        u32 a1 = LD(g_any_edge);
+        u32 edge = any_edge;
         int sel = 0;
-        if (a1 & 1) {
-            snd_play(0x2E, 0, 1, 0);
-            if (LD(dlg2) != 0) { pp_st_u8(DLG2, 0); ST(yesno, 0); ST(snap_3B33C4, 1); goto tail; }
-            if (row_ok(0) == 0) { ST(g_row, 2); sel = 1; }
-            else { circuit_session_rebuild(); ST(g_leave, 1); goto tail; }
-        } else if (a1 & 2) {
-            snd_play(0x25, 0, 1, 0);
-            sel = 1;
-        } else if (a1 & 4) {
-            snd_play(0x26, 0, 1, 0);
-            if (LD(dlg2) != 0) { pp_st_u8(DLG2, 0); ST(yesno, 0); ST(snap_3B33C4, 1); }
-            else ST(g_leave, 2);
-        } else if (a1 & 0x400) {
-            if (LD(dlg2) == 0) { menu_input_sound_updown(a1); step_row(s5, -1); }
-        } else if (a1 & 0x800) {
-            if (LD(dlg2) == 0) { menu_input_sound_updown(a1); step_row(s5, 1); }
-        } else if (a1 & 0x3000) {
-            if (LD(dlg2) != 0) {
-                menu_input_sound_leftright(a1);
-                ST(yesno, pp_ld_s8(YESNO) == 0);
+
+        if (edge & 1) {
+            pp_snd_play(0x2E, 0, 1, 0);
+            if (cir_confirm_dialog != 0) {
+                cir_confirm_dialog = 0;
+                cir_confirm_yes = 0;
+                cir_snap = 1;
+            } else if (row_ok(0) == 0) {
+                cir_row = 2;
+                sel = 1;
             } else {
-                s32 a0 = pp_ld_s32(s5);
+                circuit_session_rebuild();
+                cir_leave = 1;
+            }
+        } else if (edge & 2) {
+            pp_snd_play(0x25, 0, 1, 0);
+            sel = 1;
+        } else if (edge & 4) {
+            pp_snd_play(0x26, 0, 1, 0);
+            if (cir_confirm_dialog != 0) {
+                cir_confirm_dialog = 0;
+                cir_confirm_yes = 0;
+                cir_snap = 1;
+            } else {
+                cir_leave = 2;
+            }
+        } else if (edge & 0x400) {
+            if (cir_confirm_dialog == 0) {
+                pp_menu_input_sound_updown((s32)edge);
+                step_row(-1);
+            }
+        } else if (edge & 0x800) {
+            if (cir_confirm_dialog == 0) {
+                pp_menu_input_sound_updown((s32)edge);
+                step_row(1);
+            }
+        } else if (edge & 0x3000) {
+            if (cir_confirm_dialog != 0) {
+                pp_menu_input_sound_leftright((s32)edge);
+                cir_confirm_yes = (s8)cir_confirm_yes == 0;
+            } else {
+                s32 a0 = cir_row;
+
                 if (a0 == 2) {
-                    menu_input_sound_leftright(a1);
-                    const u32 v1 = CIRCUIT;
+                    pp_menu_input_sound_leftright((s32)edge);
+                    s32 c;
+
                     do {
-                        a1 = LD(g_any_edge);
-                        if (a1 & 0x1000) pp_st_s32(v1, pp_ld_s32(v1) - 1);
-                        else if (a1 & 0x2000) pp_st_s32(v1, pp_ld_s32(v1) + 1);
-                        s32 c = pp_ld_s32(v1);
-                        if (c < 0) { pp_st_s32(v1, 3); c = 3; }
-                        if (!(c < 4)) { pp_st_s32(v1, 0); c = 0; }
-                        v0 = unl_any_circuit(c);
-                    } while (v0 == 0);
+                        edge = any_edge;
+                        if (edge & 0x1000)
+                            cir_circuit = cir_circuit - 1;
+                        else if (edge & 0x2000)
+                            cir_circuit = cir_circuit + 1;
+                        c = cir_circuit;
+                        if (c < 0) {
+                            cir_circuit = 3;
+                            c = 3;
+                        }
+                        if (!(c < 4)) {
+                            cir_circuit = 0;
+                            c = 0;
+                        }
+                    } while (pp_unl_any_circuit(c) == 0);
                 } else if (a0 == 1) {
-                    menu_input_sound_leftright(a1);
-                    a1 = LD(g_any_edge);
-                    const u32 v1 = 0x803B9A84u;
-                    if (a1 & 0x1000) pp_st_s16(v1, (s16)(pp_ld_s16(v1) - 1));
-                    else if (a1 & 0x2000) pp_st_s16(v1, (s16)(pp_ld_s16(v1) + 1));
-                    s32 c = pp_ld_s16(v1);
-                    if (c < 0) { pp_st_s16(v1, pp_ld_s8(LD(g_prog) + 9)); c = pp_ld_s16(v1); }
-                    if (pp_ld_s8(LD(g_prog) + 9) < c) pp_st_s16(v1, 0);
+                    s32 c;
+
+                    pp_menu_input_sound_leftright((s32)edge);
+                    edge = any_edge;
+                    if (edge & 0x1000)
+                        cir_race_pick = (s16)(cir_race_pick - 1);
+                    else if (edge & 0x2000)
+                        cir_race_pick = (s16)(cir_race_pick + 1);
+                    c = cir_race_pick;
+                    if (c < 0) {
+                        cir_race_pick = (s8)circuit_progress[PROGRESS_RACE];
+                        c = cir_race_pick;
+                    }
+                    if ((s8)circuit_progress[PROGRESS_RACE] < c)
+                        cir_race_pick = 0;
                 }
             }
         }
         if (sel) {
-            v0 = LD(g_row);
-            if (v0 == 0) { circuit_session_rebuild(); ST(g_leave, 1); }
-            else if (v0 == 2) {
-                if (pp_ld_s8(YESNO) != 0 || LD(kind0) == 0) {
-                    race_record_begin(pp_ld_u32(CIRCUIT));
+            s32 row = cir_row;
+
+            if (row == 0) {
+                circuit_session_rebuild();
+                cir_leave = 1;
+            } else if (row == 2) {
+                if ((s8)cir_confirm_yes != 0 || cir_continue_offered == 0) {
+                    pp_race_record_begin(cir_circuit);
                     circuit_session_rebuild();
-                    ST(g_leave, 1);
-                } else if (LD(dlg2) != 0) { pp_st_u8(DLG2, 0); ST(yesno, 0); ST(snap_3B33C4, 1); }
-                else { ST(yesno, 0); pp_st_u8(DLG2, 1); }
-            } else if (v0 == 3) {
-                pp_st_u8(DLG, 1);
-                ST(codeidx, 0);
-                ST(codecur, LD(codeidx));
-                text_strcpy(0x803BAD98u, 0x803B8738u);
-                pp_st_u8(0x803B341Cu, 0);
-                pp_st_u8(0x803B3420u, 0);
+                    cir_leave = 1;
+                } else if (cir_confirm_dialog != 0) {
+                    cir_confirm_dialog = 0;
+                    cir_confirm_yes = 0;
+                    cir_snap = 1;
+                } else {
+                    cir_confirm_yes = 0;
+                    cir_confirm_dialog = 1;
+                }
+            } else if (row == 3) {
+                cir_code_dialog = 1;
+                cir_code_length = 0;
+                cir_code_cursor = cir_code_length;
+                pp_text_strcpy(cir_code_buffer, &cir_text[TEXT_CODE_PLACEHOLDER]);
+                cir_code_wrong = 0;
+                cir_code_invalid = 0;
             }
         }
     }
-tail:;
-    s32 a1 = 0;
-    if (LD(g_num_humans) > 0) {
-        u32 v1 = REC0;
-        do {
-            u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(v1 + 0x48)) + 8);
-            if (v != 0) {
-                pp_st_u32(fp + 0x84, (u32)a1);
-                pp_st_u32(fp + 0x74, v1);
-                if (pak_present_get(pp_ld_u8(pp_ld_u32(v) + 0x10)) != 0) {
-                    CV(0x8039B00Cu, "", "fe_cir_leave", 0);
-                    set_next_game_state(0x20);
-                    return;
-                }
-            }
-            a1++;
-            v1 += 0x4C;
-        } while (a1 < LD(g_num_humans));
+    for (i = 0; i < num_humans; i++) {
+        PakNoteHandle *note = NAT_AT(players, i).handle_48->object->note;
+
+        if (note != NULL && pp_pak_present_get(note->note->port) != 0) {
+            fe_cir_leave();
+            pp_set_next_game_state(0x20);
+            return;
+        }
     }
-    if (LD(g_abort_flag) != 0) {
-        CV(0x8039B00Cu, "", "fe_cir_leave", 0);
-        set_next_game_state(4);
-    } else if (LD(g_leave) != 0) {
-        CV(0x8039B00Cu, "", "fe_cir_leave", 0);
-        v0 = LD(g_leave);
-        if (v0 == 1) {
-            v0 = LD(g_row);
-            if (v0 == 0) set_next_game_state(0x80);
-            else if (v0 == 2) set_next_game_state(0x80);
-        } else if (v0 == 2) set_next_game_state(0x40);
-        ST(g_leave, 0);
+    if (abort_flag != 0) {
+        fe_cir_leave();
+        pp_set_next_game_state(4);
+    } else if (cir_leave != 0) {
+        s32 leave;
+
+        fe_cir_leave();
+        leave = cir_leave;
+        if (leave == 1) {
+            if (cir_row == 0)
+                pp_set_next_game_state(0x80);
+            else if (cir_row == 2)
+                pp_set_next_game_state(0x80);
+        } else if (leave == 2) {
+            pp_set_next_game_state(0x40);
+        }
+        cir_leave = 0;
     }
-    CV(0x8039A4D4u, "", "fe_cir_models", 0);
+    fe_cir_models();
 }
 
 /* ---- 0x8039A4D4 ------------------------------------------------------------------------------ */
-/* the follow step of the scroll position (record field at pos, speed word spd), shared by the
- * rows and the trophy; returns whether the position was clamped (ROM: sp+0x4B cleared) */
-static f32 follow_speed(f32 f14, f32 cur, f32 f30, f32 f18)
+/* the follow step of the scroll position, shared by the rows and the trophy: the speed a distance f14 asks for, held between 180 and 540 times the scale f18 */
+static f32 follow_speed(f32 f14, f32 f30, f32 f18)
 {
     f32 f16 = (f14 * f30) / 10.0f;
     f32 f12 = 540.0f * f18;
     f32 f0 = 180.0f * f18;
-    if (!(f16 < f12)) f16 = f12;
-    if (!(f0 < f16)) f16 = f0;
-    (void)cur;
+
+    if (!(f16 < f12))
+        f16 = f12;
+    if (!(f0 < f16))
+        f16 = f0;
     return f16;
 }
 
 void fe_cir_models(void)
 {
     const f32 f28 = 0.0f;
-    PP_FRAME_ROM(sp, 0x98);
-    pp_st_u8(sp + 0x4B, 1);
-    SF(sp + 0x4C, f28);
-    const u32 fp = sp + 0x3C;
-    pp_st_u32(fp, pp_ld_u32(0x803B345Cu));
-    if (LD(models_e) == 0) return;
-    if (LD(g_spin) == 1) {
-        for (u32 s0 = MODELS; s0 != MODELS_E; s0 += 0x40) {
-            if (s0 == 0x803B3240u || s0 == 0x803B32C0u || s0 == 0x803B3340u)
-                scene_node_show(pp_ld_u32(s0 + 4), 0, 0xF);
-            else {
-                pp_st_u8(s0 + 0x3C, 0);
-                scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
+    u8 unclamped = 1;           /* cleared when a position moved by a step (the ROM's sp + 0x4B) */
+    f32 row_top = f28;          /* the position the selected row starts at (sp + 0x4C) */
+    u32 tint = cir_row_tint;
+    f32 old[3];
+    s32 i;
+    CirModel *trophy;
+    f32 f22, f18;
+    const f32 f30 = SPEED_LIMIT_ROWS;
+    f32 f26, f24;
+
+    if (cir_built == 0)
+        return;
+    if (cir_spin == 1) {
+        for (i = 0; i < MODELS; i++) {
+            if (i == 6 || i == 8 || i == 10) {
+                scene_node_show(cir_models[i].node, 0, 0xF);
+            } else {
+                cir_models[i].alpha = 0;
+                scene_node_hide(cir_models[i].node, 0, 0xF);
             }
         }
         return;
     }
-    u32 s0 = MODELS;
-    do {
-        scene_node_show(pp_ld_u32(s0 + 4), 0, 0xF);
-        s0 += 0x40;
-    } while (s0 < MODELS_E);
-    f32 f22 = F(0x803B33D4u);
-    const f32 f30 = 60.0f;
-    const f32 f26 = F(0x803B957Cu);
-    const u32 s1 = MODELS, s4 = SCALE, s5 = DT, s6 = PITCH, s7 = XPOS;
-    const f32 f24 = F(0x803B9580u);
-    f32 f18 = 0.0f;
-    s0 = MODELS;
-    for (u32 s3 = 0; s3 != 4; s3++, s0 += 0x40) {
-        if (LD(g_dlg) != 0 || LD(dlg2) != 0) {
-            scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
-            if (s3 == 1) scene_node_hide(pp_ld_u32(s1 + 0x104), 0, 0xF);
-            else if (s3 == 2) scene_node_hide(pp_ld_u32(s1 + 0x144), 0, 0xF);
+    for (i = 0; i < MODELS; i++)
+        scene_node_show(cir_models[i].node, 0, 0xF);
+    f22 = cir_top;
+    f26 = cir_consts.pivot;
+    f24 = cir_consts.highlight;
+    f18 = 0.0f;
+    for (i = 0; i < 4; i++) {
+        CirModel *m = &cir_models[i];
+        const void *tex;
+        f32 f0;
+
+        if (cir_code_dialog != 0 || cir_confirm_dialog != 0) {
+            scene_node_hide(m->node, 0, 0xF);
+            if (i == 1)
+                scene_node_hide(cir_models[MODEL_SUB1].node, 0, 0xF);
+            else if (i == 2)
+                scene_node_hide(cir_models[MODEL_SUB2].node, 0, 0xF);
             continue;
         }
-        u32 s2 = s0 + 0xC;
-        if (s3 == LD(g_row)) {
-            f32 f0 = F(s0 + 8);
-            SF(sp + 0x4C, f22);
-            if (f0 < f24) { SF(s0 + 8, f0 + F(0x803B9584u) * LD(tick_dt)); f0 = F(s0 + 8); }
-            if (f24 < f0) SF(s0 + 8, f24);
-            if (LD(snap_3B33C4) != 0) SF(s0 + 8, f24);
+        if (i == cir_row) {
+            f0 = m->tilt;
+            row_top = f22;
+            if (f0 < f24) {
+                m->tilt = f0 + cir_consts.rise * tick_dt;
+                f0 = m->tilt;
+            }
+            if (f24 < f0)
+                m->tilt = f24;
+            if (cir_snap != 0)
+                m->tilt = f24;
         } else {
-            f32 f0 = F(s0 + 8);
-            if (f28 < f0) { SF(s0 + 8, f0 - F(0x803B9588u) * LD(tick_dt)); f0 = F(s0 + 8); }
-            if (f0 < f28) SF(s0 + 8, f28);
-            if (LD(snap_3B33C4) != 0) SF(s0 + 8, f28);
+            f0 = m->tilt;
+            if (f28 < f0) {
+                m->tilt = f0 - cir_consts.fall * tick_dt;
+                f0 = m->tilt;
+            }
+            if (f0 < f28)
+                m->tilt = f28;
+            if (cir_snap != 0)
+                m->tilt = f28;
         }
-        rom_memcpy(sp + 0x54, s0 + 0x30, 0xC);
-        f18 = LD(scale_3B33C8);
-        f32 f8 = LD(g_xpos);
-        SF(s0 + 0x34, f22);
-        SF(s0 + 0x30, -100.0f * f18 + f8);
-        SF(s0 + 0x38, F(0x803B33DCu));
-        if (LD(snap_3B33C4) == 0) {
-            f32 f20 = F(sp + 0x58);
-            f32 f2 = F(s0 + 0x34);
-            f32 f16 = F(0x803BA22Cu);
+        memcpy(old, m->pos, sizeof old);
+        f18 = cir_scale;
+        {
+            f32 f8 = cir_x;
+
+            m->pos[1] = f22;
+            m->pos[0] = -100.0f * f18 + f8;
+            m->pos[2] = cir_depth;
+        }
+        if (cir_snap == 0) {
+            f32 f20 = old[1];
+            f32 f2 = m->pos[1];
+            f32 f16 = cir_row_speed;
             f32 f14 = fabsf(f2 - f20);
-            if (f16 < (f14 * f30) / 10.0f) f16 = follow_speed(f14, f2, f30, f18);
-            if (f20 + f16 * LD(tick_dt) < f2) {
-                pp_st_u8(sp + 0x4B, 0);
-                SF(s0 + 0x34, f20 + f16 * LD(tick_dt));
-                SF(0x803BA22Cu, f16);
+
+            if (f16 < (f14 * f30) / 10.0f)
+                f16 = follow_speed(f14, f30, f18);
+            if (f20 + f16 * tick_dt < f2) {
+                unclamped = 0;
+                m->pos[1] = f20 + f16 * tick_dt;
+                cir_row_speed = f16;
             } else {
-                SF(0x803BA22Cu, f16);
-                if (f2 < f20 - f16 * LD(tick_dt)) {
-                    pp_st_u8(sp + 0x4B, 0);
-                    SF(s0 + 0x34, f20 - f16 * LD(tick_dt));
-                    SF(0x803BA22Cu, f16);
+                cir_row_speed = f16;
+                if (f2 < f20 - f16 * tick_dt) {
+                    unclamped = 0;
+                    m->pos[1] = f20 - f16 * tick_dt;
+                    cir_row_speed = f16;
                 }
             }
         }
-        mat3_scale(IDENT, s2, f18);
-        mat3_tilt_x(F(s0 + 8) - f26, s2);
-        if (f26 < F(s0 + 8)) s2 = txt(sp, 0x803B87C8u, sp + 0x42);
-        else s2 = txt(sp, 0x803B87D8u, sp + 0x42);
-        scene_node_tex_set((s32)pp_ld_s16(s0 + 6), s2, 0xFFFFFFFFu);
+        mat3_scale(identity_matrix, matrix_rows(m->xform), f18);
+        mat3_tilt_x(m->tilt - f26, matrix_rows(m->xform));
+        if (f26 < m->tilt)
+            tex = texture(TEXT_TEX_ROW_ON);
+        else
+            tex = texture(TEXT_TEX_ROW_OFF);
+        set_texture((s16)m->node, tex);
         {
-            f32 f14 = LD(g_pitch) * LD(scale_3B33C8);
-            f32 f0 = F(0x803B33D4u), f2 = F(s0 + 0x34);
-            if (f0 + f14 < f2) pp_st_u8(s0 + 0x3C, 0);
-            else {
-                f32 f12 = F(0x803B33D8u);
-                if (f2 < f12 - f14) pp_st_u8(s0 + 0x3C, 0);
-                else if (f0 < f2) pp_st_u8(s0 + 0x3C, pp_f2i_u8(255.0f - ((f2 - f0) * 255.0f) / f14));
-                else if (f2 < f12) pp_st_u8(s0 + 0x3C, pp_f2i_u8(255.0f - ((f12 - f2) * 255.0f) / f14));
-                else pp_st_u8(s0 + 0x3C, 0xFF);
+            f32 f14 = cir_pitch * cir_scale;
+            f32 top = cir_top, y = m->pos[1];
+
+            if (top + f14 < y) {
+                m->alpha = 0;
+            } else {
+                f32 bottom = cir_bottom;
+
+                if (y < bottom - f14)
+                    m->alpha = 0;
+                else if (top < y)
+                    m->alpha = pp_f2i_u8(255.0f - ((y - top) * 255.0f) / f14);
+                else if (y < bottom)
+                    m->alpha = pp_f2i_u8(255.0f - ((bottom - y) * 255.0f) / f14);
+                else
+                    m->alpha = 0xFF;
             }
         }
-        if (row_ok(s3) == 0) pp_st_u8(s0 + 0x3C, 0);
-        pp_st_u8(sp + 0x3F, pp_ld_u8(s0 + 0x3C));
-        scene_node_color_set((s32)pp_ld_s16(s0 + 6), fp);
-        if (s3 == 1 || s3 == 2) {
-            const u32 o = s3 == 1 ? 0x100u : 0x140u;            /* the sub-model record s1 + o */
-            const u32 tr = s3 == 1 ? 0x803B31CCu : 0x803B320Cu;  /* its transform (record + 0xC) */
-            f18 = LD(scale_3B33C8);
-            SF(s1 + o + 8, F(s0 + 8));
-            SF(s1 + o + 0x30, 100.0f * f18 + LD(g_xpos));
-            SF(s1 + o + 0x34, F(s0 + 0x34));
-            SF(s1 + o + 0x38, F(s0 + 0x38));
-            mat3_scale(IDENT, tr, f18);
-            mat3_tilt_x(F(s1 + o + 8) - f26, tr);
-            scene_node_tex_set((s32)pp_ld_s16(s1 + o + 6), s2, 0xFFFFFFFFu);
-            pp_st_u8(s1 + o + 0x3C, pp_ld_u8(s0 + 0x3C));
-            scene_node_color_set((s32)pp_ld_s16(s1 + o + 6), fp);
-            if (row_ok(s3) == 0 || pp_ld_u8(s0 + 0x3C) == 0)
-                scene_node_hide(pp_ld_u32(s1 + o + 4), 0, 0xF);
+        if (row_ok(i) == 0)
+            m->alpha = 0;
+        tint = (tint & ~0xFFu) | m->alpha;
+        scene_node_color_set((s16)m->node, &tint);
+        if (i == 1 || i == 2) {
+            CirModel *sub = &cir_models[i == 1 ? MODEL_SUB1 : MODEL_SUB2];
+
+            f18 = cir_scale;
+            sub->tilt = m->tilt;
+            sub->pos[0] = 100.0f * f18 + cir_x;
+            sub->pos[1] = m->pos[1];
+            sub->pos[2] = m->pos[2];
+            mat3_scale(identity_matrix, matrix_rows(sub->xform), f18);
+            mat3_tilt_x(sub->tilt - f26, matrix_rows(sub->xform));
+            set_texture((s16)sub->node, tex);
+            sub->alpha = m->alpha;
+            scene_node_color_set((s16)sub->node, &tint);
+            if (row_ok(i) == 0 || m->alpha == 0)
+                scene_node_hide(sub->node, 0, 0xF);
             else
-                scene_node_show(pp_ld_u32(s1 + o + 4), 0, 0xF);
+                scene_node_show(sub->node, 0, 0xF);
         }
-        if (row_ok(s3) == 0) {
-            scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
-        } else if (pp_ld_u8(s0 + 0x3C) == 0) {
-            scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
-            f22 = f22 - LD(g_pitch) * LD(scale_3B33C8);
+        if (row_ok(i) == 0) {
+            scene_node_hide(m->node, 0, 0xF);
+        } else if (m->alpha == 0) {
+            scene_node_hide(m->node, 0, 0xF);
+            f22 = f22 - cir_pitch * cir_scale;
         } else {
-            scene_node_show(pp_ld_u32(s0 + 4), 0, 0xF);
-            f22 = f22 - LD(g_pitch) * LD(scale_3B33C8);
+            scene_node_show(m->node, 0, 0xF);
+            f22 = f22 - cir_pitch * cir_scale;
         }
     }
-    /* the trophy record s1 + 0x1C0 */
-    rom_memcpy(sp + 0x54, 0x803B32B0u, 0xC);
+    /* the trophy record */
+    trophy = &cir_models[MODEL_TROPHY];
+    memcpy(old, trophy->pos, sizeof old);
     {
-        f32 f2 = F(0x803B958Cu);
-        SF(s1 + 0x1C8, F(s1 + 0x1C8) + f2 * LD(tick_dt));
-        f32 f0 = F(s1 + 0x1C8);
-        if (f2 < f0) SF(s1 + 0x1C8, f0 - f2);
+        f32 f2 = cir_consts.trophy_turn;
+        f32 f0;
+
+        trophy->tilt = trophy->tilt + f2 * tick_dt;
+        f0 = trophy->tilt;
+        if (f2 < f0)
+            trophy->tilt = f0 - f2;
     }
     {
-        f32 f0 = F(0x803B33E0u), f6 = LD(g_xpos), f2 = F(0x803B33DCu);
+        f32 f0 = cir_trophy_depth, f6 = cir_x, f2 = cir_depth;
         f32 f8 = f6 * f0;
-        f18 = LD(scale_3B33C8);
-        SF(s1 + 0x1F8, f0);
-        f32 f6b = -140.0f * f18;
-        f32 f4 = f8 / f2;
-        f32 f10 = F(sp + 0x4C);
-        SF(s1 + 0x1F0, f4 + f6b);
-        SF(s1 + 0x1F4, (f10 * f0) / f2);
+        f32 f6b, f4, f10;
+
+        f18 = cir_scale;
+        trophy->pos[2] = f0;
+        f6b = -140.0f * f18;
+        f4 = f8 / f2;
+        f10 = row_top;
+        trophy->pos[0] = f4 + f6b;
+        trophy->pos[1] = (f10 * f0) / f2;
     }
-    if (LD(snap_3B33C4) == 0) {
-        f32 f20 = F(sp + 0x58), f16 = F(s1 + 0x1F4);
-        f32 f2 = F(0x803BA228u);
+    if (cir_snap == 0) {
+        f32 f20 = old[1], f16 = trophy->pos[1];
+        f32 f2 = cir_trophy_speed;
         f32 f14 = fabsf(f16 - f20);
-        if (f2 < (f14 * f30) / 10.0f) f2 = follow_speed(f14, f16, f30, f18);
-        if (f20 + f2 * LD(tick_dt) < f16) { SF(s1 + 0x1F4, f20 + f2 * LD(tick_dt)); SF(0x803BA228u, f2); }
-        else if (f16 < f20 - f2 * LD(tick_dt)) { SF(s1 + 0x1F4, f20 - f2 * LD(tick_dt)); SF(0x803BA228u, f2); }
-        else SF(0x803BA228u, 180.0f * f18);
+
+        if (f2 < (f14 * f30) / 10.0f)
+            f2 = follow_speed(f14, f30, f18);
+        if (f20 + f2 * tick_dt < f16) {
+            trophy->pos[1] = f20 + f2 * tick_dt;
+            cir_trophy_speed = f2;
+        } else if (f16 < f20 - f2 * tick_dt) {
+            trophy->pos[1] = f20 - f2 * tick_dt;
+            cir_trophy_speed = f2;
+        } else {
+            cir_trophy_speed = 180.0f * f18;
+        }
     }
-    {
-        const u32 t = 0x803B328Cu;
-        mat3_scale(IDENT, t, f18 * F(0x803B9590u));
-        mat3_turn_z(F(s1 + 0x1C8), t);
-        mat3_tilt_x(f26, t);
-    }
-    if (LD(g_dlg) != 0 || LD(dlg2) != 0) {
-        scene_node_hide(pp_ld_u32(s1 + 0x1C4), 0, 0xF);
-        scene_node_hide(pp_ld_u32(s1 + 0x244), 0, 0xF);
+    mat3_scale(identity_matrix, matrix_rows(trophy->xform), f18 * cir_consts.trophy_scale);
+    mat3_turn_z(trophy->tilt, matrix_rows(trophy->xform));
+    mat3_tilt_x(f26, matrix_rows(trophy->xform));
+    if (cir_code_dialog != 0 || cir_confirm_dialog != 0) {
+        scene_node_hide(trophy->node, 0, 0xF);
+        scene_node_hide(cir_models[9].node, 0, 0xF);
     } else {
-        scene_node_show(pp_ld_u32(s1 + 0x1C4), 0, 0xF);
-        scene_node_show(pp_ld_u32(s1 + 0x244), 0, 0xF);
+        scene_node_show(trophy->node, 0, 0xF);
+        scene_node_show(cir_models[9].node, 0, 0xF);
     }
-    if (pp_ld_s8(sp + 0x4B) == 1) SF(0x803BA22Cu, f28);
-    ST(snap_3B33C4, 0);
+    if (unclamped == 1)
+        cir_row_speed = f28;
+    cir_snap = 0;
 }
 
 /* ---- 0x803A5948 (blit Info callback) --------------------------------------------------------- */
 s32 fe_cir_draw(u32 a0);
 
 /* ---- dispatch entries ------------------------------------------------------------------------ */
-/* ---- 0x8039B214 (frame 0x18): the code-entry dialog of the circuit screen
- * (fe_cir_screen while DLG 0x803B3414 is set). Cursor s16 0x803B9A80 on a 3 x 12 key grid (0..31) or -2 (the
- * delete key); the repeat word 0x80149784, first match only: 0x400 (sound 0x28) -2 -> 21, < 8 -> +24, < 12 -> -2,
+/* ---- 0x8039B214: the code-entry dialog of the circuit screen
+ * (fe_cir_screen while cir_code_dialog is set). Cursor cir_code_cursor on a 3 x 12 key grid (0..31) or -2 (the
+ * delete key); the repeat word any_repeat, first match only: 0x400 (sound 0x28) -2 -> 21, < 8 -> +24, < 12 -> -2,
  * else -12; 0x800 (0x27) -2 -> 9, < 20 -> +12, < 24 -> -2, else -24; 0x1000 (0x29) -2 -> 31, 24 -> -2, % 12 == 0 ->
- * +11, else -1; 0x2000 (0x2C) -2 -> 24, 31 -> -2, % 12 == 11 -> -11, else +1. Then the edge word 0x8015694C: & 2
- * (sound 0x25): on the delete key the last of the s16 0x803B9A82 characters of the buffer 0x803BAD98 becomes '.' and
- * the two message flags 0x803B341C / 0x803B3420 clear; else (fewer than 20 typed) the key's character (byte
- * *0x80116FE4 + cursor) is appended and, at 20, the code is checked (0x800FE080 (buffer)): 0 -> 0x803B341C = 1,
- * -1 -> 0x803B3420 = 1, else DLG = 0, unl_circuit_progress 0x8039B120, SNAP 0x803B33C4 = 1, s16 0x803B9A84 = s8 +9
- * of the progress record *0x803BAD90. Else & 5: 0x800FEC60 (), DLG = 0, SNAP = 1. Sounds: 0x80092360 (id, 0, 1, 0).
- * s0 / s1 are the caller's registers, used unsaved (not observable). */
-#define CODECUR 0x803B9A80u
-#define CODEIDX 0x803B9A82u
-#define CODEBUF 0x803BAD98u
-static void code_sfx(u32 id) { snd_play(id, 0, 1, 0); }
+ * +11, else -1; 0x2000 (0x2C) -2 -> 24, 31 -> -2, % 12 == 11 -> -11, else +1. Then the edge word any_edge: & 2
+ * (sound 0x25): on the delete key the last of the cir_code_length characters of the buffer becomes '.' and
+ * the two message flags clear; else (fewer than 20 typed) the key's character (code_symbols.chars [cursor]) is appended and, at 20, the
+ * code is checked (circuit_code_apply (buffer)): 0 -> cir_code_wrong = 1,
+ * -1 -> cir_code_invalid = 1, else the dialog closes, unl_circuit_progress runs, cir_snap = 1, cir_race_pick = the record's race. Else & 5:
+ * the two-way sound, the dialog closes, cir_snap = 1. */
+static void code_sfx(u32 id) { pp_snd_play(id, 0, 1, 0); }
 void fe_cir_code_input(void)
 {
-    PP_FRAME_ROM(fp, 0x18);
-    (void)fp;
-    u32 rp = LD(g_any_repeat);
+    u32 rp = any_repeat;
+    u32 e;
+
     if (rp & 0x400) {
+        s32 v;
+
         code_sfx(0x28);
-        s32 v = LD(codecur);
-        pp_st_u16(CODECUR, (u16)(v == -2 ? 0x15 : v < 8 ? v + 0x18 : v < 12 ? -2 : v - 12));
+        v = cir_code_cursor;
+        cir_code_cursor = (s16)(v == -2 ? 0x15 : v < 8 ? v + 0x18 : v < 12 ? -2 : v - 12);
     } else if (rp & 0x800) {
+        s32 v;
+
         code_sfx(0x27);
-        s32 v = LD(codecur);
-        pp_st_u16(CODECUR, (u16)(v == -2 ? 9 : v < 0x14 ? v + 12 : v < 0x18 ? -2 : v - 0x18));
+        v = cir_code_cursor;
+        cir_code_cursor = (s16)(v == -2 ? 9 : v < 0x14 ? v + 12 : v < 0x18 ? -2 : v - 0x18);
     } else if (rp & 0x1000) {
+        s32 v;
+
         code_sfx(0x29);
-        s32 v = LD(codecur);
-        pp_st_u16(CODECUR, (u16)(v == -2 ? 0x1F : v == 0x18 ? -2 : v % 12 == 0 ? v + 11 : v - 1));
+        v = cir_code_cursor;
+        cir_code_cursor = (s16)(v == -2 ? 0x1F : v == 0x18 ? -2 : v % 12 == 0 ? v + 11 : v - 1);
     } else if (rp & 0x2000) {
+        s32 v;
+
         code_sfx(0x2C);
-        s32 v = LD(codecur);
-        pp_st_u16(CODECUR, (u16)(v == -2 ? 0x18 : v == 0x1F ? -2 : v % 12 == 11 ? v - 11 : v + 1));
+        v = cir_code_cursor;
+        cir_code_cursor = (s16)(v == -2 ? 0x18 : v == 0x1F ? -2 : v % 12 == 11 ? v - 11 : v + 1);
     }
-    u32 e = LD(g_any_edge);
+    e = any_edge;
     if (e & 2) {
+        s32 v, n, r;
+
         code_sfx(0x25);
-        s32 v = LD(codecur);
+        v = cir_code_cursor;
         if (v == -2) {
-            s32 n = LD(codeidx);
-            if (n <= 0) return;
-            pp_st_u16(CODEIDX, (u16)(n - 1));
-            pp_st_u8(CODEBUF + (u32)(s32)LD(codeidx), 0x2E);
-            pp_st_u8(0x803B341Cu, 0);
-            pp_st_u8(0x803B3420u, 0);
+            n = cir_code_length;
+            if (n <= 0)
+                return;
+            cir_code_length = (s16)(n - 1);
+            NAT_AT(cir_code_buffer, cir_code_length) = 0x2E;
+            cir_code_wrong = 0;
+            cir_code_invalid = 0;
             return;
         }
-        s32 n = LD(codeidx);
-        if (!(n < 0x14)) return;
-        pp_st_u8(CODEBUF + (u32)n, pp_ld_u8(LD(code_symbols.chars) + (u32)v));
-        pp_st_u16(CODEIDX, (u16)(n + 1));
-        if (LD(codeidx) != 0x14) return;
-        s32 r = circuit_code_apply(CODEBUF);
-        if (r == 0) { pp_st_u8(0x803B341Cu, 1); return; }
-        if (r == -1) { pp_st_u8(0x803B3420u, 1); return; }
-        pp_st_u8(DLG, 0);
-        CV(0x8039B120u, "", "unl_circuit_progress", 0);
-        ST(snap_3B33C4, 1);
-        pp_st_u16(0x803B9A84u, (u16)(s32)pp_ld_s8(LD(g_prog) + 9));
+        n = cir_code_length;
+        if (!(n < 0x14))
+            return;
+        NAT_AT(cir_code_buffer, n) = code_symbols.chars[v];
+        cir_code_length = (s16)(n + 1);
+        if (cir_code_length != 0x14)
+            return;
+        r = pp_circuit_code_apply(cir_code_buffer);
+        if (r == 0) {
+            cir_code_wrong = 1;
+            return;
+        }
+        if (r == -1) {
+            cir_code_invalid = 1;
+            return;
+        }
+        cir_code_dialog = 0;
+        fe_cir_unl_progress();
+        cir_snap = 1;
+        cir_race_pick = (s16)(s32)(s8)circuit_progress[PROGRESS_RACE];
         return;
     }
     if (e & 5) {
-        menu_input_sound_play_two_way(e);
-        pp_st_u8(DLG, 0);
-        ST(snap_3B33C4, 1);
+        pp_menu_input_sound_play_two_way((s32)e);
+        cir_code_dialog = 0;
+        cir_snap = 1;
     }
 }
 
+/* the dispatch thunks: the text helpers get a window of the bytes behind their buffer address */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
+#define BUF_WINDOW 128u
 static PPRet t_row(const PPArg *a) { RET0; r.i = fe_cir_row_ok((s32)a[0].v.i); return r; }
 static PPRet t_models(const PPArg *a) { RET0; (void)a; fe_cir_models(); return r; }
 static PPRet t_leave(const PPArg *a) { RET0; (void)a; fe_cir_leave(); return r; }
@@ -829,10 +1075,46 @@ static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_cir_setup(); return r; 
 static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_cir_screen(); return r; }
 static PPRet t_unl(const PPArg *a) { RET0; (void)a; fe_cir_unl_progress(); return r; }
 static PPRet t_code(const PPArg *a) { RET0; (void)a; fe_cir_code_input(); return r; }
-static PPRet t_s908(const PPArg *a) { RET0; fe_cir_str_908(a[0].v.i, a[1].v.i); return r; }
-static PPRet t_s988(const PPArg *a) { RET0; fe_cir_str_988(a[0].v.i, a[1].v.i); return r; }
-static PPRet t_sa28(const PPArg *a) { RET0; fe_cir_str_a28(a[0].v.i); return r; }
-static PPRet t_sae0(const PPArg *a) { RET0; fe_cir_str_ae0(a[0].v.i); return r; }
+static PPRet t_s908(const PPArg *a)
+{
+    RET0;
+    NatWin w;
+    u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
+
+    fe_cir_str_908(buf, (s32)a[1].v.i);
+    nat_win_close(&w);
+    return r;
+}
+static PPRet t_s988(const PPArg *a)
+{
+    RET0;
+    NatWin w;
+    u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
+
+    fe_cir_str_988(buf, (s32)a[1].v.i);
+    nat_win_close(&w);
+    return r;
+}
+static PPRet t_sa28(const PPArg *a)
+{
+    RET0;
+    NatWin w;
+    u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
+
+    fe_cir_str_a28(buf);
+    nat_win_close(&w);
+    return r;
+}
+static PPRet t_sae0(const PPArg *a)
+{
+    RET0;
+    NatWin w;
+    u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
+
+    fe_cir_str_ae0(buf);
+    nat_win_close(&w);
+    return r;
+}
 #ifdef FE_CIR_DRAW_PORTED
 static PPRet t_draw(const PPArg *a) { RET0; r.i = (u32)fe_cir_draw(a[0].v.i); return r; }
 #endif
