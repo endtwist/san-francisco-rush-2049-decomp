@@ -2795,3 +2795,45 @@ struct MenuNames 104
   title_lit    88 u8[8]
   title_dim    96 u8[8]
 root menu_names 0x803B8CD8 MenuNames 1 fixed
+#   the SELECT MODE screen (boot/boot_mode.c, frontend overlay data): 13 records of 64 bytes from 0x803B42F4 (seven modes, the selection bar at 7, the
+#   scenery text rows 8 to 12); a record is the string id (rows 0 to 6: the index into mode_names), the scene object handle, the eased highlight level and a
+#   transform with position
+struct ModeRecord 64
+  string_id 0  u32
+  handle    4  s32
+  highlight 8  f32
+  xf        12 Xform
+root mode_records 0x803B42F4 ModeRecord 13 fixed
+array mode_names 0x803B42D4 u32 8 fixed
+#   which mode is enabled for a player count: one byte per [(players - 1) * 7 + mode], players 1 to 4 (the ROM indexes from 0x803B4679 with players * 7 + mode)
+array mode_enabled 0x803B4680 s8 28 fixed
+extend fe_ovl_803B4638
+  mode_select_spacing 8  f32
+  mode_select_y0      16 f32
+global mode_select_depth 0x803B4650 f32
+global mode_select_style 0x803B46A4 u32
+#   the blit descriptor of the screen's sound (0x803B4654: one 36-byte descriptor NewMultiBlit reads)
+array mode_select_blits 0x803B4654 u32 9 fixed
+#   the constants of the screen's layout (frontend overlay rodata from 0x803B951C: f32)
+struct ModeConsts 44
+  angle_offset 0  f32
+  ease_rate    4  f32
+  highlight_on 8  f32
+  bar_spin     12 f32
+  scenery_tilt 16 f32
+  scenery_y    20 f32
+  scenery_a_x  24 f32
+  scenery_b_turn 28 f32
+  scenery_b_x  32 f32
+  scenery_c_x  36 f32
+  scenery_d_x  40 f32
+root mode_consts 0x803B951C ModeConsts 1 fixed
+#   the texture names of the screen (frontend overlay rodata from 0x803B8864, each name runs to the next)
+struct ModeNames 56
+  bar        0  u8[8]
+  scenery_1  8  u8[4]
+  scenery_2  12 u8[4]
+  scenery_3  16 u8[16]
+  row_lit    32 u8[16]
+  row_dim    48 u8[8]
+root mode_names_text 0x803B8864 ModeNames 1 fixed
