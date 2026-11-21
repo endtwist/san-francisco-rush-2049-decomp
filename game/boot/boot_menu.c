@@ -6,14 +6,16 @@
  * pass of fe_main_menu), fe_menu_update (0x8038F79C, per frame), fe_marker_follow (the
  * easing of the two moving markers), fe_menu_draw_3d (0x803ADDA8, the 3D menu's text layer),
  * fe_menu_screen (0x803AE1C0, the UI element's draw callback) (title_pos_calc, native, is in title_pos_calc.c).
- * Data (overlay .data/.bss, read from the mirror): 0x803B6610 ten 0x3C-byte menu-row records
- * (+0 string id into the pointer table 0x803B65F0, +4 object handle, +8 f32 highlight eased to
- * the selected or unselected level, +0xC 0x24-byte transform copied from the identity
- * 0x8011418C, +0x30/34/38 f32 x y z); 0x803B6A48 set-up flag (the draw does nothing while 0);
- * 0x803B6A4C snap flag (the first update after entry jumps the highlights to their end
- * values); 0x803B6A50 scale, 0x803B6A54 row spacing, 0x803B6A58..64 x0 y0 z depth;
- * 0x803B6A68 selected row; 0x803B6A70 confirm; 0x803BAC1C / 0x803BAC60 follow speeds of the
- * two markers; 0x8002EB94 frame time; 0x80140BDC language (1-based).
+ *
+ * Native: the overlay data is the model's. menu_rows holds the 18 row records (ten menu rows, the player-count
+ * marker row, four scenery text rows, the spinning selection bar, the player-count digits marker): the string id,
+ * the scene object handle, the eased highlight level and a transform with position. The layout constants are
+ * menu_consts, the highlight windows menu_fade, the texture and format names menu_names, the row names
+ * menu_row_names; the scalars are members of fe_ovl (main_menu_*) and the globals menu_sel, menu_action,
+ * menu_ready, menu_rec_end (the set-up flag), menu_obj. Frame slots are locals. The text, scene node,
+ * matrix and texture callees are called directly with typed pointers; the two callees that still take a
+ * record by its N64 address (sign_extend_call with the row transform, NewMultiBlit with the music blit
+ * descriptor) get nat_map_n64 of the typed object.
  *
  * ROM: 0x8038FFD8  fe_menu_enter
  * ROM: 0x8038F79C  fe_menu_update
@@ -21,268 +23,379 @@
  * ROM: 0x803AE1C0  fe_menu_screen
  */
 #include "boot.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
+#include "native/nat_bounds.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#undef sign_extend_call
+#undef scene_node_hide
+#undef scene_node_show
+#undef scene_node_color_set
+#undef mat3_scale
+#undef mat3_tilt_x
+#undef mat3_turn_z
+#undef mat3_scale_rows
+#undef screen_fade_set
+#undef title_pos_calc
+#undef controller_and_player_input_clear
+#undef view_records_reset_all
+#undef view_frame_quads_create
+#undef speed_mode0_wrapper
+#undef sync_entry_register
+#undef text_depth_set
+#undef font_size_set
+#undef text_color_set
+#undef text_mode_set
+#undef text_draw
+#undef text_center_x
+#undef set_text_rgba
+#undef text_shadow_set
+#undef text_line_height
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+#define MENU_ROWS 10        /* menu rows (the other records of menu_rows are the markers and the scenery) */
+#define ROW_COUNT_MARKER 10 /* menu_rows[10]: the player-count marker of row 0 */
+#define ROW_SCENERY 11      /* menu_rows[11 .. 15]: the scenery text rows (11 title, 12 / 13 / 14 / 15 their pieces) */
+#define ROW_BAR 16          /* menu_rows[16]: the spinning selection bar */
+#define ROW_DIGITS 17       /* menu_rows[17]: the player-count digits marker and the logo */
 
-static u32 fbits(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
+s32 fe_menu_row_enabled(s32 row);                                                    /* boot_frontend.c */
+void fe_menu_enter(void);
+void fe_menu_update(void);
+void fe_marker_follow(u32 spd, u32 pos, f32 tgt, f32 f2);
+void fe_menu_draw_3d(void);
+s32 fe_menu_screen(u32 elem);
 
-/* (s8)(language byte - 1): the string-table column every text lookup uses */
-static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
+void pp_speed_mode0_wrapper(f32 blend, f32 amount);
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+void pp_view_frame_quads_create(void);
+void pp_view_records_reset_all(void);
+void controller_and_player_input_clear(void);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void scene_node_color_set(s16 index, const u32 *color);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void scene_node_show(s32 node, s32 mode, u32 views);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void mat3_scale_rows(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
+void mat3_turn_z(f32 angle, f32 (*uv)[3]);
+void screen_fade_set(f32 amount);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void pp_text_depth_set(f32 value);
+void pp_text_mode_set(u32 first, u32 second);
+s32 pp_font_size_set(s32 sel);
+void pp_text_color_set(s32 mode);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+s16 pp_text_center_x(const u8 *str, s16 x);
+void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
+void pp_text_shadow_set(u32 first, u32 second);
+s16 pp_text_line_height(void);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
-static void copy_ident(u32 dst, u32 n)
+/* the ROM's 3x3 identity at 0x8011418C (the transform every row starts from) */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+
+typedef f32 (*Mat3)[3];
+
+/* the last bank of the resource tables: (s8)(language byte - 1), the column every text lookup uses */
+static s8 last_bank(void) { return (s8)(lang.unk_0_0 - 1); }
+
+/* the identity matrix, scaled / tilted into a row's own matrix */
+static Mat3 mat_of(MenuRow *row) { return (Mat3)row->xf.m; }
+
+/* the row's transform set to the identity: the matrix and, as the 48 bytes of the ROM's copy hold, the zero position that follows it */
+static void xform_identity(Xform *xf)
 {
-    rom_memcpy(dst, 0x8011418Cu, n);
+    memcpy(xf->m, identity, sizeof identity);
+    xf->pos_x = unk_801141B0.x;
+    xf->pos_y = unk_801141B0.y;
+    xf->pos_z = unk_801141B0.z;
 }
 
-/* text object for `str` (0x800B24EC: a0 string, a1 out (fp+off), 0,
- * language, stack word 1) bound to the object whose s16 handle is at `hp`
- * (read after the call: 0x8008D870 (*hp, v0, -1)) */
-static void bind_text(u32 fp, u32 out, u32 str, u32 hp)
+/* binds the texture named `name` (looked up in the loaded banks) to the scene object of `row` */
+static void bind_text(const MenuRow *row, const u8 *name)
 {
-    u32 l = lang();
-    pp_st_u32(fp + 0x10, 1);
-    u32 v = MBOX_FindTexture_Err(str, out, 0, l, 1);
-    scene_node_tex_set((s32)pp_ld_s16(hp), v, 0xFFFFFFFFu);
+    s16 id;
+    void *entry = pp_MBOX_FindTexture_Err((const char *)name, &id, 0, last_bank(), 1);
+
+    pp_scene_node_tex_set((s16)row->handle, (s32)nat_map_n64(entry), -1);
 }
 
-/* 0x8038FFD8 (main menu enter, first pass of 0x80390418 while 0x803B65DC
- * == 0). Speed set-up as the menu handler (non-race sub-mode < 13:
- * 0x800C92DC (0x80146114 / 10, 0x803B93DC), 0x800C9194 (6, 1)), then
- * 0x800B8374; the 18 row records from 0x803B6610 whose object handle is -1
- * get an identity transform, their string object (0x80092E2C (table
- * 0x803B65F0[id], 0, language, 1), 0x8008E398 (.., +0xC, -1, 0x42000 for
- * ids 0 / 1 else 0) -> +4) and the 4-byte style 0x803B6A74 (0x8008E06C).
- * Then the fixed scenery: three text objects (strings 0x803B8CE0 / 8CF0 /
- * 8CF4 / 8CF8) with transforms 0x803B68B0 / 68EC / 6928 / 6964 / 69A0, their
- * positions and angles (rodata 0x803B93E0..0x803B93FC); 0x803B6A48 =
- * 0x803B6A4C = 1, 0x800B82C8, menu music (0x800B37E8 (0, 0, 0x803B65B8, 1)
- * -> 0x803B65E0), confirm 0x803B6A70 = 0, 0x800B6138; with 0x801164A1 == 0
- * the button-sequence matcher is armed (0x803B4278 = 0x803B41D4, window
- * 0x803B427C = 0.0, position 0x803B4280 = 0). 0x803B65DC = 1.
- * The ROM function saves only ra (it uses s0..s7 / fp / f20..f26 without
- * saving them; its only caller saves them). */
+/* 0x8038FFD8 (main menu enter, first pass of 0x80390418 while the menu is not ready). Speed set-up as the menu
+ * handler (non-race sub-mode < 13: speed_mode0_wrapper (music volume / 10, the blend constant),
+ * sync_entry_register (6, 1)), then the frame quads; the 18 row records whose object handle is -1 get an
+ * identity transform, their string object (the record of the row's name, then its scene object, with flag
+ * 0x42000 for ids 0 / 1 else 0) and the text style word (scene_node_color_set).
+ * Then the fixed scenery: four text objects (rows 11, 12, 14, 16) with transforms tilted by the scenery
+ * angle, their positions and angles (the menu_consts), the music blit, confirm 0, with the cheat
+ * menu off the button-sequence matcher is armed (sequence, window 0.0, position 0). */
 void fe_menu_enter(void)
 {
-    PP_FRAME_ROM(fp, 0x58);
-    const u32 g = 0x80146108u;
-    if (LD(g_options.song) < 0xD) {
-        f32 a = (f32)LD(g_options.music_volume) / 10.0f;
-        speed_mode0_wrapper(a, pp_ld_f32(0x803B93DCu));
-        sync_entry_register(6, 1);
+    u32 style = fe_ovl.main_menu_style;
+    s32 r;
+
+    if (options.song < 0xD) {
+        f32 a = (f32)options.music_volume / 10.0f;
+        pp_speed_mode0_wrapper(a, menu_consts.music_blend);
+        pp_sync_entry_register(6, 1);
     }
-    view_frame_quads_create();
-    pp_st_u32(fp + 0x4C, pp_ld_u32(0x803B6A74u));
-    for (u32 r = 0x803B6610u; r != 0x803B6A48u; r += 0x3C) {
-        if (pp_ld_s32(r + 4) != -1) continue;
-        copy_ident(r + 0xC, 0x30);
-        u32 str = pp_ld_u32(0x803B65F0u + pp_ld_u32(r) * 4);
-        u32 s = res_record_find_by_name(str, 0, lang(), 1);
-        u32 id = pp_ld_u32(r);
-        u32 fl = id == 0 || id == 1 ? 0x42000u : 0u;
-        u32 h = sign_extend_call(s, r + 0xC, 0xFFFFFFFFu, fl);
-        pp_st_u32(r + 4, h);
-        scene_node_color_set((s32)(s16)h, fp + 0x4C);
+    pp_view_frame_quads_create();
+    for (r = 0; r != 18; r++) {
+        MenuRow *row = &menu_rows[r];
+        const u8 *name;
+        s32 s;
+        u32 id;
+        u32 fl;
+        s32 h;
+
+        if (row->handle != -1)
+            continue;
+        xform_identity(&row->xf);
+        name = (const u8 *)nat_map_host(NAT_AT(menu_row_names, row->string_id));
+        s = pp_res_record_find_by_name(name, 0, last_bank(), 1);
+        id = row->string_id;
+        fl = id == 0 || id == 1 ? 0x42000u : 0u;
+        h = pp_sign_extend_call((u32)s, nat_map_n64(&row->xf), -1, fl);
+        row->handle = h;
+        scene_node_color_set((s16)h, &style);
     }
-    const u32 R = 0x803B6610u;
-    bind_text(fp, fp + 0x46, 0x803B8CE0u, R + 0x29A);
-    copy_ident(0x803B68B0u, 0x24);
-    f32 f20 = pp_ld_f32(0x803B93E0u);
-    mat3_tilt_x(f20, 0x803B68B0u);
-    pp_st_f32(R + 0x2C8, 115.0f);
-    pp_st_f32(R + 0x2C4, 0.0f);
-    pp_st_f32(R + 0x2CC, 200.0f);
-    bind_text(fp, fp + 0x46, 0x803B8CF0u, R + 0x2D6);
-    copy_ident(0x803B68ECu, 0x24);
-    mat3_tilt_x(f20, 0x803B68ECu);
-    f32 f22 = 100.0f, f24 = pp_ld_f32(0x803B93E4u);
-    pp_st_f32(R + 0x308, f22);
-    pp_st_f32(R + 0x304, f24);
-    pp_st_f32(R + 0x300, pp_ld_f32(0x803B93E8u));
-    mat3_scale(0x803B68ECu, 0x803B68ECu, 0.5f);
-    copy_ident(0x803B6928u, 0x24);
-    mat3_tilt_x(f20, 0x803B6928u);
-    mat3_turn_z(pp_ld_f32(0x803B93ECu), 0x803B6928u);
-    pp_st_f32(R + 0x340, f24);
-    pp_st_f32(R + 0x344, f22);
-    pp_st_f32(R + 0x33C, pp_ld_f32(0x803B93F0u));
-    bind_text(fp, fp + 0x46, 0x803B8CF4u, R + 0x34E);
-    copy_ident(0x803B6964u, 0x24);
-    mat3_tilt_x(f20, 0x803B6964u);
-    f24 = pp_ld_f32(0x803B93F4u);
-    pp_st_f32(R + 0x380, f22);
-    pp_st_f32(R + 0x37C, f24);
-    pp_st_f32(R + 0x378, pp_ld_f32(0x803B93F8u));
-    mat3_scale(0x803B6964u, 0x803B6964u, 0.5f);
-    copy_ident(0x803B69A0u, 0x24);
-    mat3_tilt_x(f20, 0x803B69A0u);
-    pp_st_f32(R + 0x3B8, f24);
-    pp_st_f32(R + 0x3BC, f22);
-    pp_st_f32(R + 0x3B4, pp_ld_f32(0x803B93FCu));
-    bind_text(fp, fp + 0x46, 0x803B8CF8u, R + 0x3C6);
-    ST(menu_rec_end, 1);
-    pp_st_u32(0x803B6A4Cu, 1);
-    view_records_reset_all();
-    pp_st_u32(0x803B65E0u, NewMultiBlit(0, 0, 0x803B65B8u, 1));
-    ST(menu_action, 0);
+    {
+        MenuRow *title = &menu_rows[ROW_SCENERY];
+        MenuRow *piece1 = &menu_rows[ROW_SCENERY + 1];
+        MenuRow *piece2 = &menu_rows[ROW_SCENERY + 2];
+        MenuRow *piece3 = &menu_rows[ROW_SCENERY + 3];
+        MenuRow *piece4 = &menu_rows[ROW_SCENERY + 4];
+        f32 tilt = menu_consts.scenery_tilt;
+        f32 y_a;
+        f32 y_b;
+        const f32 z = 100.0f;
+
+        bind_text(title, menu_names.scenery_0);
+        memcpy(title->xf.m, identity, sizeof identity);
+        mat3_tilt_x(tilt, mat_of(title));
+        title->xf.pos_y = 115.0f;
+        title->xf.pos_x = 0.0f;
+        title->xf.pos_z = 200.0f;
+        bind_text(piece1, menu_names.scenery_1);
+        memcpy(piece1->xf.m, identity, sizeof identity);
+        mat3_tilt_x(tilt, mat_of(piece1));
+        y_a = menu_consts.scenery_a_y;
+        piece1->xf.pos_z = z;
+        piece1->xf.pos_y = y_a;
+        piece1->xf.pos_x = menu_consts.scenery_a_x;
+        mat3_scale(mat_of(piece1), mat_of(piece1), 0.5f);
+        memcpy(piece2->xf.m, identity, sizeof identity);
+        mat3_tilt_x(tilt, mat_of(piece2));
+        mat3_turn_z(menu_consts.scenery_b_turn, mat_of(piece2));
+        piece2->xf.pos_y = y_a;
+        piece2->xf.pos_z = z;
+        piece2->xf.pos_x = menu_consts.scenery_b_x;
+        bind_text(piece3, menu_names.scenery_2);
+        memcpy(piece3->xf.m, identity, sizeof identity);
+        mat3_tilt_x(tilt, mat_of(piece3));
+        y_b = menu_consts.scenery_c_y;
+        piece3->xf.pos_z = z;
+        piece3->xf.pos_y = y_b;
+        piece3->xf.pos_x = menu_consts.scenery_c_x;
+        mat3_scale(mat_of(piece3), mat_of(piece3), 0.5f);
+        memcpy(piece4->xf.m, identity, sizeof identity);
+        mat3_tilt_x(tilt, mat_of(piece4));
+        piece4->xf.pos_y = y_b;
+        piece4->xf.pos_z = z;
+        piece4->xf.pos_x = menu_consts.scenery_d_x;
+        bind_text(&menu_rows[ROW_BAR], menu_names.scenery_3);
+    }
+    menu_rec_end = 1;
+    fe_ovl.main_menu_snap = 1;
+    pp_view_records_reset_all();
+    menu_obj = NewMultiBlit(0, 0, nat_map_n64(fe_ovl.main_menu_blits), 1);
+    menu_action = 0;
     controller_and_player_input_clear();
-    if (LD(g_cheat_menu_on) == 0) {
-        ST(g_cheat_seq, 0x803B41D4u);
-        ST(code_deadline, 0.0f);
-        ST(cheat_step, 0);
+    if (cheat_menu_on == 0) {
+        cheat_seq = cheat_codes;
+        code_deadline = 0.0f;
+        cheat_step = 0;
     }
-    ST(menu_ready, 1);
+    menu_ready = 1;
 }
 
-/* follow-speed limiter of a moving marker (two copies in the ROM: speed
- * 0x803BAC1C on the y of the selection bar, 0x803BAC60 on the x of the
- * player-count marker). pos = the record's coordinate, tgt = the previous
- * frame's value of it, f2 = scale *(0x803B6A50). The speed follows
- * |pos - tgt| * 60 / 10 when that exceeds it, clamped to [180 * f2, 540 * f2];
- * then the coordinate moves from tgt by at most speed * dt, else (within
- * one step) stays and the speed drops to 180 * f2. Also the SELECT MODE
- * screen's selection bar (boot_mode.c, speed 0x803BAC18). */
-void fe_marker_follow(u32 spd, u32 pos, f32 tgt, f32 f2)
+/* follow-speed limiter of a moving marker (two copies in the ROM: the speed main_menu_marker_speed_a on the y of the
+ * selection bar, main_menu_marker_speed_b on the x of the player-count marker). pos = the record's coordinate, tgt = the
+ * previous frame's value of it, f2 = scale (main_menu_scale). The speed follows |pos - tgt| * 60 / 10 when that exceeds
+ * it, clamped to [180 * f2, 540 * f2]; then the coordinate moves from tgt by at most speed * dt, else (within one step)
+ * stays and the speed drops to 180 * f2. Also the SELECT MODE screen's selection bar (boot_mode.c, mode_select_marker_speed). */
+static void marker_follow(f32 *spd, f32 *pos, f32 tgt, f32 f2)
 {
     const f32 f22 = 60.0f, f24 = 10.0f, f30 = 180.0f;
-    const u32 dt = 0x8002EB94u;
-    f32 f18 = pp_ld_f32(pos);
+    f32 f18 = *pos;
     f32 f16 = fabsf(f18 - tgt);
-    f32 f12 = pp_ld_f32(spd);
+    f32 f12 = *spd;
+
     if (f12 < (f16 * f22) / f24) {
         f32 f14 = 540.0f * f2, f0 = f30 * f2;
-        pp_st_f32(spd, (f16 * f22) / f24);
-        f12 = pp_ld_f32(spd);
-        if (f12 < f14) pp_st_f32(spd, f12); else pp_st_f32(spd, f14);
-        f12 = pp_ld_f32(spd);
-        if (f0 < f12) pp_st_f32(spd, f12); else pp_st_f32(spd, f0);
-        f12 = pp_ld_f32(spd);
+
+        *spd = (f16 * f22) / f24;
+        f12 = *spd;
+        if (f12 < f14) *spd = f12; else *spd = f14;
+        f12 = *spd;
+        if (f0 < f12) *spd = f12; else *spd = f0;
+        f12 = *spd;
     }
-    if (tgt + f12 * LD(tick_dt) < f18) {
-        pp_st_f32(pos, tgt + f12 * LD(tick_dt));
-    } else if (f18 < tgt - f12 * LD(tick_dt)) {
-        pp_st_f32(pos, tgt - f12 * LD(tick_dt));
+    if (tgt + f12 * tick_dt < f18) {
+        *pos = tgt + f12 * tick_dt;
+    } else if (f18 < tgt - f12 * tick_dt) {
+        *pos = tgt - f12 * tick_dt;
     } else {
-        pp_st_f32(spd, f30 * f2);
+        *spd = f30 * f2;
     }
 }
 
-/* 0x8038F79C (main menu per-frame update, called by 0x80390418 every
- * frame): nothing while 0x803B6A48 == 0. Per row k = 0..9 (record R[k],
- * y from 0x803B6A5C stepping down by 0x803B6A54 * scale per enabled row):
- * a disabled row (0x8038F744) is hidden (0x8008AE8C (handle, 0, 15)); an
- * enabled one shown (0x8008B0D8 (handle, 0, 15)), its highlight eased
- * (rate 0x803B93C4 * dt) up to 0x803B93D0 when selected, down to 0 when not
- * (snap with 0x803B6A4C), its position (x0, y, z) and scale applied
- * (0x8008B32C), angle highlight - 0x803B93C8 (0x800B5898), its text style
- * 0x803B8D00 (lit) / 0x803B8D10; row 0 also places the player-count marker
- * (record +0x25C, 160 * scale right of the row, 0x803B93CC scaled; text
- * 0x803B8D18 / 0x803B8D28). Then the spinning selection bar (record
- * +0x3C8.., angle += 0x803B93D4 * dt modulo, at the selected row's y) and
- * the player-count marker (record +0x41C.., x = 72 + 22.5 * players) follow
- * their targets (marker_follow) unless snapping; the menu title (record
- * +0x400, text 0x803B8D30 / 0x803B8D38) and the logo 0x803B6A18
- * (0x800FD754 (0x8011418C, .., 0.6, f, f)). 0x803B6A4C = 0. */
+/* the boot_mode.c entry: the speed and the coordinate by their model addresses until that file is converted */
+void fe_marker_follow(u32 spd, u32 pos, f32 tgt, f32 f2)
+{
+    marker_follow((f32 *)nat_map_host(spd), (f32 *)nat_map_host(pos), tgt, f2);
+}
+
+/* 0x8038F79C (main menu per-frame update, called by 0x80390418 every frame): nothing while the menu is not
+ * set up. Per row k = 0..9 (y from main_menu_y0 stepping down by main_menu_spacing * scale per enabled row):
+ * a disabled row (fe_menu_row_enabled) is hidden (scene_node_hide (handle, 0, 15)); an enabled one shown
+ * (scene_node_show (handle, 0, 15)), its highlight eased (rate ease_rate * dt) up to highlight_on when
+ * selected, down to 0 when not (snap right away on the first pass), its position (x0, y, z) and scale
+ * applied, tilt highlight - angle_offset, its text style (row_lit when the highlight is above
+ * angle_offset, else row_dim); row 0 also places the player-count marker (row 10, 160 * scale right of the
+ * row, marker_scale scaled; count_lit / count_dim). Then the spinning selection bar (row 16, angle += bar_spin * dt
+ * modulo, at the selected row's y) and the player-count marker (row 17, x = 72 + 22.5 * players) follow their
+ * targets (marker_follow) unless snapping; the menu title (row 17, title_lit / title_dim) and the logo
+ * transform. The snap flag is cleared. */
 void fe_menu_update(void)
 {
-    PP_FRAME_ROM(fp, 0x60);
-    if (LD(menu_rec_end) == 0) return;
-    const u32 R = 0x803B6610u, dt = 0x8002EB94u, sc = 0x803B6A50u;
-    f32 f20 = pp_ld_f32(0x803B6A5Cu);
-    const f32 f30 = pp_ld_f32(0x803B93C4u), f28 = pp_ld_f32(0x803B93C8u), f24 = pp_ld_f32(0x803B93CCu);
-    const f32 f26 = 0.0f, f22 = pp_ld_f32(0x803B93D0u);
-    pp_st_f32(fp + 0x34, f20);
-    u32 r = R;
-    for (s32 k = 0; k != 10; k++, r += 0x3C) {
-        if (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A((u32)k)) == 0) {
-            scene_node_hide(pp_ld_u32(r + 4), 0, 0xF);
-            continue;
-        }
-        scene_node_show(pp_ld_u32(r + 4), 0, 0xF);
-        u32 s2 = r + 0xC;
-        if ((u32)k == LD(menu_sel)) {
-            f32 f0 = pp_ld_f32(r + 8);
-            if (f0 < f22) {
-                pp_st_f32(r + 8, f0 + f30 * LD(tick_dt));
-                f0 = pp_ld_f32(r + 8);
+    f32 prev_bar[3];
+    f32 prev_marker[3];
+    f32 f20;
+    f32 f2;
+    f32 bar_y;
+    s32 k;
+
+    if (menu_rec_end == 0)
+        return;
+    {
+        const f32 f30 = menu_consts.ease_rate, f28 = menu_consts.angle_offset, f24 = menu_consts.marker_scale;
+        const f32 f26 = 0.0f, f22 = menu_consts.highlight_on;
+
+        f20 = fe_ovl.main_menu_y0;
+        bar_y = f20;
+        for (k = 0; k != MENU_ROWS; k++) {
+            MenuRow *row = &menu_rows[k];
+
+            if (fe_menu_row_enabled(k) == 0) {
+                scene_node_hide(row->handle, 0, 0xF);
+                continue;
             }
-            if (f22 < f0) pp_st_f32(r + 8, f22);
-            else if (pp_ld_u32(0x803B6A4Cu) == 1) pp_st_f32(r + 8, f22);
-            pp_st_f32(fp + 0x34, f20);
-        } else {
-            f32 f0 = pp_ld_f32(r + 8);
-            if (f26 < f0) {
-                pp_st_f32(r + 8, f0 - f30 * LD(tick_dt));
-                f0 = pp_ld_f32(r + 8);
+            scene_node_show(row->handle, 0, 0xF);
+            if ((u32)k == menu_sel) {
+                f32 f0 = row->highlight;
+
+                if (f0 < f22) {
+                    row->highlight = f0 + f30 * tick_dt;
+                    f0 = row->highlight;
+                }
+                if (f22 < f0) row->highlight = f22;
+                else if (fe_ovl.main_menu_snap == 1) row->highlight = f22;
+                bar_y = f20;
+            } else {
+                f32 f0 = row->highlight;
+
+                if (f26 < f0) {
+                    row->highlight = f0 - f30 * tick_dt;
+                    f0 = row->highlight;
+                }
+                if (f0 < f26) row->highlight = f26;
+                else if (fe_ovl.main_menu_snap == 1) row->highlight = f26;
             }
-            if (f0 < f26) pp_st_f32(r + 8, f26);
-            else if (pp_ld_u32(0x803B6A4Cu) == 1) pp_st_f32(r + 8, f26);
+            row->xf.pos_y = f20;
+            row->xf.pos_x = fe_ovl.main_menu_x0;
+            row->xf.pos_z = fe_ovl.main_menu_z;
+            mat3_scale((const f32 (*)[3])identity, mat_of(row), fe_ovl.main_menu_scale);
+            mat3_tilt_x(row->highlight - f28, mat_of(row));
+            bind_text(row, f28 < row->highlight ? menu_names.row_lit : menu_names.row_dim);
+            if (k == 0) {
+                MenuRow *marker = &menu_rows[ROW_COUNT_MARKER];
+
+                f2 = fe_ovl.main_menu_scale;
+                marker->highlight = row->highlight;
+                marker->xf.pos_y = menu_rows[0].xf.pos_y;
+                marker->xf.pos_x = menu_rows[0].xf.pos_x + 160.0f * f2;
+                marker->xf.pos_z = menu_rows[0].xf.pos_z;
+                marker->xf.pos_x = marker->xf.pos_x * f24;
+                marker->xf.pos_y = marker->xf.pos_y * f24;
+                marker->xf.pos_z = marker->xf.pos_z * f24;
+                mat3_scale((const f32 (*)[3])identity, mat_of(marker), f2);
+                mat3_tilt_x(marker->highlight - f28, mat_of(marker));
+                bind_text(marker, f28 < marker->highlight ? menu_names.count_lit : menu_names.count_dim);
+            }
+            f20 = f20 - fe_ovl.main_menu_spacing * fe_ovl.main_menu_scale;
         }
-        pp_st_f32(r + 0x34, f20);
-        pp_st_f32(r + 0x30, pp_ld_f32(0x803B6A58u));
-        pp_st_f32(r + 0x38, pp_ld_f32(0x803B6A60u));
-        mat3_scale(0x8011418Cu, s2, pp_ld_f32(sc));
-        mat3_tilt_x(pp_ld_f32(r + 8) - f28, s2);
-        bind_text(fp, fp + 0x3E, f28 < pp_ld_f32(r + 8) ? 0x803B8D00u : 0x803B8D10u, r + 6);
-        if (k == 0) {
-            f32 f2 = pp_ld_f32(sc);
-            pp_st_f32(R + 0x260, pp_ld_f32(r + 8));
-            pp_st_f32(R + 0x28C, LD(menu_rec, 0, y));
-            pp_st_f32(R + 0x288, LD(menu_rec, 0, x) + 160.0f * f2);
-            pp_st_f32(R + 0x290, LD(menu_rec, 0, z));
-            pp_st_f32(R + 0x288, pp_ld_f32(R + 0x288) * f24);
-            pp_st_f32(R + 0x28C, pp_ld_f32(R + 0x28C) * f24);
-            pp_st_f32(R + 0x290, pp_ld_f32(R + 0x290) * f24);
-            mat3_scale(0x8011418Cu, 0x803B6874u, f2);
-            mat3_tilt_x(pp_ld_f32(R + 0x260) - f28, 0x803B6874u);
-            bind_text(fp, fp + 0x3E, f28 < pp_ld_f32(R + 0x260) ? 0x803B8D18u : 0x803B8D28u, R + 0x25E);
-        }
-        f20 = f20 - pp_ld_f32(0x803B6A54u) * pp_ld_f32(sc);
     }
     /* selection bar: spin, then follow the selected row's y */
-    rom_memcpy(fp + 0x44, 0x803B6A00u, 0xC);
     {
-        f32 f2 = pp_ld_f32(0x803B93D4u);
-        pp_st_f32(R + 0x3C8, pp_ld_f32(R + 0x3C8) + f2 * LD(tick_dt));
-        f32 f0 = pp_ld_f32(R + 0x3C8);
-        if (f2 < f0) pp_st_f32(R + 0x3C8, f0 - f2);
+        MenuRow *bar = &menu_rows[ROW_BAR];
+        f32 f0;
+        f32 z;
+        f32 d;
+
+        prev_bar[0] = bar->xf.pos_x;
+        prev_bar[1] = bar->xf.pos_y;
+        prev_bar[2] = bar->xf.pos_z;
+        f2 = menu_consts.bar_spin;
+        bar->highlight = bar->highlight + f2 * tick_dt;
+        f0 = bar->highlight;
+        if (f2 < f0) bar->highlight = f0 - f2;
+        f2 = fe_ovl.main_menu_scale;
+        z = fe_ovl.main_menu_z;
+        d = fe_ovl.main_menu_depth;
+        bar->xf.pos_z = d;
+        bar->xf.pos_x = (fe_ovl.main_menu_x0 * d) / z + -60.0f * f2;
+        bar->xf.pos_y = (bar_y * d) / z;
+        if (fe_ovl.main_menu_snap == 0) marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_a, &bar->xf.pos_y, prev_bar[1], f2);
+        mat3_scale((const f32 (*)[3])identity, mat_of(bar), menu_consts.bar_scale * f2);
+        mat3_turn_z(bar->highlight, mat_of(bar));
+        mat3_tilt_x(menu_consts.angle_offset, mat_of(bar));
     }
-    f32 f2 = pp_ld_f32(sc);
-    {
-        f32 z = pp_ld_f32(0x803B6A60u), d = pp_ld_f32(0x803B6A64u);
-        pp_st_f32(R + 0x3F8, d);
-        pp_st_f32(R + 0x3F0, (pp_ld_f32(0x803B6A58u) * d) / z + -60.0f * f2);
-        pp_st_f32(R + 0x3F4, (pp_ld_f32(fp + 0x34) * d) / z);
-    }
-    if (pp_ld_u32(0x803B6A4Cu) == 0) fe_marker_follow(0x803BAC1Cu, R + 0x3F4, pp_ld_f32(fp + 0x48), f2);
-    mat3_scale(0x8011418Cu, 0x803B69DCu, pp_ld_f32(0x803B93D8u) * f2);
-    mat3_turn_z(pp_ld_f32(R + 0x3C8), 0x803B69DCu);
-    mat3_tilt_x(f28, 0x803B69DCu);
     /* player-count marker */
-    rom_memcpy(fp + 0x44, 0x803B6A3Cu, 0xC);
     {
-        f32 z = pp_ld_f32(0x803B6A60u), n = (f32)LD(g_num_humans);
-        f2 = pp_ld_f32(sc);
-        f32 d = pp_ld_f32(0x803B6A64u);
-        f32 off = (72.0f + n * 22.5f) * f2;
-        pp_st_f32(R + 0x42C, (pp_ld_f32(0x803B6A58u) * d) / z + off);
-        pp_st_f32(R + 0x434, d);
-        pp_st_f32(R + 0x430, (pp_ld_f32(0x803B6A5Cu) * d) / z);
+        MenuRow *digits = &menu_rows[ROW_DIGITS];
+        f32 z;
+        f32 n;
+        f32 d;
+        f32 off;
+
+        prev_marker[0] = digits->xf.pos_x;
+        prev_marker[1] = digits->xf.pos_y;
+        prev_marker[2] = digits->xf.pos_z;
+        z = fe_ovl.main_menu_z;
+        n = (f32)num_humans;
+        f2 = fe_ovl.main_menu_scale;
+        d = fe_ovl.main_menu_depth;
+        off = (72.0f + n * 22.5f) * f2;
+        digits->xf.pos_x = (fe_ovl.main_menu_x0 * d) / z + off;
+        digits->xf.pos_z = d;
+        digits->xf.pos_y = (fe_ovl.main_menu_y0 * d) / z;
+        if (fe_ovl.main_menu_snap == 0) marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_b, &digits->xf.pos_x, prev_marker[0], f2);
+        bind_text(digits, menu_consts.angle_offset < menu_rows[0].highlight ? menu_names.title_lit : menu_names.title_dim);
+        {   /* the ROM's f26 is the bar's scale constant by now */
+            f32 kk = menu_consts.bar_scale;
+
+            mat3_scale_rows((const f32 (*)[3])identity, mat_of(digits), 0.6f, kk, kk);
+        }
+        mat3_scale(mat_of(digits), mat_of(digits), fe_ovl.main_menu_scale);
+        mat3_tilt_x(menu_rows[0].highlight + menu_consts.angle_offset, mat_of(digits));
     }
-    if (pp_ld_u32(0x803B6A4Cu) == 0) fe_marker_follow(0x803BAC60u, R + 0x42C, pp_ld_f32(fp + 0x44), f2);
-    bind_text(fp, fp + 0x3E, f28 < LD(menu_rec, 0, highlight) ? 0x803B8D30u : 0x803B8D38u, R + 0x402);
-    {   /* the ROM's f26 is the bar's scale constant by now (0x803B93D8) */
-        f32 k = pp_ld_f32(0x803B93D8u);
-        pp_st_f32(fp + 0x10, k);
-        mat3_scale_rows(0x8011418Cu, 0x803B6A18u, 0.6f, k, k);
-    }
-    mat3_scale(0x803B6A18u, 0x803B6A18u, pp_ld_f32(sc));
-    mat3_tilt_x(LD(menu_rec, 0, highlight) + f28, 0x803B6A18u);
-    pp_st_u32(0x803B6A4Cu, 0);
+    fe_ovl.main_menu_snap = 0;
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
@@ -293,158 +406,192 @@ const PPPortInfo fe_8038F79C = { "fe_menu_update", 0x8038F79Cu, "", 'v', 32, t_u
 
 /* ---- main-menu screen draw (UI element callback) --------------------------- */
 
-/* 0x800BEA3C (struct of two words passed by value in a0 / a1: the ROM also
- * stores them into its own outgoing-argument home slots sp+0 / sp+4) with
- * the text-shadow pair *(0x801146BC) / *(0x801146C0) */
-static void shadow_set(u32 fp)
+/* the text-shadow pair of the menu text, as a struct of two words */
+static void shadow_set(void)
 {
-    u32 a0 = LD(g_text.menu_shadow_a), a1 = LD(g_text.menu_shadow_b);
-    pp_st_u32(fp + 0, a0);
-    pp_st_u32(fp + 4, a1);
-    text_shadow_set(a0, a1);
+    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
 }
 
-/* title_pos_calc 0x800A6244 (idx 0, node, gfx state 0x80150B70, no camera
- * output, screen xy -> fp + 0x38) */
-static void menu_pos(u32 fp, u32 node)
+/* title_pos_calc (idx 0, the point `node`, the first view's camera, no camera output): the screen position of the point */
+static void menu_pos(const f32 *node, s16 xy[2])
 {
-    pp_st_u32(fp + 0x10, fp + 0x38);
-    title_pos_calc(0, node, 0x80150B70u, 0, fp + 0x38);
+    title_pos_calc(0, node, (const f32 *)&views[0], NULL, xy);
 }
 
-/* the row's label: string table *(0x8017A4F0) indexed by the language
- * column *(*(0x8017A4EC) + 0x28) (u16) and the row */
-static u32 row_label(s32 i)
+/* the row's label: string table (lang_text.strings) indexed by the language column (the u16 at +0x28 of the table
+ * header lang_text.header) and the row */
+static const u8 *row_label(s32 i)
 {
-    u32 def = LD(menu_assets.header), tab = LD(menu_assets.strings);
-    return pp_ld_u32(tab + (u32)LDR(heap_80097798_12864, def, str_idx_28) * 4 + (u32)i * 4);
+    u32 column = nat_be16(lang_text.header, 0x28);
+
+    return nat_str_entry(lang_text.strings, (column + (u32)i) * 4u);
 }
 
-/* 0x803ADDA8 (the 3D main menu's text layer, called by 0x803AE1C0 when the
- * menu is set up): title *(*(0x8017A4E4) + 0x9C) centred (0x800B71A0) at the
- * projected position of 0x803B68D4, style 13 / colour 1; per enabled row
- * (0x8038F744) whose highlight R[k]+8 is not inside the hidden window
- * (0x803B99CC, 0x803B99C8): fade 0x800ED66C (128.0 inside the window
- * (0x803B99C4, 0x803B99C0), else -1.0), shadow + colour (RGBA E0E0E0FF below
- * 0x803B99D0, else colour 0x16), the label at the projected R[k]+0x30, 35 px
- * left; row 0 also the four player-count digits ("%d" 0x803B8CDC, 16 px
- * apart, from the projection of 0x803B6898 - 18 px): colour 3 for digits
- * past the connected pads 0x803B6A6C, 0x16 for the current count 0x8014A108
- * unless a row is selected (0x803B6A68 != 0), else 0. The ROM function saves
- * only ra (its caller saves s0..s7 / f20..f30). */
+/* The digits "1" to "4" of a row's player-count marker: the text of `fmt` for the number j + 1, built in `buf` */
+static void digit_text(u8 *buf, const u8 *fmt, s32 j)
+{
+    RdlArg args[2];
+
+    args[0].k = 'i';
+    args[0].v.i = j + 1;
+    args[1].k = 0;
+    args[1].v.i = 0;
+    pp_text_sprintf(buf, fmt, args);
+}
+
+/* 0x803ADDA8 (the 3D main menu's text layer, called by 0x803AE1C0 when the menu is set up): title (the string
+ * at +0x9C of the language table) centred at the projected position of the title row, style 13 / colour 1; per
+ * enabled row whose highlight is not inside the hidden window (hidden_low, hidden_high): fade (128.0 inside the
+ * fade window, else -1.0), shadow + colour (RGBA E0E0E0FF below lit_below, else colour 0x16), the label at the
+ * projected row position, 35 px left; row 0 also the four player-count digits ("%d" fmt_3d, 16 px apart, from
+ * the projection of the marker row - 18 px): colour 3 for digits past the connected pads
+ * (main_menu_max_players), 0x16 for the current count unless a row is selected (menu_sel != 0), else 0. */
 void fe_menu_draw_3d(void)
 {
-    PP_FRAME_ROM(fp, 0x70);
-    text_depth_set(0.0f);
-    text_mode_set(0, 1);
-    menu_pos(fp, 0x803B68D4u);
-    f32 f20 = (f32)pp_ld_s16(fp + 0x3A);
-    s32 s2 = pp_ld_s16(fp + 0x38);
-    font_size_set(0xD);
-    text_color_set(1);
-    u32 cx = text_center_x(pp_ld_u32(LD(g_lang_strs) + 0x9C), (s32)(s16)s2);
-    text_draw((s32)(s16)cx, (s32)(s16)pp_f2i_s32(f20), pp_ld_u32(LD(g_lang_strs) + 0x9C));
-    font_size_set(0xA);
-    const f32 f30 = pp_ld_f32(0x803B99C0u), f28 = pp_ld_f32(0x803B99C4u);
-    const f32 f26 = pp_ld_f32(0x803B99C8u), f24 = pp_ld_f32(0x803B99CCu), f22 = -1.0f;
-    for (s32 i = 0; i != 10; i++) {
-        pp_st_s32(fp + 0x6C, i);
-        if (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A((u32)i)) == 0) continue;
-        u32 rec = (u32)i * 0x3C + 0x803B6610u;
-        f32 f0 = pp_ld_f32(rec + 8);
-        if (f24 < f0 && f0 < f26) continue;
-        if (f28 < f0 && f0 < f30) screen_fade_set(128.0f);
-        else screen_fade_set(f22);
-        if (pp_ld_f32(rec + 8) < pp_ld_f32(0x803B99D0u)) {
-            shadow_set(fp);
-            set_text_rgba(0xE0, 0xE0, 0xE0, 0xFF);
-        } else {
-            shadow_set(fp);
-            text_color_set(0x16);
-        }
-        menu_pos(fp, rec + 0x30);
-        f20 = (f32)pp_ld_s16(fp + 0x3A);
-        s2 = pp_ld_s16(fp + 0x38) - 0x23;
-        text_draw((s32)(s16)s2, (s32)(s16)pp_f2i_s32(f20), row_label(i));
-        if (i != 0) continue;              /* the ROM reloads i from sp+0x6C */
-        menu_pos(fp, 0x803B6898u);
-        f20 = (f32)pp_ld_s16(fp + 0x3A);
-        s2 = pp_ld_s16(fp + 0x38) - 0x12;
-        s32 y = (s16)pp_f2i_s32(f20);
-        for (s32 j = 0; j != 4; j++, s2 += 0x10) {
-            CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x3C), A(0x803B8CDCu), A((u32)(j + 1)));
-            u32 col;
-            if (LD(menu_sel) != 0) col = j < pp_ld_s32(0x803B6A6Cu) ? 0 : 3;
-            else if (!(j < pp_ld_s32(0x803B6A6Cu))) col = 3;
-            else col = j + 1 == LD(g_num_humans) ? 0x16 : 0;
-            text_color_set(col);
-            u32 dx = text_center_x(fp + 0x3C, (s32)(s16)s2);
-            text_draw((s32)(s16)dx, y, fp + 0x3C);
-        }
+    u8 buf[0x30];
+    s16 xy[2];
+    f32 f20;
+    s32 s2;
+    s32 i;
+    const u8 *title = nat_str_entry(lang_text.strs, 0x9C);
+
+    memset(buf, 0, sizeof buf);
+    nat_local_addr(buf, sizeof buf);
+    pp_text_depth_set(0.0f);
+    pp_text_mode_set(0, 1);
+    menu_pos(&menu_rows[ROW_SCENERY].xf.pos_x, xy);
+    f20 = (f32)xy[1];
+    s2 = xy[0];
+    pp_font_size_set(0xD);
+    pp_text_color_set(1);
+    {
+        s16 cx = pp_text_center_x(title, (s16)s2);
+
+        pp_text_draw(cx, (s16)pp_f2i_s32(f20), title);
     }
-    pp_st_s32(fp + 0x6C, 10);
-    screen_fade_set(f22);
-    text_mode_set(0, 3);
-    shadow_set(fp);
-    text_depth_set(f22);
+    pp_font_size_set(0xA);
+    {
+        const f32 f30 = menu_fade.fade_high, f28 = menu_fade.fade_low;
+        const f32 f26 = menu_fade.hidden_high, f24 = menu_fade.hidden_low, f22 = -1.0f;
+
+        for (i = 0; i != MENU_ROWS; i++) {
+            const MenuRow *rec = &menu_rows[i];
+            f32 f0;
+
+            if (fe_menu_row_enabled(i) == 0)
+                continue;
+            f0 = rec->highlight;
+            if (f24 < f0 && f0 < f26)
+                continue;
+            if (f28 < f0 && f0 < f30) screen_fade_set(128.0f);
+            else screen_fade_set(f22);
+            if (rec->highlight < menu_fade.lit_below) {
+                shadow_set();
+                pp_set_text_rgba(0xE0, 0xE0, 0xE0, 0xFF);
+            } else {
+                shadow_set();
+                pp_text_color_set(0x16);
+            }
+            menu_pos(&rec->xf.pos_x, xy);
+            f20 = (f32)xy[1];
+            s2 = xy[0] - 0x23;
+            pp_text_draw((s16)s2, (s16)pp_f2i_s32(f20), row_label(i));
+            if (i != 0)
+                continue;
+            menu_pos(&menu_rows[ROW_COUNT_MARKER].xf.pos_x, xy);
+            f20 = (f32)xy[1];
+            s2 = xy[0] - 0x12;
+            {
+                s32 y = (s16)pp_f2i_s32(f20);
+                s32 j;
+
+                for (j = 0; j != 4; j++, s2 += 0x10) {
+                    u32 col;
+                    s16 dx;
+
+                    digit_text(buf, menu_names.fmt_3d, j);
+                    if (menu_sel != 0) col = j < (s32)fe_ovl.main_menu_max_players ? 0 : 3;
+                    else if (!(j < (s32)fe_ovl.main_menu_max_players)) col = 3;
+                    else col = j + 1 == num_humans ? 0x16 : 0;
+                    pp_text_color_set((s32)col);
+                    dx = pp_text_center_x(buf, (s16)s2);
+                    pp_text_draw(dx, (s16)y, buf);
+                }
+            }
+        }
+        screen_fade_set(f22);
+        pp_text_mode_set(0, 3);
+        shadow_set();
+        pp_text_depth_set(f22);
+    }
+    nat_local_release(buf);
 }
 
-/* 0x803AE1C0 (UI element draw callback of the main menu, element arg in
- * a0): the 3D menu's text (0x803ADDA8) when it is set up (0x803B6A48 == 1);
- * else a flat list: title *(*(0x8017A4E4) + 0x9C) at (160, 10), then from
- * y = 40 every enabled row's label at x 160 (selected 0x803B6A68: colour
- * 0x16, else RGBA E0E0E0FF), 22.5 px apart; row 0 adds the digits 1..4
- * ("%d" 0x803B8CD8) from x 230, 16 px apart: grey 404040FF except the
- * current count 0x8014A108 (colour 0x16 with no row selected, else black
- * shadow one pixel down-right and E0E0E0FF). Returns 1. */
+/* 0x803AE1C0 (UI element draw callback of the main menu, element arg in a0): the 3D menu's text when it is
+ * set up (menu_rec_end == 1); else a flat list: title (the string at +0x9C of the language table) at (160, 10),
+ * then from y = 40 every enabled row's label at x 160 (selected: colour 0x16, else RGBA E0E0E0FF), 22.5 px
+ * apart; row 0 adds the digits 1..4 (fmt_flat) from x 230, 16 px apart: grey 404040FF except the current count
+ * (colour 0x16 with no row selected, else black shadow one pixel down-right and E0E0E0FF). Returns 1. */
 s32 fe_menu_screen(u32 elem)
 {
-    PP_FRAME_ROM(fp, 0xC0);
-    pp_st_u32(fp + 0xC0, elem);
-    if (LD(menu_rec_end) == 1) {
-        CV(0x803ADDA8u, "", "fe_menu_draw_3d", 0);
+    u8 buf[0x30];
+    f32 f20;
+    s32 i;
+    const u8 *title;
+
+    (void)elem;
+    if (menu_rec_end == 1) {
+        fe_menu_draw_3d();
         return 1;
     }
-    text_depth_set(0.0f);
-    text_mode_set(1, 3);
-    font_size_set(0xD);
-    text_color_set(1);
-    text_draw(0xA0, (s32)(s16)pp_f2i_s32(10.0f), pp_ld_u32(LD(g_lang_strs) + 0x9C));
-    text_line_height();
-    font_size_set(0xA);
-    f32 f20 = 40.0f;
-    for (s32 i = 0; i != 10; i++) {
-        pp_st_s32(fp + 0xBC, i);
-        if (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A((u32)i)) == 0) continue;
-        if ((u32)i == LD(menu_sel)) text_color_set(0x16);
-        else set_text_rgba(0xE0, 0xE0, 0xE0, 0xFF);
-        s32 y = (s16)pp_f2i_s32(f20);
-        text_draw(0xA0, y, row_label(i));
-        if (i == 0) {                      /* the ROM reloads i from sp+0xBC */
+    title = nat_str_entry(lang_text.strs, 0x9C);
+    memset(buf, 0, sizeof buf);
+    nat_local_addr(buf, sizeof buf);
+    pp_text_depth_set(0.0f);
+    pp_text_mode_set(1, 3);
+    pp_font_size_set(0xD);
+    pp_text_color_set(1);
+    pp_text_draw(0xA0, (s16)pp_f2i_s32(10.0f), title);
+    (void)pp_text_line_height();
+    pp_font_size_set(0xA);
+    f20 = 40.0f;
+    for (i = 0; i != MENU_ROWS; i++) {
+        s32 y;
+
+        if (fe_menu_row_enabled(i) == 0)
+            continue;
+        if ((u32)i == menu_sel) pp_text_color_set(0x16);
+        else pp_set_text_rgba(0xE0, 0xE0, 0xE0, 0xFF);
+        y = (s16)pp_f2i_s32(f20);
+        pp_text_draw(0xA0, (s16)y, row_label(i));
+        if (i == 0) {
             s32 x = 0xE6;
-            for (s32 j = 0; j != 4; j++, x += 0x10) {
-                CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x8C), A(0x803B8CD8u), A((u32)(j + 1)));
-                if (LD(menu_sel) == 0) {
-                    if (j + 1 == LD(g_num_humans)) text_color_set(0x16);
-                    else set_text_rgba(0x40, 0x40, 0x40, 0xFF);
-                } else if (j + 1 == LD(g_num_humans)) {
+            s32 j;
+
+            for (j = 0; j != 4; j++, x += 0x10) {
+                digit_text(buf, menu_names.fmt_flat, j);
+                if (menu_sel == 0) {
+                    if (j + 1 == num_humans) pp_text_color_set(0x16);
+                    else pp_set_text_rgba(0x40, 0x40, 0x40, 0xFF);
+                } else if (j + 1 == num_humans) {
                     s32 sy = (s16)pp_f2i_s32(f20 + 1.0f);
-                    set_text_rgba(0, 0, 0, 0xFF);
-                    text_draw((s32)(s16)(x + 1), sy, fp + 0x8C);
-                    set_text_rgba(0xE0, 0xE0, 0xE0, 0xFF);
+
+                    pp_set_text_rgba(0, 0, 0, 0xFF);
+                    pp_text_draw((s16)(x + 1), (s16)sy, buf);
+                    pp_set_text_rgba(0xE0, 0xE0, 0xE0, 0xFF);
                 } else {
-                    set_text_rgba(0x40, 0x40, 0x40, 0xFF);
+                    pp_set_text_rgba(0x40, 0x40, 0x40, 0xFF);
                 }
-                text_draw((s32)(s16)x, y, fp + 0x8C);
+                pp_text_draw((s16)x, (s16)y, buf);
             }
         }
         f20 = f20 + 22.5f;
     }
-    pp_st_s32(fp + 0xBC, 10);
     screen_fade_set(-1.0f);
-    text_mode_set(0, 3);
-    shadow_set(fp);
-    text_depth_set(-1.0f);
+    pp_text_mode_set(0, 3);
+    shadow_set();
+    pp_text_depth_set(-1.0f);
+    nat_local_release(buf);
     return 1;
 }
 
@@ -452,8 +599,7 @@ s32 fe_menu_screen(u32 elem)
 
 /* 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
  * object-create wrapper the main menu's row set-up stores the handle of) runs the merged registry's port,
- * game/math/sign_extend_call.c (registry ret 'i'). The boot layer's substitute that stood
- * here while the generated port dropped the return value is gone. */
+ * game/math/sign_extend_call.c (registry ret 'i'). */
 
 static PPRet t_draw3d(const PPArg *a) { RET0; (void)a; fe_menu_draw_3d(); return r; }
 static PPRet t_screen(const PPArg *a) { RET0; r.i = (u32)fe_menu_screen(a[0].v.i); return r; }
