@@ -1527,6 +1527,7 @@ root	audio_options_rows		0x801102B4	0	64	12	64	be	struct	audio_options_rows_t
 root	unk_801104B8		0x801104B8	0	300	1	300	be	struct	unk_801104B8_t			
 root	audio_options		0x801104BA	0	422	1	422	be	struct	audio_options_t			
 root	unk_80110660		0x80110660	0	4	1	4	be	u32				1
+root	blit_empty_image		0x80110664	0	4	1	4	be	u32				1000000
 root	finish_cam		0x80110668	0	4	6	4	be	struct	finish_cam_t			
 root	finished		0x80110680	0	1	6	1	be	struct	finished_t			
 root	unk_80110688		0x80110688	0	4	1	4	be	f32				1
@@ -1988,8 +1989,7 @@ root	title_text		0x8012029C	0	1	12	1	be	u8				1000000
 root	arr_801202F8		0x801202F8	0	4	224	4	be	f32				1
 root	bad_word_text		0x80120678	0	1	164	1	be	u8				1000000
 root	unk_801209C4		0x801209C4	0	1	970	1	be	u8				619
-root	unk_80120DF0		0x80120DF0	0	1	1	1	be	u8				288
-root	unk_80120DF1		0x80120DF1	0	1	64	1	be	u8				58
+root	hud_text		0x80120D9C	0	1	204	1	be	u8				1000000
 root	sched_tab		0x80120E74	0	8	3	8	be	struct	sched_tab_t			
 root	unk_80120E92		0x80120E92	0	2	1	2	be	s16				1
 root	unk_80120E94		0x80120E94	0	12	1	12	be	struct	unk_80120E94_t			

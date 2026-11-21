@@ -5,14 +5,16 @@
  * unless the walker is disabled (walk_disable), runs hud_coin_icons_draw for race kinds 0 to 4, and runs the function at 0x80391B00 for kinds 6 and 4.
  *
  * ROM: 0x800B7FF8 (208 bytes)
- * Native: the state word, the spin angle and the rate are the native globals; the two callees are called as before (a ROM-only overlay function and
- * hud_coin_icons_draw, which keeps its registry call).
+ * Native: the state word, the spin angle and the rate are the native globals; hud_coin_icons_draw is called directly, the function at 0x80391B00 (the battle
+ * icon drawing of the battle overlay, which runs on the mirror and takes its caller's stack frame) is called through the registry.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
 
+#undef hud_coin_icons_draw
+s32 pp_hud_coin_icons_draw(s32 arg0);
 void pp_hud_icons_task(void);
 
 void pp_hud_icons_task(void)
@@ -24,7 +26,7 @@ void pp_hud_icons_task(void)
         hud_icon_angle = hud_icon_angle + hud_icons.spin_rate * tick_dt;
     }
     if (game_mode >= 0 && game_mode <= 4) {
-        hud_coin_icons_draw(0);
+        pp_hud_coin_icons_draw(0);
     }
     if (game_mode == 6 || game_mode == 4) {
         pp_call_v(0x80391B00u, "", "func_80391B00", 0);

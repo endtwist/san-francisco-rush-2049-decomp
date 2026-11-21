@@ -12,6 +12,8 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+
 #define APPLY(o) UpdateBlit(nat_map_n64(o))
 
 s32 pp_hud_speed_bg_anim(Blit *obj);
@@ -39,9 +41,9 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     }
     if (hide != cur) { obj->hide = (s8)hide; APPLY(obj); cur = obj->hide; }
     if (cur != 0) return 1;
-    pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(nplayers == 1 ? 4 : 1));
-    pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
+    pp_text_font_set(nplayers == 1 ? 4 : 1);
+    rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
     sh = font_char_width(0x38);
     n = nplayers;
     /* the entry of player idx among n players: 4 entries per player count (flat index n * 4 + idx) */

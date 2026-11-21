@@ -16,6 +16,9 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "render/rdl_text.h"
+
+void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 
 s32 pp_hud_lap_counter_anim(s32 arg0);
 
@@ -48,6 +51,7 @@ s32 pp_hud_lap_counter_anim(s32 arg0)
     }
     for (i = 0; i < nplayers; i++) {
         s32 x, y;
+        const RdlArg lap_args[] = { { 'i', { .i = cars[i].laps_7E8 + 1 } }, { 'i', { .i = total_laps } }, { 0, { .i = 0 } } };
 
         if (total_laps == cars[i].laps_7E8)
             continue;
@@ -56,9 +60,9 @@ s32 pp_hud_lap_counter_anim(s32 arg0)
         x = lap_xy[nplayers - 1][i][0];
         y = lap_xy[nplayers - 1][i][1];
         text_color_set(0);
-        pp_call_v(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, pp_ai((u32)(s16)(x + 1)), pp_ai((u32)(s16)(y + 1)), pp_ai(nat_be32(lang_text.strs, 824)), pp_ai((u32)(cars[i].laps_7E8 + 1)), pp_ai((u32)(s32)total_laps));
+        pp_text_printf((s32)(s16)(x + 1), (s32)(s16)(y + 1), nat_str_entry(lang_text.strs, 824), lap_args);
         text_color_set(1);
-        pp_call_v(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, pp_ai((u32)(s16)x), pp_ai((u32)(s16)y), pp_ai(nat_be32(lang_text.strs, 824)), pp_ai((u32)(cars[i].laps_7E8 + 1)), pp_ai((u32)(s32)total_laps));
+        pp_text_printf((s32)(s16)x, (s32)(s16)y, nat_str_entry(lang_text.strs, 824), lap_args);
     }
     justify_v = 3;
     justify = 0;

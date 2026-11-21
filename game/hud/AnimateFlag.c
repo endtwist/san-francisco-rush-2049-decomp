@@ -8,8 +8,8 @@
  * (alpha 128, mirrored in a mirrored race) and its flag animation steps through five frames every 100 ticks.
  *
  * Native: the blit is a Blit record (anim_id the frame, unk_30 the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
- * map_origin[players - 1] and the texture size arr_80116198[5].unk_4 as in AnimateDot. The two lap count formats are static strings at 0x80120E48 and
- * 0x80120E4C (read-only data, no state block: the address goes to the text printer as the ROM passes it). The text branch is carried over from the ROM
+ * map_origin[players - 1] and the texture size arr_80116198[5].unk_4 as in AnimateDot. The two lap count formats are entries of the pool hud_text, handed to the text
+ * printer as typed arguments. The text branch is carried over from the ROM
  * but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the only way the second test can hide it without
  * game mode 1 or gstate bit 8 (the seeded and perturbed cases, whose callee logs the unconverted port confirmed, never take it).
  *
@@ -21,12 +21,15 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#include "render/rdl_text.h"
+
+void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 
 #define MAP_MAX_Z (hud_801407B8.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
 #define MAP_MIN_Z (unk_801407D8)
 #define MAP_TEXTURE_SIZE (arr_80116198[5].unk_4)
-#define LAP_FMT_SHADOW 0x80120E48u /* format of the shadow pass of the lap count */
-#define LAP_FMT_FACE 0x80120E4Cu   /* format of the face pass */
+#define LAP_FMT_SHADOW 0xAC /* offset in hud_text of the format of the shadow pass of the lap count */
+#define LAP_FMT_FACE 0xB0   /* offset in hud_text of the format of the face pass */
 
 s32 pp_AnimateFlag(Blit *blt);
 
@@ -94,15 +97,16 @@ s32 pp_AnimateFlag(Blit *blt)
     if (blt->hide != 0) {
         if (game_mode != 1 && !(gstate & 8)) {
             u32 lock = nat_map_n64(&arr_801461C0[4]); /* 0x801461D0 */
+            const RdlArg lap_args[] = { { 'i', { .i = laps_left } }, { 0, { .i = 0 } } };
 
             font_set_locked(lock, nplayers < 4 ? 6 : 7);
             text_depth_set(0.0f);
             justify_v = 1;
             justify = 1;
             text_color_set(0);
-            pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)(s32)(s16)(x + 1)), pp_ai((u32)(s32)(s16)(y + 1)), pp_ai(LAP_FMT_SHADOW), pp_ai((u32)(s32)laps_left));
+            pp_text_printf((s32)(s16)(x + 1), (s32)(s16)(y + 1), &hud_text[LAP_FMT_SHADOW], lap_args);
             text_color_set(11);
-            pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(LAP_FMT_FACE), pp_ai((u32)(s32)laps_left));
+            pp_text_printf((s32)(s16)x, (s32)(s16)y, &hud_text[LAP_FMT_FACE], lap_args);
             justify_v = 3;
             justify = 0;
             text_depth_set(-1.0f);

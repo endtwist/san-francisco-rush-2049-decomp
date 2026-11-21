@@ -7,13 +7,13 @@
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)
 - bytes touched in the sessions: 3229474; in a scalar or pointer member (or a u8 array of view-only bytes): 3229474; in a `bytes` member: 0; with no native member: 0
-- of them, before the placeholder pass (blocks the state map and the record tables place): 2342689; the placeholder pass made 589 blocks (405002 access atoms)
+- of them, before the placeholder pass (blocks the state map and the record tables place): 2342690; the placeholder pass made 588 blocks (405001 access atoms)
 - bytes only a state-map row names (no session touched them): in a scalar member 1581, in a `bytes` member 4328 (static heap-block rows with no access shape), with no member 0
 - state-map leaves (static access analysis) whose bytes no root kept and no session touched: 246, given placeholder members
 - literal addresses of the static scan (every ld/st at a constant address in the production sources) whose bytes nothing else covered: 4, given placeholder members
 - arrays that grew to the highest element a session touched: 2755 (rdram_base 1->4, tasktemp 7->8, pifram 1->2, unk_80058DE0 54->57, unk_80058F7C 55->58, unk_8005911C 52->53 ...)
-- typed bytes in blocks that have a named member: 422555; in blocks whose every member is an unk_ name from the access trace: 3050691 (members and plain blocks with a real name: 3355 of 205577)
-- overlap resolution (one home per byte): plain root elements cut 13143, plain roots wholly owned elsewhere 11713, plain roots with overlapping elements: u8 array 11, struct elements cut 7972, struct members dropped 2164, struct members past the element end 337, struct roots wholly owned elsewhere 971
+- typed bytes in blocks that have a named member: 422763; in blocks whose every member is an unk_ name from the access trace: 3050626 (members and plain blocks with a real name: 3357 of 205577)
+- overlap resolution (one home per byte): plain root elements cut 13143, plain roots wholly owned elsewhere 11714, plain roots with overlapping elements: u8 array 11, struct elements cut 7972, struct members dropped 2164, struct members past the element end 337, struct roots wholly owned elsewhere 971
 
 ## Left out of the model
 - address passed (no size): 617 rows

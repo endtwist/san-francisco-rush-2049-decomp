@@ -14,26 +14,17 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 
-/* one descriptor of the table NewMultiBlit reads (36 bytes in the resource) */
-typedef struct MultiBlit {
-    u32 texname;
-    s16 dulx;
-    s16 duly;
-    s16 width;
-    s16 height;
-    s16 top;
-    s16 bot;
-    s16 left;
-    s16 right;
-    u32 zdepth;
-    u32 alpha;
-    u32 animfunc;
-    u32 animid;
-} MultiBlit;
+#undef UpdateBlit
+#undef RemoveBlit
 
-Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const MultiBlit *mblit, s16 nblits);
+Blit *pp_NewBlit(u32 owner, s32 x, s32 y);
+void pp_UpdateBlit(Blit *spr);
+void RemoveBlit(Blit *blit);
 
-Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const MultiBlit *mblit, s16 nblits)
+
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
+
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 {
     Blit *rootblit;
     Blit *lastblit;
@@ -45,10 +36,9 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const MultiBlit *mblit, s16 nblits)
     rootblit = NULL;
     lastblit = NULL;
     for (i = 0; i < nblits; i++) {
-        const MultiBlit *d = &mblit[i];
+        const BlitDescriptor *d = &mblit[i];
 
-        curblit = (Blit *)nat_ptr(pp_call_i(0x800B3704u, "iiii", "NewBlit", 4, pp_ai(d->texname), pp_ai((u32)(ulx + d->dulx)),
-                                            pp_ai((u32)(uly + d->duly)), pp_ai(d->animid & 2147483648u)));
+        curblit = pp_NewBlit(d->texname, ulx + d->dulx, uly + d->duly);
         curblit->alpha = (u8)d->alpha;
         curblit->state = (u16)d->zdepth;
         curblit->left = d->left;
@@ -59,17 +49,17 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const MultiBlit *mblit, s16 nblits)
             curblit->width = d->width;
         if (d->height >= 0)
             curblit->height = d->height;
-        UpdateBlit(nat_map_n64(curblit));
+        pp_UpdateBlit(curblit);
         if (d->animfunc) {
             curblit->anim_id = d->animid & 2147483647u;
             if (d->texname == (u32)-1) {
                 curblit->info = (heap_80097798_16416 *)nat_ptr(d->animfunc);       /* a procedurally drawn blit: the function is its image */
                 curblit->image = nat_map_n64(curblit);
-                UpdateBlit(nat_map_n64(curblit));
+                pp_UpdateBlit(curblit);
             } else {
                 curblit->anim_func = d->animfunc;
                 if (!(s32)pp_call_i(curblit->anim_func, "i", "indirect", 1, pp_ai(nat_map_n64(curblit)))) {
-                    RemoveBlit(nat_map_n64(curblit));
+                    RemoveBlit(curblit);
                     return rootblit;
                 }
             }
@@ -87,7 +77,7 @@ PPRet pp_thunk_NewMultiBlit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     s16 nblits = (s16)a[3].v.i;
-    MultiBlit table[64];
+    BlitDescriptor table[64];
     s32 i;
 
     if (nblits > 64)

@@ -1529,6 +1529,7 @@ audio_options_rows_t audio_options_rows[12];
 unk_801104B8_t unk_801104B8;
 audio_options_t audio_options;
 u32 unk_80110660;
+u32 blit_empty_image;
 finish_cam_t finish_cam[6];
 finished_t finished[6];
 f32 unk_80110688;
@@ -1990,8 +1991,7 @@ u8 title_text[12];
 f32 arr_801202F8[224];
 u8 bad_word_text[164];
 u8 unk_801209C4[970];
-u8 unk_80120DF0;
-u8 unk_80120DF1[64];
+u8 hud_text[204];
 sched_tab_t sched_tab[3];
 s16 unk_80120E92;
 unk_80120E94_t unk_80120E94;
@@ -454890,6 +454890,7 @@ const NatRoot nat_roots[] = {
     { "unk_801104B8", (void *)&unk_801104B8, 0x801104B8u, 1, 300, sizeof(unk_801104B8_t), 2697, 0, 0 },
     { "audio_options", (void *)&audio_options, 0x801104BAu, 1, 422, sizeof(audio_options_t), 102, 0, 0 },
     { "unk_80110660", (void *)&unk_80110660, 0x80110660u, 1, 4, 4, -1, 5, 4 },
+    { "blit_empty_image", (void *)&blit_empty_image, 0x80110664u, 1, 4, 4, -1, 5, 4 },
     { "finish_cam", (void *)finish_cam, 0x80110668u, 6, 4, sizeof(finish_cam_t), 103, 0, 0 },
     { "finished", (void *)finished, 0x80110680u, 6, 1, sizeof(finished_t), 104, 0, 0 },
     { "unk_80110688", (void *)&unk_80110688, 0x80110688u, 1, 4, 4, -1, 8, 4 },
@@ -455351,8 +455352,7 @@ const NatRoot nat_roots[] = {
     { "arr_801202F8", (void *)arr_801202F8, 0x801202F8u, 224, 4, 4, -1, 8, 4 },
     { "bad_word_text", (void *)bad_word_text, 0x80120678u, 164, 1, 1, -1, 1, 1 },
     { "unk_801209C4", (void *)unk_801209C4, 0x801209C4u, 970, 1, 1, -1, 1, 1 },
-    { "unk_80120DF0", (void *)&unk_80120DF0, 0x80120DF0u, 1, 1, 1, -1, 1, 1 },
-    { "unk_80120DF1", (void *)unk_80120DF1, 0x80120DF1u, 64, 1, 1, -1, 1, 1 },
+    { "hud_text", (void *)hud_text, 0x80120D9Cu, 204, 1, 1, -1, 1, 1 },
     { "sched_tab", (void *)sched_tab, 0x80120E74u, 3, 8, sizeof(sched_tab_t), 242, 0, 0 },
     { "unk_80120E92", (void *)&unk_80120E92, 0x80120E92u, 1, 2, 2, -1, 2, 2 },
     { "unk_80120E94", (void *)&unk_80120E94, 0x80120E94u, 1, 12, sizeof(unk_80120E94_t), 2726, 0, 0 },

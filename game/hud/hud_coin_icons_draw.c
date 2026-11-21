@@ -18,8 +18,12 @@
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "render/rdl_text.h"
 
 s32 pp_hud_coin_icons_draw(s32 arg0);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
+
+#define TEXT_FMT_COIN_COUNT 0x90        /* offset in hud_text of the coin count format */
 
 /* the original's frame is 0x100 bytes: the screen point at +0xFC, the count text at +0xF4 */
 #define FRAME_SIZE 0x100u
@@ -86,7 +90,9 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     slot = anchor_of(nplayers, p);
                     x = (s16)((nplayers == 1 ? 12 : 8) + slot->x);
                     y = (s16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
-                    pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(text_addr), pp_ai(0x80120E2Cu), pp_ai(player_coin_count(p, k + 1)));
+                    const RdlArg count_args[] = { { 'i', { .i = (s32)player_coin_count(p, k + 1) } }, { 0, { .i = 0 } } };
+
+                    pp_text_sprintf(text, &hud_text[TEXT_FMT_COIN_COUNT], count_args);
                     text_color_set(0);
                     text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), text_addr);
                     text_color_set(1);

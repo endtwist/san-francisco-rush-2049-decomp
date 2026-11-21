@@ -2819,3 +2819,9 @@ root car_select_blits 0x803B2AB8 BlitDescriptor 38 fixed
 count car_tex_index 201
 #   (L15) the record names of the two arrow models of a player (two strings, 12 bytes apart)
 array car_select_arrow_names 0x803B85B0 u8 24 fixed
+#   (L15) the strings of the race HUD in the main image's data (format strings and texture names, 0x80120D9C..0x80120E67), addressed by their byte offset in the pool:
+#   rev meter textures (2 players, 3 or more), the finish panel formats (stunt score, time trial name, time trial finish time, battle count, best lap and time, panel), the
+#   coin count format, the radar and track map textures, the lap count formats (shadow, face) and the short segment message of the AI
+array hud_text 0x80120D9C u8 204 fixed
+#   (L15) the image record every blit without a texture shows (its address is the image handle of an empty blit)
+global blit_empty_image 0x80110664 u32
