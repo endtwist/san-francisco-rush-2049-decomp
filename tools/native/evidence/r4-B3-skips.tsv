@@ -1,0 +1,3 @@
+hash	function	reason
+c65c1993a726a629	results_flow_update	perturbed bytes 1..3 of the word at 0x80154628 (circuit has only race_index at +0 in the model): the seed declares circuit_code_pack writing the whole word, the model keeps no member for the low bytes
+bf04e50fa81bfd0a	results_flow_update	same word, same reason

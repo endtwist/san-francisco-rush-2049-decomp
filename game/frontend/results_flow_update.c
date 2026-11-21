@@ -5,121 +5,126 @@
  * results_screen_mode_set, starts the name entry (name_entry_init), packs or builds the circuit code (circuit_code_pack, circuit_code_build), validates the network state and sets the race state. The mode-specific
  * branches differ per game mode.
  *
+ * Native: the sound command is a SndCmdSlot (snd_cmd_alloc is called directly); the snapshot is old_unlock_*[4] (the model rows of the old_* blocks of unlocks.h, one row
+ * per player in the same shape as unlock_*[4]) and the copy and the per-player comparison are memcpy / memcmp of those rows (called directly: dc-inline); the six places handed to
+ * circuit_code_pack are a local array and its time is the finish time of the current player's car. The profile chain of players[].handle_48 is the ProfileOwner view of the profile code
+ * (native/profile_types.h), which unl_recompute and circuit_code_build still take as built by their thunks: those two stay registry calls, as does every callee that is not converted
+ * (results_stats_commit_by_mode, results_screen_mode_set). The converted callees that make registry calls of their own are replayed through the registry under the harness and are the
+ * direct call in the end state (NAT_CALL). The current player byte indexes game_car and players (a byte past 5 / 3 is a fault); the human count indexes new_flag and new_aux.
+ *
  * ROM: 0x800F5F90 (1348 bytes)
+ *
+ * dc-direct: 0x80091B00=audio/snd_cmd_alloc.c
+ * dc-inline: 0x80007C68, 0x800A1910
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
+SndCmdSlot *pp_snd_cmd_alloc(void);
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
+void pp_circuit_code_pack(u8 *values, f32 time);
+void pp_name_entry_init(void);
+void (controller_and_player_input_clear)(void);
+void pp_results_boxes_free(void);
 void pp_results_flow_update(void);
+
+_Static_assert(sizeof(UnlockTrackRow) == sizeof(unlock_tracks[0]), "snapshot row of the track unlocks");
+
+/* the unlock rows of player i differ from the snapshot taken before unl_recompute */
+static s32 unlocks_differ(s32 i)
+{
+    return memcmp(&old_unlock_tracks[i], &unlock_tracks[i], sizeof old_unlock_tracks[0]) != 0 ||
+           memcmp(&old_unlock_cars[i], &unlock_cars[i], sizeof old_unlock_cars[0]) != 0 ||
+           memcmp(&old_unlock_circuits[i], &unlock_circuits[i], sizeof old_unlock_circuits[0]) != 0 ||
+           memcmp(&old_unlock_trans[i], &unlock_trans[i], sizeof old_unlock_trans[0]) != 0 ||
+           memcmp(&old_unlock_engines[i], &unlock_engines[i], sizeof old_unlock_engines[0]) != 0 ||
+           memcmp(&old_unlock_tires[i], &unlock_tires[i], sizeof old_unlock_tires[0]) != 0 ||
+           memcmp(&old_unlock_frames[i], &unlock_frames[i], sizeof old_unlock_frames[0]) != 0;
+}
 
 void pp_results_flow_update(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s32 changed;
-        u32 msg;
-        u32 car;
-        s32 i;
-        s32 v;
-        s8 keep;
-        s32 add;
+    s32 changed = 0;
+    SndCmdSlot *slot;
+    s32 i;
+    s32 add;
+
+    ghost.compressed = 0;
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    slot = pp_snd_cmd_alloc();
+    slot->kind = 1;
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(slot), 0);
+    if (options.song < 13) {
         f32 blend;
-        changed = 0;
-        ST(g_ghost.compressed, 0);
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        msg = snd_cmd_alloc();
-        pp_st_u8(msg + 2 * 1u, 1);
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, msg, 0);
-        if (LD(g_options.song) < 13)
-            {
-                sync_entry_register(5, 1);
-                blend = (f32)LD(g_options.music_volume) / 1.0e1f;
-                snd_master_volume_queue(blend, pp_ld_f32(0x80124600u), 1, 0);
-            }
-        rom_memcpy(0x801426A0u, 0x80150DD8u, 76);
-        rom_memcpy(0x801426F0u, 0x80150E30u, 52);
-        rom_memcpy(0x80142750u, 0x80150E88u, 16);
-        rom_memcpy(0x80142780u, 0x80150EB8u, 32);
-        rom_memcpy(0x80142AD8u, 0x80150ED8u, 36);
-        rom_memcpy(0x80142D78u, 0x80150F00u, 20);
-        rom_memcpy(0x80142DC0u, 0x80150F40u, 24);
-        results_stats_commit_by_mode();
-        pp_st_s32(0x80140B20u, 0);
-        ST(g_results.started, 1);
-        ST(g_results.circuit_code_ready, 0);
-        if (LD(g_game_mode) == 3)
-            {
-                car = 0x80152818u + (u32)(pp_ld_u8(0x801543D4u) * 952) * 1u;
-                if (pp_ld_s8(car + 239 * 1u) != 0)
-                    {
-                        for (i = 0; i < 6; i++)
-                            {
-                                pp_st_s8(_fp + 0 + (u32)i * 1u, pp_ld_s8(0x80152818u + (u32)(i * 952) * 1u + 238 * 1u));
-                            }
-                        keep = LD(g_circuit.race_index);
-                        pp_call_v(0x800F45F8u, "ii", "circuit_code_pack", 2, pp_ai(_fp + 0), pp_ai(pp_ld_u32(car + 240 * 1u)));
-                        ST(g_circuit.race_index, keep);
-                        if (pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 19) * 4u)) + 8 * 1u) == 0)
-                            {
-                                if (LD(g_circuit.race_index) < pp_ld_s8(0x80154640u) - 1)
-                                    {
-                                        ST(g_results.circuit_code_ready, 1);
-                                        circuit_code_build(0x80143EF0u);
-                                    }
-                            }
-                    }
-            }
-        unl_recompute();
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                v = rom_memcmp(0x801426A0u + (u32)(i * 19) * 1u, 0x80150DD8u + (u32)(i * 19) * 1u, 19) != 0;
-                if (!v)
-                    v = rom_memcmp(0x801426F0u + (u32)(i * 13) * 1u, 0x80150E30u + (u32)(i * 13) * 1u, 13) != 0;
-                if (!v)
-                    v = rom_memcmp(0x80142750u + (u32)(i * 4) * 1u, 0x80150E88u + (u32)(i * 4) * 1u, 4) != 0;
-                if (!v)
-                    v = rom_memcmp(0x80142780u + (u32)(i * 8) * 1u, 0x80150EB8u + (u32)(i * 8) * 1u, 8) != 0;
-                if (!v)
-                    v = rom_memcmp(0x80142AD8u + (u32)(i * 9) * 1u, 0x80150ED8u + (u32)(i * 9) * 1u, 9) != 0;
-                if (!v)
-                    v = rom_memcmp(0x80142D78u + (u32)(i * 5) * 1u, 0x80150F00u + (u32)(i * 5) * 1u, 5) != 0;
-                if (!v)
-                    v = rom_memcmp(0x80142DC0u + (u32)(i * 6) * 1u, 0x80150F40u + (u32)(i * 6) * 1u, 6) != 0;
-                ST(new_flag, i, flag, (s8)v);
-                if (LD(new_flag, i, flag) != 0)
-                    {
-                        changed = 1;
-                    }
-                pp_st_u8(0x80143F18u + (u32)i * 1u, 0);
-            }
-        add = LD(hhigh) != 0 ? 6 : 0;
-        ST(g_results.records_group, (s16)(add + LD(g_track_index)));
-        if (LD(g_game_mode) == 0 || LD(g_game_mode) == 2 || LD(g_game_mode) == 3)
-            {
-                name_entry_init();
-            }
-        controller_and_player_input_clear();
-        if (changed)
-            {
-                results_screen_mode_set(1);
-            }
-        else
-            if (LD(g_results.circuit_code_ready) != 0)
-                {
-                    results_screen_mode_set(2);
-                }
-            else
-                if (LD(g_game_mode) == 0 || LD(g_game_mode) == 3 || LD(g_game_mode) == 2)
-                    {
-                        results_screen_mode_set(3);
-                    }
-                else
-                    {
-                        results_boxes_free();
-                    }
+
+        NAT_CALL(sync_entry_register(5, 1), (pp_sync_entry_register)(5, 1));
+        blend = (f32)options.music_volume / 1.0e1f;
+        NAT_CALL(snd_master_volume_queue(blend, unk_80124600, 1, 0), (pp_snd_master_volume_queue)(blend, unk_80124600, 1, 0));
     }
+    memcpy(old_unlock_tracks, unlock_tracks, sizeof old_unlock_tracks);
+    memcpy(old_unlock_cars, unlock_cars, sizeof old_unlock_cars);
+    memcpy(old_unlock_circuits, unlock_circuits, sizeof old_unlock_circuits);
+    memcpy(old_unlock_trans, unlock_trans, sizeof old_unlock_trans);
+    memcpy(old_unlock_engines, unlock_engines, sizeof old_unlock_engines);
+    memcpy(old_unlock_tires, unlock_tires, sizeof old_unlock_tires);
+    memcpy(old_unlock_frames, unlock_frames, sizeof old_unlock_frames);
+    results_stats_commit_by_mode();
+    cur_80140B20 = 0;
+    results.started = 1;
+    results_80143CE8.circuit_code_ready = 0;
+    if (game_mode == 3) {
+        CarData *car = &NAT_AT(game_car, unk_801543D4);
+
+        if (car->place_locked_EF != 0) {
+            u8 places[6];
+            s8 keep;
+            f32 time = car->fintime;
+            u32 time_bits;
+
+            for (i = 0; i < 6; i++)
+                places[i] = (u8)NAT_AT(game_car, i).place_EE;
+            keep = circuit.race_index;
+            memcpy(&time_bits, &time, sizeof time_bits);
+            if (NAT_HARNESS())
+                nat_stage_bytes(NAT_FRAME_ADDR(8, 0), places, 6);
+            NAT_CALL(pp_call_v(0x800F45F8u, "ii", "circuit_code_pack", 2, pp_ai(NAT_FRAME_ADDR(8, 0)), pp_ai(time_bits)),
+                     (pp_circuit_code_pack)(places, time));
+            circuit.race_index = keep;
+            if (NAT_AT(players, unk_801543D4).handle_48->object->note == NULL) {
+                if (circuit.race_index < unk_80154640 - 1) {
+                    results_80143CE8.circuit_code_ready = 1;
+                    circuit_code_build(nat_map_n64(&unk_80143EF0));
+                }
+            }
+        }
+    }
+    unl_recompute();
+    for (i = 0; i < num_humans; i++) {
+        new_flag[NAT_IDX(i, 5)].flag = (s8)unlocks_differ(i);
+        if (new_flag[i].flag != 0)
+            changed = 1;
+        new_aux[NAT_IDX(i, 4)].flag = 0;
+    }
+    add = hhigh != 0 ? 6 : 0;
+    results_80142528.records_group = (s16)(add + track_index);
+    if (game_mode == 0 || game_mode == 2 || game_mode == 3)
+        NAT_CALL(name_entry_init(), (pp_name_entry_init)());
+    NAT_CALL(controller_and_player_input_clear(), (controller_and_player_input_clear)());
+    if (changed)
+        results_screen_mode_set(1);
+    else if (results_80143CE8.circuit_code_ready != 0)
+        results_screen_mode_set(2);
+    else if (game_mode == 0 || game_mode == 3 || game_mode == 2)
+        results_screen_mode_set(3);
+    else
+        NAT_CALL(results_boxes_free(), (pp_results_boxes_free)());
 }
 
 PPRet pp_thunk_results_flow_update(const PPArg *a)

@@ -143,6 +143,22 @@ root unlock_engines 0x80150ED8 UnlockEngineRow 4
 root unlock_tires 0x80150F00 UnlockTireRow 4
 root unlock_frames 0x80150F40 UnlockFrameRow 4
 
+#   The snapshot of the unlock tables taken by results_flow_update before unl_recompute (the same seven row shapes, one row per player, at
+#   the old_* bases of unlocks.h: UNL_OLD_TRACKS .. UNL_OLD_FRAMES); results_flow_update compares each row with the unlock table row
+struct UnlockTrackRow 19
+  track 0 u8[19]
+root old_unlock_tracks 0x801426A0 UnlockTrackRow 4 19 fixed
+root old_unlock_cars 0x801426F0 UnlockCarRow 4 13 fixed
+root old_unlock_circuits 0x80142750 UnlockCircuitRow 4 4 fixed
+root old_unlock_trans 0x80142780 UnlockTransRow 4 8 fixed
+root old_unlock_engines 0x80142AD8 UnlockEngineRow 4 9 fixed
+root old_unlock_tires 0x80142D78 UnlockTireRow 4 5 fixed
+root old_unlock_frames 0x80142DC0 UnlockFrameRow 4 6 fixed
+#   the two flag bytes that followed the snapshot rows as element 4 of old_tracks / old_trans (fe10 and options code read them as flags;
+#   old_tracks[4] lay over the first byte of old_unlock_cars[0]'s neighbour, so they are scalars, not rows)
+global old_track_flag 0x801426EC s8
+global old_trans_flag 0x801427A0 s8
+
 #   Digit rows of time_to_digits' caller (results_order_build): six rows of eight digits, terminated by 0.
 struct TimeDigitRow 8
   digit 0 u8[8]

@@ -94,7 +94,7 @@ void pp_options_defaults_init(void)
     hud_options.show_lap_place_counters = options.counters_on;
     hud_80161394.shifter_on = options.shifter_on;
     diff = options.diff;
-    old_tracks[4].track1_0 = options.unk_19;
+    old_track_flag = options.unk_19;
     unk_80150EFC.unk_0 = options.unk_1A;
     hhigh = options.track_variant;
     mirror_b.unk_0_0 = (s8)(options.mirror_mode > 0);
@@ -116,7 +116,7 @@ void pp_options_defaults_init(void)
     battle_rules.time_limit_minutes = options.battle_time_limit_minutes;
     battle_rules_80142510.kill_limit = options.battle_kill_limit;
     tail_lock = 0;
-    old_trans[4].unlocked = 0;
+    old_trans_flag = 0;
     cheats_8013FECC.cone_mines = 0;
     cheats_8013FECC.car_mines = 0;
     cheats.track_orientation_value = 0;

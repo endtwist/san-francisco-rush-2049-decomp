@@ -1073,3 +1073,5 @@ race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
 car_sounds_stop	audio/car_sounds_stop.c	0x800D5524	r4-B2	types.h	PASS	2250 cases
 object_box_car_collide	objects/object_box_car_collide.c	0x8010C02C	r4-B2	types.h	PASS	10813 cases
+visual_objects_update	render/visual_objects_update.c	0x800B55FC	r4-B3	types.h	PASS	11 cases
+results_flow_update	frontend/results_flow_update.c	0x800F5F90	r4-B3	types.h	PASS	3851 cases (162 targeted seeds, none recorded in the sessions)
