@@ -46,6 +46,25 @@ static int fill_from_folder(int res_id, int method, unsigned char *dst, size_t c
     }
 }
 
+/* the decoded file of resource `res_id` into dst[0..cap) from the store (a host test) or the resources folder (the running game); bytes written, or -1 */
+int nat_res_decode(int res_id, int method, unsigned char *dst, size_t cap)
+{
+    if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && nat_is_attached())
+        return fill_from_folder(res_id, method, dst, cap);
+    if (res_id < 0 || res_id >= NAT_RES_STORE_MAX || store[res_id].bytes == NULL || dst == NULL)
+        return -1;
+    if (method == 0) {
+        size_t n = store[res_id].size;
+        if (n > cap)
+            return -1;
+        memcpy(dst, store[res_id].bytes, n);
+        return (int)n;
+    }
+    if (method == 1)
+        return nat_lzss_decompress(store[res_id].bytes, store[res_id].size, dst, cap);
+    return nat_inflate_decompress(store[res_id].bytes, store[res_id].size, dst, cap);
+}
+
 int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
 {
     if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && nat_is_attached()) {
@@ -62,16 +81,5 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
         free(tmp);
         return n;
     }
-    if (res_id < 0 || res_id >= NAT_RES_STORE_MAX || store[res_id].bytes == NULL || dst == NULL)
-        return -1;
-    if (method == 0) {
-        size_t n = store[res_id].size;
-        if (n > cap)
-            return -1;
-        memcpy(dst, store[res_id].bytes, n);
-        return (int)n;
-    }
-    if (method == 1)
-        return nat_lzss_decompress(store[res_id].bytes, store[res_id].size, dst, cap);
-    return nat_inflate_decompress(store[res_id].bytes, store[res_id].size, dst, cap);
+    return nat_res_decode(res_id, method, dst, cap);
 }

@@ -1170,6 +1170,16 @@ static const NatForeign *fr_run(u32 pa)
     const NatForeign *f;
     if (!g_nfor) return NULL;
     f = foreign_find_n64(pa);
+    if (f && f->what && !strcmp(f->what, "map")) {      /* a pointer-only entry (the typed objects over a resource block): no byte comes from it, the smallest run that is not one holds pa */
+        const NatForeign *best = NULL;
+        for (u32 i = 0; i < g_nfor; i++) {
+            const NatForeign *c = &g_for[i];
+            u32 lo = PHYS(c->n64);
+            if (c->what && !strcmp(c->what, "map")) continue;
+            if (pa >= lo && pa - lo < c->size && (!best || c->size < best->size)) best = c;
+        }
+        f = best;
+    }
     return (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) ? f : NULL;
 }
 static int fr_host_word(const NatForeign *f, u32 pa) { return f->what && !strcmp(f->what, "local") && !(pa & 3) && !(PHYS(f->n64) & 3) && pa - PHYS(f->n64) + 4 <= f->host_size; }

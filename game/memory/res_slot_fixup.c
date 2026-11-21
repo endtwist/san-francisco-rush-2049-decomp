@@ -22,6 +22,8 @@
  * file format asks for, done on those words (nat_word_get / nat_word_put). The native loader of the end state (nl_res, nat_res_load) builds these
  * records with absolute pointers and does none of this; until the switch the function does what the original did to the words.
  * Under the harness the callees are the recorded calls (NAT_CALL), their effect on the chunk table cells comes from the recording.
+ * In the running game (not the harness) the three tables then name the loader's own records: nat_res_typed_attach loads the file again at the block's address and
+ * model_tabs[slot].ptr / arr_80151AE8[slot].first / arr_80138670[slot].pal point at them (pointer-only map entries; the words of the block stay the memory view's).
  *
  * ROM: 0x80096CA8 (1204 bytes)
  */
@@ -32,6 +34,8 @@
 #include "native/nat_stage.h"
 #include "native/nat_view.h"
 #include "native/nat_reschunks.h"
+#include "native/nat_res_typed.h"
+#include "native/nat_heap.h"
 #include "rom_calls.h"
 
 typedef struct DlCmd {
@@ -103,6 +107,8 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             src = res_word(r->p0C);
         else
             src = r->p0C;
+        if (!NAT_HARNESS())
+            nat_res_typed_forget(src, nat_heap_block_size(src));     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
             NAT_CALL(res_chunks_init(CTX_ADDR, src), pp_res_chunks_init(&ctx, src));
         } else {
@@ -149,6 +155,20 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             for (i = 0; i < unk_801392D4.unk_0; i++) {
                 res_word_add(paths_addr + (u32)i * 36u + 28u, delta);
                 res_word_add(paths_addr + (u32)i * 36u + 24u, delta);
+            }
+        }
+        if (!NAT_HARNESS()) {
+            /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file at the block's address with the flags above;
+             * the words of the block stay what the loops above made them */
+            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(arr_80123564, r->type), src, nat_heap_block_size(src), flags,
+                                                       first != 0 ? mirror_b.unk_0_0 != 0 : r->mode != 0, first != 0);
+            if (typed != NULL) {
+                if (typed->models != NULL)
+                    objs->ptr = typed->models;
+                if (typed->textures != NULL)
+                    texs->first = typed->textures;
+                if (typed->palettes != NULL)
+                    pals->pal = typed->palettes;
             }
         }
         r->loaded = 1;

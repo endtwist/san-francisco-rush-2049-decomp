@@ -26,5 +26,6 @@ void nat_res_release(NatRes *r);
  * resource `res_id` into dst[0..cap) by the method of the game's table (0 raw copy, 1 LZSS, anything else raw DEFLATE) and returns the bytes written, or -1
  * when the resource is not in the store, the stream is bad or the output does not fit. */
 void nat_res_store_set(int res_id, const unsigned char *bytes, size_t size);
+int nat_res_decode(int res_id, int method, unsigned char *dst, size_t cap);   /* the decoded file only (no write into the game's memory) */
 int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap);
 #endif

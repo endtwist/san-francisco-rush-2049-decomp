@@ -14,7 +14,7 @@
  * its stack (NatVa: the big-endian argument words, read in the order the format asks for, a double on an 8-byte boundary of the argument area as the
  * O32 ABI places it). The buffer, sign byte and padding blocks of the ROM's 392-byte frame are locals; the constants the ROM reads from its data
  * segment (the digit strings, "Inf", "NaN", "(null)", the two rounding constants) are compiled in: they are fixed text of the boot segment, not state.
- * A string argument and the pointer of %n are N64 address words, mapped to host pointers (nat_map_host), as the string tables of nat_str.h.
+ * A string argument is an N64 address word whose bytes are read through the address accessors (nb_get8) into a buffer of the call; the pointer of %n is mapped to a host pointer (nat_map_host).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -149,10 +149,13 @@ f64 pp_modf(f64 input, f64 *ip)
     }
 }
 
+#define STR_MAX 1024u
+
 /* fcvt @ 0x80002CD0 (vsprintf): formats into `output` (NUL terminated) and returns the length of the output string. */
 s32 pp_vsprintf(u8 *output, const u8 *fmt, NatVa *va)
 {
     u8 digits[DIGITS_MAX];      /* the conversion buffer (the ROM's frame bytes 8..355) */
+    u8 strbuf[STR_MAX];         /* the string of a %s conversion */
     u8 sign;                    /* the sign character to put before the number, or 0 */
     u8 float_sign;              /* __ecvt_internal's sign byte */
     u8 prefix[2];               /* "0x" */
@@ -316,8 +319,18 @@ reswitch:
             ch = 'x';
             goto nosign;
         case 's':
-            if ((cp = (const u8 *)nat_map_host(va_word(va))) == NULL)
-                cp = text_null;
+            {   /* the bytes of the string at the address, through the address accessors (a host pointer into the member that holds them reads a word's bytes in host order) */
+                u32 sa = va_word(va);
+                u32 si = 0;
+                if (sa == 0) {
+                    cp = text_null;
+                } else {
+                    while (si < STR_MAX - 1 && (strbuf[si] = nb_get8(sa + si)) != 0)
+                        si++;
+                    strbuf[si] = 0;
+                    cp = strbuf;
+                }
+            }
             if (prec >= 0) {
                 const u8 *p = pp_memchr(cp, 0, prec);
                 if (p != NULL) {

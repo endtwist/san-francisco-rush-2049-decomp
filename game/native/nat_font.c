@@ -116,7 +116,7 @@ NlFontMetrics *nat_font_bank(u32 n64)
         pp_fault("nat_font_bank: no free font entry", n64);
     }
     font_decode(e, n64);
-    nat_heap_free_hook = nat_font_forget;
+    nat_heap_free_hook_add(nat_font_forget);
     return &e->m;
 }
 

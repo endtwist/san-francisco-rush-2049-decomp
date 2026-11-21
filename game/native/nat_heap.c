@@ -3,7 +3,24 @@
  */
 #include "native/nat_heap.h"
 
-void (*nat_heap_free_hook)(u32 addr, u32 size);
+#define FREE_HOOKS_MAX 8
+static void (*free_hooks[FREE_HOOKS_MAX])(u32 addr, u32 size);
+static unsigned nfree_hooks;
+
+void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size))
+{
+    unsigned i;
+
+    for (i = 0; i < nfree_hooks; i++) {
+        if (free_hooks[i] == fn) {
+            return;
+        }
+    }
+    if (nfree_hooks == FREE_HOOKS_MAX) {
+        pp_fault("nat_heap_free_hook_add: table full", (u32)nfree_hooks);
+    }
+    free_hooks[nfree_hooks++] = fn;
+}
 
 static u32 n64of(const void *o) { return nat_obj_n64(o); }
 
@@ -150,7 +167,9 @@ void nat_heap_free(u32 addr, s32 tag)
     Heap *heap = nat_heap_find(addr);
     Block *block = nat_heap_block_find(heap, addr, tag);
     if (!block) pp_fault("nat_heap_free: no such block", addr);
-    if (nat_heap_free_hook) nat_heap_free_hook(n64of(block) + 32, block->size);
+    for (unsigned i = 0; i < nfree_hooks; i++) {
+        free_hooks[i](n64of(block) + 32, block->size);
+    }
     if (block->owner) nat_poke_u32(nat_map_n64(block->owner), 0);
     Block *next = block->next;
     if (next && !next->used) {

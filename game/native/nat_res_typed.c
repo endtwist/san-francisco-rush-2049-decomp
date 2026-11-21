@@ -1,0 +1,126 @@
+/*
+ * nat_res_typed.c -- the typed loader objects of an OBJS resource slot (nat_res_typed.h).
+ */
+#include <stdlib.h>
+#include <string.h>
+#include "native/nat_res_typed.h"
+#include "native/nat_res.h"
+#include "native/nat_heap.h"
+
+#define TYPED_SLOTS 64      /* the resource slot table */
+#define TYPED_HOSTS 8
+#define MODEL_N64 88u
+#define TEX_N64 36u
+#define PAL_N64 24u
+
+typedef struct TypedSlot {
+    NlRes *res;
+    u32 base;                       /* the block's address the objects were made at */
+    u32 size;                       /* bytes of the file */
+    void *host[TYPED_HOSTS];        /* the registrations to undo */
+    int nhost;
+} TypedSlot;
+
+static TypedSlot typed[TYPED_SLOTS];
+static int hook_added;
+
+static void reg(TypedSlot *t, u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host)
+{
+    if (host == NULL || size == 0 || n64 == 0 || t->nhost == TYPED_HOSTS) {
+        return;
+    }
+    nat_foreign_add(n64, size, host, host_size, elem_n64, elem_host, "map");
+    t->host[t->nhost++] = host;
+}
+
+void nat_res_typed_drop(int slot)
+{
+    TypedSlot *t;
+    int i;
+
+    if (slot < 0 || slot >= TYPED_SLOTS) {
+        return;
+    }
+    t = &typed[slot];
+    for (i = 0; i < t->nhost; i++) {
+        nat_foreign_remove(t->host[i]);
+    }
+    nl_res_free(t->res);
+    memset(t, 0, sizeof *t);
+}
+
+void nat_res_typed_forget(u32 addr, u32 size)
+{
+    int i;
+
+    for (i = 0; i < TYPED_SLOTS; i++) {
+        TypedSlot *t = &typed[i];
+
+        if (t->res != NULL && t->base < addr + size && addr < t->base + t->size) {
+            nat_res_typed_drop(i);
+        }
+    }
+}
+
+void nat_res_typed_reset(void)
+{
+    int i;
+
+    for (i = 0; i < TYPED_SLOTS; i++) {
+        nat_res_typed_drop(i);
+    }
+}
+
+const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u32 cap, u32 flags, int mirror, int first)
+{
+    TypedSlot *t;
+    NlLoadParams p;
+    NlRes *res;
+    const NlObjs *o;
+    const char *err = NULL;
+    unsigned char *file;
+    int n;
+
+    if (slot < 0 || slot >= TYPED_SLOTS) {
+        return NULL;
+    }
+    nat_res_typed_drop(slot);
+    nat_res_typed_forget(base, cap);
+    if (!nat_is_attached() || nl_format_of_id(res_id) != NL_FMT_OBJS || cap == 0) {
+        return NULL;
+    }
+    file = (unsigned char *)malloc(cap);
+    if (file == NULL) {
+        return NULL;
+    }
+    n = nat_res_decode(res_id, method, file, cap);
+    if (n <= 0) {
+        free(file);
+        return NULL;
+    }
+    p.base = base;
+    p.flags = flags;
+    p.mirror = mirror;
+    p.first = first;
+    res = nl_res_load(res_id, file, (size_t)n, &p, &err);
+    free(file);
+    if (res == NULL) {
+        pp_fault("nat_res_typed_attach: the resource does not load", (u32)res_id);
+    }
+    o = nl_res_objs(res);
+    t = &typed[slot];
+    t->res = res;
+    t->base = base;
+    t->size = (u32)n;
+    reg(t, nl_res_n64(res, o->models), (u32)o->nmodels * MODEL_N64, o->models, (u32)o->nmodels * (u32)sizeof(NlModel), MODEL_N64, (u32)sizeof(NlModel));
+    reg(t, nl_res_n64(res, o->textures), (u32)o->ntextures * TEX_N64, o->textures, (u32)o->ntextures * (u32)sizeof(NlTexture), TEX_N64, (u32)sizeof(NlTexture));
+    reg(t, nl_res_n64(res, o->palettes), (u32)o->npalettes * PAL_N64, o->palettes, (u32)o->npalettes * (u32)sizeof(NlPalette), PAL_N64, (u32)sizeof(NlPalette));
+    reg(t, nl_res_n64(res, o->imag), o->imag_size, o->imag, o->imag_size, 0, 0);
+    reg(t, nl_res_n64(res, o->txld), o->txld_size, o->txld, o->txld_size, 0, 0);
+    reg(t, nl_res_n64(res, o->objs), o->objs_size, o->objs, o->objs_size, 0, 0);
+    if (!hook_added) {
+        nat_heap_free_hook_add(nat_res_typed_forget);
+        hook_added = 1;
+    }
+    return o;
+}

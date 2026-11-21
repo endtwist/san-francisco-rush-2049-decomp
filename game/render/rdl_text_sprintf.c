@@ -24,14 +24,30 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args)
 {
     u32 va[RDL_VA_WORDS];
+    u8 va_bytes[128] = { 0 };               /* the argument area vsprintf reads (128 bytes) */
+    u32 va_addr;
     int n;
     s32 r;
 
     memset(va, 0, sizeof va);
     for (n = 0; args[n].k; n++)
         va[n] = args[n].k == 'p' ? (args[n].v.p ? nat_map_n64(args[n].v.p) : 0) : (u32)args[n].v.i;
-    NAT_STAGE_U32V(NAT_FRAME_ADDR(FRAME_SIZE, 0), va, n);
-    r = rom_vsprintf(nat_map_n64(dst), nat_map_n64(fmt), NAT_FRAME_ADDR(FRAME_SIZE, 0));
+    if (NAT_HARNESS()) {
+        NAT_STAGE_U32V(NAT_FRAME_ADDR(FRAME_SIZE, 0), va, n);
+        va_addr = NAT_FRAME_ADDR(FRAME_SIZE, 0);
+    } else {
+        int i;
+        for (i = 0; i < RDL_VA_WORDS; i++) {      /* the running game: the words are a byte run in N64 order with an address of its own */
+            va_bytes[4 * i] = (u8)(va[i] >> 24);
+            va_bytes[4 * i + 1] = (u8)(va[i] >> 16);
+            va_bytes[4 * i + 2] = (u8)(va[i] >> 8);
+            va_bytes[4 * i + 3] = (u8)va[i];
+        }
+        va_addr = nat_local_bytes(va_bytes, sizeof va_bytes);
+    }
+    r = rom_vsprintf(nat_map_n64(dst), nat_map_n64(fmt), va_addr);
+    if (!NAT_HARNESS())
+        nat_local_release(va_bytes);
     return r;
 }
 
