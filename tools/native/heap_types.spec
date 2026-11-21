@@ -2820,3 +2820,13 @@ global track_vertex_src 0x803BABE8 ptr 6
 ptrglobal track_vertex_src u8
 global track_dl_src 0x803BABC8 ptr 6
 ptrglobal track_dl_src u8
+
+# ---- lane L12 (input/prompt_box_update.c): the strings of the main segment's data the prompt box code formats and joins with: the format of the player title
+# and the joiners between the two language strings of a message, per prompt mode (read-only data, a few bytes each)
+array prompt_player_fmt 0x80121060 u8 16 fixed
+array prompt_join_mode_1 0x80121070 u8 4 fixed
+array prompt_join_mode_3 0x80121074 u8 4 fixed
+array prompt_join_mode_4 0x80121078 u8 4 fixed
+array prompt_join_mode_6 0x8012107C u8 4 fixed
+array prompt_join_mode_9 0x80121080 u8 8 fixed
+array prompt_join_mode_15 0x80121088 u8 4 fixed

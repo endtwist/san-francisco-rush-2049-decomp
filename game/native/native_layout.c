@@ -2008,7 +2008,15 @@ s16 unk_80120EA0;
 u32 arr_80120EBC[4];
 u32 arr_80120ECC[4];
 u32 arr_80120EDC[4];
-SurfaceCurve surface_curves[14];
+SurfaceCurve surface_curves[13];
+u8 unk_80121058[7];
+u8 prompt_player_fmt[16];
+u8 prompt_join_mode_1[4];
+u8 prompt_join_mode_3[4];
+u8 prompt_join_mode_4[4];
+u8 prompt_join_mode_6[4];
+u8 prompt_join_mode_9[8];
+u8 prompt_join_mode_15[4];
 u8 code_symbol_chars[32];
 unk_801210C4_t unk_801210C4;
 grid_ofs_t grid_ofs[12];
@@ -455740,7 +455748,15 @@ const NatRoot nat_roots[] = {
     { "arr_80120EBC", (void *)arr_80120EBC, 0x80120EBCu, 4, 4, 4, -1, 5, 4 },
     { "arr_80120ECC", (void *)arr_80120ECC, 0x80120ECCu, 4, 4, 4, -1, 5, 4 },
     { "arr_80120EDC", (void *)arr_80120EDC, 0x80120EDCu, 4, 4, 4, -1, 5, 4 },
-    { "surface_curves", (void *)surface_curves, 0x80120EECu, 14, 28, sizeof(SurfaceCurve), 2453, 0, 0 },
+    { "surface_curves", (void *)surface_curves, 0x80120EECu, 13, 28, sizeof(SurfaceCurve), 2453, 0, 0 },
+    { "unk_80121058", (void *)unk_80121058, 0x80121058u, 7, 1, 1, -1, 1, 1 },
+    { "prompt_player_fmt", (void *)prompt_player_fmt, 0x80121060u, 16, 1, 1, -1, 1, 1 },
+    { "prompt_join_mode_1", (void *)prompt_join_mode_1, 0x80121070u, 4, 1, 1, -1, 1, 1 },
+    { "prompt_join_mode_3", (void *)prompt_join_mode_3, 0x80121074u, 4, 1, 1, -1, 1, 1 },
+    { "prompt_join_mode_4", (void *)prompt_join_mode_4, 0x80121078u, 4, 1, 1, -1, 1, 1 },
+    { "prompt_join_mode_6", (void *)prompt_join_mode_6, 0x8012107Cu, 4, 1, 1, -1, 1, 1 },
+    { "prompt_join_mode_9", (void *)prompt_join_mode_9, 0x80121080u, 8, 1, 1, -1, 1, 1 },
+    { "prompt_join_mode_15", (void *)prompt_join_mode_15, 0x80121088u, 4, 1, 1, -1, 1, 1 },
     { "code_symbol_chars", (void *)code_symbol_chars, 0x8012108Cu, 32, 1, 1, -1, 1, 1 },
     { "unk_801210C4", (void *)&unk_801210C4, 0x801210C4u, 1, 34, sizeof(unk_801210C4_t), 2725, 0, 0 },
     { "grid_ofs", (void *)grid_ofs, 0x801210E8u, 12, 12, sizeof(grid_ofs_t), 244, 0, 0 },
@@ -466899,7 +466915,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13164;
+const unsigned nat_nroots = 13172;
 const NatHeapType nat_heap_types[] = {
     { 28, 2551 },
     { 160, 2384 },

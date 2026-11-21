@@ -59,7 +59,6 @@
 #define TEXFRAME_STATE_B 349
 #define TAG_FRAME_ANIM_SLOW 0x169   /* object types (ObjectModel.shape) whose frame animation has its own step time */
 #define TAG_FRAME_ANIM_TIMED 0x16D
-#define POOL_LEVEL_OBJECTS 0x80143FC8u
 
 extern void pp_anim_object_sound_start_a(LevelObject *o);   /* objects/anim_object_sound_start_a.c */
 extern void pp_anim_object_sound_start_b(LevelObject *o);   /* objects/anim_object_sound_start_b.c */
@@ -549,7 +548,7 @@ void anim_object_update(EffectNode *task, s32 flag)
         return;
     if (!((u32)d->flags & SCENE_KEEP_COLOUR))
         NAT_CALL(scene_node_free((s32)e->slot, 0, 0), (scene_node_free)(e->slot, 0, 0));
-    pool_node_remove(POOL_LEVEL_OBJECTS, nat_map_n64(e));
+    pool_node_remove(nat_map_n64(&level_obj_pool), nat_map_n64(e));
     NAT_CALL(effect_node_free(nat_map_n64(task), 1), (effect_node_free)(task, 1));
 }
 
