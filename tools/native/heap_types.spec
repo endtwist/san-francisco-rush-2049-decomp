@@ -1156,6 +1156,7 @@ struct ProfileSlot 48
 #   (round 5, U3) +0 is the pointer to a 4-byte cell: the next cell of the ghost list for a slot made by pak_ghost_entry_add (list_insert_before writes the link record's next there), the data
 #   handle cell (ProfileData) for the four static slots (profile_slots_init); no converted code read it as the block it was typed as
   link 0  ptr ProfileRef
+  prev 4  ptr ProfileRef
   note 8  ptr PakNoteHandle
   w12  12 s32
   w16  16 s32
@@ -2405,6 +2406,7 @@ struct ResultsRow 64
   kind   0 s32
   handle 4 s32
   ang    8 f32
+  mat   12 f32[9]
   pos   48 f32[3]
   alpha 60 u8
 root results_rows 0x80111998 ResultsRow 68 fixed
@@ -2727,3 +2729,112 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+
+# ---- lane rest-L16 (game/boot/boot_players.c: the players screen; the same state as rest-L02's fe10_plydraw.c, the same names and records)
+#   ResultsRow +12 (the 3x3 matrix of a row's scene node) as in rest-L02.
+#   The layout of a list of menu rows (the circuit / players screens at 0x803B5D0C): +0 1.0, +4 the scale, +8 the pitch between rows, +12 the x of the list, +16 the top y,
+#   +20 the bottom y, +24 the depth, +28 the camera distance the x and y are projected with.
+struct MenuLayout 32
+  unit   0 f32
+  scale  4 f32
+  pitch  8 f32
+  x0    12 f32
+  top   16 f32
+  bottom 20 f32
+  depth 24 f32
+  dist  28 f32
+global players_layout 0x803B5D0C MenuLayout
+#   the panel of one player of the players screen: 22 rows (the 14 list rows, the cursor marker rows 14 and 15, row 16 and the rows 18 .. 21 are shown and hidden by
+#   sub-state, row 17 is the panel itself: angle +0x448, matrix, position), 0x580 bytes, four players from 0x803B470C
+struct PlayersPanel 1408
+  rows 0 ResultsRow[22:64]
+root players_panels 0x803B470C PlayersPanel 4 fixed
+#   per player of the players screen: the panel's entry built flag, the sub-state, the snap flag (rows jump to their targets), the rows enabled flags (14 a player),
+#   how many rows are shown, the cursor row, the confirmed flag, the cursor row of the car sub-state, the name pending and dialog flags
+array panel_built 0x803BA868 u32 4 fixed
+array player_substate 0x803BACE0 u32 4 fixed
+array panel_snap 0x803BA888 u32 4 fixed
+array rows_enabled 0x803BAD40 s8 56 fixed
+array rows_visible 0x803BAD78 s8 4 fixed
+array cursor_row 0x803BAD80 s32 4 fixed
+array confirmed 0x803BADB8 s8 4 fixed
+array car_row 0x803BADC8 s8 4 fixed
+array name_pending 0x803BADCC s8 4 fixed
+array dialog_open 0x803BADD4 s8 4 fixed
+#   the name-entry (controls) board: built flag and the blit of its background
+global mainui_ready 0x80113ED4 u8
+global mainui_blit 0x80113ED8 ptr
+ptrglobal mainui_blit Blit
+#   the descriptor NewMultiBlit reads (ROM data): 36 bytes
+struct BlitDesc 36
+  texname 0 u32
+  dulx    4 s16
+  duly    6 s16
+  width   8 s16
+  height 10 s16
+  top    12 s16
+  bot    14 s16
+  left   16 s16
+  right  18 s16
+  zdepth 20 u32
+  alpha  24 u32
+  animfunc 28 u32
+  animid 32 u32
+#   the players screen (frontend overlay data), what rest-L02 does not name:
+#   the screen's blit descriptor (0x803B5D2C), the panel height for n players (the word 96 * (n - 1) after 0x803B5D5C), the table of the 12 texture-name pointers the rows are
+#   made from (0x803B46DC) and the texture names of the panel's four fixed texts
+root players_blit 0x803B5D2C BlitDesc 1 fixed
+array panel_height 0x803B5D5C s32 4 96 fixed
+array row_names 0x803B46DC u32 12 fixed
+struct PlayersNames 32
+  title   0 u8[16]
+  cursor 16 u8[8]
+  a_text 24 u8[4]
+  b_text 28 u8[4]
+root players_names 0x803B89D4 PlayersNames 1 fixed
+#   the constants of the panel's fixed texts (frontend overlay rodata from 0x803B94BC: f32): the tilt, the x of the four button marks, the y for one player / for several, the
+#   turn of the second mark, the pitch of the list for two players / for more
+struct PlayersConsts 48
+  tilt     0  f32
+  a_x      4  f32
+  y_many   8  f32
+  y_one    16 f32
+  turn     24 f32
+  b_x      28 f32
+  c_x      32 f32
+  d_x      36 f32
+  pitch_2  40 f32
+  pitch_n  44 f32
+root players_consts 0x803B94BC PlayersConsts 1 fixed
+#   per pad (0 .. 3): the status (-4 no pad, -1 no pak, -2 / -3 pak error, else the number of listed profiles on the pad) and the busy word (the pak has too little room
+#   for a note or no free note), per player: the pad whose profiles the cursor lists, the number of them the pad has, the selected profile, the 12-character name
+#   being entered (13 bytes each) with its cursor key (0 .. 53 on the 6 x 9 grid, -1 END, -2 DEL, -3 SPACE) and length, the copy shown with the delete dialog, the
+#   rows available (14 a player, before the sub-state hides some), the profile box handle, the rows that fit
+array pad_status 0x803BAC20 s32 4 fixed
+array pad_busy 0x803BAC68 u32 4 fixed
+array player_pad 0x803BADBC s8 4 fixed
+array pad_profiles 0x803BADC0 s8 4 fixed
+struct ProfileSelection 4
+  profile 0 ptr ProfileRef
+root profile_selection 0x803BAC80 ProfileSelection 4 fixed
+struct NameBuffer 13
+  c 0 u8[13]
+root name_buffer 0x803BAC98 NameBuffer 4 fixed
+root name_shown 0x803BADD8 NameBuffer 4 fixed
+array name_key 0x803BACD0 s16 4 fixed
+array name_length 0x803BACD8 s16 4 fixed
+array name_answer 0x803BADD0 s8 4 fixed
+array rows_available 0x803BAD00 s8 56 fixed
+struct BoxSlot 4
+  box 0 ptr arr_80116DE4_t
+root profile_boxes 0x803BAC08 BoxSlot 4 fixed
+global rows_fit 0x803BACF4 u8
+#   the screen: set up flag, the confirm request (1 all ready, 2 back), the screen's sound blit, the colour word every row's scene node is given
+global players_setup 0x803B5ED0 u8
+global players_confirm 0x803B5ED4 u32
+global players_sound 0x803B5ED8 ptr
+ptrglobal players_sound Blit
+global players_style 0x803B5EE8 u32
+#   the player's lock flag (set once the profile is loaded), the results screen's per-player state word
+array profile_locked 0x8015418C s8 4 fixed
+array results_state 0x80154618 u32 4 fixed
