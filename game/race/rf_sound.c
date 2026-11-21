@@ -9,8 +9,12 @@
  *
  * ROM: 0x800DFBA0 (1192 bytes)  rf_car_surface_layers
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
- * Native: rf_car_surface_layers takes the Car; its layers are layers[slot] (three 20-byte layer records), whose addresses go to the registry
- * calls that are not converted (rf_layer_update below, snd_layer_state_init). rf_layer_update is still the mirror port.
+ * Native: rf_car_surface_layers takes the Car; its layers are layers[slot] (three 20-byte layer records: handle, level, style, two more values).
+ * layer_update sets the level and the style of one record on the typed members; the registry entry of rf_layer_update (hand adapter of
+ * raceframe_adapters.c) reaches it through rf_layer_update below, which maps the record's N64 address to its three members. snd_layer_state_init
+ * keeps the registry call on the record's address (its argument is the five-word state, which the model keeps as parallel arrays).
+ *
+ * dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
  */
 #include <stddef.h>
 #include "pp_rt.h"
@@ -23,7 +27,10 @@
 
 #undef rf_car_surface_layers
 
-#define RF(a)  pp_ld_f32(a)
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_snd_free(s32 h);
+void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void pp_snd_volume_set(s32 h, f32 opacity);
 
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "the wheel surface codes are not four consecutive halfwords");
 _Static_assert(offsetof(Car, wheel_d) == offsetof(Car, level_vj_level) + 3 * sizeof(f32), "the wheel levels are not four consecutive floats");
@@ -47,8 +54,26 @@ static f32 nth_div(int n) { return n == 1 ? 2.0f : n == 2 ? 4.0f : 8.0f; }
 /* stops layer k of the slot's sound state: frees its voice and re-initialises the layer record (a registry call on the record's address) */
 static void layer_stop(layers_t *l, s32 k)
 {
-    snd_free((u32)l->handle[nat_idx(k, 3)]);
+    pp_snd_free(l->handle[nat_idx(k, 3)]);
     snd_layer_state_init(nat_map_n64(&l->handle[k]));
+}
+
+/* rf_layer_update @ 0x800DFB08: layer k of a slot's sound state takes the level and the style, each sent only when it changes */
+static void layer_update(layers_t *l, s32 k, f32 level, f32 style)
+{
+    if (level != l->level[k]) {
+        l->level[k] = level;
+        pp_snd_volume_set(l->handle[k], level);
+    }
+    if (style != l->style[k]) {
+        s32 handle;
+
+        l->style[k] = style;
+        handle = l->handle[k];
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, style);
+        rom_osSendMesg(0x80142728u, 0, 0);
+    }
 }
 
 void rf_car_surface_layers(Car *car);
@@ -95,11 +120,11 @@ void rf_car_surface_layers(Car *car)
         if (l->handle[0] == -1) {
             layer_stop(l, 1);
             layer_stop(l, 2);
-            l->handle[0] = snd_play(0xB, (s32)car->slot_7C6, 1, 2);
+            l->handle[0] = (s32)pp_snd_play(0xB, (u32)(s32)car->slot_7C6, 1, 2);
         }
         st = 0.5f < B ? B : 0.5f;
         lv = B * unk_80124370;
-        rom_rf_layer_update(nat_map_n64(&l->handle[0]), lv, st - 0.25f);
+        layer_update(l, 0, lv, st - 0.25f);
         return;
     }
     if (A < C && B < C) {
@@ -107,10 +132,10 @@ void rf_car_surface_layers(Car *car)
             layer_stop(l, 0);
             layer_stop(l, 2);
             if (unk_80124374 < C)
-                snd_play(0x15, (s32)car->slot_7C6, 2, 1);
-            l->handle[1] = snd_play(0x14, (s32)car->slot_7C6, 1, 2);
+                pp_snd_play(0x15, (u32)(s32)car->slot_7C6, 2, 1);
+            l->handle[1] = (s32)pp_snd_play(0x14, (u32)(s32)car->slot_7C6, 1, 2);
         }
-        rom_rf_layer_update(nat_map_n64(&l->handle[1]), C, 1.0f);
+        layer_update(l, 1, C, 1.0f);
         return;
     }
     if (l->handle[2] != -1) return;
@@ -126,19 +151,19 @@ PPRet pp_thunk_rf_car_surface_layers(const PPArg *a)
 }
 const PPPortInfo pp_info_rf_car_surface_layers = { "rf_car_surface_layers", 0x800DFBA0u, "i", 'v', 32, pp_thunk_rf_car_surface_layers, 'h' };
 
+/* the registry's entry: state is the N64 address of one layer record (handle, level, style) */
 void rf_layer_update(u32 state, f32 level, f32 style)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    (void)fp;
-    if (level != RF(state + 4)) {
-        pp_st_f32(state + 4, level);
-        snd_volume_set(pp_ld_u32(state), level);
-    }
-    if (style != RF(state + 8)) {
-        pp_st_f32(state + 8, style);
-        u32 h = pp_ld_u32(state);
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        snd_params_set(h, -2.0f, -2.0f, -2.0f, style);
-        rom_osSendMesg(0x80142728u, 0, 0);
-    }
+    s32 *handle = (s32 *)nat_ptr(state);
+    f32 *lv = (f32 *)nat_ptr(state + 4u);
+    f32 *st = (f32 *)nat_ptr(state + 8u);
+    layers_t l;
+
+    memset(&l, 0, sizeof l);
+    l.handle[0] = *handle;
+    l.level[0] = *lv;
+    l.style[0] = *st;
+    layer_update(&l, 0, level, style);
+    *lv = l.level[0];
+    *st = l.style[0];
 }
