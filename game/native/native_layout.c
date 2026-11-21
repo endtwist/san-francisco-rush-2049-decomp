@@ -1994,7 +1994,10 @@ u8 bad_word_text[164];
 u8 unk_801209C4[970];
 u8 unk_80120DF0;
 u8 unk_80120DF1[64];
-s16 ai_schedule[60];
+s16 ai_schedule[36];
+u32 arr_80120EBC[4];
+u32 arr_80120ECC[4];
+u32 arr_80120EDC[4];
 SurfaceCurve surface_curves[14];
 u8 code_symbol_chars[32];
 unk_801210C4_t unk_801210C4;
@@ -456098,7 +456101,10 @@ const NatRoot nat_roots[] = {
     { "unk_801209C4", (void *)unk_801209C4, 0x801209C4u, 970, 1, 1, -1, 1, 1 },
     { "unk_80120DF0", (void *)&unk_80120DF0, 0x80120DF0u, 1, 1, 1, -1, 1, 1 },
     { "unk_80120DF1", (void *)unk_80120DF1, 0x80120DF1u, 64, 1, 1, -1, 1, 1 },
-    { "ai_schedule", (void *)ai_schedule, 0x80120E74u, 60, 2, 2, -1, 2, 2 },
+    { "ai_schedule", (void *)ai_schedule, 0x80120E74u, 36, 2, 2, -1, 2, 2 },
+    { "arr_80120EBC", (void *)arr_80120EBC, 0x80120EBCu, 4, 4, 4, -1, 5, 4 },
+    { "arr_80120ECC", (void *)arr_80120ECC, 0x80120ECCu, 4, 4, 4, -1, 5, 4 },
+    { "arr_80120EDC", (void *)arr_80120EDC, 0x80120EDCu, 4, 4, 4, -1, 5, 4 },
     { "surface_curves", (void *)surface_curves, 0x80120EECu, 14, 28, sizeof(SurfaceCurve), 2453, 0, 0 },
     { "code_symbol_chars", (void *)code_symbol_chars, 0x8012108Cu, 32, 1, 1, -1, 1, 1 },
     { "unk_801210C4", (void *)&unk_801210C4, 0x801210C4u, 1, 34, sizeof(unk_801210C4_t), 2721, 0, 0 },
@@ -467273,7 +467279,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13166;
+const unsigned nat_nroots = 13169;
 const NatHeapType nat_heap_types[] = {
     { 28, 2551 },
     { 160, 2384 },

@@ -230,3 +230,11 @@ void race_init(void)
     ai_sched_col = -1;
     track_801527A4.ai_cursor = 0;
 }
+
+PPRet pp_thunk_race_init(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    race_init();
+    return r;
+}
+const PPPortInfo pp_info_race_init = { "race_init", 0x800EC2F8u, "", 'v', 32, pp_thunk_race_init, 'h' };

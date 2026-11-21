@@ -265,3 +265,11 @@ void race_stunt_frame(void)
         c->flags_E8 &= 0xFFEFFFFFu;
     }
 }
+
+PPRet pp_thunk_race_stunt_frame(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    race_stunt_frame();
+    return r;
+}
+const PPPortInfo pp_info_race_stunt_frame = { "race_stunt_frame", 0x800C2BE0u, "", 'v', 32, pp_thunk_race_stunt_frame, 'h' };
