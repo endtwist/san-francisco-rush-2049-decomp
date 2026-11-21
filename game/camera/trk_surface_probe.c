@@ -21,13 +21,11 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_track_b5.h"
+#include "native/nat_track_u5.h"
 #include "rom_calls.h"
 
 #undef trk_surface_probe /* rom_calls.h: the registry call macro of this function */
 
-#define PROBE_POLY_MAX 8208      /* the decoded run values are 13 bits plus a run of at most 8 */
-#define PROBE_LIST_BYTES 131584  /* a list offset is 17 bits; one length byte and the runs follow it */
 
 u32 trk_surface_probe(const QNode *grid, s32 grid_count, u32 grid_base, const CollPoly *polys, s32 poly_count, u32 polys_base,
                       const u8 *lists, f32 pos[3], f32 out[3], f32 mat[9]);
@@ -74,7 +72,7 @@ static u32 probe_once(const QNode *grid, s32 grid_count, u32 grid_base, const Co
     if (off == 0)
         return 0;
     list_at = g_polylists + off;
-    n = lists[nat_idx((s32)off, PROBE_LIST_BYTES)];
+    n = lists[nat_idx((s32)off, U5_LIST_BYTES)];
     bestH = (f32)250;
     bestAbs = 2.5e2f;
     trk_polylist_decode(list_at + 1, n, fp + 172, -1);
@@ -166,28 +164,18 @@ PPRet pp_thunk_trk_surface_probe(const PPArg *a)
         s32 gcount = nt_grid_count();
         QNode *grid = nt_get_grid(gbase, gcount);
         u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
-        CollPoly *polys = (CollPoly *)calloc(PROBE_POLY_MAX, sizeof *polys);
-        u8 *lists = (u8 *)calloc(PROBE_LIST_BYTES, 1);
+        s32 pcount = nt_poly_count();
+        CollPoly *polys = nt_get_polys(pbase, pcount);
+        u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
         f32 pos[3], out[3], mat[9];
-        s32 k, j;
-
-        for (k = 0; k < PROBE_POLY_MAX; k++) {
-            u32 p = pbase + 24u * (u32)k;
-
-            polys[k].type = nt_get_u16(p);
-            polys[k].cnt = nt_get_u16(p + 2);
-            for (j = 0; j < 9; j++)
-                polys[k].body[j] = nt_get_s16(p + 4 + 2u * (u32)j);
-            polys[k].off = nt_get_u16(p + 22);
-        }
-        nt_get(g_polylists, lists, PROBE_LIST_BYTES);
+        nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
         nat_ld_f32v(pos_n, pos, 3);
         nat_ld_f32v(out_n, out, 3);
         nat_ld_f32v(mat_n, mat, 9);
         nat_foreign_add(pos_n, sizeof pos, pos, sizeof pos, 0, 0, "pos");
         nat_foreign_add(out_n, sizeof out, out, sizeof out, 0, 0, "out");
         nat_foreign_add(mat_n, sizeof mat, mat, sizeof mat, 0, 0, "mat");
-        r.i = trk_surface_probe(grid, gcount, gbase, polys, PROBE_POLY_MAX, pbase, lists, pos, out, mat);
+        r.i = trk_surface_probe(grid, gcount, gbase, polys, pcount, pbase, lists, pos, out, mat);
         nat_foreign_remove(pos);
         nat_foreign_remove(out);
         nat_foreign_remove(mat);

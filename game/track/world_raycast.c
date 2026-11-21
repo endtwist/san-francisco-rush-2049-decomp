@@ -19,13 +19,11 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_track_b5.h"
+#include "native/nat_track_u5.h"
 #include "rom_calls.h"
 
 #undef world_raycast /* rom_calls.h: the registry call macro of this function */
 
-#define RAY_POLY_MAX 8208      /* the decoded run values are 13 bits plus a run of at most 8 */
-#define RAY_LIST_BYTES 131584  /* a list offset is 17 bits; one length byte and the runs follow it */
 
 u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPoly *polys, s32 poly_count, u32 polys_base, const u8 *lists,
                   const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);
@@ -87,7 +85,7 @@ u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPo
         if (q->mask & (16 << quad))
             off = off | 65536;
         if (off != 0) {
-            s32 n = lists[nat_idx((s32)off, RAY_LIST_BYTES)];
+            s32 n = lists[nat_idx((s32)off, U5_LIST_BYTES)];
 
             trk_polylist_decode(g_polylists + off + 1, n, fp + 96, -1);
             for (i = 0; i < n; i++) {
@@ -104,6 +102,8 @@ u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPo
                     end[0] = hit[0];
                     end[1] = hit[1];
                     end[2] = hit[2];
+                    if (nat_is_frame_word(end_n))
+                        nat_st_f32v(end_n, end, 3); /* a frame word has no host object behind it: the callee reads the cell */
                     mat3_copy(fp + 0, mat_n);
                     nt_reload_f32(mat, 9);
                     best = poly_n;
@@ -212,27 +212,17 @@ PPRet pp_thunk_world_raycast(const PPArg *a)
         s32 gcount = nt_grid_count();
         QNode *grid = nt_get_grid(gbase, gcount);
         u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
-        CollPoly *polys = (CollPoly *)calloc(RAY_POLY_MAX, sizeof *polys);
-        u8 *lists = (u8 *)calloc(RAY_LIST_BYTES, 1);
+        s32 pcount = nt_poly_count();
+        CollPoly *polys = nt_get_polys(pbase, pcount);
+        u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
         f32 start[3], end[3], mat[9];
-        s32 k, j;
-
-        for (k = 0; k < RAY_POLY_MAX; k++) {
-            u32 p = pbase + 24u * (u32)k;
-
-            polys[k].type = nt_get_u16(p);
-            polys[k].cnt = nt_get_u16(p + 2);
-            for (j = 0; j < 9; j++)
-                polys[k].body[j] = nt_get_s16(p + 4 + 2u * (u32)j);
-            polys[k].off = nt_get_u16(p + 22);
-        }
-        nt_get(g_polylists, lists, RAY_LIST_BYTES);
+        nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
         nat_ld_f32v(start_n, start, 3);
         nat_ld_f32v(end_n, end, 3);
         nat_ld_f32v(mat_n, mat, 9);
         nat_foreign_add(end_n, sizeof end, end, sizeof end, 0, 0, "end");
         nat_foreign_add(mat_n, sizeof mat, mat, sizeof mat, 0, 0, "mat");
-        r.i = world_raycast(grid, gcount, gbase, polys, RAY_POLY_MAX, pbase, lists, start, end, mat, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
+        r.i = world_raycast(grid, gcount, gbase, polys, pcount, pbase, lists, start, end, mat, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
         nat_foreign_remove(end);
         nat_foreign_remove(mat);
         nat_st_f32v(end_n, end, 3);
