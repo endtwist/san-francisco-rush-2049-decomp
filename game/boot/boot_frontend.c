@@ -6,10 +6,19 @@
  * reaches them: fe_startup_screen (front-end state 2, the start-up screen), fe_pak_check_screen
  * (state 0x40000000, the title) with its "press start" text callback, fe_after_title
  * (state 4, the screen after the title) with its box callback, fe_menu_row_enabled (is
- * main-menu row `row` enabled, from the s8 table at 0x803B65E4), fe_menu_sequence (a
- * button-sequence matcher) and fe_main_menu (state 0x10, the main menu). They are
- * registered through boot_overlay_add(.., 1), so they run only while image A is resident
- * (the battle overlay shares the addresses). boot_frontend_install registers them.
+ * main-menu row `row` enabled), fe_menu_sequence (a button-sequence matcher) and fe_main_menu
+ * (state 0x10, the main menu). They are registered through boot_overlay_add(.., 1), so they
+ * run only while image A is resident (the battle overlay shares the addresses).
+ * boot_frontend_install registers them.
+ *
+ * Native: the overlay data is the model's (heap_types.spec): the start-up screen's jingle handle / started flag /
+ * blit descriptors (startup_*), the title's choice, pak count, blit descriptor and music handle (title_*), the
+ * after-title screen's blit descriptors, started flag, music handle and flag (after_title_*), the menu's rows
+ * (menu_rows, menu_row_enabled, fe_ovl.main_menu_max_players) and the cheat code table the sequence matcher reads
+ * (cheat_seq). The language table strings are read with nat_str_entry. Frame slots are locals. The text, pak,
+ * sound and scene node callees are called directly with typed arguments; the callees that still take a record
+ * by its N64 address (NewMultiBlit with a blit descriptor) get nat_map_n64 of the typed object, and
+ * viScheduleTick has only its boot adapter (a registry call).
  *
  * ROM: 0x8039A2A0  fe_startup_screen
  * ROM: 0x803A6A28  fe_startup_text
@@ -22,503 +31,600 @@
  * ROM: 0x80390418  fe_main_menu
  */
 #include "boot.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
+#include "native/nat_bounds.h"
+#include "native/nat_dispatch.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
-#include "state.h"
+#undef RemoveBlit
+#undef scene_node_release_one
+#undef controller_and_player_input_clear
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+void fe_menu_enter(void);
+void fe_menu_update(void);
+s32 fe_menu_row_enabled(s32 row);
+s32 fe_menu_sequence(void);
+
+void pp_pak_system_init(s32 mode);
+void pp_pak_poll(s32 unused, s32 quiet);
+s32 pp_pak_bytes_to_pages(s32 arg0);
+s8 pp_pak_enabled_get(s32 port);
+s8 pp_pak_state_byte5_get(s32 port);
+s8 pp_pak_state_byte6_get(s32 port);
+u32 pp_pak_free_pages(s32 port);
+s32 pp_pak_free_notes_count(s32 i);
+void pp_player_state_set(s32 player, s32 value);
+void pp_player_mode_set(s32 player, s32 value);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_snd_cmd_post_music_stop(void);
+void pp_snd_cmd_post_stop_all(void);
+void pp_exit_game_hook(void);
+void pp_menu_input_sound_play(s32 arg0);
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_set_next_game_state(s32 arg0);
+s32 pp_viDeadlinePassed(void);
+void RemoveBlit(Blit *blit);
+void scene_node_release_one(s16 index);
+void controller_and_player_input_clear(void);
+void pp_view_frame_quads_free(void);
+void pp_speed_mode0_wrapper(f32 blend, f32 amount);
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+void pp_text_depth_set(f32 value);
+void pp_text_mode_set(u32 first, u32 second);
+s32 pp_font_size_set(s32 sel);
+void pp_text_color_set(s32 mode);
+s8 pp_text_spacing_set(s8 value);
+void pp_text_char_spacing_set(s16 a);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
+void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
+s16 pp_text_line_height(void);
+
+/* the ROM address of the pak error callback the start-up screen installs (the dispatch table of native/nat_dispatch.h) */
+static const u32 pak_error_roms[] = { 0, NAT_PAK_ERROR_TARGETS(NAT_DISPATCH_ROMS) };
+
+#define MENU_ROW_COUNT 10
+#define MENU_RECORDS 18
+
+/* the language table string at byte offset `off` (a table entry names it) */
+static const u8 *lang_str(u32 off) { return nat_str_entry(lang_text.strs, off); }
 
 /* 0x8039A2A0 (fe_screen_dispatch, front-end state 2): the start-up screen.
- * First pass: remember whether any of the four pads holds button bit 0 in
- * 0x80156978.. (the per-pad "held" words), install the screen callback
- * 0x800DE20C, start the screen (0x800A377C (1, 0)), mark 0x801497C4 and
- * 0x80149794; if a button was held, skip ahead: 0x800A3508(0x810) -> 0x803BA7EB,
- * request state 0x04000000. Later passes: start the jingle (sound handle
- * 0x803B42CC, started flag 0x803B42D0) and a 3 s deadline; when it has
- * passed (or the screen was left once (0x80149414) and a pad pressed
- * 0x8015694C & 7) stop the jingle and request state 0x40000000 (first time)
+ * First pass: remember whether any of the four pads holds button bit 0 (the per-pad "held" words),
+ * install the screen callback (the pak error box), start the pak poll (1, 0), mark the pak system
+ * started and the first pass done; if a button was held, skip ahead: the pages a profile needs
+ * (pak_bytes_to_pages (0x810)), request state 0x04000000. Later passes: start the jingle (blit handle
+ * startup_jingle, started flag) and a 3 s deadline; when it has passed (or the screen was left once
+ * and a pad pressed an edge bit) stop the jingle and request state 0x40000000 (first time)
  * or 4. */
 void fe_startup_screen(void)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    if (pp_ld_s8(0x80149794u) == 0) {
-        u32 held = (LD(p1_cur, 0, buttons) & 1) != 0;
-        held |= (LD(p1_cur, 1, buttons) & 1) != 0;
-        held |= (LD(p1_cur, 2, buttons) & 1) != 0;
-        held |= (LD(p1_cur, 3, buttons) & 1) != 0;
-        pp_st_u8(fp + 0x1F, (u8)held);
-        pak_system_init(0x800DE20Cu);
-        pak_poll(1, 0);
-        if (pp_ld_s8(0x801497C4u) == 0) pp_st_u8(0x801497C4u, 1);
-        s8 h = pp_ld_s8(fp + 0x1F);
-        pp_st_u8(0x80149794u, 1);
+    u32 req;
+
+    if (unk_80149794 == 0) {
+        u32 held = (p1_cur_words[0] & 1) != 0;
+        s8 h;
+
+        held |= (p1_cur_words[1] & 1) != 0;
+        held |= (p1_cur_words[2] & 1) != 0;
+        held |= (p1_cur_words[3] & 1) != 0;
+        pp_pak_system_init((s32)pak_error_roms[NAT_PE_PAK_ERROR_BOX]);
+        pp_pak_poll(1, 0);
+        if (unk_801497C4 == 0) unk_801497C4 = 1;
+        h = (s8)held;
+        unk_80149794 = 1;
         if (h != 0) {
-            pp_st_u8(0x803BA7EBu, (u8)pak_bytes_to_pages(0x810));
-            set_next_game_state(0x04000000u);
+            unk_803BA7EB = (u8)pp_pak_bytes_to_pages(0x810);
+            pp_set_next_game_state(0x04000000);
             return;
         }
     }
-    if (pp_ld_s8(0x803B42D0u) == 0) {
-        pp_st_u32(0x803B42CCu, NewMultiBlit(0, 0, 0x803B4284u, 2));
-        pp_st_u8(0x803B42D0u, 1);
+    if (startup_jingle_started == 0) {
+        startup_jingle = NewMultiBlit(0, 0, nat_map_n64(startup_blits), 2);
+        startup_jingle_started = 1;
         viScheduleTick(3.0f);
     }
-    if (viDeadlinePassed() == 0) {
-        if (LD(g_screen.left_once) == 0) return;
-        if ((LD(g_any_edge) & 7) == 0) return;
+    if (pp_viDeadlinePassed() == 0) {
+        if (screen.left_once == 0) return;
+        if ((any_edge & 7) == 0) return;
     }
-    if (pp_ld_u32(0x803B42CCu) != 0) {
-        RemoveBlit(pp_ld_u32(0x803B42CCu));
-        pp_st_u32(0x803B42CCu, 0);
+    if (startup_jingle != 0) {
+        RemoveBlit((Blit *)nat_map_host(startup_jingle));
+        startup_jingle = 0;
     }
-    pp_st_u8(0x803B42D0u, 0);
-    u32 req = LD(g_screen.left_once) != 0 ? 4u : 0x40000000u;
-    set_next_game_state(req);
-    pp_st_u8(0x80149414u, 1);
+    startup_jingle_started = 0;
+    req = screen.left_once != 0 ? 4u : 0x40000000u;
+    pp_set_next_game_state((s32)req);
+    screen.left_once = 1;
 }
 
 /* 0x803A6A28 (an object draw callback, called indirectly by the object draw
- * pass 0x800A04C4): the start-up screen's text layer: begin (0x800B65B4 0.0,
- * 0x800B42F0 0, 0x800B41C0 0, 0x800ED764 2, 0x800B669C (1, 1), 0x800B74A0 1),
- * the box 0x800BE078 (160, 165, 288, 110, -1, 0, string *(0x8017A4E4)+0x3A8),
- * when pad 1 holds exactly 0x3C000 the version line (0x800BE9E8 (210, 30,
- * 0x803B87E8, *(0x8002E440), *(0x8002E444))), when 0x80156994 is set the line
- * at *(0x8017A4E4)+0x398 (0x800B71D4 (160, 10, ..)), then end (0x800B669C
- * (0, 3), 0x800B41C0 1, 0x800ED764 -1, 0x800B65B4 -1.0). Returns 1. */
+ * pass): the start-up screen's text layer: begin (depth 0, font 0, spacing 0,
+ * character spacing 2, mode (1, 1), colour 1), the wrapped box (160, 165, 288, 110, page -1,
+ * 0 lines skipped, the language string +0x3A8), when pad 1 holds exactly 0x3C000 the version line
+ * (text_printf (210, 30, version_format, build date, build time)), when the Expansion Pak flag
+ * is set the line at the language string +0x398 (160, 10), then end (mode (0, 3), spacing 1,
+ * character spacing -1, depth -1.0). Returns 1. */
 s32 fe_startup_text(u32 obj)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    pp_st_u32(fp + 0x28, obj);
-    text_depth_set(0.0f);
-    font_size_set(0);
-    text_spacing_set(0);
-    text_char_spacing_set(2);
-    text_mode_set(1, 1);
-    text_color_set(1);
-    pp_st_s32(fp + 0x10, -1);
-    pp_st_u32(fp + 0x14, 0);
-    u32 str = pp_ld_u32(LD(g_lang_strs) + 0x3A8);
-    pp_st_u32(fp + 0x18, str);
-    text_draw_wrapped(0xA0, 0xA5, 0x120, 0x6E, 0xFFFFFFFFu, 0, str);
-    if (LD(p1_cur, 0, buttons) == 0x3C000u) {
-        text_color_set(0xE);
-        pp_st_u32(fp + 0x10, LD(build_time));
-        CV(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, A(0xD2), A(0x1E), A(0x803B87E8u), A(LD(build_date)),
-           A(LD(build_time)));
+    (void)obj;
+    pp_text_depth_set(0.0f);
+    (void)pp_font_size_set(0);
+    (void)pp_text_spacing_set(0);
+    pp_text_char_spacing_set(2);
+    pp_text_mode_set(1, 1);
+    pp_text_color_set(1);
+    pp_text_draw_wrapped(0xA0, 0xA5, 0x120, 0x6E, -1, 0, (u8 *)lang_str(0x3A8));
+    if (p1_cur_words[0] == 0x3C000u) {
+        RdlArg args[3];
+
+        pp_text_color_set(0xE);
+        args[0].k = 'i';
+        args[0].v.i = (s32)build_date;
+        args[1].k = 'i';
+        args[1].v.i = (s32)build_time;
+        args[2].k = 0;
+        args[2].v.i = 0;
+        pp_text_printf(0xD2, 0x1E, version_format, args);
     }
-    if (pp_ld_s8(0x80156994u) != 0) {
-        text_color_set(0xE);
-        text_draw(0xA0, 0xA, pp_ld_u32(LD(g_lang_strs) + 0x398));
+    if (unk_80156994 != 0) {
+        pp_text_color_set(0xE);
+        pp_text_draw(0xA0, 0xA, lang_str(0x398));
     }
-    text_mode_set(0, 3);
-    text_spacing_set(1);
-    text_char_spacing_set(0xFFFFFFFFu);
-    text_depth_set(-1.0f);
+    pp_text_mode_set(0, 3);
+    (void)pp_text_spacing_set(1);
+    pp_text_char_spacing_set(-1);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 
+/* leaving the title: stop the music, the pages a profile needs, request state 0x04000000 (choice set) or 4 */
+static void title_leave(void)
+{
+    if (title_music != 0) {
+        RemoveBlit((Blit *)nat_map_host(title_music));
+        title_music = 0;
+    }
+    unk_803BA7EB = (u8)pp_pak_bytes_to_pages(0x810);
+    pp_set_next_game_state(title_choice != 0 ? 0x04000000 : 4);
+}
+
 /* 0x8038A400 (fe_screen_dispatch, front-end state 0x40000000): the title
- * ("press start") screen. Needs a connected pad (records 0x80156CF0, 16 B
- * each, byte 0 = connected); per controller 0..3 that is usable
- * (0x800A1A3C, not 0x800A35F8, not 0x80094FC4) count it (-> 0x803B83A0) and
- * leave at once if 0x800A3518 says so when its 0x800A35BC value has reached
- * 0x800A3508(0x810). With a usable controller (or the first time,
- * 0x80116DB4 == 0) start the title music (handle 0x803B83C8, sound
- * 0x803B83A4) and reset the players (0x800C9158 / 0x800C84C0 (-1, 1));
- * buttons 0x8015694C & 0xC00 toggle 0x803B839C (0x800B5F4C on them); & 3
- * (A / START) -> 0x800B5FC4 and leave. Leaving: stop the music, 0x803BA7EB =
- * 0x800A3508(0x810), request state 0x04000000 (toggle set) or 4. */
+ * ("press start") screen. Needs a connected pad (the four pad records, byte 0 =
+ * connected); per controller 0..3 that is usable (pak enabled, byte 5 and byte 6 of its state clear) count it
+ * (-> title_pak_count) and leave at once if the pak has the pages a profile needs and a free note
+ * (pak_free_notes_count). With a usable controller (or the first time, title_seen == 0)
+ * start the title music (blit handle title_music) and reset the players (player_state_set / player_mode_set
+ * (-1, 1)); buttons any_edge & 0xC00 toggle title_choice (menu input sound on them); & 3
+ * (A / START) -> menu input sound and leave. Leaving: title_leave. */
 void fe_pak_check_screen(void)
 {
-    PP_FRAME_ROM(fp, 0x28); (void)fp;
-    if (pp_ld_u32(0x803B83C8u) == 0) {
-        pp_st_u8(0x803B839Cu, 0);
-        pp_st_u8(0x80116DB4u, 0);
+    s32 pad;
+    u32 n;
+    u32 cnt;
+    u32 c;
+    u32 b;
+
+    if (title_music == 0) {
+        title_choice = 0;
+        unk_80116DB4 = 0;
     }
-    if (LD(arr_8012E690, 6, z) != 0) goto leave;
-    {
-        u32 v = 0x80156CF0u;
-        while (pp_ld_s8(v) == 0) {
-            v += 0x10;
-            if (!(v < 0x80156D30u)) break;
-        }
-        if (!(v < 0x80156D30u)) goto leave;
+    if (ghost_refs_a.first != NULL) {
+        title_leave();
+        return;
     }
-    {
-        u32 n = 0;
-        for (u32 c = 0; c != 4; c++) {
-            if (pak_enabled_get(c) == 0) continue;
-            if (pak_state_byte5_get(c) != 0) continue;
-            if (pak_state_byte6_get(c) != 0) continue;
-            n++;
-            u32 have = pak_free_pages(c);
-            u32 need = pak_bytes_to_pages(0x810);
-            if (have < need) continue;
-            if (pak_free_notes_count(c) != 0) goto leave;
-        }
-        pp_st_u8(0x803B83A0u, (u8)n);
-        u32 cnt = n & 0xFF;
-        if ((s32)cnt <= 0 && pp_ld_s8(0x80116DB4u) != 0) goto leave;
-        if (pp_ld_u32(0x803B83C8u) == 0) {
-            pp_st_u32(0x803B83C8u, NewMultiBlit(0, 0, 0x803B83A4u, 1));
-            player_state_set(0xFFFFFFFFu, 1);
-            player_mode_set(0xFFFFFFFFu, 1);
-            cnt = pp_ld_u8(0x803B83A0u);
-        }
-        u32 b;
-        if ((s32)cnt <= 0) {
-            b = LD(g_any_edge);
-            pp_st_u8(0x803B839Cu, 0);
-        } else {
-            b = LD(g_any_edge);
-            if (b & 0xC00) {
-                menu_input_sound_updown(b);
-                pp_st_u8(0x803B839Cu, (u8)(pp_ld_s8(0x803B839Cu) == 0));
-                b = LD(g_any_edge);
-            }
-        }
-        if ((b & 3) == 0) return;
-        menu_input_sound_play(b);
+    pad = 0;
+    while (pads[pad].connected == 0) {
+        pad++;
+        if (!(pad < 4)) break;
     }
-leave:
-    if (pp_ld_u32(0x803B83C8u) != 0) {
-        RemoveBlit(pp_ld_u32(0x803B83C8u));
-        pp_st_u32(0x803B83C8u, 0);
+    if (!(pad < 4)) {
+        title_leave();
+        return;
     }
-    pp_st_u8(0x803BA7EBu, (u8)pak_bytes_to_pages(0x810));
-    set_next_game_state(pp_ld_s8(0x803B839Cu) != 0 ? 0x04000000u : 4u);
+    n = 0;
+    for (c = 0; c != 4; c++) {
+        u32 have;
+        u32 need;
+
+        if (pp_pak_enabled_get((s32)c) == 0) continue;
+        if (pp_pak_state_byte5_get((s32)c) != 0) continue;
+        if (pp_pak_state_byte6_get((s32)c) != 0) continue;
+        n++;
+        have = pp_pak_free_pages((s32)c);
+        need = (u32)pp_pak_bytes_to_pages(0x810);
+        if (have < need) continue;
+        if (pp_pak_free_notes_count((s32)c) != 0) {
+            title_leave();
+            return;
+        }
+    }
+    title_pak_count = (u8)n;
+    cnt = n & 0xFF;
+    if ((s32)cnt <= 0 && unk_80116DB4 != 0) {
+        title_leave();
+        return;
+    }
+    if (title_music == 0) {
+        title_music = NewMultiBlit(0, 0, nat_map_n64(title_blits), 1);
+        pp_player_state_set(-1, 1);
+        pp_player_mode_set(-1, 1);
+        cnt = title_pak_count;
+    }
+    if ((s32)cnt <= 0) {
+        b = any_edge;
+        title_choice = 0;
+    } else {
+        b = any_edge;
+        if (b & 0xC00) {
+            pp_menu_input_sound_updown((s32)b);
+            title_choice = (s8)(title_choice == 0);
+            b = any_edge;
+        }
+    }
+    if ((b & 3) == 0) return;
+    pp_menu_input_sound_play((s32)b);
+    title_leave();
 }
 
 /* 0x803AF744 (object draw callback of the title screen): the "press start"
- * box. Text table T = *(0x8017A4E4). sprintf into a 256-byte frame buffer
- * (format 0x803B92B4; T+0x264 with a usable controller (0x803B83A0 > 0) else
- * T+0x260, T+0x268, T+0x160, T+0x168, 0x800A3508(0x810), T+0x158), drawn by
- * 0x800BE078 (160, 90, 300, 220, -1, 0, buf); then the two option lines
+ * box. Language table T. text_sprintf into a 256-byte buffer
+ * (title_pak_format; T+0x264 with a usable controller (title_pak_count > 0) else
+ * T+0x260, T+0x268, T+0x160, T+0x168, the pages a profile needs, T+0x158), drawn by
+ * the wrapped box (160, 90, 300, 220, -1, 0); then the two option lines
  * T+0x3B0 / T+0x270 (the second only with a usable controller) at y =
- * 200 - 3 * 0x800B3F50(), the selected one (toggle 0x803B839C) in style
+ * 200 - 3 * the line height, the selected one (title_choice) in style
  * 0xB / colour 1, the other 0xA / 0x16, offset by one pixel. Returns 1. */
 s32 fe_pak_check_text(u32 obj)
 {
-    PP_FRAME_ROM(fp, 0x140);
-    pp_st_u32(fp + 0x140, obj);
-    text_depth_set(0.0f);
-    text_mode_set(1, 1);
-    font_size_set(0xB);
-    text_color_set(1);
-    u32 a2 = pp_ld_u8(0x803B83A0u) > 0 ? pp_ld_u32(LD(g_lang_strs) + 0x264) : pp_ld_u32(LD(g_lang_strs) + 0x260);
-    pp_st_u32(fp + 0x30, a2);
-    u32 need = pak_bytes_to_pages(0x810);
-    u32 T = LD(g_lang_strs);
-    pp_st_u32(fp + 0x10, pp_ld_u32(T + 0x160));
-    pp_st_u32(fp + 0x14, pp_ld_u32(T + 0x168));
-    pp_st_u32(fp + 0x18, need);
-    pp_st_u32(fp + 0x1C, pp_ld_u32(T + 0x158));
-    CI(0x80004990u, "iiiiiiii", "sprintf", 8, A(fp + 0x40), A(0x803B92B4u), A(a2), A(pp_ld_u32(T + 0x268)),
-       A(pp_ld_u32(T + 0x160)), A(pp_ld_u32(T + 0x168)), A(need), A(pp_ld_u32(T + 0x158)));
-    pp_st_s32(fp + 0x10, -1);
-    pp_st_u32(fp + 0x14, 0);
-    pp_st_u32(fp + 0x18, fp + 0x40);
-    text_draw_wrapped(0xA0, 0x5A, 0x12C, 0xDC, 0xFFFFFFFFu, 0, fp + 0x40);
-    s32 v = text_line_height();
-    pp_st_s32(fp + 0x38, v);
-    pp_st_s32(fp + 0x3C, 200 - v * 3);
-    s8 tg = pp_ld_s8(0x803B839Cu);
-    font_size_set(tg ? 0xB : 0xA);
-    tg = pp_ld_s8(0x803B839Cu);
-    text_color_set(tg ? 1 : 0x16);
-    tg = pp_ld_s8(0x803B839Cu);
+    u8 buf[0x100];
+    RdlArg args[7];
+    const u8 *a2;
+    s32 need;
+    s32 line;
+    s32 base;
+    s8 tg;
+
+    (void)obj;
+    memset(buf, 0, sizeof buf);
+    nat_local_addr(buf, sizeof buf);
+    pp_text_depth_set(0.0f);
+    pp_text_mode_set(1, 1);
+    (void)pp_font_size_set(0xB);
+    pp_text_color_set(1);
+    a2 = title_pak_count > 0 ? lang_str(0x264) : lang_str(0x260);
+    need = pp_pak_bytes_to_pages(0x810);
+    args[0].k = 'p'; args[0].v.p = a2;
+    args[1].k = 'p'; args[1].v.p = lang_str(0x268);
+    args[2].k = 'p'; args[2].v.p = lang_str(0x160);
+    args[3].k = 'p'; args[3].v.p = lang_str(0x168);
+    args[4].k = 'i'; args[4].v.i = need;
+    args[5].k = 'p'; args[5].v.p = lang_str(0x158);
+    args[6].k = 0; args[6].v.i = 0;
+    pp_text_sprintf(buf, title_pak_format, args);
+    pp_text_draw_wrapped(0xA0, 0x5A, 0x12C, 0xDC, -1, 0, buf);
+    line = pp_text_line_height();
+    base = 200 - line * 3;
+    tg = title_choice;
+    (void)pp_font_size_set(tg ? 0xB : 0xA);
+    tg = title_choice;
+    pp_text_color_set(tg ? 1 : 0x16);
+    tg = title_choice;
     {
-        s32 y = pp_ld_s32(fp + 0x3C) - (tg ? 0 : 1);
-        text_draw(0xA0, (s32)(s16)y, pp_ld_u32(LD(g_lang_strs) + 0x3B0));
+        s32 y = base - (tg ? 0 : 1);
+
+        pp_text_draw(0xA0, (s16)y, lang_str(0x3B0));
     }
-    if (pp_ld_u8(0x803B83A0u) > 0) {
-        tg = pp_ld_s8(0x803B839Cu);
-        font_size_set(tg ? 0xA : 0xB);
-        tg = pp_ld_s8(0x803B839Cu);
-        text_color_set(tg ? 0x16 : 1);
-        tg = pp_ld_s8(0x803B839Cu);
-        s32 y = pp_ld_s32(fp + 0x3C) - (tg ? 1 : 0) + pp_ld_s32(fp + 0x38);
-        text_draw(0xA0, (s32)(s16)y, pp_ld_u32(LD(g_lang_strs) + 0x270));
+    if (title_pak_count > 0) {
+        s32 y;
+
+        tg = title_choice;
+        (void)pp_font_size_set(tg ? 0xA : 0xB);
+        tg = title_choice;
+        pp_text_color_set(tg ? 0x16 : 1);
+        tg = title_choice;
+        y = base - (tg ? 1 : 0) + line;
+        pp_text_draw(0xA0, (s16)y, lang_str(0x270));
     }
-    text_mode_set(0, 3);
-    text_depth_set(-1.0f);
+    pp_text_mode_set(0, 3);
+    pp_text_depth_set(-1.0f);
+    nat_local_release(buf);
     return 1;
 }
 
 /* 0x8038F454 (fe_screen_dispatch, front-end state 4): the screen after the
- * title. Entered from another state (0x801174BC != 1, != the current state)
- * it requests state 0x10 at once. Otherwise: 0x803B6AEC = -1, 0x80149774
- * counts the visits (up to 2); on first entry the music (0x803B6A78, handle
- * 0x803B6AE8, started 0x803B6AE4) and a 5 s deadline, the two flags
- * 0x801461F8 / 0x80157244 cleared together, 0x800B6138. Button bit 0 of
- * 0x8015694C: stop the music, 0x80092360 (0x4F, 0, 1, 0), 0x8014A119 = 0,
- * byte +1 of the three 0x4C-byte records from 0x8014A164 = 5, state 0x10.
+ * title. Entered from another state (gstate_latch != 1, != the current state)
+ * it requests state 0x10 at once. Otherwise: the screen flag = -1, the visits are
+ * counted (up to 2); on first entry the music (blit descriptors after_title_blits, handle
+ * after_title_music, started flag) and a 5 s deadline, the two flags
+ * link_flag_a / abort_flag cleared together, the input cleared. Button bit 0 of
+ * any_edge: stop the music, snd_play (0x4F, 0, 1, 0), player 1's port = 0,
+ * the port of the other three players = 5, state 0x10.
  * Deadline passed: stop the music, state 8 (attract). */
 void fe_after_title(void)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    u32 v0 = LD(g_gstate_latch);
+    u32 v0 = gstate_latch;
+
     if (v0 != 1) {
-        if (LD(g_gstate) != v0) {
-            set_next_game_state(0x10);
+        if (gstate != v0) {
+            pp_set_next_game_state(0x10);
             return;
         }
-        ST(g_gstate_latch, 1);
+        gstate_latch = 1;
     }
-    if (pp_ld_s32(0x803B6AECu) != -1) pp_st_s32(0x803B6AECu, -1);
+    if (after_title_flag != -1) after_title_flag = -1;
     {
-        s8 c = pp_ld_s8(0x80149774u);
+        s8 c = (s8)unk_80149774.unk_0;
+
         if (c < 2) {
-            pp_st_s32(0x803B6AECu, -1);
-            pp_st_u8(0x80149774u, (u8)(c + 1));
+            after_title_flag = -1;
+            unk_80149774.unk_0 = (u8)(c + 1);
         }
     }
-    if (pp_ld_u32(0x803B6AE4u) == 0) {
-        pp_st_u32(0x803B6AE8u, NewMultiBlit(0, 0, 0x803B6A78u, 3));
+    if (after_title_started == 0) {
+        after_title_music = NewMultiBlit(0, 0, nat_map_n64(after_title_blits), 3);
         viScheduleTick(5.0f);
-        pp_st_u32(0x803B6AE4u, 1);
-        if (pp_ld_s8(0x801461F8u) != 0 && LD(g_abort_flag) != 0) {
-            pp_st_u8(0x801461F8u, 0);
-            pp_st_u8(0x80157244u, 0);
+        after_title_started = 1;
+        if (unk_801461F8 != 0 && abort_flag != 0) {
+            unk_801461F8 = 0;
+            abort_flag = 0;
         }
         controller_and_player_input_clear();
     }
-    if (LD(g_any_edge) & 1) {
-        if (pp_ld_s32(0x803B6AECu) != -1) pp_st_s32(0x803B6AECu, -1);
-        if (pp_ld_u32(0x803B6AE8u) != 0) {
-            RemoveBlit(pp_ld_u32(0x803B6AE8u));
-            pp_st_u32(0x803B6AE8u, 0);
+    if (any_edge & 1) {
+        s32 i;
+
+        if (after_title_flag != -1) after_title_flag = -1;
+        if (after_title_music != 0) {
+            RemoveBlit((Blit *)nat_map_host(after_title_music));
+            after_title_music = 0;
         }
-        pp_st_u32(0x803B6AE4u, 0);
-        snd_play(0x4F, 0, 1, 0);
-        ST(players, 0, port, 0);
-        for (u32 v = 0x8014A164u; v != 0x8014A248u;) {
-            v += 0x4C;
-            pp_st_u8(v - 0x4B, 5);
-        }
-        set_next_game_state(0x10);
+        after_title_started = 0;
+        (void)pp_snd_play(0x4F, 0, 1, 0);
+        players[0].port = 0;
+        for (i = 1; i != 4; i++)
+            players[i].port = 5;
+        pp_set_next_game_state(0x10);
         return;
     }
-    if (viDeadlinePassed() == 0) return;
-    if (pp_ld_u32(0x803B6AE8u) != 0) {
-        RemoveBlit(pp_ld_u32(0x803B6AE8u));
-        pp_st_u32(0x803B6AE8u, 0);
+    if (pp_viDeadlinePassed() == 0) return;
+    if (after_title_music != 0) {
+        RemoveBlit((Blit *)nat_map_host(after_title_music));
+        after_title_music = 0;
     }
-    pp_st_u32(0x803B6AE4u, 0);
-    set_next_game_state(8);
+    after_title_started = 0;
+    pp_set_next_game_state(8);
 }
 
-/* 0x803AE51C (object draw callback of state 4): one box. 0x801613E8 == 1:
- * style 0xD, colour 0x16, box 0x800BE078 (160, 190, 320, 110, -1, 0,
- * 0x803B8D64); else style 0xB / 0x16, box (160, 185, 320, 110, -1, 0,
- * T+0x80) and the line T+0x3AC at (160, 205) in colour 0 / style 0xC
- * (T = *(0x8017A4E4)). Returns 1. */
+/* 0x803AE51C (object draw callback of state 4): one box. The notice flag == 1:
+ * style 0xD, colour 0x16, the wrapped box (160, 190, 320, 110, -1, 0, after_title_text); else style 0xB / 0x16, box
+ * (160, 185, 320, 110, -1, 0, the language string +0x80) and the line +0x3AC at (160, 205) in colour 0 /
+ * style 0xC. Returns 1. */
 s32 fe_after_title_text(u32 obj)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    pp_st_u32(fp + 0x28, obj);
-    text_depth_set(0.0f);
-    text_mode_set(1, 1);
-    if (pp_ld_s8(0x801613E8u) == 1) {
-        font_size_set(0xD);
-        text_color_set(0x16);
-        pp_st_s32(fp + 0x10, -1); pp_st_u32(fp + 0x18, 0x803B8D64u); pp_st_u32(fp + 0x14, 0);
-        text_draw_wrapped(0xA0, 0xBE, 0x140, 0x6E, 0xFFFFFFFFu, 0, 0x803B8D64u);
+    (void)obj;
+    pp_text_depth_set(0.0f);
+    pp_text_mode_set(1, 1);
+    if (unk_801613E8 == 1) {
+        (void)pp_font_size_set(0xD);
+        pp_text_color_set(0x16);
+        pp_text_draw_wrapped(0xA0, 0xBE, 0x140, 0x6E, -1, 0, after_title_text);
     } else {
-        font_size_set(0xB);
-        text_color_set(0x16);
-        u32 str = pp_ld_u32(LD(g_lang_strs) + 0x80);
-        pp_st_s32(fp + 0x10, -1); pp_st_u32(fp + 0x14, 0); pp_st_u32(fp + 0x18, str);
-        text_draw_wrapped(0xA0, 0xB9, 0x140, 0x6E, 0xFFFFFFFFu, 0, str);
-        text_color_set(0);
-        font_size_set(0xC);
-        text_draw(0xA0, 0xCD, pp_ld_u32(LD(g_lang_strs) + 0x3AC));
+        const u8 *str;
+
+        (void)pp_font_size_set(0xB);
+        pp_text_color_set(0x16);
+        str = lang_str(0x80);
+        pp_text_draw_wrapped(0xA0, 0xB9, 0x140, 0x6E, -1, 0, (u8 *)str);
+        pp_text_color_set(0);
+        (void)pp_font_size_set(0xC);
+        pp_text_draw(0xA0, 0xCD, lang_str(0x3AC));
     }
-    text_mode_set(0, 3);
-    text_depth_set(-1.0f);
+    pp_text_mode_set(0, 3);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 
-/* 0x8038F744 (row): is main-menu row `row` enabled? 0x803B65E4[row] (s8);
- * row 7 also needs 0x80156944 & 0x100 (held); row 6 is 0x801164A1. */
+/* 0x8038F744 (row): is main-menu row `row` enabled? menu_row_enabled[row] (s8);
+ * row 7 also needs the held bit 0x100 of any_cur; row 6 is the cheat menu flag. */
 s32 fe_menu_row_enabled(s32 row)
 {
-    u32 p = (u32)row + 0x803B65E4u;
-    s8 v = pp_ld_s8(p);
-    if (row == 7 && !(LD(g_any_cur) & 0x100)) v = 0;
-    if (p == 0x803B65EAu) v = LD(g_cheat_menu_on);
+    s8 v = NAT_AT(menu_row_enabled, row);
+
+    if (row == 7 && !(any_cur & 0x100)) v = 0;
+    if (row == 6) v = cheat_menu_on;
     return v;
 }
 
-/* 0x8038F648: a button-sequence matcher (sequence table *(0x803B4278): count
- * byte at +0, per step "must press" +0x54 / "must hold" +4 words; position
- * 0x803B4280, 1 s window 0x803B427C against the elapsed time 0x8002EB90).
- * 1 when the last step was entered. */
+/* 0x8038F648: a button-sequence matcher (sequence table cheat_seq: count byte at +0, per step "must press" at
+ * +0x54 / "must hold" at +4 words; position cheat_step, 1 s window code_deadline against the elapsed time
+ * timer_sec). 1 when the last step was entered. */
 s32 fe_menu_sequence(void)
 {
-    u32 tab = LD(g_cheat_seq);
-    if (tab == 0) return 0;
-    u32 pos = LD(cheat_step);
-    if (pos != 0 && LD(code_deadline) <= LD(g_timer_sec)) {
-        ST(cheat_step, 0);
+    const u32 *tab = (const u32 *)cheat_seq;
+    u32 pos;
+    u32 press;
+    u32 hold;
+    u32 pressed;
+    u32 other;
+    u32 held;
+
+    if (tab == NULL) return 0;
+    pos = cheat_step;
+    if (pos != 0 && code_deadline <= timer_sec) {
+        cheat_step = 0;
         pos = 0;
     }
-    u32 e = tab + pos * 4;
-    u32 press = pp_ld_u32(e + 0x54), hold = pp_ld_u32(e + 4);
-    u32 pressed = LD(g_any_edge), other = ~(press | hold);
-    if (other & pressed) { ST(cheat_step, 0); return 0; }
-    u32 held = LD(g_any_cur);
+    press = tab[0x15 + pos];
+    hold = tab[1 + pos];
+    pressed = any_edge;
+    other = ~(press | hold);
+    if (other & pressed) { cheat_step = 0; return 0; }
+    held = any_cur;
     if ((held & hold) != hold) return 0;
     if ((pressed & press) != press) return 0;
     if (other & held) return 0;
-    ST(code_deadline, LD(g_timer_sec) + 1.0f);
-    ST(cheat_step, pos + 1);
-    if (pos + 1 != pp_ld_u8(tab)) return 0;
+    code_deadline = timer_sec + 1.0f;
+    cheat_step = pos + 1;
+    if (pos + 1 != (tab[0] >> 24)) return 0;
     return 1;
 }
 
 static void menu_sounds_off(void)
 {
-    if (LD(menu_obj) != 0) {
-        RemoveBlit(LD(menu_obj));
-        ST(menu_obj, 0);
+    s32 r;
+
+    if (menu_obj != 0) {
+        RemoveBlit((Blit *)nat_map_host(menu_obj));
+        menu_obj = 0;
     }
-    view_frame_quads_free();
-    for (u32 v = 0x803B6610u; v != 0x803B6A48u; v += 0x3C) {
-        s32 h = pp_ld_s32(v + 4);
+    pp_view_frame_quads_free();
+    for (r = 0; r != MENU_RECORDS; r++) {
+        s32 h = menu_rows[r].handle;
+
         if (h != -1) {
-            scene_node_release_one((s32)(s16)h);
-            pp_st_s32(v + 4, -1);
+            scene_node_release_one((s16)h);
+            menu_rows[r].handle = -1;
         }
     }
-    ST(menu_rec_end, 0);
+    menu_rec_end = 0;
 }
 
 static void menu_next_enabled(u32 dir)
 {
-    const u32 sel = 0x803B6A68u;
     s32 r;
+
     do {
         if (dir) {
-            r = pp_ld_s32(sel) + 1;
-            pp_st_s32(sel, r);
-            if (!(r < 10)) { pp_st_s32(sel, 0); r = 0; }
+            r = (s32)menu_sel + 1;
+            menu_sel = (u32)r;
+            if (!(r < MENU_ROW_COUNT)) { menu_sel = 0; r = 0; }
         } else {
-            r = pp_ld_s32(sel) - 1;
-            pp_st_s32(sel, r);
-            if (r < 0) { pp_st_s32(sel, 9); r = 9; }
+            r = (s32)menu_sel - 1;
+            menu_sel = (u32)r;
+            if (r < 0) { menu_sel = 9; r = 9; }
         }
-    } while (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A((u32)r)) == 0);
+    } while (fe_menu_row_enabled(r) == 0);
 }
 
 /* 0x80390418 (fe_screen_dispatch, front-end state 0x10): the main menu.
- * Selected row 0x803B6A68 (0..9, disabled rows skipped), connected-player
- * count 0x803B6A6C (leading connected pads) bounds the player count
- * 0x8014A108 (s16; Z / START-row buttons 0x1000 / 0x2000 step it while row
- * 0 is selected), A/B/C-up (pressed bits 1, 2, 4) confirm (0x803B6A70 = 1 /
+ * Selected row menu_sel (0..9, disabled rows skipped), connected-player
+ * count main_menu_max_players (leading connected pads) bounds the player count
+ * num_humans (Z / START-row buttons 0x1000 / 0x2000 step it while row
+ * 0 is selected), A/B/C-up (pressed bits 1, 2, 4) confirm (menu_action = 1 /
  * 1 / 2), D-pad 0x400 / 0x800 move. Confirm 1 -> the row's state request
- * (jump table 0x803B9404: 0x20, 0x2000, 0x200, 0x800, 0x1000, -, 0x08000000,
- * 0x10000000, -, row 9 = the object set-up 0x800C87F4 / 0x800C878C /
- * 0x800EE7AC), confirm 2 -> state 4; 0x80157244 set -> state 4. Entered
- * from another state: (non-race states with 0x80146116 < 13) the speed
- * set-up 0x800C92DC (0x80146114 / 10, 0x803B9400), 0x800C9194 (6, 1), then
- * state 0x20. */
+ * (0x20, 0x2000, 0x200, 0x800, 0x1000, -, 0x08000000,
+ * 0x10000000, -, row 9 = the object set-up music stop / stop all / exit game hook), confirm 2 -> state 4; abort_flag
+ * set -> state 4. Entered from another state: (non-race states with the song < 13) the speed
+ * set-up (music volume / 10, main_menu_exit_blend), sync_entry_register (6, 1),
+ * then state 0x20. */
 void fe_main_menu(void)
 {
-    PP_FRAME_ROM(fp, 0xA0);
-    if (LD(g_abort_flag) == 0) pp_st_u8(0x801461F8u, 1);
-    u32 v0 = LD(g_gstate_latch);
+    u32 v0;
+    u32 b;
+    s32 pad;
+
+    if (abort_flag == 0) unk_801461F8 = 1;
+    v0 = gstate_latch;
     if (v0 != 1) {
-        if (LD(g_gstate) != v0) {
-            if ((v0 & 0x007C0000u) == 0 && LD(g_options.song) < 0xD) {
-                f32 a = (f32)LD(g_options.music_volume) / 10.0f;
-                speed_mode0_wrapper(a, pp_ld_f32(0x803B9400u));
-                sync_entry_register(6, 1);
+        if (gstate != v0) {
+            if ((v0 & 0x007C0000u) == 0 && options.song < 0xD) {
+                f32 a = (f32)options.music_volume / 10.0f;
+
+                pp_speed_mode0_wrapper(a, main_menu_exit_blend);
+                pp_sync_entry_register(6, 1);
             }
-            set_next_game_state(0x20);
+            pp_set_next_game_state(0x20);
             return;
         }
-        ST(g_gstate_latch, 1);
+        gstate_latch = 1;
     }
-    if (pp_ld_s8(0x803B65DCu) == 0) CV(0x8038FFD8u, "", "fe_menu_enter", 0);
-    const u32 sel = 0x803B6A68u, npl = 0x803B6A6Cu, cnt = 0x8014A108u;
-    if (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A(LD(menu_sel))) == 0) menu_next_enabled(1);
-    pp_st_u32(npl, 0);
-    for (u32 v = 0x80156CF0u; v != 0x80156D30u; v += 0x10) {
-        if (pp_ld_s8(v) != 1) break;
-        pp_st_u32(npl, pp_ld_u32(npl) + 1);
+    if (menu_ready == 0) fe_menu_enter();
+    if (fe_menu_row_enabled((s32)menu_sel) == 0) menu_next_enabled(1);
+    fe_ovl.main_menu_max_players = 0;
+    for (pad = 0; pad < 4; pad++) {
+        if (pads[pad].connected != 1) break;
+        fe_ovl.main_menu_max_players = fe_ovl.main_menu_max_players + 1;
     }
     {
-        s32 n = pp_ld_s32(npl);
-        if (n < LD(g_num_humans)) pp_st_u16(cnt, (u16)(n > 0 ? n : 1));
+        s32 n = (s32)fe_ovl.main_menu_max_players;
+
+        if (n < num_humans) num_humans = (s16)(n > 0 ? n : 1);
     }
-    u32 b = LD(g_any_edge);
+    b = any_edge;
     if (b & 1) {
-        menu_input_sound_play(b);
-        ST(menu_sel, 0);
-        ST(menu_action, 1);
+        pp_menu_input_sound_play((s32)b);
+        menu_sel = 0;
+        menu_action = 1;
     } else if (b & 2) {
-        menu_input_sound_play(b);
-        ST(menu_action, 1);
+        pp_menu_input_sound_play((s32)b);
+        menu_action = 1;
     } else if (b & 4) {
-        menu_input_sound_play(b);
-        ST(menu_action, 2);
+        pp_menu_input_sound_play((s32)b);
+        menu_action = 2;
     } else if (b & 0x1000) {
-        menu_input_sound_leftright(b);
-        if (LD(menu_sel) == 0) {
-            pp_st_u16(cnt, (u16)(LD(g_num_humans) - 1));
-            if (LD(g_num_humans) <= 0) pp_st_u16(cnt, (u16)pp_ld_u32(npl));
+        pp_menu_input_sound_leftright((s32)b);
+        if (menu_sel == 0) {
+            num_humans = (s16)(num_humans - 1);
+            if (num_humans <= 0) num_humans = (s16)fe_ovl.main_menu_max_players;
         }
     } else if (b & 0x2000) {
-        menu_input_sound_leftright(b);
-        if (LD(menu_sel) == 0) {
-            s32 n = pp_ld_s32(npl);
-            pp_st_u16(cnt, (u16)(LD(g_num_humans) + 1));
-            if (n < LD(g_num_humans)) pp_st_u16(cnt, 1);
+        pp_menu_input_sound_leftright((s32)b);
+        if (menu_sel == 0) {
+            s32 n = (s32)fe_ovl.main_menu_max_players;
+
+            num_humans = (s16)(num_humans + 1);
+            if (n < num_humans) num_humans = 1;
         }
     } else if (b & 0x400) {
-        menu_input_sound_updown(b);
+        pp_menu_input_sound_updown((s32)b);
         menu_next_enabled(0);
     } else if (b & 0x800) {
-        menu_input_sound_updown(b);
+        pp_menu_input_sound_updown((s32)b);
         menu_next_enabled(1);
     }
-    CV(0x8038F79Cu, "", "fe_menu_update", 0);
-    if (LD(g_abort_flag) != 0) {
+    fe_menu_update();
+    if (abort_flag != 0) {
         menu_sounds_off();
-        ST(menu_ready, 0);
-        set_next_game_state(4);
-    } else if (LD(menu_action) != 0) {
+        menu_ready = 0;
+        pp_set_next_game_state(4);
+    } else if (menu_action != 0) {
+        u32 c;
+
         menu_sounds_off();
-        u32 c = LD(menu_action);
-        ST(menu_ready, 0);
+        c = menu_action;
+        menu_ready = 0;
         if (c == 1) {
-            u32 row = LD(menu_sel);
-            if (row < 10) {
+            u32 row = menu_sel;
+
+            if (row < MENU_ROW_COUNT) {
                 switch (row) {
-                case 0: set_next_game_state(0x20); break;
-                case 1: set_next_game_state(0x2000); break;
-                case 2: set_next_game_state(0x200); break;
-                case 3: set_next_game_state(0x800); break;
-                case 4: set_next_game_state(0x1000); break;
-                case 6: set_next_game_state(0x08000000u); break;
-                case 7: set_next_game_state(0x10000000u); break;
+                case 0: pp_set_next_game_state(0x20); break;
+                case 1: pp_set_next_game_state(0x2000); break;
+                case 2: pp_set_next_game_state(0x200); break;
+                case 3: pp_set_next_game_state(0x800); break;
+                case 4: pp_set_next_game_state(0x1000); break;
+                case 6: pp_set_next_game_state(0x08000000); break;
+                case 7: pp_set_next_game_state(0x10000000); break;
                 case 9:
-                    snd_cmd_post_music_stop();
-                    snd_cmd_post_stop_all();
-                    exit_game_hook();
+                    pp_snd_cmd_post_music_stop();
+                    pp_snd_cmd_post_stop_all();
+                    pp_exit_game_hook();
                     break;
-                default: break;   /* rows 5 and 8: no action (table -> 0x803909B8) */
+                default: break;   /* rows 5 and 8: no action */
                 }
             }
         } else if (c == 2) {
-            set_next_game_state(4);
+            pp_set_next_game_state(4);
         }
-        ST(menu_action, 0);
+        menu_action = 0;
     }
-    if (LD(g_cheat_menu_on) == 0) pp_st_u8(0x801164A1u, (u8)CI(0x8038F648u, "", "menu_sequence", 0));
-    (void)fp;
+    if (cheat_menu_on == 0) cheat_menu_on = (s8)fe_menu_sequence();
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
