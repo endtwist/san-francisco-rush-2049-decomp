@@ -2,221 +2,246 @@
  * fe10_video — draw of the VIDEO menu screen (front-end state 0x1000).
  *
  * fe_video_draw (0x8010F218) is a blit info callback (the address sits in the screen's blit records); it returns 1 on both paths. It draws a test pattern into the 2D display list (32 grey bars 8 pixels wide, a black bar,
- * then white, black, red, green and blue rectangles), then either the screen-adjust view (fe_video_adjust) when 0x8011AC94 is 1, or the screen title (the "CONTROLLER %d" string in the pad-config states, otherwise string +0xD4),
- * and for each of four players with the flag 0x8011AD40[k] set the player's name and (players 0 and 1) a value line. fe_video_adjust (0x8010EA08) is the per-player screen-adjust view with the two box widgets.
+ * then white, black, red, green and blue rectangles), then either the screen-adjust view (fe_video_adjust) when video_options.rows_built is 1, or the screen title (the "CONTROLLER %d" string in the pad-config states, otherwise string +0xD4),
+ * and for each of four players with the slot flag set the player's name and (players 0 and 1) a value line. fe_video_adjust (0x8010EA08) is the per-player screen-adjust view with the two box widgets.
  *
  * ROM: 0x8010F218 (2444 bytes)  fe_video_draw
  * ROM: 0x8010EA08 (2056 bytes)  fe_video_adjust
+ *
+ * Native: ordinary C over the native state. The test pattern goes through gfx2d_emit; the strings are entries of the language tables (lang_text.strs, and lang_text.strings with the
+ * halfword index of lang_text.header), the format strings are C literals, the text buffers are local arrays, the screen position of title_pos_calc a local s16 pair, and every callee that
+ * is native is called directly with native pointers. The anchors the names are projected from are video_nodes[k].pos (player k, and k + 4 for the value column) and video_nodes[11].pos (the
+ * title); the two message boxes of the adjust view are video_adjust_boxes (box record, text height) and video_adjust_box_width, their on-flags video_options.adjust_box_on. The angle limits
+ * of the name rows (hidden from 40 to 140 degrees, faded from 20 to 160, highlighted below 90) are the ROM's float constants.
  */
-#include "runtime/pp_rt.h"
+#include "pp_rt.h"
 #include <string.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_gfx2d.h"
+#include "native/nat_str.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#undef title_pos_calc        /* rom_calls.h: the registry call macros of the native callees below */
+#undef screen_fade_set
+#undef text_wrap_line_count
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void screen_fade_set(f32 amount);
+s16 text_wrap_line_count(s16 width, const u8 *text);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
+s32 pp_text_width(const u8 *str, s16 maxlen);
+s16 pp_text_line_height(void);
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+void pp_text_depth_set(f32 value);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
+arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_ui_box_release(arr_80116DE4_t *box);
+void fe_video_adjust(void);
+s32 fe_video_draw(Blit *blit);
 
-#define DLP      0x80149438u
-#define MESGQ    0x801461D0u
-#define GAME     0x8017A4E0u
+_Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
-/* one 8-byte display-list command: pointer += 8, then w1 / w0 */
-static void dl(u32 w0, u32 w1)
-{
-    u32 p = LD(gfx2p);
-    ST(gfx2p, p + 8);
-    STR(track_render_x, p, word1, w1);
-    STR(track_render_x, p, word0, w0);
-}
+#define NAME_NODE_TITLE 11   /* video_nodes[] index of the title anchor */
+#define NAME_NODE_VALUE 4    /* the value column of player k is node k + 4 */
+
+/* the angle limits of the name rows, radians (40, 140, 20, 160 and 90 degrees) */
+static const f32 ROW_HIDE_FROM = 0.6981316804885864f;
+static const f32 ROW_HIDE_TO = 2.4434609413146973f;
+static const f32 ROW_FADE_FROM = 0.3490658402442932f;
+static const f32 ROW_FADE_TO = 2.7925267219543457f;
+static const f32 ROW_HIGHLIGHT_BELOW = 1.5707963705062866f;
+
+/* the box of a message box record */
+#define ADJUST_BOX_FONT 0xA
 
 /* FA prim colour, grey level g (byte) */
 static void bar(u32 g)
 {
     g &= 0xFF;
-    dl(0xFA000000u, g << 24 | g << 16 | g << 8 | 0xFF);
+    gfx2d_emit(0xFA000000u, g << 24 | g << 16 | g << 8 | 0xFF);
 }
 
 /* F6 fill rectangle: x0 / x1 in bits 14.., y in the low bits */
 static void rect(u32 x1, u32 y1, u32 x0, u32 y0)
 {
-    dl(((x1 & 0x3FF) << 14) | 0xF6000000u | y1, ((x0 & 0x3FF) << 14) | y0);
+    gfx2d_emit(((x1 & 0x3FF) << 14) | 0xF6000000u | y1, ((x0 & 0x3FF) << 14) | y0);
 }
 
-/* the font selection 0x800B4200 (its argument in s2, set in the ROM's delay
- * slot) inside the lock osRecvMesg / osSendMesg on 0x801461D0 */
-static u32 mesg_setup(u32 font)
+/* the font selection inside the lock of the text queue (osRecvMesg / osSendMesg on the queue 0x801461D0) */
+static void font_select(s32 font)
 {
-    rom_osRecvMesg(MESGQ, 0, 1);
-    u32 v = text_font_set(font);
-    rom_osSendMesg(MESGQ, 0, 0);
-    return v;
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+
+    rom_osRecvMesg(lock, 0, 1);
+    pp_text_font_set(font);
+    rom_osSendMesg(lock, 0, 0);
+}
+
+/* the string at byte offset off of the language string table */
+static const u8 *lang_str(u32 off)
+{
+    return nat_str_entry(lang_text.strs, off);
+}
+
+/* string k of the menu table whose first index is the halfword at byte offset idx of the language header */
+static const u8 *menu_str(u32 idx, u32 k)
+{
+    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + k * 4u);
 }
 
 /* the string s centred on x 0xA0 at y 10 */
-static void centred(u32 s)
+static void centred(const u8 *s)
 {
-    u32 w = text_width(s, 0xFFFFFFFFu);
-    text_draw((s32)(s16)(0xA0u - (w >> 1)), 10, s);
+    u32 w = (u32)pp_text_width(s, -1);
+
+    pp_text_draw((s16)(0xA0u - (w >> 1)), 10, s);
 }
 
-/* the two colour words 0x801146BC / 0x801146C0 -> 0x80118E28 / 0x80118E2C, the
- * first through the local word at fp + lo, the second kept at fp + lo + 4 */
-static void colour_words(u32 fp, u32 lo)
+/* the menu shadow colour words become the current shadow colours */
+static void shadow_colours_reset(void)
 {
-    pp_st_u32(fp + lo, LD(g_text.menu_shadow_a));
-    u32 a = pp_ld_u32(fp + lo);
-    u32 b = LD(g_text.menu_shadow_b);
-    ST(g_text.shadow_color_a, a);
-    ST(g_text.shadow_color_b, b);
-    pp_st_u32(fp + lo + 4, b);
+    text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
+    text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
 }
 
-/* players 0 / 1: the value line sprintf (buf, fmt, val > 0 ? pos : neg, val) at (x, y) */
-static void player_value(u32 buf, u32 fmt, u32 pos, u32 neg, u32 val_addr, u32 x, u32 y)
+/* players 0 / 1: the value line "%s%d" (a plus sign for a positive value) at (x, y) */
+static void player_value(u8 *buf, s32 val, s32 x, s32 y)
 {
-    s32 v = pp_ld_s32(val_addr);
-    u32 a2 = v > 0 ? pos : neg;
-    CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(fmt), A(a2), A((u32)v));
-    text_draw((s32)(s16)x, (s32)(s16)y, buf);
+    RdlArg args[3];
+
+    args[0].k = 'p';
+    args[0].v.p = val > 0 ? "+" : "";
+    args[1].k = 'i';
+    args[1].v.i = val;
+    args[2].k = 0;
+    pp_text_sprintf(buf, (const u8 *)"%s%d", args);
+    pp_text_draw((s16)x, (s16)y, buf);
 }
 
-/* one box widget of 0x8010EA08 (k 0: 0x8011AD54 / 0x8011AD60 / 0x8011AD80 /
- * 0x80156988 / +0x364; k 1: 0x8011AD58 / 0x8011AD64 / 0x8011AD84 / 0x801569B0 /
- * +0x368 and the two arrows) */
-static void box(u32 fp, int k)
+/* one box widget of the adjust view (k 0: the countdown box, k 1: the confirm box with the two choices) */
+static void adjust_box(int k)
 {
-    u32 on = k ? 0x8011AD58u : 0x8011AD54u, hnd = k ? 0x8011AD64u : 0x8011AD60u;
-    u32 hv = k ? 0x8011AD84u : 0x8011AD80u, hh = k ? 0x801569B0u : 0x80156988u;
     u32 off = k ? 0x368u : 0x364u;
-    if (pp_ld_s8(on) != 1) {
-        u32 a0 = pp_ld_u32(hnd);
-        if (a0 != 0) {
-            ui_box_release(a0);
-            pp_st_u32(hnd, 0);
+
+    if (video_options.adjust_box_on[k] != 1) {
+        arr_80116DE4_t *old = video_adjust_boxes.box[k];
+
+        if (old != NULL) {
+            pp_ui_box_release(old);
+            video_adjust_boxes.box[k] = NULL;
         }
         return;
     }
-    mesg_setup(0xA);
-    if (pp_ld_u32(hnd) == 0) {
-        u32 v = text_wrap_line_count((s32)pp_ld_s16(hh), pp_ld_u32(LD(g_lang_strs) + off));
-        s32 s0 = (s16)(k ? v + 1 : v);
-        u32 n = text_line_height();
-        s32 h = pp_ld_s16(hh);
-        pp_st_u32(fp + 0x14, 0);
-        pp_st_u32(fp + 0x18, 0);
-        pp_st_u32(fp + 0x1C, 0);
-        s32 t0 = (s16)(n * (u32)s0);
-        s32 half = h / 2;
-        pp_st_u32(fp + 0x10, 0xB0);
-        pp_st_s16(hv, (s16)t0);
-        pp_st_u32(hnd, ui_box_create(0x98 - half, 0x33, half + 0xA8, t0 + 0x3B, 0xB0, 0, 0, 0));
+    font_select(ADJUST_BOX_FONT);
+    if (video_adjust_boxes.box[k] == NULL) {
+        s32 lines = (s16)text_wrap_line_count(video_adjust_box_width[k], lang_str(off));
+        s32 rows = (s16)(k ? lines + 1 : lines);
+        u32 n = (u32)pp_text_line_height();
+        s32 w = video_adjust_box_width[k];
+        s32 height = (s16)(n * (u32)rows);
+        s32 half = w / 2;
+
+        video_adjust_boxes.height[k] = (s16)height;
+        video_adjust_boxes.box[k] = pp_ui_box_create(0x98 - half, 0x33, half + 0xA8, height + 0x3B, 0xB0, 0, 0, 0);
     }
-    s32 t0 = pp_ld_s16(hv);
-    u32 g = LD(g_lang_strs);
-    pp_st_u32(fp + 0x10, 0xFFFFFFFFu);
-    pp_st_u32(fp + 0x14, 0);
-    u32 w = pp_ld_u32(g + off);
-    pp_st_u32(fp + 0x18, w);
-    text_draw_wrapped(0xA0, 0x37, (s32)pp_ld_s16(hh), t0, 0xFFFFFFFFu, 0, w);
-    if (!k) return;
-    u32 n = text_line_height();
-    s32 h = pp_ld_s16(0x801569B0u);
-    t0 = pp_ld_s16(0x8011AD84u);
-    u32 tab = LD(menu_assets.strings);
-    s32 y = t0 - (s32)n + 0x37;
-    s32 x = 0xA0 - h / 4;
-    u32 s3 = pp_ld_u32(tab + 4u * pp_ld_u16(LD(menu_assets.header) + 0x30));
-    u32 a2 = LD(video_options.swap_rows) != 0 ? 0x16u : 1u;
-    text_color_set(a2);
-    s32 s2 = (s16)y;
-    text_draw((s32)(s16)x, s2, s3);
-    h = pp_ld_s16(0x801569B0u);
-    u32 ix = pp_ld_u16(LD(menu_assets.header) + 0x30);
-    x = h / 4 + 0xA0;
-    s3 = pp_ld_u32(LD(menu_assets.strings) + 4u * ix + 4);
-    a2 = LD(video_options.swap_rows) != 0 ? 1u : 0x16u;
-    text_color_set(a2);
-    text_draw((s32)(s16)x, s2, s3);
+    pp_text_draw_wrapped(0xA0, 0x37, video_adjust_box_width[k], video_adjust_boxes.height[k], -1, 0, (u8 *)lang_str(off));
+    if (!k)
+        return;
+    {
+        s32 n = pp_text_line_height();
+        s32 w = video_adjust_box_width[1];
+        s32 y = video_adjust_boxes.height[1] - n + 0x37;
+        s32 x = 0xA0 - w / 4;
+        s32 row_y = (s16)y;
+
+        pp_text_color_set(video_options.swap_rows != 0 ? 0x16 : 1);
+        pp_text_draw((s16)x, (s16)row_y, menu_str(0x30, 0));
+        w = video_adjust_box_width[1];
+        x = w / 4 + 0xA0;
+        pp_text_color_set(video_options.swap_rows != 0 ? 1 : 0x16);
+        pp_text_draw((s16)x, (s16)row_y, menu_str(0x30, 1));
+    }
 }
 
-/* 0x8010EA08: the screen-adjust view (frame 0x138) */
+/* 0x8010EA08: the screen-adjust view */
 void fe_video_adjust(void)
 {
-    pp_st_s16(0x801569B0u, 0xA0);
-    PP_FRAME_ROM(fp, 0x138);
-    pp_st_s16(0x80156988u, 0xA0);
-    text_depth_set(0.0f);
-    ST(justify_v, 1);
-    ST(g_justify, 0);
-    mesg_setup(0xD);
-    text_color_set(1);
-    pp_st_u32(fp + 0x10, fp + 0xF8);
-    title_pos_calc(0, 0x8011AC84u, 0x80150B70u, 0, fp + 0xF8);
-    u32 g = LD(g_lang_strs);
-    s32 s1 = pp_ld_s16(fp + 0xF8), s0 = pp_ld_s16(fp + 0xFA);
-    u32 s3 = pp_ld_u32(g + 0xD4);
-    u32 w = text_width(s3, 0xFFFFFFFFu);
-    text_draw((s32)(s16)((u32)s1 - (w >> 1)), (s32)(s16)s0, s3);
-    mesg_setup(0xB);
-    f32 f28 = pp_ld_f32(0x801249D4u), f26 = pp_ld_f32(0x801249D8u);
-    f32 f24 = pp_ld_f32(0x801249DCu), f22 = pp_ld_f32(0x801249E0u);
-    u32 buf = fp + 0xFC;
-    for (u32 k = 0; k != 4; k++) {
-        if (pp_ld_s8(0x8011AD40u + k) == 0) continue;
-        u32 rec = 0x8011A994u + (k << 6);
-        f32 x = pp_ld_f32(rec + 8);
-        if (f22 < x && x < f24) continue;
-        if (f26 < x && x < f28)
+    u8 buf[64];
+    s16 xy[2];
+    s32 x, y;
+    u32 w;
+    int k;
+
+    video_adjust_box_width[1] = 0xA0;
+    video_adjust_box_width[0] = 0xA0;
+    pp_text_depth_set(0.0f);
+    justify_v = 1;
+    justify = 0;
+    font_select(0xD);
+    pp_text_color_set(1);
+    title_pos_calc(0, video_nodes[NAME_NODE_TITLE].pos, views[0].rot_0, NULL, xy);
+    w = (u32)pp_text_width(lang_str(0xD4), -1);
+    pp_text_draw((s16)((u32)xy[0] - (w >> 1)), xy[1], lang_str(0xD4));
+    font_select(0xB);
+    for (k = 0; k != 4; k++) {
+        const VideoNode *node = &video_nodes[k];
+
+        if (video_options_slot_active[k].active == 0)
+            continue;
+        if (ROW_HIDE_FROM < node->ang && node->ang < ROW_HIDE_TO)
+            continue;
+        if (ROW_FADE_TO > node->ang && node->ang > ROW_FADE_FROM)
             screen_fade_set(128.0f);
         else
             screen_fade_set(-1.0f);
-        if (pp_ld_f32(rec + 8) < pp_ld_f32(0x801249E4u)) {
-            colour_words(fp, 0x90);
-            text_color_set(1);
+        if (node->ang < ROW_HIGHLIGHT_BELOW) {
+            shadow_colours_reset();
+            pp_text_color_set(1);
         } else {
-            colour_words(fp, 0x88);
-            text_color_set(0x16);
+            shadow_colours_reset();
+            pp_text_color_set(0x16);
         }
-        pp_st_u32(fp + 0x10, fp + 0xF8);
-        title_pos_calc(0, rec + 0x30, 0x80150B70u, 0, fp + 0xF8);
-        u32 nm = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x52) + 4 * k);
-        s1 = pp_ld_s16(fp + 0xF8) - 0x37;
-        s0 = pp_ld_s16(fp + 0xFA);
-        text_draw((s32)(s16)s1, (s32)(s16)s0, nm);
-        pp_st_u32(fp + 0x10, fp + 0xF8);
-        title_pos_calc(0, rec + 0x130, 0x80150B70u, 0, fp + 0xF8);
-        s1 = pp_ld_s16(fp + 0xF8) - 0x23;
-        s0 = pp_ld_s16(fp + 0xFA);
+        title_pos_calc(0, node->pos, views[0].rot_0, NULL, xy);
+        x = xy[0] - 0x37;
+        y = xy[1];
+        pp_text_draw((s16)x, (s16)y, menu_str(0x52, (u32)k));
+        title_pos_calc(0, video_nodes[k + NAME_NODE_VALUE].pos, views[0].rot_0, NULL, xy);
+        x = xy[0] - 0x23;
+        y = xy[1];
         if (k == 0)
-            player_value(buf, 0x8012265Cu, 0x80122664u, 0x80122668u, 0x8011AD4Cu, (u32)s1, (u32)s0);
+            player_value(buf, video_options.y_offset, x, y);
         else if (k == 1)
-            player_value(buf, 0x8012266Cu, 0x80122674u, 0x80122678u, 0x8011AD50u, (u32)s1, (u32)s0);
+            player_value(buf, video_options.x_offset, x, y);
     }
-    ST(g_justify, 1);
-    ST(justify_v, 3);
+    justify = 1;
+    justify_v = 3;
     screen_fade_set(-1.0f);
-    colour_words(fp, 0x78);
-    text_depth_set(-1.0f);
-    box(fp, 0);
-    box(fp, 1);
-    ST(g_justify, 0);
-    ST(justify_v, 3);
+    shadow_colours_reset();
+    pp_text_depth_set(-1.0f);
+    adjust_box(0);
+    adjust_box(1);
+    justify = 0;
+    justify_v = 3;
 }
 
-/* 0x8010F218: the VIDEO screen's blit draw (a0 = the blit, saved only) */
-s32 fe_video_draw(u32 a0)
+/* 0x8010F218: the VIDEO screen's blit draw (the blit is not used) */
+s32 fe_video_draw(Blit *blit)
 {
-    PP_FRAME_ROM(fp, 0x1C8);
-    pp_st_u32(fp + 0x1C8, a0);
-    dl(0xE7000000u, 0);
-    dl(0xFCFFFFFFu, 0xFFFDF6FBu);
-    dl(0xEE000000u, 0x00100000u);
-    dl(0xFA000000u, 0xFFFFFFFFu);
-    dl(0xF6080280u, 0x00060230u);
+    u8 buf[128];
+    u32 x, p, q, s0, s1, s2, t4, row_y, label_x;
+    int k;
+
+    (void)blit;
+    gfx2d_emit(0xE7000000u, 0);
+    gfx2d_emit(0xFCFFFFFFu, 0xFFFDF6FBu);
+    gfx2d_emit(0xEE000000u, 0x00100000u);
+    gfx2d_emit(0xFA000000u, 0xFFFFFFFFu);
+    gfx2d_emit(0xF6080280u, 0x00060230u);
     /* the grey ramp: four bars per pass */
-    u32 x = 0x20, s0 = 0, s1 = 8, s2 = 0x10, t4 = 0x18;
+    x = 0x20; s0 = 0; s1 = 8; s2 = 0x10; t4 = 0x18;
     do {
         bar(s0); rect(x + 8, 0x280, x, 0x230); x += 8;
         bar(s1); rect(x + 8, 0x280, x, 0x230); x += 8;
@@ -224,83 +249,88 @@ s32 fe_video_draw(u32 a0)
         bar(t4); rect(x + 8, 0x280, x, 0x230); x += 8;
         t4 += 0x20; s2 += 0x20; s1 += 0x20; s0 += 0x20;
     } while (t4 != 0x118);
-    dl(0xFA000000u, 0xFF);
+    gfx2d_emit(0xFA000000u, 0xFF);
     rect(x + 8, 0x280, x, 0x230);
     /* the colour patches */
-    dl(0xFA000000u, 0xFFFFFFFFu);
-    dl(0xF60E02D0u, 0x00060280u);
-    dl(0xFA000000u, 0xFF);
-    dl(0xF60E0320u, 0x000602D0u);
-    dl(0xFA000000u, 0xFF0000FFu);
-    u32 p = 0x68;
+    gfx2d_emit(0xFA000000u, 0xFFFFFFFFu);
+    gfx2d_emit(0xF60E02D0u, 0x00060280u);
+    gfx2d_emit(0xFA000000u, 0xFF);
+    gfx2d_emit(0xF60E0320u, 0x000602D0u);
+    gfx2d_emit(0xFA000000u, 0xFF0000FFu);
+    p = 0x68;
     rect(p, 0x320, 0x38, 0x280);
-    u32 q = p + 0x20;
-    dl(0xFA000000u, 0xFFFFFFFFu);
+    q = p + 0x20;
+    gfx2d_emit(0xFA000000u, 0xFFFFFFFFu);
     rect(q, 0x2D0, p, 0x280);
-    dl(0xFA000000u, 0xFF);
+    gfx2d_emit(0xFA000000u, 0xFF);
     rect(q, 0x320, p, 0x2D0);
     p = q + 0x30;
-    dl(0xFA000000u, 0x00FF00FFu);
+    gfx2d_emit(0xFA000000u, 0x00FF00FFu);
     rect(p, 0x320, q, 0x280);
     q = p + 0x20;
-    dl(0xFA000000u, 0xFFFFFFFFu);
+    gfx2d_emit(0xFA000000u, 0xFFFFFFFFu);
     rect(q, 0x2D0, p, 0x280);
-    dl(0xFA000000u, 0xFF);
+    gfx2d_emit(0xFA000000u, 0xFF);
     rect(q, 0x320, p, 0x2D0);
     p = q + 0x30;
-    dl(0xFA000000u, 0x0000FFFFu);
+    gfx2d_emit(0xFA000000u, 0x0000FFFFu);
     rect(p, 0x320, q, 0x280);
     q = p + 0x20;
-    dl(0xFA000000u, 0xFFFFFFFFu);
+    gfx2d_emit(0xFA000000u, 0xFFFFFFFFu);
     rect(q, 0x2D0, p, 0x280);
-    dl(0xFA000000u, 0xFF);
+    gfx2d_emit(0xFA000000u, 0xFF);
     rect(q, 0x320, p, 0x2D0);
-    dl(0xE7000000u, 0);
-    if (LD(video_options.rows_built) == 1) {
+    gfx2d_emit(0xE7000000u, 0);
+    if (video_options.rows_built == 1) {
         fe_video_adjust();
         return 1;
     }
-    text_depth_set(0.0f);
-    mesg_setup(0xD);
-    text_color_set(1);
-    u32 buf = fp + 0x18C;
-    if ((LD(g_gstate) & 0x7C0000u) && LD(video_options.controller_flag) != 0) {
-        u32 a2 = LD(p1_cur, 5, buttons) + 1;
-        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x80122628u), A(a2), A(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
+    pp_text_depth_set(0.0f);
+    font_select(0xD);
+    pp_text_color_set(1);
+    if ((gstate & 0x7C0000u) && video_options.controller_flag != 0) {
+        RdlArg args[3];
+
+        args[0].k = 'i';
+        args[0].v.i = unk_8015698C + 1;
+        args[1].k = 'p';
+        args[1].v.p = lang_str(0x3A4);
+        args[2].k = 0;
+        pp_text_sprintf(buf, (const u8 *)"CONTROLLER %d %s", args);
         centred(buf);
     } else {
-        centred(pp_ld_u32(LD(g_lang_strs) + 0xD4));
+        centred(lang_str(0xD4));
     }
-    u32 s6 = (u32)text_line_height() * 2 + 10;
-    mesg_setup(0xB);
-    u32 s7 = LD(video_options.name_box.label_x) + 5;
-    for (u32 k = 0; k != 4; k++) {
-        if (pp_ld_s8(0x8011AD40u + k) == 0) continue;
-        u32 a2 = k == pp_ld_u32(0x8011AD44u) ? 0x16u : 1u;
-        text_color_set(a2);
-        u32 nm = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x52) + 4 * k);
-        s32 xr = (s16)(LD(video_options.name_box.label_x) - 5);
-        u32 w = text_width(nm, 0xFFFFFFFFu);
-        s32 y = (s16)s6;
-        text_draw((s32)(s16)((u32)xr - w), y, nm);
+    row_y = (u32)pp_text_line_height() * 2 + 10;
+    font_select(0xB);
+    label_x = video_options.name_box_label_x + 5;
+    for (k = 0; k != 4; k++) {
+        const u8 *name;
+        s32 xr, y;
+        u32 w;
+
+        if (video_options_slot_active[k].active == 0)
+            continue;
+        pp_text_color_set((u32)k == (u32)video_options.selected_row ? 0x16 : 1);
+        name = menu_str(0x52, (u32)k);
+        xr = (s16)(video_options.name_box_label_x - 5);
+        w = (u32)pp_text_width(name, -1);
+        y = (s16)row_y;
+        pp_text_draw((s16)((u32)xr - w), (s16)y, name);
         if (k == 0)
-            player_value(buf, 0x8012263Cu, 0x80122644u, 0x80122648u, 0x8011AD4Cu, s7, (u32)y);
+            player_value(buf, video_options.y_offset, (s16)label_x, y);
         else if (k == 1)
-            player_value(buf, 0x8012264Cu, 0x80122654u, 0x80122658u, 0x8011AD50u, s7, (u32)y);
-        s6 += (u32)text_line_height();
+            player_value(buf, video_options.x_offset, (s16)label_x, y);
+        row_y += (u32)pp_text_line_height();
     }
     screen_fade_set(-1.0f);
-    u32 a = LD(g_text.menu_shadow_a), b = LD(g_text.menu_shadow_b);
-    ST(g_text.shadow_color_a, a);
-    ST(g_text.shadow_color_b, b);
-    pp_st_u32(fp + 0x88, a);
-    pp_st_u32(fp + 0x8C, b);
-    text_depth_set(-1.0f);
+    shadow_colours_reset();
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_video(const PPArg *a) { RET0; r.i = (u32)fe_video_draw(a[0].v.i); return r; }
+static PPRet t_video(const PPArg *a) { RET0; r.i = (u32)fe_video_draw((Blit *)nat_map_host(a[0].v.i)); return r; }
 static PPRet t_videoadj(const PPArg *a) { RET0; (void)a; fe_video_adjust(); return r; }
 static const PPPortInfo vd_8010F218 = { "fe_video_draw", 0x8010F218u, "i", 'i', 32, t_video, 'h' };
 static const PPPortInfo vd_8010EA08 = { "fe_video_adjust", 0x8010EA08u, "", 'v', 32, t_videoadj, 'h' };

@@ -15,7 +15,7 @@
  * ROM: 0x800B1B48 (992 bytes)
  * Native: the three 24-byte records of a car (+512 main, +536 and +560 peers) are slots 10 to 12 of the car's CarSlot table (callback cb, owner index, target
  * state, scale time, primitive handle); the corner table is `corner` (four QuadCorners: the positions prim_alloc takes), the main colour is the word at
- * 0x8011AD8C (the bytes unk_8011AD60.unk_2C_ / unk_2E_ and car_shadow_alpha, assembled into a local word) and the peer colour a local word of the table row.
+ * 0x8011AD8C (the bytes unk_8011AD8C.unk_0_ / unk_2E_ and car_shadow_alpha, assembled into a local word) and the peer colour a local word of the table row.
  * prim_alloc takes the positions and the colour word as native pointers and returns the index of the polygon record (-1: all in use, where the
  * original's address difference of 0 gave the handle below). car_model_build is converted; car_scene_slots_init is still the ported function (under the harness
  * the registry call, in the end state the call itself).
@@ -92,7 +92,7 @@ void pp_car_models_quads_create(void)
             flags = 1;
         else
             flags = 15;
-        colour_word = ((u32)unk_8011AD60.unk_2C_ << 16) | ((u32)unk_8011AD60.unk_2E_ << 8) | car_shadow_alpha;
+        colour_word = ((u32)unk_8011AD8C.unk_0_ << 16) | ((u32)unk_8011AD8C.unk_2_ << 8) | car_shadow_alpha;
         created = primitive_make(arr_80161368[6], colour_word, SHADOW_COLOUR_ADDR, (u16)(flags | 33280));
         main_slot->handle = record_handle(created);
         if (num_humans < 2 || NAT_AT(slots, i).kind_7 != 6)
