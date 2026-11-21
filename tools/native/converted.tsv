@@ -1078,3 +1078,4 @@ results_flow_update	frontend/results_flow_update.c	0x800F5F90	r4-B3	types.h	PASS
 gate_path_lengths_compute	physics/gate_path_lengths_compute.c	0x800B93A8	r4-B5	types.h	NOCASES	no call in the 22 sessions; 600 seeds + 10,190 perturbed variants pass
 circuit_code_apply	race/circuit_code_apply.c	0x800FE080	r4-B6	types.h	PASS	5497 cases
 ghost_record_match	save/ghost_record_match.c	0x800F0F44	r4-B6	types.h	PASS	2209 cases
+race_stats_commit	race/race_stats_commit.c	0x800F56E0	r4-B7	types.h	PASS	7041 cases

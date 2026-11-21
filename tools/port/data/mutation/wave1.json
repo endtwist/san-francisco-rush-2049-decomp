@@ -7250,25 +7250,26 @@
   "via": "native-diffcheck"
  },
  "race_stats_commit": {
-  "code_lines": 140,
+  "cases": 7041,
+  "code_lines": 28,
   "equivalent": 0,
-  "executed_lines": 124,
-  "killed": 8,
+  "executed_lines": 28,
+  "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 106: killed",
-   "' + ' -> ' - ' line 37: killed",
+   "' < ' -> ' <= ' line 151: killed",
+   "' + ' -> ' - ' line 164: killed",
+   "' == ' -> ' != ' line 157: killed",
+   "' + ' -> ' - ' line 149: killed",
+   "' == ' -> ' != ' line 161: killed",
    "' + ' -> ' - ' line 148: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' + ' -> ' - ' line 53: killed",
-   "' + ' -> ' - ' line 99: killed",
-   "' + ' -> ' - ' line 129: killed",
-   "' + ' -> ' - ' line 124: killed"
+   "' * ' -> ' + ' line 164: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 248,
-  "sites_total": 279,
+  "mutants": 7,
+  "sites_executed": 7,
+  "sites_total": 7,
   "src": "game/race/race_stats_commit.c",
-  "src_sha": "312dd34e4dc41ce2b258b978cc6c1e92df5e6e6579db96ee17c1f0fa482adc9e"
+  "src_sha": "54b9d29eee92d375c62c49417222b576a0bb193a9f85035d528ad52d56772368",
+  "via": "native-diffcheck"
  },
  "rand": {
   "code_lines": 6,

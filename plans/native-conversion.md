@@ -1822,3 +1822,18 @@ reference port records (`tools/native/targeted/r4_B6_circuit_code_apply.py` 308 
 - `PakEntry`: the placeholder `unk_0` is now `next` (ptr PakEntrySlot), plus `note` +4 (ptr PakNoteHandle), `track` +8, `hhigh` +9, `name` +10 (13 bytes), `ident_a` +24, `ident_b` +28.
 - `ProfileSlot`: `w12` +12, `w16` +16. `PakNote`: `name` +18 (14 bytes).
 - new `CircuitScoreRow` (12 bytes, six halfwords `h`) and root `circuit_scores` (4 rows at 0x80155148), replacing the generated `arr_80155148` (no source used it).
+
+## Round 4, batch B7 (branch `native/r4-B7`)
+
+`race_stats_commit` (race/race_stats_commit.c, ROM 0x800F56E0) is native (includes `native/types.h`). The profile's track record is the 96 big-endian bytes of the note image
+(`pb_at`), read into a `RankWeights`, updated and written back; the session table is `rank_weights[]`; one routine serves both sets (as in `race_stats_commit_mode2`), the second also
+shifts the rank-holder bytes (`places[k / 5].slot[k % 5]`) and the handle words (`rank_ids[table].id[k]`). Every array index is bound-checked (`NAT_AT`).
+
+**Measured.** Recorded calls: 3 (2 of 22 sessions: `pt_race_end`, `pt_circuit`); targeted seeds `tools/native/targeted/r4_b7_race_stats_commit.py`: 324 (1, 2, 4 players, tracks 0 / 2 / 5 with the high byte
+clear and set, insertion at every position of both five-entry lists, empty and filled lists, places 1 to 3 with the car count 1 to 4, elimination rule, note present or not,
+early return, unset handle); `--perturb 24`: 6,860 valid variants of 7,848. `diffcheck` PASS on 7,041 cases. Left out (`tools/native/evidence/r4-B7-skips.tsv`): 123 perturbed variants whose car index byte
+is outside 0..5 (the original reads the car record of a car the table does not have; the native table traps). Mutation `--per 24` with perturbation: 7 of 7 killed (V3 kept; archived in
+`tools/port/data/mutation/wave1.json`).
+
+Shared files touched (additive): `tools/native/heap_types.spec` and the regenerated `game/native/types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md` (`RankWeights`: `first_count`
++72, `second_count` +74, `third_count` +76, `flag_count` +80, `flag_all_samples_count` +82); `tools/native/converted.tsv` row. `core_tests.sh` passes.
