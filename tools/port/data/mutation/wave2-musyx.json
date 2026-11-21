@@ -177,7 +177,7 @@
   "mutants": 12,
   "sites_executed": 30,
   "sites_total": 30,
-  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b2/game/cars/car_slots_shuffle_load.c",
+  "src": "game/cars/car_slots_shuffle_load.c",
   "src_sha": "b8791df7ed0b275a93f1dcfba3043b451470f9eb3646f0124c271f2c6f645d4c",
   "via": "native-diffcheck"
  },
@@ -780,22 +780,26 @@
   "code_lines": 42,
   "equivalent": 0,
   "executed_lines": 42,
-  "killed": 8,
+  "killed": 12,
   "log": [
-   "' == ' -> ' != ' line 49: killed",
-   "' * ' -> ' + ' line 62: killed",
-   "' != ' -> ' == ' line 70: killed",
+   "' >= ' -> ' > ' line 49: killed",
+   "' - ' -> ' + ' line 62: killed",
+   "' * ' -> ' + ' line 65: killed",
+   "' == ' -> ' != ' line 52: killed",
+   "' == ' -> ' != ' line 51: killed",
    "' >= ' -> ' > ' line 47: killed",
-   "' * ' -> ' + ' line 63: killed",
-   "' - ' -> ' + ' line 61: killed",
-   "' == ' -> ' != ' line 50: killed",
-   "' >= ' -> ' > ' line 45: killed"
+   "' != ' -> ' == ' line 72: killed",
+   "' - ' -> ' + ' line 63: killed",
+   "' < ' -> ' <= ' line 60: killed",
+   "' * ' -> ' + ' line 64: killed",
+   "' >= ' -> ' > ' line 56: killed",
+   "' + ' -> ' - ' line 65: killed"
   ],
-  "mutants": 8,
+  "mutants": 12,
   "sites_executed": 18,
   "sites_total": 18,
   "src": "game/audio/gate_node_cross_find.c",
-  "src_sha": "eba18161db0b3cd0017c361af32d40bb28694c5b57b69d55b360e1f947689cdd",
+  "src_sha": "c772ee2e50c26f39fab6aa5d32f534ef2ac7476da42c3decd20081ea3465997e",
   "via": "native-diffcheck"
  },
  "hwBreak": {
@@ -6167,7 +6171,7 @@
   "sites_executed": 37,
   "sites_total": 37,
   "src": "game/frontend/text_glyphs_emit.c",
-  "src_sha": "b6ebc39472896db43c30f7639414745b57111e412f2e7e4282e35d10723a0a1f",
+  "src_sha": "666f274eba3b1b1d65bef6c492df89f174b6ea3bc54043174d2163b2e896d9a0",
   "via": "native-diffcheck"
  },
  "vidGetInternalId": {

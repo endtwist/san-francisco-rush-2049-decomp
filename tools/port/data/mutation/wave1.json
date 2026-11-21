@@ -101,7 +101,7 @@
   "mutants": 12,
   "sites_executed": 58,
   "sites_total": 60,
-  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b2/game/hud/AnimateTrackMap.c",
+  "src": "game/hud/AnimateTrackMap.c",
   "src_sha": "35abc3518d9c4bea144ca7a7f7f100bc2f18fcc1013866c941c4f9768b80d3b7",
   "via": "native-diffcheck"
  },
@@ -714,7 +714,7 @@
   "sites_executed": 12,
   "sites_total": 15,
   "src": "game/camera/anim_object_start.c",
-  "src_sha": "cb331a2a42447e283a6c75d00f2eea4429470bfa1c16052822f6c4046491c2a5",
+  "src_sha": "ebeeb8732b91bd030e64c5363675afe2e829ae245552bad4f864e902b4fcd696",
   "via": "native-diffcheck"
  },
  "anim_path_reset": {
@@ -2698,7 +2698,7 @@
   "mutants": 11,
   "sites_executed": 27,
   "sites_total": 27,
-  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b5/game/objects/debris_object_update.c",
+  "src": "game/objects/debris_object_update.c",
   "src_sha": "36d9e34c9c4134675affaa7d24bbeea9046ef5cda5ced93e2316576cb1ee423c",
   "via": "native-diffcheck"
  },
@@ -4342,7 +4342,7 @@
   "sites_executed": 15,
   "sites_total": 15,
   "src": "game/modes/init_state_begin.c",
-  "src_sha": "a98ccbd52191b9a032fceeaca9b7c7c032fb16a6e345c98863b8f811fdcecdcb",
+  "src_sha": "fb1cb13cd5120d1159219b7b6ec1451edf1250be2a8e0c835b2d0310eeaa1d20",
   "via": "native-diffcheck"
  },
  "init_steady_move_cam": {
@@ -7877,25 +7877,32 @@
   "src_sha": "87bc90539b9332e34faca97591ab4a5dabd4ef515237c7970a571f9115ca00de"
  },
  "road_node_section_find": {
-  "code_lines": 36,
-  "equivalent": 1,
-  "executed_lines": 36,
-  "killed": 7,
+  "cases": 2268,
+  "cases_left_out": 326,
+  "code_lines": 24,
+  "equivalent": 0,
+  "executed_lines": 24,
+  "killed": 12,
   "log": [
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 65: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 47: killed",
-   "' < ' -> ' <= ' line 60: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 62: killed",
-   "' < ' -> ' <= ' line 49: killed",
-   "' + ' -> ' - ' line 72: killed",
-   "' - ' -> ' + ' line 56: killed",
-   "' < ' -> ' <= ' line 51: killed"
+   "' >= ' -> ' > ' line 79: killed",
+   "' >= ' -> ' > ' line 74: killed",
+   "' < ' -> ' <= ' line 71: killed",
+   "' < ' -> ' <= ' line 64: killed",
+   "' - ' -> ' + ' line 67: killed",
+   "' + ' -> ' - ' line 81: killed",
+   "' < ' -> ' <= ' line 63: killed",
+   "' < ' -> ' <= ' line 62: killed",
+   "' < ' -> ' <= ' line 74: killed",
+   "' + 1)' -> ' + 5)' line 81: killed",
+   "' < ' -> ' <= ' line 74: killed",
+   "' >= ' -> ' > ' line 74: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 67,
-  "sites_total": 67,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 12,
   "src": "game/physics/road_node_section_find.c",
-  "src_sha": "8afc0653c5df64d881bbeb13cf4835f02c23cd1926a4be3f69722930fd807b3a"
+  "src_sha": "fe53caa9efa8777dca773caa0c07aaede0ee40681f7bbb3407a6ddaa2a3c5b13",
+  "via": "native-diffcheck"
  },
  "road_node_walk_check": {
   "code_lines": 21,
@@ -8757,7 +8764,7 @@
   "code_lines": 139,
   "equivalent": 0,
   "executed_lines": 112,
-  "killed": 24,
+  "killed": 11,
   "log": [
    "' * ' -> ' + ' line 185: killed",
    "' == ' -> ' != ' line 179: killed",
@@ -8770,30 +8777,12 @@
    "' * ' -> ' + ' line 78: killed",
    "' < ' -> ' <= ' line 95: SURVIVED",
    "' * ' -> ' + ' line 151: killed",
-   "' != ' -> ' == ' line 180: killed",
-   "' == ' -> ' != ' line 178: SURVIVED",
-   "' < ' -> ' <= ' line 136: killed",
-   "' < ' -> ' <= ' line 94: SURVIVED",
-   "' < ' -> ' <= ' line 156: SURVIVED",
-   "' < ' -> ' <= ' line 155: killed",
-   "' - ' -> ' + ' line 92: killed",
-   "' < ' -> ' <= ' line 152: SURVIVED",
-   "' * ' -> ' + ' line 167: killed",
-   "' + ' -> ' - ' line 188: killed",
-   "' != ' -> ' == ' line 191: killed",
-   "' == ' -> ' != ' line 190: killed",
-   "' - ' -> ' + ' line 175: killed",
-   "' * ' -> ' + ' line 86: killed",
-   "' - ' -> ' + ' line 159: SURVIVED",
-   "' * ' -> ' + ' line 144: killed",
-   "' * ' -> ' + ' line 172: killed",
-   "' * ' -> ' + ' line 80: killed",
-   "' > ' -> ' >= ' line 133: killed"
+   "' != ' -> ' == ' line 180: killed"
   ],
-  "mutants": 30,
+  "mutants": 12,
   "sites_executed": 81,
   "sites_total": 101,
-  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b4/game/physics/setFBCollisionForce.c",
+  "src": "game/physics/setFBCollisionForce.c",
   "src_sha": "8f2c89bbab8102312d446b7ba032a9ef976b7d82dadb691b19a2c9864076fa43",
   "via": "native-diffcheck"
  },

@@ -826,7 +826,7 @@
   "sites_executed": 30,
   "sites_total": 30,
   "src": "game/render/race_prepare_step.c",
-  "src_sha": "cfd81a82f41f1c4cd003477b1ce74cadc63042b3d262ef378f52427c18bdd2a8",
+  "src_sha": "a0bbbfb70d3784544bb36c5e48fec9b1989790073f2a4a3428d9772438eb2193",
   "via": "native-diffcheck"
  },
  "respawn_node_select": {

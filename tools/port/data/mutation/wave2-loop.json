@@ -77,7 +77,6 @@
  },
  "RaceStateMachine_Update": {
   "cases": 5802,
-  "cases_left_out": 14,
   "code_lines": 167,
   "equivalent": 0,
   "executed_lines": 167,
@@ -99,7 +98,7 @@
   "mutants": 12,
   "sites_executed": 29,
   "sites_total": 29,
-  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b2/game/race/RaceStateMachine_Update.c",
+  "src": "game/race/RaceStateMachine_Update.c",
   "src_sha": "890ac5b7177d963a5ac946442281f78c424de98992bc63cd6fb8bf01f1bd7270",
   "via": "native-diffcheck"
  },
@@ -578,7 +577,7 @@
   "sites_executed": 4,
   "sites_total": 4,
   "src": "game/frontend/options_defaults_init.c",
-  "src_sha": "03b8cbeb9230b634dfc9732693a1a08a6554f7760f30cbba346170580591f655",
+  "src_sha": "b427ead5e93fa7a711c61f57d78cf7119f6976e602f804f0b3b59ec6979f0a67",
   "via": "native-diffcheck"
  },
  "options_menu_input": {
