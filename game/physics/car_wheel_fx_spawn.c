@@ -12,167 +12,152 @@
  * variant 4 (the node's model comes from the table at 0x8014295A).
  *
  * ROM: 0x8008E408 (1544 bytes)
+ *
+ * Native: the pool is entity_pool over the EffectEntity records effect_entities[] (the records car_effect_entities_update walks); the
+ * allocation is the registry call obj_pool_alloc on the pool's address and its result names a record. The car is game_car[idx] (heading
+ * dir_14, velocity, the speed halfword at +0xF8, the wheel positions as the twelve consecutive floats from dr_tirepos_0_dr_tirepos), the
+ * fired-wheel flags are carflags[idx].flags, the model ids texframes[213 + frame]. vec3_normalize and LookInDir are still registry calls on
+ * addresses: the direction and the matrix go through the frame slots of the unconverted port (48-byte frame, direction at 0, matrix at 12;
+ * audio/nat_frame.h). The random factor is the LCG of seed as rand_float_max computes it. A wheel type above 3 or a car outside the six is a
+ * fault.
  */
+#include <math.h>
+#include <stddef.h>
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_args.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
-static void pp_attach(u32 o);
+#define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
+_Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y) && WHEEL_POS_AT(5, dr_tirepos_1_z) &&
+               WHEEL_POS_AT(6, dr_tirepos_2_x_8C) && WHEEL_POS_AT(7, dr_tirepos_2_y_90) && WHEEL_POS_AT(8, dr_tirepos_2_z_94) &&
+               WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(10, dr_tirepos_3_y) && WHEEL_POS_AT(11, dr_tirepos_3_z),
+               "the wheel positions are not twelve consecutive floats");
+
 void pp_car_wheel_fx_spawn(s16 idx, u32 type);
 
-static
-void pp_attach(u32 o)
+static f32 pp_rand_float_max(f32 max)
 {
-    {
-        s32 h;
-        h = scene_node_create((s32)pp_ld_u16(0x8014295Au + (u32)pp_ld_s16(o + 86 /*Obj.h86*/) * 2u), o + 4 /*Obj.m*/, (s16)-1, 262144);
-        pp_st_s32(o + 52 /*Obj.w52*/, h);
-    }
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
+    return ((f32)((seed.unk_0_0 >> 16) & 32767) * max) / 32768.0f;
 }
 
+/* takes a record of the pool; NULL when it is empty */
+static EffectEntity *fx_alloc(void)
+{
+    u32 n = obj_pool_alloc(nat_map_n64(&entity_pool));
+
+    if (n == 0)
+        return NULL;
+    return &effect_entities[nat_idx((s32)((n - nat_map_n64(&effect_entities[0])) / 88u), 100)];
+}
+
+/* the position, velocity and lift both objects get; the frame word the object is created with is `frame` */
+static void fx_motion(EffectEntity *o, const CarData *car, u32 type, s16 frame)
+{
+    const f32 *wheel = car->dr_tirepos_0_dr_tirepos + nat_idx((s32)type, 4) * 3;
+    f32 r;
+
+    o->position[0] = wheel[0];
+    o->position[1] = wheel[1];
+    o->position[2] = wheel[2];
+    o->velocity[0] = car->dr_vel_x;
+    o->velocity[1] = car->dr_vel_y;
+    o->velocity[2] = car->dr_vel_z;
+    r = pp_rand_float_max(1.0f) - 0.5f;
+    o->frame = frame;
+    o->velocity[0] = o->velocity[0] * r;
+    o->velocity[1] = o->velocity[1] * r;
+    o->velocity[2] = o->velocity[2] * r;
+    o->position[0] = o->position[0] + o->velocity[0];
+    o->position[1] = o->position[1] + o->velocity[1];
+    o->position[2] = o->position[2] + o->velocity[2];
+    o->position[1] = o->position[1] + 1.25f;
+}
+
+static void fx_node(EffectEntity *o, s32 model)
+{
+    s32 h = scene_node_create(model, nat_map_n64(&o->matrix[0]), (s16)-1, 262144);
+
+    o->handle_hi = (s16)((u32)h >> 16);
+    o->index = (s16)h;
+}
 
 void pp_car_wheel_fx_spawn(s16 idx, u32 type)
 {
-    PP_FRAME(_fp, 48);
-    {
-        u32 car;
-        s32 flags;
-        s32 i;
-        s32 j;
-        f32 r;
-        s32 pB1;
-        f32 scale;
-        s32 pC1;
-        s32 pC2;
-        s32 pC3;
-        s32 pC4;
-        s32 pC5;
-        s32 pC6;
-        s32 pC7;
-        s16 speed;
-        s16 aspeed;
-        s32 pD1;
-        s32 pD2;
-        u32 o;
-        s32 snap;
-        s32 pE1;
-        s32 pE2;
-        s32 pE3;
-        s32 pF0;
-        s32 pF1;
-        s32 pF2;
-        s32 pF3;
-        s32 pF4;
-        car = 0x80152818u + (u32)idx * 952u;
-        snap = pp_ld_s32(0x80117498u);
-        speed = (s16)(pp_ld_s16(car + 248 /*Car.h248*/) >> 2);
-        aspeed = pp_f2i_s16(fabsf((f32)speed));
-        if (type > 3)
-            ;
-        switch (type)
-            {
-                case ((u32)0):
-                    if (pp_ld_u32(0x801392D8u + (u32)idx * 4u) & 256)
-                        return;
-                pp_st_u32(0x801392D8u + (u32)idx * 4u, pp_ld_u32(0x801392D8u + (u32)idx * 4u) | 256);
-                break;
-                case ((u32)1):
-                    if (pp_ld_u32(0x801392D8u + (u32)idx * 4u) & 512)
-                        return;
-                pp_st_u32(0x801392D8u + (u32)idx * 4u, pp_ld_u32(0x801392D8u + (u32)idx * 4u) | 512);
-                break;
-                case ((u32)2):
-                    if (pp_ld_u32(0x801392D8u + (u32)idx * 4u) & 1024)
-                        return;
-                pp_st_u32(0x801392D8u + (u32)idx * 4u, pp_ld_u32(0x801392D8u + (u32)idx * 4u) | 1024);
-                break;
-                case ((u32)3):
-                    if (pp_ld_u32(0x801392D8u + (u32)idx * 4u) & 2048)
-                        return;
-                pp_st_u32(0x801392D8u + (u32)idx * 4u, pp_ld_u32(0x801392D8u + (u32)idx * 4u) | 2048);
-                break;
-            }
-        o = obj_pool_alloc(0x8013F1E0u);
-        if (o == 0)
+    const CarData *car = &NAT_AT(game_car, idx);
+    u32 *flags = &NAT_AT(carflags, idx).flags;
+    s16 speed = (s16)((s16)((u32)car->mph_F8 >> 16) >> 2);
+    s16 aspeed = pp_f2i_s16(fabsf((f32)speed));
+    f32 scale = 0.0f;
+    u32 dir = nat_map_n64(NAT_FRAME_SLOT(48, 0));
+    u32 mat = nat_map_n64(NAT_FRAME_SLOT(48, 12));
+    EffectEntity *o;
+    u32 fl;
+    s32 k;
+
+    switch (type) {
+    case 0:
+        if (*flags & 256)
             return;
-        pp_st_f32(o + 64 /*Obj.f64*/, 0.0333333f);
-        pp_st_s16(o + 84 /*Obj.h84*/, idx);
-        pp_st_s32(o + 80 /*Obj.w80*/, flags = (s32)((type << 17) | 16));
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 1 * 4u));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 2 * 4u));
-        vec3_normalize(_fp + 0);
-        LookInDir(_fp + 0, _fp + 12);
-        mat3_copy(_fp + 12, o + 4 /*Obj.m*/);
-        if (aspeed < 90)
-            {
-                if (speed < 0)
-                    {
-                        scale = ((f32)aspeed / 7.0e1f) * 0.75f + 0.25f;
-                    }
-                else
-                    {
-                        scale = ((f32)aspeed / 9.0e1f) * 0.85f + 0.15f;
-                    }
-                for (i = 0; i < 3; i++)
-                    {
-                        for (j = 0; j < 3; j++)
-                            {
-                                pp_st_f32(o + 4 /*Obj.m*/ + (u32)i * 12u + (u32)j * 4u, pp_ld_f32(o + 4 /*Obj.m*/ + (u32)i * 12u + (u32)j * 4u) * scale);
-                            }
-                    }
-            }
-        pp_st_f32(o + 40 /*Obj.pos*/ + 0 * 4u, pp_ld_f32(car + 116 /*Car.wheel*/ + type * 12u + 0 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(car + 116 /*Car.wheel*/ + type * 12u + 1 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 2 * 4u, pp_ld_f32(car + 116 /*Car.wheel*/ + type * 12u + 2 * 4u));
-        pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 0 * 4u));
-        pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 1 * 4u));
-        pp_st_f32(o + 68 /*Obj.vel*/ + 2 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 2 * 4u));
-        r = rand_float_max(1.0f) - 0.5f;
-        pp_st_s16(o + 86 /*Obj.h86*/, 0);
-        pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 0 * 4u) * r);
-        pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 1 * 4u) * r);
-        pp_st_f32(o + 68 /*Obj.vel*/ + 2 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 2 * 4u) * r);
-        pp_st_f32(o + 40 /*Obj.pos*/ + 0 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 0 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 0 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 1 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 1 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 2 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 2 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 2 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 1 * 4u) + 1.25f);
-        pp_st_s32(o + 52 /*Obj.w52*/, scene_node_create((s32)pp_ld_u16(0x8014295Au + 0 * 2u), o + 4 /*Obj.m*/, (s16)-1, 262144));
-        if (snap != pp_ld_s32(0x80117498u))
-            ;
-        o = obj_pool_alloc(0x8013F1E0u);
-        if (o == 0)
+        *flags = *flags | 256;
+        break;
+    case 1:
+        if (*flags & 512)
             return;
-        pp_st_f32(o + 64 /*Obj.f64*/, 0.0333333f);
-        pp_st_s32(o + 80 /*Obj.w80*/, flags);
-        pp_st_s16(o + 84 /*Obj.h84*/, idx);
-        mat3_copy(_fp + 12, o + 4 /*Obj.m*/);
-        if (aspeed < 90)
-            {
-                for (i = 0; i < 3; i++)
-                    {
-                        for (j = 0; j < 3; j++)
-                            {
-                                pp_st_f32(o + 4 /*Obj.m*/ + (u32)i * 12u + (u32)j * 4u, pp_ld_f32(o + 4 /*Obj.m*/ + (u32)i * 12u + (u32)j * 4u) * scale);
-                            }
-                    }
-            }
-        pp_st_f32(o + 40 /*Obj.pos*/ + 0 * 4u, pp_ld_f32(car + 116 /*Car.wheel*/ + type * 12u + 0 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(car + 116 /*Car.wheel*/ + type * 12u + 1 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 2 * 4u, pp_ld_f32(car + 116 /*Car.wheel*/ + type * 12u + 2 * 4u));
-        pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 0 * 4u));
-        pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 1 * 4u));
-        pp_st_f32(o + 68 /*Obj.vel*/ + 2 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 2 * 4u));
-        r = rand_float_max(1.0f) - 0.5f;
-        pp_st_s16(o + 86 /*Obj.h86*/, 4);
-        pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 0 * 4u) * r);
-        pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 1 * 4u) * r);
-        pp_st_f32(o + 68 /*Obj.vel*/ + 2 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 2 * 4u) * r);
-        pp_st_f32(o + 40 /*Obj.pos*/ + 0 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 0 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 0 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 1 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 1 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 2 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 2 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 2 * 4u));
-        pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 1 * 4u) + 1.25f);
-        pp_attach(o);
+        *flags = *flags | 512;
+        break;
+    case 2:
+        if (*flags & 1024)
+            return;
+        *flags = *flags | 1024;
+        break;
+    case 3:
+        if (*flags & 2048)
+            return;
+        *flags = *flags | 2048;
+        break;
     }
+    o = fx_alloc();
+    if (o == NULL)
+        return;
+    o->timer = 0.0333333f;
+    o->car = idx;
+    fl = (type << 17) | 16;
+    o->flags = fl;
+    nat_st_f32(dir + 0 * 4u, car->dir_14[0]);
+    nat_st_f32(dir + 1 * 4u, car->dir_14[1]);
+    nat_st_f32(dir + 2 * 4u, car->dir_14[2]);
+    vec3_normalize(dir);
+    LookInDir(dir, mat);
+    mat3_copy(mat, nat_map_n64(&o->matrix[0]));
+    if (aspeed < 90) {
+        if (speed < 0)
+            scale = ((f32)aspeed / 7.0e1f) * 0.75f + 0.25f;
+        else
+            scale = ((f32)aspeed / 9.0e1f) * 0.85f + 0.15f;
+        for (k = 0; k < 9; k++)
+            o->matrix[k] = o->matrix[k] * scale;
+    }
+    fx_motion(o, car, type, 0);
+    fx_node(o, (s32)NAT_AT(texframes, 213 + 0).tex_id_0);
+    o = fx_alloc();
+    if (o == NULL)
+        return;
+    o->timer = 0.0333333f;
+    o->flags = fl;
+    o->car = idx;
+    mat3_copy(mat, nat_map_n64(&o->matrix[0]));
+    if (aspeed < 90) {
+        for (k = 0; k < 9; k++)
+            o->matrix[k] = o->matrix[k] * scale;
+    }
+    fx_motion(o, car, type, 4);
+    fx_node(o, (s32)NAT_AT(texframes, 213 + 4).tex_id_0);
 }
 
 PPRet pp_thunk_car_wheel_fx_spawn(const PPArg *a)
