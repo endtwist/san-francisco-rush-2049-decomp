@@ -23,6 +23,8 @@
 #include "rom_calls.h"
 
 void battle_scorch_place(const f32 *pos, s32 car);
+struct FlagRecord;
+extern void pp_record_set_flag_8000(struct FlagRecord *rec);   /* render/record_set_flag_8000.c: sets bit 15 of the record's flag halfword (the head of a PolyRecord) */
 
 #define FRAME 0xF8u
 #define SCORCH_PRIM 0x80394888u     /* overlay data: the mark's primitive description (read by prim_alloc) */
@@ -103,7 +105,7 @@ void battle_scorch_place(const f32 *pos, s32 car)
     }
     if (ring->full != 0) {
         idx = ring->next;
-        pp_call_v(0x8008C874u, "i", "record_set_flag_8000", 1, pp_ai(record_n64(NAT_AT(ring->mark, idx))));
+        NAT_CALL(pp_call_v(0x8008C874u, "i", "record_set_flag_8000", 1, pp_ai(record_n64(NAT_AT(ring->mark, idx)))), pp_record_set_flag_8000((struct FlagRecord *)NAT_AT(ring->mark, idx)));
         next = idx + 1;
         ring->next = (u16)next;
         if (!((u16)next < 25))
