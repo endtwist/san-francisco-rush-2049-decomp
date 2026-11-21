@@ -2727,3 +2727,95 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+
+# ---- rest lane L15 (game/frontend/fe10_carsetup.c, game/frontend/fe10_menudraw.c, game/hud/NewMultiBlit.c). Where another lane's block names the same bytes, the line is
+#   written as that lane writes it (marked "also L05/L07/L09/L01"): the integration keeps one copy.
+#   the car-select screen's flags and per-player arrays (the names car_select_* are the ones L07 and L09 use)
+global car_select_ready 0x803B28A8 s8
+global car_select_blit 0x803B28AC ptr
+ptrglobal car_select_blit Blit
+array car_select_cursor_row 0x803B28B8 u32 4 fixed
+array car_select_car 0x803B9FD0 s8 4 fixed
+array car_select_list_index 0x803B9FD4 s8 4 fixed
+array car_select_slot_car 0x803BA018 s16 4 fixed
+array car_select_count 0x803BA020 s16 4 fixed
+array car_select_confirmed 0x803BA028 s8 4 fixed
+global car_select_slot_last 0x803BA00C s8
+global car_select_all_confirmed 0x803BA02C s8
+array car_select_part_sound 0x803BA1D0 s32 4 fixed
+#   (L15) the list of the 13 cars of a player, in car-select order (13 entries a player, 4 players), the cursor row, the top row of the option window and whether the player's
+#   input is armed
+array car_select_list 0x803B9FD8 s8 52 fixed
+array car_select_top_row 0x803BA038 s32 4 fixed
+array car_select_input_armed 0x803BA048 s8 4 fixed
+#   (L15) the car ids in the order the list starts from (13 of the 16 bytes of the overlay's data), the camera values the screen sets (1 view / more views: a float triple each),
+#   the heading a list entry starts with
+array car_select_order 0x803B3010 s8 13 fixed
+array car_select_view_params 0x803B9720 f32 6 fixed
+global car_select_entry_heading 0x803B973C f32
+global car_select_view_scale 0x803B25A8 f32
+#   (also L09) the row window of the screen: seven floats the set-up writes
+array car_select_row_layout 0x803B25AC f32 7 fixed
+#   (L15) the 48 transforms the screen allocates (xform_alloc)
+struct XformRef 4
+  node 0 ptr Xform
+root car_select_xforms 0x803B9AA0 XformRef 48 fixed
+#   (also L09) the boxes of the four players
+struct CarSelectBox 4
+  box 0 ptr arr_80116DE4_t
+root car_select_boxes 0x803B9FC0 CarSelectBox 4 fixed
+#   (also L07, with offset added by L15) a car-select list entry (12 bytes; 13 a player from 0x803B9BC8): the highlight (0..1, rises on the selected entry), the heading (radians),
+#   the entry's distance from the selected one (the selected one is 0, counted round the list) and the car id
+struct CarSelectEntry 12
+  highlight 0 f32
+  heading   4 f32
+  offset    8 s8
+  car       9 s8
+root car_select_entries 0x803B9BC8 CarSelectEntry 52 fixed
+#   (also L07) the two name board matrices of a player (two transforms, 96 bytes a player)
+struct NameBoard 96
+  board 0 Xform[2:48]
+root car_name_boards 0x803B9E40 NameBoard 4 fixed
+#   (also L09) the scene nodes of a player's two arrows
+struct CarSelectArrowNodes 8
+  node 0 s32[2]
+root car_select_arrow_nodes 0x803B25CC CarSelectArrowNodes 4 fixed
+#   (also L07) the option tables of the car select: 13 default entries then 4 rows of 13 (the current option of each car for each player)
+extend car_trans
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_engine
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_tire
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_frame
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_colour
+  defaults 0 s8[13]
+  current 13 s8[52]
+#   (L15) the tune and the variant a car is built with (the option tables 6 and 7: 13 defaults, then the current option of each car for each player)
+array car_tune_choice 0x80111648 s8 65 fixed
+array car_variant_choice 0x8011168C s8 65 fixed
+#   (also L05) one 36-byte descriptor of a blit group (NewMultiBlit); the car-select screen's group is 38 of them
+struct BlitDescriptor 36
+  texname  0  u32
+  dulx     4  s16
+  duly     6  s16
+  width    8  s16
+  height   10 s16
+  top      12 s16
+  bot      14 s16
+  left     16 s16
+  right    18 s16
+  zdepth   20 u32
+  alpha    24 u32
+  animfunc 28 u32
+  animid   32 u32
+root car_select_blits 0x803B2AB8 BlitDescriptor 38 fixed
+#   (also L05) the option rows of the car select reach 201 entries of the texture index table
+count car_tex_index 201
+#   (L15) the record names of the two arrow models of a player (two strings, 12 bytes apart)
+array car_select_arrow_names 0x803B85B0 u8 24 fixed
