@@ -100,7 +100,7 @@ void pp_results_flow_update(void)
             if (NAT_AT(players, unk_801543D4).handle_48->object->note == NULL) {
                 if (circuit.race_index < unk_80154640 - 1) {
                     results_80143CE8.circuit_code_ready = 1;
-                    circuit_code_build(nat_map_n64(&unk_80143EF0));
+                    circuit_code_build(nat_map_n64(entry_name));
                 }
             }
         }

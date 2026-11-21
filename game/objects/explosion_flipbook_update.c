@@ -13,7 +13,7 @@
  * computed from).
  *
  * Native: the node is an EffectNode (count, handle, state = the car, value), the car a CarData, the frame table texframes[164 ...]. The translation of
- * the node's scene object (models[handle].obj + 36, three floats; the model has no record type for the object behind that word yet) is a typed
+ * the node's scene object (the Xform that models[handle].obj points at, position floats) is a typed
  * pointer the thunk hands over (the three floats as a local array, written back); the scorch mark is battle_scorch_place by its registry call, effect_node_free,
  * scene_node_free and car_explosion_spawn registry calls.
  *
@@ -74,20 +74,22 @@ PPRet pp_thunk_explosion_flipbook_update(const PPArg *a)
     EffectNode *node = (EffectNode *)nat_ptr(a[0].v.i);
     f32 local[3];
     f32 *pos = NULL;
-    u32 obj = 0;
-    s32 k;
+    Xform *obj = NULL;
 
-    if ((s16)a[1].v.i != 0 && node->state >= 0 && node->handle >= 0 && node->handle < 600)
-        obj = models[node->handle].obj;
-    if (obj != 0) {
-        for (k = 0; k < 3; k++)
-            local[k] = nt_rdf(obj + 36 + 4u * (u32)k);
+    if ((s16)a[1].v.i != 0 && node->state >= 0 && node->handle >= 0 && node->handle < 600 && models[node->handle].obj != NULL)
+        obj = (Xform *)nat_map_host(nat_map_n64(models[node->handle].obj));
+    if (obj != NULL) {
+        local[0] = obj->pos_x;
+        local[1] = obj->pos_y;
+        local[2] = obj->pos_z;
         pos = local;
     }
     pp_explosion_flipbook_update(node, (s16)a[1].v.i, pos);
-    if (obj != 0)
-        for (k = 0; k < 3; k++)
-            nt_wrf(obj + 36 + 4u * (u32)k, local[k]);
+    if (obj != NULL) {
+        obj->pos_x = local[0];
+        obj->pos_y = local[1];
+        obj->pos_z = local[2];
+    }
     return r;
 }
 const PPPortInfo pp_info_explosion_flipbook_update = { "explosion_flipbook_update", 0x800908A0u, "ii", 'v', 32, pp_thunk_explosion_flipbook_update, 'o' };

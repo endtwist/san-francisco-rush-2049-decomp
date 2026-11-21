@@ -1,15 +1,5 @@
 function	variable	reason
-pp_anim_object_start	node	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_attract_text_draw	blt	the observed values are not in a modelled block (100% none)
-pp_attract_text_draw	t	function not reached by the 22 sessions and no typed caller argument
 pp_blast_effect_spawn	rec	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_camera_scene_dir_get	out	function not reached by the 22 sessions and no typed caller argument
-pp_camera_scene_trigger_update	cam	the observed values are not in a modelled block (100% none)
-pp_car_exhaust_flames_update	src	interior type hud_options+*: the variable is only passed on, no access gives a shape
-pp_car_explosion_spawn	node	interior type ghost+*: the variable is only passed on, no access gives a shape
-pp_car_wheel_fx_spawn	o	interior type track+*: the variable is only passed on, no access gives a shape
-pp_debris_remove	k	function not reached by the 22 sessions and no typed caller argument
-pp_debris_remove	m	no usable type (nostruct)
 pp_ghost_load_inflate	h	function not reached by the 22 sessions and no typed caller argument
 pp_ghost_slot_bind	h	no usable type (nostruct)
 pp_pak_ghost_compress	arg0	function not reached by the 22 sessions and no typed caller argument
@@ -20,10 +10,6 @@ pp_pak_note_scan	temp_v0_3	function not reached by the 22 sessions and no typed 
 pp_render_display_list	rect	function not reached by the 22 sessions and no typed caller argument
 pp_render_view	vp	the observed values are not in a modelled block (100% none)
 pp_scene_node_model_draw	set	mixed evidence: top container heap_80097798_285280 has 49% of the votes
-pp_skid_segment_update	s	interior type track+*: the variable is only passed on, no access gives a shape
-pp_syminit	arg0	mixed evidence: top container Car has 49% of the votes
-pp_trk_road_tube	r0	function not reached by the 22 sessions and no typed caller argument
 pp_venue_object_node_activate	animation	interior type ghost+*: the variable is only passed on, no access gives a shape
 pp_venue_object_spawn_node	node	interior type Car+*: the variable is only passed on, no access gives a shape
 w2_clear	slot	mixed evidence: top container unk_80149774 has 37% of the votes
-w2_msg	v	the observed values are not in a modelled block (100% none)

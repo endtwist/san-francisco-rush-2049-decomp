@@ -114,13 +114,12 @@ static void pp_text_font_tables_refresh(s32 force)
     ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
     NatFontSlotData *data = font_slot_data(slot->p0C);
     u32 p = data->bank;
-    NlFontMetrics *bank;
+    NlFontMetrics *bank = nat_font_bank(p);
     s32 i;
 
-    if (force || p != text.bank) {
-        text.bank = p;
-        text.glyphs = p + NL_FONTHDR_SIZE;
-        bank = nat_font_bank(text.bank);
+    if (force || bank != text.bank) {
+        text.bank = bank;
+        text.glyphs = bank->glyph;
         p += (u32)(bank->hdr.table_count * 12) * 1u + NL_FONTHDR_SIZE;
         if (bank->hdr.kerning != 0) {
             for (i = 0; i < bank->hdr.table_count; i++) {
@@ -133,7 +132,7 @@ static void pp_text_font_tables_refresh(s32 force)
         for (i = 0; i < bank->hdr.table_count; i++)
             text.char_to_glyph[bank->glyph[i].code] = (s16)i;
     }
-    bank = nat_font_bank(text.bank);
+    bank = text.bank;
     if (force) {
         for (i = 0; i < bank->hdr.b11; i++)
             NAT_AT(text.page_tex, i) = (s32)NAT_AT(arr_80151AE8, text.tex_slot).first + i * 36;

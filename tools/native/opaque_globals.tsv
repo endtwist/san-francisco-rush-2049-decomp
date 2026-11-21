@@ -1,11 +1,8 @@
 expr	addr
-g_g_polys	0x801497F8
 g_ghost.slot_table	0x8012E6F8
 g_lang_strs	0x8017A4E4
 g_level.placement_keys	0x801497C0
 gfx_frame.block	0x8015B250
 menu_assets.header	0x8017A4EC
 menu_assets.strings	0x8017A4F0
-road_graph.branches	0x801407FC
-route_pts	0x801407F4
 venue_scene_records	0x801392D0

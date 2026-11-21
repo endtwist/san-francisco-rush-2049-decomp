@@ -63,7 +63,7 @@ pp_audio_options_exit	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd_allo
 pp_audio_options_input	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_audio_options_input	temp_v0_2	SndCmdSlot	native	code-flow	temp_v0_2 = snd_cmd_alloc(): +2 operation byte (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_audio_options_setup	msg	SndCmdSlot	native	code-flow	msg = snd_cmd_alloc(): +2 operation byte (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
-pp_blast_effect_spawn	src	ptrshape_18	shape	shape	4 accesses offsets 0:f32,0:s16,4:f32,8:f32
+pp_blast_effect_spawn	src	ptrshape_4	shape	shape	4 accesses offsets 0:f32,0:s16,4:f32,8:f32
 pp_car_orient_on_path	m	Mat3x3	native	decided	matrix_heading(m, ..) and the floats m[0], m[5], ... of a 3x3 matrix (car_orient_on_path.c)
 pp_car_sfx_play_at	position	Vec3	placeholder	decided	a world position rotated with mat3_mul_vec3 (car_sfx_play_at.c): three floats, the shape of ptr_placeholders.h
 pp_controller_missing_ticker	obj	u32	native	decided	round 4 shape: the table of string entries (lang_text.strs): each entry is an N64 string address, read as a big-endian word at a byte offset (native/nat_str.h); an array of u32
@@ -85,8 +85,6 @@ pp_results_flow_update	msg	SndCmdSlot	native	code-flow	msg = snd_cmd_alloc(): +2
 pp_scene_node_model_draw	node	ghost	native	trace	7370921/10432025 weighted votes
 pp_scene_node_model_draw	parent	ModelRec	native	decided	round 4 shape: the scene node record (Node.obj +8 is the transform pointer; 68-byte ModelRec of models)
 pp_scene_walk	gp	gfxp	placeholder	trace	292984/292984 weighted votes; no native struct of that name
-pp_setFBCollisionForce	m1	ptrshape_9	shape	shape	19 accesses offsets 292:f32,296:f32,300:f32,544:f32,548:f32,552:f32,1008:f32,147
-pp_setFBCollisionForce	m2	ptrshape_10	shape	shape	25 accesses offsets 244:f32,252:f32,256:f32,268:f32,280:f32,288:f32,292:f32,296:
 pp_skid_mark_alloc	color	u8	native	decided	round 4 shape: the colour of a skid mark: three bytes (red, green, blue) read through the pointer, from the colour word at 0x8011AD8C; a pointer to bytes
 pp_skid_segment_update	ns	SkidMark	native	decided	round 4 shape: the skid mark in progress under a tire (start, pos, len_sq, quad, left, right: car_skids_update.c): SkidMark of the pool at 0x80155290
 pp_skid_tire_update	ns	SkidMark	native	decided	round 4 shape: the skid mark in progress under a tire (start, pos, len_sq, dir): SkidMark
@@ -94,14 +92,7 @@ pp_snd_cmd_post_music_stop	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd
 pp_snd_cmd_post_stop_all	temp_v0	SndCmdSlot	native	code-flow	temp_v0 = snd_cmd_alloc(): +2 operation byte (7) (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
 pp_snd_listener_add	d	Vec3	shape	code-flow	d = the listener direction vector read as Vec3 x, y, z
 pp_sound_node_state_assign	node	VenueNode	native	decided	round 4 shape: the world object node (Node.flags +4, metadata +16, index +101, state +108): VenueNode of heap_types.spec
-pp_surface_push_apply	m	ptrshape_17	shape	shape	15 accesses offsets 100:f32,104:f32,108:f32,292:f32,296:f32,300:f32,544:f32,548:
-pp_trk_road_tube	outMatrix	ptrshape_1	shape	shape	1 accesses offsets 16:f32
-pp_trk_road_tube	outPosition	ptrshape_2	shape	shape	1 accesses offsets 4:f32
 pp_trk_surface_probe	mat	Mat3x3	native	decided	round 4 shape: a 3x3 matrix: its rows are normalised with vec3_normalize(mat + 12 * i) and the floats at +12..+20 are read (trk_surface_probe.c); Mat3x3
-pp_trk_surface_probe	out	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
-pp_trk_surface_probe	pos	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
 pp_update_game_data	curve	BodyCurve	native	decided	round 4 shape: the body force curve: nine floats (the converted update_game_data takes const BodyCurve *)
 pp_venue_object_node_activate	node	VenueNode	native	decided	round 4 shape: the world object node (Node.flags +4, handle +12, metadata +16, texture +88, index +101): VenueNode
 pp_voice_play_3d	object	SndCmdSlot	native	code-flow	object = snd_cmd_alloc(): +2 kind, +4 value, +8..+16 position, +20 node (SndCmdSlot of heap_types.spec: the same 24-byte record, +2 kind, +4 value, +8..+16 floats, +20 node)
-pp_world_raycast	end	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32
-pp_world_raycast	start	Vec3	shape	shape	3 accesses offsets 0:f32,4:f32,8:f32

@@ -40478,8 +40478,6 @@ member	ScorchRing	full	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	ScorchRing	next	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	ScorchRing	mark	0x4	8	4	25	4	be	ptr	PolyRecord		heap_types.spec	20
 member	ScorchRing	sprite	0x68	208	2	1	2	be	u16			heap_types.spec	20
-member	SceneObj	m	0x0	0	4	9	4	be	f32			heap_types.spec	20
-member	SceneObj	t	0x24	36	4	3	4	be	f32			heap_types.spec	20
 member	FogColor	r	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	FogColor	g	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	FogColor	b	0x2	2	1	1	1	be	u8			heap_types.spec	20

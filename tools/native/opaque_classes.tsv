@@ -1,20 +1,4 @@
 key	unit	file	line	function	class	rule	base	expression
-track/trk_road_tube.c:58:16:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	58:16	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
-track/trk_road_tube.c:70:17:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	70:17	pp_trk_road_tube	mech	var_index	var:r0	r0 + 88
-track/trk_road_tube.c:70:80:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	70:80	pp_trk_road_tube	mech	var_index	var:r0	r0 + 88
-track/trk_road_tube.c:71:18:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	71:18	pp_trk_road_tube	mech	var_index	var:r0	r0 + 84
-track/trk_road_tube.c:71:91:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	71:91	pp_trk_road_tube	mech	var_index	var:r0	r0 + 84
-track/trk_road_tube.c:75:17:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	75:17	pp_trk_road_tube	mech	var_index	var:r0	r0 + 92
-track/trk_road_tube.c:118:56:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	118:56	pp_trk_road_tube	mech	var_index	var:r0	r0 + 88
-track/trk_road_tube.c:119:96:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	119:96	pp_trk_road_tube	mech	var_index	var:r0	r0 + 84
-track/trk_road_tube.c:119:133:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	119:133	pp_trk_road_tube	mech	var_index	var:r0	r0 + 88
-track/trk_road_tube.c:122:53:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	122:53	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
-track/trk_road_tube.c:122:85:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	122:85	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
-track/trk_road_tube.c:123:25:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	123:25	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
-track/trk_road_tube.c:129:53:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	129:53	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
-track/trk_road_tube.c:129:85:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	129:85	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
-track/trk_road_tube.c:130:25:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	130:25	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
-track/trk_road_tube.c:134:25:ld:f32:%idx*132+?call:	trk_road_tube	track/trk_road_tube.c	134:25	pp_trk_road_tube	mech	var_index	var:r0	r0 + 96
 track/scene_node_model_draw.c:1169:15:ld:s16:?bin17*88+?call:	scene_node_model_draw	track/scene_node_model_draw.c	1169:15	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + 0 * 16u + 2
 track/scene_node_model_draw.c:1179:25:ld:f32:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1179:25	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + (lod - 1) * 16u + 8
 track/scene_node_model_draw.c:1183:18:ld:f32:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1183:18	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + lod * 16u + 8
@@ -32,80 +16,17 @@ track/scene_node_model_draw.c:1319:165:ld:u16:?bin17*88+?call:+lod*16	scene_node
 track/scene_node_model_draw.c:1342:38:ld:u16:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1342:38	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + lod * 16u + 6
 track/scene_node_model_draw.c:1388:37:ld:u16:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1388:37	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + lod * 16u + 6
 track/scene_node_model_draw.c:1431:37:ld:u16:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1431:37	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + lod * 16u + 6
-track/world_raycast.c:87:28:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	87:28	pp_world_raycast	mech	var_index	var:node	node + 4
-track/world_raycast.c:87:63:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	87:63	pp_world_raycast	mech	var_index	var:node	node + 6
-track/world_raycast.c:92:28:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	92:28	pp_world_raycast	mech	var_index	var:node	node + 8
-track/world_raycast.c:92:63:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	92:63	pp_world_raycast	mech	var_index	var:node	node + 10
-track/world_raycast.c:99:73:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	99:73	pp_world_raycast	mech	var_index	var:node	node + 4
-track/world_raycast.c:100:63:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	100:63	pp_world_raycast	mech	var_index	var:node	node + 6
-track/world_raycast.c:101:63:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	101:63	pp_world_raycast	mech	var_index	var:node	node + 8
-track/world_raycast.c:102:73:ld:s16:?call:pp_call_i	world_raycast	track/world_raycast.c	102:73	pp_world_raycast	mech	var_index	var:node	node + 10
-track/world_raycast.c:103:23:ld:u16:?call:pp_call_i+?call:pp_ld_u16*2	world_raycast	track/world_raycast.c	103:23	pp_world_raycast	mech	var_index	var:node	node + 12 + pp_ld_s16(_fp + 36) * 2u
-track/world_raycast.c:104:21:ld:u8:?call:pp_call_i	world_raycast	track/world_raycast.c	104:21	pp_world_raycast	mech	var_index	var:node	node + 3
-track/world_raycast.c:111:29:ld:u8:?unop	world_raycast	track/world_raycast.c	111:29	pp_world_raycast	mech	cursor		p++
-track/world_raycast.c:116:38:ld:u16:?call:+?call:pp_ld_u16*24	world_raycast	track/world_raycast.c	116:38	pp_world_raycast	mech	var_index	var:poly	poly + 0
-track/world_raycast.c:116:88:ld:u16:?call:+?call:pp_ld_u16*24	world_raycast	track/world_raycast.c	116:88	pp_world_raycast	mech	var_index	var:poly	poly + 0
-modes/circuit_session_rebuild.c:58:33:ld:u32:?call:	circuit_session_rebuild	modes/circuit_session_rebuild.c	58:33	pp_circuit_session_rebuild	mech	record_ptr	rec:players:handle	LD(players, pp_ld_u8(0x801543D4u), handle)
-modes/circuit_session_rebuild.c:170:173:ld:u8:*[*[0x2C+*[?call:]]]+?bin9+i*9	circuit_session_rebuild	modes/circuit_session_rebuild.c	170:173	pp_circuit_session_rebuild	hand	expression		info + 20 + (i * 9 + (x >> 3)) * 1u
-modes/playgame_state_change.c:399:155:ld:u32:?call:	playgame_state_change	modes/playgame_state_change.c	399:155	pp_playgame_state_change	mech	record_ptr	rec:players:handle	LD(players, var_a2, handle)
-frontend/results_flow_update.c:32:9:st:u8:?call:pp_call_i	results_flow_update	frontend/results_flow_update.c	32:9	pp_results_flow_update	mech	var_index	var:msg	msg + 2 * 1u
 frontend/results_player_panel_anim.c:53:29:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	53:29	pp_results_player_panel_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
 frontend/results_player_panel_anim.c:56:80:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	56:80	pp_results_player_panel_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x94
 frontend/results_player_panel_anim.c:68:13:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	68:13	pp_results_player_panel_anim	hand	expression		lay - 0x4E
 frontend/results_player_panel_anim.c:23:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	results_player_panel_anim	frontend/results_player_panel_anim.c	23:12	w2_str	hand	two_bases		LD(menu_assets.header) + idx_off
 frontend/results_player_panel_anim.c:23:53:ld:u16:%idx_off+?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	23:53	w2_str	hand	two_bases		LD(menu_assets.header) + idx_off
-frontend/title_text_draw.c:28:17:ld:u32:?call:	title_text_draw	frontend/title_text_draw.c	28:17	pp_title_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 33 * 4u
-frontend/title_text_draw.c:36:17:ld:u32:?call:	title_text_draw	frontend/title_text_draw.c	36:17	pp_title_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 32 * 4u
-frontend/postrace_screen_draw.c:79:44:ld:u16:?call:	postrace_screen_draw	frontend/postrace_screen_draw.c	79:44	pp_postrace_screen_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x36
-frontend/postrace_screen_draw.c:80:23:ld:u32:?call:*5+?call:pp_ld_u16*4	postrace_screen_draw	frontend/postrace_screen_draw.c	80:23	pp_postrace_screen_draw	mech	var_index	var:tt	tt + (LD(g_results.record_kind) * 4)
-frontend/postrace_screen_draw.c:81:40:ld:u16:?call:	postrace_screen_draw	frontend/postrace_screen_draw.c	81:40	pp_postrace_screen_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x36
-frontend/postrace_screen_draw.c:82:9:ld:u32:?call:*5+?call:pp_ld_u16*4	postrace_screen_draw	frontend/postrace_screen_draw.c	82:9	pp_postrace_screen_draw	mech	var_index	var:tt	tt + (LD(g_results.record_kind) * 4)
-frontend/postrace_screen_draw.c:92:49:ld:u16:?call:	postrace_screen_draw	frontend/postrace_screen_draw.c	92:49	pp_postrace_screen_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x6E
-frontend/postrace_screen_draw.c:93:13:ld:u32:?call:+?call:pp_ld_u16*4+r*4	postrace_screen_draw	frontend/postrace_screen_draw.c	93:13	pp_postrace_screen_draw	mech	var_index	var:col	col
 frontend/GetHighScoreName.c:153:137:ld:u8:*[0x80117420]+?call:	GetHighScoreName	frontend/GetHighScoreName.c	153:137	pp_GetHighScoreName	hand	expression		pp_ld_u32(0x80117420u) + LD(name_entry, player, cell) * 1u
 frontend/profile_slots_init.c:50:17:ld:u32:?call:	profile_slots_init	frontend/profile_slots_init.c	50:17	pp_profile_slots_init	hand	expression		pp_ld_u32(LD(default_car, i, object) + 44 )
 frontend/profile_slots_init.c:70:17:st:u32:?call:+i*4	profile_slots_init	frontend/profile_slots_init.c	70:17	pp_profile_slots_init	mech	global_ptr	glob:g_ghost.slot_table	LD(g_ghost.slot_table) + i * 4u
-frontend/prompt_box_title_two_options_draw.c:43:5:ld:u32:?call:	prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	43:5	pp_prompt_box_title_two_options_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3B0
-frontend/prompt_box_title_two_options_draw.c:46:5:ld:u32:?call:+?call:pp_ld_u16*4	prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	46:5	pp_prompt_box_title_two_options_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/prompt_box_title_two_options_draw.c:46:5:ld:u16:?call:	prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	46:5	pp_prompt_box_title_two_options_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/text_glyphs_emit.c:59:24:ld:u8:s3+t2	text_glyphs_emit	frontend/text_glyphs_emit.c	59:24	pp_text_glyphs_emit	hand	two_bases		t2 + s3
-frontend/text_glyphs_emit.c:59:49:ld:u8:s3+t2	text_glyphs_emit	frontend/text_glyphs_emit.c	59:49	pp_text_glyphs_emit	hand	two_bases		t2 + s3 + 1
-frontend/text_glyphs_emit.c:60:24:ld:u8:s3+t2	text_glyphs_emit	frontend/text_glyphs_emit.c	60:24	pp_text_glyphs_emit	hand	two_bases		t2 + s3
-frontend/text_glyphs_emit.c:65:23:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	65:23	pp_text_glyphs_emit	hand	register_name		v0 + 2
-frontend/text_glyphs_emit.c:65:42:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	65:42	pp_text_glyphs_emit	hand	register_name		v0 + 3
-frontend/text_glyphs_emit.c:73:17:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	73:17	pp_text_glyphs_emit	hand	register_name		v0 + 0xA
-frontend/text_glyphs_emit.c:73:44:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	73:44	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:74:23:ld:u8:*[?call:+s1*12]+v1	text_glyphs_emit	frontend/text_glyphs_emit.c	74:23	pp_text_glyphs_emit	hand	expression		pp_ld_u32(LD(g_text.glyphs) + s1 * 12) + v1
-frontend/text_glyphs_emit.c:74:32:ld:u32:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	74:32	pp_text_glyphs_emit	mech	global_ptr	glob:g_text.glyphs	LD(g_text.glyphs) + s1 * 12
-frontend/text_glyphs_emit.c:78:22:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	78:22	pp_text_glyphs_emit	mech	var_index	var:g	g + 5
-frontend/text_glyphs_emit.c:85:18:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	85:18	pp_text_glyphs_emit	mech	var_index	var:g	g + 8
-frontend/text_glyphs_emit.c:86:18:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	86:18	pp_text_glyphs_emit	mech	var_index	var:g	g + 6
-frontend/text_glyphs_emit.c:87:17:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	87:17	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:88:24:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	88:24	pp_text_glyphs_emit	hand	register_name		v0 + 6
-frontend/text_glyphs_emit.c:91:26:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	91:26	pp_text_glyphs_emit	mech	var_index	var:g	g + 9
-frontend/text_glyphs_emit.c:91:48:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	91:48	pp_text_glyphs_emit	mech	var_index	var:g	g + 7
-frontend/text_glyphs_emit.c:96:27:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	96:27	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:96:56:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	96:56	pp_text_glyphs_emit	hand	register_name		v0 + 6
-frontend/text_glyphs_emit.c:97:51:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	97:51	pp_text_glyphs_emit	mech	var_index	var:g	g + 8
-frontend/text_glyphs_emit.c:97:69:ld:u8:?call:+s1*12	text_glyphs_emit	frontend/text_glyphs_emit.c	97:69	pp_text_glyphs_emit	mech	var_index	var:g	g + 6
-frontend/text_glyphs_emit.c:105:13:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	105:13	pp_text_glyphs_emit	hand	register_name		v0 + 9
-frontend/text_glyphs_emit.c:105:42:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	105:42	pp_text_glyphs_emit	hand	register_name		v0 + 7
-frontend/text_glyphs_emit.c:106:42:ld:u8:?call:	text_glyphs_emit	frontend/text_glyphs_emit.c	106:42	pp_text_glyphs_emit	hand	register_name		v0 + 6
 frontend/game_results_exit.c:79:17:ld:u32:?call:	game_results_exit	frontend/game_results_exit.c	79:17	pp_game_results_exit	hand	expression		b - 0x4E
 frontend/game_results_exit.c:38:12:ld:u32:%extra+?call:+?call:pp_ld_u16*4	game_results_exit	frontend/game_results_exit.c	38:12	w2_string	hand	two_bases		tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
 frontend/game_results_exit.c:38:28:ld:u16:%idx_off+?call:	game_results_exit	frontend/game_results_exit.c	38:28	w2_string	hand	two_bases		LD(menu_assets.header) + idx_off
-frontend/prompt_box_text_draw.c:36:5:ld:u32:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	36:5	pp_prompt_box_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x1A0
-frontend/prompt_box_text_draw.c:37:5:ld:u32:?call:+?cond	prompt_box_text_draw	frontend/prompt_box_text_draw.c	37:5	pp_prompt_box_text_draw	hand	expression		LD(g_lang_strs) + (wide ? 0x19C : 0x198)
-frontend/prompt_box_text_draw.c:58:9:ld:u32:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	58:9	pp_prompt_box_text_draw	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3B0
-frontend/prompt_box_text_draw.c:64:9:ld:u32:?call:+?call:pp_ld_u16*4	prompt_box_text_draw	frontend/prompt_box_text_draw.c	64:9	pp_prompt_box_text_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/prompt_box_text_draw.c:64:9:ld:u16:?call:	prompt_box_text_draw	frontend/prompt_box_text_draw.c	64:9	pp_prompt_box_text_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u
-frontend/attract_text_draw.c:46:44:ld:u16:?call:	attract_text_draw	frontend/attract_text_draw.c	46:44	pp_attract_text_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header)
-frontend/attract_text_draw.c:47:19:ld:u32:*[0x80154394]*4+?call:+?call:pp_ld_u16*4	attract_text_draw	frontend/attract_text_draw.c	47:19	pp_attract_text_draw	mech	var_index	var:t	t
-frontend/pause_panel_setup.c:59:49:ld:u16:?call:	pause_panel_setup	frontend/pause_panel_setup.c	59:49	pp_pause_panel_setup	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x70
-frontend/pause_panel_setup.c:60:30:ld:u32:?call:+?call:pp_ld_u16*4+off	pause_panel_setup	frontend/pause_panel_setup.c	60:30	pp_pause_panel_setup	hand	two_bases		tab + off + 4
-frontend/pause_panel_setup.c:39:37:ld:u32:%off+?call:	pause_panel_setup	frontend/pause_panel_setup.c	39:37	w2_str	hand	two_bases		LD(g_lang_strs) + off
-frontend/pause_menu_draw.c:55:35:ld:u32:*[0x8017A4F0]+?call:pp_ld_u16*4+var_s2	pause_menu_draw	frontend/pause_menu_draw.c	55:35	pp_pause_menu_draw	hand	no_base		(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u
-frontend/pause_menu_draw.c:55:76:ld:u16:?call:	pause_menu_draw	frontend/pause_menu_draw.c	55:76	pp_pause_menu_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 112 * 1u
 frontend/audio_options_draw.c:51:23:ld:u32:?call:+?call:pp_ld_u16*4+row*4	audio_options_draw	frontend/audio_options_draw.c	51:23	pp_audio_options_draw	hand	expression		tbl(0x4E) + row * 4u
 frontend/audio_options_draw.c:53:9:ld:u32:?call:+?call:pp_ld_u16*4+row*4	audio_options_draw	frontend/audio_options_draw.c	53:9	pp_audio_options_draw	hand	expression		tbl(0x4E) + row * 4u
 frontend/audio_options_draw.c:65:35:ld:u32:?call:+?call:pp_ld_u16*4	audio_options_draw	frontend/audio_options_draw.c	65:35	pp_audio_options_draw	hand	expression		tbl(0x20)
@@ -150,75 +71,6 @@ frontend/ui_frame_draw.c:352:33:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_dra
 frontend/ui_frame_draw.c:352:33.1:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33.1	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
 frontend/ui_frame_draw.c:352:33:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
 frontend/ui_frame_draw.c:352:33.1:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33.1	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
-input/prompt_box_update.c:134:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	134:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 404 * 1u
-input/prompt_box_update.c:136:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	136:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 408 * 1u
-input/prompt_box_update.c:168:42:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	168:42	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 428 * 1u
-input/prompt_box_update.c:172:42:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	172:42	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 424 * 1u
-input/prompt_box_update.c:176:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	176:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 432 * 1u
-input/prompt_box_update.c:179:206:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	179:206	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 50 * 1u) * 4u
-input/prompt_box_update.c:179:242:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	179:242	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 50 * 1u
-input/prompt_box_update.c:179:305:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	179:305	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 944 * 1u
-input/prompt_box_update.c:183:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	183:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 436 * 1u
-input/prompt_box_update.c:185:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	185:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 440 * 1u
-input/prompt_box_update.c:192:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	192:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 444 * 1u
-input/prompt_box_update.c:194:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	194:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 408 * 1u
-input/prompt_box_update.c:204:183:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	204:183	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 444 * 1u
-input/prompt_box_update.c:204:234:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	204:234	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (pp_ld_u16(LD(menu_assets.header) + 52 * 1u) + 1) * 4u
-input/prompt_box_update.c:204:276:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	204:276	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 52 * 1u
-input/prompt_box_update.c:204:344:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	204:344	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 944 * 1u
-input/prompt_box_update.c:210:183:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	210:183	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 448 * 1u
-input/prompt_box_update.c:210:234:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	210:234	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (pp_ld_u16(LD(menu_assets.header) + 48 * 1u) + 0) * 4u
-input/prompt_box_update.c:210:276:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	210:276	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 48 * 1u
-input/prompt_box_update.c:210:344:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	210:344	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (pp_ld_u16(LD(menu_assets.header) + 48 * 1u) + 1) * 4u
-input/prompt_box_update.c:210:386:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	210:386	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 48 * 1u
-input/prompt_box_update.c:215:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	215:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 452 * 1u
-input/prompt_box_update.c:217:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	217:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 456 * 1u
-input/prompt_box_update.c:224:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	224:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 460 * 1u
-input/prompt_box_update.c:226:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	226:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 440 * 1u
-input/prompt_box_update.c:274:78:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	274:78	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 52 * 1u
-input/prompt_box_update.c:277:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	277:25	pp_prompt_box_update	hand	register_name		var_s1_2 + 1 * 1u
-input/prompt_box_update.c:277:25.1:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	277:25.1	pp_prompt_box_update	hand	register_name		var_s1_2 + 1 * 1u
-input/prompt_box_update.c:286:25:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	286:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 476 * 1u
-input/prompt_box_update.c:295:25:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	295:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 480 * 1u
-input/prompt_box_update.c:304:25:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	304:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 484 * 1u
-camera/camera_scene_trigger_update.c:42:14:ld:u16:?call:+?call:pp_ld_u16*24	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	42:14	pp_camera_scene_trigger_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(car + 1440 + 0 * 2u) * 24u + 2
-camera/camera_scene_trigger_update.c:43:14:ld:u16:?call:+?call:pp_ld_u16*24	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	43:14	pp_camera_scene_trigger_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(car + 1440 + 1 * 2u) * 24u + 2
-camera/camera_scene_trigger_update.c:44:14:ld:u16:?call:+?call:pp_ld_u16*24	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	44:14	pp_camera_scene_trigger_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(car + 1440 + 2 * 2u) * 24u + 2
-camera/camera_scene_trigger_update.c:45:14:ld:u16:?call:+?call:pp_ld_u16*24	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	45:14	pp_camera_scene_trigger_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(car + 1440 + 3 * 2u) * 24u + 2
-camera/camera_scene_trigger_update.c:48:22:ld:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	48:22	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/camera_scene_trigger_update.c:48:76:ld:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	48:76	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/camera_scene_trigger_update.c:50:25:st:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	50:25	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/camera_scene_trigger_update.c:50:63:ld:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	50:63	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/camera_scene_trigger_update.c:52:17:st:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	52:17	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/camera_scene_trigger_update.c:52:55:ld:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	52:55	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/camera_scene_trigger_update.c:56:17:st:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	56:17	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/camera_scene_trigger_update.c:56:55:ld:u32:?call:	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	56:55	pp_camera_scene_trigger_update	mech	var_index	var:sc	sc + 16
-camera/trk_surface_probe.c:72:23:ld:u16:?call:pp_call_i+?call:pp_ld_u16*2	trk_surface_probe	camera/trk_surface_probe.c	72:23	pp_trk_surface_probe	mech	var_index	var:node	node + 12 + pp_ld_s16(_fp_rom + 274) * 2u
-camera/trk_surface_probe.c:73:21:ld:u8:?call:pp_call_i	trk_surface_probe	camera/trk_surface_probe.c	73:21	pp_trk_surface_probe	mech	var_index	var:node	node + 3
-camera/trk_surface_probe.c:81:29:ld:u8:?unop	trk_surface_probe	camera/trk_surface_probe.c	81:29	pp_trk_surface_probe	mech	cursor		p++
-camera/trk_surface_probe.c:87:38:ld:u16:?call:+?call:pp_ld_u16*24	trk_surface_probe	camera/trk_surface_probe.c	87:38	pp_trk_surface_probe	mech	var_index	var:poly	poly + 0
-camera/trk_surface_probe.c:87:87:ld:u16:?call:+?call:pp_ld_u16*24	trk_surface_probe	camera/trk_surface_probe.c	87:87	pp_trk_surface_probe	mech	var_index	var:poly	poly + 0
-camera/trk_surface_probe.c:87:136:ld:u16:?call:+?call:pp_ld_u16*24	trk_surface_probe	camera/trk_surface_probe.c	87:136	pp_trk_surface_probe	mech	var_index	var:poly	poly + 0
-camera/anim_object_start.c:113:37:ld:s32:?call:+j*68	anim_object_start	camera/anim_object_start.c	113:37	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, s, keys) + j * 68u + 64
-camera/anim_object_start.c:115:85:ld:f32:?call:+j*68	anim_object_start	camera/anim_object_start.c	115:85	pp_anim_object_start	mech	var_index	var:k	k + 0 + 0 * 4u
-camera/anim_object_start.c:116:85:ld:f32:?call:+j*68	anim_object_start	camera/anim_object_start.c	116:85	pp_anim_object_start	mech	var_index	var:k	k + 0 + 1 * 4u
-camera/anim_object_start.c:117:85:ld:f32:?call:+j*68	anim_object_start	camera/anim_object_start.c	117:85	pp_anim_object_start	mech	var_index	var:k	k + 0 + 2 * 4u
-camera/anim_object_start.c:123:62:ld:f32:?call:	anim_object_start	camera/anim_object_start.c	123:62	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, s, keys) + 0 * 68u + 0 + 0 * 4u
-camera/anim_object_start.c:124:62:ld:f32:?call:	anim_object_start	camera/anim_object_start.c	124:62	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, s, keys) + 0 * 68u + 0 + 1 * 4u
-camera/anim_object_start.c:125:62:ld:f32:?call:	anim_object_start	camera/anim_object_start.c	125:62	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, s, keys) + 0 * 68u + 0 + 2 * 4u
-camera/anim_object_start.c:144:42:ld:f32:?call:+i*68	anim_object_start	camera/anim_object_start.c	144:42	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, sc, keys) + i * 68u + 60
-camera/anim_object_start.c:146:46:ld:f32:?call:+i*68	anim_object_start	camera/anim_object_start.c	146:46	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, sc, keys) + i * 68u + 60
-camera/anim_object_start.c:152:38:ld:s32:?call:+i*68	anim_object_start	camera/anim_object_start.c	152:38	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, sc, keys) + i * 68u + 64
-camera/anim_object_start.c:152:133:ld:s32:?call:+i*68	anim_object_start	camera/anim_object_start.c	152:133	pp_anim_object_start	mech	record_ptr	rec:heap_80097798_1194272:keys	LDR(heap_80097798_1194272, sc, keys) + i * 68u + 64
-camera/anim_object_start.c:155:129:st:s32:?call:+i*68	anim_object_start	camera/anim_object_start.c	155:129	pp_anim_object_start	mech	var_index	var:_t2	_t2
-camera/anim_object_start.c:155:144:ld:s32:?call:+i*68	anim_object_start	camera/anim_object_start.c	155:144	pp_anim_object_start	mech	var_index	var:_t2	_t2
-camera/anim_object_start.c:180:33:st:s16:?call:pp_call_i	anim_object_start	camera/anim_object_start.c	180:33	pp_anim_object_start	mech	var_index	var:node	node + 4
-camera/anim_object_start.c:181:33:st:s32:?call:pp_call_i	anim_object_start	camera/anim_object_start.c	181:33	pp_anim_object_start	mech	var_index	var:node	node + 20
-camera/anim_object_start.c:182:33:st:u32:?call:pp_call_i	anim_object_start	camera/anim_object_start.c	182:33	pp_anim_object_start	mech	var_index	var:node	node + 12
-camera/anim_object_start.c:185:41:st:f32:?call:pp_call_i	anim_object_start	camera/anim_object_start.c	185:41	pp_anim_object_start	mech	var_index	var:node	node + 16
-camera/anim_object_start.c:190:45:st:f32:?call:pp_call_i	anim_object_start	camera/anim_object_start.c	190:45	pp_anim_object_start	mech	var_index	var:node	node + 16
-camera/anim_object_start.c:192:33:st:u32:?call:pp_call_i	anim_object_start	camera/anim_object_start.c	192:33	pp_anim_object_start	mech	var_index	var:node	node + 0
-camera/tex_anim_init.c:40:56:ld:u32:?call:pp_call_i	tex_anim_init	camera/tex_anim_init.c	40:56	pp_tex_anim_init	hand	expression		MBOX_FindTexture_Err(pp_ld_u32(row + 0 ), _fp + 0, 0, (LD(g_lang) - 1), 1) + 24
 camera/voices_update.c:88:37:ld:s8:*[0x80144C48]+var_s0	voices_update	camera/voices_update.c	88:37	pp_voices_update	mech	var_index	var:temp_v1	temp_v1 + 0 * 1u
 camera/voices_update.c:88:72:ld:s8:*[0x80144C48]+var_s0	voices_update	camera/voices_update.c	88:72	pp_voices_update	mech	var_index	var:temp_v1	temp_v1 + 4 * 1u
 camera/voices_update.c:88:107:ld:s8:*[0x80144C48]+var_s0	voices_update	camera/voices_update.c	88:107	pp_voices_update	mech	var_index	var:temp_v1	temp_v1 + 2 * 1u
@@ -228,8 +80,6 @@ camera/voices_update.c:120:74:ld:s8:*[0x80144C48]+var_s0_2	voices_update	camera/
 camera/voices_update.c:120:111:ld:s32:*[0x80144C48]+var_s0_2	voices_update	camera/voices_update.c	120:111	pp_voices_update	hand	no_base		(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
 camera/voices_update.c:140:41:st:s32:*[0x80144C48]+var_s0_2	voices_update	camera/voices_update.c	140:41	pp_voices_update	mech	var_index	var:temp_v1_3	temp_v1_3 + 8 * 1u
 camera/voices_update.c:141:41:st:s8:*[0x80144C48]+var_s0_2	voices_update	camera/voices_update.c	141:41	pp_voices_update	mech	var_index	var:temp_v1_3	temp_v1_3 + 0 * 1u
-render/race_prepare_step.c:47:5:st:u8:?call:pp_call_i	race_prepare_step	render/race_prepare_step.c	47:5	post_status	hand	no_accessor		SB(m + 2, code);
-render/car_anim_slot_init.c:39:9:st:f32:?call:pp_scene_node_matrix_get	car_anim_slot_init	render/car_anim_slot_init.c	39:9	pp_car_anim_slot_init	hand	no_base		(pp_scene_node_matrix_get(hd) + 40)
 render/render_view.c:47:9:st:s16:%view*16+?call:	render_view	render/render_view.c	47:9	pp_render_view	mech	var_index	var:vp	vp + 0 + 0 + 0 * 2u
 render/render_view.c:48:9:st:s16:%view*16+?call:	render_view	render/render_view.c	48:9	pp_render_view	mech	var_index	var:vp	vp + 0 + 0 + 1 * 2u
 render/render_view.c:49:9:st:s16:%view*16+?call:	render_view	render/render_view.c	49:9	pp_render_view	mech	var_index	var:vp	vp + 0 + 8 + 0 * 2u
@@ -241,32 +91,6 @@ render/render_view.c:175:17:st:s16:%view*16+?call:	render_view	render/render_vie
 render/render_view.c:176:17:st:s16:%view*16+?call:	render_view	render/render_view.c	176:17	pp_render_view	mech	global_ptr	glob:gfx_frame.block	LD(gfx_frame.block) + 64 + view * 16u + 0 + 0 + 1 * 2u
 render/render_view.c:177:17:st:s16:%view*16+?call:	render_view	render/render_view.c	177:17	pp_render_view	mech	global_ptr	glob:gfx_frame.block	LD(gfx_frame.block) + 64 + view * 16u + 0 + 0 + 2 * 2u
 render/render_view.c:189:17:st:s32:?call:	render_view	render/render_view.c	189:17	pp_render_view	mech	global_ptr	glob:gfx_frame.block	LD(gfx_frame.block) + 1664 + 0 + 0 * 16u + 0 * 4u
-objects/object_box_car_collide.c:48:18:ld:f32:?call:	object_box_car_collide	objects/object_box_car_collide.c	48:18	pp_object_box_car_collide	mech	record_ptr	rec:heap_800B2DF8_832:record	LDR(heap_800B2DF8_832, other, record) + 24
-objects/object_box_car_collide.c:64:52:ld:f32:?call:	object_box_car_collide	objects/object_box_car_collide.c	64:52	pp_object_box_car_collide	mech	record_ptr	rec:heap_800B2DF8_832:record	LDR(heap_800B2DF8_832, other, record) + 4
-objects/object_box_car_collide.c:64:149:ld:f32:?call:	object_box_car_collide	objects/object_box_car_collide.c	64:149	pp_object_box_car_collide	mech	record_ptr	rec:heap_800B2DF8_832:record	LDR(heap_800B2DF8_832, other, record) + 0
-objects/object_box_car_collide.c:69:56:ld:f32:?call:	object_box_car_collide	objects/object_box_car_collide.c	69:56	pp_object_box_car_collide	mech	record_ptr	rec:heap_800B2DF8_832:record	LDR(heap_800B2DF8_832, other, record) + 16
-objects/object_box_car_collide.c:69:154:ld:f32:?call:	object_box_car_collide	objects/object_box_car_collide.c	69:154	pp_object_box_car_collide	mech	record_ptr	rec:heap_800B2DF8_832:record	LDR(heap_800B2DF8_832, other, record) + 20
-objects/object_box_car_collide.c:74:60:ld:f32:?call:	object_box_car_collide	objects/object_box_car_collide.c	74:60	pp_object_box_car_collide	mech	record_ptr	rec:heap_800B2DF8_832:record	LDR(heap_800B2DF8_832, other, record) + 8
-objects/object_box_car_collide.c:74:157:ld:f32:?call:	object_box_car_collide	objects/object_box_car_collide.c	74:157	pp_object_box_car_collide	mech	record_ptr	rec:heap_800B2DF8_832:record	LDR(heap_800B2DF8_832, other, record) + 12
-objects/car_explosion_spawn.c:34:17:st:u32:?call:pp_call_i	car_explosion_spawn	objects/car_explosion_spawn.c	34:17	pp_car_explosion_spawn	mech	var_index	var:node	node + 20
-objects/car_explosion_spawn.c:35:17:st:f32:?call:pp_call_i	car_explosion_spawn	objects/car_explosion_spawn.c	35:17	pp_car_explosion_spawn	mech	var_index	var:node	node + 16
-objects/car_explosion_spawn.c:36:17:st:s16:?call:pp_call_i	car_explosion_spawn	objects/car_explosion_spawn.c	36:17	pp_car_explosion_spawn	mech	var_index	var:node	node + 8
-objects/car_explosion_spawn.c:89:17:st:u32:?call:pp_call_i	car_explosion_spawn	objects/car_explosion_spawn.c	89:17	pp_car_explosion_spawn	mech	var_index	var:node	node + 0
-objects/explosion_flipbook_update.c:38:17:st:f32:?call:	explosion_flipbook_update	objects/explosion_flipbook_update.c	38:17	pp_explosion_flipbook_update	mech	record_ptr	rec:models:obj	LD(models, pp_ld_s16(node + 6 ), obj) + 9 * 4u
-objects/explosion_flipbook_update.c:39:17:st:f32:?call:	explosion_flipbook_update	objects/explosion_flipbook_update.c	39:17	pp_explosion_flipbook_update	mech	record_ptr	rec:models:obj	LD(models, pp_ld_s16(node + 6 ), obj) + 10 * 4u
-objects/explosion_flipbook_update.c:40:17:st:f32:?call:	explosion_flipbook_update	objects/explosion_flipbook_update.c	40:17	pp_explosion_flipbook_update	mech	record_ptr	rec:models:obj	LD(models, pp_ld_s16(node + 6 ), obj) + 11 * 4u
-objects/car_exhaust_flames_update.c:81:38:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	81:38	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 3 * 4u
-objects/car_exhaust_flames_update.c:81:79:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	81:79	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 3 * 4u
-objects/car_exhaust_flames_update.c:81:121:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	81:121	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 36 + 0 * 4u
-objects/car_exhaust_flames_update.c:82:38:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	82:38	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 4 * 4u
-objects/car_exhaust_flames_update.c:82:79:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	82:79	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 4 * 4u
-objects/car_exhaust_flames_update.c:82:121:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	82:121	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 36 + 1 * 4u
-objects/car_exhaust_flames_update.c:83:38:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	83:38	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 5 * 4u
-objects/car_exhaust_flames_update.c:83:79:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	83:79	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 5 * 4u
-objects/car_exhaust_flames_update.c:83:121:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	83:121	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 36 + 2 * 4u
-objects/car_exhaust_flames_update.c:84:37:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	84:37	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 6 * 4u
-objects/car_exhaust_flames_update.c:85:37:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	85:37	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 7 * 4u
-objects/car_exhaust_flames_update.c:86:37:ld:f32:?call:	car_exhaust_flames_update	objects/car_exhaust_flames_update.c	86:37	pp_car_exhaust_flames_update	mech	var_index	var:src	src + 0 + 8 * 4u
 audio/venue_placements_spawn.c:400:53:ld:s16:?call:+offset	venue_placements_spawn	audio/venue_placements_spawn.c	400:53	pp_venue_placements_spawn	mech	global_ptr	glob:venue_scene_records	LD(venue_scene_records) + offset * 1u + 22
 audio/venue_placements_spawn.c:402:49:ld:s16:?call:+offset	venue_placements_spawn	audio/venue_placements_spawn.c	402:49	pp_venue_placements_spawn	mech	global_ptr	glob:venue_scene_records	LD(venue_scene_records) + offset * 1u + 20
 audio/venue_placements_spawn.c:404:55:ld:u32:?call:+offset	venue_placements_spawn	audio/venue_placements_spawn.c	404:55	pp_venue_placements_spawn	mech	global_ptr	glob:venue_scene_records	LD(venue_scene_records) + offset * 1u + 28
@@ -289,99 +113,11 @@ audio/venue_placements_spawn.c:458:31:ld:u32:?call:+i*4	venue_placements_spawn	a
 audio/venue_placements_spawn.c:464:41:st:u32:?call:+i*4	venue_placements_spawn	audio/venue_placements_spawn.c	464:41	pp_venue_placements_spawn	mech	global_ptr	glob:g_level.placement_keys	LD(g_level.placement_keys) + i * 4u
 audio/venue_placements_spawn.c:469:36:ld:u32:?call:+i*4	venue_placements_spawn	audio/venue_placements_spawn.c	469:36	pp_venue_placements_spawn	mech	global_ptr	glob:g_level.placement_keys	LD(g_level.placement_keys) + i * 4u
 audio/venue_placements_spawn.c:471:33:st:u32:?call:+i*4	venue_placements_spawn	audio/venue_placements_spawn.c	471:33	pp_venue_placements_spawn	mech	global_ptr	glob:g_level.placement_keys	LD(g_level.placement_keys) + i * 4u
-audio/musyx/hw_voice_build_sfd.c:53:10:ld:u16:?call:	hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	53:10	pp_hw_voice_build_sfd	hand	no_accessor		BLOCK();
-audio/musyx/hw_voice_build_sfd.c:282:10:ld:u16:?call:	hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	282:10	pp_hw_voice_build_sfd	hand	no_accessor		BLOCK();
-race/race_car_reset_check.c:121:79:ld:u32:*[0x18+sp]*16+?call:	race_car_reset_check	race/race_car_reset_check.c	121:79	pp_race_car_reset_check	hand	expression		LD(road_graph.branches) + pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 
-race/race_car_reset_check.c:122:79:ld:u32:*[0x18+sp]*16+?call:	race_car_reset_check	race/race_car_reset_check.c	122:79	pp_race_car_reset_check	hand	expression		LD(road_graph.branches) + pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 
-race/race_car_reset_check.c:123:79:ld:u32:*[0x18+sp]*16+?call:	race_car_reset_check	race/race_car_reset_check.c	123:79	pp_race_car_reset_check	hand	expression		LD(road_graph.branches) + pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 
-race/race_car_reset_check.c:127:69:ld:s16:*[0x1C+sp]*6+?call:	race_car_reset_check	race/race_car_reset_check.c	127:69	pp_race_car_reset_check	mech	global_ptr	glob:route_pts	LD(route_pts) + pp_ld_s32(_fp + 28) * 6u + 0
-race/race_car_reset_check.c:128:69:ld:s16:*[0x1C+sp]*6+?call:	race_car_reset_check	race/race_car_reset_check.c	128:69	pp_race_car_reset_check	mech	global_ptr	glob:route_pts	LD(route_pts) + pp_ld_s32(_fp + 28) * 6u + 2
-race/race_car_reset_check.c:129:69:ld:s16:*[0x1C+sp]*6+?call:	race_car_reset_check	race/race_car_reset_check.c	129:69	pp_race_car_reset_check	mech	global_ptr	glob:route_pts	LD(route_pts) + pp_ld_s32(_fp + 28) * 6u + 4
-race/RaceStateMachine_Update.c:27:5:st:u8:?call:pp_call_i	RaceStateMachine_Update	race/RaceStateMachine_Update.c	27:5	w2_msg	mech	var_index	var:v	v + 2
-race/race_stats_commit.c:42:31:ld:u32:?call:	race_stats_commit	race/race_stats_commit.c	42:31	pp_race_stats_commit	mech	record_ptr	rec:players:handle	LD(players, player, handle)
-race/race_stats_commit.c:50:61:ld:u32:?call:	race_stats_commit	race/race_stats_commit.c	50:61	pp_race_stats_commit	mech	record_ptr	rec:players:handle	LD(players, player, handle)
-race/race_stats_commit.c:76:71:ld:u32:?call:	race_stats_commit	race/race_stats_commit.c	76:71	pp_race_stats_commit	mech	record_ptr	rec:players:handle	LD(players, player, handle)
-race/race_stats_commit.c:110:71:ld:u32:?call:	race_stats_commit	race/race_stats_commit.c	110:71	pp_race_stats_commit	mech	record_ptr	rec:players:handle	LD(players, player, handle)
-cars/respawn_node_select.c:75:35:ld:s16:?call:+?cond*6	respawn_node_select	cars/respawn_node_select.c	75:35	pp_respawn_node_select	mech	var_index	var:nd	nd
-cars/respawn_node_select.c:75:60:ld:s16:?call:+?cond*6	respawn_node_select	cars/respawn_node_select.c	75:60	pp_respawn_node_select	mech	var_index	var:nd	nd + 4
-cars/respawn_node_select.c:127:23:ld:u8:*[0x84+sp]*16+?call:	respawn_node_select	cars/respawn_node_select.c	127:23	pp_respawn_node_select	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + k * 16u
-cars/respawn_node_select.c:130:23:ld:u8:*[0x84+sp]*16+?call:	respawn_node_select	cars/respawn_node_select.c	130:23	pp_respawn_node_select	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + k * 16u
-cars/respawn_node_select.c:154:39:ld:u32:*[0x84+sp]*16+?call:	respawn_node_select	cars/respawn_node_select.c	154:39	pp_respawn_node_select	hand	register_name		a1 + 0xC
-cars/respawn_node_select.c:172:31:ld:s8:*[0x84+sp]*16+?call:	respawn_node_select	cars/respawn_node_select.c	172:31	pp_respawn_node_select	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + k * 16u + 8
-physics/gate_path_lengths_compute.c:122:22:ld:s16:?call:+?call:pp_call_i*8	gate_path_lengths_compute	physics/gate_path_lengths_compute.c	122:22	pp_gate_path_lengths_compute	mech	record_ptr	rec:routes:points	LD(routes, 0, points) + (path_point_next(var_v0_3, 0) * 8) * 1u + 0 * 1u
-physics/gate_path_lengths_compute.c:122:118:ld:s16:?call:+var_v0_3*8	gate_path_lengths_compute	physics/gate_path_lengths_compute.c	122:118	pp_gate_path_lengths_compute	mech	record_ptr	rec:routes:points	LD(routes, 0, points) + temp_s0 * 1u + 0 * 1u
-physics/gate_path_lengths_compute.c:123:22:ld:s16:?call:+?call:pp_call_i*8	gate_path_lengths_compute	physics/gate_path_lengths_compute.c	123:22	pp_gate_path_lengths_compute	mech	record_ptr	rec:routes:points	LD(routes, 0, points) + (path_point_next(var_v0_3, 0) * 8) * 1u + 2 * 1u
-physics/gate_path_lengths_compute.c:123:118:ld:s16:?call:+var_v0_3*8	gate_path_lengths_compute	physics/gate_path_lengths_compute.c	123:118	pp_gate_path_lengths_compute	mech	record_ptr	rec:routes:points	LD(routes, 0, points) + temp_s0 * 1u + 2 * 1u
-physics/gate_path_lengths_compute.c:125:27:ld:s16:?call:+?call:pp_call_i*8	gate_path_lengths_compute	physics/gate_path_lengths_compute.c	125:27	pp_gate_path_lengths_compute	mech	record_ptr	rec:routes:points	LD(routes, 0, points) + (path_point_next(var_v0_3, 0) * 8) * 1u + 4 * 1u
-physics/gate_path_lengths_compute.c:125:123:ld:s16:?call:+var_v0_3*8	gate_path_lengths_compute	physics/gate_path_lengths_compute.c	125:123	pp_gate_path_lengths_compute	mech	var_index	var:temp_v1	temp_v1 + 4 * 1u
-physics/gate_path_lengths_compute.c:127:19:ld:u8:?call:+var_v0_3*8	gate_path_lengths_compute	physics/gate_path_lengths_compute.c	127:19	pp_gate_path_lengths_compute	mech	var_index	var:temp_v1	temp_v1 + 6 * 1u
 physics/venue_object_node_activate.c:49:25:st:s16:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	49:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 4
 physics/venue_object_node_activate.c:50:25:st:u32:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	50:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 20
 physics/venue_object_node_activate.c:51:25:st:u32:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	51:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 12
 physics/venue_object_node_activate.c:52:25:st:f32:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	52:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 16
 physics/venue_object_node_activate.c:53:25:st:u32:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	53:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 0
-physics/skid_segment_update.c:127:9:ld:u32:?call:pp_skid_mark_alloc	skid_segment_update	physics/skid_segment_update.c	127:9	pp_skid_segment_update	mech	var_index	var:s	s + 12
-physics/car_wheel_fx_spawn.c:97:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	97:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 64
-physics/car_wheel_fx_spawn.c:98:9:st:s16:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	98:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 84
-physics/car_wheel_fx_spawn.c:99:9:st:s32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	99:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 80
-physics/car_wheel_fx_spawn.c:120:33:st:f32:?call:pp_call_i+i*12+j*4	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	120:33	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 4 + i * 12u + j * 4u
-physics/car_wheel_fx_spawn.c:120:89:ld:f32:?call:pp_call_i+i*12+j*4	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	120:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 4 + i * 12u + j * 4u
-physics/car_wheel_fx_spawn.c:124:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	124:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 0 * 4u
-physics/car_wheel_fx_spawn.c:125:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	125:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:126:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	126:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 2 * 4u
-physics/car_wheel_fx_spawn.c:127:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	127:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:128:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	128:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:129:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	129:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:131:9:st:s16:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	131:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 86
-physics/car_wheel_fx_spawn.c:132:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	132:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:132:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	132:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:133:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	133:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:133:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	133:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:134:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	134:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:134:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	134:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:135:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	135:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 0 * 4u
-physics/car_wheel_fx_spawn.c:135:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	135:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 0 * 4u
-physics/car_wheel_fx_spawn.c:135:89:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	135:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:136:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	136:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:136:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	136:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:136:89:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	136:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:137:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	137:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 2 * 4u
-physics/car_wheel_fx_spawn.c:137:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	137:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 2 * 4u
-physics/car_wheel_fx_spawn.c:137:89:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	137:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:138:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	138:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:138:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	138:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:139:9:st:s32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	139:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 52
-physics/car_wheel_fx_spawn.c:145:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	145:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 64
-physics/car_wheel_fx_spawn.c:146:9:st:s32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	146:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 80
-physics/car_wheel_fx_spawn.c:147:9:st:s16:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	147:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 84
-physics/car_wheel_fx_spawn.c:155:33:st:f32:?call:pp_call_i+i*12+j*4	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	155:33	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 4 + i * 12u + j * 4u
-physics/car_wheel_fx_spawn.c:155:89:ld:f32:?call:pp_call_i+i*12+j*4	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	155:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 4 + i * 12u + j * 4u
-physics/car_wheel_fx_spawn.c:159:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	159:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 0 * 4u
-physics/car_wheel_fx_spawn.c:160:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	160:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:161:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	161:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 2 * 4u
-physics/car_wheel_fx_spawn.c:162:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	162:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:163:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	163:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:164:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	164:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:166:9:st:s16:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	166:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 86
-physics/car_wheel_fx_spawn.c:167:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	167:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:167:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	167:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:168:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	168:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:168:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	168:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:169:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	169:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:169:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	169:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:170:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	170:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 0 * 4u
-physics/car_wheel_fx_spawn.c:170:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	170:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 0 * 4u
-physics/car_wheel_fx_spawn.c:170:89:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	170:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 0 * 4u
-physics/car_wheel_fx_spawn.c:171:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	171:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:171:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	171:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:171:89:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	171:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 1 * 4u
-physics/car_wheel_fx_spawn.c:172:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	172:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 2 * 4u
-physics/car_wheel_fx_spawn.c:172:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	172:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 2 * 4u
-physics/car_wheel_fx_spawn.c:172:89:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	172:89	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 68 + 2 * 4u
-physics/car_wheel_fx_spawn.c:173:9:st:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	173:9	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_wheel_fx_spawn.c:173:48:ld:f32:?call:pp_call_i	car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	173:48	pp_car_wheel_fx_spawn	mech	var_index	var:o	o + 40 + 1 * 4u
-physics/car_skids_update.c:195:243:ld:u16:?call:+?call:pp_ld_u16*24	car_skids_update	physics/car_skids_update.c	195:243	pp_car_skids_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(m + 1440 + i * 2u) * 24u + 2
-physics/surface_push_apply.c:63:29:ld:u16:?call:+?call:pp_ld_u16*24	surface_push_apply	physics/surface_push_apply.c	63:29	pp_surface_push_apply	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(m + 1440 + i * 2u) * 24u + 2
 physics/race_hud_and_hint_update.c:37:41:st:f32:?host	race_hud_and_hint_update	physics/race_hud_and_hint_update.c	37:41	pp_race_hud_and_hint_update	hand	expression		icon_f[i][j]
 physics/race_hud_and_hint_update.c:38:41:st:s16:?host	race_hud_and_hint_update	physics/race_hud_and_hint_update.c	38:41	pp_race_hud_and_hint_update	hand	expression		icon_h[i][j]
 physics/race_hud_and_hint_update.c:86:17:ld:u32:*[0x80154394]*4+?call:+?call:pp_ld_u16*4	race_hud_and_hint_update	physics/race_hud_and_hint_update.c	86:17	pp_race_hud_and_hint_update	hand	two_bases		LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header)) * 4u + pp_ld_u32(hint) * 4u
@@ -433,7 +169,6 @@ physics/venue_object_spawn_node.c:348:25:st:s32:?call:pp_call_i	venue_object_spa
 physics/venue_object_spawn_node.c:353:29:st:s32:?call:pp_call_i	venue_object_spawn_node	physics/venue_object_spawn_node.c	353:29	pp_venue_object_spawn_node	mech	var_index	var:node	node + 8
 physics/venue_object_spawn_node.c:353:62:ld:s32:%index*36+?call:	venue_object_spawn_node	physics/venue_object_spawn_node.c	353:62	pp_venue_object_spawn_node	mech	global_ptr	glob:venue_scene_records	LD(venue_scene_records) + index * 36u + 32
 physics/venue_object_spawn_node.c:359:33:st:u32:?call:pp_call_i	venue_object_spawn_node	physics/venue_object_spawn_node.c	359:33	pp_venue_object_spawn_node	hand	expression		obj_pool_alloc(0x80151AA8u) + 1 * 4u
-save/ghost_record_match.c:27:17:ld:u32:?call:	ghost_record_match	save/ghost_record_match.c	27:17	pp_ghost_record_match	mech	record_ptr	rec:players:handle	LD(players, 0, handle)
 save/pak_note_scan.c:109:91:ld:u32:?call:pp_call_i	pak_note_scan	save/pak_note_scan.c	109:91	pp_pak_note_scan	mech	var_index	var:temp_v0_3	temp_v0_3
 save/pak_note_scan.c:121:89:st:u32:?call:pp_call_i	pak_note_scan	save/pak_note_scan.c	121:89	pp_pak_note_scan	mech	var_index	var:temp_v0_3	temp_v0_3
 save/blast_effect_spawn.c:49:13:st:u32:?call:pp_call_i	blast_effect_spawn	save/blast_effect_spawn.c	49:13	pp_blast_effect_spawn	hand	register_name		t0 + 0x14
@@ -458,16 +193,6 @@ save/pak_ghost_compress.c:73:9:ld:u32:?call:pp_call_i	pak_ghost_compress	save/pa
 hud/hud_finish_panel_anim.c:82:33:ld:u32:?call:	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	82:33	pp_hud_finish_panel_anim	mech	record_ptr	rec:players:handle	LD(players, me, handle)
 hud/hud_finish_panel_anim.c:135:31:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	135:31	pp_hud_finish_panel_anim	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u + pos * 4u
 hud/hud_finish_panel_anim.c:135:67:ld:u16:?call:	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	135:67	pp_hud_finish_panel_anim	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x6E
-hud/AnimateTrackMap.c:83:25:st:u8:*[0x18+?call:]+?call:pp_div_s32+px	AnimateTrackMap	hud/AnimateTrackMap.c	83:25	pp_AnimateTrackMap	hand	expression		pp_ld_u32(LDR(rec13, blt, info) + 24 ) + (pp_div_s32(pz * pp_ld_s32(0x801161C4u), 2) + px) * 1u
-hud/AnimateTrackMap.c:83:34:ld:u32:?call:	AnimateTrackMap	hud/AnimateTrackMap.c	83:34	pp_AnimateTrackMap	mech	record_ptr	rec:rec13:info	LDR(rec13, blt, info) + 24
-hud/AnimateTrackMap.c:92:77:ld:u32:?call:+j*16	AnimateTrackMap	hud/AnimateTrackMap.c	92:77	pp_AnimateTrackMap	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + j * 16u + 12
-hud/AnimateTrackMap.c:92:193:ld:u32:?call:+j*16	AnimateTrackMap	hud/AnimateTrackMap.c	92:193	pp_AnimateTrackMap	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + j * 16u + 12
-hud/AnimateTrackMap.c:92:279:ld:u16:?call:+j*16	AnimateTrackMap	hud/AnimateTrackMap.c	92:279	pp_AnimateTrackMap	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + j * 16u + 10
-hud/AnimateTrackMap.c:97:29:ld:u8:?call:+j*16	AnimateTrackMap	hud/AnimateTrackMap.c	97:29	pp_AnimateTrackMap	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + j * 16u + 0
-hud/AnimateTrackMap.c:99:42:ld:u16:?call:+j*16	AnimateTrackMap	hud/AnimateTrackMap.c	99:42	pp_AnimateTrackMap	mech	global_ptr	glob:road_graph.branches	LD(road_graph.branches) + j * 16u + 10
-hud/AnimateTrackMap.c:103:34:ld:s16:?call:+i*6	AnimateTrackMap	hud/AnimateTrackMap.c	103:34	pp_AnimateTrackMap	mech	global_ptr	glob:route_pts	LD(route_pts) + i * 6u + 0 + 0 * 2u
-hud/AnimateTrackMap.c:104:34:ld:s16:?call:+i*6	AnimateTrackMap	hud/AnimateTrackMap.c	104:34	pp_AnimateTrackMap	mech	global_ptr	glob:route_pts	LD(route_pts) + i * 6u + 0 + 2 * 2u
-hud/AnimateTrackMap.c:112:47:ld:u32:?call:	AnimateTrackMap	hud/AnimateTrackMap.c	112:47	pp_AnimateTrackMap	mech	record_ptr	rec:rec13:info	LDR(rec13, blt, info) + 24
 hud/hud_coin_icons_draw.c:61:47:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	61:47	pp_hud_coin_icons_draw	hand	expression		a0 - 0x20
 hud/hud_coin_icons_draw.c:62:74:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	62:74	pp_hud_coin_icons_draw	hand	expression		a0 - 0x1C
 hud/hud_coin_icons_draw.c:70:55:ld:s32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	70:55	pp_hud_coin_icons_draw	hand	expression		a0 - 0x20

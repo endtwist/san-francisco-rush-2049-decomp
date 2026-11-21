@@ -15,7 +15,7 @@
  *
  * Native: the latch is unk_801146F4, the game state word gstate, the order tables rr_list / ai_list (rr_count is the word whose upper half is
  * the original's halfword count, as in munge_gLink_data), the player records players[] with the car slot as their first byte (raw_0), the fog colours
- * the rows of battle_state.fog indexed by the track slot old_trans[4].unlocked, the field of view scale (the float of the record one past the
+ * the rows of battle_state.fog indexed by the track slot old_trans_flag, the field of view scale (the float of the record one past the
  * last car) unk_80154188.unk_0_f32, and the battle and stunt state of modes 6 and 4 the named blocks cleared below. The ROM memset
  * (0x80002790) is the C memset on those blocks. Every other callee is a registry call.
  *
@@ -163,8 +163,8 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         race_lap_state_reset();
     }
     /* countdown start */
-    if (old_trans[4].unlocked < 0x13)
-        old_trans[4].unlocked = track_index;
+    if (old_trans_flag < 0x13)
+        old_trans_flag = track_index;
     if ((gstate & DEMO) == 0) {
         FIELD_OF_VIEW = 90.0f;
         viewport_fullscreen_set();
@@ -180,7 +180,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     tex_anim_init();
     no_hud = 0;
     for (i = 0; i < nplayers; i++) {
-        FogColor *fog = &NAT_AT(battle_state.fog, old_trans[4].unlocked);
+        FogColor *fog = &NAT_AT(battle_state.fog, old_trans_flag);
 
         view_fog_set(1000, 999, fog->r, fog->g, fog->b, 0xFF, i);
         view_fog_update(i, nat_map_n64(views[nb_idx(i, 4)].pos_24));

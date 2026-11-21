@@ -17,7 +17,7 @@
  * ROM: 0x800930A4 (2684 bytes)  car_exhaust_flames_update
  * ROM: none (C helper)  et_rand
  *
- * Native: the three flame models are the car part slot's ids 1 to 3 (CarPartSlot), their scene objects SceneObj records made at the address of the model's obj word (a
+ * Native: the three flame models are the car part slot's ids 1 to 3 (CarPartSlot), their scene objects the Xform that the model's obj word points at (a
  * matrix and a translation), the source the object of id 0; the car is a CarData (scale_374, mph_F8_, the flags), its state a Car (throttle, rpm, respawn). The colour
  * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are registry calls with the objects' addresses.
  */
@@ -37,9 +37,14 @@ s32 pp_et_rand(void)
     return (seed.unk_0_0 >> 16) & 32767;
 }
 
-static SceneObj *scene_obj_of(s32 handle)
+static Xform *scene_obj_of(s32 handle)
 {
-    return (SceneObj *)nat_obj_at(NAT_SID_SceneObj, NAT_AT(models, (s16)handle).obj);
+    return (Xform *)nat_map_host(nat_map_n64(NAT_AT(models, (s16)handle).obj));
+}
+
+static f32 xform_pos_get(const Xform *x, s32 axis)
+{
+    return axis == 0 ? x->pos_x : axis == 1 ? x->pos_y : x->pos_z;
 }
 
 /* the scale of the flame matrix rows: one component of the car's scale vector, flickering by the random generator */
@@ -60,8 +65,8 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
     CarPartSlot *mdl = &NAT_AT(car_part_slots, idx);
     CarData *car;
     Car *st;
-    SceneObj *src;
-    SceneObj *flame[3];
+    Xform *src;
+    Xform *flame[3];
     u32 colour;
     s32 big;
     s32 j;
@@ -89,15 +94,15 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
     car = &NAT_AT(game_car, idx);
     src = scene_obj_of(mdl->id_0[0]);
     for (j = 0; j < 3; j++)
-        pos[j] = (src->m[3 + j] + src->m[3 + j]) + src->t[j];
+        pos[j] = (src->m[3 + j] + src->m[3 + j]) + xform_pos_get(src, j);
     for (j = 0; j < 3; j++)
         pos[j] = src->m[6 + j] * -5.6f + pos[j];
     for (j = 0; j < 3; j++) {
         flame[j] = scene_obj_of(mdl->id_0[j + 1]);
         mat3_copy(nat_map_n64(src), nat_map_n64(flame[j]));
-        flame[j]->t[0] = pos[0];
-        flame[j]->t[1] = pos[1];
-        flame[j]->t[2] = pos[2];
+        flame[j]->pos_x = pos[0];
+        flame[j]->pos_y = pos[1];
+        flame[j]->pos_z = pos[2];
     }
     big = 0;
     if (game_mode == 6 && car->pl_weapon == 3) {

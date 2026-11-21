@@ -2512,13 +2512,7 @@ struct ScorchRing 108
   mark   4   ptr[25] PolyRecord
   sprite 104 u16
 root scorch_ring 0x80399A70 ScorchRing 1 fixed
-#   round 4 (U6, debris_object_update): the world position of the model at +56 (the three floats after the matrix; TexAnimModel.pos); the debris model's data word (+108) points at two AngleVec records, the angular velocity and the velocity (+12)
-#   car_exhaust_flames_update (game/objects/car_exhaust_flames_update.c): the scene object behind ModelRec.obj (an N64 address word the model keeps untyped): the rotation matrix
-#   (nine floats) at +0 and the translation at +36; the function makes it at its address (nat_obj_at)
-struct SceneObj 48 heap
-  m 0  f32[9]
-  t 36 f32[3]
-#   round 4 (U6, race_prepare_step): the fog colour of a track, three bytes a row, 19 rows (the track slot old_trans[4].unlocked is kept below 0x13) from 0x80114658
+#   round 4 (U6, race_prepare_step): the fog colour of a track, three bytes a row, 19 rows (the track slot old_trans_flag is kept below 0x13) from 0x80114658
 #   (the generated battle_state had the first row only, as color_r / color_g / color_b)
 struct FogColor 3
   r 0 u8
