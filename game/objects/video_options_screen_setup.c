@@ -16,6 +16,9 @@
  * tilt and scale, the texture and scene-node calls are registry calls on addresses (nat_map_n64 of the members); the out slot of
  * MBOX_FindTexture_Err is the frame slot of the unconverted port (24-byte frame, offset 0; audio/nat_frame.h) and is not read back. The ROM
  * lists the multi-blits are made from (0x8011ACA0, 0x8011ACE8) and the texture names (0x8012268C, 0x80122694, 0x80122698) are passed by address.
+ * view_frame_quads_create is a direct call.
+ *
+ * dc-direct: 0x800B8374=objects/view_frame_quads_create.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -32,6 +35,7 @@
 #define VIDEO_TEX_C 0x80122698u
 
 void pp_video_options_screen_setup(void);
+void pp_view_frame_quads_create(void);
 
 void pp_video_options_screen_setup(void)
 {
@@ -50,7 +54,7 @@ void pp_video_options_screen_setup(void)
     video_options_names_layout();
     out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
     if (gstate & VIDEO_HUD_MASK) {
-        pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
+        pp_view_frame_quads_create();
         keep = unk_8011AD88;
         for (k = 0; k < 12; k++) {
             rec = &video_nodes[k];
