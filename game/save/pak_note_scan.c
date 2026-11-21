@@ -12,168 +12,141 @@
  * from the header, the image is freed, and the entry is inserted into the
  * list at 0x80152020 in ascending order of the float at entry +32.
  *
+ * Native: the ports are paks[], the scanned flags arr_80117434[], the port's note list pak_note_lists[port] (a PakNoteHandle chain: a handle's note record
+ * is the PakNote whose first word links to the next handle), the ghost entry list the chain of PakEntrySlot -> PakEntry that pak_entry_alloc hands out (the
+ * head word ghost_refs_b is declared GhostRefB* for its other users: the thunk makes it the slot it names, as ghost_record_match). An entry's data is the
+ * GhostHandle of the note's image, whose header (GhostHeader) the summary fields are copied from. The strings (0x801211BC, 0x801211C8: ROM data), pak_poll,
+ * pak_note_load, pak_note_image_free, pak_entry_alloc, pak_block_verify, pak_ghost_entry_add and list_insert_before are registry calls with the N64 addresses of the
+ * typed objects until the switch; the memset and the two copies are the C library in the end state. A note handle without a note, or a list link without an
+ * entry, is a fault (the original read low memory).
+ *
  * ROM: 0x800C813C (900 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
 void pp_pak_note_scan(u32 a0, u32 a1);
 
+static PakNote *note_of(PakNoteHandle *handle)
+{
+    if (handle == NULL || handle->note == NULL)
+        pp_fault("pak_note_scan: note handle without a note", 0);
+    return handle->note;
+}
+
+static PakEntry *entry_of(PakEntrySlot *link)
+{
+    if (link == NULL || link->entry == NULL)
+        pp_fault("pak_note_scan: list link without an entry", 0);
+    return link->entry;
+}
+
+/* the summary of a note that holds a ghost: a new entry in the list, ascending by best time */
+static void entry_add(PakNoteHandle *handle, PakNote *note)
+{
+    PakEntrySlot *slot;
+    PakEntry *entry;
+    GhostHeader *header;
+    PakEntrySlot *before;
+    u32 slot_n64;
+
+    pak_note_load(nat_map_n64(handle), 0, 88);
+    if (note->enabled == 0)
+        return;
+    slot_n64 = (u32)pak_entry_alloc();
+    slot = (PakEntrySlot *)nat_ptr(slot_n64);
+    entry = slot->entry;
+    if (entry == NULL)
+        pp_fault("pak_note_scan: entry slot without an entry", 0);
+    NAT_CALL(rom_memset(nat_map_n64(entry), 0, 44), memset(entry, 0, sizeof *entry));
+    entry->note = handle;
+    note->func = 0x80094C28u;                   /* ghost_entries_drop */
+    note_of(entry->note)->func_arg = 0x800949D4u;  /* ghost_ref_replace */
+    entry->samples = NULL;
+    entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
+    header = entry->image->header;
+    header->offset = 0;
+    if (pak_block_verify(slot_n64, 0, 0) != 0 && pak_block_verify(slot_n64, 1, 0) == 0) {
+        slot->entry = NULL;
+        return;
+    }
+    entry->track = header->player;
+    entry->hhigh = header->mode;
+    NAT_CALL(rom_memcpy(nat_map_n64(&entry->name[0]), nat_map_n64(&header->name[0]), 13), memcpy(entry->name, header->name, 13));
+    entry->ident_a = (s32)nat_be32(header->ident, 0);
+    entry->ident_b = (s32)nat_be32(header->ident, 4);
+    entry->score = header->score;
+    pak_note_image_free(nat_map_n64(handle));
+    entry->image = NULL;
+    for (before = (PakEntrySlot *)ghost_refs_b.first; before != NULL; before = entry_of(before)->next) {
+        if (entry->score < entry_of(before)->score)
+            break;
+    }
+    list_insert_before(0x80152020u, slot_n64, nat_map_n64(before));
+}
+
 void pp_pak_note_scan(u32 a0, u32 a1)
 {
-    {
-        s32 sp9C;
-        u32 sp94;
-        u32 sp54;
-        u32 sp50;
-        s32 temp_t9;
-        s8 var_v1;
-        u32 temp_s6;
-        u32 temp_t9_2;
-        u32 temp_v0_3;
-        u32 var_a2;
-        u32 var_s0;
-        u32 var_s2;
-        u32 temp_s1;
-        u32 temp_s3;
-        u32 temp_s8;
-        u32 temp_v0;
-        u32 temp_v0_2;
-        u32 temp_v0_4;
-        u32 var_s8;
-        pak_poll(a0, a1);   /* ROM 0x800C816C: a0/a1 passed through untouched */
-        if (LD(pak_scan.wait_frames) >= 2)
-            {
-                ST(pak_scan.wait_frames, (s8)(LD(pak_scan.wait_frames) - 1));
-                return;
-            }
-        var_v1 = LD(pak_scan.port);
-        sp9C = 0;
-        sp54 = 0x80117434u;
-        do
-            {
-                if (LD(pak_scan.wait_frames) != 0 || pp_ld_s8(sp54) != 0 || ((temp_s8 = (u32)(sp9C * 772) * 1u + 0x80144030u, pp_ld_s8(temp_s8 + 0 * 1u) != 0) && pp_ld_s8(temp_s8 + 1 * 1u) != 0 && pp_ld_s8(temp_s8 + 6 * 1u) == 0))
-                    {
-                        pp_st_s8(sp54, 1);
-                        if (var_v1 != sp9C)
-                            {
-                                var_s2 = pp_ld_u32(0x80144D68u + (u32)(sp9C * 16) * 1u);
-                                if (var_s2 != 0)
-                                    {
-                                        var_s8 = (u32)(sp9C * 772) * 1u + 0x80144030u;
-                                        ST(pak_scan.port, (s8)sp9C);
-loop_11:
-                                        if (pp_ld_s8(var_s8 + 1 * 1u) != 0)
-                                            {
-                                                temp_v0 = pp_ld_u32(var_s2);
-                                                temp_s6 = pp_ld_u32(temp_v0 + 0 * 1u);
-                                                if (rom_strncmp(0x801211BCu, temp_v0 + 18 * 1u, 8) == 0)
-                                                    {
-                                                        if (rom_strncmp(0x801211C8u, pp_ld_u32(var_s2) + 53 * 1u, 1) == 0)
-                                                            {
-                                                                sp94 = temp_s6;
-                                                                sp50 = var_s8;
-                                                                rom_pak_ghost_entry_add(var_s2);
-                                                            }
-                                                        else
-                                                            {
-                                                                var_s0 = LD(head_152028);
-                                                                if (var_s0 != 0)
-                                                                    {
-loop_16:
-                                                                        temp_v0_2 = pp_ld_u32(var_s0);
-                                                                        if (var_s2 == (u32)pp_ld_s32(temp_v0_2 + 4 * 1u))
-                                                                            {
-                                                                            }
-                                                                        else
-                                                                            {
-                                                                                var_s0 = pp_ld_u32(temp_v0_2 + 0 * 1u);
-                                                                                if (var_s0 == 0)
-                                                                                    {
-                                                                                        goto block_19;
-                                                                                    }
-                                                                                goto loop_16;
-                                                                            }
-                                                                    }
-                                                                else
-                                                                    {
-block_19:
-                                                                        pak_note_load(var_s2, 0, 88);
-                                                                        if (pp_ld_u32(pp_ld_u32(var_s2) + 72 * 1u) == 0)
-                                                                            {
-                                                                            }
-                                                                        else
-                                                                            {
-                                                                                temp_v0_3 = pak_entry_alloc();
-                                                                                temp_s1 = pp_ld_u32(temp_v0_3);
-                                                                                rom_memset(temp_s1, 0, 44);
-                                                                                pp_st_u32(temp_s1 + 4 * 1u, var_s2);
-                                                                                pp_st_s32(pp_ld_u32(var_s2) + 8 * 1u, (s32)2148092968u);
-                                                                                pp_st_s32(pp_ld_u32(pp_ld_u32(temp_s1 + 4 * 1u)) + 12 * 1u, (s32)2148092372u);
-                                                                                pp_st_s32(temp_s1 + 36 * 1u, 0);
-                                                                                temp_t9_2 = pp_ld_u32(pp_ld_u32(var_s2) + 72 * 1u);
-                                                                                pp_st_u32(temp_s1 + 40 * 1u, temp_t9_2);
-                                                                                temp_s3 = pp_ld_u32(temp_t9_2);
-                                                                                pp_st_s32(temp_s3 + 76 * 1u, 0);
-                                                                                if (pak_block_verify(temp_v0_3, 0, 0) != 0 && pak_block_verify(temp_v0_3, 1, 0) == 0)
-                                                                                    {
-                                                                                        pp_st_u32(temp_v0_3, 0);
-                                                                                    }
-                                                                                else
-                                                                                    {
-                                                                                        pp_st_s8(temp_s1 + 8 * 1u, pp_ld_s8(temp_s3 + 6 * 1u));
-                                                                                        pp_st_u8(temp_s1 + 9 * 1u, pp_ld_u8(temp_s3 + 7 * 1u));
-                                                                                        rom_memcpy(temp_s1 + 10 * 1u, temp_s3 + 22 * 1u, 13);
-                                                                                        pp_st_s32(temp_s1 + 24 * 1u, pp_ld_s32(temp_s3 + 40 * 1u));
-                                                                                        pp_st_s32(temp_s1 + 28 * 1u, pp_ld_s32(temp_s3 + 44 * 1u));
-                                                                                        pp_st_f32(temp_s1 + 32 * 1u, pp_ld_f32(temp_s3 + 56 * 1u));
-                                                                                        pak_note_image_free(var_s2);
-                                                                                        pp_st_u32(temp_s1 + 40 * 1u, 0);
-                                                                                        var_a2 = LD(head_152028);
-                                                                                        if (var_a2 != 0)
-                                                                                            {
-loop_26:
-                                                                                                temp_v0_4 = pp_ld_u32(var_a2);
-                                                                                                if (!(pp_ld_f32(temp_s1 + 32 * 1u) < pp_ld_f32(temp_v0_4 + 32 * 1u)))
-                                                                                                    {
-                                                                                                        var_a2 = pp_ld_u32(temp_v0_4 + 0 * 1u);
-                                                                                                        if (var_a2 != 0)
-                                                                                                            {
-                                                                                                                goto loop_26;
-                                                                                                            }
-                                                                                                    }
-                                                                                            }
-                                                                                        list_insert_before(0x80152020u, temp_v0_3, var_a2);
-                                                                                    }
-                                                                            }
-                                                                    }
-                                                            }
-                                                    }
-                                                var_s2 = temp_s6;
-                                                if (temp_s6 != 0)
-                                                    {
-                                                        goto loop_11;
-                                                    }
-                                            }
-                                    }
-                                var_v1 = -1;
-                                pp_st_s8(sp54, 0);
-                            }
-                    }
-                temp_t9 = sp9C + 1;
-                sp54 += 1 * 1u;
-                sp9C = temp_t9;
-            }
-        while (temp_t9 != 4);
-        ST(pak_scan.port, var_v1);
-        ST(pak_scan.wait_frames, 0);
+    s32 port;
+    s8 current;
+
+    pak_poll(a0, a1);
+    if (pak_scan.wait_frames >= 2) {
+        pak_scan.wait_frames = (s8)(pak_scan.wait_frames - 1);
+        return;
     }
+    current = pak_scan.port;
+    for (port = 0; port < 4; port++) {
+        PakState *pak = &NAT_AT(paks, port);
+        s8 *scanned = &NAT_AT(arr_80117434, port);
+        PakNoteHandle *handle;
+
+        if (!(pak_scan.wait_frames != 0 || *scanned != 0 || (pak->has_pak != 0 && pak->enabled != 0 && pak->rumble_pak == 0)))
+            continue;
+        *scanned = 1;
+        if (current == port)
+            continue;
+        handle = pak_note_lists[port].head;
+        if (handle != NULL) {
+            pak_scan.port = (s8)port;
+            while (handle != NULL && pak->enabled != 0) {
+                PakNote *note = note_of(handle);
+                PakNoteHandle *next = note->next;
+
+                if (rom_strncmp(0x801211BCu, nat_map_n64(&note->name[0]), 8) == 0) {
+                    if (rom_strncmp(0x801211C8u, nat_map_n64(&note->ext_name[1]), 1) == 0) {
+                        rom_pak_ghost_entry_add(nat_map_n64(handle));
+                    } else {
+                        PakEntrySlot *link;
+
+                        for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+                            if (entry_of(link)->note == handle)
+                                break;
+                        }
+                        if (link == NULL)
+                            entry_add(handle, note);
+                    }
+                }
+                handle = next;
+            }
+        }
+        current = -1;
+        *scanned = 0;
+    }
+    pak_scan.port = current;
+    pak_scan.wait_frames = 0;
 }
 
 PPRet pp_thunk_pak_note_scan(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
+    /* the harness state keeps the list head as a plain word of the image: make it the slot it names */
+    ghost_refs_b.first = (GhostRefB *)nat_map_host(nat_peek_u32(0x80152028u));
     pp_pak_note_scan(a[0].v.i, a[1].v.i);
     return r;
 }

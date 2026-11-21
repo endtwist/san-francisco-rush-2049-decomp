@@ -1086,6 +1086,8 @@ struct PakEntry 44
   samples 36 ptr GhostDataHandle
   score   32 f32
   image   40 ptr GhostHandle
+#   (round 5, U3: pak_note_scan, pak_ghost_save use the same members: the entry's +32 is the best time the list is sorted by, +36 the samples handle
+#   the scan zeroes, +40 the ghost block handle the scan copies the summary fields from and clears again)
 root pak_entries 0x8013F390 PakEntry 64 fixed
 struct PakEntrySlot 4
   entry 0 ptr PakEntry
@@ -1141,7 +1143,9 @@ struct ProfileBlock 2064
 #   (round 3, U4) the per-car set-up table: 13 records of 16 bytes up to the note's 0x810 bytes
   cars     1856 u8[208]
 struct ProfileSlot 48
-  data 0  ptr ProfileBlock
+#   (round 5, U3) +0 is the pointer to a 4-byte cell: the next cell of the ghost list for a slot made by pak_ghost_entry_add (list_insert_before writes the link record's next there), the data
+#   handle cell (ProfileData) for the four static slots (profile_slots_init); no converted code read it as the block it was typed as
+  link 0  ptr ProfileRef
   note 8  ptr PakNoteHandle
   w12  12 s32
   w16  16 s32
@@ -1174,6 +1178,7 @@ struct PakNote 76
 #   round 5, B3 (pak_poll): the word after the callback (cleared with it when a note is made), the one-character extension of the file name
 #   (pak_str_decode writes four characters at +53 of the eight bytes from +52, the second is cleared when the first is set; the name decode
 #   writes 16 characters from +18) and the image length in 256-byte pages
+#   (round 5, U3: the word is also the second callback of a ghost note, 0x800949D4 = ghost_ref_replace, stored by pak_note_scan, pak_ghost_entry_add and pak_ghost_save)
   func_arg 12 u32
   port    16 u8
   file    17 u8
@@ -2638,3 +2643,18 @@ root cull_box_flag32 0x8011EF90 VtxRec 8 fixed
 #   one of the frame) is output to the RSP, a native object of the display-list family (nat_gfx3d.h vtx_buffer), not a root. The colour of a slot of format 3 is
 #   the fourth byte of the table at 0x8011ED08 (ui_frame_draw writes it before the palette set; the four bytes after it are arr_8011ED0C's first entries)
 array ui_ia_color 0x8011ED08 u8 4 fixed
+# ---- round 5, U3-pak-save (blast_effect_spawn, pak_note_scan, pak_ghost_entry_add, pak_ghost_save, pak_note_check_repair, ghost_save_update)
+#   the 50 transforms blast_effect_spawn positions at a car or a point (car_effect_pools_init allocates them with xform_alloc): each word is an element of xform_pool
+ptrfield blast_effects_8013C238_t 0 Xform
+#   the ghost the save screen offers (ghost_t +0xE8, ghost_save_update, pak_ghost_save, results_screen_step): the entry slot pak_ghost_compress returns (the slot's word is the
+#   PakEntry whose data is the ghost block); 0 once it is saved or dropped
+ptrfield ghost_t 232 PakEntrySlot
+#   the ghost profiles pak_ghost_entry_add makes (4 ports of 16 file entries): 64 handle cells (a pointer to the slot) from 0x8013C128 and 64 slot records (ProfileSlot, 48 bytes) from
+#   0x8013E5D8; the cell and the slot of a note are at index port * 16 + file
+root ghost_profile_refs 0x8013C128 ProfileRef 64 fixed
+root ghost_profile_slots 0x8013E5D8 ProfileSlot 64 fixed
+#   the four ghost slots the front end binds (0x80152698: pak_ghost_save clears the one that holds the entry it replaces; ghost_slot_bind sets them): each word is the
+#   entry slot (PakEntrySlot) bound to the slot. Replaces slot_table (+0) and the first word of ghost_8015269C.
+struct GhostBind 4
+  slot 0 ptr PakEntrySlot
+root ghost_binds 0x80152698 GhostBind 4 fixed

@@ -523,6 +523,8 @@ def perturb(a, t, tree):
     out = os.path.join(a.cases, 'perturbed')
     cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + HDR.get(t.addr, []) + files
     r = subprocess.run(cmd, capture_output=True, text=True)
+    if os.environ.get('DC_PERTURB_DEBUG'):
+        print((r.stdout + r.stderr)[-3000:])
     m = re.search(r'PERTURB \S+ \S+ variants=(\d+) valid=(\d+) from (\d+) cases', r.stdout)
     if not m:
         print('PERT  %-34s 0x%08X  no variants (%s)' % (t.name, t.addr, (r.stdout + r.stderr).strip()[-300:]))

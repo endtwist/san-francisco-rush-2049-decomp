@@ -23,8 +23,6 @@
  * ROM: 0x80001E58 (44 bytes)  apply_display_mode
  * ROM: 0x800DE20C (584 bytes)  pak_error_box
  * ROM: 0x800CD104 (1088 bytes)  profile_note_create
- * ROM: 0x800CC040 (896 bytes)  pak_ghost_save
- * ROM: 0x800C7818 (1704 bytes)  pak_note_check_repair
  * ROM: 0x800A2D4C (1752 bytes)  pak_note_open
  */
 #include "runtime/pp_rt.h"
@@ -626,103 +624,7 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     return s3;
 }
 
-/* ---- 0x800CC040 ghost record save  ----------------------------------------------
- * o32 (a0 controller, a1 the name record handle, a2 the ghost list node handle, a3 discard), frame 0xB8, returns
- * 1 / 0. The ghost g = *(*(*a2) + 0x28). a3 != 0: release g's buffer (0x800CB748 (g, g + 0x58)) and its replay
- * (0x80095FD8 under the lock queue 0x80152770), *a2 = 0, 1. Else an older ghost on the pak of the same track /
- * car / name / mode (list 0x80152028: record +0xA name, +0x18 / +0x1C, +8 / +9 against g +0x16, +0x28 / +0x2C, +6 /
- * +7, its note on controller a0) is removed first (table 0x80152698[4] slot cleared; 0x800CBF2C (s1 = node, s0 = s3 =
- * 0); its buffer released and its note deleted by AdjustSpeed 0x800A2680). Then the note "<name> <track+1><ext>"
- * (sprintf 0x80004990 (sp+0x90, 0x801211E4, name, track + 1, 0x801211EC / 0x801211F0)) is created by
- * track_process_main 0x800A2D4C (0 -> return 0) with the ghost's size (0x8009731C), the ghost copied into the note
- * image, the replay freed under the lock, written (0x800A2504, MaxPathZeroControls, 0x800A21A4), 0x800A25C0, and the
- * record (+0x24 / +0x28 cleared) inserted into the time-sorted list 0x80152020 (0x80091FBC) before the first slower
- * entry (+0x20). */
-u32 ghost_record_save_port(u32 a0, u32 a1, u32 a2, u32 a3)
-{
-    PP_FRAME_ROM(fp, 0xB8);
-    pp_st_u32(fp + 0xB8, a0);
-    pp_st_u32(fp + 0xBC, a1);
-    pp_st_u32(fp + 0xC0, a2);
-    u32 v0 = pp_ld_u32(a2);
-    u32 s5 = pp_ld_u32(pp_ld_u32(v0 + 0x28));
-    u32 s4;
-    if (a3 != 0) {
-        ghost_record_insert(s5, s5 + 0x58);
-        s4 = pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xC0)) + 0x28);
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        heap_free(s4, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
-        pp_st_u32(pp_ld_u32(fp + 0xC0), 0);
-        return 1;
-    }
-    u32 n = LD(head_152028);
-    if (n == 0) {
-        s4 = v0;
-    } else {
-        int done = 0;
-        do {
-            s4 = pp_ld_u32(n);
-            if (pp_ld_u32(fp + 0xB8) == pp_ld_u8(pp_ld_u32(pp_ld_u32(s4 + 4)) + 0x10)) {
-                pp_st_u32(fp + 0xB0, n);
-                if (rom_strcmp(s4 + 0xA, s5 + 0x16) == 0 &&
-                    pp_ld_u32(s4 + 0x18) == pp_ld_u32(s5 + 0x28) && pp_ld_u32(s4 + 0x1C) == pp_ld_u32(s5 + 0x2C) &&
-                    pp_ld_s8(s5 + 6) == pp_ld_s8(s4 + 8) && pp_ld_u8(s5 + 7) == pp_ld_u8(s4 + 9)) {
-                    n = pp_ld_u32(fp + 0xB0);
-                    for (u32 p = 0x80152698u; p != 0x801526A8u; p += 4)
-                        if (n == pp_ld_u32(p)) { pp_st_u32(p, 0); break; }
-                    pp_st_u32(fp + 0xB0, n);
-                    if (ghost_slot_bind(n, 0, 0) != 0) {
-                        u32 g = pp_ld_u32(pp_ld_u32(s4 + 0x28));
-                        pp_st_u32(fp + 0xB0, pp_ld_u32(fp + 0xB0));
-                        ghost_record_insert(g, g + 0x58);
-                        u32 h = pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xB0)) + 4);
-                        if (h != 0) pak_note_delete(h);
-                    }
-                    s4 = pp_ld_u32(pp_ld_u32(fp + 0xC0));
-                    done = 1;
-                    break;
-                }
-                n = pp_ld_u32(fp + 0xB0);
-            }
-            n = pp_ld_u32(s4);
-        } while (n != 0);
-        if (!done) s4 = pp_ld_u32(pp_ld_u32(fp + 0xC0));
-    }
-    pp_st_u32(fp + 0x84, heap_block_size(pp_ld_u32(s4 + 0x28)));
-    u32 ext = pp_ld_u8(s5 + 7) != 0 ? 0x801211ECu : 0x801211F0u;
-    CI(0x80004990u, "iiiii", "sprintf", 5, A(fp + 0x90), A(0x801211E4u),
-       A(pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xBC)) + 8)) + 0x12), A((u32)(pp_ld_s8(s5 + 6) + 1)), A(ext));
-    s5 = pak_note_open(pp_ld_u32(fp + 0xB8), fp + 0x90, 0x801211F4u, pp_ld_u32(fp + 0x84), 0x3544, 0x4E525545u);
-    if (s5 == 0) return 0;
-    pp_st_u32(s4 + 4, s5);
-    pp_st_u32(pp_ld_u32(s5) + 8, 0x80094C28u);
-    pp_st_u32(pp_ld_u32(pp_ld_u32(s4 + 4)) + 0xC, 0x800949D4u);
-    rom_memcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(s5) + 0x48)), pp_ld_u32(pp_ld_u32(s4 + 0x28)), pp_ld_u32(fp + 0x84));
-    pp_st_u32(fp + 0x50, pp_ld_u32(s4 + 0x28));
-    rom_osRecvMesg(0x80152770u, 0, 1);
-    heap_free(pp_ld_u32(fp + 0x50), 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
-    u32 img = pp_ld_u32(pp_ld_u32(s5) + 0x48);
-    pp_st_u32(s4 + 0x28, img);
-    pak_note_mark_dirty(s5, pp_ld_u32(img), pp_ld_u32(fp + 0x84));
-    pak_note_flush_locked(s5, 0);
-    pak_port_flush(pp_ld_u32(fp + 0xB8), 1);
-    pak_note_image_free(s5);
-    pp_st_u32(s4 + 0x28, 0);
-    pp_st_u32(s4 + 0x24, 0);
-    n = LD(head_152028);
-    if (n != 0) {
-        f32 t = pp_ld_f32(s4 + 0x20);
-        do {
-            u32 r = pp_ld_u32(n);
-            if (t < pp_ld_f32(r + 0x20)) break;
-            n = pp_ld_u32(r);
-        } while (n != 0);
-    }
-    list_insert_before(0x80152020u, pp_ld_u32(fp + 0xC0), n);
-    return 1;
-}
+/* 0x800CC040 pak_ghost_save: game/save/pak_ghost_save.c */
 
 /* ---- 0x8010DCFC --------------------------------------------------------------------------------- */
 void mines_object_hit(u32 a0)
@@ -1011,130 +913,7 @@ u32 track_process_main_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)
     return s3;
 }
 
-/* ---- 0x800C7818 draw_speedometer = the settings note check / repair  ----------------
- * ("draw_speedometer" is a historical name: the code draws nothing.) Implicit interface (IPA, callers 0x800C7FB8 /
- * 0x800C7FE4 / 0x800CCF8C / 0x800CCFA0): h = the note handle in fp, repair = the caller's outgoing word sp+4 (this
- * frame's sp+0x24); frame 0x20, s0..s7 are used without saving them (no caller reads them). Note object o = *h, its
- * image s7 = **(o + 0x2C), its pak handle *(o + 8). Returns 1 when a block of the image is found bad, else 0:
- *  - version byte s7+0xC != 0x10: repair -> delete the note (0x800A2680 (*(o + 8))) and return 0; else bad;
- *  - each block's stored checksum against 0x800B466C (data, length); a bad block, with repair: header (+0 over +4,
- *    0x18) re-summed and written (0x800A2504 (pak handle, block, length)); +0x1C (+0x20, 0x15) the 21 option bytes
- *    reset to the defaults 0x80146108 through the setter 0x800B4818 (h, i, value) (it writes them itself); +0x38 (+0x3C,
- *    0xB) 0x800C77C4 (o + 0x21) fills the default 10 bytes, o+0x2B = 1, bcopy 0x80007C68 (+0x3C, o + 0x21, 0xB), re-summed,
- *    written (0xF); +0x48 / +0x5C / +0x6C / +0x80 (+4, 0x10 / 0xC / 0x10 / 8): the setter for options 0x15..0x28 from
- *    0x8014611D with the byte 0x8014978C = 0 / 6 / 0xE / 0x12 around it (restored after), the block cleared (0x80002790)
- *    and written (0x14 / 0x10 / 0x14 / 0xC); then the record tables +0x8C (6 x 0x60), +0x50C (4 x 0x40), +0x60C
- *    (8 x 0xC), +0x66C (1 x 0x18), +0x684 (4 x 0x1C), +0x6F4 (1 x 0x4C): each entry's word 0 against the sum of the
- *    entry's next (size - 4) bytes, a bad entry cleared and written; +0x740 (13 x 0x10, sums of 0xC): a bad entry is
- *    rebuilt by 0x800C760C (implicit s1 = h, s2 = the entry index) and written (0x10). */
-static void dsp_write(u32 h, u32 blk, u32 n)
-{
-    pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(h) + 8), blk, n);
-}
-
-static void dsp_reset_opts(u32 h, u32 k, u32 blk, u32 n)
-{
-    s8 s3 = LD(g_track_index);
-    pp_st_u8(0x8014978Cu, (u8)k);
-    u32 s1 = 0x8014611Du;
-    for (u32 i = 0x15; i != 0x29; i++, s1++)
-        profile_option_set(h, i & 0xFF, (s32)pp_ld_s8(s1));
-    pp_st_u8(0x8014978Cu, (u8)s3);
-    rom_memset(blk, 0, n);
-    dsp_write(h, blk, n);
-}
-
-static u32 dsp_sum(u32 p, u32 n)
-{
-    return pak_block_checksum(p, n);
-}
-
-static u32 dsp_table(u32 h, u32 rep, u32 s7, u32 off, u32 stride, u32 lim)
-{
-    u32 bad = 0;
-    for (u32 i = 0; i < lim; i += stride) {
-        u32 e = s7 + off + i;
-        u32 v = dsp_sum(e + 4, stride - 4);
-        if (v != pp_ld_u32(e)) {
-            bad = 1;
-            if (rep != 0) {
-                rom_memset(e, 0, stride);
-                dsp_write(h, e, stride);
-            }
-        }
-    }
-    return bad;
-}
-
-u32 draw_speedometer_port(u32 h, u32 rep)
-{
-    PP_FRAME_ROM(sp, 0x20);
-    u32 res = 0;
-    u32 o = pp_ld_u32(h);
-    u32 s7 = pp_ld_u32(pp_ld_u32(o + 0x2C));
-    if (pp_ld_u8(s7 + 0xC) != 0x10) {
-        if (rep != 0) {
-            pak_note_delete(pp_ld_u32(o + 8));
-            return 0;
-        }
-        res = 1;
-    }
-    u32 v = dsp_sum(s7 + 4, 0x18);
-    if (v != pp_ld_u32(s7)) {
-        res = 1;
-        if (rep != 0) {
-            pp_st_u32(s7, dsp_sum(s7 + 4, 0x18));
-            dsp_write(h, s7, 4);
-        }
-    }
-    v = dsp_sum(s7 + 0x20, 0x15);
-    if (v != pp_ld_u32(s7 + 0x1C)) {
-        res = 1;
-        if (rep != 0) {
-            for (u32 i = 0; i != 0x15; i++)
-                profile_option_set(h, i & 0xFF, (s32)pp_ld_s8(0x80146108u + i));
-        }
-    }
-    v = dsp_sum(s7 + 0x3C, 0xB);
-    if (v != pp_ld_u32(s7 + 0x38)) {
-        res = 1;
-        if (rep != 0) {
-            profile_controls_default(pp_ld_u32(h) + 0x21);
-            pp_st_u8(pp_ld_u32(h) + 0x2B, 1);
-            rom_memcpy(s7 + 0x3C, pp_ld_u32(h) + 0x21, 0xB);
-            pp_st_u32(s7 + 0x38, dsp_sum(s7 + 0x3C, 0xB));
-            dsp_write(h, s7 + 0x38, 0xF);
-        }
-    }
-    static const u32 OPT[4][4] = { { 0x48, 0x10, 0, 0x14 }, { 0x5C, 0xC, 6, 0x10 }, { 0x6C, 0x10, 0xE, 0x14 }, { 0x80, 8, 0x12, 0xC } };
-    for (int b = 0; b < 4; b++) {
-        u32 blk = s7 + OPT[b][0];
-        v = dsp_sum(blk + 4, OPT[b][1]);
-        if (v != pp_ld_u32(blk)) {
-            res = 1;
-            if (rep != 0) dsp_reset_opts(h, OPT[b][2], blk, OPT[b][3]);
-        }
-    }
-    res |= dsp_table(h, rep, s7, 0x8C, 0x60, 0x240);
-    res |= dsp_table(h, rep, s7, 0x50C, 0x40, 0x100);
-    res |= dsp_table(h, rep, s7, 0x60C, 0xC, 0x60);
-    res |= dsp_table(h, rep, s7, 0x66C, 0x18, 0x18);
-    res |= dsp_table(h, rep, s7, 0x684, 0x1C, 0x70);
-    res |= dsp_table(h, rep, s7, 0x6F4, 0x4C, 0x4C);
-    for (u32 i = 0; i != 0xD; i++) {
-        u32 e = s7 + 0x740 + (i << 4);
-        v = dsp_sum(e + 4, 0xC);
-        if (v != pp_ld_u32(e)) {
-            res = 1;
-            if (rep != 0) {
-                profile_car_parts_default_set(h, i);
-                dsp_write(h, e, 0x10);
-            }
-        }
-    }
-    (void)sp;
-    return res;
-}
+/* 0x800C7818 pak_note_check_repair: game/save/pak_note_check_repair.c */
 
 /* ---- dispatch entries ---------------------------------------------------------------------------- */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
@@ -1150,10 +929,8 @@ static PPRet t_ghost(const PPArg *a) { RET0; (void)a; ghost_race_setup_port(); r
 static PPRet t_mines(const PPArg *a) { RET0; mines_object_hit(a[0].v.i); return r; }
 static PPRet t_disp(const PPArg *a) { RET0; (void)a; apply_display_mode_port(); return r; }
 static PPRet t_gnc(const PPArg *a) { RET0; r.i = ghost_note_create_port(a[0].v.i, a[1].v.i); return r; }
-static PPRet t_gsave(const PPArg *a) { RET0; r.i = ghost_record_save_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static PPRet t_boxcb(const PPArg *a) { RET0; r.i = (u32)fe_pak_box_cb((s32)a[0].v.i); return r; }
 static PPRet t_del(const PPArg *a) { RET0; (void)a; fe_pak_draw_delete(); return r; }
-static PPRet t_dsp(const PPArg *a) { RET0; r.i = draw_speedometer_port(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_tpm(const PPArg *a) { RET0; r.i = track_process_main_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i); return r; }
 static const PPPortInfo e_pak   = { "fe_pak_screen",       0x803990D0u, "",   'v', 32, t_pak,   'A' };
 static const PPPortInfo e_page  = { "fe_pak_set_page",     0x80398B40u, "i",  'v', 32, t_page,  'A' };
@@ -1173,15 +950,15 @@ extern const PPPortInfo pp_info_pak_dirty_next;   /* game/save/pak_dirty_next.c:
 extern const PPPortInfo pp_info_pak_note_flush;   /* game/save/pak_note_flush.c: native */
 extern const PPPortInfo pp_info_pak_error_box;   /* game/frontend/pak_error_box.c: native */
 static const PPPortInfo e_gnc   = { "profile_note_create",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
-static const PPPortInfo e_gsave = { "pak_ghost_save",       0x800CC040u, "iiii", 'i', 32, t_gsave, 'h' };
+extern const PPPortInfo pp_info_pak_ghost_save;   /* game/save/pak_ghost_save.c */
 extern const PPPortInfo pp_info_pak_dirty_mark;   /* game/save/pak_dirty_mark.c: native */
-static const PPPortInfo e_dsp   = { "pak_note_check_repair",    0x800C7818u, "ii", 'i', 32, t_dsp, 'h' };
+extern const PPPortInfo pp_info_pak_note_check_repair;   /* game/save/pak_note_check_repair.c */
 static const PPPortInfo e_tpm   = { "pak_note_open",  0x800A2D4Cu, "iiiiii", 'i', 32, t_tpm, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &pp_info_pak_note_flush_locked, &e_mines, &e_disp, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
+                                                 &e_ctrls, &e_ghost, &pp_info_pak_note_flush_locked, &e_mines, &e_disp, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &pp_info_pak_ghost_save, &e_boxcb, &e_del, &e_tpm, &pp_info_pak_note_check_repair, NULL };
 /* the ports registered in production: ghost_race_setup, the pak manager screen with its page, list, input and draw functions, apply_display_mode,
  * pak_note_flush_locked, mines_object_hit, the dirty-list pair, fe_pak_box_cb, fe_pak_draw_delete, pak_note_open, pak_note_check_repair, pak_note_flush,
  * pak_error_box, profile_note_create and pak_ghost_save */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &pp_info_pak_note_flush_locked, &e_mines, &e_pak, &e_list,
                                                    &e_ctrl, &e_draw, &e_notes, &e_ctrls, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &e_boxcb, &e_del,
-                                                   &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &e_gsave, &e_tpm, &e_dsp, NULL };
+                                                   &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &pp_info_pak_ghost_save, &e_tpm, &pp_info_pak_note_check_repair, NULL };

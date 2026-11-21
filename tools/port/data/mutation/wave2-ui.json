@@ -67,25 +67,32 @@
   "via": "native-diffcheck"
  },
  "blast_effect_spawn": {
-  "code_lines": 86,
-  "equivalent": 1,
-  "executed_lines": 84,
-  "killed": 7,
+  "cases": 858,
+  "cases_left_out": 13,
+  "code_lines": 87,
+  "equivalent": 0,
+  "executed_lines": 86,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 64: killed",
-   "' == ' -> ' != ' line 108: killed",
-   "' == ' -> ' != ' line 32: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 97: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 81: killed",
-   "' + ' -> ' - ' line 80: killed",
-   "' + ' -> ' - ' line 54: killed",
-   "' + ' -> ' - ' line 78: killed"
+   "' + ' -> ' - ' line 120: killed",
+   "' != ' -> ' == ' line 66: killed",
+   "' != ' -> ' == ' line 100: killed",
+   "' >= ' -> ' > ' line 57: killed",
+   "' != ' -> ' == ' line 79: killed",
+   "' <= ' -> ' < ' line 128: killed",
+   "' == ' -> ' != ' line 95: killed",
+   "' == ' -> ' != ' line 92: killed",
+   "' == ' -> ' != ' line 132: killed",
+   "' != ' -> ' == ' line 62: killed",
+   "' <= ' -> ' < ' line 131: killed",
+   "' == ' -> ' != ' line 55: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 97,
-  "sites_total": 97,
+  "mutants": 12,
+  "sites_executed": 18,
+  "sites_total": 18,
   "src": "game/save/blast_effect_spawn.c",
-  "src_sha": "108fd3d0e602257cd10c19acd70cd4ed066837c2232df9f19bf99dc9206d3f5e"
+  "src_sha": "66e00819e3c3cf4ff36fcd96338d73356f113c7c046dcb39690b6bb23c79da2f",
+  "via": "native-diffcheck"
  },
  "car_effects_update": {
   "cases": 429,
