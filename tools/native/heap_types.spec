@@ -1792,7 +1792,17 @@ struct GhostHeader 88
   loaded 5  s8
   player 6  s8
   mode   7  u8
-  raw_8  8  u8[14]
+  car    8  u8
+  setup_front 9 u8[3]
+  tire   12 s8
+  setup_mid 13 u8[2]
+  paint_r 15 u8
+  paint_g 16 u8
+  paint_b 17 s8
+  tyre   18 s8
+  setup_gap 19 u8
+  wheel_front 20 s8
+  wheel_rear 21 s8
   name   22 u8[13]
   raw_35 35 u8
   cleared_36 36 s16
@@ -2738,6 +2748,7 @@ global crash_corner_cut_4 0x801243A4 f32
 global crash_corner_cut_3 0x801243A8 f32
 global crash_roof_up_slow 0x801243AC f32
 global crash_roof_up_fast 0x801243B0 f32
+#   (lane L07) the car setup bytes of the header (+8 .. +21: the car id and the option bytes the car select applies to an extra slot in mode 2: car, tire option, paint colour, tyre texture, wheel scales in percent minus 75)
 # ---- lane L07, fe10_carfns2 (car select screen, overlay image A): the screen's records, named by what fe_car_frame / fe_car_model / fe_car_stats do with them
 #   a car-select list entry (12 bytes; 13 a player from 0x803B9BC8): the highlight (0..1, rises on the selected entry), the heading (radians) and the car id
 struct CarSelectEntry 12

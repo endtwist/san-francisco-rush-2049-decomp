@@ -104,16 +104,6 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 /* the N64 address word of a native object for a callee that still takes one (0: none) */
 static s32 addr_of(const void *p) { return p != NULL ? (s32)nat_map_n64(p) : 0; }
 
-/* the setup bytes of a ghost header the car select reads for the extra slots of mode 2 (the header's byte run at +8) */
-#define GHOST_CAR(h) ((h)->raw_8[0])
-#define GHOST_TIRE(h) ((s8)(h)->raw_8[4])
-#define GHOST_PAINT_R(h) ((h)->raw_8[7])
-#define GHOST_PAINT_G(h) ((h)->raw_8[8])
-#define GHOST_PAINT_B(h) ((s8)(h)->raw_8[9])
-#define GHOST_TYRE(h) ((s8)(h)->raw_8[10])
-#define GHOST_WHEEL_FRONT(h) ((s8)(h)->raw_8[12])
-#define GHOST_WHEEL_REAR(h) ((s8)(h)->raw_8[13])
-
 /* the header of the ghost bound to an extra slot, NULL when the slot has none */
 static const GhostHeader *slot_ghost(s32 k)
 {
@@ -728,7 +718,7 @@ void fe_car_frame(void)
                         do {
                             const GhostHeader *ghost = slot_ghost(slot);
 
-                            if (ghost == NULL || NAT_AT(car_select_slot_car, slot) != GHOST_CAR(ghost)) {
+                            if (ghost == NULL || NAT_AT(car_select_slot_car, slot) != ghost->car) {
                                 s32 shown = NAT_AT(car_select_slot_car, slot);
 
                                 if (shown != -1) {
@@ -737,17 +727,17 @@ void fe_car_frame(void)
                                 }
                             }
                             if (ghost != NULL) {
-                                s32 model_id = GHOST_CAR(ghost);
+                                s32 model_id = ghost->car;
                                 s32 o13 = CARS_PER_PLAYER * slot + model_id;
                                 CarSelectEntry *slot_entry = &NAT_AT(car_select_entries, o13);
 
                                 NAT_AT(car_select_slot_car, slot) = (s16)model_id;
                                 slot_entry->car = (s8)o13;
-                                NAT_AT(car_tire.current, o13) = (s8)(u8)GHOST_TIRE(ghost);
-                                NAT_AT(car_tex_index, CARS_PER_PLAYER + o13) = (s8)(u8)GHOST_TYRE(ghost);
-                                NAT_AT(wheel_scale_front, CARS_PER_PLAYER + o13) = (f32)GHOST_WHEEL_FRONT(ghost) / 100.0f + 0.75f;
-                                NAT_AT(wheel_scale_rear, CARS_PER_PLAYER + o13) = (f32)GHOST_WHEEL_REAR(ghost) / 100.0f + 0.75f;
-                                fe_car_model(slot_entry->car, (s16)slot, GHOST_PAINT_R(ghost), GHOST_PAINT_G(ghost), (u8)GHOST_PAINT_B(ghost), 0, pos, mat, 0xFF);
+                                NAT_AT(car_tire.current, o13) = (s8)(u8)ghost->tire;
+                                NAT_AT(car_tex_index, CARS_PER_PLAYER + o13) = (s8)(u8)ghost->tyre;
+                                NAT_AT(wheel_scale_front, CARS_PER_PLAYER + o13) = (f32)ghost->wheel_front / 100.0f + 0.75f;
+                                NAT_AT(wheel_scale_rear, CARS_PER_PLAYER + o13) = (f32)ghost->wheel_rear / 100.0f + 0.75f;
+                                fe_car_model(slot_entry->car, (s16)slot, ghost->paint_r, ghost->paint_g, (u8)ghost->paint_b, 0, pos, mat, 0xFF);
                             }
                             slot++;
                         } while (slot < car_select_slot_last + 1);

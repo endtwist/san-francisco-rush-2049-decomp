@@ -23492,7 +23492,17 @@ struct GhostHeader {
     s8 loaded;  /* N64 +0x5 */
     s8 player;  /* N64 +0x6 */
     u8 mode;  /* N64 +0x7 */
-    u8 raw_8[14];  /* N64 +0x8 */
+    u8 car;  /* N64 +0x8 */
+    u8 setup_front[3];  /* N64 +0x9 */
+    s8 tire;  /* N64 +0xC */
+    u8 setup_mid[2];  /* N64 +0xD */
+    u8 paint_r;  /* N64 +0xF */
+    u8 paint_g;  /* N64 +0x10 */
+    s8 paint_b;  /* N64 +0x11 */
+    s8 tyre;  /* N64 +0x12 */
+    u8 setup_gap;  /* N64 +0x13 */
+    s8 wheel_front;  /* N64 +0x14 */
+    s8 wheel_rear;  /* N64 +0x15 */
     u8 name[13];  /* N64 +0x16 */
     u8 raw_35;  /* N64 +0x23 */
     s16 cleared_36;  /* N64 +0x24 */
