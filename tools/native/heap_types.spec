@@ -1054,8 +1054,17 @@ struct HighName 13
 root name_table 0x80151968 HighName 20 fixed
 #   Controller Pak entry pool (game/save/pak_entry_alloc.c): 64 pointer slots at 0x8013F1F8, each bound to one of 64 entries of 44 bytes at 0x8013F390
 #   (the entry fields are not touched by the allocator; the first word is a placeholder)
+#   (round 4, B6: ghost_record_match) an entry of the ghost list at 0x80152028 (a ghost note the scan found, pak_note_scan): the first word is the next
+#   list link (a PakEntrySlot), word +4 the note's handle, +8 / +9 two bytes compared with the track index and the byte at 0x80152570, +10 the
+#   13-byte name, +24 / +28 two words.
 struct PakEntry 44
-  unk_0 0 u32
+  next    0  ptr PakEntrySlot
+  note    4  ptr PakNoteHandle
+  track   8  s8
+  hhigh   9  u8
+  name    10 u8[13]
+  ident_a 24 s32
+  ident_b 28 s32
 root pak_entries 0x8013F390 PakEntry 64 fixed
 struct PakEntrySlot 4
   entry 0 ptr PakEntry
@@ -1113,6 +1122,8 @@ struct ProfileBlock 2064
 struct ProfileSlot 48
   data 0  ptr ProfileBlock
   note 8  ptr PakNoteHandle
+  w12  12 s32
+  w16  16 s32
   name 20 u8[13]
   ctrl 33 u8[11]
   next 44 ptr ProfileData
@@ -1141,6 +1152,7 @@ struct PakNote 76
   func    8  u32
   port    16 u8
   file    17 u8
+  name    18 u8[14]
   image   36 u32
   bound   40 u32
   length  64 u32
@@ -2315,3 +2327,9 @@ root results_layout 0x80113EE4 ResultsLayout 16 fixed
 extend arr_80149DA8
   on 0 s8[10]
 array unk_8015418C 0x8015418C s8 4 fixed
+
+# ---- round 4, B6 (circuit_code_apply): the race record's score rows: one row of six halfwords (the six placings' values) per port, four ports, at
+#   0x80155148, 12 bytes apart (circuit_code_apply writes the six values; circuit_session_rebuild reads them).
+struct CircuitScoreRow 12
+  h 0 u16[6]
+root circuit_scores 0x80155148 CircuitScoreRow 4 fixed

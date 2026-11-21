@@ -1798,3 +1798,27 @@ Converted (2 of 2). Reference tree: `c6757b7a` plus the four `PP_CALLREC` files 
 Design. `visual_objects_update` walks `pak_note_lists[i].head` (PakNoteHandle -> PakNote.next / .enabled); the handler `pak_note_flush_locked` makes registry calls, so `NAT_CALL` replays it under the harness. `results_flow_update`: the sound command is a SndCmdSlot from the directly called `pp_snd_cmd_alloc` (dc-direct); the unlock snapshot is the new model rows `old_unlock_*[4]` and copy / compare are memcpy / memcmp of those rows (dc-inline 0x80007C68, 0x800A1910); the six places for `circuit_code_pack` are a local array (staged into the original's frame words under the harness), its time `game_car[cur].fintime`; sync_entry_register, snd_master_volume_queue, circuit_code_pack, name_entry_init, controller_and_player_input_clear, results_boxes_free are `NAT_CALL` (replay under the harness, direct in the end state). `unl_recompute` and `circuit_code_build` take a `ProfileOwner` view that only thunks build (`nat_profile_owner_view`), and `results_stats_commit_by_mode` / `results_screen_mode_set` are not converted: those four stay registry calls.
 
 Model (`heap_types.spec`, regenerated): `UnlockTrackRow` and roots `old_unlock_tracks`, `old_unlock_cars`, `old_unlock_circuits`, `old_unlock_trans`, `old_unlock_engines`, `old_unlock_tires`, `old_unlock_frames` (4 rows each, replacing the sparse generated `old_tracks`, `old_cars`, `old_trans`, `old_engines`, `unk_801426A1`, `unk_80142ADC`); globals `old_track_flag` (0x801426EC, was `old_tracks[4].track1_0`) and `old_trans_flag` (0x801427A0, was `old_trans[4].unlocked`). Edits outside the batch: `game/modes/init_state_begin.c` and `game/frontend/options_defaults_init.c` use the two flag names (`init_state_begin`: 483 cases with `--perturb 24`, 3 fail with the index-out-of-range faults of its documented out-of-domain class; `options_defaults_init` is not called in any session). Generated: `game/native/types.h`, `native_layout.c`, `tools/native/native_layout.tsv`, `native_model.md`. `tools/native/core_tests.sh` passes; all 1,066 files that include `native/types.h` compile.
+
+## Round 4, batch B6 (branch `native/r4-B6`)
+
+Both functions of the entry are native, in its order: `circuit_code_apply` (race) and `ghost_record_match` (save). Neither is called in the 22 sessions
+(`record_calls --fn` on a reference tree, `merge base c6757b7a` plus the four `PP_CALLREC` files: 0 functions recorded), so both run on seeds that the
+reference port records (`tools/native/targeted/r4_B6_circuit_code_apply.py` 308 seeds, `r4_B6_ghost_record_match.py` 475 seeds, `seed_cases.py`), then
+`--perturb 24` and `--mutate --per 12 --archive`.
+
+| function | cases that pass | left out (`tools/native/evidence/r4-B6-skips.tsv`) | mutants killed | evidence |
+|---|---:|---|---|---|
+| `circuit_code_apply` | 5,497 (308 seeds, the rest perturbed variants) | 56: 35 with the player index or a limit index outside its table (nat_index fault), 21 where the perturbed frame slot already held the value the callee `code_bits_read` writes (the recorded callee changes no word, the native local starts at 0) | 10/11 = 91% (1 equivalent) | kept (V3) |
+| `ghost_record_match` | 2,209 (336 distinct seeds, the rest perturbed variants) | 218: the slot index outside the four-entry tables | 12/12 | kept (V3) |
+
+- `circuit_code_apply`: the nine fields are read through `code_bits_read` into a local byte array of big-endian words (`nat_frame_local`, the frame address the original's slot had), the
+  ranking is a local index array, the session record is bytes +1780 of the profile block (`nat_profile_blk.h`). The code string is a window the thunk opens. A table index
+  of four or more (the 3-bit limit index) is a fault. `dc-const` in the header adds weights 1..5 (`0x80111770 ..`) to the cases that lack them: a code the bound check rejects never reads
+  them, and without them the replay's sum check rejects what a mutant let through (the survivors `<`/`+` of the ranking were 7/9 = 78% before).
+- `ghost_record_match`: the list at `0x80152028` is the `pak_note_scan` chain of `PakEntrySlot` / `PakEntry`; the head is declared `GhostRefB*` for the other users of the list and is cast
+  to the slot type. The reference is player 0's profile slot, the id and name come from the Controller Pak note behind the entry's note handle. `strncmp` / `strcmp` stay registry calls.
+
+**Shared inputs changed (additive, `tools/native/heap_types.spec`; `types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md` regenerated with `gen_native.py`)**
+- `PakEntry`: the placeholder `unk_0` is now `next` (ptr PakEntrySlot), plus `note` +4 (ptr PakNoteHandle), `track` +8, `hhigh` +9, `name` +10 (13 bytes), `ident_a` +24, `ident_b` +28.
+- `ProfileSlot`: `w12` +12, `w16` +16. `PakNote`: `name` +18 (14 bytes).
+- new `CircuitScoreRow` (12 bytes, six halfwords `h`) and root `circuit_scores` (4 rows at 0x80155148), replacing the generated `arr_80155148` (no source used it).

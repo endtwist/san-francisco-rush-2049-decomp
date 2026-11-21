@@ -2564,6 +2564,7 @@ typedef struct z_stream_s z_stream_s;
 typedef struct static_tree_desc_s static_tree_desc_s;
 typedef struct ResultsRow ResultsRow;
 typedef struct ResultsLayout ResultsLayout;
+typedef struct CircuitScoreRow CircuitScoreRow;
 typedef struct unk_8002B1B0_t unk_8002B1B0_t;
 typedef struct unk_8002E8E8_t unk_8002E8E8_t;
 typedef struct unk_8002EA88_t unk_8002EA88_t;
@@ -2709,7 +2710,6 @@ typedef struct unk_801210C4_t unk_801210C4_t;
 typedef struct unk_80121DB0_t unk_80121DB0_t;
 typedef struct unk_80122743_t unk_80122743_t;
 typedef struct unk_8012289B_t unk_8012289B_t;
-typedef struct unk_801391FC_t unk_801391FC_t;
 typedef struct unk_8013E5E4_t unk_8013E5E4_t;
 typedef struct unk_8013FE9A_t unk_8013FE9A_t;
 typedef struct unk_801402B8_t unk_801402B8_t;
@@ -2721,7 +2721,7 @@ typedef struct unk_80142AFC_t unk_80142AFC_t;
 typedef struct unk_8014403C_t unk_8014403C_t;
 typedef struct unk_801449AE_t unk_801449AE_t;
 typedef struct unk_80144D62_t unk_80144D62_t;
-typedef struct unk_80146088_t unk_80146088_t;
+typedef struct unk_801460A9_t unk_801460A9_t;
 typedef struct unk_80149790_t unk_80149790_t;
 typedef struct unk_80149D90_t unk_80149D90_t;
 typedef struct unk_8014A560_t unk_8014A560_t;
@@ -5638,152 +5638,152 @@ enum {
     NAT_SID_static_tree_desc_s = 2549,
     NAT_SID_ResultsRow = 2550,
     NAT_SID_ResultsLayout = 2551,
-    NAT_SID_unk_8002B1B0_t = 2552,
-    NAT_SID_unk_8002E8E8_t = 2553,
-    NAT_SID_unk_8002EA88_t = 2554,
-    NAT_SID_unk_8002EC00_t = 2555,
-    NAT_SID_unk_8002F180_t = 2556,
-    NAT_SID_unk_800344E0_t = 2557,
-    NAT_SID_unk_800345D0_t = 2558,
-    NAT_SID_unk_80034690_t = 2559,
-    NAT_SID_unk_80034780_t = 2560,
-    NAT_SID_unk_80034840_t = 2561,
-    NAT_SID_unk_80034930_t = 2562,
-    NAT_SID_unk_800349F0_t = 2563,
-    NAT_SID_unk_80034AE0_t = 2564,
-    NAT_SID_unk_80034BA0_t = 2565,
-    NAT_SID_unk_80034C90_t = 2566,
-    NAT_SID_unk_80034D50_t = 2567,
-    NAT_SID_unk_80034E40_t = 2568,
-    NAT_SID_unk_80034F00_t = 2569,
-    NAT_SID_unk_80034FF0_t = 2570,
-    NAT_SID_unk_800350B0_t = 2571,
-    NAT_SID_unk_800351A0_t = 2572,
-    NAT_SID_unk_80035260_t = 2573,
-    NAT_SID_unk_80035350_t = 2574,
-    NAT_SID_unk_80035410_t = 2575,
-    NAT_SID_unk_80035528_t = 2576,
-    NAT_SID_unk_800355E0_t = 2577,
-    NAT_SID_unk_800367B0_t = 2578,
-    NAT_SID_unk_80037AA0_t = 2579,
-    NAT_SID_unk_80037C30_t = 2580,
-    NAT_SID_unk_80038040_t = 2581,
-    NAT_SID_unk_80038130_t = 2582,
-    NAT_SID_unk_800381F8_t = 2583,
-    NAT_SID_unk_800382B0_t = 2584,
-    NAT_SID_unk_80038318_t = 2585,
-    NAT_SID_unk_800586D0_t = 2586,
-    NAT_SID_unk_80058D50_t = 2587,
-    NAT_SID_unk_80058EC8_t = 2588,
-    NAT_SID_unk_80059068_t = 2589,
-    NAT_SID_unk_800591F4_t = 2590,
-    NAT_SID_unk_80059370_t = 2591,
-    NAT_SID_unk_80059548_t = 2592,
-    NAT_SID_unk_800596E8_t = 2593,
-    NAT_SID_unk_800598B0_t = 2594,
-    NAT_SID_unk_80059A28_t = 2595,
-    NAT_SID_unk_80059BC8_t = 2596,
-    NAT_SID_unk_80059D68_t = 2597,
-    NAT_SID_unk_80059F08_t = 2598,
-    NAT_SID_unk_8005A0A8_t = 2599,
-    NAT_SID_unk_8005A25C_t = 2600,
-    NAT_SID_unk_8005A3E8_t = 2601,
-    NAT_SID_unk_8005A588_t = 2602,
-    NAT_SID_unk_8005A728_t = 2603,
-    NAT_SID_unk_8005A8C8_t = 2604,
-    NAT_SID_unk_8005AA68_t = 2605,
-    NAT_SID_unk_8005AC08_t = 2606,
-    NAT_SID_unk_8005ADA8_t = 2607,
-    NAT_SID_unk_8005AF5C_t = 2608,
-    NAT_SID_unk_8005B0E8_t = 2609,
-    NAT_SID_unk_8005B288_t = 2610,
-    NAT_SID_unk_8005B428_t = 2611,
-    NAT_SID_unk_8005B5C8_t = 2612,
-    NAT_SID_unk_8005B768_t = 2613,
-    NAT_SID_unk_8005B908_t = 2614,
-    NAT_SID_unk_8005BAA8_t = 2615,
-    NAT_SID_unk_8005BC48_t = 2616,
-    NAT_SID_unk_8005BDB0_t = 2617,
-    NAT_SID_unk_8005BF88_t = 2618,
-    NAT_SID_unk_8005C118_t = 2619,
-    NAT_SID_unk_8005C2C8_t = 2620,
-    NAT_SID_unk_8005C468_t = 2621,
-    NAT_SID_unk_8005C608_t = 2622,
-    NAT_SID_unk_8005C7A8_t = 2623,
-    NAT_SID_unk_80062448_t = 2624,
-    NAT_SID_unk_800625E8_t = 2625,
-    NAT_SID_unk_80062788_t = 2626,
-    NAT_SID_unk_80062928_t = 2627,
-    NAT_SID_unk_80062AC8_t = 2628,
-    NAT_SID_unk_80062C68_t = 2629,
-    NAT_SID_unk_80062E08_t = 2630,
-    NAT_SID_unk_80062FA8_t = 2631,
-    NAT_SID_unk_80063148_t = 2632,
-    NAT_SID_unk_800632E8_t = 2633,
-    NAT_SID_unk_80063488_t = 2634,
-    NAT_SID_unk_80063628_t = 2635,
-    NAT_SID_unk_800637C8_t = 2636,
-    NAT_SID_unk_80063968_t = 2637,
-    NAT_SID_unk_80063B08_t = 2638,
-    NAT_SID_unk_80063CA8_t = 2639,
-    NAT_SID_unk_80063E5C_t = 2640,
-    NAT_SID_unk_80063FE8_t = 2641,
-    NAT_SID_unk_80064188_t = 2642,
-    NAT_SID_unk_80064328_t = 2643,
-    NAT_SID_unk_800644C8_t = 2644,
-    NAT_SID_unk_80064668_t = 2645,
-    NAT_SID_unk_80064808_t = 2646,
-    NAT_SID_unk_800649A8_t = 2647,
-    NAT_SID_unk_80064B48_t = 2648,
-    NAT_SID_unk_80064CE8_t = 2649,
-    NAT_SID_unk_80064E38_t = 2650,
-    NAT_SID_unk_80065028_t = 2651,
-    NAT_SID_unk_800651C8_t = 2652,
-    NAT_SID_unk_80065368_t = 2653,
-    NAT_SID_unk_80065508_t = 2654,
-    NAT_SID_unk_800656A8_t = 2655,
-    NAT_SID_unk_80065848_t = 2656,
-    NAT_SID_unk_800659E8_t = 2657,
-    NAT_SID_unk_8006A094_t = 2658,
-    NAT_SID_unk_8006CD50_t = 2659,
-    NAT_SID_unk_80075E68_t = 2660,
-    NAT_SID_unk_801104B8_t = 2661,
-    NAT_SID_unk_801108E8_t = 2662,
-    NAT_SID_unk_8011099C_t = 2663,
-    NAT_SID_unk_80110A50_t = 2664,
-    NAT_SID_unk_80110B04_t = 2665,
-    NAT_SID_unk_80110BB8_t = 2666,
-    NAT_SID_unk_80110C6C_t = 2667,
-    NAT_SID_unk_80110E87_t = 2668,
-    NAT_SID_unk_8011104A_t = 2669,
-    NAT_SID_unk_80111656_t = 2670,
-    NAT_SID_unk_801117C8_t = 2671,
-    NAT_SID_unk_80112A9C_t = 2672,
-    NAT_SID_unk_801140F4_t = 2673,
-    NAT_SID_unk_801141A0_t = 2674,
-    NAT_SID_unk_8011466A_t = 2675,
-    NAT_SID_unk_801146EC_t = 2676,
-    NAT_SID_unk_801148A8_t = 2677,
-    NAT_SID_unk_80115064_t = 2678,
-    NAT_SID_unk_80117284_t = 2679,
-    NAT_SID_unk_80118EE8_t = 2680,
-    NAT_SID_unk_801192B4_t = 2681,
-    NAT_SID_unk_801198CC_t = 2682,
-    NAT_SID_unk_8011A038_t = 2683,
-    NAT_SID_unk_8011A254_t = 2684,
-    NAT_SID_unk_8011A808_t = 2685,
-    NAT_SID_unk_8011ACA0_t = 2686,
-    NAT_SID_unk_8011AD60_t = 2687,
-    NAT_SID_unk_8011AE5C_t = 2688,
-    NAT_SID_unk_8011AF28_t = 2689,
-    NAT_SID_unk_8011F6E4_t = 2690,
-    NAT_SID_unk_80120288_t = 2691,
-    NAT_SID_unk_80120E94_t = 2692,
-    NAT_SID_unk_801210C4_t = 2693,
-    NAT_SID_unk_80121DB0_t = 2694,
-    NAT_SID_unk_80122743_t = 2695,
-    NAT_SID_unk_8012289B_t = 2696,
-    NAT_SID_unk_801391FC_t = 2697,
+    NAT_SID_CircuitScoreRow = 2552,
+    NAT_SID_unk_8002B1B0_t = 2553,
+    NAT_SID_unk_8002E8E8_t = 2554,
+    NAT_SID_unk_8002EA88_t = 2555,
+    NAT_SID_unk_8002EC00_t = 2556,
+    NAT_SID_unk_8002F180_t = 2557,
+    NAT_SID_unk_800344E0_t = 2558,
+    NAT_SID_unk_800345D0_t = 2559,
+    NAT_SID_unk_80034690_t = 2560,
+    NAT_SID_unk_80034780_t = 2561,
+    NAT_SID_unk_80034840_t = 2562,
+    NAT_SID_unk_80034930_t = 2563,
+    NAT_SID_unk_800349F0_t = 2564,
+    NAT_SID_unk_80034AE0_t = 2565,
+    NAT_SID_unk_80034BA0_t = 2566,
+    NAT_SID_unk_80034C90_t = 2567,
+    NAT_SID_unk_80034D50_t = 2568,
+    NAT_SID_unk_80034E40_t = 2569,
+    NAT_SID_unk_80034F00_t = 2570,
+    NAT_SID_unk_80034FF0_t = 2571,
+    NAT_SID_unk_800350B0_t = 2572,
+    NAT_SID_unk_800351A0_t = 2573,
+    NAT_SID_unk_80035260_t = 2574,
+    NAT_SID_unk_80035350_t = 2575,
+    NAT_SID_unk_80035410_t = 2576,
+    NAT_SID_unk_80035528_t = 2577,
+    NAT_SID_unk_800355E0_t = 2578,
+    NAT_SID_unk_800367B0_t = 2579,
+    NAT_SID_unk_80037AA0_t = 2580,
+    NAT_SID_unk_80037C30_t = 2581,
+    NAT_SID_unk_80038040_t = 2582,
+    NAT_SID_unk_80038130_t = 2583,
+    NAT_SID_unk_800381F8_t = 2584,
+    NAT_SID_unk_800382B0_t = 2585,
+    NAT_SID_unk_80038318_t = 2586,
+    NAT_SID_unk_800586D0_t = 2587,
+    NAT_SID_unk_80058D50_t = 2588,
+    NAT_SID_unk_80058EC8_t = 2589,
+    NAT_SID_unk_80059068_t = 2590,
+    NAT_SID_unk_800591F4_t = 2591,
+    NAT_SID_unk_80059370_t = 2592,
+    NAT_SID_unk_80059548_t = 2593,
+    NAT_SID_unk_800596E8_t = 2594,
+    NAT_SID_unk_800598B0_t = 2595,
+    NAT_SID_unk_80059A28_t = 2596,
+    NAT_SID_unk_80059BC8_t = 2597,
+    NAT_SID_unk_80059D68_t = 2598,
+    NAT_SID_unk_80059F08_t = 2599,
+    NAT_SID_unk_8005A0A8_t = 2600,
+    NAT_SID_unk_8005A25C_t = 2601,
+    NAT_SID_unk_8005A3E8_t = 2602,
+    NAT_SID_unk_8005A588_t = 2603,
+    NAT_SID_unk_8005A728_t = 2604,
+    NAT_SID_unk_8005A8C8_t = 2605,
+    NAT_SID_unk_8005AA68_t = 2606,
+    NAT_SID_unk_8005AC08_t = 2607,
+    NAT_SID_unk_8005ADA8_t = 2608,
+    NAT_SID_unk_8005AF5C_t = 2609,
+    NAT_SID_unk_8005B0E8_t = 2610,
+    NAT_SID_unk_8005B288_t = 2611,
+    NAT_SID_unk_8005B428_t = 2612,
+    NAT_SID_unk_8005B5C8_t = 2613,
+    NAT_SID_unk_8005B768_t = 2614,
+    NAT_SID_unk_8005B908_t = 2615,
+    NAT_SID_unk_8005BAA8_t = 2616,
+    NAT_SID_unk_8005BC48_t = 2617,
+    NAT_SID_unk_8005BDB0_t = 2618,
+    NAT_SID_unk_8005BF88_t = 2619,
+    NAT_SID_unk_8005C118_t = 2620,
+    NAT_SID_unk_8005C2C8_t = 2621,
+    NAT_SID_unk_8005C468_t = 2622,
+    NAT_SID_unk_8005C608_t = 2623,
+    NAT_SID_unk_8005C7A8_t = 2624,
+    NAT_SID_unk_80062448_t = 2625,
+    NAT_SID_unk_800625E8_t = 2626,
+    NAT_SID_unk_80062788_t = 2627,
+    NAT_SID_unk_80062928_t = 2628,
+    NAT_SID_unk_80062AC8_t = 2629,
+    NAT_SID_unk_80062C68_t = 2630,
+    NAT_SID_unk_80062E08_t = 2631,
+    NAT_SID_unk_80062FA8_t = 2632,
+    NAT_SID_unk_80063148_t = 2633,
+    NAT_SID_unk_800632E8_t = 2634,
+    NAT_SID_unk_80063488_t = 2635,
+    NAT_SID_unk_80063628_t = 2636,
+    NAT_SID_unk_800637C8_t = 2637,
+    NAT_SID_unk_80063968_t = 2638,
+    NAT_SID_unk_80063B08_t = 2639,
+    NAT_SID_unk_80063CA8_t = 2640,
+    NAT_SID_unk_80063E5C_t = 2641,
+    NAT_SID_unk_80063FE8_t = 2642,
+    NAT_SID_unk_80064188_t = 2643,
+    NAT_SID_unk_80064328_t = 2644,
+    NAT_SID_unk_800644C8_t = 2645,
+    NAT_SID_unk_80064668_t = 2646,
+    NAT_SID_unk_80064808_t = 2647,
+    NAT_SID_unk_800649A8_t = 2648,
+    NAT_SID_unk_80064B48_t = 2649,
+    NAT_SID_unk_80064CE8_t = 2650,
+    NAT_SID_unk_80064E38_t = 2651,
+    NAT_SID_unk_80065028_t = 2652,
+    NAT_SID_unk_800651C8_t = 2653,
+    NAT_SID_unk_80065368_t = 2654,
+    NAT_SID_unk_80065508_t = 2655,
+    NAT_SID_unk_800656A8_t = 2656,
+    NAT_SID_unk_80065848_t = 2657,
+    NAT_SID_unk_800659E8_t = 2658,
+    NAT_SID_unk_8006A094_t = 2659,
+    NAT_SID_unk_8006CD50_t = 2660,
+    NAT_SID_unk_80075E68_t = 2661,
+    NAT_SID_unk_801104B8_t = 2662,
+    NAT_SID_unk_801108E8_t = 2663,
+    NAT_SID_unk_8011099C_t = 2664,
+    NAT_SID_unk_80110A50_t = 2665,
+    NAT_SID_unk_80110B04_t = 2666,
+    NAT_SID_unk_80110BB8_t = 2667,
+    NAT_SID_unk_80110C6C_t = 2668,
+    NAT_SID_unk_80110E87_t = 2669,
+    NAT_SID_unk_8011104A_t = 2670,
+    NAT_SID_unk_80111656_t = 2671,
+    NAT_SID_unk_801117C8_t = 2672,
+    NAT_SID_unk_80112A9C_t = 2673,
+    NAT_SID_unk_801140F4_t = 2674,
+    NAT_SID_unk_801141A0_t = 2675,
+    NAT_SID_unk_8011466A_t = 2676,
+    NAT_SID_unk_801146EC_t = 2677,
+    NAT_SID_unk_801148A8_t = 2678,
+    NAT_SID_unk_80115064_t = 2679,
+    NAT_SID_unk_80117284_t = 2680,
+    NAT_SID_unk_80118EE8_t = 2681,
+    NAT_SID_unk_801192B4_t = 2682,
+    NAT_SID_unk_801198CC_t = 2683,
+    NAT_SID_unk_8011A038_t = 2684,
+    NAT_SID_unk_8011A254_t = 2685,
+    NAT_SID_unk_8011A808_t = 2686,
+    NAT_SID_unk_8011ACA0_t = 2687,
+    NAT_SID_unk_8011AD60_t = 2688,
+    NAT_SID_unk_8011AE5C_t = 2689,
+    NAT_SID_unk_8011AF28_t = 2690,
+    NAT_SID_unk_8011F6E4_t = 2691,
+    NAT_SID_unk_80120288_t = 2692,
+    NAT_SID_unk_80120E94_t = 2693,
+    NAT_SID_unk_801210C4_t = 2694,
+    NAT_SID_unk_80121DB0_t = 2695,
+    NAT_SID_unk_80122743_t = 2696,
+    NAT_SID_unk_8012289B_t = 2697,
     NAT_SID_unk_8013E5E4_t = 2698,
     NAT_SID_unk_8013FE9A_t = 2699,
     NAT_SID_unk_801402B8_t = 2700,
@@ -5795,7 +5795,7 @@ enum {
     NAT_SID_unk_8014403C_t = 2706,
     NAT_SID_unk_801449AE_t = 2707,
     NAT_SID_unk_80144D62_t = 2708,
-    NAT_SID_unk_80146088_t = 2709,
+    NAT_SID_unk_801460A9_t = 2709,
     NAT_SID_unk_80149790_t = 2710,
     NAT_SID_unk_80149D90_t = 2711,
     NAT_SID_unk_8014A560_t = 2712,
@@ -23011,9 +23011,15 @@ struct HighName {
     u8 chars[13];  /* N64 +0x0 */
 };
 
-/* PakEntry: 4 bytes native, 44 bytes N64 */
+/* PakEntry: 40 bytes native, 44 bytes N64 */
 struct PakEntry {
-    u32 unk_0;  /* N64 +0x0 */
+    PakEntrySlot *next;  /* N64 +0x0 */
+    PakNoteHandle *note;  /* N64 +0x4 */
+    s8 track;  /* N64 +0x8 */
+    u8 hhigh;  /* N64 +0x9 */
+    u8 name[13];  /* N64 +0xA */
+    s32 ident_a;  /* N64 +0x18 */
+    s32 ident_b;  /* N64 +0x1C */
 };
 
 /* PakEntrySlot: 8 bytes native, 4 bytes N64 */
@@ -23068,10 +23074,12 @@ struct ProfileBlock {
     u8 cars[208];  /* N64 +0x740 */
 };
 
-/* ProfileSlot: 48 bytes native, 48 bytes N64 */
+/* ProfileSlot: 56 bytes native, 48 bytes N64 */
 struct ProfileSlot {
     ProfileBlock *data;  /* N64 +0x0 */
     PakNoteHandle *note;  /* N64 +0x8 */
+    s32 w12;  /* N64 +0xC */
+    s32 w16;  /* N64 +0x10 */
     u8 name[13];  /* N64 +0x14 */
     u8 ctrl[11];  /* N64 +0x21 */
     ProfileData *next;  /* N64 +0x2C */
@@ -23087,13 +23095,14 @@ struct ProfileRef {
     ProfileSlot *slot;  /* N64 +0x0 */
 };
 
-/* PakNote: 40 bytes native, 76 bytes N64 */
+/* PakNote: 56 bytes native, 76 bytes N64 */
 struct PakNote {
     PakNoteHandle *next;  /* N64 +0x0 */
     PakNoteHandle *prev;  /* N64 +0x4 */
     u32 func;  /* N64 +0x8 */
     u8 port;  /* N64 +0x10 */
     u8 file;  /* N64 +0x11 */
+    u8 name[14];  /* N64 +0x12 */
     u32 image;  /* N64 +0x24 */
     u32 bound;  /* N64 +0x28 */
     u32 length;  /* N64 +0x40 */
@@ -23822,6 +23831,11 @@ struct ResultsLayout {
     s32 y;  /* N64 +0x0 */
     s32 height;  /* N64 +0x8 */
     s32 x;  /* N64 +0xC */
+};
+
+/* CircuitScoreRow: 12 bytes native, 12 bytes N64 */
+struct CircuitScoreRow {
+    u16 h[6];  /* N64 +0x0 */
 };
 
 /* unk_8002B1B0_t: 56 bytes native, 80 bytes N64 */
@@ -26152,22 +26166,6 @@ struct unk_8012289B_t {
     u8 unk_1F8[3];  /* N64 +0x1F8 */
 };
 
-/* unk_801391FC_t: 48 bytes native, 160 bytes N64 */
-struct unk_801391FC_t {
-    u32 unk_0;  /* N64 +0x0 */
-    union { u32 unk_8_; struct { u8 unk_B; u8 unk_A; u8 unk_9; u8 unk_8; }; };  /* N64 +0x8 */
-    union { u32 unk_C_; struct { u8 unk_F; u8 unk_E; u8 unk_D; u8 unk_C; }; };  /* N64 +0xC */
-    u32 unk_30;  /* N64 +0x30 */
-    u32 unk_38;  /* N64 +0x38 */
-    u32 unk_3C;  /* N64 +0x3C */
-    u32 unk_60;  /* N64 +0x60 */
-    u32 unk_68;  /* N64 +0x68 */
-    u32 unk_6C;  /* N64 +0x6C */
-    u32 unk_90;  /* N64 +0x90 */
-    u32 unk_98;  /* N64 +0x98 */
-    u32 unk_9C;  /* N64 +0x9C */
-};
-
 /* unk_8013E5E4_t: 28 bytes native, 32 bytes N64 */
 struct unk_8013E5E4_t {
     union { u32 unk_0_; struct { u8 unk_3; u8 unk_2; u8 unk_1; u8 unk_0; }; };  /* N64 +0x0 */
@@ -26593,12 +26591,11 @@ struct unk_80144D62_t {
     u32 unk_3E;  /* N64 +0x3E */
 };
 
-/* unk_80146088_t: 28 bytes native, 80 bytes N64 */
-struct unk_80146088_t {
-    u8 unk_0[11];  /* N64 +0x0 */
-    u8 unk_21;  /* N64 +0x21 */
-    u8 unk_22;  /* N64 +0x22 */
-    s32 unk_44[3];  /* N64 +0x44 */
+/* unk_801460A9_t: 16 bytes native, 47 bytes N64 */
+struct unk_801460A9_t {
+    u8 unk_0;  /* N64 +0x0 */
+    u8 unk_1;  /* N64 +0x1 */
+    s32 unk_23[3];  /* N64 +0x23 */
 };
 
 /* unk_80149790_t: 52 bytes native, 88 bytes N64 */
@@ -218675,7 +218672,7 @@ extern s32 unk_801391E4;
 extern s16 arr_801391E8[4];
 extern EffectNode *freelist;
 extern ProfileSlot profile_slots[4];
-extern unk_801391FC_t unk_801391FC;
+extern u32 unk_801391FC[4];
 extern f32 arr_801392B8[4];
 extern void *effect_free_list;
 extern heap_80097798_1194272 *venue_scene_records;
@@ -218899,9 +218896,7 @@ extern f32 best_lap[4];
 extern s32 snd_voices_total;
 extern PakNote pak_notes[64];
 extern u32 unk_80146080;
-extern u8 unk_80146086;
-extern u8 unk_80146087;
-extern unk_80146088_t unk_80146088;
+extern unk_801460A9_t unk_801460A9;
 extern u32 unk_801460B8;
 extern ghost_t ghost;
 extern s32 unk_801460C8;
@@ -219293,7 +219288,7 @@ extern f32 arr_80154FC0[4];
 extern u8 arr_80154FD0[8];
 extern CarEffectRec car_effect_recs[6];
 extern u8 arr_80155140[8];
-extern u16 arr_80155148[4];
+extern CircuitScoreRow circuit_scores[4];
 extern arr_80155178_t arr_80155178[4];
 extern arr_801551A8_t arr_801551A8[4];
 extern chase_follow_timer_t chase_follow_timer[4];
