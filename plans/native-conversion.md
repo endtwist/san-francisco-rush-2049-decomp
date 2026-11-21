@@ -2323,3 +2323,33 @@ Code only; diffcheck, mutation, seeds and the G-ram comparison run once at the e
 Merged: `native/r5-B1`, `B2`, `B3`, `B4`, `U2-ghost-slots`, `U6-platform-threads`, `U7-mutation-bar`, `r5-U1-render-chain-cont`, the U3 tip (`worktree-wf_326f5cca-97d-2`), U4 (`d707ea2d`), U5 (`9ca07320`). Generated files (`types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`, the unblock tables, `schedule.*`, `shape_check.*`) are regenerated from the merged `heap_types.spec`.
 Spec conflicts decided: `PakEntry` takes the U2 members (`samples` +36, `image` +40; U3's `w36` / `data` renamed in its code), `PakNote` the B3 members (`func_arg` +12 for U3's `func2`, `ext_name` +52 for U3's `ext`, `name` 18 bytes; `image` / `bound` live on `PakEntry`), `GhostHeader` the U2 members (`ident_a` / `ident_b`). The road boxes (U1 `SceneBox` table) and the model nodes (U4 `ModelNode`) are the same 104-byte records: `SceneBox`, `SceneBoxTable` and the typed `scene_boxes` are dropped, `scene_boxes` stays the generated word and `trk_scenery_cull` reads `ModelNode` records made at their N64 addresses (a heap table and per-node objects would overlap in `nat_obj_at`). `scenery_first` (U1) replaces `unk_80149D90.unk_0` in `model_node_tree_create`.
 `converted.tsv`: new rows and rows of files changed since `native/loop` are NOTRUN; the single test pass fills them in. Builds: game/runtime lib and stubscan, game lib, `-fsyntax-only` over every file that includes `native/types.h` or `native/nat*.h`. No tests run.
+
+## Rest of the conversion, lane L02 (branch `native/rest-L02`, from `eada6c12`; code only)
+
+Lane L02 of `tools/native/rest_plan.json`: `game/frontend/fe10_mainui.c` (5 functions: `fe_mainui_frame`, `fe_mainui_board`, `fe_mainui_setup`, `fe_mainui_clear`,
+`fe_mainui_close`), `fe10_plydraw.c` (`fe_players_draw`), `fe10_ptcird.c` (`fe_cir_draw`, `fe_cir_standings`). All 8 functions are native C (`native/types.h`): no `pp_ld_` /
+`pp_st_` / `pp_call_*` / `CI` / `CV` / `F(` and no 0x80xxxxxx `#define`; `tools/native/rest_plan.py` counts 0 uses in the three files (512 before: 296 + 134 + 82). Diffcheck, mutation
+and G-ram are not run (owner decision: one pass of tests at the end); the only check is the build.
+
+- State: a board row of the name-entry board is a `ResultsRow` (the same 64-byte record as a results list row; `mat` +12 added: the matrix and the position +48 are the `Xform`
+  `scene_node_create` is handed); the four boards are `results_rows[p * 17 + k]`; the players screen's panel is `PlayersPanel` (22 `ResultsRow`), `players_panels[p]`; the list
+  layouts are `MenuLayout` (`players_layout` 0x803B5D0C, `board_layout` 0x80112A98: unit, scale, pitch, x0, top, bottom, depth, dist); the per-player flags of both screens are
+  named arrays (`panel_built`, `player_substate`, `panel_snap`, `panel_slide_speed`, `row_slide_speed`, `rows_enabled`, `rows_visible`, `cursor_row`, `confirmed`, `car_row`,
+  `name_pending`, `dialog_open`, `board_snap`, `board_slide_speed`, `board_row_slide_speed`, `has_duplicates`, `controls_changed`); `mainui_ready`, `mainui_blit` (`Blit *`),
+  `mainui_done`; the background descriptor tables of the board are `BlitDesc` roots (`board_blits_race` 81, `board_blits_solo` 21, `board_blits_multi` 41); the circuit screen has
+  `circuit_models_built`, `circuit_list_scale`, `circuit_kind`, and `box` is a typed `arr_80116DE4_t *`.
+- `ResultsLayout` is rebased on the first word of its 24-byte record (0x80113EE0, `box_x` +0: the x of the box the board makes for each player; `y`, `width`, `height`, `x`, `box_y`
+  at +4 .. +20): the name-entry board reads `box_x` of the same record the results screen reads the rest of. The four files that named the old placeholders follow:
+  `game_results_exit.c` and `results_menu_row_blit_update.c` (`mainui.layout_depth` / `unk_80112A9C.unk_0` to `board_layout.depth` / `.scale`), `controls_map_apply.c`
+  (`arr_80139300` to `controls_changed`), `mainui_ncols_update.c` (`arr_80113E8C[nplayers].unk_0` to `results_layout[(nplayers - 1) * 4].height`, the same word).
+- Constants: the float and colour words of the original's data (the angles 2 pi, pi / 2, pi, 4 pi, the scales, the marker positions) are literals checked bit for bit against the
+  words of the running game; the strings are literals ("BUTTON_SELECT", the 11 object names of the board rows, the "%s %s" family, "DEL"), taken from the language resource through
+  `nat_str_entry`; the identity matrix is a local constant; `sprintf` is `nat_sprintf`; the message buffers are locals.
+- Callees are direct calls on typed pointers (`pp_text_*`, `scene_node_*`, `mat3_*`, `pp_NewMultiBlit`, `pp_ui_box_create`, `RemoveBlit`, `pp_MBOX_FindTexture_Err`,
+  `pp_res_record_find_by_name`, `ctrl_map_entry_valid`, `pp_controls_map_apply`, `pp_profile_controls_default`, `title_pos_calc`, ...). Open interfaces, all outside this lane: the
+  texture value of `scene_node_tex_set` and the owner of `scene_node_create` are N64 addresses (`nat_map_n64` in one helper each); `ui_box_move` takes a file-local group of blits
+  (built from the box record's handle words with `nat_ptr`); `fe_cir_str_908/988/a28/ae0` (lane L05, `fe10_ptcir.c`) are called as `(u8 *buf, s32 p)` and are still defined with `u32`
+  buffer addresses there; `ctrl_map_entry_valid` takes the binding rows as `ControlRows` over `ctrl_config` (four rows in the model: a player of port 4 faults at the bound).
+- Names of blocks shared with converted files outside the lane keep the generated placeholder (renaming them edits those files): `arr_8014A0F8` (column cursor), `unk_8015418C`
+  (board active), `arr_80149DA8` (duplicate marks), `arr_80154618` (board built), `lang.unk_0_0` (last resource slot + 1), `unk_80156994` (expansion pak), `text_801146BC`,
+  `gShadowTextureId` (the six circuit standings records, `id_vj_id`), `gPlayerInputEnabled` (the 55 driver names).
