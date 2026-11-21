@@ -2,7 +2,7 @@
  * fe10_ptpg — page drawers of the RECORDS and TOTALS screen.
  *
  * fe_records_page (0x803AD57C) is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
- * numbered pages fe_records_p7 to fe_records_p12. The pages draw their rows through the string structures at 0x8017A4E0 (+4 strings, +0xC language indices) and framed text (0x800BE078).
+ * numbered pages fe_records_p7 to fe_records_p12. The pages draw their rows through the language tables (lang_text) and framed text (a box group moved with ui_box_move).
  *
  * ROM: 0x803AD57C (2092 bytes)  fe_records_page
  * ROM: 0x803AA3D8 (2868 bytes)  fe_records_list
@@ -17,992 +17,1307 @@
  * ROM: 0x803ABEC8 (1128 bytes)  fe_records_p9
  * ROM: 0x803AB848 (1664 bytes)  fe_records_p10
  * ROM: 0x803AAF0C (1776 bytes)  fe_records_p12
+ *
+ * Native: the pages show the record set of the selected note (the global `note`, the profile slot of the pak file; no note: the session's own records) in three shapes: the track
+ * records (twelve, 96 bytes: RankWeights in the session, the bytes of the note image ProfileBlock.prog_a in a note), the stunt records (StuntStat, prog_b), the battle records (BattleStat,
+ * prog_c), the obstacle record (ObstacleStat, prog_d) and the circuit records (CircuitStat, prog_e); a note's records are read from its big-endian image (native/nat_profile_blk.h) into
+ * the same structs. The rows of the screen overlay are screen_objects[] (kind, phase, projected position, fade byte); the list rows are the profile slots of the pak (ProfileSlot, a tree
+ * through link / left). The unlock pages recompute the unlock tables for the note (pp_unl_recompute with the note as player 0's profile). The ROM strings the overlay formats with are
+ * read by rom_text. The selected track is `track`, the page of a kind fe_ovl_pak_screen[kind].port_status.
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
-#include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "fe10_pt_text.h"
+#include "native/nat_profile_blk.h"
+#include "native/profile_types.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
-#define AF pp_af
-#define S16(v) ((u32)(s32)(s16)(v))
+s32 pp_fe_records_page(const Blit *task);
+void pp_fe_records_list(void);
+void pp_fe_records_time(u8 *buf, f32 f);
+void pp_fe_records_laps(u32 group);
+void pp_fe_records_counts(void);
+void pp_fe_records_stats(void);
+void pp_fe_records_totals(void);
+void pp_fe_records_p7(void);
+void pp_fe_records_p8(void);
+void pp_fe_records_p9(void);
+void pp_fe_records_p10(void);
+void pp_fe_records_p11(void);
+void pp_fe_records_p12(void);
+u8 *pp_text_strcpy(u8 *destination, const u8 *source);
+void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void (screen_dim_curve_set)(f32 value);
+void (screen_fade_set)(f32 amount);
+s16 (text_wrap_line_count)(s16 width, const u8 *string);
+void pp_unl_recompute(const ProfileOwner *const owners[4]);
 
-#define G        0x8017A4E0u
-#define PAK      0x803BA800u
-#define SCRN     0x80150B70u
+/* readable names of overlay words the model still carries under their address names */
+#define records_page page_3BA804         /* 0: the list of notes, 1: the record pages */
+#define frame_group unk_803B6530         /* handle of the box group that frames the page text */
+#define circuit_page unk_803BA860        /* the selected circuit record */
+#define last_time unk_803BA90C           /* the last time fe_records_time formatted */
+#define slide_hidden_max unk_803B98B0    /* a row whose phase is inside (slide_hidden_min, slide_hidden_max) is off screen */
+#define slide_hidden_min unk_803B98B4
+#define slide_select_phase unk_803B98AC  /* phase below which a row is drawn in the normal colour */
+#define page_hidden_min unk_803B9980     /* the same three thresholds for the heading rows of the record pages */
+#define page_hidden_max unk_803B9984
+#define page_select_phase unk_803B9988
+#define depth_scale_divisor unk_803B64FC /* the divisor of the slide shift (the depth range of the screen) */
+#define dialog_width unk_803B8AD0        /* the dialog text box of the list page: width and height */
+#define dialog_height unk_803B8AD2
 
-static u32 label(u32 off, u32 k)
+#define ROW_TIME_SMALL 2                 /* font of a formatted time */
+#define NAME_ROWS 11
+
+static s32 line_h(void) { return pp_text_line_height(); }
+static void draw(s32 x, s32 y, const u8 *s) { pp_text_draw((s16)x, (s16)y, s); }
+static void colour(s32 c) { pp_text_color_set(c); }
+static void font(s32 sel) { pp_font_size_set(sel); }
+static void mode(u32 a, u32 b) { pp_text_mode_set(a, b); }
+static const u8 *label(u32 off, u32 k) { return lang_label(off, k); }
+
+/* the shadow pair of the menus (two words by value) */
+static void shadow(void)
 {
-    u32 tab = LD(menu_assets.strings);
-    return pp_ld_u32(tab + 4u * pp_ld_u16(LD(menu_assets.header) + off) + 4u * k);
+    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
 }
 
-/* 0x800BEA3C with the shadow pair (two words by value, also in the ROM's home slots sp+0 / sp+4) */
-static void shadow(u32 fp)
+/* title_pos_calc (0, node, the screen's matrix, 0, out): the position of a node projected on the screen */
+static void proj(const f32 *node, s16 out[2])
 {
-    u32 a0 = LD(g_text.menu_shadow_a), a1 = LD(g_text.menu_shadow_b);
-    pp_st_u32(fp + 0, a0);
-    pp_st_u32(fp + 4, a1);
-    text_shadow_set(a0, a1);
-}
-
-/* title_pos_calc 0x800A6244 (0, node, 0x80150B70, 0, out); the out pointer is also the ROM's sp+0x10 */
-static void proj(u32 fp, u32 node, u32 out)
-{
-    pp_st_u32(fp + 0x10, out);
-    title_pos_calc(0, node, SCRN, 0, out);
+    (title_pos_calc)(0, node, NAT_AT(views, 0).rot_0, NULL, out);
 }
 
 /* IDO u32 -> f32: cvt.s.w, + 2^32 when negative */
 static f32 u2f(u32 v)
 {
     f32 f = (f32)(s32)v;
-    if ((s32)v < 0) f = f + 4294967296.0f;
+
+    if ((s32)v < 0)
+        f = f + 4294967296.0f;
     return f;
 }
 
-/* the selected track's record (0x60-byte records, forward t / mirror t + 6) */
-static u32 track_rec(void)
+static void frame_box(s32 x1, s32 y1, s32 x2, u32 y2)
 {
-    s32 v = LD(st_track);
-    s32 t = v / 2;
-    if (v & 1) t += 6;
-    u32 off = (u32)t * 0x60u;
-    u32 p = LD(g_note);
-    if (p != 0) return pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + off + 0x8Cu;
-    return off + 0x80150F88u;
+    ui_box_move(frame_group, x1, y1, x2, y2);
 }
 
-/* the 0x40-byte stat block of the selected track (0x803ACA94 / page 6) */
-static u32 rec_block(void)
-{
-    u32 p = LD(g_note);
-    s32 v = LD(st_track);
-    if (p != 0) return pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + (u32)v * 64u + 0xCu;
-    return (u32)v * 64u - 0x500u + 0x80151410u;
-}
-
-/* frame 0x800B39BC (*0x803B6530, a1, a2, a3, h) with h also the ROM's sp+0x10 */
-static void frame_box(u32 fp, u32 a1, u32 a2, u32 a3, u32 h)
-{
-    pp_st_u32(fp + 0x10, h);
-    ui_box_move(pp_ld_u32(0x803B6530u), a1, a2, a3, h);
-}
-
-/* the projected x shifted left by c * k1 * 300 / k2 (the ROM's single-precision order) */
+/* the projected x shifted left by c * scale * 300 / divisor (the ROM's single-precision order) */
 static s32 pg_scale(f32 c, s32 x)
 {
-    f32 m = c * LD(scale_3B64E8);
+    f32 m = c * scale_3B64E8;
+
     m = m * 300.0f;
-    m = m / pp_ld_f32(0x803B64FCu);
-    f32 xf = (f32)x;
-    return pp_f2i_s32(xf - m);
+    m = m / depth_scale_divisor;
+    return pp_f2i_s32((f32)x - m);
 }
 
-/* ---- 0x803AC330 ---------------------------------------------------------------------------- */
-void fe_records_time(u32 buf, f32 f)
+/* ---- the record sources ---------------------------------------------------------------------------------- */
+
+/* the profile slot of the selected note */
+static const ProfileSlot *note_slot(void) { return ((const default_car_t *)note)->object; }
+
+/* [off, off + len) of the selected note's image */
+static const u8 *pak_range(u32 off, u32 len) { return pb_at(pb_data(note_slot()), off, len); }
+
+/* the track record of the selected track: forward track t / 2, its mirror t / 2 + 6; coins is 0 outside a note (the session keeps none) */
+static void track_record(RankWeights *w, u16 *coins)
 {
-    PP_FRAME_ROM(fp, 0x20);
+    s32 v = track;
+    s32 t = v / 2;
+    s32 i;
+
+    if (v & 1)
+        t += 6;
+    if (note == NULL) {
+        *w = NAT_AT(rank_weights, t);
+        *coins = 0;
+        return;
+    } else {
+        const u8 *b = pak_range(0x8Cu + (u32)t * 0x60u, 0x60);
+
+        w->checksum = pb_get32(b);
+        for (i = 0; i < 15; i++)
+            w->weight[i] = pb_getf(b + 4 + 4 * i);
+        w->sum = pb_getf(b + 0x40);
+        w->flagged = pb_get16(b + 0x44);
+        w->count = pb_get16(b + 0x46);
+        w->first_count = pb_get16(b + 0x48);
+        w->second_count = pb_get16(b + 0x4A);
+        w->third_count = pb_get16(b + 0x4C);
+        w->samples = pb_get16(b + 0x4E);
+        w->flag_count = pb_get16(b + 0x50);
+        w->flag_all_samples_count = pb_get16(b + 0x52);
+        w->updates = pb_get16(b + 0x54);
+        w->distance = pb_get32(b + 0x58);
+        *coins = pb_get16(b + 0x5C);
+    }
+}
+
+/* the stunt record of the selected track (tracks 20 .. 23) */
+static void stunt_record(StuntStat *s)
+{
+    s32 v = track;
+    s32 i;
+
+    if (note == NULL) {
+        *s = NAT_AT(stunt_stats, v - 20);
+    } else {
+        const u8 *b = pak_range((u32)v * 64u + 0xCu, 64);
+
+        s->checksum = pb_get32(b);
+        s->maximum = pb_get32(b + 4);
+        s->rate = pb_get32(b + 8);
+        s->total = pb_get32(b + 0xC);
+        s->frames = pb_get16(b + 0x10);
+        s->extra = pb_get16(b + 0x12);
+        for (i = 0; i < 10; i++)
+            s->counters[i] = pb_get32(b + 0x14 + 4 * i);
+    }
+}
+
+/* ---- 0x803AC330 ---------------------------------------------------------------------------------------- */
+/* fe_records_time: the time f as minutes:seconds.hundredths into buf, or the "no time" text for 0 */
+void pp_fe_records_time(u8 *buf, f32 f)
+{
+    u32 minutes;
+    u32 seconds;
+    u32 millis;
+    RdlArg args[4];
+
     if (f == 0.0f) {
-        text_strcpy(buf, 0x803B8BF4u);
+        pp_text_strcpy(buf, rom_text(0x803B8BF4u));
         return;
     }
-    pp_st_f32(0x803BA90Cu, f);
-    f32 q = f / 60.0f;
-    u32 a2 = pp_f2i_u32(q) % 100u;
-    u32 a3 = pp_f2i_u32(f) % 60u;
-    f32 ms = f * 1000.0f;
-    u32 t8 = pp_f2i_u32(ms) % 1000u;
-    pp_st_u32(fp + 0x10, t8);
-    CV(0x800B4360u, "iiiii", "text_sprintf", 5, A(buf), A(0x803B8C00u), A(a2), A(a3), A(t8));
+    last_time = f;
+    minutes = float_to_u32(f / 60.0f) % 100u;
+    seconds = float_to_u32(f) % 60u;
+    millis = float_to_u32(f * 1000.0f) % 1000u;
+    args[0].k = 'i';
+    args[0].v.i = (s32)minutes;
+    args[1].k = 'i';
+    args[1].v.i = (s32)seconds;
+    args[2].k = 'i';
+    args[2].v.i = (s32)millis;
+    args[3].k = 0;
+    args[3].v.i = 0;
+    pp_text_sprintf(buf, rom_text(0x803B8C00u), args);
 }
 
-static void time_call(u32 fp, u32 buf, f32 f)
+/* ---- 0x803ACF5C ---------------------------------------------------------------------------------------- */
+/* fe_records_laps: the five best times of one lap group (0 .. 2) of the selected track */
+void pp_fe_records_laps(u32 group)
 {
-    pp_st_u32(fp + 8, 0);
-    CV(0x803AC330u, "if", "fe_records_time", 2, A(buf), AF(f));
-}
+    u8 text[48];
+    RankWeights record;
+    u16 coins;
+    s32 y;
+    u32 j;
 
-/* ---- 0x803ACF5C ---------------------------------------------------------------------------- */
-void fe_records_laps(u32 s4)
-{
-    PP_FRAME_ROM(fp, 0x70);
-    text_mode_set(1, 3);
-    u32 s3 = track_rec();
-    font_size_set(0xB);
-    text_color_set(1);
-    text_draw(0xA0, 0x5A, label(0x36, s4));
-    s32 s2 = text_line_height() + 0x5A;
-    font_size_set(2);
-    u32 s1 = s3 + s4 * 20u;
-    for (u32 s0 = 0; s0 != 0x14; s0 += 4, s1 += 4) {
-        time_call(fp, fp + 0x30, pp_ld_f32(s1 + 4));
-        text_draw(0xA0, S16(s2), fp + 0x30);
-        s2 += text_line_height();
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    mode(1, 3);
+    track_record(&record, &coins);
+    font(0xB);
+    colour(1);
+    draw(0xA0, 0x5A, label(0x36, group));
+    y = line_h() + 0x5A;
+    font(2);
+    for (j = 0; j != 5; j++) {
+        pp_fe_records_time(text, record.weight[5 * group + j]);
+        draw(0xA0, y, text);
+        y += line_h();
     }
-    u32 h = text_line_height();
-    frame_box(fp, 0x64, 0x56, 0xDC, h * 6u + 0x5Eu);
+    frame_box(0x64, 0x56, 0xDC, (u32)line_h() * 6u + 0x5Eu);
+    nat_local_release(text);
 }
 
-/* ---- 0x803ACD5C ---------------------------------------------------------------------------- */
-void fe_records_counts(void)
+/* ---- 0x803ACD5C ---------------------------------------------------------------------------------------- */
+/* fe_records_counts: the battle record of the selected track (races, wins, others) */
+void pp_fe_records_counts(void)
 {
-    PP_FRAME_ROM(fp, 0x70);
-    u32 p = LD(g_note), s3;
-    s32 v = LD(st_track);
-    if (p != 0) s3 = pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + (u32)v * 12u + 0x57Cu;
-    else s3 = (u32)v * 12u - 0x90u + 0x80151578u;
-    font_size_set(0xB);
-    text_color_set(1);
-    u32 x = pp_ld_u32(fp + 0x68);            /* the ROM's fp / s6, set on the first row */
-    s32 y = pp_ld_s32(fp + 0x64);
-    u32 s5 = 0;
-    for (u32 s1 = 0; s1 != 3; s1++, s5 += 4) {
-        if (s1 == 0) { x = 0xBE; y = 0x5A; }
-        u32 s0 = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x3A) + s5);
-        u32 s7 = S16(x + 4);
-        u32 lx = text_right_align_x(s0, S16(x - 4));
-        u32 s4 = S16(y);
-        text_draw(S16(lx), s4, s0);
-        if (s1 == 0) CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x34), A(0x803B8B28u), A(pp_ld_u16(s3 + 4)));
-        else if (s1 == 1) CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x34), A(0x803B8B2Cu), A(pp_ld_u16(s3 + 6)));
-        else if (s1 == 2) CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x34), A(0x803B8B30u), A(pp_ld_u16(s3 + 8)));
-        else if (s1 == 3) CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x34), A(0x803B8B34u), A(pp_ld_u16(s3 + 0xA)));
-        text_draw(s7, s4, fp + 0x34);
-        y += text_line_height();
+    u8 text[48];
+    BattleStat record;
+    s32 v = track;
+    s32 x = 0;
+    s32 y = 0;
+    u32 row;
+
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    if (note != NULL) {
+        const u8 *b = pak_range((u32)v * 12u + 0x57Cu, 12);
+
+        record.checksum = pb_get32(b);
+        record.count = pb_get16(b + 4);
+        record.wins = pb_get16(b + 6);
+        record.others = pb_get16(b + 8);
+        record.absolute = pb_get16(b + 0xA);
+    } else {
+        record = NAT_AT(battle_stats, v - 12);
     }
-    pp_st_u32(fp + 0x68, x);
-    frame_box(fp, 0x50, 0x56, 0xF0, (u32)y + 4);
-}
+    font(0xB);
+    colour(1);
+    for (row = 0; row != 3; row++) {
+        const u8 *name;
+        s32 xr;
+        s32 lx;
+        s32 ys;
+        RdlArg args[2];
 
-/* ---- 0x803ACA94 ---------------------------------------------------------------------------- */
-void fe_records_stats(void)
-{
-    PP_FRAME_ROM(fp, 0x80);
-    u32 s3 = rec_block();
-    font_size_set(0xB);
-    text_color_set(1);
-    u32 s7 = 0;
-    u32 x = pp_ld_u32(fp + 0x78);
-    s32 y = pp_ld_s32(fp + 0x74);
-    u32 s2 = fp + 0x40;
-    for (u32 s1 = 0; s1 != 8; s1++) {
-        if (s1 == 0) { x = 0xBE; y = 0x5A; }
-        else if (s1 == 4 || s1 == 5) continue;
-        else if ((s1 == 6 || s1 == 7) && LD(g_note) == 0) continue;
-        u32 s0 = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x3C) + 4u * s1);
-        u32 s6 = S16(x + 4);
-        u32 lx = text_right_align_x(s0, S16(x - 4));
-        u32 s4 = S16(y);
-        text_draw(S16(lx), s4, s0);
-        switch (s1) {
-        case 0: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B38u), A(LDR(unk_80151410, s3, stat_0))); break;
-        case 1: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B3Cu), A(LDR(unk_80151410, s3, stat_1))); break;
-        case 2: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B40u), A(LDR(unk_80151410, s3, stat_2))); break;
-        case 3: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B44u), A(LDR(unk_80151410, s3, stat_3))); break;
-        case 4: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B48u), A(pp_ld_u16(s3 + 0x12))); break;
-        case 5: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B4Cu), A(LDR(unk_80151410, s3, stat_4))); break;
-        case 6: {
-            u32 r = unl_bitcount(pp_ld_u16(s3 + 0x3C) & 0xFFu, 0x10);
-            CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B50u), A(r));
-            break;
+        if (row == 0) {
+            x = 0xBE;
+            y = 0x5A;
         }
-        case 7: {
-            u32 r = unl_bitcount(pp_ld_u16(s3 + 0x3C) & 0xFF00u, 0x10);
-            CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B58u), A(r));
-            break;
-        }
-        }
-        text_draw(s6, s4, s2);
-        y += text_line_height();
-        s7++;
+        name = label(0x3A, row);
+        xr = (s16)(x + 4);
+        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        ys = (s16)y;
+        draw(lx, ys, name);
+        args[0].k = 'i';
+        args[0].v.i = row == 0 ? record.count : row == 1 ? record.wins : record.others;
+        args[1].k = 0;
+        args[1].v.i = 0;
+        pp_text_sprintf(text, rom_text(0x803B8B28u + 4u * row), args);
+        draw(xr, ys, text);
+        y += line_h();
     }
-    pp_st_u32(fp + 0x78, x);
-    pp_st_s32(fp + 0x74, y);
-    u32 h = text_line_height();
-    frame_box(fp, 0x50, 0x56, 0xF0, h * s7 + 0x5Eu);
+    frame_box(0x50, 0x56, 0xF0, (u32)y + 4u);
+    nat_local_release(text);
 }
 
-/* ---- 0x803AD0D4 ---------------------------------------------------------------------------- */
-void fe_records_totals(void)
+/* ---- 0x803ACA94 ---------------------------------------------------------------------------------------- */
+/* fe_records_stats: the stunt record of the selected track, one row per figure (the coin rows only with a note) */
+void pp_fe_records_stats(void)
 {
-    PP_FRAME_ROM(fp, 0x90);
-    text_mode_set(0, 3);
-    u32 s3 = track_rec();
-    u32 spd = pp_ld_u32(s3 + 0x58);
-    if (pp_ld_s8(0x80146111u) != 0) spd = spd * 10u / 6u;
-    font_size_set(0xB);
-    u32 h = text_line_height();
-    frame_box(fp, 0xC, 0x56, 0x134, h * 8u + 0x5Eu);
-    text_color_set(1);
-    u32 x = pp_ld_u32(fp + 0x84);
-    s32 y = pp_ld_s32(fp + 0x80);
-    u32 s2 = fp + 0x4C;
-    for (u32 s1 = 0; s1 != 0xE; s1++) {
-        if (s1 == 0) { x = 0x64; y = 0x5A; }
-        else if (s1 == 3) { x = 0x6E; y += text_line_height(); }
-        else if (s1 == 7) { x = 0x10E; y = text_line_height() * 4 + 0x5A; }
-        else if (s1 == 10) { x = 0x104; y = 0x5A; continue; }
-        else if ((s1 == 12 || s1 == 13) && LD(g_note) == 0) continue;
-        u32 tab = LD(menu_assets.strings);
-        u32 ix = pp_ld_u16(LD(menu_assets.header) + 0x38);
-        u32 s7 = S16(x + 4);
-        u32 s0 = pp_ld_u32(tab + 4u * ix + 4u * s1);
-        if (s1 == 11 && pp_ld_s8(0x80146111u) != 0) s0 = pp_ld_u32(tab + 4u * ix + 0x38);
-        u32 lx = text_right_align_x(s0, S16(x - 4));
-        u32 s6 = S16(y);
-        text_draw(S16(lx), s6, s0);
-        switch (s1) {
-        case 0: time_call(fp, s2, pp_ld_f32(s3 + 0x40)); break;
-        case 1: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8AE8u), A(pp_ld_u16(s3 + 0x44))); break;
+    u8 text[48];
+    StuntStat record;
+    u16 coins = 0;
+    s32 x = 0;
+    s32 y = 0;
+    u32 rows = 0;
+    u32 row;
+
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    stunt_record(&record);
+    if (note != NULL)
+        coins = pb_get16(pak_range((u32)track * 64u + 0xCu + 0x3Cu, 2));
+    font(0xB);
+    colour(1);
+    for (row = 0; row != 8; row++) {
+        const u8 *name;
+        s32 xr;
+        s32 lx;
+        s32 ys;
+        RdlArg args[2];
+
+        if (row == 0) {
+            x = 0xBE;
+            y = 0x5A;
+        } else if (row == 4 || row == 5) {
+            continue;
+        } else if ((row == 6 || row == 7) && note == NULL) {
+            continue;
+        }
+        name = label(0x3C, row);
+        xr = (s16)(x + 4);
+        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        ys = (s16)y;
+        draw(lx, ys, name);
+        args[1].k = 0;
+        args[1].v.i = 0;
+        args[0].k = 'i';
+        switch (row) {
+        case 0: args[0].v.i = (s32)record.maximum; pp_text_sprintf(text, rom_text(0x803B8B38u), args); break;
+        case 1: args[0].v.i = (s32)record.rate; pp_text_sprintf(text, rom_text(0x803B8B3Cu), args); break;
+        case 2: args[0].v.i = (s32)record.total; pp_text_sprintf(text, rom_text(0x803B8B40u), args); break;
+        case 3: args[0].v.i = (s32)record.frames; pp_text_sprintf(text, rom_text(0x803B8B44u), args); break;
+        case 6: args[0].v.i = pp_unl_bitcount(coins & 0xFFu, 0x10); pp_text_sprintf(text, rom_text(0x803B8B50u), args); break;
+        default: args[0].v.i = pp_unl_bitcount(coins & 0xFF00u, 0x10); pp_text_sprintf(text, rom_text(0x803B8B58u), args); break;
+        }
+        draw(xr, ys, text);
+        y += line_h();
+        rows++;
+    }
+    frame_box(0x50, 0x56, 0xF0, (u32)line_h() * rows + 0x5Eu);
+    nat_local_release(text);
+}
+
+/* ---- 0x803AD0D4 ---------------------------------------------------------------------------------------- */
+/* fe_records_totals: the totals of the selected track record (races, kinds of place, flags, distance, coins) */
+void pp_fe_records_totals(void)
+{
+    u8 text[64];
+    RankWeights record;
+    u16 coins;
+    u32 speed;
+    s32 x = 0;
+    s32 y = 0;
+    u32 row;
+
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    mode(0, 3);
+    track_record(&record, &coins);
+    speed = record.distance;
+    if (options.metric != 0)
+        speed = speed * 10u / 6u;
+    font(0xB);
+    frame_box(0xC, 0x56, 0x134, (u32)line_h() * 8u + 0x5Eu);
+    colour(1);
+    for (row = 0; row != 0xE; row++) {
+        const u8 *name;
+        s32 xr;
+        s32 lx;
+        s32 ys;
+        RdlArg args[3];
+        u32 table;
+
+        if (row == 0) {
+            x = 0x64;
+            y = 0x5A;
+        } else if (row == 3) {
+            x = 0x6E;
+            y += line_h();
+        } else if (row == 7) {
+            x = 0x10E;
+            y = line_h() * 4 + 0x5A;
+        } else if (row == 10) {
+            x = 0x104;
+            y = 0x5A;
+            continue;
+        } else if ((row == 12 || row == 13) && note == NULL) {
+            continue;
+        }
+        table = 0x38;
+        xr = (s16)(x + 4);
+        name = label(table, row);
+        if (row == 11 && options.metric != 0)
+            name = label(table, 14);
+        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        ys = (s16)y;
+        draw(lx, ys, name);
+        args[0].k = 'i';
+        args[1].k = 0;
+        args[1].v.i = 0;
+        args[2].k = 0;
+        args[2].v.i = 0;
+        switch (row) {
+        case 0: pp_fe_records_time(text, record.sum); break;
+        case 1: args[0].v.i = record.flagged; pp_text_sprintf(text, rom_text(0x803B8AE8u), args); break;
         case 2: {
-            u32 n = pp_ld_u16(s3 + 0x44);
-            f32 f12 = 0.0f;
-            if ((s32)n > 0) f12 = pp_ld_f32(s3 + 0x40) / u2f(n);
-            time_call(fp, s2, f12);
+            u32 n = record.flagged;
+            f32 average = 0.0f;
+
+            if ((s32)n > 0)
+                average = record.sum / u2f(n);
+            pp_fe_records_time(text, average);
             break;
         }
-        case 3: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8AECu), A(pp_ld_u16(s3 + 0x46))); break;
-        case 4: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8AF0u), A(pp_ld_u16(s3 + 0x48))); break;
-        case 5: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8AF4u), A(pp_ld_u16(s3 + 0x4A))); break;
-        case 6: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8AF8u), A(pp_ld_u16(s3 + 0x4C))); break;
-        case 7: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8AFCu), A(pp_ld_u16(s3 + 0x4E))); break;
-        case 8: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B00u), A(pp_ld_u16(s3 + 0x50))); break;
-        case 9: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B04u), A(pp_ld_u16(s3 + 0x52))); break;
-        case 10: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B08u), A(pp_ld_u16(s3 + 0x54))); break;
-        case 11: CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s2), A(0x803B8B0Cu), A(spd / 10u), A(spd % 10u)); break;
-        case 12: {
-            u32 r = unl_bitcount(pp_ld_u16(s3 + 0x5C) & 0xFFu, 0x10);
-            CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B18u), A(r));
+        case 3: args[0].v.i = record.count; pp_text_sprintf(text, rom_text(0x803B8AECu), args); break;
+        case 4: args[0].v.i = record.first_count; pp_text_sprintf(text, rom_text(0x803B8AF0u), args); break;
+        case 5: args[0].v.i = record.second_count; pp_text_sprintf(text, rom_text(0x803B8AF4u), args); break;
+        case 6: args[0].v.i = record.third_count; pp_text_sprintf(text, rom_text(0x803B8AF8u), args); break;
+        case 7: args[0].v.i = record.samples; pp_text_sprintf(text, rom_text(0x803B8AFCu), args); break;
+        case 8: args[0].v.i = record.flag_count; pp_text_sprintf(text, rom_text(0x803B8B00u), args); break;
+        case 9: args[0].v.i = record.flag_all_samples_count; pp_text_sprintf(text, rom_text(0x803B8B04u), args); break;
+        case 10: args[0].v.i = record.updates; pp_text_sprintf(text, rom_text(0x803B8B08u), args); break;
+        case 11:
+            args[0].v.i = (s32)(speed / 10u);
+            args[1].k = 'i';
+            args[1].v.i = (s32)(speed % 10u);
+            pp_text_sprintf(text, rom_text(0x803B8B0Cu), args);
             break;
+        case 12: args[0].v.i = pp_unl_bitcount(coins & 0xFFu, 0x10); pp_text_sprintf(text, rom_text(0x803B8B18u), args); break;
+        default: args[0].v.i = pp_unl_bitcount(coins & 0xFF00u, 0x10); pp_text_sprintf(text, rom_text(0x803B8B20u), args); break;
         }
-        case 13: {
-            u32 r = unl_bitcount(pp_ld_u16(s3 + 0x5C) & 0xFF00u, 0x10);
-            CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B20u), A(r));
-            break;
-        }
-        }
-        if (s1 == 0 || s1 == 2) font_size_set(2);
-        text_draw(s7, s6, s2);
-        if (s1 == 0 || s1 == 2) font_size_set(0xB);
-        y += text_line_height();
+        if (row == 0 || row == 2)
+            font(ROW_TIME_SMALL);
+        draw(xr, ys, text);
+        if (row == 0 || row == 2)
+            font(0xB);
+        y += line_h();
     }
-    pp_st_u32(fp + 0x84, x);
-    pp_st_s32(fp + 0x80, y);
+    nat_local_release(text);
 }
 
-/* ---- 0x803AA3D8 ---------------------------------------------------------------------------- */
-/* the two dialog boxes of 0x803AA3D8 (s8 0x803BA84D / 0x803BA854 == 1): text sprintf'd with the
- * string at G[4] + fmt (pak present) or G[4] + alt; mul = 2 / 0 extra rows for the first box */
-static void list_box(u32 fp, s32 x, s32 *py, u32 fmt, u32 alt, u32 extra, int second)
+/* ---- 0x803AA3D8 ---------------------------------------------------------------------------------------- */
+/* the two dialog boxes of fe_records_list (dlg_a / dlg_c == 1): text formatted with the pak's name (note present) or fixed text; `extra` rows more for the first box */
+static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
 {
-    text_depth_set(0.0f);
-    *py += text_line_height();
-    u32 s1;
-    if (LD(g_note) != 0) {
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x58), A(pp_ld_u32(LD(g_lang_strs) + fmt)), A(0x803BA840u));
-        s1 = fp + 0x58;
-    } else s1 = pp_ld_u32(LD(g_lang_strs) + alt);
-    const u32 s2 = 0x803B8ACCu;
-    s32 s0 = (s16)text_wrap_line_count((s32)pp_ld_s16(s2 + 4), s1);
-    u32 lo = (u32)text_line_height() * (u32)(s0 + (s32)extra);
-    s32 v1 = pp_ld_s16(s2 + 4);
-    s32 half = v1 / 2;
-    u32 hb = lo + (u32)*py + 4;
-    pp_st_u32(fp + 0x10, hb);
-    ui_box_move(pp_ld_u32(0x803B6530u), (u32)(x - half) - 4, (u32)*py - 4, (u32)(half + x) + 4, hb);
-    text_color_set(1);
-    text_mode_set(1, 3);
-    pp_st_u32(fp + 0x10, 0xFFFFFFFFu);
-    pp_st_u32(fp + 0x14, 0);
-    pp_st_u32(fp + 0x18, s1);
-    text_draw_wrapped(S16(x), S16(*py), (s32)pp_ld_s16(s2 + 4), (s32)pp_ld_s16(s2 + 6), 0xFFFFFFFFu, 0, s1);
-    text_mode_set(0, 3);
-    if (second) return;
-    /* the first box: YES / NO under it */
-    s0 = (s16)text_wrap_line_count((s32)pp_ld_s16(s2 + 4), s1);
-    lo = (u32)text_line_height() * (u32)(s0 + 1);
-    *py += (s32)lo;
-    s1 = label(0x30, 0);
-    text_color_set(LD(dlg_b) == 1 ? 0x16u : 1u);
-    u32 lx = text_right_align_x(s1, S16(x - 5));
-    u32 y2 = S16(*py);
-    text_draw(S16(lx), y2, s1);
-    s1 = label(0x30, 1);
-    text_color_set(LD(dlg_b) == 0 ? 0x16u : 1u);
-    text_draw(S16(x + 5), y2, s1);
+    u8 text[96];
+    const u8 *message;
+    s32 lines;
+    s32 half;
+    u32 below;
+    u32 height;
+
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    pp_text_depth_set(0.0f);
+    *py += line_h();
+    if (note != NULL) {
+        RdlArg args[] = { RDL_S((const void *)&fe_ovl_pak_screen_803BA830[4]), RDL_END };
+
+        pp_text_sprintf(text, lang_string(fmt), args);
+        message = text;
+    } else {
+        message = lang_string(alt);
+    }
+    lines = (s16)(text_wrap_line_count)(dialog_width, message);
+    height = (u32)line_h() * (u32)(lines + extra);
+    half = dialog_width / 2;
+    below = height + (u32)*py + 4;
+    frame_box((x - half) - 4, *py - 4, (half + x) + 4, below);
+    colour(1);
+    mode(1, 3);
+    pp_text_draw_wrapped((s16)x, (s16)*py, dialog_width, dialog_height, -1, 0, (u8 *)message);
+    mode(0, 3);
+    if (!second) {
+        /* the first box: YES / NO under it */
+        const u8 *answer;
+        s32 ys;
+        s32 lx;
+
+        lines = (s16)(text_wrap_line_count)(dialog_width, message);
+        height = (u32)line_h() * (u32)(lines + 1);
+        *py += (s32)height;
+        answer = label(0x30, 0);
+        colour(dlg_b == 1 ? 0x16 : 1);
+        lx = pp_text_right_align_x(answer, (s16)(x - 5));
+        ys = (s16)*py;
+        draw(lx, ys, answer);
+        answer = label(0x30, 1);
+        colour(dlg_b == 0 ? 0x16 : 1);
+        draw(x + 5, ys, answer);
+    }
+    nat_local_release(text);
 }
 
-/* rows 3..10: the (row - 3)-th note of the current player 0x803B65A4 in the pak lists */
-static u32 list_note(u32 s0, u32 s1)
+/* the profile slot a list node stands for: a node of the list is a link to the slot record */
+static const ProfileSlot *ref_slot(const ProfileRef *ref) { return ref != NULL ? ref->slot : NULL; }
+
+/* rows 3 .. 10: the (row - 3)-th note of the selected port in the pak lists (the name of its slot), or `fallback` */
+static const u8 *list_note(u32 row, const u8 *fallback)
 {
-    u32 v0 = LD(g_note);
-    u32 a1 = 0;
-    if (v0 == 0) {
-        v0 = LD(arr_8012E690, 6, z);
-        if (v0 == 0) return s1;
-        s32 a3 = LD(g_ctl);
-        u32 v1 = pp_ld_u32(v0);
+    u32 seen = 0;
+    const u8 *found = fallback;
+
+    if (note == NULL) {
+        /* no selection: the slots of the ghost list in list order, those of the selected port */
+        const ProfileRef *head = (const ProfileRef *)ghost_refs_a.first;
+        const ProfileSlot *slot;
+
+        if (head == NULL)
+            return fallback;
+        slot = head->slot;
         for (;;) {
-            u32 t9 = a1 + 3;
-            u32 t7 = pp_ld_u8(pp_ld_u32(pp_ld_u32(v1 + 8)) + 0x10);
-            if ((u32)a3 == t7) {
-                if (s0 != t9) a1++;
-                else { s1 = v1 + 0x14; a1++; }
+            u32 position = seen + 3;
+
+            if ((u32)ctl == slot->note->note->port) {
+                if (row == position)
+                    found = slot->name;
+                seen++;
             }
-            v0 = pp_ld_u32(v1);
-            if (v0 == 0) break;
-            v1 = pp_ld_u32(v0);
+            if (slot->link == NULL)
+                break;
+            slot = ref_slot(slot->link);
         }
-        return s1;
-    }
-    s32 a3 = LD(g_ctl);
-    s32 a2 = LD(g_curr);
-    u32 v1 = pp_ld_u32(v0);
-    for (;;) {
-        s32 d = (s32)s0 - a2;
-        int lt = (s32)s0 < a2;
-        u32 t7 = pp_ld_u8(pp_ld_u32(pp_ld_u32(v1 + 8)) + 0x10);
-        if ((u32)a3 == t7) {
-            u32 ad = (u32)(d < 0 ? -d : d);
-            if (ad == a1) s1 = v1 + 0x14;
-            a1++;
+        return found;
+    } else {
+        const ProfileSlot *slot = note_slot();
+        s32 selected = curr;
+
+        for (;;) {
+            s32 d = (s32)row - selected;
+            int smaller = (s32)row < selected;
+            const ProfileRef *next;
+
+            if ((u32)ctl == slot->note->note->port) {
+                u32 distance = (u32)(d < 0 ? -d : d);
+
+                if (distance == seen)
+                    found = slot->name;
+                seen++;
+            }
+            next = smaller ? slot->left : slot->link;
+            if (next == NULL)
+                break;
+            slot = ref_slot(next);
         }
-        v0 = lt ? pp_ld_u32(v1 + 4) : pp_ld_u32(v1);
-        if (v0 == 0) break;
-        v1 = pp_ld_u32(v0);
+        return found;
     }
-    return s1;
 }
 
-void fe_records_list(void)
+void pp_fe_records_list(void)
 {
-    PP_FRAME_ROM(fp, 0xB0);
-    text_mode_set(0, 1);
-    proj(fp, 0x803B6398u, fp + 0x54);
-    f32 f4 = pp_ld_f32(0x803B63A0u);
-    s32 x = pp_ld_s16(fp + 0x54);
-    s32 y = pp_ld_s16(fp + 0x56);
-    screen_dim_curve_set(f4 - 10.0f);
-    text_color_set(1);
-    font_size_set(0xD);
-    text_color_set(1);
-    u32 s1 = pp_ld_u32(LD(g_lang_strs) + 0xBC);
-    u32 cx = text_center_x(s1, S16(x));
-    text_draw(S16(cx), S16(y), s1);
-    y += (s32)((u32)text_line_height() * 2u);
-    font_size_set(0xA);
-    if (LD(dlg_a) == 1) {
-        list_box(fp, x, &y, 0x23C, 0x240, 2, 0);
+    s16 xy[2];
+    f32 depth;
+    s32 x;
+    s32 y;
+    const u8 *s1;
+    const f32 f30 = 25.0f;
+    const f32 f28 = 45.0f;
+    const f32 select_phase = slide_select_phase;
+    const f32 hidden_max = slide_hidden_max;
+    const f32 hidden_min = slide_hidden_min;
+    s32 s5 = 0;
+    s32 xv;
+    u32 row;
+
+    mode(0, 1);
+    proj(NAT_AT(screen_objects, 17).pos, xy);
+    depth = NAT_AT(screen_objects, 17).pos[2];
+    x = xy[0];
+    y = xy[1];
+    (screen_dim_curve_set)(depth - 10.0f);
+    colour(1);
+    font(0xD);
+    colour(1);
+    s1 = lang_string(0xBC);
+    draw(pp_text_center_x(s1, (s16)x), y, s1);
+    y += (s32)((u32)line_h() * 2u);
+    font(0xA);
+    if (dlg_a == 1) {
+        list_box(x, &y, 0x23C, 0x240, 2, 0);
         return;
     }
-    if (pp_ld_s8(0x803BA854u) == 1) {
-        list_box(fp, x, &y, 0x248, 0x24C, 0, 1);
+    if (dlg_c == 1) {
+        list_box(x, &y, 0x248, 0x24C, 0, 1);
         return;
     }
-    const f32 f30 = 25.0f, f28 = 45.0f, f20 = 300.0f;
-    const f32 f26 = pp_ld_f32(0x803B98ACu), f24 = pp_ld_f32(0x803B98B0u), f22 = pp_ld_f32(0x803B98B4u);
-    (void)f20;
-    u32 s6 = 0x803B5F28u;
-    pp_st_u32(fp + 0x34, 0x803B5F58u);
-    s32 s5 = 0, xv = x;
-    for (u32 s0 = 0; s0 != 0xB; s0++, s6 += 0x40) {
-        frame_box(fp, (u32)-0x14, 0, (u32)-0xA, 0xA);
-        screen_dim_curve_set(pp_ld_f32(s6 + 0x38) - 10.0f);
-        proj(fp, pp_ld_u32(fp + 0x34), fp + 0x54);
-        u32 kind = pp_ld_u32(s6);
-        if (kind == 0xB) s5 = pp_ld_s16(fp + 0x54);
-        else if (kind == 9) s5 = pg_scale(65.0f, pp_ld_s16(fp + 0x54));
-        else s5 = pg_scale(f28, pp_ld_s16(fp + 0x54));
-        y = pp_ld_s16(fp + 0x56);
-        if (s0 == 1) {
-            proj(fp, 0x803B62D8u, fp + 0x54);
-            xv = pg_scale(f30, pp_ld_s16(fp + 0x54));
+    xv = x;
+    for (row = 0; row != NAME_ROWS; row++) {
+        const ScreenObject *obj = &NAT_AT(screen_objects, row);
+        f32 phase;
+
+        frame_box(-0x14, 0, -0xA, 0xA);
+        (screen_dim_curve_set)(obj->pos[2] - 10.0f);
+        proj(obj->pos, xy);
+        if (obj->kind == 0xB)
+            s5 = xy[0];
+        else if (obj->kind == 9)
+            s5 = pg_scale(65.0f, xy[0]);
+        else
+            s5 = pg_scale(f28, xy[0]);
+        y = xy[1];
+        if (row == 1) {
+            proj(NAT_AT(screen_objects, 14).pos, xy);
+            xv = pg_scale(f30, xy[0]);
         } else {
-            proj(fp, 0x803B6298u, fp + 0x54);
-            xv = pg_scale(f28, pp_ld_s16(fp + 0x54));
+            proj(NAT_AT(screen_objects, 13).pos, xy);
+            xv = pg_scale(f28, xy[0]);
         }
-        if ((s32)s0 >= 3 && (s32)s0 < 0xB && s0 == pp_ld_u32(0x803BA808u)) {
-            f32 f0 = pp_ld_f32(0x803B6270u);
-            if (f0 < f22 || f24 < f0) {
-                u32 v = pp_ld_u8(0x803B62A4u);
-                if (v != 0) {
-                    screen_fade_set(u2f(v));
-                    if (pp_ld_f32(0x803B6270u) < f26) { shadow(fp); text_color_set(1); }
-                    else { shadow(fp); text_color_set(0x16); }
+        if ((s32)row >= 3 && (s32)row < 0xB && (s32)row == curr) {
+            f32 current = NAT_AT(screen_objects, 13).phase;
+
+            if (current < hidden_min || hidden_max < current) {
+                u8 fade = NAT_AT(screen_objects, 13).alpha;
+
+                if (fade != 0) {
+                    (screen_fade_set)(u2f(fade));
+                    if (NAT_AT(screen_objects, 13).phase < select_phase) {
+                        shadow();
+                        colour(1);
+                    } else {
+                        shadow();
+                        colour(0x16);
+                    }
                     s1 = label(0x64, 2);
-                    font_size_set(0xB);
-                    text_draw(S16(xv), S16(y), s1);
-                    font_size_set(0xA);
+                    font(0xB);
+                    draw(xv, y, s1);
+                    font(0xA);
                 }
             }
         }
-        f32 f0 = pp_ld_f32(s6 + 8);
-        if (f22 < f0 && f0 < f24) { pp_st_u32(fp + 0x34, pp_ld_u32(fp + 0x34) + 0x40); continue; }
-        u32 v = pp_ld_u8(s6 + 0x3C);
-        if (v == 0) { pp_st_u32(fp + 0x34, pp_ld_u32(fp + 0x34) + 0x40); continue; }
-        screen_fade_set(u2f(v));
-        if (pp_ld_f32(s6 + 8) < f26) { shadow(fp); text_color_set(1); }
-        else { shadow(fp); text_color_set(0x16); }
-        if (s0 == 0) {
+        phase = obj->phase;
+        if (hidden_min < phase && phase < hidden_max)
+            continue;
+        if (obj->alpha == 0)
+            continue;
+        (screen_fade_set)(u2f(obj->alpha));
+        if (obj->phase < select_phase) {
+            shadow();
+            colour(1);
+        } else {
+            shadow();
+            colour(0x16);
+        }
+        if (row == 0) {
             s1 = label(0x64, 0);
-            text_draw(S16(s5), S16(y), s1);
-        } else if (s0 == 1) {
-            u32 y2 = S16(y);
-            text_draw(S16(s5), y2, label(0x64, 1));
-            s1 = pp_ld_u32(0x8011EAD0u + 4u * (u32)LD(g_ctl));
-            text_draw(S16(xv), y2, s1);
-        } else if (s0 == 2) {
-            u32 sel = pp_ld_u32(0x803BA830u + 4u * (u32)LD(g_ctl)) + 4u;
-            u32 y2 = S16(y);
-            if (sel < 5) {
-                static const u16 off[5] = { 0x294, 0x2A4, 0x298, 0x2A0, 0x250 };
-                s1 = pp_ld_u32(LD(g_lang_strs) + off[sel]);
-            }
-            text_color_set(0);
-            u32 cx2 = text_center_x(s1, S16(s5));
-            text_draw(S16(cx2), y2, s1);
-        } else if ((s32)s0 >= 3 && (s32)s0 < 0xB) {
-            u32 y2 = S16(y);
-            s1 = list_note(s0, s1);
-            u32 w = text_width(s1, 0xFFFFFFFFu);
-            if (!(w < 0x8D)) text_char_spacing_set(0);
-            text_draw_fitted(S16(s5), y2, 0x62, s1);
-            text_char_spacing_set(0xFFFFFFFFu);
+            draw(s5, y, s1);
+        } else if (row == 1) {
+            s32 ys = (s16)y;
+
+            draw(s5, ys, label(0x64, 1));
+            s1 = (const u8 *)nat_map_host(NAT_AT(arr_8011EAD0, ctl));
+            draw(xv, ys, s1);
+        } else if (row == 2) {
+            static const u16 text_offset[5] = { 0x294, 0x2A4, 0x298, 0x2A0, 0x250 };
+            u32 selector = NAT_AT(fe_ovl_pak_screen_803BA830, ctl).port_note_count + 4u;
+            s32 ys = (s16)y;
+
+            if (selector < 5)
+                s1 = lang_string(text_offset[selector]);
+            colour(0);
+            draw(pp_text_center_x(s1, (s16)s5), ys, s1);
+        } else if ((s32)row >= 3 && (s32)row < 0xB) {
+            s32 ys = (s16)y;
+            u32 width;
+
+            s1 = list_note(row, s1);
+            width = (u32)pp_text_width(s1, -1);
+            if (!(width < 0x8D))
+                pp_text_char_spacing_set(0);
+            pp_text_draw_fitted((s16)s5, (s16)ys, 0x62, s1);
+            pp_text_char_spacing_set(-1);
         }
-        text_line_height();
-        pp_st_u32(fp + 0x34, pp_ld_u32(fp + 0x34) + 0x40);
+        pp_text_line_height();
     }
 }
 
-/* ---- 0x803AD57C ---------------------------------------------------------------------------- */
-static void page6(u32 fp)
+/* ---- 0x803AD57C ---------------------------------------------------------------------------------------- */
+/* page 6 of the record pages: the ten counters of the selected stunt record in two columns */
+static void page6(void)
 {
-    u32 s3 = rec_block();
-    font_size_set(0xB);
-    text_color_set(1);
-    u32 buf = fp + 0x90;
-    s32 x = pp_ld_s32(fp + 0xC0), y = pp_ld_s32(fp + 0xBC);
-    for (u32 s0 = 0; s0 != 0x28; s0 += 4, s3 += 4) {
-        if (s0 == 0) { x = 0x6E; y = 0x5A; }
-        else if (s0 == 0x14) { x = 0xFA; y = 0x5A; }
-        u32 a2 = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x4A) + s0);
-        u32 xl = S16(x - 4), xr = S16(x + 4);
-        pp_st_u32(fp + 0x7C, xr);
-        pp_st_u32(fp + 0x84, xl);
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(buf), A(0x803B8B60u), A(a2));
-        u32 lx = text_right_align_x(buf, (s32)pp_ld_s16(fp + 0x86));
-        u32 yy = S16(y);
-        pp_st_u32(fp + 0x84, yy);
-        text_draw(S16(lx), yy, buf);
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(buf), A(0x803B8B64u), A(LDR(unk_80151410, s3, stat_4)));
-        text_draw((s32)pp_ld_s16(fp + 0x7E), (s32)pp_ld_s16(fp + 0x86), buf);
-        y += text_line_height();
+    u8 text[96];
+    StuntStat record;
+    s32 x = 0;
+    s32 y = 0;
+    u32 k;
+
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    stunt_record(&record);
+    font(0xB);
+    colour(1);
+    for (k = 0; k != 10; k++) {
+        const u8 *name;
+        s32 xl;
+        s32 xr;
+        s32 lx;
+        s32 ys;
+        RdlArg args[2];
+
+        if (k == 0) {
+            x = 0x6E;
+            y = 0x5A;
+        } else if (k == 5) {
+            x = 0xFA;
+            y = 0x5A;
+        }
+        name = label(0x4A, k);
+        xl = (s16)(x - 4);
+        xr = (s16)(x + 4);
+        args[0].k = 'p';
+        args[0].v.p = name;
+        args[1].k = 0;
+        args[1].v.i = 0;
+        pp_text_sprintf(text, rom_text(0x803B8B60u), args);
+        lx = pp_text_right_align_x(text, (s16)xl);
+        ys = (s16)y;
+        draw(lx, ys, text);
+        args[0].k = 'i';
+        args[0].v.i = (s32)record.counters[k];
+        pp_text_sprintf(text, rom_text(0x803B8B64u), args);
+        draw((s16)xr, (s16)ys, text);
+        y += line_h();
     }
-    pp_st_s32(fp + 0xC0, x);
-    pp_st_s32(fp + 0xBC, y);
-    u32 h = text_line_height();
-    frame_box(fp, 0x14, 0x56, 0x12C, h * 5u + 0x5Eu);
+    frame_box(0x14, 0x56, 0x12C, (u32)line_h() * 5u + 0x5Eu);
+    nat_local_release(text);
 }
 
-s32 fe_records_page(u32 a0)
+s32 pp_fe_records_page(const Blit *task)
 {
-    PP_FRAME_ROM(fp, 0x138);
-    pp_st_u32(fp + 0x138, a0);
-    text_depth_set(0.0f);
-    u32 mode = LD(page_3BA804);
-    if (mode == 0) {
-        CV(0x803AA3D8u, "", "fe_records_list", 0);
-        text_depth_set(-1.0f);
+    s16 xy[2];
+    u8 text[96];
+    s32 x;
+    s32 y;
+    const u8 *name;
+    f32 depth;
+    u32 s4;
+    u32 page;
+
+    (void)task;
+    pp_text_depth_set(0.0f);
+    if (records_page == 0) {
+        pp_fe_records_list();
+        pp_text_depth_set(-1.0f);
         return 1;
     }
-    if (mode != 1) {
-        text_depth_set(-1.0f);
+    if (records_page != 1) {
+        pp_text_depth_set(-1.0f);
         return 1;
     }
-    text_mode_set(1, 1);
-    proj(fp, 0x803B6398u, fp + 0xD8);
-    f32 f4 = pp_ld_f32(0x803B63A0u);
-    s32 x = pp_ld_s16(fp + 0xD8), y = pp_ld_s16(fp + 0xDA);
-    screen_dim_curve_set(f4 - 10.0f);
-    text_color_set(1);
-    font_size_set(0xD);
-    text_color_set(1);
-    u32 p = LD(g_note), a3;
-    if (p != 0) a3 = pp_ld_u32(p) + 0x14;
-    else a3 = pp_ld_u32(LD(g_lang_strs) + 0x2C0);
-    text_draw_fitted(S16(x), S16(y), 0x8C, a3);
-    text_mode_set(0, 1);
-    text_line_height();
-    font_size_set(0xB);
-    u32 s2 = 0x803B5F28u, s7 = fp + 0xDC;
-    for (u32 s4 = 0; s4 != 2; s4++, s2 += 0x40) {
-        f32 f0 = pp_ld_f32(s2 + 0x2C8);
-        if (pp_ld_f32(0x803B9980u) < f0 && f0 < pp_ld_f32(0x803B9984u)) continue;
-        u32 v = pp_ld_u8(s2 + 0x2FC);
-        if (v == 0) continue;
-        u32 s0 = s2 + 0x2F0;
-        pp_st_u32(fp + 0x7C, s4 * 4);
-        screen_fade_set(u2f(v));
-        if (pp_ld_f32(s2 + 0x2C8) < pp_ld_f32(0x803B9988u)) { shadow(fp); text_color_set(1); }
-        else { shadow(fp); text_color_set(0x16); }
-        screen_dim_curve_set(pp_ld_f32(s2 + 0x2F8) - 10.0f);
-        proj(fp, s0, fp + 0xD8);
-        s32 lx = pg_scale(35.0f, pp_ld_s16(fp + 0xD8));
-        s32 s3 = pp_ld_s16(fp + 0xDA);
-        proj(fp, 0x803B6318u, fp + 0xD8);
-        s32 vx = pg_scale(55.0f, pp_ld_s16(fp + 0xD8));
-        u32 lab = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x66) + pp_ld_u32(fp + 0x7C));
-        u32 s1 = S16(s3);
-        text_draw(S16(lx), s1, lab);
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    mode(1, 1);
+    proj(NAT_AT(screen_objects, 17).pos, xy);
+    depth = NAT_AT(screen_objects, 17).pos[2];
+    x = xy[0];
+    y = xy[1];
+    (screen_dim_curve_set)(depth - 10.0f);
+    colour(1);
+    font(0xD);
+    colour(1);
+    if (note != NULL)
+        name = note_slot()->name;
+    else
+        name = lang_string(0x2C0);
+    pp_text_draw_fitted((s16)x, (s16)y, 0x8C, name);
+    mode(0, 1);
+    pp_text_line_height();
+    font(0xB);
+    for (s4 = 0; s4 != 2; s4++) {
+        const ScreenObject *obj = &NAT_AT(screen_objects, 11 + s4);
+        s32 lx;
+        s32 vx;
+        s32 ys;
+
+        if (page_hidden_min < obj->phase && obj->phase < page_hidden_max)
+            continue;
+        if (obj->alpha == 0)
+            continue;
+        (screen_fade_set)(u2f(obj->alpha));
+        if (obj->phase < page_select_phase) {
+            shadow();
+            colour(1);
+        } else {
+            shadow();
+            colour(0x16);
+        }
+        (screen_dim_curve_set)(obj->pos[2] - 10.0f);
+        proj(obj->pos, xy);
+        lx = pg_scale(35.0f, xy[0]);
+        ys = xy[1];
+        proj(NAT_AT(screen_objects, 15).pos, xy);
+        vx = pg_scale(55.0f, xy[0]);
+        ys = (s16)ys;
+        draw(lx, ys, label(0x66, s4));
         if (s4 == 0) {
-            u32 stat = LD(g_kind), str;
+            u32 stat = kind;
+            const u8 *str;
+
             if (stat == 4) {
-                u32 nm = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x58) + 4u * (u32)pp_ld_s8(0x803BA860u));
-                CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s7), A(0x803B8AD8u), A(nm), A(pp_ld_u32(LD(g_lang_strs) + 0xA8)));
-                str = s7;
+                RdlArg args[] = { RDL_S(label(0x58, (u32)(s32)circuit_page)), RDL_S(lang_string(0xA8)), RDL_END };
+
+                pp_text_sprintf(text, rom_text(0x803B8AD8u), args);
+                str = text;
             } else if (stat == 5) {
-                str = pp_ld_u32(LD(g_lang_strs) + 0x2C0);
+                str = lang_string(0x2C0);
             } else {
-                s32 tv = LD(st_track);
+                s32 tv = track;
                 s32 t = tv < 13 ? tv / 2 : tv - 6;
+
                 if (tv < 12 && (tv & 1)) {
-                    u32 nm = pp_ld_u32(0x8011A8D8u + 4u * (u32)t);
-                    CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s7), A(0x803B8AE0u), A(nm), A(pp_ld_u32(LD(g_lang_strs) + 0x18)));
-                    str = s7;
+                    RdlArg args[] = { RDL_S(nat_map_host(NAT_AT(arr_8011A8D8, t))), RDL_S(lang_string(0x18)), RDL_END };
+
+                    pp_text_sprintf(text, rom_text(0x803B8AE0u), args);
+                    str = text;
                 } else {
-                    str = pp_ld_u32(0x8011A8D8u + 4u * (u32)t);
+                    str = (const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, t));
                 }
             }
-            text_draw(S16(vx), s1, str);
+            draw(vx, ys, str);
         } else if (s4 == 1) {
-            u32 pg = pp_ld_u32(0x803BA818u + 4u * LD(g_kind));
-            u32 str = pp_ld_u32(LD(menu_assets.strings) + 4u * pg + 4u * pp_ld_u16(LD(menu_assets.header) + 0x68));
-            text_draw(S16(vx), s1, str);
+            u32 pg = NAT_AT(fe_ovl_pak_screen, kind).port_status;
+
+            draw(vx, ys, label(0x68, pg));
         }
     }
-    text_mode_set(0, 3);
-    screen_fade_set(-1.0f);
-    text_depth_set(0.0f);
-    u32 pg = pp_ld_u32(0x803BA818u + 4u * LD(g_kind));
-    switch (pg) {
-    case 0: CV(0x803AD0D4u, "", "fe_records_totals", 0); break;
-    case 1: CV(0x803ACF5Cu, "i", "fe_records_laps", 1, A(0)); break;
-    case 2: CV(0x803ACF5Cu, "i", "fe_records_laps", 1, A(1)); break;
-    case 3: CV(0x803ACF5Cu, "i", "fe_records_laps", 1, A(2)); break;
-    case 4: CV(0x803ACD5Cu, "", "fe_records_counts", 0); break;
-    case 5: CV(0x803ACA94u, "", "fe_records_stats", 0); break;
-    case 6: page6(fp); break;
-    case 7: CV(0x803AC7F4u, "", "ovl1_func_803AC7F4", 0); break;
-    case 8: CV(0x803AC54Cu, "", "ovl1_func_803AC54C", 0); break;
-    case 9: CV(0x803ABEC8u, "", "ovl1_func_803ABEC8", 0); break;
-    case 10: CV(0x803AB848u, "", "ovl1_func_803AB848", 0); break;
-    case 11: CV(0x803AB5FCu, "", "ovl1_func_803AB5FC", 0); break;
-    case 12: CV(0x803AAF0Cu, "", "ovl1_func_803AAF0C", 0); break;
+    mode(0, 3);
+    (screen_fade_set)(-1.0f);
+    pp_text_depth_set(0.0f);
+    page = NAT_AT(fe_ovl_pak_screen, kind).port_status;
+    switch (page) {
+    case 0: pp_fe_records_totals(); break;
+    case 1: pp_fe_records_laps(0); break;
+    case 2: pp_fe_records_laps(1); break;
+    case 3: pp_fe_records_laps(2); break;
+    case 4: pp_fe_records_counts(); break;
+    case 5: pp_fe_records_stats(); break;
+    case 6: page6(); break;
+    case 7: pp_fe_records_p7(); break;
+    case 8: pp_fe_records_p8(); break;
+    case 9: pp_fe_records_p9(); break;
+    case 10: pp_fe_records_p10(); break;
+    case 11: pp_fe_records_p11(); break;
+    case 12: pp_fe_records_p12(); break;
     default: break;
     }
-    text_mode_set(0, 3);
-    text_depth_set(-1.0f);
+    mode(0, 3);
+    pp_text_depth_set(-1.0f);
+    nat_local_release(text);
     return 1;
 }
 
 /* ==== the RECORDS / TOTALS pages 7, 8 and 11 of fe_records_page ============ */
-/* the width of a string (0x800B3FA4 (s, -1)) */
-static u32 str_w(u32 s) { return text_width(s, 0xFFFFFFFFu); }
+static u32 text_wide(const u8 *s) { return (u32)pp_text_width(s, -1); }
 
-/* ---- 0x803AC7F4 (frame 0x68): page 7, four rows of the 24-byte record of the TRACK row value v (s8 0x803BA858): pak
- * ? **(*pak + 0x2C) + 24 v + 0x42C : 24 v - 0x240 + 0x801515F8. Font 11, colour 1; row k (y from 0x5A, x 0xBE; the
- * x / y the ROM keeps in s7 / s5 start as its frame words sp+0x60 / sp+0x5C and are written back there): the label
- * LABEL(0x3E, k) right-aligned (0x800B7170 (label, x - 4)) at y, the value at x + 4: rows 0 / 1 the times f32 +4 / +8
- * (0x803AC330, font 2), rows 2 / 3 "%..." (0x803B8B68 / 0x803B8B6C) of u16 +0xC / +0xE; y += line height. The jump
- * table 0x803B990C has seven arms; the row counter only reaches 0..3 (arms 4..6 never run, not ported). Then the frame
- * 0x800B39BC (*0x803B6530, 0x28, 0x56, 0x118, 4 h + 0x5E). */
-void fe_records_p7(void)
+/* ---- 0x803AC7F4: page 7, the obstacle record of the selected track in four rows (font 11, colour 1; x 0xBE, y from 0x5A): the best and the total time, the count and the finishes */
+void pp_fe_records_p7(void)
 {
-    PP_FRAME_ROM(fp, 0x68);
-    u32 p = LD(g_note), s3;
-    s32 v = LD(st_track);
-    if (p != 0) s3 = pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + (u32)v * 24u + 0x42Cu;
-    else s3 = (u32)v * 24u - 0x240u + 0x801515F8u;
-    font_size_set(0xB);
-    text_color_set(1);
-    u32 x = pp_ld_u32(fp + 0x60);
-    s32 y = pp_ld_s32(fp + 0x5C);
-    const u32 s2 = fp + 0x2C;
-    for (u32 s1 = 0; s1 != 4; s1++) {
-        if (s1 == 0) { x = 0xBE; y = 0x5A; }
-        u32 s0 = label(0x3E, s1);
-        u32 s6 = S16(x + 4);
-        u32 lx = text_right_align_x(s0, S16(x - 4));
-        u32 s4 = S16(y);
-        text_draw(S16(lx), s4, s0);
-        switch (s1) {   /* jump table 0x803B990C */
-        case 0: time_call(fp, s2, pp_ld_f32(s3 + 4)); break;
-        case 1: time_call(fp, s2, pp_ld_f32(s3 + 8)); break;
-        case 2: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B68u), A(pp_ld_u16(s3 + 0xC))); break;
-        default: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B6Cu), A(pp_ld_u16(s3 + 0xE))); break;
+    u8 text[48];
+    ObstacleStat record;
+    s32 v = track;
+    s32 x = 0;
+    s32 y = 0;
+    u32 row;
+
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    if (note != NULL) {
+        const u8 *b = pak_range((u32)v * 24u + 0x42Cu, 24);
+
+        record.checksum = pb_get32(b);
+        record.minimum = pb_getf(b + 4);
+        record.total = pb_getf(b + 8);
+        record.count = pb_get16(b + 0xC);
+        record.finished = pb_get16(b + 0xE);
+    } else {
+        record = (&obstacle_stats)[nat_index(v - 24, 1, __LINE__)];
+    }
+    font(0xB);
+    colour(1);
+    for (row = 0; row != 4; row++) {
+        const u8 *name;
+        s32 xr;
+        s32 lx;
+        s32 ys;
+        RdlArg args[2];
+
+        if (row == 0) {
+            x = 0xBE;
+            y = 0x5A;
         }
-        if (s1 == 0 || s1 == 1) font_size_set(2);
-        text_draw(s6, s4, s2);
-        if (s1 == 0 || s1 == 1) font_size_set(0xB);
-        y += text_line_height();
+        name = label(0x3E, row);
+        xr = (s16)(x + 4);
+        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        ys = (s16)y;
+        draw(lx, ys, name);
+        args[0].k = 'i';
+        args[1].k = 0;
+        args[1].v.i = 0;
+        switch (row) {
+        case 0: pp_fe_records_time(text, record.minimum); break;
+        case 1: pp_fe_records_time(text, record.total); break;
+        case 2: args[0].v.i = record.count; pp_text_sprintf(text, rom_text(0x803B8B68u), args); break;
+        default: args[0].v.i = record.finished; pp_text_sprintf(text, rom_text(0x803B8B6Cu), args); break;
+        }
+        if (row == 0 || row == 1)
+            font(2);
+        draw(xr, ys, text);
+        if (row == 0 || row == 1)
+            font(0xB);
+        y += line_h();
     }
-    pp_st_u32(fp + 0x60, x);
-    pp_st_u32(fp + 0x5C, (u32)y);
-    u32 h = text_line_height();
-    frame_box(fp, 0x28, 0x56, 0x118, h * 4u + 0x5Eu);
+    frame_box(0x28, 0x56, 0x118, (u32)line_h() * 4u + 0x5Eu);
+    nat_local_release(text);
 }
 
-/* ---- 0x803AC54C (frame 0x70): page 8, eight rows of the 28-byte record of the row value s8 0x803BA860 (v): pak ?
- * **(*pak + 0x2C) + 28 v + 0x684 : 28 v + 0x80151618. As page 7 with x 0xB4 (frame words sp+0x68 / sp+0x64; only x is
- * written back): rows 0..6 "%..." (0x803B8B7C + 4 k) of u16 +4 + 2 k, row 7 the time f32 +0x14 (0x803AC330, font 2).
- * The jump table 0x803B98E8 has nine arms (arm 8, "%..." of the word +0x18, never runs: not ported). Frame (0x32,
- * 0x56, 0x10E, y + 4). */
-void fe_records_p8(void)
+/* ---- 0x803AC54C: page 8, the circuit record of the selected circuit in eight rows: seven counters and the best time */
+void pp_fe_records_p8(void)
 {
-    PP_FRAME_ROM(fp, 0x70);
-    u32 p = LD(g_note), s2;
-    s32 v = pp_ld_s8(0x803BA860u);
-    if (p != 0) s2 = pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + (u32)v * 28u + 0x684u;
-    else s2 = (u32)v * 28u + 0x80151618u;
-    font_size_set(0xB);
-    text_color_set(1);
-    u32 x = pp_ld_u32(fp + 0x68);
-    s32 y = pp_ld_s32(fp + 0x64);
-    const u32 s1 = fp + 0x34;
-    for (u32 s3 = 0; s3 != 8; s3++) {
-        if (s3 == 0) { x = 0xB4; y = 0x5A; }
-        u32 s0 = label(0x40, s3);
-        u32 s7 = S16(x + 4);
-        u32 lx = text_right_align_x(s0, S16(x - 4));
-        u32 s4 = S16(y);
-        text_draw(S16(lx), s4, s0);
-        if (s3 < 7)     /* jump table 0x803B98E8 arms 0..6 */
-            CV(0x800B4360u, "iii", "text_sprintf", 3, A(s1), A(0x803B8B7Cu + 4u * s3), A(pp_ld_u16(s2 + 4u + 2u * s3)));
-        else
-            time_call(fp, s1, pp_ld_f32(s2 + 0x14));
-        if (s3 == 7) font_size_set(2);
-        text_draw(s7, s4, s1);
-        if (s3 == 7) font_size_set(0xB);
-        y += text_line_height();
+    u8 text[48];
+    CircuitStat record;
+    s32 v = circuit_page;
+    s32 x = 0;
+    s32 y = 0;
+    u32 row;
+
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    if (note != NULL) {
+        const u8 *b = pak_range((u32)v * 28u + 0x684u, 28);
+
+        record.checksum = pb_get32(b);
+        record.total = pb_get16(b + 4);
+        record.count[0] = pb_get16(b + 6);
+        record.count[1] = pb_get16(b + 8);
+        record.count[2] = pb_get16(b + 0xA);
+        record.unkC = pb_get16(b + 0xC);
+        record.unkE = pb_get16(b + 0xE);
+        record.best = pb_get16(b + 0x10);
+        record.bestTime = pb_getf(b + 0x14);
+        record.sum = (s32)pb_get32(b + 0x18);
+    } else {
+        record = NAT_AT(circuit_stats, v);
     }
-    pp_st_u32(fp + 0x68, x);
-    frame_box(fp, 0x32, 0x56, 0x10E, (u32)y + 4);
+    font(0xB);
+    colour(1);
+    for (row = 0; row != 8; row++) {
+        const u8 *name;
+        s32 xr;
+        s32 lx;
+        s32 ys;
+
+        if (row == 0) {
+            x = 0xB4;
+            y = 0x5A;
+        }
+        name = label(0x40, row);
+        xr = (s16)(x + 4);
+        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        ys = (s16)y;
+        draw(lx, ys, name);
+        if (row < 7) {
+            u16 counters[7] = { record.total, record.count[0], record.count[1], record.count[2], record.unkC, record.unkE, record.best };
+            RdlArg args[] = { RDL_I(counters[row]), RDL_END };
+
+            pp_text_sprintf(text, rom_text(0x803B8B7Cu + 4u * row), args);
+        } else {
+            pp_fe_records_time(text, record.bestTime);
+        }
+        if (row == 7)
+            font(2);
+        draw(xr, ys, text);
+        if (row == 7)
+            font(0xB);
+        y += line_h();
+    }
+    frame_box(0x32, 0x56, 0x10E, (u32)y + 4u);
+    nat_local_release(text);
 }
 
-/* ---- 0x803AB5FC (frame 0x20): page 11, the unlocked extras (only with a pak record set, *0x803BA800 != 0).
- * 0x800B669C (0, 3); unl_recompute 0x800F2A28 () run with one player and player 1's profile = the pak's record (the
- * player count s16 0x8014A108 and the profile word 0x8014A160 restored after); font 12, colour 1; for the extras k =
- * 6..12 with s8 0x80150E30 [k] set: the name *(0x80110D70 + 4 k) centred at x 0xA0 (0x800B71A0) at y (s16, from
- * 0x5A), y += line height; w = the widest name (start 0x14; a name not narrower, compared unsigned, replaces it,
- * s16). Nothing unlocked: the text *(G[4] + 0xF4) the same way. Frame (0x98 - w / 2, 0x56, w / 2 + 0xA8, y + 4). The
- * loop's tests of k against 0..5 (0x803AB688..0x803AB6B0) never hold (k starts at 6). */
-static s32 p11_line(u32 s, s32 w, s32 *y)
+/* the unlock tables for the note as player 0's profile (the player count is one for the duration) */
+static void note_unlocks_recompute(void)
 {
-    if (str_w(s) < (u32)w) w = (s16)w;
-    else w = (s16)str_w(s);
-    u32 x = text_center_x(s, 0xA0);
-    text_draw(S16(x), S16(*y), s);
-    *y = (s16)(*y + text_line_height());
+    const ProfileOwner *owners[4] = { NULL, NULL, NULL, NULL };
+    s16 humans = num_humans;
+
+    owners[0] = nat_profile_owner_view(nat_map_n64(note));
+    num_humans = 1;
+    pp_unl_recompute(owners);
+    num_humans = humans;
+}
+
+/* flag k (0 .. 18) of the first player's track unlock row */
+_Static_assert(sizeof(UnlockRec) == 19, "UnlockRec is 19 flag bytes");
+static s8 track_flag(s32 k) { return (s8)((const u8 *)&NAT_AT(unlock_tracks, 0))[nat_index(k, 19, __LINE__)]; }
+
+/* a centred list line at x: the widest-line tracking of pages 10 and 11 (a line not narrower than w, compared unsigned, replaces it; s16), the text at y, y += line height (s16) */
+static s32 wide_line(const u8 *s, s32 x, s32 w, s32 *y)
+{
+    if (text_wide(s) < (u32)w)
+        w = (s16)w;
+    else
+        w = (s16)text_wide(s);
+    draw(pp_text_center_x(s, (s16)x), *y, s);
+    *y = (s16)(*y + line_h());
     return w;
 }
-void fe_records_p11(void)
+
+/* ---- 0x803AB5FC: page 11, the unlocked cars 6 .. 12 of the note (only with a note); nothing unlocked: the text of the language list at 0xF4 */
+void pp_fe_records_p11(void)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    if (LD(g_note) == 0) return;
-    text_mode_set(0, 3);
-    {
-        u32 s0 = LD(players, 0, handle);
-        s32 s1 = LD(g_num_humans);
-        pp_st_u16(0x8014A108u, 1);
-        ST(players, 0, handle, LD(g_note));
-        unl_recompute();
-        ST(players, 0, handle, s0);
-        pp_st_u16(0x8014A108u, (u16)s1);
+    s32 w = 0x14;
+    s32 y = 0x5A;
+    s32 k;
+    s32 half;
+
+    if (note == NULL)
+        return;
+    mode(0, 3);
+    note_unlocks_recompute();
+    font(0xC);
+    colour(1);
+    for (k = 6; k < 0xD; k++) {
+        if (NAT_AT(unlock_cars, 0).car[k] == 0)
+            continue;
+        w = wide_line((const u8 *)nat_map_host(NAT_AT(arr_80110D70, k)), 0xA0, w, &y);
     }
-    font_size_set(0xC);
-    text_color_set(1);
-    s32 w = 0x14, y = 0x5A;
-    for (s32 k = 6; k < 0xD; k++) {
-        if (pp_ld_s8(0x80150E30u + (u32)k) == 0) continue;
-        w = p11_line(pp_ld_u32(0x80110D70u + 4u * (u32)k), w, &y);
-    }
-    if (y == 0x5A) w = p11_line(pp_ld_u32(LD(g_lang_strs) + 0xF4), w, &y);
-    s32 h = w / 2;
-    pp_st_u32(fp + 0x10, (u32)(y + 4));
-    ui_box_move(pp_ld_u32(0x803B6530u), 0x98 - h, 0x56, h + 0xA8, y + 4);
+    if (y == 0x5A)
+        w = wide_line(lang_string(0xF4), 0xA0, w, &y);
+    half = w / 2;
+    ui_box_move(frame_group, 0x98 - half, 0x56, half + 0xA8, (u32)(y + 4));
 }
 
-/* ---- 0x803ABEC8 (frame 0x98): page 9, the pak record set's grand totals (only with a pak, *0x803BA800 != 0; the
- * five s16 sums sp+0x7E..0x86 and the word sp+0x88 are zeroed first). R = **(**pak + 0x2C): the twelve 0x60-byte
- * track records R + 0x60 t: s5 += word +0xE4; for t < 6 the bit counts 0x800B78A4 (u16 +0xE8 & 0xFF / & 0xFF00, 16)
- * summed into sp+0x84 / sp+0x82; the four 0x40-byte blocks R + 0x40 b: sp+0x88 += word +0x518, the bit counts of u16
- * +0x548 into sp+0x80 / sp+0x7E; the eight 12-byte entries: sp+0x86 += u16 +0x614 + 12 e. Font 11, colour 1; seven rows
- * k (x 0xB4, y from 0x5A; the ROM's s7 / s4 start as its frame halfwords sp+0x92 / sp+0x90 and are written back):
- * LABEL(0x42, k) (row 0 with km/h, s8 0x80146111: LABEL(0x38, 7)) right-aligned at x - 4, the value at x + 4: row 0
- * the distance s5 as "%d.%d" (0x803B8B9C, km/h: s5 x 10 / 6 first; else 0x803B8BA8) / 10 and % 10 (u32), row 1 the word
- * sum (0x803B8BB4), row 2 sp+0x86 (0x803B8BB8), rows 3..6 sp+0x84 / 82 / 80 / 7E with 0x30 / 0x30 / 0x20 / 0x20
- * (0x803B8BBC / C4 / CC / D4); y += line height (s16). Frame (0xC, 0x56, 0x134, 7 h + 0x5E). */
-static u32 bits16(u32 v) { return unl_bitcount(v, 0x10); }
-void fe_records_p9(void)
+/* ---- 0x803ABEC8: page 9, the grand totals of the note's record set (only with a note): distance, flagged count, per-kind sums and coin bit counts */
+static u32 bits16(u32 v) { return (u32)pp_unl_bitcount(v, 0x10); }
+void pp_fe_records_p9(void)
 {
-    PP_FRAME_ROM(fp, 0x98);
-    u32 s5 = 0;
-    pp_st_u32(fp + 0x88, 0);
-    pp_st_u16(fp + 0x86, 0);
-    pp_st_u16(fp + 0x84, 0);
-    pp_st_u16(fp + 0x82, 0);
-    pp_st_u16(fp + 0x80, 0);
-    pp_st_u16(fp + 0x7E, 0);
-    if (LD(g_note) == 0) return;
-    text_mode_set(0, 3);
-    for (s32 t = 0; t < 0xC; t++) {
-        u32 s1 = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(g_note)) + 0x2C)) + (u32)t * 0x60u;
-        s5 += pp_ld_u32(s1 + 0xE4);
-        s1 += 0x8C;
+    u8 text[48];
+    u32 distance = 0;
+    u32 stunt_total = 0;
+    u16 track_coins_a = 0;
+    u16 track_coins_b = 0;
+    u16 stunt_coins_a = 0;
+    u16 stunt_coins_b = 0;
+    u16 battle_others = 0;
+    s32 x = 0;
+    s32 y = 0;
+    s32 t;
+    s32 b;
+    u32 e;
+    s32 k;
+
+    if (note == NULL)
+        return;
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    mode(0, 3);
+    for (t = 0; t < 0xC; t++) {
+        const u8 *rec = pak_range(0x8Cu + (u32)t * 0x60u, 0x60);
+
+        distance += pb_get32(rec + 0x58);
         if (t < 6) {
-            pp_st_u16(fp + 0x84, (u16)(pp_ld_u16(fp + 0x84) + bits16(pp_ld_u16(s1 + 0x5C) & 0xFFu)));
-            pp_st_u16(fp + 0x82, (u16)(pp_ld_u16(fp + 0x82) + bits16(pp_ld_u16(s1 + 0x5C) & 0xFF00u)));
+            u32 coins = pb_get16(rec + 0x5C);
+
+            track_coins_a = (u16)(track_coins_a + bits16(coins & 0xFFu));
+            track_coins_b = (u16)(track_coins_b + bits16(coins & 0xFF00u));
         }
     }
-    for (s32 b = 0; b < 4; b++) {
-        u32 s1 = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(g_note)) + 0x2C)) + ((u32)b << 6);
-        pp_st_u32(fp + 0x88, pp_ld_u32(fp + 0x88) + pp_ld_u32(s1 + 0x518));
-        s1 += 0x50C;
-        pp_st_u16(fp + 0x80, (u16)(pp_ld_u16(fp + 0x80) + bits16(pp_ld_u16(s1 + 0x3C) & 0xFFu)));
-        pp_st_u16(fp + 0x7E, (u16)(pp_ld_u16(fp + 0x7E) + bits16(pp_ld_u16(s1 + 0x3C) & 0xFF00u)));
+    for (b = 0; b < 4; b++) {
+        const u8 *rec = pak_range(0x50Cu + ((u32)b << 6), 64);
+        u32 coins = pb_get16(rec + 0x3C);
+
+        stunt_total += pb_get32(rec + 0xC);
+        stunt_coins_a = (u16)(stunt_coins_a + bits16(coins & 0xFFu));
+        stunt_coins_b = (u16)(stunt_coins_b + bits16(coins & 0xFF00u));
     }
-    {
-        u32 a0 = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(g_note)) + 0x2C));
-        u32 a1 = pp_ld_u16(fp + 0x86);
-        for (u32 e = 0; e < 8; e++) a1 = (a1 + pp_ld_u16(a0 + e * 12u + 0x614)) & 0xFFFFu;
-        pp_st_u16(fp + 0x86, (u16)a1);
-    }
-    font_size_set(0xB);
-    text_color_set(1);
-    s32 x = pp_ld_s16(fp + 0x92), y = pp_ld_s16(fp + 0x90);
-    const u32 s1 = fp + 0x48;
-    for (s32 k = 0; k < 7; k++) {
-        if (k == 0) { x = 0xB4; y = 0x5A; }
-        u32 s0 = label(0x42, (u32)k);
-        u32 a1 = S16(x - 4);
-        u32 s6 = S16(x + 4);
-        if (k == 0 && pp_ld_s8(0x80146111u) != 0) s0 = label(0x38, 7);
-        u32 lx = text_right_align_x(s0, a1);
-        text_draw(S16(lx), S16(y), s0);
-        switch (k) {   /* jump table 0x803B98CC */
+    for (e = 0; e < 8; e++)
+        battle_others = (u16)(battle_others + pb_get16(pak_range(0x60Cu + e * 12u, 12) + 8));
+    font(0xB);
+    colour(1);
+    for (k = 0; k < 7; k++) {
+        const u8 *name;
+        s32 xr;
+        s32 lx;
+        RdlArg args[3];
+
+        if (k == 0) {
+            x = 0xB4;
+            y = 0x5A;
+        }
+        name = label(0x42, (u32)k);
+        xr = (s16)(x + 4);
+        if (k == 0 && options.metric != 0)
+            name = label(0x38, 7);
+        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        draw(lx, y, name);
+        args[0].k = 'i';
+        args[1].k = 'i';
+        args[2].k = 0;
+        args[2].v.i = 0;
+        switch (k) {
         case 0:
-            if (pp_ld_s8(0x80146111u) != 0) {
-                u32 v = s5 * 10u / 6u;
-                CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s1), A(0x803B8B9Cu), A(v / 10u), A(v % 10u));
+            if (options.metric != 0) {
+                u32 v = distance * 10u / 6u;
+
+                args[0].v.i = (s32)(v / 10u);
+                args[1].v.i = (s32)(v % 10u);
+                pp_text_sprintf(text, rom_text(0x803B8B9Cu), args);
             } else {
-                CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s1), A(0x803B8BA8u), A(s5 / 10u), A(s5 % 10u));
+                args[0].v.i = (s32)(distance / 10u);
+                args[1].v.i = (s32)(distance % 10u);
+                pp_text_sprintf(text, rom_text(0x803B8BA8u), args);
             }
             break;
-        case 1: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s1), A(0x803B8BB4u), A(pp_ld_u32(fp + 0x88))); break;
-        case 2: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s1), A(0x803B8BB8u), A(pp_ld_u16(fp + 0x86))); break;
-        case 3: CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s1), A(0x803B8BBCu), A(pp_ld_u16(fp + 0x84)), A(0x30)); break;
-        case 4: CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s1), A(0x803B8BC4u), A(pp_ld_u16(fp + 0x82)), A(0x30)); break;
-        case 5: CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s1), A(0x803B8BCCu), A(pp_ld_u16(fp + 0x80)), A(0x20)); break;
-        default: CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s1), A(0x803B8BD4u), A(pp_ld_u16(fp + 0x7E)), A(0x20)); break;
+        case 1: args[0].v.i = (s32)stunt_total; args[1].k = 0; pp_text_sprintf(text, rom_text(0x803B8BB4u), args); break;
+        case 2: args[0].v.i = battle_others; args[1].k = 0; pp_text_sprintf(text, rom_text(0x803B8BB8u), args); break;
+        case 3: args[0].v.i = track_coins_a; args[1].v.i = 0x30; pp_text_sprintf(text, rom_text(0x803B8BBCu), args); break;
+        case 4: args[0].v.i = track_coins_b; args[1].v.i = 0x30; pp_text_sprintf(text, rom_text(0x803B8BC4u), args); break;
+        case 5: args[0].v.i = stunt_coins_a; args[1].v.i = 0x20; pp_text_sprintf(text, rom_text(0x803B8BCCu), args); break;
+        default: args[0].v.i = stunt_coins_b; args[1].v.i = 0x20; pp_text_sprintf(text, rom_text(0x803B8BD4u), args); break;
         }
-        text_draw(s6, S16(y), s1);
-        y = (s16)(y + text_line_height());
+        draw(xr, y, text);
+        y = (s16)(y + line_h());
     }
-    pp_st_u16(fp + 0x92, (u16)x);
-    pp_st_u16(fp + 0x90, (u16)y);
-    u32 h = text_line_height();
-    frame_box(fp, 0xC, 0x56, 0x134, h * 7u + 0x5Eu);
+    frame_box(0xC, 0x56, 0x134, (u32)line_h() * 7u + 0x5Eu);
+    nat_local_release(text);
 }
 
-/* one centred list line at x (s16): the widest-line tracking of pages 10 / 11 (a line not narrower than w, compared
- * unsigned, replaces it; s16), 0x800B71A0 (s, x), the text at y, y += line height (s16) */
-static s32 wline(u32 s, s32 x, s32 w, s32 *y)
+/* ---- 0x803AB848: page 10, the unlocked tracks and cars of the note (only with a note) in one or two columns; nothing unlocked: the four texts of the language list from 0xE4 */
+void pp_fe_records_p10(void)
 {
-    if (str_w(s) < (u32)w) w = (s16)w;
-    else w = (s16)str_w(s);
-    u32 cx = text_center_x(s, S16(x));
-    text_draw(S16(cx), S16(*y), s);
-    *y = (s16)(*y + text_line_height());
-    return w;
-}
+    u8 text[96];
+    int a = 0;
+    int b = 0;
+    s32 y = 0x5A;
+    s32 w = 0x14;
+    s32 x;
+    s32 lowest = 0x5A;
+    s32 half;
+    s32 k;
+    s32 c;
 
-/* ---- 0x803AB848 (frame 0x70): page 10, the unlocked tracks and cars (only with a pak). unl_recompute 0x800F2A28 as
- * on page 11. Unlock bytes s8 0x80150DD8 [k], k 0..18 (k 0..3, 6..9, 14 never listed): a = some k < 14 set, b = some k
- * > 14 set or s8 0x80150E88 [1..3] set. Font 12, colour 1; x = a && b ? 0x50 : 0xA0, y = 0x5A, the lowest y m (s16
- * sp+0x5E) = 0x5A; the tracks k (names *(0x8011A8D8 + 4 k)) as wline at x; at k == 14 (the second column) x = a && b ?
- * 0xF0 : 0xA0 and, with both, y = 0x5A again; after every k past the first four, m = max (m, y); then for c 1..3 with
- * s8 0x80150E88 [c] set the text sprintf ("%s%s" 0x803B8BDC, LABEL(0x58, c), *(G[4] + 0xA8)) as wline at x. Nothing at
- * all: the four texts *(G[4] + 0xE4 / E8 / EC / F0) as wline at 0xA0; both: w += 0xA0. m = max (m, y); frame (0x98 -
- * w / 2, 0x56, w / 2 + 0xA8, m + 4). The ROM keeps w in s6 (start 0x14). */
-void fe_records_p10(void)
-{
-    PP_FRAME_ROM(fp, 0x70);
-    if (LD(g_note) == 0) return;
-    text_mode_set(0, 3);
-    {
-        u32 s1 = LD(players, 0, handle);
-        s32 s2 = LD(g_num_humans);
-        pp_st_u16(0x8014A108u, 1);
-        ST(players, 0, handle, LD(g_note));
-        unl_recompute();
-        ST(players, 0, handle, s1);
-        pp_st_u16(0x8014A108u, (u16)s2);
+    if (note == NULL)
+        return;
+    memset(text, 0, sizeof text);
+    nat_local_addr(text, sizeof text);
+    mode(0, 3);
+    note_unlocks_recompute();
+    for (k = 0; k < 0x13; k++) {
+        if (k <= 3 || k == 0xE || (k >= 6 && k <= 9))
+            continue;
+        if (track_flag(k) == 0)
+            continue;
+        if (k < 0xE)
+            a = 1;
+        else
+            b = 1;
     }
-    int a = 0, b = 0;
-    for (s32 k = 0; k < 0x13; k++) {
-        if (k <= 3 || k == 0xE || (k >= 6 && k <= 9)) continue;
-        if (pp_ld_s8(0x80150DD8u + (u32)k) == 0) continue;
-        if (k < 0xE) a = 1; else b = 1;
-    }
-    for (s32 c = 1; c < 4; c++)
-        if (pp_ld_s8(0x80150E88u + (u32)c) != 0) b = 1;
-    font_size_set(0xC);
-    text_color_set(1);
-    s32 y = 0x5A, w = 0x14;
-    s32 x = a ? (b ? 0x50 : 0xA0) : 0xA0;
-    pp_st_u16(fp + 0x5E, 0x5A);
-    for (s32 k = 0; k < 0x13; k++) {
+    for (c = 1; c < 4; c++)
+        if (NAT_AT(unlock_circuits, 0).circuit[c] != 0)
+            b = 1;
+    font(0xC);
+    colour(1);
+    x = a ? (b ? 0x50 : 0xA0) : 0xA0;
+    for (k = 0; k < 0x13; k++) {
         if (k == 0xE) {
             x = a && b ? 0xF0 : 0xA0;
-            if (a && b) y = 0x5A;
+            if (a && b)
+                y = 0x5A;
         }
-        if (k <= 3 || k == 0xE || (k >= 6 && k <= 9)) continue;
-        if (pp_ld_s8(0x80150DD8u + (u32)k) != 0) w = wline(pp_ld_u32(0x8011A8D8u + 4u * (u32)k), x, w, &y);
-        if (!(y < pp_ld_s16(fp + 0x5E))) pp_st_u16(fp + 0x5E, (u16)y);
+        if (k <= 3 || k == 0xE || (k >= 6 && k <= 9))
+            continue;
+        if (track_flag(k) != 0)
+            w = wide_line((const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, k)), x, w, &y);
+        if (!(y < lowest))
+            lowest = (s16)y;
     }
-    const u32 s1 = fp + 0x2C;
-    for (s32 c = 1; c < 4; c++) {
-        if (pp_ld_s8(0x80150E88u + (u32)c) == 0) continue;
-        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s1), A(0x803B8BDCu), A(label(0x58, (u32)c)), A(pp_ld_u32(LD(g_lang_strs) + 0xA8)));
-        w = wline(s1, x, w, &y);
+    for (c = 1; c < 4; c++) {
+        RdlArg args[] = { RDL_S(label(0x58, (u32)c)), RDL_S(lang_string(0xA8)), RDL_END };
+
+        if (NAT_AT(unlock_circuits, 0).circuit[c] == 0)
+            continue;
+        pp_text_sprintf(text, rom_text(0x803B8BDCu), args);
+        w = wide_line(text, x, w, &y);
     }
     if (!a && !b) {
-        for (u32 o = 0xE4; o <= 0xF0; o += 4) w = wline(pp_ld_u32(LD(g_lang_strs) + o), 0xA0, w, &y);
+        u32 o;
+
+        for (o = 0xE4; o <= 0xF0; o += 4)
+            w = wide_line(lang_string(o), 0xA0, w, &y);
     } else if (a && b) {
         w = (s16)(w + 0xA0);
     }
-    if (!(y < pp_ld_s16(fp + 0x5E))) pp_st_u16(fp + 0x5E, (u16)y);
-    s32 m = pp_ld_s16(fp + 0x5E);
-    s32 h = w / 2;
-    pp_st_u32(fp + 0x10, (u32)(m + 4));
-    ui_box_move(pp_ld_u32(0x803B6530u), 0x98 - h, 0x56, h + 0xA8, m + 4);
+    if (!(y < lowest))
+        lowest = (s16)y;
+    half = w / 2;
+    ui_box_move(frame_group, 0x98 - half, 0x56, half + 0xA8, (u32)(lowest + 4));
+    nat_local_release(text);
 }
 
-/* ---- 0x803AAF0C (frame 0x20): page 12, the unlocked extras in four lists (only with a pak; unl_recompute 0x800F2A28
- * as on page 11). Colour 1. Each list: font 11, its heading LABEL(0x44, n) centred (0x800B71A0) at x, then font 12 and
- * one centred line LABEL(off, k) per set unlock byte; none set: LABEL(0x1E, 0) (and the "something listed" flag s7,
- * initially 1, stays; any listed clears it). List 0: x 0x50, y 0x5A, bytes 0x80150ED8 [3..8], LABEL(0xC, k); a line
- * height gap; list 1: x 0x50, 0x80150F40 [3..5], LABEL(0x10, k); the left column's bottom s6 = y + 4 (s16). List 2: x
- * 0xF0, y 0x5A again, 0x80150EB8 [2..7], LABEL(8, k); a gap; list 3: x 0xF0, 0x80150F00 [1..4], LABEL(0xE, k). Nothing
- * listed at all: a gap and *(G[4] + 0xF8) centred at 0xA0. The frame (0xC, 0x56, 0x134, max (s6, y + 4)). */
-static void cline(u32 s, s32 x, s32 *y)
+/* ---- 0x803AAF0C: page 12, the unlocked extras of the note in four lists (engines, frames, transmissions, tires; only with a note) */
+static void centred_line(const u8 *s, s32 x, s32 *y)
 {
-    u32 cx = text_center_x(s, S16(x));
-    text_draw(S16(cx), S16(*y), s);
-    *y = (s16)(*y + text_line_height());
+    draw(pp_text_center_x(s, (s16)x), *y, s);
+    *y = (s16)(*y + line_h());
 }
-static s32 line_h(void) { return text_line_height(); }
-/* one list of page 12: the set bytes of tab [lo..hi) as LABEL(off, k) at x; returns 1 when none was set (the "none"
- * line printed) */
-static int p12_list(u32 tab, s32 lo, s32 hi, u32 off, s32 x, s32 *y)
+
+/* one list of page 12: the set flags flag[lo .. hi) as lang_label(off, k) at x; returns 1 when none was set (the "none" line printed) */
+static int list_unlocked(const s8 *flag, s32 lo, s32 hi, u32 off, s32 x, s32 *y)
 {
     int none = 1;
-    for (s32 k = lo; k < hi; k++) {
-        if (pp_ld_s8(tab + (u32)k) == 0) continue;
+    s32 k;
+
+    for (k = lo; k < hi; k++) {
+        if (flag[k] == 0)
+            continue;
         none = 0;
-        cline(label(off, (u32)k), x, y);
+        centred_line(label(off, (u32)k), x, y);
     }
-    if (none) cline(label(0x1E, 0), x, y);
+    if (none)
+        centred_line(label(0x1E, 0), x, y);
     return none;
 }
-void fe_records_p12(void)
+
+void pp_fe_records_p12(void)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    if (LD(g_note) == 0) return;
-    int s7 = 1;
-    text_mode_set(0, 3);
+    s32 y;
+    s32 left_bottom;
+    int nothing = 1;
+    s32 v;
+
+    if (note == NULL)
+        return;
+    mode(0, 3);
+    note_unlocks_recompute();
+    colour(1);
+    font(0xB);
     {
-        u32 s0 = LD(players, 0, handle);
-        s32 s1 = LD(g_num_humans);
-        pp_st_u16(0x8014A108u, 1);
-        ST(players, 0, handle, LD(g_note));
-        unl_recompute();
-        ST(players, 0, handle, s0);
-        pp_st_u16(0x8014A108u, (u16)s1);
-    }
-    text_color_set(1);
-    font_size_set(0xB);
-    s32 y = 0x5A;
-    {
-        u32 s1 = label(0x44, 0);
-        u32 cx = text_center_x(s1, 0x50);
-        text_draw(S16(cx), 0x5A, s1);
+        const u8 *heading = label(0x44, 0);
+
+        draw(pp_text_center_x(heading, 0x50), 0x5A, heading);
         y = (s16)(line_h() + 0x5A);
     }
-    font_size_set(0xC);
-    if (!p12_list(0x80150ED8u, 3, 9, 0xC, 0x50, &y)) s7 = 0;
+    font(0xC);
+    if (!list_unlocked(NAT_AT(unlock_engines, 0).engine, 3, 9, 0xC, 0x50, &y))
+        nothing = 0;
     y = (s16)(y + line_h());
-    font_size_set(0xB);
-    cline(label(0x44, 1), 0x50, &y);
-    font_size_set(0xC);
-    if (!p12_list(0x80150F40u, 3, 6, 0x10, 0x50, &y)) s7 = 0;
-    s32 s6 = (s16)(y + 4);
-    font_size_set(0xB);
+    font(0xB);
+    centred_line(label(0x44, 1), 0x50, &y);
+    font(0xC);
+    if (!list_unlocked(NAT_AT(unlock_frames, 0).frame, 3, 6, 0x10, 0x50, &y))
+        nothing = 0;
+    left_bottom = (s16)(y + 4);
+    font(0xB);
     {
-        u32 s1 = label(0x44, 2);
-        u32 cx = text_center_x(s1, 0xF0);
-        text_draw(S16(cx), 0x5A, s1);
+        const u8 *heading = label(0x44, 2);
+
+        draw(pp_text_center_x(heading, 0xF0), 0x5A, heading);
         y = (s16)(line_h() + 0x5A);
     }
-    font_size_set(0xC);
-    if (!p12_list(0x80150EB8u, 2, 8, 0x8, 0xF0, &y)) s7 = 0;
+    font(0xC);
+    if (!list_unlocked(NAT_AT(unlock_trans, 0).trans, 2, 8, 0x8, 0xF0, &y))
+        nothing = 0;
     y = (s16)(y + line_h());
-    font_size_set(0xB);
-    cline(label(0x44, 3), 0xF0, &y);
-    font_size_set(0xC);
-    if (!p12_list(0x80150F00u, 1, 5, 0xE, 0xF0, &y)) s7 = 0;
-    if (s7 != 0) {
+    font(0xB);
+    centred_line(label(0x44, 3), 0xF0, &y);
+    font(0xC);
+    if (!list_unlocked(NAT_AT(unlock_tires, 0).tire, 1, 5, 0xE, 0xF0, &y))
+        nothing = 0;
+    if (nothing != 0) {
         y = (s16)(y + line_h());
-        cline(pp_ld_u32(LD(g_lang_strs) + 0xF8), 0xA0, &y);
+        centred_line(lang_string(0xF8), 0xA0, &y);
     }
-    s32 v = y + 4;
-    if (!(v < s6)) s6 = (s16)v;
-    frame_box(fp, 0xC, 0x56, 0x134, (u32)s6);
+    v = y + 4;
+    if (!(v < left_bottom))
+        left_bottom = (s16)v;
+    frame_box(0xC, 0x56, 0x134, (u32)left_bottom);
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_page(const PPArg *a) { RET0; r.i = (u32)fe_records_page(a[0].v.i); return r; }
-static PPRet t_list(const PPArg *a) { RET0; (void)a; fe_records_list(); return r; }
-static PPRet t_time(const PPArg *a) { RET0; fe_records_time(a[0].v.i, a[1].v.f); return r; }
-static PPRet t_laps(const PPArg *a) { RET0; fe_records_laps(a[0].v.i); return r; }
-static PPRet t_counts(const PPArg *a) { RET0; (void)a; fe_records_counts(); return r; }
-static PPRet t_stats(const PPArg *a) { RET0; (void)a; fe_records_stats(); return r; }
-static PPRet t_totals(const PPArg *a) { RET0; (void)a; fe_records_totals(); return r; }
-static PPRet t_p7(const PPArg *a) { RET0; (void)a; fe_records_p7(); return r; }
-static PPRet t_p8(const PPArg *a) { RET0; (void)a; fe_records_p8(); return r; }
-static PPRet t_p11(const PPArg *a) { RET0; (void)a; fe_records_p11(); return r; }
-static PPRet t_p9(const PPArg *a) { RET0; (void)a; fe_records_p9(); return r; }
-static PPRet t_p10(const PPArg *a) { RET0; (void)a; fe_records_p10(); return r; }
-static PPRet t_p12(const PPArg *a) { RET0; (void)a; fe_records_p12(); return r; }
-static const PPPortInfo pg_803AD57C = { "fe_records_page", 0x803AD57Cu, "i", 'i', 32, t_page, 'A' };
-static const PPPortInfo pg_803AA3D8 = { "fe_records_list", 0x803AA3D8u, "", 'v', 32, t_list, 'A' };
-static const PPPortInfo pg_803AC330 = { "fe_records_time", 0x803AC330u, "if", 'v', 32, t_time, 'A' };
-static const PPPortInfo pg_803ACF5C = { "fe_records_laps", 0x803ACF5Cu, "i", 'v', 32, t_laps, 'A' };
-static const PPPortInfo pg_803ACD5C = { "fe_records_counts", 0x803ACD5Cu, "", 'v', 32, t_counts, 'A' };
-static const PPPortInfo pg_803ACA94 = { "fe_records_stats", 0x803ACA94u, "", 'v', 32, t_stats, 'A' };
-static const PPPortInfo pg_803AD0D4 = { "fe_records_totals", 0x803AD0D4u, "", 'v', 32, t_totals, 'A' };
-static const PPPortInfo pg_803AC7F4 = { "fe_records_p7", 0x803AC7F4u, "", 'v', 32, t_p7, 'A' };
-static const PPPortInfo pg_803AC54C = { "fe_records_p8", 0x803AC54Cu, "", 'v', 32, t_p8, 'A' };
-static const PPPortInfo pg_803AB5FC = { "fe_records_p11", 0x803AB5FCu, "", 'v', 32, t_p11, 'A' };
-static const PPPortInfo pg_803ABEC8 = { "fe_records_p9", 0x803ABEC8u, "", 'v', 32, t_p9, 'A' };
-static const PPPortInfo pg_803AB848 = { "fe_records_p10", 0x803AB848u, "", 'v', 32, t_p10, 'A' };
-static const PPPortInfo pg_803AAF0C = { "fe_records_p12", 0x803AAF0Cu, "", 'v', 32, t_p12, 'A' };
-const PPPortInfo *const fe10_ptpg_entries[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
-                                                &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };
-/* the ports registered in production: the seven page functions (implicit inputs: 0x803AC330 a0 / f12 and 0x803ACF5C s4) */
-const PPPortInfo *const fe10_ptpg_validated[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
-                                                  &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };
+static PPRet pp_thunk_fe_records_page(const PPArg *a) { RET0; r.i = (u32)pp_fe_records_page((const Blit *)nat_map_host(a[0].v.i)); return r; }
+static PPRet pp_thunk_fe_records_list(const PPArg *a) { RET0; (void)a; pp_fe_records_list(); return r; }
+static PPRet pp_thunk_fe_records_time(const PPArg *a)
+{
+    u8 buf[48];
+    RET0;
+    memset(buf, 0, sizeof buf);
+    nat_local_addr(buf, sizeof buf);
+    pp_fe_records_time(buf, a[1].v.f);
+    nat_local_release(buf);
+    return r;
+}
+static PPRet pp_thunk_fe_records_laps(const PPArg *a) { RET0; pp_fe_records_laps(a[0].v.i); return r; }
+static PPRet pp_thunk_fe_records_counts(const PPArg *a) { RET0; (void)a; pp_fe_records_counts(); return r; }
+static PPRet pp_thunk_fe_records_stats(const PPArg *a) { RET0; (void)a; pp_fe_records_stats(); return r; }
+static PPRet pp_thunk_fe_records_totals(const PPArg *a) { RET0; (void)a; pp_fe_records_totals(); return r; }
+static PPRet pp_thunk_fe_records_p7(const PPArg *a) { RET0; (void)a; pp_fe_records_p7(); return r; }
+static PPRet pp_thunk_fe_records_p8(const PPArg *a) { RET0; (void)a; pp_fe_records_p8(); return r; }
+static PPRet pp_thunk_fe_records_p11(const PPArg *a) { RET0; (void)a; pp_fe_records_p11(); return r; }
+static PPRet pp_thunk_fe_records_p9(const PPArg *a) { RET0; (void)a; pp_fe_records_p9(); return r; }
+static PPRet pp_thunk_fe_records_p10(const PPArg *a) { RET0; (void)a; pp_fe_records_p10(); return r; }
+static PPRet pp_thunk_fe_records_p12(const PPArg *a) { RET0; (void)a; pp_fe_records_p12(); return r; }
+static const PPPortInfo pp_info_fe_records_page = { "fe_records_page", 0x803AD57Cu, "i", 'i', 32, pp_thunk_fe_records_page, 'A' };
+static const PPPortInfo pp_info_fe_records_list = { "fe_records_list", 0x803AA3D8u, "", 'v', 32, pp_thunk_fe_records_list, 'A' };
+static const PPPortInfo pp_info_fe_records_time = { "fe_records_time", 0x803AC330u, "if", 'v', 32, pp_thunk_fe_records_time, 'A' };
+static const PPPortInfo pp_info_fe_records_laps = { "fe_records_laps", 0x803ACF5Cu, "i", 'v', 32, pp_thunk_fe_records_laps, 'A' };
+static const PPPortInfo pp_info_fe_records_counts = { "fe_records_counts", 0x803ACD5Cu, "", 'v', 32, pp_thunk_fe_records_counts, 'A' };
+static const PPPortInfo pp_info_fe_records_stats = { "fe_records_stats", 0x803ACA94u, "", 'v', 32, pp_thunk_fe_records_stats, 'A' };
+static const PPPortInfo pp_info_fe_records_totals = { "fe_records_totals", 0x803AD0D4u, "", 'v', 32, pp_thunk_fe_records_totals, 'A' };
+static const PPPortInfo pp_info_fe_records_p7 = { "fe_records_p7", 0x803AC7F4u, "", 'v', 32, pp_thunk_fe_records_p7, 'A' };
+static const PPPortInfo pp_info_fe_records_p8 = { "fe_records_p8", 0x803AC54Cu, "", 'v', 32, pp_thunk_fe_records_p8, 'A' };
+static const PPPortInfo pp_info_fe_records_p11 = { "fe_records_p11", 0x803AB5FCu, "", 'v', 32, pp_thunk_fe_records_p11, 'A' };
+static const PPPortInfo pp_info_fe_records_p9 = { "fe_records_p9", 0x803ABEC8u, "", 'v', 32, pp_thunk_fe_records_p9, 'A' };
+static const PPPortInfo pp_info_fe_records_p10 = { "fe_records_p10", 0x803AB848u, "", 'v', 32, pp_thunk_fe_records_p10, 'A' };
+static const PPPortInfo pp_info_fe_records_p12 = { "fe_records_p12", 0x803AAF0Cu, "", 'v', 32, pp_thunk_fe_records_p12, 'A' };
+const PPPortInfo *const fe10_ptpg_entries[] = { &pp_info_fe_records_page, &pp_info_fe_records_list, &pp_info_fe_records_time, &pp_info_fe_records_laps, &pp_info_fe_records_counts,
+                                                &pp_info_fe_records_stats, &pp_info_fe_records_totals, &pp_info_fe_records_p7, &pp_info_fe_records_p8, &pp_info_fe_records_p11,
+                                                &pp_info_fe_records_p9, &pp_info_fe_records_p10, &pp_info_fe_records_p12, NULL };
+/* the ports registered in production: the page functions (implicit inputs: 0x803AC330 a0 / f12 and 0x803ACF5C s4) */
+const PPPortInfo *const fe10_ptpg_validated[] = { &pp_info_fe_records_page, &pp_info_fe_records_list, &pp_info_fe_records_time, &pp_info_fe_records_laps, &pp_info_fe_records_counts,
+                                                  &pp_info_fe_records_stats, &pp_info_fe_records_totals, &pp_info_fe_records_p7, &pp_info_fe_records_p8, &pp_info_fe_records_p11,
+                                                  &pp_info_fe_records_p9, &pp_info_fe_records_p10, &pp_info_fe_records_p12, NULL };

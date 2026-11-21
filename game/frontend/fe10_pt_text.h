@@ -15,6 +15,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
+#include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
