@@ -2326,7 +2326,7 @@ Spec conflicts decided: `PakEntry` takes the U2 members (`samples` +36, `image` 
 
 ## Rest lane L06 (branch `native/rest-L06`, code only)
 
-Files: `game/frontend/fe10_video.c`, `fe10_trackdraw.c`, `fe10_ptpak.c` (25 functions). Code phase only (owner decision): no diffcheck, mutation or G-ram run; the check is that the three objects and the 1,183 files that include `native/types.h` / `native/nat*.h` compile.
+Files: `game/frontend/fe10_video.c`, `fe10_trackdraw.c`, `fe10_ptpak.c` (20 functions: 2, 3 and 15). Code phase only (owner decision): no diffcheck, mutation or G-ram run; the check is that the three objects and the 1,183 files that include `native/types.h` / `native/nat*.h` compile.
 
 - Address uses (`tools/native/rest_plan.py` counting) before / after: 499 / 0 (`pp_ld_*` 321 / 0, `pp_st_*` 163 / 0, registry calls 15 / 0), `#define`d state addresses 29 / 0. The only literal N64 addresses left in the files are the registry rows (`PPPortInfo`).
 - State: the VIDEO screen reads `video_options`, `video_options_slot_active`, `video_nodes[k].pos` (the title anchor is node 11) and the language tables; the SELECT TRACK draw callbacks work on `Blit` and `fe_ovl_track_rows` (label record k, value record k + 21); the pak manager screen state is three records (`fe_pak_overlay`, `fe_pak_page`, `fe_pak_list`). The display-list words go through `gfx2d_emit`, the text through the native `pp_text_*` callees, the format strings are C literals (`pp_text_sprintf` with `RdlArg`), every frame buffer is a local array.
