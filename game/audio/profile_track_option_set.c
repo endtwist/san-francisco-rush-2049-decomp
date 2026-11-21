@@ -17,9 +17,9 @@
  * ROM: 0x800B4738 (224 bytes)
  *
  * Native: the cell is the ProfileOwner of native/profile_types.h (slot -> object -> resource -> NlProfile); the ten bytes at +80 are
- * m_race.opts[0..9] and the checksum word at +72 is m_race.cs. The two callees take the N64 addresses of the profile bytes and of the
- * note image: the chain records carry them until the pak layer is native (fields_n64, note_n64), and the thunk writes the changed profile
- * bytes back.
+ * m_race.opts[0..9] and the checksum word at +72 is m_race.cs. The checksum is the loader's nl_pak_block_checksum over the serialized profile
+ * bytes (+0x4C, 16 bytes); the dirty range goes to the native pak_note_mark_dirty with the note handle object and the profile address of
+ * the chain record (fields_n64 + 0x48), the thunk writes the changed profile bytes back.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -28,6 +28,7 @@
 #include "native/nat_thunk.h"
 
 void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);   /* save/pak_note_mark_dirty.c */
 
 void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
 {
@@ -38,7 +39,7 @@ void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
     s32 val = (s8)a2;                                           /* sll 24 / sra 24 */
     u32 idx = code - 0x15;
     u8 *p;
-    u32 v0;
+    u8 image[NL_PROFILE_SIZE];
     if (idx >= 11)
         return;
     switch (idx) {                                              /* jump table @0x80123C38 */
@@ -57,11 +58,10 @@ void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
     if (val == (s8)*p)
         return;
     *p = (u8)val;                                               /* delay slot: before the call */
-    v0 = pp_call_i(0x800B466Cu, "iiii", "pak_block_checksum", 4, pp_ai(resource->fields_n64 + 0x4C), pp_ai(0x10), pp_ai((u32)val),
-                   pp_ai(resource->fields_n64));
-    profile->m_race.cs = v0;
-    pp_call_v(0x800A2504u, "iiii", "pak_note_mark_dirty", 4, pp_ai(object->note_n64), pp_ai(resource->fields_n64 + 0x48), pp_ai(0x14),
-              pp_ai(resource->fields_n64));
+    nl_profile_serialize(profile, image, sizeof image);
+    profile->m_race.cs = nl_pak_block_checksum(image + 0x4C, 0x10);
+    pp_pak_note_mark_dirty(object->note_n64 != 0 ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, object->note_n64) : NULL,
+                           resource->fields_n64 + 0x48, 0x14);
 }
 
 PPRet pp_thunk_profile_track_option_set(const PPArg *a)
