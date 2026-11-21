@@ -38321,8 +38321,10 @@ member	AnimKey	pos	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	AnimKey	dir	0xC	12	4	3	4	be	f32			heap_types.spec	20
 member	AnimKey	scale	0x18	24	4	3	4	be	f32			heap_types.spec	20
 member	AnimKey	rot	0x24	36	4	4	4	be	f32			heap_types.spec	20
-member	AnimKey	f3c	0x3C	52	4	1	4	be	f32			heap_types.spec	20
-member	AnimKey	key_flags	0x40	56	4	1	4	be	s32			heap_types.spec	20
+member	AnimKey	speed	0x34	52	4	1	4	be	f32			heap_types.spec	20
+member	AnimKey	duration	0x38	56	4	1	4	be	f32			heap_types.spec	20
+member	AnimKey	f3c	0x3C	60	4	1	4	be	f32			heap_types.spec	20
+member	AnimKey	key_flags	0x40	64	4	1	4	be	s32			heap_types.spec	20
 member	AnimCtl	scene	0x0	0	4	1	4	be	ptr	AnimScene		heap_types.spec	20
 member	AnimCtl	t	0x4	8	4	1	4	be	f32			heap_types.spec	20
 member	AnimCtl	idx	0xC	12	2	1	2	be	s16			heap_types.spec	20
@@ -38335,16 +38337,20 @@ member	AnimScene	name	0x0	0	1	16	1	be	u8			heap_types.spec	20
 member	AnimScene	flags	0x10	16	4	1	4	be	s32			heap_types.spec	20
 member	AnimScene	count	0x14	20	2	1	2	be	s16			heap_types.spec	20
 member	AnimScene	id	0x16	22	2	1	2	be	s16			heap_types.spec	20
-member	AnimScene	keys	0x1C	24	4	1	4	be	ptr	AnimKey		heap_types.spec	20
-member	AnimScene	cur	0x20	32	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
+member	AnimScene	linked	0x18	24	4	1	4	be	ptr	AnimScene		heap_types.spec	20
+member	AnimScene	keys	0x1C	32	4	1	4	be	ptr	AnimKey		heap_types.spec	20
+member	AnimScene	cur	0x20	40	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	AnimObj	link	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	AnimObj	flags	0x4	8	1	1	1	be	u8			heap_types.spec	20
 member	AnimObj	slot	0xE	10	2	1	2	be	s16			heap_types.spec	20
 member	AnimObj	tbl	0x10	12	2	1	2	be	s16			heap_types.spec	20
 member	AnimObj	m	0x14	16	4	9	4	be	f32			heap_types.spec	20
 member	AnimObj	pos	0x38	52	4	3	4	be	f32			heap_types.spec	20
-member	AnimObj	s5a	0x5A	64	2	1	2	be	s16			heap_types.spec	20
-member	AnimObj	state	0x64	66	1	1	1	be	s8			heap_types.spec	20
+member	AnimObj	frame	0x50	64	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	frame_first	0x58	66	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	s5a	0x5A	68	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	state	0x64	70	1	1	1	be	s8			heap_types.spec	20
+member	AnimObj	index	0x65	71	1	1	1	be	s8			heap_types.spec	20
 member	AnimObj	ctl	0x6C	72	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	ObjNode	link	0x0	0	4	1	4	be	ptr	ObjNode		heap_types.spec	20
 member	ObjNode	obj	0x4	8	4	1	4	be	ptr	Target		heap_types.spec	20

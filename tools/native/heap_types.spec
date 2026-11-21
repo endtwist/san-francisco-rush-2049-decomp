@@ -2013,6 +2013,8 @@ struct AnimKey 68
   dir 12 f32[3]
   scale 24 f32[3]
   rot 36 f32[4]
+  speed 52 f32
+  duration 56 f32
   f3c 60 f32
   key_flags 64 s32
 struct AnimCtl 72
@@ -2029,6 +2031,7 @@ struct AnimScene 36
   flags 16 s32
   count 20 s16
   id 22 s16
+  linked 24 ptr AnimScene
   keys 28 ptr AnimKey
   cur 32 ptr AnimCtl
 struct AnimObj 112
@@ -2038,8 +2041,11 @@ struct AnimObj 112
   tbl 16 s16
   m 20 f32[9]
   pos 56 f32[3]
+  frame 80 s16
+  frame_first 88 s16
   s5a 90 s16
   state 100 s8
+  index 101 s8
   ctl 108 ptr AnimCtl
 # (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
 # free call takes), the coin's matrix +4, position +40, spin rates +60 (rotation per second about x, y, z), the missing mask +72, the number +74

@@ -23633,12 +23633,14 @@ struct StandingsText {
     u8 text[10];  /* N64 +0x0 */
 };
 
-/* AnimKey: 60 bytes native, 68 bytes N64 */
+/* AnimKey: 68 bytes native, 68 bytes N64 */
 struct AnimKey {
     f32 pos[3];  /* N64 +0x0 */
     f32 dir[3];  /* N64 +0xC */
     f32 scale[3];  /* N64 +0x18 */
     f32 rot[4];  /* N64 +0x24 */
+    f32 speed;  /* N64 +0x34 */
+    f32 duration;  /* N64 +0x38 */
     f32 f3c;  /* N64 +0x3C */
     s32 key_flags;  /* N64 +0x40 */
 };
@@ -23655,12 +23657,13 @@ struct AnimCtl {
     f32 mat[9];  /* N64 +0x24 */
 };
 
-/* AnimScene: 40 bytes native, 36 bytes N64 */
+/* AnimScene: 48 bytes native, 36 bytes N64 */
 struct AnimScene {
     u8 name[16];  /* N64 +0x0 */
     s32 flags;  /* N64 +0x10 */
     s16 count;  /* N64 +0x14 */
     s16 id;  /* N64 +0x16 */
+    AnimScene *linked;  /* N64 +0x18 */
     AnimKey *keys;  /* N64 +0x1C */
     AnimCtl *cur;  /* N64 +0x20 */
 };
@@ -23673,8 +23676,11 @@ struct AnimObj {
     s16 tbl;  /* N64 +0x10 */
     f32 m[9];  /* N64 +0x14 */
     f32 pos[3];  /* N64 +0x38 */
+    s16 frame;  /* N64 +0x50 */
+    s16 frame_first;  /* N64 +0x58 */
     s16 s5a;  /* N64 +0x5A */
     s8 state;  /* N64 +0x64 */
+    s8 index;  /* N64 +0x65 */
     AnimCtl *ctl;  /* N64 +0x6C */
 };
 
