@@ -211,9 +211,9 @@ void race_init(void)
     s32 i;
 
     num_cars = 0;
-    for (i = 0; i < num_slots; i++)
+    for (i = 0; i < track_801527A4.nslots; i++)
         init_slot(i);
-    for (i = num_slots; i < CARS; i++) {
+    for (i = track_801527A4.nslots; i < CARS; i++) {
         NAT_AT(cars, i).s7CA = (s16)(NAT_AT(slots, i).kind_7 == KIND_DRONE);
         NAT_AT(cars, i).kind = 0;
         NAT_AT(cars, i).in_game_7C8 = 0;

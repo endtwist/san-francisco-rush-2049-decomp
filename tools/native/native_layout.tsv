@@ -2991,7 +2991,6 @@ root	unk_801543A4		0x801543A4	0	2	1	2	be	u16				3
 root	unk_801543A8		0x801543A8	0	4	1	4	be	u32				8
 root	lap_length		0x801543AC	0	4	1	4	be	f32				5
 root	unk_801543B0		0x801543B0	0	4	1	4	be	u32				8
-root	num_slots		0x801543CA	0	2	1	2	be	s16				1000000
 root	race_clock		0x801543CC	0	4	1	4	be	f32				1000000
 root	unk_801543D0		0x801543D0	0	4	1	4	be	f32				1000000
 root	unk_801543D4		0x801543D4	0	1	1	1	be	u8				1000000
@@ -15197,7 +15196,8 @@ member	track_801527A4_t	bank	0x19E0	20	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	mode	0x19F0	21	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	variant	0x19F8	22	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	wrong_way_time	0x1C14	24	4	4	4	be	f32			heap_types.spec	20
-member	track_801527A4_t	unk_0_2A44	0x2A44	40	4	1	4	be	s32			rec H5	3
+member	track_801527A4_t	nslots	0x1C26	40	2	1	2	be	s16			rec H5	13
+member	track_801527A4_t	unk_0_2A44	0x2A44	44	4	1	4	be	s32			rec H5	3
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3		1
