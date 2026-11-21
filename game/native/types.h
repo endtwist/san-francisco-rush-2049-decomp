@@ -224534,7 +224534,7 @@ extern CarSelectBox car_select_boxes[4];
 extern s8 car_select_selected[4];
 extern fe_ovl_car_select_803B9FD4_t fe_ovl_car_select_803B9FD4[4];
 extern fe_ovl_car_select_803B9FD8_t fe_ovl_car_select_803B9FD8[5];
-extern void *sbase;
+extern PakEntrySlot *sbase;
 extern s16 car_select_shown_car[4];
 extern fe_ovl_car_select_803BA020_t fe_ovl_car_select_803BA020[4];
 extern s8 car_select_confirmed[4];

@@ -2831,3 +2831,5 @@ global cheat_seq 0x803B4278 ptr
 ptrglobal cheat_seq CheatCode
 extend cheats
   tail_lock_value 0 s16
+# the car-select screen's saved-ghost slots: sbase points at the three slots (the same table as ghost.compressed)
+ptrglobal sbase PakEntrySlot
