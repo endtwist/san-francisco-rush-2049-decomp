@@ -2,12 +2,12 @@
 # tools/native/integrate/r3_seeds.sh -- the seed generators of the converted functions that no session calls (or calls on too few branches), run on the
 # reference tree after the recording (step 3 of README.md). Run from the repository root:
 #
-#   W=/tmp/native-integrate tools/native/integrate/r3_seeds.sh
+#   W=/tmp/native-r4-int/w tools/native/integrate/r3_seeds.sh
 #
 # W holds cases/ (the recording of step 2) and ref/game (the reference tree). Everything written is ROM-derived (the reference records the result of every seed)
 # and stays under $W. The order matters only for targeted/<ADDR>.dcc, which every generator appends to or replaces.
 set -u
-W=${W:-/tmp/native-integrate}
+W=${W:-/tmp/native-r4-int/w}
 C=$W/cases
 REF=$W/ref/game
 T=tools/native/targeted

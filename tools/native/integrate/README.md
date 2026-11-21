@@ -1,6 +1,6 @@
 # tools/native/integrate -- the drivers of an integration run (round 2)
 
-Work directory `/tmp/native-integrate` (edit the paths at the top of a script to move it). Run from the repository root, in this order:
+Work directory `/tmp/native-r4-int/w` (edit the paths at the top of a script to move it). Run from the repository root, in this order:
 
 1. `python3 tools/native/integrate/fnlist.py` -- `fnlist.tsv`: every function (name, ROM address, file) of the files that differ from `native/core`.
 2. Reference tree: `git archive main game` plus the four `PP_CALLREC` files of the branch (`game/core/core.c`, `game/runtime/Makefile`, `pp_registry.c`,
@@ -20,7 +20,7 @@ Delete the diffcheck build directory after any change to `types.h` or a header (
 ## Round 3 additions
 
 - `r3_seeds.sh` runs every seed generator of the repository in one go (step 3 above): the TEMPLATE specs and the r2u6 entries (`tg.py`, `tg_entries.py`), the specs that name their function and
-  entry, the generators with their own command line, the exact seeds (`b1_cases`, `u2_cases`, `u5_cases`) and the `b8_cases` variants. `W=/tmp/native-integrate tools/native/integrate/r3_seeds.sh`.
+  entry, the generators with their own command line, the exact seeds (`b1_cases`, `u2_cases`, `u5_cases`) and the `b8_cases` variants. `W=/tmp/native-r4-int/w tools/native/integrate/r3_seeds.sh`.
 - The reference tree is `git archive <merge base with main> game` plus the four `PP_CALLREC` files of the branch. `fnlist.py` after any file moves; record again for the addresses it adds
   (`record_calls --fn ADDR,ADDR`, appended).
 - `mkskips.py` takes every `*skips*` file of `targeted/` and `evidence/` (first column the function name, every 16-digit hash of the row): the integration's own list is

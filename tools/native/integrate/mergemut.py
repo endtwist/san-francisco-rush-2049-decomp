@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""merge per-function archive dirs (/tmp/native-integrate/mut*/<addr>/<part>.json) into tools/port/data/mutation/<part>.json"""
+"""merge per-function archive dirs (/tmp/native-r4-int/w/mut*/<addr>/<part>.json) into tools/port/data/mutation/<part>.json"""
 import glob, json, os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 dest = ROOT + '/tools/port/data/mutation/'

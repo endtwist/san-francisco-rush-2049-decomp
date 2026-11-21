@@ -7,4 +7,4 @@ for f in ch:
     s=open(f,errors='replace').read()
     for m in INFO.finditer(s): out.append((m.group(2),m.group(3),f))
 print(len(out))
-open('/tmp/native-integrate/fnlist.tsv','w').write('\n'.join('\t'.join(x) for x in out)+'\n')
+open('/tmp/native-r4-int/w/fnlist.tsv','w').write('\n'.join('\t'.join(x) for x in out)+'\n')

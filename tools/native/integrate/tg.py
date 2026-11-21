@@ -3,11 +3,11 @@
 import concurrent.futures as cf, glob, os, re, subprocess, sys, importlib.util
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
-CASES = '/tmp/native-integrate/cases'
-REF = '/tmp/native-integrate/ref/game'
+CASES = '/tmp/native-r4-int/w/cases'
+REF = '/tmp/native-r4-int/w/ref/game'
 fn = {}
 fnfile = {}
-for l in open('/tmp/native-integrate/fnlist.tsv'):
+for l in open('/tmp/native-r4-int/w/fnlist.tsv'):
     p = l.rstrip('\n').split('\t')
     if len(p) >= 3:
         fn[p[0]] = int(p[1], 16)

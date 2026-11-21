@@ -3,12 +3,12 @@
 import concurrent.futures as cf, os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
-CASES = '/tmp/native-integrate/cases'
-REF = '/tmp/native-integrate/ref/game'
-W = '/tmp/native-integrate/wrap'
+CASES = '/tmp/native-r4-int/w/cases'
+REF = '/tmp/native-r4-int/w/ref/game'
+W = '/tmp/native-r4-int/w/wrap'
 os.makedirs(W, exist_ok=True)
 fn = {}
-for l in open('/tmp/native-integrate/fnlist.tsv'):
+for l in open('/tmp/native-r4-int/w/fnlist.tsv'):
     p = l.rstrip('\n').split('\t')
     fn[p[0]] = (int(p[1], 16), p[2])
 INFO = re.compile(r'PPPortInfo\s+pp_info_(\w+)\s*=\s*\{\s*"(\w+)",\s*(0x[0-9A-Fa-f]+)u?,\s*"[^"]*",\s*\'(\w)\'')
