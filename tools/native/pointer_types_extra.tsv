@@ -41,7 +41,7 @@ function	variable	record_type	kind	source	evidence
 *	*[0x8015B250]	u8	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): gfx_frame.block: the frame display list block addressed by byte offset (frame_task_submit.c)
 *	*[0x80161430]	GfxCmd	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): display list pointer of scene_walk.c, 8-byte commands
 *	*[0x80161434]	VtxRec	native	decided	ptrglobal / ptrfield (heap_types.spec, U2 part 2b): vertex array written by render_view.c, 16-byte vertices
-*	*[0x8017A4E4]	heap_80097798_12864	native	trace	64545/64545 weighted votes, all functions
+*	*[0x8017A4E4]	lang_data	placeholder	decided	decided: LangText table pointer into the byte run lang_data (big-endian words and text; no record has a layout there)
 *	*[0x8017A4EC]	heap_80097798_12864	native	trace	8/8 weighted votes, all functions
 *	*[0x8017A4F0]	heap_80097798_12864	native	trace	6/6 weighted votes, all functions
 *	default_car.object	arr_801391F8_t	native	decided	ptrfield default_car_t +0 (heap_types.spec, round 3): the save slot record of the player (SaveSlot, data at +44)

@@ -1,28 +1,9 @@
 unit	file:line	function	why	expression
-GetHighScoreName	frontend/GetHighScoreName.c:153:137	pp_GetHighScoreName	expression	pp_ld_u32(0x80117420u) + LD(name_entry, player, cell) * 1u
-audio_options_draw	frontend/audio_options_draw.c:21:63	tbl	two_bases	LD(menu_assets.header) + idxoff
-audio_options_draw	frontend/audio_options_draw.c:51:23	pp_audio_options_draw	expression	tbl(0x4E) + row * 4u
-audio_options_draw	frontend/audio_options_draw.c:53:9	pp_audio_options_draw	expression	tbl(0x4E) + row * 4u
-audio_options_draw	frontend/audio_options_draw.c:65:35	pp_audio_options_draw	expression	tbl(0x20)
 blast_effect_spawn	save/blast_effect_spawn.c:49:13	pp_blast_effect_spawn	register_name	t0 + 0x14
 blast_effect_spawn	save/blast_effect_spawn.c:50:13	pp_blast_effect_spawn	register_name	t0 + 8
 blast_effect_spawn	save/blast_effect_spawn.c:51:13	pp_blast_effect_spawn	register_name	t0 + 0x10
 blast_effect_spawn	save/blast_effect_spawn.c:53:35	pp_blast_effect_spawn	register_name	t0 + 8
 blast_effect_spawn	save/blast_effect_spawn.c:67:13	pp_blast_effect_spawn	register_name	t0
-game_results_exit	frontend/game_results_exit.c:38:12	w2_string	two_bases	tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
-game_results_exit	frontend/game_results_exit.c:38:28	w2_string	two_bases	LD(menu_assets.header) + idx_off
-game_results_exit	frontend/game_results_exit.c:79:17	pp_game_results_exit	expression	b - 0x4E
-hud_coin_icons_draw	hud/hud_coin_icons_draw.c:61:47	pp_hud_coin_icons_draw	expression	a0 - 0x20
-hud_coin_icons_draw	hud/hud_coin_icons_draw.c:62:74	pp_hud_coin_icons_draw	expression	a0 - 0x1C
-hud_coin_icons_draw	hud/hud_coin_icons_draw.c:70:55	pp_hud_coin_icons_draw	expression	a0 - 0x20
-hud_coin_icons_draw	hud/hud_coin_icons_draw.c:71:61	pp_hud_coin_icons_draw	expression	a0 - 0x1C
-profile_slots_init	frontend/profile_slots_init.c:50:17	pp_profile_slots_init	expression	pp_ld_u32(LD(default_car, i, object) + 44 )
-race_hud_and_hint_update	physics/race_hud_and_hint_update.c:37:41	pp_race_hud_and_hint_update	expression	icon_f[i][j]
-race_hud_and_hint_update	physics/race_hud_and_hint_update.c:38:41	pp_race_hud_and_hint_update	expression	icon_h[i][j]
-race_hud_and_hint_update	physics/race_hud_and_hint_update.c:86:17	pp_race_hud_and_hint_update	two_bases	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header)) * 4u + pp_ld_u32(hint) * 4u
-results_player_panel_anim	frontend/results_player_panel_anim.c:23:12	w2_str	two_bases	LD(menu_assets.header) + idx_off
-results_player_panel_anim	frontend/results_player_panel_anim.c:23:53	w2_str	two_bases	LD(menu_assets.header) + idx_off
-results_player_panel_anim	frontend/results_player_panel_anim.c:68:13	pp_results_player_panel_anim	expression	lay - 0x4E
 venue_object_spawn_node	physics/venue_object_spawn_node.c:359:33	pp_venue_object_spawn_node	expression	obj_pool_alloc(0x80151AA8u) + 1 * 4u
 voices_update	camera/voices_update.c:120:111	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
 voices_update	camera/voices_update.c:120:37	pp_voices_update	no_base	(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u
