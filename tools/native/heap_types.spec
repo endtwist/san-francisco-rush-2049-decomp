@@ -2727,3 +2727,148 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+# ---- lane rest-L05: the car-select screen (game/frontend/fe10_car.c) and the circuit-select screen (game/frontend/fe10_ptcir.c).
+# Overlay data of the two screens, as the arrays and records the code indexes (names from what the code does with them).
+#   the per-car option tables of the car screen: 13 default bytes, then the chosen value of each (player, car) at 13 + 13 * player + car
+#   (the generated blocks have the first chosen byte only)
+extend car_trans
+  current 13 s8[52]
+extend car_engine
+  current 13 s8[52]
+extend car_tire
+  current 13 s8[52]
+extend car_frame
+  current 13 s8[52]
+extend car_colour
+  default_ 0 s8[13]
+  current 13 s8[52]
+count car_tex_index 201
+count arr_80111648 65
+count arr_8011168C 65
+global car_select_ready 0x803B28A8 s8
+array car_texture_pick 0x803B28B0 s16 4 fixed
+array car_row_cursor 0x803B28B8 s32 4 fixed
+array car_confirm_anchor 0x803B3030 f32 3 fixed
+array car_extra_anchor 0x803B0358 f32 3 fixed
+#   the string pool of the car-select overlay (the strings are addressed by their byte offset)
+array car_select_text 0x803B839D u8 692 fixed
+#   step, lowest and highest value of a wheel-scale option (the rear one has no highest value in use)
+struct WheelLimits 12
+  step 0 f32
+  low  4 f32
+  high 8 f32
+root wheel_limits_front 0x803B978C WheelLimits 1
+root wheel_limits_rear 0x803B9798 WheelLimits 1
+array car_stats_dirty 0x803B9BA0 u32 4 fixed
+struct CarBox 4
+  box 0 ptr arr_80116DE4_t
+root car_boxes 0x803B9FC0 CarBox 4 fixed
+array car_choice 0x803B9FD0 s8 4 fixed
+array car_list_pos 0x803B9FD4 s8 4 fixed
+array car_list 0x803B9FD8 s8 52 fixed
+global car_extra_slots 0x803BA00C s8
+global car_slot_base 0x803BA010 ptr
+ptrglobal car_slot_base PakEntrySlot
+array car_shown 0x803BA018 s16 4 fixed
+array car_count 0x803BA020 s16 4 fixed
+array car_confirmed 0x803BA028 s8 4 fixed
+global car_all_confirmed 0x803BA02C s8
+global car_confirm_frames 0x803BA030 s32
+array car_top_row 0x803BA038 s32 4 fixed
+array car_input_armed 0x803BA048 s8 4 fixed
+array car_repeat_armed 0x803BA04C s8 4 fixed
+array car_row_count 0x803BA050 s32 4 fixed
+struct CarRows 76
+  kind 0 u32[19]
+root car_rows 0x803BA060 CarRows 4 fixed
+array car_part_sound 0x803BA1D0 s32 4 fixed
+#   the circuit screen: twelve model records of 64 bytes (rows 0..3, their sub-records 4 and 5, then the trophy pieces), the screen's flags and floats
+struct CirModel 64
+  id    0  s32
+  node  4  s32
+  tilt  8  f32
+  xform 12 f32[9]
+  pos   48 f32[3]
+  alpha 60 u8
+root cir_models 0x803B30C0 CirModel 12 fixed
+array cir_model_names 0x803B309C u32 9 fixed
+global cir_built 0x803B33C0 s32
+global cir_snap 0x803B33C4 s32
+global cir_scale 0x803B33C8 f32
+global cir_pitch 0x803B33CC f32
+global cir_x 0x803B33D0 f32
+global cir_top 0x803B33D4 f32
+global cir_bottom 0x803B33D8 f32
+global cir_depth 0x803B33DC f32
+global cir_trophy_depth 0x803B33E0 f32
+#   one 36-byte descriptor of a blit group (NewMultiBlit)
+struct BlitDescriptor 36
+  texname  0  u32
+  dulx     4  s16
+  duly     6  s16
+  width    8  s16
+  height   10 s16
+  top      12 s16
+  bot      14 s16
+  left     16 s16
+  right    18 s16
+  zdepth   20 u32
+  alpha    24 u32
+  animfunc 28 u32
+  animid   32 u32
+global cir_blit_desc 0x803B33E4 BlitDescriptor
+global cir_blit 0x803B3408 ptr
+ptrglobal cir_blit Blit
+global cir_ready 0x803B340C s8
+global cir_leave 0x803B3410 s32
+global cir_code_dialog 0x803B3414 s8
+global cir_confirm_dialog 0x803B3418 s8
+global cir_code_wrong 0x803B341C s8
+global cir_code_invalid 0x803B3420 s8
+global cir_continue_offered 0x803B3424 s8
+global cir_started 0x803B3428 s8
+global cir_spin 0x803B342C s8
+array cir_trophy_names 0x803B3430 u32 3 fixed
+array cir_trophy_text_names 0x803B343C u32 3 fixed
+global cir_trophy 0x803B3448 s32
+global cir_trophy_text 0x803B344C s32
+global cir_trophy_tint 0x803B3450 u32
+global cir_build_tint 0x803B3458 u32
+global cir_row_tint 0x803B345C u32
+array cir_text 0x803B8651 u8 423 fixed
+struct CirConsts 64
+  pivot            0  f32
+  highlight        4  f32
+  rise             8  f32
+  fall             12 f32
+  trophy_turn      16 f32
+  trophy_scale     20 f32
+  tilt             24 f32
+  lower_y          28 f32
+  model8_x         32 f32
+  model9_turn      36 f32
+  model9_x         40 f32
+  upper_y          44 f32
+  model10_x        48 f32
+  model11_x        52 f32
+  trophy_node_size 56 f32
+  trophy_spin_size 60 f32
+root cir_consts 0x803B957C CirConsts 1
+array cir_trophy_xform 0x803B9A50 f32 12 fixed
+global cir_code_cursor 0x803B9A80 s16
+global cir_code_length 0x803B9A82 s16
+global cir_race_pick 0x803B9A84 s16
+global cir_box_width 0x803B9A86 s16
+global cir_box_height 0x803B9A88 s16
+global cir_box_y 0x803B9A8A s16
+global cir_box_top 0x803B9A8C s16
+global cir_trophy_speed 0x803BA228 f32
+global cir_row_speed 0x803BA22C f32
+global cir_box 0x803BACF0 ptr
+ptrglobal cir_box arr_80116DE4_t
+global cir_row 0x803BACF8 s32
+global cir_circuit 0x803BAD38 s32
+global circuit_progress 0x803BAD90 ptr
+ptrglobal circuit_progress u8
+array cir_code_buffer 0x803BAD98 u8 32 fixed
+global cir_confirm_yes 0x803BADC4 u8
