@@ -2164,3 +2164,21 @@ Convertible now: `AnimateFlag`, `hud_finish_panel_anim`, `pak_poll`, `game_late_
 `profile_slots_init`, `results_player_panel_anim`, `hud_coin_icons_draw`, `race_hud_and_hint_update`, `blast_effect_spawn`; by a missing record type: `results_screen_mode_set`, `venue_object_node_activate`, `render_display_list`, `ghost_load_inflate`, `ghost_slot_bind`, `pak_ghost_compress`,
 `venue_object_spawn_node`, `pak_note_scan`, `scene_node_model_draw`, `render_view`; blocked by one of those: `ghost_slot_bind_back_select`, `ghost_save_update`, `venue_placements_spawn`, `model_node_tree_create`, `scene_walk`, `ui_frame_draw`.
 98 converted functions have no case (no session calls them and no seed spec exists: 37 musyx units, 18 host shims, the thread mains, small units); their evidence is the lanes' own.
+
+## Round 5, batch B1 (branch `native/r5-B1`, from `native/loop`: AnimateFlag)
+
+`AnimateFlag` (ROM 0x80109F54, `game/hud/AnimateFlag.c`) is converted: the blit is a `Blit *` (the thunk is `nat_ptr`), the finish checkpoint `checkpoints[nat_idx(cp_hdr.finish_checkpoint, 10)].pos_0`, the map origin `map_origin[players - 1]`
+(`NAT_AT`), the texture size `arr_80116198[5].unk_4`, the options byte `unk_80156B88.unk_54`; the two hide tests are expressions and the frame timer `unk_30` / frame `anim_id` are fields. No frame slots remain: the decompiler's `unksp82` /
+`unksp86` (read uninitialised) were the low halves of `sp80` / `sp84` stored as halfwords, i.e. the unshifted x and y of the second text pass. The lap-count formats at 0x80120E48 / 0x80120E4C are read-only strings without a state block; the
+address goes to `text_printf` as constants (`LAP_FMT_SHADOW`, `LAP_FMT_FACE`), as `AnimateTrackMap` does for 0x80120E40. The text branch is carried over but cannot run: the first test hides and returns whenever `laps_left >= 2`.
+The two stores that the decompiler wrote to 0x80118E24 twice are `justify_v = 1; justify = 1` and `justify_v = 3; justify = 0` as in the sibling HUD callbacks (not exercised: the branch is dead).
+
+**Cases:** the 22 sessions call it 6 distinct times (0x80109F54 recorded with the reference tree of merge base `c6757b7a` + the four `PP_CALLREC` files), every one hidden (two or more laps left, or game mode 5): the whole shown path was unrecorded.
+`tools/native/targeted/r5_B1_AnimateFlag.py` writes 700 seeds (entry only, callee log predicted, the reference records the result: 700 of 700 kept) over players 1..5, laps -1..3, game modes 0..7, map option, gstate bit 8, hide byte, width,
+frame, timer, walk-disable, frame time, mirror, six map bounds (both aspect cases and equal), texture size, origins, finish checkpoint index and position.
+**Diffcheck** (`--perturb 24`, reference tree): 374 recorded and seeded cases give 7,367 valid variants; **6,936 cases PASS** (957 duplicates). 275 perturbed variants outside the domain are skipped by hash with the reason
+(`tools/native/evidence/r5-B1-skips.tsv`): 167 with a player count outside 1..4 (the original reads the origin table before its start), 104 with a finish checkpoint index outside 0..9 (past the checkpoint table), 3 with both -- both `nat_idx` traps by rule --
+and one whose entry has a byte that no model member covers (`ui_sprites[80]` padding +0x17) that the replayed `UpdateBlit` writes.
+**Mutation** (V3, `--per 24`, archived in `wave2-world.json`): 23 of 24 killed = 96% over 51 executed sites (the survivor is `>=` to `>` in the first hide test, `nplayers >= 5` or `laps_left >= 2`; both were also run by hand on the 374 recorded and seeded cases and pass, which the harness explains: a case holds only the words the unconverted port read, the port
+short-circuits at that comparison, so the words after it read as zero in the case, `unk_80156B88.unk_54 == 0` hides the blit anyway and the mutant behaves identically on every case that can exist for it; the evidence class is kept). Before the seeds the same function measured 2 of 7 = 29% on the recorded cases alone. `cc -fsyntax-only -Wall` with the pointer / int / float warning set: 0 warnings.
+No shared header changed.

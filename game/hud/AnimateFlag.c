@@ -1,184 +1,131 @@
 /*
- * AnimateFlag — blit callback that places a map marker for a position record.
+ * AnimateFlag — blit callback that places a map marker for the finish checkpoint.
  *
- * Takes the x and z of the 80-byte record at 0x80151CE8 + 80 * index (index at 0x80151CEC) and converts them into the marker's x, y on the HUD
- * map. The record base is 0x80151CE8, so the floats are at +0xC and +0x14.
+ * The marker takes the x and z of the finish checkpoint (checkpoints[cp_hdr.finish_checkpoint].pos_0) and converts them into the marker's x, y on the HUD
+ * map (the world bounds scaled into the map texture, keeping the aspect ratio, as AnimateDot does for a car). The blit is hidden with five or more
+ * players, with two or more laps left, in game modes 4, 5 and 6 and with the map option off. While it is hidden because of the lap count (not in game
+ * mode 1, not with gstate bit 8) the lap count is drawn as text at the marker's position, in a shadow and a face colour; otherwise the blit is shown
+ * (alpha 128, mirrored in a mirrored race) and its flag animation steps through five frames every 100 ticks.
+ *
+ * Native: the blit is a Blit record (anim_id the frame, unk_30 the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
+ * map_origin[players - 1] and the texture size arr_80116198[5].unk_4 as in AnimateDot. The two lap count formats are static strings at 0x80120E48 and
+ * 0x80120E4C (read-only data, no state block: the address goes to the text printer as the ROM passes it). The text branch is carried over from the ROM
+ * but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the only way the second test can hide it without
+ * game mode 1 or gstate bit 8 (the seeded and perturbed cases, whose callee logs the unconverted port confirmed, never take it).
  *
  * ROM: 0x80109F54 (1504 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
-s32 pp_AnimateFlag(u32 arg0);
+#define MAP_MAX_Z (hud_801407B8.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
+#define MAP_MIN_Z (unk_801407D8)
+#define MAP_TEXTURE_SIZE (arr_80116198[5].unk_4)
+#define LAP_FMT_SHADOW 0x80120E48u /* format of the shadow pass of the lap count */
+#define LAP_FMT_FACE 0x80120E4Cu   /* format of the face pass */
 
-s32 pp_AnimateFlag(u32 arg0)
+s32 pp_AnimateFlag(Blit *blt);
+
+/* a hidden flag changes the blit's hide byte once, and the HUD is told */
+static void hide_set(Blit *blt, s32 hide)
 {
-    {
-        s32 unksp82;
-        s32 unksp86;
-        s32 sp84;
-        s32 sp80;
-        s32 sp44;
-        s32 sp2C;
-        s16 temp_a2_2;
-        s32 temp_a0;
-        s32 temp_a0_2;
-        s32 temp_a1;
-        s32 temp_a2;
-        s32 temp_f6;
-        s32 temp_t2;
-        s32 temp_t7_2;
-        s32 temp_t7_3;
-        s32 var_t4;
-        s32 var_v1_2;
-        s8 temp_t7;
-        s8 var_v0;
-        s8 var_v0_2;
-        s8 var_v1;
-        s8 var_v1_3;
-        u32 temp_a0_3;
-        u32 var_a0;
-        var_v0 = (s8)(((s16)pp_ld_u16(0x80151AD0u) < 5) ^ 1);
-        if (var_v0 == 0)
-            {
-                temp_t7 = (s8)((LD(g_laps_left) < 2) ^ 1);
-                var_v0 = temp_t7;
-                if (temp_t7 == 0)
-                    {
-                        var_v0 = (s8)(LD(g_game_mode) == 6);
-                        if (var_v0 == 0)
-                            {
-                                var_v0 = (s8)(LD(g_game_mode) == 4);
-                                if (var_v0 == 0)
-                                    {
-                                        var_v0 = (s8)(LD(g_game_mode) == 5);
-                                        if (var_v0 == 0)
-                                            {
-                                                var_v0 = (s8)(pp_ld_s8(0x80156BDCu) == 0);
-                                            }
-                                    }
-                            }
-                    }
-            }
-        var_v1 = pp_ld_s8(arg0 + 26 * 1u);
-        if (var_v0 != var_v1)
-            {
-                pp_st_s8(arg0 + 26 * 1u, var_v0);
-                UpdateBlit(arg0);
-                var_v1 = pp_ld_s8(arg0 + 26 * 1u);
-            }
-        if (var_v1 != 0)
-            {
-            }
-        else
-            {
-                temp_a2 = LD(map_max) - LD(map_min);
-                temp_t2 = pp_ld_s16(2148796340u + 4 * 1u) - pp_ld_s16(0x801407D4u + 4 * 1u);
-                if (temp_t2 < temp_a2)
-                    {
-                        temp_a0 = pp_ld_s32(0x801161C4u) - 8;
-                        var_v1_2 = temp_a0;
-                        var_t4 = pp_div_s32(temp_t2 * temp_a0, temp_a2);
-                    }
-                else
-                    {
-                        temp_a0_2 = pp_ld_s32(0x801161C4u) - 8;
-                        var_t4 = temp_a0_2;
-                        var_v1_2 = pp_div_s32(temp_a2 * temp_a0_2, temp_t2);
-                    }
-                temp_a0_3 = (u32)((s16)pp_ld_u16(0x80151AD0u) * 8) * 1u + 0x801160A8u;
-                temp_a1 = pp_div_s32(pp_ld_s32(0x801161C4u), 2);
-                temp_t7_2 = pp_ld_s32(temp_a0_3 + (u32)-8 * 1u) + (pp_div_s32(pp_ld_s32(0x801161C4u) - var_v1_2 - 8, 2) + 4) - temp_a1;
-                sp84 = temp_t7_2;
-                sp80 = pp_ld_s32(temp_a0_3 + (u32)-4 * 1u) + (pp_div_s32(pp_ld_s32(0x801161C4u) - var_t4 - 8, 2) + 4) - temp_a1;
-                if (LD(mirror_b) != 0)
-                    {
-                        var_a0 = 0x80151CE8u + (u32)(LD(cp_hdr.finish_checkpoint) * 80) * 1u;
-                        sp84 = pp_f2i_s32((f32)temp_t7_2 + ((pp_ld_f32(var_a0 + 12 * 1u) - (f32)LD(map_min)) * (f32)var_v1_2) / (f32)temp_a2);
-                    }
-                else
-                    {
-                        var_a0 = 0x80151CE8u + (u32)(LD(cp_hdr.finish_checkpoint) * 80) * 1u;
-                        sp84 = pp_f2i_s32((f32)sp84 + ((f32)(var_v1_2 - 1) - ((pp_ld_f32(var_a0 + 12 * 1u) - (f32)LD(map_min)) * (f32)var_v1_2) / (f32)temp_a2));
-                    }
-                temp_f6 = pp_f2i_s32((f32)sp80 + ((pp_ld_f32(var_a0 + 20 * 1u) - (f32)pp_ld_s16(0x801407D4u + 4 * 1u)) * (f32)var_t4) / (f32)temp_t2);
-                sp80 = temp_f6;
-                temp_t7_3 = pp_div_s32(pp_ld_s16(arg0 + 20 * 1u), 2);
-                pp_st_s16(arg0 + 14 * 1u, (s16)(sp84 - temp_t7_3));
-                pp_st_s16(arg0 + 16 * 1u, (s16)(temp_f6 - temp_t7_3));
-                var_v0_2 = (s8)(LD(g_game_mode) == 1);
-                if (var_v0_2 == 0)
-                    {
-                        var_v0_2 = (s8)((LD(g_laps_left) < 2) ^ 1);
-                        if (var_v0_2 == 0)
-                            {
-                                var_v0_2 = (s8)((pp_ld_s32(0x801174B4u) & 8) != 0);
-                            }
-                    }
-                var_v1_3 = pp_ld_s8(arg0 + 26 * 1u);
-                if (var_v0_2 != var_v1_3)
-                    {
-                        pp_st_s8(arg0 + 26 * 1u, var_v0_2);
-                        UpdateBlit(arg0);
-                        var_v1_3 = pp_ld_s8(arg0 + 26 * 1u);
-                    }
-                if (var_v1_3 != 0)
-                    {
-                        if (LD(g_game_mode) != 1 && !(pp_ld_s32(0x801174B4u) & 8))
-                            {
-                                if ((s16)pp_ld_u16(0x80151AD0u) < 4)
-                                    {
-                                        rom_osRecvMesg(0x801461D0u, 0, 1);
-                                        sp44 = text_font_set(6);
-                                        rom_osSendMesg(0x801461D0u, 0, 0);
-                                    }
-                                else
-                                    {
-                                        rom_osRecvMesg(0x801461D0u, 0, 1);
-                                        sp2C = text_font_set(7);
-                                        rom_osSendMesg(0x801461D0u, 0, 0);
-                                    }
-                                text_depth_set((f32)0);
-                                pp_st_s32(0x80118E24u, 1);
-                                pp_st_s32(0x80118E24u, 1);
-                                text_color_set(0);
-                                pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)(s32)(s16)(sp84 + 1)), pp_ai((u32)(s32)(s16)(sp80 + 1)), pp_ai(0x80120E48u), pp_ai((u32)(s32)LD(g_laps_left)));
-                                text_color_set(11);
-                                pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)unksp86), pp_ai((u32)unksp82), pp_ai(0x80120E4Cu), pp_ai((u32)(s32)LD(g_laps_left)));
-                                pp_st_s32(0x80118E24u, 3);
-                                pp_st_s32(0x80118E24u, 0);
-                                text_depth_set((f32)3212836864u);
-                            }
-                    }
-                else
-                    {
-                        if (LD(mirror_b) != 0)
-                            {
-                                pp_st_s8(arg0 + 25 * 1u, 1);
-                            }
-                        pp_st_s8(arg0 + 24 * 1u, (s8)128);
-                        if (LD(walk_disable) == 0)
-                            {
-                                pp_st_s32(arg0 + 48 * 1u, pp_f2i_s32((f32)pp_ld_s32(arg0 + 48 * 1u) - LD(tick_dt) * 1.0e3f));
-                            }
-                        if (pp_ld_s32(arg0 + 48 * 1u) <= 0)
-                            {
-                                pp_st_s32(arg0 + 48 * 1u, 100);
-                                pp_st_u32(arg0 + 44 * 1u, pp_rem_u32(pp_ld_u32(arg0 + 44 * 1u) + 1, 5u));
-                            }
-                        temp_a2_2 = pp_ld_s16(arg0 + 20 * 1u);
-                        stat_race_update(arg0, pp_ld_u32(arg0 + 44 * 1u), (s32)temp_a2_2, (s32)temp_a2_2);
-                    }
-            }
-        return 1;
+    if (hide != blt->hide) {
+        blt->hide = (s8)hide;
+        UpdateBlit(nat_map_n64(blt));
     }
+}
+
+static void font_set_locked(u32 lock, s32 font)
+{
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(font);
+    rom_osSendMesg(lock, 0, 0);
+}
+
+s32 pp_AnimateFlag(Blit *blt)
+{
+    s32 hide;
+    s32 world_w;
+    s32 world_h;
+    s32 map_w;
+    s32 map_h;
+    s32 x;
+    s32 y;
+    s32 half;
+    s32 tex;
+    s32 centre;
+    const Checkpoint *finish;
+    const HudXY *origin;
+
+    hide = nplayers >= 5 || laps_left >= 2 || game_mode == 6 || game_mode == 4 || game_mode == 5 || unk_80156B88.unk_54 == 0;
+    hide_set(blt, hide);
+    if (blt->hide != 0)
+        return 1;
+    world_w = map_max - map_min;
+    world_h = MAP_MAX_Z - MAP_MIN_Z;
+    tex = MAP_TEXTURE_SIZE - 8;
+    if (world_h < world_w) {
+        map_w = tex;
+        map_h = pp_div_s32((s32)((u32)world_h * (u32)tex), world_w);
+    } else {
+        map_h = tex;
+        map_w = pp_div_s32((s32)((u32)world_w * (u32)tex), world_h);
+    }
+    origin = &NAT_AT(map_origin, nplayers - 1);
+    centre = pp_div_s32(MAP_TEXTURE_SIZE, 2);
+    x = origin->x + (pp_div_s32(MAP_TEXTURE_SIZE - map_w - 8, 2) + 4) - centre;
+    y = origin->y + (pp_div_s32(MAP_TEXTURE_SIZE - map_h - 8, 2) + 4) - centre;
+    finish = &checkpoints[nat_idx(cp_hdr.finish_checkpoint, 10)];
+    if (mirror_b.unk_0_0 != 0)
+        x = pp_f2i_s32((f32)x + ((finish->pos_0[0] - (f32)map_min) * (f32)map_w) / (f32)world_w);
+    else
+        x = pp_f2i_s32((f32)x + ((f32)(map_w - 1) - ((finish->pos_0[0] - (f32)map_min) * (f32)map_w) / (f32)world_w));
+    y = pp_f2i_s32((f32)y + ((finish->pos_0[2] - (f32)MAP_MIN_Z) * (f32)map_h) / (f32)world_h);
+    half = pp_div_s32(blt->width, 2);
+    blt->x = (s16)(x - half);
+    blt->y = (s16)(y - half);
+
+    hide = game_mode == 1 || laps_left >= 2 || (gstate & 8) != 0;
+    hide_set(blt, hide);
+    if (blt->hide != 0) {
+        if (game_mode != 1 && !(gstate & 8)) {
+            u32 lock = nat_map_n64(&arr_801461C0[4]); /* 0x801461D0 */
+
+            font_set_locked(lock, nplayers < 4 ? 6 : 7);
+            text_depth_set(0.0f);
+            justify_v = 1;
+            justify = 1;
+            text_color_set(0);
+            pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)(s32)(s16)(x + 1)), pp_ai((u32)(s32)(s16)(y + 1)), pp_ai(LAP_FMT_SHADOW), pp_ai((u32)(s32)laps_left));
+            text_color_set(11);
+            pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(LAP_FMT_FACE), pp_ai((u32)(s32)laps_left));
+            justify_v = 3;
+            justify = 0;
+            text_depth_set(-1.0f);
+        }
+    } else {
+        if (mirror_b.unk_0_0 != 0)
+            blt->flip = 1;
+        blt->alpha = 128;
+        if (walk_disable == 0)
+            blt->unk_30 = pp_f2i_s32((f32)blt->unk_30 - tick_dt * 1.0e3f);
+        if (blt->unk_30 <= 0) {
+            blt->unk_30 = 100;
+            blt->anim_id = pp_rem_u32(blt->anim_id + 1, 5u);
+        }
+        stat_race_update(nat_map_n64(blt), blt->anim_id, (s32)blt->width, (s32)blt->width);
+    }
+    return 1;
 }
 
 PPRet pp_thunk_AnimateFlag(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateFlag(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)pp_AnimateFlag((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_AnimateFlag = { "AnimateFlag", 0x80109F54u, "i", 'i', 32, pp_thunk_AnimateFlag, 'g' };
