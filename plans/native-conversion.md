@@ -2209,4 +2209,4 @@ that copies the 13 name bytes passes the handle in a fourth register: kept so th
 `ghost_save_row`, `ghost.save_port`.
 
 **Gates.** `ser_test` 4 random images, 0 bad bytes, 7,018 ranges, one home per byte. Seeds in the harness need addresses no root covers (0x80600000 and up: `r5_u2_ghost_lib.FREE`; the dl_buffers heap of `r2_B8`
-for the release path). G-ram `--native-head` on the 22 sessions (head = the merge base's `game/` with this branch's `game/native/`): see the commit message of the last commit of the branch.
+for the release path). G-ram `--native-head` on the 22 sessions (head = the merge base's `game/` with this branch's `game/native/`): PASS, 22 of 22 sessions identical every field (140,876 fields compared, 0 mismatches, 0 bad bytes).
