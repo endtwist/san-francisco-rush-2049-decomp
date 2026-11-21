@@ -11,7 +11,6 @@
 #include "race/race.h"
 void race_frame_update(void);   /* game/race/race_frame.c 0x800FA9B4 */
 #include "hud/hud.h"
-#include "track/track_collision.h"
 #include "track/track_mem.h"
 #include "physics/car_physics.h"
 #include "render/rdl_live.h"
@@ -84,19 +83,6 @@ static PPRet h_integrate(const PPArg *a)
 static const PPPortInfo hi_pre = { "car_pre_phase(hand)", 0x800E32CCu, "i", 'v', 32, h_pre_phase, 'h' };
 static const PPPortInfo hi_int = { "car_integrate(hand)", 0x800D0424u, "i", 'v', 32, h_integrate, 'h' };
 
-/* 0x800AD4C8 edge proximity: game/track trk_edge_near (validated PAIR,
- * game/track). Called by the wave-2 point-over-poly port 0x800C3AD0. */
-static PPRet h_edge_near(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 e[3], p[3], t[3];
-    for (int k = 0; k < 3; k++) { e[k] = pp_ld_f32(a[0].v.i + 4 * k); p[k] = pp_ld_f32(a[1].v.i + 4 * k); t[k] = pp_ld_f32(a[2].v.i + 4 * k); }
-    r.i = (u32)trk_edge_near(e, p, t, a[3].v.f);
-    for (int k = 0; k < 3; k++) pp_st_f32(a[2].v.i + 4 * k, t[k]);   /* may be shadow stack */
-    return r;
-}
-static const PPPortInfo hi_edge = { "trk_edge_near(hand)", 0x800AD4C8u, "iiif", 'i', 32, h_edge_near, 'h' };
-
 /* HOST watchdog: 0x800B9338 (route next-point, wave-1 PASS) is the step of
  * the AI look-ahead loop in 0x800E4B58; on a route state the oracle never
  * saw, a zero-length segment makes that loop spin forever. Count calls per
@@ -118,22 +104,6 @@ static const PPPortInfo hi_route = { "route_next(watchdog)", 0x800B9338u, "ii", 
  * game/audio/audio_thread.c). gcb_init attaches the audio lane's
  * sound-command thread model (gc_sound_cmd_attach) and the audio side runs
  * gc_audio_vi_tick; the production ports run with 0 faults. */
-
-/* 0x800AC9BC quadtree descend: game/track trk_grid_descend (validated
- * PAIR, game/track). The wave-1 port of 0x800ACA9C (handbrake_apply.c,
- * port.py 1.4) now pp_calls it and no generated/registered port exists, so
- * without this adapter the loud stub returns 0 = no collision cell and every
- * car falls through the ground. The quadrant goes back
- * through the N64 pointer (may be the shadow stack). */
-static PPRet h_grid_descend(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s16 q = pp_ld_s16(a[3].v.i);
-    r.i = trk_grid_descend(a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, &q);
-    if (r.i) pp_st_s16(a[3].v.i, q);
-    return r;
-}
-static const PPPortInfo hi_grid = { "trk_grid_descend(hand)", 0x800AC9BCu, "iiii", 'i', 32, h_grid_descend, 'h' };
 
 static const PPPortInfo hi_car_update, hi_car_controls, hi_sim_step, hi_sp_task;
 static const PPPortInfo *g_car_update_port;
@@ -164,7 +134,7 @@ int gcb_init(void)
      * the app dispatches what the headless runner dispatches: the credited ports of the merged registry
      * (trk_grid_descend, car_controls) and of load10_adapters.c (trk_edge_near). */
     if (!boot) {
-        static const PPPortInfo *const snap[] = { &hi_edge, &hi_grid, &hi_car_controls, 0 };
+        static const PPPortInfo *const snap[] = { &hi_car_controls, 0 };   /* the old hand ports of trk_edge_near / trk_grid_descend (track_collision.c) are the native units now */
         pp_hand_add_list(snap);
     }
     /* the threaded boot path has real threads and its own RSP endpoints
