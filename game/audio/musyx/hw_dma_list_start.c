@@ -6,8 +6,10 @@
  * callback at 0x80038010.
  *
  * ROM: 0x80011D24 (80 bytes)
+ * dc-direct: 0x8010FD1C=memory/dma_list_start.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -17,7 +19,7 @@ void pp_hw_dma_list_start(void)
 {
     if (nrec != 0) {
         hw.dma_busy = 1;
-        pp_call_v(hw.dma_request_fn, "iii", "indirect", 3, pp_ai(nat_map_n64(recs)), pp_ai(nrec), pp_ai(0x800382B0u));
+        pp_dma_list_start((s32)nat_map_n64(recs), (s32)nrec, 0x800382B0);
     }
 }
 

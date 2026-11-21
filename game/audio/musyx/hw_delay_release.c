@@ -4,8 +4,10 @@
  * callback and clears the pointer.
  *
  * ROM: 0x80011074 (80 bytes)
+ * dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
@@ -16,7 +18,7 @@ void pp_hw_delay_release(void)
 {
     if (hw.delay_loop != 0) {
         hw_task_wait();
-        pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(MX_ADDR(hw.delay_loop)));
+        mx_free(MX_ADDR(hw.delay_loop));
         hw.delay_loop = 0;
     }
 }

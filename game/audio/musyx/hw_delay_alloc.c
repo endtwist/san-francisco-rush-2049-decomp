@@ -8,8 +8,10 @@
  * 0x800382E8 is cleared. A duration of 0 leaves no buffer.
  *
  * ROM: 0x80010DD8 (168 bytes)
+ * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 
 void pp_hw_delay_alloc(u32 rate, u16 duration);
@@ -22,7 +24,7 @@ void pp_hw_delay_alloc(u32 rate, u16 duration)
         count = count + (192 - pp_rem_u32(count, 192));
         unk_800382F4 = count;
         hw.delay_loop = 0;
-        hw.delay_buffer = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(count * 2), pp_ai(0));
+        hw.delay_buffer = mx_alloc(count * 2, 0);
     } else {
         hw.delay_buffer = 0;
     }

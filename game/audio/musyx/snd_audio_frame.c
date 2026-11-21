@@ -2,11 +2,11 @@
  * snd_audio_frame — MusyX: the audio frame callback, run on the audio
  * thread.
  *
- * Runs the optional hook at 0x80038024, enters the critical section, reads
+ * Enters the critical section, reads
  * how far the AI has played (the ring buffer index of the buffer playing)
  * and, if the engine is running, updates the 3D emitters (s3dHandle). Once
  * the first position has been recorded it waits for the previous DMA list,
- * resets it, runs the hook at 0x80038020, ages the codebook cache and starts
+ * resets it, ages the codebook cache and starts
  * a new frame. If the play position has moved it latches the voice positions
  * and builds subframes (hw_subframe_process, 192 frames each, at most the
  * number a frame holds) from the last built buffer up to the play position,
@@ -27,8 +27,8 @@
 
 void pp_snd_audio_frame(void);
 
-/* snd_audio_frame @ 0x80013DEC. The two hooks are code addresses of the hw block (hw.pre_frame_hook, hw.frame_hook) called through the
- * registry; hw.last_built_index is the ring index built up to, hw.ai_playing_index / hw.ai_ring_24 the AI position, hw.ai_buffer_count the ring
+/* snd_audio_frame @ 0x80013DEC. The two optional hooks of the hw block (hw.pre_frame_hook, hw.frame_hook) are written only with 0, so
+ * their calls are gone; hw.last_built_index is the ring index built up to, hw.ai_playing_index / hw.ai_ring_24 the AI position, hw.ai_buffer_count the ring
  * size, hw.sfd_block_count the subframes one frame holds, hw.frame_callback_drain the buffers still to play. */
 void pp_snd_audio_frame(void)
 {
@@ -37,8 +37,6 @@ void pp_snd_audio_frame(void)
     u16 count;
     u16 target;
     u32 mask;
-    if (hw.pre_frame_hook != 0)
-        pp_call_v(hw.pre_frame_hook, "", "indirect", 0);
     hwIRQEnterCritical();
     mask = __osDisableInt();
     if (hw.ai_playing_index == 0)
@@ -51,8 +49,6 @@ void pp_snd_audio_frame(void)
     if (hw.last_built_index != 65535) {
         hw_dma_wait();
         hw_dma_list_reset();
-        if (hw.frame_hook != 0)
-            pp_call_v(hw.frame_hook, "", "indirect", 0);
         hw_codebook_cache_age();
         hw_frame_begin();
         if (target != hw.last_built_index) {

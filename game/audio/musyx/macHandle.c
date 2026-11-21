@@ -17,9 +17,10 @@
  *
  * Native: the voice state is a VoiceState, the current command the global cmd (cmd_t, a shared copy of the command being run), the
  * counters globals of the model. The handlers are the synth_mcmd_* functions; each is called with the addresses of the voice state and of the
- * command (the registry call of the original, checked against the recorded call log under the harness).
+ * command.
  *
  * ROM: 0x80023E9C (2796 bytes)
+ * dc-direct: 0x800223D0=audio/musyx/synth_mcmd_add_age_count.c, 0x80022678=audio/musyx/synth_mcmd_add_note.c, 0x80022514=audio/musyx/synth_mcmd_add_priority.c, 0x8002245C=audio/musyx/synth_mcmd_age_cnt_speed.c, 0x800224B0=audio/musyx/synth_mcmd_age_cnt_vel.c, 0x80023978=audio/musyx/synth_mcmd_doppler_select.c, 0x80021BC0=audio/musyx/synth_mcmd_end.c, 0x80023520=audio/musyx/synth_mcmd_envelope.c, 0x80023544=audio/musyx/synth_mcmd_fade_in.c, 0x80021E74=audio/musyx/synth_mcmd_goto.c, 0x80023DB8=audio/musyx/synth_mcmd_if_compare.c, 0x80022A78=audio/musyx/synth_mcmd_key_off.c, 0x8002279C=audio/musyx/synth_mcmd_last_note.c, 0x80021F84=audio/musyx/synth_mcmd_loop.c, 0x8002389C=audio/musyx/synth_mcmd_modwheel_select.c, 0x80023844=audio/musyx/synth_mcmd_pan_select.c, 0x800230B0=audio/musyx/synth_mcmd_panning.c, 0x800238C8=audio/musyx/synth_mcmd_pedal_select.c, 0x80023190=audio/musyx/synth_mcmd_piano_pan.c, 0x8002300C=audio/musyx/synth_mcmd_pitch_sweep.c, 0x800225DC=audio/musyx/synth_mcmd_pitch_wheel_range.c, 0x80023870=audio/musyx/synth_mcmd_pitchwheel_select.c, 0x80022160=audio/musyx/synth_mcmd_play_macro.c, 0x800238F4=audio/musyx/synth_mcmd_porta_select.c, 0x800239A4=audio/musyx/synth_mcmd_portamento.c, 0x80023564=audio/musyx/synth_mcmd_random_note.c, 0x80023920=audio/musyx/synth_mcmd_reverb_select.c, 0x800232A4=audio/musyx/synth_mcmd_scale_volume.c, 0x800225AC=audio/musyx/synth_mcmd_send_flag.c, 0x80022324=audio/musyx/synth_mcmd_send_keyoff.c, 0x80022F24=audio/musyx/synth_mcmd_set_adsr.c, 0x8002243C=audio/musyx/synth_mcmd_set_age_count.c, 0x80023710=audio/musyx/synth_mcmd_set_flag_40000.c, 0x800225FC=audio/musyx/synth_mcmd_set_note.c, 0x80022CD4=audio/musyx/synth_mcmd_set_pitch.c, 0x80022580=audio/musyx/synth_mcmd_set_priority.c, 0x80023734=audio/musyx/synth_mcmd_set_reverb.c, 0x80023D70=audio/musyx/synth_mcmd_set_var.c, 0x80022C58=audio/musyx/synth_mcmd_setup_lfo.c, 0x8002394C=audio/musyx/synth_mcmd_span_select.c, 0x80021C58=audio/musyx/synth_mcmd_split_key.c, 0x80021D5C=audio/musyx/synth_mcmd_split_mod.c, 0x80021DF8=audio/musyx/synth_mcmd_split_rnd.c, 0x80021CDC=audio/musyx/synth_mcmd_split_vel.c, 0x80022874=audio/musyx/synth_mcmd_start_sample.c, 0x80021BC0=audio/musyx/synth_mcmd_stop.c, 0x80022A40=audio/musyx/synth_mcmd_stop_sample.c, 0x80021F08=audio/musyx/synth_mcmd_trap_event.c, 0x80021F68=audio/musyx/synth_mcmd_untrap_event.c, 0x80023BDC=audio/musyx/synth_mcmd_var_calc.c, 0x80022A98=audio/musyx/synth_mcmd_vibrato.c, 0x80023818=audio/musyx/synth_mcmd_vol_select.c, 0x8002193C=audio/musyx/synth_mcmd_wait.c, 0x80021B9C=audio/musyx/synth_mcmd_wait_ms.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -29,75 +30,127 @@
 
 void pp_macHandle(VoiceState *v);
 
+/* the command handlers: native functions of their own files, called directly */
+u8 pp_synth_mcmd_add_age_count(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_doppler_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_envelope(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_fade_in(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison);
+u8 pp_synth_mcmd_key_off(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_modwheel_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_pan_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command);
+u8 pp_synth_mcmd_pedal_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index);
+u8 pp_synth_mcmd_pitch_wheel_range(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_pitchwheel_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_porta_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_random_note(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_reverb_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_send_flag(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command);
+u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_set_age_count(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_set_flag_40000(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_set_priority(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_set_reverb(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_set_var(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_span_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_split_key(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_split_mod(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_split_rnd(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_split_vel(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_stop_sample(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_untrap_event(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation);
+u8 pp_synth_mcmd_vibrato(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_vol_select(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command);
+
 static u32 handler(VoiceState *v, u32 op)
 {
-#define H(addr, nm) return pp_call_i(addr, "ii", nm, 2, pp_ai(nat_map_n64(v)), pp_ai(nat_map_n64(&cmd))) & 0xFF
-#define H3(addr, nm, k) return pp_call_i(addr, "iii", nm, 3, pp_ai(nat_map_n64(v)), pp_ai(nat_map_n64(&cmd)), pp_ai(k)) & 0xFF
     switch (op) {
-    case 0x00: H(0x80021BC0u, "synth_mcmd_end");
-    case 0x01: H(0x80021BF0u, "synth_mcmd_stop");
-    case 0x02: H(0x80021C58u, "synth_mcmd_split_key");
-    case 0x03: H(0x80021CDCu, "synth_mcmd_split_vel");
-    case 0x04: H(0x8002193Cu, "synth_mcmd_wait");
-    case 0x05: H(0x80021F84u, "synth_mcmd_loop");
-    case 0x06: H(0x80021E74u, "synth_mcmd_goto");
-    case 0x07: H(0x80021B9Cu, "synth_mcmd_wait_ms");
-    case 0x08: H(0x80022160u, "synth_mcmd_play_macro");
-    case 0x09: H(0x80022324u, "synth_mcmd_send_keyoff");
-    case 0x0A: H(0x80021D5Cu, "synth_mcmd_split_mod");
-    case 0x0B: H(0x80023190u, "synth_mcmd_piano_pan");
-    case 0x0C: H(0x80022F24u, "synth_mcmd_set_adsr");
-    case 0x0D: H(0x800232A4u, "synth_mcmd_scale_volume");
-    case 0x0E: H(0x800230B0u, "synth_mcmd_panning");
-    case 0x0F: H(0x80023520u, "synth_mcmd_envelope");
-    case 0x10: H(0x80022874u, "synth_mcmd_start_sample");
-    case 0x11: H(0x80022A40u, "synth_mcmd_stop_sample");
-    case 0x12: H(0x80022A78u, "synth_mcmd_key_off");
-    case 0x13: H(0x80021DF8u, "synth_mcmd_split_rnd");
-    case 0x14: H(0x80023544u, "synth_mcmd_fade_in");
-    case 0x17: H(0x80023564u, "synth_mcmd_random_note");
-    case 0x18: H(0x80022678u, "synth_mcmd_add_note");
-    case 0x19: H(0x800225FCu, "synth_mcmd_set_note");
-    case 0x1A: H(0x8002279Cu, "synth_mcmd_last_note");
-    case 0x1B: H(0x800239A4u, "synth_mcmd_portamento");
-    case 0x1C: H(0x80022A98u, "synth_mcmd_vibrato");
-    case 0x1D: H3(0x8002300Cu, "synth_mcmd_pitch_sweep", 0);
-    case 0x1E: H3(0x8002300Cu, "synth_mcmd_pitch_sweep", 1);
-    case 0x1F: H(0x80022CD4u, "synth_mcmd_set_pitch");
-    case 0x28: H(0x80021F08u, "synth_mcmd_trap_event");
-    case 0x29: H(0x80021F68u, "synth_mcmd_untrap_event");
-    case 0x30: H(0x800223D0u, "synth_mcmd_add_age_count");
-    case 0x31: H(0x8002243Cu, "synth_mcmd_set_age_count");
-    case 0x32: H(0x800225ACu, "synth_mcmd_send_flag");
-    case 0x33: H(0x800225DCu, "synth_mcmd_pitch_wheel_range");
-    case 0x34: H(0x80023734u, "synth_mcmd_set_reverb");
-    case 0x35: H(0x80023710u, "synth_mcmd_set_flag_40000");
-    case 0x36: H(0x80022580u, "synth_mcmd_set_priority");
-    case 0x37: H(0x80022514u, "synth_mcmd_add_priority");
-    case 0x38: H(0x8002245Cu, "synth_mcmd_age_cnt_speed");
-    case 0x39: H(0x800224B0u, "synth_mcmd_age_cnt_vel");
-    case 0x40: H(0x80023818u, "synth_mcmd_vol_select");
-    case 0x41: H(0x80023844u, "synth_mcmd_pan_select");
-    case 0x42: H(0x80023870u, "synth_mcmd_pitchwheel_select");
-    case 0x43: H(0x8002389Cu, "synth_mcmd_modwheel_select");
-    case 0x44: H(0x800238C8u, "synth_mcmd_pedal_select");
-    case 0x45: H(0x800238F4u, "synth_mcmd_porta_select");
-    case 0x46: H(0x80023920u, "synth_mcmd_reverb_select");
-    case 0x47: H(0x8002394Cu, "synth_mcmd_span_select");
-    case 0x48: H(0x80023978u, "synth_mcmd_doppler_select");
-    case 0x50: H(0x80022C58u, "synth_mcmd_setup_lfo");
-    case 0x60: H3(0x80023BDCu, "synth_mcmd_var_calc", 0);
-    case 0x61: H3(0x80023BDCu, "synth_mcmd_var_calc", 1);
-    case 0x62: H3(0x80023BDCu, "synth_mcmd_var_calc", 2);
-    case 0x63: H3(0x80023BDCu, "synth_mcmd_var_calc", 3);
-    case 0x64: H3(0x80023BDCu, "synth_mcmd_var_calc", 4);
-    case 0x65: H(0x80023D70u, "synth_mcmd_set_var");
-    case 0x70: H3(0x80023DB8u, "synth_mcmd_if_compare", 0);
-    case 0x71: H3(0x80023DB8u, "synth_mcmd_if_compare", 1);
+    case 0x00: return pp_synth_mcmd_end(v, &cmd);
+    case 0x01: return pp_synth_mcmd_stop(v, (MacroCommand *)&cmd);
+    case 0x02: return pp_synth_mcmd_split_key(v, (MacroCommand *)&cmd);
+    case 0x03: return pp_synth_mcmd_split_vel(v, (MacroCommand *)&cmd);
+    case 0x04: return pp_synth_mcmd_wait(v, &cmd);
+    case 0x05: return pp_synth_mcmd_loop(v, (MacroCommand *)&cmd);
+    case 0x06: return pp_synth_mcmd_goto(v, (MacroCommand *)&cmd);
+    case 0x07: return pp_synth_mcmd_wait_ms(v, &cmd);
+    case 0x08: return pp_synth_mcmd_play_macro(v, (MacroCommand *)&cmd);
+    case 0x09: return pp_synth_mcmd_send_keyoff(v, (MacroCommand *)&cmd);
+    case 0x0A: return pp_synth_mcmd_split_mod(v, (MacroCommand *)&cmd);
+    case 0x0B: return pp_synth_mcmd_piano_pan(v, (MacroCommand *)&cmd);
+    case 0x0C: return pp_synth_mcmd_set_adsr(v, &cmd);
+    case 0x0D: return pp_synth_mcmd_scale_volume(v, (MacroCommand *)&cmd);
+    case 0x0E: return pp_synth_mcmd_panning(v, (MacroCommand *)&cmd);
+    case 0x0F: return pp_synth_mcmd_envelope(v, (MacroCommand *)&cmd);
+    case 0x10: return pp_synth_mcmd_start_sample(v, &cmd);
+    case 0x11: return pp_synth_mcmd_stop_sample(v, &cmd);
+    case 0x12: return pp_synth_mcmd_key_off(v, &cmd);
+    case 0x13: return pp_synth_mcmd_split_rnd(v, (MacroCommand *)&cmd);
+    case 0x14: return pp_synth_mcmd_fade_in(v, (MacroCommand *)&cmd);
+    case 0x17: return pp_synth_mcmd_random_note(v, &cmd);
+    case 0x18: return pp_synth_mcmd_add_note(v, &cmd);
+    case 0x19: return pp_synth_mcmd_set_note(v, &cmd);
+    case 0x1A: return pp_synth_mcmd_last_note(v, (MacroCommand *)&cmd);
+    case 0x1B: return pp_synth_mcmd_portamento(v, (MacroCommand *)&cmd);
+    case 0x1C: return pp_synth_mcmd_vibrato(v, &cmd);
+    case 0x1D: return pp_synth_mcmd_pitch_sweep(v, (MacroCommand *)&cmd, 0);
+    case 0x1E: return pp_synth_mcmd_pitch_sweep(v, (MacroCommand *)&cmd, 1);
+    case 0x1F: return pp_synth_mcmd_set_pitch(v, (MacroCommand *)&cmd);
+    case 0x28: return pp_synth_mcmd_trap_event(v, (MacroCommand *)&cmd);
+    case 0x29: return pp_synth_mcmd_untrap_event(v, &cmd);
+    case 0x30: return pp_synth_mcmd_add_age_count(v, &cmd);
+    case 0x31: return pp_synth_mcmd_set_age_count(v, &cmd);
+    case 0x32: return pp_synth_mcmd_send_flag(v, (MacroCommand *)&cmd);
+    case 0x33: return pp_synth_mcmd_pitch_wheel_range(v, (MacroCommand *)&cmd);
+    case 0x34: return pp_synth_mcmd_set_reverb(v, (MacroCommand *)&cmd);
+    case 0x35: return pp_synth_mcmd_set_flag_40000(v, &cmd);
+    case 0x36: return pp_synth_mcmd_set_priority(v, (MacroCommand *)&cmd);
+    case 0x37: return pp_synth_mcmd_add_priority(v, (MacroCommand *)&cmd);
+    case 0x38: return pp_synth_mcmd_age_cnt_speed(v, &cmd);
+    case 0x39: return pp_synth_mcmd_age_cnt_vel(v, (MacroCommand *)&cmd);
+    case 0x40: return pp_synth_mcmd_vol_select(v, (MacroCommand *)&cmd);
+    case 0x41: return pp_synth_mcmd_pan_select(v, (MacroCommand *)&cmd);
+    case 0x42: return pp_synth_mcmd_pitchwheel_select(v, (MacroCommand *)&cmd);
+    case 0x43: return pp_synth_mcmd_modwheel_select(v, (MacroCommand *)&cmd);
+    case 0x44: return pp_synth_mcmd_pedal_select(v, (MacroCommand *)&cmd);
+    case 0x45: return pp_synth_mcmd_porta_select(v, (MacroCommand *)&cmd);
+    case 0x46: return pp_synth_mcmd_reverb_select(v, (MacroCommand *)&cmd);
+    case 0x47: return pp_synth_mcmd_span_select(v, (MacroCommand *)&cmd);
+    case 0x48: return pp_synth_mcmd_doppler_select(v, (MacroCommand *)&cmd);
+    case 0x50: return pp_synth_mcmd_setup_lfo(v, (MacroCommand *)&cmd);
+    case 0x60: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 0);
+    case 0x61: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 1);
+    case 0x62: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 2);
+    case 0x63: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 3);
+    case 0x64: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 4);
+    case 0x65: return pp_synth_mcmd_set_var(v, (MacroCommand *)&cmd);
+    case 0x70: return pp_synth_mcmd_if_compare(v, (MacroCommand *)&cmd, 0);
+    case 0x71: return pp_synth_mcmd_if_compare(v, (MacroCommand *)&cmd, 1);
     default:   return 0;                       /* .L80024854: no-op, continue */
     }
-#undef H
-#undef H3
 }
 
 

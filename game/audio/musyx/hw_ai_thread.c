@@ -11,8 +11,10 @@
  *
  * dc-keep: 80038220-80038223
  * (the word of the event byte: its other three bytes have no member, and the queue callee of the seeds overwrites the whole word)
+ * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "../nat_frame.h"
@@ -40,7 +42,7 @@ void pp_hw_ai_thread(void *argument)
         hw.ai_buffer_count = (u16)(hw.ai_buffer_count >> 1);
     }
     MX_CHECK_COUNT(hw.ai_buffer_count, ai_buffers);
-    ai_buffers[0].ptr = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(hw.ai_buffer_count * 768)), pp_ai(128));
+    ai_buffers[0].ptr = mx_alloc((u32)(hw.ai_buffer_count * 768), 128);
     for (i = 1; i < hw.ai_buffer_count; i++) {
         ai_buffers[i].ptr = ai_buffers[i - 1].ptr + 768 * 1u;
     }

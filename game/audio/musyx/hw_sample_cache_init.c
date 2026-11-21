@@ -8,8 +8,10 @@
  * pointing at its line.
  *
  * ROM: 0x800123A8 (628 bytes)
+ * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
@@ -22,9 +24,9 @@ void pp_hw_sample_cache_init(u16 count)
     s32 i;
     heap_8010FC80_6144 *nodes;
     MX_CHECK_COUNT(count, audio_cache_nodes);
-    unk_8003834C = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(count * 1536)), pp_ai(0));
+    unk_8003834C = mx_alloc((u32)(count * 1536), 0);
     rom_osInvalDCache(unk_8003834C, count * 1536);
-    unk_80038350 = nat_map_host(pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(count * 24u), pp_ai(0)));
+    unk_80038350 = nat_map_host(mx_alloc(count * 24u, 0));
     tail = NULL;
     head_038358 = NULL;
     unk_8003835C = unk_80038350;

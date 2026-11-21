@@ -7,8 +7,10 @@
  * callback stored at 0x80038008.
  *
  * ROM: 0x800140F8 (72 bytes)
+ * dc-direct: 0x8010FC60=memory/audio_frame_callback_set.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 
 void pp_hw_frame_callback_install(void);
@@ -18,7 +20,7 @@ void pp_hw_frame_callback_install(void)
     hw.last_built_index = 65535;
     hw.frame_hook = 0;
     hw.pre_frame_hook = 0;
-    pp_call_v(hw.frame_callback_install_fn, "i", "indirect", 1, pp_ai(0x80013DECu));
+    pp_audio_frame_callback_set(0x80013DECu);
 }
 
 PPRet pp_thunk_hw_frame_callback_install(const PPArg *a)

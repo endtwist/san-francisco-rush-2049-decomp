@@ -1,8 +1,10 @@
 /*
  * hw_task_wait — MusyX hardware layer: waits for the audio task.
  *
- * If a task is pending (0x800382CD), calls the wait callback at 0x80038004,
- * yields the thread and clears the flag.
+ * If a task is pending (0x800382CD), yields the thread and clears the flag.
+ * The wait callback of the original (word 0x80038004 of the hook table) waits
+ * for the scheduler's reply to the RSP task; the host mixer takes a task whole
+ * in hw_task_submit, so there is nothing to wait for.
  *
  * ROM: 0x800118C0 (80 bytes)
  */
@@ -15,7 +17,6 @@ void pp_hw_task_wait(void);
 void pp_hw_task_wait(void)
 {
     if (hw.task_pending != 0) {
-        pp_call_v(snd_hook_1, "", "indirect", 0);
         osYieldThread();
         hw.task_pending = 0;
     }

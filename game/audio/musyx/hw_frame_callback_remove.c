@@ -8,8 +8,10 @@
  * callback at 0x8003800C.
  *
  * ROM: 0x80014140 (88 bytes)
+ * dc-direct: 0x8010FC70=memory/audio_frame_callback_clear.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 
 void pp_hw_frame_callback_remove(void);
@@ -20,7 +22,7 @@ void pp_hw_frame_callback_remove(void)
     while (hw.frame_callback_drain > 0) {
         pp_spin();   /* ROM: lh / bgtzl self on 0x80038362, counted down by the audio thread */
     }
-    pp_call_v(hw.frame_callback_remove_fn, "i", "indirect", 1, pp_ai(0x80013DECu));
+    pp_audio_frame_callback_clear(0x80013DECu);
 }
 
 PPRet pp_thunk_hw_frame_callback_remove(const PPArg *a)
