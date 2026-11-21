@@ -6,97 +6,125 @@
  * ("%d" of 0x80146115 and 0x80146114), the setting named by 0x80110640 and the choice at 0x80146117. Ends with screen_fade_set(-1) and copies 0x801146BC / 0x801146C0 to 0x80118E28 / 0x80118E2C.
  *
  * ROM: 0x800FF298 (1164 bytes)
+ * Native: the task record is the blit (`Blit *`, handed on to audio_options_slide_draw by address); the strings are entries of the language tables (lang_text.strs, and lang_text.strings with the
+ * halfword index of lang_text.header: menu_assets.header / .strings are those two words, 0x8017A4EC / 0x8017A4F0), read with nat_be32 / nat_be16 (native/nat_str.h) and handed on as addresses to the
+ * callees that still take them; the value text is a 52-byte local array at its frame address (nat_frame_local); the four values are options.sfx_volume, options.music_volume, audio_options.song and
+ * options.music_mode.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
-#define LOCK()   (u32)rom_osRecvMesg(0x801461D0u, 0, 1)
-#define UNLOCK() (u32)rom_osSendMesg(0x801461D0u, 0, 0)
-#define SLOT(k)  (u32)text_font_set(k)
-#define COLOR(c) text_color_set(c)
-#define DRAW(x, y, s) text_draw((u32)(s32)(s16)(x), (u32)(s32)(s16)(y), s)
-static u32 width(u32 s) { return text_width(s, -1); }
-static u32 str(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
-static u32 tbl(u32 idxoff) { return LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + idxoff) * 4u; }
-static s32 lineh(void) { return text_line_height(); }
+s32 pp_audio_options_draw(Blit *blt);
 
-s32 pp_audio_options_draw(u32 arg0)
+/* the original's frame is 0x120 bytes; the text buffer is its slot at +0xEC (52 bytes, up to the saved column at +0x118) */
+#define FRAME_SIZE 0x120u
+#define BUF_OFF 0xECu
+#define BUF_LEN 0x34
+
+static void font_lock_set(u32 lock, s32 v)
 {
-    PP_FRAME(fp, 0x120);
-    if (LD(audio_options.rows_built) == 1) {
-        pp_call_v(0x800FEE04u, "i", "audio_options_slide_draw", 1, pp_ai(arg0));
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(v);
+    rom_osSendMesg(lock, 0, 0);
+}
+static u32 width(u32 s) { return (u32)text_width(s, -1); }
+static u32 str(u32 off) { return nat_map_n64(nat_str_entry(lang_text.strs, off)); }
+static u32 tbl(u32 idxoff, u32 k)
+{
+    return nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idxoff) * 4u + k * 4u));
+}
+
+s32 pp_audio_options_draw(Blit *blt)
+{
+    u8 buf[BUF_LEN + 1];
+    u32 buf_addr;
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    s32 y, cx, row;
+
+    if (audio_options.rows_built == 1) {
+        pp_call_v(0x800FEE04u, "i", "audio_options_slide_draw", 1, pp_ai(nat_map_n64(blt)));
         return 1;
     }
+    memset(buf, 0, sizeof buf);
+    buf_addr = nat_frame_local(buf, BUF_LEN, FRAME_SIZE, BUF_OFF);
+    NAT_LOAD_BYTES(buf_addr, buf, BUF_LEN);
     text_depth_set(0.0f);
-    LOCK(); SLOT(13); UNLOCK();
-    COLOR(1);
-    u32 buf = fp + 0xEC;
-    if ((LD(g_gstate) & 0x7C0000u) && LD(audio_options.controller_flag) != 0) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x8011F6C4u),
-                  pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(str(0x3A4)));
-        DRAW(0xA0 - (width(buf) >> 1), 10, buf);
+    font_lock_set(lock, 13);
+    text_color_set(1);
+    if ((gstate & 0x7C0000u) && audio_options.controller_flag != 0) {
+        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x8011F6C4u),
+                  pp_ai((u32)(unk_8015698C + 1)), pp_ai(str(0x3A4)));
+        text_draw((u32)(s32)(s16)(0xA0 - (width(buf_addr) >> 1)), 10, buf_addr);
     } else {
         u32 w = width(str(0xD0));
-        DRAW(0xA0 - (w >> 1), 10, str(0xD0));
+
+        text_draw((u32)(s32)(s16)(0xA0 - (w >> 1)), 10, str(0xD0));
     }
-    s32 y = lineh() * 2 + 10;
-    LOCK(); SLOT(10); UNLOCK();
-    s32 cx = LD(audio_options.layout.value_x);
-    pp_st_s32(fp + 0x118, cx);
-    u32 s6 = 0x80146108u;
-    for (s32 row = 0; row != 4; row++) {
+    y = text_line_height() * 2 + 10;
+    font_lock_set(lock, 10);
+    cx = audio_options.layout_value_x;
+    for (row = 0; row != 4; row++) {
         s32 xv = (s16)(cx + 5), xl = (s16)(cx - 5);
-        COLOR(row == LD(audio_options.selected_row) ? 0x16 : 1);
-        u32 w = width(pp_ld_u32(tbl(0x4E) + (u32)row * 4u));
-        s32 yy = (s16)y;
-        DRAW((u32)xl - w, yy, pp_ld_u32(tbl(0x4E) + (u32)row * 4u));
+        u32 label = tbl(0x4E, (u32)row);
+        u32 w;
+        s32 yy;
+        u8 *p;
+
+        text_color_set(row == audio_options.selected_row ? 0x16 : 1);
+        w = width(label);
+        yy = (s16)y;
+        text_draw((u32)(s32)(s16)((u32)xl - w), (u32)yy, label);
         switch (row) {
         case 0:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6D8u), pp_ai((u32)(s32)pp_ld_s8(s6 + 0xD)));
+            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6D8u), pp_ai((u32)(s32)options.sfx_volume));
             break;
         case 1:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6DCu), pp_ai((u32)(s32)pp_ld_s8(s6 + 0xC)));
+            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6DCu), pp_ai((u32)(s32)options.music_volume));
             break;
         case 2: {
-            s32 v = LD(audio_options.song);
+            s32 v = audio_options.song;
             u32 s;
-            if (v == 12)      s = str(0x88);
-            else if (v == 13) s = pp_ld_u32(tbl(0x20));
-            else              s = pp_ld_u32(0x80110030u + (u32)v * 4u);
-            text_strcpy(buf, s);
+
+            if (v == 12)
+                s = str(0x88);
+            else if (v == 13)
+                s = tbl(0x20, 0);
+            else
+                s = NAT_AT(arr_80110030, v);
+            text_strcpy(buf_addr, s);
             break;
         }
-        default: {
-            s32 k = pp_ld_s8(s6 + 0xF);
-            u32 s = pp_ld_u32(LD(menu_assets.strings) + (u32)k * 4u + pp_ld_u16(LD(menu_assets.header) + 0x50) * 4u);
-            text_strcpy(buf, s);
+        default:
+            text_strcpy(buf_addr, tbl(0x50, (u32)(s32)options.music_mode));
             break;
         }
+        for (p = buf; *p != 0; p++) {
+            u8 ch = *p;
+
+            *p = ch >= 0x61 && ch < 0x7B ? (u8)(ch ^ 0x20) : ch;
         }
-        if (pp_ld_u8(buf) != 0) {
-            for (u32 p = buf; ; p++) {
-                u8 ch = pp_ld_u8(p);
-                if (ch == 0)
-                    break;
-                pp_st_u8(p, ch >= 0x61 && ch < 0x7B ? (u8)(ch ^ 0x20) : ch);
-            }
-        }
-        DRAW(xv, yy, buf);
-        y += lineh();
+        NAT_STAGE_BYTES(buf_addr, buf, BUF_LEN);
+        text_draw((u32)(s32)(s16)xv, (u32)yy, buf_addr);
+        y += text_line_height();
     }
     screen_fade_set(-1.0f);
-    u32 a = LD(g_text.menu_shadow_a), b = LD(g_text.menu_shadow_b);
-    ST(g_text.shadow_color_a, a);
-    ST(g_text.shadow_color_b, b);
+    text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
+    text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
     text_depth_set(-1.0f);
+    nat_local_release(buf);
     return 1;
 }
 
 PPRet pp_thunk_audio_options_draw(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_audio_options_draw(a[0].v.i);
+    r.i = (u32)pp_audio_options_draw((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_audio_options_draw = { "audio_options_draw", 0x800FF298u, "i", 'i', 32, pp_thunk_audio_options_draw, 'o' };

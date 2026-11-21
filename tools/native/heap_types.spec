@@ -1091,12 +1091,22 @@ struct GhostRefA 12
 struct GhostRefB 8
   next 0 ptr GhostRefB
   id   4 s32
-struct GhostRefHeadA 4
-  first 0 ptr GhostRefA
-struct GhostRefHeadB 4
-  first 0 ptr GhostRefB
-root ghost_refs_a 0x8012E6E0 GhostRefHeadA 1
-root ghost_refs_b 0x80152028 GhostRefHeadB 1
+#   (round 5: the head is the 16-byte list record the list routines take by address: the indirect and doubly flags, the count, the first and the last link;
+#   profile_slots_init clears all of it)
+struct GhostRefHeadA 16
+  indirect 0 u8
+  doubly   1 u8
+  count    4 s32
+  first    8 ptr GhostRefA
+  last    12 ptr GhostRefA
+struct GhostRefHeadB 16
+  indirect 0 u8
+  doubly   1 u8
+  count    4 s32
+  first    8 ptr GhostRefB
+  last    12 ptr GhostRefB
+root ghost_refs_a 0x8012E6D8 GhostRefHeadA 1
+root ghost_refs_b 0x80152020 GhostRefHeadB 1
 #   profile handles (game/save/profile_mode_get.c): a handle variable points at a slot record; the slot's link (+44) gives the slot whose first
 #   word points at the profile data block; byte +71 of the block is the game mode. The chain is made of heap objects (no static block).
 #   (round 3, U1: the profile setters of game/save and objects/profile_mode_set.c.) The data block is the pak note's image (0x810 bytes in the
@@ -2349,13 +2359,16 @@ global unk_8013C090 0x8013C090 f32
 struct ResultsRow 64
   kind   0 s32
   handle 4 s32
+  ang    8 f32
   pos   48 f32[3]
   alpha 60 u8
 root results_rows 0x80111998 ResultsRow 68 fixed
 struct ResultsLayout 24
   y      0 s32
+  width  4 s32
   height 8 s32
   x     12 s32
+  box_y 16 s32
 root results_layout 0x80113EE4 ResultsLayout 16 fixed
 #   the enable byte of each of the ten rows of a player (the generated block saw the first word), the control kind of each row of a control configuration
 #   (the generated block saw the steer kind at +2) and the per-player byte after the field of view word of the split-screen block (unk_80154188 +4..+7; its generated unk_5..unk_7 had no user)
@@ -2517,3 +2530,20 @@ struct FogColor 3
   b 2 u8
 extend battle_state
   fog 4 FogColor[19:3]
+# ---- round 5, U5-menu-opaque (hud_coin_icons_draw, race_hud_and_hint_update, game_results_exit, results_player_panel_anim, GetHighScoreName, profile_slots_init)
+#   ResultsRow +8 (the slide-in angle the results list filters its rows by, as the options slide list's; the row's z, pos[2], is the value its dim curve takes),
+#   ResultsLayout +4 (the box width, whose low halfword the box code reads) and +16 (the box y, likewise): members the results screen code reads
+#   the coin counters of the race HUD: two icon records a player (52 bytes: the scene-node handle, the model matrix and position as an Xform at +4, whose
+#   position the icon's screen point is written to), four players from 0x801541A8; their screen anchors, x / y for player count n (1 .. 4) and player p at
+#   entry (n - 1) * 4 + p of the table at 0x80115E28 (the battle overlay has its own table, 0x80394050); the two resource names the icons are made from
+struct CoinIcon 52
+  handle 0 s16
+  xf     4 Xform
+root hud_coin_icon 0x801541A8 CoinIcon 8 fixed
+root coin_pos 0x80115E28 SpeedoSlot 16 fixed
+root battle_coin_pos 0x80394050 SpeedoSlot 16 fixed
+array coin_icon_names 0x801161BC u32 2 fixed
+#   the letter grid of the high-score name entry (GetHighScoreName): the string name_entry_80117420.charset points at (54 letters, nine a row, then the terminator): ROM data
+extend name_entry_80117420
+  charset 0 ptr u8
+array name_charset 0x80121178 u8 55 fixed

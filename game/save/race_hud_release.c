@@ -42,19 +42,19 @@ void race_hud_release(void)
         i = 0;
         if (nplayers > 0) {
             do {
-                s16 node = track_801527A4.unk_0_s16;
+                s16 node = hud_coin_icon[0].handle;
                 s32 *slot = hud_slot(i);
                 if (slot != NULL) {
                     *slot = 0;
                 }
                 if (node != -1) {
                     scene_node_free(node, 0, 0);
-                    track_801527A4.unk_0_s16 = -1;
+                    hud_coin_icon[0].handle = -1;
                 }
-                if (coin_icons.icon1_handle != -1) {
-                    node = coin_icons.icon1_handle;
+                if (hud_coin_icon[1].handle != -1) {
+                    node = hud_coin_icon[1].handle;
                     scene_node_free(node, 0, 0);
-                    coin_icons.icon1_handle = -1;
+                    hud_coin_icon[1].handle = -1;
                 }
                 i = i + 1;
             } while (i < nplayers);
