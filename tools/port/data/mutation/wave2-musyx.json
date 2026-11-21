@@ -6665,7 +6665,7 @@
   "sites_executed": 7,
   "sites_total": 7,
   "src": "game/audio/voice_request_start.c",
-  "src_sha": "cf50b3a10d0bcbd58004f8c517764c3a7e3e484c976c52fffe79d4ccf3a85f44",
+  "src_sha": "d541696337ae9a83d9901a3cca6400d0659ebfcd7dbc40e98d29eb90b271c5b8",
   "via": "native-diffcheck"
  },
  "voice_request_stop": {
@@ -6683,7 +6683,7 @@
   "sites_executed": 3,
   "sites_total": 4,
   "src": "game/audio/voice_request_stop.c",
-  "src_sha": "e2857fdb4bf23fa1b14c47fc121f28d90e91fc59f3e6541a9376f379b9d97ec0",
+  "src_sha": "7872c2def98a59dab30d0594d88a0aea460badde0f8628cbf0f1a1a52651d9bb",
   "via": "native-diffcheck"
  },
  "voice_request_surround_pan_set": {

@@ -1863,17 +1863,22 @@ struct TargetData 76
   mask 72 u16
   coin 74 u16
 struct Target 112
-  link 0 ptr
+  link 0 ptr Target
   flags 4 u8
+  key 8 s32
   node 12 s32
   type 16 s16
   uv 20 f32[9]
   soundPos 56 f32[3]
   pos 68 f32[3]
+  base_texture 80 s16
   radius 84 f32
+  texture 88 s16
   state 90 s16
   slot 92 s8
+  voice 96 s32
   index 101 s8
+  phase 104 f32
   data 108 ptr TargetData
 
 # ---- round 3, batch B1 (game/audio/snd_listener_add.c, snd_listeners_free.c, audio_options_setup.c, audio_options_input.c)
@@ -1971,6 +1976,7 @@ struct AnimCtl 72
   look 24 f32[3]
   mat 36 f32[9]
 struct AnimScene 36
+  name 0 u8[16]
   flags 16 s32
   count 20 s16
   id 22 s16
@@ -2524,3 +2530,45 @@ extend battle_state
 #   the number of voices that ended in each of the last five calls (voices_update: the window shifts up one element per call, element 0 counts the voices released in this call,
 #   the oldest element is added to the running total snd_voices_total); the state map had the first and the last element as separate words
 array voice_release_history 0x801460C8 s32 5 fixed
+# ---- round 5, U4-venue-objects (venue_object_node_activate, venue_object_spawn_node, venue_placements_spawn, model_node_tree_create)
+# A venue object is a level object record (Target, 112 bytes) made by venue_object_spawn_node from a placement record. Members it fills, names are proposals:
+#   key +8 (the model key of the object: a resource record id, or the key of a placement), base_texture +80 and texture +88 (texture index of the object type, the second
+#   is the current one, -1 none), voice +96 (positioned voice, -1 none), phase +104 (a float cleared at spawn), data +108 (the record of the object's category: a pool
+#   slot of its category, the coin record for category 6, or the placement record for objects with descriptor flag 1024).
+# The per-category pools of the venue (venue_placements_spawn allocates them from the heap: counts +0x80150E28, bases +0x80150E68, record sizes from the byte table
+# +0x80117510; the cursor advances by the record size per object; the static tables +0x80118DDC give the record base of the categories without a pool):
+array venue_pool_count 0x80150E28 s8 8 fixed
+array venue_stride 0x80117510 u8 8 fixed
+array venue_pool_base 0x80150E68 ptr 8 fixed
+array venue_pool_next 0x80150E98 ptr 8 fixed
+array venue_static_state 0x80118DDC ptr 11 fixed
+# the slot of the battle pickup pool (category 5): 16 slots of 136 bytes, the three object words (-1: free) and the active flag
+struct VenueSlot 136
+  object 0 s32[3]
+  active 134 s16
+# the model nodes of a venue (the list behind scene_boxes, 104 bytes each, linked by sibling and child indices): the name is inline (the prefix compared with the object
+# descriptors), the transform is a matrix and a position, flags +64, the bounding box at +80 and +92
+struct ModelNode 104
+  name 0 u8[16]
+  matrix 16 f32[9]
+  pos 52 f32[3]
+  flags 64 u32
+  sibling 68 s16
+  child 70 s16
+  key 76 s32
+  minimum 80 f32[3]
+  maximum 92 f32[3]
+# the placement scenes (AnimScene, 36 bytes: the name is inline) and their key records
+extend race_state
+  level_object_list 200 ptr Target
+# the record of a category-4 object in its pool (72 bytes): the first word is the placement scene the object stands for (venue_object_node_activate stores it)
+struct VenueSceneRef 72
+  scene 0 ptr AnimScene
+# the moving-collision shape records the bodies point at (movcoll_body slot `record`, the venue_object_node_activate of a kind-4 object picks row floor(value) of the
+# descriptor): 11 rows of 32 bytes from 0x80118C10 (ROM data); the first row after them is the record table of category 0
+root movcoll_recs 0x80118C10 MovcollRec 11 fixed
+# the object descriptors' name and file words are the addresses of strings (the name prefix a placement is matched against, the model resource name)
+ptrfield ObjectModel 0 u8
+ptrfield ObjectModel 4 u8
+# the node of the model tree being created (model_node_tree_create keeps it for the scene-node callees)
+ptrglobal unk_80149D94 ModelNode
