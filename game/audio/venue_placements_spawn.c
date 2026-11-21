@@ -20,487 +20,163 @@
  * venue_object_node_activate on every node of the pool at 0x80143FC8; mode 6 then
  * calls func_8039133C.
  *
- * Static helpers:
- *  - venue_object_spawn_node: spawns one node from a placement resource. It
- *    matches the resource name against the 122-entry object table at
- *    0x80117530, skips names with the "_FW"/"_BW" suffix that do not fit the
- *    byte 0x80152570, takes a node from the pool, fills in its position,
- *    matrix, scene node and flags, and returns 1 (0 when no table entry
- *    matches).
- *  - venue_object_node_activate: activates a node: assigns its state, applies its
- *    texture, starts its animation record and calls its callback or sets up
- *    its moving collision body, as the table entry's flags say.
- *  - scene_node_flags_get: returns the flags word of a scene record.
+ * (venue_object_spawn_node and venue_object_node_activate, which the original held as private
+ * copies here, are physics/venue_object_spawn_node.c and physics/venue_object_node_activate.c.)
  *
  * ROM: 0x800B2DF8 (1428 bytes)  venue_placements_spawn
- * ROM: 0x800ABCC8  venue_object_spawn_node
- * ROM: 0x800AB7D8  venue_object_node_activate
- * ROM: 0x800AC660  scene_node_flags_get
+ *
+ * Native: the placement records are AnimScene records and their resources AnimKey records (made at their N64 addresses, camera/camera_native.h and
+ * venue_native.h), the pools venue_pool_base / venue_pool_next / venue_pool_count, the moving-body table movcoll_bodies, the level objects Target records.
+ * The placement keys (level.placement_keys) are words that start as model keys and are overwritten with the object made for the key (or 0), read and
+ * written as words. The spawn and the activation are called directly, as the original ran its own copies. The overlay call at game mode 6 stays a
+ * registry call until the overlay is a function of its own.
+ *
+ * dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
+#include "camera/camera_native.h"
+#include "physics/movcoll_native.h"
+#include "physics/venue_native.h"
 
-static void pp_venue_object_node_activate(u32 node);
-static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
-static s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other);
+s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
+void pp_venue_object_node_activate(Target *node);
 void pp_venue_placements_spawn(void);
-static u32 pp_scene_node_flags_get(s16 id);
 
-/* String constants: "GOLD" at 0x80121D48, "_FW" at 0x80121D44, "_BW" at 0x80121D40. */
+#define GSTATE_ATTRACT 8u               /* game state bit 3 */
+#define MODE_RACE_CHECK 2               /* game mode 2: placements with an action tag spawn only when a resource asks for it */
+#define MODE_BATTLE 6
+#define SCENE_USE_LOW 4                 /* placement scene flags: shown in the low / high detail level, only one of them, only the other */
+#define SCENE_USE_HIGH 8
+#define SCENE_NOT_ENABLED 32768
+#define SCENE_OTHER 16
+#define SCENE_ONLY_TAG 2048
+#define RES_SPAWN 1                     /* resource (AnimKey) flags */
+#define RES_REPLACED 4096
+#define RES_FORCE 16777216
+#define SLOT_COUNT 16
+#define BODY_N64_SIZE 64
 
-
-
-static
-void pp_venue_object_node_activate(u32 node)
+/* the word of the placement key array at index i (a key, or the N64 address of the object made for it) */
+static u32 key_word(s32 i)
 {
-    PP_FRAME(_fp, 16);
-    {
-        u32 metadata;
-        s32 category;
-        s32 resource;
-        u16 value;
-        u32 animation;
-        metadata = 0x80117530u + (u32)pp_ld_s16(node + 16 /*Node.metadata*/) * 48u;
-        category = pp_ld_s8(metadata + 22 /*Metadata48.category*/);
-        pp_sound_node_state_assign(node, metadata, category);
-        if (pp_ld_s16(node + 88 /*Node.texture*/) != -1)
-            {
-                resource = (s16)pp_ld_s32(node + 12 /*Node.handle*/);
-                value = LD(texframes, pp_ld_s16(node + 88 /*Node.texture*/), tex_id);
-                ST(models, resource, id, value);
-            }
-        if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 2)
-            {
-                animation = effect_node_alloc();
-                if (animation)
-                    {
-                        pp_st_s16(animation + 4 /*Animation24.state*/, 0);
-                        pp_st_u32(animation + 20 /*Animation24.data*/, pp_ld_u32(metadata + 12 /*Metadata48.animation*/));
-                        pp_st_u32(animation + 12 /*Animation24.node*/, node);
-                        pp_st_f32(animation + 16 /*Animation24.time*/, 0.0f);
-                        pp_st_u32(animation + 0 /*Animation24.next*/, LD(freelist));
-                        ST(freelist, animation);
-                        if ((pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 4) && pp_ld_u32(metadata + 8 /*Metadata48.callback*/))
-                            pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
-                    }
-            }
-        if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 16384)
-            {
-                if ((LDR(Car_x, node, node_flags) & 16) == 0)
-                    pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
-                else
-                    {
-                        pp_copy(_fp + 0, 0x80118DFCu, 12u);
-                        movcoll_body_set((s32)LDR(Car_x, node, index), _fp + 0, node + 68 /*Node.xform*/, node + 20 /*Node.matrix*/);
-                    }
-            }
-    }
+    return nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);
 }
 
-static
-void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
+static void key_word_set(s32 i, u32 value)
 {
-    {
-        s32 index;
-        s32 j;
-        u32 matrix;
-        u32 scene;
-        u32 slot;
-        if (!(LD(g_gstate) & 4194304))
-            {
-                if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8)
-                    {
-                        pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80150E98u + (u32)category * 4u));
-                        if (!(LDR(Car_x, node, node_flags) & 16) && category == 4)
-                            {
-                                j = LDR(Car_x, node, index);
-                                pp_st_u32(pp_ld_u32(node + 108 /*Node.state*/), LD(venue_scene_records) + (u32)j * 36u);
-                                if (LD(venue_scene_records))
-                                    {
-                                    }
-                                if (pp_ld_u32(pp_ld_u32(pp_ld_u32(node + 108 /*Node.state*/)) + 16 /*Scene36.flags*/) & 16)
-                                    STR(Car_x, node, node_flags, (u8)(LDR(Car_x, node, node_flags) & ~8));
-                            }
-                        pp_st_u32(0x80150E98u + (u32)category * 4u, pp_ld_u32(0x80150E98u + (u32)category * 4u) + (u32)(s32)pp_ld_u8(0x80117510u + (u32)category * 1u) * 1u);
-                    }
-                else
-                    if (category != 7)
-                        {
-                            pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80118DDCu + (u32)category * 4u) + (u32)(pp_ld_u8(0x80117510u + (u32)category * 1u) * pp_ld_s8(metadata + 23 /*Metadata48.element*/)) * 1u);
-                        }
-                if (pp_ld_s16(metadata + 16 /*Metadata48.kind*/) == 4)
-                    {
-                        STR(Car_x, node, index, (s8)({ u32 _t2 = 0x80150F80u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _o; }));
-                        matrix = pp_ld_u32(0x80150F38u) + (u32)LDR(Car_x, node, index) * 64u;
-                        mat3_copy(0x8011418Cu, matrix + 4 /*Matrix64.matrix*/);
-                        for (index = 0; index < 3; index++)
-                            {
-                                pp_st_f32(matrix + 52 /*Matrix64.velocity*/ + (u32)index * 4u, 0.0f);
-                                pp_st_f32(matrix + 40 /*Matrix64.position*/ + (u32)index * 4u, 0.0f);
-                            }
-                        index = pp_f2i_s32(LD(object_models, pp_ld_s16(node + 16 /*Node.metadata*/), value));
-                        STR(heap_800B2DF8_832, matrix, record, 0x80118C10u + (u32)(index * 32) * 1u);
-                    }
-            }
-        else
-            if ((pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8) && pp_ld_s8(metadata + 22 /*Metadata48.category*/) == 5)
-                {
-                    slot = pp_ld_u32(0x80150E68u + 5 * 4u);
-                    for (index = 0; index < 16; index++, ({ u32 _o = slot; slot += 136u; _o; }))
-                        {
-                            if (!pp_ld_s16(slot + 134 /*Slot136.active*/) && pp_ld_s32(slot + 0 /*Slot136.object*/ + 0 * 4u) == -1 && pp_ld_s32(slot + 0 /*Slot136.object*/ + 1 * 4u) == -1 && pp_ld_s32(slot + 0 /*Slot136.object*/ + 2 * 4u) == -1)
-                                break;
-                        }
-                    pp_st_s16(slot + 134 /*Slot136.active*/, 1);
-                    pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80150E98u + (u32)category * 4u) + (u32)(pp_ld_u8(0x80117510u + (u32)category * 1u) * index) * 1u);
-                }
-    }
+    nat_poke_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u, value);
 }
 
-static
-s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other)
+/* Does the placement have a resource that is forced into the race? */
+static s32 scene_forced(const AnimScene *scene)
 {
-    PP_FRAME(_fp, 32);
-    {
-        s32 i;
-        s32 pad152;
-        s32 pad148;
-        s32 res;
-        u32 owner;
-        u32 node;
+    s32 j;
+
+    for (j = 0; j < scene->count; j++) {
+        if (anim_scene_key(scene, j)->key_flags & RES_FORCE)
+            return 1;
+    }
+    return 0;
+}
+
+/* Spawns the objects of the placements that apply to this detail level and tags the moving collision of the others. */
+static void placements_spawn(void)
+{
+    f32 origin[3] = { 0.0f, 0.0f, 0.0f };
+    s32 i;
+
+    for (i = 0; i < unk_801392D4.unk_0; i++) {
+        AnimScene *scene = venue_scene(i);
         u32 flags;
-        s32 pad128;
-        s32 pad124;
-        s8 team;
-        u32 md;
-        u16 mflags;
-        s16 shape;
-        if (src != 0)
-            {
-                flags = pp_ld_u32(rec + 64 /*Place.flags*/);
+        s32 j;
+
+        if (game_mode == MODE_RACE_CHECK && scene->id > 0 && !scene_forced(scene)) {
+            movcoll_disable_tag(scene->id);
+            continue;
+        }
+        flags = (u32)scene->flags;
+        if (((flags & SCENE_USE_LOW) && (flags & SCENE_USE_HIGH)) || (hhigh && (flags & SCENE_USE_HIGH)) || (!hhigh && (flags & SCENE_USE_LOW))) {
+            s32 enabled = (flags & SCENE_NOT_ENABLED) ? 0 : 1;
+            s32 other = (flags & SCENE_OTHER) ? 0 : 1;
+
+            for (j = 0; j < scene->count; j++) {
+                AnimKey *resource = anim_scene_key(scene, j);
+
+                if (level_objects_no_hud)
+                    resource->key_flags = (s32)((u32)resource->key_flags & ~(u32)RES_REPLACED);
+                if (resource->key_flags & RES_SPAWN)
+                    pp_venue_object_spawn_node(scene, NULL, -1, origin, (s8)i, enabled, other);
             }
-        else
-            {
-                flags = 0;
-            }
-        for (i = 0; i < 122; i++)
-            {
-                md = 0x80117530u + (u32)i * 48u;
-                if (rom_strncmp(rec + 0 /*Place.name*/, pp_ld_u32(md + 0 /*Metadata48.name*/), rom_strlen(pp_ld_u32(md + 0 /*Metadata48.name*/))) != 0)
-                    {
-                        continue;
-                    }
-                if ((LD(g_gstate) & 8) && !pp_ld_s8(0x80156994u))
-                    {
-                        return 1;
-                    }
-                if (LD(g_game_mode) == 2 && pp_ld_s16(md + 16 /*Metadata48.kind*/) == 4 && other)
-                    {
-                        return 1;
-                    }
-                if (!pp_ld_s8(0x80156994u) && !(pp_ld_u16(md + 18 /*Metadata48.flags*/) & 32))
-                    {
-                        return 1;
-                    }
-                if (!(pp_ld_u16(md + 18 /*Metadata48.flags*/) & ~4))
-                    {
-                        return 1;
-                    }
-                team = -1;
-                if (rom_strstr(rec + 0 /*Place.name*/, 0x80121D40u) != 0)
-                    {
-                        team = 1;
-                    }
-                if (rom_strstr(rec + 0 /*Place.name*/, 0x80121D44u) != 0)
-                    {
-                        team = 0;
-                    }
-                if ((LD(hhigh) && team == 0) || (!LD(hhigh) && team == 1))
-                    {
-                        return 1;
-                    }
-                node = obj_pool_alloc(0x80143FC8u);
-                if (node == 0)
-                    {
-                        return 1;
-                    }
-                mflags = pp_ld_u16(md + 18 /*Metadata48.flags*/);
-                if (mflags & 8)
-                    {
-                        ({ u32 _t1 = 0x80150E28u + (u32)pp_ld_s8(md + 22 /*Metadata48.category*/) * 1u; s8 _o = LDR(UnlockRec_8, _t1, count); s8 _n = (s8)(_o + 1); STR(UnlockRec_8, _t1, count, _n); _o; });
-                    }
-                if (mflags & 32768)
-                    {
-                        pp_st_s32(0x80150F78u, pp_ld_s32(0x80150F78u) + 1);
-                    }
-                pp_st_s32(node + 8 /*Node.key*/, res_record_find_by_name(pp_ld_u32(md + 4 /*Metadata48.file*/), 0, (s8)(LD(g_lang) - 1), 1));
-                pp_st_s16(node + 16 /*Node.metadata*/, (s16)i);
-                shape = LDR(ObjectModel, md, shape);
-                pp_st_s8(node + 92 /*Node.f92*/, -1);
-                pp_st_s16(node + 80 /*Node.f80*/, shape);
-                pp_st_s16(node + 88 /*Node.texture*/, shape);
-                pp_st_s8(node + 101 /*Node.index*/, index);
-                pp_st_s16(node + 90 /*Node.f90*/, 0);
-                pp_st_s32(node + 96 /*Node.f96*/, -1);
-                pp_st_f32(node + 104 /*Node.f104*/, 0.0f);
-                if (mflags & 1024)
-                    {
-                        pp_st_u32(node + 108 /*Node.state*/, rec);
-                    }
-                if (mflags & 128)
-                    {
-                        flags = flags | 32768;
-                    }
-                if (pp_ld_u16(md + 18 /*Metadata48.flags*/) & 64)
-                    {
-                        flags = flags | 4194304;
-                    }
-                if (!(mflags & 4))
-                    {
-                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 5)
-                            {
-                                pp_st_u8(node + 4 /*Node.flags*/, 0);
-                            }
-                        else
-                            {
-                                pp_st_u8(node + 4 /*Node.flags*/, 2);
-                            }
-                    }
-                else
-                    {
-                        pp_st_u8(node + 4 /*Node.flags*/, 0);
-                    }
-                if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4 && src != 0)
-                    {
-                        pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) | 16));
-                    }
-                if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 6)
-                    {
-                        if (rom_strstr(rec + 0 /*Place.name*/, 0x80121D48u) != 0)
-                            {
-                                pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) | 64));
-                                pp_st_s32(0x801515F0u, pp_ld_s32(0x801515F0u) + 1);
-                            }
-                        else
-                            {
-                                pp_st_s32(0x80151688u, pp_ld_s32(0x80151688u) + 1);
-                            }
-                    }
-                if (place)
-                    {
-                        if (src != 0)
-                            {
-                                pp_st_f32(node + 56 /*Node.pos*/ + 0 * 4u, pp_ld_f32(rec + 52 /*Place.pos*/ + 0 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 1 * 4u, pp_ld_f32(rec + 52 /*Place.pos*/ + 1 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 2 * 4u, pp_ld_f32(rec + 52 /*Place.pos*/ + 2 * 4u));
-                                mat3_copy(rec + 16 /*Place.matrix*/, node + 20 /*Node.matrix*/);
-                            }
-                        else
-                            {
-                                pp_st_f32(node + 56 /*Node.pos*/ + 0 * 4u, pp_ld_f32(pos + 0 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 1 * 4u, pp_ld_f32(pos + 1 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 2 * 4u, pp_ld_f32(pos + 2 * 4u));
-                                mat3_copy(0x8011418Cu, node + 20 /*Node.matrix*/);
-                            }
-                        if (mflags & 2048)
-                            {
-                                flags = flags | 262144;
-                                res = -1;
-                            }
-                        else
-                            if (parent == -2)
-                                {
-                                    res = road_box_scene_find(pos);
-                                }
-                            else
-                                {
-                                    res = parent;
-                                }
-                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 6)
-                            {
-                                res = -1;
-                                mat3_copy(0x8011418Cu, node + 20 /*Node.matrix*/);
-                                flags = flags | 335872;
-                            }
-                        if (LD(g_num_humans) < 2 || !(mflags & 256))
-                            {
-                                pp_st_s32(node + 12 /*Node.handle*/, scene_node_create(pp_ld_s32(node + 8 /*Node.key*/), node + 20 /*Node.matrix*/, (s16)res, (s32)flags));
-                            }
-                        if ((mflags & 768) && res >= 0)
-                            {
-                                owner = LD(models, res, obj);
-                                pp_st_f32(node + 56 /*Node.pos*/ + 0 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 0 * 4u) - pp_ld_f32(owner + 9 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 1 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 1 * 4u) - pp_ld_f32(owner + 10 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 2 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 2 * 4u) - pp_ld_f32(owner + 11 * 4u));
-                            }
-                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4 && model_record_f10_get(pp_ld_s32(node + 8 /*Node.key*/)) < 5.0e1f)
-                            {
-                                pp_st_s32(0x8012E700u + (u32)pp_ld_s32(node + 12 /*Node.handle*/) * 68u + 0 /*Ent.flags*/, (s32)(pp_scene_node_flags_get((s16)pp_ld_s32(node + 12 /*Node.handle*/)) | 32));
-                            }
-                        scene_node_world_pos(node + 68 /*Node.xform*/, pp_ld_s32(node + 12 /*Node.handle*/));
-                    }
-                if (pp_ld_f32(md + 24 /*Metadata48.value*/) == -1.0f)
-                    {
-                        pp_st_f32(node + 84 /*Node.f84*/, model_record_f10_get(pp_ld_s32(node + 8 /*Node.key*/)));
-                    }
-                else
-                    {
-                        pp_st_f32(node + 84 /*Node.f84*/, pp_ld_f32(md + 24 /*Metadata48.value*/));
-                    }
-                if (pp_ld_s16(md + 16 /*Metadata48.kind*/) != 6)
-                    {
-                        pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) | 8));
-                    }
-                if (src != 0)
-                    {
-                        pp_st_s32(node + 8 /*Node.key*/, pp_ld_s32(rec + 76 /*Place.key*/));
-                    }
-                else
-                    if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4)
-                        {
-                            pp_st_s32(node + 8 /*Node.key*/, pp_ld_s32(LD(venue_scene_records) + (u32)index * 36u + 32 /*Scene36.key*/));
-                        }
-                if (LD(g_gstate) & 4194304)
-                    {
-                        if (LD(g_game_mode) == 6)
-                            {
-                                pp_st_u32(obj_pool_alloc(0x80151AA8u) + 1 * 4u, node);
-                            }
-                        pp_venue_object_node_activate(node);
-                    }
-                return 1;
-            }
-        return 0;
+            if (level_objects_no_hud && scene->id > 0)
+                movcoll_restore_tag((s32)scene->id);
+        } else if (flags & SCENE_ONLY_TAG) {
+            movcoll_disable_tag(scene->id);
+        }
     }
 }
 
+/* The per-category pools, the moving-body table, and the placement keys resolved to the objects made for them. */
+static void pools_allocate(void)
+{
+    s32 i;
+
+    for (i = 0; i < VENUE_CATEGORIES; i++) {
+        if (venue_pool_count[i])
+            venue_pool_base.p[i] = nat_map_host((u32)heap_alloc(0, (u32)(venue_stride[i] * venue_pool_count[i])));
+    }
+    if (movcoll_body_slots)
+        movcoll_bodies = (MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, (u32)heap_alloc(0, (u32)(movcoll_body_slots * BODY_N64_SIZE)));
+    for (i = 0; i < unk_801497EC; i++) {
+        u32 key = key_word(i);
+        Target *node;
+
+        for (node = venue_first_object(); node != NULL; node = node->link) {
+            if ((node->flags & 8) && (u32)node->key == key) {
+                key_word_set(i, nat_map_n64(node));
+                break;
+            }
+        }
+        if (key == key_word(i))
+            key_word_set(i, 0);
+    }
+}
+
+/* venue_placements_spawn @ 0x800B2DF8 */
 void pp_venue_placements_spawn(void)
 {
-    PP_FRAME(_fp, 16);
-    {
-        s32 i;
-        s32 j;
-        s32 offset;
-        s32 enabled;
-        s32 other;
-        u32 node;
-        u32 key;
-        u32 slot;
-        if ((LD(g_gstate) & 8) && !pp_ld_s8(0x80156994u))
-            {
-                return;
-            }
-        if (pp_ld_s32(0x801392D4u))
-            {
-                pp_st_f32(_fp + 0 + 8 /*.z*/, pp_st_f32(_fp + 0 + 0 /*.x*/, pp_st_f32(_fp + 0 + 4 /*.y*/, 0.0f)));
-                for (i = 0, offset = 0; i < pp_ld_s32(0x801392D4u); i++, offset = offset + 36)
-                    {
-                        if (LD(g_game_mode) == 2 && pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 22 /*Scene36.action*/) > 0)
-                            {
-                                for (j = 0; j < pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 20 /*Scene36.count*/); j++)
-                                    {
-                                        if (pp_ld_u32(pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 28 /*Scene36.resources*/) + (u32)j * 68u + 64 /*Resource68.flags*/) & 16777216)
-                                            {
-                                                goto process;
-                                            }
-                                    }
-                                if (pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 22 /*Scene36.action*/) > 0)
-                                    {
-                                        movcoll_disable_tag(pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 22 /*Scene36.action*/));
-                                    }
-                                continue;
-                            }
-process:
-                        if (((pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 16 /*Scene36.flags*/) & 4) && (pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 16 /*Scene36.flags*/) & 8)) || (LD(hhigh) && (pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 16 /*Scene36.flags*/) & 8)) || (!LD(hhigh) && (pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 16 /*Scene36.flags*/) & 4)))
-                            {
-                                enabled = (pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 16 /*Scene36.flags*/) & 32768) ? 0 : 1;
-                                other = (pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 16 /*Scene36.flags*/) & 16) ? 0 : 1;
-                                for (j = 0; j < pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 20 /*Scene36.count*/); j++)
-                                    {
-                                        if (pp_ld_s8(0x80150DD0u))
-                                            {
-                                                ({ u32 _t1 = pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 28 /*Scene36.resources*/) + (u32)j * 68u + 64 /*Resource68.flags*/; pp_st_u32(_t1, pp_ld_u32(_t1) & (u32)~4096); });
-                                            }
-                                        if (pp_ld_u32(pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 28 /*Scene36.resources*/) + (u32)j * 68u + 64 /*Resource68.flags*/) & 1)
-                                            {
-                                                pp_venue_object_spawn_node(LD(venue_scene_records) + (u32)offset * 1u, -1, _fp + 0 + 0 /*.x*/, 0, (s8)i, enabled, other);
-                                            }
-                                    }
-                                if (pp_ld_s8(0x80150DD0u) && pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 22 /*Scene36.action*/) > 0)
-                                    {
-                                        movcoll_restore_tag((s32)pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 22 /*Scene36.action*/));
-                                    }
-                            }
-                        else
-                            if (pp_ld_u32(LD(venue_scene_records) + (u32)offset * 1u + 16 /*Scene36.flags*/) & 2048)
-                                {
-                                    movcoll_disable_tag(pp_ld_s16(LD(venue_scene_records) + (u32)offset * 1u + 22 /*Scene36.action*/));
-                                }
-                    }
-            }
-        if (!pp_ld_s8(0x80150DD0u))
-            {
-                for (i = 0; i < 8; i++)
-                    {
-                        if (pp_ld_s8(0x80150E28u + (u32)i * 1u))
-                            {
-                                pp_st_u32(0x80150E68u + (u32)i * 4u, heap_alloc(0, pp_ld_u8(0x80117510u + (u32)i * 1u) * pp_ld_s8(0x80150E28u + (u32)i * 1u)));
-                            }
-                    }
-                if (pp_ld_s32(0x80150F78u))
-                    {
-                        pp_st_u32(0x80150F38u, heap_alloc(0, pp_ld_s32(0x80150F78u) * 64));
-                    }
-                for (i = 0; i < pp_ld_s32(0x801497ECu); i++)
-                    {
-                        key = pp_ld_u32(LD(g_level.placement_keys) + (u32)i * 4u);
-                        node = LD(g_race_state.level_object_list);
-                        while (node != 0)
-                            {
-                                if ((LDR(Car_x, node, node_flags) & 8) && (u32)LDR(Car_x, node, key) == key)
-                                    {
-                                        pp_st_u32(LD(g_level.placement_keys) + (u32)i * 4u, node);
-                                        break;
-                                    }
-                                node = pp_ld_u32(node + 0 /*Node.next*/);
-                            }
-                        if (key == pp_ld_u32(LD(g_level.placement_keys) + (u32)i * 4u))
-                            {
-                                pp_st_u32(LD(g_level.placement_keys) + (u32)i * 4u, 0);
-                            }
-                    }
-            }
-        if (LD(g_game_mode) == 6)
-            {
-                for (i = 0; i < 16; i++)
-                    {
-                        pp_st_s16(pp_ld_u32(0x80150E68u + 5 * 4u) + (u32)i * 136u + 134 /*Slot136.active*/, 0);
-                        pp_st_s32(pp_ld_u32(0x80150E68u + 5 * 4u) + (u32)i * 136u + 0 /*Slot136.object*/ + 0 * 4u, -1);
-                        pp_st_s32(pp_ld_u32(0x80150E68u + 5 * 4u) + (u32)i * 136u + 0 /*Slot136.object*/ + 1 * 4u, -1);
-                        pp_st_s32(pp_ld_u32(0x80150E68u + 5 * 4u) + (u32)i * 136u + 0 /*Slot136.object*/ + 2 * 4u, -1);
-                    }
-            }
-        pp_st_s32(0x80150F80u, 0);
-        for (i = 0; i < 8; i++)
-            {
-                if (pp_ld_s8(0x80150E28u + (u32)i * 1u))
-                    {
-                        pp_st_u32(0x80150E98u + (u32)i * 4u, pp_ld_u32(0x80150E68u + (u32)i * 4u));
-                    }
-            }
-        node = LD(g_race_state.level_object_list);
-        while (node != 0)
-            {
-                pp_venue_object_node_activate(node);
-                node = pp_ld_u32(node + 0 /*Node.next*/);
-            }
-        if (LD(g_game_mode) == 6)
-            {
-                pp_call_v(0x8039133Cu, "i", "func_8039133C", 1, pp_ai((u32)(s32)pp_ld_s8(0x80150DD0u)));
-            }
+    Target *node;
+    s32 i;
+
+    if ((gstate & GSTATE_ATTRACT) && !unk_80156994)
+        return;
+    if (unk_801392D4.unk_0)
+        placements_spawn();
+    if (!level_objects_no_hud)
+        pools_allocate();
+    if (game_mode == MODE_BATTLE) {
+        for (i = 0; i < SLOT_COUNT; i++) {
+            VenueSlot *slot = venue_pickup_slot(i);
+
+            slot->active = 0;
+            slot->object[0] = -1;
+            slot->object[1] = -1;
+            slot->object[2] = -1;
+        }
     }
+    movcoll_body_count = 0;
+    for (i = 0; i < VENUE_CATEGORIES; i++) {
+        if (venue_pool_count[i])
+            venue_pool_next.p[i] = venue_pool_base.p[i];
+    }
+    for (node = venue_first_object(); node != NULL; node = node->link)
+        pp_venue_object_node_activate(node);
+    if (game_mode == MODE_BATTLE)
+        pp_call_v(0x8039133Cu, "i", "func_8039133C", 1, pp_ai((u32)(s32)level_objects_no_hud));   /* the battle overlay: a direct call once overlays are gone */
 }
 
 PPRet pp_thunk_venue_placements_spawn(const PPArg *a)
@@ -510,11 +186,3 @@ PPRet pp_thunk_venue_placements_spawn(const PPArg *a)
     return r;
 }
 const PPPortInfo pp_info_venue_placements_spawn = { "venue_placements_spawn", 0x800B2DF8u, "", 'v', 32, pp_thunk_venue_placements_spawn, 'g' };
-
-static
-u32 pp_scene_node_flags_get(s16 id)
-{
-    {
-        return (u32)pp_ld_s32(0x8012E700u + (u32)id * 68u + 0 /*Ent.flags*/);
-    }
-}

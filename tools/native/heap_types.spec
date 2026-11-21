@@ -2404,9 +2404,7 @@ ptrfield text_t 128 ext:NlFontGlyph
 struct VenueSlot 136
   object 0 s32[3]
   active 134 s16
-count arr_80150E68 5
-global venue_slots 0x80150E7C ptr
-ptrglobal venue_slots VenueSlot
+#   (round 5: the base of category 5 is element 5 of venue_pool_base below; the table around it is one array of eight pointers)
 #   models.obj (ModelRec +8, 0x8012E708 + 68 * i): the scene node's transform, an Xform (3x3 matrix at +0, position at +36). scene_node_create receives the
 #   address of the transform embedded in the node's owner (a pool transform, a particle, an object or a menu row) and stores it; every reader
 #   (scene_node_world_pos, scene_node_matrix_get, car_anim_slot_update, car_spark_*) goes to the matrix and the position floats. The owners' native records
@@ -2539,13 +2537,13 @@ array voice_release_history 0x801460C8 s32 5 fixed
 # +0x80117510; the cursor advances by the record size per object; the static tables +0x80118DDC give the record base of the categories without a pool):
 array venue_pool_count 0x80150E28 s8 8 fixed
 array venue_stride 0x80117510 u8 8 fixed
-array venue_pool_base 0x80150E68 ptr 8 fixed
-array venue_pool_next 0x80150E98 ptr 8 fixed
-array venue_static_state 0x80118DDC ptr 11 fixed
-# the slot of the battle pickup pool (category 5): 16 slots of 136 bytes, the three object words (-1: free) and the active flag
-struct VenueSlot 136
-  object 0 s32[3]
-  active 134 s16
+struct PoolPtrs 32
+  p 0 ptr[8]
+struct StaticPtrs 44
+  p 0 ptr[11]
+root venue_pool_base 0x80150E68 PoolPtrs 1 fixed
+root venue_pool_next 0x80150E98 PoolPtrs 1 fixed
+root venue_static_state 0x80118DDC StaticPtrs 1 fixed
 # the model nodes of a venue (the list behind scene_boxes, 104 bytes each, linked by sibling and child indices): the name is inline (the prefix compared with the object
 # descriptors), the transform is a matrix and a position, flags +64, the bounding box at +80 and +92
 struct ModelNode 104
@@ -2559,8 +2557,6 @@ struct ModelNode 104
   minimum 80 f32[3]
   maximum 92 f32[3]
 # the placement scenes (AnimScene, 36 bytes: the name is inline) and their key records
-extend race_state
-  level_object_list 200 ptr Target
 # the record of a category-4 object in its pool (72 bytes): the first word is the placement scene the object stands for (venue_object_node_activate stores it)
 struct VenueSceneRef 72
   scene 0 ptr AnimScene
@@ -2571,4 +2567,5 @@ root movcoll_recs 0x80118C10 MovcollRec 11 fixed
 ptrfield ObjectModel 0 u8
 ptrfield ObjectModel 4 u8
 # the node of the model tree being created (model_node_tree_create keeps it for the scene-node callees)
-ptrglobal unk_80149D94 ModelNode
+global model_node_current 0x80149D94 ptr
+ptrglobal model_node_current ModelNode

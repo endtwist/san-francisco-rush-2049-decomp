@@ -14,370 +14,255 @@
  * the given parent), and in battle mode runs the node initialiser
  * venue_object_node_activate. The name has nothing to do with a transmission.
  *
- * venue_object_node_activate (static here) finishes a node: assigns its state from the
- * category tables, copies its texture id from the table at 0x801427C0 into
- * the scene entry, and for descriptors with flag 2 links a new animation
- * record onto the list at 0x801391F0; callbacks and moving-body setup follow
- * from the descriptor flags. sound_node_state_assign hands out the per-category
- * state slot for a node.
+ * (venue_object_node_activate, which this function runs in battle mode, is in physics/venue_object_node_activate.c.)
  *
  * ROM: 0x800ABCC8 (1808 bytes)  venue_object_spawn_node
- * ROM: 0x800AB7D8 (896 bytes)  venue_object_node_activate
- * ROM: none (C helper)  sound_node_state_assign
- * ROM: none (C helper)  scene_node_flags_get
+ *
+ * Native: the record `rec` is either a placement scene (AnimScene, `scene`) or a model node (ModelNode, `model`: the `src` argument of the original is
+ * model != NULL); both begin with the inline name. The new object is a Target made at the address the level pool hands out, the descriptors are rows of
+ * object_models[], the category counts venue_pool_count[]. The callees that take the object's matrix or position are NAT_CALLs; the string calls
+ * (strncmp, strlen, strstr) are the registry calls under the harness and libc at the switch. The node activation is called directly.
+ * A descriptor row or a category outside its table is a fault.
+ *
+ * dc-direct: 0x800AB7D8=physics/venue_object_node_activate.c
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
-#include "records.h"
+#include <string.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/nat_thunk.h"
+#include "venue_native.h"
 
-static void pp_venue_object_node_activate(u32 node);
-static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
-s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other);
-static u32 pp_scene_node_flags_get(s16 id);
+void (mat3_copy)(const f32 *src, f32 *dst);
+f32 (model_record_f10_get)(s32 key);
+void (scene_node_world_pos)(f32 *out, s32 node);
+s32 (pp_res_record_find_by_name)(const u8 *name, s8 first, s8 last, s8 complain);
+void pp_venue_object_node_activate(Target *node);
+s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 
-/* NOTE: string "GOLD" located in dump at 0x80121D48 */
+#define DESCRIPTORS 122            /* object descriptors that carry a name (the table has nine float rows after them) */
+#define GSTATE_ATTRACT 8u          /* game state bit 3 */
+#define GSTATE_BATTLE 4194304u     /* game state bit 22 */
+#define MODE_BATTLE 6
+#define CATEGORY_SCENE 4
+#define CATEGORY_PICKUP 5
+#define CATEGORY_COIN 6
+#define KIND_BODY 4
+#define KIND_PLAIN 6
 
-/* NOTE: string "_FW" located in dump at 0x80121D44 */
+/* descriptor flags */
+#define DESC_POOLED 8
+#define DESC_SHARED_HIDDEN 4
+#define DESC_VISIBLE_ANYWAY 32
+#define DESC_PLACEMENT_STATE 1024
+#define DESC_SECOND_PASS 128
+#define DESC_NOCOLLIDE 64
+#define DESC_BOX_ORIGIN 2048
+#define DESC_ATTACHED 768
+#define DESC_ONE_PLAYER 256
+#define DESC_COUNTED 32768
+/* object flags handed to the scene node */
+#define NODE_FLAG_ATTACHED 262144u
+#define NODE_FLAG_COIN 335872u
+#define NODE_FLAG_PLACEMENT 32768u
+#define NODE_FLAG_SOLID 4194304u
+#define SCENE_FLAG_DETAILED 32
 
-/* NOTE: string "_BW" located in dump at 0x80121D40 */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity at 0x8011418C */
 
-static /* venue_object_node_activate @ 0x800AB7D8 */
-void pp_venue_object_node_activate(u32 node)
+/* Does the (NUL terminated) name contain `needle`, a string of the ROM at address `needle_n64`? */
+static s32 name_contains(const u8 *name, const char *needle, u32 needle_n64)
 {
-    PP_FRAME(_fp, 16);
-    {
-        u32 metadata;
-        s32 category;
-        s32 resource;
-        u16 value;
-        u32 animation;
-        metadata = 0x80117530u + (u32)pp_ld_s16(node + 16 /*Node.metadata*/) * 48u;
-        category = pp_ld_s8(metadata + 22 /*Metadata48.category*/);
-        pp_sound_node_state_assign(node, metadata, category);
-        if (pp_ld_s16(node + 88 /*Node.texture*/) != -1)
-            {
-                resource = (s16)pp_ld_s32(node + 12 /*Node.handle*/);
-                value = LD(texframes, pp_ld_s16(node + 88 /*Node.texture*/), tex_id);
-                ST(models, resource, id, value);
-            }
-        if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 2)
-            {
-                animation = effect_node_alloc();
-                if (animation)
-                    {
-                        pp_st_s16(animation + 4 /*Animation24.state*/, 0);
-                        pp_st_u32(animation + 20 /*Animation24.data*/, pp_ld_u32(metadata + 12 /*Metadata48.animation*/));
-                        pp_st_u32(animation + 12 /*Animation24.node*/, node);
-                        pp_st_f32(animation + 16 /*Animation24.time*/, 0.0f);
-                        pp_st_u32(animation + 0 /*Animation24.next*/, LD(freelist));
-                        ST(freelist, animation);
-                        if ((pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 4) && pp_ld_u32(metadata + 8 /*Metadata48.callback*/))
-                            pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
-                    }
-            }
-        if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 16384)
-            {
-                if ((LDR(Car_x, node, node_flags) & 16) == 0)
-                    pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
-                else
-                    {
-                        pp_copy(_fp + 0, 0x80118DFCu, 12u);
-                        movcoll_body_set((s32)LDR(Car_x, node, index), _fp + 0, node + 68 /*Node.xform*/, node + 20 /*Node.matrix*/);
-                    }
-            }
-    }
+    u32 found = 0;
+
+    NAT_CALL(found = rom_strstr(nat_map_n64(name), needle_n64), found = strstr((const char *)name, needle) != NULL);
+    return found != 0;
 }
 
-static /* sound_node_state_assign @ 0x800AB7D0 */
-void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
+/* Is the name prefixed by the descriptor's name? */
+static s32 name_has_prefix(const u8 *name, const u8 *prefix)
 {
-    {
-        s32 index;
-        s32 j;
-        u32 matrix;
-        u32 scene;
-        u32 slot;
-        if (!(LD(g_gstate) & 4194304))
-            {
-                if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8)
-                    {
-                        pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80150E98u + (u32)category * 4u));
-                        if (!(LDR(Car_x, node, node_flags) & 16) && category == 4)
-                            {
-                                j = LDR(Car_x, node, index);
-                                pp_st_u32(pp_ld_u32(node + 108 /*Node.state*/), LD(venue_scene_records) + (u32)j * 36u);
-                                if (LD(venue_scene_records))
-                                    {
-                                    }
-                                if (pp_ld_u32(pp_ld_u32(pp_ld_u32(node + 108 /*Node.state*/)) + 16 /*Scene36.flags*/) & 16)
-                                    STR(Car_x, node, node_flags, (u8)(LDR(Car_x, node, node_flags) & ~8));
-                            }
-                        pp_st_u32(0x80150E98u + (u32)category * 4u, pp_ld_u32(0x80150E98u + (u32)category * 4u) + (u32)(s32)pp_ld_u8(0x80117510u + (u32)category * 1u) * 1u);
-                    }
-                else
-                    if (category != 7)
-                        {
-                            pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80118DDCu + (u32)category * 4u) + (u32)(pp_ld_u8(0x80117510u + (u32)category * 1u) * pp_ld_s8(metadata + 23 /*Metadata48.element*/)) * 1u);
-                        }
-                if (pp_ld_s16(metadata + 16 /*Metadata48.kind*/) == 4)
-                    {
-                        STR(Car_x, node, index, (s8)({ u32 _t2 = 0x80150F80u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _o; }));
-                        matrix = pp_ld_u32(0x80150F38u) + (u32)LDR(Car_x, node, index) * 64u;
-                        mat3_copy(0x8011418Cu, matrix + 4 /*Matrix64.matrix*/);
-                        for (index = 0; index < 3; index++)
-                            {
-                                pp_st_f32(matrix + 52 /*Matrix64.velocity*/ + (u32)index * 4u, 0.0f);
-                                pp_st_f32(matrix + 40 /*Matrix64.position*/ + (u32)index * 4u, 0.0f);
-                            }
-                        index = pp_f2i_s32(LD(object_models, pp_ld_s16(node + 16 /*Node.metadata*/), value));
-                        pp_st_u32(matrix + 0 /*Matrix64.record*/, 0x80118C10u + (u32)(index * 32) * 1u);
-                    }
-            }
-        else
-            if ((pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8) && pp_ld_s8(metadata + 22 /*Metadata48.category*/) == 5)
-                {
-                    slot = pp_ld_u32(0x80150E68u + 5 * 4u);
-                    for (index = 0; index < 16; index++, ({ u32 _o = slot; slot += 136u; _o; }))
-                        {
-                            if (!pp_ld_s16(slot + 134 /*Slot136.active*/) && pp_ld_s32(slot + 0 /*Slot136.object*/ + 0 * 4u) == -1 && pp_ld_s32(slot + 0 /*Slot136.object*/ + 1 * 4u) == -1 && pp_ld_s32(slot + 0 /*Slot136.object*/ + 2 * 4u) == -1)
-                                break;
-                        }
-                    pp_st_s16(slot + 134 /*Slot136.active*/, 1);
-                    pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80150E98u + (u32)category * 4u) + (u32)(pp_ld_u8(0x80117510u + (u32)category * 1u) * index) * 1u);
-                }
-    }
+    s32 differs = 0;
+
+    NAT_CALL(differs = rom_strncmp(nat_map_n64(name), nat_map_n64(prefix), rom_strlen(nat_map_n64(prefix))),
+             differs = strncmp((const char *)name, (const char *)prefix, strlen((const char *)prefix)) != 0);
+    return differs == 0;
+}
+
+/* The model key of a resource record found by name (the descriptor's file name), looked up in the current language. */
+static s32 record_key(const u8 *file)
+{
+    s32 key = 0;
+
+    NAT_CALL(key = res_record_find_by_name(nat_map_n64(file), 0, (s8)(lang.unk_0_0 - 1), 1),
+             key = (pp_res_record_find_by_name)(file, 0, (s8)(lang.unk_0_0 - 1), 1));
+    return key;
+}
+
+static f32 model_size(s32 key)
+{
+    f32 size = 0.0f;
+
+    NAT_CALL(size = model_record_f10_get(key), size = (model_record_f10_get)(key));
+    return size;
 }
 
 /* venue_object_spawn_node @ 0x800ABCC8 */
-s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other)
+s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other)
 {
-    PP_FRAME(_fp, 32);
-    {
-        s32 i;
-        s32 pad152;
-        s32 pad148;
-        s32 res;
-        u32 owner;
-        u32 node;
-        u32 flags;
-        s32 pad128;
-        s32 pad124;
-        s8 team;
-        u32 md;
+    const u8 *name = model != NULL ? model->name : scene->name;
+    u32 flags = model != NULL ? model->flags : 0;
+    s32 i;
+
+    for (i = 0; i < DESCRIPTORS; i++) {
+        const ObjectModel *md = &object_models[i];
+        Target *node;
         u16 mflags;
-        s16 shape;
-        if (src != 0)
-            {
-                flags = pp_ld_u32(rec + 64 /*Place.flags*/);
-            }
+        s32 category;
+        s32 team;
+        s32 res;
+
+        if (!name_has_prefix(name, md->name))
+            continue;
+        if ((gstate & GSTATE_ATTRACT) && !unk_80156994)
+            return 1;
+        if (game_mode == 2 && md->kind == KIND_BODY && other)
+            return 1;
+        if (!unk_80156994 && !(md->flags & DESC_VISIBLE_ANYWAY))
+            return 1;
+        if (!(md->flags & ~DESC_SHARED_HIDDEN))
+            return 1;
+        team = -1;
+        if (name_contains(name, "_BW", 0x80121D40u))
+            team = 1;
+        if (name_contains(name, "_FW", 0x80121D44u))
+            team = 0;
+        if ((hhigh && team == 0) || (!hhigh && team == 1))
+            return 1;
+        node = venue_object_at(obj_pool_alloc(nat_map_n64(&level_obj_pool)));
+        if (node == NULL)
+            return 1;
+        mflags = md->flags;
+        category = md->category;
+        if (mflags & DESC_POOLED)
+            venue_pool_count[nat_idx(category, VENUE_CATEGORIES)]++;
+        if (mflags & DESC_COUNTED)
+            movcoll_body_slots = movcoll_body_slots + 1;
+        node->key = record_key(md->file);
+        node->type = (s16)i;
+        node->slot = -1;
+        node->base_texture = md->shape;
+        node->texture = md->shape;
+        node->index = index;
+        node->state = 0;
+        node->voice = -1;
+        node->phase = 0.0f;
+        if (mflags & DESC_PLACEMENT_STATE)
+            node->data = (TargetData *)(model != NULL ? (void *)model : (void *)scene);
+        if (mflags & DESC_SECOND_PASS)
+            flags = flags | NODE_FLAG_PLACEMENT;
+        if (md->flags & DESC_NOCOLLIDE)
+            flags = flags | NODE_FLAG_SOLID;
+        if (!(mflags & DESC_SHARED_HIDDEN))
+            node->flags = category == CATEGORY_PICKUP ? 0 : 2;
         else
-            {
-                flags = 0;
+            node->flags = 0;
+        if (category == CATEGORY_SCENE && model != NULL)
+            node->flags = (u8)(node->flags | 16);
+        if (category == CATEGORY_COIN) {
+            if (name_contains(name, "GOLD", 0x80121D48u)) {
+                node->flags = (u8)(node->flags | 64);
+                unk_801515F0 = unk_801515F0 + 1;
+            } else {
+                unk_80151688 = unk_80151688 + 1;
             }
-        for (i = 0; i < 122; i++)
-            {
-                md = 0x80117530u + (u32)i * 48u;
-                if (rom_strncmp(rec + 0 /*Place.name*/, pp_ld_u32(md + 0 /*Metadata48.name*/), rom_strlen(pp_ld_u32(md + 0 /*Metadata48.name*/))) != 0)
-                    {
-                        continue;
-                    }
-                if ((LD(g_gstate) & 8) && !pp_ld_s8(0x80156994u))
-                    {
-                        return 1;
-                    }
-                if (LD(g_game_mode) == 2 && pp_ld_s16(md + 16 /*Metadata48.kind*/) == 4 && other)
-                    {
-                        return 1;
-                    }
-                if (!pp_ld_s8(0x80156994u) && !(pp_ld_u16(md + 18 /*Metadata48.flags*/) & 32))
-                    {
-                        return 1;
-                    }
-                if (!(pp_ld_u16(md + 18 /*Metadata48.flags*/) & ~4))
-                    {
-                        return 1;
-                    }
-                team = -1;
-                if (rom_strstr(rec + 0 /*Place.name*/, 0x80121D40u) != 0)
-                    {
-                        team = 1;
-                    }
-                if (rom_strstr(rec + 0 /*Place.name*/, 0x80121D44u) != 0)
-                    {
-                        team = 0;
-                    }
-                if ((LD(hhigh) && team == 0) || (!LD(hhigh) && team == 1))
-                    {
-                        return 1;
-                    }
-                node = obj_pool_alloc(0x80143FC8u);
-                if (node == 0)
-                    {
-                        return 1;
-                    }
-                mflags = pp_ld_u16(md + 18 /*Metadata48.flags*/);
-                if (mflags & 8)
-                    {
-                        ({ u32 _t1 = 0x80150E28u + (u32)pp_ld_s8(md + 22 /*Metadata48.category*/) * 1u; s8 _o = LDR(UnlockRec_10, _t1, count); s8 _n = (s8)(_o + 1); STR(UnlockRec_10, _t1, count, _n); _o; });
-                    }
-                if (mflags & 32768)
-                    {
-                        pp_st_s32(0x80150F78u, pp_ld_s32(0x80150F78u) + 1);
-                    }
-                pp_st_s32(node + 8 /*Node.key*/, res_record_find_by_name(pp_ld_u32(md + 4 /*Metadata48.file*/), 0, (s8)(LD(g_lang) - 1), 1));
-                pp_st_s16(node + 16 /*Node.metadata*/, (s16)i);
-                shape = LDR(ObjectModel, md, shape);
-                pp_st_s8(node + 92 /*Node.f92*/, -1);
-                pp_st_s16(node + 80 /*Node.f80*/, shape);
-                pp_st_s16(node + 88 /*Node.texture*/, shape);
-                pp_st_s8(node + 101 /*Node.index*/, index);
-                pp_st_s16(node + 90 /*Node.f90*/, 0);
-                pp_st_s32(node + 96 /*Node.f96*/, -1);
-                pp_st_f32(node + 104 /*Node.f104*/, 0.0f);
-                if (mflags & 1024)
-                    {
-                        pp_st_u32(node + 108 /*Node.state*/, rec);
-                    }
-                if (mflags & 128)
-                    {
-                        flags = flags | 32768;
-                    }
-                if (pp_ld_u16(md + 18 /*Metadata48.flags*/) & 64)
-                    {
-                        flags = flags | 4194304;
-                    }
-                if (!(mflags & 4))
-                    {
-                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 5)
-                            {
-                                pp_st_u8(node + 4 /*Node.flags*/, 0);
-                            }
-                        else
-                            {
-                                pp_st_u8(node + 4 /*Node.flags*/, 2);
-                            }
-                    }
-                else
-                    {
-                        pp_st_u8(node + 4 /*Node.flags*/, 0);
-                    }
-                if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4 && src != 0)
-                    {
-                        pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) | 16));
-                    }
-                if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 6)
-                    {
-                        if (rom_strstr(rec + 0 /*Place.name*/, 0x80121D48u) != 0)
-                            {
-                                pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) | 64));
-                                pp_st_s32(0x801515F0u, pp_ld_s32(0x801515F0u) + 1);
-                            }
-                        else
-                            {
-                                pp_st_s32(0x80151688u, pp_ld_s32(0x80151688u) + 1);
-                            }
-                    }
-                if (place)
-                    {
-                        if (src != 0)
-                            {
-                                pp_st_f32(node + 56 /*Node.pos*/ + 0 * 4u, pp_ld_f32(rec + 52 /*Place.pos*/ + 0 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 1 * 4u, pp_ld_f32(rec + 52 /*Place.pos*/ + 1 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 2 * 4u, pp_ld_f32(rec + 52 /*Place.pos*/ + 2 * 4u));
-                                mat3_copy(rec + 16 /*Place.matrix*/, node + 20 /*Node.matrix*/);
-                            }
-                        else
-                            {
-                                pp_st_f32(node + 56 /*Node.pos*/ + 0 * 4u, pp_ld_f32(pos + 0 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 1 * 4u, pp_ld_f32(pos + 1 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 2 * 4u, pp_ld_f32(pos + 2 * 4u));
-                                mat3_copy(0x8011418Cu, node + 20 /*Node.matrix*/);
-                            }
-                        if (mflags & 2048)
-                            {
-                                flags = flags | 262144;
-                                res = -1;
-                            }
-                        else
-                            if (parent == -2)
-                                {
-                                    res = road_box_scene_find(pos);
-                                }
-                            else
-                                {
-                                    res = parent;
-                                }
-                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 6)
-                            {
-                                res = -1;
-                                mat3_copy(0x8011418Cu, node + 20 /*Node.matrix*/);
-                                flags = flags | 335872;
-                            }
-                        if (LD(g_num_humans) < 2 || !(mflags & 256))
-                            {
-                                pp_st_s32(node + 12 /*Node.handle*/, scene_node_create(pp_ld_s32(node + 8 /*Node.key*/), node + 20 /*Node.matrix*/, (s16)res, (s32)flags));
-                            }
-                        if ((mflags & 768) && res >= 0)
-                            {
-                                owner = LD(models, res, obj);
-                                pp_st_f32(node + 56 /*Node.pos*/ + 0 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 0 * 4u) - pp_ld_f32(owner + 9 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 1 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 1 * 4u) - pp_ld_f32(owner + 10 * 4u));
-                                pp_st_f32(node + 56 /*Node.pos*/ + 2 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 2 * 4u) - pp_ld_f32(owner + 11 * 4u));
-                            }
-                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4 && model_record_f10_get(pp_ld_s32(node + 8 /*Node.key*/)) < 5.0e1f)
-                            {
-                                pp_st_s32(0x8012E700u + (u32)pp_ld_s32(node + 12 /*Node.handle*/) * 68u + 0 /*Ent.flags*/, (s32)(pp_scene_node_flags_get((s16)pp_ld_s32(node + 12 /*Node.handle*/)) | 32));
-                            }
-                        scene_node_world_pos(node + 68 /*Node.xform*/, pp_ld_s32(node + 12 /*Node.handle*/));
-                    }
-                if (pp_ld_f32(md + 24 /*Metadata48.value*/) == -1.0f)
-                    {
-                        pp_st_f32(node + 84 /*Node.f84*/, model_record_f10_get(pp_ld_s32(node + 8 /*Node.key*/)));
-                    }
-                else
-                    {
-                        pp_st_f32(node + 84 /*Node.f84*/, pp_ld_f32(md + 24 /*Metadata48.value*/));
-                    }
-                if (pp_ld_s16(md + 16 /*Metadata48.kind*/) != 6)
-                    {
-                        pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) | 8));
-                    }
-                if (src != 0)
-                    {
-                        pp_st_s32(node + 8 /*Node.key*/, pp_ld_s32(rec + 76 /*Place.key*/));
-                    }
-                else
-                    if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4)
-                        {
-                            pp_st_s32(node + 8 /*Node.key*/, pp_ld_s32(LD(venue_scene_records) + (u32)index * 36u + 32 /*Scene36.key*/));
-                        }
-                if (LD(g_gstate) & 4194304)
-                    {
-                        if (LD(g_game_mode) == 6)
-                            {
-                                pp_st_u32(obj_pool_alloc(0x80151AA8u) + 1 * 4u, node);
-                            }
-                        pp_venue_object_node_activate(node);
-                    }
-                return 1;
+        }
+        if (place) {
+            const f32 *from = model != NULL ? model->pos : pos;
+
+            node->soundPos[0] = from[0];
+            node->soundPos[1] = from[1];
+            node->soundPos[2] = from[2];
+            if (model != NULL)
+                NAT_CALL(mat3_copy(nat_map_n64(&model->matrix[0]), nat_map_n64(&node->uv[0])), (mat3_copy)(model->matrix, node->uv));
+            else
+                NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(&node->uv[0])), (mat3_copy)(identity, node->uv));
+            if (mflags & DESC_BOX_ORIGIN) {
+                flags = flags | NODE_FLAG_ATTACHED;
+                res = -1;
+            } else if (parent == -2) {
+                res = road_box_scene_find(nat_map_n64(pos));
+            } else {
+                res = parent;
             }
-        return 0;
+            if (category == CATEGORY_COIN) {
+                res = -1;
+                NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(&node->uv[0])), (mat3_copy)(identity, node->uv));
+                flags = flags | NODE_FLAG_COIN;
+            }
+            if (num_humans < 2 || !(mflags & DESC_ONE_PLAYER))
+                node->node = scene_node_create(node->key, nat_map_n64(&node->uv[0]), (s16)res, (s32)flags);
+            if ((mflags & DESC_ATTACHED) && res >= 0) {
+                const Xform *owner = NAT_AT(models, res).obj;
+
+                node->soundPos[0] = node->soundPos[0] - owner->pos_x;
+                node->soundPos[1] = node->soundPos[1] - owner->pos_y;
+                node->soundPos[2] = node->soundPos[2] - owner->pos_z;
+            }
+            if (category == CATEGORY_SCENE && model_size(node->key) < 5.0e1f)
+                NAT_AT(models, node->node).flags |= SCENE_FLAG_DETAILED;
+            NAT_CALL(scene_node_world_pos(nat_map_n64(&node->pos[0]), node->node), (scene_node_world_pos)(node->pos, node->node));
+        }
+        if (md->value == -1.0f)
+            node->radius = model_size(node->key);
+        else
+            node->radius = md->value;
+        if (md->kind != KIND_PLAIN)
+            node->flags = (u8)(node->flags | 8);
+        if (model != NULL)
+            node->key = model->key;
+        else if (category == CATEGORY_SCENE)
+            node->key = venue_scene_key(venue_scene(index));
+        if (gstate & GSTATE_BATTLE) {
+            if (game_mode == MODE_BATTLE) {
+                ObjNode *entry = (ObjNode *)nat_obj_at(NAT_SID_ObjNode, obj_pool_alloc(nat_map_n64(&obj_pool)));
+
+                entry->obj = node;
+            }
+            pp_venue_object_node_activate(node);
+        }
+        return 1;
     }
+    return 0;
 }
 
 PPRet pp_thunk_venue_object_spawn_node(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_venue_object_spawn_node(a[0].v.i, (s16)a[1].v.i, a[2].v.i, a[3].v.i, (s8)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    {
+        u32 rec = a[0].v.i;
+        f32 pos[3] = { 0.0f, 0.0f, 0.0f };
+        s8 index = (s8)a[4].v.i;
+
+        if (a[3].v.i != 0) {
+            ModelNode *model = (ModelNode *)nat_obj_at(NAT_SID_ModelNode, rec);
+
+            r.i = (u32)pp_venue_object_spawn_node(NULL, model, (s16)a[1].v.i, pos, index, (s32)a[5].v.i, (s32)a[6].v.i);
+        } else {
+            AnimScene *scene = (AnimScene *)nat_obj_at(NAT_SID_AnimScene, rec);
+
+            if (a[2].v.i != 0) {
+                pos[0] = nt_rdf(a[2].v.i);
+                pos[1] = nt_rdf(a[2].v.i + 4);
+                pos[2] = nt_rdf(a[2].v.i + 8);
+            }
+            r.i = (u32)pp_venue_object_spawn_node(scene, NULL, (s16)a[1].v.i, pos, index, (s32)a[5].v.i, (s32)a[6].v.i);
+        }
+    }
     return r;
 }
 const PPPortInfo pp_info_venue_object_spawn_node = { "venue_object_spawn_node", 0x800ABCC8u, "iiiiiii", 'i', 32, pp_thunk_venue_object_spawn_node, 'g' };
-
-static /* scene_node_flags_get @ 0x800AC660 */
-u32 pp_scene_node_flags_get(s16 id)
-{
-    {
-        return (u32)pp_ld_s32(0x8012E700u + (u32)id * 68u + 0 /*Ent.flags*/);
-    }
-}
