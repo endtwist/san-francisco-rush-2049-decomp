@@ -423,6 +423,21 @@ static void on_timeout(int sig)
     RUN_EXIT(4);
 }
 
+/* PLAYABLE_REACH=1: every port reached, in order of first reach, with its call count (printed at exit) */
+static struct { const PPPortInfo *p; unsigned long n; } g_reach[4096]; static int g_nreach;
+static void reach_dump(void)
+{
+    for (int i = 0; i < g_nreach; i++) fprintf(stderr, "REACH %3d %-34s 0x%08X x%lu\n", i, g_reach[i].p->name, g_reach[i].p->addr, g_reach[i].n);
+}
+static void dev_reach(const PPPortInfo *p)
+{
+    static int armed;
+    int i;
+    if (!armed) { armed = 1; atexit(reach_dump); }
+    for (i = 0; i < g_nreach; i++) if (g_reach[i].p == p) { g_reach[i].n++; return; }
+    if (g_nreach < 4096) { g_reach[g_nreach].p = p; g_reach[g_nreach].n = 1; g_nreach++; }
+}
+
 static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
 {
     (void)user;
@@ -547,6 +562,7 @@ int main(int argc, char **argv)
         extern void (*race_load_spin_hook)(void);
         race_load_spin_hook = boot_os_spin;
     }
+    if (getenv("PLAYABLE_REACH")) pp_port_reach_hook = dev_reach;   /* development: per-port call counts and first-reach order, printed at the end */
     sbs_start();
     if (gcb_ua_on) {   /* after sbs_start (which may install its own reach hook): chain it */
         g_ua_prev_reach = pp_port_reach_hook;
@@ -572,6 +588,7 @@ int main(int argc, char **argv)
         boot_stats.pi_dmas, boot_stats.res_loads, boot_stats.inflates, boot_os_thread_count(),
         boot_os_stack_high_water(), boot_os_stack_slice(), pp_ld_u32(0x801174B4u), pp_ld_s32(0x8014A110u), pp_ld_s16(0x8014A108u));
     if (cfg.verbose || g_trace) boot_os_dump(stdout);
+    if (getenv("PLAYABLE_REACH")) reach_dump();
     if (g_pak_on)
         for (int p = 0; p < 4; p++) {
             unsigned long r = 0, w = 0; boot_pak_counts(p, &r, &w);

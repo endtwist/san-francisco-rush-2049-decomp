@@ -15,7 +15,7 @@
 #include "nat.h"
 
 typedef struct NbBuf { const void *p; u32 n64, size; void (*sync)(void *); } NbBuf;
-static NbBuf nb_bufs[8];
+static NbBuf nb_bufs[128];
 static int nb_nbufs;
 static u32 (*nb_prev_hook)(const void *);
 static int nb_hooked;
@@ -34,7 +34,7 @@ static inline u32 nb_hook(const void *p)
 static inline void *nb_register(void *b, u32 n64, u32 size)
 {
     if (!nb_hooked) { nb_prev_hook = nat_foreign_n64; nat_foreign_n64 = nb_hook; nb_hooked = 1; }
-    if (nb_nbufs == 8) pp_fault("nat_buf: too many buffers", n64);
+    if (nb_nbufs == 128) pp_fault("nat_buf: too many buffers", n64);
     nb_bufs[nb_nbufs].p = b; nb_bufs[nb_nbufs].n64 = n64; nb_bufs[nb_nbufs].size = size; nb_bufs[nb_nbufs].sync = NULL; nb_nbufs++;
     return b;
 }
@@ -118,18 +118,32 @@ static inline void nb_store_words(u32 a, const void *b, const void *orig, u32 n)
  * host copy of n words at address a when the function asks for it (NULL for address 0), registers it for nat_map_n64, and keeps the loaded words;
  * nb_views_end writes the words that changed back to the state and frees every view. A view that overlaps an earlier one is out of the function's
  * domain (the copies would disagree): pp_fault. Once the words are typed pointers the function does not need any of this. */
-#define NB_VIEWS 8
+#define NB_VIEWS 64
 static struct { u32 *p, *orig; u32 n64, n; } nb_view_tab[NB_VIEWS];
 static int nb_nviews;
+
+static inline void nb_view_drop_oldest(void)
+{
+    nb_store_words(nb_view_tab[0].n64, nb_view_tab[0].p, nb_view_tab[0].orig, nb_view_tab[0].n);
+    nb_free(nb_view_tab[0].p);
+    free(nb_view_tab[0].orig);
+    for (int k = 1; k < nb_nviews; k++) nb_view_tab[k - 1] = nb_view_tab[k];
+    nb_nviews--;
+}
 
 static inline void *nb_view(u32 a, u32 nwords)
 {
     int i;
     if (a == 0) return NULL;
     if ((a & 3u) != 0) pp_fault("nat_nb: unaligned view", a);
-    for (i = 0; i < nb_nviews; i++)
-        if (a < nb_view_tab[i].n64 + 4 * nb_view_tab[i].n && nb_view_tab[i].n64 < a + 4 * nwords) pp_fault("nat_nb: overlapping views", a);
-    if (nb_nviews == NB_VIEWS) pp_fault("nat_nb: too many views", a);
+    if (nat_is_attached()) {
+        /* the switch: a direct call has no thunk to end the views. The oldest view is written back when the table is full, and views may overlap */
+        while (nb_nviews == NB_VIEWS) nb_view_drop_oldest();
+    } else {
+        for (i = 0; i < nb_nviews; i++)
+            if (a < nb_view_tab[i].n64 + 4 * nb_view_tab[i].n && nb_view_tab[i].n64 < a + 4 * nwords) pp_fault("nat_nb: overlapping views", a);
+        if (nb_nviews == NB_VIEWS) pp_fault("nat_nb: too many views", a);
+    }
     nb_view_tab[nb_nviews].n64 = a; nb_view_tab[nb_nviews].n = nwords;
     nb_view_tab[nb_nviews].p = nb_load_words(a, nwords, &nb_view_tab[nb_nviews].orig);
     return nb_view_tab[nb_nviews++].p;

@@ -274,6 +274,7 @@ static u32 n64_off_in_struct(const NatStruct *s, size_t rem)
 
 static int cell_n64(const void *p, u32 *n64);       /* a pointer to a cell of a word of the caller's frame (nat_cell) */
 
+static u32 nat_alias_n64(const void *p);
 u32 nat_map_n64(const void *p)
 {
     init_tables();
@@ -333,6 +334,7 @@ u32 nat_map_n64(const void *p)
         u32 a = nat_foreign_n64(p);
         if (a != 0xFFFFFFFFu) return a;
     }
+    if (g_live) return nat_alias_n64(p);
     pp_fault("nat_map_n64: pointer is no native object", (u32)(uintptr_t)p);
     return 0;
 }
@@ -871,6 +873,41 @@ u32 *nat_cell(u32 n64)
     return &g_cell[g_ncell++].v;
 }
 
+/* Live mode: a host pointer that is no object of the native state (a local of a converted function, a buffer) handed to a callee that takes an N64 address gets a
+ * pseudo address; the 256 bytes behind it are registered as a "local" run, so the callee's accessors reach the host memory (words and halfwords as host values).
+ * The 16 most recent aliases are kept. */
+#define ALIAS_N 16
+#define ALIAS_BYTES 0x100u
+static struct { const u8 *host; u32 n64; } g_alias[ALIAS_N];
+static u32 g_alias_next;
+static u32 nat_alias_n64(const void *p)
+{
+    for (u32 i = 0; i < ALIAS_N; i++)
+        if (g_alias[i].host && (const u8 *)p >= g_alias[i].host && (const u8 *)p < g_alias[i].host + ALIAS_BYTES) return g_alias[i].n64 + (u32)((const u8 *)p - g_alias[i].host);
+    for (int tries = 0; tries <= ALIAS_N; tries++) {
+        u32 n64 = 0;
+        int ok = 0;
+        for (u32 k = 0; k < 16; k++) {
+            u32 a = 0x80840000u + 0x100u * k;
+            if (foreign_find_n64(PHYS(a)) == NULL) { n64 = a; ok = 1; break; }
+        }
+        if (ok) {
+            u32 i = g_alias_next++ % ALIAS_N;
+            if (g_alias[i].host) nat_foreign_remove(g_alias[i].host);
+            g_alias[i].host = p; g_alias[i].n64 = n64;
+            nat_foreign_add(n64, ALIAS_BYTES, (void *)p, ALIAS_BYTES, 0, 0, "local");
+            return n64;
+        }
+        {   /* every slot is taken: the oldest alias goes */
+            u32 i = g_alias_next % ALIAS_N;
+            if (g_alias[i].host) { nat_foreign_remove(g_alias[i].host); g_alias[i].host = NULL; }
+            g_alias_next++;
+        }
+    }
+    pp_fault("nat_map_n64: no pseudo address left", (u32)(uintptr_t)p);
+    return 0;
+}
+
 u32 nat_local_slot(u32 size)
 {
     static u32 next;
@@ -1106,8 +1143,31 @@ static void raw_w8(u32 a, u8 v)
     if (!own_word(pa)) { g_snap[pa] = v; return; }
     patch_byte(pa, v);
 }
-u16 nat_mem_r16(u32 a) { return (u16)(nat_mem_r8(a) << 8 | nat_mem_r8(a + 1)); }
-void nat_mem_w16(u32 a, u16 v) { nat_mem_w8(a, (u8)(v >> 8)); nat_mem_w8(a + 1, (u8)v); }
+/* a halfword of a "local" run is the host halfword (a struct member of the converted function), as its words are */
+static int fr_host_half(const NatForeign *f, u32 pa) { return f->what && !strcmp(f->what, "local") && !(pa & 1) && !(PHYS(f->n64) & 1) && pa - PHYS(f->n64) + 2 <= f->host_size; }
+static u16 raw_r16(u32 a)
+{
+    u32 pa = chk_addr(a);
+    if (g_nfor) { const NatForeign *f = fr_run(pa); if (f && fr_host_half(f, pa)) { u16 v; memcpy(&v, (const u8 *)f->host + (pa - PHYS(f->n64)), 2); return v; } }
+    return (u16)(raw_r8(a) << 8 | raw_r8(a + 1));
+}
+static void raw_w16(u32 a, u16 v)
+{
+    u32 pa = chk_addr(a);
+    if (g_nfor) { const NatForeign *f = fr_run(pa); if (f && fr_host_half(f, pa)) { memcpy((u8 *)f->host + (pa - PHYS(f->n64)), &v, 2); return; } }
+    raw_w8(a, (u8)(v >> 8)); raw_w8(a + 1, (u8)v);
+}
+u16 nat_mem_r16(u32 a)
+{
+    if (g_ncell) cells_sync_word(PHYS(a));
+    return raw_r16(a);
+}
+void nat_mem_w16(u32 a, u16 v)
+{
+    if (g_ncell) cells_sync_word(PHYS(a));
+    raw_w16(a, v);
+    if (g_ncell) cells_refresh_word(PHYS(a));
+}
 
 static u32 raw_r32(u32 a)
 {
@@ -1115,6 +1175,7 @@ static u32 raw_r32(u32 a)
     if (g_nfor) {
         const NatForeign *f = fr_run(pa);
         if (f && fr_host_word(f, pa)) { u32 v; memcpy(&v, (const u8 *)f->host + (pa - PHYS(f->n64)), 4); return v; }
+        if (f && f->what && !strcmp(f->what, "local") && !(pa & 1)) return (u32)raw_r16(a) << 16 | raw_r16(a + 2);   /* a struct smaller than a word, or its tail */
         if (f) goto bytes;
     }
     if (!(pa & 3)) {
@@ -1139,6 +1200,7 @@ static void raw_w32(u32 a, u32 v)
     if (g_nfor) {
         const NatForeign *f = fr_run(pa);
         if (f && fr_host_word(f, pa)) { memcpy((u8 *)f->host + (pa - PHYS(f->n64)), &v, 4); return; }
+        if (f && f->what && !strcmp(f->what, "local") && !(pa & 1)) { raw_w16(a, (u16)(v >> 16)); raw_w16(a + 2, (u16)v); return; }
         if (f) goto bytes;
     }
     if (!(pa & 3)) {

@@ -35,8 +35,7 @@ void pp_frame_submit_and_poll_inputs(void)
     gGameStateFlag = 1;
     message.type = 2750;
     message_addr = nat_local_addr(&message, sizeof message);
-    rom_osSendMesg(0x8002ECF8u, message_addr, 1);
-    nat_local_release(&message);
+    rom_osSendMesg(0x8002ECF8u, message_addr, 1);     /* the display thread reads the record while this thread waits for the reply: it lives until then */
     unk_80035471.unk_0_0 = 0;
     reply_addr = nat_local_addr(&reply, sizeof reply);
     (void)rom_osRecvMesg(0x8002ECC0u, reply_addr, 0);
@@ -44,6 +43,7 @@ void pp_frame_submit_and_poll_inputs(void)
     while (rom_osRecvMesg(0x8002ECC0u, reply_addr, 0) != -1) {
     }
     nat_local_release(&reply);
+    nat_local_release(&message);
     unk_80035471.unk_0_0 = 1;
     unk_80035470.unk_0_0 = 0;
     unk_801497F4 = nat_map_n64(gfxp);
