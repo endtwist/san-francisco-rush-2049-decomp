@@ -2317,3 +2317,9 @@ Code only; diffcheck, mutation, seeds and the G-ram comparison run once at the e
   `crash_effect`, `track_prop_sound_init`, `car_paint_palette_build`, `model_bbox_vertices`, `nat_track_u6.h`, the lucent-flag users, `options_defaults_init`) now build.
 - Builds: `game/runtime` library (production ports, registry, native state, stubscan link), `game` library, and a syntax check of the 1172 files that include
   `native/types.h` / `native/nat*.h`.
+
+## Round 5 integration (branch `native/r5-integration`, code only)
+
+Merged: `native/r5-B1`, `B2`, `B3`, `B4`, `U2-ghost-slots`, `U6-platform-threads`, `U7-mutation-bar`, `r5-U1-render-chain-cont`, the U3 tip (`worktree-wf_326f5cca-97d-2`), U4 (`d707ea2d`), U5 (`9ca07320`). Generated files (`types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`, the unblock tables, `schedule.*`, `shape_check.*`) are regenerated from the merged `heap_types.spec`.
+Spec conflicts decided: `PakEntry` takes the U2 members (`samples` +36, `image` +40; U3's `w36` / `data` renamed in its code), `PakNote` the B3 members (`func_arg` +12 for U3's `func2`, `ext_name` +52 for U3's `ext`, `name` 18 bytes; `image` / `bound` live on `PakEntry`), `GhostHeader` the U2 members (`ident_a` / `ident_b`). The road boxes (U1 `SceneBox` table) and the model nodes (U4 `ModelNode`) are the same 104-byte records: `SceneBox`, `SceneBoxTable` and the typed `scene_boxes` are dropped, `scene_boxes` stays the generated word and `trk_scenery_cull` reads `ModelNode` records made at their N64 addresses (a heap table and per-node objects would overlap in `nat_obj_at`). `scenery_first` (U1) replaces `unk_80149D90.unk_0` in `model_node_tree_create`.
+`converted.tsv`: new rows and rows of files changed since `native/loop` are NOTRUN; the single test pass fills them in. Builds: game/runtime lib and stubscan, game lib, `-fsyntax-only` over every file that includes `native/types.h` or `native/nat*.h`. No tests run.
