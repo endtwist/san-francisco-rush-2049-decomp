@@ -2323,3 +2323,11 @@ root scorch_ring 0x80399A70 ScorchRing 1 fixed
 struct SceneObj 48 heap
   m 0  f32[9]
   t 36 f32[3]
+#   round 4 (U6, race_prepare_step): the fog colour of a track, three bytes a row, 19 rows (the track slot old_trans[4].unlocked is kept below 0x13) from 0x80114658
+#   (the generated battle_state had the first row only, as color_r / color_g / color_b)
+struct FogColor 3
+  r 0 u8
+  g 1 u8
+  b 2 u8
+extend battle_state
+  fog 4 FogColor[19:3]
