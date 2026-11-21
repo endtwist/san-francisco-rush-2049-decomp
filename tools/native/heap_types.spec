@@ -2760,3 +2760,13 @@ extend stunt_tricks
   two_wheel_start 60 f32
   two_wheel_end 64 f32
   combo_start 84 f32
+#   the part tables a race reads for each car (race_init): row 0 is the default of each of the 13 cars (`defaults`), rows 1 to 4 (13 bytes each, from +13) are
+#   the part a local player chose (`chosen`, row - 1 times 13 plus the car); the stride of the four tables is 0x44, the fifth is car_tex_index
+extend car_trans
+  chosen 13 s8[52]
+extend car_engine
+  chosen 13 s8[52]
+extend car_tire
+  chosen 13 s8[52]
+extend car_frame
+  chosen 13 s8[52]

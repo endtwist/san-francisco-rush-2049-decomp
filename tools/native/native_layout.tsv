@@ -1559,17 +1559,14 @@ root	unk_80110E78		0x80110E85	0	9	1	9	be	struct	unk_80110E78_t
 root	unk_80110E87		0x80110E87	0	24	1	24	be	struct	unk_80110E87_t			
 root	gear_ratios		0x80110EC0	0	192	1	192	be	struct	GearRatios			
 root	tire_gear_scale		0x80110F80	0	24	7	24	be	struct	GearScaleRow			
-root	car_trans		0x8011103C	0	14	1	14	be	struct	car_trans_t			
-root	unk_8011104A		0x8011104A	0	93	1	93	be	struct	unk_8011104A_t			
-root	car_engine		0x80111080	0	14	1	14	be	struct	car_engine_t			
+root	car_trans		0x8011103C	0	65	1	65	be	struct	car_trans_t			
+root	car_engine		0x80111080	0	65	1	65	be	struct	car_engine_t			
 root	torque_factors		0x801110C4	0	12	9	12	be	struct	TorqueFactorRow			
 root	tire_scale		0x80111130	0	12	6	12	be	struct	TireScaleRow			
-root	car_tire		0x8011119C	0	14	1	14	be	struct	car_tire_t			
-root	unk_801111AA		0x801111AA	0	1	25	1	be	s8				1081
+root	car_tire		0x8011119C	0	65	1	65	be	struct	car_tire_t			
 root	antispin_gain		0x801111E0	0	12	5	12	be	struct	AntispinRow			
 root	arr_8011121C		0x8011121C	0	4	5	4	be	f32				2
-root	car_frame		0x80111230	0	14	1	14	be	struct	car_frame_t			
-root	unk_8011123E		0x8011123E	0	1	25	1	be	s8				1249
+root	car_frame		0x80111230	0	65	1	65	be	struct	car_frame_t			
 root	mass_part_value		0x80111274	0	4	6	4	be	struct	mass_part_value_t			
 root	car_param_idx		0x8011128C	0	68	1	68	be	struct	CarParamIdx			
 root	car_param_vals		0x801112D0	0	12	1	12	be	struct	CarParamVals			
@@ -13614,15 +13611,15 @@ member	car_colour_t	current	0xD	1	1	1	1	be	s8			N3.tsv	2
 member	gear_ratio_t	ratio	0x4	0	4	1	4	be	f32			N1.tsv	2
 member	gear_ratio_80110EC0_t	ratio	0x0	0	4	1	4	be	f32			N1.tsv	1
 member	car_trans_t	defaults	0x0	0	1	13	1	be	s8			heap_types.spec	20
-member	car_trans_t	current	0xD	13	1	1	1	be	s8			N3.tsv	2
+member	car_trans_t	chosen	0xD	13	1	52	1	be	s8			heap_types.spec	20
 member	car_engine_t	defaults	0x0	0	1	13	1	be	s8			heap_types.spec	20
-member	car_engine_t	current	0xD	13	1	1	1	be	s8			N3.tsv	2
+member	car_engine_t	chosen	0xD	13	1	52	1	be	s8			heap_types.spec	20
 member	engine_torque_scale_t	scale	0x0	0	4	1	4	be	f32			N1.tsv	1
 member	car_tire_t	defaults	0x0	0	1	13	1	be	s8			heap_types.spec	20
-member	car_tire_t	current	0xD	13	1	1	1	be	s8			N3.tsv	3
+member	car_tire_t	chosen	0xD	13	1	52	1	be	s8			heap_types.spec	20
 member	antispin_gain_t	gain	0x0	0	4	1	4	be	f32			N1.tsv	1
 member	car_frame_t	defaults	0x0	0	1	13	1	be	s8			heap_types.spec	20
-member	car_frame_t	current	0xD	13	1	1	1	be	s8			N3.tsv	2
+member	car_frame_t	chosen	0xD	13	1	52	1	be	s8			heap_types.spec	20
 member	mass_part_value_t	value	0x0	0	4	1	4	be	f32			N1.tsv	2
 member	car_part4_t	default_0_	0x0	0	1	1	1	be	s8			N3.tsv	5
 member	car_part4_t	current	0xD	1	1	1	1	be	s8			N3.tsv	6
@@ -41739,12 +41736,6 @@ member	unk_80110E87_t	unk_1	0x1	1	1	3	1	be	u8			access trace	36
 member	unk_80110E87_t	unk_7	0x7	4	1	6	1	be	u8			access trace	54
 member	unk_80110E87_t	unk_D	0xD	10	1	1	1	be	s8		unk_D_u8:u8	access trace	170
 member	unk_80110E87_t	unk_E	0xE	11	1	10	1	be	u8			access trace	20
-member	unk_8011104A_t	unk_0	0x0	0	1	1	1	be	u8			access trace	12
-member	unk_8011104A_t	unk_1	0x1	1	1	1	1	be	s8		unk_1_u8:u8	access trace	951
-member	unk_8011104A_t	unk_2	0x2	2	1	12	1	be	u8			access trace	126
-member	unk_8011104A_t	unk_E	0xE	14	1	1	1	be	s8		unk_E_u8:u8	access trace	172
-member	unk_8011104A_t	unk_F	0xF	15	1	10	1	be	u8			access trace	20
-member	unk_8011104A_t	unk_44	0x44	25	1	25	1	be	s8			access trace	1081
 member	unk_80111656_t	unk_0	0x0	0	1	12	1	be	u8			access trace	10810
 member	unk_80111656_t	unk_D	0xD	12	1	12	1	be	u8			access trace	24
 member	unk_80111656_t	unk_44	0x44	24	1	12	1	be	s8			access trace	10810

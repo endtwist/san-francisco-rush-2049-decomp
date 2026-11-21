@@ -1,155 +1,232 @@
 /*
  * race_init — race and car set-up at the start of a race.
  *
- * Rebuilds every car (0x808 bytes each, from 0x8014A250) and race record (0x3B8
- * bytes each, from 0x80152818) from the slot table at 0x80153E88: eight bytes per
+ * Rebuilds every car (cars[]) and race record (game_car[]) from the slot table slots[]: eight bytes per
  * slot (body, options, grid place, flags with 0x80 = present, owner kind). Owner
  * kind 0 is a drone (AI), 6 a local player and 7 an absent battle or stunt slot;
  * the others are driven from an input struct. Each present slot gets its start
  * point, bounds and radius from the body's box, and then the AI schedule is set.
  *
  * ROM: 0x800EC2F8 (1564 bytes)
+ * Native: the part a car takes from the tables of the model is part_table (row 0 the default of the car, rows 1 to 4 what a local player chose, the
+ * fifth table is car_tex_index); the bounds of a body are bounds[]; the input struct of a car is players[i]; the AI schedule words are ai_sched_row and
+ * track_801527A4.sched_row. race_record_init and car_slots_clear are direct calls.
+ *
+ * dc-direct: 0x800EC270=race/race.c, 0x800B27E4=render/car_slots_clear.c
  */
-#include "runtime/pp_rt.h"
-#include "race/race.h"
 #include <math.h>
-#include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "runtime/pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
-#define G_NCARS     0x80152744u   /* s8 active car count (rebuilt here) */
-#define G_NSLOTS    0x801543CAu   /* s16 */
-#define G_CARS      0x8014A250u
-#define G_PREC      0x80152818u
-#define G_SLOTS     0x80153E88u
-#define G_CAR_OBJ   0x80110D08u
-#define G_NHUMANS   0x8014A108u
-#define G_INPUT     0x8014A118u
-#define G_PADKIND   0x80146180u   /* s8[] */
-#define G_ROUTE     0x80151CE8u   /* +2 first, +8 count (s16) */
-#define G_BOUNDS    0x8011F844u
-#define G_STATE     0x801174B4u
+void pp_race_record_init(Car *car, CarData *rec);
+void car_slots_clear(s32 car);
 
-static const u32 tab_addr[5] = { 0x8011103Cu, 0x80111080u, 0x8011119Cu, 0x80111230u, 0x8011157Cu };   /* ROM addresses (lui/lb immediates) */
+#define CARS 6                  /* car records */
+#define PART_ROW_SIZE 13        /* one byte per car body in each part table */
+#define PART_COUNT 5            /* tables: transmission, engine, tires, frame, texture */
+#define SLOT_PRESENT 0x80       /* SlotStatus.flags_6_: the slot is in the race */
+#define KIND_DRONE 0            /* SlotStatus.kind_7 */
+#define KIND_LOCAL 6
+#define OWNER_AI 1              /* Car.kind */
+#define OWNER_INPUT 2
+#define PAD_KIND_A 1            /* padkind value and the input flags it sets */
+#define PAD_KIND_B 2
+#define INPUT_FLAGS_A 0x70
+#define INPUT_FLAGS_B 0x10
+#define BATTLE_ARENA_ROWS 7     /* the AI schedule rows of the battle arena follow the others */
+#define GSTATE_ATTRACT 8
 
-static s8 tab(int t, s32 row, u32 car)
+/* a car body's byte of part table t on row `row` (row 0: the default of the body; rows 1 to 4: the part a local player chose) */
+static s8 part_table(s32 t, s32 row, u32 body)
 {
-    return pp_ld_s8(tab_addr[t] + (u32)(row * 13) + pp_ld_u8(car + 8));
+    const s8 *defaults;
+    const s8 *chosen;
+
+    switch (t) {
+    case 0:
+        defaults = car_trans.defaults;
+        chosen = car_trans.chosen;
+        break;
+    case 1:
+        defaults = car_engine.defaults;
+        chosen = car_engine.chosen;
+        break;
+    case 2:
+        defaults = car_tire.defaults;
+        chosen = car_tire.chosen;
+        break;
+    case 3:
+        defaults = car_frame.defaults;
+        chosen = car_frame.chosen;
+        break;
+    default:
+        return NAT_AT(car_tex_index, row * PART_ROW_SIZE + (s32)body);
+    }
+    if (row == 0)
+        return defaults[nat_index((s32)body, PART_ROW_SIZE, __LINE__)];
+    return chosen[nat_index((row - 1) * PART_ROW_SIZE + (s32)body, 4 * PART_ROW_SIZE, __LINE__)];
 }
 
-static void set_options(u32 car, u32 rec, u32 slot)
+static void set_options(Car *car, CarData *rec, const SlotStatus *slot)
 {
-    pp_st_s8(car + 0x7CD, (s8)pp_ld_u8(slot + 2));
-    pp_st_s8(car + 0x7CE, (s8)pp_ld_u8(slot + 3));
-    pp_st_s8(car + 0x7CF, (s8)pp_ld_u8(slot + 4));
-    pp_st_s8(car + 0x7DD, 1);
-    pp_st_s8(rec + 0xEC, 1);
+    car->tune = (s8)slot->car_type;
+    car->variant = (s8)slot->tune_3_;
+    car->style = (s8)slot->variant_4_;
+    car->data_valid_7DD_ = 1;
+    rec->data_valid_EC_ = 1;
 }
 
 static void init_slot(s32 i)
 {
-    u32 car = G_CARS + (u32)i * 0x808u, rec = G_PREC + (u32)i * 0x3B8u, slot = G_SLOTS + (u32)i * 8u;
-    f32 keep = pp_ld_f32(car + 0x718);
-    for (u32 j = 0; j < 0x808u; j++) pp_st_s8(car + j, 0);
-    pp_st_f32(car + 0x718, keep);
-    for (u32 j = 0; j < 0x3B8u; j++) pp_st_s8(rec + j, 0);
+    Car *car = &NAT_AT(cars, i);
+    CarData *rec = &NAT_AT(game_car, i);
+    const SlotStatus *slot = &NAT_AT(slots, i);
+    f32 keep = car->fastin_modeltime;
+    s32 grid;
+    s32 n;
 
-    pp_st_s16(car + 0x7CA, (s16)(pp_ld_u8(slot + 7) == 0));
-    pp_st_u32(car, LD(car_obj));
-    pp_st_s8(rec + 0x35E, 2);
-    pp_st_s8(rec + 0x35C, -1);
-    pp_st_s8(rec + 0x35D, pp_ld_s8(rec + 0x35E));
-    s32 grid = pp_ld_u8(slot + 7) == 6 ? 6 - i : i - LD(g_num_humans) + 1;
-    pp_st_f32(rec + 0x100, (f32)-grid);
-    pp_st_s8(car + 0x7EB, 1);
-    pp_st_s8(car + 0x7EA, 1);
-    pp_st_s8(rec + 0x311, -1);
-    pp_st_s8(rec + 0x309, pp_ld_s8(car + 0x7EB));
-    pp_st_s16(car + 0x7E6, 0);
-    pp_st_f32(car + 0x7EC, 1.0f);
-    pp_st_f32(car + 0x7F0, 1.0f);
-    pp_st_f32(rec + 0x104, -100.0f);
-    pp_st_f32(car + 0x400, 1.0f);
-    pp_st_s16(car + 0x7C4, 0);
-    pp_st_s16(car + 0x6C4, -1);
-    pp_st_s8(rec + 0x358, 0);
-    pp_st_s32(car + 0x3FC, -1);
-    car_slots_clear(rec);
+    memset(car, 0, sizeof *car);
+    car->fastin_modeltime = keep;
+    memset(rec, 0, sizeof *rec);
 
-    pp_st_s16(car + 0x7C8, (s16)((pp_ld_u8(slot + 6) & 0x80u) != 0));
-    if (pp_ld_s16(car + 0x7C8) == 0) return;
+    car->s7CA = (s16)(slot->kind_7 == KIND_DRONE);
+    car->tires = car_spec_table[0].spec;
+    rec->saved_render_state = 2;
+    rec->slot_35C = -1;
+    rec->render_state = rec->saved_render_state;
+    grid = slot->kind_7 == KIND_LOCAL ? 6 - i : i - num_humans + 1;
+    rec->distance_100 = (f32)-grid;
+    car->done_b = 1;
+    car->done_a = 1;
+    rec->collide_count_311_ = -1;
+    rec->collidable_309 = car->done_b;
+    car->drone_target = 0;
+    car->drone_scale_7EC = 1.0f;
+    car->time_boost = 1.0f;
+    rec->last_distance = -100.0f;
+    car->scale = 1.0f;
+    car->path_node = 0;
+    car->respawn = -1;
+    rec->clear = 0;
+    car->sound = -1;
+    car_slots_clear(i);
 
-    s32 n = LD(g_num_cars);
-    pp_st_s16(G_CARS + (u32)(n * 0x808) + 0x7C6, (s16)i);
-    ST(g_num_cars, (s8)(n + 1));
-    pp_st_s8(rec + 0x35B, (s8)i);
-    pp_st_s8(rec + 0xEE, (s8)pp_ld_u8(slot + 5));
-    pp_st_s8(car + 0x7CC, (s8)(pp_ld_u8(slot + 7) < 6 ? 1 : 2));
-    if (pp_ld_s8(car + 0x7CC) == 2) {
-        pp_st_u32(rec + 0x380, G_INPUT + (u32)i * 0x4Cu);
-        s32 k = pp_ld_s8(G_PADKIND + (u32)i);
-        if (k == 1) { pp_st_s32(rec + 0xE8, 0x70); pp_st_s32(car + 0x7D4, 0x70); }
-        else if (k == 2) { pp_st_s32(rec + 0xE8, 0x10); pp_st_s32(car + 0x7D4, 0x10); }
+    car->in_game_7C8 = (s16)((slot->flags_6_ & SLOT_PRESENT) != 0);
+    if (car->in_game_7C8 == 0)
+        return;
+
+    n = num_cars;
+    NAT_AT(cars, n).slot_7C6 = (s16)i;
+    num_cars = (s8)(n + 1);
+    rec->pl_car = (s8)i;
+    rec->place_EE = (s8)slot->selection_5;
+    car->kind = (s8)(slot->kind_7 < KIND_LOCAL ? OWNER_AI : OWNER_INPUT);
+    if (car->kind == OWNER_INPUT) {
+        s32 pad = NAT_AT(padkind, i);
+
+        rec->pl_input = &NAT_AT(players, i);
+        if (pad == PAD_KIND_A) {
+            rec->flags_E8 = INPUT_FLAGS_A;
+            car->flags = INPUT_FLAGS_A;
+        } else if (pad == PAD_KIND_B) {
+            rec->flags_E8 = INPUT_FLAGS_B;
+            car->flags = INPUT_FLAGS_B;
+        }
     }
-    if (pp_ld_u32(rec + 0x380) != 0) {
-        s32 row = pp_ld_s16(car + 0x7C6) + 1;
-        pp_st_s8(car + 8, (s8)pp_ld_u8(slot + 1));
-        pp_st_s8(car + 9, (s8)pp_ld_u8(pp_ld_u32(rec + 0x380) + 0x42));
-        pp_st_s8(car + 10, (s8)((pp_ld_s8(car + 9) & 1) ^ 1));
-        for (int t = 0; t < 5; t++) pp_st_s8(car + 11 + (u32)t, tab(t, row, car));
+    if (rec->pl_input != NULL) {
+        s32 row = car->slot_7C6 + 1;
+
+        car->car_type = slot->model;
+        car->transmission_type = (s8)rec->pl_input->active;
+        car->autotrans = (s8)((car->transmission_type & 1) ^ 1);
+        car->tune_type_B = part_table(0, row, car->car_type);
+        car->category = part_table(1, row, car->car_type);
+        car->traction_type = part_table(2, row, car->car_type);
+        car->mass_type = part_table(3, row, car->car_type);
+        car->body_type = part_table(4, row, car->car_type);
         set_options(car, rec, slot);
-    } else if (pp_ld_s16(car + 0x7CA) != 0) {
-        pp_st_s8(car + 8, (s8)pp_ld_u8(slot + 1));
-        pp_st_s8(car + 9, 0);
-        pp_st_s8(car + 10, 1);
-        pp_st_s8(car + 11, tab(0, 0, car));
-        STR(Car, car, category, (s8)(pp_ld_s16(car + 0x7C6) & 3));
-        STR(Car, car, traction_type, tab(2, 0, car));
-        STR(Car, car, mass_type, tab(3, 0, car));
-        pp_st_s8(car + 15, tab(4, 0, car));
+    } else if (car->s7CA != 0) {
+        car->car_type = slot->model;
+        car->transmission_type = 0;
+        car->autotrans = 1;
+        car->tune_type_B = part_table(0, 0, car->car_type);
+        car->category = (s8)(car->slot_7C6 & 3);
+        car->traction_type = part_table(2, 0, car->car_type);
+        car->mass_type = part_table(3, 0, car->car_type);
+        car->body_type = part_table(4, 0, car->car_type);
         set_options(car, rec, slot);
     }
-    pp_st_s16(car + 0x7E2, 0);
-    s32 nx = pp_ld_s16(car + 0x7E2) + 1;                 /* inlined 0x800B930C */
-    if (nx == LD(cp_hdr.count)) nx = LD(cp_hdr.loop_checkpoint);
-    pp_st_s16(car + 0x7E4, (s16)nx);
-    rom_race_record_init(car, rec);
-    if (pp_ld_u32(rec + 0x380) == 0 && pp_ld_s16(car + 0x7CA) == 0) {
-        u32 b = G_BOUNDS + pp_ld_u8(car + 8) * 16u;
+    car->last_cp = 0;
+    {
+        s32 next = car->last_cp + 1;                    /* inlined 0x800B930C */
+
+        if (next == cp_hdr.count)
+            next = cp_hdr.loop_checkpoint;
+        car->next_cp = (s16)next;
+    }
+    pp_race_record_init(car, rec);
+    if (rec->pl_input == NULL && car->s7CA == 0) {
+        const bounds_t *b = &NAT_AT(bounds, car->car_type);
         f32 v;
-        v = pp_ld_f32(b + 8);   pp_st_f32(car + 0x10C, v); pp_st_f32(car + 0xF4, v);
-        v = -pp_ld_f32(b + 8);  pp_st_f32(car + 0x118, v); pp_st_f32(car + 0x100, v);
-        v = pp_ld_f32(b + 12);  pp_st_f32(car + 0x104, v); pp_st_f32(car + 0xF8, v);
-        v = pp_ld_f32(b + 12);  pp_st_f32(car + 0x11C, v); pp_st_f32(car + 0x110, v);
-        v = pp_ld_f32(b + 0);   pp_st_f32(car + 0x108, v); pp_st_f32(car + 0xFC, v);
-        v = -pp_ld_f32(b + 4);  pp_st_f32(car + 0x120, v); pp_st_f32(car + 0x114, v);
-        f32 front = pp_ld_f32(b + 0), rear = pp_ld_f32(b + 4);
-        f32 m = front > rear ? front : rear;
-        f32 side = pp_ld_f32(b + 8), h = pp_ld_f32(b + 12);
-        pp_st_f32(car + 0x654, sqrtf(m * m + side * side + h * h));
+        f32 front;
+        f32 rear;
+        f32 m;
+        f32 side;
+        f32 h;
+
+        v = b->side;
+        car->BODYR_2_x = v;
+        car->BODYR_0_x = v;
+        v = -b->side;
+        car->BODYR_3_x_118 = v;
+        car->BODYR_1_x_100 = v;
+        v = b->height;
+        car->BODYR_1_y = v;
+        car->BODYR_0_y_F8 = v;
+        v = b->height;
+        car->BODYR_3_y = v;
+        car->BODYR_2_y_110 = v;
+        v = b->front;
+        car->BODYR_1_z_108 = v;
+        car->BODYR_0_z = v;
+        v = -b->rear;
+        car->BODYR_3_z_120 = v;
+        car->BODYR_2_z = v;
+        front = b->front;
+        rear = b->rear;
+        m = front > rear ? front : rear;
+        side = b->side;
+        h = b->height;
+        car->colrad = sqrtf(m * m + side * side + h * h);
     }
 }
 
 /* 0x800EC2F8 */
+void race_init(void);
+
 void race_init(void)
 {
-    ST(g_num_cars, 0);
     s32 i;
-    for (i = 0; i < pp_ld_s16(G_NSLOTS); i++) init_slot(i);
-    for (i = pp_ld_s16(G_NSLOTS); i < 6; i++) {
-        u32 car = G_CARS + (u32)i * 0x808u;
-        pp_st_s16(car + 0x7CA, (s16)(LD(slots, i, kind) == 0));
-        pp_st_s8(car + 0x7CC, 0);
-        pp_st_s16(car + 0x7C8, 0);
+
+    num_cars = 0;
+    for (i = 0; i < num_slots; i++)
+        init_slot(i);
+    for (i = num_slots; i < CARS; i++) {
+        NAT_AT(cars, i).s7CA = (s16)(NAT_AT(slots, i).kind_7 == KIND_DRONE);
+        NAT_AT(cars, i).kind = 0;
+        NAT_AT(cars, i).in_game_7C8 = 0;
     }
-    if (LD(g_gstate) & 8u) {
-        ST(cars, 0, transmission_type, 0);
-        ST(cars, 0, flag, 1);
+    if (gstate & GSTATE_ATTRACT) {
+        cars[0].transmission_type = 0;
+        cars[0].autotrans = 1;
     }
-    ST(g_final_lap, 0);
-    pp_st_s16(0x80153E84u, LD(ai_count));
-    if (pp_ld_s16(0x80153FD2u) >= 2) pp_st_s16(0x80153E84u, (s16)(pp_ld_s16(0x80153E84u) + 7));
-    pp_st_s16(0x80153F08u, pp_ld_s16(0x80153E84u));
-    pp_st_s16(0x80153F24u, -1);
-    pp_st_s16(0x80153F40u, 0);
+    final_lap = 0;
+    ai_sched_row = ai_count;
+    if (local_player_count >= 2)
+        ai_sched_row = (s16)(ai_sched_row + BATTLE_ARENA_ROWS);
+    track_801527A4.sched_row = ai_sched_row;
+    ai_sched_col = -1;
+    track_801527A4.ai_cursor = 0;
 }
