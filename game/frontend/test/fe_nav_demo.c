@@ -9,7 +9,7 @@
  * 0x80000 at once) are reported separately: the ROM main loop re-enters the
  * frame function without a VI there, so the emulator cannot sample them.
  * Also checks that each screen's draw callback produces the ROM strings. */
-#include "../fe_frontend.h"
+#include "mirror/fe_frontend.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

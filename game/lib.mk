@@ -62,17 +62,6 @@ LIB_SRCS := \
   frontend/fe10_trackframe.c \
   frontend/fe10_tracksetup.c \
   frontend/fe10_video.c \
-  frontend/fe_draw_main_menu.c \
-  frontend/fe_draw_mode_select.c \
-  frontend/fe_ext.c \
-  frontend/fe_frontend.c \
-  frontend/fe_mode_select.c \
-  frontend/fe_ram.c \
-  frontend/fe_registry.c \
-  frontend/fe_state.c \
-  frontend/fe_t3.c \
-  frontend/fe_t3_gen.c \
-  frontend/fe_ui_core.c \
   hud/hud.c \
   input/input.c \
   modes/ghost.c \

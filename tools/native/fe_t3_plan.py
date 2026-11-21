@@ -6,7 +6,7 @@ the callers of each translation, and the lane split of the functions with no nat
 implementation. Run from the repo root: python3 tools/native/fe_t3_plan.py"""
 import collections, json, os, re, subprocess
 
-GEN = 'game/frontend/fe_t3_gen.c'
+GEN = 'game/frontend/test/mirror/fe_t3_gen.c'
 OUT = 'tools/native/fe_t3_plan.json'
 
 def is_test(root):

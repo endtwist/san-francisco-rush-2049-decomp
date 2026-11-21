@@ -5,7 +5,7 @@
  * doubles in even/odd pairs, low word in the even register). */
 #ifndef MIPSI_H
 #define MIPSI_H
-#include "../fe_ram.h"
+#include "mirror/fe_ram.h"
 
 typedef struct Cpu {
     u32 r[32];
