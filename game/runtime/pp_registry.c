@@ -591,4 +591,22 @@ static void pp_cr_leave(int pushed, const PPRet *r)
     for (u32 j = 0; j < f->nt; j++) f->bm[f->t[j].w >> 3] = 0;
     f->nt = 0;
 }
+
+/* diffcheck, thread mains (`dc-park:` in the header of the converted file): the function under test has asked for a message the replayed call log
+ * has no answer for and would block on it for good. The harness leaves it by longjmp; this closes its record as a return with no value (the frames of
+ * the calls still open above it are dropped), so the reference run writes the case like any other. */
+void pp_cr_park_finish(void)
+{
+    while (cr_nf > 1) {
+        CRFrame *f = &cr_f[--cr_nf];
+        for (u32 j = 0; j < f->nt; j++) f->bm[f->t[j].w >> 3] = 0;
+        f->nt = 0; f->nk = 0;
+    }
+    if (cr_nf == 1) {
+        PPRet z;
+        memset(&z, 0, sizeof z);
+        cr_depth = 1;
+        pp_cr_leave(1, &z);
+    }
+}
 #endif

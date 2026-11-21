@@ -8,6 +8,7 @@
  * completion queue stored at 0x80153F10+12. The argument is ignored.
  *
  * ROM: 0x8008AC74 (144 bytes)
+ * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
  */
 #include "pp_rt.h"
 #include "native/types.h"

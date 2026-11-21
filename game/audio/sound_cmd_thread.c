@@ -31,6 +31,7 @@
  * driver can handle messages one at a time without running the loop.
  *
  * ROM: 0x800992AC (2180 bytes)
+ * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
  * Native: a command block is a SndCmdSlot of the command pool (the thread's message word is its N64 address; the scheduler's retrace message is a
  * record outside the model whose first s16 is read through nat_peek_u32), a sound is a heap record (heap_800992AC_5440, SndNode) reached through the
  * command's node member or through the node address in its +4 word, the sound lists are the head words of the model (snd_playing_list.head, list2),
@@ -69,7 +70,7 @@ void pp_sound_cmd_thread(u32 a0)
 {
     static struct {
         u8 client[8];    /* the OSScClient: next client, message queue (bytes in N64 order, as the callees write them) */
-        u8 message[4];   /* the message word osRecvMesg stores (big-endian) */
+        u32 message;     /* the message word osRecvMesg stores (a host word: the callee's write into the local is applied as a word) */
     } frame;
     u32 fa;
 
@@ -80,7 +81,7 @@ void pp_sound_cmd_thread(u32 a0)
     osScAddClient(SCHEDULER, fa + (u32)offsetof(__typeof__(frame), client), CMDQ);
     for (;;) {
         rom_osRecvMesg(CMDQ, fa + (u32)offsetof(__typeof__(frame), message), 1);
-        musyx_sound_cmd_handle(((u32)frame.message[0] << 24) | ((u32)frame.message[1] << 16) | ((u32)frame.message[2] << 8) | frame.message[3]);
+        musyx_sound_cmd_handle(frame.message);
     }
 }
 
@@ -393,6 +394,13 @@ static void dispatch(const SndCmdSlot *cmd)
 PPRet pp_thunk_sound_cmd_thread(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
+    /* thunk-side glue (it goes with the switch to native state): the sound a command slot names is a heap record the image import does not make */
+    for (u32 i = 0; i < 128; i++) {
+        SndCmdSlot *slot = &arr_80142DD8[i];
+
+        if (slot->node != NULL && nat_obj_n64(slot->node) == 0)
+            slot->node = (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, nat_map_n64(slot->node));
+    }
     pp_sound_cmd_thread(a[0].v.i);
     return r;
 }
