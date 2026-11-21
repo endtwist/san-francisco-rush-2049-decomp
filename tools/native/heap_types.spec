@@ -2540,3 +2540,8 @@ global ghost_save_row 0x80144DA0 s32
 #   0x8013E5D8; the cell and the slot of a note are at index port * 16 + file
 root ghost_profile_refs 0x8013C128 ProfileRef 64 fixed
 root ghost_profile_slots 0x8013E5D8 ProfileSlot 64 fixed
+#   the four ghost slots the front end binds (0x80152698: pak_ghost_save clears the one that holds the entry it replaces; ghost_slot_bind sets them): each word is the
+#   entry slot (PakEntrySlot) bound to the slot. Replaces slot_table (+0) and the first word of ghost_8015269C.
+struct GhostBind 4
+  slot 0 ptr PakEntrySlot
+root ghost_binds 0x80152698 GhostBind 4 fixed

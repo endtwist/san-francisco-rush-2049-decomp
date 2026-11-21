@@ -1,116 +1,158 @@
 /*
- * pak_ghost_save (hand port, moved out of fe10_ptpak.c).
+ * pak_ghost_save — saves the ghost run of a controller into a Controller Pak note, or drops it.
+ *
+ * Arguments are the controller (port), the player's profile handle, the ghost entry slot to save and a discard flag; returns 1 / 0.
+ * The ghost g is the entry's data handle's block (GhostHeader). With discard set the ghost's buffer is released (ghost_record_insert (g, g + 0x58)),
+ * its data handle freed under the lock queue 0x80152770 and the slot's entry cleared; the result is 1.
+ * Otherwise an older ghost on the pak of the same track / car / name / mode (the entry list 0x80152028: the entry's note on the port, its name
+ * (+10), its two identity words (+24 / +28) and its track and mode bytes against g's name (+22), identity (+40 / +44), player (+6) and mode (+7))
+ * is removed first: the ghost bind that holds its slot is cleared (ghost_binds[4]), ghost_slot_bind (slot, 0, 0) is asked to release it and, when it
+ * says so, its ghost buffer is released and its note deleted. Then the note "<profile note name> <player + 1><extension>" (sprintf; the extension
+ * is one of two strings by the mode byte) is created with pak_note_open (port, name, 0x801211F4, the ghost's size from heap_block_size, 0x3544,
+ * 0x4E525545), the callbacks 0x80094C28 / 0x800949D4 installed in it, the ghost copied into the note image, the old data handle freed under the
+ * lock, the image range marked dirty and written (pak_note_flush_locked, pak_port_flush), the image released, the entry's data and the word at +36
+ * cleared and the slot inserted into the list at 0x80152020 before the first entry whose time (+32) is above this one's. A pak_note_open that fails gives 0.
+ *
+ * Native: the profile is players[0].handle_48 (default_car_t -> ProfileSlot -> its note handle -> PakNote name), the slot a PakEntrySlot -> PakEntry
+ * (data = GhostHandle -> GhostHeader, note, track, hhigh, name, ident_a / ident_b, score, w36), the entry list the ghost_refs_b chain as ghost_record_match
+ * reads it (the thunk makes the head word the slot it names). The name buffer is the original's frame slot (frame 0xB8, +0x90: the callees sprintf and
+ * pak_note_open take its address). Every callee (the heap, the lock queue, ghost_record_insert, ghost_slot_bind, pak_note_*, the lists, strcmp,
+ * memcpy, sprintf) is a registry call with N64 addresses of the typed objects until the switch. An entry slot without an entry or a ghost without a
+ * block is a fault (the original read low memory).
  *
  * ROM: 0x800CC040 (896 bytes)
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#undef pak_ghost_save   /* rom_calls.h: the registry call macro of this function */
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
 
-/* ---- 0x800CC040 ghost record save  ----------------------------------------------
- * o32 (a0 controller, a1 the name record handle, a2 the ghost list node handle, a3 discard), frame 0xB8, returns
- * 1 / 0. The ghost g = *(*(*a2) + 0x28). a3 != 0: release g's buffer (0x800CB748 (g, g + 0x58)) and its replay
- * (0x80095FD8 under the lock queue 0x80152770), *a2 = 0, 1. Else an older ghost on the pak of the same track /
- * car / name / mode (list 0x80152028: record +0xA name, +0x18 / +0x1C, +8 / +9 against g +0x16, +0x28 / +0x2C, +6 /
- * +7, its note on controller a0) is removed first (table 0x80152698[4] slot cleared; 0x800CBF2C (s1 = node, s0 = s3 =
- * 0); its buffer released and its note deleted by AdjustSpeed 0x800A2680). Then the note "<name> <track+1><ext>"
- * (sprintf 0x80004990 (sp+0x90, 0x801211E4, name, track + 1, 0x801211EC / 0x801211F0)) is created by
- * track_process_main 0x800A2D4C (0 -> return 0) with the ghost's size (0x8009731C), the ghost copied into the note
- * image, the replay freed under the lock, written (0x800A2504, MaxPathZeroControls, 0x800A21A4), 0x800A25C0, and the
- * record (+0x24 / +0x28 cleared) inserted into the time-sorted list 0x80152020 (0x80091FBC) before the first slower
- * entry (+0x20). */
-u32 ghost_record_save_port(u32 a0, u32 a1, u32 a2, u32 a3)
+#define LOCK 0x80152770u
+
+static PakEntry *entry_of(PakEntrySlot *link)
 {
-    PP_FRAME_ROM(fp, 0xB8);
-    pp_st_u32(fp + 0xB8, a0);
-    pp_st_u32(fp + 0xBC, a1);
-    pp_st_u32(fp + 0xC0, a2);
-    u32 v0 = pp_ld_u32(a2);
-    u32 s5 = pp_ld_u32(pp_ld_u32(v0 + 0x28));
-    u32 s4;
-    if (a3 != 0) {
-        ghost_record_insert(s5, s5 + 0x58);
-        s4 = pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xC0)) + 0x28);
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        heap_free(s4, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
-        pp_st_u32(pp_ld_u32(fp + 0xC0), 0);
+    if (link == NULL || link->entry == NULL)
+        pp_fault("pak_ghost_save: entry slot without an entry", 0);
+    return link->entry;
+}
+
+static GhostHeader *ghost_of(const PakEntry *entry)
+{
+    if (entry->data == NULL || entry->data->header == NULL)
+        pp_fault("pak_ghost_save: ghost entry without a block", 0);
+    return entry->data->header;
+}
+
+/* the handle freed under the lock queue */
+static void free_locked(u32 handle)
+{
+    rom_osRecvMesg(LOCK, 0, 1);
+    heap_free(handle, 0);
+    rom_osSendMesg(LOCK, 0, 0);
+}
+
+s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard)
+{
+    GhostHeader *ghost = ghost_of(entry_of(slot));
+    PakEntrySlot *link;
+    PakEntry *entry;
+    PakNoteHandle *note_handle;
+    PakNote *note;
+    GhostHandle *image;
+    s32 size;
+    s32 i;
+    u32 ext;
+    u32 opened;
+    u32 name_n64 = NAT_FRAME_ADDR(0xB8, 0x90);
+
+    if (discard != 0) {
+        ghost_record_insert(nat_map_n64(ghost), nat_map_n64(ghost) + 0x58);
+        free_locked(nat_map_n64(entry_of(slot)->data));
+        slot->entry = NULL;
         return 1;
     }
-    u32 n = LD(head_152028);
-    if (n == 0) {
-        s4 = v0;
-    } else {
-        int done = 0;
+    entry = entry_of(slot);
+    link = (PakEntrySlot *)ghost_refs_b.first;
+    if (link != NULL) {
         do {
-            s4 = pp_ld_u32(n);
-            if (pp_ld_u32(fp + 0xB8) == pp_ld_u8(pp_ld_u32(pp_ld_u32(s4 + 4)) + 0x10)) {
-                pp_st_u32(fp + 0xB0, n);
-                if (rom_strcmp(s4 + 0xA, s5 + 0x16) == 0 &&
-                    pp_ld_u32(s4 + 0x18) == pp_ld_u32(s5 + 0x28) && pp_ld_u32(s4 + 0x1C) == pp_ld_u32(s5 + 0x2C) &&
-                    pp_ld_s8(s5 + 6) == pp_ld_s8(s4 + 8) && pp_ld_u8(s5 + 7) == pp_ld_u8(s4 + 9)) {
-                    n = pp_ld_u32(fp + 0xB0);
-                    for (u32 p = 0x80152698u; p != 0x801526A8u; p += 4)
-                        if (n == pp_ld_u32(p)) { pp_st_u32(p, 0); break; }
-                    pp_st_u32(fp + 0xB0, n);
-                    if (ghost_slot_bind(n, 0, 0) != 0) {
-                        u32 g = pp_ld_u32(pp_ld_u32(s4 + 0x28));
-                        pp_st_u32(fp + 0xB0, pp_ld_u32(fp + 0xB0));
-                        ghost_record_insert(g, g + 0x58);
-                        u32 h = pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xB0)) + 4);
-                        if (h != 0) pak_note_delete(h);
+            PakEntry *old = entry_of(link);
+            PakNote *old_note;
+
+            if (old->note == NULL || old->note->note == NULL)
+                pp_fault("pak_ghost_save: listed entry without a note", 0);
+            old_note = old->note->note;
+            if (port == (s32)old_note->port) {
+                if (rom_strcmp(nat_map_n64(&old->name[0]), nat_map_n64(&ghost->name[0])) == 0 &&
+                    old->ident_a == (s32)nat_be32(ghost->ident, 0) && old->ident_b == (s32)nat_be32(ghost->ident, 4) &&
+                    ghost->player == old->track && ghost->mode == old->hhigh) {
+                    for (i = 0; i < 4; i++) {
+                        if (nat_map_n64(ghost_binds[i].slot) == nat_map_n64(link)) {
+                            ghost_binds[i].slot = NULL;
+                            break;
+                        }
                     }
-                    s4 = pp_ld_u32(pp_ld_u32(fp + 0xC0));
-                    done = 1;
+                    if (ghost_slot_bind(nat_map_n64(link), 0, 0) != 0) {
+                        GhostHeader *older = ghost_of(old);
+
+                        ghost_record_insert(nat_map_n64(older), nat_map_n64(older) + 0x58);
+                        if (link->entry->note != NULL)
+                            pak_note_delete(nat_map_n64(link->entry->note));
+                    }
                     break;
                 }
-                n = pp_ld_u32(fp + 0xB0);
             }
-            n = pp_ld_u32(s4);
-        } while (n != 0);
-        if (!done) s4 = pp_ld_u32(pp_ld_u32(fp + 0xC0));
+            link = old->next;
+        } while (link != NULL);
     }
-    pp_st_u32(fp + 0x84, heap_block_size(pp_ld_u32(s4 + 0x28)));
-    u32 ext = pp_ld_u8(s5 + 7) != 0 ? 0x801211ECu : 0x801211F0u;
-    CI(0x80004990u, "iiiii", "sprintf", 5, A(fp + 0x90), A(0x801211E4u),
-       A(pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xBC)) + 8)) + 0x12), A((u32)(pp_ld_s8(s5 + 6) + 1)), A(ext));
-    s5 = pak_note_open(pp_ld_u32(fp + 0xB8), fp + 0x90, 0x801211F4u, pp_ld_u32(fp + 0x84), 0x3544, 0x4E525545u);
-    if (s5 == 0) return 0;
-    pp_st_u32(s4 + 4, s5);
-    pp_st_u32(pp_ld_u32(s5) + 8, 0x80094C28u);
-    pp_st_u32(pp_ld_u32(pp_ld_u32(s4 + 4)) + 0xC, 0x800949D4u);
-    rom_memcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(s5) + 0x48)), pp_ld_u32(pp_ld_u32(s4 + 0x28)), pp_ld_u32(fp + 0x84));
-    pp_st_u32(fp + 0x50, pp_ld_u32(s4 + 0x28));
-    rom_osRecvMesg(0x80152770u, 0, 1);
-    heap_free(pp_ld_u32(fp + 0x50), 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
-    u32 img = pp_ld_u32(pp_ld_u32(s5) + 0x48);
-    pp_st_u32(s4 + 0x28, img);
-    pak_note_mark_dirty(s5, pp_ld_u32(img), pp_ld_u32(fp + 0x84));
-    pak_note_flush_locked(s5, 0);
-    pak_port_flush(pp_ld_u32(fp + 0xB8), 1);
-    pak_note_image_free(s5);
-    pp_st_u32(s4 + 0x28, 0);
-    pp_st_u32(s4 + 0x24, 0);
-    n = LD(head_152028);
-    if (n != 0) {
-        f32 t = pp_ld_f32(s4 + 0x20);
-        do {
-            u32 r = pp_ld_u32(n);
-            if (t < pp_ld_f32(r + 0x20)) break;
-            n = pp_ld_u32(r);
-        } while (n != 0);
+    /* the entry the note is made for is the slot's entry in every case */
+    entry = entry_of(slot);
+    size = heap_block_size(nat_map_n64(entry->data));
+    ext = ghost->mode != 0 ? 0x801211ECu : 0x801211F0u;
+    if (profile == NULL || profile->object == NULL || profile->object->note == NULL || profile->object->note->note == NULL)
+        pp_fault("pak_ghost_save: profile without a note", 0);
+    pp_call_i(0x80004990u, "iiiii", "sprintf", 5, pp_ai(name_n64), pp_ai(0x801211E4u), pp_ai(nat_map_n64(&profile->object->note->note->name[0])),
+              pp_ai((u32)(ghost->player + 1)), pp_ai(ext));
+    opened = (u32)pak_note_open((u32)port, name_n64, 0x801211F4u, (u32)size, 0x3544u, 0x4E525545u);
+    if (opened == 0)
+        return 0;
+    note_handle = (PakNoteHandle *)nat_ptr(opened);
+    entry->note = note_handle;
+    note = note_handle->note;
+    note->func = 0x80094C28u;                   /* ghost_entries_drop */
+    note->func2 = 0x800949D4u;                  /* ghost_ref_replace */
+    image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
+    rom_memcpy(nat_map_n64(image->header), nat_map_n64(ghost_of(entry)), (u32)size);
+    free_locked(nat_map_n64(entry->data));
+    entry->data = image;
+    pak_note_mark_dirty(opened, nat_map_n64(image->header), (u32)size);
+    pak_note_flush_locked(opened, 0);
+    pak_port_flush((u32)port, 1);
+    pak_note_image_free(opened);
+    entry->data = NULL;
+    entry->w36 = 0;
+    for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+        if (entry->score < entry_of(link)->score)
+            break;
     }
-    list_insert_before(0x80152020u, pp_ld_u32(fp + 0xC0), n);
+    list_insert_before(0x80152020u, nat_map_n64(slot), nat_map_n64(link));
     return 1;
 }
 
+PPRet pp_thunk_pak_ghost_save(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    /* the harness state keeps the list head as a plain word of the image: make the chain objects (the entries' data handles are heap objects) */
+    u32 first_b = nat_peek_u32(0x80152028u);
 
-static PPRet t_gsave(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = ghost_record_save_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
-const PPPortInfo pp_info_pak_ghost_save = { "pak_ghost_save", 0x800CC040u, "iiii", 'i', 32, t_gsave, 'h' };
+    if (first_b)
+        ghost_refs_b.first = (GhostRefB *)nat_obj_at(NAT_SID_PakEntrySlot, first_b);
+    r.i = (u32)pak_ghost_save((s32)a[0].v.i, (default_car_t *)nat_ptr(a[1].v.i), (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, a[2].v.i), (s32)a[3].v.i);
+    return r;
+}
+const PPPortInfo pp_info_pak_ghost_save = { "pak_ghost_save", 0x800CC040u, "iiii", 'i', 32, pp_thunk_pak_ghost_save, 'h' };

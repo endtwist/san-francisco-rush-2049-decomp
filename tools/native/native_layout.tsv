@@ -2936,8 +2936,7 @@ root	movcoll_item_count		0x8015267C	0	8	1	8	be	struct	movcoll_item_count_t
 root	wheel_contact_avg		0x80152680	0	4	4	4	be	f32				1000000
 root	unk_80152690		0x80152690	0	4	1	4	be	u32				2
 root	arr_80152694		0x80152694	0	4	1	4	be	u32				1
-root	slot_table		0x80152698	0	4	1	4	be	struct	slot_table_t			
-root	ghost_8015269C		0x8015269C	0	12	1	12	be	struct	ghost_8015269C_t			
+root	ghost_binds		0x80152698	0	4	4	4	be	struct	GhostBind			
 root	vec		0x801526A8	0	12	4	12	be	struct	vec_t			
 root	unk_801526D8		0x801526D8	0	8	1	8	be	struct	unk_801526D8_t			
 root	chase_cam		0x801526E0	0	4	4	4	be	struct	chase_cam_t			
@@ -14148,8 +14147,9 @@ member	arr_8012E690_t	z	0x8	8	4	1	4	be	f32			heap_types.spec	20
 member	ghost_8012E6F8_t	slot_table	0x0	0	4	1	4	be	ptr	GhostSlotTable		N3.tsv	7
 member	ghost_t	save_port	0x0	0	1	1	1	be	s8			N3.tsv	30
 member	ghost_t	compressed	0xE8	8	4	1	4	be	ptr	PakEntrySlot		N3.tsv	10
-member	ghost_8015269C_t	list_cursor1	0x4	0	4	1	4	be	u32			N3.tsv	2
-member	ghost_8015269C_t	list_cursor2	0x8	4	4	1	4	be	u32			N3.tsv	2
+member	ghost_8015269C_t	list_cursor0	0x0	0	4	1	4	be	u32			N3.tsv	3
+member	ghost_8015269C_t	list_cursor1	0x4	4	4	1	4	be	u32			N3.tsv	2
+member	ghost_8015269C_t	list_cursor2	0x8	8	4	1	4	be	u32			N3.tsv	2
 member	ModelRec	flags	0x0	0	4	1	4	be	u32			decomp struct field .flags (port generator comment)	70
 member	ModelRec	w4	0x4	4	4	1	4	be	u32			decomp struct field Ent.w4 (port generator comment)	4
 member	ModelRec	obj	0x8	8	4	1	4	be	ptr	Xform		decomp struct field .obj (port generator comment)	30
@@ -40477,6 +40477,7 @@ member	ScorchRing	sprite	0x68	208	2	1	2	be	u16			heap_types.spec	20
 member	FogColor	r	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	FogColor	g	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	FogColor	b	0x2	2	1	1	1	be	u8			heap_types.spec	20
+member	GhostBind	slot	0x0	0	4	1	4	be	ptr	PakEntrySlot		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
