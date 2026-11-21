@@ -11,82 +11,117 @@
  * the effects, resets the player state, sets the option defaults, starts the VI tick and creates
  * the font mutex 0x801461D0 once (byte 0x801147C0).
  *
+ * Native: the buffers and display-list blocks are RSP / hardware addresses (the heap hands out N64
+ * addresses, the task records carry them as 32-bit words), so they stay u32 constants and values;
+ * the pointers of the model (gfx_frame.block, gfxp, snd_buffers) are set through the address map.
+ * The wait for the boot info word reads it through a volatile access (another thread writes it).
+ *
  * ROM: 0x800EEA7C (820 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bits.h"
 #include "rom_calls.h"
 
+#define HEAP_COUNT 50
+#define HEAP_ALIGN 10
+#define FRAME_BUFFER_BYTES 140832
+#define FRAME_LIST_A 0x800586D0u   /* command list of task 0, also the frame block at start */
+#define FRAME_LIST_B 0x8006A090u   /* command list of task 1 */
+#define FRAME_MTX_OFFSET 1728u
+#define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
+#define TASK_KIND_VIEW 2
+#define SND_LOCK_QUEUE 0x80152770u
+#define FONT_QUEUE 0x801461D0u
+#define FONT_QUEUE_SLOTS 0x801461FCu
+#define DEFAULT_FOV 90.0f
+
 void pp_game_late_init(void);
+
+/* the boot info word is written by another thread: read it afresh every time */
+static u32 boot_info_word(void)
+{
+    return *(volatile u32 *)&unk_80000300;
+}
+
+/* free a sound buffer block under the sound lock */
+static void sound_buffer_release(u32 block)
+{
+    rom_osRecvMesg(SND_LOCK_QUEUE, 0, 1);
+    heap_free(block, 0);
+    rom_osSendMesg(SND_LOCK_QUEUE, 0, 0);
+}
 
 /* game_late_init @ 0x800EEA7C */
 void pp_game_late_init(void)
 {
-    {
-        u32 release;
-        heap_system_init(50, 10);
-        profile_slots_init();
-        pp_st_s32(0x8015F738u, 0);
-        pp_st_s32(0x80161380u, 0);
-        pp_st_s32(0x80161398u, 0);
-        pp_st_s32(0x801613A4u, 0);
-        ST(game_car, 6, nav_seg_len, 9.0e1f);
-        while (!pp_ld_s32(0x80000300u))
-            {
-            }
-        viewport_setup(pp_ld_s32(0x80000300u), vi_mode_index(), LD(g_video.width), LD(g_video.height));
-        pp_st_u32(0x8002EBB0u, heap_alloc(0, 140832));
-        heap_block_use_count_adjust(LD(g_gfx.dl_buffer), 0);
-        pp_st_u32(0x80156CECu, heap_alloc_top(0, 140832));
-        heap_block_use_count_adjust(LD(taskrec, 2, framebuffer), 0);
-        pp_st_u32(0x80157240u, heap_alloc_top(0, 140832));
-        heap_block_use_count_adjust(pp_ld_u32(0x80157240u), 0);
-        ST(g_gfx.dl_buffer, (LD(g_gfx.dl_buffer) + 32) & ~63u);
-        ST(taskrec, 2, framebuffer, (LD(taskrec, 2, framebuffer) + 32) & ~63u);
-        pp_st_u32(0x80157240u, (pp_ld_u32(0x80157240u) + 32) & ~63u);
-        ST(taskrec, 1, next_framebuffer, pp_ld_u32(0x80157240u));
-        ST(taskrec, 0, commands, 0x800586D0u);
-        ST(taskrec, 1, commands, 0x8006A090u);
-        pp_st_u16(0x80156BE0u + 0 * 128u + 92 /*TaskView128.kind*/, 2);
-        pp_st_u16(0x80156BE0u + 1 * 128u + 92 /*TaskView128.kind*/, 2);
-        ST(taskrec, 0, next_framebuffer, LD(taskrec, 2, framebuffer));
-        ST(gfx_frame.block, 0x800586D0u);
-        ST(gfx_frame.mtx_cursor, 0x800586D0u + 1728 * 1u);
-        ST(g_gfxp, 0x800586D0u + 40128 * 1u);
-        pp_st_u32(0x801497F4u, LD(g_gfxp));
-        scene_reset();
-        hud_obj_pool_init();
-        view_records_reset_all();
-        voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
-        if (!pp_ld_s8(0x80156994u))
-            {
-                if ((release = LD(snd_buffers.listener)) != 0)
-                    {
-                        rom_osRecvMesg(0x80152770u, 0, 1);
-                        heap_free(release, 0);
-                        rom_osSendMesg(0x80152770u, 0, 0);
-                        ST(snd_buffers.listener, 0);
-                    }
-                if ((release = LD(snd_buffers.voice_manager)) != 0)
-                    {
-                        rom_osRecvMesg(0x80152770u, 0, 1);
-                        heap_free(release, 0);
-                        rom_osSendMesg(0x80152770u, 0, 0);
-                        ST(snd_buffers.voice_manager, 0);
-                    }
-            }
-        input_and_ctrl_configs_reset();
-        player_state_set(-1, 0);
-        options_defaults_init();
-        viTickStart();
-        if (!pp_ld_s8(0x801147C0u))
-            {
-                pp_st_s8(0x801147C0u, 1);
-                rom_osCreateMesgQueue(0x801461D0u, 0x801461FCu, 1);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-            }
-        ST(g_text.font, -1);
-    }
+    u32 buffer_a;
+    u32 buffer_b;
+    u32 buffer_c;
+
+    heap_system_init(HEAP_COUNT, HEAP_ALIGN);
+    profile_slots_init();
+    unk_8015F738 = 0;
+    unk_80161380 = 0;
+    unk_80161398 = 0;
+    unk_801613A4 = 0;
+    /* the split-screen field of view word (what the decompiler spelled game_car[6].nav_seg_len); the u32 member is the one the serializer writes */
+    unk_80154188.unk_0 = nat_f32_bits(DEFAULT_FOV);
+    while (!boot_info_word())
+        {
+        }
+    viewport_setup(boot_info_word(), vi_mode_index(), video.width, video.height);
+    buffer_a = (u32)heap_alloc(0, FRAME_BUFFER_BYTES);
+    gfx.dl_buffer = buffer_a;
+    heap_block_use_count_adjust(buffer_a, 0);
+    buffer_b = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
+    unk_80156CBC.unk_30 = buffer_b;                          /* taskrec[2].framebuffer */
+    heap_block_use_count_adjust(buffer_b, 0);
+    buffer_c = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
+    unk_80157240 = buffer_c;
+    heap_block_use_count_adjust(buffer_c, 0);
+    gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
+    unk_80156CBC.unk_30 = (unk_80156CBC.unk_30 + 32) & ~63u;
+    unk_80157240 = (unk_80157240 + 32) & ~63u;
+    taskrec[1].next_framebuffer = unk_80157240;
+    taskrec[0].commands = FRAME_LIST_A;
+    taskrec[1].commands = FRAME_LIST_B;
+    unk_80156C3C.unk_0 = TASK_KIND_VIEW;                     /* taskrec[0] kind */
+    unk_80156CBC.unk_0 = TASK_KIND_VIEW;                     /* taskrec[1] kind */
+    taskrec[0].next_framebuffer = unk_80156CBC.unk_30;
+    gfx_frame.block = nat_map_host(FRAME_LIST_A);
+    gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
+    gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);
+    unk_801497F4 = FRAME_LIST_A + FRAME_DL_OFFSET;
+    scene_reset();
+    hud_obj_pool_init();
+    view_records_reset_all();
+    voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+    if (!unk_80156994)
+        {
+            if (snd_buffers.listener != NULL)
+                {
+                    sound_buffer_release(nat_map_n64(snd_buffers.listener));
+                    snd_buffers.listener = NULL;
+                }
+            if (snd_buffers.voice_manager != NULL)
+                {
+                    sound_buffer_release(nat_map_n64(snd_buffers.voice_manager));
+                    snd_buffers.voice_manager = NULL;
+                }
+        }
+    input_and_ctrl_configs_reset();
+    player_state_set(-1, 0);
+    options_defaults_init();
+    viTickStart();
+    if (!unk_801147C0)
+        {
+            unk_801147C0 = 1;
+            rom_osCreateMesgQueue(FONT_QUEUE, FONT_QUEUE_SLOTS, 1);
+            rom_osSendMesg(FONT_QUEUE, 0, 0);
+        }
+    text.font = -1;
 }
 
 PPRet pp_thunk_game_late_init(const PPArg *a)
