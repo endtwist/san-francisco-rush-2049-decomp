@@ -32,12 +32,9 @@ void pp_text_line_spacing_set(s16 a)
 PPRet pp_thunk_text_line_spacing_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    NatFontAttach at;
-
     if ((s16)a[0].v.i < 0) {
-        nat_font_attach(&at);
+        nat_font_attach();
         pp_text_line_spacing_set((s16)a[0].v.i);
-        nat_font_detach(&at);
     } else {
         pp_text_line_spacing_set((s16)a[0].v.i);
     }

@@ -46,11 +46,8 @@ s32 pp_font_char_width(u16 id)
 PPRet pp_thunk_font_char_width(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    NatFontAttach at;
-
-    nat_font_attach(&at);
+    nat_font_attach();
     r.i = (u32)pp_font_char_width((u16)a[0].v.i);
-    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_font_char_width = { "font_char_width", 0x800BDDFCu, "i", 'i', 32, pp_thunk_font_char_width, 'g' };

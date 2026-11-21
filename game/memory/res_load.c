@@ -25,6 +25,7 @@
 #include "native/nat_stage.h"
 #include "native/nat_view.h"
 #include "native/nat_res.h"
+#include "native/nat_font.h"
 #include "rom_calls.h"
 
 void pp_res_load(s32 index);
@@ -53,6 +54,8 @@ void pp_res_load(s32 index)
             }
         },
         (void)nat_res_fill((int)type, method, (unsigned char *)nat_map_host(destination), nat_heap_block_size(destination)));
+    if (type >= 38 && type < 54)
+        nat_font_forget(destination, nat_heap_block_size(destination));     /* a font block holds new bytes: its metrics objects are made again */
     slot->f0 = 1;
     NAT_CALL(res_slot_fixup(index, 1), pp_res_slot_fixup(index, 1));
 }

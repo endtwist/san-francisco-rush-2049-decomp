@@ -86,7 +86,7 @@ static inline const u8 *mxr_ptr(u32 n64)
     u32 size = 0x40000, lo = n64 & ~3u;
     u8 *buf;
     if (n64 == 0) return NULL;
-    if (nat_is_attached() && (buf = nat_residue(n64, 0x40000)) != NULL) return buf;      /* the switch: resource bytes are the residue itself */
+    if (nat_is_attached() && (buf = nat_residue(n64, 0x100)) != NULL) return buf;      /* the switch: resource bytes are the residue itself (the words a member or object holds in the next 256 bytes are made current; a 256 KB sync per pointer made every song step slow) */
     for (int i = 0; i < mxr_nwin; i++)
         if (n64 >= mxr_win[i].lo && n64 - mxr_win[i].lo < mxr_win[i].size) return mxr_win[i].buf + (n64 - mxr_win[i].lo);
     if ((lo & 0x1FFFFFFFu) + size > 0x800000u) size = 0x800000u - (lo & 0x1FFFFFFFu);
@@ -96,7 +96,7 @@ static inline const u8 *mxr_ptr(u32 n64)
         buf[o] = (u8)(v >> 24); buf[o + 1] = (u8)(v >> 16); buf[o + 2] = (u8)(v >> 8); buf[o + 3] = (u8)v;
     }
     if (mxr_nwin < 32) { mxr_win[mxr_nwin].lo = lo; mxr_win[mxr_nwin].size = size; mxr_win[mxr_nwin].buf = buf; mxr_nwin++; }
-    nat_foreign_n64 = mxr_foreign_n64;
+    nat_foreign_hook_add(mxr_foreign_n64);
     return buf + (n64 - lo);
 }
 

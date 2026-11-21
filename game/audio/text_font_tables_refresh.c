@@ -25,36 +25,18 @@
 
 void pp_text_font_tables_refresh(s32 force);
 
-/* text_font_tables_refresh @ 0x800B3D18. The font file is the loader's NlFontMetrics (header and glyph records), reached through the
- * address word the slot data holds (nat_font.h); the glyph records of a font with kerning data get the addresses of their kerning rows
- * (the rows follow the glyph records, table_count bytes each). Header bytes: +1 mode, +4 line gap, +8 character gap, +10 kerning flag,
+/* text_font_tables_refresh @ 0x800B3D18. The font file is the loader's NlFontMetrics (header and glyph records) made from the bytes of the font block
+ * (nat_font.h); the font's address is the word the slot's handle holds. The glyph records of a font with kerning data get the addresses of their kerning
+ * rows (the rows follow the glyph records, table_count bytes each). Header bytes: +1 mode, +4 line gap, +8 character gap, +10 kerning flag,
  * +11 texture count, +12 glyph count. */
 void pp_text_font_tables_refresh(s32 force)
 {
-    ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
-    NatFontSlotData *data = (NatFontSlotData *)nat_map_host(slot->p0C);
-    u32 p = data->bank;
-    NlFontMetrics *bank = nat_font_bank(p);
+    NlFontMetrics *bank = nat_font_install(nat_font_slot_addr(), force);
     s32 i;
-    if (force || bank != text.bank) {
-        text.bank = bank;
-        text.glyphs = bank->glyph;
-        p += (u32)(bank->hdr.table_count * 12) * 1u + NL_FONTHDR_SIZE;
-        if (bank->hdr.kerning != 0) {
-            for (i = 0; i < bank->hdr.table_count; i++) {
-                bank->glyph[i].image = p;
-                p += (u32)(s32)bank->hdr.table_count * 1u;
-            }
-        }
-        for (i = 0; i < 256; i++)
-            text.char_to_glyph[i] = -1;
-        for (i = 0; i < bank->hdr.table_count; i++)
-            text.char_to_glyph[bank->glyph[i].code] = (s16)i;
-    }
-    bank = text.bank;
+
     if (force) {
         for (i = 0; i < bank->hdr.b11; i++)
-            NAT_AT(text.page_tex, i) = (s32)NAT_AT(arr_80151AE8, text.tex_slot).first + i * 36;
+            NAT_AT(text.page_tex, i) = (s32)(nat_map_n64(NAT_AT(arr_80151AE8, text.tex_slot).first) + (u32)i * 36u);
         text.line_gap = (s8)bank->hdr.b4;
         text.char_gap = bank->hdr.char_gap;
     }
@@ -65,11 +47,9 @@ void pp_text_font_tables_refresh(s32 force)
 PPRet pp_thunk_text_font_tables_refresh(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    NatFontAttach at;
 
-    nat_font_attach(&at);
+    nat_font_attach();
     pp_text_font_tables_refresh((s32)a[0].v.i);
-    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_text_font_tables_refresh = { "text_font_tables_refresh", 0x800B3D18u, "i", 'v', 32, pp_thunk_text_font_tables_refresh, 'g' };

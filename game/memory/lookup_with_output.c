@@ -8,8 +8,7 @@
  * returns 0 and stores 0 to out.
  *
  * ROM: 0x80096B5C (96 bytes)
- * Native: the table is a ResTab and an entry a ResEnt (nat_reschunks.h); res_chunk_find stays a registry call and its answer becomes the
- * entry record.
+ * Native: the table is a ResTab; res_chunk_find stays a registry call and its answer, the entry's address, is read word by word through the memory view.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -22,17 +21,17 @@ s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 /* lookup_with_output @ 0x80096B5C */
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out)
 {
-    ResEnt *entry = NULL;
+    u32 entry = 0;
     if (table != NULL)
-        entry = (ResEnt *)res_view(res_chunk_find(nat_map_n64(table), key), 3);
-    if (entry == NULL) {
+        entry = res_chunk_find(nat_map_n64(table), key);
+    if (entry == 0) {
         if (out != NULL)
             *out = 0;
         return 0;
     }
     if (out != NULL)
-        *out = entry->size;
-    return (s32)entry->offset;
+        *out = (s32)nb_get_u32(entry + 8u);
+    return (s32)nb_get_u32(entry + 4u);
 }
 
 PPRet pp_thunk_lookup_with_output(const PPArg *a)

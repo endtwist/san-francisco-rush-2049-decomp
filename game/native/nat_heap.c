@@ -3,6 +3,8 @@
  */
 #include "native/nat_heap.h"
 
+void (*nat_heap_free_hook)(u32 addr, u32 size);
+
 static u32 n64of(const void *o) { return nat_obj_n64(o); }
 
 Heap *nat_heap_at(u32 heap_n64) { return (Heap *)nat_obj_at(NAT_SID_Heap, heap_n64); }
@@ -148,6 +150,7 @@ void nat_heap_free(u32 addr, s32 tag)
     Heap *heap = nat_heap_find(addr);
     Block *block = nat_heap_block_find(heap, addr, tag);
     if (!block) pp_fault("nat_heap_free: no such block", addr);
+    if (nat_heap_free_hook) nat_heap_free_hook(n64of(block) + 32, block->size);
     if (block->owner) nat_poke_u32(nat_map_n64(block->owner), 0);
     Block *next = block->next;
     if (next && !next->used) {

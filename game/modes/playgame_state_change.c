@@ -89,53 +89,15 @@ static void pp_display_enable(s32 on)
     }
 }
 
-/* The data of a font slot (its first word is the address of the font metrics). A slot that a resource request makes during the call holds the address
- * a callee returned; the thunk side decodes that word out of the native state on first use and drops the decoded copy after the call (as nat_font_adopt
- * does for the metrics); in the end state the loader's own object is registered at the address already. */
-#define SLOT_DATA_LAZY 8
-static NatFontSlotData slot_data_lazy[SLOT_DATA_LAZY];
-static int slot_data_lazy_n;
-
-static NatFontSlotData *font_slot_data(u32 p0c)
-{
-    if (nat_foreign_host(p0c) == NULL) {
-        if (slot_data_lazy_n == SLOT_DATA_LAZY)
-            pp_fault("font_slot_data: too many font slots", p0c);
-        slot_data_lazy[slot_data_lazy_n].bank = nat_peek_u32(p0c);
-        nat_foreign_add(p0c, 4, &slot_data_lazy[slot_data_lazy_n], sizeof slot_data_lazy[0], 0, 0, "font slot data");
-        slot_data_lazy_n++;
-    }
-    return (NatFontSlotData *)nat_map_host(p0c);
-}
-
 /* text_font_tables_refresh @ 0x800B3D18 (private copy): reloads the current text font */
 static void pp_text_font_tables_refresh(s32 force)
 {
-    ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
-    NatFontSlotData *data = font_slot_data(slot->p0C);
-    u32 p = data->bank;
-    NlFontMetrics *bank = nat_font_bank(p);
+    NlFontMetrics *bank = nat_font_install(nat_font_slot_addr(), force);
     s32 i;
 
-    if (force || bank != text.bank) {
-        text.bank = bank;
-        text.glyphs = bank->glyph;
-        p += (u32)(bank->hdr.table_count * 12) * 1u + NL_FONTHDR_SIZE;
-        if (bank->hdr.kerning != 0) {
-            for (i = 0; i < bank->hdr.table_count; i++) {
-                bank->glyph[i].image = p;
-                p += (u32)(s32)bank->hdr.table_count * 1u;
-            }
-        }
-        for (i = 0; i < 256; i++)
-            text.char_to_glyph[i] = -1;
-        for (i = 0; i < bank->hdr.table_count; i++)
-            text.char_to_glyph[bank->glyph[i].code] = (s16)i;
-    }
-    bank = text.bank;
     if (force) {
         for (i = 0; i < bank->hdr.b11; i++)
-            NAT_AT(text.page_tex, i) = (s32)NAT_AT(arr_80151AE8, text.tex_slot).first + i * 36;
+            NAT_AT(text.page_tex, i) = (s32)(nat_map_n64(NAT_AT(arr_80151AE8, text.tex_slot).first) + (u32)i * 36u);
         text.line_gap = (s8)bank->hdr.b4;
         text.char_gap = bank->hdr.char_gap;
     }
@@ -463,15 +425,11 @@ PPRet pp_thunk_playgame_state_change(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     /* the harness state keeps the ghost list head as a plain word of the image: make its first node an object, the chain follows */
     u32 first_a = nat_peek_u32(0x8012E6E0u);
-    NatFontAttach font;
 
     if (first_a)
         ghost_refs_a.first = (GhostRefA *)nat_obj_at(NAT_SID_GhostRefA, first_a);
-    nat_font_attach(&font);
+    nat_font_attach();
     pp_playgame_state_change();
-    while (slot_data_lazy_n > 0)
-        nat_foreign_remove(&slot_data_lazy[--slot_data_lazy_n]);
-    nat_font_detach(&font);
     return r;
 }
 const PPPortInfo pp_info_playgame_state_change = { "playgame_state_change", 0x800CA3B4u, "", 'v', 32, pp_thunk_playgame_state_change, 'o' };

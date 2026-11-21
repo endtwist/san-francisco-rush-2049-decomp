@@ -7,6 +7,7 @@
 #include "native/types.h"
 #include "core.h"
 #include <string.h>
+#include <stdlib.h>
 
 #define NAT_RES_STORE_MAX 256
 
@@ -48,8 +49,17 @@ static int fill_from_folder(int res_id, int method, unsigned char *dst, size_t c
 int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
 {
     if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && nat_is_attached()) {
-        int n = fill_from_folder(res_id, method, dst, cap);
-        if (n > 0) nat_mem_write(nat_map_n64(dst), dst, (u32)n);     /* the words of the block that a member or object holds take the bytes */
+        /* the block's bytes are the memory view's: the words that a member or object holds take them, the rest is the residue. `dst` is whatever the address maps to (the
+         * residue, or a host object that stands on part of the block), so the file is decoded into a buffer of its own and written through the view */
+        u32 n64 = nat_map_n64(dst);
+        unsigned char *tmp = (unsigned char *)malloc(cap ? cap : 1);
+        int n;
+        if (tmp == NULL) return -1;
+        n = fill_from_folder(res_id, method, tmp, cap);
+        if (n > 0 && res_id >= 6 && res_id <= 8)
+            nat_exclude_roots(n64, (u32)n);     /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
+        if (n > 0) nat_mem_write(n64, tmp, (u32)n);
+        free(tmp);
         return n;
     }
     if (res_id < 0 || res_id >= NAT_RES_STORE_MAX || store[res_id].bytes == NULL || dst == NULL)

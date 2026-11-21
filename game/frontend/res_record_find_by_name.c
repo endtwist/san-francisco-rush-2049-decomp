@@ -32,7 +32,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
     u8 key[88] = { 0 };
     s32 i;
     u32 found = 0;
-    u32 key_addr = nat_local_addr(key, sizeof key);
+    u32 key_addr = nat_local_bytes(key, sizeof key);
 
     (void)complain;
     if (name == NULL || name[0] == 0) {

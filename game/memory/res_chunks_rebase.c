@@ -8,8 +8,8 @@
  * table is ignored.
  *
  * ROM: 0x80096BBC (108 bytes)
- * Native: the table is a ResTab, the header a ResHdr, an entry a ResEnt (nat_reschunks.h); the words that hold addresses are the resource
- * file's own.
+ * Native: the table is a ResTab; the header words {entries, count} and the entries' offset words are words of the resource block, read and written
+ * through the memory view at once (nb_get_u32 / nb_put_u32).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,19 +21,20 @@ void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
 /* res_chunks_rebase @ 0x80096BBC */
 void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta)
 {
-    ResHdr *header;
-    ResEnt *entries;
     s32 i;
     if (table == NULL)
         return;
     table->header = base + delta;
-    header = (ResHdr *)res_view(table->header, 2);
-    header->entries = header->entries + delta;
-    table->entries = header->entries;
-    table->count = header->count;
-    entries = res_entries(table->entries, table->count);
-    for (i = 0; i < table->count; i++)
-        entries[i].offset = entries[i].offset + delta;
+    table->entries = nb_get_u32(table->header) + delta;
+    nb_put_u32(table->header, table->entries);
+    table->count = (s32)nb_get_u32(table->header + 4u);
+    if (table->count > RES_ENTRIES_MAX)
+        pp_fault("res chunk table too long", table->entries);
+    for (i = 0; i < table->count; i++) {
+        u32 offset_word = table->entries + 12u * (u32)i + 4u;
+
+        nb_put_u32(offset_word, nb_get_u32(offset_word) + delta);
+    }
 }
 
 PPRet pp_thunk_res_chunks_rebase(const PPArg *a)

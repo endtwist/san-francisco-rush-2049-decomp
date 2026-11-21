@@ -33,11 +33,8 @@ u8 pp_text_glyph_height(void)
 PPRet pp_thunk_text_glyph_height(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    NatFontAttach at;
-
-    nat_font_attach(&at);
+    nat_font_attach();
     r.i = pp_text_glyph_height();
-    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_text_glyph_height = { "text_glyph_height", 0x800B3F00u, "", 'i', 8, pp_thunk_text_glyph_height, 'g' };

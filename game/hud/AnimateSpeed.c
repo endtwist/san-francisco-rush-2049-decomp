@@ -123,11 +123,8 @@ s32 pp_AnimateSpeed(s32 arg0)
 PPRet pp_thunk_AnimateSpeed(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    NatFontAttach at;
-
-    nat_font_attach(&at);
+    nat_font_attach();
     r.i = (u32)pp_AnimateSpeed((s32)a[0].v.i);
-    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_AnimateSpeed = { "AnimateSpeed", 0x800EF8F4u, "i", 'i', 32, pp_thunk_AnimateSpeed, 'o' };

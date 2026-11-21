@@ -32,5 +32,7 @@ u32 nat_heap_alloc_at(u32 addr, u32 size);    /* heap_alloc_at */
 void nat_heap_free(u32 addr, s32 tag);        /* heap_free */
 u32 nat_heap_block_size(u32 addr);            /* heap_block_size */
 /* heap_init: the header at heap_n64 with its end address at +16 already set by the caller (as the game does) */
+/* called with the payload range of a block that heap_free releases (objects made from the bytes of a block, such as the font metrics, are dropped); NULL: none */
+extern void (*nat_heap_free_hook)(u32 addr, u32 size);
 Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a);
 #endif

@@ -35,6 +35,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk_buf.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
 #undef rumble_thread_main   /* rom_calls.h names every ROM function as a call macro; this file defines it */
@@ -155,9 +156,10 @@ void rumble_thread_main(void *arg)
 PPRet pp_thunk_rumble_thread_main(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    nat_alias_add(&client, 2, 0x8081A5F0u);
-    nat_alias_add(&lock_message, 1, 0x8081A600u);
-    nat_alias_add(&tick_message, 1, 0x8081A604u);
+    /* the three records live as long as the thread (the scheduler keeps the client's address): each gets its own pseudo address, none a word of some thread's stack */
+    (void)nat_local_addr(&client, sizeof client);
+    (void)nat_local_addr(&lock_message, sizeof lock_message);
+    (void)nat_local_addr(&tick_message, sizeof tick_message);
     rumble_thread_main(NULL);
     return r;
 }

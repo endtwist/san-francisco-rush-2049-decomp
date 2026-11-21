@@ -116,8 +116,7 @@ static inline void nat_alias_add(void *host, unsigned nwords, u32 n64)
     if (nat_alias_n == NAT_ALIAS_MAX || nwords > NAT_THUNK_BUF_WORDS)
         pp_fault("nat_alias_add: table full", n64);
     if (nat_alias_n == 0) {
-        nat_alias_prev = nat_foreign_n64;
-        nat_foreign_n64 = nat_alias_hook;
+        nat_foreign_hook_add(nat_alias_hook);
     }
     a = &nat_alias_tab[nat_alias_n++];
     a->host = host;
@@ -150,6 +149,5 @@ static inline void nat_alias_end(void)
 {
     nat_alias_flush();
     nat_alias_n = 0;
-    nat_foreign_n64 = nat_alias_prev;
 }
 #endif

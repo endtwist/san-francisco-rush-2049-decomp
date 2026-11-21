@@ -110,6 +110,9 @@ void *nat_foreign_host(u32 n64);   /* host address of a registered foreign objec
  * the game would see, for consumers that still read one (HLE renderer, mixer, hashing). */
 void nat_attach(u8 *rdram, u8 *scratch);
 int nat_is_attached(void);
+/* The roots that lie entirely inside [n64, n64 + len) leave the model (the block holds byte data that only address-based readers see: the model's members over it
+ * are the recorded session's view of the same bytes and nothing refers to them by name): their words become residue, nothing is imported or exported for them. */
+void nat_exclude_roots(u32 n64, u32 len);
 u8 *nat_residue(u32 n64, u32 len);   /* residue bytes as a host pointer when no member or object holds them, else NULL */
 void nat_boot_import(void);
 void nat_attach_enable(void);   /* from here gc_mem_ops routes every accessor to the native state */
@@ -134,6 +137,9 @@ int nat_is_token(const void *p);
 /* Hook for pointers to objects the map does not know (resource loaders, the display-list buffer): return the N64 address
  * of a host object or 0xFFFFFFFF; the default knows nothing. */
 extern u32 (*nat_foreign_n64)(const void *p);
+/* A permanent hook of the same kind, added once and consulted after nat_foreign_n64 (every hook of every translation unit stays: a single pointer that each
+ * installer overwrote lost the earlier ones). Adding a hook that is in the table already does nothing. */
+void nat_foreign_hook_add(u32 (*fn)(const void *p));
 
 /* ---- statistics of the last import (the acceptance tool prints them) */
 typedef struct NatStats {

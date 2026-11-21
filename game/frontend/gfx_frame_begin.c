@@ -146,7 +146,7 @@ PPRet pp_thunk_gfx_frame_begin(const PPArg *a)
     s32 frame = frameidx;
     u32 base = frame >= 0 && frame < 2 ? taskrec[frame].commands + GFX3D_CMD_OFFSET : 0;
 
-    nat_foreign_n64 = frame_dl_n64;
+    nat_foreign_hook_add(frame_dl_n64);
     memset(frame_dl, 0, sizeof frame_dl);
     pp_gfx_frame_begin();
     for (i = 0; frame >= 0 && frame < 2 && &frame_dl[frame].cmds[i] < gfxp; i++) {

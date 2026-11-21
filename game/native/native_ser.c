@@ -21,6 +21,16 @@
 
 NatStats nat_stats;
 u32 (*nat_foreign_n64)(const void *p);
+#define NAT_MAX_HOOKS 256
+static u32 (*g_hook[NAT_MAX_HOOKS])(const void *);
+static unsigned g_nhook;
+void nat_foreign_hook_add(u32 (*fn)(const void *p))
+{
+    for (unsigned i = 0; i < g_nhook; i++)
+        if (g_hook[i] == fn) return;
+    if (g_nhook == NAT_MAX_HOOKS) pp_fault("nat_foreign_hook_add: table full", 0);
+    g_hook[g_nhook++] = fn;
+}
 
 #define PHYS(a) ((a) & 0x1FFFFFFFu)
 #define RDRAM_MAX GC_RDRAM_SIZE
@@ -139,7 +149,7 @@ static int claimed(u32 phys, u32 len)
 {
     if (obj_claims(phys, len)) return 1;
     for (u32 i = 0; i < g_nfor; i++)
-        if (phys < PHYS(g_for[i].n64) + g_for[i].size && phys + len > PHYS(g_for[i].n64)) return 1;
+        if (phys < PHYS(g_for[i].n64) + g_for[i].size && phys + len > PHYS(g_for[i].n64) && !(g_for[i].what && !strcmp(g_for[i].what, "map"))) return 1;
     return 0;
 }
 #define ANY_CLAIM (g_nobj || g_nfor)
@@ -331,6 +341,10 @@ u32 nat_map_n64(const void *p)
     }
     if (nat_foreign_n64) {
         u32 a = nat_foreign_n64(p);
+        if (a != 0xFFFFFFFFu) return a;
+    }
+    for (unsigned i = 0; i < g_nhook; i++) {
+        u32 a = g_hook[i](p);
         if (a != 0xFFFFFFFFu) return a;
     }
     if (g_live) return nat_alias_n64(p);
@@ -1063,6 +1077,40 @@ void nat_attach(u8 *rdram, u8 *scratch)
         if (hi > lo) own_mark(lo, hi - lo);
     }
 }
+void nat_exclude_roots(u32 n64, u32 len)
+{
+    u32 lo = PHYS(n64), hi = lo + len;
+    int changed = 0;
+
+    init_tables();
+    for (unsigned i = 0; i < nat_nroots; i++) {
+        if (g_eff_count[i] && PHYS(nat_roots[i].n64_base) >= lo && PHYS(g_root_end(i)) <= hi) {
+            g_eff_count[i] = 0;
+            changed = 1;
+        }
+    }
+    if (!changed) return;
+    {
+        u32 mx = 0;
+        for (unsigned i = 0; i < nat_nroots; i++) {
+            u32 e = g_root_end(i);
+            if (e > mx) mx = e;
+            g_hi_prefix[i] = mx;
+        }
+    }
+    if (g_own) {
+        u32 w0 = lo >> 2, w1 = (hi - 1) >> 2;
+        for (u32 w = w0; w <= w1; w++) g_own[w >> 3] &= (u8)~(1u << (w & 7));
+        for (unsigned i = 0; i < nat_nroots; i++) {         /* the roots that reach into the range from outside, and the objects of it, still own their words */
+            u32 rlo = PHYS(nat_roots[i].n64_base), rhi = PHYS(g_root_end(i));
+            if (g_eff_count[i] && rhi > lo && rlo < hi) own_mark(rlo > lo ? rlo : lo, (rhi < hi ? rhi : hi) - (rlo > lo ? rlo : lo));
+        }
+        for (u32 k = 0; k < g_nobj; k++) {
+            u32 olo = PHYS(g_obj[k].n64), ohi = olo + g_obj[k].size;
+            if (ohi > lo && olo < hi) own_mark(olo > lo ? olo : lo, (ohi < hi ? ohi : hi) - (olo > lo ? olo : lo));
+        }
+    }
+}
 int nat_is_attached(void) { return g_live; }
 void nat_attach_enable(void) { gc_mem_ops = &g_mem_ops; }
 
@@ -1137,7 +1185,7 @@ static u8 raw_r8(u32 a)
 static void raw_w8(u32 a, u8 v)
 {
     u32 pa = chk_addr(a);
-    { const NatForeign *f = fr_run(pa); if (f) { ((u8 *)f->host)[pa - PHYS(f->n64)] = v; if (pa >= RDRAM_MAX) stack_put_byte(pa, v); return; } }
+    { const NatForeign *f = fr_run(pa); if (f) { ((u8 *)f->host)[pa - PHYS(f->n64)] = v; if (pa >= RDRAM_MAX && pa < RDRAM_MAX + SCRATCH_SIZE) stack_put_byte(pa, v); return; } }     /* (a pseudo address above the scratch has only the run) */
     if (pa >= RDRAM_MAX) { stack_put_byte(pa, v); return; }
     if (!own_word(pa)) { g_snap[pa] = v; return; }
     patch_byte(pa, v);

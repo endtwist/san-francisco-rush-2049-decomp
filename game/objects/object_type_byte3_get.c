@@ -33,11 +33,8 @@ u8 pp_object_type_byte3_get(void)
 PPRet pp_thunk_object_type_byte3_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    NatFontAttach at;
-
-    nat_font_attach(&at);
+    nat_font_attach();
     r.i = pp_object_type_byte3_get();
-    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_object_type_byte3_get = { "object_type_byte3_get", 0x800B3F28u, "", 'i', 8, pp_thunk_object_type_byte3_get, 'g' };

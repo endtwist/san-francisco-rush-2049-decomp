@@ -9,8 +9,8 @@
  * header address. A null table is ignored.
  *
  * ROM: 0x80096C28 (128 bytes)
- * Native: the table is a ResTab, the header a ResHdr, an entry a ResEnt (nat_reschunks.h); the words that hold addresses are the resource
- * file's own.
+ * Native: the table is a ResTab; the header words {entries, count} and the entries' offset words are words of the resource block, read and written
+ * through the memory view at once (nb_get_u32 / nb_put_u32), so the address-based callees (res_chunk_find) see the relocation as soon as it is made.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -22,21 +22,22 @@ void pp_res_chunks_init(ResTab *table, u32 header);
 /* res_chunks_init @ 0x80096C28 */
 void pp_res_chunks_init(ResTab *table, u32 header)
 {
-    ResHdr *hdr;
-    ResEnt *entries;
     s32 i;
     if (table == NULL)
         return;
     table->header = header;
-    hdr = (ResHdr *)res_view(header, 2);
-    table->entries = hdr->entries;
-    table->count = hdr->count;
-    if (!(hdr->entries & 2147483648u)) {
+    table->entries = nb_get_u32(header);
+    table->count = (s32)nb_get_u32(header + 4u);
+    if (!(table->entries & 2147483648u)) {
+        if (table->count > RES_ENTRIES_MAX)
+            pp_fault("res chunk table too long", header);
         table->entries = table->entries + header;
-        hdr->entries = table->entries;
-        entries = res_entries(table->entries, table->count);
-        for (i = 0; i < table->count; i++)
-            entries[i].offset = entries[i].offset + header;
+        nb_put_u32(header, table->entries);
+        for (i = 0; i < table->count; i++) {
+            u32 offset_word = table->entries + 12u * (u32)i + 4u;
+
+            nb_put_u32(offset_word, nb_get_u32(offset_word) + header);
+        }
     }
 }
 

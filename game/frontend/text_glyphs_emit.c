@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
 #undef text_glyphs_emit /* rom_calls.h: the registry call macro of this function */
@@ -103,15 +104,13 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
 PPRet pp_thunk_text_glyphs_emit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    NatFontAttach at;
     NatWin w;
     const u8 *str;
 
-    nat_font_attach(&at);
+    nat_font_attach();
     str = nat_win_open(&w, a[0].v.i, NAT_WIN);
     pp_text_glyphs_emit(str, a[1].v.i);
     nat_win_close(&w);
-    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_text_glyphs_emit = { "text_glyphs_emit", 0x800B6788u, "ii", 'v', 32, pp_thunk_text_glyphs_emit, 'o' };

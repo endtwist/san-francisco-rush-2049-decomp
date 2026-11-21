@@ -33,7 +33,7 @@ static inline u32 nb_hook(const void *p)
 
 static inline void *nb_register(void *b, u32 n64, u32 size)
 {
-    if (!nb_hooked) { nb_prev_hook = nat_foreign_n64; nat_foreign_n64 = nb_hook; nb_hooked = 1; }
+    if (!nb_hooked) { nat_foreign_hook_add(nb_hook); nb_hooked = 1; }
     if (nb_nbufs == 128) pp_fault("nat_buf: too many buffers", n64);
     nb_bufs[nb_nbufs].p = b; nb_bufs[nb_nbufs].n64 = n64; nb_bufs[nb_nbufs].size = size; nb_bufs[nb_nbufs].sync = NULL; nb_nbufs++;
     return b;
