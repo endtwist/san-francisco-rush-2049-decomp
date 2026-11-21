@@ -8,8 +8,9 @@
  * inflated sample bytes the header's `offset` names.
  *
  * The handle slots and blocks are heap objects: a pointer member of a pool record that names one reaches the native code as the address
- * token the image import made of it, so the three accessors below make the object the token names (nat_obj_at, as ghost_record_insert does for
- * the handle it allocates) before it is walked. In the end state the pointers are the objects and the accessors are the dereferences.
+ * the image import made of it (a token, or the member of a global block the address falls in), so the accessors below make the object that
+ * address names (nat_obj_at, as ghost_record_insert does for the handle it allocates; the object of that type already there is returned) before
+ * it is walked. In the end state the pointers are the objects and the accessors are the dereferences.
  */
 #ifndef NAT_GHOST_H
 #define NAT_GHOST_H
@@ -40,7 +41,7 @@ static inline PakEntry *ghost_entry(const PakEntrySlot *slot)
 /* the handle slot of an entry's ghost block, or NULL */
 static inline GhostHandle *ghost_image(PakEntry *entry)
 {
-    if (entry->image != NULL && nat_is_token(entry->image)) {
+    if (entry->image != NULL) {
         entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, nat_map_n64(entry->image));
     }
     return entry->image;
@@ -49,7 +50,7 @@ static inline GhostHandle *ghost_image(PakEntry *entry)
 /* the handle slot of an entry's inflated samples, or NULL */
 static inline GhostDataHandle *ghost_samples(PakEntry *entry)
 {
-    if (entry->samples != NULL && nat_is_token(entry->samples)) {
+    if (entry->samples != NULL) {
         entry->samples = (GhostDataHandle *)nat_obj_at(NAT_SID_GhostDataHandle, nat_map_n64(entry->samples));
     }
     return entry->samples;
@@ -63,9 +64,7 @@ static inline GhostHeader *ghost_header(PakEntry *entry)
     if (handle == NULL || handle->header == NULL) {
         pp_fault("ghost: pak entry without a ghost block", 0);
     }
-    if (nat_is_token(handle->header)) {
-        handle->header = (GhostHeader *)nat_obj_at(NAT_SID_GhostHeader, nat_map_n64(handle->header));
-    }
+    handle->header = (GhostHeader *)nat_obj_at(NAT_SID_GhostHeader, nat_map_n64(handle->header));
     return handle->header;
 }
 #endif

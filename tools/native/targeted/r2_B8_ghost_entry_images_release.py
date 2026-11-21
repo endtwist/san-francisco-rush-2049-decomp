@@ -1,6 +1,6 @@
 """Seeds for ghost_entry_images_release (0x800CBE8C), which no session calls. Entry only (seed_cases.py); the reference records the result.
 
-h is a note handle (the pool at 0x80144C60); its note o holds the image handle (+36), the bound handle (+40) and the previous note handle (+4); the previous note holds the image block of
+h is a slot of the pak entry pool (round 5: the first versions took it for a note handle); its entry o holds the samples handle (+36), the ghost block handle (+40) and the note handle (+4); the previous note holds the image block of
 its slot in +72 and the pak and file in +16 / +17 (the busy flag of the pak's file seat is cleared). The two blocks are freed with the function's own copy of heap_free on a small heap: the
 default heap pointer (0x801527C8), the heap header, a handle table and five blocks, with free or used neighbours so that the merge with the next block, with the previous block and with both
 are taken. The callee log is what the original makes: the lock around each free, heap_poison of the payload (the 0x7FFF0BAD fill is declared as the words it changes), of an absorbed next header and of a merged block header."""
@@ -14,6 +14,7 @@ HANDLES = 0x80144C60     # note handles: 4 bytes each
 NOTES = 0x80144DC0       # notes: 76 bytes each
 PAKS = 0x80144030
 DEFAULT_HEAP = 0x801527C8
+ENTRY_SLOTS, ENTRIES = 0x8013F1F8, 0x8013F390
 
 TEMPLATE = {'addr': 0x800CBE8C, 'sym': b'ghost_entry_images_release', 'ret': 'v', 'sp': 0x8081A000}
 
@@ -44,7 +45,8 @@ def seed(D, used, image_block, data_block, has_prev=True, image=True, data=True,
         w[b + 16] = SLOTS + 4 * i
         w[SLOTS + 4 * i] = b + 32
         w[b + 20] = (used[i] & 0xFF) << 24 | 0 << 16 | 0 << 8       # used, tag 0, lock 0
-    h, o, prev_h, s = HANDLES, NOTES, HANDLES + 4, NOTES + 76
+    h, o = ENTRY_SLOTS, ENTRIES                      # round 5: h is a slot of the pak entry pool, o its entry (the record was taken for a note handle and a note)
+    prev_h, s = HANDLES + 4, NOTES + 76
     w[h] = o
     w[prev_h] = s
     w[o + 4] = prev_h if has_prev else 0
