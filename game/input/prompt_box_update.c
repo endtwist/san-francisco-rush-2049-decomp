@@ -21,6 +21,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
+#include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 
@@ -29,6 +30,7 @@ typedef s32 (*NatPromptPollFn)(void);
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 extern void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 extern void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
+extern void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *buf);   /* frontend/prompt_box_title_two_options_draw.c */
 
 #define LOCK 0x801461D0u
 #define FRAME 1768u
@@ -46,6 +48,13 @@ extern void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
 #define STRS(off) nat_be32(lang_text.strs, (off))
 #define MENU(idx) nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u)
 #define MENU_NEXT(idx) nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u + 4u)
+
+/* The two-option box. The callee takes the title and finds the two option lines itself (the two further words of the original's call are never read by it); the replay of
+ * the recorded call under the harness hands all six words. */
+#define TWO_OPTIONS_DRAW(slot, player, idx, title_n64, title, opt_a, opt_b) \
+    NAT_CALL(pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)(slot)->enabled), pp_ai((u32)(player)), pp_ai((u32)(idx)), \
+                       pp_ai(title_n64), pp_ai(opt_a), pp_ai(opt_b)), \
+             pp_prompt_box_title_two_options_draw((slot)->enabled, (player), (idx), (title)))
 
 static void font_locked(s32 sel)
 {
@@ -143,8 +152,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     case 3:
         pp_prompt_box_toggle_enable(player, idx);
         compose(FB(372), slot->present == 0 ? STRS(428) : STRS(424), STR_CAT_3, STRS(432));
-        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)slot->enabled), pp_ai((u32)player), pp_ai((u32)idx),
-                  pp_ai(FB(372)), pp_ai(MENU(50)), pp_ai(STRS(944)));
+        TWO_OPTIONS_DRAW(slot, player, idx, FB(372), frame + 372, MENU(50), STRS(944));
         break;
     case 4:
         pp_prompt_box_mark_done(player, idx);
@@ -159,13 +167,11 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     case 5:
     case 7:
         pp_prompt_box_toggle_enable(player, idx);
-        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)slot->enabled), pp_ai((u32)player), pp_ai((u32)idx),
-                  pp_ai(STRS(444)), pp_ai(MENU_NEXT(52)), pp_ai(STRS(944)));
+        TWO_OPTIONS_DRAW(slot, player, idx, STRS(444), nat_str_entry(lang_text.strs, 444), MENU_NEXT(52), STRS(944));
         break;
     case 8:
         pp_prompt_box_toggle_enable(player, idx);
-        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)slot->enabled), pp_ai((u32)player), pp_ai((u32)idx),
-                  pp_ai(STRS(448)), pp_ai(MENU(48)), pp_ai(MENU_NEXT(48)));
+        TWO_OPTIONS_DRAW(slot, player, idx, STRS(448), nat_str_entry(lang_text.strs, 448), MENU(48), MENU_NEXT(48));
         break;
     case 6:
         pp_prompt_box_toggle_enable(player, idx);
