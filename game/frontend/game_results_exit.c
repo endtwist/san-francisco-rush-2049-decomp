@@ -23,6 +23,7 @@
 #include "rom_calls.h"
 
 void pp_game_results_exit(s32 arg);
+void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 /* the original's frame is 0xE8 bytes: the name text at +0 (224 bytes) and the screen position of title_pos_calc (x, y halfwords) at +0xE0 */
@@ -97,8 +98,7 @@ void pp_game_results_exit(s32 arg)
         font_lock_set(lock, nplayers >= 2 ? 0xB : 0xD);
         w2_colour(1);
         width = nplayers == 1 ? 0x96 : 0x45;
-        pp_call_v(0x800BE7BCu, "iiii", "text_ellipsize_to_width", 4, pp_ai(buf_addr), pp_ai(nat_map_n64(slot->name)),
-                  pp_ai((u32)(s32)(s16)width), pp_ai(nat_map_n64(slot)));
+        pp_text_ellipsize_to_width(buf, slot->name, (s16)width);
         w2_text(x, y, buf_addr);
         justify = 0;
         justify_v = 1;

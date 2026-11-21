@@ -82,7 +82,7 @@ static void sprite_palette_set(const input_buffer_t *e, const NlTexture *tex)
         pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->fmt == TEX_FMT_IA) {
         ui_ia_color[3] = e->color;
-        pp_call_v(0x8008A148u, "iiii", "ui_palette_set", 4, pp_ai(nat_map_n64(ui_ia_color)), pp_ai((s32)tex->fmt), pp_ai((s32)tex->siz), pp_ai(0));
+        pp_ui_palette_set(ui_ia_color, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->fmt != 0) {
         if (NAT_AT(arr_80138670, e->model >> 10).count != 0) {
             pal = NAT_AT(arr_80138670, e->model >> 10).pal;

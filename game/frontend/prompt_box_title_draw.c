@@ -18,7 +18,7 @@
 
 void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf);
 
-#define LOCK 0x801461D0u
+#define LOCK nat_map_n64(&arr_801461C0[4])   /* the text display lock */
 
 void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
 {

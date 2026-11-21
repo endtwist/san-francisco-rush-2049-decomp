@@ -15,6 +15,7 @@
 #include "rom_calls.h"
 
 void pp_unlocks_msg_update(void);
+s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
 
 void pp_unlocks_msg_update(void)
 {
@@ -24,7 +25,7 @@ void pp_unlocks_msg_update(void)
     for (i = 0; i < num_humans; i++) {
         if (NAT_AT(new_flag, i).flag == 1) {
             u32 edge = NAT_AT(players, i).edge;
-            if ((edge & 3) || (s32)pp_call_i(0x800015BCu, "i", "viDeadlinePassed", 1, pp_ai(edge))) {
+            if ((edge & 3) || pp_viDeadlinePassed()) {
                 menu_input_sound_play(NAT_AT(players, i).edge);
                 NAT_AT(new_flag, i).flag = 0;
             }

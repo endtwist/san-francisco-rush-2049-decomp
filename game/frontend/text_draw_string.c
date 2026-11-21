@@ -21,7 +21,7 @@
 
 void pp_text_draw_string(const u8 *str, s16 len);
 
-#define QLOCK 0x801461D0u
+#define QLOCK nat_map_n64(&arr_801461C0[4])   /* the text display lock */
 #define QUEUE_END 800
 
 /* appends one byte to the command queue */

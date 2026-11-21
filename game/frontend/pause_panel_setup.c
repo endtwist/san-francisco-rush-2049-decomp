@@ -21,7 +21,7 @@
 
 void pp_pause_panel_setup(s32 kind);
 
-#define LOCK 0x801461D0u
+#define LOCK nat_map_n64(&arr_801461C0[4])   /* the text display lock */
 
 static void font_lock(s32 arg)
 {
