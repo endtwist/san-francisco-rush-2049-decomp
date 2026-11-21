@@ -2733,3 +2733,90 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+
+# ---- lane L12 (frontend/fe10_trackframe.c): the SELECT TRACK screen of the front-end overlay. Names are proposals (from what the code does with the
+# words); the constants named below are f32 values of the overlay's data (tuning values of the screen), read-only.
+#   the row list: the 21 rows are the 64-byte records 0..20 of fe_ovl_track_rows, the second text of row k is record 21 + k (the generated block saw 34);
+#   a record: scene node handle +4 (its low halfword is the node index the text calls take), highlight +8, the text's matrix +12, position +48 / +52 / +56, alpha +60
+extend fe_ovl_track_rows
+  matrix 12 f32[9]
+  x 48 f32
+count fe_ovl_track_rows 42
+#   the venue records (72 bytes, 20 of them: 18 venues, the heading as record 19): the screen offsets +4 / +8, the model's matrix +24 (record 19's is the venue-copy
+#   model), its position +60 / +64 / +68 (members of the generated block)
+extend fe_ovl_track_venues
+  x_off 4 f32
+  y_off 8 f32
+  matrix 24 f32[9]
+count fe_ovl_track_venues 20
+#   the list's transform (matrix, position) and the spin angle before it; the name object's transform (matrix, position); the camera's y
+global track_list_spin 0x803B75DC f32
+global track_list_xform 0x803B75E0 Xform
+global track_name_xform 0x803BAC30 Xform
+global track_camera_y 0x803B9A94 f32
+#   the blend between the shown venue and the new one (0 .. 1)
+global track_venue_blend 0x803BACCC f32
+#   the list window: x, upper and lower y, the depth the rows are placed at and the depth the list origin is scaled by
+global track_list_x 0x803B7724 f32
+global track_list_y_high 0x803B7728 f32
+global track_list_y_low 0x803B772C f32
+global track_row_depth 0x803B7730 f32
+global track_list_depth 0x803B7734 f32
+#   tuning values of the overlay's data: spin range of the venue models, tilt angles, scales, the highlight ramp, the sky turn
+global track_venue_tilt 0x803B92C8 f32
+global track_venue_current_scale 0x803B92CC f32
+global track_model_tilt 0x803B92D0 f32
+global track_name_tilt 0x803B92D4 f32
+global track_spin_range 0x803B92D8 f32
+global track_blend_tilt_in 0x803B92DC f32
+global track_blend_tilt_out 0x803B92E0 f32
+global track_list_spin_range 0x803B92E4 f32
+global track_list_scale 0x803B92E8 f32
+global track_list_tilt 0x803B92EC f32
+global track_highlight_max 0x803B92F0 f32
+global track_highlight_rise 0x803B92F4 f32
+global track_highlight_fall 0x803B92F8 f32
+global track_sky_down_speed 0x803B92FC f32
+global track_sky_down_wrap 0x803B9300 f32
+global track_sky_up_wrap 0x803B9304 f32
+global track_sky_up_speed 0x803B9308 f32
+#   positions of the venue models: the name object (x, y, z), the venue origin, the offset the blend moves to, the offset of the models drawn in the list; the camera y of each venue
+global track_name_pos 0x803B832C f32 3
+global track_venue_origin 0x803B8338 f32 3
+global track_venue_focus 0x803B8344 f32 3
+global track_venue_draw_offset 0x803B8388 f32 3
+array track_venue_camera_y 0x803B7A20 f32 19 fixed
+#   the text style of the rows (a colour word, the alpha in the low byte) and the names of the four row-text resources (lit / dim, first and second text)
+global track_text_color 0x803B8398 u32
+array track_text_name_lit 0x803B9284 u8 16 fixed
+array track_text_name_dim 0x803B9294 u8 8 fixed
+array track_text2_name_lit 0x803B929C u8 16 fixed
+array track_text2_name_dim 0x803B92AC u8 16 fixed
+#   per venue: the name of its sound blit owner and the resource name of its heading text; the owner record of the second sound
+array track_venue_blit_owner 0x803B7788 u32 19 fixed
+global track_venue_name 0x803B7738 ptr 19
+ptrglobal track_venue_name u8
+array track_second_sound_owner 0x803B9260 u8 20 fixed
+#   the light of the venue sound blit: the colour and its alpha (the blit's alpha is copied from it), four cleared bytes; the blit image points at +8; track_light_ref holds its address
+struct TrackLight 16
+  color 0 u8[3]
+  alpha 3 u8
+  clear 4 u8[4]
+  image 8 u32
+global track_light 0x803BA1E0 TrackLight
+global track_light_ref 0x803BA1FC ptr
+ptrglobal track_light_ref TrackLight
+#   the venue models' buffers: per track (the heading is record 6) the display list cursor +8 and the vertex block +12 the draw code recolours; the blocks of the
+#   copy the venue load makes (vertices, display list) and their sources in the overlay's data, per track
+struct TrackVenueDl 16
+  dl 8 ptr GfxCmd
+  verts 12 ptr VtxRec
+root track_venue_dl 0x803BAAE8 TrackVenueDl 7 fixed
+global track_vertex_block 0x803BAC00 ptr
+ptrglobal track_vertex_block VtxRec
+global track_dl_block 0x803BABE0 ptr
+ptrglobal track_dl_block u8
+global track_vertex_src 0x803BABE8 ptr 6
+ptrglobal track_vertex_src u8
+global track_dl_src 0x803BABC8 ptr 6
+ptrglobal track_dl_src u8
