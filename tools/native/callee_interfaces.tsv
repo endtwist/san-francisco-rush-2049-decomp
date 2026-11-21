@@ -9,8 +9,6 @@ callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
 0x8000A520	rom	osPfsFileState	1	platform	osPfsFileState(OSPfs *, s32, OSPfsState *)	game/native/nat_platform.c: the host pak image (32 KB, libultra page layout)	game/native/nat_platform.h:osPfsFileState
 0x8000B240	rom	osPfsFreeBlocks	1	platform	osPfsFreeBlocks(OSPfs *, s32 *)	game/native/nat_platform.c	game/native/nat_platform.h:osPfsFreeBlocks
 0x8009EBC0	rom	trk_scenery_cull	1	convert	native signature when the function is converted	trk_scenery_cull: render/render_adapters.c	-
-0x800C7EC8	rom	pak_ghost_entry_add	1	convert	native signature when the function is converted	pak_ghost_entry_add: save/pak_note_scan.c	-
-0x800CC040	rom	pak_ghost_save	1	convert	native signature when the function is converted	pak_ghost_save: save/ghost_save_update.c	-
 pp_copy	host	pp_copy	1	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
 pp_list_head_clear	host	pp_list_head_clear	0	native	nat_list_head_clear(NatList *)	typed list header of the record the caller owns (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_head_clear
 pp_list_head_init	host	pp_list_head_init	0	native	nat_list_head_init(NatList *, s8 a, s8 b)	as pp_list_head_clear (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_head_init

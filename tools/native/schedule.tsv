@@ -1,29 +1,26 @@
 function	file	rom	status	wave	scc	scc_size	convertible	blocking_reason
 voices_update	camera/voices_update.c	0x80097CA0	todo	0	S0	1	no	opaque: non-linear address expression at camera/voices_update.c:120:37
-GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	todo	0	S23	1	no	opaque: non-linear address expression at frontend/GetHighScoreName.c:153:137
-audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	0	S24	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:51:23
-game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	0	S25	1	no	opaque: non-linear address expression at frontend/game_results_exit.c:79:17
-ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	todo	0	S17	1	no	escape: address 0 passed to ghost_slot_bind, which is not convertible
-profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	0	S18	1	no	opaque: non-linear address expression at frontend/profile_slots_init.c:50:17
-results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S26	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
-results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	0	S21	1	no	pointer: pointer variable slot has no record type (unknown)
-AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S28	1	yes	
-hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S12	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47
-hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	todo	0	S27	1	yes	
-race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	0	S20	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41
+GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	todo	0	S20	1	no	opaque: non-linear address expression at frontend/GetHighScoreName.c:153:137
+audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	0	S21	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:51:23
+game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	0	S22	1	no	opaque: non-linear address expression at frontend/game_results_exit.c:79:17
+ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	todo	0	S15	1	no	escape: address 0 passed to ghost_slot_bind, which is not convertible
+profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	0	S16	1	no	opaque: non-linear address expression at frontend/profile_slots_init.c:50:17
+results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S23	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
+results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	0	S19	1	no	pointer: pointer variable slot has no record type (unknown)
+AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S25	1	yes	
+hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S11	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47
+hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	todo	0	S24	1	yes	
+race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	0	S18	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41
 venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	todo	0	S7	1	no	pointer: pointer variable animation has no record type (ghost+*)
 render_display_list	render/render_display_list.c	0x80099BFC	todo	0	S1	1	no	pointer: pointer variable rect has no record type (unknown)
-blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	todo	0	S10	1	no	opaque: non-linear address expression at save/blast_effect_spawn.c:49:13; pointer: pointer variable rec has no record type (ghost+*)
-ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	todo	0	S14	1	no	pointer: pointer variable h has no record type (unknown)
-ghost_save_update	save/ghost_save_update.c	0x800F1930	todo	0	S22	1	no	escape: address 0 passed to ROM-only function 0x800CC040 (disposition convert)
-ghost_slot_bind	save/ghost_slot_bind.c	0x800CBF2C	todo	0	S15	1	no	pointer: pointer variable h has no record type (-); escape: address 0 passed to ghost_load_inflate, which is not convertible
-pak_ghost_compress	save/pak_ghost_compress.c	0x800CC50C	todo	0	S16	1	no	pointer: pointer variable arg0 has no record type (unknown)
+ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	todo	0	S12	1	no	pointer: pointer variable h has no record type (unknown)
+ghost_slot_bind	save/ghost_slot_bind.c	0x800CBF2C	todo	0	S13	1	no	pointer: pointer variable h has no record type (-); escape: address 0 passed to ghost_load_inflate, which is not convertible
+pak_ghost_compress	save/pak_ghost_compress.c	0x800CC50C	todo	0	S14	1	no	pointer: pointer variable arg0 has no record type (unknown)
 pak_poll	save/pak_poll.c	0x800A377C	todo	0	S6	1	yes	
-game_late_init	boot/game_late_init.c	0x800EEA7C	todo	1	S19	1	yes	
+game_late_init	boot/game_late_init.c	0x800EEA7C	todo	1	S17	1	yes	
 venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	todo	1	S8	1	no	pointer: pointer variable node has no record type (Car+*); opaque: non-linear address expression at physics/venue_object_spawn_node.c:359:33
-pak_note_scan	save/pak_note_scan.c	0x800C813C	todo	1	S13	1	no	pointer: pointer variable temp_v0_3 has no record type (unknown); escape: address 0 passed to ROM-only function 0x800C7EC8 (disposition convert)
 scene_node_model_draw	track/scene_node_model_draw.c	0x8009C8F0	todo	1	S2	1	no	pointer: pointer variable node has no record type (hint:Node); escape: address 0 passed to render_display_list, which is not convertible
-venue_placements_spawn	audio/venue_placements_spawn.c	0x800B2DF8	todo	2	S11	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
+venue_placements_spawn	audio/venue_placements_spawn.c	0x800B2DF8	todo	2	S10	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
 model_node_tree_create	physics/model_node_tree_create.c	0x800AC3D8	todo	2	S9	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
 scene_walk	render/scene_walk.c	0x8009DD88	todo	2	S3	1	no	escape: address 0 passed to scene_node_model_draw, which is not convertible
 render_view	render/render_view.c	0x8009F058	todo	3	S4	1	no	pointer: pointer variable vp has no record type (unknown); escape: address 0 passed to ROM-only function 0x8009EBC0 (disposition convert)
@@ -1096,6 +1093,7 @@ __ecvt_internal	runtime/shims/gen/vsprintf.c	0x80003C3C	native				done
 __round_helper	runtime/shims/gen/vsprintf.c	0x80004674	native				done	
 modf	runtime/shims/gen/vsprintf.c	0x800028A0	native				done	
 vsprintf	runtime/shims/gen/vsprintf.c	0x80002CD0	native				done	
+blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	native				done	
 car_slot_nodes_init	save/car_slot_nodes_init.c	0x800AF690	native				done	
 circuit_code_build	save/circuit_code_build.c	0x800F42C8	native				done	
 circuit_code_pack	save/circuit_code_pack.c	0x800F45F8	native				done	
@@ -1108,6 +1106,7 @@ ghost_entries_drop	save/ghost_entries_drop.c	0x80094C28	native				done
 ghost_record_insert	save/ghost_record_insert.c	0x800CB748	native				done	
 ghost_record_match	save/ghost_record_match.c	0x800F0F44	native				done	
 ghost_ref_replace	save/ghost_ref_replace.c	0x800949D4	native				done	
+ghost_save_update	save/ghost_save_update.c	0x800F1930	native				done	
 lang_res_swap	save/lang_res_swap.c	0x800A501C	native				done	
 option_default_get	save/option_default_get.c	0x800CCB40	native				done	
 pak_block_checksum	save/pak_block_checksum.c	0x800B466C	native				done	
@@ -1121,9 +1120,12 @@ pak_err_map	save/pak_err_map.c	0x800A1E94	memfree				n/a
 pak_file_active_set	save/pak_file_active_set.c	0x800A3424	native				done	
 pak_free_notes_count	save/pak_free_notes_count.c	0x800A3518	native				done	
 pak_free_pages	save/pak_free_pages.c	0x800A35BC	native				done	
+pak_ghost_entry_add	save/pak_ghost_entry_add.c	0x800C7EC8	native				done	
+pak_ghost_save	save/pak_ghost_save.c	0x800CC040	native				done	
 pak_insert_poll	save/pak_insert_poll.c	0x800A43FC	native				done	
 pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	native				done	
 pak_lock	save/pak_lock.c	0x8008A704	native				done	
+pak_note_check_repair	save/pak_note_check_repair.c	0x800C7818	native				done	
 pak_note_delete	save/pak_note_delete.c	0x800A2680	native				done	
 pak_note_flush	save/pak_note_flush.c	0x800A1F18	native				done	
 pak_note_flush_locked	save/pak_note_flush_locked.c	0x800A2378	native				done	
@@ -1131,6 +1133,7 @@ pak_note_image_free	save/pak_note_image_free.c	0x800A25C0	native				done
 pak_note_link	save/pak_note_link.c	0x800A2D0C	native				done	
 pak_note_load	save/pak_note_load.c	0x800A2990	native				done	
 pak_note_mark_dirty	save/pak_note_mark_dirty.c	0x800A2504	native				done	
+pak_note_scan	save/pak_note_scan.c	0x800C813C	native				done	
 pak_notes_close_all	save/pak_notes_close_all.c	0x800A3640	native				done	
 pak_port_dirty_refresh	save/pak_port_dirty_refresh.c	0x800A1BB4	native				done	
 pak_port_flush	save/pak_port_flush.c	0x800A21A4	native				done	
