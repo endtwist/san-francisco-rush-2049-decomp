@@ -418,6 +418,8 @@ static void on_timeout(int sig)
     ssize_t r = write(1, buf, (size_t)(p - buf));
     if (g_rep_fd >= 0) r = write(g_rep_fd, buf, (size_t)(p - buf));
     (void)r;
+    if (getenv("PLAYABLE_DUMP_THREADS")) boot_os_dump(stdout);   /* development: where every N64 thread waits (not async-signal-safe) */
+    fflush(stdout);
     RUN_EXIT(4);
 }
 

@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <pthread.h>
 
 NatStats nat_stats;
 u32 (*nat_foreign_n64)(const void *p);
@@ -666,7 +667,7 @@ void nat_obj_free(const void *host)
 
 static u8 *g_scr;
 static u8 *g_scr0;   /* the scratch image as imported: nat_scratch_export writes the stack words a callee patched since */
-static struct { u32 phys; u32 v; } g_cell[1024];
+static struct { u32 phys; u32 v; u32 shadow; } g_cell[1024];     /* live mode: v is a write-back copy of the word, shadow what the memory held when it was last synchronised */
 static u32 g_ncell;
 /* ------------------------------------------------------------------------------------------------- patching */
 /* the member element that holds byte `pa`: its native storage, N64 start address, kind and width */
@@ -831,15 +832,54 @@ static int cell_n64(const void *p, u32 *n64)
     return 0;
 }
 
+static u32 raw_r32(u32 a);
+static void raw_w32(u32 a, u32 v);
+/* live mode: a cell is a write-back copy of one word of the emulated stack or of a local that a pseudo address names. A store through the pointer is noticed
+ * (v differs from shadow) and goes to the memory when the word is next touched through nat_cell or an address accessor; a load refreshes it first. */
+static void cell_sync(u32 i)
+{
+    if (g_cell[i].v != g_cell[i].shadow) { raw_w32(0x80000000u | g_cell[i].phys, g_cell[i].v); g_cell[i].shadow = g_cell[i].v; }
+}
+static void cells_sync_word(u32 pa)
+{
+    u32 w = pa & ~3u;
+    for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == w) cell_sync(k);
+}
+static void cells_refresh_word(u32 pa)
+{
+    u32 w = pa & ~3u;
+    for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == w) g_cell[k].v = g_cell[k].shadow = raw_r32(0x80000000u | w);
+}
+
 u32 *nat_cell(u32 n64)
 {
     u32 pa = PHYS(n64);
-    if (pa < SCRATCH_BASE || pa + 4 > SCRATCH_BASE + SCRATCH_SIZE || (pa & 3)) pp_fault("nat_cell: not a word of the stack", n64);
-    for (u32 i = 0; i < g_ncell; i++) if (g_cell[i].phys == pa) return &g_cell[i].v;
-    if (g_ncell == NAT_MAX_CELLS) pp_fault("nat_cell: table full", n64);
+    if (pa < SCRATCH_BASE || pa + 4 > SCRATCH_BASE + SCRATCH_SIZE + (g_live ? 0x10000u : 0u) || (pa & 3)) pp_fault("nat_cell: not a word of the stack", n64);
+    for (u32 i = 0; i < g_ncell; i++)
+        if (g_cell[i].phys == pa) {
+            if (g_live) { cell_sync(i); g_cell[i].v = g_cell[i].shadow = raw_r32(0x80000000u | pa); }
+            return &g_cell[i].v;
+        }
+    if (g_ncell == NAT_MAX_CELLS) {
+        if (!g_live) pp_fault("nat_cell: table full", n64);
+        for (u32 i = 0; i < g_ncell; i++) cell_sync(i);      /* the oldest cells go: a pointer to one is not held across calls */
+        memmove(&g_cell[0], &g_cell[NAT_MAX_CELLS / 2], (NAT_MAX_CELLS / 2) * sizeof g_cell[0]);
+        g_ncell = NAT_MAX_CELLS / 2;
+    }
     g_cell[g_ncell].phys = pa;
-    g_cell[g_ncell].v = g_scr ? be32(g_scr + (pa - SCRATCH_BASE)) : 0;
+    g_cell[g_ncell].v = g_cell[g_ncell].shadow = g_live ? raw_r32(0x80000000u | pa) : g_scr ? be32(g_scr + (pa - SCRATCH_BASE)) : 0;
     return &g_cell[g_ncell++].v;
+}
+
+u32 nat_local_slot(u32 size)
+{
+    static u32 next;
+    for (u32 k = 0; k < 16; k++) {
+        u32 n = (next + k) & 15u, a = (g_live ? 0x80840000u : 0x8083F000u) + 0x100u * n;     /* live: above the scratch, where no thread stack is */
+        if (foreign_find_n64(PHYS(a)) == NULL && (size <= 0x100u || n == 0)) { next = n + 1; return a; }
+    }
+    pp_fault("nat_local_addr: no free pseudo address", size);
+    return 0;
 }
 
 /* the host address of a registered foreign object (nat_foreign_add) at an N64 address of any range, including a pseudo stack address (nat_local_addr); NULL when none */
@@ -990,6 +1030,22 @@ void nat_attach(u8 *rdram, u8 *scratch)
 int nat_is_attached(void) { return g_live; }
 void nat_attach_enable(void) { gc_mem_ops = &g_mem_ops; }
 
+/* The bytes [n64, n64 + len) as a host pointer into the residue (big-endian bytes, as the game reads them one by one): the zero-copy form of a byte view
+ * of resource data. The words of the range that a member or object holds (the access trace made parts of resource blocks into untyped runs) are
+ * written into the residue first, so the view is current when it is made; it is a read view (a store through it does not reach a member). */
+u8 *nat_residue(u32 n64, u32 len)
+{
+    u32 pa = PHYS(n64);
+    if (!g_live || n64 < 0x80000000u || pa >= RDRAM_MAX) return NULL;
+    if (len > RDRAM_MAX - pa) len = RDRAM_MAX - pa;
+    {
+        u32 w1 = (pa + (len ? len : 1) - 1) >> 2;
+        for (u32 w = pa >> 2; w <= w1; w++)
+            if ((g_own[w >> 3] >> (w & 7)) & 1) pb32(g_snap + (w << 2), nat_mem_r32(0x80000000u | (w << 2)));
+    }
+    return g_snap + pa;
+}
+
 /* the initial import: the roots take the values of the residue (the boot segment's data sections, as power-on put them) */
 void nat_boot_import(void)
 {
@@ -1001,41 +1057,51 @@ void nat_boot_import(void)
 
 static void mem_read_bytes(u32 phys, u8 *dst, u32 len)
 {
-    if (!own_range(phys, len)) { memcpy(dst, g_snap + phys, len); return; }
+    if (!g_nfor && !own_range(phys, len)) { memcpy(dst, g_snap + phys, len); return; }
     for (u32 i = 0; i < len; i++) dst[i] = peek_byte(phys + i);
 }
 
 static u8 stack_byte(u32 pa)
 {
     if (!g_live || !g_scr || pa >= RDRAM_MAX + SCRATCH_SIZE) return 0;
-    u32 wpa = pa & ~3u;
-    for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == wpa) return (u8)(g_cell[k].v >> (24 - 8 * (pa & 3)));
     return g_scr[pa - RDRAM_MAX];
 }
 static void stack_put_byte(u32 pa, u8 v)
 {
     if (!g_scr || pa >= RDRAM_MAX + SCRATCH_SIZE) pp_fault("bad address", 0x80000000u | pa);
     g_scr[pa - RDRAM_MAX] = v;
-    u32 wpa = pa & ~3u, sh = 24 - 8 * (pa & 3);
-    for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == wpa) g_cell[k].v = (g_cell[k].v & ~(0xFFu << sh)) | ((u32)v << sh);
 }
 static inline u32 chk_addr(u32 a)
 {
     u32 pa = PHYS(a);
-    if (pa >= RDRAM_MAX + SCRATCH_SIZE) pp_fault("bad address", a);
+    if (pa >= RDRAM_MAX + SCRATCH_SIZE + 0x10000u) pp_fault("bad address", a);     /* the 64 KB above the scratch hold the pseudo addresses of locals */
     return pa;
 }
 
-u8 nat_mem_r8(u32 a)
+/* a registered foreign byte run that holds pa: a local of a converted function that a registry callee reaches by a pseudo address (nat_local_addr, nat_win_map).
+ * A "local" is a host struct: an aligned word access reads / writes the host word (the game's value), as the harness's local writes do; every other run holds the
+ * bytes in N64 order. */
+static const NatForeign *fr_run(u32 pa)
+{
+    const NatForeign *f;
+    if (!g_nfor) return NULL;
+    f = foreign_find_n64(pa);
+    return (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) ? f : NULL;
+}
+static int fr_host_word(const NatForeign *f, u32 pa) { return f->what && !strcmp(f->what, "local") && !(pa & 3) && !(PHYS(f->n64) & 3) && pa - PHYS(f->n64) + 4 <= f->host_size; }
+
+static u8 raw_r8(u32 a)
 {
     u32 pa = chk_addr(a);
+    { const NatForeign *f = fr_run(pa); if (f) return ((const u8 *)f->host)[pa - PHYS(f->n64)]; }
     if (pa >= RDRAM_MAX) return stack_byte(pa);
     if (!own_word(pa)) return g_snap[pa];
     return peek_byte(pa);
 }
-void nat_mem_w8(u32 a, u8 v)
+static void raw_w8(u32 a, u8 v)
 {
     u32 pa = chk_addr(a);
+    { const NatForeign *f = fr_run(pa); if (f) { ((u8 *)f->host)[pa - PHYS(f->n64)] = v; if (pa >= RDRAM_MAX) stack_put_byte(pa, v); return; } }
     if (pa >= RDRAM_MAX) { stack_put_byte(pa, v); return; }
     if (!own_word(pa)) { g_snap[pa] = v; return; }
     patch_byte(pa, v);
@@ -1043,13 +1109,17 @@ void nat_mem_w8(u32 a, u8 v)
 u16 nat_mem_r16(u32 a) { return (u16)(nat_mem_r8(a) << 8 | nat_mem_r8(a + 1)); }
 void nat_mem_w16(u32 a, u16 v) { nat_mem_w8(a, (u8)(v >> 8)); nat_mem_w8(a + 1, (u8)v); }
 
-u32 nat_mem_r32(u32 a)
+static u32 raw_r32(u32 a)
 {
     u32 pa = chk_addr(a);
+    if (g_nfor) {
+        const NatForeign *f = fr_run(pa);
+        if (f && fr_host_word(f, pa)) { u32 v; memcpy(&v, (const u8 *)f->host + (pa - PHYS(f->n64)), 4); return v; }
+        if (f) goto bytes;
+    }
     if (!(pa & 3)) {
         if (pa >= RDRAM_MAX) {
             if (pa + 4 > RDRAM_MAX + SCRATCH_SIZE) pp_fault("bad address", a);
-            for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == pa) return g_cell[k].v;
             return be32(g_scr + (pa - RDRAM_MAX));
         }
         if (!own_word(pa)) return be32(g_snap + pa);
@@ -1059,17 +1129,22 @@ u32 nat_mem_r32(u32 a)
             u32 v; memcpy(&v, h.host, 4); return v;
         }
     }
-    return (u32)nat_mem_r8(a) << 24 | (u32)nat_mem_r8(a + 1) << 16 | (u32)nat_mem_r8(a + 2) << 8 | nat_mem_r8(a + 3);
+bytes:
+    return (u32)raw_r8(a) << 24 | (u32)raw_r8(a + 1) << 16 | (u32)raw_r8(a + 2) << 8 | raw_r8(a + 3);
 }
 
-void nat_mem_w32(u32 a, u32 v)
+static void raw_w32(u32 a, u32 v)
 {
     u32 pa = chk_addr(a);
+    if (g_nfor) {
+        const NatForeign *f = fr_run(pa);
+        if (f && fr_host_word(f, pa)) { memcpy((u8 *)f->host + (pa - PHYS(f->n64)), &v, 4); return; }
+        if (f) goto bytes;
+    }
     if (!(pa & 3)) {
         if (pa >= RDRAM_MAX) {
             if (pa + 4 > RDRAM_MAX + SCRATCH_SIZE) pp_fault("bad address", a);
             pb32(g_scr + (pa - RDRAM_MAX), v);
-            for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == pa) g_cell[k].v = v;
             return;
         }
         if (!own_word(pa)) { pb32(g_snap + pa, v); return; }
@@ -1083,13 +1158,38 @@ void nat_mem_w32(u32 a, u32 v)
             return;
         }
     }
-    nat_mem_w8(a, (u8)(v >> 24)); nat_mem_w8(a + 1, (u8)(v >> 16)); nat_mem_w8(a + 2, (u8)(v >> 8)); nat_mem_w8(a + 3, (u8)v);
+bytes:
+    raw_w8(a, (u8)(v >> 24)); raw_w8(a + 1, (u8)(v >> 16)); raw_w8(a + 2, (u8)(v >> 8)); raw_w8(a + 3, (u8)v);
+}
+
+/* the address accessors: a stack word or local that a cell holds is synchronised first (cells are write-back copies, nat_cell) */
+u8 nat_mem_r8(u32 a)
+{
+    if (g_ncell) cells_sync_word(PHYS(a));
+    return raw_r8(a);
+}
+void nat_mem_w8(u32 a, u8 v)
+{
+    if (g_ncell) cells_sync_word(PHYS(a));
+    raw_w8(a, v);
+    if (g_ncell) cells_refresh_word(PHYS(a));
+}
+u32 nat_mem_r32(u32 a)
+{
+    if (g_ncell) { cells_sync_word(PHYS(a)); if (a & 3) cells_sync_word(PHYS(a) + 4); }
+    return raw_r32(a);
+}
+void nat_mem_w32(u32 a, u32 v)
+{
+    if (g_ncell) { cells_sync_word(PHYS(a)); if (a & 3) cells_sync_word(PHYS(a) + 4); }
+    raw_w32(a, v);
+    if (g_ncell) { cells_refresh_word(PHYS(a)); if (a & 3) cells_refresh_word(PHYS(a) + 4); }
 }
 
 void nat_mem_read(u32 a, void *dst, u32 n)
 {
     u32 pa = chk_addr(a);
-    if (n && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memcpy(dst, g_snap + pa, n); return; }
+    if (n && !g_nfor && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memcpy(dst, g_snap + pa, n); return; }
     u32 i = 0;
     u8 *d = dst;
     for (; i < n && ((a + i) & 3); i++) d[i] = nat_mem_r8(a + i);
@@ -1099,7 +1199,7 @@ void nat_mem_read(u32 a, void *dst, u32 n)
 void nat_mem_write(u32 a, const void *src, u32 n)
 {
     u32 pa = chk_addr(a);
-    if (n && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memcpy(g_snap + pa, src, n); return; }
+    if (n && !g_nfor && pa + n <= RDRAM_MAX && !own_range(pa, n)) { if ((const u8 *)src != g_snap + pa) memcpy(g_snap + pa, src, n); return; }
     u32 i = 0;
     const u8 *s = src;
     for (; i < n && ((a + i) & 3); i++) nat_mem_w8(a + i, s[i]);
@@ -1109,7 +1209,7 @@ void nat_mem_write(u32 a, const void *src, u32 n)
 void nat_mem_zero(u32 a, u32 n)
 {
     u32 pa = chk_addr(a);
-    if (n && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memset(g_snap + pa, 0, n); return; }
+    if (n && !g_nfor && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memset(g_snap + pa, 0, n); return; }
     u32 i = 0;
     for (; i < n && ((a + i) & 3); i++) nat_mem_w8(a + i, 0);
     for (; i + 4 <= n; i += 4) nat_mem_w32(a + i, 0);
@@ -1131,11 +1231,6 @@ void nat_mem_snapshot(u8 *dst)
     nat_export(dst);
 }
 
-/* cells of the emulated stack (nat_cell) made while a registry call runs are written to the live scratch when it returns */
-u32 nat_cells_mark(void) { return g_ncell; }
-void nat_cells_flush(u32 mark)
-{
-    if (g_live && g_scr)
-        for (u32 i = mark; i < g_ncell; i++) pb32(g_scr + (g_cell[i].phys - SCRATCH_BASE), g_cell[i].v);
-    if (mark < g_ncell) g_ncell = mark;
-}
+/* kept for the registry (pp_run_port): in live mode a cell is synchronised whenever its word is touched, so a call has nothing to flush */
+u64 nat_cells_mark(void) { return 0; }
+void nat_cells_flush(u64 mark) { (void)mark; }

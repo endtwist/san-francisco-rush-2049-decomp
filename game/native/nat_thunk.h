@@ -20,6 +20,8 @@ static inline const u8 *nat_bytes_view(u32 n64, u32 len)
 
     if (n64 == 0)
         return NULL;
+    if (nat_is_attached() && (buf = nat_residue(n64, len)) != NULL)     /* the switch: the bytes are the residue, no copy */
+        return buf;
     buf = (u8 *)malloc(len ? len : 1);
     for (i = 0; i < len; i++) {
         u32 a = n64 + i;
@@ -62,7 +64,7 @@ static inline const ProfileOwner *nat_profile_owner_view(u32 slot)
     ProfileObject *ob = (ProfileObject *)calloc(1, sizeof *ob);
     ProfileResource *rs = (ProfileResource *)calloc(1, sizeof *rs);
     NlProfile *pf = (NlProfile *)calloc(1, sizeof *pf);
-    u32 obj = nat_peek_u32(slot);
+    u32 obj = slot ? nat_peek_u32(slot) : 0;           /* no slot (a player without a profile handle): no object; address 0 holds the exception vectors in the live memory */
     u32 handle = obj ? nat_peek_u32(obj + 44) : 0;
     u32 fields = handle ? nat_peek_u32(handle) : 0;
     u8 bytes[NL_PROFILE_SIZE];

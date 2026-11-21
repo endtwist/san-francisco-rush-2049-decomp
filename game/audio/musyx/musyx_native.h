@@ -86,6 +86,7 @@ static inline const u8 *mxr_ptr(u32 n64)
     u32 size = 0x40000, lo = n64 & ~3u;
     u8 *buf;
     if (n64 == 0) return NULL;
+    if (nat_is_attached() && (buf = nat_residue(n64, 0x40000)) != NULL) return buf;      /* the switch: resource bytes are the residue itself */
     for (int i = 0; i < mxr_nwin; i++)
         if (n64 >= mxr_win[i].lo && n64 - mxr_win[i].lo < mxr_win[i].size) return mxr_win[i].buf + (n64 - mxr_win[i].lo);
     if ((lo & 0x1FFFFFFFu) + size > 0x800000u) size = 0x800000u - (lo & 0x1FFFFFFFu);

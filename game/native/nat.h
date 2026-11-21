@@ -100,6 +100,7 @@ void nat_scratch_import(const u8 *scratch);
 void nat_scratch_export(u8 *scratch);
 u32 *nat_cell(u32 n64);
 void *nat_ptr(u32 n64);
+u32 nat_local_slot(u32 size);      /* a free pseudo address in the stack range (0x8083F000 + k * 0x100) for a local of `size` bytes: one counter for every translation unit */
 void *nat_foreign_host(u32 n64);   /* host address of a registered foreign object, any N64 range (a pseudo local address); NULL if none */
 
 /* ---- live memory view: the native state is the game's memory (the switch; native_ser.c, "live memory view").
@@ -109,6 +110,7 @@ void *nat_foreign_host(u32 n64);   /* host address of a registered foreign objec
  * the game would see, for consumers that still read one (HLE renderer, mixer, hashing). */
 void nat_attach(u8 *rdram, u8 *scratch);
 int nat_is_attached(void);
+u8 *nat_residue(u32 n64, u32 len);   /* residue bytes as a host pointer when no member or object holds them, else NULL */
 void nat_boot_import(void);
 void nat_attach_enable(void);   /* from here gc_mem_ops routes every accessor to the native state */
 u8 nat_mem_r8(u32 a);
@@ -122,8 +124,8 @@ void nat_mem_write(u32 a, const void *src, u32 n);
 void nat_mem_zero(u32 a, u32 n);
 void nat_mem_copy(u32 d, u32 s, u32 n);
 void nat_mem_snapshot(u8 *dst);
-u32 nat_cells_mark(void);
-void nat_cells_flush(u32 mark);
+u64 nat_cells_mark(void);
+void nat_cells_flush(u64 mark);
 
 /* ---- address map */
 void *nat_map_host(u32 n64);                  /* N64 address -> native pointer (a token when the address is no member boundary) */

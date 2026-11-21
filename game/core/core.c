@@ -46,6 +46,9 @@ void gc_fatal(const char* fmt, ...)
     vfprintf(stderr, fmt, ap);
     fputc('\n', stderr);
     va_end(ap);
+#ifdef GC_HAVE_BACKTRACE
+    if (getenv("GC_FATAL_BT")) { void* bt[40]; int n = backtrace(bt, 40); backtrace_symbols_fd(bt, n, 2); }   /* development: where the fatal came from */
+#endif
     abort();
 }
 

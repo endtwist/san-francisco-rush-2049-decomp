@@ -95,7 +95,7 @@ s32 pp_shim_isnan(f64 x) { u64 m; return dbl_allones(x, &m) ? m == 0 : 0; }
  * caller's PPArgs are laid out as o32 argument slots in a shadow-stack frame
  * (above the 8 MB mirror, never compared), so fcvt walks them exactly as it
  * walks the ROM stack. */
-s32 pp_vsprintf(u32 fp, u32 fmt0, u32 ap);
+PPRet pp_thunk_vsprintf(const PPArg *a);   /* gen/vsprintf.c: native pp_vsprintf behind its registry thunk (N64 addresses in, bytes copied) */
 s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
 {
     PP_FRAME(fr, 8 * 40);
@@ -118,7 +118,10 @@ s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
         }
     }
     if (n < 2) gc_fatal("sprintf shim: %d args", n);
-    return pp_vsprintf(pp_ld_u32(fr), pp_ld_u32(fr + 4), fr + 8);
+    {
+        PPArg va[3] = { pp_ai(pp_ld_u32(fr)), pp_ai(pp_ld_u32(fr + 4)), pp_ai(fr + 8) };
+        return (s32)pp_thunk_vsprintf(va).i;
+    }
 }
 
 /* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> game/physics */
