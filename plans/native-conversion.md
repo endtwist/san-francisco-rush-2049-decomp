@@ -2164,3 +2164,12 @@ Convertible now: `AnimateFlag`, `hud_finish_panel_anim`, `pak_poll`, `game_late_
 `profile_slots_init`, `results_player_panel_anim`, `hud_coin_icons_draw`, `race_hud_and_hint_update`, `blast_effect_spawn`; by a missing record type: `results_screen_mode_set`, `venue_object_node_activate`, `render_display_list`, `ghost_load_inflate`, `ghost_slot_bind`, `pak_ghost_compress`,
 `venue_object_spawn_node`, `pak_note_scan`, `scene_node_model_draw`, `render_view`; blocked by one of those: `ghost_slot_bind_back_select`, `ghost_save_update`, `venue_placements_spawn`, `model_node_tree_create`, `scene_walk`, `ui_frame_draw`.
 98 converted functions have no case (no session calls them and no seed spec exists: 37 musyx units, 18 host shims, the thread mains, small units); their evidence is the lanes' own.
+
+## Round 5, U7-mutation-bar
+
+The four functions below the V3 bar after round 4 now clear it (`tools/port/report.py` counts, mutants at `--per 40` for `ai_drive` and `update_model`, `--per 12` for `road` and `trk_road_tube`):
+`ai_drive` 28 of 28 (12 survivors recorded in `equivalent_manual.tsv` with reasons: clamps and floors that store the boundary value over itself, and two zero-sign cases shown unreachable; raw 28/40),
+`update_model` 37/39 = 95%, `trk_road_tube` 10/12 = 83%, `road` 8 of 8 (the four clamp survivors are equivalent; raw 8/12, entry unchanged). Diffcheck PASS: `ai_drive` 2,370 cases, `update_model` 552, `road` 397, `trk_road_tube` 1,277.
+Seed generators: `tools/native/targeted/r5_ai_drive.py` (float32 model of the function; exact boundaries of every float comparison; 500 random scenarios), `r5_ai_drive_tires.py` (appends the two tire-flag words that the original does not
+read at difficulty 2 and 3, so `dif < 2` against `<=` is visible), `r5_update_model.py` (callee log derived from the tested fields), `r5_trk_road_tube.py` (includes the round 4 family; seed_cases keeps one targeted file per function).
+The seeds need the reference tree (`git archive` of main plus the four `PP_CALLREC` files) and `diffcheck` with the callee files as `--extra` for `update_model`.

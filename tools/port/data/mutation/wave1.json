@@ -11011,16 +11011,16 @@
   "via": "native-diffcheck"
  },
  "trk_road_tube": {
-  "cases": 15525,
+  "cases": 1277,
   "code_lines": 88,
   "equivalent": 0,
   "executed_lines": 88,
-  "killed": 7,
+  "killed": 10,
   "log": [
    "' * ' -> ' + ' line 114: killed",
-   "' < ' -> ' <= ' line 99: SURVIVED",
-   "' > ' -> ' >= ' line 112: SURVIVED",
-   "' > ' -> ' >= ' line 107: SURVIVED",
+   "' < ' -> ' <= ' line 99: killed",
+   "' > ' -> ' >= ' line 112: killed",
+   "' > ' -> ' >= ' line 107: killed",
    "' < ' -> ' <= ' line 78: killed",
    "' + ' -> ' - ' line 76: killed",
    "' - ' -> ' + ' line 106: killed",
