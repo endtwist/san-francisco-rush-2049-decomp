@@ -9,440 +9,210 @@
  * voice_request_stop.
  *
  * ROM: 0x80097CA0 (2228 bytes)
+ *
+ * Native: the voice slots are heap_800A4CB8_384 records and the requests heap_800A4CB8_1536 nodes (nat_voice.h); the counts of released voices are
+ * voice_release_history[5], the running total snd_voices_total. The original walks the requests newest first through their back links and reads the link
+ * before it may move the node, as the loops here do. The synth calls (sndFXKeyOff, snd_fx_volume, ...) and the list calls stay registry calls with the
+ * arguments the original passed (the key-off and volume calls repeat the handle in an extra register argument). The voice count (16 in every
+ * session) is a boundary of the slot table: a perturbed count past the table would read the neighbouring block.
+ *
+ * dc-keep: 801460F4-801460F7   (the voice count)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_voice.h"
 #include "rom_calls.h"
 
 void pp_voices_update(void);
 
+#define VOICE_REQ_ACTIVE 0x80146160u   /* the list header of the request queue (voice_req_active_list) */
+#define VOICE_REQ_FREE 0x80146138u     /* the list header of the request pool */
+
+/* The kinds of request: start the voice, stop it, set its parameters, set the mono flag. */
+enum { REQ_START = 0, REQ_STOP = 2, REQ_PARAMS = 3, REQ_MONO = 4 };
+
+/* A request that is done goes back to the pool. */
+static void request_release(heap_800A4CB8_1536 *req)
+{
+    list_remove(VOICE_REQ_ACTIVE, nat_map_n64(req));
+    list_insert_before(VOICE_REQ_FREE, nat_map_n64(req), voice_req_free_list.head);
+}
+
+/* The request could not be carried out now: count the attempt, hold back the other requests for the voice for this call, and give up on it after ten
+ * attempts unless it is a start request. */
+static void request_defer(heap_800A4CB8_1536 *req)
+{
+    req->busy = (u8)(req->busy + 1);
+    if (req->key_s32 != NULL)
+        req->key_s32->deferred = 1;
+    if (req->busy >= 10 && req->kind != REQ_START)
+        request_release(req);
+}
+
+/* A stop request: key the synth voice off (once) and free the slot when the synth no longer holds the voice. Returns 1 when the request is done, 0 when
+ * it has to be tried again. */
+static s32 voice_stop_run(heap_800A4CB8_384 *voice)
+{
+    s32 done = 1;
+
+    if (voice->fx_handle == (u32)-1) {
+        voice->in_use = 0;
+        voice->handle = 0;
+    } else if (voice->key_off_sent == 0 && (s32)pp_call_i(0x8001FE58u, "ii", "sndFXKeyOff", 2, pp_ai(voice->fx_handle), pp_ai(voice->fx_handle)) != 0) {
+        done = 0;
+    } else {
+        voice->key_off_sent = 1;
+        if (sndFXCheck(voice->fx_handle) != -1) {
+            done = 0;
+        } else {
+            voice->in_use = 0;
+            voice->handle = 0;
+        }
+    }
+    if (done)
+        voice_release_history[0] = voice_release_history[0] + 1;
+    return done;
+}
+
+/* A parameter request: the volume, the pan, the surround pan and the doppler ratio of the synth voice, each set only when the request carries a value
+ * (-2 means none). Returns 0 when the synth refused one of them (the request is tried again), else 1. */
+static s32 voice_params_run(heap_800A4CB8_1536 *req, heap_800A4CB8_384 *voice)
+{
+    f32 f;
+
+    f = req->value;
+    if (f != -2.0f && voice->fx_handle != (u32)-1) {
+        if ((s32)pp_call_i(0x8001FEA4u, "iii", "snd_fx_volume", 3, pp_ai(voice->fx_handle), pp_ai(pp_f2i_u8(f * 127.0f)), pp_ai(voice->fx_handle)) != 0)
+            return 0;
+    }
+    f = req->stream;
+    if (f != -2.0f && voice->fx_handle != (u32)-1) {
+        if (snd_fx_panning(voice->fx_handle, pp_f2i_u8(((f + 1.0f) * 0.5f) * 127.0f)) != 0)
+            return 0;
+    }
+    f = req->priority;
+    if (f != -2.0f && voice->fx_handle != (u32)-1) {
+        if (snd_fx_surround_pan(voice->fx_handle, pp_f2i_u8(((f + 1.0f) * 0.5f) * 127.0f)) != 0)
+            return 0;
+    }
+    f = req->route;
+    if (f != -2.0f && voice->fx_handle != (u32)-1) {
+        f32 ratio = f * 8192.0f - 1.0f;
+
+        if (snd_fx_doppler(voice->fx_handle, pp_f2i_u16(ratio < 0.0f ? 0.0f : ratio)) != 0)
+            return 0;
+    }
+    return 1;
+}
+
+/* One request of the queue (the node `req`): run it, then release it or defer it. */
+static void request_run(heap_800A4CB8_1536 *req)
+{
+    heap_800A4CB8_384 *voice = req->key_s32;
+
+    if (voice != NULL && voice->stopping != 0 && req->kind != REQ_STOP) {
+        request_release(req);
+        return;
+    }
+    if (voice != NULL && voice->deferred != 0)
+        return;
+    switch (req->kind) {
+    case REQ_START:
+        if (snd_voices_total > 0 && snd_voice_start(nat_map_n64(voice), req->value, req->stream) != 0) {
+            snd_voices_total = snd_voices_total - 1;
+            request_release(req);
+        } else {
+            request_defer(req);
+        }
+        break;
+    case REQ_STOP:
+        if (voice_stop_run(voice))
+            request_release(req);
+        else
+            request_defer(req);
+        break;
+    case REQ_PARAMS:
+        if (voice_params_run(req, voice))
+            request_release(req);
+        else
+            request_defer(req);
+        break;
+    case REQ_MONO:
+        snd_set_mono(pp_f2i_s32(req->value) & 255);
+        request_release(req);
+        break;
+    default:
+        request_release(req);
+        break;
+    }
+}
+
 /* voices_update @ 0x80097CA0 */
 void pp_voices_update(void)
 {
-    {
-        f32 temp_f0;
-        f32 temp_f0_2;
-        f32 temp_f0_3;
-        f32 temp_f0_4;
-        f32 temp_f10;
-        f32 temp_f2;
-        f32 temp_f4;
-        f32 temp_f6;
-        f32 var_f2;
-        u32 temp_s2;
-        u32 temp_s2_2;
-        u32 var_s1_2;
-        u32 var_s1_3;
-        u32 var_s1_4;
-        u32 var_v0;
-        s32 temp_a0_2;
-        s32 temp_a0_3;
-        s32 temp_a0_4;
-        s32 temp_a1;
-        s32 temp_a2;
-        s32 temp_t6;
-        s32 temp_v0;
-        s32 temp_v0_2;
-        s32 var_a1;
-        s32 var_a1_2;
-        s32 var_a1_3;
-        s32 var_a1_4;
-        s32 var_s0;
-        s32 var_s0_2;
-        s32 var_s1;
-        s32 var_s4;
-        s32 var_s4_2;
-        s32 var_v0_2;
-        s32 var_v0_3;
-        s32 var_v0_4;
-        s32 var_v0_5;
-        s32 var_v0_6;
-        u8 temp_v0_3;
-        u32 temp_a0;
-        u32 temp_a0_5;
-        u32 temp_v1;
-        u32 temp_v1_2;
-        u32 temp_v1_3;
-        if (LD(snd_manager.voices_running) != 0)
-            {
-                pp_st_s32(0x80144DB8u, pp_ld_s32(0x80144DB8u) + pp_ld_s32(0x801460D8u));
-                var_v0 = 0x801460D8u;
-                do
-                    {
-                        temp_t6 = pp_ld_s32(var_v0 + (u32)-4 * 1u);
-                        var_v0 = var_v0 - 1 * 4u;
-                        pp_st_s32(var_v0 + 1 * 4u, temp_t6);
-                    }
-                while (var_v0 >= 0x801460CCu);
-                pp_st_s32(0x801460C8u, 0);
-                if (LD(snd_voices.stop_pending) != 0)
-                    {
-                        temp_v0 = LD(snd_voices.count);
-                        var_s4 = 0;
-                        var_s1 = 0;
-                        var_s0 = 0;
-                        if (temp_v0 > 0)
-                            {
-loop_5:
-                                temp_v1 = (u32)(pp_ld_s32(0x80144C48u) + var_s0);
-                                if (pp_ld_s8(temp_v1 + 0 * 1u) != 0 && pp_ld_s8(temp_v1 + 4 * 1u) != 0 && pp_ld_s8(temp_v1 + 2 * 1u) == 0)
-                                    {
-                                        var_s1 = var_s1 + 1;
-                                        if (var_s1 != pp_div_s32(temp_v0, 4))
-                                            {
-                                                voice_request_stop(pp_ld_s32(temp_v1 + 8 * 1u));
-                                                goto block_10;
-                                            }
-                                    }
-                                else
-                                    {
-block_10:
-                                        var_s4 = var_s4 + 1;
-                                        var_s0 = var_s0 + 24;
-                                        if (var_s4 < temp_v0)
-                                            {
-                                                goto loop_5;
-                                            }
-                                    }
-                            }
-                        if (var_s4 == temp_v0)
-                            {
-                                ST(snd_voices.stop_pending, 0);
-                            }
-                    }
-                var_s4_2 = 0;
-                var_s0_2 = 0;
-                if (LD(snd_voices.count) > 0)
-                    {
-                        do
-                            {
-                                temp_v1_2 = (u32)(pp_ld_s32(0x80144C48u) + var_s0_2);
-                                if (pp_ld_s8(temp_v1_2 + 0 * 1u) != 0 && pp_ld_s8(temp_v1_2 + 1 * 1u) != 0 && sndFXCheck(pp_ld_s32((u32)(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u)) == -1)
-                                    {
-                                        var_s1_2 = LD(voice_req_active_list.tail);
-                                        temp_v0_2 = pp_ld_s32(0x80144C48u);
-                                        if (var_s1_2 != 0)
-                                            {
-                                                do
-                                                    {
-                                                        temp_s2 = pp_ld_u32(var_s1_2 + 4 * 1u);
-                                                        if (temp_v0_2 + var_s0_2 == pp_ld_s32(var_s1_2 + 12 * 1u))
-                                                            {
-                                                                list_remove(0x80146160u, var_s1_2);
-                                                                list_insert_before(0x80146138u, var_s1_2, LD(voice_req_free_list.head));
-                                                            }
-                                                        var_s1_2 = temp_s2;
-                                                    }
-                                                while (temp_s2 != 0);
-                                            }
-                                        temp_v1_3 = (u32)(var_s0_2 + temp_v0_2);
-                                        pp_st_s32(0x801460C8u, pp_ld_s32(0x801460C8u) + 1);
-                                        pp_st_s32(temp_v1_3 + 8 * 1u, 0);
-                                        pp_st_s8(temp_v1_3 + 0 * 1u, 0);
-                                    }
-                                var_s4_2 = var_s4_2 + 1;
-                                var_s0_2 = var_s0_2 + 24;
-                            }
-                        while (var_s4_2 < LD(snd_voices.count));
-                    }
-                var_s1_3 = LD(voice_req_active_list.tail);
-                if (var_s1_3 != 0)
-                    {
-                        do
-                            {
-                                temp_a0 = pp_ld_u32(var_s1_3 + 12 * 1u);
-                                temp_s2_2 = pp_ld_u32(var_s1_3 + 4 * 1u);
-                                if (temp_a0 != 0 && pp_ld_s8(temp_a0 + 2 * 1u) != 0 && pp_ld_u8(var_s1_3 + 8 * 1u) != 2)
-                                    {
-                                        list_remove(0x80146160u, var_s1_3);
-                                        list_insert_before(0x80146138u, var_s1_3, LD(voice_req_free_list.head));
-                                    }
-                                else
-                                    if (temp_a0 == 0 || pp_ld_s8(temp_a0 + 5 * 1u) == 0)
-                                        {
-                                            temp_v0_3 = pp_ld_u8(var_s1_3 + 8 * 1u);
-                                            switch ((s32)temp_v0_3)
-                                                {
-                                                    case 0:
-                                                        if (pp_ld_s32(0x80144DB8u) > 0)
-                                                            {
-                                                                if (snd_voice_start(temp_a0, pp_ld_f32(var_s1_3 + 16 * 1u), pp_ld_f32(var_s1_3 + 20 * 1u)) == 0)
-                                                                    {
-                                                                        goto block_109;
-                                                                    }
-                                                                pp_st_s32(0x80144DB8u, pp_ld_s32(0x80144DB8u) - 1);
-                                                                default:
-block_108:
-                                                                    list_remove(0x80146160u, var_s1_3);
-                                                                list_insert_before(0x80146138u, var_s1_3, LD(voice_req_free_list.head));
-                                                            }
-                                                        else
-                                                            {
-block_109:
-                                                                pp_st_u8(var_s1_3 + 9 * 1u, (u8)(pp_ld_u8(var_s1_3 + 9 * 1u) + 1));
-                                                                if (pp_ld_u32(var_s1_3 + 12 * 1u) != 0)
-                                                                    {
-                                                                        pp_st_s8(pp_ld_u32(var_s1_3 + 12 * 1u) + 5 * 1u, 1);
-                                                                    }
-                                                                if (pp_ld_u8(var_s1_3 + 9 * 1u) >= 10 && pp_ld_u8(var_s1_3 + 8 * 1u) != 0)
-                                                                    {
-                                                                        list_remove(0x80146160u, var_s1_3);
-                                                                        list_insert_before(0x80146138u, var_s1_3, LD(voice_req_free_list.head));
-                                                                    }
-                                                            }
-                                                    break;
-                                                    case 2:
-                                                        temp_a1 = pp_ld_s32(temp_a0 + 16 * 1u);
-                                                    var_v0_2 = 1;
-                                                    if (temp_a1 == -1)
-                                                        {
-                                                            pp_st_s8(temp_a0 + 0 * 1u, 0);
-                                                            pp_st_s32(temp_a0 + 8 * 1u, 0);
-                                                        }
-                                                    else
-                                                        if (pp_ld_s8(temp_a0 + 3 * 1u) == 0 && (s32)pp_call_i(0x8001FE58u, "ii", "sndFXKeyOff", 2, pp_ai((u32)temp_a1), pp_ai((u32)temp_a1)) != 0)
-                                                            {
-                                                                var_v0_2 = 0;
-                                                            }
-                                                        else
-                                                            {
-                                                                pp_st_s8(temp_a0 + 3 * 1u, 1);
-                                                                if (sndFXCheck(pp_ld_s32(temp_a0 + 16 * 1u)) != -1)
-                                                                    {
-                                                                        var_v0_2 = 0;
-                                                                    }
-                                                                else
-                                                                    {
-                                                                        pp_st_s8(temp_a0 + 0 * 1u, 0);
-                                                                        pp_st_s32(temp_a0 + 8 * 1u, 0);
-                                                                        var_v0_2 = 1;
-                                                                    }
-                                                            }
-                                                    if (var_v0_2 == 0)
-                                                        {
-                                                            goto block_109;
-                                                        }
-                                                    pp_st_s32(0x801460C8u, pp_ld_s32(0x801460C8u) + 1);
-                                                    goto block_108;
-                                                    case 3:
-                                                        temp_f0 = pp_ld_f32(var_s1_3 + 16 * 1u);
-                                                    if (temp_f0 != -2.0f)
-                                                        {
-                                                            temp_a2 = pp_ld_s32(temp_a0 + 16 * 1u);
-                                                            if (temp_a2 == -1)
-                                                                {
-                                                                    goto block_62;
-                                                                }
-                                                            temp_f6 = temp_f0 * 127.0f;
-                                                            if (0 & 120)
-                                                                {
-                                                                    if (!(0 & 120))
-                                                                        {
-                                                                            var_a1 = (s32)((u32)pp_f2i_s32(temp_f6 - 2.1474836e9f) | 2147483648u);
-                                                                        }
-                                                                    else
-                                                                        {
-                                                                            goto block_58;
-                                                                        }
-                                                                }
-                                                            else
-                                                                {
-                                                                    var_a1 = pp_f2i_s32(temp_f6);
-                                                                    if (var_a1 < 0)
-                                                                        {
-block_58:
-                                                                            var_a1 = -1;
-                                                                        }
-                                                                }
-                                                            if ((s32)pp_call_i(0x8001FEA4u, "iii", "snd_fx_volume", 3, pp_ai((u32)temp_a2), pp_ai((u32)(var_a1 & 255)), pp_ai((u32)temp_a2)) != 0)
-                                                                {
-                                                                    var_v0_3 = 0;
-                                                                }
-                                                            else
-                                                                {
-block_62:
-                                                                    var_v0_3 = 1;
-                                                                }
-                                                            if (var_v0_3 == 0)
-                                                                {
-                                                                    goto block_109;
-                                                                }
-                                                            goto block_65;
-                                                        }
-block_65:
-                                                    temp_f0_2 = pp_ld_f32(var_s1_3 + 20 * 1u);
-                                                    if (temp_f0_2 != -2.0f)
-                                                        {
-                                                            temp_a0_2 = pp_ld_s32(pp_ld_u32(var_s1_3 + 12 * 1u) + 16 * 1u);
-                                                            if (temp_a0_2 == -1)
-                                                                {
-                                                                    goto block_75;
-                                                                }
-                                                            temp_f4 = ((temp_f0_2 + 1.0f) * 0.5f) * 127.0f;
-                                                            if (0 & 120)
-                                                                {
-                                                                    if (!(0 & 120))
-                                                                        {
-                                                                            var_a1_2 = (s32)((u32)pp_f2i_s32(temp_f4 - 2.1474836e9f) | 2147483648u);
-                                                                        }
-                                                                    else
-                                                                        {
-                                                                            goto block_71;
-                                                                        }
-                                                                }
-                                                            else
-                                                                {
-                                                                    var_a1_2 = pp_f2i_s32(temp_f4);
-                                                                    if (var_a1_2 < 0)
-                                                                        {
-block_71:
-                                                                            var_a1_2 = -1;
-                                                                        }
-                                                                }
-                                                            if (snd_fx_panning(temp_a0_2, var_a1_2 & 255) != 0)
-                                                                {
-                                                                    var_v0_4 = 0;
-                                                                }
-                                                            else
-                                                                {
-block_75:
-                                                                    var_v0_4 = 1;
-                                                                }
-                                                            if (var_v0_4 == 0)
-                                                                {
-                                                                    goto block_109;
-                                                                }
-                                                            goto block_78;
-                                                        }
-block_78:
-                                                    temp_f0_3 = pp_ld_f32(var_s1_3 + 24 * 1u);
-                                                    if (temp_f0_3 != -2.0f)
-                                                        {
-                                                            temp_a0_3 = pp_ld_s32(pp_ld_u32(var_s1_3 + 12 * 1u) + 16 * 1u);
-                                                            if (temp_a0_3 == -1)
-                                                                {
-                                                                    goto block_88;
-                                                                }
-                                                            temp_f10 = ((temp_f0_3 + 1.0f) * 0.5f) * 127.0f;
-                                                            if (0 & 120)
-                                                                {
-                                                                    if (!(0 & 120))
-                                                                        {
-                                                                            var_a1_3 = (s32)((u32)pp_f2i_s32(temp_f10 - 2.1474836e9f) | 2147483648u);
-                                                                        }
-                                                                    else
-                                                                        {
-                                                                            goto block_84;
-                                                                        }
-                                                                }
-                                                            else
-                                                                {
-                                                                    var_a1_3 = pp_f2i_s32(temp_f10);
-                                                                    if (var_a1_3 < 0)
-                                                                        {
-block_84:
-                                                                            var_a1_3 = -1;
-                                                                        }
-                                                                }
-                                                            if (snd_fx_surround_pan(temp_a0_3, var_a1_3 & 255) != 0)
-                                                                {
-                                                                    var_v0_5 = 0;
-                                                                }
-                                                            else
-                                                                {
-block_88:
-                                                                    var_v0_5 = 1;
-                                                                }
-                                                            if (var_v0_5 == 0)
-                                                                {
-                                                                    goto block_109;
-                                                                }
-                                                            goto block_91;
-                                                        }
-block_91:
-                                                    temp_f2 = pp_ld_f32(var_s1_3 + 28 * 1u);
-                                                    if (temp_f2 != -2.0f)
-                                                        {
-                                                            temp_a0_4 = pp_ld_s32(pp_ld_u32(var_s1_3 + 12 * 1u) + 16 * 1u);
-                                                            if (temp_a0_4 == -1)
-                                                                {
-                                                                    goto block_104;
-                                                                }
-                                                            temp_f0_4 = temp_f2 * 8192.0f - 1.0f;
-                                                            if (temp_f0_4 < 0.0f)
-                                                                {
-                                                                    var_f2 = 0.0f;
-                                                                }
-                                                            else
-                                                                {
-                                                                    var_f2 = temp_f0_4;
-                                                                }
-                                                            if (0 & 120)
-                                                                {
-                                                                    if (!(0 & 120))
-                                                                        {
-                                                                            var_a1_4 = (s32)((u32)pp_f2i_s32(var_f2 - 2.1474836e9f) | 2147483648u);
-                                                                        }
-                                                                    else
-                                                                        {
-                                                                            goto block_100;
-                                                                        }
-                                                                }
-                                                            else
-                                                                {
-                                                                    var_a1_4 = pp_f2i_s32(var_f2);
-                                                                    if (var_a1_4 < 0)
-                                                                        {
-block_100:
-                                                                            var_a1_4 = -1;
-                                                                        }
-                                                                }
-                                                            if (snd_fx_doppler(temp_a0_4, var_a1_4 & 65535) != 0)
-                                                                {
-                                                                    var_v0_6 = 0;
-                                                                }
-                                                            else
-                                                                {
-block_104:
-                                                                    var_v0_6 = 1;
-                                                                }
-                                                            if (var_v0_6 == 0)
-                                                                {
-                                                                    goto block_109;
-                                                                }
-                                                            goto block_108;
-                                                        }
-                                                    goto block_108;
-                                                    case 4:
-                                                        snd_set_mono(pp_f2i_s32(pp_ld_f32(var_s1_3 + 16 * 1u)) & 255);
-                                                    goto block_108;
-                                                }
-                                        }
-                                var_s1_3 = temp_s2_2;
-                            }
-                        while (temp_s2_2 != 0);
-                    }
-                var_s1_4 = LD(voice_req_active_list.tail);
-                if (var_s1_4 != 0)
-                    {
-                        do
-                            {
-                                temp_a0_5 = pp_ld_u32(var_s1_4 + 12 * 1u);
-                                if (temp_a0_5 != 0)
-                                    {
-                                        pp_st_s8(temp_a0_5 + 5 * 1u, 0);
-                                    }
-                                var_s1_4 = pp_ld_u32(var_s1_4 + 4 * 1u);
-                            }
-                        while (var_s1_4 != 0);
-                    }
+    heap_800A4CB8_1536 *req;
+    heap_800A4CB8_1536 *previous;
+    heap_800A4CB8_384 *voice;
+    s32 count;
+    s32 i;
+    s32 marked;
+
+    if (snd_manager.voices_running == 0)
+        return;
+    snd_voices_total = snd_voices_total + voice_release_history[4];
+    voice_release_history[4] = voice_release_history[3];
+    voice_release_history[3] = voice_release_history[2];
+    voice_release_history[2] = voice_release_history[1];
+    voice_release_history[1] = voice_release_history[0];
+    voice_release_history[0] = 0;
+
+    /* a staged stop is pending: stop the marked voices that are still running, up to a quarter of the voices */
+    if (snd_voices_80110288.stop_pending != 0) {
+        count = snd_voices_801460F4.count;
+        marked = 0;
+        for (i = 0; i < count; i++) {
+            voice = voice_slot((u32)i);
+            if (voice->in_use != 0 && voice->stop_marked != 0 && voice->stopping == 0) {
+                marked++;
+                if (marked == count / 4)
+                    break;
+                voice_request_stop(voice->handle);
             }
+        }
+        if (i == count)
+            snd_voices_80110288.stop_pending = 0;
+    }
+
+    /* voices the synth has finished: forget the requests that name them and free the slot */
+    for (i = 0; (voice = voice_slot((u32)i)) != NULL; i++) {
+        if (voice->in_use != 0 && voice->hold != 0 && sndFXCheck(voice->fx_handle) == -1) {
+            for (req = voice_req_active_list.tail; req != NULL; req = previous) {
+                previous = req->prev_link;
+                if (req->key_s32 == voice)
+                    request_release(req);
+            }
+            voice_release_history[0] = voice_release_history[0] + 1;
+            voice->handle = 0;
+            voice->in_use = 0;
+        }
+    }
+
+    /* the queue, newest request first */
+    for (req = voice_req_active_list.tail; req != NULL; req = previous) {
+        previous = req->prev_link;
+        request_run(req);
+    }
+    for (req = voice_req_active_list.tail; req != NULL; req = req->prev_link) {
+        if (req->key_s32 != NULL)
+            req->key_s32->deferred = 0;
     }
 }
 
 PPRet pp_thunk_voices_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    voice_req_active_prepare();
     pp_voices_update();
     return r;
 }

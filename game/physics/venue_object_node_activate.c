@@ -14,125 +14,136 @@
  * name is the original's; nothing here computes torque.
  *
  * ROM: 0x800AB7D8 (896 bytes)
+ * ROM: none (C helper)  sound_node_state_assign
+ *
+ * Native: the node is a Target (venue_native.h) and its descriptor a row of object_models[]; the animation record is an EffectNode pushed on `freelist`
+ * (the head of the active effect list), the category 4 state record a VenueSceneRef, the category 5 slots VenueSlot records made at their addresses, the
+ * moving-collision body a MovcollBody of movcoll_bodies. The records of the other categories are only addressed (venue_record_after), never read. The
+ * callbacks are called through the registry by the code address in the descriptor, as race_car_object_hit_test does; the callees that take the node's
+ * matrix and position (mat3_copy, movcoll_body_set) are NAT_CALLs. A descriptor index or a category outside its table is a fault; a category 5 search that
+ * finds no free slot among the 16 takes the record after the last, as the original does.
+ *
+ * dc-const: 80118DFC=0,80118E00=0,80118E04=0   (the body's velocity, three ROM zeros at 0x80118DFC)
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "movcoll_native.h"
+#include "venue_native.h"
 
-void pp_venue_object_node_activate(u32 node);
-static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
+void (mat3_copy)(const f32 *src, f32 *dst);
+void (movcoll_body_set)(s32 index, const f32 *vel, const f32 *pos, const f32 *mat);
+EffectNode *(effect_node_alloc)(void);
+void pp_venue_object_node_activate(Target *node);
 
+#define GSTATE_BATTLE 4194304u     /* game state bit 22 */
+#define CATEGORY_SCENE 4
+#define CATEGORY_PICKUP 5
+#define CATEGORY_NONE 7
+#define KIND_BODY 4                /* descriptor kind: the object has a moving collision body */
+#define SLOT_COUNT 16
 
-void pp_venue_object_node_activate(u32 node)
+/* the 3x3 identity at 0x8011418C (ROM data) */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+
+/* Gives the node the state record of its category (the cursor of the category's pool, which then advances by one record, or the record of the static table),
+ * and for an object with a moving body the next body of the table, set to the object's shape record, still and upright. */
+static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 category)
 {
-    PP_FRAME(_fp, 16);
-    {
-        u32 metadata;
-        s32 category;
-        s32 resource;
-        u16 value;
-        u32 animation;
-        metadata = 0x80117530u + (u32)pp_ld_s16(node + 16 /*Node.metadata*/) * 48u;
-        category = pp_ld_s8(metadata + 22 /*Metadata48.category*/);
-        pp_sound_node_state_assign(node, metadata, category);
-        if (pp_ld_s16(node + 88 /*Node.texture*/) != -1)
-            {
-                resource = (s16)pp_ld_s32(node + 12 /*Node.handle*/);
-                value = LD(texframes, pp_ld_s16(node + 88 /*Node.texture*/), tex_id);
-                ST(models, resource, id, value);
+    const u32 c = nat_idx(category, VENUE_CATEGORIES);
+
+    if (!(gstate & GSTATE_BATTLE)) {
+        if (md->flags & 8) {
+            node->data = (TargetData *)venue_pool_next.p[c];
+            if (!(node->flags & 16) && category == CATEGORY_SCENE) {
+                VenueSceneRef *ref = (VenueSceneRef *)nat_obj_at(NAT_SID_VenueSceneRef, nat_map_n64(node->data));
+
+                ref->scene = venue_scene(node->index);
+                if (ref->scene->flags & 16)
+                    node->flags = (u8)(node->flags & ~8);
             }
-        if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 2)
-            {
-                animation = effect_node_alloc();
-                if (animation)
-                    {
-                        pp_st_s16(animation + 4 /*Animation24.state*/, 0);
-                        pp_st_u32(animation + 20 /*Animation24.data*/, pp_ld_u32(metadata + 12 /*Metadata48.animation*/));
-                        pp_st_u32(animation + 12 /*Animation24.node*/, node);
-                        pp_st_f32(animation + 16 /*Animation24.time*/, 0.0f);
-                        pp_st_u32(animation + 0 /*Animation24.next*/, LD(freelist));
-                        ST(freelist, animation);
-                        if ((pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 4) && pp_ld_u32(metadata + 8 /*Metadata48.callback*/))
-                            pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
-                    }
+            venue_pool_next.p[c] = venue_record_after(venue_pool_next.p[c], category, 1);
+        } else if (category != CATEGORY_NONE) {
+            node->data = (TargetData *)venue_record_after(venue_static_state.p[c], category, md->element);
+        }
+        if (md->kind == KIND_BODY) {
+            MovcollBody *body;
+            s32 i;
+
+            node->index = (s8)movcoll_body_count;
+            movcoll_body_count = movcoll_body_count + 1;
+            body = movcoll_body(node->index);
+            NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(&body->m[0])), (mat3_copy)(identity, body->m));
+            for (i = 0; i < 3; i++) {
+                body->vel[i] = 0.0f;
+                body->pos[i] = 0.0f;
             }
-        if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 16384)
-            {
-                if ((pp_ld_u8(node + 4 /*Node.flags*/) & 16) == 0)
-                    pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
-                else
-                    {
-                        pp_copy(_fp + 0, 0x80118DFCu, 12u);
-                        movcoll_body_set((s32)pp_ld_s8(node + 101 /*Node.index*/), _fp + 0, node + 68 /*Node.xform*/, node + 20 /*Node.matrix*/);
-                    }
-            }
+            body->record = &movcoll_recs[nat_idx(pp_f2i_s32(NAT_AT(object_models, node->type).value), 11)];
+        }
+    } else if ((md->flags & 8) && md->category == CATEGORY_PICKUP) {
+        s32 index;
+        VenueSlot *slot = NULL;
+
+        for (index = 0; index < SLOT_COUNT; index++) {
+            slot = venue_pickup_slot(index);
+            if (!slot->active && slot->object[0] == -1 && slot->object[1] == -1 && slot->object[2] == -1)
+                break;
+        }
+        if (index == SLOT_COUNT)
+            slot = venue_pickup_slot(SLOT_COUNT);
+        slot->active = 1;
+        node->data = (TargetData *)venue_record_after(venue_pool_next.p[c], category, index);
+    }
+}
+
+/* venue_object_node_activate @ 0x800AB7D8 */
+void pp_venue_object_node_activate(Target *node)
+{
+    const ObjectModel *md = &NAT_AT(object_models, node->type);
+    s32 category = md->category;
+
+    sound_node_state_assign(node, md, category);
+    if (node->texture != -1)
+        NAT_AT(models, (s16)node->node).id = NAT_AT(texframes, node->texture).tex_id_0;
+    if (md->flags & 2) {
+        EffectNode *animation = NULL;
+        u32 animation_n64 = 0;
+
+        NAT_CALL(animation_n64 = (u32)effect_node_alloc(),
+                 animation = (effect_node_alloc)(),
+                 animation = animation_n64 ? (EffectNode *)nat_ptr(animation_n64) : NULL);
+        if (animation != NULL) {
+            animation->count = 0;
+            animation->unk_14 = md->animation;
+            animation->link = node;
+            animation->value = 0.0f;
+            animation->next = freelist;
+            freelist = animation;
+            if ((md->flags & 4) && md->callback != 0)
+                pp_call_v(md->callback, "i", "indirect", 1, pp_ai(nat_map_n64(node)));
+        }
+    }
+    if (md->flags & 16384) {
+        if ((node->flags & 16) == 0) {
+            pp_call_v(md->callback, "i", "indirect", 1, pp_ai(nat_map_n64(node)));
+        } else {
+            f32 velocity[3] = { 0.0f, 0.0f, 0.0f };
+
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(16, 0), velocity, 3);
+            NAT_CALL(movcoll_body_set((s32)node->index, NAT_FRAME_ADDR(16, 0), nat_map_n64(&node->pos[0]), nat_map_n64(&node->uv[0])),
+                     (movcoll_body_set)(node->index, velocity, node->pos, node->uv));
+        }
     }
 }
 
 PPRet pp_thunk_venue_object_node_activate(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_venue_object_node_activate(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_venue_object_node_activate(venue_object_at(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_venue_object_node_activate = { "venue_object_node_activate", 0x800AB7D8u, "i", 'v', 32, pp_thunk_venue_object_node_activate, 'g' };
-
-static
-void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
-{
-    {
-        s32 index;
-        s32 j;
-        u32 matrix;
-        u32 scene;
-        u32 slot;
-        if (!(LD(g_gstate) & 4194304))
-            {
-                if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8)
-                    {
-                        pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80150E98u + (u32)category * 4u));
-                        if (!(pp_ld_u8(node + 4 /*Node.flags*/) & 16) && category == 4)
-                            {
-                                j = pp_ld_s8(node + 101 /*Node.index*/);
-                                pp_st_u32(pp_ld_u32(node + 108 /*Node.state*/), LD(venue_scene_records) + (u32)j * 36u);
-                                if (LD(venue_scene_records))
-                                    {
-                                    }
-                                if (pp_ld_u32(pp_ld_u32(pp_ld_u32(node + 108 /*Node.state*/)) + 16 /*Scene36.flags*/) & 16)
-                                    pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) & ~8));
-                            }
-                        pp_st_u32(0x80150E98u + (u32)category * 4u, pp_ld_u32(0x80150E98u + (u32)category * 4u) + (u32)(s32)pp_ld_u8(0x80117510u + (u32)category * 1u) * 1u);
-                    }
-                else
-                    if (category != 7)
-                        {
-                            pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80118DDCu + (u32)category * 4u) + (u32)(pp_ld_u8(0x80117510u + (u32)category * 1u) * pp_ld_s8(metadata + 23 /*Metadata48.element*/)) * 1u);
-                        }
-                if (pp_ld_s16(metadata + 16 /*Metadata48.kind*/) == 4)
-                    {
-                        pp_st_s8(node + 101 /*Node.index*/, (s8)({ u32 _t2 = 0x80150F80u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _o; }));
-                        matrix = pp_ld_u32(0x80150F38u) + (u32)pp_ld_s8(node + 101 /*Node.index*/) * 64u;
-                        mat3_copy(0x8011418Cu, matrix + 4 /*Matrix64.matrix*/);
-                        for (index = 0; index < 3; index++)
-                            {
-                                pp_st_f32(matrix + 52 /*Matrix64.velocity*/ + (u32)index * 4u, 0.0f);
-                                pp_st_f32(matrix + 40 /*Matrix64.position*/ + (u32)index * 4u, 0.0f);
-                            }
-                        index = pp_f2i_s32(LD(object_models, pp_ld_s16(node + 16 /*Node.metadata*/), value));
-                        pp_st_u32(matrix + 0 /*Matrix64.record*/, 0x80118C10u + (u32)(index * 32) * 1u);
-                    }
-            }
-        else
-            if ((pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8) && pp_ld_s8(metadata + 22 /*Metadata48.category*/) == 5)
-                {
-                    slot = pp_ld_u32(0x80150E68u + 5 * 4u);
-                    for (index = 0; index < 16; index++, ({ u32 _o = slot; slot += 136u; _o; }))
-                        {
-                            if (!pp_ld_s16(slot + 134 /*Slot136.active*/) && pp_ld_s32(slot + 0 /*Slot136.object*/ + 0 * 4u) == -1 && pp_ld_s32(slot + 0 /*Slot136.object*/ + 1 * 4u) == -1 && pp_ld_s32(slot + 0 /*Slot136.object*/ + 2 * 4u) == -1)
-                                break;
-                        }
-                    pp_st_s16(slot + 134 /*Slot136.active*/, 1);
-                    pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80150E98u + (u32)category * 4u) + (u32)(pp_ld_u8(0x80117510u + (u32)category * 1u) * index) * 1u);
-                }
-    }
-}

@@ -77,7 +77,7 @@ void pp_voice_request_stop(s32 handle)
     list_remove(0x80146138u, nat_map_n64(node));
     node->kind = 2;
     node->key_s32 = entry;
-    entry->unk_2 = 1;
+    entry->stopping = 1;
     entry->handle = 0;
     post_request(node);
 }

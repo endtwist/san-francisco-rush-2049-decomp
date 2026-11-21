@@ -1872,10 +1872,12 @@ root	gstate_latch		0x801174BC	0	4	1	4	be	u32				32
 root	display		0x801174C0	0	4	1	4	be	struct	display_t			
 root	fc_corner		0x801174C4	0	1	8	1	be	s8				7
 root	fc_edges		0x801174CC	0	1	68	1	be	struct	fc_edges_t			
-root	arr_80117510		0x80117510	0	1	8	1	be	u8				13
+root	venue_stride		0x80117510	0	1	8	1	be	u8				1000000
 root	arr_80117518		0x80117518	0	4	6	4	be	u32				2
-root	object_models		0x80117530	0	48	131	48	be	struct	ObjectModel			
-root	arr_80118DDC		0x80118DDC	0	4	11	4	be	u32				4
+root	object_models		0x80117530	0	48	122	48	be	struct	ObjectModel			
+root	movcoll_recs		0x80118C10	0	32	11	32	be	struct	MovcollRec			
+root	unk_80118D70		0x80118D70	0	48	1	48	be	struct	unk_80118D70_t			
+root	venue_static_state		0x80118DDC	0	44	1	44	be	struct	StaticPtrs			
 root	arr_80118E08		0x80118E08	0	4	3	4	be	u32				1
 root	unk_80118E14		0x80118E14	0	4	1	4	be	u32				1
 root	unk_80118E18		0x80118E18	0	4	1	4	be	u32				1
@@ -2658,9 +2660,7 @@ root	best_lap		0x80144DA8	0	4	4	4	be	f32				6
 root	snd_voices_total		0x80144DB8	0	4	1	4	be	s32				1000000
 root	pak_notes		0x80144DC0	0	76	64	76	be	struct	PakNote			
 root	ghost		0x801460C0	0	236	1	236	be	struct	ghost_t			
-root	unk_801460C8		0x801460C8	0	4	1	4	be	s32				5
-root	unk_801460CC		0x801460CC	0	4	3	4	be	s32				845190
-root	unk_801460D8		0x801460D8	0	4	1	4	be	s32				1
+root	voice_release_history		0x801460C8	0	4	5	4	be	s32				1000000
 root	pak_801460E0		0x801460E0	0	16	1	16	be	struct	pak_801460E0_t			
 root	ghost_save		0x801460F0	0	89	1	89	be	struct	ghost_save_t			
 root	snd_voices_801460F4		0x801460F4	0	4	1	4	be	struct	snd_voices_801460F4_t			
@@ -2746,7 +2746,7 @@ root	scene_boxes		0x80149B80	0	4	1	4	be	ptr				1000000
 root	options_menu_80149B84		0x80149B84	0	544	1	544	be	struct	options_menu_80149B84_t			
 root	pad_repeat_ts		0x80149B90	0	128	4	128	be	struct	PadRepeatTs			
 root	scenery_first		0x80149D90	0	2	1	2	be	s16				1000000
-root	unk_80149D94		0x80149D94	0	4	1	4	be	u32				1
+root	model_node_current		0x80149D94	0	4	1	4	be	ptr				1000000
 root	menurow		0x80149D98	0	4	1	4	be	u32				10
 root	arr_80149DA8		0x80149DA8	0	10	4	10	be	struct	arr_80149DA8_t			
 root	text_cmd_count		0x80149DD0	0	4	1	4	be	s32				1000000
@@ -2824,13 +2824,11 @@ root	arr_80150B68		0x80150B68	0	1	8	1	be	s8				4
 root	views		0x80150B70	0	152	4	152	be	struct	View			
 root	level_objects_no_hud		0x80150DD0	0	1	1	1	be	s8				6
 root	unlock_tracks		0x80150DD8	0	19	4	19	be	struct	UnlockRec			
-root	arr_80150E28		0x80150E28	0	1	8	1	be	s8				8
+root	venue_pool_count		0x80150E28	0	1	8	1	be	s8				1000000
 root	unlock_cars		0x80150E30	0	13	4	13	be	struct	UnlockCarRow			
-root	arr_80150E68		0x80150E68	0	4	5	4	be	u32				2
-root	venue_slots		0x80150E7C	0	4	1	4	be	ptr				1000000
-root	unk_80150E80		0x80150E80	0	4	1	4	be	u32				31
+root	venue_pool_base		0x80150E68	0	32	1	32	be	struct	PoolPtrs			
 root	unlock_circuits		0x80150E88	0	4	4	4	be	struct	UnlockCircuitRow			
-root	arr_80150E98		0x80150E98	0	4	8	4	be	u32				17
+root	venue_pool_next		0x80150E98	0	32	1	32	be	struct	PoolPtrs			
 root	unlock_trans		0x80150EB8	0	8	4	8	be	struct	UnlockTransRow			
 root	unlock_engines		0x80150ED8	0	9	4	9	be	struct	UnlockEngineRow			
 root	unk_80150EFC		0x80150EFC	0	60	1	60	be	struct	unk_80150EFC_t			
@@ -13916,21 +13914,21 @@ member	pak_scan_t	wait_frames	0x0	0	1	1	1	be	s8			N3b.tsv	5
 member	pak_scan_t	port	0x4	1	1	1	1	be	s8			N3b.tsv	3
 member	display_t	enabled	0x0	0	4	1	4	be	s32			N3b.tsv	8
 member	fc_edges_t	unk_0	0x0	0	1	1	1	be	s8				1
-member	ObjectModel	name	0x0	0	4	1	4	be	u32			decomp struct field Metadata48.name (port generator comment)	4
-member	ObjectModel	file	0x4	4	4	1	4	be	u32			decomp struct field Metadata48.file (port generator comment)	2
-member	ObjectModel	callback	0x8	8	4	1	4	be	u32			decomp struct field Metadata48.callback (port generator comment)	13
-member	ObjectModel	animation	0xC	12	4	1	4	be	u32			decomp struct field Metadata48.animation (port generator comment)	8
-member	ObjectModel	kind	0x10	16	2	1	2	be	s16			decomp struct field Metadata48.kind (port generator comment)	11
-member	ObjectModel	flags	0x12	18	2	1	2	be	u16			decomp struct field Metadata48.flags (port generator comment)	26
-member	ObjectModel	shape	0x14	20	2	1	2	be	s16			rec H5	13
-member	ObjectModel	category	0x16	22	1	1	1	be	s8			decomp struct field Metadata48.category (port generator comment)	20
-member	ObjectModel	element	0x17	23	1	1	1	be	s8			decomp struct field Metadata48.element (port generator comment)	3
-member	ObjectModel	value	0x18	24	4	1	4	be	f32			decomp struct field Metadata48.value (port generator comment)	8
-member	ObjectModel	trackA	0x1C	28	4	1	4	be	s32			decomp struct field CamTbl.trackA (port generator comment)	11
-member	ObjectModel	loop_track	0x20	32	4	1	4	be	u32			N12.tsv	3
-member	ObjectModel	trackB	0x24	36	4	1	4	be	s32			decomp struct field CamTbl.trackB (port generator comment)	2
-member	ObjectModel	voice_value	0x28	40	4	1	4	be	s32			N12.tsv	3
-member	ObjectModel	voice_volume	0x2C	44	4	1	4	be	f32			N12.tsv	3
+member	ObjectModel	name	0x0	0	4	1	4	be	ptr			decomp struct field Metadata48.name (port generator comment)	4
+member	ObjectModel	file	0x4	8	4	1	4	be	ptr			decomp struct field Metadata48.file (port generator comment)	2
+member	ObjectModel	callback	0x8	16	4	1	4	be	u32			decomp struct field Metadata48.callback (port generator comment)	13
+member	ObjectModel	animation	0xC	20	4	1	4	be	u32			decomp struct field Metadata48.animation (port generator comment)	8
+member	ObjectModel	kind	0x10	24	2	1	2	be	s16			decomp struct field Metadata48.kind (port generator comment)	11
+member	ObjectModel	flags	0x12	26	2	1	2	be	u16			decomp struct field Metadata48.flags (port generator comment)	26
+member	ObjectModel	shape	0x14	28	2	1	2	be	s16			rec H5	13
+member	ObjectModel	category	0x16	30	1	1	1	be	s8			decomp struct field Metadata48.category (port generator comment)	20
+member	ObjectModel	element	0x17	31	1	1	1	be	s8			decomp struct field Metadata48.element (port generator comment)	3
+member	ObjectModel	value	0x18	32	4	1	4	be	f32			decomp struct field Metadata48.value (port generator comment)	8
+member	ObjectModel	trackA	0x1C	36	4	1	4	be	s32			decomp struct field CamTbl.trackA (port generator comment)	11
+member	ObjectModel	loop_track	0x20	40	4	1	4	be	u32			N12.tsv	3
+member	ObjectModel	trackB	0x24	44	4	1	4	be	s32			decomp struct field CamTbl.trackB (port generator comment)	2
+member	ObjectModel	voice_value	0x28	48	4	1	4	be	s32			N12.tsv	3
+member	ObjectModel	voice_volume	0x2C	52	4	1	4	be	f32			N12.tsv	3
 member	arr_80118E34_t	color_0	0x0	0	1	4	1	be	u8			decomp struct field Color8.color[2] (port generator comment)	2
 member	tex_flipbook_table_t	sequence	0x0	0	4	1	4	be	u32			N2.tsv	3
 member	tex_anim_table_t	row	0x0	0	4	1	4	be	u32			N2.tsv	3
@@ -19388,10 +19386,10 @@ member	heap_800A4CB8_1536	priority	0x18	40	4	1	4	be	f32		unk_18:u32	rec H3	13
 member	heap_800A4CB8_1536	route	0x1C	44	4	1	4	be	f32		route_bits:u32	rec H3+review-ok	13
 member	heap_800A4CB8_384	in_use	0x0	0	1	1	1	be	u8			rec heap_types.spec	13
 member	heap_800A4CB8_384	hold	0x1	1	1	1	1	be	s8			rec heap_types.spec	13
-member	heap_800A4CB8_384	unk_2	0x2	2	1	1	1	be	s8			rec heap_types.spec	3
-member	heap_800A4CB8_384	unk_3	0x3	3	1	1	1	be	s8			rec heap_types.spec	3
-member	heap_800A4CB8_384	unk_4	0x4	4	1	1	1	be	s8			rec heap_types.spec	3
-member	heap_800A4CB8_384	unk_5	0x5	5	1	1	1	be	s8			rec heap_types.spec	3
+member	heap_800A4CB8_384	stopping	0x2	2	1	1	1	be	s8			rec heap_types.spec	13
+member	heap_800A4CB8_384	key_off_sent	0x3	3	1	1	1	be	s8			rec heap_types.spec	13
+member	heap_800A4CB8_384	stop_marked	0x4	4	1	1	1	be	s8			rec heap_types.spec	13
+member	heap_800A4CB8_384	deferred	0x5	5	1	1	1	be	s8			rec heap_types.spec	13
 member	heap_800A4CB8_384	handle	0x8	8	4	1	4	be	s32			rec H5	13
 member	heap_800A4CB8_384	resource	0xC	12	4	1	4	be	s32			rec H5	13
 member	heap_800A4CB8_384	fx_handle	0x10	16	4	1	4	be	u32			rec H5	13
@@ -38271,18 +38269,23 @@ member	TargetData	position	0x28	40	4	3	4	be	f32			heap_types.spec	20
 member	TargetData	spin	0x3C	52	4	3	4	be	f32			heap_types.spec	20
 member	TargetData	mask	0x48	64	2	1	2	be	u16			heap_types.spec	20
 member	TargetData	coin	0x4A	66	2	1	2	be	u16			heap_types.spec	20
-member	Target	link	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	Target	link	0x0	0	4	1	4	be	ptr	Target		heap_types.spec	20
 member	Target	flags	0x4	8	1	1	1	be	u8			heap_types.spec	20
-member	Target	node	0xC	12	4	1	4	be	s32			heap_types.spec	20
-member	Target	type	0x10	16	2	1	2	be	s16			heap_types.spec	20
-member	Target	uv	0x14	20	4	9	4	be	f32			heap_types.spec	20
-member	Target	soundPos	0x38	56	4	3	4	be	f32			heap_types.spec	20
-member	Target	pos	0x44	68	4	3	4	be	f32			heap_types.spec	20
-member	Target	radius	0x54	80	4	1	4	be	f32			heap_types.spec	20
-member	Target	state	0x5A	84	2	1	2	be	s16			heap_types.spec	20
-member	Target	slot	0x5C	86	1	1	1	be	s8			heap_types.spec	20
-member	Target	index	0x65	87	1	1	1	be	s8			heap_types.spec	20
-member	Target	data	0x6C	88	4	1	4	be	ptr	TargetData		heap_types.spec	20
+member	Target	key	0x8	12	4	1	4	be	s32			heap_types.spec	20
+member	Target	node	0xC	16	4	1	4	be	s32			heap_types.spec	20
+member	Target	type	0x10	20	2	1	2	be	s16			heap_types.spec	20
+member	Target	uv	0x14	24	4	9	4	be	f32			heap_types.spec	20
+member	Target	soundPos	0x38	60	4	3	4	be	f32			heap_types.spec	20
+member	Target	pos	0x44	72	4	3	4	be	f32			heap_types.spec	20
+member	Target	base_texture	0x50	84	2	1	2	be	s16			heap_types.spec	20
+member	Target	radius	0x54	88	4	1	4	be	f32			heap_types.spec	20
+member	Target	texture	0x58	92	2	1	2	be	s16			heap_types.spec	20
+member	Target	state	0x5A	94	2	1	2	be	s16			heap_types.spec	20
+member	Target	slot	0x5C	96	1	1	1	be	s8			heap_types.spec	20
+member	Target	voice	0x60	100	4	1	4	be	s32			heap_types.spec	20
+member	Target	index	0x65	104	1	1	1	be	s8			heap_types.spec	20
+member	Target	phase	0x68	108	4	1	4	be	f32			heap_types.spec	20
+member	Target	data	0x6C	112	4	1	4	be	ptr	TargetData		heap_types.spec	20
 member	CamHold	time	0x0	0	4	1	4	be	f32			heap_types.spec	20
 member	LevelObjPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	LevelObjPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
@@ -38312,11 +38315,12 @@ member	AnimCtl	f10	0x10	16	4	1	4	be	f32			heap_types.spec	20
 member	AnimCtl	f14	0x14	20	4	1	4	be	f32			heap_types.spec	20
 member	AnimCtl	look	0x18	24	4	3	4	be	f32			heap_types.spec	20
 member	AnimCtl	mat	0x24	36	4	9	4	be	f32			heap_types.spec	20
-member	AnimScene	flags	0x10	0	4	1	4	be	s32			heap_types.spec	20
-member	AnimScene	count	0x14	4	2	1	2	be	s16			heap_types.spec	20
-member	AnimScene	id	0x16	6	2	1	2	be	s16			heap_types.spec	20
-member	AnimScene	keys	0x1C	8	4	1	4	be	ptr	AnimKey		heap_types.spec	20
-member	AnimScene	cur	0x20	16	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
+member	AnimScene	name	0x0	0	1	16	1	be	u8			heap_types.spec	20
+member	AnimScene	flags	0x10	16	4	1	4	be	s32			heap_types.spec	20
+member	AnimScene	count	0x14	20	2	1	2	be	s16			heap_types.spec	20
+member	AnimScene	id	0x16	22	2	1	2	be	s16			heap_types.spec	20
+member	AnimScene	keys	0x1C	24	4	1	4	be	ptr	AnimKey		heap_types.spec	20
+member	AnimScene	cur	0x20	32	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	AnimObj	link	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	AnimObj	flags	0x4	8	1	1	1	be	u8			heap_types.spec	20
 member	AnimObj	slot	0xE	10	2	1	2	be	s16			heap_types.spec	20
@@ -42553,6 +42557,18 @@ member	NodeLights	ambient	0x0	0	1	8	1	be	u8			heap_types.spec	20
 member	NodeLights	light[0].raw	0x8	8	1	16	1	be	u8			heap_types.spec	20
 member	NodeLights	light[1].raw	0x18	24	1	16	1	be	u8			heap_types.spec	20
 member	GhostBind	slot	0x0	0	4	1	4	be	ptr	PakEntrySlot		heap_types.spec	20
+member	PoolPtrs	p	0x0	0	4	8	4	be	ptr			heap_types.spec	20
+member	StaticPtrs	p	0x0	0	4	11	4	be	ptr			heap_types.spec	20
+member	ModelNode	name	0x0	0	1	16	1	be	u8			heap_types.spec	20
+member	ModelNode	matrix	0x10	16	4	9	4	be	f32			heap_types.spec	20
+member	ModelNode	pos	0x34	52	4	3	4	be	f32			heap_types.spec	20
+member	ModelNode	flags	0x40	64	4	1	4	be	u32			heap_types.spec	20
+member	ModelNode	sibling	0x44	68	2	1	2	be	s16			heap_types.spec	20
+member	ModelNode	child	0x46	70	2	1	2	be	s16			heap_types.spec	20
+member	ModelNode	key	0x4C	72	4	1	4	be	s32			heap_types.spec	20
+member	ModelNode	minimum	0x50	76	4	3	4	be	f32			heap_types.spec	20
+member	ModelNode	maximum	0x5C	88	4	3	4	be	f32			heap_types.spec	20
+member	VenueSceneRef	scene	0x0	0	4	1	4	be	ptr	AnimScene		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -44051,6 +44067,8 @@ member	unk_80117284_t	unk_D4	0xD4	178	1	1	1	be	u8			access trace	1007
 member	unk_80117284_t	unk_E0	0xE0	180	4	1	4	be	f32			access trace	2
 member	unk_80117284_t	unk_EE	0xEE	184	2	1	2	be	s16			access trace	10
 member	unk_80117284_t	unk_F0	0xF0	186	2	1	2	be	s16			access trace	4
+member	unk_80118D70_t	unk_0	0x0	0	4	3	4	be	f32			access trace	218400
+member	unk_80118D70_t	unk_24	0x24	12	4	3	4	be	f32			access trace	102531
 member	unk_80118EE8_t	unk_0	0x0	0	4	21	4	be	u32			access trace	43098
 member	unk_80118EE8_t	unk_84	0x84	84	4	30	4	be	u32			access trace	966
 member	unk_801192B4_t	unk_0	0x0	0	2	4	2	be	s16			access trace	61536

@@ -51,10 +51,9 @@ void pp_voices_init(s32 count)
     for (i = 0; i < n; i++)
         list_insert_before(0x80146138u, voice_req.pool + (u32)i * 32u + 0, voice_req_free_list.head);
     snd_voices_total = count;
-    /* the five words 0x801460C8 .. 0x801460D8: the model has members for the first and the last (unk_801460C8, unk_801460D8); the three between
-     * are read by no code, so they have no home */
-    unk_801460C8 = 0;
-    unk_801460D8 = 0;
+    /* the five words 0x801460C8 .. 0x801460D8: the number of voices released in each of the last five voices_update calls */
+    for (i = 0; i < 5; i++)
+        voice_release_history[i] = 0;
     /* a byte store at the top of the word: the other three bytes stay */
     snd_voices_80110288.stop_pending = (s32)((u32)snd_voices_80110288.stop_pending & 0x00FFFFFFu);
     snd_manager.voices_running = 1;

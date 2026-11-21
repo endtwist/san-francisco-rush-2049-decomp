@@ -1902,17 +1902,22 @@ struct TargetData 76
   mask 72 u16
   coin 74 u16
 struct Target 112
-  link 0 ptr
+  link 0 ptr Target
   flags 4 u8
+  key 8 s32
   node 12 s32
   type 16 s16
   uv 20 f32[9]
   soundPos 56 f32[3]
   pos 68 f32[3]
+  base_texture 80 s16
   radius 84 f32
+  texture 88 s16
   state 90 s16
   slot 92 s8
+  voice 96 s32
   index 101 s8
+  phase 104 f32
   data 108 ptr TargetData
 
 # ---- round 3, batch B1 (game/audio/snd_listener_add.c, snd_listeners_free.c, audio_options_setup.c, audio_options_input.c)
@@ -1922,10 +1927,10 @@ field heap_800C84FC_320 0x4 u32 prev
 ptrfield heap_800C84FC_320 4 heap_800C84FC_320
 # ---- lane r3-B3: bytes of existing blocks that the converted voice request and chase camera units read or write (names are proposals)
 #   voice slot flag bytes (voice_request_start clears +2..+5, voice_request_stop sets +2; the generated record has +0, +1, the handle, resource, state)
-field heap_800A4CB8_384 0x2 s8 unk_2
-field heap_800A4CB8_384 0x3 s8 unk_3
-field heap_800A4CB8_384 0x4 s8 unk_4
-field heap_800A4CB8_384 0x5 s8 unk_5
+field heap_800A4CB8_384 0x2 s8 stopping
+field heap_800A4CB8_384 0x3 s8 key_off_sent
+field heap_800A4CB8_384 0x4 s8 stop_marked
+field heap_800A4CB8_384 0x5 s8 deferred
 #   wheel contacts of each view's car (wheel_contacts in race/player_update.c): the count of wheels in contact and their average; View3Cam reads both
 array wheel_contact_count 0x801525F8 s8 4
 array wheel_contact_avg 0x80152680 f32 4
@@ -2010,6 +2015,7 @@ struct AnimCtl 72
   look 24 f32[3]
   mat 36 f32[9]
 struct AnimScene 36
+  name 0 u8[16]
   flags 16 s32
   count 20 s16
   id 22 s16
@@ -2437,9 +2443,7 @@ ptrfield text_t 128 ext:NlFontGlyph
 struct VenueSlot 136
   object 0 s32[3]
   active 134 s16
-count arr_80150E68 5
-global venue_slots 0x80150E7C ptr
-ptrglobal venue_slots VenueSlot
+#   (round 5: the base of category 5 is element 5 of venue_pool_base below; the table around it is one array of eight pointers)
 #   models.obj (ModelRec +8, 0x8012E708 + 68 * i): the scene node's transform, an Xform (3x3 matrix at +0, position at +36). scene_node_create receives the
 #   address of the transform embedded in the node's owner (a pool transform, a particle, an object or a menu row) and stores it; every reader
 #   (scene_node_world_pos, scene_node_matrix_get, car_anim_slot_update, car_spark_*) goes to the matrix and the position floats. The owners' native records
@@ -2658,3 +2662,51 @@ root ghost_profile_slots 0x8013E5D8 ProfileSlot 64 fixed
 struct GhostBind 4
   slot 0 ptr PakEntrySlot
 root ghost_binds 0x80152698 GhostBind 4 fixed
+# ---- round 5, U4-venue-objects (game/camera/voices_update.c)
+#   the voice slot flag bytes got names (proposals, from voices_update, voice_request_stop and voices_stop_all): stopping = a stop request is queued (voice_request_stop sets it),
+#   key_off_sent = the key-off was sent to the synth, stop_marked = marked for the staged stop (voices_stop_all sets it; voices_update stops one marked voice per call
+#   until a quarter of the voices are left), deferred = a request for the voice was postponed this call (set on a failed attempt, cleared at the end of voices_update)
+#   the number of voices that ended in each of the last five calls (voices_update: the window shifts up one element per call, element 0 counts the voices released in this call,
+#   the oldest element is added to the running total snd_voices_total); the state map had the first and the last element as separate words
+array voice_release_history 0x801460C8 s32 5 fixed
+# ---- round 5, U4-venue-objects (venue_object_node_activate, venue_object_spawn_node, venue_placements_spawn, model_node_tree_create)
+# A venue object is a level object record (Target, 112 bytes) made by venue_object_spawn_node from a placement record. Members it fills, names are proposals:
+#   key +8 (the model key of the object: a resource record id, or the key of a placement), base_texture +80 and texture +88 (texture index of the object type, the second
+#   is the current one, -1 none), voice +96 (positioned voice, -1 none), phase +104 (a float cleared at spawn), data +108 (the record of the object's category: a pool
+#   slot of its category, the coin record for category 6, or the placement record for objects with descriptor flag 1024).
+# The per-category pools of the venue (venue_placements_spawn allocates them from the heap: counts +0x80150E28, bases +0x80150E68, record sizes from the byte table
+# +0x80117510; the cursor advances by the record size per object; the static tables +0x80118DDC give the record base of the categories without a pool):
+array venue_pool_count 0x80150E28 s8 8 fixed
+array venue_stride 0x80117510 u8 8 fixed
+struct PoolPtrs 32
+  p 0 ptr[8]
+struct StaticPtrs 44
+  p 0 ptr[11]
+root venue_pool_base 0x80150E68 PoolPtrs 1 fixed
+root venue_pool_next 0x80150E98 PoolPtrs 1 fixed
+root venue_static_state 0x80118DDC StaticPtrs 1 fixed
+# the model nodes of a venue (the list behind scene_boxes, 104 bytes each, linked by sibling and child indices): the name is inline (the prefix compared with the object
+# descriptors), the transform is a matrix and a position, flags +64, the bounding box at +80 and +92
+struct ModelNode 104
+  name 0 u8[16]
+  matrix 16 f32[9]
+  pos 52 f32[3]
+  flags 64 u32
+  sibling 68 s16
+  child 70 s16
+  key 76 s32
+  minimum 80 f32[3]
+  maximum 92 f32[3]
+# the placement scenes (AnimScene, 36 bytes: the name is inline) and their key records
+# the record of a category-4 object in its pool (72 bytes): the first word is the placement scene the object stands for (venue_object_node_activate stores it)
+struct VenueSceneRef 72
+  scene 0 ptr AnimScene
+# the moving-collision shape records the bodies point at (movcoll_body slot `record`, the venue_object_node_activate of a kind-4 object picks row floor(value) of the
+# descriptor): 11 rows of 32 bytes from 0x80118C10 (ROM data); the first row after them is the record table of category 0
+root movcoll_recs 0x80118C10 MovcollRec 11 fixed
+# the object descriptors' name and file words are the addresses of strings (the name prefix a placement is matched against, the model resource name)
+ptrfield ObjectModel 0 u8
+ptrfield ObjectModel 4 u8
+# the node of the model tree being created (model_node_tree_create keeps it for the scene-node callees)
+global model_node_current 0x80149D94 ptr
+ptrglobal model_node_current ModelNode
