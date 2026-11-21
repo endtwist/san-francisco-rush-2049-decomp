@@ -1,19 +1,20 @@
-"""Seeds for pak_block_verify (0x800C7110): no session calls it. Every combination of byte +4 (0x11 or not), the first checksum (equal to the word at
+"""Seeds for pak_block_verify (0x800C7110): no session calls it. The handle is a slot of the pak entry pool (round 5), its entry holds the note handle (+4) and the
+ghost block handle (+0x28). Every combination of byte +4 (0x11 or not), the first checksum (equal to the word at
 +0 or not), `both` (0 or 1) and the second checksum (equal to the word at +0x44 or not), `del` (0 or 1) and a note node (the note's word +4: present or
 zero). pak_block_checksum is a registry call of the original: the declared log gives its result, equal to the stored word or different; pak_note_delete
 (0x800A2680) is the call of a failure with `del` set. Entry only; the reference records the result (seed_cases.py)."""
 
 TEMPLATE = {'addr': 0x800C7110, 'sym': b'game/save/pak_block_verify.c', 'ret': 'i', 'sp': 0x8081A538}
 CHK, DELETE = 0x800B466C, 0x800A2680
-POOL_H, POOL_N = 0x80144C60, 0x80144DC0
+ENTRY_SLOTS, ENTRIES = 0x8013F1F8, 0x8013F390     # the handle is a slot of the pak entry pool (round 5: it was taken for a note handle)
 SLOT, BLK, NODE = 0x80300200, 0x80302000, 0x80144C70
 
 
 def seeds(D):
     out = []
     k = 5
-    nh = POOL_H + 4 * k
-    n = POOL_N + 0x4C * k
+    nh = ENTRY_SLOTS + 4 * k
+    n = ENTRIES + 44 * k
     for byte4 in (0x11, 0x12):
         for sum1 in (0, 1):
             for both in (0, 1):

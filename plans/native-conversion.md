@@ -2200,3 +2200,49 @@ Verification (reference tree: merge base `c6757b7a` with the `PP_CALLREC` files 
 `tools/native/targeted/r5_B3_pak_poll.py` (seeds through `seed_cases.py`: 61 of 64 seeds kept by the reference; lost pak in every state, status 10 with each callback outcome and the repair
 path, other set-up results, the same pak with dirty / clean / missing images, a pak found on another port, flush failure and retry, new pak with the file entries, first-use queue, error port gate,
 inactive system). `diffcheck pak_poll`: 1131 cases (65 recorded or seeded, 1115 perturbed variants) PASS. Mutation `--per 24`: 24 of 24 killed (84 executed sites), archived in `wave2-ui.json`.
+
+## Round 5, U2-ghost-slots (branch `native/r5-U2-ghost-slots`, from `native/loop`)
+
+Assignment: `ghost_load_inflate`, `ghost_slot_bind`, `ghost_slot_bind_back_select`, `pak_ghost_compress`, `results_screen_mode_set` (the ghost payload records and the results slot record). **All 5 are native**
+(`schedule.md`: 24 units to convert, was 29; none of the five is blocked). The recorder was run on the merge base `c6757b7a` plus the `PP_CALLREC` files of `native/loop` (`core/core.c`, `runtime/pp_rt.h`,
+`runtime/pp_registry.c`, `runtime/Makefile`): the 22 sessions call only `results_screen_mode_set` (pt_circuit, pt_ghost, pt_race_end, pak_ghost); the other four have seeds, whose result the unconverted port
+records (`seed_cases.py`; `tools/native/targeted/r5_u2_*.py`, shared helpers `r5_u2_ghost_lib.py`).
+
+| function | cases that pass (`--perturb 24`) | left out | mutants killed (`--per 12`, archived) |
+|---|---:|---|---|
+| `ghost_load_inflate` | 839 (108 seeds; 759 valid variants of 2,304 tried) | 0 | 2/2 |
+| `ghost_slot_bind` | 1,472 (107 seeds; 1,432 valid of 2,561) | 1 | 4/4 |
+| `ghost_slot_bind_back_select` | 18 (seeds: the entry words and the argument are pointers, so no variant exists) | 0 | no mutable site (0 executed sites) |
+| `pak_ghost_compress` | 1,125 (135 seeds; 1,002 valid of 3,240) | 0 | 12/12 (15 executed sites) |
+| `results_screen_mode_set` | 3,601 (recorded + 2,744 seeds, 1,122 distinct before the variants; 2,923 valid of 26,901) | 28 | 12/12 (21 executed sites) |
+| `pak_block_verify` (retyped) | 300 (38 seeds; 345 valid of 573) | 0 | 9/9 |
+| `ghost_entry_images_release` (retyped) | 210 (10 seeds; 203 valid of 240) | 0 | 2/2 |
+
+Left out by hash (`tools/native/evidence/r5-U2-ghost-slots-skips.tsv`, each outside the function's domain): 22 variants of `results_screen_mode_set` with a human count of 5 to 261 (the four-row box tables trap, the original
+read the neighbouring words), 6 variants whose entry word has bytes no state member covers and the replayed `ui_box_release` writes (a UI box record in `input_buffer` / `unk_` blocks: the category of the
+earlier rounds), and 1 variant of `ghost_slot_bind` with a handle slot word of 0xFFFFFFFF (the object would run past RDRAM).
+
+**The record the chain walks is the pak entry, not a note.** `h` of `ghost_slot_bind`, `ghost_load_inflate`, `ghost_entry_images_release` and `pak_block_verify` is a slot of the pak entry pool (`pak_entry_slots`),
+whose word is a `PakEntry` (`pak_note_scan` and `pak_ghost_compress` fill the same record): `+4 note` (the note handle), `+36 samples`, `+40 image`. Rounds 2 and 3 had typed it as a note handle and a note and put
+`image` / `bound` on `PakNote` at +36 / +40 (words no note has); those members are gone and `ghost_entry_images_release.c` and `pak_block_verify.c` take `PakEntrySlot *` (their seeds `r2_B8_*`, `r3_u4_*` moved to
+the entry pool and re-recorded; their cases, perturbation and mutation re-measured above, archive entries replaced).
+
+**Model changes** (`tools/native/heap_types.spec`; `types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md` regenerated with `gen_native.py`):
+- `GhostHeader` (the 88-byte header of a ghost block): `checksum` +0, `format` +4, `loaded` +5, `cleared_36` +36, `ident_a` / `ident_b` +40 / +44 (were `ident` u8[8]), `samples_bytes` +64, `stream_sum` +68, `samples_sum` +72,
+  `offset` +76 is now a pointer (the inflated sample buffer: a byte run in its own heap block, no members), `head` / `tail` unchanged. New `GhostDataHandle` (the heap handle slot of the samples: `samples` ptr).
+- `PakEntry`: `samples` +36 (`GhostDataHandle`), `score` +32, `image` +40 (`GhostHandle`). `PakNote.image` / `bound` removed.
+- `ResultsBox` (12 bytes: x, y, w, h s16) and the root `results_player_boxes` (16 records at 0x801148E8: four player counts of four rectangles; replaces the `unlocks.x/w/h` and `results_menu_80114728_t` rectangle
+  members, no native code used them) and `ghost_save_row` (0x80144DA0, the ghost save screen's row cursor; `ghost_save_update` reads it).
+- `game/native/nat_ghost.h`: the entry accessors (`ghost_slot_arg`, `ghost_entry`, `ghost_image`, `ghost_samples`, `ghost_header`). A pointer member of a pool record reaches the native code as the address the image
+  import made of it (a token, or a member of a global block the address falls in); the accessors make the handle slot or block object that address names (`nat_obj_at`) before it is walked, as `ghost_record_insert` does
+  for the handle it allocates. The registry callees (`pak_note_load`, `ghost_load_inflate`, `heap_block_relocate`) change those words behind the state; the same accessors pick the new objects up.
+
+**Conversions.** The sample bytes and the deflated stream are no state members: `inflate_ram`, `deflate_mem`, `memmove`, `memcpy`, the checksums, `heap_handle_alloc`, `heap_alloc_top`, `heap_block_resize` / `relocate`, `pak_note_load`
+stay registry calls on N64 addresses (`nat_map_n64` of the block / buffer objects). `pak_ghost_compress` indexes the six-entry table `arr_80111754` by `track_index` (a track beyond it is a fault; the ROM's call
+that copies the 13 name bytes passes the handle in a fourth register: kept so the call log is the ROM's) and answers through `arg1` (the thunk writes the byte back). `ghost_slot_bind` calls the native
+`ghost_entry_images_release` directly (`dc-direct: 0x800CBE8C`; the original had a private copy of the heap routines in the file). `results_screen_mode_set` is the hand port over the model:
+`results_boxes[4]`, `results_80146208`, `results_menu_boxes[3]`, `results_title_boxes[2]` (the `slot` pointers that blocked it), `results_player_boxes`, `results.record_kind`, `lang_text` as in `results_standings_text`,
+`ghost_save_row`, `ghost.save_port`.
+
+**Gates.** `ser_test` 4 random images, 0 bad bytes, 7,018 ranges, one home per byte. Seeds in the harness need addresses no root covers (0x80600000 and up: `r5_u2_ghost_lib.FREE`; the dl_buffers heap of `r2_B8`
+for the release path). G-ram `--native-head` on the 22 sessions (head = the merge base's `game/` with this branch's `game/native/`): PASS, 22 of 22 sessions identical every field (140,876 fields compared, 0 mismatches, 0 bad bytes).

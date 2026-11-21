@@ -12,33 +12,43 @@
  * already exists.
  *
  * ROM: 0x800CBE08 (132 bytes)
+ *
+ * Native: `h` is the PakEntrySlot of the ghost's entry; the entry's `image` is the GhostHandle of the ghost block (GhostHeader: the deflated stream at
+ * +88, its length `bytes`, the inflated length `samples_bytes`, the sample buffer `offset`, the entry count `tail`, the `loaded` flag) and its
+ * `samples` the GhostDataHandle that heap_handle_alloc makes for the buffer. The handle slot heap_handle_alloc answers is made an object where the
+ * entry takes it (as ghost_record_insert does with a record's handle); inflate_ram and pak_block_checksum stay registry calls on the N64 addresses of
+ * the block's stream and of the buffer (the sample bytes are no state members). An entry without a ghost block (the original read through
+ * address 0) is a fault.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_ghost.h"
 #include "rom_calls.h"
 
-void pp_ghost_load_inflate(u32 h);
+void pp_ghost_load_inflate(PakEntrySlot *h);
 
-void pp_ghost_load_inflate(u32 h)
+void pp_ghost_load_inflate(PakEntrySlot *h)
 {
-    {
-        u32 m = pp_ld_u32(pp_ld_u32(pp_ld_u32(h) + 40 /*Obj.h40*/));
-        s32 n;
-        if (pp_ld_s32(m + 76 /*MenuData.buffer*/) == 0)
-            {
-                pp_st_u32(pp_ld_u32(h) + 36 /*Obj.h36*/, (u32)heap_handle_alloc(0, pp_ld_s32(m + 64 /*MenuData.tag*/)));
-                pp_st_s32(m + 76 /*MenuData.buffer*/, pp_ld_s32(pp_ld_u32(pp_ld_u32(h) + 36 /*Obj.h36*/)));
-                n = inflate_ram(m + 88 /*MenuData.data*/, pp_ld_s32(m + 60 /*MenuData.size*/), pp_ld_s32(m + 76 /*MenuData.buffer*/));
-                pp_st_s32(m + 84 /*MenuData.count*/, pp_div_s32(n, 3));
-                pak_block_checksum(pp_ld_s32(m + 76 /*MenuData.buffer*/), n);
-                pp_st_s8(m + 5 /*MenuData.loaded*/, 1);
-            }
+    PakEntry *entry = ghost_entry(h);
+    GhostHeader *block = ghost_header(entry);
+
+    if (block->offset == NULL) {
+        s32 inflated;
+
+        entry->samples = (GhostDataHandle *)nat_obj_at(NAT_SID_GhostDataHandle, (u32)heap_handle_alloc(0, block->samples_bytes));
+        block->offset = entry->samples->samples;
+        inflated = inflate_ram(nat_map_n64(block) + 88u, (s32)block->bytes, nat_map_n64(block->offset));
+        block->tail = (u32)(inflated / 3);
+        pak_block_checksum(nat_map_n64(block->offset), inflated);
+        block->loaded = 1;
     }
 }
 
 PPRet pp_thunk_ghost_load_inflate(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ghost_load_inflate(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_ghost_load_inflate(ghost_slot_arg(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_ghost_load_inflate = { "ghost_load_inflate", 0x800CBE08u, "i", 'v', 32, pp_thunk_ghost_load_inflate, 'g' };

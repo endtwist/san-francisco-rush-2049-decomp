@@ -12,7 +12,7 @@
  * at *(o+36) into the slot's field +76 (one dereference: *(o->h36)).
  * Returns 1 on success.
  *
- * File-local copies: heap_find, heap_block_find and heap_free (the heap
+ * File-local copies in the original: heap_find, heap_block_find and heap_free (the heap
  * routines), pak_note_image_free and ghost_entry_images_release (frees o+36, clears
  * the slot's field +76 and releases the slot image).
  *
@@ -22,202 +22,81 @@
  * ROM: 0x80095FD8  heap_free
  * ROM: 0x800A25C0  pak_note_image_free
  * ROM: 0x800CBE8C  ghost_entry_images_release
+ *
+ * Native: h is the PakEntrySlot of the ghost's pak entry (PakEntry: +4 `note`, the handle of the Controller Pak note the ghost lives in; +36
+ * `samples` and +40 `image`, the heap handle slots of the inflated samples and of the ghost block, see nat_ghost.h). The note's load buffer
+ * is its `enabled` word, the handle slot pak_note_load leaves (made an object where the entry takes it); `length` is the size of the note
+ * image. The original's private copies of the heap routines and of ghost_entry_images_release are the native ghost_entry_images_release
+ * (frontend/ghost_entry_images_release.c, called directly). pak_note_load, pak_block_verify, ghost_load_inflate, heap_block_resize and
+ * heap_block_relocate stay registry calls on N64 addresses; the words they change come back into the state, so the handles the entry
+ * names afterwards are made objects again (nat_ghost.h). The block's sample pointer after the relocations is the word of the samples handle:
+ * an entry without a samples handle there (the original read address 0) is a fault.
+ *
+ * dc-direct: 0x800CBE8C=frontend/ghost_entry_images_release.c
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_ghost.h"
 #include "rom_calls.h"
 
-static u32 pp_heap_find(u32 arg0);
-static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
-static void pp_heap_free(u32 address, s32 tag);
-static void pp_pak_note_image_free(u32 h);
-static void pp_ghost_entry_images_release(u32 h);
-s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select);
+s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
+void pp_ghost_entry_images_release(PakEntrySlot *h);
 
-static
-u32 pp_heap_find(u32 arg0)
+/* the Controller Pak note behind a note handle; a handle without a note (the original read through address 0) is a fault */
+static const PakNote *handle_note(const PakNoteHandle *handle)
 {
-    {
-        s32 var_v0;
-        s32 var_v1;
-        var_v0 = pp_ld_s32(0x801527C8u);
-        var_v1 = 0;
-        if (var_v0 != 0)
-            {
-                do
-                    {
-                        if (arg0 >= pp_ld_u32((u32)var_v0 + 8 * 1u) && arg0 < pp_ld_u32((u32)var_v0 + 16 * 1u))
-                            {
-                                var_v1 = var_v0;
-                            }
-                        var_v0 = pp_ld_s32((u32)var_v0 + 4 * 1u);
-                    }
-                while (var_v0 != 0);
-            }
-        return (u32)var_v1;
+    if (handle == NULL || handle->note == NULL) {
+        pp_fault("ghost_slot_bind: entry without a note", 0);
     }
+    return handle->note;
 }
 
-static
-u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
+s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
 {
-    {
-        u32 p;
-        u32 b;
-        p = heap + 24 /*Heap.pool*/;
-        while (1)
-            {
-                if (p == 0 || pp_ld_u32(p + 4 /*Pool.base*/) == 0)
-                    break;
-                if (addr >= pp_ld_u32(p + 4 /*Pool.base*/) && addr < pp_ld_u32(p + 4 /*Pool.base*/) + (u32)pp_ld_s32(p + 0 /*Pool.count*/) * 4u)
-                    {
-                        addr = pp_ld_u32(addr);
-                        break;
-                    }
-                p = pp_ld_u32(p + 8 /*Pool.next*/);
-            }
-        b = pp_ld_u32(heap + 8 /*Heap.blocks*/);
-        while (b != 0)
-            {
-                if (tag != pp_ld_s8(b + 21 /*Block.tag*/) || addr < b || (pp_ld_u32(b + 4 /*Block.next*/) != 0 && addr >= pp_ld_u32(b + 4 /*Block.next*/)))
-                    {
-                        b = pp_ld_u32(b + 4 /*Block.next*/);
-                    }
-                else
-                    break;
-            }
-        return b;
-    }
-}
+    PakEntry *o = ghost_entry(h);
+    u32 data;
+    GhostHeader *block;
 
-static
-void pp_heap_free(u32 address, s32 tag)
-{
-    {
-        u32 heap;
-        u32 block;
-        u32 next;
-        u32 prev;
-        heap = pp_heap_find(address);
-        block = pp_heap_block_find(heap, address, tag);
-        heap_poison(block + 32 * 1u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u));
-        if (pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u))
-            pp_st_u32(pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u), 0);
-        next = pp_ld_u32(block + 4 /*Block.next*/);
-        if (next && pp_ld_s8(next + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(block + 4 /*Block.next*/, pp_ld_u32(next + 4 /*Block.next*/));
-                if (pp_ld_u32(block + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(block + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, block);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, block);
-                pp_st_u32(block + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(next + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(next, 32);
+    if (ghost_image(o) != NULL) {
+        if (o->note == NULL) {
+            if (back) {
+                ghost_load_inflate(nat_map_n64(h));
             }
-        prev = pp_ld_u32(block + 8 /*Block.pad8*/ + 0 * 4u);
-        pp_st_u32(block + 8 /*Block.pad8*/ + 2 * 4u, 0);
-        pp_st_s8(block + 20 /*Block.pad14*/, 0);
-        pp_st_s8(block + 21 /*Block.tag*/, 0);
-        pp_st_u8(block + 22 /*Block.counter*/, 0);
-        if (prev && pp_ld_s8(prev + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(prev + 4 /*Block.next*/, pp_ld_u32(block + 4 /*Block.next*/));
-                if (pp_ld_u32(prev + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(prev + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, prev);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, prev);
-                pp_st_u32(prev + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(prev + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(block, 32);
-            }
+            return 1;
+        }
+        pp_ghost_entry_images_release(h);
     }
-}
-
-static
-void pp_pak_note_image_free(u32 h)
-{
-    {
-        u32 s = pp_ld_u32(h);
-        if (pp_ld_u32(s + 72 /*Slot.data*/) != 0)
-            {
-                u32 data = pp_ld_u32(s + 72 /*Slot.data*/);
-                rom_osRecvMesg(0x80152770u, 0, 1);
-                pp_heap_free(data, 0);
-                rom_osSendMesg(0x80152770u, 0, 0);
-                pp_st_u32(s + 72 /*Slot.data*/, 0);
-                pp_st_u8(0x80144030u + pp_ld_u8(s + 16 /*Slot.id*/) * 772u + 100 /*.seat*/ + pp_ld_u8(s + 17 /*Slot.seat*/) * 40u + 34 /*.busy*/, 0);
-            }
+    pak_note_load(nat_map_n64(o->note), 0, (s32)handle_note(o->note)->length);
+    data = (u32)handle_note(o->note)->enabled;
+    if (data == 0) {
+        return 0;
     }
-}
-
-static
-void pp_ghost_entry_images_release(u32 h)
-{
-    {
-        u32 o = pp_ld_u32(h);
-        if (pp_ld_u32(o + 36 /*Obj.h36*/) != 0)
-            {
-                u32 old = pp_ld_u32(o + 36 /*Obj.h36*/);
-                rom_osRecvMesg(0x80152770u, 0, 1);
-                pp_heap_free(old, 0);
-                rom_osSendMesg(0x80152770u, 0, 0);
-                pp_st_u32(o + 36 /*Obj.h36*/, 0);
-                pp_st_s32(pp_ld_u32(pp_ld_u32(o + 40 /*Obj.h40*/)) + 76 /*Slot.f76*/, 0);
-                if (pp_ld_u32(o + 4 /*Obj.slot*/) != 0)
-                    {
-                        pp_pak_note_image_free(pp_ld_u32(o + 4 /*Obj.slot*/));
-                        pp_st_u32(o + 40 /*Obj.h40*/, 0);
-                    }
-            }
+    o->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, data);
+    ghost_header(o)->offset = NULL;
+    if (pak_block_verify(nat_map_n64(h), 0, 1) && !pak_block_verify(nat_map_n64(h), 1, 1)) {
+        return 0;
     }
-}
-
-s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select)
-{
-    {
-        u32 o = pp_ld_u32(h);
-        u32 data;
-        if (pp_ld_u32(o + 40 /*Obj.h40*/) != 0)
-            {
-                if (pp_ld_u32(o + 4 /*Obj.slot*/) == 0)
-                    {
-                        if (back)
-                            {
-                                ghost_load_inflate(h);
-                            }
-                        return 1;
-                    }
-                pp_ghost_entry_images_release(h);
-            }
-        pak_note_load(pp_ld_u32(o + 4 /*Obj.slot*/), 0, pp_ld_s32(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.slot*/)) + 64 /*Slot.catchup*/));
-        data = pp_ld_u32(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.slot*/)) + 72 /*Slot.data*/);
-        if (data == 0)
-            {
-                return 0;
-            }
-        pp_st_u32(o + 40 /*Obj.h40*/, data);
-        pp_st_s32(pp_ld_u32(data) + 76 /*Slot.f76*/, 0);
-        if (pak_block_verify(h, 0, 1) && !pak_block_verify(h, 1, 1))
-            {
-                return 0;
-            }
-        if (back)
-            {
-                ghost_load_inflate(h);
-            }
-        if (select)
-            {
-                heap_block_resize(pp_ld_u32(o + 40 /*Obj.h40*/), 88);
-                heap_block_relocate(pp_ld_u32(o + 40 /*Obj.h40*/));
-                heap_block_relocate(pp_ld_u32(o + 36 /*Obj.h36*/));
-                pp_st_s32(pp_ld_u32(pp_ld_u32(o + 40 /*Obj.h40*/)) + 76 /*Slot.f76*/, pp_ld_s32(pp_ld_u32(o + 36 /*Obj.h36*/))  /* one dereference: *(o->h36) (ROM 0x800CC018..28) */);
-            }
-        return 1;
+    if (back) {
+        ghost_load_inflate(nat_map_n64(h));
     }
+    if (select) {
+        heap_block_resize(nat_map_n64(ghost_image(o)), 88);
+        heap_block_relocate(nat_map_n64(ghost_image(o)));
+        heap_block_relocate(nat_map_n64(o->samples));
+        block = ghost_header(o);
+        if (ghost_samples(o) == NULL) {
+            pp_fault("ghost_slot_bind: entry without a samples handle", 0);
+        }
+        block->offset = o->samples->samples;      /* one dereference: the word of the samples handle (ROM 0x800CC018..28) */
+    }
+    return 1;
 }
 
 PPRet pp_thunk_ghost_slot_bind(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_ghost_slot_bind(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)pp_ghost_slot_bind(ghost_slot_arg(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_ghost_slot_bind = { "ghost_slot_bind", 0x800CBF2Cu, "iii", 'i', 32, pp_thunk_ghost_slot_bind, 'o' };

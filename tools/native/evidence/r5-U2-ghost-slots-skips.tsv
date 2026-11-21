@@ -1,0 +1,30 @@
+hash	function	reason
+55ab5051011ddac8	results_screen_mode_set	bytes of a word no state member covers (a UI box record the callee ui_box_release changes: input_buffer / unk_ blocks): the callee replay writes the whole word, the model keeps the member bytes (the category of earlier rounds)
+383be4220632921f	results_screen_mode_set	bytes of a word no state member covers (a UI box record the callee ui_box_release changes: input_buffer / unk_ blocks): the callee replay writes the whole word, the model keeps the member bytes (the category of earlier rounds)
+9a9d513205ecbe82	results_screen_mode_set	bytes of a word no state member covers (a UI box record the callee ui_box_release changes: input_buffer / unk_ blocks): the callee replay writes the whole word, the model keeps the member bytes (the category of earlier rounds)
+8c87ee4633f5ddf2	results_screen_mode_set	bytes of a word no state member covers (a UI box record the callee ui_box_release changes: input_buffer / unk_ blocks): the callee replay writes the whole word, the model keeps the member bytes (the category of earlier rounds)
+07b9f8865a52e559	results_screen_mode_set	bytes of a word no state member covers (a UI box record the callee ui_box_release changes: input_buffer / unk_ blocks): the callee replay writes the whole word, the model keeps the member bytes (the category of earlier rounds)
+9ee4f43e97320e2d	results_screen_mode_set	bytes of a word no state member covers (a UI box record the callee ui_box_release changes: input_buffer / unk_ blocks): the callee replay writes the whole word, the model keeps the member bytes (the category of earlier rounds)
+d254a2fad4476f16	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+b202a6e61143ff04	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+9a35d90a1ec00276	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+d2a289bc4f1e54c2	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+4c6baaa31752749b	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+19eae80346bedfb5	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+d7bf17e81dc5a679	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+2bc228d1e49610cc	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+7c1ee337c191b002	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+6d0af714d4234e50	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+c6fb66024f416ada	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+149d583f8e25f58d	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+f075b1c43162e870	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+a6da0ee10270467f	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+cb41f3ec6b2f30fa	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+f272df567fb4ca4b	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+089ab8b6fad98695	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+370c9a79f9d59ef3	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+b7fe293ad51e202c	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+8680857a38dd381f	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+790e698358fd29e2	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+d8c8ea55440aea9c	results_screen_mode_set	num_humans above 4 (the human count 5 .. 261 of the perturbed variant): results_boxes has four rows, the original walked the neighbouring words
+0a71c2a9f00a3d17	ghost_slot_bind	a handle slot word of 0xFFFFFFFF in the perturbed variant: the object would run past RDRAM (the original read and wrote low memory)

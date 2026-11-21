@@ -6,161 +6,173 @@
  * (results_standings_text); it ends by creating a multi-blit from the table at 0x801148A8 and keeping its handle.
  *
  * ROM: 0x800F1210 (1816 bytes)
+ *
+ * Native: the current mode is cur_80140B20, the box handles are the `handle` members of results_boxes[4] (one per human player),
+ * results_80146208 (mode 2), results_menu_boxes[3] (mode 4: title and two panels) and results_title_boxes[2] (mode 5), the
+ * per-player rectangles are results_player_boxes[(nplayers - 1) * 4 + player] (ResultsBox: x, y, w, h), the mode-5 table selector is
+ * results.record_kind, the title string comes out of lang_text as in results_standings_text, the ghost save row is ghost_save_row and the
+ * ghost's port byte ghost.save_port. A box handle is the id ui_box_create answers (an N64 address of the box record the UI code
+ * owns); the UI, text, blit and tick calls stay registry calls. A player index or player count outside the tables is a fault (the original read
+ * and wrote the neighbouring words).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
-#include "records.h"
 
-#define W2_CUR      0x80140B20u   /* current screen mode */
-#define W2_SND      0x801148CCu   /* looping sound handle */
-#define W2_NPLAYERS 0x8014A108u
+/* the box rectangles table has four player counts of four rectangles */
+#define RESULTS_BOX_ROWS 16
 
-static void w2_clear(u32 slot)
+/* a registered box handle: released and cleared when set */
+static void box_clear(u32 *handle)
 {
-    u32 h = pp_ld_u32(slot);
-    if (h) {
-        ui_box_release(h);
-        pp_st_u32(slot, 0);
+    if (*handle != 0) {
+        ui_box_release(*handle);
+        *handle = 0;
     }
 }
 
-static u32 w2_box_c(s32 x, s32 y, s32 w, s32 h, u32 colour)
+static u32 box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colour)
 {
-    return ui_box_create(x, y, w, h, colour, 0, 0, 0);
+    return (u32)ui_box_create(x, y, right, bottom, colour, 0, 0, 0);
 }
-static u32 w2_box(s32 x, s32 y, s32 w, s32 h) { return w2_box_c(x, y, w, h, 0xB0u); }
 
-static void w2_lock(s32 arg)
+/* the text under the font of the given size, taken under the text lock */
+static void font_locked(s32 font)
 {
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(arg);     /* IPA: $s2 */
+    text_font_set(font);
     rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
-static s32 w2_sum(void) { return text_line_height(); }
-
-static void w2_wait(f32 t) { viScheduleTick(t); }
-
-/* per-player boxes: rect table 0x801148E8 + layout*48 + i*12 - 48 */
-static void w2_player_boxes(void)
+/* a box for the player rectangles of the current player count (0xB0 is the panel colour) */
+static void player_boxes_make(void)
 {
-    for (s32 i = 0; i < LD(g_num_humans); i++) {
-        u32 slot = 0x80149418u + (u32)i * 4u;
-        if (pp_ld_u32(slot) != 0) continue;
-        u32 r = 0x801148E8u + (u32)(LD(g_nplayers) * 48) + (u32)(i * 12) - 0x30u;
-        s32 x = LDR(unlocks_4, r, x), y = LDR(unlocks_4, r, y), w = LDR(unlocks_4, r, w), h = LDR(unlocks_4, r, h);
-        pp_st_u32(slot, w2_box(x, y, w + x, h + y));
+    s32 i;
+
+    for (i = 0; i < num_humans; i++) {
+        u32 *handle = &results_boxes[nat_idx(i, 4)].handle;
+        const ResultsBox *rect;
+
+        if (*handle != 0)
+            continue;
+        rect = &results_player_boxes[nat_idx((nplayers - 1) * 4 + i, RESULTS_BOX_ROWS)];
+        *handle = box_create(rect->x, rect->y, rect->w + rect->x, rect->h + rect->y, 0xB0u);
     }
-    w2_wait(600.0f);
+    viScheduleTick(600.0f);
 }
 
-/* centred title box from object_manager_update(obj, -1) width */
-static u32 w2_title(u32 obj)
+/* the title box: centred on the width of the string object `obj` (an N64 address of a language string) */
+static u32 title_box_make(u32 obj)
 {
     s32 width = text_width(obj, -1);
-    s32 sum = w2_sum();
-    s32 half = width / 2;            /* MIPS: bgez/addiu 1/sra = truncating division */
-    return w2_box(0x98 - half, 6, half + 0xA8, sum + 0xE);
+    s32 line = text_line_height();
+    s32 half = width / 2;
+
+    return box_create(0x98 - half, 6, half + 0xA8, line + 0xE, 0xB0u);
 }
 
 void pp_results_screen_mode_set(s32 mode);
 
-/* results_screen_mode_set @ 0x800F1210: hand decompiled (wave2/loop) */
 void pp_results_screen_mode_set(s32 mode)
 {
-    s32 cur = pp_ld_s32(W2_CUR);
-    if (mode == cur) return;
-    if (LD(snd_1148CC) != 0) {
-        RemoveBlit(LD(snd_1148CC));
-        ST(snd_1148CC, 0);
-        cur = pp_ld_s32(W2_CUR);
+    s32 cur = cur_80140B20;
+    s32 shown;
+    s32 i;
+
+    if (mode == cur)
+        return;
+    if (snd_1148CC != 0) {
+        RemoveBlit(snd_1148CC);
+        snd_1148CC = 0;
+        cur = cur_80140B20;
     }
     switch (cur) {                                   /* tear down the old mode */
     case 1:
     case 3:
-        for (s32 i = 0; i < LD(g_num_humans); i++) w2_clear(0x80149418u + (u32)i * 4u);
+        for (i = 0; i < num_humans; i++)
+            box_clear(&results_boxes[nat_idx(i, 4)].handle);
         break;
     case 2:
-        w2_clear(0x80146208u);
+        box_clear(&results_80146208.sound_handles);
         break;
     case 4:
-        for (u32 p = 0x80149798u; p != 0x801497A4u; p += 4) w2_clear(p);
+        for (i = 0; i < 3; i++)
+            box_clear(&results_menu_boxes[i].handle);
         break;
     case 5:
-        for (u32 p = 0x80149778u; p != 0x80149780u; p += 4) w2_clear(p);
+        for (i = 0; i < 2; i++)
+            box_clear(&results_title_boxes[i].handle);
         break;
     }
-    pp_st_s32(W2_CUR, mode);
-    s32 v = mode;
+    cur_80140B20 = mode;
+    shown = mode;
     switch (mode) {                                  /* set up the new mode */
     case 0:
         results_boxes_free();
-        v = pp_ld_s32(W2_CUR);
+        shown = cur_80140B20;
         break;
     case 1:
     case 3:
-        w2_player_boxes();
-        v = pp_ld_s32(W2_CUR);
+        player_boxes_make();
+        shown = cur_80140B20;
         break;
-    case 2: {
-        u32 b = w2_box_c(0x53, 0x46, 0xED, 0x88, 0xC0u);   /* 800F14B0: 5th arg 0xC0 */
-        ST(g_results.sound_handles, b);
-        w2_wait(600.0f);
-        v = pp_ld_s32(W2_CUR);
+    case 2:
+        results_80146208.sound_handles = box_create(0x53, 0x46, 0xED, 0x88, 0xC0u);
+        viScheduleTick(600.0f);
+        shown = cur_80140B20;
         break;
-    }
-    case 4: {
-        const u32 s = 0x80149798u;
-        if (pp_ld_u32(s) == 0) {
-            w2_lock(0xD);
-            pp_st_u32(s, w2_title(0x80120600u));
+    case 4:
+        if (results_menu_boxes[0].handle == 0) {
+            font_locked(0xD);
+            results_menu_boxes[0].handle = title_box_make(0x80120600u);
         }
-        if (pp_ld_u32(s + 4) == 0) {
-            w2_lock(0xA);
-            s32 sum = w2_sum();
-            pp_st_u32(s + 4, w2_box(0x5B, 0x33, 0xE5, sum * 3 + 0x3B));
+        if (results_menu_boxes[1].handle == 0) {
+            s32 line;
+
+            font_locked(0xA);
+            line = text_line_height();
+            results_menu_boxes[1].handle = box_create(0x5B, 0x33, 0xE5, line * 3 + 0x3B, 0xB0u);
         }
-        if (pp_ld_u32(s + 8) == 0) {
-            w2_lock(0xA);
-            s32 sum = w2_sum();
-            pp_st_u32(s + 8, w2_box(0x5B, 0x6A, 0xE5, sum * 5 + 0x72));
+        if (results_menu_boxes[2].handle == 0) {
+            s32 line;
+
+            font_locked(0xA);
+            line = text_line_height();
+            results_menu_boxes[2].handle = box_create(0x5B, 0x6A, 0xE5, line * 5 + 0x72, 0xB0u);
         }
-        w2_wait(600.0f);
-        pp_st_s32(0x80144DA0u, 0);
-        pp_st_u8(0x801460C0u, 0);
-        for (s32 k = 0; k != 4; k++)
-            ghost_record_match(k);   /* IPA: $fp */
-        v = pp_ld_s32(W2_CUR);
+        viScheduleTick(600.0f);
+        ghost_save_row = 0;
+        ghost.save_port = 0;
+        for (i = 0; i != 4; i++)
+            ghost_record_match(i);
+        shown = cur_80140B20;
         break;
-    }
-    case 5: {
-        pp_st_u8(0x801148D0u, LD(g_game_mode) == 2 ? 2 : 0);
+    case 5:
+        results.record_kind = game_mode == 2 ? 2 : 0;
         results_standings_text();
-        const u32 s = 0x80149778u;
-        if (LD(g_results.title_box) == 0) {
-            w2_lock(0xD);
-            u32 g = 0x8017A4E0u;
-            u32 tab = pp_ld_u32(g + 0x10) + pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
-            u32 obj = pp_ld_u32(tab + (u32)(LD(g_results.record_kind) * 4));
-            ST(g_results.title_box, w2_title(obj));
+        if (results_title_boxes[0].handle == 0) {
+            u32 obj;
+
+            font_locked(0xD);
+            obj = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+            results_title_boxes[0].handle = title_box_make(obj);
         }
-        if (pp_ld_u32(s + 4) == 0)
-            pp_st_u32(s + 4, w2_box(8, 0x4B, 0x138, 0xC8));
-        w2_wait(LD(g_game_mode) == 2 ? 30.0f : 15.0f);
-        v = pp_ld_s32(W2_CUR);
+        if (results_title_boxes[1].handle == 0)
+            results_title_boxes[1].handle = box_create(8, 0x4B, 0x138, 0xC8, 0xB0u);
+        viScheduleTick(game_mode == 2 ? 30.0f : 15.0f);
+        shown = cur_80140B20;
         break;
     }
-    }
-    if (v != 0) {
-        u32 h = NewMultiBlit(0, 0, 0x801148A8u, 1);
-        pp_st_u32(W2_SND, h);
-    }
+    if (shown != 0)
+        snd_1148CC = NewMultiBlit(0, 0, nat_map_n64(&unk_801148A8), 1);
 }
 
 PPRet pp_thunk_results_screen_mode_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     pp_results_screen_mode_set((s32)a[0].v.i);
     return r;
 }

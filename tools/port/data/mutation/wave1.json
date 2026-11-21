@@ -3658,21 +3658,20 @@
   "via": "native-diffcheck"
  },
  "ghost_entry_images_release": {
-  "cases": 10,
+  "cases": 210,
   "code_lines": 15,
   "equivalent": 0,
   "executed_lines": 15,
-  "killed": 3,
+  "killed": 2,
   "log": [
-   "' != ' -> ' == ' line 142: killed",
-   "' != ' -> ' == ' line 150: killed",
-   "' + ' -> ' - ' line 149: killed"
+   "' != ' -> ' == ' line 152: killed",
+   "' != ' -> ' == ' line 144: killed"
   ],
-  "mutants": 3,
-  "sites_executed": 3,
-  "sites_total": 3,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/frontend/ghost_entry_images_release.c",
-  "src_sha": "97127078659d711dbb12cce5a4b274325ee6c1da4f351610a2527e4bd9dfac6e",
+  "src_sha": "c1edf878c2e1950f46c507d9864ff091a51e428e8327bdae5ecaf5e233223ea6",
   "via": "native-diffcheck"
  },
  "ghost_record_insert": {
@@ -3718,37 +3717,37 @@
   "via": "native-diffcheck"
  },
  "ghost_slot_bind": {
-  "code_lines": 42,
+  "cases": 1472,
+  "code_lines": 38,
   "equivalent": 0,
-  "executed_lines": 42,
-  "killed": 7,
+  "executed_lines": 36,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 190: killed",
-   "' + ' -> ' - ' line 161: killed",
-   "' + ' -> ' - ' line 192: killed",
-   "' + ' -> ' - ' line 189: killed",
-   "' + ' -> ' - ' line 159: killed",
-   "' + ' -> ' - ' line 178: SURVIVED",
-   "' + ' -> ' - ' line 172: killed",
-   "' + ' -> ' - ' line 191: killed"
+   "' != ' -> ' == ' line 61: killed",
+   "' == ' -> ' != ' line 72: killed",
+   "' == ' -> ' != ' line 62: killed",
+   "' == ' -> ' != ' line 88: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 33,
-  "sites_total": 33,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/save/ghost_slot_bind.c",
-  "src_sha": "0ce7c74f1d8074e8e436457f79888f459eb9a57609b695b858858d2f4e97bb6c"
+  "src_sha": "b9d1ecec6d23763be49d3c265d3947b9df34491ea83344f0d65334322abebe05",
+  "via": "native-diffcheck"
  },
  "ghost_slot_bind_back_select": {
-  "code_lines": 5,
+  "cases": 18,
+  "code_lines": 3,
   "equivalent": 0,
-  "executed_lines": 5,
+  "executed_lines": 3,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/frontend/ghost_slot_bind_back_select.c",
-  "src_sha": "79c0202527316b39cf8cbf3d181804a3b55d874324b9fe75b845c7b500903125"
+  "src_sha": "12d957255b0c1f0a3ea51f5d6cdbff3c34f0d3da5c3bc16e0bf7a78bd5206d39",
+  "via": "native-diffcheck"
  },
  "heap_alloc": {
   "cases": 54,

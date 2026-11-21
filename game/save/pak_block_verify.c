@@ -9,59 +9,57 @@
  * object's node at +4, when present) and returns 0. The ROM passes the
  * three arguments in t0, t1 and t2.
  *
- * Native: the handle is a PakNoteHandle -> PakNote (prev +4: the node, bound +40: the handle slot of the block); the block is the note's
- * image, a heap payload read word by word through nat_peek_u32 (it is a profile, a ghost or a circuit-code image: not one record type,
- * the same payload view as pak_dirty_next). pak_block_checksum and pak_note_delete stay registry calls with the N64 addresses.
+ * Native (round 5, U2-ghost-slots): the handle is a PakEntrySlot of the pak entry pool. Its entry's `note` (+4) is the Controller Pak note
+ * handle pak_note_delete takes and its `image` (+40) the handle slot of the ghost block (GhostHeader: the format byte, the checksum word, the
+ * length of the deflated stream at +0x3C and its checksum at +0x44). Earlier versions took the slot for a PakNoteHandle and the block for a raw
+ * payload. pak_block_checksum and pak_note_delete stay registry calls with the N64 addresses of the block bytes and of the note handle.
  *
  * ROM: 0x800C7110 (240 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_ghost.h"
 #include "rom_calls.h"
 
-s32 pp_pak_block_verify(PakNoteHandle *handle, s32 del, s32 both);
+s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
 
-static u8 image_byte(u32 a)
+/* pak_note_delete on the entry's note, when it has one; the verify result of a failure with `del` set */
+static s32 fail_delete(const PakEntry *entry)
 {
-    return (u8)(nat_peek_u32(a & ~3u) >> (24 - 8 * (a & 3u)));
-}
-
-/* pak_note_delete on the note's node, when it has one; the verify result of a failure with `del` set */
-static s32 fail_delete(const PakNote *note)
-{
-    if (note->prev != NULL) {
-        pak_note_delete(nat_map_n64(note->prev));
+    if (entry->note != NULL) {
+        pak_note_delete(nat_map_n64(entry->note));
     }
     return 0;
 }
 
-s32 pp_pak_block_verify(PakNoteHandle *handle, s32 del, s32 both)
+s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both)
 {
-    const PakNote *obj = handle->note;
-    u32 block = nat_peek_u32(obj->bound);
+    PakEntry *entry = ghost_entry(handle);
+    GhostHeader *block = ghost_header(entry);
+    u32 block_n64 = nat_map_n64(block);
     s32 bad = 0;
 
-    if (image_byte(block + 4) != 0x11) {
+    if (block->format != 0x11) {
         bad = 1;
         if (del != 0) {
-            return fail_delete(obj);
+            return fail_delete(entry);
         }
     }
-    if ((u32)pak_block_checksum(block + 4, 0x40u) != nat_peek_u32(block)) {
+    if ((u32)pak_block_checksum(block_n64 + 4, 0x40u) != block->checksum) {
         bad = 1;
         if (del != 0) {
-            return fail_delete(obj);
+            return fail_delete(entry);
         }
     }
     if (both == 0) {
         return bad;
     }
-    if ((u32)pak_block_checksum(block + 0x58, nat_peek_u32(block + 0x3C)) == nat_peek_u32(block + 0x44)) {
+    if ((u32)pak_block_checksum(block_n64 + 0x58, block->bytes) == block->stream_sum) {
         return bad;
     }
     if (del != 0) {
-        return fail_delete(obj);
+        return fail_delete(entry);
     }
     return 1;
 }
@@ -69,7 +67,7 @@ s32 pp_pak_block_verify(PakNoteHandle *handle, s32 del, s32 both)
 PPRet pp_thunk_pak_block_verify(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_pak_block_verify((PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
+    r.i = (u32)pp_pak_block_verify(ghost_slot_arg(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_pak_block_verify = { "pak_block_verify", 0x800C7110u, "iii", 'i', 32, pp_thunk_pak_block_verify, 'o' };
