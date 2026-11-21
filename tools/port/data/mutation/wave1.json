@@ -6948,25 +6948,31 @@
   "via": "native-diffcheck"
  },
  "profile_slots_init": {
-  "code_lines": 37,
+  "cases": 592,
+  "code_lines": 46,
   "equivalent": 0,
-  "executed_lines": 37,
-  "killed": 7,
+  "executed_lines": 46,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 44: killed",
-   "' + ' -> ' - ' line 48: killed",
-   "' * ' -> ' + ' line 64: SURVIVED",
-   "' + ' -> ' - ' line 47: killed",
-   "' * ' -> ' + ' line 61: killed",
-   "' + ' -> ' - ' line 46: killed",
-   "' * ' -> ' + ' line 62: killed",
-   "' < ' -> ' <= ' line 67: killed"
+   "' < ' -> ' <= ' line 59: killed",
+   "' * ' -> ' + ' line 64: killed",
+   "' + ' -> ' - ' line 60: killed",
+   "' * ' -> ' + ' line 63: killed",
+   "' * ' -> ' + ' line 58: killed",
+   "' + ' -> ' - ' line 39: killed",
+   "' < ' -> ' <= ' line 68: killed",
+   "' < ' -> ' <= ' line 32: killed",
+   "' == ' -> ' != ' line 52: killed",
+   "' * ' -> ' + ' line 57: killed",
+   "' * ' -> ' + ' line 60: killed",
+   "' + 1)' -> ' + 5)' line 39: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 40,
-  "sites_total": 40,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 12,
   "src": "game/frontend/profile_slots_init.c",
-  "src_sha": "5ac10bdb70c8c4f3f2290460d11ebaeb9ada35326aef6c1c6c3e987952e32c85"
+  "src_sha": "1cedbb865a5a11d69c9b513a0990706eab14c1e87b3f8fe39dbcfc131a8fabcd",
+  "via": "native-diffcheck"
  },
  "profile_track_get": {
   "cases": 6,

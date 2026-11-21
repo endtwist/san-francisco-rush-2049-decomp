@@ -1,8 +1,7 @@
 callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
-0x80007270	rom	osRecvMesg	11	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
-0x800075E0	rom	osSendMesg	10	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
+0x80007270	rom	osRecvMesg	6	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)	game/native/nat_platform.h:osRecvMesg
+0x800075E0	rom	osSendMesg	6	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/native/nat_platform.c; queue objects are platform state	game/native/nat_platform.h:osSendMesg
 0x80006A00	rom	osCreateMesgQueue	2	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/native/nat_platform.c	game/native/nat_platform.h:osCreateMesgQueue
-0x80004990	rom	sprintf	1	native	nat_sprintf(char *dst, const char *fmt, ...)	libc vsnprintf; the ROM sprintf is a host shim (game/native/nat_host.c)	game/native/nat_host.h:nat_sprintf
 0x8000697C	rom	inflate_ram	1	native	nat_inflate_ram(const u8 *src, size_t srclen, u8 *dst, size_t dstcap)	boot host function inflate_ram: RAM to RAM raw DEFLATE (ghost data, text); nl_save.c uses the same libz stream	game/native/nat_host.h:nat_inflate_ram
 0x80009C10	rom	osPfsInitPak	1	platform	osPfsInitPak(OSMesgQueue *, OSPfs *, int)	game/native/nat_platform.c	game/native/nat_platform.h:osPfsInitPak
 0x8000A194	rom	osMotorInit	1	platform	osMotorInit(OSMesgQueue *, OSPfs *, int)	game/native/nat_platform.c: the host rumble sink (nat_rumble_set_sink / nat_rumble_log)	game/native/nat_platform.h:osMotorInit
@@ -11,5 +10,3 @@ callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
 0x800C7EC8	rom	pak_ghost_entry_add	1	convert	native signature when the function is converted	pak_ghost_entry_add: save/pak_note_scan.c	-
 0x800CC040	rom	pak_ghost_save	1	convert	native signature when the function is converted	pak_ghost_save: save/ghost_save_update.c	-
 pp_copy	host	pp_copy	1	native	nat_copy(void *dst, const void *src, size_t n): memmove on typed objects, or struct assignment	a copy of N bytes between two typed objects (regions may overlap)	game/native/nat_host.h:nat_copy
-pp_list_head_clear	host	pp_list_head_clear	0	native	nat_list_head_clear(NatList *)	typed list header of the record the caller owns (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_head_clear
-pp_list_head_init	host	pp_list_head_init	0	native	nat_list_head_init(NatList *, s8 a, s8 b)	as pp_list_head_clear (also defined in the caller's file: a same-file call, not an escape)	game/native/nat_host.h:nat_list_head_init

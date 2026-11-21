@@ -16,23 +16,6 @@ track/scene_node_model_draw.c:1319:165:ld:u16:?bin17*88+?call:+lod*16	scene_node
 track/scene_node_model_draw.c:1342:38:ld:u16:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1342:38	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + lod * 16u + 6
 track/scene_node_model_draw.c:1388:37:ld:u16:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1388:37	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + lod * 16u + 6
 track/scene_node_model_draw.c:1431:37:ld:u16:?bin17*88+?call:+lod*16	scene_node_model_draw	track/scene_node_model_draw.c	1431:37	pp_scene_node_model_draw	mech	var_index	var:set	set + 20 + lod * 16u + 6
-frontend/results_player_panel_anim.c:53:29:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	53:29	pp_results_player_panel_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x3A4
-frontend/results_player_panel_anim.c:56:80:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	56:80	pp_results_player_panel_anim	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 0x94
-frontend/results_player_panel_anim.c:68:13:ld:u32:?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	68:13	pp_results_player_panel_anim	hand	expression		lay - 0x4E
-frontend/results_player_panel_anim.c:23:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	results_player_panel_anim	frontend/results_player_panel_anim.c	23:12	w2_str	hand	two_bases		LD(menu_assets.header) + idx_off
-frontend/results_player_panel_anim.c:23:53:ld:u16:%idx_off+?call:	results_player_panel_anim	frontend/results_player_panel_anim.c	23:53	w2_str	hand	two_bases		LD(menu_assets.header) + idx_off
-frontend/GetHighScoreName.c:153:137:ld:u8:*[0x80117420]+?call:	GetHighScoreName	frontend/GetHighScoreName.c	153:137	pp_GetHighScoreName	hand	expression		pp_ld_u32(0x80117420u) + LD(name_entry, player, cell) * 1u
-frontend/profile_slots_init.c:50:17:ld:u32:?call:	profile_slots_init	frontend/profile_slots_init.c	50:17	pp_profile_slots_init	hand	expression		pp_ld_u32(LD(default_car, i, object) + 44 )
-frontend/profile_slots_init.c:70:17:st:u32:?call:+i*4	profile_slots_init	frontend/profile_slots_init.c	70:17	pp_profile_slots_init	mech	global_ptr	glob:g_ghost.slot_table	LD(g_ghost.slot_table) + i * 4u
-frontend/game_results_exit.c:79:17:ld:u32:?call:	game_results_exit	frontend/game_results_exit.c	79:17	pp_game_results_exit	hand	expression		b - 0x4E
-frontend/game_results_exit.c:38:12:ld:u32:%extra+?call:+?call:pp_ld_u16*4	game_results_exit	frontend/game_results_exit.c	38:12	w2_string	hand	two_bases		tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra
-frontend/game_results_exit.c:38:28:ld:u16:%idx_off+?call:	game_results_exit	frontend/game_results_exit.c	38:28	w2_string	hand	two_bases		LD(menu_assets.header) + idx_off
-frontend/audio_options_draw.c:51:23:ld:u32:?call:+?call:pp_ld_u16*4+row*4	audio_options_draw	frontend/audio_options_draw.c	51:23	pp_audio_options_draw	hand	expression		tbl(0x4E) + row * 4u
-frontend/audio_options_draw.c:53:9:ld:u32:?call:+?call:pp_ld_u16*4+row*4	audio_options_draw	frontend/audio_options_draw.c	53:9	pp_audio_options_draw	hand	expression		tbl(0x4E) + row * 4u
-frontend/audio_options_draw.c:65:35:ld:u32:?call:+?call:pp_ld_u16*4	audio_options_draw	frontend/audio_options_draw.c	65:35	pp_audio_options_draw	hand	expression		tbl(0x20)
-frontend/audio_options_draw.c:72:21:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	audio_options_draw	frontend/audio_options_draw.c	72:21	pp_audio_options_draw	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + k * 4u + pp_ld_u16(LD(menu_assets.header) + 0x50) * 4u
-frontend/audio_options_draw.c:72:71:ld:u16:?call:	audio_options_draw	frontend/audio_options_draw.c	72:71	pp_audio_options_draw	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x50
-frontend/audio_options_draw.c:21:63:ld:u16:%idxoff+?call:	audio_options_draw	frontend/audio_options_draw.c	21:63	tbl	hand	two_bases		LD(menu_assets.header) + idxoff
 frontend/ui_frame_draw.c:239:24:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_draw.c	239:24	pp_ui_frame_draw	mech	var_index	var:tex	tex + 16
 frontend/ui_frame_draw.c:240:69:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_draw.c	240:69	pp_ui_frame_draw	mech	var_index	var:tex	tex + 20
 frontend/ui_frame_draw.c:241:21:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_draw.c	241:21	pp_ui_frame_draw	mech	var_index	var:tex	tex + 21
@@ -118,10 +101,6 @@ physics/venue_object_node_activate.c:50:25:st:u32:?call:pp_call_i	venue_object_n
 physics/venue_object_node_activate.c:51:25:st:u32:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	51:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 12
 physics/venue_object_node_activate.c:52:25:st:f32:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	52:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 16
 physics/venue_object_node_activate.c:53:25:st:u32:?call:pp_call_i	venue_object_node_activate	physics/venue_object_node_activate.c	53:25	pp_venue_object_node_activate	mech	var_index	var:animation	animation + 0
-physics/race_hud_and_hint_update.c:37:41:st:f32:?host	race_hud_and_hint_update	physics/race_hud_and_hint_update.c	37:41	pp_race_hud_and_hint_update	hand	expression		icon_f[i][j]
-physics/race_hud_and_hint_update.c:38:41:st:s16:?host	race_hud_and_hint_update	physics/race_hud_and_hint_update.c	38:41	pp_race_hud_and_hint_update	hand	expression		icon_h[i][j]
-physics/race_hud_and_hint_update.c:86:17:ld:u32:*[0x80154394]*4+?call:+?call:pp_ld_u16*4	race_hud_and_hint_update	physics/race_hud_and_hint_update.c	86:17	pp_race_hud_and_hint_update	hand	two_bases		LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header)) * 4u + pp_ld_u32(hint) * 4u
-physics/race_hud_and_hint_update.c:86:53:ld:u16:?call:	race_hud_and_hint_update	physics/race_hud_and_hint_update.c	86:53	pp_race_hud_and_hint_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header)
 physics/venue_object_spawn_node.c:228:17:st:s32:?call:pp_call_i	venue_object_spawn_node	physics/venue_object_spawn_node.c	228:17	pp_venue_object_spawn_node	mech	var_index	var:node	node + 8
 physics/venue_object_spawn_node.c:229:17:st:s16:?call:pp_call_i	venue_object_spawn_node	physics/venue_object_spawn_node.c	229:17	pp_venue_object_spawn_node	mech	var_index	var:node	node + 16
 physics/venue_object_spawn_node.c:231:17:st:s8:?call:pp_call_i	venue_object_spawn_node	physics/venue_object_spawn_node.c	231:17	pp_venue_object_spawn_node	mech	var_index	var:node	node + 92
@@ -193,7 +172,3 @@ save/pak_ghost_compress.c:73:9:ld:u32:?call:pp_call_i	pak_ghost_compress	save/pa
 hud/hud_finish_panel_anim.c:82:33:ld:u32:?call:	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	82:33	pp_hud_finish_panel_anim	mech	record_ptr	rec:players:handle	LD(players, me, handle)
 hud/hud_finish_panel_anim.c:135:31:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	135:31	pp_hud_finish_panel_anim	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u + pos * 4u
 hud/hud_finish_panel_anim.c:135:67:ld:u16:?call:	hud_finish_panel_anim	hud/hud_finish_panel_anim.c	135:67	pp_hud_finish_panel_anim	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 0x6E
-hud/hud_coin_icons_draw.c:61:47:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	61:47	pp_hud_coin_icons_draw	hand	expression		a0 - 0x20
-hud/hud_coin_icons_draw.c:62:74:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	62:74	pp_hud_coin_icons_draw	hand	expression		a0 - 0x1C
-hud/hud_coin_icons_draw.c:70:55:ld:s32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	70:55	pp_hud_coin_icons_draw	hand	expression		a0 - 0x20
-hud/hud_coin_icons_draw.c:71:61:ld:u32:?call:*32+?cond+p*8	hud_coin_icons_draw	hud/hud_coin_icons_draw.c	71:61	pp_hud_coin_icons_draw	hand	expression		a0 - 0x1C

@@ -7,87 +7,101 @@
  * 0x801461D0 lock with font 10 (one player) or 12.
  *
  * ROM: 0x800B7A40 (1464 bytes)
+ * Native: the icons are hud_coin_icon[player * 2 + k] (the scene-node handle and the Xform the node is drawn with); the anchor of an icon is the entry
+ * (players - 1) * 4 + player of coin_pos (battle_coin_pos in the battle mode, game mode 4); the camera record of a player is views[player]; the two
+ * resource names are coin_icon_names (addresses of ROM strings, handed on to res_record_find_by_name); the screen point the original kept in
+ * its frame (two halfwords at +0xFC) and the count text (+0xF4) are locals at their frame addresses (nat_frame_local).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-#define NPLAYERS 0x80151AD0u
+s32 pp_hud_coin_icons_draw(s32 arg0);
 
-static u32 anchor_base(void)
+/* the original's frame is 0x100 bytes: the screen point at +0xFC, the count text at +0xF4 */
+#define FRAME_SIZE 0x100u
+#define XY_OFF 0xFCu
+#define TEXT_OFF 0xF4u
+
+static const SpeedoSlot *anchor_of(s32 players, s32 p)
 {
-    return LD(g_game_mode) == 4 ? 0x80394050u : 0x80115E28u;
+    s32 entry = (players - 1) * 4 + p;
+
+    return game_mode == 4 ? &NAT_AT(battle_coin_pos, entry) : &NAT_AT(coin_pos, entry);
 }
 static s32 step_y(s32 n) { return n == 1 ? 15 : n == 2 ? 12 : 8; }
 
 s32 pp_hud_coin_icons_draw(s32 arg0)
 {
-    PP_FRAME(fp, 0x100);
+    s16 xy[2];
+    u8 text[8];
+    u32 xy_addr, text_addr;
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    s32 p, k;
+
     (void)arg0;
+    memset(xy, 0, sizeof xy);
+    memset(text, 0, sizeof text);
+    xy_addr = nat_frame_local(xy, sizeof xy, FRAME_SIZE, XY_OFF);
+    text_addr = nat_frame_local(text, sizeof text, FRAME_SIZE, TEXT_OFF);
     text_depth_set(0.0f);
-    s32 n0 = LD(g_nplayers);
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(n0 == 1 ? 10 : 12);
-    rom_osSendMesg(0x801461D0u, 0, 0);
-    ST(g_justify, 0);
-    ST(justify_v, 1);
-    if (LD(g_nplayers) > 0) {
-        f32 f26 = LD(hud_icons.scale_default), f20 = LD(hud_icons.scale_mode_1_2);
-        s32 p = 0;
-        do {
-            u32 icons = 0x801541A8u + (u32)p * 104u;
-            u32 sp6c = 0x80150B70u + (u32)p * 152u;   /* camera record, stride 0x98 (ROM 0x800B7B5C..7B88: ((p*5)*4 - p)*8) */
-            s32 k = 0;
-            do {
-                u32 s0p = icons + (u32)k * 52u;
-                if (pp_ld_s16(s0p) == -1) {
-                    pp_st_u32(fp + 0xE8, pp_ld_u32(0x801161BCu));
-                    pp_st_u32(fp + 0xEC, pp_ld_u32(0x801161C0u));
-                    s32 a2 = (s8)(LD(g_lang) - 1);
-                    u32 v = res_record_find_by_name(pp_ld_u32(fp + 0xE8 + (u32)k * 4u), 0, a2, 1);
-                    v = scene_node_create(v, s0p + 4, -1, 0);
-                    pp_st_u16(s0p, (u16)v);
-                    scene_node_hide((s32)pp_ld_s16(s0p), 1, 15);
-                    ST(models, pp_ld_s16(s0p), scaleB, 10.0f);
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(nplayers == 1 ? 10 : 12);
+    rom_osSendMesg(lock, 0, 0);
+    justify = 0;
+    justify_v = 1;
+    if (nplayers > 0) {
+        f32 scale_default = hud_icons.scale_default, scale_split = hud_icons.scale_mode_1_2;
+
+        for (p = 0; p < nplayers; p++) {
+            const View *view = &NAT_AT(views, p);
+
+            for (k = 0; k < 2; k++) {
+                CoinIcon *icon = &NAT_AT(hud_coin_icon, p * 2 + k);
+                f32 sc;
+                const SpeedoSlot *slot;
+
+                if (icon->handle == -1) {
+                    s32 node = res_record_find_by_name(NAT_AT(coin_icon_names, k), 0, (s8)(lang.unk_0_0 - 1), 1);
+
+                    node = scene_node_create((u32)node, nat_map_n64(&icon->xf), (u32)-1, 0);
+                    icon->handle = (s16)node;
+                    scene_node_hide((u32)(s32)icon->handle, 1, 15);
+                    NAT_AT(models, icon->handle).scaleB = 10.0f;
                 }
-                s32 m = LD(g_num_humans);
-                f32 sc = m == 1 || m == 2 ? f20 : f26;
-                mat3_scale(sp6c, s0p + 4, sc);
-                mat3_rotate_y(pp_ld_f32(0x80116178u), s0p + 4);
-                {
-                    u32 base = anchor_base();
-                    s32 n = LD(g_nplayers);
-                    u32 a0 = (u32)(n << 5) + (u32)p * 8u + base;
-                    pp_st_u16(fp + 0xFC, (u16)pp_ld_u32(a0 - 0x20));
-                    pp_st_u16(fp + 0xFE, (u16)((u32)step_y(n) * (u32)k + pp_ld_u32(a0 - 0x1C)));
-                }
-                view_screen_point_unproject(p, fp + 0xFC, sp6c, 2.0f, s0p + 0x28);
-                if (LD(g_options.coin_display) != 0 && LD(game_car, p, place_locked) != 1) {
-                    scene_node_show((s32)pp_ld_s16(s0p), 0, pp_ld_u32(0x80114C48u + (u32)p * 4u));
-                    u32 base = anchor_base();
-                    s32 n = LD(g_nplayers);
-                    u32 a0 = (u32)(n << 5) + (u32)p * 8u + base;
-                    s32 x = (s16)((n == 1 ? 12 : 8) + pp_ld_s32(a0 - 0x20));
-                    s32 y = (s16)((u32)step_y(n) * (u32)k + pp_ld_u32(a0 - 0x1C));
-                    s32 k1 = k + 1;
-                    u32 cnt = player_coin_count(p, k1);
-                    pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(fp + 0xF4), pp_ai(0x80120E2Cu), pp_ai(cnt));
+                sc = num_humans == 1 || num_humans == 2 ? scale_split : scale_default;
+                mat3_scale(nat_map_n64(view), nat_map_n64(&icon->xf), sc);
+                mat3_rotate_y(hud_icon_angle, nat_map_n64(&icon->xf));
+                slot = anchor_of(nplayers, p);
+                xy[0] = (s16)(u16)slot->x;
+                xy[1] = (s16)(u16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
+                view_screen_point_unproject(p, xy_addr, nat_map_n64(view), 2.0f, nat_map_n64(&icon->xf.pos_x));
+                if (options.coin_display != 0 && game_car[p].place_locked_EF != 1) {
+                    s32 x, y;
+
+                    scene_node_show((u32)(s32)icon->handle, 0, arr_80114C48[p]);
+                    slot = anchor_of(nplayers, p);
+                    x = (s16)((nplayers == 1 ? 12 : 8) + slot->x);
+                    y = (s16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
+                    pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(text_addr), pp_ai(0x80120E2Cu), pp_ai(player_coin_count(p, k + 1)));
                     text_color_set(0);
-                    text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), fp + 0xF4);
+                    text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), text_addr);
                     text_color_set(1);
-                    text_draw(x, y, fp + 0xF4);
-                    k = (s16)k1;
+                    text_draw(x, y, text_addr);
                 } else {
-                    scene_node_hide((s32)pp_ld_s16(s0p), 1, 15);
-                    k = (s16)(k + 1);
+                    scene_node_hide((u32)(s32)icon->handle, 1, 15);
                 }
-            } while (k < 2);
-            p = (s16)(p + 1);
-        } while (p < LD(g_nplayers));
-        ST(g_justify, 0);
+            }
+        }
+        justify = 0;
     }
-    ST(justify_v, 3);
+    justify_v = 3;
     text_depth_set(-1.0f);
+    nat_local_release(xy);
+    nat_local_release(text);
     return 1;
 }
 

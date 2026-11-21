@@ -5,169 +5,144 @@
  * usual sounds, and checks the name with FilterBadChars; the entry times out when the deadline passes. When it is accepted the name is added to the name table (name_table_find_or_add).
  *
  * ROM: 0x800F207C (1684 bytes)
+ * Native: the player's controller record is players[player] (its repeat word at +0xC, its edge word at +4, its port the byte at +1); the grid cell is name_entry[player].cell (0 .. 53: nine
+ * letters a row, six rows, the charset string name_entry_80117420.charset names; -1 end, -2 delete, -3 space), the cursor arr_80144C40[player], the name entry_names[player] (13 bytes: the
+ * byte before the first character, read when the cursor is 0, is the last byte of the previous player's name, or for player 0 the byte arr_80143A4F); the accepted name's table index goes to
+ * arr_801148D4[port] and arr_801424F0[player], and into the results of the rows the player won (rank_ids[records_group].id[row * 5 + place] where places[row].slot[place] is the player).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_GetHighScoreName(s32 player);
 
+#define NAME_LEN 13
+#define CHARSET_LEN 54
+
+/* byte `idx` of the name of `player`: -1 is the byte before it (the last byte of the previous entry, for player 0 the byte arr_80143A4F) */
+static u8 name_byte(s32 player, s32 idx)
+{
+    if (idx == -1)
+        return player == 0 ? arr_80143A4F[0] : NAT_AT(entry_names, player - 1).chars[NAME_LEN - 1];
+    return NAT_AT(NAT_AT(entry_names, player).chars, idx);
+}
+
+/* the letter of grid cell `cell`: the charset string name_entry_80117420.charset names, 54 letters */
+static u8 charset_at(s32 cell)
+{
+    return name_entry_80117420.charset[nat_index(cell, CHARSET_LEN, __LINE__)];
+}
+
 void pp_GetHighScoreName(s32 player)
 {
-    {
-        s32 row;
-        s32 place;
-        u32 input;
-        u32 name;
-        input = 0x8014A118u + (u32)player * 76u;
-        if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 1024)
-            {
-                menu_input_sound_updown(pp_ld_u32(input + 12 /*InputRecord.repeated*/));
-                if (LD(name_entry, player, cell) == -1)
-                    ST(name_entry, player, cell, 52);
-                else
-                    if (LD(name_entry, player, cell) == -2)
-                        ST(name_entry, player, cell, 49);
-                    else
-                        if (LD(name_entry, player, cell) == -3)
-                            ST(name_entry, player, cell, 46);
-                        else
-                            if (LD(name_entry, player, cell) < 3)
-                                ST(name_entry, player, cell, -3);
-                            else
-                                if (LD(name_entry, player, cell) < 6)
-                                    ST(name_entry, player, cell, -2);
-                                else
-                                    if (LD(name_entry, player, cell) < 9)
-                                        ST(name_entry, player, cell, -1);
-                                    else
-                                        ST(name_entry, player, cell, (s16)(LD(name_entry, player, cell) - 9));
-            }
+    PlayerRec *input = &NAT_AT(players, player);
+    s16 *cell = &NAT_AT(name_entry, player).cell;
+    s16 *cursor = &NAT_AT(arr_80144C40, player);
+    u8 *name = NAT_AT(entry_names, player).chars;
+    s32 row, place;
+
+    if (input->repeat & 1024) {
+        menu_input_sound_updown(input->repeat);
+        if (*cell == -1)
+            *cell = 52;
+        else if (*cell == -2)
+            *cell = 49;
+        else if (*cell == -3)
+            *cell = 46;
+        else if (*cell < 3)
+            *cell = -3;
+        else if (*cell < 6)
+            *cell = -2;
+        else if (*cell < 9)
+            *cell = -1;
         else
-            if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 2048)
-                {
-                    menu_input_sound_updown(pp_ld_u32(input + 12 /*InputRecord.repeated*/));
-                    if (LD(name_entry, player, cell) == -1)
-                        ST(name_entry, player, cell, 7);
-                    else
-                        if (LD(name_entry, player, cell) == -2)
-                            ST(name_entry, player, cell, 4);
-                        else
-                            if (LD(name_entry, player, cell) == -3)
-                                ST(name_entry, player, cell, 1);
-                            else
-                                if (LD(name_entry, player, cell) < 45)
-                                    ST(name_entry, player, cell, (s16)(LD(name_entry, player, cell) + 9));
-                                else
-                                    if (LD(name_entry, player, cell) < 48)
-                                        ST(name_entry, player, cell, -3);
-                                    else
-                                        if (LD(name_entry, player, cell) < 51)
-                                            ST(name_entry, player, cell, -2);
-                                        else
-                                            ST(name_entry, player, cell, -1);
+            *cell = (s16)(*cell - 9);
+    } else if (input->repeat & 2048) {
+        menu_input_sound_updown(input->repeat);
+        if (*cell == -1)
+            *cell = 7;
+        else if (*cell == -2)
+            *cell = 4;
+        else if (*cell == -3)
+            *cell = 1;
+        else if (*cell < 45)
+            *cell = (s16)(*cell + 9);
+        else if (*cell < 48)
+            *cell = -3;
+        else if (*cell < 51)
+            *cell = -2;
+        else
+            *cell = -1;
+    } else if (input->repeat & 4096) {
+        menu_input_sound_leftright(input->repeat);
+        if (*cell == -1)
+            *cell = -2;
+        else if (*cell == -2)
+            *cell = -3;
+        else if (*cell == -3)
+            *cell = -1;
+        else if (pp_rem_s32(*cell, 9) == 0)
+            *cell = (s16)(*cell + 8);
+        else
+            *cell = (s16)(*cell - 1);
+    } else if (input->repeat & 8192) {
+        menu_input_sound_leftright(input->repeat);
+        if (*cell == -1)
+            *cell = -3;
+        else if (*cell == -2)
+            *cell = -1;
+        else if (*cell == -3)
+            *cell = -2;
+        else if (pp_rem_s32(*cell, 9) == 8)
+            *cell = (s16)(*cell - 8);
+        else
+            *cell = (s16)(*cell + 1);
+    }
+    if ((input->edge & 3) || viDeadlinePassed()) {
+        menu_input_sound_play(input->edge);
+        if ((input->edge & 1) || viDeadlinePassed())
+            *cell = -1;
+        if (*cell == -2) {
+            if (*cursor > 0) {
+                *cursor = (s16)(*cursor - 1);
+                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+            }
+        } else if (*cell == -1) {
+            s32 idx;
+
+            while (name_byte(player, *cursor - 1) == 32) {
+                *cursor = (s16)(*cursor - 1);
+                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+            }
+            FilterBadChars(nat_map_n64(name));
+            NAT_AT(new_aux, player).flag = 0;
+            idx = (s16)name_table_find_or_add(nat_map_n64(name));
+            NAT_AT(arr_801148D4, input->port) = idx;
+            NAT_AT(arr_801424F0, player) = idx;
+            for (row = 0; row < 3; row++) {
+                for (place = 0; place < 5; place++) {
+                    if (NAT_AT(places, row).slot[place] == player)
+                        NAT_AT(rank_ids, results_80142528.records_group).id[row * 5 + place] = NAT_AT(arr_801424F0, player);
                 }
+            }
+        } else if (*cursor < 12 && (*cell != -3 || *cursor > 0)) {
+            if (*cell == -3)
+                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 32;
             else
-                if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 4096)
-                    {
-                        menu_input_sound_leftright(pp_ld_u32(input + 12 /*InputRecord.repeated*/));
-                        if (LD(name_entry, player, cell) == -1)
-                            ST(name_entry, player, cell, -2);
-                        else
-                            if (LD(name_entry, player, cell) == -2)
-                                ST(name_entry, player, cell, -3);
-                            else
-                                if (LD(name_entry, player, cell) == -3)
-                                    ST(name_entry, player, cell, -1);
-                                else
-                                    if (pp_rem_s32(LD(name_entry, player, cell), 9) == 0)
-                                        ST(name_entry, player, cell, (s16)(LD(name_entry, player, cell) + 8));
-                                    else
-                                        ST(name_entry, player, cell, (s16)(LD(name_entry, player, cell) - 1));
-                    }
-                else
-                    if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 8192)
-                        {
-                            menu_input_sound_leftright(pp_ld_u32(input + 12 /*InputRecord.repeated*/));
-                            if (LD(name_entry, player, cell) == -1)
-                                ST(name_entry, player, cell, -3);
-                            else
-                                if (LD(name_entry, player, cell) == -2)
-                                    ST(name_entry, player, cell, -1);
-                                else
-                                    if (LD(name_entry, player, cell) == -3)
-                                        ST(name_entry, player, cell, -2);
-                                    else
-                                        if (pp_rem_s32(LD(name_entry, player, cell), 9) == 8)
-                                            ST(name_entry, player, cell, (s16)(LD(name_entry, player, cell) - 8));
-                                        else
-                                            ST(name_entry, player, cell, (s16)(LD(name_entry, player, cell) + 1));
-                        }
-        if ((pp_ld_u32(input + 4 /*InputRecord.pressed*/) & 3) || viDeadlinePassed())
-            {
-                menu_input_sound_play(pp_ld_u32(input + 4 /*InputRecord.pressed*/));
-                if ((pp_ld_u32(input + 4 /*InputRecord.pressed*/) & 1) || viDeadlinePassed())
-                    {
-                        ST(name_entry, player, cell, -1);
-                    }
-                if (LD(name_entry, player, cell) == -2)
-                    {
-                        if (pp_ld_s16(0x80144C40u + (u32)player * 2u) > 0)
-                            {
-                                pp_st_s16(0x80144C40u + (u32)player * 2u, (s16)(pp_ld_s16(0x80144C40u + (u32)player * 2u) - 1));
-                                pp_st_u8(0x80143A50u + (u32)player * 13u + (u32)pp_ld_s16(0x80144C40u + (u32)player * 2u) * 1u, 0);
-                            }
-                    }
-                else
-                    if (LD(name_entry, player, cell) == -1)
-                        {
-                            while (pp_ld_u8(0x80143A50u + (u32)player * 13u + (u32)(pp_ld_s16(0x80144C40u + (u32)player * 2u) - 1) * 1u) == 32)
-                                {
-                                    pp_st_s16(0x80144C40u + (u32)player * 2u, (s16)(pp_ld_s16(0x80144C40u + (u32)player * 2u) - 1));
-                                    pp_st_u8(0x80143A50u + (u32)player * 13u + (u32)pp_ld_s16(0x80144C40u + (u32)player * 2u) * 1u, 0);
-                                }
-                            name = 0x80143A50u + (u32)player * 13u;
-                            FilterBadChars((s32)name);
-                            ST(new_aux, player, flag, 0);
-                            pp_st_s32(0x801424F0u + (u32)player * 4u, pp_st_s32(0x801148D4u + pp_ld_u8(input + 1 /*InputRecord.player_id*/) * 4u, (s16)name_table_find_or_add(name)));
-                            for (row = 0; row < 3; row++)
-                                {
-                                    for (place = 0; place < 5; place++)
-                                        {
-                                            if (pp_ld_s8(0x80151AC0u + (u32)row * 5u + (u32)place * 1u) == player)
-                                                {
-                                                    pp_st_s32(0x80151690u + (u32)LD(g_results.records_group) * 60u + (u32)row * 20u + (u32)place * 4u, pp_ld_s32(0x801424F0u + (u32)player * 4u));
-                                                }
-                                        }
-                                }
-                        }
-                    else
-                        if (pp_ld_s16(0x80144C40u + (u32)player * 2u) < 12 && (LD(name_entry, player, cell) != -3 || pp_ld_s16(0x80144C40u + (u32)player * 2u) > 0))
-                            {
-                                if (LD(name_entry, player, cell) == -3)
-                                    {
-                                        pp_st_u8(0x80143A50u + (u32)player * 13u + (u32)pp_ld_s16(0x80144C40u + (u32)player * 2u) * 1u, 32);
-                                    }
-                                else
-                                    {
-                                        pp_st_u8(0x80143A50u + (u32)player * 13u + (u32)pp_ld_s16(0x80144C40u + (u32)player * 2u) * 1u, pp_ld_u8(pp_ld_u32(0x80117420u) + (u32)LD(name_entry, player, cell) * 1u));
-                                    }
-                                pp_st_s16(0x80144C40u + (u32)player * 2u, (s16)(pp_ld_s16(0x80144C40u + (u32)player * 2u) + 1));
-                                pp_st_u8(0x80143A50u + (u32)player * 13u + (u32)pp_ld_s16(0x80144C40u + (u32)player * 2u) * 1u, 0);
-                                if (pp_ld_s16(0x80144C40u + (u32)player * 2u) == 12)
-                                    ST(name_entry, player, cell, -1);
-                            }
-            }
-        else
-            if (pp_ld_u32(input + 4 /*InputRecord.pressed*/) & 4)
-                {
-                    menu_input_sound_play(pp_ld_u32(input + 4 /*InputRecord.pressed*/));
-                    if (pp_ld_s16(0x80144C40u + (u32)player * 2u) > 0)
-                        {
-                            pp_st_s16(0x80144C40u + (u32)player * 2u, (s16)(pp_ld_s16(0x80144C40u + (u32)player * 2u) - 1));
-                            pp_st_u8(0x80143A50u + (u32)player * 13u + (u32)pp_ld_s16(0x80144C40u + (u32)player * 2u) * 1u, 0);
-                        }
-                }
+                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = charset_at(*cell);
+            *cursor = (s16)(*cursor + 1);
+            NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+            if (*cursor == 12)
+                *cell = -1;
+        }
+    } else if (input->edge & 4) {
+        menu_input_sound_play(input->edge);
+        if (*cursor > 0) {
+            *cursor = (s16)(*cursor - 1);
+            NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+        }
     }
 }
 
