@@ -105,7 +105,7 @@ synth_key_to_pitch	audio/musyx/synth_key_to_pitch.c	0x8001A5D8	B2	types.h	PASS	7
 synth_mcmd_add_age_count	audio/musyx/synth_mcmd_add_age_count.c	0x800223D0	B2	types.h	PASS	64 cases
 synth_mcmd_add_note	audio/musyx/synth_mcmd_add_note.c	0x80022678	B2	types.h	PASS	118 cases
 car_model_ids_lookup	audio/car_model_ids_lookup.c	0x800B2828	B3	types.h	PASS	37 cases
-car_model_tables_init	audio/car_model_tables_init.c	0x800B2928	B3	types.h	PASS	18 cases
+car_model_tables_init	audio/car_model_tables_init.c	0x800B2928	B3	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_part_texture_set	audio/car_part_texture_set.c	0x800B2658	B3	types.h	PASS	9 cases
 effect_node_texture_anim_step	audio/effect_node_texture_anim_step.c	0x80094888	B3	types.h	PASS	42 cases
 gate_node_cross_find	audio/gate_node_cross_find.c	0x800BA46C	B3	types.h	PASS	366 cases
@@ -145,7 +145,7 @@ voiceSetLastStarted	audio/musyx/voiceSetLastStarted.c	0x800217E4	B3	types.h	PASS
 voiceSetPriority	audio/musyx/voiceSetPriority.c	0x8001EF8C	B3	types.h	PASS	119 cases
 voice_free_list_init	audio/musyx/voice_free_list_init.c	0x8001F7EC	B3	types.h	PASS	6 cases
 records_remove_owner	audio/records_remove_owner.c	0x80094A54	B3	types.h	PASS	10 cases
-res_palette_find	audio/res_palette_find.c	0x800B0F68	B3	types.h	PASS	16 cases
+res_palette_find	audio/res_palette_find.c	0x800B0F68	B3	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 road_data_load_and_ai_reset	audio/road_data_load_and_ai_reset.c	0x800BAD58	B3	types.h	PASS	12 cases
 skid_marks_fade	audio/skid_marks_fade.c	0x800B066C	B3	types.h	PASS	33 cases
 snd_cmd_alloc	audio/snd_cmd_alloc.c	0x80091B00	B3	types.h	PASS	13 cases
@@ -168,10 +168,10 @@ dl_relocate	render/dl_relocate.c	0x80096734	B4	types.h	PASS	366 cases
 dl_tri_winding_flip	render/dl_tri_winding_flip.c	0x8008AD6C	B4	types.h	PASS	20 cases
 dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	B4	types.h	PASS	29 cases
 mat3_rows_rotate_y	render/mat3_rows_rotate_y.c	0x8009EB10	B4	types.h	PASS	48 cases
-model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	B4	types.h	PASS	42 cases
+model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	B4	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 model_part_set	render/model_part_set.c	0x8008B000	B4	types.h	PASS	32 cases
 poly_record_free	render/poly_record_free.c	0x8008D0C0	B4	types.h	PASS	70 cases
-poly_record_set	render/poly_record_set.c	0x8008C074	B4	types.h	PASS	116 cases
+poly_record_set	render/poly_record_set.c	0x8008C074	B4	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 prim_alloc	render/prim_alloc.c	0x800A78BC	B4	types.h	PASS	2259 cases
 prompt_box_open	render/prompt_box_open.c	0x800DDFAC	B4	types.h	NOCASES	no call in the 22 sessions
 scene_chain_visible	render/scene_chain_visible.c	0x8009DC50	B4	types.h	PASS	134 cases
@@ -179,8 +179,8 @@ scene_find_by_name	render/scene_find_by_name.c	0x800A7C9C	B4	types.h	PASS	40 cas
 scene_mtx_axes	render/scene_mtx_axes.c	0x8009D99C	B4	types.h	PASS	135 cases
 scene_mtx_far	render/scene_mtx_far.c	0x8009D708	B4	types.h	PASS	119 cases
 scene_node_color_set	render/scene_node_color_set.c	0x8008E06C	B4	types.h	PASS	41 cases
-scene_node_create	render/scene_node_create.c	0x8008E26C	B4	types.h	PASS	1714 cases
-scene_node_fields_1a_1c_set	render/scene_node_fields_1a_1c_set.c	0x800A79B8	B4	types.h	NOCASES	no call in the 22 sessions
+scene_node_create	render/scene_node_create.c	0x8008E26C	B4	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+scene_node_fields_1a_1c_set	render/scene_node_fields_1a_1c_set.c	0x800A79B8	B4	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 scene_node_find_parent	render/scene_node_find_parent.c	0x8009002C	B4	types.h	PASS	73 cases
 scene_node_find_prev	render/scene_node_find_prev.c	0x8008FFD0	B4	types.h	PASS	154 cases
 scene_node_free	render/scene_node_free.c	0x80090088	B4	types.h	PASS	120 cases
@@ -200,9 +200,9 @@ split_views_setup_2p_full_width	render/split_views_setup_2p_full_width.c	0x800A6
 tex_anim_update	render/tex_anim_update.c	0x800BD2C8	B4	types.h	PASS	92 cases
 tex_dl_image_get	render/tex_dl_image_get.c	0x800BDA24	B4	types.h	PASS	18 cases
 tex_dl_scroll	render/tex_dl_scroll.c	0x800BD104	B4	types.h	PASS	919 cases
-billboard_yaw_mtx	camera/billboard_yaw_mtx.c	0x8009E9D8	B5	types.h	PASS	40 cases
+billboard_yaw_mtx	camera/billboard_yaw_mtx.c	0x8009E9D8	B5	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 camera_race_setup	camera/camera_race_setup.c	0x800F8D9C	B5	types.h	PASS	76 cases
-car_effect_pools_init	camera/car_effect_pools_init.c	0x800AF51C	B5	types.h	PASS	8 cases
+car_effect_pools_init	camera/car_effect_pools_init.c	0x800AF51C	B5	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 race_slot_configs_assign	camera/race_slot_configs_assign.c	0x800FAF6C	B5	types.h	PASS	9 cases
 text_wrap_line_count	camera/text_wrap_line_count.c	0x800BDEBC	B5	types.h	PASS	6 cases
 tire_friction_circle	camera/tire_friction_circle.c	0x800BC2BC	B5	types.h	PASS	121 cases
@@ -233,7 +233,7 @@ wheel_surface_flags_update	physics/wheel_surface_flags_update.c	0x800E7FA0	B5	ty
 player_state_get	race/player_state_get.c	0x800AC898	B5	types.h	PASS	3 cases
 race_lap_state_reset	race/race_lap_state_reset.c	0x800F7EB0	B5	types.h	PASS	4 cases
 tex_dl_set_image	render/tex_dl_set_image.c	0x800BD080	B5	types.h	PASS	35 cases
-tex_tlut_load	render/tex_tlut_load.c	0x80099B30	B5	types.h	NOCASES	no call in the 22 sessions
+tex_tlut_load	render/tex_tlut_load.c	0x80099B30	B5	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 visual_part_show_set	render/visual_part_show_set.c	0x8008D8D8	B5	types.h	PASS	34 cases
 car_path_point_from_section	track/car_path_point_from_section.c	0x800C4078	B5	types.h	PASS	8 cases
 car_route_marker_init	track/car_route_marker_init.c	0x800C4C9C	B5	types.h	PASS	5 cases
@@ -263,7 +263,7 @@ trk_rot12	track/trk_rot12.c	0x800ACFF8	B6	types.h	NOCASES	no call in the 22 sess
 trk_vidx_decode	track/trk_vidx_decode.c	0x800AD5D0	B6	types.h	PASS	78 cases
 font_char_width	frontend/font_char_width.c	0x800BDDFC	B7	types.h	PASS	419 cases
 name_table_find_or_add	frontend/name_table_find_or_add.c	0x800F1D04	B7	types.h	PASS	1 cases
-options_defaults_init	frontend/options_defaults_init.c	0x800DE45C	B7	types.h	PASS	2874 cases
+options_defaults_init	frontend/options_defaults_init.c	0x800DE45C	B7	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 prompt_box_mark_done	frontend/prompt_box_mark_done.c	0x800DCCE0	B7	types.h	PASS	374 cases
 prompt_box_mode_clear	frontend/prompt_box_mode_clear.c	0x800DD45C	B7	types.h	PASS	28 cases
 res_record_find_by_name	frontend/res_record_find_by_name.c	0x80092E2C	B7	types.h	PASS	41 cases
@@ -288,11 +288,11 @@ lang_res_swap	save/lang_res_swap.c	0x800A501C	B7	types.h	PASS	99 cases
 option_default_get	save/option_default_get.c	0x800CCB40	B7	types.h	PASS	12 cases
 pak_block_checksum	save/pak_block_checksum.c	0x800B466C	B7	types.h	PASS	10 cases
 pak_enabled_get	save/pak_enabled_get.c	0x800A1A3C	B7	types.h	PASS	6 cases
-pak_entry_alloc	save/pak_entry_alloc.c	0x800C7200	r5-U6-platform-threads	types.h	PASS	671 cases (80 seeds, perturb 24)
+pak_entry_alloc	save/pak_entry_alloc.c	0x800C7200	B7	types.h	PASS	671 cases
 pak_free_notes_count	save/pak_free_notes_count.c	0x800A3518	B7	types.h	PASS	2 cases
 pak_free_pages	save/pak_free_pages.c	0x800A35BC	B7	types.h	PASS	2 cases
 pak_insert_poll	save/pak_insert_poll.c	0x800A43FC	B7	types.h	PASS	7 cases
-pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	r5-U6-platform-threads	types.h	PASS	321 cases (39 seeds, perturb 24, 41 domain variants skipped: tools/native/evidence/r5-U6-skips.tsv)
+pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	B7	types.h	PASS	321 cases
 pak_note_link	save/pak_note_link.c	0x800A2D0C	B7	types.h	PASS	1 cases
 pak_port_dirty_refresh	save/pak_port_dirty_refresh.c	0x800A1BB4	B7	types.h	PASS	1 cases
 pak_present_get	save/pak_present_get.c	0x800A361C	B7	types.h	PASS	4 cases
@@ -300,7 +300,7 @@ pak_state_byte5_get	save/pak_state_byte5_get.c	0x800A35F8	B7	types.h	PASS	3 case
 pak_state_byte6_get	save/pak_state_byte6_get.c	0x80094FC4	B7	types.h	PASS	3 cases
 pak_state_reset	save/pak_state_reset.c	0x800A3724	B7	types.h	PASS	4 cases
 pak_str_encode	save/pak_str_encode.c	0x800A150C	B7	types.h	PASS	2 cases
-pak_system_init	save/pak_system_init.c	0x800A4508	r5-U6-platform-threads	types.h	PASS	138 cases (9 seeds, perturb 24)
+pak_system_init	save/pak_system_init.c	0x800A4508	B7	types.h	PASS	138 cases
 profile_controls_default	save/profile_controls_default.c	0x800C77C4	B7	types.h	PASS	4 cases
 profile_mode_get	save/profile_mode_get.c	0x800CDED8	B7	types.h	PASS	2 cases
 blit_slot_callback_flag_set	input/blit_slot_callback_flag_set.c	0x80094D20	B8	types.h	PASS	53 cases
@@ -339,11 +339,11 @@ mat3_transpose	math/mat3_transpose.c	0x800C0828	B8	types.h	PASS	25 cases
 mat3_turn_z	math/mat3_turn_z.c	0x800B5940	B8	types.h	PASS	59 cases
 profile_track_get	save/profile_track_get.c	0x800CDC3C	B8	types.h	PASS	6 cases
 profile_track_option_get	save/profile_track_option_get.c	0x800B4B00	B8	types.h	PASS	281 cases
-race_hud_release	save/race_hud_release.c	0x800D58CC	B8	types.h	PASS	8 cases
+race_hud_release	save/race_hud_release.c	0x800D58CC	B8	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 records_merge_player	save/records_merge_player.c	0x800C734C	B8	types.h	PASS	65 cases
 records_reset	save/records_reset.c	0x800C9480	B8	types.h	PASS	1 cases
 records_tables_clear	save/records_tables_clear.c	0x800C9404	B8	types.h	PASS	1 cases
-rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	r5-U6-platform-threads	types.h	PASS	1371 cases (70 seeds, perturb 24)
+rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	B8	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 scene_node_create_owned	save/scene_node_create_owned.c	0x800AF5E0	B8	types.h	PASS	38 cases
 stats_totals_accumulate	save/stats_totals_accumulate.c	0x800F769C	B8	types.h	PASS	13 cases
 frame_callback_add	boot/frame_callback_add.c	0x800B7438	B9	types.h	PASS	1 cases
@@ -365,7 +365,7 @@ sign_extend_call	math/sign_extend_call.c	0x8008E398	B9	types.h	PASS	30 cases
 tire_slip_alpha_calc	math/tire_slip_alpha_calc.c	0x800BC21C	B9	types.h	PASS	106 cases
 vec2_normalize	math/vec2_normalize.c	0x800BDD90	B9	types.h	PASS	18 cases
 vec3_inv_len	math/vec3_inv_len.c	0x8008B424	B9	types.h	PASS	106 cases
-vec3_length	math/vec3_length.c	0x8008B3C8	r5-U6-platform-threads	types.h	PASS	11925 cases (533 seeds, perturb 24)
+vec3_length	math/vec3_length.c	0x8008B3C8	B9	types.h	PASS	11925 cases
 vec3_normalize	math/vec3_normalize.c	0x8008E0B8	B9	types.h	PASS	70 cases
 vector_copy_scale	math/vector_copy_scale.c	0x8008B474	B9	types.h	PASS	103 cases
 audio_frame_callback_clear	memory/audio_frame_callback_clear.c	0x8010FC70	B9	types.h	NOCASES	no call in the 22 sessions
@@ -418,11 +418,11 @@ track_data_release	track/track_data_release.c	0x800B912C	U3-handports	types.h	PA
 mainui_ncols_update	ai/mainui_ncols_update.c	0x800D9058	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
 controller_input_state_clear	audio/controller_input_state_clear.c	0x800B6024	U4-dispatch	types.h	PASS	6 cases
 hwIRQLeaveCritical	audio/musyx/hwIRQLeaveCritical.c	0x80014650	U4-dispatch	types.h	PASS	1 cases
-hw_ai_init	audio/musyx/hw_ai_init.c	0x80010C68	r5-U6-platform-threads	types.h	PASS	346 cases (27 seeds, perturb 24)
+hw_ai_init	audio/musyx/hw_ai_init.c	0x80010C68	U4-dispatch	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 view_scene_nodes_create	camera/view_scene_nodes_create.c	0x800BB69C	U4-dispatch	types.h	PASS	10 cases
 sync_acquire_menu	frontend/sync_acquire_menu.c	0x8010FBB4	U4-dispatch	types.h	PASS	1 cases
 audio_options_boxes_create_once	hud/audio_options_boxes_create_once.c	0x800FECA4	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
-dma_thread_main	memory/dma_thread_main.c	0x8008AC74	r5-U6-platform-threads	types.h	PASS	387 cases (21 seeds, perturb 24)
+dma_thread_main	memory/dma_thread_main.c	0x8008AC74	U4-dispatch	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 heap_alloc_top	memory/heap_alloc_top.c	0x800CC3C0	U4-dispatch	types.h	PASS	6 cases
 input_and_ctrl_configs_reset	objects/input_and_ctrl_configs_reset.c	0x800EE820	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
 data_layer_compare	audio/musyx/data_layer_compare.c	0x80016F58	U5-pointers-audio-core	types.h	PASS	34 cases
@@ -497,7 +497,7 @@ draw_tex_rect	render/draw_tex_rect.c	0x80087110	U6-pointers-game-opaque	types.h	
 record_set_flag_8000	render/record_set_flag_8000.c	0x8008C874	U6-pointers-game-opaque	types.h	PASS	23 cases
 scene_mtx_instance	render/scene_mtx_instance.c	0x8009D45C	U6-pointers-game-opaque	types.h	PASS	125 cases
 scene_node_color2_set	render/scene_node_color2_set.c	0x80092BC8	U6-pointers-game-opaque	types.h	PASS	21 cases
-scene_node_tex_set	render/scene_node_tex_set.c	0x8008D870	U6-pointers-game-opaque	types.h	PASS	54 cases
+scene_node_tex_set	render/scene_node_tex_set.c	0x8008D870	U6-pointers-game-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_car_get	save/profile_car_get.c	0x800CDE88	U6-pointers-game-opaque	types.h	PASS	7 cases
 profile_car_part_get	save/profile_car_part_get.c	0x800CDA60	U6-pointers-game-opaque	types.h	PASS	10 cases
 profile_colour_get	save/profile_colour_get.c	0x800CDDE8	U6-pointers-game-opaque	types.h	PASS	5 cases
@@ -544,7 +544,7 @@ results_boxes_free	frontend/results_boxes_free.c	0x800F1114	frontend-3	types.h	P
 results_menu_input	frontend/results_menu_input.c	0x800F87A0	frontend-3	types.h	PASS	1 cases
 results_menu_row_enabled	frontend/results_menu_row_enabled.c	0x800F84B0	frontend-3	types.h	PASS	27 cases
 results_order_build	frontend/results_order_build.c	0x80105B74	frontend-3	types.h	PASS	124 cases
-results_screen_step	frontend/results_screen_step.c	0x800F64D4	frontend-3	types.h	PASS	31 cases
+results_screen_step	frontend/results_screen_step.c	0x800F64D4	frontend-3	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 results_sort	frontend/results_sort.c	0x800F7F3C	frontend-3	types.h	PASS	5 cases
 set_text_rgba	frontend/set_text_rgba.c	0x800B7360	frontend-4	types.h	PASS	31 cases
 snd_listener_vectors_set	frontend/snd_listener_vectors_set.c	0x800DEBAC	frontend-4	types.h	PASS	89 cases
@@ -678,15 +678,15 @@ seq_notes_kill	audio/musyx/seq_notes_kill.c	0x8001734C	r2-B1	types.h	PASS	40 cas
 sndSeqStop	audio/musyx/sndSeqStop.c	0x80018E2C	r2-B1	types.h	PASS	21 cases
 synth_legato_retrigger	audio/musyx/synth_legato_retrigger.c	0x80019C8C	r2-B1	types.h	PASS	80 cases
 synth_mcmd_last_note	audio/musyx/synth_mcmd_last_note.c	0x8002279C	r2-B1	types.h	PASS	80 cases
-audio_thread_main	audio/audio_thread_main.c	0x8008AA40	r5-U6-platform-threads	types.h	PASS	886 cases (57 seeds, perturb 24)
+audio_thread_main	audio/audio_thread_main.c	0x8008AA40	r2-B2	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 blit_controllers_present_update	audio/blit_controllers_present_update.c	0x80094FE8	r2-B2	types.h	PASS	8 cases
 car_model_appearance_set	audio/car_model_appearance_set.c	0x800B200C	r2-B2	types.h	PASS	16 cases
 race_countdown_numbers_draw	audio/race_countdown_numbers_draw.c	0x800B61FC	r2-B2	types.h	PASS	7 cases
 road_data_load	audio/road_data_load.c	0x800BAAA0	r2-B2	types.h	PASS	18 cases
 voice_play_3d	audio/voice_play_3d.c	0x800AED64	r2-B2	types.h	PASS	290 cases
 voices_shutdown	audio/voices_shutdown.c	0x800A4B6C	r2-B2	types.h	PASS	18 cases
-anim_state_update	render/anim_state_update.c	0x8008D93C	r2-B2	types.h	PASS	131 cases
-car_draw_cb	render/car_draw_cb.c	0x80093B20	r2-B2	types.h	PASS	117 cases
+anim_state_update	render/anim_state_update.c	0x8008D93C	r2-B2	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+car_draw_cb	render/car_draw_cb.c	0x80093B20	r2-B2	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_trail_slot_init	render/car_trail_slot_init.c	0x800B0A88	r2-B2	types.h	PASS	60 cases
 display_enable	render/display_enable.c	0x800C8FA4	r2-B2	types.h	PASS	12 cases
 gfx_fill_screen	render/gfx_fill_screen.c	0x800F7448	r2-B3	types.h	PASS	288 cases
@@ -714,9 +714,9 @@ player_coin_count	race/player_coin_count.c	0x800B78F0	r2-B4	types.h	PASS	66 case
 race_teardown	race/race_teardown.c	0x800D5A04	r2-B4	types.h	PASS	48 cases
 update_game_data	cars/update_game_data.c	0x800E847C	r2-B5	types.h	PASS	138 cases
 update_resurrecting_car	cars/update_resurrecting_car.c	0x800D000C	r2-B5	types.h	PASS	31 cases
-car_anim_slot_update	objects/car_anim_slot_update.c	0x80091874	r2-B5	types.h	PASS	317 cases
+car_anim_slot_update	objects/car_anim_slot_update.c	0x80091874	r2-B5	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_explosion_particles_update	objects/car_explosion_particles_update.c	0x80090FEC	r2-B5	types.h	PASS	66 cases
-car_shadow_quad_update	objects/car_shadow_quad_update.c	0x8008D120	r2-B5	types.h	PASS	118 cases
+car_shadow_quad_update	objects/car_shadow_quad_update.c	0x8008D120	r2-B5	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 explosion_ring_update	objects/explosion_ring_update.c	0x80090B68	r2-B5	types.h	PASS	44 cases
 stat_race_end	race/stat_race_end.c	0x800FE4AC	r2-B5	types.h	PASS	14 cases
 stat_race_update	race/stat_race_update.c	0x800FE5B0	r2-B5	types.h	PASS	39 cases
@@ -734,7 +734,7 @@ AnimateRadar	hud/AnimateRadar.c	0x80108DA8	r2-B6	types.h	PASS	14 cases
 AnimateTach	hud/AnimateTach.c	0x800EF62C	r2-B6	types.h	PASS	18 cases
 AnimateTraffic	hud/AnimateTraffic.c	0x80108F40	r2-B6	types.h	PASS	60 cases
 AnimateWrongWay	hud/AnimateWrongWay.c	0x80108AB0	r2-B6	types.h	PASS	52 cases
-MBOX_FindTexture_Err	hud/MBOX_FindTexture_Err.c	0x800B24EC	r2-B6	types.h	PASS	529 cases
+MBOX_FindTexture_Err	hud/MBOX_FindTexture_Err.c	0x800B24EC	r2-B6	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_effect_entities_update	hud/car_effect_entities_update.c	0x800CADA4	r2-B6	types.h	PASS	52 cases
 hud_time_remaining_clock	objects/hud_time_remaining_clock.c	0x800EEDB0	r2-B6	types.h	PASS	28 cases
 object_rotate_by_velocity_update	objects/object_rotate_by_velocity_update.c	0x8010E694	r2-B6	types.h	PASS	73 cases
@@ -745,7 +745,7 @@ snd_cmd_post_music_stop	objects/snd_cmd_post_music_stop.c	0x800C87F4	r2-B6	types
 snd_cmd_post_stop_all	objects/snd_cmd_post_stop_all.c	0x800C878C	r2-B6	types.h	PASS	20 cases
 text_glyph_height	objects/text_glyph_height.c	0x800B3F00	r2-B6	types.h	PASS	150 cases
 track_prop_car_match_update	objects/track_prop_car_match_update.c	0x8010D680	r2-B6	types.h	PASS	18 cases
-track_prop_sound_init	objects/track_prop_sound_init.c	0x8010D85C	r2-B6	types.h	PASS	19 cases
+track_prop_sound_init	objects/track_prop_sound_init.c	0x8010D85C	r2-B6	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 video_options_screen_setup	objects/video_options_screen_setup.c	0x800B8820	r2-B6	types.h	PASS	1 cases
 view_frame_quads_create	objects/view_frame_quads_create.c	0x800B8374	r2-B6	types.h	PASS	36 cases
 view_record_reset	objects/view_record_reset.c	0x800B821C	r2-B6	types.h	PASS	7 cases
@@ -765,7 +765,7 @@ ghost_record_insert	save/ghost_record_insert.c	0x800CB748	r2-B7	types.h	PASS	204
 pak_lock	save/pak_lock.c	0x8008A704	r2-B7	types.h	PASS	2 cases
 pak_note_image_free	save/pak_note_image_free.c	0x800A25C0	r2-B7	types.h	PASS	49 cases
 gfx_frame_begin	frontend/gfx_frame_begin.c	0x800EDDC0	r2-B8	types.h	PASS	64 cases
-ghost_entry_images_release	frontend/ghost_entry_images_release.c	0x800CBE8C	r2-B8	types.h	PASS	10 cases
+ghost_entry_images_release	frontend/ghost_entry_images_release.c	0x800CBE8C	r2-B8	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 options_menu_anim	frontend/options_menu_anim.c	0x800DA2C0	r2-B8	types.h	PASS	11 cases
 options_menu_setup	frontend/options_menu_setup.c	0x800DABDC	r2-B8	types.h	PASS	13 cases
 results_menu_draw	frontend/results_menu_draw.c	0x8010221C	r2-B8	types.h	PASS	56 cases
@@ -895,19 +895,19 @@ snd_listeners_free	audio/snd_listeners_free.c	0x800D5374	r3-B1	types.h	PASS	16 c
 snd_listeners_init	audio/snd_listeners_init.c	0x800D6530	r3-B1	types.h	PASS	2373 cases
 snd_node_alloc	audio/snd_node_alloc.c	0x80092278	r3-B1	types.h	PASS	1260 cases
 snd_node_free	audio/snd_node_free.c	0x80095800	r3-B2	types.h	PASS	428 cases
-sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	r5-U6-platform-threads	types.h	PASS	6637 cases (531 seeds, perturb 24)
+sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	r3-B2	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 sound_frame_update	audio/sound_frame_update.c	0x80098FB8	r3-B2	types.h	PASS	81 cases
 voice_entity_alloc	audio/voice_entity_alloc.c	0x800AED20	r3-B2	types.h	PASS	56 cases
 voice_request_doppler_set	audio/voice_request_doppler_set.c	0x8009570C	r3-B2	types.h	PASS	346 cases
 voice_request_pan_set	audio/voice_request_pan_set.c	0x80095B10	r3-B3	types.h	PASS	273 cases
-voice_request_start	audio/voice_request_start.c	0x80095D04	r3-B3	types.h	PASS	856 cases
-voice_request_stop	audio/voice_request_stop.c	0x80095924	r3-B3	types.h	PASS	100 cases
+voice_request_start	audio/voice_request_start.c	0x80095D04	r3-B3	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+voice_request_stop	audio/voice_request_stop.c	0x80095924	r3-B3	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 voice_request_surround_pan_set	audio/voice_request_surround_pan_set.c	0x80095A24	r3-B3	types.h	PASS	532 cases
 voice_request_volume_set	audio/voice_request_volume_set.c	0x80095BFC	r3-B3	types.h	PASS	517 cases
 View3Cam	camera/View3Cam.c	0x800EA3F4	r3-B3	types.h	PASS	1805 cases
 init_steady_move_cam	camera/init_steady_move_cam.c	0x800FAD50	r3-B4	types.h	PASS	89 cases
 init_view	camera/init_view.c	0x800FADE0	r3-B4	types.h	PASS	361 cases
-level_object_pools_init	camera/level_object_pools_init.c	0x800BB834	r3-B4	types.h	PASS	79 cases
+level_object_pools_init	camera/level_object_pools_init.c	0x800BB834	r3-B4	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 setcamview	camera/setcamview.c	0x800EB028	r3-B4	types.h	PASS	1971 cases
 steady_move_cam	camera/steady_move_cam.c	0x800E95DC	r3-B4	types.h	PASS	591 cases
 FilterBadChars	frontend/FilterBadChars.c	0x800F084C	r3-B4	types.h	PASS	245 cases
@@ -932,7 +932,7 @@ car_spark_update_tire3	physics/car_spark_update_tire3.c	0x8008BC94	r3-B7	types.h
 effect_entity_pool_init	physics/effect_entity_pool_init.c	0x800B9194	r3-B7	types.h	PASS	220 cases
 controller_missing_ticker	race/controller_missing_ticker.c	0x800FBC30	r3-B7	types.h	PASS	354 cases
 race_car_object_hit_test	race/race_car_object_hit_test.c	0x800BEAA0	r3-B8	types.h	PASS	2824 cases
-car_visuals_update	render/car_visuals_update.c	0x800924F4	r3-B8	types.h	PASS	14552 cases
+car_visuals_update	render/car_visuals_update.c	0x800924F4	r3-B8	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 snd_cmd_music_fade_handle	render/snd_cmd_music_fade_handle.c	0x800954A8	r3-B9	types.h	PASS	8 cases
 video_options_exit	render/video_options_exit.c	0x800B5688	r3-B9	types.h	PASS	43 cases
 video_options_screen	render/video_options_screen.c	0x800B8C14	r3-B9	types.h	PASS	970 cases
@@ -950,7 +950,7 @@ pak_note_mark_dirty	save/pak_note_mark_dirty.c	0x800A2504	r3-U1-platform-handpor
 pak_port_flush	save/pak_port_flush.c	0x800A21A4	r3-U1-platform-handports	types.h	PASS	34 cases
 profile_car_set	save/profile_car_set.c	0x800CCA04	r3-U1-platform-handports	types.h	PASS	31 cases
 profile_ctrl_config_set	save/profile_ctrl_config_set.c	0x800CCE5C	r3-U1-platform-handports	types.h	PASS	6 cases
-profile_load	save/profile_load.c	0x800CCEFC	r3-U1-platform-handports	types.h	PASS	3 cases
+profile_load	save/profile_load.c	0x800CCEFC	r3-U1-platform-handports	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_track_set	save/profile_track_set.c	0x800CDAE0	r3-U1-platform-handports	types.h	PASS	60 cases
 profile_view_set	save/profile_view_set.c	0x800CC8C8	r3-U1-platform-handports	types.h	PASS	31 cases
 audio_init	audio/audio_init.c	0x800A5D34	r3-U2-types-model	types.h	PASS	9 cases
@@ -962,12 +962,12 @@ synth_mcmd_start_sample	audio/musyx/synth_mcmd_start_sample.c	0x80022874	r3-U2-t
 controls_map_apply	input/controls_map_apply.c	0x800D7E88	r3-U2-types-model	types.h	PASS	291 cases
 track_coin_mark_collected	math/track_coin_mark_collected.c	0x800F7C20	r3-U2-types-model	types.h	PASS	435 cases
 res_load	memory/res_load.c	0x80097164	r3-U2-types-model	types.h	PASS	34 cases
-res_slot_fixup	memory/res_slot_fixup.c	0x80096CA8	r3-U2-types-model	types.h	PASS	75 cases
+res_slot_fixup	memory/res_slot_fixup.c	0x80096CA8	r3-U2-types-model	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 __ecvt_internal	runtime/shims/gen/vsprintf.c	0x80003C3C	r3-U2-types-model	types.h	NOCASES	no call in the 22 sessions
 __round_helper	runtime/shims/gen/vsprintf.c	0x80004674	r3-U2-types-model	types.h	NOCASES	no call in the 22 sessions
 modf	runtime/shims/gen/vsprintf.c	0x800028A0	r3-U2-types-model	types.h	NOCASES	no call in the 22 sessions
 vsprintf	runtime/shims/gen/vsprintf.c	0x80002CD0	r3-U2-types-model	types.h	NOCASES	no call in the 22 sessions
-car_paint_palette_build	audio/car_paint_palette_build.c	0x800B10D4	r3-U3-pointers-audio	types.h	PASS	19 cases
+car_paint_palette_build	audio/car_paint_palette_build.c	0x800B10D4	r3-U3-pointers-audio	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_sfx_play_at	audio/car_sfx_play_at.c	0x800FEA00	r3-U3-pointers-audio	types.h	PASS	25 cases
 car_sound_update	audio/car_sound_update.c	0x800E05F0	r3-U3-pointers-audio	types.h	PASS	1599 cases
 car_sounds_start	audio/car_sounds_start.c	0x800D5E64	r3-U3-pointers-audio	types.h	PASS	720 cases
@@ -999,8 +999,8 @@ snd_start_cmd	audio/snd_start_cmd.c	0x800D5C90	r3-U3-pointers-audio	types.h	PASS
 sound_emitter_schedule	audio/sound_emitter_schedule.c	0x800988D8	r3-U3-pointers-audio	types.h	PASS	292 cases
 sound_emitters_spatialize	audio/sound_emitters_spatialize.c	0x80098AE4	r3-U3-pointers-audio	types.h	PASS	71 cases
 text_font_tables_refresh	audio/text_font_tables_refresh.c	0x800B3D18	r3-U3-pointers-audio	types.h	PASS	621 cases
-voices_init	audio/voices_init.c	0x800A4CB8	r3-U3-pointers-audio	types.h	PASS	1 cases
-car_model_build	cars/car_model_build.c	0x800B15B4	r3-U3-pointers-audio	types.h	PASS	22 cases
+voices_init	audio/voices_init.c	0x800A4CB8	r3-U3-pointers-audio	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+car_model_build	cars/car_model_build.c	0x800B15B4	r3-U3-pointers-audio	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 race_stats_commit_mode2	ai/race_stats_commit_mode2.c	0x800F4FEC	r3-U4-pointers-frontend-save	types.h	PASS	1210 cases
 stunt_stats_add	audio/stunt_stats_add.c	0x800F4D94	r3-U4-pointers-frontend-save	types.h	PASS	1094 cases
 name_entry_init	frontend/name_entry_init.c	0x800F2888	r3-U4-pointers-frontend-save	types.h	PASS	14 cases
@@ -1014,7 +1014,7 @@ circuit_code_pack	save/circuit_code_pack.c	0x800F45F8	r3-U4-pointers-frontend-sa
 circuit_stats_add	save/circuit_stats_add.c	0x800F43B8	r3-U4-pointers-frontend-save	types.h	PASS	1824 cases
 code_bits_begin	save/code_bits_begin.c	0x800DC628	r3-U4-pointers-frontend-save	types.h	PASS	239 cases
 code_bits_read	save/code_bits_read.c	0x800DC57C	r3-U4-pointers-frontend-save	types.h	PASS	513 cases
-pak_block_verify	save/pak_block_verify.c	0x800C7110	r3-U4-pointers-frontend-save	types.h	PASS	107 cases
+pak_block_verify	save/pak_block_verify.c	0x800C7110	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 pak_file_active_set	save/pak_file_active_set.c	0x800A3424	r3-U4-pointers-frontend-save	types.h	PASS	15 cases
 pak_str_decode	save/pak_str_decode.c	0x800A1644	r3-U4-pointers-frontend-save	types.h	PASS	406 cases
 profile_car_part_set	save/profile_car_part_set.c	0x800C7578	r3-U4-pointers-frontend-save	types.h	PASS	148 cases
@@ -1093,7 +1093,7 @@ ai_drive	ai/ai_drive.c	0x800E4B58	r4-U3-handports-cars-crash	types.h	PASS	2370 c
 check_if_finished_resurrecting	cars/check_if_finished_resurrecting.c	0x800D1248	r4-U3-handports-cars-crash	types.h	PASS	82 cases
 respawn_node_select	cars/respawn_node_select.c	0x800D348C	r4-U3-handports-cars-crash	types.h	PASS	424 cases
 update_model	cars/update_model.c	0x800E56F8	r4-U3-handports-cars-crash	types.h	PASS	552 cases
-crash_effect_spawn	crash/crash_effect.c	0x8008EA10	r4-U3-handports-cars-crash	types.h	PASS	1174 cases
+crash_effect_spawn	crash/crash_effect.c	0x8008EA10	r4-U3-handports-cars-crash	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_effects_update	objects/car_effects_update.c	0x800B0180	r4-U3-handports-cars-crash	types.h	PASS	429 cases
 car_explosion_spawn	objects/car_explosion_spawn.c	0x80090308	r4-U3-handports-cars-crash	types.h	PASS	61 cases
 road	physics/pa_phase_a.c	0x800CF06C	r4-U3-handports-cars-crash	types.h	PASS	397 cases
@@ -1108,10 +1108,10 @@ pause_panel_setup	frontend/pause_panel_setup.c	0x800B4FB0	r4-U4-frontend-save-te
 postrace_screen_draw	frontend/postrace_screen_draw.c	0x80105480	r4-U4-frontend-save-text	types.h	PASS	110 cases
 prompt_box_text_draw	frontend/prompt_box_text_draw.c	0x800DD0C0	r4-U4-frontend-save-text	types.h	PASS	1095 cases
 prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	0x800DCDF4	r4-U4-frontend-save-text	types.h	PASS	649 cases
-text_draw_string	frontend/text_draw_string.c	0x800B6BEC	r4-U4-frontend-save-text	types.h	PASS	7020 cases
+text_draw_string	frontend/text_draw_string.c	0x800B6BEC	r4-U4-frontend-save-text	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	r4-U4-frontend-save-text	types.h	PASS	836 cases
 title_text_draw	frontend/title_text_draw.c	0x80100B8C	r4-U4-frontend-save-text	types.h	PASS	51 cases
-text_cmd_queue_replay	track/text_cmd_queue_replay.c	0x800ED804	r4-U4-frontend-save-text	types.h	PASS	1273 cases
+text_cmd_queue_replay	track/text_cmd_queue_replay.c	0x800ED804	r4-U4-frontend-save-text	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_scene_slots_init	audio/car_scene_slots_init.c	0x800B0C48	r4-U5-pointers-render-physics-track	types.h	PASS	138 cases
 anim_object_start	camera/anim_object_start.c	0x800C1604	r4-U5-pointers-render-physics-track	types.h	PASS	4768 cases
 camera_scene_dir_get	camera/camera_scene_dir_get.c	0x800C1A00	r4-U5-pointers-render-physics-track	types.h	PASS	862 cases
@@ -1132,13 +1132,46 @@ battle_scorch_place	battle/battle_scorch_place.c	0x8038A408	r4-U6-objects-race-b
 car_slots_shuffle_load	cars/car_slots_shuffle_load.c	0x800BB140	r4-U6-objects-race-battle	types.h	PASS	932 cases
 fe_car_slots_reset	frontend/fe_car_slots_reset.c	0x8039156C	r4-U6-objects-race-battle	types.h	PASS	2 cases
 AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	r4-U6-objects-race-battle	types.h	PASS	81 cases
-car_exhaust_flames_update	objects/car_exhaust_flames_update.c	0x800930A4	r4-U6-objects-race-battle	types.h	PASS	553 cases
+car_exhaust_flames_update	objects/car_exhaust_flames_update.c	0x800930A4	r4-U6-objects-race-battle	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 debris_object_update	objects/debris_object_update.c	0x8010E4E4	r4-U6-objects-race-battle	types.h	PASS	2232 cases
 explosion_flipbook_update	objects/explosion_flipbook_update.c	0x800908A0	r4-U6-objects-race-battle	types.h	PASS	779 cases
 setFBCollisionForce	physics/setFBCollisionForce.c	0x800CE358	r4-U6-objects-race-battle	types.h	PASS	613 cases
 RaceStateMachine_Update	race/RaceStateMachine_Update.c	0x800DB81C	r4-U6-objects-race-battle	types.h	PASS	5802 cases
 race_car_reset_check	race/race_car_reset_check.c	0x800CF69C	r4-U6-objects-race-battle	types.h	PASS	3262 cases
 race_prepare_step	render/race_prepare_step.c	0x800FB2C8	r4-U6-objects-race-battle	types.h	PASS	1973 cases
+AnimateFlag	hud/AnimateFlag.c	0x80109F54	r5-B1	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	r5-B2	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+pak_poll	save/pak_poll.c	0x800A377C	r5-B3	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+game_late_init	boot/game_late_init.c	0x800EEA7C	r5-B4	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+render_display_list	render/render_display_list.c	0x80099BFC	r5-U1-render-chain	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+scene_walk	render/scene_walk.c	0x8009DD88	r5-U1-render-chain	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+scene_node_model_draw	track/scene_node_model_draw.c	0x8009C8F0	r5-U1-render-chain	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+trk_scenery_cull	track/trk_scenery_cull.c	0x8009EBC0	r5-U1-render-chain	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	r5-U1-render-chain-cont	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+render_view	render/render_view.c	0x8009F058	r5-U1-render-chain-cont	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	r5-U2-ghost-slots	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	r5-U2-ghost-slots	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	r5-U2-ghost-slots	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+ghost_slot_bind	save/ghost_slot_bind.c	0x800CBF2C	r5-U2-ghost-slots	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+pak_ghost_compress	save/pak_ghost_compress.c	0x800CC50C	r5-U2-ghost-slots	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	r5-U3-pak-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+ghost_save_update	save/ghost_save_update.c	0x800F1930	r5-U3-pak-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+pak_ghost_entry_add	save/pak_ghost_entry_add.c	0x800C7EC8	r5-U3-pak-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+pak_ghost_save	save/pak_ghost_save.c	0x800CC040	r5-U3-pak-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+pak_note_check_repair	save/pak_note_check_repair.c	0x800C7818	r5-U3-pak-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+pak_note_scan	save/pak_note_scan.c	0x800C813C	r5-U3-pak-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+venue_placements_spawn	audio/venue_placements_spawn.c	0x800B2DF8	r5-U4-venue-objects	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+voices_update	camera/voices_update.c	0x80097CA0	r5-U4-venue-objects	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+model_node_tree_create	physics/model_node_tree_create.c	0x800AC3D8	r5-U4-venue-objects	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	r5-U4-venue-objects	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	r5-U4-venue-objects	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	r5-U5-menu-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+audio_options_draw	frontend/audio_options_draw.c	0x800FF298	r5-U5-menu-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+game_results_exit	frontend/game_results_exit.c	0x800FFDE8	r5-U5-menu-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	r5-U5-menu-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	r5-U5-menu-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	r5-U5-menu-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	r5-U5-menu-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 set_next_game_state	modes/set_next_game_state.c	0x800B5570	race	types.h	PASS	10 cases
 countdown_player_noop	race/countdown_player_noop.c	0x800FBE30	race	types.h	PASS	2 cases
 munge_gLink_data	race/munge_gLink_data.c	0x800EC914	race	types.h	PASS	8 cases
@@ -1150,4 +1183,3 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
-pak_poll	save/pak_poll.c	0x800A377C	r5-B3	types.h	PASS	1131 cases

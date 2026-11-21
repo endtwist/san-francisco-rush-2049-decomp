@@ -46,6 +46,13 @@ def main():
         for f in git('diff', '--name-only', 'native/core', b, '--', 'game').split():
             if f.endswith('.c'):
                 lane_of.setdefault(f, b[len('native/'):])
+    # round 5 lanes (native/r5-*, the conversion lanes B1..B4 and U1..U7; the test-case lanes U8..U12 add no functions)
+    r5 = [b for b in sorted(git('branch', '--list', 'native/r5-*', '--format=%(refname:short)').split())
+          if not re.match(r'native/r5-(U(8|9|10|11|12)-|integration)', b)]
+    for b in r5 + ['r5-U1-render-chain-cont']:
+        for f in git('diff', '--name-only', 'native/core', b, '--', 'game').split():
+            if f.endswith('.c'):
+                lane_of.setdefault(f, b[len('native/'):] if b.startswith('native/') else b)
     changed = git('diff', '--name-only', 'native/core', 'HEAD', '--', 'game').split()
     out = []
     for f in changed:
@@ -55,8 +62,8 @@ def main():
         for m in INFO.finditer(s):
             addr = int(m.group(3), 16)
             r = res.get(addr)
-            if r is None:
-                st, detail = 'NOTRUN', ''
+            if r is None or r['status'] == 'NOTRUN':
+                st, detail = 'NOTRUN', 'not run: the code phase builds only, the single test pass comes after it'
             elif r['status'] == 'PASS':
                 st, detail = 'PASS', '%d cases' % r['cases']
             elif r['status'] == 'FAIL':

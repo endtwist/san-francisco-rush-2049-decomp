@@ -923,6 +923,7 @@ def main():
         json.dump(allres, open(out, 'w'), indent=1, sort_keys=True)
         print('mutation result: %s' % out)
         if a.archive:
+            os.makedirs(a.archive_dir or os.path.join(ROOT, 'tools/port/data/mutation'), exist_ok=True)
             for n, r in allres.items():
                 f = part_of(n, a.archive_dir)
                 if not f:
