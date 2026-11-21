@@ -97,6 +97,14 @@ A converted file can steer the variants with lines in its header comment (read b
   group, one variant with those entry words set, run on the reference like any other. For a boundary a pair of words has to hit exactly
   (a float difference equal to its limit), which +-1 and random changes never reach.
 
+- `dc-park:` -- a thread main that never returns (it loops on `osRecvMesg`). A case is the thread's work for a message sequence: the declared call log is the messages
+  it handles (each one an `osRecvMesg` whose recorded change writes the message word into the thread's local) and what it does with them; the case ends at the first
+  blocking `osRecvMesg` (flag 1) the log has no answer for: the harness leaves the function there (`longjmp`, the thread would wait for good), counts it as a return with
+  no value and compares as for any case. The reference run does the same (`pp_cr_park_finish` in the `PP_CALLREC` part of `pp_registry.c` closes its record; `DC_PARK=1`
+  in the environment of `seed_cases.py` turns it on for the reference, whose tree has no `dc-park:` line). Any other call beyond the log is an extra call, as before.
+  A thread's local that a callee writes (the message word) is a host word of the native code, because the harness applies the recorded write to it as a word
+  (`dc_native_poke_local`).
+
 Where no session calls a function (`NOCASES`), `tools/native/targeted/` holds generators of hand-written cases (`dcc_lib.py` writes the
 record format; `u3_cases.py` is the one for `car_orientation_renormalize`); the unconverted port has to pass them first
 (`diffcheck --cases DIR --tree REFTREE FUNCTION` without `--state`).

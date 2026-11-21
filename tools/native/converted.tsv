@@ -288,11 +288,11 @@ lang_res_swap	save/lang_res_swap.c	0x800A501C	B7	types.h	PASS	99 cases
 option_default_get	save/option_default_get.c	0x800CCB40	B7	types.h	PASS	12 cases
 pak_block_checksum	save/pak_block_checksum.c	0x800B466C	B7	types.h	PASS	10 cases
 pak_enabled_get	save/pak_enabled_get.c	0x800A1A3C	B7	types.h	PASS	6 cases
-pak_entry_alloc	save/pak_entry_alloc.c	0x800C7200	B7	types.h	NOCASES	no call in the 22 sessions
+pak_entry_alloc	save/pak_entry_alloc.c	0x800C7200	r5-U6-platform-threads	types.h	PASS	671 cases (80 seeds, perturb 24)
 pak_free_notes_count	save/pak_free_notes_count.c	0x800A3518	B7	types.h	PASS	2 cases
 pak_free_pages	save/pak_free_pages.c	0x800A35BC	B7	types.h	PASS	2 cases
 pak_insert_poll	save/pak_insert_poll.c	0x800A43FC	B7	types.h	PASS	7 cases
-pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	B7	types.h	NOCASES	no call in the 22 sessions
+pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	r5-U6-platform-threads	types.h	PASS	321 cases (39 seeds, perturb 24, 41 domain variants skipped: tools/native/evidence/r5-U6-skips.tsv)
 pak_note_link	save/pak_note_link.c	0x800A2D0C	B7	types.h	PASS	1 cases
 pak_port_dirty_refresh	save/pak_port_dirty_refresh.c	0x800A1BB4	B7	types.h	PASS	1 cases
 pak_present_get	save/pak_present_get.c	0x800A361C	B7	types.h	PASS	4 cases
@@ -300,7 +300,7 @@ pak_state_byte5_get	save/pak_state_byte5_get.c	0x800A35F8	B7	types.h	PASS	3 case
 pak_state_byte6_get	save/pak_state_byte6_get.c	0x80094FC4	B7	types.h	PASS	3 cases
 pak_state_reset	save/pak_state_reset.c	0x800A3724	B7	types.h	PASS	4 cases
 pak_str_encode	save/pak_str_encode.c	0x800A150C	B7	types.h	PASS	2 cases
-pak_system_init	save/pak_system_init.c	0x800A4508	B7	types.h	NOCASES	no call in the 22 sessions
+pak_system_init	save/pak_system_init.c	0x800A4508	r5-U6-platform-threads	types.h	PASS	138 cases (9 seeds, perturb 24)
 profile_controls_default	save/profile_controls_default.c	0x800C77C4	B7	types.h	PASS	4 cases
 profile_mode_get	save/profile_mode_get.c	0x800CDED8	B7	types.h	PASS	2 cases
 blit_slot_callback_flag_set	input/blit_slot_callback_flag_set.c	0x80094D20	B8	types.h	PASS	53 cases
@@ -343,7 +343,7 @@ race_hud_release	save/race_hud_release.c	0x800D58CC	B8	types.h	PASS	8 cases
 records_merge_player	save/records_merge_player.c	0x800C734C	B8	types.h	PASS	65 cases
 records_reset	save/records_reset.c	0x800C9480	B8	types.h	PASS	1 cases
 records_tables_clear	save/records_tables_clear.c	0x800C9404	B8	types.h	PASS	1 cases
-rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	B8	types.h	NOCASES	no call in the 22 sessions
+rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	r5-U6-platform-threads	types.h	PASS	1371 cases (70 seeds, perturb 24)
 scene_node_create_owned	save/scene_node_create_owned.c	0x800AF5E0	B8	types.h	PASS	38 cases
 stats_totals_accumulate	save/stats_totals_accumulate.c	0x800F769C	B8	types.h	PASS	13 cases
 frame_callback_add	boot/frame_callback_add.c	0x800B7438	B9	types.h	PASS	1 cases
@@ -365,7 +365,7 @@ sign_extend_call	math/sign_extend_call.c	0x8008E398	B9	types.h	PASS	30 cases
 tire_slip_alpha_calc	math/tire_slip_alpha_calc.c	0x800BC21C	B9	types.h	PASS	106 cases
 vec2_normalize	math/vec2_normalize.c	0x800BDD90	B9	types.h	PASS	18 cases
 vec3_inv_len	math/vec3_inv_len.c	0x8008B424	B9	types.h	PASS	106 cases
-vec3_length	math/vec3_length.c	0x8008B3C8	B9	types.h	NOSRC	no registry entry for diffcheck (a host function): compared with the unconverted port by its own targeted test
+vec3_length	math/vec3_length.c	0x8008B3C8	r5-U6-platform-threads	types.h	PASS	11925 cases (533 seeds, perturb 24)
 vec3_normalize	math/vec3_normalize.c	0x8008E0B8	B9	types.h	PASS	70 cases
 vector_copy_scale	math/vector_copy_scale.c	0x8008B474	B9	types.h	PASS	103 cases
 audio_frame_callback_clear	memory/audio_frame_callback_clear.c	0x8010FC70	B9	types.h	NOCASES	no call in the 22 sessions
@@ -418,11 +418,11 @@ track_data_release	track/track_data_release.c	0x800B912C	U3-handports	types.h	PA
 mainui_ncols_update	ai/mainui_ncols_update.c	0x800D9058	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
 controller_input_state_clear	audio/controller_input_state_clear.c	0x800B6024	U4-dispatch	types.h	PASS	6 cases
 hwIRQLeaveCritical	audio/musyx/hwIRQLeaveCritical.c	0x80014650	U4-dispatch	types.h	PASS	1 cases
-hw_ai_init	audio/musyx/hw_ai_init.c	0x80010C68	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
+hw_ai_init	audio/musyx/hw_ai_init.c	0x80010C68	r5-U6-platform-threads	types.h	PASS	346 cases (27 seeds, perturb 24)
 view_scene_nodes_create	camera/view_scene_nodes_create.c	0x800BB69C	U4-dispatch	types.h	PASS	10 cases
 sync_acquire_menu	frontend/sync_acquire_menu.c	0x8010FBB4	U4-dispatch	types.h	PASS	1 cases
 audio_options_boxes_create_once	hud/audio_options_boxes_create_once.c	0x800FECA4	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
-dma_thread_main	memory/dma_thread_main.c	0x8008AC74	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
+dma_thread_main	memory/dma_thread_main.c	0x8008AC74	r5-U6-platform-threads	types.h	PASS	387 cases (21 seeds, perturb 24)
 heap_alloc_top	memory/heap_alloc_top.c	0x800CC3C0	U4-dispatch	types.h	PASS	6 cases
 input_and_ctrl_configs_reset	objects/input_and_ctrl_configs_reset.c	0x800EE820	U4-dispatch	types.h	NOCASES	no call in the 22 sessions
 data_layer_compare	audio/musyx/data_layer_compare.c	0x80016F58	U5-pointers-audio-core	types.h	PASS	34 cases
@@ -678,7 +678,7 @@ seq_notes_kill	audio/musyx/seq_notes_kill.c	0x8001734C	r2-B1	types.h	PASS	40 cas
 sndSeqStop	audio/musyx/sndSeqStop.c	0x80018E2C	r2-B1	types.h	PASS	21 cases
 synth_legato_retrigger	audio/musyx/synth_legato_retrigger.c	0x80019C8C	r2-B1	types.h	PASS	80 cases
 synth_mcmd_last_note	audio/musyx/synth_mcmd_last_note.c	0x8002279C	r2-B1	types.h	PASS	80 cases
-audio_thread_main	audio/audio_thread_main.c	0x8008AA40	r2-B2	types.h	NOCASES	no call in the 22 sessions
+audio_thread_main	audio/audio_thread_main.c	0x8008AA40	r5-U6-platform-threads	types.h	PASS	886 cases (57 seeds, perturb 24)
 blit_controllers_present_update	audio/blit_controllers_present_update.c	0x80094FE8	r2-B2	types.h	PASS	8 cases
 car_model_appearance_set	audio/car_model_appearance_set.c	0x800B200C	r2-B2	types.h	PASS	16 cases
 race_countdown_numbers_draw	audio/race_countdown_numbers_draw.c	0x800B61FC	r2-B2	types.h	PASS	7 cases
@@ -895,7 +895,7 @@ snd_listeners_free	audio/snd_listeners_free.c	0x800D5374	r3-B1	types.h	PASS	16 c
 snd_listeners_init	audio/snd_listeners_init.c	0x800D6530	r3-B1	types.h	PASS	2373 cases
 snd_node_alloc	audio/snd_node_alloc.c	0x80092278	r3-B1	types.h	PASS	1260 cases
 snd_node_free	audio/snd_node_free.c	0x80095800	r3-B2	types.h	PASS	428 cases
-sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	r3-B2	types.h	NOCASES	no call in the 22 sessions
+sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	r5-U6-platform-threads	types.h	PASS	5006 cases (531 seeds, perturb 16)
 sound_frame_update	audio/sound_frame_update.c	0x80098FB8	r3-B2	types.h	PASS	81 cases
 voice_entity_alloc	audio/voice_entity_alloc.c	0x800AED20	r3-B2	types.h	PASS	56 cases
 voice_request_doppler_set	audio/voice_request_doppler_set.c	0x8009570C	r3-B2	types.h	PASS	346 cases

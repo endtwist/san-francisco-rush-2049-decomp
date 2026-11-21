@@ -7999,13 +7999,13 @@
   "via": "native-diffcheck"
  },
  "rumble_thread_main": {
-  "cases": 1330,
+  "cases": 1371,
   "code_lines": 47,
   "equivalent": 1,
   "executed_lines": 47,
-  "killed": 8,
+  "killed": 9,
   "log": [
-   "' < ' -> ' <= ' line 114: SURVIVED",
+   "' < ' -> ' <= ' line 114: killed",
    "' >= ' -> ' > ' line 122: killed",
    "' < ' -> ' <= ' line 129: killed",
    "' != ' -> ' == ' line 138: killed",
@@ -8021,7 +8021,7 @@
   "sites_executed": 11,
   "sites_total": 11,
   "src": "game/save/rumble_thread_main.c",
-  "src_sha": "506582704c91b44370321f30254106937b06f6a65a5eafd6bb78acd61750900e",
+  "src_sha": "547fa69cc772f2ba0070df991ca6a1d07b0cba11a8f77da1be119f5b11687e9d",
   "via": "native-diffcheck"
  },
  "scan_tree": {
@@ -11793,25 +11793,24 @@
   "src_sha": "ec17f5ee13e6327feb2020ff193d89bda9335164ad4092fb8fae4c3a49912e60"
  },
  "vec3_length": {
-  "code_lines": 5,
-  "equivalent": 2,
-  "executed_lines": 5,
-  "killed": 6,
+  "cases": 11925,
+  "code_lines": 3,
+  "equivalent": 0,
+  "executed_lines": 3,
+  "killed": 5,
   "log": [
-   "' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
-   "' * ' -> ' + ' line 16: killed",
-   "' * ' -> ' + ' line 16: killed",
-   "' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
-   "' * ' -> ' + ' line 16: killed",
-   "' + ' -> ' - ' line 16: killed",
-   "' + ' -> ' - ' line 16: killed",
-   "' * ' -> ' + ' line 16: killed"
+   "' * ' -> ' + ' line 19: killed",
+   "' + ' -> ' - ' line 19: killed",
+   "' * ' -> ' + ' line 19: killed",
+   "' + ' -> ' - ' line 19: killed",
+   "' * ' -> ' + ' line 19: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 17,
-  "sites_total": 17,
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 5,
   "src": "game/math/vec3_length.c",
-  "src_sha": "389c6bcf6607f4bcab7719e5a16c48b702843a773b33990cd0227a80c33bef1f"
+  "src_sha": "1435521728b7b1dd0323840a80e7c88b3f9096a1072e4b9fd1734f7585b207a9",
+  "via": "native-diffcheck"
  },
  "vec3_mul_mat3": {
   "code_lines": 7,
