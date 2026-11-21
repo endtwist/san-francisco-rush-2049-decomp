@@ -2454,9 +2454,6 @@ array entry_name 0x80143EF0 u8 24 fixed
 # the surface record under a car (Car.unk_648, surface_push_apply): the collision polygon the car stands on (a CollPoly of the road table, made with
 # nat_obj_at: a typed pointer member of the root Car would be a token, the polygons are loader memory); its flags word (+2) holds the push
 # magnitude in bits 11 to 15 and the direction (three s16 scaled by 1/16384) is the first three body words (+4)
-# the second colour-table word the scene-camera start copies into the object's scene node (anim_object_start, fe10_attract colour(): 0x80142A7A,
-# a halfword of the frame the game keeps there; no state-map block holds it)
-global unk_80142A7A 0x80142A7A u16
 # ---- round 4, U5-pointers-render-physics-track (camera/tex_anim_init.c): the texture animation tables of the track data. A scroll / palette row
 # (20 bytes, the list of a track ends at the row whose name is 0): the resource name +0 (a string address), kind +9, timer +12, the resolved
 # resource data +16. A flipbook sequence (20 bytes, the list ends at count 0): frame count +0, last frame +2, current frame +6, timer +8,

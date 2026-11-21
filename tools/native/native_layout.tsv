@@ -2555,13 +2555,10 @@ root	split_time		0x80142770	0	4	4	4	be	f32				3
 root	old_unlock_trans		0x80142780	0	8	4	8	be	struct	UnlockTransRow			
 root	old_trans_flag		0x801427A0	0	1	1	1	be	s8				1000000
 root	cheats_801427A1		0x801427A1	0	1	1	1	be	struct	cheats_801427A1_t			
-root	texframes		0x801427C0	0	2	349	2	be	struct	texframes_t			
-root	unk_80142A7A		0x80142A7A	0	2	1	2	be	u16				1000000
-root	unk_80142A7C		0x80142A7C	0	756	1	756	be	struct	unk_80142A7C_t			
-root	venue_ids		0x80142A82	0	4	1	4	be	struct	venue_ids_t			
-root	unk_80142A8E		0x80142A8E	0	2	1	2	be	u16				1
+root	texframes		0x801427C0	0	2	386	2	be	struct	texframes_t			
 root	split_last		0x80142AC8	0	4	4	4	be	f32				4
 root	old_unlock_engines		0x80142AD8	0	9	4	9	be	struct	UnlockEngineRow			
+root	unk_80142AFC		0x80142AFC	0	628	1	628	be	struct	unk_80142AFC_t			
 root	human_nocrash		0x80142B00	0	1	1	1	be	s8				11
 root	car_model_slot		0x80142B08	0	2	13	2	be	s16				1000000
 root	unk_80142D70		0x80142D70	0	2	1	2	be	s16				2
@@ -42260,12 +42257,9 @@ member	unk_80142728_t	unk_80	0x80	24	4	1	4	be	u32			access trace	495748
 member	unk_80142728_t	unk_84	0x84	28	4	1	4	be	u32			access trace	495748
 member	unk_80142728_t	unk_88	0x88	32	4	3	4	be	s32			access trace	8728147
 member	unk_80142728_t	unk_94	0x94	44	4	1	4	be	u32			access trace	991474
-member	unk_80142A7C_t	unk_0	0x0	0	2	3	2	be	u16			access trace	63
-member	unk_80142A7C_t	unk_A	0xA	6	2	4	2	be	u16			access trace	84
-member	unk_80142A7C_t	unk_14	0x14	14	2	26	2	be	u16			access trace	16735
-member	unk_80142A7C_t	unk_80	0x80	68	4	1	4	be	u32			access trace	139118
-member	unk_80142A7C_t	unk_AA	0xAA	72	2	3	26	be	u16			access trace	28
-member	unk_80142A7C_t	unk_F4	0xF4	80	4	128	4	be	u32			access trace	991452
+member	unk_80142AFC_t	unk_0	0x0	0	4	1	4	be	u32			access trace	139118
+member	unk_80142AFC_t	unk_2A	0x2A	4	2	3	26	be	u16			access trace	28
+member	unk_80142AFC_t	unk_74	0x74	12	4	128	4	be	u32			access trace	991452
 member	unk_8014403C_t	unk_0_	0x0	0	4	1	4	be	s32		unk_0__u32:u32,unk_3:u8@0,unk_2:u8@1,unk_1:u8@2,unk_0:u8@3	access trace	256
 member	unk_8014403C_t	unk_C_	0xC	4	4	1	4	be	u32		unk_F:u8@0,unk_E:u8@1,unk_D:u8@2,unk_C:u8@3	access trace	25
 member	unk_8014403C_t	unk_10_	0x10	8	4	1	4	be	u32		unk_13:u8@0,unk_12:u8@1,unk_11:u8@2,unk_10:u8@3	access trace	25

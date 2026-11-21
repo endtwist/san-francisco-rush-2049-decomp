@@ -125,7 +125,7 @@ void anim_object_start(AnimObj *cam)
                 sc->flags = sc->flags & ~1048576;
                 sc->flags = sc->flags | 2098176;
                 if (!(sc->flags & 32768))
-                    models[nat_idx(cam->slot, 600)].id = unk_80142A7A;
+                    models[nat_idx(cam->slot, 600)].id = texframes[nat_idx(349, 386)].tex_id_0;
             }
             {
                 u32 node_addr = 0;

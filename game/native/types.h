@@ -2733,7 +2733,7 @@ typedef struct unk_801403DC_t unk_801403DC_t;
 typedef struct unk_801407F2_t unk_801407F2_t;
 typedef struct unk_80142504_t unk_80142504_t;
 typedef struct unk_80142728_t unk_80142728_t;
-typedef struct unk_80142A7C_t unk_80142A7C_t;
+typedef struct unk_80142AFC_t unk_80142AFC_t;
 typedef struct unk_8014403C_t unk_8014403C_t;
 typedef struct unk_801449AE_t unk_801449AE_t;
 typedef struct unk_80144D62_t unk_80144D62_t;
@@ -5817,7 +5817,7 @@ enum {
     NAT_SID_unk_801407F2_t = 2718,
     NAT_SID_unk_80142504_t = 2719,
     NAT_SID_unk_80142728_t = 2720,
-    NAT_SID_unk_80142A7C_t = 2721,
+    NAT_SID_unk_80142AFC_t = 2721,
     NAT_SID_unk_8014403C_t = 2722,
     NAT_SID_unk_801449AE_t = 2723,
     NAT_SID_unk_80144D62_t = 2724,
@@ -26360,14 +26360,11 @@ struct unk_80142728_t {
     u32 unk_94;  /* N64 +0x94 */
 };
 
-/* unk_80142A7C_t: 592 bytes native, 756 bytes N64 */
-struct unk_80142A7C_t {
-    u16 unk_0[3];  /* N64 +0x0 */
-    u16 unk_A[4];  /* N64 +0xA */
-    u16 unk_14[26];  /* N64 +0x14 */
-    u32 unk_80;  /* N64 +0x80 */
-    u16 unk_AA[3];  /* N64 +0xAA */
-    u32 unk_F4[128];  /* N64 +0xF4 */
+/* unk_80142AFC_t: 524 bytes native, 628 bytes N64 */
+struct unk_80142AFC_t {
+    u32 unk_0;  /* N64 +0x0 */
+    u16 unk_2A[3];  /* N64 +0x2A */
+    u32 unk_74[128];  /* N64 +0x74 */
 };
 
 /* unk_8014403C_t: 1448 bytes native, 2352 bytes N64 */
@@ -218584,13 +218581,10 @@ extern f32 split_time[4];
 extern UnlockTransRow old_unlock_trans[4];
 extern s8 old_trans_flag;
 extern cheats_801427A1_t cheats_801427A1;
-extern texframes_t texframes[349];
-extern u16 unk_80142A7A;
-extern unk_80142A7C_t unk_80142A7C;
-extern venue_ids_t venue_ids;
-extern u16 unk_80142A8E;
+extern texframes_t texframes[386];
 extern f32 split_last[4];
 extern UnlockEngineRow old_unlock_engines[4];
+extern unk_80142AFC_t unk_80142AFC;
 extern s8 human_nocrash;
 extern s16 car_model_slot[13];
 extern s16 unk_80142D70;
