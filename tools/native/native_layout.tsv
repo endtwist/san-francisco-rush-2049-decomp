@@ -2032,6 +2032,7 @@ root	unk_80122470		0x80122470	0	1	12	1	be	u8				18561
 root	unk_8012247C		0x8012247C	0	1	183	1	be	u8				177
 root	unk_8012255C		0x8012255C	0	1	4	1	be	u8				8
 root	unk_8012257C		0x8012257C	0	1	127	1	be	u8				52
+root	video_title_format		0x80122614	0	1	16	1	be	u8				1000000
 root	unk_8012265C		0x8012265C	0	1	1	1	be	u8				1300
 root	unk_8012265D		0x8012265D	0	1	75	1	be	u8				27
 root	button_names		0x801226A8	0	1	24	1	be	u8				1000000

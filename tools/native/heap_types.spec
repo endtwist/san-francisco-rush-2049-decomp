@@ -2727,3 +2727,7 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+
+# ---- rest lane L01 (audio and boot)
+#   the format of the video options title text (video_options_title_box_set): a number and a name, ROM data read as a string
+array video_title_format 0x80122614 u8 16 fixed

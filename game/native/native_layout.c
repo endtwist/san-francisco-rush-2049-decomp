@@ -2034,6 +2034,7 @@ u8 unk_80122470[12];
 u8 unk_8012247C[183];
 u8 unk_8012255C[4];
 u8 unk_8012257C[127];
+u8 video_title_format[16];
 u8 unk_8012265C;
 u8 unk_8012265D[75];
 u8 button_names[24];
@@ -456186,6 +456187,7 @@ const NatRoot nat_roots[] = {
     { "unk_8012247C", (void *)unk_8012247C, 0x8012247Cu, 183, 1, 1, -1, 1, 1 },
     { "unk_8012255C", (void *)unk_8012255C, 0x8012255Cu, 4, 1, 1, -1, 1, 1 },
     { "unk_8012257C", (void *)unk_8012257C, 0x8012257Cu, 127, 1, 1, -1, 1, 1 },
+    { "video_title_format", (void *)video_title_format, 0x80122614u, 16, 1, 1, -1, 1, 1 },
     { "unk_8012265C", (void *)&unk_8012265C, 0x8012265Cu, 1, 1, 1, -1, 1, 1 },
     { "unk_8012265D", (void *)unk_8012265D, 0x8012265Du, 75, 1, 1, -1, 1, 1 },
     { "button_names", (void *)button_names, 0x801226A8u, 24, 1, 1, -1, 1, 1 },
@@ -467335,7 +467337,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13180;
+const unsigned nat_nroots = 13181;
 const NatHeapType nat_heap_types[] = {
     { 28, 2551 },
     { 160, 2384 },

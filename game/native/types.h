@@ -218182,6 +218182,7 @@ extern u8 unk_80122470[12];
 extern u8 unk_8012247C[183];
 extern u8 unk_8012255C[4];
 extern u8 unk_8012257C[127];
+extern u8 video_title_format[16];
 extern u8 unk_8012265C;
 extern u8 unk_8012265D[75];
 extern u8 button_names[24];
