@@ -50,7 +50,7 @@ void pp_audio_thread_main(u32 arg)
         switch ((s32)(s16)(nat_peek_u32(frame.message) >> 16)) {
         case 1:
             if (cb_frame != 0) {
-                while (cur_aud != 0 && cur_aud == nat_map_n64(gc_aud_sched.unk_274))
+                while (cur_aud != 0 && cur_aud == nat_map_n64(sched.rsp_task))
                     pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it */
                 pp_call_v(cb_frame, "i", "indirect", 1, pp_ai(cb_frame));
             }
