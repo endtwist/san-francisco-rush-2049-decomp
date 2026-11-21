@@ -2727,3 +2727,107 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+# ---- rest lane L09: the car-select screen (game/frontend/fe10_carfns1.c) and the cheats screen (game/frontend/fe10_cheats.c)
+#   One element of the car-select screen: a scene-node pair shown for a row or a title piece (64 bytes). kind is the row kind (rows only), node the scene node
+#   (-1 none), level the row's highlight (the turntable's spin angle), the 3 x 3 matrix and position the node is placed with, alpha the row's fade.
+struct CarSelectElement 64
+  kind   0  u32
+  node   4  s32
+  level  8  f32
+  matrix 12 f32[9]
+  pos    48 f32[3]
+  alpha  60 u8
+#   Per player (four, 2816 bytes each): the 19 option rows, their 19 echoes (the second node pair of every row), then the six title pieces (banner,
+#   turntable, the two player-ready marks, the two all-ready marks).
+struct CarSelectScreen 2816
+  rows    0    CarSelectElement[19:64]
+  echoes  1216 CarSelectElement[19:64]
+  titles  2432 CarSelectElement[6:64]
+root car_select_screens 0x803AF9A8 CarSelectScreen 4 fixed
+#   the row kinds a player's option list holds (the first row_count of the 19 words)
+struct CarSelectRowKinds 76
+  kind 0 u32[19]
+root car_select_row_kinds 0x803BA060 CarSelectRowKinds 4 fixed
+#   four stat factors (a 16-byte record), one record per option of a car part; the product over the five parts of a player's choices is car_select_stats
+struct CarSelectFactors 16
+  v 0 f32[4]
+root car_select_stats 0x803BA190 CarSelectFactors 4 fixed
+root factor_colour 0x803B28C8 CarSelectFactors 8 fixed
+root factor_trans 0x803B2948 CarSelectFactors 3 fixed
+root factor_engine 0x803B2978 CarSelectFactors 9 fixed
+root factor_tire 0x803B2A08 CarSelectFactors 5 fixed
+root factor_frame 0x803B2A58 CarSelectFactors 16 fixed
+#   the option chosen for a car part: the table is a row of 13 defaults (one byte a car) and a row of 13 a player after it (the generated block has the
+#   first byte of the first player's row as `current`): choice[13 * player + car]
+extend car_colour
+  choice 13 s8[52]
+extend car_trans
+  choice 13 s8[52]
+extend car_engine
+  choice 13 s8[52]
+extend car_tire
+  choice 13 s8[52]
+extend car_frame
+  choice 13 s8[52]
+#   the scene nodes of a player's two arrows, and of the eleven car previews of player 0 (52 bytes each: node, shadow node)
+struct CarSelectArrowNodes 8
+  node 0 s32[2]
+root car_select_arrow_nodes 0x803B25CC CarSelectArrowNodes 4 fixed
+struct CarSelectPreview 52
+  node   0 s16
+  shadow 2 s16
+root car_select_previews 0x803B2618 CarSelectPreview 11 fixed
+struct CarSelectBox 4
+  box 0 ptr arr_80116DE4
+root car_select_boxes 0x803B9FC0 CarSelectBox 4 fixed
+global car_select_selected 0x803B9FD0 s8 4
+global car_select_confirmed 0x803BA028 s8 4
+global car_select_all_confirmed 0x803BA02C s8
+global car_select_cursor 0x803B28B8 s32 4
+global car_select_row_count 0x803BA050 s32 4
+global car_select_rows_built 0x803B9B90 u32 4
+global car_select_rows_snap 0x803B9BA0 u32 4
+global car_select_part_sound 0x803BA1D0 s32 4
+#   the easing steps: 0 .. 3 the camera height of a player, 4 .. 7 the row y of a player
+global car_select_ease_step 0x803BA200 f32 8
+global car_select_option_mask 0x803B3020 s8 16
+global car_select_ghost_rows 0x803AF980 u32
+global car_select_row_names 0x803AF984 u32 9
+global car_select_row_color 0x803B305C u32
+global car_select_split_scale 0x803B3060 f32
+global car_select_fade_color 0x803B3064 u32
+global car_select_title_node 0x803B25C8 s32
+global car_select_blit 0x803B28AC ptr
+ptrglobal car_select_blit Blit
+global car_select_open 0x803B28A8 u8
+global car_select_shown_car 0x803BA018 s16 4
+#   layout constants the overlay's data holds: the row window (camera scale, row pitch, x, window top, window bottom, focal length, plane depth), the highlight
+#   (turntable period, turntable scale, tilt, highest level, rise per second, fall per second) and the title pieces (tilt, then positions)
+array car_select_row_layout 0x803B25AC f32 7 fixed
+array car_select_highlight_layout 0x803B9610 f32 6 fixed
+array car_select_title_layout 0x803B96F8 f32 10 fixed
+#   the texture names of the screen's pieces (strings in the overlay's data)
+array car_select_texture_names 0x803B8630 u8 64 fixed
+#   a model record of the car-select screen (24 bytes, 52 of them from 0x803BA2F0): fe_car_models_reset clears them
+struct CarSelectModel 24
+  shown        0  u8
+  hide_pending 1  u8
+  tire_set     2  u8
+  ready        3  u8
+  sound        4  s32
+  colour       8  u8[3]
+  tire         12 s32
+  option_a     16 f32
+  option_b     20 f32
+root car_select_models 0x803BA2F0 CarSelectModel 52 fixed
+# the cheats screen: the screen's blit and the code record in play (the 21 code records of 164 bytes: the cheat codes are a sequence of words), the menu
+# value of the first item (the tail lock)
+struct CheatCode 164
+  words 0 u32[41]
+root cheat_codes 0x803B3460 CheatCode 21 fixed
+global cs_handle 0x803B3090 ptr
+ptrglobal cs_handle Blit
+global cheat_seq 0x803B4278 ptr
+ptrglobal cheat_seq CheatCode
+extend cheats
+  tail_lock_value 0 s16
