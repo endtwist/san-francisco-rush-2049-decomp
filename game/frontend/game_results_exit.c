@@ -135,7 +135,7 @@ void pp_game_results_exit(s32 arg)
                 screen_dim_curve_set(row->pos[2] - 10.0f);
                 w2_project(player, row->pos, out);
                 k = i == 10 ? 35.0f : i == 11 ? 55.0f : 45.0f;
-                d = ((k * scale) * 300.0f) / mainui.layout_depth;
+                d = ((k * scale) * 300.0f) / board_layout.depth;
                 x = pp_f2i_s32((f32)out[0] - d);
                 y = out[1];
                 text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
@@ -154,7 +154,7 @@ void pp_game_results_exit(s32 arg)
                     u32 s;
 
                     w2_project(player, NAT_AT(results_rows, player * 17 + 12).pos, out);
-                    x = pp_f2i_s32((f32)out[0] - d2 / mainui.layout_depth);
+                    x = pp_f2i_s32((f32)out[0] - d2 / board_layout.depth);
                     sel = NAT_AT(paks, rec->port).rumble_pak;
                     y = out[1];
                     if (sel == 0)
