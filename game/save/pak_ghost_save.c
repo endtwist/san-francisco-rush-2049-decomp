@@ -28,12 +28,14 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 #undef pak_ghost_save   /* rom_calls.h: the registry call macro of this function */
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
 
 #define LOCK 0x80152770u
+#define NOTE_NAME_BYTES 40   /* the name buffer of the original's frame (+0x90 .. +0xB8) */
 
 static PakEntry *entry_of(PakEntrySlot *link)
 {
@@ -113,11 +115,20 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     /* the entry the note is made for is the slot's entry in every case */
     entry = entry_of(slot);
     size = heap_block_size(nat_map_n64(entry->image));
-    ext = ghost->mode != 0 ? 0x801211ECu : 0x801211F0u;
+    ext = ghost->mode != 0 ? nat_map_n64(ghost_note_suffix_mode_set) : nat_map_n64(ghost_note_suffix_mode_clear);
     if (profile == NULL || profile->object == NULL || profile->object->note == NULL || profile->object->note->note == NULL)
         pp_fault("pak_ghost_save: profile without a note", 0);
-    pp_call_i(0x80004990u, "iiiii", "sprintf", 5, pp_ai(name_n64), pp_ai(0x801211E4u), pp_ai(nat_map_n64(&profile->object->note->note->name[0])),
-              pp_ai((u32)(ghost->player + 1)), pp_ai(ext));
+    {
+        char note_name[NOTE_NAME_BYTES];
+
+        memset(note_name, 0, sizeof note_name);
+        NAT_LOAD_BYTES(name_n64, (u8 *)note_name, NOTE_NAME_BYTES);
+        NAT_CALL(pp_call_i(0x80004990u, "iiiii", "sprintf", 5, pp_ai(name_n64), pp_ai(nat_map_n64(ghost_note_format)), pp_ai(nat_map_n64(&profile->object->note->note->name[0])),
+                           pp_ai((u32)(ghost->player + 1)), pp_ai(ext)),
+                 nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->object->note->note->name[0], ghost->player + 1,
+                             ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear));
+        NAT_STAGE_BYTES(name_n64, (const u8 *)note_name, NOTE_NAME_BYTES);
+    }
     opened = (u32)pak_note_open((u32)port, name_n64, 0x801211F4u, (u32)size, 0x3544u, 0x4E525545u);
     if (opened == 0)
         return 0;

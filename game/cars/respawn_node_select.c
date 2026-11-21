@@ -33,6 +33,8 @@
 #include "native/nat_road_table.h"
 #include "rom_calls.h"
 
+extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
+
 #undef race_branch_remap
 
 void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
@@ -268,7 +270,7 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
         f32 prod;
         f32 f0;
 
-        pp_call_v(0x8038CA24u, "i", "func_8038CA24", 1, pp_ai((u32)(s32)car->slot_7C6));
+        NAT_CALL(pp_call_v(0x8038CA24u, "i", "func_8038CA24", 1, pp_ai((u32)(s32)car->slot_7C6)), battle_player_reset((s32)car->slot_7C6));
         cnt = map_net;
         fc = (f32)cnt;
         seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u);

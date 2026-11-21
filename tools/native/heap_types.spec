@@ -2889,3 +2889,8 @@ struct BlitDescriptor 36
   animfunc 28 u32
   animid 32 u32
 root track_blit_descriptors 0x803B7A6C BlitDescriptor 17 fixed
+
+# ---- lane L14 (save/pak_ghost_save.c): the note name of a ghost is "<profile note name><player + 1><suffix>" (sprintf of the format and one of two suffixes by the mode byte): ROM strings
+array ghost_note_format 0x801211E4 u8 8 fixed
+array ghost_note_suffix_mode_set 0x801211EC u8 4 fixed
+array ghost_note_suffix_mode_clear 0x801211F0 u8 4 fixed

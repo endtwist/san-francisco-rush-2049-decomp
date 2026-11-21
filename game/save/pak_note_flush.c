@@ -27,11 +27,14 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 #undef pak_note_flush       /* rom_calls.h: the registry call macro of this function */
 #undef pak_dirty_next       /* native functions called directly */
 #undef pak_dirty_mark
 #undef pak_port_dirty_refresh
+
+extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
 
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
@@ -98,8 +101,9 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 }
                 rom_osSendMesg(PAK_QUEUE, 0, 0);
                 pak.error_port = (s8)port;
-                pp_call_i(pak_80144008.error_callback, "iiiiiii", "pak_error_callback", 7, pp_ai((u32)port), pp_ai(pk->status), pp_ai(0), pp_ai(0),
-                          pp_ai(nat_map_n64(flags) + 3u), pp_ai(nat_map_n64(flags) + 2u), pp_ai(0));
+                NAT_CALL(pp_call_i(pak_80144008.error_callback, "iiiiiii", "pak_error_callback", 7, pp_ai((u32)port), pp_ai(pk->status), pp_ai(0), pp_ai(0),
+                                   pp_ai(nat_map_n64(flags) + 3u), pp_ai(nat_map_n64(flags) + 2u), pp_ai(0)),
+                         pak_error_box((u32)port, (s32)pk->status, 0, 0, nat_map_n64(flags) + 3u, nat_map_n64(flags) + 2u, 0));
                 pak.error_port = -1;
                 pak_lock_take(NAT_FRAME_SLOT(0x70, 0x3C));
                 if ((*flags & 0xFFu) != 0) {

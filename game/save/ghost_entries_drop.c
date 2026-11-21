@@ -22,8 +22,11 @@
 
 void pp_ghost_entries_drop(u32 identifier);
 
-#define GHOST_LIST 0x8012E6D8u     /* the ghost list header: its head word (+8) is ghost_refs_a */
-#define PENDING_LIST 0x80152020u   /* the pending list header: its head word (+8) is ghost_refs_b */
+/* the list header record the list routines take by address: its head word (+8) is the root ghost_refs_a (ghost list) or ghost_refs_b (pending list) */
+static u32 list_header(const void *head_word)
+{
+    return nat_map_n64(head_word) - 8u;
+}
 
 /* the object of a node of the first list (it holds the id and the link to the next node) */
 static GhostRefA *object_a(GhostRefA *node)
@@ -53,13 +56,13 @@ void pp_ghost_entries_drop(u32 identifier)
                     NAT_AT(players, i).handle_48 = NULL;
             }
             records_remove_owner(nat_map_n64(node));
-            list_remove(GHOST_LIST, nat_map_n64(node));
+            list_remove(list_header(&ghost_refs_a), nat_map_n64(node));
             return;
         }
     }
     for (pending = ghost_refs_b.first; pending != NULL; pending = object_b(pending)->next) {
         if ((u32)object_b(pending)->id == identifier) {
-            list_remove(PENDING_LIST, nat_map_n64(pending));
+            list_remove(list_header(&ghost_refs_b), nat_map_n64(pending));
             pending->next = NULL;
             return;
         }

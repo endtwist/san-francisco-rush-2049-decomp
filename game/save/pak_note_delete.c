@@ -23,14 +23,17 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 #undef pak_note_delete      /* rom_calls.h: the registry call macro of this function */
+
+extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
+extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pak_note_delete(PakNoteHandle *node);
 
 #define PAK_QUEUE 0x801497D0u
 #define PAK_QUEUE_BUF 0x801527E4u
-#define PAK_FREE_LIST 0x801460E0u
 
 static void delete_lock_take(u32 *msg_cell)
 {
@@ -67,8 +70,9 @@ void pak_note_delete(PakNoteHandle *node)
         ctl->status = (u32)pak_err_map(result);
         rom_osSendMesg(PAK_QUEUE, 0, 0);
         pak.error_port = (s8)port;
-        pp_call_v(pak_80144008.error_callback, "iiiiiii", "indirect", 7, pp_ai((u32)port), pp_ai(ctl->status), pp_ai(0), pp_ai(0),
-                  pp_ai(nat_map_n64(retry)), pp_ai(nat_map_n64(retry) + 4u), pp_ai(0x8008A6A4u));
+        NAT_CALL(pp_call_v(pak_80144008.error_callback, "iiiiiii", "indirect", 7, pp_ai((u32)port), pp_ai(ctl->status), pp_ai(0), pp_ai(0),
+                           pp_ai(nat_map_n64(retry)), pp_ai(nat_map_n64(retry) + 4u), pp_ai(0x8008A6A4u)),
+                 pak_error_box((u32)port, (s32)ctl->status, 0, 0, nat_map_n64(retry), nat_map_n64(retry) + 4u, 0x8008A6A4u));
         pak.error_port = -1;
         for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
             if (node == cur) {
@@ -86,7 +90,7 @@ void pak_note_delete(PakNoteHandle *node)
     }
     osPfsFreeBlocks(nat_map_n64(ctl) + 12u, nat_map_n64(ctl) + 120u);
     if (req->func != 0) {
-        pp_call_v(req->func, "i", "indirect", 1, pp_ai(nat_map_n64(node)));
+        NAT_CALL(pp_call_v(req->func, "i", "indirect", 1, pp_ai(nat_map_n64(node))), pp_ghost_entries_drop(nat_map_n64(node)));
     }
     NAT_AT(ctl->file_size, file) = 0;
     buf = (u32)req->enabled;
@@ -97,7 +101,7 @@ void pak_note_delete(PakNoteHandle *node)
         req->enabled = 0;
     }
     list_remove(nat_map_n64(&NAT_AT(pak_note_lists, node->note->port)), nat_map_n64(node));
-    list_insert_before(PAK_FREE_LIST, nat_map_n64(node), nat_map_n64(pak_801460E0.head));
+    list_insert_before(nat_map_n64(&pak_801460E0), nat_map_n64(node), nat_map_n64(pak_801460E0.head));
     rom_osSendMesg(PAK_QUEUE, 0, 0);
 }
 
