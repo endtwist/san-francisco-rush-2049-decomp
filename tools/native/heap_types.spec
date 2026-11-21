@@ -1079,6 +1079,11 @@ struct PakEntry 44
   name    10 u8[13]
   ident_a 24 s32
   ident_b 28 s32
+#   (round 5, U3: pak_note_scan, pak_ghost_save) the best time (+32, the list is sorted by it), the word the scan zeroes (+36), and the data handle (+40): the handle slot
+#   of the note's image, whose word is the ghost block (GhostHandle -> GhostHeader); the scan clears it again once the summary fields are copied
+  score   32 f32
+  w36     36 s32
+  data    40 ptr GhostHandle
 root pak_entries 0x8013F390 PakEntry 64 fixed
 struct PakEntrySlot 4
   entry 0 ptr PakEntry
@@ -1164,9 +1169,13 @@ struct PakNote 76
   next    0  ptr PakNoteHandle
   prev    4  ptr PakNoteHandle
   func    8  u32
+#   (round 5, U3) the second callback of a ghost note (0x800949D4, ghost_ref_replace: pak_note_scan, pak_ghost_entry_add and pak_ghost_save store it), a code address as func is
+  func2   12 u32
   port    16 u8
   file    17 u8
   name    18 u8[14]
+#   the note's extension, 4 bytes (pak_str_decode of byte 53: the suffix pak_note_scan compares with the ghost suffix)
+  ext     53 u8[4]
   image   36 u32
   bound   40 u32
   length  64 u32

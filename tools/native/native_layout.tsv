@@ -2477,10 +2477,6 @@ root	no_brake		0x8013F2FC	0	1	1	1	be	s8				12
 root	arr_8013F300		0x8013F300	0	4	32	4	be	u32				4
 root	arr_8013F380		0x8013F380	0	2	8	2	be	u16				1
 root	pak_entries		0x8013F390	0	44	64	44	be	struct	PakEntry			
-root	arr_8013FE8C		0x8013FE8C	0	1	1	4	be	u8				1
-root	arr_8013FE8D		0x8013FE8D	0	1	1	4	be	u8				1
-root	arr_8013FE8E		0x8013FE8E	0	1	1	4	be	u8				1
-root	arr_8013FE8F		0x8013FE8F	0	1	1	4	be	u8				1
 root	arr_8013FE90		0x8013FE90	0	1	8	1	be	u8				2
 root	car_model_slots		0x8013FE98	0	24	32	24	be	struct	CarModelSlot			
 root	unk_8013FE9A		0x8013FE9A	0	38	1	38	be	struct	unk_8013FE9A_t			
@@ -2661,11 +2657,10 @@ root	arr_80144DA4		0x80144DA4	0	4	1	4	be	f32				1
 root	best_lap		0x80144DA8	0	4	4	4	be	f32				6
 root	snd_voices_total		0x80144DB8	0	4	1	4	be	s32				1000000
 root	pak_notes		0x80144DC0	0	76	64	76	be	struct	PakNote			
-root	unk_80146080		0x80146080	0	4	1	4	be	u32				2
-root	unk_801460A9		0x801460A9	0	47	1	47	be	struct	unk_801460A9_t			
 root	unk_801460B8		0x801460B8	0	4	1	4	be	u32				1
 root	ghost		0x801460C0	0	236	1	236	be	struct	ghost_t			
 root	unk_801460C8		0x801460C8	0	4	1	4	be	s32				5
+root	unk_801460CC		0x801460CC	0	4	3	4	be	s32				845190
 root	unk_801460D8		0x801460D8	0	4	1	4	be	s32				1
 root	pak_801460E0		0x801460E0	0	16	1	16	be	struct	pak_801460E0_t			
 root	ghost_save		0x801460F0	0	89	1	89	be	struct	ghost_save_t			
@@ -35595,6 +35590,9 @@ member	PakEntry	hhigh	0x9	17	1	1	1	be	u8			heap_types.spec	20
 member	PakEntry	name	0xA	18	1	13	1	be	u8			heap_types.spec	20
 member	PakEntry	ident_a	0x18	32	4	1	4	be	s32			heap_types.spec	20
 member	PakEntry	ident_b	0x1C	36	4	1	4	be	s32			heap_types.spec	20
+member	PakEntry	score	0x20	40	4	1	4	be	f32			heap_types.spec	20
+member	PakEntry	w36	0x24	44	4	1	4	be	s32			heap_types.spec	20
+member	PakEntry	data	0x28	48	4	1	4	be	ptr	GhostHandle		heap_types.spec	20
 member	PakEntrySlot	entry	0x0	0	4	1	4	be	ptr	PakEntry		heap_types.spec	20
 member	GhostRefA	next	0x0	0	4	1	4	be	ptr	GhostRefA		heap_types.spec	20
 member	GhostRefA	id	0x8	8	4	1	4	be	s32			heap_types.spec	20
@@ -35635,13 +35633,15 @@ member	ProfileRef	slot	0x0	0	4	1	4	be	ptr	ProfileSlot		heap_types.spec	20
 member	PakNote	next	0x0	0	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	PakNote	prev	0x4	8	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	PakNote	func	0x8	16	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	port	0x10	20	1	1	1	be	u8			heap_types.spec	20
-member	PakNote	file	0x11	21	1	1	1	be	u8			heap_types.spec	20
-member	PakNote	name	0x12	22	1	14	1	be	u8			heap_types.spec	20
-member	PakNote	image	0x24	36	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	bound	0x28	40	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	length	0x40	44	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	enabled	0x48	48	4	1	4	be	s32			heap_types.spec	20
+member	PakNote	func2	0xC	20	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	port	0x10	24	1	1	1	be	u8			heap_types.spec	20
+member	PakNote	file	0x11	25	1	1	1	be	u8			heap_types.spec	20
+member	PakNote	name	0x12	26	1	14	1	be	u8			heap_types.spec	20
+member	PakNote	image	0x24	40	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	bound	0x28	44	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	ext	0x35	48	1	4	1	be	u8			heap_types.spec	20
+member	PakNote	length	0x40	52	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	enabled	0x48	56	4	1	4	be	s32			heap_types.spec	20
 member	PakNoteHandle	note	0x0	0	4	1	4	be	ptr	PakNote		heap_types.spec	20
 member	ResSlot	f0	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	ResSlot	loaded	0x1	1	1	1	1	be	s8			heap_types.spec	20
@@ -42597,9 +42597,6 @@ member	unk_801449AE_t	unk_27C	0x27C	364	2	1	2	be	u16			access trace	1
 member	unk_801449AE_t	unk_27E	0x27E	368	4	5	4	be	u32			access trace	110
 member	unk_80144D62_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_80144D62_t	unk_3E	0x3E	4	4	1	4	be	u32			access trace	1
-member	unk_801460A9_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
-member	unk_801460A9_t	unk_1	0x1	1	1	1	1	be	u8			access trace	1
-member	unk_801460A9_t	unk_23	0x23	4	4	3	4	be	s32			access trace	845190
 member	unk_80149790_t	unk_0	0x0	0	4	1	4	be	s32			access trace	18
 member	unk_80149790_t	unk_18	0x18	4	4	1	4	be	u32			access trace	211052
 member	unk_80149790_t	unk_1C	0x1C	8	4	1	4	be	u32			access trace	211030
