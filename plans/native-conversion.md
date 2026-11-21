@@ -2342,14 +2342,15 @@ Code only; diffcheck, mutation and G-ram run once at the end (owner decision). F
   `text_pulse_update`: the one target each of the recorded sessions and of the static call sites).
 - Direct calls are written `NAT_CALL(registry call with the N64 operands, direct call)`: the first argument runs only under the harness (`nat_stage.h`) and vanishes at the switch.
 
-Measured (`rest_plan.py` counting rules, the twelve files): address uses (`pp_ld_*`, `pp_st_*`, `pp_copy`, `pp_zero`, `pp_p`, `pp_call_*`, `CI(`, `CV(`, `F(`) 489 before, 14 after, of which 8 stand in harness-only replay
-arms of `NAT_CALL` (6 outside them); `#define`d 0x80xxxxxx addresses 62 before, 47 after (45 are `input.h`).
+Measured (`rest_plan.py` counting rules, the twelve files): address uses (`pp_ld_*`, `pp_st_*`, `pp_copy`, `pp_zero`, `pp_p`, `pp_call_*`, `CI(`, `CV(`, `F(`) 489 before, 16 after: 11 of the 16 only run under the harness
+(8 in `NAT_CALL` replay arms, 3 in the `static` helpers `replay_v0`, `replay_prim_alloc`, `replay_poly_record_set` that only those arms call) and 5 are real registry calls (listed below); `#define`d 0x80xxxxxx addresses
+62 before, 45 after (all in `input.h`). Builds: `game/runtime` library (1172 port objects, 91 hand objects) with `-j2`, clean; no test run.
 
 Left, with the reason:
 - `input/input.h` (45 address defines): read by `input/input.c` and `input/test_input.c` (the stand-alone controller module on the core memory, not lane files); they go with that module.
 - `fe_screen_dispatch.c`: the twelve front-end overlay screen handlers (0x8038.... to 0x803A....) exist only as ROM code (no C function): one registry call on the entry address (`fe_overlay_screen`).
 - `battle_apply_damage.c` (`battle_kill_credit`): the only implementation is the core-memory hand port (`battle_adapters.c` / `battle/src`), no native function; `battle_round_text_draw.c`
-  (`text_sprintf` 0x800B4360): a ROM-only variadic with no port; `prompt_box_update.c` (`sprintf`, the libultra queue lock) and `battle_*` queue locks: libultra / libc routines without a native function.
+  (`text_sprintf` 0x800B4360): a ROM-only variadic with no port; `prompt_box_update.c` (`sprintf`, the libultra queue lock) and `battle_round_text_draw.c` (queue lock): libultra / libc routines without a native function.
 - `battle_scorch_place.c` `trk_surface_probe`: its native form takes the grid, polygon table and lists that the thunk gathers (no direct call with the state alone).
 - `fe10_attract.c` `pool_node_remove`: takes the pool and node by their link words (`nat_links.h` shadows), the model has no typed pool.
 - `prompt_box_update.c` thunk: the poll callback is a ROM overlay routine called by the address the caller passes (one registry call in the thunk).
