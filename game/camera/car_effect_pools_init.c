@@ -7,8 +7,7 @@
  * offsets 0, 84, 168, 252 and 336) as unused (-1), and clears the s16 at
  * 0x8013C094.
  *
- * Native: the transform table is blast_effects_8013C238[50] (the word is the handle xform_alloc returns, an address the model holds as
- * u32 until the xform pool is typed), the effect records car_effect_recs[] and the particle pools car_particle_pools[] (spec structs,
+ * Native: the transform table is blast_effects_8013C238[50] (each word points at the element of xform_pool xform_alloc returns), the effect records car_effect_recs[] and the particle pools car_particle_pools[] (spec structs,
  * five slot handles each), the slot counter blast_effects.next_slot.
  *
  * ROM: 0x800AF51C (196 bytes)
@@ -27,7 +26,7 @@ void car_effect_pools_init(void)
     s16 i;
 
     for (i = 0; i < 50; i++)
-        blast_effects_8013C238[i].node = (u32)xform_alloc();   /* the transform's handle word: the model holds it as u32 until the xform pool is typed */
+        blast_effects_8013C238[i].node = (Xform *)nat_ptr((u32)xform_alloc());   /* an element of xform_pool */
     for (i = 0; i < 6; i++) {
         car_effect_recs[i].handle = -1;
         car_particle_pools[i].handle_4 = -1;

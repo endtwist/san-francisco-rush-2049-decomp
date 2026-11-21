@@ -2517,3 +2517,6 @@ struct FogColor 3
   b 2 u8
 extend battle_state
   fog 4 FogColor[19:3]
+# ---- round 5, U3-pak-save (blast_effect_spawn, pak_note_scan, pak_ghost_entry_add, pak_ghost_save, pak_note_check_repair, ghost_save_update)
+#   the 50 transforms blast_effect_spawn positions at a car or a point (car_effect_pools_init allocates them with xform_alloc): each word is an element of xform_pool
+ptrfield blast_effects_8013C238_t 0 Xform

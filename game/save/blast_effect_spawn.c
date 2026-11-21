@@ -14,109 +14,142 @@
  * plays a 3D sound: cue 0x2D for level 1.0 or more, 0x45 for 0.5 or more,
  * otherwise 0x2F.
  *
+ * Native: the source is an s16 car index (attach set) or three floats (a position); in the first branch the original reads the s16 at the source
+ * whatever `attach` is, which for a position is the high half of x (nat_f32_bits >> 16). The effect records are EffectNode (effect_node_pool, linked through
+ * freelist), the car's follow node CarEffectRec, the 50 ring slots Xform elements of xform_pool (blast_effects_8013C238[].node) and the cars CarData. The nodes,
+ * the scene nodes, car_explosion_spawn, mat3_copy and voice_play_3d stay registry calls (nat_ptr / nat_map_n64 addresses). A car index outside the six
+ * cars, or a ring slot with no transform, is a fault.
+ *
  * ROM: 0x800AF06C (1200 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bits.h"
+#include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
-#include "records.h"
+#undef blast_effect_spawn   /* rom_calls.h: the registry call macro of this function */
 
-void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue);
+void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
 
-#define FREELIST 0x801391F0u               /* singly linked list of active records */
-#define CARS     0x80152818u               /* 0x3B8-byte car records */
-
-void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
+/* the effect node effect_node_alloc hands out (an N64 address of the pool), 0: none left */
+static EffectNode *node_alloc(void)
 {
-    u32 rec, slot;
-    s32 v0;
+    u32 n64 = (u32)effect_node_alloc();
 
-    if (pp_ld_s8(0x80156994u) == 0) {
-        s32 m = LD(g_track_index);
+    return n64 != 0 ? (EffectNode *)nat_ptr(n64) : NULL;
+}
+
+void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
+{
+    s16 car;
+    EffectNode *rec;
+    Xform *slot;
+    s32 handle;
+
+    if (attach != 0)
+        car = *(const s16 *)src;
+    else
+        car = (s16)(nat_f32_bits(((const f32 *)src)[0]) >> 16);
+    if (unk_80156994 == 0) {
+        s32 m = track_index;
         if (m >= 0 && m < 6) {
-            car_explosion_spawn((s32)pp_ld_s16(src));
+            car_explosion_spawn((s32)car);
             return;
         }
     }
-    if (attach != 0 && LD(g_num_humans) < 4) {
-        u32 saved = pp_ld_u32(0x8011B554u);
-        s16 car = pp_ld_s16(src);
-        u32 t0 = effect_node_alloc();
-        if (t0 != 0) {
-            u32 v1 = 0x80154FD8u + (u32)(s32)car * 60u;
-            u32 cr;
-            s32 h, nh;
-            pp_st_u32(t0 + 0x14, 0x80090B68u);
-            pp_st_s16(t0 + 8, car);
-            pp_st_f32(t0 + 0x10, pp_ld_f32(0x801543CCu));
-            mat3_copy(0x8011418Cu, v1 + 4);
-            cr = CARS + (u32)(s32)pp_ld_s16(t0 + 8) * 0x3B8u;   /* ROM reloads the index from 0x14a(sp) */
-            cr = CARS + (u32)(s32)car * 0x3B8u;
-            h = pp_ld_s32(v1);
-            pp_st_f32(v1 + 0x28, pp_ld_f32(cr + 0x8));
-            STR(track_10292, v1, pos_y, pp_ld_f32(cr + 0xC));
-            STR(track_10292, v1, pos_z, pp_ld_f32(cr + 0x10));
-            if (h != -1)
-                scene_node_free((s32)(s16)h, 0, 0);
-            nh = scene_node_create(pp_ld_u16(0x80142906u), v1 + 4, -1, 0x42000u);
-            pp_st_s32(v1, nh);
-            STR(track_10292, v1, alpha, 0xF0);
-            pp_st_u8(v1 + 0x35, 0);
-            ST(models, nh, v3C, saved);
-            pp_st_f32(v1 + 0x38, pp_ld_f32(0x80123C00u));
-            pp_st_u32(t0, LD(freelist));
-            ST(freelist, t0);
+    if (attach != 0 && num_humans < 4) {
+        u32 saved = unk_8011B554;
+        EffectNode *follow = node_alloc();
+
+        if (follow != NULL) {
+            CarEffectRec *ring = &NAT_AT(car_effect_recs, car);
+            const CarData *vehicle = &NAT_AT(game_car, car);
+            s32 old;
+
+            follow->unk_14 = 0x80090B68u;          /* callback: the follow node's update */
+            follow->state = car;
+            follow->value = race_clock;
+            mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&ring->mat[0]));
+            old = ring->handle;
+            ring->position[0] = vehicle->pos[0];
+            ring->position[1] = vehicle->pos[1];
+            ring->position[2] = vehicle->pos[2];
+            if (old != -1)
+                scene_node_free((s32)(s16)old, 0, 0);
+            handle = scene_node_create(NAT_AT(texframes, 163).tex_id_0, nat_map_n64(&ring->mat[0]), (u32)-1, 0x42000u);
+            ring->handle = handle;
+            ring->alpha = 0xF0;
+            ring->phase = 0;
+            NAT_AT(models, handle).v3C = saved;
+            ring->delay = unk_80123C00;
+            follow->next = freelist;
+            freelist = follow;
         }
     }
-    rec = effect_node_alloc();
-    if (rec == 0)
+    rec = node_alloc();
+    if (rec == NULL)
         return;
-    slot = pp_ld_u32(0x8013C238u + (u32)(s32)LD(blast_effects.next_slot) * 4u);
-    mat3_copy(0x8011418Cu, slot);
-    pp_st_u32(rec + 0x14, 0x800908A0u);
-    pp_st_f32(rec + 0x10, pp_ld_f32(0x80123C04u));
+    slot = NAT_AT(blast_effects_8013C238, blast_effects.next_slot).node;
+    if (slot == NULL)
+        pp_fault("blast_effect_spawn: ring slot without a transform", 0);
+    mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&slot->m[0]));
+    rec->unk_14 = 0x800908A0u;                     /* callback: the effect's update */
+    rec->value = unk_80123C04;
     if (attach != 0) {
-        u32 cr;
-        pp_st_s16(rec + 8, pp_ld_s16(src));
-        cr = CARS + (u32)(s32)pp_ld_s16(rec + 8) * 0x3B8u;
-        STR(hud_options_x, slot, pos_x, pp_ld_f32(cr + 0x8));
-        cr = CARS + (u32)(s32)pp_ld_s16(rec + 8) * 0x3B8u;
-        STR(hud_options_x, slot, pos_y, pp_ld_f32(cr + 0xC));
-        cr = CARS + (u32)(s32)pp_ld_s16(rec + 8) * 0x3B8u;
-        STR(hud_options_x, slot, pos_z, pp_ld_f32(cr + 0x10));
+        const CarData *vehicle;
+
+        rec->state = *(const s16 *)src;
+        vehicle = &NAT_AT(game_car, rec->state);
+        slot->pos_x = vehicle->pos[0];
+        slot->pos_y = vehicle->pos[1];
+        slot->pos_z = vehicle->pos[2];
     } else {
-        pp_st_s16(rec + 8, -1);
-        STR(hud_options_x, slot, pos_x, pp_ld_f32(src + 0));
-        STR(hud_options_x, slot, pos_y, pp_ld_f32(src + 4));
-        STR(hud_options_x, slot, pos_z, pp_ld_f32(src + 8));
+        rec->state = -1;
+        slot->pos_x = ((const f32 *)src)[0];
+        slot->pos_y = ((const f32 *)src)[1];
+        slot->pos_z = ((const f32 *)src)[2];
     }
-    pp_st_s16(rec + 4, 0);
-    v0 = scene_node_create(pp_ld_u16(0x80142908u), slot, -1, 0x50000u);
-    pp_st_s16(rec + 6, (s16)v0);
-    pp_st_u32(rec, LD(freelist));
-    ST(freelist, rec);
-    ST(models, pp_ld_s16(rec + 6), scaleA, level);
-    ST(blast_effects.next_slot, (s16)(LD(blast_effects.next_slot) + 1));
-    if (LD(blast_effects.next_slot) >= 50)
-        ST(blast_effects.next_slot, 0);
+    rec->count = 0;
+    handle = scene_node_create(NAT_AT(texframes, 164).tex_id_0, nat_map_n64(slot), (u32)-1, 0x50000u);
+    rec->handle = (s16)handle;
+    rec->next = freelist;
+    freelist = rec;
+    NAT_AT(models, rec->handle).scaleA = level;
+    blast_effects.next_slot = (s16)(blast_effects.next_slot + 1);
+    if (blast_effects.next_slot >= 50)
+        blast_effects.next_slot = 0;
     if (cue == 0)
         return;
     {
         s32 kind;
-        if (1.0f <= level) kind = 0x2D;
-        else kind = 0.5f <= level ? 0x45 : 0x2F;
-        if (LD(g_sfx_enable) == 0)
+
+        if (1.0f <= level)
+            kind = 0x2D;
+        else
+            kind = 0.5f <= level ? 0x45 : 0x2F;
+        if (sfx_enable.unk_0 == 0)
             return;
-        if (kind == -1)
-            return;
-        voice_play_3d(slot + 0x24, 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)pp_ld_s16(rec + 6), 0, 0x80);
+        voice_play_3d(nat_map_n64(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
     }
 }
 
 PPRet pp_thunk_blast_effect_spawn(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_blast_effect_spawn(a[0].v.i, (s32)a[1].v.i, a[2].v.f, (s32)a[3].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    if (a[1].v.i != 0) {
+        s16 car = (s16)nt_rd16(a[0].v.i);
+
+        pp_blast_effect_spawn(&car, (s32)a[1].v.i, a[2].v.f, (s32)a[3].v.i);
+    } else {
+        f32 pos[3];
+
+        pos[0] = nt_rdf(a[0].v.i);
+        pos[1] = nt_rdf(a[0].v.i + 4);
+        pos[2] = nt_rdf(a[0].v.i + 8);
+        pp_blast_effect_spawn(pos, (s32)a[1].v.i, a[2].v.f, (s32)a[3].v.i);
+    }
     return r;
 }
 const PPPortInfo pp_info_blast_effect_spawn = { "blast_effect_spawn", 0x800AF06Cu, "iifi", 'v', 32, pp_thunk_blast_effect_spawn, 'o' };

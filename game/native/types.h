@@ -8344,9 +8344,9 @@ struct arr_8013C098_t {
     f32 trail_b[3];  /* N64 +0xC */
 };
 
-/* blast_effects_8013C238_t: 4 bytes native, 4 bytes N64 */
+/* blast_effects_8013C238_t: 8 bytes native, 4 bytes N64 */
 struct blast_effects_8013C238_t {
-    u32 node;  /* N64 +0x0 */
+    Xform *node;  /* N64 +0x0 */
 };
 
 /* camera_list_8013C300_t: 4 bytes native, 4 bytes N64 */

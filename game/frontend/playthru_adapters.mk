@@ -12,3 +12,4 @@ HAND_SRCS += $(GC)/frontend/fe10_ptcird.c
 # batch 15 lane U
 HAND_SRCS += $(GC)/frontend/fe10_ptu.c
 HAND_SRCS += $(GC)/save/pak_dirty_mark.c $(GC)/save/pak_dirty_next.c $(GC)/save/pak_note_flush.c $(GC)/save/pak_note_flush_locked.c $(GC)/frontend/pak_error_box.c
+HAND_SRCS += $(GC)/save/pak_ghost_save.c $(GC)/save/pak_note_check_repair.c $(GC)/save/pak_ghost_entry_add.c
