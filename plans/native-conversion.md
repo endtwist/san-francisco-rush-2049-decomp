@@ -1837,3 +1837,15 @@ is outside 0..5 (the original reads the car record of a car the table does not h
 
 Shared files touched (additive): `tools/native/heap_types.spec` and the regenerated `game/native/types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md` (`RankWeights`: `first_count`
 +72, `second_count` +74, `third_count` +76, `flag_count` +80, `flag_all_samples_count` +82); `tools/native/converted.tsv` row. `core_tests.sh` passes.
+
+## Round 4, batch B8 (branch `native/r4-B8`)
+
+`profile_load_or_init` is native (`native/types.h`): it takes the `ProfileRef`, tests the note handle of its slot and calls the converted `pp_profile_load` / `pp_profile_init`
+directly (the ROM's private copies of profile_load, profile_init and profile_car_parts_default_set make the same registry calls as those files), then releases the note
+with `pak_note_delete` through the registry with `nat_map_n64(slot->note)`. `dc-inline: 0x800B466C` (the checksum inside `profile_init`).
+
+**Measured.** No session calls the function (NOCASES). 29 targeted seeds (`tools/native/targeted/r4_B8_profile_load_or_init.py`: data already attached, no data, check pass 0 / 1
+combinations, name equal / different, three note pool slots, and four default-profile builds with 13 x 12 part defaults, 21 + 19 x 20 option defaults, 7 modes; the
+memset / memcpy effects and the checksum computed on a word model), result recorded by the unconverted port (`seed_cases.py`, reference tree = `native/loop` with the unconverted
+`pak_block_checksum`). `diffcheck --perturb 24`: 75 valid variants of 623 tried, 92 cases PASS. `--mutate --per 12 --archive`: 1 of 1 killed (one executed mutable site;
+the branches of load and init live in `profile_load.c` / `profile_init.c`, which keep their own evidence). Evidence class kept (V3). `converted.tsv` row added; no shared header touched.

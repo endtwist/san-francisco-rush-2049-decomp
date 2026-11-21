@@ -6785,22 +6785,20 @@
   "via": "native-diffcheck"
  },
  "profile_load_or_init": {
-  "code_lines": 15,
+  "cases": 92,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 15,
-  "killed": 5,
+  "executed_lines": 10,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 122: killed",
-   "' + ' -> ' - ' line 118: killed",
-   "' * ' -> ' + ' line 122: killed",
-   "' * ' -> ' + ' line 118: killed",
-   "' != ' -> ' == ' line 118: killed"
+   "' != ' -> ' == ' line 33: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 5,
-  "sites_total": 5,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/save/profile_load_or_init.c",
-  "src_sha": "06300381b089013ec1dece3b921889226ac0bb76394d6493d7c3a2eb83005c28"
+  "src_sha": "e95f878e3364dbcf2e800ae5990dcd6bd211666a3f138cbf2cc13f78598318bd",
+  "via": "native-diffcheck"
  },
  "profile_mode_get": {
   "cases": 43,
