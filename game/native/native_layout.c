@@ -2286,14 +2286,14 @@ f32 unk_80124324;
 f32 unk_8012432C;
 f32 unk_80124370;
 f32 unk_80124374;
-f32 unk_80124394;
-f32 unk_80124398;
-f32 unk_8012439C;
-f32 unk_801243A0;
-f32 unk_801243A4;
-f32 unk_801243A8;
-f32 unk_801243AC;
-f32 unk_801243B0;
+f32 crash_load_floor_1;
+f32 crash_load_floor_2;
+f32 crash_load_floor_3;
+f32 crash_corner_ratio;
+f32 crash_corner_cut_4;
+f32 crash_corner_cut_3;
+f32 crash_roof_up_slow;
+f32 crash_roof_up_fast;
 f32 unk_801243B4;
 f32 unk_801243B8;
 f32 unk_801243BC;
@@ -456438,14 +456438,14 @@ const NatRoot nat_roots[] = {
     { "unk_8012432C", (void *)&unk_8012432C, 0x8012432Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_80124370", (void *)&unk_80124370, 0x80124370u, 1, 4, 4, -1, 8, 4 },
     { "unk_80124374", (void *)&unk_80124374, 0x80124374u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80124394", (void *)&unk_80124394, 0x80124394u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80124398", (void *)&unk_80124398, 0x80124398u, 1, 4, 4, -1, 8, 4 },
-    { "unk_8012439C", (void *)&unk_8012439C, 0x8012439Cu, 1, 4, 4, -1, 8, 4 },
-    { "unk_801243A0", (void *)&unk_801243A0, 0x801243A0u, 1, 4, 4, -1, 8, 4 },
-    { "unk_801243A4", (void *)&unk_801243A4, 0x801243A4u, 1, 4, 4, -1, 8, 4 },
-    { "unk_801243A8", (void *)&unk_801243A8, 0x801243A8u, 1, 4, 4, -1, 8, 4 },
-    { "unk_801243AC", (void *)&unk_801243AC, 0x801243ACu, 1, 4, 4, -1, 8, 4 },
-    { "unk_801243B0", (void *)&unk_801243B0, 0x801243B0u, 1, 4, 4, -1, 8, 4 },
+    { "crash_load_floor_1", (void *)&crash_load_floor_1, 0x80124394u, 1, 4, 4, -1, 8, 4 },
+    { "crash_load_floor_2", (void *)&crash_load_floor_2, 0x80124398u, 1, 4, 4, -1, 8, 4 },
+    { "crash_load_floor_3", (void *)&crash_load_floor_3, 0x8012439Cu, 1, 4, 4, -1, 8, 4 },
+    { "crash_corner_ratio", (void *)&crash_corner_ratio, 0x801243A0u, 1, 4, 4, -1, 8, 4 },
+    { "crash_corner_cut_4", (void *)&crash_corner_cut_4, 0x801243A4u, 1, 4, 4, -1, 8, 4 },
+    { "crash_corner_cut_3", (void *)&crash_corner_cut_3, 0x801243A8u, 1, 4, 4, -1, 8, 4 },
+    { "crash_roof_up_slow", (void *)&crash_roof_up_slow, 0x801243ACu, 1, 4, 4, -1, 8, 4 },
+    { "crash_roof_up_fast", (void *)&crash_roof_up_fast, 0x801243B0u, 1, 4, 4, -1, 8, 4 },
     { "unk_801243B4", (void *)&unk_801243B4, 0x801243B4u, 1, 4, 4, -1, 8, 4 },
     { "unk_801243B8", (void *)&unk_801243B8, 0x801243B8u, 1, 4, 4, -1, 8, 4 },
     { "unk_801243BC", (void *)&unk_801243BC, 0x801243BCu, 1, 4, 4, -1, 8, 4 },

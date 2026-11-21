@@ -25,7 +25,8 @@
 /* 0x800E0B20 (1580 bytes): per-car crash detection after the physics step (caller
  * 0x800E3724). Sets the crash byte car+0x640 on a body impact, overspeed / spin
  * (not in mode 6) or a roof landing. */
-void crash_detect(u32 car);
+struct Car;
+void crash_detect(struct Car *car);   /* native (crash_detect.c) */
 /* 0x800D138C (360 bytes): the wreck timer of player record `index` (s16 in a0;
  * caller 0x800E56F8): state rec+0x358 0 -> 1 when the crash byte is set (camera,
  * explosion request rec+0xED = -1, time stamp rec+0x10C), 1 -> 2 after 2.25 s

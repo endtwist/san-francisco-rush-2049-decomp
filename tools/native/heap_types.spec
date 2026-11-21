@@ -2727,3 +2727,15 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+# ---- lane L07 (rest of the conversion), crash_detect: its tuning floats (ROM data), named by what the code compares
+#   wheel load levels 1..3: a wheel's load above the first / second / third floor raises the level of the thump
+#   body impact: a corner force counts as long above crash_corner_ratio * the crash threshold; with 4 / 3 long corners the impact speed is cut by the summed length * crash_corner_cut_4 / _3
+#   roof: the up component of the car's axes below crash_roof_up_slow / crash_roof_up_fast counts as upside down for the slow / fast roof cases
+global crash_load_floor_1 0x80124394 f32
+global crash_load_floor_2 0x80124398 f32
+global crash_load_floor_3 0x8012439C f32
+global crash_corner_ratio 0x801243A0 f32
+global crash_corner_cut_4 0x801243A4 f32
+global crash_corner_cut_3 0x801243A8 f32
+global crash_roof_up_slow 0x801243AC f32
+global crash_roof_up_fast 0x801243B0 f32
