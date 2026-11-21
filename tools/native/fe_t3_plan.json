@@ -1,0 +1,3192 @@
+{
+ "branch": "native/rest-fe-plan",
+ "base": "native/loop 55a31d9b",
+ "counts": {
+  "translated": 142,
+  "with_native": 142,
+  "without_native": 0,
+  "translation_lines": 48254,
+  "t3_layer_native_ports": 9,
+  "in_fe_allow": 35
+ },
+ "reach": {
+  "callers_of_layer": {
+   "fe_t3_enter": [
+    "game/frontend/fe_registry.c:fe_invoke"
+   ],
+   "fe_t3_call": [
+    "game/frontend/fe_t3_gen.c (2656 call sites between translations)"
+   ],
+   "fe_frontend_api": [
+    "game/frontend/test/fe_diff.c",
+    "game/frontend/test/fe_nav_demo.c"
+   ],
+   "fe_invoke": [
+    "game/frontend/fe_frontend.c (fe_inv0 / fe_inv1)",
+    "game/frontend/test/fe_diff.c"
+   ]
+  },
+  "reached_by_playable_game": false,
+  "reached_by_mac_build": false,
+  "reached_by_tests": [
+   "game/frontend/test.sh (fe_diff, fe_nav_demo; part of the frontend suite of game/run_all.sh)"
+  ],
+  "built_into": "libgamecore (game/lib.mk lists fe_t3_gen.c, fe_t3.c, fe_registry.c, fe_frontend.c, fe_ext.c, fe_ram.c); nothing outside game/frontend references its symbols"
+ },
+ "lanes": [],
+ "functions": [
+  {
+   "address": "0x80097694",
+   "translated_name": "fe_t3_80097694",
+   "translation_lines": 79,
+   "native": {
+    "file": "game/memory/res_slot_find.c",
+    "function": "res_slot_find",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x800B4200"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_state.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B3D18",
+   "translated_name": "fe_t3_800B3D18",
+   "translation_lines": 161,
+   "native": {
+    "file": "game/audio/text_font_tables_refresh.c",
+    "function": "text_font_tables_refresh",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/objects/object_type_byte3_get.c",
+     "line": "* ROM: 0x800B3D18  text_font_tables_refresh"
+    },
+    {
+     "file": "game/objects/text_glyph_height.c",
+     "line": "* ROM: 0x800B3D18  text_font_tables_refresh"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x800B3F00",
+    "0x800B3F50",
+    "0x800B3FA4",
+    "0x800B41C0",
+    "0x800B4200"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B3F00",
+   "translated_name": "fe_t3_800B3F00",
+   "translation_lines": 22,
+   "native": {
+    "file": "game/objects/text_glyph_height.c",
+    "function": "text_glyph_height",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x8039BB80",
+    "0x803A5358",
+    "0x803A5658"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B3F50",
+   "translated_name": "fe_t3_800B3F50",
+   "translation_lines": 33,
+   "native": {
+    "file": "game/frontend/text_line_height.c",
+    "function": "text_line_height",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x80397FFC",
+    "0x803A1EAC",
+    "0x803A4340",
+    "0x803A44FC",
+    "0x803A5358",
+    "0x803A5948",
+    "0x803A6B50",
+    "0x803A6F2C",
+    "0x803A7B58",
+    "0x803A87D4",
+    "0x803A9088",
+    "0x803A9EEC",
+    "0x803AA3D8",
+    "0x803AAF0C",
+    "0x803AB5FC",
+    "0x803AB848",
+    "0x803ABEC8",
+    "0x803AC54C",
+    "0x803AC7F4",
+    "0x803ACA94",
+    "0x803ACD5C",
+    "0x803ACF5C",
+    "0x803AD0D4",
+    "0x803AD57C",
+    "0x803AE1C0",
+    "0x803AF744"
+   ],
+   "native_callers": [
+    "game/battle/prod/bx_ext_pp.c",
+    "game/frontend/fe_draw_mode_select.c",
+    "game/frontend/fe_frontend.c",
+    "game/frontend/options_menu_setup.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B3FA4",
+   "translated_name": "fe_t3_800B3FA4",
+   "translation_lines": 189,
+   "native": {
+    "file": "game/frontend/text_width.c",
+    "function": "text_width",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x800B71A0",
+    "0x8039BB80",
+    "0x803A1EAC",
+    "0x803A5948",
+    "0x803A7B58",
+    "0x803A87D4",
+    "0x803A9088",
+    "0x803AA3D8",
+    "0x803AB5FC",
+    "0x803AB848",
+    "0x803AE940"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B41C0",
+   "translated_name": "fe_t3_800B41C0",
+   "translation_lines": 28,
+   "native": {
+    "file": "game/frontend/text_spacing_set.c",
+    "function": "text_spacing_set",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x800B4200",
+    "0x803A6A28"
+   ],
+   "native_callers": [
+    "game/debugmenu/debugmenu.c",
+    "game/render/rdl_hud.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B4200",
+   "translated_name": "fe_t3_800B4200",
+   "translation_lines": 76,
+   "native": {
+    "file": "game/frontend/text_font_set.c",
+    "function": "text_font_set",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x800B42F0",
+    "0x800CA3B4"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/hud/hud_speed_bg_anim.c",
+    "game/render/rdl_hud.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B42F0",
+   "translated_name": "fe_t3_800B42F0",
+   "translation_lines": 40,
+   "native": {
+    "file": "game/frontend/font_size_set.c",
+    "function": "font_size_set",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x800CA3B4",
+    "0x80397FFC",
+    "0x8039BB80",
+    "0x803A1EAC",
+    "0x803A4340",
+    "0x803A44FC",
+    "0x803A5358",
+    "0x803A5658",
+    "0x803A5948",
+    "0x803A6A28",
+    "0x803A6B50",
+    "0x803A6F2C",
+    "0x803A7180",
+    "0x803A7620",
+    "0x803A7918",
+    "0x803A7B58",
+    "0x803A87D4",
+    "0x803A8B74",
+    "0x803A9088",
+    "0x803A9EEC",
+    "0x803AA3D8",
+    "0x803AAF0C",
+    "0x803AB5FC",
+    "0x803AB848",
+    "0x803ABEC8",
+    "0x803AC54C",
+    "0x803AC7F4",
+    "0x803ACA94",
+    "0x803ACD5C",
+    "0x803ACF5C",
+    "0x803AD0D4",
+    "0x803AD57C",
+    "0x803ADDA8",
+    "0x803AE1C0",
+    "0x803AE51C",
+    "0x803AE940",
+    "0x803AECE4",
+    "0x803AF744"
+   ],
+   "native_callers": [
+    "game/battle/prod/bx_ext_pp.c",
+    "game/debugmenu/debugmenu.c",
+    "game/frontend/fe10_menudraw.c",
+    "game/frontend/fe_draw_main_menu.c",
+    "game/frontend/fe_draw_mode_select.c",
+    "game/frontend/fe_frontend.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800B71A0",
+   "translated_name": "fe_t3_800B71A0",
+   "translation_lines": 25,
+   "native": {
+    "file": "game/audio/text_center_x.c",
+    "function": "text_center_x",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x803A44FC",
+    "0x803A5358",
+    "0x803A5658",
+    "0x803A5948",
+    "0x803A6B50",
+    "0x803A7180",
+    "0x803A7620",
+    "0x803A7918",
+    "0x803A7B58",
+    "0x803A87D4",
+    "0x803A8B74",
+    "0x803A9088",
+    "0x803A9EEC",
+    "0x803AA3D8",
+    "0x803AAF0C",
+    "0x803AB5FC",
+    "0x803AB848",
+    "0x803ADDA8",
+    "0x803AECE4"
+   ],
+   "native_callers": [
+    "game/battle/src/battle_hud2.c",
+    "game/frontend/fe_draw_main_menu.c",
+    "game/frontend/fe_draw_mode_select.c",
+    "game/frontend/fe_frontend.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800CA3B4",
+   "translated_name": "fe_t3_800CA3B4",
+   "translation_lines": 741,
+   "native": {
+    "file": "game/modes/playgame_state_change.c",
+    "function": "playgame_state_change",
+    "origin": "o",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 3
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x800FD464"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800FBF88",
+   "translated_name": "fe_t3_800FBF88",
+   "translation_lines": 812,
+   "native": {
+    "file": "game/race/race_state.c",
+    "function": "race_state_update",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "registered_in": "game/race/race_adapters.c",
+    "emulated_memory_marks": 31
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/race/race_adapters.c",
+     "line": "* ROM: 0x800FBF88 (2672 bytes)  race_state_update"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x800FD464"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/race/race_adapters.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800FD024",
+   "translated_name": "fe_t3_800FD024",
+   "translation_lines": 168,
+   "native": {
+    "file": "game/physics/attract_state_run.c",
+    "function": "attract_state_run",
+    "origin": "g",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_state.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x800FD464",
+   "translated_name": "fe_t3_800FD464",
+   "translation_lines": 216,
+   "native": {
+    "file": "game/boot/boot_spine.c",
+    "function": "bsp_game_loop",
+    "via": "ROM header",
+    "emulated_memory_marks": 108
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/boot/boot_adapters.c",
+    "game/frontend/fe_frontend.c",
+    "game/runtime/rom_calls.h"
+   ]
+  },
+  {
+   "address": "0x8038A400",
+   "translated_name": "fe_t3_8038A400",
+   "translation_lines": 187,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_pak_check_screen",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/battle/src/battle_core.c",
+     "line": "* ROM: 0x8038A400 (8 bytes)  b_8038A400 (empty function)"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/battle/battle_adapters.c",
+    "game/boot/boot_overlay.c",
+    "game/boot/boot_res.c",
+    "game/core/core.h",
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c",
+    "game/memory/overlay_b_load.c",
+    "game/modes/playgame_state_change.c",
+    "game/render/display_enable.c",
+    "game/runtime/pp_rt.h",
+    "game/track/sync_maxpath_to_checkpoint.c"
+   ]
+  },
+  {
+   "address": "0x8038A634",
+   "translated_name": "fe_t3_8038A634",
+   "translation_lines": 168,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_light",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038DFEC",
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c",
+    "game/frontend/fe10_tracksetup.c"
+   ]
+  },
+  {
+   "address": "0x8038A820",
+   "translated_name": "fe_t3_8038A820",
+   "translation_lines": 387,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_venue_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038ACB0",
+   "translated_name": "fe_t3_8038ACB0",
+   "translation_lines": 142,
+   "native": {
+    "file": "game/frontend/fe10_tracksetup.c",
+    "function": "fe_track_row_ok",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 285
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038AEB0",
+    "0x8038BBB4",
+    "0x8038C5EC",
+    "0x8038DFEC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_trackframe.c"
+   ]
+  },
+  {
+   "address": "0x8038AE50",
+   "translated_name": "fe_t3_8038AE50",
+   "translation_lines": 36,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_snd_stop",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038AEB0",
+    "0x8038B388",
+    "0x8038B3EC",
+    "0x8038B940"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038AEB0",
+   "translated_name": "fe_t3_8038AEB0",
+   "translation_lines": 381,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_venue_load",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038B3EC",
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038B388",
+   "translated_name": "fe_t3_8038B388",
+   "translation_lines": 42,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_snd_release",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038B3EC",
+   "translated_name": "fe_t3_8038B3EC",
+   "translation_lines": 305,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_venue_anim",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038B834",
+   "translated_name": "fe_t3_8038B834",
+   "translation_lines": 97,
+   "native": {
+    "file": "game/frontend/fe10_tracksetup.c",
+    "function": "fe_track_venue_ok",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 285
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038DFEC",
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038B940",
+   "translated_name": "fe_t3_8038B940",
+   "translation_lines": 192,
+   "native": {
+    "file": "game/frontend/fe10_adapters.c",
+    "function": "fe_track_leave",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038BBB4",
+   "translated_name": "fe_t3_8038BBB4",
+   "translation_lines": 736,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_rows",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038C5EC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8038C5EC",
+   "translated_name": "fe_t3_8038C5EC",
+   "translation_lines": 255,
+   "native": {
+    "file": "game/frontend/fe10_trackframe.c",
+    "function": "fe_track_frame",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 164
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038C93C",
+   "translated_name": "fe_t3_8038C93C",
+   "translation_lines": 258,
+   "native": {
+    "file": "game/frontend/fe10_tracksetup.c",
+    "function": "fe_track_screen_objects",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 285
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038DFEC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8038CD14",
+   "translated_name": "fe_t3_8038CD14",
+   "translation_lines": 1323,
+   "native": {
+    "file": "game/frontend/fe10_tracksetup.c",
+    "function": "fe_track_venue_models",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 285
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038DFEC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8038DFEC",
+   "translated_name": "fe_t3_8038DFEC",
+   "translation_lines": 464,
+   "native": {
+    "file": "game/frontend/fe10_tracksetup.c",
+    "function": "fe_track_setup",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 285
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8038E5DC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_track.c"
+   ]
+  },
+  {
+   "address": "0x8038E5DC",
+   "translated_name": "fe_t3_8038E5DC",
+   "translation_lines": 1265,
+   "native": {
+    "file": "game/frontend/fe10_track.c",
+    "function": "fe_track_screen",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "registered_in": "game/frontend/fe10_adapters.c",
+    "emulated_memory_marks": 115
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe10_adapters.c",
+     "line": "* ROM: 0x8038E5DC (track select screen)  fe_track_screen"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe10_adapters.c",
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x8038F454",
+   "translated_name": "fe_t3_8038F454",
+   "translation_lines": 168,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_after_title",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c",
+    "game/race/race_teardown.c"
+   ]
+  },
+  {
+   "address": "0x8038F648",
+   "translated_name": "fe_t3_8038F648",
+   "translation_lines": 83,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_menu_sequence",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/unlocks/cheats.c",
+     "line": "* ROM: 0x8038F648 (236 bytes)  unl_cheat_code_step"
+    },
+    {
+     "file": "game/debugmenu/debugmenu.c",
+     "line": "* ROM: 0x8038F648 (236 bytes)  dm_cheat_seq_step"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80390418",
+    "0x8039C910"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_cheats.c"
+   ]
+  },
+  {
+   "address": "0x8038F744",
+   "translated_name": "fe_t3_8038F744",
+   "translation_lines": 38,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_menu_row_enabled",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe_draw_main_menu.c",
+     "line": "* ROM: 0x8038F744 (88 bytes)  main_menu_item_active"
+    },
+    {
+     "file": "game/debugmenu/debugmenu.c",
+     "line": "* ROM: 0x8038F744 (88 bytes)  dm_main_item_active"
+    }
+   ],
+   "t3_layer_native": {
+    "file": "game/frontend/fe_registry.c",
+    "adapter": "ad_8038F744",
+    "name": "main_item_active"
+   },
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x8038F79C",
+    "0x80390418",
+    "0x803ADDA8",
+    "0x803AE1C0"
+   ],
+   "native_callers": [
+    "game/boot/boot_menu.c",
+    "game/frontend/fe_draw_main_menu.c",
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_registry.c"
+   ]
+  },
+  {
+   "address": "0x8038F79C",
+   "translated_name": "fe_t3_8038F79C",
+   "translation_lines": 571,
+   "native": {
+    "file": "game/boot/boot_menu.c",
+    "function": "fe_menu_update",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 161
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80390418"
+   ],
+   "native_callers": [
+    "game/boot/boot_frontend.c",
+    "game/debugmenu/debugmenu.c"
+   ]
+  },
+  {
+   "address": "0x8038FFD8",
+   "translated_name": "fe_t3_8038FFD8",
+   "translation_lines": 300,
+   "native": {
+    "file": "game/boot/boot_menu.c",
+    "function": "fe_menu_enter",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 161
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80390418"
+   ],
+   "native_callers": [
+    "game/boot/boot_frontend.c",
+    "game/debugmenu/debugmenu.c"
+   ]
+  },
+  {
+   "address": "0x80390418",
+   "translated_name": "fe_t3_80390418",
+   "translation_lines": 503,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_main_menu",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/unlocks/cheats.c",
+     "line": "* ROM: 0x803909C0 .. 0x803909DC  unl_main_menu_code_tail (part of 0x80390418)"
+    },
+    {
+     "file": "game/debugmenu/debugmenu.c",
+     "line": "* ROM: 0x80390418 (1552 bytes)  dm_main_menu_handler"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x80390A28",
+   "translated_name": "fe_t3_80390A28",
+   "translation_lines": 125,
+   "native": {
+    "file": "game/frontend/fe10_carfns2.c",
+    "function": "fe_car_wheels",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 460
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80390DCC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80390BC0",
+   "translated_name": "fe_t3_80390BC0",
+   "translation_lines": 125,
+   "native": {
+    "file": "game/frontend/fe10_carfns2.c",
+    "function": "fe_car_snd_alloc",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 460
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80390DCC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80390D2C",
+   "translated_name": "fe_t3_80390D2C",
+   "translation_lines": 60,
+   "native": {
+    "file": "game/frontend/fe10_carfns2.c",
+    "function": "fe_car_snd_release",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 460
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80390DCC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80390DCC",
+   "translated_name": "fe_t3_80390DCC",
+   "translation_lines": 488,
+   "native": {
+    "file": "game/frontend/fe10_carfns2.c",
+    "function": "fe_car_model",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 460
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039EF08"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80391470",
+   "translated_name": "fe_t3_80391470",
+   "translation_lines": 78,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_models_reset",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/audio/car_model_tables_init.c"
+   ]
+  },
+  {
+   "address": "0x8039156C",
+   "translated_name": "fe_t3_8039156C",
+   "translation_lines": 46,
+   "native": {
+    "file": "game/frontend/fe_car_slots_reset.c",
+    "function": "fe_car_slots_reset",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 0
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe10_carfns1.c",
+     "line": "* ROM: 0x8039156C (116 bytes)  fe_car_slots_reset"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/cars/car_slots_shuffle_load.c"
+   ]
+  },
+  {
+   "address": "0x803915E8",
+   "translated_name": "fe_t3_803915E8",
+   "translation_lines": 1013,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_records_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803923B0"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803923B0",
+   "translated_name": "fe_t3_803923B0",
+   "translation_lines": 839,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80392F28",
+   "translated_name": "fe_t3_80392F28",
+   "translation_lines": 86,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_page_kind",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803931C0",
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80393004",
+   "translated_name": "fe_t3_80393004",
+   "translation_lines": 60,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_rows",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803931C0",
+    "0x8039338C",
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803930B8",
+   "translated_name": "fe_t3_803930B8",
+   "translation_lines": 92,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_pak_counts",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803931C0",
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803931C0",
+   "translated_name": "fe_t3_803931C0",
+   "translation_lines": 97,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_page",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039338C",
+    "0x80393B3C",
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803932E4",
+   "translated_name": "fe_t3_803932E4",
+   "translation_lines": 61,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_leave",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039338C",
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039338C",
+   "translated_name": "fe_t3_8039338C",
+   "translation_lines": 628,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_records_input",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80393B3C",
+   "translated_name": "fe_t3_80393B3C",
+   "translation_lines": 347,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_setup",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80394058"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80394058",
+   "translated_name": "fe_t3_80394058",
+   "translation_lines": 401,
+   "native": {
+    "file": "game/frontend/fe10_ptrec.c",
+    "function": "fe_rec_screen",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 315
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x80394564",
+   "translated_name": "fe_t3_80394564",
+   "translation_lines": 221,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_rows",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x80394B00",
+    "0x80395E8C",
+    "0x803968C0",
+    "0x80396FA0",
+    "0x80397FFC",
+    "0x8039842C"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x80394834",
+   "translated_name": "fe_t3_80394834",
+   "translation_lines": 135,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_pads",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x80395E8C",
+    "0x803968C0",
+    "0x80397FFC",
+    "0x8039842C"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x803949CC",
+   "translated_name": "fe_t3_803949CC",
+   "translation_lines": 97,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_leave",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039842C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80394B00",
+   "translated_name": "fe_t3_80394B00",
+   "translation_lines": 232,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_enter",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x80395E8C",
+    "0x803968C0",
+    "0x80396FA0",
+    "0x80397FFC",
+    "0x8039842C"
+   ],
+   "native_callers": [
+    "game/battle/src/battle_update.c",
+    "game/frontend/fe_frontend.c",
+    "game/native/native_layout.c"
+   ]
+  },
+  {
+   "address": "0x80394DD8",
+   "translated_name": "fe_t3_80394DD8",
+   "translation_lines": 1197,
+   "native": {
+    "file": "game/frontend/fe10_plydraw.c",
+    "function": "fe_players_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 97
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039842C"
+   ],
+   "native_callers": [
+    "game/boot/boot_players.c"
+   ]
+  },
+  {
+   "address": "0x80395E24",
+   "translated_name": "fe_t3_80395E24",
+   "translation_lines": 43,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_car_taken",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x80395E8C",
+    "0x80396FA0",
+    "0x803A7B58",
+    "0x803A9088"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_menudraw.c",
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x80395E8C",
+   "translated_name": "fe_t3_80395E8C",
+   "translation_lines": 774,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_car",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039842C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803968C0",
+   "translated_name": "fe_t3_803968C0",
+   "translation_lines": 507,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_name",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039842C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80396EE8",
+   "translated_name": "fe_t3_80396EE8",
+   "translation_lines": 42,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_other4",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80396FA0",
+    "0x803A7B58"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_menudraw.c"
+   ]
+  },
+  {
+   "address": "0x80396F44",
+   "translated_name": "fe_t3_80396F44",
+   "translation_lines": 42,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_other3",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x80396FA0",
+    "0x803A7B58"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_menudraw.c",
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x80396FA0",
+   "translated_name": "fe_t3_80396FA0",
+   "translation_lines": 867,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_choose",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x8039842C"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x80397AD8",
+   "translated_name": "fe_t3_80397AD8",
+   "translation_lines": 369,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_entry",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80397FFC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80397FFC",
+   "translated_name": "fe_t3_80397FFC",
+   "translation_lines": 312,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_setup",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x8039842C"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x8039842C",
+   "translated_name": "fe_t3_8039842C",
+   "translation_lines": 569,
+   "native": {
+    "file": "game/boot/boot_players.c",
+    "function": "fe_players_screen",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 465
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x80398B40",
+   "translated_name": "fe_t3_80398B40",
+   "translation_lines": 64,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_set_page",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80398C3C",
+    "0x80398E70",
+    "0x803990D0"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80398BF0",
+   "translated_name": "fe_t3_80398BF0",
+   "translation_lines": 32,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_note_find",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80398C3C",
+    "0x80398E70",
+    "0x803990D0",
+    "0x803A7180"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80398C3C",
+   "translated_name": "fe_t3_80398C3C",
+   "translation_lines": 181,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_list_input",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803990D0"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x80398E70",
+   "translated_name": "fe_t3_80398E70",
+   "translation_lines": 186,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_ctrl_input",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803990D0"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803990D0",
+   "translated_name": "fe_t3_803990D0",
+   "translation_lines": 222,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_screen",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x80399394",
+   "translated_name": "fe_t3_80399394",
+   "translation_lines": 36,
+   "native": {
+    "file": "game/boot/boot_mode.c",
+    "function": "fe_mode_enabled",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 106
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe_mode_select.c",
+     "line": "* ROM: 0x80399394 (88 bytes)  mode_item_active"
+    }
+   ],
+   "t3_layer_native": {
+    "file": "game/frontend/fe_registry.c",
+    "adapter": "ad_80399394",
+    "name": "mode_item_active"
+   },
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x803993EC",
+    "0x80399D10",
+    "0x803A6B50"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_menudraw.c",
+    "game/frontend/fe_draw_mode_select.c",
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_mode_select.c",
+    "game/frontend/fe_registry.c"
+   ]
+  },
+  {
+   "address": "0x803993EC",
+   "translated_name": "fe_t3_803993EC",
+   "translation_lines": 349,
+   "native": {
+    "file": "game/boot/boot_mode.c",
+    "function": "fe_mode_animate",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 106
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80399D10"
+   ],
+   "native_callers": [
+    "game/frontend/fe_mode_select.c"
+   ]
+  },
+  {
+   "address": "0x803998C0",
+   "translated_name": "fe_t3_803998C0",
+   "translation_lines": 319,
+   "native": {
+    "file": "game/boot/boot_mode.c",
+    "function": "fe_mode_setup",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 106
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x80399D10"
+   ],
+   "native_callers": [
+    "game/frontend/fe_mode_select.c"
+   ]
+  },
+  {
+   "address": "0x80399D10",
+   "translated_name": "fe_t3_80399D10",
+   "translation_lines": 426,
+   "native": {
+    "file": "game/boot/boot_mode.c",
+    "function": "fe_mode_screen",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 106
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe_mode_select.c",
+     "line": "* ROM: 0x80399D10 (1340 bytes)  mode_select_input"
+    }
+   ],
+   "t3_layer_native": {
+    "file": "game/frontend/fe_registry.c",
+    "adapter": "ad_80399D10",
+    "name": "mode_select_input"
+   },
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_registry.c",
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x8039A24C",
+   "translated_name": "fe_t3_8039A24C",
+   "translation_lines": 35,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_box_cb",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039A2A0",
+   "translated_name": "fe_t3_8039A2A0",
+   "translation_lines": 136,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_startup_screen",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x8039A448",
+   "translated_name": "fe_t3_8039A448",
+   "translation_lines": 55,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_row_ok",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039A4D4",
+    "0x8039C140"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039A4D4",
+   "translated_name": "fe_t3_8039A4D4",
+   "translation_lines": 824,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_models",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039C140"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039B00C",
+   "translated_name": "fe_t3_8039B00C",
+   "translation_lines": 89,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_leave",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039C140"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039B120",
+   "translated_name": "fe_t3_8039B120",
+   "translation_lines": 84,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "unl_circuit_progress",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/unlocks/cheats.c",
+     "line": "* ROM: 0x8039B120 (244 bytes)  unl_circuit_progress"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039B214",
+    "0x8039BE48"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039B214",
+   "translated_name": "fe_t3_8039B214",
+   "translation_lines": 274,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_code_input",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039C140"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039B560",
+   "translated_name": "fe_t3_8039B560",
+   "translation_lines": 254,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_build",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039BE48"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039B908",
+   "translated_name": "fe_t3_8039B908",
+   "translation_lines": 44,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_str_908",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039BB80",
+    "0x803A5948"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_ptcird.c"
+   ]
+  },
+  {
+   "address": "0x8039B988",
+   "translated_name": "fe_t3_8039B988",
+   "translation_lines": 50,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_str_988",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039BB80",
+    "0x803A5948"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_ptcird.c"
+   ]
+  },
+  {
+   "address": "0x8039BA28",
+   "translated_name": "fe_t3_8039BA28",
+   "translation_lines": 60,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_str_a28",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039BB80",
+    "0x803A5948"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_ptcird.c"
+   ]
+  },
+  {
+   "address": "0x8039BAE0",
+   "translated_name": "fe_t3_8039BAE0",
+   "translation_lines": 54,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_str_ae0",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039BB80",
+    "0x803A5948"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_ptcird.c"
+   ]
+  },
+  {
+   "address": "0x8039BB80",
+   "translated_name": "fe_t3_8039BB80",
+   "translation_lines": 223,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_layout",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039BE48"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039BE48",
+   "translated_name": "fe_t3_8039BE48",
+   "translation_lines": 207,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_setup",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039C140"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039C140",
+   "translated_name": "fe_t3_8039C140",
+   "translation_lines": 614,
+   "native": {
+    "file": "game/frontend/fe10_ptcir.c",
+    "function": "fe_cir_screen",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 208
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x8039C910",
+   "translated_name": "fe_t3_8039C910",
+   "translation_lines": 603,
+   "native": {
+    "file": "game/frontend/fe10_cheats.c",
+    "function": "fe_cheats_screen",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 93
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/unlocks/cheats.c",
+     "line": "* ROM: 0x8039C910 (1844 bytes)  unl_cheats_screen"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x8039D05C",
+   "translated_name": "fe_t3_8039D05C",
+   "translation_lines": 210,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_leave",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_car.c"
+   ]
+  },
+  {
+   "address": "0x8039D300",
+   "translated_name": "fe_t3_8039D300",
+   "translation_lines": 115,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_stat_factors",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A0FD8",
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_car.c",
+    "game/frontend/fe10_carsetup.c"
+   ]
+  },
+  {
+   "address": "0x8039D494",
+   "translated_name": "fe_t3_8039D494",
+   "translation_lines": 184,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_row_ok",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039D6A4",
+    "0x8039E3BC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039D6A4",
+   "translated_name": "fe_t3_8039D6A4",
+   "translation_lines": 799,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_rows_update",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_car.c"
+   ]
+  },
+  {
+   "address": "0x8039E200",
+   "translated_name": "fe_t3_8039E200",
+   "translation_lines": 169,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_ghost_next",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_car.c"
+   ]
+  },
+  {
+   "address": "0x8039E3BC",
+   "translated_name": "fe_t3_8039E3BC",
+   "translation_lines": 48,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_rows_build",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A0FD8",
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_car.c",
+    "game/frontend/fe10_carsetup.c"
+   ]
+  },
+  {
+   "address": "0x8039E444",
+   "translated_name": "fe_t3_8039E444",
+   "translation_lines": 657,
+   "native": {
+    "file": "game/frontend/fe10_carfns2.c",
+    "function": "fe_car_stats",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 460
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039EF08"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039ED20",
+   "translated_name": "fe_t3_8039ED20",
+   "translation_lines": 139,
+   "native": {
+    "file": "game/frontend/fe10_carfns2.c",
+    "function": "fe_car_tint",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 460
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x8039EF08"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x8039EF08",
+   "translated_name": "fe_t3_8039EF08",
+   "translation_lines": 1141,
+   "native": {
+    "file": "game/frontend/fe10_carfns2.c",
+    "function": "fe_car_frame",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 460
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_car.c"
+   ]
+  },
+  {
+   "address": "0x8039FF04",
+   "translated_name": "fe_t3_8039FF04",
+   "translation_lines": 397,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_rows_setup",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A0FD8"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_carsetup.c"
+   ]
+  },
+  {
+   "address": "0x803A0498",
+   "translated_name": "fe_t3_803A0498",
+   "translation_lines": 911,
+   "native": {
+    "file": "game/frontend/fe10_carfns1.c",
+    "function": "fe_car_ghosts",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 360
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A0FD8",
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_car.c",
+    "game/frontend/fe10_carsetup.c"
+   ]
+  },
+  {
+   "address": "0x803A0FD8",
+   "translated_name": "fe_t3_803A0FD8",
+   "translation_lines": 1044,
+   "native": {
+    "file": "game/frontend/fe10_carsetup.c",
+    "function": "fe_car_setup",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "registered_in": "game/frontend/fe10_adapters.c",
+    "emulated_memory_marks": 192
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe10_adapters.c",
+     "line": "* ROM: 0x803A0FD8 (car select set-up)  fe_car_setup"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A1EAC"
+   ],
+   "native_callers": [
+    "game/frontend/fe10_adapters.c",
+    "game/frontend/fe10_car.c"
+   ]
+  },
+  {
+   "address": "0x803A1EAC",
+   "translated_name": "fe_t3_803A1EAC",
+   "translation_lines": 2134,
+   "native": {
+    "file": "game/frontend/fe10_car.c",
+    "function": "fe_car_screen",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "registered_in": "game/frontend/fe10_adapters.c",
+    "emulated_memory_marks": 259
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe10_adapters.c",
+     "line": "* ROM: 0x803A1EAC (car select screen)  fe_car_screen"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe10_adapters.c",
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_state.c",
+    "game/input/fe_screen_dispatch.c"
+   ]
+  },
+  {
+   "address": "0x803A3A6C",
+   "translated_name": "fe_t3_803A3A6C",
+   "translation_lines": 242,
+   "native": {
+    "file": "game/frontend/fe10_cardraw.c",
+    "function": "fe_cd_colour",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 191
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A3DA4",
+   "translated_name": "fe_t3_803A3DA4",
+   "translation_lines": 270,
+   "native": {
+    "file": "game/frontend/fe10_cardraw.c",
+    "function": "fe_cd_bars",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 191
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A4134",
+   "translated_name": "fe_t3_803A4134",
+   "translation_lines": 166,
+   "native": {
+    "file": "game/frontend/fe10_cardraw.c",
+    "function": "fe_cd_cells",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 191
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A4340",
+   "translated_name": "fe_t3_803A4340",
+   "translation_lines": 128,
+   "native": {
+    "file": "game/frontend/fe10_cardraw.c",
+    "function": "fe_cd_labels",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 191
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x803A44FC",
+   "translated_name": "fe_t3_803A44FC",
+   "translation_lines": 1043,
+   "native": {
+    "file": "game/frontend/fe10_cardraw.c",
+    "function": "fe_cd_names",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 191
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x803A5358",
+   "translated_name": "fe_t3_803A5358",
+   "translation_lines": 241,
+   "native": {
+    "file": "game/frontend/fe10_menudraw.c",
+    "function": "fe_md_cheats_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 280
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A5658",
+   "translated_name": "fe_t3_803A5658",
+   "translation_lines": 217,
+   "native": {
+    "file": "game/frontend/fe10_ptcird.c",
+    "function": "fe_cir_standings",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 86
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A5948"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A5948",
+   "translated_name": "fe_t3_803A5948",
+   "translation_lines": 1209,
+   "native": {
+    "file": "game/frontend/fe10_ptcird.c",
+    "function": "fe_cir_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "also": [
+     {
+      "file": "game/frontend/fe10_ptcir.c",
+      "function": "fe_cir_draw",
+      "origin": "A"
+     }
+    ],
+    "emulated_memory_marks": 86
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe10_ptcir.c",
+     "line": "* ROM: 0x803A5948 (4320 bytes)  fe_cir_draw"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe10_ptcir.c"
+   ]
+  },
+  {
+   "address": "0x803A6A28",
+   "translated_name": "fe_t3_803A6A28",
+   "translation_lines": 88,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_startup_text",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/debugmenu/debugmenu.c",
+     "line": "* ROM: 0x803A6A28 (296 bytes)  dm_midway_screen_draw"
+    }
+   ],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A6B50",
+   "translated_name": "fe_t3_803A6B50",
+   "translation_lines": 277,
+   "native": {
+    "file": "game/frontend/fe10_menudraw.c",
+    "function": "fe_md_mode_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 280
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe_draw_mode_select.c",
+     "line": "* ROM: 0x803A6B50 (964 bytes)  draw_mode_select"
+    }
+   ],
+   "t3_layer_native": {
+    "file": "game/frontend/fe_registry.c",
+    "adapter": "ad_803A6B50",
+    "name": "mode_select_draw"
+   },
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_registry.c"
+   ]
+  },
+  {
+   "address": "0x803A6F2C",
+   "translated_name": "fe_t3_803A6F2C",
+   "translation_lines": 178,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_draw_delete",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A7918"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A7180",
+   "translated_name": "fe_t3_803A7180",
+   "translation_lines": 340,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_draw_notes",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A7918"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A7620",
+   "translated_name": "fe_t3_803A7620",
+   "translation_lines": 240,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_draw_ctrls",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A7918"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A7918",
+   "translated_name": "fe_t3_803A7918",
+   "translation_lines": 175,
+   "native": {
+    "file": "game/frontend/fe10_ptpak.c",
+    "function": "fe_pak_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 313
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A7B58",
+   "translated_name": "fe_t3_803A7B58",
+   "translation_lines": 969,
+   "native": {
+    "file": "game/frontend/fe10_menudraw.c",
+    "function": "fe_md_panel",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 280
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x803A9EEC"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x803A87D4",
+   "translated_name": "fe_t3_803A87D4",
+   "translation_lines": 263,
+   "native": {
+    "file": "game/frontend/fe10_menudraw.c",
+    "function": "fe_md_wait",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 280
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A9EEC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A8B74",
+   "translated_name": "fe_t3_803A8B74",
+   "translation_lines": 374,
+   "native": {
+    "file": "game/frontend/fe10_menudraw.c",
+    "function": "fe_md_name",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 280
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A9EEC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A9088",
+   "translated_name": "fe_t3_803A9088",
+   "translation_lines": 1070,
+   "native": {
+    "file": "game/frontend/fe10_menudraw.c",
+    "function": "fe_md_9088",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 280
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803A9EEC"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803A9EEC",
+   "translated_name": "fe_t3_803A9EEC",
+   "translation_lines": 382,
+   "native": {
+    "file": "game/frontend/fe10_menudraw.c",
+    "function": "fe_md_players_draw",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 280
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x803AA3D8",
+   "translated_name": "fe_t3_803AA3D8",
+   "translation_lines": 819,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_list",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AAF0C",
+   "translated_name": "fe_t3_803AAF0C",
+   "translation_lines": 473,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_p12",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AB5FC",
+   "translated_name": "fe_t3_803AB5FC",
+   "translation_lines": 176,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_p11",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AB848",
+   "translated_name": "fe_t3_803AB848",
+   "translation_lines": 481,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_p10",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803ABEC8",
+   "translated_name": "fe_t3_803ABEC8",
+   "translation_lines": 340,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_p9",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AC330",
+   "translated_name": "fe_t3_803AC330",
+   "translation_lines": 169,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_time",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AC54C",
+    "0x803AC7F4",
+    "0x803ACF5C",
+    "0x803AD0D4"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AC54C",
+   "translated_name": "fe_t3_803AC54C",
+   "translation_lines": 224,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_p8",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AC7F4",
+   "translated_name": "fe_t3_803AC7F4",
+   "translation_lines": 219,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_p7",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803ACA94",
+   "translated_name": "fe_t3_803ACA94",
+   "translation_lines": 239,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_stats",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803ACD5C",
+   "translated_name": "fe_t3_803ACD5C",
+   "translation_lines": 161,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_counts",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803ACF5C",
+   "translated_name": "fe_t3_803ACF5C",
+   "translation_lines": 116,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_laps",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AD0D4",
+   "translated_name": "fe_t3_803AD0D4",
+   "translation_lines": 396,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_totals",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [
+    "0x803AD57C"
+   ],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AD57C",
+   "translated_name": "fe_t3_803AD57C",
+   "translation_lines": 629,
+   "native": {
+    "file": "game/frontend/fe10_ptpg.c",
+    "function": "fe_records_page",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 320
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803ADDA8",
+   "translated_name": "fe_t3_803ADDA8",
+   "translation_lines": 302,
+   "native": {
+    "file": "game/boot/boot_menu.c",
+    "function": "fe_menu_draw_3d",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 161
+   },
+   "other_rom_mentions": [
+    {
+     "file": "game/frontend/fe_draw_main_menu.c",
+     "line": "* ROM: 0x803ADDA8 (1048 bytes)  draw_main_menu"
+    }
+   ],
+   "t3_layer_native": {
+    "file": "game/frontend/fe_registry.c",
+    "adapter": "ad_803ADDA8",
+    "name": "main_menu_draw"
+   },
+   "in_fe_allow": true,
+   "translated_callers": [
+    "0x803AE1C0"
+   ],
+   "native_callers": [
+    "game/frontend/fe_frontend.c",
+    "game/frontend/fe_registry.c"
+   ]
+  },
+  {
+   "address": "0x803AE1C0",
+   "translated_name": "fe_t3_803AE1C0",
+   "translation_lines": 252,
+   "native": {
+    "file": "game/boot/boot_menu.c",
+    "function": "fe_menu_screen",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 161
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x803AE51C",
+   "translated_name": "fe_t3_803AE51C",
+   "translation_lines": 84,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_after_title_text",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AE63C",
+   "translated_name": "fe_t3_803AE63C",
+   "translation_lines": 243,
+   "native": {
+    "file": "game/frontend/fe10_trackdraw.c",
+    "function": "fe_td_venue_box",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 131
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AE940",
+   "translated_name": "fe_t3_803AE940",
+   "translation_lines": 279,
+   "native": {
+    "file": "game/frontend/fe10_trackdraw.c",
+    "function": "fe_td_arrow",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 131
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  },
+  {
+   "address": "0x803AECE4",
+   "translated_name": "fe_t3_803AECE4",
+   "translation_lines": 787,
+   "native": {
+    "file": "game/frontend/fe10_trackdraw.c",
+    "function": "fe_td_text",
+    "origin": "A",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 131
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": true,
+   "translated_callers": [],
+   "native_callers": [
+    "game/frontend/fe_frontend.c"
+   ]
+  },
+  {
+   "address": "0x803AF744",
+   "translated_name": "fe_t3_803AF744",
+   "translation_lines": 180,
+   "native": {
+    "file": "game/boot/boot_frontend.c",
+    "function": "fe_pak_check_text",
+    "origin": "h",
+    "via": "PPPortInfo",
+    "emulated_memory_marks": 144
+   },
+   "other_rom_mentions": [],
+   "t3_layer_native": null,
+   "in_fe_allow": false,
+   "translated_callers": [],
+   "native_callers": []
+  }
+ ]
+}
