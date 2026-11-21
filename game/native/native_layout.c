@@ -8953,8 +8953,11 @@ battle_ovl_shield_max_scale_t battle_ovl_shield_max_scale[13];
 u32 unk_8039438C;
 battle_ovl_trail_colour_t battle_ovl_trail_colour[4];
 MountRow battle_mount[4];
-unk_80394614_t unk_80394614;
+s32 unk_80394614[156];
 u32 unk_80394884;
+f32 scorch_vertices[12];
+u32 scorch_fade[5];
+unk_803948CC_t unk_803948CC;
 f32 unk_80394AFC;
 f32 unk_80394B00;
 f32 unk_80394B04;
@@ -127930,125 +127933,122 @@ _Static_assert(offsetof(unk_803942D0_t, unk_0) == 0, "unk_803942D0_t.unk_0");
 _Static_assert(offsetof(unk_803942D0_t, unk_18) == 24, "unk_803942D0_t.unk_18");
 _Static_assert(offsetof(unk_803942D0_t, unk_1C) == 28, "unk_803942D0_t.unk_1C");
 _Static_assert(offsetof(unk_803942D0_t, unk_C0) == 136, "unk_803942D0_t.unk_C0");
-_Static_assert(sizeof(unk_80394614_t) == 1252, "unk_80394614_t size");
-_Static_assert(offsetof(unk_80394614_t, unk_0) == 0, "unk_80394614_t.unk_0");
-_Static_assert(offsetof(unk_80394614_t, unk_274) == 624, "unk_80394614_t.unk_274");
-_Static_assert(offsetof(unk_80394614_t, unk_2A4) == 672, "unk_80394614_t.unk_2A4");
-_Static_assert(offsetof(unk_80394614_t, unk_2A8) == 676, "unk_80394614_t.unk_2A8");
-_Static_assert(offsetof(unk_80394614_t, unk_2D4_) == 720, "unk_80394614_t.unk_2D4_");
-_Static_assert(offsetof(unk_80394614_t, unk_2D8_) == 724, "unk_80394614_t.unk_2D8_");
-_Static_assert(offsetof(unk_80394614_t, unk_2DC_) == 728, "unk_80394614_t.unk_2DC_");
-_Static_assert(offsetof(unk_80394614_t, unk_2E0_) == 732, "unk_80394614_t.unk_2E0_");
-_Static_assert(offsetof(unk_80394614_t, unk_2E4_) == 736, "unk_80394614_t.unk_2E4_");
-_Static_assert(offsetof(unk_80394614_t, unk_2E8_) == 740, "unk_80394614_t.unk_2E8_");
-_Static_assert(offsetof(unk_80394614_t, unk_2EC_) == 744, "unk_80394614_t.unk_2EC_");
-_Static_assert(offsetof(unk_80394614_t, unk_2F0_) == 748, "unk_80394614_t.unk_2F0_");
-_Static_assert(offsetof(unk_80394614_t, unk_2F4_) == 752, "unk_80394614_t.unk_2F4_");
-_Static_assert(offsetof(unk_80394614_t, unk_2F8_) == 756, "unk_80394614_t.unk_2F8_");
-_Static_assert(offsetof(unk_80394614_t, unk_2FC_) == 760, "unk_80394614_t.unk_2FC_");
-_Static_assert(offsetof(unk_80394614_t, unk_300_) == 764, "unk_80394614_t.unk_300_");
-_Static_assert(offsetof(unk_80394614_t, unk_304_) == 768, "unk_80394614_t.unk_304_");
-_Static_assert(offsetof(unk_80394614_t, unk_308_) == 772, "unk_80394614_t.unk_308_");
-_Static_assert(offsetof(unk_80394614_t, unk_30C_) == 776, "unk_80394614_t.unk_30C_");
-_Static_assert(offsetof(unk_80394614_t, unk_310) == 780, "unk_80394614_t.unk_310");
-_Static_assert(offsetof(unk_80394614_t, unk_31C_) == 792, "unk_80394614_t.unk_31C_");
-_Static_assert(offsetof(unk_80394614_t, unk_320_) == 796, "unk_80394614_t.unk_320_");
-_Static_assert(offsetof(unk_80394614_t, unk_324_) == 800, "unk_80394614_t.unk_324_");
-_Static_assert(offsetof(unk_80394614_t, unk_328) == 804, "unk_80394614_t.unk_328");
-_Static_assert(offsetof(unk_80394614_t, unk_354_) == 848, "unk_80394614_t.unk_354_");
-_Static_assert(offsetof(unk_80394614_t, unk_358_) == 852, "unk_80394614_t.unk_358_");
-_Static_assert(offsetof(unk_80394614_t, unk_35C_) == 856, "unk_80394614_t.unk_35C_");
-_Static_assert(offsetof(unk_80394614_t, unk_360_) == 860, "unk_80394614_t.unk_360_");
-_Static_assert(offsetof(unk_80394614_t, unk_364_) == 864, "unk_80394614_t.unk_364_");
-_Static_assert(offsetof(unk_80394614_t, unk_368_) == 868, "unk_80394614_t.unk_368_");
-_Static_assert(offsetof(unk_80394614_t, unk_36C_) == 872, "unk_80394614_t.unk_36C_");
-_Static_assert(offsetof(unk_80394614_t, unk_370_) == 876, "unk_80394614_t.unk_370_");
-_Static_assert(offsetof(unk_80394614_t, unk_374_) == 880, "unk_80394614_t.unk_374_");
-_Static_assert(offsetof(unk_80394614_t, unk_378_) == 884, "unk_80394614_t.unk_378_");
-_Static_assert(offsetof(unk_80394614_t, unk_37C_) == 888, "unk_80394614_t.unk_37C_");
-_Static_assert(offsetof(unk_80394614_t, unk_380_) == 892, "unk_80394614_t.unk_380_");
-_Static_assert(offsetof(unk_80394614_t, unk_384_) == 896, "unk_80394614_t.unk_384_");
-_Static_assert(offsetof(unk_80394614_t, unk_388_) == 900, "unk_80394614_t.unk_388_");
-_Static_assert(offsetof(unk_80394614_t, unk_38C_) == 904, "unk_80394614_t.unk_38C_");
-_Static_assert(offsetof(unk_80394614_t, unk_390_) == 908, "unk_80394614_t.unk_390_");
-_Static_assert(offsetof(unk_80394614_t, unk_394_) == 912, "unk_80394614_t.unk_394_");
-_Static_assert(offsetof(unk_80394614_t, unk_398_) == 916, "unk_80394614_t.unk_398_");
-_Static_assert(offsetof(unk_80394614_t, unk_39C_) == 920, "unk_80394614_t.unk_39C_");
-_Static_assert(offsetof(unk_80394614_t, unk_3A0_) == 924, "unk_80394614_t.unk_3A0_");
-_Static_assert(offsetof(unk_80394614_t, unk_3A4_) == 928, "unk_80394614_t.unk_3A4_");
-_Static_assert(offsetof(unk_80394614_t, unk_3A8_) == 932, "unk_80394614_t.unk_3A8_");
-_Static_assert(offsetof(unk_80394614_t, unk_3AC_) == 936, "unk_80394614_t.unk_3AC_");
-_Static_assert(offsetof(unk_80394614_t, unk_3B0_) == 940, "unk_80394614_t.unk_3B0_");
-_Static_assert(offsetof(unk_80394614_t, unk_3B4_) == 944, "unk_80394614_t.unk_3B4_");
-_Static_assert(offsetof(unk_80394614_t, unk_3B8_) == 948, "unk_80394614_t.unk_3B8_");
-_Static_assert(offsetof(unk_80394614_t, unk_3BC_) == 952, "unk_80394614_t.unk_3BC_");
-_Static_assert(offsetof(unk_80394614_t, unk_3C0_) == 956, "unk_80394614_t.unk_3C0_");
-_Static_assert(offsetof(unk_80394614_t, unk_3C4_) == 960, "unk_80394614_t.unk_3C4_");
-_Static_assert(offsetof(unk_80394614_t, unk_3C8_) == 964, "unk_80394614_t.unk_3C8_");
-_Static_assert(offsetof(unk_80394614_t, unk_3CC_) == 968, "unk_80394614_t.unk_3CC_");
-_Static_assert(offsetof(unk_80394614_t, unk_3D0_) == 972, "unk_80394614_t.unk_3D0_");
-_Static_assert(offsetof(unk_80394614_t, unk_3D4_) == 976, "unk_80394614_t.unk_3D4_");
-_Static_assert(offsetof(unk_80394614_t, unk_3D8_) == 980, "unk_80394614_t.unk_3D8_");
-_Static_assert(offsetof(unk_80394614_t, unk_3DC_) == 984, "unk_80394614_t.unk_3DC_");
-_Static_assert(offsetof(unk_80394614_t, unk_3E0_) == 988, "unk_80394614_t.unk_3E0_");
-_Static_assert(offsetof(unk_80394614_t, unk_3E4_) == 992, "unk_80394614_t.unk_3E4_");
-_Static_assert(offsetof(unk_80394614_t, unk_3E8_) == 996, "unk_80394614_t.unk_3E8_");
-_Static_assert(offsetof(unk_80394614_t, unk_3EC_) == 1000, "unk_80394614_t.unk_3EC_");
-_Static_assert(offsetof(unk_80394614_t, unk_3F0_) == 1004, "unk_80394614_t.unk_3F0_");
-_Static_assert(offsetof(unk_80394614_t, unk_3F4_) == 1008, "unk_80394614_t.unk_3F4_");
-_Static_assert(offsetof(unk_80394614_t, unk_3F8_) == 1012, "unk_80394614_t.unk_3F8_");
-_Static_assert(offsetof(unk_80394614_t, unk_3FC_) == 1016, "unk_80394614_t.unk_3FC_");
-_Static_assert(offsetof(unk_80394614_t, unk_400_) == 1020, "unk_80394614_t.unk_400_");
-_Static_assert(offsetof(unk_80394614_t, unk_404_) == 1024, "unk_80394614_t.unk_404_");
-_Static_assert(offsetof(unk_80394614_t, unk_408_) == 1028, "unk_80394614_t.unk_408_");
-_Static_assert(offsetof(unk_80394614_t, unk_40C_) == 1032, "unk_80394614_t.unk_40C_");
-_Static_assert(offsetof(unk_80394614_t, unk_410_) == 1036, "unk_80394614_t.unk_410_");
-_Static_assert(offsetof(unk_80394614_t, unk_414_) == 1040, "unk_80394614_t.unk_414_");
-_Static_assert(offsetof(unk_80394614_t, unk_418_) == 1044, "unk_80394614_t.unk_418_");
-_Static_assert(offsetof(unk_80394614_t, unk_41C_) == 1048, "unk_80394614_t.unk_41C_");
-_Static_assert(offsetof(unk_80394614_t, unk_420_) == 1052, "unk_80394614_t.unk_420_");
-_Static_assert(offsetof(unk_80394614_t, unk_424_) == 1056, "unk_80394614_t.unk_424_");
-_Static_assert(offsetof(unk_80394614_t, unk_428_) == 1060, "unk_80394614_t.unk_428_");
-_Static_assert(offsetof(unk_80394614_t, unk_42C_) == 1064, "unk_80394614_t.unk_42C_");
-_Static_assert(offsetof(unk_80394614_t, unk_430_) == 1068, "unk_80394614_t.unk_430_");
-_Static_assert(offsetof(unk_80394614_t, unk_434_) == 1072, "unk_80394614_t.unk_434_");
-_Static_assert(offsetof(unk_80394614_t, unk_438_) == 1076, "unk_80394614_t.unk_438_");
-_Static_assert(offsetof(unk_80394614_t, unk_43C_) == 1080, "unk_80394614_t.unk_43C_");
-_Static_assert(offsetof(unk_80394614_t, unk_440_) == 1084, "unk_80394614_t.unk_440_");
-_Static_assert(offsetof(unk_80394614_t, unk_444_) == 1088, "unk_80394614_t.unk_444_");
-_Static_assert(offsetof(unk_80394614_t, unk_448_) == 1092, "unk_80394614_t.unk_448_");
-_Static_assert(offsetof(unk_80394614_t, unk_44C_) == 1096, "unk_80394614_t.unk_44C_");
-_Static_assert(offsetof(unk_80394614_t, unk_450_) == 1100, "unk_80394614_t.unk_450_");
-_Static_assert(offsetof(unk_80394614_t, unk_454_) == 1104, "unk_80394614_t.unk_454_");
-_Static_assert(offsetof(unk_80394614_t, unk_458_) == 1108, "unk_80394614_t.unk_458_");
-_Static_assert(offsetof(unk_80394614_t, unk_45C_) == 1112, "unk_80394614_t.unk_45C_");
-_Static_assert(offsetof(unk_80394614_t, unk_460_) == 1116, "unk_80394614_t.unk_460_");
-_Static_assert(offsetof(unk_80394614_t, unk_464_) == 1120, "unk_80394614_t.unk_464_");
-_Static_assert(offsetof(unk_80394614_t, unk_468_) == 1124, "unk_80394614_t.unk_468_");
-_Static_assert(offsetof(unk_80394614_t, unk_46C_) == 1128, "unk_80394614_t.unk_46C_");
-_Static_assert(offsetof(unk_80394614_t, unk_470_) == 1132, "unk_80394614_t.unk_470_");
-_Static_assert(offsetof(unk_80394614_t, unk_474_) == 1136, "unk_80394614_t.unk_474_");
-_Static_assert(offsetof(unk_80394614_t, unk_478_) == 1140, "unk_80394614_t.unk_478_");
-_Static_assert(offsetof(unk_80394614_t, unk_47C_) == 1144, "unk_80394614_t.unk_47C_");
-_Static_assert(offsetof(unk_80394614_t, unk_480_) == 1148, "unk_80394614_t.unk_480_");
-_Static_assert(offsetof(unk_80394614_t, unk_484_) == 1152, "unk_80394614_t.unk_484_");
-_Static_assert(offsetof(unk_80394614_t, unk_488_) == 1156, "unk_80394614_t.unk_488_");
-_Static_assert(offsetof(unk_80394614_t, unk_48C_) == 1160, "unk_80394614_t.unk_48C_");
-_Static_assert(offsetof(unk_80394614_t, unk_490_) == 1164, "unk_80394614_t.unk_490_");
-_Static_assert(offsetof(unk_80394614_t, unk_494_) == 1168, "unk_80394614_t.unk_494_");
-_Static_assert(offsetof(unk_80394614_t, unk_498_) == 1172, "unk_80394614_t.unk_498_");
-_Static_assert(offsetof(unk_80394614_t, unk_49C) == 1176, "unk_80394614_t.unk_49C");
-_Static_assert(offsetof(unk_80394614_t, unk_4A0_) == 1180, "unk_80394614_t.unk_4A0_");
-_Static_assert(offsetof(unk_80394614_t, unk_4A4_) == 1184, "unk_80394614_t.unk_4A4_");
-_Static_assert(offsetof(unk_80394614_t, unk_4A8_) == 1188, "unk_80394614_t.unk_4A8_");
-_Static_assert(offsetof(unk_80394614_t, unk_4AC_) == 1192, "unk_80394614_t.unk_4AC_");
-_Static_assert(offsetof(unk_80394614_t, unk_4B0_) == 1196, "unk_80394614_t.unk_4B0_");
-_Static_assert(offsetof(unk_80394614_t, unk_4B4_) == 1200, "unk_80394614_t.unk_4B4_");
-_Static_assert(offsetof(unk_80394614_t, unk_4B8_) == 1204, "unk_80394614_t.unk_4B8_");
-_Static_assert(offsetof(unk_80394614_t, unk_4BC) == 1208, "unk_80394614_t.unk_4BC");
-_Static_assert(offsetof(unk_80394614_t, unk_4DC_) == 1240, "unk_80394614_t.unk_4DC_");
-_Static_assert(offsetof(unk_80394614_t, unk_4E0) == 1244, "unk_80394614_t.unk_4E0");
-_Static_assert(offsetof(unk_80394614_t, unk_4E4) == 1248, "unk_80394614_t.unk_4E4");
+_Static_assert(sizeof(unk_803948CC_t) == 560, "unk_803948CC_t size");
+_Static_assert(offsetof(unk_803948CC_t, unk_0) == 0, "unk_803948CC_t.unk_0");
+_Static_assert(offsetof(unk_803948CC_t, unk_1C_) == 28, "unk_803948CC_t.unk_1C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_20_) == 32, "unk_803948CC_t.unk_20_");
+_Static_assert(offsetof(unk_803948CC_t, unk_24_) == 36, "unk_803948CC_t.unk_24_");
+_Static_assert(offsetof(unk_803948CC_t, unk_28_) == 40, "unk_803948CC_t.unk_28_");
+_Static_assert(offsetof(unk_803948CC_t, unk_2C_) == 44, "unk_803948CC_t.unk_2C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_30_) == 48, "unk_803948CC_t.unk_30_");
+_Static_assert(offsetof(unk_803948CC_t, unk_34_) == 52, "unk_803948CC_t.unk_34_");
+_Static_assert(offsetof(unk_803948CC_t, unk_38_) == 56, "unk_803948CC_t.unk_38_");
+_Static_assert(offsetof(unk_803948CC_t, unk_3C_) == 60, "unk_803948CC_t.unk_3C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_40_) == 64, "unk_803948CC_t.unk_40_");
+_Static_assert(offsetof(unk_803948CC_t, unk_44_) == 68, "unk_803948CC_t.unk_44_");
+_Static_assert(offsetof(unk_803948CC_t, unk_48_) == 72, "unk_803948CC_t.unk_48_");
+_Static_assert(offsetof(unk_803948CC_t, unk_4C_) == 76, "unk_803948CC_t.unk_4C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_50_) == 80, "unk_803948CC_t.unk_50_");
+_Static_assert(offsetof(unk_803948CC_t, unk_54_) == 84, "unk_803948CC_t.unk_54_");
+_Static_assert(offsetof(unk_803948CC_t, unk_58) == 88, "unk_803948CC_t.unk_58");
+_Static_assert(offsetof(unk_803948CC_t, unk_64_) == 100, "unk_803948CC_t.unk_64_");
+_Static_assert(offsetof(unk_803948CC_t, unk_68_) == 104, "unk_803948CC_t.unk_68_");
+_Static_assert(offsetof(unk_803948CC_t, unk_6C_) == 108, "unk_803948CC_t.unk_6C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_70) == 112, "unk_803948CC_t.unk_70");
+_Static_assert(offsetof(unk_803948CC_t, unk_9C_) == 156, "unk_803948CC_t.unk_9C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_A0_) == 160, "unk_803948CC_t.unk_A0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_A4_) == 164, "unk_803948CC_t.unk_A4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_A8_) == 168, "unk_803948CC_t.unk_A8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_AC_) == 172, "unk_803948CC_t.unk_AC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_B0_) == 176, "unk_803948CC_t.unk_B0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_B4_) == 180, "unk_803948CC_t.unk_B4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_B8_) == 184, "unk_803948CC_t.unk_B8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_BC_) == 188, "unk_803948CC_t.unk_BC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_C0_) == 192, "unk_803948CC_t.unk_C0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_C4_) == 196, "unk_803948CC_t.unk_C4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_C8_) == 200, "unk_803948CC_t.unk_C8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_CC_) == 204, "unk_803948CC_t.unk_CC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_D0_) == 208, "unk_803948CC_t.unk_D0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_D4_) == 212, "unk_803948CC_t.unk_D4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_D8_) == 216, "unk_803948CC_t.unk_D8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_DC_) == 220, "unk_803948CC_t.unk_DC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_E0_) == 224, "unk_803948CC_t.unk_E0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_E4_) == 228, "unk_803948CC_t.unk_E4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_E8_) == 232, "unk_803948CC_t.unk_E8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_EC_) == 236, "unk_803948CC_t.unk_EC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_F0_) == 240, "unk_803948CC_t.unk_F0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_F4_) == 244, "unk_803948CC_t.unk_F4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_F8_) == 248, "unk_803948CC_t.unk_F8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_FC_) == 252, "unk_803948CC_t.unk_FC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_100_) == 256, "unk_803948CC_t.unk_100_");
+_Static_assert(offsetof(unk_803948CC_t, unk_104_) == 260, "unk_803948CC_t.unk_104_");
+_Static_assert(offsetof(unk_803948CC_t, unk_108_) == 264, "unk_803948CC_t.unk_108_");
+_Static_assert(offsetof(unk_803948CC_t, unk_10C_) == 268, "unk_803948CC_t.unk_10C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_110_) == 272, "unk_803948CC_t.unk_110_");
+_Static_assert(offsetof(unk_803948CC_t, unk_114_) == 276, "unk_803948CC_t.unk_114_");
+_Static_assert(offsetof(unk_803948CC_t, unk_118_) == 280, "unk_803948CC_t.unk_118_");
+_Static_assert(offsetof(unk_803948CC_t, unk_11C_) == 284, "unk_803948CC_t.unk_11C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_120_) == 288, "unk_803948CC_t.unk_120_");
+_Static_assert(offsetof(unk_803948CC_t, unk_124_) == 292, "unk_803948CC_t.unk_124_");
+_Static_assert(offsetof(unk_803948CC_t, unk_128_) == 296, "unk_803948CC_t.unk_128_");
+_Static_assert(offsetof(unk_803948CC_t, unk_12C_) == 300, "unk_803948CC_t.unk_12C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_130_) == 304, "unk_803948CC_t.unk_130_");
+_Static_assert(offsetof(unk_803948CC_t, unk_134_) == 308, "unk_803948CC_t.unk_134_");
+_Static_assert(offsetof(unk_803948CC_t, unk_138_) == 312, "unk_803948CC_t.unk_138_");
+_Static_assert(offsetof(unk_803948CC_t, unk_13C_) == 316, "unk_803948CC_t.unk_13C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_140_) == 320, "unk_803948CC_t.unk_140_");
+_Static_assert(offsetof(unk_803948CC_t, unk_144_) == 324, "unk_803948CC_t.unk_144_");
+_Static_assert(offsetof(unk_803948CC_t, unk_148_) == 328, "unk_803948CC_t.unk_148_");
+_Static_assert(offsetof(unk_803948CC_t, unk_14C_) == 332, "unk_803948CC_t.unk_14C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_150_) == 336, "unk_803948CC_t.unk_150_");
+_Static_assert(offsetof(unk_803948CC_t, unk_154_) == 340, "unk_803948CC_t.unk_154_");
+_Static_assert(offsetof(unk_803948CC_t, unk_158_) == 344, "unk_803948CC_t.unk_158_");
+_Static_assert(offsetof(unk_803948CC_t, unk_15C_) == 348, "unk_803948CC_t.unk_15C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_160_) == 352, "unk_803948CC_t.unk_160_");
+_Static_assert(offsetof(unk_803948CC_t, unk_164_) == 356, "unk_803948CC_t.unk_164_");
+_Static_assert(offsetof(unk_803948CC_t, unk_168_) == 360, "unk_803948CC_t.unk_168_");
+_Static_assert(offsetof(unk_803948CC_t, unk_16C_) == 364, "unk_803948CC_t.unk_16C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_170_) == 368, "unk_803948CC_t.unk_170_");
+_Static_assert(offsetof(unk_803948CC_t, unk_174_) == 372, "unk_803948CC_t.unk_174_");
+_Static_assert(offsetof(unk_803948CC_t, unk_178_) == 376, "unk_803948CC_t.unk_178_");
+_Static_assert(offsetof(unk_803948CC_t, unk_17C_) == 380, "unk_803948CC_t.unk_17C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_180_) == 384, "unk_803948CC_t.unk_180_");
+_Static_assert(offsetof(unk_803948CC_t, unk_184_) == 388, "unk_803948CC_t.unk_184_");
+_Static_assert(offsetof(unk_803948CC_t, unk_188_) == 392, "unk_803948CC_t.unk_188_");
+_Static_assert(offsetof(unk_803948CC_t, unk_18C_) == 396, "unk_803948CC_t.unk_18C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_190_) == 400, "unk_803948CC_t.unk_190_");
+_Static_assert(offsetof(unk_803948CC_t, unk_194_) == 404, "unk_803948CC_t.unk_194_");
+_Static_assert(offsetof(unk_803948CC_t, unk_198_) == 408, "unk_803948CC_t.unk_198_");
+_Static_assert(offsetof(unk_803948CC_t, unk_19C_) == 412, "unk_803948CC_t.unk_19C_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1A0_) == 416, "unk_803948CC_t.unk_1A0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1A4_) == 420, "unk_803948CC_t.unk_1A4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1A8_) == 424, "unk_803948CC_t.unk_1A8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1AC_) == 428, "unk_803948CC_t.unk_1AC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1B0_) == 432, "unk_803948CC_t.unk_1B0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1B4_) == 436, "unk_803948CC_t.unk_1B4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1B8_) == 440, "unk_803948CC_t.unk_1B8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1BC_) == 444, "unk_803948CC_t.unk_1BC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1C0_) == 448, "unk_803948CC_t.unk_1C0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1C4_) == 452, "unk_803948CC_t.unk_1C4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1C8_) == 456, "unk_803948CC_t.unk_1C8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1CC_) == 460, "unk_803948CC_t.unk_1CC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1D0_) == 464, "unk_803948CC_t.unk_1D0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1D4_) == 468, "unk_803948CC_t.unk_1D4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1D8_) == 472, "unk_803948CC_t.unk_1D8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1DC_) == 476, "unk_803948CC_t.unk_1DC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1E0_) == 480, "unk_803948CC_t.unk_1E0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1E4) == 484, "unk_803948CC_t.unk_1E4");
+_Static_assert(offsetof(unk_803948CC_t, unk_1E8_) == 488, "unk_803948CC_t.unk_1E8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1EC_) == 492, "unk_803948CC_t.unk_1EC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1F0_) == 496, "unk_803948CC_t.unk_1F0_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1F4_) == 500, "unk_803948CC_t.unk_1F4_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1F8_) == 504, "unk_803948CC_t.unk_1F8_");
+_Static_assert(offsetof(unk_803948CC_t, unk_1FC_) == 508, "unk_803948CC_t.unk_1FC_");
+_Static_assert(offsetof(unk_803948CC_t, unk_200_) == 512, "unk_803948CC_t.unk_200_");
+_Static_assert(offsetof(unk_803948CC_t, unk_204) == 516, "unk_803948CC_t.unk_204");
+_Static_assert(offsetof(unk_803948CC_t, unk_224_) == 548, "unk_803948CC_t.unk_224_");
+_Static_assert(offsetof(unk_803948CC_t, unk_228) == 552, "unk_803948CC_t.unk_228");
+_Static_assert(offsetof(unk_803948CC_t, unk_22C) == 556, "unk_803948CC_t.unk_22C");
 _Static_assert(sizeof(unk_80394D3C_t) == 8, "unk_80394D3C_t size");
 _Static_assert(offsetof(unk_80394D3C_t, unk_0) == 0, "unk_80394D3C_t.unk_0");
 _Static_assert(offsetof(unk_80394D3C_t, unk_4) == 4, "unk_80394D3C_t.unk_4");
@@ -345239,124 +345239,121 @@ const NatMember nat_members[] = {
     { 24, offsetof(unk_803942D0_t, unk_18), 1, 4, 5, 4, -1, "unk_18" },
     { 28, offsetof(unk_803942D0_t, unk_1C), 27, 4, 4, 4, -1, "unk_1C" },
     { 192, offsetof(unk_803942D0_t, unk_C0), 1, 4, 4, 4, -1, "unk_C0" },
-    { 0, offsetof(unk_80394614_t, unk_0), 156, 4, 4, 4, -1, "unk_0" },
-    { 628, offsetof(unk_80394614_t, unk_274), 12, 4, 4, 4, -1, "unk_274" },
-    { 676, offsetof(unk_80394614_t, unk_2A4), 1, 4, 5, 4, -1, "unk_2A4" },
-    { 680, offsetof(unk_80394614_t, unk_2A8), 11, 4, 4, 4, -1, "unk_2A8" },
-    { 724, offsetof(unk_80394614_t, unk_2D4_), 1, 4, 4, 4, -1, "unk_2D4_" },
-    { 728, offsetof(unk_80394614_t, unk_2D8_), 1, 4, 4, 4, -1, "unk_2D8_" },
-    { 732, offsetof(unk_80394614_t, unk_2DC_), 1, 4, 4, 4, -1, "unk_2DC_" },
-    { 736, offsetof(unk_80394614_t, unk_2E0_), 1, 4, 4, 4, -1, "unk_2E0_" },
-    { 740, offsetof(unk_80394614_t, unk_2E4_), 1, 4, 4, 4, -1, "unk_2E4_" },
-    { 744, offsetof(unk_80394614_t, unk_2E8_), 1, 4, 4, 4, -1, "unk_2E8_" },
-    { 748, offsetof(unk_80394614_t, unk_2EC_), 1, 4, 4, 4, -1, "unk_2EC_" },
-    { 752, offsetof(unk_80394614_t, unk_2F0_), 1, 4, 4, 4, -1, "unk_2F0_" },
-    { 756, offsetof(unk_80394614_t, unk_2F4_), 1, 4, 4, 4, -1, "unk_2F4_" },
-    { 760, offsetof(unk_80394614_t, unk_2F8_), 1, 4, 4, 4, -1, "unk_2F8_" },
-    { 764, offsetof(unk_80394614_t, unk_2FC_), 1, 4, 4, 4, -1, "unk_2FC_" },
-    { 768, offsetof(unk_80394614_t, unk_300_), 1, 4, 4, 4, -1, "unk_300_" },
-    { 772, offsetof(unk_80394614_t, unk_304_), 1, 4, 4, 4, -1, "unk_304_" },
-    { 776, offsetof(unk_80394614_t, unk_308_), 1, 4, 4, 4, -1, "unk_308_" },
-    { 780, offsetof(unk_80394614_t, unk_30C_), 1, 4, 4, 4, -1, "unk_30C_" },
-    { 784, offsetof(unk_80394614_t, unk_310), 3, 4, 4, 4, -1, "unk_310" },
-    { 796, offsetof(unk_80394614_t, unk_31C_), 1, 4, 4, 4, -1, "unk_31C_" },
-    { 800, offsetof(unk_80394614_t, unk_320_), 1, 4, 4, 4, -1, "unk_320_" },
-    { 804, offsetof(unk_80394614_t, unk_324_), 1, 4, 4, 4, -1, "unk_324_" },
-    { 808, offsetof(unk_80394614_t, unk_328), 11, 4, 4, 4, -1, "unk_328" },
-    { 852, offsetof(unk_80394614_t, unk_354_), 1, 4, 4, 4, -1, "unk_354_" },
-    { 856, offsetof(unk_80394614_t, unk_358_), 1, 4, 4, 4, -1, "unk_358_" },
-    { 860, offsetof(unk_80394614_t, unk_35C_), 1, 4, 4, 4, -1, "unk_35C_" },
-    { 864, offsetof(unk_80394614_t, unk_360_), 1, 4, 4, 4, -1, "unk_360_" },
-    { 868, offsetof(unk_80394614_t, unk_364_), 1, 4, 4, 4, -1, "unk_364_" },
-    { 872, offsetof(unk_80394614_t, unk_368_), 1, 4, 4, 4, -1, "unk_368_" },
-    { 876, offsetof(unk_80394614_t, unk_36C_), 1, 4, 4, 4, -1, "unk_36C_" },
-    { 880, offsetof(unk_80394614_t, unk_370_), 1, 4, 4, 4, -1, "unk_370_" },
-    { 884, offsetof(unk_80394614_t, unk_374_), 1, 4, 4, 4, -1, "unk_374_" },
-    { 888, offsetof(unk_80394614_t, unk_378_), 1, 4, 4, 4, -1, "unk_378_" },
-    { 892, offsetof(unk_80394614_t, unk_37C_), 1, 4, 4, 4, -1, "unk_37C_" },
-    { 896, offsetof(unk_80394614_t, unk_380_), 1, 4, 4, 4, -1, "unk_380_" },
-    { 900, offsetof(unk_80394614_t, unk_384_), 1, 4, 4, 4, -1, "unk_384_" },
-    { 904, offsetof(unk_80394614_t, unk_388_), 1, 4, 4, 4, -1, "unk_388_" },
-    { 908, offsetof(unk_80394614_t, unk_38C_), 1, 4, 4, 4, -1, "unk_38C_" },
-    { 912, offsetof(unk_80394614_t, unk_390_), 1, 4, 4, 4, -1, "unk_390_" },
-    { 916, offsetof(unk_80394614_t, unk_394_), 1, 4, 4, 4, -1, "unk_394_" },
-    { 920, offsetof(unk_80394614_t, unk_398_), 1, 4, 4, 4, -1, "unk_398_" },
-    { 924, offsetof(unk_80394614_t, unk_39C_), 1, 4, 4, 4, -1, "unk_39C_" },
-    { 928, offsetof(unk_80394614_t, unk_3A0_), 1, 4, 4, 4, -1, "unk_3A0_" },
-    { 932, offsetof(unk_80394614_t, unk_3A4_), 1, 4, 4, 4, -1, "unk_3A4_" },
-    { 936, offsetof(unk_80394614_t, unk_3A8_), 1, 4, 4, 4, -1, "unk_3A8_" },
-    { 940, offsetof(unk_80394614_t, unk_3AC_), 1, 4, 4, 4, -1, "unk_3AC_" },
-    { 944, offsetof(unk_80394614_t, unk_3B0_), 1, 4, 4, 4, -1, "unk_3B0_" },
-    { 948, offsetof(unk_80394614_t, unk_3B4_), 1, 4, 4, 4, -1, "unk_3B4_" },
-    { 952, offsetof(unk_80394614_t, unk_3B8_), 1, 4, 4, 4, -1, "unk_3B8_" },
-    { 956, offsetof(unk_80394614_t, unk_3BC_), 1, 4, 4, 4, -1, "unk_3BC_" },
-    { 960, offsetof(unk_80394614_t, unk_3C0_), 1, 4, 4, 4, -1, "unk_3C0_" },
-    { 964, offsetof(unk_80394614_t, unk_3C4_), 1, 4, 4, 4, -1, "unk_3C4_" },
-    { 968, offsetof(unk_80394614_t, unk_3C8_), 1, 4, 4, 4, -1, "unk_3C8_" },
-    { 972, offsetof(unk_80394614_t, unk_3CC_), 1, 4, 4, 4, -1, "unk_3CC_" },
-    { 976, offsetof(unk_80394614_t, unk_3D0_), 1, 4, 4, 4, -1, "unk_3D0_" },
-    { 980, offsetof(unk_80394614_t, unk_3D4_), 1, 4, 4, 4, -1, "unk_3D4_" },
-    { 984, offsetof(unk_80394614_t, unk_3D8_), 1, 4, 4, 4, -1, "unk_3D8_" },
-    { 988, offsetof(unk_80394614_t, unk_3DC_), 1, 4, 4, 4, -1, "unk_3DC_" },
-    { 992, offsetof(unk_80394614_t, unk_3E0_), 1, 4, 4, 4, -1, "unk_3E0_" },
-    { 996, offsetof(unk_80394614_t, unk_3E4_), 1, 4, 4, 4, -1, "unk_3E4_" },
-    { 1000, offsetof(unk_80394614_t, unk_3E8_), 1, 4, 4, 4, -1, "unk_3E8_" },
-    { 1004, offsetof(unk_80394614_t, unk_3EC_), 1, 4, 4, 4, -1, "unk_3EC_" },
-    { 1008, offsetof(unk_80394614_t, unk_3F0_), 1, 4, 4, 4, -1, "unk_3F0_" },
-    { 1012, offsetof(unk_80394614_t, unk_3F4_), 1, 4, 4, 4, -1, "unk_3F4_" },
-    { 1016, offsetof(unk_80394614_t, unk_3F8_), 1, 4, 4, 4, -1, "unk_3F8_" },
-    { 1020, offsetof(unk_80394614_t, unk_3FC_), 1, 4, 4, 4, -1, "unk_3FC_" },
-    { 1024, offsetof(unk_80394614_t, unk_400_), 1, 4, 4, 4, -1, "unk_400_" },
-    { 1028, offsetof(unk_80394614_t, unk_404_), 1, 4, 4, 4, -1, "unk_404_" },
-    { 1032, offsetof(unk_80394614_t, unk_408_), 1, 4, 4, 4, -1, "unk_408_" },
-    { 1036, offsetof(unk_80394614_t, unk_40C_), 1, 4, 4, 4, -1, "unk_40C_" },
-    { 1040, offsetof(unk_80394614_t, unk_410_), 1, 4, 4, 4, -1, "unk_410_" },
-    { 1044, offsetof(unk_80394614_t, unk_414_), 1, 4, 4, 4, -1, "unk_414_" },
-    { 1048, offsetof(unk_80394614_t, unk_418_), 1, 4, 4, 4, -1, "unk_418_" },
-    { 1052, offsetof(unk_80394614_t, unk_41C_), 1, 4, 4, 4, -1, "unk_41C_" },
-    { 1056, offsetof(unk_80394614_t, unk_420_), 1, 4, 4, 4, -1, "unk_420_" },
-    { 1060, offsetof(unk_80394614_t, unk_424_), 1, 4, 4, 4, -1, "unk_424_" },
-    { 1064, offsetof(unk_80394614_t, unk_428_), 1, 4, 4, 4, -1, "unk_428_" },
-    { 1068, offsetof(unk_80394614_t, unk_42C_), 1, 4, 4, 4, -1, "unk_42C_" },
-    { 1072, offsetof(unk_80394614_t, unk_430_), 1, 4, 4, 4, -1, "unk_430_" },
-    { 1076, offsetof(unk_80394614_t, unk_434_), 1, 4, 4, 4, -1, "unk_434_" },
-    { 1080, offsetof(unk_80394614_t, unk_438_), 1, 4, 4, 4, -1, "unk_438_" },
-    { 1084, offsetof(unk_80394614_t, unk_43C_), 1, 4, 4, 4, -1, "unk_43C_" },
-    { 1088, offsetof(unk_80394614_t, unk_440_), 1, 4, 4, 4, -1, "unk_440_" },
-    { 1092, offsetof(unk_80394614_t, unk_444_), 1, 4, 4, 4, -1, "unk_444_" },
-    { 1096, offsetof(unk_80394614_t, unk_448_), 1, 4, 4, 4, -1, "unk_448_" },
-    { 1100, offsetof(unk_80394614_t, unk_44C_), 1, 4, 4, 4, -1, "unk_44C_" },
-    { 1104, offsetof(unk_80394614_t, unk_450_), 1, 4, 4, 4, -1, "unk_450_" },
-    { 1108, offsetof(unk_80394614_t, unk_454_), 1, 4, 4, 4, -1, "unk_454_" },
-    { 1112, offsetof(unk_80394614_t, unk_458_), 1, 4, 4, 4, -1, "unk_458_" },
-    { 1116, offsetof(unk_80394614_t, unk_45C_), 1, 4, 4, 4, -1, "unk_45C_" },
-    { 1120, offsetof(unk_80394614_t, unk_460_), 1, 4, 4, 4, -1, "unk_460_" },
-    { 1124, offsetof(unk_80394614_t, unk_464_), 1, 4, 4, 4, -1, "unk_464_" },
-    { 1128, offsetof(unk_80394614_t, unk_468_), 1, 4, 4, 4, -1, "unk_468_" },
-    { 1132, offsetof(unk_80394614_t, unk_46C_), 1, 4, 4, 4, -1, "unk_46C_" },
-    { 1136, offsetof(unk_80394614_t, unk_470_), 1, 4, 4, 4, -1, "unk_470_" },
-    { 1140, offsetof(unk_80394614_t, unk_474_), 1, 4, 4, 4, -1, "unk_474_" },
-    { 1144, offsetof(unk_80394614_t, unk_478_), 1, 4, 4, 4, -1, "unk_478_" },
-    { 1148, offsetof(unk_80394614_t, unk_47C_), 1, 4, 4, 4, -1, "unk_47C_" },
-    { 1152, offsetof(unk_80394614_t, unk_480_), 1, 4, 4, 4, -1, "unk_480_" },
-    { 1156, offsetof(unk_80394614_t, unk_484_), 1, 4, 4, 4, -1, "unk_484_" },
-    { 1160, offsetof(unk_80394614_t, unk_488_), 1, 4, 4, 4, -1, "unk_488_" },
-    { 1164, offsetof(unk_80394614_t, unk_48C_), 1, 4, 4, 4, -1, "unk_48C_" },
-    { 1168, offsetof(unk_80394614_t, unk_490_), 1, 4, 4, 4, -1, "unk_490_" },
-    { 1172, offsetof(unk_80394614_t, unk_494_), 1, 4, 4, 4, -1, "unk_494_" },
-    { 1176, offsetof(unk_80394614_t, unk_498_), 1, 4, 4, 4, -1, "unk_498_" },
-    { 1180, offsetof(unk_80394614_t, unk_49C), 1, 4, 4, 4, -1, "unk_49C" },
-    { 1184, offsetof(unk_80394614_t, unk_4A0_), 1, 4, 4, 4, -1, "unk_4A0_" },
-    { 1188, offsetof(unk_80394614_t, unk_4A4_), 1, 4, 4, 4, -1, "unk_4A4_" },
-    { 1192, offsetof(unk_80394614_t, unk_4A8_), 1, 4, 4, 4, -1, "unk_4A8_" },
-    { 1196, offsetof(unk_80394614_t, unk_4AC_), 1, 4, 4, 4, -1, "unk_4AC_" },
-    { 1200, offsetof(unk_80394614_t, unk_4B0_), 1, 4, 4, 4, -1, "unk_4B0_" },
-    { 1204, offsetof(unk_80394614_t, unk_4B4_), 1, 4, 4, 4, -1, "unk_4B4_" },
-    { 1208, offsetof(unk_80394614_t, unk_4B8_), 1, 4, 4, 4, -1, "unk_4B8_" },
-    { 1212, offsetof(unk_80394614_t, unk_4BC), 8, 4, 4, 4, -1, "unk_4BC" },
-    { 1244, offsetof(unk_80394614_t, unk_4DC_), 1, 4, 4, 4, -1, "unk_4DC_" },
-    { 1248, offsetof(unk_80394614_t, unk_4E0), 1, 4, 4, 4, -1, "unk_4E0" },
-    { 1252, offsetof(unk_80394614_t, unk_4E4), 1, 4, 4, 4, -1, "unk_4E4" },
+    { 0, offsetof(unk_803948CC_t, unk_0), 7, 4, 4, 4, -1, "unk_0" },
+    { 28, offsetof(unk_803948CC_t, unk_1C_), 1, 4, 4, 4, -1, "unk_1C_" },
+    { 32, offsetof(unk_803948CC_t, unk_20_), 1, 4, 4, 4, -1, "unk_20_" },
+    { 36, offsetof(unk_803948CC_t, unk_24_), 1, 4, 4, 4, -1, "unk_24_" },
+    { 40, offsetof(unk_803948CC_t, unk_28_), 1, 4, 4, 4, -1, "unk_28_" },
+    { 44, offsetof(unk_803948CC_t, unk_2C_), 1, 4, 4, 4, -1, "unk_2C_" },
+    { 48, offsetof(unk_803948CC_t, unk_30_), 1, 4, 4, 4, -1, "unk_30_" },
+    { 52, offsetof(unk_803948CC_t, unk_34_), 1, 4, 4, 4, -1, "unk_34_" },
+    { 56, offsetof(unk_803948CC_t, unk_38_), 1, 4, 4, 4, -1, "unk_38_" },
+    { 60, offsetof(unk_803948CC_t, unk_3C_), 1, 4, 4, 4, -1, "unk_3C_" },
+    { 64, offsetof(unk_803948CC_t, unk_40_), 1, 4, 4, 4, -1, "unk_40_" },
+    { 68, offsetof(unk_803948CC_t, unk_44_), 1, 4, 4, 4, -1, "unk_44_" },
+    { 72, offsetof(unk_803948CC_t, unk_48_), 1, 4, 4, 4, -1, "unk_48_" },
+    { 76, offsetof(unk_803948CC_t, unk_4C_), 1, 4, 4, 4, -1, "unk_4C_" },
+    { 80, offsetof(unk_803948CC_t, unk_50_), 1, 4, 4, 4, -1, "unk_50_" },
+    { 84, offsetof(unk_803948CC_t, unk_54_), 1, 4, 4, 4, -1, "unk_54_" },
+    { 88, offsetof(unk_803948CC_t, unk_58), 3, 4, 4, 4, -1, "unk_58" },
+    { 100, offsetof(unk_803948CC_t, unk_64_), 1, 4, 4, 4, -1, "unk_64_" },
+    { 104, offsetof(unk_803948CC_t, unk_68_), 1, 4, 4, 4, -1, "unk_68_" },
+    { 108, offsetof(unk_803948CC_t, unk_6C_), 1, 4, 4, 4, -1, "unk_6C_" },
+    { 112, offsetof(unk_803948CC_t, unk_70), 11, 4, 4, 4, -1, "unk_70" },
+    { 156, offsetof(unk_803948CC_t, unk_9C_), 1, 4, 4, 4, -1, "unk_9C_" },
+    { 160, offsetof(unk_803948CC_t, unk_A0_), 1, 4, 4, 4, -1, "unk_A0_" },
+    { 164, offsetof(unk_803948CC_t, unk_A4_), 1, 4, 4, 4, -1, "unk_A4_" },
+    { 168, offsetof(unk_803948CC_t, unk_A8_), 1, 4, 4, 4, -1, "unk_A8_" },
+    { 172, offsetof(unk_803948CC_t, unk_AC_), 1, 4, 4, 4, -1, "unk_AC_" },
+    { 176, offsetof(unk_803948CC_t, unk_B0_), 1, 4, 4, 4, -1, "unk_B0_" },
+    { 180, offsetof(unk_803948CC_t, unk_B4_), 1, 4, 4, 4, -1, "unk_B4_" },
+    { 184, offsetof(unk_803948CC_t, unk_B8_), 1, 4, 4, 4, -1, "unk_B8_" },
+    { 188, offsetof(unk_803948CC_t, unk_BC_), 1, 4, 4, 4, -1, "unk_BC_" },
+    { 192, offsetof(unk_803948CC_t, unk_C0_), 1, 4, 4, 4, -1, "unk_C0_" },
+    { 196, offsetof(unk_803948CC_t, unk_C4_), 1, 4, 4, 4, -1, "unk_C4_" },
+    { 200, offsetof(unk_803948CC_t, unk_C8_), 1, 4, 4, 4, -1, "unk_C8_" },
+    { 204, offsetof(unk_803948CC_t, unk_CC_), 1, 4, 4, 4, -1, "unk_CC_" },
+    { 208, offsetof(unk_803948CC_t, unk_D0_), 1, 4, 4, 4, -1, "unk_D0_" },
+    { 212, offsetof(unk_803948CC_t, unk_D4_), 1, 4, 4, 4, -1, "unk_D4_" },
+    { 216, offsetof(unk_803948CC_t, unk_D8_), 1, 4, 4, 4, -1, "unk_D8_" },
+    { 220, offsetof(unk_803948CC_t, unk_DC_), 1, 4, 4, 4, -1, "unk_DC_" },
+    { 224, offsetof(unk_803948CC_t, unk_E0_), 1, 4, 4, 4, -1, "unk_E0_" },
+    { 228, offsetof(unk_803948CC_t, unk_E4_), 1, 4, 4, 4, -1, "unk_E4_" },
+    { 232, offsetof(unk_803948CC_t, unk_E8_), 1, 4, 4, 4, -1, "unk_E8_" },
+    { 236, offsetof(unk_803948CC_t, unk_EC_), 1, 4, 4, 4, -1, "unk_EC_" },
+    { 240, offsetof(unk_803948CC_t, unk_F0_), 1, 4, 4, 4, -1, "unk_F0_" },
+    { 244, offsetof(unk_803948CC_t, unk_F4_), 1, 4, 4, 4, -1, "unk_F4_" },
+    { 248, offsetof(unk_803948CC_t, unk_F8_), 1, 4, 4, 4, -1, "unk_F8_" },
+    { 252, offsetof(unk_803948CC_t, unk_FC_), 1, 4, 4, 4, -1, "unk_FC_" },
+    { 256, offsetof(unk_803948CC_t, unk_100_), 1, 4, 4, 4, -1, "unk_100_" },
+    { 260, offsetof(unk_803948CC_t, unk_104_), 1, 4, 4, 4, -1, "unk_104_" },
+    { 264, offsetof(unk_803948CC_t, unk_108_), 1, 4, 4, 4, -1, "unk_108_" },
+    { 268, offsetof(unk_803948CC_t, unk_10C_), 1, 4, 4, 4, -1, "unk_10C_" },
+    { 272, offsetof(unk_803948CC_t, unk_110_), 1, 4, 4, 4, -1, "unk_110_" },
+    { 276, offsetof(unk_803948CC_t, unk_114_), 1, 4, 4, 4, -1, "unk_114_" },
+    { 280, offsetof(unk_803948CC_t, unk_118_), 1, 4, 4, 4, -1, "unk_118_" },
+    { 284, offsetof(unk_803948CC_t, unk_11C_), 1, 4, 4, 4, -1, "unk_11C_" },
+    { 288, offsetof(unk_803948CC_t, unk_120_), 1, 4, 4, 4, -1, "unk_120_" },
+    { 292, offsetof(unk_803948CC_t, unk_124_), 1, 4, 4, 4, -1, "unk_124_" },
+    { 296, offsetof(unk_803948CC_t, unk_128_), 1, 4, 4, 4, -1, "unk_128_" },
+    { 300, offsetof(unk_803948CC_t, unk_12C_), 1, 4, 4, 4, -1, "unk_12C_" },
+    { 304, offsetof(unk_803948CC_t, unk_130_), 1, 4, 4, 4, -1, "unk_130_" },
+    { 308, offsetof(unk_803948CC_t, unk_134_), 1, 4, 4, 4, -1, "unk_134_" },
+    { 312, offsetof(unk_803948CC_t, unk_138_), 1, 4, 4, 4, -1, "unk_138_" },
+    { 316, offsetof(unk_803948CC_t, unk_13C_), 1, 4, 4, 4, -1, "unk_13C_" },
+    { 320, offsetof(unk_803948CC_t, unk_140_), 1, 4, 4, 4, -1, "unk_140_" },
+    { 324, offsetof(unk_803948CC_t, unk_144_), 1, 4, 4, 4, -1, "unk_144_" },
+    { 328, offsetof(unk_803948CC_t, unk_148_), 1, 4, 4, 4, -1, "unk_148_" },
+    { 332, offsetof(unk_803948CC_t, unk_14C_), 1, 4, 4, 4, -1, "unk_14C_" },
+    { 336, offsetof(unk_803948CC_t, unk_150_), 1, 4, 4, 4, -1, "unk_150_" },
+    { 340, offsetof(unk_803948CC_t, unk_154_), 1, 4, 4, 4, -1, "unk_154_" },
+    { 344, offsetof(unk_803948CC_t, unk_158_), 1, 4, 4, 4, -1, "unk_158_" },
+    { 348, offsetof(unk_803948CC_t, unk_15C_), 1, 4, 4, 4, -1, "unk_15C_" },
+    { 352, offsetof(unk_803948CC_t, unk_160_), 1, 4, 4, 4, -1, "unk_160_" },
+    { 356, offsetof(unk_803948CC_t, unk_164_), 1, 4, 4, 4, -1, "unk_164_" },
+    { 360, offsetof(unk_803948CC_t, unk_168_), 1, 4, 4, 4, -1, "unk_168_" },
+    { 364, offsetof(unk_803948CC_t, unk_16C_), 1, 4, 4, 4, -1, "unk_16C_" },
+    { 368, offsetof(unk_803948CC_t, unk_170_), 1, 4, 4, 4, -1, "unk_170_" },
+    { 372, offsetof(unk_803948CC_t, unk_174_), 1, 4, 4, 4, -1, "unk_174_" },
+    { 376, offsetof(unk_803948CC_t, unk_178_), 1, 4, 4, 4, -1, "unk_178_" },
+    { 380, offsetof(unk_803948CC_t, unk_17C_), 1, 4, 4, 4, -1, "unk_17C_" },
+    { 384, offsetof(unk_803948CC_t, unk_180_), 1, 4, 4, 4, -1, "unk_180_" },
+    { 388, offsetof(unk_803948CC_t, unk_184_), 1, 4, 4, 4, -1, "unk_184_" },
+    { 392, offsetof(unk_803948CC_t, unk_188_), 1, 4, 4, 4, -1, "unk_188_" },
+    { 396, offsetof(unk_803948CC_t, unk_18C_), 1, 4, 4, 4, -1, "unk_18C_" },
+    { 400, offsetof(unk_803948CC_t, unk_190_), 1, 4, 4, 4, -1, "unk_190_" },
+    { 404, offsetof(unk_803948CC_t, unk_194_), 1, 4, 4, 4, -1, "unk_194_" },
+    { 408, offsetof(unk_803948CC_t, unk_198_), 1, 4, 4, 4, -1, "unk_198_" },
+    { 412, offsetof(unk_803948CC_t, unk_19C_), 1, 4, 4, 4, -1, "unk_19C_" },
+    { 416, offsetof(unk_803948CC_t, unk_1A0_), 1, 4, 4, 4, -1, "unk_1A0_" },
+    { 420, offsetof(unk_803948CC_t, unk_1A4_), 1, 4, 4, 4, -1, "unk_1A4_" },
+    { 424, offsetof(unk_803948CC_t, unk_1A8_), 1, 4, 4, 4, -1, "unk_1A8_" },
+    { 428, offsetof(unk_803948CC_t, unk_1AC_), 1, 4, 4, 4, -1, "unk_1AC_" },
+    { 432, offsetof(unk_803948CC_t, unk_1B0_), 1, 4, 4, 4, -1, "unk_1B0_" },
+    { 436, offsetof(unk_803948CC_t, unk_1B4_), 1, 4, 4, 4, -1, "unk_1B4_" },
+    { 440, offsetof(unk_803948CC_t, unk_1B8_), 1, 4, 4, 4, -1, "unk_1B8_" },
+    { 444, offsetof(unk_803948CC_t, unk_1BC_), 1, 4, 4, 4, -1, "unk_1BC_" },
+    { 448, offsetof(unk_803948CC_t, unk_1C0_), 1, 4, 4, 4, -1, "unk_1C0_" },
+    { 452, offsetof(unk_803948CC_t, unk_1C4_), 1, 4, 4, 4, -1, "unk_1C4_" },
+    { 456, offsetof(unk_803948CC_t, unk_1C8_), 1, 4, 4, 4, -1, "unk_1C8_" },
+    { 460, offsetof(unk_803948CC_t, unk_1CC_), 1, 4, 4, 4, -1, "unk_1CC_" },
+    { 464, offsetof(unk_803948CC_t, unk_1D0_), 1, 4, 4, 4, -1, "unk_1D0_" },
+    { 468, offsetof(unk_803948CC_t, unk_1D4_), 1, 4, 4, 4, -1, "unk_1D4_" },
+    { 472, offsetof(unk_803948CC_t, unk_1D8_), 1, 4, 4, 4, -1, "unk_1D8_" },
+    { 476, offsetof(unk_803948CC_t, unk_1DC_), 1, 4, 4, 4, -1, "unk_1DC_" },
+    { 480, offsetof(unk_803948CC_t, unk_1E0_), 1, 4, 4, 4, -1, "unk_1E0_" },
+    { 484, offsetof(unk_803948CC_t, unk_1E4), 1, 4, 4, 4, -1, "unk_1E4" },
+    { 488, offsetof(unk_803948CC_t, unk_1E8_), 1, 4, 4, 4, -1, "unk_1E8_" },
+    { 492, offsetof(unk_803948CC_t, unk_1EC_), 1, 4, 4, 4, -1, "unk_1EC_" },
+    { 496, offsetof(unk_803948CC_t, unk_1F0_), 1, 4, 4, 4, -1, "unk_1F0_" },
+    { 500, offsetof(unk_803948CC_t, unk_1F4_), 1, 4, 4, 4, -1, "unk_1F4_" },
+    { 504, offsetof(unk_803948CC_t, unk_1F8_), 1, 4, 4, 4, -1, "unk_1F8_" },
+    { 508, offsetof(unk_803948CC_t, unk_1FC_), 1, 4, 4, 4, -1, "unk_1FC_" },
+    { 512, offsetof(unk_803948CC_t, unk_200_), 1, 4, 4, 4, -1, "unk_200_" },
+    { 516, offsetof(unk_803948CC_t, unk_204), 8, 4, 4, 4, -1, "unk_204" },
+    { 548, offsetof(unk_803948CC_t, unk_224_), 1, 4, 4, 4, -1, "unk_224_" },
+    { 552, offsetof(unk_803948CC_t, unk_228), 1, 4, 4, 4, -1, "unk_228" },
+    { 556, offsetof(unk_803948CC_t, unk_22C), 1, 4, 4, 4, -1, "unk_22C" },
     { 0, offsetof(unk_80394D3C_t, unk_0), 1, 4, 4, 4, -1, "unk_0" },
     { 4, offsetof(unk_80394D3C_t, unk_4), 1, 4, 4, 4, -1, "unk_4" },
     { 0, offsetof(unk_80394DAC_t, unk_0), 28, 4, 4, 4, -1, "unk_0" },
@@ -450648,7 +450645,7 @@ const NatMember nat_members[] = {
     { 16920, offsetof(unk_804DAABC_t, unk_4218_), 1, 4, 4, 4, -1, "unk_4218_" },
     { 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 217183;
+const unsigned nat_nmembers = 217180;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -453614,130 +453611,130 @@ const NatStruct nat_structs[] = {
     { "unk_80393F38_t", 56, sizeof(unk_80393F38_t), 111744, 4, 0, 56 },
     { "unk_803940D0_t", 432, sizeof(unk_803940D0_t), 111748, 24, 0, 432 },
     { "unk_803942D0_t", 196, sizeof(unk_803942D0_t), 111772, 4, 0, 196 },
-    { "unk_80394614_t", 1256, sizeof(unk_80394614_t), 111776, 118, 0, 1256 },
-    { "unk_80394D3C_t", 8, sizeof(unk_80394D3C_t), 111894, 2, 0, 8 },
-    { "unk_80394DAC_t", 2896, sizeof(unk_80394DAC_t), 111896, 131, 0, 2896 },
-    { "unk_80395C04_t", 532, sizeof(unk_80395C04_t), 112027, 14, 0, 532 },
-    { "unk_80395E85_t", 6123, sizeof(unk_80395E85_t), 112041, 281, 0, 6123 },
-    { "unk_80399134_t", 2366, sizeof(unk_80399134_t), 112322, 13, 0, 2366 },
-    { "unk_80399ADA_t", 1126, sizeof(unk_80399ADA_t), 112335, 29, 0, 1126 },
-    { "unk_8039A534_t", 2432, sizeof(unk_8039A534_t), 112364, 39, 0, 2432 },
-    { "unk_803AF9B4_t", 11320, sizeof(unk_803AF9B4_t), 112403, 1243, 0, 11320 },
-    { "unk_803B2859_t", 1975, sizeof(unk_803B2859_t), 113646, 246, 0, 1975 },
-    { "unk_803B3054_t", 2056, sizeof(unk_803B3054_t), 113892, 189, 0, 2056 },
-    { "unk_803B4284_t", 1072, sizeof(unk_803B4284_t), 114081, 172, 0, 1072 },
-    { "unk_803B4718_t", 3384, sizeof(unk_803B4718_t), 114253, 630, 0, 3384 },
-    { "unk_803B5598_t", 568, sizeof(unk_803B5598_t), 114883, 29, 0, 568 },
-    { "unk_803B5B18_t", 632, sizeof(unk_803B5B18_t), 114912, 24, 0, 632 },
-    { "unk_803B5ED1_t", 23, sizeof(unk_803B5ED1_t), 114936, 7, 0, 23 },
-    { "unk_803B5F34_t", 985, sizeof(unk_803B5F34_t), 114943, 177, 0, 985 },
-    { "unk_803B64E4_t", 1536, sizeof(unk_803B64E4_t), 115120, 253, 0, 1536 },
-    { "unk_803B6B51_t", 3011, sizeof(unk_803B6B51_t), 115373, 146, 0, 3011 },
-    { "unk_803B77D8_t", 584, sizeof(unk_803B77D8_t), 115519, 7, 0, 584 },
-    { "unk_803B7A6C_t", 620, sizeof(unk_803B7A6C_t), 115526, 123, 0, 620 },
-    { "unk_803B839D_t", 692, sizeof(unk_803B839D_t), 115649, 135, 0, 692 },
-    { "unk_803B8AD4_t", 289, sizeof(unk_803B8AD4_t), 115784, 29, 0, 289 },
-    { "unk_803B9228_t", 80, sizeof(unk_803B9228_t), 115813, 10, 0, 80 },
-    { "unk_803B92BC_t", 12, sizeof(unk_803B92BC_t), 115823, 3, 0, 12 },
-    { "unk_803B9334_t", 248, sizeof(unk_803B9334_t), 115826, 5, 0, 248 },
-    { "unk_803B9484_t", 488, sizeof(unk_803B9484_t), 115831, 5, 0, 488 },
-    { "unk_803B9720_t", 672, sizeof(unk_803B9720_t), 115836, 8, 0, 672 },
-    { "unk_803B9A8E_t", 3602, sizeof(unk_803B9A8E_t), 115844, 289, 0, 3602 },
-    { "unk_803BA909_t", 479, sizeof(unk_803BA909_t), 116133, 84, 0, 479 },
-    { "unk_803BABE4_t", 36, sizeof(unk_803BABE4_t), 116217, 2, 0, 36 },
-    { "unk_803BAC64_t", 356, sizeof(unk_803BAC64_t), 116219, 45, 0, 356 },
-    { "unk_803BAE1C_t", 21716, sizeof(unk_803BAE1C_t), 116264, 357, 0, 21716 },
-    { "unk_803CE5F8_t", 134612, sizeof(unk_803CE5F8_t), 116621, 21399, 0, 134612 },
-    { "unk_803EF718_t", 2, sizeof(unk_803EF718_t), 138020, 1, 0, 2 },
-    { "unk_803F0898_t", 2, sizeof(unk_803F0898_t), 138021, 1, 0, 2 },
-    { "unk_803F2ED8_t", 66, sizeof(unk_803F2ED8_t), 138022, 2, 0, 66 },
-    { "unk_803F2FC8_t", 32, sizeof(unk_803F2FC8_t), 138024, 8, 0, 32 },
-    { "unk_803F3498_t", 66, sizeof(unk_803F3498_t), 138032, 2, 0, 66 },
-    { "unk_803F49D8_t", 834, sizeof(unk_803F49D8_t), 138034, 209, 0, 834 },
-    { "unk_803F5378_t", 48, sizeof(unk_803F5378_t), 138243, 12, 0, 48 },
-    { "unk_803F5558_t", 2, sizeof(unk_803F5558_t), 138255, 1, 0, 2 },
-    { "unk_803F5648_t", 18, sizeof(unk_803F5648_t), 138256, 5, 0, 18 },
-    { "unk_803F6198_t", 50, sizeof(unk_803F6198_t), 138261, 13, 0, 50 },
-    { "unk_803F6978_t", 528, sizeof(unk_803F6978_t), 138274, 132, 0, 528 },
-    { "unk_803F6C28_t", 162, sizeof(unk_803F6C28_t), 138406, 41, 0, 162 },
-    { "unk_803F70D8_t", 130, sizeof(unk_803F70D8_t), 138447, 16, 0, 130 },
-    { "unk_803F7248_t", 2, sizeof(unk_803F7248_t), 138463, 1, 0, 2 },
-    { "unk_803F7598_t", 2, sizeof(unk_803F7598_t), 138464, 1, 0, 2 },
-    { "unk_803F7BA8_t", 178, sizeof(unk_803F7BA8_t), 138465, 41, 0, 178 },
-    { "unk_803F7CE8_t", 98, sizeof(unk_803F7CE8_t), 138506, 25, 0, 98 },
-    { "unk_803F80D8_t", 498, sizeof(unk_803F80D8_t), 138531, 120, 0, 498 },
-    { "unk_803F86E0_t", 362, sizeof(unk_803F86E0_t), 138651, 91, 0, 362 },
-    { "unk_803F8B98_t", 562, sizeof(unk_803F8B98_t), 138742, 141, 0, 562 },
-    { "unk_803F90B8_t", 3280, sizeof(unk_803F90B8_t), 138883, 817, 0, 3280 },
-    { "unk_803F9E48_t", 2, sizeof(unk_803F9E48_t), 139700, 1, 0, 2 },
-    { "unk_803FA198_t", 66, sizeof(unk_803FA198_t), 139701, 2, 0, 66 },
-    { "unk_803FA258_t", 66, sizeof(unk_803FA258_t), 139703, 17, 0, 66 },
-    { "unk_803FA3C8_t", 2, sizeof(unk_803FA3C8_t), 139720, 1, 0, 2 },
-    { "unk_803FA718_t", 66, sizeof(unk_803FA718_t), 139721, 17, 0, 66 },
-    { "unk_803FA7A8_t", 224, sizeof(unk_803FA7A8_t), 139738, 52, 0, 224 },
-    { "unk_803FA928_t", 34, sizeof(unk_803FA928_t), 139790, 9, 0, 34 },
-    { "unk_803FAC98_t", 66, sizeof(unk_803FAC98_t), 139799, 2, 0, 66 },
-    { "unk_803FAD58_t", 370, sizeof(unk_803FAD58_t), 139801, 84, 0, 370 },
-    { "unk_803FB2A8_t", 178, sizeof(unk_803FB2A8_t), 139885, 19, 0, 178 },
-    { "unk_803FB448_t", 2, sizeof(unk_803FB448_t), 139904, 1, 0, 2 },
-    { "unk_803FB828_t", 306, sizeof(unk_803FB828_t), 139905, 66, 0, 306 },
-    { "unk_803FBDD8_t", 176, sizeof(unk_803FBDD8_t), 139971, 18, 0, 176 },
-    { "unk_803FC318_t", 272, sizeof(unk_803FC318_t), 139989, 67, 0, 272 },
-    { "unk_803FC498_t", 50, sizeof(unk_803FC498_t), 140056, 13, 0, 50 },
-    { "unk_803FC818_t", 2, sizeof(unk_803FC818_t), 140069, 1, 0, 2 },
-    { "unk_803FCD98_t", 562, sizeof(unk_803FCD98_t), 140070, 126, 0, 562 },
-    { "unk_803FD3A8_t", 418, sizeof(unk_803FD3A8_t), 140196, 84, 0, 418 },
-    { "unk_803FD898_t", 176, sizeof(unk_803FD898_t), 140280, 28, 0, 176 },
-    { "unk_803FE080_t", 1384, sizeof(unk_803FE080_t), 140308, 346, 0, 1384 },
-    { "unk_803FEE98_t", 2, sizeof(unk_803FEE98_t), 140654, 1, 0, 2 },
-    { "unk_803FFA98_t", 306, sizeof(unk_803FFA98_t), 140655, 72, 0, 306 },
-    { "unk_803FFC38_t", 48, sizeof(unk_803FFC38_t), 140727, 12, 0, 48 },
-    { "unk_80400048_t", 258, sizeof(unk_80400048_t), 140739, 65, 0, 258 },
-    { "unk_80400498_t", 562, sizeof(unk_80400498_t), 140804, 123, 0, 562 },
-    { "unk_80400778_t", 48, sizeof(unk_80400778_t), 140927, 12, 0, 48 },
-    { "unk_80400B18_t", 66, sizeof(unk_80400B18_t), 140939, 6, 0, 66 },
-    { "unk_80400C48_t", 18, sizeof(unk_80400C48_t), 140945, 4, 0, 18 },
-    { "unk_804010E0_t", 234, sizeof(unk_804010E0_t), 140949, 59, 0, 234 },
-    { "unk_80407A1C_t", 103708, sizeof(unk_80407A1C_t), 141008, 39168, 0, 103708 },
-    { "unk_80420F7C_t", 44, sizeof(unk_80420F7C_t), 180176, 3, 0, 44 },
-    { "unk_804213FC_t", 3052, sizeof(unk_804213FC_t), 180179, 380, 0, 3052 },
-    { "unk_804222BC_t", 2882, sizeof(unk_804222BC_t), 180559, 359, 0, 2882 },
-    { "unk_80423074_t", 3476, sizeof(unk_80423074_t), 180918, 428, 0, 3476 },
-    { "unk_80423EC0_t", 104, sizeof(unk_80423EC0_t), 181346, 7, 0, 104 },
-    { "unk_8042412C_t", 7492, sizeof(unk_8042412C_t), 181353, 937, 0, 7492 },
-    { "unk_804264B4_t", 2132, sizeof(unk_804264B4_t), 182290, 255, 0, 2132 },
-    { "unk_80426F64_t", 155458, sizeof(unk_80426F64_t), 182545, 2764, 0, 155458 },
-    { "unk_8044CF08_t", 8950, sizeof(unk_8044CF08_t), 185309, 593, 0, 8950 },
-    { "unk_8044F250_t", 16790, sizeof(unk_8044F250_t), 185902, 2103, 0, 16790 },
-    { "unk_804534E8_t", 35254, sizeof(unk_804534E8_t), 188005, 2656, 0, 35254 },
-    { "unk_8045BEF4_t", 14594, sizeof(unk_8045BEF4_t), 190661, 633, 0, 14594 },
-    { "unk_8045F87C_t", 44, sizeof(unk_8045F87C_t), 191294, 6, 0, 44 },
-    { "unk_8045FBAC_t", 23564, sizeof(unk_8045FBAC_t), 191300, 3117, 0, 23564 },
-    { "unk_8046583C_t", 7596, sizeof(unk_8046583C_t), 194417, 936, 0, 7596 },
-    { "unk_8047A6B4_t", 11660, sizeof(unk_8047A6B4_t), 195353, 585, 0, 11660 },
-    { "unk_8047D4A0_t", 352, sizeof(unk_8047D4A0_t), 195938, 31, 0, 352 },
-    { "unk_8047D66C_t", 156, sizeof(unk_8047D66C_t), 195969, 9, 0, 156 },
-    { "unk_8047D77C_t", 5588, sizeof(unk_8047D77C_t), 195978, 483, 0, 5588 },
-    { "unk_8047F1BC_t", 21372, sizeof(unk_8047F1BC_t), 196461, 2559, 0, 21372 },
-    { "unk_80485630_t", 1008, sizeof(unk_80485630_t), 199020, 129, 0, 1008 },
-    { "unk_80485A80_t", 4568, sizeof(unk_80485A80_t), 199149, 579, 0, 4568 },
-    { "unk_80486CB4_t", 4018, sizeof(unk_80486CB4_t), 199728, 170, 0, 4018 },
-    { "unk_804882E8_t", 4, sizeof(unk_804882E8_t), 199898, 1, 0, 4 },
-    { "unk_8049FB2C_t", 1268, sizeof(unk_8049FB2C_t), 199899, 57, 0, 1268 },
-    { "unk_804A00C0_t", 18136, sizeof(unk_804A00C0_t), 199956, 2262, 0, 18136 },
-    { "unk_804A4848_t", 7936, sizeof(unk_804A4848_t), 202218, 996, 0, 7936 },
-    { "unk_804A67FC_t", 40522, sizeof(unk_804A67FC_t), 203214, 2884, 0, 40522 },
-    { "unk_804B07AC_t", 1284, sizeof(unk_804B07AC_t), 206098, 31, 0, 1284 },
-    { "unk_804B0D7C_t", 5402, sizeof(unk_804B0D7C_t), 206129, 666, 0, 5402 },
-    { "unk_804B23AC_t", 68, sizeof(unk_804B23AC_t), 206795, 3, 0, 68 },
-    { "unk_804B2B1C_t", 30724, sizeof(unk_804B2B1C_t), 206798, 1673, 0, 30724 },
-    { "unk_804BA39C_t", 46546, sizeof(unk_804BA39C_t), 208471, 1251, 0, 46546 },
-    { "unk_804C5A6C_t", 8596, sizeof(unk_804C5A6C_t), 209722, 1043, 0, 8596 },
-    { "unk_804C7C44_t", 10364, sizeof(unk_804C7C44_t), 210765, 1291, 0, 10364 },
-    { "unk_804CA54C_t", 5130, sizeof(unk_804CA54C_t), 212056, 617, 0, 5130 },
-    { "unk_804CB9D8_t", 26094, sizeof(unk_804CB9D8_t), 212673, 1483, 0, 26094 },
-    { "unk_804D2014_t", 33194, sizeof(unk_804D2014_t), 214156, 1394, 0, 33194 },
-    { "unk_804DAABC_t", 16924, sizeof(unk_804DAABC_t), 215550, 1633, 0, 16924 },
+    { "unk_803948CC_t", 560, sizeof(unk_803948CC_t), 111776, 115, 0, 560 },
+    { "unk_80394D3C_t", 8, sizeof(unk_80394D3C_t), 111891, 2, 0, 8 },
+    { "unk_80394DAC_t", 2896, sizeof(unk_80394DAC_t), 111893, 131, 0, 2896 },
+    { "unk_80395C04_t", 532, sizeof(unk_80395C04_t), 112024, 14, 0, 532 },
+    { "unk_80395E85_t", 6123, sizeof(unk_80395E85_t), 112038, 281, 0, 6123 },
+    { "unk_80399134_t", 2366, sizeof(unk_80399134_t), 112319, 13, 0, 2366 },
+    { "unk_80399ADA_t", 1126, sizeof(unk_80399ADA_t), 112332, 29, 0, 1126 },
+    { "unk_8039A534_t", 2432, sizeof(unk_8039A534_t), 112361, 39, 0, 2432 },
+    { "unk_803AF9B4_t", 11320, sizeof(unk_803AF9B4_t), 112400, 1243, 0, 11320 },
+    { "unk_803B2859_t", 1975, sizeof(unk_803B2859_t), 113643, 246, 0, 1975 },
+    { "unk_803B3054_t", 2056, sizeof(unk_803B3054_t), 113889, 189, 0, 2056 },
+    { "unk_803B4284_t", 1072, sizeof(unk_803B4284_t), 114078, 172, 0, 1072 },
+    { "unk_803B4718_t", 3384, sizeof(unk_803B4718_t), 114250, 630, 0, 3384 },
+    { "unk_803B5598_t", 568, sizeof(unk_803B5598_t), 114880, 29, 0, 568 },
+    { "unk_803B5B18_t", 632, sizeof(unk_803B5B18_t), 114909, 24, 0, 632 },
+    { "unk_803B5ED1_t", 23, sizeof(unk_803B5ED1_t), 114933, 7, 0, 23 },
+    { "unk_803B5F34_t", 985, sizeof(unk_803B5F34_t), 114940, 177, 0, 985 },
+    { "unk_803B64E4_t", 1536, sizeof(unk_803B64E4_t), 115117, 253, 0, 1536 },
+    { "unk_803B6B51_t", 3011, sizeof(unk_803B6B51_t), 115370, 146, 0, 3011 },
+    { "unk_803B77D8_t", 584, sizeof(unk_803B77D8_t), 115516, 7, 0, 584 },
+    { "unk_803B7A6C_t", 620, sizeof(unk_803B7A6C_t), 115523, 123, 0, 620 },
+    { "unk_803B839D_t", 692, sizeof(unk_803B839D_t), 115646, 135, 0, 692 },
+    { "unk_803B8AD4_t", 289, sizeof(unk_803B8AD4_t), 115781, 29, 0, 289 },
+    { "unk_803B9228_t", 80, sizeof(unk_803B9228_t), 115810, 10, 0, 80 },
+    { "unk_803B92BC_t", 12, sizeof(unk_803B92BC_t), 115820, 3, 0, 12 },
+    { "unk_803B9334_t", 248, sizeof(unk_803B9334_t), 115823, 5, 0, 248 },
+    { "unk_803B9484_t", 488, sizeof(unk_803B9484_t), 115828, 5, 0, 488 },
+    { "unk_803B9720_t", 672, sizeof(unk_803B9720_t), 115833, 8, 0, 672 },
+    { "unk_803B9A8E_t", 3602, sizeof(unk_803B9A8E_t), 115841, 289, 0, 3602 },
+    { "unk_803BA909_t", 479, sizeof(unk_803BA909_t), 116130, 84, 0, 479 },
+    { "unk_803BABE4_t", 36, sizeof(unk_803BABE4_t), 116214, 2, 0, 36 },
+    { "unk_803BAC64_t", 356, sizeof(unk_803BAC64_t), 116216, 45, 0, 356 },
+    { "unk_803BAE1C_t", 21716, sizeof(unk_803BAE1C_t), 116261, 357, 0, 21716 },
+    { "unk_803CE5F8_t", 134612, sizeof(unk_803CE5F8_t), 116618, 21399, 0, 134612 },
+    { "unk_803EF718_t", 2, sizeof(unk_803EF718_t), 138017, 1, 0, 2 },
+    { "unk_803F0898_t", 2, sizeof(unk_803F0898_t), 138018, 1, 0, 2 },
+    { "unk_803F2ED8_t", 66, sizeof(unk_803F2ED8_t), 138019, 2, 0, 66 },
+    { "unk_803F2FC8_t", 32, sizeof(unk_803F2FC8_t), 138021, 8, 0, 32 },
+    { "unk_803F3498_t", 66, sizeof(unk_803F3498_t), 138029, 2, 0, 66 },
+    { "unk_803F49D8_t", 834, sizeof(unk_803F49D8_t), 138031, 209, 0, 834 },
+    { "unk_803F5378_t", 48, sizeof(unk_803F5378_t), 138240, 12, 0, 48 },
+    { "unk_803F5558_t", 2, sizeof(unk_803F5558_t), 138252, 1, 0, 2 },
+    { "unk_803F5648_t", 18, sizeof(unk_803F5648_t), 138253, 5, 0, 18 },
+    { "unk_803F6198_t", 50, sizeof(unk_803F6198_t), 138258, 13, 0, 50 },
+    { "unk_803F6978_t", 528, sizeof(unk_803F6978_t), 138271, 132, 0, 528 },
+    { "unk_803F6C28_t", 162, sizeof(unk_803F6C28_t), 138403, 41, 0, 162 },
+    { "unk_803F70D8_t", 130, sizeof(unk_803F70D8_t), 138444, 16, 0, 130 },
+    { "unk_803F7248_t", 2, sizeof(unk_803F7248_t), 138460, 1, 0, 2 },
+    { "unk_803F7598_t", 2, sizeof(unk_803F7598_t), 138461, 1, 0, 2 },
+    { "unk_803F7BA8_t", 178, sizeof(unk_803F7BA8_t), 138462, 41, 0, 178 },
+    { "unk_803F7CE8_t", 98, sizeof(unk_803F7CE8_t), 138503, 25, 0, 98 },
+    { "unk_803F80D8_t", 498, sizeof(unk_803F80D8_t), 138528, 120, 0, 498 },
+    { "unk_803F86E0_t", 362, sizeof(unk_803F86E0_t), 138648, 91, 0, 362 },
+    { "unk_803F8B98_t", 562, sizeof(unk_803F8B98_t), 138739, 141, 0, 562 },
+    { "unk_803F90B8_t", 3280, sizeof(unk_803F90B8_t), 138880, 817, 0, 3280 },
+    { "unk_803F9E48_t", 2, sizeof(unk_803F9E48_t), 139697, 1, 0, 2 },
+    { "unk_803FA198_t", 66, sizeof(unk_803FA198_t), 139698, 2, 0, 66 },
+    { "unk_803FA258_t", 66, sizeof(unk_803FA258_t), 139700, 17, 0, 66 },
+    { "unk_803FA3C8_t", 2, sizeof(unk_803FA3C8_t), 139717, 1, 0, 2 },
+    { "unk_803FA718_t", 66, sizeof(unk_803FA718_t), 139718, 17, 0, 66 },
+    { "unk_803FA7A8_t", 224, sizeof(unk_803FA7A8_t), 139735, 52, 0, 224 },
+    { "unk_803FA928_t", 34, sizeof(unk_803FA928_t), 139787, 9, 0, 34 },
+    { "unk_803FAC98_t", 66, sizeof(unk_803FAC98_t), 139796, 2, 0, 66 },
+    { "unk_803FAD58_t", 370, sizeof(unk_803FAD58_t), 139798, 84, 0, 370 },
+    { "unk_803FB2A8_t", 178, sizeof(unk_803FB2A8_t), 139882, 19, 0, 178 },
+    { "unk_803FB448_t", 2, sizeof(unk_803FB448_t), 139901, 1, 0, 2 },
+    { "unk_803FB828_t", 306, sizeof(unk_803FB828_t), 139902, 66, 0, 306 },
+    { "unk_803FBDD8_t", 176, sizeof(unk_803FBDD8_t), 139968, 18, 0, 176 },
+    { "unk_803FC318_t", 272, sizeof(unk_803FC318_t), 139986, 67, 0, 272 },
+    { "unk_803FC498_t", 50, sizeof(unk_803FC498_t), 140053, 13, 0, 50 },
+    { "unk_803FC818_t", 2, sizeof(unk_803FC818_t), 140066, 1, 0, 2 },
+    { "unk_803FCD98_t", 562, sizeof(unk_803FCD98_t), 140067, 126, 0, 562 },
+    { "unk_803FD3A8_t", 418, sizeof(unk_803FD3A8_t), 140193, 84, 0, 418 },
+    { "unk_803FD898_t", 176, sizeof(unk_803FD898_t), 140277, 28, 0, 176 },
+    { "unk_803FE080_t", 1384, sizeof(unk_803FE080_t), 140305, 346, 0, 1384 },
+    { "unk_803FEE98_t", 2, sizeof(unk_803FEE98_t), 140651, 1, 0, 2 },
+    { "unk_803FFA98_t", 306, sizeof(unk_803FFA98_t), 140652, 72, 0, 306 },
+    { "unk_803FFC38_t", 48, sizeof(unk_803FFC38_t), 140724, 12, 0, 48 },
+    { "unk_80400048_t", 258, sizeof(unk_80400048_t), 140736, 65, 0, 258 },
+    { "unk_80400498_t", 562, sizeof(unk_80400498_t), 140801, 123, 0, 562 },
+    { "unk_80400778_t", 48, sizeof(unk_80400778_t), 140924, 12, 0, 48 },
+    { "unk_80400B18_t", 66, sizeof(unk_80400B18_t), 140936, 6, 0, 66 },
+    { "unk_80400C48_t", 18, sizeof(unk_80400C48_t), 140942, 4, 0, 18 },
+    { "unk_804010E0_t", 234, sizeof(unk_804010E0_t), 140946, 59, 0, 234 },
+    { "unk_80407A1C_t", 103708, sizeof(unk_80407A1C_t), 141005, 39168, 0, 103708 },
+    { "unk_80420F7C_t", 44, sizeof(unk_80420F7C_t), 180173, 3, 0, 44 },
+    { "unk_804213FC_t", 3052, sizeof(unk_804213FC_t), 180176, 380, 0, 3052 },
+    { "unk_804222BC_t", 2882, sizeof(unk_804222BC_t), 180556, 359, 0, 2882 },
+    { "unk_80423074_t", 3476, sizeof(unk_80423074_t), 180915, 428, 0, 3476 },
+    { "unk_80423EC0_t", 104, sizeof(unk_80423EC0_t), 181343, 7, 0, 104 },
+    { "unk_8042412C_t", 7492, sizeof(unk_8042412C_t), 181350, 937, 0, 7492 },
+    { "unk_804264B4_t", 2132, sizeof(unk_804264B4_t), 182287, 255, 0, 2132 },
+    { "unk_80426F64_t", 155458, sizeof(unk_80426F64_t), 182542, 2764, 0, 155458 },
+    { "unk_8044CF08_t", 8950, sizeof(unk_8044CF08_t), 185306, 593, 0, 8950 },
+    { "unk_8044F250_t", 16790, sizeof(unk_8044F250_t), 185899, 2103, 0, 16790 },
+    { "unk_804534E8_t", 35254, sizeof(unk_804534E8_t), 188002, 2656, 0, 35254 },
+    { "unk_8045BEF4_t", 14594, sizeof(unk_8045BEF4_t), 190658, 633, 0, 14594 },
+    { "unk_8045F87C_t", 44, sizeof(unk_8045F87C_t), 191291, 6, 0, 44 },
+    { "unk_8045FBAC_t", 23564, sizeof(unk_8045FBAC_t), 191297, 3117, 0, 23564 },
+    { "unk_8046583C_t", 7596, sizeof(unk_8046583C_t), 194414, 936, 0, 7596 },
+    { "unk_8047A6B4_t", 11660, sizeof(unk_8047A6B4_t), 195350, 585, 0, 11660 },
+    { "unk_8047D4A0_t", 352, sizeof(unk_8047D4A0_t), 195935, 31, 0, 352 },
+    { "unk_8047D66C_t", 156, sizeof(unk_8047D66C_t), 195966, 9, 0, 156 },
+    { "unk_8047D77C_t", 5588, sizeof(unk_8047D77C_t), 195975, 483, 0, 5588 },
+    { "unk_8047F1BC_t", 21372, sizeof(unk_8047F1BC_t), 196458, 2559, 0, 21372 },
+    { "unk_80485630_t", 1008, sizeof(unk_80485630_t), 199017, 129, 0, 1008 },
+    { "unk_80485A80_t", 4568, sizeof(unk_80485A80_t), 199146, 579, 0, 4568 },
+    { "unk_80486CB4_t", 4018, sizeof(unk_80486CB4_t), 199725, 170, 0, 4018 },
+    { "unk_804882E8_t", 4, sizeof(unk_804882E8_t), 199895, 1, 0, 4 },
+    { "unk_8049FB2C_t", 1268, sizeof(unk_8049FB2C_t), 199896, 57, 0, 1268 },
+    { "unk_804A00C0_t", 18136, sizeof(unk_804A00C0_t), 199953, 2262, 0, 18136 },
+    { "unk_804A4848_t", 7936, sizeof(unk_804A4848_t), 202215, 996, 0, 7936 },
+    { "unk_804A67FC_t", 40522, sizeof(unk_804A67FC_t), 203211, 2884, 0, 40522 },
+    { "unk_804B07AC_t", 1284, sizeof(unk_804B07AC_t), 206095, 31, 0, 1284 },
+    { "unk_804B0D7C_t", 5402, sizeof(unk_804B0D7C_t), 206126, 666, 0, 5402 },
+    { "unk_804B23AC_t", 68, sizeof(unk_804B23AC_t), 206792, 3, 0, 68 },
+    { "unk_804B2B1C_t", 30724, sizeof(unk_804B2B1C_t), 206795, 1673, 0, 30724 },
+    { "unk_804BA39C_t", 46546, sizeof(unk_804BA39C_t), 208468, 1251, 0, 46546 },
+    { "unk_804C5A6C_t", 8596, sizeof(unk_804C5A6C_t), 209719, 1043, 0, 8596 },
+    { "unk_804C7C44_t", 10364, sizeof(unk_804C7C44_t), 210762, 1291, 0, 10364 },
+    { "unk_804CA54C_t", 5130, sizeof(unk_804CA54C_t), 212053, 617, 0, 5130 },
+    { "unk_804CB9D8_t", 26094, sizeof(unk_804CB9D8_t), 212670, 1483, 0, 26094 },
+    { "unk_804D2014_t", 33194, sizeof(unk_804D2014_t), 214153, 1394, 0, 33194 },
+    { "unk_804DAABC_t", 16924, sizeof(unk_804DAABC_t), 215547, 1633, 0, 16924 },
 };
 const unsigned nat_nstructs = 3088;
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */
@@ -462693,8 +462690,11 @@ const NatRoot nat_roots[] = {
     { "unk_8039438C", (void *)&unk_8039438C, 0x8039438Cu, 1, 4, 4, -1, 5, 4 },
     { "battle_ovl_trail_colour", (void *)battle_ovl_trail_colour, 0x80394394u, 4, 4, sizeof(battle_ovl_trail_colour_t), 505, 0, 0 },
     { "battle_mount", (void *)battle_mount, 0x803943A4u, 4, 156, sizeof(MountRow), 2569, 0, 0 },
-    { "unk_80394614", (void *)&unk_80394614, 0x80394614u, 1, 1256, sizeof(unk_80394614_t), 2964, 0, 0 },
+    { "unk_80394614", (void *)unk_80394614, 0x80394614u, 156, 4, 4, -1, 4, 4 },
     { "unk_80394884", (void *)&unk_80394884, 0x80394884u, 1, 4, 4, -1, 5, 4 },
+    { "scorch_vertices", (void *)scorch_vertices, 0x80394888u, 12, 4, 4, -1, 8, 4 },
+    { "scorch_fade", (void *)scorch_fade, 0x803948B8u, 5, 4, 4, -1, 5, 4 },
+    { "unk_803948CC", (void *)&unk_803948CC, 0x803948CCu, 1, 560, sizeof(unk_803948CC_t), 2964, 0, 0 },
     { "unk_80394AFC", (void *)&unk_80394AFC, 0x80394AFCu, 1, 4, 4, -1, 8, 4 },
     { "unk_80394B00", (void *)&unk_80394B00, 0x80394B00u, 1, 4, 4, -1, 8, 4 },
     { "unk_80394B04", (void *)&unk_80394B04, 0x80394B04u, 1, 4, 4, -1, 8, 4 },
@@ -466915,7 +466915,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13172;
+const unsigned nat_nroots = 13175;
 const NatHeapType nat_heap_types[] = {
     { 28, 2551 },
     { 160, 2384 },

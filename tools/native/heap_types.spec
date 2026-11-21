@@ -2830,3 +2830,8 @@ array prompt_join_mode_4 0x80121078 u8 4 fixed
 array prompt_join_mode_6 0x8012107C u8 4 fixed
 array prompt_join_mode_9 0x80121080 u8 8 fixed
 array prompt_join_mode_15 0x80121088 u8 4 fixed
+
+# ---- lane L12 (battle/battle_scorch_place.c): the battle overlay's data the scorch mark is made from: the mark's four vertices (12 floats) and the colour words of
+# the fade table (the mark's, then the four records after it)
+array scorch_vertices 0x80394888 f32 12 fixed
+array scorch_fade 0x803948B8 u32 5 fixed

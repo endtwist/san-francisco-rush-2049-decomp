@@ -8951,8 +8951,11 @@ root	battle_ovl_shield_max_scale		0x80394358	0	4	13	4	be	struct	battle_ovl_shiel
 root	unk_8039438C		0x8039438C	0	4	1	4	be	u32				1
 root	battle_ovl_trail_colour		0x80394394	0	4	4	4	be	struct	battle_ovl_trail_colour_t			
 root	battle_mount		0x803943A4	0	156	4	156	be	struct	MountRow			
-root	unk_80394614		0x80394614	0	1256	1	1256	be	struct	unk_80394614_t			
+root	unk_80394614		0x80394614	0	4	156	4	be	s32				3900
 root	unk_80394884		0x80394884	0	4	1	4	be	u32				1
+root	scorch_vertices		0x80394888	0	4	12	4	be	f32				1000000
+root	scorch_fade		0x803948B8	0	4	5	4	be	u32				1000000
+root	unk_803948CC		0x803948CC	0	560	1	560	be	struct	unk_803948CC_t			
 root	unk_80394AFC		0x80394AFC	0	4	1	4	be	f32				1
 root	unk_80394B00		0x80394B00	0	4	1	4	be	f32				1
 root	unk_80394B04		0x80394B04	0	4	1	4	be	f32				1
@@ -124948,124 +124951,121 @@ member	unk_803942D0_t	unk_0	0x0	0	4	6	4	be	s32			access trace	150
 member	unk_803942D0_t	unk_18	0x18	24	4	1	4	be	u32		unk_18_s32:s32	access trace	153
 member	unk_803942D0_t	unk_1C	0x1C	28	4	27	4	be	s32			access trace	675
 member	unk_803942D0_t	unk_C0	0xC0	136	4	1	4	be	s32			access trace	25
-member	unk_80394614_t	unk_0	0x0	0	4	156	4	be	s32			access trace	3900
-member	unk_80394614_t	unk_274	0x274	624	4	12	4	be	s32			access trace	456
-member	unk_80394614_t	unk_2A4	0x2A4	672	4	1	4	be	u32		unk_2A4_s32:s32	access trace	129
-member	unk_80394614_t	unk_2A8	0x2A8	676	4	11	4	be	s32			access trace	275
-member	unk_80394614_t	unk_2D4_	0x2D4	720	4	1	4	be	s32		unk_2D7:u8@0,unk_2D6:u8@1,unk_2D5:u8@2,unk_2D4:u8@3	access trace	25
-member	unk_80394614_t	unk_2D8_	0x2D8	724	4	1	4	be	s32		unk_2DB:u8@0,unk_2DA:u8@1,unk_2D9:u8@2,unk_2D8:u8@3	access trace	25
-member	unk_80394614_t	unk_2DC_	0x2DC	728	4	1	4	be	s32		unk_2DF:u8@0,unk_2DE:u8@1,unk_2DD:u8@2,unk_2DC:u8@3	access trace	25
-member	unk_80394614_t	unk_2E0_	0x2E0	732	4	1	4	be	s32		unk_2E3:u8@0,unk_2E2:u8@1,unk_2E1:u8@2,unk_2E0:u8@3	access trace	25
-member	unk_80394614_t	unk_2E4_	0x2E4	736	4	1	4	be	s32		unk_2E7:u8@0,unk_2E6:u8@1,unk_2E5:u8@2,unk_2E4:u8@3	access trace	25
-member	unk_80394614_t	unk_2E8_	0x2E8	740	4	1	4	be	s32		unk_2EB:u8@0,unk_2EA:u8@1,unk_2E9:u8@2,unk_2E8:u8@3	access trace	25
-member	unk_80394614_t	unk_2EC_	0x2EC	744	4	1	4	be	s32		unk_2EF:u8@0,unk_2EE:u8@1,unk_2ED:u8@2,unk_2EC:u8@3	access trace	25
-member	unk_80394614_t	unk_2F0_	0x2F0	748	4	1	4	be	s32		unk_2F3:u8@0,unk_2F2:u8@1,unk_2F1:u8@2,unk_2F0:u8@3	access trace	25
-member	unk_80394614_t	unk_2F4_	0x2F4	752	4	1	4	be	s32		raw_2F7:u8@0,raw_2F6:u8@1,unk_2F5:u8@2,unk_2F4:u8@3	access trace	25
-member	unk_80394614_t	unk_2F8_	0x2F8	756	4	1	4	be	s32		unk_2FB:u8@0,unk_2FA:u8@1,unk_2F9:u8@2,unk_2F8:u8@3	access trace	25
-member	unk_80394614_t	unk_2FC_	0x2FC	760	4	1	4	be	s32		unk_2FF:u8@0,unk_2FE:u8@1,unk_2FD:u8@2,unk_2FC:u8@3	access trace	25
-member	unk_80394614_t	unk_300_	0x300	764	4	1	4	be	s32		raw_303:u8@0,unk_302:u8@1,unk_301:u8@2,unk_300:u8@3	access trace	25
-member	unk_80394614_t	unk_304_	0x304	768	4	1	4	be	s32		unk_307:u8@0,unk_306:u8@1,unk_305:u8@2,unk_304:u8@3	access trace	25
-member	unk_80394614_t	unk_308_	0x308	772	4	1	4	be	s32		unk_30B:u8@0,unk_30A:u8@1,unk_309:u8@2,unk_308:u8@3	access trace	25
-member	unk_80394614_t	unk_30C_	0x30C	776	4	1	4	be	s32		unk_30F:u8@0,unk_30E:u8@1,unk_30D:u8@2,unk_30C:u8@3	access trace	25
-member	unk_80394614_t	unk_310	0x310	780	4	3	4	be	s32			access trace	75
-member	unk_80394614_t	unk_31C_	0x31C	792	4	1	4	be	s32		unk_31F:u8@0,unk_31E:u8@1,unk_31D:u8@2,unk_31C:u8@3	access trace	25
-member	unk_80394614_t	unk_320_	0x320	796	4	1	4	be	s32		unk_323:u8@0,unk_322:u8@1,unk_321:u8@2,unk_320:u8@3	access trace	25
-member	unk_80394614_t	unk_324_	0x324	800	4	1	4	be	s32		unk_327:u8@0,unk_326:u8@1,unk_325:u8@2,unk_324:u8@3	access trace	25
-member	unk_80394614_t	unk_328	0x328	804	4	11	4	be	s32			access trace	275
-member	unk_80394614_t	unk_354_	0x354	848	4	1	4	be	s32		unk_357:u8@0,unk_356:u8@1,unk_355:u8@2,unk_354:u8@3	access trace	25
-member	unk_80394614_t	unk_358_	0x358	852	4	1	4	be	s32		unk_35B:u8@0,unk_35A:u8@1,unk_359:u8@2,unk_358:u8@3	access trace	25
-member	unk_80394614_t	unk_35C_	0x35C	856	4	1	4	be	s32		unk_35F:u8@0,unk_35E:u8@1,unk_35D:u8@2,unk_35C:u8@3	access trace	25
-member	unk_80394614_t	unk_360_	0x360	860	4	1	4	be	s32		unk_363:u8@0,unk_362:u8@1,unk_361:u8@2,unk_360:u8@3	access trace	25
-member	unk_80394614_t	unk_364_	0x364	864	4	1	4	be	s32		raw_367:u8@0,raw_366:u8@1,raw_365:u8@2,unk_364:u8@3	access trace	25
-member	unk_80394614_t	unk_368_	0x368	868	4	1	4	be	s32		unk_36B:u8@0,unk_36A:u8@1,unk_369:u8@2,unk_368:u8@3	access trace	25
-member	unk_80394614_t	unk_36C_	0x36C	872	4	1	4	be	s32		unk_36F:u8@0,unk_36E:u8@1,unk_36D:u8@2,unk_36C:u8@3	access trace	25
-member	unk_80394614_t	unk_370_	0x370	876	4	1	4	be	s32		raw_373:u8@0,raw_372:u8@1,raw_371:u8@2,unk_370:u8@3	access trace	25
-member	unk_80394614_t	unk_374_	0x374	880	4	1	4	be	s32		unk_377:u8@0,unk_376:u8@1,unk_375:u8@2,unk_374:u8@3	access trace	25
-member	unk_80394614_t	unk_378_	0x378	884	4	1	4	be	s32		unk_37B:u8@0,unk_37A:u8@1,unk_379:u8@2,unk_378:u8@3	access trace	25
-member	unk_80394614_t	unk_37C_	0x37C	888	4	1	4	be	s32		raw_37F:u8@0,raw_37E:u8@1,raw_37D:u8@2,unk_37C:u8@3	access trace	25
-member	unk_80394614_t	unk_380_	0x380	892	4	1	4	be	s32		unk_383:u8@0,unk_382:u8@1,unk_381:u8@2,unk_380:u8@3	access trace	25
-member	unk_80394614_t	unk_384_	0x384	896	4	1	4	be	s32		unk_387:u8@0,unk_386:u8@1,unk_385:u8@2,unk_384:u8@3	access trace	25
-member	unk_80394614_t	unk_388_	0x388	900	4	1	4	be	s32		raw_38B:u8@0,raw_38A:u8@1,raw_389:u8@2,unk_388:u8@3	access trace	25
-member	unk_80394614_t	unk_38C_	0x38C	904	4	1	4	be	s32		unk_38F:u8@0,unk_38E:u8@1,unk_38D:u8@2,unk_38C:u8@3	access trace	25
-member	unk_80394614_t	unk_390_	0x390	908	4	1	4	be	s32		unk_393:u8@0,unk_392:u8@1,unk_391:u8@2,unk_390:u8@3	access trace	25
-member	unk_80394614_t	unk_394_	0x394	912	4	1	4	be	s32		unk_397:u8@0,unk_396:u8@1,unk_395:u8@2,unk_394:u8@3	access trace	25
-member	unk_80394614_t	unk_398_	0x398	916	4	1	4	be	s32		raw_39B:u8@0,raw_39A:u8@1,unk_399:u8@2,unk_398:u8@3	access trace	25
-member	unk_80394614_t	unk_39C_	0x39C	920	4	1	4	be	s32		unk_39F:u8@0,unk_39E:u8@1,unk_39D:u8@2,unk_39C:u8@3	access trace	25
-member	unk_80394614_t	unk_3A0_	0x3A0	924	4	1	4	be	s32		unk_3A3:u8@0,unk_3A2:u8@1,unk_3A1:u8@2,unk_3A0:u8@3	access trace	25
-member	unk_80394614_t	unk_3A4_	0x3A4	928	4	1	4	be	s32		unk_3A7:u8@0,unk_3A6:u8@1,unk_3A5:u8@2,unk_3A4:u8@3	access trace	25
-member	unk_80394614_t	unk_3A8_	0x3A8	932	4	1	4	be	s32		raw_3AB:u8@0,raw_3AA:u8@1,unk_3A9:u8@2,unk_3A8:u8@3	access trace	25
-member	unk_80394614_t	unk_3AC_	0x3AC	936	4	1	4	be	s32		unk_3AF:u8@0,unk_3AE:u8@1,unk_3AD:u8@2,unk_3AC:u8@3	access trace	25
-member	unk_80394614_t	unk_3B0_	0x3B0	940	4	1	4	be	s32		unk_3B3:u8@0,unk_3B2:u8@1,unk_3B1:u8@2,unk_3B0:u8@3	access trace	25
-member	unk_80394614_t	unk_3B4_	0x3B4	944	4	1	4	be	s32		unk_3B7:u8@0,unk_3B6:u8@1,unk_3B5:u8@2,unk_3B4:u8@3	access trace	25
-member	unk_80394614_t	unk_3B8_	0x3B8	948	4	1	4	be	s32		raw_3BB:u8@0,raw_3BA:u8@1,unk_3B9:u8@2,unk_3B8:u8@3	access trace	25
-member	unk_80394614_t	unk_3BC_	0x3BC	952	4	1	4	be	s32		unk_3BF:u8@0,unk_3BE:u8@1,unk_3BD:u8@2,unk_3BC:u8@3	access trace	25
-member	unk_80394614_t	unk_3C0_	0x3C0	956	4	1	4	be	s32		unk_3C3:u8@0,unk_3C2:u8@1,unk_3C1:u8@2,unk_3C0:u8@3	access trace	25
-member	unk_80394614_t	unk_3C4_	0x3C4	960	4	1	4	be	s32		unk_3C7:u8@0,unk_3C6:u8@1,unk_3C5:u8@2,unk_3C4:u8@3	access trace	25
-member	unk_80394614_t	unk_3C8_	0x3C8	964	4	1	4	be	s32		raw_3CB:u8@0,raw_3CA:u8@1,unk_3C9:u8@2,unk_3C8:u8@3	access trace	25
-member	unk_80394614_t	unk_3CC_	0x3CC	968	4	1	4	be	s32		unk_3CF:u8@0,unk_3CE:u8@1,unk_3CD:u8@2,unk_3CC:u8@3	access trace	25
-member	unk_80394614_t	unk_3D0_	0x3D0	972	4	1	4	be	s32		unk_3D3:u8@0,unk_3D2:u8@1,unk_3D1:u8@2,unk_3D0:u8@3	access trace	25
-member	unk_80394614_t	unk_3D4_	0x3D4	976	4	1	4	be	s32		unk_3D7:u8@0,unk_3D6:u8@1,unk_3D5:u8@2,unk_3D4:u8@3	access trace	25
-member	unk_80394614_t	unk_3D8_	0x3D8	980	4	1	4	be	s32		raw_3DB:u8@0,raw_3DA:u8@1,unk_3D9:u8@2,unk_3D8:u8@3	access trace	25
-member	unk_80394614_t	unk_3DC_	0x3DC	984	4	1	4	be	s32		unk_3DF:u8@0,unk_3DE:u8@1,unk_3DD:u8@2,unk_3DC:u8@3	access trace	25
-member	unk_80394614_t	unk_3E0_	0x3E0	988	4	1	4	be	s32		unk_3E3:u8@0,unk_3E2:u8@1,unk_3E1:u8@2,unk_3E0:u8@3	access trace	25
-member	unk_80394614_t	unk_3E4_	0x3E4	992	4	1	4	be	s32		unk_3E7:u8@0,unk_3E6:u8@1,unk_3E5:u8@2,unk_3E4:u8@3	access trace	25
-member	unk_80394614_t	unk_3E8_	0x3E8	996	4	1	4	be	s32		raw_3EB:u8@0,raw_3EA:u8@1,unk_3E9:u8@2,unk_3E8:u8@3	access trace	25
-member	unk_80394614_t	unk_3EC_	0x3EC	1000	4	1	4	be	s32		unk_3EF:u8@0,unk_3EE:u8@1,unk_3ED:u8@2,unk_3EC:u8@3	access trace	25
-member	unk_80394614_t	unk_3F0_	0x3F0	1004	4	1	4	be	s32		unk_3F3:u8@0,unk_3F2:u8@1,unk_3F1:u8@2,unk_3F0:u8@3	access trace	25
-member	unk_80394614_t	unk_3F4_	0x3F4	1008	4	1	4	be	s32		unk_3F7:u8@0,unk_3F6:u8@1,unk_3F5:u8@2,unk_3F4:u8@3	access trace	25
-member	unk_80394614_t	unk_3F8_	0x3F8	1012	4	1	4	be	s32		raw_3FB:u8@0,raw_3FA:u8@1,unk_3F9:u8@2,unk_3F8:u8@3	access trace	25
-member	unk_80394614_t	unk_3FC_	0x3FC	1016	4	1	4	be	s32		unk_3FF:u8@0,unk_3FE:u8@1,unk_3FD:u8@2,unk_3FC:u8@3	access trace	25
-member	unk_80394614_t	unk_400_	0x400	1020	4	1	4	be	s32		unk_403:u8@0,unk_402:u8@1,unk_401:u8@2,unk_400:u8@3	access trace	25
-member	unk_80394614_t	unk_404_	0x404	1024	4	1	4	be	s32		unk_407:u8@0,unk_406:u8@1,unk_405:u8@2,unk_404:u8@3	access trace	25
-member	unk_80394614_t	unk_408_	0x408	1028	4	1	4	be	s32		raw_40B:u8@0,raw_40A:u8@1,unk_409:u8@2,unk_408:u8@3	access trace	25
-member	unk_80394614_t	unk_40C_	0x40C	1032	4	1	4	be	s32		unk_40F:u8@0,unk_40E:u8@1,unk_40D:u8@2,unk_40C:u8@3	access trace	25
-member	unk_80394614_t	unk_410_	0x410	1036	4	1	4	be	s32		unk_413:u8@0,unk_412:u8@1,unk_411:u8@2,unk_410:u8@3	access trace	25
-member	unk_80394614_t	unk_414_	0x414	1040	4	1	4	be	s32		raw_417:u8@0,raw_416:u8@1,raw_415:u8@2,unk_414:u8@3	access trace	25
-member	unk_80394614_t	unk_418_	0x418	1044	4	1	4	be	s32		unk_41B:u8@0,unk_41A:u8@1,unk_419:u8@2,unk_418:u8@3	access trace	25
-member	unk_80394614_t	unk_41C_	0x41C	1048	4	1	4	be	s32		unk_41F:u8@0,unk_41E:u8@1,unk_41D:u8@2,unk_41C:u8@3	access trace	25
-member	unk_80394614_t	unk_420_	0x420	1052	4	1	4	be	s32		raw_423:u8@0,raw_422:u8@1,unk_421:u8@2,unk_420:u8@3	access trace	25
-member	unk_80394614_t	unk_424_	0x424	1056	4	1	4	be	s32		unk_427:u8@0,unk_426:u8@1,unk_425:u8@2,unk_424:u8@3	access trace	25
-member	unk_80394614_t	unk_428_	0x428	1060	4	1	4	be	s32		unk_42B:u8@0,unk_42A:u8@1,unk_429:u8@2,unk_428:u8@3	access trace	25
-member	unk_80394614_t	unk_42C_	0x42C	1064	4	1	4	be	s32		raw_42F:u8@0,raw_42E:u8@1,raw_42D:u8@2,unk_42C:u8@3	access trace	25
-member	unk_80394614_t	unk_430_	0x430	1068	4	1	4	be	s32		unk_433:u8@0,unk_432:u8@1,unk_431:u8@2,unk_430:u8@3	access trace	25
-member	unk_80394614_t	unk_434_	0x434	1072	4	1	4	be	s32		unk_437:u8@0,unk_436:u8@1,unk_435:u8@2,unk_434:u8@3	access trace	25
-member	unk_80394614_t	unk_438_	0x438	1076	4	1	4	be	s32		raw_43B:u8@0,raw_43A:u8@1,unk_439:u8@2,unk_438:u8@3	access trace	25
-member	unk_80394614_t	unk_43C_	0x43C	1080	4	1	4	be	s32		unk_43F:u8@0,unk_43E:u8@1,unk_43D:u8@2,unk_43C:u8@3	access trace	25
-member	unk_80394614_t	unk_440_	0x440	1084	4	1	4	be	s32		unk_443:u8@0,unk_442:u8@1,unk_441:u8@2,unk_440:u8@3	access trace	25
-member	unk_80394614_t	unk_444_	0x444	1088	4	1	4	be	s32		raw_447:u8@0,raw_446:u8@1,raw_445:u8@2,unk_444:u8@3	access trace	25
-member	unk_80394614_t	unk_448_	0x448	1092	4	1	4	be	s32		unk_44B:u8@0,unk_44A:u8@1,unk_449:u8@2,unk_448:u8@3	access trace	25
-member	unk_80394614_t	unk_44C_	0x44C	1096	4	1	4	be	s32		unk_44F:u8@0,unk_44E:u8@1,unk_44D:u8@2,unk_44C:u8@3	access trace	25
-member	unk_80394614_t	unk_450_	0x450	1100	4	1	4	be	s32		raw_453:u8@0,raw_452:u8@1,unk_451:u8@2,unk_450:u8@3	access trace	25
-member	unk_80394614_t	unk_454_	0x454	1104	4	1	4	be	s32		unk_457:u8@0,unk_456:u8@1,unk_455:u8@2,unk_454:u8@3	access trace	25
-member	unk_80394614_t	unk_458_	0x458	1108	4	1	4	be	s32		unk_45B:u8@0,unk_45A:u8@1,unk_459:u8@2,unk_458:u8@3	access trace	25
-member	unk_80394614_t	unk_45C_	0x45C	1112	4	1	4	be	s32		raw_45F:u8@0,raw_45E:u8@1,raw_45D:u8@2,unk_45C:u8@3	access trace	25
-member	unk_80394614_t	unk_460_	0x460	1116	4	1	4	be	s32		unk_463:u8@0,unk_462:u8@1,unk_461:u8@2,unk_460:u8@3	access trace	25
-member	unk_80394614_t	unk_464_	0x464	1120	4	1	4	be	s32		unk_467:u8@0,unk_466:u8@1,unk_465:u8@2,unk_464:u8@3	access trace	25
-member	unk_80394614_t	unk_468_	0x468	1124	4	1	4	be	s32		raw_46B:u8@0,raw_46A:u8@1,unk_469:u8@2,unk_468:u8@3	access trace	25
-member	unk_80394614_t	unk_46C_	0x46C	1128	4	1	4	be	s32		unk_46F:u8@0,unk_46E:u8@1,unk_46D:u8@2,unk_46C:u8@3	access trace	25
-member	unk_80394614_t	unk_470_	0x470	1132	4	1	4	be	s32		unk_473:u8@0,unk_472:u8@1,unk_471:u8@2,unk_470:u8@3	access trace	25
-member	unk_80394614_t	unk_474_	0x474	1136	4	1	4	be	s32		unk_477:u8@0,unk_476:u8@1,unk_475:u8@2,unk_474:u8@3	access trace	25
-member	unk_80394614_t	unk_478_	0x478	1140	4	1	4	be	s32		raw_47B:u8@0,raw_47A:u8@1,raw_479:u8@2,unk_478:u8@3	access trace	25
-member	unk_80394614_t	unk_47C_	0x47C	1144	4	1	4	be	s32		raw_47F:u8@0,unk_47E:u8@1,unk_47D:u8@2,unk_47C:u8@3	access trace	25
-member	unk_80394614_t	unk_480_	0x480	1148	4	1	4	be	s32		unk_483:u8@0,unk_482:u8@1,unk_481:u8@2,unk_480:u8@3	access trace	25
-member	unk_80394614_t	unk_484_	0x484	1152	4	1	4	be	s32		unk_487:u8@0,unk_486:u8@1,unk_485:u8@2,unk_484:u8@3	access trace	25
-member	unk_80394614_t	unk_488_	0x488	1156	4	1	4	be	s32		unk_48B:u8@0,unk_48A:u8@1,unk_489:u8@2,unk_488:u8@3	access trace	25
-member	unk_80394614_t	unk_48C_	0x48C	1160	4	1	4	be	s32		unk_48F:u8@0,unk_48E:u8@1,unk_48D:u8@2,unk_48C:u8@3	access trace	25
-member	unk_80394614_t	unk_490_	0x490	1164	4	1	4	be	s32		raw_493:u8@0,unk_492:u8@1,unk_491:u8@2,unk_490:u8@3	access trace	25
-member	unk_80394614_t	unk_494_	0x494	1168	4	1	4	be	s32		unk_497:u8@0,unk_496:u8@1,unk_495:u8@2,unk_494:u8@3	access trace	25
-member	unk_80394614_t	unk_498_	0x498	1172	4	1	4	be	s32		raw_49B:u8@0,raw_49A:u8@1,raw_499:u8@2,unk_498:u8@3	access trace	25
-member	unk_80394614_t	unk_49C	0x49C	1176	4	1	4	be	s32			access trace	25
-member	unk_80394614_t	unk_4A0_	0x4A0	1180	4	1	4	be	s32		unk_4A3:u8@0,unk_4A2:u8@1,unk_4A1:u8@2,unk_4A0:u8@3	access trace	25
-member	unk_80394614_t	unk_4A4_	0x4A4	1184	4	1	4	be	s32		unk_4A7:u8@0,unk_4A6:u8@1,unk_4A5:u8@2,unk_4A4:u8@3	access trace	25
-member	unk_80394614_t	unk_4A8_	0x4A8	1188	4	1	4	be	s32		unk_4AB:u8@0,unk_4AA:u8@1,unk_4A9:u8@2,unk_4A8:u8@3	access trace	25
-member	unk_80394614_t	unk_4AC_	0x4AC	1192	4	1	4	be	s32		raw_4AF:u8@0,raw_4AE:u8@1,raw_4AD:u8@2,unk_4AC:u8@3	access trace	25
-member	unk_80394614_t	unk_4B0_	0x4B0	1196	4	1	4	be	s32		unk_4B3:u8@0,unk_4B2:u8@1,unk_4B1:u8@2,unk_4B0:u8@3	access trace	25
-member	unk_80394614_t	unk_4B4_	0x4B4	1200	4	1	4	be	s32		unk_4B7:u8@0,unk_4B6:u8@1,unk_4B5:u8@2,unk_4B4:u8@3	access trace	25
-member	unk_80394614_t	unk_4B8_	0x4B8	1204	4	1	4	be	s32		unk_4BB:u8@0,unk_4BA:u8@1,unk_4B9:u8@2,unk_4B8:u8@3	access trace	25
-member	unk_80394614_t	unk_4BC	0x4BC	1208	4	8	4	be	s32			access trace	200
-member	unk_80394614_t	unk_4DC_	0x4DC	1240	4	1	4	be	s32		raw_4DF:u8@0,unk_4DE:u8@1,unk_4DD:u8@2,unk_4DC:u8@3	access trace	25
-member	unk_80394614_t	unk_4E0	0x4E0	1244	4	1	4	be	s32			access trace	25
-member	unk_80394614_t	unk_4E4	0x4E4	1248	4	1	4	be	s32			access trace	25
+member	unk_803948CC_t	unk_0	0x0	0	4	7	4	be	s32			access trace	175
+member	unk_803948CC_t	unk_1C_	0x1C	28	4	1	4	be	s32		unk_1F:u8@0,unk_1E:u8@1,unk_1D:u8@2,unk_1C:u8@3	access trace	25
+member	unk_803948CC_t	unk_20_	0x20	32	4	1	4	be	s32		unk_23:u8@0,unk_22:u8@1,unk_21:u8@2,unk_20:u8@3	access trace	25
+member	unk_803948CC_t	unk_24_	0x24	36	4	1	4	be	s32		unk_27:u8@0,unk_26:u8@1,unk_25:u8@2,unk_24:u8@3	access trace	25
+member	unk_803948CC_t	unk_28_	0x28	40	4	1	4	be	s32		unk_2B:u8@0,unk_2A:u8@1,unk_29:u8@2,unk_28:u8@3	access trace	25
+member	unk_803948CC_t	unk_2C_	0x2C	44	4	1	4	be	s32		unk_2F:u8@0,unk_2E:u8@1,unk_2D:u8@2,unk_2C:u8@3	access trace	25
+member	unk_803948CC_t	unk_30_	0x30	48	4	1	4	be	s32		unk_33:u8@0,unk_32:u8@1,unk_31:u8@2,unk_30:u8@3	access trace	25
+member	unk_803948CC_t	unk_34_	0x34	52	4	1	4	be	s32		unk_37:u8@0,unk_36:u8@1,unk_35:u8@2,unk_34:u8@3	access trace	25
+member	unk_803948CC_t	unk_38_	0x38	56	4	1	4	be	s32		unk_3B:u8@0,unk_3A:u8@1,unk_39:u8@2,unk_38:u8@3	access trace	25
+member	unk_803948CC_t	unk_3C_	0x3C	60	4	1	4	be	s32		raw_3F:u8@0,raw_3E:u8@1,unk_3D:u8@2,unk_3C:u8@3	access trace	25
+member	unk_803948CC_t	unk_40_	0x40	64	4	1	4	be	s32		unk_43:u8@0,unk_42:u8@1,unk_41:u8@2,unk_40:u8@3	access trace	25
+member	unk_803948CC_t	unk_44_	0x44	68	4	1	4	be	s32		unk_47:u8@0,unk_46:u8@1,unk_45:u8@2,unk_44:u8@3	access trace	25
+member	unk_803948CC_t	unk_48_	0x48	72	4	1	4	be	s32		raw_4B:u8@0,unk_4A:u8@1,unk_49:u8@2,unk_48:u8@3	access trace	25
+member	unk_803948CC_t	unk_4C_	0x4C	76	4	1	4	be	s32		unk_4F:u8@0,unk_4E:u8@1,unk_4D:u8@2,unk_4C:u8@3	access trace	25
+member	unk_803948CC_t	unk_50_	0x50	80	4	1	4	be	s32		unk_53:u8@0,unk_52:u8@1,unk_51:u8@2,unk_50:u8@3	access trace	25
+member	unk_803948CC_t	unk_54_	0x54	84	4	1	4	be	s32		unk_57:u8@0,unk_56:u8@1,unk_55:u8@2,unk_54:u8@3	access trace	25
+member	unk_803948CC_t	unk_58	0x58	88	4	3	4	be	s32			access trace	75
+member	unk_803948CC_t	unk_64_	0x64	100	4	1	4	be	s32		unk_67:u8@0,unk_66:u8@1,unk_65:u8@2,unk_64:u8@3	access trace	25
+member	unk_803948CC_t	unk_68_	0x68	104	4	1	4	be	s32		unk_6B:u8@0,unk_6A:u8@1,unk_69:u8@2,unk_68:u8@3	access trace	25
+member	unk_803948CC_t	unk_6C_	0x6C	108	4	1	4	be	s32		unk_6F:u8@0,unk_6E:u8@1,unk_6D:u8@2,unk_6C:u8@3	access trace	25
+member	unk_803948CC_t	unk_70	0x70	112	4	11	4	be	s32			access trace	275
+member	unk_803948CC_t	unk_9C_	0x9C	156	4	1	4	be	s32		unk_9F:u8@0,unk_9E:u8@1,unk_9D:u8@2,unk_9C:u8@3	access trace	25
+member	unk_803948CC_t	unk_A0_	0xA0	160	4	1	4	be	s32		unk_A3:u8@0,unk_A2:u8@1,unk_A1:u8@2,unk_A0:u8@3	access trace	25
+member	unk_803948CC_t	unk_A4_	0xA4	164	4	1	4	be	s32		unk_A7:u8@0,unk_A6:u8@1,unk_A5:u8@2,unk_A4:u8@3	access trace	25
+member	unk_803948CC_t	unk_A8_	0xA8	168	4	1	4	be	s32		unk_AB:u8@0,unk_AA:u8@1,unk_A9:u8@2,unk_A8:u8@3	access trace	25
+member	unk_803948CC_t	unk_AC_	0xAC	172	4	1	4	be	s32		raw_AF:u8@0,raw_AE:u8@1,raw_AD:u8@2,unk_AC:u8@3	access trace	25
+member	unk_803948CC_t	unk_B0_	0xB0	176	4	1	4	be	s32		unk_B3:u8@0,unk_B2:u8@1,unk_B1:u8@2,unk_B0:u8@3	access trace	25
+member	unk_803948CC_t	unk_B4_	0xB4	180	4	1	4	be	s32		unk_B7:u8@0,unk_B6:u8@1,unk_B5:u8@2,unk_B4:u8@3	access trace	25
+member	unk_803948CC_t	unk_B8_	0xB8	184	4	1	4	be	s32		raw_BB:u8@0,raw_BA:u8@1,raw_B9:u8@2,unk_B8:u8@3	access trace	25
+member	unk_803948CC_t	unk_BC_	0xBC	188	4	1	4	be	s32		unk_BF:u8@0,unk_BE:u8@1,unk_BD:u8@2,unk_BC:u8@3	access trace	25
+member	unk_803948CC_t	unk_C0_	0xC0	192	4	1	4	be	s32		unk_C3:u8@0,unk_C2:u8@1,unk_C1:u8@2,unk_C0:u8@3	access trace	25
+member	unk_803948CC_t	unk_C4_	0xC4	196	4	1	4	be	s32		raw_C7:u8@0,raw_C6:u8@1,raw_C5:u8@2,unk_C4:u8@3	access trace	25
+member	unk_803948CC_t	unk_C8_	0xC8	200	4	1	4	be	s32		unk_CB:u8@0,unk_CA:u8@1,unk_C9:u8@2,unk_C8:u8@3	access trace	25
+member	unk_803948CC_t	unk_CC_	0xCC	204	4	1	4	be	s32		unk_CF:u8@0,unk_CE:u8@1,unk_CD:u8@2,unk_CC:u8@3	access trace	25
+member	unk_803948CC_t	unk_D0_	0xD0	208	4	1	4	be	s32		raw_D3:u8@0,raw_D2:u8@1,raw_D1:u8@2,unk_D0:u8@3	access trace	25
+member	unk_803948CC_t	unk_D4_	0xD4	212	4	1	4	be	s32		unk_D7:u8@0,unk_D6:u8@1,unk_D5:u8@2,unk_D4:u8@3	access trace	25
+member	unk_803948CC_t	unk_D8_	0xD8	216	4	1	4	be	s32		unk_DB:u8@0,unk_DA:u8@1,unk_D9:u8@2,unk_D8:u8@3	access trace	25
+member	unk_803948CC_t	unk_DC_	0xDC	220	4	1	4	be	s32		unk_DF:u8@0,unk_DE:u8@1,unk_DD:u8@2,unk_DC:u8@3	access trace	25
+member	unk_803948CC_t	unk_E0_	0xE0	224	4	1	4	be	s32		raw_E3:u8@0,raw_E2:u8@1,unk_E1:u8@2,unk_E0:u8@3	access trace	25
+member	unk_803948CC_t	unk_E4_	0xE4	228	4	1	4	be	s32		unk_E7:u8@0,unk_E6:u8@1,unk_E5:u8@2,unk_E4:u8@3	access trace	25
+member	unk_803948CC_t	unk_E8_	0xE8	232	4	1	4	be	s32		unk_EB:u8@0,unk_EA:u8@1,unk_E9:u8@2,unk_E8:u8@3	access trace	25
+member	unk_803948CC_t	unk_EC_	0xEC	236	4	1	4	be	s32		unk_EF:u8@0,unk_EE:u8@1,unk_ED:u8@2,unk_EC:u8@3	access trace	25
+member	unk_803948CC_t	unk_F0_	0xF0	240	4	1	4	be	s32		raw_F3:u8@0,raw_F2:u8@1,unk_F1:u8@2,unk_F0:u8@3	access trace	25
+member	unk_803948CC_t	unk_F4_	0xF4	244	4	1	4	be	s32		unk_F7:u8@0,unk_F6:u8@1,unk_F5:u8@2,unk_F4:u8@3	access trace	25
+member	unk_803948CC_t	unk_F8_	0xF8	248	4	1	4	be	s32		unk_FB:u8@0,unk_FA:u8@1,unk_F9:u8@2,unk_F8:u8@3	access trace	25
+member	unk_803948CC_t	unk_FC_	0xFC	252	4	1	4	be	s32		unk_FF:u8@0,unk_FE:u8@1,unk_FD:u8@2,unk_FC:u8@3	access trace	25
+member	unk_803948CC_t	unk_100_	0x100	256	4	1	4	be	s32		raw_103:u8@0,raw_102:u8@1,unk_101:u8@2,unk_100:u8@3	access trace	25
+member	unk_803948CC_t	unk_104_	0x104	260	4	1	4	be	s32		unk_107:u8@0,unk_106:u8@1,unk_105:u8@2,unk_104:u8@3	access trace	25
+member	unk_803948CC_t	unk_108_	0x108	264	4	1	4	be	s32		unk_10B:u8@0,unk_10A:u8@1,unk_109:u8@2,unk_108:u8@3	access trace	25
+member	unk_803948CC_t	unk_10C_	0x10C	268	4	1	4	be	s32		unk_10F:u8@0,unk_10E:u8@1,unk_10D:u8@2,unk_10C:u8@3	access trace	25
+member	unk_803948CC_t	unk_110_	0x110	272	4	1	4	be	s32		raw_113:u8@0,raw_112:u8@1,unk_111:u8@2,unk_110:u8@3	access trace	25
+member	unk_803948CC_t	unk_114_	0x114	276	4	1	4	be	s32		unk_117:u8@0,unk_116:u8@1,unk_115:u8@2,unk_114:u8@3	access trace	25
+member	unk_803948CC_t	unk_118_	0x118	280	4	1	4	be	s32		unk_11B:u8@0,unk_11A:u8@1,unk_119:u8@2,unk_118:u8@3	access trace	25
+member	unk_803948CC_t	unk_11C_	0x11C	284	4	1	4	be	s32		unk_11F:u8@0,unk_11E:u8@1,unk_11D:u8@2,unk_11C:u8@3	access trace	25
+member	unk_803948CC_t	unk_120_	0x120	288	4	1	4	be	s32		raw_123:u8@0,raw_122:u8@1,unk_121:u8@2,unk_120:u8@3	access trace	25
+member	unk_803948CC_t	unk_124_	0x124	292	4	1	4	be	s32		unk_127:u8@0,unk_126:u8@1,unk_125:u8@2,unk_124:u8@3	access trace	25
+member	unk_803948CC_t	unk_128_	0x128	296	4	1	4	be	s32		unk_12B:u8@0,unk_12A:u8@1,unk_129:u8@2,unk_128:u8@3	access trace	25
+member	unk_803948CC_t	unk_12C_	0x12C	300	4	1	4	be	s32		unk_12F:u8@0,unk_12E:u8@1,unk_12D:u8@2,unk_12C:u8@3	access trace	25
+member	unk_803948CC_t	unk_130_	0x130	304	4	1	4	be	s32		raw_133:u8@0,raw_132:u8@1,unk_131:u8@2,unk_130:u8@3	access trace	25
+member	unk_803948CC_t	unk_134_	0x134	308	4	1	4	be	s32		unk_137:u8@0,unk_136:u8@1,unk_135:u8@2,unk_134:u8@3	access trace	25
+member	unk_803948CC_t	unk_138_	0x138	312	4	1	4	be	s32		unk_13B:u8@0,unk_13A:u8@1,unk_139:u8@2,unk_138:u8@3	access trace	25
+member	unk_803948CC_t	unk_13C_	0x13C	316	4	1	4	be	s32		unk_13F:u8@0,unk_13E:u8@1,unk_13D:u8@2,unk_13C:u8@3	access trace	25
+member	unk_803948CC_t	unk_140_	0x140	320	4	1	4	be	s32		raw_143:u8@0,raw_142:u8@1,unk_141:u8@2,unk_140:u8@3	access trace	25
+member	unk_803948CC_t	unk_144_	0x144	324	4	1	4	be	s32		unk_147:u8@0,unk_146:u8@1,unk_145:u8@2,unk_144:u8@3	access trace	25
+member	unk_803948CC_t	unk_148_	0x148	328	4	1	4	be	s32		unk_14B:u8@0,unk_14A:u8@1,unk_149:u8@2,unk_148:u8@3	access trace	25
+member	unk_803948CC_t	unk_14C_	0x14C	332	4	1	4	be	s32		unk_14F:u8@0,unk_14E:u8@1,unk_14D:u8@2,unk_14C:u8@3	access trace	25
+member	unk_803948CC_t	unk_150_	0x150	336	4	1	4	be	s32		raw_153:u8@0,raw_152:u8@1,unk_151:u8@2,unk_150:u8@3	access trace	25
+member	unk_803948CC_t	unk_154_	0x154	340	4	1	4	be	s32		unk_157:u8@0,unk_156:u8@1,unk_155:u8@2,unk_154:u8@3	access trace	25
+member	unk_803948CC_t	unk_158_	0x158	344	4	1	4	be	s32		unk_15B:u8@0,unk_15A:u8@1,unk_159:u8@2,unk_158:u8@3	access trace	25
+member	unk_803948CC_t	unk_15C_	0x15C	348	4	1	4	be	s32		raw_15F:u8@0,raw_15E:u8@1,raw_15D:u8@2,unk_15C:u8@3	access trace	25
+member	unk_803948CC_t	unk_160_	0x160	352	4	1	4	be	s32		unk_163:u8@0,unk_162:u8@1,unk_161:u8@2,unk_160:u8@3	access trace	25
+member	unk_803948CC_t	unk_164_	0x164	356	4	1	4	be	s32		unk_167:u8@0,unk_166:u8@1,unk_165:u8@2,unk_164:u8@3	access trace	25
+member	unk_803948CC_t	unk_168_	0x168	360	4	1	4	be	s32		raw_16B:u8@0,raw_16A:u8@1,unk_169:u8@2,unk_168:u8@3	access trace	25
+member	unk_803948CC_t	unk_16C_	0x16C	364	4	1	4	be	s32		unk_16F:u8@0,unk_16E:u8@1,unk_16D:u8@2,unk_16C:u8@3	access trace	25
+member	unk_803948CC_t	unk_170_	0x170	368	4	1	4	be	s32		unk_173:u8@0,unk_172:u8@1,unk_171:u8@2,unk_170:u8@3	access trace	25
+member	unk_803948CC_t	unk_174_	0x174	372	4	1	4	be	s32		raw_177:u8@0,raw_176:u8@1,raw_175:u8@2,unk_174:u8@3	access trace	25
+member	unk_803948CC_t	unk_178_	0x178	376	4	1	4	be	s32		unk_17B:u8@0,unk_17A:u8@1,unk_179:u8@2,unk_178:u8@3	access trace	25
+member	unk_803948CC_t	unk_17C_	0x17C	380	4	1	4	be	s32		unk_17F:u8@0,unk_17E:u8@1,unk_17D:u8@2,unk_17C:u8@3	access trace	25
+member	unk_803948CC_t	unk_180_	0x180	384	4	1	4	be	s32		raw_183:u8@0,raw_182:u8@1,unk_181:u8@2,unk_180:u8@3	access trace	25
+member	unk_803948CC_t	unk_184_	0x184	388	4	1	4	be	s32		unk_187:u8@0,unk_186:u8@1,unk_185:u8@2,unk_184:u8@3	access trace	25
+member	unk_803948CC_t	unk_188_	0x188	392	4	1	4	be	s32		unk_18B:u8@0,unk_18A:u8@1,unk_189:u8@2,unk_188:u8@3	access trace	25
+member	unk_803948CC_t	unk_18C_	0x18C	396	4	1	4	be	s32		raw_18F:u8@0,raw_18E:u8@1,raw_18D:u8@2,unk_18C:u8@3	access trace	25
+member	unk_803948CC_t	unk_190_	0x190	400	4	1	4	be	s32		unk_193:u8@0,unk_192:u8@1,unk_191:u8@2,unk_190:u8@3	access trace	25
+member	unk_803948CC_t	unk_194_	0x194	404	4	1	4	be	s32		unk_197:u8@0,unk_196:u8@1,unk_195:u8@2,unk_194:u8@3	access trace	25
+member	unk_803948CC_t	unk_198_	0x198	408	4	1	4	be	s32		raw_19B:u8@0,raw_19A:u8@1,unk_199:u8@2,unk_198:u8@3	access trace	25
+member	unk_803948CC_t	unk_19C_	0x19C	412	4	1	4	be	s32		unk_19F:u8@0,unk_19E:u8@1,unk_19D:u8@2,unk_19C:u8@3	access trace	25
+member	unk_803948CC_t	unk_1A0_	0x1A0	416	4	1	4	be	s32		unk_1A3:u8@0,unk_1A2:u8@1,unk_1A1:u8@2,unk_1A0:u8@3	access trace	25
+member	unk_803948CC_t	unk_1A4_	0x1A4	420	4	1	4	be	s32		raw_1A7:u8@0,raw_1A6:u8@1,raw_1A5:u8@2,unk_1A4:u8@3	access trace	25
+member	unk_803948CC_t	unk_1A8_	0x1A8	424	4	1	4	be	s32		unk_1AB:u8@0,unk_1AA:u8@1,unk_1A9:u8@2,unk_1A8:u8@3	access trace	25
+member	unk_803948CC_t	unk_1AC_	0x1AC	428	4	1	4	be	s32		unk_1AF:u8@0,unk_1AE:u8@1,unk_1AD:u8@2,unk_1AC:u8@3	access trace	25
+member	unk_803948CC_t	unk_1B0_	0x1B0	432	4	1	4	be	s32		raw_1B3:u8@0,raw_1B2:u8@1,unk_1B1:u8@2,unk_1B0:u8@3	access trace	25
+member	unk_803948CC_t	unk_1B4_	0x1B4	436	4	1	4	be	s32		unk_1B7:u8@0,unk_1B6:u8@1,unk_1B5:u8@2,unk_1B4:u8@3	access trace	25
+member	unk_803948CC_t	unk_1B8_	0x1B8	440	4	1	4	be	s32		unk_1BB:u8@0,unk_1BA:u8@1,unk_1B9:u8@2,unk_1B8:u8@3	access trace	25
+member	unk_803948CC_t	unk_1BC_	0x1BC	444	4	1	4	be	s32		unk_1BF:u8@0,unk_1BE:u8@1,unk_1BD:u8@2,unk_1BC:u8@3	access trace	25
+member	unk_803948CC_t	unk_1C0_	0x1C0	448	4	1	4	be	s32		raw_1C3:u8@0,raw_1C2:u8@1,raw_1C1:u8@2,unk_1C0:u8@3	access trace	25
+member	unk_803948CC_t	unk_1C4_	0x1C4	452	4	1	4	be	s32		raw_1C7:u8@0,unk_1C6:u8@1,unk_1C5:u8@2,unk_1C4:u8@3	access trace	25
+member	unk_803948CC_t	unk_1C8_	0x1C8	456	4	1	4	be	s32		unk_1CB:u8@0,unk_1CA:u8@1,unk_1C9:u8@2,unk_1C8:u8@3	access trace	25
+member	unk_803948CC_t	unk_1CC_	0x1CC	460	4	1	4	be	s32		unk_1CF:u8@0,unk_1CE:u8@1,unk_1CD:u8@2,unk_1CC:u8@3	access trace	25
+member	unk_803948CC_t	unk_1D0_	0x1D0	464	4	1	4	be	s32		unk_1D3:u8@0,unk_1D2:u8@1,unk_1D1:u8@2,unk_1D0:u8@3	access trace	25
+member	unk_803948CC_t	unk_1D4_	0x1D4	468	4	1	4	be	s32		unk_1D7:u8@0,unk_1D6:u8@1,unk_1D5:u8@2,unk_1D4:u8@3	access trace	25
+member	unk_803948CC_t	unk_1D8_	0x1D8	472	4	1	4	be	s32		raw_1DB:u8@0,unk_1DA:u8@1,unk_1D9:u8@2,unk_1D8:u8@3	access trace	25
+member	unk_803948CC_t	unk_1DC_	0x1DC	476	4	1	4	be	s32		unk_1DF:u8@0,unk_1DE:u8@1,unk_1DD:u8@2,unk_1DC:u8@3	access trace	25
+member	unk_803948CC_t	unk_1E0_	0x1E0	480	4	1	4	be	s32		raw_1E3:u8@0,raw_1E2:u8@1,raw_1E1:u8@2,unk_1E0:u8@3	access trace	25
+member	unk_803948CC_t	unk_1E4	0x1E4	484	4	1	4	be	s32			access trace	25
+member	unk_803948CC_t	unk_1E8_	0x1E8	488	4	1	4	be	s32		unk_1EB:u8@0,unk_1EA:u8@1,unk_1E9:u8@2,unk_1E8:u8@3	access trace	25
+member	unk_803948CC_t	unk_1EC_	0x1EC	492	4	1	4	be	s32		unk_1EF:u8@0,unk_1EE:u8@1,unk_1ED:u8@2,unk_1EC:u8@3	access trace	25
+member	unk_803948CC_t	unk_1F0_	0x1F0	496	4	1	4	be	s32		unk_1F3:u8@0,unk_1F2:u8@1,unk_1F1:u8@2,unk_1F0:u8@3	access trace	25
+member	unk_803948CC_t	unk_1F4_	0x1F4	500	4	1	4	be	s32		raw_1F7:u8@0,raw_1F6:u8@1,raw_1F5:u8@2,unk_1F4:u8@3	access trace	25
+member	unk_803948CC_t	unk_1F8_	0x1F8	504	4	1	4	be	s32		unk_1FB:u8@0,unk_1FA:u8@1,unk_1F9:u8@2,unk_1F8:u8@3	access trace	25
+member	unk_803948CC_t	unk_1FC_	0x1FC	508	4	1	4	be	s32		unk_1FF:u8@0,unk_1FE:u8@1,unk_1FD:u8@2,unk_1FC:u8@3	access trace	25
+member	unk_803948CC_t	unk_200_	0x200	512	4	1	4	be	s32		unk_203:u8@0,unk_202:u8@1,unk_201:u8@2,unk_200:u8@3	access trace	25
+member	unk_803948CC_t	unk_204	0x204	516	4	8	4	be	s32			access trace	200
+member	unk_803948CC_t	unk_224_	0x224	548	4	1	4	be	s32		raw_227:u8@0,unk_226:u8@1,unk_225:u8@2,unk_224:u8@3	access trace	25
+member	unk_803948CC_t	unk_228	0x228	552	4	1	4	be	s32			access trace	25
+member	unk_803948CC_t	unk_22C	0x22C	556	4	1	4	be	s32			access trace	25
 member	unk_80394D3C_t	unk_0	0x0	0	4	1	4	be	s32			access trace	25
 member	unk_80394D3C_t	unk_4	0x4	4	4	1	4	be	s32			access trace	25
 member	unk_80394DAC_t	unk_0	0x0	0	4	28	4	be	s32			access trace	700

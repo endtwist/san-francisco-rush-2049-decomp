@@ -2323,3 +2323,37 @@ Code only; diffcheck, mutation, seeds and the G-ram comparison run once at the e
 Merged: `native/r5-B1`, `B2`, `B3`, `B4`, `U2-ghost-slots`, `U6-platform-threads`, `U7-mutation-bar`, `r5-U1-render-chain-cont`, the U3 tip (`worktree-wf_326f5cca-97d-2`), U4 (`d707ea2d`), U5 (`9ca07320`). Generated files (`types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`, the unblock tables, `schedule.*`, `shape_check.*`) are regenerated from the merged `heap_types.spec`.
 Spec conflicts decided: `PakEntry` takes the U2 members (`samples` +36, `image` +40; U3's `w36` / `data` renamed in its code), `PakNote` the B3 members (`func_arg` +12 for U3's `func2`, `ext_name` +52 for U3's `ext`, `name` 18 bytes; `image` / `bound` live on `PakEntry`), `GhostHeader` the U2 members (`ident_a` / `ident_b`). The road boxes (U1 `SceneBox` table) and the model nodes (U4 `ModelNode`) are the same 104-byte records: `SceneBox`, `SceneBoxTable` and the typed `scene_boxes` are dropped, `scene_boxes` stays the generated word and `trk_scenery_cull` reads `ModelNode` records made at their N64 addresses (a heap table and per-node objects would overlap in `nat_obj_at`). `scenery_first` (U1) replaces `unk_80149D90.unk_0` in `model_node_tree_create`.
 `converted.tsv`: new rows and rows of files changed since `native/loop` are NOTRUN; the single test pass fills them in. Builds: game/runtime lib and stubscan, game lib, `-fsyntax-only` over every file that includes `native/types.h` or `native/nat*.h`. No tests run.
+
+## Rest conversion, lane L12 (branch `native/rest-L12`, from `eada6c12`; code only)
+
+Code only; diffcheck, mutation and G-ram run once at the end (owner decision). Files of lane L12 in `tools/native/rest_plan.json`: `frontend/fe10_attract.c`, `frontend/fe10_trackframe.c`,
+`input/{fe_screen_dispatch,frame_callbacks_run,prompt_box_update}.c`, `input/input.h`, `battle/{battle_apply_damage,battle_round_text_draw,battle_scorch_place}.c`, `memory/{res_load,tree_insert,tree_walk}.c`.
+
+- `fe10_attract.c` (`anim_object_update`, `att_rot`, `att_pos`): end-state C on `AnimObj` / `AnimCtl` / `AnimScene` / `AnimKey` (the keys through `anim_scene_key`), named scene, key and mode flags
+  (proposals taken from what the code does with them), the effect-node, sound, collision-body, scene-node and quaternion callees called directly. Spec: `AnimKey.speed` / `.duration`, `AnimScene.linked`,
+  `AnimObj.frame` / `.frame_first` / `.index`.
+- `fe10_trackframe.c` (eight functions of the SELECT TRACK screen): rows, venues, carousel, transforms (`Xform`), the light and the venue display list / vertex blocks are typed records; the matrix, blit,
+  scene-node and resource callees are called directly. Spec (all in the `lane L12` blocks at the end of `heap_types.spec`): row members `matrix`, `x` and 42 records, venue members `x_off`, `y_off`, `matrix`
+  and 20 records, `TrackLight`, `TrackVenueDl`, the list and name transforms, the pointer globals of the venue blocks (`track_vertex_block`, `track_dl_block`, `track_vertex_src`, `track_dl_src`,
+  `track_venue_name`), the overlay's f32 tuning values under names from their use (`track_list_*`, `track_sky_*`, `track_highlight_*`, ...), the four row-text resource names and the owner records of the venue sounds.
+- `prompt_box_update.c`: the text, sound, input and prompt-box callees are direct; the joiner and title-format strings of the main segment's data are arrays (`prompt_join_mode_*`, `prompt_player_fmt`).
+- `battle_scorch_place.c`: `prim_alloc` and `poly_record_set` are direct on `scorch_vertices` / `scorch_fade` (the battle overlay's data) and `poly_records` indices; `record_set_flag_8000` is direct.
+- `fe_screen_dispatch.c`, `frame_callbacks_run.c`, `tree_walk.c`, `tree_insert.c`, `battle_round_text_draw.c`: callees direct; the callbacks are function pointers (`snd_voice_rank_apply`, `snd_priority_cmp`,
+  `text_pulse_update`: the one target each of the recorded sessions and of the static call sites).
+- Direct calls are written `NAT_CALL(registry call with the N64 operands, direct call)`: the first argument runs only under the harness (`nat_stage.h`) and vanishes at the switch.
+
+Measured (`rest_plan.py` counting rules, the twelve files): address uses (`pp_ld_*`, `pp_st_*`, `pp_copy`, `pp_zero`, `pp_p`, `pp_call_*`, `CI(`, `CV(`, `F(`) 489 before, 14 after, of which 8 stand in harness-only replay
+arms of `NAT_CALL` (6 outside them); `#define`d 0x80xxxxxx addresses 62 before, 47 after (45 are `input.h`).
+
+Left, with the reason:
+- `input/input.h` (45 address defines): read by `input/input.c` and `input/test_input.c` (the stand-alone controller module on the core memory, not lane files); they go with that module.
+- `fe_screen_dispatch.c`: the twelve front-end overlay screen handlers (0x8038.... to 0x803A....) exist only as ROM code (no C function): one registry call on the entry address (`fe_overlay_screen`).
+- `battle_apply_damage.c` (`battle_kill_credit`): the only implementation is the core-memory hand port (`battle_adapters.c` / `battle/src`), no native function; `battle_round_text_draw.c`
+  (`text_sprintf` 0x800B4360): a ROM-only variadic with no port; `prompt_box_update.c` (`sprintf`, the libultra queue lock) and `battle_*` queue locks: libultra / libc routines without a native function.
+- `battle_scorch_place.c` `trk_surface_probe`: its native form takes the grid, polygon table and lists that the thunk gathers (no direct call with the state alone).
+- `fe10_attract.c` `pool_node_remove`: takes the pool and node by their link words (`nat_links.h` shadows), the model has no typed pool.
+- `prompt_box_update.c` thunk: the poll callback is a ROM overlay routine called by the address the caller passes (one registry call in the thunk).
+- `fe10_trackframe.c` `fe_track_venue_draw`: the fourth byte of the vertex colour word is stale frame data in the original (the caller's saved register); it starts as the recorded frame held it
+  under the harness and as 0 in the end state, so the first vertices of a model differ in alpha there. `fe_track_light`: a venue value of 0x13 or more indexes `battle_state.fog` past its 19 entries (`NAT_AT` faults; the original read the next bytes).
+- The `track_*`, `scorch_*` and `prompt_*` globals are new names in a region (the front-end overlay, 0x803B....) that lanes L04, L06 and L14 (`fe10_track.c`, `fe10_trackdraw.c`, `fe10_tracksetup.c`) also model: the specs must
+  be reconciled at integration, one name per address.

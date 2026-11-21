@@ -63,11 +63,10 @@ void fe_track_rows(void);
 void fe_track_frame(void);
 
 #define VENUE_HEADING 19        /* the venue record of the heading (the rows 0..18 are the venues) */
-#define VENUE_COUNT 20
 #define ROW_COUNT 21            /* the rows of the list; a row's second text is record ROW_COUNT + k */
 #define TRACK_VENUES 6          /* the venues 0..5 are tracks (their models are copies of the overlay's data) */
-#define SOUND_ALPHA_SCALE 192
-#define STATE_SOUND_HEADING 6   /* the heading's display list and vertex block are record 6 of track_venue_dl */
+#define LIGHT_ALPHA_SCALE 192
+#define DL_HEADING 6            /* the heading's display list and vertex block are record 6 of track_venue_dl */
 
 #define MAT(m) ((f32 (*)[3])(m))
 #define CMAT(m) ((const f32 (*)[3])(m))
@@ -240,7 +239,7 @@ void fe_track_light(s32 snap)
         light->color[1] = (u8)(c1 + (g - c1) / 10);
         light->color[2] = (u8)(c2 + (b - c2) / 10);
     }
-    light->alpha = (u8)(unk_8013F1D8 * SOUND_ALPHA_SCALE / 3);
+    light->alpha = (u8)(unk_8013F1D8 * LIGHT_ALPHA_SCALE / 3);
     if (fe_ovl.track_select_venue_sound_2 != 0) {
         sound = blit_of(fe_ovl.track_select_venue_sound_2);
         track_light_ref = light;
@@ -334,7 +333,7 @@ void fe_track_venue_load(void)
             else
                 emit = options.mirror_mode != 0;
             if (emit)
-                venue_dl_write(track_venue_dl[STATE_SOUND_HEADING].dl);
+                venue_dl_write(track_venue_dl[DL_HEADING].dl);
         }
         m_scale(identity_matrix, heading->matrix, 2.0f);
         m_tilt_x(track_model_tilt, heading->matrix);
@@ -521,8 +520,8 @@ void fe_track_venue_draw(void)
                 rec->pos_z = c * current_scale;
             }
         }
-        t5 = v0 == 0x13 ? 6 : v0;
-        if (v0 >= 6 && v0 != 0x13)
+        t5 = v0 == VENUE_HEADING ? DL_HEADING : v0;
+        if (v0 >= TRACK_VENUES && v0 != VENUE_HEADING)
             continue;
         models = &NAT_AT(track_venue_dl, t5);
         if (models->dl == NULL)
