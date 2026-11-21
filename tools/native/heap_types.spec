@@ -2739,3 +2739,18 @@ struct VideoAdjustBoxes 40
 root video_adjust_boxes 0x8011AD60 VideoAdjustBoxes 1 fixed
 #   the wrapped text width of each box (a halfword, 40 bytes apart)
 array video_adjust_box_width 0x80156988 s16 2 40 fixed
+# ---- rest lane L06 (game/frontend/fe10_trackdraw.c: the SELECT TRACK draw callbacks)
+#   the row records of the track select screen: 21 rows of labels and 21 of values (42 records of 64 bytes); a row's anchor point is the float triple
+#   at +0x30 (x, then the generated y and z), which title_pos_calc projects
+count fe_ovl_track_rows 42
+extend fe_ovl_track_rows
+  x 0x30 f32
+#   the title anchor of the screen (three floats title_pos_calc projects)
+array track_select_title_anchor 0x803B75C4 f32 3 fixed
+#   the position table of the selection arrows (screen x, y of arrow k1 in group k2: entry k2 * 4 + k1) and the resource names of the arrow images
+#   (two words a kind: normal and selected)
+struct ArrowPos 4
+  x 0 s16
+  y 2 s16
+root track_arrow_pos 0x803B9224 ArrowPos 8 fixed
+array track_arrow_blit_name 0x803B8294 u32 32 fixed
