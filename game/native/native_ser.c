@@ -167,6 +167,21 @@ void nat_foreign_remove(const void *host)
 }
 void nat_foreign_clear(void) { g_nfor = 0; }
 
+static int foreign_is_map(const NatForeign *f) { return f->what && !strcmp(f->what, "map"); }
+
+/* the smallest registered run that is not a pointer-only ("map") entry: the entries that hold bytes */
+static const NatForeign *foreign_find_data(u32 phys)
+{
+    const NatForeign *best = NULL;
+    for (u32 i = 0; i < g_nfor; i++) {
+        const NatForeign *f = &g_for[i];
+        u32 lo = PHYS(f->n64);
+        if (foreign_is_map(f)) continue;
+        if (phys >= lo && (phys - lo < f->size || (!f->size && phys == lo)) && (!best || f->size < best->size)) best = f;
+    }
+    return best;
+}
+
 static const NatForeign *foreign_find_n64(u32 phys)
 {
     const NatForeign *best = NULL;
@@ -239,6 +254,7 @@ void *nat_map_host(u32 n64)
         }
         if (g_nfor) {
             const NatForeign *f = foreign_find_n64(phys);
+            if (f && foreign_is_map(f) && !f->elem_n64) f = foreign_find_data(phys);   /* a byte chunk behind a pointer-only entry stays the residue (a host pointer reads its bytes there) */
             if (f) {
                 u32 d = phys - PHYS(f->n64);
                 if (!f->elem_n64) return (u8 *)f->host + d;
@@ -742,7 +758,7 @@ static void patch_byte(u32 pa, u8 val)
     Home h;
     if (g_snap && pa < RDRAM_MAX) g_snap[pa] = val;
     {   /* a foreign byte run (a window or a frame local of a converted function) holds the byte: the callee's effect lands in it */
-        const NatForeign *f = foreign_find_n64(pa);
+        const NatForeign *f = foreign_find_data(pa);
         if (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) {
             ((u8 *)f->host)[pa - PHYS(f->n64)] = val;
             return;
@@ -773,7 +789,7 @@ static u8 peek_byte(u32 pa)
     if (pa >= RDRAM_MAX) return stack_byte(pa);
     if (!find_home(pa, &h)) {
         if (g_nfor) {                              /* a byte run of a resource or a thunk view holds the byte */
-            const NatForeign *f = foreign_find_n64(pa);
+            const NatForeign *f = foreign_find_data(pa);
             if (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) return ((u8 *)f->host)[pa - PHYS(f->n64)];
         }
         return (g_snap && pa < RDRAM_MAX) ? g_snap[pa] : 0;
@@ -816,7 +832,7 @@ void nat_patch_words(const u32 *phys, const u32 *val, int n)
             u32 pa = PHYS(phys[i]);
             if (g_scr && pa + 4 <= RDRAM_MAX + 0x40000u) pb32(g_scr + (pa - RDRAM_MAX), val[i]);
             for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == pa) g_cell[k].v = val[i];
-            if (foreign_find_n64(pa)) for (int b = 0; b < 4; b++) patch_byte(pa + (u32)b, (u8)(val[i] >> (24 - 8 * b)));   /* a local of a converted function at the frame's address */
+            if (foreign_find_data(pa)) for (int b = 0; b < 4; b++) patch_byte(pa + (u32)b, (u8)(val[i] >> (24 - 8 * b)));   /* a local of a converted function at the frame's address */
             continue;
         }
         for (int b = 0; b < 4; b++) patch_byte(phys[i] + (u32)b, (u8)(val[i] >> (24 - 8 * b)));
@@ -924,9 +940,21 @@ static u32 nat_alias_n64(const void *p)
 u32 nat_local_slot(u32 size)
 {
     static u32 next;
-    for (u32 k = 0; k < 16; k++) {
-        u32 n = (next + k) & 15u, a = (g_live ? 0x80840000u : 0x8083F000u) + 0x100u * n;     /* live: above the scratch, where no thread stack is */
-        if (foreign_find_n64(PHYS(a)) == NULL && (size <= 0x100u || n == 0)) { next = n + 1; return a; }
+    for (int pass = 0; pass <= ALIAS_N; pass++) {
+        for (u32 k = 0; k < 16; k++) {
+            u32 n = (next + k) & 15u, a = (g_live ? 0x80840000u : 0x8083F000u) + 0x100u * n;     /* live: above the scratch, where no thread stack is */
+            if (foreign_find_n64(PHYS(a)) == NULL && (size <= 0x100u || n == 0)) { next = n + 1; return a; }
+        }
+        {   /* every slot is taken: the oldest pointer alias (nat_alias_n64, same range) goes; a live local never does */
+            u32 i = g_alias_next % ALIAS_N;
+            if (g_alias[i].host) { nat_foreign_remove(g_alias[i].host); g_alias[i].host = NULL; }
+            g_alias_next++;
+        }
+    }
+    for (u32 i = 0; i < g_nfor; i++) {      /* what holds the slots */
+        const NatForeign *f = &g_for[i];
+        if (PHYS(f->n64) >= PHYS(0x80840000u) && PHYS(f->n64) < PHYS(0x80841000u))
+            fprintf(stderr, "pseudo slot 0x%08X size 0x%X %s host %p\n", f->n64, f->size, f->what ? f->what : "?", f->host);
     }
     pp_fault("nat_local_addr: no free pseudo address", size);
     return 0;
@@ -1169,17 +1197,7 @@ static const NatForeign *fr_run(u32 pa)
 {
     const NatForeign *f;
     if (!g_nfor) return NULL;
-    f = foreign_find_n64(pa);
-    if (f && f->what && !strcmp(f->what, "map")) {      /* a pointer-only entry (the typed objects over a resource block): no byte comes from it, the smallest run that is not one holds pa */
-        const NatForeign *best = NULL;
-        for (u32 i = 0; i < g_nfor; i++) {
-            const NatForeign *c = &g_for[i];
-            u32 lo = PHYS(c->n64);
-            if (c->what && !strcmp(c->what, "map")) continue;
-            if (pa >= lo && pa - lo < c->size && (!best || c->size < best->size)) best = c;
-        }
-        f = best;
-    }
+    f = foreign_find_data(pa);       /* a pointer-only ("map") entry holds no byte */
     return (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) ? f : NULL;
 }
 static int fr_host_word(const NatForeign *f, u32 pa) { return f->what && !strcmp(f->what, "local") && !(pa & 3) && !(PHYS(f->n64) & 3) && pa - PHYS(f->n64) + 4 <= f->host_size; }

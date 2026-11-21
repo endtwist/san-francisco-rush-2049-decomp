@@ -26,6 +26,7 @@
 #include "native/nat_view.h"
 #include "native/nat_res.h"
 #include "native/nat_font.h"
+#include "native/nat_res_typed.h"
 #include "rom_calls.h"
 
 void pp_res_load(s32 index);
@@ -39,6 +40,10 @@ void pp_res_load(s32 index)
     s32 method = NAT_AT(arr_80123564, type);
     s32 source = NAT_AT(arr_8011B5BC, type);
     u32 destination = slot->sub != 0 ? nat_word_get(slot->p0C) : slot->p0C;
+    if (!NAT_HARNESS()) {
+        nat_res_typed_drop((int)index);                                                  /* the slot loads new bytes: its loader objects go, and those of any resource that stood on the block */
+        nat_res_typed_forget(destination, nat_heap_block_size(destination));
+    }
     NAT_CALL(
         {
             if (method == 0) {

@@ -38,17 +38,10 @@
 #include "native/nat_heap.h"
 #include "rom_calls.h"
 
-typedef struct DlCmd {
-    u32 w0, w1;
-} DlCmd;
-
 void pp_res_slot_fixup(s32 slot, s32 first);
 void pp_res_chunks_init(ResTab *table, u32 header);
 void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
-/* rom_calls.h names the registry calls of these two: the native functions are declared and called by the parenthesised name */
-void (dl_image_addrs_rebase)(DlCmd *start, DlCmd *end, s32 base);
-void (dl_relocate)(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask);
 void pp_res_models_mirror_apply(s32 index);
 
 #define FRAME_SIZE 32      /* PP_FRAME size of the original */
@@ -63,6 +56,29 @@ void pp_res_models_mirror_apply(s32 index);
 #define KEY_PTHD 1347700804   /* 'PTHD' */
 #define KEY_TXLD 1415072836   /* 'TXLD' */
 #define KEY_IMAG 1229799751   /* 'IMAG' */
+
+/* The display lists and the texture lists of the block are command buffers in N64 byte order whose home is the memory view (the words of the block), not one host array:
+ * the two functions run on a window of the bytes read through the view and write back the words they changed (the thunks of the converted functions). */
+PPRet pp_thunk_dl_relocate(const PPArg *a);
+PPRet pp_thunk_dl_image_addrs_rebase(const PPArg *a);
+static void res_call_dl_relocate(u32 dl, u32 delta, int mirror, u32 flags)
+{
+    PPArg a[5];
+    a[0].k = 'i'; a[0].v.i = dl;
+    a[1].k = 'i'; a[1].v.i = delta;
+    a[2].k = 'i'; a[2].v.i = 0xFFFFFFFFu;      /* seg -1: keep the segment nibble */
+    a[3].k = 'i'; a[3].v.i = (u32)mirror;
+    a[4].k = 'i'; a[4].v.i = flags;
+    (void)pp_thunk_dl_relocate(a);
+}
+static void res_call_words3(PPRet (*thunk)(const PPArg *), u32 x, u32 y, u32 z)
+{
+    PPArg a[3];
+    a[0].k = 'i'; a[0].v.i = x;
+    a[1].k = 'i'; a[1].v.i = y;
+    a[2].k = 'i'; a[2].v.i = z;
+    (void)thunk(a);
+}
 
 /* the word at N64 address `a` of the resource, and a halfword of it (big-endian) */
 static u32 res_word(u32 a) { return nat_word_get(a); }
@@ -134,7 +150,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_IMAG, 0), value = pp_lookup_with_output(&ctx, KEY_IMAG, NULL));
         image = (u32)value;
         NAT_CALL(dl_image_addrs_rebase(tex_lists, tex_lists + (u32)tex_size, (s32)image),
-                 (dl_image_addrs_rebase)((DlCmd *)nat_map_host(tex_lists), (DlCmd *)nat_map_host(tex_lists + (u32)tex_size), (s32)image));
+                 res_call_words3(pp_thunk_dl_image_addrs_rebase, tex_lists, tex_lists + (u32)tex_size, image));
         for (i = 0; i < texs->count; i++)
             res_word_add(nat_map_n64(texs->first) + (u32)i * 36u + 24u, image);
         for (i = 0; i < pals->count; i++)
@@ -147,7 +163,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     res_word_add(sub + 0, delta);
                     res_word_add(sub + 4, delta);
                     NAT_CALL(dl_relocate(res_word(sub + 0), (s32)delta, -1, mirror_b.unk_0_0 != 0, flags),
-                             (dl_relocate)((u8 *)nat_map_host(res_word(sub + 0)), (s32)delta, -1, mirror_b.unk_0_0 != 0, flags));
+                             res_call_dl_relocate(res_word(sub + 0), delta, mirror_b.unk_0_0 != 0, flags));
                 }
             }
         }
