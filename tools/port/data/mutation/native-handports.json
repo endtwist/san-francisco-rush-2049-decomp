@@ -408,6 +408,33 @@
   "src_sha": "3cebf664da5144d06f3660f9261a139bb4d5ad248847c66e860699de58220d36",
   "via": "native-diffcheck"
  },
+ "pak_ghost_save": {
+  "cases": 122,
+  "code_lines": 80,
+  "equivalent": 0,
+  "executed_lines": 78,
+  "killed": 11,
+  "log": [
+   "' == ' -> ' != ' line 90: killed",
+   "' == ' -> ' != ' line 117: killed",
+   "' != ' -> ' == ' line 104: killed",
+   "' != ' -> ' == ' line 82: killed",
+   "' + ' -> ' - ' line 75: killed",
+   "' + ' -> ' - ' line 120: killed",
+   "' != ' -> ' == ' line 139: killed",
+   "' == ' -> ' != ' line 95: killed",
+   "' == ' -> ' != ' line 92: killed",
+   "' < ' -> ' <= ' line 94: SURVIVED",
+   "' != ' -> ' == ' line 74: killed",
+   "' != ' -> ' == ' line 116: killed"
+  ],
+  "mutants": 12,
+  "sites_executed": 27,
+  "sites_total": 27,
+  "src": "game/save/pak_ghost_save.c",
+  "src_sha": "3ed73ac9473668dc809b376b998b38734a06843d2671a77930b0043094b0a836",
+  "via": "native-diffcheck"
+ },
  "pak_note_check_repair": {
   "cases": 714,
   "code_lines": 68,

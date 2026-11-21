@@ -35594,7 +35594,6 @@ member	PakEntry	data	0x28	48	4	1	4	be	ptr	GhostHandle		heap_types.spec	20
 member	PakEntrySlot	entry	0x0	0	4	1	4	be	ptr	PakEntry		heap_types.spec	20
 member	GhostRefA	next	0x0	0	4	1	4	be	ptr	GhostRefA		heap_types.spec	20
 member	GhostRefA	id	0x8	8	4	1	4	be	s32			heap_types.spec	20
-member	GhostRefA	name	0x14	12	1	13	1	be	u8			heap_types.spec	20
 member	GhostRefB	next	0x0	0	4	1	4	be	ptr	GhostRefB		heap_types.spec	20
 member	GhostRefB	id	0x4	8	4	1	4	be	s32			heap_types.spec	20
 member	GhostRefHeadA	first	0x0	0	4	1	4	be	ptr	GhostRefA		heap_types.spec	20
@@ -35620,7 +35619,7 @@ member	ProfileBlock	prog_d	0x66C	1644	1	24	1	be	u8			heap_types.spec	20
 member	ProfileBlock	prog_e	0x684	1668	1	112	1	be	u8			heap_types.spec	20
 member	ProfileBlock	rec	0x6F4	1780	1	76	1	be	u8			heap_types.spec	20
 member	ProfileBlock	cars	0x740	1856	1	208	1	be	u8			heap_types.spec	20
-member	ProfileSlot	data	0x0	0	4	1	4	be	ptr	ProfileBlock		heap_types.spec	20
+member	ProfileSlot	link	0x0	0	4	1	4	be	ptr	ProfileRef		heap_types.spec	20
 member	ProfileSlot	note	0x8	8	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	ProfileSlot	w12	0xC	16	4	1	4	be	s32			heap_types.spec	20
 member	ProfileSlot	w16	0x10	20	4	1	4	be	s32			heap_types.spec	20

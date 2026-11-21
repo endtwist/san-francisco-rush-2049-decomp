@@ -1090,11 +1090,9 @@ struct PakEntrySlot 4
 root pak_entry_slots 0x8013F1F8 PakEntrySlot 64 fixed
 #   ghost id lists (game/save/ghost_ref_replace.c): two list heads, each a pointer to a link record whose first word points to the next entry;
 #   the id sits at +8 of an entry in the first list and at +4 in the second
-struct GhostRefA 48
+struct GhostRefA 12
   next 0 ptr GhostRefA
   id   8 s32
-#   (round 5, U3) the object of the first list is a profile slot record (48 bytes, ProfileSlot): pak_ghost_entry_add compares its name (+20) to sort the list
-  name 20 u8[13]
 struct GhostRefB 8
   next 0 ptr GhostRefB
   id   4 s32
@@ -1141,7 +1139,9 @@ struct ProfileBlock 2064
 #   (round 3, U4) the per-car set-up table: 13 records of 16 bytes up to the note's 0x810 bytes
   cars     1856 u8[208]
 struct ProfileSlot 48
-  data 0  ptr ProfileBlock
+#   (round 5, U3) +0 is the pointer to a 4-byte cell: the next cell of the ghost list for a slot made by pak_ghost_entry_add (list_insert_before writes the link record's next there), the data
+#   handle cell (ProfileData) for the four static slots (profile_slots_init); no converted code read it as the block it was typed as
+  link 0  ptr ProfileRef
   note 8  ptr PakNoteHandle
   w12  12 s32
   w16  16 s32

@@ -9,7 +9,8 @@
  * the profile when the options are not synced yet and the list is empty (the language to 0x8013FEC8, lang_update, update_viewport), inserts the
  * cell before the first entry whose name sorts above the new one (rom strcmp), merges the player's records and releases the image. Returns the cell.
  *
- * Native: the list is ghost_refs_a (GhostRefA nodes whose object is the slot record: id = the note handle, name), the cell a ProfileRef of
+ * Native: the list is the chain of ProfileRef cells that ghost_refs_a starts (the head word is declared GhostRefA* for its other users; the thunk makes it the
+ * cell it names, and a record's link is the next cell), the cell a ProfileRef of
  * ghost_profile_refs[], the record a ProfileSlot of ghost_profile_slots[] (note, w12 / w16, name, ctrl, next = the data handle, whose word is
  * the ProfileBlock the note image is). The live options are the members of `options` in N64 order (option_cell, as profile_options_sync). The
  * checks, the loads, strcmp, list_insert_before, records_merge_player, pak_note_image_release, lang_update and update_viewport are registry calls with the N64
@@ -54,7 +55,7 @@ static s32 check(ProfileRef *cell, s32 repair)
 
 ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
 {
-    GhostRefA *node;
+    ProfileRef *node;
     PakNote *note;
     ProfileRef *cell;
     ProfileSlot *record;
@@ -62,8 +63,8 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
     s32 index;
     s32 i;
 
-    for (node = ghost_refs_a.first; node != NULL; node = node->next->next) {
-        if ((u32)node->next->id == nat_map_n64(entry))
+    for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
+        if (nat_map_n64(node->slot->note) == nat_map_n64(entry))
             return NULL;
     }
     pak_note_load(nat_map_n64(entry), 0, (u32)entry->note->length);
@@ -99,8 +100,8 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
         lang_update();
         update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
     }
-    for (node = ghost_refs_a.first; node != NULL; node = node->next->next) {
-        if (rom_strcmp(nat_map_n64(&node->next->name[0]), nat_map_n64(&record->name[0])) > 0)
+    for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
+        if (rom_strcmp(nat_map_n64(&node->slot->name[0]), nat_map_n64(&record->name[0])) > 0)
             break;
     }
     list_insert_before(0x8012E6D8u, nat_map_n64(cell), nat_map_n64(node));
@@ -112,11 +113,8 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
 PPRet pp_thunk_pak_ghost_entry_add(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list head as a plain word of the image: make its first node an object, the chain follows */
-    u32 first_a = nat_peek_u32(0x8012E6E0u);
-
-    if (first_a)
-        ghost_refs_a.first = (GhostRefA *)nat_obj_at(NAT_SID_GhostRefA, first_a);
+    /* the harness state keeps the list head as a plain word of the image: make it the cell it names (the cells and the records are roots) */
+    ghost_refs_a.first = (GhostRefA *)nat_map_host(nat_peek_u32(0x8012E6E0u));
     r.i = nat_map_n64(pak_ghost_entry_add((PakNoteHandle *)nat_ptr(a[0].v.i)));
     return r;
 }

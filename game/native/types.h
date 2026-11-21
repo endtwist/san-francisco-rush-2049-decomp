@@ -23051,11 +23051,10 @@ struct PakEntrySlot {
     PakEntry *entry;  /* N64 +0x0 */
 };
 
-/* GhostRefA: 32 bytes native, 48 bytes N64 */
+/* GhostRefA: 16 bytes native, 12 bytes N64 */
 struct GhostRefA {
     GhostRefA *next;  /* N64 +0x0 */
     s32 id;  /* N64 +0x8 */
-    u8 name[13];  /* N64 +0x14 */
 };
 
 /* GhostRefB: 16 bytes native, 8 bytes N64 */
@@ -23101,7 +23100,7 @@ struct ProfileBlock {
 
 /* ProfileSlot: 56 bytes native, 48 bytes N64 */
 struct ProfileSlot {
-    ProfileBlock *data;  /* N64 +0x0 */
+    ProfileRef *link;  /* N64 +0x0 */
     PakNoteHandle *note;  /* N64 +0x8 */
     s32 w12;  /* N64 +0xC */
     s32 w16;  /* N64 +0x10 */
