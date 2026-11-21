@@ -52,7 +52,7 @@ _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(6, dr_tirepos_2_x
 /* the game's linear congruential generator (seed), 15 bits */
 static u32 rng(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u);
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
     return ((u32)seed.unk_0_0 >> 16) & 0x7FFFu;
 }
 
@@ -108,8 +108,8 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
     s32 count = 1;
     f32 spread;
     s32 first;
-    f32 prev[3] = { 0.0f, 0.0f, 0.0f };
-    f32 dir[3] = { 0.0f, 0.0f, 0.0f };
+    f32 prev[3] = { 0.0f };
+    f32 dir[3] = { 0.0f };
     s32 i;
     s32 k;
 

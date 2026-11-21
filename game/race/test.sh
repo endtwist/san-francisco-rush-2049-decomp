@@ -118,5 +118,10 @@ else GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh";
 # 0x800C04CC, 0x800C00E0, 0x800DFBA0, 0x800DFB08, 0x8008C884) on dumps/load10/emu +
 # dumps/crash10/states (SKIP when absent) and designed perturbations; RACE_MUTATION=1 adds
 # the all-sites mutation check (rftest/mutate_rf.py).
+if native_mixed; then
+  native_defer "raceframe oracle (rftest) links rf_sound.c, whose rf_car_surface_layers is converted and reads the native state"
+  rc7=0
+else
 RF_MUTATION=${RACE_MUTATION:-0} GC_BUILD_DIR="${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}" bash "$D/rftest/run_rf.sh"; rc7=$?
+fi
 [ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && [ $rc5 -eq 0 ] && [ $rc6 -eq 0 ] && [ $rc7 -eq 0 ]
