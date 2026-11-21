@@ -11,7 +11,8 @@
  * Native: ordinary C over the native state. The test pattern goes through gfx2d_emit; the strings are entries of the language tables (lang_text.strs, and lang_text.strings with the
  * halfword index of lang_text.header), the format strings are C literals, the text buffers are local arrays, the screen position of title_pos_calc a local s16 pair, and every callee that
  * is native is called directly with native pointers. The anchors the names are projected from are video_nodes[k].pos (player k, and k + 4 for the value column) and video_nodes[11].pos (the
- * title); the two message boxes of the adjust view are video_adjust_boxes (box record, text height) and video_adjust_box_width, their on-flags video_options.adjust_box_on. The angle limits
+ * title); the two message boxes of the adjust view have their record words in unk_8011AD60.unk_0 / unk_4 (the address of the box record ui_box_create made, 0 while closed), their text heights in video_adjust_box_height
+ * and their text widths in video_adjust_box_width; their on-flags are video_options.adjust_on_1B8 and adjust_on_1BB[1]. The angle limits
  * of the name rows (hidden from 40 to 140 degrees, faded from 20 to 160, highlighted below 90) are the ROM's float constants.
  */
 #include "pp_rt.h"
@@ -54,8 +55,19 @@ static const f32 ROW_FADE_FROM = 0.3490658402442932f;
 static const f32 ROW_FADE_TO = 2.7925267219543457f;
 static const f32 ROW_HIGHLIGHT_BELOW = 1.5707963705062866f;
 
-/* the box of a message box record */
 #define ADJUST_BOX_FONT 0xA
+
+/* the on-flag of message box k of the adjust view (the countdown box 0, the confirm box 1) */
+static s8 *adjust_box_on(int k)
+{
+    return k ? &video_options.adjust_on_1BB[1] : &video_options.adjust_on_1B8;
+}
+
+/* the record word of message box k: the address of the box record ui_box_create made, 0 while the box is closed */
+static u32 *adjust_box_word(int k)
+{
+    return k ? &unk_8011AD60.unk_4 : &unk_8011AD60.unk_0;
+}
 
 /* FA prim colour, grey level g (byte) */
 static void bar(u32 g)
@@ -126,17 +138,15 @@ static void adjust_box(int k)
 {
     u32 off = k ? 0x368u : 0x364u;
 
-    if (video_options.adjust_box_on[k] != 1) {
-        arr_80116DE4_t *old = video_adjust_boxes.box[k];
-
-        if (old != NULL) {
-            pp_ui_box_release(old);
-            video_adjust_boxes.box[k] = NULL;
+    if (*adjust_box_on(k) != 1) {
+        if (*adjust_box_word(k) != 0) {
+            pp_ui_box_release((arr_80116DE4_t *)nat_map_host(*adjust_box_word(k)));
+            *adjust_box_word(k) = 0;
         }
         return;
     }
     font_select(ADJUST_BOX_FONT);
-    if (video_adjust_boxes.box[k] == NULL) {
+    if (*adjust_box_word(k) == 0) {
         s32 lines = (s16)text_wrap_line_count(video_adjust_box_width[k], lang_str(off));
         s32 rows = (s16)(k ? lines + 1 : lines);
         u32 n = (u32)pp_text_line_height();
@@ -144,16 +154,16 @@ static void adjust_box(int k)
         s32 height = (s16)(n * (u32)rows);
         s32 half = w / 2;
 
-        video_adjust_boxes.height[k] = (s16)height;
-        video_adjust_boxes.box[k] = pp_ui_box_create(0x98 - half, 0x33, half + 0xA8, height + 0x3B, 0xB0, 0, 0, 0);
+        video_adjust_box_height[k] = (s16)height;
+        *adjust_box_word(k) = nat_map_n64(pp_ui_box_create(0x98 - half, 0x33, half + 0xA8, height + 0x3B, 0xB0, 0, 0, 0));
     }
-    pp_text_draw_wrapped(0xA0, 0x37, video_adjust_box_width[k], video_adjust_boxes.height[k], -1, 0, (u8 *)lang_str(off));
+    pp_text_draw_wrapped(0xA0, 0x37, video_adjust_box_width[k], video_adjust_box_height[k], -1, 0, (u8 *)lang_str(off));
     if (!k)
         return;
     {
         s32 n = pp_text_line_height();
         s32 w = video_adjust_box_width[1];
-        s32 y = video_adjust_boxes.height[1] - n + 0x37;
+        s32 y = video_adjust_box_height[1] - n + 0x37;
         s32 x = 0xA0 - w / 4;
         s32 row_y = (s16)y;
 

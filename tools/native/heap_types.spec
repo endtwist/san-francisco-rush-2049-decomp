@@ -2728,15 +2728,8 @@ extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
 # ---- rest lane L06 (game/frontend/fe10_video.c: the VIDEO screen draw)
-#   the screen-adjust view: the two message boxes (the countdown box and the confirm box) are on while their flag is 1 (the video_options_screen states);
-#   `adjust_box_on` replaces the two offset-named bytes adjust_on_1B8 / adjust_on_1BB
-extend video_options
-  adjust_box_on 0x1B8 s8[2:4]
-#   the two message boxes of the adjust view: the box record each one opened (ui_box_create; none while it is closed) and its text height in pixels
-struct VideoAdjustBoxes 40
-  box    0 ptr[2:4] arr_80116DE4_t
-  height 32 s16[2:4]
-root video_adjust_boxes 0x8011AD60 VideoAdjustBoxes 1 fixed
+#   the text height in pixels of the two message boxes of the adjust view (a halfword each, 4 bytes apart; the box handle words are unk_8011AD60.unk_0 / unk_4)
+array video_adjust_box_height 0x8011AD80 s16 2 4 fixed
 #   the wrapped text width of each box (a halfword, 40 bytes apart)
 array video_adjust_box_width 0x80156988 s16 2 40 fixed
 # ---- rest lane L06 (game/frontend/fe10_trackdraw.c: the SELECT TRACK draw callbacks)

@@ -1914,9 +1914,9 @@ root	unk_8011ACA0		0x8011ACA0	0	72	1	72	be	struct	unk_8011ACA0_t
 root	unk_8011AD38		0x8011AD38	0	1	1	1	be	s8				3
 root	video_options_slot_active		0x8011AD40	0	1	4	1	be	struct	video_options_slot_active_t			
 root	unk_8011AD48		0x8011AD48	0	4	1	4	be	s32				1
-root	video_adjust_boxes		0x8011AD60	0	40	1	40	be	struct	VideoAdjustBoxes			
+root	unk_8011AD60		0x8011AD60	0	47	1	47	be	struct	unk_8011AD60_t			
+root	video_adjust_box_height		0x8011AD80	0	2	2	4	be	s16				1000000
 root	unk_8011AD88		0x8011AD88	0	4	1	4	be	u32				1
-root	unk_8011AD8C		0x8011AD8C	0	3	1	3	be	struct	unk_8011AD8C_t			
 root	car_shadow_alpha		0x8011AD8F	0	1	1	1	be	u8				4
 root	corner		0x8011AD90	0	12	4	12	be	struct	QuadCorner			
 root	arr_8011ADC0		0x8011ADC0	0	8	19	8	be	struct	arr_8011ADC0_t			
@@ -13949,8 +13949,9 @@ member	video_options_t	leave_code	0x1A0	20	4	1	4	be	s32			N3a.tsv	3
 member	video_options_t	selected_row	0x1A8	24	4	1	4	be	s32			N3a.tsv	14
 member	video_options_t	y_offset	0x1B0	28	4	1	4	be	s32			N3a.tsv	12
 member	video_options_t	x_offset	0x1B4	32	4	1	4	be	s32			N3a.tsv	12
-member	video_options_t	adjust_box_on	0x1B8	36	1	2	4	be	s8			heap_types.spec	20
-member	video_options_t	swap_rows	0x1C0	38	1	1	1	be	s8			N2.tsv	7
+member	video_options_t	adjust_on_1B8	0x1B8	36	1	1	1	be	s8			N2.tsv	3
+member	video_options_t	adjust_on_1BB	0x1BB	37	1	2	1	be	s8			N2.tsv	4
+member	video_options_t	swap_rows	0x1C0	39	1	1	1	be	s8			N2.tsv	7
 member	video_options_t	title_box	0x1CC	40	4	1	4	be	u32			N3a.tsv	4
 member	video_options_t	controller_flag	0x1D0	44	1	1	1	be	s8			N3.tsv	5
 member	video_options_t	name_box_x	0x1D4	48	4	1	4	be	s32			N2.tsv	3
@@ -40522,8 +40523,6 @@ member	CoinIcon	xf.m	0x4	4	4	9	4	be	f32			heap_types.spec	20
 member	CoinIcon	xf.pos_x	0x28	40	4	1	4	be	f32			heap_types.spec	20
 member	CoinIcon	xf.pos_y	0x2C	44	4	1	4	be	f32			heap_types.spec	20
 member	CoinIcon	xf.pos_z	0x30	48	4	1	4	be	f32			heap_types.spec	20
-member	VideoAdjustBoxes	box	0x0	0	4	2	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
-member	VideoAdjustBoxes	height	0x20	16	2	2	4	be	s16			heap_types.spec	20
 member	ArrowPos	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	ArrowPos	y	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	FePakOverlay	set_up	0x0	0	1	1	1	be	s8			heap_types.spec	20
@@ -42183,8 +42182,10 @@ member	unk_8011ACA0_t	unk_4	0x4	4	2	8	2	be	s16			access trace	10
 member	unk_8011ACA0_t	unk_14	0x14	20	4	5	4	be	u32			access trace	8
 member	unk_8011ACA0_t	unk_28	0x28	40	2	8	2	be	s16			access trace	10
 member	unk_8011ACA0_t	unk_38	0x38	56	4	4	4	be	u32			access trace	6
-member	unk_8011AD8C_t	unk_0_	0x0	0	2	1	2	be	u16		unk_1:u8@0,unk_0:u8@1	access trace	1
-member	unk_8011AD8C_t	unk_2_	0x2	2	1	1	1	be	u8			access trace	119730
+member	unk_8011AD60_t	unk_0	0x0	0	4	1	4	be	u32			access trace	650
+member	unk_8011AD60_t	unk_4	0x4	4	4	1	4	be	u32			access trace	650
+member	unk_8011AD60_t	unk_2C_	0x2C	8	2	1	2	be	u16		unk_2D:u8@0,unk_2C:u8@1	access trace	1
+member	unk_8011AD60_t	unk_2E_	0x2E	10	1	1	1	be	u8			access trace	119730
 member	unk_8011AE5C_t	unk_0	0x0	0	1	3	1	be	u8			access trace	256614
 member	unk_8011AE5C_t	unk_4	0x4	3	1	3	1	be	u8			access trace	429492
 member	unk_8011AE5C_t	unk_8_	0x8	8	4	1	4	be	u32		raw_B:u8@0,unk_A:u8@1,unk_9:u8@2,unk_8:u8@3	access trace	3310

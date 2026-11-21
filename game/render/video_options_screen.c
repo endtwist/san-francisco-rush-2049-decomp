@@ -15,7 +15,7 @@
  *
  * ROM: 0x800B8C14 (1252 bytes)
  * Native: the screen's state is the members of video_options (the flags at +0x1B8, +0x1BB and +0x1C0 keep the model's placeholder names:
- * adjust_box_on[0] is the deadline-pending flag, adjust_box_on[1] the confirm-pending flag, swap_rows the confirm choice), the button words are the
+ * adjust_on_1B8 is the deadline-pending flag, adjust_on_1BB[1] the confirm-pending flag, swap_rows the confirm choice), the button words are the
  * pad globals indexed by the current player (a player outside the table is a fault, NAT_AT), the options are `options`; the callees keep going
  * through the registry.
  */
@@ -76,18 +76,18 @@ void pp_video_options_screen(void)
     }
     if (video_options.open == 0)
         video_options_screen_setup();
-    if (video_options.adjust_box_on[0] == 1) {
+    if (video_options.adjust_on_1B8 == 1) {
         if (viDeadlinePassed()) {
-            video_options.adjust_box_on[0] = 0;
-            video_options.adjust_box_on[1] = 1;
+            video_options.adjust_on_1B8 = 0;
+            video_options.adjust_on_1BB[1] = 1;
             video_options.swap_rows = 0;
         }
-    } else if (video_options.adjust_box_on[1] == 1) {
+    } else if (video_options.adjust_on_1BB[1] == 1) {
         if (btn & 7) {
             menu_input_sound_play(btn);
             if (btn & 4)
                 video_options.swap_rows = 0;
-            video_options.adjust_box_on[1] = 0;
+            video_options.adjust_on_1BB[1] = 0;
         } else if (btn & BTN_LEFT_RIGHT) {
             menu_input_sound_leftright(btn);
             video_options.swap_rows = (s8)!video_options.swap_rows;
