@@ -17,6 +17,9 @@
 #include "native/nat_str.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+s16 pp_text_line_height(void);
+
 #undef pause_panel_setup /* rom_calls.h: the registry call macro of this function */
 
 void pp_pause_panel_setup(s32 kind);
@@ -26,7 +29,7 @@ void pp_pause_panel_setup(s32 kind);
 static void font_lock(s32 arg)
 {
     rom_osRecvMesg(LOCK, 0, 1);
-    text_font_set(arg);
+    pp_text_font_set(arg);
     rom_osSendMesg(LOCK, 0, 0);
 }
 
@@ -65,7 +68,7 @@ void pp_pause_panel_setup(s32 kind)
         pause_msg_box_update();
         font_lock(0xD);
         cx = pause_panel.anchor_x;
-        h = text_line_height();
+        h = pp_text_line_height();
         y = h * 2 + pause_panel.anchor_y;
         font_lock(0xA);
         wmax = 0;
@@ -75,7 +78,7 @@ void pp_pause_panel_setup(s32 kind)
 
             if (wmax < w) wmax = w;
         }
-        lh = text_line_height();
+        lh = pp_text_line_height();
         half = wmax / 2;
         panel_box(cx - half - 8, y - 4, half + cx + 8, lh * 8 + y + 4, 0);
         pause_panel.blit_shared = sound(&unk_80117284.unk_14[4]);
@@ -87,10 +90,10 @@ void pp_pause_panel_setup(s32 kind)
         pause_msg_box_update();
         font_lock(0xA);
         cx = pause_pos[1].x;
-        h = text_line_height();
+        h = pp_text_line_height();
         y = pause_pos[1].y - h / 2;
         w = str_width(lang_str(0x388));
-        lh = text_line_height();
+        lh = pp_text_line_height();
         half = w / 2;
         panel_box(cx - half - 8, y - 4, half + cx + 8, lh + y + 4, 0x80094FE8u);
         font_lock(0xB);
@@ -104,9 +107,9 @@ void pp_pause_panel_setup(s32 kind)
             half = wa / 2;
             for (i = 0; i < n; i++) {
                 s32 px = NAT_AT(pause_pos, (n - 1) * 4 + i).x;
-                s32 h1 = text_line_height();
+                s32 h1 = pp_text_line_height();
                 s32 py = NAT_AT(pause_pos, (num_humans - 1) * 4 + i).y - h1;
-                s32 h2 = text_line_height();
+                s32 h2 = pp_text_line_height();
 
                 panel_box(px - half - 8, py - 4, half + px + 8, h2 * 2 + py + 4, 0);
                 n = num_humans;
@@ -121,11 +124,11 @@ void pp_pause_panel_setup(s32 kind)
         pause_msg_box_update();
         font_lock(0xD);
         cx = pause_panel.anchor_x;
-        h = text_line_height();
+        h = pp_text_line_height();
         y = h * 2 + pause_panel.anchor_y;
         font_lock(0xA);
         w = str_width(lang_str(0x360));
-        lh = text_line_height();
+        lh = pp_text_line_height();
         half = w / 2;
         panel_box(cx - half - 8, y - 4, half + cx + 8, lh * 2 + y + 4, 0);
         pause_panel.blit_shared = sound(&unk_80117284.unk_14[4]);

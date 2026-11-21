@@ -18,6 +18,10 @@
 #include "native/nat_str.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+s16 pp_text_line_height(void);
+
 #undef prompt_box_text_draw /* rom_calls.h: the registry call macro of this function */
 
 void pp_prompt_box_text_draw(s32 row, s32 col);
@@ -27,7 +31,7 @@ void pp_prompt_box_text_draw(s32 row, s32 col);
 static void slot_locked(s32 sel)
 {
     rom_osRecvMesg(LOCK, 0, 1);
-    text_font_set(sel);
+    pp_text_font_set(sel);
     rom_osSendMesg(LOCK, 0, 0);
 }
 
@@ -41,7 +45,7 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
 
     buf = nat_frame_local(str, sizeof str, 0x1B8, 0xAC);
     slot_locked(11);
-    text_color_set(1);
+    pp_text_color_set(1);
     text_strcpy(buf, nat_map_n64(nat_str_entry(lang_text.strs, 0x1A0)));
     text_strcat(buf, nat_map_n64(nat_str_entry(lang_text.strs, wide ? 0x19C : 0x198)));
     justify = 1;
@@ -55,17 +59,17 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     y = (s16)((h - v1) / 2 + r->arg[1] + 20);
     text_draw_wrapped(x, y, a2, (s32)(s16)(h - s4), -1, 0, buf);
     if (wide) {
-        s32 n = text_line_height();
+        s32 n = pp_text_line_height();
         s32 cx = r->arg[2] / 2 + r->arg[0];
         s32 base = r->arg[3] + r->arg[1] - n * 3;
         s32 flag;
 
         flag = r->enabled;
         slot_locked(flag ? 11 : 10);
-        text_color_set(flag ? 1 : 0x16);
+        pp_text_color_set(flag ? 1 : 0x16);
         text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), nat_map_n64(nat_str_entry(lang_text.strs, 0x3B0)));
         slot_locked(flag ? 10 : 11);
-        text_color_set(flag ? 0x16 : 1);
+        pp_text_color_set(flag ? 0x16 : 1);
         text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)),
                   nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u)));
     }

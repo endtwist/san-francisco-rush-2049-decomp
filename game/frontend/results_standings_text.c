@@ -19,6 +19,9 @@
 #include "render/rdl_text.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+s16 pp_text_line_height(void);
+
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
@@ -94,12 +97,12 @@ void pp_results_standings_text(void)
     if (results_title_boxes[0].handle == 0)
         return;
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(0xDu);
+    pp_text_font_set(0xDu);
     rom_osSendMesg(0x801461D0u, 0, 0);
     {
         u32 obj = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
         s32 width = text_width(obj, -1);
-        s32 sum = text_line_height();
+        s32 sum = pp_text_line_height();
         s32 half = width / 2;
 
         ui_box_move(results_title_boxes[0].handle, 0x98 - half, 6, half + 0xA8, sum + 0xE);

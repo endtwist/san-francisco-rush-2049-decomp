@@ -18,6 +18,10 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+s16 pp_text_line_height(void);
+
 void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *buf);
 
 #define LOCK nat_map_n64(&arr_801461C0[4])   /* the text display lock */
@@ -25,7 +29,7 @@ void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *
 static void slot_locked(s32 sel)
 {
     rom_osRecvMesg(LOCK, 0, 1);
-    text_font_set(sel);
+    pp_text_font_set(sel);
     rom_osSendMesg(LOCK, 0, 0);
 }
 
@@ -34,7 +38,7 @@ void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *
     const PromptBox *r;
     s32 w, h, n, cx, base;
 
-    text_color_set(1);
+    pp_text_color_set(1);
     slot_locked(11);
     r = &NAT_AT(prompt_boxes, row * 2 + col);
     w = r->arg[2];
@@ -42,14 +46,14 @@ void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *
     justify = 1;
     justify_v = 1;
     text_draw_wrapped((s32)(s16)(w / 2 + r->arg[0]), (s32)(s16)(h / 2 + r->arg[1] + 20), w, (s32)(s16)h, -1, 0, nat_map_n64(buf));
-    n = text_line_height();
+    n = pp_text_line_height();
     cx = r->arg[2] / 2 + r->arg[0];
     base = r->arg[3] + r->arg[1] - n * 3;
     slot_locked(flag ? 11 : 10);
-    text_color_set(flag ? 1 : 0x16);
+    pp_text_color_set(flag ? 1 : 0x16);
     text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), nat_map_n64(nat_str_entry(lang_text.strs, 0x3B0)));
     slot_locked(flag ? 10 : 11);
-    text_color_set(flag ? 0x16 : 1);
+    pp_text_color_set(flag ? 0x16 : 1);
     text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)),
               nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u)));
     justify_v = 3;

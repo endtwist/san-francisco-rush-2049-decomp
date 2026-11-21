@@ -16,6 +16,9 @@
 #include "render/rdl_text.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+s16 pp_text_line_height(void);
+
 void pp_audio_options_title_box_set(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
@@ -29,7 +32,7 @@ void pp_audio_options_title_box_set(void)
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, sizeof buf, 80, 0);
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(13);
+    pp_text_font_set(13);
     rom_osSendMesg(lock, 0, 0);
     if (audio_options.controller_flag) {
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
@@ -40,9 +43,9 @@ void pp_audio_options_title_box_set(void)
         w = text_width(nat_map_n64(nat_str_entry(lang_text.strs, 52 * 4u)), -1);
     }
     if (audio_options.title_box) {
-        ui_box_move(audio_options.title_box, (u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)text_line_height() + 14));
+        ui_box_move(audio_options.title_box, (u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)pp_text_line_height() + 14));
     } else {
-        audio_options.title_box = (u32)ui_box_create((u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)text_line_height() + 14), 176, 0, 0, 0);
+        audio_options.title_box = (u32)ui_box_create((u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)pp_text_line_height() + 14), 176, 0, 0, 0);
     }
     nat_local_release(buf);
 }

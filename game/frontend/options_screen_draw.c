@@ -19,6 +19,13 @@
 #include "render/rdl_text.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+void pp_text_depth_set(f32 value);
+s16 pp_text_line_height(void);
+void pp_text_shadow_set(u32 first, u32 second);
+void (screen_fade_set)(f32 amount);
+
 s32 pp_options_screen_draw(u32 state);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
@@ -44,11 +51,11 @@ s32 pp_options_screen_draw(u32 state)
     }
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, sizeof buf, 128, 0);
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(13);
+    pp_text_font_set(13);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    text_color_set(1);
+    pp_text_color_set(1);
     if ((gstate & 8126464) && options_menu.controller_removed) {
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 
@@ -58,9 +65,9 @@ s32 pp_options_screen_draw(u32 state)
         label = nat_be32(lang_text.strs, 50 * 4u);
         text_draw((s16)(160 - ((u32)text_width(label, (s16)-1) >> 1)), 10, label);
     }
-    y = text_line_height() * 2 + 10;
+    y = pp_text_line_height() * 2 + 10;
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(11);
+    pp_text_font_set(11);
     rom_osSendMesg(0x801461D0u, 0, 0);
     visible = 0;
     for (index = 0; index < 14; index++) {
@@ -110,12 +117,12 @@ s32 pp_options_screen_draw(u32 state)
             options_row_draw(0, 160, y, nat_be32(lang_text.strs, 25 * 4u), NAT_AT(arr_801164D0, nat_language_get()));
             break;
         }
-        y = y + text_line_height();
+        y = y + pp_text_line_height();
         visible++;
     }
-    screen_fade_set(-1.0f);
-    text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
-    text_depth_set(-1.0f);
+    (screen_fade_set)(-1.0f);
+    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_depth_set(-1.0f);
     nat_local_release(buf);
     return 1;
 }

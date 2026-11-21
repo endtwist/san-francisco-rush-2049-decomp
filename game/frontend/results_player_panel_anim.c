@@ -20,6 +20,11 @@
 #include "render/rdl_text.h"
 #include "rom_calls.h"
 
+void pp_text_color_set(s32 mode);
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
+s16 pp_text_line_height(void);
+
 s32 pp_results_player_panel_anim(Blit *blt);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
@@ -36,7 +41,7 @@ static void w2_text(s32 x, s32 y, u32 s)
 {
     text_draw((s32)(s16)x, (s32)(s16)y, s);
 }
-static void w2_colour(s32 c) { text_color_set(c); }
+static void w2_colour(s32 c) { pp_text_color_set(c); }
 static u32 w2_width(u32 s) { return (u32)text_width(s, -1); }
 static const ResultsLayout *w2_layout(s32 i)
 {
@@ -63,7 +68,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
     tmp_addr = nat_frame_local(tmp, TMP_LEN, FRAME_SIZE, TMP_OFF);
     NAT_LOAD_BYTES(txt_addr, txt, TXT_LEN);
     NAT_LOAD_BYTES(tmp_addr, tmp, TMP_LEN);
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     for (i = 0; i < nplayers; i++) {
         const PlayerRec *rec;
         const ResultsLayout *lay;
@@ -77,7 +82,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
         }
         rec = &NAT_AT(players, i);
         rom_osRecvMesg(lock, 0, 1);
-        text_font_set(0xB);
+        pp_text_font_set(0xB);
         rom_osSendMesg(lock, 0, 0);
         if (rec->port == 5)
             continue;
@@ -101,7 +106,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
         }
         w = w2_width(txt_addr);
         w2_text(x - (s32)(w >> 1), y, txt_addr);
-        text_line_height();
+        pp_text_line_height();
         if (joined == 0) {
             s32 bw;
 
@@ -161,7 +166,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
                 break;
         }
     }
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     nat_local_release(txt);
     nat_local_release(tmp);
     return 1;

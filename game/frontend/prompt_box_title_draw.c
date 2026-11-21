@@ -16,6 +16,9 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+
 void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf);
 
 #define LOCK nat_map_n64(&arr_801461C0[4])   /* the text display lock */
@@ -26,9 +29,9 @@ void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
     s32 w, h;
 
     rom_osRecvMesg(LOCK, 0, 1);
-    text_font_set(11);
+    pp_text_font_set(11);
     rom_osSendMesg(LOCK, 0, 0);
-    text_color_set(1);
+    pp_text_color_set(1);
     r = &NAT_AT(prompt_boxes, row * 2 + col);
     w = r->arg[2];
     h = r->arg[3];
