@@ -31,3 +31,13 @@ Delete the diffcheck build directory after any change to `types.h` or a header (
 - G-ram `--native-head`: `git archive <merge base> game` twice (base, head), the head's `game/native` replaced by the branch's, `tools/refactor/gram.py --native-head --base BASE/game --head HEAD/game`.
 - The `frontend` suite's fe10 oracle runs the Controller Pak ports; those that are native read the native state, so five kinds are skipped there (`test_fe10.sh`).
 - Reference copies of the Controller Pak ports (`splitref.py REF_COPY`): pak_dirty_next / pak_dirty_mark / pak_note_flush / pak_error_box in files of their own, needed by the perturbation and seed runs of the functions that call them directly (dc-inline): pak_note_flush, pak_note_mark_dirty, pak_port_flush, pak_note_flush_locked, pak_error_box, profile_*_set, profile_ctrl_config_set, profile_progress_erase, profile_load.
+
+## Round 4 additions
+
+- Work directory `/tmp/native-r4-int/w` (the paths at the top of the scripts). `r4_seeds.sh` follows `r3_seeds.sh`: the U1 specs without a TEMPLATE address (`options_screen_draw`, `video_options_names_layout`, `audio_options_slide_draw`, `results_standings_stunt_draw`, with `inject_in.py`);
+  `viewport_setup` and `text_printf` need the reference of `splitref2.py` (`--ref-tree <ref3>`), the battle seeds (`r4_u6_battle_*`) the reference library (`make -C <ref>/runtime lib`, `DC_LIB`) and `DC_EXTRA` / `DC_REF_EXTRA` = `game/physics/helpers.c`, `r4_int_race_road_next.py` needs
+  `DC_REF_EXTRA` = the reference's `race/race.c` and `DC_CASES`.
+- `splitref2.py REF_COPY` (after `splitref.py`): registry entries of their own for the unconverted `viewport_setup`, `text_sprintf`, `text_printf` and `race_road_next`, and the signatures of the seven callees of the battle overlay's `ext_call4` (`battle/prod/bx_ext_pp.c`).
+  Without the entry a recorded hand port of a built-in table cannot be a reference (neither for seeds nor for perturbation or mutation).
+- `combine.py DIR...` takes the result directories in order (later ones win): a mutation run writes no check json, so `mutation` directories are completed from the case counts of their `MUT` lines.
+- The four battle overlay functions link the native tree's production library for the native build (`--lib <GC_BUILD_DIR>/ported/libgamecore_ported.a --extra game/physics/helpers.c`) and the reference library for the reference build: `dcdrive.py` resolves them to duplicate symbols of `race.c`.

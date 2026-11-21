@@ -2104,3 +2104,63 @@ draw record of a player is slot 20 of its `car_slots_N` table (CarSlot: state, h
 (695,536 checks, 0 failed), `codec_check` (deflate 134/134, lzss 48/48), `sample_test`: pass. G-ram `--native-head` (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base with the `PP_CALLREC` files): **22 of 22 sessions identical in every field, 140,876 fields, 951 s**.
 `make -C game/runtime regcheck`: 0 errors (1,172 registry entries, 240 hand entries, 43 allow-listed; three `INLSIG` lines for native signatures, none needed for `race_prepare_step`, whose signature is unchanged). Syntax-only compile of the 1,077 files that include `native/types.h` (and `battle_adapters.c` / `fe10_carfns1.c`): 0 errors.
 `game/battle/test.sh`: the remaining cases and the 14-frame trace pass; `game/frontend/test_fe10.sh`: PASS (the six `car_156c` cases deferred to the switch). The world-batch oracle (`game/tests/oracle_world`, which links `race_prepare_step.c`) is deferred to the switch by `native_defer_suite`. `make prodcheck` did not link in this environment (zlib symbols of `nat_host.o`: the link line has no `-lz`; not touched by this task). `game/run_all.sh` was not run.
+
+
+## Round 4 integration (branch `native/loop`)
+
+The 15 round 4 branches are merged in the order B1 .. B9, U1 .. U6 (one merge commit each) onto `native/loop` (`814acdd9`). Generated files (`types.h`, `native_layout.c`, `native_layout.tsv`,
+`native_model.md`, `shape_check.*`, `ptr_placeholders.h`, the callee, opaque and pointer tables, schedule) were regenerated from the merged spec and generator after every merge, never merged by hand; `plans/`,
+`converted.tsv` and the spec's appended blocks were merged by keeping both sides; the mutation archives merged by function (`native-handports.json` of U3 against the others by entry).
+
+**What the merge changed in the model (each one a few lines of spec or a line of code):**
+
+- The score rows of a controller port's circuit session (6 halfwords a row, four rows at 0x80155148) were typed twice: B6's `circuit_scores[].h` and U2's `circuit_score_rows[].score`. One `CircuitScoreRow` (`score`), one root `circuit_score_rows`;
+  `circuit_code_apply` follows.
+- The halfword at +90 of `AnimObj` was `s5A` (U2) and `s5a` (U5): `s5a`, which `anim_object_start` uses.
+- `texframes` was cut from 386 to 349 entries by U5's global `unk_80142A7A` (the halfword at 0x80142A7A is `texframes[349]`), and `venue_ids_init_and_spawn` (round 1, indexes it to 385) wrote past the array: all 13 of its
+  recorded calls failed with a garbage pointer at export. The global is gone from the spec and `anim_object_start` reads `texframes[349].tex_id_0`. A roots table of the merged layout against `native/loop` lists every root whose count changed (`arr_801170B0`
+  / `arr_801170B4` 2 to 1 and `battle_ovl_hud_marker_state` 10 to 8: replaced by U4's `pause_pos` and U6's records, no remaining reader indexes past the new count) and the six that vanished (`old_tracks`, `old_cars`, `old_trans`: B3's
+  `old_unlock_*` rows and `old_track_flag` / `old_trans_flag`; `mount_tab`, `battle_ovl_lock1`: U6; `unk_8010FDA0`).
+- `ModelRec.obj` is a typed `Xform *` (U2); U6's `SceneObj` (the same 48 bytes) is gone and `car_exhaust_flames_update` / `explosion_flipbook_update` go through `Xform` (`pos_x`, `pos_y`, `pos_z`). `race_prepare_step` reads the track
+  slot as `old_trans_flag` (B3). `text.bank` is a typed `NlFontMetrics *` (U2): the private copy of `text_font_tables_refresh` in `playgame_state_change` and `text_glyphs_emit` follow (`nat_font_current()`).
+- `crash_effect_spawn` (U3) failed `game/crash/test.sh` (`scan_literals`: the generator's multiplier written in hex and two `{0.0f, 0.0f, 0.0f}` tables): the multiplier is written in decimal as in `car_exhaust_flames_update`, the vectors are `{ 0.0f }`.
+
+**Suites** (`game/run_all.sh -j 2`, `GC_BUILD_DIR=/tmp/fsLoop4`): the first run had 12 pass, 3 fail, 8 skip. `frontend`: `frontend/test.sh` compiles `fe_*.c`, which now also matches U6's native `fe_car_slots_reset.c` (excluded; the fe10 oracle already defers its kind);
+`crash`: the literals above; `race`: `rftest/run_rf.sh` links `rf_sound.c` with U3's converted `rf_car_surface_layers` (the raceframe oracle defers to the switch like the other race oracles). After the fixes: **14 pass, 0 fail, 9 skip** (the six oracle suites
+and `race` defer to the switch, `ai` has no suite, `track` needs the legacy dumps). `regcheck.py` had one stale allow-list line (`INLSIG 0x800A11E4 playgame_state_change.c`: the native `playgame_state_change` has no inlined `game_load_overlay`): deleted.
+
+**Gates (measured on the final tree):**
+
+- Syntax-only compile of the 1,142 files that include `native/types.h`: 0 errors. The warning pass (`-Wpointer-to-int-cast -Wint-to-pointer-cast -Wint-conversion -Wincompatible-pointer-types -Wfloat-conversion`) shows 19 warnings in 9 files, none of
+  which round 4 touched (`!x != y` precedence in `video_options_screen.c`, unused values in `res_load.c` and `options_menu_setup.c`, `const u8 *` assigned to a `void *` in five musyx sequence files).
+- `tools/native/core_tests.sh`: `ser_test` on 4 random images, 0 bad bytes, 3,467,590 mapped bytes in 7,147 ranges, one home per byte (every member byte has one native home); `tree_test`, `nested_test`, `heap_test` (6 seeds of 600 operations), `res_test`
+  (183 resources, 1,510 map entries), `platform_test` (695,536 checks, 0 failed), `codec_check` (deflate 134/134, lzss 48/48), `sample_test`: pass.
+- G-ram `--native-head` (head = the merge base's `game/` with this tree's `game/native/`): 22 of 22 sessions identical in every field, 140,876 fields, 758 s wall.
+- `make -C game/runtime regcheck`: 0 errors (1,172 registry entries, 240 hand entries; `regcheck.py`: 3,202 `pp_call` sites to registered ports, 961 inlined copies, 107 IPA-mapped addresses, 43 allow-listed).
+
+**Diffcheck of every converted function (measured; 1,151 functions in the files that differ from `native/core`, `converted.tsv` regenerated by `converted_status.py`, which knows the `native/r4-*` lanes):** the reference tree is the merge base `c6757b7a` with the four
+`PP_CALLREC` files of the branch, copied three times (`splitref.py`, then `splitref2.py`): the pak ports of `fe10_ptpak.c` and `race_road_next` in files of their own (a hand port of a built-in table has a registry entry only where its own file holds
+`pp_info_<name>`), the registrations of `viewport_setup`, `text_sprintf` and `text_printf`, and the signatures of seven callees that the battle overlay's `ext_call4` marshals (the table `bx_ext_pp.c`, U6's scratch patch). 22 sessions recorded for the 831 functions
+they call; the seed generators of the repository re-run on that reference (`r3_seeds.sh` and the new `r4_seeds.sh`: the specs without a TEMPLATE address of U1; `r4_u6_battle_*` link the reference library and `game/physics/helpers.c`, `DC_LIB` / `DC_EXTRA`; the seed
+counts of the lanes are reproduced: scorch_place 64 of 106, hud_attach 104 of 172, apply_damage 3,476 of 3,476, syminit 9 of 72 ...). Runs: the 1,044 functions of the earlier rounds on their recorded and seeded cases (one clean build directory; **delete it after any header change**:
+a stale object of an older `types.h` failed `audio_options_input` on 2,624 cases, an artefact), the 155 functions of round 3 (not edited by round 4) with 8 perturbed variants of every case, the 107 functions that round 4 converted or edited with 24.
+**1,052 PASS (457,376 cases), 98 NOCASES (no session calls them, no seed spec), 1 NOSRC** (`vec3_length`, a host function without a registry entry: `b9_shim_diff`), **0 FAIL**. The 81 functions of the round 4 lanes: all PASS, 194,624 cases (B1 16,722, B2 13,731, B3 3,862, B4 580,
+B5 10,790, B6 8,288, B7 7,041, B8 92, B9 7,102, U1 2,602, U2 30,225, U3 12,525, U4 11,867, U5 41,345, U6 27,852).
+
+- Failures found by the merge and fixed: `venue_ids_init_and_spawn` (above); the stale-object artefact; four functions had perturbed variants outside their domain that the lanes' skip lists (by hash, from their own recordings) do not name: `race_branch_map` 60 (`nat_idx` trap: a branch,
+  depth or checkpoint index beyond its table), `rf_car_surface_layers` 61 and `font_char_width` 1 (native array index out of range), `longest_match` 3 (a perturbed chain index past the window: the native code writes beyond the block it was handed). All 125 hashes are in
+  `tools/native/evidence/r4-integration-skips.tsv` with the reason; every other perturbed variant of every function passed.
+- Seeds added by the integration (`tools/native/targeted/r4_int_*.py`): `race_road_next` (625: every recorded call with the main road and branches 0, 1, 2, 5 and the indices around the ends; the perturbed variants of its 25 recorded calls never take `branch == 0`: 3 of 4 mutants
+  killed, 7 of 7 with the seeds) and `road_node_section_find` (241 of 262: U3 re-typed the table it reads and no session calls it; 12 of 12 mutants killed over 2,268 cases).
+- Mutation (V3, `--per 12`, archived, none stale: every function with a mutation entry has the sha256 of the merged source): re-measured on the merged source for the 27 functions whose archived entry no longer matched (the round 4 lanes' entries named scratch paths or older sources, the merge fixes
+  edited some): `car_engine_sound_update` 10/11 (1 equivalent), `gate_node_cross_find` 12/12, `car_slots_shuffle_load` 10/12, `options_defaults_init` 4/4, `results_flow_update` 12/12, `text_glyphs_emit` 11/12, `AnimateTrackMap` 11/12, `init_state_begin` 10/12, `playgame_state_change` 12/12,
+  `debris_object_update` 9/11, `explosion_flipbook_update` 10/12, `setFBCollisionForce` 11/12, `RaceStateMachine_Update` 12/12, `circuit_code_apply` 10/11, `race_prepare_step` 12/12, `text_printf` 1/1, `race_road_next` 7/7, `road_node_section_find` 12/12, `battle_apply_damage` 6/6, `battle_hud_attach` 1/1,
+  `battle_player_reset` 1/1, `battle_scorch_place` 12/12, `fe_car_slots_reset` 2/2 (its reference has no registry entry: recorded cases only), `car_exhaust_flames_update` 23/28 = 82% and `race_car_reset_check` 25/28 = 89% (`--per 30`), `crash_effect_spawn` 26/28 (`--per 30`), `anim_object_start` 12/12 (`--per 30`).
+- Below the V3 bar of 80% (functions that round 4 converted, none of them had an earlier entry): `ai_drive` 19/40 = 48% (`--per 40`, 96 perturbed variants per case: 78 executed sites, the survivors are `<` to `<=` on float comparisons and the exact-100 distance test, which only an exact-boundary seed kills), `update_model`
+  16/29 = 55%, `road` 8/12 = 67% and `trk_road_tube` 7/12 = 58% (`--per 12`; `road` at 96 variants does not finish: 6,038 cases a mutant). U3 listed the first three as left and wrote seeds for `road` only; `trk_road_tube` is U5's. They need seed generators, not a different measurement.
+
+**Left after round 4** (`tools/native/schedule.md`: 29 units to convert, 4 convertible, 25 blocked; `callee_interfaces.tsv`: `trk_scenery_cull`, `pak_ghost_entry_add`, `pak_ghost_save`, `pak_note_check_repair` stay at `convert`): the units the lanes named as not done, with the schedule's reason.
+Convertible now: `AnimateFlag`, `hud_finish_panel_anim`, `pak_poll`, `game_late_init` (its write to `game_car[6].nav_seg_len` needs a model row first). Blocked by an opaque address expression: `voices_update`, `GetHighScoreName`, `audio_options_draw`, `game_results_exit`,
+`profile_slots_init`, `results_player_panel_anim`, `hud_coin_icons_draw`, `race_hud_and_hint_update`, `blast_effect_spawn`; by a missing record type: `results_screen_mode_set`, `venue_object_node_activate`, `render_display_list`, `ghost_load_inflate`, `ghost_slot_bind`, `pak_ghost_compress`,
+`venue_object_spawn_node`, `pak_note_scan`, `scene_node_model_draw`, `render_view`; blocked by one of those: `ghost_slot_bind_back_select`, `ghost_save_update`, `venue_placements_spawn`, `model_node_tree_create`, `scene_walk`, `ui_frame_draw`.
+98 converted functions have no case (no session calls them and no seed spec exists: 37 musyx units, 18 host shims, the thread mains, small units); their evidence is the lanes' own.
