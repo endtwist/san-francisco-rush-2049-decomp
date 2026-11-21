@@ -174,14 +174,14 @@ model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	B4	types.h	PASS	42 c
 model_part_set	render/model_part_set.c	0x8008B000	B4	types.h	PASS	32 cases
 poly_record_free	render/poly_record_free.c	0x8008D0C0	B4	types.h	PASS	70 cases
 poly_record_set	render/poly_record_set.c	0x8008C074	B4	types.h	PASS	116 cases
-prim_alloc	render/prim_alloc.c	0x800A78BC	B4	types.h	PASS	181 cases
+prim_alloc	render/prim_alloc.c	0x800A78BC	r4-U2-types-model	types.h	PASS	831 cases
 prompt_box_open	render/prompt_box_open.c	0x800DDFAC	B4	types.h	NOCASES	no call in the 22 sessions
 scene_chain_visible	render/scene_chain_visible.c	0x8009DC50	B4	types.h	PASS	134 cases
 scene_find_by_name	render/scene_find_by_name.c	0x800A7C9C	B4	types.h	PASS	40 cases
 scene_mtx_axes	render/scene_mtx_axes.c	0x8009D99C	B4	types.h	PASS	135 cases
 scene_mtx_far	render/scene_mtx_far.c	0x8009D708	B4	types.h	PASS	119 cases
 scene_node_color_set	render/scene_node_color_set.c	0x8008E06C	B4	types.h	PASS	41 cases
-scene_node_create	render/scene_node_create.c	0x8008E26C	B4	types.h	PASS	104 cases
+scene_node_create	render/scene_node_create.c	0x8008E26C	r4-U2-types-model	types.h	PASS	1081 cases
 scene_node_fields_1a_1c_set	render/scene_node_fields_1a_1c_set.c	0x800A79B8	B4	types.h	NOCASES	no call in the 22 sessions
 scene_node_find_parent	render/scene_node_find_parent.c	0x8009002C	B4	types.h	PASS	73 cases
 scene_node_find_prev	render/scene_node_find_prev.c	0x8008FFD0	B4	types.h	PASS	154 cases
@@ -190,11 +190,11 @@ scene_node_hide	render/scene_node_hide.c	0x8008AE8C	B4	types.h	PASS	86 cases
 scene_node_id_set	render/scene_node_id_set.c	0x80090770	B4	types.h	PASS	4 cases
 scene_node_last_sibling	render/scene_node_last_sibling.c	0x8008E144	B4	types.h	PASS	54 cases
 scene_node_link	render/scene_node_link.c	0x8008E19C	B4	types.h	PASS	133 cases
-scene_node_matrix_get	render/scene_node_matrix_get.c	0x8008B3A0	B4	types.h	PASS	10 cases
+scene_node_matrix_get	render/scene_node_matrix_get.c	0x8008B3A0	r4-U2-types-model	types.h	PASS	86 cases
 scene_node_release_one	render/scene_node_release_one.c	0x80090254	B4	types.h	PASS	23 cases
 scene_node_show	render/scene_node_show.c	0x8008B0D8	B4	types.h	PASS	85 cases
 scene_node_visible	render/scene_node_visible.c	0x8009DD18	B4	types.h	PASS	149 cases
-scene_node_world_pos	render/scene_node_world_pos.c	0x800ABBD0	B4	types.h	PASS	37 cases
+scene_node_world_pos	render/scene_node_world_pos.c	0x800ABBD0	r4-U2-types-model	types.h	PASS	50 cases
 scene_parent_find	render/scene_parent_find.c	0x800A7BF8	B4	types.h	PASS	31 cases
 screen_dim_curve_set	render/screen_dim_curve_set.c	0x800F6928	B4	types.h	PASS	30 cases
 screen_fade_set	render/screen_fade_set.c	0x800ED66C	B4	types.h	PASS	10 cases
@@ -263,7 +263,7 @@ trk_polylist_decode	track/trk_polylist_decode.c	0x800ADCE0	B6	types.h	PASS	65 ca
 trk_rot01	track/trk_rot01.c	0x800AD090	B6	types.h	NOCASES	no call in the 22 sessions
 trk_rot12	track/trk_rot12.c	0x800ACFF8	B6	types.h	NOCASES	no call in the 22 sessions
 trk_vidx_decode	track/trk_vidx_decode.c	0x800AD5D0	B6	types.h	PASS	78 cases
-font_char_width	frontend/font_char_width.c	0x800BDDFC	B7	types.h	PASS	13 cases
+font_char_width	frontend/font_char_width.c	0x800BDDFC	r4-U2-types-model	types.h	PASS	831 cases
 name_table_find_or_add	frontend/name_table_find_or_add.c	0x800F1D04	B7	types.h	PASS	1 cases
 options_defaults_init	frontend/options_defaults_init.c	0x800DE45C	B7	types.h	PASS	121 cases
 prompt_box_mark_done	frontend/prompt_box_mark_done.c	0x800DCCE0	B7	types.h	PASS	374 cases
@@ -272,21 +272,21 @@ res_record_find_by_name	frontend/res_record_find_by_name.c	0x80092E2C	B7	types.h
 screen_point_lists_scroll	frontend/screen_point_lists_scroll.c	0x800FC9F8	B7	types.h	PASS	32 cases
 text_byte_len	frontend/text_byte_len.c	0x800B66B0	B7	types.h	PASS	68 cases
 text_char_count	frontend/text_char_count.c	0x800BE744	B7	types.h	PASS	1 cases
-text_line_height	frontend/text_line_height.c	0x800B3F50	B7	types.h	PASS	13 cases
-text_spacing_set	frontend/text_spacing_set.c	0x800B41C0	B7	types.h	PASS	3 cases
+text_line_height	frontend/text_line_height.c	0x800B3F50	r4-U2-types-model	types.h	PASS	202 cases
+text_spacing_set	frontend/text_spacing_set.c	0x800B41C0	r4-U2-types-model	types.h	PASS	58 cases
 text_strcat	frontend/text_strcat.c	0x800BE4F0	B7	types.h	PASS	53 cases
 text_strcpy	frontend/text_strcpy.c	0x800BE6A4	B7	types.h	PASS	38 cases
 ui_clip_rect_set	frontend/ui_clip_rect_set.c	0x8008A3E4	B7	types.h	PASS	23 cases
 stunt_detect_endo	modes/stunt_detect_endo.c	0x800C220C	B7	types.h	PASS	15 cases
 stunt_detect_roll	modes/stunt_detect_roll.c	0x800C2944	B7	types.h	PASS	5 cases
 stunt_detect_wheelie	modes/stunt_detect_wheelie.c	0x800C2004	B7	types.h	PASS	15 cases
-text_char_spacing_set	modes/text_char_spacing_set.c	0x800ED764	B7	types.h	PASS	4 cases
-text_line_spacing_set	modes/text_line_spacing_set.c	0x800ED7B4	B7	types.h	PASS	1 cases
+text_char_spacing_set	modes/text_char_spacing_set.c	0x800ED764	r4-U2-types-model	types.h	PASS	61 cases
+text_line_spacing_set	modes/text_line_spacing_set.c	0x800ED7B4	r4-U2-types-model	types.h	PASS	19 cases
 car_slot_nodes_init	save/car_slot_nodes_init.c	0x800AF690	B7	types.h	PASS	18 cases
 code_bits_checksum	save/code_bits_checksum.c	0x800DC120	B7	types.h	NOCASES	no call in the 22 sessions
 code_bits_write	save/code_bits_write.c	0x800DC1AC	B7	types.h	PASS	5 cases
 ghost_ref_replace	save/ghost_ref_replace.c	0x800949D4	B7	types.h	NOCASES	no call in the 22 sessions
-lang_res_swap	save/lang_res_swap.c	0x800A501C	B7	types.h	PASS	13 cases
+lang_res_swap	save/lang_res_swap.c	0x800A501C	r4-U2-types-model	types.h	PASS	564 cases
 option_default_get	save/option_default_get.c	0x800CCB40	B7	types.h	PASS	12 cases
 pak_block_checksum	save/pak_block_checksum.c	0x800B466C	B7	types.h	PASS	10 cases
 pak_enabled_get	save/pak_enabled_get.c	0x800A1A3C	B7	types.h	PASS	6 cases
@@ -403,7 +403,7 @@ osSetEventMesg	runtime/shims/gen/osSetEventMesg.c	0x80006E10	B9	types.h	NOCASES	
 strlen	runtime/shims/gen/strlen.c	0x80007C40	B9	types.h	NOCASES	no call in the 22 sessions
 update_viewport	runtime/shims/gen/update_viewport.c	0x80001F2C	B9	types.h	NOCASES	no call in the 22 sessions
 music_start	audio/music_start.c	0x800979A0	U2-types-model	types.h	PASS	21 cases
-lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	U2-types-model	types.h	PASS	2 cases
+lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	r4-U2-types-model	types.h	PASS	50 cases
 scene_reset	render/scene_reset.c	0x800A5B3C	U2-types-model	types.h	PASS	6 cases
 xform_alloc	render/xform_alloc.c	0x800A7D6C	U2-types-model	types.h	PASS	14 cases
 crash_wreck_timer	crash/crash_wreck.c	0x800D138C	U3-handports	types.h	PASS	10 cases
@@ -536,8 +536,8 @@ attract_slots_setup	frontend/attract_slots_setup.c	0x800EC190	frontend-1	types.h
 exit_game_hook	frontend/exit_game_hook.c	0x800EE7AC	frontend-2	no emulated state	NOCASES	no call in the 22 sessions
 font_size_set	frontend/font_size_set.c	0x800B42F0	frontend-2	types.h	PASS	26 cases
 heap_block_resize	frontend/heap_block_resize.c	0x800CBBD4	frontend-2	types.h	NOCASES	no call in the 22 sessions
-lang_init	frontend/lang_init.c	0x800A5158	frontend-2	types.h	PASS	2 cases
-lang_update	frontend/lang_update.c	0x800A510C	frontend-2	types.h	PASS	1 cases
+lang_init	frontend/lang_init.c	0x800A5158	r4-U2-types-model	types.h	PASS	40 cases
+lang_update	frontend/lang_update.c	0x800A510C	r4-U2-types-model	types.h	PASS	7 cases
 notice_box_create_once	frontend/notice_box_create_once.c	0x8010E8B4	frontend-3	types.h	PASS	2 cases
 options_menu_input	frontend/options_menu_input.c	0x800DB1E0	frontend-3	types.h	PASS	11 cases
 options_menu_leave	frontend/options_menu_leave.c	0x800DA0BC	frontend-3	types.h	NOCASES	no call in the 22 sessions
@@ -603,7 +603,7 @@ hw_lock_init	audio/musyx/hw_lock_init.c	0x80014550	musyx	types.h	PASS	1 cases
 hw_reinit	audio/musyx/hw_reinit.c	0x80014434	musyx	types.h	PASS	4 cases
 hw_sample_cache_free	audio/musyx/hw_sample_cache_free.c	0x8001261C	musyx	types.h	NOCASES	no call in the 22 sessions
 hw_task_wait	audio/musyx/hw_task_wait.c	0x800118C0	musyx	types.h	PASS	3 cases
-hw_voice_advance	audio/musyx/hw_voice_advance.c	0x80011D74	musyx	types.h	PASS	98 cases
+hw_voice_advance	audio/musyx/hw_voice_advance.c	0x80011D74	r4-U2-types-model	types.h	PASS	1759 cases
 hw_voices_free	audio/musyx/hw_voices_free.c	0x8001144C	musyx	types.h	NOCASES	no call in the 22 sessions
 inpGetDoppler	audio/musyx/inpGetDoppler.c	0x800214A8	musyx	types.h	PASS	76 cases
 inpGetModulation	audio/musyx/inpGetModulation.c	0x800214C8	musyx	types.h	PASS	58 cases
@@ -716,7 +716,7 @@ player_coin_count	race/player_coin_count.c	0x800B78F0	r2-B4	types.h	PASS	66 case
 race_teardown	race/race_teardown.c	0x800D5A04	r2-B4	types.h	PASS	48 cases
 update_game_data	cars/update_game_data.c	0x800E847C	r2-B5	types.h	PASS	138 cases
 update_resurrecting_car	cars/update_resurrecting_car.c	0x800D000C	r2-B5	types.h	PASS	31 cases
-car_anim_slot_update	objects/car_anim_slot_update.c	0x80091874	r2-B5	types.h	PASS	24 cases
+car_anim_slot_update	objects/car_anim_slot_update.c	0x80091874	r4-U2-types-model	types.h	PASS	317 cases
 car_explosion_particles_update	objects/car_explosion_particles_update.c	0x80090FEC	r2-B5	types.h	PASS	66 cases
 car_shadow_quad_update	objects/car_shadow_quad_update.c	0x8008D120	r2-B5	types.h	PASS	118 cases
 explosion_ring_update	objects/explosion_ring_update.c	0x80090B68	r2-B5	types.h	PASS	44 cases
@@ -741,11 +741,11 @@ car_effect_entities_update	hud/car_effect_entities_update.c	0x800CADA4	r2-B6	typ
 hud_time_remaining_clock	objects/hud_time_remaining_clock.c	0x800EEDB0	r2-B6	types.h	PASS	28 cases
 object_rotate_by_velocity_update	objects/object_rotate_by_velocity_update.c	0x8010E694	r2-B6	types.h	PASS	73 cases
 object_rotate_countdown_update	objects/object_rotate_countdown_update.c	0x8010E828	r2-B6	types.h	PASS	10 cases
-object_type_byte3_get	objects/object_type_byte3_get.c	0x800B3F28	r2-B6	types.h	PASS	11 cases
+object_type_byte3_get	objects/object_type_byte3_get.c	0x800B3F28	r4-U2-types-model	types.h	PASS	150 cases
 pak_note_image_release	objects/pak_note_image_release.c	0x800C7308	r2-B6	types.h	PASS	7 cases
 snd_cmd_post_music_stop	objects/snd_cmd_post_music_stop.c	0x800C87F4	r2-B6	types.h	NOCASES	no call in the 22 sessions
 snd_cmd_post_stop_all	objects/snd_cmd_post_stop_all.c	0x800C878C	r2-B6	types.h	PASS	20 cases
-text_glyph_height	objects/text_glyph_height.c	0x800B3F00	r2-B6	types.h	PASS	11 cases
+text_glyph_height	objects/text_glyph_height.c	0x800B3F00	r4-U2-types-model	types.h	PASS	150 cases
 track_prop_car_match_update	objects/track_prop_car_match_update.c	0x8010D680	r2-B6	types.h	PASS	18 cases
 track_prop_sound_init	objects/track_prop_sound_init.c	0x8010D85C	r2-B6	types.h	PASS	19 cases
 video_options_screen_setup	objects/video_options_screen_setup.c	0x800B8820	r2-B6	types.h	PASS	1 cases
@@ -843,7 +843,7 @@ text_draw_fitted	audio/text_draw_fitted.c	0x800BE9A0	r2-U4-pointers-frontend-sav
 text_right_align_x	audio/text_right_align_x.c	0x800B7170	r2-U4-pointers-frontend-save	types.h	PASS	25 cases
 checkword	frontend/checkword.c	0x800F0674	r2-U4-pointers-frontend-save	types.h	PASS	387 cases
 results_menu_boxes_set	frontend/results_menu_boxes_set.c	0x800F857C	r2-U4-pointers-frontend-save	types.h	PASS	16 cases
-text_width	frontend/text_width.c	0x800B3FA4	r2-U4-pointers-frontend-save	types.h	PASS	62 cases
+text_width	frontend/text_width.c	0x800B3FA4	r4-U2-types-model	types.h	PASS	1026 cases
 AnimateShifter	hud/AnimateShifter.c	0x800EF288	r2-U4-pointers-frontend-save	types.h	PASS	31 cases
 hud_player_name_anim	hud/hud_player_name_anim.c	0x80106B3C	r2-U4-pointers-frontend-save	types.h	PASS	56 cases
 hud_rumble_insert_prompt	hud/hud_rumble_insert_prompt.c	0x80106874	r2-U4-pointers-frontend-save	types.h	PASS	63 cases
@@ -925,10 +925,10 @@ anim_path_reset	objects/anim_path_reset.c	0x800C085C	r3-B6	types.h	PASS	7 cases
 coin_object_update	objects/coin_object_update.c	0x8010E0FC	r3-B6	types.h	PASS	90 cases
 entity_hierarchy_update	objects/entity_hierarchy_update.c	0x80091F34	r3-B6	types.h	PASS	207 cases
 event_free	objects/event_free.c	0x80098874	r3-B6	types.h	PASS	481 cases
-car_spark_bottom_update	physics/car_spark_bottom_update.c	0x8008B964	r3-B6	types.h	PASS	2493 cases
-car_spark_update	physics/car_spark_update.c	0x8008B69C	r3-B6	types.h	PASS	114 cases
-car_spark_update_tire0	physics/car_spark_update_tire0.c	0x8008BB8C	r3-B7	types.h	PASS	1378 cases
-car_spark_update_tire1	physics/car_spark_update_tire1.c	0x8008BD9C	r3-B7	types.h	PASS	1377 cases
+car_spark_bottom_update	physics/car_spark_bottom_update.c	0x8008B964	r4-U2-types-model	types.h	PASS	1693 cases
+car_spark_update	physics/car_spark_update.c	0x8008B69C	r4-U2-types-model	types.h	PASS	684 cases
+car_spark_update_tire0	physics/car_spark_update_tire0.c	0x8008BB8C	r4-U2-types-model	types.h	PASS	15454 cases
+car_spark_update_tire1	physics/car_spark_update_tire1.c	0x8008BD9C	r4-U2-types-model	types.h	PASS	15618 cases
 car_spark_update_tire2	physics/car_spark_update_tire2.c	0x8008BA84	r3-B7	types.h	PASS	1377 cases
 car_spark_update_tire3	physics/car_spark_update_tire3.c	0x8008BC94	r3-B7	types.h	PASS	1377 cases
 effect_entity_pool_init	physics/effect_entity_pool_init.c	0x800B9194	r3-B7	types.h	PASS	38 cases
@@ -973,7 +973,7 @@ car_paint_palette_build	audio/car_paint_palette_build.c	0x800B10D4	r3-U3-pointer
 car_sfx_play_at	audio/car_sfx_play_at.c	0x800FEA00	r3-U3-pointers-audio	types.h	PASS	3 cases
 car_sound_update	audio/car_sound_update.c	0x800E05F0	r3-U3-pointers-audio	types.h	PASS	371 cases
 car_sounds_start	audio/car_sounds_start.c	0x800D5E64	r3-U3-pointers-audio	types.h	PASS	161 cases
-hw_subframe_build	audio/musyx/hw_subframe_build.c	0x800139D4	r3-U3-pointers-audio	types.h	PASS	73 cases
+hw_subframe_build	audio/musyx/hw_subframe_build.c	0x800139D4	r4-U2-types-model	types.h	PASS	410 cases
 hw_subframe_process	audio/musyx/hw_subframe_process.c	0x80013D70	r3-U3-pointers-audio	types.h	PASS	73 cases
 macStart	audio/musyx/macStart.c	0x80024988	r3-U3-pointers-audio	types.h	PASS	225 cases
 s3dHandle	audio/musyx/s3dHandle.c	0x8001DDE0	r3-U3-pointers-audio	types.h	PASS	622 cases
@@ -1000,7 +1000,7 @@ snd_play	audio/snd_play.c	0x80092360	r3-U3-pointers-audio	types.h	PASS	288 cases
 snd_start_cmd	audio/snd_start_cmd.c	0x800D5C90	r3-U3-pointers-audio	types.h	PASS	199 cases
 sound_emitter_schedule	audio/sound_emitter_schedule.c	0x800988D8	r3-U3-pointers-audio	types.h	PASS	114 cases
 sound_emitters_spatialize	audio/sound_emitters_spatialize.c	0x80098AE4	r3-U3-pointers-audio	types.h	PASS	23 cases
-text_font_tables_refresh	audio/text_font_tables_refresh.c	0x800B3D18	r3-U3-pointers-audio	types.h	PASS	32 cases
+text_font_tables_refresh	audio/text_font_tables_refresh.c	0x800B3D18	r4-U2-types-model	types.h	PASS	621 cases
 voices_init	audio/voices_init.c	0x800A4CB8	r3-U3-pointers-audio	types.h	PASS	1 cases
 car_model_build	cars/car_model_build.c	0x800B15B4	r3-U3-pointers-audio	types.h	PASS	22 cases
 race_stats_commit_mode2	ai/race_stats_commit_mode2.c	0x800F4FEC	r3-U4-pointers-frontend-save	types.h	PASS	1210 cases
@@ -1050,7 +1050,7 @@ pqdownheap	inflate/pqdownheap.c	0x800A928C	r3-U5-pointers-physics-render-inflate
 scan_tree	inflate/scan_tree.c	0x800A9710	r3-U5-pointers-physics-render-inflate	types.h	PASS	174 cases
 send_tree	inflate/send_tree.c	0x800A8778	r3-U5-pointers-physics-render-inflate	types.h	PASS	375 cases
 model_record_f10_get	render/model_record_f10_get.c	0x800ABB58	r3-U5-pointers-physics-render-inflate	types.h	PASS	111 cases
-AnimateSpeed	hud/AnimateSpeed.c	0x800EF8F4	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	114 cases
+AnimateSpeed	hud/AnimateSpeed.c	0x800EF8F4	r4-U2-types-model	types.h	PASS	368 cases
 snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	0x800C84FC	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	1 cases
 code_string_encode	modes/code_string_encode.c	0x800DC3F8	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	205 cases
 init_state_begin	modes/init_state_begin.c	0x800C9BE0	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	30 cases
@@ -1071,3 +1071,6 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+car_models_quads_create	audio/car_models_quads_create.c	0x800B1B48	r4-U2-types-model	types.h	PASS	9415 cases
+circuit_session_rebuild	modes/circuit_session_rebuild.c	0x800F34D8	r4-U2-types-model	types.h	PASS	7482 cases
+hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	0x80012D18	r4-U2-types-model	types.h	PASS	2107 cases

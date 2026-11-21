@@ -1,7 +1,6 @@
 {
  "AnimateSpeed": {
   "cases": 368,
-  "cases_left_out": 6,
   "code_lines": 83,
   "equivalent": 0,
   "executed_lines": 80,
@@ -24,7 +23,7 @@
   "sites_executed": 29,
   "sites_total": 30,
   "src": "game/hud/AnimateSpeed.c",
-  "src_sha": "ae059462a17812afc6c56407c97168c619fbcf77950199fe01c31caba44caa36",
+  "src_sha": "11979358fdafb8b8ef85f8bceeacdce469f9ee5eaaece965e50f60c0d82b8bc2",
   "via": "native-diffcheck"
  },
  "attract_state_run": {
@@ -731,7 +730,7 @@
   "src_sha": "eac579410f860f47f27ea6663ef6b6dedb18889c93a95ceca9a4ae81cd37bff7"
  },
  "text_line_height": {
-  "cases": 308,
+  "cases": 202,
   "code_lines": 9,
   "equivalent": 0,
   "executed_lines": 9,
@@ -744,7 +743,7 @@
   "sites_executed": 2,
   "sites_total": 2,
   "src": "game/frontend/text_line_height.c",
-  "src_sha": "77621ea37b2cf7acc84d78c8912908f804963b76ef4562a215af60b8f251dcf1",
+  "src_sha": "234ed6d5a7c900a9c14196632ebff9022b4fdf4f24b63c55571871b2b0e917e4",
   "via": "native-diffcheck"
  },
  "trk_poly_segment_test": {
