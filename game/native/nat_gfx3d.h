@@ -40,6 +40,12 @@ typedef struct FrameDl {
 
 extern FrameDl frame_dl[2];
 
+/* the vertex buffer of each frame (the poly list of render_view writes 16-byte vertices through vtx_cursor; 51200 bytes at 0x80161498 + 51200 * frame index) */
+#define GFX3D_VTX_COUNT 3200
+#define GFX3D_VTX_BASE 0x80161498u
+#define GFX3D_VTX_BYTES 51200u
+extern VtxRec vtx_buffer[2][GFX3D_VTX_COUNT];
+
 /* append one command at the cursor */
 static inline void gfx3d_emit(u32 w0, u32 w1)
 {

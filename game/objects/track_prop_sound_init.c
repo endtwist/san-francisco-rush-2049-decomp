@@ -57,7 +57,7 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
             i = 0;
         r = (s32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(NAT_AT(arr_80118E08, i)), pp_ai(nat_map_n64(NAT_FRAME_SLOT(24, 16))),
                            pp_ai(0), pp_ai((u32)(s32)(s8)(lang.unk_0_0 - 1)), pp_ai(1));
-        NAT_AT(models, m->id).sound = r;
+        NAT_AT(models, m->id).pal = (NlPalette *)nat_map_host((u32)r);
         p = rom_strstr(name, TEXT_OFF);
         if (p != 0)
             i = (s8)(nt_rd8(p + 4) - 48);

@@ -144,6 +144,28 @@ static inline u32 nat_glue_head_get(const FrameHead *h, u32 off)
     return w;
 }
 
+/* ---- the vertex buffer of a frame: the words of the image as the typed VtxRec array the poly list writes ---- */
+
+static inline void nat_glue_vtx_set(VtxRec *v, u32 k, u32 w)
+{
+    switch (k) {
+    case 0: v->ob[0] = (s16)(w >> 16); v->ob[1] = (s16)w; break;
+    case 1: v->ob[2] = (s16)(w >> 16); v->flag = (u16)w; break;
+    case 2: v->tc[0] = (s16)(w >> 16); v->tc[1] = (s16)w; break;
+    default: v->color[0] = (u8)(w >> 24); v->color[1] = (u8)(w >> 16); v->color[2] = (u8)(w >> 8); v->color[3] = (u8)w; break;
+    }
+}
+
+static inline u32 nat_glue_vtx_get(const VtxRec *v, u32 k)
+{
+    switch (k) {
+    case 0: return (u32)(u16)v->ob[0] << 16 | (u16)v->ob[1];
+    case 1: return (u32)(u16)v->ob[2] << 16 | v->flag;
+    case 2: return (u32)(u16)v->tc[0] << 16 | (u16)v->tc[1];
+    default: return (u32)v->color[0] << 24 | (u32)v->color[1] << 16 | (u32)v->color[2] << 8 | v->color[3];
+    }
+}
+
 /* ---- the scene: the frame block, the model lists and the node records the scene walk reaches ---- */
 
 #define NAT_SCENE_ALLOCS 4096
@@ -153,6 +175,8 @@ typedef struct NatScene {
     s32 frame;                          /* index of the frame block in use, -1: none */
     u32 frame_base;                     /* its N64 address */
     u32 *snapshot;                      /* the block's words as the image had them */
+    u32 *vsnapshot;                     /* the frame's vertex buffer words as the image had them */
+    u32 vtx_base;                       /* its N64 address */
     void *alloc[NAT_SCENE_ALLOCS];      /* host objects made for the call */
     s32 nalloc;
     struct { void **slot; u32 n64; int pinned; } fix[NAT_SCENE_FIXES];   /* pinned: the word goes back to n64 whatever the call left in it */   /* pointer words of the state that went from an address token to an object */
@@ -203,6 +227,23 @@ static inline void *nat_scene_obj(NatScene *s, void **slot, u32 n64_size, u32 ho
     return h;
 }
 
+/* a host object for the record at address `a` of a word that is not a pointer in the model (the image and palette words of a sprite slot) */
+static inline void *nat_scene_at(NatScene *s, u32 a, u32 n64_size, u32 host_size, void (*fill)(void *, u32))
+{
+    void *h;
+
+    if (a == 0)
+        return NULL;
+    h = nat_foreign_host(a);
+    if (h != NULL)
+        return h;
+    h = calloc(1, host_size);
+    fill(h, a);
+    nat_foreign_add(a, n64_size, h, host_size, 0, 0, "scene");
+    s->alloc[s->nalloc++] = h;
+    return h;
+}
+
 static void nat_fill_tex(void *h, u32 a) { nat_glue_tex((NlTexture *)h, a); }
 static void nat_fill_palette(void *h, u32 a) { nat_glue_palette((NlPalette *)h, a); }
 static void nat_fill_rect(void *h, u32 a) { nat_glue_rect((DlRect *)h, a); }
@@ -214,6 +255,41 @@ static void nat_fill_xform(void *h, u32 a)
     for (i = 0; i < 12; i++)
         w[i] = nat_word_get(a + 4 * i);
     memcpy(h, w, sizeof w);
+}
+
+/* a viewport record (Vp16: four halfwords of scale, four of translation) and a scissor rectangle (Rect16) */
+static void nat_fill_vp16(void *h, u32 a)
+{
+    s16 *v = (s16 *)h;
+    u32 i;
+
+    for (i = 0; i < 4; i++) {
+        u32 w = nat_word_get(a + 4 * i);
+
+        v[2 * i] = (s16)(w >> 16);
+        v[2 * i + 1] = (s16)w;
+    }
+}
+static void nat_fill_rect16(void *h, u32 a)
+{
+    s16 *v = (s16 *)h;
+    u32 i;
+
+    for (i = 0; i < 2; i++) {
+        u32 w = nat_word_get(a + 4 * i);
+
+        v[2 * i] = (s16)(w >> 16);
+        v[2 * i + 1] = (s16)w;
+    }
+}
+/* eight bytes as the game reads them (a colour the slot's palette word names) */
+static void nat_fill_bytes8(void *h, u32 a)
+{
+    u8 *b = (u8 *)h;
+    u32 i;
+
+    for (i = 0; i < 8; i++)
+        b[i] = (u8)(nat_word_get(a + (i & ~3u)) >> (24 - 8 * (i & 3)));
 }
 
 /* the model of a list, from the OBHD record at `a`: the levels' texture word, flags, switch distance and display list */
@@ -323,6 +399,19 @@ static inline void nat_scene_open(NatScene *s)
             nat_scene_fix(s, (void **)&dl_patch, a);
             dl_patch = (GfxCmd *)nat_map_host(a);
         }
+        /* the frame's vertex buffer (the poly list of render_view writes it; ui_frame_draw points vtx_cursor at it) */
+        s->vtx_base = GFX3D_VTX_BASE + GFX3D_VTX_BYTES * (u32)s->frame;
+        s->vsnapshot = (u32 *)malloc(4u * GFX3D_VTX_COUNT * sizeof(u32));
+        for (w = 0; w < 4u * GFX3D_VTX_COUNT; w++) {
+            u32 v = nat_word_get(s->vtx_base + 4 * w);
+
+            s->vsnapshot[w] = v;
+            nat_glue_vtx_set(&vtx_buffer[s->frame][w / 4], w % 4, v);
+        }
+        nat_foreign_add(s->vtx_base, GFX3D_VTX_BYTES, vtx_buffer[s->frame], (u32)sizeof vtx_buffer[s->frame], 0, 0, "vertex buffer");
+        nat_scene_fix(s, (void **)&vtx_cursor, vtx_cursor != NULL ? nat_map_n64(vtx_cursor) : 0);
+        if (vtx_cursor != NULL)
+            vtx_cursor = (VtxRec *)nat_map_host(s->fix[s->nfix - 1].n64);
     }
     {
         /* the records the call can reach: the largest index of each list that a node (its model id, the texture of a level, the palette of a texture) names; a
@@ -335,6 +424,41 @@ static inline void nat_scene_open(NatScene *s)
         memset(need_model, 0, sizeof need_model);
         memset(need_tex, 0, sizeof need_tex);
         memset(need_pal, 0, sizeof need_pal);
+        for (i = 0; i < ui_801613AC.sprite_count && i < 200; i++) {    /* the textured sprite slots (ui_frame_draw): the palette of the texture's list */
+            u32 w = input_buffer[i].tex;
+            s32 ml = input_buffer[i].model >> 10 & 63;
+            u32 hdr;
+            s32 pi;
+
+            if (w == 0 || (ui_sprites[i].flags & 0x80u) || ui_sprites[i].hidden)
+                continue;
+            if (input_buffer[i].pal != 0)
+                continue;
+            hdr = nat_word_get(w + 0x14);
+            pi = (s16)hdr;
+            if (pi >= 0 && pi + 1 > need_pal[ml])
+                need_pal[ml] = pi + 1;
+            else if (pi < 0 && ((hdr >> 16) & 255u) != 0 && ((hdr >> 16) & 255u) != 3u && need_pal[ml] < 1)
+                need_pal[ml] = 1;
+        }
+        for (i = 0; i < prim_pool.count && i < 200; i++) {     /* the textured poly records: the texture each names and its palette */
+            const PolyRecord *p = &poly_records[i];
+            s32 tl = p->parameter >> 10 & 63;
+            s32 ti = p->parameter & 1023;
+            u32 tbase;
+
+            if (p->count == 0 || !(p->flags & 1024u))
+                continue;
+            if (ti + 1 > need_tex[tl])
+                need_tex[tl] = ti + 1;
+            tbase = arr_80151AE8[tl].first != NULL ? nat_map_n64(arr_80151AE8[tl].first) : 0;
+            if (tbase != 0) {
+                s32 pi = (s16)nat_word_get(tbase + 36u * (u32)ti + 0x14);
+
+                if (pi >= 0 && pi + 1 > need_pal[tl])
+                    need_pal[tl] = pi + 1;
+            }
+        }
         for (i = 0; i < 600; i++) {
             const ModelRec *n = &models[i];
             s32 list;
@@ -390,6 +514,14 @@ static inline void nat_scene_open(NatScene *s)
             }
         }
     }
+    for (i = 0; i < 4; i++) {           /* the cameras' viewport and scissor records (render_view) */
+        arr_8017A510_t *c = &arr_8017A510[i];
+
+        if (c->first != NULL)
+            c->first = (Vp16 *)nat_scene_obj(s, (void **)&c->first, 16, (u32)sizeof(Vp16), nat_fill_vp16);
+        if (c->bounds != NULL)
+            c->bounds = (Rect16 *)nat_scene_obj(s, (void **)&c->bounds, 8, (u32)sizeof(Rect16), nat_fill_rect16);
+    }
     for (i = 0; i < 600; i++) {
         ModelRec *n = &models[i];
         s32 k;
@@ -427,6 +559,14 @@ static inline void nat_scene_close(NatScene *s)
         u32 w;
 
         nat_foreign_remove(f);
+        nat_foreign_remove(vtx_buffer[s->frame]);
+        for (w = 0; w < 4u * GFX3D_VTX_COUNT; w++) {
+            u32 v = nat_glue_vtx_get(&vtx_buffer[s->frame][w / 4], w % 4);
+
+            if (v != s->vsnapshot[w])
+                nat_word_put(s->vtx_base + 4 * w, v);
+        }
+        free(s->vsnapshot);
         for (w = 0; w < words; w++) {
             u32 v;
 
@@ -457,6 +597,26 @@ static inline GfxCmd **nat_scene_cursor(u32 word, GfxCmd **local)
         return &gfxp;
     *local = (GfxCmd *)nat_map_host(nat_word_get(word));
     return local;
+}
+
+/* the image and palette records the sprite slots name: the texture and palette records of a textured slot, the colour of a filled one (ui_frame_draw) */
+static inline void nat_scene_sprites(NatScene *s)
+{
+    s32 i;
+
+    for (i = 0; i < ui_801613AC.sprite_count && i < 200; i++) {
+        const input_buffer_t *e = &input_buffer[i];
+
+        if ((ui_sprites[i].flags & 0x80u) || ui_sprites[i].hidden)
+            continue;
+        if (e->tex != 0) {
+            nat_scene_at(s, e->tex, 36, (u32)sizeof(NlTexture), nat_fill_tex);
+            if (e->pal != 0)
+                nat_scene_at(s, e->pal, 24, (u32)sizeof(NlPalette), nat_fill_palette);
+        } else if (e->pal != 0) {
+            nat_scene_at(s, e->pal, 8, 8, nat_fill_bytes8);
+        }
+    }
 }
 
 static inline void nat_scene_cursor_close(u32 word, GfxCmd **local)

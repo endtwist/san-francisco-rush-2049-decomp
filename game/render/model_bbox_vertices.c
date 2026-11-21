@@ -25,7 +25,7 @@ void model_bbox_vertices(const f32 *min, const f32 *max, s16 node)
     s32 slot = unk_80156CBC.unk_24;
     s32 k;
 
-    SCENE_NODE(node).w4 |= (u32)((slot << 3) | 7);
+    SCENE_NODE(node).lights |= (u32)((slot << 3) | 7);
     unk_80156CBC.unk_24 = slot + 8;
     if (unk_80156CBC.unk_74 < unk_80156CBC.unk_24)
         unk_80156CBC.unk_74 = unk_80156CBC.unk_24;

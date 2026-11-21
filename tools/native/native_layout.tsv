@@ -1965,7 +1965,7 @@ root	rumble		0x8011EAE4	0	1	1	1	be	struct	rumble_t
 root	arr_8011ECEC		0x8011ECEC	0	2	10	2	be	u16				1
 root	pp_ovl_flag_a		0x8011ED00	0	1	1	1	be	s8				11
 root	pp_ovl_flag_b		0x8011ED04	0	1	1	1	be	s8				11
-root	unk_8011ED0B		0x8011ED0B	0	1	1	1	be	u8				1
+root	ui_ia_color		0x8011ED08	0	1	4	1	be	u8				1000000
 root	arr_8011ED0C		0x8011ED0C	0	2	258	2	be	u16				1
 root	cull_box_flag16		0x8011EF10	0	16	8	16	be	struct	VtxRec			
 root	cull_box_flag32		0x8011EF90	0	16	8	16	be	struct	VtxRec			

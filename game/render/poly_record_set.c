@@ -64,7 +64,7 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
     if (POLY_RECORD(record).flags & 1024) {
         const arr_80151AE8_t *list = &NAT_AT(arr_80151AE8, POLY_RECORD(record).parameter >> 10);
 
-        texture = (const NlTexture *)nat_map_host(list->first) + (POLY_RECORD(record).parameter & 1023);
+        texture = list->first + (POLY_RECORD(record).parameter & 1023);
     }
     for (i = 0; i < count; i++) {
         PolyVertex *vertex = poly_vertex(record, i);
@@ -122,6 +122,8 @@ PPRet pp_thunk_poly_record_set(const PPArg *a)
     u16 parameter_after = (s32)a[6].v.i != 0 ? (u16)a[3].v.i : POLY_RECORD(record).parameter;
     ThunkWords positions, color;
     ThunkArray textures;
+    arr_80151AE8_t *first_list = NULL;
+    NlTexture *first_saved = NULL;
     int have_textures = 0;
     const Vec3 *positions_in = NULL;
     const u32 *color_in = NULL;
@@ -129,13 +131,15 @@ PPRet pp_thunk_poly_record_set(const PPArg *a)
     if ((s32)a[6].v.i != 0)
         flags_after |= 1024;
     if (flags_after & 1024) {
-        const arr_80151AE8_t *list = &NAT_AT(arr_80151AE8, parameter_after >> 10);
+        arr_80151AE8_t *list = &NAT_AT(arr_80151AE8, parameter_after >> 10);
         u32 entries = (u32)(parameter_after & 1023) + 1;
 
         if (list->count > 0 && (u32)list->count > entries)
             entries = (u32)list->count;
-        if (list->first != 0) {
-            thunk_array_load(&textures, list->first, entries, 36, sizeof(NlTexture), texture_fill, texture_spill);
+        if (list->first != NULL) {
+            first_saved = list->first;
+            list->first = (NlTexture *)thunk_array_load(&textures, nat_map_n64(list->first), entries, 36, sizeof(NlTexture), texture_fill, texture_spill);
+            first_list = list;
             have_textures = 1;
         }
     }
@@ -144,8 +148,10 @@ PPRet pp_thunk_poly_record_set(const PPArg *a)
     if (a[4].v.i != 0)
         color_in = (const u32 *)thunk_words_load(&color, a[4].v.i, 1);
     poly_record_set(record, (s32)a[1].v.i, positions_in, (u16)a[3].v.i, color_in, (u16)a[5].v.i, (s32)a[6].v.i);
-    if (have_textures)
+    if (have_textures) {
         thunk_array_store(&textures);
+        first_list->first = first_saved;
+    }
     return r;
 }
 const PPPortInfo pp_info_poly_record_set = { "poly_record_set", 0x8008C074u, "iiiiiii", 'v', 32, pp_thunk_poly_record_set, 'g' };

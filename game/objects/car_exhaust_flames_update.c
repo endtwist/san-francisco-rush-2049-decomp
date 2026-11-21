@@ -148,7 +148,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         NAT_AT(models, (s16)mdl->id_0[1]).flags |= 2147483648u;
         NAT_AT(models, (s16)mdl->id_0[2]).flags |= 2147483648u;
         NAT_AT(models, (s16)mdl->id_0[3]).flags |= 2147483648u;
-    } else if (unk_801403DC.unk_3C != 0 || (car->flags_E8 & 8)) {
+    } else if (unk_80140418 != 0 || (car->flags_E8 & 8)) {
         NAT_AT(models, (s16)mdl->id_0[1]).flags ^= 2147483648u;
         NAT_AT(models, (s16)mdl->id_0[2]).flags ^= 2147483648u;
         NAT_AT(models, (s16)mdl->id_0[3]).flags ^= 2147483648u;

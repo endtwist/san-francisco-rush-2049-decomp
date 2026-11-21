@@ -218016,7 +218016,7 @@ extern rumble_t rumble;
 extern u16 arr_8011ECEC[10];
 extern s8 pp_ovl_flag_a;
 extern s8 pp_ovl_flag_b;
-extern u8 unk_8011ED0B;
+extern u8 ui_ia_color[4];
 extern u16 arr_8011ED0C[258];
 extern VtxRec cull_box_flag16[8];
 extern VtxRec cull_box_flag32[8];

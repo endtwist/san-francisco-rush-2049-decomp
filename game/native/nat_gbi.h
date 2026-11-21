@@ -52,4 +52,34 @@ static inline void gfx_emit(GfxCmd **cursor, u32 w0, u32 w1)
     *cursor = g + 1;
 }
 
+/* gDPPipeSync */
+static inline void gfx_pipesync(GfxCmd **cursor)
+{
+    gfx_emit(cursor, G_RDPPIPESYNC << 24, 0);
+}
+
+/* gSPGeometryMode: the bits `clear` are cleared, the bits `set` are set */
+static inline void gfx_geometrymode(GfxCmd **cursor, u32 clear, u32 set)
+{
+    gfx_emit(cursor, G_GEOMETRYMODE << 24 | (~clear & 0xFFFFFFu), set);
+}
+
+/* gDPSetOtherMode low / high word: `len` bits from bit `shift` get `data` (already in place) */
+static inline void gfx_othermode_l(GfxCmd **cursor, u32 shift, u32 len, u32 data)
+{
+    gfx_emit(cursor, G_SETOTHERMODE_L << 24 | ((32 - shift - len) & 0xFFu) << 8 | ((len - 1) & 0xFFu), data);
+}
+
+static inline void gfx_othermode_h(GfxCmd **cursor, u32 shift, u32 len, u32 data)
+{
+    gfx_emit(cursor, G_SETOTHERMODE_H << 24 | ((32 - shift - len) & 0xFFu) << 8 | ((len - 1) & 0xFFu), data);
+}
+
+/* gDPSetScissor: the corners in pixels (the commands carry them in 10.2 fixed point) */
+static inline void gfx_setscissor(GfxCmd **cursor, u32 mode, f32 ulx, f32 uly, f32 lrx, f32 lry)
+{
+    gfx_emit(cursor, G_SETSCISSOR << 24 | ((u32)pp_f2i_s32(ulx * 4.0f) & 0xFFFu) << 12 | ((u32)pp_f2i_s32(uly * 4.0f) & 0xFFFu),
+             (mode & 3u) << 24 | ((u32)pp_f2i_s32(lrx * 4.0f) & 0xFFFu) << 12 | ((u32)pp_f2i_s32(lry * 4.0f) & 0xFFFu));
+}
+
 #endif

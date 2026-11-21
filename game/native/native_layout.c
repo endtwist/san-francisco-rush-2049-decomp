@@ -1967,7 +1967,7 @@ rumble_t rumble;
 u16 arr_8011ECEC[10];
 s8 pp_ovl_flag_a;
 s8 pp_ovl_flag_b;
-u8 unk_8011ED0B;
+u8 ui_ia_color[4];
 u16 arr_8011ED0C[258];
 VtxRec cull_box_flag16[8];
 VtxRec cull_box_flag32[8];
@@ -460085,7 +460085,7 @@ const NatRoot nat_roots[] = {
     { "arr_8011ECEC", (void *)arr_8011ECEC, 0x8011ECECu, 10, 2, 2, -1, 3, 2 },
     { "pp_ovl_flag_a", (void *)&pp_ovl_flag_a, 0x8011ED00u, 1, 1, 1, -1, 0, 1 },
     { "pp_ovl_flag_b", (void *)&pp_ovl_flag_b, 0x8011ED04u, 1, 1, 1, -1, 0, 1 },
-    { "unk_8011ED0B", (void *)&unk_8011ED0B, 0x8011ED0Bu, 1, 1, 1, -1, 1, 1 },
+    { "ui_ia_color", (void *)ui_ia_color, 0x8011ED08u, 4, 1, 1, -1, 1, 1 },
     { "arr_8011ED0C", (void *)arr_8011ED0C, 0x8011ED0Cu, 258, 2, 2, -1, 3, 2 },
     { "cull_box_flag16", (void *)cull_box_flag16, 0x8011EF10u, 8, 16, sizeof(VtxRec), 2490, 0, 0 },
     { "cull_box_flag32", (void *)cull_box_flag32, 0x8011EF90u, 8, 16, sizeof(VtxRec), 2490, 0, 0 },

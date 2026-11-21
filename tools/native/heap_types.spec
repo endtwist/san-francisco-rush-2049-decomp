@@ -2595,3 +2595,7 @@ root look_mtx 0x801613F0 Mtx4F 1 fixed
 #   rodata of the data block that goes to the RSP as an address (G_VTX, then G_CULLDL over the eight)
 root cull_box_flag16 0x8011EF10 VtxRec 8 fixed
 root cull_box_flag32 0x8011EF90 VtxRec 8 fixed
+#   render_view / ui_frame_draw: the vertex buffer of a frame (3200 vertices of 16 bytes, 51200 bytes at 0x80161498 and 0x8016DC98; vtx_cursor runs through the
+#   one of the frame) is output to the RSP, a native object of the display-list family (nat_gfx3d.h vtx_buffer), not a root. The colour of a slot of format 3 is
+#   the fourth byte of the table at 0x8011ED08 (ui_frame_draw writes it before the palette set; the four bytes after it are arr_8011ED0C's first entries)
+array ui_ia_color 0x8011ED08 u8 4 fixed

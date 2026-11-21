@@ -1,33 +1,28 @@
 function	file	rom	status	wave	scc	scc_size	convertible	blocking_reason
 voices_update	camera/voices_update.c	0x80097CA0	todo	0	S0	1	no	opaque: non-linear address expression at camera/voices_update.c:120:37
-GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	todo	0	S23	1	no	opaque: non-linear address expression at frontend/GetHighScoreName.c:153:137
-audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	0	S24	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:51:23
-game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	0	S25	1	no	opaque: non-linear address expression at frontend/game_results_exit.c:79:17
-ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	todo	0	S17	1	no	escape: address 0 passed to ghost_slot_bind, which is not convertible
-profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	0	S18	1	no	opaque: non-linear address expression at frontend/profile_slots_init.c:50:17
-results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S26	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
-results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	0	S21	1	no	pointer: pointer variable slot has no record type (unknown)
-AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S28	1	yes	
-hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S12	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47
-hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	todo	0	S27	1	yes	
-race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	0	S20	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41
-venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	todo	0	S7	1	no	pointer: pointer variable animation has no record type (ghost+*)
-render_display_list	render/render_display_list.c	0x80099BFC	todo	0	S1	1	no	pointer: pointer variable rect has no record type (unknown)
-blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	todo	0	S10	1	no	opaque: non-linear address expression at save/blast_effect_spawn.c:49:13; pointer: pointer variable rec has no record type (ghost+*)
-ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	todo	0	S14	1	no	pointer: pointer variable h has no record type (unknown)
-ghost_save_update	save/ghost_save_update.c	0x800F1930	todo	0	S22	1	no	escape: address 0 passed to ROM-only function 0x800CC040 (disposition convert)
-ghost_slot_bind	save/ghost_slot_bind.c	0x800CBF2C	todo	0	S15	1	no	pointer: pointer variable h has no record type (-); escape: address 0 passed to ghost_load_inflate, which is not convertible
-pak_ghost_compress	save/pak_ghost_compress.c	0x800CC50C	todo	0	S16	1	no	pointer: pointer variable arg0 has no record type (unknown)
-pak_poll	save/pak_poll.c	0x800A377C	todo	0	S6	1	yes	
-game_late_init	boot/game_late_init.c	0x800EEA7C	todo	1	S19	1	yes	
-venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	todo	1	S8	1	no	pointer: pointer variable node has no record type (Car+*); opaque: non-linear address expression at physics/venue_object_spawn_node.c:359:33
-pak_note_scan	save/pak_note_scan.c	0x800C813C	todo	1	S13	1	no	pointer: pointer variable temp_v0_3 has no record type (unknown); escape: address 0 passed to ROM-only function 0x800C7EC8 (disposition convert)
-scene_node_model_draw	track/scene_node_model_draw.c	0x8009C8F0	todo	1	S2	1	no	pointer: pointer variable node has no record type (hint:Node); escape: address 0 passed to render_display_list, which is not convertible
-venue_placements_spawn	audio/venue_placements_spawn.c	0x800B2DF8	todo	2	S11	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
-model_node_tree_create	physics/model_node_tree_create.c	0x800AC3D8	todo	2	S9	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
-scene_walk	render/scene_walk.c	0x8009DD88	todo	2	S3	1	no	escape: address 0 passed to scene_node_model_draw, which is not convertible
-render_view	render/render_view.c	0x8009F058	todo	3	S4	1	no	pointer: pointer variable vp has no record type (unknown); escape: address 0 passed to ROM-only function 0x8009EBC0 (disposition convert)
-ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	todo	4	S5	1	no	escape: address 0 passed to render_view, which is not convertible
+GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	todo	0	S18	1	no	opaque: non-linear address expression at frontend/GetHighScoreName.c:153:137
+audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	0	S19	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:51:23
+game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	0	S20	1	no	opaque: non-linear address expression at frontend/game_results_exit.c:79:17
+ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	todo	0	S12	1	no	escape: address 0 passed to ghost_slot_bind, which is not convertible
+profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	0	S13	1	no	opaque: non-linear address expression at frontend/profile_slots_init.c:50:17
+results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S21	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:68:13; escape: address 0 passed to game_results_exit, which is not convertible
+results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	0	S16	1	no	pointer: pointer variable slot has no record type (unknown)
+AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	0	S23	1	yes	
+hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	0	S7	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47
+hud_finish_panel_anim	hud/hud_finish_panel_anim.c	0x80105EA8	todo	0	S22	1	yes	
+race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	0	S15	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41
+venue_object_node_activate	physics/venue_object_node_activate.c	0x800AB7D8	todo	0	S2	1	no	pointer: pointer variable animation has no record type (ghost+*)
+blast_effect_spawn	save/blast_effect_spawn.c	0x800AF06C	todo	0	S5	1	no	opaque: non-linear address expression at save/blast_effect_spawn.c:49:13; pointer: pointer variable rec has no record type (ghost+*)
+ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	todo	0	S9	1	no	pointer: pointer variable h has no record type (unknown)
+ghost_save_update	save/ghost_save_update.c	0x800F1930	todo	0	S17	1	no	escape: address 0 passed to ROM-only function 0x800CC040 (disposition convert)
+ghost_slot_bind	save/ghost_slot_bind.c	0x800CBF2C	todo	0	S10	1	no	pointer: pointer variable h has no record type (-); escape: address 0 passed to ghost_load_inflate, which is not convertible
+pak_ghost_compress	save/pak_ghost_compress.c	0x800CC50C	todo	0	S11	1	no	pointer: pointer variable arg0 has no record type (unknown)
+pak_poll	save/pak_poll.c	0x800A377C	todo	0	S1	1	yes	
+game_late_init	boot/game_late_init.c	0x800EEA7C	todo	1	S14	1	yes	
+venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	todo	1	S3	1	no	pointer: pointer variable node has no record type (Car+*); opaque: non-linear address expression at physics/venue_object_spawn_node.c:359:33
+pak_note_scan	save/pak_note_scan.c	0x800C813C	todo	1	S8	1	no	pointer: pointer variable temp_v0_3 has no record type (unknown); escape: address 0 passed to ROM-only function 0x800C7EC8 (disposition convert)
+venue_placements_spawn	audio/venue_placements_spawn.c	0x800B2DF8	todo	2	S6	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
+model_node_tree_create	physics/model_node_tree_create.c	0x800AC3D8	todo	2	S4	1	no	escape: address 0 passed to venue_object_spawn_node, which is not convertible
 ai_drive	ai/ai_drive.c	0x800E4B58	native				done	
 audio_options_layout_measure	ai/audio_options_layout_measure.c	0x800D6E7C	native				done	
 audio_options_setup	ai/audio_options_setup.c	0x800D71D0	native				done	
@@ -628,6 +623,7 @@ ui_draw_flags_set	frontend/ui_draw_flags_set.c	0x800878E0	native				done
 ui_draw_mode_set	frontend/ui_draw_mode_set.c	0x80086A50	native				done	
 ui_fade_apply	frontend/ui_fade_apply.c	0x8008A38C	native				done	
 ui_fill_rect	frontend/ui_fill_rect.c	0x8008A46C	native				done	
+ui_frame_draw	frontend/ui_frame_draw.c	0x800A04C4	native				done	
 ui_palette_set	frontend/ui_palette_set.c	0x8008A148	native				done	
 ui_prim_depth_set	frontend/ui_prim_depth_set.c	0x8008A644	native				done	
 AnimateDot	hud/AnimateDot.c	0x80109A60	native				done	
@@ -1028,6 +1024,8 @@ race_prepare_step	render/race_prepare_step.c	0x800FB2C8	native				done
 text_printf	render/rdl_text_printf.c	0x800BE9E8	native				done	
 text_sprintf	render/rdl_text_sprintf.c	0x800B4360	native				done	
 record_set_flag_8000	render/record_set_flag_8000.c	0x8008C874	native				done	
+render_display_list	render/render_display_list.c	0x80099BFC	native				done	
+render_view	render/render_view.c	0x8009F058	native				done	
 rgba5551_lerp	render/rgba5551_lerp.c	0x800B0EA0	memfree				n/a	
 scene_chain_visible	render/scene_chain_visible.c	0x8009DC50	native				done	
 scene_cleanup_slots	render/scene_cleanup_slots.c	0x800C70BC	memfree				n/a	
@@ -1058,6 +1056,7 @@ scene_node_visible	render/scene_node_visible.c	0x8009DD18	native				done
 scene_node_world_pos	render/scene_node_world_pos.c	0x800ABBD0	native				done	
 scene_parent_find	render/scene_parent_find.c	0x800A7BF8	native				done	
 scene_reset	render/scene_reset.c	0x800A5B3C	native				done	
+scene_walk	render/scene_walk.c	0x8009DD88	native				done	
 screen_dim_curve_set	render/screen_dim_curve_set.c	0x800F6928	native				done	
 screen_fade_set	render/screen_fade_set.c	0x800ED66C	native				done	
 snd_cmd_music_fade_handle	render/snd_cmd_music_fade_handle.c	0x800954A8	native				done	
@@ -1194,6 +1193,7 @@ road_box_scene_find	track/road_box_scene_find.c	0x800AB53C	native				done
 road_graph_nearest	track/road_graph_nearest.c	0x800B9B64	native				done	
 road_node_walk_check	track/road_node_walk_check.c	0x800B98D8	native				done	
 road_tables_init	track/road_tables_init.c	0x800AB638	native				done	
+scene_node_model_draw	track/scene_node_model_draw.c	0x8009C8F0	native				done	
 sync_maxpath_to_checkpoint	track/sync_maxpath_to_checkpoint.c	0x800A133C	native				done	
 text_cmd_queue_replay	track/text_cmd_queue_replay.c	0x800ED804	native				done	
 text_style_reset	track/text_style_reset.c	0x800EDCE8	native				done	
@@ -1209,6 +1209,7 @@ trk_polylist_decode	track/trk_polylist_decode.c	0x800ADCE0	native				done
 trk_road_tube	track/trk_road_tube.c	0x800AD128	native				done	
 trk_rot01	track/trk_rot01.c	0x800AD090	native				done	
 trk_rot12	track/trk_rot12.c	0x800ACFF8	native				done	
+trk_scenery_cull	track/trk_scenery_cull.c	0x8009EBC0	native				done	
 trk_seg_local	track/trk_seg_local.c	0x800ACB74	native				done	
 trk_vidx_decode	track/trk_vidx_decode.c	0x800AD5D0	native				done	
 world_raycast	track/world_raycast.c	0x800ADD58	native				done	

@@ -123,8 +123,8 @@ void pp_options_defaults_init(void)
     mirror_a = 0;
     cheats_8013FECC.auto_abort = 0;
     human_nocrash = 0;
-    unk_801403DC.unk_3C = 0;
-    scenery_off.unk_0 = 0;
+    unk_80140418 = 0;
+    scenery_off.scenery_disabled = 0;
     no_brake = 0;
     unk_80142DB0 = 0;
     cheats_80143F1C.mass = 0;
