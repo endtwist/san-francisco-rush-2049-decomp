@@ -9,215 +9,259 @@
  * 0.15 s of two-wheel driving after the first 0.25 s, type 9 (air time) per second
  * beyond 5 s, and type 11 (land, which closes the combo) 1 s after landing with a
  * combo open. A wrecked or respawning car has its trick flags reset to 0x15000000. When
- * the race-over flag is set, a landing timer (0x8016139C) restarts whenever a player
+ * the race-over flag is set, a landing timer (ltimer) restarts whenever a player
  * still has a trick in progress; once none does, at 2.69 s it sets the round-over
- * flag at 0x80152738.
+ * flag.
  *
  * ROM: 0x800C2BE0 (2456 bytes)
+ * Native: a player's trick record, car record, car and score record are stunt_tricks[i], game_car[i], cars[i] and stunt_scores[i]; the four wheels' surface codes
+ * are the consecutive halfwords of the car's sviscode. The three flip flags are the words the detectors read (unk_80156B88.unk_40 and .unk_50,
+ * unk_80156CBC.unk_28). stunt_award and the detectors are direct calls (stunt_award reads its own stale local in the original; the converted one handles
+ * it).
+ *
+ * dc-direct: 0x800C1B60=modes/stunt_award.c, 0x800C2944=modes/stunt_detect_roll.c, 0x800C26C4=modes/stunt_detect_spin.c, 0x800C2430=modes/stunt_detect_flip.c,
+ * 0x800C220C=modes/stunt_detect_endo.c, 0x800C2004=modes/stunt_detect_wheelie.c
  */
-#include "runtime/pp_rt.h"
-#include "race/race.h"
+#include <stddef.h>
 #include <math.h>
+#include "runtime/pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
 
-#define G_NHUMANS   0x8014A108u
-#define G_TRICK     0x801569B8u   /* stride 0x7C */
-#define G_PREC      0x80152818u
-#define G_CARS      0x8014A250u
-#define G_SCORE     0x80152038u   /* stride 0x78 */
-#define G_DT        0x8002EB94u
-#define G_CLOCK     0x801543CCu
-#define G_LANDING   0x8013FECBu
-#define G_LTIMER    0x8016139Cu
-#define G_ROUNDOVER 0x80152738u
-#define G_WHEELS    0x80157238u
-#define G_WL        0x8015B248u
-#define G_WR        0x8015B258u
-#define G_WF        0x8015F730u
-#define G_WB        0x8015F728u
-#define G_AIRBORNE  0x80161360u
-#define G_RATES     0x80161388u
-#define G_FLIPX     0x80156BC8u
-#define G_FLIPY     0x80156BD8u
-#define G_FLIPZ     0x80156CE4u
+void pp_stunt_award(s32 idx, s32 code, s32 hits);
+void pp_stunt_detect_roll(s32 idx);
+void pp_stunt_detect_spin(s32 idx);
+void pp_stunt_detect_flip(s32 idx);
+void pp_stunt_detect_endo(s32 idx);
+void pp_stunt_detect_wheelie(s32 idx);
+
+_Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "the wheel surface codes are not four consecutive halfwords");
+
+#define SURFACE_AIR 8                 /* a wheel's surface code when it touches nothing */
+#define TRICK_TWO_WHEEL 0x00000001u
+#define TRICK_SPIN_AIR 0x00000080u
+#define TRICK_SPIN_DONE 0x00000070u
+#define TRICK_AIR_TIME 0x00000100u
+#define TRICK_ACTIVE 0x000001F7u      /* a trick in progress */
+#define TRICK_SCORING 0x000001F0u
+#define TRICK_RESET_MASK 0xC08FFFFFu
+#define TRICK_RESET_VALUE 0x15000000
+
+#define SCORE_TWIST 5
+#define SCORE_TWO_WHEEL 6
+#define SCORE_AIR_TIME 9
+#define SCORE_LAND 11
+
+#define RECORD_BOOST_BIT 0x00100000u  /* CarData.flags_E8 */
 
 static void score(s32 i, s32 code)
 {
-    /* IPA t1 = player, a0 = code, a1 = a scratch register the callee
-     * zeroes before reading (registry sig "iii"; the value is never used) */
-    stunt_award(i, code, 0);
+    pp_stunt_award(i, code, 0);
 }
 
-static void inc(u32 a) { pp_st_s32(a, pp_ld_s32(a) + 1); }
-static void flags_and(u32 p, u32 m) { pp_st_s32(p, (s32)((u32)pp_ld_s32(p) & m)); }
-static void flags_or(u32 p, u32 m) { pp_st_s32(p, (s32)((u32)pp_ld_s32(p) | m)); }
+static void flags_and(StuntTrick *p, u32 mask)
+{
+    p->flags_0 = (s32)((u32)p->flags_0 & mask);
+}
+
+static void flags_or(StuntTrick *p, u32 mask)
+{
+    p->flags_0 = (s32)((u32)p->flags_0 | mask);
+}
 
 /* inlined 0x800C2428: spin (sum of |rates| over the air phase >= pi with
  * at least two axes past 0.4713) */
-static void spin(s32 i)
+static void spin_check(s32 i)
 {
-    u32 p = G_TRICK + (u32)i * 0x7Cu, c = G_PREC + (u32)i * 0x3B8u;
-    if (pp_ld_s32(p) & 0x80) {
+    StuntTrick *p = &NAT_AT(stunt_tricks, i);
+    const CarData *c = &NAT_AT(game_car, i);
+
+    if (p->flags_0 & TRICK_SPIN_AIR) {
         s32 n = 0;
-        if (LD(g_mode_addr) >= 3) flags_and(p, ~0x80u);
-        else if (LD(g_mode_addr) == 0) {
-            pp_st_f32(p + 0x28, pp_ld_f32(p + 0x28) + fabsf(pp_ld_f32(c + 0x368)));
-            pp_st_f32(p + 0x2C, pp_ld_f32(p + 0x2C) + fabsf(pp_ld_f32(c + 0x36C)));
-            pp_st_f32(p + 0x30, pp_ld_f32(p + 0x30) + fabsf(pp_ld_f32(c + 0x370)));
+
+        if (g_mode_addr >= 3) {
+            flags_and(p, ~TRICK_SPIN_AIR);
+        } else if (g_mode_addr == 0) {
+            p->spin_acc[0] = p->spin_acc[0] + fabsf(c->vx);
+            p->spin_acc[1] = p->spin_acc[1] + fabsf(c->vy);
+            p->spin_acc[2] = p->spin_acc[2] + fabsf(c->vz);
         }
-        if (0.4712389f < pp_ld_f32(p + 0x28)) n = 1;
-        if (0.4712389f < pp_ld_f32(p + 0x2C)) n++;
-        if (0.4712389f < pp_ld_f32(p + 0x30)) n++;
-        if (n >= 2 && 3.1415927f <= pp_ld_f32(p + 0x30) + (pp_ld_f32(p + 0x28) + pp_ld_f32(p + 0x2C))) {
-            flags_and(p, ~0x70u);
-            score(i, 5);
-            pp_st_f32(p + 0x28, 0.0f);
-            pp_st_f32(p + 0x2C, 0.0f);
-            pp_st_f32(p + 0x30, 0.0f);
+        if (0.4712389f < p->spin_acc[0])
+            n = 1;
+        if (0.4712389f < p->spin_acc[1])
+            n++;
+        if (0.4712389f < p->spin_acc[2])
+            n++;
+        if (n >= 2 && 3.1415927f <= p->spin_acc[2] + (p->spin_acc[0] + p->spin_acc[1])) {
+            flags_and(p, ~TRICK_SPIN_DONE);
+            score(i, SCORE_TWIST);
+            p->spin_acc[0] = 0.0f;
+            p->spin_acc[1] = 0.0f;
+            p->spin_acc[2] = 0.0f;
         }
-    } else if (LD(g_airborne) != 0) {
-        flags_or(p, 0x80u);
-        pp_st_f32(p + 0x28, fabsf(pp_ld_f32(c + 0x368)));
-        pp_st_f32(p + 0x2C, fabsf(pp_ld_f32(c + 0x36C)));
-        pp_st_f32(p + 0x30, fabsf(pp_ld_f32(c + 0x370)));
+    } else if (airborne != 0) {
+        flags_or(p, TRICK_SPIN_AIR);
+        p->spin_acc[0] = fabsf(c->vx);
+        p->spin_acc[1] = fabsf(c->vy);
+        p->spin_acc[2] = fabsf(c->vz);
     }
 }
 
 /* inlined 0x800C2420: air time (one score 9 per second beyond 5 s) */
 static void air_time(s32 i)
 {
-    u32 p = G_TRICK + (u32)i * 0x7Cu;
-    if (pp_ld_s32(p) & 0x100) {
-        if (LD(g_mode_addr) > 0 || (pp_ld_s32(G_PREC + (u32)i * 0x3B8u + 0xE8) & 0x100000)) {
-            pp_st_f32(p + 0x38, pp_ld_f32(G_CLOCK));
-            f32 r = pp_ld_f32(p + 0x38) - pp_ld_f32(p + 0x34);
-            flags_and(p, ~0x100u);
+    StuntTrick *p = &NAT_AT(stunt_tricks, i);
+
+    if (p->flags_0 & TRICK_AIR_TIME) {
+        if (g_mode_addr > 0 || (NAT_AT(game_car, i).flags_E8 & RECORD_BOOST_BIT)) {
+            f32 r;
+
+            p->air_end = race_clock;
+            r = p->air_end - p->air_start;
+            flags_and(p, ~TRICK_AIR_TIME);
             while (r > 5.0f) {
-                score(i, 9);
+                score(i, SCORE_AIR_TIME);
                 r = r - 1.0f;
             }
         }
-    } else if (LD(g_mode_addr) == 0) {
-        flags_or(p, 0x100u);
-        pp_st_f32(p + 0x38, -1.0f);
-        pp_st_f32(p + 0x34, pp_ld_f32(G_CLOCK));
+    } else if (g_mode_addr == 0) {
+        flags_or(p, TRICK_AIR_TIME);
+        p->air_end = -1.0f;
+        p->air_start = race_clock;
     }
 }
 
 /* inlined 0x800C2418: two-wheel driving (score 6 per 0.15 s beyond 0.25 s) */
 static void two_wheels(s32 i)
 {
-    u32 p = G_TRICK + (u32)i * 0x7Cu;
-    if (pp_ld_s32(p) & 1) {
-        if (LD(g_mode_addr) >= 3 || LD(g_mode_addr) < 2) {
-            pp_st_f32(p + 0x40, pp_ld_f32(G_CLOCK));
-            f32 r = pp_ld_f32(p + 0x40) - pp_ld_f32(p + 0x3C);
-            flags_and(p, ~1u);
+    StuntTrick *p = &NAT_AT(stunt_tricks, i);
+
+    if (p->flags_0 & TRICK_TWO_WHEEL) {
+        if (g_mode_addr >= 3 || g_mode_addr < 2) {
+            f32 r;
+
+            p->two_wheel_end = race_clock;
+            r = p->two_wheel_end - p->two_wheel_start;
+            flags_and(p, ~TRICK_TWO_WHEEL);
             if (r > 0.25f) {
                 r = r - 0.25f;
                 while (r > 0.0f) {
-                    score(i, 6);
+                    score(i, SCORE_TWO_WHEEL);
                     r = r - 0.15f;
                 }
             }
         }
-    } else if (LD(g_mode_addr) == 2 && (LD(g_wl) == 2 || LD(st_wr) == 2)) {
-        flags_or(p, 1u);
-        pp_st_f32(p + 0x40, -1.0f);
-        pp_st_f32(p + 0x3C, pp_ld_f32(G_CLOCK));
+    } else if (g_mode_addr == 2 && (wl == 2 || wr == 2)) {
+        flags_or(p, TRICK_TWO_WHEEL);
+        p->two_wheel_end = -1.0f;
+        p->two_wheel_start = race_clock;
     }
 }
 
 /* sign of an angular rate against its pair of flags (bit a: positive
- * phase, bit b: negative phase) */
-static void flip(u32 p, f32 rate, u32 a, u32 b, u32 out)
+ * phase, bit b: negative phase); done is the detector's flag word */
+static void flip(StuntTrick *p, f32 rate, u32 a, u32 b, s32 *done)
 {
-    if ((pp_ld_s32(p) & a) && rate < 0.0f) {
+    if (((u32)p->flags_0 & a) && rate < 0.0f) {
         flags_and(p, ~a);
         flags_or(p, b);
-        pp_st_s32(out, 1);
-    } else if (pp_ld_s32(p) & b) {
+        *done = 1;
+    } else if ((u32)p->flags_0 & b) {
         if (rate >= 0.0f) {
             flags_and(p, ~b);
             flags_or(p, a);
-            pp_st_s32(out, 1);
+            *done = 1;
         }
     }
 }
 
-static void wheel(u32 h, u32 off, u32 side, u32 end)
+/* a wheel that touches something counts for the car, its side and its end */
+static void wheel(const Car *car, s32 which, s32 *side, s32 *end)
 {
-    if (pp_ld_u16(h + off) != 8) { inc(G_WHEELS); inc(side); inc(end); }
+    if ((&car->sviscode[0])[which] != SURFACE_AIR) {
+        g_mode_addr++;
+        (*side)++;
+        (*end)++;
+    }
 }
 
 /* 0x800C2BE0 */
+void race_stunt_frame(void);
+
 void race_stunt_frame(void)
 {
-    /* the ROM frame is 0x70 bytes: the score callee 0x800C1B60 reads an
-     * uninitialised local (its sp+24, data/romslots.txt), i.e. whatever the
-     * previous callee left below this frame; a shadow frame of the same size
-     * puts the ROM callees' frames at the same addresses, so the C sees the
-     * same stale word. */
-    PP_FRAME_ROM(fp, 0x70);                                                 /* frame */
-    (void)fp;
     s32 i;
-    if (LD(race_over) != 0) {
+
+    if (race_over.unk_0_0 != 0) {
         s32 ok = 1;
-        for (i = 0; i < LD(g_num_humans); i++) {
-            if (pp_ld_s32(G_TRICK + (u32)i * 0x7Cu) & 0x1F7) {
-                ST(ltimer, 0.0f);
+
+        for (i = 0; i < num_humans; i++) {
+            if (NAT_AT(stunt_tricks, i).flags_0 & TRICK_ACTIVE) {
+                ltimer = 0.0f;
                 ok = 0;
             }
         }
         if (ok) {
-            ST(ltimer, LD(ltimer) + LD(tick_dt));
-            if (2.69f <= LD(ltimer)) ST(roundover, 1);
+            ltimer = ltimer + tick_dt;
+            if (2.69f <= ltimer)
+                roundover = 1;
         }
     }
-    for (i = 0; i < LD(g_num_humans); i++) {
-        u32 p = G_TRICK + (u32)i * 0x7Cu, c = G_PREC + (u32)i * 0x3B8u, h = G_CARS + (u32)i * 0x808u;
-        u32 s = G_SCORE + (u32)i * 0x78u;
-        if ((pp_ld_s32(p) & 0x1F0) && pp_ld_s16(h + 0x3F8) != 0)
-            STR(g_segs_4, s, elapsed_timer, LDR(g_segs_4, s, elapsed_timer) + LD(tick_dt));
-        if (((u32)pp_ld_s32(p) & 0xC08FFFFFu) && (pp_ld_s8(c + 0x358) != 0 || pp_ld_s16(h + 0x6C4) != -1)) {
-            pp_st_s32(p, 0x15000000);
+    for (i = 0; i < num_humans; i++) {
+        StuntTrick *p = &NAT_AT(stunt_tricks, i);
+        CarData *c = &NAT_AT(game_car, i);
+        Car *h = &NAT_AT(cars, i);
+        StuntScore *s = &NAT_AT(stunt_scores, i);
+
+        if ((p->flags_0 & TRICK_SCORING) && h->state_3F8 != 0)
+            s->wing = s->wing + tick_dt;
+        if (((u32)p->flags_0 & TRICK_RESET_MASK) && (c->clear != 0 || h->respawn != -1)) {
+            p->flags_0 = TRICK_RESET_VALUE;
             continue;
         }
-        ST(g_f728_addr, 0); ST(g_f730_addr, 0); ST(st_wr, 0); ST(g_wl, 0); ST(g_mode_addr, 0);
-        wheel(h, 0x61C, G_WL, G_WF);
-        wheel(h, 0x61E, G_WR, G_WF);
-        wheel(h, 0x620, G_WL, G_WB);
-        wheel(h, 0x622, G_WR, G_WB);
-        ST(g_airborne, LD(g_mode_addr) < 3 && pp_ld_s8(c + 0x358) == 0 && pp_ld_s16(h + 0x6C4) == -1);
-        pp_st_f32(G_RATES, fabsf(pp_ld_f32(c + 0x368)));
-        ST(g_rates.y_rate, fabsf(pp_ld_f32(c + 0x36C)));
-        ST(g_rates.z_rate, fabsf(pp_ld_f32(c + 0x370)));
-        ST(stunt_tricks, 6, endo_start, 0); pp_st_s32(G_FLIPY, 0); pp_st_s32(G_FLIPX, 0);
-        flip(p, pp_ld_f32(c + 0x368), 0x01000000u, 0x02000000u, G_FLIPX);
-        flip(p, pp_ld_f32(c + 0x36C), 0x04000000u, 0x08000000u, G_FLIPY);
-        flip(p, pp_ld_f32(c + 0x370), 0x10000000u, 0x20000000u, G_FLIPZ);
-        stunt_detect_roll(i);
-        stunt_detect_spin(i);
-        stunt_detect_flip(i);
-        spin(i);
+        g_f728_addr = 0;
+        g_f730_addr = 0;
+        wr = 0;
+        wl = 0;
+        g_mode_addr = 0;
+        wheel(h, 0, &wl, &g_f730_addr);
+        wheel(h, 1, &wr, &g_f730_addr);
+        wheel(h, 2, &wl, &g_f728_addr);
+        wheel(h, 3, &wr, &g_f728_addr);
+        airborne = g_mode_addr < 3 && c->clear == 0 && h->respawn == -1;
+        rates.unk_0 = fabsf(c->vx);
+        rates.y_rate = fabsf(c->vy);
+        rates.z_rate = fabsf(c->vz);
+        unk_80156CBC.unk_28 = 0;
+        unk_80156B88.unk_50 = 0;
+        unk_80156B88.unk_40 = 0;
+        flip(p, c->vx, 0x01000000u, 0x02000000u, &unk_80156B88.unk_40);
+        flip(p, c->vy, 0x04000000u, 0x08000000u, &unk_80156B88.unk_50);
+        flip(p, c->vz, 0x10000000u, 0x20000000u, &unk_80156CBC.unk_28);
+        pp_stunt_detect_roll(i);
+        pp_stunt_detect_spin(i);
+        pp_stunt_detect_flip(i);
+        spin_check(i);
         air_time(i);
         two_wheels(i);
-        stunt_detect_endo(i);
-        stunt_detect_wheelie(i);
-        if (pp_ld_s32(p) & 0x1F7) {
-            pp_st_f32(p + 0x54, -1.0f);
-        } else if (LD(g_mode_addr) >= 3) {
-            if (LDR(g_segs_4, s, count) == 0) STR(g_segs_4, s, elapsed_timer, 0.0f);
-            if (pp_ld_f32(p + 0x54) == -1.0f && LDR(g_segs_4, s, count) != 0) pp_st_f32(p + 0x54, pp_ld_f32(G_CLOCK));
+        pp_stunt_detect_endo(i);
+        pp_stunt_detect_wheelie(i);
+        if (p->flags_0 & TRICK_ACTIVE) {
+            p->combo_start = -1.0f;
+        } else if (g_mode_addr >= 3) {
+            if (s->count == 0)
+                s->wing = 0.0f;
+            if (p->combo_start == -1.0f && s->count != 0)
+                p->combo_start = race_clock;
         }
-        if (LD(g_mode_addr) >= 3 && LDR(g_segs_4, s, count) != 0) {
-            if (pp_ld_f32(p + 0x38) != -1.0f && pp_ld_f32(G_CLOCK) - pp_ld_f32(p + 0x38) > 1.0f) {
-                pp_st_f32(p + 0x38, -1.0f);
-                score(i, 11);
+        if (g_mode_addr >= 3 && s->count != 0) {
+            if (p->air_end != -1.0f && race_clock - p->air_end > 1.0f) {
+                p->air_end = -1.0f;
+                score(i, SCORE_LAND);
             }
         }
-        flags_and(c + 0xE8, 0xFFEFFFFFu);
+        c->flags_E8 &= 0xFFEFFFFFu;
     }
 }
