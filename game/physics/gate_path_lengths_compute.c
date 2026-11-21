@@ -1,180 +1,144 @@
 /*
  * gate_path_lengths_compute — computes the length of each route section.
  *
- * Walks the checkpoint-track header at 0x80151CE8 (80-byte section records, count
- * at +8) twice (offsets 0 and 2 into the section's s16 pair at +42): for each
- * section it sums the lengths of the route-point segments (points at 0x8012E5EC,
- * 8 bytes each) divided by (weight byte * the constant at 0x80123DF4) and stores
- * the result at +42+offset; the last segment goes through path_point_next. It
- * then sets the header's first value to its +42 value plus 10 and adds one
- * thirtieth of the sum of the sections' +44 values to it and to the +44 value of
- * the section named by the halfword at 0x80151CEC. The IPA
- * callers pass no arguments.
+ * Walks the checkpoint records (checkpoints[], count in cp_hdr.count) twice: pass 0 stores each section's length in
+ * timer_a, pass 1 in timer_b. A section runs from its first route point (path 0) to the first point of the next
+ * checkpoint (the point count of the route when the next checkpoint is not ahead); its length is the sum of the segment lengths of
+ * the route points (8 bytes each: x, y, z as s16, a speed byte at +6), each divided by (speed * unk_80123DF4). The last segment
+ * of a section ends at path_point_next of its start point (the call is made once per axis, three times in a row, as the ROM does).
+ * Pass 0 starts at the arming checkpoint, pass 1 at the finish checkpoint; both walk the loop until the finish checkpoint is
+ * reached (pass 0 walks it a second time when the arming checkpoint is not 0). It then sets cp_hdr.unk_0 to timer_a of
+ * checkpoint 0 plus 10 and adds one thirtieth of the sum of the timer_b values of the loop (finish checkpoint round the
+ * loop) to it and to timer_b of the finish checkpoint. The IPA callers pass no arguments.
+ *
+ * The route points are a typed parameter (the registry thunk gathers them from the loaded route 0: the walk reads the point count
+ * only where a section wraps, so the points are bounded by what an s16 index can name, not by the count).
+ * dc-const: 8012E5E8=00280000   (route 0 has 40 points in the seeds: the point count is read only where a section wraps, so no recorded word held it for the other calls)
  *
  * ROM: 0x800B93A8 (920 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
 #include "rom_calls.h"
 
-void pp_gate_path_lengths_compute(void);
+/* a route point with its speed byte */
+typedef struct RoutePtW { s16 x, y, z; u8 speed; } RoutePtW;
 
-void pp_gate_path_lengths_compute(void)
+/* an s16 point index names at most this many points of the route */
+#define ROUTE_PTS_MAX 32768
+
+void gate_path_lengths_compute(const RoutePtW *pts);
+
+/* the weighted length of the segment from point a to point b */
+static f32 segment_time(const RoutePtW *pts, s32 a, s32 b)
 {
-    {
-        f32 sp20;
-        f32 sp1C;
-        f32 sp18;
-        f32 temp_f0;
-        f32 temp_f0_2;
-        f32 temp_f0_3;
-        f32 temp_f10;
-        f32 temp_f22;
-        f32 temp_f6;
-        f32 temp_f8;
-        f32 temp_f8_2;
-        f32 var_f20;
-        f32 var_f20_2;
-        f32 var_f6;
-        f32 var_f8;
-        u32 var_s3;
-        s16 temp_a0_2;
-        s16 var_a0;
-        s16 var_v0_2;
-        s16 var_v0_3;
-        s16 var_v0_4;
-        s16 var_v1;
-        s16 var_v1_3;
-        s32 temp_a0;
-        s32 temp_s0;
-        s32 var_s5;
-        s32 var_s6;
-        s32 var_v0;
-        u16 var_a0_2;
-        u8 temp_t6;
-        u8 temp_t8;
-        u32 temp_s2;
-        u32 temp_v0;
-        u32 temp_v1;
-        u32 var_v1_2;
-        temp_f22 = pp_ld_f32(0x80123DF4u);
-        var_s5 = 0;
-        var_s3 = 0x80151CE8u;
-        var_a0 = LD(cp_hdr.arming_checkpoint);
-loop_1:
-        var_v0 = var_a0 == 0;
-        if (var_v0 == 0)
-            {
-                var_v0 = var_s5 != 0;
-            }
-        var_s6 = var_v0;
-        if (var_s5 == 0)
-            {
-                var_v1 = var_a0;
-            }
-        else
-            {
-                var_v1 = LD(cp_hdr.finish_checkpoint);
-            }
-loop_6:
-        var_v0_2 = (s16)(var_v1 + 1);
-        if (var_v1 + 1 == pp_ld_s16(var_s3 + 8 * 1u))
-            {
-                var_v0_2 = pp_ld_s16(var_s3 + 2 * 1u);
-            }
-        if (var_v0_2 < var_v1)
-            {
-                var_a0_2 = pp_ld_u16(0x8012E5E8u);
-            }
-        else
-            {
-                var_a0_2 = (u16)pp_ld_s16(var_s3 + (u32)(var_v0_2 * 80) * 1u + 48 * 1u);
-            }
-        temp_a0 = var_a0_2 - 1;
-        temp_s2 = var_s3 + (u32)(var_v1 * 80) * 1u;
-        var_v0_3 = pp_ld_s16(temp_s2 + 48 * 1u);
-        var_f20 = 0.0f;
-        if (var_v0_3 < temp_a0)
-            {
-                var_v1_2 = LD(routes, 0, points) + (u32)(var_v0_3 * 8) * 1u;
-                do
-                    {
-                        temp_f6 = (f32)(pp_ld_s16(var_v1_2 + 8 * 1u) - pp_ld_s16(var_v1_2 + 0 * 1u));
-                        sp18 = temp_f6;
-                        temp_f10 = (f32)(pp_ld_s16(var_v1_2 + 10 * 1u) - pp_ld_s16(var_v1_2 + 2 * 1u));
-                        sp1C = temp_f10;
-                        temp_f8 = (f32)(pp_ld_s16(var_v1_2 + 12 * 1u) - pp_ld_s16(var_v1_2 + 4 * 1u));
-                        sp20 = temp_f8;
-                        temp_t6 = pp_ld_u8(var_v1_2 + 6 * 1u);
-                        var_f8 = (f32)temp_t6;
-                        temp_f0 = sqrtf(temp_f8 * temp_f8 + (temp_f6 * temp_f6 + temp_f10 * temp_f10));
-                        if (temp_t6 < 0)
-                            {
-                                var_f8 = var_f8 + 4.2949673e9f;
-                            }
-                        var_v0_3 = (s16)(var_v0_3 + 1);
-                        var_v1_2 = var_v1_2 + 8 * 1u;
-                        var_f20 = var_f20 + temp_f0 / (var_f8 * temp_f22);
-                    }
-                while (var_v0_3 < temp_a0);
-            }
-        temp_s0 = var_v0_3 * 8;
-        sp18 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 0 * 1u));
-        sp1C = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 2 * 1u));
-        temp_v1 = LD(routes, 0, points) + (u32)temp_s0 * 1u;
-        temp_f8_2 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
-        sp20 = temp_f8_2;
-        temp_t8 = pp_ld_u8(temp_v1 + 6 * 1u);
-        var_f6 = (f32)temp_t8;
-        temp_f0_2 = sqrtf(temp_f8_2 * temp_f8_2 + (sp18 * sp18 + sp1C * sp1C));
-        if (temp_t8 < 0)
-            {
-                var_f6 = var_f6 + 4.2949673e9f;
-            }
-        var_v1 = var_v0_2;
-        pp_st_s16(temp_s2 + (u32)var_s5 * 1u + 42 * 1u, (s16)pp_f2i_s32(var_f20 + temp_f0_2 / (var_f6 * temp_f22)));
-        var_a0 = LD(cp_hdr.finish_checkpoint);
-        if (var_v0_2 != var_a0)
-            {
-                goto loop_6;
-            }
-        if (var_s6 == 0)
-            {
-                var_s6 = 1;
-                goto loop_6;
-            }
-        var_s5 = var_s5 + 2;
-        if (var_s5 < 4)
-            {
-                var_s3 = 0x80151CE8u;
-                goto loop_1;
-            }
-        temp_a0_2 = LD(cp_hdr.finish_checkpoint);
-        var_v1_3 = temp_a0_2;
-        pp_st_s16(var_s3 + 0 * 1u, (s16)(pp_ld_s16(var_s3 + 42 * 1u) + 10));
-        var_f20_2 = 0.0f;
-        do
-            {
-                var_v0_4 = (s16)(var_v1_3 + 1);
-                var_f20_2 = var_f20_2 + (f32)pp_ld_s16(var_s3 + (u32)(var_v1_3 * 80) * 1u + 44 * 1u);
-                if (var_v1_3 == pp_ld_s16(var_s3 + 8 * 1u) - 1)
-                    {
-                        var_v0_4 = pp_ld_s16(var_s3 + 2 * 1u);
-                    }
-                var_v1_3 = var_v0_4;
-            }
-        while (var_v0_4 != temp_a0_2);
-        temp_f0_3 = var_f20_2 / 3.0e1f;
-        temp_v0 = var_s3 + (u32)(temp_a0_2 * 80) * 1u;
-        pp_st_s16(var_s3 + 0 * 1u, (s16)pp_f2i_s32((f32)pp_ld_s16(var_s3 + 0 * 1u) + temp_f0_3));
-        pp_st_s16(temp_v0 + 44 * 1u, (s16)pp_f2i_s32((f32)pp_ld_s16(temp_v0 + 44 * 1u) + temp_f0_3));
+    const RoutePtW *p = &pts[nat_idx(a, ROUTE_PTS_MAX)];
+    const RoutePtW *q = &pts[nat_idx(b, ROUTE_PTS_MAX)];
+    f32 dx = (f32)(q->x - p->x);
+    f32 dy = (f32)(q->y - p->y);
+    f32 dz = (f32)(q->z - p->z);
+
+    return sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * unk_80123DF4);
+}
+
+void gate_path_lengths_compute(const RoutePtW *pts)
+{
+    s32 pass;
+    s16 finish = cp_hdr.finish_checkpoint;
+    s16 cur, next;
+    s16 sum_cp;
+    f32 sum, third;
+
+    for (pass = 0; pass < 2; pass++) {
+        /* the second lap of pass 0 is taken unless the arming checkpoint is 0 (then it ends at the first return to finish) */
+        s32 done_lap = cp_hdr.arming_checkpoint == 0 || pass != 0;
+
+        cur = pass == 0 ? cp_hdr.arming_checkpoint : finish;
+        for (;;) {
+            Checkpoint *c = &checkpoints[nat_idx(cur, 10)];
+            s32 stop;
+            s16 i;
+            f32 len = 0.0f;
+            s16 n0, n1, n2;
+            const RoutePtW *p;
+            f32 dx, dy, dz;
+
+            next = (s16)(cur + 1);
+            if (cur + 1 == cp_hdr.count)
+                next = cp_hdr.loop_checkpoint;
+            if (next < cur)
+                stop = route_count(0);
+            else
+                stop = (u16)cp_first_point(&checkpoints[nat_idx(next, 10)], 0);
+            stop -= 1;
+            i = cp_first_point(c, 0);
+            for (; i < stop; i = (s16)(i + 1))
+                len += segment_time(pts, i, i + 1);
+            /* the closing segment: the next point comes from path_point_next, asked once per axis */
+            n0 = (s16)path_point_next(i, 0);
+            n1 = (s16)path_point_next(i, 0);
+            n2 = (s16)path_point_next(i, 0);
+            p = &pts[nat_idx(i, ROUTE_PTS_MAX)];
+            dx = (f32)(pts[nat_idx(n0, ROUTE_PTS_MAX)].x - p->x);
+            dy = (f32)(pts[nat_idx(n1, ROUTE_PTS_MAX)].y - p->y);
+            dz = (f32)(pts[nat_idx(n2, ROUTE_PTS_MAX)].z - p->z);
+            len += sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * unk_80123DF4);
+            *(pass == 0 ? &c->timer_a : &c->timer_b) = (s16)pp_f2i_s32(len);
+            cur = next;
+            if (next != finish)
+                continue;
+            if (done_lap)
+                break;
+            done_lap = 1;
+        }
     }
+
+    sum_cp = finish;
+    cp_hdr.unk_0 = (s16)(checkpoints[0].timer_a + 10);
+    sum = 0.0f;
+    do {
+        next = (s16)(sum_cp + 1);
+        sum += (f32)checkpoints[nat_idx(sum_cp, 10)].timer_b;
+        if (sum_cp == cp_hdr.count - 1)
+            next = cp_hdr.loop_checkpoint;
+        sum_cp = next;
+    } while (next != finish);
+    third = sum / 30.0f;
+    cp_hdr.unk_0 = (s16)pp_f2i_s32((f32)cp_hdr.unk_0 + third);
+    checkpoints[nat_idx(finish, 10)].timer_b = (s16)pp_f2i_s32((f32)checkpoints[nat_idx(finish, 10)].timer_b + third);
 }
 
 PPRet pp_thunk_gate_path_lengths_compute(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_gate_path_lengths_compute();
+    {
+        u32 base = nt_points_addr(routes[0].points);
+        RoutePtW *pts = (RoutePtW *)calloc(ROUTE_PTS_MAX, sizeof *pts);
+        s32 i;
+
+        for (i = 0; i < ROUTE_PTS_MAX; i++) {
+            u32 a = base + 8u * (u32)i;
+
+            if ((base & 3u) == 0) {
+                u32 w0 = nt_word(a), w1 = nt_word(a + 4);
+
+                pts[i].x = (s16)(w0 >> 16);
+                pts[i].y = (s16)w0;
+                pts[i].z = (s16)(w1 >> 16);
+                pts[i].speed = (u8)(w1 >> 8);
+            } else {
+                pts[i].x = nt_get_s16(a);
+                pts[i].y = nt_get_s16(a + 2);
+                pts[i].z = nt_get_s16(a + 4);
+                pts[i].speed = nt_get_u8(a + 6);
+            }
+        }
+        gate_path_lengths_compute(pts);
+        free(pts);
+    }
     return r;
 }
 const PPPortInfo pp_info_gate_path_lengths_compute = { "gate_path_lengths_compute", 0x800B93A8u, "", 'v', 32, pp_thunk_gate_path_lengths_compute, 'g' };
