@@ -5,19 +5,21 @@
  *
  * ROM: 0x800CBE8C (160 bytes)
  *
- * Native: h is a note handle (PakNoteHandle), the object o its note (PakNote: +4 the previous note handle, +36 and +40 the handles of the two ghost image blocks,
- * +72 the image block of the note's slot, +16 / +17 the pak and file). A handle is the N64 address of a slot of a heap handle table (not mirrored: read and
- * written through the word accessors, as heap_free does); the file's private heap_find / heap_block_find / heap_free / pak_note_image_free are static copies on
- * the native heap. No session calls it.
+ * Native (round 5, U2-ghost-slots: the record is the ghost's pak entry): h is a PakEntrySlot of the pak entry pool and the object o its PakEntry (+4 the note handle,
+ * +36 `samples`, the handle slot of the inflated samples, +40 `image`, the handle slot of the ghost block). The earlier version took h for a
+ * PakNoteHandle and o for a PakNote (image / bound at +36 / +40: members that never belonged to a note). A handle is the N64 address of a slot of a heap
+ * handle table (not mirrored: the registry heap calls take the address, heap_free finds the block); the file's private heap_find / heap_block_find /
+ * heap_free / pak_note_image_free are static copies on the native heap. No session calls it.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_heap.h"
+#include "native/nat_ghost.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry calls; the heap routines of this file are its own copies */
 
-void pp_ghost_entry_images_release(PakNoteHandle *h);
+void pp_ghost_entry_images_release(PakEntrySlot *h);
 
 /* heap_find @ 0x80095F8C (this file's private copy): the last heap on the chain whose [first block, end) holds addr */
 static Heap *heap_find_in(u32 addr)
@@ -135,21 +137,21 @@ static void note_image_free(PakNoteHandle *h)
     }
 }
 
-void pp_ghost_entry_images_release(PakNoteHandle *h)
+void pp_ghost_entry_images_release(PakEntrySlot *h)
 {
-    PakNote *o = h->note;
+    PakEntry *o = ghost_entry(h);
 
-    if (o->image != 0) {
-        u32 old = o->image;
+    if (ghost_samples(o) != NULL) {
+        u32 old = nat_map_n64(o->samples);
 
         rom_osRecvMesg(0x80152770u, 0, 1);
         heap_free_here(old, 0);
         rom_osSendMesg(0x80152770u, 0, 0);
-        o->image = 0;
-        nat_poke_u32(nat_peek_u32(o->bound) + 76, 0);       /* the field +76 of the image block the handle o->bound names */
-        if (o->prev != NULL) {
-            note_image_free(o->prev);
-            o->bound = 0;
+        o->samples = NULL;
+        ghost_header(o)->offset = NULL;                   /* the sample pointer of the ghost block */
+        if (o->note != NULL) {
+            note_image_free(o->note);
+            o->image = NULL;
         }
     }
 }
@@ -157,7 +159,7 @@ void pp_ghost_entry_images_release(PakNoteHandle *h)
 PPRet pp_thunk_ghost_entry_images_release(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_ghost_entry_images_release((PakNoteHandle *)nat_ptr(a[0].v.i));
+    pp_ghost_entry_images_release(ghost_slot_arg(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_ghost_entry_images_release = { "ghost_entry_images_release", 0x800CBE8Cu, "i", 'v', 32, pp_thunk_ghost_entry_images_release, 'g' };

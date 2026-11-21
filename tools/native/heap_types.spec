@@ -1079,6 +1079,13 @@ struct PakEntry 44
   name    10 u8[13]
   ident_a 24 s32
   ident_b 28 s32
+#   (round 5, U2-ghost-slots: pak_ghost_compress, ghost_slot_bind, ghost_load_inflate, ghost_entry_images_release, pak_block_verify) the score (+32,
+#   from the block header), the handle of the inflated samples (+36: a GhostDataHandle, cleared by pak_note_scan) and the handle of the entry's ghost
+#   block (+40: a GhostHandle; pak_block_verify and the ghost slot code take the entry through its PakEntrySlot). Earlier lanes had +36 / +40 on
+#   PakNote (image, bound): the records those functions walk are these entries, whose +4 is the note handle (PakNote.prev was the same word).
+  samples 36 ptr GhostDataHandle
+  score   32 f32
+  image   40 ptr GhostHandle
 root pak_entries 0x8013F390 PakEntry 64 fixed
 struct PakEntrySlot 4
   entry 0 ptr PakEntry
@@ -1167,8 +1174,6 @@ struct PakNote 76
   port    16 u8
   file    17 u8
   name    18 u8[14]
-  image   36 u32
-  bound   40 u32
   length  64 u32
   enabled 72 s32
 struct PakNoteHandle 4
@@ -1749,23 +1754,39 @@ extend paks
 #   (mode ? 6 : 0) + player) to 44-byte records; a record's handle word points at a heap handle slot whose first word is the payload address of
 #   the ghost block, an 88-byte header followed by the payload. The raw_ members hold bytes of the on-disk header and record no code reads here
 #   (the callees copy them whole).
+#   (round 5, U2-ghost-slots: ghost_load_inflate, ghost_slot_bind, pak_ghost_compress) the header of a ghost note image: the checksum word +0 of the 64
+#   bytes from +4, the format byte +4 (0x11), the loaded flag +5 (ghost_load_inflate sets it), the player / mode / name / two ident words / score the
+#   pak entry copies, +60 the length of the deflated stream that follows the header at +88, +64 the length of the inflated samples (three arrays of
+#   `tail` bytes), +68 / +72 the checksums of the stream and of the samples, +76 the inflated samples (a byte buffer in its own heap block, reached
+#   through a handle slot), +80 head and +84 tail (the entry count). The halfword +36 is cleared before the block is compressed.
 struct GhostHeader 88
-  raw_0  0  u8[6]
+  checksum 0 u32
+  format 4  u8
+  loaded 5  s8
   player 6  s8
   mode   7  u8
   raw_8  8  u8[14]
   name   22 u8[13]
-  raw_35 35 u8[5]
-  ident  40 u8[8]
+  raw_35 35 u8
+  cleared_36 36 s16
+  raw_38 38 u8[2]
+  ident_a 40 s32
+  ident_b 44 s32
   raw_48 48 u8[8]
   score  56 f32
   bytes  60 u32
-  raw_64 64 u8[12]
-  offset 76 u32
+  samples_bytes 64 s32
+  stream_sum 68 u32
+  samples_sum 72 u32
+  offset 76 ptr
   head   80 u32
   tail   84 u32
 struct GhostHandle 4
   header 0 ptr GhostHeader
+#   (round 5, U2-ghost-slots) the handle slot of the inflated samples of a ghost block (ghost_load_inflate: heap_handle_alloc's slot, its word the
+#   payload of the byte buffer the header's +76 names)
+struct GhostDataHandle 4
+  samples 0 ptr
 struct GhostRecord 44
   raw_0  0  u8[8]
   player 8  s8
@@ -2517,3 +2538,15 @@ struct FogColor 3
   b 2 u8
 extend battle_state
   fog 4 FogColor[19:3]
+# ---- round 5, lane r5-U2-ghost-slots (results_screen_mode_set).
+#   the box rectangles of the post-race screens: for a player count n (1..4) the four records of 48 bytes from 0x801148E8 + (n - 1) * 48, one box per
+#   human player (results_screen_mode_set places the per-player boxes with them: x, y, width, height, then four bytes no code reads here)
+struct ResultsBox 12
+  x      0 s16
+  y      2 s16
+  w      4 s16
+  h      6 s16
+  raw_8  8 u8[4]
+root results_player_boxes 0x801148E8 ResultsBox 16 fixed
+#   the row cursor of the ghost save screen (ghost_save_update steps it 0..3 with wrapping; results_screen_mode_set clears it on entering mode 4)
+global ghost_save_row 0x80144DA0 s32
