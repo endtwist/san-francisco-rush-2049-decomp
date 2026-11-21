@@ -2586,28 +2586,15 @@ root results_player_boxes 0x801148E8 ResultsBox 16 fixed
 #   the row cursor of the ghost save screen (ghost_save_update steps it 0..3 with wrapping; results_screen_mode_set clears it on entering mode 4)
 global ghost_save_row 0x80144DA0 s32
 # ---- round 5, U1-render-chain
-#   trk_scenery_cull (game/track/trk_scenery_cull.c): the road-stretch boxes (104 bytes, the table the word at 0x80149B80 points at): the centre the camera is
-#   measured from (+0x34), the link to the next box (+0x44, -1 ends the chain) and the limits of the box around the centre (x, z both ways, y below; max_y
-#   only scales the height test). The per-track scenery masks are rodata of the data block: one 128-bit row (four words, a bit per scenery node) per road
+#   trk_scenery_cull (game/track/trk_scenery_cull.c): the road-stretch boxes are the ModelNode records behind scene_boxes (pos is the centre the camera is
+#   measured from, sibling the link to the next box, -1 ends the chain, minimum / maximum the limits of the box around the centre; maximum[1] only scales
+#   the height test). The per-track scenery masks are rodata of the data block: one 128-bit row (four words, a bit per scenery node) per road
 #   stretch, the rows of the 19 tracks one after the other from 0x8011B898; the row used when no stretch matches (all bits set) is at 0x8011E75C; the
 #   scenery node count of each track follows the rows (0x8011E748, a byte per track).
-struct SceneBox 104
-  centre 52 f32[3]
-  next   68 s16
-  min_x  80 f32
-  min_y  84 f32
-  min_z  88 f32
-  max_x  92 f32
-  max_y  96 f32
-  max_z  100 f32
-struct SceneBoxTable 26624 heap
-  box 0 SceneBox[256:104]
-global scene_boxes 0x80149B80 ptr
-ptrglobal scene_boxes SceneBoxTable
 array scenery_masks 0x8011B898 u32 2988 fixed
 array scenery_mask_none 0x8011E75C u32 4 fixed
 array scenery_node_count 0x8011E748 u8 19 fixed
-#   the table holds the boxes of one track (the chains of the recorded sessions reach box 154; the mask rows are indexed by the position in the chain, at most 122)
+#   (the chains of the recorded sessions reach box 154; the mask rows are indexed by the position in the chain, at most 122)
 #   the first scenery node of the track (a node index, s16 at 0x80149D90) and the switch that turns all scenery off (s8 at 0x8014061A)
 #   (the state map block at 0x80149D90 holds this halfword and, 64 bytes on, the length word of the text command queue written by text_draw_string)
 global scenery_first 0x80149D90 s16

@@ -14,7 +14,7 @@
  * ROM: 0x800AC3D8 (648 bytes)
  *
  * Native: the nodes are ModelNode records (venue_native.h), the node being made is kept in model_node_current, the id of the first scene node in
- * unk_80149D90.unk_0. The filter call venue_object_spawn_node is a NAT_CALL (the registry call under the harness, the direct call at the switch); the
+ * scenery_first. The filter call venue_object_spawn_node is a NAT_CALL (the registry call under the harness, the direct call at the switch); the
  * scene node calls take the node's matrix and box by address.
  */
 #include "pp_rt.h"
@@ -65,8 +65,8 @@ void pp_model_node_tree_create(ModelNode *node, s16 parent)
                     NAT_CALL(model_bbox_vertices(nat_map_n64(&current->minimum[0]), nat_map_n64(&current->maximum[0]), (s16)result),
                              (model_bbox_vertices)(current->minimum, current->maximum, (s16)result));
             }
-            if (unk_80149D90.unk_0 == -1)
-                unk_80149D90.unk_0 = (s16)result;
+            if (scenery_first == -1)
+                scenery_first = (s16)result;
             if (first == -1)
                 first = (s16)result;
         }

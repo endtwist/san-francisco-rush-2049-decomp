@@ -36,34 +36,40 @@ static const u16 mask_first_row[SCENERY_TRACKS] = {
     0, 117, 234, 351, 472, 575, 697, 698, 699, 700, 701, 715, 716, 717, 718, 719, 720, 721, 722
 };
 
-/* the box that holds the position closest to it: its ordinal in the chain, -1 when none does */
-static s32 stretch_find(const SceneBoxTable *boxes, const f32 *pos)
+/* the road box `index` of the chain behind scene_boxes: a ModelNode record (104 bytes) made at its N64 address */
+static ModelNode *box_at(s32 index)
 {
-    const SceneBox *box = &boxes->box[0];
+    return (ModelNode *)nat_obj_at(NAT_SID_ModelNode, scene_boxes + (u32)index * 104u);
+}
+
+/* the box that holds the position closest to it: its ordinal in the chain, -1 when none does */
+static s32 stretch_find(const f32 *pos)
+{
+    const ModelNode *box = box_at(0);
     s32 best = -1;
     s32 counter = 0;
     f32 best_score = 0.0f;
 
     for (;;) {
-        f32 dx = pos[0] - box->centre[0];
-        f32 dy = pos[1] - box->centre[1];
-        f32 dz = pos[2] - box->centre[2];
+        f32 dx = pos[0] - box->pos[0];
+        f32 dy = pos[1] - box->pos[1];
+        f32 dz = pos[2] - box->pos[2];
 
-        if (box->min_x <= dx && dx <= box->max_x && box->min_y <= dy && box->min_z <= dz && dz <= box->max_z) {
+        if (box->minimum[0] <= dx && dx <= box->maximum[0] && box->minimum[1] <= dy && box->minimum[2] <= dz && dz <= box->maximum[2]) {
             f32 ground = sqrtf(dz * dz + dx * dx);
             f32 score = ground;
 
-            if (box->max_y * 0.75f < dy)
-                score = ground + (dy - box->min_y);
+            if (box->maximum[1] * 0.75f < dy)
+                score = ground + (dy - box->minimum[1]);
             if (best < 0 || score < best_score) {
                 best = counter;
                 best_score = score;
             }
         }
-        if (box->next < 0)
+        if (box->sibling < 0)
             break;
         counter++;
-        box = &NAT_AT(boxes->box, box->next);
+        box = box_at(box->sibling);
     }
     return best;
 }
@@ -78,9 +84,9 @@ s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all)
     u32 bits = 1;
 
     (void)vp;
-    if (scene_boxes == NULL)
+    if (scene_boxes == 0)
         return -1;
-    best = stretch_find(scene_boxes, pos);
+    best = stretch_find(pos);
     track = track_index;
     if (best >= 0) {
         if (track < 0 || track >= SCENERY_TRACKS)
@@ -124,8 +130,6 @@ PPRet pp_thunk_trk_scenery_cull(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r);
     f32 eye[3];
 
-    if (scene_boxes != NULL)
-        scene_boxes = (SceneBoxTable *)nat_obj_at(NAT_SID_SceneBoxTable, nat_map_n64(scene_boxes));
     nat_f32_in(eye, a[1].v.i, 3);
     if (rdl_scenery_cull_hook)
         r.i = (u32)rdl_scenery_cull_hook((int)a[0].v.i, eye, (int)a[2].v.i);

@@ -78,8 +78,8 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     entry->track = header->player;
     entry->hhigh = header->mode;
     NAT_CALL(rom_memcpy(nat_map_n64(&entry->name[0]), nat_map_n64(&header->name[0]), 13), memcpy(entry->name, header->name, 13));
-    entry->ident_a = (s32)nat_be32(header->ident, 0);
-    entry->ident_b = (s32)nat_be32(header->ident, 4);
+    entry->ident_a = header->ident_a;
+    entry->ident_b = header->ident_b;
     entry->score = header->score;
     pak_note_image_free(nat_map_n64(handle));
     entry->image = NULL;

@@ -2744,7 +2744,7 @@ or_enable_t or_enable[4];
 Rect16 view_rect_quad_bl;
 stick_dpad_t stick_dpad[4];
 Rect16 view_rect_quad_br;
-SceneBoxTable *scene_boxes;
+u32 scene_boxes;
 options_menu_80149B84_t options_menu_80149B84;
 PadRepeatTs pad_repeat_ts[4];
 s16 scenery_first;
@@ -43100,2065 +43100,6 @@ _Static_assert(offsetof(ResultsBox, y) == 2, "ResultsBox.y");
 _Static_assert(offsetof(ResultsBox, w) == 4, "ResultsBox.w");
 _Static_assert(offsetof(ResultsBox, h) == 6, "ResultsBox.h");
 _Static_assert(offsetof(ResultsBox, raw_8) == 8, "ResultsBox.raw_8");
-_Static_assert(sizeof(SceneBox) == 40, "SceneBox size");
-_Static_assert(offsetof(SceneBox, centre) == 0, "SceneBox.centre");
-_Static_assert(offsetof(SceneBox, next) == 12, "SceneBox.next");
-_Static_assert(offsetof(SceneBox, min_x) == 16, "SceneBox.min_x");
-_Static_assert(offsetof(SceneBox, min_y) == 20, "SceneBox.min_y");
-_Static_assert(offsetof(SceneBox, min_z) == 24, "SceneBox.min_z");
-_Static_assert(offsetof(SceneBox, max_x) == 28, "SceneBox.max_x");
-_Static_assert(offsetof(SceneBox, max_y) == 32, "SceneBox.max_y");
-_Static_assert(offsetof(SceneBox, max_z) == 36, "SceneBox.max_z");
-_Static_assert(sizeof(SceneBoxTable) == 10240, "SceneBoxTable size");
-_Static_assert(offsetof(SceneBoxTable, box) == 0, "SceneBoxTable.box");
-_Static_assert(offsetof(SceneBoxTable, box[0].centre) == 0, "SceneBoxTable.box[0].centre");
-_Static_assert(offsetof(SceneBoxTable, box[0].next) == 12, "SceneBoxTable.box[0].next");
-_Static_assert(offsetof(SceneBoxTable, box[0].min_x) == 16, "SceneBoxTable.box[0].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[0].min_y) == 20, "SceneBoxTable.box[0].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[0].min_z) == 24, "SceneBoxTable.box[0].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[0].max_x) == 28, "SceneBoxTable.box[0].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[0].max_y) == 32, "SceneBoxTable.box[0].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[0].max_z) == 36, "SceneBoxTable.box[0].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[1].centre) == 40, "SceneBoxTable.box[1].centre");
-_Static_assert(offsetof(SceneBoxTable, box[1].next) == 52, "SceneBoxTable.box[1].next");
-_Static_assert(offsetof(SceneBoxTable, box[1].min_x) == 56, "SceneBoxTable.box[1].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[1].min_y) == 60, "SceneBoxTable.box[1].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[1].min_z) == 64, "SceneBoxTable.box[1].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[1].max_x) == 68, "SceneBoxTable.box[1].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[1].max_y) == 72, "SceneBoxTable.box[1].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[1].max_z) == 76, "SceneBoxTable.box[1].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[2].centre) == 80, "SceneBoxTable.box[2].centre");
-_Static_assert(offsetof(SceneBoxTable, box[2].next) == 92, "SceneBoxTable.box[2].next");
-_Static_assert(offsetof(SceneBoxTable, box[2].min_x) == 96, "SceneBoxTable.box[2].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[2].min_y) == 100, "SceneBoxTable.box[2].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[2].min_z) == 104, "SceneBoxTable.box[2].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[2].max_x) == 108, "SceneBoxTable.box[2].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[2].max_y) == 112, "SceneBoxTable.box[2].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[2].max_z) == 116, "SceneBoxTable.box[2].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[3].centre) == 120, "SceneBoxTable.box[3].centre");
-_Static_assert(offsetof(SceneBoxTable, box[3].next) == 132, "SceneBoxTable.box[3].next");
-_Static_assert(offsetof(SceneBoxTable, box[3].min_x) == 136, "SceneBoxTable.box[3].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[3].min_y) == 140, "SceneBoxTable.box[3].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[3].min_z) == 144, "SceneBoxTable.box[3].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[3].max_x) == 148, "SceneBoxTable.box[3].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[3].max_y) == 152, "SceneBoxTable.box[3].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[3].max_z) == 156, "SceneBoxTable.box[3].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[4].centre) == 160, "SceneBoxTable.box[4].centre");
-_Static_assert(offsetof(SceneBoxTable, box[4].next) == 172, "SceneBoxTable.box[4].next");
-_Static_assert(offsetof(SceneBoxTable, box[4].min_x) == 176, "SceneBoxTable.box[4].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[4].min_y) == 180, "SceneBoxTable.box[4].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[4].min_z) == 184, "SceneBoxTable.box[4].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[4].max_x) == 188, "SceneBoxTable.box[4].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[4].max_y) == 192, "SceneBoxTable.box[4].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[4].max_z) == 196, "SceneBoxTable.box[4].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[5].centre) == 200, "SceneBoxTable.box[5].centre");
-_Static_assert(offsetof(SceneBoxTable, box[5].next) == 212, "SceneBoxTable.box[5].next");
-_Static_assert(offsetof(SceneBoxTable, box[5].min_x) == 216, "SceneBoxTable.box[5].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[5].min_y) == 220, "SceneBoxTable.box[5].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[5].min_z) == 224, "SceneBoxTable.box[5].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[5].max_x) == 228, "SceneBoxTable.box[5].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[5].max_y) == 232, "SceneBoxTable.box[5].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[5].max_z) == 236, "SceneBoxTable.box[5].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[6].centre) == 240, "SceneBoxTable.box[6].centre");
-_Static_assert(offsetof(SceneBoxTable, box[6].next) == 252, "SceneBoxTable.box[6].next");
-_Static_assert(offsetof(SceneBoxTable, box[6].min_x) == 256, "SceneBoxTable.box[6].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[6].min_y) == 260, "SceneBoxTable.box[6].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[6].min_z) == 264, "SceneBoxTable.box[6].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[6].max_x) == 268, "SceneBoxTable.box[6].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[6].max_y) == 272, "SceneBoxTable.box[6].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[6].max_z) == 276, "SceneBoxTable.box[6].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[7].centre) == 280, "SceneBoxTable.box[7].centre");
-_Static_assert(offsetof(SceneBoxTable, box[7].next) == 292, "SceneBoxTable.box[7].next");
-_Static_assert(offsetof(SceneBoxTable, box[7].min_x) == 296, "SceneBoxTable.box[7].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[7].min_y) == 300, "SceneBoxTable.box[7].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[7].min_z) == 304, "SceneBoxTable.box[7].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[7].max_x) == 308, "SceneBoxTable.box[7].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[7].max_y) == 312, "SceneBoxTable.box[7].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[7].max_z) == 316, "SceneBoxTable.box[7].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[8].centre) == 320, "SceneBoxTable.box[8].centre");
-_Static_assert(offsetof(SceneBoxTable, box[8].next) == 332, "SceneBoxTable.box[8].next");
-_Static_assert(offsetof(SceneBoxTable, box[8].min_x) == 336, "SceneBoxTable.box[8].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[8].min_y) == 340, "SceneBoxTable.box[8].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[8].min_z) == 344, "SceneBoxTable.box[8].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[8].max_x) == 348, "SceneBoxTable.box[8].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[8].max_y) == 352, "SceneBoxTable.box[8].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[8].max_z) == 356, "SceneBoxTable.box[8].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[9].centre) == 360, "SceneBoxTable.box[9].centre");
-_Static_assert(offsetof(SceneBoxTable, box[9].next) == 372, "SceneBoxTable.box[9].next");
-_Static_assert(offsetof(SceneBoxTable, box[9].min_x) == 376, "SceneBoxTable.box[9].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[9].min_y) == 380, "SceneBoxTable.box[9].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[9].min_z) == 384, "SceneBoxTable.box[9].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[9].max_x) == 388, "SceneBoxTable.box[9].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[9].max_y) == 392, "SceneBoxTable.box[9].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[9].max_z) == 396, "SceneBoxTable.box[9].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[10].centre) == 400, "SceneBoxTable.box[10].centre");
-_Static_assert(offsetof(SceneBoxTable, box[10].next) == 412, "SceneBoxTable.box[10].next");
-_Static_assert(offsetof(SceneBoxTable, box[10].min_x) == 416, "SceneBoxTable.box[10].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[10].min_y) == 420, "SceneBoxTable.box[10].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[10].min_z) == 424, "SceneBoxTable.box[10].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[10].max_x) == 428, "SceneBoxTable.box[10].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[10].max_y) == 432, "SceneBoxTable.box[10].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[10].max_z) == 436, "SceneBoxTable.box[10].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[11].centre) == 440, "SceneBoxTable.box[11].centre");
-_Static_assert(offsetof(SceneBoxTable, box[11].next) == 452, "SceneBoxTable.box[11].next");
-_Static_assert(offsetof(SceneBoxTable, box[11].min_x) == 456, "SceneBoxTable.box[11].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[11].min_y) == 460, "SceneBoxTable.box[11].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[11].min_z) == 464, "SceneBoxTable.box[11].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[11].max_x) == 468, "SceneBoxTable.box[11].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[11].max_y) == 472, "SceneBoxTable.box[11].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[11].max_z) == 476, "SceneBoxTable.box[11].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[12].centre) == 480, "SceneBoxTable.box[12].centre");
-_Static_assert(offsetof(SceneBoxTable, box[12].next) == 492, "SceneBoxTable.box[12].next");
-_Static_assert(offsetof(SceneBoxTable, box[12].min_x) == 496, "SceneBoxTable.box[12].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[12].min_y) == 500, "SceneBoxTable.box[12].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[12].min_z) == 504, "SceneBoxTable.box[12].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[12].max_x) == 508, "SceneBoxTable.box[12].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[12].max_y) == 512, "SceneBoxTable.box[12].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[12].max_z) == 516, "SceneBoxTable.box[12].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[13].centre) == 520, "SceneBoxTable.box[13].centre");
-_Static_assert(offsetof(SceneBoxTable, box[13].next) == 532, "SceneBoxTable.box[13].next");
-_Static_assert(offsetof(SceneBoxTable, box[13].min_x) == 536, "SceneBoxTable.box[13].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[13].min_y) == 540, "SceneBoxTable.box[13].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[13].min_z) == 544, "SceneBoxTable.box[13].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[13].max_x) == 548, "SceneBoxTable.box[13].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[13].max_y) == 552, "SceneBoxTable.box[13].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[13].max_z) == 556, "SceneBoxTable.box[13].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[14].centre) == 560, "SceneBoxTable.box[14].centre");
-_Static_assert(offsetof(SceneBoxTable, box[14].next) == 572, "SceneBoxTable.box[14].next");
-_Static_assert(offsetof(SceneBoxTable, box[14].min_x) == 576, "SceneBoxTable.box[14].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[14].min_y) == 580, "SceneBoxTable.box[14].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[14].min_z) == 584, "SceneBoxTable.box[14].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[14].max_x) == 588, "SceneBoxTable.box[14].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[14].max_y) == 592, "SceneBoxTable.box[14].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[14].max_z) == 596, "SceneBoxTable.box[14].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[15].centre) == 600, "SceneBoxTable.box[15].centre");
-_Static_assert(offsetof(SceneBoxTable, box[15].next) == 612, "SceneBoxTable.box[15].next");
-_Static_assert(offsetof(SceneBoxTable, box[15].min_x) == 616, "SceneBoxTable.box[15].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[15].min_y) == 620, "SceneBoxTable.box[15].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[15].min_z) == 624, "SceneBoxTable.box[15].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[15].max_x) == 628, "SceneBoxTable.box[15].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[15].max_y) == 632, "SceneBoxTable.box[15].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[15].max_z) == 636, "SceneBoxTable.box[15].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[16].centre) == 640, "SceneBoxTable.box[16].centre");
-_Static_assert(offsetof(SceneBoxTable, box[16].next) == 652, "SceneBoxTable.box[16].next");
-_Static_assert(offsetof(SceneBoxTable, box[16].min_x) == 656, "SceneBoxTable.box[16].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[16].min_y) == 660, "SceneBoxTable.box[16].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[16].min_z) == 664, "SceneBoxTable.box[16].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[16].max_x) == 668, "SceneBoxTable.box[16].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[16].max_y) == 672, "SceneBoxTable.box[16].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[16].max_z) == 676, "SceneBoxTable.box[16].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[17].centre) == 680, "SceneBoxTable.box[17].centre");
-_Static_assert(offsetof(SceneBoxTable, box[17].next) == 692, "SceneBoxTable.box[17].next");
-_Static_assert(offsetof(SceneBoxTable, box[17].min_x) == 696, "SceneBoxTable.box[17].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[17].min_y) == 700, "SceneBoxTable.box[17].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[17].min_z) == 704, "SceneBoxTable.box[17].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[17].max_x) == 708, "SceneBoxTable.box[17].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[17].max_y) == 712, "SceneBoxTable.box[17].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[17].max_z) == 716, "SceneBoxTable.box[17].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[18].centre) == 720, "SceneBoxTable.box[18].centre");
-_Static_assert(offsetof(SceneBoxTable, box[18].next) == 732, "SceneBoxTable.box[18].next");
-_Static_assert(offsetof(SceneBoxTable, box[18].min_x) == 736, "SceneBoxTable.box[18].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[18].min_y) == 740, "SceneBoxTable.box[18].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[18].min_z) == 744, "SceneBoxTable.box[18].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[18].max_x) == 748, "SceneBoxTable.box[18].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[18].max_y) == 752, "SceneBoxTable.box[18].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[18].max_z) == 756, "SceneBoxTable.box[18].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[19].centre) == 760, "SceneBoxTable.box[19].centre");
-_Static_assert(offsetof(SceneBoxTable, box[19].next) == 772, "SceneBoxTable.box[19].next");
-_Static_assert(offsetof(SceneBoxTable, box[19].min_x) == 776, "SceneBoxTable.box[19].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[19].min_y) == 780, "SceneBoxTable.box[19].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[19].min_z) == 784, "SceneBoxTable.box[19].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[19].max_x) == 788, "SceneBoxTable.box[19].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[19].max_y) == 792, "SceneBoxTable.box[19].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[19].max_z) == 796, "SceneBoxTable.box[19].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[20].centre) == 800, "SceneBoxTable.box[20].centre");
-_Static_assert(offsetof(SceneBoxTable, box[20].next) == 812, "SceneBoxTable.box[20].next");
-_Static_assert(offsetof(SceneBoxTable, box[20].min_x) == 816, "SceneBoxTable.box[20].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[20].min_y) == 820, "SceneBoxTable.box[20].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[20].min_z) == 824, "SceneBoxTable.box[20].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[20].max_x) == 828, "SceneBoxTable.box[20].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[20].max_y) == 832, "SceneBoxTable.box[20].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[20].max_z) == 836, "SceneBoxTable.box[20].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[21].centre) == 840, "SceneBoxTable.box[21].centre");
-_Static_assert(offsetof(SceneBoxTable, box[21].next) == 852, "SceneBoxTable.box[21].next");
-_Static_assert(offsetof(SceneBoxTable, box[21].min_x) == 856, "SceneBoxTable.box[21].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[21].min_y) == 860, "SceneBoxTable.box[21].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[21].min_z) == 864, "SceneBoxTable.box[21].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[21].max_x) == 868, "SceneBoxTable.box[21].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[21].max_y) == 872, "SceneBoxTable.box[21].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[21].max_z) == 876, "SceneBoxTable.box[21].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[22].centre) == 880, "SceneBoxTable.box[22].centre");
-_Static_assert(offsetof(SceneBoxTable, box[22].next) == 892, "SceneBoxTable.box[22].next");
-_Static_assert(offsetof(SceneBoxTable, box[22].min_x) == 896, "SceneBoxTable.box[22].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[22].min_y) == 900, "SceneBoxTable.box[22].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[22].min_z) == 904, "SceneBoxTable.box[22].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[22].max_x) == 908, "SceneBoxTable.box[22].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[22].max_y) == 912, "SceneBoxTable.box[22].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[22].max_z) == 916, "SceneBoxTable.box[22].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[23].centre) == 920, "SceneBoxTable.box[23].centre");
-_Static_assert(offsetof(SceneBoxTable, box[23].next) == 932, "SceneBoxTable.box[23].next");
-_Static_assert(offsetof(SceneBoxTable, box[23].min_x) == 936, "SceneBoxTable.box[23].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[23].min_y) == 940, "SceneBoxTable.box[23].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[23].min_z) == 944, "SceneBoxTable.box[23].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[23].max_x) == 948, "SceneBoxTable.box[23].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[23].max_y) == 952, "SceneBoxTable.box[23].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[23].max_z) == 956, "SceneBoxTable.box[23].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[24].centre) == 960, "SceneBoxTable.box[24].centre");
-_Static_assert(offsetof(SceneBoxTable, box[24].next) == 972, "SceneBoxTable.box[24].next");
-_Static_assert(offsetof(SceneBoxTable, box[24].min_x) == 976, "SceneBoxTable.box[24].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[24].min_y) == 980, "SceneBoxTable.box[24].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[24].min_z) == 984, "SceneBoxTable.box[24].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[24].max_x) == 988, "SceneBoxTable.box[24].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[24].max_y) == 992, "SceneBoxTable.box[24].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[24].max_z) == 996, "SceneBoxTable.box[24].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[25].centre) == 1000, "SceneBoxTable.box[25].centre");
-_Static_assert(offsetof(SceneBoxTable, box[25].next) == 1012, "SceneBoxTable.box[25].next");
-_Static_assert(offsetof(SceneBoxTable, box[25].min_x) == 1016, "SceneBoxTable.box[25].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[25].min_y) == 1020, "SceneBoxTable.box[25].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[25].min_z) == 1024, "SceneBoxTable.box[25].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[25].max_x) == 1028, "SceneBoxTable.box[25].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[25].max_y) == 1032, "SceneBoxTable.box[25].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[25].max_z) == 1036, "SceneBoxTable.box[25].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[26].centre) == 1040, "SceneBoxTable.box[26].centre");
-_Static_assert(offsetof(SceneBoxTable, box[26].next) == 1052, "SceneBoxTable.box[26].next");
-_Static_assert(offsetof(SceneBoxTable, box[26].min_x) == 1056, "SceneBoxTable.box[26].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[26].min_y) == 1060, "SceneBoxTable.box[26].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[26].min_z) == 1064, "SceneBoxTable.box[26].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[26].max_x) == 1068, "SceneBoxTable.box[26].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[26].max_y) == 1072, "SceneBoxTable.box[26].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[26].max_z) == 1076, "SceneBoxTable.box[26].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[27].centre) == 1080, "SceneBoxTable.box[27].centre");
-_Static_assert(offsetof(SceneBoxTable, box[27].next) == 1092, "SceneBoxTable.box[27].next");
-_Static_assert(offsetof(SceneBoxTable, box[27].min_x) == 1096, "SceneBoxTable.box[27].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[27].min_y) == 1100, "SceneBoxTable.box[27].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[27].min_z) == 1104, "SceneBoxTable.box[27].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[27].max_x) == 1108, "SceneBoxTable.box[27].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[27].max_y) == 1112, "SceneBoxTable.box[27].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[27].max_z) == 1116, "SceneBoxTable.box[27].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[28].centre) == 1120, "SceneBoxTable.box[28].centre");
-_Static_assert(offsetof(SceneBoxTable, box[28].next) == 1132, "SceneBoxTable.box[28].next");
-_Static_assert(offsetof(SceneBoxTable, box[28].min_x) == 1136, "SceneBoxTable.box[28].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[28].min_y) == 1140, "SceneBoxTable.box[28].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[28].min_z) == 1144, "SceneBoxTable.box[28].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[28].max_x) == 1148, "SceneBoxTable.box[28].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[28].max_y) == 1152, "SceneBoxTable.box[28].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[28].max_z) == 1156, "SceneBoxTable.box[28].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[29].centre) == 1160, "SceneBoxTable.box[29].centre");
-_Static_assert(offsetof(SceneBoxTable, box[29].next) == 1172, "SceneBoxTable.box[29].next");
-_Static_assert(offsetof(SceneBoxTable, box[29].min_x) == 1176, "SceneBoxTable.box[29].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[29].min_y) == 1180, "SceneBoxTable.box[29].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[29].min_z) == 1184, "SceneBoxTable.box[29].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[29].max_x) == 1188, "SceneBoxTable.box[29].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[29].max_y) == 1192, "SceneBoxTable.box[29].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[29].max_z) == 1196, "SceneBoxTable.box[29].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[30].centre) == 1200, "SceneBoxTable.box[30].centre");
-_Static_assert(offsetof(SceneBoxTable, box[30].next) == 1212, "SceneBoxTable.box[30].next");
-_Static_assert(offsetof(SceneBoxTable, box[30].min_x) == 1216, "SceneBoxTable.box[30].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[30].min_y) == 1220, "SceneBoxTable.box[30].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[30].min_z) == 1224, "SceneBoxTable.box[30].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[30].max_x) == 1228, "SceneBoxTable.box[30].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[30].max_y) == 1232, "SceneBoxTable.box[30].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[30].max_z) == 1236, "SceneBoxTable.box[30].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[31].centre) == 1240, "SceneBoxTable.box[31].centre");
-_Static_assert(offsetof(SceneBoxTable, box[31].next) == 1252, "SceneBoxTable.box[31].next");
-_Static_assert(offsetof(SceneBoxTable, box[31].min_x) == 1256, "SceneBoxTable.box[31].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[31].min_y) == 1260, "SceneBoxTable.box[31].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[31].min_z) == 1264, "SceneBoxTable.box[31].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[31].max_x) == 1268, "SceneBoxTable.box[31].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[31].max_y) == 1272, "SceneBoxTable.box[31].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[31].max_z) == 1276, "SceneBoxTable.box[31].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[32].centre) == 1280, "SceneBoxTable.box[32].centre");
-_Static_assert(offsetof(SceneBoxTable, box[32].next) == 1292, "SceneBoxTable.box[32].next");
-_Static_assert(offsetof(SceneBoxTable, box[32].min_x) == 1296, "SceneBoxTable.box[32].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[32].min_y) == 1300, "SceneBoxTable.box[32].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[32].min_z) == 1304, "SceneBoxTable.box[32].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[32].max_x) == 1308, "SceneBoxTable.box[32].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[32].max_y) == 1312, "SceneBoxTable.box[32].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[32].max_z) == 1316, "SceneBoxTable.box[32].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[33].centre) == 1320, "SceneBoxTable.box[33].centre");
-_Static_assert(offsetof(SceneBoxTable, box[33].next) == 1332, "SceneBoxTable.box[33].next");
-_Static_assert(offsetof(SceneBoxTable, box[33].min_x) == 1336, "SceneBoxTable.box[33].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[33].min_y) == 1340, "SceneBoxTable.box[33].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[33].min_z) == 1344, "SceneBoxTable.box[33].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[33].max_x) == 1348, "SceneBoxTable.box[33].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[33].max_y) == 1352, "SceneBoxTable.box[33].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[33].max_z) == 1356, "SceneBoxTable.box[33].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[34].centre) == 1360, "SceneBoxTable.box[34].centre");
-_Static_assert(offsetof(SceneBoxTable, box[34].next) == 1372, "SceneBoxTable.box[34].next");
-_Static_assert(offsetof(SceneBoxTable, box[34].min_x) == 1376, "SceneBoxTable.box[34].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[34].min_y) == 1380, "SceneBoxTable.box[34].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[34].min_z) == 1384, "SceneBoxTable.box[34].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[34].max_x) == 1388, "SceneBoxTable.box[34].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[34].max_y) == 1392, "SceneBoxTable.box[34].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[34].max_z) == 1396, "SceneBoxTable.box[34].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[35].centre) == 1400, "SceneBoxTable.box[35].centre");
-_Static_assert(offsetof(SceneBoxTable, box[35].next) == 1412, "SceneBoxTable.box[35].next");
-_Static_assert(offsetof(SceneBoxTable, box[35].min_x) == 1416, "SceneBoxTable.box[35].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[35].min_y) == 1420, "SceneBoxTable.box[35].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[35].min_z) == 1424, "SceneBoxTable.box[35].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[35].max_x) == 1428, "SceneBoxTable.box[35].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[35].max_y) == 1432, "SceneBoxTable.box[35].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[35].max_z) == 1436, "SceneBoxTable.box[35].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[36].centre) == 1440, "SceneBoxTable.box[36].centre");
-_Static_assert(offsetof(SceneBoxTable, box[36].next) == 1452, "SceneBoxTable.box[36].next");
-_Static_assert(offsetof(SceneBoxTable, box[36].min_x) == 1456, "SceneBoxTable.box[36].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[36].min_y) == 1460, "SceneBoxTable.box[36].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[36].min_z) == 1464, "SceneBoxTable.box[36].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[36].max_x) == 1468, "SceneBoxTable.box[36].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[36].max_y) == 1472, "SceneBoxTable.box[36].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[36].max_z) == 1476, "SceneBoxTable.box[36].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[37].centre) == 1480, "SceneBoxTable.box[37].centre");
-_Static_assert(offsetof(SceneBoxTable, box[37].next) == 1492, "SceneBoxTable.box[37].next");
-_Static_assert(offsetof(SceneBoxTable, box[37].min_x) == 1496, "SceneBoxTable.box[37].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[37].min_y) == 1500, "SceneBoxTable.box[37].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[37].min_z) == 1504, "SceneBoxTable.box[37].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[37].max_x) == 1508, "SceneBoxTable.box[37].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[37].max_y) == 1512, "SceneBoxTable.box[37].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[37].max_z) == 1516, "SceneBoxTable.box[37].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[38].centre) == 1520, "SceneBoxTable.box[38].centre");
-_Static_assert(offsetof(SceneBoxTable, box[38].next) == 1532, "SceneBoxTable.box[38].next");
-_Static_assert(offsetof(SceneBoxTable, box[38].min_x) == 1536, "SceneBoxTable.box[38].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[38].min_y) == 1540, "SceneBoxTable.box[38].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[38].min_z) == 1544, "SceneBoxTable.box[38].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[38].max_x) == 1548, "SceneBoxTable.box[38].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[38].max_y) == 1552, "SceneBoxTable.box[38].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[38].max_z) == 1556, "SceneBoxTable.box[38].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[39].centre) == 1560, "SceneBoxTable.box[39].centre");
-_Static_assert(offsetof(SceneBoxTable, box[39].next) == 1572, "SceneBoxTable.box[39].next");
-_Static_assert(offsetof(SceneBoxTable, box[39].min_x) == 1576, "SceneBoxTable.box[39].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[39].min_y) == 1580, "SceneBoxTable.box[39].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[39].min_z) == 1584, "SceneBoxTable.box[39].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[39].max_x) == 1588, "SceneBoxTable.box[39].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[39].max_y) == 1592, "SceneBoxTable.box[39].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[39].max_z) == 1596, "SceneBoxTable.box[39].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[40].centre) == 1600, "SceneBoxTable.box[40].centre");
-_Static_assert(offsetof(SceneBoxTable, box[40].next) == 1612, "SceneBoxTable.box[40].next");
-_Static_assert(offsetof(SceneBoxTable, box[40].min_x) == 1616, "SceneBoxTable.box[40].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[40].min_y) == 1620, "SceneBoxTable.box[40].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[40].min_z) == 1624, "SceneBoxTable.box[40].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[40].max_x) == 1628, "SceneBoxTable.box[40].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[40].max_y) == 1632, "SceneBoxTable.box[40].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[40].max_z) == 1636, "SceneBoxTable.box[40].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[41].centre) == 1640, "SceneBoxTable.box[41].centre");
-_Static_assert(offsetof(SceneBoxTable, box[41].next) == 1652, "SceneBoxTable.box[41].next");
-_Static_assert(offsetof(SceneBoxTable, box[41].min_x) == 1656, "SceneBoxTable.box[41].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[41].min_y) == 1660, "SceneBoxTable.box[41].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[41].min_z) == 1664, "SceneBoxTable.box[41].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[41].max_x) == 1668, "SceneBoxTable.box[41].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[41].max_y) == 1672, "SceneBoxTable.box[41].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[41].max_z) == 1676, "SceneBoxTable.box[41].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[42].centre) == 1680, "SceneBoxTable.box[42].centre");
-_Static_assert(offsetof(SceneBoxTable, box[42].next) == 1692, "SceneBoxTable.box[42].next");
-_Static_assert(offsetof(SceneBoxTable, box[42].min_x) == 1696, "SceneBoxTable.box[42].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[42].min_y) == 1700, "SceneBoxTable.box[42].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[42].min_z) == 1704, "SceneBoxTable.box[42].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[42].max_x) == 1708, "SceneBoxTable.box[42].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[42].max_y) == 1712, "SceneBoxTable.box[42].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[42].max_z) == 1716, "SceneBoxTable.box[42].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[43].centre) == 1720, "SceneBoxTable.box[43].centre");
-_Static_assert(offsetof(SceneBoxTable, box[43].next) == 1732, "SceneBoxTable.box[43].next");
-_Static_assert(offsetof(SceneBoxTable, box[43].min_x) == 1736, "SceneBoxTable.box[43].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[43].min_y) == 1740, "SceneBoxTable.box[43].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[43].min_z) == 1744, "SceneBoxTable.box[43].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[43].max_x) == 1748, "SceneBoxTable.box[43].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[43].max_y) == 1752, "SceneBoxTable.box[43].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[43].max_z) == 1756, "SceneBoxTable.box[43].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[44].centre) == 1760, "SceneBoxTable.box[44].centre");
-_Static_assert(offsetof(SceneBoxTable, box[44].next) == 1772, "SceneBoxTable.box[44].next");
-_Static_assert(offsetof(SceneBoxTable, box[44].min_x) == 1776, "SceneBoxTable.box[44].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[44].min_y) == 1780, "SceneBoxTable.box[44].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[44].min_z) == 1784, "SceneBoxTable.box[44].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[44].max_x) == 1788, "SceneBoxTable.box[44].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[44].max_y) == 1792, "SceneBoxTable.box[44].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[44].max_z) == 1796, "SceneBoxTable.box[44].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[45].centre) == 1800, "SceneBoxTable.box[45].centre");
-_Static_assert(offsetof(SceneBoxTable, box[45].next) == 1812, "SceneBoxTable.box[45].next");
-_Static_assert(offsetof(SceneBoxTable, box[45].min_x) == 1816, "SceneBoxTable.box[45].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[45].min_y) == 1820, "SceneBoxTable.box[45].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[45].min_z) == 1824, "SceneBoxTable.box[45].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[45].max_x) == 1828, "SceneBoxTable.box[45].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[45].max_y) == 1832, "SceneBoxTable.box[45].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[45].max_z) == 1836, "SceneBoxTable.box[45].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[46].centre) == 1840, "SceneBoxTable.box[46].centre");
-_Static_assert(offsetof(SceneBoxTable, box[46].next) == 1852, "SceneBoxTable.box[46].next");
-_Static_assert(offsetof(SceneBoxTable, box[46].min_x) == 1856, "SceneBoxTable.box[46].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[46].min_y) == 1860, "SceneBoxTable.box[46].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[46].min_z) == 1864, "SceneBoxTable.box[46].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[46].max_x) == 1868, "SceneBoxTable.box[46].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[46].max_y) == 1872, "SceneBoxTable.box[46].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[46].max_z) == 1876, "SceneBoxTable.box[46].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[47].centre) == 1880, "SceneBoxTable.box[47].centre");
-_Static_assert(offsetof(SceneBoxTable, box[47].next) == 1892, "SceneBoxTable.box[47].next");
-_Static_assert(offsetof(SceneBoxTable, box[47].min_x) == 1896, "SceneBoxTable.box[47].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[47].min_y) == 1900, "SceneBoxTable.box[47].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[47].min_z) == 1904, "SceneBoxTable.box[47].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[47].max_x) == 1908, "SceneBoxTable.box[47].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[47].max_y) == 1912, "SceneBoxTable.box[47].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[47].max_z) == 1916, "SceneBoxTable.box[47].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[48].centre) == 1920, "SceneBoxTable.box[48].centre");
-_Static_assert(offsetof(SceneBoxTable, box[48].next) == 1932, "SceneBoxTable.box[48].next");
-_Static_assert(offsetof(SceneBoxTable, box[48].min_x) == 1936, "SceneBoxTable.box[48].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[48].min_y) == 1940, "SceneBoxTable.box[48].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[48].min_z) == 1944, "SceneBoxTable.box[48].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[48].max_x) == 1948, "SceneBoxTable.box[48].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[48].max_y) == 1952, "SceneBoxTable.box[48].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[48].max_z) == 1956, "SceneBoxTable.box[48].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[49].centre) == 1960, "SceneBoxTable.box[49].centre");
-_Static_assert(offsetof(SceneBoxTable, box[49].next) == 1972, "SceneBoxTable.box[49].next");
-_Static_assert(offsetof(SceneBoxTable, box[49].min_x) == 1976, "SceneBoxTable.box[49].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[49].min_y) == 1980, "SceneBoxTable.box[49].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[49].min_z) == 1984, "SceneBoxTable.box[49].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[49].max_x) == 1988, "SceneBoxTable.box[49].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[49].max_y) == 1992, "SceneBoxTable.box[49].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[49].max_z) == 1996, "SceneBoxTable.box[49].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[50].centre) == 2000, "SceneBoxTable.box[50].centre");
-_Static_assert(offsetof(SceneBoxTable, box[50].next) == 2012, "SceneBoxTable.box[50].next");
-_Static_assert(offsetof(SceneBoxTable, box[50].min_x) == 2016, "SceneBoxTable.box[50].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[50].min_y) == 2020, "SceneBoxTable.box[50].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[50].min_z) == 2024, "SceneBoxTable.box[50].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[50].max_x) == 2028, "SceneBoxTable.box[50].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[50].max_y) == 2032, "SceneBoxTable.box[50].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[50].max_z) == 2036, "SceneBoxTable.box[50].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[51].centre) == 2040, "SceneBoxTable.box[51].centre");
-_Static_assert(offsetof(SceneBoxTable, box[51].next) == 2052, "SceneBoxTable.box[51].next");
-_Static_assert(offsetof(SceneBoxTable, box[51].min_x) == 2056, "SceneBoxTable.box[51].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[51].min_y) == 2060, "SceneBoxTable.box[51].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[51].min_z) == 2064, "SceneBoxTable.box[51].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[51].max_x) == 2068, "SceneBoxTable.box[51].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[51].max_y) == 2072, "SceneBoxTable.box[51].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[51].max_z) == 2076, "SceneBoxTable.box[51].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[52].centre) == 2080, "SceneBoxTable.box[52].centre");
-_Static_assert(offsetof(SceneBoxTable, box[52].next) == 2092, "SceneBoxTable.box[52].next");
-_Static_assert(offsetof(SceneBoxTable, box[52].min_x) == 2096, "SceneBoxTable.box[52].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[52].min_y) == 2100, "SceneBoxTable.box[52].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[52].min_z) == 2104, "SceneBoxTable.box[52].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[52].max_x) == 2108, "SceneBoxTable.box[52].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[52].max_y) == 2112, "SceneBoxTable.box[52].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[52].max_z) == 2116, "SceneBoxTable.box[52].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[53].centre) == 2120, "SceneBoxTable.box[53].centre");
-_Static_assert(offsetof(SceneBoxTable, box[53].next) == 2132, "SceneBoxTable.box[53].next");
-_Static_assert(offsetof(SceneBoxTable, box[53].min_x) == 2136, "SceneBoxTable.box[53].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[53].min_y) == 2140, "SceneBoxTable.box[53].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[53].min_z) == 2144, "SceneBoxTable.box[53].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[53].max_x) == 2148, "SceneBoxTable.box[53].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[53].max_y) == 2152, "SceneBoxTable.box[53].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[53].max_z) == 2156, "SceneBoxTable.box[53].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[54].centre) == 2160, "SceneBoxTable.box[54].centre");
-_Static_assert(offsetof(SceneBoxTable, box[54].next) == 2172, "SceneBoxTable.box[54].next");
-_Static_assert(offsetof(SceneBoxTable, box[54].min_x) == 2176, "SceneBoxTable.box[54].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[54].min_y) == 2180, "SceneBoxTable.box[54].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[54].min_z) == 2184, "SceneBoxTable.box[54].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[54].max_x) == 2188, "SceneBoxTable.box[54].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[54].max_y) == 2192, "SceneBoxTable.box[54].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[54].max_z) == 2196, "SceneBoxTable.box[54].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[55].centre) == 2200, "SceneBoxTable.box[55].centre");
-_Static_assert(offsetof(SceneBoxTable, box[55].next) == 2212, "SceneBoxTable.box[55].next");
-_Static_assert(offsetof(SceneBoxTable, box[55].min_x) == 2216, "SceneBoxTable.box[55].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[55].min_y) == 2220, "SceneBoxTable.box[55].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[55].min_z) == 2224, "SceneBoxTable.box[55].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[55].max_x) == 2228, "SceneBoxTable.box[55].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[55].max_y) == 2232, "SceneBoxTable.box[55].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[55].max_z) == 2236, "SceneBoxTable.box[55].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[56].centre) == 2240, "SceneBoxTable.box[56].centre");
-_Static_assert(offsetof(SceneBoxTable, box[56].next) == 2252, "SceneBoxTable.box[56].next");
-_Static_assert(offsetof(SceneBoxTable, box[56].min_x) == 2256, "SceneBoxTable.box[56].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[56].min_y) == 2260, "SceneBoxTable.box[56].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[56].min_z) == 2264, "SceneBoxTable.box[56].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[56].max_x) == 2268, "SceneBoxTable.box[56].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[56].max_y) == 2272, "SceneBoxTable.box[56].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[56].max_z) == 2276, "SceneBoxTable.box[56].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[57].centre) == 2280, "SceneBoxTable.box[57].centre");
-_Static_assert(offsetof(SceneBoxTable, box[57].next) == 2292, "SceneBoxTable.box[57].next");
-_Static_assert(offsetof(SceneBoxTable, box[57].min_x) == 2296, "SceneBoxTable.box[57].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[57].min_y) == 2300, "SceneBoxTable.box[57].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[57].min_z) == 2304, "SceneBoxTable.box[57].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[57].max_x) == 2308, "SceneBoxTable.box[57].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[57].max_y) == 2312, "SceneBoxTable.box[57].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[57].max_z) == 2316, "SceneBoxTable.box[57].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[58].centre) == 2320, "SceneBoxTable.box[58].centre");
-_Static_assert(offsetof(SceneBoxTable, box[58].next) == 2332, "SceneBoxTable.box[58].next");
-_Static_assert(offsetof(SceneBoxTable, box[58].min_x) == 2336, "SceneBoxTable.box[58].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[58].min_y) == 2340, "SceneBoxTable.box[58].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[58].min_z) == 2344, "SceneBoxTable.box[58].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[58].max_x) == 2348, "SceneBoxTable.box[58].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[58].max_y) == 2352, "SceneBoxTable.box[58].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[58].max_z) == 2356, "SceneBoxTable.box[58].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[59].centre) == 2360, "SceneBoxTable.box[59].centre");
-_Static_assert(offsetof(SceneBoxTable, box[59].next) == 2372, "SceneBoxTable.box[59].next");
-_Static_assert(offsetof(SceneBoxTable, box[59].min_x) == 2376, "SceneBoxTable.box[59].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[59].min_y) == 2380, "SceneBoxTable.box[59].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[59].min_z) == 2384, "SceneBoxTable.box[59].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[59].max_x) == 2388, "SceneBoxTable.box[59].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[59].max_y) == 2392, "SceneBoxTable.box[59].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[59].max_z) == 2396, "SceneBoxTable.box[59].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[60].centre) == 2400, "SceneBoxTable.box[60].centre");
-_Static_assert(offsetof(SceneBoxTable, box[60].next) == 2412, "SceneBoxTable.box[60].next");
-_Static_assert(offsetof(SceneBoxTable, box[60].min_x) == 2416, "SceneBoxTable.box[60].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[60].min_y) == 2420, "SceneBoxTable.box[60].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[60].min_z) == 2424, "SceneBoxTable.box[60].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[60].max_x) == 2428, "SceneBoxTable.box[60].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[60].max_y) == 2432, "SceneBoxTable.box[60].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[60].max_z) == 2436, "SceneBoxTable.box[60].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[61].centre) == 2440, "SceneBoxTable.box[61].centre");
-_Static_assert(offsetof(SceneBoxTable, box[61].next) == 2452, "SceneBoxTable.box[61].next");
-_Static_assert(offsetof(SceneBoxTable, box[61].min_x) == 2456, "SceneBoxTable.box[61].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[61].min_y) == 2460, "SceneBoxTable.box[61].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[61].min_z) == 2464, "SceneBoxTable.box[61].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[61].max_x) == 2468, "SceneBoxTable.box[61].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[61].max_y) == 2472, "SceneBoxTable.box[61].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[61].max_z) == 2476, "SceneBoxTable.box[61].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[62].centre) == 2480, "SceneBoxTable.box[62].centre");
-_Static_assert(offsetof(SceneBoxTable, box[62].next) == 2492, "SceneBoxTable.box[62].next");
-_Static_assert(offsetof(SceneBoxTable, box[62].min_x) == 2496, "SceneBoxTable.box[62].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[62].min_y) == 2500, "SceneBoxTable.box[62].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[62].min_z) == 2504, "SceneBoxTable.box[62].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[62].max_x) == 2508, "SceneBoxTable.box[62].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[62].max_y) == 2512, "SceneBoxTable.box[62].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[62].max_z) == 2516, "SceneBoxTable.box[62].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[63].centre) == 2520, "SceneBoxTable.box[63].centre");
-_Static_assert(offsetof(SceneBoxTable, box[63].next) == 2532, "SceneBoxTable.box[63].next");
-_Static_assert(offsetof(SceneBoxTable, box[63].min_x) == 2536, "SceneBoxTable.box[63].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[63].min_y) == 2540, "SceneBoxTable.box[63].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[63].min_z) == 2544, "SceneBoxTable.box[63].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[63].max_x) == 2548, "SceneBoxTable.box[63].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[63].max_y) == 2552, "SceneBoxTable.box[63].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[63].max_z) == 2556, "SceneBoxTable.box[63].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[64].centre) == 2560, "SceneBoxTable.box[64].centre");
-_Static_assert(offsetof(SceneBoxTable, box[64].next) == 2572, "SceneBoxTable.box[64].next");
-_Static_assert(offsetof(SceneBoxTable, box[64].min_x) == 2576, "SceneBoxTable.box[64].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[64].min_y) == 2580, "SceneBoxTable.box[64].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[64].min_z) == 2584, "SceneBoxTable.box[64].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[64].max_x) == 2588, "SceneBoxTable.box[64].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[64].max_y) == 2592, "SceneBoxTable.box[64].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[64].max_z) == 2596, "SceneBoxTable.box[64].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[65].centre) == 2600, "SceneBoxTable.box[65].centre");
-_Static_assert(offsetof(SceneBoxTable, box[65].next) == 2612, "SceneBoxTable.box[65].next");
-_Static_assert(offsetof(SceneBoxTable, box[65].min_x) == 2616, "SceneBoxTable.box[65].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[65].min_y) == 2620, "SceneBoxTable.box[65].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[65].min_z) == 2624, "SceneBoxTable.box[65].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[65].max_x) == 2628, "SceneBoxTable.box[65].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[65].max_y) == 2632, "SceneBoxTable.box[65].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[65].max_z) == 2636, "SceneBoxTable.box[65].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[66].centre) == 2640, "SceneBoxTable.box[66].centre");
-_Static_assert(offsetof(SceneBoxTable, box[66].next) == 2652, "SceneBoxTable.box[66].next");
-_Static_assert(offsetof(SceneBoxTable, box[66].min_x) == 2656, "SceneBoxTable.box[66].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[66].min_y) == 2660, "SceneBoxTable.box[66].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[66].min_z) == 2664, "SceneBoxTable.box[66].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[66].max_x) == 2668, "SceneBoxTable.box[66].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[66].max_y) == 2672, "SceneBoxTable.box[66].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[66].max_z) == 2676, "SceneBoxTable.box[66].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[67].centre) == 2680, "SceneBoxTable.box[67].centre");
-_Static_assert(offsetof(SceneBoxTable, box[67].next) == 2692, "SceneBoxTable.box[67].next");
-_Static_assert(offsetof(SceneBoxTable, box[67].min_x) == 2696, "SceneBoxTable.box[67].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[67].min_y) == 2700, "SceneBoxTable.box[67].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[67].min_z) == 2704, "SceneBoxTable.box[67].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[67].max_x) == 2708, "SceneBoxTable.box[67].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[67].max_y) == 2712, "SceneBoxTable.box[67].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[67].max_z) == 2716, "SceneBoxTable.box[67].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[68].centre) == 2720, "SceneBoxTable.box[68].centre");
-_Static_assert(offsetof(SceneBoxTable, box[68].next) == 2732, "SceneBoxTable.box[68].next");
-_Static_assert(offsetof(SceneBoxTable, box[68].min_x) == 2736, "SceneBoxTable.box[68].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[68].min_y) == 2740, "SceneBoxTable.box[68].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[68].min_z) == 2744, "SceneBoxTable.box[68].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[68].max_x) == 2748, "SceneBoxTable.box[68].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[68].max_y) == 2752, "SceneBoxTable.box[68].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[68].max_z) == 2756, "SceneBoxTable.box[68].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[69].centre) == 2760, "SceneBoxTable.box[69].centre");
-_Static_assert(offsetof(SceneBoxTable, box[69].next) == 2772, "SceneBoxTable.box[69].next");
-_Static_assert(offsetof(SceneBoxTable, box[69].min_x) == 2776, "SceneBoxTable.box[69].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[69].min_y) == 2780, "SceneBoxTable.box[69].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[69].min_z) == 2784, "SceneBoxTable.box[69].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[69].max_x) == 2788, "SceneBoxTable.box[69].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[69].max_y) == 2792, "SceneBoxTable.box[69].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[69].max_z) == 2796, "SceneBoxTable.box[69].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[70].centre) == 2800, "SceneBoxTable.box[70].centre");
-_Static_assert(offsetof(SceneBoxTable, box[70].next) == 2812, "SceneBoxTable.box[70].next");
-_Static_assert(offsetof(SceneBoxTable, box[70].min_x) == 2816, "SceneBoxTable.box[70].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[70].min_y) == 2820, "SceneBoxTable.box[70].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[70].min_z) == 2824, "SceneBoxTable.box[70].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[70].max_x) == 2828, "SceneBoxTable.box[70].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[70].max_y) == 2832, "SceneBoxTable.box[70].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[70].max_z) == 2836, "SceneBoxTable.box[70].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[71].centre) == 2840, "SceneBoxTable.box[71].centre");
-_Static_assert(offsetof(SceneBoxTable, box[71].next) == 2852, "SceneBoxTable.box[71].next");
-_Static_assert(offsetof(SceneBoxTable, box[71].min_x) == 2856, "SceneBoxTable.box[71].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[71].min_y) == 2860, "SceneBoxTable.box[71].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[71].min_z) == 2864, "SceneBoxTable.box[71].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[71].max_x) == 2868, "SceneBoxTable.box[71].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[71].max_y) == 2872, "SceneBoxTable.box[71].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[71].max_z) == 2876, "SceneBoxTable.box[71].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[72].centre) == 2880, "SceneBoxTable.box[72].centre");
-_Static_assert(offsetof(SceneBoxTable, box[72].next) == 2892, "SceneBoxTable.box[72].next");
-_Static_assert(offsetof(SceneBoxTable, box[72].min_x) == 2896, "SceneBoxTable.box[72].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[72].min_y) == 2900, "SceneBoxTable.box[72].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[72].min_z) == 2904, "SceneBoxTable.box[72].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[72].max_x) == 2908, "SceneBoxTable.box[72].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[72].max_y) == 2912, "SceneBoxTable.box[72].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[72].max_z) == 2916, "SceneBoxTable.box[72].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[73].centre) == 2920, "SceneBoxTable.box[73].centre");
-_Static_assert(offsetof(SceneBoxTable, box[73].next) == 2932, "SceneBoxTable.box[73].next");
-_Static_assert(offsetof(SceneBoxTable, box[73].min_x) == 2936, "SceneBoxTable.box[73].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[73].min_y) == 2940, "SceneBoxTable.box[73].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[73].min_z) == 2944, "SceneBoxTable.box[73].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[73].max_x) == 2948, "SceneBoxTable.box[73].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[73].max_y) == 2952, "SceneBoxTable.box[73].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[73].max_z) == 2956, "SceneBoxTable.box[73].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[74].centre) == 2960, "SceneBoxTable.box[74].centre");
-_Static_assert(offsetof(SceneBoxTable, box[74].next) == 2972, "SceneBoxTable.box[74].next");
-_Static_assert(offsetof(SceneBoxTable, box[74].min_x) == 2976, "SceneBoxTable.box[74].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[74].min_y) == 2980, "SceneBoxTable.box[74].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[74].min_z) == 2984, "SceneBoxTable.box[74].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[74].max_x) == 2988, "SceneBoxTable.box[74].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[74].max_y) == 2992, "SceneBoxTable.box[74].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[74].max_z) == 2996, "SceneBoxTable.box[74].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[75].centre) == 3000, "SceneBoxTable.box[75].centre");
-_Static_assert(offsetof(SceneBoxTable, box[75].next) == 3012, "SceneBoxTable.box[75].next");
-_Static_assert(offsetof(SceneBoxTable, box[75].min_x) == 3016, "SceneBoxTable.box[75].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[75].min_y) == 3020, "SceneBoxTable.box[75].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[75].min_z) == 3024, "SceneBoxTable.box[75].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[75].max_x) == 3028, "SceneBoxTable.box[75].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[75].max_y) == 3032, "SceneBoxTable.box[75].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[75].max_z) == 3036, "SceneBoxTable.box[75].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[76].centre) == 3040, "SceneBoxTable.box[76].centre");
-_Static_assert(offsetof(SceneBoxTable, box[76].next) == 3052, "SceneBoxTable.box[76].next");
-_Static_assert(offsetof(SceneBoxTable, box[76].min_x) == 3056, "SceneBoxTable.box[76].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[76].min_y) == 3060, "SceneBoxTable.box[76].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[76].min_z) == 3064, "SceneBoxTable.box[76].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[76].max_x) == 3068, "SceneBoxTable.box[76].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[76].max_y) == 3072, "SceneBoxTable.box[76].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[76].max_z) == 3076, "SceneBoxTable.box[76].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[77].centre) == 3080, "SceneBoxTable.box[77].centre");
-_Static_assert(offsetof(SceneBoxTable, box[77].next) == 3092, "SceneBoxTable.box[77].next");
-_Static_assert(offsetof(SceneBoxTable, box[77].min_x) == 3096, "SceneBoxTable.box[77].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[77].min_y) == 3100, "SceneBoxTable.box[77].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[77].min_z) == 3104, "SceneBoxTable.box[77].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[77].max_x) == 3108, "SceneBoxTable.box[77].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[77].max_y) == 3112, "SceneBoxTable.box[77].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[77].max_z) == 3116, "SceneBoxTable.box[77].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[78].centre) == 3120, "SceneBoxTable.box[78].centre");
-_Static_assert(offsetof(SceneBoxTable, box[78].next) == 3132, "SceneBoxTable.box[78].next");
-_Static_assert(offsetof(SceneBoxTable, box[78].min_x) == 3136, "SceneBoxTable.box[78].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[78].min_y) == 3140, "SceneBoxTable.box[78].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[78].min_z) == 3144, "SceneBoxTable.box[78].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[78].max_x) == 3148, "SceneBoxTable.box[78].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[78].max_y) == 3152, "SceneBoxTable.box[78].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[78].max_z) == 3156, "SceneBoxTable.box[78].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[79].centre) == 3160, "SceneBoxTable.box[79].centre");
-_Static_assert(offsetof(SceneBoxTable, box[79].next) == 3172, "SceneBoxTable.box[79].next");
-_Static_assert(offsetof(SceneBoxTable, box[79].min_x) == 3176, "SceneBoxTable.box[79].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[79].min_y) == 3180, "SceneBoxTable.box[79].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[79].min_z) == 3184, "SceneBoxTable.box[79].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[79].max_x) == 3188, "SceneBoxTable.box[79].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[79].max_y) == 3192, "SceneBoxTable.box[79].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[79].max_z) == 3196, "SceneBoxTable.box[79].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[80].centre) == 3200, "SceneBoxTable.box[80].centre");
-_Static_assert(offsetof(SceneBoxTable, box[80].next) == 3212, "SceneBoxTable.box[80].next");
-_Static_assert(offsetof(SceneBoxTable, box[80].min_x) == 3216, "SceneBoxTable.box[80].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[80].min_y) == 3220, "SceneBoxTable.box[80].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[80].min_z) == 3224, "SceneBoxTable.box[80].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[80].max_x) == 3228, "SceneBoxTable.box[80].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[80].max_y) == 3232, "SceneBoxTable.box[80].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[80].max_z) == 3236, "SceneBoxTable.box[80].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[81].centre) == 3240, "SceneBoxTable.box[81].centre");
-_Static_assert(offsetof(SceneBoxTable, box[81].next) == 3252, "SceneBoxTable.box[81].next");
-_Static_assert(offsetof(SceneBoxTable, box[81].min_x) == 3256, "SceneBoxTable.box[81].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[81].min_y) == 3260, "SceneBoxTable.box[81].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[81].min_z) == 3264, "SceneBoxTable.box[81].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[81].max_x) == 3268, "SceneBoxTable.box[81].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[81].max_y) == 3272, "SceneBoxTable.box[81].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[81].max_z) == 3276, "SceneBoxTable.box[81].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[82].centre) == 3280, "SceneBoxTable.box[82].centre");
-_Static_assert(offsetof(SceneBoxTable, box[82].next) == 3292, "SceneBoxTable.box[82].next");
-_Static_assert(offsetof(SceneBoxTable, box[82].min_x) == 3296, "SceneBoxTable.box[82].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[82].min_y) == 3300, "SceneBoxTable.box[82].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[82].min_z) == 3304, "SceneBoxTable.box[82].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[82].max_x) == 3308, "SceneBoxTable.box[82].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[82].max_y) == 3312, "SceneBoxTable.box[82].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[82].max_z) == 3316, "SceneBoxTable.box[82].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[83].centre) == 3320, "SceneBoxTable.box[83].centre");
-_Static_assert(offsetof(SceneBoxTable, box[83].next) == 3332, "SceneBoxTable.box[83].next");
-_Static_assert(offsetof(SceneBoxTable, box[83].min_x) == 3336, "SceneBoxTable.box[83].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[83].min_y) == 3340, "SceneBoxTable.box[83].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[83].min_z) == 3344, "SceneBoxTable.box[83].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[83].max_x) == 3348, "SceneBoxTable.box[83].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[83].max_y) == 3352, "SceneBoxTable.box[83].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[83].max_z) == 3356, "SceneBoxTable.box[83].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[84].centre) == 3360, "SceneBoxTable.box[84].centre");
-_Static_assert(offsetof(SceneBoxTable, box[84].next) == 3372, "SceneBoxTable.box[84].next");
-_Static_assert(offsetof(SceneBoxTable, box[84].min_x) == 3376, "SceneBoxTable.box[84].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[84].min_y) == 3380, "SceneBoxTable.box[84].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[84].min_z) == 3384, "SceneBoxTable.box[84].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[84].max_x) == 3388, "SceneBoxTable.box[84].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[84].max_y) == 3392, "SceneBoxTable.box[84].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[84].max_z) == 3396, "SceneBoxTable.box[84].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[85].centre) == 3400, "SceneBoxTable.box[85].centre");
-_Static_assert(offsetof(SceneBoxTable, box[85].next) == 3412, "SceneBoxTable.box[85].next");
-_Static_assert(offsetof(SceneBoxTable, box[85].min_x) == 3416, "SceneBoxTable.box[85].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[85].min_y) == 3420, "SceneBoxTable.box[85].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[85].min_z) == 3424, "SceneBoxTable.box[85].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[85].max_x) == 3428, "SceneBoxTable.box[85].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[85].max_y) == 3432, "SceneBoxTable.box[85].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[85].max_z) == 3436, "SceneBoxTable.box[85].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[86].centre) == 3440, "SceneBoxTable.box[86].centre");
-_Static_assert(offsetof(SceneBoxTable, box[86].next) == 3452, "SceneBoxTable.box[86].next");
-_Static_assert(offsetof(SceneBoxTable, box[86].min_x) == 3456, "SceneBoxTable.box[86].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[86].min_y) == 3460, "SceneBoxTable.box[86].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[86].min_z) == 3464, "SceneBoxTable.box[86].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[86].max_x) == 3468, "SceneBoxTable.box[86].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[86].max_y) == 3472, "SceneBoxTable.box[86].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[86].max_z) == 3476, "SceneBoxTable.box[86].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[87].centre) == 3480, "SceneBoxTable.box[87].centre");
-_Static_assert(offsetof(SceneBoxTable, box[87].next) == 3492, "SceneBoxTable.box[87].next");
-_Static_assert(offsetof(SceneBoxTable, box[87].min_x) == 3496, "SceneBoxTable.box[87].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[87].min_y) == 3500, "SceneBoxTable.box[87].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[87].min_z) == 3504, "SceneBoxTable.box[87].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[87].max_x) == 3508, "SceneBoxTable.box[87].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[87].max_y) == 3512, "SceneBoxTable.box[87].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[87].max_z) == 3516, "SceneBoxTable.box[87].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[88].centre) == 3520, "SceneBoxTable.box[88].centre");
-_Static_assert(offsetof(SceneBoxTable, box[88].next) == 3532, "SceneBoxTable.box[88].next");
-_Static_assert(offsetof(SceneBoxTable, box[88].min_x) == 3536, "SceneBoxTable.box[88].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[88].min_y) == 3540, "SceneBoxTable.box[88].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[88].min_z) == 3544, "SceneBoxTable.box[88].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[88].max_x) == 3548, "SceneBoxTable.box[88].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[88].max_y) == 3552, "SceneBoxTable.box[88].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[88].max_z) == 3556, "SceneBoxTable.box[88].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[89].centre) == 3560, "SceneBoxTable.box[89].centre");
-_Static_assert(offsetof(SceneBoxTable, box[89].next) == 3572, "SceneBoxTable.box[89].next");
-_Static_assert(offsetof(SceneBoxTable, box[89].min_x) == 3576, "SceneBoxTable.box[89].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[89].min_y) == 3580, "SceneBoxTable.box[89].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[89].min_z) == 3584, "SceneBoxTable.box[89].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[89].max_x) == 3588, "SceneBoxTable.box[89].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[89].max_y) == 3592, "SceneBoxTable.box[89].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[89].max_z) == 3596, "SceneBoxTable.box[89].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[90].centre) == 3600, "SceneBoxTable.box[90].centre");
-_Static_assert(offsetof(SceneBoxTable, box[90].next) == 3612, "SceneBoxTable.box[90].next");
-_Static_assert(offsetof(SceneBoxTable, box[90].min_x) == 3616, "SceneBoxTable.box[90].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[90].min_y) == 3620, "SceneBoxTable.box[90].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[90].min_z) == 3624, "SceneBoxTable.box[90].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[90].max_x) == 3628, "SceneBoxTable.box[90].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[90].max_y) == 3632, "SceneBoxTable.box[90].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[90].max_z) == 3636, "SceneBoxTable.box[90].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[91].centre) == 3640, "SceneBoxTable.box[91].centre");
-_Static_assert(offsetof(SceneBoxTable, box[91].next) == 3652, "SceneBoxTable.box[91].next");
-_Static_assert(offsetof(SceneBoxTable, box[91].min_x) == 3656, "SceneBoxTable.box[91].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[91].min_y) == 3660, "SceneBoxTable.box[91].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[91].min_z) == 3664, "SceneBoxTable.box[91].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[91].max_x) == 3668, "SceneBoxTable.box[91].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[91].max_y) == 3672, "SceneBoxTable.box[91].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[91].max_z) == 3676, "SceneBoxTable.box[91].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[92].centre) == 3680, "SceneBoxTable.box[92].centre");
-_Static_assert(offsetof(SceneBoxTable, box[92].next) == 3692, "SceneBoxTable.box[92].next");
-_Static_assert(offsetof(SceneBoxTable, box[92].min_x) == 3696, "SceneBoxTable.box[92].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[92].min_y) == 3700, "SceneBoxTable.box[92].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[92].min_z) == 3704, "SceneBoxTable.box[92].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[92].max_x) == 3708, "SceneBoxTable.box[92].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[92].max_y) == 3712, "SceneBoxTable.box[92].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[92].max_z) == 3716, "SceneBoxTable.box[92].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[93].centre) == 3720, "SceneBoxTable.box[93].centre");
-_Static_assert(offsetof(SceneBoxTable, box[93].next) == 3732, "SceneBoxTable.box[93].next");
-_Static_assert(offsetof(SceneBoxTable, box[93].min_x) == 3736, "SceneBoxTable.box[93].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[93].min_y) == 3740, "SceneBoxTable.box[93].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[93].min_z) == 3744, "SceneBoxTable.box[93].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[93].max_x) == 3748, "SceneBoxTable.box[93].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[93].max_y) == 3752, "SceneBoxTable.box[93].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[93].max_z) == 3756, "SceneBoxTable.box[93].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[94].centre) == 3760, "SceneBoxTable.box[94].centre");
-_Static_assert(offsetof(SceneBoxTable, box[94].next) == 3772, "SceneBoxTable.box[94].next");
-_Static_assert(offsetof(SceneBoxTable, box[94].min_x) == 3776, "SceneBoxTable.box[94].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[94].min_y) == 3780, "SceneBoxTable.box[94].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[94].min_z) == 3784, "SceneBoxTable.box[94].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[94].max_x) == 3788, "SceneBoxTable.box[94].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[94].max_y) == 3792, "SceneBoxTable.box[94].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[94].max_z) == 3796, "SceneBoxTable.box[94].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[95].centre) == 3800, "SceneBoxTable.box[95].centre");
-_Static_assert(offsetof(SceneBoxTable, box[95].next) == 3812, "SceneBoxTable.box[95].next");
-_Static_assert(offsetof(SceneBoxTable, box[95].min_x) == 3816, "SceneBoxTable.box[95].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[95].min_y) == 3820, "SceneBoxTable.box[95].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[95].min_z) == 3824, "SceneBoxTable.box[95].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[95].max_x) == 3828, "SceneBoxTable.box[95].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[95].max_y) == 3832, "SceneBoxTable.box[95].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[95].max_z) == 3836, "SceneBoxTable.box[95].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[96].centre) == 3840, "SceneBoxTable.box[96].centre");
-_Static_assert(offsetof(SceneBoxTable, box[96].next) == 3852, "SceneBoxTable.box[96].next");
-_Static_assert(offsetof(SceneBoxTable, box[96].min_x) == 3856, "SceneBoxTable.box[96].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[96].min_y) == 3860, "SceneBoxTable.box[96].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[96].min_z) == 3864, "SceneBoxTable.box[96].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[96].max_x) == 3868, "SceneBoxTable.box[96].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[96].max_y) == 3872, "SceneBoxTable.box[96].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[96].max_z) == 3876, "SceneBoxTable.box[96].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[97].centre) == 3880, "SceneBoxTable.box[97].centre");
-_Static_assert(offsetof(SceneBoxTable, box[97].next) == 3892, "SceneBoxTable.box[97].next");
-_Static_assert(offsetof(SceneBoxTable, box[97].min_x) == 3896, "SceneBoxTable.box[97].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[97].min_y) == 3900, "SceneBoxTable.box[97].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[97].min_z) == 3904, "SceneBoxTable.box[97].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[97].max_x) == 3908, "SceneBoxTable.box[97].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[97].max_y) == 3912, "SceneBoxTable.box[97].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[97].max_z) == 3916, "SceneBoxTable.box[97].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[98].centre) == 3920, "SceneBoxTable.box[98].centre");
-_Static_assert(offsetof(SceneBoxTable, box[98].next) == 3932, "SceneBoxTable.box[98].next");
-_Static_assert(offsetof(SceneBoxTable, box[98].min_x) == 3936, "SceneBoxTable.box[98].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[98].min_y) == 3940, "SceneBoxTable.box[98].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[98].min_z) == 3944, "SceneBoxTable.box[98].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[98].max_x) == 3948, "SceneBoxTable.box[98].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[98].max_y) == 3952, "SceneBoxTable.box[98].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[98].max_z) == 3956, "SceneBoxTable.box[98].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[99].centre) == 3960, "SceneBoxTable.box[99].centre");
-_Static_assert(offsetof(SceneBoxTable, box[99].next) == 3972, "SceneBoxTable.box[99].next");
-_Static_assert(offsetof(SceneBoxTable, box[99].min_x) == 3976, "SceneBoxTable.box[99].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[99].min_y) == 3980, "SceneBoxTable.box[99].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[99].min_z) == 3984, "SceneBoxTable.box[99].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[99].max_x) == 3988, "SceneBoxTable.box[99].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[99].max_y) == 3992, "SceneBoxTable.box[99].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[99].max_z) == 3996, "SceneBoxTable.box[99].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[100].centre) == 4000, "SceneBoxTable.box[100].centre");
-_Static_assert(offsetof(SceneBoxTable, box[100].next) == 4012, "SceneBoxTable.box[100].next");
-_Static_assert(offsetof(SceneBoxTable, box[100].min_x) == 4016, "SceneBoxTable.box[100].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[100].min_y) == 4020, "SceneBoxTable.box[100].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[100].min_z) == 4024, "SceneBoxTable.box[100].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[100].max_x) == 4028, "SceneBoxTable.box[100].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[100].max_y) == 4032, "SceneBoxTable.box[100].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[100].max_z) == 4036, "SceneBoxTable.box[100].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[101].centre) == 4040, "SceneBoxTable.box[101].centre");
-_Static_assert(offsetof(SceneBoxTable, box[101].next) == 4052, "SceneBoxTable.box[101].next");
-_Static_assert(offsetof(SceneBoxTable, box[101].min_x) == 4056, "SceneBoxTable.box[101].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[101].min_y) == 4060, "SceneBoxTable.box[101].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[101].min_z) == 4064, "SceneBoxTable.box[101].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[101].max_x) == 4068, "SceneBoxTable.box[101].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[101].max_y) == 4072, "SceneBoxTable.box[101].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[101].max_z) == 4076, "SceneBoxTable.box[101].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[102].centre) == 4080, "SceneBoxTable.box[102].centre");
-_Static_assert(offsetof(SceneBoxTable, box[102].next) == 4092, "SceneBoxTable.box[102].next");
-_Static_assert(offsetof(SceneBoxTable, box[102].min_x) == 4096, "SceneBoxTable.box[102].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[102].min_y) == 4100, "SceneBoxTable.box[102].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[102].min_z) == 4104, "SceneBoxTable.box[102].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[102].max_x) == 4108, "SceneBoxTable.box[102].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[102].max_y) == 4112, "SceneBoxTable.box[102].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[102].max_z) == 4116, "SceneBoxTable.box[102].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[103].centre) == 4120, "SceneBoxTable.box[103].centre");
-_Static_assert(offsetof(SceneBoxTable, box[103].next) == 4132, "SceneBoxTable.box[103].next");
-_Static_assert(offsetof(SceneBoxTable, box[103].min_x) == 4136, "SceneBoxTable.box[103].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[103].min_y) == 4140, "SceneBoxTable.box[103].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[103].min_z) == 4144, "SceneBoxTable.box[103].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[103].max_x) == 4148, "SceneBoxTable.box[103].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[103].max_y) == 4152, "SceneBoxTable.box[103].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[103].max_z) == 4156, "SceneBoxTable.box[103].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[104].centre) == 4160, "SceneBoxTable.box[104].centre");
-_Static_assert(offsetof(SceneBoxTable, box[104].next) == 4172, "SceneBoxTable.box[104].next");
-_Static_assert(offsetof(SceneBoxTable, box[104].min_x) == 4176, "SceneBoxTable.box[104].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[104].min_y) == 4180, "SceneBoxTable.box[104].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[104].min_z) == 4184, "SceneBoxTable.box[104].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[104].max_x) == 4188, "SceneBoxTable.box[104].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[104].max_y) == 4192, "SceneBoxTable.box[104].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[104].max_z) == 4196, "SceneBoxTable.box[104].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[105].centre) == 4200, "SceneBoxTable.box[105].centre");
-_Static_assert(offsetof(SceneBoxTable, box[105].next) == 4212, "SceneBoxTable.box[105].next");
-_Static_assert(offsetof(SceneBoxTable, box[105].min_x) == 4216, "SceneBoxTable.box[105].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[105].min_y) == 4220, "SceneBoxTable.box[105].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[105].min_z) == 4224, "SceneBoxTable.box[105].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[105].max_x) == 4228, "SceneBoxTable.box[105].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[105].max_y) == 4232, "SceneBoxTable.box[105].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[105].max_z) == 4236, "SceneBoxTable.box[105].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[106].centre) == 4240, "SceneBoxTable.box[106].centre");
-_Static_assert(offsetof(SceneBoxTable, box[106].next) == 4252, "SceneBoxTable.box[106].next");
-_Static_assert(offsetof(SceneBoxTable, box[106].min_x) == 4256, "SceneBoxTable.box[106].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[106].min_y) == 4260, "SceneBoxTable.box[106].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[106].min_z) == 4264, "SceneBoxTable.box[106].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[106].max_x) == 4268, "SceneBoxTable.box[106].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[106].max_y) == 4272, "SceneBoxTable.box[106].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[106].max_z) == 4276, "SceneBoxTable.box[106].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[107].centre) == 4280, "SceneBoxTable.box[107].centre");
-_Static_assert(offsetof(SceneBoxTable, box[107].next) == 4292, "SceneBoxTable.box[107].next");
-_Static_assert(offsetof(SceneBoxTable, box[107].min_x) == 4296, "SceneBoxTable.box[107].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[107].min_y) == 4300, "SceneBoxTable.box[107].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[107].min_z) == 4304, "SceneBoxTable.box[107].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[107].max_x) == 4308, "SceneBoxTable.box[107].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[107].max_y) == 4312, "SceneBoxTable.box[107].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[107].max_z) == 4316, "SceneBoxTable.box[107].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[108].centre) == 4320, "SceneBoxTable.box[108].centre");
-_Static_assert(offsetof(SceneBoxTable, box[108].next) == 4332, "SceneBoxTable.box[108].next");
-_Static_assert(offsetof(SceneBoxTable, box[108].min_x) == 4336, "SceneBoxTable.box[108].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[108].min_y) == 4340, "SceneBoxTable.box[108].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[108].min_z) == 4344, "SceneBoxTable.box[108].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[108].max_x) == 4348, "SceneBoxTable.box[108].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[108].max_y) == 4352, "SceneBoxTable.box[108].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[108].max_z) == 4356, "SceneBoxTable.box[108].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[109].centre) == 4360, "SceneBoxTable.box[109].centre");
-_Static_assert(offsetof(SceneBoxTable, box[109].next) == 4372, "SceneBoxTable.box[109].next");
-_Static_assert(offsetof(SceneBoxTable, box[109].min_x) == 4376, "SceneBoxTable.box[109].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[109].min_y) == 4380, "SceneBoxTable.box[109].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[109].min_z) == 4384, "SceneBoxTable.box[109].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[109].max_x) == 4388, "SceneBoxTable.box[109].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[109].max_y) == 4392, "SceneBoxTable.box[109].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[109].max_z) == 4396, "SceneBoxTable.box[109].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[110].centre) == 4400, "SceneBoxTable.box[110].centre");
-_Static_assert(offsetof(SceneBoxTable, box[110].next) == 4412, "SceneBoxTable.box[110].next");
-_Static_assert(offsetof(SceneBoxTable, box[110].min_x) == 4416, "SceneBoxTable.box[110].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[110].min_y) == 4420, "SceneBoxTable.box[110].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[110].min_z) == 4424, "SceneBoxTable.box[110].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[110].max_x) == 4428, "SceneBoxTable.box[110].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[110].max_y) == 4432, "SceneBoxTable.box[110].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[110].max_z) == 4436, "SceneBoxTable.box[110].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[111].centre) == 4440, "SceneBoxTable.box[111].centre");
-_Static_assert(offsetof(SceneBoxTable, box[111].next) == 4452, "SceneBoxTable.box[111].next");
-_Static_assert(offsetof(SceneBoxTable, box[111].min_x) == 4456, "SceneBoxTable.box[111].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[111].min_y) == 4460, "SceneBoxTable.box[111].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[111].min_z) == 4464, "SceneBoxTable.box[111].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[111].max_x) == 4468, "SceneBoxTable.box[111].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[111].max_y) == 4472, "SceneBoxTable.box[111].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[111].max_z) == 4476, "SceneBoxTable.box[111].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[112].centre) == 4480, "SceneBoxTable.box[112].centre");
-_Static_assert(offsetof(SceneBoxTable, box[112].next) == 4492, "SceneBoxTable.box[112].next");
-_Static_assert(offsetof(SceneBoxTable, box[112].min_x) == 4496, "SceneBoxTable.box[112].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[112].min_y) == 4500, "SceneBoxTable.box[112].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[112].min_z) == 4504, "SceneBoxTable.box[112].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[112].max_x) == 4508, "SceneBoxTable.box[112].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[112].max_y) == 4512, "SceneBoxTable.box[112].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[112].max_z) == 4516, "SceneBoxTable.box[112].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[113].centre) == 4520, "SceneBoxTable.box[113].centre");
-_Static_assert(offsetof(SceneBoxTable, box[113].next) == 4532, "SceneBoxTable.box[113].next");
-_Static_assert(offsetof(SceneBoxTable, box[113].min_x) == 4536, "SceneBoxTable.box[113].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[113].min_y) == 4540, "SceneBoxTable.box[113].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[113].min_z) == 4544, "SceneBoxTable.box[113].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[113].max_x) == 4548, "SceneBoxTable.box[113].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[113].max_y) == 4552, "SceneBoxTable.box[113].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[113].max_z) == 4556, "SceneBoxTable.box[113].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[114].centre) == 4560, "SceneBoxTable.box[114].centre");
-_Static_assert(offsetof(SceneBoxTable, box[114].next) == 4572, "SceneBoxTable.box[114].next");
-_Static_assert(offsetof(SceneBoxTable, box[114].min_x) == 4576, "SceneBoxTable.box[114].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[114].min_y) == 4580, "SceneBoxTable.box[114].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[114].min_z) == 4584, "SceneBoxTable.box[114].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[114].max_x) == 4588, "SceneBoxTable.box[114].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[114].max_y) == 4592, "SceneBoxTable.box[114].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[114].max_z) == 4596, "SceneBoxTable.box[114].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[115].centre) == 4600, "SceneBoxTable.box[115].centre");
-_Static_assert(offsetof(SceneBoxTable, box[115].next) == 4612, "SceneBoxTable.box[115].next");
-_Static_assert(offsetof(SceneBoxTable, box[115].min_x) == 4616, "SceneBoxTable.box[115].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[115].min_y) == 4620, "SceneBoxTable.box[115].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[115].min_z) == 4624, "SceneBoxTable.box[115].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[115].max_x) == 4628, "SceneBoxTable.box[115].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[115].max_y) == 4632, "SceneBoxTable.box[115].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[115].max_z) == 4636, "SceneBoxTable.box[115].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[116].centre) == 4640, "SceneBoxTable.box[116].centre");
-_Static_assert(offsetof(SceneBoxTable, box[116].next) == 4652, "SceneBoxTable.box[116].next");
-_Static_assert(offsetof(SceneBoxTable, box[116].min_x) == 4656, "SceneBoxTable.box[116].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[116].min_y) == 4660, "SceneBoxTable.box[116].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[116].min_z) == 4664, "SceneBoxTable.box[116].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[116].max_x) == 4668, "SceneBoxTable.box[116].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[116].max_y) == 4672, "SceneBoxTable.box[116].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[116].max_z) == 4676, "SceneBoxTable.box[116].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[117].centre) == 4680, "SceneBoxTable.box[117].centre");
-_Static_assert(offsetof(SceneBoxTable, box[117].next) == 4692, "SceneBoxTable.box[117].next");
-_Static_assert(offsetof(SceneBoxTable, box[117].min_x) == 4696, "SceneBoxTable.box[117].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[117].min_y) == 4700, "SceneBoxTable.box[117].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[117].min_z) == 4704, "SceneBoxTable.box[117].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[117].max_x) == 4708, "SceneBoxTable.box[117].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[117].max_y) == 4712, "SceneBoxTable.box[117].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[117].max_z) == 4716, "SceneBoxTable.box[117].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[118].centre) == 4720, "SceneBoxTable.box[118].centre");
-_Static_assert(offsetof(SceneBoxTable, box[118].next) == 4732, "SceneBoxTable.box[118].next");
-_Static_assert(offsetof(SceneBoxTable, box[118].min_x) == 4736, "SceneBoxTable.box[118].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[118].min_y) == 4740, "SceneBoxTable.box[118].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[118].min_z) == 4744, "SceneBoxTable.box[118].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[118].max_x) == 4748, "SceneBoxTable.box[118].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[118].max_y) == 4752, "SceneBoxTable.box[118].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[118].max_z) == 4756, "SceneBoxTable.box[118].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[119].centre) == 4760, "SceneBoxTable.box[119].centre");
-_Static_assert(offsetof(SceneBoxTable, box[119].next) == 4772, "SceneBoxTable.box[119].next");
-_Static_assert(offsetof(SceneBoxTable, box[119].min_x) == 4776, "SceneBoxTable.box[119].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[119].min_y) == 4780, "SceneBoxTable.box[119].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[119].min_z) == 4784, "SceneBoxTable.box[119].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[119].max_x) == 4788, "SceneBoxTable.box[119].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[119].max_y) == 4792, "SceneBoxTable.box[119].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[119].max_z) == 4796, "SceneBoxTable.box[119].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[120].centre) == 4800, "SceneBoxTable.box[120].centre");
-_Static_assert(offsetof(SceneBoxTable, box[120].next) == 4812, "SceneBoxTable.box[120].next");
-_Static_assert(offsetof(SceneBoxTable, box[120].min_x) == 4816, "SceneBoxTable.box[120].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[120].min_y) == 4820, "SceneBoxTable.box[120].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[120].min_z) == 4824, "SceneBoxTable.box[120].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[120].max_x) == 4828, "SceneBoxTable.box[120].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[120].max_y) == 4832, "SceneBoxTable.box[120].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[120].max_z) == 4836, "SceneBoxTable.box[120].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[121].centre) == 4840, "SceneBoxTable.box[121].centre");
-_Static_assert(offsetof(SceneBoxTable, box[121].next) == 4852, "SceneBoxTable.box[121].next");
-_Static_assert(offsetof(SceneBoxTable, box[121].min_x) == 4856, "SceneBoxTable.box[121].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[121].min_y) == 4860, "SceneBoxTable.box[121].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[121].min_z) == 4864, "SceneBoxTable.box[121].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[121].max_x) == 4868, "SceneBoxTable.box[121].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[121].max_y) == 4872, "SceneBoxTable.box[121].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[121].max_z) == 4876, "SceneBoxTable.box[121].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[122].centre) == 4880, "SceneBoxTable.box[122].centre");
-_Static_assert(offsetof(SceneBoxTable, box[122].next) == 4892, "SceneBoxTable.box[122].next");
-_Static_assert(offsetof(SceneBoxTable, box[122].min_x) == 4896, "SceneBoxTable.box[122].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[122].min_y) == 4900, "SceneBoxTable.box[122].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[122].min_z) == 4904, "SceneBoxTable.box[122].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[122].max_x) == 4908, "SceneBoxTable.box[122].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[122].max_y) == 4912, "SceneBoxTable.box[122].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[122].max_z) == 4916, "SceneBoxTable.box[122].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[123].centre) == 4920, "SceneBoxTable.box[123].centre");
-_Static_assert(offsetof(SceneBoxTable, box[123].next) == 4932, "SceneBoxTable.box[123].next");
-_Static_assert(offsetof(SceneBoxTable, box[123].min_x) == 4936, "SceneBoxTable.box[123].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[123].min_y) == 4940, "SceneBoxTable.box[123].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[123].min_z) == 4944, "SceneBoxTable.box[123].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[123].max_x) == 4948, "SceneBoxTable.box[123].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[123].max_y) == 4952, "SceneBoxTable.box[123].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[123].max_z) == 4956, "SceneBoxTable.box[123].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[124].centre) == 4960, "SceneBoxTable.box[124].centre");
-_Static_assert(offsetof(SceneBoxTable, box[124].next) == 4972, "SceneBoxTable.box[124].next");
-_Static_assert(offsetof(SceneBoxTable, box[124].min_x) == 4976, "SceneBoxTable.box[124].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[124].min_y) == 4980, "SceneBoxTable.box[124].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[124].min_z) == 4984, "SceneBoxTable.box[124].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[124].max_x) == 4988, "SceneBoxTable.box[124].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[124].max_y) == 4992, "SceneBoxTable.box[124].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[124].max_z) == 4996, "SceneBoxTable.box[124].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[125].centre) == 5000, "SceneBoxTable.box[125].centre");
-_Static_assert(offsetof(SceneBoxTable, box[125].next) == 5012, "SceneBoxTable.box[125].next");
-_Static_assert(offsetof(SceneBoxTable, box[125].min_x) == 5016, "SceneBoxTable.box[125].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[125].min_y) == 5020, "SceneBoxTable.box[125].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[125].min_z) == 5024, "SceneBoxTable.box[125].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[125].max_x) == 5028, "SceneBoxTable.box[125].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[125].max_y) == 5032, "SceneBoxTable.box[125].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[125].max_z) == 5036, "SceneBoxTable.box[125].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[126].centre) == 5040, "SceneBoxTable.box[126].centre");
-_Static_assert(offsetof(SceneBoxTable, box[126].next) == 5052, "SceneBoxTable.box[126].next");
-_Static_assert(offsetof(SceneBoxTable, box[126].min_x) == 5056, "SceneBoxTable.box[126].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[126].min_y) == 5060, "SceneBoxTable.box[126].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[126].min_z) == 5064, "SceneBoxTable.box[126].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[126].max_x) == 5068, "SceneBoxTable.box[126].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[126].max_y) == 5072, "SceneBoxTable.box[126].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[126].max_z) == 5076, "SceneBoxTable.box[126].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[127].centre) == 5080, "SceneBoxTable.box[127].centre");
-_Static_assert(offsetof(SceneBoxTable, box[127].next) == 5092, "SceneBoxTable.box[127].next");
-_Static_assert(offsetof(SceneBoxTable, box[127].min_x) == 5096, "SceneBoxTable.box[127].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[127].min_y) == 5100, "SceneBoxTable.box[127].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[127].min_z) == 5104, "SceneBoxTable.box[127].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[127].max_x) == 5108, "SceneBoxTable.box[127].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[127].max_y) == 5112, "SceneBoxTable.box[127].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[127].max_z) == 5116, "SceneBoxTable.box[127].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[128].centre) == 5120, "SceneBoxTable.box[128].centre");
-_Static_assert(offsetof(SceneBoxTable, box[128].next) == 5132, "SceneBoxTable.box[128].next");
-_Static_assert(offsetof(SceneBoxTable, box[128].min_x) == 5136, "SceneBoxTable.box[128].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[128].min_y) == 5140, "SceneBoxTable.box[128].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[128].min_z) == 5144, "SceneBoxTable.box[128].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[128].max_x) == 5148, "SceneBoxTable.box[128].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[128].max_y) == 5152, "SceneBoxTable.box[128].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[128].max_z) == 5156, "SceneBoxTable.box[128].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[129].centre) == 5160, "SceneBoxTable.box[129].centre");
-_Static_assert(offsetof(SceneBoxTable, box[129].next) == 5172, "SceneBoxTable.box[129].next");
-_Static_assert(offsetof(SceneBoxTable, box[129].min_x) == 5176, "SceneBoxTable.box[129].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[129].min_y) == 5180, "SceneBoxTable.box[129].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[129].min_z) == 5184, "SceneBoxTable.box[129].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[129].max_x) == 5188, "SceneBoxTable.box[129].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[129].max_y) == 5192, "SceneBoxTable.box[129].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[129].max_z) == 5196, "SceneBoxTable.box[129].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[130].centre) == 5200, "SceneBoxTable.box[130].centre");
-_Static_assert(offsetof(SceneBoxTable, box[130].next) == 5212, "SceneBoxTable.box[130].next");
-_Static_assert(offsetof(SceneBoxTable, box[130].min_x) == 5216, "SceneBoxTable.box[130].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[130].min_y) == 5220, "SceneBoxTable.box[130].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[130].min_z) == 5224, "SceneBoxTable.box[130].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[130].max_x) == 5228, "SceneBoxTable.box[130].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[130].max_y) == 5232, "SceneBoxTable.box[130].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[130].max_z) == 5236, "SceneBoxTable.box[130].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[131].centre) == 5240, "SceneBoxTable.box[131].centre");
-_Static_assert(offsetof(SceneBoxTable, box[131].next) == 5252, "SceneBoxTable.box[131].next");
-_Static_assert(offsetof(SceneBoxTable, box[131].min_x) == 5256, "SceneBoxTable.box[131].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[131].min_y) == 5260, "SceneBoxTable.box[131].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[131].min_z) == 5264, "SceneBoxTable.box[131].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[131].max_x) == 5268, "SceneBoxTable.box[131].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[131].max_y) == 5272, "SceneBoxTable.box[131].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[131].max_z) == 5276, "SceneBoxTable.box[131].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[132].centre) == 5280, "SceneBoxTable.box[132].centre");
-_Static_assert(offsetof(SceneBoxTable, box[132].next) == 5292, "SceneBoxTable.box[132].next");
-_Static_assert(offsetof(SceneBoxTable, box[132].min_x) == 5296, "SceneBoxTable.box[132].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[132].min_y) == 5300, "SceneBoxTable.box[132].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[132].min_z) == 5304, "SceneBoxTable.box[132].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[132].max_x) == 5308, "SceneBoxTable.box[132].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[132].max_y) == 5312, "SceneBoxTable.box[132].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[132].max_z) == 5316, "SceneBoxTable.box[132].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[133].centre) == 5320, "SceneBoxTable.box[133].centre");
-_Static_assert(offsetof(SceneBoxTable, box[133].next) == 5332, "SceneBoxTable.box[133].next");
-_Static_assert(offsetof(SceneBoxTable, box[133].min_x) == 5336, "SceneBoxTable.box[133].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[133].min_y) == 5340, "SceneBoxTable.box[133].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[133].min_z) == 5344, "SceneBoxTable.box[133].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[133].max_x) == 5348, "SceneBoxTable.box[133].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[133].max_y) == 5352, "SceneBoxTable.box[133].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[133].max_z) == 5356, "SceneBoxTable.box[133].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[134].centre) == 5360, "SceneBoxTable.box[134].centre");
-_Static_assert(offsetof(SceneBoxTable, box[134].next) == 5372, "SceneBoxTable.box[134].next");
-_Static_assert(offsetof(SceneBoxTable, box[134].min_x) == 5376, "SceneBoxTable.box[134].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[134].min_y) == 5380, "SceneBoxTable.box[134].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[134].min_z) == 5384, "SceneBoxTable.box[134].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[134].max_x) == 5388, "SceneBoxTable.box[134].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[134].max_y) == 5392, "SceneBoxTable.box[134].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[134].max_z) == 5396, "SceneBoxTable.box[134].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[135].centre) == 5400, "SceneBoxTable.box[135].centre");
-_Static_assert(offsetof(SceneBoxTable, box[135].next) == 5412, "SceneBoxTable.box[135].next");
-_Static_assert(offsetof(SceneBoxTable, box[135].min_x) == 5416, "SceneBoxTable.box[135].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[135].min_y) == 5420, "SceneBoxTable.box[135].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[135].min_z) == 5424, "SceneBoxTable.box[135].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[135].max_x) == 5428, "SceneBoxTable.box[135].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[135].max_y) == 5432, "SceneBoxTable.box[135].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[135].max_z) == 5436, "SceneBoxTable.box[135].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[136].centre) == 5440, "SceneBoxTable.box[136].centre");
-_Static_assert(offsetof(SceneBoxTable, box[136].next) == 5452, "SceneBoxTable.box[136].next");
-_Static_assert(offsetof(SceneBoxTable, box[136].min_x) == 5456, "SceneBoxTable.box[136].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[136].min_y) == 5460, "SceneBoxTable.box[136].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[136].min_z) == 5464, "SceneBoxTable.box[136].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[136].max_x) == 5468, "SceneBoxTable.box[136].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[136].max_y) == 5472, "SceneBoxTable.box[136].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[136].max_z) == 5476, "SceneBoxTable.box[136].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[137].centre) == 5480, "SceneBoxTable.box[137].centre");
-_Static_assert(offsetof(SceneBoxTable, box[137].next) == 5492, "SceneBoxTable.box[137].next");
-_Static_assert(offsetof(SceneBoxTable, box[137].min_x) == 5496, "SceneBoxTable.box[137].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[137].min_y) == 5500, "SceneBoxTable.box[137].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[137].min_z) == 5504, "SceneBoxTable.box[137].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[137].max_x) == 5508, "SceneBoxTable.box[137].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[137].max_y) == 5512, "SceneBoxTable.box[137].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[137].max_z) == 5516, "SceneBoxTable.box[137].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[138].centre) == 5520, "SceneBoxTable.box[138].centre");
-_Static_assert(offsetof(SceneBoxTable, box[138].next) == 5532, "SceneBoxTable.box[138].next");
-_Static_assert(offsetof(SceneBoxTable, box[138].min_x) == 5536, "SceneBoxTable.box[138].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[138].min_y) == 5540, "SceneBoxTable.box[138].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[138].min_z) == 5544, "SceneBoxTable.box[138].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[138].max_x) == 5548, "SceneBoxTable.box[138].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[138].max_y) == 5552, "SceneBoxTable.box[138].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[138].max_z) == 5556, "SceneBoxTable.box[138].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[139].centre) == 5560, "SceneBoxTable.box[139].centre");
-_Static_assert(offsetof(SceneBoxTable, box[139].next) == 5572, "SceneBoxTable.box[139].next");
-_Static_assert(offsetof(SceneBoxTable, box[139].min_x) == 5576, "SceneBoxTable.box[139].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[139].min_y) == 5580, "SceneBoxTable.box[139].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[139].min_z) == 5584, "SceneBoxTable.box[139].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[139].max_x) == 5588, "SceneBoxTable.box[139].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[139].max_y) == 5592, "SceneBoxTable.box[139].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[139].max_z) == 5596, "SceneBoxTable.box[139].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[140].centre) == 5600, "SceneBoxTable.box[140].centre");
-_Static_assert(offsetof(SceneBoxTable, box[140].next) == 5612, "SceneBoxTable.box[140].next");
-_Static_assert(offsetof(SceneBoxTable, box[140].min_x) == 5616, "SceneBoxTable.box[140].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[140].min_y) == 5620, "SceneBoxTable.box[140].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[140].min_z) == 5624, "SceneBoxTable.box[140].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[140].max_x) == 5628, "SceneBoxTable.box[140].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[140].max_y) == 5632, "SceneBoxTable.box[140].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[140].max_z) == 5636, "SceneBoxTable.box[140].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[141].centre) == 5640, "SceneBoxTable.box[141].centre");
-_Static_assert(offsetof(SceneBoxTable, box[141].next) == 5652, "SceneBoxTable.box[141].next");
-_Static_assert(offsetof(SceneBoxTable, box[141].min_x) == 5656, "SceneBoxTable.box[141].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[141].min_y) == 5660, "SceneBoxTable.box[141].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[141].min_z) == 5664, "SceneBoxTable.box[141].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[141].max_x) == 5668, "SceneBoxTable.box[141].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[141].max_y) == 5672, "SceneBoxTable.box[141].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[141].max_z) == 5676, "SceneBoxTable.box[141].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[142].centre) == 5680, "SceneBoxTable.box[142].centre");
-_Static_assert(offsetof(SceneBoxTable, box[142].next) == 5692, "SceneBoxTable.box[142].next");
-_Static_assert(offsetof(SceneBoxTable, box[142].min_x) == 5696, "SceneBoxTable.box[142].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[142].min_y) == 5700, "SceneBoxTable.box[142].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[142].min_z) == 5704, "SceneBoxTable.box[142].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[142].max_x) == 5708, "SceneBoxTable.box[142].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[142].max_y) == 5712, "SceneBoxTable.box[142].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[142].max_z) == 5716, "SceneBoxTable.box[142].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[143].centre) == 5720, "SceneBoxTable.box[143].centre");
-_Static_assert(offsetof(SceneBoxTable, box[143].next) == 5732, "SceneBoxTable.box[143].next");
-_Static_assert(offsetof(SceneBoxTable, box[143].min_x) == 5736, "SceneBoxTable.box[143].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[143].min_y) == 5740, "SceneBoxTable.box[143].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[143].min_z) == 5744, "SceneBoxTable.box[143].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[143].max_x) == 5748, "SceneBoxTable.box[143].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[143].max_y) == 5752, "SceneBoxTable.box[143].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[143].max_z) == 5756, "SceneBoxTable.box[143].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[144].centre) == 5760, "SceneBoxTable.box[144].centre");
-_Static_assert(offsetof(SceneBoxTable, box[144].next) == 5772, "SceneBoxTable.box[144].next");
-_Static_assert(offsetof(SceneBoxTable, box[144].min_x) == 5776, "SceneBoxTable.box[144].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[144].min_y) == 5780, "SceneBoxTable.box[144].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[144].min_z) == 5784, "SceneBoxTable.box[144].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[144].max_x) == 5788, "SceneBoxTable.box[144].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[144].max_y) == 5792, "SceneBoxTable.box[144].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[144].max_z) == 5796, "SceneBoxTable.box[144].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[145].centre) == 5800, "SceneBoxTable.box[145].centre");
-_Static_assert(offsetof(SceneBoxTable, box[145].next) == 5812, "SceneBoxTable.box[145].next");
-_Static_assert(offsetof(SceneBoxTable, box[145].min_x) == 5816, "SceneBoxTable.box[145].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[145].min_y) == 5820, "SceneBoxTable.box[145].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[145].min_z) == 5824, "SceneBoxTable.box[145].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[145].max_x) == 5828, "SceneBoxTable.box[145].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[145].max_y) == 5832, "SceneBoxTable.box[145].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[145].max_z) == 5836, "SceneBoxTable.box[145].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[146].centre) == 5840, "SceneBoxTable.box[146].centre");
-_Static_assert(offsetof(SceneBoxTable, box[146].next) == 5852, "SceneBoxTable.box[146].next");
-_Static_assert(offsetof(SceneBoxTable, box[146].min_x) == 5856, "SceneBoxTable.box[146].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[146].min_y) == 5860, "SceneBoxTable.box[146].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[146].min_z) == 5864, "SceneBoxTable.box[146].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[146].max_x) == 5868, "SceneBoxTable.box[146].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[146].max_y) == 5872, "SceneBoxTable.box[146].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[146].max_z) == 5876, "SceneBoxTable.box[146].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[147].centre) == 5880, "SceneBoxTable.box[147].centre");
-_Static_assert(offsetof(SceneBoxTable, box[147].next) == 5892, "SceneBoxTable.box[147].next");
-_Static_assert(offsetof(SceneBoxTable, box[147].min_x) == 5896, "SceneBoxTable.box[147].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[147].min_y) == 5900, "SceneBoxTable.box[147].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[147].min_z) == 5904, "SceneBoxTable.box[147].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[147].max_x) == 5908, "SceneBoxTable.box[147].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[147].max_y) == 5912, "SceneBoxTable.box[147].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[147].max_z) == 5916, "SceneBoxTable.box[147].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[148].centre) == 5920, "SceneBoxTable.box[148].centre");
-_Static_assert(offsetof(SceneBoxTable, box[148].next) == 5932, "SceneBoxTable.box[148].next");
-_Static_assert(offsetof(SceneBoxTable, box[148].min_x) == 5936, "SceneBoxTable.box[148].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[148].min_y) == 5940, "SceneBoxTable.box[148].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[148].min_z) == 5944, "SceneBoxTable.box[148].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[148].max_x) == 5948, "SceneBoxTable.box[148].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[148].max_y) == 5952, "SceneBoxTable.box[148].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[148].max_z) == 5956, "SceneBoxTable.box[148].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[149].centre) == 5960, "SceneBoxTable.box[149].centre");
-_Static_assert(offsetof(SceneBoxTable, box[149].next) == 5972, "SceneBoxTable.box[149].next");
-_Static_assert(offsetof(SceneBoxTable, box[149].min_x) == 5976, "SceneBoxTable.box[149].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[149].min_y) == 5980, "SceneBoxTable.box[149].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[149].min_z) == 5984, "SceneBoxTable.box[149].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[149].max_x) == 5988, "SceneBoxTable.box[149].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[149].max_y) == 5992, "SceneBoxTable.box[149].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[149].max_z) == 5996, "SceneBoxTable.box[149].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[150].centre) == 6000, "SceneBoxTable.box[150].centre");
-_Static_assert(offsetof(SceneBoxTable, box[150].next) == 6012, "SceneBoxTable.box[150].next");
-_Static_assert(offsetof(SceneBoxTable, box[150].min_x) == 6016, "SceneBoxTable.box[150].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[150].min_y) == 6020, "SceneBoxTable.box[150].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[150].min_z) == 6024, "SceneBoxTable.box[150].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[150].max_x) == 6028, "SceneBoxTable.box[150].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[150].max_y) == 6032, "SceneBoxTable.box[150].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[150].max_z) == 6036, "SceneBoxTable.box[150].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[151].centre) == 6040, "SceneBoxTable.box[151].centre");
-_Static_assert(offsetof(SceneBoxTable, box[151].next) == 6052, "SceneBoxTable.box[151].next");
-_Static_assert(offsetof(SceneBoxTable, box[151].min_x) == 6056, "SceneBoxTable.box[151].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[151].min_y) == 6060, "SceneBoxTable.box[151].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[151].min_z) == 6064, "SceneBoxTable.box[151].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[151].max_x) == 6068, "SceneBoxTable.box[151].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[151].max_y) == 6072, "SceneBoxTable.box[151].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[151].max_z) == 6076, "SceneBoxTable.box[151].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[152].centre) == 6080, "SceneBoxTable.box[152].centre");
-_Static_assert(offsetof(SceneBoxTable, box[152].next) == 6092, "SceneBoxTable.box[152].next");
-_Static_assert(offsetof(SceneBoxTable, box[152].min_x) == 6096, "SceneBoxTable.box[152].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[152].min_y) == 6100, "SceneBoxTable.box[152].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[152].min_z) == 6104, "SceneBoxTable.box[152].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[152].max_x) == 6108, "SceneBoxTable.box[152].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[152].max_y) == 6112, "SceneBoxTable.box[152].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[152].max_z) == 6116, "SceneBoxTable.box[152].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[153].centre) == 6120, "SceneBoxTable.box[153].centre");
-_Static_assert(offsetof(SceneBoxTable, box[153].next) == 6132, "SceneBoxTable.box[153].next");
-_Static_assert(offsetof(SceneBoxTable, box[153].min_x) == 6136, "SceneBoxTable.box[153].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[153].min_y) == 6140, "SceneBoxTable.box[153].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[153].min_z) == 6144, "SceneBoxTable.box[153].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[153].max_x) == 6148, "SceneBoxTable.box[153].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[153].max_y) == 6152, "SceneBoxTable.box[153].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[153].max_z) == 6156, "SceneBoxTable.box[153].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[154].centre) == 6160, "SceneBoxTable.box[154].centre");
-_Static_assert(offsetof(SceneBoxTable, box[154].next) == 6172, "SceneBoxTable.box[154].next");
-_Static_assert(offsetof(SceneBoxTable, box[154].min_x) == 6176, "SceneBoxTable.box[154].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[154].min_y) == 6180, "SceneBoxTable.box[154].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[154].min_z) == 6184, "SceneBoxTable.box[154].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[154].max_x) == 6188, "SceneBoxTable.box[154].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[154].max_y) == 6192, "SceneBoxTable.box[154].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[154].max_z) == 6196, "SceneBoxTable.box[154].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[155].centre) == 6200, "SceneBoxTable.box[155].centre");
-_Static_assert(offsetof(SceneBoxTable, box[155].next) == 6212, "SceneBoxTable.box[155].next");
-_Static_assert(offsetof(SceneBoxTable, box[155].min_x) == 6216, "SceneBoxTable.box[155].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[155].min_y) == 6220, "SceneBoxTable.box[155].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[155].min_z) == 6224, "SceneBoxTable.box[155].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[155].max_x) == 6228, "SceneBoxTable.box[155].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[155].max_y) == 6232, "SceneBoxTable.box[155].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[155].max_z) == 6236, "SceneBoxTable.box[155].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[156].centre) == 6240, "SceneBoxTable.box[156].centre");
-_Static_assert(offsetof(SceneBoxTable, box[156].next) == 6252, "SceneBoxTable.box[156].next");
-_Static_assert(offsetof(SceneBoxTable, box[156].min_x) == 6256, "SceneBoxTable.box[156].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[156].min_y) == 6260, "SceneBoxTable.box[156].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[156].min_z) == 6264, "SceneBoxTable.box[156].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[156].max_x) == 6268, "SceneBoxTable.box[156].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[156].max_y) == 6272, "SceneBoxTable.box[156].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[156].max_z) == 6276, "SceneBoxTable.box[156].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[157].centre) == 6280, "SceneBoxTable.box[157].centre");
-_Static_assert(offsetof(SceneBoxTable, box[157].next) == 6292, "SceneBoxTable.box[157].next");
-_Static_assert(offsetof(SceneBoxTable, box[157].min_x) == 6296, "SceneBoxTable.box[157].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[157].min_y) == 6300, "SceneBoxTable.box[157].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[157].min_z) == 6304, "SceneBoxTable.box[157].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[157].max_x) == 6308, "SceneBoxTable.box[157].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[157].max_y) == 6312, "SceneBoxTable.box[157].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[157].max_z) == 6316, "SceneBoxTable.box[157].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[158].centre) == 6320, "SceneBoxTable.box[158].centre");
-_Static_assert(offsetof(SceneBoxTable, box[158].next) == 6332, "SceneBoxTable.box[158].next");
-_Static_assert(offsetof(SceneBoxTable, box[158].min_x) == 6336, "SceneBoxTable.box[158].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[158].min_y) == 6340, "SceneBoxTable.box[158].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[158].min_z) == 6344, "SceneBoxTable.box[158].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[158].max_x) == 6348, "SceneBoxTable.box[158].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[158].max_y) == 6352, "SceneBoxTable.box[158].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[158].max_z) == 6356, "SceneBoxTable.box[158].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[159].centre) == 6360, "SceneBoxTable.box[159].centre");
-_Static_assert(offsetof(SceneBoxTable, box[159].next) == 6372, "SceneBoxTable.box[159].next");
-_Static_assert(offsetof(SceneBoxTable, box[159].min_x) == 6376, "SceneBoxTable.box[159].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[159].min_y) == 6380, "SceneBoxTable.box[159].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[159].min_z) == 6384, "SceneBoxTable.box[159].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[159].max_x) == 6388, "SceneBoxTable.box[159].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[159].max_y) == 6392, "SceneBoxTable.box[159].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[159].max_z) == 6396, "SceneBoxTable.box[159].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[160].centre) == 6400, "SceneBoxTable.box[160].centre");
-_Static_assert(offsetof(SceneBoxTable, box[160].next) == 6412, "SceneBoxTable.box[160].next");
-_Static_assert(offsetof(SceneBoxTable, box[160].min_x) == 6416, "SceneBoxTable.box[160].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[160].min_y) == 6420, "SceneBoxTable.box[160].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[160].min_z) == 6424, "SceneBoxTable.box[160].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[160].max_x) == 6428, "SceneBoxTable.box[160].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[160].max_y) == 6432, "SceneBoxTable.box[160].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[160].max_z) == 6436, "SceneBoxTable.box[160].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[161].centre) == 6440, "SceneBoxTable.box[161].centre");
-_Static_assert(offsetof(SceneBoxTable, box[161].next) == 6452, "SceneBoxTable.box[161].next");
-_Static_assert(offsetof(SceneBoxTable, box[161].min_x) == 6456, "SceneBoxTable.box[161].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[161].min_y) == 6460, "SceneBoxTable.box[161].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[161].min_z) == 6464, "SceneBoxTable.box[161].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[161].max_x) == 6468, "SceneBoxTable.box[161].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[161].max_y) == 6472, "SceneBoxTable.box[161].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[161].max_z) == 6476, "SceneBoxTable.box[161].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[162].centre) == 6480, "SceneBoxTable.box[162].centre");
-_Static_assert(offsetof(SceneBoxTable, box[162].next) == 6492, "SceneBoxTable.box[162].next");
-_Static_assert(offsetof(SceneBoxTable, box[162].min_x) == 6496, "SceneBoxTable.box[162].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[162].min_y) == 6500, "SceneBoxTable.box[162].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[162].min_z) == 6504, "SceneBoxTable.box[162].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[162].max_x) == 6508, "SceneBoxTable.box[162].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[162].max_y) == 6512, "SceneBoxTable.box[162].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[162].max_z) == 6516, "SceneBoxTable.box[162].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[163].centre) == 6520, "SceneBoxTable.box[163].centre");
-_Static_assert(offsetof(SceneBoxTable, box[163].next) == 6532, "SceneBoxTable.box[163].next");
-_Static_assert(offsetof(SceneBoxTable, box[163].min_x) == 6536, "SceneBoxTable.box[163].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[163].min_y) == 6540, "SceneBoxTable.box[163].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[163].min_z) == 6544, "SceneBoxTable.box[163].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[163].max_x) == 6548, "SceneBoxTable.box[163].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[163].max_y) == 6552, "SceneBoxTable.box[163].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[163].max_z) == 6556, "SceneBoxTable.box[163].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[164].centre) == 6560, "SceneBoxTable.box[164].centre");
-_Static_assert(offsetof(SceneBoxTable, box[164].next) == 6572, "SceneBoxTable.box[164].next");
-_Static_assert(offsetof(SceneBoxTable, box[164].min_x) == 6576, "SceneBoxTable.box[164].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[164].min_y) == 6580, "SceneBoxTable.box[164].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[164].min_z) == 6584, "SceneBoxTable.box[164].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[164].max_x) == 6588, "SceneBoxTable.box[164].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[164].max_y) == 6592, "SceneBoxTable.box[164].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[164].max_z) == 6596, "SceneBoxTable.box[164].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[165].centre) == 6600, "SceneBoxTable.box[165].centre");
-_Static_assert(offsetof(SceneBoxTable, box[165].next) == 6612, "SceneBoxTable.box[165].next");
-_Static_assert(offsetof(SceneBoxTable, box[165].min_x) == 6616, "SceneBoxTable.box[165].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[165].min_y) == 6620, "SceneBoxTable.box[165].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[165].min_z) == 6624, "SceneBoxTable.box[165].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[165].max_x) == 6628, "SceneBoxTable.box[165].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[165].max_y) == 6632, "SceneBoxTable.box[165].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[165].max_z) == 6636, "SceneBoxTable.box[165].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[166].centre) == 6640, "SceneBoxTable.box[166].centre");
-_Static_assert(offsetof(SceneBoxTable, box[166].next) == 6652, "SceneBoxTable.box[166].next");
-_Static_assert(offsetof(SceneBoxTable, box[166].min_x) == 6656, "SceneBoxTable.box[166].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[166].min_y) == 6660, "SceneBoxTable.box[166].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[166].min_z) == 6664, "SceneBoxTable.box[166].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[166].max_x) == 6668, "SceneBoxTable.box[166].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[166].max_y) == 6672, "SceneBoxTable.box[166].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[166].max_z) == 6676, "SceneBoxTable.box[166].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[167].centre) == 6680, "SceneBoxTable.box[167].centre");
-_Static_assert(offsetof(SceneBoxTable, box[167].next) == 6692, "SceneBoxTable.box[167].next");
-_Static_assert(offsetof(SceneBoxTable, box[167].min_x) == 6696, "SceneBoxTable.box[167].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[167].min_y) == 6700, "SceneBoxTable.box[167].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[167].min_z) == 6704, "SceneBoxTable.box[167].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[167].max_x) == 6708, "SceneBoxTable.box[167].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[167].max_y) == 6712, "SceneBoxTable.box[167].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[167].max_z) == 6716, "SceneBoxTable.box[167].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[168].centre) == 6720, "SceneBoxTable.box[168].centre");
-_Static_assert(offsetof(SceneBoxTable, box[168].next) == 6732, "SceneBoxTable.box[168].next");
-_Static_assert(offsetof(SceneBoxTable, box[168].min_x) == 6736, "SceneBoxTable.box[168].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[168].min_y) == 6740, "SceneBoxTable.box[168].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[168].min_z) == 6744, "SceneBoxTable.box[168].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[168].max_x) == 6748, "SceneBoxTable.box[168].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[168].max_y) == 6752, "SceneBoxTable.box[168].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[168].max_z) == 6756, "SceneBoxTable.box[168].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[169].centre) == 6760, "SceneBoxTable.box[169].centre");
-_Static_assert(offsetof(SceneBoxTable, box[169].next) == 6772, "SceneBoxTable.box[169].next");
-_Static_assert(offsetof(SceneBoxTable, box[169].min_x) == 6776, "SceneBoxTable.box[169].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[169].min_y) == 6780, "SceneBoxTable.box[169].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[169].min_z) == 6784, "SceneBoxTable.box[169].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[169].max_x) == 6788, "SceneBoxTable.box[169].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[169].max_y) == 6792, "SceneBoxTable.box[169].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[169].max_z) == 6796, "SceneBoxTable.box[169].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[170].centre) == 6800, "SceneBoxTable.box[170].centre");
-_Static_assert(offsetof(SceneBoxTable, box[170].next) == 6812, "SceneBoxTable.box[170].next");
-_Static_assert(offsetof(SceneBoxTable, box[170].min_x) == 6816, "SceneBoxTable.box[170].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[170].min_y) == 6820, "SceneBoxTable.box[170].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[170].min_z) == 6824, "SceneBoxTable.box[170].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[170].max_x) == 6828, "SceneBoxTable.box[170].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[170].max_y) == 6832, "SceneBoxTable.box[170].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[170].max_z) == 6836, "SceneBoxTable.box[170].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[171].centre) == 6840, "SceneBoxTable.box[171].centre");
-_Static_assert(offsetof(SceneBoxTable, box[171].next) == 6852, "SceneBoxTable.box[171].next");
-_Static_assert(offsetof(SceneBoxTable, box[171].min_x) == 6856, "SceneBoxTable.box[171].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[171].min_y) == 6860, "SceneBoxTable.box[171].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[171].min_z) == 6864, "SceneBoxTable.box[171].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[171].max_x) == 6868, "SceneBoxTable.box[171].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[171].max_y) == 6872, "SceneBoxTable.box[171].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[171].max_z) == 6876, "SceneBoxTable.box[171].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[172].centre) == 6880, "SceneBoxTable.box[172].centre");
-_Static_assert(offsetof(SceneBoxTable, box[172].next) == 6892, "SceneBoxTable.box[172].next");
-_Static_assert(offsetof(SceneBoxTable, box[172].min_x) == 6896, "SceneBoxTable.box[172].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[172].min_y) == 6900, "SceneBoxTable.box[172].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[172].min_z) == 6904, "SceneBoxTable.box[172].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[172].max_x) == 6908, "SceneBoxTable.box[172].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[172].max_y) == 6912, "SceneBoxTable.box[172].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[172].max_z) == 6916, "SceneBoxTable.box[172].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[173].centre) == 6920, "SceneBoxTable.box[173].centre");
-_Static_assert(offsetof(SceneBoxTable, box[173].next) == 6932, "SceneBoxTable.box[173].next");
-_Static_assert(offsetof(SceneBoxTable, box[173].min_x) == 6936, "SceneBoxTable.box[173].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[173].min_y) == 6940, "SceneBoxTable.box[173].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[173].min_z) == 6944, "SceneBoxTable.box[173].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[173].max_x) == 6948, "SceneBoxTable.box[173].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[173].max_y) == 6952, "SceneBoxTable.box[173].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[173].max_z) == 6956, "SceneBoxTable.box[173].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[174].centre) == 6960, "SceneBoxTable.box[174].centre");
-_Static_assert(offsetof(SceneBoxTable, box[174].next) == 6972, "SceneBoxTable.box[174].next");
-_Static_assert(offsetof(SceneBoxTable, box[174].min_x) == 6976, "SceneBoxTable.box[174].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[174].min_y) == 6980, "SceneBoxTable.box[174].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[174].min_z) == 6984, "SceneBoxTable.box[174].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[174].max_x) == 6988, "SceneBoxTable.box[174].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[174].max_y) == 6992, "SceneBoxTable.box[174].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[174].max_z) == 6996, "SceneBoxTable.box[174].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[175].centre) == 7000, "SceneBoxTable.box[175].centre");
-_Static_assert(offsetof(SceneBoxTable, box[175].next) == 7012, "SceneBoxTable.box[175].next");
-_Static_assert(offsetof(SceneBoxTable, box[175].min_x) == 7016, "SceneBoxTable.box[175].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[175].min_y) == 7020, "SceneBoxTable.box[175].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[175].min_z) == 7024, "SceneBoxTable.box[175].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[175].max_x) == 7028, "SceneBoxTable.box[175].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[175].max_y) == 7032, "SceneBoxTable.box[175].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[175].max_z) == 7036, "SceneBoxTable.box[175].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[176].centre) == 7040, "SceneBoxTable.box[176].centre");
-_Static_assert(offsetof(SceneBoxTable, box[176].next) == 7052, "SceneBoxTable.box[176].next");
-_Static_assert(offsetof(SceneBoxTable, box[176].min_x) == 7056, "SceneBoxTable.box[176].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[176].min_y) == 7060, "SceneBoxTable.box[176].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[176].min_z) == 7064, "SceneBoxTable.box[176].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[176].max_x) == 7068, "SceneBoxTable.box[176].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[176].max_y) == 7072, "SceneBoxTable.box[176].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[176].max_z) == 7076, "SceneBoxTable.box[176].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[177].centre) == 7080, "SceneBoxTable.box[177].centre");
-_Static_assert(offsetof(SceneBoxTable, box[177].next) == 7092, "SceneBoxTable.box[177].next");
-_Static_assert(offsetof(SceneBoxTable, box[177].min_x) == 7096, "SceneBoxTable.box[177].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[177].min_y) == 7100, "SceneBoxTable.box[177].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[177].min_z) == 7104, "SceneBoxTable.box[177].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[177].max_x) == 7108, "SceneBoxTable.box[177].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[177].max_y) == 7112, "SceneBoxTable.box[177].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[177].max_z) == 7116, "SceneBoxTable.box[177].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[178].centre) == 7120, "SceneBoxTable.box[178].centre");
-_Static_assert(offsetof(SceneBoxTable, box[178].next) == 7132, "SceneBoxTable.box[178].next");
-_Static_assert(offsetof(SceneBoxTable, box[178].min_x) == 7136, "SceneBoxTable.box[178].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[178].min_y) == 7140, "SceneBoxTable.box[178].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[178].min_z) == 7144, "SceneBoxTable.box[178].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[178].max_x) == 7148, "SceneBoxTable.box[178].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[178].max_y) == 7152, "SceneBoxTable.box[178].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[178].max_z) == 7156, "SceneBoxTable.box[178].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[179].centre) == 7160, "SceneBoxTable.box[179].centre");
-_Static_assert(offsetof(SceneBoxTable, box[179].next) == 7172, "SceneBoxTable.box[179].next");
-_Static_assert(offsetof(SceneBoxTable, box[179].min_x) == 7176, "SceneBoxTable.box[179].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[179].min_y) == 7180, "SceneBoxTable.box[179].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[179].min_z) == 7184, "SceneBoxTable.box[179].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[179].max_x) == 7188, "SceneBoxTable.box[179].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[179].max_y) == 7192, "SceneBoxTable.box[179].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[179].max_z) == 7196, "SceneBoxTable.box[179].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[180].centre) == 7200, "SceneBoxTable.box[180].centre");
-_Static_assert(offsetof(SceneBoxTable, box[180].next) == 7212, "SceneBoxTable.box[180].next");
-_Static_assert(offsetof(SceneBoxTable, box[180].min_x) == 7216, "SceneBoxTable.box[180].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[180].min_y) == 7220, "SceneBoxTable.box[180].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[180].min_z) == 7224, "SceneBoxTable.box[180].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[180].max_x) == 7228, "SceneBoxTable.box[180].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[180].max_y) == 7232, "SceneBoxTable.box[180].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[180].max_z) == 7236, "SceneBoxTable.box[180].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[181].centre) == 7240, "SceneBoxTable.box[181].centre");
-_Static_assert(offsetof(SceneBoxTable, box[181].next) == 7252, "SceneBoxTable.box[181].next");
-_Static_assert(offsetof(SceneBoxTable, box[181].min_x) == 7256, "SceneBoxTable.box[181].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[181].min_y) == 7260, "SceneBoxTable.box[181].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[181].min_z) == 7264, "SceneBoxTable.box[181].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[181].max_x) == 7268, "SceneBoxTable.box[181].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[181].max_y) == 7272, "SceneBoxTable.box[181].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[181].max_z) == 7276, "SceneBoxTable.box[181].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[182].centre) == 7280, "SceneBoxTable.box[182].centre");
-_Static_assert(offsetof(SceneBoxTable, box[182].next) == 7292, "SceneBoxTable.box[182].next");
-_Static_assert(offsetof(SceneBoxTable, box[182].min_x) == 7296, "SceneBoxTable.box[182].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[182].min_y) == 7300, "SceneBoxTable.box[182].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[182].min_z) == 7304, "SceneBoxTable.box[182].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[182].max_x) == 7308, "SceneBoxTable.box[182].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[182].max_y) == 7312, "SceneBoxTable.box[182].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[182].max_z) == 7316, "SceneBoxTable.box[182].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[183].centre) == 7320, "SceneBoxTable.box[183].centre");
-_Static_assert(offsetof(SceneBoxTable, box[183].next) == 7332, "SceneBoxTable.box[183].next");
-_Static_assert(offsetof(SceneBoxTable, box[183].min_x) == 7336, "SceneBoxTable.box[183].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[183].min_y) == 7340, "SceneBoxTable.box[183].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[183].min_z) == 7344, "SceneBoxTable.box[183].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[183].max_x) == 7348, "SceneBoxTable.box[183].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[183].max_y) == 7352, "SceneBoxTable.box[183].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[183].max_z) == 7356, "SceneBoxTable.box[183].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[184].centre) == 7360, "SceneBoxTable.box[184].centre");
-_Static_assert(offsetof(SceneBoxTable, box[184].next) == 7372, "SceneBoxTable.box[184].next");
-_Static_assert(offsetof(SceneBoxTable, box[184].min_x) == 7376, "SceneBoxTable.box[184].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[184].min_y) == 7380, "SceneBoxTable.box[184].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[184].min_z) == 7384, "SceneBoxTable.box[184].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[184].max_x) == 7388, "SceneBoxTable.box[184].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[184].max_y) == 7392, "SceneBoxTable.box[184].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[184].max_z) == 7396, "SceneBoxTable.box[184].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[185].centre) == 7400, "SceneBoxTable.box[185].centre");
-_Static_assert(offsetof(SceneBoxTable, box[185].next) == 7412, "SceneBoxTable.box[185].next");
-_Static_assert(offsetof(SceneBoxTable, box[185].min_x) == 7416, "SceneBoxTable.box[185].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[185].min_y) == 7420, "SceneBoxTable.box[185].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[185].min_z) == 7424, "SceneBoxTable.box[185].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[185].max_x) == 7428, "SceneBoxTable.box[185].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[185].max_y) == 7432, "SceneBoxTable.box[185].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[185].max_z) == 7436, "SceneBoxTable.box[185].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[186].centre) == 7440, "SceneBoxTable.box[186].centre");
-_Static_assert(offsetof(SceneBoxTable, box[186].next) == 7452, "SceneBoxTable.box[186].next");
-_Static_assert(offsetof(SceneBoxTable, box[186].min_x) == 7456, "SceneBoxTable.box[186].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[186].min_y) == 7460, "SceneBoxTable.box[186].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[186].min_z) == 7464, "SceneBoxTable.box[186].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[186].max_x) == 7468, "SceneBoxTable.box[186].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[186].max_y) == 7472, "SceneBoxTable.box[186].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[186].max_z) == 7476, "SceneBoxTable.box[186].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[187].centre) == 7480, "SceneBoxTable.box[187].centre");
-_Static_assert(offsetof(SceneBoxTable, box[187].next) == 7492, "SceneBoxTable.box[187].next");
-_Static_assert(offsetof(SceneBoxTable, box[187].min_x) == 7496, "SceneBoxTable.box[187].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[187].min_y) == 7500, "SceneBoxTable.box[187].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[187].min_z) == 7504, "SceneBoxTable.box[187].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[187].max_x) == 7508, "SceneBoxTable.box[187].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[187].max_y) == 7512, "SceneBoxTable.box[187].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[187].max_z) == 7516, "SceneBoxTable.box[187].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[188].centre) == 7520, "SceneBoxTable.box[188].centre");
-_Static_assert(offsetof(SceneBoxTable, box[188].next) == 7532, "SceneBoxTable.box[188].next");
-_Static_assert(offsetof(SceneBoxTable, box[188].min_x) == 7536, "SceneBoxTable.box[188].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[188].min_y) == 7540, "SceneBoxTable.box[188].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[188].min_z) == 7544, "SceneBoxTable.box[188].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[188].max_x) == 7548, "SceneBoxTable.box[188].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[188].max_y) == 7552, "SceneBoxTable.box[188].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[188].max_z) == 7556, "SceneBoxTable.box[188].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[189].centre) == 7560, "SceneBoxTable.box[189].centre");
-_Static_assert(offsetof(SceneBoxTable, box[189].next) == 7572, "SceneBoxTable.box[189].next");
-_Static_assert(offsetof(SceneBoxTable, box[189].min_x) == 7576, "SceneBoxTable.box[189].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[189].min_y) == 7580, "SceneBoxTable.box[189].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[189].min_z) == 7584, "SceneBoxTable.box[189].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[189].max_x) == 7588, "SceneBoxTable.box[189].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[189].max_y) == 7592, "SceneBoxTable.box[189].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[189].max_z) == 7596, "SceneBoxTable.box[189].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[190].centre) == 7600, "SceneBoxTable.box[190].centre");
-_Static_assert(offsetof(SceneBoxTable, box[190].next) == 7612, "SceneBoxTable.box[190].next");
-_Static_assert(offsetof(SceneBoxTable, box[190].min_x) == 7616, "SceneBoxTable.box[190].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[190].min_y) == 7620, "SceneBoxTable.box[190].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[190].min_z) == 7624, "SceneBoxTable.box[190].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[190].max_x) == 7628, "SceneBoxTable.box[190].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[190].max_y) == 7632, "SceneBoxTable.box[190].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[190].max_z) == 7636, "SceneBoxTable.box[190].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[191].centre) == 7640, "SceneBoxTable.box[191].centre");
-_Static_assert(offsetof(SceneBoxTable, box[191].next) == 7652, "SceneBoxTable.box[191].next");
-_Static_assert(offsetof(SceneBoxTable, box[191].min_x) == 7656, "SceneBoxTable.box[191].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[191].min_y) == 7660, "SceneBoxTable.box[191].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[191].min_z) == 7664, "SceneBoxTable.box[191].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[191].max_x) == 7668, "SceneBoxTable.box[191].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[191].max_y) == 7672, "SceneBoxTable.box[191].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[191].max_z) == 7676, "SceneBoxTable.box[191].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[192].centre) == 7680, "SceneBoxTable.box[192].centre");
-_Static_assert(offsetof(SceneBoxTable, box[192].next) == 7692, "SceneBoxTable.box[192].next");
-_Static_assert(offsetof(SceneBoxTable, box[192].min_x) == 7696, "SceneBoxTable.box[192].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[192].min_y) == 7700, "SceneBoxTable.box[192].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[192].min_z) == 7704, "SceneBoxTable.box[192].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[192].max_x) == 7708, "SceneBoxTable.box[192].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[192].max_y) == 7712, "SceneBoxTable.box[192].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[192].max_z) == 7716, "SceneBoxTable.box[192].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[193].centre) == 7720, "SceneBoxTable.box[193].centre");
-_Static_assert(offsetof(SceneBoxTable, box[193].next) == 7732, "SceneBoxTable.box[193].next");
-_Static_assert(offsetof(SceneBoxTable, box[193].min_x) == 7736, "SceneBoxTable.box[193].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[193].min_y) == 7740, "SceneBoxTable.box[193].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[193].min_z) == 7744, "SceneBoxTable.box[193].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[193].max_x) == 7748, "SceneBoxTable.box[193].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[193].max_y) == 7752, "SceneBoxTable.box[193].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[193].max_z) == 7756, "SceneBoxTable.box[193].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[194].centre) == 7760, "SceneBoxTable.box[194].centre");
-_Static_assert(offsetof(SceneBoxTable, box[194].next) == 7772, "SceneBoxTable.box[194].next");
-_Static_assert(offsetof(SceneBoxTable, box[194].min_x) == 7776, "SceneBoxTable.box[194].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[194].min_y) == 7780, "SceneBoxTable.box[194].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[194].min_z) == 7784, "SceneBoxTable.box[194].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[194].max_x) == 7788, "SceneBoxTable.box[194].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[194].max_y) == 7792, "SceneBoxTable.box[194].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[194].max_z) == 7796, "SceneBoxTable.box[194].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[195].centre) == 7800, "SceneBoxTable.box[195].centre");
-_Static_assert(offsetof(SceneBoxTable, box[195].next) == 7812, "SceneBoxTable.box[195].next");
-_Static_assert(offsetof(SceneBoxTable, box[195].min_x) == 7816, "SceneBoxTable.box[195].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[195].min_y) == 7820, "SceneBoxTable.box[195].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[195].min_z) == 7824, "SceneBoxTable.box[195].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[195].max_x) == 7828, "SceneBoxTable.box[195].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[195].max_y) == 7832, "SceneBoxTable.box[195].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[195].max_z) == 7836, "SceneBoxTable.box[195].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[196].centre) == 7840, "SceneBoxTable.box[196].centre");
-_Static_assert(offsetof(SceneBoxTable, box[196].next) == 7852, "SceneBoxTable.box[196].next");
-_Static_assert(offsetof(SceneBoxTable, box[196].min_x) == 7856, "SceneBoxTable.box[196].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[196].min_y) == 7860, "SceneBoxTable.box[196].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[196].min_z) == 7864, "SceneBoxTable.box[196].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[196].max_x) == 7868, "SceneBoxTable.box[196].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[196].max_y) == 7872, "SceneBoxTable.box[196].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[196].max_z) == 7876, "SceneBoxTable.box[196].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[197].centre) == 7880, "SceneBoxTable.box[197].centre");
-_Static_assert(offsetof(SceneBoxTable, box[197].next) == 7892, "SceneBoxTable.box[197].next");
-_Static_assert(offsetof(SceneBoxTable, box[197].min_x) == 7896, "SceneBoxTable.box[197].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[197].min_y) == 7900, "SceneBoxTable.box[197].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[197].min_z) == 7904, "SceneBoxTable.box[197].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[197].max_x) == 7908, "SceneBoxTable.box[197].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[197].max_y) == 7912, "SceneBoxTable.box[197].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[197].max_z) == 7916, "SceneBoxTable.box[197].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[198].centre) == 7920, "SceneBoxTable.box[198].centre");
-_Static_assert(offsetof(SceneBoxTable, box[198].next) == 7932, "SceneBoxTable.box[198].next");
-_Static_assert(offsetof(SceneBoxTable, box[198].min_x) == 7936, "SceneBoxTable.box[198].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[198].min_y) == 7940, "SceneBoxTable.box[198].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[198].min_z) == 7944, "SceneBoxTable.box[198].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[198].max_x) == 7948, "SceneBoxTable.box[198].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[198].max_y) == 7952, "SceneBoxTable.box[198].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[198].max_z) == 7956, "SceneBoxTable.box[198].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[199].centre) == 7960, "SceneBoxTable.box[199].centre");
-_Static_assert(offsetof(SceneBoxTable, box[199].next) == 7972, "SceneBoxTable.box[199].next");
-_Static_assert(offsetof(SceneBoxTable, box[199].min_x) == 7976, "SceneBoxTable.box[199].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[199].min_y) == 7980, "SceneBoxTable.box[199].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[199].min_z) == 7984, "SceneBoxTable.box[199].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[199].max_x) == 7988, "SceneBoxTable.box[199].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[199].max_y) == 7992, "SceneBoxTable.box[199].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[199].max_z) == 7996, "SceneBoxTable.box[199].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[200].centre) == 8000, "SceneBoxTable.box[200].centre");
-_Static_assert(offsetof(SceneBoxTable, box[200].next) == 8012, "SceneBoxTable.box[200].next");
-_Static_assert(offsetof(SceneBoxTable, box[200].min_x) == 8016, "SceneBoxTable.box[200].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[200].min_y) == 8020, "SceneBoxTable.box[200].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[200].min_z) == 8024, "SceneBoxTable.box[200].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[200].max_x) == 8028, "SceneBoxTable.box[200].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[200].max_y) == 8032, "SceneBoxTable.box[200].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[200].max_z) == 8036, "SceneBoxTable.box[200].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[201].centre) == 8040, "SceneBoxTable.box[201].centre");
-_Static_assert(offsetof(SceneBoxTable, box[201].next) == 8052, "SceneBoxTable.box[201].next");
-_Static_assert(offsetof(SceneBoxTable, box[201].min_x) == 8056, "SceneBoxTable.box[201].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[201].min_y) == 8060, "SceneBoxTable.box[201].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[201].min_z) == 8064, "SceneBoxTable.box[201].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[201].max_x) == 8068, "SceneBoxTable.box[201].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[201].max_y) == 8072, "SceneBoxTable.box[201].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[201].max_z) == 8076, "SceneBoxTable.box[201].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[202].centre) == 8080, "SceneBoxTable.box[202].centre");
-_Static_assert(offsetof(SceneBoxTable, box[202].next) == 8092, "SceneBoxTable.box[202].next");
-_Static_assert(offsetof(SceneBoxTable, box[202].min_x) == 8096, "SceneBoxTable.box[202].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[202].min_y) == 8100, "SceneBoxTable.box[202].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[202].min_z) == 8104, "SceneBoxTable.box[202].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[202].max_x) == 8108, "SceneBoxTable.box[202].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[202].max_y) == 8112, "SceneBoxTable.box[202].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[202].max_z) == 8116, "SceneBoxTable.box[202].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[203].centre) == 8120, "SceneBoxTable.box[203].centre");
-_Static_assert(offsetof(SceneBoxTable, box[203].next) == 8132, "SceneBoxTable.box[203].next");
-_Static_assert(offsetof(SceneBoxTable, box[203].min_x) == 8136, "SceneBoxTable.box[203].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[203].min_y) == 8140, "SceneBoxTable.box[203].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[203].min_z) == 8144, "SceneBoxTable.box[203].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[203].max_x) == 8148, "SceneBoxTable.box[203].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[203].max_y) == 8152, "SceneBoxTable.box[203].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[203].max_z) == 8156, "SceneBoxTable.box[203].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[204].centre) == 8160, "SceneBoxTable.box[204].centre");
-_Static_assert(offsetof(SceneBoxTable, box[204].next) == 8172, "SceneBoxTable.box[204].next");
-_Static_assert(offsetof(SceneBoxTable, box[204].min_x) == 8176, "SceneBoxTable.box[204].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[204].min_y) == 8180, "SceneBoxTable.box[204].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[204].min_z) == 8184, "SceneBoxTable.box[204].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[204].max_x) == 8188, "SceneBoxTable.box[204].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[204].max_y) == 8192, "SceneBoxTable.box[204].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[204].max_z) == 8196, "SceneBoxTable.box[204].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[205].centre) == 8200, "SceneBoxTable.box[205].centre");
-_Static_assert(offsetof(SceneBoxTable, box[205].next) == 8212, "SceneBoxTable.box[205].next");
-_Static_assert(offsetof(SceneBoxTable, box[205].min_x) == 8216, "SceneBoxTable.box[205].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[205].min_y) == 8220, "SceneBoxTable.box[205].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[205].min_z) == 8224, "SceneBoxTable.box[205].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[205].max_x) == 8228, "SceneBoxTable.box[205].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[205].max_y) == 8232, "SceneBoxTable.box[205].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[205].max_z) == 8236, "SceneBoxTable.box[205].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[206].centre) == 8240, "SceneBoxTable.box[206].centre");
-_Static_assert(offsetof(SceneBoxTable, box[206].next) == 8252, "SceneBoxTable.box[206].next");
-_Static_assert(offsetof(SceneBoxTable, box[206].min_x) == 8256, "SceneBoxTable.box[206].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[206].min_y) == 8260, "SceneBoxTable.box[206].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[206].min_z) == 8264, "SceneBoxTable.box[206].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[206].max_x) == 8268, "SceneBoxTable.box[206].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[206].max_y) == 8272, "SceneBoxTable.box[206].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[206].max_z) == 8276, "SceneBoxTable.box[206].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[207].centre) == 8280, "SceneBoxTable.box[207].centre");
-_Static_assert(offsetof(SceneBoxTable, box[207].next) == 8292, "SceneBoxTable.box[207].next");
-_Static_assert(offsetof(SceneBoxTable, box[207].min_x) == 8296, "SceneBoxTable.box[207].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[207].min_y) == 8300, "SceneBoxTable.box[207].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[207].min_z) == 8304, "SceneBoxTable.box[207].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[207].max_x) == 8308, "SceneBoxTable.box[207].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[207].max_y) == 8312, "SceneBoxTable.box[207].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[207].max_z) == 8316, "SceneBoxTable.box[207].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[208].centre) == 8320, "SceneBoxTable.box[208].centre");
-_Static_assert(offsetof(SceneBoxTable, box[208].next) == 8332, "SceneBoxTable.box[208].next");
-_Static_assert(offsetof(SceneBoxTable, box[208].min_x) == 8336, "SceneBoxTable.box[208].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[208].min_y) == 8340, "SceneBoxTable.box[208].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[208].min_z) == 8344, "SceneBoxTable.box[208].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[208].max_x) == 8348, "SceneBoxTable.box[208].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[208].max_y) == 8352, "SceneBoxTable.box[208].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[208].max_z) == 8356, "SceneBoxTable.box[208].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[209].centre) == 8360, "SceneBoxTable.box[209].centre");
-_Static_assert(offsetof(SceneBoxTable, box[209].next) == 8372, "SceneBoxTable.box[209].next");
-_Static_assert(offsetof(SceneBoxTable, box[209].min_x) == 8376, "SceneBoxTable.box[209].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[209].min_y) == 8380, "SceneBoxTable.box[209].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[209].min_z) == 8384, "SceneBoxTable.box[209].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[209].max_x) == 8388, "SceneBoxTable.box[209].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[209].max_y) == 8392, "SceneBoxTable.box[209].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[209].max_z) == 8396, "SceneBoxTable.box[209].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[210].centre) == 8400, "SceneBoxTable.box[210].centre");
-_Static_assert(offsetof(SceneBoxTable, box[210].next) == 8412, "SceneBoxTable.box[210].next");
-_Static_assert(offsetof(SceneBoxTable, box[210].min_x) == 8416, "SceneBoxTable.box[210].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[210].min_y) == 8420, "SceneBoxTable.box[210].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[210].min_z) == 8424, "SceneBoxTable.box[210].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[210].max_x) == 8428, "SceneBoxTable.box[210].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[210].max_y) == 8432, "SceneBoxTable.box[210].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[210].max_z) == 8436, "SceneBoxTable.box[210].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[211].centre) == 8440, "SceneBoxTable.box[211].centre");
-_Static_assert(offsetof(SceneBoxTable, box[211].next) == 8452, "SceneBoxTable.box[211].next");
-_Static_assert(offsetof(SceneBoxTable, box[211].min_x) == 8456, "SceneBoxTable.box[211].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[211].min_y) == 8460, "SceneBoxTable.box[211].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[211].min_z) == 8464, "SceneBoxTable.box[211].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[211].max_x) == 8468, "SceneBoxTable.box[211].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[211].max_y) == 8472, "SceneBoxTable.box[211].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[211].max_z) == 8476, "SceneBoxTable.box[211].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[212].centre) == 8480, "SceneBoxTable.box[212].centre");
-_Static_assert(offsetof(SceneBoxTable, box[212].next) == 8492, "SceneBoxTable.box[212].next");
-_Static_assert(offsetof(SceneBoxTable, box[212].min_x) == 8496, "SceneBoxTable.box[212].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[212].min_y) == 8500, "SceneBoxTable.box[212].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[212].min_z) == 8504, "SceneBoxTable.box[212].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[212].max_x) == 8508, "SceneBoxTable.box[212].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[212].max_y) == 8512, "SceneBoxTable.box[212].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[212].max_z) == 8516, "SceneBoxTable.box[212].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[213].centre) == 8520, "SceneBoxTable.box[213].centre");
-_Static_assert(offsetof(SceneBoxTable, box[213].next) == 8532, "SceneBoxTable.box[213].next");
-_Static_assert(offsetof(SceneBoxTable, box[213].min_x) == 8536, "SceneBoxTable.box[213].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[213].min_y) == 8540, "SceneBoxTable.box[213].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[213].min_z) == 8544, "SceneBoxTable.box[213].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[213].max_x) == 8548, "SceneBoxTable.box[213].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[213].max_y) == 8552, "SceneBoxTable.box[213].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[213].max_z) == 8556, "SceneBoxTable.box[213].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[214].centre) == 8560, "SceneBoxTable.box[214].centre");
-_Static_assert(offsetof(SceneBoxTable, box[214].next) == 8572, "SceneBoxTable.box[214].next");
-_Static_assert(offsetof(SceneBoxTable, box[214].min_x) == 8576, "SceneBoxTable.box[214].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[214].min_y) == 8580, "SceneBoxTable.box[214].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[214].min_z) == 8584, "SceneBoxTable.box[214].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[214].max_x) == 8588, "SceneBoxTable.box[214].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[214].max_y) == 8592, "SceneBoxTable.box[214].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[214].max_z) == 8596, "SceneBoxTable.box[214].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[215].centre) == 8600, "SceneBoxTable.box[215].centre");
-_Static_assert(offsetof(SceneBoxTable, box[215].next) == 8612, "SceneBoxTable.box[215].next");
-_Static_assert(offsetof(SceneBoxTable, box[215].min_x) == 8616, "SceneBoxTable.box[215].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[215].min_y) == 8620, "SceneBoxTable.box[215].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[215].min_z) == 8624, "SceneBoxTable.box[215].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[215].max_x) == 8628, "SceneBoxTable.box[215].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[215].max_y) == 8632, "SceneBoxTable.box[215].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[215].max_z) == 8636, "SceneBoxTable.box[215].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[216].centre) == 8640, "SceneBoxTable.box[216].centre");
-_Static_assert(offsetof(SceneBoxTable, box[216].next) == 8652, "SceneBoxTable.box[216].next");
-_Static_assert(offsetof(SceneBoxTable, box[216].min_x) == 8656, "SceneBoxTable.box[216].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[216].min_y) == 8660, "SceneBoxTable.box[216].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[216].min_z) == 8664, "SceneBoxTable.box[216].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[216].max_x) == 8668, "SceneBoxTable.box[216].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[216].max_y) == 8672, "SceneBoxTable.box[216].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[216].max_z) == 8676, "SceneBoxTable.box[216].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[217].centre) == 8680, "SceneBoxTable.box[217].centre");
-_Static_assert(offsetof(SceneBoxTable, box[217].next) == 8692, "SceneBoxTable.box[217].next");
-_Static_assert(offsetof(SceneBoxTable, box[217].min_x) == 8696, "SceneBoxTable.box[217].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[217].min_y) == 8700, "SceneBoxTable.box[217].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[217].min_z) == 8704, "SceneBoxTable.box[217].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[217].max_x) == 8708, "SceneBoxTable.box[217].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[217].max_y) == 8712, "SceneBoxTable.box[217].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[217].max_z) == 8716, "SceneBoxTable.box[217].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[218].centre) == 8720, "SceneBoxTable.box[218].centre");
-_Static_assert(offsetof(SceneBoxTable, box[218].next) == 8732, "SceneBoxTable.box[218].next");
-_Static_assert(offsetof(SceneBoxTable, box[218].min_x) == 8736, "SceneBoxTable.box[218].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[218].min_y) == 8740, "SceneBoxTable.box[218].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[218].min_z) == 8744, "SceneBoxTable.box[218].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[218].max_x) == 8748, "SceneBoxTable.box[218].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[218].max_y) == 8752, "SceneBoxTable.box[218].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[218].max_z) == 8756, "SceneBoxTable.box[218].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[219].centre) == 8760, "SceneBoxTable.box[219].centre");
-_Static_assert(offsetof(SceneBoxTable, box[219].next) == 8772, "SceneBoxTable.box[219].next");
-_Static_assert(offsetof(SceneBoxTable, box[219].min_x) == 8776, "SceneBoxTable.box[219].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[219].min_y) == 8780, "SceneBoxTable.box[219].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[219].min_z) == 8784, "SceneBoxTable.box[219].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[219].max_x) == 8788, "SceneBoxTable.box[219].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[219].max_y) == 8792, "SceneBoxTable.box[219].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[219].max_z) == 8796, "SceneBoxTable.box[219].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[220].centre) == 8800, "SceneBoxTable.box[220].centre");
-_Static_assert(offsetof(SceneBoxTable, box[220].next) == 8812, "SceneBoxTable.box[220].next");
-_Static_assert(offsetof(SceneBoxTable, box[220].min_x) == 8816, "SceneBoxTable.box[220].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[220].min_y) == 8820, "SceneBoxTable.box[220].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[220].min_z) == 8824, "SceneBoxTable.box[220].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[220].max_x) == 8828, "SceneBoxTable.box[220].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[220].max_y) == 8832, "SceneBoxTable.box[220].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[220].max_z) == 8836, "SceneBoxTable.box[220].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[221].centre) == 8840, "SceneBoxTable.box[221].centre");
-_Static_assert(offsetof(SceneBoxTable, box[221].next) == 8852, "SceneBoxTable.box[221].next");
-_Static_assert(offsetof(SceneBoxTable, box[221].min_x) == 8856, "SceneBoxTable.box[221].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[221].min_y) == 8860, "SceneBoxTable.box[221].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[221].min_z) == 8864, "SceneBoxTable.box[221].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[221].max_x) == 8868, "SceneBoxTable.box[221].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[221].max_y) == 8872, "SceneBoxTable.box[221].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[221].max_z) == 8876, "SceneBoxTable.box[221].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[222].centre) == 8880, "SceneBoxTable.box[222].centre");
-_Static_assert(offsetof(SceneBoxTable, box[222].next) == 8892, "SceneBoxTable.box[222].next");
-_Static_assert(offsetof(SceneBoxTable, box[222].min_x) == 8896, "SceneBoxTable.box[222].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[222].min_y) == 8900, "SceneBoxTable.box[222].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[222].min_z) == 8904, "SceneBoxTable.box[222].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[222].max_x) == 8908, "SceneBoxTable.box[222].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[222].max_y) == 8912, "SceneBoxTable.box[222].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[222].max_z) == 8916, "SceneBoxTable.box[222].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[223].centre) == 8920, "SceneBoxTable.box[223].centre");
-_Static_assert(offsetof(SceneBoxTable, box[223].next) == 8932, "SceneBoxTable.box[223].next");
-_Static_assert(offsetof(SceneBoxTable, box[223].min_x) == 8936, "SceneBoxTable.box[223].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[223].min_y) == 8940, "SceneBoxTable.box[223].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[223].min_z) == 8944, "SceneBoxTable.box[223].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[223].max_x) == 8948, "SceneBoxTable.box[223].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[223].max_y) == 8952, "SceneBoxTable.box[223].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[223].max_z) == 8956, "SceneBoxTable.box[223].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[224].centre) == 8960, "SceneBoxTable.box[224].centre");
-_Static_assert(offsetof(SceneBoxTable, box[224].next) == 8972, "SceneBoxTable.box[224].next");
-_Static_assert(offsetof(SceneBoxTable, box[224].min_x) == 8976, "SceneBoxTable.box[224].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[224].min_y) == 8980, "SceneBoxTable.box[224].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[224].min_z) == 8984, "SceneBoxTable.box[224].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[224].max_x) == 8988, "SceneBoxTable.box[224].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[224].max_y) == 8992, "SceneBoxTable.box[224].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[224].max_z) == 8996, "SceneBoxTable.box[224].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[225].centre) == 9000, "SceneBoxTable.box[225].centre");
-_Static_assert(offsetof(SceneBoxTable, box[225].next) == 9012, "SceneBoxTable.box[225].next");
-_Static_assert(offsetof(SceneBoxTable, box[225].min_x) == 9016, "SceneBoxTable.box[225].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[225].min_y) == 9020, "SceneBoxTable.box[225].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[225].min_z) == 9024, "SceneBoxTable.box[225].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[225].max_x) == 9028, "SceneBoxTable.box[225].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[225].max_y) == 9032, "SceneBoxTable.box[225].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[225].max_z) == 9036, "SceneBoxTable.box[225].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[226].centre) == 9040, "SceneBoxTable.box[226].centre");
-_Static_assert(offsetof(SceneBoxTable, box[226].next) == 9052, "SceneBoxTable.box[226].next");
-_Static_assert(offsetof(SceneBoxTable, box[226].min_x) == 9056, "SceneBoxTable.box[226].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[226].min_y) == 9060, "SceneBoxTable.box[226].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[226].min_z) == 9064, "SceneBoxTable.box[226].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[226].max_x) == 9068, "SceneBoxTable.box[226].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[226].max_y) == 9072, "SceneBoxTable.box[226].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[226].max_z) == 9076, "SceneBoxTable.box[226].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[227].centre) == 9080, "SceneBoxTable.box[227].centre");
-_Static_assert(offsetof(SceneBoxTable, box[227].next) == 9092, "SceneBoxTable.box[227].next");
-_Static_assert(offsetof(SceneBoxTable, box[227].min_x) == 9096, "SceneBoxTable.box[227].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[227].min_y) == 9100, "SceneBoxTable.box[227].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[227].min_z) == 9104, "SceneBoxTable.box[227].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[227].max_x) == 9108, "SceneBoxTable.box[227].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[227].max_y) == 9112, "SceneBoxTable.box[227].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[227].max_z) == 9116, "SceneBoxTable.box[227].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[228].centre) == 9120, "SceneBoxTable.box[228].centre");
-_Static_assert(offsetof(SceneBoxTable, box[228].next) == 9132, "SceneBoxTable.box[228].next");
-_Static_assert(offsetof(SceneBoxTable, box[228].min_x) == 9136, "SceneBoxTable.box[228].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[228].min_y) == 9140, "SceneBoxTable.box[228].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[228].min_z) == 9144, "SceneBoxTable.box[228].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[228].max_x) == 9148, "SceneBoxTable.box[228].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[228].max_y) == 9152, "SceneBoxTable.box[228].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[228].max_z) == 9156, "SceneBoxTable.box[228].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[229].centre) == 9160, "SceneBoxTable.box[229].centre");
-_Static_assert(offsetof(SceneBoxTable, box[229].next) == 9172, "SceneBoxTable.box[229].next");
-_Static_assert(offsetof(SceneBoxTable, box[229].min_x) == 9176, "SceneBoxTable.box[229].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[229].min_y) == 9180, "SceneBoxTable.box[229].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[229].min_z) == 9184, "SceneBoxTable.box[229].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[229].max_x) == 9188, "SceneBoxTable.box[229].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[229].max_y) == 9192, "SceneBoxTable.box[229].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[229].max_z) == 9196, "SceneBoxTable.box[229].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[230].centre) == 9200, "SceneBoxTable.box[230].centre");
-_Static_assert(offsetof(SceneBoxTable, box[230].next) == 9212, "SceneBoxTable.box[230].next");
-_Static_assert(offsetof(SceneBoxTable, box[230].min_x) == 9216, "SceneBoxTable.box[230].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[230].min_y) == 9220, "SceneBoxTable.box[230].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[230].min_z) == 9224, "SceneBoxTable.box[230].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[230].max_x) == 9228, "SceneBoxTable.box[230].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[230].max_y) == 9232, "SceneBoxTable.box[230].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[230].max_z) == 9236, "SceneBoxTable.box[230].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[231].centre) == 9240, "SceneBoxTable.box[231].centre");
-_Static_assert(offsetof(SceneBoxTable, box[231].next) == 9252, "SceneBoxTable.box[231].next");
-_Static_assert(offsetof(SceneBoxTable, box[231].min_x) == 9256, "SceneBoxTable.box[231].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[231].min_y) == 9260, "SceneBoxTable.box[231].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[231].min_z) == 9264, "SceneBoxTable.box[231].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[231].max_x) == 9268, "SceneBoxTable.box[231].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[231].max_y) == 9272, "SceneBoxTable.box[231].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[231].max_z) == 9276, "SceneBoxTable.box[231].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[232].centre) == 9280, "SceneBoxTable.box[232].centre");
-_Static_assert(offsetof(SceneBoxTable, box[232].next) == 9292, "SceneBoxTable.box[232].next");
-_Static_assert(offsetof(SceneBoxTable, box[232].min_x) == 9296, "SceneBoxTable.box[232].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[232].min_y) == 9300, "SceneBoxTable.box[232].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[232].min_z) == 9304, "SceneBoxTable.box[232].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[232].max_x) == 9308, "SceneBoxTable.box[232].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[232].max_y) == 9312, "SceneBoxTable.box[232].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[232].max_z) == 9316, "SceneBoxTable.box[232].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[233].centre) == 9320, "SceneBoxTable.box[233].centre");
-_Static_assert(offsetof(SceneBoxTable, box[233].next) == 9332, "SceneBoxTable.box[233].next");
-_Static_assert(offsetof(SceneBoxTable, box[233].min_x) == 9336, "SceneBoxTable.box[233].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[233].min_y) == 9340, "SceneBoxTable.box[233].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[233].min_z) == 9344, "SceneBoxTable.box[233].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[233].max_x) == 9348, "SceneBoxTable.box[233].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[233].max_y) == 9352, "SceneBoxTable.box[233].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[233].max_z) == 9356, "SceneBoxTable.box[233].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[234].centre) == 9360, "SceneBoxTable.box[234].centre");
-_Static_assert(offsetof(SceneBoxTable, box[234].next) == 9372, "SceneBoxTable.box[234].next");
-_Static_assert(offsetof(SceneBoxTable, box[234].min_x) == 9376, "SceneBoxTable.box[234].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[234].min_y) == 9380, "SceneBoxTable.box[234].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[234].min_z) == 9384, "SceneBoxTable.box[234].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[234].max_x) == 9388, "SceneBoxTable.box[234].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[234].max_y) == 9392, "SceneBoxTable.box[234].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[234].max_z) == 9396, "SceneBoxTable.box[234].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[235].centre) == 9400, "SceneBoxTable.box[235].centre");
-_Static_assert(offsetof(SceneBoxTable, box[235].next) == 9412, "SceneBoxTable.box[235].next");
-_Static_assert(offsetof(SceneBoxTable, box[235].min_x) == 9416, "SceneBoxTable.box[235].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[235].min_y) == 9420, "SceneBoxTable.box[235].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[235].min_z) == 9424, "SceneBoxTable.box[235].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[235].max_x) == 9428, "SceneBoxTable.box[235].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[235].max_y) == 9432, "SceneBoxTable.box[235].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[235].max_z) == 9436, "SceneBoxTable.box[235].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[236].centre) == 9440, "SceneBoxTable.box[236].centre");
-_Static_assert(offsetof(SceneBoxTable, box[236].next) == 9452, "SceneBoxTable.box[236].next");
-_Static_assert(offsetof(SceneBoxTable, box[236].min_x) == 9456, "SceneBoxTable.box[236].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[236].min_y) == 9460, "SceneBoxTable.box[236].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[236].min_z) == 9464, "SceneBoxTable.box[236].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[236].max_x) == 9468, "SceneBoxTable.box[236].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[236].max_y) == 9472, "SceneBoxTable.box[236].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[236].max_z) == 9476, "SceneBoxTable.box[236].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[237].centre) == 9480, "SceneBoxTable.box[237].centre");
-_Static_assert(offsetof(SceneBoxTable, box[237].next) == 9492, "SceneBoxTable.box[237].next");
-_Static_assert(offsetof(SceneBoxTable, box[237].min_x) == 9496, "SceneBoxTable.box[237].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[237].min_y) == 9500, "SceneBoxTable.box[237].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[237].min_z) == 9504, "SceneBoxTable.box[237].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[237].max_x) == 9508, "SceneBoxTable.box[237].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[237].max_y) == 9512, "SceneBoxTable.box[237].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[237].max_z) == 9516, "SceneBoxTable.box[237].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[238].centre) == 9520, "SceneBoxTable.box[238].centre");
-_Static_assert(offsetof(SceneBoxTable, box[238].next) == 9532, "SceneBoxTable.box[238].next");
-_Static_assert(offsetof(SceneBoxTable, box[238].min_x) == 9536, "SceneBoxTable.box[238].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[238].min_y) == 9540, "SceneBoxTable.box[238].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[238].min_z) == 9544, "SceneBoxTable.box[238].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[238].max_x) == 9548, "SceneBoxTable.box[238].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[238].max_y) == 9552, "SceneBoxTable.box[238].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[238].max_z) == 9556, "SceneBoxTable.box[238].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[239].centre) == 9560, "SceneBoxTable.box[239].centre");
-_Static_assert(offsetof(SceneBoxTable, box[239].next) == 9572, "SceneBoxTable.box[239].next");
-_Static_assert(offsetof(SceneBoxTable, box[239].min_x) == 9576, "SceneBoxTable.box[239].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[239].min_y) == 9580, "SceneBoxTable.box[239].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[239].min_z) == 9584, "SceneBoxTable.box[239].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[239].max_x) == 9588, "SceneBoxTable.box[239].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[239].max_y) == 9592, "SceneBoxTable.box[239].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[239].max_z) == 9596, "SceneBoxTable.box[239].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[240].centre) == 9600, "SceneBoxTable.box[240].centre");
-_Static_assert(offsetof(SceneBoxTable, box[240].next) == 9612, "SceneBoxTable.box[240].next");
-_Static_assert(offsetof(SceneBoxTable, box[240].min_x) == 9616, "SceneBoxTable.box[240].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[240].min_y) == 9620, "SceneBoxTable.box[240].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[240].min_z) == 9624, "SceneBoxTable.box[240].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[240].max_x) == 9628, "SceneBoxTable.box[240].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[240].max_y) == 9632, "SceneBoxTable.box[240].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[240].max_z) == 9636, "SceneBoxTable.box[240].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[241].centre) == 9640, "SceneBoxTable.box[241].centre");
-_Static_assert(offsetof(SceneBoxTable, box[241].next) == 9652, "SceneBoxTable.box[241].next");
-_Static_assert(offsetof(SceneBoxTable, box[241].min_x) == 9656, "SceneBoxTable.box[241].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[241].min_y) == 9660, "SceneBoxTable.box[241].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[241].min_z) == 9664, "SceneBoxTable.box[241].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[241].max_x) == 9668, "SceneBoxTable.box[241].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[241].max_y) == 9672, "SceneBoxTable.box[241].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[241].max_z) == 9676, "SceneBoxTable.box[241].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[242].centre) == 9680, "SceneBoxTable.box[242].centre");
-_Static_assert(offsetof(SceneBoxTable, box[242].next) == 9692, "SceneBoxTable.box[242].next");
-_Static_assert(offsetof(SceneBoxTable, box[242].min_x) == 9696, "SceneBoxTable.box[242].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[242].min_y) == 9700, "SceneBoxTable.box[242].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[242].min_z) == 9704, "SceneBoxTable.box[242].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[242].max_x) == 9708, "SceneBoxTable.box[242].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[242].max_y) == 9712, "SceneBoxTable.box[242].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[242].max_z) == 9716, "SceneBoxTable.box[242].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[243].centre) == 9720, "SceneBoxTable.box[243].centre");
-_Static_assert(offsetof(SceneBoxTable, box[243].next) == 9732, "SceneBoxTable.box[243].next");
-_Static_assert(offsetof(SceneBoxTable, box[243].min_x) == 9736, "SceneBoxTable.box[243].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[243].min_y) == 9740, "SceneBoxTable.box[243].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[243].min_z) == 9744, "SceneBoxTable.box[243].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[243].max_x) == 9748, "SceneBoxTable.box[243].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[243].max_y) == 9752, "SceneBoxTable.box[243].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[243].max_z) == 9756, "SceneBoxTable.box[243].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[244].centre) == 9760, "SceneBoxTable.box[244].centre");
-_Static_assert(offsetof(SceneBoxTable, box[244].next) == 9772, "SceneBoxTable.box[244].next");
-_Static_assert(offsetof(SceneBoxTable, box[244].min_x) == 9776, "SceneBoxTable.box[244].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[244].min_y) == 9780, "SceneBoxTable.box[244].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[244].min_z) == 9784, "SceneBoxTable.box[244].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[244].max_x) == 9788, "SceneBoxTable.box[244].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[244].max_y) == 9792, "SceneBoxTable.box[244].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[244].max_z) == 9796, "SceneBoxTable.box[244].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[245].centre) == 9800, "SceneBoxTable.box[245].centre");
-_Static_assert(offsetof(SceneBoxTable, box[245].next) == 9812, "SceneBoxTable.box[245].next");
-_Static_assert(offsetof(SceneBoxTable, box[245].min_x) == 9816, "SceneBoxTable.box[245].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[245].min_y) == 9820, "SceneBoxTable.box[245].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[245].min_z) == 9824, "SceneBoxTable.box[245].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[245].max_x) == 9828, "SceneBoxTable.box[245].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[245].max_y) == 9832, "SceneBoxTable.box[245].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[245].max_z) == 9836, "SceneBoxTable.box[245].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[246].centre) == 9840, "SceneBoxTable.box[246].centre");
-_Static_assert(offsetof(SceneBoxTable, box[246].next) == 9852, "SceneBoxTable.box[246].next");
-_Static_assert(offsetof(SceneBoxTable, box[246].min_x) == 9856, "SceneBoxTable.box[246].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[246].min_y) == 9860, "SceneBoxTable.box[246].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[246].min_z) == 9864, "SceneBoxTable.box[246].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[246].max_x) == 9868, "SceneBoxTable.box[246].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[246].max_y) == 9872, "SceneBoxTable.box[246].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[246].max_z) == 9876, "SceneBoxTable.box[246].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[247].centre) == 9880, "SceneBoxTable.box[247].centre");
-_Static_assert(offsetof(SceneBoxTable, box[247].next) == 9892, "SceneBoxTable.box[247].next");
-_Static_assert(offsetof(SceneBoxTable, box[247].min_x) == 9896, "SceneBoxTable.box[247].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[247].min_y) == 9900, "SceneBoxTable.box[247].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[247].min_z) == 9904, "SceneBoxTable.box[247].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[247].max_x) == 9908, "SceneBoxTable.box[247].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[247].max_y) == 9912, "SceneBoxTable.box[247].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[247].max_z) == 9916, "SceneBoxTable.box[247].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[248].centre) == 9920, "SceneBoxTable.box[248].centre");
-_Static_assert(offsetof(SceneBoxTable, box[248].next) == 9932, "SceneBoxTable.box[248].next");
-_Static_assert(offsetof(SceneBoxTable, box[248].min_x) == 9936, "SceneBoxTable.box[248].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[248].min_y) == 9940, "SceneBoxTable.box[248].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[248].min_z) == 9944, "SceneBoxTable.box[248].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[248].max_x) == 9948, "SceneBoxTable.box[248].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[248].max_y) == 9952, "SceneBoxTable.box[248].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[248].max_z) == 9956, "SceneBoxTable.box[248].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[249].centre) == 9960, "SceneBoxTable.box[249].centre");
-_Static_assert(offsetof(SceneBoxTable, box[249].next) == 9972, "SceneBoxTable.box[249].next");
-_Static_assert(offsetof(SceneBoxTable, box[249].min_x) == 9976, "SceneBoxTable.box[249].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[249].min_y) == 9980, "SceneBoxTable.box[249].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[249].min_z) == 9984, "SceneBoxTable.box[249].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[249].max_x) == 9988, "SceneBoxTable.box[249].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[249].max_y) == 9992, "SceneBoxTable.box[249].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[249].max_z) == 9996, "SceneBoxTable.box[249].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[250].centre) == 10000, "SceneBoxTable.box[250].centre");
-_Static_assert(offsetof(SceneBoxTable, box[250].next) == 10012, "SceneBoxTable.box[250].next");
-_Static_assert(offsetof(SceneBoxTable, box[250].min_x) == 10016, "SceneBoxTable.box[250].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[250].min_y) == 10020, "SceneBoxTable.box[250].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[250].min_z) == 10024, "SceneBoxTable.box[250].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[250].max_x) == 10028, "SceneBoxTable.box[250].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[250].max_y) == 10032, "SceneBoxTable.box[250].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[250].max_z) == 10036, "SceneBoxTable.box[250].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[251].centre) == 10040, "SceneBoxTable.box[251].centre");
-_Static_assert(offsetof(SceneBoxTable, box[251].next) == 10052, "SceneBoxTable.box[251].next");
-_Static_assert(offsetof(SceneBoxTable, box[251].min_x) == 10056, "SceneBoxTable.box[251].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[251].min_y) == 10060, "SceneBoxTable.box[251].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[251].min_z) == 10064, "SceneBoxTable.box[251].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[251].max_x) == 10068, "SceneBoxTable.box[251].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[251].max_y) == 10072, "SceneBoxTable.box[251].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[251].max_z) == 10076, "SceneBoxTable.box[251].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[252].centre) == 10080, "SceneBoxTable.box[252].centre");
-_Static_assert(offsetof(SceneBoxTable, box[252].next) == 10092, "SceneBoxTable.box[252].next");
-_Static_assert(offsetof(SceneBoxTable, box[252].min_x) == 10096, "SceneBoxTable.box[252].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[252].min_y) == 10100, "SceneBoxTable.box[252].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[252].min_z) == 10104, "SceneBoxTable.box[252].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[252].max_x) == 10108, "SceneBoxTable.box[252].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[252].max_y) == 10112, "SceneBoxTable.box[252].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[252].max_z) == 10116, "SceneBoxTable.box[252].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[253].centre) == 10120, "SceneBoxTable.box[253].centre");
-_Static_assert(offsetof(SceneBoxTable, box[253].next) == 10132, "SceneBoxTable.box[253].next");
-_Static_assert(offsetof(SceneBoxTable, box[253].min_x) == 10136, "SceneBoxTable.box[253].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[253].min_y) == 10140, "SceneBoxTable.box[253].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[253].min_z) == 10144, "SceneBoxTable.box[253].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[253].max_x) == 10148, "SceneBoxTable.box[253].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[253].max_y) == 10152, "SceneBoxTable.box[253].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[253].max_z) == 10156, "SceneBoxTable.box[253].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[254].centre) == 10160, "SceneBoxTable.box[254].centre");
-_Static_assert(offsetof(SceneBoxTable, box[254].next) == 10172, "SceneBoxTable.box[254].next");
-_Static_assert(offsetof(SceneBoxTable, box[254].min_x) == 10176, "SceneBoxTable.box[254].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[254].min_y) == 10180, "SceneBoxTable.box[254].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[254].min_z) == 10184, "SceneBoxTable.box[254].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[254].max_x) == 10188, "SceneBoxTable.box[254].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[254].max_y) == 10192, "SceneBoxTable.box[254].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[254].max_z) == 10196, "SceneBoxTable.box[254].max_z");
-_Static_assert(offsetof(SceneBoxTable, box[255].centre) == 10200, "SceneBoxTable.box[255].centre");
-_Static_assert(offsetof(SceneBoxTable, box[255].next) == 10212, "SceneBoxTable.box[255].next");
-_Static_assert(offsetof(SceneBoxTable, box[255].min_x) == 10216, "SceneBoxTable.box[255].min_x");
-_Static_assert(offsetof(SceneBoxTable, box[255].min_y) == 10220, "SceneBoxTable.box[255].min_y");
-_Static_assert(offsetof(SceneBoxTable, box[255].min_z) == 10224, "SceneBoxTable.box[255].min_z");
-_Static_assert(offsetof(SceneBoxTable, box[255].max_x) == 10228, "SceneBoxTable.box[255].max_x");
-_Static_assert(offsetof(SceneBoxTable, box[255].max_y) == 10232, "SceneBoxTable.box[255].max_y");
-_Static_assert(offsetof(SceneBoxTable, box[255].max_z) == 10236, "SceneBoxTable.box[255].max_z");
 _Static_assert(sizeof(DlRect) == 8, "DlRect size");
 _Static_assert(offsetof(DlRect, x0) == 0, "DlRect.x0");
 _Static_assert(offsetof(DlRect, y0) == 2, "DlRect.y0");
@@ -236714,10 +234655,10 @@ const NatMember nat_members[] = {
     { 22, offsetof(ModelRec, child), 1, 2, 2, 2, -1, "child" },
     { 24, offsetof(ModelRec, sibling), 1, 2, 2, 2, -1, "sibling" },
     { 26, offsetof(ModelRec, mode), 1, 2, 2, 2, -1, "mode" },
-    { 28, offsetof(ModelRec, light), 1, 4, 10, 4, 2577, "light" },
+    { 28, offsetof(ModelRec, light), 1, 4, 10, 4, 2575, "light" },
     { 32, offsetof(ModelRec, tex), 4, 4, 10, 4, -1, "tex" },
-    { 48, offsetof(ModelRec, rect), 1, 4, 10, 4, 2575, "rect" },
-    { 52, offsetof(ModelRec, clip), 1, 4, 10, 4, 2575, "clip" },
+    { 48, offsetof(ModelRec, rect), 1, 4, 10, 4, 2573, "rect" },
+    { 52, offsetof(ModelRec, clip), 1, 4, 10, 4, 2573, "clip" },
     { 56, offsetof(ModelRec, pal), 1, 4, 10, 4, -1, "pal" },
     { 60, offsetof(ModelRec, v3C), 1, 4, 5, 4, -1, "v3C" },
     { 64, offsetof(ModelRec, texture1), 1, 4, 5, 4, -1, "texture1" },
@@ -263063,2062 +261004,6 @@ const NatMember nat_members[] = {
     { 4, offsetof(ResultsBox, w), 1, 2, 2, 2, -1, "w" },
     { 6, offsetof(ResultsBox, h), 1, 2, 2, 2, -1, "h" },
     { 8, offsetof(ResultsBox, raw_8), 4, 1, 1, 1, -1, "raw_8" },
-    { 52, offsetof(SceneBox, centre), 3, 4, 8, 4, -1, "centre" },
-    { 68, offsetof(SceneBox, next), 1, 2, 2, 2, -1, "next" },
-    { 80, offsetof(SceneBox, min_x), 1, 4, 8, 4, -1, "min_x" },
-    { 84, offsetof(SceneBox, min_y), 1, 4, 8, 4, -1, "min_y" },
-    { 88, offsetof(SceneBox, min_z), 1, 4, 8, 4, -1, "min_z" },
-    { 92, offsetof(SceneBox, max_x), 1, 4, 8, 4, -1, "max_x" },
-    { 96, offsetof(SceneBox, max_y), 1, 4, 8, 4, -1, "max_y" },
-    { 100, offsetof(SceneBox, max_z), 1, 4, 8, 4, -1, "max_z" },
-    { 52, offsetof(SceneBoxTable, box[0].centre), 3, 4, 8, 4, -1, "box[0].centre" },
-    { 68, offsetof(SceneBoxTable, box[0].next), 1, 2, 2, 2, -1, "box[0].next" },
-    { 80, offsetof(SceneBoxTable, box[0].min_x), 1, 4, 8, 4, -1, "box[0].min_x" },
-    { 84, offsetof(SceneBoxTable, box[0].min_y), 1, 4, 8, 4, -1, "box[0].min_y" },
-    { 88, offsetof(SceneBoxTable, box[0].min_z), 1, 4, 8, 4, -1, "box[0].min_z" },
-    { 92, offsetof(SceneBoxTable, box[0].max_x), 1, 4, 8, 4, -1, "box[0].max_x" },
-    { 96, offsetof(SceneBoxTable, box[0].max_y), 1, 4, 8, 4, -1, "box[0].max_y" },
-    { 100, offsetof(SceneBoxTable, box[0].max_z), 1, 4, 8, 4, -1, "box[0].max_z" },
-    { 156, offsetof(SceneBoxTable, box[1].centre), 3, 4, 8, 4, -1, "box[1].centre" },
-    { 172, offsetof(SceneBoxTable, box[1].next), 1, 2, 2, 2, -1, "box[1].next" },
-    { 184, offsetof(SceneBoxTable, box[1].min_x), 1, 4, 8, 4, -1, "box[1].min_x" },
-    { 188, offsetof(SceneBoxTable, box[1].min_y), 1, 4, 8, 4, -1, "box[1].min_y" },
-    { 192, offsetof(SceneBoxTable, box[1].min_z), 1, 4, 8, 4, -1, "box[1].min_z" },
-    { 196, offsetof(SceneBoxTable, box[1].max_x), 1, 4, 8, 4, -1, "box[1].max_x" },
-    { 200, offsetof(SceneBoxTable, box[1].max_y), 1, 4, 8, 4, -1, "box[1].max_y" },
-    { 204, offsetof(SceneBoxTable, box[1].max_z), 1, 4, 8, 4, -1, "box[1].max_z" },
-    { 260, offsetof(SceneBoxTable, box[2].centre), 3, 4, 8, 4, -1, "box[2].centre" },
-    { 276, offsetof(SceneBoxTable, box[2].next), 1, 2, 2, 2, -1, "box[2].next" },
-    { 288, offsetof(SceneBoxTable, box[2].min_x), 1, 4, 8, 4, -1, "box[2].min_x" },
-    { 292, offsetof(SceneBoxTable, box[2].min_y), 1, 4, 8, 4, -1, "box[2].min_y" },
-    { 296, offsetof(SceneBoxTable, box[2].min_z), 1, 4, 8, 4, -1, "box[2].min_z" },
-    { 300, offsetof(SceneBoxTable, box[2].max_x), 1, 4, 8, 4, -1, "box[2].max_x" },
-    { 304, offsetof(SceneBoxTable, box[2].max_y), 1, 4, 8, 4, -1, "box[2].max_y" },
-    { 308, offsetof(SceneBoxTable, box[2].max_z), 1, 4, 8, 4, -1, "box[2].max_z" },
-    { 364, offsetof(SceneBoxTable, box[3].centre), 3, 4, 8, 4, -1, "box[3].centre" },
-    { 380, offsetof(SceneBoxTable, box[3].next), 1, 2, 2, 2, -1, "box[3].next" },
-    { 392, offsetof(SceneBoxTable, box[3].min_x), 1, 4, 8, 4, -1, "box[3].min_x" },
-    { 396, offsetof(SceneBoxTable, box[3].min_y), 1, 4, 8, 4, -1, "box[3].min_y" },
-    { 400, offsetof(SceneBoxTable, box[3].min_z), 1, 4, 8, 4, -1, "box[3].min_z" },
-    { 404, offsetof(SceneBoxTable, box[3].max_x), 1, 4, 8, 4, -1, "box[3].max_x" },
-    { 408, offsetof(SceneBoxTable, box[3].max_y), 1, 4, 8, 4, -1, "box[3].max_y" },
-    { 412, offsetof(SceneBoxTable, box[3].max_z), 1, 4, 8, 4, -1, "box[3].max_z" },
-    { 468, offsetof(SceneBoxTable, box[4].centre), 3, 4, 8, 4, -1, "box[4].centre" },
-    { 484, offsetof(SceneBoxTable, box[4].next), 1, 2, 2, 2, -1, "box[4].next" },
-    { 496, offsetof(SceneBoxTable, box[4].min_x), 1, 4, 8, 4, -1, "box[4].min_x" },
-    { 500, offsetof(SceneBoxTable, box[4].min_y), 1, 4, 8, 4, -1, "box[4].min_y" },
-    { 504, offsetof(SceneBoxTable, box[4].min_z), 1, 4, 8, 4, -1, "box[4].min_z" },
-    { 508, offsetof(SceneBoxTable, box[4].max_x), 1, 4, 8, 4, -1, "box[4].max_x" },
-    { 512, offsetof(SceneBoxTable, box[4].max_y), 1, 4, 8, 4, -1, "box[4].max_y" },
-    { 516, offsetof(SceneBoxTable, box[4].max_z), 1, 4, 8, 4, -1, "box[4].max_z" },
-    { 572, offsetof(SceneBoxTable, box[5].centre), 3, 4, 8, 4, -1, "box[5].centre" },
-    { 588, offsetof(SceneBoxTable, box[5].next), 1, 2, 2, 2, -1, "box[5].next" },
-    { 600, offsetof(SceneBoxTable, box[5].min_x), 1, 4, 8, 4, -1, "box[5].min_x" },
-    { 604, offsetof(SceneBoxTable, box[5].min_y), 1, 4, 8, 4, -1, "box[5].min_y" },
-    { 608, offsetof(SceneBoxTable, box[5].min_z), 1, 4, 8, 4, -1, "box[5].min_z" },
-    { 612, offsetof(SceneBoxTable, box[5].max_x), 1, 4, 8, 4, -1, "box[5].max_x" },
-    { 616, offsetof(SceneBoxTable, box[5].max_y), 1, 4, 8, 4, -1, "box[5].max_y" },
-    { 620, offsetof(SceneBoxTable, box[5].max_z), 1, 4, 8, 4, -1, "box[5].max_z" },
-    { 676, offsetof(SceneBoxTable, box[6].centre), 3, 4, 8, 4, -1, "box[6].centre" },
-    { 692, offsetof(SceneBoxTable, box[6].next), 1, 2, 2, 2, -1, "box[6].next" },
-    { 704, offsetof(SceneBoxTable, box[6].min_x), 1, 4, 8, 4, -1, "box[6].min_x" },
-    { 708, offsetof(SceneBoxTable, box[6].min_y), 1, 4, 8, 4, -1, "box[6].min_y" },
-    { 712, offsetof(SceneBoxTable, box[6].min_z), 1, 4, 8, 4, -1, "box[6].min_z" },
-    { 716, offsetof(SceneBoxTable, box[6].max_x), 1, 4, 8, 4, -1, "box[6].max_x" },
-    { 720, offsetof(SceneBoxTable, box[6].max_y), 1, 4, 8, 4, -1, "box[6].max_y" },
-    { 724, offsetof(SceneBoxTable, box[6].max_z), 1, 4, 8, 4, -1, "box[6].max_z" },
-    { 780, offsetof(SceneBoxTable, box[7].centre), 3, 4, 8, 4, -1, "box[7].centre" },
-    { 796, offsetof(SceneBoxTable, box[7].next), 1, 2, 2, 2, -1, "box[7].next" },
-    { 808, offsetof(SceneBoxTable, box[7].min_x), 1, 4, 8, 4, -1, "box[7].min_x" },
-    { 812, offsetof(SceneBoxTable, box[7].min_y), 1, 4, 8, 4, -1, "box[7].min_y" },
-    { 816, offsetof(SceneBoxTable, box[7].min_z), 1, 4, 8, 4, -1, "box[7].min_z" },
-    { 820, offsetof(SceneBoxTable, box[7].max_x), 1, 4, 8, 4, -1, "box[7].max_x" },
-    { 824, offsetof(SceneBoxTable, box[7].max_y), 1, 4, 8, 4, -1, "box[7].max_y" },
-    { 828, offsetof(SceneBoxTable, box[7].max_z), 1, 4, 8, 4, -1, "box[7].max_z" },
-    { 884, offsetof(SceneBoxTable, box[8].centre), 3, 4, 8, 4, -1, "box[8].centre" },
-    { 900, offsetof(SceneBoxTable, box[8].next), 1, 2, 2, 2, -1, "box[8].next" },
-    { 912, offsetof(SceneBoxTable, box[8].min_x), 1, 4, 8, 4, -1, "box[8].min_x" },
-    { 916, offsetof(SceneBoxTable, box[8].min_y), 1, 4, 8, 4, -1, "box[8].min_y" },
-    { 920, offsetof(SceneBoxTable, box[8].min_z), 1, 4, 8, 4, -1, "box[8].min_z" },
-    { 924, offsetof(SceneBoxTable, box[8].max_x), 1, 4, 8, 4, -1, "box[8].max_x" },
-    { 928, offsetof(SceneBoxTable, box[8].max_y), 1, 4, 8, 4, -1, "box[8].max_y" },
-    { 932, offsetof(SceneBoxTable, box[8].max_z), 1, 4, 8, 4, -1, "box[8].max_z" },
-    { 988, offsetof(SceneBoxTable, box[9].centre), 3, 4, 8, 4, -1, "box[9].centre" },
-    { 1004, offsetof(SceneBoxTable, box[9].next), 1, 2, 2, 2, -1, "box[9].next" },
-    { 1016, offsetof(SceneBoxTable, box[9].min_x), 1, 4, 8, 4, -1, "box[9].min_x" },
-    { 1020, offsetof(SceneBoxTable, box[9].min_y), 1, 4, 8, 4, -1, "box[9].min_y" },
-    { 1024, offsetof(SceneBoxTable, box[9].min_z), 1, 4, 8, 4, -1, "box[9].min_z" },
-    { 1028, offsetof(SceneBoxTable, box[9].max_x), 1, 4, 8, 4, -1, "box[9].max_x" },
-    { 1032, offsetof(SceneBoxTable, box[9].max_y), 1, 4, 8, 4, -1, "box[9].max_y" },
-    { 1036, offsetof(SceneBoxTable, box[9].max_z), 1, 4, 8, 4, -1, "box[9].max_z" },
-    { 1092, offsetof(SceneBoxTable, box[10].centre), 3, 4, 8, 4, -1, "box[10].centre" },
-    { 1108, offsetof(SceneBoxTable, box[10].next), 1, 2, 2, 2, -1, "box[10].next" },
-    { 1120, offsetof(SceneBoxTable, box[10].min_x), 1, 4, 8, 4, -1, "box[10].min_x" },
-    { 1124, offsetof(SceneBoxTable, box[10].min_y), 1, 4, 8, 4, -1, "box[10].min_y" },
-    { 1128, offsetof(SceneBoxTable, box[10].min_z), 1, 4, 8, 4, -1, "box[10].min_z" },
-    { 1132, offsetof(SceneBoxTable, box[10].max_x), 1, 4, 8, 4, -1, "box[10].max_x" },
-    { 1136, offsetof(SceneBoxTable, box[10].max_y), 1, 4, 8, 4, -1, "box[10].max_y" },
-    { 1140, offsetof(SceneBoxTable, box[10].max_z), 1, 4, 8, 4, -1, "box[10].max_z" },
-    { 1196, offsetof(SceneBoxTable, box[11].centre), 3, 4, 8, 4, -1, "box[11].centre" },
-    { 1212, offsetof(SceneBoxTable, box[11].next), 1, 2, 2, 2, -1, "box[11].next" },
-    { 1224, offsetof(SceneBoxTable, box[11].min_x), 1, 4, 8, 4, -1, "box[11].min_x" },
-    { 1228, offsetof(SceneBoxTable, box[11].min_y), 1, 4, 8, 4, -1, "box[11].min_y" },
-    { 1232, offsetof(SceneBoxTable, box[11].min_z), 1, 4, 8, 4, -1, "box[11].min_z" },
-    { 1236, offsetof(SceneBoxTable, box[11].max_x), 1, 4, 8, 4, -1, "box[11].max_x" },
-    { 1240, offsetof(SceneBoxTable, box[11].max_y), 1, 4, 8, 4, -1, "box[11].max_y" },
-    { 1244, offsetof(SceneBoxTable, box[11].max_z), 1, 4, 8, 4, -1, "box[11].max_z" },
-    { 1300, offsetof(SceneBoxTable, box[12].centre), 3, 4, 8, 4, -1, "box[12].centre" },
-    { 1316, offsetof(SceneBoxTable, box[12].next), 1, 2, 2, 2, -1, "box[12].next" },
-    { 1328, offsetof(SceneBoxTable, box[12].min_x), 1, 4, 8, 4, -1, "box[12].min_x" },
-    { 1332, offsetof(SceneBoxTable, box[12].min_y), 1, 4, 8, 4, -1, "box[12].min_y" },
-    { 1336, offsetof(SceneBoxTable, box[12].min_z), 1, 4, 8, 4, -1, "box[12].min_z" },
-    { 1340, offsetof(SceneBoxTable, box[12].max_x), 1, 4, 8, 4, -1, "box[12].max_x" },
-    { 1344, offsetof(SceneBoxTable, box[12].max_y), 1, 4, 8, 4, -1, "box[12].max_y" },
-    { 1348, offsetof(SceneBoxTable, box[12].max_z), 1, 4, 8, 4, -1, "box[12].max_z" },
-    { 1404, offsetof(SceneBoxTable, box[13].centre), 3, 4, 8, 4, -1, "box[13].centre" },
-    { 1420, offsetof(SceneBoxTable, box[13].next), 1, 2, 2, 2, -1, "box[13].next" },
-    { 1432, offsetof(SceneBoxTable, box[13].min_x), 1, 4, 8, 4, -1, "box[13].min_x" },
-    { 1436, offsetof(SceneBoxTable, box[13].min_y), 1, 4, 8, 4, -1, "box[13].min_y" },
-    { 1440, offsetof(SceneBoxTable, box[13].min_z), 1, 4, 8, 4, -1, "box[13].min_z" },
-    { 1444, offsetof(SceneBoxTable, box[13].max_x), 1, 4, 8, 4, -1, "box[13].max_x" },
-    { 1448, offsetof(SceneBoxTable, box[13].max_y), 1, 4, 8, 4, -1, "box[13].max_y" },
-    { 1452, offsetof(SceneBoxTable, box[13].max_z), 1, 4, 8, 4, -1, "box[13].max_z" },
-    { 1508, offsetof(SceneBoxTable, box[14].centre), 3, 4, 8, 4, -1, "box[14].centre" },
-    { 1524, offsetof(SceneBoxTable, box[14].next), 1, 2, 2, 2, -1, "box[14].next" },
-    { 1536, offsetof(SceneBoxTable, box[14].min_x), 1, 4, 8, 4, -1, "box[14].min_x" },
-    { 1540, offsetof(SceneBoxTable, box[14].min_y), 1, 4, 8, 4, -1, "box[14].min_y" },
-    { 1544, offsetof(SceneBoxTable, box[14].min_z), 1, 4, 8, 4, -1, "box[14].min_z" },
-    { 1548, offsetof(SceneBoxTable, box[14].max_x), 1, 4, 8, 4, -1, "box[14].max_x" },
-    { 1552, offsetof(SceneBoxTable, box[14].max_y), 1, 4, 8, 4, -1, "box[14].max_y" },
-    { 1556, offsetof(SceneBoxTable, box[14].max_z), 1, 4, 8, 4, -1, "box[14].max_z" },
-    { 1612, offsetof(SceneBoxTable, box[15].centre), 3, 4, 8, 4, -1, "box[15].centre" },
-    { 1628, offsetof(SceneBoxTable, box[15].next), 1, 2, 2, 2, -1, "box[15].next" },
-    { 1640, offsetof(SceneBoxTable, box[15].min_x), 1, 4, 8, 4, -1, "box[15].min_x" },
-    { 1644, offsetof(SceneBoxTable, box[15].min_y), 1, 4, 8, 4, -1, "box[15].min_y" },
-    { 1648, offsetof(SceneBoxTable, box[15].min_z), 1, 4, 8, 4, -1, "box[15].min_z" },
-    { 1652, offsetof(SceneBoxTable, box[15].max_x), 1, 4, 8, 4, -1, "box[15].max_x" },
-    { 1656, offsetof(SceneBoxTable, box[15].max_y), 1, 4, 8, 4, -1, "box[15].max_y" },
-    { 1660, offsetof(SceneBoxTable, box[15].max_z), 1, 4, 8, 4, -1, "box[15].max_z" },
-    { 1716, offsetof(SceneBoxTable, box[16].centre), 3, 4, 8, 4, -1, "box[16].centre" },
-    { 1732, offsetof(SceneBoxTable, box[16].next), 1, 2, 2, 2, -1, "box[16].next" },
-    { 1744, offsetof(SceneBoxTable, box[16].min_x), 1, 4, 8, 4, -1, "box[16].min_x" },
-    { 1748, offsetof(SceneBoxTable, box[16].min_y), 1, 4, 8, 4, -1, "box[16].min_y" },
-    { 1752, offsetof(SceneBoxTable, box[16].min_z), 1, 4, 8, 4, -1, "box[16].min_z" },
-    { 1756, offsetof(SceneBoxTable, box[16].max_x), 1, 4, 8, 4, -1, "box[16].max_x" },
-    { 1760, offsetof(SceneBoxTable, box[16].max_y), 1, 4, 8, 4, -1, "box[16].max_y" },
-    { 1764, offsetof(SceneBoxTable, box[16].max_z), 1, 4, 8, 4, -1, "box[16].max_z" },
-    { 1820, offsetof(SceneBoxTable, box[17].centre), 3, 4, 8, 4, -1, "box[17].centre" },
-    { 1836, offsetof(SceneBoxTable, box[17].next), 1, 2, 2, 2, -1, "box[17].next" },
-    { 1848, offsetof(SceneBoxTable, box[17].min_x), 1, 4, 8, 4, -1, "box[17].min_x" },
-    { 1852, offsetof(SceneBoxTable, box[17].min_y), 1, 4, 8, 4, -1, "box[17].min_y" },
-    { 1856, offsetof(SceneBoxTable, box[17].min_z), 1, 4, 8, 4, -1, "box[17].min_z" },
-    { 1860, offsetof(SceneBoxTable, box[17].max_x), 1, 4, 8, 4, -1, "box[17].max_x" },
-    { 1864, offsetof(SceneBoxTable, box[17].max_y), 1, 4, 8, 4, -1, "box[17].max_y" },
-    { 1868, offsetof(SceneBoxTable, box[17].max_z), 1, 4, 8, 4, -1, "box[17].max_z" },
-    { 1924, offsetof(SceneBoxTable, box[18].centre), 3, 4, 8, 4, -1, "box[18].centre" },
-    { 1940, offsetof(SceneBoxTable, box[18].next), 1, 2, 2, 2, -1, "box[18].next" },
-    { 1952, offsetof(SceneBoxTable, box[18].min_x), 1, 4, 8, 4, -1, "box[18].min_x" },
-    { 1956, offsetof(SceneBoxTable, box[18].min_y), 1, 4, 8, 4, -1, "box[18].min_y" },
-    { 1960, offsetof(SceneBoxTable, box[18].min_z), 1, 4, 8, 4, -1, "box[18].min_z" },
-    { 1964, offsetof(SceneBoxTable, box[18].max_x), 1, 4, 8, 4, -1, "box[18].max_x" },
-    { 1968, offsetof(SceneBoxTable, box[18].max_y), 1, 4, 8, 4, -1, "box[18].max_y" },
-    { 1972, offsetof(SceneBoxTable, box[18].max_z), 1, 4, 8, 4, -1, "box[18].max_z" },
-    { 2028, offsetof(SceneBoxTable, box[19].centre), 3, 4, 8, 4, -1, "box[19].centre" },
-    { 2044, offsetof(SceneBoxTable, box[19].next), 1, 2, 2, 2, -1, "box[19].next" },
-    { 2056, offsetof(SceneBoxTable, box[19].min_x), 1, 4, 8, 4, -1, "box[19].min_x" },
-    { 2060, offsetof(SceneBoxTable, box[19].min_y), 1, 4, 8, 4, -1, "box[19].min_y" },
-    { 2064, offsetof(SceneBoxTable, box[19].min_z), 1, 4, 8, 4, -1, "box[19].min_z" },
-    { 2068, offsetof(SceneBoxTable, box[19].max_x), 1, 4, 8, 4, -1, "box[19].max_x" },
-    { 2072, offsetof(SceneBoxTable, box[19].max_y), 1, 4, 8, 4, -1, "box[19].max_y" },
-    { 2076, offsetof(SceneBoxTable, box[19].max_z), 1, 4, 8, 4, -1, "box[19].max_z" },
-    { 2132, offsetof(SceneBoxTable, box[20].centre), 3, 4, 8, 4, -1, "box[20].centre" },
-    { 2148, offsetof(SceneBoxTable, box[20].next), 1, 2, 2, 2, -1, "box[20].next" },
-    { 2160, offsetof(SceneBoxTable, box[20].min_x), 1, 4, 8, 4, -1, "box[20].min_x" },
-    { 2164, offsetof(SceneBoxTable, box[20].min_y), 1, 4, 8, 4, -1, "box[20].min_y" },
-    { 2168, offsetof(SceneBoxTable, box[20].min_z), 1, 4, 8, 4, -1, "box[20].min_z" },
-    { 2172, offsetof(SceneBoxTable, box[20].max_x), 1, 4, 8, 4, -1, "box[20].max_x" },
-    { 2176, offsetof(SceneBoxTable, box[20].max_y), 1, 4, 8, 4, -1, "box[20].max_y" },
-    { 2180, offsetof(SceneBoxTable, box[20].max_z), 1, 4, 8, 4, -1, "box[20].max_z" },
-    { 2236, offsetof(SceneBoxTable, box[21].centre), 3, 4, 8, 4, -1, "box[21].centre" },
-    { 2252, offsetof(SceneBoxTable, box[21].next), 1, 2, 2, 2, -1, "box[21].next" },
-    { 2264, offsetof(SceneBoxTable, box[21].min_x), 1, 4, 8, 4, -1, "box[21].min_x" },
-    { 2268, offsetof(SceneBoxTable, box[21].min_y), 1, 4, 8, 4, -1, "box[21].min_y" },
-    { 2272, offsetof(SceneBoxTable, box[21].min_z), 1, 4, 8, 4, -1, "box[21].min_z" },
-    { 2276, offsetof(SceneBoxTable, box[21].max_x), 1, 4, 8, 4, -1, "box[21].max_x" },
-    { 2280, offsetof(SceneBoxTable, box[21].max_y), 1, 4, 8, 4, -1, "box[21].max_y" },
-    { 2284, offsetof(SceneBoxTable, box[21].max_z), 1, 4, 8, 4, -1, "box[21].max_z" },
-    { 2340, offsetof(SceneBoxTable, box[22].centre), 3, 4, 8, 4, -1, "box[22].centre" },
-    { 2356, offsetof(SceneBoxTable, box[22].next), 1, 2, 2, 2, -1, "box[22].next" },
-    { 2368, offsetof(SceneBoxTable, box[22].min_x), 1, 4, 8, 4, -1, "box[22].min_x" },
-    { 2372, offsetof(SceneBoxTable, box[22].min_y), 1, 4, 8, 4, -1, "box[22].min_y" },
-    { 2376, offsetof(SceneBoxTable, box[22].min_z), 1, 4, 8, 4, -1, "box[22].min_z" },
-    { 2380, offsetof(SceneBoxTable, box[22].max_x), 1, 4, 8, 4, -1, "box[22].max_x" },
-    { 2384, offsetof(SceneBoxTable, box[22].max_y), 1, 4, 8, 4, -1, "box[22].max_y" },
-    { 2388, offsetof(SceneBoxTable, box[22].max_z), 1, 4, 8, 4, -1, "box[22].max_z" },
-    { 2444, offsetof(SceneBoxTable, box[23].centre), 3, 4, 8, 4, -1, "box[23].centre" },
-    { 2460, offsetof(SceneBoxTable, box[23].next), 1, 2, 2, 2, -1, "box[23].next" },
-    { 2472, offsetof(SceneBoxTable, box[23].min_x), 1, 4, 8, 4, -1, "box[23].min_x" },
-    { 2476, offsetof(SceneBoxTable, box[23].min_y), 1, 4, 8, 4, -1, "box[23].min_y" },
-    { 2480, offsetof(SceneBoxTable, box[23].min_z), 1, 4, 8, 4, -1, "box[23].min_z" },
-    { 2484, offsetof(SceneBoxTable, box[23].max_x), 1, 4, 8, 4, -1, "box[23].max_x" },
-    { 2488, offsetof(SceneBoxTable, box[23].max_y), 1, 4, 8, 4, -1, "box[23].max_y" },
-    { 2492, offsetof(SceneBoxTable, box[23].max_z), 1, 4, 8, 4, -1, "box[23].max_z" },
-    { 2548, offsetof(SceneBoxTable, box[24].centre), 3, 4, 8, 4, -1, "box[24].centre" },
-    { 2564, offsetof(SceneBoxTable, box[24].next), 1, 2, 2, 2, -1, "box[24].next" },
-    { 2576, offsetof(SceneBoxTable, box[24].min_x), 1, 4, 8, 4, -1, "box[24].min_x" },
-    { 2580, offsetof(SceneBoxTable, box[24].min_y), 1, 4, 8, 4, -1, "box[24].min_y" },
-    { 2584, offsetof(SceneBoxTable, box[24].min_z), 1, 4, 8, 4, -1, "box[24].min_z" },
-    { 2588, offsetof(SceneBoxTable, box[24].max_x), 1, 4, 8, 4, -1, "box[24].max_x" },
-    { 2592, offsetof(SceneBoxTable, box[24].max_y), 1, 4, 8, 4, -1, "box[24].max_y" },
-    { 2596, offsetof(SceneBoxTable, box[24].max_z), 1, 4, 8, 4, -1, "box[24].max_z" },
-    { 2652, offsetof(SceneBoxTable, box[25].centre), 3, 4, 8, 4, -1, "box[25].centre" },
-    { 2668, offsetof(SceneBoxTable, box[25].next), 1, 2, 2, 2, -1, "box[25].next" },
-    { 2680, offsetof(SceneBoxTable, box[25].min_x), 1, 4, 8, 4, -1, "box[25].min_x" },
-    { 2684, offsetof(SceneBoxTable, box[25].min_y), 1, 4, 8, 4, -1, "box[25].min_y" },
-    { 2688, offsetof(SceneBoxTable, box[25].min_z), 1, 4, 8, 4, -1, "box[25].min_z" },
-    { 2692, offsetof(SceneBoxTable, box[25].max_x), 1, 4, 8, 4, -1, "box[25].max_x" },
-    { 2696, offsetof(SceneBoxTable, box[25].max_y), 1, 4, 8, 4, -1, "box[25].max_y" },
-    { 2700, offsetof(SceneBoxTable, box[25].max_z), 1, 4, 8, 4, -1, "box[25].max_z" },
-    { 2756, offsetof(SceneBoxTable, box[26].centre), 3, 4, 8, 4, -1, "box[26].centre" },
-    { 2772, offsetof(SceneBoxTable, box[26].next), 1, 2, 2, 2, -1, "box[26].next" },
-    { 2784, offsetof(SceneBoxTable, box[26].min_x), 1, 4, 8, 4, -1, "box[26].min_x" },
-    { 2788, offsetof(SceneBoxTable, box[26].min_y), 1, 4, 8, 4, -1, "box[26].min_y" },
-    { 2792, offsetof(SceneBoxTable, box[26].min_z), 1, 4, 8, 4, -1, "box[26].min_z" },
-    { 2796, offsetof(SceneBoxTable, box[26].max_x), 1, 4, 8, 4, -1, "box[26].max_x" },
-    { 2800, offsetof(SceneBoxTable, box[26].max_y), 1, 4, 8, 4, -1, "box[26].max_y" },
-    { 2804, offsetof(SceneBoxTable, box[26].max_z), 1, 4, 8, 4, -1, "box[26].max_z" },
-    { 2860, offsetof(SceneBoxTable, box[27].centre), 3, 4, 8, 4, -1, "box[27].centre" },
-    { 2876, offsetof(SceneBoxTable, box[27].next), 1, 2, 2, 2, -1, "box[27].next" },
-    { 2888, offsetof(SceneBoxTable, box[27].min_x), 1, 4, 8, 4, -1, "box[27].min_x" },
-    { 2892, offsetof(SceneBoxTable, box[27].min_y), 1, 4, 8, 4, -1, "box[27].min_y" },
-    { 2896, offsetof(SceneBoxTable, box[27].min_z), 1, 4, 8, 4, -1, "box[27].min_z" },
-    { 2900, offsetof(SceneBoxTable, box[27].max_x), 1, 4, 8, 4, -1, "box[27].max_x" },
-    { 2904, offsetof(SceneBoxTable, box[27].max_y), 1, 4, 8, 4, -1, "box[27].max_y" },
-    { 2908, offsetof(SceneBoxTable, box[27].max_z), 1, 4, 8, 4, -1, "box[27].max_z" },
-    { 2964, offsetof(SceneBoxTable, box[28].centre), 3, 4, 8, 4, -1, "box[28].centre" },
-    { 2980, offsetof(SceneBoxTable, box[28].next), 1, 2, 2, 2, -1, "box[28].next" },
-    { 2992, offsetof(SceneBoxTable, box[28].min_x), 1, 4, 8, 4, -1, "box[28].min_x" },
-    { 2996, offsetof(SceneBoxTable, box[28].min_y), 1, 4, 8, 4, -1, "box[28].min_y" },
-    { 3000, offsetof(SceneBoxTable, box[28].min_z), 1, 4, 8, 4, -1, "box[28].min_z" },
-    { 3004, offsetof(SceneBoxTable, box[28].max_x), 1, 4, 8, 4, -1, "box[28].max_x" },
-    { 3008, offsetof(SceneBoxTable, box[28].max_y), 1, 4, 8, 4, -1, "box[28].max_y" },
-    { 3012, offsetof(SceneBoxTable, box[28].max_z), 1, 4, 8, 4, -1, "box[28].max_z" },
-    { 3068, offsetof(SceneBoxTable, box[29].centre), 3, 4, 8, 4, -1, "box[29].centre" },
-    { 3084, offsetof(SceneBoxTable, box[29].next), 1, 2, 2, 2, -1, "box[29].next" },
-    { 3096, offsetof(SceneBoxTable, box[29].min_x), 1, 4, 8, 4, -1, "box[29].min_x" },
-    { 3100, offsetof(SceneBoxTable, box[29].min_y), 1, 4, 8, 4, -1, "box[29].min_y" },
-    { 3104, offsetof(SceneBoxTable, box[29].min_z), 1, 4, 8, 4, -1, "box[29].min_z" },
-    { 3108, offsetof(SceneBoxTable, box[29].max_x), 1, 4, 8, 4, -1, "box[29].max_x" },
-    { 3112, offsetof(SceneBoxTable, box[29].max_y), 1, 4, 8, 4, -1, "box[29].max_y" },
-    { 3116, offsetof(SceneBoxTable, box[29].max_z), 1, 4, 8, 4, -1, "box[29].max_z" },
-    { 3172, offsetof(SceneBoxTable, box[30].centre), 3, 4, 8, 4, -1, "box[30].centre" },
-    { 3188, offsetof(SceneBoxTable, box[30].next), 1, 2, 2, 2, -1, "box[30].next" },
-    { 3200, offsetof(SceneBoxTable, box[30].min_x), 1, 4, 8, 4, -1, "box[30].min_x" },
-    { 3204, offsetof(SceneBoxTable, box[30].min_y), 1, 4, 8, 4, -1, "box[30].min_y" },
-    { 3208, offsetof(SceneBoxTable, box[30].min_z), 1, 4, 8, 4, -1, "box[30].min_z" },
-    { 3212, offsetof(SceneBoxTable, box[30].max_x), 1, 4, 8, 4, -1, "box[30].max_x" },
-    { 3216, offsetof(SceneBoxTable, box[30].max_y), 1, 4, 8, 4, -1, "box[30].max_y" },
-    { 3220, offsetof(SceneBoxTable, box[30].max_z), 1, 4, 8, 4, -1, "box[30].max_z" },
-    { 3276, offsetof(SceneBoxTable, box[31].centre), 3, 4, 8, 4, -1, "box[31].centre" },
-    { 3292, offsetof(SceneBoxTable, box[31].next), 1, 2, 2, 2, -1, "box[31].next" },
-    { 3304, offsetof(SceneBoxTable, box[31].min_x), 1, 4, 8, 4, -1, "box[31].min_x" },
-    { 3308, offsetof(SceneBoxTable, box[31].min_y), 1, 4, 8, 4, -1, "box[31].min_y" },
-    { 3312, offsetof(SceneBoxTable, box[31].min_z), 1, 4, 8, 4, -1, "box[31].min_z" },
-    { 3316, offsetof(SceneBoxTable, box[31].max_x), 1, 4, 8, 4, -1, "box[31].max_x" },
-    { 3320, offsetof(SceneBoxTable, box[31].max_y), 1, 4, 8, 4, -1, "box[31].max_y" },
-    { 3324, offsetof(SceneBoxTable, box[31].max_z), 1, 4, 8, 4, -1, "box[31].max_z" },
-    { 3380, offsetof(SceneBoxTable, box[32].centre), 3, 4, 8, 4, -1, "box[32].centre" },
-    { 3396, offsetof(SceneBoxTable, box[32].next), 1, 2, 2, 2, -1, "box[32].next" },
-    { 3408, offsetof(SceneBoxTable, box[32].min_x), 1, 4, 8, 4, -1, "box[32].min_x" },
-    { 3412, offsetof(SceneBoxTable, box[32].min_y), 1, 4, 8, 4, -1, "box[32].min_y" },
-    { 3416, offsetof(SceneBoxTable, box[32].min_z), 1, 4, 8, 4, -1, "box[32].min_z" },
-    { 3420, offsetof(SceneBoxTable, box[32].max_x), 1, 4, 8, 4, -1, "box[32].max_x" },
-    { 3424, offsetof(SceneBoxTable, box[32].max_y), 1, 4, 8, 4, -1, "box[32].max_y" },
-    { 3428, offsetof(SceneBoxTable, box[32].max_z), 1, 4, 8, 4, -1, "box[32].max_z" },
-    { 3484, offsetof(SceneBoxTable, box[33].centre), 3, 4, 8, 4, -1, "box[33].centre" },
-    { 3500, offsetof(SceneBoxTable, box[33].next), 1, 2, 2, 2, -1, "box[33].next" },
-    { 3512, offsetof(SceneBoxTable, box[33].min_x), 1, 4, 8, 4, -1, "box[33].min_x" },
-    { 3516, offsetof(SceneBoxTable, box[33].min_y), 1, 4, 8, 4, -1, "box[33].min_y" },
-    { 3520, offsetof(SceneBoxTable, box[33].min_z), 1, 4, 8, 4, -1, "box[33].min_z" },
-    { 3524, offsetof(SceneBoxTable, box[33].max_x), 1, 4, 8, 4, -1, "box[33].max_x" },
-    { 3528, offsetof(SceneBoxTable, box[33].max_y), 1, 4, 8, 4, -1, "box[33].max_y" },
-    { 3532, offsetof(SceneBoxTable, box[33].max_z), 1, 4, 8, 4, -1, "box[33].max_z" },
-    { 3588, offsetof(SceneBoxTable, box[34].centre), 3, 4, 8, 4, -1, "box[34].centre" },
-    { 3604, offsetof(SceneBoxTable, box[34].next), 1, 2, 2, 2, -1, "box[34].next" },
-    { 3616, offsetof(SceneBoxTable, box[34].min_x), 1, 4, 8, 4, -1, "box[34].min_x" },
-    { 3620, offsetof(SceneBoxTable, box[34].min_y), 1, 4, 8, 4, -1, "box[34].min_y" },
-    { 3624, offsetof(SceneBoxTable, box[34].min_z), 1, 4, 8, 4, -1, "box[34].min_z" },
-    { 3628, offsetof(SceneBoxTable, box[34].max_x), 1, 4, 8, 4, -1, "box[34].max_x" },
-    { 3632, offsetof(SceneBoxTable, box[34].max_y), 1, 4, 8, 4, -1, "box[34].max_y" },
-    { 3636, offsetof(SceneBoxTable, box[34].max_z), 1, 4, 8, 4, -1, "box[34].max_z" },
-    { 3692, offsetof(SceneBoxTable, box[35].centre), 3, 4, 8, 4, -1, "box[35].centre" },
-    { 3708, offsetof(SceneBoxTable, box[35].next), 1, 2, 2, 2, -1, "box[35].next" },
-    { 3720, offsetof(SceneBoxTable, box[35].min_x), 1, 4, 8, 4, -1, "box[35].min_x" },
-    { 3724, offsetof(SceneBoxTable, box[35].min_y), 1, 4, 8, 4, -1, "box[35].min_y" },
-    { 3728, offsetof(SceneBoxTable, box[35].min_z), 1, 4, 8, 4, -1, "box[35].min_z" },
-    { 3732, offsetof(SceneBoxTable, box[35].max_x), 1, 4, 8, 4, -1, "box[35].max_x" },
-    { 3736, offsetof(SceneBoxTable, box[35].max_y), 1, 4, 8, 4, -1, "box[35].max_y" },
-    { 3740, offsetof(SceneBoxTable, box[35].max_z), 1, 4, 8, 4, -1, "box[35].max_z" },
-    { 3796, offsetof(SceneBoxTable, box[36].centre), 3, 4, 8, 4, -1, "box[36].centre" },
-    { 3812, offsetof(SceneBoxTable, box[36].next), 1, 2, 2, 2, -1, "box[36].next" },
-    { 3824, offsetof(SceneBoxTable, box[36].min_x), 1, 4, 8, 4, -1, "box[36].min_x" },
-    { 3828, offsetof(SceneBoxTable, box[36].min_y), 1, 4, 8, 4, -1, "box[36].min_y" },
-    { 3832, offsetof(SceneBoxTable, box[36].min_z), 1, 4, 8, 4, -1, "box[36].min_z" },
-    { 3836, offsetof(SceneBoxTable, box[36].max_x), 1, 4, 8, 4, -1, "box[36].max_x" },
-    { 3840, offsetof(SceneBoxTable, box[36].max_y), 1, 4, 8, 4, -1, "box[36].max_y" },
-    { 3844, offsetof(SceneBoxTable, box[36].max_z), 1, 4, 8, 4, -1, "box[36].max_z" },
-    { 3900, offsetof(SceneBoxTable, box[37].centre), 3, 4, 8, 4, -1, "box[37].centre" },
-    { 3916, offsetof(SceneBoxTable, box[37].next), 1, 2, 2, 2, -1, "box[37].next" },
-    { 3928, offsetof(SceneBoxTable, box[37].min_x), 1, 4, 8, 4, -1, "box[37].min_x" },
-    { 3932, offsetof(SceneBoxTable, box[37].min_y), 1, 4, 8, 4, -1, "box[37].min_y" },
-    { 3936, offsetof(SceneBoxTable, box[37].min_z), 1, 4, 8, 4, -1, "box[37].min_z" },
-    { 3940, offsetof(SceneBoxTable, box[37].max_x), 1, 4, 8, 4, -1, "box[37].max_x" },
-    { 3944, offsetof(SceneBoxTable, box[37].max_y), 1, 4, 8, 4, -1, "box[37].max_y" },
-    { 3948, offsetof(SceneBoxTable, box[37].max_z), 1, 4, 8, 4, -1, "box[37].max_z" },
-    { 4004, offsetof(SceneBoxTable, box[38].centre), 3, 4, 8, 4, -1, "box[38].centre" },
-    { 4020, offsetof(SceneBoxTable, box[38].next), 1, 2, 2, 2, -1, "box[38].next" },
-    { 4032, offsetof(SceneBoxTable, box[38].min_x), 1, 4, 8, 4, -1, "box[38].min_x" },
-    { 4036, offsetof(SceneBoxTable, box[38].min_y), 1, 4, 8, 4, -1, "box[38].min_y" },
-    { 4040, offsetof(SceneBoxTable, box[38].min_z), 1, 4, 8, 4, -1, "box[38].min_z" },
-    { 4044, offsetof(SceneBoxTable, box[38].max_x), 1, 4, 8, 4, -1, "box[38].max_x" },
-    { 4048, offsetof(SceneBoxTable, box[38].max_y), 1, 4, 8, 4, -1, "box[38].max_y" },
-    { 4052, offsetof(SceneBoxTable, box[38].max_z), 1, 4, 8, 4, -1, "box[38].max_z" },
-    { 4108, offsetof(SceneBoxTable, box[39].centre), 3, 4, 8, 4, -1, "box[39].centre" },
-    { 4124, offsetof(SceneBoxTable, box[39].next), 1, 2, 2, 2, -1, "box[39].next" },
-    { 4136, offsetof(SceneBoxTable, box[39].min_x), 1, 4, 8, 4, -1, "box[39].min_x" },
-    { 4140, offsetof(SceneBoxTable, box[39].min_y), 1, 4, 8, 4, -1, "box[39].min_y" },
-    { 4144, offsetof(SceneBoxTable, box[39].min_z), 1, 4, 8, 4, -1, "box[39].min_z" },
-    { 4148, offsetof(SceneBoxTable, box[39].max_x), 1, 4, 8, 4, -1, "box[39].max_x" },
-    { 4152, offsetof(SceneBoxTable, box[39].max_y), 1, 4, 8, 4, -1, "box[39].max_y" },
-    { 4156, offsetof(SceneBoxTable, box[39].max_z), 1, 4, 8, 4, -1, "box[39].max_z" },
-    { 4212, offsetof(SceneBoxTable, box[40].centre), 3, 4, 8, 4, -1, "box[40].centre" },
-    { 4228, offsetof(SceneBoxTable, box[40].next), 1, 2, 2, 2, -1, "box[40].next" },
-    { 4240, offsetof(SceneBoxTable, box[40].min_x), 1, 4, 8, 4, -1, "box[40].min_x" },
-    { 4244, offsetof(SceneBoxTable, box[40].min_y), 1, 4, 8, 4, -1, "box[40].min_y" },
-    { 4248, offsetof(SceneBoxTable, box[40].min_z), 1, 4, 8, 4, -1, "box[40].min_z" },
-    { 4252, offsetof(SceneBoxTable, box[40].max_x), 1, 4, 8, 4, -1, "box[40].max_x" },
-    { 4256, offsetof(SceneBoxTable, box[40].max_y), 1, 4, 8, 4, -1, "box[40].max_y" },
-    { 4260, offsetof(SceneBoxTable, box[40].max_z), 1, 4, 8, 4, -1, "box[40].max_z" },
-    { 4316, offsetof(SceneBoxTable, box[41].centre), 3, 4, 8, 4, -1, "box[41].centre" },
-    { 4332, offsetof(SceneBoxTable, box[41].next), 1, 2, 2, 2, -1, "box[41].next" },
-    { 4344, offsetof(SceneBoxTable, box[41].min_x), 1, 4, 8, 4, -1, "box[41].min_x" },
-    { 4348, offsetof(SceneBoxTable, box[41].min_y), 1, 4, 8, 4, -1, "box[41].min_y" },
-    { 4352, offsetof(SceneBoxTable, box[41].min_z), 1, 4, 8, 4, -1, "box[41].min_z" },
-    { 4356, offsetof(SceneBoxTable, box[41].max_x), 1, 4, 8, 4, -1, "box[41].max_x" },
-    { 4360, offsetof(SceneBoxTable, box[41].max_y), 1, 4, 8, 4, -1, "box[41].max_y" },
-    { 4364, offsetof(SceneBoxTable, box[41].max_z), 1, 4, 8, 4, -1, "box[41].max_z" },
-    { 4420, offsetof(SceneBoxTable, box[42].centre), 3, 4, 8, 4, -1, "box[42].centre" },
-    { 4436, offsetof(SceneBoxTable, box[42].next), 1, 2, 2, 2, -1, "box[42].next" },
-    { 4448, offsetof(SceneBoxTable, box[42].min_x), 1, 4, 8, 4, -1, "box[42].min_x" },
-    { 4452, offsetof(SceneBoxTable, box[42].min_y), 1, 4, 8, 4, -1, "box[42].min_y" },
-    { 4456, offsetof(SceneBoxTable, box[42].min_z), 1, 4, 8, 4, -1, "box[42].min_z" },
-    { 4460, offsetof(SceneBoxTable, box[42].max_x), 1, 4, 8, 4, -1, "box[42].max_x" },
-    { 4464, offsetof(SceneBoxTable, box[42].max_y), 1, 4, 8, 4, -1, "box[42].max_y" },
-    { 4468, offsetof(SceneBoxTable, box[42].max_z), 1, 4, 8, 4, -1, "box[42].max_z" },
-    { 4524, offsetof(SceneBoxTable, box[43].centre), 3, 4, 8, 4, -1, "box[43].centre" },
-    { 4540, offsetof(SceneBoxTable, box[43].next), 1, 2, 2, 2, -1, "box[43].next" },
-    { 4552, offsetof(SceneBoxTable, box[43].min_x), 1, 4, 8, 4, -1, "box[43].min_x" },
-    { 4556, offsetof(SceneBoxTable, box[43].min_y), 1, 4, 8, 4, -1, "box[43].min_y" },
-    { 4560, offsetof(SceneBoxTable, box[43].min_z), 1, 4, 8, 4, -1, "box[43].min_z" },
-    { 4564, offsetof(SceneBoxTable, box[43].max_x), 1, 4, 8, 4, -1, "box[43].max_x" },
-    { 4568, offsetof(SceneBoxTable, box[43].max_y), 1, 4, 8, 4, -1, "box[43].max_y" },
-    { 4572, offsetof(SceneBoxTable, box[43].max_z), 1, 4, 8, 4, -1, "box[43].max_z" },
-    { 4628, offsetof(SceneBoxTable, box[44].centre), 3, 4, 8, 4, -1, "box[44].centre" },
-    { 4644, offsetof(SceneBoxTable, box[44].next), 1, 2, 2, 2, -1, "box[44].next" },
-    { 4656, offsetof(SceneBoxTable, box[44].min_x), 1, 4, 8, 4, -1, "box[44].min_x" },
-    { 4660, offsetof(SceneBoxTable, box[44].min_y), 1, 4, 8, 4, -1, "box[44].min_y" },
-    { 4664, offsetof(SceneBoxTable, box[44].min_z), 1, 4, 8, 4, -1, "box[44].min_z" },
-    { 4668, offsetof(SceneBoxTable, box[44].max_x), 1, 4, 8, 4, -1, "box[44].max_x" },
-    { 4672, offsetof(SceneBoxTable, box[44].max_y), 1, 4, 8, 4, -1, "box[44].max_y" },
-    { 4676, offsetof(SceneBoxTable, box[44].max_z), 1, 4, 8, 4, -1, "box[44].max_z" },
-    { 4732, offsetof(SceneBoxTable, box[45].centre), 3, 4, 8, 4, -1, "box[45].centre" },
-    { 4748, offsetof(SceneBoxTable, box[45].next), 1, 2, 2, 2, -1, "box[45].next" },
-    { 4760, offsetof(SceneBoxTable, box[45].min_x), 1, 4, 8, 4, -1, "box[45].min_x" },
-    { 4764, offsetof(SceneBoxTable, box[45].min_y), 1, 4, 8, 4, -1, "box[45].min_y" },
-    { 4768, offsetof(SceneBoxTable, box[45].min_z), 1, 4, 8, 4, -1, "box[45].min_z" },
-    { 4772, offsetof(SceneBoxTable, box[45].max_x), 1, 4, 8, 4, -1, "box[45].max_x" },
-    { 4776, offsetof(SceneBoxTable, box[45].max_y), 1, 4, 8, 4, -1, "box[45].max_y" },
-    { 4780, offsetof(SceneBoxTable, box[45].max_z), 1, 4, 8, 4, -1, "box[45].max_z" },
-    { 4836, offsetof(SceneBoxTable, box[46].centre), 3, 4, 8, 4, -1, "box[46].centre" },
-    { 4852, offsetof(SceneBoxTable, box[46].next), 1, 2, 2, 2, -1, "box[46].next" },
-    { 4864, offsetof(SceneBoxTable, box[46].min_x), 1, 4, 8, 4, -1, "box[46].min_x" },
-    { 4868, offsetof(SceneBoxTable, box[46].min_y), 1, 4, 8, 4, -1, "box[46].min_y" },
-    { 4872, offsetof(SceneBoxTable, box[46].min_z), 1, 4, 8, 4, -1, "box[46].min_z" },
-    { 4876, offsetof(SceneBoxTable, box[46].max_x), 1, 4, 8, 4, -1, "box[46].max_x" },
-    { 4880, offsetof(SceneBoxTable, box[46].max_y), 1, 4, 8, 4, -1, "box[46].max_y" },
-    { 4884, offsetof(SceneBoxTable, box[46].max_z), 1, 4, 8, 4, -1, "box[46].max_z" },
-    { 4940, offsetof(SceneBoxTable, box[47].centre), 3, 4, 8, 4, -1, "box[47].centre" },
-    { 4956, offsetof(SceneBoxTable, box[47].next), 1, 2, 2, 2, -1, "box[47].next" },
-    { 4968, offsetof(SceneBoxTable, box[47].min_x), 1, 4, 8, 4, -1, "box[47].min_x" },
-    { 4972, offsetof(SceneBoxTable, box[47].min_y), 1, 4, 8, 4, -1, "box[47].min_y" },
-    { 4976, offsetof(SceneBoxTable, box[47].min_z), 1, 4, 8, 4, -1, "box[47].min_z" },
-    { 4980, offsetof(SceneBoxTable, box[47].max_x), 1, 4, 8, 4, -1, "box[47].max_x" },
-    { 4984, offsetof(SceneBoxTable, box[47].max_y), 1, 4, 8, 4, -1, "box[47].max_y" },
-    { 4988, offsetof(SceneBoxTable, box[47].max_z), 1, 4, 8, 4, -1, "box[47].max_z" },
-    { 5044, offsetof(SceneBoxTable, box[48].centre), 3, 4, 8, 4, -1, "box[48].centre" },
-    { 5060, offsetof(SceneBoxTable, box[48].next), 1, 2, 2, 2, -1, "box[48].next" },
-    { 5072, offsetof(SceneBoxTable, box[48].min_x), 1, 4, 8, 4, -1, "box[48].min_x" },
-    { 5076, offsetof(SceneBoxTable, box[48].min_y), 1, 4, 8, 4, -1, "box[48].min_y" },
-    { 5080, offsetof(SceneBoxTable, box[48].min_z), 1, 4, 8, 4, -1, "box[48].min_z" },
-    { 5084, offsetof(SceneBoxTable, box[48].max_x), 1, 4, 8, 4, -1, "box[48].max_x" },
-    { 5088, offsetof(SceneBoxTable, box[48].max_y), 1, 4, 8, 4, -1, "box[48].max_y" },
-    { 5092, offsetof(SceneBoxTable, box[48].max_z), 1, 4, 8, 4, -1, "box[48].max_z" },
-    { 5148, offsetof(SceneBoxTable, box[49].centre), 3, 4, 8, 4, -1, "box[49].centre" },
-    { 5164, offsetof(SceneBoxTable, box[49].next), 1, 2, 2, 2, -1, "box[49].next" },
-    { 5176, offsetof(SceneBoxTable, box[49].min_x), 1, 4, 8, 4, -1, "box[49].min_x" },
-    { 5180, offsetof(SceneBoxTable, box[49].min_y), 1, 4, 8, 4, -1, "box[49].min_y" },
-    { 5184, offsetof(SceneBoxTable, box[49].min_z), 1, 4, 8, 4, -1, "box[49].min_z" },
-    { 5188, offsetof(SceneBoxTable, box[49].max_x), 1, 4, 8, 4, -1, "box[49].max_x" },
-    { 5192, offsetof(SceneBoxTable, box[49].max_y), 1, 4, 8, 4, -1, "box[49].max_y" },
-    { 5196, offsetof(SceneBoxTable, box[49].max_z), 1, 4, 8, 4, -1, "box[49].max_z" },
-    { 5252, offsetof(SceneBoxTable, box[50].centre), 3, 4, 8, 4, -1, "box[50].centre" },
-    { 5268, offsetof(SceneBoxTable, box[50].next), 1, 2, 2, 2, -1, "box[50].next" },
-    { 5280, offsetof(SceneBoxTable, box[50].min_x), 1, 4, 8, 4, -1, "box[50].min_x" },
-    { 5284, offsetof(SceneBoxTable, box[50].min_y), 1, 4, 8, 4, -1, "box[50].min_y" },
-    { 5288, offsetof(SceneBoxTable, box[50].min_z), 1, 4, 8, 4, -1, "box[50].min_z" },
-    { 5292, offsetof(SceneBoxTable, box[50].max_x), 1, 4, 8, 4, -1, "box[50].max_x" },
-    { 5296, offsetof(SceneBoxTable, box[50].max_y), 1, 4, 8, 4, -1, "box[50].max_y" },
-    { 5300, offsetof(SceneBoxTable, box[50].max_z), 1, 4, 8, 4, -1, "box[50].max_z" },
-    { 5356, offsetof(SceneBoxTable, box[51].centre), 3, 4, 8, 4, -1, "box[51].centre" },
-    { 5372, offsetof(SceneBoxTable, box[51].next), 1, 2, 2, 2, -1, "box[51].next" },
-    { 5384, offsetof(SceneBoxTable, box[51].min_x), 1, 4, 8, 4, -1, "box[51].min_x" },
-    { 5388, offsetof(SceneBoxTable, box[51].min_y), 1, 4, 8, 4, -1, "box[51].min_y" },
-    { 5392, offsetof(SceneBoxTable, box[51].min_z), 1, 4, 8, 4, -1, "box[51].min_z" },
-    { 5396, offsetof(SceneBoxTable, box[51].max_x), 1, 4, 8, 4, -1, "box[51].max_x" },
-    { 5400, offsetof(SceneBoxTable, box[51].max_y), 1, 4, 8, 4, -1, "box[51].max_y" },
-    { 5404, offsetof(SceneBoxTable, box[51].max_z), 1, 4, 8, 4, -1, "box[51].max_z" },
-    { 5460, offsetof(SceneBoxTable, box[52].centre), 3, 4, 8, 4, -1, "box[52].centre" },
-    { 5476, offsetof(SceneBoxTable, box[52].next), 1, 2, 2, 2, -1, "box[52].next" },
-    { 5488, offsetof(SceneBoxTable, box[52].min_x), 1, 4, 8, 4, -1, "box[52].min_x" },
-    { 5492, offsetof(SceneBoxTable, box[52].min_y), 1, 4, 8, 4, -1, "box[52].min_y" },
-    { 5496, offsetof(SceneBoxTable, box[52].min_z), 1, 4, 8, 4, -1, "box[52].min_z" },
-    { 5500, offsetof(SceneBoxTable, box[52].max_x), 1, 4, 8, 4, -1, "box[52].max_x" },
-    { 5504, offsetof(SceneBoxTable, box[52].max_y), 1, 4, 8, 4, -1, "box[52].max_y" },
-    { 5508, offsetof(SceneBoxTable, box[52].max_z), 1, 4, 8, 4, -1, "box[52].max_z" },
-    { 5564, offsetof(SceneBoxTable, box[53].centre), 3, 4, 8, 4, -1, "box[53].centre" },
-    { 5580, offsetof(SceneBoxTable, box[53].next), 1, 2, 2, 2, -1, "box[53].next" },
-    { 5592, offsetof(SceneBoxTable, box[53].min_x), 1, 4, 8, 4, -1, "box[53].min_x" },
-    { 5596, offsetof(SceneBoxTable, box[53].min_y), 1, 4, 8, 4, -1, "box[53].min_y" },
-    { 5600, offsetof(SceneBoxTable, box[53].min_z), 1, 4, 8, 4, -1, "box[53].min_z" },
-    { 5604, offsetof(SceneBoxTable, box[53].max_x), 1, 4, 8, 4, -1, "box[53].max_x" },
-    { 5608, offsetof(SceneBoxTable, box[53].max_y), 1, 4, 8, 4, -1, "box[53].max_y" },
-    { 5612, offsetof(SceneBoxTable, box[53].max_z), 1, 4, 8, 4, -1, "box[53].max_z" },
-    { 5668, offsetof(SceneBoxTable, box[54].centre), 3, 4, 8, 4, -1, "box[54].centre" },
-    { 5684, offsetof(SceneBoxTable, box[54].next), 1, 2, 2, 2, -1, "box[54].next" },
-    { 5696, offsetof(SceneBoxTable, box[54].min_x), 1, 4, 8, 4, -1, "box[54].min_x" },
-    { 5700, offsetof(SceneBoxTable, box[54].min_y), 1, 4, 8, 4, -1, "box[54].min_y" },
-    { 5704, offsetof(SceneBoxTable, box[54].min_z), 1, 4, 8, 4, -1, "box[54].min_z" },
-    { 5708, offsetof(SceneBoxTable, box[54].max_x), 1, 4, 8, 4, -1, "box[54].max_x" },
-    { 5712, offsetof(SceneBoxTable, box[54].max_y), 1, 4, 8, 4, -1, "box[54].max_y" },
-    { 5716, offsetof(SceneBoxTable, box[54].max_z), 1, 4, 8, 4, -1, "box[54].max_z" },
-    { 5772, offsetof(SceneBoxTable, box[55].centre), 3, 4, 8, 4, -1, "box[55].centre" },
-    { 5788, offsetof(SceneBoxTable, box[55].next), 1, 2, 2, 2, -1, "box[55].next" },
-    { 5800, offsetof(SceneBoxTable, box[55].min_x), 1, 4, 8, 4, -1, "box[55].min_x" },
-    { 5804, offsetof(SceneBoxTable, box[55].min_y), 1, 4, 8, 4, -1, "box[55].min_y" },
-    { 5808, offsetof(SceneBoxTable, box[55].min_z), 1, 4, 8, 4, -1, "box[55].min_z" },
-    { 5812, offsetof(SceneBoxTable, box[55].max_x), 1, 4, 8, 4, -1, "box[55].max_x" },
-    { 5816, offsetof(SceneBoxTable, box[55].max_y), 1, 4, 8, 4, -1, "box[55].max_y" },
-    { 5820, offsetof(SceneBoxTable, box[55].max_z), 1, 4, 8, 4, -1, "box[55].max_z" },
-    { 5876, offsetof(SceneBoxTable, box[56].centre), 3, 4, 8, 4, -1, "box[56].centre" },
-    { 5892, offsetof(SceneBoxTable, box[56].next), 1, 2, 2, 2, -1, "box[56].next" },
-    { 5904, offsetof(SceneBoxTable, box[56].min_x), 1, 4, 8, 4, -1, "box[56].min_x" },
-    { 5908, offsetof(SceneBoxTable, box[56].min_y), 1, 4, 8, 4, -1, "box[56].min_y" },
-    { 5912, offsetof(SceneBoxTable, box[56].min_z), 1, 4, 8, 4, -1, "box[56].min_z" },
-    { 5916, offsetof(SceneBoxTable, box[56].max_x), 1, 4, 8, 4, -1, "box[56].max_x" },
-    { 5920, offsetof(SceneBoxTable, box[56].max_y), 1, 4, 8, 4, -1, "box[56].max_y" },
-    { 5924, offsetof(SceneBoxTable, box[56].max_z), 1, 4, 8, 4, -1, "box[56].max_z" },
-    { 5980, offsetof(SceneBoxTable, box[57].centre), 3, 4, 8, 4, -1, "box[57].centre" },
-    { 5996, offsetof(SceneBoxTable, box[57].next), 1, 2, 2, 2, -1, "box[57].next" },
-    { 6008, offsetof(SceneBoxTable, box[57].min_x), 1, 4, 8, 4, -1, "box[57].min_x" },
-    { 6012, offsetof(SceneBoxTable, box[57].min_y), 1, 4, 8, 4, -1, "box[57].min_y" },
-    { 6016, offsetof(SceneBoxTable, box[57].min_z), 1, 4, 8, 4, -1, "box[57].min_z" },
-    { 6020, offsetof(SceneBoxTable, box[57].max_x), 1, 4, 8, 4, -1, "box[57].max_x" },
-    { 6024, offsetof(SceneBoxTable, box[57].max_y), 1, 4, 8, 4, -1, "box[57].max_y" },
-    { 6028, offsetof(SceneBoxTable, box[57].max_z), 1, 4, 8, 4, -1, "box[57].max_z" },
-    { 6084, offsetof(SceneBoxTable, box[58].centre), 3, 4, 8, 4, -1, "box[58].centre" },
-    { 6100, offsetof(SceneBoxTable, box[58].next), 1, 2, 2, 2, -1, "box[58].next" },
-    { 6112, offsetof(SceneBoxTable, box[58].min_x), 1, 4, 8, 4, -1, "box[58].min_x" },
-    { 6116, offsetof(SceneBoxTable, box[58].min_y), 1, 4, 8, 4, -1, "box[58].min_y" },
-    { 6120, offsetof(SceneBoxTable, box[58].min_z), 1, 4, 8, 4, -1, "box[58].min_z" },
-    { 6124, offsetof(SceneBoxTable, box[58].max_x), 1, 4, 8, 4, -1, "box[58].max_x" },
-    { 6128, offsetof(SceneBoxTable, box[58].max_y), 1, 4, 8, 4, -1, "box[58].max_y" },
-    { 6132, offsetof(SceneBoxTable, box[58].max_z), 1, 4, 8, 4, -1, "box[58].max_z" },
-    { 6188, offsetof(SceneBoxTable, box[59].centre), 3, 4, 8, 4, -1, "box[59].centre" },
-    { 6204, offsetof(SceneBoxTable, box[59].next), 1, 2, 2, 2, -1, "box[59].next" },
-    { 6216, offsetof(SceneBoxTable, box[59].min_x), 1, 4, 8, 4, -1, "box[59].min_x" },
-    { 6220, offsetof(SceneBoxTable, box[59].min_y), 1, 4, 8, 4, -1, "box[59].min_y" },
-    { 6224, offsetof(SceneBoxTable, box[59].min_z), 1, 4, 8, 4, -1, "box[59].min_z" },
-    { 6228, offsetof(SceneBoxTable, box[59].max_x), 1, 4, 8, 4, -1, "box[59].max_x" },
-    { 6232, offsetof(SceneBoxTable, box[59].max_y), 1, 4, 8, 4, -1, "box[59].max_y" },
-    { 6236, offsetof(SceneBoxTable, box[59].max_z), 1, 4, 8, 4, -1, "box[59].max_z" },
-    { 6292, offsetof(SceneBoxTable, box[60].centre), 3, 4, 8, 4, -1, "box[60].centre" },
-    { 6308, offsetof(SceneBoxTable, box[60].next), 1, 2, 2, 2, -1, "box[60].next" },
-    { 6320, offsetof(SceneBoxTable, box[60].min_x), 1, 4, 8, 4, -1, "box[60].min_x" },
-    { 6324, offsetof(SceneBoxTable, box[60].min_y), 1, 4, 8, 4, -1, "box[60].min_y" },
-    { 6328, offsetof(SceneBoxTable, box[60].min_z), 1, 4, 8, 4, -1, "box[60].min_z" },
-    { 6332, offsetof(SceneBoxTable, box[60].max_x), 1, 4, 8, 4, -1, "box[60].max_x" },
-    { 6336, offsetof(SceneBoxTable, box[60].max_y), 1, 4, 8, 4, -1, "box[60].max_y" },
-    { 6340, offsetof(SceneBoxTable, box[60].max_z), 1, 4, 8, 4, -1, "box[60].max_z" },
-    { 6396, offsetof(SceneBoxTable, box[61].centre), 3, 4, 8, 4, -1, "box[61].centre" },
-    { 6412, offsetof(SceneBoxTable, box[61].next), 1, 2, 2, 2, -1, "box[61].next" },
-    { 6424, offsetof(SceneBoxTable, box[61].min_x), 1, 4, 8, 4, -1, "box[61].min_x" },
-    { 6428, offsetof(SceneBoxTable, box[61].min_y), 1, 4, 8, 4, -1, "box[61].min_y" },
-    { 6432, offsetof(SceneBoxTable, box[61].min_z), 1, 4, 8, 4, -1, "box[61].min_z" },
-    { 6436, offsetof(SceneBoxTable, box[61].max_x), 1, 4, 8, 4, -1, "box[61].max_x" },
-    { 6440, offsetof(SceneBoxTable, box[61].max_y), 1, 4, 8, 4, -1, "box[61].max_y" },
-    { 6444, offsetof(SceneBoxTable, box[61].max_z), 1, 4, 8, 4, -1, "box[61].max_z" },
-    { 6500, offsetof(SceneBoxTable, box[62].centre), 3, 4, 8, 4, -1, "box[62].centre" },
-    { 6516, offsetof(SceneBoxTable, box[62].next), 1, 2, 2, 2, -1, "box[62].next" },
-    { 6528, offsetof(SceneBoxTable, box[62].min_x), 1, 4, 8, 4, -1, "box[62].min_x" },
-    { 6532, offsetof(SceneBoxTable, box[62].min_y), 1, 4, 8, 4, -1, "box[62].min_y" },
-    { 6536, offsetof(SceneBoxTable, box[62].min_z), 1, 4, 8, 4, -1, "box[62].min_z" },
-    { 6540, offsetof(SceneBoxTable, box[62].max_x), 1, 4, 8, 4, -1, "box[62].max_x" },
-    { 6544, offsetof(SceneBoxTable, box[62].max_y), 1, 4, 8, 4, -1, "box[62].max_y" },
-    { 6548, offsetof(SceneBoxTable, box[62].max_z), 1, 4, 8, 4, -1, "box[62].max_z" },
-    { 6604, offsetof(SceneBoxTable, box[63].centre), 3, 4, 8, 4, -1, "box[63].centre" },
-    { 6620, offsetof(SceneBoxTable, box[63].next), 1, 2, 2, 2, -1, "box[63].next" },
-    { 6632, offsetof(SceneBoxTable, box[63].min_x), 1, 4, 8, 4, -1, "box[63].min_x" },
-    { 6636, offsetof(SceneBoxTable, box[63].min_y), 1, 4, 8, 4, -1, "box[63].min_y" },
-    { 6640, offsetof(SceneBoxTable, box[63].min_z), 1, 4, 8, 4, -1, "box[63].min_z" },
-    { 6644, offsetof(SceneBoxTable, box[63].max_x), 1, 4, 8, 4, -1, "box[63].max_x" },
-    { 6648, offsetof(SceneBoxTable, box[63].max_y), 1, 4, 8, 4, -1, "box[63].max_y" },
-    { 6652, offsetof(SceneBoxTable, box[63].max_z), 1, 4, 8, 4, -1, "box[63].max_z" },
-    { 6708, offsetof(SceneBoxTable, box[64].centre), 3, 4, 8, 4, -1, "box[64].centre" },
-    { 6724, offsetof(SceneBoxTable, box[64].next), 1, 2, 2, 2, -1, "box[64].next" },
-    { 6736, offsetof(SceneBoxTable, box[64].min_x), 1, 4, 8, 4, -1, "box[64].min_x" },
-    { 6740, offsetof(SceneBoxTable, box[64].min_y), 1, 4, 8, 4, -1, "box[64].min_y" },
-    { 6744, offsetof(SceneBoxTable, box[64].min_z), 1, 4, 8, 4, -1, "box[64].min_z" },
-    { 6748, offsetof(SceneBoxTable, box[64].max_x), 1, 4, 8, 4, -1, "box[64].max_x" },
-    { 6752, offsetof(SceneBoxTable, box[64].max_y), 1, 4, 8, 4, -1, "box[64].max_y" },
-    { 6756, offsetof(SceneBoxTable, box[64].max_z), 1, 4, 8, 4, -1, "box[64].max_z" },
-    { 6812, offsetof(SceneBoxTable, box[65].centre), 3, 4, 8, 4, -1, "box[65].centre" },
-    { 6828, offsetof(SceneBoxTable, box[65].next), 1, 2, 2, 2, -1, "box[65].next" },
-    { 6840, offsetof(SceneBoxTable, box[65].min_x), 1, 4, 8, 4, -1, "box[65].min_x" },
-    { 6844, offsetof(SceneBoxTable, box[65].min_y), 1, 4, 8, 4, -1, "box[65].min_y" },
-    { 6848, offsetof(SceneBoxTable, box[65].min_z), 1, 4, 8, 4, -1, "box[65].min_z" },
-    { 6852, offsetof(SceneBoxTable, box[65].max_x), 1, 4, 8, 4, -1, "box[65].max_x" },
-    { 6856, offsetof(SceneBoxTable, box[65].max_y), 1, 4, 8, 4, -1, "box[65].max_y" },
-    { 6860, offsetof(SceneBoxTable, box[65].max_z), 1, 4, 8, 4, -1, "box[65].max_z" },
-    { 6916, offsetof(SceneBoxTable, box[66].centre), 3, 4, 8, 4, -1, "box[66].centre" },
-    { 6932, offsetof(SceneBoxTable, box[66].next), 1, 2, 2, 2, -1, "box[66].next" },
-    { 6944, offsetof(SceneBoxTable, box[66].min_x), 1, 4, 8, 4, -1, "box[66].min_x" },
-    { 6948, offsetof(SceneBoxTable, box[66].min_y), 1, 4, 8, 4, -1, "box[66].min_y" },
-    { 6952, offsetof(SceneBoxTable, box[66].min_z), 1, 4, 8, 4, -1, "box[66].min_z" },
-    { 6956, offsetof(SceneBoxTable, box[66].max_x), 1, 4, 8, 4, -1, "box[66].max_x" },
-    { 6960, offsetof(SceneBoxTable, box[66].max_y), 1, 4, 8, 4, -1, "box[66].max_y" },
-    { 6964, offsetof(SceneBoxTable, box[66].max_z), 1, 4, 8, 4, -1, "box[66].max_z" },
-    { 7020, offsetof(SceneBoxTable, box[67].centre), 3, 4, 8, 4, -1, "box[67].centre" },
-    { 7036, offsetof(SceneBoxTable, box[67].next), 1, 2, 2, 2, -1, "box[67].next" },
-    { 7048, offsetof(SceneBoxTable, box[67].min_x), 1, 4, 8, 4, -1, "box[67].min_x" },
-    { 7052, offsetof(SceneBoxTable, box[67].min_y), 1, 4, 8, 4, -1, "box[67].min_y" },
-    { 7056, offsetof(SceneBoxTable, box[67].min_z), 1, 4, 8, 4, -1, "box[67].min_z" },
-    { 7060, offsetof(SceneBoxTable, box[67].max_x), 1, 4, 8, 4, -1, "box[67].max_x" },
-    { 7064, offsetof(SceneBoxTable, box[67].max_y), 1, 4, 8, 4, -1, "box[67].max_y" },
-    { 7068, offsetof(SceneBoxTable, box[67].max_z), 1, 4, 8, 4, -1, "box[67].max_z" },
-    { 7124, offsetof(SceneBoxTable, box[68].centre), 3, 4, 8, 4, -1, "box[68].centre" },
-    { 7140, offsetof(SceneBoxTable, box[68].next), 1, 2, 2, 2, -1, "box[68].next" },
-    { 7152, offsetof(SceneBoxTable, box[68].min_x), 1, 4, 8, 4, -1, "box[68].min_x" },
-    { 7156, offsetof(SceneBoxTable, box[68].min_y), 1, 4, 8, 4, -1, "box[68].min_y" },
-    { 7160, offsetof(SceneBoxTable, box[68].min_z), 1, 4, 8, 4, -1, "box[68].min_z" },
-    { 7164, offsetof(SceneBoxTable, box[68].max_x), 1, 4, 8, 4, -1, "box[68].max_x" },
-    { 7168, offsetof(SceneBoxTable, box[68].max_y), 1, 4, 8, 4, -1, "box[68].max_y" },
-    { 7172, offsetof(SceneBoxTable, box[68].max_z), 1, 4, 8, 4, -1, "box[68].max_z" },
-    { 7228, offsetof(SceneBoxTable, box[69].centre), 3, 4, 8, 4, -1, "box[69].centre" },
-    { 7244, offsetof(SceneBoxTable, box[69].next), 1, 2, 2, 2, -1, "box[69].next" },
-    { 7256, offsetof(SceneBoxTable, box[69].min_x), 1, 4, 8, 4, -1, "box[69].min_x" },
-    { 7260, offsetof(SceneBoxTable, box[69].min_y), 1, 4, 8, 4, -1, "box[69].min_y" },
-    { 7264, offsetof(SceneBoxTable, box[69].min_z), 1, 4, 8, 4, -1, "box[69].min_z" },
-    { 7268, offsetof(SceneBoxTable, box[69].max_x), 1, 4, 8, 4, -1, "box[69].max_x" },
-    { 7272, offsetof(SceneBoxTable, box[69].max_y), 1, 4, 8, 4, -1, "box[69].max_y" },
-    { 7276, offsetof(SceneBoxTable, box[69].max_z), 1, 4, 8, 4, -1, "box[69].max_z" },
-    { 7332, offsetof(SceneBoxTable, box[70].centre), 3, 4, 8, 4, -1, "box[70].centre" },
-    { 7348, offsetof(SceneBoxTable, box[70].next), 1, 2, 2, 2, -1, "box[70].next" },
-    { 7360, offsetof(SceneBoxTable, box[70].min_x), 1, 4, 8, 4, -1, "box[70].min_x" },
-    { 7364, offsetof(SceneBoxTable, box[70].min_y), 1, 4, 8, 4, -1, "box[70].min_y" },
-    { 7368, offsetof(SceneBoxTable, box[70].min_z), 1, 4, 8, 4, -1, "box[70].min_z" },
-    { 7372, offsetof(SceneBoxTable, box[70].max_x), 1, 4, 8, 4, -1, "box[70].max_x" },
-    { 7376, offsetof(SceneBoxTable, box[70].max_y), 1, 4, 8, 4, -1, "box[70].max_y" },
-    { 7380, offsetof(SceneBoxTable, box[70].max_z), 1, 4, 8, 4, -1, "box[70].max_z" },
-    { 7436, offsetof(SceneBoxTable, box[71].centre), 3, 4, 8, 4, -1, "box[71].centre" },
-    { 7452, offsetof(SceneBoxTable, box[71].next), 1, 2, 2, 2, -1, "box[71].next" },
-    { 7464, offsetof(SceneBoxTable, box[71].min_x), 1, 4, 8, 4, -1, "box[71].min_x" },
-    { 7468, offsetof(SceneBoxTable, box[71].min_y), 1, 4, 8, 4, -1, "box[71].min_y" },
-    { 7472, offsetof(SceneBoxTable, box[71].min_z), 1, 4, 8, 4, -1, "box[71].min_z" },
-    { 7476, offsetof(SceneBoxTable, box[71].max_x), 1, 4, 8, 4, -1, "box[71].max_x" },
-    { 7480, offsetof(SceneBoxTable, box[71].max_y), 1, 4, 8, 4, -1, "box[71].max_y" },
-    { 7484, offsetof(SceneBoxTable, box[71].max_z), 1, 4, 8, 4, -1, "box[71].max_z" },
-    { 7540, offsetof(SceneBoxTable, box[72].centre), 3, 4, 8, 4, -1, "box[72].centre" },
-    { 7556, offsetof(SceneBoxTable, box[72].next), 1, 2, 2, 2, -1, "box[72].next" },
-    { 7568, offsetof(SceneBoxTable, box[72].min_x), 1, 4, 8, 4, -1, "box[72].min_x" },
-    { 7572, offsetof(SceneBoxTable, box[72].min_y), 1, 4, 8, 4, -1, "box[72].min_y" },
-    { 7576, offsetof(SceneBoxTable, box[72].min_z), 1, 4, 8, 4, -1, "box[72].min_z" },
-    { 7580, offsetof(SceneBoxTable, box[72].max_x), 1, 4, 8, 4, -1, "box[72].max_x" },
-    { 7584, offsetof(SceneBoxTable, box[72].max_y), 1, 4, 8, 4, -1, "box[72].max_y" },
-    { 7588, offsetof(SceneBoxTable, box[72].max_z), 1, 4, 8, 4, -1, "box[72].max_z" },
-    { 7644, offsetof(SceneBoxTable, box[73].centre), 3, 4, 8, 4, -1, "box[73].centre" },
-    { 7660, offsetof(SceneBoxTable, box[73].next), 1, 2, 2, 2, -1, "box[73].next" },
-    { 7672, offsetof(SceneBoxTable, box[73].min_x), 1, 4, 8, 4, -1, "box[73].min_x" },
-    { 7676, offsetof(SceneBoxTable, box[73].min_y), 1, 4, 8, 4, -1, "box[73].min_y" },
-    { 7680, offsetof(SceneBoxTable, box[73].min_z), 1, 4, 8, 4, -1, "box[73].min_z" },
-    { 7684, offsetof(SceneBoxTable, box[73].max_x), 1, 4, 8, 4, -1, "box[73].max_x" },
-    { 7688, offsetof(SceneBoxTable, box[73].max_y), 1, 4, 8, 4, -1, "box[73].max_y" },
-    { 7692, offsetof(SceneBoxTable, box[73].max_z), 1, 4, 8, 4, -1, "box[73].max_z" },
-    { 7748, offsetof(SceneBoxTable, box[74].centre), 3, 4, 8, 4, -1, "box[74].centre" },
-    { 7764, offsetof(SceneBoxTable, box[74].next), 1, 2, 2, 2, -1, "box[74].next" },
-    { 7776, offsetof(SceneBoxTable, box[74].min_x), 1, 4, 8, 4, -1, "box[74].min_x" },
-    { 7780, offsetof(SceneBoxTable, box[74].min_y), 1, 4, 8, 4, -1, "box[74].min_y" },
-    { 7784, offsetof(SceneBoxTable, box[74].min_z), 1, 4, 8, 4, -1, "box[74].min_z" },
-    { 7788, offsetof(SceneBoxTable, box[74].max_x), 1, 4, 8, 4, -1, "box[74].max_x" },
-    { 7792, offsetof(SceneBoxTable, box[74].max_y), 1, 4, 8, 4, -1, "box[74].max_y" },
-    { 7796, offsetof(SceneBoxTable, box[74].max_z), 1, 4, 8, 4, -1, "box[74].max_z" },
-    { 7852, offsetof(SceneBoxTable, box[75].centre), 3, 4, 8, 4, -1, "box[75].centre" },
-    { 7868, offsetof(SceneBoxTable, box[75].next), 1, 2, 2, 2, -1, "box[75].next" },
-    { 7880, offsetof(SceneBoxTable, box[75].min_x), 1, 4, 8, 4, -1, "box[75].min_x" },
-    { 7884, offsetof(SceneBoxTable, box[75].min_y), 1, 4, 8, 4, -1, "box[75].min_y" },
-    { 7888, offsetof(SceneBoxTable, box[75].min_z), 1, 4, 8, 4, -1, "box[75].min_z" },
-    { 7892, offsetof(SceneBoxTable, box[75].max_x), 1, 4, 8, 4, -1, "box[75].max_x" },
-    { 7896, offsetof(SceneBoxTable, box[75].max_y), 1, 4, 8, 4, -1, "box[75].max_y" },
-    { 7900, offsetof(SceneBoxTable, box[75].max_z), 1, 4, 8, 4, -1, "box[75].max_z" },
-    { 7956, offsetof(SceneBoxTable, box[76].centre), 3, 4, 8, 4, -1, "box[76].centre" },
-    { 7972, offsetof(SceneBoxTable, box[76].next), 1, 2, 2, 2, -1, "box[76].next" },
-    { 7984, offsetof(SceneBoxTable, box[76].min_x), 1, 4, 8, 4, -1, "box[76].min_x" },
-    { 7988, offsetof(SceneBoxTable, box[76].min_y), 1, 4, 8, 4, -1, "box[76].min_y" },
-    { 7992, offsetof(SceneBoxTable, box[76].min_z), 1, 4, 8, 4, -1, "box[76].min_z" },
-    { 7996, offsetof(SceneBoxTable, box[76].max_x), 1, 4, 8, 4, -1, "box[76].max_x" },
-    { 8000, offsetof(SceneBoxTable, box[76].max_y), 1, 4, 8, 4, -1, "box[76].max_y" },
-    { 8004, offsetof(SceneBoxTable, box[76].max_z), 1, 4, 8, 4, -1, "box[76].max_z" },
-    { 8060, offsetof(SceneBoxTable, box[77].centre), 3, 4, 8, 4, -1, "box[77].centre" },
-    { 8076, offsetof(SceneBoxTable, box[77].next), 1, 2, 2, 2, -1, "box[77].next" },
-    { 8088, offsetof(SceneBoxTable, box[77].min_x), 1, 4, 8, 4, -1, "box[77].min_x" },
-    { 8092, offsetof(SceneBoxTable, box[77].min_y), 1, 4, 8, 4, -1, "box[77].min_y" },
-    { 8096, offsetof(SceneBoxTable, box[77].min_z), 1, 4, 8, 4, -1, "box[77].min_z" },
-    { 8100, offsetof(SceneBoxTable, box[77].max_x), 1, 4, 8, 4, -1, "box[77].max_x" },
-    { 8104, offsetof(SceneBoxTable, box[77].max_y), 1, 4, 8, 4, -1, "box[77].max_y" },
-    { 8108, offsetof(SceneBoxTable, box[77].max_z), 1, 4, 8, 4, -1, "box[77].max_z" },
-    { 8164, offsetof(SceneBoxTable, box[78].centre), 3, 4, 8, 4, -1, "box[78].centre" },
-    { 8180, offsetof(SceneBoxTable, box[78].next), 1, 2, 2, 2, -1, "box[78].next" },
-    { 8192, offsetof(SceneBoxTable, box[78].min_x), 1, 4, 8, 4, -1, "box[78].min_x" },
-    { 8196, offsetof(SceneBoxTable, box[78].min_y), 1, 4, 8, 4, -1, "box[78].min_y" },
-    { 8200, offsetof(SceneBoxTable, box[78].min_z), 1, 4, 8, 4, -1, "box[78].min_z" },
-    { 8204, offsetof(SceneBoxTable, box[78].max_x), 1, 4, 8, 4, -1, "box[78].max_x" },
-    { 8208, offsetof(SceneBoxTable, box[78].max_y), 1, 4, 8, 4, -1, "box[78].max_y" },
-    { 8212, offsetof(SceneBoxTable, box[78].max_z), 1, 4, 8, 4, -1, "box[78].max_z" },
-    { 8268, offsetof(SceneBoxTable, box[79].centre), 3, 4, 8, 4, -1, "box[79].centre" },
-    { 8284, offsetof(SceneBoxTable, box[79].next), 1, 2, 2, 2, -1, "box[79].next" },
-    { 8296, offsetof(SceneBoxTable, box[79].min_x), 1, 4, 8, 4, -1, "box[79].min_x" },
-    { 8300, offsetof(SceneBoxTable, box[79].min_y), 1, 4, 8, 4, -1, "box[79].min_y" },
-    { 8304, offsetof(SceneBoxTable, box[79].min_z), 1, 4, 8, 4, -1, "box[79].min_z" },
-    { 8308, offsetof(SceneBoxTable, box[79].max_x), 1, 4, 8, 4, -1, "box[79].max_x" },
-    { 8312, offsetof(SceneBoxTable, box[79].max_y), 1, 4, 8, 4, -1, "box[79].max_y" },
-    { 8316, offsetof(SceneBoxTable, box[79].max_z), 1, 4, 8, 4, -1, "box[79].max_z" },
-    { 8372, offsetof(SceneBoxTable, box[80].centre), 3, 4, 8, 4, -1, "box[80].centre" },
-    { 8388, offsetof(SceneBoxTable, box[80].next), 1, 2, 2, 2, -1, "box[80].next" },
-    { 8400, offsetof(SceneBoxTable, box[80].min_x), 1, 4, 8, 4, -1, "box[80].min_x" },
-    { 8404, offsetof(SceneBoxTable, box[80].min_y), 1, 4, 8, 4, -1, "box[80].min_y" },
-    { 8408, offsetof(SceneBoxTable, box[80].min_z), 1, 4, 8, 4, -1, "box[80].min_z" },
-    { 8412, offsetof(SceneBoxTable, box[80].max_x), 1, 4, 8, 4, -1, "box[80].max_x" },
-    { 8416, offsetof(SceneBoxTable, box[80].max_y), 1, 4, 8, 4, -1, "box[80].max_y" },
-    { 8420, offsetof(SceneBoxTable, box[80].max_z), 1, 4, 8, 4, -1, "box[80].max_z" },
-    { 8476, offsetof(SceneBoxTable, box[81].centre), 3, 4, 8, 4, -1, "box[81].centre" },
-    { 8492, offsetof(SceneBoxTable, box[81].next), 1, 2, 2, 2, -1, "box[81].next" },
-    { 8504, offsetof(SceneBoxTable, box[81].min_x), 1, 4, 8, 4, -1, "box[81].min_x" },
-    { 8508, offsetof(SceneBoxTable, box[81].min_y), 1, 4, 8, 4, -1, "box[81].min_y" },
-    { 8512, offsetof(SceneBoxTable, box[81].min_z), 1, 4, 8, 4, -1, "box[81].min_z" },
-    { 8516, offsetof(SceneBoxTable, box[81].max_x), 1, 4, 8, 4, -1, "box[81].max_x" },
-    { 8520, offsetof(SceneBoxTable, box[81].max_y), 1, 4, 8, 4, -1, "box[81].max_y" },
-    { 8524, offsetof(SceneBoxTable, box[81].max_z), 1, 4, 8, 4, -1, "box[81].max_z" },
-    { 8580, offsetof(SceneBoxTable, box[82].centre), 3, 4, 8, 4, -1, "box[82].centre" },
-    { 8596, offsetof(SceneBoxTable, box[82].next), 1, 2, 2, 2, -1, "box[82].next" },
-    { 8608, offsetof(SceneBoxTable, box[82].min_x), 1, 4, 8, 4, -1, "box[82].min_x" },
-    { 8612, offsetof(SceneBoxTable, box[82].min_y), 1, 4, 8, 4, -1, "box[82].min_y" },
-    { 8616, offsetof(SceneBoxTable, box[82].min_z), 1, 4, 8, 4, -1, "box[82].min_z" },
-    { 8620, offsetof(SceneBoxTable, box[82].max_x), 1, 4, 8, 4, -1, "box[82].max_x" },
-    { 8624, offsetof(SceneBoxTable, box[82].max_y), 1, 4, 8, 4, -1, "box[82].max_y" },
-    { 8628, offsetof(SceneBoxTable, box[82].max_z), 1, 4, 8, 4, -1, "box[82].max_z" },
-    { 8684, offsetof(SceneBoxTable, box[83].centre), 3, 4, 8, 4, -1, "box[83].centre" },
-    { 8700, offsetof(SceneBoxTable, box[83].next), 1, 2, 2, 2, -1, "box[83].next" },
-    { 8712, offsetof(SceneBoxTable, box[83].min_x), 1, 4, 8, 4, -1, "box[83].min_x" },
-    { 8716, offsetof(SceneBoxTable, box[83].min_y), 1, 4, 8, 4, -1, "box[83].min_y" },
-    { 8720, offsetof(SceneBoxTable, box[83].min_z), 1, 4, 8, 4, -1, "box[83].min_z" },
-    { 8724, offsetof(SceneBoxTable, box[83].max_x), 1, 4, 8, 4, -1, "box[83].max_x" },
-    { 8728, offsetof(SceneBoxTable, box[83].max_y), 1, 4, 8, 4, -1, "box[83].max_y" },
-    { 8732, offsetof(SceneBoxTable, box[83].max_z), 1, 4, 8, 4, -1, "box[83].max_z" },
-    { 8788, offsetof(SceneBoxTable, box[84].centre), 3, 4, 8, 4, -1, "box[84].centre" },
-    { 8804, offsetof(SceneBoxTable, box[84].next), 1, 2, 2, 2, -1, "box[84].next" },
-    { 8816, offsetof(SceneBoxTable, box[84].min_x), 1, 4, 8, 4, -1, "box[84].min_x" },
-    { 8820, offsetof(SceneBoxTable, box[84].min_y), 1, 4, 8, 4, -1, "box[84].min_y" },
-    { 8824, offsetof(SceneBoxTable, box[84].min_z), 1, 4, 8, 4, -1, "box[84].min_z" },
-    { 8828, offsetof(SceneBoxTable, box[84].max_x), 1, 4, 8, 4, -1, "box[84].max_x" },
-    { 8832, offsetof(SceneBoxTable, box[84].max_y), 1, 4, 8, 4, -1, "box[84].max_y" },
-    { 8836, offsetof(SceneBoxTable, box[84].max_z), 1, 4, 8, 4, -1, "box[84].max_z" },
-    { 8892, offsetof(SceneBoxTable, box[85].centre), 3, 4, 8, 4, -1, "box[85].centre" },
-    { 8908, offsetof(SceneBoxTable, box[85].next), 1, 2, 2, 2, -1, "box[85].next" },
-    { 8920, offsetof(SceneBoxTable, box[85].min_x), 1, 4, 8, 4, -1, "box[85].min_x" },
-    { 8924, offsetof(SceneBoxTable, box[85].min_y), 1, 4, 8, 4, -1, "box[85].min_y" },
-    { 8928, offsetof(SceneBoxTable, box[85].min_z), 1, 4, 8, 4, -1, "box[85].min_z" },
-    { 8932, offsetof(SceneBoxTable, box[85].max_x), 1, 4, 8, 4, -1, "box[85].max_x" },
-    { 8936, offsetof(SceneBoxTable, box[85].max_y), 1, 4, 8, 4, -1, "box[85].max_y" },
-    { 8940, offsetof(SceneBoxTable, box[85].max_z), 1, 4, 8, 4, -1, "box[85].max_z" },
-    { 8996, offsetof(SceneBoxTable, box[86].centre), 3, 4, 8, 4, -1, "box[86].centre" },
-    { 9012, offsetof(SceneBoxTable, box[86].next), 1, 2, 2, 2, -1, "box[86].next" },
-    { 9024, offsetof(SceneBoxTable, box[86].min_x), 1, 4, 8, 4, -1, "box[86].min_x" },
-    { 9028, offsetof(SceneBoxTable, box[86].min_y), 1, 4, 8, 4, -1, "box[86].min_y" },
-    { 9032, offsetof(SceneBoxTable, box[86].min_z), 1, 4, 8, 4, -1, "box[86].min_z" },
-    { 9036, offsetof(SceneBoxTable, box[86].max_x), 1, 4, 8, 4, -1, "box[86].max_x" },
-    { 9040, offsetof(SceneBoxTable, box[86].max_y), 1, 4, 8, 4, -1, "box[86].max_y" },
-    { 9044, offsetof(SceneBoxTable, box[86].max_z), 1, 4, 8, 4, -1, "box[86].max_z" },
-    { 9100, offsetof(SceneBoxTable, box[87].centre), 3, 4, 8, 4, -1, "box[87].centre" },
-    { 9116, offsetof(SceneBoxTable, box[87].next), 1, 2, 2, 2, -1, "box[87].next" },
-    { 9128, offsetof(SceneBoxTable, box[87].min_x), 1, 4, 8, 4, -1, "box[87].min_x" },
-    { 9132, offsetof(SceneBoxTable, box[87].min_y), 1, 4, 8, 4, -1, "box[87].min_y" },
-    { 9136, offsetof(SceneBoxTable, box[87].min_z), 1, 4, 8, 4, -1, "box[87].min_z" },
-    { 9140, offsetof(SceneBoxTable, box[87].max_x), 1, 4, 8, 4, -1, "box[87].max_x" },
-    { 9144, offsetof(SceneBoxTable, box[87].max_y), 1, 4, 8, 4, -1, "box[87].max_y" },
-    { 9148, offsetof(SceneBoxTable, box[87].max_z), 1, 4, 8, 4, -1, "box[87].max_z" },
-    { 9204, offsetof(SceneBoxTable, box[88].centre), 3, 4, 8, 4, -1, "box[88].centre" },
-    { 9220, offsetof(SceneBoxTable, box[88].next), 1, 2, 2, 2, -1, "box[88].next" },
-    { 9232, offsetof(SceneBoxTable, box[88].min_x), 1, 4, 8, 4, -1, "box[88].min_x" },
-    { 9236, offsetof(SceneBoxTable, box[88].min_y), 1, 4, 8, 4, -1, "box[88].min_y" },
-    { 9240, offsetof(SceneBoxTable, box[88].min_z), 1, 4, 8, 4, -1, "box[88].min_z" },
-    { 9244, offsetof(SceneBoxTable, box[88].max_x), 1, 4, 8, 4, -1, "box[88].max_x" },
-    { 9248, offsetof(SceneBoxTable, box[88].max_y), 1, 4, 8, 4, -1, "box[88].max_y" },
-    { 9252, offsetof(SceneBoxTable, box[88].max_z), 1, 4, 8, 4, -1, "box[88].max_z" },
-    { 9308, offsetof(SceneBoxTable, box[89].centre), 3, 4, 8, 4, -1, "box[89].centre" },
-    { 9324, offsetof(SceneBoxTable, box[89].next), 1, 2, 2, 2, -1, "box[89].next" },
-    { 9336, offsetof(SceneBoxTable, box[89].min_x), 1, 4, 8, 4, -1, "box[89].min_x" },
-    { 9340, offsetof(SceneBoxTable, box[89].min_y), 1, 4, 8, 4, -1, "box[89].min_y" },
-    { 9344, offsetof(SceneBoxTable, box[89].min_z), 1, 4, 8, 4, -1, "box[89].min_z" },
-    { 9348, offsetof(SceneBoxTable, box[89].max_x), 1, 4, 8, 4, -1, "box[89].max_x" },
-    { 9352, offsetof(SceneBoxTable, box[89].max_y), 1, 4, 8, 4, -1, "box[89].max_y" },
-    { 9356, offsetof(SceneBoxTable, box[89].max_z), 1, 4, 8, 4, -1, "box[89].max_z" },
-    { 9412, offsetof(SceneBoxTable, box[90].centre), 3, 4, 8, 4, -1, "box[90].centre" },
-    { 9428, offsetof(SceneBoxTable, box[90].next), 1, 2, 2, 2, -1, "box[90].next" },
-    { 9440, offsetof(SceneBoxTable, box[90].min_x), 1, 4, 8, 4, -1, "box[90].min_x" },
-    { 9444, offsetof(SceneBoxTable, box[90].min_y), 1, 4, 8, 4, -1, "box[90].min_y" },
-    { 9448, offsetof(SceneBoxTable, box[90].min_z), 1, 4, 8, 4, -1, "box[90].min_z" },
-    { 9452, offsetof(SceneBoxTable, box[90].max_x), 1, 4, 8, 4, -1, "box[90].max_x" },
-    { 9456, offsetof(SceneBoxTable, box[90].max_y), 1, 4, 8, 4, -1, "box[90].max_y" },
-    { 9460, offsetof(SceneBoxTable, box[90].max_z), 1, 4, 8, 4, -1, "box[90].max_z" },
-    { 9516, offsetof(SceneBoxTable, box[91].centre), 3, 4, 8, 4, -1, "box[91].centre" },
-    { 9532, offsetof(SceneBoxTable, box[91].next), 1, 2, 2, 2, -1, "box[91].next" },
-    { 9544, offsetof(SceneBoxTable, box[91].min_x), 1, 4, 8, 4, -1, "box[91].min_x" },
-    { 9548, offsetof(SceneBoxTable, box[91].min_y), 1, 4, 8, 4, -1, "box[91].min_y" },
-    { 9552, offsetof(SceneBoxTable, box[91].min_z), 1, 4, 8, 4, -1, "box[91].min_z" },
-    { 9556, offsetof(SceneBoxTable, box[91].max_x), 1, 4, 8, 4, -1, "box[91].max_x" },
-    { 9560, offsetof(SceneBoxTable, box[91].max_y), 1, 4, 8, 4, -1, "box[91].max_y" },
-    { 9564, offsetof(SceneBoxTable, box[91].max_z), 1, 4, 8, 4, -1, "box[91].max_z" },
-    { 9620, offsetof(SceneBoxTable, box[92].centre), 3, 4, 8, 4, -1, "box[92].centre" },
-    { 9636, offsetof(SceneBoxTable, box[92].next), 1, 2, 2, 2, -1, "box[92].next" },
-    { 9648, offsetof(SceneBoxTable, box[92].min_x), 1, 4, 8, 4, -1, "box[92].min_x" },
-    { 9652, offsetof(SceneBoxTable, box[92].min_y), 1, 4, 8, 4, -1, "box[92].min_y" },
-    { 9656, offsetof(SceneBoxTable, box[92].min_z), 1, 4, 8, 4, -1, "box[92].min_z" },
-    { 9660, offsetof(SceneBoxTable, box[92].max_x), 1, 4, 8, 4, -1, "box[92].max_x" },
-    { 9664, offsetof(SceneBoxTable, box[92].max_y), 1, 4, 8, 4, -1, "box[92].max_y" },
-    { 9668, offsetof(SceneBoxTable, box[92].max_z), 1, 4, 8, 4, -1, "box[92].max_z" },
-    { 9724, offsetof(SceneBoxTable, box[93].centre), 3, 4, 8, 4, -1, "box[93].centre" },
-    { 9740, offsetof(SceneBoxTable, box[93].next), 1, 2, 2, 2, -1, "box[93].next" },
-    { 9752, offsetof(SceneBoxTable, box[93].min_x), 1, 4, 8, 4, -1, "box[93].min_x" },
-    { 9756, offsetof(SceneBoxTable, box[93].min_y), 1, 4, 8, 4, -1, "box[93].min_y" },
-    { 9760, offsetof(SceneBoxTable, box[93].min_z), 1, 4, 8, 4, -1, "box[93].min_z" },
-    { 9764, offsetof(SceneBoxTable, box[93].max_x), 1, 4, 8, 4, -1, "box[93].max_x" },
-    { 9768, offsetof(SceneBoxTable, box[93].max_y), 1, 4, 8, 4, -1, "box[93].max_y" },
-    { 9772, offsetof(SceneBoxTable, box[93].max_z), 1, 4, 8, 4, -1, "box[93].max_z" },
-    { 9828, offsetof(SceneBoxTable, box[94].centre), 3, 4, 8, 4, -1, "box[94].centre" },
-    { 9844, offsetof(SceneBoxTable, box[94].next), 1, 2, 2, 2, -1, "box[94].next" },
-    { 9856, offsetof(SceneBoxTable, box[94].min_x), 1, 4, 8, 4, -1, "box[94].min_x" },
-    { 9860, offsetof(SceneBoxTable, box[94].min_y), 1, 4, 8, 4, -1, "box[94].min_y" },
-    { 9864, offsetof(SceneBoxTable, box[94].min_z), 1, 4, 8, 4, -1, "box[94].min_z" },
-    { 9868, offsetof(SceneBoxTable, box[94].max_x), 1, 4, 8, 4, -1, "box[94].max_x" },
-    { 9872, offsetof(SceneBoxTable, box[94].max_y), 1, 4, 8, 4, -1, "box[94].max_y" },
-    { 9876, offsetof(SceneBoxTable, box[94].max_z), 1, 4, 8, 4, -1, "box[94].max_z" },
-    { 9932, offsetof(SceneBoxTable, box[95].centre), 3, 4, 8, 4, -1, "box[95].centre" },
-    { 9948, offsetof(SceneBoxTable, box[95].next), 1, 2, 2, 2, -1, "box[95].next" },
-    { 9960, offsetof(SceneBoxTable, box[95].min_x), 1, 4, 8, 4, -1, "box[95].min_x" },
-    { 9964, offsetof(SceneBoxTable, box[95].min_y), 1, 4, 8, 4, -1, "box[95].min_y" },
-    { 9968, offsetof(SceneBoxTable, box[95].min_z), 1, 4, 8, 4, -1, "box[95].min_z" },
-    { 9972, offsetof(SceneBoxTable, box[95].max_x), 1, 4, 8, 4, -1, "box[95].max_x" },
-    { 9976, offsetof(SceneBoxTable, box[95].max_y), 1, 4, 8, 4, -1, "box[95].max_y" },
-    { 9980, offsetof(SceneBoxTable, box[95].max_z), 1, 4, 8, 4, -1, "box[95].max_z" },
-    { 10036, offsetof(SceneBoxTable, box[96].centre), 3, 4, 8, 4, -1, "box[96].centre" },
-    { 10052, offsetof(SceneBoxTable, box[96].next), 1, 2, 2, 2, -1, "box[96].next" },
-    { 10064, offsetof(SceneBoxTable, box[96].min_x), 1, 4, 8, 4, -1, "box[96].min_x" },
-    { 10068, offsetof(SceneBoxTable, box[96].min_y), 1, 4, 8, 4, -1, "box[96].min_y" },
-    { 10072, offsetof(SceneBoxTable, box[96].min_z), 1, 4, 8, 4, -1, "box[96].min_z" },
-    { 10076, offsetof(SceneBoxTable, box[96].max_x), 1, 4, 8, 4, -1, "box[96].max_x" },
-    { 10080, offsetof(SceneBoxTable, box[96].max_y), 1, 4, 8, 4, -1, "box[96].max_y" },
-    { 10084, offsetof(SceneBoxTable, box[96].max_z), 1, 4, 8, 4, -1, "box[96].max_z" },
-    { 10140, offsetof(SceneBoxTable, box[97].centre), 3, 4, 8, 4, -1, "box[97].centre" },
-    { 10156, offsetof(SceneBoxTable, box[97].next), 1, 2, 2, 2, -1, "box[97].next" },
-    { 10168, offsetof(SceneBoxTable, box[97].min_x), 1, 4, 8, 4, -1, "box[97].min_x" },
-    { 10172, offsetof(SceneBoxTable, box[97].min_y), 1, 4, 8, 4, -1, "box[97].min_y" },
-    { 10176, offsetof(SceneBoxTable, box[97].min_z), 1, 4, 8, 4, -1, "box[97].min_z" },
-    { 10180, offsetof(SceneBoxTable, box[97].max_x), 1, 4, 8, 4, -1, "box[97].max_x" },
-    { 10184, offsetof(SceneBoxTable, box[97].max_y), 1, 4, 8, 4, -1, "box[97].max_y" },
-    { 10188, offsetof(SceneBoxTable, box[97].max_z), 1, 4, 8, 4, -1, "box[97].max_z" },
-    { 10244, offsetof(SceneBoxTable, box[98].centre), 3, 4, 8, 4, -1, "box[98].centre" },
-    { 10260, offsetof(SceneBoxTable, box[98].next), 1, 2, 2, 2, -1, "box[98].next" },
-    { 10272, offsetof(SceneBoxTable, box[98].min_x), 1, 4, 8, 4, -1, "box[98].min_x" },
-    { 10276, offsetof(SceneBoxTable, box[98].min_y), 1, 4, 8, 4, -1, "box[98].min_y" },
-    { 10280, offsetof(SceneBoxTable, box[98].min_z), 1, 4, 8, 4, -1, "box[98].min_z" },
-    { 10284, offsetof(SceneBoxTable, box[98].max_x), 1, 4, 8, 4, -1, "box[98].max_x" },
-    { 10288, offsetof(SceneBoxTable, box[98].max_y), 1, 4, 8, 4, -1, "box[98].max_y" },
-    { 10292, offsetof(SceneBoxTable, box[98].max_z), 1, 4, 8, 4, -1, "box[98].max_z" },
-    { 10348, offsetof(SceneBoxTable, box[99].centre), 3, 4, 8, 4, -1, "box[99].centre" },
-    { 10364, offsetof(SceneBoxTable, box[99].next), 1, 2, 2, 2, -1, "box[99].next" },
-    { 10376, offsetof(SceneBoxTable, box[99].min_x), 1, 4, 8, 4, -1, "box[99].min_x" },
-    { 10380, offsetof(SceneBoxTable, box[99].min_y), 1, 4, 8, 4, -1, "box[99].min_y" },
-    { 10384, offsetof(SceneBoxTable, box[99].min_z), 1, 4, 8, 4, -1, "box[99].min_z" },
-    { 10388, offsetof(SceneBoxTable, box[99].max_x), 1, 4, 8, 4, -1, "box[99].max_x" },
-    { 10392, offsetof(SceneBoxTable, box[99].max_y), 1, 4, 8, 4, -1, "box[99].max_y" },
-    { 10396, offsetof(SceneBoxTable, box[99].max_z), 1, 4, 8, 4, -1, "box[99].max_z" },
-    { 10452, offsetof(SceneBoxTable, box[100].centre), 3, 4, 8, 4, -1, "box[100].centre" },
-    { 10468, offsetof(SceneBoxTable, box[100].next), 1, 2, 2, 2, -1, "box[100].next" },
-    { 10480, offsetof(SceneBoxTable, box[100].min_x), 1, 4, 8, 4, -1, "box[100].min_x" },
-    { 10484, offsetof(SceneBoxTable, box[100].min_y), 1, 4, 8, 4, -1, "box[100].min_y" },
-    { 10488, offsetof(SceneBoxTable, box[100].min_z), 1, 4, 8, 4, -1, "box[100].min_z" },
-    { 10492, offsetof(SceneBoxTable, box[100].max_x), 1, 4, 8, 4, -1, "box[100].max_x" },
-    { 10496, offsetof(SceneBoxTable, box[100].max_y), 1, 4, 8, 4, -1, "box[100].max_y" },
-    { 10500, offsetof(SceneBoxTable, box[100].max_z), 1, 4, 8, 4, -1, "box[100].max_z" },
-    { 10556, offsetof(SceneBoxTable, box[101].centre), 3, 4, 8, 4, -1, "box[101].centre" },
-    { 10572, offsetof(SceneBoxTable, box[101].next), 1, 2, 2, 2, -1, "box[101].next" },
-    { 10584, offsetof(SceneBoxTable, box[101].min_x), 1, 4, 8, 4, -1, "box[101].min_x" },
-    { 10588, offsetof(SceneBoxTable, box[101].min_y), 1, 4, 8, 4, -1, "box[101].min_y" },
-    { 10592, offsetof(SceneBoxTable, box[101].min_z), 1, 4, 8, 4, -1, "box[101].min_z" },
-    { 10596, offsetof(SceneBoxTable, box[101].max_x), 1, 4, 8, 4, -1, "box[101].max_x" },
-    { 10600, offsetof(SceneBoxTable, box[101].max_y), 1, 4, 8, 4, -1, "box[101].max_y" },
-    { 10604, offsetof(SceneBoxTable, box[101].max_z), 1, 4, 8, 4, -1, "box[101].max_z" },
-    { 10660, offsetof(SceneBoxTable, box[102].centre), 3, 4, 8, 4, -1, "box[102].centre" },
-    { 10676, offsetof(SceneBoxTable, box[102].next), 1, 2, 2, 2, -1, "box[102].next" },
-    { 10688, offsetof(SceneBoxTable, box[102].min_x), 1, 4, 8, 4, -1, "box[102].min_x" },
-    { 10692, offsetof(SceneBoxTable, box[102].min_y), 1, 4, 8, 4, -1, "box[102].min_y" },
-    { 10696, offsetof(SceneBoxTable, box[102].min_z), 1, 4, 8, 4, -1, "box[102].min_z" },
-    { 10700, offsetof(SceneBoxTable, box[102].max_x), 1, 4, 8, 4, -1, "box[102].max_x" },
-    { 10704, offsetof(SceneBoxTable, box[102].max_y), 1, 4, 8, 4, -1, "box[102].max_y" },
-    { 10708, offsetof(SceneBoxTable, box[102].max_z), 1, 4, 8, 4, -1, "box[102].max_z" },
-    { 10764, offsetof(SceneBoxTable, box[103].centre), 3, 4, 8, 4, -1, "box[103].centre" },
-    { 10780, offsetof(SceneBoxTable, box[103].next), 1, 2, 2, 2, -1, "box[103].next" },
-    { 10792, offsetof(SceneBoxTable, box[103].min_x), 1, 4, 8, 4, -1, "box[103].min_x" },
-    { 10796, offsetof(SceneBoxTable, box[103].min_y), 1, 4, 8, 4, -1, "box[103].min_y" },
-    { 10800, offsetof(SceneBoxTable, box[103].min_z), 1, 4, 8, 4, -1, "box[103].min_z" },
-    { 10804, offsetof(SceneBoxTable, box[103].max_x), 1, 4, 8, 4, -1, "box[103].max_x" },
-    { 10808, offsetof(SceneBoxTable, box[103].max_y), 1, 4, 8, 4, -1, "box[103].max_y" },
-    { 10812, offsetof(SceneBoxTable, box[103].max_z), 1, 4, 8, 4, -1, "box[103].max_z" },
-    { 10868, offsetof(SceneBoxTable, box[104].centre), 3, 4, 8, 4, -1, "box[104].centre" },
-    { 10884, offsetof(SceneBoxTable, box[104].next), 1, 2, 2, 2, -1, "box[104].next" },
-    { 10896, offsetof(SceneBoxTable, box[104].min_x), 1, 4, 8, 4, -1, "box[104].min_x" },
-    { 10900, offsetof(SceneBoxTable, box[104].min_y), 1, 4, 8, 4, -1, "box[104].min_y" },
-    { 10904, offsetof(SceneBoxTable, box[104].min_z), 1, 4, 8, 4, -1, "box[104].min_z" },
-    { 10908, offsetof(SceneBoxTable, box[104].max_x), 1, 4, 8, 4, -1, "box[104].max_x" },
-    { 10912, offsetof(SceneBoxTable, box[104].max_y), 1, 4, 8, 4, -1, "box[104].max_y" },
-    { 10916, offsetof(SceneBoxTable, box[104].max_z), 1, 4, 8, 4, -1, "box[104].max_z" },
-    { 10972, offsetof(SceneBoxTable, box[105].centre), 3, 4, 8, 4, -1, "box[105].centre" },
-    { 10988, offsetof(SceneBoxTable, box[105].next), 1, 2, 2, 2, -1, "box[105].next" },
-    { 11000, offsetof(SceneBoxTable, box[105].min_x), 1, 4, 8, 4, -1, "box[105].min_x" },
-    { 11004, offsetof(SceneBoxTable, box[105].min_y), 1, 4, 8, 4, -1, "box[105].min_y" },
-    { 11008, offsetof(SceneBoxTable, box[105].min_z), 1, 4, 8, 4, -1, "box[105].min_z" },
-    { 11012, offsetof(SceneBoxTable, box[105].max_x), 1, 4, 8, 4, -1, "box[105].max_x" },
-    { 11016, offsetof(SceneBoxTable, box[105].max_y), 1, 4, 8, 4, -1, "box[105].max_y" },
-    { 11020, offsetof(SceneBoxTable, box[105].max_z), 1, 4, 8, 4, -1, "box[105].max_z" },
-    { 11076, offsetof(SceneBoxTable, box[106].centre), 3, 4, 8, 4, -1, "box[106].centre" },
-    { 11092, offsetof(SceneBoxTable, box[106].next), 1, 2, 2, 2, -1, "box[106].next" },
-    { 11104, offsetof(SceneBoxTable, box[106].min_x), 1, 4, 8, 4, -1, "box[106].min_x" },
-    { 11108, offsetof(SceneBoxTable, box[106].min_y), 1, 4, 8, 4, -1, "box[106].min_y" },
-    { 11112, offsetof(SceneBoxTable, box[106].min_z), 1, 4, 8, 4, -1, "box[106].min_z" },
-    { 11116, offsetof(SceneBoxTable, box[106].max_x), 1, 4, 8, 4, -1, "box[106].max_x" },
-    { 11120, offsetof(SceneBoxTable, box[106].max_y), 1, 4, 8, 4, -1, "box[106].max_y" },
-    { 11124, offsetof(SceneBoxTable, box[106].max_z), 1, 4, 8, 4, -1, "box[106].max_z" },
-    { 11180, offsetof(SceneBoxTable, box[107].centre), 3, 4, 8, 4, -1, "box[107].centre" },
-    { 11196, offsetof(SceneBoxTable, box[107].next), 1, 2, 2, 2, -1, "box[107].next" },
-    { 11208, offsetof(SceneBoxTable, box[107].min_x), 1, 4, 8, 4, -1, "box[107].min_x" },
-    { 11212, offsetof(SceneBoxTable, box[107].min_y), 1, 4, 8, 4, -1, "box[107].min_y" },
-    { 11216, offsetof(SceneBoxTable, box[107].min_z), 1, 4, 8, 4, -1, "box[107].min_z" },
-    { 11220, offsetof(SceneBoxTable, box[107].max_x), 1, 4, 8, 4, -1, "box[107].max_x" },
-    { 11224, offsetof(SceneBoxTable, box[107].max_y), 1, 4, 8, 4, -1, "box[107].max_y" },
-    { 11228, offsetof(SceneBoxTable, box[107].max_z), 1, 4, 8, 4, -1, "box[107].max_z" },
-    { 11284, offsetof(SceneBoxTable, box[108].centre), 3, 4, 8, 4, -1, "box[108].centre" },
-    { 11300, offsetof(SceneBoxTable, box[108].next), 1, 2, 2, 2, -1, "box[108].next" },
-    { 11312, offsetof(SceneBoxTable, box[108].min_x), 1, 4, 8, 4, -1, "box[108].min_x" },
-    { 11316, offsetof(SceneBoxTable, box[108].min_y), 1, 4, 8, 4, -1, "box[108].min_y" },
-    { 11320, offsetof(SceneBoxTable, box[108].min_z), 1, 4, 8, 4, -1, "box[108].min_z" },
-    { 11324, offsetof(SceneBoxTable, box[108].max_x), 1, 4, 8, 4, -1, "box[108].max_x" },
-    { 11328, offsetof(SceneBoxTable, box[108].max_y), 1, 4, 8, 4, -1, "box[108].max_y" },
-    { 11332, offsetof(SceneBoxTable, box[108].max_z), 1, 4, 8, 4, -1, "box[108].max_z" },
-    { 11388, offsetof(SceneBoxTable, box[109].centre), 3, 4, 8, 4, -1, "box[109].centre" },
-    { 11404, offsetof(SceneBoxTable, box[109].next), 1, 2, 2, 2, -1, "box[109].next" },
-    { 11416, offsetof(SceneBoxTable, box[109].min_x), 1, 4, 8, 4, -1, "box[109].min_x" },
-    { 11420, offsetof(SceneBoxTable, box[109].min_y), 1, 4, 8, 4, -1, "box[109].min_y" },
-    { 11424, offsetof(SceneBoxTable, box[109].min_z), 1, 4, 8, 4, -1, "box[109].min_z" },
-    { 11428, offsetof(SceneBoxTable, box[109].max_x), 1, 4, 8, 4, -1, "box[109].max_x" },
-    { 11432, offsetof(SceneBoxTable, box[109].max_y), 1, 4, 8, 4, -1, "box[109].max_y" },
-    { 11436, offsetof(SceneBoxTable, box[109].max_z), 1, 4, 8, 4, -1, "box[109].max_z" },
-    { 11492, offsetof(SceneBoxTable, box[110].centre), 3, 4, 8, 4, -1, "box[110].centre" },
-    { 11508, offsetof(SceneBoxTable, box[110].next), 1, 2, 2, 2, -1, "box[110].next" },
-    { 11520, offsetof(SceneBoxTable, box[110].min_x), 1, 4, 8, 4, -1, "box[110].min_x" },
-    { 11524, offsetof(SceneBoxTable, box[110].min_y), 1, 4, 8, 4, -1, "box[110].min_y" },
-    { 11528, offsetof(SceneBoxTable, box[110].min_z), 1, 4, 8, 4, -1, "box[110].min_z" },
-    { 11532, offsetof(SceneBoxTable, box[110].max_x), 1, 4, 8, 4, -1, "box[110].max_x" },
-    { 11536, offsetof(SceneBoxTable, box[110].max_y), 1, 4, 8, 4, -1, "box[110].max_y" },
-    { 11540, offsetof(SceneBoxTable, box[110].max_z), 1, 4, 8, 4, -1, "box[110].max_z" },
-    { 11596, offsetof(SceneBoxTable, box[111].centre), 3, 4, 8, 4, -1, "box[111].centre" },
-    { 11612, offsetof(SceneBoxTable, box[111].next), 1, 2, 2, 2, -1, "box[111].next" },
-    { 11624, offsetof(SceneBoxTable, box[111].min_x), 1, 4, 8, 4, -1, "box[111].min_x" },
-    { 11628, offsetof(SceneBoxTable, box[111].min_y), 1, 4, 8, 4, -1, "box[111].min_y" },
-    { 11632, offsetof(SceneBoxTable, box[111].min_z), 1, 4, 8, 4, -1, "box[111].min_z" },
-    { 11636, offsetof(SceneBoxTable, box[111].max_x), 1, 4, 8, 4, -1, "box[111].max_x" },
-    { 11640, offsetof(SceneBoxTable, box[111].max_y), 1, 4, 8, 4, -1, "box[111].max_y" },
-    { 11644, offsetof(SceneBoxTable, box[111].max_z), 1, 4, 8, 4, -1, "box[111].max_z" },
-    { 11700, offsetof(SceneBoxTable, box[112].centre), 3, 4, 8, 4, -1, "box[112].centre" },
-    { 11716, offsetof(SceneBoxTable, box[112].next), 1, 2, 2, 2, -1, "box[112].next" },
-    { 11728, offsetof(SceneBoxTable, box[112].min_x), 1, 4, 8, 4, -1, "box[112].min_x" },
-    { 11732, offsetof(SceneBoxTable, box[112].min_y), 1, 4, 8, 4, -1, "box[112].min_y" },
-    { 11736, offsetof(SceneBoxTable, box[112].min_z), 1, 4, 8, 4, -1, "box[112].min_z" },
-    { 11740, offsetof(SceneBoxTable, box[112].max_x), 1, 4, 8, 4, -1, "box[112].max_x" },
-    { 11744, offsetof(SceneBoxTable, box[112].max_y), 1, 4, 8, 4, -1, "box[112].max_y" },
-    { 11748, offsetof(SceneBoxTable, box[112].max_z), 1, 4, 8, 4, -1, "box[112].max_z" },
-    { 11804, offsetof(SceneBoxTable, box[113].centre), 3, 4, 8, 4, -1, "box[113].centre" },
-    { 11820, offsetof(SceneBoxTable, box[113].next), 1, 2, 2, 2, -1, "box[113].next" },
-    { 11832, offsetof(SceneBoxTable, box[113].min_x), 1, 4, 8, 4, -1, "box[113].min_x" },
-    { 11836, offsetof(SceneBoxTable, box[113].min_y), 1, 4, 8, 4, -1, "box[113].min_y" },
-    { 11840, offsetof(SceneBoxTable, box[113].min_z), 1, 4, 8, 4, -1, "box[113].min_z" },
-    { 11844, offsetof(SceneBoxTable, box[113].max_x), 1, 4, 8, 4, -1, "box[113].max_x" },
-    { 11848, offsetof(SceneBoxTable, box[113].max_y), 1, 4, 8, 4, -1, "box[113].max_y" },
-    { 11852, offsetof(SceneBoxTable, box[113].max_z), 1, 4, 8, 4, -1, "box[113].max_z" },
-    { 11908, offsetof(SceneBoxTable, box[114].centre), 3, 4, 8, 4, -1, "box[114].centre" },
-    { 11924, offsetof(SceneBoxTable, box[114].next), 1, 2, 2, 2, -1, "box[114].next" },
-    { 11936, offsetof(SceneBoxTable, box[114].min_x), 1, 4, 8, 4, -1, "box[114].min_x" },
-    { 11940, offsetof(SceneBoxTable, box[114].min_y), 1, 4, 8, 4, -1, "box[114].min_y" },
-    { 11944, offsetof(SceneBoxTable, box[114].min_z), 1, 4, 8, 4, -1, "box[114].min_z" },
-    { 11948, offsetof(SceneBoxTable, box[114].max_x), 1, 4, 8, 4, -1, "box[114].max_x" },
-    { 11952, offsetof(SceneBoxTable, box[114].max_y), 1, 4, 8, 4, -1, "box[114].max_y" },
-    { 11956, offsetof(SceneBoxTable, box[114].max_z), 1, 4, 8, 4, -1, "box[114].max_z" },
-    { 12012, offsetof(SceneBoxTable, box[115].centre), 3, 4, 8, 4, -1, "box[115].centre" },
-    { 12028, offsetof(SceneBoxTable, box[115].next), 1, 2, 2, 2, -1, "box[115].next" },
-    { 12040, offsetof(SceneBoxTable, box[115].min_x), 1, 4, 8, 4, -1, "box[115].min_x" },
-    { 12044, offsetof(SceneBoxTable, box[115].min_y), 1, 4, 8, 4, -1, "box[115].min_y" },
-    { 12048, offsetof(SceneBoxTable, box[115].min_z), 1, 4, 8, 4, -1, "box[115].min_z" },
-    { 12052, offsetof(SceneBoxTable, box[115].max_x), 1, 4, 8, 4, -1, "box[115].max_x" },
-    { 12056, offsetof(SceneBoxTable, box[115].max_y), 1, 4, 8, 4, -1, "box[115].max_y" },
-    { 12060, offsetof(SceneBoxTable, box[115].max_z), 1, 4, 8, 4, -1, "box[115].max_z" },
-    { 12116, offsetof(SceneBoxTable, box[116].centre), 3, 4, 8, 4, -1, "box[116].centre" },
-    { 12132, offsetof(SceneBoxTable, box[116].next), 1, 2, 2, 2, -1, "box[116].next" },
-    { 12144, offsetof(SceneBoxTable, box[116].min_x), 1, 4, 8, 4, -1, "box[116].min_x" },
-    { 12148, offsetof(SceneBoxTable, box[116].min_y), 1, 4, 8, 4, -1, "box[116].min_y" },
-    { 12152, offsetof(SceneBoxTable, box[116].min_z), 1, 4, 8, 4, -1, "box[116].min_z" },
-    { 12156, offsetof(SceneBoxTable, box[116].max_x), 1, 4, 8, 4, -1, "box[116].max_x" },
-    { 12160, offsetof(SceneBoxTable, box[116].max_y), 1, 4, 8, 4, -1, "box[116].max_y" },
-    { 12164, offsetof(SceneBoxTable, box[116].max_z), 1, 4, 8, 4, -1, "box[116].max_z" },
-    { 12220, offsetof(SceneBoxTable, box[117].centre), 3, 4, 8, 4, -1, "box[117].centre" },
-    { 12236, offsetof(SceneBoxTable, box[117].next), 1, 2, 2, 2, -1, "box[117].next" },
-    { 12248, offsetof(SceneBoxTable, box[117].min_x), 1, 4, 8, 4, -1, "box[117].min_x" },
-    { 12252, offsetof(SceneBoxTable, box[117].min_y), 1, 4, 8, 4, -1, "box[117].min_y" },
-    { 12256, offsetof(SceneBoxTable, box[117].min_z), 1, 4, 8, 4, -1, "box[117].min_z" },
-    { 12260, offsetof(SceneBoxTable, box[117].max_x), 1, 4, 8, 4, -1, "box[117].max_x" },
-    { 12264, offsetof(SceneBoxTable, box[117].max_y), 1, 4, 8, 4, -1, "box[117].max_y" },
-    { 12268, offsetof(SceneBoxTable, box[117].max_z), 1, 4, 8, 4, -1, "box[117].max_z" },
-    { 12324, offsetof(SceneBoxTable, box[118].centre), 3, 4, 8, 4, -1, "box[118].centre" },
-    { 12340, offsetof(SceneBoxTable, box[118].next), 1, 2, 2, 2, -1, "box[118].next" },
-    { 12352, offsetof(SceneBoxTable, box[118].min_x), 1, 4, 8, 4, -1, "box[118].min_x" },
-    { 12356, offsetof(SceneBoxTable, box[118].min_y), 1, 4, 8, 4, -1, "box[118].min_y" },
-    { 12360, offsetof(SceneBoxTable, box[118].min_z), 1, 4, 8, 4, -1, "box[118].min_z" },
-    { 12364, offsetof(SceneBoxTable, box[118].max_x), 1, 4, 8, 4, -1, "box[118].max_x" },
-    { 12368, offsetof(SceneBoxTable, box[118].max_y), 1, 4, 8, 4, -1, "box[118].max_y" },
-    { 12372, offsetof(SceneBoxTable, box[118].max_z), 1, 4, 8, 4, -1, "box[118].max_z" },
-    { 12428, offsetof(SceneBoxTable, box[119].centre), 3, 4, 8, 4, -1, "box[119].centre" },
-    { 12444, offsetof(SceneBoxTable, box[119].next), 1, 2, 2, 2, -1, "box[119].next" },
-    { 12456, offsetof(SceneBoxTable, box[119].min_x), 1, 4, 8, 4, -1, "box[119].min_x" },
-    { 12460, offsetof(SceneBoxTable, box[119].min_y), 1, 4, 8, 4, -1, "box[119].min_y" },
-    { 12464, offsetof(SceneBoxTable, box[119].min_z), 1, 4, 8, 4, -1, "box[119].min_z" },
-    { 12468, offsetof(SceneBoxTable, box[119].max_x), 1, 4, 8, 4, -1, "box[119].max_x" },
-    { 12472, offsetof(SceneBoxTable, box[119].max_y), 1, 4, 8, 4, -1, "box[119].max_y" },
-    { 12476, offsetof(SceneBoxTable, box[119].max_z), 1, 4, 8, 4, -1, "box[119].max_z" },
-    { 12532, offsetof(SceneBoxTable, box[120].centre), 3, 4, 8, 4, -1, "box[120].centre" },
-    { 12548, offsetof(SceneBoxTable, box[120].next), 1, 2, 2, 2, -1, "box[120].next" },
-    { 12560, offsetof(SceneBoxTable, box[120].min_x), 1, 4, 8, 4, -1, "box[120].min_x" },
-    { 12564, offsetof(SceneBoxTable, box[120].min_y), 1, 4, 8, 4, -1, "box[120].min_y" },
-    { 12568, offsetof(SceneBoxTable, box[120].min_z), 1, 4, 8, 4, -1, "box[120].min_z" },
-    { 12572, offsetof(SceneBoxTable, box[120].max_x), 1, 4, 8, 4, -1, "box[120].max_x" },
-    { 12576, offsetof(SceneBoxTable, box[120].max_y), 1, 4, 8, 4, -1, "box[120].max_y" },
-    { 12580, offsetof(SceneBoxTable, box[120].max_z), 1, 4, 8, 4, -1, "box[120].max_z" },
-    { 12636, offsetof(SceneBoxTable, box[121].centre), 3, 4, 8, 4, -1, "box[121].centre" },
-    { 12652, offsetof(SceneBoxTable, box[121].next), 1, 2, 2, 2, -1, "box[121].next" },
-    { 12664, offsetof(SceneBoxTable, box[121].min_x), 1, 4, 8, 4, -1, "box[121].min_x" },
-    { 12668, offsetof(SceneBoxTable, box[121].min_y), 1, 4, 8, 4, -1, "box[121].min_y" },
-    { 12672, offsetof(SceneBoxTable, box[121].min_z), 1, 4, 8, 4, -1, "box[121].min_z" },
-    { 12676, offsetof(SceneBoxTable, box[121].max_x), 1, 4, 8, 4, -1, "box[121].max_x" },
-    { 12680, offsetof(SceneBoxTable, box[121].max_y), 1, 4, 8, 4, -1, "box[121].max_y" },
-    { 12684, offsetof(SceneBoxTable, box[121].max_z), 1, 4, 8, 4, -1, "box[121].max_z" },
-    { 12740, offsetof(SceneBoxTable, box[122].centre), 3, 4, 8, 4, -1, "box[122].centre" },
-    { 12756, offsetof(SceneBoxTable, box[122].next), 1, 2, 2, 2, -1, "box[122].next" },
-    { 12768, offsetof(SceneBoxTable, box[122].min_x), 1, 4, 8, 4, -1, "box[122].min_x" },
-    { 12772, offsetof(SceneBoxTable, box[122].min_y), 1, 4, 8, 4, -1, "box[122].min_y" },
-    { 12776, offsetof(SceneBoxTable, box[122].min_z), 1, 4, 8, 4, -1, "box[122].min_z" },
-    { 12780, offsetof(SceneBoxTable, box[122].max_x), 1, 4, 8, 4, -1, "box[122].max_x" },
-    { 12784, offsetof(SceneBoxTable, box[122].max_y), 1, 4, 8, 4, -1, "box[122].max_y" },
-    { 12788, offsetof(SceneBoxTable, box[122].max_z), 1, 4, 8, 4, -1, "box[122].max_z" },
-    { 12844, offsetof(SceneBoxTable, box[123].centre), 3, 4, 8, 4, -1, "box[123].centre" },
-    { 12860, offsetof(SceneBoxTable, box[123].next), 1, 2, 2, 2, -1, "box[123].next" },
-    { 12872, offsetof(SceneBoxTable, box[123].min_x), 1, 4, 8, 4, -1, "box[123].min_x" },
-    { 12876, offsetof(SceneBoxTable, box[123].min_y), 1, 4, 8, 4, -1, "box[123].min_y" },
-    { 12880, offsetof(SceneBoxTable, box[123].min_z), 1, 4, 8, 4, -1, "box[123].min_z" },
-    { 12884, offsetof(SceneBoxTable, box[123].max_x), 1, 4, 8, 4, -1, "box[123].max_x" },
-    { 12888, offsetof(SceneBoxTable, box[123].max_y), 1, 4, 8, 4, -1, "box[123].max_y" },
-    { 12892, offsetof(SceneBoxTable, box[123].max_z), 1, 4, 8, 4, -1, "box[123].max_z" },
-    { 12948, offsetof(SceneBoxTable, box[124].centre), 3, 4, 8, 4, -1, "box[124].centre" },
-    { 12964, offsetof(SceneBoxTable, box[124].next), 1, 2, 2, 2, -1, "box[124].next" },
-    { 12976, offsetof(SceneBoxTable, box[124].min_x), 1, 4, 8, 4, -1, "box[124].min_x" },
-    { 12980, offsetof(SceneBoxTable, box[124].min_y), 1, 4, 8, 4, -1, "box[124].min_y" },
-    { 12984, offsetof(SceneBoxTable, box[124].min_z), 1, 4, 8, 4, -1, "box[124].min_z" },
-    { 12988, offsetof(SceneBoxTable, box[124].max_x), 1, 4, 8, 4, -1, "box[124].max_x" },
-    { 12992, offsetof(SceneBoxTable, box[124].max_y), 1, 4, 8, 4, -1, "box[124].max_y" },
-    { 12996, offsetof(SceneBoxTable, box[124].max_z), 1, 4, 8, 4, -1, "box[124].max_z" },
-    { 13052, offsetof(SceneBoxTable, box[125].centre), 3, 4, 8, 4, -1, "box[125].centre" },
-    { 13068, offsetof(SceneBoxTable, box[125].next), 1, 2, 2, 2, -1, "box[125].next" },
-    { 13080, offsetof(SceneBoxTable, box[125].min_x), 1, 4, 8, 4, -1, "box[125].min_x" },
-    { 13084, offsetof(SceneBoxTable, box[125].min_y), 1, 4, 8, 4, -1, "box[125].min_y" },
-    { 13088, offsetof(SceneBoxTable, box[125].min_z), 1, 4, 8, 4, -1, "box[125].min_z" },
-    { 13092, offsetof(SceneBoxTable, box[125].max_x), 1, 4, 8, 4, -1, "box[125].max_x" },
-    { 13096, offsetof(SceneBoxTable, box[125].max_y), 1, 4, 8, 4, -1, "box[125].max_y" },
-    { 13100, offsetof(SceneBoxTable, box[125].max_z), 1, 4, 8, 4, -1, "box[125].max_z" },
-    { 13156, offsetof(SceneBoxTable, box[126].centre), 3, 4, 8, 4, -1, "box[126].centre" },
-    { 13172, offsetof(SceneBoxTable, box[126].next), 1, 2, 2, 2, -1, "box[126].next" },
-    { 13184, offsetof(SceneBoxTable, box[126].min_x), 1, 4, 8, 4, -1, "box[126].min_x" },
-    { 13188, offsetof(SceneBoxTable, box[126].min_y), 1, 4, 8, 4, -1, "box[126].min_y" },
-    { 13192, offsetof(SceneBoxTable, box[126].min_z), 1, 4, 8, 4, -1, "box[126].min_z" },
-    { 13196, offsetof(SceneBoxTable, box[126].max_x), 1, 4, 8, 4, -1, "box[126].max_x" },
-    { 13200, offsetof(SceneBoxTable, box[126].max_y), 1, 4, 8, 4, -1, "box[126].max_y" },
-    { 13204, offsetof(SceneBoxTable, box[126].max_z), 1, 4, 8, 4, -1, "box[126].max_z" },
-    { 13260, offsetof(SceneBoxTable, box[127].centre), 3, 4, 8, 4, -1, "box[127].centre" },
-    { 13276, offsetof(SceneBoxTable, box[127].next), 1, 2, 2, 2, -1, "box[127].next" },
-    { 13288, offsetof(SceneBoxTable, box[127].min_x), 1, 4, 8, 4, -1, "box[127].min_x" },
-    { 13292, offsetof(SceneBoxTable, box[127].min_y), 1, 4, 8, 4, -1, "box[127].min_y" },
-    { 13296, offsetof(SceneBoxTable, box[127].min_z), 1, 4, 8, 4, -1, "box[127].min_z" },
-    { 13300, offsetof(SceneBoxTable, box[127].max_x), 1, 4, 8, 4, -1, "box[127].max_x" },
-    { 13304, offsetof(SceneBoxTable, box[127].max_y), 1, 4, 8, 4, -1, "box[127].max_y" },
-    { 13308, offsetof(SceneBoxTable, box[127].max_z), 1, 4, 8, 4, -1, "box[127].max_z" },
-    { 13364, offsetof(SceneBoxTable, box[128].centre), 3, 4, 8, 4, -1, "box[128].centre" },
-    { 13380, offsetof(SceneBoxTable, box[128].next), 1, 2, 2, 2, -1, "box[128].next" },
-    { 13392, offsetof(SceneBoxTable, box[128].min_x), 1, 4, 8, 4, -1, "box[128].min_x" },
-    { 13396, offsetof(SceneBoxTable, box[128].min_y), 1, 4, 8, 4, -1, "box[128].min_y" },
-    { 13400, offsetof(SceneBoxTable, box[128].min_z), 1, 4, 8, 4, -1, "box[128].min_z" },
-    { 13404, offsetof(SceneBoxTable, box[128].max_x), 1, 4, 8, 4, -1, "box[128].max_x" },
-    { 13408, offsetof(SceneBoxTable, box[128].max_y), 1, 4, 8, 4, -1, "box[128].max_y" },
-    { 13412, offsetof(SceneBoxTable, box[128].max_z), 1, 4, 8, 4, -1, "box[128].max_z" },
-    { 13468, offsetof(SceneBoxTable, box[129].centre), 3, 4, 8, 4, -1, "box[129].centre" },
-    { 13484, offsetof(SceneBoxTable, box[129].next), 1, 2, 2, 2, -1, "box[129].next" },
-    { 13496, offsetof(SceneBoxTable, box[129].min_x), 1, 4, 8, 4, -1, "box[129].min_x" },
-    { 13500, offsetof(SceneBoxTable, box[129].min_y), 1, 4, 8, 4, -1, "box[129].min_y" },
-    { 13504, offsetof(SceneBoxTable, box[129].min_z), 1, 4, 8, 4, -1, "box[129].min_z" },
-    { 13508, offsetof(SceneBoxTable, box[129].max_x), 1, 4, 8, 4, -1, "box[129].max_x" },
-    { 13512, offsetof(SceneBoxTable, box[129].max_y), 1, 4, 8, 4, -1, "box[129].max_y" },
-    { 13516, offsetof(SceneBoxTable, box[129].max_z), 1, 4, 8, 4, -1, "box[129].max_z" },
-    { 13572, offsetof(SceneBoxTable, box[130].centre), 3, 4, 8, 4, -1, "box[130].centre" },
-    { 13588, offsetof(SceneBoxTable, box[130].next), 1, 2, 2, 2, -1, "box[130].next" },
-    { 13600, offsetof(SceneBoxTable, box[130].min_x), 1, 4, 8, 4, -1, "box[130].min_x" },
-    { 13604, offsetof(SceneBoxTable, box[130].min_y), 1, 4, 8, 4, -1, "box[130].min_y" },
-    { 13608, offsetof(SceneBoxTable, box[130].min_z), 1, 4, 8, 4, -1, "box[130].min_z" },
-    { 13612, offsetof(SceneBoxTable, box[130].max_x), 1, 4, 8, 4, -1, "box[130].max_x" },
-    { 13616, offsetof(SceneBoxTable, box[130].max_y), 1, 4, 8, 4, -1, "box[130].max_y" },
-    { 13620, offsetof(SceneBoxTable, box[130].max_z), 1, 4, 8, 4, -1, "box[130].max_z" },
-    { 13676, offsetof(SceneBoxTable, box[131].centre), 3, 4, 8, 4, -1, "box[131].centre" },
-    { 13692, offsetof(SceneBoxTable, box[131].next), 1, 2, 2, 2, -1, "box[131].next" },
-    { 13704, offsetof(SceneBoxTable, box[131].min_x), 1, 4, 8, 4, -1, "box[131].min_x" },
-    { 13708, offsetof(SceneBoxTable, box[131].min_y), 1, 4, 8, 4, -1, "box[131].min_y" },
-    { 13712, offsetof(SceneBoxTable, box[131].min_z), 1, 4, 8, 4, -1, "box[131].min_z" },
-    { 13716, offsetof(SceneBoxTable, box[131].max_x), 1, 4, 8, 4, -1, "box[131].max_x" },
-    { 13720, offsetof(SceneBoxTable, box[131].max_y), 1, 4, 8, 4, -1, "box[131].max_y" },
-    { 13724, offsetof(SceneBoxTable, box[131].max_z), 1, 4, 8, 4, -1, "box[131].max_z" },
-    { 13780, offsetof(SceneBoxTable, box[132].centre), 3, 4, 8, 4, -1, "box[132].centre" },
-    { 13796, offsetof(SceneBoxTable, box[132].next), 1, 2, 2, 2, -1, "box[132].next" },
-    { 13808, offsetof(SceneBoxTable, box[132].min_x), 1, 4, 8, 4, -1, "box[132].min_x" },
-    { 13812, offsetof(SceneBoxTable, box[132].min_y), 1, 4, 8, 4, -1, "box[132].min_y" },
-    { 13816, offsetof(SceneBoxTable, box[132].min_z), 1, 4, 8, 4, -1, "box[132].min_z" },
-    { 13820, offsetof(SceneBoxTable, box[132].max_x), 1, 4, 8, 4, -1, "box[132].max_x" },
-    { 13824, offsetof(SceneBoxTable, box[132].max_y), 1, 4, 8, 4, -1, "box[132].max_y" },
-    { 13828, offsetof(SceneBoxTable, box[132].max_z), 1, 4, 8, 4, -1, "box[132].max_z" },
-    { 13884, offsetof(SceneBoxTable, box[133].centre), 3, 4, 8, 4, -1, "box[133].centre" },
-    { 13900, offsetof(SceneBoxTable, box[133].next), 1, 2, 2, 2, -1, "box[133].next" },
-    { 13912, offsetof(SceneBoxTable, box[133].min_x), 1, 4, 8, 4, -1, "box[133].min_x" },
-    { 13916, offsetof(SceneBoxTable, box[133].min_y), 1, 4, 8, 4, -1, "box[133].min_y" },
-    { 13920, offsetof(SceneBoxTable, box[133].min_z), 1, 4, 8, 4, -1, "box[133].min_z" },
-    { 13924, offsetof(SceneBoxTable, box[133].max_x), 1, 4, 8, 4, -1, "box[133].max_x" },
-    { 13928, offsetof(SceneBoxTable, box[133].max_y), 1, 4, 8, 4, -1, "box[133].max_y" },
-    { 13932, offsetof(SceneBoxTable, box[133].max_z), 1, 4, 8, 4, -1, "box[133].max_z" },
-    { 13988, offsetof(SceneBoxTable, box[134].centre), 3, 4, 8, 4, -1, "box[134].centre" },
-    { 14004, offsetof(SceneBoxTable, box[134].next), 1, 2, 2, 2, -1, "box[134].next" },
-    { 14016, offsetof(SceneBoxTable, box[134].min_x), 1, 4, 8, 4, -1, "box[134].min_x" },
-    { 14020, offsetof(SceneBoxTable, box[134].min_y), 1, 4, 8, 4, -1, "box[134].min_y" },
-    { 14024, offsetof(SceneBoxTable, box[134].min_z), 1, 4, 8, 4, -1, "box[134].min_z" },
-    { 14028, offsetof(SceneBoxTable, box[134].max_x), 1, 4, 8, 4, -1, "box[134].max_x" },
-    { 14032, offsetof(SceneBoxTable, box[134].max_y), 1, 4, 8, 4, -1, "box[134].max_y" },
-    { 14036, offsetof(SceneBoxTable, box[134].max_z), 1, 4, 8, 4, -1, "box[134].max_z" },
-    { 14092, offsetof(SceneBoxTable, box[135].centre), 3, 4, 8, 4, -1, "box[135].centre" },
-    { 14108, offsetof(SceneBoxTable, box[135].next), 1, 2, 2, 2, -1, "box[135].next" },
-    { 14120, offsetof(SceneBoxTable, box[135].min_x), 1, 4, 8, 4, -1, "box[135].min_x" },
-    { 14124, offsetof(SceneBoxTable, box[135].min_y), 1, 4, 8, 4, -1, "box[135].min_y" },
-    { 14128, offsetof(SceneBoxTable, box[135].min_z), 1, 4, 8, 4, -1, "box[135].min_z" },
-    { 14132, offsetof(SceneBoxTable, box[135].max_x), 1, 4, 8, 4, -1, "box[135].max_x" },
-    { 14136, offsetof(SceneBoxTable, box[135].max_y), 1, 4, 8, 4, -1, "box[135].max_y" },
-    { 14140, offsetof(SceneBoxTable, box[135].max_z), 1, 4, 8, 4, -1, "box[135].max_z" },
-    { 14196, offsetof(SceneBoxTable, box[136].centre), 3, 4, 8, 4, -1, "box[136].centre" },
-    { 14212, offsetof(SceneBoxTable, box[136].next), 1, 2, 2, 2, -1, "box[136].next" },
-    { 14224, offsetof(SceneBoxTable, box[136].min_x), 1, 4, 8, 4, -1, "box[136].min_x" },
-    { 14228, offsetof(SceneBoxTable, box[136].min_y), 1, 4, 8, 4, -1, "box[136].min_y" },
-    { 14232, offsetof(SceneBoxTable, box[136].min_z), 1, 4, 8, 4, -1, "box[136].min_z" },
-    { 14236, offsetof(SceneBoxTable, box[136].max_x), 1, 4, 8, 4, -1, "box[136].max_x" },
-    { 14240, offsetof(SceneBoxTable, box[136].max_y), 1, 4, 8, 4, -1, "box[136].max_y" },
-    { 14244, offsetof(SceneBoxTable, box[136].max_z), 1, 4, 8, 4, -1, "box[136].max_z" },
-    { 14300, offsetof(SceneBoxTable, box[137].centre), 3, 4, 8, 4, -1, "box[137].centre" },
-    { 14316, offsetof(SceneBoxTable, box[137].next), 1, 2, 2, 2, -1, "box[137].next" },
-    { 14328, offsetof(SceneBoxTable, box[137].min_x), 1, 4, 8, 4, -1, "box[137].min_x" },
-    { 14332, offsetof(SceneBoxTable, box[137].min_y), 1, 4, 8, 4, -1, "box[137].min_y" },
-    { 14336, offsetof(SceneBoxTable, box[137].min_z), 1, 4, 8, 4, -1, "box[137].min_z" },
-    { 14340, offsetof(SceneBoxTable, box[137].max_x), 1, 4, 8, 4, -1, "box[137].max_x" },
-    { 14344, offsetof(SceneBoxTable, box[137].max_y), 1, 4, 8, 4, -1, "box[137].max_y" },
-    { 14348, offsetof(SceneBoxTable, box[137].max_z), 1, 4, 8, 4, -1, "box[137].max_z" },
-    { 14404, offsetof(SceneBoxTable, box[138].centre), 3, 4, 8, 4, -1, "box[138].centre" },
-    { 14420, offsetof(SceneBoxTable, box[138].next), 1, 2, 2, 2, -1, "box[138].next" },
-    { 14432, offsetof(SceneBoxTable, box[138].min_x), 1, 4, 8, 4, -1, "box[138].min_x" },
-    { 14436, offsetof(SceneBoxTable, box[138].min_y), 1, 4, 8, 4, -1, "box[138].min_y" },
-    { 14440, offsetof(SceneBoxTable, box[138].min_z), 1, 4, 8, 4, -1, "box[138].min_z" },
-    { 14444, offsetof(SceneBoxTable, box[138].max_x), 1, 4, 8, 4, -1, "box[138].max_x" },
-    { 14448, offsetof(SceneBoxTable, box[138].max_y), 1, 4, 8, 4, -1, "box[138].max_y" },
-    { 14452, offsetof(SceneBoxTable, box[138].max_z), 1, 4, 8, 4, -1, "box[138].max_z" },
-    { 14508, offsetof(SceneBoxTable, box[139].centre), 3, 4, 8, 4, -1, "box[139].centre" },
-    { 14524, offsetof(SceneBoxTable, box[139].next), 1, 2, 2, 2, -1, "box[139].next" },
-    { 14536, offsetof(SceneBoxTable, box[139].min_x), 1, 4, 8, 4, -1, "box[139].min_x" },
-    { 14540, offsetof(SceneBoxTable, box[139].min_y), 1, 4, 8, 4, -1, "box[139].min_y" },
-    { 14544, offsetof(SceneBoxTable, box[139].min_z), 1, 4, 8, 4, -1, "box[139].min_z" },
-    { 14548, offsetof(SceneBoxTable, box[139].max_x), 1, 4, 8, 4, -1, "box[139].max_x" },
-    { 14552, offsetof(SceneBoxTable, box[139].max_y), 1, 4, 8, 4, -1, "box[139].max_y" },
-    { 14556, offsetof(SceneBoxTable, box[139].max_z), 1, 4, 8, 4, -1, "box[139].max_z" },
-    { 14612, offsetof(SceneBoxTable, box[140].centre), 3, 4, 8, 4, -1, "box[140].centre" },
-    { 14628, offsetof(SceneBoxTable, box[140].next), 1, 2, 2, 2, -1, "box[140].next" },
-    { 14640, offsetof(SceneBoxTable, box[140].min_x), 1, 4, 8, 4, -1, "box[140].min_x" },
-    { 14644, offsetof(SceneBoxTable, box[140].min_y), 1, 4, 8, 4, -1, "box[140].min_y" },
-    { 14648, offsetof(SceneBoxTable, box[140].min_z), 1, 4, 8, 4, -1, "box[140].min_z" },
-    { 14652, offsetof(SceneBoxTable, box[140].max_x), 1, 4, 8, 4, -1, "box[140].max_x" },
-    { 14656, offsetof(SceneBoxTable, box[140].max_y), 1, 4, 8, 4, -1, "box[140].max_y" },
-    { 14660, offsetof(SceneBoxTable, box[140].max_z), 1, 4, 8, 4, -1, "box[140].max_z" },
-    { 14716, offsetof(SceneBoxTable, box[141].centre), 3, 4, 8, 4, -1, "box[141].centre" },
-    { 14732, offsetof(SceneBoxTable, box[141].next), 1, 2, 2, 2, -1, "box[141].next" },
-    { 14744, offsetof(SceneBoxTable, box[141].min_x), 1, 4, 8, 4, -1, "box[141].min_x" },
-    { 14748, offsetof(SceneBoxTable, box[141].min_y), 1, 4, 8, 4, -1, "box[141].min_y" },
-    { 14752, offsetof(SceneBoxTable, box[141].min_z), 1, 4, 8, 4, -1, "box[141].min_z" },
-    { 14756, offsetof(SceneBoxTable, box[141].max_x), 1, 4, 8, 4, -1, "box[141].max_x" },
-    { 14760, offsetof(SceneBoxTable, box[141].max_y), 1, 4, 8, 4, -1, "box[141].max_y" },
-    { 14764, offsetof(SceneBoxTable, box[141].max_z), 1, 4, 8, 4, -1, "box[141].max_z" },
-    { 14820, offsetof(SceneBoxTable, box[142].centre), 3, 4, 8, 4, -1, "box[142].centre" },
-    { 14836, offsetof(SceneBoxTable, box[142].next), 1, 2, 2, 2, -1, "box[142].next" },
-    { 14848, offsetof(SceneBoxTable, box[142].min_x), 1, 4, 8, 4, -1, "box[142].min_x" },
-    { 14852, offsetof(SceneBoxTable, box[142].min_y), 1, 4, 8, 4, -1, "box[142].min_y" },
-    { 14856, offsetof(SceneBoxTable, box[142].min_z), 1, 4, 8, 4, -1, "box[142].min_z" },
-    { 14860, offsetof(SceneBoxTable, box[142].max_x), 1, 4, 8, 4, -1, "box[142].max_x" },
-    { 14864, offsetof(SceneBoxTable, box[142].max_y), 1, 4, 8, 4, -1, "box[142].max_y" },
-    { 14868, offsetof(SceneBoxTable, box[142].max_z), 1, 4, 8, 4, -1, "box[142].max_z" },
-    { 14924, offsetof(SceneBoxTable, box[143].centre), 3, 4, 8, 4, -1, "box[143].centre" },
-    { 14940, offsetof(SceneBoxTable, box[143].next), 1, 2, 2, 2, -1, "box[143].next" },
-    { 14952, offsetof(SceneBoxTable, box[143].min_x), 1, 4, 8, 4, -1, "box[143].min_x" },
-    { 14956, offsetof(SceneBoxTable, box[143].min_y), 1, 4, 8, 4, -1, "box[143].min_y" },
-    { 14960, offsetof(SceneBoxTable, box[143].min_z), 1, 4, 8, 4, -1, "box[143].min_z" },
-    { 14964, offsetof(SceneBoxTable, box[143].max_x), 1, 4, 8, 4, -1, "box[143].max_x" },
-    { 14968, offsetof(SceneBoxTable, box[143].max_y), 1, 4, 8, 4, -1, "box[143].max_y" },
-    { 14972, offsetof(SceneBoxTable, box[143].max_z), 1, 4, 8, 4, -1, "box[143].max_z" },
-    { 15028, offsetof(SceneBoxTable, box[144].centre), 3, 4, 8, 4, -1, "box[144].centre" },
-    { 15044, offsetof(SceneBoxTable, box[144].next), 1, 2, 2, 2, -1, "box[144].next" },
-    { 15056, offsetof(SceneBoxTable, box[144].min_x), 1, 4, 8, 4, -1, "box[144].min_x" },
-    { 15060, offsetof(SceneBoxTable, box[144].min_y), 1, 4, 8, 4, -1, "box[144].min_y" },
-    { 15064, offsetof(SceneBoxTable, box[144].min_z), 1, 4, 8, 4, -1, "box[144].min_z" },
-    { 15068, offsetof(SceneBoxTable, box[144].max_x), 1, 4, 8, 4, -1, "box[144].max_x" },
-    { 15072, offsetof(SceneBoxTable, box[144].max_y), 1, 4, 8, 4, -1, "box[144].max_y" },
-    { 15076, offsetof(SceneBoxTable, box[144].max_z), 1, 4, 8, 4, -1, "box[144].max_z" },
-    { 15132, offsetof(SceneBoxTable, box[145].centre), 3, 4, 8, 4, -1, "box[145].centre" },
-    { 15148, offsetof(SceneBoxTable, box[145].next), 1, 2, 2, 2, -1, "box[145].next" },
-    { 15160, offsetof(SceneBoxTable, box[145].min_x), 1, 4, 8, 4, -1, "box[145].min_x" },
-    { 15164, offsetof(SceneBoxTable, box[145].min_y), 1, 4, 8, 4, -1, "box[145].min_y" },
-    { 15168, offsetof(SceneBoxTable, box[145].min_z), 1, 4, 8, 4, -1, "box[145].min_z" },
-    { 15172, offsetof(SceneBoxTable, box[145].max_x), 1, 4, 8, 4, -1, "box[145].max_x" },
-    { 15176, offsetof(SceneBoxTable, box[145].max_y), 1, 4, 8, 4, -1, "box[145].max_y" },
-    { 15180, offsetof(SceneBoxTable, box[145].max_z), 1, 4, 8, 4, -1, "box[145].max_z" },
-    { 15236, offsetof(SceneBoxTable, box[146].centre), 3, 4, 8, 4, -1, "box[146].centre" },
-    { 15252, offsetof(SceneBoxTable, box[146].next), 1, 2, 2, 2, -1, "box[146].next" },
-    { 15264, offsetof(SceneBoxTable, box[146].min_x), 1, 4, 8, 4, -1, "box[146].min_x" },
-    { 15268, offsetof(SceneBoxTable, box[146].min_y), 1, 4, 8, 4, -1, "box[146].min_y" },
-    { 15272, offsetof(SceneBoxTable, box[146].min_z), 1, 4, 8, 4, -1, "box[146].min_z" },
-    { 15276, offsetof(SceneBoxTable, box[146].max_x), 1, 4, 8, 4, -1, "box[146].max_x" },
-    { 15280, offsetof(SceneBoxTable, box[146].max_y), 1, 4, 8, 4, -1, "box[146].max_y" },
-    { 15284, offsetof(SceneBoxTable, box[146].max_z), 1, 4, 8, 4, -1, "box[146].max_z" },
-    { 15340, offsetof(SceneBoxTable, box[147].centre), 3, 4, 8, 4, -1, "box[147].centre" },
-    { 15356, offsetof(SceneBoxTable, box[147].next), 1, 2, 2, 2, -1, "box[147].next" },
-    { 15368, offsetof(SceneBoxTable, box[147].min_x), 1, 4, 8, 4, -1, "box[147].min_x" },
-    { 15372, offsetof(SceneBoxTable, box[147].min_y), 1, 4, 8, 4, -1, "box[147].min_y" },
-    { 15376, offsetof(SceneBoxTable, box[147].min_z), 1, 4, 8, 4, -1, "box[147].min_z" },
-    { 15380, offsetof(SceneBoxTable, box[147].max_x), 1, 4, 8, 4, -1, "box[147].max_x" },
-    { 15384, offsetof(SceneBoxTable, box[147].max_y), 1, 4, 8, 4, -1, "box[147].max_y" },
-    { 15388, offsetof(SceneBoxTable, box[147].max_z), 1, 4, 8, 4, -1, "box[147].max_z" },
-    { 15444, offsetof(SceneBoxTable, box[148].centre), 3, 4, 8, 4, -1, "box[148].centre" },
-    { 15460, offsetof(SceneBoxTable, box[148].next), 1, 2, 2, 2, -1, "box[148].next" },
-    { 15472, offsetof(SceneBoxTable, box[148].min_x), 1, 4, 8, 4, -1, "box[148].min_x" },
-    { 15476, offsetof(SceneBoxTable, box[148].min_y), 1, 4, 8, 4, -1, "box[148].min_y" },
-    { 15480, offsetof(SceneBoxTable, box[148].min_z), 1, 4, 8, 4, -1, "box[148].min_z" },
-    { 15484, offsetof(SceneBoxTable, box[148].max_x), 1, 4, 8, 4, -1, "box[148].max_x" },
-    { 15488, offsetof(SceneBoxTable, box[148].max_y), 1, 4, 8, 4, -1, "box[148].max_y" },
-    { 15492, offsetof(SceneBoxTable, box[148].max_z), 1, 4, 8, 4, -1, "box[148].max_z" },
-    { 15548, offsetof(SceneBoxTable, box[149].centre), 3, 4, 8, 4, -1, "box[149].centre" },
-    { 15564, offsetof(SceneBoxTable, box[149].next), 1, 2, 2, 2, -1, "box[149].next" },
-    { 15576, offsetof(SceneBoxTable, box[149].min_x), 1, 4, 8, 4, -1, "box[149].min_x" },
-    { 15580, offsetof(SceneBoxTable, box[149].min_y), 1, 4, 8, 4, -1, "box[149].min_y" },
-    { 15584, offsetof(SceneBoxTable, box[149].min_z), 1, 4, 8, 4, -1, "box[149].min_z" },
-    { 15588, offsetof(SceneBoxTable, box[149].max_x), 1, 4, 8, 4, -1, "box[149].max_x" },
-    { 15592, offsetof(SceneBoxTable, box[149].max_y), 1, 4, 8, 4, -1, "box[149].max_y" },
-    { 15596, offsetof(SceneBoxTable, box[149].max_z), 1, 4, 8, 4, -1, "box[149].max_z" },
-    { 15652, offsetof(SceneBoxTable, box[150].centre), 3, 4, 8, 4, -1, "box[150].centre" },
-    { 15668, offsetof(SceneBoxTable, box[150].next), 1, 2, 2, 2, -1, "box[150].next" },
-    { 15680, offsetof(SceneBoxTable, box[150].min_x), 1, 4, 8, 4, -1, "box[150].min_x" },
-    { 15684, offsetof(SceneBoxTable, box[150].min_y), 1, 4, 8, 4, -1, "box[150].min_y" },
-    { 15688, offsetof(SceneBoxTable, box[150].min_z), 1, 4, 8, 4, -1, "box[150].min_z" },
-    { 15692, offsetof(SceneBoxTable, box[150].max_x), 1, 4, 8, 4, -1, "box[150].max_x" },
-    { 15696, offsetof(SceneBoxTable, box[150].max_y), 1, 4, 8, 4, -1, "box[150].max_y" },
-    { 15700, offsetof(SceneBoxTable, box[150].max_z), 1, 4, 8, 4, -1, "box[150].max_z" },
-    { 15756, offsetof(SceneBoxTable, box[151].centre), 3, 4, 8, 4, -1, "box[151].centre" },
-    { 15772, offsetof(SceneBoxTable, box[151].next), 1, 2, 2, 2, -1, "box[151].next" },
-    { 15784, offsetof(SceneBoxTable, box[151].min_x), 1, 4, 8, 4, -1, "box[151].min_x" },
-    { 15788, offsetof(SceneBoxTable, box[151].min_y), 1, 4, 8, 4, -1, "box[151].min_y" },
-    { 15792, offsetof(SceneBoxTable, box[151].min_z), 1, 4, 8, 4, -1, "box[151].min_z" },
-    { 15796, offsetof(SceneBoxTable, box[151].max_x), 1, 4, 8, 4, -1, "box[151].max_x" },
-    { 15800, offsetof(SceneBoxTable, box[151].max_y), 1, 4, 8, 4, -1, "box[151].max_y" },
-    { 15804, offsetof(SceneBoxTable, box[151].max_z), 1, 4, 8, 4, -1, "box[151].max_z" },
-    { 15860, offsetof(SceneBoxTable, box[152].centre), 3, 4, 8, 4, -1, "box[152].centre" },
-    { 15876, offsetof(SceneBoxTable, box[152].next), 1, 2, 2, 2, -1, "box[152].next" },
-    { 15888, offsetof(SceneBoxTable, box[152].min_x), 1, 4, 8, 4, -1, "box[152].min_x" },
-    { 15892, offsetof(SceneBoxTable, box[152].min_y), 1, 4, 8, 4, -1, "box[152].min_y" },
-    { 15896, offsetof(SceneBoxTable, box[152].min_z), 1, 4, 8, 4, -1, "box[152].min_z" },
-    { 15900, offsetof(SceneBoxTable, box[152].max_x), 1, 4, 8, 4, -1, "box[152].max_x" },
-    { 15904, offsetof(SceneBoxTable, box[152].max_y), 1, 4, 8, 4, -1, "box[152].max_y" },
-    { 15908, offsetof(SceneBoxTable, box[152].max_z), 1, 4, 8, 4, -1, "box[152].max_z" },
-    { 15964, offsetof(SceneBoxTable, box[153].centre), 3, 4, 8, 4, -1, "box[153].centre" },
-    { 15980, offsetof(SceneBoxTable, box[153].next), 1, 2, 2, 2, -1, "box[153].next" },
-    { 15992, offsetof(SceneBoxTable, box[153].min_x), 1, 4, 8, 4, -1, "box[153].min_x" },
-    { 15996, offsetof(SceneBoxTable, box[153].min_y), 1, 4, 8, 4, -1, "box[153].min_y" },
-    { 16000, offsetof(SceneBoxTable, box[153].min_z), 1, 4, 8, 4, -1, "box[153].min_z" },
-    { 16004, offsetof(SceneBoxTable, box[153].max_x), 1, 4, 8, 4, -1, "box[153].max_x" },
-    { 16008, offsetof(SceneBoxTable, box[153].max_y), 1, 4, 8, 4, -1, "box[153].max_y" },
-    { 16012, offsetof(SceneBoxTable, box[153].max_z), 1, 4, 8, 4, -1, "box[153].max_z" },
-    { 16068, offsetof(SceneBoxTable, box[154].centre), 3, 4, 8, 4, -1, "box[154].centre" },
-    { 16084, offsetof(SceneBoxTable, box[154].next), 1, 2, 2, 2, -1, "box[154].next" },
-    { 16096, offsetof(SceneBoxTable, box[154].min_x), 1, 4, 8, 4, -1, "box[154].min_x" },
-    { 16100, offsetof(SceneBoxTable, box[154].min_y), 1, 4, 8, 4, -1, "box[154].min_y" },
-    { 16104, offsetof(SceneBoxTable, box[154].min_z), 1, 4, 8, 4, -1, "box[154].min_z" },
-    { 16108, offsetof(SceneBoxTable, box[154].max_x), 1, 4, 8, 4, -1, "box[154].max_x" },
-    { 16112, offsetof(SceneBoxTable, box[154].max_y), 1, 4, 8, 4, -1, "box[154].max_y" },
-    { 16116, offsetof(SceneBoxTable, box[154].max_z), 1, 4, 8, 4, -1, "box[154].max_z" },
-    { 16172, offsetof(SceneBoxTable, box[155].centre), 3, 4, 8, 4, -1, "box[155].centre" },
-    { 16188, offsetof(SceneBoxTable, box[155].next), 1, 2, 2, 2, -1, "box[155].next" },
-    { 16200, offsetof(SceneBoxTable, box[155].min_x), 1, 4, 8, 4, -1, "box[155].min_x" },
-    { 16204, offsetof(SceneBoxTable, box[155].min_y), 1, 4, 8, 4, -1, "box[155].min_y" },
-    { 16208, offsetof(SceneBoxTable, box[155].min_z), 1, 4, 8, 4, -1, "box[155].min_z" },
-    { 16212, offsetof(SceneBoxTable, box[155].max_x), 1, 4, 8, 4, -1, "box[155].max_x" },
-    { 16216, offsetof(SceneBoxTable, box[155].max_y), 1, 4, 8, 4, -1, "box[155].max_y" },
-    { 16220, offsetof(SceneBoxTable, box[155].max_z), 1, 4, 8, 4, -1, "box[155].max_z" },
-    { 16276, offsetof(SceneBoxTable, box[156].centre), 3, 4, 8, 4, -1, "box[156].centre" },
-    { 16292, offsetof(SceneBoxTable, box[156].next), 1, 2, 2, 2, -1, "box[156].next" },
-    { 16304, offsetof(SceneBoxTable, box[156].min_x), 1, 4, 8, 4, -1, "box[156].min_x" },
-    { 16308, offsetof(SceneBoxTable, box[156].min_y), 1, 4, 8, 4, -1, "box[156].min_y" },
-    { 16312, offsetof(SceneBoxTable, box[156].min_z), 1, 4, 8, 4, -1, "box[156].min_z" },
-    { 16316, offsetof(SceneBoxTable, box[156].max_x), 1, 4, 8, 4, -1, "box[156].max_x" },
-    { 16320, offsetof(SceneBoxTable, box[156].max_y), 1, 4, 8, 4, -1, "box[156].max_y" },
-    { 16324, offsetof(SceneBoxTable, box[156].max_z), 1, 4, 8, 4, -1, "box[156].max_z" },
-    { 16380, offsetof(SceneBoxTable, box[157].centre), 3, 4, 8, 4, -1, "box[157].centre" },
-    { 16396, offsetof(SceneBoxTable, box[157].next), 1, 2, 2, 2, -1, "box[157].next" },
-    { 16408, offsetof(SceneBoxTable, box[157].min_x), 1, 4, 8, 4, -1, "box[157].min_x" },
-    { 16412, offsetof(SceneBoxTable, box[157].min_y), 1, 4, 8, 4, -1, "box[157].min_y" },
-    { 16416, offsetof(SceneBoxTable, box[157].min_z), 1, 4, 8, 4, -1, "box[157].min_z" },
-    { 16420, offsetof(SceneBoxTable, box[157].max_x), 1, 4, 8, 4, -1, "box[157].max_x" },
-    { 16424, offsetof(SceneBoxTable, box[157].max_y), 1, 4, 8, 4, -1, "box[157].max_y" },
-    { 16428, offsetof(SceneBoxTable, box[157].max_z), 1, 4, 8, 4, -1, "box[157].max_z" },
-    { 16484, offsetof(SceneBoxTable, box[158].centre), 3, 4, 8, 4, -1, "box[158].centre" },
-    { 16500, offsetof(SceneBoxTable, box[158].next), 1, 2, 2, 2, -1, "box[158].next" },
-    { 16512, offsetof(SceneBoxTable, box[158].min_x), 1, 4, 8, 4, -1, "box[158].min_x" },
-    { 16516, offsetof(SceneBoxTable, box[158].min_y), 1, 4, 8, 4, -1, "box[158].min_y" },
-    { 16520, offsetof(SceneBoxTable, box[158].min_z), 1, 4, 8, 4, -1, "box[158].min_z" },
-    { 16524, offsetof(SceneBoxTable, box[158].max_x), 1, 4, 8, 4, -1, "box[158].max_x" },
-    { 16528, offsetof(SceneBoxTable, box[158].max_y), 1, 4, 8, 4, -1, "box[158].max_y" },
-    { 16532, offsetof(SceneBoxTable, box[158].max_z), 1, 4, 8, 4, -1, "box[158].max_z" },
-    { 16588, offsetof(SceneBoxTable, box[159].centre), 3, 4, 8, 4, -1, "box[159].centre" },
-    { 16604, offsetof(SceneBoxTable, box[159].next), 1, 2, 2, 2, -1, "box[159].next" },
-    { 16616, offsetof(SceneBoxTable, box[159].min_x), 1, 4, 8, 4, -1, "box[159].min_x" },
-    { 16620, offsetof(SceneBoxTable, box[159].min_y), 1, 4, 8, 4, -1, "box[159].min_y" },
-    { 16624, offsetof(SceneBoxTable, box[159].min_z), 1, 4, 8, 4, -1, "box[159].min_z" },
-    { 16628, offsetof(SceneBoxTable, box[159].max_x), 1, 4, 8, 4, -1, "box[159].max_x" },
-    { 16632, offsetof(SceneBoxTable, box[159].max_y), 1, 4, 8, 4, -1, "box[159].max_y" },
-    { 16636, offsetof(SceneBoxTable, box[159].max_z), 1, 4, 8, 4, -1, "box[159].max_z" },
-    { 16692, offsetof(SceneBoxTable, box[160].centre), 3, 4, 8, 4, -1, "box[160].centre" },
-    { 16708, offsetof(SceneBoxTable, box[160].next), 1, 2, 2, 2, -1, "box[160].next" },
-    { 16720, offsetof(SceneBoxTable, box[160].min_x), 1, 4, 8, 4, -1, "box[160].min_x" },
-    { 16724, offsetof(SceneBoxTable, box[160].min_y), 1, 4, 8, 4, -1, "box[160].min_y" },
-    { 16728, offsetof(SceneBoxTable, box[160].min_z), 1, 4, 8, 4, -1, "box[160].min_z" },
-    { 16732, offsetof(SceneBoxTable, box[160].max_x), 1, 4, 8, 4, -1, "box[160].max_x" },
-    { 16736, offsetof(SceneBoxTable, box[160].max_y), 1, 4, 8, 4, -1, "box[160].max_y" },
-    { 16740, offsetof(SceneBoxTable, box[160].max_z), 1, 4, 8, 4, -1, "box[160].max_z" },
-    { 16796, offsetof(SceneBoxTable, box[161].centre), 3, 4, 8, 4, -1, "box[161].centre" },
-    { 16812, offsetof(SceneBoxTable, box[161].next), 1, 2, 2, 2, -1, "box[161].next" },
-    { 16824, offsetof(SceneBoxTable, box[161].min_x), 1, 4, 8, 4, -1, "box[161].min_x" },
-    { 16828, offsetof(SceneBoxTable, box[161].min_y), 1, 4, 8, 4, -1, "box[161].min_y" },
-    { 16832, offsetof(SceneBoxTable, box[161].min_z), 1, 4, 8, 4, -1, "box[161].min_z" },
-    { 16836, offsetof(SceneBoxTable, box[161].max_x), 1, 4, 8, 4, -1, "box[161].max_x" },
-    { 16840, offsetof(SceneBoxTable, box[161].max_y), 1, 4, 8, 4, -1, "box[161].max_y" },
-    { 16844, offsetof(SceneBoxTable, box[161].max_z), 1, 4, 8, 4, -1, "box[161].max_z" },
-    { 16900, offsetof(SceneBoxTable, box[162].centre), 3, 4, 8, 4, -1, "box[162].centre" },
-    { 16916, offsetof(SceneBoxTable, box[162].next), 1, 2, 2, 2, -1, "box[162].next" },
-    { 16928, offsetof(SceneBoxTable, box[162].min_x), 1, 4, 8, 4, -1, "box[162].min_x" },
-    { 16932, offsetof(SceneBoxTable, box[162].min_y), 1, 4, 8, 4, -1, "box[162].min_y" },
-    { 16936, offsetof(SceneBoxTable, box[162].min_z), 1, 4, 8, 4, -1, "box[162].min_z" },
-    { 16940, offsetof(SceneBoxTable, box[162].max_x), 1, 4, 8, 4, -1, "box[162].max_x" },
-    { 16944, offsetof(SceneBoxTable, box[162].max_y), 1, 4, 8, 4, -1, "box[162].max_y" },
-    { 16948, offsetof(SceneBoxTable, box[162].max_z), 1, 4, 8, 4, -1, "box[162].max_z" },
-    { 17004, offsetof(SceneBoxTable, box[163].centre), 3, 4, 8, 4, -1, "box[163].centre" },
-    { 17020, offsetof(SceneBoxTable, box[163].next), 1, 2, 2, 2, -1, "box[163].next" },
-    { 17032, offsetof(SceneBoxTable, box[163].min_x), 1, 4, 8, 4, -1, "box[163].min_x" },
-    { 17036, offsetof(SceneBoxTable, box[163].min_y), 1, 4, 8, 4, -1, "box[163].min_y" },
-    { 17040, offsetof(SceneBoxTable, box[163].min_z), 1, 4, 8, 4, -1, "box[163].min_z" },
-    { 17044, offsetof(SceneBoxTable, box[163].max_x), 1, 4, 8, 4, -1, "box[163].max_x" },
-    { 17048, offsetof(SceneBoxTable, box[163].max_y), 1, 4, 8, 4, -1, "box[163].max_y" },
-    { 17052, offsetof(SceneBoxTable, box[163].max_z), 1, 4, 8, 4, -1, "box[163].max_z" },
-    { 17108, offsetof(SceneBoxTable, box[164].centre), 3, 4, 8, 4, -1, "box[164].centre" },
-    { 17124, offsetof(SceneBoxTable, box[164].next), 1, 2, 2, 2, -1, "box[164].next" },
-    { 17136, offsetof(SceneBoxTable, box[164].min_x), 1, 4, 8, 4, -1, "box[164].min_x" },
-    { 17140, offsetof(SceneBoxTable, box[164].min_y), 1, 4, 8, 4, -1, "box[164].min_y" },
-    { 17144, offsetof(SceneBoxTable, box[164].min_z), 1, 4, 8, 4, -1, "box[164].min_z" },
-    { 17148, offsetof(SceneBoxTable, box[164].max_x), 1, 4, 8, 4, -1, "box[164].max_x" },
-    { 17152, offsetof(SceneBoxTable, box[164].max_y), 1, 4, 8, 4, -1, "box[164].max_y" },
-    { 17156, offsetof(SceneBoxTable, box[164].max_z), 1, 4, 8, 4, -1, "box[164].max_z" },
-    { 17212, offsetof(SceneBoxTable, box[165].centre), 3, 4, 8, 4, -1, "box[165].centre" },
-    { 17228, offsetof(SceneBoxTable, box[165].next), 1, 2, 2, 2, -1, "box[165].next" },
-    { 17240, offsetof(SceneBoxTable, box[165].min_x), 1, 4, 8, 4, -1, "box[165].min_x" },
-    { 17244, offsetof(SceneBoxTable, box[165].min_y), 1, 4, 8, 4, -1, "box[165].min_y" },
-    { 17248, offsetof(SceneBoxTable, box[165].min_z), 1, 4, 8, 4, -1, "box[165].min_z" },
-    { 17252, offsetof(SceneBoxTable, box[165].max_x), 1, 4, 8, 4, -1, "box[165].max_x" },
-    { 17256, offsetof(SceneBoxTable, box[165].max_y), 1, 4, 8, 4, -1, "box[165].max_y" },
-    { 17260, offsetof(SceneBoxTable, box[165].max_z), 1, 4, 8, 4, -1, "box[165].max_z" },
-    { 17316, offsetof(SceneBoxTable, box[166].centre), 3, 4, 8, 4, -1, "box[166].centre" },
-    { 17332, offsetof(SceneBoxTable, box[166].next), 1, 2, 2, 2, -1, "box[166].next" },
-    { 17344, offsetof(SceneBoxTable, box[166].min_x), 1, 4, 8, 4, -1, "box[166].min_x" },
-    { 17348, offsetof(SceneBoxTable, box[166].min_y), 1, 4, 8, 4, -1, "box[166].min_y" },
-    { 17352, offsetof(SceneBoxTable, box[166].min_z), 1, 4, 8, 4, -1, "box[166].min_z" },
-    { 17356, offsetof(SceneBoxTable, box[166].max_x), 1, 4, 8, 4, -1, "box[166].max_x" },
-    { 17360, offsetof(SceneBoxTable, box[166].max_y), 1, 4, 8, 4, -1, "box[166].max_y" },
-    { 17364, offsetof(SceneBoxTable, box[166].max_z), 1, 4, 8, 4, -1, "box[166].max_z" },
-    { 17420, offsetof(SceneBoxTable, box[167].centre), 3, 4, 8, 4, -1, "box[167].centre" },
-    { 17436, offsetof(SceneBoxTable, box[167].next), 1, 2, 2, 2, -1, "box[167].next" },
-    { 17448, offsetof(SceneBoxTable, box[167].min_x), 1, 4, 8, 4, -1, "box[167].min_x" },
-    { 17452, offsetof(SceneBoxTable, box[167].min_y), 1, 4, 8, 4, -1, "box[167].min_y" },
-    { 17456, offsetof(SceneBoxTable, box[167].min_z), 1, 4, 8, 4, -1, "box[167].min_z" },
-    { 17460, offsetof(SceneBoxTable, box[167].max_x), 1, 4, 8, 4, -1, "box[167].max_x" },
-    { 17464, offsetof(SceneBoxTable, box[167].max_y), 1, 4, 8, 4, -1, "box[167].max_y" },
-    { 17468, offsetof(SceneBoxTable, box[167].max_z), 1, 4, 8, 4, -1, "box[167].max_z" },
-    { 17524, offsetof(SceneBoxTable, box[168].centre), 3, 4, 8, 4, -1, "box[168].centre" },
-    { 17540, offsetof(SceneBoxTable, box[168].next), 1, 2, 2, 2, -1, "box[168].next" },
-    { 17552, offsetof(SceneBoxTable, box[168].min_x), 1, 4, 8, 4, -1, "box[168].min_x" },
-    { 17556, offsetof(SceneBoxTable, box[168].min_y), 1, 4, 8, 4, -1, "box[168].min_y" },
-    { 17560, offsetof(SceneBoxTable, box[168].min_z), 1, 4, 8, 4, -1, "box[168].min_z" },
-    { 17564, offsetof(SceneBoxTable, box[168].max_x), 1, 4, 8, 4, -1, "box[168].max_x" },
-    { 17568, offsetof(SceneBoxTable, box[168].max_y), 1, 4, 8, 4, -1, "box[168].max_y" },
-    { 17572, offsetof(SceneBoxTable, box[168].max_z), 1, 4, 8, 4, -1, "box[168].max_z" },
-    { 17628, offsetof(SceneBoxTable, box[169].centre), 3, 4, 8, 4, -1, "box[169].centre" },
-    { 17644, offsetof(SceneBoxTable, box[169].next), 1, 2, 2, 2, -1, "box[169].next" },
-    { 17656, offsetof(SceneBoxTable, box[169].min_x), 1, 4, 8, 4, -1, "box[169].min_x" },
-    { 17660, offsetof(SceneBoxTable, box[169].min_y), 1, 4, 8, 4, -1, "box[169].min_y" },
-    { 17664, offsetof(SceneBoxTable, box[169].min_z), 1, 4, 8, 4, -1, "box[169].min_z" },
-    { 17668, offsetof(SceneBoxTable, box[169].max_x), 1, 4, 8, 4, -1, "box[169].max_x" },
-    { 17672, offsetof(SceneBoxTable, box[169].max_y), 1, 4, 8, 4, -1, "box[169].max_y" },
-    { 17676, offsetof(SceneBoxTable, box[169].max_z), 1, 4, 8, 4, -1, "box[169].max_z" },
-    { 17732, offsetof(SceneBoxTable, box[170].centre), 3, 4, 8, 4, -1, "box[170].centre" },
-    { 17748, offsetof(SceneBoxTable, box[170].next), 1, 2, 2, 2, -1, "box[170].next" },
-    { 17760, offsetof(SceneBoxTable, box[170].min_x), 1, 4, 8, 4, -1, "box[170].min_x" },
-    { 17764, offsetof(SceneBoxTable, box[170].min_y), 1, 4, 8, 4, -1, "box[170].min_y" },
-    { 17768, offsetof(SceneBoxTable, box[170].min_z), 1, 4, 8, 4, -1, "box[170].min_z" },
-    { 17772, offsetof(SceneBoxTable, box[170].max_x), 1, 4, 8, 4, -1, "box[170].max_x" },
-    { 17776, offsetof(SceneBoxTable, box[170].max_y), 1, 4, 8, 4, -1, "box[170].max_y" },
-    { 17780, offsetof(SceneBoxTable, box[170].max_z), 1, 4, 8, 4, -1, "box[170].max_z" },
-    { 17836, offsetof(SceneBoxTable, box[171].centre), 3, 4, 8, 4, -1, "box[171].centre" },
-    { 17852, offsetof(SceneBoxTable, box[171].next), 1, 2, 2, 2, -1, "box[171].next" },
-    { 17864, offsetof(SceneBoxTable, box[171].min_x), 1, 4, 8, 4, -1, "box[171].min_x" },
-    { 17868, offsetof(SceneBoxTable, box[171].min_y), 1, 4, 8, 4, -1, "box[171].min_y" },
-    { 17872, offsetof(SceneBoxTable, box[171].min_z), 1, 4, 8, 4, -1, "box[171].min_z" },
-    { 17876, offsetof(SceneBoxTable, box[171].max_x), 1, 4, 8, 4, -1, "box[171].max_x" },
-    { 17880, offsetof(SceneBoxTable, box[171].max_y), 1, 4, 8, 4, -1, "box[171].max_y" },
-    { 17884, offsetof(SceneBoxTable, box[171].max_z), 1, 4, 8, 4, -1, "box[171].max_z" },
-    { 17940, offsetof(SceneBoxTable, box[172].centre), 3, 4, 8, 4, -1, "box[172].centre" },
-    { 17956, offsetof(SceneBoxTable, box[172].next), 1, 2, 2, 2, -1, "box[172].next" },
-    { 17968, offsetof(SceneBoxTable, box[172].min_x), 1, 4, 8, 4, -1, "box[172].min_x" },
-    { 17972, offsetof(SceneBoxTable, box[172].min_y), 1, 4, 8, 4, -1, "box[172].min_y" },
-    { 17976, offsetof(SceneBoxTable, box[172].min_z), 1, 4, 8, 4, -1, "box[172].min_z" },
-    { 17980, offsetof(SceneBoxTable, box[172].max_x), 1, 4, 8, 4, -1, "box[172].max_x" },
-    { 17984, offsetof(SceneBoxTable, box[172].max_y), 1, 4, 8, 4, -1, "box[172].max_y" },
-    { 17988, offsetof(SceneBoxTable, box[172].max_z), 1, 4, 8, 4, -1, "box[172].max_z" },
-    { 18044, offsetof(SceneBoxTable, box[173].centre), 3, 4, 8, 4, -1, "box[173].centre" },
-    { 18060, offsetof(SceneBoxTable, box[173].next), 1, 2, 2, 2, -1, "box[173].next" },
-    { 18072, offsetof(SceneBoxTable, box[173].min_x), 1, 4, 8, 4, -1, "box[173].min_x" },
-    { 18076, offsetof(SceneBoxTable, box[173].min_y), 1, 4, 8, 4, -1, "box[173].min_y" },
-    { 18080, offsetof(SceneBoxTable, box[173].min_z), 1, 4, 8, 4, -1, "box[173].min_z" },
-    { 18084, offsetof(SceneBoxTable, box[173].max_x), 1, 4, 8, 4, -1, "box[173].max_x" },
-    { 18088, offsetof(SceneBoxTable, box[173].max_y), 1, 4, 8, 4, -1, "box[173].max_y" },
-    { 18092, offsetof(SceneBoxTable, box[173].max_z), 1, 4, 8, 4, -1, "box[173].max_z" },
-    { 18148, offsetof(SceneBoxTable, box[174].centre), 3, 4, 8, 4, -1, "box[174].centre" },
-    { 18164, offsetof(SceneBoxTable, box[174].next), 1, 2, 2, 2, -1, "box[174].next" },
-    { 18176, offsetof(SceneBoxTable, box[174].min_x), 1, 4, 8, 4, -1, "box[174].min_x" },
-    { 18180, offsetof(SceneBoxTable, box[174].min_y), 1, 4, 8, 4, -1, "box[174].min_y" },
-    { 18184, offsetof(SceneBoxTable, box[174].min_z), 1, 4, 8, 4, -1, "box[174].min_z" },
-    { 18188, offsetof(SceneBoxTable, box[174].max_x), 1, 4, 8, 4, -1, "box[174].max_x" },
-    { 18192, offsetof(SceneBoxTable, box[174].max_y), 1, 4, 8, 4, -1, "box[174].max_y" },
-    { 18196, offsetof(SceneBoxTable, box[174].max_z), 1, 4, 8, 4, -1, "box[174].max_z" },
-    { 18252, offsetof(SceneBoxTable, box[175].centre), 3, 4, 8, 4, -1, "box[175].centre" },
-    { 18268, offsetof(SceneBoxTable, box[175].next), 1, 2, 2, 2, -1, "box[175].next" },
-    { 18280, offsetof(SceneBoxTable, box[175].min_x), 1, 4, 8, 4, -1, "box[175].min_x" },
-    { 18284, offsetof(SceneBoxTable, box[175].min_y), 1, 4, 8, 4, -1, "box[175].min_y" },
-    { 18288, offsetof(SceneBoxTable, box[175].min_z), 1, 4, 8, 4, -1, "box[175].min_z" },
-    { 18292, offsetof(SceneBoxTable, box[175].max_x), 1, 4, 8, 4, -1, "box[175].max_x" },
-    { 18296, offsetof(SceneBoxTable, box[175].max_y), 1, 4, 8, 4, -1, "box[175].max_y" },
-    { 18300, offsetof(SceneBoxTable, box[175].max_z), 1, 4, 8, 4, -1, "box[175].max_z" },
-    { 18356, offsetof(SceneBoxTable, box[176].centre), 3, 4, 8, 4, -1, "box[176].centre" },
-    { 18372, offsetof(SceneBoxTable, box[176].next), 1, 2, 2, 2, -1, "box[176].next" },
-    { 18384, offsetof(SceneBoxTable, box[176].min_x), 1, 4, 8, 4, -1, "box[176].min_x" },
-    { 18388, offsetof(SceneBoxTable, box[176].min_y), 1, 4, 8, 4, -1, "box[176].min_y" },
-    { 18392, offsetof(SceneBoxTable, box[176].min_z), 1, 4, 8, 4, -1, "box[176].min_z" },
-    { 18396, offsetof(SceneBoxTable, box[176].max_x), 1, 4, 8, 4, -1, "box[176].max_x" },
-    { 18400, offsetof(SceneBoxTable, box[176].max_y), 1, 4, 8, 4, -1, "box[176].max_y" },
-    { 18404, offsetof(SceneBoxTable, box[176].max_z), 1, 4, 8, 4, -1, "box[176].max_z" },
-    { 18460, offsetof(SceneBoxTable, box[177].centre), 3, 4, 8, 4, -1, "box[177].centre" },
-    { 18476, offsetof(SceneBoxTable, box[177].next), 1, 2, 2, 2, -1, "box[177].next" },
-    { 18488, offsetof(SceneBoxTable, box[177].min_x), 1, 4, 8, 4, -1, "box[177].min_x" },
-    { 18492, offsetof(SceneBoxTable, box[177].min_y), 1, 4, 8, 4, -1, "box[177].min_y" },
-    { 18496, offsetof(SceneBoxTable, box[177].min_z), 1, 4, 8, 4, -1, "box[177].min_z" },
-    { 18500, offsetof(SceneBoxTable, box[177].max_x), 1, 4, 8, 4, -1, "box[177].max_x" },
-    { 18504, offsetof(SceneBoxTable, box[177].max_y), 1, 4, 8, 4, -1, "box[177].max_y" },
-    { 18508, offsetof(SceneBoxTable, box[177].max_z), 1, 4, 8, 4, -1, "box[177].max_z" },
-    { 18564, offsetof(SceneBoxTable, box[178].centre), 3, 4, 8, 4, -1, "box[178].centre" },
-    { 18580, offsetof(SceneBoxTable, box[178].next), 1, 2, 2, 2, -1, "box[178].next" },
-    { 18592, offsetof(SceneBoxTable, box[178].min_x), 1, 4, 8, 4, -1, "box[178].min_x" },
-    { 18596, offsetof(SceneBoxTable, box[178].min_y), 1, 4, 8, 4, -1, "box[178].min_y" },
-    { 18600, offsetof(SceneBoxTable, box[178].min_z), 1, 4, 8, 4, -1, "box[178].min_z" },
-    { 18604, offsetof(SceneBoxTable, box[178].max_x), 1, 4, 8, 4, -1, "box[178].max_x" },
-    { 18608, offsetof(SceneBoxTable, box[178].max_y), 1, 4, 8, 4, -1, "box[178].max_y" },
-    { 18612, offsetof(SceneBoxTable, box[178].max_z), 1, 4, 8, 4, -1, "box[178].max_z" },
-    { 18668, offsetof(SceneBoxTable, box[179].centre), 3, 4, 8, 4, -1, "box[179].centre" },
-    { 18684, offsetof(SceneBoxTable, box[179].next), 1, 2, 2, 2, -1, "box[179].next" },
-    { 18696, offsetof(SceneBoxTable, box[179].min_x), 1, 4, 8, 4, -1, "box[179].min_x" },
-    { 18700, offsetof(SceneBoxTable, box[179].min_y), 1, 4, 8, 4, -1, "box[179].min_y" },
-    { 18704, offsetof(SceneBoxTable, box[179].min_z), 1, 4, 8, 4, -1, "box[179].min_z" },
-    { 18708, offsetof(SceneBoxTable, box[179].max_x), 1, 4, 8, 4, -1, "box[179].max_x" },
-    { 18712, offsetof(SceneBoxTable, box[179].max_y), 1, 4, 8, 4, -1, "box[179].max_y" },
-    { 18716, offsetof(SceneBoxTable, box[179].max_z), 1, 4, 8, 4, -1, "box[179].max_z" },
-    { 18772, offsetof(SceneBoxTable, box[180].centre), 3, 4, 8, 4, -1, "box[180].centre" },
-    { 18788, offsetof(SceneBoxTable, box[180].next), 1, 2, 2, 2, -1, "box[180].next" },
-    { 18800, offsetof(SceneBoxTable, box[180].min_x), 1, 4, 8, 4, -1, "box[180].min_x" },
-    { 18804, offsetof(SceneBoxTable, box[180].min_y), 1, 4, 8, 4, -1, "box[180].min_y" },
-    { 18808, offsetof(SceneBoxTable, box[180].min_z), 1, 4, 8, 4, -1, "box[180].min_z" },
-    { 18812, offsetof(SceneBoxTable, box[180].max_x), 1, 4, 8, 4, -1, "box[180].max_x" },
-    { 18816, offsetof(SceneBoxTable, box[180].max_y), 1, 4, 8, 4, -1, "box[180].max_y" },
-    { 18820, offsetof(SceneBoxTable, box[180].max_z), 1, 4, 8, 4, -1, "box[180].max_z" },
-    { 18876, offsetof(SceneBoxTable, box[181].centre), 3, 4, 8, 4, -1, "box[181].centre" },
-    { 18892, offsetof(SceneBoxTable, box[181].next), 1, 2, 2, 2, -1, "box[181].next" },
-    { 18904, offsetof(SceneBoxTable, box[181].min_x), 1, 4, 8, 4, -1, "box[181].min_x" },
-    { 18908, offsetof(SceneBoxTable, box[181].min_y), 1, 4, 8, 4, -1, "box[181].min_y" },
-    { 18912, offsetof(SceneBoxTable, box[181].min_z), 1, 4, 8, 4, -1, "box[181].min_z" },
-    { 18916, offsetof(SceneBoxTable, box[181].max_x), 1, 4, 8, 4, -1, "box[181].max_x" },
-    { 18920, offsetof(SceneBoxTable, box[181].max_y), 1, 4, 8, 4, -1, "box[181].max_y" },
-    { 18924, offsetof(SceneBoxTable, box[181].max_z), 1, 4, 8, 4, -1, "box[181].max_z" },
-    { 18980, offsetof(SceneBoxTable, box[182].centre), 3, 4, 8, 4, -1, "box[182].centre" },
-    { 18996, offsetof(SceneBoxTable, box[182].next), 1, 2, 2, 2, -1, "box[182].next" },
-    { 19008, offsetof(SceneBoxTable, box[182].min_x), 1, 4, 8, 4, -1, "box[182].min_x" },
-    { 19012, offsetof(SceneBoxTable, box[182].min_y), 1, 4, 8, 4, -1, "box[182].min_y" },
-    { 19016, offsetof(SceneBoxTable, box[182].min_z), 1, 4, 8, 4, -1, "box[182].min_z" },
-    { 19020, offsetof(SceneBoxTable, box[182].max_x), 1, 4, 8, 4, -1, "box[182].max_x" },
-    { 19024, offsetof(SceneBoxTable, box[182].max_y), 1, 4, 8, 4, -1, "box[182].max_y" },
-    { 19028, offsetof(SceneBoxTable, box[182].max_z), 1, 4, 8, 4, -1, "box[182].max_z" },
-    { 19084, offsetof(SceneBoxTable, box[183].centre), 3, 4, 8, 4, -1, "box[183].centre" },
-    { 19100, offsetof(SceneBoxTable, box[183].next), 1, 2, 2, 2, -1, "box[183].next" },
-    { 19112, offsetof(SceneBoxTable, box[183].min_x), 1, 4, 8, 4, -1, "box[183].min_x" },
-    { 19116, offsetof(SceneBoxTable, box[183].min_y), 1, 4, 8, 4, -1, "box[183].min_y" },
-    { 19120, offsetof(SceneBoxTable, box[183].min_z), 1, 4, 8, 4, -1, "box[183].min_z" },
-    { 19124, offsetof(SceneBoxTable, box[183].max_x), 1, 4, 8, 4, -1, "box[183].max_x" },
-    { 19128, offsetof(SceneBoxTable, box[183].max_y), 1, 4, 8, 4, -1, "box[183].max_y" },
-    { 19132, offsetof(SceneBoxTable, box[183].max_z), 1, 4, 8, 4, -1, "box[183].max_z" },
-    { 19188, offsetof(SceneBoxTable, box[184].centre), 3, 4, 8, 4, -1, "box[184].centre" },
-    { 19204, offsetof(SceneBoxTable, box[184].next), 1, 2, 2, 2, -1, "box[184].next" },
-    { 19216, offsetof(SceneBoxTable, box[184].min_x), 1, 4, 8, 4, -1, "box[184].min_x" },
-    { 19220, offsetof(SceneBoxTable, box[184].min_y), 1, 4, 8, 4, -1, "box[184].min_y" },
-    { 19224, offsetof(SceneBoxTable, box[184].min_z), 1, 4, 8, 4, -1, "box[184].min_z" },
-    { 19228, offsetof(SceneBoxTable, box[184].max_x), 1, 4, 8, 4, -1, "box[184].max_x" },
-    { 19232, offsetof(SceneBoxTable, box[184].max_y), 1, 4, 8, 4, -1, "box[184].max_y" },
-    { 19236, offsetof(SceneBoxTable, box[184].max_z), 1, 4, 8, 4, -1, "box[184].max_z" },
-    { 19292, offsetof(SceneBoxTable, box[185].centre), 3, 4, 8, 4, -1, "box[185].centre" },
-    { 19308, offsetof(SceneBoxTable, box[185].next), 1, 2, 2, 2, -1, "box[185].next" },
-    { 19320, offsetof(SceneBoxTable, box[185].min_x), 1, 4, 8, 4, -1, "box[185].min_x" },
-    { 19324, offsetof(SceneBoxTable, box[185].min_y), 1, 4, 8, 4, -1, "box[185].min_y" },
-    { 19328, offsetof(SceneBoxTable, box[185].min_z), 1, 4, 8, 4, -1, "box[185].min_z" },
-    { 19332, offsetof(SceneBoxTable, box[185].max_x), 1, 4, 8, 4, -1, "box[185].max_x" },
-    { 19336, offsetof(SceneBoxTable, box[185].max_y), 1, 4, 8, 4, -1, "box[185].max_y" },
-    { 19340, offsetof(SceneBoxTable, box[185].max_z), 1, 4, 8, 4, -1, "box[185].max_z" },
-    { 19396, offsetof(SceneBoxTable, box[186].centre), 3, 4, 8, 4, -1, "box[186].centre" },
-    { 19412, offsetof(SceneBoxTable, box[186].next), 1, 2, 2, 2, -1, "box[186].next" },
-    { 19424, offsetof(SceneBoxTable, box[186].min_x), 1, 4, 8, 4, -1, "box[186].min_x" },
-    { 19428, offsetof(SceneBoxTable, box[186].min_y), 1, 4, 8, 4, -1, "box[186].min_y" },
-    { 19432, offsetof(SceneBoxTable, box[186].min_z), 1, 4, 8, 4, -1, "box[186].min_z" },
-    { 19436, offsetof(SceneBoxTable, box[186].max_x), 1, 4, 8, 4, -1, "box[186].max_x" },
-    { 19440, offsetof(SceneBoxTable, box[186].max_y), 1, 4, 8, 4, -1, "box[186].max_y" },
-    { 19444, offsetof(SceneBoxTable, box[186].max_z), 1, 4, 8, 4, -1, "box[186].max_z" },
-    { 19500, offsetof(SceneBoxTable, box[187].centre), 3, 4, 8, 4, -1, "box[187].centre" },
-    { 19516, offsetof(SceneBoxTable, box[187].next), 1, 2, 2, 2, -1, "box[187].next" },
-    { 19528, offsetof(SceneBoxTable, box[187].min_x), 1, 4, 8, 4, -1, "box[187].min_x" },
-    { 19532, offsetof(SceneBoxTable, box[187].min_y), 1, 4, 8, 4, -1, "box[187].min_y" },
-    { 19536, offsetof(SceneBoxTable, box[187].min_z), 1, 4, 8, 4, -1, "box[187].min_z" },
-    { 19540, offsetof(SceneBoxTable, box[187].max_x), 1, 4, 8, 4, -1, "box[187].max_x" },
-    { 19544, offsetof(SceneBoxTable, box[187].max_y), 1, 4, 8, 4, -1, "box[187].max_y" },
-    { 19548, offsetof(SceneBoxTable, box[187].max_z), 1, 4, 8, 4, -1, "box[187].max_z" },
-    { 19604, offsetof(SceneBoxTable, box[188].centre), 3, 4, 8, 4, -1, "box[188].centre" },
-    { 19620, offsetof(SceneBoxTable, box[188].next), 1, 2, 2, 2, -1, "box[188].next" },
-    { 19632, offsetof(SceneBoxTable, box[188].min_x), 1, 4, 8, 4, -1, "box[188].min_x" },
-    { 19636, offsetof(SceneBoxTable, box[188].min_y), 1, 4, 8, 4, -1, "box[188].min_y" },
-    { 19640, offsetof(SceneBoxTable, box[188].min_z), 1, 4, 8, 4, -1, "box[188].min_z" },
-    { 19644, offsetof(SceneBoxTable, box[188].max_x), 1, 4, 8, 4, -1, "box[188].max_x" },
-    { 19648, offsetof(SceneBoxTable, box[188].max_y), 1, 4, 8, 4, -1, "box[188].max_y" },
-    { 19652, offsetof(SceneBoxTable, box[188].max_z), 1, 4, 8, 4, -1, "box[188].max_z" },
-    { 19708, offsetof(SceneBoxTable, box[189].centre), 3, 4, 8, 4, -1, "box[189].centre" },
-    { 19724, offsetof(SceneBoxTable, box[189].next), 1, 2, 2, 2, -1, "box[189].next" },
-    { 19736, offsetof(SceneBoxTable, box[189].min_x), 1, 4, 8, 4, -1, "box[189].min_x" },
-    { 19740, offsetof(SceneBoxTable, box[189].min_y), 1, 4, 8, 4, -1, "box[189].min_y" },
-    { 19744, offsetof(SceneBoxTable, box[189].min_z), 1, 4, 8, 4, -1, "box[189].min_z" },
-    { 19748, offsetof(SceneBoxTable, box[189].max_x), 1, 4, 8, 4, -1, "box[189].max_x" },
-    { 19752, offsetof(SceneBoxTable, box[189].max_y), 1, 4, 8, 4, -1, "box[189].max_y" },
-    { 19756, offsetof(SceneBoxTable, box[189].max_z), 1, 4, 8, 4, -1, "box[189].max_z" },
-    { 19812, offsetof(SceneBoxTable, box[190].centre), 3, 4, 8, 4, -1, "box[190].centre" },
-    { 19828, offsetof(SceneBoxTable, box[190].next), 1, 2, 2, 2, -1, "box[190].next" },
-    { 19840, offsetof(SceneBoxTable, box[190].min_x), 1, 4, 8, 4, -1, "box[190].min_x" },
-    { 19844, offsetof(SceneBoxTable, box[190].min_y), 1, 4, 8, 4, -1, "box[190].min_y" },
-    { 19848, offsetof(SceneBoxTable, box[190].min_z), 1, 4, 8, 4, -1, "box[190].min_z" },
-    { 19852, offsetof(SceneBoxTable, box[190].max_x), 1, 4, 8, 4, -1, "box[190].max_x" },
-    { 19856, offsetof(SceneBoxTable, box[190].max_y), 1, 4, 8, 4, -1, "box[190].max_y" },
-    { 19860, offsetof(SceneBoxTable, box[190].max_z), 1, 4, 8, 4, -1, "box[190].max_z" },
-    { 19916, offsetof(SceneBoxTable, box[191].centre), 3, 4, 8, 4, -1, "box[191].centre" },
-    { 19932, offsetof(SceneBoxTable, box[191].next), 1, 2, 2, 2, -1, "box[191].next" },
-    { 19944, offsetof(SceneBoxTable, box[191].min_x), 1, 4, 8, 4, -1, "box[191].min_x" },
-    { 19948, offsetof(SceneBoxTable, box[191].min_y), 1, 4, 8, 4, -1, "box[191].min_y" },
-    { 19952, offsetof(SceneBoxTable, box[191].min_z), 1, 4, 8, 4, -1, "box[191].min_z" },
-    { 19956, offsetof(SceneBoxTable, box[191].max_x), 1, 4, 8, 4, -1, "box[191].max_x" },
-    { 19960, offsetof(SceneBoxTable, box[191].max_y), 1, 4, 8, 4, -1, "box[191].max_y" },
-    { 19964, offsetof(SceneBoxTable, box[191].max_z), 1, 4, 8, 4, -1, "box[191].max_z" },
-    { 20020, offsetof(SceneBoxTable, box[192].centre), 3, 4, 8, 4, -1, "box[192].centre" },
-    { 20036, offsetof(SceneBoxTable, box[192].next), 1, 2, 2, 2, -1, "box[192].next" },
-    { 20048, offsetof(SceneBoxTable, box[192].min_x), 1, 4, 8, 4, -1, "box[192].min_x" },
-    { 20052, offsetof(SceneBoxTable, box[192].min_y), 1, 4, 8, 4, -1, "box[192].min_y" },
-    { 20056, offsetof(SceneBoxTable, box[192].min_z), 1, 4, 8, 4, -1, "box[192].min_z" },
-    { 20060, offsetof(SceneBoxTable, box[192].max_x), 1, 4, 8, 4, -1, "box[192].max_x" },
-    { 20064, offsetof(SceneBoxTable, box[192].max_y), 1, 4, 8, 4, -1, "box[192].max_y" },
-    { 20068, offsetof(SceneBoxTable, box[192].max_z), 1, 4, 8, 4, -1, "box[192].max_z" },
-    { 20124, offsetof(SceneBoxTable, box[193].centre), 3, 4, 8, 4, -1, "box[193].centre" },
-    { 20140, offsetof(SceneBoxTable, box[193].next), 1, 2, 2, 2, -1, "box[193].next" },
-    { 20152, offsetof(SceneBoxTable, box[193].min_x), 1, 4, 8, 4, -1, "box[193].min_x" },
-    { 20156, offsetof(SceneBoxTable, box[193].min_y), 1, 4, 8, 4, -1, "box[193].min_y" },
-    { 20160, offsetof(SceneBoxTable, box[193].min_z), 1, 4, 8, 4, -1, "box[193].min_z" },
-    { 20164, offsetof(SceneBoxTable, box[193].max_x), 1, 4, 8, 4, -1, "box[193].max_x" },
-    { 20168, offsetof(SceneBoxTable, box[193].max_y), 1, 4, 8, 4, -1, "box[193].max_y" },
-    { 20172, offsetof(SceneBoxTable, box[193].max_z), 1, 4, 8, 4, -1, "box[193].max_z" },
-    { 20228, offsetof(SceneBoxTable, box[194].centre), 3, 4, 8, 4, -1, "box[194].centre" },
-    { 20244, offsetof(SceneBoxTable, box[194].next), 1, 2, 2, 2, -1, "box[194].next" },
-    { 20256, offsetof(SceneBoxTable, box[194].min_x), 1, 4, 8, 4, -1, "box[194].min_x" },
-    { 20260, offsetof(SceneBoxTable, box[194].min_y), 1, 4, 8, 4, -1, "box[194].min_y" },
-    { 20264, offsetof(SceneBoxTable, box[194].min_z), 1, 4, 8, 4, -1, "box[194].min_z" },
-    { 20268, offsetof(SceneBoxTable, box[194].max_x), 1, 4, 8, 4, -1, "box[194].max_x" },
-    { 20272, offsetof(SceneBoxTable, box[194].max_y), 1, 4, 8, 4, -1, "box[194].max_y" },
-    { 20276, offsetof(SceneBoxTable, box[194].max_z), 1, 4, 8, 4, -1, "box[194].max_z" },
-    { 20332, offsetof(SceneBoxTable, box[195].centre), 3, 4, 8, 4, -1, "box[195].centre" },
-    { 20348, offsetof(SceneBoxTable, box[195].next), 1, 2, 2, 2, -1, "box[195].next" },
-    { 20360, offsetof(SceneBoxTable, box[195].min_x), 1, 4, 8, 4, -1, "box[195].min_x" },
-    { 20364, offsetof(SceneBoxTable, box[195].min_y), 1, 4, 8, 4, -1, "box[195].min_y" },
-    { 20368, offsetof(SceneBoxTable, box[195].min_z), 1, 4, 8, 4, -1, "box[195].min_z" },
-    { 20372, offsetof(SceneBoxTable, box[195].max_x), 1, 4, 8, 4, -1, "box[195].max_x" },
-    { 20376, offsetof(SceneBoxTable, box[195].max_y), 1, 4, 8, 4, -1, "box[195].max_y" },
-    { 20380, offsetof(SceneBoxTable, box[195].max_z), 1, 4, 8, 4, -1, "box[195].max_z" },
-    { 20436, offsetof(SceneBoxTable, box[196].centre), 3, 4, 8, 4, -1, "box[196].centre" },
-    { 20452, offsetof(SceneBoxTable, box[196].next), 1, 2, 2, 2, -1, "box[196].next" },
-    { 20464, offsetof(SceneBoxTable, box[196].min_x), 1, 4, 8, 4, -1, "box[196].min_x" },
-    { 20468, offsetof(SceneBoxTable, box[196].min_y), 1, 4, 8, 4, -1, "box[196].min_y" },
-    { 20472, offsetof(SceneBoxTable, box[196].min_z), 1, 4, 8, 4, -1, "box[196].min_z" },
-    { 20476, offsetof(SceneBoxTable, box[196].max_x), 1, 4, 8, 4, -1, "box[196].max_x" },
-    { 20480, offsetof(SceneBoxTable, box[196].max_y), 1, 4, 8, 4, -1, "box[196].max_y" },
-    { 20484, offsetof(SceneBoxTable, box[196].max_z), 1, 4, 8, 4, -1, "box[196].max_z" },
-    { 20540, offsetof(SceneBoxTable, box[197].centre), 3, 4, 8, 4, -1, "box[197].centre" },
-    { 20556, offsetof(SceneBoxTable, box[197].next), 1, 2, 2, 2, -1, "box[197].next" },
-    { 20568, offsetof(SceneBoxTable, box[197].min_x), 1, 4, 8, 4, -1, "box[197].min_x" },
-    { 20572, offsetof(SceneBoxTable, box[197].min_y), 1, 4, 8, 4, -1, "box[197].min_y" },
-    { 20576, offsetof(SceneBoxTable, box[197].min_z), 1, 4, 8, 4, -1, "box[197].min_z" },
-    { 20580, offsetof(SceneBoxTable, box[197].max_x), 1, 4, 8, 4, -1, "box[197].max_x" },
-    { 20584, offsetof(SceneBoxTable, box[197].max_y), 1, 4, 8, 4, -1, "box[197].max_y" },
-    { 20588, offsetof(SceneBoxTable, box[197].max_z), 1, 4, 8, 4, -1, "box[197].max_z" },
-    { 20644, offsetof(SceneBoxTable, box[198].centre), 3, 4, 8, 4, -1, "box[198].centre" },
-    { 20660, offsetof(SceneBoxTable, box[198].next), 1, 2, 2, 2, -1, "box[198].next" },
-    { 20672, offsetof(SceneBoxTable, box[198].min_x), 1, 4, 8, 4, -1, "box[198].min_x" },
-    { 20676, offsetof(SceneBoxTable, box[198].min_y), 1, 4, 8, 4, -1, "box[198].min_y" },
-    { 20680, offsetof(SceneBoxTable, box[198].min_z), 1, 4, 8, 4, -1, "box[198].min_z" },
-    { 20684, offsetof(SceneBoxTable, box[198].max_x), 1, 4, 8, 4, -1, "box[198].max_x" },
-    { 20688, offsetof(SceneBoxTable, box[198].max_y), 1, 4, 8, 4, -1, "box[198].max_y" },
-    { 20692, offsetof(SceneBoxTable, box[198].max_z), 1, 4, 8, 4, -1, "box[198].max_z" },
-    { 20748, offsetof(SceneBoxTable, box[199].centre), 3, 4, 8, 4, -1, "box[199].centre" },
-    { 20764, offsetof(SceneBoxTable, box[199].next), 1, 2, 2, 2, -1, "box[199].next" },
-    { 20776, offsetof(SceneBoxTable, box[199].min_x), 1, 4, 8, 4, -1, "box[199].min_x" },
-    { 20780, offsetof(SceneBoxTable, box[199].min_y), 1, 4, 8, 4, -1, "box[199].min_y" },
-    { 20784, offsetof(SceneBoxTable, box[199].min_z), 1, 4, 8, 4, -1, "box[199].min_z" },
-    { 20788, offsetof(SceneBoxTable, box[199].max_x), 1, 4, 8, 4, -1, "box[199].max_x" },
-    { 20792, offsetof(SceneBoxTable, box[199].max_y), 1, 4, 8, 4, -1, "box[199].max_y" },
-    { 20796, offsetof(SceneBoxTable, box[199].max_z), 1, 4, 8, 4, -1, "box[199].max_z" },
-    { 20852, offsetof(SceneBoxTable, box[200].centre), 3, 4, 8, 4, -1, "box[200].centre" },
-    { 20868, offsetof(SceneBoxTable, box[200].next), 1, 2, 2, 2, -1, "box[200].next" },
-    { 20880, offsetof(SceneBoxTable, box[200].min_x), 1, 4, 8, 4, -1, "box[200].min_x" },
-    { 20884, offsetof(SceneBoxTable, box[200].min_y), 1, 4, 8, 4, -1, "box[200].min_y" },
-    { 20888, offsetof(SceneBoxTable, box[200].min_z), 1, 4, 8, 4, -1, "box[200].min_z" },
-    { 20892, offsetof(SceneBoxTable, box[200].max_x), 1, 4, 8, 4, -1, "box[200].max_x" },
-    { 20896, offsetof(SceneBoxTable, box[200].max_y), 1, 4, 8, 4, -1, "box[200].max_y" },
-    { 20900, offsetof(SceneBoxTable, box[200].max_z), 1, 4, 8, 4, -1, "box[200].max_z" },
-    { 20956, offsetof(SceneBoxTable, box[201].centre), 3, 4, 8, 4, -1, "box[201].centre" },
-    { 20972, offsetof(SceneBoxTable, box[201].next), 1, 2, 2, 2, -1, "box[201].next" },
-    { 20984, offsetof(SceneBoxTable, box[201].min_x), 1, 4, 8, 4, -1, "box[201].min_x" },
-    { 20988, offsetof(SceneBoxTable, box[201].min_y), 1, 4, 8, 4, -1, "box[201].min_y" },
-    { 20992, offsetof(SceneBoxTable, box[201].min_z), 1, 4, 8, 4, -1, "box[201].min_z" },
-    { 20996, offsetof(SceneBoxTable, box[201].max_x), 1, 4, 8, 4, -1, "box[201].max_x" },
-    { 21000, offsetof(SceneBoxTable, box[201].max_y), 1, 4, 8, 4, -1, "box[201].max_y" },
-    { 21004, offsetof(SceneBoxTable, box[201].max_z), 1, 4, 8, 4, -1, "box[201].max_z" },
-    { 21060, offsetof(SceneBoxTable, box[202].centre), 3, 4, 8, 4, -1, "box[202].centre" },
-    { 21076, offsetof(SceneBoxTable, box[202].next), 1, 2, 2, 2, -1, "box[202].next" },
-    { 21088, offsetof(SceneBoxTable, box[202].min_x), 1, 4, 8, 4, -1, "box[202].min_x" },
-    { 21092, offsetof(SceneBoxTable, box[202].min_y), 1, 4, 8, 4, -1, "box[202].min_y" },
-    { 21096, offsetof(SceneBoxTable, box[202].min_z), 1, 4, 8, 4, -1, "box[202].min_z" },
-    { 21100, offsetof(SceneBoxTable, box[202].max_x), 1, 4, 8, 4, -1, "box[202].max_x" },
-    { 21104, offsetof(SceneBoxTable, box[202].max_y), 1, 4, 8, 4, -1, "box[202].max_y" },
-    { 21108, offsetof(SceneBoxTable, box[202].max_z), 1, 4, 8, 4, -1, "box[202].max_z" },
-    { 21164, offsetof(SceneBoxTable, box[203].centre), 3, 4, 8, 4, -1, "box[203].centre" },
-    { 21180, offsetof(SceneBoxTable, box[203].next), 1, 2, 2, 2, -1, "box[203].next" },
-    { 21192, offsetof(SceneBoxTable, box[203].min_x), 1, 4, 8, 4, -1, "box[203].min_x" },
-    { 21196, offsetof(SceneBoxTable, box[203].min_y), 1, 4, 8, 4, -1, "box[203].min_y" },
-    { 21200, offsetof(SceneBoxTable, box[203].min_z), 1, 4, 8, 4, -1, "box[203].min_z" },
-    { 21204, offsetof(SceneBoxTable, box[203].max_x), 1, 4, 8, 4, -1, "box[203].max_x" },
-    { 21208, offsetof(SceneBoxTable, box[203].max_y), 1, 4, 8, 4, -1, "box[203].max_y" },
-    { 21212, offsetof(SceneBoxTable, box[203].max_z), 1, 4, 8, 4, -1, "box[203].max_z" },
-    { 21268, offsetof(SceneBoxTable, box[204].centre), 3, 4, 8, 4, -1, "box[204].centre" },
-    { 21284, offsetof(SceneBoxTable, box[204].next), 1, 2, 2, 2, -1, "box[204].next" },
-    { 21296, offsetof(SceneBoxTable, box[204].min_x), 1, 4, 8, 4, -1, "box[204].min_x" },
-    { 21300, offsetof(SceneBoxTable, box[204].min_y), 1, 4, 8, 4, -1, "box[204].min_y" },
-    { 21304, offsetof(SceneBoxTable, box[204].min_z), 1, 4, 8, 4, -1, "box[204].min_z" },
-    { 21308, offsetof(SceneBoxTable, box[204].max_x), 1, 4, 8, 4, -1, "box[204].max_x" },
-    { 21312, offsetof(SceneBoxTable, box[204].max_y), 1, 4, 8, 4, -1, "box[204].max_y" },
-    { 21316, offsetof(SceneBoxTable, box[204].max_z), 1, 4, 8, 4, -1, "box[204].max_z" },
-    { 21372, offsetof(SceneBoxTable, box[205].centre), 3, 4, 8, 4, -1, "box[205].centre" },
-    { 21388, offsetof(SceneBoxTable, box[205].next), 1, 2, 2, 2, -1, "box[205].next" },
-    { 21400, offsetof(SceneBoxTable, box[205].min_x), 1, 4, 8, 4, -1, "box[205].min_x" },
-    { 21404, offsetof(SceneBoxTable, box[205].min_y), 1, 4, 8, 4, -1, "box[205].min_y" },
-    { 21408, offsetof(SceneBoxTable, box[205].min_z), 1, 4, 8, 4, -1, "box[205].min_z" },
-    { 21412, offsetof(SceneBoxTable, box[205].max_x), 1, 4, 8, 4, -1, "box[205].max_x" },
-    { 21416, offsetof(SceneBoxTable, box[205].max_y), 1, 4, 8, 4, -1, "box[205].max_y" },
-    { 21420, offsetof(SceneBoxTable, box[205].max_z), 1, 4, 8, 4, -1, "box[205].max_z" },
-    { 21476, offsetof(SceneBoxTable, box[206].centre), 3, 4, 8, 4, -1, "box[206].centre" },
-    { 21492, offsetof(SceneBoxTable, box[206].next), 1, 2, 2, 2, -1, "box[206].next" },
-    { 21504, offsetof(SceneBoxTable, box[206].min_x), 1, 4, 8, 4, -1, "box[206].min_x" },
-    { 21508, offsetof(SceneBoxTable, box[206].min_y), 1, 4, 8, 4, -1, "box[206].min_y" },
-    { 21512, offsetof(SceneBoxTable, box[206].min_z), 1, 4, 8, 4, -1, "box[206].min_z" },
-    { 21516, offsetof(SceneBoxTable, box[206].max_x), 1, 4, 8, 4, -1, "box[206].max_x" },
-    { 21520, offsetof(SceneBoxTable, box[206].max_y), 1, 4, 8, 4, -1, "box[206].max_y" },
-    { 21524, offsetof(SceneBoxTable, box[206].max_z), 1, 4, 8, 4, -1, "box[206].max_z" },
-    { 21580, offsetof(SceneBoxTable, box[207].centre), 3, 4, 8, 4, -1, "box[207].centre" },
-    { 21596, offsetof(SceneBoxTable, box[207].next), 1, 2, 2, 2, -1, "box[207].next" },
-    { 21608, offsetof(SceneBoxTable, box[207].min_x), 1, 4, 8, 4, -1, "box[207].min_x" },
-    { 21612, offsetof(SceneBoxTable, box[207].min_y), 1, 4, 8, 4, -1, "box[207].min_y" },
-    { 21616, offsetof(SceneBoxTable, box[207].min_z), 1, 4, 8, 4, -1, "box[207].min_z" },
-    { 21620, offsetof(SceneBoxTable, box[207].max_x), 1, 4, 8, 4, -1, "box[207].max_x" },
-    { 21624, offsetof(SceneBoxTable, box[207].max_y), 1, 4, 8, 4, -1, "box[207].max_y" },
-    { 21628, offsetof(SceneBoxTable, box[207].max_z), 1, 4, 8, 4, -1, "box[207].max_z" },
-    { 21684, offsetof(SceneBoxTable, box[208].centre), 3, 4, 8, 4, -1, "box[208].centre" },
-    { 21700, offsetof(SceneBoxTable, box[208].next), 1, 2, 2, 2, -1, "box[208].next" },
-    { 21712, offsetof(SceneBoxTable, box[208].min_x), 1, 4, 8, 4, -1, "box[208].min_x" },
-    { 21716, offsetof(SceneBoxTable, box[208].min_y), 1, 4, 8, 4, -1, "box[208].min_y" },
-    { 21720, offsetof(SceneBoxTable, box[208].min_z), 1, 4, 8, 4, -1, "box[208].min_z" },
-    { 21724, offsetof(SceneBoxTable, box[208].max_x), 1, 4, 8, 4, -1, "box[208].max_x" },
-    { 21728, offsetof(SceneBoxTable, box[208].max_y), 1, 4, 8, 4, -1, "box[208].max_y" },
-    { 21732, offsetof(SceneBoxTable, box[208].max_z), 1, 4, 8, 4, -1, "box[208].max_z" },
-    { 21788, offsetof(SceneBoxTable, box[209].centre), 3, 4, 8, 4, -1, "box[209].centre" },
-    { 21804, offsetof(SceneBoxTable, box[209].next), 1, 2, 2, 2, -1, "box[209].next" },
-    { 21816, offsetof(SceneBoxTable, box[209].min_x), 1, 4, 8, 4, -1, "box[209].min_x" },
-    { 21820, offsetof(SceneBoxTable, box[209].min_y), 1, 4, 8, 4, -1, "box[209].min_y" },
-    { 21824, offsetof(SceneBoxTable, box[209].min_z), 1, 4, 8, 4, -1, "box[209].min_z" },
-    { 21828, offsetof(SceneBoxTable, box[209].max_x), 1, 4, 8, 4, -1, "box[209].max_x" },
-    { 21832, offsetof(SceneBoxTable, box[209].max_y), 1, 4, 8, 4, -1, "box[209].max_y" },
-    { 21836, offsetof(SceneBoxTable, box[209].max_z), 1, 4, 8, 4, -1, "box[209].max_z" },
-    { 21892, offsetof(SceneBoxTable, box[210].centre), 3, 4, 8, 4, -1, "box[210].centre" },
-    { 21908, offsetof(SceneBoxTable, box[210].next), 1, 2, 2, 2, -1, "box[210].next" },
-    { 21920, offsetof(SceneBoxTable, box[210].min_x), 1, 4, 8, 4, -1, "box[210].min_x" },
-    { 21924, offsetof(SceneBoxTable, box[210].min_y), 1, 4, 8, 4, -1, "box[210].min_y" },
-    { 21928, offsetof(SceneBoxTable, box[210].min_z), 1, 4, 8, 4, -1, "box[210].min_z" },
-    { 21932, offsetof(SceneBoxTable, box[210].max_x), 1, 4, 8, 4, -1, "box[210].max_x" },
-    { 21936, offsetof(SceneBoxTable, box[210].max_y), 1, 4, 8, 4, -1, "box[210].max_y" },
-    { 21940, offsetof(SceneBoxTable, box[210].max_z), 1, 4, 8, 4, -1, "box[210].max_z" },
-    { 21996, offsetof(SceneBoxTable, box[211].centre), 3, 4, 8, 4, -1, "box[211].centre" },
-    { 22012, offsetof(SceneBoxTable, box[211].next), 1, 2, 2, 2, -1, "box[211].next" },
-    { 22024, offsetof(SceneBoxTable, box[211].min_x), 1, 4, 8, 4, -1, "box[211].min_x" },
-    { 22028, offsetof(SceneBoxTable, box[211].min_y), 1, 4, 8, 4, -1, "box[211].min_y" },
-    { 22032, offsetof(SceneBoxTable, box[211].min_z), 1, 4, 8, 4, -1, "box[211].min_z" },
-    { 22036, offsetof(SceneBoxTable, box[211].max_x), 1, 4, 8, 4, -1, "box[211].max_x" },
-    { 22040, offsetof(SceneBoxTable, box[211].max_y), 1, 4, 8, 4, -1, "box[211].max_y" },
-    { 22044, offsetof(SceneBoxTable, box[211].max_z), 1, 4, 8, 4, -1, "box[211].max_z" },
-    { 22100, offsetof(SceneBoxTable, box[212].centre), 3, 4, 8, 4, -1, "box[212].centre" },
-    { 22116, offsetof(SceneBoxTable, box[212].next), 1, 2, 2, 2, -1, "box[212].next" },
-    { 22128, offsetof(SceneBoxTable, box[212].min_x), 1, 4, 8, 4, -1, "box[212].min_x" },
-    { 22132, offsetof(SceneBoxTable, box[212].min_y), 1, 4, 8, 4, -1, "box[212].min_y" },
-    { 22136, offsetof(SceneBoxTable, box[212].min_z), 1, 4, 8, 4, -1, "box[212].min_z" },
-    { 22140, offsetof(SceneBoxTable, box[212].max_x), 1, 4, 8, 4, -1, "box[212].max_x" },
-    { 22144, offsetof(SceneBoxTable, box[212].max_y), 1, 4, 8, 4, -1, "box[212].max_y" },
-    { 22148, offsetof(SceneBoxTable, box[212].max_z), 1, 4, 8, 4, -1, "box[212].max_z" },
-    { 22204, offsetof(SceneBoxTable, box[213].centre), 3, 4, 8, 4, -1, "box[213].centre" },
-    { 22220, offsetof(SceneBoxTable, box[213].next), 1, 2, 2, 2, -1, "box[213].next" },
-    { 22232, offsetof(SceneBoxTable, box[213].min_x), 1, 4, 8, 4, -1, "box[213].min_x" },
-    { 22236, offsetof(SceneBoxTable, box[213].min_y), 1, 4, 8, 4, -1, "box[213].min_y" },
-    { 22240, offsetof(SceneBoxTable, box[213].min_z), 1, 4, 8, 4, -1, "box[213].min_z" },
-    { 22244, offsetof(SceneBoxTable, box[213].max_x), 1, 4, 8, 4, -1, "box[213].max_x" },
-    { 22248, offsetof(SceneBoxTable, box[213].max_y), 1, 4, 8, 4, -1, "box[213].max_y" },
-    { 22252, offsetof(SceneBoxTable, box[213].max_z), 1, 4, 8, 4, -1, "box[213].max_z" },
-    { 22308, offsetof(SceneBoxTable, box[214].centre), 3, 4, 8, 4, -1, "box[214].centre" },
-    { 22324, offsetof(SceneBoxTable, box[214].next), 1, 2, 2, 2, -1, "box[214].next" },
-    { 22336, offsetof(SceneBoxTable, box[214].min_x), 1, 4, 8, 4, -1, "box[214].min_x" },
-    { 22340, offsetof(SceneBoxTable, box[214].min_y), 1, 4, 8, 4, -1, "box[214].min_y" },
-    { 22344, offsetof(SceneBoxTable, box[214].min_z), 1, 4, 8, 4, -1, "box[214].min_z" },
-    { 22348, offsetof(SceneBoxTable, box[214].max_x), 1, 4, 8, 4, -1, "box[214].max_x" },
-    { 22352, offsetof(SceneBoxTable, box[214].max_y), 1, 4, 8, 4, -1, "box[214].max_y" },
-    { 22356, offsetof(SceneBoxTable, box[214].max_z), 1, 4, 8, 4, -1, "box[214].max_z" },
-    { 22412, offsetof(SceneBoxTable, box[215].centre), 3, 4, 8, 4, -1, "box[215].centre" },
-    { 22428, offsetof(SceneBoxTable, box[215].next), 1, 2, 2, 2, -1, "box[215].next" },
-    { 22440, offsetof(SceneBoxTable, box[215].min_x), 1, 4, 8, 4, -1, "box[215].min_x" },
-    { 22444, offsetof(SceneBoxTable, box[215].min_y), 1, 4, 8, 4, -1, "box[215].min_y" },
-    { 22448, offsetof(SceneBoxTable, box[215].min_z), 1, 4, 8, 4, -1, "box[215].min_z" },
-    { 22452, offsetof(SceneBoxTable, box[215].max_x), 1, 4, 8, 4, -1, "box[215].max_x" },
-    { 22456, offsetof(SceneBoxTable, box[215].max_y), 1, 4, 8, 4, -1, "box[215].max_y" },
-    { 22460, offsetof(SceneBoxTable, box[215].max_z), 1, 4, 8, 4, -1, "box[215].max_z" },
-    { 22516, offsetof(SceneBoxTable, box[216].centre), 3, 4, 8, 4, -1, "box[216].centre" },
-    { 22532, offsetof(SceneBoxTable, box[216].next), 1, 2, 2, 2, -1, "box[216].next" },
-    { 22544, offsetof(SceneBoxTable, box[216].min_x), 1, 4, 8, 4, -1, "box[216].min_x" },
-    { 22548, offsetof(SceneBoxTable, box[216].min_y), 1, 4, 8, 4, -1, "box[216].min_y" },
-    { 22552, offsetof(SceneBoxTable, box[216].min_z), 1, 4, 8, 4, -1, "box[216].min_z" },
-    { 22556, offsetof(SceneBoxTable, box[216].max_x), 1, 4, 8, 4, -1, "box[216].max_x" },
-    { 22560, offsetof(SceneBoxTable, box[216].max_y), 1, 4, 8, 4, -1, "box[216].max_y" },
-    { 22564, offsetof(SceneBoxTable, box[216].max_z), 1, 4, 8, 4, -1, "box[216].max_z" },
-    { 22620, offsetof(SceneBoxTable, box[217].centre), 3, 4, 8, 4, -1, "box[217].centre" },
-    { 22636, offsetof(SceneBoxTable, box[217].next), 1, 2, 2, 2, -1, "box[217].next" },
-    { 22648, offsetof(SceneBoxTable, box[217].min_x), 1, 4, 8, 4, -1, "box[217].min_x" },
-    { 22652, offsetof(SceneBoxTable, box[217].min_y), 1, 4, 8, 4, -1, "box[217].min_y" },
-    { 22656, offsetof(SceneBoxTable, box[217].min_z), 1, 4, 8, 4, -1, "box[217].min_z" },
-    { 22660, offsetof(SceneBoxTable, box[217].max_x), 1, 4, 8, 4, -1, "box[217].max_x" },
-    { 22664, offsetof(SceneBoxTable, box[217].max_y), 1, 4, 8, 4, -1, "box[217].max_y" },
-    { 22668, offsetof(SceneBoxTable, box[217].max_z), 1, 4, 8, 4, -1, "box[217].max_z" },
-    { 22724, offsetof(SceneBoxTable, box[218].centre), 3, 4, 8, 4, -1, "box[218].centre" },
-    { 22740, offsetof(SceneBoxTable, box[218].next), 1, 2, 2, 2, -1, "box[218].next" },
-    { 22752, offsetof(SceneBoxTable, box[218].min_x), 1, 4, 8, 4, -1, "box[218].min_x" },
-    { 22756, offsetof(SceneBoxTable, box[218].min_y), 1, 4, 8, 4, -1, "box[218].min_y" },
-    { 22760, offsetof(SceneBoxTable, box[218].min_z), 1, 4, 8, 4, -1, "box[218].min_z" },
-    { 22764, offsetof(SceneBoxTable, box[218].max_x), 1, 4, 8, 4, -1, "box[218].max_x" },
-    { 22768, offsetof(SceneBoxTable, box[218].max_y), 1, 4, 8, 4, -1, "box[218].max_y" },
-    { 22772, offsetof(SceneBoxTable, box[218].max_z), 1, 4, 8, 4, -1, "box[218].max_z" },
-    { 22828, offsetof(SceneBoxTable, box[219].centre), 3, 4, 8, 4, -1, "box[219].centre" },
-    { 22844, offsetof(SceneBoxTable, box[219].next), 1, 2, 2, 2, -1, "box[219].next" },
-    { 22856, offsetof(SceneBoxTable, box[219].min_x), 1, 4, 8, 4, -1, "box[219].min_x" },
-    { 22860, offsetof(SceneBoxTable, box[219].min_y), 1, 4, 8, 4, -1, "box[219].min_y" },
-    { 22864, offsetof(SceneBoxTable, box[219].min_z), 1, 4, 8, 4, -1, "box[219].min_z" },
-    { 22868, offsetof(SceneBoxTable, box[219].max_x), 1, 4, 8, 4, -1, "box[219].max_x" },
-    { 22872, offsetof(SceneBoxTable, box[219].max_y), 1, 4, 8, 4, -1, "box[219].max_y" },
-    { 22876, offsetof(SceneBoxTable, box[219].max_z), 1, 4, 8, 4, -1, "box[219].max_z" },
-    { 22932, offsetof(SceneBoxTable, box[220].centre), 3, 4, 8, 4, -1, "box[220].centre" },
-    { 22948, offsetof(SceneBoxTable, box[220].next), 1, 2, 2, 2, -1, "box[220].next" },
-    { 22960, offsetof(SceneBoxTable, box[220].min_x), 1, 4, 8, 4, -1, "box[220].min_x" },
-    { 22964, offsetof(SceneBoxTable, box[220].min_y), 1, 4, 8, 4, -1, "box[220].min_y" },
-    { 22968, offsetof(SceneBoxTable, box[220].min_z), 1, 4, 8, 4, -1, "box[220].min_z" },
-    { 22972, offsetof(SceneBoxTable, box[220].max_x), 1, 4, 8, 4, -1, "box[220].max_x" },
-    { 22976, offsetof(SceneBoxTable, box[220].max_y), 1, 4, 8, 4, -1, "box[220].max_y" },
-    { 22980, offsetof(SceneBoxTable, box[220].max_z), 1, 4, 8, 4, -1, "box[220].max_z" },
-    { 23036, offsetof(SceneBoxTable, box[221].centre), 3, 4, 8, 4, -1, "box[221].centre" },
-    { 23052, offsetof(SceneBoxTable, box[221].next), 1, 2, 2, 2, -1, "box[221].next" },
-    { 23064, offsetof(SceneBoxTable, box[221].min_x), 1, 4, 8, 4, -1, "box[221].min_x" },
-    { 23068, offsetof(SceneBoxTable, box[221].min_y), 1, 4, 8, 4, -1, "box[221].min_y" },
-    { 23072, offsetof(SceneBoxTable, box[221].min_z), 1, 4, 8, 4, -1, "box[221].min_z" },
-    { 23076, offsetof(SceneBoxTable, box[221].max_x), 1, 4, 8, 4, -1, "box[221].max_x" },
-    { 23080, offsetof(SceneBoxTable, box[221].max_y), 1, 4, 8, 4, -1, "box[221].max_y" },
-    { 23084, offsetof(SceneBoxTable, box[221].max_z), 1, 4, 8, 4, -1, "box[221].max_z" },
-    { 23140, offsetof(SceneBoxTable, box[222].centre), 3, 4, 8, 4, -1, "box[222].centre" },
-    { 23156, offsetof(SceneBoxTable, box[222].next), 1, 2, 2, 2, -1, "box[222].next" },
-    { 23168, offsetof(SceneBoxTable, box[222].min_x), 1, 4, 8, 4, -1, "box[222].min_x" },
-    { 23172, offsetof(SceneBoxTable, box[222].min_y), 1, 4, 8, 4, -1, "box[222].min_y" },
-    { 23176, offsetof(SceneBoxTable, box[222].min_z), 1, 4, 8, 4, -1, "box[222].min_z" },
-    { 23180, offsetof(SceneBoxTable, box[222].max_x), 1, 4, 8, 4, -1, "box[222].max_x" },
-    { 23184, offsetof(SceneBoxTable, box[222].max_y), 1, 4, 8, 4, -1, "box[222].max_y" },
-    { 23188, offsetof(SceneBoxTable, box[222].max_z), 1, 4, 8, 4, -1, "box[222].max_z" },
-    { 23244, offsetof(SceneBoxTable, box[223].centre), 3, 4, 8, 4, -1, "box[223].centre" },
-    { 23260, offsetof(SceneBoxTable, box[223].next), 1, 2, 2, 2, -1, "box[223].next" },
-    { 23272, offsetof(SceneBoxTable, box[223].min_x), 1, 4, 8, 4, -1, "box[223].min_x" },
-    { 23276, offsetof(SceneBoxTable, box[223].min_y), 1, 4, 8, 4, -1, "box[223].min_y" },
-    { 23280, offsetof(SceneBoxTable, box[223].min_z), 1, 4, 8, 4, -1, "box[223].min_z" },
-    { 23284, offsetof(SceneBoxTable, box[223].max_x), 1, 4, 8, 4, -1, "box[223].max_x" },
-    { 23288, offsetof(SceneBoxTable, box[223].max_y), 1, 4, 8, 4, -1, "box[223].max_y" },
-    { 23292, offsetof(SceneBoxTable, box[223].max_z), 1, 4, 8, 4, -1, "box[223].max_z" },
-    { 23348, offsetof(SceneBoxTable, box[224].centre), 3, 4, 8, 4, -1, "box[224].centre" },
-    { 23364, offsetof(SceneBoxTable, box[224].next), 1, 2, 2, 2, -1, "box[224].next" },
-    { 23376, offsetof(SceneBoxTable, box[224].min_x), 1, 4, 8, 4, -1, "box[224].min_x" },
-    { 23380, offsetof(SceneBoxTable, box[224].min_y), 1, 4, 8, 4, -1, "box[224].min_y" },
-    { 23384, offsetof(SceneBoxTable, box[224].min_z), 1, 4, 8, 4, -1, "box[224].min_z" },
-    { 23388, offsetof(SceneBoxTable, box[224].max_x), 1, 4, 8, 4, -1, "box[224].max_x" },
-    { 23392, offsetof(SceneBoxTable, box[224].max_y), 1, 4, 8, 4, -1, "box[224].max_y" },
-    { 23396, offsetof(SceneBoxTable, box[224].max_z), 1, 4, 8, 4, -1, "box[224].max_z" },
-    { 23452, offsetof(SceneBoxTable, box[225].centre), 3, 4, 8, 4, -1, "box[225].centre" },
-    { 23468, offsetof(SceneBoxTable, box[225].next), 1, 2, 2, 2, -1, "box[225].next" },
-    { 23480, offsetof(SceneBoxTable, box[225].min_x), 1, 4, 8, 4, -1, "box[225].min_x" },
-    { 23484, offsetof(SceneBoxTable, box[225].min_y), 1, 4, 8, 4, -1, "box[225].min_y" },
-    { 23488, offsetof(SceneBoxTable, box[225].min_z), 1, 4, 8, 4, -1, "box[225].min_z" },
-    { 23492, offsetof(SceneBoxTable, box[225].max_x), 1, 4, 8, 4, -1, "box[225].max_x" },
-    { 23496, offsetof(SceneBoxTable, box[225].max_y), 1, 4, 8, 4, -1, "box[225].max_y" },
-    { 23500, offsetof(SceneBoxTable, box[225].max_z), 1, 4, 8, 4, -1, "box[225].max_z" },
-    { 23556, offsetof(SceneBoxTable, box[226].centre), 3, 4, 8, 4, -1, "box[226].centre" },
-    { 23572, offsetof(SceneBoxTable, box[226].next), 1, 2, 2, 2, -1, "box[226].next" },
-    { 23584, offsetof(SceneBoxTable, box[226].min_x), 1, 4, 8, 4, -1, "box[226].min_x" },
-    { 23588, offsetof(SceneBoxTable, box[226].min_y), 1, 4, 8, 4, -1, "box[226].min_y" },
-    { 23592, offsetof(SceneBoxTable, box[226].min_z), 1, 4, 8, 4, -1, "box[226].min_z" },
-    { 23596, offsetof(SceneBoxTable, box[226].max_x), 1, 4, 8, 4, -1, "box[226].max_x" },
-    { 23600, offsetof(SceneBoxTable, box[226].max_y), 1, 4, 8, 4, -1, "box[226].max_y" },
-    { 23604, offsetof(SceneBoxTable, box[226].max_z), 1, 4, 8, 4, -1, "box[226].max_z" },
-    { 23660, offsetof(SceneBoxTable, box[227].centre), 3, 4, 8, 4, -1, "box[227].centre" },
-    { 23676, offsetof(SceneBoxTable, box[227].next), 1, 2, 2, 2, -1, "box[227].next" },
-    { 23688, offsetof(SceneBoxTable, box[227].min_x), 1, 4, 8, 4, -1, "box[227].min_x" },
-    { 23692, offsetof(SceneBoxTable, box[227].min_y), 1, 4, 8, 4, -1, "box[227].min_y" },
-    { 23696, offsetof(SceneBoxTable, box[227].min_z), 1, 4, 8, 4, -1, "box[227].min_z" },
-    { 23700, offsetof(SceneBoxTable, box[227].max_x), 1, 4, 8, 4, -1, "box[227].max_x" },
-    { 23704, offsetof(SceneBoxTable, box[227].max_y), 1, 4, 8, 4, -1, "box[227].max_y" },
-    { 23708, offsetof(SceneBoxTable, box[227].max_z), 1, 4, 8, 4, -1, "box[227].max_z" },
-    { 23764, offsetof(SceneBoxTable, box[228].centre), 3, 4, 8, 4, -1, "box[228].centre" },
-    { 23780, offsetof(SceneBoxTable, box[228].next), 1, 2, 2, 2, -1, "box[228].next" },
-    { 23792, offsetof(SceneBoxTable, box[228].min_x), 1, 4, 8, 4, -1, "box[228].min_x" },
-    { 23796, offsetof(SceneBoxTable, box[228].min_y), 1, 4, 8, 4, -1, "box[228].min_y" },
-    { 23800, offsetof(SceneBoxTable, box[228].min_z), 1, 4, 8, 4, -1, "box[228].min_z" },
-    { 23804, offsetof(SceneBoxTable, box[228].max_x), 1, 4, 8, 4, -1, "box[228].max_x" },
-    { 23808, offsetof(SceneBoxTable, box[228].max_y), 1, 4, 8, 4, -1, "box[228].max_y" },
-    { 23812, offsetof(SceneBoxTable, box[228].max_z), 1, 4, 8, 4, -1, "box[228].max_z" },
-    { 23868, offsetof(SceneBoxTable, box[229].centre), 3, 4, 8, 4, -1, "box[229].centre" },
-    { 23884, offsetof(SceneBoxTable, box[229].next), 1, 2, 2, 2, -1, "box[229].next" },
-    { 23896, offsetof(SceneBoxTable, box[229].min_x), 1, 4, 8, 4, -1, "box[229].min_x" },
-    { 23900, offsetof(SceneBoxTable, box[229].min_y), 1, 4, 8, 4, -1, "box[229].min_y" },
-    { 23904, offsetof(SceneBoxTable, box[229].min_z), 1, 4, 8, 4, -1, "box[229].min_z" },
-    { 23908, offsetof(SceneBoxTable, box[229].max_x), 1, 4, 8, 4, -1, "box[229].max_x" },
-    { 23912, offsetof(SceneBoxTable, box[229].max_y), 1, 4, 8, 4, -1, "box[229].max_y" },
-    { 23916, offsetof(SceneBoxTable, box[229].max_z), 1, 4, 8, 4, -1, "box[229].max_z" },
-    { 23972, offsetof(SceneBoxTable, box[230].centre), 3, 4, 8, 4, -1, "box[230].centre" },
-    { 23988, offsetof(SceneBoxTable, box[230].next), 1, 2, 2, 2, -1, "box[230].next" },
-    { 24000, offsetof(SceneBoxTable, box[230].min_x), 1, 4, 8, 4, -1, "box[230].min_x" },
-    { 24004, offsetof(SceneBoxTable, box[230].min_y), 1, 4, 8, 4, -1, "box[230].min_y" },
-    { 24008, offsetof(SceneBoxTable, box[230].min_z), 1, 4, 8, 4, -1, "box[230].min_z" },
-    { 24012, offsetof(SceneBoxTable, box[230].max_x), 1, 4, 8, 4, -1, "box[230].max_x" },
-    { 24016, offsetof(SceneBoxTable, box[230].max_y), 1, 4, 8, 4, -1, "box[230].max_y" },
-    { 24020, offsetof(SceneBoxTable, box[230].max_z), 1, 4, 8, 4, -1, "box[230].max_z" },
-    { 24076, offsetof(SceneBoxTable, box[231].centre), 3, 4, 8, 4, -1, "box[231].centre" },
-    { 24092, offsetof(SceneBoxTable, box[231].next), 1, 2, 2, 2, -1, "box[231].next" },
-    { 24104, offsetof(SceneBoxTable, box[231].min_x), 1, 4, 8, 4, -1, "box[231].min_x" },
-    { 24108, offsetof(SceneBoxTable, box[231].min_y), 1, 4, 8, 4, -1, "box[231].min_y" },
-    { 24112, offsetof(SceneBoxTable, box[231].min_z), 1, 4, 8, 4, -1, "box[231].min_z" },
-    { 24116, offsetof(SceneBoxTable, box[231].max_x), 1, 4, 8, 4, -1, "box[231].max_x" },
-    { 24120, offsetof(SceneBoxTable, box[231].max_y), 1, 4, 8, 4, -1, "box[231].max_y" },
-    { 24124, offsetof(SceneBoxTable, box[231].max_z), 1, 4, 8, 4, -1, "box[231].max_z" },
-    { 24180, offsetof(SceneBoxTable, box[232].centre), 3, 4, 8, 4, -1, "box[232].centre" },
-    { 24196, offsetof(SceneBoxTable, box[232].next), 1, 2, 2, 2, -1, "box[232].next" },
-    { 24208, offsetof(SceneBoxTable, box[232].min_x), 1, 4, 8, 4, -1, "box[232].min_x" },
-    { 24212, offsetof(SceneBoxTable, box[232].min_y), 1, 4, 8, 4, -1, "box[232].min_y" },
-    { 24216, offsetof(SceneBoxTable, box[232].min_z), 1, 4, 8, 4, -1, "box[232].min_z" },
-    { 24220, offsetof(SceneBoxTable, box[232].max_x), 1, 4, 8, 4, -1, "box[232].max_x" },
-    { 24224, offsetof(SceneBoxTable, box[232].max_y), 1, 4, 8, 4, -1, "box[232].max_y" },
-    { 24228, offsetof(SceneBoxTable, box[232].max_z), 1, 4, 8, 4, -1, "box[232].max_z" },
-    { 24284, offsetof(SceneBoxTable, box[233].centre), 3, 4, 8, 4, -1, "box[233].centre" },
-    { 24300, offsetof(SceneBoxTable, box[233].next), 1, 2, 2, 2, -1, "box[233].next" },
-    { 24312, offsetof(SceneBoxTable, box[233].min_x), 1, 4, 8, 4, -1, "box[233].min_x" },
-    { 24316, offsetof(SceneBoxTable, box[233].min_y), 1, 4, 8, 4, -1, "box[233].min_y" },
-    { 24320, offsetof(SceneBoxTable, box[233].min_z), 1, 4, 8, 4, -1, "box[233].min_z" },
-    { 24324, offsetof(SceneBoxTable, box[233].max_x), 1, 4, 8, 4, -1, "box[233].max_x" },
-    { 24328, offsetof(SceneBoxTable, box[233].max_y), 1, 4, 8, 4, -1, "box[233].max_y" },
-    { 24332, offsetof(SceneBoxTable, box[233].max_z), 1, 4, 8, 4, -1, "box[233].max_z" },
-    { 24388, offsetof(SceneBoxTable, box[234].centre), 3, 4, 8, 4, -1, "box[234].centre" },
-    { 24404, offsetof(SceneBoxTable, box[234].next), 1, 2, 2, 2, -1, "box[234].next" },
-    { 24416, offsetof(SceneBoxTable, box[234].min_x), 1, 4, 8, 4, -1, "box[234].min_x" },
-    { 24420, offsetof(SceneBoxTable, box[234].min_y), 1, 4, 8, 4, -1, "box[234].min_y" },
-    { 24424, offsetof(SceneBoxTable, box[234].min_z), 1, 4, 8, 4, -1, "box[234].min_z" },
-    { 24428, offsetof(SceneBoxTable, box[234].max_x), 1, 4, 8, 4, -1, "box[234].max_x" },
-    { 24432, offsetof(SceneBoxTable, box[234].max_y), 1, 4, 8, 4, -1, "box[234].max_y" },
-    { 24436, offsetof(SceneBoxTable, box[234].max_z), 1, 4, 8, 4, -1, "box[234].max_z" },
-    { 24492, offsetof(SceneBoxTable, box[235].centre), 3, 4, 8, 4, -1, "box[235].centre" },
-    { 24508, offsetof(SceneBoxTable, box[235].next), 1, 2, 2, 2, -1, "box[235].next" },
-    { 24520, offsetof(SceneBoxTable, box[235].min_x), 1, 4, 8, 4, -1, "box[235].min_x" },
-    { 24524, offsetof(SceneBoxTable, box[235].min_y), 1, 4, 8, 4, -1, "box[235].min_y" },
-    { 24528, offsetof(SceneBoxTable, box[235].min_z), 1, 4, 8, 4, -1, "box[235].min_z" },
-    { 24532, offsetof(SceneBoxTable, box[235].max_x), 1, 4, 8, 4, -1, "box[235].max_x" },
-    { 24536, offsetof(SceneBoxTable, box[235].max_y), 1, 4, 8, 4, -1, "box[235].max_y" },
-    { 24540, offsetof(SceneBoxTable, box[235].max_z), 1, 4, 8, 4, -1, "box[235].max_z" },
-    { 24596, offsetof(SceneBoxTable, box[236].centre), 3, 4, 8, 4, -1, "box[236].centre" },
-    { 24612, offsetof(SceneBoxTable, box[236].next), 1, 2, 2, 2, -1, "box[236].next" },
-    { 24624, offsetof(SceneBoxTable, box[236].min_x), 1, 4, 8, 4, -1, "box[236].min_x" },
-    { 24628, offsetof(SceneBoxTable, box[236].min_y), 1, 4, 8, 4, -1, "box[236].min_y" },
-    { 24632, offsetof(SceneBoxTable, box[236].min_z), 1, 4, 8, 4, -1, "box[236].min_z" },
-    { 24636, offsetof(SceneBoxTable, box[236].max_x), 1, 4, 8, 4, -1, "box[236].max_x" },
-    { 24640, offsetof(SceneBoxTable, box[236].max_y), 1, 4, 8, 4, -1, "box[236].max_y" },
-    { 24644, offsetof(SceneBoxTable, box[236].max_z), 1, 4, 8, 4, -1, "box[236].max_z" },
-    { 24700, offsetof(SceneBoxTable, box[237].centre), 3, 4, 8, 4, -1, "box[237].centre" },
-    { 24716, offsetof(SceneBoxTable, box[237].next), 1, 2, 2, 2, -1, "box[237].next" },
-    { 24728, offsetof(SceneBoxTable, box[237].min_x), 1, 4, 8, 4, -1, "box[237].min_x" },
-    { 24732, offsetof(SceneBoxTable, box[237].min_y), 1, 4, 8, 4, -1, "box[237].min_y" },
-    { 24736, offsetof(SceneBoxTable, box[237].min_z), 1, 4, 8, 4, -1, "box[237].min_z" },
-    { 24740, offsetof(SceneBoxTable, box[237].max_x), 1, 4, 8, 4, -1, "box[237].max_x" },
-    { 24744, offsetof(SceneBoxTable, box[237].max_y), 1, 4, 8, 4, -1, "box[237].max_y" },
-    { 24748, offsetof(SceneBoxTable, box[237].max_z), 1, 4, 8, 4, -1, "box[237].max_z" },
-    { 24804, offsetof(SceneBoxTable, box[238].centre), 3, 4, 8, 4, -1, "box[238].centre" },
-    { 24820, offsetof(SceneBoxTable, box[238].next), 1, 2, 2, 2, -1, "box[238].next" },
-    { 24832, offsetof(SceneBoxTable, box[238].min_x), 1, 4, 8, 4, -1, "box[238].min_x" },
-    { 24836, offsetof(SceneBoxTable, box[238].min_y), 1, 4, 8, 4, -1, "box[238].min_y" },
-    { 24840, offsetof(SceneBoxTable, box[238].min_z), 1, 4, 8, 4, -1, "box[238].min_z" },
-    { 24844, offsetof(SceneBoxTable, box[238].max_x), 1, 4, 8, 4, -1, "box[238].max_x" },
-    { 24848, offsetof(SceneBoxTable, box[238].max_y), 1, 4, 8, 4, -1, "box[238].max_y" },
-    { 24852, offsetof(SceneBoxTable, box[238].max_z), 1, 4, 8, 4, -1, "box[238].max_z" },
-    { 24908, offsetof(SceneBoxTable, box[239].centre), 3, 4, 8, 4, -1, "box[239].centre" },
-    { 24924, offsetof(SceneBoxTable, box[239].next), 1, 2, 2, 2, -1, "box[239].next" },
-    { 24936, offsetof(SceneBoxTable, box[239].min_x), 1, 4, 8, 4, -1, "box[239].min_x" },
-    { 24940, offsetof(SceneBoxTable, box[239].min_y), 1, 4, 8, 4, -1, "box[239].min_y" },
-    { 24944, offsetof(SceneBoxTable, box[239].min_z), 1, 4, 8, 4, -1, "box[239].min_z" },
-    { 24948, offsetof(SceneBoxTable, box[239].max_x), 1, 4, 8, 4, -1, "box[239].max_x" },
-    { 24952, offsetof(SceneBoxTable, box[239].max_y), 1, 4, 8, 4, -1, "box[239].max_y" },
-    { 24956, offsetof(SceneBoxTable, box[239].max_z), 1, 4, 8, 4, -1, "box[239].max_z" },
-    { 25012, offsetof(SceneBoxTable, box[240].centre), 3, 4, 8, 4, -1, "box[240].centre" },
-    { 25028, offsetof(SceneBoxTable, box[240].next), 1, 2, 2, 2, -1, "box[240].next" },
-    { 25040, offsetof(SceneBoxTable, box[240].min_x), 1, 4, 8, 4, -1, "box[240].min_x" },
-    { 25044, offsetof(SceneBoxTable, box[240].min_y), 1, 4, 8, 4, -1, "box[240].min_y" },
-    { 25048, offsetof(SceneBoxTable, box[240].min_z), 1, 4, 8, 4, -1, "box[240].min_z" },
-    { 25052, offsetof(SceneBoxTable, box[240].max_x), 1, 4, 8, 4, -1, "box[240].max_x" },
-    { 25056, offsetof(SceneBoxTable, box[240].max_y), 1, 4, 8, 4, -1, "box[240].max_y" },
-    { 25060, offsetof(SceneBoxTable, box[240].max_z), 1, 4, 8, 4, -1, "box[240].max_z" },
-    { 25116, offsetof(SceneBoxTable, box[241].centre), 3, 4, 8, 4, -1, "box[241].centre" },
-    { 25132, offsetof(SceneBoxTable, box[241].next), 1, 2, 2, 2, -1, "box[241].next" },
-    { 25144, offsetof(SceneBoxTable, box[241].min_x), 1, 4, 8, 4, -1, "box[241].min_x" },
-    { 25148, offsetof(SceneBoxTable, box[241].min_y), 1, 4, 8, 4, -1, "box[241].min_y" },
-    { 25152, offsetof(SceneBoxTable, box[241].min_z), 1, 4, 8, 4, -1, "box[241].min_z" },
-    { 25156, offsetof(SceneBoxTable, box[241].max_x), 1, 4, 8, 4, -1, "box[241].max_x" },
-    { 25160, offsetof(SceneBoxTable, box[241].max_y), 1, 4, 8, 4, -1, "box[241].max_y" },
-    { 25164, offsetof(SceneBoxTable, box[241].max_z), 1, 4, 8, 4, -1, "box[241].max_z" },
-    { 25220, offsetof(SceneBoxTable, box[242].centre), 3, 4, 8, 4, -1, "box[242].centre" },
-    { 25236, offsetof(SceneBoxTable, box[242].next), 1, 2, 2, 2, -1, "box[242].next" },
-    { 25248, offsetof(SceneBoxTable, box[242].min_x), 1, 4, 8, 4, -1, "box[242].min_x" },
-    { 25252, offsetof(SceneBoxTable, box[242].min_y), 1, 4, 8, 4, -1, "box[242].min_y" },
-    { 25256, offsetof(SceneBoxTable, box[242].min_z), 1, 4, 8, 4, -1, "box[242].min_z" },
-    { 25260, offsetof(SceneBoxTable, box[242].max_x), 1, 4, 8, 4, -1, "box[242].max_x" },
-    { 25264, offsetof(SceneBoxTable, box[242].max_y), 1, 4, 8, 4, -1, "box[242].max_y" },
-    { 25268, offsetof(SceneBoxTable, box[242].max_z), 1, 4, 8, 4, -1, "box[242].max_z" },
-    { 25324, offsetof(SceneBoxTable, box[243].centre), 3, 4, 8, 4, -1, "box[243].centre" },
-    { 25340, offsetof(SceneBoxTable, box[243].next), 1, 2, 2, 2, -1, "box[243].next" },
-    { 25352, offsetof(SceneBoxTable, box[243].min_x), 1, 4, 8, 4, -1, "box[243].min_x" },
-    { 25356, offsetof(SceneBoxTable, box[243].min_y), 1, 4, 8, 4, -1, "box[243].min_y" },
-    { 25360, offsetof(SceneBoxTable, box[243].min_z), 1, 4, 8, 4, -1, "box[243].min_z" },
-    { 25364, offsetof(SceneBoxTable, box[243].max_x), 1, 4, 8, 4, -1, "box[243].max_x" },
-    { 25368, offsetof(SceneBoxTable, box[243].max_y), 1, 4, 8, 4, -1, "box[243].max_y" },
-    { 25372, offsetof(SceneBoxTable, box[243].max_z), 1, 4, 8, 4, -1, "box[243].max_z" },
-    { 25428, offsetof(SceneBoxTable, box[244].centre), 3, 4, 8, 4, -1, "box[244].centre" },
-    { 25444, offsetof(SceneBoxTable, box[244].next), 1, 2, 2, 2, -1, "box[244].next" },
-    { 25456, offsetof(SceneBoxTable, box[244].min_x), 1, 4, 8, 4, -1, "box[244].min_x" },
-    { 25460, offsetof(SceneBoxTable, box[244].min_y), 1, 4, 8, 4, -1, "box[244].min_y" },
-    { 25464, offsetof(SceneBoxTable, box[244].min_z), 1, 4, 8, 4, -1, "box[244].min_z" },
-    { 25468, offsetof(SceneBoxTable, box[244].max_x), 1, 4, 8, 4, -1, "box[244].max_x" },
-    { 25472, offsetof(SceneBoxTable, box[244].max_y), 1, 4, 8, 4, -1, "box[244].max_y" },
-    { 25476, offsetof(SceneBoxTable, box[244].max_z), 1, 4, 8, 4, -1, "box[244].max_z" },
-    { 25532, offsetof(SceneBoxTable, box[245].centre), 3, 4, 8, 4, -1, "box[245].centre" },
-    { 25548, offsetof(SceneBoxTable, box[245].next), 1, 2, 2, 2, -1, "box[245].next" },
-    { 25560, offsetof(SceneBoxTable, box[245].min_x), 1, 4, 8, 4, -1, "box[245].min_x" },
-    { 25564, offsetof(SceneBoxTable, box[245].min_y), 1, 4, 8, 4, -1, "box[245].min_y" },
-    { 25568, offsetof(SceneBoxTable, box[245].min_z), 1, 4, 8, 4, -1, "box[245].min_z" },
-    { 25572, offsetof(SceneBoxTable, box[245].max_x), 1, 4, 8, 4, -1, "box[245].max_x" },
-    { 25576, offsetof(SceneBoxTable, box[245].max_y), 1, 4, 8, 4, -1, "box[245].max_y" },
-    { 25580, offsetof(SceneBoxTable, box[245].max_z), 1, 4, 8, 4, -1, "box[245].max_z" },
-    { 25636, offsetof(SceneBoxTable, box[246].centre), 3, 4, 8, 4, -1, "box[246].centre" },
-    { 25652, offsetof(SceneBoxTable, box[246].next), 1, 2, 2, 2, -1, "box[246].next" },
-    { 25664, offsetof(SceneBoxTable, box[246].min_x), 1, 4, 8, 4, -1, "box[246].min_x" },
-    { 25668, offsetof(SceneBoxTable, box[246].min_y), 1, 4, 8, 4, -1, "box[246].min_y" },
-    { 25672, offsetof(SceneBoxTable, box[246].min_z), 1, 4, 8, 4, -1, "box[246].min_z" },
-    { 25676, offsetof(SceneBoxTable, box[246].max_x), 1, 4, 8, 4, -1, "box[246].max_x" },
-    { 25680, offsetof(SceneBoxTable, box[246].max_y), 1, 4, 8, 4, -1, "box[246].max_y" },
-    { 25684, offsetof(SceneBoxTable, box[246].max_z), 1, 4, 8, 4, -1, "box[246].max_z" },
-    { 25740, offsetof(SceneBoxTable, box[247].centre), 3, 4, 8, 4, -1, "box[247].centre" },
-    { 25756, offsetof(SceneBoxTable, box[247].next), 1, 2, 2, 2, -1, "box[247].next" },
-    { 25768, offsetof(SceneBoxTable, box[247].min_x), 1, 4, 8, 4, -1, "box[247].min_x" },
-    { 25772, offsetof(SceneBoxTable, box[247].min_y), 1, 4, 8, 4, -1, "box[247].min_y" },
-    { 25776, offsetof(SceneBoxTable, box[247].min_z), 1, 4, 8, 4, -1, "box[247].min_z" },
-    { 25780, offsetof(SceneBoxTable, box[247].max_x), 1, 4, 8, 4, -1, "box[247].max_x" },
-    { 25784, offsetof(SceneBoxTable, box[247].max_y), 1, 4, 8, 4, -1, "box[247].max_y" },
-    { 25788, offsetof(SceneBoxTable, box[247].max_z), 1, 4, 8, 4, -1, "box[247].max_z" },
-    { 25844, offsetof(SceneBoxTable, box[248].centre), 3, 4, 8, 4, -1, "box[248].centre" },
-    { 25860, offsetof(SceneBoxTable, box[248].next), 1, 2, 2, 2, -1, "box[248].next" },
-    { 25872, offsetof(SceneBoxTable, box[248].min_x), 1, 4, 8, 4, -1, "box[248].min_x" },
-    { 25876, offsetof(SceneBoxTable, box[248].min_y), 1, 4, 8, 4, -1, "box[248].min_y" },
-    { 25880, offsetof(SceneBoxTable, box[248].min_z), 1, 4, 8, 4, -1, "box[248].min_z" },
-    { 25884, offsetof(SceneBoxTable, box[248].max_x), 1, 4, 8, 4, -1, "box[248].max_x" },
-    { 25888, offsetof(SceneBoxTable, box[248].max_y), 1, 4, 8, 4, -1, "box[248].max_y" },
-    { 25892, offsetof(SceneBoxTable, box[248].max_z), 1, 4, 8, 4, -1, "box[248].max_z" },
-    { 25948, offsetof(SceneBoxTable, box[249].centre), 3, 4, 8, 4, -1, "box[249].centre" },
-    { 25964, offsetof(SceneBoxTable, box[249].next), 1, 2, 2, 2, -1, "box[249].next" },
-    { 25976, offsetof(SceneBoxTable, box[249].min_x), 1, 4, 8, 4, -1, "box[249].min_x" },
-    { 25980, offsetof(SceneBoxTable, box[249].min_y), 1, 4, 8, 4, -1, "box[249].min_y" },
-    { 25984, offsetof(SceneBoxTable, box[249].min_z), 1, 4, 8, 4, -1, "box[249].min_z" },
-    { 25988, offsetof(SceneBoxTable, box[249].max_x), 1, 4, 8, 4, -1, "box[249].max_x" },
-    { 25992, offsetof(SceneBoxTable, box[249].max_y), 1, 4, 8, 4, -1, "box[249].max_y" },
-    { 25996, offsetof(SceneBoxTable, box[249].max_z), 1, 4, 8, 4, -1, "box[249].max_z" },
-    { 26052, offsetof(SceneBoxTable, box[250].centre), 3, 4, 8, 4, -1, "box[250].centre" },
-    { 26068, offsetof(SceneBoxTable, box[250].next), 1, 2, 2, 2, -1, "box[250].next" },
-    { 26080, offsetof(SceneBoxTable, box[250].min_x), 1, 4, 8, 4, -1, "box[250].min_x" },
-    { 26084, offsetof(SceneBoxTable, box[250].min_y), 1, 4, 8, 4, -1, "box[250].min_y" },
-    { 26088, offsetof(SceneBoxTable, box[250].min_z), 1, 4, 8, 4, -1, "box[250].min_z" },
-    { 26092, offsetof(SceneBoxTable, box[250].max_x), 1, 4, 8, 4, -1, "box[250].max_x" },
-    { 26096, offsetof(SceneBoxTable, box[250].max_y), 1, 4, 8, 4, -1, "box[250].max_y" },
-    { 26100, offsetof(SceneBoxTable, box[250].max_z), 1, 4, 8, 4, -1, "box[250].max_z" },
-    { 26156, offsetof(SceneBoxTable, box[251].centre), 3, 4, 8, 4, -1, "box[251].centre" },
-    { 26172, offsetof(SceneBoxTable, box[251].next), 1, 2, 2, 2, -1, "box[251].next" },
-    { 26184, offsetof(SceneBoxTable, box[251].min_x), 1, 4, 8, 4, -1, "box[251].min_x" },
-    { 26188, offsetof(SceneBoxTable, box[251].min_y), 1, 4, 8, 4, -1, "box[251].min_y" },
-    { 26192, offsetof(SceneBoxTable, box[251].min_z), 1, 4, 8, 4, -1, "box[251].min_z" },
-    { 26196, offsetof(SceneBoxTable, box[251].max_x), 1, 4, 8, 4, -1, "box[251].max_x" },
-    { 26200, offsetof(SceneBoxTable, box[251].max_y), 1, 4, 8, 4, -1, "box[251].max_y" },
-    { 26204, offsetof(SceneBoxTable, box[251].max_z), 1, 4, 8, 4, -1, "box[251].max_z" },
-    { 26260, offsetof(SceneBoxTable, box[252].centre), 3, 4, 8, 4, -1, "box[252].centre" },
-    { 26276, offsetof(SceneBoxTable, box[252].next), 1, 2, 2, 2, -1, "box[252].next" },
-    { 26288, offsetof(SceneBoxTable, box[252].min_x), 1, 4, 8, 4, -1, "box[252].min_x" },
-    { 26292, offsetof(SceneBoxTable, box[252].min_y), 1, 4, 8, 4, -1, "box[252].min_y" },
-    { 26296, offsetof(SceneBoxTable, box[252].min_z), 1, 4, 8, 4, -1, "box[252].min_z" },
-    { 26300, offsetof(SceneBoxTable, box[252].max_x), 1, 4, 8, 4, -1, "box[252].max_x" },
-    { 26304, offsetof(SceneBoxTable, box[252].max_y), 1, 4, 8, 4, -1, "box[252].max_y" },
-    { 26308, offsetof(SceneBoxTable, box[252].max_z), 1, 4, 8, 4, -1, "box[252].max_z" },
-    { 26364, offsetof(SceneBoxTable, box[253].centre), 3, 4, 8, 4, -1, "box[253].centre" },
-    { 26380, offsetof(SceneBoxTable, box[253].next), 1, 2, 2, 2, -1, "box[253].next" },
-    { 26392, offsetof(SceneBoxTable, box[253].min_x), 1, 4, 8, 4, -1, "box[253].min_x" },
-    { 26396, offsetof(SceneBoxTable, box[253].min_y), 1, 4, 8, 4, -1, "box[253].min_y" },
-    { 26400, offsetof(SceneBoxTable, box[253].min_z), 1, 4, 8, 4, -1, "box[253].min_z" },
-    { 26404, offsetof(SceneBoxTable, box[253].max_x), 1, 4, 8, 4, -1, "box[253].max_x" },
-    { 26408, offsetof(SceneBoxTable, box[253].max_y), 1, 4, 8, 4, -1, "box[253].max_y" },
-    { 26412, offsetof(SceneBoxTable, box[253].max_z), 1, 4, 8, 4, -1, "box[253].max_z" },
-    { 26468, offsetof(SceneBoxTable, box[254].centre), 3, 4, 8, 4, -1, "box[254].centre" },
-    { 26484, offsetof(SceneBoxTable, box[254].next), 1, 2, 2, 2, -1, "box[254].next" },
-    { 26496, offsetof(SceneBoxTable, box[254].min_x), 1, 4, 8, 4, -1, "box[254].min_x" },
-    { 26500, offsetof(SceneBoxTable, box[254].min_y), 1, 4, 8, 4, -1, "box[254].min_y" },
-    { 26504, offsetof(SceneBoxTable, box[254].min_z), 1, 4, 8, 4, -1, "box[254].min_z" },
-    { 26508, offsetof(SceneBoxTable, box[254].max_x), 1, 4, 8, 4, -1, "box[254].max_x" },
-    { 26512, offsetof(SceneBoxTable, box[254].max_y), 1, 4, 8, 4, -1, "box[254].max_y" },
-    { 26516, offsetof(SceneBoxTable, box[254].max_z), 1, 4, 8, 4, -1, "box[254].max_z" },
-    { 26572, offsetof(SceneBoxTable, box[255].centre), 3, 4, 8, 4, -1, "box[255].centre" },
-    { 26588, offsetof(SceneBoxTable, box[255].next), 1, 2, 2, 2, -1, "box[255].next" },
-    { 26600, offsetof(SceneBoxTable, box[255].min_x), 1, 4, 8, 4, -1, "box[255].min_x" },
-    { 26604, offsetof(SceneBoxTable, box[255].min_y), 1, 4, 8, 4, -1, "box[255].min_y" },
-    { 26608, offsetof(SceneBoxTable, box[255].min_z), 1, 4, 8, 4, -1, "box[255].min_z" },
-    { 26612, offsetof(SceneBoxTable, box[255].max_x), 1, 4, 8, 4, -1, "box[255].max_x" },
-    { 26616, offsetof(SceneBoxTable, box[255].max_y), 1, 4, 8, 4, -1, "box[255].max_y" },
-    { 26620, offsetof(SceneBoxTable, box[255].max_z), 1, 4, 8, 4, -1, "box[255].max_z" },
     { 0, offsetof(DlRect, x0), 1, 2, 3, 2, -1, "x0" },
     { 2, offsetof(DlRect, y0), 1, 2, 3, 2, -1, "y0" },
     { 4, offsetof(DlRect, x1), 1, 2, 3, 2, -1, "x1" },
@@ -455178,7 +451063,7 @@ const NatMember nat_members[] = {
     { 16920, offsetof(unk_804DAABC_t, unk_4218_), 1, 4, 4, 4, -1, "unk_4218_" },
     { 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 219444;
+const unsigned nat_nmembers = 217388;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -457753,522 +453638,520 @@ const NatStruct nat_structs[] = {
     { "ScorchRing", 108, sizeof(ScorchRing), 27319, 4, 0, 106 },
     { "FogColor", 3, sizeof(FogColor), 27323, 3, 0, 3 },
     { "ResultsBox", 12, sizeof(ResultsBox), 27326, 5, 0, 12 },
-    { "SceneBox", 104, sizeof(SceneBox), 27331, 8, 0, 104 },
-    { "SceneBoxTable", 26624, sizeof(SceneBoxTable), 27339, 2048, 26624, 26624 },
-    { "DlRect", 8, sizeof(DlRect), 29387, 4, 0, 8 },
-    { "LightDef", 16, sizeof(LightDef), 29391, 1, 0, 16 },
-    { "NodeLights", 40, sizeof(NodeLights), 29392, 3, 0, 40 },
-    { "GhostBind", 4, sizeof(GhostBind), 29395, 1, 0, 4 },
-    { "PoolPtrs", 32, sizeof(PoolPtrs), 29396, 1, 0, 32 },
-    { "StaticPtrs", 44, sizeof(StaticPtrs), 29397, 1, 0, 44 },
-    { "ModelNode", 104, sizeof(ModelNode), 29398, 9, 0, 104 },
-    { "VenueSceneRef", 72, sizeof(VenueSceneRef), 29407, 1, 0, 4 },
-    { "CoinIcon", 52, sizeof(CoinIcon), 29408, 5, 0, 52 },
-    { "unk_8002B1B0_t", 80, sizeof(unk_8002B1B0_t), 29413, 9, 0, 80 },
-    { "unk_8002E8E8_t", 240, sizeof(unk_8002E8E8_t), 29422, 18, 0, 240 },
-    { "unk_8002EA88_t", 64, sizeof(unk_8002EA88_t), 29440, 8, 0, 64 },
-    { "unk_8002EC00_t", 540, sizeof(unk_8002EC00_t), 29448, 60, 0, 540 },
-    { "unk_8002F180_t", 44, sizeof(unk_8002F180_t), 29508, 4, 0, 44 },
-    { "unk_800344E0_t", 64, sizeof(unk_800344E0_t), 29512, 3, 0, 64 },
-    { "unk_800345D0_t", 64, sizeof(unk_800345D0_t), 29515, 8, 0, 64 },
-    { "unk_80034690_t", 64, sizeof(unk_80034690_t), 29523, 3, 0, 64 },
-    { "unk_80034780_t", 64, sizeof(unk_80034780_t), 29526, 8, 0, 64 },
-    { "unk_80034840_t", 64, sizeof(unk_80034840_t), 29534, 3, 0, 64 },
-    { "unk_80034930_t", 64, sizeof(unk_80034930_t), 29537, 8, 0, 64 },
-    { "unk_800349F0_t", 64, sizeof(unk_800349F0_t), 29545, 3, 0, 64 },
-    { "unk_80034AE0_t", 64, sizeof(unk_80034AE0_t), 29548, 8, 0, 64 },
-    { "unk_80034BA0_t", 64, sizeof(unk_80034BA0_t), 29556, 3, 0, 64 },
-    { "unk_80034C90_t", 64, sizeof(unk_80034C90_t), 29559, 8, 0, 64 },
-    { "unk_80034D50_t", 64, sizeof(unk_80034D50_t), 29567, 3, 0, 64 },
-    { "unk_80034E40_t", 64, sizeof(unk_80034E40_t), 29570, 8, 0, 64 },
-    { "unk_80034F00_t", 64, sizeof(unk_80034F00_t), 29578, 3, 0, 64 },
-    { "unk_80034FF0_t", 64, sizeof(unk_80034FF0_t), 29581, 8, 0, 64 },
-    { "unk_800350B0_t", 64, sizeof(unk_800350B0_t), 29589, 3, 0, 64 },
-    { "unk_800351A0_t", 64, sizeof(unk_800351A0_t), 29592, 8, 0, 64 },
-    { "unk_80035260_t", 64, sizeof(unk_80035260_t), 29600, 3, 0, 64 },
-    { "unk_80035350_t", 64, sizeof(unk_80035350_t), 29603, 8, 0, 64 },
-    { "unk_80035410_t", 92, sizeof(unk_80035410_t), 29611, 7, 0, 92 },
-    { "unk_80035528_t", 8, sizeof(unk_80035528_t), 29618, 2, 0, 8 },
-    { "unk_800355E0_t", 64, sizeof(unk_800355E0_t), 29620, 8, 0, 64 },
-    { "unk_800367B0_t", 20, sizeof(unk_800367B0_t), 29628, 2, 0, 20 },
-    { "unk_80037AA0_t", 203, sizeof(unk_80037AA0_t), 29630, 26, 0, 203 },
-    { "unk_80037C30_t", 384, sizeof(unk_80037C30_t), 29656, 71, 0, 384 },
-    { "unk_80038040_t", 64, sizeof(unk_80038040_t), 29727, 10, 0, 64 },
-    { "unk_80038130_t", 64, sizeof(unk_80038130_t), 29737, 8, 0, 64 },
-    { "unk_800381F8_t", 40, sizeof(unk_800381F8_t), 29745, 4, 0, 40 },
-    { "unk_800382B0_t", 28, sizeof(unk_800382B0_t), 29749, 5, 0, 28 },
-    { "unk_80038318_t", 108, sizeof(unk_80038318_t), 29754, 7, 0, 108 },
-    { "unk_800586D0_t", 827, sizeof(unk_800586D0_t), 29761, 75, 0, 827 },
-    { "unk_80058D50_t", 144, sizeof(unk_80058D50_t), 29836, 10, 0, 144 },
-    { "unk_80058EC8_t", 180, sizeof(unk_80058EC8_t), 29846, 7, 0, 180 },
-    { "unk_80059068_t", 180, sizeof(unk_80059068_t), 29853, 8, 0, 180 },
-    { "unk_800591F4_t", 200, sizeof(unk_800591F4_t), 29861, 11, 0, 200 },
-    { "unk_80059370_t", 236, sizeof(unk_80059370_t), 29872, 14, 0, 236 },
-    { "unk_80059548_t", 180, sizeof(unk_80059548_t), 29886, 9, 0, 180 },
-    { "unk_800596E8_t", 180, sizeof(unk_800596E8_t), 29895, 10, 0, 180 },
-    { "unk_800598B0_t", 140, sizeof(unk_800598B0_t), 29905, 8, 0, 140 },
-    { "unk_80059A28_t", 180, sizeof(unk_80059A28_t), 29913, 9, 0, 180 },
-    { "unk_80059BC8_t", 180, sizeof(unk_80059BC8_t), 29922, 10, 0, 180 },
-    { "unk_80059D68_t", 180, sizeof(unk_80059D68_t), 29932, 8, 0, 180 },
-    { "unk_80059F08_t", 180, sizeof(unk_80059F08_t), 29940, 7, 0, 180 },
-    { "unk_8005A0A8_t", 180, sizeof(unk_8005A0A8_t), 29947, 10, 0, 180 },
-    { "unk_8005A25C_t", 160, sizeof(unk_8005A25C_t), 29957, 9, 0, 160 },
-    { "unk_8005A3E8_t", 180, sizeof(unk_8005A3E8_t), 29966, 10, 0, 180 },
-    { "unk_8005A588_t", 180, sizeof(unk_8005A588_t), 29976, 10, 0, 180 },
-    { "unk_8005A728_t", 180, sizeof(unk_8005A728_t), 29986, 10, 0, 180 },
-    { "unk_8005A8C8_t", 180, sizeof(unk_8005A8C8_t), 29996, 10, 0, 180 },
-    { "unk_8005AA68_t", 180, sizeof(unk_8005AA68_t), 30006, 8, 0, 180 },
-    { "unk_8005AC08_t", 180, sizeof(unk_8005AC08_t), 30014, 10, 0, 180 },
-    { "unk_8005ADA8_t", 180, sizeof(unk_8005ADA8_t), 30024, 8, 0, 180 },
-    { "unk_8005AF5C_t", 160, sizeof(unk_8005AF5C_t), 30032, 8, 0, 160 },
-    { "unk_8005B0E8_t", 180, sizeof(unk_8005B0E8_t), 30040, 9, 0, 180 },
-    { "unk_8005B288_t", 192, sizeof(unk_8005B288_t), 30049, 11, 0, 192 },
-    { "unk_8005B428_t", 180, sizeof(unk_8005B428_t), 30060, 10, 0, 180 },
-    { "unk_8005B5C8_t", 180, sizeof(unk_8005B5C8_t), 30070, 10, 0, 180 },
-    { "unk_8005B768_t", 180, sizeof(unk_8005B768_t), 30080, 10, 0, 180 },
-    { "unk_8005B908_t", 184, sizeof(unk_8005B908_t), 30090, 11, 0, 184 },
-    { "unk_8005BAA8_t", 180, sizeof(unk_8005BAA8_t), 30101, 10, 0, 180 },
-    { "unk_8005BC48_t", 180, sizeof(unk_8005BC48_t), 30111, 9, 0, 180 },
-    { "unk_8005BDB0_t", 236, sizeof(unk_8005BDB0_t), 30120, 14, 0, 236 },
-    { "unk_8005BF88_t", 180, sizeof(unk_8005BF88_t), 30134, 10, 0, 180 },
-    { "unk_8005C118_t", 196, sizeof(unk_8005C118_t), 30144, 11, 0, 196 },
-    { "unk_8005C2C8_t", 180, sizeof(unk_8005C2C8_t), 30155, 9, 0, 180 },
-    { "unk_8005C468_t", 180, sizeof(unk_8005C468_t), 30164, 9, 0, 180 },
-    { "unk_8005C608_t", 180, sizeof(unk_8005C608_t), 30173, 10, 0, 180 },
-    { "unk_8005C7A8_t", 104, sizeof(unk_8005C7A8_t), 30183, 5, 0, 104 },
-    { "unk_80062448_t", 180, sizeof(unk_80062448_t), 30188, 10, 0, 180 },
-    { "unk_800625E8_t", 180, sizeof(unk_800625E8_t), 30198, 10, 0, 180 },
-    { "unk_80062788_t", 180, sizeof(unk_80062788_t), 30208, 10, 0, 180 },
-    { "unk_80062928_t", 196, sizeof(unk_80062928_t), 30218, 10, 0, 196 },
-    { "unk_80062AC8_t", 180, sizeof(unk_80062AC8_t), 30228, 10, 0, 180 },
-    { "unk_80062C68_t", 180, sizeof(unk_80062C68_t), 30238, 10, 0, 180 },
-    { "unk_80062E08_t", 180, sizeof(unk_80062E08_t), 30248, 10, 0, 180 },
-    { "unk_80062FA8_t", 180, sizeof(unk_80062FA8_t), 30258, 10, 0, 180 },
-    { "unk_80063148_t", 180, sizeof(unk_80063148_t), 30268, 10, 0, 180 },
-    { "unk_800632E8_t", 180, sizeof(unk_800632E8_t), 30278, 10, 0, 180 },
-    { "unk_80063488_t", 180, sizeof(unk_80063488_t), 30288, 10, 0, 180 },
-    { "unk_80063628_t", 180, sizeof(unk_80063628_t), 30298, 10, 0, 180 },
-    { "unk_800637C8_t", 180, sizeof(unk_800637C8_t), 30308, 10, 0, 180 },
-    { "unk_80063968_t", 180, sizeof(unk_80063968_t), 30318, 10, 0, 180 },
-    { "unk_80063B08_t", 180, sizeof(unk_80063B08_t), 30328, 8, 0, 180 },
-    { "unk_80063CA8_t", 180, sizeof(unk_80063CA8_t), 30336, 7, 0, 180 },
-    { "unk_80063E5C_t", 160, sizeof(unk_80063E5C_t), 30343, 7, 0, 160 },
-    { "unk_80063FE8_t", 180, sizeof(unk_80063FE8_t), 30350, 10, 0, 180 },
-    { "unk_80064188_t", 180, sizeof(unk_80064188_t), 30360, 10, 0, 180 },
-    { "unk_80064328_t", 180, sizeof(unk_80064328_t), 30370, 10, 0, 180 },
-    { "unk_800644C8_t", 180, sizeof(unk_800644C8_t), 30380, 10, 0, 180 },
-    { "unk_80064668_t", 180, sizeof(unk_80064668_t), 30390, 10, 0, 180 },
-    { "unk_80064808_t", 180, sizeof(unk_80064808_t), 30400, 10, 0, 180 },
-    { "unk_800649A8_t", 180, sizeof(unk_800649A8_t), 30410, 10, 0, 180 },
-    { "unk_80064B48_t", 180, sizeof(unk_80064B48_t), 30420, 10, 0, 180 },
-    { "unk_80064CE8_t", 212, sizeof(unk_80064CE8_t), 30430, 8, 0, 212 },
-    { "unk_80064E38_t", 260, sizeof(unk_80064E38_t), 30438, 13, 0, 260 },
-    { "unk_80065028_t", 180, sizeof(unk_80065028_t), 30451, 10, 0, 180 },
-    { "unk_800651C8_t", 180, sizeof(unk_800651C8_t), 30461, 10, 0, 180 },
-    { "unk_80065368_t", 180, sizeof(unk_80065368_t), 30471, 10, 0, 180 },
-    { "unk_80065508_t", 180, sizeof(unk_80065508_t), 30481, 10, 0, 180 },
-    { "unk_800656A8_t", 180, sizeof(unk_800656A8_t), 30491, 10, 0, 180 },
-    { "unk_80065848_t", 180, sizeof(unk_80065848_t), 30501, 10, 0, 180 },
-    { "unk_800659E8_t", 180, sizeof(unk_800659E8_t), 30511, 10, 0, 180 },
-    { "unk_8006A094_t", 823, sizeof(unk_8006A094_t), 30521, 38, 0, 823 },
-    { "unk_8006CD50_t", 44, sizeof(unk_8006CD50_t), 30559, 2, 0, 44 },
-    { "unk_80075E68_t", 44, sizeof(unk_80075E68_t), 30561, 2, 0, 44 },
-    { "unk_801104B8_t", 300, sizeof(unk_801104B8_t), 30563, 34, 0, 300 },
-    { "unk_801108E8_t", 72, sizeof(unk_801108E8_t), 30597, 4, 0, 72 },
-    { "unk_8011099C_t", 72, sizeof(unk_8011099C_t), 30601, 4, 0, 72 },
-    { "unk_80110A50_t", 72, sizeof(unk_80110A50_t), 30605, 4, 0, 72 },
-    { "unk_80110B04_t", 72, sizeof(unk_80110B04_t), 30609, 4, 0, 72 },
-    { "unk_80110BB8_t", 72, sizeof(unk_80110BB8_t), 30613, 4, 0, 72 },
-    { "unk_80110C6C_t", 72, sizeof(unk_80110C6C_t), 30617, 4, 0, 72 },
-    { "unk_80110E87_t", 24, sizeof(unk_80110E87_t), 30621, 5, 0, 24 },
-    { "unk_8011104A_t", 93, sizeof(unk_8011104A_t), 30626, 6, 0, 93 },
-    { "unk_80111656_t", 162, sizeof(unk_80111656_t), 30632, 6, 0, 162 },
-    { "unk_80112A9C_t", 8, sizeof(unk_80112A9C_t), 30638, 2, 0, 8 },
-    { "unk_801140F4_t", 89, sizeof(unk_801140F4_t), 30640, 23, 0, 89 },
-    { "unk_801141A0_t", 196, sizeof(unk_801141A0_t), 30663, 10, 0, 196 },
-    { "unk_801146EC_t", 56, sizeof(unk_801146EC_t), 30673, 4, 0, 56 },
-    { "unk_801148A8_t", 36, sizeof(unk_801148A8_t), 30677, 4, 0, 36 },
-    { "unk_80115064_t", 2532, sizeof(unk_80115064_t), 30681, 209, 0, 2532 },
-    { "unk_801161B8_t", 28, sizeof(unk_801161B8_t), 30890, 4, 0, 28 },
-    { "unk_80117284_t", 242, sizeof(unk_80117284_t), 30894, 21, 0, 242 },
-    { "unk_80118D70_t", 48, sizeof(unk_80118D70_t), 30915, 2, 0, 48 },
-    { "unk_80118EE8_t", 252, sizeof(unk_80118EE8_t), 30917, 2, 0, 252 },
-    { "unk_801192B4_t", 202, sizeof(unk_801192B4_t), 30919, 41, 0, 202 },
-    { "unk_801198CC_t", 122, sizeof(unk_801198CC_t), 30960, 25, 0, 122 },
-    { "unk_8011A038_t", 102, sizeof(unk_8011A038_t), 30985, 21, 0, 102 },
-    { "unk_8011A254_t", 182, sizeof(unk_8011A254_t), 31006, 37, 0, 182 },
-    { "unk_8011A808_t", 20, sizeof(unk_8011A808_t), 31043, 7, 0, 20 },
-    { "unk_8011ACA0_t", 72, sizeof(unk_8011ACA0_t), 31050, 5, 0, 72 },
-    { "unk_8011AD60_t", 47, sizeof(unk_8011AD60_t), 31055, 4, 0, 47 },
-    { "unk_8011AE5C_t", 95, sizeof(unk_8011AE5C_t), 31059, 11, 0, 95 },
-    { "unk_8011AF28_t", 83, sizeof(unk_8011AF28_t), 31070, 6, 0, 83 },
-    { "unk_8011F6E4_t", 63, sizeof(unk_8011F6E4_t), 31076, 11, 0, 63 },
-    { "unk_80120288_t", 111, sizeof(unk_80120288_t), 31087, 6, 0, 111 },
-    { "unk_80120E94_t", 12, sizeof(unk_80120E94_t), 31093, 4, 0, 12 },
-    { "unk_801210C4_t", 34, sizeof(unk_801210C4_t), 31097, 2, 0, 34 },
-    { "unk_801211B0_t", 50, sizeof(unk_801211B0_t), 31099, 2, 0, 50 },
-    { "unk_80121DB0_t", 44, sizeof(unk_80121DB0_t), 31101, 2, 0, 44 },
-    { "unk_80122743_t", 269, sizeof(unk_80122743_t), 31103, 20, 0, 269 },
-    { "unk_8012289B_t", 513, sizeof(unk_8012289B_t), 31123, 36, 0, 513 },
-    { "unk_8013FE9A_t", 38, sizeof(unk_8013FE9A_t), 31159, 2, 0, 38 },
-    { "unk_801402B8_t", 24, sizeof(unk_801402B8_t), 31161, 5, 0, 24 },
-    { "unk_801407F2_t", 10, sizeof(unk_801407F2_t), 31166, 2, 0, 10 },
-    { "unk_80142504_t", 92, sizeof(unk_80142504_t), 31168, 6, 0, 92 },
-    { "unk_80142728_t", 152, sizeof(unk_80142728_t), 31174, 10, 0, 152 },
-    { "unk_80142AFC_t", 628, sizeof(unk_80142AFC_t), 31184, 3, 0, 628 },
-    { "unk_8014403C_t", 2352, sizeof(unk_8014403C_t), 31187, 267, 0, 2352 },
-    { "unk_801449AE_t", 658, sizeof(unk_801449AE_t), 31454, 68, 0, 658 },
-    { "unk_80149790_t", 88, sizeof(unk_80149790_t), 31522, 9, 0, 88 },
-    { "unk_8014A64A_t", 2, sizeof(unk_8014A64A_t), 31531, 2, 0, 2 },
-    { "unk_8014A7ED_t", 15, sizeof(unk_8014A7ED_t), 31533, 3, 0, 15 },
-    { "unk_8014A896_t", 26, sizeof(unk_8014A896_t), 31536, 4, 0, 26 },
-    { "unk_8014A916_t", 14, sizeof(unk_8014A916_t), 31540, 6, 0, 14 },
-    { "unk_8014A96E_t", 62, sizeof(unk_8014A96E_t), 31546, 5, 0, 62 },
-    { "unk_8014AA22_t", 2, sizeof(unk_8014AA22_t), 31551, 2, 0, 2 },
-    { "unk_8014AE52_t", 2, sizeof(unk_8014AE52_t), 31553, 2, 0, 2 },
-    { "unk_8014AFF5_t", 15, sizeof(unk_8014AFF5_t), 31555, 3, 0, 15 },
-    { "unk_8014B09E_t", 26, sizeof(unk_8014B09E_t), 31558, 4, 0, 26 },
-    { "unk_8014B11E_t", 14, sizeof(unk_8014B11E_t), 31562, 6, 0, 14 },
-    { "unk_8014B176_t", 62, sizeof(unk_8014B176_t), 31568, 5, 0, 62 },
-    { "unk_8014B22A_t", 2, sizeof(unk_8014B22A_t), 31573, 2, 0, 2 },
-    { "unk_8014B65A_t", 2, sizeof(unk_8014B65A_t), 31575, 2, 0, 2 },
-    { "unk_8014B7FD_t", 15, sizeof(unk_8014B7FD_t), 31577, 3, 0, 15 },
-    { "unk_8014B8A6_t", 26, sizeof(unk_8014B8A6_t), 31580, 4, 0, 26 },
-    { "unk_8014B926_t", 14, sizeof(unk_8014B926_t), 31584, 6, 0, 14 },
-    { "unk_8014B97E_t", 62, sizeof(unk_8014B97E_t), 31590, 5, 0, 62 },
-    { "unk_8014BA32_t", 2, sizeof(unk_8014BA32_t), 31595, 2, 0, 2 },
-    { "unk_8014BE62_t", 2, sizeof(unk_8014BE62_t), 31597, 2, 0, 2 },
-    { "unk_8014C005_t", 15, sizeof(unk_8014C005_t), 31599, 3, 0, 15 },
-    { "unk_8014C0AE_t", 26, sizeof(unk_8014C0AE_t), 31602, 4, 0, 26 },
-    { "unk_8014C12E_t", 14, sizeof(unk_8014C12E_t), 31606, 6, 0, 14 },
-    { "unk_8014C186_t", 62, sizeof(unk_8014C186_t), 31612, 5, 0, 62 },
-    { "unk_8014C23A_t", 2, sizeof(unk_8014C23A_t), 31617, 2, 0, 2 },
-    { "unk_8014C66A_t", 2, sizeof(unk_8014C66A_t), 31619, 2, 0, 2 },
-    { "unk_8014C80D_t", 15, sizeof(unk_8014C80D_t), 31621, 3, 0, 15 },
-    { "unk_8014C8B6_t", 26, sizeof(unk_8014C8B6_t), 31624, 4, 0, 26 },
-    { "unk_8014C936_t", 14, sizeof(unk_8014C936_t), 31628, 6, 0, 14 },
-    { "unk_8014C98E_t", 62, sizeof(unk_8014C98E_t), 31634, 5, 0, 62 },
-    { "unk_8014CA42_t", 2, sizeof(unk_8014CA42_t), 31639, 2, 0, 2 },
-    { "unk_8014CE72_t", 2, sizeof(unk_8014CE72_t), 31641, 2, 0, 2 },
-    { "unk_8014CF5D_t", 2, sizeof(unk_8014CF5D_t), 31643, 2, 0, 2 },
-    { "unk_8014D015_t", 15, sizeof(unk_8014D015_t), 31645, 3, 0, 15 },
-    { "unk_8014D0BE_t", 26, sizeof(unk_8014D0BE_t), 31648, 4, 0, 26 },
-    { "unk_8014D13E_t", 14, sizeof(unk_8014D13E_t), 31652, 6, 0, 14 },
-    { "unk_8014D196_t", 62, sizeof(unk_8014D196_t), 31658, 5, 0, 62 },
-    { "unk_8014D24A_t", 5762, sizeof(unk_8014D24A_t), 31663, 614, 0, 5762 },
-    { "unk_80150EFC_t", 60, sizeof(unk_80150EFC_t), 32277, 2, 0, 60 },
-    { "unk_80150FDE_t", 10, sizeof(unk_80150FDE_t), 32279, 2, 0, 10 },
-    { "unk_8015103E_t", 10, sizeof(unk_8015103E_t), 32281, 2, 0, 10 },
-    { "unk_8015109E_t", 10, sizeof(unk_8015109E_t), 32283, 2, 0, 10 },
-    { "unk_801510FE_t", 10, sizeof(unk_801510FE_t), 32285, 2, 0, 10 },
-    { "unk_8015115E_t", 10, sizeof(unk_8015115E_t), 32287, 2, 0, 10 },
-    { "unk_801511BE_t", 10, sizeof(unk_801511BE_t), 32289, 2, 0, 10 },
-    { "unk_8015121E_t", 10, sizeof(unk_8015121E_t), 32291, 2, 0, 10 },
-    { "unk_8015127E_t", 10, sizeof(unk_8015127E_t), 32293, 2, 0, 10 },
-    { "unk_801512DE_t", 10, sizeof(unk_801512DE_t), 32295, 2, 0, 10 },
-    { "unk_8015133E_t", 10, sizeof(unk_8015133E_t), 32297, 2, 0, 10 },
-    { "unk_8015139E_t", 10, sizeof(unk_8015139E_t), 32299, 2, 0, 10 },
-    { "unk_801513FE_t", 10, sizeof(unk_801513FE_t), 32301, 2, 0, 10 },
-    { "unk_80151CF2_t", 2, sizeof(unk_80151CF2_t), 32303, 2, 0, 2 },
-    { "unk_80151D3E_t", 2, sizeof(unk_80151D3E_t), 32305, 2, 0, 2 },
-    { "unk_80151D8E_t", 2, sizeof(unk_80151D8E_t), 32307, 2, 0, 2 },
-    { "unk_80151DDE_t", 2, sizeof(unk_80151DDE_t), 32309, 2, 0, 2 },
-    { "unk_80151E2E_t", 2, sizeof(unk_80151E2E_t), 32311, 2, 0, 2 },
-    { "unk_80151E7E_t", 2, sizeof(unk_80151E7E_t), 32313, 2, 0, 2 },
-    { "unk_80151ECE_t", 2, sizeof(unk_80151ECE_t), 32315, 2, 0, 2 },
-    { "unk_80151F1E_t", 2, sizeof(unk_80151F1E_t), 32317, 2, 0, 2 },
-    { "unk_80151F6E_t", 2, sizeof(unk_80151F6E_t), 32319, 2, 0, 2 },
-    { "unk_80151FBE_t", 2, sizeof(unk_80151FBE_t), 32321, 2, 0, 2 },
-    { "unk_8015200E_t", 2, sizeof(unk_8015200E_t), 32323, 2, 0, 2 },
-    { "unk_801526D8_t", 8, sizeof(unk_801526D8_t), 32325, 2, 0, 8 },
-    { "unk_80152750_t", 120, sizeof(unk_80152750_t), 32327, 11, 0, 120 },
-    { "unk_80152928_t", 636, sizeof(unk_80152928_t), 32338, 66, 0, 636 },
-    { "unk_80152CE0_t", 636, sizeof(unk_80152CE0_t), 32404, 68, 0, 636 },
-    { "unk_80153098_t", 636, sizeof(unk_80153098_t), 32472, 68, 0, 636 },
-    { "unk_80153450_t", 636, sizeof(unk_80153450_t), 32540, 68, 0, 636 },
-    { "unk_80153808_t", 636, sizeof(unk_80153808_t), 32608, 68, 0, 636 },
-    { "unk_80153BC0_t", 704, sizeof(unk_80153BC0_t), 32676, 72, 0, 704 },
-    { "unk_80153F10_t", 6, sizeof(unk_80153F10_t), 32748, 2, 0, 6 },
-    { "unk_80154188_t", 12, sizeof(unk_80154188_t), 32750, 2, 0, 12 },
-    { "unk_8015439C_t", 45, sizeof(unk_8015439C_t), 32752, 2, 0, 45 },
-    { "unk_801551EC_t", 156, sizeof(unk_801551EC_t), 32754, 3, 0, 156 },
-    { "unk_80156B88_t", 96, sizeof(unk_80156B88_t), 32757, 12, 0, 96 },
-    { "unk_80156C3C_t", 44, sizeof(unk_80156C3C_t), 32769, 2, 0, 44 },
-    { "unk_80156CBC_t", 120, sizeof(unk_80156CBC_t), 32771, 6, 0, 120 },
-    { "unk_801613C1_t", 15, sizeof(unk_801613C1_t), 32777, 4, 0, 15 },
-    { "unk_801615E8_t", 333, sizeof(unk_801615E8_t), 32781, 42, 0, 333 },
-    { "unk_801617A0_t", 132, sizeof(unk_801617A0_t), 32823, 17, 0, 132 },
-    { "unk_80161920_t", 257, sizeof(unk_80161920_t), 32840, 35, 0, 257 },
-    { "unk_80161A6C_t", 261, sizeof(unk_80161A6C_t), 32875, 37, 0, 261 },
-    { "unk_80161C60_t", 702, sizeof(unk_80161C60_t), 32912, 95, 0, 702 },
-    { "unk_80161F80_t", 718, sizeof(unk_80161F80_t), 33007, 107, 0, 718 },
-    { "unk_801622A0_t", 1822, sizeof(unk_801622A0_t), 33114, 266, 0, 1822 },
-    { "unk_80162A60_t", 1272, sizeof(unk_80162A60_t), 33380, 192, 0, 1272 },
-    { "unk_8016DC98_t", 6976, sizeof(unk_8016DC98_t), 33572, 1044, 0, 6976 },
-    { "unk_8017A498_t", 64, sizeof(unk_8017A498_t), 34616, 4, 0, 64 },
-    { "unk_8017A640_t", 2167, sizeof(unk_8017A640_t), 34620, 27, 0, 2167 },
-    { "unk_8019D4E0_t_1", 12, sizeof(unk_8019D4E0_t_1), 34647, 2, 0, 12 },
-    { "unk_801A0768_t", 114, sizeof(unk_801A0768_t), 34649, 3, 0, 114 },
-    { "unk_801A0F88_t_1", 104, sizeof(unk_801A0F88_t_1), 34652, 4, 0, 104 },
-    { "unk_801A1076_t", 260, sizeof(unk_801A1076_t), 34656, 34, 0, 260 },
-    { "unk_801A1428_t_1", 116, sizeof(unk_801A1428_t_1), 34690, 4, 0, 116 },
-    { "unk_801A19E0_t_1", 338, sizeof(unk_801A19E0_t_1), 34694, 4, 0, 338 },
-    { "unk_801A1EB8_t", 92, sizeof(unk_801A1EB8_t), 34698, 3, 0, 92 },
-    { "unk_801A1FBC_t_1", 82, sizeof(unk_801A1FBC_t_1), 34701, 4, 0, 82 },
-    { "unk_801A20E8_t", 277, sizeof(unk_801A20E8_t), 34705, 12, 0, 277 },
-    { "unk_801A29E8_t", 6, sizeof(unk_801A29E8_t), 34717, 2, 0, 6 },
-    { "unk_801A37C0_t", 134, sizeof(unk_801A37C0_t), 34719, 6, 0, 134 },
-    { "unk_801A4128_t", 54, sizeof(unk_801A4128_t), 34725, 4, 0, 54 },
-    { "unk_801A4808_t", 6, sizeof(unk_801A4808_t), 34729, 2, 0, 6 },
-    { "unk_801A4A9E_t", 34, sizeof(unk_801A4A9E_t), 34731, 2, 0, 34 },
-    { "unk_801A4E30_t", 6, sizeof(unk_801A4E30_t), 34733, 2, 0, 6 },
-    { "unk_801A4FD8_t", 6, sizeof(unk_801A4FD8_t), 34735, 2, 0, 6 },
-    { "unk_801A5304_t_1", 104, sizeof(unk_801A5304_t_1), 34737, 6, 0, 104 },
-    { "unk_801A8520_t_1", 12, sizeof(unk_801A8520_t_1), 34743, 2, 0, 12 },
-    { "unk_801A9240_t", 2031, sizeof(unk_801A9240_t), 34745, 77, 0, 2031 },
-    { "unk_801A9C74_t_1", 1995, sizeof(unk_801A9C74_t_1), 34822, 74, 0, 1995 },
-    { "unk_801AB0A0_t_1", 2031, sizeof(unk_801AB0A0_t_1), 34896, 75, 0, 2031 },
-    { "unk_801ABAD4_t_1", 1995, sizeof(unk_801ABAD4_t_1), 34971, 72, 0, 1995 },
-    { "unk_801AE280_t", 12, sizeof(unk_801AE280_t), 35043, 2, 0, 12 },
-    { "unk_802142C0_t_1", 32, sizeof(unk_802142C0_t_1), 35045, 6, 0, 32 },
-    { "unk_80215AF8_t", 7808, sizeof(unk_80215AF8_t), 35051, 601, 0, 7808 },
-    { "unk_80217BF8_t", 336, sizeof(unk_80217BF8_t), 35652, 30, 0, 336 },
-    { "unk_80217D98_t", 200, sizeof(unk_80217D98_t), 35682, 17, 0, 200 },
-    { "unk_80217EF8_t", 108264, sizeof(unk_80217EF8_t), 35699, 13024, 0, 108264 },
-    { "unk_8023270C_t", 17554, sizeof(unk_8023270C_t), 48723, 2266, 0, 17554 },
-    { "unk_80236D74_t", 11128, sizeof(unk_80236D74_t), 50989, 1532, 0, 11128 },
-    { "unk_80243154_t", 37786, sizeof(unk_80243154_t), 52521, 5726, 0, 37786 },
-    { "unk_8024C660_t", 1280, sizeof(unk_8024C660_t), 58247, 151, 0, 1280 },
-    { "unk_8024CDE4_t", 1308, sizeof(unk_8024CDE4_t), 58398, 29, 0, 1308 },
-    { "unk_8024D4F4_t", 15096, sizeof(unk_8024D4F4_t), 58427, 2397, 0, 15096 },
-    { "unk_80264638_t", 4536, sizeof(unk_80264638_t), 60824, 1118, 0, 4536 },
-    { "unk_8026588C_t", 24804, sizeof(unk_8026588C_t), 61942, 2309, 0, 24804 },
-    { "unk_8026BED4_t", 4884, sizeof(unk_8026BED4_t), 64251, 599, 0, 4884 },
-    { "unk_80271CF4_t", 19188, sizeof(unk_80271CF4_t), 64850, 1943, 0, 19188 },
-    { "unk_8028DEF4_t", 3948, sizeof(unk_8028DEF4_t), 66793, 688, 0, 3948 },
-    { "unk_8028FD2C_t", 304, sizeof(unk_8028FD2C_t), 67481, 38, 0, 304 },
-    { "unk_80290A94_t", 260, sizeof(unk_80290A94_t), 67519, 33, 0, 260 },
-    { "unk_80291564_t", 28, sizeof(unk_80291564_t), 67552, 4, 0, 28 },
-    { "unk_8029185C_t", 11428, sizeof(unk_8029185C_t), 67556, 139, 0, 11428 },
-    { "unk_802948F0_t", 9664, sizeof(unk_802948F0_t), 67695, 918, 0, 9664 },
-    { "unk_8029801C_t", 184, sizeof(unk_8029801C_t), 68613, 42, 0, 184 },
-    { "unk_8029B474_t", 4, sizeof(unk_8029B474_t), 68655, 1, 0, 4 },
-    { "unk_8029B500_t", 72, sizeof(unk_8029B500_t), 68656, 2, 0, 72 },
-    { "unk_8029B7A4_t", 36, sizeof(unk_8029B7A4_t), 68658, 5, 0, 36 },
-    { "unk_8029B9F4_t", 276, sizeof(unk_8029B9F4_t), 68663, 35, 0, 276 },
-    { "unk_8029BF08_t", 10736, sizeof(unk_8029BF08_t), 68698, 342, 0, 10736 },
-    { "unk_8029F408_t", 2572, sizeof(unk_8029F408_t), 69040, 323, 0, 2572 },
-    { "unk_8029FFDC_t", 8130, sizeof(unk_8029FFDC_t), 69363, 876, 0, 8130 },
-    { "unk_802A28A4_t", 8396, sizeof(unk_802A28A4_t), 70239, 1228, 0, 8396 },
-    { "unk_802A5224_t", 962, sizeof(unk_802A5224_t), 71467, 112, 0, 962 },
-    { "unk_802AA0F4_t", 20172, sizeof(unk_802AA0F4_t), 71579, 1006, 0, 20172 },
-    { "unk_802AF744_t", 1252, sizeof(unk_802AF744_t), 72585, 157, 0, 1252 },
-    { "unk_802B04A8_t", 2950, sizeof(unk_802B04A8_t), 72742, 473, 0, 2950 },
-    { "unk_802B81F4_t", 17284, sizeof(unk_802B81F4_t), 73215, 2400, 0, 17284 },
-    { "unk_802BC87C_t", 6372, sizeof(unk_802BC87C_t), 75615, 433, 0, 6372 },
-    { "unk_802BE654_t", 2690, sizeof(unk_802BE654_t), 76048, 176, 0, 2690 },
-    { "unk_802BF23C_t", 4636, sizeof(unk_802BF23C_t), 76224, 254, 0, 4636 },
-    { "unk_802C0E50_t", 22, sizeof(unk_802C0E50_t), 76478, 4, 0, 22 },
-    { "unk_802C1404_t", 212, sizeof(unk_802C1404_t), 76482, 27, 0, 212 },
-    { "unk_802C3174_t", 820, sizeof(unk_802C3174_t), 76509, 91, 0, 820 },
-    { "unk_802C3D54_t", 52, sizeof(unk_802C3D54_t), 76600, 7, 0, 52 },
-    { "unk_802C4BBC_t", 36, sizeof(unk_802C4BBC_t), 76607, 5, 0, 36 },
-    { "unk_802C4C3C_t", 212, sizeof(unk_802C4C3C_t), 76612, 36, 0, 212 },
-    { "unk_802C64B4_t", 420, sizeof(unk_802C64B4_t), 76648, 53, 0, 420 },
-    { "unk_802C6CB4_t", 84, sizeof(unk_802C6CB4_t), 76701, 11, 0, 84 },
-    { "unk_802C6D60_t", 1000, sizeof(unk_802C6D60_t), 76712, 31, 0, 1000 },
-    { "unk_802C7E08_t", 5176, sizeof(unk_802C7E08_t), 76743, 554, 0, 5176 },
-    { "unk_802C9B48_t", 5880, sizeof(unk_802C9B48_t), 77297, 105, 0, 5880 },
-    { "unk_802CB29C_t", 4, sizeof(unk_802CB29C_t), 77402, 1, 0, 4 },
-    { "unk_802CB2FC_t", 124, sizeof(unk_802CB2FC_t), 77403, 16, 0, 124 },
-    { "unk_802CBE7C_t", 340, sizeof(unk_802CBE7C_t), 77419, 43, 0, 340 },
-    { "unk_802CCAC8_t", 160, sizeof(unk_802CCAC8_t), 77462, 29, 0, 160 },
-    { "unk_802CD4AC_t", 4, sizeof(unk_802CD4AC_t), 77491, 1, 0, 4 },
-    { "unk_802CD6A4_t", 6426, sizeof(unk_802CD6A4_t), 77492, 432, 0, 6426 },
-    { "unk_802CF750_t", 6256, sizeof(unk_802CF750_t), 77924, 784, 0, 6256 },
-    { "unk_802D1830_t", 21320, sizeof(unk_802D1830_t), 78708, 1641, 0, 21320 },
-    { "unk_802D6BFC_t", 2332, sizeof(unk_802D6BFC_t), 80349, 292, 0, 2332 },
-    { "unk_802D75EC_t", 28, sizeof(unk_802D75EC_t), 80641, 4, 0, 28 },
-    { "unk_802D7BCC_t", 2548, sizeof(unk_802D7BCC_t), 80645, 10, 0, 2548 },
-    { "unk_802D88BC_t", 20, sizeof(unk_802D88BC_t), 80655, 3, 0, 20 },
-    { "unk_802D8EE0_t", 14032, sizeof(unk_802D8EE0_t), 80658, 1521, 0, 14032 },
-    { "unk_802DC60C_t", 156, sizeof(unk_802DC60C_t), 82179, 15, 0, 156 },
-    { "unk_802DC760_t", 4748, sizeof(unk_802DC760_t), 82194, 648, 0, 4748 },
-    { "unk_802FE8BC_t", 12700, sizeof(unk_802FE8BC_t), 82842, 1129, 0, 12700 },
-    { "unk_80301F18_t", 3824, sizeof(unk_80301F18_t), 83971, 323, 0, 3824 },
-    { "unk_80302E74_t", 60, sizeof(unk_80302E74_t), 84294, 8, 0, 60 },
-    { "unk_80303820_t", 31134, sizeof(unk_80303820_t), 84302, 4057, 0, 31134 },
-    { "unk_8030B21C_t", 23394, sizeof(unk_8030B21C_t), 88359, 3020, 0, 23394 },
-    { "unk_803111B0_t", 710, sizeof(unk_803111B0_t), 91379, 102, 0, 710 },
-    { "unk_803129C0_t", 20056, sizeof(unk_803129C0_t), 91481, 1921, 0, 20056 },
-    { "unk_803178F4_t", 68, sizeof(unk_803178F4_t), 93402, 9, 0, 68 },
-    { "unk_80317BDC_t", 5954, sizeof(unk_80317BDC_t), 93411, 738, 0, 5954 },
-    { "unk_803193EC_t", 19648, sizeof(unk_803193EC_t), 94149, 1395, 0, 19648 },
-    { "unk_80321788_t", 464, sizeof(unk_80321788_t), 95544, 70, 0, 464 },
-    { "unk_80321B6C_t", 1116, sizeof(unk_80321B6C_t), 95614, 30, 0, 1116 },
-    { "unk_8032269C_t", 17524, sizeof(unk_8032269C_t), 95644, 2184, 0, 17524 },
-    { "unk_80326B88_t", 3406, sizeof(unk_80326B88_t), 97828, 185, 0, 3406 },
-    { "unk_803295BC_t", 268, sizeof(unk_803295BC_t), 98013, 34, 0, 268 },
-    { "unk_8032970C_t", 4372, sizeof(unk_8032970C_t), 98047, 335, 0, 4372 },
-    { "unk_8032BBE8_t", 6398, sizeof(unk_8032BBE8_t), 98382, 610, 0, 6398 },
-    { "unk_80344D7C_t", 18800, sizeof(unk_80344D7C_t), 98992, 3296, 0, 18800 },
-    { "unk_8035C384_t", 169916, sizeof(unk_8035C384_t), 102288, 11136, 0, 169916 },
-    { "unk_80387D50_t", 96, sizeof(unk_80387D50_t), 113424, 13, 0, 96 },
-    { "unk_80387E4C_t", 92, sizeof(unk_80387E4C_t), 113437, 12, 0, 92 },
-    { "unk_80387F44_t", 92, sizeof(unk_80387F44_t), 113449, 12, 0, 92 },
-    { "unk_8038803C_t", 92, sizeof(unk_8038803C_t), 113461, 12, 0, 92 },
-    { "unk_80388134_t", 92, sizeof(unk_80388134_t), 113473, 12, 0, 92 },
-    { "unk_8038822C_t", 92, sizeof(unk_8038822C_t), 113485, 12, 0, 92 },
-    { "unk_80388324_t", 92, sizeof(unk_80388324_t), 113497, 12, 0, 92 },
-    { "unk_8038841C_t", 92, sizeof(unk_8038841C_t), 113509, 12, 0, 92 },
-    { "unk_80388514_t", 92, sizeof(unk_80388514_t), 113521, 12, 0, 92 },
-    { "unk_8038860C_t", 92, sizeof(unk_8038860C_t), 113533, 12, 0, 92 },
-    { "unk_80388704_t", 92, sizeof(unk_80388704_t), 113545, 12, 0, 92 },
-    { "unk_803887FC_t", 92, sizeof(unk_803887FC_t), 113557, 12, 0, 92 },
-    { "unk_803888F4_t", 92, sizeof(unk_803888F4_t), 113569, 12, 0, 92 },
-    { "unk_803889EC_t", 92, sizeof(unk_803889EC_t), 113581, 12, 0, 92 },
-    { "unk_80388AE4_t", 92, sizeof(unk_80388AE4_t), 113593, 12, 0, 92 },
-    { "unk_80388BDC_t", 92, sizeof(unk_80388BDC_t), 113605, 12, 0, 92 },
-    { "unk_80388CD4_t", 92, sizeof(unk_80388CD4_t), 113617, 12, 0, 92 },
-    { "unk_80388DCC_t", 92, sizeof(unk_80388DCC_t), 113629, 12, 0, 92 },
-    { "unk_80388EC4_t", 92, sizeof(unk_80388EC4_t), 113641, 12, 0, 92 },
-    { "unk_80388FBC_t", 92, sizeof(unk_80388FBC_t), 113653, 12, 0, 92 },
-    { "unk_803890B4_t", 92, sizeof(unk_803890B4_t), 113665, 12, 0, 92 },
-    { "unk_803891AC_t", 92, sizeof(unk_803891AC_t), 113677, 12, 0, 92 },
-    { "unk_803892A4_t", 92, sizeof(unk_803892A4_t), 113689, 12, 0, 92 },
-    { "unk_8038939C_t", 92, sizeof(unk_8038939C_t), 113701, 12, 0, 92 },
-    { "unk_80389494_t", 660, sizeof(unk_80389494_t), 113713, 58, 0, 660 },
-    { "unk_80389E28_t", 6, sizeof(unk_80389E28_t), 113771, 2, 0, 6 },
-    { "unk_8038A0B8_t", 6, sizeof(unk_8038A0B8_t), 113773, 2, 0, 6 },
-    { "unk_8038A168_t", 88, sizeof(unk_8038A168_t), 113775, 11, 0, 88 },
-    { "unk_80393F38_t", 56, sizeof(unk_80393F38_t), 113786, 4, 0, 56 },
-    { "unk_803940D0_t", 432, sizeof(unk_803940D0_t), 113790, 24, 0, 432 },
-    { "unk_803942D0_t", 196, sizeof(unk_803942D0_t), 113814, 4, 0, 196 },
-    { "unk_80394614_t", 1256, sizeof(unk_80394614_t), 113818, 118, 0, 1256 },
-    { "unk_80394D3C_t", 8, sizeof(unk_80394D3C_t), 113936, 2, 0, 8 },
-    { "unk_80394DAC_t", 2896, sizeof(unk_80394DAC_t), 113938, 131, 0, 2896 },
-    { "unk_80395C04_t", 532, sizeof(unk_80395C04_t), 114069, 14, 0, 532 },
-    { "unk_80395E85_t", 6123, sizeof(unk_80395E85_t), 114083, 281, 0, 6123 },
-    { "unk_80399134_t", 2366, sizeof(unk_80399134_t), 114364, 13, 0, 2366 },
-    { "unk_80399ADA_t", 1126, sizeof(unk_80399ADA_t), 114377, 29, 0, 1126 },
-    { "unk_8039A534_t", 2432, sizeof(unk_8039A534_t), 114406, 39, 0, 2432 },
-    { "unk_803AF9B4_t", 11320, sizeof(unk_803AF9B4_t), 114445, 1243, 0, 11320 },
-    { "unk_803B2859_t", 1975, sizeof(unk_803B2859_t), 115688, 246, 0, 1975 },
-    { "unk_803B3054_t", 2056, sizeof(unk_803B3054_t), 115934, 189, 0, 2056 },
-    { "unk_803B4284_t", 1072, sizeof(unk_803B4284_t), 116123, 172, 0, 1072 },
-    { "unk_803B4718_t", 3384, sizeof(unk_803B4718_t), 116295, 630, 0, 3384 },
-    { "unk_803B5598_t", 568, sizeof(unk_803B5598_t), 116925, 29, 0, 568 },
-    { "unk_803B5B18_t", 632, sizeof(unk_803B5B18_t), 116954, 24, 0, 632 },
-    { "unk_803B5ED1_t", 23, sizeof(unk_803B5ED1_t), 116978, 7, 0, 23 },
-    { "unk_803B5F34_t", 985, sizeof(unk_803B5F34_t), 116985, 177, 0, 985 },
-    { "unk_803B64E4_t", 3805, sizeof(unk_803B64E4_t), 117162, 639, 0, 3805 },
-    { "unk_803B759C_t", 376, sizeof(unk_803B759C_t), 117801, 75, 0, 376 },
-    { "unk_803B77D8_t", 584, sizeof(unk_803B77D8_t), 117876, 7, 0, 584 },
-    { "unk_803B7CD5_t", 1599, sizeof(unk_803B7CD5_t), 117883, 24, 0, 1599 },
-    { "unk_803B839D_t", 692, sizeof(unk_803B839D_t), 117907, 135, 0, 692 },
-    { "unk_803B8AD4_t", 289, sizeof(unk_803B8AD4_t), 118042, 29, 0, 289 },
-    { "unk_803B9228_t", 76, sizeof(unk_803B9228_t), 118071, 13, 0, 76 },
-    { "unk_803B9334_t", 248, sizeof(unk_803B9334_t), 118084, 5, 0, 248 },
-    { "unk_803B9484_t", 488, sizeof(unk_803B9484_t), 118089, 5, 0, 488 },
-    { "unk_803B9720_t", 672, sizeof(unk_803B9720_t), 118094, 8, 0, 672 },
-    { "unk_803B9A8E_t", 3602, sizeof(unk_803B9A8E_t), 118102, 292, 0, 3602 },
-    { "unk_803BA909_t", 479, sizeof(unk_803BA909_t), 118394, 84, 0, 479 },
-    { "unk_803BABE4_t", 36, sizeof(unk_803BABE4_t), 118478, 2, 0, 36 },
-    { "unk_803BAC64_t", 356, sizeof(unk_803BAC64_t), 118480, 45, 0, 356 },
-    { "unk_803BAE1C_t", 21716, sizeof(unk_803BAE1C_t), 118525, 357, 0, 21716 },
-    { "unk_803CE5F8_t", 134612, sizeof(unk_803CE5F8_t), 118882, 21399, 0, 134612 },
-    { "unk_803EF718_t", 2, sizeof(unk_803EF718_t), 140281, 1, 0, 2 },
-    { "unk_803F0898_t", 2, sizeof(unk_803F0898_t), 140282, 1, 0, 2 },
-    { "unk_803F2ED8_t", 66, sizeof(unk_803F2ED8_t), 140283, 2, 0, 66 },
-    { "unk_803F2FC8_t", 32, sizeof(unk_803F2FC8_t), 140285, 8, 0, 32 },
-    { "unk_803F3498_t", 66, sizeof(unk_803F3498_t), 140293, 2, 0, 66 },
-    { "unk_803F49D8_t", 834, sizeof(unk_803F49D8_t), 140295, 209, 0, 834 },
-    { "unk_803F5378_t", 48, sizeof(unk_803F5378_t), 140504, 12, 0, 48 },
-    { "unk_803F5558_t", 2, sizeof(unk_803F5558_t), 140516, 1, 0, 2 },
-    { "unk_803F5648_t", 18, sizeof(unk_803F5648_t), 140517, 5, 0, 18 },
-    { "unk_803F6198_t", 50, sizeof(unk_803F6198_t), 140522, 13, 0, 50 },
-    { "unk_803F6978_t", 528, sizeof(unk_803F6978_t), 140535, 132, 0, 528 },
-    { "unk_803F6C28_t", 162, sizeof(unk_803F6C28_t), 140667, 41, 0, 162 },
-    { "unk_803F70D8_t", 130, sizeof(unk_803F70D8_t), 140708, 16, 0, 130 },
-    { "unk_803F7248_t", 2, sizeof(unk_803F7248_t), 140724, 1, 0, 2 },
-    { "unk_803F7598_t", 2, sizeof(unk_803F7598_t), 140725, 1, 0, 2 },
-    { "unk_803F7BA8_t", 178, sizeof(unk_803F7BA8_t), 140726, 41, 0, 178 },
-    { "unk_803F7CE8_t", 98, sizeof(unk_803F7CE8_t), 140767, 25, 0, 98 },
-    { "unk_803F80D8_t", 498, sizeof(unk_803F80D8_t), 140792, 120, 0, 498 },
-    { "unk_803F86E0_t", 362, sizeof(unk_803F86E0_t), 140912, 91, 0, 362 },
-    { "unk_803F8B98_t", 562, sizeof(unk_803F8B98_t), 141003, 141, 0, 562 },
-    { "unk_803F90B8_t", 3280, sizeof(unk_803F90B8_t), 141144, 817, 0, 3280 },
-    { "unk_803F9E48_t", 2, sizeof(unk_803F9E48_t), 141961, 1, 0, 2 },
-    { "unk_803FA198_t", 66, sizeof(unk_803FA198_t), 141962, 2, 0, 66 },
-    { "unk_803FA258_t", 66, sizeof(unk_803FA258_t), 141964, 17, 0, 66 },
-    { "unk_803FA3C8_t", 2, sizeof(unk_803FA3C8_t), 141981, 1, 0, 2 },
-    { "unk_803FA718_t", 66, sizeof(unk_803FA718_t), 141982, 17, 0, 66 },
-    { "unk_803FA7A8_t", 224, sizeof(unk_803FA7A8_t), 141999, 52, 0, 224 },
-    { "unk_803FA928_t", 34, sizeof(unk_803FA928_t), 142051, 9, 0, 34 },
-    { "unk_803FAC98_t", 66, sizeof(unk_803FAC98_t), 142060, 2, 0, 66 },
-    { "unk_803FAD58_t", 370, sizeof(unk_803FAD58_t), 142062, 84, 0, 370 },
-    { "unk_803FB2A8_t", 178, sizeof(unk_803FB2A8_t), 142146, 19, 0, 178 },
-    { "unk_803FB448_t", 2, sizeof(unk_803FB448_t), 142165, 1, 0, 2 },
-    { "unk_803FB828_t", 306, sizeof(unk_803FB828_t), 142166, 66, 0, 306 },
-    { "unk_803FBDD8_t", 176, sizeof(unk_803FBDD8_t), 142232, 18, 0, 176 },
-    { "unk_803FC318_t", 272, sizeof(unk_803FC318_t), 142250, 67, 0, 272 },
-    { "unk_803FC498_t", 50, sizeof(unk_803FC498_t), 142317, 13, 0, 50 },
-    { "unk_803FC818_t", 2, sizeof(unk_803FC818_t), 142330, 1, 0, 2 },
-    { "unk_803FCD98_t", 562, sizeof(unk_803FCD98_t), 142331, 126, 0, 562 },
-    { "unk_803FD3A8_t", 418, sizeof(unk_803FD3A8_t), 142457, 84, 0, 418 },
-    { "unk_803FD898_t", 176, sizeof(unk_803FD898_t), 142541, 28, 0, 176 },
-    { "unk_803FE080_t", 1384, sizeof(unk_803FE080_t), 142569, 346, 0, 1384 },
-    { "unk_803FEE98_t", 2, sizeof(unk_803FEE98_t), 142915, 1, 0, 2 },
-    { "unk_803FFA98_t", 306, sizeof(unk_803FFA98_t), 142916, 72, 0, 306 },
-    { "unk_803FFC38_t", 48, sizeof(unk_803FFC38_t), 142988, 12, 0, 48 },
-    { "unk_80400048_t", 258, sizeof(unk_80400048_t), 143000, 65, 0, 258 },
-    { "unk_80400498_t", 562, sizeof(unk_80400498_t), 143065, 123, 0, 562 },
-    { "unk_80400778_t", 48, sizeof(unk_80400778_t), 143188, 12, 0, 48 },
-    { "unk_80400B18_t", 66, sizeof(unk_80400B18_t), 143200, 6, 0, 66 },
-    { "unk_80400C48_t", 18, sizeof(unk_80400C48_t), 143206, 4, 0, 18 },
-    { "unk_804010E0_t", 234, sizeof(unk_804010E0_t), 143210, 59, 0, 234 },
-    { "unk_80407A1C_t", 103708, sizeof(unk_80407A1C_t), 143269, 39168, 0, 103708 },
-    { "unk_80420F7C_t", 44, sizeof(unk_80420F7C_t), 182437, 3, 0, 44 },
-    { "unk_804213FC_t", 3052, sizeof(unk_804213FC_t), 182440, 380, 0, 3052 },
-    { "unk_804222BC_t", 2882, sizeof(unk_804222BC_t), 182820, 359, 0, 2882 },
-    { "unk_80423074_t", 3476, sizeof(unk_80423074_t), 183179, 428, 0, 3476 },
-    { "unk_80423EC0_t", 104, sizeof(unk_80423EC0_t), 183607, 7, 0, 104 },
-    { "unk_8042412C_t", 7492, sizeof(unk_8042412C_t), 183614, 937, 0, 7492 },
-    { "unk_804264B4_t", 2132, sizeof(unk_804264B4_t), 184551, 255, 0, 2132 },
-    { "unk_80426F64_t", 155458, sizeof(unk_80426F64_t), 184806, 2764, 0, 155458 },
-    { "unk_8044CF08_t", 8950, sizeof(unk_8044CF08_t), 187570, 593, 0, 8950 },
-    { "unk_8044F250_t", 16790, sizeof(unk_8044F250_t), 188163, 2103, 0, 16790 },
-    { "unk_804534E8_t", 35254, sizeof(unk_804534E8_t), 190266, 2656, 0, 35254 },
-    { "unk_8045BEF4_t", 14594, sizeof(unk_8045BEF4_t), 192922, 633, 0, 14594 },
-    { "unk_8045F87C_t", 44, sizeof(unk_8045F87C_t), 193555, 6, 0, 44 },
-    { "unk_8045FBAC_t", 23564, sizeof(unk_8045FBAC_t), 193561, 3117, 0, 23564 },
-    { "unk_8046583C_t", 7596, sizeof(unk_8046583C_t), 196678, 936, 0, 7596 },
-    { "unk_8047A6B4_t", 11660, sizeof(unk_8047A6B4_t), 197614, 585, 0, 11660 },
-    { "unk_8047D4A0_t", 352, sizeof(unk_8047D4A0_t), 198199, 31, 0, 352 },
-    { "unk_8047D66C_t", 156, sizeof(unk_8047D66C_t), 198230, 9, 0, 156 },
-    { "unk_8047D77C_t", 5588, sizeof(unk_8047D77C_t), 198239, 483, 0, 5588 },
-    { "unk_8047F1BC_t", 21372, sizeof(unk_8047F1BC_t), 198722, 2559, 0, 21372 },
-    { "unk_80485630_t", 1008, sizeof(unk_80485630_t), 201281, 129, 0, 1008 },
-    { "unk_80485A80_t", 4568, sizeof(unk_80485A80_t), 201410, 579, 0, 4568 },
-    { "unk_80486CB4_t", 4018, sizeof(unk_80486CB4_t), 201989, 170, 0, 4018 },
-    { "unk_804882E8_t", 4, sizeof(unk_804882E8_t), 202159, 1, 0, 4 },
-    { "unk_8049FB2C_t", 1268, sizeof(unk_8049FB2C_t), 202160, 57, 0, 1268 },
-    { "unk_804A00C0_t", 18136, sizeof(unk_804A00C0_t), 202217, 2262, 0, 18136 },
-    { "unk_804A4848_t", 7936, sizeof(unk_804A4848_t), 204479, 996, 0, 7936 },
-    { "unk_804A67FC_t", 40522, sizeof(unk_804A67FC_t), 205475, 2884, 0, 40522 },
-    { "unk_804B07AC_t", 1284, sizeof(unk_804B07AC_t), 208359, 31, 0, 1284 },
-    { "unk_804B0D7C_t", 5402, sizeof(unk_804B0D7C_t), 208390, 666, 0, 5402 },
-    { "unk_804B23AC_t", 68, sizeof(unk_804B23AC_t), 209056, 3, 0, 68 },
-    { "unk_804B2B1C_t", 30724, sizeof(unk_804B2B1C_t), 209059, 1673, 0, 30724 },
-    { "unk_804BA39C_t", 46546, sizeof(unk_804BA39C_t), 210732, 1251, 0, 46546 },
-    { "unk_804C5A6C_t", 8596, sizeof(unk_804C5A6C_t), 211983, 1043, 0, 8596 },
-    { "unk_804C7C44_t", 10364, sizeof(unk_804C7C44_t), 213026, 1291, 0, 10364 },
-    { "unk_804CA54C_t", 5130, sizeof(unk_804CA54C_t), 214317, 617, 0, 5130 },
-    { "unk_804CB9D8_t", 26094, sizeof(unk_804CB9D8_t), 214934, 1483, 0, 26094 },
-    { "unk_804D2014_t", 33194, sizeof(unk_804D2014_t), 216417, 1394, 0, 33194 },
-    { "unk_804DAABC_t", 16924, sizeof(unk_804DAABC_t), 217811, 1633, 0, 16924 },
+    { "DlRect", 8, sizeof(DlRect), 27331, 4, 0, 8 },
+    { "LightDef", 16, sizeof(LightDef), 27335, 1, 0, 16 },
+    { "NodeLights", 40, sizeof(NodeLights), 27336, 3, 0, 40 },
+    { "GhostBind", 4, sizeof(GhostBind), 27339, 1, 0, 4 },
+    { "PoolPtrs", 32, sizeof(PoolPtrs), 27340, 1, 0, 32 },
+    { "StaticPtrs", 44, sizeof(StaticPtrs), 27341, 1, 0, 44 },
+    { "ModelNode", 104, sizeof(ModelNode), 27342, 9, 0, 104 },
+    { "VenueSceneRef", 72, sizeof(VenueSceneRef), 27351, 1, 0, 4 },
+    { "CoinIcon", 52, sizeof(CoinIcon), 27352, 5, 0, 52 },
+    { "unk_8002B1B0_t", 80, sizeof(unk_8002B1B0_t), 27357, 9, 0, 80 },
+    { "unk_8002E8E8_t", 240, sizeof(unk_8002E8E8_t), 27366, 18, 0, 240 },
+    { "unk_8002EA88_t", 64, sizeof(unk_8002EA88_t), 27384, 8, 0, 64 },
+    { "unk_8002EC00_t", 540, sizeof(unk_8002EC00_t), 27392, 60, 0, 540 },
+    { "unk_8002F180_t", 44, sizeof(unk_8002F180_t), 27452, 4, 0, 44 },
+    { "unk_800344E0_t", 64, sizeof(unk_800344E0_t), 27456, 3, 0, 64 },
+    { "unk_800345D0_t", 64, sizeof(unk_800345D0_t), 27459, 8, 0, 64 },
+    { "unk_80034690_t", 64, sizeof(unk_80034690_t), 27467, 3, 0, 64 },
+    { "unk_80034780_t", 64, sizeof(unk_80034780_t), 27470, 8, 0, 64 },
+    { "unk_80034840_t", 64, sizeof(unk_80034840_t), 27478, 3, 0, 64 },
+    { "unk_80034930_t", 64, sizeof(unk_80034930_t), 27481, 8, 0, 64 },
+    { "unk_800349F0_t", 64, sizeof(unk_800349F0_t), 27489, 3, 0, 64 },
+    { "unk_80034AE0_t", 64, sizeof(unk_80034AE0_t), 27492, 8, 0, 64 },
+    { "unk_80034BA0_t", 64, sizeof(unk_80034BA0_t), 27500, 3, 0, 64 },
+    { "unk_80034C90_t", 64, sizeof(unk_80034C90_t), 27503, 8, 0, 64 },
+    { "unk_80034D50_t", 64, sizeof(unk_80034D50_t), 27511, 3, 0, 64 },
+    { "unk_80034E40_t", 64, sizeof(unk_80034E40_t), 27514, 8, 0, 64 },
+    { "unk_80034F00_t", 64, sizeof(unk_80034F00_t), 27522, 3, 0, 64 },
+    { "unk_80034FF0_t", 64, sizeof(unk_80034FF0_t), 27525, 8, 0, 64 },
+    { "unk_800350B0_t", 64, sizeof(unk_800350B0_t), 27533, 3, 0, 64 },
+    { "unk_800351A0_t", 64, sizeof(unk_800351A0_t), 27536, 8, 0, 64 },
+    { "unk_80035260_t", 64, sizeof(unk_80035260_t), 27544, 3, 0, 64 },
+    { "unk_80035350_t", 64, sizeof(unk_80035350_t), 27547, 8, 0, 64 },
+    { "unk_80035410_t", 92, sizeof(unk_80035410_t), 27555, 7, 0, 92 },
+    { "unk_80035528_t", 8, sizeof(unk_80035528_t), 27562, 2, 0, 8 },
+    { "unk_800355E0_t", 64, sizeof(unk_800355E0_t), 27564, 8, 0, 64 },
+    { "unk_800367B0_t", 20, sizeof(unk_800367B0_t), 27572, 2, 0, 20 },
+    { "unk_80037AA0_t", 203, sizeof(unk_80037AA0_t), 27574, 26, 0, 203 },
+    { "unk_80037C30_t", 384, sizeof(unk_80037C30_t), 27600, 71, 0, 384 },
+    { "unk_80038040_t", 64, sizeof(unk_80038040_t), 27671, 10, 0, 64 },
+    { "unk_80038130_t", 64, sizeof(unk_80038130_t), 27681, 8, 0, 64 },
+    { "unk_800381F8_t", 40, sizeof(unk_800381F8_t), 27689, 4, 0, 40 },
+    { "unk_800382B0_t", 28, sizeof(unk_800382B0_t), 27693, 5, 0, 28 },
+    { "unk_80038318_t", 108, sizeof(unk_80038318_t), 27698, 7, 0, 108 },
+    { "unk_800586D0_t", 827, sizeof(unk_800586D0_t), 27705, 75, 0, 827 },
+    { "unk_80058D50_t", 144, sizeof(unk_80058D50_t), 27780, 10, 0, 144 },
+    { "unk_80058EC8_t", 180, sizeof(unk_80058EC8_t), 27790, 7, 0, 180 },
+    { "unk_80059068_t", 180, sizeof(unk_80059068_t), 27797, 8, 0, 180 },
+    { "unk_800591F4_t", 200, sizeof(unk_800591F4_t), 27805, 11, 0, 200 },
+    { "unk_80059370_t", 236, sizeof(unk_80059370_t), 27816, 14, 0, 236 },
+    { "unk_80059548_t", 180, sizeof(unk_80059548_t), 27830, 9, 0, 180 },
+    { "unk_800596E8_t", 180, sizeof(unk_800596E8_t), 27839, 10, 0, 180 },
+    { "unk_800598B0_t", 140, sizeof(unk_800598B0_t), 27849, 8, 0, 140 },
+    { "unk_80059A28_t", 180, sizeof(unk_80059A28_t), 27857, 9, 0, 180 },
+    { "unk_80059BC8_t", 180, sizeof(unk_80059BC8_t), 27866, 10, 0, 180 },
+    { "unk_80059D68_t", 180, sizeof(unk_80059D68_t), 27876, 8, 0, 180 },
+    { "unk_80059F08_t", 180, sizeof(unk_80059F08_t), 27884, 7, 0, 180 },
+    { "unk_8005A0A8_t", 180, sizeof(unk_8005A0A8_t), 27891, 10, 0, 180 },
+    { "unk_8005A25C_t", 160, sizeof(unk_8005A25C_t), 27901, 9, 0, 160 },
+    { "unk_8005A3E8_t", 180, sizeof(unk_8005A3E8_t), 27910, 10, 0, 180 },
+    { "unk_8005A588_t", 180, sizeof(unk_8005A588_t), 27920, 10, 0, 180 },
+    { "unk_8005A728_t", 180, sizeof(unk_8005A728_t), 27930, 10, 0, 180 },
+    { "unk_8005A8C8_t", 180, sizeof(unk_8005A8C8_t), 27940, 10, 0, 180 },
+    { "unk_8005AA68_t", 180, sizeof(unk_8005AA68_t), 27950, 8, 0, 180 },
+    { "unk_8005AC08_t", 180, sizeof(unk_8005AC08_t), 27958, 10, 0, 180 },
+    { "unk_8005ADA8_t", 180, sizeof(unk_8005ADA8_t), 27968, 8, 0, 180 },
+    { "unk_8005AF5C_t", 160, sizeof(unk_8005AF5C_t), 27976, 8, 0, 160 },
+    { "unk_8005B0E8_t", 180, sizeof(unk_8005B0E8_t), 27984, 9, 0, 180 },
+    { "unk_8005B288_t", 192, sizeof(unk_8005B288_t), 27993, 11, 0, 192 },
+    { "unk_8005B428_t", 180, sizeof(unk_8005B428_t), 28004, 10, 0, 180 },
+    { "unk_8005B5C8_t", 180, sizeof(unk_8005B5C8_t), 28014, 10, 0, 180 },
+    { "unk_8005B768_t", 180, sizeof(unk_8005B768_t), 28024, 10, 0, 180 },
+    { "unk_8005B908_t", 184, sizeof(unk_8005B908_t), 28034, 11, 0, 184 },
+    { "unk_8005BAA8_t", 180, sizeof(unk_8005BAA8_t), 28045, 10, 0, 180 },
+    { "unk_8005BC48_t", 180, sizeof(unk_8005BC48_t), 28055, 9, 0, 180 },
+    { "unk_8005BDB0_t", 236, sizeof(unk_8005BDB0_t), 28064, 14, 0, 236 },
+    { "unk_8005BF88_t", 180, sizeof(unk_8005BF88_t), 28078, 10, 0, 180 },
+    { "unk_8005C118_t", 196, sizeof(unk_8005C118_t), 28088, 11, 0, 196 },
+    { "unk_8005C2C8_t", 180, sizeof(unk_8005C2C8_t), 28099, 9, 0, 180 },
+    { "unk_8005C468_t", 180, sizeof(unk_8005C468_t), 28108, 9, 0, 180 },
+    { "unk_8005C608_t", 180, sizeof(unk_8005C608_t), 28117, 10, 0, 180 },
+    { "unk_8005C7A8_t", 104, sizeof(unk_8005C7A8_t), 28127, 5, 0, 104 },
+    { "unk_80062448_t", 180, sizeof(unk_80062448_t), 28132, 10, 0, 180 },
+    { "unk_800625E8_t", 180, sizeof(unk_800625E8_t), 28142, 10, 0, 180 },
+    { "unk_80062788_t", 180, sizeof(unk_80062788_t), 28152, 10, 0, 180 },
+    { "unk_80062928_t", 196, sizeof(unk_80062928_t), 28162, 10, 0, 196 },
+    { "unk_80062AC8_t", 180, sizeof(unk_80062AC8_t), 28172, 10, 0, 180 },
+    { "unk_80062C68_t", 180, sizeof(unk_80062C68_t), 28182, 10, 0, 180 },
+    { "unk_80062E08_t", 180, sizeof(unk_80062E08_t), 28192, 10, 0, 180 },
+    { "unk_80062FA8_t", 180, sizeof(unk_80062FA8_t), 28202, 10, 0, 180 },
+    { "unk_80063148_t", 180, sizeof(unk_80063148_t), 28212, 10, 0, 180 },
+    { "unk_800632E8_t", 180, sizeof(unk_800632E8_t), 28222, 10, 0, 180 },
+    { "unk_80063488_t", 180, sizeof(unk_80063488_t), 28232, 10, 0, 180 },
+    { "unk_80063628_t", 180, sizeof(unk_80063628_t), 28242, 10, 0, 180 },
+    { "unk_800637C8_t", 180, sizeof(unk_800637C8_t), 28252, 10, 0, 180 },
+    { "unk_80063968_t", 180, sizeof(unk_80063968_t), 28262, 10, 0, 180 },
+    { "unk_80063B08_t", 180, sizeof(unk_80063B08_t), 28272, 8, 0, 180 },
+    { "unk_80063CA8_t", 180, sizeof(unk_80063CA8_t), 28280, 7, 0, 180 },
+    { "unk_80063E5C_t", 160, sizeof(unk_80063E5C_t), 28287, 7, 0, 160 },
+    { "unk_80063FE8_t", 180, sizeof(unk_80063FE8_t), 28294, 10, 0, 180 },
+    { "unk_80064188_t", 180, sizeof(unk_80064188_t), 28304, 10, 0, 180 },
+    { "unk_80064328_t", 180, sizeof(unk_80064328_t), 28314, 10, 0, 180 },
+    { "unk_800644C8_t", 180, sizeof(unk_800644C8_t), 28324, 10, 0, 180 },
+    { "unk_80064668_t", 180, sizeof(unk_80064668_t), 28334, 10, 0, 180 },
+    { "unk_80064808_t", 180, sizeof(unk_80064808_t), 28344, 10, 0, 180 },
+    { "unk_800649A8_t", 180, sizeof(unk_800649A8_t), 28354, 10, 0, 180 },
+    { "unk_80064B48_t", 180, sizeof(unk_80064B48_t), 28364, 10, 0, 180 },
+    { "unk_80064CE8_t", 212, sizeof(unk_80064CE8_t), 28374, 8, 0, 212 },
+    { "unk_80064E38_t", 260, sizeof(unk_80064E38_t), 28382, 13, 0, 260 },
+    { "unk_80065028_t", 180, sizeof(unk_80065028_t), 28395, 10, 0, 180 },
+    { "unk_800651C8_t", 180, sizeof(unk_800651C8_t), 28405, 10, 0, 180 },
+    { "unk_80065368_t", 180, sizeof(unk_80065368_t), 28415, 10, 0, 180 },
+    { "unk_80065508_t", 180, sizeof(unk_80065508_t), 28425, 10, 0, 180 },
+    { "unk_800656A8_t", 180, sizeof(unk_800656A8_t), 28435, 10, 0, 180 },
+    { "unk_80065848_t", 180, sizeof(unk_80065848_t), 28445, 10, 0, 180 },
+    { "unk_800659E8_t", 180, sizeof(unk_800659E8_t), 28455, 10, 0, 180 },
+    { "unk_8006A094_t", 823, sizeof(unk_8006A094_t), 28465, 38, 0, 823 },
+    { "unk_8006CD50_t", 44, sizeof(unk_8006CD50_t), 28503, 2, 0, 44 },
+    { "unk_80075E68_t", 44, sizeof(unk_80075E68_t), 28505, 2, 0, 44 },
+    { "unk_801104B8_t", 300, sizeof(unk_801104B8_t), 28507, 34, 0, 300 },
+    { "unk_801108E8_t", 72, sizeof(unk_801108E8_t), 28541, 4, 0, 72 },
+    { "unk_8011099C_t", 72, sizeof(unk_8011099C_t), 28545, 4, 0, 72 },
+    { "unk_80110A50_t", 72, sizeof(unk_80110A50_t), 28549, 4, 0, 72 },
+    { "unk_80110B04_t", 72, sizeof(unk_80110B04_t), 28553, 4, 0, 72 },
+    { "unk_80110BB8_t", 72, sizeof(unk_80110BB8_t), 28557, 4, 0, 72 },
+    { "unk_80110C6C_t", 72, sizeof(unk_80110C6C_t), 28561, 4, 0, 72 },
+    { "unk_80110E87_t", 24, sizeof(unk_80110E87_t), 28565, 5, 0, 24 },
+    { "unk_8011104A_t", 93, sizeof(unk_8011104A_t), 28570, 6, 0, 93 },
+    { "unk_80111656_t", 162, sizeof(unk_80111656_t), 28576, 6, 0, 162 },
+    { "unk_80112A9C_t", 8, sizeof(unk_80112A9C_t), 28582, 2, 0, 8 },
+    { "unk_801140F4_t", 89, sizeof(unk_801140F4_t), 28584, 23, 0, 89 },
+    { "unk_801141A0_t", 196, sizeof(unk_801141A0_t), 28607, 10, 0, 196 },
+    { "unk_801146EC_t", 56, sizeof(unk_801146EC_t), 28617, 4, 0, 56 },
+    { "unk_801148A8_t", 36, sizeof(unk_801148A8_t), 28621, 4, 0, 36 },
+    { "unk_80115064_t", 2532, sizeof(unk_80115064_t), 28625, 209, 0, 2532 },
+    { "unk_801161B8_t", 28, sizeof(unk_801161B8_t), 28834, 4, 0, 28 },
+    { "unk_80117284_t", 242, sizeof(unk_80117284_t), 28838, 21, 0, 242 },
+    { "unk_80118D70_t", 48, sizeof(unk_80118D70_t), 28859, 2, 0, 48 },
+    { "unk_80118EE8_t", 252, sizeof(unk_80118EE8_t), 28861, 2, 0, 252 },
+    { "unk_801192B4_t", 202, sizeof(unk_801192B4_t), 28863, 41, 0, 202 },
+    { "unk_801198CC_t", 122, sizeof(unk_801198CC_t), 28904, 25, 0, 122 },
+    { "unk_8011A038_t", 102, sizeof(unk_8011A038_t), 28929, 21, 0, 102 },
+    { "unk_8011A254_t", 182, sizeof(unk_8011A254_t), 28950, 37, 0, 182 },
+    { "unk_8011A808_t", 20, sizeof(unk_8011A808_t), 28987, 7, 0, 20 },
+    { "unk_8011ACA0_t", 72, sizeof(unk_8011ACA0_t), 28994, 5, 0, 72 },
+    { "unk_8011AD60_t", 47, sizeof(unk_8011AD60_t), 28999, 4, 0, 47 },
+    { "unk_8011AE5C_t", 95, sizeof(unk_8011AE5C_t), 29003, 11, 0, 95 },
+    { "unk_8011AF28_t", 83, sizeof(unk_8011AF28_t), 29014, 6, 0, 83 },
+    { "unk_8011F6E4_t", 63, sizeof(unk_8011F6E4_t), 29020, 11, 0, 63 },
+    { "unk_80120288_t", 111, sizeof(unk_80120288_t), 29031, 6, 0, 111 },
+    { "unk_80120E94_t", 12, sizeof(unk_80120E94_t), 29037, 4, 0, 12 },
+    { "unk_801210C4_t", 34, sizeof(unk_801210C4_t), 29041, 2, 0, 34 },
+    { "unk_801211B0_t", 50, sizeof(unk_801211B0_t), 29043, 2, 0, 50 },
+    { "unk_80121DB0_t", 44, sizeof(unk_80121DB0_t), 29045, 2, 0, 44 },
+    { "unk_80122743_t", 269, sizeof(unk_80122743_t), 29047, 20, 0, 269 },
+    { "unk_8012289B_t", 513, sizeof(unk_8012289B_t), 29067, 36, 0, 513 },
+    { "unk_8013FE9A_t", 38, sizeof(unk_8013FE9A_t), 29103, 2, 0, 38 },
+    { "unk_801402B8_t", 24, sizeof(unk_801402B8_t), 29105, 5, 0, 24 },
+    { "unk_801407F2_t", 10, sizeof(unk_801407F2_t), 29110, 2, 0, 10 },
+    { "unk_80142504_t", 92, sizeof(unk_80142504_t), 29112, 6, 0, 92 },
+    { "unk_80142728_t", 152, sizeof(unk_80142728_t), 29118, 10, 0, 152 },
+    { "unk_80142AFC_t", 628, sizeof(unk_80142AFC_t), 29128, 3, 0, 628 },
+    { "unk_8014403C_t", 2352, sizeof(unk_8014403C_t), 29131, 267, 0, 2352 },
+    { "unk_801449AE_t", 658, sizeof(unk_801449AE_t), 29398, 68, 0, 658 },
+    { "unk_80149790_t", 88, sizeof(unk_80149790_t), 29466, 9, 0, 88 },
+    { "unk_8014A64A_t", 2, sizeof(unk_8014A64A_t), 29475, 2, 0, 2 },
+    { "unk_8014A7ED_t", 15, sizeof(unk_8014A7ED_t), 29477, 3, 0, 15 },
+    { "unk_8014A896_t", 26, sizeof(unk_8014A896_t), 29480, 4, 0, 26 },
+    { "unk_8014A916_t", 14, sizeof(unk_8014A916_t), 29484, 6, 0, 14 },
+    { "unk_8014A96E_t", 62, sizeof(unk_8014A96E_t), 29490, 5, 0, 62 },
+    { "unk_8014AA22_t", 2, sizeof(unk_8014AA22_t), 29495, 2, 0, 2 },
+    { "unk_8014AE52_t", 2, sizeof(unk_8014AE52_t), 29497, 2, 0, 2 },
+    { "unk_8014AFF5_t", 15, sizeof(unk_8014AFF5_t), 29499, 3, 0, 15 },
+    { "unk_8014B09E_t", 26, sizeof(unk_8014B09E_t), 29502, 4, 0, 26 },
+    { "unk_8014B11E_t", 14, sizeof(unk_8014B11E_t), 29506, 6, 0, 14 },
+    { "unk_8014B176_t", 62, sizeof(unk_8014B176_t), 29512, 5, 0, 62 },
+    { "unk_8014B22A_t", 2, sizeof(unk_8014B22A_t), 29517, 2, 0, 2 },
+    { "unk_8014B65A_t", 2, sizeof(unk_8014B65A_t), 29519, 2, 0, 2 },
+    { "unk_8014B7FD_t", 15, sizeof(unk_8014B7FD_t), 29521, 3, 0, 15 },
+    { "unk_8014B8A6_t", 26, sizeof(unk_8014B8A6_t), 29524, 4, 0, 26 },
+    { "unk_8014B926_t", 14, sizeof(unk_8014B926_t), 29528, 6, 0, 14 },
+    { "unk_8014B97E_t", 62, sizeof(unk_8014B97E_t), 29534, 5, 0, 62 },
+    { "unk_8014BA32_t", 2, sizeof(unk_8014BA32_t), 29539, 2, 0, 2 },
+    { "unk_8014BE62_t", 2, sizeof(unk_8014BE62_t), 29541, 2, 0, 2 },
+    { "unk_8014C005_t", 15, sizeof(unk_8014C005_t), 29543, 3, 0, 15 },
+    { "unk_8014C0AE_t", 26, sizeof(unk_8014C0AE_t), 29546, 4, 0, 26 },
+    { "unk_8014C12E_t", 14, sizeof(unk_8014C12E_t), 29550, 6, 0, 14 },
+    { "unk_8014C186_t", 62, sizeof(unk_8014C186_t), 29556, 5, 0, 62 },
+    { "unk_8014C23A_t", 2, sizeof(unk_8014C23A_t), 29561, 2, 0, 2 },
+    { "unk_8014C66A_t", 2, sizeof(unk_8014C66A_t), 29563, 2, 0, 2 },
+    { "unk_8014C80D_t", 15, sizeof(unk_8014C80D_t), 29565, 3, 0, 15 },
+    { "unk_8014C8B6_t", 26, sizeof(unk_8014C8B6_t), 29568, 4, 0, 26 },
+    { "unk_8014C936_t", 14, sizeof(unk_8014C936_t), 29572, 6, 0, 14 },
+    { "unk_8014C98E_t", 62, sizeof(unk_8014C98E_t), 29578, 5, 0, 62 },
+    { "unk_8014CA42_t", 2, sizeof(unk_8014CA42_t), 29583, 2, 0, 2 },
+    { "unk_8014CE72_t", 2, sizeof(unk_8014CE72_t), 29585, 2, 0, 2 },
+    { "unk_8014CF5D_t", 2, sizeof(unk_8014CF5D_t), 29587, 2, 0, 2 },
+    { "unk_8014D015_t", 15, sizeof(unk_8014D015_t), 29589, 3, 0, 15 },
+    { "unk_8014D0BE_t", 26, sizeof(unk_8014D0BE_t), 29592, 4, 0, 26 },
+    { "unk_8014D13E_t", 14, sizeof(unk_8014D13E_t), 29596, 6, 0, 14 },
+    { "unk_8014D196_t", 62, sizeof(unk_8014D196_t), 29602, 5, 0, 62 },
+    { "unk_8014D24A_t", 5762, sizeof(unk_8014D24A_t), 29607, 614, 0, 5762 },
+    { "unk_80150EFC_t", 60, sizeof(unk_80150EFC_t), 30221, 2, 0, 60 },
+    { "unk_80150FDE_t", 10, sizeof(unk_80150FDE_t), 30223, 2, 0, 10 },
+    { "unk_8015103E_t", 10, sizeof(unk_8015103E_t), 30225, 2, 0, 10 },
+    { "unk_8015109E_t", 10, sizeof(unk_8015109E_t), 30227, 2, 0, 10 },
+    { "unk_801510FE_t", 10, sizeof(unk_801510FE_t), 30229, 2, 0, 10 },
+    { "unk_8015115E_t", 10, sizeof(unk_8015115E_t), 30231, 2, 0, 10 },
+    { "unk_801511BE_t", 10, sizeof(unk_801511BE_t), 30233, 2, 0, 10 },
+    { "unk_8015121E_t", 10, sizeof(unk_8015121E_t), 30235, 2, 0, 10 },
+    { "unk_8015127E_t", 10, sizeof(unk_8015127E_t), 30237, 2, 0, 10 },
+    { "unk_801512DE_t", 10, sizeof(unk_801512DE_t), 30239, 2, 0, 10 },
+    { "unk_8015133E_t", 10, sizeof(unk_8015133E_t), 30241, 2, 0, 10 },
+    { "unk_8015139E_t", 10, sizeof(unk_8015139E_t), 30243, 2, 0, 10 },
+    { "unk_801513FE_t", 10, sizeof(unk_801513FE_t), 30245, 2, 0, 10 },
+    { "unk_80151CF2_t", 2, sizeof(unk_80151CF2_t), 30247, 2, 0, 2 },
+    { "unk_80151D3E_t", 2, sizeof(unk_80151D3E_t), 30249, 2, 0, 2 },
+    { "unk_80151D8E_t", 2, sizeof(unk_80151D8E_t), 30251, 2, 0, 2 },
+    { "unk_80151DDE_t", 2, sizeof(unk_80151DDE_t), 30253, 2, 0, 2 },
+    { "unk_80151E2E_t", 2, sizeof(unk_80151E2E_t), 30255, 2, 0, 2 },
+    { "unk_80151E7E_t", 2, sizeof(unk_80151E7E_t), 30257, 2, 0, 2 },
+    { "unk_80151ECE_t", 2, sizeof(unk_80151ECE_t), 30259, 2, 0, 2 },
+    { "unk_80151F1E_t", 2, sizeof(unk_80151F1E_t), 30261, 2, 0, 2 },
+    { "unk_80151F6E_t", 2, sizeof(unk_80151F6E_t), 30263, 2, 0, 2 },
+    { "unk_80151FBE_t", 2, sizeof(unk_80151FBE_t), 30265, 2, 0, 2 },
+    { "unk_8015200E_t", 2, sizeof(unk_8015200E_t), 30267, 2, 0, 2 },
+    { "unk_801526D8_t", 8, sizeof(unk_801526D8_t), 30269, 2, 0, 8 },
+    { "unk_80152750_t", 120, sizeof(unk_80152750_t), 30271, 11, 0, 120 },
+    { "unk_80152928_t", 636, sizeof(unk_80152928_t), 30282, 66, 0, 636 },
+    { "unk_80152CE0_t", 636, sizeof(unk_80152CE0_t), 30348, 68, 0, 636 },
+    { "unk_80153098_t", 636, sizeof(unk_80153098_t), 30416, 68, 0, 636 },
+    { "unk_80153450_t", 636, sizeof(unk_80153450_t), 30484, 68, 0, 636 },
+    { "unk_80153808_t", 636, sizeof(unk_80153808_t), 30552, 68, 0, 636 },
+    { "unk_80153BC0_t", 704, sizeof(unk_80153BC0_t), 30620, 72, 0, 704 },
+    { "unk_80153F10_t", 6, sizeof(unk_80153F10_t), 30692, 2, 0, 6 },
+    { "unk_80154188_t", 12, sizeof(unk_80154188_t), 30694, 2, 0, 12 },
+    { "unk_8015439C_t", 45, sizeof(unk_8015439C_t), 30696, 2, 0, 45 },
+    { "unk_801551EC_t", 156, sizeof(unk_801551EC_t), 30698, 3, 0, 156 },
+    { "unk_80156B88_t", 96, sizeof(unk_80156B88_t), 30701, 12, 0, 96 },
+    { "unk_80156C3C_t", 44, sizeof(unk_80156C3C_t), 30713, 2, 0, 44 },
+    { "unk_80156CBC_t", 120, sizeof(unk_80156CBC_t), 30715, 6, 0, 120 },
+    { "unk_801613C1_t", 15, sizeof(unk_801613C1_t), 30721, 4, 0, 15 },
+    { "unk_801615E8_t", 333, sizeof(unk_801615E8_t), 30725, 42, 0, 333 },
+    { "unk_801617A0_t", 132, sizeof(unk_801617A0_t), 30767, 17, 0, 132 },
+    { "unk_80161920_t", 257, sizeof(unk_80161920_t), 30784, 35, 0, 257 },
+    { "unk_80161A6C_t", 261, sizeof(unk_80161A6C_t), 30819, 37, 0, 261 },
+    { "unk_80161C60_t", 702, sizeof(unk_80161C60_t), 30856, 95, 0, 702 },
+    { "unk_80161F80_t", 718, sizeof(unk_80161F80_t), 30951, 107, 0, 718 },
+    { "unk_801622A0_t", 1822, sizeof(unk_801622A0_t), 31058, 266, 0, 1822 },
+    { "unk_80162A60_t", 1272, sizeof(unk_80162A60_t), 31324, 192, 0, 1272 },
+    { "unk_8016DC98_t", 6976, sizeof(unk_8016DC98_t), 31516, 1044, 0, 6976 },
+    { "unk_8017A498_t", 64, sizeof(unk_8017A498_t), 32560, 4, 0, 64 },
+    { "unk_8017A640_t", 2167, sizeof(unk_8017A640_t), 32564, 27, 0, 2167 },
+    { "unk_8019D4E0_t_1", 12, sizeof(unk_8019D4E0_t_1), 32591, 2, 0, 12 },
+    { "unk_801A0768_t", 114, sizeof(unk_801A0768_t), 32593, 3, 0, 114 },
+    { "unk_801A0F88_t_1", 104, sizeof(unk_801A0F88_t_1), 32596, 4, 0, 104 },
+    { "unk_801A1076_t", 260, sizeof(unk_801A1076_t), 32600, 34, 0, 260 },
+    { "unk_801A1428_t_1", 116, sizeof(unk_801A1428_t_1), 32634, 4, 0, 116 },
+    { "unk_801A19E0_t_1", 338, sizeof(unk_801A19E0_t_1), 32638, 4, 0, 338 },
+    { "unk_801A1EB8_t", 92, sizeof(unk_801A1EB8_t), 32642, 3, 0, 92 },
+    { "unk_801A1FBC_t_1", 82, sizeof(unk_801A1FBC_t_1), 32645, 4, 0, 82 },
+    { "unk_801A20E8_t", 277, sizeof(unk_801A20E8_t), 32649, 12, 0, 277 },
+    { "unk_801A29E8_t", 6, sizeof(unk_801A29E8_t), 32661, 2, 0, 6 },
+    { "unk_801A37C0_t", 134, sizeof(unk_801A37C0_t), 32663, 6, 0, 134 },
+    { "unk_801A4128_t", 54, sizeof(unk_801A4128_t), 32669, 4, 0, 54 },
+    { "unk_801A4808_t", 6, sizeof(unk_801A4808_t), 32673, 2, 0, 6 },
+    { "unk_801A4A9E_t", 34, sizeof(unk_801A4A9E_t), 32675, 2, 0, 34 },
+    { "unk_801A4E30_t", 6, sizeof(unk_801A4E30_t), 32677, 2, 0, 6 },
+    { "unk_801A4FD8_t", 6, sizeof(unk_801A4FD8_t), 32679, 2, 0, 6 },
+    { "unk_801A5304_t_1", 104, sizeof(unk_801A5304_t_1), 32681, 6, 0, 104 },
+    { "unk_801A8520_t_1", 12, sizeof(unk_801A8520_t_1), 32687, 2, 0, 12 },
+    { "unk_801A9240_t", 2031, sizeof(unk_801A9240_t), 32689, 77, 0, 2031 },
+    { "unk_801A9C74_t_1", 1995, sizeof(unk_801A9C74_t_1), 32766, 74, 0, 1995 },
+    { "unk_801AB0A0_t_1", 2031, sizeof(unk_801AB0A0_t_1), 32840, 75, 0, 2031 },
+    { "unk_801ABAD4_t_1", 1995, sizeof(unk_801ABAD4_t_1), 32915, 72, 0, 1995 },
+    { "unk_801AE280_t", 12, sizeof(unk_801AE280_t), 32987, 2, 0, 12 },
+    { "unk_802142C0_t_1", 32, sizeof(unk_802142C0_t_1), 32989, 6, 0, 32 },
+    { "unk_80215AF8_t", 7808, sizeof(unk_80215AF8_t), 32995, 601, 0, 7808 },
+    { "unk_80217BF8_t", 336, sizeof(unk_80217BF8_t), 33596, 30, 0, 336 },
+    { "unk_80217D98_t", 200, sizeof(unk_80217D98_t), 33626, 17, 0, 200 },
+    { "unk_80217EF8_t", 108264, sizeof(unk_80217EF8_t), 33643, 13024, 0, 108264 },
+    { "unk_8023270C_t", 17554, sizeof(unk_8023270C_t), 46667, 2266, 0, 17554 },
+    { "unk_80236D74_t", 11128, sizeof(unk_80236D74_t), 48933, 1532, 0, 11128 },
+    { "unk_80243154_t", 37786, sizeof(unk_80243154_t), 50465, 5726, 0, 37786 },
+    { "unk_8024C660_t", 1280, sizeof(unk_8024C660_t), 56191, 151, 0, 1280 },
+    { "unk_8024CDE4_t", 1308, sizeof(unk_8024CDE4_t), 56342, 29, 0, 1308 },
+    { "unk_8024D4F4_t", 15096, sizeof(unk_8024D4F4_t), 56371, 2397, 0, 15096 },
+    { "unk_80264638_t", 4536, sizeof(unk_80264638_t), 58768, 1118, 0, 4536 },
+    { "unk_8026588C_t", 24804, sizeof(unk_8026588C_t), 59886, 2309, 0, 24804 },
+    { "unk_8026BED4_t", 4884, sizeof(unk_8026BED4_t), 62195, 599, 0, 4884 },
+    { "unk_80271CF4_t", 19188, sizeof(unk_80271CF4_t), 62794, 1943, 0, 19188 },
+    { "unk_8028DEF4_t", 3948, sizeof(unk_8028DEF4_t), 64737, 688, 0, 3948 },
+    { "unk_8028FD2C_t", 304, sizeof(unk_8028FD2C_t), 65425, 38, 0, 304 },
+    { "unk_80290A94_t", 260, sizeof(unk_80290A94_t), 65463, 33, 0, 260 },
+    { "unk_80291564_t", 28, sizeof(unk_80291564_t), 65496, 4, 0, 28 },
+    { "unk_8029185C_t", 11428, sizeof(unk_8029185C_t), 65500, 139, 0, 11428 },
+    { "unk_802948F0_t", 9664, sizeof(unk_802948F0_t), 65639, 918, 0, 9664 },
+    { "unk_8029801C_t", 184, sizeof(unk_8029801C_t), 66557, 42, 0, 184 },
+    { "unk_8029B474_t", 4, sizeof(unk_8029B474_t), 66599, 1, 0, 4 },
+    { "unk_8029B500_t", 72, sizeof(unk_8029B500_t), 66600, 2, 0, 72 },
+    { "unk_8029B7A4_t", 36, sizeof(unk_8029B7A4_t), 66602, 5, 0, 36 },
+    { "unk_8029B9F4_t", 276, sizeof(unk_8029B9F4_t), 66607, 35, 0, 276 },
+    { "unk_8029BF08_t", 10736, sizeof(unk_8029BF08_t), 66642, 342, 0, 10736 },
+    { "unk_8029F408_t", 2572, sizeof(unk_8029F408_t), 66984, 323, 0, 2572 },
+    { "unk_8029FFDC_t", 8130, sizeof(unk_8029FFDC_t), 67307, 876, 0, 8130 },
+    { "unk_802A28A4_t", 8396, sizeof(unk_802A28A4_t), 68183, 1228, 0, 8396 },
+    { "unk_802A5224_t", 962, sizeof(unk_802A5224_t), 69411, 112, 0, 962 },
+    { "unk_802AA0F4_t", 20172, sizeof(unk_802AA0F4_t), 69523, 1006, 0, 20172 },
+    { "unk_802AF744_t", 1252, sizeof(unk_802AF744_t), 70529, 157, 0, 1252 },
+    { "unk_802B04A8_t", 2950, sizeof(unk_802B04A8_t), 70686, 473, 0, 2950 },
+    { "unk_802B81F4_t", 17284, sizeof(unk_802B81F4_t), 71159, 2400, 0, 17284 },
+    { "unk_802BC87C_t", 6372, sizeof(unk_802BC87C_t), 73559, 433, 0, 6372 },
+    { "unk_802BE654_t", 2690, sizeof(unk_802BE654_t), 73992, 176, 0, 2690 },
+    { "unk_802BF23C_t", 4636, sizeof(unk_802BF23C_t), 74168, 254, 0, 4636 },
+    { "unk_802C0E50_t", 22, sizeof(unk_802C0E50_t), 74422, 4, 0, 22 },
+    { "unk_802C1404_t", 212, sizeof(unk_802C1404_t), 74426, 27, 0, 212 },
+    { "unk_802C3174_t", 820, sizeof(unk_802C3174_t), 74453, 91, 0, 820 },
+    { "unk_802C3D54_t", 52, sizeof(unk_802C3D54_t), 74544, 7, 0, 52 },
+    { "unk_802C4BBC_t", 36, sizeof(unk_802C4BBC_t), 74551, 5, 0, 36 },
+    { "unk_802C4C3C_t", 212, sizeof(unk_802C4C3C_t), 74556, 36, 0, 212 },
+    { "unk_802C64B4_t", 420, sizeof(unk_802C64B4_t), 74592, 53, 0, 420 },
+    { "unk_802C6CB4_t", 84, sizeof(unk_802C6CB4_t), 74645, 11, 0, 84 },
+    { "unk_802C6D60_t", 1000, sizeof(unk_802C6D60_t), 74656, 31, 0, 1000 },
+    { "unk_802C7E08_t", 5176, sizeof(unk_802C7E08_t), 74687, 554, 0, 5176 },
+    { "unk_802C9B48_t", 5880, sizeof(unk_802C9B48_t), 75241, 105, 0, 5880 },
+    { "unk_802CB29C_t", 4, sizeof(unk_802CB29C_t), 75346, 1, 0, 4 },
+    { "unk_802CB2FC_t", 124, sizeof(unk_802CB2FC_t), 75347, 16, 0, 124 },
+    { "unk_802CBE7C_t", 340, sizeof(unk_802CBE7C_t), 75363, 43, 0, 340 },
+    { "unk_802CCAC8_t", 160, sizeof(unk_802CCAC8_t), 75406, 29, 0, 160 },
+    { "unk_802CD4AC_t", 4, sizeof(unk_802CD4AC_t), 75435, 1, 0, 4 },
+    { "unk_802CD6A4_t", 6426, sizeof(unk_802CD6A4_t), 75436, 432, 0, 6426 },
+    { "unk_802CF750_t", 6256, sizeof(unk_802CF750_t), 75868, 784, 0, 6256 },
+    { "unk_802D1830_t", 21320, sizeof(unk_802D1830_t), 76652, 1641, 0, 21320 },
+    { "unk_802D6BFC_t", 2332, sizeof(unk_802D6BFC_t), 78293, 292, 0, 2332 },
+    { "unk_802D75EC_t", 28, sizeof(unk_802D75EC_t), 78585, 4, 0, 28 },
+    { "unk_802D7BCC_t", 2548, sizeof(unk_802D7BCC_t), 78589, 10, 0, 2548 },
+    { "unk_802D88BC_t", 20, sizeof(unk_802D88BC_t), 78599, 3, 0, 20 },
+    { "unk_802D8EE0_t", 14032, sizeof(unk_802D8EE0_t), 78602, 1521, 0, 14032 },
+    { "unk_802DC60C_t", 156, sizeof(unk_802DC60C_t), 80123, 15, 0, 156 },
+    { "unk_802DC760_t", 4748, sizeof(unk_802DC760_t), 80138, 648, 0, 4748 },
+    { "unk_802FE8BC_t", 12700, sizeof(unk_802FE8BC_t), 80786, 1129, 0, 12700 },
+    { "unk_80301F18_t", 3824, sizeof(unk_80301F18_t), 81915, 323, 0, 3824 },
+    { "unk_80302E74_t", 60, sizeof(unk_80302E74_t), 82238, 8, 0, 60 },
+    { "unk_80303820_t", 31134, sizeof(unk_80303820_t), 82246, 4057, 0, 31134 },
+    { "unk_8030B21C_t", 23394, sizeof(unk_8030B21C_t), 86303, 3020, 0, 23394 },
+    { "unk_803111B0_t", 710, sizeof(unk_803111B0_t), 89323, 102, 0, 710 },
+    { "unk_803129C0_t", 20056, sizeof(unk_803129C0_t), 89425, 1921, 0, 20056 },
+    { "unk_803178F4_t", 68, sizeof(unk_803178F4_t), 91346, 9, 0, 68 },
+    { "unk_80317BDC_t", 5954, sizeof(unk_80317BDC_t), 91355, 738, 0, 5954 },
+    { "unk_803193EC_t", 19648, sizeof(unk_803193EC_t), 92093, 1395, 0, 19648 },
+    { "unk_80321788_t", 464, sizeof(unk_80321788_t), 93488, 70, 0, 464 },
+    { "unk_80321B6C_t", 1116, sizeof(unk_80321B6C_t), 93558, 30, 0, 1116 },
+    { "unk_8032269C_t", 17524, sizeof(unk_8032269C_t), 93588, 2184, 0, 17524 },
+    { "unk_80326B88_t", 3406, sizeof(unk_80326B88_t), 95772, 185, 0, 3406 },
+    { "unk_803295BC_t", 268, sizeof(unk_803295BC_t), 95957, 34, 0, 268 },
+    { "unk_8032970C_t", 4372, sizeof(unk_8032970C_t), 95991, 335, 0, 4372 },
+    { "unk_8032BBE8_t", 6398, sizeof(unk_8032BBE8_t), 96326, 610, 0, 6398 },
+    { "unk_80344D7C_t", 18800, sizeof(unk_80344D7C_t), 96936, 3296, 0, 18800 },
+    { "unk_8035C384_t", 169916, sizeof(unk_8035C384_t), 100232, 11136, 0, 169916 },
+    { "unk_80387D50_t", 96, sizeof(unk_80387D50_t), 111368, 13, 0, 96 },
+    { "unk_80387E4C_t", 92, sizeof(unk_80387E4C_t), 111381, 12, 0, 92 },
+    { "unk_80387F44_t", 92, sizeof(unk_80387F44_t), 111393, 12, 0, 92 },
+    { "unk_8038803C_t", 92, sizeof(unk_8038803C_t), 111405, 12, 0, 92 },
+    { "unk_80388134_t", 92, sizeof(unk_80388134_t), 111417, 12, 0, 92 },
+    { "unk_8038822C_t", 92, sizeof(unk_8038822C_t), 111429, 12, 0, 92 },
+    { "unk_80388324_t", 92, sizeof(unk_80388324_t), 111441, 12, 0, 92 },
+    { "unk_8038841C_t", 92, sizeof(unk_8038841C_t), 111453, 12, 0, 92 },
+    { "unk_80388514_t", 92, sizeof(unk_80388514_t), 111465, 12, 0, 92 },
+    { "unk_8038860C_t", 92, sizeof(unk_8038860C_t), 111477, 12, 0, 92 },
+    { "unk_80388704_t", 92, sizeof(unk_80388704_t), 111489, 12, 0, 92 },
+    { "unk_803887FC_t", 92, sizeof(unk_803887FC_t), 111501, 12, 0, 92 },
+    { "unk_803888F4_t", 92, sizeof(unk_803888F4_t), 111513, 12, 0, 92 },
+    { "unk_803889EC_t", 92, sizeof(unk_803889EC_t), 111525, 12, 0, 92 },
+    { "unk_80388AE4_t", 92, sizeof(unk_80388AE4_t), 111537, 12, 0, 92 },
+    { "unk_80388BDC_t", 92, sizeof(unk_80388BDC_t), 111549, 12, 0, 92 },
+    { "unk_80388CD4_t", 92, sizeof(unk_80388CD4_t), 111561, 12, 0, 92 },
+    { "unk_80388DCC_t", 92, sizeof(unk_80388DCC_t), 111573, 12, 0, 92 },
+    { "unk_80388EC4_t", 92, sizeof(unk_80388EC4_t), 111585, 12, 0, 92 },
+    { "unk_80388FBC_t", 92, sizeof(unk_80388FBC_t), 111597, 12, 0, 92 },
+    { "unk_803890B4_t", 92, sizeof(unk_803890B4_t), 111609, 12, 0, 92 },
+    { "unk_803891AC_t", 92, sizeof(unk_803891AC_t), 111621, 12, 0, 92 },
+    { "unk_803892A4_t", 92, sizeof(unk_803892A4_t), 111633, 12, 0, 92 },
+    { "unk_8038939C_t", 92, sizeof(unk_8038939C_t), 111645, 12, 0, 92 },
+    { "unk_80389494_t", 660, sizeof(unk_80389494_t), 111657, 58, 0, 660 },
+    { "unk_80389E28_t", 6, sizeof(unk_80389E28_t), 111715, 2, 0, 6 },
+    { "unk_8038A0B8_t", 6, sizeof(unk_8038A0B8_t), 111717, 2, 0, 6 },
+    { "unk_8038A168_t", 88, sizeof(unk_8038A168_t), 111719, 11, 0, 88 },
+    { "unk_80393F38_t", 56, sizeof(unk_80393F38_t), 111730, 4, 0, 56 },
+    { "unk_803940D0_t", 432, sizeof(unk_803940D0_t), 111734, 24, 0, 432 },
+    { "unk_803942D0_t", 196, sizeof(unk_803942D0_t), 111758, 4, 0, 196 },
+    { "unk_80394614_t", 1256, sizeof(unk_80394614_t), 111762, 118, 0, 1256 },
+    { "unk_80394D3C_t", 8, sizeof(unk_80394D3C_t), 111880, 2, 0, 8 },
+    { "unk_80394DAC_t", 2896, sizeof(unk_80394DAC_t), 111882, 131, 0, 2896 },
+    { "unk_80395C04_t", 532, sizeof(unk_80395C04_t), 112013, 14, 0, 532 },
+    { "unk_80395E85_t", 6123, sizeof(unk_80395E85_t), 112027, 281, 0, 6123 },
+    { "unk_80399134_t", 2366, sizeof(unk_80399134_t), 112308, 13, 0, 2366 },
+    { "unk_80399ADA_t", 1126, sizeof(unk_80399ADA_t), 112321, 29, 0, 1126 },
+    { "unk_8039A534_t", 2432, sizeof(unk_8039A534_t), 112350, 39, 0, 2432 },
+    { "unk_803AF9B4_t", 11320, sizeof(unk_803AF9B4_t), 112389, 1243, 0, 11320 },
+    { "unk_803B2859_t", 1975, sizeof(unk_803B2859_t), 113632, 246, 0, 1975 },
+    { "unk_803B3054_t", 2056, sizeof(unk_803B3054_t), 113878, 189, 0, 2056 },
+    { "unk_803B4284_t", 1072, sizeof(unk_803B4284_t), 114067, 172, 0, 1072 },
+    { "unk_803B4718_t", 3384, sizeof(unk_803B4718_t), 114239, 630, 0, 3384 },
+    { "unk_803B5598_t", 568, sizeof(unk_803B5598_t), 114869, 29, 0, 568 },
+    { "unk_803B5B18_t", 632, sizeof(unk_803B5B18_t), 114898, 24, 0, 632 },
+    { "unk_803B5ED1_t", 23, sizeof(unk_803B5ED1_t), 114922, 7, 0, 23 },
+    { "unk_803B5F34_t", 985, sizeof(unk_803B5F34_t), 114929, 177, 0, 985 },
+    { "unk_803B64E4_t", 3805, sizeof(unk_803B64E4_t), 115106, 639, 0, 3805 },
+    { "unk_803B759C_t", 376, sizeof(unk_803B759C_t), 115745, 75, 0, 376 },
+    { "unk_803B77D8_t", 584, sizeof(unk_803B77D8_t), 115820, 7, 0, 584 },
+    { "unk_803B7CD5_t", 1599, sizeof(unk_803B7CD5_t), 115827, 24, 0, 1599 },
+    { "unk_803B839D_t", 692, sizeof(unk_803B839D_t), 115851, 135, 0, 692 },
+    { "unk_803B8AD4_t", 289, sizeof(unk_803B8AD4_t), 115986, 29, 0, 289 },
+    { "unk_803B9228_t", 76, sizeof(unk_803B9228_t), 116015, 13, 0, 76 },
+    { "unk_803B9334_t", 248, sizeof(unk_803B9334_t), 116028, 5, 0, 248 },
+    { "unk_803B9484_t", 488, sizeof(unk_803B9484_t), 116033, 5, 0, 488 },
+    { "unk_803B9720_t", 672, sizeof(unk_803B9720_t), 116038, 8, 0, 672 },
+    { "unk_803B9A8E_t", 3602, sizeof(unk_803B9A8E_t), 116046, 292, 0, 3602 },
+    { "unk_803BA909_t", 479, sizeof(unk_803BA909_t), 116338, 84, 0, 479 },
+    { "unk_803BABE4_t", 36, sizeof(unk_803BABE4_t), 116422, 2, 0, 36 },
+    { "unk_803BAC64_t", 356, sizeof(unk_803BAC64_t), 116424, 45, 0, 356 },
+    { "unk_803BAE1C_t", 21716, sizeof(unk_803BAE1C_t), 116469, 357, 0, 21716 },
+    { "unk_803CE5F8_t", 134612, sizeof(unk_803CE5F8_t), 116826, 21399, 0, 134612 },
+    { "unk_803EF718_t", 2, sizeof(unk_803EF718_t), 138225, 1, 0, 2 },
+    { "unk_803F0898_t", 2, sizeof(unk_803F0898_t), 138226, 1, 0, 2 },
+    { "unk_803F2ED8_t", 66, sizeof(unk_803F2ED8_t), 138227, 2, 0, 66 },
+    { "unk_803F2FC8_t", 32, sizeof(unk_803F2FC8_t), 138229, 8, 0, 32 },
+    { "unk_803F3498_t", 66, sizeof(unk_803F3498_t), 138237, 2, 0, 66 },
+    { "unk_803F49D8_t", 834, sizeof(unk_803F49D8_t), 138239, 209, 0, 834 },
+    { "unk_803F5378_t", 48, sizeof(unk_803F5378_t), 138448, 12, 0, 48 },
+    { "unk_803F5558_t", 2, sizeof(unk_803F5558_t), 138460, 1, 0, 2 },
+    { "unk_803F5648_t", 18, sizeof(unk_803F5648_t), 138461, 5, 0, 18 },
+    { "unk_803F6198_t", 50, sizeof(unk_803F6198_t), 138466, 13, 0, 50 },
+    { "unk_803F6978_t", 528, sizeof(unk_803F6978_t), 138479, 132, 0, 528 },
+    { "unk_803F6C28_t", 162, sizeof(unk_803F6C28_t), 138611, 41, 0, 162 },
+    { "unk_803F70D8_t", 130, sizeof(unk_803F70D8_t), 138652, 16, 0, 130 },
+    { "unk_803F7248_t", 2, sizeof(unk_803F7248_t), 138668, 1, 0, 2 },
+    { "unk_803F7598_t", 2, sizeof(unk_803F7598_t), 138669, 1, 0, 2 },
+    { "unk_803F7BA8_t", 178, sizeof(unk_803F7BA8_t), 138670, 41, 0, 178 },
+    { "unk_803F7CE8_t", 98, sizeof(unk_803F7CE8_t), 138711, 25, 0, 98 },
+    { "unk_803F80D8_t", 498, sizeof(unk_803F80D8_t), 138736, 120, 0, 498 },
+    { "unk_803F86E0_t", 362, sizeof(unk_803F86E0_t), 138856, 91, 0, 362 },
+    { "unk_803F8B98_t", 562, sizeof(unk_803F8B98_t), 138947, 141, 0, 562 },
+    { "unk_803F90B8_t", 3280, sizeof(unk_803F90B8_t), 139088, 817, 0, 3280 },
+    { "unk_803F9E48_t", 2, sizeof(unk_803F9E48_t), 139905, 1, 0, 2 },
+    { "unk_803FA198_t", 66, sizeof(unk_803FA198_t), 139906, 2, 0, 66 },
+    { "unk_803FA258_t", 66, sizeof(unk_803FA258_t), 139908, 17, 0, 66 },
+    { "unk_803FA3C8_t", 2, sizeof(unk_803FA3C8_t), 139925, 1, 0, 2 },
+    { "unk_803FA718_t", 66, sizeof(unk_803FA718_t), 139926, 17, 0, 66 },
+    { "unk_803FA7A8_t", 224, sizeof(unk_803FA7A8_t), 139943, 52, 0, 224 },
+    { "unk_803FA928_t", 34, sizeof(unk_803FA928_t), 139995, 9, 0, 34 },
+    { "unk_803FAC98_t", 66, sizeof(unk_803FAC98_t), 140004, 2, 0, 66 },
+    { "unk_803FAD58_t", 370, sizeof(unk_803FAD58_t), 140006, 84, 0, 370 },
+    { "unk_803FB2A8_t", 178, sizeof(unk_803FB2A8_t), 140090, 19, 0, 178 },
+    { "unk_803FB448_t", 2, sizeof(unk_803FB448_t), 140109, 1, 0, 2 },
+    { "unk_803FB828_t", 306, sizeof(unk_803FB828_t), 140110, 66, 0, 306 },
+    { "unk_803FBDD8_t", 176, sizeof(unk_803FBDD8_t), 140176, 18, 0, 176 },
+    { "unk_803FC318_t", 272, sizeof(unk_803FC318_t), 140194, 67, 0, 272 },
+    { "unk_803FC498_t", 50, sizeof(unk_803FC498_t), 140261, 13, 0, 50 },
+    { "unk_803FC818_t", 2, sizeof(unk_803FC818_t), 140274, 1, 0, 2 },
+    { "unk_803FCD98_t", 562, sizeof(unk_803FCD98_t), 140275, 126, 0, 562 },
+    { "unk_803FD3A8_t", 418, sizeof(unk_803FD3A8_t), 140401, 84, 0, 418 },
+    { "unk_803FD898_t", 176, sizeof(unk_803FD898_t), 140485, 28, 0, 176 },
+    { "unk_803FE080_t", 1384, sizeof(unk_803FE080_t), 140513, 346, 0, 1384 },
+    { "unk_803FEE98_t", 2, sizeof(unk_803FEE98_t), 140859, 1, 0, 2 },
+    { "unk_803FFA98_t", 306, sizeof(unk_803FFA98_t), 140860, 72, 0, 306 },
+    { "unk_803FFC38_t", 48, sizeof(unk_803FFC38_t), 140932, 12, 0, 48 },
+    { "unk_80400048_t", 258, sizeof(unk_80400048_t), 140944, 65, 0, 258 },
+    { "unk_80400498_t", 562, sizeof(unk_80400498_t), 141009, 123, 0, 562 },
+    { "unk_80400778_t", 48, sizeof(unk_80400778_t), 141132, 12, 0, 48 },
+    { "unk_80400B18_t", 66, sizeof(unk_80400B18_t), 141144, 6, 0, 66 },
+    { "unk_80400C48_t", 18, sizeof(unk_80400C48_t), 141150, 4, 0, 18 },
+    { "unk_804010E0_t", 234, sizeof(unk_804010E0_t), 141154, 59, 0, 234 },
+    { "unk_80407A1C_t", 103708, sizeof(unk_80407A1C_t), 141213, 39168, 0, 103708 },
+    { "unk_80420F7C_t", 44, sizeof(unk_80420F7C_t), 180381, 3, 0, 44 },
+    { "unk_804213FC_t", 3052, sizeof(unk_804213FC_t), 180384, 380, 0, 3052 },
+    { "unk_804222BC_t", 2882, sizeof(unk_804222BC_t), 180764, 359, 0, 2882 },
+    { "unk_80423074_t", 3476, sizeof(unk_80423074_t), 181123, 428, 0, 3476 },
+    { "unk_80423EC0_t", 104, sizeof(unk_80423EC0_t), 181551, 7, 0, 104 },
+    { "unk_8042412C_t", 7492, sizeof(unk_8042412C_t), 181558, 937, 0, 7492 },
+    { "unk_804264B4_t", 2132, sizeof(unk_804264B4_t), 182495, 255, 0, 2132 },
+    { "unk_80426F64_t", 155458, sizeof(unk_80426F64_t), 182750, 2764, 0, 155458 },
+    { "unk_8044CF08_t", 8950, sizeof(unk_8044CF08_t), 185514, 593, 0, 8950 },
+    { "unk_8044F250_t", 16790, sizeof(unk_8044F250_t), 186107, 2103, 0, 16790 },
+    { "unk_804534E8_t", 35254, sizeof(unk_804534E8_t), 188210, 2656, 0, 35254 },
+    { "unk_8045BEF4_t", 14594, sizeof(unk_8045BEF4_t), 190866, 633, 0, 14594 },
+    { "unk_8045F87C_t", 44, sizeof(unk_8045F87C_t), 191499, 6, 0, 44 },
+    { "unk_8045FBAC_t", 23564, sizeof(unk_8045FBAC_t), 191505, 3117, 0, 23564 },
+    { "unk_8046583C_t", 7596, sizeof(unk_8046583C_t), 194622, 936, 0, 7596 },
+    { "unk_8047A6B4_t", 11660, sizeof(unk_8047A6B4_t), 195558, 585, 0, 11660 },
+    { "unk_8047D4A0_t", 352, sizeof(unk_8047D4A0_t), 196143, 31, 0, 352 },
+    { "unk_8047D66C_t", 156, sizeof(unk_8047D66C_t), 196174, 9, 0, 156 },
+    { "unk_8047D77C_t", 5588, sizeof(unk_8047D77C_t), 196183, 483, 0, 5588 },
+    { "unk_8047F1BC_t", 21372, sizeof(unk_8047F1BC_t), 196666, 2559, 0, 21372 },
+    { "unk_80485630_t", 1008, sizeof(unk_80485630_t), 199225, 129, 0, 1008 },
+    { "unk_80485A80_t", 4568, sizeof(unk_80485A80_t), 199354, 579, 0, 4568 },
+    { "unk_80486CB4_t", 4018, sizeof(unk_80486CB4_t), 199933, 170, 0, 4018 },
+    { "unk_804882E8_t", 4, sizeof(unk_804882E8_t), 200103, 1, 0, 4 },
+    { "unk_8049FB2C_t", 1268, sizeof(unk_8049FB2C_t), 200104, 57, 0, 1268 },
+    { "unk_804A00C0_t", 18136, sizeof(unk_804A00C0_t), 200161, 2262, 0, 18136 },
+    { "unk_804A4848_t", 7936, sizeof(unk_804A4848_t), 202423, 996, 0, 7936 },
+    { "unk_804A67FC_t", 40522, sizeof(unk_804A67FC_t), 203419, 2884, 0, 40522 },
+    { "unk_804B07AC_t", 1284, sizeof(unk_804B07AC_t), 206303, 31, 0, 1284 },
+    { "unk_804B0D7C_t", 5402, sizeof(unk_804B0D7C_t), 206334, 666, 0, 5402 },
+    { "unk_804B23AC_t", 68, sizeof(unk_804B23AC_t), 207000, 3, 0, 68 },
+    { "unk_804B2B1C_t", 30724, sizeof(unk_804B2B1C_t), 207003, 1673, 0, 30724 },
+    { "unk_804BA39C_t", 46546, sizeof(unk_804BA39C_t), 208676, 1251, 0, 46546 },
+    { "unk_804C5A6C_t", 8596, sizeof(unk_804C5A6C_t), 209927, 1043, 0, 8596 },
+    { "unk_804C7C44_t", 10364, sizeof(unk_804C7C44_t), 210970, 1291, 0, 10364 },
+    { "unk_804CA54C_t", 5130, sizeof(unk_804CA54C_t), 212261, 617, 0, 5130 },
+    { "unk_804CB9D8_t", 26094, sizeof(unk_804CB9D8_t), 212878, 1483, 0, 26094 },
+    { "unk_804D2014_t", 33194, sizeof(unk_804D2014_t), 214361, 1394, 0, 33194 },
+    { "unk_804DAABC_t", 16924, sizeof(unk_804DAABC_t), 215755, 1633, 0, 16924 },
 };
-const unsigned nat_nstructs = 3087;
+const unsigned nat_nstructs = 3085;
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */
 const NatRoot nat_roots[] = {
     { "rdram_base", (void *)rdram_base, 0x80000000u, 4, 128, sizeof(rdram_base_t), 0, 0, 0 },
@@ -458297,7 +454180,7 @@ const NatRoot nat_roots[] = {
     { "t_mask", (void *)t_mask, 0x8002B184u, 18, 2, sizeof(t_mask_t), 4, 0, 0 },
     { "t_lbits", (void *)&t_lbits, 0x8002B1A8u, 1, 4, 4, -1, 5, 4 },
     { "t_dbits", (void *)&t_dbits, 0x8002B1ACu, 1, 68, sizeof(t_dbits_t), 5, 0, 0 },
-    { "unk_8002B1B0", (void *)&unk_8002B1B0, 0x8002B1B0u, 1, 80, sizeof(unk_8002B1B0_t), 2584, 0, 0 },
+    { "unk_8002B1B0", (void *)&unk_8002B1B0, 0x8002B1B0u, 1, 80, sizeof(unk_8002B1B0_t), 2582, 0, 0 },
     { "gViMgrState", (void *)&gViMgrState, 0x8002C330u, 1, 4, 4, -1, 5, 4 },
     { "vi_mgr", (void *)&vi_mgr, 0x8002C334u, 1, 24, sizeof(vi_mgr_t), 6, 0, 0 },
     { "gViMgrEventCount", (void *)&gViMgrEventCount, 0x8002C34Cu, 1, 4, 4, -1, 5, 4 },
@@ -458361,11 +454244,11 @@ const NatRoot nat_roots[] = {
     { "unk_8002E860", (void *)&unk_8002E860, 0x8002E860u, 1, 1, 1, -1, 1, 1 },
     { "arr_8002E870", (void *)arr_8002E870, 0x8002E870u, 28, 4, 4, -1, 8, 4 },
     { "gfxtime", (void *)&gfxtime, 0x8002E8E0u, 1, 8, 8, -1, 7, 8 },
-    { "unk_8002E8E8", (void *)&unk_8002E8E8, 0x8002E8E8u, 1, 240, sizeof(unk_8002E8E8_t), 2585, 0, 0 },
+    { "unk_8002E8E8", (void *)&unk_8002E8E8, 0x8002E8E8u, 1, 240, sizeof(unk_8002E8E8_t), 2583, 0, 0 },
     { "gc_aud_sched", (void *)&gc_aud_sched, 0x8002E8EBu, 1, 641, sizeof(gc_aud_sched_t), 2340, 0, 0 },
     { "unk_8002E930", (void *)&unk_8002E930, 0x8002E930u, 1, 4, 4, -1, 5, 4 },
     { "unk_8002E968", (void *)&unk_8002E968, 0x8002E968u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8002EA88", (void *)&unk_8002EA88, 0x8002EA88u, 1, 64, sizeof(unk_8002EA88_t), 2586, 0, 0 },
+    { "unk_8002EA88", (void *)&unk_8002EA88, 0x8002EA88u, 1, 64, sizeof(unk_8002EA88_t), 2584, 0, 0 },
     { "tick", (void *)&tick, 0x8002EB64u, 1, 4, 4, -1, 4, 4 },
     { "taskcount", (void *)&taskcount, 0x8002EB70u, 1, 2, 2, -1, 2, 2 },
     { "audiotime", (void *)&audiotime, 0x8002EB78u, 1, 8, 8, -1, 7, 8 },
@@ -458380,7 +454263,7 @@ const NatRoot nat_roots[] = {
     { "gViewportX", (void *)&gViewportX, 0x8002EBF8u, 1, 2, 2, -1, 2, 2 },
     { "gViewportY", (void *)&gViewportY, 0x8002EBFAu, 1, 2, 2, -1, 3, 2 },
     { "gViewportStruct", (void *)&gViewportStruct, 0x8002EBFCu, 1, 76, sizeof(gViewportStruct_t), 19, 0, 0 },
-    { "unk_8002EC00", (void *)&unk_8002EC00, 0x8002EC00u, 1, 540, sizeof(unk_8002EC00_t), 2587, 0, 0 },
+    { "unk_8002EC00", (void *)&unk_8002EC00, 0x8002EC00u, 1, 540, sizeof(unk_8002EC00_t), 2585, 0, 0 },
     { "unk_8002EC7C", (void *)&unk_8002EC7C, 0x8002EC7Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_8002EC90", (void *)&unk_8002EC90, 0x8002EC90u, 1, 4, 4, -1, 5, 4 },
     { "gViewportLeftEdge", (void *)&gViewportLeftEdge, 0x8002ECA0u, 1, 2, 2, -1, 2, 2 },
@@ -458397,36 +454280,36 @@ const NatRoot nat_roots[] = {
     { "msg_queue_8002ECF8", (void *)&msg_queue_8002ECF8, 0x8002ECFCu, 1, 20, sizeof(msg_queue_8002ECF8_t), 2312, 0, 0 },
     { "unk_8002EE0C", (void *)&unk_8002EE0C, 0x8002EE0Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_8002EE1C", (void *)&unk_8002EE1C, 0x8002EE1Cu, 1, 4, 4, -1, 5, 4 },
-    { "unk_8002F180", (void *)&unk_8002F180, 0x8002F180u, 1, 44, sizeof(unk_8002F180_t), 2588, 0, 0 },
+    { "unk_8002F180", (void *)&unk_8002F180, 0x8002F180u, 1, 44, sizeof(unk_8002F180_t), 2586, 0, 0 },
     { "msg_queue_8002F190", (void *)&msg_queue_8002F190, 0x8002F194u, 1, 20, sizeof(msg_queue_8002F190_t), 2313, 0, 0 },
-    { "unk_800344E0", (void *)&unk_800344E0, 0x800344E0u, 1, 64, sizeof(unk_800344E0_t), 2589, 0, 0 },
+    { "unk_800344E0", (void *)&unk_800344E0, 0x800344E0u, 1, 64, sizeof(unk_800344E0_t), 2587, 0, 0 },
     { "os_thread_800344E0", (void *)&os_thread_800344E0, 0x800344E4u, 1, 24, sizeof(os_thread_800344E0_t), 2314, 0, 0 },
-    { "unk_800345D0", (void *)&unk_800345D0, 0x800345D0u, 1, 64, sizeof(unk_800345D0_t), 2590, 0, 0 },
-    { "unk_80034690", (void *)&unk_80034690, 0x80034690u, 1, 64, sizeof(unk_80034690_t), 2591, 0, 0 },
+    { "unk_800345D0", (void *)&unk_800345D0, 0x800345D0u, 1, 64, sizeof(unk_800345D0_t), 2588, 0, 0 },
+    { "unk_80034690", (void *)&unk_80034690, 0x80034690u, 1, 64, sizeof(unk_80034690_t), 2589, 0, 0 },
     { "os_thread_80034690", (void *)&os_thread_80034690, 0x80034694u, 1, 24, sizeof(os_thread_80034690_t), 2315, 0, 0 },
-    { "unk_80034780", (void *)&unk_80034780, 0x80034780u, 1, 64, sizeof(unk_80034780_t), 2592, 0, 0 },
-    { "unk_80034840", (void *)&unk_80034840, 0x80034840u, 1, 64, sizeof(unk_80034840_t), 2593, 0, 0 },
+    { "unk_80034780", (void *)&unk_80034780, 0x80034780u, 1, 64, sizeof(unk_80034780_t), 2590, 0, 0 },
+    { "unk_80034840", (void *)&unk_80034840, 0x80034840u, 1, 64, sizeof(unk_80034840_t), 2591, 0, 0 },
     { "os_thread_80034840", (void *)&os_thread_80034840, 0x80034844u, 1, 24, sizeof(os_thread_80034840_t), 2316, 0, 0 },
-    { "unk_80034930", (void *)&unk_80034930, 0x80034930u, 1, 64, sizeof(unk_80034930_t), 2594, 0, 0 },
-    { "unk_800349F0", (void *)&unk_800349F0, 0x800349F0u, 1, 64, sizeof(unk_800349F0_t), 2595, 0, 0 },
+    { "unk_80034930", (void *)&unk_80034930, 0x80034930u, 1, 64, sizeof(unk_80034930_t), 2592, 0, 0 },
+    { "unk_800349F0", (void *)&unk_800349F0, 0x800349F0u, 1, 64, sizeof(unk_800349F0_t), 2593, 0, 0 },
     { "os_thread_800349F0", (void *)&os_thread_800349F0, 0x800349F4u, 1, 24, sizeof(os_thread_800349F0_t), 2317, 0, 0 },
-    { "unk_80034AE0", (void *)&unk_80034AE0, 0x80034AE0u, 1, 64, sizeof(unk_80034AE0_t), 2596, 0, 0 },
-    { "unk_80034BA0", (void *)&unk_80034BA0, 0x80034BA0u, 1, 64, sizeof(unk_80034BA0_t), 2597, 0, 0 },
+    { "unk_80034AE0", (void *)&unk_80034AE0, 0x80034AE0u, 1, 64, sizeof(unk_80034AE0_t), 2594, 0, 0 },
+    { "unk_80034BA0", (void *)&unk_80034BA0, 0x80034BA0u, 1, 64, sizeof(unk_80034BA0_t), 2595, 0, 0 },
     { "os_thread_80034BA0", (void *)&os_thread_80034BA0, 0x80034BA4u, 1, 24, sizeof(os_thread_80034BA0_t), 2318, 0, 0 },
-    { "unk_80034C90", (void *)&unk_80034C90, 0x80034C90u, 1, 64, sizeof(unk_80034C90_t), 2598, 0, 0 },
-    { "unk_80034D50", (void *)&unk_80034D50, 0x80034D50u, 1, 64, sizeof(unk_80034D50_t), 2599, 0, 0 },
+    { "unk_80034C90", (void *)&unk_80034C90, 0x80034C90u, 1, 64, sizeof(unk_80034C90_t), 2596, 0, 0 },
+    { "unk_80034D50", (void *)&unk_80034D50, 0x80034D50u, 1, 64, sizeof(unk_80034D50_t), 2597, 0, 0 },
     { "os_thread_80034D50", (void *)&os_thread_80034D50, 0x80034D54u, 1, 24, sizeof(os_thread_80034D50_t), 2319, 0, 0 },
-    { "unk_80034E40", (void *)&unk_80034E40, 0x80034E40u, 1, 64, sizeof(unk_80034E40_t), 2600, 0, 0 },
-    { "unk_80034F00", (void *)&unk_80034F00, 0x80034F00u, 1, 64, sizeof(unk_80034F00_t), 2601, 0, 0 },
+    { "unk_80034E40", (void *)&unk_80034E40, 0x80034E40u, 1, 64, sizeof(unk_80034E40_t), 2598, 0, 0 },
+    { "unk_80034F00", (void *)&unk_80034F00, 0x80034F00u, 1, 64, sizeof(unk_80034F00_t), 2599, 0, 0 },
     { "os_thread_80034F00", (void *)&os_thread_80034F00, 0x80034F04u, 1, 24, sizeof(os_thread_80034F00_t), 2320, 0, 0 },
-    { "unk_80034FF0", (void *)&unk_80034FF0, 0x80034FF0u, 1, 64, sizeof(unk_80034FF0_t), 2602, 0, 0 },
-    { "unk_800350B0", (void *)&unk_800350B0, 0x800350B0u, 1, 64, sizeof(unk_800350B0_t), 2603, 0, 0 },
+    { "unk_80034FF0", (void *)&unk_80034FF0, 0x80034FF0u, 1, 64, sizeof(unk_80034FF0_t), 2600, 0, 0 },
+    { "unk_800350B0", (void *)&unk_800350B0, 0x800350B0u, 1, 64, sizeof(unk_800350B0_t), 2601, 0, 0 },
     { "os_thread_800350B0", (void *)&os_thread_800350B0, 0x800350B4u, 1, 24, sizeof(os_thread_800350B0_t), 2321, 0, 0 },
-    { "unk_800351A0", (void *)&unk_800351A0, 0x800351A0u, 1, 64, sizeof(unk_800351A0_t), 2604, 0, 0 },
-    { "unk_80035260", (void *)&unk_80035260, 0x80035260u, 1, 64, sizeof(unk_80035260_t), 2605, 0, 0 },
+    { "unk_800351A0", (void *)&unk_800351A0, 0x800351A0u, 1, 64, sizeof(unk_800351A0_t), 2602, 0, 0 },
+    { "unk_80035260", (void *)&unk_80035260, 0x80035260u, 1, 64, sizeof(unk_80035260_t), 2603, 0, 0 },
     { "os_thread_80035260", (void *)&os_thread_80035260, 0x80035264u, 1, 24, sizeof(os_thread_80035260_t), 2322, 0, 0 },
-    { "unk_80035350", (void *)&unk_80035350, 0x80035350u, 1, 64, sizeof(unk_80035350_t), 2606, 0, 0 },
-    { "unk_80035410", (void *)&unk_80035410, 0x80035410u, 1, 92, sizeof(unk_80035410_t), 2607, 0, 0 },
+    { "unk_80035350", (void *)&unk_80035350, 0x80035350u, 1, 64, sizeof(unk_80035350_t), 2604, 0, 0 },
+    { "unk_80035410", (void *)&unk_80035410, 0x80035410u, 1, 92, sizeof(unk_80035410_t), 2605, 0, 0 },
     { "msg_queue_80035410", (void *)&msg_queue_80035410, 0x80035414u, 1, 20, sizeof(msg_queue_80035410_t), 2323, 0, 0 },
     { "unk_80035418", (void *)unk_80035418, 0x80035418u, 3, 4, 4, -1, 4, 4 },
     { "msg_queue_80035428", (void *)&msg_queue_80035428, 0x8003542Cu, 1, 20, sizeof(msg_queue_80035428_t), 2324, 0, 0 },
@@ -458455,8 +454338,8 @@ const NatRoot nat_roots[] = {
     { "gCurrentFramebuffer", (void *)&gCurrentFramebuffer, 0x80035500u, 1, 2, 2, -1, 3, 2 },
     { "gFramebufferIndex", (void *)&gFramebufferIndex, 0x80035504u, 1, 4, 4, -1, 4, 4 },
     { "gFrameWidth", (void *)&gFrameWidth, 0x80035508u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80035528", (void *)&unk_80035528, 0x80035528u, 1, 8, sizeof(unk_80035528_t), 2608, 0, 0 },
-    { "unk_800355E0", (void *)&unk_800355E0, 0x800355E0u, 1, 64, sizeof(unk_800355E0_t), 2609, 0, 0 },
+    { "unk_80035528", (void *)&unk_80035528, 0x80035528u, 1, 8, sizeof(unk_80035528_t), 2606, 0, 0 },
+    { "unk_800355E0", (void *)&unk_800355E0, 0x800355E0u, 1, 64, sizeof(unk_800355E0_t), 2607, 0, 0 },
     { "gViMgrMesgQueue", (void *)&gViMgrMesgQueue, 0x800366A0u, 1, 4, 4, -1, 5, 4 },
     { "msg_queue_800366A0", (void *)&msg_queue_800366A0, 0x800366A4u, 1, 20, sizeof(msg_queue_800366A0_t), 23, 0, 0 },
     { "unk_800366B8", (void *)unk_800366B8, 0x800366B8u, 5, 4, 4, -1, 5, 4 },
@@ -458470,14 +454353,14 @@ const NatRoot nat_roots[] = {
     { "gViModePtr0", (void *)&gViModePtr0, 0x800367A0u, 1, 4, 4, -1, 5, 4 },
     { "gViModePtr1", (void *)&gViModePtr1, 0x800367A8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800367AC", (void *)&unk_800367AC, 0x800367ACu, 1, 4, 4, -1, 5, 4 },
-    { "unk_800367B0", (void *)&unk_800367B0, 0x800367B0u, 1, 20, sizeof(unk_800367B0_t), 2610, 0, 0 },
+    { "unk_800367B0", (void *)&unk_800367B0, 0x800367B0u, 1, 20, sizeof(unk_800367B0_t), 2608, 0, 0 },
     { "gViModePtr6", (void *)&gViModePtr6, 0x800367C8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800367CC", (void *)&unk_800367CC, 0x800367CCu, 1, 4, 4, -1, 5, 4 },
     { "gSpTaskState", (void *)&gSpTaskState, 0x800367D0u, 1, 4, 4, -1, 5, 4 },
     { "__osPiDmaQueue", (void *)&__osPiDmaQueue, 0x80037A80u, 1, 4, 4, -1, 5, 4 },
     { "msg_queue_80037A80", (void *)&msg_queue_80037A80, 0x80037A84u, 1, 20, sizeof(msg_queue_80037A80_t), 27, 0, 0 },
     { "pifram", (void *)pifram, 0x80037AA0u, 2, 8, sizeof(pifram_t), 28, 0, 0 },
-    { "unk_80037AA0", (void *)&unk_80037AA0, 0x80037AA0u, 1, 203, sizeof(unk_80037AA0_t), 2611, 0, 0 },
+    { "unk_80037AA0", (void *)&unk_80037AA0, 0x80037AA0u, 1, 203, sizeof(unk_80037AA0_t), 2609, 0, 0 },
     { "unk_80037AA1", (void *)&unk_80037AA1, 0x80037AA1u, 1, 1, 1, -1, 1, 1 },
     { "unk_80037AA3", (void *)&unk_80037AA3, 0x80037AA3u, 1, 1, 1, -1, 1, 1 },
     { "unk_80037AA9", (void *)&unk_80037AA9, 0x80037AA9u, 1, 1, 1, -1, 1, 1 },
@@ -458512,7 +454395,7 @@ const NatRoot nat_roots[] = {
     { "unk_80037B68", (void *)&unk_80037B68, 0x80037B68u, 1, 1, 1, -1, 1, 1 },
     { "unk_80037B69", (void *)&unk_80037B69, 0x80037B69u, 1, 1, 1, -1, 1, 1 },
     { "unk_80037B6B", (void *)&unk_80037B6B, 0x80037B6Bu, 1, 1, 1, -1, 1, 1 },
-    { "unk_80037C30", (void *)&unk_80037C30, 0x80037C30u, 1, 384, sizeof(unk_80037C30_t), 2612, 0, 0 },
+    { "unk_80037C30", (void *)&unk_80037C30, 0x80037C30u, 1, 384, sizeof(unk_80037C30_t), 2610, 0, 0 },
     { "unk_80037C38", (void *)unk_80037C38, 0x80037C38u, 3, 8, 4, -1, 5, 4 },
     { "curtime", (void *)&curtime, 0x80037C50u, 1, 8, 8, -1, 7, 8 },
     { "basecount", (void *)&basecount, 0x80037C58u, 1, 4, 4, -1, 5, 4 },
@@ -458623,15 +454506,15 @@ const NatRoot nat_roots[] = {
     { "recs", (void *)&recs, 0x8003802Cu, 1, 4, sizeof(void *), -1, 10, 4 },
     { "counter", (void *)&counter, 0x80038038u, 1, 4, 4, -1, 5, 4 },
     { "handle", (void *)&handle, 0x8003803Cu, 1, 4, 4, -1, 5, 4 },
-    { "unk_80038040", (void *)&unk_80038040, 0x80038040u, 1, 64, sizeof(unk_80038040_t), 2613, 0, 0 },
-    { "unk_80038130", (void *)&unk_80038130, 0x80038130u, 1, 64, sizeof(unk_80038130_t), 2614, 0, 0 },
+    { "unk_80038040", (void *)&unk_80038040, 0x80038040u, 1, 64, sizeof(unk_80038040_t), 2611, 0, 0 },
+    { "unk_80038130", (void *)&unk_80038130, 0x80038130u, 1, 64, sizeof(unk_80038130_t), 2612, 0, 0 },
     { "unk_800381F0", (void *)&unk_800381F0, 0x800381F0u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800381F8", (void *)&unk_800381F8, 0x800381F8u, 1, 40, sizeof(unk_800381F8_t), 2615, 0, 0 },
+    { "unk_800381F8", (void *)&unk_800381F8, 0x800381F8u, 1, 40, sizeof(unk_800381F8_t), 2613, 0, 0 },
     { "unk_80038220", (void *)&unk_80038220, 0x80038220u, 1, 1, 1, -1, 1, 1 },
     { "arr_80038224", (void *)arr_80038224, 0x80038224u, 1, 4, 4, -1, 5, 4 },
     { "ai_buffers", (void *)ai_buffers, 0x80038228u, 24, 4, sizeof(ai_buffers_t), 33, 0, 0 },
     { "unk_800382AC", (void *)&unk_800382AC, 0x800382ACu, 1, 4, 4, -1, 5, 4 },
-    { "unk_800382B0", (void *)&unk_800382B0, 0x800382B0u, 1, 28, sizeof(unk_800382B0_t), 2616, 0, 0 },
+    { "unk_800382B0", (void *)&unk_800382B0, 0x800382B0u, 1, 28, sizeof(unk_800382B0_t), 2614, 0, 0 },
     { "unk_800382F4", (void *)&unk_800382F4, 0x800382F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800382F8", (void *)&unk_800382F8, 0x800382F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800382FC", (void *)&unk_800382FC, 0x800382FCu, 1, 4, 4, -1, 5, 4 },
@@ -458641,7 +454524,7 @@ const NatRoot nat_roots[] = {
     { "unk_8003830C", (void *)&unk_8003830C, 0x8003830Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80038310", (void *)&unk_80038310, 0x80038310u, 1, 4, 4, -1, 5, 4 },
     { "unk_80038314", (void *)&unk_80038314, 0x80038314u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80038318", (void *)&unk_80038318, 0x80038318u, 1, 108, sizeof(unk_80038318_t), 2617, 0, 0 },
+    { "unk_80038318", (void *)&unk_80038318, 0x80038318u, 1, 108, sizeof(unk_80038318_t), 2615, 0, 0 },
     { "unk_80038328", (void *)&unk_80038328, 0x80038328u, 1, 4, 4, -1, 5, 4 },
     { "unk_8003832C", (void *)&unk_8003832C, 0x8003832Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80038338", (void *)&unk_80038338, 0x80038338u, 1, 4, sizeof(void *), -1, 10, 4 },
@@ -458724,8 +454607,8 @@ const NatRoot nat_roots[] = {
     { "unk_8005868C", (void *)&unk_8005868C, 0x8005868Cu, 1, 4, 4, -1, 5, 4 },
     { "arr_80058698", (void *)arr_80058698, 0x80058698u, 2, 4, 4, -1, 5, 4 },
     { "unk_800586A0", (void *)&unk_800586A0, 0x800586A0u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800586D0", (void *)&unk_800586D0, 0x800586D0u, 1, 827, sizeof(unk_800586D0_t), 2618, 0, 0 },
-    { "unk_80058D50", (void *)&unk_80058D50, 0x80058D50u, 1, 144, sizeof(unk_80058D50_t), 2619, 0, 0 },
+    { "unk_800586D0", (void *)&unk_800586D0, 0x800586D0u, 1, 827, sizeof(unk_800586D0_t), 2616, 0, 0 },
+    { "unk_80058D50", (void *)&unk_80058D50, 0x80058D50u, 1, 144, sizeof(unk_80058D50_t), 2617, 0, 0 },
     { "unk_80058D54", (void *)&unk_80058D54, 0x80058D54u, 1, 4, 4, -1, 4, 4 },
     { "unk_80058D70", (void *)&unk_80058D70, 0x80058D70u, 1, 4, 4, -1, 4, 4 },
     { "unk_80058D74", (void *)&unk_80058D74, 0x80058D74u, 1, 4, 4, -1, 4, 4 },
@@ -458736,7 +454619,7 @@ const NatRoot nat_roots[] = {
     { "unk_80058DD4", (void *)&unk_80058DD4, 0x80058DD4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80058DE0", (void *)unk_80058DE0, 0x80058DE0u, 57, 4, 4, -1, 5, 4 },
     { "unk_80058EC4", (void *)&unk_80058EC4, 0x80058EC4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80058EC8", (void *)&unk_80058EC8, 0x80058EC8u, 1, 180, sizeof(unk_80058EC8_t), 2620, 0, 0 },
+    { "unk_80058EC8", (void *)&unk_80058EC8, 0x80058EC8u, 1, 180, sizeof(unk_80058EC8_t), 2618, 0, 0 },
     { "unk_80058ED4", (void *)&unk_80058ED4, 0x80058ED4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80058ED8", (void *)&unk_80058ED8, 0x80058ED8u, 1, 4, 4, -1, 5, 4 },
     { "unk_80058EEC", (void *)&unk_80058EEC, 0x80058EECu, 1, 4, 4, -1, 5, 4 },
@@ -458748,7 +454631,7 @@ const NatRoot nat_roots[] = {
     { "unk_80058F74", (void *)&unk_80058F74, 0x80058F74u, 1, 4, 4, -1, 5, 4 },
     { "unk_80058F7C", (void *)unk_80058F7C, 0x80058F7Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80059064", (void *)&unk_80059064, 0x80059064u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80059068", (void *)&unk_80059068, 0x80059068u, 1, 180, sizeof(unk_80059068_t), 2621, 0, 0 },
+    { "unk_80059068", (void *)&unk_80059068, 0x80059068u, 1, 180, sizeof(unk_80059068_t), 2619, 0, 0 },
     { "unk_80059074", (void *)&unk_80059074, 0x80059074u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059078", (void *)&unk_80059078, 0x80059078u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005908C", (void *)&unk_8005908C, 0x8005908Cu, 1, 4, 4, -1, 5, 4 },
@@ -458762,7 +454645,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059114", (void *)&unk_80059114, 0x80059114u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005911C", (void *)unk_8005911C, 0x8005911Cu, 53, 4, 4, -1, 5, 4 },
     { "unk_800591F0", (void *)&unk_800591F0, 0x800591F0u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800591F4", (void *)&unk_800591F4, 0x800591F4u, 1, 200, sizeof(unk_800591F4_t), 2622, 0, 0 },
+    { "unk_800591F4", (void *)&unk_800591F4, 0x800591F4u, 1, 200, sizeof(unk_800591F4_t), 2620, 0, 0 },
     { "unk_80059204", (void *)&unk_80059204, 0x80059204u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059214", (void *)&unk_80059214, 0x80059214u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059218", (void *)&unk_80059218, 0x80059218u, 1, 4, 4, -1, 5, 4 },
@@ -458778,7 +454661,7 @@ const NatRoot nat_roots[] = {
     { "unk_800592B4", (void *)&unk_800592B4, 0x800592B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800592BC", (void *)unk_800592BC, 0x800592BCu, 44, 4, 4, -1, 5, 4 },
     { "unk_8005936C", (void *)&unk_8005936C, 0x8005936Cu, 1, 4, 4, -1, 5, 4 },
-    { "unk_80059370", (void *)&unk_80059370, 0x80059370u, 1, 236, sizeof(unk_80059370_t), 2623, 0, 0 },
+    { "unk_80059370", (void *)&unk_80059370, 0x80059370u, 1, 236, sizeof(unk_80059370_t), 2621, 0, 0 },
     { "unk_80059378", (void *)&unk_80059378, 0x80059378u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005937C", (void *)&unk_8005937C, 0x8005937Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80059390", (void *)&unk_80059390, 0x80059390u, 1, 4, 4, -1, 5, 4 },
@@ -458798,7 +454681,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059454", (void *)&unk_80059454, 0x80059454u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005945C", (void *)unk_8005945C, 0x8005945Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80059544", (void *)&unk_80059544, 0x80059544u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80059548", (void *)&unk_80059548, 0x80059548u, 1, 180, sizeof(unk_80059548_t), 2624, 0, 0 },
+    { "unk_80059548", (void *)&unk_80059548, 0x80059548u, 1, 180, sizeof(unk_80059548_t), 2622, 0, 0 },
     { "unk_80059554", (void *)&unk_80059554, 0x80059554u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059558", (void *)&unk_80059558, 0x80059558u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005956C", (void *)&unk_8005956C, 0x8005956Cu, 1, 4, 4, -1, 5, 4 },
@@ -458812,7 +454695,7 @@ const NatRoot nat_roots[] = {
     { "unk_800595F4", (void *)&unk_800595F4, 0x800595F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800595FC", (void *)unk_800595FC, 0x800595FCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800596E4", (void *)&unk_800596E4, 0x800596E4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800596E8", (void *)&unk_800596E8, 0x800596E8u, 1, 180, sizeof(unk_800596E8_t), 2625, 0, 0 },
+    { "unk_800596E8", (void *)&unk_800596E8, 0x800596E8u, 1, 180, sizeof(unk_800596E8_t), 2623, 0, 0 },
     { "unk_800596F4", (void *)&unk_800596F4, 0x800596F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800596F8", (void *)&unk_800596F8, 0x800596F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005970C", (void *)&unk_8005970C, 0x8005970Cu, 1, 4, 4, -1, 5, 4 },
@@ -458826,7 +454709,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059794", (void *)&unk_80059794, 0x80059794u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005979C", (void *)unk_8005979C, 0x8005979Cu, 68, 4, 4, -1, 5, 4 },
     { "unk_800598AC", (void *)&unk_800598AC, 0x800598ACu, 1, 4, 4, -1, 5, 4 },
-    { "unk_800598B0", (void *)&unk_800598B0, 0x800598B0u, 1, 140, sizeof(unk_800598B0_t), 2626, 0, 0 },
+    { "unk_800598B0", (void *)&unk_800598B0, 0x800598B0u, 1, 140, sizeof(unk_800598B0_t), 2624, 0, 0 },
     { "unk_800598B4", (void *)&unk_800598B4, 0x800598B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800598D0", (void *)&unk_800598D0, 0x800598D0u, 1, 4, 4, -1, 5, 4 },
     { "unk_800598D4", (void *)&unk_800598D4, 0x800598D4u, 1, 4, 4, -1, 5, 4 },
@@ -458838,7 +454721,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059934", (void *)&unk_80059934, 0x80059934u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005993C", (void *)unk_8005993C, 0x8005993Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80059A24", (void *)&unk_80059A24, 0x80059A24u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80059A28", (void *)&unk_80059A28, 0x80059A28u, 1, 180, sizeof(unk_80059A28_t), 2627, 0, 0 },
+    { "unk_80059A28", (void *)&unk_80059A28, 0x80059A28u, 1, 180, sizeof(unk_80059A28_t), 2625, 0, 0 },
     { "unk_80059A34", (void *)&unk_80059A34, 0x80059A34u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059A38", (void *)&unk_80059A38, 0x80059A38u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059A4C", (void *)&unk_80059A4C, 0x80059A4Cu, 1, 4, 4, -1, 5, 4 },
@@ -458852,7 +454735,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059AD4", (void *)&unk_80059AD4, 0x80059AD4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059ADC", (void *)unk_80059ADC, 0x80059ADCu, 58, 4, 4, -1, 5, 4 },
     { "unk_80059BC4", (void *)&unk_80059BC4, 0x80059BC4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80059BC8", (void *)&unk_80059BC8, 0x80059BC8u, 1, 180, sizeof(unk_80059BC8_t), 2628, 0, 0 },
+    { "unk_80059BC8", (void *)&unk_80059BC8, 0x80059BC8u, 1, 180, sizeof(unk_80059BC8_t), 2626, 0, 0 },
     { "unk_80059BD4", (void *)&unk_80059BD4, 0x80059BD4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059BD8", (void *)&unk_80059BD8, 0x80059BD8u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059BEC", (void *)&unk_80059BEC, 0x80059BECu, 1, 4, 4, -1, 5, 4 },
@@ -458866,7 +454749,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059C74", (void *)&unk_80059C74, 0x80059C74u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059C7C", (void *)unk_80059C7C, 0x80059C7Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80059D64", (void *)&unk_80059D64, 0x80059D64u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80059D68", (void *)&unk_80059D68, 0x80059D68u, 1, 180, sizeof(unk_80059D68_t), 2629, 0, 0 },
+    { "unk_80059D68", (void *)&unk_80059D68, 0x80059D68u, 1, 180, sizeof(unk_80059D68_t), 2627, 0, 0 },
     { "unk_80059D74", (void *)&unk_80059D74, 0x80059D74u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059D94", (void *)&unk_80059D94, 0x80059D94u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059DB0", (void *)&unk_80059DB0, 0x80059DB0u, 1, 4, 4, -1, 5, 4 },
@@ -458877,7 +454760,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059E14", (void *)&unk_80059E14, 0x80059E14u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059E1C", (void *)unk_80059E1C, 0x80059E1Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80059F04", (void *)&unk_80059F04, 0x80059F04u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80059F08", (void *)&unk_80059F08, 0x80059F08u, 1, 180, sizeof(unk_80059F08_t), 2630, 0, 0 },
+    { "unk_80059F08", (void *)&unk_80059F08, 0x80059F08u, 1, 180, sizeof(unk_80059F08_t), 2628, 0, 0 },
     { "unk_80059F50", (void *)&unk_80059F50, 0x80059F50u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059F54", (void *)&unk_80059F54, 0x80059F54u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059F78", (void *)&unk_80059F78, 0x80059F78u, 1, 4, 4, -1, 5, 4 },
@@ -458888,7 +454771,7 @@ const NatRoot nat_roots[] = {
     { "unk_80059FB4", (void *)&unk_80059FB4, 0x80059FB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80059FBC", (void *)unk_80059FBC, 0x80059FBCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005A0A4", (void *)&unk_8005A0A4, 0x8005A0A4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005A0A8", (void *)&unk_8005A0A8, 0x8005A0A8u, 1, 180, sizeof(unk_8005A0A8_t), 2631, 0, 0 },
+    { "unk_8005A0A8", (void *)&unk_8005A0A8, 0x8005A0A8u, 1, 180, sizeof(unk_8005A0A8_t), 2629, 0, 0 },
     { "unk_8005A0B4", (void *)&unk_8005A0B4, 0x8005A0B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A0B8", (void *)&unk_8005A0B8, 0x8005A0B8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A0CC", (void *)&unk_8005A0CC, 0x8005A0CCu, 1, 4, 4, -1, 5, 4 },
@@ -458904,7 +454787,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005A15C", (void *)unk_8005A15C, 0x8005A15Cu, 62, 4, 4, -1, 5, 4 },
     { "unk_8005A254", (void *)&unk_8005A254, 0x8005A254u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A258", (void *)&unk_8005A258, 0x8005A258u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005A25C", (void *)&unk_8005A25C, 0x8005A25Cu, 1, 160, sizeof(unk_8005A25C_t), 2632, 0, 0 },
+    { "unk_8005A25C", (void *)&unk_8005A25C, 0x8005A25Cu, 1, 160, sizeof(unk_8005A25C_t), 2630, 0, 0 },
     { "unk_8005A26C", (void *)&unk_8005A26C, 0x8005A26Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A274", (void *)&unk_8005A274, 0x8005A274u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A290", (void *)&unk_8005A290, 0x8005A290u, 1, 4, 4, -1, 5, 4 },
@@ -458917,7 +454800,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005A2F4", (void *)&unk_8005A2F4, 0x8005A2F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A2FC", (void *)unk_8005A2FC, 0x8005A2FCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005A3E4", (void *)&unk_8005A3E4, 0x8005A3E4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005A3E8", (void *)&unk_8005A3E8, 0x8005A3E8u, 1, 180, sizeof(unk_8005A3E8_t), 2633, 0, 0 },
+    { "unk_8005A3E8", (void *)&unk_8005A3E8, 0x8005A3E8u, 1, 180, sizeof(unk_8005A3E8_t), 2631, 0, 0 },
     { "unk_8005A3F4", (void *)&unk_8005A3F4, 0x8005A3F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A3F8", (void *)&unk_8005A3F8, 0x8005A3F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A40C", (void *)&unk_8005A40C, 0x8005A40Cu, 1, 4, 4, -1, 5, 4 },
@@ -458932,7 +454815,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005A494", (void *)&unk_8005A494, 0x8005A494u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A49C", (void *)unk_8005A49C, 0x8005A49Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005A584", (void *)&unk_8005A584, 0x8005A584u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005A588", (void *)&unk_8005A588, 0x8005A588u, 1, 180, sizeof(unk_8005A588_t), 2634, 0, 0 },
+    { "unk_8005A588", (void *)&unk_8005A588, 0x8005A588u, 1, 180, sizeof(unk_8005A588_t), 2632, 0, 0 },
     { "unk_8005A594", (void *)&unk_8005A594, 0x8005A594u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A598", (void *)&unk_8005A598, 0x8005A598u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A5AC", (void *)&unk_8005A5AC, 0x8005A5ACu, 1, 4, 4, -1, 5, 4 },
@@ -458947,7 +454830,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005A634", (void *)&unk_8005A634, 0x8005A634u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A63C", (void *)unk_8005A63C, 0x8005A63Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005A724", (void *)&unk_8005A724, 0x8005A724u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005A728", (void *)&unk_8005A728, 0x8005A728u, 1, 180, sizeof(unk_8005A728_t), 2635, 0, 0 },
+    { "unk_8005A728", (void *)&unk_8005A728, 0x8005A728u, 1, 180, sizeof(unk_8005A728_t), 2633, 0, 0 },
     { "unk_8005A734", (void *)&unk_8005A734, 0x8005A734u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A738", (void *)&unk_8005A738, 0x8005A738u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A74C", (void *)&unk_8005A74C, 0x8005A74Cu, 1, 4, 4, -1, 5, 4 },
@@ -458962,7 +454845,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005A7D4", (void *)&unk_8005A7D4, 0x8005A7D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A7DC", (void *)unk_8005A7DC, 0x8005A7DCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005A8C4", (void *)&unk_8005A8C4, 0x8005A8C4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005A8C8", (void *)&unk_8005A8C8, 0x8005A8C8u, 1, 180, sizeof(unk_8005A8C8_t), 2636, 0, 0 },
+    { "unk_8005A8C8", (void *)&unk_8005A8C8, 0x8005A8C8u, 1, 180, sizeof(unk_8005A8C8_t), 2634, 0, 0 },
     { "unk_8005A8D4", (void *)&unk_8005A8D4, 0x8005A8D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A8D8", (void *)&unk_8005A8D8, 0x8005A8D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A8EC", (void *)&unk_8005A8EC, 0x8005A8ECu, 1, 4, 4, -1, 5, 4 },
@@ -458977,7 +454860,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005A974", (void *)&unk_8005A974, 0x8005A974u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005A97C", (void *)unk_8005A97C, 0x8005A97Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005AA64", (void *)&unk_8005AA64, 0x8005AA64u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005AA68", (void *)&unk_8005AA68, 0x8005AA68u, 1, 180, sizeof(unk_8005AA68_t), 2637, 0, 0 },
+    { "unk_8005AA68", (void *)&unk_8005AA68, 0x8005AA68u, 1, 180, sizeof(unk_8005AA68_t), 2635, 0, 0 },
     { "unk_8005AA74", (void *)&unk_8005AA74, 0x8005AA74u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AA78", (void *)&unk_8005AA78, 0x8005AA78u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AA8C", (void *)&unk_8005AA8C, 0x8005AA8Cu, 1, 4, 4, -1, 5, 4 },
@@ -458989,7 +454872,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005AAFC", (void *)&unk_8005AAFC, 0x8005AAFCu, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AB1C", (void *)unk_8005AB1C, 0x8005AB1Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005AC04", (void *)&unk_8005AC04, 0x8005AC04u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005AC08", (void *)&unk_8005AC08, 0x8005AC08u, 1, 180, sizeof(unk_8005AC08_t), 2638, 0, 0 },
+    { "unk_8005AC08", (void *)&unk_8005AC08, 0x8005AC08u, 1, 180, sizeof(unk_8005AC08_t), 2636, 0, 0 },
     { "unk_8005AC14", (void *)&unk_8005AC14, 0x8005AC14u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AC18", (void *)&unk_8005AC18, 0x8005AC18u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AC2C", (void *)&unk_8005AC2C, 0x8005AC2Cu, 1, 4, 4, -1, 5, 4 },
@@ -459004,7 +454887,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005ACB4", (void *)&unk_8005ACB4, 0x8005ACB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005ACBC", (void *)unk_8005ACBC, 0x8005ACBCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005ADA4", (void *)&unk_8005ADA4, 0x8005ADA4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005ADA8", (void *)&unk_8005ADA8, 0x8005ADA8u, 1, 180, sizeof(unk_8005ADA8_t), 2639, 0, 0 },
+    { "unk_8005ADA8", (void *)&unk_8005ADA8, 0x8005ADA8u, 1, 180, sizeof(unk_8005ADA8_t), 2637, 0, 0 },
     { "unk_8005ADB4", (void *)&unk_8005ADB4, 0x8005ADB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005ADB8", (void *)&unk_8005ADB8, 0x8005ADB8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005ADD4", (void *)&unk_8005ADD4, 0x8005ADD4u, 1, 4, 4, -1, 5, 4 },
@@ -459016,7 +454899,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005AE5C", (void *)unk_8005AE5C, 0x8005AE5Cu, 62, 4, 4, -1, 5, 4 },
     { "unk_8005AF54", (void *)&unk_8005AF54, 0x8005AF54u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AF58", (void *)&unk_8005AF58, 0x8005AF58u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005AF5C", (void *)&unk_8005AF5C, 0x8005AF5Cu, 1, 160, sizeof(unk_8005AF5C_t), 2640, 0, 0 },
+    { "unk_8005AF5C", (void *)&unk_8005AF5C, 0x8005AF5Cu, 1, 160, sizeof(unk_8005AF5C_t), 2638, 0, 0 },
     { "unk_8005AF6C", (void *)&unk_8005AF6C, 0x8005AF6Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AF90", (void *)&unk_8005AF90, 0x8005AF90u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AF94", (void *)&unk_8005AF94, 0x8005AF94u, 1, 4, 4, -1, 5, 4 },
@@ -459028,7 +454911,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005AFF4", (void *)&unk_8005AFF4, 0x8005AFF4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005AFFC", (void *)unk_8005AFFC, 0x8005AFFCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005B0E4", (void *)&unk_8005B0E4, 0x8005B0E4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005B0E8", (void *)&unk_8005B0E8, 0x8005B0E8u, 1, 180, sizeof(unk_8005B0E8_t), 2641, 0, 0 },
+    { "unk_8005B0E8", (void *)&unk_8005B0E8, 0x8005B0E8u, 1, 180, sizeof(unk_8005B0E8_t), 2639, 0, 0 },
     { "unk_8005B0F4", (void *)&unk_8005B0F4, 0x8005B0F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B0F8", (void *)&unk_8005B0F8, 0x8005B0F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B10C", (void *)&unk_8005B10C, 0x8005B10Cu, 1, 4, 4, -1, 5, 4 },
@@ -459042,7 +454925,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005B194", (void *)&unk_8005B194, 0x8005B194u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B19C", (void *)unk_8005B19C, 0x8005B19Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005B284", (void *)&unk_8005B284, 0x8005B284u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005B288", (void *)&unk_8005B288, 0x8005B288u, 1, 192, sizeof(unk_8005B288_t), 2642, 0, 0 },
+    { "unk_8005B288", (void *)&unk_8005B288, 0x8005B288u, 1, 192, sizeof(unk_8005B288_t), 2640, 0, 0 },
     { "unk_8005B294", (void *)&unk_8005B294, 0x8005B294u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B298", (void *)&unk_8005B298, 0x8005B298u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B2AC", (void *)&unk_8005B2AC, 0x8005B2ACu, 1, 4, 4, -1, 5, 4 },
@@ -459059,7 +454942,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005B340", (void *)&unk_8005B340, 0x8005B340u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B348", (void *)unk_8005B348, 0x8005B348u, 55, 4, 4, -1, 5, 4 },
     { "unk_8005B424", (void *)&unk_8005B424, 0x8005B424u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005B428", (void *)&unk_8005B428, 0x8005B428u, 1, 180, sizeof(unk_8005B428_t), 2643, 0, 0 },
+    { "unk_8005B428", (void *)&unk_8005B428, 0x8005B428u, 1, 180, sizeof(unk_8005B428_t), 2641, 0, 0 },
     { "unk_8005B434", (void *)&unk_8005B434, 0x8005B434u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B438", (void *)&unk_8005B438, 0x8005B438u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B44C", (void *)&unk_8005B44C, 0x8005B44Cu, 1, 4, 4, -1, 5, 4 },
@@ -459074,7 +454957,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005B4D4", (void *)&unk_8005B4D4, 0x8005B4D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B4DC", (void *)unk_8005B4DC, 0x8005B4DCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005B5C4", (void *)&unk_8005B5C4, 0x8005B5C4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005B5C8", (void *)&unk_8005B5C8, 0x8005B5C8u, 1, 180, sizeof(unk_8005B5C8_t), 2644, 0, 0 },
+    { "unk_8005B5C8", (void *)&unk_8005B5C8, 0x8005B5C8u, 1, 180, sizeof(unk_8005B5C8_t), 2642, 0, 0 },
     { "unk_8005B5D4", (void *)&unk_8005B5D4, 0x8005B5D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B5D8", (void *)&unk_8005B5D8, 0x8005B5D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B5EC", (void *)&unk_8005B5EC, 0x8005B5ECu, 1, 4, 4, -1, 5, 4 },
@@ -459089,7 +454972,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005B674", (void *)&unk_8005B674, 0x8005B674u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B67C", (void *)unk_8005B67C, 0x8005B67Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005B764", (void *)&unk_8005B764, 0x8005B764u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005B768", (void *)&unk_8005B768, 0x8005B768u, 1, 180, sizeof(unk_8005B768_t), 2645, 0, 0 },
+    { "unk_8005B768", (void *)&unk_8005B768, 0x8005B768u, 1, 180, sizeof(unk_8005B768_t), 2643, 0, 0 },
     { "unk_8005B774", (void *)&unk_8005B774, 0x8005B774u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B778", (void *)&unk_8005B778, 0x8005B778u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B78C", (void *)&unk_8005B78C, 0x8005B78Cu, 1, 4, 4, -1, 5, 4 },
@@ -459104,7 +454987,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005B814", (void *)&unk_8005B814, 0x8005B814u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B81C", (void *)unk_8005B81C, 0x8005B81Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005B904", (void *)&unk_8005B904, 0x8005B904u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005B908", (void *)&unk_8005B908, 0x8005B908u, 1, 184, sizeof(unk_8005B908_t), 2646, 0, 0 },
+    { "unk_8005B908", (void *)&unk_8005B908, 0x8005B908u, 1, 184, sizeof(unk_8005B908_t), 2644, 0, 0 },
     { "unk_8005B914", (void *)&unk_8005B914, 0x8005B914u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B918", (void *)&unk_8005B918, 0x8005B918u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B92C", (void *)&unk_8005B92C, 0x8005B92Cu, 1, 4, 4, -1, 5, 4 },
@@ -459117,7 +455000,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005B9B4", (void *)&unk_8005B9B4, 0x8005B9B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005B9C0", (void *)unk_8005B9C0, 0x8005B9C0u, 57, 4, 4, -1, 5, 4 },
     { "unk_8005BAA4", (void *)&unk_8005BAA4, 0x8005BAA4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005BAA8", (void *)&unk_8005BAA8, 0x8005BAA8u, 1, 180, sizeof(unk_8005BAA8_t), 2647, 0, 0 },
+    { "unk_8005BAA8", (void *)&unk_8005BAA8, 0x8005BAA8u, 1, 180, sizeof(unk_8005BAA8_t), 2645, 0, 0 },
     { "unk_8005BAB4", (void *)&unk_8005BAB4, 0x8005BAB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BAB8", (void *)&unk_8005BAB8, 0x8005BAB8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BACC", (void *)&unk_8005BACC, 0x8005BACCu, 1, 4, 4, -1, 5, 4 },
@@ -459132,7 +455015,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005BB54", (void *)&unk_8005BB54, 0x8005BB54u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BB5C", (void *)unk_8005BB5C, 0x8005BB5Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005BC44", (void *)&unk_8005BC44, 0x8005BC44u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005BC48", (void *)&unk_8005BC48, 0x8005BC48u, 1, 180, sizeof(unk_8005BC48_t), 2648, 0, 0 },
+    { "unk_8005BC48", (void *)&unk_8005BC48, 0x8005BC48u, 1, 180, sizeof(unk_8005BC48_t), 2646, 0, 0 },
     { "unk_8005BC54", (void *)&unk_8005BC54, 0x8005BC54u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BC58", (void *)&unk_8005BC58, 0x8005BC58u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BC6C", (void *)&unk_8005BC6C, 0x8005BC6Cu, 1, 4, 4, -1, 5, 4 },
@@ -459145,7 +455028,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005BCF4", (void *)&unk_8005BCF4, 0x8005BCF4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BCFC", (void *)unk_8005BCFC, 0x8005BCFCu, 44, 4, 4, -1, 5, 4 },
     { "unk_8005BDAC", (void *)&unk_8005BDAC, 0x8005BDACu, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005BDB0", (void *)&unk_8005BDB0, 0x8005BDB0u, 1, 236, sizeof(unk_8005BDB0_t), 2649, 0, 0 },
+    { "unk_8005BDB0", (void *)&unk_8005BDB0, 0x8005BDB0u, 1, 236, sizeof(unk_8005BDB0_t), 2647, 0, 0 },
     { "unk_8005BDB8", (void *)&unk_8005BDB8, 0x8005BDB8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BDBC", (void *)&unk_8005BDBC, 0x8005BDBCu, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BDC8", (void *)&unk_8005BDC8, 0x8005BDC8u, 1, 4, 4, -1, 5, 4 },
@@ -459163,7 +455046,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005BE94", (void *)&unk_8005BE94, 0x8005BE94u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BE9C", (void *)unk_8005BE9C, 0x8005BE9Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005BF84", (void *)&unk_8005BF84, 0x8005BF84u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005BF88", (void *)&unk_8005BF88, 0x8005BF88u, 1, 180, sizeof(unk_8005BF88_t), 2650, 0, 0 },
+    { "unk_8005BF88", (void *)&unk_8005BF88, 0x8005BF88u, 1, 180, sizeof(unk_8005BF88_t), 2648, 0, 0 },
     { "unk_8005BF94", (void *)&unk_8005BF94, 0x8005BF94u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BF98", (void *)&unk_8005BF98, 0x8005BF98u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005BFAC", (void *)&unk_8005BFAC, 0x8005BFACu, 1, 4, 4, -1, 5, 4 },
@@ -459178,7 +455061,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005C034", (void *)&unk_8005C034, 0x8005C034u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C03C", (void *)unk_8005C03C, 0x8005C03Cu, 54, 4, 4, -1, 5, 4 },
     { "unk_8005C114", (void *)&unk_8005C114, 0x8005C114u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005C118", (void *)&unk_8005C118, 0x8005C118u, 1, 196, sizeof(unk_8005C118_t), 2651, 0, 0 },
+    { "unk_8005C118", (void *)&unk_8005C118, 0x8005C118u, 1, 196, sizeof(unk_8005C118_t), 2649, 0, 0 },
     { "unk_8005C124", (void *)&unk_8005C124, 0x8005C124u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C134", (void *)&unk_8005C134, 0x8005C134u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C138", (void *)&unk_8005C138, 0x8005C138u, 1, 4, 4, -1, 5, 4 },
@@ -459194,7 +455077,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005C1D4", (void *)&unk_8005C1D4, 0x8005C1D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C1DC", (void *)unk_8005C1DC, 0x8005C1DCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005C2C4", (void *)&unk_8005C2C4, 0x8005C2C4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005C2C8", (void *)&unk_8005C2C8, 0x8005C2C8u, 1, 180, sizeof(unk_8005C2C8_t), 2652, 0, 0 },
+    { "unk_8005C2C8", (void *)&unk_8005C2C8, 0x8005C2C8u, 1, 180, sizeof(unk_8005C2C8_t), 2650, 0, 0 },
     { "unk_8005C2D4", (void *)&unk_8005C2D4, 0x8005C2D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C2D8", (void *)&unk_8005C2D8, 0x8005C2D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C2EC", (void *)&unk_8005C2EC, 0x8005C2ECu, 1, 4, 4, -1, 5, 4 },
@@ -459208,7 +455091,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005C35C", (void *)&unk_8005C35C, 0x8005C35Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C37C", (void *)unk_8005C37C, 0x8005C37Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005C464", (void *)&unk_8005C464, 0x8005C464u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005C468", (void *)&unk_8005C468, 0x8005C468u, 1, 180, sizeof(unk_8005C468_t), 2653, 0, 0 },
+    { "unk_8005C468", (void *)&unk_8005C468, 0x8005C468u, 1, 180, sizeof(unk_8005C468_t), 2651, 0, 0 },
     { "unk_8005C474", (void *)&unk_8005C474, 0x8005C474u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C478", (void *)&unk_8005C478, 0x8005C478u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C494", (void *)&unk_8005C494, 0x8005C494u, 1, 4, 4, -1, 5, 4 },
@@ -459222,7 +455105,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005C514", (void *)&unk_8005C514, 0x8005C514u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C51C", (void *)unk_8005C51C, 0x8005C51Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005C604", (void *)&unk_8005C604, 0x8005C604u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005C608", (void *)&unk_8005C608, 0x8005C608u, 1, 180, sizeof(unk_8005C608_t), 2654, 0, 0 },
+    { "unk_8005C608", (void *)&unk_8005C608, 0x8005C608u, 1, 180, sizeof(unk_8005C608_t), 2652, 0, 0 },
     { "unk_8005C614", (void *)&unk_8005C614, 0x8005C614u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C618", (void *)&unk_8005C618, 0x8005C618u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C62C", (void *)&unk_8005C62C, 0x8005C62Cu, 1, 4, 4, -1, 5, 4 },
@@ -459237,7 +455120,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005C6B4", (void *)&unk_8005C6B4, 0x8005C6B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C6BC", (void *)unk_8005C6BC, 0x8005C6BCu, 58, 4, 4, -1, 5, 4 },
     { "unk_8005C7A4", (void *)&unk_8005C7A4, 0x8005C7A4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8005C7A8", (void *)&unk_8005C7A8, 0x8005C7A8u, 1, 104, sizeof(unk_8005C7A8_t), 2655, 0, 0 },
+    { "unk_8005C7A8", (void *)&unk_8005C7A8, 0x8005C7A8u, 1, 104, sizeof(unk_8005C7A8_t), 2653, 0, 0 },
     { "unk_8005C7B4", (void *)&unk_8005C7B4, 0x8005C7B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C7B8", (void *)&unk_8005C7B8, 0x8005C7B8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8005C7CC", (void *)&unk_8005C7CC, 0x8005C7CCu, 1, 4, 4, -1, 5, 4 },
@@ -459246,7 +455129,7 @@ const NatRoot nat_roots[] = {
     { "unk_8005C7F4", (void *)&unk_8005C7F4, 0x8005C7F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062390", (void *)unk_80062390, 0x80062390u, 45, 4, 4, -1, 5, 4 },
     { "unk_80062444", (void *)&unk_80062444, 0x80062444u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80062448", (void *)&unk_80062448, 0x80062448u, 1, 180, sizeof(unk_80062448_t), 2656, 0, 0 },
+    { "unk_80062448", (void *)&unk_80062448, 0x80062448u, 1, 180, sizeof(unk_80062448_t), 2654, 0, 0 },
     { "unk_80062454", (void *)&unk_80062454, 0x80062454u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062458", (void *)&unk_80062458, 0x80062458u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006246C", (void *)&unk_8006246C, 0x8006246Cu, 1, 4, 4, -1, 5, 4 },
@@ -459261,7 +455144,7 @@ const NatRoot nat_roots[] = {
     { "unk_800624F4", (void *)&unk_800624F4, 0x800624F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800624FC", (void *)unk_800624FC, 0x800624FCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800625E4", (void *)&unk_800625E4, 0x800625E4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800625E8", (void *)&unk_800625E8, 0x800625E8u, 1, 180, sizeof(unk_800625E8_t), 2657, 0, 0 },
+    { "unk_800625E8", (void *)&unk_800625E8, 0x800625E8u, 1, 180, sizeof(unk_800625E8_t), 2655, 0, 0 },
     { "unk_800625F4", (void *)&unk_800625F4, 0x800625F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800625F8", (void *)&unk_800625F8, 0x800625F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006260C", (void *)&unk_8006260C, 0x8006260Cu, 1, 4, 4, -1, 5, 4 },
@@ -459276,7 +455159,7 @@ const NatRoot nat_roots[] = {
     { "unk_80062694", (void *)&unk_80062694, 0x80062694u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006269C", (void *)unk_8006269C, 0x8006269Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80062784", (void *)&unk_80062784, 0x80062784u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80062788", (void *)&unk_80062788, 0x80062788u, 1, 180, sizeof(unk_80062788_t), 2658, 0, 0 },
+    { "unk_80062788", (void *)&unk_80062788, 0x80062788u, 1, 180, sizeof(unk_80062788_t), 2656, 0, 0 },
     { "unk_80062794", (void *)&unk_80062794, 0x80062794u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062798", (void *)&unk_80062798, 0x80062798u, 1, 4, 4, -1, 5, 4 },
     { "unk_800627AC", (void *)&unk_800627AC, 0x800627ACu, 1, 4, 4, -1, 5, 4 },
@@ -459291,7 +455174,7 @@ const NatRoot nat_roots[] = {
     { "unk_80062834", (void *)&unk_80062834, 0x80062834u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006283C", (void *)unk_8006283C, 0x8006283Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80062924", (void *)&unk_80062924, 0x80062924u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80062928", (void *)&unk_80062928, 0x80062928u, 1, 196, sizeof(unk_80062928_t), 2659, 0, 0 },
+    { "unk_80062928", (void *)&unk_80062928, 0x80062928u, 1, 196, sizeof(unk_80062928_t), 2657, 0, 0 },
     { "unk_80062934", (void *)&unk_80062934, 0x80062934u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062938", (void *)&unk_80062938, 0x80062938u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006294C", (void *)&unk_8006294C, 0x8006294Cu, 1, 4, 4, -1, 5, 4 },
@@ -459306,7 +455189,7 @@ const NatRoot nat_roots[] = {
     { "unk_800629E4", (void *)&unk_800629E4, 0x800629E4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800629EC", (void *)unk_800629EC, 0x800629ECu, 54, 4, 4, -1, 5, 4 },
     { "unk_80062AC4", (void *)&unk_80062AC4, 0x80062AC4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80062AC8", (void *)&unk_80062AC8, 0x80062AC8u, 1, 180, sizeof(unk_80062AC8_t), 2660, 0, 0 },
+    { "unk_80062AC8", (void *)&unk_80062AC8, 0x80062AC8u, 1, 180, sizeof(unk_80062AC8_t), 2658, 0, 0 },
     { "unk_80062AD4", (void *)&unk_80062AD4, 0x80062AD4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062AD8", (void *)&unk_80062AD8, 0x80062AD8u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062AEC", (void *)&unk_80062AEC, 0x80062AECu, 1, 4, 4, -1, 5, 4 },
@@ -459321,7 +455204,7 @@ const NatRoot nat_roots[] = {
     { "unk_80062B74", (void *)&unk_80062B74, 0x80062B74u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062B7C", (void *)unk_80062B7C, 0x80062B7Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80062C64", (void *)&unk_80062C64, 0x80062C64u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80062C68", (void *)&unk_80062C68, 0x80062C68u, 1, 180, sizeof(unk_80062C68_t), 2661, 0, 0 },
+    { "unk_80062C68", (void *)&unk_80062C68, 0x80062C68u, 1, 180, sizeof(unk_80062C68_t), 2659, 0, 0 },
     { "unk_80062C74", (void *)&unk_80062C74, 0x80062C74u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062C78", (void *)&unk_80062C78, 0x80062C78u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062C8C", (void *)&unk_80062C8C, 0x80062C8Cu, 1, 4, 4, -1, 5, 4 },
@@ -459336,7 +455219,7 @@ const NatRoot nat_roots[] = {
     { "unk_80062D14", (void *)&unk_80062D14, 0x80062D14u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062D1C", (void *)unk_80062D1C, 0x80062D1Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80062E04", (void *)&unk_80062E04, 0x80062E04u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80062E08", (void *)&unk_80062E08, 0x80062E08u, 1, 180, sizeof(unk_80062E08_t), 2662, 0, 0 },
+    { "unk_80062E08", (void *)&unk_80062E08, 0x80062E08u, 1, 180, sizeof(unk_80062E08_t), 2660, 0, 0 },
     { "unk_80062E14", (void *)&unk_80062E14, 0x80062E14u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062E18", (void *)&unk_80062E18, 0x80062E18u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062E2C", (void *)&unk_80062E2C, 0x80062E2Cu, 1, 4, 4, -1, 5, 4 },
@@ -459351,7 +455234,7 @@ const NatRoot nat_roots[] = {
     { "unk_80062EB4", (void *)&unk_80062EB4, 0x80062EB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062EBC", (void *)unk_80062EBC, 0x80062EBCu, 58, 4, 4, -1, 5, 4 },
     { "unk_80062FA4", (void *)&unk_80062FA4, 0x80062FA4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80062FA8", (void *)&unk_80062FA8, 0x80062FA8u, 1, 180, sizeof(unk_80062FA8_t), 2663, 0, 0 },
+    { "unk_80062FA8", (void *)&unk_80062FA8, 0x80062FA8u, 1, 180, sizeof(unk_80062FA8_t), 2661, 0, 0 },
     { "unk_80062FB4", (void *)&unk_80062FB4, 0x80062FB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062FB8", (void *)&unk_80062FB8, 0x80062FB8u, 1, 4, 4, -1, 5, 4 },
     { "unk_80062FCC", (void *)&unk_80062FCC, 0x80062FCCu, 1, 4, 4, -1, 5, 4 },
@@ -459366,7 +455249,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063054", (void *)&unk_80063054, 0x80063054u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006305C", (void *)unk_8006305C, 0x8006305Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80063144", (void *)&unk_80063144, 0x80063144u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063148", (void *)&unk_80063148, 0x80063148u, 1, 180, sizeof(unk_80063148_t), 2664, 0, 0 },
+    { "unk_80063148", (void *)&unk_80063148, 0x80063148u, 1, 180, sizeof(unk_80063148_t), 2662, 0, 0 },
     { "unk_80063154", (void *)&unk_80063154, 0x80063154u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063158", (void *)&unk_80063158, 0x80063158u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006316C", (void *)&unk_8006316C, 0x8006316Cu, 1, 4, 4, -1, 5, 4 },
@@ -459381,7 +455264,7 @@ const NatRoot nat_roots[] = {
     { "unk_800631F4", (void *)&unk_800631F4, 0x800631F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800631FC", (void *)unk_800631FC, 0x800631FCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800632E4", (void *)&unk_800632E4, 0x800632E4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800632E8", (void *)&unk_800632E8, 0x800632E8u, 1, 180, sizeof(unk_800632E8_t), 2665, 0, 0 },
+    { "unk_800632E8", (void *)&unk_800632E8, 0x800632E8u, 1, 180, sizeof(unk_800632E8_t), 2663, 0, 0 },
     { "unk_800632F4", (void *)&unk_800632F4, 0x800632F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800632F8", (void *)&unk_800632F8, 0x800632F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006330C", (void *)&unk_8006330C, 0x8006330Cu, 1, 4, 4, -1, 5, 4 },
@@ -459395,7 +455278,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063394", (void *)&unk_80063394, 0x80063394u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006339C", (void *)unk_8006339C, 0x8006339Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80063484", (void *)&unk_80063484, 0x80063484u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063488", (void *)&unk_80063488, 0x80063488u, 1, 180, sizeof(unk_80063488_t), 2666, 0, 0 },
+    { "unk_80063488", (void *)&unk_80063488, 0x80063488u, 1, 180, sizeof(unk_80063488_t), 2664, 0, 0 },
     { "unk_80063494", (void *)&unk_80063494, 0x80063494u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063498", (void *)&unk_80063498, 0x80063498u, 1, 4, 4, -1, 5, 4 },
     { "unk_800634AC", (void *)&unk_800634AC, 0x800634ACu, 1, 4, 4, -1, 5, 4 },
@@ -459410,7 +455293,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063534", (void *)&unk_80063534, 0x80063534u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006353C", (void *)unk_8006353C, 0x8006353Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80063624", (void *)&unk_80063624, 0x80063624u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063628", (void *)&unk_80063628, 0x80063628u, 1, 180, sizeof(unk_80063628_t), 2667, 0, 0 },
+    { "unk_80063628", (void *)&unk_80063628, 0x80063628u, 1, 180, sizeof(unk_80063628_t), 2665, 0, 0 },
     { "unk_80063634", (void *)&unk_80063634, 0x80063634u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063638", (void *)&unk_80063638, 0x80063638u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006364C", (void *)&unk_8006364C, 0x8006364Cu, 1, 4, 4, -1, 5, 4 },
@@ -459425,7 +455308,7 @@ const NatRoot nat_roots[] = {
     { "unk_800636D4", (void *)&unk_800636D4, 0x800636D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800636DC", (void *)unk_800636DC, 0x800636DCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800637C4", (void *)&unk_800637C4, 0x800637C4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800637C8", (void *)&unk_800637C8, 0x800637C8u, 1, 180, sizeof(unk_800637C8_t), 2668, 0, 0 },
+    { "unk_800637C8", (void *)&unk_800637C8, 0x800637C8u, 1, 180, sizeof(unk_800637C8_t), 2666, 0, 0 },
     { "unk_800637D4", (void *)&unk_800637D4, 0x800637D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800637D8", (void *)&unk_800637D8, 0x800637D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800637EC", (void *)&unk_800637EC, 0x800637ECu, 1, 4, 4, -1, 5, 4 },
@@ -459440,7 +455323,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063874", (void *)&unk_80063874, 0x80063874u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006387C", (void *)unk_8006387C, 0x8006387Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80063964", (void *)&unk_80063964, 0x80063964u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063968", (void *)&unk_80063968, 0x80063968u, 1, 180, sizeof(unk_80063968_t), 2669, 0, 0 },
+    { "unk_80063968", (void *)&unk_80063968, 0x80063968u, 1, 180, sizeof(unk_80063968_t), 2667, 0, 0 },
     { "unk_80063974", (void *)&unk_80063974, 0x80063974u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063978", (void *)&unk_80063978, 0x80063978u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006398C", (void *)&unk_8006398C, 0x8006398Cu, 1, 4, 4, -1, 5, 4 },
@@ -459455,7 +455338,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063A14", (void *)&unk_80063A14, 0x80063A14u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063A1C", (void *)unk_80063A1C, 0x80063A1Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80063B04", (void *)&unk_80063B04, 0x80063B04u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063B08", (void *)&unk_80063B08, 0x80063B08u, 1, 180, sizeof(unk_80063B08_t), 2670, 0, 0 },
+    { "unk_80063B08", (void *)&unk_80063B08, 0x80063B08u, 1, 180, sizeof(unk_80063B08_t), 2668, 0, 0 },
     { "unk_80063B14", (void *)&unk_80063B14, 0x80063B14u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063B18", (void *)&unk_80063B18, 0x80063B18u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063B2C", (void *)&unk_80063B2C, 0x80063B2Cu, 1, 4, 4, -1, 5, 4 },
@@ -459469,7 +455352,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063BB4", (void *)&unk_80063BB4, 0x80063BB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063BBC", (void *)unk_80063BBC, 0x80063BBCu, 58, 4, 4, -1, 5, 4 },
     { "unk_80063CA4", (void *)&unk_80063CA4, 0x80063CA4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063CA8", (void *)&unk_80063CA8, 0x80063CA8u, 1, 180, sizeof(unk_80063CA8_t), 2671, 0, 0 },
+    { "unk_80063CA8", (void *)&unk_80063CA8, 0x80063CA8u, 1, 180, sizeof(unk_80063CA8_t), 2669, 0, 0 },
     { "unk_80063CB4", (void *)&unk_80063CB4, 0x80063CB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063CB8", (void *)&unk_80063CB8, 0x80063CB8u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063CCC", (void *)&unk_80063CCC, 0x80063CCCu, 1, 4, 4, -1, 5, 4 },
@@ -459482,7 +455365,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063D5C", (void *)unk_80063D5C, 0x80063D5Cu, 62, 4, 4, -1, 5, 4 },
     { "unk_80063E54", (void *)&unk_80063E54, 0x80063E54u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063E58", (void *)&unk_80063E58, 0x80063E58u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063E5C", (void *)&unk_80063E5C, 0x80063E5Cu, 1, 160, sizeof(unk_80063E5C_t), 2672, 0, 0 },
+    { "unk_80063E5C", (void *)&unk_80063E5C, 0x80063E5Cu, 1, 160, sizeof(unk_80063E5C_t), 2670, 0, 0 },
     { "unk_80063E6C", (void *)&unk_80063E6C, 0x80063E6Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80063E74", (void *)&unk_80063E74, 0x80063E74u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063E90", (void *)&unk_80063E90, 0x80063E90u, 1, 4, 4, -1, 5, 4 },
@@ -459493,7 +455376,7 @@ const NatRoot nat_roots[] = {
     { "unk_80063EF4", (void *)&unk_80063EF4, 0x80063EF4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063EFC", (void *)unk_80063EFC, 0x80063EFCu, 58, 4, 4, -1, 5, 4 },
     { "unk_80063FE4", (void *)&unk_80063FE4, 0x80063FE4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80063FE8", (void *)&unk_80063FE8, 0x80063FE8u, 1, 180, sizeof(unk_80063FE8_t), 2673, 0, 0 },
+    { "unk_80063FE8", (void *)&unk_80063FE8, 0x80063FE8u, 1, 180, sizeof(unk_80063FE8_t), 2671, 0, 0 },
     { "unk_80063FF4", (void *)&unk_80063FF4, 0x80063FF4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80063FF8", (void *)&unk_80063FF8, 0x80063FF8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006400C", (void *)&unk_8006400C, 0x8006400Cu, 1, 4, 4, -1, 5, 4 },
@@ -459508,7 +455391,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064094", (void *)&unk_80064094, 0x80064094u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006409C", (void *)unk_8006409C, 0x8006409Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80064184", (void *)&unk_80064184, 0x80064184u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80064188", (void *)&unk_80064188, 0x80064188u, 1, 180, sizeof(unk_80064188_t), 2674, 0, 0 },
+    { "unk_80064188", (void *)&unk_80064188, 0x80064188u, 1, 180, sizeof(unk_80064188_t), 2672, 0, 0 },
     { "unk_80064194", (void *)&unk_80064194, 0x80064194u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064198", (void *)&unk_80064198, 0x80064198u, 1, 4, 4, -1, 5, 4 },
     { "unk_800641AC", (void *)&unk_800641AC, 0x800641ACu, 1, 4, 4, -1, 5, 4 },
@@ -459523,7 +455406,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064234", (void *)&unk_80064234, 0x80064234u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006423C", (void *)unk_8006423C, 0x8006423Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80064324", (void *)&unk_80064324, 0x80064324u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80064328", (void *)&unk_80064328, 0x80064328u, 1, 180, sizeof(unk_80064328_t), 2675, 0, 0 },
+    { "unk_80064328", (void *)&unk_80064328, 0x80064328u, 1, 180, sizeof(unk_80064328_t), 2673, 0, 0 },
     { "unk_80064338", (void *)&unk_80064338, 0x80064338u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006434C", (void *)&unk_8006434C, 0x8006434Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80064354", (void *)&unk_80064354, 0x80064354u, 1, 4, 4, -1, 5, 4 },
@@ -459537,7 +455420,7 @@ const NatRoot nat_roots[] = {
     { "unk_800643D4", (void *)&unk_800643D4, 0x800643D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800643DC", (void *)unk_800643DC, 0x800643DCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800644C4", (void *)&unk_800644C4, 0x800644C4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800644C8", (void *)&unk_800644C8, 0x800644C8u, 1, 180, sizeof(unk_800644C8_t), 2676, 0, 0 },
+    { "unk_800644C8", (void *)&unk_800644C8, 0x800644C8u, 1, 180, sizeof(unk_800644C8_t), 2674, 0, 0 },
     { "unk_800644D4", (void *)&unk_800644D4, 0x800644D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800644D8", (void *)&unk_800644D8, 0x800644D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800644EC", (void *)&unk_800644EC, 0x800644ECu, 1, 4, 4, -1, 5, 4 },
@@ -459552,7 +455435,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064574", (void *)&unk_80064574, 0x80064574u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006457C", (void *)unk_8006457C, 0x8006457Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80064664", (void *)&unk_80064664, 0x80064664u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80064668", (void *)&unk_80064668, 0x80064668u, 1, 180, sizeof(unk_80064668_t), 2677, 0, 0 },
+    { "unk_80064668", (void *)&unk_80064668, 0x80064668u, 1, 180, sizeof(unk_80064668_t), 2675, 0, 0 },
     { "unk_80064674", (void *)&unk_80064674, 0x80064674u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064678", (void *)&unk_80064678, 0x80064678u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006468C", (void *)&unk_8006468C, 0x8006468Cu, 1, 4, 4, -1, 5, 4 },
@@ -459567,7 +455450,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064714", (void *)&unk_80064714, 0x80064714u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006471C", (void *)unk_8006471C, 0x8006471Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80064804", (void *)&unk_80064804, 0x80064804u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80064808", (void *)&unk_80064808, 0x80064808u, 1, 180, sizeof(unk_80064808_t), 2678, 0, 0 },
+    { "unk_80064808", (void *)&unk_80064808, 0x80064808u, 1, 180, sizeof(unk_80064808_t), 2676, 0, 0 },
     { "unk_80064814", (void *)&unk_80064814, 0x80064814u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064818", (void *)&unk_80064818, 0x80064818u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006482C", (void *)&unk_8006482C, 0x8006482Cu, 1, 4, 4, -1, 5, 4 },
@@ -459582,7 +455465,7 @@ const NatRoot nat_roots[] = {
     { "unk_800648B4", (void *)&unk_800648B4, 0x800648B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800648BC", (void *)unk_800648BC, 0x800648BCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800649A4", (void *)&unk_800649A4, 0x800649A4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800649A8", (void *)&unk_800649A8, 0x800649A8u, 1, 180, sizeof(unk_800649A8_t), 2679, 0, 0 },
+    { "unk_800649A8", (void *)&unk_800649A8, 0x800649A8u, 1, 180, sizeof(unk_800649A8_t), 2677, 0, 0 },
     { "unk_800649B4", (void *)&unk_800649B4, 0x800649B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800649B8", (void *)&unk_800649B8, 0x800649B8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800649CC", (void *)&unk_800649CC, 0x800649CCu, 1, 4, 4, -1, 5, 4 },
@@ -459597,7 +455480,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064A54", (void *)&unk_80064A54, 0x80064A54u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064A5C", (void *)unk_80064A5C, 0x80064A5Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80064B44", (void *)&unk_80064B44, 0x80064B44u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80064B48", (void *)&unk_80064B48, 0x80064B48u, 1, 180, sizeof(unk_80064B48_t), 2680, 0, 0 },
+    { "unk_80064B48", (void *)&unk_80064B48, 0x80064B48u, 1, 180, sizeof(unk_80064B48_t), 2678, 0, 0 },
     { "unk_80064B54", (void *)&unk_80064B54, 0x80064B54u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064B58", (void *)&unk_80064B58, 0x80064B58u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064B6C", (void *)&unk_80064B6C, 0x80064B6Cu, 1, 4, 4, -1, 5, 4 },
@@ -459612,7 +455495,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064BF4", (void *)&unk_80064BF4, 0x80064BF4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064BFC", (void *)unk_80064BFC, 0x80064BFCu, 58, 4, 4, -1, 5, 4 },
     { "unk_80064CE4", (void *)&unk_80064CE4, 0x80064CE4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80064CE8", (void *)&unk_80064CE8, 0x80064CE8u, 1, 212, sizeof(unk_80064CE8_t), 2681, 0, 0 },
+    { "unk_80064CE8", (void *)&unk_80064CE8, 0x80064CE8u, 1, 212, sizeof(unk_80064CE8_t), 2679, 0, 0 },
     { "unk_80064CF4", (void *)&unk_80064CF4, 0x80064CF4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064CF8", (void *)&unk_80064CF8, 0x80064CF8u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064D0C", (void *)&unk_80064D0C, 0x80064D0Cu, 1, 4, 4, -1, 5, 4 },
@@ -459623,7 +455506,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064D94", (void *)&unk_80064D94, 0x80064D94u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064DBC", (void *)unk_80064DBC, 0x80064DBCu, 30, 4, 4, -1, 5, 4 },
     { "unk_80064E34", (void *)&unk_80064E34, 0x80064E34u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80064E38", (void *)&unk_80064E38, 0x80064E38u, 1, 260, sizeof(unk_80064E38_t), 2682, 0, 0 },
+    { "unk_80064E38", (void *)&unk_80064E38, 0x80064E38u, 1, 260, sizeof(unk_80064E38_t), 2680, 0, 0 },
     { "unk_80064E4C", (void *)&unk_80064E4C, 0x80064E4Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80064E58", (void *)unk_80064E58, 0x80064E58u, 11, 4, 4, -1, 5, 4 },
     { "unk_80064E84", (void *)&unk_80064E84, 0x80064E84u, 1, 4, 4, -1, 5, 4 },
@@ -459640,7 +455523,7 @@ const NatRoot nat_roots[] = {
     { "unk_80064F34", (void *)&unk_80064F34, 0x80064F34u, 1, 4, 4, -1, 5, 4 },
     { "unk_80064F3C", (void *)unk_80064F3C, 0x80064F3Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80065024", (void *)&unk_80065024, 0x80065024u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80065028", (void *)&unk_80065028, 0x80065028u, 1, 180, sizeof(unk_80065028_t), 2683, 0, 0 },
+    { "unk_80065028", (void *)&unk_80065028, 0x80065028u, 1, 180, sizeof(unk_80065028_t), 2681, 0, 0 },
     { "unk_80065034", (void *)&unk_80065034, 0x80065034u, 1, 4, 4, -1, 5, 4 },
     { "unk_80065038", (void *)&unk_80065038, 0x80065038u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006504C", (void *)&unk_8006504C, 0x8006504Cu, 1, 4, 4, -1, 5, 4 },
@@ -459655,7 +455538,7 @@ const NatRoot nat_roots[] = {
     { "unk_800650D4", (void *)&unk_800650D4, 0x800650D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800650DC", (void *)unk_800650DC, 0x800650DCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800651C4", (void *)&unk_800651C4, 0x800651C4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800651C8", (void *)&unk_800651C8, 0x800651C8u, 1, 180, sizeof(unk_800651C8_t), 2684, 0, 0 },
+    { "unk_800651C8", (void *)&unk_800651C8, 0x800651C8u, 1, 180, sizeof(unk_800651C8_t), 2682, 0, 0 },
     { "unk_800651D4", (void *)&unk_800651D4, 0x800651D4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800651D8", (void *)&unk_800651D8, 0x800651D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800651EC", (void *)&unk_800651EC, 0x800651ECu, 1, 4, 4, -1, 5, 4 },
@@ -459670,7 +455553,7 @@ const NatRoot nat_roots[] = {
     { "unk_80065274", (void *)&unk_80065274, 0x80065274u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006527C", (void *)unk_8006527C, 0x8006527Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80065364", (void *)&unk_80065364, 0x80065364u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80065368", (void *)&unk_80065368, 0x80065368u, 1, 180, sizeof(unk_80065368_t), 2685, 0, 0 },
+    { "unk_80065368", (void *)&unk_80065368, 0x80065368u, 1, 180, sizeof(unk_80065368_t), 2683, 0, 0 },
     { "unk_80065374", (void *)&unk_80065374, 0x80065374u, 1, 4, 4, -1, 5, 4 },
     { "unk_80065378", (void *)&unk_80065378, 0x80065378u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006538C", (void *)&unk_8006538C, 0x8006538Cu, 1, 4, 4, -1, 5, 4 },
@@ -459685,7 +455568,7 @@ const NatRoot nat_roots[] = {
     { "unk_80065414", (void *)&unk_80065414, 0x80065414u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006541C", (void *)unk_8006541C, 0x8006541Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80065504", (void *)&unk_80065504, 0x80065504u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80065508", (void *)&unk_80065508, 0x80065508u, 1, 180, sizeof(unk_80065508_t), 2686, 0, 0 },
+    { "unk_80065508", (void *)&unk_80065508, 0x80065508u, 1, 180, sizeof(unk_80065508_t), 2684, 0, 0 },
     { "unk_80065514", (void *)&unk_80065514, 0x80065514u, 1, 4, 4, -1, 5, 4 },
     { "unk_80065518", (void *)&unk_80065518, 0x80065518u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006552C", (void *)&unk_8006552C, 0x8006552Cu, 1, 4, 4, -1, 5, 4 },
@@ -459700,7 +455583,7 @@ const NatRoot nat_roots[] = {
     { "unk_800655B4", (void *)&unk_800655B4, 0x800655B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800655BC", (void *)unk_800655BC, 0x800655BCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800656A4", (void *)&unk_800656A4, 0x800656A4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800656A8", (void *)&unk_800656A8, 0x800656A8u, 1, 180, sizeof(unk_800656A8_t), 2687, 0, 0 },
+    { "unk_800656A8", (void *)&unk_800656A8, 0x800656A8u, 1, 180, sizeof(unk_800656A8_t), 2685, 0, 0 },
     { "unk_800656B4", (void *)&unk_800656B4, 0x800656B4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800656B8", (void *)&unk_800656B8, 0x800656B8u, 1, 4, 4, -1, 5, 4 },
     { "unk_800656CC", (void *)&unk_800656CC, 0x800656CCu, 1, 4, 4, -1, 5, 4 },
@@ -459715,7 +455598,7 @@ const NatRoot nat_roots[] = {
     { "unk_80065754", (void *)&unk_80065754, 0x80065754u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006575C", (void *)unk_8006575C, 0x8006575Cu, 58, 4, 4, -1, 5, 4 },
     { "unk_80065844", (void *)&unk_80065844, 0x80065844u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80065848", (void *)&unk_80065848, 0x80065848u, 1, 180, sizeof(unk_80065848_t), 2688, 0, 0 },
+    { "unk_80065848", (void *)&unk_80065848, 0x80065848u, 1, 180, sizeof(unk_80065848_t), 2686, 0, 0 },
     { "unk_80065854", (void *)&unk_80065854, 0x80065854u, 1, 4, 4, -1, 5, 4 },
     { "unk_80065858", (void *)&unk_80065858, 0x80065858u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006586C", (void *)&unk_8006586C, 0x8006586Cu, 1, 4, 4, -1, 5, 4 },
@@ -459730,7 +455613,7 @@ const NatRoot nat_roots[] = {
     { "unk_800658F4", (void *)&unk_800658F4, 0x800658F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800658FC", (void *)unk_800658FC, 0x800658FCu, 58, 4, 4, -1, 5, 4 },
     { "unk_800659E4", (void *)&unk_800659E4, 0x800659E4u, 1, 4, 4, -1, 5, 4 },
-    { "unk_800659E8", (void *)&unk_800659E8, 0x800659E8u, 1, 180, sizeof(unk_800659E8_t), 2689, 0, 0 },
+    { "unk_800659E8", (void *)&unk_800659E8, 0x800659E8u, 1, 180, sizeof(unk_800659E8_t), 2687, 0, 0 },
     { "unk_800659F4", (void *)&unk_800659F4, 0x800659F4u, 1, 4, 4, -1, 5, 4 },
     { "unk_800659F8", (void *)&unk_800659F8, 0x800659F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_80065A0C", (void *)&unk_80065A0C, 0x80065A0Cu, 1, 4, 4, -1, 5, 4 },
@@ -459746,7 +455629,7 @@ const NatRoot nat_roots[] = {
     { "unk_80065A9C", (void *)unk_80065A9C, 0x80065A9Cu, 11, 4, 4, -1, 5, 4 },
     { "unk_8006A090_s0", (void *)&unk_8006A090_s0, 0x8006A090u, 1, 2, 2, -1, 2, 2 },
     { "unk_8006A092", (void *)&unk_8006A092, 0x8006A092u, 1, 2, 2, -1, 2, 2 },
-    { "unk_8006A094", (void *)&unk_8006A094, 0x8006A094u, 1, 823, sizeof(unk_8006A094_t), 2690, 0, 0 },
+    { "unk_8006A094", (void *)&unk_8006A094, 0x8006A094u, 1, 823, sizeof(unk_8006A094_t), 2688, 0, 0 },
     { "unk_8006A098", (void *)&unk_8006A098, 0x8006A098u, 1, 2, 2, -1, 2, 2 },
     { "unk_8006A09A", (void *)&unk_8006A09A, 0x8006A09Au, 1, 2, 2, -1, 2, 2 },
     { "unk_8006A0A0", (void *)&unk_8006A0A0, 0x8006A0A0u, 1, 2, 2, -1, 2, 2 },
@@ -459765,13 +455648,13 @@ const NatRoot nat_roots[] = {
     { "unk_8006A30C", (void *)&unk_8006A30C, 0x8006A30Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_8006A710", (void *)unk_8006A710, 0x8006A710u, 2447, 4, 4, -1, 5, 4 },
     { "unk_8006CD4C", (void *)&unk_8006CD4C, 0x8006CD4Cu, 1, 4, 4, -1, 5, 4 },
-    { "unk_8006CD50", (void *)&unk_8006CD50, 0x8006CD50u, 1, 44, sizeof(unk_8006CD50_t), 2691, 0, 0 },
+    { "unk_8006CD50", (void *)&unk_8006CD50, 0x8006CD50u, 1, 44, sizeof(unk_8006CD50_t), 2689, 0, 0 },
     { "unk_8006CD54", (void *)&unk_8006CD54, 0x8006CD54u, 1, 4, 4, -1, 5, 4 },
     { "unk_8006CD7C", (void *)unk_8006CD7C, 0x8006CD7Cu, 1317, 4, 4, -1, 5, 4 },
     { "unk_80073D50", (void *)unk_80073D50, 0x80073D50u, 2116, 4, sizeof(unk_80073D50_t), 613, 0, 0 },
     { "unk_80075E60", (void *)&unk_80075E60, 0x80075E60u, 1, 4, 4, -1, 5, 4 },
     { "unk_80075E64", (void *)&unk_80075E64, 0x80075E64u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80075E68", (void *)&unk_80075E68, 0x80075E68u, 1, 44, sizeof(unk_80075E68_t), 2692, 0, 0 },
+    { "unk_80075E68", (void *)&unk_80075E68, 0x80075E68u, 1, 44, sizeof(unk_80075E68_t), 2690, 0, 0 },
     { "unk_80075E8C", (void *)&unk_80075E8C, 0x80075E8Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80075E94", (void *)unk_80075E94, 0x80075E94u, 1405, 4, 4, -1, 5, 4 },
     { "car_snd_defs", (void *)car_snd_defs, 0x8010FD80u, 9, 64, sizeof(CarSndDef), 2546, 0, 0 },
@@ -459795,7 +455678,7 @@ const NatRoot nat_roots[] = {
     { "audio_options_res_names", (void *)audio_options_res_names, 0x80110290u, 9, 4, sizeof(audio_options_res_names_t), 98, 0, 0 },
     { "arr_801102B4", (void *)arr_801102B4, 0x801102B4u, 8, 64, sizeof(arr_801102B4_t), 100, 0, 0 },
     { "audio_options_rows", (void *)audio_options_rows, 0x801102B4u, 12, 64, sizeof(audio_options_rows_t), 99, 0, 0 },
-    { "unk_801104B8", (void *)&unk_801104B8, 0x801104B8u, 1, 300, sizeof(unk_801104B8_t), 2693, 0, 0 },
+    { "unk_801104B8", (void *)&unk_801104B8, 0x801104B8u, 1, 300, sizeof(unk_801104B8_t), 2691, 0, 0 },
     { "audio_options", (void *)&audio_options, 0x801104BAu, 1, 422, sizeof(audio_options_t), 102, 0, 0 },
     { "unk_80110660", (void *)&unk_80110660, 0x80110660u, 1, 4, 4, -1, 5, 4 },
     { "finish_cam", (void *)finish_cam, 0x80110668u, 6, 4, sizeof(finish_cam_t), 103, 0, 0 },
@@ -459812,12 +455695,12 @@ const NatRoot nat_roots[] = {
     { "arr_801108B0", (void *)arr_801108B0, 0x801108B0u, 6, 4, 4, -1, 5, 4 },
     { "arr_801108C8", (void *)arr_801108C8, 0x801108C8u, 5, 4, 4, -1, 8, 4 },
     { "car_specs", (void *)car_specs, 0x801108D0u, 6, 180, sizeof(CarSpec), 2437, 0, 0 },
-    { "unk_801108E8", (void *)&unk_801108E8, 0x801108E8u, 1, 72, sizeof(unk_801108E8_t), 2694, 0, 0 },
-    { "unk_8011099C", (void *)&unk_8011099C, 0x8011099Cu, 1, 72, sizeof(unk_8011099C_t), 2695, 0, 0 },
-    { "unk_80110A50", (void *)&unk_80110A50, 0x80110A50u, 1, 72, sizeof(unk_80110A50_t), 2696, 0, 0 },
-    { "unk_80110B04", (void *)&unk_80110B04, 0x80110B04u, 1, 72, sizeof(unk_80110B04_t), 2697, 0, 0 },
-    { "unk_80110BB8", (void *)&unk_80110BB8, 0x80110BB8u, 1, 72, sizeof(unk_80110BB8_t), 2698, 0, 0 },
-    { "unk_80110C6C", (void *)&unk_80110C6C, 0x80110C6Cu, 1, 72, sizeof(unk_80110C6C_t), 2699, 0, 0 },
+    { "unk_801108E8", (void *)&unk_801108E8, 0x801108E8u, 1, 72, sizeof(unk_801108E8_t), 2692, 0, 0 },
+    { "unk_8011099C", (void *)&unk_8011099C, 0x8011099Cu, 1, 72, sizeof(unk_8011099C_t), 2693, 0, 0 },
+    { "unk_80110A50", (void *)&unk_80110A50, 0x80110A50u, 1, 72, sizeof(unk_80110A50_t), 2694, 0, 0 },
+    { "unk_80110B04", (void *)&unk_80110B04, 0x80110B04u, 1, 72, sizeof(unk_80110B04_t), 2695, 0, 0 },
+    { "unk_80110BB8", (void *)&unk_80110BB8, 0x80110BB8u, 1, 72, sizeof(unk_80110BB8_t), 2696, 0, 0 },
+    { "unk_80110C6C", (void *)&unk_80110C6C, 0x80110C6Cu, 1, 72, sizeof(unk_80110C6C_t), 2697, 0, 0 },
     { "car_spec_table", (void *)car_spec_table, 0x80110D08u, 13, 4, sizeof(CarSpecPtr), 2454, 0, 0 },
     { "arr_80110D3C", (void *)arr_80110D3C, 0x80110D3Cu, 13, 4, 4, -1, 5, 4 },
     { "arr_80110D70", (void *)arr_80110D70, 0x80110D70u, 13, 4, 4, -1, 5, 4 },
@@ -459827,11 +455710,11 @@ const NatRoot nat_roots[] = {
     { "car_type_damping_base", (void *)car_type_damping_base, 0x80110E44u, 13, 4, sizeof(car_type_damping_base_t), 111, 0, 0 },
     { "car_colour", (void *)&car_colour, 0x80110E78u, 1, 14, sizeof(car_colour_t), 112, 0, 0 },
     { "unk_80110E78", (void *)&unk_80110E78, 0x80110E85u, 1, 9, sizeof(unk_80110E78_t), 2343, 0, 0 },
-    { "unk_80110E87", (void *)&unk_80110E87, 0x80110E87u, 1, 24, sizeof(unk_80110E87_t), 2700, 0, 0 },
+    { "unk_80110E87", (void *)&unk_80110E87, 0x80110E87u, 1, 24, sizeof(unk_80110E87_t), 2698, 0, 0 },
     { "gear_ratios", (void *)&gear_ratios, 0x80110EC0u, 1, 192, sizeof(GearRatios), 2440, 0, 0 },
     { "tire_gear_scale", (void *)tire_gear_scale, 0x80110F80u, 7, 24, sizeof(GearScaleRow), 2497, 0, 0 },
     { "car_trans", (void *)&car_trans, 0x8011103Cu, 1, 14, sizeof(car_trans_t), 115, 0, 0 },
-    { "unk_8011104A", (void *)&unk_8011104A, 0x8011104Au, 1, 93, sizeof(unk_8011104A_t), 2701, 0, 0 },
+    { "unk_8011104A", (void *)&unk_8011104A, 0x8011104Au, 1, 93, sizeof(unk_8011104A_t), 2699, 0, 0 },
     { "car_engine", (void *)&car_engine, 0x80111080u, 1, 14, sizeof(car_engine_t), 116, 0, 0 },
     { "torque_factors", (void *)torque_factors, 0x801110C4u, 9, 12, sizeof(TorqueFactorRow), 2441, 0, 0 },
     { "tire_scale", (void *)tire_scale, 0x80111130u, 6, 12, sizeof(TireScaleRow), 2496, 0, 0 },
@@ -459853,7 +455736,7 @@ const NatRoot nat_roots[] = {
     { "car_tex_index", (void *)car_tex_index, 0x8011157Cu, 182, 1, 1, -1, 0, 1 },
     { "arr_80111648", (void *)arr_80111648, 0x80111648u, 13, 1, 1, -1, 0, 1 },
     { "arr_80111655", (void *)arr_80111655, 0x80111655u, 4, 13, 1, -1, 1, 1 },
-    { "unk_80111656", (void *)&unk_80111656, 0x80111656u, 1, 162, sizeof(unk_80111656_t), 2702, 0, 0 },
+    { "unk_80111656", (void *)&unk_80111656, 0x80111656u, 1, 162, sizeof(unk_80111656_t), 2700, 0, 0 },
     { "arr_8011168C", (void *)arr_8011168C, 0x8011168Cu, 13, 1, 1, -1, 0, 1 },
     { "arr_80111699", (void *)arr_80111699, 0x80111699u, 4, 13, 1, -1, 0, 1 },
     { "car_tunes", (void *)car_tunes, 0x801116D0u, 3, 44, sizeof(CarTuning), 2439, 0, 0 },
@@ -459877,7 +455760,7 @@ const NatRoot nat_roots[] = {
     { "arr_8011196C", (void *)arr_8011196C, 0x8011196Cu, 11, 4, 4, -1, 5, 4 },
     { "results_rows", (void *)results_rows, 0x80111998u, 68, 64, sizeof(ResultsRow), 2553, 0, 0 },
     { "unk_80112A98", (void *)&unk_80112A98, 0x80112A98u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80112A9C", (void *)&unk_80112A9C, 0x80112A9Cu, 1, 8, sizeof(unk_80112A9C_t), 2703, 0, 0 },
+    { "unk_80112A9C", (void *)&unk_80112A9C, 0x80112A9Cu, 1, 8, sizeof(unk_80112A9C_t), 2701, 0, 0 },
     { "mainui", (void *)&mainui, 0x80112AA4u, 1, 16, sizeof(mainui_t), 138, 0, 0 },
     { "unk_80112AAC", (void *)&unk_80112AAC, 0x80112AACu, 1, 4, 4, -1, 8, 4 },
     { "unk_80112AB4", (void *)&unk_80112AB4, 0x80112AB4u, 1, 4, 4, -1, 8, 4 },
@@ -459894,7 +455777,7 @@ const NatRoot nat_roots[] = {
     { "unk_801140E8", (void *)&unk_801140E8, 0x801140E8u, 1, 4, 4, -1, 4, 4 },
     { "unk_801140EC", (void *)&unk_801140EC, 0x801140ECu, 1, 4, 4, -1, 5, 4 },
     { "unk_801140F0", (void *)&unk_801140F0, 0x801140F0u, 1, 4, 4, -1, 5, 4 },
-    { "unk_801140F4", (void *)&unk_801140F4, 0x801140F4u, 1, 89, sizeof(unk_801140F4_t), 2704, 0, 0 },
+    { "unk_801140F4", (void *)&unk_801140F4, 0x801140F4u, 1, 89, sizeof(unk_801140F4_t), 2702, 0, 0 },
     { "arr_801140F8", (void *)arr_801140F8, 0x801140F8u, 7, 12, sizeof(arr_801140F8_t), 142, 0, 0 },
     { "attract_blit", (void *)&attract_blit, 0x80114150u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "unk_80114154", (void *)&unk_80114154, 0x80114154u, 1, 1, 1, -1, 0, 1 },
@@ -459912,7 +455795,7 @@ const NatRoot nat_roots[] = {
     { "arr_80114194", (void *)arr_80114194, 0x80114194u, 1, 224, sizeof(arr_80114194_t), 147, 0, 0 },
     { "arr_80114198", (void *)arr_80114198, 0x80114198u, 1, 224, sizeof(arr_80114198_t), 148, 0, 0 },
     { "arr_8011419C", (void *)arr_8011419C, 0x8011419Cu, 1, 224, sizeof(arr_8011419C_t), 149, 0, 0 },
-    { "unk_801141A0", (void *)&unk_801141A0, 0x801141A0u, 1, 196, sizeof(unk_801141A0_t), 2705, 0, 0 },
+    { "unk_801141A0", (void *)&unk_801141A0, 0x801141A0u, 1, 196, sizeof(unk_801141A0_t), 2703, 0, 0 },
     { "unk_801141A4", (void *)&unk_801141A4, 0x801141A4u, 1, 12, sizeof(unk_801141A4_t), 2344, 0, 0 },
     { "unk_801141B0", (void *)&unk_801141B0, 0x801141B0u, 1, 12, sizeof(unk_801141B0_t), 151, 0, 0 },
     { "unk_801141BC", (void *)&unk_801141BC, 0x801141BCu, 1, 4, 4, -1, 8, 4 },
@@ -459935,7 +455818,7 @@ const NatRoot nat_roots[] = {
     { "arr_801146AC", (void *)arr_801146AC, 0x801146ACu, 4, 4, 4, -1, 5, 4 },
     { "text_801146BC", (void *)&text_801146BC, 0x801146BCu, 1, 144, sizeof(text_801146BC_t), 156, 0, 0 },
     { "game_state_flags", (void *)&game_state_flags, 0x801146E8u, 1, 4, 4, -1, 5, 4 },
-    { "unk_801146EC", (void *)&unk_801146EC, 0x801146ECu, 1, 56, sizeof(unk_801146EC_t), 2706, 0, 0 },
+    { "unk_801146EC", (void *)&unk_801146EC, 0x801146ECu, 1, 56, sizeof(unk_801146EC_t), 2704, 0, 0 },
     { "first", (void *)&first, 0x801146F0u, 1, 1, 1, -1, 0, 1 },
     { "unk_801146F4", (void *)&unk_801146F4, 0x801146F4u, 1, 1, 1, -1, 1, 1 },
     { "controller_missing_x", (void *)&controller_missing_x, 0x801146F8u, 1, 4, 4, -1, 4, 4 },
@@ -459954,7 +455837,7 @@ const NatRoot nat_roots[] = {
     { "frame_callbacks", (void *)&frame_callbacks, 0x801147C4u, 1, 1, sizeof(frame_callbacks_t), 163, 0, 0 },
     { "gPlayerInputEnabled", (void *)gPlayerInputEnabled, 0x801147C8u, 55, 4, 4, -1, 5, 4 },
     { "results", (void *)&results, 0x801148A4u, 1, 45, sizeof(results_t), 164, 0, 0 },
-    { "unk_801148A8", (void *)&unk_801148A8, 0x801148A8u, 1, 36, sizeof(unk_801148A8_t), 2707, 0, 0 },
+    { "unk_801148A8", (void *)&unk_801148A8, 0x801148A8u, 1, 36, sizeof(unk_801148A8_t), 2705, 0, 0 },
     { "arr_801148B8", (void *)arr_801148B8, 0x801148B8u, 1, 48, 2, -1, 2, 2 },
     { "arr_801148BA", (void *)arr_801148BA, 0x801148BAu, 1, 48, 2, -1, 2, 2 },
     { "arr_801148BC", (void *)arr_801148BC, 0x801148BCu, 1, 48, 2, -1, 2, 2 },
@@ -459972,7 +455855,7 @@ const NatRoot nat_roots[] = {
     { "unk_8011505A", (void *)&unk_8011505A, 0x8011505Au, 1, 2, 2, -1, 2, 2 },
     { "unk_8011505C", (void *)&unk_8011505C, 0x8011505Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80115060", (void *)&unk_80115060, 0x80115060u, 1, 4, 4, -1, 5, 4 },
-    { "unk_80115064", (void *)&unk_80115064, 0x80115064u, 1, 2532, sizeof(unk_80115064_t), 2708, 0, 0 },
+    { "unk_80115064", (void *)&unk_80115064, 0x80115064u, 1, 2532, sizeof(unk_80115064_t), 2706, 0, 0 },
     { "unk_801150D8", (void *)&unk_801150D8, 0x801150D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_8011511C", (void *)&unk_8011511C, 0x8011511Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80115120", (void *)&unk_80115120, 0x80115120u, 1, 4, 4, -1, 5, 4 },
@@ -460084,7 +455967,7 @@ const NatRoot nat_roots[] = {
     { "unk_80116187", (void *)&unk_80116187, 0x80116187u, 1, 1, 1, -1, 1, 1 },
     { "laptime_color", (void *)laptime_color, 0x80116188u, 4, 4, sizeof(LapColor), 2512, 0, 0 },
     { "arr_80116198", (void *)arr_80116198, 0x80116198u, 4, 8, sizeof(arr_80116198_t), 183, 0, 0 },
-    { "unk_801161B8", (void *)&unk_801161B8, 0x801161B8u, 1, 28, sizeof(unk_801161B8_t), 2709, 0, 0 },
+    { "unk_801161B8", (void *)&unk_801161B8, 0x801161B8u, 1, 28, sizeof(unk_801161B8_t), 2707, 0, 0 },
     { "coin_icon_names", (void *)coin_icon_names, 0x801161BCu, 2, 4, 4, -1, 5, 4 },
     { "spd_mul", (void *)spd_mul, 0x801161D4u, 4, 4, 4, -1, 8, 4 },
     { "spd_floor", (void *)spd_floor, 0x801161E4u, 4, 4, 4, -1, 8, 4 },
@@ -460118,7 +456001,7 @@ const NatRoot nat_roots[] = {
     { "walk_disable", (void *)&walk_disable, 0x801170FCu, 1, 4, 4, -1, 4, 4 },
     { "pause_pos", (void *)pause_pos, 0x80117110u, 16, 24, sizeof(PausePos), 2562, 0, 0 },
     { "pause_panel", (void *)&pause_panel, 0x80117280u, 1, 208, sizeof(pause_panel_t), 201, 0, 0 },
-    { "unk_80117284", (void *)&unk_80117284, 0x80117284u, 1, 242, sizeof(unk_80117284_t), 2710, 0, 0 },
+    { "unk_80117284", (void *)&unk_80117284, 0x80117284u, 1, 242, sizeof(unk_80117284_t), 2708, 0, 0 },
     { "unk_801172DA", (void *)&unk_801172DA, 0x801172DAu, 1, 2, 2, -1, 2, 2 },
     { "unk_801172F8", (void *)&unk_801172F8, 0x801172F8u, 1, 2, 2, -1, 2, 2 },
     { "unk_801172FA", (void *)&unk_801172FA, 0x801172FAu, 1, 2, 2, -1, 2, 2 },
@@ -460146,8 +456029,8 @@ const NatRoot nat_roots[] = {
     { "arr_80117518", (void *)arr_80117518, 0x80117518u, 6, 4, 4, -1, 5, 4 },
     { "object_models", (void *)object_models, 0x80117530u, 122, 48, sizeof(ObjectModel), 209, 0, 0 },
     { "movcoll_recs", (void *)movcoll_recs, 0x80118C10u, 11, 32, sizeof(MovcollRec), 2522, 0, 0 },
-    { "unk_80118D70", (void *)&unk_80118D70, 0x80118D70u, 1, 48, sizeof(unk_80118D70_t), 2711, 0, 0 },
-    { "venue_static_state", (void *)&venue_static_state, 0x80118DDCu, 1, 44, sizeof(StaticPtrs), 2580, 0, 0 },
+    { "unk_80118D70", (void *)&unk_80118D70, 0x80118D70u, 1, 48, sizeof(unk_80118D70_t), 2709, 0, 0 },
+    { "venue_static_state", (void *)&venue_static_state, 0x80118DDCu, 1, 44, sizeof(StaticPtrs), 2578, 0, 0 },
     { "arr_80118E08", (void *)arr_80118E08, 0x80118E08u, 3, 4, 4, -1, 5, 4 },
     { "unk_80118E14", (void *)&unk_80118E14, 0x80118E14u, 1, 4, 4, -1, 5, 4 },
     { "unk_80118E18", (void *)&unk_80118E18, 0x80118E18u, 1, 4, 4, -1, 5, 4 },
@@ -460158,14 +456041,14 @@ const NatRoot nat_roots[] = {
     { "unk_80118E30", (void *)&unk_80118E30, 0x80118E30u, 1, 4, 4, -1, 8, 4 },
     { "arr_80118E34", (void *)arr_80118E34, 0x80118E34u, 22, 8, sizeof(arr_80118E34_t), 210, 0, 0 },
     { "unk_80118EE4", (void *)&unk_80118EE4, 0x80118EE4u, 1, 1, 1, -1, 0, 1 },
-    { "unk_80118EE8", (void *)&unk_80118EE8, 0x80118EE8u, 1, 252, sizeof(unk_80118EE8_t), 2712, 0, 0 },
+    { "unk_80118EE8", (void *)&unk_80118EE8, 0x80118EE8u, 1, 252, sizeof(unk_80118EE8_t), 2710, 0, 0 },
     { "unk_8011905C", (void *)unk_8011905C, 0x8011905Cu, 30, 4, 4, -1, 5, 4 },
-    { "unk_801192B4", (void *)&unk_801192B4, 0x801192B4u, 1, 202, sizeof(unk_801192B4_t), 2713, 0, 0 },
-    { "unk_801198CC", (void *)&unk_801198CC, 0x801198CCu, 1, 122, sizeof(unk_801198CC_t), 2714, 0, 0 },
-    { "unk_8011A038", (void *)&unk_8011A038, 0x8011A038u, 1, 102, sizeof(unk_8011A038_t), 2715, 0, 0 },
-    { "unk_8011A254", (void *)&unk_8011A254, 0x8011A254u, 1, 182, sizeof(unk_8011A254_t), 2716, 0, 0 },
+    { "unk_801192B4", (void *)&unk_801192B4, 0x801192B4u, 1, 202, sizeof(unk_801192B4_t), 2711, 0, 0 },
+    { "unk_801198CC", (void *)&unk_801198CC, 0x801198CCu, 1, 122, sizeof(unk_801198CC_t), 2712, 0, 0 },
+    { "unk_8011A038", (void *)&unk_8011A038, 0x8011A038u, 1, 102, sizeof(unk_8011A038_t), 2713, 0, 0 },
+    { "unk_8011A254", (void *)&unk_8011A254, 0x8011A254u, 1, 182, sizeof(unk_8011A254_t), 2714, 0, 0 },
     { "tex_flipbook_table", (void *)tex_flipbook_table, 0x8011A31Cu, 315, 4, sizeof(tex_flipbook_table_t), 211, 0, 0 },
-    { "unk_8011A808", (void *)&unk_8011A808, 0x8011A808u, 1, 20, sizeof(unk_8011A808_t), 2717, 0, 0 },
+    { "unk_8011A808", (void *)&unk_8011A808, 0x8011A808u, 1, 20, sizeof(unk_8011A808_t), 2715, 0, 0 },
     { "unk_8011A80A", (void *)&unk_8011A80A, 0x8011A80Au, 1, 2, 2, -1, 2, 2 },
     { "unk_8011A81C", (void *)&unk_8011A81C, 0x8011A81Cu, 1, 2, 2, -1, 2, 2 },
     { "unk_8011A81E", (void *)&unk_8011A81E, 0x8011A81Eu, 1, 2, 2, -1, 2, 2 },
@@ -460181,19 +456064,19 @@ const NatRoot nat_roots[] = {
     { "arr_8011A970", (void *)arr_8011A970, 0x8011A970u, 9, 4, 4, -1, 5, 4 },
     { "video_nodes", (void *)video_nodes, 0x8011A994u, 12, 64, sizeof(VideoNode), 2511, 0, 0 },
     { "video_options", (void *)&video_options, 0x8011AB9Cu, 1, 484, sizeof(video_options_t), 215, 0, 0 },
-    { "unk_8011ACA0", (void *)&unk_8011ACA0, 0x8011ACA0u, 1, 72, sizeof(unk_8011ACA0_t), 2718, 0, 0 },
+    { "unk_8011ACA0", (void *)&unk_8011ACA0, 0x8011ACA0u, 1, 72, sizeof(unk_8011ACA0_t), 2716, 0, 0 },
     { "unk_8011AD38", (void *)&unk_8011AD38, 0x8011AD38u, 1, 1, 1, -1, 0, 1 },
     { "video_options_slot_active", (void *)video_options_slot_active, 0x8011AD40u, 4, 1, sizeof(video_options_slot_active_t), 217, 0, 0 },
     { "unk_8011AD48", (void *)&unk_8011AD48, 0x8011AD48u, 1, 4, 4, -1, 4, 4 },
-    { "unk_8011AD60", (void *)&unk_8011AD60, 0x8011AD60u, 1, 47, sizeof(unk_8011AD60_t), 2719, 0, 0 },
+    { "unk_8011AD60", (void *)&unk_8011AD60, 0x8011AD60u, 1, 47, sizeof(unk_8011AD60_t), 2717, 0, 0 },
     { "unk_8011AD84", (void *)&unk_8011AD84, 0x8011AD84u, 1, 2, 2, -1, 2, 2 },
     { "unk_8011AD88", (void *)&unk_8011AD88, 0x8011AD88u, 1, 4, 4, -1, 5, 4 },
     { "car_shadow_alpha", (void *)&car_shadow_alpha, 0x8011AD8Fu, 1, 1, 1, -1, 1, 1 },
     { "corner", (void *)corner, 0x8011AD90u, 4, 12, sizeof(QuadCorner), 2557, 0, 0 },
     { "arr_8011ADC0", (void *)arr_8011ADC0, 0x8011ADC0u, 19, 8, sizeof(arr_8011ADC0_t), 219, 0, 0 },
     { "unk_8011AE58", (void *)&unk_8011AE58, 0x8011AE58u, 1, 4, sizeof(unk_8011AE58_t), 220, 0, 0 },
-    { "unk_8011AE5C", (void *)&unk_8011AE5C, 0x8011AE5Cu, 1, 95, sizeof(unk_8011AE5C_t), 2720, 0, 0 },
-    { "unk_8011AF28", (void *)&unk_8011AF28, 0x8011AF28u, 1, 83, sizeof(unk_8011AF28_t), 2721, 0, 0 },
+    { "unk_8011AE5C", (void *)&unk_8011AE5C, 0x8011AE5Cu, 1, 95, sizeof(unk_8011AE5C_t), 2718, 0, 0 },
+    { "unk_8011AF28", (void *)&unk_8011AF28, 0x8011AF28u, 1, 83, sizeof(unk_8011AF28_t), 2719, 0, 0 },
     { "arr_8011AF90", (void *)arr_8011AF90, 0x8011AF90u, 248, 4, 4, -1, 5, 4 },
     { "arr_8011B3A0", (void *)arr_8011B3A0, 0x8011B3A0u, 25, 4, 4, -1, 5, 4 },
     { "arr_8011B404", (void *)arr_8011B404, 0x8011B404u, 10, 4, 4, -1, 5, 4 },
@@ -460250,7 +456133,7 @@ const NatRoot nat_roots[] = {
     { "arr_8011F5CC", (void *)arr_8011F5CC, 0x8011F5CCu, 277, 1, 1, -1, 1, 1 },
     { "unk_8011F6E1", (void *)&unk_8011F6E1, 0x8011F6E1u, 1, 1, 1, -1, 1, 1 },
     { "unk_8011F6E2", (void *)&unk_8011F6E2, 0x8011F6E2u, 1, 1, 1, -1, 1, 1 },
-    { "unk_8011F6E4", (void *)&unk_8011F6E4, 0x8011F6E4u, 1, 63, sizeof(unk_8011F6E4_t), 2722, 0, 0 },
+    { "unk_8011F6E4", (void *)&unk_8011F6E4, 0x8011F6E4u, 1, 63, sizeof(unk_8011F6E4_t), 2720, 0, 0 },
     { "unk_8011F6E5", (void *)&unk_8011F6E5, 0x8011F6E5u, 1, 1, 1, -1, 1, 1 },
     { "unk_8011F6E6", (void *)&unk_8011F6E6, 0x8011F6E6u, 1, 1, 1, -1, 1, 1 },
     { "unk_8011F6ED", (void *)&unk_8011F6ED, 0x8011F6EDu, 1, 1, 1, -1, 1, 1 },
@@ -460261,7 +456144,7 @@ const NatRoot nat_roots[] = {
     { "arr_8011F914", (void *)arr_8011F914, 0x8011F914u, 28, 16, sizeof(arr_8011F914_t), 240, 0, 0 },
     { "remap", (void *)remap, 0x8011FAD4u, 315, 4, sizeof(remap_t), 241, 0, 0 },
     { "unk_8011FFC0", (void *)&unk_8011FFC0, 0x8011FFC0u, 1, 1, 1, -1, 0, 1 },
-    { "unk_80120288", (void *)&unk_80120288, 0x80120288u, 1, 111, sizeof(unk_80120288_t), 2723, 0, 0 },
+    { "unk_80120288", (void *)&unk_80120288, 0x80120288u, 1, 111, sizeof(unk_80120288_t), 2721, 0, 0 },
     { "title_text", (void *)title_text, 0x8012029Cu, 12, 1, 1, -1, 1, 1 },
     { "arr_801202F8", (void *)arr_801202F8, 0x801202F8u, 224, 4, 4, -1, 8, 4 },
     { "bad_word_text", (void *)bad_word_text, 0x80120678u, 164, 1, 1, -1, 1, 1 },
@@ -460270,7 +456153,7 @@ const NatRoot nat_roots[] = {
     { "unk_80120DF1", (void *)unk_80120DF1, 0x80120DF1u, 64, 1, 1, -1, 1, 1 },
     { "sched_tab", (void *)sched_tab, 0x80120E74u, 3, 8, sizeof(sched_tab_t), 242, 0, 0 },
     { "unk_80120E92", (void *)&unk_80120E92, 0x80120E92u, 1, 2, 2, -1, 2, 2 },
-    { "unk_80120E94", (void *)&unk_80120E94, 0x80120E94u, 1, 12, sizeof(unk_80120E94_t), 2724, 0, 0 },
+    { "unk_80120E94", (void *)&unk_80120E94, 0x80120E94u, 1, 12, sizeof(unk_80120E94_t), 2722, 0, 0 },
     { "unk_80120E98", (void *)&unk_80120E98, 0x80120E98u, 1, 2, 2, -1, 2, 2 },
     { "unk_80120E9A", (void *)&unk_80120E9A, 0x80120E9Au, 1, 2, 2, -1, 2, 2 },
     { "unk_80120EA0", (void *)&unk_80120EA0, 0x80120EA0u, 1, 2, 2, -1, 2, 2 },
@@ -460279,17 +456162,17 @@ const NatRoot nat_roots[] = {
     { "arr_80120EDC", (void *)arr_80120EDC, 0x80120EDCu, 4, 4, 4, -1, 5, 4 },
     { "surface_curves", (void *)surface_curves, 0x80120EECu, 14, 28, sizeof(SurfaceCurve), 2453, 0, 0 },
     { "code_symbol_chars", (void *)code_symbol_chars, 0x8012108Cu, 32, 1, 1, -1, 1, 1 },
-    { "unk_801210C4", (void *)&unk_801210C4, 0x801210C4u, 1, 34, sizeof(unk_801210C4_t), 2725, 0, 0 },
+    { "unk_801210C4", (void *)&unk_801210C4, 0x801210C4u, 1, 34, sizeof(unk_801210C4_t), 2723, 0, 0 },
     { "grid_ofs", (void *)grid_ofs, 0x801210E8u, 12, 12, sizeof(grid_ofs_t), 244, 0, 0 },
     { "name_charset", (void *)name_charset, 0x80121178u, 55, 1, 1, -1, 1, 1 },
-    { "unk_801211B0", (void *)&unk_801211B0, 0x801211B0u, 1, 50, sizeof(unk_801211B0_t), 2726, 0, 0 },
+    { "unk_801211B0", (void *)&unk_801211B0, 0x801211B0u, 1, 50, sizeof(unk_801211B0_t), 2724, 0, 0 },
     { "arr_801211CC", (void *)arr_801211CC, 0x801211CCu, 20, 1, 1, -1, 1, 1 },
     { "unk_801211E0", (void *)&unk_801211E0, 0x801211E0u, 1, 1, 1, -1, 1, 1 },
     { "arr_801211F8", (void *)arr_801211F8, 0x801211F8u, 2897, 1, 1, -1, 1, 1 },
     { "unk_80121D49", (void *)unk_80121D49, 0x80121D49u, 4, 1, 1, -1, 1, 1 },
     { "arr_80121D54", (void *)arr_80121D54, 0x80121D54u, 4, 3, sizeof(arr_80121D54_t), 245, 0, 0 },
     { "battle_pickup", (void *)&battle_pickup, 0x80121D60u, 1, 32, sizeof(battle_pickup_t), 246, 0, 0 },
-    { "unk_80121DB0", (void *)&unk_80121DB0, 0x80121DB0u, 1, 44, sizeof(unk_80121DB0_t), 2727, 0, 0 },
+    { "unk_80121DB0", (void *)&unk_80121DB0, 0x80121DB0u, 1, 44, sizeof(unk_80121DB0_t), 2725, 0, 0 },
     { "arr_80121DDC", (void *)arr_80121DDC, 0x80121DDCu, 277, 4, 4, -1, 8, 4 },
     { "unk_80122230", (void *)unk_80122230, 0x80122230u, 22, 1, 1, -1, 1, 1 },
     { "unk_80122300", (void *)unk_80122300, 0x80122300u, 16, 1, 1, -1, 1, 1 },
@@ -460307,7 +456190,7 @@ const NatRoot nat_roots[] = {
     { "unk_8012265D", (void *)unk_8012265D, 0x8012265Du, 75, 1, 1, -1, 1, 1 },
     { "button_names", (void *)button_names, 0x801226A8u, 24, 1, 1, -1, 1, 1 },
     { "arr_801226C0", (void *)arr_801226C0, 0x801226C0u, 256, 4, sizeof(arr_801226C0_t), 247, 0, 0 },
-    { "unk_80122743", (void *)&unk_80122743, 0x80122743u, 1, 269, sizeof(unk_80122743_t), 2728, 0, 0 },
+    { "unk_80122743", (void *)&unk_80122743, 0x80122743u, 1, 269, sizeof(unk_80122743_t), 2726, 0, 0 },
     { "unk_8012275B", (void *)&unk_8012275B, 0x8012275Bu, 1, 1, 1, -1, 1, 1 },
     { "unk_8012275F", (void *)&unk_8012275F, 0x8012275Fu, 1, 1, 1, -1, 1, 1 },
     { "unk_80122773", (void *)&unk_80122773, 0x80122773u, 1, 1, 1, -1, 1, 1 },
@@ -460325,7 +456208,7 @@ const NatRoot nat_roots[] = {
     { "unk_80122853", (void *)unk_80122853, 0x80122853u, 7, 4, 1, -1, 1, 1 },
     { "unk_8012286F", (void *)unk_8012286F, 0x8012286Fu, 10, 4, 1, -1, 1, 1 },
     { "unk_80122897", (void *)&unk_80122897, 0x80122897u, 1, 1, 1, -1, 1, 1 },
-    { "unk_8012289B", (void *)&unk_8012289B, 0x8012289Bu, 1, 513, sizeof(unk_8012289B_t), 2729, 0, 0 },
+    { "unk_8012289B", (void *)&unk_8012289B, 0x8012289Bu, 1, 513, sizeof(unk_8012289B_t), 2727, 0, 0 },
     { "unk_801228A7", (void *)&unk_801228A7, 0x801228A7u, 1, 1, 1, -1, 1, 1 },
     { "unk_801228AB", (void *)&unk_801228AB, 0x801228ABu, 1, 1, 1, -1, 1, 1 },
     { "unk_801228B3", (void *)&unk_801228B3, 0x801228B3u, 1, 1, 1, -1, 1, 1 },
@@ -460751,12 +456634,12 @@ const NatRoot nat_roots[] = {
     { "pak_entries", (void *)pak_entries, 0x8013F390u, 64, 44, sizeof(PakEntry), 2459, 0, 0 },
     { "arr_8013FE90", (void *)arr_8013FE90, 0x8013FE90u, 8, 1, 1, -1, 1, 1 },
     { "car_model_slots", (void *)car_model_slots, 0x8013FE98u, 32, 24, sizeof(CarModelSlot), 2451, 0, 0 },
-    { "unk_8013FE9A", (void *)&unk_8013FE9A, 0x8013FE9Au, 1, 38, sizeof(unk_8013FE9A_t), 2730, 0, 0 },
+    { "unk_8013FE9A", (void *)&unk_8013FE9A, 0x8013FE9Au, 1, 38, sizeof(unk_8013FE9A_t), 2728, 0, 0 },
     { "unk_8013FECA", (void *)&unk_8013FECA, 0x8013FECAu, 1, 1, 1, -1, 0, 1 },
     { "race_over", (void *)&race_over, 0x8013FECBu, 1, 9, sizeof(race_over_t), 310, 0, 0 },
     { "cheats_8013FECC", (void *)&cheats_8013FECC, 0x8013FECCu, 1, 1285, sizeof(cheats_8013FECC_t), 186, 0, 0 },
     { "pad_cur", (void *)pad_cur, 0x8013FED0u, 2, 4, sizeof(PadWord), 2477, 0, 0 },
-    { "unk_801402B8", (void *)&unk_801402B8, 0x801402B8u, 1, 24, sizeof(unk_801402B8_t), 2731, 0, 0 },
+    { "unk_801402B8", (void *)&unk_801402B8, 0x801402B8u, 1, 24, sizeof(unk_801402B8_t), 2729, 0, 0 },
     { "edge_801403C0", (void *)edge_801403C0, 0x801403C0u, 4, 4, 4, -1, 5, 4 },
     { "scaled_view_mtx", (void *)&scaled_view_mtx, 0x801403D8u, 1, 64, sizeof(Mtx4F), 2436, 0, 0 },
     { "unk_80140418", (void *)&unk_80140418, 0x80140418u, 1, 1, 1, -1, 0, 1 },
@@ -460779,7 +456662,7 @@ const NatRoot nat_roots[] = {
     { "unk_801407DC", (void *)&unk_801407DC, 0x801407DCu, 1, 4, 4, -1, 4, 4 },
     { "arr_801407E0", (void *)arr_801407E0, 0x801407E0u, 4, 4, 4, -1, 4, 4 },
     { "map_net", (void *)&map_net, 0x801407F0u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801407F2", (void *)&unk_801407F2, 0x801407F2u, 1, 10, sizeof(unk_801407F2_t), 2732, 0, 0 },
+    { "unk_801407F2", (void *)&unk_801407F2, 0x801407F2u, 1, 10, sizeof(unk_801407F2_t), 2730, 0, 0 },
     { "route_pts", (void *)&route_pts, 0x801407F4u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "road_graph", (void *)&road_graph, 0x801407F8u, 1, 8, sizeof(road_graph_t), 326, 0, 0 },
     { "unk_80140800", (void *)&unk_80140800, 0x80140800u, 1, 4, 4, -1, 4, 4 },
@@ -460800,7 +456683,7 @@ const NatRoot nat_roots[] = {
     { "input_buffer", (void *)input_buffer, 0x80140BF0u, 200, 32, sizeof(input_buffer_t), 335, 0, 0 },
     { "ui_sprites", (void *)ui_sprites, 0x80140BF0u, 201, 32, sizeof(ui_sprites_t), 336, 0, 0 },
     { "arr_801424F0", (void *)arr_801424F0, 0x801424F0u, 4, 4, 4, -1, 4, 4 },
-    { "unk_80142504", (void *)&unk_80142504, 0x80142504u, 1, 92, sizeof(unk_80142504_t), 2733, 0, 0 },
+    { "unk_80142504", (void *)&unk_80142504, 0x80142504u, 1, 92, sizeof(unk_80142504_t), 2731, 0, 0 },
     { "battle_rules_80142510", (void *)&battle_rules_80142510, 0x80142510u, 1, 4, sizeof(battle_rules_80142510_t), 331, 0, 0 },
     { "impact_kind_time", (void *)impact_kind_time, 0x80142518u, 4, 4, 4, -1, 8, 4 },
     { "results_80142528", (void *)&results_80142528, 0x80142528u, 1, 2, sizeof(results_80142528_t), 165, 0, 0 },
@@ -460813,7 +456696,7 @@ const NatRoot nat_roots[] = {
     { "old_unlock_cars", (void *)old_unlock_cars, 0x801426F0u, 4, 13, sizeof(UnlockCarRow), 2397, 0, 0 },
     { "unk_80142724", (void *)&unk_80142724, 0x80142724u, 1, 2, 2, -1, 2, 2 },
     { "unk_80142726", (void *)&unk_80142726, 0x80142726u, 1, 1, 1, -1, 0, 1 },
-    { "unk_80142728", (void *)&unk_80142728, 0x80142728u, 1, 152, sizeof(unk_80142728_t), 2734, 0, 0 },
+    { "unk_80142728", (void *)&unk_80142728, 0x80142728u, 1, 152, sizeof(unk_80142728_t), 2732, 0, 0 },
     { "unk_80142730", (void *)&unk_80142730, 0x80142730u, 1, 4, 4, -1, 4, 4 },
     { "laptime_timer", (void *)laptime_timer, 0x80142740u, 4, 4, 4, -1, 8, 4 },
     { "old_unlock_circuits", (void *)old_unlock_circuits, 0x80142750u, 4, 4, sizeof(UnlockCircuitRow), 2398, 0, 0 },
@@ -460826,7 +456709,7 @@ const NatRoot nat_roots[] = {
     { "texframes", (void *)texframes, 0x801427C0u, 386, 2, sizeof(texframes_t), 342, 0, 0 },
     { "split_last", (void *)split_last, 0x80142AC8u, 4, 4, 4, -1, 8, 4 },
     { "old_unlock_engines", (void *)old_unlock_engines, 0x80142AD8u, 4, 9, sizeof(UnlockEngineRow), 2400, 0, 0 },
-    { "unk_80142AFC", (void *)&unk_80142AFC, 0x80142AFCu, 1, 628, sizeof(unk_80142AFC_t), 2735, 0, 0 },
+    { "unk_80142AFC", (void *)&unk_80142AFC, 0x80142AFCu, 1, 628, sizeof(unk_80142AFC_t), 2733, 0, 0 },
     { "human_nocrash", (void *)&human_nocrash, 0x80142B00u, 1, 1, 1, -1, 0, 1 },
     { "car_model_slot", (void *)car_model_slot, 0x80142B08u, 13, 2, 2, -1, 2, 2 },
     { "unk_80142D70", (void *)&unk_80142D70, 0x80142D70u, 1, 2, 2, -1, 2, 2 },
@@ -460872,7 +456755,7 @@ const NatRoot nat_roots[] = {
     { "listblk", (void *)&listblk, 0x80144020u, 1, 1, 1, -1, 1, 1 },
     { "snd_playing_list", (void *)&snd_playing_list, 0x80144021u, 1, 153, sizeof(snd_playing_list_t), 363, 0, 0 },
     { "paks", (void *)paks, 0x80144030u, 4, 772, sizeof(PakState), 364, 0, 0 },
-    { "unk_8014403C", (void *)&unk_8014403C, 0x8014403Cu, 1, 2352, sizeof(unk_8014403C_t), 2736, 0, 0 },
+    { "unk_8014403C", (void *)&unk_8014403C, 0x8014403Cu, 1, 2352, sizeof(unk_8014403C_t), 2734, 0, 0 },
     { "unk_80144400", (void *)&unk_80144400, 0x80144400u, 1, 4, 4, -1, 5, 4 },
     { "unk_8014449C", (void *)&unk_8014449C, 0x8014449Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_801444BC", (void *)&unk_801444BC, 0x801444BCu, 1, 4, 4, -1, 5, 4 },
@@ -460912,7 +456795,7 @@ const NatRoot nat_roots[] = {
     { "unk_80144928", (void *)&unk_80144928, 0x80144928u, 1, 4, 4, -1, 5, 4 },
     { "unk_80144958", (void *)&unk_80144958, 0x80144958u, 1, 4, 4, -1, 5, 4 },
     { "unk_8014496C", (void *)unk_8014496C, 0x8014496Cu, 11, 4, 4, -1, 5, 4 },
-    { "unk_801449AE", (void *)&unk_801449AE, 0x801449AEu, 1, 658, sizeof(unk_801449AE_t), 2737, 0, 0 },
+    { "unk_801449AE", (void *)&unk_801449AE, 0x801449AEu, 1, 658, sizeof(unk_801449AE_t), 2735, 0, 0 },
     { "unk_801449D8", (void *)unk_801449D8, 0x801449D8u, 4, 4, 4, -1, 5, 4 },
     { "unk_80144A4C", (void *)unk_80144A4C, 0x80144A4Cu, 5, 4, 4, -1, 5, 4 },
     { "unk_80144AF0", (void *)&unk_80144AF0, 0x80144AF0u, 1, 4, 4, -1, 5, 4 },
@@ -460977,7 +456860,7 @@ const NatRoot nat_roots[] = {
     { "any_repeat", (void *)&any_repeat, 0x80149784u, 1, 4, 4, -1, 5, 4 },
     { "hud", (void *)&hud, 0x80149788u, 1, 4, sizeof(hud_t), 321, 0, 0 },
     { "track_index", (void *)&track_index, 0x8014978Cu, 1, 1, 1, -1, 0, 1 },
-    { "unk_80149790", (void *)&unk_80149790, 0x80149790u, 1, 88, sizeof(unk_80149790_t), 2738, 0, 0 },
+    { "unk_80149790", (void *)&unk_80149790, 0x80149790u, 1, 88, sizeof(unk_80149790_t), 2736, 0, 0 },
     { "unk_80149794", (void *)&unk_80149794, 0x80149794u, 1, 1, 1, -1, 1, 1 },
     { "results_menu_boxes", (void *)results_menu_boxes, 0x80149798u, 3, 4, sizeof(results_menu_boxes_t), 386, 0, 0 },
     { "unk_801497C4", (void *)&unk_801497C4, 0x801497C4u, 1, 1, 1, -1, 1, 1 },
@@ -461013,7 +456896,7 @@ const NatRoot nat_roots[] = {
     { "view_rect_quad_bl", (void *)&view_rect_quad_bl, 0x80149B68u, 1, 8, sizeof(Rect16), 2446, 0, 0 },
     { "stick_dpad", (void *)stick_dpad, 0x80149B74u, 4, 1, sizeof(stick_dpad_t), 400, 0, 0 },
     { "view_rect_quad_br", (void *)&view_rect_quad_br, 0x80149B78u, 1, 8, sizeof(Rect16), 2446, 0, 0 },
-    { "scene_boxes", (void *)&scene_boxes, 0x80149B80u, 1, 4, sizeof(void *), -1, 10, 4 },
+    { "scene_boxes", (void *)&scene_boxes, 0x80149B80u, 1, 4, 4, -1, 5, 4 },
     { "options_menu_80149B84", (void *)&options_menu_80149B84, 0x80149B84u, 1, 544, sizeof(options_menu_80149B84_t), 191, 0, 0 },
     { "pad_repeat_ts", (void *)pad_repeat_ts, 0x80149B90u, 4, 128, sizeof(PadRepeatTs), 2519, 0, 0 },
     { "scenery_first", (void *)&scenery_first, 0x80149D90u, 1, 2, 2, -1, 2, 2 },
@@ -461033,61 +456916,61 @@ const NatRoot nat_roots[] = {
     { "players", (void *)players, 0x8014A118u, 4, 76, sizeof(PlayerRec), 406, 0, 0 },
     { "ui", (void *)&ui, 0x8014A248u, 1, 4, sizeof(ui_t), 231, 0, 0 },
     { "cars", (void *)cars, 0x8014A250u, 6, 2056, sizeof(Car), 407, 0, 0 },
-    { "unk_8014A64A", (void *)&unk_8014A64A, 0x8014A64Au, 1, 2, sizeof(unk_8014A64A_t), 2739, 0, 0 },
+    { "unk_8014A64A", (void *)&unk_8014A64A, 0x8014A64Au, 1, 2, sizeof(unk_8014A64A_t), 2737, 0, 0 },
     { "unk_8014A6D9", (void *)unk_8014A6D9, 0x8014A6D9u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014A735", (void *)unk_8014A735, 0x8014A735u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014A791", (void *)unk_8014A791, 0x8014A791u, 3, 1, 1, -1, 0, 1 },
-    { "unk_8014A7ED", (void *)&unk_8014A7ED, 0x8014A7EDu, 1, 15, sizeof(unk_8014A7ED_t), 2740, 0, 0 },
-    { "unk_8014A896", (void *)&unk_8014A896, 0x8014A896u, 1, 26, sizeof(unk_8014A896_t), 2741, 0, 0 },
-    { "unk_8014A916", (void *)&unk_8014A916, 0x8014A916u, 1, 14, sizeof(unk_8014A916_t), 2742, 0, 0 },
-    { "unk_8014A96E", (void *)&unk_8014A96E, 0x8014A96Eu, 1, 62, sizeof(unk_8014A96E_t), 2743, 0, 0 },
-    { "unk_8014AA22", (void *)&unk_8014AA22, 0x8014AA22u, 1, 2, sizeof(unk_8014AA22_t), 2744, 0, 0 },
-    { "unk_8014AE52", (void *)&unk_8014AE52, 0x8014AE52u, 1, 2, sizeof(unk_8014AE52_t), 2745, 0, 0 },
+    { "unk_8014A7ED", (void *)&unk_8014A7ED, 0x8014A7EDu, 1, 15, sizeof(unk_8014A7ED_t), 2738, 0, 0 },
+    { "unk_8014A896", (void *)&unk_8014A896, 0x8014A896u, 1, 26, sizeof(unk_8014A896_t), 2739, 0, 0 },
+    { "unk_8014A916", (void *)&unk_8014A916, 0x8014A916u, 1, 14, sizeof(unk_8014A916_t), 2740, 0, 0 },
+    { "unk_8014A96E", (void *)&unk_8014A96E, 0x8014A96Eu, 1, 62, sizeof(unk_8014A96E_t), 2741, 0, 0 },
+    { "unk_8014AA22", (void *)&unk_8014AA22, 0x8014AA22u, 1, 2, sizeof(unk_8014AA22_t), 2742, 0, 0 },
+    { "unk_8014AE52", (void *)&unk_8014AE52, 0x8014AE52u, 1, 2, sizeof(unk_8014AE52_t), 2743, 0, 0 },
     { "unk_8014AEE1", (void *)unk_8014AEE1, 0x8014AEE1u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014AF3D", (void *)unk_8014AF3D, 0x8014AF3Du, 3, 1, 1, -1, 0, 1 },
     { "unk_8014AF99", (void *)unk_8014AF99, 0x8014AF99u, 3, 1, 1, -1, 0, 1 },
-    { "unk_8014AFF5", (void *)&unk_8014AFF5, 0x8014AFF5u, 1, 15, sizeof(unk_8014AFF5_t), 2746, 0, 0 },
-    { "unk_8014B09E", (void *)&unk_8014B09E, 0x8014B09Eu, 1, 26, sizeof(unk_8014B09E_t), 2747, 0, 0 },
-    { "unk_8014B11E", (void *)&unk_8014B11E, 0x8014B11Eu, 1, 14, sizeof(unk_8014B11E_t), 2748, 0, 0 },
-    { "unk_8014B176", (void *)&unk_8014B176, 0x8014B176u, 1, 62, sizeof(unk_8014B176_t), 2749, 0, 0 },
-    { "unk_8014B22A", (void *)&unk_8014B22A, 0x8014B22Au, 1, 2, sizeof(unk_8014B22A_t), 2750, 0, 0 },
-    { "unk_8014B65A", (void *)&unk_8014B65A, 0x8014B65Au, 1, 2, sizeof(unk_8014B65A_t), 2751, 0, 0 },
+    { "unk_8014AFF5", (void *)&unk_8014AFF5, 0x8014AFF5u, 1, 15, sizeof(unk_8014AFF5_t), 2744, 0, 0 },
+    { "unk_8014B09E", (void *)&unk_8014B09E, 0x8014B09Eu, 1, 26, sizeof(unk_8014B09E_t), 2745, 0, 0 },
+    { "unk_8014B11E", (void *)&unk_8014B11E, 0x8014B11Eu, 1, 14, sizeof(unk_8014B11E_t), 2746, 0, 0 },
+    { "unk_8014B176", (void *)&unk_8014B176, 0x8014B176u, 1, 62, sizeof(unk_8014B176_t), 2747, 0, 0 },
+    { "unk_8014B22A", (void *)&unk_8014B22A, 0x8014B22Au, 1, 2, sizeof(unk_8014B22A_t), 2748, 0, 0 },
+    { "unk_8014B65A", (void *)&unk_8014B65A, 0x8014B65Au, 1, 2, sizeof(unk_8014B65A_t), 2749, 0, 0 },
     { "unk_8014B6E9", (void *)unk_8014B6E9, 0x8014B6E9u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014B745", (void *)unk_8014B745, 0x8014B745u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014B7A1", (void *)unk_8014B7A1, 0x8014B7A1u, 3, 1, 1, -1, 0, 1 },
-    { "unk_8014B7FD", (void *)&unk_8014B7FD, 0x8014B7FDu, 1, 15, sizeof(unk_8014B7FD_t), 2752, 0, 0 },
-    { "unk_8014B8A6", (void *)&unk_8014B8A6, 0x8014B8A6u, 1, 26, sizeof(unk_8014B8A6_t), 2753, 0, 0 },
-    { "unk_8014B926", (void *)&unk_8014B926, 0x8014B926u, 1, 14, sizeof(unk_8014B926_t), 2754, 0, 0 },
-    { "unk_8014B97E", (void *)&unk_8014B97E, 0x8014B97Eu, 1, 62, sizeof(unk_8014B97E_t), 2755, 0, 0 },
-    { "unk_8014BA32", (void *)&unk_8014BA32, 0x8014BA32u, 1, 2, sizeof(unk_8014BA32_t), 2756, 0, 0 },
-    { "unk_8014BE62", (void *)&unk_8014BE62, 0x8014BE62u, 1, 2, sizeof(unk_8014BE62_t), 2757, 0, 0 },
+    { "unk_8014B7FD", (void *)&unk_8014B7FD, 0x8014B7FDu, 1, 15, sizeof(unk_8014B7FD_t), 2750, 0, 0 },
+    { "unk_8014B8A6", (void *)&unk_8014B8A6, 0x8014B8A6u, 1, 26, sizeof(unk_8014B8A6_t), 2751, 0, 0 },
+    { "unk_8014B926", (void *)&unk_8014B926, 0x8014B926u, 1, 14, sizeof(unk_8014B926_t), 2752, 0, 0 },
+    { "unk_8014B97E", (void *)&unk_8014B97E, 0x8014B97Eu, 1, 62, sizeof(unk_8014B97E_t), 2753, 0, 0 },
+    { "unk_8014BA32", (void *)&unk_8014BA32, 0x8014BA32u, 1, 2, sizeof(unk_8014BA32_t), 2754, 0, 0 },
+    { "unk_8014BE62", (void *)&unk_8014BE62, 0x8014BE62u, 1, 2, sizeof(unk_8014BE62_t), 2755, 0, 0 },
     { "unk_8014BEF1", (void *)unk_8014BEF1, 0x8014BEF1u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014BF4D", (void *)unk_8014BF4D, 0x8014BF4Du, 3, 1, 1, -1, 0, 1 },
     { "unk_8014BFA9", (void *)unk_8014BFA9, 0x8014BFA9u, 3, 1, 1, -1, 0, 1 },
-    { "unk_8014C005", (void *)&unk_8014C005, 0x8014C005u, 1, 15, sizeof(unk_8014C005_t), 2758, 0, 0 },
-    { "unk_8014C0AE", (void *)&unk_8014C0AE, 0x8014C0AEu, 1, 26, sizeof(unk_8014C0AE_t), 2759, 0, 0 },
-    { "unk_8014C12E", (void *)&unk_8014C12E, 0x8014C12Eu, 1, 14, sizeof(unk_8014C12E_t), 2760, 0, 0 },
-    { "unk_8014C186", (void *)&unk_8014C186, 0x8014C186u, 1, 62, sizeof(unk_8014C186_t), 2761, 0, 0 },
-    { "unk_8014C23A", (void *)&unk_8014C23A, 0x8014C23Au, 1, 2, sizeof(unk_8014C23A_t), 2762, 0, 0 },
-    { "unk_8014C66A", (void *)&unk_8014C66A, 0x8014C66Au, 1, 2, sizeof(unk_8014C66A_t), 2763, 0, 0 },
+    { "unk_8014C005", (void *)&unk_8014C005, 0x8014C005u, 1, 15, sizeof(unk_8014C005_t), 2756, 0, 0 },
+    { "unk_8014C0AE", (void *)&unk_8014C0AE, 0x8014C0AEu, 1, 26, sizeof(unk_8014C0AE_t), 2757, 0, 0 },
+    { "unk_8014C12E", (void *)&unk_8014C12E, 0x8014C12Eu, 1, 14, sizeof(unk_8014C12E_t), 2758, 0, 0 },
+    { "unk_8014C186", (void *)&unk_8014C186, 0x8014C186u, 1, 62, sizeof(unk_8014C186_t), 2759, 0, 0 },
+    { "unk_8014C23A", (void *)&unk_8014C23A, 0x8014C23Au, 1, 2, sizeof(unk_8014C23A_t), 2760, 0, 0 },
+    { "unk_8014C66A", (void *)&unk_8014C66A, 0x8014C66Au, 1, 2, sizeof(unk_8014C66A_t), 2761, 0, 0 },
     { "unk_8014C6F9", (void *)unk_8014C6F9, 0x8014C6F9u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014C755", (void *)unk_8014C755, 0x8014C755u, 3, 1, 1, -1, 0, 1 },
     { "unk_8014C7B1", (void *)unk_8014C7B1, 0x8014C7B1u, 3, 1, 1, -1, 0, 1 },
-    { "unk_8014C80D", (void *)&unk_8014C80D, 0x8014C80Du, 1, 15, sizeof(unk_8014C80D_t), 2764, 0, 0 },
-    { "unk_8014C8B6", (void *)&unk_8014C8B6, 0x8014C8B6u, 1, 26, sizeof(unk_8014C8B6_t), 2765, 0, 0 },
-    { "unk_8014C936", (void *)&unk_8014C936, 0x8014C936u, 1, 14, sizeof(unk_8014C936_t), 2766, 0, 0 },
-    { "unk_8014C98E", (void *)&unk_8014C98E, 0x8014C98Eu, 1, 62, sizeof(unk_8014C98E_t), 2767, 0, 0 },
-    { "unk_8014CA42", (void *)&unk_8014CA42, 0x8014CA42u, 1, 2, sizeof(unk_8014CA42_t), 2768, 0, 0 },
-    { "unk_8014CE72", (void *)&unk_8014CE72, 0x8014CE72u, 1, 2, sizeof(unk_8014CE72_t), 2769, 0, 0 },
+    { "unk_8014C80D", (void *)&unk_8014C80D, 0x8014C80Du, 1, 15, sizeof(unk_8014C80D_t), 2762, 0, 0 },
+    { "unk_8014C8B6", (void *)&unk_8014C8B6, 0x8014C8B6u, 1, 26, sizeof(unk_8014C8B6_t), 2763, 0, 0 },
+    { "unk_8014C936", (void *)&unk_8014C936, 0x8014C936u, 1, 14, sizeof(unk_8014C936_t), 2764, 0, 0 },
+    { "unk_8014C98E", (void *)&unk_8014C98E, 0x8014C98Eu, 1, 62, sizeof(unk_8014C98E_t), 2765, 0, 0 },
+    { "unk_8014CA42", (void *)&unk_8014CA42, 0x8014CA42u, 1, 2, sizeof(unk_8014CA42_t), 2766, 0, 0 },
+    { "unk_8014CE72", (void *)&unk_8014CE72, 0x8014CE72u, 1, 2, sizeof(unk_8014CE72_t), 2767, 0, 0 },
     { "unk_8014CF01", (void *)unk_8014CF01, 0x8014CF01u, 3, 1, 1, -1, 0, 1 },
-    { "unk_8014CF5D", (void *)&unk_8014CF5D, 0x8014CF5Du, 1, 2, sizeof(unk_8014CF5D_t), 2770, 0, 0 },
+    { "unk_8014CF5D", (void *)&unk_8014CF5D, 0x8014CF5Du, 1, 2, sizeof(unk_8014CF5D_t), 2768, 0, 0 },
     { "unk_8014CF5F", (void *)unk_8014CF5F, 0x8014CF5Fu, 1, 76, 1, -1, 0, 1 },
     { "unk_8014CFB9", (void *)unk_8014CFB9, 0x8014CFB9u, 3, 1, 1, -1, 0, 1 },
-    { "unk_8014D015", (void *)&unk_8014D015, 0x8014D015u, 1, 15, sizeof(unk_8014D015_t), 2771, 0, 0 },
-    { "unk_8014D0BE", (void *)&unk_8014D0BE, 0x8014D0BEu, 1, 26, sizeof(unk_8014D0BE_t), 2772, 0, 0 },
-    { "unk_8014D13E", (void *)&unk_8014D13E, 0x8014D13Eu, 1, 14, sizeof(unk_8014D13E_t), 2773, 0, 0 },
-    { "unk_8014D196", (void *)&unk_8014D196, 0x8014D196u, 1, 62, sizeof(unk_8014D196_t), 2774, 0, 0 },
-    { "unk_8014D24A", (void *)&unk_8014D24A, 0x8014D24Au, 1, 5762, sizeof(unk_8014D24A_t), 2775, 0, 0 },
+    { "unk_8014D015", (void *)&unk_8014D015, 0x8014D015u, 1, 15, sizeof(unk_8014D015_t), 2769, 0, 0 },
+    { "unk_8014D0BE", (void *)&unk_8014D0BE, 0x8014D0BEu, 1, 26, sizeof(unk_8014D0BE_t), 2770, 0, 0 },
+    { "unk_8014D13E", (void *)&unk_8014D13E, 0x8014D13Eu, 1, 14, sizeof(unk_8014D13E_t), 2771, 0, 0 },
+    { "unk_8014D196", (void *)&unk_8014D196, 0x8014D196u, 1, 62, sizeof(unk_8014D196_t), 2772, 0, 0 },
+    { "unk_8014D24A", (void *)&unk_8014D24A, 0x8014D24Au, 1, 5762, sizeof(unk_8014D24A_t), 2773, 0, 0 },
     { "level_objects", (void *)level_objects, 0x8014D280u, 130, 112, sizeof(LevelObject), 2529, 0, 0 },
     { "unk_80150B60", (void *)&unk_80150B60, 0x80150B60u, 1, 4, 4, -1, 4, 4 },
     { "unk_80150B64", (void *)&unk_80150B64, 0x80150B64u, 1, 4, 4, -1, 4, 4 },
@@ -461097,12 +456980,12 @@ const NatRoot nat_roots[] = {
     { "unlock_tracks", (void *)unlock_tracks, 0x80150DD8u, 4, 19, sizeof(UnlockRec), 413, 0, 0 },
     { "venue_pool_count", (void *)venue_pool_count, 0x80150E28u, 8, 1, 1, -1, 0, 1 },
     { "unlock_cars", (void *)unlock_cars, 0x80150E30u, 4, 13, sizeof(UnlockCarRow), 2397, 0, 0 },
-    { "venue_pool_base", (void *)&venue_pool_base, 0x80150E68u, 1, 32, sizeof(PoolPtrs), 2579, 0, 0 },
+    { "venue_pool_base", (void *)&venue_pool_base, 0x80150E68u, 1, 32, sizeof(PoolPtrs), 2577, 0, 0 },
     { "unlock_circuits", (void *)unlock_circuits, 0x80150E88u, 4, 4, sizeof(UnlockCircuitRow), 2398, 0, 0 },
-    { "venue_pool_next", (void *)&venue_pool_next, 0x80150E98u, 1, 32, sizeof(PoolPtrs), 2579, 0, 0 },
+    { "venue_pool_next", (void *)&venue_pool_next, 0x80150E98u, 1, 32, sizeof(PoolPtrs), 2577, 0, 0 },
     { "unlock_trans", (void *)unlock_trans, 0x80150EB8u, 4, 8, sizeof(UnlockTransRow), 2399, 0, 0 },
     { "unlock_engines", (void *)unlock_engines, 0x80150ED8u, 4, 9, sizeof(UnlockEngineRow), 2400, 0, 0 },
-    { "unk_80150EFC", (void *)&unk_80150EFC, 0x80150EFCu, 1, 60, sizeof(unk_80150EFC_t), 2776, 0, 0 },
+    { "unk_80150EFC", (void *)&unk_80150EFC, 0x80150EFCu, 1, 60, sizeof(unk_80150EFC_t), 2774, 0, 0 },
     { "unlock_tires", (void *)unlock_tires, 0x80150F00u, 4, 5, sizeof(UnlockTireRow), 2401, 0, 0 },
     { "unk_80150F14", (void *)&unk_80150F14, 0x80150F14u, 1, 1, 1, -1, 0, 1 },
     { "movcoll_bodies", (void *)&movcoll_bodies, 0x80150F38u, 1, 4, sizeof(void *), -1, 10, 4 },
@@ -461112,18 +456995,18 @@ const NatRoot nat_roots[] = {
     { "movcoll_body_count", (void *)&movcoll_body_count, 0x80150F80u, 1, 4, 4, -1, 4, 4 },
     { "arr_80150F88", (void *)arr_80150F88, 0x80150F88u, 12, 96, sizeof(arr_80150F88_t), 422, 0, 0 },
     { "rank_weights", (void *)rank_weights, 0x80150F88u, 12, 96, sizeof(RankWeights), 2419, 0, 0 },
-    { "unk_80150FDE", (void *)&unk_80150FDE, 0x80150FDEu, 1, 10, sizeof(unk_80150FDE_t), 2777, 0, 0 },
-    { "unk_8015103E", (void *)&unk_8015103E, 0x8015103Eu, 1, 10, sizeof(unk_8015103E_t), 2778, 0, 0 },
-    { "unk_8015109E", (void *)&unk_8015109E, 0x8015109Eu, 1, 10, sizeof(unk_8015109E_t), 2779, 0, 0 },
-    { "unk_801510FE", (void *)&unk_801510FE, 0x801510FEu, 1, 10, sizeof(unk_801510FE_t), 2780, 0, 0 },
-    { "unk_8015115E", (void *)&unk_8015115E, 0x8015115Eu, 1, 10, sizeof(unk_8015115E_t), 2781, 0, 0 },
-    { "unk_801511BE", (void *)&unk_801511BE, 0x801511BEu, 1, 10, sizeof(unk_801511BE_t), 2782, 0, 0 },
-    { "unk_8015121E", (void *)&unk_8015121E, 0x8015121Eu, 1, 10, sizeof(unk_8015121E_t), 2783, 0, 0 },
-    { "unk_8015127E", (void *)&unk_8015127E, 0x8015127Eu, 1, 10, sizeof(unk_8015127E_t), 2784, 0, 0 },
-    { "unk_801512DE", (void *)&unk_801512DE, 0x801512DEu, 1, 10, sizeof(unk_801512DE_t), 2785, 0, 0 },
-    { "unk_8015133E", (void *)&unk_8015133E, 0x8015133Eu, 1, 10, sizeof(unk_8015133E_t), 2786, 0, 0 },
-    { "unk_8015139E", (void *)&unk_8015139E, 0x8015139Eu, 1, 10, sizeof(unk_8015139E_t), 2787, 0, 0 },
-    { "unk_801513FE", (void *)&unk_801513FE, 0x801513FEu, 1, 10, sizeof(unk_801513FE_t), 2788, 0, 0 },
+    { "unk_80150FDE", (void *)&unk_80150FDE, 0x80150FDEu, 1, 10, sizeof(unk_80150FDE_t), 2775, 0, 0 },
+    { "unk_8015103E", (void *)&unk_8015103E, 0x8015103Eu, 1, 10, sizeof(unk_8015103E_t), 2776, 0, 0 },
+    { "unk_8015109E", (void *)&unk_8015109E, 0x8015109Eu, 1, 10, sizeof(unk_8015109E_t), 2777, 0, 0 },
+    { "unk_801510FE", (void *)&unk_801510FE, 0x801510FEu, 1, 10, sizeof(unk_801510FE_t), 2778, 0, 0 },
+    { "unk_8015115E", (void *)&unk_8015115E, 0x8015115Eu, 1, 10, sizeof(unk_8015115E_t), 2779, 0, 0 },
+    { "unk_801511BE", (void *)&unk_801511BE, 0x801511BEu, 1, 10, sizeof(unk_801511BE_t), 2780, 0, 0 },
+    { "unk_8015121E", (void *)&unk_8015121E, 0x8015121Eu, 1, 10, sizeof(unk_8015121E_t), 2781, 0, 0 },
+    { "unk_8015127E", (void *)&unk_8015127E, 0x8015127Eu, 1, 10, sizeof(unk_8015127E_t), 2782, 0, 0 },
+    { "unk_801512DE", (void *)&unk_801512DE, 0x801512DEu, 1, 10, sizeof(unk_801512DE_t), 2783, 0, 0 },
+    { "unk_8015133E", (void *)&unk_8015133E, 0x8015133Eu, 1, 10, sizeof(unk_8015133E_t), 2784, 0, 0 },
+    { "unk_8015139E", (void *)&unk_8015139E, 0x8015139Eu, 1, 10, sizeof(unk_8015139E_t), 2785, 0, 0 },
+    { "unk_801513FE", (void *)&unk_801513FE, 0x801513FEu, 1, 10, sizeof(unk_801513FE_t), 2786, 0, 0 },
     { "unk_80151408", (void *)&unk_80151408, 0x80151408u, 1, 4, 4, -1, 4, 4 },
     { "arr_80151410", (void *)arr_80151410, 0x80151410u, 4, 64, sizeof(arr_80151410_t), 423, 0, 0 },
     { "stunt_stats", (void *)stunt_stats, 0x80151410u, 4, 64, sizeof(StuntStat), 2547, 0, 0 },
@@ -461154,19 +457037,19 @@ const NatRoot nat_roots[] = {
     { "unk_80151AE0", (void *)&unk_80151AE0, 0x80151AE0u, 1, 4, 4, -1, 4, 4 },
     { "arr_80151AE8", (void *)arr_80151AE8, 0x80151AE8u, 64, 8, sizeof(arr_80151AE8_t), 436, 0, 0 },
     { "cp_hdr", (void *)&cp_hdr, 0x80151CE8u, 1, 10, sizeof(cp_hdr_t), 437, 0, 0 },
-    { "unk_80151CF2", (void *)&unk_80151CF2, 0x80151CF2u, 1, 2, sizeof(unk_80151CF2_t), 2789, 0, 0 },
+    { "unk_80151CF2", (void *)&unk_80151CF2, 0x80151CF2u, 1, 2, sizeof(unk_80151CF2_t), 2787, 0, 0 },
     { "checkpoint_cells_tail", (void *)checkpoint_cells_tail, 0x80151CF4u, 10, 80, sizeof(CheckpointCellsTail), 2420, 0, 0 },
     { "checkpoints", (void *)checkpoints, 0x80151CF4u, 10, 80, sizeof(Checkpoint), 439, 0, 0 },
-    { "unk_80151D3E", (void *)&unk_80151D3E, 0x80151D3Eu, 1, 2, sizeof(unk_80151D3E_t), 2790, 0, 0 },
-    { "unk_80151D8E", (void *)&unk_80151D8E, 0x80151D8Eu, 1, 2, sizeof(unk_80151D8E_t), 2791, 0, 0 },
-    { "unk_80151DDE", (void *)&unk_80151DDE, 0x80151DDEu, 1, 2, sizeof(unk_80151DDE_t), 2792, 0, 0 },
-    { "unk_80151E2E", (void *)&unk_80151E2E, 0x80151E2Eu, 1, 2, sizeof(unk_80151E2E_t), 2793, 0, 0 },
-    { "unk_80151E7E", (void *)&unk_80151E7E, 0x80151E7Eu, 1, 2, sizeof(unk_80151E7E_t), 2794, 0, 0 },
-    { "unk_80151ECE", (void *)&unk_80151ECE, 0x80151ECEu, 1, 2, sizeof(unk_80151ECE_t), 2795, 0, 0 },
-    { "unk_80151F1E", (void *)&unk_80151F1E, 0x80151F1Eu, 1, 2, sizeof(unk_80151F1E_t), 2796, 0, 0 },
-    { "unk_80151F6E", (void *)&unk_80151F6E, 0x80151F6Eu, 1, 2, sizeof(unk_80151F6E_t), 2797, 0, 0 },
-    { "unk_80151FBE", (void *)&unk_80151FBE, 0x80151FBEu, 1, 2, sizeof(unk_80151FBE_t), 2798, 0, 0 },
-    { "unk_8015200E", (void *)&unk_8015200E, 0x8015200Eu, 1, 2, sizeof(unk_8015200E_t), 2799, 0, 0 },
+    { "unk_80151D3E", (void *)&unk_80151D3E, 0x80151D3Eu, 1, 2, sizeof(unk_80151D3E_t), 2788, 0, 0 },
+    { "unk_80151D8E", (void *)&unk_80151D8E, 0x80151D8Eu, 1, 2, sizeof(unk_80151D8E_t), 2789, 0, 0 },
+    { "unk_80151DDE", (void *)&unk_80151DDE, 0x80151DDEu, 1, 2, sizeof(unk_80151DDE_t), 2790, 0, 0 },
+    { "unk_80151E2E", (void *)&unk_80151E2E, 0x80151E2Eu, 1, 2, sizeof(unk_80151E2E_t), 2791, 0, 0 },
+    { "unk_80151E7E", (void *)&unk_80151E7E, 0x80151E7Eu, 1, 2, sizeof(unk_80151E7E_t), 2792, 0, 0 },
+    { "unk_80151ECE", (void *)&unk_80151ECE, 0x80151ECEu, 1, 2, sizeof(unk_80151ECE_t), 2793, 0, 0 },
+    { "unk_80151F1E", (void *)&unk_80151F1E, 0x80151F1Eu, 1, 2, sizeof(unk_80151F1E_t), 2794, 0, 0 },
+    { "unk_80151F6E", (void *)&unk_80151F6E, 0x80151F6Eu, 1, 2, sizeof(unk_80151F6E_t), 2795, 0, 0 },
+    { "unk_80151FBE", (void *)&unk_80151FBE, 0x80151FBEu, 1, 2, sizeof(unk_80151FBE_t), 2796, 0, 0 },
+    { "unk_8015200E", (void *)&unk_8015200E, 0x8015200Eu, 1, 2, sizeof(unk_8015200E_t), 2797, 0, 0 },
     { "laps_left", (void *)&laps_left, 0x80152014u, 1, 1, 1, -1, 0, 1 },
     { "final_lap", (void *)&final_lap, 0x80152015u, 1, 1, 1, -1, 0, 1 },
     { "lead_time", (void *)&lead_time, 0x80152018u, 1, 4, 4, -1, 8, 4 },
@@ -461202,9 +457085,9 @@ const NatRoot nat_roots[] = {
     { "wheel_contact_avg", (void *)wheel_contact_avg, 0x80152680u, 4, 4, 4, -1, 8, 4 },
     { "unk_80152690", (void *)&unk_80152690, 0x80152690u, 1, 4, 4, -1, 5, 4 },
     { "arr_80152694", (void *)arr_80152694, 0x80152694u, 1, 4, 4, -1, 5, 4 },
-    { "ghost_binds", (void *)ghost_binds, 0x80152698u, 4, 4, sizeof(GhostBind), 2578, 0, 0 },
+    { "ghost_binds", (void *)ghost_binds, 0x80152698u, 4, 4, sizeof(GhostBind), 2576, 0, 0 },
     { "vec", (void *)vec, 0x801526A8u, 4, 12, sizeof(vec_t), 449, 0, 0 },
-    { "unk_801526D8", (void *)&unk_801526D8, 0x801526D8u, 1, 8, sizeof(unk_801526D8_t), 2800, 0, 0 },
+    { "unk_801526D8", (void *)&unk_801526D8, 0x801526D8u, 1, 8, sizeof(unk_801526D8_t), 2798, 0, 0 },
     { "chase_cam", (void *)chase_cam, 0x801526E0u, 4, 4, sizeof(chase_cam_t), 450, 0, 0 },
     { "chase_cam_target", (void *)&chase_cam_target, 0x801526F0u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "chase_cam_801526F8", (void *)chase_cam_801526F8, 0x801526F8u, 4, 4, sizeof(chase_cam_801526F8_t), 451, 0, 0 },
@@ -461218,7 +457101,7 @@ const NatRoot nat_roots[] = {
     { "num_cars", (void *)&num_cars, 0x80152744u, 1, 1, 1, -1, 0, 1 },
     { "clock", (void *)&clock, 0x80152748u, 1, 4, 4, -1, 8, 4 },
     { "ai_count", (void *)&ai_count, 0x8015274Cu, 1, 2, 2, -1, 2, 2 },
-    { "unk_80152750", (void *)&unk_80152750, 0x80152750u, 1, 120, sizeof(unk_80152750_t), 2801, 0, 0 },
+    { "unk_80152750", (void *)&unk_80152750, 0x80152750u, 1, 120, sizeof(unk_80152750_t), 2799, 0, 0 },
     { "rr_count", (void *)&rr_count, 0x80152768u, 1, 4, 4, -1, 4, 4 },
     { "track_801527A4", (void *)&track_801527A4, 0x801527A4u, 1, 17819, sizeof(track_801527A4_t), 453, 0, 0 },
     { "heap", (void *)&heap, 0x801527C8u, 1, 4, sizeof(heap_t), 454, 0, 0 },
@@ -461229,22 +457112,22 @@ const NatRoot nat_roots[] = {
     { "ai_list", (void *)ai_list, 0x80152808u, 8, 2, sizeof(ai_list_t), 455, 0, 0 },
     { "game_car", (void *)game_car, 0x80152818u, 6, 952, sizeof(CarData), 456, 0, 0 },
     { "car_slots_0", (void *)car_slots_0, 0x80152928u, 21, 24, sizeof(CarSlot), 2430, 0, 0 },
-    { "unk_80152928", (void *)&unk_80152928, 0x80152928u, 1, 636, sizeof(unk_80152928_t), 2802, 0, 0 },
+    { "unk_80152928", (void *)&unk_80152928, 0x80152928u, 1, 636, sizeof(unk_80152928_t), 2800, 0, 0 },
     { "car_slots_1", (void *)car_slots_1, 0x80152CE0u, 21, 24, sizeof(CarSlot), 2430, 0, 0 },
-    { "unk_80152CE0", (void *)&unk_80152CE0, 0x80152CE0u, 1, 636, sizeof(unk_80152CE0_t), 2803, 0, 0 },
+    { "unk_80152CE0", (void *)&unk_80152CE0, 0x80152CE0u, 1, 636, sizeof(unk_80152CE0_t), 2801, 0, 0 },
     { "car_slots_2", (void *)car_slots_2, 0x80153098u, 21, 24, sizeof(CarSlot), 2430, 0, 0 },
-    { "unk_80153098", (void *)&unk_80153098, 0x80153098u, 1, 636, sizeof(unk_80153098_t), 2804, 0, 0 },
+    { "unk_80153098", (void *)&unk_80153098, 0x80153098u, 1, 636, sizeof(unk_80153098_t), 2802, 0, 0 },
     { "car_slots_3", (void *)car_slots_3, 0x80153450u, 21, 24, sizeof(CarSlot), 2430, 0, 0 },
-    { "unk_80153450", (void *)&unk_80153450, 0x80153450u, 1, 636, sizeof(unk_80153450_t), 2805, 0, 0 },
+    { "unk_80153450", (void *)&unk_80153450, 0x80153450u, 1, 636, sizeof(unk_80153450_t), 2803, 0, 0 },
     { "car_slots_4", (void *)car_slots_4, 0x80153808u, 21, 24, sizeof(CarSlot), 2430, 0, 0 },
-    { "unk_80153808", (void *)&unk_80153808, 0x80153808u, 1, 636, sizeof(unk_80153808_t), 2806, 0, 0 },
+    { "unk_80153808", (void *)&unk_80153808, 0x80153808u, 1, 636, sizeof(unk_80153808_t), 2804, 0, 0 },
     { "car_slots_5", (void *)car_slots_5, 0x80153BC0u, 21, 24, sizeof(CarSlot), 2430, 0, 0 },
-    { "unk_80153BC0", (void *)&unk_80153BC0, 0x80153BC0u, 1, 704, sizeof(unk_80153BC0_t), 2807, 0, 0 },
+    { "unk_80153BC0", (void *)&unk_80153BC0, 0x80153BC0u, 1, 704, sizeof(unk_80153BC0_t), 2805, 0, 0 },
     { "unk_80153E80", (void *)&unk_80153E80, 0x80153E80u, 1, 4, 4, -1, 5, 4 },
     { "ai_sched_row", (void *)&ai_sched_row, 0x80153E84u, 1, 2, 2, -1, 2, 2 },
     { "slots", (void *)slots, 0x80153E88u, 14, 8, sizeof(SlotStatus), 457, 0, 0 },
     { "arr_80153EF8", (void *)arr_80153EF8, 0x80153EF8u, 4, 4, 4, -1, 5, 4 },
-    { "unk_80153F10", (void *)&unk_80153F10, 0x80153F10u, 1, 6, sizeof(unk_80153F10_t), 2808, 0, 0 },
+    { "unk_80153F10", (void *)&unk_80153F10, 0x80153F10u, 1, 6, sizeof(unk_80153F10_t), 2806, 0, 0 },
     { "unk_80153F12", (void *)&unk_80153F12, 0x80153F12u, 1, 2, 2, -1, 3, 2 },
     { "unk_80153F18", (void *)&unk_80153F18, 0x80153F18u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "unk_80153F1C", (void *)&unk_80153F1C, 0x80153F1Cu, 1, 4, 4, -1, 5, 4 },
@@ -461258,18 +457141,18 @@ const NatRoot nat_roots[] = {
     { "prompt_boxes", (void *)prompt_boxes, 0x80153FD8u, 8, 44, sizeof(PromptBox), 2431, 0, 0 },
     { "ai_base", (void *)ai_base, 0x80154138u, 6, 12, sizeof(ai_base_t), 460, 0, 0 },
     { "unk_80154182", (void *)&unk_80154182, 0x80154182u, 1, 2, 2, -1, 2, 2 },
-    { "unk_80154188", (void *)&unk_80154188, 0x80154188u, 1, 12, sizeof(unk_80154188_t), 2809, 0, 0 },
+    { "unk_80154188", (void *)&unk_80154188, 0x80154188u, 1, 12, sizeof(unk_80154188_t), 2807, 0, 0 },
     { "unk_8015418C", (void *)unk_8015418C, 0x8015418Cu, 4, 1, 1, -1, 0, 1 },
     { "race_hud", (void *)&race_hud, 0x80154198u, 1, 12, sizeof(race_hud_t), 2337, 0, 0 },
     { "players_hud_blit", (void *)&players_hud_blit, 0x801541A4u, 1, 4, 4, -1, 4, 4 },
-    { "hud_coin_icon", (void *)hud_coin_icon, 0x801541A8u, 8, 52, sizeof(CoinIcon), 2583, 0, 0 },
+    { "hud_coin_icon", (void *)hud_coin_icon, 0x801541A8u, 8, 52, sizeof(CoinIcon), 2581, 0, 0 },
     { "debug_spawn_section", (void *)&debug_spawn_section, 0x80154348u, 1, 2, 2, -1, 2, 2 },
     { "rumble_box", (void *)rumble_box, 0x80154350u, 5, 4, 4, -1, 4, 4 },
     { "arr_80154368", (void *)arr_80154368, 0x80154368u, 10, 4, 4, -1, 5, 4 },
     { "respawn_settle_time", (void *)&respawn_settle_time, 0x80154390u, 1, 4, 4, -1, 8, 4 },
     { "unk_80154394", (void *)&unk_80154394, 0x80154394u, 1, 4, 4, -1, 4, 4 },
     { "unk_80154398", (void *)&unk_80154398, 0x80154398u, 1, 2, 2, -1, 3, 2 },
-    { "unk_8015439C", (void *)&unk_8015439C, 0x8015439Cu, 1, 45, sizeof(unk_8015439C_t), 2810, 0, 0 },
+    { "unk_8015439C", (void *)&unk_8015439C, 0x8015439Cu, 1, 45, sizeof(unk_8015439C_t), 2808, 0, 0 },
     { "unk_801543A0", (void *)&unk_801543A0, 0x801543A0u, 1, 4, 4, -1, 4, 4 },
     { "unk_801543A4", (void *)&unk_801543A4, 0x801543A4u, 1, 2, 2, -1, 3, 2 },
     { "unk_801543A8", (void *)&unk_801543A8, 0x801543A8u, 1, 4, 4, -1, 5, 4 },
@@ -461303,7 +457186,7 @@ const NatRoot nat_roots[] = {
     { "arr_80155178", (void *)arr_80155178, 0x80155178u, 4, 12, sizeof(arr_80155178_t), 468, 0, 0 },
     { "arr_801551A8", (void *)arr_801551A8, 0x801551A8u, 4, 12, sizeof(arr_801551A8_t), 469, 0, 0 },
     { "chase_follow_timer", (void *)chase_follow_timer, 0x801551D8u, 4, 4, sizeof(chase_follow_timer_t), 470, 0, 0 },
-    { "unk_801551EC", (void *)&unk_801551EC, 0x801551ECu, 1, 156, sizeof(unk_801551EC_t), 2811, 0, 0 },
+    { "unk_801551EC", (void *)&unk_801551EC, 0x801551ECu, 1, 156, sizeof(unk_801551EC_t), 2809, 0, 0 },
     { "arr_80155210", (void *)arr_80155210, 0x80155210u, 4, 4, 4, -1, 8, 4 },
     { "skid_pool", (void *)&skid_pool, 0x80155220u, 1, 24, sizeof(SkidPool), 2421, 0, 0 },
     { "unk_80155220", (void *)&unk_80155220, 0x80155220u, 1, 1, 1, -1, 1, 1 },
@@ -461333,12 +457216,12 @@ const NatRoot nat_roots[] = {
     { "unk_80156A14", (void *)&unk_80156A14, 0x80156A14u, 1, 4, 4, -1, 5, 4 },
     { "unk_80156A90", (void *)&unk_80156A90, 0x80156A90u, 1, 4, 4, -1, 5, 4 },
     { "unk_80156B0C", (void *)&unk_80156B0C, 0x80156B0Cu, 1, 4, 4, -1, 5, 4 },
-    { "unk_80156B88", (void *)&unk_80156B88, 0x80156B88u, 1, 96, sizeof(unk_80156B88_t), 2812, 0, 0 },
+    { "unk_80156B88", (void *)&unk_80156B88, 0x80156B88u, 1, 96, sizeof(unk_80156B88_t), 2810, 0, 0 },
     { "xform_count", (void *)&xform_count, 0x80156BACu, 1, 4, 4, -1, 4, 4 },
     { "xform_peak", (void *)&xform_peak, 0x80156BD0u, 1, 4, 4, -1, 4, 4 },
     { "taskrec", (void *)taskrec, 0x80156BE0u, 2, 128, sizeof(taskrec_t), 477, 0, 0 },
-    { "unk_80156C3C", (void *)&unk_80156C3C, 0x80156C3Cu, 1, 44, sizeof(unk_80156C3C_t), 2813, 0, 0 },
-    { "unk_80156CBC", (void *)&unk_80156CBC, 0x80156CBCu, 1, 120, sizeof(unk_80156CBC_t), 2814, 0, 0 },
+    { "unk_80156C3C", (void *)&unk_80156C3C, 0x80156C3Cu, 1, 44, sizeof(unk_80156C3C_t), 2811, 0, 0 },
+    { "unk_80156CBC", (void *)&unk_80156CBC, 0x80156CBCu, 1, 120, sizeof(unk_80156CBC_t), 2812, 0, 0 },
     { "pads", (void *)pads, 0x80156CF0u, 4, 16, sizeof(PadState), 478, 0, 0 },
     { "arr_80156D38", (void *)arr_80156D38, 0x80156D38u, 64, 20, sizeof(ResSlot), 2471, 0, 0 },
     { "g_mode_addr", (void *)&g_mode_addr, 0x80157238u, 1, 4, 4, -1, 4, 4 },
@@ -461383,7 +457266,7 @@ const NatRoot nat_roots[] = {
     { "prim_pool", (void *)&prim_pool, 0x801613B4u, 1, 4, sizeof(prim_pool_t), 489, 0, 0 },
     { "scene_801613B8", (void *)&scene_801613B8, 0x801613B8u, 1, 4, sizeof(scene_801613B8_t), 485, 0, 0 },
     { "los", (void *)los, 0x801613C0u, 4, 4, 1, -1, 1, 1 },
-    { "unk_801613C1", (void *)&unk_801613C1, 0x801613C1u, 1, 15, sizeof(unk_801613C1_t), 2815, 0, 0 },
+    { "unk_801613C1", (void *)&unk_801613C1, 0x801613C1u, 1, 15, sizeof(unk_801613C1_t), 2813, 0, 0 },
     { "arr_801613D0", (void *)arr_801613D0, 0x801613D0u, 12, 2, 2, -1, 2, 2 },
     { "unk_801613E8", (void *)&unk_801613E8, 0x801613E8u, 1, 1, 1, -1, 0, 1 },
     { "look_mtx", (void *)&look_mtx, 0x801613F0u, 1, 64, sizeof(Mtx4F), 2436, 0, 0 },
@@ -461391,27 +457274,27 @@ const NatRoot nat_roots[] = {
     { "vtx_cursor", (void *)&vtx_cursor, 0x80161434u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "unk_80161438", (void *)&unk_80161438, 0x80161438u, 1, 24, sizeof(unk_80161438_t), 2346, 0, 0 },
     { "resurrect_nodes", (void *)resurrect_nodes, 0x80161450u, 34, 12, sizeof(resurrect_nodes_t), 490, 0, 0 },
-    { "unk_801615E8", (void *)&unk_801615E8, 0x801615E8u, 1, 333, sizeof(unk_801615E8_t), 2816, 0, 0 },
+    { "unk_801615E8", (void *)&unk_801615E8, 0x801615E8u, 1, 333, sizeof(unk_801615E8_t), 2814, 0, 0 },
     { "unk_801615EA", (void *)&unk_801615EA, 0x801615EAu, 1, 2, 2, -1, 2, 2 },
     { "unk_8016169A", (void *)&unk_8016169A, 0x8016169Au, 1, 2, 2, -1, 2, 2 },
     { "unk_801616A5", (void *)unk_801616A5, 0x801616A5u, 25, 1, 1, -1, 1, 1 },
     { "unk_8016172A", (void *)&unk_8016172A, 0x8016172Au, 1, 2, 2, -1, 2, 2 },
     { "unk_80161735", (void *)unk_80161735, 0x80161735u, 105, 1, 1, -1, 1, 1 },
-    { "unk_801617A0", (void *)&unk_801617A0, 0x801617A0u, 1, 132, sizeof(unk_801617A0_t), 2817, 0, 0 },
+    { "unk_801617A0", (void *)&unk_801617A0, 0x801617A0u, 1, 132, sizeof(unk_801617A0_t), 2815, 0, 0 },
     { "unk_80161818", (void *)&unk_80161818, 0x80161818u, 1, 2, 2, -1, 2, 2 },
     { "unk_8016181A", (void *)&unk_8016181A, 0x8016181Au, 1, 2, 2, -1, 2, 2 },
     { "unk_80161824", (void *)unk_80161824, 0x80161824u, 250, 1, 1, -1, 1, 1 },
-    { "unk_80161920", (void *)&unk_80161920, 0x80161920u, 1, 257, sizeof(unk_80161920_t), 2818, 0, 0 },
+    { "unk_80161920", (void *)&unk_80161920, 0x80161920u, 1, 257, sizeof(unk_80161920_t), 2816, 0, 0 },
     { "unk_80161922", (void *)&unk_80161922, 0x80161922u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161923", (void *)&unk_80161923, 0x80161923u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161A21", (void *)unk_80161A21, 0x80161A21u, 73, 1, 1, -1, 1, 1 },
     { "unk_80161A6A", (void *)&unk_80161A6A, 0x80161A6Au, 1, 2, 2, -1, 2, 2 },
-    { "unk_80161A6C", (void *)&unk_80161A6C, 0x80161A6Cu, 1, 261, sizeof(unk_80161A6C_t), 2819, 0, 0 },
+    { "unk_80161A6C", (void *)&unk_80161A6C, 0x80161A6Cu, 1, 261, sizeof(unk_80161A6C_t), 2817, 0, 0 },
     { "unk_80161A72", (void *)&unk_80161A72, 0x80161A72u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161A73", (void *)&unk_80161A73, 0x80161A73u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161B4A", (void *)&unk_80161B4A, 0x80161B4Au, 1, 2, 2, -1, 2, 2 },
     { "unk_80161B71", (void *)unk_80161B71, 0x80161B71u, 237, 1, 1, -1, 1, 1 },
-    { "unk_80161C60", (void *)&unk_80161C60, 0x80161C60u, 1, 702, sizeof(unk_80161C60_t), 2820, 0, 0 },
+    { "unk_80161C60", (void *)&unk_80161C60, 0x80161C60u, 1, 702, sizeof(unk_80161C60_t), 2818, 0, 0 },
     { "unk_80161CCA", (void *)&unk_80161CCA, 0x80161CCAu, 1, 2, 2, -1, 2, 2 },
     { "unk_80161CDA", (void *)&unk_80161CDA, 0x80161CDAu, 1, 2, 2, -1, 2, 2 },
     { "unk_80161CE2", (void *)&unk_80161CE2, 0x80161CE2u, 1, 1, 1, -1, 1, 1 },
@@ -461429,7 +457312,7 @@ const NatRoot nat_roots[] = {
     { "unk_80161F02", (void *)&unk_80161F02, 0x80161F02u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161F03", (void *)&unk_80161F03, 0x80161F03u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161F20", (void *)unk_80161F20, 0x80161F20u, 94, 1, 1, -1, 1, 1 },
-    { "unk_80161F80", (void *)&unk_80161F80, 0x80161F80u, 1, 718, sizeof(unk_80161F80_t), 2821, 0, 0 },
+    { "unk_80161F80", (void *)&unk_80161F80, 0x80161F80u, 1, 718, sizeof(unk_80161F80_t), 2819, 0, 0 },
     { "unk_80161FF2", (void *)&unk_80161FF2, 0x80161FF2u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161FF3", (void *)&unk_80161FF3, 0x80161FF3u, 1, 1, 1, -1, 1, 1 },
     { "unk_80161FF8", (void *)&unk_80161FF8, 0x80161FF8u, 1, 2, 2, -1, 2, 2 },
@@ -461453,7 +457336,7 @@ const NatRoot nat_roots[] = {
     { "unk_801621E2", (void *)&unk_801621E2, 0x801621E2u, 1, 1, 1, -1, 1, 1 },
     { "unk_801621E3", (void *)&unk_801621E3, 0x801621E3u, 1, 1, 1, -1, 1, 1 },
     { "unk_80162250", (void *)unk_80162250, 0x80162250u, 78, 1, 1, -1, 1, 1 },
-    { "unk_801622A0", (void *)&unk_801622A0, 0x801622A0u, 1, 1822, sizeof(unk_801622A0_t), 2822, 0, 0 },
+    { "unk_801622A0", (void *)&unk_801622A0, 0x801622A0u, 1, 1822, sizeof(unk_801622A0_t), 2820, 0, 0 },
     { "unk_801622A6", (void *)&unk_801622A6, 0x801622A6u, 1, 1, 1, -1, 1, 1 },
     { "unk_801622A7", (void *)&unk_801622A7, 0x801622A7u, 1, 1, 1, -1, 1, 1 },
     { "unk_8016235C", (void *)&unk_8016235C, 0x8016235Cu, 1, 2, 2, -1, 2, 2 },
@@ -461498,7 +457381,7 @@ const NatRoot nat_roots[] = {
     { "unk_80162952", (void *)&unk_80162952, 0x80162952u, 1, 1, 1, -1, 1, 1 },
     { "unk_80162953", (void *)&unk_80162953, 0x80162953u, 1, 1, 1, -1, 1, 1 },
     { "unk_801629C0", (void *)unk_801629C0, 0x801629C0u, 158, 1, 1, -1, 1, 1 },
-    { "unk_80162A60", (void *)&unk_80162A60, 0x80162A60u, 1, 1272, sizeof(unk_80162A60_t), 2823, 0, 0 },
+    { "unk_80162A60", (void *)&unk_80162A60, 0x80162A60u, 1, 1272, sizeof(unk_80162A60_t), 2821, 0, 0 },
     { "unk_80162A76", (void *)&unk_80162A76, 0x80162A76u, 1, 1, 1, -1, 1, 1 },
     { "unk_80162A77", (void *)&unk_80162A77, 0x80162A77u, 1, 1, 1, -1, 1, 1 },
     { "unk_80162AE0", (void *)&unk_80162AE0, 0x80162AE0u, 1, 1, 1, -1, 1, 1 },
@@ -461531,7 +457414,7 @@ const NatRoot nat_roots[] = {
     { "unk_80162F0A", (void *)&unk_80162F0A, 0x80162F0Au, 1, 2, 2, -1, 2, 2 },
     { "unk_80162F26", (void *)&unk_80162F26, 0x80162F26u, 1, 1, 1, -1, 1, 1 },
     { "unk_80162F27", (void *)&unk_80162F27, 0x80162F27u, 1, 1, 1, -1, 1, 1 },
-    { "unk_8016DC98", (void *)&unk_8016DC98, 0x8016DC98u, 1, 6976, sizeof(unk_8016DC98_t), 2824, 0, 0 },
+    { "unk_8016DC98", (void *)&unk_8016DC98, 0x8016DC98u, 1, 6976, sizeof(unk_8016DC98_t), 2822, 0, 0 },
     { "unk_8016DCAA", (void *)&unk_8016DCAA, 0x8016DCAAu, 1, 2, 2, -1, 2, 2 },
     { "unk_8016DCC8", (void *)&unk_8016DCC8, 0x8016DCC8u, 1, 2, 2, -1, 2, 2 },
     { "unk_8016DCCA", (void *)&unk_8016DCCA, 0x8016DCCAu, 1, 2, 2, -1, 2, 2 },
@@ -461791,7 +457674,7 @@ const NatRoot nat_roots[] = {
     { "unk_8016F7B7", (void *)&unk_8016F7B7, 0x8016F7B7u, 1, 1, 1, -1, 1, 1 },
     { "unk_8016F7D2", (void *)&unk_8016F7D2, 0x8016F7D2u, 1, 1, 1, -1, 1, 1 },
     { "unk_8016F7D3", (void *)&unk_8016F7D3, 0x8016F7D3u, 1, 1, 1, -1, 1, 1 },
-    { "unk_8017A498", (void *)&unk_8017A498, 0x8017A498u, 1, 64, sizeof(unk_8017A498_t), 2825, 0, 0 },
+    { "unk_8017A498", (void *)&unk_8017A498, 0x8017A498u, 1, 64, sizeof(unk_8017A498_t), 2823, 0, 0 },
     { "unk_8017A49C", (void *)&unk_8017A49C, 0x8017A49Cu, 1, 4, 4, -1, 5, 4 },
     { "track_render_8017A4B0", (void *)&track_render_8017A4B0, 0x8017A4B0u, 1, 4, sizeof(track_render_8017A4B0_t), 281, 0, 0 },
     { "tail_lock", (void *)&tail_lock, 0x8017A4D8u, 1, 1, 1, -1, 0, 1 },
@@ -461802,9 +457685,9 @@ const NatRoot nat_roots[] = {
     { "unk_8017A634", (void *)&unk_8017A634, 0x8017A634u, 1, 1, 1, -1, 0, 1 },
     { "scene_ortho_state", (void *)&scene_ortho_state, 0x8017A638u, 1, 4, 4, -1, 4, 4 },
     { "split_layout", (void *)&split_layout, 0x8017A63Cu, 1, 1, 1, -1, 0, 1 },
-    { "unk_8017A640", (void *)&unk_8017A640, 0x8017A640u, 1, 2167, sizeof(unk_8017A640_t), 2826, 0, 0 },
+    { "unk_8017A640", (void *)&unk_8017A640, 0x8017A640u, 1, 2167, sizeof(unk_8017A640_t), 2824, 0, 0 },
     { "unk_8017A650", (void *)&unk_8017A650, 0x8017A650u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8019D4E0", (void *)&unk_8019D4E0, 0x8019D4E0u, 1, 12, sizeof(unk_8019D4E0_t_1), 2827, 0, 0 },
+    { "unk_8019D4E0", (void *)&unk_8019D4E0, 0x8019D4E0u, 1, 12, sizeof(unk_8019D4E0_t_1), 2825, 0, 0 },
     { "unk_8019D4E4", (void *)&unk_8019D4E4, 0x8019D4E4u, 1, 4, 4, -1, 5, 4 },
     { "unk_8019D4EC", (void *)&unk_8019D4EC, 0x8019D4ECu, 1, 4, 4, -1, 5, 4 },
     { "unk_8019D4F0", (void *)&unk_8019D4F0, 0x8019D4F0u, 1, 4, 4, -1, 5, 4 },
@@ -461815,7 +457698,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A0760", (void *)&unk_801A0760, 0x801A0760u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A0764", (void *)&unk_801A0764, 0x801A0764u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A0766", (void *)&unk_801A0766, 0x801A0766u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A0768", (void *)&unk_801A0768, 0x801A0768u, 1, 114, sizeof(unk_801A0768_t), 2828, 0, 0 },
+    { "unk_801A0768", (void *)&unk_801A0768, 0x801A0768u, 1, 114, sizeof(unk_801A0768_t), 2826, 0, 0 },
     { "unk_801A07AC", (void *)&unk_801A07AC, 0x801A07ACu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A07AE", (void *)&unk_801A07AE, 0x801A07AEu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A07B0", (void *)&unk_801A07B0, 0x801A07B0u, 1, 2, 2, -1, 3, 2 },
@@ -461866,7 +457749,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A0F80", (void *)&unk_801A0F80, 0x801A0F80u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A0F84", (void *)&unk_801A0F84, 0x801A0F84u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A0F86", (void *)&unk_801A0F86, 0x801A0F86u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A0F88", (void *)&unk_801A0F88, 0x801A0F88u, 1, 104, sizeof(unk_801A0F88_t_1), 2829, 0, 0 },
+    { "unk_801A0F88", (void *)&unk_801A0F88, 0x801A0F88u, 1, 104, sizeof(unk_801A0F88_t_1), 2827, 0, 0 },
     { "unk_801A0FC8", (void *)&unk_801A0FC8, 0x801A0FC8u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A0FCA", (void *)&unk_801A0FCA, 0x801A0FCAu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A0FCC", (void *)&unk_801A0FCC, 0x801A0FCCu, 1, 2, 2, -1, 3, 2 },
@@ -461893,7 +457776,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A1053", (void *)&unk_801A1053, 0x801A1053u, 1, 1, 1, -1, 1, 1 },
     { "unk_801A105A", (void *)&unk_801A105A, 0x801A105Au, 1, 1, 1, -1, 1, 1 },
     { "unk_801A105B", (void *)&unk_801A105B, 0x801A105Bu, 1, 1, 1, -1, 1, 1 },
-    { "unk_801A1076", (void *)&unk_801A1076, 0x801A1076u, 1, 260, sizeof(unk_801A1076_t), 2830, 0, 0 },
+    { "unk_801A1076", (void *)&unk_801A1076, 0x801A1076u, 1, 260, sizeof(unk_801A1076_t), 2828, 0, 0 },
     { "unk_801A10F8", (void *)&unk_801A10F8, 0x801A10F8u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A10FC", (void *)&unk_801A10FC, 0x801A10FCu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A10FE", (void *)&unk_801A10FE, 0x801A10FEu, 1, 2, 2, -1, 3, 2 },
@@ -461944,7 +457827,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A1420", (void *)&unk_801A1420, 0x801A1420u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A1424", (void *)&unk_801A1424, 0x801A1424u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1426", (void *)&unk_801A1426, 0x801A1426u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A1428", (void *)&unk_801A1428, 0x801A1428u, 1, 116, sizeof(unk_801A1428_t_1), 2831, 0, 0 },
+    { "unk_801A1428", (void *)&unk_801A1428, 0x801A1428u, 1, 116, sizeof(unk_801A1428_t_1), 2829, 0, 0 },
     { "unk_801A146C", (void *)&unk_801A146C, 0x801A146Cu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1470", (void *)&unk_801A1470, 0x801A1470u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1474", (void *)&unk_801A1474, 0x801A1474u, 1, 2, 2, -1, 3, 2 },
@@ -461994,7 +457877,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A19D8", (void *)&unk_801A19D8, 0x801A19D8u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A19DC", (void *)&unk_801A19DC, 0x801A19DCu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A19DE", (void *)&unk_801A19DE, 0x801A19DEu, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A19E0", (void *)&unk_801A19E0, 0x801A19E0u, 1, 338, sizeof(unk_801A19E0_t_1), 2832, 0, 0 },
+    { "unk_801A19E0", (void *)&unk_801A19E0, 0x801A19E0u, 1, 338, sizeof(unk_801A19E0_t_1), 2830, 0, 0 },
     { "unk_801A1A90", (void *)&unk_801A1A90, 0x801A1A90u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1A94", (void *)&unk_801A1A94, 0x801A1A94u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1A98", (void *)&unk_801A1A98, 0x801A1A98u, 1, 2, 2, -1, 3, 2 },
@@ -462003,7 +457886,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A1EB0", (void *)&unk_801A1EB0, 0x801A1EB0u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A1EB4", (void *)&unk_801A1EB4, 0x801A1EB4u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1EB6", (void *)&unk_801A1EB6, 0x801A1EB6u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A1EB8", (void *)&unk_801A1EB8, 0x801A1EB8u, 1, 92, sizeof(unk_801A1EB8_t), 2833, 0, 0 },
+    { "unk_801A1EB8", (void *)&unk_801A1EB8, 0x801A1EB8u, 1, 92, sizeof(unk_801A1EB8_t), 2831, 0, 0 },
     { "unk_801A1EEC", (void *)&unk_801A1EEC, 0x801A1EECu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1EF0", (void *)&unk_801A1EF0, 0x801A1EF0u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1EF4", (void *)&unk_801A1EF4, 0x801A1EF4u, 1, 2, 2, -1, 3, 2 },
@@ -462012,7 +457895,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A1FB4", (void *)&unk_801A1FB4, 0x801A1FB4u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A1FB8", (void *)&unk_801A1FB8, 0x801A1FB8u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1FBA", (void *)&unk_801A1FBA, 0x801A1FBAu, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A1FBC", (void *)&unk_801A1FBC, 0x801A1FBCu, 1, 82, sizeof(unk_801A1FBC_t_1), 2834, 0, 0 },
+    { "unk_801A1FBC", (void *)&unk_801A1FBC, 0x801A1FBCu, 1, 82, sizeof(unk_801A1FBC_t_1), 2832, 0, 0 },
     { "unk_801A1FEC", (void *)&unk_801A1FEC, 0x801A1FECu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1FF0", (void *)&unk_801A1FF0, 0x801A1FF0u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A1FF4", (void *)&unk_801A1FF4, 0x801A1FF4u, 1, 2, 2, -1, 3, 2 },
@@ -462020,7 +457903,7 @@ const NatRoot nat_roots[] = {
     { "fx_descriptors_801A2014", (void *)fx_descriptors_801A2014, 0x801A2014u, 17, 12, sizeof(FxDescriptor), 2410, 0, 0 },
     { "unk_801A20E0", (void *)&unk_801A20E0, 0x801A20E0u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A20E4", (void *)&unk_801A20E4, 0x801A20E4u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A20E8", (void *)&unk_801A20E8, 0x801A20E8u, 1, 277, sizeof(unk_801A20E8_t), 2835, 0, 0 },
+    { "unk_801A20E8", (void *)&unk_801A20E8, 0x801A20E8u, 1, 277, sizeof(unk_801A20E8_t), 2833, 0, 0 },
     { "unk_801A2118", (void *)&unk_801A2118, 0x801A2118u, 1, 2, 2, -1, 3, 2 },
     { "rec23", (void *)rec23, 0x801A2125u, 22, 12, sizeof(rec23_t), 712, 0, 0 },
     { "unk_801A2240", (void *)unk_801A2240, 0x801A2240u, 90, 4, 4, -1, 5, 4 },
@@ -462048,7 +457931,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A28F4", (void *)&unk_801A28F4, 0x801A28F4u, 1, 2, 2, -1, 3, 2 },
     { "rec29", (void *)rec29, 0x801A2928u, 1, 48, sizeof(rec29_t), 718, 0, 0 },
     { "unk_801A2930", (void *)unk_801A2930, 0x801A2930u, 36, 4, 4, -1, 5, 4 },
-    { "unk_801A29E8", (void *)&unk_801A29E8, 0x801A29E8u, 1, 6, sizeof(unk_801A29E8_t), 2836, 0, 0 },
+    { "unk_801A29E8", (void *)&unk_801A29E8, 0x801A29E8u, 1, 6, sizeof(unk_801A29E8_t), 2834, 0, 0 },
     { "unk_801A2A50", (void *)&unk_801A2A50, 0x801A2A50u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A2A54", (void *)&unk_801A2A54, 0x801A2A54u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A2A78", (void *)&unk_801A2A78, 0x801A2A78u, 1, 4, 4, -1, 5, 4 },
@@ -462083,7 +457966,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A35E8", (void *)&unk_801A35E8, 0x801A35E8u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A35EC", (void *)&unk_801A35EC, 0x801A35ECu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A35F0", (void *)unk_801A35F0, 0x801A35F0u, 102, 4, 4, -1, 5, 4 },
-    { "unk_801A37C0", (void *)&unk_801A37C0, 0x801A37C0u, 1, 134, sizeof(unk_801A37C0_t), 2837, 0, 0 },
+    { "unk_801A37C0", (void *)&unk_801A37C0, 0x801A37C0u, 1, 134, sizeof(unk_801A37C0_t), 2835, 0, 0 },
     { "unk_801A3848", (void *)unk_801A3848, 0x801A3848u, 16, 4, 4, -1, 5, 4 },
     { "unk_801A38F0", (void *)&unk_801A38F0, 0x801A38F0u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A38F4", (void *)&unk_801A38F4, 0x801A38F4u, 1, 2, 2, -1, 3, 2 },
@@ -462101,26 +457984,26 @@ const NatRoot nat_roots[] = {
     { "unk_801A3D54", (void *)&unk_801A3D54, 0x801A3D54u, 1, 2, 2, -1, 3, 2 },
     { "rec42", (void *)rec42, 0x801A3DB8u, 11, 48, sizeof(rec42_t), 731, 0, 0 },
     { "unk_801A3FA0", (void *)unk_801A3FA0, 0x801A3FA0u, 88, 4, 4, -1, 5, 4 },
-    { "unk_801A4128", (void *)&unk_801A4128, 0x801A4128u, 1, 54, sizeof(unk_801A4128_t), 2838, 0, 0 },
+    { "unk_801A4128", (void *)&unk_801A4128, 0x801A4128u, 1, 54, sizeof(unk_801A4128_t), 2836, 0, 0 },
     { "unk_801A4160", (void *)unk_801A4160, 0x801A4160u, 222, 4, 4, -1, 5, 4 },
     { "rec44", (void *)rec44, 0x801A44D8u, 12, 48, sizeof(rec44_t), 733, 0, 0 },
     { "unk_801A4570", (void *)unk_801A4570, 0x801A4570u, 10, 4, 4, -1, 5, 4 },
     { "unk_801A46F0", (void *)unk_801A46F0, 0x801A46F0u, 56, 4, 4, -1, 5, 4 },
-    { "unk_801A4808", (void *)&unk_801A4808, 0x801A4808u, 1, 6, sizeof(unk_801A4808_t), 2839, 0, 0 },
+    { "unk_801A4808", (void *)&unk_801A4808, 0x801A4808u, 1, 6, sizeof(unk_801A4808_t), 2837, 0, 0 },
     { "unk_801A4810", (void *)unk_801A4810, 0x801A4810u, 78, 4, 4, -1, 5, 4 },
     { "rec46", (void *)rec46, 0x801A4948u, 15, 48, sizeof(rec46_t), 735, 0, 0 },
     { "unk_801A49E0", (void *)unk_801A49E0, 0x801A49E0u, 8, 4, 4, -1, 5, 4 },
     { "unk_801A4A06", (void *)&unk_801A4A06, 0x801A4A06u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A4A9E", (void *)&unk_801A4A9E, 0x801A4A9Eu, 1, 34, sizeof(unk_801A4A9E_t), 2840, 0, 0 },
+    { "unk_801A4A9E", (void *)&unk_801A4A9E, 0x801A4A9Eu, 1, 34, sizeof(unk_801A4A9E_t), 2838, 0, 0 },
     { "unk_801A4C80", (void *)&unk_801A4C80, 0x801A4C80u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A4C84", (void *)&unk_801A4C84, 0x801A4C84u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A4CB8", (void *)&unk_801A4CB8, 0x801A4CB8u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A4CBC", (void *)&unk_801A4CBC, 0x801A4CBCu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A4CC0", (void *)unk_801A4CC0, 0x801A4CC0u, 68, 4, 4, -1, 5, 4 },
-    { "unk_801A4E30", (void *)&unk_801A4E30, 0x801A4E30u, 1, 6, sizeof(unk_801A4E30_t), 2841, 0, 0 },
+    { "unk_801A4E30", (void *)&unk_801A4E30, 0x801A4E30u, 1, 6, sizeof(unk_801A4E30_t), 2839, 0, 0 },
     { "rec48", (void *)rec48, 0x801A4EA0u, 1, 104, sizeof(rec48_t), 737, 0, 0 },
     { "unk_801A4EA8", (void *)unk_801A4EA8, 0x801A4EA8u, 52, 4, 4, -1, 5, 4 },
-    { "unk_801A4FD8", (void *)&unk_801A4FD8, 0x801A4FD8u, 1, 6, sizeof(unk_801A4FD8_t), 2842, 0, 0 },
+    { "unk_801A4FD8", (void *)&unk_801A4FD8, 0x801A4FD8u, 1, 6, sizeof(unk_801A4FD8_t), 2840, 0, 0 },
     { "unk_801A4FE0", (void *)unk_801A4FE0, 0x801A4FE0u, 38, 4, 4, -1, 5, 4 },
     { "unk_801A5078", (void *)&unk_801A5078, 0x801A5078u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A507C", (void *)&unk_801A507C, 0x801A507Cu, 1, 2, 2, -1, 3, 2 },
@@ -462139,7 +458022,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A52D4", (void *)&unk_801A52D4, 0x801A52D4u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A52FC", (void *)&unk_801A52FC, 0x801A52FCu, 1, 4, 4, -1, 5, 4 },
     { "unk_801A5300", (void *)&unk_801A5300, 0x801A5300u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A5304", (void *)&unk_801A5304, 0x801A5304u, 1, 104, sizeof(unk_801A5304_t_1), 2843, 0, 0 },
+    { "unk_801A5304", (void *)&unk_801A5304, 0x801A5304u, 1, 104, sizeof(unk_801A5304_t_1), 2841, 0, 0 },
     { "unk_801A530C", (void *)&unk_801A530C, 0x801A530Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_801A5310", (void *)&unk_801A5310, 0x801A5310u, 1, 2, 2, -1, 3, 2 },
     { "unk_801A531C", (void *)&unk_801A531C, 0x801A531Cu, 1, 4, 4, -1, 5, 4 },
@@ -462167,7 +458050,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A6D14", (void *)&unk_801A6D14, 0x801A6D14u, 1, 1, 1, -1, 0, 1 },
     { "unk_801A6D15", (void *)&unk_801A6D15, 0x801A6D15u, 1, 1, 1, -1, 0, 1 },
     { "unk_801A6D16", (void *)&unk_801A6D16, 0x801A6D16u, 1, 1, 1, -1, 1, 1 },
-    { "unk_801A8520", (void *)&unk_801A8520, 0x801A8520u, 1, 12, sizeof(unk_801A8520_t_1), 2844, 0, 0 },
+    { "unk_801A8520", (void *)&unk_801A8520, 0x801A8520u, 1, 12, sizeof(unk_801A8520_t_1), 2842, 0, 0 },
     { "unk_801A8524", (void *)&unk_801A8524, 0x801A8524u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A852C", (void *)&unk_801A852C, 0x801A852Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_801A8530", (void *)&unk_801A8530, 0x801A8530u, 1, 4, 4, -1, 5, 4 },
@@ -462175,7 +458058,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A8535", (void *)&unk_801A8535, 0x801A8535u, 1, 1, 1, -1, 0, 1 },
     { "unk_801A8536", (void *)&unk_801A8536, 0x801A8536u, 1, 1, 1, -1, 1, 1 },
     { "audio_voices", (void *)audio_voices, 0x801A8540u, 32, 104, sizeof(AudioState), 2408, 0, 0 },
-    { "unk_801A9240", (void *)&unk_801A9240, 0x801A9240u, 1, 2031, sizeof(unk_801A9240_t), 2845, 0, 0 },
+    { "unk_801A9240", (void *)&unk_801A9240, 0x801A9240u, 1, 2031, sizeof(unk_801A9240_t), 2843, 0, 0 },
     { "unk_801A9244", (void *)&unk_801A9244, 0x801A9244u, 1, 4, 4, -1, 5, 4 },
     { "unk_801A924C", (void *)&unk_801A924C, 0x801A924Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_801A9250", (void *)&unk_801A9250, 0x801A9250u, 1, 4, 4, -1, 5, 4 },
@@ -462389,7 +458272,7 @@ const NatRoot nat_roots[] = {
     { "unk_801A9A3C", (void *)&unk_801A9A3C, 0x801A9A3Cu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A9A3E", (void *)&unk_801A9A3E, 0x801A9A3Eu, 1, 2, 2, -1, 3, 2 },
     { "unk_801A9C70", (void *)&unk_801A9C70, 0x801A9C70u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801A9C74", (void *)&unk_801A9C74, 0x801A9C74u, 1, 1995, sizeof(unk_801A9C74_t_1), 2846, 0, 0 },
+    { "unk_801A9C74", (void *)&unk_801A9C74, 0x801A9C74u, 1, 1995, sizeof(unk_801A9C74_t_1), 2844, 0, 0 },
     { "unk_801A9C7C", (void *)&unk_801A9C7C, 0x801A9C7Cu, 1, 4, 4, -1, 5, 4 },
     { "rec52", (void *)rec52, 0x801A9CA0u, 25, 80, sizeof(rec52_t), 744, 0, 0 },
     { "unk_801A9CA2", (void *)&unk_801A9CA2, 0x801A9CA2u, 1, 2, 2, -1, 3, 2 },
@@ -462598,7 +458481,7 @@ const NatRoot nat_roots[] = {
     { "unk_801AA44C", (void *)&unk_801AA44C, 0x801AA44Cu, 1, 2, 2, -1, 3, 2 },
     { "unk_801AA44E", (void *)&unk_801AA44E, 0x801AA44Eu, 1, 2, 2, -1, 3, 2 },
     { "unk_801AA680", (void *)&unk_801AA680, 0x801AA680u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801AB0A0", (void *)&unk_801AB0A0, 0x801AB0A0u, 1, 2031, sizeof(unk_801AB0A0_t_1), 2847, 0, 0 },
+    { "unk_801AB0A0", (void *)&unk_801AB0A0, 0x801AB0A0u, 1, 2031, sizeof(unk_801AB0A0_t_1), 2845, 0, 0 },
     { "unk_801AB0A4", (void *)&unk_801AB0A4, 0x801AB0A4u, 1, 4, 4, -1, 5, 4 },
     { "unk_801AB0AC", (void *)&unk_801AB0AC, 0x801AB0ACu, 1, 4, 4, -1, 5, 4 },
     { "unk_801AB0B0", (void *)&unk_801AB0B0, 0x801AB0B0u, 1, 4, 4, -1, 5, 4 },
@@ -462815,7 +458698,7 @@ const NatRoot nat_roots[] = {
     { "unk_801AB89C", (void *)&unk_801AB89C, 0x801AB89Cu, 1, 2, 2, -1, 3, 2 },
     { "unk_801AB89E", (void *)&unk_801AB89E, 0x801AB89Eu, 1, 2, 2, -1, 3, 2 },
     { "unk_801ABAD0", (void *)&unk_801ABAD0, 0x801ABAD0u, 1, 2, 2, -1, 3, 2 },
-    { "unk_801ABAD4", (void *)&unk_801ABAD4, 0x801ABAD4u, 1, 1995, sizeof(unk_801ABAD4_t_1), 2848, 0, 0 },
+    { "unk_801ABAD4", (void *)&unk_801ABAD4, 0x801ABAD4u, 1, 1995, sizeof(unk_801ABAD4_t_1), 2846, 0, 0 },
     { "unk_801ABADC", (void *)&unk_801ABADC, 0x801ABADCu, 1, 4, 4, -1, 5, 4 },
     { "rec54", (void *)rec54, 0x801ABB00u, 25, 80, sizeof(rec54_t), 748, 0, 0 },
     { "unk_801ABB02", (void *)&unk_801ABB02, 0x801ABB02u, 1, 2, 2, -1, 3, 2 },
@@ -463037,7 +458920,7 @@ const NatRoot nat_roots[] = {
     { "unk_801AD1C0", (void *)unk_801AD1C0, 0x801AD1C0u, 74, 4, 4, -1, 5, 4 },
     { "unk_801ADAE0", (void *)unk_801ADAE0, 0x801ADAE0u, 8, 4, 4, -1, 5, 4 },
     { "audio_buffer_nodes", (void *)audio_buffer_nodes, 0x801ADB00u, 96, 20, sizeof(heap_8010FC80_1920), 2386, 0, 0 },
-    { "unk_801AE280", (void *)&unk_801AE280, 0x801AE280u, 1, 12, sizeof(unk_801AE280_t), 2849, 0, 0 },
+    { "unk_801AE280", (void *)&unk_801AE280, 0x801AE280u, 1, 12, sizeof(unk_801AE280_t), 2847, 0, 0 },
     { "unk_801AE284", (void *)&unk_801AE284, 0x801AE284u, 1, 4, 4, -1, 5, 4 },
     { "unk_801AE28C", (void *)&unk_801AE28C, 0x801AE28Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_801AE290", (void *)&unk_801AE290, 0x801AE290u, 1, 4, 4, -1, 5, 4 },
@@ -463052,9 +458935,9 @@ const NatRoot nat_roots[] = {
     { "unk_801B42B4", (void *)&unk_801B42B4, 0x801B42B4u, 1, 1, 1, -1, 0, 1 },
     { "unk_801B42B5", (void *)&unk_801B42B5, 0x801B42B5u, 1, 1, 1, -1, 0, 1 },
     { "unk_801B42B6", (void *)&unk_801B42B6, 0x801B42B6u, 1, 1, 1, -1, 1, 1 },
-    { "unk_802142C0", (void *)&unk_802142C0, 0x802142C0u, 1, 32, sizeof(unk_802142C0_t_1), 2850, 0, 0 },
+    { "unk_802142C0", (void *)&unk_802142C0, 0x802142C0u, 1, 32, sizeof(unk_802142C0_t_1), 2848, 0, 0 },
     { "audio_cache_nodes", (void *)audio_cache_nodes, 0x802142E0u, 257, 24, sizeof(heap_8010FC80_6144), 2388, 0, 0 },
-    { "unk_80215AF8", (void *)&unk_80215AF8, 0x80215AF8u, 1, 7808, sizeof(unk_80215AF8_t), 2851, 0, 0 },
+    { "unk_80215AF8", (void *)&unk_80215AF8, 0x80215AF8u, 1, 7808, sizeof(unk_80215AF8_t), 2849, 0, 0 },
     { "rec57", (void *)rec57, 0x80215B00u, 17, 24, sizeof(rec57_t), 752, 0, 0 },
     { "rec58", (void *)rec58, 0x80215CA4u, 49, 32, sizeof(rec58_t), 753, 0, 0 },
     { "rec59", (void *)rec59, 0x802162C4u, 80, 68, sizeof(rec59_t), 754, 0, 0 },
@@ -463089,13 +458972,13 @@ const NatRoot nat_roots[] = {
     { "unk_802177B4", (void *)unk_802177B4, 0x802177B4u, 1, 8, 4, -1, 5, 4 },
     { "unk_80217828", (void *)unk_80217828, 0x80217828u, 29, 12, 4, -1, 5, 4 },
     { "unk_80217BE0", (void *)unk_80217BE0, 0x80217BE0u, 6, 4, 4, -1, 5, 4 },
-    { "unk_80217BF8", (void *)&unk_80217BF8, 0x80217BF8u, 1, 336, sizeof(unk_80217BF8_t), 2852, 0, 0 },
+    { "unk_80217BF8", (void *)&unk_80217BF8, 0x80217BF8u, 1, 336, sizeof(unk_80217BF8_t), 2850, 0, 0 },
     { "rec62", (void *)rec62, 0x80217C04u, 6, 60, sizeof(rec62_t), 758, 0, 0 },
     { "unk_80217D48", (void *)unk_80217D48, 0x80217D48u, 20, 4, 4, -1, 4, 4 },
-    { "unk_80217D98", (void *)&unk_80217D98, 0x80217D98u, 1, 200, sizeof(unk_80217D98_t), 2853, 0, 0 },
+    { "unk_80217D98", (void *)&unk_80217D98, 0x80217D98u, 1, 200, sizeof(unk_80217D98_t), 2851, 0, 0 },
     { "unk_80217DA4", (void *)unk_80217DA4, 0x80217DA4u, 4, 60, 4, -1, 5, 4 },
     { "unk_80217E60", (void *)unk_80217E60, 0x80217E60u, 38, 4, 4, -1, 8, 4 },
-    { "unk_80217EF8", (void *)&unk_80217EF8, 0x80217EF8u, 1, 108264, sizeof(unk_80217EF8_t), 2854, 0, 0 },
+    { "unk_80217EF8", (void *)&unk_80217EF8, 0x80217EF8u, 1, 108264, sizeof(unk_80217EF8_t), 2852, 0, 0 },
     { "rec63", (void *)rec63, 0x80217F04u, 65, 44, sizeof(rec63_t), 759, 0, 0 },
     { "unk_80218A34", (void *)unk_80218A34, 0x80218A34u, 337, 12, 1, -1, 1, 1 },
     { "rec64", (void *)rec64, 0x80219968u, 18, 12, sizeof(rec64_t), 761, 0, 0 },
@@ -463232,7 +459115,7 @@ const NatRoot nat_roots[] = {
     { "unk_80232660", (void *)unk_80232660, 0x80232660u, 3, 8, 4, -1, 5, 4 },
     { "unk_80232678", (void *)unk_80232678, 0x80232678u, 9, 8, 4, -1, 5, 4 },
     { "rec89", (void *)rec89, 0x802326BCu, 10, 8, sizeof(rec89_t), 786, 0, 0 },
-    { "unk_8023270C", (void *)&unk_8023270C, 0x8023270Cu, 1, 17554, sizeof(unk_8023270C_t), 2855, 0, 0 },
+    { "unk_8023270C", (void *)&unk_8023270C, 0x8023270Cu, 1, 17554, sizeof(unk_8023270C_t), 2853, 0, 0 },
     { "unk_80232710", (void *)unk_80232710, 0x80232710u, 3, 8, 4, -1, 5, 4 },
     { "unk_80232728", (void *)unk_80232728, 0x80232728u, 7, 8, 4, -1, 5, 4 },
     { "unk_80232760", (void *)unk_80232760, 0x80232760u, 9, 8, 4, -1, 5, 4 },
@@ -463371,7 +459254,7 @@ const NatRoot nat_roots[] = {
     { "unk_80236CB0", (void *)unk_80236CB0, 0x80236CB0u, 7, 8, 4, -1, 5, 4 },
     { "unk_80236CE8", (void *)unk_80236CE8, 0x80236CE8u, 7, 8, 4, -1, 5, 4 },
     { "rec109", (void *)rec109, 0x80236D1Cu, 11, 8, sizeof(rec109_t), 806, 0, 0 },
-    { "unk_80236D74", (void *)&unk_80236D74, 0x80236D74u, 1, 11128, sizeof(unk_80236D74_t), 2856, 0, 0 },
+    { "unk_80236D74", (void *)&unk_80236D74, 0x80236D74u, 1, 11128, sizeof(unk_80236D74_t), 2854, 0, 0 },
     { "unk_80236D78", (void *)unk_80236D78, 0x80236D78u, 4, 8, 4, -1, 5, 4 },
     { "unk_80236D98", (void *)unk_80236D98, 0x80236D98u, 14, 8, 4, -1, 5, 4 },
     { "unk_80236DBE", (void *)unk_80236DBE, 0x80236DBEu, 8, 16, 2, -1, 3, 2 },
@@ -463444,7 +459327,7 @@ const NatRoot nat_roots[] = {
     { "rec121", (void *)rec121, 0x80239888u, 4, 24, sizeof(rec121_t), 818, 0, 0 },
     { "rec122", (void *)rec122, 0x802398ECu, 9753, 4, sizeof(rec122_t), 819, 0, 0 },
     { "unk_80243150", (void *)unk_80243150, 0x80243150u, 17, 8, 4, -1, 5, 4 },
-    { "unk_80243154", (void *)&unk_80243154, 0x80243154u, 1, 37786, sizeof(unk_80243154_t), 2857, 0, 0 },
+    { "unk_80243154", (void *)&unk_80243154, 0x80243154u, 1, 37786, sizeof(unk_80243154_t), 2855, 0, 0 },
     { "unk_802431D8", (void *)unk_802431D8, 0x802431D8u, 12, 8, 4, -1, 5, 4 },
     { "unk_80243238", (void *)unk_80243238, 0x80243238u, 12, 8, 4, -1, 5, 4 },
     { "unk_80243298", (void *)unk_80243298, 0x80243298u, 4, 8, 4, -1, 5, 4 },
@@ -463599,7 +459482,7 @@ const NatRoot nat_roots[] = {
     { "unk_8024C4D0", (void *)unk_8024C4D0, 0x8024C4D0u, 4, 8, 4, -1, 5, 4 },
     { "rec152", (void *)rec152, 0x8024C4F0u, 19, 8, sizeof(rec152_t), 854, 0, 0 },
     { "rec154", (void *)rec154, 0x8024C588u, 27, 8, sizeof(rec154_t), 856, 0, 0 },
-    { "unk_8024C660", (void *)&unk_8024C660, 0x8024C660u, 1, 1280, sizeof(unk_8024C660_t), 2858, 0, 0 },
+    { "unk_8024C660", (void *)&unk_8024C660, 0x8024C660u, 1, 1280, sizeof(unk_8024C660_t), 2856, 0, 0 },
     { "rec155", (void *)rec155, 0x8024C664u, 21, 20, sizeof(rec155_t), 857, 0, 0 },
     { "unk_8024C6F8", (void *)unk_8024C6F8, 0x8024C6F8u, 4, 8, 4, -1, 5, 4 },
     { "unk_8024C748", (void *)unk_8024C748, 0x8024C748u, 4, 8, 4, -1, 5, 4 },
@@ -463620,7 +459503,7 @@ const NatRoot nat_roots[] = {
     { "unk_8024CAF0", (void *)unk_8024CAF0, 0x8024CAF0u, 14, 8, 4, -1, 5, 4 },
     { "rec158", (void *)rec158, 0x8024CB60u, 80, 8, sizeof(rec158_t), 860, 0, 0 },
     { "unk_8024CDE0", (void *)unk_8024CDE0, 0x8024CDE0u, 19, 8, 4, -1, 5, 4 },
-    { "unk_8024CDE4", (void *)&unk_8024CDE4, 0x8024CDE4u, 1, 1308, sizeof(unk_8024CDE4_t), 2859, 0, 0 },
+    { "unk_8024CDE4", (void *)&unk_8024CDE4, 0x8024CDE4u, 1, 1308, sizeof(unk_8024CDE4_t), 2857, 0, 0 },
     { "unk_8024CE78", (void *)unk_8024CE78, 0x8024CE78u, 17, 8, 4, -1, 5, 4 },
     { "unk_8024CF00", (void *)unk_8024CF00, 0x8024CF00u, 19, 8, 4, -1, 5, 4 },
     { "unk_8024CF98", (void *)unk_8024CF98, 0x8024CF98u, 16, 8, 4, -1, 5, 4 },
@@ -463635,7 +459518,7 @@ const NatRoot nat_roots[] = {
     { "rec161", (void *)rec161, 0x8024D300u, 29, 8, sizeof(rec161_t), 863, 0, 0 },
     { "rec162", (void *)rec162, 0x8024D3E8u, 33, 8, sizeof(rec162_t), 864, 0, 0 },
     { "unk_8024D4F0", (void *)unk_8024D4F0, 0x8024D4F0u, 14, 8, 4, -1, 5, 4 },
-    { "unk_8024D4F4", (void *)&unk_8024D4F4, 0x8024D4F4u, 1, 15096, sizeof(unk_8024D4F4_t), 2860, 0, 0 },
+    { "unk_8024D4F4", (void *)&unk_8024D4F4, 0x8024D4F4u, 1, 15096, sizeof(unk_8024D4F4_t), 2858, 0, 0 },
     { "unk_8024D560", (void *)unk_8024D560, 0x8024D560u, 20, 8, 4, -1, 5, 4 },
     { "unk_8024D600", (void *)unk_8024D600, 0x8024D600u, 17, 8, 4, -1, 5, 4 },
     { "unk_8024D688", (void *)unk_8024D688, 0x8024D688u, 18, 8, 4, -1, 5, 4 },
@@ -463735,7 +459618,7 @@ const NatRoot nat_roots[] = {
     { "unk_80255AEC", (void *)unk_80255AEC, 0x80255AECu, 4800, 4, sizeof(unk_80255AEC_t), 891, 0, 0 },
     { "unk_8025A5EC", (void *)unk_8025A5EC, 0x8025A5ECu, 4800, 4, sizeof(unk_8025A5EC_t), 927, 0, 0 },
     { "unk_8025F0EC", (void *)unk_8025F0EC, 0x8025F0ECu, 5459, 4, sizeof(unk_8025F0EC_t), 961, 0, 0 },
-    { "unk_80264638", (void *)&unk_80264638, 0x80264638u, 1, 4536, sizeof(unk_80264638_t), 2861, 0, 0 },
+    { "unk_80264638", (void *)&unk_80264638, 0x80264638u, 1, 4536, sizeof(unk_80264638_t), 2859, 0, 0 },
     { "unk_80264639", (void *)unk_80264639, 0x80264639u, 217, 7, 1, -1, 1, 1 },
     { "unk_80264991", (void *)unk_80264991, 0x80264991u, 6, 9, 1, -1, 1, 1 },
     { "unk_80264C1D", (void *)unk_80264C1D, 0x80264C1Du, 116, 11, 1, -1, 1, 1 },
@@ -463765,7 +459648,7 @@ const NatRoot nat_roots[] = {
     { "unk_802657A0", (void *)unk_802657A0, 0x802657A0u, 10, 8, 4, -1, 5, 4 },
     { "rec264", (void *)rec264, 0x802657F0u, 19, 8, sizeof(rec264_t), 977, 0, 0 },
     { "unk_80265888", (void *)unk_80265888, 0x80265888u, 4, 8, 4, -1, 5, 4 },
-    { "unk_8026588C", (void *)&unk_8026588C, 0x8026588Cu, 1, 24804, sizeof(unk_8026588C_t), 2862, 0, 0 },
+    { "unk_8026588C", (void *)&unk_8026588C, 0x8026588Cu, 1, 24804, sizeof(unk_8026588C_t), 2860, 0, 0 },
     { "unk_802658A8", (void *)unk_802658A8, 0x802658A8u, 7, 8, 4, -1, 5, 4 },
     { "unk_802658E0", (void *)unk_802658E0, 0x802658E0u, 192, 8, 4, -1, 5, 4 },
     { "unk_8026591E", (void *)unk_8026591E, 0x8026591Eu, 223, 16, 2, -1, 3, 2 },
@@ -463914,7 +459797,7 @@ const NatRoot nat_roots[] = {
     { "unk_8026BDD0", (void *)unk_8026BDD0, 0x8026BDD0u, 4, 8, 4, -1, 5, 4 },
     { "rec276", (void *)rec276, 0x8026BDF0u, 28, 8, sizeof(rec276_t), 989, 0, 0 },
     { "unk_8026BED0", (void *)unk_8026BED0, 0x8026BED0u, 8, 8, 4, -1, 5, 4 },
-    { "unk_8026BED4", (void *)&unk_8026BED4, 0x8026BED4u, 1, 4884, sizeof(unk_8026BED4_t), 2863, 0, 0 },
+    { "unk_8026BED4", (void *)&unk_8026BED4, 0x8026BED4u, 1, 4884, sizeof(unk_8026BED4_t), 2861, 0, 0 },
     { "unk_8026BF10", (void *)unk_8026BF10, 0x8026BF10u, 8, 8, 4, -1, 5, 4 },
     { "unk_8026BF50", (void *)unk_8026BF50, 0x8026BF50u, 8, 8, 4, -1, 5, 4 },
     { "unk_8026BF90", (void *)unk_8026BF90, 0x8026BF90u, 8, 8, 4, -1, 5, 4 },
@@ -463926,7 +459809,7 @@ const NatRoot nat_roots[] = {
     { "unk_8026C11E", (void *)unk_8026C11E, 0x8026C11Eu, 269, 16, 2, -1, 3, 2 },
     { "unk_8026D1EC", (void *)unk_8026D1EC, 0x8026D1ECu, 4801, 4, sizeof(unk_8026D1EC_t), 990, 0, 0 },
     { "unk_80271CF0", (void *)unk_80271CF0, 0x80271CF0u, 9, 8, 4, -1, 5, 4 },
-    { "unk_80271CF4", (void *)&unk_80271CF4, 0x80271CF4u, 1, 19188, sizeof(unk_80271CF4_t), 2864, 0, 0 },
+    { "unk_80271CF4", (void *)&unk_80271CF4, 0x80271CF4u, 1, 19188, sizeof(unk_80271CF4_t), 2862, 0, 0 },
     { "unk_80271D38", (void *)unk_80271D38, 0x80271D38u, 9, 8, 4, -1, 5, 4 },
     { "unk_80271D80", (void *)unk_80271D80, 0x80271D80u, 13, 8, 4, -1, 5, 4 },
     { "unk_80271DE8", (void *)unk_80271DE8, 0x80271DE8u, 3, 8, 4, -1, 5, 4 },
@@ -464004,7 +459887,7 @@ const NatRoot nat_roots[] = {
     { "rec290", (void *)rec290, 0x802767ECu, 9600, 4, sizeof(rec290_t), 1006, 0, 0 },
     { "rec329", (void *)rec329, 0x8027FDECu, 14401, 4, sizeof(rec329_t), 1046, 0, 0 },
     { "unk_8028DEF0", (void *)unk_8028DEF0, 0x8028DEF0u, 5, 8, 4, -1, 5, 4 },
-    { "unk_8028DEF4", (void *)&unk_8028DEF4, 0x8028DEF4u, 1, 3948, sizeof(unk_8028DEF4_t), 2865, 0, 0 },
+    { "unk_8028DEF4", (void *)&unk_8028DEF4, 0x8028DEF4u, 1, 3948, sizeof(unk_8028DEF4_t), 2863, 0, 0 },
     { "unk_8028DF18", (void *)unk_8028DF18, 0x8028DF18u, 156, 8, 4, -1, 5, 4 },
     { "unk_8028DF66", (void *)unk_8028DF66, 0x8028DF66u, 25, 88, 2, -1, 2, 2 },
     { "rec393", (void *)rec393, 0x8028E3F8u, 16, 136, sizeof(rec393_t), 1115, 0, 0 },
@@ -464014,24 +459897,24 @@ const NatRoot nat_roots[] = {
     { "rec395", (void *)rec395, 0x8028EE60u, 231, 8, sizeof(rec395_t), 1117, 0, 0 },
     { "rec398", (void *)rec398, 0x8028F598u, 242, 8, sizeof(rec398_t), 1120, 0, 0 },
     { "unk_8028FD28", (void *)unk_8028FD28, 0x8028FD28u, 10, 8, 4, -1, 5, 4 },
-    { "unk_8028FD2C", (void *)&unk_8028FD2C, 0x8028FD2Cu, 1, 304, sizeof(unk_8028FD2C_t), 2866, 0, 0 },
+    { "unk_8028FD2C", (void *)&unk_8028FD2C, 0x8028FD2Cu, 1, 304, sizeof(unk_8028FD2C_t), 2864, 0, 0 },
     { "unk_8028FD78", (void *)unk_8028FD78, 0x8028FD78u, 5, 8, 4, -1, 5, 4 },
     { "unk_8028FDA0", (void *)unk_8028FDA0, 0x8028FDA0u, 8, 8, 4, -1, 5, 4 },
     { "unk_8028FDB6", (void *)unk_8028FDB6, 0x8028FDB6u, 11, 16, 2, -1, 3, 2 },
     { "rec399", (void *)rec399, 0x8028FDDCu, 1, 8, sizeof(rec399_t), 1121, 0, 0 },
     { "rec400", (void *)rec400, 0x8028FE28u, 1, 8, sizeof(rec400_t), 1122, 0, 0 },
     { "rec401", (void *)rec401, 0x8028FE5Cu, 391, 8, sizeof(rec401_t), 1123, 0, 0 },
-    { "unk_80290A94", (void *)&unk_80290A94, 0x80290A94u, 1, 260, sizeof(unk_80290A94_t), 2867, 0, 0 },
+    { "unk_80290A94", (void *)&unk_80290A94, 0x80290A94u, 1, 260, sizeof(unk_80290A94_t), 2865, 0, 0 },
     { "unk_80290A98", (void *)unk_80290A98, 0x80290A98u, 5, 8, 4, -1, 5, 4 },
     { "unk_80290AC0", (void *)unk_80290AC0, 0x80290AC0u, 19, 8, 4, -1, 5, 4 },
     { "unk_80290B58", (void *)unk_80290B58, 0x80290B58u, 8, 8, 4, -1, 5, 4 },
     { "rec403", (void *)rec403, 0x80290B98u, 313, 8, sizeof(rec403_t), 1125, 0, 0 },
     { "unk_80291560", (void *)unk_80291560, 0x80291560u, 4, 8, 4, -1, 5, 4 },
-    { "unk_80291564", (void *)&unk_80291564, 0x80291564u, 1, 28, sizeof(unk_80291564_t), 2868, 0, 0 },
+    { "unk_80291564", (void *)&unk_80291564, 0x80291564u, 1, 28, sizeof(unk_80291564_t), 2866, 0, 0 },
     { "rec405", (void *)rec405, 0x80291580u, 24, 8, sizeof(rec405_t), 1127, 0, 0 },
     { "rec406", (void *)rec406, 0x80291640u, 67, 8, sizeof(rec406_t), 1128, 0, 0 },
     { "unk_80291858", (void *)unk_80291858, 0x80291858u, 10, 8, 4, -1, 5, 4 },
-    { "unk_8029185C", (void *)&unk_8029185C, 0x8029185Cu, 1, 11428, sizeof(unk_8029185C_t), 2869, 0, 0 },
+    { "unk_8029185C", (void *)&unk_8029185C, 0x8029185Cu, 1, 11428, sizeof(unk_8029185C_t), 2867, 0, 0 },
     { "unk_802918A8", (void *)unk_802918A8, 0x802918A8u, 8, 8, 4, -1, 5, 4 },
     { "unk_802918E8", (void *)unk_802918E8, 0x802918E8u, 9, 8, 4, -1, 5, 4 },
     { "unk_80291930", (void *)unk_80291930, 0x80291930u, 10, 8, 4, -1, 5, 4 },
@@ -464051,7 +459934,7 @@ const NatRoot nat_roots[] = {
     { "unk_80294470", (void *)unk_80294470, 0x80294470u, 8, 8, 4, -1, 5, 4 },
     { "unk_802944B0", (void *)unk_802944B0, 0x802944B0u, 10, 8, 4, -1, 5, 4 },
     { "rec409", (void *)rec409, 0x80294500u, 126, 8, sizeof(rec409_t), 1131, 0, 0 },
-    { "unk_802948F0", (void *)&unk_802948F0, 0x802948F0u, 1, 9664, sizeof(unk_802948F0_t), 2870, 0, 0 },
+    { "unk_802948F0", (void *)&unk_802948F0, 0x802948F0u, 1, 9664, sizeof(unk_802948F0_t), 2868, 0, 0 },
     { "unk_802948F6", (void *)unk_802948F6, 0x802948F6u, 108, 16, 2, -1, 3, 2 },
     { "unk_80294AC8", (void *)unk_80294AC8, 0x80294AC8u, 127, 8, 4, -1, 5, 4 },
     { "unk_80294EC0", (void *)unk_80294EC0, 0x80294EC0u, 30, 8, 4, -1, 5, 4 },
@@ -464095,30 +459978,30 @@ const NatRoot nat_roots[] = {
     { "rec416", (void *)rec416, 0x80297C0Cu, 47, 8, sizeof(rec416_t), 1138, 0, 0 },
     { "rec417", (void *)rec417, 0x80297D84u, 12, 8, sizeof(rec417_t), 1139, 0, 0 },
     { "rec418", (void *)rec418, 0x80297DE4u, 71, 8, sizeof(rec418_t), 1140, 0, 0 },
-    { "unk_8029801C", (void *)&unk_8029801C, 0x8029801Cu, 1, 184, sizeof(unk_8029801C_t), 2871, 0, 0 },
+    { "unk_8029801C", (void *)&unk_8029801C, 0x8029801Cu, 1, 184, sizeof(unk_8029801C_t), 2869, 0, 0 },
     { "unk_8029801E", (void *)unk_8029801E, 0x8029801Eu, 12, 16, 2, -1, 3, 2 },
     { "rec419", (void *)rec419, 0x802980D4u, 1652, 8, sizeof(rec419_t), 1141, 0, 0 },
-    { "unk_8029B474", (void *)&unk_8029B474, 0x8029B474u, 1, 4, sizeof(unk_8029B474_t), 2872, 0, 0 },
+    { "unk_8029B474", (void *)&unk_8029B474, 0x8029B474u, 1, 4, sizeof(unk_8029B474_t), 2870, 0, 0 },
     { "rec422", (void *)rec422, 0x8029B478u, 17, 8, sizeof(rec422_t), 1144, 0, 0 },
-    { "unk_8029B500", (void *)&unk_8029B500, 0x8029B500u, 1, 72, sizeof(unk_8029B500_t), 2873, 0, 0 },
+    { "unk_8029B500", (void *)&unk_8029B500, 0x8029B500u, 1, 72, sizeof(unk_8029B500_t), 2871, 0, 0 },
     { "rec423", (void *)rec423, 0x8029B504u, 8, 8, sizeof(rec423_t), 1145, 0, 0 },
     { "rec424", (void *)rec424, 0x8029B548u, 15, 8, sizeof(rec424_t), 1146, 0, 0 },
     { "rec425", (void *)rec425, 0x8029B5C0u, 41, 8, sizeof(rec425_t), 1147, 0, 0 },
     { "unk_8029B708", (void *)&unk_8029B708, 0x8029B708u, 1, 4, 4, -1, 4, 4 },
     { "rec426", (void *)rec426, 0x8029B70Cu, 8, 8, sizeof(rec426_t), 1148, 0, 0 },
     { "rec427", (void *)rec427, 0x8029B74Cu, 11, 8, sizeof(rec427_t), 1149, 0, 0 },
-    { "unk_8029B7A4", (void *)&unk_8029B7A4, 0x8029B7A4u, 1, 36, sizeof(unk_8029B7A4_t), 2874, 0, 0 },
+    { "unk_8029B7A4", (void *)&unk_8029B7A4, 0x8029B7A4u, 1, 36, sizeof(unk_8029B7A4_t), 2872, 0, 0 },
     { "unk_8029B7A8", (void *)unk_8029B7A8, 0x8029B7A8u, 4, 8, 4, -1, 5, 4 },
     { "rec428", (void *)rec428, 0x8029B7C8u, 15, 8, sizeof(rec428_t), 1150, 0, 0 },
     { "rec429", (void *)rec429, 0x8029B840u, 45, 8, sizeof(rec429_t), 1151, 0, 0 },
     { "rec430", (void *)rec430, 0x8029B9A8u, 9, 8, sizeof(rec430_t), 1152, 0, 0 },
     { "unk_8029B9F0", (void *)unk_8029B9F0, 0x8029B9F0u, 9, 8, 4, -1, 5, 4 },
-    { "unk_8029B9F4", (void *)&unk_8029B9F4, 0x8029B9F4u, 1, 276, sizeof(unk_8029B9F4_t), 2875, 0, 0 },
+    { "unk_8029B9F4", (void *)&unk_8029B9F4, 0x8029B9F4u, 1, 276, sizeof(unk_8029B9F4_t), 2873, 0, 0 },
     { "unk_8029BA38", (void *)unk_8029BA38, 0x8029BA38u, 13, 8, 4, -1, 5, 4 },
     { "unk_8029BAA0", (void *)unk_8029BAA0, 0x8029BAA0u, 3, 8, 4, -1, 5, 4 },
     { "unk_8029BAB8", (void *)unk_8029BAB8, 0x8029BAB8u, 10, 8, 4, -1, 5, 4 },
     { "rec431", (void *)rec431, 0x8029BB08u, 128, 8, sizeof(rec431_t), 1153, 0, 0 },
-    { "unk_8029BF08", (void *)&unk_8029BF08, 0x8029BF08u, 1, 10736, sizeof(unk_8029BF08_t), 2876, 0, 0 },
+    { "unk_8029BF08", (void *)&unk_8029BF08, 0x8029BF08u, 1, 10736, sizeof(unk_8029BF08_t), 2874, 0, 0 },
     { "unk_8029BF0E", (void *)unk_8029BF0E, 0x8029BF0Eu, 104, 16, 2, -1, 3, 2 },
     { "rec432", (void *)rec432, 0x8029BF20u, 1, 8, sizeof(rec432_t), 1154, 0, 0 },
     { "rec433", (void *)rec433, 0x8029BF78u, 9, 8, sizeof(rec433_t), 1155, 0, 0 },
@@ -464147,7 +460030,7 @@ const NatRoot nat_roots[] = {
     { "unk_8029E868", (void *)unk_8029E868, 0x8029E868u, 9, 8, 4, -1, 5, 4 },
     { "unk_8029E8B0", (void *)unk_8029E8B0, 0x8029E8B0u, 9, 8, 4, -1, 5, 4 },
     { "rec438", (void *)rec438, 0x8029E8F8u, 354, 8, sizeof(rec438_t), 1160, 0, 0 },
-    { "unk_8029F408", (void *)&unk_8029F408, 0x8029F408u, 1, 2572, sizeof(unk_8029F408_t), 2877, 0, 0 },
+    { "unk_8029F408", (void *)&unk_8029F408, 0x8029F408u, 1, 2572, sizeof(unk_8029F408_t), 2875, 0, 0 },
     { "unk_8029F40E", (void *)unk_8029F40E, 0x8029F40Eu, 161, 16, 2, -1, 3, 2 },
     { "unk_8029F420", (void *)unk_8029F420, 0x8029F420u, 11, 8, 4, -1, 5, 4 },
     { "unk_8029F478", (void *)unk_8029F478, 0x8029F478u, 9, 8, 4, -1, 5, 4 },
@@ -464162,7 +460045,7 @@ const NatRoot nat_roots[] = {
     { "rec441", (void *)rec441, 0x8029FB10u, 1, 8, sizeof(rec441_t), 1163, 0, 0 },
     { "rec442", (void *)rec442, 0x8029FC10u, 1, 8, sizeof(rec442_t), 1164, 0, 0 },
     { "rec443", (void *)rec443, 0x8029FE14u, 57, 8, sizeof(rec443_t), 1165, 0, 0 },
-    { "unk_8029FFDC", (void *)&unk_8029FFDC, 0x8029FFDCu, 1, 8130, sizeof(unk_8029FFDC_t), 2878, 0, 0 },
+    { "unk_8029FFDC", (void *)&unk_8029FFDC, 0x8029FFDCu, 1, 8130, sizeof(unk_8029FFDC_t), 2876, 0, 0 },
     { "unk_8029FFE0", (void *)unk_8029FFE0, 0x8029FFE0u, 13, 8, 4, -1, 5, 4 },
     { "unk_8029FFF6", (void *)unk_8029FFF6, 0x8029FFF6u, 17, 16, 2, -1, 3, 2 },
     { "unk_802A0048", (void *)unk_802A0048, 0x802A0048u, 15, 8, 4, -1, 5, 4 },
@@ -464237,7 +460120,7 @@ const NatRoot nat_roots[] = {
     { "unk_802A1F20", (void *)unk_802A1F20, 0x802A1F20u, 16, 8, 4, -1, 5, 4 },
     { "rec446", (void *)rec446, 0x802A1FA0u, 288, 8, sizeof(rec446_t), 1168, 0, 0 },
     { "unk_802A28A0", (void *)unk_802A28A0, 0x802A28A0u, 9, 8, 4, -1, 5, 4 },
-    { "unk_802A28A4", (void *)&unk_802A28A4, 0x802A28A4u, 1, 8396, sizeof(unk_802A28A4_t), 2879, 0, 0 },
+    { "unk_802A28A4", (void *)&unk_802A28A4, 0x802A28A4u, 1, 8396, sizeof(unk_802A28A4_t), 2877, 0, 0 },
     { "unk_802A28DE", (void *)unk_802A28DE, 0x802A28DEu, 448, 16, 2, -1, 3, 2 },
     { "unk_802A28E8", (void *)unk_802A28E8, 0x802A28E8u, 6, 8, 4, -1, 5, 4 },
     { "unk_802A2918", (void *)unk_802A2918, 0x802A2918u, 10, 8, 4, -1, 5, 4 },
@@ -464346,7 +460229,7 @@ const NatRoot nat_roots[] = {
     { "unk_802A48C0", (void *)unk_802A48C0, 0x802A48C0u, 1, 8, 4, -1, 5, 4 },
     { "rec450", (void *)rec450, 0x802A4970u, 278, 8, sizeof(rec450_t), 1172, 0, 0 },
     { "unk_802A5220", (void *)unk_802A5220, 0x802A5220u, 20, 8, 4, -1, 5, 4 },
-    { "unk_802A5224", (void *)&unk_802A5224, 0x802A5224u, 1, 962, sizeof(unk_802A5224_t), 2880, 0, 0 },
+    { "unk_802A5224", (void *)&unk_802A5224, 0x802A5224u, 1, 962, sizeof(unk_802A5224_t), 2878, 0, 0 },
     { "unk_802A5276", (void *)unk_802A5276, 0x802A5276u, 56, 16, 2, -1, 3, 2 },
     { "unk_802A52C0", (void *)unk_802A52C0, 0x802A52C0u, 8, 8, 4, -1, 5, 4 },
     { "unk_802A52EE", (void *)unk_802A52EE, 0x802A52EEu, 48, 16, 2, -1, 3, 2 },
@@ -464355,7 +460238,7 @@ const NatRoot nat_roots[] = {
     { "unk_802A55B8", (void *)unk_802A55B8, 0x802A55B8u, 7, 8, 4, -1, 5, 4 },
     { "unk_802A55EC", (void *)unk_802A55EC, 0x802A55ECu, 4801, 4, sizeof(unk_802A55EC_t), 1173, 0, 0 },
     { "unk_802AA0F0", (void *)unk_802AA0F0, 0x802AA0F0u, 6, 8, 4, -1, 5, 4 },
-    { "unk_802AA0F4", (void *)&unk_802AA0F4, 0x802AA0F4u, 1, 20172, sizeof(unk_802AA0F4_t), 2881, 0, 0 },
+    { "unk_802AA0F4", (void *)&unk_802AA0F4, 0x802AA0F4u, 1, 20172, sizeof(unk_802AA0F4_t), 2879, 0, 0 },
     { "unk_802AA120", (void *)unk_802AA120, 0x802AA120u, 8, 8, 4, -1, 5, 4 },
     { "unk_802AA160", (void *)unk_802AA160, 0x802AA160u, 18, 8, 4, -1, 5, 4 },
     { "unk_802AA1F0", (void *)unk_802AA1F0, 0x802AA1F0u, 8, 8, 4, -1, 5, 4 },
@@ -464589,7 +460472,7 @@ const NatRoot nat_roots[] = {
     { "unk_802AEE58", (void *)unk_802AEE58, 0x802AEE58u, 45, 8, 4, -1, 5, 4 },
     { "rec463", (void *)rec463, 0x802AEFC0u, 240, 8, sizeof(rec463_t), 1188, 0, 0 },
     { "unk_802AF740", (void *)unk_802AF740, 0x802AF740u, 8, 8, 4, -1, 5, 4 },
-    { "unk_802AF744", (void *)&unk_802AF744, 0x802AF744u, 1, 1252, sizeof(unk_802AF744_t), 2882, 0, 0 },
+    { "unk_802AF744", (void *)&unk_802AF744, 0x802AF744u, 1, 1252, sizeof(unk_802AF744_t), 2880, 0, 0 },
     { "unk_802AF780", (void *)unk_802AF780, 0x802AF780u, 20, 8, 4, -1, 5, 4 },
     { "unk_802AF820", (void *)unk_802AF820, 0x802AF820u, 8, 8, 4, -1, 5, 4 },
     { "unk_802AF860", (void *)unk_802AF860, 0x802AF860u, 18, 8, 4, -1, 5, 4 },
@@ -464604,7 +460487,7 @@ const NatRoot nat_roots[] = {
     { "unk_802AFBE8", (void *)unk_802AFBE8, 0x802AFBE8u, 8, 8, 4, -1, 5, 4 },
     { "rec464", (void *)rec464, 0x802AFC28u, 165, 8, sizeof(rec464_t), 1189, 0, 0 },
     { "rec466", (void *)rec466, 0x802B0150u, 107, 8, sizeof(rec466_t), 1191, 0, 0 },
-    { "unk_802B04A8", (void *)&unk_802B04A8, 0x802B04A8u, 1, 2950, sizeof(unk_802B04A8_t), 2883, 0, 0 },
+    { "unk_802B04A8", (void *)&unk_802B04A8, 0x802B04A8u, 1, 2950, sizeof(unk_802B04A8_t), 2881, 0, 0 },
     { "unk_802B04AE", (void *)unk_802B04AE, 0x802B04AEu, 185, 16, 2, -1, 3, 2 },
     { "unk_802B04E0", (void *)unk_802B04E0, 0x802B04E0u, 32, 8, 4, -1, 5, 4 },
     { "unk_802B05E0", (void *)unk_802B05E0, 0x802B05E0u, 24, 8, 4, -1, 5, 4 },
@@ -464635,7 +460518,7 @@ const NatRoot nat_roots[] = {
     { "unk_802B36E8", (void *)&unk_802B36E8, 0x802B36E8u, 1, 4, 4, -1, 4, 4 },
     { "rec472", (void *)rec472, 0x802B36ECu, 4801, 4, sizeof(rec472_t), 1197, 0, 0 },
     { "unk_802B81F0", (void *)unk_802B81F0, 0x802B81F0u, 6, 8, 4, -1, 5, 4 },
-    { "unk_802B81F4", (void *)&unk_802B81F4, 0x802B81F4u, 1, 17284, sizeof(unk_802B81F4_t), 2884, 0, 0 },
+    { "unk_802B81F4", (void *)&unk_802B81F4, 0x802B81F4u, 1, 17284, sizeof(unk_802B81F4_t), 2882, 0, 0 },
     { "unk_802B8220", (void *)unk_802B8220, 0x802B8220u, 7, 8, 4, -1, 5, 4 },
     { "unk_802B8258", (void *)unk_802B8258, 0x802B8258u, 10, 8, 4, -1, 5, 4 },
     { "rec485", (void *)rec485, 0x802B82A6u, 123, 88, sizeof(rec485_t), 1213, 0, 0 },
@@ -464707,7 +460590,7 @@ const NatRoot nat_roots[] = {
     { "unk_802BC76C", (void *)unk_802BC76C, 0x802BC76Cu, 6, 8, 4, -1, 4, 4 },
     { "rec497", (void *)rec497, 0x802BC798u, 28, 8, sizeof(rec497_t), 1225, 0, 0 },
     { "unk_802BC878", (void *)unk_802BC878, 0x802BC878u, 7, 8, 4, -1, 5, 4 },
-    { "unk_802BC87C", (void *)&unk_802BC87C, 0x802BC87Cu, 1, 6372, sizeof(unk_802BC87C_t), 2885, 0, 0 },
+    { "unk_802BC87C", (void *)&unk_802BC87C, 0x802BC87Cu, 1, 6372, sizeof(unk_802BC87C_t), 2883, 0, 0 },
     { "unk_802BC8AE", (void *)unk_802BC8AE, 0x802BC8AEu, 96, 16, 2, -1, 3, 2 },
     { "unk_802BC8B0", (void *)unk_802BC8B0, 0x802BC8B0u, 4, 8, 4, -1, 5, 4 },
     { "unk_802BC8D0", (void *)unk_802BC8D0, 0x802BC8D0u, 25, 8, 4, -1, 5, 4 },
@@ -464756,7 +460639,7 @@ const NatRoot nat_roots[] = {
     { "rec502", (void *)rec502, 0x802BDDEEu, 110, 8, sizeof(rec502_t), 1230, 0, 0 },
     { "rec503", (void *)rec503, 0x802BE160u, 158, 8, sizeof(rec503_t), 1231, 0, 0 },
     { "unk_802BE650", (void *)unk_802BE650, 0x802BE650u, 14, 8, 4, -1, 5, 4 },
-    { "unk_802BE654", (void *)&unk_802BE654, 0x802BE654u, 1, 2690, sizeof(unk_802BE654_t), 2886, 0, 0 },
+    { "unk_802BE654", (void *)&unk_802BE654, 0x802BE654u, 1, 2690, sizeof(unk_802BE654_t), 2884, 0, 0 },
     { "unk_802BE6C0", (void *)unk_802BE6C0, 0x802BE6C0u, 5, 8, 4, -1, 5, 4 },
     { "unk_802BE6E8", (void *)unk_802BE6E8, 0x802BE6E8u, 4, 8, 4, -1, 5, 4 },
     { "rec505", (void *)rec505, 0x802BE708u, 29, 8, sizeof(rec505_t), 1233, 0, 0 },
@@ -464772,7 +460655,7 @@ const NatRoot nat_roots[] = {
     { "unk_802BF1C8", (void *)unk_802BF1C8, 0x802BF1C8u, 3, 8, 4, -1, 5, 4 },
     { "unk_802BF1E0", (void *)unk_802BF1E0, 0x802BF1E0u, 6, 8, 4, -1, 5, 4 },
     { "rec508", (void *)rec508, 0x802BF20Cu, 6, 8, sizeof(rec508_t), 1236, 0, 0 },
-    { "unk_802BF23C", (void *)&unk_802BF23C, 0x802BF23Cu, 1, 4636, sizeof(unk_802BF23C_t), 2887, 0, 0 },
+    { "unk_802BF23C", (void *)&unk_802BF23C, 0x802BF23Cu, 1, 4636, sizeof(unk_802BF23C_t), 2885, 0, 0 },
     { "unk_802BF240", (void *)unk_802BF240, 0x802BF240u, 5, 8, 4, -1, 5, 4 },
     { "unk_802BF268", (void *)unk_802BF268, 0x802BF268u, 3, 8, 4, -1, 5, 4 },
     { "unk_802BF280", (void *)unk_802BF280, 0x802BF280u, 6, 8, 4, -1, 5, 4 },
@@ -464815,14 +460698,14 @@ const NatRoot nat_roots[] = {
     { "unk_802C03E0", (void *)unk_802C03E0, 0x802C03E0u, 8, 8, 4, -1, 5, 4 },
     { "unk_802C0420", (void *)unk_802C0420, 0x802C0420u, 7, 8, 4, -1, 5, 4 },
     { "rec513", (void *)rec513, 0x802C0458u, 319, 8, sizeof(rec513_t), 1241, 0, 0 },
-    { "unk_802C0E50", (void *)&unk_802C0E50, 0x802C0E50u, 1, 22, sizeof(unk_802C0E50_t), 2888, 0, 0 },
+    { "unk_802C0E50", (void *)&unk_802C0E50, 0x802C0E50u, 1, 22, sizeof(unk_802C0E50_t), 2886, 0, 0 },
     { "unk_802C0E56", (void *)unk_802C0E56, 0x802C0E56u, 2, 16, 2, -1, 3, 2 },
     { "rec514", (void *)rec514, 0x802C0E68u, 179, 8, sizeof(rec514_t), 1242, 0, 0 },
     { "unk_802C1400", (void *)unk_802C1400, 0x802C1400u, 27, 8, 4, -1, 5, 4 },
-    { "unk_802C1404", (void *)&unk_802C1404, 0x802C1404u, 1, 212, sizeof(unk_802C1404_t), 2889, 0, 0 },
+    { "unk_802C1404", (void *)&unk_802C1404, 0x802C1404u, 1, 212, sizeof(unk_802C1404_t), 2887, 0, 0 },
     { "rec515", (void *)rec515, 0x802C14D8u, 915, 8, sizeof(rec515_t), 1243, 0, 0 },
     { "unk_802C3170", (void *)unk_802C3170, 0x802C3170u, 5, 8, 4, -1, 5, 4 },
-    { "unk_802C3174", (void *)&unk_802C3174, 0x802C3174u, 1, 820, sizeof(unk_802C3174_t), 2890, 0, 0 },
+    { "unk_802C3174", (void *)&unk_802C3174, 0x802C3174u, 1, 820, sizeof(unk_802C3174_t), 2888, 0, 0 },
     { "unk_802C3194", (void *)unk_802C3194, 0x802C3194u, 12, 72, 4, -1, 5, 4 },
     { "unk_802C3198", (void *)unk_802C3198, 0x802C3198u, 54, 8, 4, -1, 5, 4 },
     { "unk_802C3348", (void *)unk_802C3348, 0x802C3348u, 18, 8, 4, -1, 5, 4 },
@@ -464831,7 +460714,7 @@ const NatRoot nat_roots[] = {
     { "rec516", (void *)rec516, 0x802C3498u, 1, 12, sizeof(rec516_t), 1244, 0, 0 },
     { "rec517", (void *)rec517, 0x802C34B0u, 276, 8, sizeof(rec517_t), 1245, 0, 0 },
     { "unk_802C3D50", (void *)unk_802C3D50, 0x802C3D50u, 3, 8, 4, -1, 5, 4 },
-    { "unk_802C3D54", (void *)&unk_802C3D54, 0x802C3D54u, 1, 52, sizeof(unk_802C3D54_t), 2891, 0, 0 },
+    { "unk_802C3D54", (void *)&unk_802C3D54, 0x802C3D54u, 1, 52, sizeof(unk_802C3D54_t), 2889, 0, 0 },
     { "unk_802C3D68", (void *)unk_802C3D68, 0x802C3D68u, 20, 8, 4, -1, 5, 4 },
     { "unk_802C3D8C", (void *)unk_802C3D8C, 0x802C3D8Cu, 6, 8, 4, -1, 5, 4 },
     { "unk_802C3DBC", (void *)unk_802C3DBC, 0x802C3DBCu, 10, 8, 4, -1, 5, 4 },
@@ -464839,17 +460722,17 @@ const NatRoot nat_roots[] = {
     { "rec521", (void *)rec521, 0x802C4A70u, 11, 8, sizeof(rec521_t), 1249, 0, 0 },
     { "rec522", (void *)rec522, 0x802C4AC8u, 30, 8, sizeof(rec522_t), 1250, 0, 0 },
     { "unk_802C4BB8", (void *)unk_802C4BB8, 0x802C4BB8u, 5, 8, 4, -1, 5, 4 },
-    { "unk_802C4BBC", (void *)&unk_802C4BBC, 0x802C4BBCu, 1, 36, sizeof(unk_802C4BBC_t), 2892, 0, 0 },
+    { "unk_802C4BBC", (void *)&unk_802C4BBC, 0x802C4BBCu, 1, 36, sizeof(unk_802C4BBC_t), 2890, 0, 0 },
     { "rec523", (void *)rec523, 0x802C4BE0u, 11, 8, sizeof(rec523_t), 1251, 0, 0 },
     { "unk_802C4C38", (void *)unk_802C4C38, 0x802C4C38u, 6, 36, 4, -1, 5, 4 },
-    { "unk_802C4C3C", (void *)&unk_802C4C3C, 0x802C4C3Cu, 1, 212, sizeof(unk_802C4C3C_t), 2893, 0, 0 },
+    { "unk_802C4C3C", (void *)&unk_802C4C3C, 0x802C4C3Cu, 1, 212, sizeof(unk_802C4C3C_t), 2891, 0, 0 },
     { "unk_802C4C68", (void *)unk_802C4C68, 0x802C4C68u, 3, 8, 4, -1, 5, 4 },
     { "unk_802C4C90", (void *)unk_802C4C90, 0x802C4C90u, 4, 8, 4, -1, 5, 4 },
     { "unk_802C4CB0", (void *)unk_802C4CB0, 0x802C4CB0u, 3, 8, 4, -1, 5, 4 },
     { "rec524", (void *)rec524, 0x802C4D00u, 1, 12, sizeof(rec524_t), 1252, 0, 0 },
     { "rec525", (void *)rec525, 0x802C4D10u, 756, 8, sizeof(rec525_t), 1253, 0, 0 },
     { "unk_802C64B0", (void *)unk_802C64B0, 0x802C64B0u, 10, 8, 4, -1, 5, 4 },
-    { "unk_802C64B4", (void *)&unk_802C64B4, 0x802C64B4u, 1, 420, sizeof(unk_802C64B4_t), 2894, 0, 0 },
+    { "unk_802C64B4", (void *)&unk_802C64B4, 0x802C64B4u, 1, 420, sizeof(unk_802C64B4_t), 2892, 0, 0 },
     { "unk_802C6500", (void *)unk_802C6500, 0x802C6500u, 5, 8, 4, -1, 5, 4 },
     { "unk_802C6528", (void *)unk_802C6528, 0x802C6528u, 13, 8, 4, -1, 5, 4 },
     { "unk_802C6590", (void *)unk_802C6590, 0x802C6590u, 11, 8, 4, -1, 5, 4 },
@@ -464859,16 +460742,16 @@ const NatRoot nat_roots[] = {
     { "rec527", (void *)rec527, 0x802C6658u, 191, 8, sizeof(rec527_t), 1255, 0, 0 },
     { "rec528", (void *)rec528, 0x802C6C50u, 12, 8, sizeof(rec528_t), 1256, 0, 0 },
     { "unk_802C6CB0", (void *)unk_802C6CB0, 0x802C6CB0u, 5, 8, 4, -1, 5, 4 },
-    { "unk_802C6CB4", (void *)&unk_802C6CB4, 0x802C6CB4u, 1, 84, sizeof(unk_802C6CB4_t), 2895, 0, 0 },
+    { "unk_802C6CB4", (void *)&unk_802C6CB4, 0x802C6CB4u, 1, 84, sizeof(unk_802C6CB4_t), 2893, 0, 0 },
     { "unk_802C6CD8", (void *)unk_802C6CD8, 0x802C6CD8u, 6, 8, 4, -1, 5, 4 },
     { "rec529", (void *)rec529, 0x802C6D08u, 11, 8, sizeof(rec529_t), 1257, 0, 0 },
-    { "unk_802C6D60", (void *)&unk_802C6D60, 0x802C6D60u, 1, 1000, sizeof(unk_802C6D60_t), 2896, 0, 0 },
+    { "unk_802C6D60", (void *)&unk_802C6D60, 0x802C6D60u, 1, 1000, sizeof(unk_802C6D60_t), 2894, 0, 0 },
     { "rec530", (void *)rec530, 0x802C6D66u, 97, 8, sizeof(rec530_t), 1258, 0, 0 },
     { "unk_802C706E", (void *)unk_802C706E, 0x802C706Eu, 14, 16, 2, -1, 3, 2 },
     { "unk_802C7080", (void *)unk_802C7080, 0x802C7080u, 11, 8, 4, -1, 5, 4 },
     { "unk_802C70D8", (void *)unk_802C70D8, 0x802C70D8u, 14, 8, 4, -1, 5, 4 },
     { "rec531", (void *)rec531, 0x802C7148u, 408, 8, sizeof(rec531_t), 1259, 0, 0 },
-    { "unk_802C7E08", (void *)&unk_802C7E08, 0x802C7E08u, 1, 5176, sizeof(unk_802C7E08_t), 2897, 0, 0 },
+    { "unk_802C7E08", (void *)&unk_802C7E08, 0x802C7E08u, 1, 5176, sizeof(unk_802C7E08_t), 2895, 0, 0 },
     { "unk_802C7E0E", (void *)unk_802C7E0E, 0x802C7E0Eu, 21, 16, 2, -1, 3, 2 },
     { "unk_802C7E20", (void *)unk_802C7E20, 0x802C7E20u, 19, 8, 4, -1, 5, 4 },
     { "unk_802C7EB8", (void *)unk_802C7EB8, 0x802C7EB8u, 10, 8, 4, -1, 5, 4 },
@@ -464915,7 +460798,7 @@ const NatRoot nat_roots[] = {
     { "unk_802C9190", (void *)unk_802C9190, 0x802C9190u, 5, 36, 4, -1, 5, 4 },
     { "unk_802C91B8", (void *)unk_802C91B8, 0x802C91B8u, 4, 8, 4, -1, 5, 4 },
     { "rec537", (void *)rec537, 0x802C9240u, 289, 8, sizeof(rec537_t), 1265, 0, 0 },
-    { "unk_802C9B48", (void *)&unk_802C9B48, 0x802C9B48u, 1, 5880, sizeof(unk_802C9B48_t), 2898, 0, 0 },
+    { "unk_802C9B48", (void *)&unk_802C9B48, 0x802C9B48u, 1, 5880, sizeof(unk_802C9B48_t), 2896, 0, 0 },
     { "unk_802C9B4E", (void *)unk_802C9B4E, 0x802C9B4Eu, 18, 16, 2, -1, 3, 2 },
     { "unk_802C9B60", (void *)unk_802C9B60, 0x802C9B60u, 4, 8, 4, -1, 5, 4 },
     { "unk_802C9B80", (void *)unk_802C9B80, 0x802C9B80u, 13, 8, 4, -1, 5, 4 },
@@ -464935,16 +460818,16 @@ const NatRoot nat_roots[] = {
     { "unk_802CB1C8", (void *)unk_802CB1C8, 0x802CB1C8u, 5, 8, 4, -1, 5, 4 },
     { "unk_802CB1F0", (void *)unk_802CB1F0, 0x802CB1F0u, 11, 8, 4, -1, 5, 4 },
     { "rec540", (void *)rec540, 0x802CB244u, 11, 8, sizeof(rec540_t), 1268, 0, 0 },
-    { "unk_802CB29C", (void *)&unk_802CB29C, 0x802CB29Cu, 1, 4, sizeof(unk_802CB29C_t), 2899, 0, 0 },
+    { "unk_802CB29C", (void *)&unk_802CB29C, 0x802CB29Cu, 1, 4, sizeof(unk_802CB29C_t), 2897, 0, 0 },
     { "rec541", (void *)rec541, 0x802CB2A0u, 11, 8, sizeof(rec541_t), 1269, 0, 0 },
     { "unk_802CB2F8", (void *)unk_802CB2F8, 0x802CB2F8u, 5, 8, 4, -1, 5, 4 },
-    { "unk_802CB2FC", (void *)&unk_802CB2FC, 0x802CB2FCu, 1, 124, sizeof(unk_802CB2FC_t), 2900, 0, 0 },
+    { "unk_802CB2FC", (void *)&unk_802CB2FC, 0x802CB2FCu, 1, 124, sizeof(unk_802CB2FC_t), 2898, 0, 0 },
     { "unk_802CB320", (void *)unk_802CB320, 0x802CB320u, 3, 8, 4, -1, 5, 4 },
     { "unk_802CB338", (void *)unk_802CB338, 0x802CB338u, 3, 8, 4, -1, 5, 4 },
     { "unk_802CB350", (void *)unk_802CB350, 0x802CB350u, 5, 8, 4, -1, 5, 4 },
     { "rec542", (void *)rec542, 0x802CB378u, 352, 8, sizeof(rec542_t), 1270, 0, 0 },
     { "unk_802CBE78", (void *)unk_802CBE78, 0x802CBE78u, 8, 8, 4, -1, 5, 4 },
-    { "unk_802CBE7C", (void *)&unk_802CBE7C, 0x802CBE7Cu, 1, 340, sizeof(unk_802CBE7C_t), 2901, 0, 0 },
+    { "unk_802CBE7C", (void *)&unk_802CBE7C, 0x802CBE7Cu, 1, 340, sizeof(unk_802CBE7C_t), 2899, 0, 0 },
     { "unk_802CBEB8", (void *)unk_802CBEB8, 0x802CBEB8u, 4, 8, 4, -1, 5, 4 },
     { "unk_802CBED8", (void *)unk_802CBED8, 0x802CBED8u, 4, 8, 4, -1, 5, 4 },
     { "unk_802CBEF8", (void *)unk_802CBEF8, 0x802CBEF8u, 3, 8, 4, -1, 5, 4 },
@@ -464957,15 +460840,15 @@ const NatRoot nat_roots[] = {
     { "rec544", (void *)rec544, 0x802CC040u, 9, 8, sizeof(rec544_t), 1272, 0, 0 },
     { "rec545", (void *)rec545, 0x802CC088u, 9, 8, sizeof(rec545_t), 1273, 0, 0 },
     { "rec546", (void *)rec546, 0x802CC0D0u, 319, 8, sizeof(rec546_t), 1274, 0, 0 },
-    { "unk_802CCAC8", (void *)&unk_802CCAC8, 0x802CCAC8u, 1, 160, sizeof(unk_802CCAC8_t), 2902, 0, 0 },
+    { "unk_802CCAC8", (void *)&unk_802CCAC8, 0x802CCAC8u, 1, 160, sizeof(unk_802CCAC8_t), 2900, 0, 0 },
     { "unk_802CCACE", (void *)unk_802CCACE, 0x802CCACEu, 10, 16, 2, -1, 3, 2 },
     { "unk_802CCAD4", (void *)unk_802CCAD4, 0x802CCAD4u, 1, 8, 4, -1, 5, 4 },
     { "unk_802CCB18", (void *)unk_802CCB18, 0x802CCB18u, 11, 8, 4, -1, 5, 4 },
     { "rec548", (void *)rec548, 0x802CCB6Cu, 296, 8, sizeof(rec548_t), 1276, 0, 0 },
-    { "unk_802CD4AC", (void *)&unk_802CD4AC, 0x802CD4ACu, 1, 4, sizeof(unk_802CD4AC_t), 2903, 0, 0 },
+    { "unk_802CD4AC", (void *)&unk_802CD4AC, 0x802CD4ACu, 1, 4, sizeof(unk_802CD4AC_t), 2901, 0, 0 },
     { "rec549", (void *)rec549, 0x802CD4B0u, 62, 8, sizeof(rec549_t), 1277, 0, 0 },
     { "unk_802CD6A0", (void *)unk_802CD6A0, 0x802CD6A0u, 5, 8, 4, -1, 5, 4 },
-    { "unk_802CD6A4", (void *)&unk_802CD6A4, 0x802CD6A4u, 1, 6426, sizeof(unk_802CD6A4_t), 2904, 0, 0 },
+    { "unk_802CD6A4", (void *)&unk_802CD6A4, 0x802CD6A4u, 1, 6426, sizeof(unk_802CD6A4_t), 2902, 0, 0 },
     { "unk_802CD6C8", (void *)unk_802CD6C8, 0x802CD6C8u, 6, 8, 4, -1, 5, 4 },
     { "unk_802CD6F8", (void *)unk_802CD6F8, 0x802CD6F8u, 20, 8, 4, -1, 5, 4 },
     { "unk_802CD798", (void *)unk_802CD798, 0x802CD798u, 5, 8, 4, -1, 5, 4 },
@@ -465007,7 +460890,7 @@ const NatRoot nat_roots[] = {
     { "unk_802CEED0", (void *)unk_802CEED0, 0x802CEED0u, 7, 8, 4, -1, 5, 4 },
     { "rec560", (void *)rec560, 0x802CEF04u, 1, 8, sizeof(rec560_t), 1288, 0, 0 },
     { "rec561", (void *)rec561, 0x802CEFC0u, 242, 8, sizeof(rec561_t), 1289, 0, 0 },
-    { "unk_802CF750", (void *)&unk_802CF750, 0x802CF750u, 1, 6256, sizeof(unk_802CF750_t), 2905, 0, 0 },
+    { "unk_802CF750", (void *)&unk_802CF750, 0x802CF750u, 1, 6256, sizeof(unk_802CF750_t), 2903, 0, 0 },
     { "unk_802CF756", (void *)unk_802CF756, 0x802CF756u, 339, 16, 2, -1, 3, 2 },
     { "unk_802CF768", (void *)unk_802CF768, 0x802CF768u, 25, 8, 4, -1, 5, 4 },
     { "unk_802CF830", (void *)unk_802CF830, 0x802CF830u, 10, 8, 4, -1, 5, 4 },
@@ -465041,7 +460924,7 @@ const NatRoot nat_roots[] = {
     { "rec570", (void *)rec570, 0x802D0E80u, 17, 8, sizeof(rec570_t), 1298, 0, 0 },
     { "rec571", (void *)rec571, 0x802D0F04u, 23, 8, sizeof(rec571_t), 1299, 0, 0 },
     { "rec572", (void *)rec572, 0x802D0FC0u, 270, 8, sizeof(rec572_t), 1300, 0, 0 },
-    { "unk_802D1830", (void *)&unk_802D1830, 0x802D1830u, 1, 21320, sizeof(unk_802D1830_t), 2906, 0, 0 },
+    { "unk_802D1830", (void *)&unk_802D1830, 0x802D1830u, 1, 21320, sizeof(unk_802D1830_t), 2904, 0, 0 },
     { "unk_802D1836", (void *)unk_802D1836, 0x802D1836u, 106, 16, 2, -1, 3, 2 },
     { "unk_802D1848", (void *)unk_802D1848, 0x802D1848u, 9, 8, 4, -1, 5, 4 },
     { "unk_802D1890", (void *)unk_802D1890, 0x802D1890u, 7, 8, 4, -1, 5, 4 },
@@ -465168,25 +461051,25 @@ const NatRoot nat_roots[] = {
     { "unk_802D6B28", (void *)unk_802D6B28, 0x802D6B28u, 10, 8, 4, -1, 5, 4 },
     { "rec584", (void *)rec584, 0x802D6B78u, 16, 8, sizeof(rec584_t), 1312, 0, 0 },
     { "unk_802D6BF8", (void *)unk_802D6BF8, 0x802D6BF8u, 5, 8, 4, -1, 5, 4 },
-    { "unk_802D6BFC", (void *)&unk_802D6BFC, 0x802D6BFCu, 1, 2332, sizeof(unk_802D6BFC_t), 2907, 0, 0 },
+    { "unk_802D6BFC", (void *)&unk_802D6BFC, 0x802D6BFCu, 1, 2332, sizeof(unk_802D6BFC_t), 2905, 0, 0 },
     { "unk_802D6C20", (void *)unk_802D6C20, 0x802D6C20u, 10, 8, 4, -1, 5, 4 },
     { "unk_802D6C70", (void *)unk_802D6C70, 0x802D6C70u, 265, 8, 4, -1, 5, 4 },
     { "unk_802D74B8", (void *)unk_802D74B8, 0x802D74B8u, 12, 8, 4, -1, 5, 4 },
     { "rec585", (void *)rec585, 0x802D7518u, 26, 8, sizeof(rec585_t), 1313, 0, 0 },
     { "unk_802D75E8", (void *)unk_802D75E8, 0x802D75E8u, 4, 8, 4, -1, 5, 4 },
-    { "unk_802D75EC", (void *)&unk_802D75EC, 0x802D75ECu, 1, 28, sizeof(unk_802D75EC_t), 2908, 0, 0 },
+    { "unk_802D75EC", (void *)&unk_802D75EC, 0x802D75ECu, 1, 28, sizeof(unk_802D75EC_t), 2906, 0, 0 },
     { "rec586", (void *)rec586, 0x802D7608u, 43, 8, sizeof(rec586_t), 1314, 0, 0 },
     { "rec587", (void *)rec587, 0x802D7760u, 81, 8, sizeof(rec587_t), 1315, 0, 0 },
     { "rec588", (void *)rec588, 0x802D79E8u, 60, 8, sizeof(rec588_t), 1316, 0, 0 },
     { "rec589", (void *)rec589, 0x802D7BC8u, 310, 8, sizeof(rec589_t), 1317, 0, 0 },
-    { "unk_802D7BCC", (void *)&unk_802D7BCC, 0x802D7BCCu, 1, 2548, sizeof(unk_802D7BCC_t), 2909, 0, 0 },
+    { "unk_802D7BCC", (void *)&unk_802D7BCC, 0x802D7BCCu, 1, 2548, sizeof(unk_802D7BCC_t), 2907, 0, 0 },
     { "unk_802D8578", (void *)unk_802D8578, 0x802D8578u, 3, 8, 4, -1, 5, 4 },
     { "unk_802D8590", (void *)unk_802D8590, 0x802D8590u, 6, 8, 4, -1, 5, 4 },
     { "rec590", (void *)rec590, 0x802D85C0u, 95, 8, sizeof(rec590_t), 1318, 0, 0 },
     { "unk_802D88B8", (void *)unk_802D88B8, 0x802D88B8u, 3, 8, 4, -1, 5, 4 },
-    { "unk_802D88BC", (void *)&unk_802D88BC, 0x802D88BCu, 1, 20, sizeof(unk_802D88BC_t), 2910, 0, 0 },
+    { "unk_802D88BC", (void *)&unk_802D88BC, 0x802D88BCu, 1, 20, sizeof(unk_802D88BC_t), 2908, 0, 0 },
     { "rec591", (void *)rec591, 0x802D88D0u, 194, 8, sizeof(rec591_t), 1319, 0, 0 },
-    { "unk_802D8EE0", (void *)&unk_802D8EE0, 0x802D8EE0u, 1, 14032, sizeof(unk_802D8EE0_t), 2911, 0, 0 },
+    { "unk_802D8EE0", (void *)&unk_802D8EE0, 0x802D8EE0u, 1, 14032, sizeof(unk_802D8EE0_t), 2909, 0, 0 },
     { "unk_802D8EE6", (void *)unk_802D8EE6, 0x802D8EE6u, 414, 16, 2, -1, 3, 2 },
     { "unk_802D8EF0", (void *)unk_802D8EF0, 0x802D8EF0u, 20, 8, 4, -1, 5, 4 },
     { "rec592", (void *)rec592, 0x802D8F90u, 32, 8, sizeof(rec592_t), 1320, 0, 0 },
@@ -465264,13 +461147,13 @@ const NatRoot nat_roots[] = {
     { "unk_802DC590", (void *)unk_802DC590, 0x802DC590u, 4, 8, 4, -1, 5, 4 },
     { "rec599", (void *)rec599, 0x802DC5B0u, 11, 8, sizeof(rec599_t), 1327, 0, 0 },
     { "unk_802DC608", (void *)unk_802DC608, 0x802DC608u, 10, 8, 4, -1, 5, 4 },
-    { "unk_802DC60C", (void *)&unk_802DC60C, 0x802DC60Cu, 1, 156, sizeof(unk_802DC60C_t), 2912, 0, 0 },
+    { "unk_802DC60C", (void *)&unk_802DC60C, 0x802DC60Cu, 1, 156, sizeof(unk_802DC60C_t), 2910, 0, 0 },
     { "unk_802DC634", (void *)unk_802DC634, 0x802DC634u, 5, 24, 4, -1, 4, 4 },
     { "unk_802DC658", (void *)unk_802DC658, 0x802DC658u, 6, 8, 4, -1, 5, 4 },
     { "unk_802DC688", (void *)unk_802DC688, 0x802DC688u, 4, 8, 4, -1, 5, 4 },
     { "rec600", (void *)rec600, 0x802DC6A8u, 22, 8, sizeof(rec600_t), 1328, 0, 0 },
     { "rec601", (void *)rec601, 0x802DC758u, 12, 36, sizeof(rec601_t), 1329, 0, 0 },
-    { "unk_802DC760", (void *)&unk_802DC760, 0x802DC760u, 1, 4748, sizeof(unk_802DC760_t), 2913, 0, 0 },
+    { "unk_802DC760", (void *)&unk_802DC760, 0x802DC760u, 1, 4748, sizeof(unk_802DC760_t), 2911, 0, 0 },
     { "unk_802DC7B6", (void *)unk_802DC7B6, 0x802DC7B6u, 1, 16, 2, -1, 3, 2 },
     { "rec602", (void *)rec602, 0x802DC840u, 2, 8, sizeof(rec602_t), 1330, 0, 0 },
     { "unk_802DC90E", (void *)unk_802DC90E, 0x802DC90Eu, 270, 16, 2, -1, 3, 2 },
@@ -465320,7 +461203,7 @@ const NatRoot nat_roots[] = {
     { "rec613", (void *)rec613, 0x802E24ECu, 4800, 4, sizeof(rec613_t), 1356, 0, 0 },
     { "rec626", (void *)rec626, 0x802E6FECu, 19200, 4, sizeof(rec626_t), 1385, 0, 0 },
     { "unk_802F9BEC", (void *)unk_802F9BEC, 0x802F9BECu, 4916, 4, sizeof(unk_802F9BEC_t), 1436, 0, 0 },
-    { "unk_802FE8BC", (void *)&unk_802FE8BC, 0x802FE8BCu, 1, 12700, sizeof(unk_802FE8BC_t), 2914, 0, 0 },
+    { "unk_802FE8BC", (void *)&unk_802FE8BC, 0x802FE8BCu, 1, 12700, sizeof(unk_802FE8BC_t), 2912, 0, 0 },
     { "unk_802FE8BE", (void *)unk_802FE8BE, 0x802FE8BEu, 14, 16, 2, -1, 3, 2 },
     { "unk_802FE8E8", (void *)unk_802FE8E8, 0x802FE8E8u, 7, 8, 4, -1, 5, 4 },
     { "unk_802FE920", (void *)unk_802FE920, 0x802FE920u, 4, 8, 4, -1, 5, 4 },
@@ -465371,7 +461254,7 @@ const NatRoot nat_roots[] = {
     { "unk_803019DE", (void *)unk_803019DE, 0x803019DEu, 8, 16, 2, -1, 3, 2 },
     { "rec702", (void *)rec702, 0x803019F0u, 1, 8, sizeof(rec702_t), 1470, 0, 0 },
     { "rec703", (void *)rec703, 0x80301A58u, 152, 8, sizeof(rec703_t), 1471, 0, 0 },
-    { "unk_80301F18", (void *)&unk_80301F18, 0x80301F18u, 1, 3824, sizeof(unk_80301F18_t), 2915, 0, 0 },
+    { "unk_80301F18", (void *)&unk_80301F18, 0x80301F18u, 1, 3824, sizeof(unk_80301F18_t), 2913, 0, 0 },
     { "unk_80301F1E", (void *)unk_80301F1E, 0x80301F1Eu, 150, 16, 2, -1, 3, 2 },
     { "unk_80301F48", (void *)unk_80301F48, 0x80301F48u, 7, 8, 4, -1, 5, 4 },
     { "unk_80301F80", (void *)unk_80301F80, 0x80301F80u, 6, 8, 4, -1, 5, 4 },
@@ -465418,10 +461301,10 @@ const NatRoot nat_roots[] = {
     { "unk_80302DB0", (void *)unk_80302DB0, 0x80302DB0u, 11, 8, 4, -1, 5, 4 },
     { "rec706", (void *)rec706, 0x80302E08u, 13, 8, sizeof(rec706_t), 1474, 0, 0 },
     { "unk_80302E70", (void *)unk_80302E70, 0x80302E70u, 5, 8, 4, -1, 5, 4 },
-    { "unk_80302E74", (void *)&unk_80302E74, 0x80302E74u, 1, 60, sizeof(unk_80302E74_t), 2916, 0, 0 },
+    { "unk_80302E74", (void *)&unk_80302E74, 0x80302E74u, 1, 60, sizeof(unk_80302E74_t), 2914, 0, 0 },
     { "unk_80302E98", (void *)unk_80302E98, 0x80302E98u, 3, 8, 4, -1, 5, 4 },
     { "rec707", (void *)rec707, 0x80302EB0u, 302, 8, sizeof(rec707_t), 1475, 0, 0 },
-    { "unk_80303820", (void *)&unk_80303820, 0x80303820u, 1, 31134, sizeof(unk_80303820_t), 2917, 0, 0 },
+    { "unk_80303820", (void *)&unk_80303820, 0x80303820u, 1, 31134, sizeof(unk_80303820_t), 2915, 0, 0 },
     { "unk_80303826", (void *)unk_80303826, 0x80303826u, 105, 16, 2, -1, 3, 2 },
     { "unk_80303838", (void *)unk_80303838, 0x80303838u, 4, 8, 4, -1, 5, 4 },
     { "unk_80303858", (void *)unk_80303858, 0x80303858u, 8, 8, 4, -1, 5, 4 },
@@ -465623,7 +461506,7 @@ const NatRoot nat_roots[] = {
     { "unk_8030B198", (void *)unk_8030B198, 0x8030B198u, 5, 8, 4, -1, 5, 4 },
     { "rec731", (void *)rec731, 0x8030B1C0u, 11, 8, sizeof(rec731_t), 1499, 0, 0 },
     { "unk_8030B218", (void *)unk_8030B218, 0x8030B218u, 3, 8, 4, -1, 5, 4 },
-    { "unk_8030B21C", (void *)&unk_8030B21C, 0x8030B21Cu, 1, 23394, sizeof(unk_8030B21C_t), 2918, 0, 0 },
+    { "unk_8030B21C", (void *)&unk_8030B21C, 0x8030B21Cu, 1, 23394, sizeof(unk_8030B21C_t), 2916, 0, 0 },
     { "unk_8030B230", (void *)unk_8030B230, 0x8030B230u, 6, 8, 4, -1, 5, 4 },
     { "unk_8030B23E", (void *)unk_8030B23E, 0x8030B23Eu, 695, 16, 2, -1, 3, 2 },
     { "unk_8030B260", (void *)unk_8030B260, 0x8030B260u, 3, 8, 4, -1, 5, 4 },
@@ -465766,7 +461649,7 @@ const NatRoot nat_roots[] = {
     { "unk_80310D40", (void *)unk_80310D40, 0x80310D40u, 3, 8, 4, -1, 5, 4 },
     { "unk_80310D58", (void *)unk_80310D58, 0x80310D58u, 5, 8, 4, -1, 5, 4 },
     { "rec740", (void *)rec740, 0x80310D80u, 134, 8, sizeof(rec740_t), 1508, 0, 0 },
-    { "unk_803111B0", (void *)&unk_803111B0, 0x803111B0u, 1, 710, sizeof(unk_803111B0_t), 2919, 0, 0 },
+    { "unk_803111B0", (void *)&unk_803111B0, 0x803111B0u, 1, 710, sizeof(unk_803111B0_t), 2917, 0, 0 },
     { "unk_803111B6", (void *)unk_803111B6, 0x803111B6u, 45, 16, 2, -1, 3, 2 },
     { "rec741", (void *)rec741, 0x803111F0u, 9, 8, sizeof(rec741_t), 1509, 0, 0 },
     { "unk_80311238", (void *)unk_80311238, 0x80311238u, 5, 8, 4, -1, 5, 4 },
@@ -465782,7 +461665,7 @@ const NatRoot nat_roots[] = {
     { "unk_8031141C", (void *)unk_8031141C, 0x8031141Cu, 1, 8, 4, -1, 5, 4 },
     { "unk_80311458", (void *)unk_80311458, 0x80311458u, 4, 8, 4, -1, 5, 4 },
     { "rec743", (void *)rec743, 0x80311478u, 681, 8, sizeof(rec743_t), 1511, 0, 0 },
-    { "unk_803129C0", (void *)&unk_803129C0, 0x803129C0u, 1, 20056, sizeof(unk_803129C0_t), 2920, 0, 0 },
+    { "unk_803129C0", (void *)&unk_803129C0, 0x803129C0u, 1, 20056, sizeof(unk_803129C0_t), 2918, 0, 0 },
     { "unk_803129C6", (void *)unk_803129C6, 0x803129C6u, 96, 16, 2, -1, 3, 2 },
     { "unk_803129D8", (void *)unk_803129D8, 0x803129D8u, 6, 8, 4, -1, 5, 4 },
     { "unk_80312A08", (void *)unk_80312A08, 0x80312A08u, 11, 8, 4, -1, 5, 4 },
@@ -465868,11 +461751,11 @@ const NatRoot nat_roots[] = {
     { "unk_80317668", (void *)unk_80317668, 0x80317668u, 54, 8, 4, -1, 5, 4 },
     { "rec752", (void *)rec752, 0x80317818u, 27, 8, sizeof(rec752_t), 1520, 0, 0 },
     { "unk_803178F0", (void *)unk_803178F0, 0x803178F0u, 9, 8, 4, -1, 5, 4 },
-    { "unk_803178F4", (void *)&unk_803178F4, 0x803178F4u, 1, 68, sizeof(unk_803178F4_t), 2921, 0, 0 },
+    { "unk_803178F4", (void *)&unk_803178F4, 0x803178F4u, 1, 68, sizeof(unk_803178F4_t), 2919, 0, 0 },
     { "rec753", (void *)rec753, 0x80317938u, 45, 8, sizeof(rec753_t), 1521, 0, 0 },
     { "rec754", (void *)rec754, 0x80317AA0u, 39, 8, sizeof(rec754_t), 1522, 0, 0 },
     { "unk_80317BD8", (void *)unk_80317BD8, 0x80317BD8u, 59, 8, 4, -1, 5, 4 },
-    { "unk_80317BDC", (void *)&unk_80317BDC, 0x80317BDCu, 1, 5954, sizeof(unk_80317BDC_t), 2922, 0, 0 },
+    { "unk_80317BDC", (void *)&unk_80317BDC, 0x80317BDCu, 1, 5954, sizeof(unk_80317BDC_t), 2920, 0, 0 },
     { "unk_80317DB0", (void *)unk_80317DB0, 0x80317DB0u, 9, 8, 4, -1, 5, 4 },
     { "unk_80317DF8", (void *)unk_80317DF8, 0x80317DF8u, 4, 8, 4, -1, 5, 4 },
     { "unk_80317E18", (void *)unk_80317E18, 0x80317E18u, 3, 8, 4, -1, 5, 4 },
@@ -465919,7 +461802,7 @@ const NatRoot nat_roots[] = {
     { "unk_8031929E", (void *)unk_8031929E, 0x8031929Eu, 7, 16, 2, -1, 3, 2 },
     { "unk_8031930E", (void *)unk_8031930E, 0x8031930Eu, 2, 16, 2, -1, 3, 2 },
     { "rec759", (void *)rec759, 0x80319324u, 25, 8, sizeof(rec759_t), 1527, 0, 0 },
-    { "unk_803193EC", (void *)&unk_803193EC, 0x803193ECu, 1, 19648, sizeof(unk_803193EC_t), 2923, 0, 0 },
+    { "unk_803193EC", (void *)&unk_803193EC, 0x803193ECu, 1, 19648, sizeof(unk_803193EC_t), 2921, 0, 0 },
     { "unk_803193EE", (void *)unk_803193EE, 0x803193EEu, 103, 16, 2, -1, 3, 2 },
     { "rec760", (void *)rec760, 0x8031946Cu, 75, 8, sizeof(rec760_t), 1528, 0, 0 },
     { "rec761", (void *)rec761, 0x80319520u, 1, 12, sizeof(rec761_t), 1529, 0, 0 },
@@ -466046,7 +461929,7 @@ const NatRoot nat_roots[] = {
     { "rec779", (void *)rec779, 0x80321390u, 45, 8, sizeof(rec779_t), 1547, 0, 0 },
     { "rec780", (void *)rec780, 0x803214F8u, 18, 8, sizeof(rec780_t), 1548, 0, 0 },
     { "rec781", (void *)rec781, 0x80321588u, 64, 8, sizeof(rec781_t), 1549, 0, 0 },
-    { "unk_80321788", (void *)&unk_80321788, 0x80321788u, 1, 464, sizeof(unk_80321788_t), 2924, 0, 0 },
+    { "unk_80321788", (void *)&unk_80321788, 0x80321788u, 1, 464, sizeof(unk_80321788_t), 2922, 0, 0 },
     { "unk_8032178E", (void *)unk_8032178E, 0x8032178Eu, 6, 88, 2, -1, 2, 2 },
     { "unk_80321790", (void *)unk_80321790, 0x80321790u, 7, 8, 4, -1, 5, 4 },
     { "unk_803217C8", (void *)unk_803217C8, 0x803217C8u, 7, 8, 4, -1, 5, 4 },
@@ -466058,7 +461941,7 @@ const NatRoot nat_roots[] = {
     { "rec783", (void *)rec783, 0x80321958u, 45, 8, sizeof(rec783_t), 1551, 0, 0 },
     { "rec784", (void *)rec784, 0x80321AC0u, 21, 8, sizeof(rec784_t), 1552, 0, 0 },
     { "rec785", (void *)rec785, 0x80321B68u, 11, 8, sizeof(rec785_t), 1553, 0, 0 },
-    { "unk_80321B6C", (void *)&unk_80321B6C, 0x80321B6Cu, 1, 1116, sizeof(unk_80321B6C_t), 2925, 0, 0 },
+    { "unk_80321B6C", (void *)&unk_80321B6C, 0x80321B6Cu, 1, 1116, sizeof(unk_80321B6C_t), 2923, 0, 0 },
     { "rec786", (void *)rec786, 0x80321BC0u, 19, 8, sizeof(rec786_t), 1554, 0, 0 },
     { "unk_80321C58", (void *)unk_80321C58, 0x80321C58u, 3, 8, 4, -1, 5, 4 },
     { "rec787", (void *)rec787, 0x80321C70u, 9, 12, sizeof(rec787_t), 1555, 0, 0 },
@@ -466069,7 +461952,7 @@ const NatRoot nat_roots[] = {
     { "unk_80321F80", (void *)unk_80321F80, 0x80321F80u, 9, 8, 4, -1, 5, 4 },
     { "rec789", (void *)rec789, 0x80321FC8u, 218, 8, sizeof(rec789_t), 1557, 0, 0 },
     { "unk_80322698", (void *)unk_80322698, 0x80322698u, 19, 36, 4, -1, 5, 4 },
-    { "unk_8032269C", (void *)&unk_8032269C, 0x8032269Cu, 1, 17524, sizeof(unk_8032269C_t), 2926, 0, 0 },
+    { "unk_8032269C", (void *)&unk_8032269C, 0x8032269Cu, 1, 17524, sizeof(unk_8032269C_t), 2924, 0, 0 },
     { "unk_80322916", (void *)unk_80322916, 0x80322916u, 150, 16, 2, -1, 3, 2 },
     { "unk_80322928", (void *)unk_80322928, 0x80322928u, 8, 8, 4, -1, 5, 4 },
     { "unk_80322968", (void *)unk_80322968, 0x80322968u, 4, 8, 4, -1, 5, 4 },
@@ -466197,7 +462080,7 @@ const NatRoot nat_roots[] = {
     { "unk_80326AA8", (void *)unk_80326AA8, 0x80326AA8u, 7, 8, 4, -1, 5, 4 },
     { "unk_80326AF8", (void *)unk_80326AF8, 0x80326AF8u, 3, 8, 4, -1, 5, 4 },
     { "rec813", (void *)rec813, 0x80326B10u, 15, 8, sizeof(rec813_t), 1581, 0, 0 },
-    { "unk_80326B88", (void *)&unk_80326B88, 0x80326B88u, 1, 3406, sizeof(unk_80326B88_t), 2927, 0, 0 },
+    { "unk_80326B88", (void *)&unk_80326B88, 0x80326B88u, 1, 3406, sizeof(unk_80326B88_t), 2925, 0, 0 },
     { "unk_80326B8C", (void *)unk_80326B8C, 0x80326B8Cu, 2, 72, 4, -1, 5, 4 },
     { "rec814", (void *)rec814, 0x80326BD8u, 189, 8, sizeof(rec814_t), 1582, 0, 0 },
     { "rec815", (void *)rec815, 0x803271C0u, 138, 8, sizeof(rec815_t), 1583, 0, 0 },
@@ -466214,14 +462097,14 @@ const NatRoot nat_roots[] = {
     { "unk_803278B8", (void *)unk_803278B8, 0x803278B8u, 4, 8, 4, -1, 5, 4 },
     { "rec817", (void *)rec817, 0x803278D8u, 924, 8, sizeof(rec817_t), 1585, 0, 0 },
     { "unk_803295B8", (void *)unk_803295B8, 0x803295B8u, 3, 8, 4, -1, 5, 4 },
-    { "unk_803295BC", (void *)&unk_803295BC, 0x803295BCu, 1, 268, sizeof(unk_803295BC_t), 2928, 0, 0 },
+    { "unk_803295BC", (void *)&unk_803295BC, 0x803295BCu, 1, 268, sizeof(unk_803295BC_t), 2926, 0, 0 },
     { "unk_803295D0", (void *)unk_803295D0, 0x803295D0u, 3, 8, 4, -1, 5, 4 },
     { "unk_803295E8", (void *)unk_803295E8, 0x803295E8u, 5, 8, 4, -1, 5, 4 },
     { "unk_80329610", (void *)unk_80329610, 0x80329610u, 16, 8, 4, -1, 5, 4 },
     { "unk_80329690", (void *)unk_80329690, 0x80329690u, 3, 8, 4, -1, 5, 4 },
     { "unk_803296A8", (void *)unk_803296A8, 0x803296A8u, 5, 8, 4, -1, 5, 4 },
     { "rec818", (void *)rec818, 0x803296CCu, 8, 8, sizeof(rec818_t), 1586, 0, 0 },
-    { "unk_8032970C", (void *)&unk_8032970C, 0x8032970Cu, 1, 4372, sizeof(unk_8032970C_t), 2929, 0, 0 },
+    { "unk_8032970C", (void *)&unk_8032970C, 0x8032970Cu, 1, 4372, sizeof(unk_8032970C_t), 2927, 0, 0 },
     { "rec819", (void *)rec819, 0x80329710u, 7, 8, sizeof(rec819_t), 1587, 0, 0 },
     { "unk_80329748", (void *)unk_80329748, 0x80329748u, 5, 8, 4, -1, 5, 4 },
     { "unk_80329770", (void *)unk_80329770, 0x80329770u, 3, 8, 4, -1, 5, 4 },
@@ -466264,7 +462147,7 @@ const NatRoot nat_roots[] = {
     { "unk_8032A7A0", (void *)unk_8032A7A0, 0x8032A7A0u, 12, 8, 4, -1, 5, 4 },
     { "unk_8032A800", (void *)unk_8032A800, 0x8032A800u, 4, 8, 4, -1, 5, 4 },
     { "rec823", (void *)rec823, 0x8032A820u, 633, 8, sizeof(rec823_t), 1591, 0, 0 },
-    { "unk_8032BBE8", (void *)&unk_8032BBE8, 0x8032BBE8u, 1, 6398, sizeof(unk_8032BBE8_t), 2930, 0, 0 },
+    { "unk_8032BBE8", (void *)&unk_8032BBE8, 0x8032BBE8u, 1, 6398, sizeof(unk_8032BBE8_t), 2928, 0, 0 },
     { "unk_8032BBEE", (void *)unk_8032BBEE, 0x8032BBEEu, 230, 16, 2, -1, 3, 2 },
     { "unk_8032BBF8", (void *)unk_8032BBF8, 0x8032BBF8u, 14, 8, 4, -1, 5, 4 },
     { "unk_8032BC68", (void *)unk_8032BC68, 0x8032BC68u, 8, 8, 4, -1, 5, 4 },
@@ -466316,7 +462199,7 @@ const NatRoot nat_roots[] = {
     { "unk_8033B5EC", (void *)unk_8033B5EC, 0x8033B5ECu, 4800, 4, sizeof(unk_8033B5EC_t), 1634, 0, 0 },
     { "unk_803400EC", (void *)unk_803400EC, 0x803400ECu, 4899, 4, sizeof(unk_803400EC_t), 1645, 0, 0 },
     { "unk_80344D78", (void *)unk_80344D78, 0x80344D78u, 14, 136, 4, -1, 8, 4 },
-    { "unk_80344D7C", (void *)&unk_80344D7C, 0x80344D7Cu, 1, 18800, sizeof(unk_80344D7C_t), 2931, 0, 0 },
+    { "unk_80344D7C", (void *)&unk_80344D7C, 0x80344D7Cu, 1, 18800, sizeof(unk_80344D7C_t), 2929, 0, 0 },
     { "rec883", (void *)rec883, 0x80345024u, 6, 68, sizeof(rec883_t), 1658, 0, 0 },
     { "rec884", (void *)rec884, 0x803451BCu, 12, 68, sizeof(rec884_t), 1659, 0, 0 },
     { "unk_803454E0", (void *)unk_803454E0, 0x803454E0u, 15, 8, 4, -1, 5, 4 },
@@ -466405,7 +462288,7 @@ const NatRoot nat_roots[] = {
     { "rec891", (void *)rec891, 0x803496ECu, 9600, 4, sizeof(rec891_t), 1666, 0, 0 },
     { "rec904", (void *)rec904, 0x80352CECu, 9637, 4, sizeof(rec904_t), 1680, 0, 0 },
     { "unk_8035C380", (void *)unk_8035C380, 0x8035C380u, 30, 8, 4, -1, 5, 4 },
-    { "unk_8035C384", (void *)&unk_8035C384, 0x8035C384u, 1, 169916, sizeof(unk_8035C384_t), 2932, 0, 0 },
+    { "unk_8035C384", (void *)&unk_8035C384, 0x8035C384u, 1, 169916, sizeof(unk_8035C384_t), 2930, 0, 0 },
     { "unk_8035C470", (void *)unk_8035C470, 0x8035C470u, 153, 8, 4, -1, 5, 4 },
     { "unk_8035C56E", (void *)unk_8035C56E, 0x8035C56Eu, 183, 16, 2, -1, 3, 2 },
     { "unk_8035C938", (void *)unk_8035C938, 0x8035C938u, 30, 8, 4, -1, 5, 4 },
@@ -467078,115 +462961,115 @@ const NatRoot nat_roots[] = {
     { "rec926", (void *)rec926, 0x80384420u, 18, 76, sizeof(rec926_t), 1706, 0, 0 },
     { "unk_80384900", (void *)unk_80384900, 0x80384900u, 73, 64, 4, -1, 5, 4 },
     { "rec927", (void *)rec927, 0x80384C44u, 8, 544, sizeof(rec927_t), 1707, 0, 0 },
-    { "unk_80387D50", (void *)&unk_80387D50, 0x80387D50u, 1, 96, sizeof(unk_80387D50_t), 2933, 0, 0 },
+    { "unk_80387D50", (void *)&unk_80387D50, 0x80387D50u, 1, 96, sizeof(unk_80387D50_t), 2931, 0, 0 },
     { "unk_80387D58", (void *)unk_80387D58, 0x80387D58u, 5, 8, 4, -1, 5, 4 },
     { "unk_80387D80", (void *)unk_80387D80, 0x80387D80u, 6, 8, 4, -1, 5, 4 },
     { "unk_80387DB0", (void *)unk_80387DB0, 0x80387DB0u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80387E4C", (void *)&unk_80387E4C, 0x80387E4Cu, 1, 92, sizeof(unk_80387E4C_t), 2934, 0, 0 },
+    { "unk_80387E4C", (void *)&unk_80387E4C, 0x80387E4Cu, 1, 92, sizeof(unk_80387E4C_t), 2932, 0, 0 },
     { "unk_80387E50", (void *)unk_80387E50, 0x80387E50u, 5, 8, 4, -1, 5, 4 },
     { "unk_80387E78", (void *)unk_80387E78, 0x80387E78u, 6, 8, 4, -1, 5, 4 },
     { "unk_80387EA8", (void *)unk_80387EA8, 0x80387EA8u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80387F44", (void *)&unk_80387F44, 0x80387F44u, 1, 92, sizeof(unk_80387F44_t), 2935, 0, 0 },
+    { "unk_80387F44", (void *)&unk_80387F44, 0x80387F44u, 1, 92, sizeof(unk_80387F44_t), 2933, 0, 0 },
     { "unk_80387F48", (void *)unk_80387F48, 0x80387F48u, 5, 8, 4, -1, 5, 4 },
     { "unk_80387F70", (void *)unk_80387F70, 0x80387F70u, 6, 8, 4, -1, 5, 4 },
     { "unk_80387FA0", (void *)unk_80387FA0, 0x80387FA0u, 20, 8, 4, -1, 5, 4 },
-    { "unk_8038803C", (void *)&unk_8038803C, 0x8038803Cu, 1, 92, sizeof(unk_8038803C_t), 2936, 0, 0 },
+    { "unk_8038803C", (void *)&unk_8038803C, 0x8038803Cu, 1, 92, sizeof(unk_8038803C_t), 2934, 0, 0 },
     { "unk_80388040", (void *)unk_80388040, 0x80388040u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388068", (void *)unk_80388068, 0x80388068u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388098", (void *)unk_80388098, 0x80388098u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388134", (void *)&unk_80388134, 0x80388134u, 1, 92, sizeof(unk_80388134_t), 2937, 0, 0 },
+    { "unk_80388134", (void *)&unk_80388134, 0x80388134u, 1, 92, sizeof(unk_80388134_t), 2935, 0, 0 },
     { "unk_80388138", (void *)unk_80388138, 0x80388138u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388160", (void *)unk_80388160, 0x80388160u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388190", (void *)unk_80388190, 0x80388190u, 20, 8, 4, -1, 5, 4 },
-    { "unk_8038822C", (void *)&unk_8038822C, 0x8038822Cu, 1, 92, sizeof(unk_8038822C_t), 2938, 0, 0 },
+    { "unk_8038822C", (void *)&unk_8038822C, 0x8038822Cu, 1, 92, sizeof(unk_8038822C_t), 2936, 0, 0 },
     { "unk_80388230", (void *)unk_80388230, 0x80388230u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388258", (void *)unk_80388258, 0x80388258u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388288", (void *)unk_80388288, 0x80388288u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388324", (void *)&unk_80388324, 0x80388324u, 1, 92, sizeof(unk_80388324_t), 2939, 0, 0 },
+    { "unk_80388324", (void *)&unk_80388324, 0x80388324u, 1, 92, sizeof(unk_80388324_t), 2937, 0, 0 },
     { "unk_80388328", (void *)unk_80388328, 0x80388328u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388350", (void *)unk_80388350, 0x80388350u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388380", (void *)unk_80388380, 0x80388380u, 20, 8, 4, -1, 5, 4 },
-    { "unk_8038841C", (void *)&unk_8038841C, 0x8038841Cu, 1, 92, sizeof(unk_8038841C_t), 2940, 0, 0 },
+    { "unk_8038841C", (void *)&unk_8038841C, 0x8038841Cu, 1, 92, sizeof(unk_8038841C_t), 2938, 0, 0 },
     { "unk_80388420", (void *)unk_80388420, 0x80388420u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388448", (void *)unk_80388448, 0x80388448u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388478", (void *)unk_80388478, 0x80388478u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388514", (void *)&unk_80388514, 0x80388514u, 1, 92, sizeof(unk_80388514_t), 2941, 0, 0 },
+    { "unk_80388514", (void *)&unk_80388514, 0x80388514u, 1, 92, sizeof(unk_80388514_t), 2939, 0, 0 },
     { "unk_80388518", (void *)unk_80388518, 0x80388518u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388540", (void *)unk_80388540, 0x80388540u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388570", (void *)unk_80388570, 0x80388570u, 20, 8, 4, -1, 5, 4 },
-    { "unk_8038860C", (void *)&unk_8038860C, 0x8038860Cu, 1, 92, sizeof(unk_8038860C_t), 2942, 0, 0 },
+    { "unk_8038860C", (void *)&unk_8038860C, 0x8038860Cu, 1, 92, sizeof(unk_8038860C_t), 2940, 0, 0 },
     { "unk_80388610", (void *)unk_80388610, 0x80388610u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388638", (void *)unk_80388638, 0x80388638u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388668", (void *)unk_80388668, 0x80388668u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388704", (void *)&unk_80388704, 0x80388704u, 1, 92, sizeof(unk_80388704_t), 2943, 0, 0 },
+    { "unk_80388704", (void *)&unk_80388704, 0x80388704u, 1, 92, sizeof(unk_80388704_t), 2941, 0, 0 },
     { "unk_80388708", (void *)unk_80388708, 0x80388708u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388730", (void *)unk_80388730, 0x80388730u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388760", (void *)unk_80388760, 0x80388760u, 20, 8, 4, -1, 5, 4 },
-    { "unk_803887FC", (void *)&unk_803887FC, 0x803887FCu, 1, 92, sizeof(unk_803887FC_t), 2944, 0, 0 },
+    { "unk_803887FC", (void *)&unk_803887FC, 0x803887FCu, 1, 92, sizeof(unk_803887FC_t), 2942, 0, 0 },
     { "unk_80388800", (void *)unk_80388800, 0x80388800u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388828", (void *)unk_80388828, 0x80388828u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388858", (void *)unk_80388858, 0x80388858u, 20, 8, 4, -1, 5, 4 },
-    { "unk_803888F4", (void *)&unk_803888F4, 0x803888F4u, 1, 92, sizeof(unk_803888F4_t), 2945, 0, 0 },
+    { "unk_803888F4", (void *)&unk_803888F4, 0x803888F4u, 1, 92, sizeof(unk_803888F4_t), 2943, 0, 0 },
     { "unk_803888F8", (void *)unk_803888F8, 0x803888F8u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388920", (void *)unk_80388920, 0x80388920u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388950", (void *)unk_80388950, 0x80388950u, 20, 8, 4, -1, 5, 4 },
-    { "unk_803889EC", (void *)&unk_803889EC, 0x803889ECu, 1, 92, sizeof(unk_803889EC_t), 2946, 0, 0 },
+    { "unk_803889EC", (void *)&unk_803889EC, 0x803889ECu, 1, 92, sizeof(unk_803889EC_t), 2944, 0, 0 },
     { "unk_803889F0", (void *)unk_803889F0, 0x803889F0u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388A18", (void *)unk_80388A18, 0x80388A18u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388A48", (void *)unk_80388A48, 0x80388A48u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388AE4", (void *)&unk_80388AE4, 0x80388AE4u, 1, 92, sizeof(unk_80388AE4_t), 2947, 0, 0 },
+    { "unk_80388AE4", (void *)&unk_80388AE4, 0x80388AE4u, 1, 92, sizeof(unk_80388AE4_t), 2945, 0, 0 },
     { "unk_80388AE8", (void *)unk_80388AE8, 0x80388AE8u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388B10", (void *)unk_80388B10, 0x80388B10u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388B40", (void *)unk_80388B40, 0x80388B40u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388BDC", (void *)&unk_80388BDC, 0x80388BDCu, 1, 92, sizeof(unk_80388BDC_t), 2948, 0, 0 },
+    { "unk_80388BDC", (void *)&unk_80388BDC, 0x80388BDCu, 1, 92, sizeof(unk_80388BDC_t), 2946, 0, 0 },
     { "unk_80388BE0", (void *)unk_80388BE0, 0x80388BE0u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388C08", (void *)unk_80388C08, 0x80388C08u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388C38", (void *)unk_80388C38, 0x80388C38u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388CD4", (void *)&unk_80388CD4, 0x80388CD4u, 1, 92, sizeof(unk_80388CD4_t), 2949, 0, 0 },
+    { "unk_80388CD4", (void *)&unk_80388CD4, 0x80388CD4u, 1, 92, sizeof(unk_80388CD4_t), 2947, 0, 0 },
     { "unk_80388CD8", (void *)unk_80388CD8, 0x80388CD8u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388D00", (void *)unk_80388D00, 0x80388D00u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388D30", (void *)unk_80388D30, 0x80388D30u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388DCC", (void *)&unk_80388DCC, 0x80388DCCu, 1, 92, sizeof(unk_80388DCC_t), 2950, 0, 0 },
+    { "unk_80388DCC", (void *)&unk_80388DCC, 0x80388DCCu, 1, 92, sizeof(unk_80388DCC_t), 2948, 0, 0 },
     { "unk_80388DD0", (void *)unk_80388DD0, 0x80388DD0u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388DF8", (void *)unk_80388DF8, 0x80388DF8u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388E28", (void *)unk_80388E28, 0x80388E28u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388EC4", (void *)&unk_80388EC4, 0x80388EC4u, 1, 92, sizeof(unk_80388EC4_t), 2951, 0, 0 },
+    { "unk_80388EC4", (void *)&unk_80388EC4, 0x80388EC4u, 1, 92, sizeof(unk_80388EC4_t), 2949, 0, 0 },
     { "unk_80388EC8", (void *)unk_80388EC8, 0x80388EC8u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388EF0", (void *)unk_80388EF0, 0x80388EF0u, 6, 8, 4, -1, 5, 4 },
     { "unk_80388F20", (void *)unk_80388F20, 0x80388F20u, 20, 8, 4, -1, 5, 4 },
-    { "unk_80388FBC", (void *)&unk_80388FBC, 0x80388FBCu, 1, 92, sizeof(unk_80388FBC_t), 2952, 0, 0 },
+    { "unk_80388FBC", (void *)&unk_80388FBC, 0x80388FBCu, 1, 92, sizeof(unk_80388FBC_t), 2950, 0, 0 },
     { "unk_80388FC0", (void *)unk_80388FC0, 0x80388FC0u, 5, 8, 4, -1, 5, 4 },
     { "unk_80388FE8", (void *)unk_80388FE8, 0x80388FE8u, 6, 8, 4, -1, 5, 4 },
     { "unk_80389018", (void *)unk_80389018, 0x80389018u, 20, 8, 4, -1, 5, 4 },
-    { "unk_803890B4", (void *)&unk_803890B4, 0x803890B4u, 1, 92, sizeof(unk_803890B4_t), 2953, 0, 0 },
+    { "unk_803890B4", (void *)&unk_803890B4, 0x803890B4u, 1, 92, sizeof(unk_803890B4_t), 2951, 0, 0 },
     { "unk_803890B8", (void *)unk_803890B8, 0x803890B8u, 5, 8, 4, -1, 5, 4 },
     { "unk_803890E0", (void *)unk_803890E0, 0x803890E0u, 6, 8, 4, -1, 5, 4 },
     { "unk_80389110", (void *)unk_80389110, 0x80389110u, 20, 8, 4, -1, 5, 4 },
-    { "unk_803891AC", (void *)&unk_803891AC, 0x803891ACu, 1, 92, sizeof(unk_803891AC_t), 2954, 0, 0 },
+    { "unk_803891AC", (void *)&unk_803891AC, 0x803891ACu, 1, 92, sizeof(unk_803891AC_t), 2952, 0, 0 },
     { "unk_803891B0", (void *)unk_803891B0, 0x803891B0u, 5, 8, 4, -1, 5, 4 },
     { "unk_803891D8", (void *)unk_803891D8, 0x803891D8u, 6, 8, 4, -1, 5, 4 },
     { "unk_80389208", (void *)unk_80389208, 0x80389208u, 20, 8, 4, -1, 5, 4 },
-    { "unk_803892A4", (void *)&unk_803892A4, 0x803892A4u, 1, 92, sizeof(unk_803892A4_t), 2955, 0, 0 },
+    { "unk_803892A4", (void *)&unk_803892A4, 0x803892A4u, 1, 92, sizeof(unk_803892A4_t), 2953, 0, 0 },
     { "unk_803892A8", (void *)unk_803892A8, 0x803892A8u, 5, 8, 4, -1, 5, 4 },
     { "unk_803892D0", (void *)unk_803892D0, 0x803892D0u, 6, 8, 4, -1, 5, 4 },
     { "unk_80389300", (void *)unk_80389300, 0x80389300u, 20, 8, 4, -1, 5, 4 },
-    { "unk_8038939C", (void *)&unk_8038939C, 0x8038939Cu, 1, 92, sizeof(unk_8038939C_t), 2956, 0, 0 },
+    { "unk_8038939C", (void *)&unk_8038939C, 0x8038939Cu, 1, 92, sizeof(unk_8038939C_t), 2954, 0, 0 },
     { "unk_803893A0", (void *)unk_803893A0, 0x803893A0u, 5, 8, 4, -1, 5, 4 },
     { "unk_803893C8", (void *)unk_803893C8, 0x803893C8u, 6, 8, 4, -1, 5, 4 },
     { "unk_803893F8", (void *)unk_803893F8, 0x803893F8u, 21, 8, 4, -1, 5, 4 },
-    { "unk_80389494", (void *)&unk_80389494, 0x80389494u, 1, 660, sizeof(unk_80389494_t), 2957, 0, 0 },
+    { "unk_80389494", (void *)&unk_80389494, 0x80389494u, 1, 660, sizeof(unk_80389494_t), 2955, 0, 0 },
     { "unk_80389728", (void *)unk_80389728, 0x80389728u, 834, 1, 1, -1, 1, 1 },
     { "unk_80389A7C", (void *)&unk_80389A7C, 0x80389A7Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80389A8E", (void *)unk_80389A8E, 0x80389A8Eu, 59, 16, 2, -1, 3, 2 },
-    { "unk_80389E28", (void *)&unk_80389E28, 0x80389E28u, 1, 6, sizeof(unk_80389E28_t), 2958, 0, 0 },
+    { "unk_80389E28", (void *)&unk_80389E28, 0x80389E28u, 1, 6, sizeof(unk_80389E28_t), 2956, 0, 0 },
     { "unk_80389E30", (void *)unk_80389E30, 0x80389E30u, 19, 8, 4, -1, 5, 4 },
     { "unk_80389EC4", (void *)&unk_80389EC4, 0x80389EC4u, 1, 4, 4, -1, 5, 4 },
     { "unk_80389EC8", (void *)unk_80389EC8, 0x80389EC8u, 15, 8, 4, -1, 5, 4 },
     { "unk_80389F3E", (void *)unk_80389F3E, 0x80389F3Eu, 25, 16, 2, -1, 3, 2 },
-    { "unk_8038A0B8", (void *)&unk_8038A0B8, 0x8038A0B8u, 1, 6, sizeof(unk_8038A0B8_t), 2959, 0, 0 },
+    { "unk_8038A0B8", (void *)&unk_8038A0B8, 0x8038A0B8u, 1, 6, sizeof(unk_8038A0B8_t), 2957, 0, 0 },
     { "unk_8038A0C0", (void *)unk_8038A0C0, 0x8038A0C0u, 21, 8, 4, -1, 5, 4 },
     { "rec928", (void *)rec928, 0x8038A160u, 6, 12, sizeof(rec928_t), 1708, 0, 0 },
-    { "unk_8038A168", (void *)&unk_8038A168, 0x8038A168u, 1, 88, sizeof(unk_8038A168_t), 2960, 0, 0 },
+    { "unk_8038A168", (void *)&unk_8038A168, 0x8038A168u, 1, 88, sizeof(unk_8038A168_t), 2958, 0, 0 },
     { "unk_8038A1C0", (void *)unk_8038A1C0, 0x8038A1C0u, 6, 4, 4, -1, 5, 4 },
     { "unk_8038A300", (void *)unk_8038A300, 0x8038A300u, 6, 4, 4, -1, 5, 4 },
     { "unk_8038A3E0", (void *)unk_8038A3E0, 0x8038A3E0u, 9688, 4, sizeof(unk_8038A3E0_t), 1709, 0, 0 },
@@ -467195,10 +463078,10 @@ const NatRoot nat_roots[] = {
     { "battle_ovl_view_mask", (void *)battle_ovl_view_mask, 0x80393B74u, 239, 4, sizeof(battle_ovl_view_mask_t), 495, 0, 0 },
     { "arr_80393F30", (void *)arr_80393F30, 0x80393F30u, 3, 32, sizeof(arr_80393F30_t), 496, 0, 0 },
     { "arr_80393F34", (void *)arr_80393F34, 0x80393F34u, 3, 32, sizeof(arr_80393F34_t), 497, 0, 0 },
-    { "unk_80393F38", (void *)&unk_80393F38, 0x80393F38u, 1, 56, sizeof(unk_80393F38_t), 2961, 0, 0 },
+    { "unk_80393F38", (void *)&unk_80393F38, 0x80393F38u, 1, 56, sizeof(unk_80393F38_t), 2959, 0, 0 },
     { "unk_80393F78", (void *)unk_80393F78, 0x80393F78u, 54, 4, 4, -1, 4, 4 },
     { "battle_coin_pos", (void *)battle_coin_pos, 0x80394050u, 16, 8, sizeof(SpeedoSlot), 2495, 0, 0 },
-    { "unk_803940D0", (void *)&unk_803940D0, 0x803940D0u, 1, 432, sizeof(unk_803940D0_t), 2962, 0, 0 },
+    { "unk_803940D0", (void *)&unk_803940D0, 0x803940D0u, 1, 432, sizeof(unk_803940D0_t), 2960, 0, 0 },
     { "arr_80394130", (void *)arr_80394130, 0x80394130u, 5, 32, 4, -1, 4, 4 },
     { "arr_80394134", (void *)arr_80394134, 0x80394134u, 10, 32, 4, -1, 4, 4 },
     { "arr_803941C0", (void *)arr_803941C0, 0x803941C0u, 4, 16, 2, -1, 2, 2 },
@@ -467209,18 +463092,18 @@ const NatRoot nat_roots[] = {
     { "battle_ovl_health_colour", (void *)battle_ovl_health_colour, 0x80394280u, 8, 8, sizeof(battle_ovl_health_colour_t), 503, 0, 0 },
     { "arr_803942C0", (void *)arr_803942C0, 0x803942C0u, 3, 4, 4, -1, 5, 4 },
     { "unk_803942CC", (void *)&unk_803942CC, 0x803942CCu, 1, 4, 4, -1, 5, 4 },
-    { "unk_803942D0", (void *)&unk_803942D0, 0x803942D0u, 1, 196, sizeof(unk_803942D0_t), 2963, 0, 0 },
+    { "unk_803942D0", (void *)&unk_803942D0, 0x803942D0u, 1, 196, sizeof(unk_803942D0_t), 2961, 0, 0 },
     { "battle_ovl_shield_max_scale", (void *)battle_ovl_shield_max_scale, 0x80394358u, 13, 4, sizeof(battle_ovl_shield_max_scale_t), 504, 0, 0 },
     { "unk_8039438C", (void *)&unk_8039438C, 0x8039438Cu, 1, 4, 4, -1, 5, 4 },
     { "battle_ovl_trail_colour", (void *)battle_ovl_trail_colour, 0x80394394u, 4, 4, sizeof(battle_ovl_trail_colour_t), 505, 0, 0 },
     { "battle_mount", (void *)battle_mount, 0x803943A4u, 4, 156, sizeof(MountRow), 2569, 0, 0 },
-    { "unk_80394614", (void *)&unk_80394614, 0x80394614u, 1, 1256, sizeof(unk_80394614_t), 2964, 0, 0 },
+    { "unk_80394614", (void *)&unk_80394614, 0x80394614u, 1, 1256, sizeof(unk_80394614_t), 2962, 0, 0 },
     { "unk_80394884", (void *)&unk_80394884, 0x80394884u, 1, 4, 4, -1, 5, 4 },
     { "unk_80394AFC", (void *)&unk_80394AFC, 0x80394AFCu, 1, 4, 4, -1, 8, 4 },
     { "unk_80394B00", (void *)&unk_80394B00, 0x80394B00u, 1, 4, 4, -1, 8, 4 },
     { "unk_80394B04", (void *)&unk_80394B04, 0x80394B04u, 1, 4, 4, -1, 8, 4 },
     { "arr_80394B08", (void *)arr_80394B08, 0x80394B08u, 47, 12, sizeof(arr_80394B08_t), 508, 0, 0 },
-    { "unk_80394D3C", (void *)&unk_80394D3C, 0x80394D3Cu, 1, 8, sizeof(unk_80394D3C_t), 2965, 0, 0 },
+    { "unk_80394D3C", (void *)&unk_80394D3C, 0x80394D3Cu, 1, 8, sizeof(unk_80394D3C_t), 2963, 0, 0 },
     { "unk_80394D44", (void *)&unk_80394D44, 0x80394D44u, 1, 4, 4, -1, 8, 4 },
     { "unk_80394D48", (void *)&unk_80394D48, 0x80394D48u, 1, 4, 4, -1, 8, 4 },
     { "unk_80394D4C", (void *)&unk_80394D4C, 0x80394D4Cu, 1, 4, 4, -1, 8, 4 },
@@ -467247,7 +463130,7 @@ const NatRoot nat_roots[] = {
     { "unk_80394DA0", (void *)&unk_80394DA0, 0x80394DA0u, 1, 4, 4, -1, 8, 4 },
     { "unk_80394DA4", (void *)&unk_80394DA4, 0x80394DA4u, 1, 4, 4, -1, 8, 4 },
     { "unk_80394DA8", (void *)&unk_80394DA8, 0x80394DA8u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80394DAC", (void *)&unk_80394DAC, 0x80394DACu, 1, 2896, sizeof(unk_80394DAC_t), 2966, 0, 0 },
+    { "unk_80394DAC", (void *)&unk_80394DAC, 0x80394DACu, 1, 2896, sizeof(unk_80394DAC_t), 2964, 0, 0 },
     { "unk_80394E1C", (void *)&unk_80394E1C, 0x80394E1Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_80394E60", (void *)&unk_80394E60, 0x80394E60u, 1, 4, 4, -1, 8, 4 },
     { "unk_80394E64", (void *)&unk_80394E64, 0x80394E64u, 1, 4, 4, -1, 8, 4 },
@@ -467294,14 +463177,14 @@ const NatRoot nat_roots[] = {
     { "unk_80395B00", (void *)unk_80395B00, 0x80395B00u, 40, 4, 4, -1, 4, 4 },
     { "unk_80395BA0", (void *)unk_80395BA0, 0x80395BA0u, 24, 4, 4, -1, 4, 4 },
     { "battle_ovl_weapon_icon", (void *)battle_ovl_weapon_icon, 0x80395C00u, 4, 52, sizeof(battle_ovl_weapon_icon_t), 513, 0, 0 },
-    { "unk_80395C04", (void *)&unk_80395C04, 0x80395C04u, 1, 532, sizeof(unk_80395C04_t), 2967, 0, 0 },
+    { "unk_80395C04", (void *)&unk_80395C04, 0x80395C04u, 1, 532, sizeof(unk_80395C04_t), 2965, 0, 0 },
     { "unk_80395C78", (void *)unk_80395C78, 0x80395C78u, 9, 4, 4, -1, 4, 4 },
     { "battle_ovl_status_icon", (void *)battle_ovl_status_icon, 0x80395CD0u, 4, 52, sizeof(battle_ovl_status_icon_t), 514, 0, 0 },
     { "unk_80395CD8", (void *)unk_80395CD8, 0x80395CD8u, 11, 4, 4, -1, 8, 4 },
     { "battle_ovl_team_coin", (void *)battle_ovl_team_coin, 0x80395DA0u, 3, 52, sizeof(battle_ovl_team_coin_t), 515, 0, 0 },
     { "unk_80395E18", (void *)unk_80395E18, 0x80395E18u, 22, 4, 4, -1, 4, 4 },
     { "battle_ovl_hit_event", (void *)battle_ovl_hit_event, 0x80395E70u, 140, 24, sizeof(battle_ovl_hit_event_t), 516, 0, 0 },
-    { "unk_80395E85", (void *)&unk_80395E85, 0x80395E85u, 1, 6123, sizeof(unk_80395E85_t), 2968, 0, 0 },
+    { "unk_80395E85", (void *)&unk_80395E85, 0x80395E85u, 1, 6123, sizeof(unk_80395E85_t), 2966, 0, 0 },
     { "unk_80396B90", (void *)&unk_80396B90, 0x80396B90u, 1, 4, 4, -1, 5, 4 },
     { "unk_80397670", (void *)unk_80397670, 0x80397670u, 78, 4, 4, -1, 4, 4 },
     { "unk_803977A8", (void *)unk_803977A8, 0x803977A8u, 169, 4, 4, -1, 4, 4 },
@@ -467313,13 +463196,13 @@ const NatRoot nat_roots[] = {
     { "unk_80398614", (void *)unk_80398614, 0x80398614u, 705, 4, 4, -1, 4, 4 },
     { "battle_ovl_hud_marker_state", (void *)battle_ovl_hud_marker_state, 0x80399118u, 8, 1, sizeof(battle_ovl_hud_marker_state_t), 517, 0, 0 },
     { "battle_lock", (void *)battle_lock, 0x80399120u, 4, 268, sizeof(BattleLock), 2566, 0, 0 },
-    { "unk_80399134", (void *)&unk_80399134, 0x80399134u, 1, 2366, sizeof(unk_80399134_t), 2969, 0, 0 },
+    { "unk_80399134", (void *)&unk_80399134, 0x80399134u, 1, 2366, sizeof(unk_80399134_t), 2967, 0, 0 },
     { "unk_80399218", (void *)unk_80399218, 0x80399218u, 4, 4, 4, -1, 4, 4 },
     { "battle_hud", (void *)battle_hud, 0x80399550u, 4, 328, sizeof(BattleHud), 2567, 0, 0 },
     { "battle_ovl_lock0", (void *)battle_ovl_lock0, 0x80399550u, 7, 328, sizeof(battle_ovl_lock0_t), 521, 0, 0 },
     { "lock0", (void *)lock0, 0x80399550u, 7, 328, sizeof(lock0_t), 520, 0, 0 },
     { "scorch_ring", (void *)&scorch_ring, 0x80399A70u, 1, 108, sizeof(ScorchRing), 2570, 0, 0 },
-    { "unk_80399ADA", (void *)&unk_80399ADA, 0x80399ADAu, 1, 1126, sizeof(unk_80399ADA_t), 2970, 0, 0 },
+    { "unk_80399ADA", (void *)&unk_80399ADA, 0x80399ADAu, 1, 1126, sizeof(unk_80399ADA_t), 2968, 0, 0 },
     { "picktab_80399AE0", (void *)&picktab_80399AE0, 0x80399AE0u, 1, 1, 1, -1, 0, 1 },
     { "unk_80399AE4", (void *)&unk_80399AE4, 0x80399AE4u, 1, 4, 4, -1, 8, 4 },
     { "battle_ovl", (void *)&battle_ovl, 0x80399AE8u, 1, 116, sizeof(battle_ovl_t), 510, 0, 0 },
@@ -467329,7 +463212,7 @@ const NatRoot nat_roots[] = {
     { "arr_80399B40", (void *)arr_80399B40, 0x80399B40u, 5, 4, 4, -1, 5, 4 },
     { "unk_80399F40", (void *)unk_80399F40, 0x80399F40u, 380, 4, 4, -1, 4, 4 },
     { "wrec_active_head", (void *)&wrec_active_head, 0x8039A530u, 1, 4, 4, -1, 5, 4 },
-    { "unk_8039A534", (void *)&unk_8039A534, 0x8039A534u, 1, 2432, sizeof(unk_8039A534_t), 2971, 0, 0 },
+    { "unk_8039A534", (void *)&unk_8039A534, 0x8039A534u, 1, 2432, sizeof(unk_8039A534_t), 2969, 0, 0 },
     { "unk_8039A540", (void *)unk_8039A540, 0x8039A540u, 7, 8, 4, -1, 5, 4 },
     { "unk_8039A578", (void *)unk_8039A578, 0x8039A578u, 9, 8, 4, -1, 5, 4 },
     { "unk_8039A5C0", (void *)unk_8039A5C0, 0x8039A5C0u, 9, 8, 4, -1, 5, 4 },
@@ -467369,7 +463252,7 @@ const NatRoot nat_roots[] = {
     { "unk_803AF980", (void *)&unk_803AF980, 0x803AF980u, 1, 4, 4, -1, 5, 4 },
     { "arr_803AF984", (void *)arr_803AF984, 0x803AF984u, 9, 4, 4, -1, 5, 4 },
     { "scr", (void *)scr, 0x803AF9A8u, 4, 2816, sizeof(scr_t), 522, 0, 0 },
-    { "unk_803AF9B4", (void *)&unk_803AF9B4, 0x803AF9B4u, 1, 11320, sizeof(unk_803AF9B4_t), 2972, 0, 0 },
+    { "unk_803AF9B4", (void *)&unk_803AF9B4, 0x803AF9B4u, 1, 11320, sizeof(unk_803AF9B4_t), 2970, 0, 0 },
     { "rec929", (void *)rec929, 0x803AFDA4u, 28, 64, sizeof(rec929_t), 1711, 0, 0 },
     { "unk_803B035C", (void *)&unk_803B035C, 0x803B035Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B0360", (void *)&unk_803B0360, 0x803B0360u, 1, 4, 4, -1, 8, 4 },
@@ -467386,7 +463269,7 @@ const NatRoot nat_roots[] = {
     { "arr_803B25CC", (void *)arr_803B25CC, 0x803B25CCu, 4, 8, 4, -1, 4, 4 },
     { "arr_803B25EC", (void *)arr_803B25EC, 0x803B25ECu, 155, 4, 4, -1, 5, 4 },
     { "arr_803B2858", (void *)arr_803B2858, 0x803B2858u, 4, 40, 1, -1, 1, 1 },
-    { "unk_803B2859", (void *)&unk_803B2859, 0x803B2859u, 1, 1975, sizeof(unk_803B2859_t), 2973, 0, 0 },
+    { "unk_803B2859", (void *)&unk_803B2859, 0x803B2859u, 1, 1975, sizeof(unk_803B2859_t), 2971, 0, 0 },
     { "unk_803B2868", (void *)&unk_803B2868, 0x803B2868u, 1, 1, 1, -1, 1, 1 },
     { "unk_803B2869", (void *)&unk_803B2869, 0x803B2869u, 1, 1, 1, -1, 1, 1 },
     { "unk_803B286A", (void *)&unk_803B286A, 0x803B286Au, 1, 1, 1, -1, 1, 1 },
@@ -467412,7 +463295,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B3048", (void *)&unk_803B3048, 0x803B3048u, 1, 4, 4, -1, 5, 4 },
     { "unk_803B304C", (void *)&unk_803B304C, 0x803B304Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_803B3050", (void *)&unk_803B3050, 0x803B3050u, 1, 4, 4, -1, 5, 4 },
-    { "unk_803B3054", (void *)&unk_803B3054, 0x803B3054u, 1, 2056, sizeof(unk_803B3054_t), 2974, 0, 0 },
+    { "unk_803B3054", (void *)&unk_803B3054, 0x803B3054u, 1, 2056, sizeof(unk_803B3054_t), 2972, 0, 0 },
     { "unk_803B305C", (void *)&unk_803B305C, 0x803B305Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_803B3060", (void *)&unk_803B3060, 0x803B3060u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B3064", (void *)&unk_803B3064, 0x803B3064u, 1, 4, 4, -1, 5, 4 },
@@ -467459,7 +463342,7 @@ const NatRoot nat_roots[] = {
     { "cheat_seq", (void *)&cheat_seq, 0x803B4278u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "code_deadline", (void *)&code_deadline, 0x803B427Cu, 1, 4, 4, -1, 8, 4 },
     { "cheat_step", (void *)&cheat_step, 0x803B4280u, 1, 4, 4, -1, 5, 4 },
-    { "unk_803B4284", (void *)&unk_803B4284, 0x803B4284u, 1, 1072, sizeof(unk_803B4284_t), 2975, 0, 0 },
+    { "unk_803B4284", (void *)&unk_803B4284, 0x803B4284u, 1, 1072, sizeof(unk_803B4284_t), 2973, 0, 0 },
     { "unk_803B42CC", (void *)&unk_803B42CC, 0x803B42CCu, 1, 4, 4, -1, 5, 4 },
     { "unk_803B42D0", (void *)&unk_803B42D0, 0x803B42D0u, 1, 1, 1, -1, 1, 1 },
     { "arr_803B42D4", (void *)arr_803B42D4, 0x803B42D4u, 8, 4, 4, -1, 5, 4 },
@@ -467483,13 +463366,13 @@ const NatRoot nat_roots[] = {
     { "arr_803B46C0", (void *)arr_803B46C0, 0x803B46C0u, 76, 1, 1, -1, 1, 1 },
     { "arr_803B470C", (void *)arr_803B470C, 0x803B470Cu, 3, 1408, sizeof(arr_803B470C_t), 535, 0, 0 },
     { "fe_ovl_players_block", (void *)fe_ovl_players_block, 0x803B470Cu, 4, 1408, sizeof(fe_ovl_players_block_t), 536, 0, 0 },
-    { "unk_803B4718", (void *)&unk_803B4718, 0x803B4718u, 1, 3384, sizeof(unk_803B4718_t), 2976, 0, 0 },
+    { "unk_803B4718", (void *)&unk_803B4718, 0x803B4718u, 1, 3384, sizeof(unk_803B4718_t), 2974, 0, 0 },
     { "rec932", (void *)rec932, 0x803B4CD2u, 13, 64, sizeof(rec932_t), 1716, 0, 0 },
     { "unk_803B5450", (void *)unk_803B5450, 0x803B5450u, 80, 4, 4, -1, 4, 4 },
-    { "unk_803B5598", (void *)&unk_803B5598, 0x803B5598u, 1, 568, sizeof(unk_803B5598_t), 2977, 0, 0 },
+    { "unk_803B5598", (void *)&unk_803B5598, 0x803B5598u, 1, 568, sizeof(unk_803B5598_t), 2975, 0, 0 },
     { "unk_803B57D0", (void *)unk_803B57D0, 0x803B57D0u, 64, 4, 4, -1, 4, 4 },
     { "unk_803B58D0", (void *)unk_803B58D0, 0x803B58D0u, 145, 4, 4, -1, 4, 4 },
-    { "unk_803B5B18", (void *)&unk_803B5B18, 0x803B5B18u, 1, 632, sizeof(unk_803B5B18_t), 2978, 0, 0 },
+    { "unk_803B5B18", (void *)&unk_803B5B18, 0x803B5B18u, 1, 632, sizeof(unk_803B5B18_t), 2976, 0, 0 },
     { "arr_803B5CF4", (void *)arr_803B5CF4, 0x803B5CF4u, 2, 96, sizeof(arr_803B5CF4_t), 537, 0, 0 },
     { "arr_803B5CF8", (void *)arr_803B5CF8, 0x803B5CF8u, 2, 96, sizeof(arr_803B5CF8_t), 538, 0, 0 },
     { "arr_803B5CFC", (void *)arr_803B5CFC, 0x803B5CFCu, 2, 96, sizeof(arr_803B5CFC_t), 539, 0, 0 },
@@ -467502,12 +463385,12 @@ const NatRoot nat_roots[] = {
     { "unk_803B5D28", (void *)&unk_803B5D28, 0x803B5D28u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B5D90", (void *)unk_803B5D90, 0x803B5D90u, 64, 4, 4, -1, 4, 4 },
     { "unk_803B5E90", (void *)unk_803B5E90, 0x803B5E90u, 16, 4, 4, -1, 4, 4 },
-    { "unk_803B5ED1", (void *)&unk_803B5ED1, 0x803B5ED1u, 1, 23, sizeof(unk_803B5ED1_t), 2979, 0, 0 },
+    { "unk_803B5ED1", (void *)&unk_803B5ED1, 0x803B5ED1u, 1, 23, sizeof(unk_803B5ED1_t), 2977, 0, 0 },
     { "unk_803B5EE8", (void *)&unk_803B5EE8, 0x803B5EE8u, 1, 4, 4, -1, 5, 4 },
     { "unk_803B5EEC", (void *)&unk_803B5EEC, 0x803B5EECu, 1, 4, 4, -1, 5, 4 },
     { "arr_803B5EF0", (void *)arr_803B5EF0, 0x803B5EF0u, 14, 4, 4, -1, 5, 4 },
     { "obj", (void *)obj, 0x803B5F28u, 13, 64, sizeof(obj_t), 540, 0, 0 },
-    { "unk_803B5F34", (void *)&unk_803B5F34, 0x803B5F34u, 1, 985, sizeof(unk_803B5F34_t), 2980, 0, 0 },
+    { "unk_803B5F34", (void *)&unk_803B5F34, 0x803B5F34u, 1, 985, sizeof(unk_803B5F34_t), 2978, 0, 0 },
     { "unk_803B626C", (void *)&unk_803B626C, 0x803B626Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_803B6270", (void *)&unk_803B6270, 0x803B6270u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B6298", (void *)&unk_803B6298, 0x803B6298u, 1, 4, 4, -1, 8, 4 },
@@ -467526,7 +463409,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B64D8", (void *)&unk_803B64D8, 0x803B64D8u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B64DC", (void *)&unk_803B64DC, 0x803B64DCu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B64E0", (void *)&unk_803B64E0, 0x803B64E0u, 1, 4, 4, -1, 8, 4 },
-    { "unk_803B64E4", (void *)&unk_803B64E4, 0x803B64E4u, 1, 3805, sizeof(unk_803B64E4_t), 2981, 0, 0 },
+    { "unk_803B64E4", (void *)&unk_803B64E4, 0x803B64E4u, 1, 3805, sizeof(unk_803B64E4_t), 2979, 0, 0 },
     { "scale_3B64E8", (void *)&scale_3B64E8, 0x803B64E8u, 1, 4, 4, -1, 8, 4 },
     { "rowh", (void *)&rowh, 0x803B64ECu, 1, 4, 4, -1, 8, 4 },
     { "xbase", (void *)&xbase, 0x803B64F0u, 1, 4, 4, -1, 8, 4 },
@@ -467596,7 +463479,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B73C1", (void *)unk_803B73C1, 0x803B73C1u, 192, 1, 1, -1, 1, 1 },
     { "unk_803B7481", (void *)unk_803B7481, 0x803B7481u, 281, 1, 1, -1, 1, 1 },
     { "unk_803B759A", (void *)&unk_803B759A, 0x803B759Au, 1, 2, 2, -1, 2, 2 },
-    { "unk_803B759C", (void *)&unk_803B759C, 0x803B759Cu, 1, 376, sizeof(unk_803B759C_t), 2982, 0, 0 },
+    { "unk_803B759C", (void *)&unk_803B759C, 0x803B759Cu, 1, 376, sizeof(unk_803B759C_t), 2980, 0, 0 },
     { "unk_803B75C4", (void *)&unk_803B75C4, 0x803B75C4u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B75C8", (void *)&unk_803B75C8, 0x803B75C8u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B75CC", (void *)&unk_803B75CC, 0x803B75CCu, 1, 4, 4, -1, 8, 4 },
@@ -467629,9 +463512,9 @@ const NatRoot nat_roots[] = {
     { "unk_803B7784", (void *)&unk_803B7784, 0x803B7784u, 1, 4, 4, -1, 5, 4 },
     { "arr_803B7788", (void *)arr_803B7788, 0x803B7788u, 19, 4, 4, -1, 5, 4 },
     { "arr_803B77D4", (void *)arr_803B77D4, 0x803B77D4u, 7, 84, 4, -1, 4, 4 },
-    { "unk_803B77D8", (void *)&unk_803B77D8, 0x803B77D8u, 1, 584, sizeof(unk_803B77D8_t), 2983, 0, 0 },
+    { "unk_803B77D8", (void *)&unk_803B77D8, 0x803B77D8u, 1, 584, sizeof(unk_803B77D8_t), 2981, 0, 0 },
     { "arr_803B7A20", (void *)arr_803B7A20, 0x803B7A20u, 172, 4, 4, -1, 8, 4 },
-    { "unk_803B7CD5", (void *)&unk_803B7CD5, 0x803B7CD5u, 1, 1599, sizeof(unk_803B7CD5_t), 2984, 0, 0 },
+    { "unk_803B7CD5", (void *)&unk_803B7CD5, 0x803B7CD5u, 1, 1599, sizeof(unk_803B7CD5_t), 2982, 0, 0 },
     { "unk_803B7CDC", (void *)&unk_803B7CDC, 0x803B7CDCu, 1, 4, 4, -1, 5, 4 },
     { "arr_803B7CE4", (void *)arr_803B7CE4, 0x803B7CE4u, 20, 72, sizeof(arr_803B7CE4_t), 545, 0, 0 },
     { "fe_ovl_track_venues", (void *)fe_ovl_track_venues, 0x803B7CE4u, 19, 72, sizeof(fe_ovl_track_venues_t), 544, 0, 0 },
@@ -467673,7 +463556,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B8394", (void *)&unk_803B8394, 0x803B8394u, 1, 4, 4, -1, 5, 4 },
     { "unk_803B8398", (void *)&unk_803B8398, 0x803B8398u, 1, 4, 4, -1, 5, 4 },
     { "unk_803B839C", (void *)&unk_803B839C, 0x803B839Cu, 1, 1, 1, -1, 0, 1 },
-    { "unk_803B839D", (void *)&unk_803B839D, 0x803B839Du, 1, 692, sizeof(unk_803B839D_t), 2985, 0, 0 },
+    { "unk_803B839D", (void *)&unk_803B839D, 0x803B839Du, 1, 692, sizeof(unk_803B839D_t), 2983, 0, 0 },
     { "unk_803B83A0", (void *)&unk_803B83A0, 0x803B83A0u, 1, 1, 1, -1, 1, 1 },
     { "unk_803B83C8", (void *)&unk_803B83C8, 0x803B83C8u, 1, 4, 4, -1, 5, 4 },
     { "unk_803B8651", (void *)unk_803B8651, 0x803B8651u, 423, 1, 1, -1, 1, 1 },
@@ -467681,13 +463564,13 @@ const NatRoot nat_roots[] = {
     { "unk_803B8A39", (void *)unk_803B8A39, 0x803B8A39u, 151, 1, 1, -1, 1, 1 },
     { "unk_803B8AD0", (void *)&unk_803B8AD0, 0x803B8AD0u, 1, 2, 2, -1, 2, 2 },
     { "unk_803B8AD2", (void *)&unk_803B8AD2, 0x803B8AD2u, 1, 2, 2, -1, 2, 2 },
-    { "unk_803B8AD4", (void *)&unk_803B8AD4, 0x803B8AD4u, 1, 289, sizeof(unk_803B8AD4_t), 2986, 0, 0 },
+    { "unk_803B8AD4", (void *)&unk_803B8AD4, 0x803B8AD4u, 1, 289, sizeof(unk_803B8AD4_t), 2984, 0, 0 },
     { "unk_803B8BF5", (void *)unk_803B8BF5, 0x803B8BF5u, 512, 1, 1, -1, 1, 1 },
     { "unk_803B8DF5", (void *)unk_803B8DF5, 0x803B8DF5u, 264, 1, 1, -1, 1, 1 },
     { "unk_803B8EFD", (void *)unk_803B8EFD, 0x803B8EFDu, 104, 1, 1, -1, 1, 1 },
     { "unk_803B8F65", (void *)unk_803B8F65, 0x803B8F65u, 703, 1, 1, -1, 1, 1 },
     { "arr_803B9224", (void *)arr_803B9224, 0x803B9224u, 5, 20, sizeof(arr_803B9224_t), 546, 0, 0 },
-    { "unk_803B9228", (void *)&unk_803B9228, 0x803B9228u, 1, 76, sizeof(unk_803B9228_t), 2987, 0, 0 },
+    { "unk_803B9228", (void *)&unk_803B9228, 0x803B9228u, 1, 76, sizeof(unk_803B9228_t), 2985, 0, 0 },
     { "unk_803B9278", (void *)unk_803B9278, 0x803B9278u, 80, 1, 1, -1, 1, 1 },
     { "unk_803B92C8", (void *)&unk_803B92C8, 0x803B92C8u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B92CC", (void *)&unk_803B92CC, 0x803B92CCu, 1, 4, 4, -1, 8, 4 },
@@ -467716,7 +463599,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B9328", (void *)&unk_803B9328, 0x803B9328u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B932C", (void *)&unk_803B932C, 0x803B932Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B9330", (void *)&unk_803B9330, 0x803B9330u, 1, 4, 4, -1, 8, 4 },
-    { "unk_803B9334", (void *)&unk_803B9334, 0x803B9334u, 1, 248, sizeof(unk_803B9334_t), 2988, 0, 0 },
+    { "unk_803B9334", (void *)&unk_803B9334, 0x803B9334u, 1, 248, sizeof(unk_803B9334_t), 2986, 0, 0 },
     { "unk_803B933C", (void *)&unk_803B933C, 0x803B933Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B9340", (void *)&unk_803B9340, 0x803B9340u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B9344", (void *)&unk_803B9344, 0x803B9344u, 1, 4, 4, -1, 8, 4 },
@@ -467760,7 +463643,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B9478", (void *)&unk_803B9478, 0x803B9478u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B947C", (void *)&unk_803B947C, 0x803B947Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B9480", (void *)&unk_803B9480, 0x803B9480u, 1, 4, 4, -1, 8, 4 },
-    { "unk_803B9484", (void *)&unk_803B9484, 0x803B9484u, 1, 488, sizeof(unk_803B9484_t), 2989, 0, 0 },
+    { "unk_803B9484", (void *)&unk_803B9484, 0x803B9484u, 1, 488, sizeof(unk_803B9484_t), 2987, 0, 0 },
     { "unk_803B94BC", (void *)&unk_803B94BC, 0x803B94BCu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B94C0", (void *)&unk_803B94C0, 0x803B94C0u, 1, 4, 4, -1, 5, 4 },
     { "unk_803B94C4", (void *)&unk_803B94C4, 0x803B94C4u, 1, 4, 4, -1, 8, 4 },
@@ -467847,7 +463730,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B9714", (void *)&unk_803B9714, 0x803B9714u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B9718", (void *)&unk_803B9718, 0x803B9718u, 1, 4, 4, -1, 8, 4 },
     { "unk_803B971C", (void *)&unk_803B971C, 0x803B971Cu, 1, 4, 4, -1, 8, 4 },
-    { "unk_803B9720", (void *)&unk_803B9720, 0x803B9720u, 1, 672, sizeof(unk_803B9720_t), 2990, 0, 0 },
+    { "unk_803B9720", (void *)&unk_803B9720, 0x803B9720u, 1, 672, sizeof(unk_803B9720_t), 2988, 0, 0 },
     { "unk_803B973C", (void *)&unk_803B973C, 0x803B973Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B978C", (void *)&unk_803B978C, 0x803B978Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_803B9790", (void *)&unk_803B9790, 0x803B9790u, 1, 4, 4, -1, 8, 4 },
@@ -467907,7 +463790,7 @@ const NatRoot nat_roots[] = {
     { "fe_ovl_803B9A84", (void *)&fe_ovl_803B9A84, 0x803B9A84u, 1, 4624, sizeof(fe_ovl_803B9A84_t), 532, 0, 0 },
     { "unk_803B9A8A", (void *)&unk_803B9A8A, 0x803B9A8Au, 1, 2, 2, -1, 2, 2 },
     { "unk_803B9A8C", (void *)&unk_803B9A8C, 0x803B9A8Cu, 1, 2, 2, -1, 2, 2 },
-    { "unk_803B9A8E", (void *)&unk_803B9A8E, 0x803B9A8Eu, 1, 3602, sizeof(unk_803B9A8E_t), 2991, 0, 0 },
+    { "unk_803B9A8E", (void *)&unk_803B9A8E, 0x803B9A8Eu, 1, 3602, sizeof(unk_803B9A8E_t), 2989, 0, 0 },
     { "unk_803B9A94", (void *)&unk_803B9A94, 0x803B9A94u, 1, 4, 4, -1, 8, 4 },
     { "arr_803B9AA0", (void *)arr_803B9AA0, 0x803B9AA0u, 4, 48, sizeof(arr_803B9AA0_t), 547, 0, 0 },
     { "arr_803B9B60", (void *)arr_803B9B60, 0x803B9B60u, 4, 12, sizeof(arr_803B9B60_t), 548, 0, 0 },
@@ -467997,7 +463880,7 @@ const NatRoot nat_roots[] = {
     { "fe_ovl_track_select", (void *)fe_ovl_track_select, 0x803BA8B0u, 36, 2, sizeof(fe_ovl_track_select_t), 580, 0, 0 },
     { "arr_803BA8F8", (void *)arr_803BA8F8, 0x803BA8F8u, 4, 4, 4, -1, 8, 4 },
     { "unk_803BA908", (void *)&unk_803BA908, 0x803BA908u, 1, 1, 1, -1, 1, 1 },
-    { "unk_803BA909", (void *)&unk_803BA909, 0x803BA909u, 1, 479, sizeof(unk_803BA909_t), 2992, 0, 0 },
+    { "unk_803BA909", (void *)&unk_803BA909, 0x803BA909u, 1, 479, sizeof(unk_803BA909_t), 2990, 0, 0 },
     { "unk_803BA90C", (void *)&unk_803BA90C, 0x803BA90Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_803BA910", (void *)&unk_803BA910, 0x803BA910u, 1, 1, 1, -1, 0, 1 },
     { "fe_ovl_track_carousel", (void *)fe_ovl_track_carousel, 0x803BA918u, 19, 24, sizeof(fe_ovl_track_carousel_t), 581, 0, 0 },
@@ -468005,7 +463888,7 @@ const NatRoot nat_roots[] = {
     { "arr_803BAB58", (void *)arr_803BAB58, 0x803BAB58u, 7, 16, sizeof(arr_803BAB58_t), 583, 0, 0 },
     { "arr_803BABC8", (void *)arr_803BABC8, 0x803BABC8u, 6, 4, 4, -1, 5, 4 },
     { "unk_803BABE0", (void *)&unk_803BABE0, 0x803BABE0u, 1, 4, 4, -1, 5, 4 },
-    { "unk_803BABE4", (void *)&unk_803BABE4, 0x803BABE4u, 1, 36, sizeof(unk_803BABE4_t), 2993, 0, 0 },
+    { "unk_803BABE4", (void *)&unk_803BABE4, 0x803BABE4u, 1, 36, sizeof(unk_803BABE4_t), 2991, 0, 0 },
     { "arr_803BABE8", (void *)arr_803BABE8, 0x803BABE8u, 6, 4, 4, -1, 5, 4 },
     { "unk_803BAC00", (void *)&unk_803BAC00, 0x803BAC00u, 1, 4, 4, -1, 5, 4 },
     { "fe_ovl_players_803BAC08_s4", (void *)fe_ovl_players_803BAC08_s4, 0x803BAC08u, 4, 4, sizeof(fe_ovl_players_803BAC08_s4_t), 585, 0, 0 },
@@ -468013,7 +463896,7 @@ const NatRoot nat_roots[] = {
     { "unk_803BAC54", (void *)&unk_803BAC54, 0x803BAC54u, 1, 4, 4, -1, 5, 4 },
     { "unk_803BAC58", (void *)&unk_803BAC58, 0x803BAC58u, 1, 4, 4, -1, 5, 4 },
     { "unk_803BAC5C", (void *)&unk_803BAC5C, 0x803BAC5Cu, 1, 4, 4, -1, 5, 4 },
-    { "unk_803BAC64", (void *)&unk_803BAC64, 0x803BAC64u, 1, 356, sizeof(unk_803BAC64_t), 2994, 0, 0 },
+    { "unk_803BAC64", (void *)&unk_803BAC64, 0x803BAC64u, 1, 356, sizeof(unk_803BAC64_t), 2992, 0, 0 },
     { "fe_ovl_pads_803BAC68", (void *)fe_ovl_pads_803BAC68, 0x803BAC68u, 4, 4, sizeof(fe_ovl_pads_803BAC68_t), 587, 0, 0 },
     { "fe_ovl_players_803BAC80", (void *)fe_ovl_players_803BAC80, 0x803BAC80u, 4, 4, sizeof(fe_ovl_players_803BAC80_t), 588, 0, 0 },
     { "arr_803BAC97", (void *)arr_803BAC97, 0x803BAC97u, 5, 13, 1, -1, 1, 1 },
@@ -468041,9 +463924,9 @@ const NatRoot nat_roots[] = {
     { "unk_803BAE10", (void *)&unk_803BAE10, 0x803BAE10u, 1, 4, 4, -1, 8, 4 },
     { "unk_803BAE14", (void *)&unk_803BAE14, 0x803BAE14u, 1, 4, 4, -1, 8, 4 },
     { "unk_803BAE18", (void *)&unk_803BAE18, 0x803BAE18u, 1, 4, 4, -1, 8, 4 },
-    { "unk_803BAE1C", (void *)&unk_803BAE1C, 0x803BAE1Cu, 1, 21716, sizeof(unk_803BAE1C_t), 2995, 0, 0 },
+    { "unk_803BAE1C", (void *)&unk_803BAE1C, 0x803BAE1Cu, 1, 21716, sizeof(unk_803BAE1C_t), 2993, 0, 0 },
     { "unk_803C02F0", (void *)unk_803C02F0, 0x803C02F0u, 14530, 4, 4, -1, 4, 4 },
-    { "unk_803CE5F8", (void *)&unk_803CE5F8, 0x803CE5F8u, 1, 134612, sizeof(unk_803CE5F8_t), 2996, 0, 0 },
+    { "unk_803CE5F8", (void *)&unk_803CE5F8, 0x803CE5F8u, 1, 134612, sizeof(unk_803CE5F8_t), 2994, 0, 0 },
     { "rec933", (void *)rec933, 0x803CE5FBu, 10, 20, sizeof(rec933_t), 1719, 0, 0 },
     { "rec934", (void *)rec934, 0x803CE6D4u, 4, 20, sizeof(rec934_t), 1720, 0, 0 },
     { "rec935", (void *)rec935, 0x803CE724u, 40, 20, sizeof(rec935_t), 1721, 0, 0 },
@@ -468260,7 +464143,7 @@ const NatRoot nat_roots[] = {
     { "rec1014", (void *)rec1014, 0x803EE404u, 49, 24, sizeof(rec1014_t), 1800, 0, 0 },
     { "unk_803EE89C", (void *)unk_803EE89C, 0x803EE89Cu, 120, 24, 2, -1, 3, 2 },
     { "unk_803EF3CC", (void *)unk_803EF3CC, 0x803EF3CCu, 211, 4, sizeof(unk_803EF3CC_t), 1801, 0, 0 },
-    { "unk_803EF718", (void *)&unk_803EF718, 0x803EF718u, 1, 2, sizeof(unk_803EF718_t), 2997, 0, 0 },
+    { "unk_803EF718", (void *)&unk_803EF718, 0x803EF718u, 1, 2, sizeof(unk_803EF718_t), 2995, 0, 0 },
     { "unk_803EF71A", (void *)unk_803EF71A, 0x803EF71Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803EF71C", (void *)unk_803EF71C, 0x803EF71Cu, 28, 4, sizeof(unk_803EF71C_t), 1802, 0, 0 },
     { "unk_803EF78C", (void *)unk_803EF78C, 0x803EF78Cu, 20, 4, sizeof(unk_803EF78C_t), 1804, 0, 0 },
@@ -468268,25 +464151,25 @@ const NatRoot nat_roots[] = {
     { "unk_803EFECC", (void *)unk_803EFECC, 0x803EFECCu, 212, 4, sizeof(unk_803EFECC_t), 1806, 0, 0 },
     { "unk_803F021C", (void *)unk_803F021C, 0x803F021Cu, 179, 4, sizeof(unk_803F021C_t), 1807, 0, 0 },
     { "unk_803F04E8", (void *)unk_803F04E8, 0x803F04E8u, 236, 4, sizeof(unk_803F04E8_t), 1809, 0, 0 },
-    { "unk_803F0898", (void *)&unk_803F0898, 0x803F0898u, 1, 2, sizeof(unk_803F0898_t), 2998, 0, 0 },
+    { "unk_803F0898", (void *)&unk_803F0898, 0x803F0898u, 1, 2, sizeof(unk_803F0898_t), 2996, 0, 0 },
     { "unk_803F089A", (void *)unk_803F089A, 0x803F089Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803F089C", (void *)unk_803F089C, 0x803F089Cu, 1504, 4, sizeof(unk_803F089C_t), 1811, 0, 0 },
     { "unk_803F201C", (void *)unk_803F201C, 0x803F201Cu, 720, 4, sizeof(unk_803F201C_t), 1812, 0, 0 },
     { "unk_803F2B5C", (void *)unk_803F2B5C, 0x803F2B5Cu, 223, 4, sizeof(unk_803F2B5C_t), 1814, 0, 0 },
-    { "unk_803F2ED8", (void *)&unk_803F2ED8, 0x803F2ED8u, 1, 66, sizeof(unk_803F2ED8_t), 2999, 0, 0 },
+    { "unk_803F2ED8", (void *)&unk_803F2ED8, 0x803F2ED8u, 1, 66, sizeof(unk_803F2ED8_t), 2997, 0, 0 },
     { "unk_803F2EDA", (void *)unk_803F2EDA, 0x803F2EDAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803F2EDC", (void *)unk_803F2EDC, 0x803F2EDCu, 11, 4, sizeof(unk_803F2EDC_t), 1816, 0, 0 },
     { "unk_803F2F08", (void *)unk_803F2F08, 0x803F2F08u, 4, 4, sizeof(unk_803F2F08_t), 1817, 0, 0 },
     { "unk_803F2F1A", (void *)unk_803F2F1A, 0x803F2F1Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803F2F1C", (void *)unk_803F2F1C, 0x803F2F1Cu, 32, 4, sizeof(unk_803F2F1C_t), 1818, 0, 0 },
     { "unk_803F2F9C", (void *)unk_803F2F9C, 0x803F2F9Cu, 11, 4, sizeof(unk_803F2F9C_t), 1819, 0, 0 },
-    { "unk_803F2FC8", (void *)&unk_803F2FC8, 0x803F2FC8u, 1, 32, sizeof(unk_803F2FC8_t), 3000, 0, 0 },
+    { "unk_803F2FC8", (void *)&unk_803F2FC8, 0x803F2FC8u, 1, 32, sizeof(unk_803F2FC8_t), 2998, 0, 0 },
     { "unk_803F2FCA", (void *)unk_803F2FCA, 0x803F2FCAu, 4, 8, 2, -1, 3, 2 },
     { "unk_803F2FE8", (void *)unk_803F2FE8, 0x803F2FE8u, 12, 4, sizeof(unk_803F2FE8_t), 1820, 0, 0 },
     { "unk_803F3018", (void *)unk_803F3018, 0x803F3018u, 1, 4, sizeof(unk_803F3018_t), 1821, 0, 0 },
     { "unk_803F301C", (void *)unk_803F301C, 0x803F301Cu, 230, 2, 2, -1, 2, 2 },
     { "unk_803F31E8", (void *)unk_803F31E8, 0x803F31E8u, 172, 4, sizeof(unk_803F31E8_t), 1824, 0, 0 },
-    { "unk_803F3498", (void *)&unk_803F3498, 0x803F3498u, 1, 66, sizeof(unk_803F3498_t), 3001, 0, 0 },
+    { "unk_803F3498", (void *)&unk_803F3498, 0x803F3498u, 1, 66, sizeof(unk_803F3498_t), 2999, 0, 0 },
     { "unk_803F349A", (void *)unk_803F349A, 0x803F349Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803F349C", (void *)unk_803F349C, 0x803F349Cu, 15, 4, sizeof(unk_803F349C_t), 1826, 0, 0 },
     { "unk_803F34DA", (void *)unk_803F34DA, 0x803F34DAu, 1, 8, 2, -1, 3, 2 },
@@ -468297,35 +464180,35 @@ const NatRoot nat_roots[] = {
     { "unk_803F369C", (void *)unk_803F369C, 0x803F369Cu, 720, 4, sizeof(unk_803F369C_t), 1830, 0, 0 },
     { "unk_803F41DC", (void *)unk_803F41DC, 0x803F41DCu, 284, 4, sizeof(unk_803F41DC_t), 1832, 0, 0 },
     { "unk_803F464C", (void *)unk_803F464C, 0x803F464Cu, 227, 4, sizeof(unk_803F464C_t), 1834, 0, 0 },
-    { "unk_803F49D8", (void *)&unk_803F49D8, 0x803F49D8u, 1, 834, sizeof(unk_803F49D8_t), 3002, 0, 0 },
+    { "unk_803F49D8", (void *)&unk_803F49D8, 0x803F49D8u, 1, 834, sizeof(unk_803F49D8_t), 3000, 0, 0 },
     { "unk_803F49DA", (void *)unk_803F49DA, 0x803F49DAu, 8, 8, 2, -1, 3, 2 },
     { "unk_803F4A1A", (void *)unk_803F4A1A, 0x803F4A1Au, 97, 8, 2, -1, 3, 2 },
     { "unk_803F4D1C", (void *)unk_803F4D1C, 0x803F4D1Cu, 171, 4, sizeof(unk_803F4D1C_t), 1836, 0, 0 },
     { "unk_803F4FC8", (void *)unk_803F4FC8, 0x803F4FC8u, 236, 4, sizeof(unk_803F4FC8_t), 1838, 0, 0 },
-    { "unk_803F5378", (void *)&unk_803F5378, 0x803F5378u, 1, 48, sizeof(unk_803F5378_t), 3003, 0, 0 },
+    { "unk_803F5378", (void *)&unk_803F5378, 0x803F5378u, 1, 48, sizeof(unk_803F5378_t), 3001, 0, 0 },
     { "unk_803F537A", (void *)unk_803F537A, 0x803F537Au, 6, 8, 2, -1, 3, 2 },
     { "unk_803F53A8", (void *)unk_803F53A8, 0x803F53A8u, 108, 4, sizeof(unk_803F53A8_t), 1839, 0, 0 },
-    { "unk_803F5558", (void *)&unk_803F5558, 0x803F5558u, 1, 2, sizeof(unk_803F5558_t), 3004, 0, 0 },
+    { "unk_803F5558", (void *)&unk_803F5558, 0x803F5558u, 1, 2, sizeof(unk_803F5558_t), 3002, 0, 0 },
     { "unk_803F555A", (void *)unk_803F555A, 0x803F555Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803F555C", (void *)unk_803F555C, 0x803F555Cu, 32, 4, sizeof(unk_803F555C_t), 1841, 0, 0 },
     { "unk_803F55DC", (void *)unk_803F55DC, 0x803F55DCu, 27, 4, sizeof(unk_803F55DC_t), 1842, 0, 0 },
-    { "unk_803F5648", (void *)&unk_803F5648, 0x803F5648u, 1, 18, sizeof(unk_803F5648_t), 3005, 0, 0 },
+    { "unk_803F5648", (void *)&unk_803F5648, 0x803F5648u, 1, 18, sizeof(unk_803F5648_t), 3003, 0, 0 },
     { "unk_803F564A", (void *)unk_803F564A, 0x803F564Au, 3, 8, 2, -1, 3, 2 },
     { "unk_803F565C", (void *)unk_803F565C, 0x803F565Cu, 15, 4, sizeof(unk_803F565C_t), 1843, 0, 0 },
     { "unk_803F5698", (void *)unk_803F5698, 0x803F5698u, 13, 4, sizeof(unk_803F5698_t), 1844, 0, 0 },
     { "unk_803F56CC", (void *)unk_803F56CC, 0x803F56CCu, 691, 4, sizeof(unk_803F56CC_t), 1845, 0, 0 },
-    { "unk_803F6198", (void *)&unk_803F6198, 0x803F6198u, 1, 50, sizeof(unk_803F6198_t), 3006, 0, 0 },
+    { "unk_803F6198", (void *)&unk_803F6198, 0x803F6198u, 1, 50, sizeof(unk_803F6198_t), 3004, 0, 0 },
     { "unk_803F619A", (void *)unk_803F619A, 0x803F619Au, 6, 8, 2, -1, 3, 2 },
     { "unk_803F61CA", (void *)unk_803F61CA, 0x803F61CAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803F61CC", (void *)unk_803F61CC, 0x803F61CCu, 84, 4, sizeof(unk_803F61CC_t), 1847, 0, 0 },
     { "unk_803F631C", (void *)unk_803F631C, 0x803F631Cu, 352, 2, 2, -1, 2, 2 },
     { "unk_803F65DC", (void *)unk_803F65DC, 0x803F65DCu, 67, 4, sizeof(unk_803F65DC_t), 1850, 0, 0 },
     { "unk_803F66E8", (void *)unk_803F66E8, 0x803F66E8u, 164, 4, sizeof(unk_803F66E8_t), 1851, 0, 0 },
-    { "unk_803F6978", (void *)&unk_803F6978, 0x803F6978u, 1, 528, sizeof(unk_803F6978_t), 3007, 0, 0 },
+    { "unk_803F6978", (void *)&unk_803F6978, 0x803F6978u, 1, 528, sizeof(unk_803F6978_t), 3005, 0, 0 },
     { "unk_803F697A", (void *)unk_803F697A, 0x803F697Au, 21, 8, 2, -1, 3, 2 },
     { "unk_803F6A22", (void *)unk_803F6A22, 0x803F6A22u, 45, 8, 2, -1, 3, 2 },
     { "unk_803F6B88", (void *)unk_803F6B88, 0x803F6B88u, 40, 4, sizeof(unk_803F6B88_t), 1852, 0, 0 },
-    { "unk_803F6C28", (void *)&unk_803F6C28, 0x803F6C28u, 1, 162, sizeof(unk_803F6C28_t), 3008, 0, 0 },
+    { "unk_803F6C28", (void *)&unk_803F6C28, 0x803F6C28u, 1, 162, sizeof(unk_803F6C28_t), 3006, 0, 0 },
     { "unk_803F6C2A", (void *)unk_803F6C2A, 0x803F6C2Au, 5, 8, 2, -1, 3, 2 },
     { "unk_803F6C52", (void *)unk_803F6C52, 0x803F6C52u, 9, 8, 2, -1, 3, 2 },
     { "unk_803F6C9A", (void *)unk_803F6C9A, 0x803F6C9Au, 7, 8, 2, -1, 3, 2 },
@@ -468335,7 +464218,7 @@ const NatRoot nat_roots[] = {
     { "unk_803F708C", (void *)unk_803F708C, 0x803F708Cu, 6, 4, sizeof(unk_803F708C_t), 1856, 0, 0 },
     { "unk_803F70A4", (void *)unk_803F70A4, 0x803F70A4u, 9, 4, sizeof(unk_803F70A4_t), 1857, 0, 0 },
     { "unk_803F70C8", (void *)unk_803F70C8, 0x803F70C8u, 4, 4, sizeof(unk_803F70C8_t), 1858, 0, 0 },
-    { "unk_803F70D8", (void *)&unk_803F70D8, 0x803F70D8u, 1, 130, sizeof(unk_803F70D8_t), 3009, 0, 0 },
+    { "unk_803F70D8", (void *)&unk_803F70D8, 0x803F70D8u, 1, 130, sizeof(unk_803F70D8_t), 3007, 0, 0 },
     { "unk_803F70DA", (void *)unk_803F70DA, 0x803F70DAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803F70DC", (void *)unk_803F70DC, 0x803F70DCu, 11, 4, sizeof(unk_803F70DC_t), 1859, 0, 0 },
     { "unk_803F7108", (void *)unk_803F7108, 0x803F7108u, 4, 4, sizeof(unk_803F7108_t), 1861, 0, 0 },
@@ -468346,28 +464229,28 @@ const NatRoot nat_roots[] = {
     { "unk_803F719C", (void *)unk_803F719C, 0x803F719Cu, 19, 4, sizeof(unk_803F719C_t), 1864, 0, 0 },
     { "unk_803F71E8", (void *)unk_803F71E8, 0x803F71E8u, 12, 4, sizeof(unk_803F71E8_t), 1865, 0, 0 },
     { "unk_803F7218", (void *)unk_803F7218, 0x803F7218u, 12, 4, sizeof(unk_803F7218_t), 1866, 0, 0 },
-    { "unk_803F7248", (void *)&unk_803F7248, 0x803F7248u, 1, 2, sizeof(unk_803F7248_t), 3010, 0, 0 },
+    { "unk_803F7248", (void *)&unk_803F7248, 0x803F7248u, 1, 2, sizeof(unk_803F7248_t), 3008, 0, 0 },
     { "unk_803F724A", (void *)unk_803F724A, 0x803F724Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803F724C", (void *)unk_803F724C, 0x803F724Cu, 186, 4, sizeof(unk_803F724C_t), 1867, 0, 0 },
     { "unk_803F7534", (void *)unk_803F7534, 0x803F7534u, 13, 4, sizeof(unk_803F7534_t), 1869, 0, 0 },
     { "unk_803F7568", (void *)unk_803F7568, 0x803F7568u, 12, 4, sizeof(unk_803F7568_t), 1870, 0, 0 },
-    { "unk_803F7598", (void *)&unk_803F7598, 0x803F7598u, 1, 2, sizeof(unk_803F7598_t), 3011, 0, 0 },
+    { "unk_803F7598", (void *)&unk_803F7598, 0x803F7598u, 1, 2, sizeof(unk_803F7598_t), 3009, 0, 0 },
     { "unk_803F759A", (void *)unk_803F759A, 0x803F759Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803F759C", (void *)unk_803F759C, 0x803F759Cu, 288, 4, sizeof(unk_803F759C_t), 1871, 0, 0 },
     { "unk_803F7A1C", (void *)unk_803F7A1C, 0x803F7A1Cu, 80, 4, sizeof(unk_803F7A1C_t), 1873, 0, 0 },
     { "unk_803F7B5C", (void *)unk_803F7B5C, 0x803F7B5Cu, 19, 4, sizeof(unk_803F7B5C_t), 1874, 0, 0 },
-    { "unk_803F7BA8", (void *)&unk_803F7BA8, 0x803F7BA8u, 1, 178, sizeof(unk_803F7BA8_t), 3012, 0, 0 },
+    { "unk_803F7BA8", (void *)&unk_803F7BA8, 0x803F7BA8u, 1, 178, sizeof(unk_803F7BA8_t), 3010, 0, 0 },
     { "unk_803F7BAA", (void *)unk_803F7BAA, 0x803F7BAAu, 4, 8, 2, -1, 3, 2 },
     { "unk_803F7BC8", (void *)unk_803F7BC8, 0x803F7BC8u, 4, 4, sizeof(unk_803F7BC8_t), 1875, 0, 0 },
     { "unk_803F7BDA", (void *)unk_803F7BDA, 0x803F7BDAu, 14, 8, 2, -1, 3, 2 },
     { "unk_803F7C4A", (void *)unk_803F7C4A, 0x803F7C4Au, 3, 8, 2, -1, 3, 2 },
     { "unk_803F7C5C", (void *)unk_803F7C5C, 0x803F7C5Cu, 11, 4, sizeof(unk_803F7C5C_t), 1877, 0, 0 },
     { "unk_803F7C88", (void *)unk_803F7C88, 0x803F7C88u, 24, 4, sizeof(unk_803F7C88_t), 1878, 0, 0 },
-    { "unk_803F7CE8", (void *)&unk_803F7CE8, 0x803F7CE8u, 1, 98, sizeof(unk_803F7CE8_t), 3013, 0, 0 },
+    { "unk_803F7CE8", (void *)&unk_803F7CE8, 0x803F7CE8u, 1, 98, sizeof(unk_803F7CE8_t), 3011, 0, 0 },
     { "unk_803F7CEA", (void *)unk_803F7CEA, 0x803F7CEAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803F7D1A", (void *)unk_803F7D1A, 0x803F7D1Au, 7, 8, 2, -1, 3, 2 },
     { "unk_803F7D4C", (void *)unk_803F7D4C, 0x803F7D4Cu, 227, 4, sizeof(unk_803F7D4C_t), 1879, 0, 0 },
-    { "unk_803F80D8", (void *)&unk_803F80D8, 0x803F80D8u, 1, 498, sizeof(unk_803F80D8_t), 3014, 0, 0 },
+    { "unk_803F80D8", (void *)&unk_803F80D8, 0x803F80D8u, 1, 498, sizeof(unk_803F80D8_t), 3012, 0, 0 },
     { "unk_803F80DA", (void *)unk_803F80DA, 0x803F80DAu, 7, 8, 2, -1, 3, 2 },
     { "unk_803F80DC", (void *)unk_803F80DC, 0x803F80DCu, 1, 4, sizeof(unk_803F80DC_t), 1881, 0, 0 },
     { "unk_803F810C", (void *)unk_803F810C, 0x803F810Cu, 3, 4, sizeof(unk_803F810C_t), 1882, 0, 0 },
@@ -468376,16 +464259,16 @@ const NatRoot nat_roots[] = {
     { "unk_803F82CC", (void *)unk_803F82CC, 0x803F82CCu, 164, 4, sizeof(unk_803F82CC_t), 1884, 0, 0 },
     { "unk_803F855C", (void *)unk_803F855C, 0x803F855Cu, 91, 4, sizeof(unk_803F855C_t), 1885, 0, 0 },
     { "unk_803F86C8", (void *)unk_803F86C8, 0x803F86C8u, 6, 4, sizeof(unk_803F86C8_t), 1886, 0, 0 },
-    { "unk_803F86E0", (void *)&unk_803F86E0, 0x803F86E0u, 1, 362, sizeof(unk_803F86E0_t), 3015, 0, 0 },
+    { "unk_803F86E0", (void *)&unk_803F86E0, 0x803F86E0u, 1, 362, sizeof(unk_803F86E0_t), 3013, 0, 0 },
     { "unk_803F86E2", (void *)unk_803F86E2, 0x803F86E2u, 7, 8, 2, -1, 3, 2 },
     { "unk_803F871A", (void *)unk_803F871A, 0x803F871Au, 39, 8, 2, -1, 3, 2 },
     { "unk_803F884C", (void *)unk_803F884C, 0x803F884Cu, 211, 4, sizeof(unk_803F884C_t), 1887, 0, 0 },
-    { "unk_803F8B98", (void *)&unk_803F8B98, 0x803F8B98u, 1, 562, sizeof(unk_803F8B98_t), 3016, 0, 0 },
+    { "unk_803F8B98", (void *)&unk_803F8B98, 0x803F8B98u, 1, 562, sizeof(unk_803F8B98_t), 3014, 0, 0 },
     { "unk_803F8B9A", (void *)unk_803F8B9A, 0x803F8B9Au, 9, 8, 2, -1, 3, 2 },
     { "unk_803F8BE2", (void *)unk_803F8BE2, 0x803F8BE2u, 61, 8, 2, -1, 3, 2 },
     { "unk_803F8DCA", (void *)unk_803F8DCA, 0x803F8DCAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803F8DCC", (void *)unk_803F8DCC, 0x803F8DCCu, 187, 4, sizeof(unk_803F8DCC_t), 1889, 0, 0 },
-    { "unk_803F90B8", (void *)&unk_803F90B8, 0x803F90B8u, 1, 3280, sizeof(unk_803F90B8_t), 3017, 0, 0 },
+    { "unk_803F90B8", (void *)&unk_803F90B8, 0x803F90B8u, 1, 3280, sizeof(unk_803F90B8_t), 3015, 0, 0 },
     { "unk_803F90BA", (void *)unk_803F90BA, 0x803F90BAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803F90EA", (void *)unk_803F90EA, 0x803F90EAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803F911A", (void *)unk_803F911A, 0x803F911Au, 18, 8, 2, -1, 3, 2 },
@@ -468408,26 +464291,26 @@ const NatRoot nat_roots[] = {
     { "unk_803F9DC8", (void *)unk_803F9DC8, 0x803F9DC8u, 8, 4, sizeof(unk_803F9DC8_t), 1895, 0, 0 },
     { "unk_803F9DE8", (void *)unk_803F9DE8, 0x803F9DE8u, 12, 4, sizeof(unk_803F9DE8_t), 1896, 0, 0 },
     { "unk_803F9E18", (void *)unk_803F9E18, 0x803F9E18u, 12, 4, sizeof(unk_803F9E18_t), 1897, 0, 0 },
-    { "unk_803F9E48", (void *)&unk_803F9E48, 0x803F9E48u, 1, 2, sizeof(unk_803F9E48_t), 3018, 0, 0 },
+    { "unk_803F9E48", (void *)&unk_803F9E48, 0x803F9E48u, 1, 2, sizeof(unk_803F9E48_t), 3016, 0, 0 },
     { "unk_803F9E4A", (void *)unk_803F9E4A, 0x803F9E4Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803F9E4C", (void *)unk_803F9E4C, 0x803F9E4Cu, 211, 4, sizeof(unk_803F9E4C_t), 1898, 0, 0 },
-    { "unk_803FA198", (void *)&unk_803FA198, 0x803FA198u, 1, 66, sizeof(unk_803FA198_t), 3019, 0, 0 },
+    { "unk_803FA198", (void *)&unk_803FA198, 0x803FA198u, 1, 66, sizeof(unk_803FA198_t), 3017, 0, 0 },
     { "unk_803FA19A", (void *)unk_803FA19A, 0x803FA19Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803FA19C", (void *)unk_803FA19C, 0x803FA19Cu, 15, 4, sizeof(unk_803FA19C_t), 1900, 0, 0 },
     { "unk_803FA1DA", (void *)unk_803FA1DA, 0x803FA1DAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803FA1DC", (void *)unk_803FA1DC, 0x803FA1DCu, 27, 4, sizeof(unk_803FA1DC_t), 1901, 0, 0 },
     { "unk_803FA248", (void *)unk_803FA248, 0x803FA248u, 4, 4, sizeof(unk_803FA248_t), 1902, 0, 0 },
-    { "unk_803FA258", (void *)&unk_803FA258, 0x803FA258u, 1, 66, sizeof(unk_803FA258_t), 3020, 0, 0 },
+    { "unk_803FA258", (void *)&unk_803FA258, 0x803FA258u, 1, 66, sizeof(unk_803FA258_t), 3018, 0, 0 },
     { "unk_803FA25A", (void *)unk_803FA25A, 0x803FA25Au, 8, 8, 2, -1, 3, 2 },
     { "unk_803FA29A", (void *)unk_803FA29A, 0x803FA29Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803FA29C", (void *)unk_803FA29C, 0x803FA29Cu, 75, 4, sizeof(unk_803FA29C_t), 1904, 0, 0 },
-    { "unk_803FA3C8", (void *)&unk_803FA3C8, 0x803FA3C8u, 1, 2, sizeof(unk_803FA3C8_t), 3021, 0, 0 },
+    { "unk_803FA3C8", (void *)&unk_803FA3C8, 0x803FA3C8u, 1, 2, sizeof(unk_803FA3C8_t), 3019, 0, 0 },
     { "unk_803FA3CA", (void *)unk_803FA3CA, 0x803FA3CAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803FA3CC", (void *)unk_803FA3CC, 0x803FA3CCu, 211, 4, sizeof(unk_803FA3CC_t), 1905, 0, 0 },
-    { "unk_803FA718", (void *)&unk_803FA718, 0x803FA718u, 1, 66, sizeof(unk_803FA718_t), 3022, 0, 0 },
+    { "unk_803FA718", (void *)&unk_803FA718, 0x803FA718u, 1, 66, sizeof(unk_803FA718_t), 3020, 0, 0 },
     { "unk_803FA71A", (void *)unk_803FA71A, 0x803FA71Au, 9, 8, 2, -1, 3, 2 },
     { "unk_803FA75C", (void *)unk_803FA75C, 0x803FA75Cu, 19, 4, sizeof(unk_803FA75C_t), 1907, 0, 0 },
-    { "unk_803FA7A8", (void *)&unk_803FA7A8, 0x803FA7A8u, 1, 224, sizeof(unk_803FA7A8_t), 3023, 0, 0 },
+    { "unk_803FA7A8", (void *)&unk_803FA7A8, 0x803FA7A8u, 1, 224, sizeof(unk_803FA7A8_t), 3021, 0, 0 },
     { "unk_803FA7AA", (void *)unk_803FA7AA, 0x803FA7AAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803FA7DA", (void *)unk_803FA7DA, 0x803FA7DAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803FA808", (void *)unk_803FA808, 0x803FA808u, 4, 4, sizeof(unk_803FA808_t), 1908, 0, 0 },
@@ -468435,18 +464318,18 @@ const NatRoot nat_roots[] = {
     { "unk_803FA84A", (void *)unk_803FA84A, 0x803FA84Au, 8, 8, 2, -1, 3, 2 },
     { "unk_803FA888", (void *)unk_803FA888, 0x803FA888u, 5, 4, sizeof(unk_803FA888_t), 1909, 0, 0 },
     { "unk_803FA89C", (void *)unk_803FA89C, 0x803FA89Cu, 35, 4, sizeof(unk_803FA89C_t), 1910, 0, 0 },
-    { "unk_803FA928", (void *)&unk_803FA928, 0x803FA928u, 1, 34, sizeof(unk_803FA928_t), 3024, 0, 0 },
+    { "unk_803FA928", (void *)&unk_803FA928, 0x803FA928u, 1, 34, sizeof(unk_803FA928_t), 3022, 0, 0 },
     { "unk_803FA92A", (void *)unk_803FA92A, 0x803FA92Au, 4, 8, 2, -1, 3, 2 },
     { "unk_803FA94A", (void *)unk_803FA94A, 0x803FA94Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803FA94C", (void *)unk_803FA94C, 0x803FA94Cu, 211, 4, sizeof(unk_803FA94C_t), 1911, 0, 0 },
-    { "unk_803FAC98", (void *)&unk_803FAC98, 0x803FAC98u, 1, 66, sizeof(unk_803FAC98_t), 3025, 0, 0 },
+    { "unk_803FAC98", (void *)&unk_803FAC98, 0x803FAC98u, 1, 66, sizeof(unk_803FAC98_t), 3023, 0, 0 },
     { "unk_803FAC9A", (void *)unk_803FAC9A, 0x803FAC9Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803FAC9C", (void *)unk_803FAC9C, 0x803FAC9Cu, 15, 4, sizeof(unk_803FAC9C_t), 1912, 0, 0 },
     { "unk_803FACDA", (void *)unk_803FACDA, 0x803FACDAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803FACDC", (void *)unk_803FACDC, 0x803FACDCu, 16, 4, sizeof(unk_803FACDC_t), 1913, 0, 0 },
     { "unk_803FAD1C", (void *)unk_803FAD1C, 0x803FAD1Cu, 11, 4, sizeof(unk_803FAD1C_t), 1914, 0, 0 },
     { "unk_803FAD48", (void *)unk_803FAD48, 0x803FAD48u, 4, 4, sizeof(unk_803FAD48_t), 1915, 0, 0 },
-    { "unk_803FAD58", (void *)&unk_803FAD58, 0x803FAD58u, 1, 370, sizeof(unk_803FAD58_t), 3026, 0, 0 },
+    { "unk_803FAD58", (void *)&unk_803FAD58, 0x803FAD58u, 1, 370, sizeof(unk_803FAD58_t), 3024, 0, 0 },
     { "unk_803FAD5A", (void *)unk_803FAD5A, 0x803FAD5Au, 6, 8, 2, -1, 3, 2 },
     { "unk_803FAD5C", (void *)unk_803FAD5C, 0x803FAD5Cu, 1, 4, sizeof(unk_803FAD5C_t), 1916, 0, 0 },
     { "unk_803FAD88", (void *)unk_803FAD88, 0x803FAD88u, 8, 4, sizeof(unk_803FAD88_t), 1917, 0, 0 },
@@ -468455,7 +464338,7 @@ const NatRoot nat_roots[] = {
     { "unk_803FAE1A", (void *)unk_803FAE1A, 0x803FAE1Au, 6, 8, 2, -1, 3, 2 },
     { "unk_803FAE4A", (void *)unk_803FAE4A, 0x803FAE4Au, 17, 8, 2, -1, 3, 2 },
     { "unk_803FAECC", (void *)unk_803FAECC, 0x803FAECCu, 247, 4, sizeof(unk_803FAECC_t), 1919, 0, 0 },
-    { "unk_803FB2A8", (void *)&unk_803FB2A8, 0x803FB2A8u, 1, 178, sizeof(unk_803FB2A8_t), 3027, 0, 0 },
+    { "unk_803FB2A8", (void *)&unk_803FB2A8, 0x803FB2A8u, 1, 178, sizeof(unk_803FB2A8_t), 3025, 0, 0 },
     { "unk_803FB2AA", (void *)unk_803FB2AA, 0x803FB2AAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803FB2DA", (void *)unk_803FB2DA, 0x803FB2DAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803FB2DC", (void *)unk_803FB2DC, 0x803FB2DCu, 11, 4, sizeof(unk_803FB2DC_t), 1921, 0, 0 },
@@ -468464,10 +464347,10 @@ const NatRoot nat_roots[] = {
     { "unk_803FB31C", (void *)unk_803FB31C, 0x803FB31Cu, 11, 4, sizeof(unk_803FB31C_t), 1923, 0, 0 },
     { "unk_803FB34A", (void *)unk_803FB34A, 0x803FB34Au, 3, 8, 2, -1, 3, 2 },
     { "unk_803FB35C", (void *)unk_803FB35C, 0x803FB35Cu, 59, 4, sizeof(unk_803FB35C_t), 1925, 0, 0 },
-    { "unk_803FB448", (void *)&unk_803FB448, 0x803FB448u, 1, 2, sizeof(unk_803FB448_t), 3028, 0, 0 },
+    { "unk_803FB448", (void *)&unk_803FB448, 0x803FB448u, 1, 2, sizeof(unk_803FB448_t), 3026, 0, 0 },
     { "unk_803FB44A", (void *)unk_803FB44A, 0x803FB44Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803FB44C", (void *)unk_803FB44C, 0x803FB44Cu, 247, 4, sizeof(unk_803FB44C_t), 1927, 0, 0 },
-    { "unk_803FB828", (void *)&unk_803FB828, 0x803FB828u, 1, 306, sizeof(unk_803FB828_t), 3029, 0, 0 },
+    { "unk_803FB828", (void *)&unk_803FB828, 0x803FB828u, 1, 306, sizeof(unk_803FB828_t), 3027, 0, 0 },
     { "unk_803FB82A", (void *)unk_803FB82A, 0x803FB82Au, 14, 8, 2, -1, 3, 2 },
     { "unk_803FB89A", (void *)unk_803FB89A, 0x803FB89Au, 9, 8, 2, -1, 3, 2 },
     { "unk_803FB8E2", (void *)unk_803FB8E2, 0x803FB8E2u, 8, 8, 2, -1, 3, 2 },
@@ -468476,7 +464359,7 @@ const NatRoot nat_roots[] = {
     { "unk_803FB95C", (void *)unk_803FB95C, 0x803FB95Cu, 28, 4, sizeof(unk_803FB95C_t), 1931, 0, 0 },
     { "unk_803FB9CC", (void *)unk_803FB9CC, 0x803FB9CCu, 246, 4, sizeof(unk_803FB9CC_t), 1932, 0, 0 },
     { "unk_803FBDA4", (void *)unk_803FBDA4, 0x803FBDA4u, 13, 4, sizeof(unk_803FBDA4_t), 1934, 0, 0 },
-    { "unk_803FBDD8", (void *)&unk_803FBDD8, 0x803FBDD8u, 1, 176, sizeof(unk_803FBDD8_t), 3030, 0, 0 },
+    { "unk_803FBDD8", (void *)&unk_803FBDD8, 0x803FBDD8u, 1, 176, sizeof(unk_803FBDD8_t), 3028, 0, 0 },
     { "unk_803FBDDA", (void *)unk_803FBDDA, 0x803FBDDAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803FBDDC", (void *)unk_803FBDDC, 0x803FBDDCu, 11, 4, sizeof(unk_803FBDDC_t), 1935, 0, 0 },
     { "unk_803FBE08", (void *)unk_803FBE08, 0x803FBE08u, 4, 4, sizeof(unk_803FBE08_t), 1936, 0, 0 },
@@ -468489,20 +464372,20 @@ const NatRoot nat_roots[] = {
     { "unk_803FBEE8", (void *)unk_803FBEE8, 0x803FBEE8u, 25, 4, sizeof(unk_803FBEE8_t), 1942, 0, 0 },
     { "unk_803FBF4C", (void *)unk_803FBF4C, 0x803FBF4Cu, 240, 4, sizeof(unk_803FBF4C_t), 1943, 0, 0 },
     { "unk_803FC30C", (void *)unk_803FC30C, 0x803FC30Cu, 3, 4, sizeof(unk_803FC30C_t), 1945, 0, 0 },
-    { "unk_803FC318", (void *)&unk_803FC318, 0x803FC318u, 1, 272, sizeof(unk_803FC318_t), 3031, 0, 0 },
+    { "unk_803FC318", (void *)&unk_803FC318, 0x803FC318u, 1, 272, sizeof(unk_803FC318_t), 3029, 0, 0 },
     { "unk_803FC31A", (void *)unk_803FC31A, 0x803FC31Au, 23, 8, 2, -1, 3, 2 },
     { "unk_803FC31C", (void *)unk_803FC31C, 0x803FC31Cu, 1, 4, sizeof(unk_803FC31C_t), 1946, 0, 0 },
     { "unk_803FC3D2", (void *)unk_803FC3D2, 0x803FC3D2u, 11, 8, 2, -1, 3, 2 },
     { "unk_803FC428", (void *)unk_803FC428, 0x803FC428u, 13, 4, sizeof(unk_803FC428_t), 1947, 0, 0 },
     { "unk_803FC45C", (void *)unk_803FC45C, 0x803FC45Cu, 15, 4, sizeof(unk_803FC45C_t), 1948, 0, 0 },
-    { "unk_803FC498", (void *)&unk_803FC498, 0x803FC498u, 1, 50, sizeof(unk_803FC498_t), 3032, 0, 0 },
+    { "unk_803FC498", (void *)&unk_803FC498, 0x803FC498u, 1, 50, sizeof(unk_803FC498_t), 3030, 0, 0 },
     { "unk_803FC49A", (void *)unk_803FC49A, 0x803FC49Au, 7, 8, 2, -1, 3, 2 },
     { "unk_803FC4CC", (void *)unk_803FC4CC, 0x803FC4CCu, 211, 4, sizeof(unk_803FC4CC_t), 1949, 0, 0 },
-    { "unk_803FC818", (void *)&unk_803FC818, 0x803FC818u, 1, 2, sizeof(unk_803FC818_t), 3033, 0, 0 },
+    { "unk_803FC818", (void *)&unk_803FC818, 0x803FC818u, 1, 2, sizeof(unk_803FC818_t), 3031, 0, 0 },
     { "unk_803FC81A", (void *)unk_803FC81A, 0x803FC81Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803FC81C", (void *)unk_803FC81C, 0x803FC81Cu, 140, 4, sizeof(unk_803FC81C_t), 1950, 0, 0 },
     { "unk_803FCA4C", (void *)unk_803FCA4C, 0x803FCA4Cu, 211, 4, sizeof(unk_803FCA4C_t), 1952, 0, 0 },
-    { "unk_803FCD98", (void *)&unk_803FCD98, 0x803FCD98u, 1, 562, sizeof(unk_803FCD98_t), 3034, 0, 0 },
+    { "unk_803FCD98", (void *)&unk_803FCD98, 0x803FCD98u, 1, 562, sizeof(unk_803FCD98_t), 3032, 0, 0 },
     { "unk_803FCD9A", (void *)unk_803FCD9A, 0x803FCD9Au, 8, 8, 2, -1, 3, 2 },
     { "unk_803FCDDA", (void *)unk_803FCDDA, 0x803FCDDAu, 7, 8, 2, -1, 3, 2 },
     { "unk_803FCDDC", (void *)unk_803FCDDC, 0x803FCDDCu, 1, 4, sizeof(unk_803FCDDC_t), 1954, 0, 0 },
@@ -468518,7 +464401,7 @@ const NatRoot nat_roots[] = {
     { "unk_803FCECA", (void *)unk_803FCECA, 0x803FCECAu, 10, 8, 2, -1, 3, 2 },
     { "unk_803FCF1A", (void *)unk_803FCF1A, 0x803FCF1Au, 23, 8, 2, -1, 3, 2 },
     { "unk_803FCFCC", (void *)unk_803FCFCC, 0x803FCFCCu, 247, 4, sizeof(unk_803FCFCC_t), 1961, 0, 0 },
-    { "unk_803FD3A8", (void *)&unk_803FD3A8, 0x803FD3A8u, 1, 418, sizeof(unk_803FD3A8_t), 3035, 0, 0 },
+    { "unk_803FD3A8", (void *)&unk_803FD3A8, 0x803FD3A8u, 1, 418, sizeof(unk_803FD3A8_t), 3033, 0, 0 },
     { "unk_803FD3AA", (void *)unk_803FD3AA, 0x803FD3AAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803FD3DA", (void *)unk_803FD3DA, 0x803FD3DAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803FD408", (void *)unk_803FD408, 0x803FD408u, 4, 4, sizeof(unk_803FD408_t), 1963, 0, 0 },
@@ -468530,7 +464413,7 @@ const NatRoot nat_roots[] = {
     { "unk_803FD4EA", (void *)unk_803FD4EA, 0x803FD4EAu, 6, 8, 2, -1, 3, 2 },
     { "unk_803FD51A", (void *)unk_803FD51A, 0x803FD51Au, 7, 8, 2, -1, 3, 2 },
     { "unk_803FD54C", (void *)unk_803FD54C, 0x803FD54Cu, 211, 4, sizeof(unk_803FD54C_t), 1968, 0, 0 },
-    { "unk_803FD898", (void *)&unk_803FD898, 0x803FD898u, 1, 176, sizeof(unk_803FD898_t), 3036, 0, 0 },
+    { "unk_803FD898", (void *)&unk_803FD898, 0x803FD898u, 1, 176, sizeof(unk_803FD898_t), 3034, 0, 0 },
     { "unk_803FD89A", (void *)unk_803FD89A, 0x803FD89Au, 8, 8, 2, -1, 3, 2 },
     { "unk_803FD8DA", (void *)unk_803FD8DA, 0x803FD8DAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803FD8DC", (void *)unk_803FD8DC, 0x803FD8DCu, 12, 4, sizeof(unk_803FD8DC_t), 1970, 0, 0 },
@@ -468539,7 +464422,7 @@ const NatRoot nat_roots[] = {
     { "unk_803FD91C", (void *)unk_803FD91C, 0x803FD91Cu, 1, 4, sizeof(unk_803FD91C_t), 1972, 0, 0 },
     { "unk_803FD948", (void *)unk_803FD948, 0x803FD948u, 97, 4, sizeof(unk_803FD948_t), 1973, 0, 0 },
     { "unk_803FDACC", (void *)unk_803FDACC, 0x803FDACCu, 365, 4, sizeof(unk_803FDACC_t), 1974, 0, 0 },
-    { "unk_803FE080", (void *)&unk_803FE080, 0x803FE080u, 1, 1384, sizeof(unk_803FE080_t), 3037, 0, 0 },
+    { "unk_803FE080", (void *)&unk_803FE080, 0x803FE080u, 1, 1384, sizeof(unk_803FE080_t), 3035, 0, 0 },
     { "unk_803FE082", (void *)unk_803FE082, 0x803FE082u, 107, 8, 2, -1, 3, 2 },
     { "unk_803FE3DA", (void *)unk_803FE3DA, 0x803FE3DAu, 9, 8, 2, -1, 3, 2 },
     { "unk_803FE422", (void *)unk_803FE422, 0x803FE422u, 7, 8, 2, -1, 3, 2 },
@@ -468550,11 +464433,11 @@ const NatRoot nat_roots[] = {
     { "unk_803FE5E8", (void *)unk_803FE5E8, 0x803FE5E8u, 205, 4, sizeof(unk_803FE5E8_t), 1976, 0, 0 },
     { "unk_803FE91C", (void *)unk_803FE91C, 0x803FE91Cu, 140, 4, 4, -1, 4, 4 },
     { "unk_803FEB4C", (void *)unk_803FEB4C, 0x803FEB4Cu, 211, 4, sizeof(unk_803FEB4C_t), 1977, 0, 0 },
-    { "unk_803FEE98", (void *)&unk_803FEE98, 0x803FEE98u, 1, 2, sizeof(unk_803FEE98_t), 3038, 0, 0 },
+    { "unk_803FEE98", (void *)&unk_803FEE98, 0x803FEE98u, 1, 2, sizeof(unk_803FEE98_t), 3036, 0, 0 },
     { "unk_803FEE9A", (void *)unk_803FEE9A, 0x803FEE9Au, 1, 8, 2, -1, 3, 2 },
     { "unk_803FEE9C", (void *)unk_803FEE9C, 0x803FEE9Cu, 492, 4, sizeof(unk_803FEE9C_t), 1978, 0, 0 },
     { "unk_803FF64C", (void *)unk_803FF64C, 0x803FF64Cu, 275, 4, sizeof(unk_803FF64C_t), 1980, 0, 0 },
-    { "unk_803FFA98", (void *)&unk_803FFA98, 0x803FFA98u, 1, 306, sizeof(unk_803FFA98_t), 3039, 0, 0 },
+    { "unk_803FFA98", (void *)&unk_803FFA98, 0x803FFA98u, 1, 306, sizeof(unk_803FFA98_t), 3037, 0, 0 },
     { "unk_803FFA9A", (void *)unk_803FFA9A, 0x803FFA9Au, 6, 8, 2, -1, 3, 2 },
     { "unk_803FFACA", (void *)unk_803FFACA, 0x803FFACAu, 8, 8, 2, -1, 3, 2 },
     { "unk_803FFB08", (void *)unk_803FFB08, 0x803FFB08u, 4, 4, sizeof(unk_803FFB08_t), 1982, 0, 0 },
@@ -468564,10 +464447,10 @@ const NatRoot nat_roots[] = {
     { "unk_803FFB9A", (void *)unk_803FFB9A, 0x803FFB9Au, 6, 8, 2, -1, 3, 2 },
     { "unk_803FFBCA", (void *)unk_803FFBCA, 0x803FFBCAu, 1, 8, 2, -1, 3, 2 },
     { "unk_803FFBCC", (void *)unk_803FFBCC, 0x803FFBCCu, 27, 4, sizeof(unk_803FFBCC_t), 1985, 0, 0 },
-    { "unk_803FFC38", (void *)&unk_803FFC38, 0x803FFC38u, 1, 48, sizeof(unk_803FFC38_t), 3040, 0, 0 },
+    { "unk_803FFC38", (void *)&unk_803FFC38, 0x803FFC38u, 1, 48, sizeof(unk_803FFC38_t), 3038, 0, 0 },
     { "unk_803FFC3A", (void *)unk_803FFC3A, 0x803FFC3Au, 6, 8, 2, -1, 3, 2 },
     { "unk_803FFC68", (void *)unk_803FFC68, 0x803FFC68u, 248, 4, sizeof(unk_803FFC68_t), 1986, 0, 0 },
-    { "unk_80400048", (void *)&unk_80400048, 0x80400048u, 1, 258, sizeof(unk_80400048_t), 3041, 0, 0 },
+    { "unk_80400048", (void *)&unk_80400048, 0x80400048u, 1, 258, sizeof(unk_80400048_t), 3039, 0, 0 },
     { "unk_8040004A", (void *)unk_8040004A, 0x8040004Au, 16, 8, 2, -1, 3, 2 },
     { "unk_804000CA", (void *)unk_804000CA, 0x804000CAu, 4, 8, 2, -1, 3, 2 },
     { "unk_804000EA", (void *)unk_804000EA, 0x804000EAu, 6, 8, 2, -1, 3, 2 },
@@ -468575,7 +464458,7 @@ const NatRoot nat_roots[] = {
     { "unk_8040014A", (void *)unk_8040014A, 0x8040014Au, 1, 8, 2, -1, 3, 2 },
     { "unk_8040014C", (void *)unk_8040014C, 0x8040014Cu, 168, 4, sizeof(unk_8040014C_t), 1988, 0, 0 },
     { "unk_804003EC", (void *)unk_804003EC, 0x804003ECu, 43, 4, sizeof(unk_804003EC_t), 1989, 0, 0 },
-    { "unk_80400498", (void *)&unk_80400498, 0x80400498u, 1, 562, sizeof(unk_80400498_t), 3042, 0, 0 },
+    { "unk_80400498", (void *)&unk_80400498, 0x80400498u, 1, 562, sizeof(unk_80400498_t), 3040, 0, 0 },
     { "unk_8040049A", (void *)unk_8040049A, 0x8040049Au, 8, 8, 2, -1, 3, 2 },
     { "unk_804004DA", (void *)unk_804004DA, 0x804004DAu, 8, 8, 2, -1, 3, 2 },
     { "unk_8040051A", (void *)unk_8040051A, 0x8040051Au, 6, 8, 2, -1, 3, 2 },
@@ -468591,28 +464474,28 @@ const NatRoot nat_roots[] = {
     { "unk_804006CA", (void *)unk_804006CA, 0x804006CAu, 1, 8, 2, -1, 3, 2 },
     { "unk_804006CC", (void *)unk_804006CC, 0x804006CCu, 42, 4, sizeof(unk_804006CC_t), 1996, 0, 0 },
     { "unk_80400774", (void *)unk_80400774, 0x80400774u, 1, 4, sizeof(unk_80400774_t), 1997, 0, 0 },
-    { "unk_80400778", (void *)&unk_80400778, 0x80400778u, 1, 48, sizeof(unk_80400778_t), 3043, 0, 0 },
+    { "unk_80400778", (void *)&unk_80400778, 0x80400778u, 1, 48, sizeof(unk_80400778_t), 3041, 0, 0 },
     { "unk_8040077A", (void *)unk_8040077A, 0x8040077Au, 6, 8, 2, -1, 3, 2 },
     { "unk_804007A8", (void *)unk_804007A8, 0x804007A8u, 205, 4, sizeof(unk_804007A8_t), 1998, 0, 0 },
     { "unk_80400ADC", (void *)unk_80400ADC, 0x80400ADCu, 11, 4, sizeof(unk_80400ADC_t), 1999, 0, 0 },
     { "unk_80400B08", (void *)unk_80400B08, 0x80400B08u, 4, 4, sizeof(unk_80400B08_t), 2000, 0, 0 },
-    { "unk_80400B18", (void *)&unk_80400B18, 0x80400B18u, 1, 66, sizeof(unk_80400B18_t), 3044, 0, 0 },
+    { "unk_80400B18", (void *)&unk_80400B18, 0x80400B18u, 1, 66, sizeof(unk_80400B18_t), 3042, 0, 0 },
     { "unk_80400B1A", (void *)unk_80400B1A, 0x80400B1Au, 1, 8, 2, -1, 3, 2 },
     { "unk_80400B1C", (void *)unk_80400B1C, 0x80400B1Cu, 11, 4, sizeof(unk_80400B1C_t), 2001, 0, 0 },
     { "unk_80400B4A", (void *)unk_80400B4A, 0x80400B4Au, 3, 8, 2, -1, 3, 2 },
     { "unk_80400B5C", (void *)unk_80400B5C, 0x80400B5Cu, 11, 4, sizeof(unk_80400B5C_t), 2003, 0, 0 },
     { "unk_80400B88", (void *)unk_80400B88, 0x80400B88u, 36, 4, sizeof(unk_80400B88_t), 2005, 0, 0 },
     { "unk_80400C18", (void *)unk_80400C18, 0x80400C18u, 12, 4, sizeof(unk_80400C18_t), 2006, 0, 0 },
-    { "unk_80400C48", (void *)&unk_80400C48, 0x80400C48u, 1, 18, sizeof(unk_80400C48_t), 3045, 0, 0 },
+    { "unk_80400C48", (void *)&unk_80400C48, 0x80400C48u, 1, 18, sizeof(unk_80400C48_t), 3043, 0, 0 },
     { "unk_80400C4A", (void *)unk_80400C4A, 0x80400C4Au, 3, 8, 2, -1, 3, 2 },
     { "unk_80400C4C", (void *)unk_80400C4C, 0x80400C4Cu, 1, 4, sizeof(unk_80400C4C_t), 2007, 0, 0 },
     { "unk_80400C5C", (void *)unk_80400C5C, 0x80400C5Cu, 289, 4, sizeof(unk_80400C5C_t), 2008, 0, 0 },
-    { "unk_804010E0", (void *)&unk_804010E0, 0x804010E0u, 1, 234, sizeof(unk_804010E0_t), 3046, 0, 0 },
+    { "unk_804010E0", (void *)&unk_804010E0, 0x804010E0u, 1, 234, sizeof(unk_804010E0_t), 3044, 0, 0 },
     { "unk_804010E2", (void *)unk_804010E2, 0x804010E2u, 30, 8, 2, -1, 3, 2 },
     { "unk_804011CC", (void *)unk_804011CC, 0x804011CCu, 58, 4, sizeof(unk_804011CC_t), 2010, 0, 0 },
     { "unk_804012B4", (void *)unk_804012B4, 0x804012B4u, 13, 4, sizeof(unk_804012B4_t), 2011, 0, 0 },
     { "unk_804012E8", (void *)unk_804012E8, 0x804012E8u, 6605, 4, sizeof(unk_804012E8_t), 2012, 0, 0 },
-    { "unk_80407A1C", (void *)&unk_80407A1C, 0x80407A1Cu, 1, 103708, sizeof(unk_80407A1C_t), 3047, 0, 0 },
+    { "unk_80407A1C", (void *)&unk_80407A1C, 0x80407A1Cu, 1, 103708, sizeof(unk_80407A1C_t), 3045, 0, 0 },
     { "unk_80407A1D", (void *)unk_80407A1D, 0x80407A1Du, 1065, 7, 1, -1, 1, 1 },
     { "unk_80408B79", (void *)unk_80408B79, 0x80408B79u, 40, 7, 1, -1, 1, 1 },
     { "unk_80408BBE", (void *)unk_80408BBE, 0x80408BBEu, 419, 7, 1, -1, 1, 1 },
@@ -468709,7 +464592,7 @@ const NatRoot nat_roots[] = {
     { "unk_80420ED0", (void *)unk_80420ED0, 0x80420ED0u, 13, 8, 4, -1, 5, 4 },
     { "rec1018", (void *)rec1018, 0x80420F38u, 8, 8, sizeof(rec1018_t), 2017, 0, 0 },
     { "unk_80420F78", (void *)unk_80420F78, 0x80420F78u, 6, 8, 4, -1, 5, 4 },
-    { "unk_80420F7C", (void *)&unk_80420F7C, 0x80420F7Cu, 1, 44, sizeof(unk_80420F7C_t), 3048, 0, 0 },
+    { "unk_80420F7C", (void *)&unk_80420F7C, 0x80420F7Cu, 1, 44, sizeof(unk_80420F7C_t), 3046, 0, 0 },
     { "rec1019", (void *)rec1019, 0x80420FA8u, 33, 8, sizeof(rec1019_t), 2018, 0, 0 },
     { "unk_804210B0", (void *)unk_804210B0, 0x804210B0u, 17, 8, 4, -1, 5, 4 },
     { "unk_804210B4", (void *)unk_804210B4, 0x804210B4u, 7, 8, 4, -1, 5, 4 },
@@ -468723,7 +464606,7 @@ const NatRoot nat_roots[] = {
     { "unk_80421220", (void *)unk_80421220, 0x80421220u, 11, 8, 4, -1, 5, 4 },
     { "unk_8042124C", (void *)unk_8042124C, 0x8042124Cu, 5, 8, 4, -1, 5, 4 },
     { "rec1022", (void *)rec1022, 0x80421274u, 49, 8, sizeof(rec1022_t), 2021, 0, 0 },
-    { "unk_804213FC", (void *)&unk_804213FC, 0x804213FCu, 1, 3052, sizeof(unk_804213FC_t), 3049, 0, 0 },
+    { "unk_804213FC", (void *)&unk_804213FC, 0x804213FCu, 1, 3052, sizeof(unk_804213FC_t), 3047, 0, 0 },
     { "unk_80421400", (void *)unk_80421400, 0x80421400u, 353, 8, 4, -1, 5, 4 },
     { "unk_8042141E", (void *)unk_8042141E, 0x8042141Eu, 105, 16, 2, -1, 3, 2 },
     { "unk_80421AAE", (void *)unk_80421AAE, 0x80421AAEu, 17, 16, 2, -1, 3, 2 },
@@ -468737,7 +464620,7 @@ const NatRoot nat_roots[] = {
     { "unk_80422130", (void *)&unk_80422130, 0x80422130u, 1, 4, 4, -1, 5, 4 },
     { "rec1026", (void *)rec1026, 0x80422134u, 15, 8, sizeof(rec1026_t), 2025, 0, 0 },
     { "rec1027", (void *)rec1027, 0x804221ACu, 34, 8, sizeof(rec1027_t), 2026, 0, 0 },
-    { "unk_804222BC", (void *)&unk_804222BC, 0x804222BCu, 1, 2882, sizeof(unk_804222BC_t), 3050, 0, 0 },
+    { "unk_804222BC", (void *)&unk_804222BC, 0x804222BCu, 1, 2882, sizeof(unk_804222BC_t), 3048, 0, 0 },
     { "unk_804222C0", (void *)unk_804222C0, 0x804222C0u, 333, 8, 4, -1, 5, 4 },
     { "unk_804222DE", (void *)unk_804222DE, 0x804222DEu, 45, 16, 2, -1, 3, 2 },
     { "unk_804225AE", (void *)unk_804225AE, 0x804225AEu, 17, 16, 2, -1, 3, 2 },
@@ -468753,7 +464636,7 @@ const NatRoot nat_roots[] = {
     { "unk_80422F74", (void *)unk_80422F74, 0x80422F74u, 4, 8, 4, -1, 5, 4 },
     { "unk_80422F78", (void *)unk_80422F78, 0x80422F78u, 4, 8, 4, -1, 5, 4 },
     { "rec1031", (void *)rec1031, 0x80422F94u, 28, 8, sizeof(rec1031_t), 2030, 0, 0 },
-    { "unk_80423074", (void *)&unk_80423074, 0x80423074u, 1, 3476, sizeof(unk_80423074_t), 3051, 0, 0 },
+    { "unk_80423074", (void *)&unk_80423074, 0x80423074u, 1, 3476, sizeof(unk_80423074_t), 3049, 0, 0 },
     { "unk_80423078", (void *)unk_80423078, 0x80423078u, 7, 8, 4, -1, 5, 4 },
     { "unk_804230B0", (void *)unk_804230B0, 0x804230B0u, 399, 8, 4, -1, 5, 4 },
     { "unk_804230CE", (void *)unk_804230CE, 0x804230CEu, 15, 16, 2, -1, 3, 2 },
@@ -468764,7 +464647,7 @@ const NatRoot nat_roots[] = {
     { "unk_80423DE0", (void *)unk_80423DE0, 0x80423DE0u, 5, 8, 4, -1, 5, 4 },
     { "rec1032", (void *)rec1032, 0x80423E08u, 12, 8, sizeof(rec1032_t), 2031, 0, 0 },
     { "rec1033", (void *)rec1033, 0x80423E68u, 11, 8, sizeof(rec1033_t), 2032, 0, 0 },
-    { "unk_80423EC0", (void *)&unk_80423EC0, 0x80423EC0u, 1, 104, sizeof(unk_80423EC0_t), 3052, 0, 0 },
+    { "unk_80423EC0", (void *)&unk_80423EC0, 0x80423EC0u, 1, 104, sizeof(unk_80423EC0_t), 3050, 0, 0 },
     { "rec1034", (void *)rec1034, 0x80423EC4u, 7, 8, sizeof(rec1034_t), 2033, 0, 0 },
     { "unk_80423F00", (void *)unk_80423F00, 0x80423F00u, 29, 8, 4, -1, 5, 4 },
     { "unk_80423F2C", (void *)unk_80423F2C, 0x80423F2Cu, 7, 8, 4, -1, 5, 4 },
@@ -468773,7 +464656,7 @@ const NatRoot nat_roots[] = {
     { "unk_80423FA4", (void *)unk_80423FA4, 0x80423FA4u, 4, 8, 4, -1, 5, 4 },
     { "unk_80423FC4", (void *)unk_80423FC4, 0x80423FC4u, 4, 8, 4, -1, 5, 4 },
     { "rec1035", (void *)rec1035, 0x80423FE4u, 41, 8, sizeof(rec1035_t), 2034, 0, 0 },
-    { "unk_8042412C", (void *)&unk_8042412C, 0x8042412Cu, 1, 7492, sizeof(unk_8042412C_t), 3053, 0, 0 },
+    { "unk_8042412C", (void *)&unk_8042412C, 0x8042412Cu, 1, 7492, sizeof(unk_8042412C_t), 3051, 0, 0 },
     { "unk_80424130", (void *)unk_80424130, 0x80424130u, 879, 8, 4, -1, 5, 4 },
     { "unk_80424146", (void *)unk_80424146, 0x80424146u, 467, 16, 2, -1, 3, 2 },
     { "unk_80425CA8", (void *)unk_80425CA8, 0x80425CA8u, 10, 8, 4, -1, 5, 4 },
@@ -468801,7 +464684,7 @@ const NatRoot nat_roots[] = {
     { "unk_80426278", (void *)unk_80426278, 0x80426278u, 5, 8, 4, -1, 5, 4 },
     { "rec1041", (void *)rec1041, 0x804262A0u, 66, 8, sizeof(rec1041_t), 2040, 0, 0 },
     { "unk_804264B0", (void *)unk_804264B0, 0x804264B0u, 10, 8, 4, -1, 5, 4 },
-    { "unk_804264B4", (void *)&unk_804264B4, 0x804264B4u, 1, 2132, sizeof(unk_804264B4_t), 3054, 0, 0 },
+    { "unk_804264B4", (void *)&unk_804264B4, 0x804264B4u, 1, 2132, sizeof(unk_804264B4_t), 3052, 0, 0 },
     { "unk_80426500", (void *)unk_80426500, 0x80426500u, 221, 8, 4, -1, 5, 4 },
     { "unk_8042652E", (void *)unk_8042652E, 0x8042652Eu, 40, 16, 2, -1, 3, 2 },
     { "unk_804267AE", (void *)unk_804267AE, 0x804267AEu, 17, 16, 2, -1, 3, 2 },
@@ -468812,7 +464695,7 @@ const NatRoot nat_roots[] = {
     { "rec1042", (void *)rec1042, 0x80426D08u, 19, 8, sizeof(rec1042_t), 2041, 0, 0 },
     { "rec1043", (void *)rec1043, 0x80426DA0u, 56, 8, sizeof(rec1043_t), 2042, 0, 0 },
     { "unk_80426F60", (void *)unk_80426F60, 0x80426F60u, 47, 8, 4, -1, 5, 4 },
-    { "unk_80426F64", (void *)&unk_80426F64, 0x80426F64u, 1, 155458, sizeof(unk_80426F64_t), 3055, 0, 0 },
+    { "unk_80426F64", (void *)&unk_80426F64, 0x80426F64u, 1, 155458, sizeof(unk_80426F64_t), 3053, 0, 0 },
     { "unk_80426FEE", (void *)unk_80426FEE, 0x80426FEEu, 47, 16, 2, -1, 3, 2 },
     { "unk_804270D8", (void *)unk_804270D8, 0x804270D8u, 52, 8, 4, -1, 5, 4 },
     { "unk_80427166", (void *)unk_80427166, 0x80427166u, 183, 16, 2, -1, 3, 2 },
@@ -469533,7 +465416,7 @@ const NatRoot nat_roots[] = {
     { "unk_8044CE60", (void *)unk_8044CE60, 0x8044CE60u, 5, 8, 4, -1, 5, 4 },
     { "unk_8044CE88", (void *)unk_8044CE88, 0x8044CE88u, 4, 8, 4, -1, 5, 4 },
     { "rec1046", (void *)rec1046, 0x8044CEA8u, 12, 8, sizeof(rec1046_t), 2045, 0, 0 },
-    { "unk_8044CF08", (void *)&unk_8044CF08, 0x8044CF08u, 1, 8950, sizeof(unk_8044CF08_t), 3056, 0, 0 },
+    { "unk_8044CF08", (void *)&unk_8044CF08, 0x8044CF08u, 1, 8950, sizeof(unk_8044CF08_t), 3054, 0, 0 },
     { "unk_8044CF0E", (void *)unk_8044CF0E, 0x8044CF0Eu, 10, 16, 2, -1, 3, 2 },
     { "unk_8044CFAE", (void *)unk_8044CFAE, 0x8044CFAEu, 19, 16, 2, -1, 3, 2 },
     { "unk_8044D058", (void *)unk_8044D058, 0x8044D058u, 6, 8, 4, -1, 5, 4 },
@@ -469578,7 +465461,7 @@ const NatRoot nat_roots[] = {
     { "unk_8044F0F0", (void *)unk_8044F0F0, 0x8044F0F0u, 10, 8, 4, -1, 5, 4 },
     { "unk_8044F140", (void *)unk_8044F140, 0x8044F140u, 24, 8, 4, -1, 5, 4 },
     { "rec1047", (void *)rec1047, 0x8044F200u, 10, 8, sizeof(rec1047_t), 2046, 0, 0 },
-    { "unk_8044F250", (void *)&unk_8044F250, 0x8044F250u, 1, 16790, sizeof(unk_8044F250_t), 3057, 0, 0 },
+    { "unk_8044F250", (void *)&unk_8044F250, 0x8044F250u, 1, 16790, sizeof(unk_8044F250_t), 3055, 0, 0 },
     { "unk_8044F256", (void *)unk_8044F256, 0x8044F256u, 243, 16, 2, -1, 3, 2 },
     { "unk_8044FE80", (void *)unk_8044FE80, 0x8044FE80u, 7, 8, 4, -1, 5, 4 },
     { "unk_8044FEB8", (void *)unk_8044FEB8, 0x8044FEB8u, 7, 8, 4, -1, 5, 4 },
@@ -469660,7 +465543,7 @@ const NatRoot nat_roots[] = {
     { "unk_80453330", (void *)unk_80453330, 0x80453330u, 17, 8, 4, -1, 5, 4 },
     { "unk_804533B8", (void *)unk_804533B8, 0x804533B8u, 6, 8, 4, -1, 5, 4 },
     { "rec1048", (void *)rec1048, 0x804533E8u, 32, 8, sizeof(rec1048_t), 2047, 0, 0 },
-    { "unk_804534E8", (void *)&unk_804534E8, 0x804534E8u, 1, 35254, sizeof(unk_804534E8_t), 3058, 0, 0 },
+    { "unk_804534E8", (void *)&unk_804534E8, 0x804534E8u, 1, 35254, sizeof(unk_804534E8_t), 3056, 0, 0 },
     { "rec1049", (void *)rec1049, 0x804534EEu, 29, 88, sizeof(rec1049_t), 2048, 0, 0 },
     { "unk_804537F8", (void *)unk_804537F8, 0x804537F8u, 2, 8, 4, -1, 5, 4 },
     { "rec1050", (void *)rec1050, 0x80453820u, 7, 8, sizeof(rec1050_t), 2049, 0, 0 },
@@ -469892,7 +465775,7 @@ const NatRoot nat_roots[] = {
     { "unk_8045BE8E", (void *)unk_8045BE8E, 0x8045BE8Eu, 2, 16, 2, -1, 3, 2 },
     { "rec1068", (void *)rec1068, 0x8045BEA0u, 10, 8, sizeof(rec1068_t), 2067, 0, 0 },
     { "unk_8045BEF0", (void *)unk_8045BEF0, 0x8045BEF0u, 3, 8, 4, -1, 5, 4 },
-    { "unk_8045BEF4", (void *)&unk_8045BEF4, 0x8045BEF4u, 1, 14594, sizeof(unk_8045BEF4_t), 3059, 0, 0 },
+    { "unk_8045BEF4", (void *)&unk_8045BEF4, 0x8045BEF4u, 1, 14594, sizeof(unk_8045BEF4_t), 3057, 0, 0 },
     { "unk_8045BF08", (void *)unk_8045BF08, 0x8045BF08u, 8, 8, 4, -1, 5, 4 },
     { "unk_8045BF48", (void *)unk_8045BF48, 0x8045BF48u, 4, 8, 4, -1, 5, 4 },
     { "unk_8045BF68", (void *)unk_8045BF68, 0x8045BF68u, 5, 8, 4, -1, 5, 4 },
@@ -469973,11 +465856,11 @@ const NatRoot nat_roots[] = {
     { "unk_8045F7D8", (void *)unk_8045F7D8, 0x8045F7D8u, 4, 8, 4, -1, 5, 4 },
     { "rec1084", (void *)rec1084, 0x8045F7F8u, 16, 8, sizeof(rec1084_t), 2083, 0, 0 },
     { "unk_8045F878", (void *)unk_8045F878, 0x8045F878u, 6, 8, 4, -1, 5, 4 },
-    { "unk_8045F87C", (void *)&unk_8045F87C, 0x8045F87Cu, 1, 44, sizeof(unk_8045F87C_t), 3060, 0, 0 },
+    { "unk_8045F87C", (void *)&unk_8045F87C, 0x8045F87Cu, 1, 44, sizeof(unk_8045F87C_t), 3058, 0, 0 },
     { "rec1085", (void *)rec1085, 0x8045F8A8u, 80, 8, sizeof(rec1085_t), 2084, 0, 0 },
     { "rec1086", (void *)rec1086, 0x8045FB28u, 16, 8, sizeof(rec1086_t), 2085, 0, 0 },
     { "unk_8045FBA8", (void *)unk_8045FBA8, 0x8045FBA8u, 11, 8, 4, -1, 5, 4 },
-    { "unk_8045FBAC", (void *)&unk_8045FBAC, 0x8045FBACu, 1, 23564, sizeof(unk_8045FBAC_t), 3061, 0, 0 },
+    { "unk_8045FBAC", (void *)&unk_8045FBAC, 0x8045FBACu, 1, 23564, sizeof(unk_8045FBAC_t), 3059, 0, 0 },
     { "unk_8045FC00", (void *)unk_8045FC00, 0x8045FC00u, 273, 8, 4, -1, 5, 4 },
     { "unk_8045FC4E", (void *)unk_8045FC4E, 0x8045FC4Eu, 324, 16, 2, -1, 3, 2 },
     { "unk_80460488", (void *)unk_80460488, 0x80460488u, 9, 8, 4, -1, 5, 4 },
@@ -470116,7 +465999,7 @@ const NatRoot nat_roots[] = {
     { "unk_80465768", (void *)unk_80465768, 0x80465768u, 10, 8, 4, -1, 5, 4 },
     { "rec1093", (void *)rec1093, 0x804657B8u, 16, 8, sizeof(rec1093_t), 2092, 0, 0 },
     { "unk_80465838", (void *)unk_80465838, 0x80465838u, 5, 8, 4, -1, 5, 4 },
-    { "unk_8046583C", (void *)&unk_8046583C, 0x8046583Cu, 1, 7596, sizeof(unk_8046583C_t), 3062, 0, 0 },
+    { "unk_8046583C", (void *)&unk_8046583C, 0x8046583Cu, 1, 7596, sizeof(unk_8046583C_t), 3060, 0, 0 },
     { "unk_80465860", (void *)unk_80465860, 0x80465860u, 10, 8, 4, -1, 5, 4 },
     { "unk_804658B0", (void *)unk_804658B0, 0x804658B0u, 69, 8, 4, -1, 5, 4 },
     { "unk_8046590E", (void *)unk_8046590E, 0x8046590Eu, 462, 16, 2, -1, 3, 2 },
@@ -470168,7 +466051,7 @@ const NatRoot nat_roots[] = {
     { "rec1094", (void *)rec1094, 0x804675ECu, 4800, 4, sizeof(rec1094_t), 2093, 0, 0 },
     { "rec1107", (void *)rec1107, 0x8046C0ECu, 9600, 4, sizeof(rec1107_t), 2109, 0, 0 },
     { "rec1140", (void *)rec1140, 0x804756ECu, 5106, 4, sizeof(rec1140_t), 2153, 0, 0 },
-    { "unk_8047A6B4", (void *)&unk_8047A6B4, 0x8047A6B4u, 1, 11660, sizeof(unk_8047A6B4_t), 3063, 0, 0 },
+    { "unk_8047A6B4", (void *)&unk_8047A6B4, 0x8047A6B4u, 1, 11660, sizeof(unk_8047A6B4_t), 3061, 0, 0 },
     { "unk_8047A6B6", (void *)unk_8047A6B6, 0x8047A6B6u, 4, 88, 2, -1, 2, 2 },
     { "unk_8047A7D8", (void *)unk_8047A7D8, 0x8047A7D8u, 7, 36, 4, -1, 5, 4 },
     { "unk_8047A7F6", (void *)unk_8047A7F6, 0x8047A7F6u, 5, 16, 2, -1, 3, 2 },
@@ -470224,7 +466107,7 @@ const NatRoot nat_roots[] = {
     { "unk_8047D3A0", (void *)unk_8047D3A0, 0x8047D3A0u, 8, 8, 4, -1, 5, 4 },
     { "rec1156", (void *)rec1156, 0x8047D3E0u, 8, 12, sizeof(rec1156_t), 2170, 0, 0 },
     { "rec1157", (void *)rec1157, 0x8047D440u, 12, 8, sizeof(rec1157_t), 2171, 0, 0 },
-    { "unk_8047D4A0", (void *)&unk_8047D4A0, 0x8047D4A0u, 1, 352, sizeof(unk_8047D4A0_t), 3064, 0, 0 },
+    { "unk_8047D4A0", (void *)&unk_8047D4A0, 0x8047D4A0u, 1, 352, sizeof(unk_8047D4A0_t), 3062, 0, 0 },
     { "rec1158", (void *)rec1158, 0x8047D4A4u, 7, 8, sizeof(rec1158_t), 2172, 0, 0 },
     { "unk_8047D4E0", (void *)unk_8047D4E0, 0x8047D4E0u, 6, 8, 4, -1, 5, 4 },
     { "rec1159", (void *)rec1159, 0x8047D50Cu, 7, 8, sizeof(rec1159_t), 2173, 0, 0 },
@@ -470234,12 +466117,12 @@ const NatRoot nat_roots[] = {
     { "unk_8047D5E0", (void *)unk_8047D5E0, 0x8047D5E0u, 4, 8, 4, -1, 5, 4 },
     { "rec1160", (void *)rec1160, 0x8047D600u, 13, 8, sizeof(rec1160_t), 2174, 0, 0 },
     { "unk_8047D668", (void *)unk_8047D668, 0x8047D668u, 7, 8, 4, -1, 5, 4 },
-    { "unk_8047D66C", (void *)&unk_8047D66C, 0x8047D66Cu, 1, 156, sizeof(unk_8047D66C_t), 3065, 0, 0 },
+    { "unk_8047D66C", (void *)&unk_8047D66C, 0x8047D66Cu, 1, 156, sizeof(unk_8047D66C_t), 3063, 0, 0 },
     { "unk_8047D6A0", (void *)unk_8047D6A0, 0x8047D6A0u, 6, 8, 4, -1, 5, 4 },
     { "unk_8047D6D0", (void *)unk_8047D6D0, 0x8047D6D0u, 7, 8, 4, -1, 5, 4 },
     { "rec1161", (void *)rec1161, 0x8047D708u, 14, 8, sizeof(rec1161_t), 2175, 0, 0 },
     { "unk_8047D778", (void *)unk_8047D778, 0x8047D778u, 6, 8, 4, -1, 5, 4 },
-    { "unk_8047D77C", (void *)&unk_8047D77C, 0x8047D77Cu, 1, 5588, sizeof(unk_8047D77C_t), 3066, 0, 0 },
+    { "unk_8047D77C", (void *)&unk_8047D77C, 0x8047D77Cu, 1, 5588, sizeof(unk_8047D77C_t), 3064, 0, 0 },
     { "unk_8047D77E", (void *)unk_8047D77E, 0x8047D77Eu, 31, 16, 2, -1, 3, 2 },
     { "unk_8047D7A8", (void *)unk_8047D7A8, 0x8047D7A8u, 3, 8, 4, -1, 5, 4 },
     { "unk_8047D7C0", (void *)unk_8047D7C0, 0x8047D7C0u, 8, 8, 4, -1, 5, 4 },
@@ -470267,7 +466150,7 @@ const NatRoot nat_roots[] = {
     { "unk_8047ED08", (void *)unk_8047ED08, 0x8047ED08u, 9, 8, 4, -1, 5, 4 },
     { "rec1165", (void *)rec1165, 0x8047ED50u, 141, 8, sizeof(rec1165_t), 2179, 0, 0 },
     { "unk_8047F1B8", (void *)unk_8047F1B8, 0x8047F1B8u, 4, 8, 4, -1, 5, 4 },
-    { "unk_8047F1BC", (void *)&unk_8047F1BC, 0x8047F1BCu, 1, 21372, sizeof(unk_8047F1BC_t), 3067, 0, 0 },
+    { "unk_8047F1BC", (void *)&unk_8047F1BC, 0x8047F1BCu, 1, 21372, sizeof(unk_8047F1BC_t), 3065, 0, 0 },
     { "unk_8047F1D8", (void *)unk_8047F1D8, 0x8047F1D8u, 8, 8, 4, -1, 5, 4 },
     { "unk_8047F218", (void *)unk_8047F218, 0x8047F218u, 10, 8, 4, -1, 5, 4 },
     { "rec1166", (void *)rec1166, 0x8047F268u, 53, 12, sizeof(rec1166_t), 2180, 0, 0 },
@@ -470391,7 +466274,7 @@ const NatRoot nat_roots[] = {
     { "unk_804844D8", (void *)unk_804844D8, 0x804844D8u, 5, 8, 4, -1, 5, 4 },
     { "unk_80484500", (void *)unk_80484500, 0x80484500u, 7, 8, 4, -1, 5, 4 },
     { "rec1174", (void *)rec1174, 0x80484538u, 543, 8, sizeof(rec1174_t), 2188, 0, 0 },
-    { "unk_80485630", (void *)&unk_80485630, 0x80485630u, 1, 1008, sizeof(unk_80485630_t), 3068, 0, 0 },
+    { "unk_80485630", (void *)&unk_80485630, 0x80485630u, 1, 1008, sizeof(unk_80485630_t), 3066, 0, 0 },
     { "unk_80485636", (void *)unk_80485636, 0x80485636u, 63, 16, 2, -1, 3, 2 },
     { "unk_80485648", (void *)unk_80485648, 0x80485648u, 5, 8, 4, -1, 5, 4 },
     { "unk_80485670", (void *)unk_80485670, 0x80485670u, 3, 8, 4, -1, 5, 4 },
@@ -470421,7 +466304,7 @@ const NatRoot nat_roots[] = {
     { "unk_804859E8", (void *)unk_804859E8, 0x804859E8u, 3, 8, 4, -1, 5, 4 },
     { "unk_80485A00", (void *)unk_80485A00, 0x80485A00u, 4, 8, 4, -1, 5, 4 },
     { "rec1176", (void *)rec1176, 0x80485A20u, 12, 8, sizeof(rec1176_t), 2190, 0, 0 },
-    { "unk_80485A80", (void *)&unk_80485A80, 0x80485A80u, 1, 4568, sizeof(unk_80485A80_t), 3069, 0, 0 },
+    { "unk_80485A80", (void *)&unk_80485A80, 0x80485A80u, 1, 4568, sizeof(unk_80485A80_t), 3067, 0, 0 },
     { "unk_80485A86", (void *)unk_80485A86, 0x80485A86u, 282, 16, 2, -1, 3, 2 },
     { "unk_80485AC0", (void *)unk_80485AC0, 0x80485AC0u, 5, 8, 4, -1, 5, 4 },
     { "unk_80485AE8", (void *)unk_80485AE8, 0x80485AE8u, 10, 8, 4, -1, 5, 4 },
@@ -470466,7 +466349,7 @@ const NatRoot nat_roots[] = {
     { "unk_80486C38", (void *)unk_80486C38, 0x80486C38u, 4, 8, 4, -1, 5, 4 },
     { "rec1177", (void *)rec1177, 0x80486C58u, 11, 8, sizeof(rec1177_t), 2191, 0, 0 },
     { "unk_80486CB0", (void *)unk_80486CB0, 0x80486CB0u, 15, 8, 4, -1, 5, 4 },
-    { "unk_80486CB4", (void *)&unk_80486CB4, 0x80486CB4u, 1, 4018, sizeof(unk_80486CB4_t), 3070, 0, 0 },
+    { "unk_80486CB4", (void *)&unk_80486CB4, 0x80486CB4u, 1, 4018, sizeof(unk_80486CB4_t), 3068, 0, 0 },
     { "unk_80486D28", (void *)unk_80486D28, 0x80486D28u, 4, 8, 4, -1, 5, 4 },
     { "unk_80486D48", (void *)unk_80486D48, 0x80486D48u, 12, 36, 4, -1, 5, 4 },
     { "unk_80486D50", (void *)unk_80486D50, 0x80486D50u, 4, 8, 4, -1, 5, 4 },
@@ -470492,13 +466375,13 @@ const NatRoot nat_roots[] = {
     { "unk_80487C10", (void *)unk_80487C10, 0x80487C10u, 6, 8, 4, -1, 5, 4 },
     { "unk_80487C40", (void *)unk_80487C40, 0x80487C40u, 5, 8, 4, -1, 5, 4 },
     { "rec1180", (void *)rec1180, 0x80487C68u, 208, 8, sizeof(rec1180_t), 2194, 0, 0 },
-    { "unk_804882E8", (void *)&unk_804882E8, 0x804882E8u, 1, 4, sizeof(unk_804882E8_t), 3071, 0, 0 },
+    { "unk_804882E8", (void *)&unk_804882E8, 0x804882E8u, 1, 4, sizeof(unk_804882E8_t), 3069, 0, 0 },
     { "rec1182", (void *)rec1182, 0x804882ECu, 4800, 4, sizeof(rec1182_t), 2196, 0, 0 },
     { "rec1193", (void *)rec1193, 0x8048CDECu, 9600, 4, sizeof(rec1193_t), 2207, 0, 0 },
     { "rec1214", (void *)rec1214, 0x804963ECu, 4800, 4, sizeof(rec1214_t), 2256, 0, 0 },
     { "rec1218", (void *)rec1218, 0x8049AEECu, 4879, 4, sizeof(rec1218_t), 2272, 0, 0 },
     { "unk_8049FB28", (void *)unk_8049FB28, 0x8049FB28u, 9, 8, 4, -1, 5, 4 },
-    { "unk_8049FB2C", (void *)&unk_8049FB2C, 0x8049FB2Cu, 1, 1268, sizeof(unk_8049FB2C_t), 3072, 0, 0 },
+    { "unk_8049FB2C", (void *)&unk_8049FB2C, 0x8049FB2Cu, 1, 1268, sizeof(unk_8049FB2C_t), 3070, 0, 0 },
     { "unk_8049FB70", (void *)unk_8049FB70, 0x8049FB70u, 3, 8, 4, -1, 5, 4 },
     { "unk_8049FB88", (void *)unk_8049FB88, 0x8049FB88u, 8, 8, 4, -1, 5, 4 },
     { "unk_8049FBC8", (void *)unk_8049FBC8, 0x8049FBC8u, 5, 8, 4, -1, 5, 4 },
@@ -470521,7 +466404,7 @@ const NatRoot nat_roots[] = {
     { "unk_8049FF98", (void *)unk_8049FF98, 0x8049FF98u, 3, 8, 4, -1, 5, 4 },
     { "unk_8049FFB0", (void *)unk_8049FFB0, 0x8049FFB0u, 14, 8, 4, -1, 5, 4 },
     { "rec1219", (void *)rec1219, 0x804A0020u, 20, 8, sizeof(rec1219_t), 2276, 0, 0 },
-    { "unk_804A00C0", (void *)&unk_804A00C0, 0x804A00C0u, 1, 18136, sizeof(unk_804A00C0_t), 3073, 0, 0 },
+    { "unk_804A00C0", (void *)&unk_804A00C0, 0x804A00C0u, 1, 18136, sizeof(unk_804A00C0_t), 3071, 0, 0 },
     { "unk_804A00C6", (void *)unk_804A00C6, 0x804A00C6u, 436, 16, 2, -1, 3, 2 },
     { "unk_804A1730", (void *)unk_804A1730, 0x804A1730u, 6, 8, 4, -1, 5, 4 },
     { "unk_804A1760", (void *)unk_804A1760, 0x804A1760u, 4, 8, 4, -1, 5, 4 },
@@ -470590,7 +466473,7 @@ const NatRoot nat_roots[] = {
     { "unk_804A4720", (void *)unk_804A4720, 0x804A4720u, 6, 8, 4, -1, 5, 4 },
     { "unk_804A4750", (void *)unk_804A4750, 0x804A4750u, 9, 8, 4, -1, 5, 4 },
     { "rec1221", (void *)rec1221, 0x804A4798u, 22, 8, sizeof(rec1221_t), 2278, 0, 0 },
-    { "unk_804A4848", (void *)&unk_804A4848, 0x804A4848u, 1, 7936, sizeof(unk_804A4848_t), 3074, 0, 0 },
+    { "unk_804A4848", (void *)&unk_804A4848, 0x804A4848u, 1, 7936, sizeof(unk_804A4848_t), 3072, 0, 0 },
     { "unk_804A484E", (void *)unk_804A484E, 0x804A484Eu, 496, 16, 2, -1, 3, 2 },
     { "unk_804A6228", (void *)unk_804A6228, 0x804A6228u, 11, 8, 4, -1, 5, 4 },
     { "unk_804A6280", (void *)unk_804A6280, 0x804A6280u, 5, 8, 4, -1, 5, 4 },
@@ -470618,7 +466501,7 @@ const NatRoot nat_roots[] = {
     { "unk_804A6700", (void *)unk_804A6700, 0x804A6700u, 9, 8, 4, -1, 5, 4 },
     { "rec1222", (void *)rec1222, 0x804A6748u, 22, 8, sizeof(rec1222_t), 2279, 0, 0 },
     { "unk_804A67F8", (void *)unk_804A67F8, 0x804A67F8u, 459, 8, 4, -1, 5, 4 },
-    { "unk_804A67FC", (void *)&unk_804A67FC, 0x804A67FCu, 1, 40522, sizeof(unk_804A67FC_t), 3075, 0, 0 },
+    { "unk_804A67FC", (void *)&unk_804A67FC, 0x804A67FCu, 1, 40522, sizeof(unk_804A67FC_t), 3073, 0, 0 },
     { "unk_804A6846", (void *)unk_804A6846, 0x804A6846u, 277, 16, 2, -1, 3, 2 },
     { "unk_804A7650", (void *)unk_804A7650, 0x804A7650u, 6, 8, 4, -1, 5, 4 },
     { "unk_804A7680", (void *)unk_804A7680, 0x804A7680u, 6, 8, 4, -1, 5, 4 },
@@ -470746,7 +466629,7 @@ const NatRoot nat_roots[] = {
     { "rec1224", (void *)rec1224, 0x804B0648u, 23, 8, sizeof(rec1224_t), 2281, 0, 0 },
     { "rec1225", (void *)rec1225, 0x804B0700u, 21, 8, sizeof(rec1225_t), 2282, 0, 0 },
     { "unk_804B07A8", (void *)unk_804B07A8, 0x804B07A8u, 10, 8, 4, -1, 5, 4 },
-    { "unk_804B07AC", (void *)&unk_804B07AC, 0x804B07ACu, 1, 1284, sizeof(unk_804B07AC_t), 3076, 0, 0 },
+    { "unk_804B07AC", (void *)&unk_804B07AC, 0x804B07ACu, 1, 1284, sizeof(unk_804B07AC_t), 3074, 0, 0 },
     { "unk_804B07F8", (void *)unk_804B07F8, 0x804B07F8u, 17, 8, 4, -1, 5, 4 },
     { "unk_804B0880", (void *)unk_804B0880, 0x804B0880u, 15, 8, 4, -1, 5, 4 },
     { "unk_804B08F8", (void *)unk_804B08F8, 0x804B08F8u, 14, 8, 4, -1, 5, 4 },
@@ -470761,21 +466644,21 @@ const NatRoot nat_roots[] = {
     { "unk_804B0C58", (void *)unk_804B0C58, 0x804B0C58u, 11, 8, 4, -1, 5, 4 },
     { "rec1226", (void *)rec1226, 0x804B0CB0u, 25, 8, sizeof(rec1226_t), 2283, 0, 0 },
     { "unk_804B0D78", (void *)unk_804B0D78, 0x804B0D78u, 631, 8, 4, -1, 5, 4 },
-    { "unk_804B0D7C", (void *)&unk_804B0D7C, 0x804B0D7Cu, 1, 5402, sizeof(unk_804B0D7C_t), 3077, 0, 0 },
+    { "unk_804B0D7C", (void *)&unk_804B0D7C, 0x804B0D7Cu, 1, 5402, sizeof(unk_804B0D7C_t), 3075, 0, 0 },
     { "unk_804B0DD6", (void *)unk_804B0DD6, 0x804B0DD6u, 333, 16, 2, -1, 3, 2 },
     { "unk_804B2130", (void *)unk_804B2130, 0x804B2130u, 29, 8, 4, -1, 5, 4 },
     { "unk_804B2218", (void *)unk_804B2218, 0x804B2218u, 16, 8, 4, -1, 5, 4 },
     { "rec1227", (void *)rec1227, 0x804B2298u, 17, 8, sizeof(rec1227_t), 2284, 0, 0 },
     { "rec1228", (void *)rec1228, 0x804B2320u, 17, 8, sizeof(rec1228_t), 2285, 0, 0 },
     { "unk_804B23A8", (void *)unk_804B23A8, 0x804B23A8u, 9, 8, 4, -1, 5, 4 },
-    { "unk_804B23AC", (void *)&unk_804B23AC, 0x804B23ACu, 1, 68, sizeof(unk_804B23AC_t), 3078, 0, 0 },
+    { "unk_804B23AC", (void *)&unk_804B23AC, 0x804B23ACu, 1, 68, sizeof(unk_804B23AC_t), 3076, 0, 0 },
     { "rec1229", (void *)rec1229, 0x804B23F0u, 20, 8, sizeof(rec1229_t), 2286, 0, 0 },
     { "unk_804B2490", (void *)&unk_804B2490, 0x804B2490u, 1, 4, 4, -1, 5, 4 },
     { "rec1230", (void *)rec1230, 0x804B2494u, 43, 8, sizeof(rec1230_t), 2287, 0, 0 },
     { "unk_804B25EC", (void *)&unk_804B25EC, 0x804B25ECu, 1, 4, 4, -1, 4, 4 },
     { "rec1231", (void *)rec1231, 0x804B25F0u, 165, 8, sizeof(rec1231_t), 2288, 0, 0 },
     { "unk_804B2B18", (void *)unk_804B2B18, 0x804B2B18u, 33, 8, 4, -1, 5, 4 },
-    { "unk_804B2B1C", (void *)&unk_804B2B1C, 0x804B2B1Cu, 1, 30724, sizeof(unk_804B2B1C_t), 3079, 0, 0 },
+    { "unk_804B2B1C", (void *)&unk_804B2B1C, 0x804B2B1Cu, 1, 30724, sizeof(unk_804B2B1C_t), 3077, 0, 0 },
     { "unk_804B2C20", (void *)unk_804B2C20, 0x804B2C20u, 33, 8, 4, -1, 5, 4 },
     { "unk_804B2D28", (void *)unk_804B2D28, 0x804B2D28u, 99, 8, 4, -1, 5, 4 },
     { "unk_804B2E36", (void *)unk_804B2E36, 0x804B2E36u, 185, 16, 2, -1, 3, 2 },
@@ -470905,7 +466788,7 @@ const NatRoot nat_roots[] = {
     { "unk_804BA308", (void *)unk_804BA308, 0x804BA308u, 3, 8, 4, -1, 5, 4 },
     { "rec1233", (void *)rec1233, 0x804BA320u, 15, 8, sizeof(rec1233_t), 2290, 0, 0 },
     { "unk_804BA398", (void *)unk_804BA398, 0x804BA398u, 3, 8, 4, -1, 5, 4 },
-    { "unk_804BA39C", (void *)&unk_804BA39C, 0x804BA39Cu, 1, 46546, sizeof(unk_804BA39C_t), 3080, 0, 0 },
+    { "unk_804BA39C", (void *)&unk_804BA39C, 0x804BA39Cu, 1, 46546, sizeof(unk_804BA39C_t), 3078, 0, 0 },
     { "unk_804BA3B0", (void *)unk_804BA3B0, 0x804BA3B0u, 739, 8, 4, -1, 5, 4 },
     { "unk_804BA3FE", (void *)unk_804BA3FE, 0x804BA3FEu, 820, 16, 2, -1, 3, 2 },
     { "unk_804BBAC8", (void *)unk_804BBAC8, 0x804BBAC8u, 8, 8, 4, -1, 5, 4 },
@@ -471089,7 +466972,7 @@ const NatRoot nat_roots[] = {
     { "unk_804C5940", (void *)unk_804C5940, 0x804C5940u, 6, 8, 4, -1, 5, 4 },
     { "rec1235", (void *)rec1235, 0x804C5970u, 31, 8, sizeof(rec1235_t), 2292, 0, 0 },
     { "unk_804C5A68", (void *)unk_804C5A68, 0x804C5A68u, 5, 8, 4, -1, 5, 4 },
-    { "unk_804C5A6C", (void *)&unk_804C5A6C, 0x804C5A6Cu, 1, 8596, sizeof(unk_804C5A6C_t), 3081, 0, 0 },
+    { "unk_804C5A6C", (void *)&unk_804C5A6C, 0x804C5A6Cu, 1, 8596, sizeof(unk_804C5A6C_t), 3079, 0, 0 },
     { "unk_804C5A90", (void *)unk_804C5A90, 0x804C5A90u, 8, 8, 4, -1, 5, 4 },
     { "unk_804C5AD0", (void *)unk_804C5AD0, 0x804C5AD0u, 10, 8, 4, -1, 5, 4 },
     { "unk_804C5B20", (void *)unk_804C5B20, 0x804C5B20u, 6, 8, 4, -1, 5, 4 },
@@ -471122,7 +467005,7 @@ const NatRoot nat_roots[] = {
     { "unk_804C7BB0", (void *)unk_804C7BB0, 0x804C7BB0u, 5, 8, 4, -1, 5, 4 },
     { "unk_804C7BD8", (void *)unk_804C7BD8, 0x804C7BD8u, 6, 8, 4, -1, 5, 4 },
     { "rec1236", (void *)rec1236, 0x804C7C04u, 8, 8, sizeof(rec1236_t), 2293, 0, 0 },
-    { "unk_804C7C44", (void *)&unk_804C7C44, 0x804C7C44u, 1, 10364, sizeof(unk_804C7C44_t), 3082, 0, 0 },
+    { "unk_804C7C44", (void *)&unk_804C7C44, 0x804C7C44u, 1, 10364, sizeof(unk_804C7C44_t), 3080, 0, 0 },
     { "unk_804C7C48", (void *)unk_804C7C48, 0x804C7C48u, 5, 8, 4, -1, 5, 4 },
     { "unk_804C7C70", (void *)unk_804C7C70, 0x804C7C70u, 3, 8, 4, -1, 5, 4 },
     { "unk_804C7C88", (void *)unk_804C7C88, 0x804C7C88u, 1087, 8, 4, -1, 5, 4 },
@@ -471164,7 +467047,7 @@ const NatRoot nat_roots[] = {
     { "unk_804CA458", (void *)unk_804CA458, 0x804CA458u, 13, 8, 4, -1, 5, 4 },
     { "rec1237", (void *)rec1237, 0x804CA4C0u, 17, 8, sizeof(rec1237_t), 2294, 0, 0 },
     { "unk_804CA548", (void *)unk_804CA548, 0x804CA548u, 4, 8, 4, -1, 5, 4 },
-    { "unk_804CA54C", (void *)&unk_804CA54C, 0x804CA54Cu, 1, 5130, sizeof(unk_804CA54C_t), 3083, 0, 0 },
+    { "unk_804CA54C", (void *)&unk_804CA54C, 0x804CA54Cu, 1, 5130, sizeof(unk_804CA54C_t), 3081, 0, 0 },
     { "unk_804CA568", (void *)unk_804CA568, 0x804CA568u, 9, 8, 4, -1, 5, 4 },
     { "unk_804CA5B0", (void *)unk_804CA5B0, 0x804CA5B0u, 13, 8, 4, -1, 5, 4 },
     { "unk_804CA618", (void *)unk_804CA618, 0x804CA618u, 505, 8, 4, -1, 5, 4 },
@@ -471186,7 +467069,7 @@ const NatRoot nat_roots[] = {
     { "unk_804CB890", (void *)unk_804CB890, 0x804CB890u, 14, 8, 4, -1, 5, 4 },
     { "unk_804CB900", (void *)unk_804CB900, 0x804CB900u, 11, 8, 4, -1, 5, 4 },
     { "rec1238", (void *)rec1238, 0x804CB958u, 16, 8, sizeof(rec1238_t), 2295, 0, 0 },
-    { "unk_804CB9D8", (void *)&unk_804CB9D8, 0x804CB9D8u, 1, 26094, sizeof(unk_804CB9D8_t), 3084, 0, 0 },
+    { "unk_804CB9D8", (void *)&unk_804CB9D8, 0x804CB9D8u, 1, 26094, sizeof(unk_804CB9D8_t), 3082, 0, 0 },
     { "unk_804CB9DE", (void *)unk_804CB9DE, 0x804CB9DEu, 389, 16, 2, -1, 3, 2 },
     { "unk_804CCDC8", (void *)unk_804CCDC8, 0x804CCDC8u, 15, 8, 4, -1, 5, 4 },
     { "unk_804CCE40", (void *)unk_804CCE40, 0x804CCE40u, 4, 8, 4, -1, 5, 4 },
@@ -471275,7 +467158,7 @@ const NatRoot nat_roots[] = {
     { "unk_804D1F70", (void *)unk_804D1F70, 0x804D1F70u, 5, 8, 4, -1, 5, 4 },
     { "unk_804D1F98", (void *)unk_804D1F98, 0x804D1F98u, 7, 8, 4, -1, 5, 4 },
     { "rec1239", (void *)rec1239, 0x804D1FCCu, 9, 8, sizeof(rec1239_t), 2296, 0, 0 },
-    { "unk_804D2014", (void *)&unk_804D2014, 0x804D2014u, 1, 33194, sizeof(unk_804D2014_t), 3085, 0, 0 },
+    { "unk_804D2014", (void *)&unk_804D2014, 0x804D2014u, 1, 33194, sizeof(unk_804D2014_t), 3083, 0, 0 },
     { "unk_804D2018", (void *)unk_804D2018, 0x804D2018u, 5, 8, 4, -1, 5, 4 },
     { "unk_804D2040", (void *)unk_804D2040, 0x804D2040u, 408, 8, 4, -1, 5, 4 },
     { "unk_804D2066", (void *)unk_804D2066, 0x804D2066u, 256, 16, 2, -1, 3, 2 },
@@ -471393,7 +467276,7 @@ const NatRoot nat_roots[] = {
     { "unk_804DA404", (void *)unk_804DA404, 0x804DA404u, 5, 8, 4, -1, 5, 4 },
     { "unk_804DA408", (void *)unk_804DA408, 0x804DA408u, 5, 8, 4, -1, 5, 4 },
     { "rec1243", (void *)rec1243, 0x804DA42Cu, 210, 8, sizeof(rec1243_t), 2300, 0, 0 },
-    { "unk_804DAABC", (void *)&unk_804DAABC, 0x804DAABCu, 1, 16924, sizeof(unk_804DAABC_t), 3086, 0, 0 },
+    { "unk_804DAABC", (void *)&unk_804DAABC, 0x804DAABCu, 1, 16924, sizeof(unk_804DAABC_t), 3084, 0, 0 },
     { "unk_804DAABE", (void *)unk_804DAABE, 0x804DAABEu, 181, 16, 2, -1, 3, 2 },
     { "unk_804DB3A8", (void *)unk_804DB3A8, 0x804DB3A8u, 17, 8, 4, -1, 5, 4 },
     { "unk_804DB430", (void *)unk_804DB430, 0x804DB430u, 13, 8, 4, -1, 5, 4 },
@@ -471485,7 +467368,6 @@ const NatHeapType nat_heap_types[] = {
     { 17056, 2356 },
     { 17952, 2357 },
     { 19072, 2358 },
-    { 26624, 2574 },
     { 30656, 2362 },
     { 40128, 2364 },
     { 45696, 2365 },
@@ -471501,4 +467383,4 @@ const NatHeapType nat_heap_types[] = {
     { 1194272, 2349 },
     { 0, 0 }
 };
-const unsigned nat_nheap_types = 45;
+const unsigned nat_nheap_types = 44;

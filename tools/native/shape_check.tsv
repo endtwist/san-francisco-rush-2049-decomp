@@ -1,13 +1,8 @@
 function	variable	shape	container	storage_struct	base	members	verdict	evidence	detail
-pp_AnimateFlag	arg0	ptrshape_5	Blit	Blit	0	8	EXACT	decided	the variable is typed Blit *: every member of the shape is a member of Blit at the same offset and width
-pp_blast_effect_spawn	src	ptrshape_4	View	View	0	3	EXACT	ambiguous	bases 0,4,8,12,16,20
 pp_controller_missing_ticker	obj	LangStrings	u32	u32	0	4	EXACT	decided	the variable is typed u32 *: every access of the shape is an element of that scalar type
 pp_dataGetLayer	auxiliary	CellU16	u16	u16	0	1	EXACT	decided	the variable is typed u16 *: every access of the shape is an element of that scalar type
 pp_heap_handle_alloc	t	HandleTable	HeapHandleTable	HeapHandleTable	0	3	EXACT	decided	the variable is typed HeapHandleTable *: every member of the shape is a member of HeapHandleTable at the same offset and width
 pp_list_init	list	List	voice_req_active_list_t	voice_req_active_list_t	0	5	EXACT	decided	the variable is typed voice_req_active_list_t *: every member of the shape is a member of voice_req_active_list_t at the same offset and width
 pp_pak_note_load	h	HeapHandle	HandleSlot	HandleSlot	0	1	EXACT	decided	the variable is typed HandleSlot *: every member of the shape is a member of HandleSlot at the same offset and width
-pp_scene_node_model_draw	parent	ptrshape_1	ModelRec	ModelRec	0	1	EXACT	decided	the variable is typed ModelRec *: every member of the shape is a member of ModelRec at the same offset and width
 pp_snd_listener_add	d	Vec3		Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (?) is one of many callers
-pp_sound_node_state_assign	node	ptrshape_2	VenueNode	VenueNode	0	4	EXACT	decided	the variable is typed VenueNode *: every member of the shape is a member of VenueNode at the same offset and width
 pp_update_game_data	curve	ForceCurve	BodyCurve	BodyCurve	0	9	EXACT	decided	the variable is typed BodyCurve *: every member of the shape is a member of BodyCurve at the same offset and width
-pp_venue_object_node_activate	node	ptrshape_3	VenueNode	VenueNode	0	5	EXACT	decided	the variable is typed VenueNode *: every member of the shape is a member of VenueNode at the same offset and width

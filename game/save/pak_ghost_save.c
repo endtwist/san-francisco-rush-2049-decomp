@@ -89,7 +89,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
             old_note = old->note->note;
             if (port == (s32)old_note->port) {
                 if (rom_strcmp(nat_map_n64(&old->name[0]), nat_map_n64(&ghost->name[0])) == 0 &&
-                    old->ident_a == (s32)nat_be32(ghost->ident, 0) && old->ident_b == (s32)nat_be32(ghost->ident, 4) &&
+                    old->ident_a == ghost->ident_a && old->ident_b == ghost->ident_b &&
                     ghost->player == old->track && ghost->mode == old->hhigh) {
                     for (i = 0; i < 4; i++) {
                         if (nat_map_n64(NAT_AT(ghost_binds, i).slot) == nat_map_n64(link)) {
