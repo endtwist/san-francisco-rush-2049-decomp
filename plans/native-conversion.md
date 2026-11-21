@@ -1759,3 +1759,60 @@ domain (below), and the run of the seeds of `unl_recompute` found that the 12-si
   `r3_vsprintf_diff` above), the thread mains (`audio_thread_main`, `dma_thread_main`, `rumble_thread_main`, `sound_cmd_thread`: the last through a test registration of its loop body in scratch copies of both
   trees, `r3_B2_sound_cmd.py make_trees`, 3,264 cases on the merged tree, mutation 40/40 by B2), and 41 small units in audio, save, track, memory, physics, frontend, render, objects, camera and others
   (no session reaches them and the repository has no seed generator for them). The lanes' evidence for them is unchanged.
+
+
+## Round 4, U2-types-model (branch `native/r4-U2-types-model`, from `native/loop`)
+
+Entry `U2-types-model` of `tools/native/rounds/round4.json` (4 core units, the SampleSource units, 25 pointer words, 29 shapes). Measured on this branch: recorded on a reference tree (the merge base `c6757b7a` with the
+`PP_CALLREC` files of the branch, 22 sessions), the lane's seed generators run on it (`tools/native/targeted/r4_*.py`, entry words only, the reference records the result), one clean build directory per run,
+`diffcheck --perturb 24` and mutation V3 (`--per 12 --archive`). The perturbed cases that fault on an index outside a native table or on a check of the function itself are listed with a reason in
+`tools/native/targeted/r4_u2_skips.tsv` (`r4_skips_from_log.py` writes the rows from a `diffcheck -v` log and stops at any other kind of failure): 96 + 4 + 21 + 46 + 10 + 10 + 55 rows, all one class (a perturbed
+index, count or handle outside the table the original read past).
+
+**Converted (4 of the 4 core units):**
+
+| function | cases | mutation (V3) |
+|---|---|---|
+| `circuit_session_rebuild` | 3 recorded + 303 seeds (`r4_circuit_session_rebuild.py`: every mode, flag, human count, port, limit, full-game flag, result bits), 7,284 perturbed: 7,482 pass, 96 left out | 10/11 = 91% |
+| `hw_voice_build_sfd` | 116 recorded, 2,127 perturbed: 2,107 pass, 4 left out (a word whose half no member holds) | 11/11 = 100% |
+| `prompt_box_update` | no session calls it: 3,182 seeds (`r4_prompt_box_update.py`: every mode 0..16, both slots, claim path, poll callback, pad words, state word, tick on both sides of the deadline, language tables; callee log written from the original), perturbed 24: 11,221 pass, 0 left out | 12/12 = 100% (first run 5/11: the survivors were the frame-buffer offsets `fa + N`, which the harness accepts as any stack address; they are one macro now) |
+| `car_models_quads_create` | 14 recorded + 578 seeds (`r4_car_models_quads_create.py`: every pattern of cars in game, 0 to 4 humans, kinds, game mode 6, player counts, with the callee log), 8,981 perturbed: 9,415 pass, 21 left out | 10/11 = 91% |
+
+How they are written. `circuit_session_rebuild`: no callee and no emulated frame; the session record is the loader's `NlProfSession` of the player's profile (`session`, with `f6` and `bits` named in
+`tools/loaders/layouts.spec`; the chain players[current].handle_48 -> `ProfileOwner` built by the thunk as in `init_state_begin`), the generator `circuit.seed`, the standings rows `gShadowTextureId`
+(extended with `races`, `points`, `skill`), the skill rows `skill_rows`, the saved scores `circuit_score_rows`; two order tables of the frame are local arrays; the xor exchanges are swaps; the result scale
+`arr_8011176C` is the ROM's table that continues into `circuit_mode` (a result of 6 or 7 reads the first two track counts, as the original did). `hw_voice_build_sfd`: the voice is an `AudioState`, the command an
+`AudioCmd` of `AudioBlock` (new spec structs: `AudioCmd` 80 bytes with the gains, phase, rate, two `AudioPieces`, block counts, skips, codebook, output and end positions; the block is a header and `AudioCmd cmd[32]`);
+the frame of 0x78 bytes is locals, the goto structure is the two read pieces (A / B and D / C) and the marker (-1 inside the sample, -2 end of a one-shot, else the loop restart offset); the five callees are the recorded
+calls under the harness and direct calls of the converted `pp_hw_sample_cache_resolve`, `pp_hw_codebook_fetch`, `pp_hw_env_update`, `pp_hw_voice_advance` (retyped from the heap record to `AudioState`) and the
+native `pp_f64_trunc_u32` / `pp_dcache_create_dirty_range` in the end state (`NAT_CALL`); a voice format other than 0 and 3 (the original reads frame words it never wrote) is out of the domain. `hw_subframe_build` follows
+the new command struct (`cmd[n].output`, `cmd[0].pieces[0].len[0]`). `car_models_quads_create`: the three 24-byte records of a car are slots 10 to 12 of its `CarSlot` table, the corner table is a root of four
+`QuadCorner`, the colours are local words; `prim_alloc` takes `const Vec3 *` and `const u32 *` and calls `poly_record_set` directly (the thunk loads the words, the registry call of the harness gets the caller's
+addresses), the two callees `car_model_build` and `car_scene_slots_init` are `NAT_CALL`.
+Re-verified after their edits: `prim_alloc` 831 cases (89 recorded, 534 perturbed, 208 seeds `r4_prim_alloc.py`), mutation 5/6 = 83% (was 3/6 on the sessions' cases: the pool-count boundaries need seeds);
+`hw_subframe_build` 410 cases, 11/12; `hw_voice_advance` 1,759 cases, 10/12; `hw_sample_cache_resolve`, `hw_codebook_fetch`, `hw_env_update` pass with the skips the earlier lanes recorded.
+
+**lang_\*:** `lang_init` (40 cases), `lang_update` (7), `lang_text_parse` (50), `lang_res_swap` (564) PASS with `--perturb 24` on the final model. `lang_res_swap` is at the mutation bar: 3/3 (was 2/3) with 98 seeds
+(`r4_lang_res_swap.py`: every outcome of its two lookups and of the slot's words).
+
+**Pointer words (part 2).** The 25 trace-typed words of the plan were typed `ptr` by rounds 2 and 3 already; the enumeration (`pointer_decided.tsv`, `pointer_types_extra.tsv` against `native_layout.tsv`) leaves four words that
+`types.h` still held as `u32`, all four are typed now and `pointer_untyped.tsv` has no `*` row: `text.bank` (`NlFontMetrics *`) and `text.glyphs` (`NlFontGlyph *`, `ext:` types of the loaders), `arr_80150E68[5]`
+(the root `venue_slots`, `VenueSlot *`: the 136-byte venue object slots) and `models.obj` (`Xform *`: the transform embedded in the node's owner, written by `scene_node_create`; the owners' matrix and position are
+consecutive floats). Converted users retyped and re-verified (perturbation 24, skips, mutation archived): the font group `text_char_spacing_set` 61, `text_line_spacing_set` 19, `text_line_height` 202,
+`text_spacing_set` 58, `font_char_width` 831 (seeds `r4_font_char_width.py`: 7/8, was 6/8 without them), `text_width` 1,026, `object_type_byte3_get` 150, `text_glyph_height` 150, `text_font_tables_refresh` 621,
+`AnimateSpeed` 368 (7/12 as before) and the scene node group `scene_node_create` 1,081, `scene_node_matrix_get` 86, `scene_node_world_pos` 50, `car_anim_slot_update` 317, `car_spark_update` 684,
+`car_spark_bottom_update` 5,175, `car_spark_update_tire0` .. `3` (15,000 cases each). `nat_font.h`: the thunk's attach turns the pointer words into the registered metrics and back
+(`nat_font_current` for the registry callee that installs a font during a call); `scene_native.h` / the readers go through `nat_map_host(nat_map_n64(obj))` until the switch.
+
+**Left:**
+
+- Nothing is left in this entry except what is stated above as a limit. `prompt_box_update` is native (its callee `prompt_box_text_draw`, `prompt_box_title_two_options_draw` and the poll callback stay registry calls; the poll is an `NatPromptPollFn` the thunk builds from the address the caller passed).
+- Shapes (part 3): `shape_check.tsv` has 29 rows, all EXACT (11 before, 18 now by decision: `pointer_decided.tsv` rows marked `round 4 shape:` replace the shape-typed row of the variable, `pointer_typing.py` keeps the replaced shape in `shape_replaced.tsv`, `shape_check.py` checks the shape's members against the decided record at base 0 and `shape_check.c` asserts them). Records: `Blit`, `AnimObj` (+ slot, tbl, s5A, state), `EffectEntity` (+ handle, overlapping handle_hi / index), `EffectNode`, `ModelRec`, `SkidMark`, `Mat3x3`, `BodyCurve`, `voice_req_active_list_t` and the new `VenueNode`, `HeapHandleTable`, `HandleSlot`; scalar pointees `u32` (string table), `u16`, `u8`. The free list at 0x80146138 is still the split `unk_80146138` / `unk_8014613C` / `voice_req_free_list` (same five members as the typed list header).
+- Nested struct-array support in `gen_native.py` is present (`AudioCmd[32:80]`, `AudioPieces[2:12]`, `internal_state` / `ct_data_s` of round 3); nothing needed adding.
+
+**Gates after the last model change.** `core_tests.sh`: `ser_test` on 4 random images, 0 bad bytes, 3,463,926 mapped bytes in 7,091 ranges, one home per byte; `nested_test`, `tree_test`, `heap_test` (6 seeds of 600
+operations), `res_test` (183 resources, 1,510 map entries), `platform_test` (695,536 checks, 0 failed), `codec_check` (deflate 134/134, lzss 48/48), `sample_test`: pass. `tools/refactor/gram.py --native-head`
+(head = the merge base's `game/` with this tree's `game/native/`, `tools/native/integrate/README.md`): 22 of 22 sessions identical in every field, 140,876 fields, 730 s wall at `-j 2` (the stand-in roots carry this branch's `tools/playable`: the merge base's runner has no `--native-image`).
+`make -C game/runtime regcheck`: 0 errors (1,172 registry entries, 240 hand entries, 3,289 `pp_call` sites, 993 inlined copies, 41 allow-listed: one `INLSIG` line added for `circuit_session_rebuild`'s native signature). `prodcheck`, `stubscan` and `shimcheck` do not link on this tree for a reason that predates the round: their link lines in `game/runtime/Makefile` lack `-lz`, which `nat_host.o` / `nl_save.o` (`NATIVE_DEPS`) need (`_inflate`, `_inflateEnd`, `_inflateInit2_`); no symbol of this round is undefined.
+Syntax-only compile of the 86 files that include `native/types.h` and name an identifier this round changed: 0 errors.
+`schedule.py`: 90 units to convert (was 94), 13 convertible, 77 blocked; the four core units are `native`. Re-verified on the final model: the lang units, the four core units, `prompt_box_update`; `tools/native/ptr_words_check.py`: 45 pointer words and 54 `ptrfield` lines, none a u32 (one `ptrfield` has no member: `ghost_8012E6F8_t` +44024, no code reads that word).

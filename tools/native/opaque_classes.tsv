@@ -211,37 +211,6 @@ frontend/ui_frame_draw.c:352:33:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_dra
 frontend/ui_frame_draw.c:352:33.1:ld:u8:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33.1	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
 frontend/ui_frame_draw.c:352:33:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
 frontend/ui_frame_draw.c:352:33.1:ld:u16:?call:	ui_frame_draw	frontend/ui_frame_draw.c	352:33.1	pp_ui_frame_draw	mech	var_index	var:tex	tex + 24
-input/prompt_box_update.c:134:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	134:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 404 * 1u
-input/prompt_box_update.c:136:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	136:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 408 * 1u
-input/prompt_box_update.c:168:42:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	168:42	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 428 * 1u
-input/prompt_box_update.c:172:42:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	172:42	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 424 * 1u
-input/prompt_box_update.c:176:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	176:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 432 * 1u
-input/prompt_box_update.c:179:206:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	179:206	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 50 * 1u) * 4u
-input/prompt_box_update.c:179:242:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	179:242	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 50 * 1u
-input/prompt_box_update.c:179:305:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	179:305	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 944 * 1u
-input/prompt_box_update.c:183:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	183:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 436 * 1u
-input/prompt_box_update.c:185:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	185:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 440 * 1u
-input/prompt_box_update.c:192:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	192:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 444 * 1u
-input/prompt_box_update.c:194:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	194:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 408 * 1u
-input/prompt_box_update.c:204:183:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	204:183	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 444 * 1u
-input/prompt_box_update.c:204:234:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	204:234	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (pp_ld_u16(LD(menu_assets.header) + 52 * 1u) + 1) * 4u
-input/prompt_box_update.c:204:276:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	204:276	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 52 * 1u
-input/prompt_box_update.c:204:344:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	204:344	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 944 * 1u
-input/prompt_box_update.c:210:183:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	210:183	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 448 * 1u
-input/prompt_box_update.c:210:234:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	210:234	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (pp_ld_u16(LD(menu_assets.header) + 48 * 1u) + 0) * 4u
-input/prompt_box_update.c:210:276:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	210:276	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 48 * 1u
-input/prompt_box_update.c:210:344:ld:s32:?call:+?call:pp_ld_u16*4	prompt_box_update	input/prompt_box_update.c	210:344	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.strings	LD(menu_assets.strings) + (pp_ld_u16(LD(menu_assets.header) + 48 * 1u) + 1) * 4u
-input/prompt_box_update.c:210:386:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	210:386	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 48 * 1u
-input/prompt_box_update.c:215:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	215:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 452 * 1u
-input/prompt_box_update.c:217:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	217:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 456 * 1u
-input/prompt_box_update.c:224:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	224:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 460 * 1u
-input/prompt_box_update.c:226:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	226:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 440 * 1u
-input/prompt_box_update.c:274:78:ld:u16:?call:	prompt_box_update	input/prompt_box_update.c	274:78	pp_prompt_box_update	mech	global_ptr	glob:menu_assets.header	LD(menu_assets.header) + 52 * 1u
-input/prompt_box_update.c:277:25:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	277:25	pp_prompt_box_update	hand	register_name		var_s1_2 + 1 * 1u
-input/prompt_box_update.c:277:25.1:ld:s32:?call:	prompt_box_update	input/prompt_box_update.c	277:25.1	pp_prompt_box_update	hand	register_name		var_s1_2 + 1 * 1u
-input/prompt_box_update.c:286:25:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	286:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 476 * 1u
-input/prompt_box_update.c:295:25:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	295:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 480 * 1u
-input/prompt_box_update.c:304:25:ld:u32:?call:	prompt_box_update	input/prompt_box_update.c	304:25	pp_prompt_box_update	mech	global_ptr	glob:g_lang_strs	LD(g_lang_strs) + 484 * 1u
 camera/camera_scene_trigger_update.c:42:14:ld:u16:?call:+?call:pp_ld_u16*24	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	42:14	pp_camera_scene_trigger_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(car + 1440 + 0 * 2u) * 24u + 2
 camera/camera_scene_trigger_update.c:43:14:ld:u16:?call:+?call:pp_ld_u16*24	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	43:14	pp_camera_scene_trigger_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(car + 1440 + 1 * 2u) * 24u + 2
 camera/camera_scene_trigger_update.c:44:14:ld:u16:?call:+?call:pp_ld_u16*24	camera_scene_trigger_update	camera/camera_scene_trigger_update.c	44:14	pp_camera_scene_trigger_update	mech	global_ptr	glob:g_g_polys	LD(g_g_polys) + pp_ld_u16(car + 1440 + 2 * 2u) * 24u + 2

@@ -1074,3 +1074,4 @@ race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in th
 car_models_quads_create	audio/car_models_quads_create.c	0x800B1B48	r4-U2-types-model	types.h	PASS	9415 cases
 circuit_session_rebuild	modes/circuit_session_rebuild.c	0x800F34D8	r4-U2-types-model	types.h	PASS	7482 cases
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	0x80012D18	r4-U2-types-model	types.h	PASS	2107 cases
+prompt_box_update	input/prompt_box_update.c	0x800DD4AC	r4-U2-types-model	types.h	PASS	11221 cases

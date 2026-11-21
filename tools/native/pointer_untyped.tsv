@@ -18,9 +18,6 @@ pp_pak_ghost_compress	arg1	function not reached by the 22 sessions and no typed 
 pp_pak_ghost_compress	temp_v0	function not reached by the 22 sessions and no typed caller argument
 pp_pak_ghost_compress	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
 pp_pak_note_scan	temp_v0_3	function not reached by the 22 sessions and no typed caller argument
-pp_prompt_box_update	arg1	function not reached by the 22 sessions and no typed caller argument
-pp_prompt_box_update	arg2	function not reached by the 22 sessions and no typed caller argument
-pp_prompt_box_update	arg3	function not reached by the 22 sessions and no typed caller argument
 pp_render_display_list	rect	function not reached by the 22 sessions and no typed caller argument
 pp_render_view	vp	the observed values are not in a modelled block (100% none)
 pp_scene_node_model_draw	set	mixed evidence: top container heap_80097798_285280 has 49% of the votes

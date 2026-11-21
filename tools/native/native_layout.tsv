@@ -20123,7 +20123,8 @@ member	PromptBox	present	0x10	16	1	1	1	be	s8			heap_types.spec	20
 member	PromptBox	mode	0x14	20	4	1	4	be	s32			heap_types.spec	20
 member	PromptBox	arg	0x18	24	2	4	2	be	s16			heap_types.spec	20
 member	PromptBox	unk_20	0x20	32	4	1	4	be	s32			heap_types.spec	20
-member	PromptBox	deadline	0x28	36	4	1	4	be	u32			heap_types.spec	20
+member	PromptBox	held	0x24	36	4	1	4	be	s32			heap_types.spec	20
+member	PromptBox	deadline	0x28	40	4	1	4	be	u32			heap_types.spec	20
 member	AntispinRow	gain	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	XformSlot	xform	0x0	0	4	1	4	be	ptr	Xform		heap_types.spec	20
 member	PlaceRow	slot	0x0	0	1	5	1	be	s8			heap_types.spec	20
@@ -20383,8 +20384,7 @@ member	HudXY	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	EffectEntity	next	0x0	0	4	1	4	be	ptr	EffectEntity		heap_types.spec	20
 member	EffectEntity	matrix	0x4	8	4	9	4	be	f32			heap_types.spec	20
 member	EffectEntity	position	0x28	44	4	3	4	be	f32			heap_types.spec	20
-member	EffectEntity	handle_hi	0x34	56	2	1	2	be	s16			heap_types.spec	20
-member	EffectEntity	index	0x36	58	2	1	2	be	s16			heap_types.spec	20
+member	EffectEntity	handle	0x34	56	4	1	4	be	s32		index:s16@0,handle_hi:s16@2	heap_types.spec	20
 member	EffectEntity	life	0x3C	60	4	1	4	be	f32			heap_types.spec	20
 member	EffectEntity	timer	0x40	64	4	1	4	be	f32			heap_types.spec	20
 member	EffectEntity	velocity	0x44	68	4	3	4	be	f32			heap_types.spec	20
@@ -20490,9 +20490,13 @@ member	AnimScene	keys	0x1C	8	4	1	4	be	ptr	AnimKey		heap_types.spec	20
 member	AnimScene	cur	0x20	16	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	AnimObj	link	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	AnimObj	flags	0x4	8	1	1	1	be	u8			heap_types.spec	20
-member	AnimObj	m	0x14	12	4	9	4	be	f32			heap_types.spec	20
-member	AnimObj	pos	0x38	48	4	3	4	be	f32			heap_types.spec	20
-member	AnimObj	ctl	0x6C	64	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
+member	AnimObj	slot	0xE	10	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	tbl	0x10	12	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	m	0x14	16	4	9	4	be	f32			heap_types.spec	20
+member	AnimObj	pos	0x38	52	4	3	4	be	f32			heap_types.spec	20
+member	AnimObj	s5A	0x5A	64	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	state	0x64	66	1	1	1	be	s8			heap_types.spec	20
+member	AnimObj	ctl	0x6C	72	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	ObjNode	link	0x0	0	4	1	4	be	ptr	ObjNode		heap_types.spec	20
 member	ObjNode	obj	0x4	8	4	1	4	be	ptr	Target		heap_types.spec	20
 member	ObjPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
@@ -22591,6 +22595,17 @@ member	QuadCorner	y	0x4	4	4	1	4	be	f32			heap_types.spec	20
 member	QuadCorner	z	0x8	8	4	1	4	be	f32			heap_types.spec	20
 member	VenueSlot	object	0x0	0	4	3	4	be	s32			heap_types.spec	20
 member	VenueSlot	active	0x86	12	2	1	2	be	s16			heap_types.spec	20
+member	HeapHandleTable	count	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	HeapHandleTable	slots	0x4	8	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
+member	HeapHandleTable	next	0x8	16	4	1	4	be	ptr	HeapHandleTable		heap_types.spec	20
+member	HandleSlot	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	VenueNode	flags	0x4	0	1	1	1	be	u8			heap_types.spec	20
+member	VenueNode	handle	0xC	4	4	1	4	be	s32			heap_types.spec	20
+member	VenueNode	metadata	0x10	8	2	1	2	be	s16			heap_types.spec	20
+member	VenueNode	matrix	0x14	12	4	9	4	be	f32			heap_types.spec	20
+member	VenueNode	texture	0x58	48	2	1	2	be	s16			heap_types.spec	20
+member	VenueNode	index	0x65	50	1	1	1	be	s8			heap_types.spec	20
+member	VenueNode	state	0x6C	56	4	1	4	be	ptr			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

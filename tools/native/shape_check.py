@@ -147,6 +147,30 @@ def main():
                 break
             rows.append((fn, var, sh, cont, st, (seen or [0])[0], len(want), 'MISSING', 'trace' if seen else 'none',
                          'no member at +%s' % ','.join(str(x) for x in miss[:8])))
+    # variables a decision (pointer_decided.tsv, evidence `round 4 shape:`) typed by a record of its own: shape_replaced.tsv keeps their shape, which is
+    # checked against the decided record at base 0 (the variable points at the record itself) or, for a scalar type, against the element type
+    rp = os.path.join(ROOT, 'tools/native/shape_replaced.tsv')
+    if os.path.exists(rp):
+        for r in csv.reader(open(rp), delimiter='\t'):
+            if r[0] == 'function':
+                continue
+            fn, var, sh, dt = r
+            want = shapes[sh]
+            if dt in TW:
+                ok = all(TW[t] == TW[dt] for o, t in want)
+                rows.append((fn, var, sh, dt, dt, 0, len(want), 'EXACT' if ok else 'MISSING', 'decided',
+                             'the variable is typed %s *: every access of the shape is an element of that scalar type' % dt if ok else 'an access of another width than %s' % dt))
+                continue
+            if dt not in members:
+                rows.append((fn, var, sh, dt, '', '', len(want), 'NOSTORE', 'decided', 'the decided record %s has no native struct in native_layout.tsv' % dt))
+                continue
+            c = cells(members[dt])
+            wmem = [(o, TW[t]) for o, t in want]
+            miss = [o for o, w in wmem if (o, w) not in c]
+            if not miss:
+                rows.append((fn, var, sh, dt, dt, 0, len(want), 'EXACT', 'decided', 'the variable is typed %s *: every member of the shape is a member of %s at the same offset and width' % (dt, dt)))
+            else:
+                rows.append((fn, var, sh, dt, dt, 0, len(want), 'MISSING', 'decided', 'no member of %s at +%s' % (dt, ','.join(str(x) for x in miss[:8]))))
     out = os.path.join(ROOT, 'tools/native/shape_check.tsv')
     with open(out, 'w') as f:
         f.write('function\tvariable\tshape\tcontainer\tstorage_struct\tbase\tmembers\tverdict\tevidence\tdetail\n')
@@ -165,7 +189,7 @@ def main():
     done = set()
     for r in sorted(rows):
         fn, var, sh, cont, st, b, n, verdict, ev, det = r
-        if verdict not in ('EXACT', 'INTERIOR') or (sh, st, b) in done or sh in ('Vec3', 'Mat4'):
+        if verdict not in ('EXACT', 'INTERIOR') or (sh, st, b) in done or sh in ('Vec3', 'Mat4') or st not in members:
             continue
         done.add((sh, st, b))
         c = cells(members[st])

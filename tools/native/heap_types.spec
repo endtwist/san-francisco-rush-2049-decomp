@@ -743,6 +743,7 @@ struct PromptBox 44
   mode      20  s32
   arg       24  s16[4]
   unk_20    32  s32
+  held      36  s32
   deadline  40  u32
 root prompt_boxes 0x80153FD8 PromptBox 8
 # ---- lane r1-B4 (game/audio voice_req_find.c): the head and tail of the active voice-request list are pointers to the 48-byte request records
@@ -1638,6 +1639,7 @@ struct EffectEntity 88
   next      0 ptr EffectEntity
   matrix    4 f32[9]
   position  40 f32[3]
+  handle    52 s32
   handle_hi 52 s16
   index     54 s16
   life      60 f32
@@ -1919,8 +1921,12 @@ struct AnimScene 36
 struct AnimObj 112
   link 0 ptr
   flags 4 u8
+  slot 14 s16
+  tbl 16 s16
   m 20 f32[9]
   pos 56 f32[3]
+  s5A 90 s16
+  state 100 s8
   ctl 108 ptr AnimCtl
 # (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
 # free call takes), the coin's matrix +4, position +40, spin rates +60 (rotation per second about x, y, z), the missing mask +72, the number +74
@@ -2334,3 +2340,25 @@ ptrglobal venue_slots VenueSlot
 #   (scene_node_world_pos, scene_node_matrix_get, car_anim_slot_update, car_spark_*) goes to the matrix and the position floats. The owners' native records
 #   hold the matrix and the position as consecutive floats, so one pointee type serves all of them.
 ptrfield ModelRec 8 Xform
+# ---- round 4, U2-types-model, part 3: storage for the variables of tools/native/shape_check.tsv that had none (pointer_decided.tsv types each variable by it)
+#   the handle table of a heap (heap_handle_alloc: heap_block_alloc(h, 12, 0, 1) for each table after the first; the first is the heap header's tbl_count / tbl_slots /
+#   tbl_next): the slot count, the slot array (words, each holding a block's payload address or 0) and the next table
+struct HeapHandleTable 12
+  count 0 s32
+  slots 4 ptr HandleSlot
+  next  8 ptr HeapHandleTable
+#   one slot of a handle table: the payload address of the block it names (heap_handle_alloc returns the slot's address; pak_note_load reads the payload through it)
+struct HandleSlot 4
+  payload 0 ptr
+#   a world object node of the venue (venue_object_node_activate, sound_node_state_assign; the "Node.*" names of the ported code): a record of the 112-byte level-object pool.
+#   flags +4 (bit 16: moving collision body, bit 8: has a scene record), handle +12 (the scene node handle; the camera view of the same bytes reads its low half as AnimObj.slot),
+#   metadata +16 (the index into the 48-byte object model table), matrix +20, texture +88 (index into texframes, -1: none), index +101 (the slot in the per-category pool),
+#   state +108 (the node's pool slot: a scene record, a matrix or a 136-byte venue slot, by category)
+struct VenueNode 112
+  flags    4 u8
+  handle  12 s32
+  metadata 16 s16
+  matrix  20 f32[9]
+  texture 88 s16
+  index  101 s8
+  state  108 ptr
