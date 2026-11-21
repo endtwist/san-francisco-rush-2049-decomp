@@ -166,13 +166,8 @@ GC_ASSERT_SIZE(ObjTask, 0x18);
 #define OBJ_G_GATE_A      0x801174B4u  /* u32 run gate (& 0x7C0000 | & 8)   */
 #define OBJ_G_GATE_B      0x801170FCu  /* u32 pause: nonzero -> skip        */
 #define OBJ_G_MODEL_TBL   0x80117530u  /* 0x30-byte model records           */
-#define OBJ_G_DISP_TBL    0x8012E714u  /* 0x44-byte display slots           */
-#define OBJ_G_TEXFRAMES   0x801427C0u  /* u16 texture id per anim frame     */
 #define OBJ_G_GAMEMODE    0x8014A110u  /* u32 (==5 enables sfx distance)    */
 #define OBJ_G_PLAYERPOS   0x80152818u  /* player car state; pos at +8      */
-#define OBJ_G_SFXDIST2_A  0x80123E84u  /* 22500 = 150^2  (orient sfx)       */
-#define OBJ_G_SFXDIST2_B  0x80123E88u  /* 202500 = 450^2 (move sfx)         */
-#define OBJ_G_TEXTIMER_B  0x80123E8Cu  /* 0.0425 s (model tbl id 0x16D)     */
 
 /* ---- math (objmath.c) ---------------------------------------------------- */
 f32  rom_sinf(f32 x);                                   /* 0x80008730 */
