@@ -37,7 +37,7 @@ s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags)
     node = &SCENE_NODE(i);
     node->flags = (u32)flags;
     node->w4 = 0;
-    node->obj = object;
+    node->obj = (Xform *)nat_map_host(object);
     node->scaleA = 1.0f;
     node->scaleB = 1.0f;
     node->id = (u16)id;

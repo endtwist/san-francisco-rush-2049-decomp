@@ -98,10 +98,10 @@ s32 pp_AnimateSpeed(s32 arg0)
         x = NAT_AT(speedo_pos, nplayers * 4 + i).x;
         /* inlined object_bytes_sum_global(): the font metrics after two text_font_tables_refresh(0) calls */
         text_font_tables_refresh(0);
-        bank = nat_font_bank(text.bank);
+        bank = nat_font_current();
         t1 = bank->hdr.b2;
         text_font_tables_refresh(0);
-        bank = nat_font_bank(text.bank);
+        bank = nat_font_current();
         d = (s16)(bank->hdr.b3 + t1);
         ylab = y + d - 4;
         locked_slot(lock, 12);

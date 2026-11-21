@@ -1,7 +1,6 @@
 {
  "AnimateSpeed": {
   "cases": 368,
-  "cases_left_out": 6,
   "code_lines": 83,
   "equivalent": 0,
   "executed_lines": 80,
@@ -24,7 +23,7 @@
   "sites_executed": 29,
   "sites_total": 30,
   "src": "game/hud/AnimateSpeed.c",
-  "src_sha": "ae059462a17812afc6c56407c97168c619fbcf77950199fe01c31caba44caa36",
+  "src_sha": "11979358fdafb8b8ef85f8bceeacdce469f9ee5eaaece965e50f60c0d82b8bc2",
   "via": "native-diffcheck"
  },
  "attract_state_run": {
@@ -584,25 +583,31 @@
   "src_sha": "75d8fd6dcc5095f30d34539440895a9dbe6875d5dfb00b1e602ffc6cb1306d69"
  },
  "prompt_box_update": {
-  "code_lines": 274,
-  "equivalent": 2,
-  "executed_lines": 274,
-  "killed": 6,
+  "cases": 11221,
+  "code_lines": 164,
+  "equivalent": 0,
+  "executed_lines": 163,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 272: killed",
-   "' + ' -> ' - ' line 163: killed",
-   "' + ' -> ' - ' line 220: killed",
-   "' - ' -> ' + ' line 92: killed",
-   "' + ' -> ' - ' line 251: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 116: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 286: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 321: killed"
+   "' < ' -> ' <= ' line 216: killed",
+   "' + ' -> ' - ' line 129: killed",
+   "' != ' -> ' == ' line 235: killed",
+   "' != ' -> ' == ' line 84: killed",
+   "' < ' -> ' <= ' line 222: killed",
+   "' == ' -> ' != ' line 95: killed",
+   "' - ' -> ' + ' line 121: killed",
+   "' + ' -> ' - ' line 115: killed",
+   "' != ' -> ' == ' line 196: killed",
+   "' == ' -> ' != ' line 145: killed",
+   "' != ' -> ' == ' line 183: killed",
+   "' != ' -> ' == ' line 91: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 325,
-  "sites_total": 325,
+  "mutants": 12,
+  "sites_executed": 25,
+  "sites_total": 25,
   "src": "game/input/prompt_box_update.c",
-  "src_sha": "7d049ed3fd9aa7aa3ebb3a02d529a15a24f618cb1c55a27eb14cb2bd4b8689f1"
+  "src_sha": "6c885c47db4d4f46103c0ffdcacd53e276b70ecd560fc5db83f3ead294b744fc",
+  "via": "native-diffcheck"
  },
  "race_car_reset_check": {
   "code_lines": 116,
@@ -749,7 +754,7 @@
   "src_sha": "eac579410f860f47f27ea6663ef6b6dedb18889c93a95ceca9a4ae81cd37bff7"
  },
  "text_line_height": {
-  "cases": 308,
+  "cases": 202,
   "code_lines": 9,
   "equivalent": 0,
   "executed_lines": 9,
@@ -762,7 +767,7 @@
   "sites_executed": 2,
   "sites_total": 2,
   "src": "game/frontend/text_line_height.c",
-  "src_sha": "77621ea37b2cf7acc84d78c8912908f804963b76ef4562a215af60b8f251dcf1",
+  "src_sha": "234ed6d5a7c900a9c14196632ebff9022b4fdf4f24b63c55571871b2b0e917e4",
   "via": "native-diffcheck"
  },
  "trk_poly_segment_test": {

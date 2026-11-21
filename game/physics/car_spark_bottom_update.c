@@ -52,7 +52,7 @@ static f32 random_f32(f32 max)
 /* the transform of a scene node */
 static Xform *model_mat(s16 node)
 {
-    return (Xform *)nat_map_host(models[nat_idx(node, 600)].obj);
+    return (Xform *)nat_map_host(nat_map_n64(models[nat_idx(node, 600)].obj));
 }
 
 /* scene_node_orient_place: the position slot holds (x, y, z) while LookInDir builds the matrix from it, then it takes (nx, ny, nz) */

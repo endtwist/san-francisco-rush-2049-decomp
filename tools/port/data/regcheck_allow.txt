@@ -58,3 +58,4 @@ INLSIG 0x800F2A28 unl_recompute.c # native signature (four profile owner chains 
 INLSIG 0x800F42C8 circuit_code_build.c # native signature (the output word and the owner chain built by the thunk from players[current].handle); not an inlined copy of the ROM routine
 INLSIG 0x800F7C20 track_coin_mark_collected.c # native signature (typed track, owner and car objects gathered by the thunk); not an inlined copy of the ROM routine
 INLSIG 0x80095B10 voice_request_pan_set.c # native signature (the pan is an f32 member, the registry port passes its bits in an integer register); not an inlined copy of the ROM routine
+INLSIG 0x800F34D8 circuit_session_rebuild.c # native signature (the player's profile chain as a typed owner, built by the thunk from players[current].handle_48); not an inlined copy of the ROM routine

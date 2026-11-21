@@ -184,6 +184,7 @@ def main():
     # for the whole program, so the pass finds nothing new: reported as such)
     # ---- decisions made by hand from the code (pointer_decided.tsv: function, variable, record type, kind, evidence): they replace the
     # untyped row of the variable and become a typed one
+    replaced = []
     dec = os.path.join(HERE, 'pointer_decided.tsv')
     if os.path.exists(dec):
         decided = {}
@@ -193,10 +194,20 @@ def main():
                 decided[(r[0], r[1])] = r
         untyped = [u for u in untyped if (u[0], u[1]) not in decided]
         have = {(o[0], o[1]) for o in out}
+        # a decided row replaces a row of the trace / shape passes: a variable typed by an interior shape (Vec3, ptrshape_N: the layout of the accesses) is
+        # typed by the record the decision names, and the shape stays in shape_replaced.tsv so that shape_check.py checks its members against that record
+        decided_r4 = {k for k, r in decided.items() if r[4].startswith('round 4 shape:')}
         for (fn, var), r in sorted(decided.items()):
-            if (fn, var) not in have:
-                out.append((fn, var, r[2], r[3], 'decided', r[4]))
+            if (fn, var) in have:
+                old = [o for o in out if (o[0], o[1]) == (fn, var)][0]
+                if old[3] != 'shape' or not r[4].startswith('round 4 shape:'):
+                    continue            # only a row that says so replaces a shape (older decided rows keep what the shape pass made)
+                out.remove(old)
+                replaced.append((fn, var, old[2], r[2]))
+                stats['typed decided (replaces a shape)'] += 1
+            else:
                 stats['typed decided'] += 1
+            out.append((fn, var, r[2], r[3], 'decided', r[4]))
     # ---- hand rows (pointer_types_hand.tsv): types decided from code flow; they fill gaps the tool left untyped
     hpath = os.path.join(HERE, 'pointer_types_hand.tsv')
     if os.path.exists(hpath):
@@ -206,6 +217,13 @@ def main():
                 continue
             fn, var, rt, kind, shape, ev = (l.rstrip('\n').split('\t') + [''] * 6)[:6]
             if (fn, var) in have:
+                if (fn, var) in decided_r4 and kind != 'native':
+                    cur = placeholders.setdefault(rt, [])
+                    for it in [x for x in shape.split(',') if x]:
+                        o, a = it.split(':')
+                        if (int(o), a) not in cur:
+                            cur.append((int(o), a))
+                    replaced.append((fn, var, rt, [o for o in out if (o[0], o[1]) == (fn, var)][0][2]))
                 continue
             if kind == 'native' and rt not in typed:
                 kind = 'placeholder'
@@ -218,6 +236,10 @@ def main():
                     o, a = it.split(':')
                     if (int(o), a) not in cur:
                         cur.append((int(o), a))
+    with open(os.path.join(HERE, 'shape_replaced.tsv'), 'w') as f:
+        f.write('function\tvariable\tshape\tdecided_type\n')
+        for r in sorted(replaced):
+            f.write('\t'.join(r) + '\n')
     with open(os.path.join(HERE, 'pointer_types_extra.tsv'), 'w') as f:
         f.write('function\tvariable\trecord_type\tkind\tsource\tevidence\n')
         for r in sorted(out):

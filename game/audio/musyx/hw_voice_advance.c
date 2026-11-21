@@ -14,9 +14,9 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_hw_voice_advance(heap_8010FC80_3328 *audio, u16 samples);
+void pp_hw_voice_advance(AudioState *audio, u16 samples);
 
-void pp_hw_voice_advance(heap_8010FC80_3328 *audio, u16 samples)
+void pp_hw_voice_advance(AudioState *audio, u16 samples)
 {
     f64 increment = (f64)(audio->rate * samples) * 0.000244140625;
     f64 loop_end;
@@ -40,7 +40,7 @@ void pp_hw_voice_advance(heap_8010FC80_3328 *audio, u16 samples)
 PPRet pp_thunk_hw_voice_advance(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_voice_advance((heap_8010FC80_3328 *)nat_obj_at(NAT_SID_heap_8010FC80_3328, a[0].v.i), (u16)a[1].v.i);
+    pp_hw_voice_advance((AudioState *)nat_ptr(a[0].v.i), (u16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_hw_voice_advance = { "hw_voice_advance", 0x80011D74u, "ii", 'v', 32, pp_thunk_hw_voice_advance, 'g' };

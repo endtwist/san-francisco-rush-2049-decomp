@@ -559,7 +559,7 @@
   "via": "native-diffcheck"
  },
  "lang_res_swap": {
-  "cases": 13,
+  "cases": 564,
   "code_lines": 22,
   "equivalent": 0,
   "executed_lines": 18,

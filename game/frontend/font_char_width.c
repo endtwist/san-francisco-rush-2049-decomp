@@ -5,7 +5,7 @@
  * unmapped code returns +7; otherwise the width comes from the character's glyph record (12 bytes each).
  *
  * ROM: 0x800BDDFC (180 bytes)
- * Native: the font metrics are the loader's NlFontMetrics reached through the address map (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0); a glyph index past the 255 records a table can hold is a fault.
+ * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0); a glyph index past the 255 records a table can hold is a fault.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -23,7 +23,7 @@ s32 pp_font_char_width(u16 id)
     s16 index;
 
     nat_text_font_tables_refresh();
-    bank = nat_font_bank(text.bank);
+    bank = text.bank;
     if (bank->hdr.monospace != 0) {
         return bank->hdr.fixed_width;
     }

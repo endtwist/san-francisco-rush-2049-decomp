@@ -765,6 +765,7 @@ struct PromptBox 44
   mode      20  s32
   arg       24  s16[4]
   unk_20    32  s32
+  held      36  s32
   deadline  40  u32
 root prompt_boxes 0x80153FD8 PromptBox 8
 # ---- lane r1-B4 (game/audio voice_req_find.c): the head and tail of the active voice-request list are pointers to the 48-byte request records
@@ -1672,6 +1673,7 @@ struct EffectEntity 88
   next      0 ptr EffectEntity
   matrix    4 f32[9]
   position  40 f32[3]
+  handle    52 s32
   handle_hi 52 s16
   index     54 s16
   life      60 f32
@@ -1959,8 +1961,12 @@ struct AnimScene 36
 struct AnimObj 112
   link 0 ptr
   flags 4 u8
+  slot 14 s16
+  tbl 16 s16
   m 20 f32[9]
   pos 56 f32[3]
+  s5A 90 s16
+  state 100 s8
   ctl 108 ptr AnimCtl
 # (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
 # free call takes), the coin's matrix +4, position +40, spin rates +60 (rotation per second about x, y, z), the missing mask +72, the number +74
@@ -2145,33 +2151,38 @@ ptrfield arr_800502B0_t 8 Emitter
 struct AudioLoop 16
   start  0 u32
   length 4 s32
+# round 4 (U2-types-model): the 80-byte command is a struct of its own (hw_voice_build_sfd fills it, hw_subframe_build closes the block with its output
+# address). Gains: the four start values (the voice's gain as a 16.16 word) and per-frame steps; phase = the sub-sample position in 1/65536, rate = the voice's
+# pitch; pieces = where the first and the second part of the read lie (AudioPieces: two RAM addresses and two lengths); blocks_a / blocks_b the 32-sample
+# blocks of each piece (ADPCM), skip_a / skip_b the samples to skip at the start of each; codebook = the codebook address of ADPCM, which the PCM format holds
+# as two halfword lengths; output = the output buffer address (the last command of a block); end_a / end_b the end positions, step_len the samples a
+# frame step covers, loop_skip the lead-in of a read that starts inside the loop.
+struct AudioPieces 12
+  ram 0 u32[2]
+  len 8 u16[2]
+struct AudioCmd 80
+  start    0 u32[4]
+  step    16 u32[4]
+  phase   32 u16
+  rate    34 u16
+  pieces  36 AudioPieces[2:12]
+  blocks_a 60 u8
+  blocks_b 61 u8
+  skip_a  62 u8
+  skip_b  63 u8
+  codebook 64 u32
+  output  68 u32
+  end_a   72 u16
+  end_b   74 u16
+  step_len 76 u16
+  loop_skip 78 u16
 struct AudioBlock 2576
   count   0 u16
   sample  2 u16
   changed 4 u32
   work    8 u32
   loop   12 ptr AudioLoop
-  cmd_w0   16 u32[32:80]
-  cmd_w1   20 u32[32:80]
-  cmd_w2   24 u32[32:80]
-  cmd_w3   28 u32[32:80]
-  cmd_w4   32 u32[32:80]
-  cmd_w5   36 u32[32:80]
-  cmd_w6   40 u32[32:80]
-  cmd_w7   44 u32[32:80]
-  cmd_w8   48 u32[32:80]
-  cmd_w9   52 u32[32:80]
-  cmd_w10  56 u32[32:80]
-  cmd_status  60 u16[32:80]
-  cmd_status_lo 62 u16[32:80]
-  cmd_w12  64 u32[32:80]
-  cmd_w13  68 u32[32:80]
-  cmd_w14  72 u32[32:80]
-  cmd_w15  76 u32[32:80]
-  cmd_w16  80 u32[32:80]
-  cmd_output 84 u32[32:80]
-  cmd_w18  88 u32[32:80]
-  cmd_w19  92 u32[32:80]
+  cmd    16 AudioCmd[32:80]
 # ---- round 3, U3-pointers-audio: voices_init stores the voice count a second time at 0x80144DB8, which the state map had as best_lap[4] (the lap array has 4 entries)
 count best_lap 4
 global snd_voices_total 0x80144DB8 s32
@@ -2333,9 +2344,69 @@ root results_layout 0x80113EE4 ResultsLayout 16 fixed
 extend arr_80149DA8
   on 0 s8[10]
 array unk_8015418C 0x8015418C s8 4 fixed
-
-# ---- round 4, B6 (circuit_code_apply): the race record's score rows: one row of six halfwords (the six placings' values) per port, four ports, at
-#   0x80155148, 12 bytes apart (circuit_code_apply writes the six values; circuit_session_rebuild reads them).
+# ---- round 4, U2-types-model (circuit_session_rebuild, modes/circuit_session_rebuild.c)
+#   a standings row (76 bytes, six from 0x80154450, one per racer): id +0 (the computer opponent's driver id, 0..54), place +1, score +2, per race of the
+#   schedule the finishing position (3 bits of the saved result, 6 = did not run) +4 and the points that position earns +28 (24 races), and the twelve
+#   skill values of an opponent +52; the generated block named only the first byte of each run
+extend gShadowTextureId
+  races 4 u8[24]
+  points 28 u8[24]
+  skill 52 s16[12]
+#   the skill table of the computer opponents: five rows of twelve words (an opponent takes one row, rows are shuffled among the opponents)
+struct SkillRow 48
+  skill 0 s32[12]
+root skill_rows 0x801117C4 SkillRow 5 fixed
+#   the saved scores of a controller port's circuit session (six halfwords a port, from 0x80155148; the count of finished races of a port is the byte
+#   at 0x80155140 + port, arr_80155140): the standings are seeded from them when the saved session record's flag is set
 struct CircuitScoreRow 12
-  h 0 u16[6]
-root circuit_scores 0x80155148 CircuitScoreRow 4 fixed
+  score 0 u16[6]
+root circuit_score_rows 0x80155148 CircuitScoreRow 4 fixed
+# ---- round 4, U2-types-model (car_models_quads_create, audio/car_models_quads_create.c)
+#   the four corners of the unit quad that the car overlay polygons take as their positions (0x8011AD90, three floats each; the generated block had the
+#   first two floats of three corners); a Vec3 array for prim_alloc
+struct QuadCorner 12
+  x 0 f32
+  y 4 f32
+  z 8 f32
+root corner 0x8011AD90 QuadCorner 4 fixed
+# ---- round 4, U2-types-model: pointer words that the state still held as u32
+#   text.bank / text.glyphs (text_t +112 / +128, 0x801497F0 / 0x80149800): the loaded font's metrics (the loader's NlFontMetrics: header, glyph records, kerning rows)
+#   and its glyph records (NlFontGlyph, the run behind the header); the loader owns the memory, the model points at it (the converted text_* functions read them
+#   through native/nat_font.h)
+ptrfield text_t 112 ext:NlFontMetrics
+ptrfield text_t 128 ext:NlFontGlyph
+#   arr_80150E68[5] (0x80150E7C): the base of the venue object slots venue_placements_spawn walks, 136 bytes each (three scene-node handles at +0, the active
+#   halfword at +134); it is a pointer of its own, not an element of the eight-word table around it
+struct VenueSlot 136
+  object 0 s32[3]
+  active 134 s16
+count arr_80150E68 5
+global venue_slots 0x80150E7C ptr
+ptrglobal venue_slots VenueSlot
+#   models.obj (ModelRec +8, 0x8012E708 + 68 * i): the scene node's transform, an Xform (3x3 matrix at +0, position at +36). scene_node_create receives the
+#   address of the transform embedded in the node's owner (a pool transform, a particle, an object or a menu row) and stores it; every reader
+#   (scene_node_world_pos, scene_node_matrix_get, car_anim_slot_update, car_spark_*) goes to the matrix and the position floats. The owners' native records
+#   hold the matrix and the position as consecutive floats, so one pointee type serves all of them.
+ptrfield ModelRec 8 Xform
+# ---- round 4, U2-types-model, part 3: storage for the variables of tools/native/shape_check.tsv that had none (pointer_decided.tsv types each variable by it)
+#   the handle table of a heap (heap_handle_alloc: heap_block_alloc(h, 12, 0, 1) for each table after the first; the first is the heap header's tbl_count / tbl_slots /
+#   tbl_next): the slot count, the slot array (words, each holding a block's payload address or 0) and the next table
+struct HeapHandleTable 12
+  count 0 s32
+  slots 4 ptr HandleSlot
+  next  8 ptr HeapHandleTable
+#   one slot of a handle table: the payload address of the block it names (heap_handle_alloc returns the slot's address; pak_note_load reads the payload through it)
+struct HandleSlot 4
+  payload 0 ptr
+#   a world object node of the venue (venue_object_node_activate, sound_node_state_assign; the "Node.*" names of the ported code): a record of the 112-byte level-object pool.
+#   flags +4 (bit 16: moving collision body, bit 8: has a scene record), handle +12 (the scene node handle; the camera view of the same bytes reads its low half as AnimObj.slot),
+#   metadata +16 (the index into the 48-byte object model table), matrix +20, texture +88 (index into texframes, -1: none), index +101 (the slot in the per-category pool),
+#   state +108 (the node's pool slot: a scene record, a matrix or a 136-byte venue slot, by category)
+struct VenueNode 112
+  flags    4 u8
+  handle  12 s32
+  metadata 16 s16
+  matrix  20 f32[9]
+  texture 88 s16
+  index  101 s8
+  state  108 ptr

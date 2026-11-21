@@ -59,7 +59,7 @@ static f32 pp_Random(f32 max)
 /* the transform record of a scene node: its object word, a 3x3 matrix followed by the position */
 static Xform *pp_model_mat(s16 idx)
 {
-    return (Xform *)nat_map_host(NAT_AT(models, idx).obj);
+    return (Xform *)nat_map_host(nat_map_n64(NAT_AT(models, idx).obj));
 }
 
 /* puts the node at (x, y, z) as a direction for LookInDir (which reads it at the position words and writes the matrix), then sets the position (nx, ny, nz) */

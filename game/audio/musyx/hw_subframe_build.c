@@ -56,10 +56,10 @@ void pp_hw_subframe_build(u32 output, u16 samples)
     }
     block = audio_block(USED);
     if (block->count == 0) {
-        block->cmd_status[0] = 0;
-        block->cmd_output[0] = output;
+        block->cmd[0].pieces[0].len[0] = 0;
+        block->cmd[0].output = output;
     } else {
-        NAT_AT(block->cmd_output, block->count - 1) = output;
+        NAT_AT(block->cmd, block->count - 1).output = output;
     }
     block->work = hw.work_buffer;
     block->changed = changed;

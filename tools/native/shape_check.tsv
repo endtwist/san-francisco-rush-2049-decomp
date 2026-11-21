@@ -1,30 +1,30 @@
 function	variable	shape	container	storage_struct	base	members	verdict	evidence	detail
-pp_AnimateFlag	arg0	ptrshape_19	rec13			8	NOSTORE	none	container rec13 has no native struct in native_layout.tsv
-pp_anim_object_start	cam	ptrshape_6	Car	Car	1214	8	MISSING	trace	no member at +14,16,56,60,64,90,100,108
-pp_attach	o	ptrshape_15				2	NOSTORE	none	container ? has no native struct in native_layout.tsv
+pp_AnimateFlag	arg0	ptrshape_19	Blit	Blit	0	8	EXACT	decided	the variable is typed Blit *: every member of the shape is a member of Blit at the same offset and width
+pp_anim_object_start	cam	ptrshape_6	AnimObj	AnimObj	0	8	EXACT	decided	the variable is typed AnimObj *: every member of the shape is a member of AnimObj at the same offset and width
+pp_attach	o	ptrshape_15	EffectEntity	EffectEntity	0	2	EXACT	decided	the variable is typed EffectEntity *: every member of the shape is a member of EffectEntity at the same offset and width
 pp_blast_effect_spawn	src	ptrshape_18	View	View	0	3	EXACT	ambiguous	bases 0,4,8,12,16,20
-pp_controller_missing_ticker	obj	LangStrings				4	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_dataGetLayer	auxiliary	CellU16				1	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_debris_object_update	obj	ptrshape_8	ghost	ghost_t	0	2	MISSING	none	no member at +12,16
-pp_explosion_flipbook_update	node	ptrshape_7	ghost	ghost_t	41744	4	MISSING	trace	no member at +4,6,8,16
-pp_heap_handle_alloc	t	HandleTable				3	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_list_init	list	List	unk_80146138			5	NOSTORE	none	container unk_80146138 has no native struct in native_layout.tsv
-pp_pak_note_load	h	HeapHandle				1	NOSTORE	none	container ? has no native struct in native_layout.tsv
-pp_scene_node_model_draw	parent	ptrshape_3	ghost	ghost_t	224	1	INTERIOR	unique	bases 224
+pp_controller_missing_ticker	obj	LangStrings	u32	u32	0	4	EXACT	decided	the variable is typed u32 *: every access of the shape is an element of that scalar type
+pp_dataGetLayer	auxiliary	CellU16	u16	u16	0	1	EXACT	decided	the variable is typed u16 *: every access of the shape is an element of that scalar type
+pp_debris_object_update	obj	ptrshape_8	EffectNode	EffectNode	0	2	EXACT	decided	the variable is typed EffectNode *: every member of the shape is a member of EffectNode at the same offset and width
+pp_explosion_flipbook_update	node	ptrshape_7	EffectNode	EffectNode	0	4	EXACT	decided	the variable is typed EffectNode *: every member of the shape is a member of EffectNode at the same offset and width
+pp_heap_handle_alloc	t	HandleTable	HeapHandleTable	HeapHandleTable	0	3	EXACT	decided	the variable is typed HeapHandleTable *: every member of the shape is a member of HeapHandleTable at the same offset and width
+pp_list_init	list	List	voice_req_active_list_t	voice_req_active_list_t	0	5	EXACT	decided	the variable is typed voice_req_active_list_t *: every member of the shape is a member of voice_req_active_list_t at the same offset and width
+pp_pak_note_load	h	HeapHandle	HandleSlot	HandleSlot	0	1	EXACT	decided	the variable is typed HandleSlot *: every member of the shape is a member of HandleSlot at the same offset and width
+pp_scene_node_model_draw	parent	ptrshape_3	ModelRec	ModelRec	0	1	EXACT	decided	the variable is typed ModelRec *: every member of the shape is a member of ModelRec at the same offset and width
 pp_setFBCollisionForce	m1	ptrshape_9	Car	Car	0	19	EXACT	unique	bases 0
 pp_setFBCollisionForce	m2	ptrshape_10	Car	Car	0	25	EXACT	unique	bases 0
-pp_skid_mark_alloc	color	ptrshape_13	unk_8011AD8C			3	NOSTORE	none	container unk_8011AD8C has no native struct in native_layout.tsv
-pp_skid_segment_update	ns	ptrshape_14	track			20	NOSTORE	none	container track has no native struct in native_layout.tsv
-pp_skid_tire_update	ns	ptrshape_16	track			10	NOSTORE	none	container track has no native struct in native_layout.tsv
+pp_skid_mark_alloc	color	ptrshape_13	u8	u8	0	3	EXACT	decided	the variable is typed u8 *: every access of the shape is an element of that scalar type
+pp_skid_segment_update	ns	ptrshape_14	SkidMark	SkidMark	0	20	EXACT	decided	the variable is typed SkidMark *: every member of the shape is a member of SkidMark at the same offset and width
+pp_skid_tire_update	ns	ptrshape_16	SkidMark	SkidMark	0	10	EXACT	decided	the variable is typed SkidMark *: every member of the shape is a member of SkidMark at the same offset and width
 pp_snd_listener_add	d	Vec3		Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (?) is one of many callers
-pp_sound_node_state_assign	node	ptrshape_11	Car	Car	4	4	MISSING	trace	no member at +16,101
+pp_sound_node_state_assign	node	ptrshape_11	VenueNode	VenueNode	0	4	EXACT	decided	the variable is typed VenueNode *: every member of the shape is a member of VenueNode at the same offset and width
 pp_surface_push_apply	m	ptrshape_17	Car	Car	0	15	EXACT	ambiguous	bases 0,4,128,140,164,188
 pp_trk_road_tube	outMatrix	ptrshape_1	Car	Car	0	1	EXACT	ambiguous	bases 0,4,8,12,16,20
 pp_trk_road_tube	outPosition	ptrshape_2	Car	Car	0	1	EXACT	ambiguous	bases 0,12,16,20,24,28
-pp_trk_surface_probe	mat	ptrshape_5	Car	Car	4	3	INTERIOR	ambiguous	bases 4,8,12,16,20,24
+pp_trk_surface_probe	mat	ptrshape_5	Mat3x3	Mat3x3	0	3	EXACT	decided	the variable is typed Mat3x3 *: every member of the shape is a member of Mat3x3 at the same offset and width
 pp_trk_surface_probe	out	Vec3	Car	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (Car) is one of many callers
 pp_trk_surface_probe	pos	Vec3	Car	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (Car) is one of many callers
-pp_update_game_data	curve	ForceCurve	snd_priority_tree	snd_priority_tree_t	0	9	MISSING	none	no member at +4,8,12,16,20,24,28,32
-pp_venue_object_node_activate	node	ptrshape_12	Car	Car	24	5	MISSING	trace	no member at +4,16,88,101
+pp_update_game_data	curve	ForceCurve	BodyCurve	BodyCurve	0	9	EXACT	decided	the variable is typed BodyCurve *: every member of the shape is a member of BodyCurve at the same offset and width
+pp_venue_object_node_activate	node	ptrshape_12	VenueNode	VenueNode	0	5	EXACT	decided	the variable is typed VenueNode *: every member of the shape is a member of VenueNode at the same offset and width
 pp_world_raycast	end	Vec3	View	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (View) is one of many callers
 pp_world_raycast	start	Vec3	CarData	Vec3	0	3	EXACT	concrete	a complete concrete struct of its own (Vec3: 3 floats, sizeof asserted in shape_check.c): the variable is typed Vec3 *; the container the votes name (CarData) is one of many callers

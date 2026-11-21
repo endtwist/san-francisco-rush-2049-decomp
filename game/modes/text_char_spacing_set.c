@@ -8,7 +8,7 @@
  * debug hook (0x80096288).
  *
  * ROM: 0x800ED764 (80 bytes)  text_char_spacing_set
- * Native: the font metrics are the loader's NlFontMetrics reached through the address map (native/nat_font.h); the private copies of the refresh, the slot-data lookup and the debug hook are nat_text_font_tables_refresh without its force branch (every caller passes 0) and the empty hook is dropped.
+ * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the private copies of the refresh, the slot-data lookup and the debug hook are nat_text_font_tables_refresh without its force branch (every caller passes 0) and the empty hook is dropped.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -23,7 +23,7 @@ void pp_text_char_spacing_set(s16 a)
 {
     if (a < 0) {
         nat_text_font_tables_refresh();
-        text.char_gap = nat_font_bank(text.bank)->hdr.char_gap;
+        text.char_gap = text.bank->hdr.char_gap;
     } else {
         text.char_gap = (u8)a;
     }

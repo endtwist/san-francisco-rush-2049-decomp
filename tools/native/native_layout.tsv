@@ -1593,8 +1593,7 @@ root	circuit_mode		0x80111784	0	4	4	4	be	struct	circuit_mode_t
 root	arr_80111794		0x80111794	0	4	4	4	be	struct	arr_80111794_t			
 root	arr_801117A4		0x801117A4	0	4	4	4	be	struct	arr_801117A4_t			
 root	arr_801117B4		0x801117B4	0	4	4	4	be	s32				1
-root	arr_801117C4		0x801117C4	0	4	6	48	be	s32				1
-root	unk_801117C8		0x801117C8	0	236	1	236	be	struct	unk_801117C8_t			
+root	skill_rows		0x801117C4	0	48	5	48	be	struct	SkillRow			
 root	ctrl_button_table		0x801118E4	0	4	26	4	be	struct	ctrl_button_table_t			
 root	siq_created		0x8011194C	0	1	1	1	be	s8				40
 root	bitpattern		0x80111950	0	1	1	1	be	u8				4
@@ -1915,12 +1914,11 @@ root	unk_8011ACA0		0x8011ACA0	0	72	1	72	be	struct	unk_8011ACA0_t
 root	unk_8011AD38		0x8011AD38	0	1	1	1	be	s8				3
 root	video_options_slot_active		0x8011AD40	0	1	4	1	be	struct	video_options_slot_active_t			
 root	unk_8011AD48		0x8011AD48	0	4	1	4	be	s32				1
-root	unk_8011AD60		0x8011AD60	0	88	1	88	be	struct	unk_8011AD60_t			
+root	unk_8011AD60		0x8011AD60	0	47	1	47	be	struct	unk_8011AD60_t			
 root	unk_8011AD84		0x8011AD84	0	2	1	2	be	s16				1
 root	unk_8011AD88		0x8011AD88	0	4	1	4	be	u32				1
 root	car_shadow_alpha		0x8011AD8F	0	1	1	1	be	u8				4
-root	corner		0x8011AD90	0	12	3	12	be	struct	corner_t			
-root	arr_8011ADB8		0x8011ADB8	0	4	2	4	be	u32				1
+root	corner		0x8011AD90	0	12	4	12	be	struct	QuadCorner			
 root	arr_8011ADC0		0x8011ADC0	0	8	19	8	be	struct	arr_8011ADC0_t			
 root	unk_8011AE58		0x8011AE58	0	4	1	4	be	struct	unk_8011AE58_t			
 root	unk_8011AE5C		0x8011AE5C	0	95	1	95	be	struct	unk_8011AE5C_t			
@@ -2852,7 +2850,9 @@ root	level_objects_no_hud		0x80150DD0	0	1	1	1	be	s8				6
 root	unlock_tracks		0x80150DD8	0	19	4	19	be	struct	UnlockRec			
 root	arr_80150E28		0x80150E28	0	1	8	1	be	s8				8
 root	unlock_cars		0x80150E30	0	13	4	13	be	struct	UnlockCarRow			
-root	arr_80150E68		0x80150E68	0	4	8	4	be	u32				2
+root	arr_80150E68		0x80150E68	0	4	5	4	be	u32				2
+root	venue_slots		0x80150E7C	0	4	1	4	be	ptr				1000000
+root	unk_80150E80		0x80150E80	0	4	1	4	be	u32				31
 root	unlock_circuits		0x80150E88	0	4	4	4	be	struct	UnlockCircuitRow			
 root	arr_80150E98		0x80150E98	0	4	8	4	be	u32				17
 root	unlock_trans		0x80150EB8	0	8	4	8	be	struct	UnlockTransRow			
@@ -3045,7 +3045,6 @@ root	unk_801543D4		0x801543D4	0	1	1	1	be	u8				1000000
 root	arr_801543D8		0x801543D8	0	5	24	5	be	struct	arr_801543D8_t			
 root	circuit_schedule		0x801543D8	0	5	24	5	be	struct	circuit_schedule_t			
 root	gShadowTextureId		0x80154450	0	76	6	76	be	struct	gShadowTextureId_t			
-root	unk_80154455		0x80154455	0	451	1	451	be	struct	unk_80154455_t			
 root	arr_80154618		0x80154618	0	4	4	4	be	u32				7
 root	circuit		0x80154628	0	52	1	52	be	struct	circuit_t			
 root	unk_8015462C		0x8015462C	0	4	1	4	be	f32				2
@@ -3066,7 +3065,7 @@ root	arr_80154FC0		0x80154FC0	0	4	4	4	be	f32				11
 root	arr_80154FD0		0x80154FD0	0	1	8	1	be	u8				4
 root	car_effect_recs		0x80154FD8	0	60	6	60	be	struct	CarEffectRec			
 root	arr_80155140		0x80155140	0	1	8	1	be	u8				2
-root	circuit_scores		0x80155148	0	12	4	12	be	struct	CircuitScoreRow			
+root	circuit_score_rows		0x80155148	0	12	4	12	be	struct	CircuitScoreRow			
 root	arr_80155178		0x80155178	0	12	4	12	be	struct	arr_80155178_t			
 root	arr_801551A8		0x801551A8	0	12	4	12	be	struct	arr_801551A8_t			
 root	chase_follow_timer		0x801551D8	0	4	4	4	be	struct	chase_follow_timer_t			
@@ -13722,19 +13721,19 @@ member	text_80118E28_t	shadow_color_a	0x0	0	4	1	4	be	u32			N3.tsv	8
 member	text_80118E28_t	shadow_color_b	0x4	4	4	1	4	be	u32			N3.tsv	8
 member	text_t	font_slot	0x0	0	4	1	4	be	s32			N3.tsv	23
 member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
-member	text_t	bank	0x70	8	4	1	4	be	u32			N3.tsv	145
-member	text_t	glyphs	0x80	12	4	1	4	be	u32			N3.tsv	38
-member	text_t	page_tex	0xA0	16	4	4	4	be	s32			heap_types.spec	20
-member	text_t	char_to_glyph	0xF8	32	2	256	2	be	s16			heap_types.spec	20
-member	text_t	tex_fmt	0x388	544	4	1	4	be	s32			N3.tsv	11
-member	text_t	tex_siz	0x3A8	548	4	1	4	be	s32			N3.tsv	11
-member	text_t	color	0x3C8	552	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
-member	text_t	line_gap	0x3E0	556	1	1	1	be	s8			N3.tsv	17
-member	text_t	char_gap	0x3F0	557	1	1	1	be	u8			N3.tsv	23
-member	text_t	flags	0x408	560	4	1	4	be	u32			N3.tsv	19
-member	text_t	x	0x612	564	2	1	2	be	s16			N3.tsv	11
-member	text_t	y	0x61E	566	2	1	2	be	s16			N3.tsv	10
-member	text_t	font	0x620	568	1	1	1	be	s8			N3.tsv	32
+member	text_t	bank	0x70	8	4	1	4	be	ptr			N3.tsv	145
+member	text_t	glyphs	0x80	16	4	1	4	be	ptr			N3.tsv	38
+member	text_t	page_tex	0xA0	24	4	4	4	be	s32			heap_types.spec	20
+member	text_t	char_to_glyph	0xF8	40	2	256	2	be	s16			heap_types.spec	20
+member	text_t	tex_fmt	0x388	552	4	1	4	be	s32			N3.tsv	11
+member	text_t	tex_siz	0x3A8	556	4	1	4	be	s32			N3.tsv	11
+member	text_t	color	0x3C8	560	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
+member	text_t	line_gap	0x3E0	564	1	1	1	be	s8			N3.tsv	17
+member	text_t	char_gap	0x3F0	565	1	1	1	be	u8			N3.tsv	23
+member	text_t	flags	0x408	568	4	1	4	be	u32			N3.tsv	19
+member	text_t	x	0x612	572	2	1	2	be	s16			N3.tsv	11
+member	text_t	y	0x61E	574	2	1	2	be	s16			N3.tsv	10
+member	text_t	font	0x620	576	1	1	1	be	s8			N3.tsv	32
 member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	results_menu_80114728_t	handle	0x4	4	4	1	4	be	u32			N2.tsv	4
 member	results_menu_80114728_t	y_1C2	0x1C2	8	2	1	2	be	s16			rec H5+review-ok	13
@@ -14132,18 +14131,18 @@ member	ghost_8015269C_t	list_cursor1	0x4	0	4	1	4	be	u32			N3.tsv	2
 member	ghost_8015269C_t	list_cursor2	0x8	4	4	1	4	be	u32			N3.tsv	2
 member	ModelRec	flags	0x0	0	4	1	4	be	u32			decomp struct field .flags (port generator comment)	70
 member	ModelRec	w4	0x4	4	4	1	4	be	u32			decomp struct field Ent.w4 (port generator comment)	4
-member	ModelRec	obj	0x8	8	4	1	4	be	u32			decomp struct field .obj (port generator comment)	30
-member	ModelRec	scaleA	0xC	12	4	1	4	be	f32			decomp struct field Ent.scaleA (port generator comment)	29
-member	ModelRec	scaleB	0x10	16	4	1	4	be	f32			decomp struct field Ent.scaleB (port generator comment)	6
-member	ModelRec	id	0x14	20	2	1	2	be	u16			decomp struct field Ent.id (port generator comment)	29
-member	ModelRec	child	0x16	22	2	1	2	be	s16			decomp struct field Node.child (port generator comment)	16
-member	ModelRec	sibling	0x18	24	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
-member	ModelRec	raw_1A	0x1A	26	2	1	2	be	s16			view bytes	0
-member	ModelRec	w28_1C	0x1C	28	4	6	4	be	s32			decomp struct field Ent.w28[1] (port generator comment)	5
-member	ModelRec	value	0x34	52	4	1	4	be	s32			decomp struct field RecordSlot.value (port generator comment)	2
-member	ModelRec	sound	0x38	56	4	1	4	be	s32			decomp struct field Ent.sound (port generator comment)	4
-member	ModelRec	v3C	0x3C	60	4	1	4	be	u32		alpha:u8@0,unk_3E:u8@1,unk_3D:u8@2,raw_3C:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
-member	ModelRec	texture1	0x40	64	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
+member	ModelRec	obj	0x8	8	4	1	4	be	ptr	Xform		decomp struct field .obj (port generator comment)	30
+member	ModelRec	scaleA	0xC	16	4	1	4	be	f32			decomp struct field Ent.scaleA (port generator comment)	29
+member	ModelRec	scaleB	0x10	20	4	1	4	be	f32			decomp struct field Ent.scaleB (port generator comment)	6
+member	ModelRec	id	0x14	24	2	1	2	be	u16			decomp struct field Ent.id (port generator comment)	29
+member	ModelRec	child	0x16	26	2	1	2	be	s16			decomp struct field Node.child (port generator comment)	16
+member	ModelRec	sibling	0x18	28	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
+member	ModelRec	raw_1A	0x1A	30	2	1	2	be	s16			view bytes	0
+member	ModelRec	w28_1C	0x1C	32	4	6	4	be	s32			decomp struct field Ent.w28[1] (port generator comment)	5
+member	ModelRec	value	0x34	56	4	1	4	be	s32			decomp struct field RecordSlot.value (port generator comment)	2
+member	ModelRec	sound	0x38	60	4	1	4	be	s32			decomp struct field Ent.sound (port generator comment)	4
+member	ModelRec	v3C	0x3C	64	4	1	4	be	u32		alpha:u8@0,unk_3E:u8@1,unk_3D:u8@2,raw_3C:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
+member	ModelRec	texture1	0x40	68	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
 member	arr_80138670_t	pal	0x0	0	4	1	4	be	u32			decomp struct field .pal (port generator comment)	9
 member	arr_80138670_t	count	0x4	4	4	1	4	be	s32			decomp struct field .count (port generator comment)	3
 member	arr_80138880_t	next	0x0	0	4	1	4	be	u32			decomp struct field Node.next (port generator comment)	2
@@ -15338,9 +15337,9 @@ member	arr_801543D8_t	unk_4	0x4	1	1	1	1	be	u8				2
 member	gShadowTextureId_t	id_vj_id	0x0	0	1	1	1	be	u8			decomp struct field .id (port generator comment)	3
 member	gShadowTextureId_t	place	0x1	1	1	1	1	be	u8			decomp struct field Ranking76.place (port generator comment)	6
 member	gShadowTextureId_t	h2	0x2	2	2	1	2	be	u16			decomp struct field .h2 (port generator comment)	11
-member	gShadowTextureId_t	unk_4_vj_unk_4	0x4	4	1	1	1	be	u8				8
-member	gShadowTextureId_t	unk_1C_vj_unk_1C	0x1C	5	1	1	1	be	u8				6
-member	gShadowTextureId_t	skill_vj_skill	0x34	6	2	1	2	be	s16			decomp struct field .skill (port generator comment)	10
+member	gShadowTextureId_t	races	0x4	4	1	24	1	be	u8			heap_types.spec	20
+member	gShadowTextureId_t	points	0x1C	28	1	24	1	be	u8			heap_types.spec	20
+member	gShadowTextureId_t	skill	0x34	52	2	12	2	be	s16			heap_types.spec	20
 member	circuit_t	race_index	0x0	0	1	1	1	be	s8			N3b.tsv	19
 member	circuit_t	seed	0x30	4	4	1	4	be	u32			N3b.tsv	4
 member	arr_80154660_t	handle_vj_handle	0x0	0	4	1	4	be	s32			decomp struct field .handle (port generator comment)	8
@@ -20127,7 +20126,8 @@ member	PromptBox	present	0x10	16	1	1	1	be	s8			heap_types.spec	20
 member	PromptBox	mode	0x14	20	4	1	4	be	s32			heap_types.spec	20
 member	PromptBox	arg	0x18	24	2	4	2	be	s16			heap_types.spec	20
 member	PromptBox	unk_20	0x20	32	4	1	4	be	s32			heap_types.spec	20
-member	PromptBox	deadline	0x28	36	4	1	4	be	u32			heap_types.spec	20
+member	PromptBox	held	0x24	36	4	1	4	be	s32			heap_types.spec	20
+member	PromptBox	deadline	0x28	40	4	1	4	be	u32			heap_types.spec	20
 member	AntispinRow	gain	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	XformSlot	xform	0x0	0	4	1	4	be	ptr	Xform		heap_types.spec	20
 member	PlaceRow	slot	0x0	0	1	5	1	be	s8			heap_types.spec	20
@@ -20396,8 +20396,7 @@ member	HudXY	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	EffectEntity	next	0x0	0	4	1	4	be	ptr	EffectEntity		heap_types.spec	20
 member	EffectEntity	matrix	0x4	8	4	9	4	be	f32			heap_types.spec	20
 member	EffectEntity	position	0x28	44	4	3	4	be	f32			heap_types.spec	20
-member	EffectEntity	handle_hi	0x34	56	2	1	2	be	s16			heap_types.spec	20
-member	EffectEntity	index	0x36	58	2	1	2	be	s16			heap_types.spec	20
+member	EffectEntity	handle	0x34	56	4	1	4	be	s32		index:s16@0,handle_hi:s16@2	heap_types.spec	20
 member	EffectEntity	life	0x3C	60	4	1	4	be	f32			heap_types.spec	20
 member	EffectEntity	timer	0x40	64	4	1	4	be	f32			heap_types.spec	20
 member	EffectEntity	velocity	0x44	68	4	3	4	be	f32			heap_types.spec	20
@@ -20506,9 +20505,13 @@ member	AnimScene	keys	0x1C	8	4	1	4	be	ptr	AnimKey		heap_types.spec	20
 member	AnimScene	cur	0x20	16	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	AnimObj	link	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	AnimObj	flags	0x4	8	1	1	1	be	u8			heap_types.spec	20
-member	AnimObj	m	0x14	12	4	9	4	be	f32			heap_types.spec	20
-member	AnimObj	pos	0x38	48	4	3	4	be	f32			heap_types.spec	20
-member	AnimObj	ctl	0x6C	64	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
+member	AnimObj	slot	0xE	10	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	tbl	0x10	12	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	m	0x14	16	4	9	4	be	f32			heap_types.spec	20
+member	AnimObj	pos	0x38	52	4	3	4	be	f32			heap_types.spec	20
+member	AnimObj	s5A	0x5A	64	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	state	0x64	66	1	1	1	be	s8			heap_types.spec	20
+member	AnimObj	ctl	0x6C	72	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	ObjNode	link	0x0	0	4	1	4	be	ptr	ObjNode		heap_types.spec	20
 member	ObjNode	obj	0x4	8	4	1	4	be	ptr	Target		heap_types.spec	20
 member	ObjPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
@@ -21948,32 +21951,607 @@ member	S3dListener	speed	0x80	100	4	1	4	be	f32			heap_types.spec	20
 member	S3dListener	gain	0x84	104	4	1	4	be	f32			heap_types.spec	20
 member	AudioLoop	start	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	AudioLoop	length	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	AudioPieces	ram	0x0	0	4	2	4	be	u32			heap_types.spec	20
+member	AudioPieces	len	0x8	8	2	2	2	be	u16			heap_types.spec	20
+member	AudioCmd	start	0x0	0	4	4	4	be	u32			heap_types.spec	20
+member	AudioCmd	step	0x10	16	4	4	4	be	u32			heap_types.spec	20
+member	AudioCmd	phase	0x20	32	2	1	2	be	u16			heap_types.spec	20
+member	AudioCmd	rate	0x22	34	2	1	2	be	u16			heap_types.spec	20
+member	AudioCmd	pieces[0].ram	0x24	36	4	2	4	be	u32			heap_types.spec	20
+member	AudioCmd	pieces[0].len	0x2C	44	2	2	2	be	u16			heap_types.spec	20
+member	AudioCmd	pieces[1].ram	0x30	48	4	2	4	be	u32			heap_types.spec	20
+member	AudioCmd	pieces[1].len	0x38	56	2	2	2	be	u16			heap_types.spec	20
+member	AudioCmd	blocks_a	0x3C	60	1	1	1	be	u8			heap_types.spec	20
+member	AudioCmd	blocks_b	0x3D	61	1	1	1	be	u8			heap_types.spec	20
+member	AudioCmd	skip_a	0x3E	62	1	1	1	be	u8			heap_types.spec	20
+member	AudioCmd	skip_b	0x3F	63	1	1	1	be	u8			heap_types.spec	20
+member	AudioCmd	codebook	0x40	64	4	1	4	be	u32			heap_types.spec	20
+member	AudioCmd	output	0x44	68	4	1	4	be	u32			heap_types.spec	20
+member	AudioCmd	end_a	0x48	72	2	1	2	be	u16			heap_types.spec	20
+member	AudioCmd	end_b	0x4A	74	2	1	2	be	u16			heap_types.spec	20
+member	AudioCmd	step_len	0x4C	76	2	1	2	be	u16			heap_types.spec	20
+member	AudioCmd	loop_skip	0x4E	78	2	1	2	be	u16			heap_types.spec	20
 member	AudioBlock	count	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	AudioBlock	sample	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	AudioBlock	changed	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	AudioBlock	work	0x8	8	4	1	4	be	u32			heap_types.spec	20
 member	AudioBlock	loop	0xC	16	4	1	4	be	ptr	AudioLoop		heap_types.spec	20
-member	AudioBlock	cmd_w0	0x10	24	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w1	0x14	152	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w2	0x18	280	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w3	0x1C	408	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w4	0x20	536	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w5	0x24	664	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w6	0x28	792	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w7	0x2C	920	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w8	0x30	1048	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w9	0x34	1176	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w10	0x38	1304	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_status	0x3C	1432	2	32	80	be	u16			heap_types.spec	20
-member	AudioBlock	cmd_status_lo	0x3E	1496	2	32	80	be	u16			heap_types.spec	20
-member	AudioBlock	cmd_w12	0x40	1560	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w13	0x44	1688	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w14	0x48	1816	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w15	0x4C	1944	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w16	0x50	2072	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_output	0x54	2200	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w18	0x58	2328	4	32	80	be	u32			heap_types.spec	20
-member	AudioBlock	cmd_w19	0x5C	2456	4	32	80	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[0].start	0x10	24	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[0].step	0x20	40	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[0].phase	0x30	56	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[0].rate	0x32	58	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[0].pieces[0].ram	0x34	60	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[0].pieces[0].len	0x3C	68	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[0].pieces[1].ram	0x40	72	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[0].pieces[1].len	0x48	80	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[0].blocks_a	0x4C	84	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[0].blocks_b	0x4D	85	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[0].skip_a	0x4E	86	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[0].skip_b	0x4F	87	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[0].codebook	0x50	88	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[0].output	0x54	92	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[0].end_a	0x58	96	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[0].end_b	0x5A	98	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[0].step_len	0x5C	100	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[0].loop_skip	0x5E	102	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].start	0x60	104	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[1].step	0x70	120	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[1].phase	0x80	136	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].rate	0x82	138	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].pieces[0].ram	0x84	140	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[1].pieces[0].len	0x8C	148	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].pieces[1].ram	0x90	152	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[1].pieces[1].len	0x98	160	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].blocks_a	0x9C	164	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[1].blocks_b	0x9D	165	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[1].skip_a	0x9E	166	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[1].skip_b	0x9F	167	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[1].codebook	0xA0	168	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[1].output	0xA4	172	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[1].end_a	0xA8	176	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].end_b	0xAA	178	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].step_len	0xAC	180	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[1].loop_skip	0xAE	182	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].start	0xB0	184	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[2].step	0xC0	200	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[2].phase	0xD0	216	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].rate	0xD2	218	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].pieces[0].ram	0xD4	220	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[2].pieces[0].len	0xDC	228	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].pieces[1].ram	0xE0	232	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[2].pieces[1].len	0xE8	240	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].blocks_a	0xEC	244	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[2].blocks_b	0xED	245	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[2].skip_a	0xEE	246	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[2].skip_b	0xEF	247	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[2].codebook	0xF0	248	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[2].output	0xF4	252	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[2].end_a	0xF8	256	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].end_b	0xFA	258	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].step_len	0xFC	260	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[2].loop_skip	0xFE	262	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].start	0x100	264	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[3].step	0x110	280	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[3].phase	0x120	296	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].rate	0x122	298	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].pieces[0].ram	0x124	300	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[3].pieces[0].len	0x12C	308	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].pieces[1].ram	0x130	312	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[3].pieces[1].len	0x138	320	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].blocks_a	0x13C	324	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[3].blocks_b	0x13D	325	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[3].skip_a	0x13E	326	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[3].skip_b	0x13F	327	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[3].codebook	0x140	328	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[3].output	0x144	332	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[3].end_a	0x148	336	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].end_b	0x14A	338	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].step_len	0x14C	340	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[3].loop_skip	0x14E	342	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].start	0x150	344	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[4].step	0x160	360	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[4].phase	0x170	376	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].rate	0x172	378	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].pieces[0].ram	0x174	380	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[4].pieces[0].len	0x17C	388	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].pieces[1].ram	0x180	392	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[4].pieces[1].len	0x188	400	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].blocks_a	0x18C	404	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[4].blocks_b	0x18D	405	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[4].skip_a	0x18E	406	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[4].skip_b	0x18F	407	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[4].codebook	0x190	408	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[4].output	0x194	412	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[4].end_a	0x198	416	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].end_b	0x19A	418	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].step_len	0x19C	420	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[4].loop_skip	0x19E	422	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].start	0x1A0	424	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[5].step	0x1B0	440	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[5].phase	0x1C0	456	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].rate	0x1C2	458	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].pieces[0].ram	0x1C4	460	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[5].pieces[0].len	0x1CC	468	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].pieces[1].ram	0x1D0	472	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[5].pieces[1].len	0x1D8	480	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].blocks_a	0x1DC	484	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[5].blocks_b	0x1DD	485	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[5].skip_a	0x1DE	486	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[5].skip_b	0x1DF	487	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[5].codebook	0x1E0	488	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[5].output	0x1E4	492	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[5].end_a	0x1E8	496	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].end_b	0x1EA	498	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].step_len	0x1EC	500	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[5].loop_skip	0x1EE	502	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].start	0x1F0	504	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[6].step	0x200	520	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[6].phase	0x210	536	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].rate	0x212	538	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].pieces[0].ram	0x214	540	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[6].pieces[0].len	0x21C	548	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].pieces[1].ram	0x220	552	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[6].pieces[1].len	0x228	560	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].blocks_a	0x22C	564	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[6].blocks_b	0x22D	565	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[6].skip_a	0x22E	566	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[6].skip_b	0x22F	567	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[6].codebook	0x230	568	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[6].output	0x234	572	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[6].end_a	0x238	576	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].end_b	0x23A	578	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].step_len	0x23C	580	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[6].loop_skip	0x23E	582	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].start	0x240	584	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[7].step	0x250	600	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[7].phase	0x260	616	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].rate	0x262	618	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].pieces[0].ram	0x264	620	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[7].pieces[0].len	0x26C	628	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].pieces[1].ram	0x270	632	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[7].pieces[1].len	0x278	640	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].blocks_a	0x27C	644	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[7].blocks_b	0x27D	645	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[7].skip_a	0x27E	646	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[7].skip_b	0x27F	647	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[7].codebook	0x280	648	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[7].output	0x284	652	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[7].end_a	0x288	656	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].end_b	0x28A	658	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].step_len	0x28C	660	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[7].loop_skip	0x28E	662	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].start	0x290	664	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[8].step	0x2A0	680	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[8].phase	0x2B0	696	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].rate	0x2B2	698	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].pieces[0].ram	0x2B4	700	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[8].pieces[0].len	0x2BC	708	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].pieces[1].ram	0x2C0	712	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[8].pieces[1].len	0x2C8	720	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].blocks_a	0x2CC	724	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[8].blocks_b	0x2CD	725	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[8].skip_a	0x2CE	726	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[8].skip_b	0x2CF	727	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[8].codebook	0x2D0	728	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[8].output	0x2D4	732	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[8].end_a	0x2D8	736	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].end_b	0x2DA	738	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].step_len	0x2DC	740	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[8].loop_skip	0x2DE	742	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].start	0x2E0	744	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[9].step	0x2F0	760	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[9].phase	0x300	776	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].rate	0x302	778	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].pieces[0].ram	0x304	780	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[9].pieces[0].len	0x30C	788	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].pieces[1].ram	0x310	792	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[9].pieces[1].len	0x318	800	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].blocks_a	0x31C	804	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[9].blocks_b	0x31D	805	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[9].skip_a	0x31E	806	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[9].skip_b	0x31F	807	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[9].codebook	0x320	808	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[9].output	0x324	812	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[9].end_a	0x328	816	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].end_b	0x32A	818	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].step_len	0x32C	820	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[9].loop_skip	0x32E	822	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].start	0x330	824	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[10].step	0x340	840	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[10].phase	0x350	856	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].rate	0x352	858	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].pieces[0].ram	0x354	860	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[10].pieces[0].len	0x35C	868	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].pieces[1].ram	0x360	872	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[10].pieces[1].len	0x368	880	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].blocks_a	0x36C	884	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[10].blocks_b	0x36D	885	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[10].skip_a	0x36E	886	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[10].skip_b	0x36F	887	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[10].codebook	0x370	888	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[10].output	0x374	892	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[10].end_a	0x378	896	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].end_b	0x37A	898	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].step_len	0x37C	900	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[10].loop_skip	0x37E	902	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].start	0x380	904	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[11].step	0x390	920	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[11].phase	0x3A0	936	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].rate	0x3A2	938	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].pieces[0].ram	0x3A4	940	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[11].pieces[0].len	0x3AC	948	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].pieces[1].ram	0x3B0	952	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[11].pieces[1].len	0x3B8	960	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].blocks_a	0x3BC	964	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[11].blocks_b	0x3BD	965	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[11].skip_a	0x3BE	966	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[11].skip_b	0x3BF	967	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[11].codebook	0x3C0	968	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[11].output	0x3C4	972	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[11].end_a	0x3C8	976	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].end_b	0x3CA	978	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].step_len	0x3CC	980	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[11].loop_skip	0x3CE	982	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].start	0x3D0	984	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[12].step	0x3E0	1000	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[12].phase	0x3F0	1016	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].rate	0x3F2	1018	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].pieces[0].ram	0x3F4	1020	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[12].pieces[0].len	0x3FC	1028	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].pieces[1].ram	0x400	1032	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[12].pieces[1].len	0x408	1040	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].blocks_a	0x40C	1044	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[12].blocks_b	0x40D	1045	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[12].skip_a	0x40E	1046	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[12].skip_b	0x40F	1047	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[12].codebook	0x410	1048	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[12].output	0x414	1052	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[12].end_a	0x418	1056	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].end_b	0x41A	1058	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].step_len	0x41C	1060	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[12].loop_skip	0x41E	1062	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].start	0x420	1064	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[13].step	0x430	1080	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[13].phase	0x440	1096	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].rate	0x442	1098	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].pieces[0].ram	0x444	1100	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[13].pieces[0].len	0x44C	1108	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].pieces[1].ram	0x450	1112	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[13].pieces[1].len	0x458	1120	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].blocks_a	0x45C	1124	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[13].blocks_b	0x45D	1125	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[13].skip_a	0x45E	1126	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[13].skip_b	0x45F	1127	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[13].codebook	0x460	1128	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[13].output	0x464	1132	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[13].end_a	0x468	1136	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].end_b	0x46A	1138	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].step_len	0x46C	1140	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[13].loop_skip	0x46E	1142	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].start	0x470	1144	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[14].step	0x480	1160	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[14].phase	0x490	1176	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].rate	0x492	1178	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].pieces[0].ram	0x494	1180	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[14].pieces[0].len	0x49C	1188	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].pieces[1].ram	0x4A0	1192	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[14].pieces[1].len	0x4A8	1200	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].blocks_a	0x4AC	1204	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[14].blocks_b	0x4AD	1205	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[14].skip_a	0x4AE	1206	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[14].skip_b	0x4AF	1207	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[14].codebook	0x4B0	1208	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[14].output	0x4B4	1212	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[14].end_a	0x4B8	1216	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].end_b	0x4BA	1218	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].step_len	0x4BC	1220	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[14].loop_skip	0x4BE	1222	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].start	0x4C0	1224	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[15].step	0x4D0	1240	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[15].phase	0x4E0	1256	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].rate	0x4E2	1258	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].pieces[0].ram	0x4E4	1260	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[15].pieces[0].len	0x4EC	1268	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].pieces[1].ram	0x4F0	1272	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[15].pieces[1].len	0x4F8	1280	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].blocks_a	0x4FC	1284	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[15].blocks_b	0x4FD	1285	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[15].skip_a	0x4FE	1286	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[15].skip_b	0x4FF	1287	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[15].codebook	0x500	1288	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[15].output	0x504	1292	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[15].end_a	0x508	1296	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].end_b	0x50A	1298	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].step_len	0x50C	1300	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[15].loop_skip	0x50E	1302	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].start	0x510	1304	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[16].step	0x520	1320	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[16].phase	0x530	1336	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].rate	0x532	1338	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].pieces[0].ram	0x534	1340	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[16].pieces[0].len	0x53C	1348	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].pieces[1].ram	0x540	1352	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[16].pieces[1].len	0x548	1360	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].blocks_a	0x54C	1364	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[16].blocks_b	0x54D	1365	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[16].skip_a	0x54E	1366	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[16].skip_b	0x54F	1367	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[16].codebook	0x550	1368	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[16].output	0x554	1372	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[16].end_a	0x558	1376	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].end_b	0x55A	1378	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].step_len	0x55C	1380	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[16].loop_skip	0x55E	1382	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].start	0x560	1384	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[17].step	0x570	1400	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[17].phase	0x580	1416	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].rate	0x582	1418	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].pieces[0].ram	0x584	1420	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[17].pieces[0].len	0x58C	1428	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].pieces[1].ram	0x590	1432	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[17].pieces[1].len	0x598	1440	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].blocks_a	0x59C	1444	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[17].blocks_b	0x59D	1445	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[17].skip_a	0x59E	1446	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[17].skip_b	0x59F	1447	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[17].codebook	0x5A0	1448	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[17].output	0x5A4	1452	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[17].end_a	0x5A8	1456	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].end_b	0x5AA	1458	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].step_len	0x5AC	1460	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[17].loop_skip	0x5AE	1462	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].start	0x5B0	1464	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[18].step	0x5C0	1480	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[18].phase	0x5D0	1496	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].rate	0x5D2	1498	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].pieces[0].ram	0x5D4	1500	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[18].pieces[0].len	0x5DC	1508	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].pieces[1].ram	0x5E0	1512	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[18].pieces[1].len	0x5E8	1520	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].blocks_a	0x5EC	1524	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[18].blocks_b	0x5ED	1525	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[18].skip_a	0x5EE	1526	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[18].skip_b	0x5EF	1527	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[18].codebook	0x5F0	1528	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[18].output	0x5F4	1532	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[18].end_a	0x5F8	1536	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].end_b	0x5FA	1538	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].step_len	0x5FC	1540	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[18].loop_skip	0x5FE	1542	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].start	0x600	1544	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[19].step	0x610	1560	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[19].phase	0x620	1576	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].rate	0x622	1578	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].pieces[0].ram	0x624	1580	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[19].pieces[0].len	0x62C	1588	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].pieces[1].ram	0x630	1592	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[19].pieces[1].len	0x638	1600	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].blocks_a	0x63C	1604	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[19].blocks_b	0x63D	1605	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[19].skip_a	0x63E	1606	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[19].skip_b	0x63F	1607	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[19].codebook	0x640	1608	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[19].output	0x644	1612	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[19].end_a	0x648	1616	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].end_b	0x64A	1618	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].step_len	0x64C	1620	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[19].loop_skip	0x64E	1622	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].start	0x650	1624	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[20].step	0x660	1640	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[20].phase	0x670	1656	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].rate	0x672	1658	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].pieces[0].ram	0x674	1660	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[20].pieces[0].len	0x67C	1668	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].pieces[1].ram	0x680	1672	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[20].pieces[1].len	0x688	1680	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].blocks_a	0x68C	1684	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[20].blocks_b	0x68D	1685	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[20].skip_a	0x68E	1686	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[20].skip_b	0x68F	1687	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[20].codebook	0x690	1688	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[20].output	0x694	1692	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[20].end_a	0x698	1696	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].end_b	0x69A	1698	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].step_len	0x69C	1700	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[20].loop_skip	0x69E	1702	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].start	0x6A0	1704	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[21].step	0x6B0	1720	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[21].phase	0x6C0	1736	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].rate	0x6C2	1738	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].pieces[0].ram	0x6C4	1740	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[21].pieces[0].len	0x6CC	1748	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].pieces[1].ram	0x6D0	1752	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[21].pieces[1].len	0x6D8	1760	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].blocks_a	0x6DC	1764	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[21].blocks_b	0x6DD	1765	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[21].skip_a	0x6DE	1766	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[21].skip_b	0x6DF	1767	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[21].codebook	0x6E0	1768	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[21].output	0x6E4	1772	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[21].end_a	0x6E8	1776	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].end_b	0x6EA	1778	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].step_len	0x6EC	1780	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[21].loop_skip	0x6EE	1782	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].start	0x6F0	1784	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[22].step	0x700	1800	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[22].phase	0x710	1816	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].rate	0x712	1818	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].pieces[0].ram	0x714	1820	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[22].pieces[0].len	0x71C	1828	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].pieces[1].ram	0x720	1832	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[22].pieces[1].len	0x728	1840	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].blocks_a	0x72C	1844	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[22].blocks_b	0x72D	1845	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[22].skip_a	0x72E	1846	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[22].skip_b	0x72F	1847	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[22].codebook	0x730	1848	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[22].output	0x734	1852	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[22].end_a	0x738	1856	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].end_b	0x73A	1858	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].step_len	0x73C	1860	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[22].loop_skip	0x73E	1862	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].start	0x740	1864	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[23].step	0x750	1880	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[23].phase	0x760	1896	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].rate	0x762	1898	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].pieces[0].ram	0x764	1900	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[23].pieces[0].len	0x76C	1908	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].pieces[1].ram	0x770	1912	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[23].pieces[1].len	0x778	1920	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].blocks_a	0x77C	1924	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[23].blocks_b	0x77D	1925	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[23].skip_a	0x77E	1926	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[23].skip_b	0x77F	1927	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[23].codebook	0x780	1928	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[23].output	0x784	1932	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[23].end_a	0x788	1936	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].end_b	0x78A	1938	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].step_len	0x78C	1940	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[23].loop_skip	0x78E	1942	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].start	0x790	1944	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[24].step	0x7A0	1960	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[24].phase	0x7B0	1976	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].rate	0x7B2	1978	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].pieces[0].ram	0x7B4	1980	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[24].pieces[0].len	0x7BC	1988	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].pieces[1].ram	0x7C0	1992	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[24].pieces[1].len	0x7C8	2000	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].blocks_a	0x7CC	2004	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[24].blocks_b	0x7CD	2005	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[24].skip_a	0x7CE	2006	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[24].skip_b	0x7CF	2007	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[24].codebook	0x7D0	2008	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[24].output	0x7D4	2012	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[24].end_a	0x7D8	2016	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].end_b	0x7DA	2018	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].step_len	0x7DC	2020	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[24].loop_skip	0x7DE	2022	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].start	0x7E0	2024	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[25].step	0x7F0	2040	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[25].phase	0x800	2056	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].rate	0x802	2058	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].pieces[0].ram	0x804	2060	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[25].pieces[0].len	0x80C	2068	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].pieces[1].ram	0x810	2072	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[25].pieces[1].len	0x818	2080	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].blocks_a	0x81C	2084	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[25].blocks_b	0x81D	2085	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[25].skip_a	0x81E	2086	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[25].skip_b	0x81F	2087	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[25].codebook	0x820	2088	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[25].output	0x824	2092	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[25].end_a	0x828	2096	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].end_b	0x82A	2098	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].step_len	0x82C	2100	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[25].loop_skip	0x82E	2102	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].start	0x830	2104	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[26].step	0x840	2120	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[26].phase	0x850	2136	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].rate	0x852	2138	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].pieces[0].ram	0x854	2140	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[26].pieces[0].len	0x85C	2148	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].pieces[1].ram	0x860	2152	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[26].pieces[1].len	0x868	2160	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].blocks_a	0x86C	2164	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[26].blocks_b	0x86D	2165	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[26].skip_a	0x86E	2166	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[26].skip_b	0x86F	2167	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[26].codebook	0x870	2168	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[26].output	0x874	2172	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[26].end_a	0x878	2176	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].end_b	0x87A	2178	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].step_len	0x87C	2180	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[26].loop_skip	0x87E	2182	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].start	0x880	2184	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[27].step	0x890	2200	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[27].phase	0x8A0	2216	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].rate	0x8A2	2218	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].pieces[0].ram	0x8A4	2220	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[27].pieces[0].len	0x8AC	2228	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].pieces[1].ram	0x8B0	2232	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[27].pieces[1].len	0x8B8	2240	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].blocks_a	0x8BC	2244	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[27].blocks_b	0x8BD	2245	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[27].skip_a	0x8BE	2246	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[27].skip_b	0x8BF	2247	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[27].codebook	0x8C0	2248	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[27].output	0x8C4	2252	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[27].end_a	0x8C8	2256	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].end_b	0x8CA	2258	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].step_len	0x8CC	2260	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[27].loop_skip	0x8CE	2262	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].start	0x8D0	2264	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[28].step	0x8E0	2280	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[28].phase	0x8F0	2296	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].rate	0x8F2	2298	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].pieces[0].ram	0x8F4	2300	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[28].pieces[0].len	0x8FC	2308	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].pieces[1].ram	0x900	2312	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[28].pieces[1].len	0x908	2320	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].blocks_a	0x90C	2324	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[28].blocks_b	0x90D	2325	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[28].skip_a	0x90E	2326	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[28].skip_b	0x90F	2327	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[28].codebook	0x910	2328	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[28].output	0x914	2332	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[28].end_a	0x918	2336	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].end_b	0x91A	2338	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].step_len	0x91C	2340	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[28].loop_skip	0x91E	2342	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].start	0x920	2344	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[29].step	0x930	2360	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[29].phase	0x940	2376	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].rate	0x942	2378	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].pieces[0].ram	0x944	2380	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[29].pieces[0].len	0x94C	2388	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].pieces[1].ram	0x950	2392	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[29].pieces[1].len	0x958	2400	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].blocks_a	0x95C	2404	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[29].blocks_b	0x95D	2405	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[29].skip_a	0x95E	2406	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[29].skip_b	0x95F	2407	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[29].codebook	0x960	2408	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[29].output	0x964	2412	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[29].end_a	0x968	2416	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].end_b	0x96A	2418	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].step_len	0x96C	2420	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[29].loop_skip	0x96E	2422	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].start	0x970	2424	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[30].step	0x980	2440	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[30].phase	0x990	2456	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].rate	0x992	2458	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].pieces[0].ram	0x994	2460	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[30].pieces[0].len	0x99C	2468	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].pieces[1].ram	0x9A0	2472	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[30].pieces[1].len	0x9A8	2480	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].blocks_a	0x9AC	2484	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[30].blocks_b	0x9AD	2485	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[30].skip_a	0x9AE	2486	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[30].skip_b	0x9AF	2487	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[30].codebook	0x9B0	2488	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[30].output	0x9B4	2492	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[30].end_a	0x9B8	2496	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].end_b	0x9BA	2498	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].step_len	0x9BC	2500	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[30].loop_skip	0x9BE	2502	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].start	0x9C0	2504	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[31].step	0x9D0	2520	4	4	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[31].phase	0x9E0	2536	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].rate	0x9E2	2538	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].pieces[0].ram	0x9E4	2540	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[31].pieces[0].len	0x9EC	2548	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].pieces[1].ram	0x9F0	2552	4	2	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[31].pieces[1].len	0x9F8	2560	2	2	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].blocks_a	0x9FC	2564	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[31].blocks_b	0x9FD	2565	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[31].skip_a	0x9FE	2566	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[31].skip_b	0x9FF	2567	1	1	1	be	u8			heap_types.spec	20
+member	AudioBlock	cmd[31].codebook	0xA00	2568	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[31].output	0xA04	2572	4	1	4	be	u32			heap_types.spec	20
+member	AudioBlock	cmd[31].end_a	0xA08	2576	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].end_b	0xA0A	2578	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].step_len	0xA0C	2580	2	1	2	be	u16			heap_types.spec	20
+member	AudioBlock	cmd[31].loop_skip	0xA0E	2582	2	1	2	be	u16			heap_types.spec	20
 member	CarSndDef	object	0x0	0	4	2	32	be	s32			heap_types.spec	20
 member	CarSndDef	rpm_ref0	0x4	8	2	2	32	be	u16			heap_types.spec	20
 member	CarSndDef	rpm_ref1	0x6	12	2	2	32	be	u16			heap_types.spec	20
@@ -22030,7 +22608,24 @@ member	ResultsRow	alpha	0x3C	20	1	1	1	be	u8			heap_types.spec	20
 member	ResultsLayout	y	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	ResultsLayout	height	0x8	4	4	1	4	be	s32			heap_types.spec	20
 member	ResultsLayout	x	0xC	8	4	1	4	be	s32			heap_types.spec	20
-member	CircuitScoreRow	h	0x0	0	2	6	2	be	u16			heap_types.spec	20
+member	SkillRow	skill	0x0	0	4	12	4	be	s32			heap_types.spec	20
+member	CircuitScoreRow	score	0x0	0	2	6	2	be	u16			heap_types.spec	20
+member	QuadCorner	x	0x0	0	4	1	4	be	f32			heap_types.spec	20
+member	QuadCorner	y	0x4	4	4	1	4	be	f32			heap_types.spec	20
+member	QuadCorner	z	0x8	8	4	1	4	be	f32			heap_types.spec	20
+member	VenueSlot	object	0x0	0	4	3	4	be	s32			heap_types.spec	20
+member	VenueSlot	active	0x86	12	2	1	2	be	s16			heap_types.spec	20
+member	HeapHandleTable	count	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	HeapHandleTable	slots	0x4	8	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
+member	HeapHandleTable	next	0x8	16	4	1	4	be	ptr	HeapHandleTable		heap_types.spec	20
+member	HandleSlot	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	VenueNode	flags	0x4	0	1	1	1	be	u8			heap_types.spec	20
+member	VenueNode	handle	0xC	4	4	1	4	be	s32			heap_types.spec	20
+member	VenueNode	metadata	0x10	8	2	1	2	be	s16			heap_types.spec	20
+member	VenueNode	matrix	0x14	12	4	9	4	be	f32			heap_types.spec	20
+member	VenueNode	texture	0x58	48	2	1	2	be	s16			heap_types.spec	20
+member	VenueNode	index	0x65	50	1	1	1	be	s8			heap_types.spec	20
+member	VenueNode	state	0x6C	56	4	1	4	be	ptr			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -23256,11 +23851,6 @@ member	unk_80111656_t	unk_44	0x44	24	1	12	1	be	s8			access trace	10810
 member	unk_80111656_t	unk_51	0x51	36	1	12	1	be	u8			access trace	24
 member	unk_80111656_t	unk_7A	0x7A	48	4	1	4	be	f32			access trace	301630
 member	unk_80111656_t	unk_9E	0x9E	52	4	1	4	be	f32			access trace	55321
-member	unk_801117C8_t	unk_0	0x0	0	4	11	4	be	s32			access trace	44
-member	unk_801117C8_t	unk_30	0x30	44	4	11	4	be	s32			access trace	44
-member	unk_801117C8_t	unk_60	0x60	88	4	11	4	be	s32			access trace	44
-member	unk_801117C8_t	unk_90	0x90	132	4	11	4	be	s32			access trace	44
-member	unk_801117C8_t	unk_C0	0xC0	176	4	11	4	be	s32			access trace	44
 member	unk_80112A9C_t	unk_0	0x0	0	4	1	4	be	f32			access trace	1
 member	unk_80112A9C_t	unk_4	0x4	4	4	1	4	be	f32			access trace	1
 member	unk_801140F4_t	unk_0	0x0	0	4	1	4	be	u32			access trace	6300
@@ -23679,8 +24269,6 @@ member	unk_8011AD60_t	unk_0	0x0	0	4	1	4	be	u32			access trace	650
 member	unk_8011AD60_t	unk_4	0x4	4	4	1	4	be	u32			access trace	650
 member	unk_8011AD60_t	unk_2C_	0x2C	8	2	1	2	be	u16		unk_2D:u8@0,unk_2C:u8@1	access trace	1
 member	unk_8011AD60_t	unk_2E_	0x2E	10	1	1	1	be	u8			access trace	119730
-member	unk_8011AD60_t	unk_38	0x38	12	4	3	12	be	f32			access trace	137478
-member	unk_8011AD60_t	unk_54	0x54	24	4	1	4	be	f32			access trace	53658
 member	unk_8011AE5C_t	unk_0	0x0	0	1	3	1	be	u8			access trace	256614
 member	unk_8011AE5C_t	unk_4	0x4	3	1	3	1	be	u8			access trace	429492
 member	unk_8011AE5C_t	unk_8_	0x8	8	4	1	4	be	u32		raw_B:u8@0,unk_A:u8@1,unk_9:u8@2,unk_8:u8@3	access trace	3310
@@ -25620,23 +26208,6 @@ member	unk_80154188_t	unk_58	0x58	56	4	12	4	be	f32			access trace	1899990
 member	unk_80154188_t	unk_88	0x88	104	2	6	52	be	s16			access trace	114
 member	unk_8015439C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	280608
 member	unk_8015439C_t	unk_2C	0x2C	4	1	1	1	be	s8			access trace	91053
-member	unk_80154455_t	unk_0	0x0	0	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_18	0x18	7	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_4C	0x4C	14	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_64	0x64	21	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_7D	0x7D	28	2	11	2	be	s16			access trace	440
-member	unk_80154455_t	unk_98	0x98	50	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_B0	0xB0	57	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_C9	0xC9	64	2	11	2	be	s16			access trace	440
-member	unk_80154455_t	unk_E4	0xE4	86	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_FC	0xFC	93	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_115	0x115	100	2	11	2	be	s16			access trace	440
-member	unk_80154455_t	unk_130	0x130	122	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_148	0x148	129	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_161	0x161	136	2	11	2	be	s16			access trace	440
-member	unk_80154455_t	unk_17C	0x17C	158	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_194	0x194	165	1	7	1	be	u8			access trace	28
-member	unk_80154455_t	unk_1AD	0x1AD	172	2	11	2	be	s16			access trace	440
 member	unk_801551EC_t	unk_0	0x0	0	4	9	4	be	u32			access trace	632151
 member	unk_801551EC_t	unk_5C_	0x5C	36	4	1	4	be	u32		unk_5F:u8@0,unk_5E:u8@1,unk_5D:u8@2,unk_5C:u8@3	access trace	563240
 member	unk_801551EC_t	unk_60	0x60	40	1	60	1	be	u8			access trace	8448600

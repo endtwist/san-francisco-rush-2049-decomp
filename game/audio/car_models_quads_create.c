@@ -13,89 +13,125 @@
  * primitive; leftover peer records are cleared.
  *
  * ROM: 0x800B1B48 (992 bytes)
+ * Native: the three 24-byte records of a car (+512 main, +536 and +560 peers) are slots 10 to 12 of the car's CarSlot table (callback cb, owner index, target
+ * state, scale time, primitive handle); the corner table is `corner` (four QuadCorners: the positions prim_alloc takes), the main colour is the word at
+ * 0x8011AD8C (the bytes unk_8011AD60.unk_2C_ / unk_2E_ and car_shadow_alpha, assembled into a local word) and the peer colour a local word of the table row.
+ * prim_alloc takes the positions and the colour word as native pointers and returns the index of the polygon record (-1: all in use, where the
+ * original's address difference of 0 gave the handle below). car_model_build is converted; car_scene_slots_init is still the ported function (under the harness
+ * the registry call, in the end state the call itself).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/ptr_placeholders.h"
+#include "render/car_native.h"
 #include "rom_calls.h"
-#include "records.h"
+
+#define SHADOW_COLOUR_ADDR 0x8011AD8Cu    /* the colour word of the main primitive (RGB constants, alpha car_shadow_alpha) */
+#define POLY_POOL_BASE 0x8015B268u
+#define FRAME_SIZE 8                     /* the original's PP_FRAME: the peer colour at offset 0 */
 
 void pp_car_models_quads_create(void);
+void pp_car_model_build(s16 index, s16 palette, s32 mode);
+void pp_car_scene_slots_init(s16 slot);
+s32 (prim_alloc)(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);
+
+/* the polygon record's index as the original stored it: the record's address less the pool's base over the record size (an index, or for a failed
+ * allocation, whose "address" was 0, the quotient of the wrapped difference) */
+static s16 record_handle(s32 index)
+{
+    if (index < 0)
+        return (s16)((s32)(0u - POLY_POOL_BASE) / 88);
+    return (s16)index;
+}
+
+/* allocates a primitive over the corner table; `record` is the polygon record's index */
+static s32 primitive_make(u16 parameter, u32 colour_word, u32 colour_addr, u16 flags)
+{
+    s32 created = -1;
+    u32 record_addr;
+
+    (void)record_addr;
+    NAT_CALL(record_addr = prim_alloc(4, nat_map_n64(corner), parameter, colour_addr, flags, 1),
+             created = (prim_alloc)(4, (const Vec3 *)corner, parameter, &colour_word, flags, 1),
+             created = record_addr != 0 ? (s32)((record_addr - POLY_POOL_BASE) / 88u) : -1);
+    return created;
+}
 
 void pp_car_models_quads_create(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s16 i;
-        s16 owner;
-        s32 j;
-        s32 flags;
-        u32 model;
-        u32 peer;
-        u32 created;
-        for (i = 0; i < 6; i++)
-            {
-                if (LD(cars, i, in_game))
-                    {
-                        car_model_build(i, 15, 1);
-                        car_scene_slots_init(i);
-                    }
-            }
-        for (i = 0; i < 6; i++)
-            {
-                if (!LD(cars, i, in_game))
-                    continue;
-                model = 0x80152818u + (u32)i * 952u;
-                pp_st_u32(model + 512 /*Model952.main*/ + 20 /*Record24.callback*/, 0x8008D120u);
-                pp_st_s16(model + 512 /*Model952.main*/ + 8 /*Record24.owner*/, i);
-                pp_st_f32(model + 512 /*Model952.main*/ + 16 /*Record24.scale*/, pp_ld_f32(0x801543CCu));
-                ST(car_shadow_alpha, 192);
-                if (LD(g_gstate) & 256)
-                    flags = 1;
-                else
-                    flags = 15;
-                created = prim_alloc(4, 0x8011AD90u, pp_ld_u16(0x80161368u + 12 /*Resource16.single*/), 0x8011AD8Cu, (u16)(flags | 33280), 1);
-                pp_st_s16(model + 512 /*Model952.main*/ + 6 /*Record24.handle*/, (s16)((s32)(created - 0x8015B268u) / 88));
-                if (LD(g_num_humans) < 2 || LD(slots, i, kind) != 6)
-                    continue;
-                owner = i;
-                pp_copy(_fp + 0, 0x8011B574u, 4u);
-                peer = model + 536 /*Model952.peers*/;
-                if (LD(g_game_mode) == 6)
-                    {
-                        pp_st_u8(_fp + 0 + 0 /*Color4.r*/, LD(arr_8011B558, pp_ld_s8(0x8012E67Cu + (u32)i * 1u), r));
-                        pp_st_u8(_fp + 0 + 1 /*Color4.g*/, LD(arr_8011B558, pp_ld_s8(0x8012E67Cu + (u32)i * 1u), g));
-                        pp_st_u8(_fp + 0 + 2 /*Color4.b*/, pp_ld_u8(0x8011B558u + (u32)pp_ld_s8(0x8012E67Cu + (u32)i * 1u) * 4u + 2 /*Color4.b*/));
-                        pp_st_u8(_fp + 0 + 3 /*Color4.a*/, pp_ld_u8(0x8011B558u + (u32)pp_ld_s8(0x8012E67Cu + (u32)i * 1u) * 4u + 3 /*Color4.a*/));
-                    }
-                else
-                    {
-                        pp_st_u8(_fp + 0 + 0 /*Color4.r*/, LD(arr_8011B558, i, r));
-                        pp_st_u8(_fp + 0 + 1 /*Color4.g*/, LD(arr_8011B558, i, g));
-                        pp_st_u8(_fp + 0 + 2 /*Color4.b*/, pp_ld_u8(0x8011B558u + (u32)i * 4u + 2 /*Color4.b*/));
-                        pp_st_u8(_fp + 0 + 3 /*Color4.a*/, pp_ld_u8(0x8011B558u + (u32)i * 4u + 3 /*Color4.a*/));
-                    }
-                for (j = 0; j < LD(g_nplayers); j++)
-                    {
-                        if (i == j)
-                            continue;
-                        STR(CarData_536, peer, callback, 0x8008C884u);
-                        STR(CarData_536, peer, owner, i);
-                        STR(CarData_536, peer, target, (s16)j);
-                        if (LD(g_game_mode) == 6)
-                            created = prim_alloc(4, 0x8011AD90u, pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/), _fp + 0, (u16)((1 << j) | 12800), 1);
-                        else
-                            created = prim_alloc(4, 0x8011AD90u, pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/), _fp + 0, (u16)((1 << j) | 4608), 1);
-                        STR(hud_options_116, created, state, 1);
-                        STR(CarData_536, peer, handle, (s16)((s32)(created - 0x8015B268u) / 88));
-                        ({ u32 _o = peer; peer += 24u; _o; });
-                    }
-                while (peer < 0x80152818u + (u32)owner * 952u + 536 /*Model952.peers*/ + 2 * 24u)
-                    {
-                        STR(CarData_536, peer, callback, 0);
-                        STR(CarData_536, peer, handle, -1);
-                        ({ u32 _o = peer; peer += 24u; _o; });
-                    }
-            }
+    s16 i;
+    s32 j;
+    s32 flags;
+    s32 created;
+    s32 peer;
+    CarSlot *car_slots;
+    CarSlot *main_slot;
+
+    _Static_assert(sizeof(QuadCorner) == sizeof(Vec3), "the corner table is an array of Vec3");
+    for (i = 0; i < 6; i++) {
+        if (NAT_AT(cars, i).in_game_7C8) {
+            NAT_CALL(car_model_build(i, 15, 1), pp_car_model_build(i, 15, 1));
+            NAT_CALL(car_scene_slots_init(i), pp_car_scene_slots_init(i));
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        u32 colour_word;
+
+        if (!NAT_AT(cars, i).in_game_7C8)
+            continue;
+        car_slots = car_slot_table(i);
+        main_slot = &car_slots[10];
+        main_slot->cb = 0x8008D120u;
+        main_slot->index = i;
+        main_slot->time = race_clock;
+        car_shadow_alpha = 192;
+        if (gstate & 256)
+            flags = 1;
+        else
+            flags = 15;
+        colour_word = ((u32)unk_8011AD60.unk_2C_ << 16) | ((u32)unk_8011AD60.unk_2E_ << 8) | car_shadow_alpha;
+        created = primitive_make(arr_80161368[6], colour_word, SHADOW_COLOUR_ADDR, (u16)(flags | 33280));
+        main_slot->handle = record_handle(created);
+        if (num_humans < 2 || NAT_AT(slots, i).kind_7 != 6)
+            continue;
+        {
+            const arr_8011B558_t *row = &NAT_AT(arr_8011B558, game_mode == 6 ? (s32)NAT_AT(team_table, i) : (s32)i);
+            u8 colour_bytes[4];
+
+            colour_bytes[0] = row->r;
+            colour_bytes[1] = row->g;
+            colour_bytes[2] = row->unk_2;
+            colour_bytes[3] = row->unk_3;
+            colour_word = ((u32)colour_bytes[0] << 24) | ((u32)colour_bytes[1] << 16) | ((u32)colour_bytes[2] << 8) | colour_bytes[3];
+            if (NAT_HARNESS())
+                nat_stage_bytes(NAT_FRAME_ADDR(FRAME_SIZE, 0), colour_bytes, 4);
+        }
+        peer = 0;
+        for (j = 0; j < nplayers; j++) {
+            CarSlot *slot;
+
+            if (i == j)
+                continue;
+            slot = &car_slots[11 + peer];
+            slot->cb = 0x8008C884u;
+            slot->index = i;
+            slot->state = (s16)j;
+            if (game_mode == 6)
+                created = primitive_make(arr_80161368[7], colour_word, NAT_FRAME_ADDR(FRAME_SIZE, 0), (u16)((1 << j) | 12800));
+            else
+                created = primitive_make(arr_80161368[7], colour_word, NAT_FRAME_ADDR(FRAME_SIZE, 0), (u16)((1 << j) | 4608));
+            NAT_AT(poly_records, created).z = 1;
+            slot->handle = record_handle(created);
+            peer++;
+        }
+        while (peer < 2) {
+            car_slots[11 + peer].cb = 0;
+            car_slots[11 + peer].handle = -1;
+            peer++;
+        }
     }
 }
 

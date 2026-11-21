@@ -15,7 +15,7 @@
  * Native: the fields are a local byte array of big-endian words (a frame the callee code_bits_read writes through: nat_frame_local gives it the address the original's
  * frame slot had for the nine calls), the ranking is a local array of indices. The limit table is circuit_mode[].track_count (an index of four or
  * more is a fault: the original read the words behind the table), the weight table arr_8011176C[], the player's session record the bytes at +1780
- * of the profile block (nat_profile_blk.h), the per-port values arr_80155140[] and circuit_scores[port].h[] (the 12-byte rows of 0x80155148,
+ * of the profile block (nat_profile_blk.h), the per-port values arr_80155140[] and circuit_score_rows[port].score[] (the 12-byte rows of 0x80155148,
  * heap_types.spec). The code string is a byte run the caller owns (the thunk opens a window on it for the call to code_string_decode). A field
  * that code_bits_read could not read keeps 0 (the original used whatever its frame held). race_record_begin, circuit_session_rebuild and the
  * bit-stream routines stay registry calls. No session calls it: verified on seeds that the reference port records.
@@ -109,7 +109,7 @@ s32 pp_circuit_code_apply(const u8 *code)
     pb_put32(pb_at(data, 1792, 4), f[F_WORD]);
     *pb_at(data, 1787, 1) = (u8)f[F_BYTE];
     for (i = 0; i < 6; i++) {
-        NAT_AT(circuit_scores, player->port).h[i] = (u16)(s16)f[F_VALUES + (u32)i];
+        NAT_AT(circuit_score_rows, player->port).score[i] = (u16)(s16)f[F_VALUES + (u32)i];
     }
     circuit_session_rebuild();
     return 1;

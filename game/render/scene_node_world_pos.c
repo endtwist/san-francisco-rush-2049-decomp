@@ -21,7 +21,7 @@ void scene_node_world_pos(f32 *out, s32 node);
  * The record is resource or heap data of the renderer: each component is read where the state keeps it. */
 static f32 node_position(s32 node, u32 k)
 {
-    return *(const f32 *)nat_map_host(SCENE_NODE(node).obj + 36 + 4 * k);
+    return *(const f32 *)nat_map_host(nat_map_n64(SCENE_NODE(node).obj) + 36 + 4 * k);
 }
 
 /* The world position of a node: its own translation plus that of every ancestor. */
