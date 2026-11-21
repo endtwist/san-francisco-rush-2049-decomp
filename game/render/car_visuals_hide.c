@@ -15,8 +15,43 @@
 #include "car_native.h"
 #include "rom_calls.h"
 #undef car_visuals_hide   /* rom_calls.h names the registry call; this file defines the function */
+#undef scene_node_hide    /* the converted function, called directly */
 
+void scene_node_hide(s32 node, s32 mode, u32 views);
+
+/* a slot callback: gets its slot and the op (0 hides) */
+typedef void (*CarSlotFn)(CarSlot *slot, s16 op);
+
+void pp_car_spark_update_tire0(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire1(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire2(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire3(CarSlot *slot, s16 enable);
+void pp_car_spark_bottom_update(CarSlot *slot, s16 enable);
+void car_light_tex_select(const CarSlot *slot, s16 flag);
+void pp_anim_state_update(CarSlot *v, s16 op);
+void pp_car_visuals_update(CarSlot *v, s16 op);
+void car_anim_slot_update(CarSlot *record, s16 mode);
 void car_visuals_hide(s16 car);
+
+/* The callback word of a car slot is the ROM address of one of the slot functions (the writers: car_part_slots_init, car_scene_slots_init,
+ * car_trail_slot_init, car_anim_slot_init); the native call is through the function of that address. */
+static CarSlotFn car_slot_callback(u32 rom)
+{
+    switch (rom) {
+    case 0x8008B964u: return pp_car_spark_bottom_update;
+    case 0x8008BA84u: return pp_car_spark_update_tire2;
+    case 0x8008BB8Cu: return pp_car_spark_update_tire0;
+    case 0x8008BC94u: return pp_car_spark_update_tire3;
+    case 0x8008BD9Cu: return pp_car_spark_update_tire1;
+    case 0x8008BEA4u: return (CarSlotFn)car_light_tex_select;
+    case 0x8008D93Cu: return pp_anim_state_update;
+    case 0x80091874u: return car_anim_slot_update;
+    case 0x800924F4u: return pp_car_visuals_update;
+    default:
+        pp_fault("car slot callback outside the known set", rom);
+        return NULL;
+    }
+}
 
 /* Hides the scene objects of car `car` when it has a pose node: the player's main object, then each of the 21 slots, through its callback
  * (called with the slot and op 0) or, with no callback, by hiding its node and dropping the handle. */
@@ -31,7 +66,7 @@ void car_visuals_hide(s16 car)
     scene_node_hide(NAT_AT(car_part_slots, car).id_0[0], 2, 15);
     for (k = 0; k < CAR_SLOT_COUNT; k++) {
         if (slots[k].cb != 0) {
-            pp_call_i(slots[k].cb, "ii", "indirect", 2, pp_ai(nat_map_n64(&slots[k])), pp_ai(0));
+            car_slot_callback(slots[k].cb)(&slots[k], 0);
         } else if (slots[k].handle >= 0) {
             scene_node_hide(slots[k].handle, 1, 15);
             slots[k].handle = -1;
