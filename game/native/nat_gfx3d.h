@@ -11,10 +11,27 @@
 #define NAT_GFX3D_H
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/gu_types.h"
 
 #define GFX3D_MTX_OFFSET 1728u                  /* the matrix area inside a frame block */
 #define GFX3D_CMD_OFFSET 40128u                 /* the command area inside a frame block */
 #define GFX3D_CMDS 4000                         /* commands of the area: 32000 bytes / 8 */
+
+/* the head of a frame block as the renderer lays it out (the byte layout of the N64 block, no padding): one viewport, one vertex (the view's light
+ * direction), the projection and the look-at matrix of each of the four views, the look-at records of the nodes that face the camera, the identity matrix,
+ * and the matrices of the scene walk (gfx_frame.mtx_cursor runs through them) */
+typedef struct FrameVp { s16 scale[4]; s16 translate[4]; } FrameVp;
+typedef struct FrameVtx { s16 ob[3]; u16 flag; s16 tc[2]; u8 color[4]; } FrameVtx;
+typedef struct FrameHead {
+    FrameVp vp[4];                                  /* +0 */
+    FrameVtx vtx[4];                                /* +64 */
+    GuMtx proj[4];                                  /* +128 */
+    GuMtx look[4];                                  /* +384 */
+    GuLookAt la[32];                                /* +640 */
+    GuMtx ident;                                    /* +1664 */
+    u8 mtx[GFX3D_CMD_OFFSET - GFX3D_MTX_OFFSET];    /* +1728 */
+} FrameHead;
+_Static_assert(sizeof(FrameVp) == 16 && sizeof(FrameVtx) == 16 && sizeof(FrameHead) == GFX3D_CMD_OFFSET, "frame head layout");
 
 typedef struct FrameDl {
     u8 head[GFX3D_CMD_OFFSET];

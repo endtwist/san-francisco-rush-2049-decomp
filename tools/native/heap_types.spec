@@ -1421,6 +1421,7 @@ ptrglobal dl_patch GfxCmd
 #   0x80161434: the vertex array render_view.c writes (16-byte vertices: the object-space position is three s16 at +0, the texture coordinates two s16 at +8, the colour four bytes at +12)
 struct VtxRec 16
   ob 0 s16[3]
+  flag 6 u16
   tc 8 s16[2]
   color 12 u8[4]
 global vtx_cursor 0x80161434 ptr
@@ -2584,3 +2585,13 @@ ptrfield arr_80151AE8_t 0 ext:NlTexture
 ptrfield arr_80138670_t 0 ext:NlPalette
 #   the cache of the last projection mode the 3D list set (arr_8017A510 element 4's word at +8: 1 = orthographic, 0 = perspective, -1 = unknown)
 global scene_ortho_state 0x8017A638 s32
+#   the matrices of the scene walk (scene_walk, render_view): the view matrix (the rotation of the camera as guLookAtF builds it, scaled by the scene's view
+#   scale) at 0x80124EF0 (the billboard matrix follows it at 0x80124F30), the copy of it a scaled node multiplies (0x801403D8), and the camera matrix guLookAtF
+#   builds before it is converted to the RSP's fixed point format (0x801613F0); 4x4 floats each
+root view_mtx 0x80124EF0 Mtx4F 1 fixed
+root scaled_view_mtx 0x801403D8 Mtx4F 1 fixed
+root look_mtx 0x801613F0 Mtx4F 1 fixed
+#   the two bounding boxes scene_walk loads before it culls a pushed sub-list (nodes with flag 0x10 use the first, flag 0x20 the second): eight 16-byte vertices each,
+#   rodata of the data block that goes to the RSP as an address (G_VTX, then G_CULLDL over the eight)
+root cull_box_flag16 0x8011EF10 VtxRec 8 fixed
+root cull_box_flag32 0x8011EF90 VtxRec 8 fixed
