@@ -1156,6 +1156,8 @@ struct ProfileSlot 48
 #   (round 5, U3) +0 is the pointer to a 4-byte cell: the next cell of the ghost list for a slot made by pak_ghost_entry_add (list_insert_before writes the link record's next there), the data
 #   handle cell (ProfileData) for the four static slots (profile_slots_init); no converted code read it as the block it was typed as
   link 0  ptr ProfileRef
+#   (also L03) +4 is the left link of the slot tree that the SELECT PLAYERS and records screens walk (the larger side is link)
+  left 4  ptr ProfileRef
   note 8  ptr PakNoteHandle
   w12  12 s32
   w16  16 s32
@@ -2825,3 +2827,68 @@ array car_select_arrow_names 0x803B85B0 u8 24 fixed
 array hud_text 0x80120D9C u8 204 fixed
 #   (L15) the image record every blit without a texture shows (its address is the image handle of an empty blit)
 global blit_empty_image 0x80110664 u32
+# ---- L15, fe10_menudraw.c: the draw callbacks of the CHEATS, SELECT MODE and SELECT PLAYERS screens
+#   (also L09) the menu value of the first cheat item
+extend cheats
+  tail_lock_value 0 s16
+#   (also L04) a record of the front-end screens that show 3D rows: +0 the kind, +4 the scene node (-1: none), +8 the tilt angle, +12 the node's 3x3 matrix, +48 its position, +60 its alpha
+struct ScreenRow 64
+  kind  0 s32
+  node  4 s32
+  angle 8 f32
+  mat  12 f32[9]
+  pos  48 f32[3]
+  alpha 60 u8
+#   (L15) the SELECT PLAYERS screen: 22 rows a player from 0x803B470C (0..13 the option rows, 14 and 15 the two value rows, 16 the title, the rest the dialog)
+root players_rows 0x803B470C ScreenRow 88 fixed
+#   (also L01) the SELECT MODE screen: 13 records of 64 bytes from 0x803B42F4 (seven modes, the selection bar at 7, the scenery text rows 8 to 12); a record is the string id (rows 0 to 6:
+#   the index into mode_names), the scene object handle, the eased highlight level and a transform with position
+struct ModeRecord 64
+  string_id 0  u32
+  handle    4  s32
+  highlight 8  f32
+  xf        12 Xform
+root mode_records 0x803B42F4 ModeRecord 13 fixed
+#   (L15) the SELECT MODE screen: the highlight window of a mode row (a row is not drawn between the first two values; the fade is halved between the next two; the shadow below the last),
+#   the format strings of the player count line (one player, more)
+array mode_select_window 0x803B9820 f32 5 fixed
+array mode_select_text 0x803B8854 u8 16 fixed
+#   (L15) the SELECT PLAYERS screen's layout records (24 bytes; entry (players - 1) * 4 + player): y and size of the player's panel and its x centre
+struct PlayersLayout 24
+  y      0  s32
+  width  4  s32
+  height 8  s32
+  x      12 s32
+root players_layout 0x803B5D54 PlayersLayout 16 fixed
+#   (L15) the highlight windows of the option rows of the panel and of the dialog panel (not drawn between the first two values, hidden fade below / shadow below the third), the format
+#   strings (panel title, ghost / message dialog, player title of the two label kinds) and the three keys of the name entry (END, DEL and the third key, 4 bytes each)
+array players_window 0x803B9848 f32 3 fixed
+array players_dialog_window 0x803B986C f32 3 fixed
+array players_text 0x803B899C u8 64 fixed
+array players_name_keys 0x803B5EDC u8 12 fixed
+#   (L15) the format of the CHEATS screen's fog line, the single character names of the four controller pads
+array cheat_value_format 0x803B8668 u8 8 fixed
+array pad_name_text 0x80123840 u8 16 fixed
+#   (L15) per player of the SELECT PLAYERS screen: the box of the panel, whether the pad is in use by another player, the profile the cursor is on (the root of the slot tree the rows list), the
+#   name being typed (13 bytes), the cursor in the name keys, the sub-state (0 panel, 1 waiting, 2 empty, 3 name entry, 4 dialog), the 14 row-enabled flags, the selected row, the row-0 changed
+#   flag, the pad of the player, the pad status, the car row, the dialog flags and the answer
+struct UiBoxRef 4
+  box 0 ptr arr_80116DE4_t
+root players_boxes 0x803BAC08 UiBoxRef 4 fixed
+array players_pad_busy 0x803BAC68 u32 4 fixed
+struct ProfileCursor 4
+  slot 0 ptr ProfileRef
+root players_profile 0x803BAC80 ProfileCursor 4 fixed
+array players_name_text 0x803BAC98 u8 52 fixed
+array players_key_cursor 0x803BACD0 s16 4 fixed
+array players_substate 0x803BACE0 u32 4 fixed
+array players_row_enabled 0x803BAD00 s8 56 fixed
+array players_choose_row 0x803BAD80 s32 4 fixed
+array players_changed 0x803BADB8 s8 4 fixed
+array players_pad 0x803BADBC s8 4 fixed
+array players_pad_status 0x803BADC0 s8 4 fixed
+array players_car_row 0x803BADC8 s8 4 fixed
+array players_name_pending 0x803BADCC s8 4 fixed
+array players_answer_yes 0x803BADD0 u8 4 fixed
+array players_dialog_open 0x803BADD4 s8 4 fixed
+array players_dialog_text 0x803BADD8 u8 52 fixed
