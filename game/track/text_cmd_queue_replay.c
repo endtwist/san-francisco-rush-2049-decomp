@@ -7,95 +7,109 @@
  * state at 0x80149D92 to 0x80149DD8 through text_char_spacing_set and text_line_spacing_set.
  *
  * ROM: 0x800ED804 (712 bytes)
+ * Native: the queue is text_cmd_buf[] with its length word unk_80149D90.unk_40 (written by text_draw_string): records 0 font, 1 line gap, 2 character gap, 3 position,
+ * 4 fade, 5 colour, 6 string; the 4-byte fade of record 4 is the float's big-endian bits, handed to screen_fade_set. A string record's text is handed to text_glyphs_emit
+ * as the N64 address of its bytes in the queue.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_text.h"
 #include "rom_calls.h"
+
+#undef text_cmd_queue_replay /* rom_calls.h: the registry call macro of this function */
 
 void pp_text_cmd_queue_replay(s32 arg);
 
-/* text_cmd_queue_replay @ 0x800ED804 */
+#define QLOCK 0x801461D0u
+
+static u32 q_at(s32 i)
+{
+    return NAT_AT(text_cmd_buf, i).byte;
+}
+
 void pp_text_cmd_queue_replay(s32 arg)
 {
-    PP_FRAME(_fp, 8);
-    {
-        s32 i;
-        s32 n;
-        u32 p;
-        if (pp_ld_s8(0x8011474Cu) == 0)
-            return;
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        pp_st_s8(0x8011473Cu, (s8)arg);
-        text_style_defaults(0x80149B48u, 0x80114748u, 0x80149D92u, 0x80149D9Eu, 0x80149DA0u, 0x80149B60u, 0x80149B70u);
-        text_font_set((s32)LD(g_text.font));
-        pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) & 32768);
-        n = pp_ld_s32(0x80149DD0u);
-        for (i = 0; i < n; )
-            {
-                u32 op = pp_ld_u8(0x80149DD8u + (u32)i * 1u);
-                p = 0x80149DD8u + (u32)(i + 1) * 1u;
-                i++;
-                if (op >= 7)
-                    continue;
-                switch (op)
-                    {
-                        case ((u32)0):
-                            i++;
-                        text_font_set((s32)pp_ld_u8(p + 0 * 1u));
-                        n = pp_ld_s32(0x80149DD0u);
-                        break;
-                        case ((u32)1):
-                            i++;
-                        text_line_spacing_set((s32)pp_ld_u8(p + 0 * 1u));
-                        n = pp_ld_s32(0x80149DD0u);
-                        break;
-                        case ((u32)2):
-                            i++;
-                        text_char_spacing_set((s32)pp_ld_u8(p + 0 * 1u));
-                        n = pp_ld_s32(0x80149DD0u);
-                        break;
-                        case ((u32)3):
-                            {
-                                s16 x = (s16)((pp_ld_u8(p + 0 * 1u) << 8) | pp_ld_u8(p + 1 * 1u));
-                                s16 y = (s16)((pp_ld_u8(p + 2 * 1u) << 8) | pp_ld_u8(p + 3 * 1u));
-                                if (x != -32768)
-                                    ST(g_text.x, x);
-                                if (y != -32768)
-                                    ST(g_text.y, y);
-                                i = i + 4;
-                                break;
-                            }
-                        case ((u32)4):
-                            {
-                                i = i + 4;
-                                pp_st_u32(_fp + 0, ((u32)pp_ld_u8(p + 0 * 1u) << 24) | ((u32)pp_ld_u8(p + 1 * 1u) << 16) | ((u32)pp_ld_u8(p + 2 * 1u) << 8) | pp_ld_u8(p + 3 * 1u));
-                                screen_fade_set(pp_ld_f32(_fp + 0));
-                                n = pp_ld_s32(0x80149DD0u);
-                                break;
-                            }
-                        case ((u32)5):
-                            set_text_rgba(pp_ld_u8(p + 0 * 1u), pp_ld_u8(p + 1 * 1u), pp_ld_u8(p + 2 * 1u), pp_ld_u8(p + 3 * 1u));
-                        i = i + 4;
-                        n = pp_ld_s32(0x80149DD0u);
-                        break;
-                        case ((u32)6):
-                            {
-                                s32 len = pp_ld_u8(p + 0 * 1u);
-                                i++;
-                                text_glyphs_emit(0x80149DD8u + (u32)i * 1u, len);
-                                n = pp_ld_s32(0x80149DD0u);
-                                i = i + len;
-                                break;
-                            }
-                    }
-            }
-        rom_osSendMesg(0x801461D0u, 0, 0);
+    s32 i;
+    s32 n;
+    s32 p;
+
+    if (nat_text_q_on_get() == 0)
+        return;
+    rom_osRecvMesg(QLOCK, 0, 1);
+    unk_8011473C = (s8)arg;
+    text_style_defaults(nat_map_n64(&text.color), nat_map_n64(&text_801146BC.fade_amount), nat_map_n64(&text.x), nat_map_n64(&text.y),
+                        nat_map_n64(&text.font), nat_map_n64(&text.line_gap), nat_map_n64(&text.char_gap));
+    text_font_set((s32)text.font);
+    text.flags = text.flags & 32768;
+    n = unk_80149D90.unk_40;
+    for (i = 0; i < n; ) {
+        u32 op = q_at(i);
+
+        p = i + 1;
+        i++;
+        if (op >= 7)
+            continue;
+        switch (op) {
+        case 0:
+            i++;
+            text_font_set((s32)q_at(p));
+            n = unk_80149D90.unk_40;
+            break;
+        case 1:
+            i++;
+            text_line_spacing_set((s32)q_at(p));
+            n = unk_80149D90.unk_40;
+            break;
+        case 2:
+            i++;
+            text_char_spacing_set((s32)q_at(p));
+            n = unk_80149D90.unk_40;
+            break;
+        case 3: {
+            s16 x = (s16)((q_at(p) << 8) | q_at(p + 1));
+            s16 y = (s16)((q_at(p + 2) << 8) | q_at(p + 3));
+
+            if (x != -32768)
+                text.x = x;
+            if (y != -32768)
+                text.y = y;
+            i = i + 4;
+            break;
+        }
+        case 4: {
+            u32 bits = (q_at(p) << 24) | (q_at(p + 1) << 16) | (q_at(p + 2) << 8) | q_at(p + 3);
+            f32 fade;
+
+            i = i + 4;
+            memcpy(&fade, &bits, sizeof fade);
+            screen_fade_set(fade);
+            n = unk_80149D90.unk_40;
+            break;
+        }
+        case 5:
+            set_text_rgba(q_at(p), q_at(p + 1), q_at(p + 2), q_at(p + 3));
+            i = i + 4;
+            n = unk_80149D90.unk_40;
+            break;
+        case 6: {
+            s32 len = (s32)q_at(p);
+
+            i++;
+            text_glyphs_emit(nat_map_n64(&NAT_AT(text_cmd_buf, i)), len);
+            n = unk_80149D90.unk_40;
+            i = i + len;
+            break;
+        }
+        }
     }
+    rom_osSendMesg(QLOCK, 0, 0);
 }
 
 PPRet pp_thunk_text_cmd_queue_replay(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     pp_text_cmd_queue_replay((s32)a[0].v.i);
     return r;
 }

@@ -1,74 +1,64 @@
 /*
- * pause_menu_draw — draw callback of the pause menu page.
+ * pause_menu_draw — blit callback of the pause menu.
  *
- * Shows the blit (hide byte cleared, UpdateBlit) and, with fonts selected under the text lock, draws the menu rows at the panel position (0x80117280, 0x80117282) with the selected row in a different colour.
+ * Clears the blit's hide byte (UpdateBlit when it was set); when the blit is visible it draws the eight menu lines in font 10, one under the other from two lines below the
+ * pause panel anchor, each centred on the anchor x, the selected one (0x80149D98) in colour 22 and the others in colour 1, under text depth 0.
  *
  * ROM: 0x8010B7FC (460 bytes)
+ * Native: the blit is a `Blit *` (hide at +0x1A); the lines are the entries from index +1 of the table the header halfword +0x70 names in lang_text.strings
+ * (native/nat_str.h); the selection is menurow; the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
-s32 pp_pause_menu_draw(u32 arg0);
+s32 pp_pause_menu_draw(Blit *blt);
 
-s32 pp_pause_menu_draw(u32 arg0)
+static void font_lock_set(u32 lock, s32 v)
 {
-    {
-        s16 temp_s6;
-        s32 var_s4;
-        s32 var_a0;
-        s32 var_s1;
-        s32 var_s2;
-        s8 var_v1;
-        u32 temp_s0;
-        var_v1 = pp_ld_s8(arg0 + 26 * 1u);
-        if (var_v1 != 0)
-            {
-                pp_st_s8(arg0 + 26 * 1u, 0);
-                UpdateBlit(arg0);
-                var_v1 = pp_ld_s8(arg0 + 26 * 1u);
-            }
-        if (var_v1 != 0)
-            {
-            }
-        else
-            {
-                text_depth_set((f32)0);
-                rom_osRecvMesg(0x801461D0u, 0, 1);
-                text_font_set(13);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                temp_s6 = LD(pause_panel.anchor_x);
-                var_s4 = text_line_height() * 2 + LD(pause_panel.anchor_y);
-                rom_osRecvMesg(0x801461D0u, 0, 1);
-                text_font_set(10);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                var_s1 = 0;
-                var_s2 = 0;
-                do
-                    {
-                        var_a0 = 1;
-                        if (var_s1 == pp_ld_s32(0x80149D98u))
-                            {
-                                var_a0 = 22;
-                            }
-                        text_color_set(var_a0);
-                        temp_s0 = pp_ld_u32((u32)(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u);
-                        text_draw((s16)((u32)temp_s6 - ((u32)text_width(temp_s0, -1) >> 1)), (s16)var_s4, temp_s0);
-                        var_s1 = var_s1 + 1;
-                        var_s2 = var_s2 + 4;
-                        var_s4 = var_s4 + text_line_height();
-                    }
-                while (var_s1 != 8);
-                text_depth_set(-1.0f);
-            }
-        return 1;
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(v);
+    rom_osSendMesg(lock, 0, 0);
+}
+
+s32 pp_pause_menu_draw(Blit *blt)
+{
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    s8 hide = blt->hide;
+    s16 x;
+    s32 y;
+    s32 i;
+
+    if (hide != 0) {
+        blt->hide = 0;
+        UpdateBlit(nat_map_n64(blt));
+        hide = blt->hide;
     }
+    if (hide == 0) {
+        text_depth_set(0.0f);
+        font_lock_set(lock, 13);
+        x = pause_panel.anchor_x;
+        y = text_line_height() * 2 + pause_panel.anchor_y;
+        font_lock_set(lock, 10);
+        for (i = 0; i != 8; i++) {
+            u32 str;
+
+            text_color_set((s32)i == (s32)menurow ? 22 : 1);
+            str = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 112) * 4u + (u32)i * 4u + 4u));
+            text_draw((s16)((u32)x - ((u32)text_width(str, -1) >> 1)), (s16)y, str);
+            y = y + text_line_height();
+        }
+        text_depth_set(-1.0f);
+    }
+    return 1;
 }
 
 PPRet pp_thunk_pause_menu_draw(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_pause_menu_draw(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)pp_pause_menu_draw((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_pause_menu_draw = { "pause_menu_draw", 0x8010B7FCu, "i", 'i', 32, pp_thunk_pause_menu_draw, 'g' };

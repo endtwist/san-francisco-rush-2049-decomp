@@ -4,216 +4,158 @@
  * Called by text_draw. Measures the string (text_byte_len), copies it into the working buffer (memcpy, strcpy, strncpy) and passes each line to text_glyphs_emit, using the text state words around 0x80149D92 and 0x80149DD0.
  *
  * ROM: 0x800B6BEC (1280 bytes)
+ * Native: the command queue is text_cmd_buf[] (800 bytes) with its length word unk_80149D90.unk_40, the style the queue last recorded is the shadow_color / amount / x / y /
+ * bank / mode / variant members of track_801527A4; the queue records are 0 font, 1 line gap, 2 character gap, 3 position, 4 fade, 5 colour, 6 string. The string is a
+ * `const u8 *` into a window of the bytes at its N64 address, handed on to the callees through the address map. The 256-byte frame buffer of the original (the
+ * strcpy / strncpy target that nothing reads again) is a local array at its frame address.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_text.h"
 #include "rom_calls.h"
-#include "records.h"
 
-static void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant);
-void pp_text_draw_string(u32 arg0, s16 arg1);
+#undef text_draw_string /* rom_calls.h: the registry call macro of this function */
 
-static
-void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant)
+void pp_text_draw_string(const u8 *str, s16 len);
+
+#define QLOCK 0x801461D0u
+#define QUEUE_END 800
+
+/* appends one byte to the command queue */
+static void q_put(s32 at, u32 v)
 {
-    {
-        pp_st_u8(rgba + 0 * 1u, pp_st_u8(rgba + 1 * 1u, pp_st_u8(rgba + 2 * 1u, 230)));
-        pp_st_u8(rgba + 3 * 1u, 255);
-        STR(track_6108, amount, amount, -1.0f);
-        STR(track_6188, x, x, 0);
-        STR(track_6620, y, y, 0);
-        STR(track_6624, bank, bank, -1);
-        STR(track_6640, mode, mode, -1);
-        STR(track_6648, variant, variant, -1);
-    }
+    NAT_AT(text_cmd_buf, at).byte = (u8)v;
 }
 
-void pp_text_draw_string(u32 arg0, s16 arg1)
+static u32 f32_bits(f32 f)
 {
-    PP_FRAME(_fp, 256);
-    {
-        s32 sp170;
-        s32 needed;
-        f32 temp_f0;
-        s32 temp_t6;
-        s32 temp_t6_2;
-        s32 temp_t6_3;
-        s32 temp_t6_4;
-        s32 temp_t7;
-        s32 temp_t7_2;
-        s32 temp_t7_3;
-        s32 temp_t7_4;
-        s32 temp_t7_5;
-        s32 temp_t7_6;
-        s32 temp_t8;
-        s32 temp_t9;
-        s32 temp_t9_2;
-        s32 temp_t9_3;
-        s32 temp_v0;
-        s32 temp_v0_5;
-        s32 var_v1;
-        s8 temp_v0_2;
-        s8 temp_v0_3;
-        u32 temp_v0_4;
-        if (pp_ld_f32(0x80114744u) >= 0.0f)
-            {
-                temp_v0 = text_byte_len(arg0, arg1);
-                text_glyphs_emit(arg0, (u16)temp_v0);
-                return;
-            }
-        if (pp_ld_s8(0x8011473Cu) != 0)
-            {
-                if (arg1 < 0)
-                    {
-                        rom_strcpy(_fp + 0, arg0);
-                    }
-                else
-                    {
-                        rom_strncpy(_fp + 0, arg0, (s32)arg1);
-                    }
-            }
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        if (pp_ld_s8(0x8011474Cu) == 0)
-            {
-                pp_st_s8(0x8011474Cu, 1);
-                pp_st_s32(0x80149DD0u, 0);
-                pp_text_style_defaults(0x80153F60u, 0x80153F80u, 0x80153FD0u, 0x80154180u, 0x80154184u, 0x80154194u, 0x8015419Cu);
-            }
-        needed = 0;
-        if (pp_ld_s8(0x80154184u) != LD(g_text.font))
-            {
-                needed = needed + 2;
-            }
-        if (pp_ld_s8(0x80154194u) != LD(g_text.line_gap))
-            {
-                needed = needed + 2;
-            }
-        if (pp_ld_s8(0x8015419Cu) != pp_ld_s8(0x80149B70u))
-            {
-                needed = needed + 2;
-            }
-        if (pp_ld_s16(0x80153FD0u) != LD(g_text.x) || pp_ld_s16(0x80154180u) != LD(g_text.y))
-            {
-                needed = needed + 5;
-            }
-        if (LD(game_car, 6, snd[2]) != pp_ld_f32(0x80114748u))
-            {
-                needed = needed + 5;
-            }
-        if (pp_ld_s32(0x80153F60u) != pp_ld_s32(0x80149B48u))
-            {
-                needed = needed + 5;
-            }
-        temp_v0 = text_byte_len(arg0, arg1);
-        var_v1 = pp_ld_s32(0x80149DD0u);
-        if (var_v1 + (needed + temp_v0 + 2) >= 800)
-            {
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                return;
-            }
-        if (pp_ld_s8(0x80154184u) != LD(g_text.font))
-            {
-                pp_st_s8(0x80154184u, LD(g_text.font));
-                temp_t7 = var_v1 + 1;
-                pp_st_u8(0x80149DD8u + (u32)var_v1 * 1u, 0);
-                pp_st_s32(0x80149DD0u, temp_t7);
-                pp_st_u8(0x80149DD8u + (u32)temp_t7 * 1u, (u8)LD(g_text.font));
-                var_v1 = temp_t7 + 1;
-                pp_st_s32(0x80149DD0u, var_v1);
-            }
-        temp_v0_2 = LD(g_text.line_gap);
-        if (pp_ld_s8(0x80154194u) != temp_v0_2)
-            {
-                pp_st_s8(0x80154194u, temp_v0_2);
-                temp_t9 = var_v1 + 1;
-                pp_st_u8(0x80149DD8u + (u32)var_v1 * 1u, 1);
-                pp_st_s32(0x80149DD0u, temp_t9);
-                pp_st_u8(0x80149DD8u + (u32)temp_t9 * 1u, (u8)temp_v0_2);
-                var_v1 = temp_t9 + 1;
-                pp_st_s32(0x80149DD0u, var_v1);
-            }
-        temp_v0_3 = pp_ld_s8(0x80149B70u);
-        if (pp_ld_s8(0x8015419Cu) != temp_v0_3)
-            {
-                pp_st_s8(0x8015419Cu, temp_v0_3);
-                temp_t7_2 = var_v1 + 1;
-                pp_st_u8(0x80149DD8u + (u32)var_v1 * 1u, 2);
-                pp_st_s32(0x80149DD0u, temp_t7_2);
-                pp_st_u8(0x80149DD8u + (u32)temp_t7_2 * 1u, (u8)temp_v0_3);
-                var_v1 = temp_t7_2 + 1;
-                pp_st_s32(0x80149DD0u, var_v1);
-            }
-        if (pp_ld_s16(0x80153FD0u) != LD(g_text.x) || pp_ld_s16(0x80154180u) != LD(g_text.y))
-            {
-                pp_st_u8(0x80149DD8u + (u32)var_v1 * 1u, 3);
-                temp_t6 = var_v1 + 1;
-                pp_st_s32(0x80149DD0u, temp_t6);
-                temp_t6_2 = temp_t6 + 1;
-                pp_st_u8(0x80149DD8u + (u32)temp_t6 * 1u, (u8)(s8)(LD(g_text.x) >> 8));
-                temp_t9_2 = temp_t6_2 + 1;
-                pp_st_u8(0x80149DD8u + (u32)temp_t6_2 * 1u, (u8)(s8)LD(g_text.x));
-                pp_st_s32(0x80149DD0u, temp_t6_2);
-                pp_st_s32(0x80149DD0u, temp_t9_2);
-                temp_t9_3 = temp_t9_2 + 1;
-                pp_st_u8(0x80149DD8u + (u32)temp_t9_2 * 1u, (u8)(s8)(LD(g_text.y) >> 8));
-                pp_st_s32(0x80149DD0u, temp_t9_3);
-                var_v1 = temp_t9_3 + 1;
-                pp_st_u8(0x80149DD8u + (u32)temp_t9_3 * 1u, (u8)(s8)LD(g_text.y));
-                pp_st_s32(0x80149DD0u, var_v1);
-                pp_st_s16(0x80153FD0u, LD(g_text.x));
-                pp_st_s16(0x80154180u, LD(g_text.y));
-            }
-        temp_f0 = pp_ld_f32(0x80114748u);
-        temp_t7_3 = var_v1 + 1;
-        if (LD(game_car, 6, snd[2]) != temp_f0)
-            {
-                ST(game_car, 6, snd[2], temp_f0);
-                pp_st_u8(0x80149DD8u + (u32)var_v1 * 1u, 4);
-                temp_v0_4 = pp_ld_u32(0x80114748u + 0 * 1u);
-                pp_st_s32(0x80149DD0u, temp_t7_3);
-                pp_st_u8(0x80149DD8u + (u32)temp_t7_3 * 1u, (u8)(s8)(temp_v0_4 >> 24));
-                temp_t7_4 = temp_t7_3 + 1;
-                pp_st_s32(0x80149DD0u, temp_t7_4);
-                pp_st_u8(0x80149DD8u + (u32)temp_t7_4 * 1u, (u8)(s8)(temp_v0_4 >> 16));
-                temp_t7_5 = temp_t7_4 + 1;
-                pp_st_s32(0x80149DD0u, temp_t7_5);
-                temp_t7_6 = temp_t7_5 + 1;
-                pp_st_u8(0x80149DD8u + (u32)temp_t7_5 * 1u, (u8)(s8)(temp_v0_4 >> 8));
-                pp_st_s32(0x80149DD0u, temp_t7_6);
-                var_v1 = temp_t7_6 + 1;
-                pp_st_u8(0x80149DD8u + (u32)temp_t7_6 * 1u, (u8)(s8)temp_v0_4);
-                pp_st_s32(0x80149DD0u, var_v1);
-            }
-        temp_v0_5 = pp_ld_s32(0x80149B48u);
-        if (pp_ld_s32(0x80153F60u) != temp_v0_5)
-            {
-                pp_st_s32(0x80153F60u, temp_v0_5);
-                pp_st_u8(0x80149DD8u + (u32)var_v1 * 1u, 5);
-                temp_t6_3 = var_v1 + 1;
-                pp_st_s32(0x80149DD0u, temp_t6_3);
-                sp170 = temp_v0;
-                rom_memcpy(0x80149DD8u + (u32)temp_t6_3 * 1u, 0x80149B48u, 4);
-                var_v1 = pp_ld_s32(0x80149DD0u) + 4;
-                pp_st_s32(0x80149DD0u, var_v1);
-            }
-        pp_st_u8(0x80149DD8u + (u32)var_v1 * 1u, 6);
-        temp_t8 = var_v1 + 1;
-        pp_st_u8(0x80149DD8u + (u32)temp_t8 * 1u, (u8)(s8)temp_v0);
-        pp_st_s32(0x80149DD0u, temp_t8);
-        temp_t6_4 = temp_t8 + 1;
-        pp_st_s32(0x80149DD0u, temp_t6_4);
-        sp170 = temp_v0;
-        rom_memcpy(0x80149DD8u + (u32)temp_t6_4 * 1u, arg0, temp_v0);
-        pp_st_s32(0x80149DD0u, pp_ld_s32(0x80149DD0u) + temp_v0);
-        rom_osSendMesg(0x801461D0u, 0, 0);
+    u32 bits;
+
+    memcpy(&bits, &f, sizeof bits);
+    return bits;
+}
+
+void pp_text_draw_string(const u8 *str, s16 len)
+{
+    u8 frame_buf[256];
+    s32 needed, n, at;
+    f32 fade;
+
+    if (unk_80114744.unk_0 >= 0.0f) {
+        n = text_byte_len(nat_map_n64(str), len);
+        text_glyphs_emit(nat_map_n64(str), (u16)n);
         return;
     }
+    if (unk_8011473C != 0) {
+        u32 buf = nat_frame_local(frame_buf, sizeof frame_buf, 256, 0);
+
+        if (len < 0) {
+            rom_strcpy(buf, nat_map_n64(str));
+        } else {
+            rom_strncpy(buf, nat_map_n64(str), (s32)len);
+        }
+        nat_local_release(frame_buf);
+    }
+    rom_osRecvMesg(QLOCK, 0, 1);
+    if (nat_text_q_on_get() == 0) {
+        nat_text_q_on_set(1);
+        unk_80149D90.unk_40 = 0;
+        track_801527A4.shadow_color = 0xE6E6E6FFu;
+        track_801527A4.amount = -1.0f;
+        track_801527A4.x = 0;
+        track_801527A4.y = 0;
+        track_801527A4.bank = -1;
+        track_801527A4.mode = -1;
+        track_801527A4.variant = -1;
+    }
+    needed = 0;
+    if (track_801527A4.bank != text.font) needed += 2;
+    if (track_801527A4.mode != text.line_gap) needed += 2;
+    if (track_801527A4.variant != (s8)text.char_gap) needed += 2;
+    if (track_801527A4.x != text.x || track_801527A4.y != text.y) needed += 5;
+    fade = text_801146BC.fade_amount;
+    if (track_801527A4.amount != fade) needed += 5;
+    if (track_801527A4.shadow_color != text.color) needed += 5;
+    n = text_byte_len(nat_map_n64(str), len);
+    at = unk_80149D90.unk_40;
+    if (at + (needed + n + 2) >= QUEUE_END) {
+        rom_osSendMesg(QLOCK, 0, 0);
+        return;
+    }
+    if (track_801527A4.bank != text.font) {
+        track_801527A4.bank = text.font;
+        q_put(at, 0);
+        q_put(at + 1, (u8)text.font);
+        at += 2;
+        unk_80149D90.unk_40 = at;
+    }
+    if (track_801527A4.mode != text.line_gap) {
+        track_801527A4.mode = text.line_gap;
+        q_put(at, 1);
+        q_put(at + 1, (u8)text.line_gap);
+        at += 2;
+        unk_80149D90.unk_40 = at;
+    }
+    if (track_801527A4.variant != (s8)text.char_gap) {
+        track_801527A4.variant = (s8)text.char_gap;
+        q_put(at, 2);
+        q_put(at + 1, text.char_gap);
+        at += 2;
+        unk_80149D90.unk_40 = at;
+    }
+    if (track_801527A4.x != text.x || track_801527A4.y != text.y) {
+        q_put(at, 3);
+        q_put(at + 1, (u16)text.x >> 8);
+        q_put(at + 2, (u8)text.x);
+        q_put(at + 3, (u16)text.y >> 8);
+        q_put(at + 4, (u8)text.y);
+        at += 5;
+        unk_80149D90.unk_40 = at;
+        track_801527A4.x = text.x;
+        track_801527A4.y = text.y;
+    }
+    if (track_801527A4.amount != fade) {
+        u32 bits = f32_bits(fade);
+
+        track_801527A4.amount = fade;
+        q_put(at, 4);
+        q_put(at + 1, bits >> 24);
+        q_put(at + 2, bits >> 16);
+        q_put(at + 3, bits >> 8);
+        q_put(at + 4, bits);
+        at += 5;
+        unk_80149D90.unk_40 = at;
+    }
+    if (track_801527A4.shadow_color != text.color) {
+        track_801527A4.shadow_color = text.color;
+        q_put(at, 5);
+        unk_80149D90.unk_40 = at + 1;
+        rom_memcpy(nat_map_n64(&NAT_AT(text_cmd_buf, at + 1)), nat_map_n64(&text.color), 4);
+        at = unk_80149D90.unk_40 + 4;
+        unk_80149D90.unk_40 = at;
+    }
+    q_put(at, 6);
+    q_put(at + 1, (u8)n);
+    unk_80149D90.unk_40 = at + 2;
+    rom_memcpy(nat_map_n64(&NAT_AT(text_cmd_buf, at + 2)), nat_map_n64(str), n);
+    unk_80149D90.unk_40 = unk_80149D90.unk_40 + n;
+    rom_osSendMesg(QLOCK, 0, 0);
 }
 
 PPRet pp_thunk_text_draw_string(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_draw_string(a[0].v.i, (s16)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatWin w;
+    const u8 *str;
+
+    str = nat_win_open(&w, a[0].v.i, NAT_WIN);
+    nat_win_map(&w);
+    pp_text_draw_string(str, (s16)a[1].v.i);
+    nat_win_unmap(&w);
+    nat_win_close(&w);
     return r;
 }
 const PPPortInfo pp_info_text_draw_string = { "text_draw_string", 0x800B6BECu, "ii", 'v', 32, pp_thunk_text_draw_string, 'g' };

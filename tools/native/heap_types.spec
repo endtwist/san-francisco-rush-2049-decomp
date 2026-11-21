@@ -2422,3 +2422,22 @@ struct VenueNode 112
   texture 88 s16
   index  101 s8
   state  108 ptr
+
+# ---- round 4, U4-frontend-save-text: the text command queue (text_draw_string appends, text_cmd_queue_replay replays)
+# the style the queue last recorded: its colour word is at 0x80153F60 (+0x17BC of the track block); amount, x, y, bank (font), mode (line gap) and variant
+# (character gap) are the generated members of the same block. The queue itself is 800 bytes at 0x80149DD8 (the generator counted the 752 the sessions touched).
+extend track_801527A4
+  shadow_color 6076 u32
+count text_cmd_buf 800
+# the static title text (title_text_draw passes the string at 0x8012029C to text_draw_wrapped): the 12 bytes between the name strings of unk_80120288
+array title_text 0x8012029C u8 12 fixed
+# the attract-mode text pages (attract_text_draw): 13 rows of 44 bytes, each up to 11 string pointers (the text of the page, static strings of the game's data)
+extend arr_80114A0C
+  strs 0 ptr[11]
+# the pause panel anchor positions (pause_panel_setup): one x / y pair per human player and layout, element ((humans - 1) * 4 + player) of 24-byte records from 0x80117110
+struct PausePos 24
+  x 0 s32
+  y 4 s32
+root pause_pos 0x80117110 PausePos 16 fixed
+# the entered high-score name (postrace_screen_draw lays out at most 22 characters of it, text_char_count measures up to its terminator): 24 bytes from 0x80143EF0
+array entry_name 0x80143EF0 u8 24 fixed

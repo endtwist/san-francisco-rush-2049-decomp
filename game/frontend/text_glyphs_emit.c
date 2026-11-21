@@ -1,19 +1,32 @@
 /*
  * text_glyphs_emit — emits the glyphs of a string into the display list.
  *
- * Sets the clip rectangle, the draw flags and the palette (ui_clip_rect_set, ui_draw_flags_set, ui_draw_flags_clear, ui_palette_set), looks the glyphs up in the font record (0x801497F0, glyph table 0x80149800) and draws each
- * one as a textured rectangle (draw_tex_rect).
+ * Sets the clip rectangle, the draw flags and the palette (ui_clip_rect_set, ui_draw_flags_set, ui_draw_flags_clear, ui_palette_set), looks the glyphs up in the font
+ * (text.bank, text.glyphs, text.char_to_glyph) and draws each one as a textured rectangle (draw_tex_rect).
  *
  * ROM: 0x800B6788 (1124 bytes)
+ * Native: the font metrics are the loader's NlFontMetrics that text_font_tables_refresh (a callee, still called) leaves installed in text.bank (native/nat_font.h, as
+ * text_width); the glyph pages are the words text.page_tex[]; the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_font.h"
 #include "rom_calls.h"
 
-static void page_setup(u32 v0)
+#undef text_glyphs_emit /* rom_calls.h: the registry call macro of this function */
+
+void pp_text_glyphs_emit(const u8 *str, u32 length);
+
+/* texture page of the glyph sheet: its image word, size and the texture load for it */
+static void page_setup(u32 image)
 {
-    u32 a3 = pp_ld_u16(v0 + 0x10), v1 = pp_ld_u16(v0 + 0x12);
-    tex_image_load_emit(pp_ld_u32(v0 + 0x18), pp_ld_u16(0x80149B0Au), pp_ld_u16(0x80149B2Au), a3, v1, 0, 0, a3 - 1, v1 - 1, 0, 0);
+    u32 size = nat_peek_u32(image + 0x10);       /* width and height halfwords of the page record */
+    u32 w = size >> 16;
+    u32 h = size & 0xFFFFu;
+
+    tex_image_load_emit(nat_peek_u32(image + 0x18), (u16)text.tex_fmt, (u16)text.tex_siz, w, h, 0, 0, w - 1, h - 1, 0, 0);
 }
 
 /* IDO unsigned float->int under round-to-zero (cvt.w.s, Invalid -> retry biased by 2^31) */
@@ -29,91 +42,76 @@ static u32 f2u_rz(f32 f)
     return 0xFFFFFFFFu;
 }
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
-void pp_text_glyphs_emit(u32 s0in, u32 s2in)
+void pp_text_glyphs_emit(const u8 *str, u32 length)
 {
-    u32 s0 = s0in & 0xFFFF, str = s2in, t2;
-    s32 s2, s4, s1, v1, s3, step, wide, count;
-    u32 s6 = 0;
-    const u32 S1 = 0x80149B88u, S5 = 0x801497F0u, S7 = 0x80149B70u, FP = 0x80149800u;
+    const NlFontMetrics *bank;
+    const u8 *s;
+    s32 count, x, y, pos, prev, step, wide, ch, cur_page;
 
-    text_font_tables_refresh(0);          /* t0 = 0 */
-    ui_clip_rect_set(0, 0, pp_ld_u32(0x8002AFC0u) - 1, pp_ld_u32(0x8002AFC4u) - 1);
-    ui_draw_flags_set(pp_ld_u32(S1));
-    ui_draw_flags_clear(~pp_ld_u32(S1));
-    pp_st_u32(0x8012E6D0u, 0);
-    if (pp_ld_u32(S1) & 0x20)
-        pp_st_u8(0x80149B4Bu, (u8)f2u_rz(pp_ld_f32(0x80114748u)));
-    ui_palette_set(0x80149B48u, pp_ld_u32(0x80149B08u), pp_ld_u32(0x80149B28u), 0);
-    page_setup(LD(g_text.page_tex));
-    s3 = 0;
-    if (pp_ld_u8(str) == 0xFF) { s0 = (s0 - 2) & 0xFFFF; t2 = str + 1; wide = 1; step = 2; }
-    else                       { s0 = (s0 - 1) & 0xFFFF; t2 = str;     wide = 0; step = 1; }
-    s2 = LD(g_text.x);
-    s4 = LD(g_text.y);
-    v1 = -1;
-    count = (s32)s0;
+    text_font_tables_refresh(0);
+    bank = nat_font_bank(text.bank);
+    ui_clip_rect_set(0, 0, (u32)video.width - 1, (u32)video.height - 1);
+    ui_draw_flags_set(text.flags);
+    ui_draw_flags_clear(~text.flags);
+    ui_palette_img = NULL;
+    if (text.flags & 0x20)
+        text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_801146BC.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
+    ui_palette_set(nat_map_n64(&text.color), (u32)text.tex_fmt, (u32)text.tex_siz, 0);
+    page_setup((u32)text.page_tex[0]);
+    cur_page = 0;
+    if (str[0] == 0xFF) { length = (length - 2) & 0xFFFF; s = str + 1; wide = 1; step = 2; }
+    else                { length = (length - 1) & 0xFFFF; s = str;     wide = 0; step = 1; }
+    x = text.x;
+    y = text.y;
+    prev = -1;
+    count = (s32)length;
+    pos = 0;
     if (count <= 0) return;
     do {
-        u32 v0;
-        if (wide) s1 = pp_ld_u8(t2 + s3) << 8 | pp_ld_u8(t2 + s3 + 1);
-        else      s1 = pp_ld_u8(t2 + s3);
-        if (s1 == 0x0A) {
-            v0 = LD(g_text.bank);
-            s2 = LD(g_text.x);
-            s1 = -1;
-            s4 = s4 + pp_ld_u8(v0 + 2) + pp_ld_u8(v0 + 3) + LD(g_text.line_gap);
-            goto next;
-        }
-        if (s1 == 0x20 || s1 >= 0x100) goto advance;
-        s1 = pp_ld_s16(0x80149878u + (u32)s1 * 2);
-        if (s1 < 0) goto advance;
-        if (v1 > 0) {
-            v0 = LD(g_text.bank);
-            if (pp_ld_u8(v0 + 0xA) != 0 && pp_ld_u8(v0 + 9) == 0)
-                s2 -= pp_ld_u8(pp_ld_u32(LD(g_text.glyphs) + (u32)s1 * 12) + (u32)v1);
-        }
-        {
-            u32 g = LD(g_text.glyphs) + (u32)s1 * 12;
-            u32 t0 = pp_ld_u8(g + 5), t1, gw;
-            s32 off = 0, a0;
-            if (s6 != t0) {
-                s6 = t0;
-                page_setup(pp_ld_u32(0x80149820u + t0 * 4));
+        ch = wide ? (s[pos] << 8 | s[pos + 1]) : s[pos];
+        if (ch == 0x0A) {
+            x = text.x;
+            ch = -1;
+            y = y + bank->hdr.b2 + bank->hdr.b3 + text.line_gap;
+        } else if (ch == 0x20 || ch >= 0x100 || (ch = text.char_to_glyph[ch]) < 0) {
+            ch = -1;
+            if (bank->hdr.monospace == 0) x += bank->hdr.space_width;
+            else                          x += bank->hdr.fixed_width + (s8)text.char_gap;
+        } else {
+            const NlFontGlyph *g = &bank->glyph[nat_index(ch, 255, __LINE__)];
+            s32 off = 0, adv;
+
+            if (prev > 0) {
+                if (bank->hdr.kerning != 0 && bank->hdr.monospace == 0)
+                    x -= nat_font_kern_row(bank, g)[prev];
             }
-            v0 = LD(g_text.bank);
-            t1 = pp_ld_u8(g + 8);
-            gw = pp_ld_u8(g + 6);
-            if (pp_ld_u8(v0 + 9) != 0)
-                off = (pp_ld_u8(v0 + 6) - (s32)t1 + (s32)gw - 1) / 2;
-            a0 = off + s2;
-            {
-                u32 t7 = pp_ld_u8(g + 9), gh = pp_ld_u8(g + 7);
-                draw_tex_rect(a0, s4, t1 + a0 - gw, t7 + s4 - gh, gw, gh);
+            if (cur_page != g->b5) {
+                cur_page = g->b5;
+                page_setup((u32)text.page_tex[nat_index(g->b5, 4, __LINE__)]);
             }
-            v0 = LD(g_text.bank);
-            {
-                s32 adv = pp_ld_u8(v0 + 9) != 0 ? (s32)pp_ld_u8(v0 + 6)
-                                                : pp_ld_u8(g + 8) - pp_ld_u8(g + 6) + 1;
-                s2 = s2 + adv + pp_ld_s8(S7);
-            }
-            goto next;
+            if (bank->hdr.monospace != 0)
+                off = (bank->hdr.fixed_width - (s32)g->b8 + (s32)g->b6 - 1) / 2;
+            draw_tex_rect(off + x, y, g->b8 + (off + x) - g->b6, g->b9 + y - g->b7, g->b6, g->b7);
+            adv = bank->hdr.monospace != 0 ? (s32)bank->hdr.fixed_width : g->b8 - g->b6 + 1;
+            x = x + adv + (s8)text.char_gap;
         }
-    advance:
-        v0 = LD(g_text.bank);
-        s1 = -1;
-        if (pp_ld_u8(v0 + 9) == 0) s2 += pp_ld_u8(v0 + 7);
-        else                       s2 += pp_ld_u8(v0 + 6) + pp_ld_s8(S7);
-    next:
-        v1 = s1;
-        s3 += step;
-    } while (s3 < count);
+        prev = ch;
+        pos += step;
+    } while (pos < count);
 }
 
 PPRet pp_thunk_text_glyphs_emit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_text_glyphs_emit(a[1].v.i /* s0 length */, a[0].v.i /* s2 string */);
+    NatFontAttach at;
+    NatWin w;
+    const u8 *str;
+
+    nat_font_attach(&at);
+    str = nat_win_open(&w, a[0].v.i, NAT_WIN);
+    pp_text_glyphs_emit(str, a[1].v.i);
+    nat_win_close(&w);
+    nat_font_detach(&at);
     return r;
 }
 const PPPortInfo pp_info_text_glyphs_emit = { "text_glyphs_emit", 0x800B6788u, "ii", 'v', 32, pp_thunk_text_glyphs_emit, 'o' };
