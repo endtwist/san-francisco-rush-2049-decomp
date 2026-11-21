@@ -2285,3 +2285,12 @@ rumble log keeps the last events; it keeps the first `NAT_RUMBLE_LOG` and counts
 The model, generator and serializer are unchanged, so `ser_test` and the 22-session round trip were not re-run beyond `core_tests.sh`.
 
 `callee_interfaces.tsv`: 3 rows at `convert` (`trk_scenery_cull`, `pak_ghost_entry_add`, `pak_ghost_save`, none a libultra shim), 7 `platform` rows; `callee_interfaces.py` reproduces the table unchanged.
+
+## Round 5, U7-mutation-bar
+
+The four functions below the V3 bar after round 4 now clear it (`tools/port/report.py` counts, mutants at `--per 40` for `ai_drive` and `update_model`, `--per 12` for `road` and `trk_road_tube`):
+`ai_drive` 28 of 28 (12 survivors recorded in `equivalent_manual.tsv` with reasons: clamps and floors that store the boundary value over itself, and two zero-sign cases shown unreachable; raw 28/40),
+`update_model` 37/39 = 95%, `trk_road_tube` 10/12 = 83%, `road` 8 of 8 (the four clamp survivors are equivalent; raw 8/12, entry unchanged). Diffcheck PASS: `ai_drive` 2,370 cases, `update_model` 552, `road` 397, `trk_road_tube` 1,277.
+Seed generators: `tools/native/targeted/r5_ai_drive.py` (float32 model of the function; exact boundaries of every float comparison; 500 random scenarios), `r5_ai_drive_tires.py` (appends the two tire-flag words that the original does not
+read at difficulty 2 and 3, so `dif < 2` against `<=` is visible), `r5_update_model.py` (callee log derived from the tested fields), `r5_trk_road_tube.py` (includes the round 4 family; seed_cases keeps one targeted file per function).
+The seeds need the reference tree (`git archive` of main plus the four `PP_CALLREC` files) and `diffcheck` with the callee files as `--extra` for `update_model`.

@@ -238,3 +238,19 @@ dl_relocate	' + ' -> ' - ' line 80	the saved address (word at cmd + 4 of a 0xE1)
 dl_relocate	' + 4)' -> ' + 8)' line 80	the saved address (word at cmd + 4 of a 0xE1) is read only by an opcode 4 command, which then continues there: a relocated address carries at most the segment nibble (never the 0x80 prefix), the original faults on it (bad address 0x003C....), and with no 0xE1 before the 4 it is the frame slot nothing set; no input that does not fault in the original reads a different word here, so the mutant (cmd - 4 / cmd + 8) cannot differ on any case the original runs (150 lists with a 0xE1 + 4 branch were seeded: the reference recorded none of them, the six run by hand each fault with bad address)
 stats_totals_accumulate	' < ' -> ' <= ' line 56	maximum kept: on equal values the assignment stores the value already there: identical behaviour
 stats_totals_accumulate	' < ' -> ' <= ' line 78	maximum kept: on equal values the assignment stores the value already there: identical behaviour
+road	' > ' -> ' >= ' line 71	the upper clamp `if (x > 3) x = 3`: at x == 3 it stores 3 over 3
+road	' < ' -> ' <= ' line 73	the lower clamp `else if (x < -3) x = -3`: at x == -3 it stores -3 over -3
+road	' < ' -> ' <= ' line 82	the lower clamp `if (x < -40) x = -40`: at x == -40 it stores -40 over -40
+road	' > ' -> ' >= ' line 84	the upper clamp `else if (x > 40) x = 40`: at x == 40 it stores 40 over 40
+ai_drive	' < ' -> ' <= ' line 223	the clamp `if (B < 0) brake = 0`: at B == +0 it stores 0 over 0; B == -0 is not reachable (brake is assigned 0.0, or old - (G + 0.75) / 4 with G strictly below -0.75, which is positive or the old value)
+ai_drive	' < ' -> ' <= ' line 140	the floor `if (x < 28) x = 28`: at x == 28 it stores 28 over 28
+ai_drive	' < ' -> ' <= ' line 132	|a| as `0 < a ? a : -a`: at a == +-0 the mutant picks a instead of -a, a zero of the other sign, which is only compared (a < unk_80124458, true either way) and squared
+ai_drive	' < ' -> ' <= ' line 225	the clamp `else if (1 < B) brake = 1`: at B == 1 it stores 1 over 1
+ai_drive	' < ' -> ' <= ' line 190	the floor `if (s < floor) s = floor`: at s == floor it stores the same value
+ai_drive	' < ' -> ' <= ' line 218	the clamp `else if (1 < G) gas = 1`: at G == 1 it stores 1 over 1
+ai_drive	' < ' -> ' <= ' line 215	the clamp `if (G < 0) gas = 0`: at G == +0 it stores 0 over 0; G == -0 needs both gas and e * gain to be -0, and e * gain is never zero (want - have is +0 or at least one float step of a speed, times 0.183)
+ai_drive	' < ' -> ' <= ' line 172	the clamp `if (w < 0) w = 0`: at w == +-0 the target is (dq * w) + p with p a converted s16 (+0 at zero): -0 + +0 and +0 + +0 are both +0
+ai_drive	' < ' -> ' <= ' line 239	the clamp `cl = pi < ang ? pi : ang`: at ang == pi both give pi
+ai_drive	' < ' -> ' <= ' line 123	the clamp `if (t < 0) t = 0`: at t == +-0 the speed (f1 - f0) * t + f0 has f0 >= +0, so -0 + f0 and +0 + f0 are equal (f0 == +0 gives +0 in both)
+ai_drive	' < ' -> ' <= ' line 125	the clamp `else if (1 < t) t = 1`: at t == 1 it stores 1 over 1
+ai_drive	' < ' -> ' <= ' line 174	the clamp `else if (1 < w) w = 1`: at w == 1 it stores 1 over 1
