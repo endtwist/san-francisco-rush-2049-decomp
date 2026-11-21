@@ -5,6 +5,11 @@
  * fe_car_model places and shows a car model, fe_car_snd_alloc and fe_car_snd_release start and stop the car sound, fe_car_tint sets the car colour from the player's colour bytes, fe_car_stats updates the
  * stat values from the option tables, fe_car_wheels positions the wheels.
  *
+ * Native: the screen's records are the typed globals of native/types.h (car_select_entries, car_select_models, car_sound_records, car_stat_bars, the option tables car_trans / car_engine / car_tire /
+ * car_frame / car_colour with their per-player rows `current`, wheel_scale_front / _rear, car_tex_index, car_part_slots, models); the vectors and matrices the original kept in its frame are locals. A car id,
+ * a player or a slot outside its table is a fault (NAT_AT). The ROM's string constants stay in the ROM data the model carries (car_stat_title_name, car_stat_format); the format strings are reached
+ * through nat_ptr. The callees that are converted are called directly; the others (res_request, scene_node_create_for_views, sign_extend_call) stay registry calls.
+ *
  * ROM: 0x8039EF08 (4092 bytes)  fe_car_frame
  * ROM: 0x80390DCC (1700 bytes)  fe_car_model
  * ROM: 0x80390BC0 (364 bytes)  fe_car_snd_alloc
@@ -15,771 +20,757 @@
  */
 #include "runtime/pp_rt.h"
 #include <string.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "native/nat_buf.h"
+#include "native/nat_host.h"
+#include "native/nat_thunk.h"
+#include "render/scene_native.h"
 #include "rom_calls.h"
-#include "state.h"
+/* rom_calls.h: the registry calls of the callees that are converted; they are called directly here */
+#undef scene_node_hide
+#undef scene_node_show
+#undef scene_node_release
+#undef scene_node_release_one
+#undef scene_node_pose_set
+#undef scene_node_tex_set
+#undef scene_node_color_set
+#undef scene_node_reparent
+#undef scene_node_fields_1a_1c_set
+#undef car_parts_color_set
+#undef player_state_get
+#undef car_model_ids_lookup
+#undef car_model_build
+#undef car_part_texture_set
+#undef car_paint_palette_build
+#undef car_model_slot_init
+#undef res_record_find_by_name
+#undef text_scale_get
+#undef mat3_scale
+#undef mat3_copy
+#undef mat3_rotate_x
+#undef mat3_rotate_y
+#undef mat3_rotate_z
+#undef mat3_mul_vec3
+#undef res_slot_release
+#undef stat_race_end
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
-#define F pp_af
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void scene_node_show(s32 node, s32 mode, u32 views);
+void scene_node_release(s16 node, s32 free_children);
+void scene_node_release_one(s16 index);
+void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void scene_node_color_set(s16 index, const u32 *color);
+void scene_node_reparent(s16 node, s16 parent);
+void scene_node_fields_1a_1c_set(s32 index, s32 halfword, u32 word);
+void car_parts_color_set(s16 idx, const u32 *color);
+s8 player_state_get(s32 index);
+void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
+void pp_car_model_build(s16 index, s16 palette, s32 mode);
+void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
+void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
+void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+f32 pp_text_scale_get(void);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void mat3_copy(const f32 *src, f32 *dst);
+void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
+void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
+void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void res_slot_release(s32 i);
+void stat_race_end(s32 index);
 
-#define NPL    0x8014A108u
-#define MODE   0x8014A110u
-#define VIEWS  0x80151AD0u
-#define DT     0x8002EB94u
-#define IDMTX  0x8011418Cu
-#define CARMDL(c) (0x80139320u + ((u32)(s32)(c) << 6))
-#define MODEL_I(c) ((u32)(s32)pp_ld_s16(fp + (c)))
+void fe_car_wheels(s16 car, s16 slot);
+s32 fe_car_snd_alloc(s16 car, s16 model, u32 *sound_out);
+void fe_car_model(s16 car, s16 slot, u8 red, u8 green, u8 blue, s16 part_texture, const f32 *pos, const f32 *mat, u8 alpha);
+void fe_car_tint(s32 flag);
+void fe_car_stats(s32 player);
+void fe_car_frame(void);
+void fe_car_snd_release(s32 car);
 
-/* ---- 0x80390A28 (frame 0x18): the four wheels of car model `car` --------
- * car in a0, slot in s3 (both spilled to the caller's sp + 0 / + 4). For
- * wheel i 0..3: the part object 0x8008B3A0 (s16 at car record +0x1E + 4 i)
- * gets its position from the wheel table (*(0x80110D08 + 4 (car % 13)) +
- * 0x70 + 12 i: x, y + 1.25, z), then its scale: f32 option table (wheels
- * 0, 1: 0x801112DC, 2, 3: 0x801113E0) + 0x34 + 52 slot + 4 (car % 13);
- * exactly 1.0 -> 0x8008D6B0 (identity, part), else 0x8008B32C (identity,
- * part, v). */
-static void wheels_part(u32 v0, u32 tbl, s32 i, u32 opt)
+/* the ROM's 3x3 identity (0x8011418C) */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+#define IDENTITY ((const f32 (*)[3])identity)
+
+#define CARS_PER_PLAYER 13
+#define MATRIX(m) ((f32 (*)[3])(m))
+/* the layer mask value 15 selects every view */
+#define ALL_VIEWS 0xFu
+
+/* the N64 address word of a native object for a callee that still takes one (0: none) */
+static s32 addr_of(const void *p) { return p != NULL ? (s32)nat_map_n64(p) : 0; }
+
+/* the setup bytes of a ghost header the car select reads for the extra slots of mode 2 (the header's byte run at +8) */
+#define GHOST_CAR(h) ((h)->raw_8[0])
+#define GHOST_TIRE(h) ((s8)(h)->raw_8[4])
+#define GHOST_PAINT_R(h) ((h)->raw_8[7])
+#define GHOST_PAINT_G(h) ((h)->raw_8[8])
+#define GHOST_PAINT_B(h) ((s8)(h)->raw_8[9])
+#define GHOST_TYRE(h) ((s8)(h)->raw_8[10])
+#define GHOST_WHEEL_FRONT(h) ((s8)(h)->raw_8[12])
+#define GHOST_WHEEL_REAR(h) ((s8)(h)->raw_8[13])
+
+/* the header of the ghost bound to an extra slot, NULL when the slot has none */
+static const GhostHeader *slot_ghost(s32 k)
 {
-    u32 v1 = tbl + 12u * (u32)i;
-    pp_st_f32(v0 + 0x24, pp_ld_f32(v1 + 0x70));
-    pp_st_f32(v0 + 0x28, pp_ld_f32(v1 + 0x74) + 1.25f);
-    pp_st_f32(v0 + 0x2C, pp_ld_f32(v1 + 0x78));
-    f32 f0 = pp_ld_f32(opt);
-    if (f0 == 1.0f) mat3_copy(IDMTX, v0);
-    else mat3_scale(IDMTX, v0, f0);
+    const PakEntrySlot *slot = NAT_AT(ghost_binds, k).slot;
+
+    return slot != NULL ? slot->entry->image->header : NULL;
 }
-void fe_car_wheels(u32 a0, u32 s3)
+
+/* ---- 0x80390A28: the four wheels of car id `car` ------------------------
+ * For wheel i 0..3 the part node (the low half of details[i] of the car's part slot) gets its position from the car's wheel table
+ * (x, y + 1.25, z) and its scale from the option table (wheels 0, 1: front, 2, 3: rear) at the player's row `slot`; a scale of exactly
+ * 1.0 copies the identity, else the identity scaled. */
+void fe_car_wheels(s16 car, s16 slot)
 {
-    PP_FRAME_ROM(fp, 0x18);
-    pp_st_u32(fp + 0x18, a0);
-    s32 car = (s16)a0;
-    u32 s2 = (u32)(s32)(s16)pp_rem_s32(car, 13) << 2;
-    pp_st_u32(fp + 0x1C, s3);
-    s32 slot = (s16)s3;
-    u32 s5 = ((u32)car << 6) + 0x80139320u;
-    u32 s4 = pp_ld_u32(0x80110D08u + s2);
-    for (s32 i = 0; i < 4; i = (s16)(i + 1)) {
-        u32 v0 = scene_node_matrix_get((s32)pp_ld_s16(s5 + 4u * (u32)i + 0x1E));
-        u32 row = 52u * (u32)slot + s2 + 0x34;
-        wheels_part(v0, s4, i, (i < 2 ? 0x801112DCu : 0x801113E0u) + row);
+    s32 model = car % CARS_PER_PLAYER;
+    const CarSpec *spec = car_spec_table[NAT_IDX(model, CARS_PER_PLAYER)].spec;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        s16 node = (s16)NAT_AT(car_part_slots, car).details_1C_[i];
+        s32 row = CARS_PER_PLAYER * (1 + slot) + model;
+        f32 scale;
+
+        *scene_node_obj_f32(node, 36) = spec->tire_pos_x[i];
+        *scene_node_obj_f32(node, 40) = spec->tire_pos_y[i] + 1.25f;
+        *scene_node_obj_f32(node, 44) = spec->tire_positions[i];
+        scale = i < 2 ? NAT_AT(wheel_scale_front, row) : NAT_AT(wheel_scale_rear, row);
+        if (scale == 1.0f)
+            mat3_copy(identity, scene_node_obj_f32(node, 0));
+        else
+            mat3_scale(IDENTITY, MATRIX(scene_node_obj_f32(node, 0)), scale);
     }
 }
 
-/* ---- 0x80390BC0 (frame 0x30): the sound record of car `car` -------------
- * (car, car % 13, out). The 16 records 0x803BA230: one of this car in use ->
- * *out = its handle, 1. Else the first record of this car, else the first
- * free one (s8 +5 < 0; none: return 0) gets +5 = car; then 0x80097798
- * (0x58 + car % 13, 1, 1, 0, 0) -> its handle and *out; +4 = 1; s16
- * 0x80142B08 [car] = handle; 0x800BB02C (car, car % 13, 0); return 1. */
-s32 fe_car_snd_alloc(u32 a0, u32 a1, u32 a2)
+/* ---- 0x80390BC0: the sound record of car id `car` -----------------------
+ * One of this car in use: *sound_out = its handle, return 1. Else the first record of this car, else the first free one (car < 0; none: return 0)
+ * gets the car; then res_request (0x58 + model, 1, 1, 0, 0) -> the handle, stored in the record and *sound_out; the record is in use;
+ * car_model_slot[car] = handle; car_model_slot_init (car, model, 0); return 1. */
+s32 fe_car_snd_alloc(s16 car, s16 model, u32 *sound_out)
 {
-    PP_FRAME_ROM(fp, 0x30);
-    s32 t0 = (s16)a0;
-    pp_st_u32(fp + 0x30, a0);
-    pp_st_u32(fp + 0x34, a1);
-    u32 t1 = a2;
-    u32 v1 = 0x803BA230u;
-    for (s32 i = 0; i < 16; i++, v1 += 12)
-        if (t0 == pp_ld_s8(v1 + 5) && pp_ld_s8(v1 + 4) != 0) {
-            pp_st_u32(t1, pp_ld_u32(v1));
+    CarSoundRecord *rec;
+    s32 i;
+    s32 handle;
+
+    for (i = 0; i < 16; i++) {
+        if (car == car_sound_records[i].car && car_sound_records[i].in_use != 0) {
+            *sound_out = car_sound_records[i].handle;
             return 1;
         }
-    s32 v0 = 0;
-    for (v1 = 0x803BA230u; v0 != 16; v0++, v1 += 12)
-        if (t0 == pp_ld_s8(v1 + 5)) break;
-    if (v0 == 16) {
-        for (v0 = 0, v1 = 0x803BA230u; v0 != 16; v0++, v1 += 12)
-            if (pp_ld_s8(v1 + 5) < 0) break;
-        if (v0 == 16) return 0;
-        pp_st_u8(0x803BA235u + 12u * (u32)v0, (u8)t0);
     }
-    v1 = 0x803BA230u + 12u * (u32)v0;
-    pp_st_u32(fp + 0x20, v1);
-    pp_st_u16(fp + 0x32, (u16)t0);
-    pp_st_u32(fp + 0x38, t1);
-    u32 h = res_request(pp_ld_s16(fp + 0x36) + 0x58, 1, 1, 0, 0);
-    v1 = pp_ld_u32(fp + 0x20);
-    t1 = pp_ld_u32(fp + 0x38);
-    s32 a0b = pp_ld_s16(fp + 0x32);
-    pp_st_u32(v1, h);
-    pp_st_u32(t1, h);
-    u32 t8 = pp_ld_u32(v1);
-    pp_st_u8(v1 + 4, 1);
-    pp_st_u16(0x80142B08u + ((u32)a0b << 1), (u16)t8);
-    car_model_slot_init(a0b, (s32)pp_ld_s16(fp + 0x36), 0);
+    for (i = 0; i != 16; i++) {
+        if (car == car_sound_records[i].car)
+            break;
+    }
+    if (i == 16) {
+        for (i = 0; i != 16; i++) {
+            if (car_sound_records[i].car < 0)
+                break;
+        }
+        if (i == 16)
+            return 0;
+        car_sound_records[i].car = (s8)car;
+    }
+    rec = &car_sound_records[i];
+    handle = res_request((u32)model + 0x58, 1, 1, 0, 0);
+    rec->handle = (u32)handle;
+    *sound_out = (u32)handle;
+    rec->in_use = 1;
+    NAT_AT(car_model_slot, car) = (s16)rec->handle;
+    car_model_slot_init(car, model, NULL);
     return 1;
 }
 
-/* ---- 0x80390DCC (frame 0xE8): one car model of the car select -----------
- * (car a0, slot a1, colour r / g / b a2 / a3 / sp+0x10 (low bytes), s16
- * sp+0x14, vector sp+0x18, matrix sp+0x1C, alpha sp+0x20 (low byte)).
- * Mask (sp + 0xC0): slot 0..3 -> 1 / 2 / 4 / 8, with fewer than 3 views
- * (0x80151AD0) slot 2 -> 0 and 3 -> 1; another slot leaves the frame word
- * as it is (the ROM reads it uninitialised). Model slot s = 0x803BA2F0 + 24
- * car.
- * alpha 0 (hide): not hidden yet (+1 == 0): +1 = 1, 0x8008AE8C (model, 0,
- *   mask). Else with a sound (+4 != -1) still playing (0x800AC898) and the
- *   model shown (+0): 0x80390D2C (car), the slot reset (+0 / +2 / +3 = 0, +4 =
- *   -1, +8..+A = -1, +C = -1, +14 / +10 = -1.0), 0x80090228 (record sound,
- *   1), the record's words +0..+14, +1C..+28 = 0.
- * alpha != 0 (show): no sound yet (+3 == 0): +3 = 0x80390BC0 (car, car % 13,
- *   s + 4). Else with the sound playing: +2 == 0 -> +2 = 1, 0x800B2828 (car,
- *   car % 13, s16 0x80142B08 [car]); not shown (+0 == 0): +0 = 1, +1 = 0,
- *   0x800B15B4 (car, mask, 0), 0x8008B0D8 (model, 1, mask), 0x8008AE8C
- *   (+0x10 model, 1, mask), the wheels 0x80390A28 (car, slot), 0x800B2658
- *   (car % 13, slot, s16 sp+0x14); hide pending (+1): 0x8008B0D8 (model, 0,
- *   mask), +1 = 0. Colour changed (+8..+A): 0x800B10D4 (car, car % 13, r,
- *   g, b), +8..+A = r, g, b. 0x80092FE0 (car, sp + 0xB8: the word 0x803B65B4
- *   read at entry, its last byte = alpha); the matrix -> sp + 0xC4
- *   (0x8008D6B0), column 1 scaled by f32 0x801106C0 [s8 0x801613AB] when
- *   that is != 0; 0x8008D6FC (record sound, vector, sp + 0xC4). Tyre (s8
- *   0x80111589 [13 slot + car % 13]) changed (+C): +C = it, 0x8008D870 (s16
- *   +0x1E, 0x80143F68 [tyre + 3], -1) unless attract or venue 0..5, then
- *   (attract 0 and venue 0..5) 0x8008D870 (+0x1E, *0x80143FA8, -1). The two
- *   option floats (0x80111310 / 0x80111414 + 52 slot + 4 (car % 13)) differ
- *   from +10 / +14: copied, the wheels again. Then the model's flags
- *   (0x8012E700 + 68 model) lose 0x10 and 0x20, +4 = 0. */
-void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8)
+/* ---- 0x80390D2C: release the sound record of car id `car` ----------------
+ * The first record of the car: wait until its resource is resident (a busy-wait in the ROM, time passing through interrupts: the host hook
+ * hands hardware time on, as the gfx waits do), release it, stat_race_end (car), the record is free again (handle -1, car -1, not in use). */
+extern void (*race_load_spin_hook)(void);
+void fe_car_snd_release(s32 car_arg)
 {
-    PP_FRAME_ROM(fp, 0xE8);
-    s32 t0 = (s16)a0;
-    s32 views = LD(g_nplayers);
-    u32 w65b4 = pp_ld_u32(0x803B65B4u);
-    s32 m = (s16)a1;
-    pp_st_u32(fp + 0xEC, a1);
-    pp_st_u32(fp + 0xE8, a0);
-    pp_st_u32(fp + 0xF0, a2);
-    pp_st_u32(fp + 0xF4, a3);
-    pp_st_u32(fp + 0xB8, w65b4);
-    if (views < 3) {
-        if (m == 2) m = 0;
-        if (m == 3) m = 1;
+    s32 car = (s16)car_arg;
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        CarSoundRecord *rec = &car_sound_records[i];
+
+        if (rec->car != car)
+            continue;
+        while (player_state_get((s32)rec->handle) == 0)
+            if (race_load_spin_hook) race_load_spin_hook();
+        res_slot_release((s32)rec->handle);
+        stat_race_end(car);
+        rec->handle = 0xFFFFFFFFu;
+        rec->car = (s8)0xFF;
+        rec->in_use = 0;
+        return;
     }
-    switch (m) {
-    case 0: pp_st_u16(fp + 0xC0, 1); break;
-    case 1: pp_st_u16(fp + 0xC0, 2); break;
-    case 2: pp_st_u16(fp + 0xC0, 4); break;
-    case 3: pp_st_u16(fp + 0xC0, 8); break;
-    default: break;   /* sp + 0xC0 not written: whatever the frame holds */
+}
+
+/* ---- 0x80390DCC: one car model of the car select -------------------------
+ * car id, player slot, colour (red, green, blue), part texture, position vector, matrix, alpha.
+ * The layer mask of slot 0..3 is 1 / 2 / 4 / 8, with fewer than 3 views slot 2 counts as 0 and 3 as 1.
+ * alpha 0 (hide): not hidden yet: mark it and hide the model. Else with a sound still playing and the model shown: release the sound, reset the
+ *   record and the car's part slot.
+ * alpha != 0 (show): no sound yet: allocate it. Else with the sound playing: ids lookup once; model not shown: build and show it, its wheels and part texture;
+ *   hide pending: show it again. A changed colour builds the paint palette; the parts colour word carries the alpha; the pose is the given matrix (column 1 scaled by
+ *   the frame scale table when the frame scale is set) and position; a changed tyre sets the wheel texture (the attract demo and venues 0..5 use the fixed one); changed wheel scales
+ *   place the wheels again. Last the node's flags lose bits 0x10 and 0x20 and its lights word is cleared. */
+void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_texture, const f32 *pos, const f32 *mat, u8 alpha)
+{
+    u32 parts_colour = car_part_colour;
+    s32 slot = slot_arg;
+    u32 mask = 0;
+    CarSelectModel *cm;
+    CarPartSlot *parts;
+    s32 model;
+    s32 tyre;
+    f32 pose[9];
+
+    if (nplayers < 3) {
+        if (slot == 2) slot = 0;
+        if (slot == 3) slot = 1;
     }
-    u32 s0 = 0x803BA2F0u + 24u * (u32)t0;
-    if ((u8)a8 == 0) {
-        if (pp_ld_s8(s0 + 1) == 0) {
-            pp_st_u8(s0 + 1, 1);
-            scene_node_hide(pp_ld_u32(CARMDL(t0)), 0, MODEL_I(0xC0));
+    switch (slot) {
+    case 0: mask = 1; break;
+    case 1: mask = 2; break;
+    case 2: mask = 4; break;
+    case 3: mask = 8; break;
+    default: break;   /* the ROM leaves the mask as the frame holds it; slots are 0..3 */
+    }
+    cm = &NAT_AT(car_select_models, car);
+    parts = &NAT_AT(car_part_slots, car);
+    if (alpha == 0) {
+        if (cm->hide_pending == 0) {
+            cm->hide_pending = 1;
+            scene_node_hide(parts->id_0[0], 0, mask);
             return;
         }
-        u32 h = pp_ld_u32(s0 + 4);
-        if (h == 0xFFFFFFFFu) return;
-        pp_st_u16(fp + 0xEA, (u16)t0);
-        if (player_state_get(h) == 0) return;
-        if (pp_ld_s8(s0) == 0) return;
-        CV(0x80390D2Cu, "i", "fe_car_80390D2C", 1, A(MODEL_I(0xEA)));
-        u32 v1 = CARMDL(pp_ld_s16(fp + 0xEA));
-        pp_st_u8(s0, 0);
-        pp_st_u8(s0 + 2, 0);
-        pp_st_u32(s0 + 4, 0xFFFFFFFFu);
-        pp_st_u8(s0 + 3, 0);
-        pp_st_u8(s0 + 8, 0xFF);
-        pp_st_u8(s0 + 9, 0xFF);
-        pp_st_u8(s0 + 0xA, 0xFF);
-        pp_st_u32(s0 + 0xC, 0xFFFFFFFFu);
-        u32 snd = (u32)(s32)pp_ld_s16(v1 + 2);
-        pp_st_u32(fp + 0x6C, v1);
-        pp_st_f32(s0 + 0x14, -1.0f);
-        pp_st_f32(s0 + 0x10, -1.0f);
-        scene_node_release(snd, 1);
-        v1 = pp_ld_u32(fp + 0x6C);
-        pp_st_u32(v1, 0);
-        pp_st_u32(v1 + 4, 0);
-        pp_st_u32(v1 + 8, 0);
-        pp_st_u32(v1 + 0xC, 0);
-        pp_st_u32(v1 + 0x10, 0);
-        pp_st_u32(v1 + 0x14, 0);
-        pp_st_u32(v1 + 0x1C, 0);
-        pp_st_u32(v1 + 0x20, 0);
-        pp_st_u32(v1 + 0x24, 0);
-        pp_st_u32(v1 + 0x28, 0);
+        if (cm->sound == 0xFFFFFFFFu)
+            return;
+        if (player_state_get((s32)cm->sound) == 0)
+            return;
+        if (cm->shown == 0)
+            return;
+        fe_car_snd_release(car);
+        cm->shown = 0;
+        cm->sound_ready = 0;
+        cm->sound = 0xFFFFFFFFu;
+        cm->sound_allocated = 0;
+        cm->paint_r = 0xFF;
+        cm->paint_g = 0xFF;
+        cm->paint_b = 0xFF;
+        cm->tyre = -1;
+        cm->wheel_rear = -1.0f;
+        cm->wheel_front = -1.0f;
+        scene_node_release((s16)parts->id_0[0], 1);
+        parts->id_0[0] = 0;
+        parts->id_0[1] = 0;
+        parts->id_0[2] = 0;
+        parts->id_0[3] = 0;
+        parts->body_10 = 0;
+        parts->node = 0;
+        parts->details_1C_[0] = 0;
+        parts->details_1C_[1] = 0;
+        parts->details_1C_[2] = 0;
+        parts->details_1C_[3] = 0;
         return;
     }
-    if (pp_ld_s8(s0 + 3) == 0) {
-        u32 v = CI(0x80390BC0u, "iii", "fe_car_snd_alloc", 3, A((u32)t0), A((u32)(s32)(s16)pp_rem_s32(t0, 13)), A(s0 + 4));
-        pp_st_u8(s0 + 3, (u8)v);
+    if (cm->sound_allocated == 0) {
+        cm->sound_allocated = (u8)fe_car_snd_alloc(car, (s16)(car % CARS_PER_PLAYER), &cm->sound);
         return;
     }
-    u32 h = pp_ld_u32(s0 + 4);
-    pp_st_u16(fp + 0xEE, (u16)m);
-    pp_st_u16(fp + 0xEA, (u16)t0);
-    if (player_state_get(h) == 0) return;
-    if (pp_ld_s8(s0 + 2) == 0) {
-        s32 c = pp_ld_s16(fp + 0xEA);
-        s32 r = (s16)pp_rem_s32(c, 13);
-        pp_st_u8(s0 + 2, 1);
-        car_model_ids_lookup(c, r, (s32)pp_ld_s16(0x80142B08u + ((u32)c << 1)));
+    if (player_state_get((s32)cm->sound) == 0)
+        return;
+    if (cm->sound_ready == 0) {
+        cm->sound_ready = 1;
+        pp_car_model_ids_lookup(car, (s16)(car % CARS_PER_PLAYER), (s8)NAT_AT(car_model_slot, car));
     }
-    s32 t1 = pp_ld_s16(fp + 0xEA);
-    s32 shown = pp_ld_s8(s0);
-    pp_st_u32(fp + 0x5C, (u32)(s32)(s16)pp_rem_s32(t1, 13));
-    u32 v1;
-    if (shown == 0) {
-        pp_st_u8(s0, 1);
-        pp_st_u8(s0 + 1, 0);
-        car_model_build(t1, MODEL_I(0xC0), 0);
-        v1 = CARMDL(pp_ld_s16(fp + 0xEA));
-        u32 mdl = pp_ld_u32(v1);
-        pp_st_u32(fp + 0x6C, v1);
-        scene_node_show(mdl, 1, MODEL_I(0xC0));
-        v1 = pp_ld_u32(fp + 0x6C);
-        scene_node_hide(pp_ld_u32(v1 + 0x10), 1, MODEL_I(0xC0));
-        u32 c = MODEL_I(0xEA), sl = MODEL_I(0xEE);
-        pp_st_u32(fp + 0x70, s0);
-        CV(0x80390A28u, "ii", "fe_car_wheels", 2, A(c), A(sl));
-        s0 = pp_ld_u32(fp + 0x70);
-        car_part_texture_set(MODEL_I(0x5E), MODEL_I(0xEE), (s32)(s16)a5);
-        t1 = pp_ld_s16(fp + 0xEA);
+    model = (s16)(car % CARS_PER_PLAYER);
+    if (cm->shown == 0) {
+        cm->shown = 1;
+        cm->hide_pending = 0;
+        pp_car_model_build(car, (s16)mask, 0);
+        scene_node_show(parts->id_0[0], 1, mask);
+        scene_node_hide(parts->body_10, 1, mask);
+        fe_car_wheels(car, slot);
+        pp_car_part_texture_set((s16)model, (s16)slot, part_texture);
     }
-    v1 = CARMDL(t1);
-    if (pp_ld_s8(s0 + 1) != 0) {
-        u32 mdl = pp_ld_u32(v1);
-        pp_st_u32(fp + 0x6C, v1);
-        scene_node_show(mdl, 0, MODEL_I(0xC0));
-        v1 = pp_ld_u32(fp + 0x6C);
-        pp_st_u8(s0 + 1, 0);
-        t1 = pp_ld_s16(fp + 0xEA);
+    if (cm->hide_pending != 0) {
+        scene_node_show(parts->id_0[0], 0, mask);
+        cm->hide_pending = 0;
+    }
+    if (!((s32)red == (s8)cm->paint_r && (s32)green == (s8)cm->paint_g && (s32)blue == (s8)cm->paint_b)) {
+        pp_car_paint_palette_build(car, (s16)model, red, green, blue);
+        cm->paint_r = red;
+        cm->paint_g = green;
+        cm->paint_b = blue;
+    }
+    parts_colour = (parts_colour & 0xFFFFFF00u) | alpha;   /* the last byte of the colour word is the alpha */
+    car_parts_color_set(car, &parts_colour);
+    memcpy(pose, mat, sizeof pose);
+    if (unk_801613AB != 0) {
+        f32 scale = NAT_AT(arr_801106C0, unk_801613AB);
+
+        pose[1] = pose[1] * scale;
+        pose[4] = pose[4] * scale;
+        pose[7] = pose[7] * scale;
+    }
+    scene_node_pose_set((s16)parts->id_0[0], pos, pose);
+    tyre = NAT_AT(car_tex_index, CARS_PER_PLAYER * (1 + slot) + model);
+    if (cm->tyre != tyre) {
+        cm->tyre = tyre;
+        if (unk_80156994 == 0 && track_index >= 0 && track_index < 6)
+            pp_scene_node_tex_set((s16)parts->details_1C_[0], addr_of(NAT_AT(texdef_ref, 16).def), -1);
+        else
+            pp_scene_node_tex_set((s16)parts->details_1C_[0], addr_of(NAT_AT(texdef_ref, tyre + 3).def), -1);
+    }
+    if (unk_80156994 == 0) {
+        if (track_index >= 0 && track_index < 6)
+            pp_scene_node_tex_set((s16)parts->details_1C_[0], addr_of(NAT_AT(texdef_ref, 16).def), -1);
     }
     {
-        u32 r = pp_ld_u8(fp + 0xF3), g = pp_ld_u8(fp + 0xF7), b = (u8)a4;
-        if (!((s32)r == pp_ld_s8(s0 + 8) && (s32)g == pp_ld_s8(s0 + 9) && (s32)b == pp_ld_s8(s0 + 0xA))) {
-            pp_st_u32(fp + 0x68, r);
-            pp_st_u32(fp + 0x6C, v1);
-            pp_st_u32(fp + 0x60, b);
-            pp_st_u32(fp + 0x64, g);
-            car_paint_palette_build(t1, MODEL_I(0x5E), r, g, b);
-            u32 x = pp_ld_u32(fp + 0x68), y = pp_ld_u32(fp + 0x64), z = pp_ld_u32(fp + 0x60);
-            v1 = pp_ld_u32(fp + 0x6C);
-            t1 = pp_ld_s16(fp + 0xEA);
-            pp_st_u8(s0 + 8, (u8)x);
-            pp_st_u8(s0 + 9, (u8)y);
-            pp_st_u8(s0 + 0xA, (u8)z);
-        }
-    }
-    pp_st_u32(fp + 0x6C, v1);
-    pp_st_u8(fp + 0xBB, (u8)a8);
-    car_parts_color_set(t1, fp + 0xB8);
-    mat3_copy(a7, fp + 0xC4);
-    {
-        s32 sc = pp_ld_s8(0x801613ABu);
-        v1 = pp_ld_u32(fp + 0x6C);
-        if (sc != 0) {
-            f32 f0 = pp_ld_f32(0x801106C0u + ((u32)sc << 2));
-            f32 x = pp_ld_f32(fp + 0xC8), y = pp_ld_f32(fp + 0xD4), z = pp_ld_f32(fp + 0xE0);
-            pp_st_f32(fp + 0xC8, x * f0);
-            pp_st_f32(fp + 0xD4, y * f0);
-            pp_st_f32(fp + 0xE0, z * f0);
-        }
-    }
-    pp_st_u32(fp + 0x6C, v1);
-    scene_node_pose_set((s32)pp_ld_s16(v1 + 2), a6, fp + 0xC4);
-    {
-        s32 sl = pp_ld_s16(fp + 0xEE);
-        s32 tyre = pp_ld_s8(0x80111589u + 13u * (u32)sl + pp_ld_u32(fp + 0x5C));
-        v1 = pp_ld_u32(fp + 0x6C);
-        if (pp_ld_s32(s0 + 0xC) != tyre) {
-            u32 a1t = LD(car_variant_tex, tyre, tex);
-            pp_st_u32(s0 + 0xC, (u32)tyre);
-            s32 v = LD(g_track_index);
-            pp_st_u32(fp + 0x6C, v1);
-            if (pp_ld_s8(0x80156994u) == 0 && v >= 0 && v < 6)
-                scene_node_tex_set((s32)pp_ld_s16(v1 + 0x1E), pp_ld_u32(0x80143FA8u), 0xFFFFFFFFu);
-            else
-                scene_node_tex_set((s32)pp_ld_s16(v1 + 0x1E), a1t, 0xFFFFFFFFu);
-            v1 = pp_ld_u32(fp + 0x6C);
-        }
-        if (pp_ld_s8(0x80156994u) == 0) {
-            s32 v = LD(g_track_index);
-            if (v >= 0 && v < 6) {
-                pp_st_u32(fp + 0x6C, v1);
-                scene_node_tex_set((s32)pp_ld_s16(v1 + 0x1E), pp_ld_u32(0x80143FA8u), 0xFFFFFFFFu);
-                v1 = pp_ld_u32(fp + 0x6C);
-            }
+        s32 row = CARS_PER_PLAYER * (1 + slot) + model;
+        f32 front = NAT_AT(wheel_scale_front, row);
+
+        if (!(cm->wheel_front == front && cm->wheel_rear == NAT_AT(wheel_scale_rear, row))) {
+            cm->wheel_front = front;
+            cm->wheel_rear = NAT_AT(wheel_scale_rear, row);
+            fe_car_wheels(car, slot);
         }
     }
     {
-        s32 sl = pp_ld_s16(fp + 0xEE);
-        u32 o = 52u * (u32)sl + (pp_ld_u32(fp + 0x5C) << 2);
-        f32 f0 = pp_ld_f32(0x80111310u + o);
-        if (!(pp_ld_f32(s0 + 0x10) == f0 && pp_ld_f32(s0 + 0x14) == pp_ld_f32(0x80111414u + o))) {
-            pp_st_f32(s0 + 0x10, f0);
-            f32 f6 = pp_ld_f32(0x80111414u + o);
-            u32 c = MODEL_I(0xEA);
-            pp_st_u32(fp + 0x6C, v1);
-            pp_st_f32(s0 + 0x14, f6);
-            CV(0x80390A28u, "ii", "fe_car_wheels", 2, A(c), A((u32)sl));
-            v1 = pp_ld_u32(fp + 0x6C);
-        }
-    }
-    {
-        u32 v0 = 0x8012E700u + 68u * pp_ld_u32(v1);
-        u32 f = pp_ld_u32(v0);
-        pp_st_u32(v0 + 4, 0);
-        pp_st_u32(v0, f & ~0x10u);
-        pp_st_u32(v0, f & ~0x10u & ~0x20u);
+        ModelRec *node = &NAT_AT(models, (s32)parts->id_0[0]);
+        u32 flags = node->flags;
+
+        node->lights = 0;
+        node->flags = flags & ~0x10u & ~0x20u;
     }
 }
 
-/* ---- 0x8039ED20 (frame 0x28): tint of player 1's car model --------------
- * flag 1: the word 0x803B3054, else 0x803B3058, into the frame (sp + 0x24 /
- * + 0x20); when the car record (0x80139320 + 64 car, car = s8 0x803B9FD0)
- * has a model (+0 != 0): 0x8008E06C (part, that word) for the model (s16 of
- * +0) and the parts +0x12, +0x16, +0x1E, +0x22, +0x26, +0x2A (the car re-read
- * before each). */
-void fe_car_tint(u32 a0)
+/* ---- 0x8039ED20: tint of player 1's car model ----------------------------
+ * flag 1: the colour car_tint_colours[0], else [1]; when the car (car_select_car[0]) has a model: scene_node_color_set for the model and the parts
+ * (body, node, the four wheels). */
+void fe_car_tint(s32 flag)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    u32 s2 = a0 == 1 ? fp + 0x24 : fp + 0x20;
-    u32 w = pp_ld_u32(a0 == 1 ? 0x803B3054u : 0x803B3058u);
-    u32 v0 = pp_ld_u32(CARMDL(LD(caridx)));
-    pp_st_u32(s2, w);
-    if (v0 == 0) return;
-    static const u8 parts[6] = { 0x12, 0x16, 0x1E, 0x22, 0x26, 0x2A };
-    scene_node_color_set((s32)(s16)v0, s2);
-    for (int k = 0; k < 6; k++)
-        scene_node_color_set((s32)pp_ld_s16(CARMDL(LD(caridx)) + parts[k]), s2);
+    u32 colour = car_tint_colours[flag == 1 ? 0 : 1];
+    const CarPartSlot *parts = &NAT_AT(car_part_slots, car_select_car[0]);
+    s32 node_word = parts->id_0[0];
+    s32 i;
+
+    if (node_word == 0)
+        return;
+    scene_node_color_set((s16)node_word, &colour);
+    scene_node_color_set((s16)parts->body_10, &colour);
+    scene_node_color_set((s16)parts->node, &colour);
+    for (i = 0; i < 4; i++)
+        scene_node_color_set((s16)parts->details_1C_[i], &colour);
 }
 
-/* ---- 0x8039E444 (frame 0x90): the stat bars (one player) ----------------
- * player in s6. The 12-byte vector 0x803B303C -> sp + 0x80. Only with fewer
- * than 2 players and not in game mode 2. Confirmed (0x803BA028 [p] == 1) or
- * the cursor row's kind (0x803BA060 [p][0x803B28B8 [p]]) not 1..5: the 11
- * bars 0x803B2618 + 0x23C p (+0 s16 object != -1): 0x8008AE8C (object, 1,
- * 15), 0x800A7AE4 (object, -1); return. Else (car record s3 = 0x80139320 +
- * 64 car + 0x340 p): no header (0x803B25C8 == -1): string 0x803B85CC
- * (0x80092E2C (id, 0, language - 1, 1)) -> 0x800AB70C (str, part +2, 15,
- * -1, 0) -> 0x803B25C8, 0x8008AE8C (it, 1, 15); else its record (0x8012E708
- * + 68 h) = the part (0x8008B3A0 (s16 +2)). u8 0x803B2880 = 0x800BEA30 () x
- * 255; 0x800A61B0 (sp + 0x80, sp + 0x74, part) and the vector x 10 (trunc)
- * -> u8 0x803B2868..6A and 0x803B2890..92. Bars i 0..10 (kind 0x803B2600 [i]
- * 0..4: option tables 0x80111080 % 5 (row kind 3), 0x80111230 % 3 (5),
- * 0x8011103C % 3 (2), 0x8011119C % 4 (4), 0x80110E78 % 2 (1); the row of
- * this kind under the cursor: scale 0x800BEA30 () x f32 0x803B9628 + 1 and
- * colour 1): value changed (+2): its text sprintf (sp + 0x54, 0x803B25EC
- * [kind], v + 1), the old object released (0x80090254), 0x80092E2C,
- * 0x8008E398 (str, +4, -1, 0) -> +0, 0x8008AE8C (+0, 1, 15), offset (0,
- * 1.0 | 2.0 (one view), 15) at +0x28..+0x30, +2 = v. Placement by bar
- * (jump table 0x803B9640): 0, 1, 10: 0x8008B32C (identity, +4, scale),
- * +0x28 / +0x30 = 0, +0x2C = f32 0x803B9628; 2 / 6, 3 / 7, 5 / 9, 4 / 8: the
- * car part s16 +0x1E / +0x22 / +0x26 / +0x2A (0x8008B3A0): 0x8008B32C (part,
- * +4, scale), +0x28..+0x30 = part +0x24..+0x2C, 2 / 6 and 5 / 9 rotated
- * (0x80090E9C (f32 0x803B966C / 0x803B9670, +4)). Then 0x800A7AE4 (object,
- * s16 0x803B25CA), 0x8008B0D8 (object, 0, 1 << p), 0x800A79B8 (object, 1,
- * 0x803B2858 + 40 colour). */
-static u32 stat_value(u32 tbl, u32 s6, u32 s7, u32 fpr, s32 want, s32 *s4, f32 *f20, f32 f22, f32 f24)
+/* ---- 0x8039E444: the stat bars (one player) ------------------------------
+ * Only with fewer than 2 players and not in game mode 2. Confirmed, or the cursor row's kind not 1..5: the 11 bars (node != -1) are hidden and
+ * unparented. Else (the player's car part slot): no header yet: the header node is made from the title text, else its transform is the car's
+ * body transform; the panel light's direction is the axis rotated into the car's frame; the bars i 0..10 (kind 0..4: engine, frame, transmission,
+ * tyres, colour; the row of the kind under the cursor: scale text_scale * gain + 1 and light 1): a changed value (the current option of the car
+ * for the player, modulo the option count) rebuilds the text node; the placement by bar (0, 1, 10: identity scaled on the panel; 2 / 6, 3 / 7, 5 / 9,
+ * 4 / 8: on a wheel or body part of the car, 2 / 6 and 5 / 9 turned); then the bar is parented to the header and shown with the light of its kind. */
+static void stat_value(const s8 *current, s32 player, s32 car, s32 option_count, s32 want_kind, s32 *selected, f32 *scale, s32 *value)
 {
-    u32 row = pp_ld_u32(fpr);
-    u32 s1 = tbl + 13u * s6;
-    if (pp_ld_s32(s7 + (row << 2)) == want) {
-        *s4 = 1;
-        f32 f0 = text_scale_get();
-        *f20 = f0 * f24 + f22;
+    s32 row = (s32)NAT_AT(car_select_cursor_row, player);
+
+    if (NAT_AT(car_select_rows, player).kind[row] == want_kind) {
+        f32 s = pp_text_scale_get();
+
+        *selected = 1;
+        *scale = s * car_stat_gain + 1.0f;
     }
-    return s1;
+    *value = (s16)(current[NAT_IDX(CARS_PER_PLAYER * player + car, 4 * CARS_PER_PLAYER)] % option_count);
 }
-static void stat_place(u32 s0, u32 s3, s32 part_off, f32 f20, int rot, u32 rot_c)
+
+static void stat_place(StatBar *bar, const CarPartSlot *parts, s32 part, f32 scale, int turn, f32 turn_angle)
 {
-    u32 s1 = s0 + 4;
-    u32 v0 = scene_node_matrix_get((s32)pp_ld_s16(s3 + (u32)part_off));
-    mat3_scale(v0, s1, f20);
-    v0 = scene_node_matrix_get((s32)pp_ld_s16(s3 + (u32)part_off));
-    pp_st_f32(s0 + 0x28, pp_ld_f32(v0 + 0x24));
-    v0 = scene_node_matrix_get((s32)pp_ld_s16(s3 + (u32)part_off));
-    pp_st_f32(s0 + 0x2C, pp_ld_f32(v0 + 0x28));
-    v0 = scene_node_matrix_get((s32)pp_ld_s16(s3 + (u32)part_off));
-    pp_st_f32(s0 + 0x30, pp_ld_f32(v0 + 0x2C));
-    if (rot) mat3_rotate_y(pp_ld_f32(rot_c), s1);
+    s16 node = (s16)parts->details_1C_[part];
+
+    mat3_scale((const f32 (*)[3])scene_node_obj_f32(node, 0), MATRIX(bar->xf.m), scale);
+    bar->xf.pos_x = *scene_node_obj_f32(node, 36);
+    bar->xf.pos_y = *scene_node_obj_f32(node, 40);
+    bar->xf.pos_z = *scene_node_obj_f32(node, 44);
+    if (turn)
+        mat3_rotate_y(turn_angle, MATRIX(bar->xf.m));
 }
-void fe_car_stats(u32 s6)
+
+void fe_car_stats(s32 player)
 {
-    PP_FRAME_ROM(fp, 0x90);
-    u32 s1 = fp + 0x80;
-    pp_st_u32(s1, pp_ld_u32(0x803B303Cu));
-    pp_st_u32(s1 + 4, pp_ld_u32(0x803B3040u));
-    pp_st_u32(s1 + 8, pp_ld_u32(0x803B3044u));
-    if (!(LD(g_num_humans) < 2)) return;
-    if (LD(g_game_mode) == 2) return;
-    u32 fpr = 0, s7 = 0;
-    int show = 0;
-    if (pp_ld_s8(0x803BA028u + s6) != 1) {
-        fpr = 4u * s6 + 0x803B28B8u;
-        s7 = 0x4Cu * s6 + 0x803BA060u;
-        s32 kind = pp_ld_s32(s7 + (pp_ld_u32(fpr) << 2));
+    f32 axis[3];
+    f32 probe[3];
+    s32 show = 0;
+    s32 car;
+    const CarPartSlot *parts;
+    s32 i;
+
+    axis[0] = car_stat_axis[0];
+    axis[1] = car_stat_axis[1];
+    axis[2] = car_stat_axis[2];
+    if (!(num_humans < 2))
+        return;
+    if (game_mode == 2)
+        return;
+    if (NAT_AT(car_select_confirmed, player) != 1) {
+        s32 kind = NAT_AT(car_select_rows, player).kind[NAT_AT(car_select_cursor_row, player)];
+
         show = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5;
     }
     if (!show) {
-        u32 s0 = 0x23Cu * s6 + 0x803B2618u;
-        for (u32 k = 0; k != 0x23C; k += 0x34, s0 += 0x34) {
-            s32 o = pp_ld_s16(s0);
-            if (o == -1) continue;
-            scene_node_hide(o, 1, 0xF);
-            scene_node_reparent((s32)pp_ld_s16(s0), 0xFFFFFFFFu);
+        for (i = 0; i < 11; i++) {
+            StatBar *bar = &NAT_AT(car_stat_bars, 11 * player + i);
+
+            if (bar->node == -1)
+                continue;
+            scene_node_hide(bar->node, 1, ALL_VIEWS);
+            scene_node_reparent(bar->node, -1);
         }
         return;
     }
-    u32 s5 = s6 + 0x803B9FD0u;
-    u32 s3 = ((u32)(s32)pp_ld_s8(s5) << 6) + 0x340u * s6 + 0x80139320u;
-    if (pp_ld_s32(0x803B25C8u) == -1) {
-        s32 lang = (s8)(LD(g_lang) - 1);
-        u32 str = res_record_find_by_name(0x803B85CCu, 0, lang, 1);
-        u32 part = scene_node_matrix_get((s32)pp_ld_s16(s3 + 2));
-        u32 h = scene_node_create_for_views(str, part, 0xF, 0xFFFFFFFFu, 0);
-        pp_st_u32(0x803B25C8u, h);
-        scene_node_hide(h, 1, 0xF);
+    car = NAT_AT(car_select_car, player);
+    parts = &NAT_AT(car_part_slots, car + CARS_PER_PLAYER * player);
+    if (car_stat_header == -1) {
+        s32 language = (s8)(lang.unk_0_0 - 1);
+        s32 title = pp_res_record_find_by_name(car_stat_title_name, 0, (s8)language, 1);
+        u32 header = scene_node_create_for_views((u32)title, (u32)addr_of(NAT_AT(models, (s16)parts->id_0[0]).obj), ALL_VIEWS, 0xFFFFFFFFu, 0);
+
+        car_stat_header = (s32)header;
+        scene_node_hide((s32)header, 1, ALL_VIEWS);
     } else {
-        u32 part = scene_node_matrix_get((s32)pp_ld_s16(s3 + 2));
-        ST(models, pp_ld_u32(0x803B25C8u), obj, part);
+        NAT_AT(models, car_stat_header).obj = NAT_AT(models, (s16)parts->id_0[0]).obj;
+    }
+    car_stat_lights[1].ambient[0] = (u8)pp_f2i_u32(pp_text_scale_get() * 255.0f);
+    mat3_mul_vec3(axis, probe, scene_node_obj_f32((s16)parts->id_0[0], 0));
+    {
+        u8 dir_x = (u8)pp_f2i_s32(axis[0] * 10.0f);
+        u8 dir_y = (u8)pp_f2i_s32(axis[1] * 10.0f);
+        u8 dir_z = (u8)pp_f2i_s32(axis[2] * 10.0f);
+
+        car_stat_lights[0].light[0].raw[8] = dir_x;
+        car_stat_lights[0].light[0].raw[9] = dir_y;
+        car_stat_lights[0].light[0].raw[10] = dir_z;
+        car_stat_lights[1].light[0].raw[8] = dir_x;
+        car_stat_lights[1].light[0].raw[9] = dir_y;
+        car_stat_lights[1].light[0].raw[10] = dir_z;
     }
     {
-        f32 f0 = text_scale_get();
-        pp_st_u8(0x803B2880u, (u8)pp_f2i_u32(f0 * 255.0f));
-    }
-    {
-        u32 part = scene_node_matrix_get((s32)pp_ld_s16(s3 + 2));
-        mat3_mul_vec3(s1, fp + 0x74, part);
-    }
-    f32 vx = pp_ld_f32(fp + 0x80) * 10.0f, vy = pp_ld_f32(fp + 0x84) * 10.0f, vz = pp_ld_f32(fp + 0x88) * 10.0f;
-    u32 s0 = 0x23Cu * s6 + 0x803B2618u;
-    u8 bx = (u8)pp_f2i_s32(vx), by = (u8)pp_f2i_s32(vy), bz = (u8)pp_f2i_s32(vz);
-    pp_st_u8(0x803B2868u, bx);
-    pp_st_u8(0x803B2869u, by);
-    pp_st_u32(fp + 0x8C, 0);
-    pp_st_u8(0x803B286Au, bz);
-    pp_st_u8(0x803B2890u, bx);
-    pp_st_u8(0x803B2891u, by);
-    pp_st_u8(0x803B2892u, bz);
-    const f32 f30 = 0.0f, f26 = 0.0f, f28 = 15.0f, f22 = 1.0f;
-    f32 f24 = pp_ld_f32(0x803B9628u);
-    pp_st_u32(fp + 0x30, 0x803B2600u);
-    pp_st_u32(fp + 0x28, 1u << (s6 & 31));
-    do {
-        u32 kp = pp_ld_u32(fp + 0x30);
-        s32 s2 = -1, s4 = 0;
-        f32 f20 = f22;
-        u32 kind = pp_ld_u16(kp);
-        u32 sv = 0;
-        int md = 0;
-        switch (kind < 5 ? kind : 5) {   /* jump table 0x803B962C */
-        case 0: sv = stat_value(0x80111080u, s6, s7, fpr, 3, &s4, &f20, f22, f24); md = 5; break;
-        case 1: sv = stat_value(0x80111230u, s6, s7, fpr, 5, &s4, &f20, f22, f24); md = 3; break;
-        case 2: sv = stat_value(0x8011103Cu, s6, s7, fpr, 2, &s4, &f20, f22, f24); md = 3; break;
-        case 3: sv = stat_value(0x8011119Cu, s6, s7, fpr, 4, &s4, &f20, f22, f24); md = 4; break;
-        case 4: sv = stat_value(0x80110E78u, s6, s7, fpr, 1, &s4, &f20, f22, f24); md = 2; break;
-        default: break;
-        }
-        if (md) s2 = (s16)pp_rem_s32(pp_ld_s8(sv + (u32)(s32)pp_ld_s8(s5) + 0xD), md);
-        if (s2 != pp_ld_s16(s0 + 2)) {
-            u32 s1b = s0 + 4;
-            rom_sprintf(fp + 0x54, pp_ld_u32(0x803B25ECu + ((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x30)) << 2)), s2 + 1);
-            s32 o = pp_ld_s16(s0);
-            if (o != -1) {
-                scene_node_release_one(o);
-                pp_st_u16(s0, 0xFFFF);
-                pp_st_u16(s0 + 2, 0xFFFF);
+        const f32 off_x = 0.0f, off_one = 1.0f, off_far = 15.0f;
+        const f32 gain = car_stat_gain;
+        const u32 view_mask = 1u << (player & 31);
+
+        for (i = 0; i < 11; i++) {
+            StatBar *bar = &NAT_AT(car_stat_bars, 11 * player + i);
+            u32 kind = NAT_AT(car_stat_bar_kind, i);
+            s32 selected = 0;
+            s32 value = -1;
+            f32 scale = off_one;
+
+            switch (kind < 5 ? kind : 5) {
+            case 0: stat_value(car_engine.current, player, car, 5, 3, &selected, &scale, &value); break;
+            case 1: stat_value(car_frame.current, player, car, 3, 5, &selected, &scale, &value); break;
+            case 2: stat_value(car_trans.current, player, car, 3, 2, &selected, &scale, &value); break;
+            case 3: stat_value(car_tire.current, player, car, 4, 4, &selected, &scale, &value); break;
+            case 4: stat_value(car_colour.current, player, car, 2, 1, &selected, &scale, &value); break;
+            default: break;
             }
-            s32 lang = (s8)(LD(g_lang) - 1);
-            u32 str = res_record_find_by_name(fp + 0x54, 0, lang, 1);
-            /* 0x8008E398 returns 0x8008E26C's v0 (registry sig says 'v') */
-            u32 obj = sign_extend_call(str, s1b, 0xFFFFFFFFu, 0);
-            pp_st_u16(s0, (u16)obj);
-            scene_node_hide((s32)pp_ld_s16(s0), 1, 0xF);
-            if (LD(g_nplayers) == 1) {
-                pp_st_f32(s0 + 0x28, f26);
-                pp_st_f32(s0 + 0x2C, f22);
-                pp_st_f32(s0 + 0x30, f28);
-            } else {
-                pp_st_f32(s0 + 0x28, f26);
-                pp_st_f32(s0 + 0x30, f28);
-                pp_st_f32(s0 + 0x2C, 2.0f);
+            if (value != bar->value) {
+                u8 text[64];
+                s32 language;
+                s32 title;
+                u32 node;
+                u32 text_addr;
+
+                nat_sprintf((char *)text, (const char *)nat_ptr(NAT_AT(car_stat_format, (s16)kind)), value + 1);
+                if (bar->node != -1) {
+                    scene_node_release_one(bar->node);
+                    bar->node = (s16)0xFFFF;
+                    bar->value = (s16)0xFFFF;
+                }
+                language = (s8)(lang.unk_0_0 - 1);
+                text_addr = nat_local_addr(text, sizeof text);
+                (void)text_addr;
+                title = pp_res_record_find_by_name(text, 0, (s8)language, 1);
+                nat_local_release(text);
+                /* 0x8008E398 returns 0x8008E26C's v0 (registry sig says 'v') */
+                node = sign_extend_call((u32)title, (u32)addr_of(&bar->xf), 0xFFFFFFFFu, 0);
+                bar->node = (s16)node;
+                scene_node_hide(bar->node, 1, ALL_VIEWS);
+                if (nplayers == 1) {
+                    bar->xf.pos_x = off_x;
+                    bar->xf.pos_y = off_one;
+                    bar->xf.pos_z = off_far;
+                } else {
+                    bar->xf.pos_x = off_x;
+                    bar->xf.pos_z = off_far;
+                    bar->xf.pos_y = 2.0f;
+                }
+                bar->value = (s16)value;
             }
-            pp_st_u16(s0 + 2, (u16)s2);
+            switch (i < 11 ? i : 11) {
+            case 0: case 1: case 10:
+                mat3_scale(IDENTITY, MATRIX(bar->xf.m), scale);
+                bar->xf.pos_x = off_x;
+                bar->xf.pos_z = off_x;
+                bar->xf.pos_y = gain;
+                break;
+            case 2: case 6: stat_place(bar, parts, 0, scale, 1, car_stat_turn_a); break;
+            case 3: case 7: stat_place(bar, parts, 1, scale, 0, 0.0f); break;
+            case 5: case 9: stat_place(bar, parts, 2, scale, 1, car_stat_turn_b); break;
+            case 4: case 8: stat_place(bar, parts, 3, scale, 0, 0.0f); break;
+            default: break;
+            }
+            scene_node_reparent(bar->node, (s16)car_stat_header);
+            scene_node_show(bar->node, 0, view_mask);
+            scene_node_fields_1a_1c_set(bar->node, 1, (u32)addr_of(&car_stat_lights[selected]));
         }
-        u32 i = pp_ld_u32(fp + 0x8C);
-        switch (i < 11 ? i : 11) {   /* jump table 0x803B9640 */
-        case 0: case 1: case 10:
-            mat3_scale(IDMTX, s0 + 4, f20);
-            pp_st_f32(s0 + 0x28, f30);
-            pp_st_f32(s0 + 0x30, f30);
-            pp_st_f32(s0 + 0x2C, f24);
-            break;
-        case 2: case 6: stat_place(s0, s3, 0x1E, f20, 1, 0x803B966Cu); break;
-        case 3: case 7: stat_place(s0, s3, 0x22, f20, 0, 0); break;
-        case 5: case 9: stat_place(s0, s3, 0x26, f20, 1, 0x803B9670u); break;
-        case 4: case 8: stat_place(s0, s3, 0x2A, f20, 0, 0); break;
-        default: break;
-        }
-        scene_node_reparent((s32)pp_ld_s16(s0), (s32)pp_ld_s16(0x803B25CAu));
-        scene_node_show((s32)pp_ld_s16(s0), 0, pp_ld_u32(fp + 0x28));
-        scene_node_fields_1a_1c_set((s32)pp_ld_s16(s0), 1, 0x803B2858u + 40u * (u32)s4);
-        u32 ni = pp_ld_u32(fp + 0x8C) + 1;
-        pp_st_u32(fp + 0x30, pp_ld_u32(fp + 0x30) + 2);
-        pp_st_u32(fp + 0x8C, ni);
-        s0 += 0x34;
-        if (ni == 11) break;
-    } while (1);
+    }
 }
 
-/* ---- 0x8039EF08 (frame 0xF8): car select, every frame -------------------
- * Per player p, per car-list entry k (0x803B9BC8 + 0x9C p + 12 k, length s16
- * 0x803BA020 [p]): the highlight +0 rises by 5 x dt to 1.0 on the selected
- * entry (s8 0x803B9FD4 [p]), else falls to 0. The heading +4: confirmed
- * (0x803BA028 [p]): the spin settles (10 - frame counter < 2: f32
- * 0x803B9680; else - 0x803B9684, wrapped to (-pi, pi], minus 1 / (9 - frames)
- * of itself, + 0x803B9688); else on a row of kind 11 (the turntable) it eases
- * to 0 (steps 0x803B9694.. x dt x 4 by quadrant, + 0x803B96B8), otherwise it
- * spins (+ 0x803B96BC x dt, wrapped below 2 pi). The entry's matrix (sp +
- * 0xD4): 0x8008B32C (identity, 2.5), 0x80090F44 (0x803B96C0),
- * 0x80090E9C (heading); its position (sp + 0xC0: 0, f32 0x803B96C4..D0 by
- * car % 13 == 10 and one view, 40.5); 0x80390DCC (car, p, colour (battle
- * team colour or the car's colour bytes), s16 0x803B28B0 [p], sp + 0xC0, sp +
- * 0xD4, highlight x 255). With fewer than 3 players (not mode 2) the mirror
- * model in slot 2 (p 0) / 3: car + 0x1A, matrix sp + 0x90 (x 1.2, 0x8009EA68
- * (0x803B96D4)), position x f32 0x803B96D8 (y - 4.0 | 2.5), alpha / 1.5. On
- * the selected entry: the two name-board matrices 0x803B9E40 + 0x60 p
- * (scaled 1.3, rotated by 0x803B96DC / E0 and the heading, offsets by the
- * view count), and in mode 2 the extra slots 1..0x803BA00C: the car of the
- * slot's node (+0 -> +0x28 -> +0 -> +8) when it changed from the shown one
- * (s16 0x803BA018 [k], -1 none: the old model hidden first, alpha 0): its
- * entry's car id = 13 k + car, option bytes 0x801111A9 / 0x80111589, floats
- * 0x80111310 / 0x80111414 = v / 100 + 0.75 from the node's +0xC / +0x12 /
- * +0x14 / +0x15, the model shown (colour +0xF..+0x11, alpha 0xFF). After
- * the list, one player not in mode 2: 0x8039ED20 (player 1 not confirmed
- * and his row kind 1..5), 0x8039E444 (p). */
-static void wrap_pi(u32 a, f32 *f0, f32 f20, f32 f22, f32 f24)
+/* ---- 0x8039EF08: car select, every frame ---------------------------------
+ * Per player p, per car-list entry k (car_select_entries[13 p + k], length car_select_count[p]): the highlight rises by 5 x dt to 1.0 on the selected
+ * entry (car_select_list_index[p]), else falls to 0. The heading: confirmed (car_select_confirmed[p]): the spin settles (10 - frame counter < 2: the settle
+ * heading; else minus the confirm step, wrapped to (-pi, pi], minus 1 / (9 - frames) of itself, plus the confirm offset); else on a row of kind 11 (the turntable)
+ * it eases to 0 (rates by quadrant x dt x 4, plus the turntable bias), otherwise it spins (plus the spin rate x dt, wrapped below 2 pi). The entry's matrix: scale 2.5,
+ * rotated by the tilt and the heading; its position (0, y by car % 13 == 10 and one view, 40.5); fe_car_model (car, p, colour (battle team colour or the car's paint),
+ * part texture, position, matrix, highlight x 255). With fewer than 3 players (not mode 2) the mirror model in slot 2 (p 0) / 3: car id + 0x1A, matrix scaled 1.2
+ * and rolled, position scaled and lowered, alpha / 1.5. On the selected entry: the two name board transforms (scaled 1.3, tilted, rotated by the heading, placed by the view
+ * count), and in mode 2 the extra slots 1..car_select_slot_last: the car of the slot's ghost when it changed from the shown one (-1 none: the old model
+ * hidden first, alpha 0): its option bytes, wheel scales from the ghost header, the model shown. After the list, one player not in mode 2: fe_car_tint (player 1 not
+ * confirmed and his row kind 1..5), fe_car_stats (p). */
+static f32 wrap_angle(f32 a, f32 two_pi, f32 pi, f32 neg_pi)
 {
-    while (f22 < *f0) { pp_st_f32(a, *f0 - f20); *f0 = pp_ld_f32(a); }
-    while (*f0 <= f24) { pp_st_f32(a, *f0 + f20); *f0 = pp_ld_f32(a); }
+    while (pi < a) a = a - two_pi;
+    while (a <= neg_pi) a = a + two_pi;
+    return a;
 }
-#define MDL(...) CV(0x80390DCCu, "iiiiiiiii", "fe_car_model", 9, __VA_ARGS__)
+
+static void entry_model(s32 car, s32 slot, s32 player, f32 *pos, f32 *mat, u32 alpha)
+{
+    s32 r = car % CARS_PER_PLAYER;
+    u8 red, green;
+    s32 blue;
+
+    if (game_mode == 6 && cheats.battle_paint_shop_value == 0) {
+        u8 team = NAT_AT(rgb_four, NAT_AT(team_table, player));
+
+        red = green = team;
+        blue = team;
+    } else {
+        s32 o = CARS_PER_PLAYER * player + r;
+
+        red = NAT_AT(car_paint_red, o);
+        green = NAT_AT(car_paint_green, o);
+        blue = NAT_AT(car_paint_blue, o);
+    }
+    fe_car_model((s16)car, (s16)slot, red, green, (u8)blue, NAT_AT(car_select_part_texture, player), pos, mat, (u8)alpha);
+}
+
 void fe_car_frame(void)
 {
-    PP_FRAME_ROM(fp, 0xF8);
-    s32 npl = LD(g_num_humans);
-    if (npl <= 0) return;
+    s32 players = num_humans;
     s32 p = 0;
-    f32 f24 = pp_ld_f32(0x803B9674u), f22 = pp_ld_f32(0x803B9678u);
-    const u32 s7 = 0x803B9BC8u;
-    f32 f20 = pp_ld_f32(0x803B967Cu);
-    pp_st_u32(fp + 0x5C, 0x803BA020u);
-    pp_st_u32(fp + 0x60, 0);
-    const u32 s5 = fp + 0xC0, s4 = fp + 0xD4;
+    f32 neg_pi = car_select_neg_pi;
+    f32 pi = car_select_pi;
+    f32 two_pi = car_select_two_pi;
+
+    if (players <= 0)
+        return;
     do {
-        pp_st_u32(fp + 0xD0, 0);
-        if (pp_ld_s16(pp_ld_u32(fp + 0x5C)) > 0) {
-            pp_st_u32(fp + 0x50, (u32)p + 0x803BA028u);
-            pp_st_u32(fp + 0x64, (u32)p + 0x803B9FD4u);
-            u32 s3 = s7 + 0x9Cu * (u32)p;
-            pp_st_u32(fp + 0x40, pp_ld_u32(fp + 0x60) + 0x803B28B0u);
-            pp_st_u32(fp + 0x44, (u32)(s32)(s16)p);
-            pp_st_u32(fp + 0x58, 0);
+        s32 count = NAT_AT(car_select_count, p);
+
+        if (count > 0) {
+            s32 k = 0;
+
             do {
+                CarSelectEntry *entry = &NAT_AT(car_select_entries, CARS_PER_PLAYER * p + k);
+                f32 mat[9];
+                f32 pos[3];
+                s32 car;
+                s32 r;
+                s32 alpha;
+
                 /* highlight */
-                if (pp_ld_s32(fp + 0xD0) == pp_ld_s8(pp_ld_u32(fp + 0x64))) {
-                    pp_st_f32(s3, pp_ld_f32(s3) + 5.0f * LD(tick_dt));
-                    if (1.0f < pp_ld_f32(s3)) pp_st_f32(s3, 1.0f);
+                if (k == NAT_AT(car_select_list_index, p)) {
+                    entry->highlight = entry->highlight + 5.0f * tick_dt;
+                    if (1.0f < entry->highlight) entry->highlight = 1.0f;
                 } else {
-                    pp_st_f32(s3, pp_ld_f32(s3) - 5.0f * LD(tick_dt));
-                    if (pp_ld_f32(s3) < 0.0f) pp_st_f32(s3, 0.0f);
+                    entry->highlight = entry->highlight - 5.0f * tick_dt;
+                    if (entry->highlight < 0.0f) entry->highlight = 0.0f;
                 }
                 /* heading */
-                u32 h = s3 + 4;
-                if (pp_ld_s8(pp_ld_u32(fp + 0x50)) != 0) {
-                    s32 v0 = 10 - pp_ld_s32(0x803BA030u);
-                    if (v0 < 2) pp_st_f32(h, pp_ld_f32(0x803B9680u));
-                    else {
-                        pp_st_f32(h, pp_ld_f32(h) - pp_ld_f32(0x803B9684u));
-                        f32 f6 = (f32)(v0 - 1);
-                        f32 f0 = pp_ld_f32(h);
-                        wrap_pi(h, &f0, f20, f22, f24);
-                        f32 q = f0 / f6;
-                        pp_st_f32(h, f0 - q);
-                        pp_st_f32(h, pp_ld_f32(h) + pp_ld_f32(0x803B9688u));
-                    }
-                } else if (pp_ld_s32(0x803BA060u + 0x4Cu * (u32)p + (pp_ld_u32(0x803B28B8u + 4u * (u32)p) << 2)) != 11) {
-                    pp_st_f32(h, pp_ld_f32(h) + pp_ld_f32(0x803B96BCu) * LD(tick_dt));
-                    f32 f0 = pp_ld_f32(h);
-                    if (f20 <= f0) pp_st_f32(h, f0 - f20);
-                } else {
-                    pp_st_f32(h, pp_ld_f32(h) - pp_ld_f32(0x803B968Cu));
-                    f32 f0 = pp_ld_f32(h);
-                    wrap_pi(h, &f0, f20, f22, f24);
-                    if (pp_ld_f32(0x803B9690u) < f0) {
-                        f32 f12 = f22 - f0, f2;
-                        if (pp_ld_f32(0x803B9694u) * LD(tick_dt) * 4.0f < f12) f2 = pp_ld_f32(0x803B9698u) * LD(tick_dt) * 4.0f;
-                        else f2 = f12;
-                        pp_st_f32(h, f0 + f2);
-                    } else if (f0 < pp_ld_f32(0x803B969Cu)) {
-                        f32 f12 = f0 + f22, f2;
-                        if (pp_ld_f32(0x803B96A0u) * LD(tick_dt) * 4.0f < f12) f2 = pp_ld_f32(0x803B96A4u) * LD(tick_dt) * 4.0f;
-                        else f2 = f12;
-                        pp_st_f32(h, f0 - f2);
-                    } else if (0.0f < f0) {
-                        f32 f2;
-                        if (pp_ld_f32(0x803B96A8u) * LD(tick_dt) * 4.0f < f0) f2 = pp_ld_f32(0x803B96ACu) * LD(tick_dt) * 4.0f;
-                        else f2 = f0;
-                        pp_st_f32(h, f0 - f2);
+                if (NAT_AT(car_select_confirmed, p) != 0) {
+                    s32 frames = 10 - (s32)car_select_confirm_frames;
+
+                    if (frames < 2) {
+                        entry->heading = car_select_settle_heading;
                     } else {
-                        f32 f12 = -f0, f2;
-                        if (pp_ld_f32(0x803B96B0u) * LD(tick_dt) * 4.0f < f12) f2 = pp_ld_f32(0x803B96B4u) * LD(tick_dt) * 4.0f;
-                        else f2 = f12;
-                        pp_st_f32(h, f0 + f2);
+                        f32 h = entry->heading - car_select_confirm_step;
+                        f32 divisor = (f32)(frames - 1);
+                        f32 quotient;
+
+                        h = wrap_angle(h, two_pi, pi, neg_pi);
+                        quotient = h / divisor;
+                        entry->heading = h - quotient;
+                        entry->heading = entry->heading + car_select_confirm_offset;
                     }
-                    pp_st_f32(h, pp_ld_f32(h) + pp_ld_f32(0x803B96B8u));
+                } else if (NAT_AT(car_select_rows, p).kind[NAT_AT(car_select_cursor_row, p)] != 11) {
+                    f32 h = entry->heading + car_select_spin_rate * tick_dt;
+
+                    if (two_pi <= h) h = h - two_pi;
+                    entry->heading = h;
+                } else {
+                    f32 h = entry->heading - car_turntable_bias_in;
+                    f32 delta;
+
+                    h = wrap_angle(h, two_pi, pi, neg_pi);
+                    if (car_turntable_upper < h) {
+                        f32 to_go = pi - h;
+
+                        if (car_turntable_rate_a1 * tick_dt * 4.0f < to_go) delta = car_turntable_rate_a2 * tick_dt * 4.0f;
+                        else delta = to_go;
+                        h = h + delta;
+                    } else if (h < car_turntable_lower) {
+                        f32 to_go = h + pi;
+
+                        if (car_turntable_rate_b1 * tick_dt * 4.0f < to_go) delta = car_turntable_rate_b2 * tick_dt * 4.0f;
+                        else delta = to_go;
+                        h = h - delta;
+                    } else if (0.0f < h) {
+                        if (car_turntable_rate_c1 * tick_dt * 4.0f < h) delta = car_turntable_rate_c2 * tick_dt * 4.0f;
+                        else delta = h;
+                        h = h - delta;
+                    } else {
+                        f32 to_go = -h;
+
+                        if (car_turntable_rate_d1 * tick_dt * 4.0f < to_go) delta = car_turntable_rate_d2 * tick_dt * 4.0f;
+                        else delta = to_go;
+                        h = h + delta;
+                    }
+                    entry->heading = h + car_turntable_bias_out;
                 }
                 /* the entry's model */
-                mat3_scale(IDMTX, s4, 2.5f);
-                mat3_rotate_x(pp_ld_f32(0x803B96C0u), s4);
-                mat3_rotate_y(pp_ld_f32(h), s4);
-                s32 car = pp_ld_s8(s3 + 9);
-                s32 r = pp_rem_s32(car, 13);
-                {
-                    u32 c = r == 10 ? (LD(g_nplayers) == 1 ? 0x803B96C4u : 0x803B96C8u)
-                                    : (LD(g_nplayers) == 1 ? 0x803B96CCu : 0x803B96D0u);
-                    f32 y = pp_ld_f32(c);
-                    pp_st_f32(fp + 0xC0, 0.0f);
-                    pp_st_f32(fp + 0xC4, y);
-                    pp_st_f32(fp + 0xC8, 40.5f);
-                }
-                u32 s1 = pp_f2i_u32(pp_ld_f32(s3) * 255.0f) & 0xFFu;
-                if (LD(g_game_mode) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
-                    u32 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
-                    MDL(A((u32)car), A((u32)(s32)pp_ld_s16(fp + 0x46)), A(c), A(c), A(c), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))),
-                        A(s5), A(s4), A(s1));
-                } else {
-                    u32 o = 13u * (u32)p + (u32)r;
-                    MDL(A((u32)car), A((u32)(s32)pp_ld_s16(fp + 0x46)), A(pp_ld_u8(0x80111611u + o)), A(pp_ld_u8(0x80111655u + o)),
-                        A((u32)(s32)pp_ld_s8(0x80111699u + o)), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))), A(s5), A(s4), A(s1));
-                }
+                mat3_scale(IDENTITY, MATRIX(mat), 2.5f);
+                mat3_rotate_x(car_select_tilt, MATRIX(mat));
+                mat3_rotate_y(entry->heading, MATRIX(mat));
+                car = entry->car;
+                r = car % CARS_PER_PLAYER;
+                pos[0] = 0.0f;
+                pos[1] = r == 10 ? (nplayers == 1 ? car_select_y_hatch_single : car_select_y_hatch_split)
+                                 : (nplayers == 1 ? car_select_y_single : car_select_y_split);
+                pos[2] = 40.5f;
+                alpha = (s32)(pp_f2i_u32(entry->highlight * 255.0f) & 0xFFu);
+                entry_model(car, p, p, pos, mat, (u32)alpha);
                 /* the mirror model (fewer than 3 players) */
-                if (LD(g_num_humans) < 3 && LD(g_game_mode) != 2) {
-                    s32 s0 = p != 0 ? 3 : 2;
-                    mat3_scale(s4, fp + 0x90, 1.2f);
-                    mat3_rotate_z(pp_ld_f32(0x803B96D4u), fp + 0x90);
-                    s32 c2 = pp_ld_s8(s3 + 9);
-                    f32 f2 = pp_ld_f32(0x803B96D8u);
-                    f32 x = pp_ld_f32(fp + 0xC0), y = pp_ld_f32(fp + 0xC4), z = pp_ld_f32(fp + 0xC8);
-                    s32 r2 = pp_rem_s32(c2, 13);
-                    pp_st_f32(fp + 0x84, x * f2);
-                    f32 f0 = y * f2;
-                    pp_st_f32(fp + 0x8C, z * f2);
-                    pp_st_f32(fp + 0x88, r2 == 10 ? f0 - 4.0f : f0 - 2.5f);
-                    u32 v1 = s7 + 0x9Cu * (u32)s0 + pp_ld_u32(fp + 0x58);
-                    pp_st_u8(v1 + 9, (u8)(c2 + 0x1A));
-                    f32 fa = (f32)(s32)s1;
-                    if ((s32)s1 < 0) fa += 4294967296.0f;
-                    if (LD(g_game_mode) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
-                        u32 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
-                        u32 al = pp_f2i_u32(fa / 1.5f);
-                        MDL(A((u32)(s32)pp_ld_s8(v1 + 9)), A((u32)s0), A(c), A(c), A(c), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))),
-                            A(fp + 0x84), A(fp + 0x90), A(al));
-                    } else {
-                        u32 o = 13u * (u32)p + (u32)pp_rem_s32(pp_ld_s8(s3 + 9), 13);
-                        u32 cr = pp_ld_u8(0x80111611u + o), cg = pp_ld_u8(0x80111655u + o);
-                        u32 cb = (u32)(s32)pp_ld_s8(0x80111699u + o);
-                        u32 al = pp_f2i_u32(fa / 1.5f);
-                        MDL(A((u32)(s32)pp_ld_s8(v1 + 9)), A((u32)s0), A(cr), A(cg), A(cb), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))),
-                            A(fp + 0x84), A(fp + 0x90), A(al));
-                    }
+                if (num_humans < 3 && game_mode != 2) {
+                    s32 mirror_slot = p != 0 ? 3 : 2;
+                    f32 mirror[9];
+                    f32 mirror_pos[3];
+                    f32 scale;
+                    f32 lowered;
+                    CarSelectEntry *mirror_entry;
+                    f32 fa;
+
+                    mat3_scale((const f32 (*)[3])mat, MATRIX(mirror), 1.2f);
+                    mat3_rotate_z(car_select_mirror_roll, MATRIX(mirror));
+                    scale = car_select_mirror_scale;
+                    r = entry->car % CARS_PER_PLAYER;
+                    mirror_pos[0] = pos[0] * scale;
+                    lowered = pos[1] * scale;
+                    mirror_pos[2] = pos[2] * scale;
+                    mirror_pos[1] = r == 10 ? lowered - 4.0f : lowered - 2.5f;
+                    mirror_entry = &NAT_AT(car_select_entries, CARS_PER_PLAYER * mirror_slot + k);
+                    mirror_entry->car = (s8)(entry->car + 0x1A);
+                    fa = (f32)alpha;
+                    entry_model(mirror_entry->car, mirror_slot, p, mirror_pos, mirror, pp_f2i_u32(fa / 1.5f));
                 }
                 /* the selected entry: name boards, mode-2 slots */
-                if (pp_ld_s32(fp + 0xD0) == pp_ld_s8(pp_ld_u32(fp + 0x64))) {
-                    u32 b0 = 0x803B9E40u + 0x60u * (u32)p, b1 = b0 + 0x30;
-                    mat3_scale(IDMTX, b0, 1.3f);
-                    mat3_scale(IDMTX, b1, 1.3f);
-                    mat3_rotate_x(pp_ld_f32(0x803B96DCu), b0);
-                    mat3_rotate_x(pp_ld_f32(0x803B96E0u), b1);
-                    mat3_rotate_y(pp_ld_f32(s3 + 4), b0);
-                    if (LD(g_nplayers) == 1) {
-                        f32 f2 = pp_ld_f32(0x803B96E4u);
-                        pp_st_f32(b0 + 0x24, 0.0f);
-                        pp_st_f32(b0 + 0x54, 0.0f);
-                        pp_st_f32(b0 + 0x2C, 45.0f);
-                        pp_st_f32(b0 + 0x5C, 45.0f);
-                        pp_st_f32(b0 + 0x28, f2);
-                        pp_st_f32(b0 + 0x58, f2);
+                if (k == NAT_AT(car_select_list_index, p)) {
+                    NameBoard *board = &NAT_AT(car_name_boards, p);
+                    Xform *b0 = &board->board[0];
+                    Xform *b1 = &board->board[1];
+
+                    mat3_scale(IDENTITY, MATRIX(b0->m), 1.3f);
+                    mat3_scale(IDENTITY, MATRIX(b1->m), 1.3f);
+                    mat3_rotate_x(car_select_board_tilt_a, MATRIX(b0->m));
+                    mat3_rotate_x(car_select_board_tilt_b, MATRIX(b1->m));
+                    mat3_rotate_y(entry->heading, MATRIX(b0->m));
+                    if (nplayers == 1) {
+                        f32 y = car_select_board_y_single;
+
+                        b0->pos_x = 0.0f;
+                        b1->pos_x = 0.0f;
+                        b0->pos_z = 45.0f;
+                        b1->pos_z = 45.0f;
+                        b0->pos_y = y;
+                        b1->pos_y = y;
                     } else {
-                        f32 f0 = pp_ld_f32(0x803B96E8u);
-                        pp_st_f32(b0 + 0x24, 0.0f);
-                        pp_st_f32(b0 + 0x54, 0.0f);
-                        pp_st_f32(b0 + 0x28, f0);
-                        pp_st_f32(b0 + 0x58, f0);
-                        pp_st_f32(b0 + 0x2C, 45.0f);
-                        pp_st_f32(b0 + 0x5C, 45.0f);
+                        f32 y = car_select_board_y_split;
+
+                        b0->pos_x = 0.0f;
+                        b1->pos_x = 0.0f;
+                        b0->pos_y = y;
+                        b1->pos_y = y;
+                        b0->pos_z = 45.0f;
+                        b1->pos_z = 45.0f;
                     }
-                    if (LD(g_game_mode) == 2 && pp_ld_s8(0x803BA00Cu) + 1 >= 2) {
-                        s32 k = 1, lim;
-                        u32 s2 = 0x8015269Cu, s1p = 0x803BA01Au;
+                    if (game_mode == 2 && car_select_slot_last + 1 >= 2) {
+                        s32 slot = 1;
+
                         do {
-                            u32 t0 = pp_ld_u32(s2);
-                            if (t0 == 0 || pp_ld_s16(s1p) != pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 8)) {
-                                s32 v = pp_ld_s16(s1p);
-                                if (v != -1) {
-                                    MDL(A((u32)(s32)pp_ld_s8(s7 + 0x9Cu * (u32)k + 12u * (u32)v + 9)), A((u32)k), A(0), A(0), A(0), A(0),
-                                        A(s5), A(s4), A(0));
-                                    t0 = pp_ld_u32(s2);
+                            const GhostHeader *ghost = slot_ghost(slot);
+
+                            if (ghost == NULL || NAT_AT(car_select_slot_car, slot) != GHOST_CAR(ghost)) {
+                                s32 shown = NAT_AT(car_select_slot_car, slot);
+
+                                if (shown != -1) {
+                                    fe_car_model(NAT_AT(car_select_entries, CARS_PER_PLAYER * slot + shown).car, (s16)slot, 0, 0, 0, 0, pos, mat, 0);
+                                    ghost = slot_ghost(slot);
                                 }
                             }
-                            if (t0 != 0) {
-                                u32 v = pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 8);
-                                u32 o13 = 13u * (u32)k + v;
-                                pp_st_u16(s1p, (u16)v);
-                                u32 t1 = s7 + 0x9Cu * (u32)k + 12u * v;
-                                pp_st_u8(t1 + 9, (u8)o13);
-                                pp_st_u8(0x801111A9u + o13, (u8)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 0xC));
-                                pp_st_u8(0x80111589u + o13, (u8)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 0x12));
-                                u32 o52 = 52u * (u32)k + (v << 2);
-                                pp_st_f32(0x80111310u + o52, (f32)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 0x14) / 100.0f + 0.75f);
-                                pp_st_f32(0x80111414u + o52, (f32)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 0x15) / 100.0f + 0.75f);
-                                u32 cn = pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28));
-                                MDL(A((u32)(s32)pp_ld_s8(t1 + 9)), A((u32)k), A(pp_ld_u8(cn + 0xF)), A(pp_ld_u8(cn + 0x10)),
-                                    A((u32)(s32)pp_ld_s8(cn + 0x11)), A(0), A(s5), A(s4), A(0xFF));
+                            if (ghost != NULL) {
+                                s32 model_id = GHOST_CAR(ghost);
+                                s32 o13 = CARS_PER_PLAYER * slot + model_id;
+                                CarSelectEntry *slot_entry = &NAT_AT(car_select_entries, o13);
+
+                                NAT_AT(car_select_slot_car, slot) = (s16)model_id;
+                                slot_entry->car = (s8)o13;
+                                NAT_AT(car_tire.current, o13) = (s8)(u8)GHOST_TIRE(ghost);
+                                NAT_AT(car_tex_index, CARS_PER_PLAYER + o13) = (s8)(u8)GHOST_TYRE(ghost);
+                                NAT_AT(wheel_scale_front, CARS_PER_PLAYER + o13) = (f32)GHOST_WHEEL_FRONT(ghost) / 100.0f + 0.75f;
+                                NAT_AT(wheel_scale_rear, CARS_PER_PLAYER + o13) = (f32)GHOST_WHEEL_REAR(ghost) / 100.0f + 0.75f;
+                                fe_car_model(slot_entry->car, (s16)slot, GHOST_PAINT_R(ghost), GHOST_PAINT_G(ghost), (u8)GHOST_PAINT_B(ghost), 0, pos, mat, 0xFF);
                             }
-                            lim = pp_ld_s8(0x803BA00Cu) + 1;
-                            k++;
-                            s2 += 4;
-                            s1p += 2;
-                        } while (k < lim);
+                            slot++;
+                        } while (slot < car_select_slot_last + 1);
                     }
                 }
-                {
-                    u32 o58 = pp_ld_u32(fp + 0x58);
-                    u32 nk = pp_ld_u32(fp + 0xD0) + 1;
-                    pp_st_u32(fp + 0xD0, nk);
-                    pp_st_u32(fp + 0x58, o58 + 12);
-                    s3 += 12;
-                }
-            } while (pp_ld_s32(fp + 0xD0) < pp_ld_s16(pp_ld_u32(fp + 0x5C)));
-            npl = LD(g_num_humans);
+                k++;
+            } while (k < NAT_AT(car_select_count, p));
+            players = num_humans;
         }
-        if (npl == 1 && LD(g_game_mode) != 2) {
-            u32 a0 = 0;
-            if (LD(conf_3BA028) == 0) {
-                s32 kind = pp_ld_s32(0x803BA060u + 0x4Cu * (u32)p + (pp_ld_u32(0x803B28B8u + 4u * (u32)p) << 2));
-                a0 = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5;
+        if (players == 1 && game_mode != 2) {
+            s32 tint_flag = 0;
+
+            if (car_select_confirmed[0] == 0) {
+                s32 kind = NAT_AT(car_select_rows, p).kind[NAT_AT(car_select_cursor_row, p)];
+
+                tint_flag = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5;
             }
-            CV(0x8039ED20u, "i", "fe_car_tint", 1, A(a0));
-            pp_st_u32(fp + 0xCC, (u32)p);
-            /* 0x8039E444 takes the player in s6 (oracle IPA map 8039E444=s6) */
-            CV(0x8039E444u, "i", "fe_car_stats", 1, A((u32)p));
-            f20 = pp_ld_f32(0x803B96ECu);
-            f22 = pp_ld_f32(0x803B96F0u);
-            f24 = pp_ld_f32(0x803B96F4u);
-            npl = LD(g_num_humans);
-            p = pp_ld_s32(fp + 0xCC);
+            fe_car_tint(tint_flag);
+            fe_car_stats(p);
+            players = num_humans;
         }
-        u32 o60 = pp_ld_u32(fp + 0x60), o5c = pp_ld_u32(fp + 0x5C);
         p++;
-        pp_st_u32(fp + 0x5C, o5c + 2);
-        pp_st_u32(fp + 0x60, o60 + 2);
-    } while (p < npl);
+    } while (p < players);
 }
 
 /* ---- dispatch entries (image A) ------------------------------------------- */
@@ -788,53 +779,34 @@ static PPRet t_frame(const PPArg *a) { RET0; (void)a; fe_car_frame(); return r; 
 static PPRet t_model(const PPArg *a)
 {
     RET0;
-    fe_car_model(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i, a[6].v.i, a[7].v.i, a[8].v.i);
+    f32 pos[3], mat[9];
+    s32 i;
+
+    for (i = 0; i < 3; i++)
+        pos[i] = nt_rdf(a[6].v.i + 4u * (u32)i);
+    for (i = 0; i < 9; i++)
+        mat[i] = nt_rdf(a[7].v.i + 4u * (u32)i);
+    fe_car_model((s16)a[0].v.i, (s16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i, (s16)a[5].v.i, pos, mat, (u8)a[8].v.i);
     return r;
 }
-/* 0x80390D2C (frame 0x20; release the sound record of car a0): the 16 records
- * 0x803BA230.. (12 bytes: +0 resource handle, +4 u8 in use, +5 s8 car); the
- * first whose car is (s16)a0: wait until its resource is resident (0x800AC898
- * answers non-zero; a busy-wait in the ROM, time passing through interrupts:
- * the host hook hands hardware time on, as the gfx waits do), release it
- * (0x80096130), 0x800FE4AC (car), +0 = -1, +5 = -1, +4 = 0. The caller's a0
- * is spilled to its home slot (the caller's sp+0). */
-extern void (*race_load_spin_hook)(void);
-void fe_car_snd_release(s32 a0)
+static PPRet t_snd(const PPArg *a)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    pp_st_u32(fp + 0x20, (u32)a0);
-    s32 car = (s16)a0;
-    for (u32 r = 0x803BA230u; r != 0x803BA2F0u; r += 12) {
-        if (pp_ld_s8(r + 5) != car) continue;
-        if (player_state_get(pp_ld_u32(r)) == 0)
-            while (player_state_get(pp_ld_u32(r)) == 0)
-                if (race_load_spin_hook) race_load_spin_hook();
-        res_slot_release(pp_ld_u32(r));
-        stat_race_end(car);
-        pp_st_u32(r, 0xFFFFFFFFu);
-        pp_st_u8(r + 5, 0xFF);
-        pp_st_u8(r + 4, 0);
-        return;
-    }
-}
+    RET0;
+    u32 *out = (u32 *)nat_map_host(a[2].v.i);
 
-static PPRet t_snd(const PPArg *a) { RET0; r.i = (u32)fe_car_snd_alloc(a[0].v.i, a[1].v.i, a[2].v.i); return r; }
-static PPRet t_tint(const PPArg *a) { RET0; fe_car_tint(a[0].v.i); return r; }
-static PPRet t_stats(const PPArg *a) { RET0; fe_car_stats(a[0].v.i); return r; }
-static PPRet t_wheels(const PPArg *a) { RET0; fe_car_wheels(a[0].v.i, a[1].v.i); return r; }
+    r.i = (u32)fe_car_snd_alloc((s16)a[0].v.i, (s16)a[1].v.i, out);
+    return r;
+}
+static PPRet t_tint(const PPArg *a) { RET0; fe_car_tint((s32)a[0].v.i); return r; }
+static PPRet t_stats(const PPArg *a) { RET0; fe_car_stats((s32)a[0].v.i); return r; }
+static PPRet t_wheels(const PPArg *a) { RET0; fe_car_wheels((s16)a[0].v.i, (s16)a[1].v.i); return r; }
+static PPRet t_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
 static const PPPortInfo e_frame = { "fe_car_frame", 0x8039EF08u, "", 'v', 32, t_frame, 'A' };
 static const PPPortInfo e_model = { "fe_car_model", 0x80390DCCu, "iiiiiiiii", 'v', 32, t_model, 'A' };
 static const PPPortInfo e_snd = { "fe_car_snd_alloc", 0x80390BC0u, "iii", 'i', 32, t_snd, 'A' };
 static const PPPortInfo e_tint = { "fe_car_tint", 0x8039ED20u, "i", 'v', 32, t_tint, 'A' };
 static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, t_stats, 'A' };
-static PPRet t_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
 static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, t_sndrel, 'A' };
 static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, t_wheels, 'A' };
-/* 0x80390D2C (fe_car_snd_release) is registered. It used to be held back because the render walk
- * faulted after a car change; the cause was not this function: 0x800AF5E0 (the node allocator wrapper the car-model
- * builder 0x800B15B4 calls) returned nothing in its generated port, so the car's node handles 0x80139320 + 64 car were 0
- * and the release path's 0x80090228 (CARMDL+2, 1) freed node 0 instead of the car's node, leaving the car's nodes
- * linked to the released model directory. Fixed by game/save/scene_node_create_owned.c (returns v0).
- * fe10_carfns2_pending[] is kept, empty, for any future held-back entry. */
 const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };
 const PPPortInfo *const fe10_carfns2_pending[] = { NULL };
