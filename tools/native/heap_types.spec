@@ -661,7 +661,6 @@ struct MovcollItem 32
   vertex_data 24 u8[8]
 #   car model tables (car_model_tables_init): the 13 s16 model slots at 0x80142B08, the four bytes written at 0x80138664, the 24 texture
 #   definition pointers at 0x80143F68, 157 texture ids at 0x801427C0 (156 and the one after), 10 ids at 0x80161368
-array car_model_slot 0x80142B08 s16 13
 array rgb_four 0x80138664 u8 4
 struct TexDefRef 4
   def 0 ptr
@@ -2301,7 +2300,7 @@ global unk_801407D8 0x801407D8 s16
 count arr_8011F060 4
 # ---- round 3, U3-pointers-audio: the tables car_model_build reads. The car texture words are entries 3..15 (and the default one, 16) of texdef_ref; the
 # table that picks a car's texture by variant row (up to 14 rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
-array car_tex_index 0x8011157C s8 182
+array car_tex_index 0x8011157C s8 149 fixed
 # ---- round 3, task U4: frontend and save.
 #   the symbol table of the circuit code (code_symbols.chars points at it: 32 characters, code_bits_begin inverts it)
 array code_symbol_chars 0x8012108C u8 32
@@ -2849,9 +2848,11 @@ global car_select_board_tilt_a 0x803B96DC f32
 global car_select_board_tilt_b 0x803B96E0 f32
 global car_select_board_y_single 0x803B96E4 f32
 global car_select_board_y_split 0x803B96E8 f32
-global car_select_two_pi_next 0x803B96EC f32
-global car_select_pi_next 0x803B96F0 f32
-global car_select_neg_pi_next 0x803B96F4 f32
 global car_stat_gain 0x803B9628 f32
 global car_stat_turn_a 0x803B966C f32
 global car_stat_turn_b 0x803B9670 f32
+#   the paint colour of each car id for each player (red, green: u8; blue: s8; 13 cars a player, 4 players), the shown model id of each car id (52, the table the car select and the race slots share)
+array car_paint_red 0x80111611 u8 52 fixed
+array car_paint_green 0x80111655 u8 52 fixed
+array car_paint_blue 0x80111699 s8 52 fixed
+array car_model_slot 0x80142B08 s16 52 fixed
