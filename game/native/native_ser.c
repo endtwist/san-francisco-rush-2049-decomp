@@ -18,7 +18,6 @@
 #include "native/nat.h"
 #include <stdlib.h>
 #include <stdio.h>
-#include <pthread.h>
 
 NatStats nat_stats;
 u32 (*nat_foreign_n64)(const void *p);

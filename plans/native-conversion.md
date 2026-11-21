@@ -2323,3 +2323,62 @@ Code only; diffcheck, mutation, seeds and the G-ram comparison run once at the e
 Merged: `native/r5-B1`, `B2`, `B3`, `B4`, `U2-ghost-slots`, `U6-platform-threads`, `U7-mutation-bar`, `r5-U1-render-chain-cont`, the U3 tip (`worktree-wf_326f5cca-97d-2`), U4 (`d707ea2d`), U5 (`9ca07320`). Generated files (`types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`, the unblock tables, `schedule.*`, `shape_check.*`) are regenerated from the merged `heap_types.spec`.
 Spec conflicts decided: `PakEntry` takes the U2 members (`samples` +36, `image` +40; U3's `w36` / `data` renamed in its code), `PakNote` the B3 members (`func_arg` +12 for U3's `func2`, `ext_name` +52 for U3's `ext`, `name` 18 bytes; `image` / `bound` live on `PakEntry`), `GhostHeader` the U2 members (`ident_a` / `ident_b`). The road boxes (U1 `SceneBox` table) and the model nodes (U4 `ModelNode`) are the same 104-byte records: `SceneBox`, `SceneBoxTable` and the typed `scene_boxes` are dropped, `scene_boxes` stays the generated word and `trk_scenery_cull` reads `ModelNode` records made at their N64 addresses (a heap table and per-node objects would overlap in `nat_obj_at`). `scenery_first` (U1) replaces `unk_80149D90.unk_0` in `model_node_tree_create`.
 `converted.tsv`: new rows and rows of files changed since `native/loop` are NOTRUN; the single test pass fills them in. Builds: game/runtime lib and stubscan, game lib, `-fsyntax-only` over every file that includes `native/types.h` or `native/nat*.h`. No tests run.
+
+## Final switch (branch `native/all`, from `native/loop` 55a31d9b; code phase, no test suite run)
+
+**What the switch is.** The game's state is the native state of `game/native` from power-on on. The image (`gc_rdram`) stays as the *residue*: the bytes no member or
+object of the model holds (kernel objects at their ROM addresses, hardware words, heap payload bytes that are no record, display-list bytes). Code that still thinks in
+addresses (the hand ports of `game/boot`, `game/frontend`, `game/race`, ... and the thunks of the converted units) reads and writes through an address view of the native
+state; converted code uses the members directly.
+
+- `game/native/native_ser.c`, "live memory view": `nat_attach(rdram, scratch)`, `nat_boot_import()` (the roots take their first values from the power-on image once),
+  `nat_attach_enable()`; `nat_mem_r8/16/32`, `nat_mem_w8/16/32`, `nat_mem_read/write/zero/copy`, `nat_mem_snapshot` (the residue with every member and object exported over it:
+  what the HLE renderer, the mixer and the hashes read). A word is served by the member or object that holds it, else by the residue (one bit per word says which: 256 KB).
+  Typed pointer members written by address get their target object made from the live bytes (`import_ptr_typed`). Objects are made from the live bytes before their claim moves
+  the homes (`obj_create`); the arena has a prefix per object (O(1) `nat_obj_n64`), a host-sorted index (`nat_map_n64` of an interior pointer is a binary search), zeroing on
+  free and reuse through a quarantine. The harness paths are unchanged: everything new is behind `g_live` (set by `nat_attach`), `gc_mem_ops` is NULL until then.
+- `game/core/core.{h,c}`: `gc_mem_ops` (NULL: the mirror is the memory); `gc_r*` / `gc_w*` / `gc_read` / `gc_write` and the `pp_ld_*` / `pp_st_*` / `pp_copy` / `pp_zero` of `pp_rt.h`
+  dispatch through it once it is set. `boot_res.c`: resource and section loads go through `gc_write` after the attach (`put_res`); `boot_res_power_on` attaches and imports at the
+  end of the power-on. `os_shim.c` (PI DMA) and `physics_host.c` (car copies) use bounce buffers under it.
+- Resources: `res_load` already had its end-state form (`nat_res_fill` into the block the destination word names); `nat_res_fill` now takes the data from the resources folder
+  (`arr_8011B5BC` offset, `arr_8002E580` length for a raw copy, the decoded file for LZSS / DEFLATE: the extractor stores decoded bytes) when no store was filled. The block is the
+  residue (`nat_map_host` of an address no member holds is a residue pointer, no longer a token), and the words of it that a member or object holds take the bytes
+  (`nat_mem_write`). Byte views of resource data (`nat_bytes_view`, MusyX `mxr_ptr`) are residue pointers (`nat_residue`: synchronised first, zero copy) instead of 256 KB copies.
+- Locals handed to callees that still take an address: write-back stack cells (`nat_cell` is a copy of one word that is synchronised whenever the word is touched, so there is no
+  flush at the end of a registry call and no thread ownership), pseudo addresses of locals (`nat_local_slot`: one counter for every translation unit, above the scratch at
+  0x80840000 so no thread stack is hit), a "local" run reads and writes aligned words and halfwords as host values (struct members), any other run holds bytes in N64 order, and a
+  host pointer that is no object of the state gets a 256-byte alias window when it is turned into an address (`nat_alias_n64`, the 16 most recent). `nb_view` keeps a ring of 64
+  views in the direct call path (no thunk ends them) and lets them overlap. `frame_submit_and_poll_inputs` keeps its message record until the reply arrived.
+- The native state is part of `libgamecore_ported.a` (`runtime/Makefile` `NATIVE_LIB_DEPS`: layout, serializer, heap, resource fill, host, save loader, `title_pos_calc`,
+  `viewport_setup`); `tools/playable/run` no longer compiles the serializer itself. `track/track_collision.c` (the emulated copy of units that are native now) and the
+  snapshot-path hand ports of `trk_edge_near` / `trk_grid_descend` in `gcb.c` are gone from the library (the Mac link failed on the duplicate symbols). `gcb.c`:
+  `mirror_copy` composes the native state over the residue (HLE snapshots, boot image, hashes), the mixer gets that image.
+- Suites: `game/native_branch.sh` and every `native_defer*` / `native_mixed` use are removed (oracle, oracle_loop, oracle_musyx, oracle_ui, oracle_vehicle, oracle_world,
+  boot smoke, crash, race x5 stages, physics, render x4, `test_fe10.sh` skipped kinds): they run in the test pass. The six ROM-vs-port oracles run the ROM in mipsi on the
+  image; they link the native state now and will need their own import step where they compare memory (the Test phase will say).
+- Development aids: `GC_FATAL_BT=1` (backtrace at a fatal), `PLAYABLE_DUMP_THREADS=1` (thread states at a timeout), `PLAYABLE_REACH=1` (ports reached, first-reach order and counts, printed
+  at the end), `--trace` (thread states at the end).
+
+**Builds (measured, `-j2`, build dirs under /tmp/native-all, deleted afterwards).** `game/runtime` library, `game` library, the headless runner link (`tools/playable/run
+--build-only`), the Mac app (`cd Rush2049-Mac && ./build.sh`: "Build complete"), `-fsyntax-only` of `tools/native/harness/dc_main.c`, `state_native.c`, `state_identity.c`.
+
+**The one run (`tools/playable/run --fields N`, resources folder of the main checkout).** The game boots through the whole spine on the native state: boot, idle, main, scheduler,
+loader, sim, audio (MusyX project data loaded, `sndPushGroup` x4, the AI thread streaming, the sound command thread consuming scheduler messages: 597 audio tasks in 600 fields),
+`game_late_init`, profile and heap init, `game_loop`, `playgame_state_change`, `init_state_begin`, `frame_submit_and_poll_inputs`, `frame_event_dispatch` (x79); game state goes 0xFFFFFFFF -> 1
+(field 23) -> 2 with `frames=1` (field 25). **It does not reach the title screen.** The game thread dies in `nat_font_attach` (`text_font_tables_refresh` thunk, called from
+`text_draw_wrapped`): the glue reads the first word of the font slot's data as the bank address (`data.bank = nat_peek_u32(slot->p0C)`) and gets 0xC09B2780 (slot 7) / 0xED000000 (slot 0),
+which is no address: the glue was written against recorded session images and was never run on the data the folder gives. The same kind of mismatch is to be expected in the other
+thunks that build views from resource words (`nat_font.h`, `nat_nb.h` views, `nat_render_glue.h`, the profile views of `nat_thunk.h`): each is harness glue that the switch has
+to replace by the loaders' typed objects (`nat_res_load`, `nl_*`), which the converted callers do not use yet.
+
+**Left (exact reasons).**
+- Title screen not reached (above). Needed: the font bank and the other resource-word views replaced by typed loader objects, or the real layout of the words they read re-derived; each fix is a
+  rebuild of every unit that includes the changed header (the Makefile tracks only `pp_rt.h`: `touch` the includers).
+- About 87,000 lines of hand-written, address-based code stay as they are and run on the address view: `game/boot` (spine, scheduler, libultra, pak, inflate, frontend / menu / players / mode
+  screens), `game/frontend/fe10_*.c` and `fe_t3_gen.c` (48,559 lines), `race/race.c` and its siblings, the physics hand ports, `render/rdl_*.c`, `core/*`. They were never schedule units;
+  converting them to typed state is a separate body of work (`converted.tsv` has no row for them).
+- The kernel (threads, message queues, timers) is `boot_os.c` on objects at their ROM addresses (residue / members through the view), not `nat_platform.c`: the converted units still name
+  queues and threads by address (`rom_osSendMesg(0x80152770u, ...)`).
+- Direct calls: 1,594 `pp_call*` lines (923 `pp_call_v`, 534 `pp_call_i`, 32 `pp_call_f`) remain registry calls through thunks; the switch did not rewrite them to direct typed calls.
+- Unverified by any run: every converted unit other than the ones the boot reached (see the reach list of `PLAYABLE_REACH=1`: 247 ports in the 100 fields run), the race, the front-end screens past the
+  first text draw, the Mac app at run time (it builds; it was not started), audio / video output through `gcb.c`'s snapshot path.
