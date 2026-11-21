@@ -10,16 +10,18 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
+void pp_sndSeqStop(u32 identifier);
+s32 pp_sndPopGroup(void);
+void res_slot_release(s32 i);   /* race/res_slot_release.c */
 void pp_music_stop(void);
 
 void pp_music_stop(void)
 {
     if (music.song_handle != -1) {
         s32 handle = music.song_handle;
-        (void)pp_call_i(0x80018E2Cu, "ii", "sndSeqStop", 2, pp_ai((u32)handle), pp_ai((u32)music.song_handle));
-        sndPopGroup();
+        pp_sndSeqStop((u32)handle);
+        (void)pp_sndPopGroup();
         res_slot_release(music_80151A6C.resource_slot);
         music.song_handle = -1;
     }
