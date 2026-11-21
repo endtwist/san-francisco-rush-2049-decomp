@@ -2988,7 +2988,7 @@ PromptBox prompt_boxes[8];
 ai_base_t ai_base[6];
 s16 unk_80154182;
 unk_80154188_t unk_80154188;
-s8 profile_locked[4];
+s8 unk_8015418C[4];
 race_hud_t race_hud;
 s32 players_hud_blit;
 CoinIcon hud_coin_icon[8];
@@ -3010,7 +3010,7 @@ u8 unk_801543D4;
 arr_801543D8_t arr_801543D8[24];
 circuit_schedule_t circuit_schedule[24];
 gShadowTextureId_t gShadowTextureId[6];
-u32 results_state[4];
+u32 arr_80154618[4];
 circuit_t circuit;
 f32 unk_8015462C;
 u32 arr_80154630[4];
@@ -456089,7 +456089,7 @@ const NatRoot nat_roots[] = {
     { "ai_base", (void *)ai_base, 0x80154138u, 6, 12, sizeof(ai_base_t), 460, 0, 0 },
     { "unk_80154182", (void *)&unk_80154182, 0x80154182u, 1, 2, 2, -1, 2, 2 },
     { "unk_80154188", (void *)&unk_80154188, 0x80154188u, 1, 12, sizeof(unk_80154188_t), 2815, 0, 0 },
-    { "profile_locked", (void *)profile_locked, 0x8015418Cu, 4, 1, 1, -1, 0, 1 },
+    { "unk_8015418C", (void *)unk_8015418C, 0x8015418Cu, 4, 1, 1, -1, 0, 1 },
     { "race_hud", (void *)&race_hud, 0x80154198u, 1, 12, sizeof(race_hud_t), 2337, 0, 0 },
     { "players_hud_blit", (void *)&players_hud_blit, 0x801541A4u, 1, 4, 4, -1, 4, 4 },
     { "hud_coin_icon", (void *)hud_coin_icon, 0x801541A8u, 8, 52, sizeof(CoinIcon), 2581, 0, 0 },
@@ -456111,7 +456111,7 @@ const NatRoot nat_roots[] = {
     { "arr_801543D8", (void *)arr_801543D8, 0x801543D8u, 24, 5, sizeof(arr_801543D8_t), 463, 0, 0 },
     { "circuit_schedule", (void *)circuit_schedule, 0x801543D8u, 24, 5, sizeof(circuit_schedule_t), 462, 0, 0 },
     { "gShadowTextureId", (void *)gShadowTextureId, 0x80154450u, 6, 76, sizeof(gShadowTextureId_t), 464, 0, 0 },
-    { "results_state", (void *)results_state, 0x80154618u, 4, 4, 4, -1, 5, 4 },
+    { "arr_80154618", (void *)arr_80154618, 0x80154618u, 4, 4, 4, -1, 5, 4 },
     { "circuit", (void *)&circuit, 0x80154628u, 1, 52, sizeof(circuit_t), 465, 0, 0 },
     { "unk_8015462C", (void *)&unk_8015462C, 0x8015462Cu, 1, 4, 4, -1, 8, 4 },
     { "arr_80154630", (void *)arr_80154630, 0x80154630u, 4, 4, 4, -1, 5, 4 },

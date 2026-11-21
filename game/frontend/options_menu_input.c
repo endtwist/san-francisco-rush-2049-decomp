@@ -17,6 +17,8 @@
 #define MODE_ATTRACT_MASK 0x7C03FFFEu   /* the game states that run the options menu from the attract demo */
 
 void pp_options_menu_input(void);
+void pp_menu_input_sound_leftright(s32 input);   /* audio/menu_input_sound_leftright.c */
+void pp_options_title_box_place(void);           /* options_title_box_place.c */
 
 /* the option byte that row `row` (2..13) flips on left or right */
 static s8 *option_flag_of_row(u32 row)
@@ -113,7 +115,7 @@ void pp_options_menu_input(void)
         s32 dir = (held & 0x1000) ? -1 : 1;
         u32 row;
 
-        pp_call_v(0x800B5F88u, "ii", "menu_input_sound_leftright", 2, pp_ai(held), pp_ai((u32)dir));
+        pp_menu_input_sound_leftright((s32)held);
         row = (u16)cursor_116D9C;
         if (row == 0) {
             s32 x;
@@ -147,7 +149,7 @@ void pp_options_menu_input(void)
 
         if (none != options_menu.controller_removed) {
             options_menu.controller_removed = (s8)(pads[nat_idx(unk_8015698C, 4)].connected == 0);
-            pp_call_v(0x800DA174u, "", "options_title_box_place", 0);
+            pp_options_title_box_place();
         }
     }
     if (abort_flag != 0) {

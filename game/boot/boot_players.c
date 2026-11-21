@@ -547,7 +547,7 @@ void fe_players_choose(s32 p)
             fe_players_rows(-1);
             if (NAT_AT(confirmed, p) != 1) fe_players_enter(p, SUB_CHOSEN);
             else if (pp_profile_load(car_of(p)) != 0) {
-                NAT_AT(profile_locked, p) = 1;
+                NAT_AT(unk_8015418C, p) = 1;
                 pp_pak_file_active_set(car_of(p)->slot->note, 1);
                 fe_players_enter(p, SUB_RELEASE);
             }
@@ -558,7 +558,7 @@ void fe_players_choose(s32 p)
                 fe_players_rows(-1);
                 if (NAT_AT(confirmed, p) != 1) fe_players_enter(p, SUB_CHOSEN);
                 else {
-                    NAT_AT(profile_locked, p) = 1;
+                    NAT_AT(unk_8015418C, p) = 1;
                     pp_pak_file_active_set(car_of(p)->slot->note, 1);
                     fe_players_enter(p, SUB_RELEASE);
                 }
@@ -628,7 +628,7 @@ void fe_slot_release(s32 q)
         scene_node_free((s16)row->handle, 0, 0);
         row->handle = -1;
     }
-    NAT_AT(results_state, q) = 0;
+    NAT_AT(arr_80154618, q) = 0;
 }
 
 /* 0x800D7DC4 (main image): for k = 0..3: lock flag = shown = 0, fe_slot_release (k); stop the board's sound if any, the
@@ -638,7 +638,7 @@ void fe_slots_release(void)
     s32 k;
 
     for (k = 0; k != PLAYERS_MAX; k++) {
-        profile_locked[k] = 0;
+        unk_8015418C[k] = 0;
         shown[k] = 0;
         fe_slot_release(k);
     }
@@ -839,7 +839,7 @@ void fe_players_screen(void)
                 break;
             }
             case SUB_RELEASE:
-                if (NAT_AT(profile_locked, i) != 0) break;
+                if (NAT_AT(unk_8015418C, i) != 0) break;
                 pp_visual_objects_update(1);
                 pp_pak_file_active_set(car_of(i)->slot->note, 0);
                 pp_pak_note_image_release((PakImageObj *)car_of(i)->slot);

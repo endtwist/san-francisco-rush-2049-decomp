@@ -2835,6 +2835,3 @@ global players_confirm 0x803B5ED4 u32
 global players_sound 0x803B5ED8 ptr
 ptrglobal players_sound Blit
 global players_style 0x803B5EE8 u32
-#   the player's lock flag (set once the profile is loaded), the results screen's per-player state word
-array profile_locked 0x8015418C s8 4 fixed
-array results_state 0x80154618 u32 4 fixed

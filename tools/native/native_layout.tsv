@@ -2986,7 +2986,7 @@ root	prompt_boxes		0x80153FD8	0	44	8	44	be	struct	PromptBox
 root	ai_base		0x80154138	0	12	6	12	be	struct	ai_base_t			
 root	unk_80154182		0x80154182	0	2	1	2	be	s16				8
 root	unk_80154188		0x80154188	0	12	1	12	be	struct	unk_80154188_t			
-root	profile_locked		0x8015418C	0	1	4	1	be	s8				1000000
+root	unk_8015418C		0x8015418C	0	1	4	1	be	s8				1000000
 root	race_hud		0x80154198	0	12	1	12	be	struct	race_hud_t			
 root	players_hud_blit		0x801541A4	0	4	1	4	be	s32				14
 root	hud_coin_icon		0x801541A8	0	52	8	52	be	struct	CoinIcon			
@@ -3008,7 +3008,7 @@ root	unk_801543D4		0x801543D4	0	1	1	1	be	u8				1000000
 root	arr_801543D8		0x801543D8	0	5	24	5	be	struct	arr_801543D8_t			
 root	circuit_schedule		0x801543D8	0	5	24	5	be	struct	circuit_schedule_t			
 root	gShadowTextureId		0x80154450	0	76	6	76	be	struct	gShadowTextureId_t			
-root	results_state		0x80154618	0	4	4	4	be	u32				1000000
+root	arr_80154618		0x80154618	0	4	4	4	be	u32				7
 root	circuit		0x80154628	0	52	1	52	be	struct	circuit_t			
 root	unk_8015462C		0x8015462C	0	4	1	4	be	f32				2
 root	arr_80154630		0x80154630	0	4	4	4	be	u32				6
