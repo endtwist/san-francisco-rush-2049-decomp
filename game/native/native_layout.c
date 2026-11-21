@@ -1934,11 +1934,9 @@ s32 arr_8011B468[19];
 arr_8011B4B4_t arr_8011B4B4[13];
 u32 unk_8011B554;
 arr_8011B558_t arr_8011B558[4];
-u8 unk_8011B568;
-u8 unk_8011B569;
-u8 unk_8011B56A;
-u8 arr_8011B56C[12];
-u32 unk_8011B578;
+u8 quad_neutral_rgb[3];
+u8 quad_battle_alpha[12];
+u32 quad_base_colour;
 u16 unk_8011B57C[8];
 u16 unk_8011B58C[8];
 u16 unk_8011B59C[8];
@@ -2110,19 +2108,19 @@ f32 unk_801238F4;
 f32 unk_801238F8;
 f32 unk_801238FC;
 f32 unk_80123900;
-f32 unk_80123904;
-f32 unk_80123908;
-f32 unk_8012390C;
-f32 unk_80123910;
-f32 unk_80123914;
-f32 unk_80123918;
-f32 unk_8012391C;
-f32 unk_80123920;
-f32 unk_80123924;
-f32 unk_80123928;
-f32 unk_8012392C;
-f32 unk_80123930;
-f32 unk_80123934;
+f32 marker_depth;
+f32 marker_height_ratio;
+f32 marker_side_fraction;
+f32 marker_left_far;
+f32 marker_side_width;
+f32 marker_left_limit;
+f32 marker_left_wrap;
+f32 marker_right_limit;
+f32 marker_right_wrap;
+f32 marker_centre_width;
+f32 marker_right_far;
+f32 marker_right_width;
+f32 marker_edge_ref;
 f32 unk_8012393C;
 f32 unk_80123940;
 f32 unk_80123944;
@@ -456075,11 +456073,9 @@ const NatRoot nat_roots[] = {
     { "arr_8011B4B4", (void *)arr_8011B4B4, 0x8011B4B4u, 13, 12, sizeof(arr_8011B4B4_t), 221, 0, 0 },
     { "unk_8011B554", (void *)&unk_8011B554, 0x8011B554u, 1, 4, 4, -1, 5, 4 },
     { "arr_8011B558", (void *)arr_8011B558, 0x8011B558u, 4, 4, sizeof(arr_8011B558_t), 222, 0, 0 },
-    { "unk_8011B568", (void *)&unk_8011B568, 0x8011B568u, 1, 1, 1, -1, 1, 1 },
-    { "unk_8011B569", (void *)&unk_8011B569, 0x8011B569u, 1, 1, 1, -1, 1, 1 },
-    { "unk_8011B56A", (void *)&unk_8011B56A, 0x8011B56Au, 1, 1, 1, -1, 1, 1 },
-    { "arr_8011B56C", (void *)arr_8011B56C, 0x8011B56Cu, 12, 1, 1, -1, 1, 1 },
-    { "unk_8011B578", (void *)&unk_8011B578, 0x8011B578u, 1, 4, 4, -1, 5, 4 },
+    { "quad_neutral_rgb", (void *)quad_neutral_rgb, 0x8011B568u, 3, 1, 1, -1, 1, 1 },
+    { "quad_battle_alpha", (void *)quad_battle_alpha, 0x8011B56Cu, 12, 1, 1, -1, 1, 1 },
+    { "quad_base_colour", (void *)&quad_base_colour, 0x8011B578u, 1, 4, 4, -1, 5, 4 },
     { "unk_8011B57C", (void *)unk_8011B57C, 0x8011B57Cu, 8, 2, 2, -1, 3, 2 },
     { "unk_8011B58C", (void *)unk_8011B58C, 0x8011B58Cu, 8, 2, 2, -1, 3, 2 },
     { "unk_8011B59C", (void *)unk_8011B59C, 0x8011B59Cu, 8, 2, 2, -1, 3, 2 },
@@ -456251,19 +456247,19 @@ const NatRoot nat_roots[] = {
     { "unk_801238F8", (void *)&unk_801238F8, 0x801238F8u, 1, 4, 4, -1, 8, 4 },
     { "unk_801238FC", (void *)&unk_801238FC, 0x801238FCu, 1, 4, 4, -1, 8, 4 },
     { "unk_80123900", (void *)&unk_80123900, 0x80123900u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123904", (void *)&unk_80123904, 0x80123904u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123908", (void *)&unk_80123908, 0x80123908u, 1, 4, 4, -1, 8, 4 },
-    { "unk_8012390C", (void *)&unk_8012390C, 0x8012390Cu, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123910", (void *)&unk_80123910, 0x80123910u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123914", (void *)&unk_80123914, 0x80123914u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123918", (void *)&unk_80123918, 0x80123918u, 1, 4, 4, -1, 8, 4 },
-    { "unk_8012391C", (void *)&unk_8012391C, 0x8012391Cu, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123920", (void *)&unk_80123920, 0x80123920u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123924", (void *)&unk_80123924, 0x80123924u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123928", (void *)&unk_80123928, 0x80123928u, 1, 4, 4, -1, 8, 4 },
-    { "unk_8012392C", (void *)&unk_8012392C, 0x8012392Cu, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123930", (void *)&unk_80123930, 0x80123930u, 1, 4, 4, -1, 8, 4 },
-    { "unk_80123934", (void *)&unk_80123934, 0x80123934u, 1, 4, 4, -1, 8, 4 },
+    { "marker_depth", (void *)&marker_depth, 0x80123904u, 1, 4, 4, -1, 8, 4 },
+    { "marker_height_ratio", (void *)&marker_height_ratio, 0x80123908u, 1, 4, 4, -1, 8, 4 },
+    { "marker_side_fraction", (void *)&marker_side_fraction, 0x8012390Cu, 1, 4, 4, -1, 8, 4 },
+    { "marker_left_far", (void *)&marker_left_far, 0x80123910u, 1, 4, 4, -1, 8, 4 },
+    { "marker_side_width", (void *)&marker_side_width, 0x80123914u, 1, 4, 4, -1, 8, 4 },
+    { "marker_left_limit", (void *)&marker_left_limit, 0x80123918u, 1, 4, 4, -1, 8, 4 },
+    { "marker_left_wrap", (void *)&marker_left_wrap, 0x8012391Cu, 1, 4, 4, -1, 8, 4 },
+    { "marker_right_limit", (void *)&marker_right_limit, 0x80123920u, 1, 4, 4, -1, 8, 4 },
+    { "marker_right_wrap", (void *)&marker_right_wrap, 0x80123924u, 1, 4, 4, -1, 8, 4 },
+    { "marker_centre_width", (void *)&marker_centre_width, 0x80123928u, 1, 4, 4, -1, 8, 4 },
+    { "marker_right_far", (void *)&marker_right_far, 0x8012392Cu, 1, 4, 4, -1, 8, 4 },
+    { "marker_right_width", (void *)&marker_right_width, 0x80123930u, 1, 4, 4, -1, 8, 4 },
+    { "marker_edge_ref", (void *)&marker_edge_ref, 0x80123934u, 1, 4, 4, -1, 8, 4 },
     { "unk_8012393C", (void *)&unk_8012393C, 0x8012393Cu, 1, 4, 4, -1, 8, 4 },
     { "unk_80123940", (void *)&unk_80123940, 0x80123940u, 1, 4, 4, -1, 8, 4 },
     { "unk_80123944", (void *)&unk_80123944, 0x80123944u, 1, 4, 4, -1, 8, 4 },
@@ -467323,7 +467319,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 13179;
+const unsigned nat_nroots = 13177;
 const NatHeapType nat_heap_types[] = {
     { 28, 2551 },
     { 160, 2384 },

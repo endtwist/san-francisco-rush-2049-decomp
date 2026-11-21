@@ -2,139 +2,211 @@
  * rf_quad — per-car ground quad draw task.
  *
  * rf_car_quad draws one car's ground quad. The physics object list calls it once
- * per view. It is hidden unless the flag at 0x801613A8 is set and bit 22 of the
- * game state (0x801174B4) is set, and in battle mode only under the car's record
+ * per view. It is hidden unless the player-arrows flag is set and bit 22 of the
+ * game state is set, and in battle mode only under the car's record
  * test. The colour comes from the car kind and the player colour table. In battle
  * the corners come from the view's band table; otherwise they scale with the
  * distance to the car.
  *
  * ROM: 0x8008C884 (2048 bytes)
+ * Native: the task is the CarSlot the car's slot table holds (index: the car, state: the view, handle: the polygon record); the car, its record, the view
+ * and the split-screen layout are cars[], game_car[], views[], arr_8017A510[] (the viewport records) and split_layout. The colour word and the four
+ * corners are locals; the corner table is corner[]. The battle band constants are the marker_* roots of the spec.
+ *
+ * dc-direct: 0x8008C074=render/poly_record_set.c, 0x8008C768=math/atan2f.c, 0x8008B3C8=math/vec3_length.c, 0x8008C544=math/vec3_mul_mat3_signed.c
  */
 #include "race/raceframe.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/ptr_placeholders.h"
+#include "render/car_native.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
 
-#define RF(a)  pp_ld_f32(a)
-#define WF(a, v) pp_st_f32((a), (v))
-#define G_MODE 0x8014A110u
-#define SLOTS  0x8015B268u
-#define CORNER 0x8011AD90u
+#undef poly_record_set
+#undef vec3_mul_mat3_signed
 
-static void quad_draw(u32 task, u32 fp, u32 flags_lo)
+void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
+f32 pp_atan2f(f32 y, f32 x);
+f32 pp_vec3_length(const f32 *v);
+void vec3_mul_mat3_signed(const f32 *vec, f32 *out, const f32 *mat);
+
+_Static_assert(sizeof(QuadCorner) == sizeof(Vec3), "the corner table is an array of three-float vectors");
+
+#define BATTLE 6            /* game mode of the battle arena */
+#define PLAYER_KIND 2       /* Car.kind of a car driven from an input struct */
+#define POLY_HIDDEN 0x8000  /* PolyRecord.flags: the record is not drawn */
+#define GSTATE_QUADS_BIT 22 /* game state bit that allows the quads */
+
+/* the four corners go to the car's polygon record, one view's bit added to the flags */
+static void quad_draw(const CarSlot *task, s32 view, const QuadCorner out[4], u32 colour, u32 flags_lo)
 {
-    s32 k = pp_ld_s32(fp + 0x78);
-    u32 slot = SLOTS + (u32)(LDR(CarData_536, task, handle) * 0x58);
-    poly_record_set(slot, 4, fp + 0x80, 0, fp + 0x70, (1u << ((u32)k & 31u)) | flags_lo, 0);
+    poly_record_set(task->handle, 4, (const Vec3 *)out, 0, &colour, (u16)((1u << ((u32)view & 31u)) | flags_lo), 0);
 }
 
-void rf_car_quad(u32 task, u32 a1)
+/* the colour word with one of its four bytes (0 is the most significant) replaced */
+static u32 colour_byte_set(u32 colour, s32 byte, u32 value)
 {
-    PP_FRAME_ROM(fp, 0xB8);
-    (void)a1;
-    s32 i = LDR(CarData_536, task, owner);
-    u32 rec = 0x80152818u + (u32)(i * 0x3B8);
-    u32 car = 0x8014A250u + (u32)(i * 0x808);
-    s8 on = pp_ld_s8(0x801613A8u);
-    pp_st_s32(fp + 0x78, LDR(CarData_536, task, target));
-    pp_st_u32(fp + 0x70, pp_ld_u32(0x8011B578u));
-    int hide;
-    if (on == 0 || (s32)(LD(g_gstate) << 9) >= 0) hide = 1;
-    else if (pp_ld_s8(rec + 0x358) == 0 && pp_ld_s16(car + 0x6C4) < 0) hide = 0;
-    else hide = LD(g_game_mode) == 6;
+    u32 shift = 24u - 8u * (u32)byte;
+
+    return (colour & ~(0xFFu << shift)) | ((value & 0xFFu) << shift);
+}
+
+static u32 colour_byte_get(u32 colour, s32 byte)
+{
+    return (colour >> (24u - 8u * (u32)byte)) & 0xFFu;
+}
+
+static void car_quad(const CarSlot *task)
+{
+    s32 index = (s32)nat_index(task->index, 6, __LINE__);
+    const CarData *rec = &game_car[index];
+    const Car *car = &cars[index];
+    s32 view_index = task->state;
+    const View *view;
+    u32 colour = quad_base_colour;
+    s32 hide;
+    s32 mode;
+    f32 delta[3];
+    QuadCorner out[4];
+    s32 c;
+
+    if (unk_801613A8 == 0 || (s32)(gstate << 9) >= 0)
+        hide = 1;
+    else if (rec->clear == 0 && car->respawn < 0)
+        hide = 0;
+    else
+        hide = game_mode == BATTLE;
     if (hide) {
-        u32 s = SLOTS + (u32)(LDR(CarData_536, task, handle) * 0x58);
-        pp_st_u16(s + 2, (u16)(pp_ld_u16(s + 2) | 0x8000));
+        PolyRecord *poly = &NAT_AT(poly_records, task->handle);
+
+        poly->flags = (u16)(poly->flags | POLY_HIDDEN);
         return;
     }
-    s32 mode = LD(g_game_mode);
-    if (mode == 6 && (pp_ld_u32(rec + 0x38C) & 1)) {
-        s8 v = pp_ld_s8(rec + 0x3A2);
-        u8 c;
-        if (v == 1 || v == 2) c = pp_ld_u8(rec + 0x3A1);
-        else c = pp_ld_u8(0x8011B56Cu + (u32)(s32)pp_ld_s8(rec + 0x3A0));
-        pp_st_u8(fp + 0x73, c);
-        if (pp_ld_u8(fp + 0x73) < 0x20) pp_st_u8(fp + 0x73, 0x20);
+    mode = game_mode;
+    if (mode == BATTLE && (rec->pl_flags & 1)) {
+        s8 phase = (s8)rec->pl_3a2;
+        u8 alpha;
+
+        if (phase == 1 || phase == 2)
+            alpha = rec->pl_armour_alpha;
+        else
+            alpha = NAT_AT(quad_battle_alpha, (s32)(s8)rec->pl_3a0);
+        colour = colour_byte_set(colour, 3, alpha);
+        if (colour_byte_get(colour, 3) < 0x20)
+            colour = colour_byte_set(colour, 3, 0x20);
     }
-    if (pp_ld_s8(car + 0x7CC) == 2) {
-        for (u32 b = 0; b < 3; b++) {
-            s32 c = pp_ld_s16(car + 0x7C6);
-            if (mode == 6) c = pp_ld_s8(0x8012E67Cu + (u32)c);
-            pp_st_u8(fp + 0x70 + b, pp_ld_u8(0x8011B558u + (u32)(c * 4) + b));
-        }
-        s32 sl = pp_ld_s16(car + 0x7C6);
-        s32 kw = pp_ld_s32(fp + 0x78);
-        if (pp_ld_s8(0x801613C0u + (u32)(sl * 4 + kw)) != 0 && !(pp_ld_u8(fp + 0x73) < 0x71))
-            pp_st_u8(fp + 0x73, 0x70);
-        if (mode == 2 && LDR(CarData_536, task, owner) > 0) pp_st_u8(fp + 0x73, 0x80);
+    if (car->kind == PLAYER_KIND) {
+        s32 team = car->slot_7C6;
+        const arr_8011B558_t *row;
+
+        if (mode == BATTLE)
+            team = NAT_AT(team_table, team);
+        row = &NAT_AT(arr_8011B558, team);
+        colour = colour_byte_set(colour, 0, row->r);
+        colour = colour_byte_set(colour, 1, row->g);
+        colour = colour_byte_set(colour, 2, row->unk_2);
+        if (NAT_AT(los, car->slot_7C6 * 4 + view_index) != 0 && !(colour_byte_get(colour, 3) < 0x71))
+            colour = colour_byte_set(colour, 3, 0x70);
+        if (mode == 2 && task->index > 0)
+            colour = colour_byte_set(colour, 3, 0x80);
     } else {
-        u8 r = pp_ld_u8(0x8011B568u), g = pp_ld_u8(0x8011B569u), bl = pp_ld_u8(0x8011B56Au);
-        pp_st_u8(fp + 0x70, r); pp_st_u8(fp + 0x71, g); pp_st_u8(fp + 0x72, bl);
+        colour = colour_byte_set(colour, 0, quad_neutral_rgb[0]);
+        colour = colour_byte_set(colour, 1, quad_neutral_rgb[1]);
+        colour = colour_byte_set(colour, 2, quad_neutral_rgb[2]);
     }
-    s32 k = pp_ld_s32(fp + 0x78);
-    u32 view = 0x80150B70u + (u32)(k * 0x98);
-    u32 d = fp + 0x64, out = fp + 0x80;
-    WF(d + 0, RF(rec + 0x08) - RF(view + 0x24));
-    WF(d + 4, RF(rec + 0x0C) - RF(view + 0x28));
-    WF(d + 8, RF(rec + 0x10) - RF(view + 0x2C));
-    if (mode == 6) {
-        vec3_mul_mat3_signed(d, out, view);
-        f32 a = rom_atan2f(-RF(out + 0), RF(out + 8));
-        s32 kk = pp_ld_s32(fp + 0x78);
-        s8 ncam = pp_ld_s8(0x8017A63Cu);
-        u32 vr = 0x8017A510u + (u32)(kk * 0x48);
-        f32 f18 = RF(vr + 0x0C);
-        f32 z = RF(0x80123904u) / f18;
-        f32 s34, s48, s4c;
-        if (!(ncam < 2)) { s4c = 16.5f; s34 = RF(vr + 0x10); s48 = s34 * 0.75f; }
-        else { s4c = 14.5f; f32 f4 = RF(0x80123908u); s34 = RF(vr + 0x10); s48 = s34 * f4; }
-        f32 f2c = RF(0x8012390Cu);
-        f32 f2, f14, f16, f0;
-        int v;
-        int band;   /* 0: LCFC, 1: LD94, 2: non-battle */
-        if (a < -f18 * f2c && RF(0x80123910u) < a) {
-            f16 = RF(0x80123914u); f14 = -a; v = 3; f2 = (f18 * f16) * 19.0f; band = 1;
-        } else if (a < RF(0x80123918u)) {
-            f14 = a + RF(0x8012391Cu); band = 0;
-        } else if (RF(0x80123920u) < a) {
-            f14 = a - RF(0x80123924u); band = 0;
-        } else if (f18 * f2c < a && a < RF(0x8012392Cu)) {
-            f16 = RF(0x80123930u); v = 1; f2 = (f18 * f16) * -19.0f; f14 = a; band = 1;
-        } else band = 2;
+    view = &NAT_AT(views, view_index);
+    delta[0] = rec->pos[0] - view->pos_24[0];
+    delta[1] = rec->pos[1] - view->pos_24[1];
+    delta[2] = rec->pos[2] - view->pos_24[2];
+    if (mode == BATTLE) {
+        const arr_8017A510_t *viewport = &NAT_AT(arr_8017A510, view_index);
+        f32 angle;
+        f32 fovx = viewport->fovx;
+        f32 fovy = viewport->fovy;
+        f32 depth;
+        f32 height_scale;
+        f32 height_ref;
+        f32 side = marker_side_fraction;
+        f32 wide = 0.0f;
+        f32 sweep = 0.0f;
+        f32 shift = 0.0f;
+        f32 lift;
+        s32 first = 0;
+        s32 band;           /* 0: the strip along the middle, 1: a side strip, 2: no strip */
+
+        vec3_mul_mat3_signed(delta, &out[0].x, view->rot_0);
+        angle = pp_atan2f(-out[0].x, out[0].z);
+        depth = marker_depth / fovx;
+        if (!(split_layout < 2)) {
+            height_scale = 16.5f;
+            height_ref = fovy * 0.75f;
+        } else {
+            height_scale = 14.5f;
+            height_ref = fovy * marker_height_ratio;
+        }
+        if (angle < -fovx * side && marker_left_far < angle) {
+            wide = marker_side_width;
+            sweep = -angle;
+            first = 3;
+            shift = (fovx * wide) * 19.0f;
+            band = 1;
+        } else if (angle < marker_left_limit) {
+            sweep = angle + marker_left_wrap;
+            band = 0;
+        } else if (marker_right_limit < angle) {
+            sweep = angle - marker_right_wrap;
+            band = 0;
+        } else if (fovx * side < angle && angle < marker_right_far) {
+            wide = marker_right_width;
+            first = 1;
+            shift = (fovx * wide) * -19.0f;
+            sweep = angle;
+            band = 1;
+        } else {
+            band = 2;
+        }
         if (band != 2) {
             if (band == 0) {
-                f16 = RF(0x80123928u);
-                v = 0;
-                f2 = ((f18 * f16) * 19.0f * f14) * f16;
-                f0 = (s34 * f16) * s4c;
+                wide = marker_centre_width;
+                first = 0;
+                shift = ((fovx * wide) * 19.0f * sweep) * wide;
+                lift = (fovy * wide) * height_scale;
             } else {
-                f32 num = ((s34 * f16) * s4c) * (f14 - s48);
-                f32 den = 1.0f / (RF(0x80123934u) - s48);
-                f0 = num * den;
+                f32 numerator = ((fovy * wide) * height_scale) * (sweep - height_ref);
+                f32 denominator = 1.0f / (marker_edge_ref - height_ref);
+
+                lift = numerator * denominator;
             }
-            int ix = v;
-            for (u32 c = 0; c < 4; c++) {
-                u32 o = out + (u32)ix * 12u;
-                WF(o + 0, RF(CORNER + 12 * c) + f2);
-                WF(o + 8, z);
-                WF(o + 4, RF(CORNER + 12 * c + 4) - f0);
-                ix = (ix + 1) & 3;
+            for (c = 0; c < 4; c++) {
+                QuadCorner *dst = &out[first];
+
+                dst->x = corner[c].x + shift;
+                dst->z = depth;
+                dst->y = corner[c].y - lift;
+                first = (first + 1) & 3;
             }
-            quad_draw(task, fp, 0x3610u);
+            quad_draw(task, view_index, out, colour, 0x3610u);
             return;
         }
     }
     /* non-battle (also the battle angles outside the three bands) */
     {
-        f32 mag = vec3_length(d);
-        f32 m = mag / 25.0f;
-        for (u32 c = 0; c < 4; c++) {
-            u32 o = out + 12 * c;
-            vec3_mul_mat3_signed(CORNER + 12 * c, o, view + 0x30);
-            WF(o + 0, RF(rec + 0x08) + RF(o + 0) * m);
-            WF(o + 4, ((RF(rec + 0x0C) + RF(o + 4) * m) + m) + 5.0f);
-            WF(o + 8, RF(rec + 0x10) + RF(o + 8) * m);
+        f32 distance = pp_vec3_length(delta);
+        f32 scale = distance / 25.0f;
+
+        for (c = 0; c < 4; c++) {
+            vec3_mul_mat3_signed(&corner[c].x, &out[c].x, view->rot_30);
+            out[c].x = rec->pos[0] + out[c].x * scale;
+            out[c].y = ((rec->pos[1] + out[c].y * scale) + scale) + 5.0f;
+            out[c].z = rec->pos[2] + out[c].z * scale;
         }
-        quad_draw(task, fp, LD(g_game_mode) == 6 ? 0x3600u : 0x1600u);
+        quad_draw(task, view_index, out, colour, game_mode == BATTLE ? 0x3600u : 0x1600u);
     }
+}
+
+void rf_car_quad(u32 task, u32 a1)
+{
+    (void)a1;
+    car_quad(car_slot_at(task));
 }

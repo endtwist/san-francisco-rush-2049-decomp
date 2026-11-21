@@ -2729,3 +2729,21 @@ extend name_entry_80117420
 array name_charset 0x80121178 u8 55 fixed
 #   the line-of-sight matrix of the human players in battle mode (race_frame_human_visibility): 4 x 4 bytes, row i column j
 array los 0x801613C0 u8 16 fixed
+#   rf_car_quad (rf_quad.c): the constants of the battle marker's placement on the screen (angle limits, wrap offsets and width factors) and the colour
+#   bytes of the quads: the neutral colour (three bytes), the battle alpha table (12 bytes) and the quad's base colour word
+global marker_depth 0x80123904 f32
+global marker_height_ratio 0x80123908 f32
+global marker_side_fraction 0x8012390C f32
+global marker_left_far 0x80123910 f32
+global marker_side_width 0x80123914 f32
+global marker_left_limit 0x80123918 f32
+global marker_left_wrap 0x8012391C f32
+global marker_right_limit 0x80123920 f32
+global marker_right_wrap 0x80123924 f32
+global marker_centre_width 0x80123928 f32
+global marker_right_far 0x8012392C f32
+global marker_right_width 0x80123930 f32
+global marker_edge_ref 0x80123934 f32
+array quad_neutral_rgb 0x8011B568 u8 3 fixed
+array quad_battle_alpha 0x8011B56C u8 12 fixed
+global quad_base_colour 0x8011B578 u32
