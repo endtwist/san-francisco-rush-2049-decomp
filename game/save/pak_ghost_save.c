@@ -16,7 +16,7 @@
  * Native: the profile is players[0].handle_48 (default_car_t -> ProfileSlot -> its note handle -> PakNote name), the slot a PakEntrySlot -> PakEntry
  * (image = GhostHandle -> GhostHeader, note, track, hhigh, name, ident_a / ident_b, score, samples), the entry list the ghost_refs_b chain as ghost_record_match
  * reads it (the thunk makes the head word the slot it names). The name buffer is the original's frame slot (frame 0xB8, +0x90: the callees sprintf and
- * pak_note_open take its address). Every callee (the heap, the lock queue, ghost_record_insert, ghost_slot_bind, pak_note_*, the lists, strcmp,
+ * pak_note_open take its address). The note name is formatted by the host sprintf (nat_sprintf) from the format and suffix strings of the data (ghost_note_format, ghost_note_suffix_mode_set / _clear) and staged into the frame slot for the callee that still takes its address. Every callee (the heap, the lock queue, ghost_record_insert, ghost_slot_bind, pak_note_*, the lists, strcmp,
  * memcpy, sprintf) is a registry call with N64 addresses of the typed objects until the switch. An entry slot without an entry or a ghost without a
  * block is a fault (the original read low memory).
  *

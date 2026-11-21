@@ -699,7 +699,7 @@ u32 fe_cd_names(Blit *e)
                 s32 i;
 
                 for (i = 0; i < car_select_row_count[s3]; i++) {
-                    u32 id = car_select_row_kinds[s3].kind[i];
+                    u32 id = NAT_AT(car_select_row_kinds[s3].kind, i);
                     const CarSelectElement *row = element(s3, id);
                     f32 level = row->level;
                     u32 alpha;
