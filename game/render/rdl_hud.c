@@ -19,6 +19,9 @@
  * rdl_text_printf.c (native signatures with a typed argument array, rdl_text.h).
  *
  * ROM: 0x8010761C (1240 bytes)  rdl_hud_race_clock
+ 
+ *
+ * dc-direct: 0x800B41C0=frontend/text_spacing_set.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800BDDFC=frontend/font_char_width.c
  */
 #include "../runtime/pp_rt.h"
 #include <string.h>

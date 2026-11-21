@@ -10,6 +10,9 @@
  * pak_note_flush_locked, called directly.
  *
  * ROM: 0x800B55FC (140 bytes)
+ 
+ *
+ * dc-direct: 0x800A2378=save/pak_note_flush_locked.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

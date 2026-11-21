@@ -13,6 +13,9 @@
  * descriptor table the screen is made from is overlay data (its N64 address is passed to NewMultiBlit).
  *
  * ROM: 0x8039C910 (1844 bytes)  fe_cheats_screen
+ 
+ *
+ * dc-direct: 0x80092360=audio/snd_play.c, 0x800B358C=hud/RemoveBlit.c, 0x800B37E8=hud/NewMultiBlit.c, 0x800B5570=modes/set_next_game_state.c, 0x800B557C=audio/view_frame_quads_free.c, 0x800B5F88=audio/menu_input_sound_leftright.c, 0x800B8374=objects/view_frame_quads_create.c
  */
 #include "runtime/pp_rt.h"
 #include <string.h>
