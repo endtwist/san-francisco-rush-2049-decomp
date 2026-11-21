@@ -5,48 +5,59 @@
  * returns its current key direction, scaled.
  *
  * ROM: 0x800C1A00 (352 bytes)
+ *
+ * Native: the list is camera_list_8013C300[] (camera_list.count words, each the address of an AnimObj made with nat_obj_at), the control record an AnimCtl, the scene an
+ * AnimScene and the keys AnimKey records (camera_native.h). `out` is three floats the caller owns: a pointer to a local in the end state,
+ * the address of the caller's frame vector under the harness (the thunk writes the result back).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat_thunk.h"
+#include "camera_native.h"
 
-void pp_camera_scene_dir_get(s32 id, u32 out);
+void camera_scene_dir_get(s32 id, f32 *out);
 
 /* camera_scene_dir_get @ 0x800C1A00 */
-void pp_camera_scene_dir_get(s32 id, u32 out)
+void camera_scene_dir_get(s32 id, f32 *out)
 {
-    {
-        s32 i;
-        u32 ctl;
-        u32 sc;
-        pp_st_f32(out + 0 * 4u, 0.0f);
-        pp_st_f32(out + 1 * 4u, 0.0f);
-        pp_st_f32(out + 2 * 4u, 0.0f);
-        for (i = 0; i < LD(camera_list.count); i++)
-            {
-                ctl = pp_ld_u32(pp_ld_u32(0x8013C300u + (u32)i * 4u) + 108 /*Camera.ctl*/);
-                sc = pp_ld_u32(ctl + 0 /*CamCtl.scene*/);
-                if (id == pp_ld_s16(sc + 22 /*CamScene.id*/))
-                    {
-                        if (pp_ld_u16(ctl + 14 /*CamCtl.mode*/) & 8)
-                            {
-                                pp_st_f32(out + 0 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 12 /*CamKey.dir*/ + 0 * 4u) * -pp_ld_f32(ctl + 16 /*CamCtl.f10*/));
-                                pp_st_f32(out + 1 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 12 /*CamKey.dir*/ + 1 * 4u) * -pp_ld_f32(ctl + 16 /*CamCtl.f10*/));
-                                pp_st_f32(out + 2 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 12 /*CamKey.dir*/ + 2 * 4u) * -pp_ld_f32(ctl + 16 /*CamCtl.f10*/));
-                                return;
-                            }
-                        pp_st_f32(out + 0 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 12 /*CamKey.dir*/ + 0 * 4u) * pp_ld_f32(ctl + 16 /*CamCtl.f10*/));
-                        pp_st_f32(out + 1 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 12 /*CamKey.dir*/ + 1 * 4u) * pp_ld_f32(ctl + 16 /*CamCtl.f10*/));
-                        pp_st_f32(out + 2 * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 12 /*CamKey.dir*/ + 2 * 4u) * pp_ld_f32(ctl + 16 /*CamCtl.f10*/));
-                        return;
-                    }
+    s32 i;
+
+    out[0] = 0.0f;
+    out[1] = 0.0f;
+    out[2] = 0.0f;
+    for (i = 0; i < camera_list.count; i++) {
+        const AnimObj *cam = (const AnimObj *)nat_obj_at(NAT_SID_AnimObj, camera_list_8013C300[nat_idx(i, 30)].camera);
+        const AnimCtl *ctl = cam->ctl;
+        const AnimScene *sc = ctl->scene;
+
+        if (id == sc->id) {
+            const AnimKey *key = anim_scene_key(sc, ctl->idx);
+
+            if (ctl->mode & 8) {
+                out[0] = key->dir[0] * -ctl->f10;
+                out[1] = key->dir[1] * -ctl->f10;
+                out[2] = key->dir[2] * -ctl->f10;
+                return;
             }
+            out[0] = key->dir[0] * ctl->f10;
+            out[1] = key->dir[1] * ctl->f10;
+            out[2] = key->dir[2] * ctl->f10;
+            return;
+        }
     }
 }
 
 PPRet pp_thunk_camera_scene_dir_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_camera_scene_dir_get((s32)a[0].v.i, a[1].v.i);
+    f32 v[3];
+    u32 out = a[1].v.i;
+
+    camera_scene_dir_get((s32)a[0].v.i, v);
+    nt_wrf(out + 0, v[0]);
+    nt_wrf(out + 4, v[1]);
+    nt_wrf(out + 8, v[2]);
     return r;
 }
 const PPPortInfo pp_info_camera_scene_dir_get = { "camera_scene_dir_get", 0x800C1A00u, "ii", 'v', 32, pp_thunk_camera_scene_dir_get, 'g' };

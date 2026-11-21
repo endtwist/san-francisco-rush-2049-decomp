@@ -685,25 +685,31 @@
   "via": "native-diffcheck"
  },
  "anim_object_start": {
-  "code_lines": 118,
+  "cases": 4768,
+  "code_lines": 101,
   "equivalent": 0,
-  "executed_lines": 112,
-  "killed": 7,
+  "executed_lines": 71,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 161: killed",
-   "' + ' -> ' - ' line 189: killed",
-   "' + ' -> ' - ' line 92: killed",
-   "' + ' -> ' - ' line 121: SURVIVED",
-   "' + ' -> ' - ' line 114: killed",
-   "' + ' -> ' - ' line 142: killed",
-   "' + ' -> ' - ' line 105: killed",
-   "' + ' -> ' - ' line 111: killed"
+   "' == ' -> ' != ' line 59: killed",
+   "' < ' -> ' <= ' line 63: killed",
+   "' != ' -> ' == ' line 137: killed",
+   "' == ' -> ' != ' line 120: killed",
+   "' < ' -> ' <= ' line 107: killed",
+   "' == ' -> ' != ' line 122: killed",
+   "' == ' -> ' != ' line 141: killed",
+   "' + ' -> ' - ' line 103: killed",
+   "' == ' -> ' != ' line 143: killed",
+   "' < ' -> ' <= ' line 106: killed",
+   "' < ' -> ' <= ' line 111: killed",
+   "' > ' -> ' >= ' line 59: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 286,
-  "sites_total": 291,
+  "mutants": 12,
+  "sites_executed": 12,
+  "sites_total": 15,
   "src": "game/camera/anim_object_start.c",
-  "src_sha": "5b487eb9f38675f2dab892c750ac417c31b4468981e59f5afeecfa85f44baf90"
+  "src_sha": "cb331a2a42447e283a6c75d00f2eea4429470bfa1c16052822f6c4046491c2a5",
+  "via": "native-diffcheck"
  },
  "anim_path_reset": {
   "cases": 43,
@@ -1313,67 +1319,77 @@
   "via": "native-diffcheck"
  },
  "camera_scene_dir_get": {
-  "code_lines": 29,
-  "equivalent": 3,
-  "executed_lines": 29,
-  "killed": 5,
-  "log": [
-   "' + ' -> ' - ' line 25: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 31: killed",
-   "' == ' -> ' != ' line 26: killed",
-   "' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 22: killed",
-   "' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 37: killed",
-   "' + ' -> ' - ' line 28: killed"
-  ],
-  "mutants": 5,
-  "sites_executed": 115,
-  "sites_total": 115,
-  "src": "game/camera/camera_scene_dir_get.c",
-  "src_sha": "6d694dbde6945e7532aa56f724b28faffbf9a1892735a8ec81f4b84a56e88429"
- },
- "camera_scene_trigger_update": {
-  "code_lines": 44,
-  "equivalent": 2,
-  "executed_lines": 41,
-  "killed": 5,
-  "log": [
-   "' + ' -> ' - ' line 49: killed",
-   "' == ' -> ' != ' line 43: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 37: SURVIVED",
-   "' + ' -> ' - ' line 47: killed",
-   "' + ' -> ' - ' line 39: killed",
-   "' + ' -> ' - ' line 36: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 53: killed",
-   "' == ' -> ' != ' line 31: EQUIVALENT (identical object)"
-  ],
-  "mutants": 6,
-  "sites_executed": 69,
-  "sites_total": 69,
-  "src": "game/camera/camera_scene_trigger_update.c",
-  "src_sha": "f864efe05f1ec3fd1a6a3ae6bc636b5603f052d6cbdd02e704d69176adfc9a21"
- },
- "car_anim_slot_init": {
-  "code_lines": 20,
+  "cases": 862,
+  "cases_left_out": 14,
+  "code_lines": 23,
   "equivalent": 0,
-  "executed_lines": 20,
-  "killed": 7,
+  "executed_lines": 23,
+  "killed": 8,
   "log": [
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 32: SURVIVED",
-   "' + ' -> ' - ' line 28: killed",
-   "' == ' -> ' != ' line 20: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 27: killed"
+   "' * ' -> ' + ' line 40: killed",
+   "' * ' -> ' + ' line 44: killed",
+   "' * ' -> ' + ' line 43: killed",
+   "' * ' -> ' + ' line 45: killed",
+   "' == ' -> ' != ' line 34: killed",
+   "' * ' -> ' + ' line 39: killed",
+   "' * ' -> ' + ' line 38: killed",
+   "' < ' -> ' <= ' line 29: killed"
   ],
   "mutants": 8,
-  "sites_executed": 90,
-  "sites_total": 90,
+  "sites_executed": 8,
+  "sites_total": 8,
+  "src": "game/camera/camera_scene_dir_get.c",
+  "src_sha": "85678f7b1dbfe81a143a09dc0f9cc47131934f0a2f6c70b97ce045354f8fc6c6",
+  "via": "native-diffcheck"
+ },
+ "camera_scene_trigger_update": {
+  "cases": 851,
+  "code_lines": 24,
+  "equivalent": 0,
+  "executed_lines": 21,
+  "killed": 8,
+  "log": [
+   "' == ' -> ' != ' line 40: killed",
+   "' + ' -> ' - ' line 45: killed",
+   "' != ' -> ' == ' line 32: killed",
+   "' == ' -> ' != ' line 40: killed",
+   "' + 24)' -> ' + 28)' line 45: killed",
+   "' >= ' -> ' > ' line 32: killed",
+   "' == ' -> ' != ' line 40: killed",
+   "' == ' -> ' != ' line 40: killed"
+  ],
+  "mutants": 8,
+  "sites_executed": 8,
+  "sites_total": 11,
+  "src": "game/camera/camera_scene_trigger_update.c",
+  "src_sha": "4cfb671116fe3e3d3653e24025b1e43d3fd84186206ea225ee743d826a31cfcb",
+  "via": "native-diffcheck"
+ },
+ "car_anim_slot_init": {
+  "cases": 537,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 11,
+  "log": [
+   "' + ' -> ' - ' line 49: killed",
+   "' + ' -> ' - ' line 48: killed",
+   "' + ' -> ' - ' line 36: killed",
+   "' == ' -> ' != ' line 41: killed",
+   "' * ' -> ' + ' line 48: killed",
+   "' == ' -> ' != ' line 41: killed",
+   "' + ' -> ' - ' line 48: killed",
+   "' != ' -> ' == ' line 41: killed",
+   "' * ' -> ' + ' line 48: killed",
+   "' + ' -> ' - ' line 48: killed",
+   "' + ' -> ' - ' line 48: killed"
+  ],
+  "mutants": 11,
+  "sites_executed": 11,
+  "sites_total": 11,
   "src": "game/render/car_anim_slot_init.c",
-  "src_sha": "5cb2aec3c646468a3e14272aa1045bb4e4f40fe26b7f4e6c74c3b1f428f0a86c"
+  "src_sha": "8d6bb2efc0eb0a07af07eebdc994c2dd994e0eee583a0b8a10a74d24ced70f7f",
+  "via": "native-diffcheck"
  },
  "car_auto_clutch": {
   "code_lines": 25,
@@ -1918,25 +1934,29 @@
   "via": "native-diffcheck"
  },
  "car_skids_update": {
-  "code_lines": 36,
-  "equivalent": 1,
-  "executed_lines": 33,
-  "killed": 6,
+  "cases": 393,
+  "code_lines": 25,
+  "equivalent": 0,
+  "executed_lines": 24,
+  "killed": 10,
   "log": [
-   "' < ' -> ' <= ' line 182: killed",
-   "' + ' -> ' - ' line 181: killed",
-   "' + ' -> ' - ' line 184: killed",
-   "' + ' -> ' - ' line 180: killed",
-   "' + ' -> ' - ' line 186: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 176: SURVIVED",
-   "' + ' -> ' - ' line 185: EQUIVALENT (identical object)",
-   "' * ' -> ' + ' line 181: killed"
+   "' < ' -> ' <= ' line 104: killed",
+   "' >= ' -> ' > ' line 100: killed",
+   "' == ' -> ' != ' line 108: killed",
+   "' * ' -> ' + ' line 105: killed",
+   "' != ' -> ' == ' line 106: killed",
+   "' != ' -> ' == ' line 107: killed",
+   "' + ' -> ' - ' line 105: killed",
+   "' == ' -> ' != ' line 106: killed",
+   "' != ' -> ' == ' line 106: killed",
+   "' == ' -> ' != ' line 106: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 42,
-  "sites_total": 42,
+  "mutants": 10,
+  "sites_executed": 10,
+  "sites_total": 10,
   "src": "game/physics/car_skids_update.c",
-  "src_sha": "7e616592f5ff7183c21c500362dd5adacc990e80b57e6d42c4420f28a8204229"
+  "src_sha": "f4cc1c6f3b118998f247553c9cc3aa88cc65d646d0d1ff52c530cf00950a4916",
+  "via": "native-diffcheck"
  },
  "car_slot_nodes_init": {
   "cases": 91,
@@ -2224,25 +2244,20 @@
   "via": "native-diffcheck"
  },
  "car_wheel_fx_spawn": {
-  "code_lines": 143,
+  "cases": 3979,
+  "code_lines": 70,
   "equivalent": 0,
-  "executed_lines": 137,
-  "killed": 8,
+  "executed_lines": 36,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 163: killed",
-   "' + ' -> ' - ' line 116: killed",
-   "' + ' -> ' - ' line 117: killed",
-   "' < ' -> ' <= ' line 144: killed",
-   "' + ' -> ' - ' line 127: killed",
-   "' + ' -> ' - ' line 136: killed",
-   "' + ' -> ' - ' line 155: killed",
-   "' + ' -> ' - ' line 89: killed"
+   "' == ' -> ' != ' line 134: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 347,
-  "sites_total": 352,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 17,
   "src": "game/physics/car_wheel_fx_spawn.c",
-  "src_sha": "fcddb85c959656e7d4552f2e086f1fcc1d9b47a52508e09c60602ee85e7fb36b"
+  "src_sha": "76477560ba61a1e8cddb89375acc146e82d1b3438db7844dc09124138eb9faf6",
+  "via": "native-diffcheck"
  },
  "carsetup": {
   "cases": 100,
@@ -8886,25 +8901,20 @@
   "src_sha": "1971689955c193371ddbca92a8694f73f04e07f233cb6a8a82d4fcf5e651611b"
  },
  "skid_segment_update": {
-  "code_lines": 23,
+  "cases": 664,
+  "code_lines": 21,
   "equivalent": 0,
-  "executed_lines": 20,
-  "killed": 8,
+  "executed_lines": 5,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 118: killed",
-   "' + ' -> ' - ' line 117: killed",
-   "' == ' -> ' != ' line 102: killed",
-   "' + ' -> ' - ' line 110: killed",
-   "' + ' -> ' - ' line 115: killed",
-   "' + ' -> ' - ' line 114: killed",
-   "' + ' -> ' - ' line 109: killed",
-   "' + ' -> ' - ' line 116: killed"
+   "' == ' -> ' != ' line 84: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 81,
-  "sites_total": 81,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 7,
   "src": "game/physics/skid_segment_update.c",
-  "src_sha": "13d3d93e8f428e9d28fb9554bd2b2fad2d822f9c0d76df51bba4ff42aa557ac4"
+  "src_sha": "d615d0977d4cac835a84c2e90164eb24628a09952e7da4531979430d1720f5f9",
+  "via": "native-diffcheck"
  },
  "slot_deactivate": {
   "code_lines": 13,
@@ -9798,25 +9808,31 @@
   "via": "native-diffcheck"
  },
  "surface_push_apply": {
-  "code_lines": 91,
-  "equivalent": 4,
-  "executed_lines": 82,
-  "killed": 3,
+  "cases": 12369,
+  "code_lines": 73,
+  "equivalent": 0,
+  "executed_lines": 73,
+  "killed": 12,
   "log": [
-   "' + ' -> ' - ' line 34: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 76: SURVIVED",
-   "' + ' -> ' - ' line 91: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 51: killed",
-   "' + ' -> ' - ' line 88: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 62: killed",
-   "' >= ' -> ' > ' line 60: killed",
-   "' + ' -> ' - ' line 94: EQUIVALENT (identical object)"
+   "' * ' -> ' + ' line 60: killed",
+   "' * ' -> ' + ' line 59: killed",
+   "' + ' -> ' - ' line 113: killed",
+   "' * ' -> ' + ' line 105: killed",
+   "' + ' -> ' - ' line 70: killed",
+   "' + ' -> ' - ' line 69: killed",
+   "' + ' -> ' - ' line 112: killed",
+   "' * ' -> ' + ' line 104: killed",
+   "' + ' -> ' - ' line 87: killed",
+   "' + ' -> ' - ' line 90: killed",
+   "' * ' -> ' + ' line 65: killed",
+   "' * ' -> ' + ' line 109: killed"
   ],
-  "mutants": 4,
-  "sites_executed": 294,
-  "sites_total": 324,
+  "mutants": 12,
+  "sites_executed": 49,
+  "sites_total": 49,
   "src": "game/physics/surface_push_apply.c",
-  "src_sha": "40ea9941dd7fc2ff1aec7143380b65ff2af612d283981397ebd6b8e487b52319"
+  "src_sha": "c534e3b4162257491983adfff336ea67151db14ac0ecf83ec882384b4c7ce5f0",
+  "via": "native-diffcheck"
  },
  "sym": {
   "code_lines": 65,
@@ -10009,25 +10025,31 @@
   "via": "native-diffcheck"
  },
  "tex_anim_init": {
-  "code_lines": 60,
+  "cases": 33,
+  "code_lines": 47,
   "equivalent": 1,
-  "executed_lines": 54,
-  "killed": 7,
+  "executed_lines": 37,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 64: killed",
-   "' + ' -> ' - ' line 44: killed",
-   "' < ' -> ' <= ' line 49: killed",
-   "' + ' -> ' - ' line 68: killed",
-   "' + ' -> ' - ' line 58: killed",
-   "' >= ' -> ' > ' line 51: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 47: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 32: killed"
+   "' >= ' -> ' > ' line 92: SURVIVED",
+   "' >= ' -> ' > ' line 70: killed",
+   "' + ' -> ' - ' line 98: killed",
+   "' < ' -> ' <= ' line 87: killed",
+   "' >= ' -> ' > ' line 90: SURVIVED",
+   "' + ' -> ' - ' line 101: killed",
+   "' + ' -> ' - ' line 99: killed",
+   "' + ' -> ' - ' line 71: killed",
+   "' < ' -> ' <= ' line 92: EQUIVALENT (identical object)",
+   "' + 28)' -> ' + 32)' line 98: killed",
+   "' + 24)' -> ' + 28)' line 101: killed",
+   "' + 24)' -> ' + 28)' line 99: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 100,
-  "sites_total": 110,
+  "mutants": 11,
+  "sites_executed": 14,
+  "sites_total": 17,
   "src": "game/camera/tex_anim_init.c",
-  "src_sha": "840461fe666ee9cd3c9bf88850b98109483f85a5a1ccc7b371aadd3e2211f59e"
+  "src_sha": "375f6ac2f4a1295c5f1ed101006bd7b43382f57187bf8a638b8b1880b6f1a495",
+  "via": "native-diffcheck"
  },
  "tex_anim_update": {
   "cases": 353,
@@ -10964,25 +10986,31 @@
   "via": "native-diffcheck"
  },
  "trk_road_tube": {
-  "code_lines": 105,
-  "equivalent": 1,
-  "executed_lines": 101,
-  "killed": 6,
+  "cases": 15525,
+  "code_lines": 88,
+  "equivalent": 0,
+  "executed_lines": 88,
+  "killed": 7,
   "log": [
-   "' > ' -> ' >= ' line 115: SURVIVED",
-   "' + ' -> ' - ' line 51: killed",
-   "' + ' -> ' - ' line 69: EQUIVALENT (identical object)",
-   "' * ' -> ' + ' line 124: killed",
-   "' + ' -> ' - ' line 100: killed",
-   "' * ' -> ' + ' line 123: killed",
-   "' - ' -> ' + ' line 68: killed",
-   "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 96: killed"
+   "' * ' -> ' + ' line 114: killed",
+   "' < ' -> ' <= ' line 99: SURVIVED",
+   "' > ' -> ' >= ' line 112: SURVIVED",
+   "' > ' -> ' >= ' line 107: SURVIVED",
+   "' < ' -> ' <= ' line 78: killed",
+   "' + ' -> ' - ' line 76: killed",
+   "' - ' -> ' + ' line 106: killed",
+   "' - ' -> ' + ' line 105: killed",
+   "' < ' -> ' <= ' line 65: SURVIVED",
+   "' < ' -> ' <= ' line 50: SURVIVED",
+   "' < ' -> ' <= ' line 87: killed",
+   "' + ' -> ' - ' line 86: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 145,
-  "sites_total": 148,
+  "mutants": 12,
+  "sites_executed": 65,
+  "sites_total": 65,
   "src": "game/track/trk_road_tube.c",
-  "src_sha": "e60fbfcd1da400943e16282d2b2b2336f4855e14842590c3f47befbfb01c5e05"
+  "src_sha": "505557f2b5e4edaf526dc64071d86d3ca44e7c1ac9f113b9ee18543e673a51fa",
+  "via": "native-diffcheck"
  },
  "trk_rot01": {
   "code_lines": 14,
@@ -11045,25 +11073,24 @@
   "via": "native-diffcheck"
  },
  "trk_surface_probe": {
-  "code_lines": 130,
-  "equivalent": 3,
-  "executed_lines": 114,
-  "killed": 5,
+  "cases": 102,
+  "code_lines": 17,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 120: killed",
-   "' + ' -> ' - ' line 93: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 137: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 143: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 94: killed",
-   "' + ' -> ' - ' line 150: killed",
-   "' + ' -> ' - ' line 124: killed",
-   "' + ' -> ' - ' line 84: killed"
+   "' != ' -> ' == ' line 152: killed",
+   "' == ' -> ' != ' line 143: killed",
+   "' == ' -> ' != ' line 148: killed",
+   "' < ' -> ' <= ' line 140: SURVIVED",
+   "' == ' -> ' != ' line 145: killed"
   ],
   "mutants": 5,
-  "sites_executed": 186,
-  "sites_total": 232,
+  "sites_executed": 5,
+  "sites_total": 9,
   "src": "game/camera/trk_surface_probe.c",
-  "src_sha": "c1dce14641167fa19814aaa49d6a4b6b5791051530309a80921cd6022617e535"
+  "src_sha": "ff34d08c7e5f26aac6223d987f25b49cb2cde1b7096ad187b3149370325dc983",
+  "via": "native-diffcheck"
  },
  "trk_vidx_decode": {
   "cases": 684,

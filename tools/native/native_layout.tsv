@@ -1939,14 +1939,7 @@ root	unk_8011B578		0x8011B578	0	4	1	4	be	u32				1
 root	unk_8011B57C		0x8011B57C	0	2	8	2	be	u16				1000000
 root	unk_8011B58C		0x8011B58C	0	2	8	2	be	u16				1000000
 root	unk_8011B59C		0x8011B59C	0	2	8	2	be	u16				1000000
-root	unk_8011B5AC		0x8011B5AC	0	2	1	2	be	u16				1
-root	unk_8011B5AE		0x8011B5AE	0	2	1	2	be	u16				1
-root	unk_8011B5B0		0x8011B5B0	0	2	1	2	be	u16				1
-root	unk_8011B5B2		0x8011B5B2	0	2	1	2	be	u16				1
-root	unk_8011B5B4		0x8011B5B4	0	2	1	2	be	u16				1
-root	unk_8011B5B6		0x8011B5B6	0	2	1	2	be	u16				1
-root	unk_8011B5B8		0x8011B5B8	0	2	1	2	be	u16				1
-root	unk_8011B5BA		0x8011B5BA	0	2	1	2	be	u16				1
+root	unk_8011B5AC		0x8011B5AC	0	2	8	2	be	u16				1000000
 root	arr_8011B5BC		0x8011B5BC	0	4	3180	4	be	s32				3
 root	fog_region_tab		0x8011E76C	0	60	1	60	be	struct	FogRegionTab			
 root	view_fog_tab		0x8011E7A8	0	72	1	72	be	struct	ViewFogTab			
@@ -2563,10 +2556,13 @@ root	split_time		0x80142770	0	4	4	4	be	f32				3
 root	old_unlock_trans		0x80142780	0	8	4	8	be	struct	UnlockTransRow			
 root	old_trans_flag		0x801427A0	0	1	1	1	be	s8				1000000
 root	cheats_801427A1		0x801427A1	0	1	1	1	be	struct	cheats_801427A1_t			
-root	texframes		0x801427C0	0	2	386	2	be	struct	texframes_t			
+root	texframes		0x801427C0	0	2	349	2	be	struct	texframes_t			
+root	unk_80142A7A		0x80142A7A	0	2	1	2	be	u16				1000000
+root	unk_80142A7C		0x80142A7C	0	756	1	756	be	struct	unk_80142A7C_t			
+root	venue_ids		0x80142A82	0	4	1	4	be	struct	venue_ids_t			
+root	unk_80142A8E		0x80142A8E	0	2	1	2	be	u16				1
 root	split_last		0x80142AC8	0	4	4	4	be	f32				4
 root	old_unlock_engines		0x80142AD8	0	9	4	9	be	struct	UnlockEngineRow			
-root	unk_80142AFC		0x80142AFC	0	628	1	628	be	struct	unk_80142AFC_t			
 root	human_nocrash		0x80142B00	0	1	1	1	be	s8				11
 root	car_model_slot		0x80142B08	0	2	13	2	be	s16				1000000
 root	unk_80142D70		0x80142D70	0	2	1	2	be	s16				2
@@ -38252,17 +38248,22 @@ member	LevelObject	state	0x64	28	1	1	1	be	s8			heap_types.spec	20
 member	LevelObject	ctrl	0x6C	32	4	1	4	be	ptr	heap_800B2DF8_1536		heap_types.spec	20
 member	StandingsText	text	0x0	0	1	10	1	be	u8			heap_types.spec	20
 member	AnimKey	pos	0x0	0	4	3	4	be	f32			heap_types.spec	20
-member	AnimKey	scale	0x18	12	4	3	4	be	f32			heap_types.spec	20
-member	AnimKey	rot	0x24	24	4	4	4	be	f32			heap_types.spec	20
+member	AnimKey	dir	0xC	12	4	3	4	be	f32			heap_types.spec	20
+member	AnimKey	scale	0x18	24	4	3	4	be	f32			heap_types.spec	20
+member	AnimKey	rot	0x24	36	4	4	4	be	f32			heap_types.spec	20
+member	AnimKey	f3c	0x3C	52	4	1	4	be	f32			heap_types.spec	20
+member	AnimKey	key_flags	0x40	56	4	1	4	be	s32			heap_types.spec	20
 member	AnimCtl	scene	0x0	0	4	1	4	be	ptr	AnimScene		heap_types.spec	20
 member	AnimCtl	t	0x4	8	4	1	4	be	f32			heap_types.spec	20
 member	AnimCtl	idx	0xC	12	2	1	2	be	s16			heap_types.spec	20
 member	AnimCtl	mode	0xE	14	2	1	2	be	u16			heap_types.spec	20
 member	AnimCtl	f10	0x10	16	4	1	4	be	f32			heap_types.spec	20
-member	AnimCtl	look	0x18	20	4	3	4	be	f32			heap_types.spec	20
-member	AnimCtl	mat	0x24	32	4	9	4	be	f32			heap_types.spec	20
+member	AnimCtl	f14	0x14	20	4	1	4	be	f32			heap_types.spec	20
+member	AnimCtl	look	0x18	24	4	3	4	be	f32			heap_types.spec	20
+member	AnimCtl	mat	0x24	36	4	9	4	be	f32			heap_types.spec	20
 member	AnimScene	flags	0x10	0	4	1	4	be	s32			heap_types.spec	20
 member	AnimScene	count	0x14	4	2	1	2	be	s16			heap_types.spec	20
+member	AnimScene	id	0x16	6	2	1	2	be	s16			heap_types.spec	20
 member	AnimScene	keys	0x1C	8	4	1	4	be	ptr	AnimKey		heap_types.spec	20
 member	AnimScene	cur	0x20	16	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	AnimObj	link	0x0	0	4	1	4	be	ptr			heap_types.spec	20
@@ -38271,7 +38272,7 @@ member	AnimObj	slot	0xE	10	2	1	2	be	s16			heap_types.spec	20
 member	AnimObj	tbl	0x10	12	2	1	2	be	s16			heap_types.spec	20
 member	AnimObj	m	0x14	16	4	9	4	be	f32			heap_types.spec	20
 member	AnimObj	pos	0x38	52	4	3	4	be	f32			heap_types.spec	20
-member	AnimObj	s5A	0x5A	64	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	s5a	0x5A	64	2	1	2	be	s16			heap_types.spec	20
 member	AnimObj	state	0x64	66	1	1	1	be	s8			heap_types.spec	20
 member	AnimObj	ctl	0x6C	72	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	ObjNode	link	0x0	0	4	1	4	be	ptr	ObjNode		heap_types.spec	20
@@ -40390,6 +40391,19 @@ member	VenueNode	index	0x65	50	1	1	1	be	s8			heap_types.spec	20
 member	VenueNode	state	0x6C	56	4	1	4	be	ptr			heap_types.spec	20
 member	PausePos	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	PausePos	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	TexAnimRow	name	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	TexAnimRow	kind	0x9	4	1	1	1	be	s8			heap_types.spec	20
+member	TexAnimRow	time	0xC	8	4	1	4	be	f32			heap_types.spec	20
+member	TexAnimRow	data	0x10	12	4	1	4	be	u32			heap_types.spec	20
+member	TexItem	name	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	TexItem	resource	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	TexItem	output	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	TexSequence	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	maximum	0x2	2	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	current	0x6	4	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	time	0x8	8	4	1	4	be	f32			heap_types.spec	20
+member	TexSequence	default_time	0xC	12	4	1	4	be	f32			heap_types.spec	20
+member	TexSequence	items	0x10	16	4	1	4	be	ptr	TexItem		heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -42172,9 +42186,12 @@ member	unk_80142728_t	unk_80	0x80	24	4	1	4	be	u32			access trace	495748
 member	unk_80142728_t	unk_84	0x84	28	4	1	4	be	u32			access trace	495748
 member	unk_80142728_t	unk_88	0x88	32	4	3	4	be	s32			access trace	8728147
 member	unk_80142728_t	unk_94	0x94	44	4	1	4	be	u32			access trace	991474
-member	unk_80142AFC_t	unk_0	0x0	0	4	1	4	be	u32			access trace	139118
-member	unk_80142AFC_t	unk_2A	0x2A	4	2	3	26	be	u16			access trace	28
-member	unk_80142AFC_t	unk_74	0x74	12	4	128	4	be	u32			access trace	991452
+member	unk_80142A7C_t	unk_0	0x0	0	2	3	2	be	u16			access trace	63
+member	unk_80142A7C_t	unk_A	0xA	6	2	4	2	be	u16			access trace	84
+member	unk_80142A7C_t	unk_14	0x14	14	2	26	2	be	u16			access trace	16735
+member	unk_80142A7C_t	unk_80	0x80	68	4	1	4	be	u32			access trace	139118
+member	unk_80142A7C_t	unk_AA	0xAA	72	2	3	26	be	u16			access trace	28
+member	unk_80142A7C_t	unk_F4	0xF4	80	4	128	4	be	u32			access trace	991452
 member	unk_8014403C_t	unk_0_	0x0	0	4	1	4	be	s32		unk_0__u32:u32,unk_3:u8@0,unk_2:u8@1,unk_1:u8@2,unk_0:u8@3	access trace	256
 member	unk_8014403C_t	unk_C_	0xC	4	4	1	4	be	u32		unk_F:u8@0,unk_E:u8@1,unk_D:u8@2,unk_C:u8@3	access trace	25
 member	unk_8014403C_t	unk_10_	0x10	8	4	1	4	be	u32		unk_13:u8@0,unk_12:u8@1,unk_11:u8@2,unk_10:u8@3	access trace	25

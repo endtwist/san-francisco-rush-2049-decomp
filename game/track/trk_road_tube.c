@@ -7,166 +7,139 @@
  * segment's skew, with special cases for the ends of the segment.
  *
  * ROM: 0x800AD128 (928 bytes)
+ *
+ * Native: the segments are a typed parameter (RoadSegV, the thunk gathers them from the loaded road and registers them at their address,
+ * as fPathInterp does; the next segment of the last one is the first). The query point is read, the position's height and the frame are
+ * written through typed float pointers (the thunk loads the words and stores them back). The poly argument is not used by the original.
+ * trk_rot01 and trk_rot12 are the native functions, called directly.
+ *
+ * dc-direct: 0x800AD090=track/trk_rot01.c, 0x800ACFF8=track/trk_rot12.c
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "rom_calls.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b5.h"
 
-static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
-void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outMatrix, f32 threshold);
-static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
-static void pp_mat3_copy(u32 arg0, u32 arg1);
+void trk_rot01(f32 sine, f32 cosine, f32 m[3][3]);
+void trk_rot12(f32 sine, f32 cosine, f32 m[3][3]);
+void trk_road_tube(const RoadSegV *segs, s32 count, u16 idx, const f32 position[3], f32 outPosition[3], f32 outMatrix[9], f32 threshold);
 
-static /* vector_diff_process @ 0x800ACB74 */
-void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out)
+/* trk_road_tube @ 0x800AD128 */
+void trk_road_tube(const RoadSegV *segs, s32 count, u16 idx, const f32 position[3], f32 outPosition[3], f32 outMatrix[9], f32 threshold)
 {
-    PP_FRAME(_fp, 16);
+    const RoadSegV *r0;
+    const RoadSegV *r1;
+    f32 loc[3];
+    f32 height;
+    f32 frac;
+    f32 dist;
+    f32 width;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 len;
+    f32 (*mat)[3] = (f32 (*)[3])outMatrix;
+    s32 i;
+
+    r0 = &segs[nat_idx(idx, (u32)count)];
+    if (idx + 1 < count)
+        r1 = r0 + 1;
+    else
+        r1 = segs;
+    for (i = 0; i < 9; i++)
+        outMatrix[i] = r0->uvs[i];
+    /* trk_seg_local: the point relative to the segment origin, turned by the segment basis */
     {
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(position + 0 * 4u) - pp_ld_f32(origin + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(position + 1 * 4u) - pp_ld_f32(origin + 1 * 4u));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(position + 2 * 4u) - pp_ld_f32(origin + 2 * 4u));
-        pp_mat3_mul_vec3(_fp + 0, out, basis);
+        f32 d[3];
+
+        d[0] = position[0] - r0->pos[0];
+        d[1] = position[1] - r0->pos[1];
+        d[2] = position[2] - r0->pos[2];
+        loc[0] = (d[0] * r0->uvs[0] + d[1] * r0->uvs[1]) + d[2] * r0->uvs[2];
+        loc[1] = (d[0] * r0->uvs[3] + d[1] * r0->uvs[4]) + d[2] * r0->uvs[5];
+        loc[2] = (d[0] * r0->uvs[6] + d[1] * r0->uvs[7]) + d[2] * r0->uvs[8];
     }
-}
-
-/* steering_sensitivity @ 0x800AD128 */
-void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outMatrix, f32 threshold)
-{
-    PP_FRAME(_fp, 16);
-    {
-        u32 r0;
-        u32 r1;
-        f32 height;
-        f32 frac;
-        f32 dist;
-        f32 width;
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 len;
-        r0 = LD(g_segs) + idx * 132u;
-        if (idx + 1 < pp_ld_u16(pp_ld_u32(0x801526F0u)))
-            {
-                r1 = r0 + 1 * 132u;
-            }
-        else
-            {
-                r1 = LD(g_segs);
-            }
-        pp_mat3_copy(r0 + 12 /*.uvs*/, outMatrix);
-        pp_trk_seg_local(r0 + 0 /*.pos*/, r0 + 12 /*.uvs*/ + 0 * 12u, position, _fp + 0);
-        frac = pp_ld_f32(r0 + 96 /*.skew1*/);
-        z = pp_ld_f32(_fp + 0 + 2 * 4u);
-        if (pp_ld_f32(_fp + 0 + 2 * 4u) < 0.0f)
-            {
-                z = (f32)0;
-            }
-        else
-            if (frac < pp_ld_f32(_fp + 0 + 2 * 4u))
-                {
-                    z = frac;
-                }
-        frac = z / frac;
-        width = pp_ld_f32(r0 + 88 /*.len0*/) + (pp_ld_f32(r1 + 88 /*.len0*/) - pp_ld_f32(r0 + 88 /*.len0*/)) * frac;
-        height = pp_ld_f32(r0 + 84 /*.halfWidth*/) + (pp_ld_f32(r1 + 84 /*.halfWidth*/) - pp_ld_f32(r0 + 84 /*.halfWidth*/)) * frac;
-        height = height - width;
-        height = height - 2.5f;
-        x = pp_ld_f32(_fp + 0 + 0 * 4u);
-        x = x + pp_ld_f32(r0 + 92 /*.skew0*/);
-        y = pp_ld_f32(_fp + 0 + 1 * 4u);
-        if (pp_ld_f32(outMatrix + 1 * 12u + 1 * 4u) < 0.0f)
-            {
-                trk_rot01(0.0f, -1.0f, outMatrix);
-                x = -x;
-                y = (height - y) + 5.0f;
-            }
-        else
-            {
-                y = pp_ld_f32(_fp + 0 + 1 * 4u) - height;
-            }
-        if (x < -width)
-            {
-                x = x + width;
-            }
-        else
-            if (width < x)
-                {
-                    x = x - width;
-                }
-            else
-                {
-                    if (0.0f < y)
-                        {
-                            pp_st_f32(outPosition + 1 * 4u, height - y);
-                            trk_rot01(0.0f, -1.0f, outMatrix);
-                        }
-                    else
-                        {
-                            pp_st_f32(outPosition + 1 * 4u, height + y);
-                        }
-                    return;
-                }
-        dist = sqrtf(x * x + y * y);
-        if (dist < 0.01f)
-            {
-                pp_st_f32(outPosition + 1 * 4u, pp_ld_f32(outPosition + 1 * 4u) + height);
-                return;
-            }
-        pp_st_f32(outPosition + 1 * 4u, height - dist);
-        if (pp_ld_f32(outPosition + 1 * 4u) < threshold)
-            {
-                width = pp_ld_f32(r1 + 88 /*.len0*/) - pp_ld_f32(r0 + 88 /*.len0*/);
-                height = ((pp_ld_f32(r1 + 84 /*.halfWidth*/) - pp_ld_f32(r1 + 88 /*.len0*/)) - pp_ld_f32(r0 + 84 /*.halfWidth*/)) + pp_ld_f32(r0 + 88 /*.len0*/);
-                if (fabsf(height) > 1.0f)
-                    {
-                        z = sqrtf(height * height + pp_ld_f32(r0 + 96 /*.skew1*/) * pp_ld_f32(r0 + 96 /*.skew1*/));
-                        trk_rot12(-height / z, pp_ld_f32(r0 + 96 /*.skew1*/) / z, outMatrix);
-                    }
-                trk_rot01(-x / dist, -y / dist, outMatrix);
-                if (fabsf(width) > 1.0f)
-                    {
-                        width = (fabsf(x) * width) / dist;
-                        len = sqrtf(width * width + pp_ld_f32(r0 + 96 /*.skew1*/) * pp_ld_f32(r0 + 96 /*.skew1*/));
-                        trk_rot12(-width / len, pp_ld_f32(r0 + 96 /*.skew1*/) / len, outMatrix);
-                    }
-                if (fabsf(height) > 1.0f)
-                    {
-                        trk_rot12(height / z, pp_ld_f32(r0 + 96 /*.skew1*/) / z, outMatrix);
-                    }
-            }
+    frac = r0->skew1;
+    z = loc[2];
+    if (loc[2] < 0.0f) {
+        z = (f32)0;
+    } else if (frac < loc[2]) {
+        z = frac;
+    }
+    frac = z / frac;
+    width = r0->len0 + (r1->len0 - r0->len0) * frac;
+    height = r0->half_width + (r1->half_width - r0->half_width) * frac;
+    height = height - width;
+    height = height - 2.5f;
+    x = loc[0];
+    x = x + r0->skew0;
+    y = loc[1];
+    if (mat[1][1] < 0.0f) {
+        trk_rot01(0.0f, -1.0f, mat);
+        x = -x;
+        y = (height - y) + 5.0f;
+    } else {
+        y = loc[1] - height;
+    }
+    if (x < -width) {
+        x = x + width;
+    } else if (width < x) {
+        x = x - width;
+    } else {
+        if (0.0f < y) {
+            outPosition[1] = height - y;
+            trk_rot01(0.0f, -1.0f, mat);
+        } else {
+            outPosition[1] = height + y;
+        }
+        return;
+    }
+    dist = sqrtf(x * x + y * y);
+    if (dist < 0.01f) {
+        outPosition[1] = outPosition[1] + height;
+        return;
+    }
+    outPosition[1] = height - dist;
+    if (outPosition[1] < threshold) {
+        width = r1->len0 - r0->len0;
+        height = ((r1->half_width - r1->len0) - r0->half_width) + r0->len0;
+        if (fabsf(height) > 1.0f) {
+            z = sqrtf(height * height + r0->skew1 * r0->skew1);
+            trk_rot12(-height / z, r0->skew1 / z, mat);
+        }
+        trk_rot01(-x / dist, -y / dist, mat);
+        if (fabsf(width) > 1.0f) {
+            width = (fabsf(x) * width) / dist;
+            len = sqrtf(width * width + r0->skew1 * r0->skew1);
+            trk_rot12(-width / len, r0->skew1 / len, mat);
+        }
+        if (fabsf(height) > 1.0f) {
+            trk_rot12(height / z, r0->skew1 / z, mat);
+        }
     }
 }
 
 PPRet pp_thunk_trk_road_tube(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_trk_road_tube((s32)a[0].v.i, (u16)a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.f);
+    {
+        u32 hdr = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
+        s32 count = (s32)nt_get_u16(hdr);
+        u32 base = g_segs.unk_0;
+        RoadSegV *segs = nt_get_segs(base, count);
+        f32 pos[3], outPos[3], outMat[9];
+
+        nat_ld_f32v(a[2].v.i, pos, 3);
+        nat_ld_f32v(a[3].v.i, outPos, 3);
+        nat_ld_f32v(a[4].v.i, outMat, 9);
+        nat_foreign_add(base, (u32)count * 132u, segs, (u32)count * 132u, 0, 0, "segments");
+        trk_road_tube(segs, count, (u16)a[1].v.i, pos, outPos, outMat, a[5].v.f);
+        nat_foreign_remove(segs);
+        free(segs);
+        nat_st_f32v(a[3].v.i, outPos, 3);
+        nat_st_f32v(a[4].v.i, outMat, 9);
+    }
     return r;
 }
 const PPPortInfo pp_info_trk_road_tube = { "trk_road_tube", 0x800AD128u, "iiiiif", 'v', 32, pp_thunk_trk_road_tube, 'g' };
-
-static /* mat3_mul_vec3 @ 0x800A61B0 */
-void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
-{
-    {
-        pp_st_f32(arg1 + 0 * 4u, (pp_ld_f32(arg0 + 0 * 4u) * pp_ld_f32(arg2 + 0 * 4u) + pp_ld_f32(arg0 + 1 * 4u) * pp_ld_f32(arg2 + 1 * 4u)) + pp_ld_f32(arg0 + 2 * 4u) * pp_ld_f32(arg2 + 2 * 4u));
-        pp_st_f32(arg1 + 1 * 4u, (pp_ld_f32(arg0 + 0 * 4u) * pp_ld_f32(arg2 + 3 * 4u) + pp_ld_f32(arg0 + 1 * 4u) * pp_ld_f32(arg2 + 4 * 4u)) + pp_ld_f32(arg0 + 2 * 4u) * pp_ld_f32(arg2 + 5 * 4u));
-        pp_st_f32(arg1 + 2 * 4u, (pp_ld_f32(arg0 + 0 * 4u) * pp_ld_f32(arg2 + 6 * 4u) + pp_ld_f32(arg0 + 1 * 4u) * pp_ld_f32(arg2 + 7 * 4u)) + pp_ld_f32(arg0 + 2 * 4u) * pp_ld_f32(arg2 + 8 * 4u));
-    }
-}
-
-static /* mat3_copy @ 0x8008D6B0 */
-void pp_mat3_copy(u32 arg0, u32 arg1)
-{
-    {
-        pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 0 * 1u));
-        pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 4 * 1u));
-        pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 8 * 1u));
-        pp_st_f32(arg1 + 12 * 1u, pp_ld_f32(arg0 + 12 * 1u));
-        pp_st_f32(arg1 + 16 * 1u, pp_ld_f32(arg0 + 16 * 1u));
-        pp_st_f32(arg1 + 20 * 1u, pp_ld_f32(arg0 + 20 * 1u));
-        pp_st_f32(arg1 + 24 * 1u, pp_ld_f32(arg0 + 24 * 1u));
-        pp_st_f32(arg1 + 28 * 1u, pp_ld_f32(arg0 + 28 * 1u));
-        pp_st_f32(arg1 + 32 * 1u, pp_ld_f32(arg0 + 32 * 1u));
-    }
-}

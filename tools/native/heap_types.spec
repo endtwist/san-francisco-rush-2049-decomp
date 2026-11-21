@@ -1955,19 +1955,24 @@ root standings_text 0x80143F20 StandingsText 5 fixed
 # at the record's address, the keys of the array through anim_key (objects/anim_path_reset.c).
 struct AnimKey 68
   pos 0 f32[3]
+  dir 12 f32[3]
   scale 24 f32[3]
   rot 36 f32[4]
+  f3c 60 f32
+  key_flags 64 s32
 struct AnimCtl 72
   scene 0 ptr AnimScene
   t 4 f32
   idx 12 s16
   mode 14 u16
   f10 16 f32
+  f14 20 f32
   look 24 f32[3]
   mat 36 f32[9]
 struct AnimScene 36
   flags 16 s32
   count 20 s16
+  id 22 s16
   keys 28 ptr AnimKey
   cur 32 ptr AnimCtl
 struct AnimObj 112
@@ -1977,7 +1982,7 @@ struct AnimObj 112
   tbl 16 s16
   m 20 f32[9]
   pos 56 f32[3]
-  s5A 90 s16
+  s5a 90 s16
   state 100 s8
   ctl 108 ptr AnimCtl
 # (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
@@ -2441,3 +2446,36 @@ struct PausePos 24
 root pause_pos 0x80117110 PausePos 16 fixed
 # the entered high-score name (postrace_screen_draw lays out at most 22 characters of it, text_char_count measures up to its terminator): 24 bytes from 0x80143EF0
 array entry_name 0x80143EF0 u8 24 fixed
+
+# ---- round 4, U5-pointers-render-physics-track: the camera list at 0x8013C300 (anim_object_start appends the scene-camera objects, camera_scene_dir_get
+# walks it) holds words that name path-animated level objects: pool records of level_objects, which a function makes as AnimObj at the word's address
+# (nat_obj_at, as anim_path_reset does); a typed pointer member of a global root would resolve to the LevelObject element instead, so the word stays a u32
+# the surface record under a car (Car.unk_648, surface_push_apply): the collision polygon the car stands on (a CollPoly of the road table, made with
+# nat_obj_at: a typed pointer member of the root Car would be a token, the polygons are loader memory); its flags word (+2) holds the push
+# magnitude in bits 11 to 15 and the direction (three s16 scaled by 1/16384) is the first three body words (+4)
+# the second colour-table word the scene-camera start copies into the object's scene node (anim_object_start, fe10_attract colour(): 0x80142A7A,
+# a halfword of the frame the game keeps there; no state-map block holds it)
+global unk_80142A7A 0x80142A7A u16
+# ---- round 4, U5-pointers-render-physics-track (camera/tex_anim_init.c): the texture animation tables of the track data. A scroll / palette row
+# (20 bytes, the list of a track ends at the row whose name is 0): the resource name +0 (a string address), kind +9, timer +12, the resolved
+# resource data +16. A flipbook sequence (20 bytes, the list ends at count 0): frame count +0, last frame +2, current frame +6, timer +8,
+# the timer's reload value +12, the items +16 (12 bytes: resource name +0, resolved resource +4, output image or display list +8).
+struct TexAnimRow 20
+  name  0 u32
+  kind  9 s8
+  time 12 f32
+  data 16 u32
+struct TexItem 12
+  name     0 u32
+  resource 4 u32
+  output   8 u32
+struct TexSequence 20
+  count        0 s16
+  maximum      2 s16
+  current      6 s16
+  time         8 f32
+  default_time 12 f32
+  items       16 ptr TexItem
+# (the table words tex_anim_table[].row / tex_flipbook_table[].sequence stay u32: a typed pointer member of a root is a token for data outside the model;
+# the rows and sequences are made with nat_obj_at)
+array unk_8011B5AC 0x8011B5AC u16 8

@@ -859,24 +859,30 @@
   "via": "native-diffcheck"
  },
  "world_raycast": {
-  "code_lines": 242,
-  "equivalent": 3,
-  "executed_lines": 212,
-  "killed": 4,
+  "cases": 1363,
+  "code_lines": 155,
+  "equivalent": 0,
+  "executed_lines": 130,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 141: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 62: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 211: SURVIVED",
-   "' + ' -> ' - ' line 160: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 81: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 152: killed",
-   "' + ' -> ' - ' line 203: killed",
-   "' + ' -> ' - ' line 178: killed"
+   "' + ' -> ' - ' line 68: killed",
+   "' * ' -> ' + ' line 186: killed",
+   "' + ' -> ' - ' line 99: killed",
+   "' == ' -> ' != ' line 63: killed",
+   "' * ' -> ' + ' line 174: killed",
+   "' + ' -> ' - ' line 72: killed",
+   "' * ' -> ' + ' line 141: SURVIVED",
+   "' == ' -> ' != ' line 158: killed",
+   "' + ' -> ' - ' line 200: SURVIVED",
+   "' == ' -> ' != ' line 143: killed",
+   "' - ' -> ' + ' line 137: killed",
+   "' - ' -> ' + ' line 155: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 738,
-  "sites_total": 762,
+  "mutants": 12,
+  "sites_executed": 104,
+  "sites_total": 124,
   "src": "game/track/world_raycast.c",
-  "src_sha": "22b568db8e339a03068687dc56f2e66556c4afda432878f927fe550c50f2eedf"
+  "src_sha": "24d86a1cc10cbb44b3816475ac32a4d9e02dd82d70d9d9c46f0f1f3060c05c55",
+  "via": "native-diffcheck"
  }
 }

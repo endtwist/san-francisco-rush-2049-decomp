@@ -128,25 +128,31 @@
   "via": "native-diffcheck"
  },
  "car_scene_slots_init": {
-  "code_lines": 57,
+  "cases": 138,
+  "code_lines": 37,
   "equivalent": 0,
-  "executed_lines": 57,
-  "killed": 8,
+  "executed_lines": 32,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 97: killed",
-   "' + ' -> ' - ' line 95: killed",
-   "' + ' -> ' - ' line 93: killed",
-   "' == ' -> ' != ' line 88: killed",
-   "' + ' -> ' - ' line 107: killed",
-   "' + ' -> ' - ' line 98: killed",
-   "' + ' -> ' - ' line 108: killed",
-   "' + ' -> ' - ' line 99: killed"
+   "' + ' -> ' - ' line 79: killed",
+   "' == ' -> ' != ' line 66: SURVIVED",
+   "' + ' -> ' - ' line 65: killed",
+   "' + ' -> ' - ' line 78: killed",
+   "' + ' -> ' - ' line 80: killed",
+   "' + ' -> ' - ' line 77: killed",
+   "' == ' -> ' != ' line 62: killed",
+   "' + ' -> ' - ' line 81: killed",
+   "' < ' -> ' <= ' line 83: killed",
+   "' == ' -> ' != ' line 56: killed",
+   "' + ' -> ' - ' line 76: killed",
+   "' == ' -> ' != ' line 66: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 168,
-  "sites_total": 168,
+  "mutants": 12,
+  "sites_executed": 14,
+  "sites_total": 15,
   "src": "game/audio/car_scene_slots_init.c",
-  "src_sha": "ddaf1cc5e63ba152cdf2a282feddc5950126b9ef80949a04561c964300977cc8"
+  "src_sha": "5ab823b0b28645abe0c146d89f7e98537102523ce2e3870b6aa5aa7fd171b471",
+  "via": "native-diffcheck"
  },
  "car_slots_shuffle_load": {
   "code_lines": 109,

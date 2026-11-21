@@ -10,73 +10,98 @@
  * and frame counters.
  *
  * ROM: 0x800BDAA8 (744 bytes)
+ *
+ * Native: the table words are the addresses of the track data's TexAnimRow / TexSequence lists (the lists end at a row with no name / a sequence with
+ * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups are registry calls
+ * (MBOX_FindTexture_Err, res_palette_find) that write the id into the original's 8-byte frame at +0; the resource entries they return are
+ * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get is a registry call.
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#include "native/nat_idx.h"
+#include "native/nat_stage.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_tex_anim_init(void);
+
+#define FRAME 8
+#define ROW_SIZE 20u
+#define SEQ_SIZE 20u
+#define ITEM_SIZE 12u
+
+static TexAnimRow *row_at(u32 first, s32 k)
+{
+    return (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, first + (u32)k * ROW_SIZE);
+}
+
+static TexSequence *seq_at(u32 first, s32 k)
+{
+    return (TexSequence *)nat_obj_at(NAT_SID_TexSequence, first + (u32)k * SEQ_SIZE);
+}
+
+static TexItem *item_at(const TexSequence *seq, s32 i)
+{
+    return (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * ITEM_SIZE);
+}
+
+/* the texture entry named by `name`, looked up in banks 0 .. lang - 1 (the id goes to the frame word the original named) */
+static u32 find_texture(u32 name)
+{
+    return (u32)MBOX_FindTexture_Err(name, NAT_FRAME_ADDR(FRAME, 0), 0, (s8)(lang.unk_0_0 - 1), 1);
+}
 
 /* tex_anim_init @ 0x800BDAA8 */
 void pp_tex_anim_init(void)
 {
-    PP_FRAME(_fp, 8);
-    {
-        u32 row;
-        u32 sequence;
-        u32 resource;
-        s32 i;
-        s32 unused1;
-        s32 unused2;
-        if ((LD(g_gstate) & 8) && !pp_ld_s8(0x80156994u))
-            return;
-        row = LD(tex_anim_table, LD(g_track_index), row);
-        if (!row)
-            goto second;
-        while (pp_ld_u32(row + 0 /*Row20.name*/))
-            {
-                pp_st_f32(row + 12 /*Row20.time*/, 0.0333333f);
-                if (pp_ld_s8(row + 9 /*Row20.kind*/) >= 9)
-                    pp_st_u32(row + 16 /*Row20.data*/, pp_ld_u32((u32)MBOX_FindTexture_Err(pp_ld_u32(row + 0 /*Row20.name*/), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1) + 24 /*Resource32.data*/));
-                else
-                    {
-                        resource = pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(pp_ld_u32(row + 0 /*Row20.name*/)), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s8)(LD(g_lang) - 1)), pp_ai(1));
-                        if (resource)
-                            pp_st_u32(row + 16 /*Row20.data*/, pp_ld_u32(resource + 20 /*Resource32.bank*/));
-                    }
-                ({ u32 _o = row; row += 20u; _o; });
+    u32 first_row;
+    u32 first_seq;
+    u32 resource;
+    s32 i, k;
+
+    if ((gstate & 8) && !unk_80156994)
+        return;
+    first_row = tex_anim_table[nat_idx(track_index, 38)].row;
+    if (first_row) {
+        for (k = 0; row_at(first_row, k)->name; k++) {
+            TexAnimRow *row = row_at(first_row, k);
+
+            row->time = 0.0333333f;
+            if (row->kind >= 9) {
+                row->data = nat_peek_u32(find_texture(row->name) + 24);
+            } else {
+                resource = (u32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(row->name), pp_ai(NAT_FRAME_ADDR(FRAME, 0)), pp_ai(0), pp_ai((u32)(s8)(lang.unk_0_0 - 1)), pp_ai(1));
+                if (resource)
+                    row->data = nat_peek_u32(resource + 20);
             }
-second:
-        if (LD(g_no_hud))
-            return;
-        sequence = LD(tex_flipbook_table, LD(g_track_index), sequence);
-        if (!sequence)
-            return;
-        while (pp_ld_s16(sequence + 0 /*Sequence20.count*/))
-            {
-                for (i = 0; i < pp_ld_s16(sequence + 0 /*Sequence20.count*/); i++)
-                    {
-                        if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
-                            {
-                                pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 4 /*Item12.resource*/, MBOX_FindTexture_Err(pp_ld_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 0 /*Item12.name*/), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1));
-                            }
-                        else
-                            if (!pp_ld_s8(0x80156994u) && LD(g_track_index) >= 0 && LD(g_track_index) < 6 && pp_ld_u32(sequence + 16 /*Sequence20.items*/) != 0x8011905Cu)
-                                {
-                                    pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 4 /*Item12.resource*/, MBOX_FindTexture_Err(pp_ld_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 0 /*Item12.name*/), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1));
-                                }
-                            else
-                                continue;
-                        resource = pp_ld_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 4 /*Item12.resource*/);
-                        if (pp_ld_u32(resource + 28 /*Resource32.flags*/) & 134217728)
-                            pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 8 /*Item12.output*/, pp_ld_u32(resource + 24 /*Resource32.data*/));
-                        else
-                            pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 8 /*Item12.output*/, tex_dl_image_get(pp_ld_u32(resource + 24 /*Resource32.data*/)));
-                        pp_st_f32(sequence + 8 /*Sequence20.time*/, pp_ld_f32(sequence + 12 /*Sequence20.default_time*/));
-                        pp_st_s16(sequence + 6 /*Sequence20.current*/, pp_ld_s16(sequence + 2 /*Sequence20.maximum*/));
-                    }
-                ({ u32 _o = sequence; sequence += 20u; _o; });
+        }
+    }
+    if (no_hud)
+        return;
+    first_seq = tex_flipbook_table[nat_idx(track_index, 315)].sequence;
+    if (!first_seq)
+        return;
+    for (k = 0; seq_at(first_seq, k)->count; k++) {
+        TexSequence *seq = seq_at(first_seq, k);
+
+        for (i = 0; i < seq->count; i++) {
+            TexItem *item = item_at(seq, i);
+
+            if (unk_80156994 || track_index >= 6) {
+                item->resource = find_texture(item->name);
+            } else if (!unk_80156994 && track_index >= 0 && track_index < 6 && nat_map_n64(seq->items) != 0x8011905Cu) {
+                item->resource = find_texture(item->name);
+            } else {
+                continue;
             }
+            resource = item->resource;
+            if (nat_peek_u32(resource + 28) & 134217728)
+                item->output = nat_peek_u32(resource + 24);
+            else
+                item->output = (u32)tex_dl_image_get(nat_peek_u32(resource + 24));
+            seq->time = seq->default_time;
+            seq->current = seq->maximum;
+        }
     }
 }
 

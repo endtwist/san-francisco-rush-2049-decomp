@@ -11,127 +11,100 @@
  * code.
  *
  * ROM: 0x800AFB38 (540 bytes)
+ *
+ * Native: the mark is a SkidMark (skid_marks[]), its effect object an EffectObj of the pool skid_pool (typed active list, nodes
+ * effect_objs[]), the camera position views[0].pos_24. The colour is the address of a three-byte colour of the game's data tables
+ * (0x8011AD8C or 0x80117438: bytes outside the model's members, read with nt_rd8) that the display-list routines also take by address.
+ * The original's private copy of skid_quad_init is the converted function (physics/skid_quad_init.c), called directly; the pool and
+ * display-list routines (obj_pool_alloc, pool_node_remove, poly_record_set / free, prim_alloc) stay registry calls on addresses.
+ *
+ * dc-direct: 0x800AF8C0=physics/skid_quad_init.c, 0x8008B474=math/vector_copy_scale.c
  */
 #include "pp_rt.h"
-#include "state.h"
 #include "rom_calls.h"
+#undef skid_segment_update   /* rom_calls.h: the registry call of this function */
+#include "native/nat_idx.h"
+#include "native/nat_thunk.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-static void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
-static u32 pp_skid_mark_alloc(u32 color);
-void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color);
+void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
+void skid_segment_update(SkidMark *ns, s16 slot, u32 tire, u32 color);
 
-static /* skid_quad_init @ 0x800AF8C0 */
-void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
+/* skid_mark_alloc @ 0x800AFB30: an effect object of the skid pool with a display-list primitive; NULL when no primitive is free */
+static EffectObj *skid_mark_alloc(u32 color)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 m = 0x8014A250u + (u32)player * 2056u;
-        u32 obj = pp_ld_u32(slot + 0 /*.obj*/);
-        s16 i;
-        f32 up;
-        f32 wid;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 0 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 0 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 1 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 1 * 4u));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 2 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 2 * 4u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + (pp_ld_f32(m + 1884 /*.wheelHeight*/ + (wheel | 1) * 4u) - pp_ld_f32(m + 1884 /*.wheelHeight*/ + (wheel & 2) * 4u)));
-        vector_copy_scale(_fp + 0, _fp + 12);
-        for (i = 0; i < 3; i++)
-            {
-                wid = pp_ld_f32(_fp + 12 + (u32)i * 4u) * 0.75f;
-                pp_st_f32(slot + 16 /*.pos*/ + (u32)i * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + wheel * 12u + (u32)i * 4u));
-                pp_st_f32(slot + 68 /*.left*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) - wid);
-                pp_st_f32(slot + 80 /*.right*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) + wid);
+    s32 i;
+    EffectObj *s;
+    EffectObj *fars;
+    f32 d;
+    f32 dsq;
+    f32 fardsq;
+    u32 node = obj_pool_alloc(0x80155220u);
+
+    s = node ? (EffectObj *)nat_map_host(node) : NULL;
+    if (s == NULL) {
+        fardsq = -1.0f;
+        fars = skid_pool.active;
+        for (s = skid_pool.active; s->next; s = s->next) {
+            for (dsq = 0.0f, i = 0; i < 3; i++) {
+                d = s->pos[i] - views[0].pos_24[i];
+                dsq = dsq + d * d;
             }
-        up = LD(k_skid.road_lift);
-        pp_st_f32(slot + 68 /*.left*/ + 1 * 4u, pp_ld_f32(slot + 68 /*.left*/ + 1 * 4u) + up);
-        pp_st_f32(slot + 80 /*.right*/ + 1 * 4u, pp_ld_f32(slot + 80 /*.right*/ + 1 * 4u) + up);
-        pp_st_f32(obj + 8 /*EffectObj.f8*/, LD(g_timer_sec));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 0 * 1u, pp_ld_u8(color + 0 * 1u));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 1 * 1u, pp_ld_u8(color + 1 * 1u));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 2 * 1u, pp_ld_u8(color + 2 * 1u));
-        pp_st_u8(obj + 28 /*EffectObj.color*/ + 3 * 1u, 192);
-        poly_record_set(pp_ld_u32(obj + 12 /*EffectObj.dl*/), 4, slot + 44 /*.quad*/, 0, obj + 28 /*EffectObj.color*/, 0, 0);
+            if (dsq > fardsq) {
+                fardsq = dsq;
+                fars = s;
+            }
+        }
+        s = fars;
+        poly_record_free((u32)s->handle);
+        pool_node_remove(nat_map_n64(&skid_pool), nat_map_n64(s));
+        node = obj_pool_alloc(0x80155220u);
+        s = node ? (EffectObj *)nat_map_host(node) : NULL;
     }
+    s->enabled = 0;
+    s->bytes[0] = nt_rd8(color + 0);
+    s->bytes[1] = nt_rd8(color + 1);
+    s->bytes[2] = nt_rd8(color + 2);
+    s->bytes[3] = 192;
+    s->handle = (s32)prim_alloc(4, 0x8011AD90u, arr_80161368[8], color, ((gstate & 256) ? 1 : 15) | 4608, 1);
+    if (s->handle == 0) {
+        pool_node_remove(nat_map_n64(&skid_pool), nat_map_n64(s));
+        return NULL;
+    }
+    return s;
 }
 
-static /* skid_mark_alloc @ 0x800AFB30 */
-u32 pp_skid_mark_alloc(u32 color)
+/* skid_segment_update @ 0x800AFB38 */
+void skid_segment_update(SkidMark *ns, s16 slot, u32 tire, u32 color)
 {
-    {
-        s32 i;
-        u32 s;
-        u32 fars;
-        f32 d;
-        f32 dsq;
-        f32 fardsq;
-        s = obj_pool_alloc(0x80155220u);
-        if (s == 0)
-            {
-                fardsq = -1.0f;
-                fars = pp_ld_u32(0x80155220u + 4 * 4u);
-                for (s = pp_ld_u32(0x80155220u + 4 * 4u); pp_ld_u32(s + 0 /*EffectObj.next*/); s = pp_ld_u32(s + 0 /*EffectObj.next*/))
-                    {
-                        for (dsq = 0.0f, i = 0; i < 3; i++)
-                            {
-                                d = pp_ld_f32(s + 16 /*EffectObj.pos*/ + (u32)i * 4u) - pp_ld_f32(0x80150B70u + 36 /*.pos*/ + (u32)i * 4u);
-                                dsq = dsq + d * d;
-                            }
-                        if (dsq > fardsq)
-                            {
-                                fardsq = dsq;
-                                fars = s;
-                            }
-                    }
-                s = fars;
-                poly_record_free(pp_ld_u32(s + 12 /*EffectObj.dl*/));
-                pool_node_remove(0x80155220u, s);
-                s = obj_pool_alloc(0x80155220u);
-            }
-        pp_st_s32(s + 32 /*EffectObj.f20*/, 0);
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 0 * 1u, pp_ld_u8(color + 0 * 1u));
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 1 * 1u, pp_ld_u8(color + 1 * 1u));
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 2 * 1u, pp_ld_u8(color + 2 * 1u));
-        pp_st_u8(s + 28 /*EffectObj.color*/ + 3 * 1u, 192);
-        pp_st_u32(s + 12 /*EffectObj.dl*/, prim_alloc(4, 0x8011AD90u, pp_ld_u16(0x80161378u), color, ((pp_ld_s32(0x801174B4u) & 256) ? 1 : 15) | 4608, 1));
-        if (pp_ld_u32(s + 12 /*EffectObj.dl*/) == 0)
-            {
-                pool_node_remove(0x80155220u, s);
-                return 0;
-            }
-        return s;
-    }
-}
+    EffectObj *s = skid_mark_alloc(color);
+    u8 rgb[3];
 
-/* save_validate @ 0x800AFB38 */
-void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color)
-{
-    {
-        u32 s;
-        s = pp_skid_mark_alloc(color);
-        if (s == 0)
-            {
-                return;
-            }
-        pp_st_u32(ns + 0 /*.obj*/, s);
-        pp_st_f32(ns + 28 /*.lenSq*/, 0.0f);
-        pp_skid_quad_init(ns, slot, tire, color);
-        pp_st_f32(ns + 4 /*.start*/ + 0 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 0 * 4u));
-        pp_st_f32(ns + 4 /*.start*/ + 1 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 1 * 4u));
-        pp_st_f32(ns + 4 /*.start*/ + 2 * 4u, pp_ld_f32(ns + 16 /*.pos*/ + 2 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 0 * 4u, pp_ld_f32(ns + 80 /*.right*/ + 0 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 1 * 4u, pp_ld_f32(ns + 80 /*.right*/ + 1 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 2 * 4u, pp_ld_f32(ns + 80 /*.right*/ + 2 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 3 * 4u, pp_ld_f32(ns + 68 /*.left*/ + 0 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 4 * 4u, pp_ld_f32(ns + 68 /*.left*/ + 1 * 4u));
-        pp_st_f32(ns + 44 /*.quad*/ + 5 * 4u, pp_ld_f32(ns + 68 /*.left*/ + 2 * 4u));
-        poly_record_set(pp_ld_u32(s + 12 /*EffectObj.dl*/), 4, ns + 44 /*.quad*/, 0, 0, 0, 0);
-    }
+    if (s == NULL)
+        return;
+    ns->obj = s;
+    ns->len_sq = 0.0f;
+    rgb[0] = nt_rd8(color + 0);
+    rgb[1] = nt_rd8(color + 1);
+    rgb[2] = nt_rd8(color + 2);
+    skid_quad_init(ns, slot, tire, rgb);
+    ns->start[0] = ns->pos[0];
+    ns->start[1] = ns->pos[1];
+    ns->start[2] = ns->pos[2];
+    ns->quad[0] = ns->right[0];
+    ns->quad[1] = ns->right[1];
+    ns->quad[2] = ns->right[2];
+    ns->quad[3] = ns->left[0];
+    ns->quad[4] = ns->left[1];
+    ns->quad[5] = ns->left[2];
+    poly_record_set((u32)s->handle, 4, nat_map_n64(ns->quad), 0, 0, 0, 0);
 }
 
 PPRet pp_thunk_skid_segment_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_skid_segment_update(a[0].v.i, (s16)a[1].v.i, a[2].v.i, a[3].v.i);
+    skid_segment_update((SkidMark *)nat_map_host(a[0].v.i), (s16)a[1].v.i, a[2].v.i, a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_skid_segment_update = { "skid_segment_update", 0x800AFB38u, "iiii", 'v', 32, pp_thunk_skid_segment_update, 'g' };

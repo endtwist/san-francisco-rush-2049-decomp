@@ -11,112 +11,114 @@
  * each such wheel.
  *
  * ROM: 0x800E1F80 (1060 bytes)
+ *
+ * Native: m is the Car (the mass the code scales by is the word at +0x5C0, Car.mass_scale: the old name `Car_x.mass`), its push record the CollPoly it stands on (the address word Car.unk_648, made with nat_obj_at: flags +2, direction = the first three body words), the
+ * wheel loads Car.wheel_gap[], the wheel surfaces the polygon numbers wheelPoly_5A0[] (CollPoly records of the road table). The vectors
+ * the original keeps in its frame are locals; the three vector callees are called directly.
+ *
+ * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008E0B8=math/vec3_normalize.c, 0x800C1A00=camera/camera_scene_dir_get.c
  */
+#include <stddef.h>
 #include "pp_rt.h"
-#include "state.h"
-#include "rom_calls.h"
-#include "records.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat_thunk.h"
+#include "camera/camera_native.h"
 
-void pp_surface_push_apply(u32 m);
+/* the twelve force words at +100 are four wheel vectors, the nine words at +748 a 3x3 matrix: contiguous members */
+_Static_assert(offsetof(Car, TIREFORCE_3_z_90) == offsetof(Car, TIREFORCE_0_x) + 11 * sizeof(f32), "Car wheel force words are not contiguous");
+_Static_assert(offsetof(Car, UV_22_30C) == offsetof(Car, UV_00_2EC) + 8 * sizeof(f32), "Car body matrix words are not contiguous");
+_Static_assert(offsetof(Car, RWV_z_228) == offsetof(Car, RWV_x_220) + 2 * sizeof(f32), "Car RWV words are not contiguous");
+_Static_assert(offsetof(Car, CENTERFORCE_z) == offsetof(Car, CENTERFORCE_x) + 2 * sizeof(f32), "Car CENTERFORCE words are not contiguous");
+
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+f32 pp_vec3_normalize(f32 *v);
+void camera_scene_dir_get(s32 id, f32 *out);
+void surface_push_apply(Car *m);
 
 /* surface_push_apply @ 0x800E1F80 */
-void pp_surface_push_apply(u32 m)
+void surface_push_apply(Car *m)
 {
-    PP_FRAME(_fp, 24);
-    {
-        u32 p;
-        s32 i;
-        s32 count;
-        s32 mag;
-        u32 mask;
-        f32 d;
-        p = pp_ld_u32(m + 1608 /*Car.push*/);
-        count = 0;
-        mask = 0;
-        i = 0;
-        mag = (pp_ld_u16(p + 2 /*Push.flags*/) & 63488) >> 11;
-        if (pp_ld_u16(p + 2 /*Push.flags*/) & 16)
-            {
-                mag = mag * 8;
-                if (mag > 50)
-                    {
-                        pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 0 * 2u) * (1.0f / 16384.0f));
-                        pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 1 * 2u) * (1.0f / 16384.0f));
-                        pp_st_f32(_fp + 0 + 2 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 2 * 2u) * (1.0f / 16384.0f));
-                        d = (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(m + 544 /*Car.uv*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(m + 544 /*Car.uv*/ + 1 * 4u)) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(m + 544 /*Car.uv*/ + 2 * 4u);
-                        d = (f32)mag * 1.4666667f - d;
-                        d = d * LDR(Car_x, m, mass);
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * d);
-                        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * d);
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * d);
-                        mat3_mul_vec3(_fp + 12, _fp + 0, m + 748 /*Car.bodyUV*/);
-                        pp_st_f32(m + 292 /*Car.force*/ + 0 * 4u, pp_ld_f32(m + 292 /*Car.force*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
-                        pp_st_f32(m + 292 /*Car.force*/ + 1 * 4u, pp_ld_f32(m + 292 /*Car.force*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
-                        pp_st_f32(m + 292 /*Car.force*/ + 2 * 4u, pp_ld_f32(m + 292 /*Car.force*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u));
-                        return;
-                    }
+    f32 a[3];      /* the frame's +0 vector */
+    f32 b[3];      /* +12 */
+    const CollPoly *p = (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, m->unk_648);
+    s32 i;
+    s32 count = 0;
+    s32 mag;
+    u32 mask = 0;
+    f32 d;
+    const f32 *uv = &m->RWV_x_220;
+    f32 *force = &m->CENTERFORCE_x;
+    const f32 *body_uv = &m->UV_00_2EC;
+    f32 *wheel_force = &m->TIREFORCE_0_x;
+
+    mag = (p->cnt & 63488) >> 11;
+    if (p->cnt & 16) {
+        mag = mag * 8;
+        if (mag > 50) {
+            a[0] = (f32)(s32)p->body[0] * (1.0f / 16384.0f);
+            a[1] = (f32)(s32)p->body[1] * (1.0f / 16384.0f);
+            a[2] = (f32)(s32)p->body[2] * (1.0f / 16384.0f);
+            d = (a[0] * uv[0] + a[1] * uv[1]) + a[2] * uv[2];
+            d = (f32)mag * 1.4666667f - d;
+            d = d * m->mass_scale;
+            b[0] = a[0] * d;
+            b[1] = a[1] * d;
+            b[2] = a[2] * d;
+            mat3_mul_vec3(b, a, body_uv);
+            force[0] = force[0] + a[0];
+            force[1] = force[1] + a[1];
+            force[2] = force[2] + a[2];
+            return;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (m->wheel_gap[i] <= 0.0f) {
+            if (coll_poly_at(m->wheelPoly_5A0[i])->cnt & 48) {
+                count++;
+                mask = mask | (u32)(1 << (i & 31));
             }
-        for (i = 0; i < 4; i++)
-            {
-                if (pp_ld_f32(m + 1516 /*Car.tireLoad*/ + (u32)i * 4u) <= 0.0f)
-                    {
-                        if (pp_ld_u16(LD(g_g_polys) + pp_ld_u16(m + 1440 /*Car.surface*/ + (u32)i * 2u) * 24u + 2 /*Surface.flags*/) & 48)
-                            {
-                                count++;
-                                mask = mask | (u32)(1 << (i & 31));
-                            }
-                    }
+        }
+    }
+    if (count >= 3) {
+        if (p->cnt & 32) {
+            camera_scene_dir_get(mag, a);
+            m->RWR[0] = m->RWR[0] + a[0] * m->dt_634_;
+            m->RWR[2] = m->RWR[2] + a[2] * m->dt_634_;
+        } else {
+            d = ((f32)mag * 1.4666667f) * m->dt_634_;
+            m->RWR[0] = m->RWR[0] + (d * (f32)(s32)p->body[0]) * (1.0f / 16384.0f);
+            m->RWR[2] = m->RWR[2] + (d * (f32)(s32)p->body[2]) * (1.0f / 16384.0f);
+        }
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        if ((u32)(1 << (i & 31)) & mask) {
+            f32 *w = wheel_force + 3 * i;
+
+            if (p->cnt & 32) {
+                camera_scene_dir_get(mag, a);
+                pp_vec3_normalize(a);
+            } else {
+                a[0] = (f32)(s32)p->body[0] * (1.0f / 16384.0f);
+                a[1] = (f32)(s32)p->body[1] * (1.0f / 16384.0f);
+                a[2] = (f32)(s32)p->body[2] * (1.0f / 16384.0f);
             }
-        if (count >= 3)
-            {
-                if (pp_ld_u16(p + 2 /*Push.flags*/) & 32)
-                    {
-                        camera_scene_dir_get(mag, _fp + 0);
-                        pp_st_f32(m + 556 /*Car.torque*/ + 0 * 4u, pp_ld_f32(m + 556 /*Car.torque*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(m + 1588 /*Car.scale*/));
-                        pp_st_f32(m + 556 /*Car.torque*/ + 2 * 4u, pp_ld_f32(m + 556 /*Car.torque*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(m + 1588 /*Car.scale*/));
-                    }
-                else
-                    {
-                        d = ((f32)mag * 1.4666667f) * pp_ld_f32(m + 1588 /*Car.scale*/);
-                        pp_st_f32(m + 556 /*Car.torque*/ + 0 * 4u, pp_ld_f32(m + 556 /*Car.torque*/ + 0 * 4u) + (d * (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 0 * 2u)) * (1.0f / 16384.0f));
-                        pp_st_f32(m + 556 /*Car.torque*/ + 2 * 4u, pp_ld_f32(m + 556 /*Car.torque*/ + 2 * 4u) + (d * (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 2 * 2u)) * (1.0f / 16384.0f));
-                    }
-                return;
-            }
-        for (i = 0; i < 4; i++)
-            {
-                if ((u32)(1 << (i & 31)) & mask)
-                    {
-                        if (pp_ld_u16(p + 2 /*Push.flags*/) & 32)
-                            {
-                                camera_scene_dir_get(mag, _fp + 0);
-                                vec3_normalize(_fp + 0);
-                            }
-                        else
-                            {
-                                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 0 * 2u) * (1.0f / 16384.0f));
-                                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 1 * 2u) * (1.0f / 16384.0f));
-                                pp_st_f32(_fp + 0 + 2 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 2 * 2u) * (1.0f / 16384.0f));
-                            }
-                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * (3.0e1f * LDR(Car_x, m, mass)));
-                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * (3.0e1f * LDR(Car_x, m, mass)));
-                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * (3.0e1f * LDR(Car_x, m, mass)));
-                        mat3_mul_vec3(_fp + 0, _fp + 12, m + 748 /*Car.bodyUV*/);
-                        if (i)
-                            {
-                            }
-                        pp_st_f32(m + 100 /*Car.wheelForce*/ + (u32)i * 12u + 0 * 4u, pp_ld_f32(m + 100 /*Car.wheelForce*/ + (u32)i * 12u + 0 * 4u) + pp_ld_f32(_fp + 12 + 0 * 4u));
-                        pp_st_f32(m + 100 /*Car.wheelForce*/ + (u32)i * 12u + 1 * 4u, pp_ld_f32(m + 100 /*Car.wheelForce*/ + (u32)i * 12u + 1 * 4u) + pp_ld_f32(_fp + 12 + 1 * 4u));
-                        pp_st_f32(m + 100 /*Car.wheelForce*/ + (u32)i * 12u + 2 * 4u, pp_ld_f32(m + 100 /*Car.wheelForce*/ + (u32)i * 12u + 2 * 4u) + pp_ld_f32(_fp + 12 + 2 * 4u));
-                    }
-            }
+            a[0] = a[0] * (3.0e1f * m->mass_scale);
+            a[1] = a[1] * (3.0e1f * m->mass_scale);
+            a[2] = a[2] * (3.0e1f * m->mass_scale);
+            mat3_mul_vec3(a, b, body_uv);
+            w[0] = w[0] + b[0];
+            w[1] = w[1] + b[1];
+            w[2] = w[2] + b[2];
+        }
     }
 }
 
 PPRet pp_thunk_surface_push_apply(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_surface_push_apply(a[0].v.i);
+    surface_push_apply((Car *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_surface_push_apply = { "surface_push_apply", 0x800E1F80u, "i", 'v', 32, pp_thunk_surface_push_apply, 'g' };
