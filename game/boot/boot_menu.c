@@ -64,7 +64,7 @@
 s32 fe_menu_row_enabled(s32 row);                                                    /* boot_frontend.c */
 void fe_menu_enter(void);
 void fe_menu_update(void);
-void fe_marker_follow(u32 spd, u32 pos, f32 tgt, f32 f2);
+void fe_marker_follow(f32 *spd, f32 *pos, f32 tgt, f32 f2);
 void fe_menu_draw_3d(void);
 s32 fe_menu_screen(u32 elem);
 
@@ -229,7 +229,7 @@ void fe_menu_enter(void)
  * previous frame's value of it, f2 = scale (main_menu_scale). The speed follows |pos - tgt| * 60 / 10 when that exceeds
  * it, clamped to [180 * f2, 540 * f2]; then the coordinate moves from tgt by at most speed * dt, else (within one step)
  * stays and the speed drops to 180 * f2. Also the SELECT MODE screen's selection bar (boot_mode.c, mode_select_marker_speed). */
-static void marker_follow(f32 *spd, f32 *pos, f32 tgt, f32 f2)
+void fe_marker_follow(f32 *spd, f32 *pos, f32 tgt, f32 f2)
 {
     const f32 f22 = 60.0f, f24 = 10.0f, f30 = 180.0f;
     f32 f18 = *pos;
@@ -255,12 +255,6 @@ static void marker_follow(f32 *spd, f32 *pos, f32 tgt, f32 f2)
     }
 }
 
-/* the boot_mode.c entry: the speed and the coordinate by their model addresses until that file is converted */
-void fe_marker_follow(u32 spd, u32 pos, f32 tgt, f32 f2)
-{
-    marker_follow((f32 *)nat_map_host(spd), (f32 *)nat_map_host(pos), tgt, f2);
-}
-
 /* 0x8038F79C (main menu per-frame update, called by 0x80390418 every frame): nothing while the menu is not
  * set up. Per row k = 0..9 (y from main_menu_y0 stepping down by main_menu_spacing * scale per enabled row):
  * a disabled row (fe_menu_row_enabled) is hidden (scene_node_hide (handle, 0, 15)); an enabled one shown
@@ -270,7 +264,7 @@ void fe_marker_follow(u32 spd, u32 pos, f32 tgt, f32 f2)
  * angle_offset, else row_dim); row 0 also places the player-count marker (row 10, 160 * scale right of the
  * row, marker_scale scaled; count_lit / count_dim). Then the spinning selection bar (row 16, angle += bar_spin * dt
  * modulo, at the selected row's y) and the player-count marker (row 17, x = 72 + 22.5 * players) follow their
- * targets (marker_follow) unless snapping; the menu title (row 17, title_lit / title_dim) and the logo
+ * targets (fe_marker_follow) unless snapping; the menu title (row 17, title_lit / title_dim) and the logo
  * transform. The snap flag is cleared. */
 void fe_menu_update(void)
 {
@@ -361,7 +355,7 @@ void fe_menu_update(void)
         bar->xf.pos_z = d;
         bar->xf.pos_x = (fe_ovl.main_menu_x0 * d) / z + -60.0f * f2;
         bar->xf.pos_y = (bar_y * d) / z;
-        if (fe_ovl.main_menu_snap == 0) marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_a, &bar->xf.pos_y, prev_bar[1], f2);
+        if (fe_ovl.main_menu_snap == 0) fe_marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_a, &bar->xf.pos_y, prev_bar[1], f2);
         mat3_scale((const f32 (*)[3])identity, mat_of(bar), menu_consts.bar_scale * f2);
         mat3_turn_z(bar->highlight, mat_of(bar));
         mat3_tilt_x(menu_consts.angle_offset, mat_of(bar));
@@ -385,7 +379,7 @@ void fe_menu_update(void)
         digits->xf.pos_x = (fe_ovl.main_menu_x0 * d) / z + off;
         digits->xf.pos_z = d;
         digits->xf.pos_y = (fe_ovl.main_menu_y0 * d) / z;
-        if (fe_ovl.main_menu_snap == 0) marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_b, &digits->xf.pos_x, prev_marker[0], f2);
+        if (fe_ovl.main_menu_snap == 0) fe_marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_b, &digits->xf.pos_x, prev_marker[0], f2);
         bind_text(digits, menu_consts.angle_offset < menu_rows[0].highlight ? menu_names.title_lit : menu_names.title_dim);
         {   /* the ROM's f26 is the bar's scale constant by now */
             f32 kk = menu_consts.bar_scale;
