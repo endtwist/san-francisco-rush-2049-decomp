@@ -3,15 +3,16 @@
  *
  * trk_node_chain_visible (0x8009DC50) and trk_node_visible (0x8009DD18) tell
  * whether a node and its children and siblings are not hidden in viewport vp
- * (flag bit 0x100 << vp). trk_scenery_cull (0x8009EBC0) sets or clears the
- * scenery bit of every scene node from the camera position. trk_node_lod_select
+ * (flag bit 0x100 << vp). trk_scenery_cull_mirror sets or clears the
+ * scenery bit of every scene node from the camera position, on the RDRAM mirror
+ * (the converted routine is game/track/trk_scenery_cull.c; this copy serves the
+ * tools that read RDRAM dumps until the switch). trk_node_lod_select
  * (front half of 0x8009C8F0, depth-0 case) picks the model level and distance
  * for a node. The remaining helpers build the matrix words and range tests for
  * the viewport's eye-relative position.
  *
  * ROM: 0x8009DC50  trk_node_chain_visible
  * ROM: 0x8009DD18  trk_node_visible
- * ROM: 0x8009EBC0  trk_scenery_cull
  * ROM: 0x8009C8F0  trk_node_lod_select
  * ROM: 0x8009D99C  render helper
  */
@@ -43,7 +44,7 @@ s32 trk_node_visible(u32 node, s32 vp)
     return trk_node_chain_visible(TRK_NODES + (u32)child * TRK_NODE_STRIDE, vp) ? 1 : 0;
 }
 
-/* ---- 0x8009EBC0 ---------------------------------------------------------- */
+/* ---- 0x8009EBC0 on the mirror ---------------------------------------------- */
 /* jump table 0x80123B14[track] -> case code; each case loads one mask-table
  * base (case address -> base, read off the disassembly 0x8009EDB4..EF78). */
 static const struct { u32 code, base; } k_mask_case[19] = {
@@ -56,7 +57,7 @@ static const struct { u32 code, base; } k_mask_case[19] = {
     {0x8009EF64, 0x8011E5B8},
 };
 
-s32 trk_scenery_cull(s32 vp, const f32 pos[3], s32 force_all)
+s32 trk_scenery_cull_mirror(s32 vp, const f32 pos[3], s32 force_all)
 {
     (void)vp;
     u32 base = trk_r32(TRK_SCENE_BOXES);
@@ -88,7 +89,7 @@ s32 trk_scenery_cull(s32 vp, const f32 pos[3], s32 force_all)
         mask = 0x8011E75C;
     } else {
         if ((u32)(s32)track >= 19) {
-            fprintf(stderr, "STUB: trk_scenery_cull track %d >= 19 (ROM reads an uninitialised stack slot)\n", track);
+            fprintf(stderr, "STUB: trk_scenery_cull_mirror track %d >= 19 (ROM reads an uninitialised stack slot)\n", track);
             return best;
         }
         u32 code = trk_r32(TRK_SCENERY_JT + (u32)track * 4);

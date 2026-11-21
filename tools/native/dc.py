@@ -324,6 +324,21 @@ class Build:
                 L.append('extern const PPPortInfo %s;' % t.info); reg.append('&%s' % t.info)
             elif t.key and t.key not in keys:
                 keys.append(t.key)
+        # the callees a target declares `dc-direct:` are linked with it; their registry entries are known too, so a registry call that a direct callee
+        # makes into another converted function (not in the target's recorded calls) can run that function for real (dc_main.c: dc_unported_call)
+        seen = set(t.info for t in targets if t.info)
+        for t in targets:
+            for f in DIRECT_FILES.get(t.addr, []):
+                fp = os.path.join(self.tree, f)
+                try:
+                    body = open(fp, errors='replace').read()
+                except OSError:
+                    continue
+                for sym in re.findall(r'(?m)^const PPPortInfo (pp_info_\w+)\s*=', body):
+                    if sym not in seen:
+                        seen.add(sym)
+                        L.append('extern const PPPortInfo %s;' % sym)
+                        reg.append('&%s' % sym)
         for k in keys:
             L.append('const PPPortInfo *const *hand_%s_register(void);' % k)
         L.append('const PPPortInfo *dc_find(u32 addr) {')

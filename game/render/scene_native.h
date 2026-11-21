@@ -24,4 +24,21 @@ static inline f32 *scene_node_obj_f32(s32 node, u32 off)
     return (f32 *)nat_map_host(nat_map_n64(SCENE_NODE(node).obj) + off);
 }
 
+/* the twelve floats of the transform a node's obj points at (the 3x3 rotation, then the position) as a record of their own: each is read where the address
+ * map puts it (see above), so the owner's layout around them does not matter */
+static inline void xform_copy(const Xform *obj, f32 out[12])
+{
+    u32 base = nat_map_n64(obj);
+    s32 i;
+
+    for (i = 0; i < 12; i++)
+        out[i] = *(const f32 *)nat_map_host(base + 4u * (u32)i);
+}
+
+/* the position (+36, three floats) of the transform a node's obj points at: the f32 at byte 36 + 4 * axis of the record `obj` names (see above) */
+static inline f32 xform_pos(const Xform *obj, s32 axis)
+{
+    return *(const f32 *)nat_map_host(nat_map_n64(obj) + 36u + 4u * (u32)axis);
+}
+
 #endif

@@ -39,7 +39,7 @@ void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
     for (i = lo; i <= hi; i++) {
         if ((s8)res_slot_loaded_get(i) == 0)
             continue;
-        found = rom_bsearch(key, NAT_AT(arr_80138670, i).pal, (u32)arr_80138670[i].count, 24, 0x8009508Cu);
+        found = rom_bsearch(key, nat_map_n64(NAT_AT(arr_80138670, i).pal), (u32)arr_80138670[i].count, 24, 0x8009508Cu);
         if (found != 0)
             break;
     }
@@ -47,7 +47,7 @@ void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
         *out = 0;
         return NULL;
     }
-    *out = (u16)(pp_div_s32((s32)(found - arr_80138670[i].pal), 24) | (i << 10));
+    *out = (u16)(pp_div_s32((s32)(found - nat_map_n64(arr_80138670[i].pal)), 24) | (i << 10));
     return nat_map_host(found);
 }
 

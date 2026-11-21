@@ -2294,3 +2294,26 @@ The four functions below the V3 bar after round 4 now clear it (`tools/port/repo
 Seed generators: `tools/native/targeted/r5_ai_drive.py` (float32 model of the function; exact boundaries of every float comparison; 500 random scenarios), `r5_ai_drive_tires.py` (appends the two tire-flag words that the original does not
 read at difficulty 2 and 3, so `dif < 2` against `<=` is visible), `r5_update_model.py` (callee log derived from the tested fields), `r5_trk_road_tube.py` (includes the round 4 family; seed_cases keeps one targeted file per function).
 The seeds need the reference tree (`git archive` of main plus the four `PP_CALLREC` files) and `diffcheck` with the callee files as `--extra` for `update_model`.
+
+## Round 5, U1-render-chain (code phase; branch `native/r5-U1-render-chain`)
+
+Code only; diffcheck, mutation, seeds and the G-ram comparison run once at the end (owner decision). All six functions of the entry are native C
+(`native/types.h`): `render_display_list`, `scene_node_model_draw`, `scene_walk`, `render_view`, `ui_frame_draw`, `trk_scenery_cull`.
+
+- Records: `DlRect`, `NodeLights`, the scene node members `lights`, `mode`, `light`, `tex[4]`, `rect`, `clip`, `pal` (`models`), `SceneBox` / `SceneBoxTable`, the
+  texture and palette tables typed with the loader's `NlTexture` / `NlPalette`, the display-list head `FrameHead` (viewport, vertex, projection, look-at and identity
+  matrices of the frame block), `ui_ia_color` (the format-3 colour of the sprite draw, 0x8011ED08) and the per-frame vertex buffer `vtx_buffer`
+  (`VtxRec[2][3200]`, output to the RSP like the frame block, not state; `vtx_cursor` runs through the one of the frame).
+- `render_view`: poly list drawn through `poly_records` / `poly_vertices_k`; every display-list word is written through `gfx_emit` and the helpers of `nat_gbi.h`
+  (`gfx_pipesync`, `gfx_geometrymode`, `gfx_othermode_l/h`, `gfx_setscissor`); the libultra and math callees take native pointers (`pp_guOrtho`,
+  `pp_guPerspective`, `pp_guLookAtF`, `pp_guMtxIdent`, `mat3_*`, `vec3_mul_mat3`, `mtx_rot_to_fixed`, `billboard_yaw_mtx`), listed `dc-direct`.
+- `ui_frame_draw`: the sprite slots are the `input_buffer` / `ui_sprites` records; image and palette words are resolved through the address map to the loader's
+  texture and palette objects. A slot with flag 0x80 stays a computed registry call (`pp_call_v` on the function word of the slot): its targets are the HUD callbacks of
+  the slot setters, which have no dispatch table yet.
+- Harness glue (`nat_render_glue.h`): the thunks of the chain open the frame block, the vertex buffer of the frame, the cameras' viewport and scissor records, the
+  textures and palettes the poly list and the sprite slots name, and put the pointer words back at close.
+- Tree fixes the earlier attempt of this entry left open (it had retyped the texture and palette tables, `scene_boxes`, the scene node words and dropped the
+  `unk_801403DC` block): the dependents (`poly_record_set`, `res_palette_find`, `MBOX_FindTexture_Err`, `car_model_tables_init`, `res_slot_fixup`, `car_model_build`,
+  `crash_effect`, `track_prop_sound_init`, `car_paint_palette_build`, `model_bbox_vertices`, `nat_track_u6.h`, the lucent-flag users, `options_defaults_init`) now build.
+- Builds: `game/runtime` library (production ports, registry, native state, stubscan link), `game` library, and a syntax check of the 1172 files that include
+  `native/types.h` / `native/nat*.h`.

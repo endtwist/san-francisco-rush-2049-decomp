@@ -114,9 +114,9 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         objs_addr = (u32)value;
         objs->ptr = (NlModel *)nat_map_host(objs_addr);
         NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_TXHD, nat_map_n64(&texs->count)), value = pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count));
-        texs->first = (u32)value;
+        texs->first = (NlTexture *)nat_map_host((u32)value);
         NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_PLHD, nat_map_n64(&pals->count)), value = pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count));
-        pals->pal = (u32)value;
+        pals->pal = (NlPalette *)nat_map_host((u32)value);
         if (r->type >= 101 && r->type < 120) {
             NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_PTHD, nat_map_n64(&unk_801392D4)), value = pp_lookup_with_output(&ctx, KEY_PTHD, &unk_801392D4.unk_0));
             paths_addr = (u32)value;
@@ -130,9 +130,9 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         NAT_CALL(dl_image_addrs_rebase(tex_lists, tex_lists + (u32)tex_size, (s32)image),
                  (dl_image_addrs_rebase)((DlCmd *)nat_map_host(tex_lists), (DlCmd *)nat_map_host(tex_lists + (u32)tex_size), (s32)image));
         for (i = 0; i < texs->count; i++)
-            res_word_add(texs->first + (u32)i * 36u + 24u, image);
+            res_word_add(nat_map_n64(texs->first) + (u32)i * 36u + 24u, image);
         for (i = 0; i < pals->count; i++)
-            res_word_add(pals->pal + (u32)i * 24u + 20u, image);
+            res_word_add(nat_map_n64(pals->pal) + (u32)i * 24u + 20u, image);
         delta = first != 0 ? src : base;
         if (first != 0) {
             for (i = 0; i < objs->count; i++) {

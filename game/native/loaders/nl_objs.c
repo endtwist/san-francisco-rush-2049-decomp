@@ -238,13 +238,13 @@ static int objs_load(NlRes *r, const u8 *file, size_t size, const char **err)
         m->radius = nl_bef32(s + 0x10);
         m->unk_14 = nl_be16(s + 0x14);
         m->nlevels = (s16)nl_be16(s + 0x16);
-        m->unk_18 = nl_be32(s + 0x18);
         for (int k = 0; k < 4; k++) {
             NlModelLevel *lv = &m->level[k];
             const u8 *ls = s + 0x1C + 16 * k;
             lv->dist = nl_bef32(ls);
             u32 dl = nl_be32(ls + 4), vt = nl_be32(ls + 8);
-            lv->unk_28 = k < 3 ? nl_be32(ls + 12) : 0;
+            lv->tex = nl_be16(s + 0x18 + 16 * k);
+            lv->flags = nl_be16(s + 0x1A + 16 * k);
             if (k < m->nlevels) {
                 lv->dl = ptr_of_off(&c, dl);
                 lv->vtx = ptr_of_off(&c, vt);
@@ -275,7 +275,9 @@ static int objs_load(NlRes *r, const u8 *file, size_t size, const char **err)
         const u8 *s = file + c.reg[R_PLHD].off + (size_t)i * PAL_SIZE;
         NlPalette *p = &o->palettes[i];
         copy_name(p->name, s, 16);
-        p->unk_10 = nl_be32(s + 0x10);
+        p->first = s[0x10];
+        p->last = s[0x11];
+        p->unk_12 = nl_be16(s + 0x12);
         p->colors = ptr_of_off(&c, c.imag_off + nl_be32(s + 0x14));
         r->nptr++;
     }
@@ -389,15 +391,14 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         nl_putf32(s + 0x10, m->radius);
         nl_put16(s + 0x14, m->unk_14);
         nl_put16(s + 0x16, (u16)m->nlevels);
-        nl_put32(s + 0x18, m->unk_18);
         for (int k = 0; k < 4; k++) {
             const NlModelLevel *lv = &m->level[k];
             u8 *ls = s + 0x1C + 16 * k;
             nl_putf32(ls, lv->dist);
             nl_put32(ls + 4, lv->dl ? nl_n64_of(r, lv->dl) : lv->raw_dl);
             nl_put32(ls + 8, lv->vtx ? nl_n64_of(r, lv->vtx) : lv->raw_vtx);
-            if (k < 3)
-                nl_put32(ls + 12, lv->unk_28);
+            nl_put16(s + 0x18 + 16 * k, lv->tex);
+            nl_put16(s + 0x1A + 16 * k, lv->flags);
         }
     }
     for (int i = 0; i < o->ntextures; i++) {
@@ -417,7 +418,9 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         const NlPalette *p = &o->palettes[i];
         u8 *s = out + (nl_n64_of(r, p) - base);
         memcpy(s, p->name, 16);
-        nl_put32(s + 0x10, p->unk_10);
+        s[0x10] = p->first;
+        s[0x11] = p->last;
+        nl_put16(s + 0x12, p->unk_12);
         nl_put32(s + 0x14, nl_n64_of(r, p->colors));
     }
     for (int i = 0; i < o->nkeys; i++) {

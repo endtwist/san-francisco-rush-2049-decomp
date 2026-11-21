@@ -170,7 +170,7 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
     }
     car = &NAT_AT(game_car, slot);
     hulk = (car->flags_E8 & 16) != 0;
-    lucent = unk_801403DC.unk_3C != 0 || (car->flags_E8 & 8) != 0;
+    lucent = unk_80140418 != 0 || (car->flags_E8 & 8) != 0;
     if (visual_show_set(!hulk && !car->hidden, nat_map_n64(v))) {
         visual_part_show_set(nat_map_n64(v), car->render_state >= 2, (s32)car->slot_35C);
         if (lucent)

@@ -221,6 +221,11 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         const PPPortInfo *p = dc_find(addr);
         if (p) { pp_call_nargs = n; return pp_run_port(p, args); }
     }
+    if (!g_perturb_run && is_direct(addr)) {    /* a registry call into a callee the file declares `dc-direct`: made by a direct callee, whose own calls are not in the log;
+                                                 * the callee is linked (the declaration names its file), so it runs for real, as the reference does */
+        const PPPortInfo *p = dc_find(addr);
+        if (p) { pp_call_nargs = n; return pp_run_port(p, args); }
+    }
     skip_direct(addr);
     if (g_park && g_park_jb && next_kid >= cur->nk && addr == 0x80007270u && n >= 3 && args[2].v.i != 0) longjmp(*g_park_jb, 1);
     if (next_kid >= cur->nk) { fail("extra call %s 0x%08X (recorded %u calls)", label ? label : "?", addr, cur->nk); return r; }

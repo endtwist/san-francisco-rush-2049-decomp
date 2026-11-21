@@ -320,7 +320,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
 
             NAT_AT(models, ent_handle(ent)).scaleA = unk_80123990;
             h = NAT_AT(arr_8013F380, i);
-            p = (h & 0x3FFu) * 36u + NAT_AT(arr_80151AE8, (s32)h >> 10).first;
+            p = (h & 0x3FFu) * 36u + nat_map_n64(NAT_AT(arr_80151AE8, (s32)h >> 10).first);
             scene_node_tex_set((s32)ent->index, p, (u32)-1);
             x = rec->pos[0];
             y = rec->pos[1];

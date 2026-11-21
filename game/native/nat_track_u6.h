@@ -27,7 +27,7 @@ struct SceneBoxV {
 /* the chain starting at scene_boxes, as a linked list of at most `limit` boxes (a longer chain is cut: a cycle in the data) */
 static inline SceneBoxV *nt_scene_boxes_gather(u32 limit)
 {
-    u32 base = scene_boxes;
+    u32 base = scene_boxes != NULL ? nat_map_n64(scene_boxes) : 0;
     SceneBoxV *head = NULL, *tail = NULL;
     s32 idx = 0;
     u32 n;

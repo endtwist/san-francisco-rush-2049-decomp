@@ -130,8 +130,8 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     rom_osRecvMesg(0x80152770u, 0, 1);
     heap_free(colors_addr, 0);
     rom_osSendMesg(0x80152770u, 0, 0);
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).id_0[0]).sound = (s32)descriptor;
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).body_10).sound = (s32)descriptor;
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).id_0[0]).pal = (NlPalette *)nat_map_host(descriptor);
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).body_10).pal = (NlPalette *)nat_map_host(descriptor);
 }
 
 PPRet pp_thunk_car_paint_palette_build(const PPArg *a)

@@ -97,7 +97,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     m = &NAT_AT(cars, slot);
     car = &NAT_AT(game_car, slot);
     spring = tire_suspension(m, tire);
-    lucent = unk_801403DC.unk_3C != 0;
+    lucent = unk_80140418 != 0;
     if (!lucent)
         lucent = (car->flags_E8 & 8) != 0;
     mph = (s16)(car->mph_F8_ >> 2);

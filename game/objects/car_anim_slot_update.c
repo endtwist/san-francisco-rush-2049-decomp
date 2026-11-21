@@ -60,7 +60,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     } else {
         scene_node_hide(record->handle, 1, 15);
     }
-    view = unk_801403DC.unk_3C != 0 || (player->flags_E8 & 8) != 0;
+    view = unk_80140418 != 0 || (player->flags_E8 & 8) != 0;
     enabled = (player->flags_E8 & 16) == 0 && player->hidden == 0;
     if (visual_show_set(enabled, nat_map_n64(record))) {
         visual_part_show_set(nat_map_n64(record), player->render_state >= 2, (s32)player->slot_35C);

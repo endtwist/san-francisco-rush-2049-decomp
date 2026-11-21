@@ -193,7 +193,7 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     }
     if (game_mode == 6 && st->respawn >= 0)
         SCENE_NODE(ent->handle).flags |= 2147483648u;
-    else if (unk_801403DC.unk_3C != 0 || (c->flags_E8 & 8))
+    else if (unk_80140418 != 0 || (c->flags_E8 & 8))
         SCENE_NODE(ent->handle).flags ^= 2147483648u;
     else
         SCENE_NODE(ent->handle).flags &= 2147483647u;
@@ -213,7 +213,7 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
         }
         if ((u32)(256u << (a3 & 31)) & v0)
             scene_node_show(m10, 0, 1 << a3);
-        if (unk_801403DC.unk_3C != 0 || (c->flags_E8 & 8))
+        if (unk_80140418 != 0 || (c->flags_E8 & 8))
             node->flags ^= 2147483648u;
         else
             node->flags &= 2147483647u;

@@ -64,7 +64,7 @@ void pp_car_model_tables_init(s32 for_game)
         if (MBOX_FindTexture_Err(arr_8011B3A0[k], nat_map_n64(slot), 0, (s8)(lang.unk_0_0 - 1), 0)) {
             id = *slot >> 16;
             assert((id >> 10) < sizeof arr_80151AE8 / sizeof arr_80151AE8[0]);
-            texdef_ref[k].def = nat_map_host(arr_80151AE8[id >> 10].first + (id & 1023) * 36u);
+            texdef_ref[k].def = nat_map_host(nat_map_n64(arr_80151AE8[id >> 10].first) + (id & 1023) * 36u);
         } else {
             texdef_ref[k].def = NULL;
         }

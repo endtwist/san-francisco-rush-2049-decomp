@@ -36,18 +36,20 @@ s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags)
         gObjectMaxCount = SCENE_NODE_COUNT;
     node = &SCENE_NODE(i);
     node->flags = (u32)flags;
-    node->w4 = 0;
+    node->lights = 0;
     node->obj = (Xform *)nat_map_host(object);
     node->scaleA = 1.0f;
     node->scaleB = 1.0f;
     node->id = (u16)id;
     node->child = -1;
     node->sibling = -1;
-    node->raw_1A = -1;
-    for (k = 0; k < 6; k++)
-        node->w28_1C[k] = 0;
-    node->value = 0;
-    node->sound = 0;
+    node->mode = -1;
+    node->light = NULL;
+    for (k = 0; k < 4; k++)
+        node->tex[k] = NULL;
+    node->rect = NULL;
+    node->clip = NULL;
+    node->pal = NULL;
     node->v3C = 0;
     scene_node_link((s16)i, parent);
     return (s16)i;

@@ -124,6 +124,7 @@ ROM = {
     '0x800CF06C': ('native', 'road(Car *car)', 'converted, native signature (road: game/physics/pa_phase_a.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
     '0x800D3430': ('native', 'race_branch_remap(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed)', 'converted, native signature (race_branch_remap: game/race/branch.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
     '0x800D2FA8': ('native', 'race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed, s32 depth)', 'converted, native signature (race_branch_map: game/race/branch.c); reached only through race_branch_remap (round 4, U3-handports-cars-crash)'),
+    '0x8009EBC0': ('native', 'trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all)', 'converted, native signature (trk_scenery_cull: game/track/trk_scenery_cull.c; the view index and the eye position as a float vector); round 5, U1-render-chain'),
     '0x800E4B58': ('native', 'ai_drive(Car *car)', 'converted, native signature (ai_drive: game/ai/ai_drive.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
     '0x800DFBA0': ('native', 'rf_car_surface_layers(Car *car)', 'converted, native signature (rf_car_surface_layers: game/race/rf_sound.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
 
@@ -137,7 +138,6 @@ CONVERT_WHY = {
         '0x800A2378': 'pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)',
     '0x8008EA10': 'crash_effect_spawn: hand port crash/crash10_adapters.c',
     '0x80104704': 'highscore_name_entry_draw: hand port (frontend/fe10_ptend.c)',
-    '0x8009EBC0': 'trk_scenery_cull: render/render_adapters.c',
     '0x800DFBA0': 'rf_car_surface_layers: race/raceframe_adapters.c',
     '0x800D3430': 'race_branch_remap: race/race_adapters.c',
     '0x800E4B58': 'ai_drive: physics/physai_adapters.c',

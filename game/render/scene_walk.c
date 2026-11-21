@@ -1,1841 +1,259 @@
 /*
- * scene_walk — walks the scene node tree and builds the display list for one view.
+ * scene_walk — walks a chain of scene nodes and emits their commands into the 3D display list.
  *
- * Recursive walk over a chain of scene nodes (68-byte records at 0x8012E700,
- * child s16 +22, sibling s16 +24) for view `view`. Nodes with bit 31 set, or
- * that scene_node_visible rejects, are skipped. For each node it writes into the
- * display list at `gp`: a vertex load for flag 0x1000, a matrix (built into the
- * matrix buffer at 0x8015B260, 64 bytes a step, with scene_mtx_axes,
- * scene_mtx_far or scene_mtx_instance depending on the node flags; flag 0x80
- * means no matrix; it is pushed only when more nodes follow in the chain),
- * light commands chosen by the node's mode field (+26), a pushed sub-list
- * (flags 0x10 and 0x20, or a light-vertex block culled by distance when the
- * lights field is set), then the node's model through the static node-model
- * routine below, then its children, then a matrix pop for a pushed matrix. A
- * pushed sub-list is dropped again if nothing was drawn into it. Returns the
- * number of models drawn. Nodes can also be skipped by the filters 0x80124FC4 and
- * 0x80124FE0, which remember the first skipped node in 0x80124FCC / 0x80124FE2.
- *
- * The static functions are copies of routines that also exist on their own:
- *   tex_tlut_load       appends the palette load for a texture
- *   render_display_list emits the display list of one texture or model part
- *   asin_acos_kernel    asin (flag 0) or acos (flag 1) by a rational
- *                       approximation, with the constants at 0x8011F010
- *   node-model routine  (pp_scene_node_model_draw) draws one node's model: picks the
- *                       level of detail from its distance to the view, fades the
- *                       primitive alpha, sets the texture and palette and emits
- *                       the display list; returns 1 if it drew
+ * Arguments: the display-list cursor, the parent node, the first node of the chain, the view, the nesting count
+ * (0 at the root, 1 for a child, which is placed relative to its parent), whether more nodes follow the chain in the caller, the
+ * inherited node flag 8 and the inherited palette. For each node that is not hidden it emits the vertex of the view's light
+ * direction (flag 0x1000), the node's matrix (flags 0x10000 axes, 0x8000 billboard, 0x400000 far, else the instance matrix; flag 0x80
+ * means no matrix; it is pushed only when more nodes follow in the chain), light commands chosen by the node's mode field,
+ * a pushed sub-list (flags 0x10 and 0x20, or a light-vertex block culled by distance when the lights field is set), then the node's
+ * model through scene_node_model_draw, then its children, then a matrix pop for a pushed matrix. A pushed sub-list is dropped
+ * again if nothing was drawn into it. Returns the number of models drawn. Nodes can also be skipped by the filters
+ * scene_extra.root_a_filter / root_b_filter, which remember the first skipped node in root_a / root_b.
  *
  * ROM: 0x8009DD88 (2712 bytes)  scene_walk
- * ROM: 0x80099B30 (204 bytes)  tex_tlut_load
- * ROM: 0x80099BFC (10236 bytes)  render_display_list
- * ROM: 0x8009C3F8 (452 bytes)  asin_acos_kernel
- * ROM: 0x8009C8F0 (2900 bytes)  scene_node_model_draw
+ * dc-direct: 0x8009C8F0=track/scene_node_model_draw.c, 0x80099BFC=render/render_display_list.c, 0x80099B30=render/tex_tlut_load.c, 0x80087804=render/tex_dim_log2.c, 0x8009C3F8=math/asin_acos_kernel.c, 0x8008E0B8=math/vec3_normalize.c, 0x8009C5E0=camera/gfx_lookat_build.c, 0x8009D99C=render/scene_mtx_axes.c, 0x8009D708=render/scene_mtx_far.c, 0x8009D45C=render/scene_mtx_instance.c, 0x8009DD18=render/scene_node_visible.c, 0x8009DC50=render/scene_chain_visible.c, 0x8008C768=math/atan2f.c, 0x8008C680=math/atanf_pos.c, 0x8008C720=math/atanf.c, 0x8008C5E0=math/atanf_pos.c, 0x800EDDC0=frontend/gfx_frame_begin.c
+ *
+ * Native: nodes are ModelRec records (the pool `models`), the cursor a GfxCmd pointer into the frame block, a command's address word
+ * the N64 address of the object it names (nat_map_n64). The matrices go to the frame block's matrix area, which gfx_frame.mtx_cursor addresses.
+ * The branch of a pushed sub-list is patched through dl_patch, the command after the two it emitted.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_gbi.h"
+#include "native/nat_gfx3d.h"
+#include "native/nat_render_glue.h"
+#include "native/loaders/nl_objs.h"
+#include "scene_native.h"
 #include "rom_calls.h"
 
-static void pp_tex_tlut_load(u32 gfxp, u32 tex);
-static void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
-static f32 pp_asin_acos_kernel(f32 x, s32 flag);
-static s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
-s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal);
+#undef scene_walk   /* rom_calls.h names the registry call; this file defines the function */
+#undef scene_node_model_draw
+#undef scene_node_visible
+#undef scene_mtx_axes
+#undef scene_mtx_far
+#undef scene_mtx_instance
 
-/* tex_tlut_load: see game/render/tex_tlut_load.c. */
-static
-void pp_tex_tlut_load(u32 gfxp, u32 tex)
-{
-    {
-        u32 gfx = pp_ld_u32(gfxp);
-        if (LD(g_track_render.last_palette_table) != pp_ld_s32(tex + 20 /*.table*/) || pp_ld_u32(0x80161430u) != 0)
-            {
-                ST(g_track_render.last_palette_table, pp_ld_s32(tex + 20 /*.table*/));
-                {
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, (u32)pp_ld_s32(tex + 20 /*.table*/));
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (232 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | (((u32)(256 + pp_ld_u8(tex + 16 /*.first*/)) & ((1 << 9) - 1)) << 0));
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((0 & (u32)((1 << 2) - 1)) << 18) | ((0 & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((0 & (u32)((1 << 2) - 1)) << 8) | ((0 & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (240 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(pp_ld_u8(tex + 17 /*.last*/) - pp_ld_u8(tex + 16 /*.first*/) + 1 - 1) & ((1 << 10) - 1)) << 14));
-                    }
-                    ;
-                    {
-                        u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                    }
-                    ;
-                }
-                ;
-                pp_st_u32(gfxp, gfx);
-            }
-    }
-}
+s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal);
+s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal);
+s32 scene_node_visible(const ModelRec *node, s32 view);
+s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32 w, s32 absolute);
+void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolute);
+typedef struct SceneInstance { f32 m[9]; f32 pos[3]; } SceneInstance;
+s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, s32 absolute);
 
-/* render_display_list: see game/render/render_display_list.c. */
-static
-void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
-{
-    PP_FRAME(_fp, 8);
-    {
-        u16 masks;
-        u16 maskt;
-        u16 cms;
-        u16 cmt;
-        pp_st_u32(_fp + 0, pp_ld_u32(gp));
-        if (tex == 0)
-            {
-                return;
-            }
-        if (!(pp_ld_u32(tex + 28 /*.flags*/) & 134217728))
-            {
-                {
-                    u32 _g = ({ u32 _t1 = _fp + 0; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((222 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                }
-                ;
-            }
-        else
-            {
-                if (rect != 0)
-                    {
-                        masks = (u16)(tex_dim_log2(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)) - 5);
-                        maskt = (u16)(tex_dim_log2(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)) - 5);
-                    }
-                else
-                    {
-                        masks = (u16)tex_dim_log2((s32)pp_ld_u16(tex + 16 /*.width*/));
-                        maskt = (u16)tex_dim_log2((s32)pp_ld_u16(tex + 18 /*.height*/));
-                    }
-                if (pp_ld_u32(tex + 28 /*.flags*/) & 65536)
-                    {
-                        cms = 2;
-                        masks = 0;
-                    }
-                else
-                    {
-                        cms = 0;
-                    }
-                cms = (u16)((pp_ld_u32(tex + 28 /*.flags*/) & 262144) ? cms | 1 : (s32)cms);
-                if (pp_ld_u32(tex + 28 /*.flags*/) & 131072)
-                    {
-                        cmt = 2;
-                        maskt = 0;
-                    }
-                else
-                    {
-                        cmt = 0;
-                    }
-                cmt = (u16)((pp_ld_u32(tex + 28 /*.flags*/) & 524288) ? cmt | 1 : (s32)cmt);
-                if (pp_ld_u8(tex + 21 /*.fmt*/) == 0)
-                    {
-                        if (LD(arr_8017A510, 4, ortho) != 0)
-                            {
-                                {
-                                    u32 _g = ({ u32 _t2 = _fp + 0; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((227 & (u32)((1 << 8) - 1)) << 24) | (((32 - 14 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 14);
-                                }
-                                ;
-                                ST(arr_8017A510, 4, ortho, 0);
-                            }
-                        if (pp_ld_u8(tex + 20 /*.siz*/) == 2)
-                            {
-                                if (rect != 0)
-                                    {
-                                        {
-                                            {
-                                                u32 _g = ({ u32 _t3 = _fp + 0; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_u16(tex + 16 /*.width*/) - 1) & ((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t4 = _fp + 0; u32 _o = pp_ld_u32(_t4); u32 _n = _o + 8; pp_st_u32(_t4, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t5 = _fp + 0; u32 _o = pp_ld_u32(_t5); u32 _n = _o + 8; pp_st_u32(_t5, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t6 = _fp + 0; u32 _o = pp_ld_u32(_t6); u32 _n = _o + 8; pp_st_u32(_t6, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t7 = _fp + 0; u32 _o = pp_ld_u32(_t7); u32 _n = _o + 8; pp_st_u32(_t7, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t8 = _fp + 0; u32 _o = pp_ld_u32(_t8); u32 _n = _o + 8; pp_st_u32(_t8, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t9 = _fp + 0; u32 _o = pp_ld_u32(_t9); u32 _n = _o + 8; pp_st_u32(_t9, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                            }
-                                        }
-                                        ;
-                                    }
-                                else
-                                    {
-                                        {
-                                            {
-                                                u32 _g = ({ u32 _t10 = _fp + 0; u32 _o = pp_ld_u32(_t10); u32 _n = _o + 8; pp_st_u32(_t10, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t11 = _fp + 0; u32 _o = pp_ld_u32(_t11); u32 _n = _o + 8; pp_st_u32(_t11, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t12 = _fp + 0; u32 _o = pp_ld_u32(_t12); u32 _n = _o + 8; pp_st_u32(_t12, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t13 = _fp + 0; u32 _o = pp_ld_u32(_t13); u32 _n = _o + 8; pp_st_u32(_t13, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 0) >> 0) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 0) >> 0) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8)) & ((1 << 12) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t14 = _fp + 0; u32 _o = pp_ld_u32(_t14); u32 _n = _o + 8; pp_st_u32(_t14, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t15 = _fp + 0; u32 _o = pp_ld_u32(_t15); u32 _n = _o + 8; pp_st_u32(_t15, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t16 = _fp + 0; u32 _o = pp_ld_u32(_t16); u32 _n = _o + 8; pp_st_u32(_t16, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                            }
-                                        }
-                                        ;
-                                    }
-                            }
-                        else
-                            {
-                                if (rect != 0)
-                                    {
-                                        {
-                                            {
-                                                u32 _g = ({ u32 _t17 = _fp + 0; u32 _o = pp_ld_u32(_t17); u32 _n = _o + 8; pp_st_u32(_t17, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((3 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_u16(tex + 16 /*.width*/) - 1) & ((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t18 = _fp + 0; u32 _o = pp_ld_u32(_t18); u32 _n = _o + 8; pp_st_u32(_t18, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((3 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t19 = _fp + 0; u32 _o = pp_ld_u32(_t19); u32 _n = _o + 8; pp_st_u32(_t19, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t20 = _fp + 0; u32 _o = pp_ld_u32(_t20); u32 _n = _o + 8; pp_st_u32(_t20, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t21 = _fp + 0; u32 _o = pp_ld_u32(_t21); u32 _n = _o + 8; pp_st_u32(_t21, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t22 = _fp + 0; u32 _o = pp_ld_u32(_t22); u32 _n = _o + 8; pp_st_u32(_t22, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((3 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t23 = _fp + 0; u32 _o = pp_ld_u32(_t23); u32 _n = _o + 8; pp_st_u32(_t23, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                            }
-                                        }
-                                        ;
-                                    }
-                                else
-                                    {
-                                        {
-                                            {
-                                                u32 _g = ({ u32 _t24 = _fp + 0; u32 _o = pp_ld_u32(_t24); u32 _n = _o + 8; pp_st_u32(_t24, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((3 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t25 = _fp + 0; u32 _o = pp_ld_u32(_t25); u32 _n = _o + 8; pp_st_u32(_t25, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((3 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t26 = _fp + 0; u32 _o = pp_ld_u32(_t26); u32 _n = _o + 8; pp_st_u32(_t26, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t27 = _fp + 0; u32 _o = pp_ld_u32(_t27); u32 _n = _o + 8; pp_st_u32(_t27, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 0) >> 0) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 0) >> 0) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 4, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 4, 8)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 4, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 4, 8)) & ((1 << 12) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t28 = _fp + 0; u32 _o = pp_ld_u32(_t28); u32 _n = _o + 8; pp_st_u32(_t28, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t29 = _fp + 0; u32 _o = pp_ld_u32(_t29); u32 _n = _o + 8; pp_st_u32(_t29, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((3 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                            }
-                                            ;
-                                            {
-                                                u32 _g = ({ u32 _t30 = _fp + 0; u32 _o = pp_ld_u32(_t30); u32 _n = _o + 8; pp_st_u32(_t30, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                            }
-                                        }
-                                        ;
-                                    }
-                            }
-                    }
-                else
-                    if (pp_ld_u8(tex + 21 /*.fmt*/) == 2)
-                        {
-                            if (LD(arr_8017A510, 4, ortho) != 1)
-                                {
-                                    {
-                                        u32 _g = ({ u32 _t31 = _fp + 0; u32 _o = pp_ld_u32(_t31); u32 _n = _o + 8; pp_st_u32(_t31, _n); _o; });
-                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((227 & (u32)((1 << 8) - 1)) << 24) | (((32 - 14 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 2 << 14);
-                                    }
-                                    ;
-                                    ST(arr_8017A510, 4, ortho, 1);
-                                }
-                            if (pp_ld_u8(tex + 20 /*.siz*/) == 1)
-                                {
-                                    if (rect != 0)
-                                        {
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t32 = _fp + 0; u32 _o = pp_ld_u32(_t32); u32 _n = _o + 8; pp_st_u32(_t32, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_u16(tex + 16 /*.width*/) - 1) & ((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t33 = _fp + 0; u32 _o = pp_ld_u32(_t33); u32 _n = _o + 8; pp_st_u32(_t33, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t34 = _fp + 0; u32 _o = pp_ld_u32(_t34); u32 _n = _o + 8; pp_st_u32(_t34, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t35 = _fp + 0; u32 _o = pp_ld_u32(_t35); u32 _n = _o + 8; pp_st_u32(_t35, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t36 = _fp + 0; u32 _o = pp_ld_u32(_t36); u32 _n = _o + 8; pp_st_u32(_t36, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t37 = _fp + 0; u32 _o = pp_ld_u32(_t37); u32 _n = _o + 8; pp_st_u32(_t37, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t38 = _fp + 0; u32 _o = pp_ld_u32(_t38); u32 _n = _o + 8; pp_st_u32(_t38, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                }
-                                            }
-                                            ;
-                                        }
-                                    else
-                                        {
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t39 = _fp + 0; u32 _o = pp_ld_u32(_t39); u32 _n = _o + 8; pp_st_u32(_t39, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t40 = _fp + 0; u32 _o = pp_ld_u32(_t40); u32 _n = _o + 8; pp_st_u32(_t40, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t41 = _fp + 0; u32 _o = pp_ld_u32(_t41); u32 _n = _o + 8; pp_st_u32(_t41, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t42 = _fp + 0; u32 _o = pp_ld_u32(_t42); u32 _n = _o + 8; pp_st_u32(_t42, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 1) >> 1) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 1) >> 1) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8)) & ((1 << 12) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t43 = _fp + 0; u32 _o = pp_ld_u32(_t43); u32 _n = _o + 8; pp_st_u32(_t43, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t44 = _fp + 0; u32 _o = pp_ld_u32(_t44); u32 _n = _o + 8; pp_st_u32(_t44, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t45 = _fp + 0; u32 _o = pp_ld_u32(_t45); u32 _n = _o + 8; pp_st_u32(_t45, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                                }
-                                            }
-                                            ;
-                                        }
-                                }
-                            else
-                                {
-                                    if (rect != 0)
-                                        {
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t46 = _fp + 0; u32 _o = pp_ld_u32(_t46); u32 _n = _o + 8; pp_st_u32(_t46, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) >> 1) - 1) & ((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t47 = _fp + 0; u32 _o = pp_ld_u32(_t47); u32 _n = _o + 8; pp_st_u32(_t47, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t48 = _fp + 0; u32 _o = pp_ld_u32(_t48); u32 _n = _o + 8; pp_st_u32(_t48, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t49 = _fp + 0; u32 _o = pp_ld_u32(_t49); u32 _n = _o + 8; pp_st_u32(_t49, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << ((2 - 1) & 31)) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << ((2 - 1) & 31)) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t50 = _fp + 0; u32 _o = pp_ld_u32(_t50); u32 _n = _o + 8; pp_st_u32(_t50, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t51 = _fp + 0; u32 _o = pp_ld_u32(_t51); u32 _n = _o + 8; pp_st_u32(_t51, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t52 = _fp + 0; u32 _o = pp_ld_u32(_t52); u32 _n = _o + 8; pp_st_u32(_t52, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                }
-                                            }
-                                            ;
-                                        }
-                                    else
-                                        {
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t53 = _fp + 0; u32 _o = pp_ld_u32(_t53); u32 _n = _o + 8; pp_st_u32(_t53, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t54 = _fp + 0; u32 _o = pp_ld_u32(_t54); u32 _n = _o + 8; pp_st_u32(_t54, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t55 = _fp + 0; u32 _o = pp_ld_u32(_t55); u32 _n = _o + 8; pp_st_u32(_t55, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t56 = _fp + 0; u32 _o = pp_ld_u32(_t56); u32 _n = _o + 8; pp_st_u32(_t56, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 3) >> 2) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 3) >> 2) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16)) & ((1 << 12) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t57 = _fp + 0; u32 _o = pp_ld_u32(_t57); u32 _n = _o + 8; pp_st_u32(_t57, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t58 = _fp + 0; u32 _o = pp_ld_u32(_t58); u32 _n = _o + 8; pp_st_u32(_t58, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t59 = _fp + 0; u32 _o = pp_ld_u32(_t59); u32 _n = _o + 8; pp_st_u32(_t59, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                                }
-                                            }
-                                            ;
-                                        }
-                                }
-                        }
-                    else
-                        if (pp_ld_u8(tex + 21 /*.fmt*/) == 4)
-                            {
-                                if (LD(arr_8017A510, 4, ortho) != 0)
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t60 = _fp + 0; u32 _o = pp_ld_u32(_t60); u32 _n = _o + 8; pp_st_u32(_t60, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((227 & (u32)((1 << 8) - 1)) << 24) | (((32 - 14 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 14);
-                                        }
-                                        ;
-                                        ST(arr_8017A510, 4, ortho, 0);
-                                    }
-                                if (pp_ld_u8(tex + 20 /*.siz*/) == 1)
-                                    {
-                                        if (rect != 0)
-                                            {
-                                                {
-                                                    {
-                                                        u32 _g = ({ u32 _t61 = _fp + 0; u32 _o = pp_ld_u32(_t61); u32 _n = _o + 8; pp_st_u32(_t61, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_u16(tex + 16 /*.width*/) - 1) & ((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t62 = _fp + 0; u32 _o = pp_ld_u32(_t62); u32 _n = _o + 8; pp_st_u32(_t62, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t63 = _fp + 0; u32 _o = pp_ld_u32(_t63); u32 _n = _o + 8; pp_st_u32(_t63, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t64 = _fp + 0; u32 _o = pp_ld_u32(_t64); u32 _n = _o + 8; pp_st_u32(_t64, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t65 = _fp + 0; u32 _o = pp_ld_u32(_t65); u32 _n = _o + 8; pp_st_u32(_t65, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t66 = _fp + 0; u32 _o = pp_ld_u32(_t66); u32 _n = _o + 8; pp_st_u32(_t66, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t67 = _fp + 0; u32 _o = pp_ld_u32(_t67); u32 _n = _o + 8; pp_st_u32(_t67, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                }
-                                                ;
-                                            }
-                                        else
-                                            {
-                                                {
-                                                    {
-                                                        u32 _g = ({ u32 _t68 = _fp + 0; u32 _o = pp_ld_u32(_t68); u32 _n = _o + 8; pp_st_u32(_t68, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t69 = _fp + 0; u32 _o = pp_ld_u32(_t69); u32 _n = _o + 8; pp_st_u32(_t69, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t70 = _fp + 0; u32 _o = pp_ld_u32(_t70); u32 _n = _o + 8; pp_st_u32(_t70, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t71 = _fp + 0; u32 _o = pp_ld_u32(_t71); u32 _n = _o + 8; pp_st_u32(_t71, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 1) >> 1) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 1) >> 1) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8)) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t72 = _fp + 0; u32 _o = pp_ld_u32(_t72); u32 _n = _o + 8; pp_st_u32(_t72, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t73 = _fp + 0; u32 _o = pp_ld_u32(_t73); u32 _n = _o + 8; pp_st_u32(_t73, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t74 = _fp + 0; u32 _o = pp_ld_u32(_t74); u32 _n = _o + 8; pp_st_u32(_t74, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                }
-                                                ;
-                                            }
-                                    }
-                                else
-                                    {
-                                        if (rect != 0)
-                                            {
-                                                {
-                                                    {
-                                                        u32 _g = ({ u32 _t75 = _fp + 0; u32 _o = pp_ld_u32(_t75); u32 _n = _o + 8; pp_st_u32(_t75, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) >> 1) - 1) & ((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t76 = _fp + 0; u32 _o = pp_ld_u32(_t76); u32 _n = _o + 8; pp_st_u32(_t76, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t77 = _fp + 0; u32 _o = pp_ld_u32(_t77); u32 _n = _o + 8; pp_st_u32(_t77, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t78 = _fp + 0; u32 _o = pp_ld_u32(_t78); u32 _n = _o + 8; pp_st_u32(_t78, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << ((2 - 1) & 31)) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << ((2 - 1) & 31)) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t79 = _fp + 0; u32 _o = pp_ld_u32(_t79); u32 _n = _o + 8; pp_st_u32(_t79, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t80 = _fp + 0; u32 _o = pp_ld_u32(_t80); u32 _n = _o + 8; pp_st_u32(_t80, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t81 = _fp + 0; u32 _o = pp_ld_u32(_t81); u32 _n = _o + 8; pp_st_u32(_t81, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                }
-                                                ;
-                                            }
-                                        else
-                                            {
-                                                {
-                                                    {
-                                                        u32 _g = ({ u32 _t82 = _fp + 0; u32 _o = pp_ld_u32(_t82); u32 _n = _o + 8; pp_st_u32(_t82, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t83 = _fp + 0; u32 _o = pp_ld_u32(_t83); u32 _n = _o + 8; pp_st_u32(_t83, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t84 = _fp + 0; u32 _o = pp_ld_u32(_t84); u32 _n = _o + 8; pp_st_u32(_t84, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t85 = _fp + 0; u32 _o = pp_ld_u32(_t85); u32 _n = _o + 8; pp_st_u32(_t85, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 3) >> 2) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 3) >> 2) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16)) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t86 = _fp + 0; u32 _o = pp_ld_u32(_t86); u32 _n = _o + 8; pp_st_u32(_t86, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t87 = _fp + 0; u32 _o = pp_ld_u32(_t87); u32 _n = _o + 8; pp_st_u32(_t87, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((4 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                    }
-                                                    ;
-                                                    {
-                                                        u32 _g = ({ u32 _t88 = _fp + 0; u32 _o = pp_ld_u32(_t88); u32 _n = _o + 8; pp_st_u32(_t88, _n); _o; });
-                                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                                    }
-                                                }
-                                                ;
-                                            }
-                                    }
-                            }
-                        else
-                            if (pp_ld_u8(tex + 21 /*.fmt*/) == 3)
-                                {
-                                    if (LD(arr_8017A510, 4, ortho) != 0)
-                                        {
-                                            {
-                                                u32 _g = ({ u32 _t89 = _fp + 0; u32 _o = pp_ld_u32(_t89); u32 _n = _o + 8; pp_st_u32(_t89, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((227 & (u32)((1 << 8) - 1)) << 24) | (((32 - 14 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 14);
-                                            }
-                                            ;
-                                            ST(arr_8017A510, 4, ortho, 0);
-                                        }
-                                    if (pp_ld_u8(tex + 20 /*.siz*/) == 2)
-                                        {
-                                            if (rect != 0)
-                                                {
-                                                    {
-                                                        {
-                                                            u32 _g = ({ u32 _t90 = _fp + 0; u32 _o = pp_ld_u32(_t90); u32 _n = _o + 8; pp_st_u32(_t90, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_u16(tex + 16 /*.width*/) - 1) & ((1 << 12) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t91 = _fp + 0; u32 _o = pp_ld_u32(_t91); u32 _n = _o + 8; pp_st_u32(_t91, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t92 = _fp + 0; u32 _o = pp_ld_u32(_t92); u32 _n = _o + 8; pp_st_u32(_t92, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t93 = _fp + 0; u32 _o = pp_ld_u32(_t93); u32 _n = _o + 8; pp_st_u32(_t93, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t94 = _fp + 0; u32 _o = pp_ld_u32(_t94); u32 _n = _o + 8; pp_st_u32(_t94, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t95 = _fp + 0; u32 _o = pp_ld_u32(_t95); u32 _n = _o + 8; pp_st_u32(_t95, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t96 = _fp + 0; u32 _o = pp_ld_u32(_t96); u32 _n = _o + 8; pp_st_u32(_t96, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                        }
-                                                    }
-                                                    ;
-                                                }
-                                            else
-                                                {
-                                                    {
-                                                        {
-                                                            u32 _g = ({ u32 _t97 = _fp + 0; u32 _o = pp_ld_u32(_t97); u32 _n = _o + 8; pp_st_u32(_t97, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t98 = _fp + 0; u32 _o = pp_ld_u32(_t98); u32 _n = _o + 8; pp_st_u32(_t98, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t99 = _fp + 0; u32 _o = pp_ld_u32(_t99); u32 _n = _o + 8; pp_st_u32(_t99, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t100 = _fp + 0; u32 _o = pp_ld_u32(_t100); u32 _n = _o + 8; pp_st_u32(_t100, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 0) >> 0) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 0) >> 0) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 2, 8)) & ((1 << 12) - 1)) << 0));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t101 = _fp + 0; u32 _o = pp_ld_u32(_t101); u32 _n = _o + 8; pp_st_u32(_t101, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t102 = _fp + 0; u32 _o = pp_ld_u32(_t102); u32 _n = _o + 8; pp_st_u32(_t102, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) * 2 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                        }
-                                                        ;
-                                                        {
-                                                            u32 _g = ({ u32 _t103 = _fp + 0; u32 _o = pp_ld_u32(_t103); u32 _n = _o + 8; pp_st_u32(_t103, _n); _o; });
-                                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                                        }
-                                                    }
-                                                    ;
-                                                }
-                                        }
-                                    else
-                                        if (pp_ld_u8(tex + 20 /*.siz*/) == 1)
-                                            {
-                                                if (rect != 0)
-                                                    {
-                                                        {
-                                                            {
-                                                                u32 _g = ({ u32 _t104 = _fp + 0; u32 _o = pp_ld_u32(_t104); u32 _n = _o + 8; pp_st_u32(_t104, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_u16(tex + 16 /*.width*/) - 1) & ((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t105 = _fp + 0; u32 _o = pp_ld_u32(_t105); u32 _n = _o + 8; pp_st_u32(_t105, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t106 = _fp + 0; u32 _o = pp_ld_u32(_t106); u32 _n = _o + 8; pp_st_u32(_t106, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t107 = _fp + 0; u32 _o = pp_ld_u32(_t107); u32 _n = _o + 8; pp_st_u32(_t107, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t108 = _fp + 0; u32 _o = pp_ld_u32(_t108); u32 _n = _o + 8; pp_st_u32(_t108, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t109 = _fp + 0; u32 _o = pp_ld_u32(_t109); u32 _n = _o + 8; pp_st_u32(_t109, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t110 = _fp + 0; u32 _o = pp_ld_u32(_t110); u32 _n = _o + 8; pp_st_u32(_t110, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                        }
-                                                        ;
-                                                    }
-                                                else
-                                                    {
-                                                        {
-                                                            {
-                                                                u32 _g = ({ u32 _t111 = _fp + 0; u32 _o = pp_ld_u32(_t111); u32 _n = _o + 8; pp_st_u32(_t111, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t112 = _fp + 0; u32 _o = pp_ld_u32(_t112); u32 _n = _o + 8; pp_st_u32(_t112, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t113 = _fp + 0; u32 _o = pp_ld_u32(_t113); u32 _n = _o + 8; pp_st_u32(_t113, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t114 = _fp + 0; u32 _o = pp_ld_u32(_t114); u32 _n = _o + 8; pp_st_u32(_t114, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 1) >> 1) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 1) >> 1) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/) * 1, 8)) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t115 = _fp + 0; u32 _o = pp_ld_u32(_t115); u32 _n = _o + 8; pp_st_u32(_t115, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t116 = _fp + 0; u32 _o = pp_ld_u32(_t116); u32 _n = _o + 8; pp_st_u32(_t116, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) * 1 + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t117 = _fp + 0; u32 _o = pp_ld_u32(_t117); u32 _n = _o + 8; pp_st_u32(_t117, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                        }
-                                                        ;
-                                                    }
-                                            }
-                                        else
-                                            {
-                                                if (rect != 0)
-                                                    {
-                                                        {
-                                                            {
-                                                                u32 _g = ({ u32 _t118 = _fp + 0; u32 _o = pp_ld_u32(_t118); u32 _n = _o + 8; pp_st_u32(_t118, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) >> 1) - 1) & ((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t119 = _fp + 0; u32 _o = pp_ld_u32(_t119); u32 _n = _o + 8; pp_st_u32(_t119, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((1 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t120 = _fp + 0; u32 _o = pp_ld_u32(_t120); u32 _n = _o + 8; pp_st_u32(_t120, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t121 = _fp + 0; u32 _o = pp_ld_u32(_t121); u32 _n = _o + 8; pp_st_u32(_t121, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((244 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << ((2 - 1) & 31)) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << ((2 - 1) & 31)) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t122 = _fp + 0; u32 _o = pp_ld_u32(_t122); u32 _n = _o + 8; pp_st_u32(_t122, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t123 = _fp + 0; u32 _o = pp_ld_u32(_t123); u32 _n = _o + 8; pp_st_u32(_t123, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((((pp_ld_u16(rect + 4 /*.x1*/) >> 5) - (pp_ld_u16(rect + 0 /*.x0*/) >> 5) + 1) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t124 = _fp + 0; u32 _o = pp_ld_u32(_t124); u32 _n = _o + 8; pp_st_u32(_t124, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 0 /*.x0*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 2 /*.y0*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(rect + 4 /*.x1*/) >> 5) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(rect + 6 /*.y1*/) >> 5) << 2) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                        }
-                                                        ;
-                                                    }
-                                                else
-                                                    {
-                                                        {
-                                                            {
-                                                                u32 _g = ({ u32 _t125 = _fp + 0; u32 _o = pp_ld_u32(_t125); u32 _n = _o + 8; pp_st_u32(_t125, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((253 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((1 - 1) & (u32)((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(tex + 24 /*.image*/));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t126 = _fp + 0; u32 _o = pp_ld_u32(_t126); u32 _n = _o + 8; pp_st_u32(_t126, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | ((0 & (u32)((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t127 = _fp + 0; u32 _o = pp_ld_u32(_t127); u32 _n = _o + 8; pp_st_u32(_t127, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (230 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t128 = _fp + 0; u32 _o = pp_ld_u32(_t128); u32 _n = _o + 8; pp_st_u32(_t128, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((243 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 & (u32)((1 << 3) - 1)) << 24) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 3) >> 2) - 1 < 2047 ? ((pp_ld_u16(tex + 16 /*.width*/) * pp_ld_u16(tex + 18 /*.height*/) + 3) >> 2) - 1 : 2047) & ((1 << 12) - 1)) << 12) | (((u32)pp_div_s32((1 << 11) + (1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16)) - 1, 1 > pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16) ? 1 : pp_div_s32(pp_ld_u16(tex + 16 /*.width*/), 16)) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t129 = _fp + 0; u32 _o = pp_ld_u32(_t129); u32 _n = _o + 8; pp_st_u32(_t129, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t130 = _fp + 0; u32 _o = pp_ld_u32(_t130); u32 _n = _o + 8; pp_st_u32(_t130, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((245 & (u32)((1 << 8) - 1)) << 24) | ((3 & (u32)((1 << 3) - 1)) << 21) | ((0 & (u32)((1 << 2) - 1)) << 19) | (((u32)(((pp_ld_u16(tex + 16 /*.width*/) >> 1) + 7) >> 3) & ((1 << 9) - 1)) << 9) | ((0 & (u32)((1 << 9) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | ((0 & (u32)((1 << 4) - 1)) << 20) | ((cmt & (u32)((1 << 2) - 1)) << 18) | ((maskt & (u32)((1 << 4) - 1)) << 14) | ((0 & (u32)((1 << 4) - 1)) << 10) | ((cms & (u32)((1 << 2) - 1)) << 8) | ((masks & (u32)((1 << 4) - 1)) << 4) | ((0 & (u32)((1 << 4) - 1)) << 0));
-                                                            }
-                                                            ;
-                                                            {
-                                                                u32 _g = ({ u32 _t131 = _fp + 0; u32 _o = pp_ld_u32(_t131); u32 _n = _o + 8; pp_st_u32(_t131, _n); _o; });
-                                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 12) - 1)) << 12) | ((0 & (u32)((1 << 12) - 1)) << 0));
-                                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)((pp_ld_u16(tex + 16 /*.width*/) - 1) << 2) & ((1 << 12) - 1)) << 12) | (((u32)((pp_ld_u16(tex + 18 /*.height*/) - 1) << 2) & ((1 << 12) - 1)) << 0));
-                                                            }
-                                                        }
-                                                        ;
-                                                    }
-                                            }
-                                }
-            }
-        if (clip != 0)
-            {
-                pp_st_u32(_fp + 0, pp_ld_u32(_fp + 0) - 8);
-                {
-                    u32 _g = ({ u32 _t133 = _fp + 0; u32 _o = pp_ld_u32(_t133); u32 _n = _o + 8; pp_st_u32(_t133, _n); _o; });
-                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (u32)((242 << 24) | (((pp_ld_u16(clip + 0 /*.x0*/) >> 3) & 4095) << 12) | ((pp_ld_u16(clip + 2 /*.y0*/) >> 3) & 4095)));
-                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, (u32)(((0 & 7) << 24) | (((pp_ld_u16(clip + 4 /*.x1*/) >> 3) & 4095) << 12) | ((pp_ld_u16(clip + 6 /*.y1*/) >> 3) & 4095)));
-                }
-                ;
-            }
-        else
-            if (rect != 0)
-                {
-                    pp_st_u32(_fp + 0, pp_ld_u32(_fp + 0) - 8);
-                    {
-                        u32 _g = ({ u32 _t135 = _fp + 0; u32 _o = pp_ld_u32(_t135); u32 _n = _o + 8; pp_st_u32(_t135, _n); _o; });
-                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (u32)((242 << 24) | (((pp_ld_u16(rect + 0 /*.x0*/) >> 3) & 4095) << 12) | ((pp_ld_u16(rect + 2 /*.y0*/) >> 3) & 4095)));
-                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, (u32)(((0 & 7) << 24) | (((pp_ld_u16(rect + 4 /*.x1*/) >> 3) & 4095) << 12) | ((pp_ld_u16(rect + 6 /*.y1*/) >> 3) & 4095)));
-                    }
-                    ;
-                }
-        if (pp_ld_s16(tex + 22 /*.palette*/) >= 0 && !(pp_ld_u32(tex + 28 /*.flags*/) & 536870912) && palettes != 0)
-            {
-                pp_tex_tlut_load(_fp + 0, palettes + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u);
-            }
-        pp_st_u32(gp, pp_ld_u32(_fp + 0));
-    }
-}
+#define NODE_HIDDEN_BY_MASK 0x80000000u     /* flag: not drawn (the scenery mask) */
+#define NODE_FILTER_A 0x40000u              /* flag: belongs to the first extra root */
+#define NODE_FILTER_B 0x800000u             /* flag: belongs to the second extra root */
+#define NODE_LIGHT_VERTEX 0x1000u           /* flag: emit the view's light-direction vertex */
+#define NODE_NO_MATRIX 0x80u                /* flag: the node has no matrix of its own */
+#define NODE_AXES 0x10000u                  /* flag: the matrix comes from the view matrix (scaled by scaleA when it is not 1) */
+#define NODE_BILLBOARD 0x8000u              /* flag: the matrix comes from the billboard matrix */
+#define NODE_FAR 0x400000u                  /* flag: far backdrop matrix */
+#define NODE_BOX_A 0x10u                    /* flag: sub-list culled by the first bounding box */
+#define NODE_BOX_B 0x20u                    /* flag: sub-list culled by the second bounding box */
+#define NODE_MEASURE 0x8u                   /* flag handed down: always measure the distance */
 
-/* asin_acos_kernel: asin (flag 0) or acos (flag 1). */
-static
-f32 pp_asin_acos_kernel(f32 x, s32 flag)
+/* the matrix of the node into the frame block's matrix area; 0 when the position is out of range */
+static s32 node_matrix(ModelRec *node, s32 view, s32 count, u32 *out)
 {
-    {
-        f32 g;
-        f32 y;
-        f32 r;
-        s32 i;
-        y = fabsf(x);
-        i = flag;
-        if (y < 2.3e-10f)
-            {
-                r = y;
-            }
-        else
-            if (y >= 1.0f)
-                {
-                    r = 1.5707964f;
-                }
-            else
-                {
-                    if (y > 0.5f)
-                        {
-                            i = 1 - flag;
-                            g = ((0.5f - y) + 0.5f) / 2.0f;
-                            y = sqrtf(g);
-                            y = -(y + y);
-                        }
-                    else
-                        {
-                            g = y * y;
-                        }
-                    r = ((((((-0.69674575f * g + 10.152522f) * g + -39.68886f) * g + 57.20823f) * g + -27.368494f) * g) / (((((g + -23.823858f) * g + 150.95271f) * g + -381.86304f) * g + 417.14432f) * g + -164.21097f)) * y + y;
-                }
-        if (flag != 0)
-            {
-                if (x < 0.0f)
-                    {
-                        r = (LD(asin_acos_coef, i + 2, coef) + r) + LD(asin_acos_coef, i + 2, coef);
-                    }
-                else
-                    {
-                        r = (LD(asin_acos_coef, i, coef) - r) + LD(asin_acos_coef, i, coef);
-                    }
-            }
-        else
-            {
-                r = (LD(asin_acos_coef, i, coef) + r) + LD(asin_acos_coef, i, coef);
-                if (x < 0.0f)
-                    {
-                        r = -r;
-                    }
-            }
-        return r;
-    }
-}
+    SceneInstance record;
+    const f32 *pos = record.pos;
 
-/* scene_node_model_draw: draws one scene node's model (level of detail, alpha fade, texture, display list). */
-static
-s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal)
-{
-    PP_FRAME(_fp, 40);
-    {
-        pp_st_u32(_fp + 0, pp_ld_u32(gp));
-        u32 set;
-        s32 lod;
-        u32 dl;
-        u32 v;
-        s32 drawn = 0;
-        u32 pals;
-        u8 alpha;
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 yaw;
-        f32 pitch;
-        set = LD(model_tabs, pp_ld_u16(node + 20 /*Node.model*/) >> 10, ptr) + (u32)(pp_ld_u16(node + 20 /*Node.model*/) & 1023) * 88u;
-        lod = pp_ld_s16(set + 20 /*.lv*/ + 0 * 16u + 2 /*.count*/) - 1;
-        if (pp_ld_u32(node + 0 /*Node.flags*/) & 4)
-            {
-                lod = (s32)(pp_ld_u32(node + 0 /*Node.flags*/) & 3);
-                if (lod == 0)
-                    {
-                        ST(g_track_render.last_distance, 0.0f);
-                    }
-                else
-                    {
-                        ST(g_track_render.last_distance, pp_ld_f32(set + 20 /*.lv*/ + (u32)(lod - 1) * 16u + 8 /*.dist*/));
-                    }
-            }
-        else
-            if ((pp_ld_f32(set + 20 /*.lv*/ + (u32)lod * 16u + 8 /*.dist*/) != 0.0f && !(pp_ld_u32(node + 0 /*Node.flags*/) & (u32)(256 << (view & 31))) && !flag) || (pp_ld_u32(node + 0 /*Node.flags*/) & 8))
-                {
-                    if (count < 2)
-                        {
-                            if (count > 0)
-                                {
-                                    pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(pp_ld_u32(parent + 8 /*Node.obj*/) + 36 /*.pos*/ + 0 * 4u) + pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 0 * 4u));
-                                    pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(pp_ld_u32(parent + 8 /*Node.obj*/) + 36 /*.pos*/ + 1 * 4u) + pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 1 * 4u));
-                                    pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(pp_ld_u32(parent + 8 /*Node.obj*/) + 36 /*.pos*/ + 2 * 4u) + pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 2 * 4u));
-                                    v = 0x80150B70u + (u32)view * 152u;
-                                    pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u));
-                                    pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u));
-                                    pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u));
-                                }
-                            else
-                                {
-                                    v = 0x80150B70u + (u32)view * 152u;
-                                    pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 0 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u));
-                                    pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 1 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u));
-                                    pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 2 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u));
-                                }
-                        }
-                    x = pp_ld_f32(_fp + 12 + 0 * 4u);
-                    y = pp_ld_f32(_fp + 12 + 1 * 4u);
-                    z = pp_ld_f32(_fp + 12 + 2 * 4u);
-                    ST(g_track_render.last_distance, sqrtf((x * x + y * y) + z * z));
-                }
-        if (!(pp_ld_u32(node + 0 /*Node.flags*/) & (u32)(256 << (view & 31))))
-            {
-                if (pp_ld_f32(set + 20 /*.lv*/ + (u32)lod * 16u + 8 /*.dist*/) == 0.0f || !(pp_ld_f32(set + 20 /*.lv*/ + (u32)lod * 16u + 8 /*.dist*/) * pp_ld_f32(node + 12 /*Node.scale*/) < LD(g_track_render.last_distance)))
-                    {
-                        if (pp_ld_u32(node + 0 /*Node.flags*/) & 4)
-                            {
-                                lod = (s32)(pp_ld_u32(node + 0 /*Node.flags*/) & 3);
-                                if (lod >= pp_ld_s16(set + 20 /*.lv*/ + 0 * 16u + 2 /*.count*/))
-                                    {
-                                        lod = pp_ld_s16(set + 20 /*.lv*/ + 0 * 16u + 2 /*.count*/) - 1;
-                                    }
-                            }
-                        else
-                            if (lod > 0)
-                                {
-                                    while (lod != 0 && LD(g_track_render.last_distance) < pp_ld_f32(set + 20 /*.lv*/ + (u32)(lod - 1) * 16u + 8 /*.dist*/) * pp_ld_f32(node + 12 /*Node.scale*/))
-                                        {
-                                            lod--;
-                                        }
-                                }
-                        dl = pp_ld_u32(set + 20 /*.lv*/ + (u32)lod * 16u + 12 /*.dl*/);
-                        if (dl != 0)
-                            {
-                                if (pp_ld_u32(node + 0 /*Node.flags*/) & 524288)
-                                    {
-                                        v = 0x80150B70u + (u32)view * 152u;
-                                        gfx_lookat_build(LD(gfx_frame.block) + 640 /*.la*/ + (u32)LD(g_track_render.lookat_count) * 32u, -pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u), -LD(g_track_render.node_obj_pos[0]), LD(g_track_render.node_obj_pos[1]), LD(g_track_render.node_obj_pos[2]), 0.0f, 1.0f, 0.0f);
-                                        {
-                                            {
-                                                u32 _g = ({ u32 _t1 = _fp + 0; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(0, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, LD(gfx_frame.block) + 640 /*.la*/ + (u32)LD(g_track_render.lookat_count) * 32u);
-                                            }
-                                            {
-                                                u32 _g = ({ u32 _t2 = _fp + 0; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, LD(gfx_frame.block) + 640 /*.la*/ + (u32)LD(g_track_render.lookat_count) * 32u + 16 * 1u);
-                                            }
-                                        }
-                                        ;
-                                        {
-                                            u32 _g = ({ u32 _t3 = _fp + 0; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((217 & (u32)((1 << 8) - 1)) << 24) | ((~(u32)0 & ((1 << 24) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 262144);
-                                        }
-                                        ;
-                                        ST(g_track_render.lookat_count, (s8)(LD(g_track_render.lookat_count) + 1));
-                                        {
-                                            u32 _g = ({ u32 _t5 = _fp + 0; u32 _o = pp_ld_u32(_t5); u32 _n = _o + 8; pp_st_u32(_t5, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((217 & (u32)((1 << 8) - 1)) << 24) | ((~(u32)65536 & ((1 << 24) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                        }
-                                        ;
-                                        {
-                                            u32 _g = ({ u32 _t6 = _fp + 0; u32 _o = pp_ld_u32(_t6); u32 _n = _o + 8; pp_st_u32(_t6, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                        }
-                                        ;
-                                        {
-                                            u32 _g = ({ u32 _t7 = _fp + 0; u32 _o = pp_ld_u32(_t7); u32 _n = _o + 8; pp_st_u32(_t7, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((227 & (u32)((1 << 8) - 1)) << 24) | (((32 - 20 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 20);
-                                        }
-                                        ;
-                                        if (pp_ld_u32(node + 32 /*Node.tex*/ + (u32)lod * 4u) != 0)
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t8 = _fp + 0; u32 _o = pp_ld_u32(_t8); u32 _n = _o + 8; pp_st_u32(_t8, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((215 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 3) - 1)) << 11) | ((0 & (u32)((1 << 3) - 1)) << 8) | ((1 & (u32)((1 << 7) - 1)) << 1));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, (((u32)(pp_ld_u16(pp_ld_u32(node + 32 /*Node.tex*/ + (u32)lod * 4u) + 16 /*.width*/) << 7) & ((1 << 16) - 1)) << 16) | (((u32)(pp_ld_u16(pp_ld_u32(node + 32 /*Node.tex*/ + (u32)lod * 4u) + 18 /*.height*/) << 6) & ((1 << 16) - 1)) << 0));
-                                                }
-                                                ;
-                                            }
-                                        pp_st_f32(_fp + 24 + 0 * 4u, LD(g_track_render.node_obj_pos[0]) - pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u));
-                                        pp_st_f32(_fp + 24 + 1 * 4u, LD(g_track_render.node_obj_pos[1]) - pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u));
-                                        pp_st_f32(_fp + 24 + 2 * 4u, LD(g_track_render.node_obj_pos[2]) - pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u));
-                                        vec3_normalize(_fp + 24);
-                                        yaw = rom_atan2f(pp_ld_f32(_fp + 24 + 0 * 4u), pp_ld_f32(_fp + 24 + 2 * 4u));
-                                        pp_st_u16(_fp + 4 + 0 /*.x0*/, pp_f2i_u16(-yaw * 1303.7972f + 6144.0f));
-                                        pitch = pp_asin_acos_kernel(pp_ld_f32(_fp + 24 + 1 * 4u), 0);
-                                        pp_st_u16(_fp + 4 + 2 /*.y0*/, pp_f2i_u16(-pitch * 1303.7972f + 2048.0f));
-                                        pp_st_u16(_fp + 4 + 4 /*.x1*/, (u16)(pp_ld_u16(_fp + 4 + 0 /*.x0*/) + 4064));
-                                        pp_st_u16(_fp + 4 + 6 /*.y1*/, (u16)(pp_ld_u16(_fp + 4 + 2 /*.y0*/) + 2016));
-                                        pp_st_u32(node + 52 /*Node.clip*/, _fp + 4);
-                                    }
-                                if (pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 6 /*.flags*/) & 16)
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t9 = _fp + 0; u32 _o = pp_ld_u32(_t9); u32 _n = _o + 8; pp_st_u32(_t9, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((217 & (u32)((1 << 8) - 1)) << 24) | ((~(u32)0 & ((1 << 24) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 131072);
-                                        }
-                                        ;
-                                    }
-                                if (pp_ld_u32(node + 56 /*Node.pal*/) != 0)
-                                    {
-                                        pp_tex_tlut_load(_fp + 0, pp_ld_u32(node + 56 /*Node.pal*/));
-                                    }
-                                if (pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 6 /*.flags*/) & 1)
-                                    {
-                                        pals = pp_ld_u32(node + 56 /*Node.pal*/) != 0 ? (u32)0 : LD(arr_80138670, pp_ld_u16(node + 20 /*Node.model*/) >> 10, pal);
-                                        if (pp_ld_u32(node + 32 /*Node.tex*/ + (u32)lod * 4u) != 0)
-                                            {
-                                                pp_render_display_list(_fp + 0, pp_ld_u32(node + 32 /*Node.tex*/ + (u32)lod * 4u), pp_ld_u32(node + 48 /*Node.rect*/), pp_ld_u32(node + 52 /*Node.clip*/), pals);
-                                            }
-                                        else
-                                            if (pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 6 /*.flags*/) & 32768)
-                                                {
-                                                    pp_render_display_list(_fp + 0, (u32)(pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 4 /*.tex*/) & 1023) * 36u + LD(arr_80151AE8, pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 4 /*.tex*/) >> 10, first), pp_ld_u32(node + 48 /*Node.rect*/), pp_ld_u32(node + 52 /*Node.clip*/), pals);
-                                                }
-                                    }
-                                else
-                                    if (pp_ld_u32(node + 52 /*Node.clip*/) != 0)
-                                        {
-                                            {
-                                                u32 _g = ({ u32 _t10 = _fp + 0; u32 _o = pp_ld_u32(_t10); u32 _n = _o + 8; pp_st_u32(_t10, _n); _o; });
-                                                pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)(pp_ld_u16(pp_ld_u32(node + 52 /*Node.clip*/) + 0 /*.x0*/) >> 3) & ((1 << 12) - 1)) << 12) | (((u32)(pp_ld_u16(pp_ld_u32(node + 52 /*Node.clip*/) + 2 /*.y0*/) >> 3) & ((1 << 12) - 1)) << 0));
-                                                pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)(pp_ld_u16(pp_ld_u32(node + 52 /*Node.clip*/) + 4 /*.x1*/) >> 3) & ((1 << 12) - 1)) << 12) | (((u32)(pp_ld_u16(pp_ld_u32(node + 52 /*Node.clip*/) + 6 /*.y1*/) >> 3) & ((1 << 12) - 1)) << 0));
-                                            }
-                                            ;
-                                        }
-                                    else
-                                        if (pp_ld_u32(node + 48 /*Node.rect*/) != 0)
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t11 = _fp + 0; u32 _o = pp_ld_u32(_t11); u32 _n = _o + 8; pp_st_u32(_t11, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((242 & (u32)((1 << 8) - 1)) << 24) | (((u32)(pp_ld_u16(pp_ld_u32(node + 48 /*Node.rect*/) + 0 /*.x0*/) >> 3) & ((1 << 12) - 1)) << 12) | (((u32)(pp_ld_u16(pp_ld_u32(node + 48 /*Node.rect*/) + 2 /*.y0*/) >> 3) & ((1 << 12) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 3) - 1)) << 24) | (((u32)(pp_ld_u16(pp_ld_u32(node + 48 /*Node.rect*/) + 4 /*.x1*/) >> 3) & ((1 << 12) - 1)) << 12) | (((u32)(pp_ld_u16(pp_ld_u32(node + 48 /*Node.rect*/) + 6 /*.y1*/) >> 3) & ((1 << 12) - 1)) << 0));
-                                                }
-                                                ;
-                                            }
-                                if ((pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 6 /*.flags*/) & 4) || (pp_ld_u32(node + 0 /*Node.flags*/) & 8192))
-                                    {
-                                        alpha = pp_ld_u8(node + 60 /*Node.prim*/ + 3 * 1u);
-                                        if ((pp_ld_u32(node + 0 /*Node.flags*/) & 2097152) && LD(g_track_render.last_distance) > 24.0f)
-                                            {
-                                                if (LD(g_track_render.last_distance) > 8.0e1f)
-                                                    {
-                                                        alpha = 0;
-                                                    }
-                                                else
-                                                    {
-                                                        alpha = pp_f2i_u8(((f32)(s32)alpha * (8.0e1f - LD(g_track_render.last_distance))) / 56.0f);
-                                                    }
-                                            }
-                                        {
-                                            u32 _g = ({ u32 _t12 = _fp + 0; u32 _o = pp_ld_u32(_t12); u32 _n = _o + 8; pp_st_u32(_t12, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((250 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 8) - 1)) << 8) | ((0 & (u32)((1 << 8) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((pp_ld_u8(node + 60 /*Node.prim*/ + 0 * 1u) & (u32)((1 << 8) - 1)) << 24) | ((pp_ld_u8(node + 60 /*Node.prim*/ + 1 * 1u) & (u32)((1 << 8) - 1)) << 16) | ((pp_ld_u8(node + 60 /*Node.prim*/ + 2 * 1u) & (u32)((1 << 8) - 1)) << 8) | ((alpha & (u32)((1 << 8) - 1)) << 0));
-                                        }
-                                        ;
-                                    }
-                                if (pp_ld_u32(node + 0 /*Node.flags*/) & 16384)
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t13 = _fp + 0; u32 _o = pp_ld_u32(_t13); u32 _n = _o + 8; pp_st_u32(_t13, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (251 & (u32)((1 << 8) - 1)) << 24);
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((pp_ld_u8(node + 64 /*Node.env*/ + 0 * 1u) & (u32)((1 << 8) - 1)) << 24) | ((pp_ld_u8(node + 64 /*Node.env*/ + 1 * 1u) & (u32)((1 << 8) - 1)) << 16) | ((pp_ld_u8(node + 64 /*Node.env*/ + 2 * 1u) & (u32)((1 << 8) - 1)) << 8) | ((pp_ld_u8(node + 64 /*Node.env*/ + 3 * 1u) & (u32)((1 << 8) - 1)) << 0));
-                                        }
-                                        ;
-                                    }
-                                {
-                                    u32 _g = ({ u32 _t14 = _fp + 0; u32 _o = pp_ld_u32(_t14); u32 _n = _o + 8; pp_st_u32(_t14, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((222 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, dl);
-                                }
-                                ;
-                                if (LD(arr_8017A510, 4, ortho) == 0)
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t15 = _fp + 0; u32 _o = pp_ld_u32(_t15); u32 _n = _o + 8; pp_st_u32(_t15, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((227 & (u32)((1 << 8) - 1)) << 24) | (((32 - 14 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 2 << 14);
-                                        }
-                                        ;
-                                        ST(arr_8017A510, 4, ortho, 1);
-                                    }
-                                if (pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 6 /*.flags*/) & 2)
-                                    {
-                                        ST(g_track_render.last_palette_table, 0);
-                                        if (pal != 0)
-                                            {
-                                                pp_tex_tlut_load(_fp + 0, pal);
-                                            }
-                                    }
-                                drawn = 1;
-                                if (pp_ld_u32(node + 0 /*Node.flags*/) & 524288)
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t16 = _fp + 0; u32 _o = pp_ld_u32(_t16); u32 _n = _o + 8; pp_st_u32(_t16, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (231 & (u32)((1 << 8) - 1)) << 24);
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                        }
-                                        ;
-                                        {
-                                            u32 _g = ({ u32 _t17 = _fp + 0; u32 _o = pp_ld_u32(_t17); u32 _n = _o + 8; pp_st_u32(_t17, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((227 & (u32)((1 << 8) - 1)) << 24) | (((32 - 20 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 1 << 20);
-                                        }
-                                        ;
-                                        {
-                                            u32 _g = ({ u32 _t18 = _fp + 0; u32 _o = pp_ld_u32(_t18); u32 _n = _o + 8; pp_st_u32(_t18, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((217 & (u32)((1 << 8) - 1)) << 24) | ((~(u32)0 & ((1 << 24) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 65536);
-                                        }
-                                        ;
-                                        {
-                                            u32 _g = ({ u32 _t19 = _fp + 0; u32 _o = pp_ld_u32(_t19); u32 _n = _o + 8; pp_st_u32(_t19, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((215 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 3) - 1)) << 11) | ((0 & (u32)((1 << 3) - 1)) << 8) | ((1 & (u32)((1 << 7) - 1)) << 1));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((65535 & (u32)((1 << 16) - 1)) << 16) | ((65535 & (u32)((1 << 16) - 1)) << 0));
-                                        }
-                                        ;
-                                        {
-                                            u32 _g = ({ u32 _t20 = _fp + 0; u32 _o = pp_ld_u32(_t20); u32 _n = _o + 8; pp_st_u32(_t20, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((217 & (u32)((1 << 8) - 1)) << 24) | ((~(u32)262144 & ((1 << 24) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                        }
-                                        ;
-                                        pp_st_u32(node + 52 /*Node.clip*/, 0);
-                                    }
-                                if (pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 6 /*.flags*/) & 16)
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t21 = _fp + 0; u32 _o = pp_ld_u32(_t21); u32 _n = _o + 8; pp_st_u32(_t21, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((217 & (u32)((1 << 8) - 1)) << 24) | ((~(u32)131072 & ((1 << 24) - 1)) << 0));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                        }
-                                        ;
-                                    }
-                            }
-                    }
-            }
-        pp_st_u32(gp, pp_ld_u32(_fp + 0));
-        return drawn;
-    }
-}
-
-s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal)
-{
-    PP_FRAME(_fp, 24);
-    {
-        pp_st_u32(_fp + 0, pp_ld_u32(gp));
-        s32 more;
-        s32 pushed = 0;
-        s32 total = 0;
-        s32 saved = 0;
+    xform_copy(node->obj, record.m);
+    if (node->flags & NODE_AXES) {
         s32 i;
         s32 j;
-        s32 n;
-        u32 vtx;
-        u32 v;
-        f32 x;
-        f32 z;
-        f32 r;
-        for (; ; )
-            {
-                if (pp_ld_u32(node + 0 /*Node.flags*/) & 2147483648u)
-                    {
-                        goto next;
-                    }
-                if (pp_ld_s16(node + 24 /*Node.next*/) >= 0 || more_in)
-                    {
-                        more = 1;
-                    }
-                else
-                    {
-                        more = 0;
-                    }
-                if (LD(scene_extra.root_a_filter) == 0 && (pp_ld_u32(node + 0 /*Node.flags*/) & 262144))
-                    {
-                        if (LD(scene_extra.root_a) < 0)
-                            {
-                                ST(scene_extra.root_a, (s16)((s32)(node - 0x8012E700u) / 68));
-                            }
-                        goto next;
-                    }
-                if (LD(scene_extra.root_b_filter) == 0 && (pp_ld_u32(node + 0 /*Node.flags*/) & 8388608))
-                    {
-                        if (LD(scene_extra.root_b) < 0)
-                            {
-                                ST(scene_extra.root_b, (s16)((s32)(node - 0x8012E700u) / 68));
-                            }
-                        goto next;
-                    }
-                if (!scene_node_visible(node, view))
-                    {
-                        goto next;
-                    }
-                if (pp_ld_s16(node + 22 /*Node.child*/) >= 0 || !(pp_ld_u32(node + 0 /*Node.flags*/) & (u32)(256 << (view & 31))))
-                    {
-                        if (pp_ld_u32(node + 0 /*Node.flags*/) & 4096)
-                            {
-                                {
-                                    u32 _g = ({ u32 _t1 = _fp + 0; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((1 & (u32)((1 << 8) - 1)) << 24) | ((1 & (u32)((1 << 8) - 1)) << 12) | (((8 + 1) & (u32)((1 << 7) - 1)) << 1));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, LD(gfx_frame.block) + 64 /*.vtx*/ + (u32)view * 16u);
-                                }
-                                ;
-                            }
-                        if (pp_ld_u32(node + 0 /*Node.flags*/) & 128)
-                            {
-                                more = 0;
-                            }
-                        else
-                            {
-                                ST(g_track_render.node_obj_pos[0], pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 0 * 4u));
-                                ST(g_track_render.node_obj_pos[1], pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 1 * 4u));
-                                ST(g_track_render.node_obj_pos[2], pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 2 * 4u));
-                                if (pp_ld_u32(node + 0 /*Node.flags*/) & 65536)
-                                    {
-                                        if (pp_ld_f32(node + 12 /*Node.scale*/) != 1.0f)
-                                            {
-                                                for (i = 0; i < 3; i++)
-                                                    {
-                                                        for (j = 0; j < 3; j++)
-                                                            {
-                                                                pp_st_f32(0x801403D8u + (u32)i * 16u + (u32)j * 4u, pp_ld_f32(0x80124EF0u + (u32)i * 16u + (u32)j * 4u) * pp_ld_f32(node + 12 /*Node.scale*/));
-                                                            }
-                                                    }
-                                                for (j = 0; j < 3; j++)
-                                                    {
-                                                        pp_st_f32(0x801403D8u + 3 * 16u + (u32)j * 4u, pp_ld_f32(0x80124EF0u + 3 * 16u + (u32)j * 4u));
-                                                        pp_st_f32(0x801403D8u + (u32)j * 16u + 3 * 4u, pp_ld_f32(0x80124EF0u + (u32)j * 16u + 3 * 4u));
-                                                    }
-                                                if (!scene_mtx_axes(view, 0x801403D8u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
-                                                    {
-                                                        goto next;
-                                                    }
-                                            }
-                                        else
-                                            if (!scene_mtx_axes(view, 0x80124EF0u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
-                                                {
-                                                    goto next;
-                                                }
-                                    }
-                                else
-                                    if (pp_ld_u32(node + 0 /*Node.flags*/) & 32768)
-                                        {
-                                            if (!scene_mtx_axes(view, 0x80124F30u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
-                                                {
-                                                    goto next;
-                                                }
-                                        }
-                                    else
-                                        if (pp_ld_u32(node + 0 /*Node.flags*/) & 4194304)
-                                            {
-                                                scene_mtx_far(view, pp_ld_u32(node + 8 /*Node.obj*/), LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count);
-                                            }
-                                        else
-                                            if (!scene_mtx_instance(view, pp_ld_u32(node + 8 /*Node.obj*/), LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
-                                                {
-                                                    goto next;
-                                                }
-                                {
-                                    u32 _g = ({ u32 _t2 = _fp + 0; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((218 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(64u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(0, 8) & ((1 << 8) - 1)) << 8) | (((u32)(more ^ 1) & ((1 << 8) - 1)) << 0));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, LD(gfx_frame.mtx_cursor));
-                                }
-                                ;
-                                ST(gfx_frame.mtx_cursor, LD(gfx_frame.mtx_cursor) + 64);
-                            }
-                        if (pp_ld_s16(node + 26 /*Node.mode*/) >= 0)
-                            {
-                                switch ((s32)pp_ld_s16(node + 26 /*Node.mode*/))
-                                    {
-                                        case 0:
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t4 = _fp + 0; u32 _o = pp_ld_u32(_t4); u32 _n = _o + 8; pp_st_u32(_t4, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((219 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 1 * 24);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t5 = _fp + 0; u32 _o = pp_ld_u32(_t5); u32 _n = _o + 8; pp_st_u32(_t5, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(1 * 24 + 24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(node + 28 /*Node.light*/) + 8 /*.l*/ + 0 * 16u);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t6 = _fp + 0; u32 _o = pp_ld_u32(_t6); u32 _n = _o + 8; pp_st_u32(_t6, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(2 * 24 + 24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(node + 28 /*Node.light*/) + 0 /*.a*/);
-                                                }
-                                                ;
-                                            }
-                                        ;
-                                        break;
-                                        case 1:
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t7 = _fp + 0; u32 _o = pp_ld_u32(_t7); u32 _n = _o + 8; pp_st_u32(_t7, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((219 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 1 * 24);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t8 = _fp + 0; u32 _o = pp_ld_u32(_t8); u32 _n = _o + 8; pp_st_u32(_t8, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(1 * 24 + 24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(node + 28 /*Node.light*/) + 8 /*.l*/ + 0 * 16u);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t9 = _fp + 0; u32 _o = pp_ld_u32(_t9); u32 _n = _o + 8; pp_st_u32(_t9, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(2 * 24 + 24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(node + 28 /*Node.light*/) + 0 /*.a*/);
-                                                }
-                                                ;
-                                            }
-                                        ;
-                                        break;
-                                        case 2:
-                                            {
-                                                {
-                                                    u32 _g = ({ u32 _t10 = _fp + 0; u32 _o = pp_ld_u32(_t10); u32 _n = _o + 8; pp_st_u32(_t10, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((219 & (u32)((1 << 8) - 1)) << 24) | ((2 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 2 * 24);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t11 = _fp + 0; u32 _o = pp_ld_u32(_t11); u32 _n = _o + 8; pp_st_u32(_t11, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(1 * 24 + 24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(node + 28 /*Node.light*/) + 8 /*.l*/ + 0 * 16u);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t12 = _fp + 0; u32 _o = pp_ld_u32(_t12); u32 _n = _o + 8; pp_st_u32(_t12, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(2 * 24 + 24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(node + 28 /*Node.light*/) + 8 /*.l*/ + 1 * 16u);
-                                                }
-                                                ;
-                                                {
-                                                    u32 _g = ({ u32 _t13 = _fp + 0; u32 _o = pp_ld_u32(_t13); u32 _n = _o + 8; pp_st_u32(_t13, _n); _o; });
-                                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((220 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(16u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(3 * 24 + 24, 8) & ((1 << 8) - 1)) << 8) | ((10 & (u32)((1 << 8) - 1)) << 0));
-                                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(node + 28 /*Node.light*/) + 0 /*.a*/);
-                                                }
-                                                ;
-                                            }
-                                        ;
-                                        break;
-                                    }
-                            }
-                        if ((pp_ld_u32(node + 0 /*Node.flags*/) & 16) || (pp_ld_u32(node + 0 /*Node.flags*/) & 32))
-                            {
-                                pp_st_u32(0x80161430u, pp_ld_u32(_fp + 0) + 2 * 8u);
-                                {
-                                    u32 _g = ({ u32 _t14 = _fp + 0; u32 _o = pp_ld_u32(_t14); u32 _n = _o + 8; pp_st_u32(_t14, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((222 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(0x80161430u));
-                                }
-                                ;
-                                {
-                                    u32 _g = ({ u32 _t15 = _fp + 0; u32 _o = pp_ld_u32(_t15); u32 _n = _o + 8; pp_st_u32(_t15, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((222 & (u32)((1 << 8) - 1)) << 24) | ((1 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                }
-                                ;
-                                pushed = 1;
-                                saved = total;
-                                total = 0;
-                                if (pp_ld_u32(node + 0 /*Node.flags*/) & 16)
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t16 = _fp + 0; u32 _o = pp_ld_u32(_t16); u32 _n = _o + 8; pp_st_u32(_t16, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((1 & (u32)((1 << 8) - 1)) << 24) | ((8 & (u32)((1 << 8) - 1)) << 12) | (((0 + 8) & (u32)((1 << 7) - 1)) << 1));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0x8011EF10u);
-                                        }
-                                        ;
-                                    }
-                                else
-                                    {
-                                        {
-                                            u32 _g = ({ u32 _t17 = _fp + 0; u32 _o = pp_ld_u32(_t17); u32 _n = _o + 8; pp_st_u32(_t17, _n); _o; });
-                                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((1 & (u32)((1 << 8) - 1)) << 24) | ((8 & (u32)((1 << 8) - 1)) << 12) | (((0 + 8) & (u32)((1 << 7) - 1)) << 1));
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0x8011EF90u);
-                                        }
-                                        ;
-                                    }
-                                {
-                                    u32 _g = ({ u32 _t18 = _fp + 0; u32 _o = pp_ld_u32(_t18); u32 _n = _o + 8; pp_st_u32(_t18, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((3 & (u32)((1 << 8) - 1)) << 24) | (((0 * 2) & (u32)((1 << 16) - 1)) << 0));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((7 * 2) & (u32)((1 << 16) - 1)) << 0);
-                                }
-                                ;
-                            }
-                        else
-                            if (pp_ld_u32(node + 4 /*Node.lights*/) & 7)
-                                {
-                                    n = (s32)(pp_ld_u32(node + 4 /*Node.lights*/) & 7);
-                                    vtx = 0x80157248u + ((pp_ld_u32(node + 4 /*Node.lights*/) & 8184) >> 3) * 16u;
-                                    if (!(pp_ld_u32(node + 0 /*Node.flags*/) & 4194304) && LD(g_fog.value) < 2.0e3f)
-                                        {
-                                            v = 0x80150B70u + (u32)view * 152u;
-                                            x = (f32)(pp_ld_s16(vtx + 0 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u) < pp_ld_s16(vtx + 7 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u) ? (s32)pp_ld_s16(vtx + 7 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u) : (s32)pp_ld_s16(vtx + 0 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 0 * 2u));
-                                            z = (f32)(pp_ld_s16(vtx + 0 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u) < pp_ld_s16(vtx + 7 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u) ? (s32)pp_ld_s16(vtx + 7 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u) : (s32)pp_ld_s16(vtx + 0 * 16u + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u));
-                                            r = sqrtf(x * x + z * z) * 0.0625f;
-                                            x = pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 0 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u);
-                                            z = pp_ld_f32(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/ + 2 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u);
-                                            if (LD(g_fog.value) < sqrtf(x * x + z * z) - r)
-                                                {
-                                                    goto children;
-                                                }
-                                        }
-                                    pp_st_u32(0x80161430u, pp_ld_u32(_fp + 0) + 2 * 8u);
-                                    {
-                                        u32 _g = ({ u32 _t19 = _fp + 0; u32 _o = pp_ld_u32(_t19); u32 _n = _o + 8; pp_st_u32(_t19, _n); _o; });
-                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((222 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(0x80161430u));
-                                    }
-                                    ;
-                                    {
-                                        u32 _g = ({ u32 _t20 = _fp + 0; u32 _o = pp_ld_u32(_t20); u32 _n = _o + 8; pp_st_u32(_t20, _n); _o; });
-                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((222 & (u32)((1 << 8) - 1)) << 24) | ((1 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
-                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                    }
-                                    ;
-                                    ST(g_track_render.last_palette_table, 0);
-                                    pushed = 1;
-                                    ST(gfx_state.last_texture, 0);
-                                    saved = total;
-                                    {
-                                        u32 _g = ({ u32 _t21 = _fp + 0; u32 _o = pp_ld_u32(_t21); u32 _n = _o + 8; pp_st_u32(_t21, _n); _o; });
-                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((1 & (u32)((1 << 8) - 1)) << 24) | (((u32)(n + 1) & ((1 << 8) - 1)) << 12) | (((u32)(0 + (n + 1)) & ((1 << 7) - 1)) << 1));
-                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, vtx);
-                                    }
-                                    ;
-                                    {
-                                        u32 _g = ({ u32 _t22 = _fp + 0; u32 _o = pp_ld_u32(_t22); u32 _n = _o + 8; pp_st_u32(_t22, _n); _o; });
-                                        pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((3 & (u32)((1 << 8) - 1)) << 24) | (((0 * 2) & (u32)((1 << 16) - 1)) << 0));
-                                        pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((u32)(n * 2) & ((1 << 16) - 1)) << 0);
-                                    }
-                                    ;
-                                    total = 0;
-                                }
-                        total = total + pp_scene_node_model_draw(_fp + 0, parent, count, flags6, node, view, pp_ld_u32(node + 56 /*Node.pal*/) != 0 ? pp_ld_u32(node + 56 /*Node.pal*/) : pal);
-                    }
-                else
-                    {
-                        more = 0;
-                    }
-children:
-                if (pp_ld_s16(node + 22 /*Node.child*/) >= 0)
-                    {
-                        total = total + pp_scene_walk(_fp + 0, node, 0x8012E700u + (u32)pp_ld_s16(node + 22 /*Node.child*/) * 68u, view, more == 1 ? count + 1 : count, pp_ld_s16(node + 24 /*Node.next*/) >= 0, (s32)((pp_ld_u32(node + 0 /*Node.flags*/) & 8) | (u32)flags6), pp_ld_u32(node + 56 /*Node.pal*/) != 0 ? pp_ld_u32(node + 56 /*Node.pal*/) : pal);
-                    }
-                if (pushed)
-                    {
-                        pushed = 0;
-                        if (total == 0)
-                            {
-                                pp_st_u32(_fp + 0, pp_ld_u32(0x80161430u) - 2 * 8u);
-                            }
-                        else
-                            {
-                                {
-                                    u32 _g = ({ u32 _t23 = _fp + 0; u32 _o = pp_ld_u32(_t23); u32 _n = _o + 8; pp_st_u32(_t23, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (223 & (u32)((1 << 8) - 1)) << 24);
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
-                                }
-                                ;
-                                pp_st_u32(pp_ld_u32(0x80161430u) + (u32)-1 * 8u + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(_fp + 0));
-                            }
-                        pp_st_u32(0x80161430u, 0);
-                        total = total + saved;
-                        saved = 0;
-                    }
-                if (more == 1)
-                    {
-                        if (total == 0)
-                            {
-                                pp_st_u32(_fp + 0, pp_ld_u32(_fp + 0) - 8);
-                            }
-                        else
-                            {
-                                {
-                                    u32 _g = ({ u32 _t25 = _fp + 0; u32 _o = pp_ld_u32(_t25); u32 _n = _o + 8; pp_st_u32(_t25, _n); _o; });
-                                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((216 & (u32)((1 << 8) - 1)) << 24) | (((u32)pp_div_s32(64 - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(0, 8) & ((1 << 8) - 1)) << 8) | ((2 & (u32)((1 << 8) - 1)) << 0));
-                                    pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 1 * 64);
-                                }
-                                ;
-                            }
-                    }
-next:
-                if (pp_ld_s16(node + 24 /*Node.next*/) < 0)
-                    {
-                        break;
-                    }
-                node = 0x8012E700u + (u32)pp_ld_s16(node + 24 /*Node.next*/) * 68u;
-                if (LD(scene_extra.root_a_filter) != 0 && !(pp_ld_u32(node + 0 /*Node.flags*/) & 262144))
-                    {
-                        goto next;
-                    }
-                if (LD(scene_extra.root_b_filter) != 0 && !(pp_ld_u32(node + 0 /*Node.flags*/) & 8388608))
-                    {
-                        goto next;
-                    }
-            }
-        pp_st_u32(gp, pp_ld_u32(_fp + 0));
-        return total;
+
+        if (node->scaleA == 1.0f)
+            return scene_mtx_axes(view, (const f32 (*)[4])view_mtx.f, pos, out, node->scaleB, count);
+        for (i = 0; i < 3; i++)
+            for (j = 0; j < 3; j++)
+                scaled_view_mtx.f[i * 4 + j] = view_mtx.f[i * 4 + j] * node->scaleA;
+        for (j = 0; j < 3; j++) {
+            scaled_view_mtx.f[3 * 4 + j] = view_mtx.f[3 * 4 + j];
+            scaled_view_mtx.f[j * 4 + 3] = view_mtx.f[j * 4 + 3];
+        }
+        return scene_mtx_axes(view, (const f32 (*)[4])scaled_view_mtx.f, pos, out, node->scaleB, count);
     }
+    if (node->flags & NODE_BILLBOARD)
+        return scene_mtx_axes(view, (const f32 (*)[4])billboard_mtx.f, pos, out, node->scaleB, count);
+    if (node->flags & NODE_FAR) {
+        scene_mtx_far(view, (const f32 (*)[3])record.m, out, node->scaleB, count);
+        return 1;
+    }
+    return pp_scene_mtx_instance(view, &record, (GuMtx *)out, node->scaleB, count);
+}
+
+/* the light commands of a node's mode (0: one light, 1: one light, 2: two lights) */
+static void node_lights(GfxCmd **gfx, const ModelRec *node)
+{
+    u32 lights = nat_map_n64(node->light);
+
+    switch (node->mode) {
+    case 0:
+    case 1:
+        gfx_emit(gfx, G_MOVEWORD << 24 | 0x20000u, 0x18u);
+        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8060Au, lights + 8);
+        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8090Au, lights);
+        break;
+    case 2:
+        gfx_emit(gfx, G_MOVEWORD << 24 | 0x20000u, 0x30u);
+        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8060Au, lights + 8);
+        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8090Au, lights + 8 + 16);
+        gfx_emit(gfx, G_MOVEMEM << 24 | 0x80C0Au, lights);
+        break;
+    }
+}
+
+/* the next node of the chain that the filters let through, NULL at the end of the chain */
+static ModelRec *next_sibling(ModelRec *node)
+{
+    while (node->sibling >= 0) {
+        node = &NAT_AT(models, node->sibling);
+        if (scene_extra.root_a_filter != 0 && !(node->flags & NODE_FILTER_A))
+            continue;
+        if (scene_extra.root_b_filter != 0 && !(node->flags & NODE_FILTER_B))
+            continue;
+        return node;
+    }
+    return NULL;
+}
+
+s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal)
+{
+    GfxCmd *gfx = *gp;
+    FrameHead *head = (FrameHead *)gfx_frame.block;
+    s32 total = 0;
+
+    for (; node != NULL; node = next_sibling(node)) {
+        s32 more;
+        s32 pushed = 0;
+        s32 saved = 0;
+
+        do {
+            if (node->flags & NODE_HIDDEN_BY_MASK)
+                break;
+            more = node->sibling >= 0 || more_in;
+            if (scene_extra.root_a_filter == 0 && (node->flags & NODE_FILTER_A)) {
+                if (scene_extra.root_a < 0)
+                    scene_extra.root_a = (s16)(node - models);
+                break;
+            }
+            if (scene_extra.root_b_filter == 0 && (node->flags & NODE_FILTER_B)) {
+                if (scene_extra.root_b < 0)
+                    scene_extra.root_b = (s16)(node - models);
+                break;
+            }
+            if (!scene_node_visible(node, view))
+                break;
+            if (node->child >= 0 || !(node->flags & (256u << (view & 31)))) {
+                s32 fog_culled = 0;
+
+                if (node->flags & NODE_LIGHT_VERTEX)
+                    gfx_emit(&gfx, G_VTX << 24 | 0x1012u, nat_map_n64(&NAT_AT(head->vtx, view)));
+                if (node->flags & NODE_NO_MATRIX) {
+                    more = 0;
+                } else {
+                    s32 axis;
+
+                    for (axis = 0; axis < 3; axis++)
+                        track_render.node_obj_pos[axis] = xform_pos(node->obj, axis);
+                    if (!node_matrix(node, view, count, (u32 *)nat_map_host(gfx_frame.mtx_cursor)))
+                        break;
+                    gfx_emit(&gfx, G_MTX << 24 | 0x380000u | ((u32)(more ^ 1) & 0xFF), gfx_frame.mtx_cursor);
+                    gfx_frame.mtx_cursor += 64;
+                }
+                if (node->mode >= 0)
+                    node_lights(&gfx, node);
+                if ((node->flags & NODE_BOX_A) || (node->flags & NODE_BOX_B)) {
+                    dl_patch = gfx + 2;
+                    gfx_emit(&gfx, G_DL << 24, nat_map_n64(dl_patch));
+                    gfx_emit(&gfx, G_DL << 24 | 0x10000u, 0);
+                    pushed = 1;
+                    saved = total;
+                    total = 0;
+                    gfx_emit(&gfx, G_VTX << 24 | 8u << 12 | 8u << 1, nat_map_n64(&((node->flags & NODE_BOX_A) ? cull_box_flag16 : cull_box_flag32)[0]));
+                    gfx_emit(&gfx, G_CULLDL << 24, 7 * 2);
+                } else if (node->lights & 7) {
+                    s32 n = (s32)(node->lights & 7);
+                    const arr_80157248_t *corners = &NAT_AT(arr_80157248, (node->lights & 8184) >> 3);
+
+                    if (!(node->flags & NODE_FAR) && fog.value < 2.0e3f) {
+                        const View *camera = &NAT_AT(views, view);
+                        f32 x = (f32)(corners[0].v_0[0] < corners[7].v_0[0] ? (s32)corners[7].v_0[0] : (s32)corners[0].v_0[0]);
+                        f32 z = (f32)(corners[0].v_0[2] < corners[7].v_0[2] ? (s32)corners[7].v_0[2] : (s32)corners[0].v_0[2]);
+                        f32 radius = sqrtf(x * x + z * z) * 0.0625f;
+
+                        x = xform_pos(node->obj, 0) - camera->pos_24[0];
+                        z = xform_pos(node->obj, 2) - camera->pos_24[2];
+                        if (fog.value < sqrtf(x * x + z * z) - radius)
+                            fog_culled = 1;
+                    }
+                    if (!fog_culled) {
+                        dl_patch = gfx + 2;
+                        gfx_emit(&gfx, G_DL << 24, nat_map_n64(dl_patch));
+                        gfx_emit(&gfx, G_DL << 24 | 0x10000u, 0);
+                        track_render_8017A4B0.last_palette_table = 0;
+                        pushed = 1;
+                        gfx_state.last_texture = 0;
+                        saved = total;
+                        gfx_emit(&gfx, G_VTX << 24 | ((u32)(n + 1) & 0xFF) << 12 | ((u32)(n + 1) & 0x7F) << 1, nat_map_n64(corners));
+                        gfx_emit(&gfx, G_CULLDL << 24, (u32)(n * 2) & 0xFFFF);
+                        total = 0;
+                    }
+                }
+                if (!fog_culled)
+                    total = total + scene_node_model_draw(&gfx, parent, count, flags6, node, view, node->pal != NULL ? node->pal : pal);
+            } else {
+                more = 0;
+            }
+            if (node->child >= 0)
+                total = total + scene_walk(&gfx, node, &NAT_AT(models, node->child), view, more == 1 ? count + 1 : count, node->sibling >= 0,
+                                           (s32)((node->flags & NODE_MEASURE) | (u32)flags6), node->pal != NULL ? node->pal : pal);
+            if (pushed) {
+                pushed = 0;
+                if (total == 0) {
+                    gfx = dl_patch - 2;
+                } else {
+                    gfx_emit(&gfx, G_ENDDL << 24, 0);
+                    dl_patch[-1].w1 = nat_map_n64(gfx);
+                }
+                dl_patch = NULL;
+                total = total + saved;
+                saved = 0;
+            }
+            if (more == 1) {
+                if (total == 0)
+                    gfx--;
+                else
+                    gfx_emit(&gfx, G_POPMTX << 24 | 0x380002u, 1 * 64);
+            }
+        } while (0);
+    }
+    *gp = gfx;
+    return total;
 }
 
 PPRet pp_thunk_scene_walk(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_scene_walk(a[0].v.i, a[1].v.i, a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i, a[7].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    NatScene scene;
+    GfxCmd *local = NULL;
+    GfxCmd **gp;
+    NlPalette pal;
+    ModelRec *parent = a[1].v.i != 0 ? (ModelRec *)nat_map_host(a[1].v.i) : NULL;
+    ModelRec *node = (ModelRec *)nat_map_host(a[2].v.i);
+
+    nat_scene_open(&scene);
+    gp = nat_scene_cursor(a[0].v.i, &local);
+    if (a[7].v.i != 0)
+        nat_glue_palette(&pal, a[7].v.i);
+    r.i = (u32)scene_walk(gp, parent, node, (s32)a[3].v.i, (s32)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i, a[7].v.i != 0 ? &pal : NULL);
+    nat_scene_cursor_close(a[0].v.i, &local);
+    nat_scene_close(&scene);
     return r;
 }
 const PPPortInfo pp_info_scene_walk = { "scene_walk", 0x8009DD88u, "iiiiiiii", 'i', 32, pp_thunk_scene_walk, 'g' };
