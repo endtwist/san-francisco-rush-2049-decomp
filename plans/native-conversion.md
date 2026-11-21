@@ -2246,3 +2246,42 @@ that copies the 13 name bytes passes the handle in a fourth register: kept so th
 
 **Gates.** `ser_test` 4 random images, 0 bad bytes, 7,018 ranges, one home per byte. Seeds in the harness need addresses no root covers (0x80600000 and up: `r5_u2_ghost_lib.FREE`; the dl_buffers heap of `r2_B8`
 for the release path). G-ram `--native-head` on the 22 sessions (head = the merge base's `game/` with this branch's `game/native/`): PASS, 22 of 22 sessions identical every field (140,876 fields compared, 0 mismatches, 0 bad bytes).
+
+## Round 5, U6-platform-threads (branch `native/r5-U6-platform-threads`, from `native/loop`)
+
+Assignment: the four thread mains (`rumble_thread_main`, `dma_thread_main`, `audio_thread_main`, `sound_cmd_thread`), the pak units (`pak_system_init`, `pak_is_disabled`,
+`pak_entry_alloc`), `hw_ai_init`, and the platform layer paths of the pak / rumble calls. All eight were converted in earlier rounds and carried NOCASES. **Now PASS in `converted.tsv`
+(lane `r5-U6-platform-threads`); NOCASES 98 to 90, and `vec3_length` is no longer NOSRC (PASS).** Recorded on a reference tree (the merge base `c6757b7a` plus the `PP_CALLREC` files `pp_registry.c`, `pp_rt.h`,
+`core.c`, `runtime/Makefile` of this branch); cases are targeted seeds whose result the unconverted port records (`seed_cases.py`), then `--perturb 24`, `--mutate --per 12 --archive`.
+
+| function | cases (seeds) | mutants killed | notes |
+|---|---|---|---|
+| `pak_is_disabled` | 321 (39) | 2/2 | 41 perturbed variants left out: a port outside 0 to 3 whose table word the original read (`evidence/r5-U6-skips.tsv`) |
+| `pak_entry_alloc` | 671 (80) | 2/2 | every first-free index 0 to 63, full pool, hole patterns |
+| `hw_ai_init` | 346 (27) | 1/1 | the allocation hook word 0x80038018 is a `dc-const` (the native code names the target, `resource_alloc_init`, directly) |
+| `pak_system_init` | 138 (9) | 2/2 | the callee effects of the 64 `list_insert_before` calls are declared by a model in the seed |
+| `dma_thread_main` | 387 (21) | 1/1 | thread main |
+| `audio_thread_main` | 886 (57) | 7/7 | thread main; every message kind, the clock wrap at exactly 14400.0 |
+| `rumble_thread_main` | 1,371 (70) | 9/10 (1 equivalent counted by the tool, 1 survivor) | thread main; `level <= 0` to `< 0` survives: the table word of level 0 is `0x0000` in the shipped data and a seed cannot put another value there (the harness image holds the words the reference touched, and the reference never reads the table at level 0) |
+| `sound_cmd_thread` | 6,637 (531) | 11/11 (1 equivalent) | thread main; the 414 message cases of `r3_B2_sound_cmd.py` wrapped into the thread's receive, alone and in 120 disjoint pairs |
+| `vec3_length` | 11,925 (533) | 5/5 | was NOSRC: the seeds name the registry entry of the file (origin `g`), the hand port of `hand_adapters.c` is not involved |
+
+**How a thread main gets cases.** A thread main never returns, so no call can be recorded and the harness had no way to end one. New: `dc-park:` in the header of the converted file (or `DC_PARK=1`, or `--park`):
+a case is the thread's work for a message sequence (the declared log is each `osRecvMesg` with the message word it stores, then what the thread does with the message); the case ends at the first blocking `osRecvMesg`
+(flag 1) the log has no answer for. The harness leaves the function there with `longjmp`, takes it as a return with no value and compares as for any case (words, no stray write, calls made). The reference run does
+the same and closes its record: `pp_cr_park_finish` in the `PP_CALLREC` part of `game/runtime/pp_registry.c` (`pp_registry.o` without `PP_CALLREC` is byte for byte the previous one, md5 compared). Any other call
+beyond the log is still an extra call. `dc.py` also gives the header flags to the coverage run of `--mutate` (without them each case of a thread main ran to its time limit). Documented in `tools/native/README.md`.
+The seeds of the four thread mains are `tools/native/targeted/r5_u6_{rumble,dma,audio,sound_cmd}_thread_main.py` (`r5_u6_rumble_thread_main.py` generates the expected call log from a model of the C and the reference accepted all 70).
+Two native changes came out of it: the received message word of `audio_thread_main` and `sound_cmd_thread` is a host `u32` local (the harness applies a callee's recorded write to a local as a word; the byte array in N64 order did not
+take it), and `pp_thunk_sound_cmd_thread` makes the heap records the command slots name (thunk glue, as `snd_cmd_handle`'s thunk did in round 3); `rumble_thread_main` indexes `paks` with `NAT_IDX`.
+
+**Platform layer (`platform_test`: 699,890 checks, 0 failed; was 695,536).** New sections: `osContInit` (all 256 slot configurations, missing status array and bitpattern pointer), `osMotorInit` (channels -1 to 4 against the four slot kinds,
+a failed call leaves the record alone), `__osMotorAccess` (not initialised, channel out of range, device replaced or removed after the init, seven flag values, no sink, the log's limit of `NAT_RUMBLE_LOG` and the small buffer),
+`osPfsRepairId` (no record, bad channels, no pak, valid id untouched, every id byte damaged, blank pak), `osPfsAllocateFile` (the refusals in the order the call checks them, sizes 1 to 123 pages, the directory entry byte for byte,
+NULL names, every identity field, the first free slot, holes in the page chain, zeroed pages, nothing else changed, DATA_FULL before DIR_FULL), the thread calls without a check before (re-create, start of a non-stopped thread, stop of a
+runnable thread, destroy of the running thread, priority of a parked thread, yield turns, `osGetThreadId/Pri` of a named thread) and `nat_post_event` for all 15 events. The checks found one defect: `osPfsAllocateFile` with `nbytes` near
+INT_MAX wrapped (`nbytes + 255` in 32 bits under `-fwrapv`) and allocated a file with no pages; it computes in 64 bits now (the old file fails 5 checks on the new test, the new one none). The header comment of `nat_platform.h` said the
+rumble log keeps the last events; it keeps the first `NAT_RUMBLE_LOG` and counts the rest (comment corrected). `tools/native/core_tests.sh` passes as a whole (ser_test 4 random images 0 bad bytes, 7,147 ranges; nested, tree, heap, res, sample, codec_check).
+The model, generator and serializer are unchanged, so `ser_test` and the 22-session round trip were not re-run beyond `core_tests.sh`.
+
+`callee_interfaces.tsv`: 3 rows at `convert` (`trk_scenery_cull`, `pak_ghost_entry_add`, `pak_ghost_save`, none a libultra shim), 7 `platform` rows; `callee_interfaces.py` reproduces the table unchanged.

@@ -721,7 +721,7 @@
   "via": "native-diffcheck"
  },
  "pak_system_init": {
-  "cases": 18,
+  "cases": 138,
   "code_lines": 27,
   "equivalent": 0,
   "executed_lines": 27,

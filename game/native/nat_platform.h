@@ -231,7 +231,7 @@ typedef struct OSPfsState {
 void nat_cont_attach(int channel, int present, int pak, int rumble);
 int32_t osContInit(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status);
 
-/* rumble: the sink sees every __osMotorAccess call in order; the log keeps the last NAT_RUMBLE_LOG of them */
+/* rumble: the sink sees every __osMotorAccess call in order; the log keeps the first NAT_RUMBLE_LOG of them (the total keeps counting) */
 #define NAT_RUMBLE_LOG 256
 typedef struct NatRumbleEvent { int32_t channel; int32_t flag; } NatRumbleEvent;
 typedef void (*NatRumbleSink)(int channel, int on, void *ud);

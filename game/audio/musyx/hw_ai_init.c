@@ -8,6 +8,7 @@
  * (0x80038018) and creates and starts hw_ai_thread at priority 122.
  *
  * ROM: 0x80010C68 (212 bytes)
+ * dc-const: 80038018=8010FC80   (the allocation hook word hw.alloc_fn, which the call names: compiled in as a direct call)
  */
 #include "pp_rt.h"
 #include "native/types.h"

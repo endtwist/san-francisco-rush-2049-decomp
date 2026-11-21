@@ -546,13 +546,16 @@ def hdr_flags(srcs, addr=None):
     """`dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` in the header of a converted file (the ROM constants it compiled in:
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
     a pair of words has to hit exactly), `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
-    recorded calls are not expected; link the file with --extra) and `dc-direct: ADDR=file.c,...` (the same, with the file named): -> harness flags"""
+    recorded calls are not expected; link the file with --extra) and `dc-direct: ADDR=file.c,...` (the same, with the file named) and `dc-park:` (a thread main that never returns: the case ends at the first blocking osRecvMesg the call log has no answer for): -> harness flags"""
     keep, const, vary, direct, inl = [], [], [], [], []
+    park = False
     for sp in srcs:
         try:
             head = open(sp, errors='replace').read(6000)
         except (OSError, TypeError):
             continue
+        if re.search(r'dc-park:', head):
+            park = True
         for m in re.finditer(r'dc-keep:\s*([0-9A-Fa-f,\- ]+)', head):
             keep += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-const:\s*([0-9A-Fa-f=, ]+)', head):
@@ -573,7 +576,7 @@ def hdr_flags(srcs, addr=None):
                     if addr is not None:
                         if f_.strip() not in DIRECT_FILES.setdefault(addr, []):
                             DIRECT_FILES[addr].append(f_.strip())
-    return (['--inline', ','.join(inl)] if inl else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else [])
+    return (['--inline', ','.join(inl)] if inl else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):
@@ -712,7 +715,7 @@ def executed_lines(b, srcs, t, files, a):
     for f in glob.glob(os.path.join(cov, '*.profraw')):
         os.unlink(f)
     env = dict(os.environ, LLVM_PROFILE_FILE=os.path.join(cov, 'p%p.profraw'), DC_PROFILE='1')
-    cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(a.t)] + files
+    cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(a.t)] + HDR.get(t.addr, []) + files      # the header flags: a thread main needs --park here too, or each case runs to its time limit
     subprocess.run(cmd, capture_output=True, text=True, env=env)
     pd = os.path.join(cov, 'cov.profdata')
     raws = glob.glob(os.path.join(cov, '*.profraw'))

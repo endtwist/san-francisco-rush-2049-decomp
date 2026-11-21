@@ -34,6 +34,13 @@
 const PPPortInfo *dc_find(u32 addr);
 
 extern jmp_buf *pp_fault_jmp;
+/* Thread mains (`dc-park:` in the header of the converted file, or DC_PARK=1): the function never returns, it loops on osRecvMesg. The recorded call log
+ * is the messages it handles; when the log has no more calls and the function asks for the next message (a blocking osRecvMesg) it would wait for good: the
+ * case ends there (longjmp) as a return with no value, and the comparison runs as for any case. The reference run does the same and closes its record
+ * (pp_cr_park_finish, PP_CALLREC builds). Any other call beyond the log is an extra call, as before. */
+static int g_park;
+static jmp_buf *g_park_jb;
+__attribute__((weak)) void pp_cr_park_finish(void) {}      /* the recorder's (pp_registry.c) replaces it in a PP_CALLREC build */
 extern char pp_fault_msg[200];
 
 typedef struct { u32 k; u64 bits; } DArg;
@@ -215,6 +222,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         if (p) { pp_call_nargs = n; return pp_run_port(p, args); }
     }
     skip_direct(addr);
+    if (g_park && g_park_jb && next_kid >= cur->nk && addr == 0x80007270u && n >= 3 && args[2].v.i != 0) longjmp(*g_park_jb, 1);
     if (next_kid >= cur->nk) { fail("extra call %s 0x%08X (recorded %u calls)", label ? label : "?", addr, cur->nk); return r; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X %s, recorded 0x%08X", next_kid - 1, addr, label ? label : "?", d->addr); }
@@ -322,7 +330,12 @@ static int run_case_f(const DCase *c)
     PPRet r; memset(&r, 0, sizeof r);
     if (setjmp(jb)) { pp_fault_jmp = NULL; pp_port_reset(); fail("fault: %s", pp_fault_msg); return 1; }
     pp_call_nargs = (int)c->nargs;
-    r = pp_run_port(g_info, a);
+    volatile int parked = 0;
+    jmp_buf pk;
+    if (g_park) { g_park_jb = &pk; if (setjmp(pk)) parked = 1; }
+    if (!parked) r = pp_run_port(g_info, a);
+    else { pp_cr_park_finish(); pp_port_reset(); pp_sp = c->entry_sp; memset(&r, 0, sizeof r); }
+    g_park_jb = NULL;
     pp_fault_jmp = NULL;
     dc_native_export(gc_rdram, pp_scratch);
 
@@ -576,6 +589,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "-t") && i + 1 < argc) secs = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-n") && i + 1 < argc) maxcases = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--perturb") && i + 1 < argc) nperturb = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--park")) g_park = 1;
         else if (!strcmp(argv[i], "--skip") && i + 1 < argc) skip = argv[++i];
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
@@ -587,6 +601,7 @@ int main(int argc, char **argv)
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];
     }
+    if (getenv("DC_PARK")) g_park = 1;
     if (!want) { fprintf(stderr, "usage: dc_bin [-v] [-x] [-t SECONDS] [-n MAXCASES] --fn 0xADDR FILE.dcc ...\n"); return 2; }
     g_info = dc_find(want);
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }

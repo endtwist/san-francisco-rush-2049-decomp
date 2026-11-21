@@ -26,7 +26,9 @@
  * record that the original keeps in the thread's frame is a static of the file too (it lives as long as the thread, which never
  * returns); the thunk gives them stack addresses while the callees are still ROM-address calls. The record of a port's pak
  * file system is the 772-byte port record's bytes from +12.
- * Never called in the 22 sessions and a thread that never returns: there are no recorded cases for it, and none can be made.
+ * Never called in the 22 sessions and a thread that never returns: its cases are the thread's work for a sequence of scheduler messages
+ * (tools/native/targeted/r5_u6_rumble_thread_main.py); a case ends at the first blocking osRecvMesg its call log has no answer for.
+ * dc-park: yes
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"
@@ -110,7 +112,7 @@ void rumble_thread_main(void *arg)
         rom_osRecvMesg(0x80154378u, nat_map_n64(&tick_message), 1);
         rumble_pak_lock();
         for (port = 0; port < 4; port++) {
-            PakState *pak = &paks[port];
+            PakState *pak = &paks[NAT_IDX(port, 4)];
             s32 level;
             s32 on;
             if (!pak->rumble_pak) {

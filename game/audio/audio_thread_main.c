@@ -9,6 +9,7 @@
  * The wait is a busy loop on the original; here each pass calls pp_spin() so the scheduler thread, which ends the wait, can run.
  *
  * ROM: 0x8008AA40 (420 bytes)
+ * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
  * Native: the scheduler client record and the received message word are one local that lives as long as the thread (the scheduler keeps the
  * client's address; nat_local_addr names it for the callees that still take N64 addresses and is never released: the function does not return).
  * A message is the record the scheduler posts; its first s16 is the kind. The frame callback is a code address of the game
@@ -34,7 +35,7 @@ void pp_audio_thread_main(u32 arg)
 {
     static struct {
         u8 client[8];    /* the OSScClient: next client, message queue (bytes in N64 order, as the callees write them) */
-        u8 message[4];   /* the message word osRecvMesg stores (big-endian) */
+        u32 message;     /* the message word osRecvMesg stores (a host word: the callee's write into the local is applied as a word) */
     } frame;
     u32 fa;
 
@@ -46,7 +47,7 @@ void pp_audio_thread_main(u32 arg)
     clock = 0.0f;
     while (1) {
         rom_osRecvMesg(AUDIO_QUEUE, fa + (u32)offsetof(__typeof__(frame), message), 1);
-        switch ((s32)(s16)(nat_peek_u32(((u32)frame.message[0] << 24) | ((u32)frame.message[1] << 16) | ((u32)frame.message[2] << 8) | frame.message[3]) >> 16)) {
+        switch ((s32)(s16)(nat_peek_u32(frame.message) >> 16)) {
         case 1:
             if (cb_frame != 0) {
                 while (cur_aud != 0 && cur_aud == nat_map_n64(gc_aud_sched.unk_274))

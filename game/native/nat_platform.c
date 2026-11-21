@@ -790,7 +790,8 @@ int32_t osPfsAllocateFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code,
     if (company_code == 0 || game_code == 0 || nbytes <= 0) return PFS_ERR_INVALID;
     int existing = find_file(img, company_code, game_code, game_name, ext_name);
     if (existing >= 0) { *file_no = existing; return PFS_ERR_EXIST; }
-    int need = (nbytes + PFS_PAGE_SIZE - 1) / PFS_PAGE_SIZE;
+    int64_t need64 = ((int64_t)nbytes + PFS_PAGE_SIZE - 1) / PFS_PAGE_SIZE;       /* 64 bits: a size near INT_MAX must not overflow */
+    int need = need64 > PFS_PAGES ? PFS_PAGES : (int)need64;                      /* more than the pak holds is DATA_FULL below */
     if (need > free_pages(img)) return PFS_DATA_FULL;
     int slot = -1;
     for (int i = 0; i < PFS_MAX_FILES; i++) if (!dir_used(img, i)) { slot = i; break; }
