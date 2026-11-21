@@ -44,7 +44,7 @@ void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolut
 typedef struct SceneInstance { f32 m[9]; f32 pos[3]; } SceneInstance;
 s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, s32 absolute);
 
-#define NODE_HIDDEN_BY_MASK 0x80000000u     /* flag: not drawn (the scenery mask) */
+#define NODE_HIDDEN_BY_MASK (1u << 31)       /* flag: not drawn (the scenery mask) */
 #define NODE_FILTER_A 0x40000u              /* flag: belongs to the first extra root */
 #define NODE_FILTER_B 0x800000u             /* flag: belongs to the second extra root */
 #define NODE_LIGHT_VERTEX 0x1000u           /* flag: emit the view's light-direction vertex */

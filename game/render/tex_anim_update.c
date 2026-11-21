@@ -66,7 +66,7 @@ typedef struct ObjectView {         /* 36 bytes */
     u32 raw_20[2];
 } ObjectView;
 
-#define FRAMES_8011905C 0x8011905Cu   /* the static frame table the first six tracks use */
+#define STATIC_FRAMES unk_8011905C   /* the static frame table the first six tracks use (the animation records hold its address) */
 
 void tex_anim_update(void);
 
@@ -193,7 +193,7 @@ void tex_anim_update(void)
     oa = (ObjectAnimation *)nat_map_host(NAT_AT(tex_flipbook_table, track_index).sequence);
     if (oa != NULL && oa->count != 0) {
         do {
-            if (!(!unk_80156994 && track_index >= 0 && track_index < 6 && oa->frames == FRAMES_8011905C)) {
+            if (!(!unk_80156994 && track_index >= 0 && track_index < 6 && oa->frames == nat_map_n64(&STATIC_FRAMES[0]))) {
                 oa->delay = oa->delay - tick_dt;
                 if (oa->delay <= 0.0f) {
                     AnimationFrame *frames;
