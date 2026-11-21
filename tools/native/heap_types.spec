@@ -2747,3 +2747,16 @@ global marker_edge_ref 0x80123934 f32
 array quad_neutral_rgb 0x8011B568 u8 3 fixed
 array quad_battle_alpha 0x8011B56C u8 12 fixed
 global quad_base_colour 0x8011B578 u32
+
+# ---- lane rest-L13 (race/sim_step.c, stunt_frame.c, race_init.c, race.c, race_load.c)
+#   num_slots: the number of car slots of the race (race_init loops over it)
+global num_slots 0x801543CA s16
+#   the AI car schedule of race_sim_step: rows of three halfwords (cars to step on each tick, -1 ends a row), 20 rows up to the next block
+array ai_schedule 0x80120E74 s16 60 fixed
+#   the times of a stunt trick record (race_stunt_frame): take-off, landing and the same for two-wheel driving, and the start of the combo clock
+extend stunt_tricks
+  air_start 52 f32
+  air_end 56 f32
+  two_wheel_start 60 f32
+  two_wheel_end 64 f32
+  combo_start 84 f32
