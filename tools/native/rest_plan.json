@@ -1,0 +1,2940 @@
+{
+ "scope": "game/** minus game/tests, game/runtime, game/native",
+ "counted": "pp_ld_*, pp_st_*, pp_copy, pp_zero, pp_p, pp_call_i, pp_call_v, CI(, CV(, F(, #define of 0x80xxxxxx addresses",
+ "files": 238,
+ "defs": 875,
+ "uses": 7948,
+ "files_in_schedule": 136,
+ "uses_in_schedule": 261,
+ "files_outside_schedule": 102,
+ "uses_outside_schedule": 7687,
+ "lanes": [
+  {
+   "id": "L01",
+   "uses": 517,
+   "groups": [
+    "game/audio",
+    "game/boot#4"
+   ],
+   "files": [
+    {
+     "file": "game/boot/boot_frontend.c",
+     "uses": 140,
+     "defs": 0,
+     "kinds": {
+      "pp_ld": 66,
+      "pp_st": 67,
+      "CV": 3,
+      "CI": 4
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_gfx.c",
+     "uses": 25,
+     "defs": 0,
+     "kinds": {
+      "pp_st": 21,
+      "pp_ld": 4
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_menu.c",
+     "uses": 157,
+     "defs": 0,
+     "kinds": {
+      "pp_st": 64,
+      "pp_ld": 87,
+      "CI": 3,
+      "CV": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_mode.c",
+     "uses": 102,
+     "defs": 3,
+     "kinds": {
+      "defs": 3,
+      "pp_st": 41,
+      "pp_ld": 58,
+      "CI": 1,
+      "CV": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_overlay.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_res.c",
+     "uses": 10,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_zero": 1,
+      "pp_p": 6,
+      "pp_st": 1,
+      "pp_ld": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/game_late_init.c",
+     "uses": 0,
+     "defs": 5,
+     "kinds": {
+      "defs": 5
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/audio_init.c",
+     "uses": 0,
+     "defs": 3,
+     "kinds": {
+      "defs": 3
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/audio_shutdown.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/audio_task_submit.c",
+     "uses": 3,
+     "defs": 0,
+     "kinds": {
+      "pp_st": 3
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/audio_thread.c",
+     "uses": 24,
+     "defs": 8,
+     "kinds": {
+      "defs": 8,
+      "pp_ld": 21,
+      "pp_st": 2,
+      "pp_call_v": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/audio/audio_thread.h",
+     "uses": 0,
+     "defs": 5,
+     "kinds": {
+      "defs": 5
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/audio/audio_thread_main.c",
+     "uses": 1,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/car_model_appearance_set.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/car_model_ids_lookup.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/car_model_tables_init.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/car_models_quads_create.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/car_paint_palette_build.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/car_scene_slots_init.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/music_stop.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx_rsp.h",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/audio/profile_track_option_set.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/sound_cmd_thread.c",
+     "uses": 0,
+     "defs": 4,
+     "kinds": {
+      "defs": 4
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/test_audio.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/audio/venue_placements_spawn.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/video_options_title_box_set.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/voice_buffers_free.c",
+     "uses": 45,
+     "defs": 0,
+     "kinds": {
+      "pp_ld": 32,
+      "pp_st": 13
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "heap_800992AC_5440",
+    "Car+*",
+    "ObjectModel",
+    "heap_80097798_12864",
+    "ghost+*",
+    "CarData",
+    "CarData+536",
+    "Car",
+    "cur_song",
+    "listblk",
+    "View",
+    "list2",
+    "PadState",
+    "PlayerRec",
+    "gc_aud_sched",
+    "num_humans",
+    "framecount+4",
+    "snd_buffers+8",
+    "unk_80149808",
+    "music+*",
+    "hud_options+116",
+    "UnlockRec+8",
+    "heap_80097798_1194272",
+    "heap_800B2DF8_832"
+   ]
+  },
+  {
+   "id": "L02",
+   "uses": 512,
+   "groups": [
+    "game/frontend/fe10#6"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_mainui.c",
+     "uses": 296,
+     "defs": 11,
+     "kinds": {
+      "defs": 11,
+      "pp_st": 135,
+      "pp_ld": 161
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_plydraw.c",
+     "uses": 134,
+     "defs": 9,
+     "kinds": {
+      "defs": 9,
+      "pp_st": 19,
+      "pp_ld": 72,
+      "F": 43
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_ptcird.c",
+     "uses": 82,
+     "defs": 5,
+     "kinds": {
+      "defs": 5,
+      "pp_ld": 56,
+      "pp_st": 12,
+      "CV": 14
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "tick_dt",
+    "texttab",
+    "gstate",
+    "nplayers",
+    "setup_113ED4",
+    "track+6632",
+    "lang"
+   ]
+  },
+  {
+   "id": "L03",
+   "uses": 507,
+   "groups": [
+    "game/frontend/fe10#3"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_ptpg.c",
+     "uses": 316,
+     "defs": 3,
+     "kinds": {
+      "defs": 3,
+      "pp_ld": 205,
+      "pp_st": 55,
+      "CV": 56
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_ptres.c",
+     "uses": 84,
+     "defs": 1,
+     "kinds": {
+      "defs": 1,
+      "pp_st": 41,
+      "CV": 2,
+      "pp_ld": 41
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_ptu.c",
+     "uses": 107,
+     "defs": 1,
+     "kinds": {
+      "defs": 1,
+      "pp_st": 23,
+      "pp_ld": 78,
+      "CV": 6
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "texttab",
+    "heap_800CA3B4_200576",
+    "heap_80097798_12864",
+    "unk_80151410",
+    "race_state+69",
+    "PlayerRec"
+   ]
+  },
+  {
+   "id": "L04",
+   "uses": 507,
+   "groups": [
+    "game/frontend/fe10#4"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_ptend.c",
+     "uses": 85,
+     "defs": 1,
+     "kinds": {
+      "defs": 1,
+      "pp_st": 18,
+      "pp_ld": 60,
+      "CV": 7
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_ptrec.c",
+     "uses": 311,
+     "defs": 35,
+     "kinds": {
+      "defs": 35,
+      "pp_st": 128,
+      "pp_ld": 164,
+      "CV": 19
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_track.c",
+     "uses": 111,
+     "defs": 5,
+     "kinds": {
+      "defs": 5,
+      "pp_ld": 43,
+      "pp_st": 56,
+      "CV": 11,
+      "CI": 1
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "heap_80097798_12864",
+    "tick_dt",
+    "results_menu+496",
+    "heap_800CA3B4_390080",
+    "PlayerRec",
+    "any_repeat",
+    "race_state+69",
+    "any_edge",
+    "PadState",
+    "any_cur",
+    "lang",
+    "track_render+38896",
+    "track+16880",
+    "track_index"
+   ]
+  },
+  {
+   "id": "L05",
+   "uses": 500,
+   "groups": [
+    "game/frontend/fe10#10"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_car.c",
+     "uses": 255,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "CV": 8,
+      "pp_st": 85,
+      "pp_ld": 160,
+      "CI": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_ptcir.c",
+     "uses": 245,
+     "defs": 30,
+     "kinds": {
+      "defs": 30,
+      "pp_ld": 100,
+      "CI": 2,
+      "pp_st": 86,
+      "F": 43,
+      "CV": 14
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "SlotStatus",
+    "num_humans",
+    "ghost+49188",
+    "tick_dt",
+    "PlayerRec",
+    "game_mode",
+    "heap_80097798_12864",
+    "any_edge",
+    "ghost+43776",
+    "ghost+44024"
+   ]
+  },
+  {
+   "id": "L06",
+   "uses": 499,
+   "groups": [
+    "game/frontend/fe10#5"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_ptpak.c",
+     "uses": 309,
+     "defs": 19,
+     "kinds": {
+      "defs": 19,
+      "pp_st": 101,
+      "pp_ld": 196,
+      "CV": 9,
+      "CI": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_trackdraw.c",
+     "uses": 127,
+     "defs": 7,
+     "kinds": {
+      "defs": 7,
+      "pp_ld": 84,
+      "pp_st": 42,
+      "CV": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_video.c",
+     "uses": 63,
+     "defs": 3,
+     "kinds": {
+      "defs": 3,
+      "pp_st": 20,
+      "pp_ld": 41,
+      "CV": 2
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "texttab",
+    "heap_800CD104_2336",
+    "snd_playing_list+15",
+    "rec6+36",
+    "hud+7544",
+    "opt",
+    "any_edge",
+    "lang_strs",
+    "heap_80097798_12864",
+    "gfx2p",
+    "track_render+*",
+    "CarData",
+    "PadState",
+    "ghost+55856",
+    "hud+832",
+    "rec8+24",
+    "unk_8011AD48+4"
+   ]
+  },
+  {
+   "id": "L07",
+   "uses": 497,
+   "groups": [
+    "game/crash",
+    "game/frontend/fe10#1"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_carfns2.c",
+     "uses": 456,
+     "defs": 5,
+     "kinds": {
+      "defs": 5,
+      "pp_ld": 275,
+      "pp_st": 174,
+      "CV": 6,
+      "CI": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/crash/crash_detect.c",
+     "uses": 41,
+     "defs": 3,
+     "kinds": {
+      "defs": 3,
+      "pp_ld": 34,
+      "pp_call_v": 1,
+      "pp_st": 6
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "Car",
+    "ghost+*",
+    "game_mode",
+    "num_humans",
+    "nplayers",
+    "snd_priority_tree+*",
+    "hud_options+*",
+    "tick_dt",
+    "CarData",
+    "human_nocrash"
+   ]
+  },
+  {
+   "id": "L08",
+   "uses": 496,
+   "groups": [
+    "game/boot#3",
+    "game/physics"
+   ],
+   "files": [
+    {
+     "file": "game/boot/boot_inflate.c",
+     "uses": 163,
+     "defs": 22,
+     "kinds": {
+      "defs": 22,
+      "pp_ld": 87,
+      "pp_st": 76
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_online.c",
+     "uses": 57,
+     "defs": 6,
+     "kinds": {
+      "defs": 6,
+      "pp_st": 29,
+      "pp_ld": 24,
+      "CV": 2,
+      "pp_copy": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_sched.c",
+     "uses": 129,
+     "defs": 8,
+     "kinds": {
+      "defs": 8,
+      "pp_st": 57,
+      "pp_ld": 71,
+      "CV": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_spine.c",
+     "uses": 105,
+     "defs": 0,
+     "kinds": {
+      "pp_zero": 1,
+      "CV": 1,
+      "pp_st": 60,
+      "pp_ld": 43
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/PhysicsObjectList_Update.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/physics/helpers.c",
+     "uses": 3,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/pa_face_contact.c",
+     "uses": 5,
+     "defs": 9,
+     "kinds": {
+      "defs": 9,
+      "pp_call_v": 1,
+      "pp_st": 4
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/pa_phase_a_tail.c",
+     "uses": 2,
+     "defs": 3,
+     "kinds": {
+      "defs": 3,
+      "pp_call_v": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/pa_phase_b.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/pa_phase_f.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/pa_wheel_force.c",
+     "uses": 7,
+     "defs": 0,
+     "kinds": {
+      "pp_st": 6,
+      "pp_call_v": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/pa_wheel_pre_pass.c",
+     "uses": 5,
+     "defs": 4,
+     "kinds": {
+      "defs": 4,
+      "pp_copy": 1,
+      "pp_st": 4
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/physai.h",
+     "uses": 13,
+     "defs": 2,
+     "kinds": {
+      "pp_ld": 9,
+      "pp_st": 4,
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/physics/race_hud_and_hint_update.c",
+     "uses": 1,
+     "defs": 5,
+     "kinds": {
+      "defs": 5,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/physics/setFBCollisionForce.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/physics/venue_object_node_activate.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "gc_aud_sched",
+    "Car",
+    "Car+*",
+    "heap_80097798_351456",
+    "gc_aud_sctask",
+    "PadState",
+    "track+*",
+    "Car+1548",
+    "StuntTrick+56",
+    "pending_fb",
+    "lastswap",
+    "CarData",
+    "gfxtime",
+    "retracetime",
+    "taskcount",
+    "audiotime",
+    "cur_aud",
+    "gViewportStruct+4",
+    "rdptime",
+    "t_dbits+4",
+    "music+*"
+   ]
+  },
+  {
+   "id": "L09",
+   "uses": 493,
+   "groups": [
+    "game/frontend/fe10#2",
+    "game/render"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_carfns1.c",
+     "uses": 356,
+     "defs": 12,
+     "kinds": {
+      "defs": 12,
+      "pp_ld": 232,
+      "pp_st": 121,
+      "CI": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_cheats.c",
+     "uses": 89,
+     "defs": 7,
+     "kinds": {
+      "defs": 7,
+      "pp_st": 51,
+      "pp_ld": 37,
+      "CI": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_ptrum.c",
+     "uses": 13,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_ld": 12,
+      "pp_st": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/render/car_native.h",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/render/car_visuals_hide.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/render/display_enable.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/render/display_list_traverse.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/render/race_prepare_step.c",
+     "uses": 5,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 5
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/render/rdl_hud.c",
+     "uses": 22,
+     "defs": 14,
+     "kinds": {
+      "defs": 14,
+      "pp_ld": 5,
+      "pp_st": 17
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/render/rdl_live.c",
+     "uses": 5,
+     "defs": 13,
+     "kinds": {
+      "defs": 13,
+      "pp_ld": 4,
+      "pp_st": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/render/scene_walk.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/render/tex_anim_update.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/render/visual_objects_update.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "unk_80073D50",
+    "ghost+*",
+    "heap_80097798_285280",
+    "num_humans",
+    "game_mode",
+    "tick_dt",
+    "unk_8013FEC4",
+    "track+16880",
+    "any_edge",
+    "CarData",
+    "battle_state+4",
+    "heap_80097798_219296",
+    "head_152028",
+    "heap_800CDEEC_160",
+    "heap_800CDEEC_1600",
+    "PlayerRec",
+    "rec15+4",
+    "Car",
+    "justify",
+    "justify_v",
+    "nplayers",
+    "results_menu+5480",
+    "gfxp",
+    "SlotStatus",
+    "lang",
+    "heap_80097798_12864",
+    "StuntTrick",
+    "clock_on",
+    "gstate",
+    "track+7208"
+   ]
+  },
+  {
+   "id": "L10",
+   "uses": 491,
+   "groups": [
+    "game/audio/musyx",
+    "game/boot#2"
+   ],
+   "files": [
+    {
+     "file": "game/boot/boot_libultra.c",
+     "uses": 83,
+     "defs": 5,
+     "kinds": {
+      "defs": 5,
+      "pp_st": 47,
+      "pp_ld": 36
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_os.c",
+     "uses": 110,
+     "defs": 11,
+     "kinds": {
+      "defs": 11,
+      "pp_ld": 44,
+      "pp_st": 63,
+      "pp_copy": 2,
+      "pp_zero": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_pfs.c",
+     "uses": 190,
+     "defs": 7,
+     "kinds": {
+      "defs": 7,
+      "pp_ld": 96,
+      "pp_st": 94
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/boot/boot_vi.c",
+     "uses": 62,
+     "defs": 0,
+     "kinds": {
+      "pp_st": 26,
+      "pp_ld": 36
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/audio/musyx/hwTransAddr.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_ai_init.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_ai_thread.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_codebook_cache_free.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_codebook_cache_init.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_delay_alloc.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_delay_exit.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_delay_release.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_dma_exit.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_dma_init.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_dma_list_start.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_frame_callback_install.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_frame_callback_remove.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_sample_cache_free.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_sample_cache_init.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_task_submit.c",
+     "uses": 11,
+     "defs": 0,
+     "kinds": {
+      "pp_st": 10,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_task_wait.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_voices_alloc.c",
+     "uses": 4,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 4
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/hw_voices_free.c",
+     "uses": 4,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 4
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/macHandle.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/musyx_native.h",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/audio/musyx/sndBSearch.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/snd_audio_frame.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/audio/musyx/streamHandle.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "rec2+284",
+    "PakState+12",
+    "vinext",
+    "lastcmd",
+    "gViewportStruct+4",
+    "msg_queue_80037AB0",
+    "vicurr",
+    "timerlist",
+    "unk_80161438",
+    "t_dbits+4",
+    "maxcont",
+    "timercnt",
+    "curtime",
+    "msg_queue_80037AB0+*",
+    "basecount",
+    "viretrace",
+    "lastch",
+    "PakState+140",
+    "icache_bk",
+    "cmd",
+    "count",
+    "__osPiMgrState",
+    "activequeue",
+    "viintrcount",
+    "icache_ch",
+    "ticks_04BE90",
+    "bitpattern",
+    "__osRunningThread",
+    "gViMgrState",
+    "musyx_task_addr",
+    "PakState+120",
+    "heap_80097798_12544"
+   ]
+  },
+  {
+   "id": "L11",
+   "uses": 489,
+   "groups": [
+    "game/camera",
+    "game/modes",
+    "game/race#1"
+   ],
+   "files": [
+    {
+     "file": "game/race/RaceStateMachine_Update.c",
+     "uses": 14,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 14
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/race/branch.c",
+     "uses": 8,
+     "defs": 0,
+     "kinds": {
+      "F": 8
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/race/controller_missing_ticker.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/race/drone_catchup.c",
+     "uses": 87,
+     "defs": 13,
+     "kinds": {
+      "defs": 13,
+      "pp_ld": 66,
+      "pp_st": 21
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/player_update.c",
+     "uses": 61,
+     "defs": 20,
+     "kinds": {
+      "defs": 20,
+      "pp_ld": 38,
+      "pp_st": 23
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race_car_object_hit_test.c",
+     "uses": 3,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/race/race_frame.c",
+     "uses": 43,
+     "defs": 13,
+     "kinds": {
+      "defs": 13,
+      "pp_ld": 30,
+      "pp_call_v": 2,
+      "pp_st": 11
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race_state.c",
+     "uses": 31,
+     "defs": 14,
+     "kinds": {
+      "defs": 14,
+      "pp_st": 11,
+      "pp_ld": 20
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/replay.c",
+     "uses": 37,
+     "defs": 8,
+     "kinds": {
+      "defs": 8,
+      "pp_st": 16,
+      "pp_ld": 21
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/respawn.c",
+     "uses": 196,
+     "defs": 24,
+     "kinds": {
+      "defs": 24,
+      "pp_ld": 118,
+      "pp_st": 78
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/camera/level_object_pools_init.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/camera/setcamview.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/camera/tex_anim_init.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/camera/viewport_fullscreen_set.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/camera/voices_update.c",
+     "uses": 2,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/modes/ghost.h",
+     "uses": 0,
+     "defs": 8,
+     "kinds": {
+      "defs": 8
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/modes/pak.h",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/modes/playgame_state_change.c",
+     "uses": 3,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_call_i": 2,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/modes/stunt.h",
+     "uses": 0,
+     "defs": 7,
+     "kinds": {
+      "defs": 7
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/modes/test_modes.c",
+     "uses": 0,
+     "defs": 7,
+     "kinds": {
+      "defs": 7
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "Car",
+    "CarData",
+    "View",
+    "game_mode",
+    "heap_80097798_17056",
+    "heap_80097798_30656",
+    "hud+7544",
+    "heap_800CA3B4_384",
+    "track+*",
+    "race_over",
+    "map_net",
+    "gstate",
+    "track+7208",
+    "num_humans",
+    "gstate_next",
+    "hud_options+*",
+    "Car+*",
+    "menurow",
+    "walk_disable",
+    "movcoll_item_count+4",
+    "elimination_rule",
+    "unk_80143FC8",
+    "Car+1976",
+    "PlayerRec",
+    "elimination_timer+4",
+    "snd_priority_tree+1132",
+    "hud+832",
+    "first",
+    "lastping",
+    "over2",
+    "unk_8015256C+*",
+    "Car+1644",
+    "heap_80097798_219296",
+    "diff",
+    "num_cars",
+    "seed",
+    "unk_801106A0+4",
+    "sfx_enable",
+    "total_laps",
+    "SlotStatus",
+    "track+7148",
+    "pp_ovl_flag_a",
+    "PadState",
+    "final_lap",
+    "hhigh",
+    "race_over_b",
+    "track_index",
+    "nplayers",
+    "track+16856",
+    "ObjectModel",
+    "PlayerRec+64",
+    "no_hud",
+    "unk_801392D4+4",
+    "disable_flag",
+    "tick_len",
+    "Checkpoint+50",
+    "Route",
+    "Route+4",
+    "far_124190",
+    "maxspd",
+    "running",
+    "seed+4",
+    "unk_80124184",
+    "unk_80124188",
+    "unk_80124194",
+    "unk_80124198",
+    "unk_8012419C",
+    "split_view_bounds+*"
+   ]
+  },
+  {
+   "id": "L12",
+   "uses": 489,
+   "groups": [
+    "game/battle",
+    "game/frontend/fe10#9",
+    "game/input",
+    "game/memory"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_attract.c",
+     "uses": 206,
+     "defs": 1,
+     "kinds": {
+      "defs": 1,
+      "pp_ld": 133,
+      "pp_st": 73
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_trackframe.c",
+     "uses": 258,
+     "defs": 6,
+     "kinds": {
+      "defs": 6,
+      "CI": 1,
+      "CV": 5,
+      "pp_st": 90,
+      "pp_ld": 62,
+      "F": 100
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/input/fe_screen_dispatch.c",
+     "uses": 12,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 12
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/input/frame_callbacks_run.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/input/input.h",
+     "uses": 0,
+     "defs": 45,
+     "kinds": {
+      "defs": 45
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/input/prompt_box_update.c",
+     "uses": 4,
+     "defs": 8,
+     "kinds": {
+      "defs": 8,
+      "pp_call_v": 3,
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/battle/battle_apply_damage.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/battle/battle_round_text_draw.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/battle/battle_scorch_place.c",
+     "uses": 1,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/memory/res_load.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/memory/tree_insert.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/memory/tree_walk.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "heap_80097798_1194272",
+    "heap_800B2DF8_1536",
+    "Car+*",
+    "tick_dt",
+    "heap_800992AC_960",
+    "ghost+*",
+    "CarData",
+    "rec8+24",
+    "heap_8038CD14_6496",
+    "track_index",
+    "battle_state+4",
+    "game_mode",
+    "track+*",
+    "heap_80097798_12864",
+    "unk_80143F58",
+    "battle_rules+840",
+    "opt",
+    "rec14+40"
+   ]
+  },
+  {
+   "id": "L13",
+   "uses": 488,
+   "groups": [
+    "game/objects",
+    "game/race#2",
+    "game/track"
+   ],
+   "files": [
+    {
+     "file": "game/race/load_frame.c",
+     "uses": 20,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_st": 12,
+      "pp_ld": 8
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race.c",
+     "uses": 37,
+     "defs": 0,
+     "kinds": {
+      "pp_st": 17,
+      "pp_ld": 20
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race.h",
+     "uses": 0,
+     "defs": 46,
+     "kinds": {
+      "defs": 46
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race_init.c",
+     "uses": 113,
+     "defs": 12,
+     "kinds": {
+      "defs": 12,
+      "pp_ld": 44,
+      "pp_st": 69
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race_load.c",
+     "uses": 128,
+     "defs": 1,
+     "kinds": {
+      "pp_st": 75,
+      "pp_ld": 52,
+      "defs": 1,
+      "pp_call_v": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race_modes.c",
+     "uses": 8,
+     "defs": 5,
+     "kinds": {
+      "defs": 5,
+      "pp_ld": 7,
+      "pp_st": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/race_teardown.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/race/rf_quad.c",
+     "uses": 39,
+     "defs": 3,
+     "kinds": {
+      "pp_ld": 27,
+      "pp_st": 12,
+      "defs": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/rf_sound.c",
+     "uses": 5,
+     "defs": 0,
+     "kinds": {
+      "pp_ld": 3,
+      "pp_st": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/race/sim_step.c",
+     "uses": 49,
+     "defs": 19,
+     "kinds": {
+      "defs": 19,
+      "pp_ld": 35,
+      "pp_st": 14
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/race/stunt_frame.c",
+     "uses": 80,
+     "defs": 20,
+     "kinds": {
+      "defs": 20,
+      "pp_st": 27,
+      "pp_ld": 53
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/objects/UpdateActiveObjects.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/car_effects_update.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/car_shadow_quad_update.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/explosion_flipbook_update.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/objects.h",
+     "uses": 0,
+     "defs": 12,
+     "kinds": {
+      "defs": 12
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/objects/pos_pull_toward_target_if_blocked.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/snd_cmd_post_music_stop.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/snd_cmd_post_stop_all.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/test_oracle.c",
+     "uses": 0,
+     "defs": 3,
+     "kinds": {
+      "defs": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/objects/track_prop_sound_init.c",
+     "uses": 1,
+     "defs": 4,
+     "kinds": {
+      "defs": 4,
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/video_options_names_layout.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/video_options_screen_setup.c",
+     "uses": 1,
+     "defs": 5,
+     "kinds": {
+      "defs": 5,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/objects/view_frame_quads_create.c",
+     "uses": 0,
+     "defs": 3,
+     "kinds": {
+      "defs": 3
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/track/fPathInterp.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/track/frame_event_dispatch.c",
+     "uses": 0,
+     "defs": 3,
+     "kinds": {
+      "defs": 3
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/track/frame_task_submit.c",
+     "uses": 0,
+     "defs": 11,
+     "kinds": {
+      "defs": 11
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/track/sync_maxpath_to_checkpoint.c",
+     "uses": 0,
+     "defs": 5,
+     "kinds": {
+      "defs": 5
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/track/test_collision.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/track/text_cmd_queue_replay.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/track/track_collision.h",
+     "uses": 0,
+     "defs": 8,
+     "kinds": {
+      "defs": 8
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/track/track_mem.h",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/track/track_render.h",
+     "uses": 0,
+     "defs": 9,
+     "kinds": {
+      "defs": 9
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/track/trk_scenery_cull.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "Car",
+    "CarData",
+    "StuntTrick",
+    "ghost+*",
+    "StuntTrick+56",
+    "heap_80097798_351456",
+    "SlotStatus",
+    "heap_80097798_1248",
+    "CarData+512",
+    "hud+7544",
+    "g_mode_addr",
+    "CarData+8",
+    "View+36",
+    "CarData+*",
+    "track+7208",
+    "unk_80073D50",
+    "PlayerRec",
+    "heap_80097798_17056",
+    "Car+*",
+    "g_segs+4",
+    "track+*",
+    "CarData+536",
+    "hud_options+*",
+    "texttab",
+    "num_cars",
+    "num_humans",
+    "View",
+    "ltimer",
+    "rates",
+    "gfxp",
+    "track+7206",
+    "route_pts",
+    "game_mode",
+    "StuntTrick+*",
+    "airborne",
+    "tick_dt",
+    "wl",
+    "wr",
+    "hud_options+28",
+    "gGameStateFlag",
+    "unk_80035470",
+    "gstate",
+    "snd_priority_tree+2752",
+    "battle_rules+32",
+    "battle_rules+6648",
+    "hud+832",
+    "far_124174",
+    "map_net",
+    "unk_8014A95F+29",
+    "hud_options+116",
+    "CarData+232",
+    "StuntTrick+32",
+    "StuntTrick+48",
+    "StuntTrick+68",
+    "g_f728_addr",
+    "g_f730_addr",
+    "race_over",
+    "roundover",
+    "unk_80035471"
+   ]
+  },
+  {
+   "id": "L14",
+   "uses": 488,
+   "groups": [
+    "game/cars",
+    "game/frontend/fe10#7",
+    "game/libc",
+    "game/save"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_cardraw.c",
+     "uses": 187,
+     "defs": 7,
+     "kinds": {
+      "defs": 7,
+      "pp_ld": 129,
+      "pp_st": 55,
+      "CV": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_tracksetup.c",
+     "uses": 281,
+     "defs": 13,
+     "kinds": {
+      "defs": 13,
+      "pp_ld": 117,
+      "CI": 2,
+      "pp_st": 159,
+      "CV": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/save/ghost_entries_drop.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/pak_ghost_compress.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/pak_ghost_save.c",
+     "uses": 1,
+     "defs": 1,
+     "kinds": {
+      "defs": 1,
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/pak_note_delete.c",
+     "uses": 2,
+     "defs": 3,
+     "kinds": {
+      "defs": 3,
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/pak_note_flush.c",
+     "uses": 1,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/pak_note_load.c",
+     "uses": 1,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/pak_notes_close_all.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/pak_poll.c",
+     "uses": 2,
+     "defs": 4,
+     "kinds": {
+      "defs": 4,
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/save/race_hud_release.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/cars/car_respawn_start.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/cars/car_slots_shuffle_load.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/cars/respawn_node_select.c",
+     "uses": 6,
+     "defs": 0,
+     "kinds": {
+      "F": 5,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/cars/update_model.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/libc/bsearch.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "track_index",
+    "heap_8038CD14_4064",
+    "rec10+24",
+    "heap_80097798_30656",
+    "SlotStatus",
+    "num_humans",
+    "heap_8038CD14_6496",
+    "game_mode",
+    "texttab",
+    "heap_800CA3B4_390080",
+    "Car",
+    "map_net",
+    "opt",
+    "PlayerRec",
+    "hud+*",
+    "rec9+24",
+    "track+6660",
+    "heap_800CA3B4_89056",
+    "snd_priority_tree+*",
+    "lang",
+    "track+16880",
+    "track+7084",
+    "results_menu+*"
+   ]
+  },
+  {
+   "id": "L15",
+   "uses": 488,
+   "groups": [
+    "game/ai",
+    "game/battle/src",
+    "game/frontend/fe10#8",
+    "game/hud"
+   ],
+   "files": [
+    {
+     "file": "game/frontend/fe10_carsetup.c",
+     "uses": 188,
+     "defs": 6,
+     "kinds": {
+      "defs": 6,
+      "pp_ld": 49,
+      "CI": 2,
+      "pp_st": 133,
+      "CV": 4
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe10_menudraw.c",
+     "uses": 276,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "CV": 12,
+      "pp_st": 44,
+      "pp_ld": 215,
+      "CI": 5
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/hud/AnimateFlag.c",
+     "uses": 2,
+     "defs": 2,
+     "kinds": {
+      "defs": 2,
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/AnimateRadar.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/AnimateTach.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/InitBlit.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/NewMultiBlit.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/hud.h",
+     "uses": 0,
+     "defs": 22,
+     "kinds": {
+      "defs": 22
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/hud/hud_coin_icons_draw.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/hud_finish_panel_anim.c",
+     "uses": 11,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 11
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/hud_icons_task.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/hud_lap_counter_anim.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/hud/hud_speed_bg_anim.c",
+     "uses": 3,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 3
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/battle/src/battle.h",
+     "uses": 0,
+     "defs": 8,
+     "kinds": {
+      "defs": 8
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/battle_hud3.c",
+     "uses": 0,
+     "defs": 5,
+     "kinds": {
+      "defs": 5
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/battle_main.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/battle_main2.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/battle_rules.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/battle_update.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/battle_weapons.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/bx_mem.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/battle/src/bx_mem.h",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_p": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/ai/ai_drive.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/ai/ai_path_nearest.c",
+     "uses": 0,
+     "defs": 2,
+     "kinds": {
+      "defs": 2
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/ai/ai_path_search.c",
+     "uses": 0,
+     "defs": 6,
+     "kinds": {
+      "defs": 6
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/ai/ai_steer_target.c",
+     "uses": 0,
+     "defs": 4,
+     "kinds": {
+      "defs": 4
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/ai/audio_options_setup.c",
+     "uses": 1,
+     "defs": 1,
+     "kinds": {
+      "defs": 1,
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "CarData+788",
+    "Car",
+    "num_humans",
+    "texttab",
+    "heap_80097798_30656",
+    "track+*",
+    "heap_80097798_12864",
+    "PlayerRec",
+    "rec10+24",
+    "snd_priority_tree+*",
+    "CarData+*",
+    "nplayers",
+    "rec8+24",
+    "track+6660",
+    "game_mode",
+    "unk_80110E78+5",
+    "results_menu+5920",
+    "results_menu+*",
+    "lang",
+    "track+16880",
+    "unk_80111080+*",
+    "unk_8011119C+*",
+    "ghost+55856",
+    "results_menu+6176",
+    "track+7084",
+    "unk_80110E78",
+    "rec6+36",
+    "lang_strs",
+    "Car+*"
+   ]
+  },
+  {
+   "id": "L16",
+   "uses": 487,
+   "groups": [
+    "game/boot#1",
+    "game/core",
+    "game/debugmenu",
+    "game/frontend",
+    "game/unlocks"
+   ],
+   "files": [
+    {
+     "file": "game/boot/boot_players.c",
+     "uses": 461,
+     "defs": 0,
+     "kinds": {
+      "CV": 22,
+      "pp_st": 199,
+      "pp_ld": 236,
+      "CI": 4
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/audio_options_draw.c",
+     "uses": 4,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 4
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/audio_options_slide_draw.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/audio_options_title_box_set.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/fe_draw_main_menu.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe_draw_mode_select.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe_mode_select.c",
+     "uses": 0,
+     "defs": 10,
+     "kinds": {
+      "defs": 10
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/fe_ram.h",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/frontend/game_results_exit.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/options_menu_input.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/options_menu_setup.c",
+     "uses": 4,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 4
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/options_screen_draw.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/options_title_box_place.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/pause_panel_setup.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/prompt_box_text_draw.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/prompt_box_title_draw.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/prompt_box_title_three_options_draw.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/prompt_box_title_two_options_draw.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/results_flow_update.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/results_player_panel_anim.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/results_standings_stunt_draw.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/results_standings_text.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/text_draw_string.c",
+     "uses": 0,
+     "defs": 1,
+     "kinds": {
+      "defs": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/ui_box_create.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/frontend/ui_frame_draw.c",
+     "uses": 2,
+     "defs": 0,
+     "kinds": {
+      "pp_call_v": 2
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/unlocks/unlocks.h",
+     "uses": 0,
+     "defs": 40,
+     "kinds": {
+      "defs": 40
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/unlocks/unlocks_msg_update.c",
+     "uses": 1,
+     "defs": 0,
+     "kinds": {
+      "pp_call_i": 1
+     },
+     "scheduled": true
+    },
+    {
+     "file": "game/core/core.h",
+     "uses": 0,
+     "defs": 3,
+     "kinds": {
+      "defs": 3
+     },
+     "scheduled": false
+    },
+    {
+     "file": "game/debugmenu/debugmenu.h",
+     "uses": 0,
+     "defs": 27,
+     "kinds": {
+      "defs": 27
+     },
+     "scheduled": false
+    }
+   ],
+   "record_types": [
+    "heap_800CA3B4_200576",
+    "battle_rules+*",
+    "PlayerRec",
+    "unk_80073D50",
+    "heap_80097798_16416",
+    "gfxp",
+    "heap_80097798_12864",
+    "texttab",
+    "ghost+55856",
+    "snd_priority_tree+*",
+    "gstate",
+    "cursor_116D9C",
+    "coins+*",
+    "unk_80149774+4",
+    "track+6108",
+    "track+6188",
+    "track+6620",
+    "track+6624",
+    "track+6640",
+    "track+6648"
+   ]
+  }
+ ]
+}
