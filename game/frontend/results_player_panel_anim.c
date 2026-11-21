@@ -165,7 +165,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
 PPRet pp_thunk_results_player_panel_anim(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_results_player_panel_anim((Blit *)nat_ptr(a[0].v.i));
+    r.i = (u32)pp_results_player_panel_anim((Blit *)nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_results_player_panel_anim = { "results_player_panel_anim", 0x80100564u, "i", 'i', 32, pp_thunk_results_player_panel_anim, 'o' };

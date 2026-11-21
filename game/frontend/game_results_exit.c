@@ -30,10 +30,10 @@ void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *x
 #define TEXT_LEN 0xE0
 #define OUT_SLOT NAT_FRAME_ADDR(FRAME_SIZE, 0xE0)
 
-static const f32 SCALE_ONE_PLAYER = 1.0f;   /* ROM 0x80112A9C */
-static const f32 ROW_LIMIT_LOW = 0.69813168f;         /* ROM 0x80124840 */
-static const f32 ROW_LIMIT_HIGH = 2.44346094f;        /* ROM 0x8012483C */
-static const f32 HIGHLIGHT_LIMIT = 1.57079637f;      /* ROM 0x80124844 */
+static const f32 SCALE_ONE_PLAYER = 1.0f;         /* ROM 0x80112A9C */
+static const f32 ROW_LIMIT_LOW = 0.69813168f;     /* ROM 0x80124840: 40 degrees */
+static const f32 ROW_LIMIT_HIGH = 2.44346094f;    /* ROM 0x8012483C: 140 degrees */
+static const f32 HIGHLIGHT_LIMIT = 1.57079637f;   /* ROM 0x80124844: 90 degrees */
 
 static void font_lock_set(u32 lock, s32 v)
 {
