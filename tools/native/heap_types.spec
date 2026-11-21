@@ -2837,3 +2837,21 @@ struct ModeNames 56
   row_lit    32 u8[16]
   row_dim    48 u8[8]
 root mode_names_text 0x803B8864 ModeNames 1 fixed
+#   the front-end overlay's start-up, title and after-title screens (boot/boot_frontend.c): flags, handles, blit descriptors (36-byte records NewMultiBlit
+#   reads: two for the start-up jingle screen, one for the title, three for the after-title screen) and texts (ROM data read as strings)
+array startup_blits 0x803B4284 u32 18 fixed
+global startup_jingle 0x803B42CC u32
+global startup_jingle_started 0x803B42D0 u8
+global title_choice 0x803B839C s8
+global title_pak_count 0x803B83A0 u8
+array title_blits 0x803B83A4 u32 9 fixed
+global title_music 0x803B83C8 u32
+array after_title_blits 0x803B6A78 u32 27 fixed
+global after_title_started 0x803B6AE4 u32
+global after_title_music 0x803B6AE8 u32
+global after_title_flag 0x803B6AEC s32
+global main_menu_exit_blend 0x803B9400 f32
+array menu_row_enabled 0x803B65E4 s8 10 fixed
+array title_pak_format 0x803B92B4 u8 32 fixed
+array after_title_text 0x803B8D64 u8 48 fixed
+array version_format 0x803B87E8 u8 32 fixed
