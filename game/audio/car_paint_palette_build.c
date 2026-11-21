@@ -20,12 +20,29 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
+#include "native/nat_buf.h"
+#include "native/nat_str.h"
+#include "native/nat_host.h"
+#include "native/loaders/nl_objs.h"
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
 
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
+u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
+void pp_heap_free_locked(u32 address);                                 /* memory/heap_free_locked.c */
+void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
+
+/* The format of the palette name: the game keeps it as big-endian words of arr_80123418 from word 32 on; here its bytes in order. */
+static void palette_format(char *dst, u32 size)
+{
+    u32 i;
+    for (i = 0; i + 1 < size && i / 4 + 32 < sizeof arr_80123418 / sizeof arr_80123418[0]; i++) {
+        dst[i] = (char)(arr_80123418[32 + i / 4] >> (24 - 8 * (i % 4)));
+        if (dst[i] == 0)
+            return;
+    }
+    dst[i] = 0;
+}
 
 /* a palette as the 256 u16 colours of its buffer, in the order of the file (the record's members follow each other without padding) */
 static u16 *colors_of(CarModelBuf *b)
@@ -74,34 +91,39 @@ static void ready_flag_set(s32 index)
         pp_fault("car_paint_palette_build: slot index below the table", (u32)index);
 }
 
-/* car_paint_palette_build @ 0x800B10D4. The temporary buffer is a heap block (an address from heap_alloc) that the model holds as a
- * CarModelBuf record; the palette the file holds is copied into it by the registry call of memcpy (its recorded effect is the palette),
- * the colours are changed here, and the result is written into the slot's palette record. The two copies and the allocation stay registry
- * calls: the heap and the memory routines are not converted yet. */
+/* car_paint_palette_build @ 0x800B10D4. The temporary buffer is a heap block (the allocator's answer) that the model holds as a CarModelBuf
+ * record; the palette the file holds (NlPalette.colors, big-endian halfwords) is read into it, the colours are changed here, and the result is
+ * copied into the slot's palette record. The block is freed under the heap lock. */
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
 {
-    u32 colors_addr;
+    u32 buffer;
     CarModelBuf *colors_buf;
     u16 *colors;
     CarModelSlot *slot;
-    CarModelBuf *dest;
-    u32 entry;
-    u32 data_addr;
+    const NlPalette *entry;
+    char format[32];
+    char name[32];
+    u16 id;
     u32 cursor;
     s32 i;
     s32 ratio;
     u32 first_color;
     u32 second_color;
     u32 third_color;
-    u32 descriptor;
     ready_flag_set(index);
-    colors_addr = (u32)heap_alloc(0, 512);
-    colors_buf = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, colors_addr);
+    buffer = pp_heap_alloc(NULL, 512);
+    colors_buf = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, buffer);
     colors = colors_of(colors_buf);
-    rom_sprintf(NAT_FRAME_ADDR(80, 0), 0x80123498u, palette + 1);
-    entry = pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(NAT_FRAME_ADDR(80, 0)), pp_ai(NAT_FRAME_ADDR(80, 32)), pp_ai(0), pp_ai((u32)(s8)(lang.unk_0_0 - 1)), pp_ai(1));
-    data_addr = nat_peek_u32(entry + 20 /*Resource24.data*/);
-    rom_memcpy(colors_addr, data_addr, 512);
+    memset(name, 0, sizeof name);
+    palette_format(format, sizeof format);
+    nat_sprintf(name, format, palette + 1);
+    nat_local_addr(name, sizeof name);
+    entry = (const NlPalette *)pp_res_palette_find(name, &id, 0, (s8)(lang.unk_0_0 - 1));
+    nat_local_release(name);
+    if (entry == NULL)
+        pp_fault("car_paint_palette_build: palette not found", (u32)palette);
+    for (i = 0; i < 256; i++)
+        colors[i] = nat_be16(entry->colors, 2u * (u32)i);
     if (first == 0) {
         for (i = 1; i < 32; i++)
             colors[i] = grey_of(colors[i]);
@@ -122,16 +144,10 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     for (ratio = 0, cursor = 97; ratio < 240; ratio = ratio + 8)
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, third_color, 1);
     slot = &NAT_AT(car_model_slots, index + 3);          /* the table starts at slot -3 */
-    descriptor = nat_map_n64(slot);
-    /* the palette is copied over the slot's data: the registry call replays the original's effect, the copy after it is the native one */
-    dest = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, nat_map_n64(slot->data));
-    rom_memcpy(nat_map_n64(slot->data), colors_addr, 512);
-    memcpy(colors_of(dest), colors, 512);
-    rom_osRecvMesg(0x80152770u, 0, 1);
-    heap_free(colors_addr, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).id_0[0]).pal = (NlPalette *)nat_map_host(descriptor);
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).body_10).pal = (NlPalette *)nat_map_host(descriptor);
+    memcpy(colors_of(slot->data), colors, 512);
+    pp_heap_free_locked(buffer);
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).id_0[0]).pal = (NlPalette *)slot;
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).body_10).pal = (NlPalette *)slot;
 }
 
 PPRet pp_thunk_car_paint_palette_build(const PPArg *a)
