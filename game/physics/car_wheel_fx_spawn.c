@@ -15,11 +15,13 @@
  *
  * Native: the pool is entity_pool over the EffectEntity records effect_entities[] (the records car_effect_entities_update walks); the
  * allocation is the registry call obj_pool_alloc on the pool's address and its result names a record. The car is game_car[idx] (heading
- * dir_14, velocity, the speed halfword at +0xF8, the wheel positions as the twelve consecutive floats from dr_tirepos_0_dr_tirepos), the
- * fired-wheel flags are carflags[idx].flags, the model ids texframes[213 + frame]. vec3_normalize and LookInDir are still registry calls on
- * addresses: the direction and the matrix go through the frame slots of the unconverted port (48-byte frame, direction at 0, matrix at 12;
- * audio/nat_frame.h). The random factor is the LCG of seed as rand_float_max computes it. A wheel type above 3 or a car outside the six is a
+ * dir_14, the three words at +0x2C that the original takes for the velocity (matrix[0..2]), the speed halfword at +0xF8, the wheel positions as the twelve consecutive floats from dr_tirepos_0_dr_tirepos), the
+ * fired-wheel flags are carflags[idx].flags, the model ids texframes[205 + frame]. The scene node and the pool are still registry calls on
+ * addresses. vec3_normalize, LookInDir and mat3_copy are the converted functions, called directly on the local direction and matrix. The random
+ * factor is the LCG of seed as rand_float_max computes it. A wheel type above 3 or a car outside the six is a
  * fault.
+ *
+ * dc-direct: 0x8008E0B8=math/vec3_normalize.c, 0x8008B4C4=math/LookInDir.c, 0x8008D6B0=math/mat3_copy.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c
  */
 #include <math.h>
 #include <stddef.h>
@@ -29,8 +31,14 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "audio/nat_frame.h"
 #include "rom_calls.h"
+#undef vec3_normalize /* the converted functions, called directly */
+#undef LookInDir
+#undef mat3_copy
+
+f32 pp_vec3_normalize(f32 *v);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
+void mat3_copy(const f32 *src, f32 *dst);
 
 #define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y) && WHEEL_POS_AT(5, dr_tirepos_1_z) &&
@@ -65,9 +73,9 @@ static void fx_motion(EffectEntity *o, const CarData *car, u32 type, s16 frame)
     o->position[0] = wheel[0];
     o->position[1] = wheel[1];
     o->position[2] = wheel[2];
-    o->velocity[0] = car->dr_vel_x;
-    o->velocity[1] = car->dr_vel_y;
-    o->velocity[2] = car->dr_vel_z;
+    o->velocity[0] = car->matrix[0];
+    o->velocity[1] = car->matrix[1];
+    o->velocity[2] = car->matrix[2];
     r = pp_rand_float_max(1.0f) - 0.5f;
     o->frame = frame;
     o->velocity[0] = o->velocity[0] * r;
@@ -94,8 +102,8 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
     s16 speed = (s16)((s16)((u32)car->mph_F8 >> 16) >> 2);
     s16 aspeed = pp_f2i_s16(fabsf((f32)speed));
     f32 scale = 0.0f;
-    u32 dir = nat_map_n64(NAT_FRAME_SLOT(48, 0));
-    u32 mat = nat_map_n64(NAT_FRAME_SLOT(48, 12));
+    f32 dir[3];
+    f32 mat[3][3];
     EffectEntity *o;
     u32 fl;
     s32 k;
@@ -129,12 +137,12 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
     o->car = idx;
     fl = (type << 17) | 16;
     o->flags = fl;
-    nat_st_f32(dir + 0 * 4u, car->dir_14[0]);
-    nat_st_f32(dir + 1 * 4u, car->dir_14[1]);
-    nat_st_f32(dir + 2 * 4u, car->dir_14[2]);
-    vec3_normalize(dir);
+    dir[0] = car->dir_14[0];
+    dir[1] = car->dir_14[1];
+    dir[2] = car->dir_14[2];
+    pp_vec3_normalize(dir);
     LookInDir(dir, mat);
-    mat3_copy(mat, nat_map_n64(&o->matrix[0]));
+    mat3_copy(&mat[0][0], o->matrix);
     if (aspeed < 90) {
         if (speed < 0)
             scale = ((f32)aspeed / 7.0e1f) * 0.75f + 0.25f;
@@ -144,20 +152,20 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
             o->matrix[k] = o->matrix[k] * scale;
     }
     fx_motion(o, car, type, 0);
-    fx_node(o, (s32)NAT_AT(texframes, 213 + 0).tex_id_0);
+    fx_node(o, (s32)NAT_AT(texframes, 205 + 0).tex_id_0);
     o = fx_alloc();
     if (o == NULL)
         return;
     o->timer = 0.0333333f;
     o->flags = fl;
     o->car = idx;
-    mat3_copy(mat, nat_map_n64(&o->matrix[0]));
+    mat3_copy(&mat[0][0], o->matrix);
     if (aspeed < 90) {
         for (k = 0; k < 9; k++)
             o->matrix[k] = o->matrix[k] * scale;
     }
     fx_motion(o, car, type, 4);
-    fx_node(o, (s32)NAT_AT(texframes, 213 + 4).tex_id_0);
+    fx_node(o, (s32)NAT_AT(texframes, 205 + 4).tex_id_0);
 }
 
 PPRet pp_thunk_car_wheel_fx_spawn(const PPArg *a)
