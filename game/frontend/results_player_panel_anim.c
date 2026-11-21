@@ -17,9 +17,12 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
 s32 pp_results_player_panel_anim(Blit *blt);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
+void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void pp_game_results_exit(s32 arg);
 
 /* the original's frame is 0x168 bytes: the clipped name at +0x104 (16 bytes), the line at +0x114 (84 bytes) */
@@ -87,12 +90,14 @@ s32 pp_results_player_panel_anim(Blit *blt)
         w2_colour((s32)NAT_AT(arr_801146AC, i));
         y += 10;
         if (NAT_AT(pads, i).connected == 0) {
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(txt_addr), pp_ai(0x80120240u), pp_ai((u32)(i + 1)),
-                      pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 0x3A4))));
+            const RdlArg args[] = { { 'i', { .i = i + 1 } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+
+            pp_text_sprintf(txt, fmt_results_pad, args);
         } else {
-            text_ellipsize_to_width(tmp_addr, nat_map_n64(rec->handle_48->object->name), 0x45);
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(txt_addr),
-                      pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 0x94))), pp_ai(tmp_addr));
+            const RdlArg args[] = { { 'p', { .p = tmp } }, { 0, { 0 } } };
+
+            pp_text_ellipsize_to_width(tmp, rec->handle_48->object->name, 0x45);
+            pp_text_sprintf(txt, nat_str_entry(lang_text.strs, 0x94), args);
         }
         w = w2_width(txt_addr);
         w2_text(x - (s32)(w >> 1), y, txt_addr);

@@ -16,9 +16,11 @@
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
 #include "native/nat_str.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
 s32 pp_options_screen_draw(u32 state);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 /* the value text of a row: the word of the string table (lang_text.strings) at the option's value plus the table's string offset */
 static u32 value_text(s32 value)
@@ -48,7 +50,9 @@ s32 pp_options_screen_draw(u32 state)
     rom_osSendMesg(0x801461D0u, 0, 0);
     text_color_set(1);
     if ((gstate & 8126464) && options_menu.controller_removed) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x80121018u), pp_ai((u32)(unk_8015698C + 1)), pp_ai(nat_be32(lang_text.strs, 233 * 4u)));
+        const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
+
+        pp_text_sprintf(buf, fmt_options_title, args);
         text_draw((s16)(160 - ((u32)text_width(buf_addr, (s16)-1) >> 1)), 10, buf_addr);
     } else {
         label = nat_be32(lang_text.strs, 50 * 4u);

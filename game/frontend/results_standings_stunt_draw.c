@@ -17,9 +17,11 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
 void pp_results_standings_stunt_draw(void);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 #define FRAME 0x188u
 
@@ -87,9 +89,9 @@ void pp_results_standings_stunt_draw(void)
                     text_color_set(NAT_AT(arr_801146AC, slot));
                     slot = NAT_AT(slots_80143F54_s1, r - 1).player;
                     handle = NAT_AT(players, slot).handle_48;
-                    s6 = nat_peek_u32(handle ? nat_map_n64(handle) : 0) + 0x14;
+                    s6 = nat_map_n64(((const ProfileRef *)handle)->slot->name);
                 } else {
-                    s6 = 0x80120344u;
+                    s6 = nat_map_n64(stunt_drone_name);
                     text_color_set(4);
                 }
                 text_ellipsize_to_width(name_addr, s6, 60);
@@ -109,13 +111,21 @@ void pp_results_standings_stunt_draw(void)
             } else if (c == 1) {
                 text_color_set(1);
                 s6 = num_addr;
-                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(0x8012034Cu),
-                          pp_ai((u32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key));
+                {
+                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key } }, { 0, { 0 } } };
+
+                    pp_text_sprintf(num, fmt_stunt_score, args);
+                    NAT_STAGE_BYTES(num_addr, num, sizeof num);
+                }
             } else if (c == 2) {
                 text_color_set(1);
                 s6 = num_addr;
-                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(0x80120350u),
-                          pp_ai((u32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best));
+                {
+                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best } }, { 0, { 0 } } };
+
+                    pp_text_sprintf(num, fmt_stunt_best, args);
+                    NAT_STAGE_BYTES(num_addr, num, sizeof num);
+                }
             }
             if (c != 0)
                 text_draw((s32)(s16)(c * 60 + 100), (s32)(s16)(r * 14 + 43), s6);

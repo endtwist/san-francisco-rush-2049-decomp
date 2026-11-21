@@ -18,9 +18,12 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
 s32 pp_audio_options_draw(Blit *blt);
+void pp_audio_options_slide_draw(void);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 /* the original's frame is 0x120 bytes; the text buffer is its slot at +0xEC (52 bytes, up to the saved column at +0x118) */
 #define FRAME_SIZE 0x120u
@@ -48,7 +51,7 @@ s32 pp_audio_options_draw(Blit *blt)
     s32 y, cx, row;
 
     if (audio_options.rows_built == 1) {
-        pp_call_v(0x800FEE04u, "i", "audio_options_slide_draw", 1, pp_ai(nat_map_n64(blt)));
+        pp_audio_options_slide_draw();
         return 1;
     }
     memset(buf, 0, sizeof buf);
@@ -58,8 +61,10 @@ s32 pp_audio_options_draw(Blit *blt)
     font_lock_set(lock, 13);
     text_color_set(1);
     if ((gstate & 0x7C0000u) && audio_options.controller_flag != 0) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x8011F6C4u),
-                  pp_ai((u32)(unk_8015698C + 1)), pp_ai(str(0x3A4)));
+        const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+
+        pp_text_sprintf(buf, fmt_audio_title, args);
+        NAT_STAGE_BYTES(buf_addr, buf, BUF_LEN);
         text_draw((u32)(s32)(s16)(0xA0 - (width(buf_addr) >> 1)), 10, buf_addr);
     } else {
         u32 w = width(str(0xD0));
@@ -82,10 +87,18 @@ s32 pp_audio_options_draw(Blit *blt)
         text_draw((u32)(s32)(s16)((u32)xl - w), (u32)yy, label);
         switch (row) {
         case 0:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6D8u), pp_ai((u32)(s32)options.sfx_volume));
+            {
+                const RdlArg args[] = { { 'i', { .i = (s32)options.sfx_volume } }, { 0, { 0 } } };
+
+                pp_text_sprintf(buf, fmt_audio_sfx, args);
+            }
             break;
         case 1:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6DCu), pp_ai((u32)(s32)options.music_volume));
+            {
+                const RdlArg args[] = { { 'i', { .i = (s32)options.music_volume } }, { 0, { 0 } } };
+
+                pp_text_sprintf(buf, fmt_audio_music, args);
+            }
             break;
         case 2: {
             s32 v = audio_options.song;

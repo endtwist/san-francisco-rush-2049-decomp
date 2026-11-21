@@ -16,7 +16,10 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
+
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
 static u32 w2_f2u(f32 x)
@@ -60,7 +63,8 @@ void pp_results_standings_text(void)
     }
     for (i = 0; i < 5; i++) {
         s32 e = NAT_AT(rank_ids[NAT_IDX(row, 12)].id, kind * 5 + i);
-        u32 secs, ms, fmt;
+        u32 secs, ms;
+        const u8 *fmt;
 
         if (e == -1) {
             seed = w2_rand(seed);
@@ -69,7 +73,7 @@ void pp_results_standings_text(void)
             t = t + (f32)((s32)((seed >> 16) & 0x7FFF) % 1000) / 1000.0f;
             secs = w2_f2u(t);
             ms = w2_f2u(t * 1000.0f) % 1000u;
-            fmt = 0x8012060Cu;
+            fmt = fmt_time_race;
         } else {
             if ((u32)e < 0x15u)
                 arr_80143FE0[i] = nat_map_n64(&NAT_AT(name_table, e));
@@ -79,9 +83,13 @@ void pp_results_standings_text(void)
             secs = w2_f2u(t);
             seed = secs;
             ms = w2_f2u(t * 1000.0f) % 1000u;
-            fmt = 0x8012061Cu;
+            fmt = fmt_time_best;
         }
-        pp_call_v(0x80004990u, "iiiii", "func_80004990", 5, pp_ai(nat_map_n64(&NAT_AT(standings_text, i))), pp_ai(fmt), pp_ai(secs / 60u), pp_ai(secs % 60u), pp_ai(ms));
+        {
+            const RdlArg args[] = { { 'i', { .i = (s32)(secs / 60u) } }, { 'i', { .i = (s32)(secs % 60u) } }, { 'i', { .i = (s32)ms } }, { 0, { 0 } } };
+
+            pp_text_sprintf((u8 *)&NAT_AT(standings_text, i), fmt, args);
+        }
     }
     if (results_title_boxes[0].handle == 0)
         return;

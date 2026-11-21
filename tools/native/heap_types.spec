@@ -2835,3 +2835,19 @@ global players_confirm 0x803B5ED4 u32
 global players_sound 0x803B5ED8 ptr
 ptrglobal players_sound Blit
 global players_style 0x803B5EE8 u32
+#   the format strings the text screens print (ROM data; each user has its own copy): "CONTROLLER %d %s" (20 bytes), "%d" (4), the time formats "%01d:%02d.%03d" (16) and
+#   the stunt screen's name for a drone (8)
+array fmt_audio_box 0x8011F6B0 u8 20 fixed
+array fmt_audio_title 0x8011F6C4 u8 20 fixed
+array fmt_audio_sfx 0x8011F6D8 u8 4 fixed
+array fmt_audio_music 0x8011F6DC u8 4 fixed
+#   (the slide screen's second "%d" at 0x8011F6E4 is the first member of the audio title texts block unk_8011F6E4; both formats are the same string)
+array fmt_slide_sfx 0x8011F6E0 u8 4 fixed
+array fmt_options_box 0x80121004 u8 20 fixed
+array fmt_options_title 0x80121018 u8 20 fixed
+array fmt_results_pad 0x80120240 u8 20 fixed
+array stunt_drone_name 0x80120344 u8 8 fixed
+array fmt_stunt_score 0x8012034C u8 4 fixed
+array fmt_stunt_best 0x80120350 u8 4 fixed
+array fmt_time_race 0x8012060C u8 16 fixed
+array fmt_time_best 0x8012061C u8 16 fixed

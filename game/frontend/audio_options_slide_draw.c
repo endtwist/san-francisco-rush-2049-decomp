@@ -19,9 +19,11 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
 void pp_audio_options_slide_draw(void);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 _Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
@@ -106,10 +108,18 @@ void pp_audio_options_slide_draw(void)
         w2_text(x, y, lab);
         switch (i) {
         case 0:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6E0u), pp_ai((u32)(s32)options.sfx_volume));
+            {
+                const RdlArg args[] = { { 'i', { .i = (s32)options.sfx_volume } }, { 0, { 0 } } };
+
+                pp_text_sprintf(buf, fmt_slide_sfx, args);
+            }
             break;
         case 1:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6E4u), pp_ai((u32)(s32)options.music_volume));
+            {   /* the ROM's second "%d" is the same string as the first */
+                const RdlArg args[] = { { 'i', { .i = (s32)options.music_volume } }, { 0, { 0 } } };
+
+                pp_text_sprintf(buf, fmt_slide_sfx, args);
+            }
             break;
         case 2: {
             s32 m = audio_options.song;

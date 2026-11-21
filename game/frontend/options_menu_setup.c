@@ -18,6 +18,10 @@
 #include "rom_calls.h"
 
 void pp_options_menu_setup(void);
+s16 pp_text_line_height(void);
+void pp_view_frame_quads_create(void);
+void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void (controller_and_player_input_clear)(void);
 
 /* 0x8015690C: the pad index of player 0 (see the header) */
 static s32 player0_pad(void)
@@ -54,7 +58,7 @@ void pp_options_menu_setup(void)
         if (options_menu_rows[i].enabled != 0)
             options_menu_80149B84.row_count = (s16)(options_menu_80149B84.row_count + 1);
     }
-    if (options_menu_80149B84.row_count < pp_div_s32(temp_s4_2, (s32)pp_call_i(0x800B3F50u, "i", "text_line_height", 1, pp_ai(0))))
+    if (options_menu_80149B84.row_count < pp_div_s32(temp_s4_2, pp_text_line_height()))
         options_menu_80149B84.visible_rows = options_menu_80149B84.row_count;
     else
         options_menu_80149B84.visible_rows = (s16)pp_div_s32(temp_s4_2, text_line_height());
@@ -69,7 +73,7 @@ void pp_options_menu_setup(void)
     options_menu_80149B84.scroll = cursor_116D9C;
     unk_80116DA0 = 0;
     if ((s32)gstate & 2080636926) {
-        (s32)pp_call_i(0x800B8374u, "ii", "view_frame_quads_create", 2, pp_ai(nat_map_n64(&options_menu_rows[0])), pp_ai(0));
+        pp_view_frame_quads_create();
         sp9C = unk_80116DAC;
         for (i = 0; i < 32; i++) {
             arr_8011650C_t *row = &arr_8011650C[i];
@@ -97,7 +101,7 @@ void pp_options_menu_setup(void)
         arr_8011650C[29].pos[1] = temp_f22;
         arr_8011650C[29].pos[2] = 1.0e2f;
         arr_8011650C[29].pos[0] = unk_80124240;
-        (s32)pp_call_i(0x8008B32Cu, "iii", "mat3_scale", 3, pp_ai(nat_map_n64(arr_8011650C[29].mat)), pp_ai(nat_map_n64(arr_8011650C[29].mat)), pp_ai(1056964608));
+        (mat3_scale)((const f32 (*)[3])arr_8011650C[29].mat, (f32 (*)[3])arr_8011650C[29].mat, 0.5f);
         rom_memcpy(nat_map_n64(arr_8011650C[30].mat), 0x8011418Cu, 36);
         mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[30].mat));
         arr_8011650C[30].pos[1] = temp_f22;
@@ -127,7 +131,7 @@ void pp_options_menu_setup(void)
         var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1);
     }
     options_menu.blit = var_v0;
-    (s32)pp_call_i(0x800B6138u, "i", "controller_and_player_input_clear", 1, pp_ai(0));
+    (controller_and_player_input_clear)();
     options_menu.built = 1;
 }
 

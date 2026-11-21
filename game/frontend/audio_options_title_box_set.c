@@ -13,9 +13,11 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
 void pp_audio_options_title_box_set(void);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 void pp_audio_options_title_box_set(void)
 {
@@ -30,8 +32,9 @@ void pp_audio_options_title_box_set(void)
     text_font_set(13);
     rom_osSendMesg(lock, 0, 0);
     if (audio_options.controller_flag) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x8011F6B0u), pp_ai((u32)(unk_8015698C + 1)),
-                  pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 233 * 4u))));
+        const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
+
+        pp_text_sprintf(buf, fmt_audio_box, args);
         w = text_width(buf_addr, -1);
     } else {
         w = text_width(nat_map_n64(nat_str_entry(lang_text.strs, 52 * 4u)), -1);

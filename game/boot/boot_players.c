@@ -23,7 +23,9 @@
  * -1 END, -2 DEL, -3 SPACE), name_length its length; name_shown the copy under the delete dialog (name_pending, name_answer,
  * dialog_open). players_layout is the list layout, panel_height the panel's height for n players, row_names / players_names
  * / players_consts the ROM texture names and layout constants, players_blit the screen's sound, players_setup /
- * players_confirm (1 all ready, 2 back) / players_sound / players_style the screen flags. Frame slots are locals.
+ * players_confirm (1 all ready, 2 back) / players_sound / players_style the screen flags; unk_8015418C is the player's profile lock (set
+ * once the profile is loaded), arr_80154618 the results screen's per-player state word, unk_80154188.unk_0_f32 the field of view.
+ * Frame slots are locals.
  * The text, scene node, matrix and texture callees are called directly with typed pointers; the two callees that take a
  * record by its N64 address (sign_extend_call with the row's matrix, profile_note_create with the name) get nat_map_n64.
  *
