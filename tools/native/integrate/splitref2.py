@@ -49,3 +49,38 @@ rows = ''.join('    { 0x%08Xu, "%s" },   /* round 4 seeds */\n' % (a, 'i' * n) f
 marker = '    { 0x800BE078u, "iiiiiii" },  /* boxed text (x, y, w, h, sp10, sp14, str) */\n'
 assert marker in s
 open(p, 'w').write(s.replace(marker, marker + rows, 1))
+
+
+# race_road_next: a hand port of runtime/hand_adapters.c (a built-in table). Its reference copy gets a file of its own that holds pp_info_race_road_next (the thunk is the
+# table's, unchanged), so that perturbation and mutation find a registry entry; the table no longer lists it.
+p = REF + '/runtime/hand_adapters.c'
+s = open(p).read()
+s = s.replace('H("race_road_next", 0x800B9F60u, "iiii", \'v\', hand_race_road_next)\n', '')
+s = s.replace('&hi_hand_race_road_length, &hi_hand_race_road_next, &hi_hand_race_car_tracked,', '&hi_hand_race_road_length, &hi_hand_race_car_tracked,')
+open(p, 'w').write(s)
+open(REF + '/race/race_road_next.c', 'w').write('''/*
+ * ROM: 0x800B9F60  race_road_next (reference copy of the unconverted hand port of runtime/hand_adapters.c)
+ */
+#include "pp_rt.h"
+#include <string.h>
+#include "race/race.h"
+
+static PPRet pp_thunk_race_road_next(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    s32 ob = 0, oi = 0;
+    u32 pb = a[2].v.i, pi = a[3].v.i;
+    race_road_next((s32)a[0].v.i, (s32)a[1].v.i, pb ? &ob : NULL, &oi);
+    pp_st_s32(pi, oi);
+    if (pb) pp_st_s32(pb, ob);
+    return r;
+}
+const PPPortInfo pp_info_race_road_next = { "race_road_next", 0x800B9F60u, "iiii", 'v', 32, pp_thunk_race_road_next, 'h' };
+''')
+mk = REF + '/frontend/playthru_adapters.mk'
+s = open(mk).read()
+s += 'HAND_SRCS += $(GC)/race/race_road_next.c\n'
+open(mk, 'w').write(s)
+p = REF + '/race/race.c'
+s = open(p).read()
+open(p, 'w').write(re.sub(r' \* ROM: 0x800B9F60[^\n]*\n', '', s, count=1))      # the new file is the only one that names the address
