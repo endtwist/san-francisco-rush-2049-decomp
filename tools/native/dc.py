@@ -474,7 +474,8 @@ def perturb(a, t, tree):
     import copy
     rt = ref_tree(a)
     ra = copy.copy(a)
-    ra.state, ra.src, ra.extra, ra.lib = [], [], [], None
+    ra.state, ra.src, ra.lib = [], [], None
+    ra.extra = os.environ.get('DC_REF_EXTRA', '').split()      # files the reference build needs besides its own sources (shim objects of a tree without --lib)
     ra.cflags = (a.cflags + ' -DPP_CALLREC=1 -DPP_CALLREC_NOSRC=1').strip()
     ridx = Index(rt)
     files = case_files(a.cases, t.addr, perturbed=False)
@@ -863,6 +864,7 @@ def main():
     ap.add_argument('--perturb', type=int, default=0); ap.add_argument('--ref-tree'); ap.add_argument('--ref-rev')
     ap.add_argument('--recorded-only', action='store_true'); ap.add_argument('--skip', default=''); ap.add_argument('--archive-dir')
     a = ap.parse_args()
+    a.extra += os.environ.get('DC_EXTRA', '').split()       # files every build of this run links (the shim objects the registry table names)
     a.cases = os.path.abspath(a.cases)
     tree = tree_path(a.tree)
     idx = Index(tree)

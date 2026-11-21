@@ -161,7 +161,6 @@ static void s_b00_stunt_noalpha(MipsCpu *c) { static const int k[] = { 5 }; stun
 static void s_b00_stunt_np0(MipsCpu *c) { WU16(0x8014A108u, 0); (void)c; }
 
 /* ---------------- 0x8038A408 scorch placement ---------------- */
-static CandRet ad_8A408(MipsCpu *c) { b_8038A408_scorch_place(R32(c, 4), (s32)R32(c, 5), R32(c, 29) - 0xF8); return (CandRet){ 0, 0 }; }
 #define CAR(i) (0x8014A250u + 0x808u * (uint32_t)(i))
 static void sc(MipsCpu *c, int p, int car) { cpu_set_args(c, PL(p) + 8, (uint32_t)car, 0, 0); }
 static void s_sc_p0(MipsCpu *c) { sc(c, 0, 0); }
@@ -414,35 +413,6 @@ const Case g_cases2[] = {
     { "91B00_stunt_noalpha", ST1, 0x80391B00, 0, 0, s_b00_stunt_noalpha, ad_91B00, RET_NONE, 1 },
     { "91B00_stunt_np0",     ST2, 0x80391B00, 0, 0, s_b00_stunt_np0, ad_91B00, RET_NONE, 0 },
     /* 0x8038A408 scorch placement */
-    { "8A408_p0_start",      BS,  0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_p1_k2",         BK2, 0x8038A408, 0, 0, s_sc_p1, ad_8A408, RET_NONE, 0 },
-    { "8A408_p0_k3",         BK3, 0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_lift0",         BS,  0x8038A408, 0, 0, s_sc_l0, ad_8A408, RET_NONE, 0 },
-    { "8A408_lift1",         BS,  0x8038A408, 0, 0, s_sc_l1, ad_8A408, RET_NONE, 0 },
-    { "8A408_lift2",         BS,  0x8038A408, 0, 0, s_sc_l2, ad_8A408, RET_NONE, 0 },
-    { "8A408_lift3",         BS,  0x8038A408, 0, 0, s_sc_l3, ad_8A408, RET_NONE, 0 },
-    { "8A408_full",          BK2, 0x8038A408, 0, 0, s_sc_full, ad_8A408, RET_NONE, 0 },
-    { "8A408_full_wrap",     BK3, 0x8038A408, 0, 0, s_sc_full_wrap, ad_8A408, RET_NONE, 0 },
-    { "8A408_fill_wrap",     BS,  0x8038A408, 0, 0, s_sc_fill_wrap, ad_8A408, RET_NONE, 0 },
-    { "8A408_fill_mid",      BK2, 0x8038A408, 0, 0, s_sc_fill_mid, ad_8A408, RET_NONE, 0 },
-    { "8A408_air",           BS,  0x8038A408, 0, 0, s_sc_air, ad_8A408, RET_NONE, 0 },
-    { "8A408_spread",        BK3, 0x8038A408, 0, 0, s_sc_spread, ad_8A408, RET_NONE, 0 },
-    { "8A408_race",          RT1, 0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_stunt1",        ST1, 0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_stunt2",        ST2, 0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_stunt3",        ST3, 0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_b3",            CB3, 0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_b6",            CB6, 0x8038A408, 0, 0, s_sc_p0, ad_8A408, RET_NONE, 0 },
-    { "8A408_dy01",          BS,  0x8038A408, 0, 0, s_sc_dy01, ad_8A408, RET_NONE, 0 },
-    { "8A408_d01",           BS,  0x8038A408, 0, 0, s_sc_d01, ad_8A408, RET_NONE, 0 },
-    { "8A408_dy12",          BK2, 0x8038A408, 0, 0, s_sc_dy12, ad_8A408, RET_NONE, 0 },
-    { "8A408_d12",           BK2, 0x8038A408, 0, 0, s_sc_d12, ad_8A408, RET_NONE, 0 },
-    { "8A408_dy23",          ST1, 0x8038A408, 0, 0, s_sc_dy23, ad_8A408, RET_NONE, 0 },
-    { "8A408_d23",           ST1, 0x8038A408, 0, 0, s_sc_d23, ad_8A408, RET_NONE, 0 },
-    { "8A408_dy30",          ST2, 0x8038A408, 0, 0, s_sc_dy30, ad_8A408, RET_NONE, 0 },
-    { "8A408_d30",           ST2, 0x8038A408, 0, 0, s_sc_d30, ad_8A408, RET_NONE, 0 },
-    { "8A408_dy01_p1",       BK3, 0x8038A408, 0, 0, s_sc_dy01b, ad_8A408, RET_NONE, 0 },
-    { "8A408_dy30_p1",       BK3, 0x8038A408, 0, 0, s_sc_dy30b, ad_8A408, RET_NONE, 0 },
     /* 0x80392894 stunt score text */
     { "92894_idle",          ST1, 0x80392894, 0, 0, s_sh_idle, ad_92894, RET_V0, 1 },
     { "92894_combo",         ST1, 0x80392894, 0, 0, s_sh_combo, ad_92894, RET_V0, 1 },

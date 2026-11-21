@@ -12,200 +12,194 @@
  * opposing-team car with its charge timer at zero or below sets the timer to
  * 1/3, takes one off its counter and calls the battle hit function 0x8038D3A4.
  *
+ * Native: the bodies are Car records (m, m1, m2), the players CarData records of their slots, pos and dir vectors the thunk reads into locals; the body
+ * box is the twelve BODYR floats from +0xF4 (four corners), the matrices and vectors of a body consecutive floats of its record. The vector
+ * callees (mat3_mul_vec3, vec3_mul_mat3, vec3_length, ForceApart) are the native functions, called directly; the battle damage is a registry call.
+ *
  * ROM: 0x800CE358 (2356 bytes)
+ *
+ * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c, 0x800CE1EC=physics/ForceApart.c
  */
+#include <math.h>
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
+#undef mat3_mul_vec3        /* the converted functions, called directly */
+#undef vec3_mul_mat3
+#undef vec3_length
+#undef ForceApart
 
-void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+f32 pp_vec3_length(const f32 *v);
+void ForceApart(Car *car, Car *a, Car *b, const f32 *dir);
 
-/* menu_options_screen @ 0x800CE358 */
-void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
+void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 *pos);
+
+/* the four corners of a body's box: [corner][x y z], the floats BODYR_0_x .. BODYR_3_z_120 of the record */
+static const f32 *body_box(const Car *c) { return &c->BODYR_0_x; }
+/* the matrix (reckon_UV_00 .. 22), the relative world position (reckonRWR), velocity (RWV_x_220) and acceleration (reckon_RWA_x) of a body */
+static const f32 *body_matrix(const Car *c) { return &c->reckon_UV_00; }
+static f32 *body_centre_force(Car *c) { return &c->CENTERFORCE_x; }
+
+static CarData *player_of(const Car *c)
 {
-    PP_FRAME(_fp, 72);
-    {
-        f32 mass;
-        f32 scale;
-        s32 beside;
-        s32 behind;
-        s32 flag;
-        s32 k;
-        s32 time;
-        u32 c1;
-        u32 c2;
-        c1 = 0x80152818u + (u32)pp_ld_s16(m1 + 1990 /*Model.slot*/) * 952u;
-        c2 = 0x80152818u + (u32)pp_ld_s16(m2 + 1990 /*Model.slot*/) * 952u;
-        if (pp_ld_s16(m1 + 1990 /*Model.slot*/) >= 0 && pp_ld_s16(m2 + 1990 /*Model.slot*/) >= 0 && LD(g_game_mode) != 6)
-            {
-                if (pp_ld_s8(c1 + 863 /*Car.unk35F*/))
-                    {
-                        pp_st_s8(m2 + 1600 /*Model.unk640*/, 1);
-                        pp_st_s8(c1 + 863 /*Car.unk35F*/, 0);
-                        pp_st_f32(m2 + 544 /*Model.unk220*/ + 0 * 4u, pp_ld_f32(m2 + 544 /*Model.unk220*/ + 0 * 4u) * 0.5f);
-                        pp_st_f32(m2 + 544 /*Model.unk220*/ + 1 * 4u, pp_ld_f32(m2 + 544 /*Model.unk220*/ + 1 * 4u) * 0.5f);
-                        pp_st_f32(m2 + 544 /*Model.unk220*/ + 2 * 4u, pp_ld_f32(m2 + 544 /*Model.unk220*/ + 2 * 4u) * 0.5f);
-                    }
-                if (pp_ld_s8(c2 + 863 /*Car.unk35F*/))
-                    {
-                        pp_st_s8(m1 + 1600 /*Model.unk640*/, 1);
-                        pp_st_s8(c2 + 863 /*Car.unk35F*/, 0);
-                        pp_st_f32(m1 + 544 /*Model.unk220*/ + 0 * 4u, pp_ld_f32(m1 + 544 /*Model.unk220*/ + 0 * 4u) * 0.5f);
-                        pp_st_f32(m1 + 544 /*Model.unk220*/ + 1 * 4u, pp_ld_f32(m1 + 544 /*Model.unk220*/ + 1 * 4u) * 0.5f);
-                        pp_st_f32(m1 + 544 /*Model.unk220*/ + 2 * 4u, pp_ld_f32(m1 + 544 /*Model.unk220*/ + 2 * 4u) * 0.5f);
-                    }
+    return &NAT_AT(game_car, c->slot_7C6);
+}
+
+/* setFBCollisionForce @ 0x800CE358 */
+void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 *pos)
+{
+    f32 force[3];       /* the frame's +0 */
+    f32 rel[3];         /* +12 */
+    f32 local_a[3];     /* +36 */
+    f32 local_b[3];     /* +48 */
+    f32 local_c[3];     /* +60 */
+    f32 mass;
+    f32 scale;
+    s32 beside;
+    s32 behind;
+    s32 flag;
+    s32 k;
+    s32 time;
+    const f32 *box = body_box(m2);
+    CarData *c1;
+    CarData *c2;
+
+    if (m1->slot_7C6 >= 0 && m2->slot_7C6 >= 0 && game_mode != 6) {
+        c1 = player_of(m1);
+        c2 = player_of(m2);
+        if (c1->hidden) {
+            m2->enabled = 1;
+            c1->hidden = 0;
+            m2->RWV_x_220 = m2->RWV_x_220 * 0.5f;
+            m2->RWV_y = m2->RWV_y * 0.5f;
+            m2->RWV_z_228 = m2->RWV_z_228 * 0.5f;
+        }
+        if (c2->hidden) {
+            m1->enabled = 1;
+            c2->hidden = 0;
+            m1->RWV_x_220 = m1->RWV_x_220 * 0.5f;
+            m1->RWV_y = m1->RWV_y * 0.5f;
+            m1->RWV_z_228 = m1->RWV_z_228 * 0.5f;
+        }
+    }
+    rel[0] = m1->reckonRWR[0] - m2->reckonRWR[0];
+    rel[1] = m1->reckonRWR[1] - m2->reckonRWR[1];
+    rel[2] = m1->reckonRWR[2] - m2->reckonRWR[2];
+    mat3_mul_vec3(rel, local_b, body_matrix(m2));
+    beside = local_b[2] < box[0 * 3 + 2] && local_b[2] > box[3 * 3 + 2];
+    behind = local_b[0] < box[0 * 3 + 0] && local_b[0] > box[3 * 3 + 0];
+    if (game_mode == 6 && NAT_AT(team_table, player_of(m1)->pl_car) != NAT_AT(team_table, player_of(m2)->pl_car)) {
+        c1 = player_of(m1);
+        c2 = player_of(m2);
+        if (c1->pl_weapon == 5 && m2->respawn == -1 && c1->pl_refire_time <= (f32)0 && c2->clear == 0) {
+            rel[0] = m2->reckonRWR[0] - m1->reckonRWR[0];
+            rel[1] = m2->reckonRWR[1] - m1->reckonRWR[1];
+            rel[2] = m2->reckonRWR[2] - m1->reckonRWR[2];
+            mat3_mul_vec3(rel, local_c, body_matrix(m1));
+            if (local_c[2] > 2.25f) {
+                c1->pl_refire_time = 0.3333333f;
+                c1->pl_ammo = (s8)(c1->pl_ammo - 1);
+                time = 160;
+                time = (s32)((f32)time + m1->magvel_3F0 * 7.0f);
+                pp_call_v(0x8038D3A4u, "iii", "func_8038D3A4", 3, pp_ai(nat_map_n64(c1)), pp_ai(nat_map_n64(c2)), pp_ai((u32)time));
             }
-        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 0 * 4u) - pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 0 * 4u));
-        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 1 * 4u) - pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 1 * 4u));
-        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 2 * 4u) - pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 2 * 4u));
-        mat3_mul_vec3(_fp + 12, _fp + 48, m2 + 1952 /*Model.UV*/ + 0 * 12u);
-        beside = pp_ld_f32(_fp + 48 + 2 * 4u) < pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 0 * 12u + 2 * 4u) && pp_ld_f32(_fp + 48 + 2 * 4u) > pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 3 * 12u + 2 * 4u);
-        behind = pp_ld_f32(_fp + 48 + 0 * 4u) < pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 0 * 12u + 0 * 4u) && pp_ld_f32(_fp + 48 + 0 * 4u) > pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 3 * 12u + 0 * 4u);
-        if (LD(g_game_mode) == 6 && pp_ld_s8(0x8012E67Cu + (u32)pp_ld_s8(c1 + 859 /*Car.unk35B*/) * 1u) != pp_ld_s8(0x8012E67Cu + (u32)pp_ld_s8(c2 + 859 /*Car.unk35B*/) * 1u))
-            {
-                if (pp_ld_s8(c1 + 900 /*Car.unk384*/) == 5 && pp_ld_s16(m2 + 1732 /*Model.unk6C4*/) == -1 && pp_ld_f32(c1 + 940 /*Car.unk3AC*/) <= (f32)0 && pp_ld_s8(c2 + 856 /*Car.unk358*/) == 0)
-                    {
-                        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 0 * 4u) - pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 0 * 4u));
-                        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 1 * 4u) - pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 1 * 4u));
-                        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 2 * 4u) - pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 2 * 4u));
-                        mat3_mul_vec3(_fp + 12, _fp + 60, m1 + 1952 /*Model.UV*/ + 0 * 12u);
-                        if (pp_ld_f32(_fp + 60 + 2 * 4u) > 2.25f)
-                            {
-                                pp_st_f32(c1 + 940 /*Car.unk3AC*/, 0.3333333f);
-                                pp_st_s8(c1 + 901 /*Car.unk385*/, (s8)(pp_ld_s8(c1 + 901 /*Car.unk385*/) - 1));
-                                time = 160;
-                                time = (s32)((f32)time + pp_ld_f32(m1 + 1008 /*Model.unk3F0*/) * 7.0f);
-                                pp_call_v(0x8038D3A4u, "iii", "func_8038D3A4", 3, pp_ai(c1), pp_ai(c2), pp_ai((u32)time));
-                            }
-                    }
-                else
-                    if (pp_ld_s8(c2 + 900 /*Car.unk384*/) == 5 && pp_ld_s16(m1 + 1732 /*Model.unk6C4*/) == -1 && pp_ld_f32(c2 + 940 /*Car.unk3AC*/) <= (f32)0 && pp_ld_s8(c1 + 856 /*Car.unk358*/) == 0)
-                        {
-                            if (pp_ld_f32(_fp + 48 + 2 * 4u) > 2.25f)
-                                {
-                                    pp_st_f32(c2 + 940 /*Car.unk3AC*/, 0.3333333f);
-                                    pp_st_s8(c2 + 901 /*Car.unk385*/, (s8)(pp_ld_s8(c2 + 901 /*Car.unk385*/) - 1));
-                                    time = 160;
-                                    time = (s32)((f32)time + pp_ld_f32(m2 + 1008 /*Model.unk3F0*/) * 7.0f);
-                                    pp_call_v(0x8038D3A4u, "iii", "func_8038D3A4", 3, pp_ai(c2), pp_ai(c1), pp_ai((u32)time));
-                                }
-                        }
+        } else if (c2->pl_weapon == 5 && m1->respawn == -1 && c2->pl_refire_time <= (f32)0 && c1->clear == 0) {
+            if (local_b[2] > 2.25f) {
+                c2->pl_refire_time = 0.3333333f;
+                c2->pl_ammo = (s8)(c2->pl_ammo - 1);
+                time = 160;
+                time = (s32)((f32)time + m2->magvel_3F0 * 7.0f);
+                pp_call_v(0x8038D3A4u, "iii", "func_8038D3A4", 3, pp_ai(nat_map_n64(c2)), pp_ai(nat_map_n64(c1)), pp_ai((u32)time));
             }
-        if (beside && behind)
-            {
-                ForceApart(m, m1, m2, dir);
-                return;
+        }
+    }
+    if (beside && behind) {
+        ForceApart(m, m1, m2, dir);
+        return;
+    }
+    rel[0] = m1->reckon_RWA_x - m2->reckon_RWA_x;
+    rel[1] = m1->reckon_RWA_y - m2->reckon_RWA_y;
+    rel[2] = m1->reckon_RWA_z - m2->reckon_RWA_z;
+    mat3_mul_vec3(rel, local_a, body_matrix(m2));
+    if (beside) {
+        force[2] = (f32)0;
+    } else {
+        force[2] = local_a[2] * 2.0e3f;
+        if (pos[2] > 0.0f) {
+            if (force[2] > -4.0e3f)
+                force[2] = -4.0e3f;
+        } else if (pos[2] < 0.0f) {
+            if (force[2] < 4.0e3f)
+                force[2] = 4.0e3f;
+        }
+    }
+    if (behind) {
+        force[0] = (f32)0;
+    } else {
+        force[0] = local_a[0] * 2.0e3f;
+        if (pos[0] > 0.0f) {
+            if (force[0] > -4.0e3f)
+                force[0] = -4.0e3f;
+            if (beside) {
+                rel[0] = pos[0] - box[2 * 3 + 0];
+                k = 20000;
+                rel[0] = rel[0] * ((f32)k * fabsf(rel[0]));
+                if (rel[0] < force[0])
+                    force[0] = rel[0];
             }
-        pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m1 + 1928 /*Model.RWV*/ + 0 * 4u) - pp_ld_f32(m2 + 1928 /*Model.RWV*/ + 0 * 4u));
-        pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m1 + 1928 /*Model.RWV*/ + 1 * 4u) - pp_ld_f32(m2 + 1928 /*Model.RWV*/ + 1 * 4u));
-        pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m1 + 1928 /*Model.RWV*/ + 2 * 4u) - pp_ld_f32(m2 + 1928 /*Model.RWV*/ + 2 * 4u));
-        mat3_mul_vec3(_fp + 12, _fp + 36, m2 + 1952 /*Model.UV*/ + 0 * 12u);
-        if (beside)
-            {
-                pp_st_f32(_fp + 0 + 2 * 4u, (f32)0);
+        } else if (pos[0] < 0.0f) {
+            if (force[0] < 4.0e3f)
+                force[0] = 4.0e3f;
+            if (beside) {
+                rel[0] = pos[0] - box[1 * 3 + 0];
+                k = 20000;
+                rel[0] = rel[0] * ((f32)k * fabsf(rel[0]));
+                if (rel[0] > force[0])
+                    force[0] = rel[0];
             }
-        else
-            {
-                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u) * 2.0e3f);
-                if (pp_ld_f32(pos + 2 * 4u) > 0.0f)
-                    {
-                        if (pp_ld_f32(_fp + 0 + 2 * 4u) > -4.0e3f)
-                            {
-                                pp_st_f32(_fp + 0 + 2 * 4u, -4.0e3f);
-                            }
-                    }
-                else
-                    if (pp_ld_f32(pos + 2 * 4u) < 0.0f)
-                        {
-                            if (pp_ld_f32(_fp + 0 + 2 * 4u) < 4.0e3f)
-                                {
-                                    pp_st_f32(_fp + 0 + 2 * 4u, 4.0e3f);
-                                }
-                        }
-            }
-        if (behind)
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, (f32)0);
-            }
-        else
-            {
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u) * 2.0e3f);
-                if (pp_ld_f32(pos + 0 * 4u) > 0.0f)
-                    {
-                        if (pp_ld_f32(_fp + 0 + 0 * 4u) > -4.0e3f)
-                            {
-                                pp_st_f32(_fp + 0 + 0 * 4u, -4.0e3f);
-                            }
-                        if (beside)
-                            {
-                                pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 2 * 12u + 0 * 4u));
-                                k = 20000;
-                                ({ u32 _t9 = _fp + 12 + 0 * 4u; pp_st_f32(_t9, pp_ld_f32(_t9) * ((f32)k * fabsf(pp_ld_f32(_fp + 12 + 0 * 4u)))); });
-                                if (pp_ld_f32(_fp + 12 + 0 * 4u) < pp_ld_f32(_fp + 0 + 0 * 4u))
-                                    {
-                                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-                                    }
-                            }
-                    }
-                else
-                    if (pp_ld_f32(pos + 0 * 4u) < 0.0f)
-                        {
-                            if (pp_ld_f32(_fp + 0 + 0 * 4u) < 4.0e3f)
-                                {
-                                    pp_st_f32(_fp + 0 + 0 * 4u, 4.0e3f);
-                                }
-                            if (beside)
-                                {
-                                    pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 1 * 12u + 0 * 4u));
-                                    k = 20000;
-                                    ({ u32 _t10 = _fp + 12 + 0 * 4u; pp_st_f32(_t10, pp_ld_f32(_t10) * ((f32)k * fabsf(pp_ld_f32(_fp + 12 + 0 * 4u)))); });
-                                    if (pp_ld_f32(_fp + 12 + 0 * 4u) > pp_ld_f32(_fp + 0 + 0 * 4u))
-                                        {
-                                            pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
-                                        }
-                                }
-                        }
-            }
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u) * 1.0e2f);
-        mass = (pp_ld_f32(m1 + 1476 /*Model.mass*/) + pp_ld_f32(m2 + 1476 /*Model.mass*/)) * 0.5f;
-        vec3_mul_mat3(_fp + 0, _fp + 12, m2 + 1952 /*Model.UV*/ + 0 * 12u);
-        mat3_mul_vec3(_fp + 12, _fp + 48, m1 + 1952 /*Model.UV*/ + 0 * 12u);
-        scale = pp_ld_f32(m2 + 1476 /*Model.mass*/) / mass;
-        pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 48 + 0 * 4u) * scale);
-        pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 48 + 1 * 4u) * scale);
-        pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 48 + 2 * 4u) * scale);
-        pp_st_f32(m1 + 292 /*Model.CENTERFORCE*/ + 0 * 4u, pp_ld_f32(m1 + 292 /*Model.CENTERFORCE*/ + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u));
-        pp_st_f32(m1 + 292 /*Model.CENTERFORCE*/ + 1 * 4u, pp_ld_f32(m1 + 292 /*Model.CENTERFORCE*/ + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
-        pp_st_f32(m1 + 292 /*Model.CENTERFORCE*/ + 2 * 4u, pp_ld_f32(m1 + 292 /*Model.CENTERFORCE*/ + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
-        flag = pp_ld_s8(m1 + 1996 /*Model.unk7CC*/) == 2 || pp_ld_s8(m2 + 1996 /*Model.unk7CC*/) == 2;
-        if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || vec3_length(_fp + 48) > pp_ld_f32(m1 + 1596 /*Model.unk63C*/) * 0.5f)
-            {
-                if (LD(g_game_mode) != 6 && pp_ld_s8(m1 + 1600 /*Model.unk640*/) == 0 && pp_ld_s8(c1 + 857 /*Car.unk359*/) != 2)
-                    {
-                        pp_st_s8(m1 + 1600 /*Model.unk640*/, 1);
-                    }
-            }
-        scale = pp_ld_f32(m1 + 1476 /*Model.mass*/) / mass;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * scale);
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * scale);
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * scale);
-        pp_st_f32(m2 + 292 /*Model.CENTERFORCE*/ + 0 * 4u, pp_ld_f32(m2 + 292 /*Model.CENTERFORCE*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
-        pp_st_f32(m2 + 292 /*Model.CENTERFORCE*/ + 1 * 4u, pp_ld_f32(m2 + 292 /*Model.CENTERFORCE*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
-        pp_st_f32(m2 + 292 /*Model.CENTERFORCE*/ + 2 * 4u, pp_ld_f32(m2 + 292 /*Model.CENTERFORCE*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u));
-        if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || vec3_length(_fp + 0) > pp_ld_f32(m2 + 1596 /*Model.unk63C*/) * 0.5f)
-            {
-                if (LD(g_game_mode) != 6 && pp_ld_s8(m2 + 1600 /*Model.unk640*/) == 0 && pp_ld_s8(c2 + 857 /*Car.unk359*/) != 2)
-                    {
-                        pp_st_s8(m2 + 1600 /*Model.unk640*/, 1);
-                    }
-            }
+        }
+    }
+    force[1] = local_a[1] * 1.0e2f;
+    mass = (m1->spring + m2->spring) * 0.5f;
+    vec3_mul_mat3(force, rel, body_matrix(m2));
+    mat3_mul_vec3(rel, local_b, body_matrix(m1));
+    scale = m2->spring / mass;
+    local_b[0] = local_b[0] * scale;
+    local_b[1] = local_b[1] * scale;
+    local_b[2] = local_b[2] * scale;
+    body_centre_force(m1)[0] = body_centre_force(m1)[0] - local_b[0];
+    body_centre_force(m1)[1] = body_centre_force(m1)[1] - local_b[1];
+    body_centre_force(m1)[2] = body_centre_force(m1)[2] - local_b[2];
+    flag = m1->kind == 2 || m2->kind == 2;
+    if (unk_8017A634 == 1 || (unk_8017A634 == 2 && flag) || pp_vec3_length(local_b) > m1->crashthreshold * 0.5f) {
+        if (game_mode != 6 && m1->enabled == 0 && player_of(m1)->pl_excluded != 2)
+            m1->enabled = 1;
+    }
+    scale = m1->spring / mass;
+    force[0] = force[0] * scale;
+    force[1] = force[1] * scale;
+    force[2] = force[2] * scale;
+    body_centre_force(m2)[0] = body_centre_force(m2)[0] + force[0];
+    body_centre_force(m2)[1] = body_centre_force(m2)[1] + force[1];
+    body_centre_force(m2)[2] = body_centre_force(m2)[2] + force[2];
+    if (unk_8017A634 == 1 || (unk_8017A634 == 2 && flag) || pp_vec3_length(force) > m2->crashthreshold * 0.5f) {
+        if (game_mode != 6 && m2->enabled == 0 && player_of(m2)->pl_excluded != 2)
+            m2->enabled = 1;
     }
 }
 
 PPRet pp_thunk_setFBCollisionForce(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_setFBCollisionForce(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 dir[3] = { nt_rdf(a[3].v.i), nt_rdf(a[3].v.i + 4), nt_rdf(a[3].v.i + 8) };
+    f32 pos[3] = { nt_rdf(a[4].v.i), nt_rdf(a[4].v.i + 4), nt_rdf(a[4].v.i + 8) };
+
+    pp_setFBCollisionForce((Car *)nat_ptr(a[0].v.i), (Car *)nat_ptr(a[1].v.i), (Car *)nat_ptr(a[2].v.i), dir, pos);
     return r;
 }
 const PPPortInfo pp_info_setFBCollisionForce = { "setFBCollisionForce", 0x800CE358u, "iiiii", 'v', 32, pp_thunk_setFBCollisionForce, 'g' };

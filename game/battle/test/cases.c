@@ -21,14 +21,12 @@
 static void wr32(uint32_t a, uint32_t v) { WU32(a, v); }
 
 /* ---------------- adapters (register args -> decompiled C) ---------------- */
-static CandRet ad_CA24(MipsCpu *c) { b_8038CA24_player_battle_reset((s32)R32(c, 4)); return (CandRet){0, 0}; }
 static CandRet ad_D1A8(MipsCpu *c) { (void)c; b_8038D1A8_init_fx_pools(); return (CandRet){0, 0}; }
 static CandRet ad_D328(MipsCpu *c)
 {   /* IPA: s1 res, s2, s3, s4 */
     u32 v = b_8038D328_fx_create((s32)R32(c, 17), R32(c, 18), R32(c, 19), (s32)R32(c, 20));
     return (CandRet){ v, 0 };
 }
-static CandRet ad_D3A4(MipsCpu *c) { b_8038D3A4_apply_damage(R32(c, 4), R32(c, 5), (s32)R32(c, 6)); return (CandRet){0, 0}; }
 static CandRet ad_D798(MipsCpu *c)
 {
     b_8038D798_radial_damage(R32(c, 4), R32(c, 5), (s32)R32(c, 6), u2f(R32(c, 7)),
@@ -57,7 +55,6 @@ static CandRet ad_CB20(MipsCpu *c) { (void)c; b_8038CB20(); return (CandRet){0, 
 static CandRet ad_A8CC(MipsCpu *c) { (void)c; b_8038A8CC_scorch_reset(); return (CandRet){0, 0}; }
 static CandRet ad_A95C(MipsCpu *c) { b_8038A95C_hud_release((s32)R32(c, 20)); return (CandRet){0, 0}; }
 static CandRet ad_AA14(MipsCpu *c) { b_8038AA14_lock_release((s32)R32(c, 4)); return (CandRet){0, 0}; }
-static CandRet ad_C910(MipsCpu *c) { b_8038C910_hud_attach((s32)R32(c, 4)); return (CandRet){0, 0}; }
 
 static CandRet ad_908D0(MipsCpu *c) { (void)c; b_803908D0_battle_init(); return (CandRet){0, 0}; }
 /* batch 13 (lane C): battle_init with its outputs poisoned first:
@@ -887,19 +884,11 @@ static void s_914b4_pos(MipsCpu *c) { cpu_set_args(c, 0, 1, 5, 0); }
 static void s_914b4_neg(MipsCpu *c) { cpu_set_args(c, 1, 0, 0xFFFFFFFF, 0); }
 
 const Case g_cases[] = {
-    { "CA24_p0_battle",      "battle_k2.bin.gz",    0x8038CA24, 0, 0, s_p0,   ad_CA24, RET_NONE },
-    { "CA24_p1_race",        "race_t1.bin.gz",      0x8038CA24, 0, 0, s_p1,   ad_CA24, RET_NONE },
     { "D1A8_direct",         "battle_start.bin.gz", 0x8038D1A8, 0, 0, s_none, ad_D1A8, RET_NONE },
     { "D1A8_dirty",          "battle_start.bin.gz", 0x8038D1A8, 0, 0, s_d1a8_dirty, ad_D1A8, RET_NONE, 64 },
     { "D1A8_dirty_k2",       "battle_k2.bin.gz",    0x8038D1A8, 0, 0, s_d1a8_dirty, ad_D1A8, RET_NONE, 64 },
     { "D328_transform",      "battle_k2.bin.gz",    0x8038D328, 0, 0, s_d328_xf,   ad_D328, RET_V0 },
     { "D328_no_transform",   "battle_k3.bin.gz",    0x8038D328, 0, 0, s_d328_noxf, ad_D328, RET_V0 },
-    { "D3A4_hit",            "battle_start.bin.gz", 0x8038D3A4, 0, 0, s_d3a4_hit,    ad_D3A4, RET_NONE },
-    { "D3A4_armour",         "battle_start.bin.gz", 0x8038D3A4, 0, 0, s_d3a4_armour, ad_D3A4, RET_NONE },
-    { "D3A4_kill",           "battle_k7.bin.gz",    0x8038D3A4, 0, 0, s_d3a4_kill,   ad_D3A4, RET_NONE },
-    { "D3A4_self",           "battle_start.bin.gz", 0x8038D3A4, 0, 0, s_d3a4_self,   ad_D3A4, RET_NONE },
-    { "D3A4_dead",           "battle_start.bin.gz", 0x8038D3A4, 0, 0, s_d3a4_dead,   ad_D3A4, RET_NONE },
-    { "D3A4_wrap",           "battle_start.bin.gz", 0x8038D3A4, 0, 0, s_d3a4_wrap,   ad_D3A4, RET_NONE },
     { "D798_c974_contract",  "battle_k2.bin.gz",    0x8038D798, 0, 0, s_d798_p1,     ad_D798, RET_NONE },
     { "D798_offset_blast",   "battle_k3.bin.gz",    0x8038D798, 0, 0, s_d798_off,    ad_D798, RET_NONE },
     { "D798_shield_front",   "battle_k3.bin.gz",    0x8038D798, 0, 0, s_d798_shield, ad_D798, RET_NONE },
@@ -1179,9 +1168,6 @@ const Case g_cases[] = {
     { "AA14_p0",             "battle_k2.bin.gz",    0x8038AA14, 0, 0, s_p0, ad_AA14, RET_NONE },
     { "AA14_live_handle",    "battle_k3.bin.gz",    0x8038AA14, 0, 0, s_aa14_live, ad_AA14, RET_NONE },
     { "AA14_p1",             "fl_k4_007.bin.gz",    0x8038AA14, 0, 0, s_p1, ad_AA14, RET_NONE },
-    { "C910_p0_busy",        "battle_k2.bin.gz",    0x8038C910, 0, 0, s_p0, ad_C910, RET_NONE },
-    { "C910_p0_attach",      "battle_k2.bin.gz",    0x8038C910, 0, 0, s_c910_free0, ad_C910, RET_NONE },
-    { "C910_p1_attach",      "battle_start.bin.gz", 0x8038C910, 0, 0, s_c910_free1, ad_C910, RET_NONE },
     { "908D0_battle",        "battle_k2.bin.gz",    0x803908D0, 0, 0, s_none, ad_908D0, RET_NONE },
     { "908D0_race",          "race_t1.bin.gz",      0x803908D0, 0, 0, s_none, ad_908D0, RET_NONE },
     { "908D0_poison_battle_k2", "battle_k2.bin.gz", 0x803908D0, 0, 0, s_908d0_poison, ad_908D0, RET_NONE },

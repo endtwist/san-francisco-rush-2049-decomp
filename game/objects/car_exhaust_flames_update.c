@@ -16,11 +16,16 @@
  *
  * ROM: 0x800930A4 (2684 bytes)  car_exhaust_flames_update
  * ROM: none (C helper)  et_rand
+ *
+ * Native: the three flame models are the car part slot's ids 1 to 3 (CarPartSlot), their scene objects SceneObj records made at the address of the model's obj word (a
+ * matrix and a translation), the source the object of id 0; the car is a CarData (scale_374, mph_F8_, the flags), its state a Car (throttle, rpm, respawn). The colour
+ * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are registry calls with the objects' addresses.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "records.h"
 
 static s32 pp_et_rand(void);
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
@@ -28,179 +33,124 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
 static /* et_rand @ 0x00000000 */
 s32 pp_et_rand(void)
 {
-    {
-        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
-        return (LD(g_seed) >> 16) & 32767;
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
+    return (seed.unk_0_0 >> 16) & 32767;
+}
+
+static SceneObj *scene_obj_of(s32 handle)
+{
+    return (SceneObj *)nat_obj_at(NAT_SID_SceneObj, NAT_AT(models, (s16)handle).obj);
+}
+
+/* the scale of the flame matrix rows: one component of the car's scale vector, flickering by the random generator */
+static void settle_scale(f32 *scale, f32 centre, f32 range, f32 low_gate, f32 floor_)
+{
+    if (*scale < low_gate) {
+        *scale = centre - ((f32)pp_et_rand() * range) / 32768.0f;
+    } else {
+        *scale = *scale - (((f32)pp_et_rand() * 0.025f) / 32768.0f + 0.01f);
+        if (*scale < floor_)
+            *scale = floor_;
     }
 }
 
 /* car_exhaust_flames_update @ 0x800930A4 */
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
 {
-    PP_FRAME(_fp, 32);
-    {
-        u32 mdl;
-        u32 car;
-        u32 st;
-        u32 src;
-        s32 big;
-        f32 lim;
-        f32 step;
-        f32 base;
-        f32 floor_;
-        f32 f;
-        f32 g;
-        f32 h;
-        pp_copy(_fp + 0, 0x8011B464u, 4u);
-        if (hidden)
-            {
-                mdl = 0x80139320u + (u32)idx * 64u;
-                scene_node_hide(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), 1, 15);
-                scene_node_hide(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), 1, 15);
-                scene_node_hide(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), 1, 15);
-                return;
-            }
-        mdl = 0x80139320u + (u32)idx * 64u;
-        scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), 0, 15);
-        scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), 0, 15);
-        scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), 0, 15);
-        if (LD(g_game_mode) == 2 && idx > 0)
-            {
-                pp_st_u8(_fp + 0 + 0 /*.b*/ + 3 * 1u, 128);
-            }
-        else
-            if (LD(g_game_mode) == 6 && (LD(game_car, idx, pl_flags) & 1))
-                {
-                    pp_st_u8(_fp + 0 + 0 /*.b*/ + 3 * 1u, LD(game_car, idx, pl_armour_alpha));
-                }
-        ST(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), v3C, pp_ld_u32(_fp + 0 + 0 /*.w*/));
-        ST(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), v3C, pp_ld_u32(_fp + 0 + 0 /*.w*/));
-        ST(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), v3C, pp_ld_u32(_fp + 0 + 0 /*.w*/));
-        car = 0x80152818u + (u32)idx * 952u;
-        src = LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 0 * 4u), obj);
-        pp_st_f32(_fp + 4 + 0 * 4u, (pp_ld_f32(src + 0 /*Node.m*/ + 3 * 4u) + pp_ld_f32(src + 0 /*Node.m*/ + 3 * 4u)) + pp_ld_f32(src + 36 /*Node.t*/ + 0 * 4u));
-        pp_st_f32(_fp + 4 + 1 * 4u, (pp_ld_f32(src + 0 /*Node.m*/ + 4 * 4u) + pp_ld_f32(src + 0 /*Node.m*/ + 4 * 4u)) + pp_ld_f32(src + 36 /*Node.t*/ + 1 * 4u));
-        pp_st_f32(_fp + 4 + 2 * 4u, (pp_ld_f32(src + 0 /*Node.m*/ + 5 * 4u) + pp_ld_f32(src + 0 /*Node.m*/ + 5 * 4u)) + pp_ld_f32(src + 36 /*Node.t*/ + 2 * 4u));
-        pp_st_f32(_fp + 4 + 0 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 6 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 0 * 4u));
-        pp_st_f32(_fp + 4 + 1 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 7 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 1 * 4u));
-        pp_st_f32(_fp + 4 + 2 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 8 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 2 * 4u));
-        pp_st_u32(_fp + 16 + 0 * 4u, LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), obj));
-        mat3_copy(src, pp_ld_u32(_fp + 16 + 0 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
-        pp_st_u32(_fp + 16 + 1 * 4u, LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), obj));
-        mat3_copy(src, pp_ld_u32(_fp + 16 + 1 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
-        pp_st_u32(_fp + 16 + 2 * 4u, LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), obj));
-        mat3_copy(src, pp_ld_u32(_fp + 16 + 2 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
-        pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
-        big = 0;
-        if (LD(g_game_mode) == 6 && pp_ld_s8(car + 900 /*Car.b384*/) == 3)
-            {
-                big = 1;
-                pp_st_f32(car + 884 /*Car.scale*/ + 0 * 4u, 0.1f);
-                pp_st_f32(car + 884 /*Car.scale*/ + 1 * 4u, 0.1f);
-                pp_st_f32(car + 884 /*Car.scale*/ + 2 * 4u, 0.2f);
-            }
-        else
-            if ((pp_ld_s16(car + 248 /*Car.sF8*/) >> 2) < 0)
-                {
-                    pp_st_f32(car + 884 /*Car.scale*/ + 0 * 4u, 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f);
-                    pp_st_f32(car + 884 /*Car.scale*/ + 1 * 4u, 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f);
-                    pp_st_f32(car + 884 /*Car.scale*/ + 2 * 4u, 0.55f - ((f32)pp_et_rand() * 0.1f) / 32768.0f);
-                }
-            else
-                {
-                    st = 0x8014A250u + (u32)idx * 2056u;
-                    if (LDR(Car, st, throttle) < 0.1f)
-                        {
-                            if (pp_ld_f32(car + 884 /*Car.scale*/ + 0 * 4u) < 0.28f)
-                                {
-                                    pp_st_f32(car + 884 /*Car.scale*/ + 0 * 4u, 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f);
-                                }
-                            else
-                                {
-                                    ({ u32 _t1 = car + 884 /*Car.scale*/ + 0 * 4u; pp_st_f32(_t1, pp_ld_f32(_t1) - (((f32)pp_et_rand() * 0.025f) / 32768.0f + 0.01f)); });
-                                    if (pp_ld_f32(car + 884 /*Car.scale*/ + 0 * 4u) < 0.2f)
-                                        pp_st_f32(car + 884 /*Car.scale*/ + 0 * 4u, 0.2f);
-                                }
-                            if (pp_ld_f32(car + 884 /*Car.scale*/ + 1 * 4u) < 0.28f)
-                                {
-                                    pp_st_f32(car + 884 /*Car.scale*/ + 1 * 4u, 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f);
-                                }
-                            else
-                                {
-                                    ({ u32 _t2 = car + 884 /*Car.scale*/ + 1 * 4u; pp_st_f32(_t2, pp_ld_f32(_t2) - (((f32)pp_et_rand() * 0.025f) / 32768.0f + 0.01f)); });
-                                    if (pp_ld_f32(car + 884 /*Car.scale*/ + 1 * 4u) < 0.2f)
-                                        pp_st_f32(car + 884 /*Car.scale*/ + 1 * 4u, 0.2f);
-                                }
-                            if (pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u) < 0.58f)
-                                {
-                                    pp_st_f32(car + 884 /*Car.scale*/ + 2 * 4u, 0.55f - ((f32)pp_et_rand() * 0.1f) / 32768.0f);
-                                }
-                            else
-                                {
-                                    ({ u32 _t3 = car + 884 /*Car.scale*/ + 2 * 4u; pp_st_f32(_t3, pp_ld_f32(_t3) - (((f32)pp_et_rand() * 0.025f) / 32768.0f + 0.01f)); });
-                                    if (pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u) < 0.5f)
-                                        pp_st_f32(car + 884 /*Car.scale*/ + 2 * 4u, 0.5f);
-                                }
-                        }
-                    else
-                        {
-                            f = ((f32)pp_ld_s16(st + 2000 /*CarState.s7D0*/) * 1.35f) / 1.0e4f + 0.2f;
-                            if (f > 1.0f)
-                                f = 1.0f;
-                            pp_st_f32(car + 884 /*Car.scale*/ + 0 * 4u, f - ((f32)pp_et_rand() * 0.15f) / 32768.0f);
-                            pp_st_f32(car + 884 /*Car.scale*/ + 1 * 4u, f - ((f32)pp_et_rand() * 0.15f) / 32768.0f);
-                            f = (f32)pp_ld_s16(st + 2000 /*CarState.s7D0*/) / 1.0e4f + 0.5f;
-                            if (f > 1.0f)
-                                f = 1.0f;
-                            pp_st_f32(car + 884 /*Car.scale*/ + 2 * 4u, f - ((f32)pp_et_rand() * 0.1f) / 32768.0f);
-                        }
-                }
-        ({ u32 _t4 = pp_ld_u32(_fp + 16 + 0 * 4u) + 0 /*Node.m*/ + 6 * 4u; pp_st_f32(_t4, pp_ld_f32(_t4) * pp_ld_f32(car + 884 /*Car.scale*/ + 0 * 4u)); });
-        ({ u32 _t5 = pp_ld_u32(_fp + 16 + 0 * 4u) + 0 /*Node.m*/ + 7 * 4u; pp_st_f32(_t5, pp_ld_f32(_t5) * pp_ld_f32(car + 884 /*Car.scale*/ + 0 * 4u)); });
-        ({ u32 _t6 = pp_ld_u32(_fp + 16 + 0 * 4u) + 0 /*Node.m*/ + 8 * 4u; pp_st_f32(_t6, pp_ld_f32(_t6) * pp_ld_f32(car + 884 /*Car.scale*/ + 0 * 4u)); });
-        ({ u32 _t7 = pp_ld_u32(_fp + 16 + 1 * 4u) + 0 /*Node.m*/ + 6 * 4u; STR(hud_options_20748, _t7, node_m1_6, LDR(hud_options_20748, _t7, node_m1_6) * pp_ld_f32(car + 884 /*Car.scale*/ + 1 * 4u)); });
-        ({ u32 _t8 = pp_ld_u32(_fp + 16 + 1 * 4u) + 0 /*Node.m*/ + 7 * 4u; STR(hud_options_20752, _t8, node_m1_7, LDR(hud_options_20752, _t8, node_m1_7) * pp_ld_f32(car + 884 /*Car.scale*/ + 1 * 4u)); });
-        ({ u32 _t9 = pp_ld_u32(_fp + 16 + 1 * 4u) + 0 /*Node.m*/ + 8 * 4u; STR(hud_options_20756, _t9, node_m1_8, LDR(hud_options_20756, _t9, node_m1_8) * pp_ld_f32(car + 884 /*Car.scale*/ + 1 * 4u)); });
-        if (big)
-            {
-                mat3_scale(pp_ld_u32(_fp + 16 + 2 * 4u), pp_ld_u32(_fp + 16 + 2 * 4u), pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u));
-            }
-        else
-            {
-                ({ u32 _t10 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 0 * 4u; STR(hud_options_20772, _t10, node_m2_0, LDR(hud_options_20772, _t10, node_m2_0) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
-                ({ u32 _t11 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 1 * 4u; STR(hud_options_20776, _t11, node_m2_1, LDR(hud_options_20776, _t11, node_m2_1) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
-                ({ u32 _t12 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 2 * 4u; STR(hud_options_20780, _t12, node_m2_2, LDR(hud_options_20780, _t12, node_m2_2) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
-                ({ u32 _t13 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 3 * 4u; STR(hud_options_20784, _t13, node_m2_3, LDR(hud_options_20784, _t13, node_m2_3) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
-                ({ u32 _t14 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 4 * 4u; STR(hud_options_20788, _t14, node_m2_4, LDR(hud_options_20788, _t14, node_m2_4) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
-                ({ u32 _t15 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 5 * 4u; STR(hud_options_20792, _t15, node_m2_5, LDR(hud_options_20792, _t15, node_m2_5) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
-            }
-        if (LD(g_game_mode) == 6 && LD(cars, idx, respawn) >= 0)
-            {
-                ({ u32 _t16 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t16, pp_ld_u32(_t16) | 2147483648u); });
-                ({ u32 _t17 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t17, pp_ld_u32(_t17) | 2147483648u); });
-                ({ u32 _t18 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t18, pp_ld_u32(_t18) | 2147483648u); });
-            }
-        else
-            if (pp_ld_s8(0x80140418u) != 0 || (pp_ld_u32(car + 232 /*Car.flagsE8*/) & 8))
-                {
-                    ({ u32 _t19 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t19, pp_ld_u32(_t19) ^ 2147483648u); });
-                    ({ u32 _t20 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t20, pp_ld_u32(_t20) ^ 2147483648u); });
-                    ({ u32 _t21 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t21, pp_ld_u32(_t21) ^ 2147483648u); });
-                }
-            else
-                {
-                    ({ u32 _t22 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t22, pp_ld_u32(_t22) & 2147483647); });
-                    ({ u32 _t23 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t23, pp_ld_u32(_t23) & 2147483647); });
-                    ({ u32 _t24 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t24, pp_ld_u32(_t24) & 2147483647); });
-                }
+    CarPartSlot *mdl = &NAT_AT(car_part_slots, idx);
+    CarData *car;
+    Car *st;
+    SceneObj *src;
+    SceneObj *flame[3];
+    u32 colour;
+    s32 big;
+    s32 j;
+    f32 pos[3];
+    f32 f;
+
+    colour = arr_8011B438[11];
+    if (hidden) {
+        scene_node_hide(mdl->id_0[1], 1, 15);
+        scene_node_hide(mdl->id_0[2], 1, 15);
+        scene_node_hide(mdl->id_0[3], 1, 15);
+        return;
+    }
+    scene_node_show(mdl->id_0[1], 0, 15);
+    scene_node_show(mdl->id_0[2], 0, 15);
+    scene_node_show(mdl->id_0[3], 0, 15);
+    if (game_mode == 2 && idx > 0) {
+        colour = (colour & ~0xFFu) | 128u;
+    } else if (game_mode == 6 && (NAT_AT(game_car, idx).pl_flags & 1)) {
+        colour = (colour & ~0xFFu) | (u32)NAT_AT(game_car, idx).pl_armour_alpha;
+    }
+    NAT_AT(models, (s16)mdl->id_0[1]).v3C = colour;
+    NAT_AT(models, (s16)mdl->id_0[2]).v3C = colour;
+    NAT_AT(models, (s16)mdl->id_0[3]).v3C = colour;
+    car = &NAT_AT(game_car, idx);
+    src = scene_obj_of(mdl->id_0[0]);
+    for (j = 0; j < 3; j++)
+        pos[j] = (src->m[3 + j] + src->m[3 + j]) + src->t[j];
+    for (j = 0; j < 3; j++)
+        pos[j] = src->m[6 + j] * -5.6f + pos[j];
+    for (j = 0; j < 3; j++) {
+        flame[j] = scene_obj_of(mdl->id_0[j + 1]);
+        mat3_copy(nat_map_n64(src), nat_map_n64(flame[j]));
+        flame[j]->t[0] = pos[0];
+        flame[j]->t[1] = pos[1];
+        flame[j]->t[2] = pos[2];
+    }
+    big = 0;
+    if (game_mode == 6 && car->pl_weapon == 3) {
+        big = 1;
+        car->scale_374[0] = 0.1f;
+        car->scale_374[1] = 0.1f;
+        car->scale_374[2] = 0.2f;
+    } else if ((car->mph_F8_ >> 2) < 0) {
+        car->scale_374[0] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+        car->scale_374[1] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+        car->scale_374[2] = 0.55f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;
+    } else {
+        st = &NAT_AT(cars, idx);
+        if (st->throttle < 0.1f) {
+            settle_scale(&car->scale_374[0], 0.25f, 0.15f, 0.28f, 0.2f);
+            settle_scale(&car->scale_374[1], 0.25f, 0.15f, 0.28f, 0.2f);
+            settle_scale(&car->scale_374[2], 0.55f, 0.1f, 0.58f, 0.5f);
+        } else {
+            f = ((f32)st->rpm * 1.35f) / 1.0e4f + 0.2f;
+            if (f > 1.0f)
+                f = 1.0f;
+            car->scale_374[0] = f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+            car->scale_374[1] = f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+            f = (f32)st->rpm / 1.0e4f + 0.5f;
+            if (f > 1.0f)
+                f = 1.0f;
+            car->scale_374[2] = f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;
+        }
+    }
+    flame[0]->m[6] = flame[0]->m[6] * car->scale_374[0];
+    flame[0]->m[7] = flame[0]->m[7] * car->scale_374[0];
+    flame[0]->m[8] = flame[0]->m[8] * car->scale_374[0];
+    flame[1]->m[6] = flame[1]->m[6] * car->scale_374[1];
+    flame[1]->m[7] = flame[1]->m[7] * car->scale_374[1];
+    flame[1]->m[8] = flame[1]->m[8] * car->scale_374[1];
+    if (big) {
+        mat3_scale(nat_map_n64(flame[2]), nat_map_n64(flame[2]), car->scale_374[2]);
+    } else {
+        for (j = 0; j < 6; j++)
+            flame[2]->m[j] = flame[2]->m[j] * car->scale_374[2];
+    }
+    if (game_mode == 6 && NAT_AT(cars, idx).respawn >= 0) {
+        NAT_AT(models, (s16)mdl->id_0[1]).flags |= 2147483648u;
+        NAT_AT(models, (s16)mdl->id_0[2]).flags |= 2147483648u;
+        NAT_AT(models, (s16)mdl->id_0[3]).flags |= 2147483648u;
+    } else if (unk_801403DC.unk_3C != 0 || (car->flags_E8 & 8)) {
+        NAT_AT(models, (s16)mdl->id_0[1]).flags ^= 2147483648u;
+        NAT_AT(models, (s16)mdl->id_0[2]).flags ^= 2147483648u;
+        NAT_AT(models, (s16)mdl->id_0[3]).flags ^= 2147483648u;
+    } else {
+        NAT_AT(models, (s16)mdl->id_0[1]).flags &= 2147483647u;
+        NAT_AT(models, (s16)mdl->id_0[2]).flags &= 2147483647u;
+        NAT_AT(models, (s16)mdl->id_0[3]).flags &= 2147483647u;
     }
 }
 

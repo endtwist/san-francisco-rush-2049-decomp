@@ -2054,3 +2054,53 @@ callee replay writes (`attract_text_draw`, `pause_panel_setup`: the known catego
 - `audio_options_draw`: seeds and the `audio_options` members for the four rows; the callee `audio_options_slide_draw` is converted by another lane.
 - the ghost chain `ghost_slot_bind`, `ghost_load_inflate`, `pak_ghost_compress`, `ghost_slot_bind_back_select` (no session calls them) and `pak_note_scan` (calls `pak_poll`): the pak payload model (`h` / `arg0` interior pointers, the code-bit cursor 0x80116FE4) has no decided pointee, so none of the four can be typed.
 - `highscore_name_entry_draw` (0x80104704, `fe10_ptend.c`): not started; `postrace_screen_draw` calls it through the registry.
+
+## Round 4, U6-objects-race-battle (branch `native/r4-U6-objects-race-battle`, from `native/loop`)
+
+Assignment: the five ROM-only battle overlay functions and 9 owned units. **Converted and verified: 14 of 14** (5 callee functions, 9 of the 9 units). `schedule.py`: 85 units to convert (was 94). Recorded on a reference tree (the merge base `c6757b7a` with
+the `PP_CALLREC` files of `native/loop`, 22 sessions; `battle/prod/bx_ext_pp.c` of that scratch tree also names the registry signatures of six callees so that seeds make the calls the sessions made): 12 of the 14 functions have recorded calls (`debris_object_update`
+and `battle_apply_damage` have none). Every converted function passes diffcheck over its recorded cases, its seeds and 24 perturbed variants of every case; each variant that leaves the function's domain (an index outside a native table, a pointer word that
+names no native object) is listed by hash with the reason in `tools/native/evidence/r4-U6-skips.tsv`.
+
+| function | ROM | file | cases (all) | seeds | mutation (`--per 12`, `--per 30` where marked) |
+|---|---|---|---:|---|---|
+| `battle_player_reset` | 0x8038CA24 | `battle/battle_player_reset.c` | 34 | recorded only | 1 of 1 |
+| `battle_apply_damage` | 0x8038D3A4 | `battle/battle_apply_damage.c` | 6,734 | `r4_u6_battle_apply_damage.py` (3,476: every branch) | 5 of 6 = 83% |
+| `battle_hud_attach` | 0x8038C910 | `battle/battle_hud_attach.c` | 649 | `r4_u6_battle_hud_attach.py` (172) | 1 of 1 |
+| `battle_scorch_place` | 0x8038A408 | `battle/battle_scorch_place.c` | 753 | `r4_u6_battle_scorch_place.py` (106: gates, hit patterns, pair limits, ring) | 12 of 12 |
+| `fe_car_slots_reset` | 0x8039156C | `frontend/fe_car_slots_reset.c` | 2 | recorded only | 2 of 2 |
+| `car_slots_shuffle_load` | 0x800BB140 | `cars/car_slots_shuffle_load.c` | 932 | `r4_u6_car_slots_shuffle_load.py` (842: a model of the original's loop; room thresholds) | 10 of 12 = 83% |
+| `AnimateTrackMap` | 0x80109468 | `hud/AnimateTrackMap.c` | 81 | recorded only | 11 of 12 = 92% |
+| `race_car_reset_check` | 0x800CF69C | `race/race_car_reset_check.c` | 3,262 | `r4_u6_race_car_reset_check.py` (180: first loop boundaries) | 25 of 28 = 89% (`--per 30`) |
+| `RaceStateMachine_Update` | 0x800DB81C | `race/RaceStateMachine_Update.c` | 5,802 | `r4_u6_race_state_machine.py` (900 of 900 accepted by the reference) | 12 of 12 |
+| `explosion_flipbook_update` | 0x800908A0 | `objects/explosion_flipbook_update.c` | 779 | recorded only | 10 of 12 = 83% |
+| `setFBCollisionForce` | 0x800CE358 | `physics/setFBCollisionForce.c` | 613 | recorded only | 24 of 30 = 80% (`--per 30`) |
+| `debris_object_update` | 0x8010E4E4 | `objects/debris_object_update.c` | 2,232 | `r4_u6_debris_object_update.py` (168 of 168) | 9 of 11 = 82% (1 equivalent) |
+| `car_exhaust_flames_update` | 0x800930A4 | `objects/car_exhaust_flames_update.c` | 553 | recorded only | 10 of 12 = 83% |
+| `race_prepare_step` | 0x800FB2C8 | `render/race_prepare_step.c` | 1,973 | `r4_u6_race_prepare_step.py` (215 of 215 accepted by the reference: restart, first call with and without the HUD, venue not ready, countdown, fog, modes 6 and 4) | 12 of 12 |
+
+All 14 mutation entries are archived (`tools/port/data/mutation`, `"via": "native-diffcheck"`, sha256 of the source current).
+
+**Hand ports out of the battle translation unit.** The four battle overlay functions and `fe_car_slots_reset` live in files of their own (the way `pak_error_box` left `fe10_ptpak.c`); `battle_adapters.c` and `fe10_carfns1.c` list their `pp_info_*` entries, `playthru_adapters.mk` / `fe10_adapters.mk`
+list the files. The remaining battle code reaches `battle_apply_damage` through the registry (`battle.h`, `ext_call4`), and the oracle cases of the removed functions are gone from `game/battle/test` (`test.sh`: the other cases and the 14-frame trace still pass); `test_fe10.sh` links `fe_car_slots_reset.c` and defers its kind `car_156c`
+(6 cases) to the switch. The overlay dispatch of the old hand port (image B resident or not) does not exist in the native form.
+
+**Model rows** (`heap_types.spec`, regenerated; `ser_test` and the serializer round trip re-run, below): `BattleLock` (268 bytes x 4 from 0x80399120: five handle words, flash time) and `BattleHud` (328 bytes x 4 from 0x80399550: five handles, centre marker, flag, frame, timer) replace the s16 views of the
+state map; `MountRow` / `MountVec` (156-byte rows of 13 vectors from 0x803943A4; the generated `mount_tab` had 168-byte records); `ScorchRing` (0x80399A70: full flag, next slot, 25 poly record pointers, sprite id); `SceneObj` (heap record: the nine matrix floats and the translation behind `ModelRec.obj`); `TexAnimModel.pos` (+56). The HUD
+draw record of a player is slot 20 of its `car_slots_N` table (CarSlot: state, handle, index, time, cb): no new member.
+
+**Verification notes.**
+- `battle_scorch_place`, `race_car_reset_check` (and `debris_object_update`) hand locals to callees that are not converted: the replay stages the floats into the original's frame cells and reads the results from them (`nat_stage.h`); `race_car_reset_check` takes the road descriptors and route points as the thunk-gathered views of `nat_track_b6.h`.
+- `setFBCollisionForce` calls `mat3_mul_vec3`, `vec3_mul_mat3`, `vec3_length` and `ForceApart` directly (`dc-direct`); its three vector copy loops are unrolled (the `i < 3` to `<= 3` mutants write past a local array and are invisible to the harness).
+- `AnimateTrackMap`: the original's search of the road descriptors for point i sat under `i >= map_net` inside a loop that runs while `i < map_net`; it never ran and is not carried over (the opaque row `AnimateTrackMap.c:83` and the three `race_car_reset_check.c` rows are rewritten: typed views).
+- `explosion_flipbook_update` hands over the three floats of the scene object's translation from the thunk (`models[handle].obj + 36`): the `models.obj` word stays an address word (U2 decides its pointee); `car_exhaust_flames_update` makes the scene objects with `nat_obj_at(NAT_SID_SceneObj, models[id].obj)` and does not retype the word.
+- A skip list by hash for every perturbed variant that is outside the function's domain: `RaceStateMachine_Update` 858 (a player index outside the four records, or the level object list head moved to a word that is no object), `battle_apply_damage` 803, `battle_scorch_place` 359, `battle_hud_attach` 36, `race_car_reset_check` 22, `debris_object_update` 10, `setFBCollisionForce` 8,
+  `explosion_flipbook_update` 7, `battle_player_reset` 5.
+- Seeds that pass through the reference (`seed_cases.py`): a scenario whose callee log differs from the reference's run is dropped by the harness; accepted: apply_damage 3,212 of 3,476, scorch_place 64 of 106, hud_attach 104 of 172, shuffle_load 842 of 842, race_state_machine 900 of 900, debris 168 of 168, race_car_reset_check 174 of 180.
+
+**`race_prepare_step`** (0x800FB2C8, 2,356 bytes; 22 recorded calls, 20 repeats of another). Its model needs were one block: the fog colour rows `0x80114658 + 3 * old_trans[4].unlocked` (`heap_types.spec`: `FogColor` and `extend battle_state` with `fog`, 19 rows of three bytes, the bound the original keeps the track slot under; +45 mapped bytes). Everything else was in the model: the field of view scale is the float `unk_80154188.unk_0_f32` (the record one past the last car: 0x80154188, not a new member), `scene_801613B8.view_scale`, `rr_count` with `hi16_get` / `hi16_set` (the halfword count is its upper half), the order tables `rr_list` / `ai_list`, `track_801527A4.sched_row` / `ai_cursor`, `arr_801439F8`, the top byte of `repeat[4].buttons`, the player's car slot `players[i].raw_0`, `stunt_scores` / `stunt_tricks` / `score_grid` / `team_kills` cleared by the C `memset` (`dc-inline: 0x80002790`). The callees stay registry calls (`rom_calls.h` macros, `pp_call_v` for four without a macro: `race_load_slots_reset`, `props_render`, `world_physics_tick`, `ovl_803908D0`); the sound command byte uses `SndCmdSlot.kind` as in `RaceStateMachine_Update`. The opaque row `race_prepare_step.c:47` left `opaque_hand.tsv`. Diffcheck: the 22 recorded cases and 215 seeds (a model of the original's flow that writes the entry words and the callee log; the reference accepted all 215) pass, with 24 perturbed variants per case 1,973 cases pass (4,170 tried, 1,977 valid); 12 variants are listed in `r4-U6-skips.tsv` (a table slot or car / slot record outside its native table, or a word in a byte of the cleared stunt records that the model has no member for). Mutation `--per 12`: 12 of 12 killed (30 executed sites, none equivalent).
+
+**Gates (measured on the final tree, after `race_prepare_step` and its model row):** `tools/native/core_tests.sh`: `ser_test` 4 random images, 0 bad bytes, 3,463,693 mapped bytes in 7,112 ranges, one home per byte; `nested_test`, `tree_test`, `heap_test`, `res_test`, `platform_test`
+(695,536 checks, 0 failed), `codec_check` (deflate 134/134, lzss 48/48), `sample_test`: pass. G-ram `--native-head` (head = the merge base's `game/` with this tree's `game/native/`, base = the merge base with the `PP_CALLREC` files): **22 of 22 sessions identical in every field, 140,876 fields, 951 s**.
+`make -C game/runtime regcheck`: 0 errors (1,172 registry entries, 240 hand entries, 43 allow-listed; three `INLSIG` lines for native signatures, none needed for `race_prepare_step`, whose signature is unchanged). Syntax-only compile of the 1,077 files that include `native/types.h` (and `battle_adapters.c` / `fe10_carfns1.c`): 0 errors.
+`game/battle/test.sh`: the remaining cases and the 14-frame trace pass; `game/frontend/test_fe10.sh`: PASS (the six `car_156c` cases deferred to the switch). The world-batch oracle (`game/tests/oracle_world`, which links `race_prepare_step.c`) is deferred to the switch by `native_defer_suite`. `make prodcheck` did not link in this environment (zlib symbols of `nat_host.o`: the link line has no `-lz`; not touched by this task). `game/run_all.sh` was not run.

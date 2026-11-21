@@ -3,134 +3,147 @@
  * race slots.
  *
  * With force non-zero, only calls fe_car_slots_reset (overlay ROM
- * 0x8039156C) and returns. Otherwise walks the 13 slots (table
- * 0x80153E88, 8 bytes each; model ids at 0x80142B08). For a slot below 6
+ * 0x8039156C) and returns. Otherwise walks the 13 slots (slots[], the
+ * model ids loaded for them in car_model_slot[]). For a slot below 6
  * with debug_flags bit 3 set or vehicle mode 1, it picks a random car model
- * (LCG on seed 0x8011735C) that no earlier slot has, copies the type, tune
+ * (LCG on the game seed) that no earlier slot has, copies the type, tune
  * and variant from the model tables, and loads the model resource (88 +
- * model, res_slot_find / res_request) if enough memory is free (ROM
- * 0x800BAF98 against the archive size + 512), trying following models
+ * model, res_slot_find / res_request) if enough memory is free (heap_free_bytes
+ * against the archive size + 512), trying following models
  * otherwise and, if none fits, reusing one already chosen. For slots
  * below 6 in vehicle mode 2 it loads the slot's own model in the same way.
  * Each loaded slot is set up with car_model_slot_init; every other slot
  * copies the first slot's model and handle.
  *
+ * Native: the slot table is slots[] (SlotStatus: model, car_type, tune, variant), the three byte tables of the model are car_tex_index (the
+ * model type, row 136), arr_80111648 and arr_8011168C, the size of a model's archive is arr_8002E580[88 + model]. The original's gotos are the
+ * three exits of the search for room (a model that fits, a model reused from an earlier slot).
+ *
  * ROM: 0x800BB140 (1372 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_car_slots_shuffle_load(s32 force);
 
+#define CAR_MODEL_TYPE_ROW 136      /* the car model type of a car is car_tex_index[136 + model] (profile_car_parts_default_set.c) */
+
+/* the next value of the game's random generator (bits 16 to 30), as the original's inlined copy of rand */
+static s32 next_rand(void)
+{
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
+    return (seed.unk_0_0 >> 16) & 32767;
+}
+
+/* the bytes the model's archive needs, with the margin the original keeps free */
+static u32 model_need(u32 model)
+{
+    return (u32)NAT_AT(arr_8002E580, 88 + (s32)model).unk_0 + 512u;
+}
+
+static void load_model(s32 slot, SlotStatus *sel, s32 *loaded)
+{
+    car_model_slot[slot] = (s16)res_request(sel->model + 88, 1, 0, 0, 0);
+    (*loaded)++;
+}
+
 void pp_car_slots_shuffle_load(s32 force)
 {
-    {
-        u32 selected;
-        u32 all;
-        u32 archive;
-        u32 output;
-        s32 i;
-        s32 scan;
-        s32 loaded;
-        s32 choice;
-        u32 available;
-        f32 range;
-        if (force)
-            {
-                pp_call_v(0x8039156Cu, "i", "fe_car_slots_reset", 1, pp_ai((u32)force));
-                return;
-            }
-        all = 0x80153E88u;
-        selected = all;
-        archive = 0x8002E580u;
-        output = 0x80142B08u;
-        loaded = 0;
-        for (i = 0; i < 13; i++, ({ u32 _o = selected; selected += 8u; _o; }), ({ u32 _o = output; output += 2u; _o; }))
-            {
-                if (i < 6 && ((LD(g_gstate) & 8) || LD(cars, i, kind) == 1))
-                    {
-                        do
-                            {
-                                pp_st_u8(selected + 1 /*Selection8.model*/, (u8)pp_f2i_u32(((f32)((ST(g_seed, LD(g_seed) * 1103515245 + 12345) >> 16) & 32767) * 13.0f) / 32768.0f));
-                                for (scan = 0; scan < i; scan++)
-                                    if (pp_ld_u8(selected + 1 /*Selection8.model*/) == pp_ld_u8(all + (u32)scan * 8u + 1 /*Selection8.model*/))
-                                        break;
-                            }
-                        while (scan != i);
-                        pp_st_s8(selected + 2 /*Selection8.type*/, LD(car_model_type, pp_ld_u8(selected + 1 /*Selection8.model*/), type));
-                        pp_st_s8(selected + 3 /*Selection8.tune*/, pp_ld_s8(0x80111648u + pp_ld_u8(selected + 1 /*Selection8.model*/) * 1u));
-                        pp_st_s8(selected + 4 /*Selection8.variant*/, pp_ld_s8(0x8011168Cu + pp_ld_u8(selected + 1 /*Selection8.model*/) * 1u));
+    s32 i;
+    s32 scan;
+    s32 loaded;
+    s32 choice;
+    u32 available;
+    f32 range;
+    SlotStatus *sel;
+    s32 fits;
+
+    if (force) {
+        pp_call_v(0x8039156Cu, "i", "fe_car_slots_reset", 1, pp_ai((u32)force));
+        return;
+    }
+    loaded = 0;
+    for (i = 0; i < 13; i++) {
+        sel = &NAT_AT(slots, i);
+        if (i < 6 && ((gstate & 8) || NAT_AT(cars, i).kind == 1)) {
+            do {
+                sel->model = (u8)(u32)(((f32)next_rand() * 13.0f) / 32768.0f);
+                for (scan = 0; scan < i; scan++)
+                    if (sel->model == slots[scan].model)
+                        break;
+            } while (scan != i);
+            sel->car_type = (u8)NAT_AT(car_tex_index, CAR_MODEL_TYPE_ROW + sel->model);
+            sel->tune_3_ = (u8)NAT_AT(arr_80111648, sel->model);
+            sel->variant_4_ = (u8)NAT_AT(arr_8011168C, sel->model);
+            available = heap_free_bytes(0);
+            scan = 0;
+            fits = !(available < model_need(sel->model));
+            if (!fits) {
+                /* the following models whose resource is not loaded and fits */
+                do {
+                    if (res_slot_find(sel->model + 88, -1) < 0) {
                         available = heap_free_bytes(0);
-                        scan = 0;
-                        if (available < pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
-                            {
-                                do
-                                    {
-                                        if (res_slot_find(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88, -1) < 0)
-                                            {
-                                                available = heap_free_bytes(0);
-                                                if (available >= pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
-                                                    goto human_load;
-                                            }
-                                        scan++;
-                                        pp_st_u8(selected + 1 /*Selection8.model*/, (u8)pp_rem_s32(pp_ld_u8(selected + 1 /*Selection8.model*/) + 1, 13));
-                                    }
-                                while (scan < 13);
-                                scan = 0;
-                                do
-                                    {
-                                        available = heap_free_bytes(0);
-                                        scan++;
-                                        if (available >= pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
-                                            goto human_load;
-                                        pp_st_u8(selected + 1 /*Selection8.model*/, (u8)pp_rem_s32(pp_ld_u8(selected + 1 /*Selection8.model*/) + 1, 13));
-                                    }
-                                while (scan != 13);
-                                range = (f32)loaded;
-                                do
-                                    {
-                                        choice = pp_f2i_s32(((f32)((ST(g_seed, LD(g_seed) * 1103515245 + 12345) >> 16) & 32767) * range) / 32768.0f);
-                                    }
-                                while (LD(g_num_humans) < loaded && pp_ld_u8(all + (u32)choice * 8u + 1 /*Selection8.model*/) >= 13);
-                                pp_st_u8(selected + 1 /*Selection8.model*/, pp_ld_u8(all + (u32)choice * 8u + 1 /*Selection8.model*/));
-                                pp_st_s16(output, pp_ld_s16(0x80142B08u + (u32)choice * 2u));
-                                goto human_setup;
-                            }
-human_load:
-                        pp_st_s16(output, (s16)res_request(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88, 1, 0, 0, 0));
-                        loaded++;
-human_setup:
-                        car_model_slot_init(i, (s32)pp_ld_u8(selected + 1 /*Selection8.model*/), 0);
-                        continue;
+                        if (available >= model_need(sel->model)) {
+                            fits = 1;
+                            break;
+                        }
                     }
-                if (i < 6 && LD(cars, i, kind) == 2)
-                    {
+                    scan++;
+                    sel->model = (u8)(((s32)sel->model + 1) % 13);
+                } while (scan < 13);
+                if (!fits) {
+                    /* any following model that fits */
+                    scan = 0;
+                    do {
                         available = heap_free_bytes(0);
-                        if (available < pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
-                            {
-                                for (pp_st_u8(selected + 1 /*Selection8.model*/, 0); pp_ld_u8(selected + 1 /*Selection8.model*/) < 13; pp_st_u8(selected + 1 /*Selection8.model*/, (u8)(pp_ld_u8(selected + 1 /*Selection8.model*/) + 1)))
-                                    {
-                                        available = heap_free_bytes(0);
-                                        if (available >= pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
-                                            goto load;
-                                    }
-                                pp_st_u8(selected + 1 /*Selection8.model*/, pp_ld_u8(all + 0 * 8u + 1 /*Selection8.model*/));
-                                pp_st_s16(output, LD(gStartTime));
-                                car_model_slot_init(i, (s32)pp_ld_u8(selected + 1 /*Selection8.model*/), 0);
-                                continue;
-                            }
-load:
-                        pp_st_s16(output, (s16)res_request(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88, 1, 0, 0, 0));
-                        loaded++;
-                        car_model_slot_init(i, (s32)pp_ld_u8(selected + 1 /*Selection8.model*/), 0);
-                    }
-                else
-                    {
-                        pp_st_u8(selected + 1 /*Selection8.model*/, pp_ld_u8(all + 0 * 8u + 1 /*Selection8.model*/));
-                        pp_st_s16(output, LD(gStartTime));
-                    }
+                        scan++;
+                        if (available >= model_need(sel->model)) {
+                            fits = 1;
+                            break;
+                        }
+                        sel->model = (u8)(((s32)sel->model + 1) % 13);
+                    } while (scan != 13);
+                }
+                if (!fits) {
+                    /* nothing fits: reuse the model of an earlier slot */
+                    range = (f32)loaded;
+                    do {
+                        choice = (s32)(((f32)next_rand() * range) / 32768.0f);
+                    } while (num_humans < loaded && NAT_AT(slots, choice).model >= 13);
+                    sel->model = NAT_AT(slots, choice).model;
+                    car_model_slot[i] = NAT_AT(car_model_slot, choice);
+                    car_model_slot_init(i, (s32)sel->model, 0);
+                    continue;
+                }
             }
+            load_model(i, sel, &loaded);
+            car_model_slot_init(i, (s32)sel->model, 0);
+            continue;
+        }
+        if (i < 6 && NAT_AT(cars, i).kind == 2) {
+            available = heap_free_bytes(0);
+            if (available < model_need(sel->model)) {
+                for (sel->model = 0; sel->model < 13; sel->model = (u8)(sel->model + 1)) {
+                    available = heap_free_bytes(0);
+                    if (available >= model_need(sel->model))
+                        break;
+                }
+                if (sel->model >= 13) {
+                    sel->model = slots[0].model;
+                    car_model_slot[i] = car_model_slot[0];
+                    car_model_slot_init(i, (s32)sel->model, 0);
+                    continue;
+                }
+            }
+            load_model(i, sel, &loaded);
+            car_model_slot_init(i, (s32)sel->model, 0);
+        } else {
+            sel->model = slots[0].model;
+            car_model_slot[i] = car_model_slot[0];
+        }
     }
 }
 

@@ -42,15 +42,12 @@ VOID0(b_80390D38_health_respawn) VOID0(b_80390B10_shield_respawn) VOID0(b_80390F
 VOID0(b_803925D0_hud_setup)
 
 /* ---- argument functions ------------------------------------------------- */
-static PPRet hb_8038CA24(const PPArg *a) { RET0; b_8038CA24_player_battle_reset((s32)AI(0)); return r; }
-static PPRet hb_8038D3A4(const PPArg *a) { RET0; b_8038D3A4_apply_damage(AI(0), AI(1), (s32)AI(2)); return r; }
 static PPRet hb_8038D798(const PPArg *a) { RET0; b_8038D798_radial_damage(AI(0), AI(1), (s32)AI(2), a[3].v.f, (s32)AI(4)); return r; }
 static PPRet hb_803914B4(const PPArg *a) { RET0; b_803914B4_hit_event((s32)AI(0), (s32)AI(1), (s32)AI(2)); return r; }
 static PPRet hb_8038D054(const PPArg *a) { RET0; r.i = b_8038D054_spawn_particle((s32)AI(0), AI(1), AI(2)); return r; }
 static PPRet hb_8038DDDC(const PPArg *a) { RET0; b_8038DDDC_homing_steer(AI(0)); return r; }
 static PPRet hb_8038F568(const PPArg *a) { RET0; b_8038F568_auto_aim(AI(0)); return r; }
 static PPRet hb_8038AA14(const PPArg *a) { RET0; b_8038AA14_lock_release((s32)AI(0)); return r; }
-static PPRet hb_8038C910(const PPArg *a) { RET0; b_8038C910_hud_attach((s32)AI(0)); return r; }
 static PPRet hb_8010D3C0(const PPArg *a) { RET0; b_8010D3C0_pickup(AI(0)); return r; }
 static PPRet hb_8010C7F4(const PPArg *a) { RET0; b_8010C7F4_mine_trigger(AI(0)); return r; }
 static PPRet hb_8039133C(const PPArg *a) { RET0; b_8039133C_pickup_setup((s32)AI(0)); return r; }
@@ -61,7 +58,6 @@ static PPRet hb_80392FE4(const PPArg *a) { RET0; r.i = (u32)b_80392FE4_healthbar
 static PPRet hb_80391650(const PPArg *a) { RET0; (void)a; { PP_FRAME(fp, 0x58); r.i = (u32)b_80391650_status_icons(fp); } return r; }
 static PPRet hb_80391864(const PPArg *a) { RET0; (void)a; { PP_FRAME(fp, 0x58); r.i = (u32)b_80391864_weapon_icons(fp); } return r; }
 static PPRet hb_80391B00(const PPArg *a) { RET0; (void)a; { PP_FRAME(fp, 0x150); b_80391B00_battle_icons(fp); } return r; }
-static PPRet hb_8038A408(const PPArg *a) { RET0; { PP_FRAME(fp, 0xF8); b_8038A408_scorch_place(AI(0), (s32)AI(1), fp); } return r; }
 static PPRet hb_80392894(const PPArg *a) { RET0; { PP_FRAME(fp, 0xB8); r.i = (u32)b_80392894_stunt_hud(AI(0), fp); } return r; }
 static PPRet hb_8038AA8C(const PPArg *a) { RET0; { PP_FRAME(fp, 0x88); b_8038AA8C_player_hud(AI(0), (s32)AI(1), fp); } return r; }
 static PPRet hb_800F7E30(const PPArg *a) { RET0; m_800F7E30_score_add((s32)AI(0), (s32)AI(1), (s32)AI(2)); return r; }
@@ -77,16 +73,12 @@ static PPRet hb_8010C974(const PPArg *a) { RET0; { PP_FRAME(fp, 0x188); b_8010C9
     static PPRet hbo_##id(const PPArg *a) { return ((ad) >= PP_OVL_LO && (ad) < PP_OVL_HI) ? pp_ovl_dispatch(2, fn, a) : fn(a); } \
     static const PPPortInfo hbi_##id = { nm, ad, sg, rt, 32, hbo_##id, 'h' };
 HI(A400,  "battle_nop", 0x8038A400u, "", 'v', hb_b_8038A400)
-HI(A408,  "battle_scorch_place", 0x8038A408u, "ii", 'v', hb_8038A408)
 HI(A8CC,  "battle_scorch_reset", 0x8038A8CCu, "", 'v', hb_b_8038A8CC_scorch_reset)
 HI(AA14,  "battle_lock_release", 0x8038AA14u, "i", 'v', hb_8038AA14)
 HI(AA8C,  "battle_player_hud", 0x8038AA8Cu, "ii", 'v', hb_8038AA8C)
-HI(C910,  "battle_hud_attach", 0x8038C910u, "i", 'v', hb_8038C910)
-HI(CA24,  "battle_player_reset", 0x8038CA24u, "i", 'v', hb_8038CA24)
 HI(CB20,  "battle_smoke_trails", 0x8038CB20u, "", 'v', hb_b_8038CB20)
 HI(D054,  "battle_spawn_particle", 0x8038D054u, "iii", 'i', hb_8038D054)
 HI(D1A8,  "battle_init_fx_pools", 0x8038D1A8u, "", 'v', hb_b_8038D1A8_init_fx_pools)
-HI(D3A4,  "battle_apply_damage", 0x8038D3A4u, "iii", 'v', hb_8038D3A4)
 HI(D798,  "battle_radial_damage", 0x8038D798u, "iiifi", 'v', hb_8038D798)
 HI(DDDC,  "battle_homing_steer", 0x8038DDDCu, "i", 'v', hb_8038DDDC)
 HI(E114,  "battle_weapons_update", 0x8038E114u, "", 'v', hb_b_8038E114_weapons_update)
@@ -115,9 +107,13 @@ HI(C7F4,  "battle_mine_trigger", 0x8010C7F4u, "i", 'v', hb_8010C7F4)
 HI(C974,  "battle_bomb", 0x8010C974u, "ii", 'v', hb_8010C974)
 HI(D3C0,  "battle_pickup", 0x8010D3C0u, "i", 'v', hb_8010D3C0)
 
+/* native ports of their own files (game/battle/battle_*.c) */
+extern const PPPortInfo pp_info_battle_apply_damage, pp_info_battle_player_reset, pp_info_battle_hud_attach, pp_info_battle_scorch_place;
+
 static const PPPortInfo *const pp_hand_battle_registry[] = {
-    &hbi_A400, &hbi_A408, &hbi_A8CC, &hbi_AA14, &hbi_AA8C, &hbi_C910, &hbi_CA24,
-    &hbi_CB20, &hbi_D054, &hbi_D1A8, &hbi_D3A4, &hbi_D798, &hbi_DDDC, &hbi_E114,
+    &pp_info_battle_apply_damage, &pp_info_battle_player_reset, &pp_info_battle_hud_attach, &pp_info_battle_scorch_place,
+    &hbi_A400, &hbi_A8CC, &hbi_AA14, &hbi_AA8C,
+    &hbi_CB20, &hbi_D054, &hbi_D1A8, &hbi_D798, &hbi_DDDC, &hbi_E114,
     &hbi_F568, &hbi_FCE0, &hbi_908D0, &hbi_90B10, &hbi_90D38,
     &hbi_90F60, &hbi_9133C, &hbi_91490, &hbi_914A8, &hbi_914B4, &hbi_91650,
     &hbi_91864, &hbi_91B00, &hbi_9244C, &hbi_925D0, &hbi_92894, &hbi_92FE4, &hbi_93518,

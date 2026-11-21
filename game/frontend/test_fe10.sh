@@ -26,7 +26,7 @@ done
 # the Controller Pak ports that fe10_ptpak.c's table names are native files now (round 3, U1): they read the native state, so the native
 # globals, the serializer and the heap are linked with them (no case of this oracle runs them)
 NSRCS=""
-for f in save/pak_port_dirty_refresh save/pak_dirty_mark save/pak_dirty_next save/pak_note_flush save/pak_note_flush_locked frontend/pak_error_box; do
+for f in save/pak_port_dirty_refresh save/pak_dirty_mark save/pak_dirty_next save/pak_note_flush save/pak_note_flush_locked frontend/pak_error_box frontend/fe_car_slots_reset; do
   [ -f "$G/$f.c" ] && NSRCS="$NSRCS $G/$f.c"
 done
 [ -n "$NSRCS" ] && NSRCS="$NSRCS $G/native/native_layout.c $G/native/native_ser.c $G/native/nat_heap.c"
@@ -34,7 +34,7 @@ python3 "$D/test/gen_cases_fe10.py" > "$OUT/cases_fe10.txt"
 # the cases of the ports that are native on this branch (they read the native state, which only the diffcheck thunks fill): the Controller Pak
 # note write-back (maxpath = pak_note_flush_locked, paktdd = pak_note_flush), pakdmark / pakdnext (the dirty-run ports) and saveset (save_settings,
 # which calls the converted profile writers). Deferred to the switch, where the whole game reads the native state.
-SKIPKINDS='maxpath|pakdmark|pakdnext|paktdd|saveset'
+SKIPKINDS='maxpath|pakdmark|pakdnext|paktdd|saveset|car_156c'
 echo "SKIP native branch: deferred to switch ($(grep -cE "^($SKIPKINDS) " "$OUT/cases_fe10.txt") cases of the kinds $SKIPKINDS call converted functions that read the native state)"
 grep -vE "^($SKIPKINDS) " "$OUT/cases_fe10.txt" > "$OUT/cases_fe10.run" && mv "$OUT/cases_fe10.run" "$OUT/cases_fe10.txt"
 cc $CF -DFE10_IPA_MAPS="\"$G/tests/oracle/test/ipa_maps.txt\"" -I"$G" -I"$G/core" -I"$G/runtime" -I"$D/test" -o "$OUT/oracle_fe10" \

@@ -53,6 +53,86 @@
   "src_sha": "a8042c532789da9bac73048d7467c2c61c1639eeccf09182266973541ab4498a",
   "via": "native-diffcheck"
  },
+ "battle_apply_damage": {
+  "cases": 6734,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 5,
+  "log": [
+   "' > ' -> ' >= ' line 37: SURVIVED",
+   "' == ' -> ' != ' line 29: killed",
+   "' == ' -> ' != ' line 31: killed",
+   "' != ' -> ' == ' line 26: killed",
+   "' - ' -> ' + ' line 36: killed",
+   "' * ' -> ' + ' line 34: killed"
+  ],
+  "mutants": 6,
+  "sites_executed": 6,
+  "sites_total": 6,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b1/game/battle/battle_apply_damage.c",
+  "src_sha": "8a569746c7d6b62aa0ac4870ead3101414169572fd462566f2612305cde3531b",
+  "via": "native-diffcheck"
+ },
+ "battle_hud_attach": {
+  "cases": 649,
+  "code_lines": 15,
+  "equivalent": 0,
+  "executed_lines": 15,
+  "killed": 1,
+  "log": [
+   "' >= ' -> ' > ' line 28: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b2/game/battle/battle_hud_attach.c",
+  "src_sha": "41d7aafcc3b9b97f26d1bdc0c4808143af814af122c213e530d0f43bf6b86808",
+  "via": "native-diffcheck"
+ },
+ "battle_player_reset": {
+  "cases": 34,
+  "code_lines": 19,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 1,
+  "log": [
+   "' < ' -> ' <= ' line 36: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b1/game/battle/battle_player_reset.c",
+  "src_sha": "d929b86596208ab61cc8ea20cc5827330d6ad04a594e5aec241ab49f2e903841",
+  "via": "native-diffcheck"
+ },
+ "battle_scorch_place": {
+  "cases": 753,
+  "code_lines": 86,
+  "equivalent": 0,
+  "executed_lines": 86,
+  "killed": 12,
+  "log": [
+   "' < ' -> ' <= ' line 124: killed",
+   "' + ' -> ' - ' line 76: killed",
+   "' - ' -> ' + ' line 95: killed",
+   "' + ' -> ' - ' line 122: killed",
+   "' - ' -> ' + ' line 97: killed",
+   "' < ' -> ' <= ' line 109: killed",
+   "' != ' -> ' == ' line 126: killed",
+   "' + ' -> ' - ' line 115: killed",
+   "' < ' -> ' <= ' line 55: killed",
+   "' < ' -> ' <= ' line 117: killed",
+   "' + ' -> ' - ' line 127: killed",
+   "' < ' -> ' <= ' line 57: killed"
+  ],
+  "mutants": 12,
+  "sites_executed": 43,
+  "sites_total": 43,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b1/game/battle/battle_scorch_place.c",
+  "src_sha": "3d828a130b52e5d1b12aa28afd3e24db0d6ab61459a5eb7b2c29a4ccf962743f",
+  "via": "native-diffcheck"
+ },
  "car_orientation_renormalize": {
   "cases": 913,
   "code_lines": 13,
@@ -166,6 +246,23 @@
   "sites_total": 12,
   "src": "game/physics/pa_input_smooth.c",
   "src_sha": "9858b639bcb4f0ba911ebd68a59ad51ed83cc47065743c357d12f6e3bfac8805",
+  "via": "native-diffcheck"
+ },
+ "fe_car_slots_reset": {
+  "cases": 2,
+  "code_lines": 9,
+  "equivalent": 0,
+  "executed_lines": 9,
+  "killed": 2,
+  "log": [
+   "' < ' -> ' <= ' line 20: killed",
+   "' < ' -> ' <= ' line 22: killed"
+  ],
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
+  "src": "/private/tmp/r4-U6-objects-race-battle/snap_b1/game/frontend/fe_car_slots_reset.c",
+  "src_sha": "4f49f85b0b7deadfd686c26ac0bc125db96ff35a12f7f11ce36ab117b695eda0",
   "via": "native-diffcheck"
  },
  "guLookAtF": {

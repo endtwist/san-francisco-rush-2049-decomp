@@ -12,61 +12,82 @@
  * with the car position and the car slot (the same s16 the car address was
  * computed from).
  *
+ * Native: the node is an EffectNode (count, handle, state = the car, value), the car a CarData, the frame table texframes[164 ...]. The translation of
+ * the node's scene object (models[handle].obj + 36, three floats; the model has no record type for the object behind that word yet) is a typed
+ * pointer the thunk hands over (the three floats as a local array, written back); the scorch mark is battle_scorch_place by its registry call, effect_node_free,
+ * scene_node_free and car_explosion_spawn registry calls.
+ *
  * ROM: 0x800908A0 (712 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
 
-void pp_explosion_flipbook_update(u32 node, s16 update);
+void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos);
 
 /* explosion_flipbook_update @ 0x800908A0 */
-void pp_explosion_flipbook_update(u32 node, s16 update)
+void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos)
 {
-    {
-        if (LD(walk_disable))
+    if (walk_disable)
+        return;
+    if (!update || (node->state >= 0 && !NAT_AT(cars, node->state).enabled)) {
+        scene_node_free(node->handle, 0, 0);
+        node->handle = -1;
+        effect_node_free(nat_map_n64(node), 1);
+        return;
+    }
+    if (node->state >= 0) {
+        const CarData *car = &NAT_AT(game_car, node->state);
+
+        if (scene_pos == NULL)
+            pp_fault("explosion_flipbook_update: the node's model has no scene object", (u32)node->handle);
+        scene_pos[0] = car->pos[0];
+        scene_pos[1] = car->pos[1];
+        scene_pos[2] = car->pos[2];
+    }
+    node->value = node->value - tick_dt;
+    if (node->state < 0 || node->value <= 0.0f) {
+        node->value = unk_801239C8;
+        if (node->count == 30) {
+            scene_node_free(node->handle, 0, 0);
+            node->handle = -1;
+            effect_node_free(nat_map_n64(node), 1);
             return;
-        if (!update || (pp_ld_s16(node + 8 /*Node.state*/) >= 0 && !LD(cars, pp_ld_s16(node + 8 /*Node.state*/), enabled)))
-            {
-                scene_node_free(pp_ld_s16(node + 6 /*Node.id*/), 0, 0);
-                pp_st_s16(node + 6 /*Node.id*/, -1);
-                effect_node_free(node, 1);
-                return;
-            }
-        if (pp_ld_s16(node + 8 /*Node.state*/) >= 0)
-            {
-                pp_st_f32(LD(models, pp_ld_s16(node + 6 /*Node.id*/), obj) + 9 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 952u + 8 /*Car952.pos*/ + 0 * 4u));
-                pp_st_f32(LD(models, pp_ld_s16(node + 6 /*Node.id*/), obj) + 10 * 4u, LD(game_car, pp_ld_s16(node + 8 /*Node.state*/), pos[1]));
-                pp_st_f32(LD(models, pp_ld_s16(node + 6 /*Node.id*/), obj) + 11 * 4u, LD(game_car, pp_ld_s16(node + 8 /*Node.state*/), pos[2]));
-            }
-        pp_st_f32(node + 16 /*Node.value*/, pp_ld_f32(node + 16 /*Node.value*/) - LD(tick_dt));
-        if (pp_ld_s16(node + 8 /*Node.state*/) < 0 || pp_ld_f32(node + 16 /*Node.value*/) <= 0.0f)
-            {
-                pp_st_f32(node + 16 /*Node.value*/, pp_ld_f32(0x801239C8u));
-                if (pp_ld_s16(node + 4 /*Node.count*/) == 30)
-                    {
-                        scene_node_free(pp_ld_s16(node + 6 /*Node.id*/), 0, 0);
-                        pp_st_s16(node + 6 /*Node.id*/, -1);
-                        effect_node_free(node, 1);
-                        return;
-                    }
-                ST(models, pp_ld_s16(node + 6 /*Node.id*/), id, pp_ld_u16(0x80142908u + (u32)pp_ld_s16(node + 4 /*Node.count*/) * 2u));
-                pp_st_s16(node + 4 /*Node.count*/, (s16)(pp_ld_s16(node + 4 /*Node.count*/) + 1));
-                if (pp_ld_s16(node + 8 /*Node.state*/) >= 0)
-                    {
-                        if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6) && pp_ld_s16(node + 4 /*Node.count*/) == 4)
-                            pp_call_v(0x8038A408u, "ii", "func_8038A408", 2, pp_ai(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 952u + 8 /*Car952.pos*/), pp_ai((u32)(s32)pp_ld_s16(node + 8 /*Node.state*/)));   /* ROM: a1 = (s16)node->state */
-                        if (pp_ld_s16(node + 4 /*Node.count*/) == 3)
-                            car_explosion_spawn(pp_ld_s16(node + 8 /*Node.state*/));
-                    }
-            }
+        }
+        NAT_AT(models, node->handle).id = NAT_AT(texframes, 164 + node->count).tex_id_0;
+        node->count = (s16)(node->count + 1);
+        if (node->state >= 0) {
+            if (num_humans < 4 && (unk_80156994 || track_index >= 6) && node->count == 4)
+                pp_call_v(0x8038A408u, "ii", "func_8038A408", 2, pp_ai(nat_map_n64(NAT_AT(game_car, node->state).pos)), pp_ai((u32)(s32)node->state));
+            if (node->count == 3)
+                car_explosion_spawn(node->state);
+        }
     }
 }
 
 PPRet pp_thunk_explosion_flipbook_update(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_explosion_flipbook_update(a[0].v.i, (s16)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    EffectNode *node = (EffectNode *)nat_ptr(a[0].v.i);
+    f32 local[3];
+    f32 *pos = NULL;
+    u32 obj = 0;
+    s32 k;
+
+    if ((s16)a[1].v.i != 0 && node->state >= 0 && node->handle >= 0 && node->handle < 600)
+        obj = models[node->handle].obj;
+    if (obj != 0) {
+        for (k = 0; k < 3; k++)
+            local[k] = nt_rdf(obj + 36 + 4u * (u32)k);
+        pos = local;
+    }
+    pp_explosion_flipbook_update(node, (s16)a[1].v.i, pos);
+    if (obj != 0)
+        for (k = 0; k < 3; k++)
+            nt_wrf(obj + 36 + 4u * (u32)k, local[k]);
     return r;
 }
 const PPPortInfo pp_info_explosion_flipbook_update = { "explosion_flipbook_update", 0x800908A0u, "ii", 'v', 32, pp_thunk_explosion_flipbook_update, 'o' };

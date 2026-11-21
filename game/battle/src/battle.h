@@ -12,6 +12,7 @@
 #ifndef BATTLE_H
 #define BATTLE_H
 #include "bx_mem.h"
+#include "bx_ext.h"
 
 /* ---- player records (0x3B8 bytes) ---- */
 #define PLAYER_ARRAY      0x80152818u
@@ -53,13 +54,17 @@
 static inline u32 player_addr(s32 i) { return PLAYER_ARRAY + (u32)i * PLAYER_SIZE; }
 static inline u32 car_addr(s32 i)    { return CAR_ARRAY + (u32)i * CAR_SIZE; }
 
+/* 0x8038D3A4, 0x8038CA24, 0x8038C910 and 0x8038A408 are native (battle_apply_damage.c, battle_player_reset.c): the other battle code calls them by ROM address */
+static inline void b_8038D3A4_apply_damage(u32 source, u32 target, s32 amount)
+{
+    ext_call4(0x8038D3A4u, source, target, (u32)amount, 0);
+}
+
 /* ---- decompiled functions (ROM address in the name) ---- */
 void b_8038A400(void);
 
-void b_8038CA24_player_battle_reset(s32 player);
 void b_8038D1A8_init_fx_pools(void);
 u32  b_8038D328_fx_create(s32 res_index, u32 parent, u32 flags, s32 no_transform);
-void b_8038D3A4_apply_damage(u32 source, u32 target, s32 amount);
 void b_8038D798_radial_damage(u32 origin, u32 endpoint, s32 source_player,
                               f32 radius_sq, s32 magnitude);
 void b_8038E088_wrec_release_fx(u32 rec);
@@ -80,7 +85,6 @@ void b_8038CB20(void);
 void b_8038A8CC_scorch_reset(void);
 void b_8038A95C_hud_release(s32 player);
 void b_8038AA14_lock_release(s32 player);
-void b_8038C910_hud_attach(s32 player);
 void b_803908D0_battle_init(void);
 void b_8039244C_hud_teardown(void);
 void b_8010D3C0_pickup(u32 obj);
@@ -98,7 +102,6 @@ s32  b_80392FE4_healthbar(u32 obj);
 s32  b_80391650_status_icons(u32 sp);
 s32  b_80391864_weapon_icons(u32 sp);
 void b_80391B00_battle_icons(u32 sp);
-void b_8038A408_scorch_place(u32 pos, s32 car, u32 sp);
 s32  b_80392894_stunt_hud(u32 a0, u32 sp);
 void b_8010C974_bomb(u32 ent, s32 ev, u32 sp);
 void b_8038AA8C_player_hud(u32 rec, s32 alive, u32 sp);

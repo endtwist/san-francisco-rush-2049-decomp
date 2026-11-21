@@ -693,6 +693,7 @@ struct TexAnimModel 112
   id    14 s16
   type  16 s16
   mat   20 f32[9]
+  pos   56 f32[3]
   cur   80 s16
   base  88 s16
   count 90 s16
@@ -2479,3 +2480,49 @@ struct TexSequence 20
 # (the table words tex_anim_table[].row / tex_flipbook_table[].sequence stay u32: a typed pointer member of a root is a token for data outside the model;
 # the rows and sequences are made with nat_obj_at)
 array unk_8011B5AC 0x8011B5AC u16 8
+
+# ---- round 4, U6-objects-race-battle (game/battle/battle_*.c): the battle overlay's per-player HUD and lock-on records (image B BSS)
+#   BattleLock: the lock-on markers of one player (268 bytes x 4 from 0x80399120): five scene-node handles (-1: none) from +0, the flash time at +0x108
+#   BattleHud: the HUD markers of one player (328 bytes x 4 from 0x80399550): five handles from +0, the centre marker handle at +0x104 (+0x139: its frame,
+#   -1: none), +0x138 a flag byte, +0x144 a float timer; both replace the s16 views of the state map (the code reads whole words)
+struct BattleLock 268
+  handle 0   s32[5]
+  flash  264 f32
+root battle_lock 0x80399120 BattleLock 4 fixed
+struct BattleHud 328
+  handle 0   s32[5]
+  centre 260 s32
+  unk_138 312 u8
+  frame  313 s8
+  timer  324 f32
+root battle_hud 0x80399550 BattleHud 4 fixed
+#   battle_hud_attach: the HUD draw record of a player is slot 20 of its car_slots_N table (CarSlot: state, handle, index = the player, time, cb = the ROM address of battle_player_hud)
+#   the HUD mount offsets of the cars (battle_hud_attach, battle_update, battle_hud3): one row of 13 vectors (a car type each) per weapon, 156 bytes apart from 0x803943A4
+#   (row 1 is the HUD marker offset, row 3 the weapon-3 one at +0x1D4); the generated mount_tab had 168-byte records
+struct MountVec 12
+  v 0 f32[3]
+struct MountRow 156
+  pos 0 MountVec[13]
+root battle_mount 0x803943A4 MountRow 4 fixed
+#   battle_scorch_place (game/battle/battle_scorch_place.c): the ring of the scorch marks left by exploding cars (image B, 0x80399A70): a full flag, the next slot, the 25 poly
+#   records of the marks (prim_alloc results, NULL: none) and the sprite id battle_scorch_reset registers at +0x68; the generated arr_80399A70 had the 25 words only
+struct ScorchRing 108
+  full   0   s8
+  next   2   u16
+  mark   4   ptr[25] PolyRecord
+  sprite 104 u16
+root scorch_ring 0x80399A70 ScorchRing 1 fixed
+#   round 4 (U6, debris_object_update): the world position of the model at +56 (the three floats after the matrix; TexAnimModel.pos); the debris model's data word (+108) points at two AngleVec records, the angular velocity and the velocity (+12)
+#   car_exhaust_flames_update (game/objects/car_exhaust_flames_update.c): the scene object behind ModelRec.obj (an N64 address word the model keeps untyped): the rotation matrix
+#   (nine floats) at +0 and the translation at +36; the function makes it at its address (nat_obj_at)
+struct SceneObj 48 heap
+  m 0  f32[9]
+  t 36 f32[3]
+#   round 4 (U6, race_prepare_step): the fog colour of a track, three bytes a row, 19 rows (the track slot old_trans[4].unlocked is kept below 0x13) from 0x80114658
+#   (the generated battle_state had the first row only, as color_r / color_g / color_b)
+struct FogColor 3
+  r 0 u8
+  g 1 u8
+  b 2 u8
+extend battle_state
+  fog 4 FogColor[19:3]

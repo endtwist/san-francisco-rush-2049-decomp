@@ -803,25 +803,31 @@
   "src_sha": "d3d99d045cf24230728c8302abf2df49f38553386ce2a884551e5b63170b8882"
  },
  "race_prepare_step": {
-  "code_lines": 253,
+  "cases": 1973,
+  "code_lines": 159,
   "equivalent": 0,
-  "executed_lines": 242,
-  "killed": 8,
+  "executed_lines": 159,
+  "killed": 12,
   "log": [
-   "' == ' -> ' != ' line 146: killed",
-   "' < ' -> ' <= ' line 91: killed",
-   "' + ' -> ' - ' line 100: killed",
-   "' + ' -> ' - ' line 72: killed",
-   "' > ' -> ' >= ' line 69: killed",
-   "' > ' -> ' >= ' line 207: killed",
-   "' == ' -> ' != ' line 58: killed",
-   "' < ' -> ' <= ' line 244: killed"
+   "' < ' -> ' <= ' line 211: killed",
+   "' == ' -> ' != ' line 82: killed",
+   "' == ' -> ' != ' line 237: killed",
+   "' == ' -> ' != ' line 220: killed",
+   "' == ' -> ' != ' line 216: killed",
+   "' != ' -> ' == ' line 146: killed",
+   "' != ' -> ' == ' line 174: killed",
+   "' == ' -> ' != ' line 88: killed",
+   "' < ' -> ' <= ' line 200: killed",
+   "' == ' -> ' != ' line 144: killed",
+   "' == ' -> ' != ' line 177: killed",
+   "' == ' -> ' != ' line 168: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 92,
-  "sites_total": 92,
+  "mutants": 12,
+  "sites_executed": 30,
+  "sites_total": 30,
   "src": "game/render/race_prepare_step.c",
-  "src_sha": "cf306424d37af5d485069e1be4dad8af784f4a4e03add8396c2f2f5dedf9cb23"
+  "src_sha": "cfd81a82f41f1c4cd003477b1ce74cadc63042b3d262ef378f52427c18bdd2a8",
+  "via": "native-diffcheck"
  },
  "respawn_node_select": {
   "cases": 424,
