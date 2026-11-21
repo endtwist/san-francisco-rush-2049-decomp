@@ -107,7 +107,7 @@ VAL_OBJS  := $(BUILD)/obj/rt/pp_fallback_rom.o $(BUILD)/obj/rt/mipsi.o $(BUILD)/
 CORE_SRCS := $(GC)/core/core.c $(GC)/core/os_shim.c
 # the native state (game/native): the globals of the converted functions, the serializer and the native heap. A tree with converted
 # functions links them into every program that links the production library (the converted functions name the native globals).
-NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/loaders/nl_save.c $(GC)/boot/title_pos_calc.c))
+NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/loaders/nl_save.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 
 .PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link
@@ -191,6 +191,7 @@ $(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUIL
 # the native files use gnu11 (statement expressions, anonymous unions)
 $(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
 $(BUILD)/host/boot/title_pos_calc.o: HOST_CFLAGS += -std=gnu11 -fwrapv
+$(BUILD)/host/boot/viewport_setup.o: HOST_CFLAGS += -std=gnu11 -fwrapv
 # registry conflict check: runtime table checks (regcheck.c)
 # + call-site signatures and IPA register maps (tools/port/regcheck.py)
 regcheck: $(BUILD)/regcheck

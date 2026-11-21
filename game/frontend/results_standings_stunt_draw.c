@@ -5,108 +5,129 @@
  * Each print holds the 0x801461D0 display lock. Dispatched for game mode 4 by results_menu_draw.
  *
  * ROM: 0x80101D84 (1176 bytes)
+ * Native: the player slot of each row is slots_80143F54_s1[row - 1].player, the scores are stunt_scores[slot].key / .best (the words at 0x8015204C and 0x80152040), the name is the string inside the note
+ * object the player's handle names (nat_peek_u32 of the handle's first word, as results_standings_text); the colour word of a cell box (4 bytes), the name buffer (204 bytes) and the number buffer (40 bytes)
+ * are locals that get the frame addresses of the original (nat_frame_local); the colour is staged for the box callee, which reads it. The string 0x80120344 and the formats 0x8012034C / 0x80120350 are ROM
+ * strings handed to the callees as their addresses.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_bounds.h"
+#include "native/nat_str.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
 void pp_results_standings_stunt_draw(void);
 
-#define LOCK  0x801461D0u
-#define SLOTS 0x80143F54u                   /* s8 player slot per results row */
+#define FRAME 0x188u
 
 static void slot_locked(s32 sel)
 {
-    rom_osRecvMesg(LOCK, 0, 1);
+    rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(sel);
-    rom_osSendMesg(LOCK, 0, 0);
+    rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
 void pp_results_standings_stunt_draw(void)
 {
-    PP_FRAME(fp, 0x188);
-    u32 col = fp + 0x134, name = fp + 0x68, num = fp + 0x150;
-    s32 nrows = LD(g_num_cars) + 1, ncols = 3, r, c;
-    u32 s6 = pp_ld_u32(fp + 0x178);          /* the ROM keeps the string pointer in a frame slot */
+    u8 col[4];
+    u8 name[0xCC];
+    u8 num[0x28];
+    u32 col_addr, name_addr, num_addr;
+    s32 nrows = num_cars + 1, ncols = 3, r, c;
+    u32 s6 = 0;
 
+    memset(col, 0, sizeof col);
+    memset(name, 0, sizeof name);
+    memset(num, 0, sizeof num);
+    col_addr = nat_frame_local(col, sizeof col, FRAME, 0x134);
+    name_addr = nat_frame_local(name, sizeof name, FRAME, 0x68);
+    num_addr = nat_frame_local(num, sizeof num, FRAME, 0x150);
+    NAT_LOAD_BYTES(name_addr, name, sizeof name);
+    NAT_LOAD_BYTES(num_addr, num, sizeof num);
     for (r = 0; r < nrows; r++)
         for (c = 0; c < ncols; c++) {
             if (r == 0 && c == 0)
                 continue;
-            pp_st_u8(col + 0, 0);
-            pp_st_u8(col + 1, 0);
-            pp_st_u8(col + 2, 0);
-            pp_st_u8(col + 3, 0xC0);
+            col[0] = 0;
+            col[1] = 0;
+            col[2] = 0;
+            col[3] = 0xC0;
             if (c > 0 && r > 0) {
-                switch (pp_ld_s8(SLOTS + r - 1)) {
-                case 0: pp_st_u8(col + 2, 0x80); break;
-                case 1: pp_st_u8(col + 0, 0x80); break;
-                case 2: pp_st_u8(col + 1, 0x80); pp_st_u8(col + 0, 0x80); break;
-                case 3: pp_st_u8(col + 1, 0x80); break;
+                switch (NAT_AT(slots_80143F54_s1, r - 1).player) {
+                case 0: col[2] = 0x80; break;
+                case 1: col[0] = 0x80; break;
+                case 2: col[1] = 0x80; col[0] = 0x80; break;
+                case 3: col[1] = 0x80; break;
                 default: break;
                 }
             }
-            /* argument order = the port's signature (x, w, colour, y, h; IPA t1, t2, a2, t3, t4:
-             * tools/port2/world/data/argmaps.txt). The old order (x, y, w, h, colour) passed the width
-             * as the colour pointer to the production port: stunt results faulted. */
-            results_cell_box_draw(c * 60 + 70, 60, col, r * 14 + 36, 14);
+            NAT_STAGE_BYTES(col_addr, col, sizeof col);
+            results_cell_box_draw(c * 60 + 70, 60, col_addr, r * 14 + 36, 14);
         }
     text_depth_set(0.0f);
-    ST(g_justify, 1);
-    ST(justify_v, 1);
+    justify = 1;
+    justify_v = 1;
     slot_locked(11);
     for (r = 0; r < nrows; r++) {
         for (c = 0; c < ncols; c++) {
             if (r == 0 && c == 0)
-                goto next;
+                continue;
             if (c == 0) {
                 s32 y = (s16)(r * 14 + 43), x = (s16)(c * 60 + 100);
                 s32 slot;
+
                 slot_locked(11);
-                slot = pp_ld_s8(SLOTS + r - 1);
-                if (slot < LD(g_num_humans)) {
-                    text_color_set(pp_ld_u32(0x801146ACu + (u32)slot * 4u));
-                    slot = pp_ld_s8(SLOTS + r - 1);
-                    s6 = pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(slot * 76))) + 0x14;
+                slot = NAT_AT(slots_80143F54_s1, r - 1).player;
+                if (slot < num_humans) {
+                    const default_car_t *handle;
+
+                    text_color_set(NAT_AT(arr_801146AC, slot));
+                    slot = NAT_AT(slots_80143F54_s1, r - 1).player;
+                    handle = NAT_AT(players, slot).handle_48;
+                    s6 = nat_peek_u32(handle ? nat_map_n64(handle) : 0) + 0x14;
                 } else {
                     s6 = 0x80120344u;
                     text_color_set(4);
                 }
-                text_ellipsize_to_width(name, s6, 60);
-                text_draw(x, y, name);
-                goto unlock;
+                text_ellipsize_to_width(name_addr, s6, 60);
+                text_draw(x, y, name_addr);
+                slot_locked(11);
+                continue;
             }
             if (r == 0) {
                 slot_locked(12);
                 if (c == 1) {
                     text_color_set(1);
-                    s6 = pp_ld_u32(LD(g_lang_strs) + 0x208);
+                    s6 = nat_be32(lang_text.strs, 0x208);
                 } else if (c == 2) {
                     text_color_set(1);
-                    s6 = pp_ld_u32(LD(g_lang_strs) + 0x354);
+                    s6 = nat_be32(lang_text.strs, 0x354);
                 }
             } else if (c == 1) {
                 text_color_set(1);
-                s6 = num;
-                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num), pp_ai(0x8012034Cu),
-                          pp_ai(pp_ld_u32(0x8015204Cu + (u32)(pp_ld_s8(SLOTS + r - 1) * 120))));
+                s6 = num_addr;
+                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(0x8012034Cu),
+                          pp_ai((u32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key));
             } else if (c == 2) {
                 text_color_set(1);
-                s6 = num;
-                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num), pp_ai(0x80120350u),
-                          pp_ai(pp_ld_u32(0x80152040u + (u32)(pp_ld_s8(SLOTS + r - 1) * 120))));
+                s6 = num_addr;
+                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(0x80120350u),
+                          pp_ai((u32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best));
             }
             if (c != 0)
                 text_draw((s32)(s16)(c * 60 + 100), (s32)(s16)(r * 14 + 43), s6);
-        unlock:
             slot_locked(11);
-        next:;
         }
     }
-    pp_st_u32(fp + 0x178, s6);
     text_depth_set(-1.0f);
-    ST(justify_v, 3);
-    ST(g_justify, 0);
+    justify_v = 3;
+    justify = 0;
+    nat_local_release(num);
+    nat_local_release(name);
+    nat_local_release(col);
 }
 
 PPRet pp_thunk_results_standings_stunt_draw(const PPArg *a)

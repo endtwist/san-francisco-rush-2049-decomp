@@ -903,3 +903,7 @@ text_cmd_queue_replay	track/text_cmd_queue_replay.c:72	pp_call_v	screen_fade_set
 text_cmd_queue_replay	track/text_cmd_queue_replay.c:77	pp_call_v	set_text_rgba	literal		0x800B7360	set_text_rgba	direct call
 text_cmd_queue_replay	track/text_cmd_queue_replay.c:85	pp_call_v	text_glyphs_emit	literal		0x800B6788	text_glyphs_emit	direct call
 text_cmd_queue_replay	track/text_cmd_queue_replay.c:92	pp_call_i	rom_osSendMesg	literal		0x800075E0	ROM-only	direct call
+pak_poll	save/pak_poll.c:241	pp_call_i		computed	st_pak.error_callback (word 0x80144008)	0x800DE20C	pak_error_box	NatPakErrorFn
+pak_poll	save/pak_poll.c:285	pp_call_i		computed	st_pak.error_callback (word 0x80144008)	0x800DE20C	pak_error_box	NatPakErrorFn
+pak_poll	save/pak_poll.c:290	pp_call_i		computed	st_pak.error_callback (word 0x80144008)	0x800DE20C	pak_error_box	NatPakErrorFn
+pak_poll	save/pak_poll.c:312	pp_call_i		computed	st_pak.error_callback (word 0x80144008)	0x800DE20C	pak_error_box	NatPakErrorFn

@@ -1,0 +1,13 @@
+"""Seeds for options_title_box_place (0x800DA174): see r4_u1_title_lib.py. Both branches of the title (the player string or the plain one), a box handle or none, widths of both
+signs and odd values (the half rounds toward zero), player words 0 and 3."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import r4_u1_title_lib as L  # noqa: E402
+
+TEMPLATE = {'addr': 0x800DA174, 'sym': b'options_title_box_place', 'ret': 'v', 'sp': L.SP}
+
+
+def seeds(D):
+    return L.make(D, 0x80116DA8, 0x80116DA4, 0x80121004, 0x3A4, 0xC8, 0x48, 0, 152, True, 1, 0,
+                  widths=[0, 1, 2, 3, 101, 0xFFFFFFFF, 0xFFFFFFFD, 0x7FFFFFFF], handles=[0, 0x2A], flags=[0, 1], players=[0, 3])

@@ -1081,3 +1081,15 @@ ghost_record_match	save/ghost_record_match.c	0x800F0F44	r4-B6	types.h	PASS	2209 
 race_stats_commit	race/race_stats_commit.c	0x800F56E0	r4-B7	types.h	PASS	7041 cases
 profile_load_or_init	save/profile_load_or_init.c	0x800CD058	r4-B8	types.h	PASS	92 cases
 playgame_state_change	modes/playgame_state_change.c	0x800CA3B4	r4-B9	types.h	PASS	7102 cases
+text_sprintf	render/rdl_text_sprintf.c	0x800B4360	r4-U1	types.h	PASS	166 cases
+text_printf	render/rdl_text_printf.c	0x800BE9E8	r4-U1	types.h	PASS	228 cases (14 seeds)
+hud_lap_counter_anim	hud/hud_lap_counter_anim.c	0x80107EDC	r4-U1	types.h	PASS	130 cases
+options_screen_draw	frontend/options_screen_draw.c	0x8010AEAC	r4-U1	types.h	PASS	465 cases (37 seeds)
+audio_options_slide_draw	frontend/audio_options_slide_draw.c	0x800FEE04	r4-U1	types.h	PASS	237 cases (12 seeds)
+video_options_names_layout	objects/video_options_names_layout.c	0x800B8650	r4-U1	types.h	PASS	248 cases (20 seeds)
+video_options_title_box_set	audio/video_options_title_box_set.c	0x800B574C	r4-U1	types.h	PASS	179 cases (64 seeds)
+options_title_box_place	frontend/options_title_box_place.c	0x800DA174	r4-U1	types.h	PASS	173 cases (64 seeds)
+audio_options_title_box_set	frontend/audio_options_title_box_set.c	0x800D67C0	r4-U1	types.h	PASS	179 cases (64 seeds)
+battle_round_text_draw	battle/battle_round_text_draw.c	0x8010B5D0	r4-U1	types.h	PASS	113 cases
+viewport_setup	boot/viewport_setup.c	0x80001B44	r4-U1	types.h	PASS	405 cases (24 seeds)
+results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	0x80101D84	r4-U1	types.h	PASS	79 cases (8 seeds, 4 recorded)

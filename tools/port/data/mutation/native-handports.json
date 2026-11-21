@@ -371,6 +371,38 @@
   "src_sha": "20bed504f058d5bf0591a431160f0c9789b27a34a53334280c5e05b27e53955b",
   "via": "native-diffcheck"
  },
+ "text_printf / music_tempo_adjust": {
+  "cases": 228,
+  "code_lines": 15,
+  "equivalent": 0,
+  "executed_lines": 15,
+  "killed": 1,
+  "log": [
+   "' == ' -> ' != ' line 33: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/render/rdl_text_printf.c",
+  "src_sha": "011a082c816c8c129c6e955091f1d89ed2061ab04d75a7244044a8ab962888d0",
+  "via": "native-diffcheck"
+ },
+ "text_sprintf": {
+  "cases": 166,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 1,
+  "log": [
+   "' == ' -> ' != ' line 32: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/render/rdl_text_sprintf.c",
+  "src_sha": "b46b20c8d39978c7dbf4553b0a71da24504300a7468d01bfa9740dcac04b660f",
+  "via": "native-diffcheck"
+ },
  "title_pos_calc": {
   "cases": 443,
   "code_lines": 31,
@@ -429,6 +461,33 @@
   "sites_total": 20,
   "src": "game/race/trk_edge_near.c",
   "src_sha": "f6ac51e53c2102406cc842991e9bc7cf7e7f71ff8e98d8d462e0647831905ac9",
+  "via": "native-diffcheck"
+ },
+ "viewport_setup": {
+  "cases": 405,
+  "code_lines": 32,
+  "equivalent": 1,
+  "executed_lines": 32,
+  "killed": 11,
+  "log": [
+   "' + ' -> ' - ' line 48: killed",
+   "' + ' -> ' - ' line 42: killed",
+   "' + ' -> ' - ' line 40: killed",
+   "' + ' -> ' - ' line 49: killed",
+   "' + ' -> ' - ' line 39: killed",
+   "' + ' -> ' - ' line 46: EQUIVALENT (identical object)",
+   "' == ' -> ' != ' line 28: killed",
+   "' + ' -> ' - ' line 47: killed",
+   "' + ' -> ' - ' line 41: killed",
+   "' == ' -> ' != ' line 43: killed",
+   "' + ' -> ' - ' line 44: killed",
+   "' * ' -> ' + ' line 37: killed"
+  ],
+  "mutants": 11,
+  "sites_executed": 18,
+  "sites_total": 18,
+  "src": "game/boot/viewport_setup.c",
+  "src_sha": "7e4bef66eabe661b0236c01711725053c07828e5740c4f67a5007d8f0a4d9b2b",
   "via": "native-diffcheck"
  }
 }

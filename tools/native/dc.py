@@ -684,7 +684,14 @@ def show(results, a):
 
 # ---- mutation -----------------------------------------------------------------------------------------------------
 def body_span(src, name):
-    """[i, j) of the function's own code: pp_NAME (tools/port/fnbody.py), else NAME, up to the end of its body"""
+    """[i, j) of the function's own code: pp_NAME (tools/port/fnbody.py), else NAME, up to the end of its body; a ROM address with
+    two names in the level table ("text_printf / music_tempo_adjust") is tried name by name"""
+    if ' / ' in name:
+        for nm in name.split(' / '):
+            sp = body_span(src, nm)
+            if sp:
+                return sp
+        return None
     import fnbody
     sp = fnbody.body_span(src, name)
     if sp:
