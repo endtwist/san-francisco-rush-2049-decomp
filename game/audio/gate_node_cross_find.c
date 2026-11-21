@@ -15,6 +15,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_road_table.h"
 #include <assert.h>
 
 s32 pp_gate_node_cross_find(s16 who, s16 route);
@@ -23,7 +25,7 @@ s32 pp_gate_node_cross_find(s16 who, s16 route);
  * address (16-byte branches, 6-byte points). */
 static RoadBranch *road_branch_at(s32 index)
 {
-    return (RoadBranch *)nat_obj_at(NAT_SID_RoadBranch, nat_map_n64(road_graph.branches) + (u32)index * 16u);
+    return &road_graph.branches->b[nat_idx(index, 1916)];
 }
 
 static RoadPoint *road_point_at(const RoadBranch *branch, s32 index)
@@ -77,7 +79,8 @@ s32 pp_gate_node_cross_find(s16 who, s16 route)
 
 PPRet pp_thunk_gate_node_cross_find(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
+    nat_road_table();
     r.i = (u32)pp_gate_node_cross_find((s16)a[0].v.i, (s16)a[1].v.i);
     return r;
 }

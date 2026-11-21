@@ -88,25 +88,30 @@
   "src_sha": "108fd3d0e602257cd10c19acd70cd4ed066837c2232df9f19bf99dc9206d3f5e"
  },
  "car_effects_update": {
-  "code_lines": 74,
+  "cases": 429,
+  "code_lines": 40,
   "equivalent": 0,
-  "executed_lines": 74,
-  "killed": 8,
+  "executed_lines": 37,
+  "killed": 10,
   "log": [
-   "' + ' -> ' - ' line 47: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 37: killed",
-   "' < ' -> ' <= ' line 26: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "' + ' -> ' - ' line 69: killed",
-   "' < ' -> ' <= ' line 31: killed"
+   "' < ' -> ' <= ' line 52: killed",
+   "' == ' -> ' != ' line 58: killed",
+   "' != ' -> ' == ' line 75: killed",
+   "' == ' -> ' != ' line 66: killed",
+   "' * ' -> ' + ' line 48: killed",
+   "' == ' -> ' != ' line 62: killed",
+   "' >= ' -> ' > ' line 51: killed",
+   "' < ' -> ' <= ' line 74: SURVIVED",
+   "' == ' -> ' != ' line 70: killed",
+   "' < ' -> ' <= ' line 54: killed",
+   "' == ' -> ' != ' line 49: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 52,
-  "sites_total": 52,
+  "mutants": 11,
+  "sites_executed": 11,
+  "sites_total": 12,
   "src": "game/objects/car_effects_update.c",
-  "src_sha": "b387c1f7be6048f2e8f8cdb9b1a4342382008364e9bf7711a6843d4f3562f6e8"
+  "src_sha": "75037e0002793e04669e778be6247956720496e12c9a5575c91fd5b891fa5022",
+  "via": "native-diffcheck"
  },
  "car_impact_feedback": {
   "cases": 285,

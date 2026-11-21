@@ -2,307 +2,489 @@
  * crash_effect_spawn — spawns the particle entities of one car effect.
  *
  * Arguments: car slot (s16), effect type, an `alt` flag and an offsets vector. Types: 5 is
- * the wreck explosion (started when the wreck timer has set rec+0xED = -1), 0..4 the
+ * the wreck explosion (started when the wreck timer has set rec->respawn_event = -1), 0..4 the
  * per-frame wheel and exhaust effects (with alt set they go to 0x8008E408 instead),
  * 6 and 7 the trail effects (vec = three offsets along the body axes).
  * It first returns early for a quiet car (speed below 10, or humans >= 3 for the
  * non-explosion types). The particle count depends on type and speed: 5 for the
  * explosion, 1 to 4 by speed for wheel effects (more for the trails at speed >= 150).
- * Each particle takes an entity from the pool at 0x8013F1E0, gets a model (a random
- * one of eight for the explosion), a lifetime, a velocity from rec+0x14..0x1C scaled
+ * Each particle takes an entity from the effect pool, gets a model (a random
+ * one of eight for the explosion), a lifetime, a velocity from the car's direction scaled
  * by type, a position (behind the wheel, or from vec for trails) and a colour word in
- * the model record table at 0x8012E700. Randomness comes from the game's LCG at
- * 0x8011735C. Float constants the ROM reads from .rodata are read from the mirror.
+ * the model record table. Randomness comes from the game's LCG (seed).
  *
  * ROM: 0x8008EA10 (5544 bytes)
+ * Native: slot is an index, the car's records are cars[slot] (Car) and game_car[slot] (CarData), an entity is an EffectEntity of the pool
+ * (entity_pool) and its scene node a ModelRec of models[]; vec points at three floats of the caller (type 6 and 7) and is NULL for the
+ * other types. The first-particle flag, the previous trail point, the direction to it and the running position are locals of the loop (the
+ * unconverted port kept them in its 0x2D8-byte frame). obj_pool_alloc, the scene node functions and car_wheel_fx_spawn are called through
+ * the registry with N64 operands; the direction handed to vec3_normalize is the converted function's local (nat_stage.h).
+ * The per-wheel arrays of the car records are runs of scalar members, checked below.
  */
-#include "crash/crash.h"
+#include <stddef.h>
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_args.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "crash/crash.h"
 
-#define G_HUMANS   0x8014A108u   /* s16 */
-#define G_CARFLAGS 0x801392D8u   /* u32[slot] */
-#define G_SEED     0x8011735Cu
-#define G_MODELS   0x8012E700u   /* model records, stride 0x44 */
-#define G_POOL     0x8013F1E0u
-#define G_PREC     0x80152818u
-#define G_CARS     0x8014A250u
-/* the model flags 0x52000 every 0x8008E26C call passes are lui 5 / ori 0x2000 */
+#undef crash_effect_spawn
 
+f32 pp_vec3_normalize(f32 *v);
+
+#define FRAME_SIZE 0x2D8
+#define FRAME_DIR NAT_FRAME_ADDR(FRAME_SIZE, 0x2B8)
+
+#define HALFWORD_RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(u16) * ((n) - 1))
+_Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16) && offsetof(Car, roadboost) == offsetof(Car, sviscode) + 4 * sizeof(u16) &&
+               offsetof(Car, roadboost_1) == offsetof(Car, roadboost) + sizeof(s16) && offsetof(Car, roadboost_2) == offsetof(Car, roadboost) + 2 * sizeof(s16) &&
+               offsetof(Car, roadboost_3) == offsetof(Car, roadboost) + 3 * sizeof(s16), "the effect state halfwords are not eight consecutive halfwords");
+_Static_assert(offsetof(Car, unk_760) == offsetof(Car, wheelHeight_vj_wheelHeight) + sizeof(f32) && offsetof(Car, unk_764) == offsetof(Car, unk_760) + sizeof(f32) &&
+               offsetof(Car, unk_768) == offsetof(Car, unk_764) + sizeof(f32), "the wheel heights are not four consecutive floats");
+#define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
+_Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(6, dr_tirepos_2_x_8C) && WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(11, dr_tirepos_3_z),
+               "the wheel positions are not twelve consecutive floats");
+
+/* the game's linear congruential generator (seed), 15 bits */
 static u32 rng(void)
 {
-    u32 s = pp_ld_u32(G_SEED) * (0x41C6u << 16 | 0x4E6Du) + 0x3039u;   /* lui 0x41C6 / ori 0x4E6D */
-    pp_st_u32(G_SEED, s);
-    return (s >> 16) & 0x7FFFu;
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u);
+    return ((u32)seed.unk_0_0 >> 16) & 0x7FFFu;
 }
+
 static f32 rf(u32 r) { return (f32)(s32)r; }
-static u32 model_rec(u32 idx) { return G_MODELS + idx * 0x44u; }
 
-/* car-flag bit toggle of cases 0-3, 6, 7: set -> clear; clear -> set + entity +0x50 |= 1 */
-static void flag_toggle(u32 slot, u32 bit, u32 ent)
+/* the scene-node handle word of an entity: `handle_hi` is its high half and `index` the low half */
+static s32 ent_handle(const EffectEntity *ent)
 {
-    u32 a = G_CARFLAGS + slot * 4u, v = pp_ld_u32(a);
-    if (v & bit) { pp_st_u32(a, v & ~bit); return; }
-    pp_st_u32(a, v | bit);
-    pp_st_u32(ent + 0x50, pp_ld_u32(ent + 0x50) | 1u);
+    return (s32)(((u32)(u16)ent->handle_hi << 16) | (u16)ent->index);
 }
 
-void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
+static void ent_handle_set(EffectEntity *ent, s32 handle)
 {
-    PP_FRAME_ROM(sp, 0x2D8);
-    const f32 half = 0.5f, k32768 = 32768.0f;
+    ent->handle_hi = (s16)((u32)handle >> 16);
+    ent->index = (s16)handle;
+}
+
+/* car-flag bit toggle of cases 0-3, 6, 7: set -> clear; clear -> set + entity flag 1 */
+static void flag_toggle(s32 slot, u32 bit, EffectEntity *ent)
+{
+    u32 *flags = &NAT_AT(carflags, slot).flags;
+
+    if (*flags & bit) {
+        *flags = *flags & ~bit;
+        return;
+    }
+    *flags = *flags | bit;
+    ent->flags = ent->flags | 1u;
+}
+
+/* the byte of the per-slot colour-choice table (13 bytes per slot from the second row of car_param_idx) */
+static s32 color_choice(s32 slot, u32 car_type)
+{
+    u32 k = 13u + (u32)nat_idx(slot, 6) * 13u + car_type;
+
+    if (k >= sizeof car_param_idx.v)
+        pp_fault("colour choice outside car_param_idx", k);
+    return car_param_idx.v[k];
+}
+
+void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
+{
+    const f32 half = 0.5f;
+    const f32 k32768 = 32768.0f;
     s32 slot = (s16)slot_w;
-    u32 car = G_CARS + (u32)slot * 0x808u;
-    u32 rec = G_PREC + (u32)slot * 0x3B8u;
-    s16 sub = (s16)pp_ld_u16(car + 0x61C + type * 2u);
+    Car *car;
+    CarData *rec;
+    const u16 *states;
     u32 col[6];
-    for (int k = 0; k < 6; k++) col[k] = pp_ld_u32(0x8011749Cu + 4u * (u32)k);   /* sp+0x274..0x260 */
-    if (LD(crash_effect_early) == 0 && type < 4 && alt == 0) return;
-    s32 v = (s16)(pp_ld_s16(rec + 0xF8) >> 2);
-    f32 fv = rf((u32)v); fv = fv < 0.0f ? -fv : fv;
+    s16 sub;
+    s32 v;
+    f32 fv;
     s32 count = 1;
-    if (sub == 8 && type < 5) return;
+    f32 spread;
+    s32 first;
+    f32 prev[3] = { 0.0f, 0.0f, 0.0f };
+    f32 dir[3] = { 0.0f, 0.0f, 0.0f };
+    s32 i;
+    s32 k;
+
+    NAT_IDX(slot, 6);
+    car = &cars[slot];
+    rec = &game_car[slot];
+    states = &car->sviscode[0];
+    sub = (s16)states[nat_idx((s32)type, 8)];
+    for (k = 0; k < 6; k++)
+        col[k] = arr_8011749C[k];
+    if (crash_effect_early == 0 && type < 4 && alt == 0)
+        return;
+    v = (s16)((s16)((u32)rec->mph_F8 >> 16) >> 2);
+    fv = rf((u32)v);
+    fv = fv < 0.0f ? -fv : fv;
+    if (sub == 8 && type < 5)
+        return;
     v = (s16)(s32)fv;
-    if (v < 10 && type < 4) return;
-    pp_st_s16(sp + 0x296, 1);                       /* first particle */
-    f32 spread = type < 6 ? 2.25f : 0.75f;          /* sp+0x2B4 */
-    if (alt != 0) { car_wheel_fx_spawn(slot, type); return; }
-    if (type == 5) count = 5;
-    else if (type >= 4 && type < 6) {               /* type 4 */
-        u32 a = G_CARFLAGS + (u32)slot * 4u, w = pp_ld_u32(a);
-        if (w & 0x40) { w &= ~0x40u; pp_st_u32(a, w); pp_st_u32(a, w | 0x80u); return; }
-        if (w & 0x80) {
-            w &= ~0x80u; pp_st_u32(a, w);
-            if (LD(g_num_humans) < 3) return;
-            pp_st_u32(a, w | 0x80000u); return;
+    if (v < 10 && type < 4)
+        return;
+    first = 1;
+    spread = type < 6 ? 2.25f : 0.75f;
+    if (alt != 0) {
+        car_wheel_fx_spawn(slot, type);
+        return;
+    }
+    if (type == 5) {
+        count = 5;
+    } else if (type >= 4 && type < 6) {          /* type 4 */
+        u32 *flags = &NAT_AT(carflags, slot).flags;
+        u32 w = *flags;
+
+        if (w & 0x40) {
+            w &= ~0x40u;
+            *flags = w | 0x80u;
+            return;
         }
-        if (w & 0x80000u) { pp_st_u32(a, w & ~0x80000u); return; }   /* lui 0xFFF7 / ori 0xFFFF */
+        if (w & 0x80) {
+            w &= ~0x80u;
+            *flags = w;
+            if (num_humans < 3)
+                return;
+            *flags = w | 0x80000u;
+            return;
+        }
+        if (w & 0x80000u) {
+            *flags = w & ~0x80000u;
+            return;
+        }
     } else {
-        if (!(LD(g_num_humans) < 3)) return;
-        if (!(v < 115)) count = 4;
-        else if (!(v < 100)) count = 3;
-        else if (!(v < 85)) count = 2;
+        if (!(num_humans < 3))
+            return;
+        if (!(v < 115))
+            count = 4;
+        else if (!(v < 100))
+            count = 3;
+        else if (!(v < 85))
+            count = 2;
         if (type >= 6) {
-            u32 w = pp_ld_u32(G_CARFLAGS + (u32)slot * 4u);
-            if (type == 6 && !(w & 0x4000)) count = 1;
-            else if (type != 7) count += 5;
-            else if (w & 0x8000) count += 5;
-            else count = 1;
-            if (!(v < 150) && count != 1) count += 3;
+            u32 w = NAT_AT(carflags, slot).flags;
+
+            if (type == 6 && !(w & 0x4000))
+                count = 1;
+            else if (type != 7)
+                count += 5;
+            else if (w & 0x8000)
+                count += 5;
+            else
+                count = 1;
+            if (!(v < 150) && count != 1)
+                count += 3;
         }
     }
-    for (s32 i = 0; i != count; i++) {
-        f32 x, y, z;
-        u32 ent = obj_pool_alloc(G_POOL);
-        if (ent == 0) return;
-        pp_st_u32(ent + 0x50, type << 17);
-        pp_st_s16(ent + 0x54, (s16)slot);
-        pp_st_f32(ent + 0x40, pp_ld_f32(0x80123960u));
+    for (i = 0; i != count; i++) {
+        f32 x = 0.0f;
+        f32 y = 0.0f;
+        f32 z = 0.0f;
+        EffectEntity *ent;
+        u32 node;
+        s32 m;
+
+        node = obj_pool_alloc(nat_map_n64(&entity_pool));
+        if (node == 0)
+            return;
+        ent = (EffectEntity *)nat_ptr(node);
+        ent->flags = type << 17;
+        ent->car = (s16)slot;
+        ent->timer = unk_80123960;
         if (type == 5) {
-            pp_st_s16(ent + 0x56, -1);
-            u32 m = scene_node_create(pp_ld_u16(0x80142958u), ent + 4, -1, 5u << 16 | 0x2000u);
-            pp_st_u32(ent + 0x34, m);
-            pp_st_f32(model_rec(m) + 0x10, pp_ld_f32(0x80123964u));
+            ent->frame = -1;
+            m = scene_node_create(NAT_AT(texframes, 204).tex_id_0, nat_map_n64(&ent->matrix[0]), (u32)-1, 5u << 16 | 0x2000u);
+            ent_handle_set(ent, m);
+            NAT_AT(models, m).scaleB = unk_80123964;
         } else {
-            s32 vn = LD(g_track_index);
-            u32 m;
-            if (pp_ld_s8(0x80156994u) == 0 && vn >= 0 && vn < 6) {
-                pp_st_s16(ent + 0x56, 0);
-                m = scene_node_create(pp_ld_u16(0x80142946u), ent + 4, -1, 5u << 16 | 0x2000u);
+            s32 vn = track_index;
+
+            if (unk_80156994 == 0 && vn >= 0 && vn < 6) {
+                ent->frame = 0;
+                m = scene_node_create(NAT_AT(texframes, 195).tex_id_0, nat_map_n64(&ent->matrix[0]), (u32)-1, 5u << 16 | 0x2000u);
             } else {
                 f32 r = rf(rng()) * 8.0f;
-                pp_st_s16(ent + 0x56, (s16)(s32)(r / k32768));
-                m = scene_node_create(pp_ld_u16(0x80142948u + (u32)pp_ld_s16(ent + 0x56) * 2u), ent + 4, -1, 5u << 16 | 0x2000u);
+
+                ent->frame = (s16)(s32)(r / k32768);
+                m = scene_node_create(NAT_AT(texframes, 196 + (s32)ent->frame).tex_id_0, nat_map_n64(&ent->matrix[0]), (u32)-1, 5u << 16 | 0x2000u);
             }
-            pp_st_u32(ent + 0x34, m);
+            ent_handle_set(ent, m);
         }
         /* lifetime */
         if (type >= 6) {
-            f32 r = rf(rng()) * pp_ld_f32(0x80123968u);
-            pp_st_f32(ent + 0x3C, r / k32768 + pp_ld_f32(0x8012396Cu));
+            f32 r = rf(rng()) * unk_80123968;
+
+            ent->life = r / k32768 + unk_8012396C;
         } else if (count == 1) {
-            pp_st_f32(ent + 0x3C, rf(rng()) * 1.5f / k32768 + 0.5f);
+            ent->life = rf(rng()) * 1.5f / k32768 + 0.5f;
         } else if (type == 5) {
-            pp_st_f32(ent + 0x3C, rf(rng()) * 2.25f / k32768 + half);
+            ent->life = rf(rng()) * 2.25f / k32768 + half;
         } else {
-            pp_st_f32(ent + 0x3C, rf(rng()) * 0.25f / k32768 + 0.5f);
+            ent->life = rf(rng()) * 0.25f / k32768 + 0.5f;
         }
         /* velocity */
         if (type < 5) {
-            pp_st_f32(ent + 0x44, pp_ld_f32(rec + 0x14));
-            pp_st_f32(ent + 0x48, pp_ld_f32(rec + 0x18));
-            f32 a = pp_ld_f32(ent + 0x44) * 0.125f;
-            pp_st_f32(ent + 0x4C, pp_ld_f32(rec + 0x1C));
-            f32 b = pp_ld_f32(ent + 0x48) * 0.125f;
-            f32 c = pp_ld_f32(ent + 0x4C) * 0.125f;
-            pp_st_f32(ent + 0x44, a); pp_st_f32(ent + 0x48, b); pp_st_f32(ent + 0x4C, c);
+            f32 a;
+            f32 b;
+            f32 c;
+
+            ent->velocity[0] = rec->dir_14[0];
+            ent->velocity[1] = rec->dir_14[1];
+            a = ent->velocity[0] * 0.125f;
+            ent->velocity[2] = rec->dir_14[2];
+            b = ent->velocity[1] * 0.125f;
+            c = ent->velocity[2] * 0.125f;
+            ent->velocity[0] = a;
+            ent->velocity[1] = b;
+            ent->velocity[2] = c;
             if (type == 4) {
-                a = pp_ld_f32(ent + 0x44) * half; b = pp_ld_f32(ent + 0x48) * half; c = pp_ld_f32(ent + 0x4C) * half;
-                pp_st_f32(ent + 0x44, a); pp_st_f32(ent + 0x48, b); pp_st_f32(ent + 0x4C, c);
+                a = ent->velocity[0] * half;
+                b = ent->velocity[1] * half;
+                c = ent->velocity[2] * half;
+                ent->velocity[0] = a;
+                ent->velocity[1] = b;
+                ent->velocity[2] = c;
             }
         } else if (type >= 6) {
-            pp_st_f32(ent + 0x44, pp_ld_f32(rec + 0x14));
-            pp_st_f32(ent + 0x48, pp_ld_f32(rec + 0x18));
-            f32 a = pp_ld_f32(ent + 0x44) * half;
-            pp_st_f32(ent + 0x4C, pp_ld_f32(rec + 0x1C));
-            f32 b = pp_ld_f32(ent + 0x48) * half;
-            f32 c = pp_ld_f32(ent + 0x4C) * half;
-            pp_st_f32(ent + 0x44, a); pp_st_f32(ent + 0x48, b); pp_st_f32(ent + 0x4C, c);
+            f32 a;
+            f32 b;
+            f32 c;
+
+            ent->velocity[0] = rec->dir_14[0];
+            ent->velocity[1] = rec->dir_14[1];
+            a = ent->velocity[0] * half;
+            ent->velocity[2] = rec->dir_14[2];
+            b = ent->velocity[1] * half;
+            c = ent->velocity[2] * half;
+            ent->velocity[0] = a;
+            ent->velocity[1] = b;
+            ent->velocity[2] = c;
         }
-        /* per type (jump table 0x80123970) */
-        x = pp_ld_f32(sp + 0x2C4); y = pp_ld_f32(sp + 0x2C8); z = pp_ld_f32(sp + 0x2CC);
+        /* per type */
         switch (type) {
-        case 0: flag_toggle((u32)slot, 1, ent); break;
-        case 1: flag_toggle((u32)slot, 2, ent); break;
-        case 2: flag_toggle((u32)slot, 4, ent); break;
-        case 3: flag_toggle((u32)slot, 8, ent); break;
+        case 0: flag_toggle(slot, 1, ent); break;
+        case 1: flag_toggle(slot, 2, ent); break;
+        case 2: flag_toggle(slot, 4, ent); break;
+        case 3: flag_toggle(slot, 8, ent); break;
         case 4: {
-            u32 a = G_CARFLAGS + (u32)slot * 4u;
-            pp_st_u32(a, pp_ld_u32(a) | 0x40u);
-            if (LD(g_num_humans) == 1) pp_st_f32(ent + 0x3C, pp_ld_f32(ent + 0x3C) + half);
-            u32 w = pp_ld_u32(a);
-            if (!(w & 0x20)) { pp_st_u32(a, w | 0x20u); pp_st_u8(0x8013A020u + (u32)slot, 0xAF); w = pp_ld_u32(a); }
-            if (w & 0x10) pp_st_u32(a, w & ~0x10u);
-            else { pp_st_u32(a, w | 0x10u); pp_st_u32(ent + 0x50, pp_ld_u32(ent + 0x50) | 1u); }
-            x = pp_ld_f32(rec + 8); y = pp_ld_f32(rec + 0xC); z = pp_ld_f32(rec + 0x10);
-            u32 r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng(), r5 = rng(), r6 = rng(), r7 = rng();
-            x = (rf(r1) * 5.0f / k32768 - 2.5f) * pp_ld_f32(rec + 0x2C) + x;
-            y = (rf(r2) * 5.0f / k32768 - 2.5f) * pp_ld_f32(rec + 0x30) + y;
-            z = (rf(r3) * 5.0f / k32768 - 2.5f) * pp_ld_f32(rec + 0x34) + z;
-            x = (rf(r4) * 7.0f / k32768 - 3.5f) * pp_ld_f32(rec + 0x44) + x;
-            y = (rf(r5) * 7.0f / k32768 - 3.5f) * pp_ld_f32(rec + 0x48) + y;
-            z = (rf(r6) * 7.0f / k32768 - 3.5f) * pp_ld_f32(rec + 0x4C) + z;
-            f32 h = pp_ld_f32(0x8011744Cu + pp_ld_u8(car + 8) * 4u);
-            x = h * pp_ld_f32(rec + 0x38) + x;
-            y = h * pp_ld_f32(rec + 0x3C) + y;
+            u32 *flags = &NAT_AT(carflags, slot).flags;
+            u32 w;
+            u32 r1, r2, r3, r4, r5, r6, r7;
+            f32 h;
+
+            *flags = *flags | 0x40u;
+            if (num_humans == 1)
+                ent->life = ent->life + half;
+            w = *flags;
+            if (!(w & 0x20)) {
+                *flags = w | 0x20u;
+                NAT_AT(crash_fx_alpha, slot) = 0xAF;
+                w = *flags;
+            }
+            if (w & 0x10) {
+                *flags = w & ~0x10u;
+            } else {
+                *flags = w | 0x10u;
+                ent->flags = ent->flags | 1u;
+            }
+            x = rec->pos[0];
+            y = rec->pos[1];
+            z = rec->pos[2];
+            r1 = rng(); r2 = rng(); r3 = rng(); r4 = rng(); r5 = rng(); r6 = rng(); r7 = rng();
+            x = (rf(r1) * 5.0f / k32768 - 2.5f) * rec->matrix[0] + x;
+            y = (rf(r2) * 5.0f / k32768 - 2.5f) * rec->matrix[1] + y;
+            z = (rf(r3) * 5.0f / k32768 - 2.5f) * rec->matrix[2] + z;
+            x = (rf(r4) * 7.0f / k32768 - 3.5f) * rec->matrix[6] + x;
+            y = (rf(r5) * 7.0f / k32768 - 3.5f) * rec->matrix[7] + y;
+            z = (rf(r6) * 7.0f / k32768 - 3.5f) * rec->matrix[8] + z;
+            h = NAT_AT(arr_8011744C, car->car_type);
+            x = h * rec->matrix[3] + x;
+            y = h * rec->matrix[4] + y;
             y = y + 0.75f;
-            z = h * pp_ld_f32(rec + 0x40) + z;
-            pp_st_f32(model_rec(pp_ld_u32(ent + 0x34)) + 0xC, rf(r7) * half / k32768 + 0.75f);
+            z = h * rec->matrix[5] + z;
+            NAT_AT(models, ent_handle(ent)).scaleA = rf(r7) * half / k32768 + 0.75f;
             break;
         }
         case 5: {
-            pp_st_f32(model_rec(pp_ld_u32(ent + 0x34)) + 0xC, pp_ld_f32(0x80123990u));
-            u32 h = pp_ld_u16(0x8013F380u + (u32)i * 2u);
-            u32 p = (h & 0x3FFu) * 36u + LD(arr_80151AE8, (s32)h >> 10, first);
-            scene_node_tex_set((s32)pp_ld_s16(ent + 0x36), p, -1);
-            x = pp_ld_f32(rec + 8); y = pp_ld_f32(rec + 0xC); z = pp_ld_f32(rec + 0x10);
-            pp_st_f32(ent + 0x44, rf(rng()) * 4.0f / k32768 - 2.0f);
-            pp_st_f32(ent + 0x4C, rf(rng()) * 8.0f / k32768 - 4.0f);
-            f32 ex = pp_ld_f32(ent + 0x44);
-            x = ex * pp_ld_f32(rec + 0x2C) + x;
-            y = pp_ld_f32(ent + 0x44) * pp_ld_f32(rec + 0x30) + y;
-            z = pp_ld_f32(ent + 0x44) * pp_ld_f32(rec + 0x34) + z;
-            x = pp_ld_f32(ent + 0x4C) * pp_ld_f32(rec + 0x44) + x;
-            y = pp_ld_f32(ent + 0x4C) * pp_ld_f32(rec + 0x48) + y;
-            z = pp_ld_f32(ent + 0x4C) * pp_ld_f32(rec + 0x4C) + z;
-            f32 hh = pp_ld_f32(0x8011744Cu + pp_ld_u8(car + 8) * 4u);
-            x = hh * pp_ld_f32(rec + 0x38) + x;
-            y = hh * pp_ld_f32(rec + 0x3C) + y;
-            z = hh * pp_ld_f32(rec + 0x40) + z;
+            u32 h;
+            u32 p;
+            f32 ex;
+            f32 hh;
+
+            NAT_AT(models, ent_handle(ent)).scaleA = unk_80123990;
+            h = NAT_AT(arr_8013F380, i);
+            p = (h & 0x3FFu) * 36u + NAT_AT(arr_80151AE8, (s32)h >> 10).first;
+            scene_node_tex_set((s32)ent->index, p, (u32)-1);
+            x = rec->pos[0];
+            y = rec->pos[1];
+            z = rec->pos[2];
+            ent->velocity[0] = rf(rng()) * 4.0f / k32768 - 2.0f;
+            ent->velocity[2] = rf(rng()) * 8.0f / k32768 - 4.0f;
+            ex = ent->velocity[0];
+            x = ex * rec->matrix[0] + x;
+            y = ent->velocity[0] * rec->matrix[1] + y;
+            z = ent->velocity[0] * rec->matrix[2] + z;
+            x = ent->velocity[2] * rec->matrix[6] + x;
+            y = ent->velocity[2] * rec->matrix[7] + y;
+            z = ent->velocity[2] * rec->matrix[8] + z;
+            hh = NAT_AT(arr_8011744C, car->car_type);
+            x = hh * rec->matrix[3] + x;
+            y = hh * rec->matrix[4] + y;
+            z = hh * rec->matrix[5] + z;
             break;
         }
-        case 6: flag_toggle((u32)slot, 0x1000, ent); break;
-        case 7: flag_toggle((u32)slot, 0x2000, ent); break;
+        case 6: flag_toggle(slot, 0x1000, ent); break;
+        case 7: flag_toggle(slot, 0x2000, ent); break;
         default: break;
         }
         if (type < 4) {
             /* behind the wheel: -2 - i * 2.25 along the body's forward row */
             f32 f0 = -2.0f - rf((u32)i) * spread;
-            u32 r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng();
-            x = pp_ld_f32(rec + 0x44) * f0;
-            y = pp_ld_f32(rec + 0x48) * f0;
-            z = pp_ld_f32(rec + 0x4C) * f0;
-            u32 w = rec + type * 12u;
-            x = LDR(CarData_24, w, pos_x) + x;
-            y = LDR(CarData_24, w, pos_y) + y;
-            z = LDR(CarData_24, w, pos_z) + z;
-            x = (rf(r1) * 2.0f / k32768 - 1.0f) * pp_ld_f32(rec + 0x2C) + x;
-            y = (rf(r2) * 2.0f / k32768 - 1.0f) * pp_ld_f32(rec + 0x30) + y;
-            f32 dz = (rf(r3) * 2.0f / k32768 - 1.0f) * pp_ld_f32(rec + 0x34);
-            y = y + pp_ld_f32(car + 0x75C + type * 4u);
+            u32 r1 = rng();
+            u32 r2 = rng();
+            u32 r3 = rng();
+            u32 r4 = rng();
+            f32 dz;
+            const f32 *wheel = &rec->dr_tirepos_0_dr_tirepos[0] + 3 * nat_idx((s32)type, 4);
+
+            x = rec->matrix[6] * f0;
+            y = rec->matrix[7] * f0;
+            z = rec->matrix[8] * f0;
+            x = wheel[0] + x;
+            y = wheel[1] + y;
+            z = wheel[2] + z;
+            x = (rf(r1) * 2.0f / k32768 - 1.0f) * rec->matrix[0] + x;
+            y = (rf(r2) * 2.0f / k32768 - 1.0f) * rec->matrix[1] + y;
+            dz = (rf(r3) * 2.0f / k32768 - 1.0f) * rec->matrix[2];
+            y = y + (&car->wheelHeight_vj_wheelHeight)[type];
             z = dz + z;
-            pp_st_f32(model_rec(pp_ld_u32(ent + 0x34)) + 0xC, rf(r4) * 0.75f / k32768 + 0.25f);
+            NAT_AT(models, ent_handle(ent)).scaleA = rf(r4) * 0.75f / k32768 + 0.25f;
         }
         if (type >= 6) {
-            f32 c0 = pp_ld_f32(0x80123994u);
-            x = pp_ld_f32(rec + 8); y = pp_ld_f32(rec + 0xC); z = pp_ld_f32(rec + 0x10);
-            x = pp_ld_f32(vec + 4) * pp_ld_f32(rec + 0x38) + x;
-            y = pp_ld_f32(vec + 4) * pp_ld_f32(rec + 0x3C) + y;
-            z = pp_ld_f32(vec + 4) * pp_ld_f32(rec + 0x40) + z;
-            x = pp_ld_f32(vec + 8) * pp_ld_f32(rec + 0x44) + x;
-            y = pp_ld_f32(vec + 8) * pp_ld_f32(rec + 0x48) + y;
-            z = pp_ld_f32(vec + 8) * pp_ld_f32(rec + 0x4C) + z;
-            x = pp_ld_f32(rec + 0x44) * c0 + x;
-            y = pp_ld_f32(rec + 0x48) * c0 + y;
-            z = pp_ld_f32(rec + 0x4C) * c0 + z;
-            f32 c1 = pp_ld_f32(type == 6 ? 0x80123998u : 0x8012399Cu);
-            x = pp_ld_f32(vec) * pp_ld_f32(rec + 0x2C) + x;
-            y = pp_ld_f32(vec) * pp_ld_f32(rec + 0x30) + y;
-            z = pp_ld_f32(vec) * pp_ld_f32(rec + 0x34) + z;
-            x = pp_ld_f32(rec + 0x2C) * c1 + x;
-            y = pp_ld_f32(rec + 0x30) * c1 + y;
-            z = pp_ld_f32(rec + 0x34) * c1 + z;
-            x = pp_ld_f32(rec + 0x38) * half + x;
-            y = pp_ld_f32(rec + 0x3C) * half + y;
-            z = pp_ld_f32(rec + 0x40) * half + z;
-            f32 px = pp_ld_f32(sp + 0x29C);
-            if (pp_ld_s16(sp + 0x296) != 0) {
-                u32 a = G_CARFLAGS + (u32)slot * 4u, w = pp_ld_u32(a);
-                u32 tr = 0x8013C098u + (u32)slot * 24u;
+            f32 c0 = unk_80123994;
+            f32 c1;
+            f32 r;
+            f32 px;
+
+            x = rec->pos[0];
+            y = rec->pos[1];
+            z = rec->pos[2];
+            x = vec[1] * rec->matrix[3] + x;
+            y = vec[1] * rec->matrix[4] + y;
+            z = vec[1] * rec->matrix[5] + z;
+            x = vec[2] * rec->matrix[6] + x;
+            y = vec[2] * rec->matrix[7] + y;
+            z = vec[2] * rec->matrix[8] + z;
+            x = rec->matrix[6] * c0 + x;
+            y = rec->matrix[7] * c0 + y;
+            z = rec->matrix[8] * c0 + z;
+            c1 = type == 6 ? unk_80123998 : unk_8012399C;
+            x = vec[0] * rec->matrix[0] + x;
+            y = vec[0] * rec->matrix[1] + y;
+            z = vec[0] * rec->matrix[2] + z;
+            x = rec->matrix[0] * c1 + x;
+            y = rec->matrix[1] * c1 + y;
+            z = rec->matrix[2] * c1 + z;
+            x = rec->matrix[3] * half + x;
+            y = rec->matrix[4] * half + y;
+            z = rec->matrix[5] * half + z;
+            px = prev[0];
+            if (first != 0) {
+                u32 *flags = &NAT_AT(carflags, slot).flags;
+                u32 w = *flags;
+                arr_8013C098_t *tr = &NAT_AT(arr_8013C098, slot);
+
                 if (type == 6 || type == 7) {
-                    u32 bit = type == 6 ? 0x4000u : 0x8000u, o = type == 6 ? 0 : 0xCu;
-                    if (!(w & bit)) pp_st_u32(a, w | bit);
-                    else {
-                        pp_st_f32(sp + 0x29C, pp_ld_f32(tr + o)); pp_st_f32(sp + 0x2A0, pp_ld_f32(tr + o + 4));
-                        pp_st_f32(sp + 0x2A4, pp_ld_f32(tr + o + 8));
+                    u32 bit = type == 6 ? 0x4000u : 0x8000u;
+                    f32 *pt = type == 6 ? &tr->unk_0_vj_unk_0 : &tr->trail_b[0];
+
+                    if (!(w & bit)) {
+                        *flags = w | bit;
+                    } else {
+                        prev[0] = pt[0];
+                        prev[1] = pt[1];
+                        prev[2] = pt[2];
                     }
-                    pp_st_f32(tr + o, x); pp_st_f32(tr + o + 4, y); pp_st_f32(tr + o + 8, z);
+                    pt[0] = x;
+                    pt[1] = y;
+                    pt[2] = z;
                 }
             } else {
-                pp_st_f32(sp + 0x2B8, px - x);
-                pp_st_f32(sp + 0x2BC, pp_ld_f32(sp + 0x2A0) - y);
-                pp_st_f32(sp + 0x2C0, pp_ld_f32(sp + 0x2A4) - z);
-                pp_st_f32(sp + 0x2C4, x); pp_st_f32(sp + 0x2C8, y); pp_st_f32(sp + 0x2CC, z);
-                f32 len = vec3_normalize(sp + 0x2B8);
-                x = pp_ld_f32(sp + 0x2C4); y = pp_ld_f32(sp + 0x2C8); z = pp_ld_f32(sp + 0x2CC);
+                f32 len;
+
+                dir[0] = px - x;
+                dir[1] = prev[1] - y;
+                dir[2] = prev[2] - z;
+                NAT_STAGE_F32V(FRAME_DIR, dir, 3);
+                NAT_CALL(len = vec3_normalize(FRAME_DIR), len = pp_vec3_normalize(dir), nat_local_f32v(FRAME_DIR, dir, 3));
                 if (!(len == 0.0f)) {
                     f32 f2 = rf((u32)i) * (len / rf((u32)count));
-                    x = pp_ld_f32(sp + 0x2B8) * f2 + x;
-                    y = pp_ld_f32(sp + 0x2BC) * f2 + y;
-                    z = pp_ld_f32(sp + 0x2C0) * f2 + z;
+
+                    x = dir[0] * f2 + x;
+                    y = dir[1] * f2 + y;
+                    z = dir[2] * f2 + z;
                 }
             }
-            f32 r = rf(rng()) * pp_ld_f32(0x801239A0u);
-            pp_st_f32(model_rec(pp_ld_u32(ent + 0x34)) + 0xC, r / k32768 + pp_ld_f32(0x801239A4u));
+            r = rf(rng()) * unk_801239A0;
+            NAT_AT(models, ent_handle(ent)).scaleA = r / k32768 + unk_801239A4;
         }
-        pp_st_f32(sp + 0x2C4, x); pp_st_f32(sp + 0x2C8, y); pp_st_f32(sp + 0x2CC, z);
-        pp_st_s16(sp + 0x296, 0);
-        scene_node_show(pp_ld_u32(ent + 0x34), 0, 0xF);
-        s32 mk = pp_ld_s8(rec + 0x35C);
-        if (mk >= 0) {
-            s32 st = pp_ld_s8(rec + 0x35D);
-            if (st == 0 || st == 1)
-                scene_node_hide(pp_ld_u32(ent + 0x34), 0, 1u << (mk & 31));
+        first = 0;
+        scene_node_show((u32)ent_handle(ent), 0, 0xF);
+        {
+            s32 mk = rec->slot_35C;
+
+            if (mk >= 0) {
+                s32 st = rec->render_state;
+
+                if (st == 0 || st == 1)
+                    scene_node_hide((u32)ent_handle(ent), 0, 1u << (mk & 31));
+            }
         }
         if (type >= 6) {
-            s32 c = pp_ld_s8(0x80111299u + (u32)slot * 13u + pp_ld_u8(car + 8));
-            u32 cw = c == 0 ? col[1] : c == 1 ? col[2] : col[3];       /* sp+0x270 / 0x26C / 0x268 */
-            if (c == 0 || c == 1 || c == 2) pp_st_u32(model_rec((u32)(s32)pp_ld_s16(ent + 0x36)) + 0x3C, cw);
+            s32 c = color_choice(slot, car->car_type);
+            u32 cw = c == 0 ? col[1] : c == 1 ? col[2] : col[3];
+
+            if (c == 0 || c == 1 || c == 2)
+                NAT_AT(models, ent->index).v3C = cw;
         } else if (type == 4) {
-            u32 fa = 0x8013A020u + (u32)slot;
-            u8 b = pp_ld_u8(fa);
-            pp_st_u8(model_rec(pp_ld_u32(ent + 0x34)) + 0x3C, b);
-            pp_st_u8(model_rec(pp_ld_u32(ent + 0x34)) + 0x3D, b);
-            pp_st_u8(model_rec(pp_ld_u32(ent + 0x34)) + 0x3E, b);
-            pp_st_u8(model_rec(pp_ld_u32(ent + 0x34)) + 0x3F, 0xFF);
-            u8 nb = (u8)(b - 3);
-            pp_st_u8(fa, nb < 0x35 ? 0x35 : nb);
+            u8 *fa = &NAT_AT(crash_fx_alpha, slot);
+            u8 b = *fa;
+            ModelRec *node = &NAT_AT(models, ent_handle(ent));
+            u8 nb;
+
+            node->raw_3C = b;
+            node->unk_3D = b;
+            node->unk_3E = b;
+            node->alpha = 0xFF;
+            nb = (u8)(b - 3);
+            *fa = nb < 0x35 ? 0x35 : nb;
         } else if (type == 5) {
-            pp_st_u32(model_rec((u32)(s32)pp_ld_s16(ent + 0x36)) + 0x3C, col[0]);   /* sp+0x274 */
+            NAT_AT(models, ent->index).v3C = col[0];
         } else {
-            pp_st_u32(model_rec((u32)(s32)pp_ld_s16(ent + 0x36)) + 0x3C, sub == 1 ? col[5] : col[4]);   /* sp+0x260 / 0x264 */
+            NAT_AT(models, ent->index).v3C = sub == 1 ? col[5] : col[4];
         }
-        pp_st_f32(ent + 0x28, x); pp_st_f32(ent + 0x2C, y); pp_st_f32(ent + 0x30, z);
+        ent->position[0] = x;
+        ent->position[1] = y;
+        ent->position[2] = z;
     }
 }
+
+PPRet pp_thunk_crash_effect_spawn(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 vec[3];
+    int has_vec = a[1].v.i >= 6 && a[3].v.i != 0;   /* only the trail types (6 and 7) read the offsets */
+
+    if (has_vec)
+        nat_ld_f32v(a[3].v.i, vec, 3);
+    crash_effect_spawn((s32)a[0].v.i, a[1].v.i, (s32)a[2].v.i, has_vec ? vec : NULL);
+    return r;
+}
+const PPPortInfo pp_info_crash_effect_spawn = { "crash_effect_spawn", 0x8008EA10u, "iiii", 'v', 32, pp_thunk_crash_effect_spawn, 'h' };

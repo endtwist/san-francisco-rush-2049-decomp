@@ -937,25 +937,32 @@
   "via": "native-diffcheck"
  },
  "update_model": {
-  "code_lines": 177,
-  "equivalent": 1,
-  "executed_lines": 167,
-  "killed": 6,
+  "cases": 240,
+  "cases_left_out": 1,
+  "code_lines": 83,
+  "equivalent": 0,
+  "executed_lines": 47,
+  "killed": 7,
   "log": [
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 95: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 40: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 52: SURVIVED",
-   "' + ' -> ' - ' line 158: killed",
-   "' + ' -> ' - ' line 184: killed",
-   "' + ' -> ' - ' line 124: killed",
-   "' + ' -> ' - ' line 33: killed",
-   "' + ' -> ' - ' line 76: killed"
+   "' != ' -> ' == ' line 160: killed",
+   "' - ' -> ' + ' line 189: killed",
+   "' != ' -> ' == ' line 163: SURVIVED",
+   "' >= ' -> ' > ' line 185: SURVIVED",
+   "' != ' -> ' == ' line 161: killed",
+   "' == ' -> ' != ' line 193: SURVIVED",
+   "' >= ' -> ' > ' line 155: SURVIVED",
+   "' == ' -> ' != ' line 181: SURVIVED",
+   "' != ' -> ' == ' line 192: killed",
+   "' * ' -> ' + ' line 150: killed",
+   "' != ' -> ' == ' line 173: killed",
+   "' == ' -> ' != ' line 143: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 233,
-  "sites_total": 238,
+  "mutants": 12,
+  "sites_executed": 29,
+  "sites_total": 41,
   "src": "game/cars/update_model.c",
-  "src_sha": "b8cb663f8e0dd5dd6573209c66f7713508c321afe2d9729f5d7bf78cc1448de3"
+  "src_sha": "bb210590c2ee08357fefa6cdefb793212eaba82bf722fac3b25a7bc599eede0d",
+  "via": "native-diffcheck"
  },
  "video_options_screen": {
   "cases": 2427,

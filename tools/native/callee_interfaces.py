@@ -120,6 +120,12 @@ ROM = {
     '0x800B4360': ('native', 'pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args)', 'converted, native signature (text_sprintf: game/render/rdl_text_sprintf.c; the arguments are the typed list of game/render/rdl_text.h, one per conversion of the format); diffcheck + mutation V3 (round 4, U1-platform-handports)'),
     '0x800BE9E8': ('native', 'pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)', 'converted, native signature (text_printf: game/render/rdl_text_printf.c; typed argument list as text_sprintf); diffcheck + seeds + mutation V3 (round 4, U1-platform-handports)'),
     '0x80001B44': ('native', 'pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)', 'converted, native signature (viewport_setup: game/boot/viewport_setup.c; the VI mode table is ROM data read through nat_peek_u32); diffcheck + seeds + mutation V3 (round 4, U1-platform-handports)'),
+    '0x8008EA10': ('native', 'crash_effect_spawn(s32 slot, u32 type, s32 alt, const f32 *vec)', 'converted, native signature (crash_effect_spawn: game/crash/crash_effect.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
+    '0x800CF06C': ('native', 'road(Car *car)', 'converted, native signature (road: game/physics/pa_phase_a.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
+    '0x800D3430': ('native', 'race_branch_remap(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed)', 'converted, native signature (race_branch_remap: game/race/branch.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
+    '0x800D2FA8': ('native', 'race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed, s32 depth)', 'converted, native signature (race_branch_map: game/race/branch.c); reached only through race_branch_remap (round 4, U3-handports-cars-crash)'),
+    '0x800E4B58': ('native', 'ai_drive(Car *car)', 'converted, native signature (ai_drive: game/ai/ai_drive.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
+    '0x800DFBA0': ('native', 'rf_car_surface_layers(Car *car)', 'converted, native signature (rf_car_surface_layers: game/race/rf_sound.c); diffcheck + mutation V3 (round 4, U3-handports-cars-crash)'),
 }
 CONVERT_WHY = {
         '0x800A2378': 'pak_note_flush_locked: hand port (frontend/fe10_ptpak.c, save/)',

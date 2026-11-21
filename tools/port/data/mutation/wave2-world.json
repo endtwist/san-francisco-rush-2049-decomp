@@ -812,25 +812,21 @@
   "src_sha": "cf306424d37af5d485069e1be4dad8af784f4a4e03add8396c2f2f5dedf9cb23"
  },
  "respawn_node_select": {
-  "code_lines": 176,
+  "cases": 424,
+  "code_lines": 80,
   "equivalent": 0,
-  "executed_lines": 145,
-  "killed": 8,
+  "executed_lines": 15,
+  "killed": 2,
   "log": [
-   "' == ' -> ' != ' line 63: killed",
-   "' < ' -> ' <= ' line 175: killed",
-   "' + ' -> ' - ' line 127: killed",
-   "' == ' -> ' != ' line 98: killed",
-   "' != ' -> ' == ' line 164: killed",
-   "' >= ' -> ' > ' line 118: killed",
-   "' * ' -> ' + ' line 26: killed",
-   "' + ' -> ' - ' line 162: killed"
+   "' == ' -> ' != ' line 262: killed",
+   "' == ' -> ' != ' line 331: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 139,
-  "sites_total": 173,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 20,
   "src": "game/cars/respawn_node_select.c",
-  "src_sha": "af9cbb93943d5e2c477d59d6f8d45d2b3b7b2d026fd4258328ec78a68f13ee46"
+  "src_sha": "9c147c03d362fa1bf665e6ca0d955fcbccf14145190638490aa2787f3b1aa35e",
+  "via": "native-diffcheck"
  },
  "results_cell_box_draw": {
   "code_lines": 30,

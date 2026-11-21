@@ -2,101 +2,112 @@
  * car_explosion_spawn — creates the explosion particles of a car.
  *
  * Allocates an effect node (callback car_explosion_particles_update, state = car
- * slot) and fills the car's four particles (84 bytes each at 0x80154660 +
- * car * 400): a scene node per particle at the car's position lowered by 3,
- * orange-yellow colour (244, 205, 20, alpha 128), with random stretch, spin and
- * a timer of 25 to 34 drawn from the linear congruential generator at
- * 0x8011735C. With fewer than four players and either 0x80156994 or
- * 0x8014978C >= 6 it also creates a white extra particle and starts crash
- * effect 5. The node is linked at the head of the list 0x801391F0.
+ * slot) and fills the car's four particles: a scene node per particle at the car's
+ * position lowered by 3, orange-yellow colour (244, 205, 20, alpha 128), with random
+ * stretch, spin and a timer of 25 to 34 drawn from the linear congruential generator
+ * (seed). With fewer than four players and either unk_80156994 or track_index >= 6 it also
+ * creates a white extra (glow) particle and starts crash effect 5. The node is linked at
+ * the head of the effect list (freelist).
  *
  * ROM: 0x80090308 (1128 bytes)
+ * Native: the car's pool is car_particle_pools[car], its four particles the CarParticle records of car_particles_<car> and their scene
+ * nodes the pool's handle_0..3 (handle_4 is the glow node, its matrix glow_mat); the colour words are the scene nodes' v3C. mat3_copy
+ * (converted) is called directly in the end state; the effect node, the scene nodes and crash_effect_spawn (converted) are registry calls.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include "native/nat_track_b5.h"
+#include "crash/crash.h"
 #include "rom_calls.h"
-#include "records.h"
 
 void pp_car_explosion_spawn(s16 car);
+void (mat3_copy)(const f32 *src, f32 *dst);
+
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity at 0x8011418C */
+
+/* the game's linear congruential generator, 15 bits */
+static u32 rng(void)
+{
+    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
+    return ((u32)seed.unk_0_0 >> 16) & 32767u;
+}
 
 /* car_explosion_spawn @ 0x80090308 */
-void pp_car_explosion_spawn(s16 car)
+void pp_car_explosion_spawn(s16 car_w)
 {
-    PP_FRAME(_fp, 8);
-    {
-        pp_copy(_fp + 0, 0x8011B550u, 4u);
-        u32 node = effect_node_alloc();
-        u32 p;
-        u32 vehicle;
-        u32 texture;
-        if (node)
-            {
-                pp_st_u32(node + 20 /*Node.callback*/, 0x80090FECu);
-                pp_st_f32(node + 16 /*Node.value*/, pp_ld_f32(0x801543CCu));
-                pp_st_s16(node + 8 /*Node.state*/, car);
-                pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 0 /*.r*/, 244);
-                pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 1 /*.g*/, 205);
-                pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 2 /*.b*/, 20);
-                p = 0x80154660u + (u32)car * 400u + 0 /*ParticlePool.particles*/;
-                vehicle = 0x80152818u + (u32)car * 952u;
-                texture = 0x801427C0u + 158 * 2u;
-                do
-                    {
-                        u32 current = p;
-                        if (pp_ld_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/) != -1)
-                            scene_node_free((s16)pp_ld_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/), 0, 0);
-                        mat3_copy(0x8011418Cu, p + 4 /*Particle.matrix*/);
-                        pp_st_f32(p + 40 /*Particle.pos*/ + 0 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 0 * 4u));
-                        pp_st_f32(p + 40 /*Particle.pos*/ + 1 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 1 * 4u) - 3.0f);
-                        pp_st_f32(p + 40 /*Particle.pos*/ + 2 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 2 * 4u));
-                        pp_st_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/, scene_node_create(pp_ld_u16(texture), p + 4 /*Particle.matrix*/, -1, 270336));
-                        pp_st_f32(p + 52 /*Particle.size*/, pp_ld_f32(0x801239A8u));
-                        pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 3 /*.a*/, 128);
-                        pp_st_f32(p + 4 /*Particle.matrix*/ + 0 * 12u + 0 * 4u, pp_st_f32(p + 4 /*Particle.matrix*/ + 1 * 12u + 1 * 4u, pp_st_f32(p + 4 /*Particle.matrix*/ + 2 * 12u + 2 * 4u, pp_ld_f32(p + 52 /*Particle.size*/))));
-                        pp_st_f32(p + 56 /*Particle.stretch*/, ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * pp_ld_f32(0x801239B4u)) / 32768.0f + pp_ld_f32(0x801239B8u));
-                        pp_st_f32(p + 60 /*Particle.zero60*/, 0.0f);
-                        pp_st_f32(p + 64 /*Particle.spin_y*/, LD(explosion_spin_base) - ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * LD(explosion_extra_scale)) / 32768.0f);
-                        pp_st_f32(p + 68 /*Particle.zero68*/, 0.0f);
-                        pp_st_f32(p + 72 /*Particle.spin_z*/, LD(explosion_spin_base) - ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * LD(explosion_extra_scale)) / 32768.0f);
-                        pp_st_u8(p + 76 /*Particle.alpha*/, 128);
-                        pp_st_u8(p + 77 /*Particle.timer*/, (u8)(pp_f2i_s32(((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * 1.0e1f) / 32768.0f) + 25));
-                        pp_st_f32(p + 80 /*Particle.zero80*/, 0.0f);
-                        pp_copy(0x8012E700u + (u32)pp_ld_s16(current + 0 /*Particle.handle*/ + 0 /*Handle.half*/ + 2 /*.low*/) * 68u + 60 /*Object68.color*/, _fp + 0, 4u);
-                        ({ u32 _o = p; p += 84u; _o; });
-                        ({ u32 _o = texture; texture += 2u; _o; });
-                    }
-                while (texture != 0x801427C0u + 162 * 2u);
-                if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6))
-                    {
-                        u32 extra = 0x80154660u + (u32)car * 400u + 336 /*ParticlePool.extra*/;
-                        mat3_copy(0x8011418Cu, extra + 4 /*ExtraParticle.matrix*/);
-                        pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 0 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 0 * 4u));
-                        pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 1 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 1 * 4u));
-                        pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 2 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 2 * 4u));
-                        if (LDR(track_8204, extra, handle) != -1)
-                            scene_node_free((s16)LDR(track_8204, extra, handle), 0, 0);
-                        STR(track_8204, extra, handle, scene_node_create(pp_ld_u16(0x80142904u), extra + 4 /*ExtraParticle.matrix*/, -1, 335872));
-                        STR(track_8204, extra, alpha, 95);
-                        STR(track_8204, extra, flag, 0);
-                        ST(models, LDR(track_8204, extra, handle), scaleA, LD(explosion_extra_scale));
-                        ST(models, LDR(track_8204, extra, handle), scaleB, pp_ld_f32(0x801239BCu));
-                        pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 0 /*.r*/, pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 1 /*.g*/, pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 2 /*.b*/, 255)));
-                        pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 3 /*.a*/, 95);
-                        pp_copy(0x8012E700u + (u32)LDR(track_8204, extra, handle) * 68u + 60 /*Object68.color*/, _fp + 0, 4u);
-                    }
-                ST(arr_80154660, car, life, pp_ld_f32(0x801239C0u));
-                ST(arr_80154660, car, timer, pp_ld_f32(0x801239C4u));
-                pp_st_u32(node + 0 /*Node.next*/, LD(freelist));
-                ST(freelist, node);
-            }
-        if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6))
-            rom_crash_effect_spawn(car, 5, 0, 0);
+    s32 car = (s32)nat_idx(car_w, 6);
+    u32 node_n64 = (u32)effect_node_alloc();
+
+    if (node_n64 != 0) {
+        EffectNode *node = (EffectNode *)nat_ptr(node_n64);
+        CarParticlePool *pool = &car_particle_pools[car];
+        CarParticle *particles = car_particles_of(car);
+        const CarData *vehicle = &game_car[car];
+        s32 j;
+
+        node->unk_14 = 0x80090FECu;                 /* callback: car_explosion_particles_update */
+        node->value = race_clock;
+        node->state = car_w;
+        for (j = 0; j < 4; j++) {
+            CarParticle *p = &particles[j];
+            s32 *handle = car_particle_handle(pool, j);
+            u32 r;
+
+            if (*handle != -1)
+                scene_node_free((s16)*handle, 0, 0);
+            NAT_CALL(mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&p->mat[0])), (mat3_copy)(identity, p->mat));
+            p->pos[0] = vehicle->pos[0];
+            p->pos[1] = vehicle->pos[1] - 3.0f;
+            p->pos[2] = vehicle->pos[2];
+            *handle = scene_node_create(NAT_AT(texframes, 158 + j).tex_id_0, nat_map_n64(&p->mat[0]), (u32)-1, 270336);
+            p->scale = unk_801239A8;
+            p->mat[8] = p->scale;
+            p->mat[4] = p->mat[8];
+            p->mat[0] = p->mat[4];
+            r = rng();
+            p->dscale = ((f32)r * unk_801239B4) / 32768.0f + unk_801239B8;
+            p->yaw = 0.0f;
+            r = rng();
+            p->dyaw = explosion_spin_base - ((f32)r * explosion_extra_scale) / 32768.0f;
+            p->pitch = 0.0f;
+            r = rng();
+            p->dpitch = explosion_spin_base - ((f32)r * explosion_extra_scale) / 32768.0f;
+            p->alpha = 128;
+            r = rng();
+            p->fade = (u8)(pp_f2i_s32(((f32)r * 1.0e1f) / 32768.0f) + 25);
+            p->height = 0.0f;
+            NAT_AT(models, (s16)*handle).v3C = 0xF4CD1400u | 128u;
+        }
+        if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6)) {
+            NAT_CALL(mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&pool->glow_mat[0])), (mat3_copy)(identity, pool->glow_mat));
+            pool->pos[0] = vehicle->pos[0];
+            pool->pos[1] = vehicle->pos[1];
+            pool->pos[2] = vehicle->pos[2];
+            if (pool->handle_4 != -1)
+                scene_node_free((s16)pool->handle_4, 0, 0);
+            pool->handle_4 = scene_node_create(NAT_AT(texframes, 162).tex_id_0, nat_map_n64(&pool->glow_mat[0]), (u32)-1, 335872);
+            pool->alpha = 95;
+            pool->phase = 0;
+            NAT_AT(models, pool->handle_4).scaleA = explosion_extra_scale;
+            NAT_AT(models, pool->handle_4).scaleB = unk_801239BC;
+            NAT_AT(models, pool->handle_4).v3C = 0xFFFFFF00u | 95u;
+        }
+        pool->life = unk_801239C0;
+        pool->timer = unk_801239C4;
+        node->next = freelist;
+        freelist = node;
     }
+    if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6))
+        NAT_CALL(rom_crash_effect_spawn(car_w, 5, 0, 0), (crash_effect_spawn)(car, 5, 0, NULL));
 }
 
 PPRet pp_thunk_car_explosion_spawn(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     pp_car_explosion_spawn((s16)a[0].v.i);
     return r;
 }

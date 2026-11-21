@@ -1994,3 +1994,19 @@ operations), `res_test` (183 resources, 1,510 map entries), `platform_test` (695
 `make -C game/runtime regcheck`: 0 errors (1,172 registry entries, 240 hand entries, 3,289 `pp_call` sites, 993 inlined copies, 41 allow-listed: one `INLSIG` line added for `circuit_session_rebuild`'s native signature). `prodcheck`, `stubscan` and `shimcheck` do not link on this tree for a reason that predates the round: their link lines in `game/runtime/Makefile` lack `-lz`, which `nat_host.o` / `nl_save.o` (`NATIVE_DEPS`) need (`_inflate`, `_inflateEnd`, `_inflateInit2_`); no symbol of this round is undefined.
 Syntax-only compile of the 86 files that include `native/types.h` and name an identifier this round changed: 0 errors.
 `schedule.py`: 90 units to convert (was 94), 13 convertible, 77 blocked; the four core units are `native`. Re-verified on the final model: the lang units, the four core units, `prompt_box_update`; `tools/native/ptr_words_check.py`: 45 pointer words and 54 `ptrfield` lines, none a u32 (one `ptrfield` has no member: `ghost_8012E6F8_t` +44024, no code reads that word).
+
+## Round 4, U3-handports-cars-crash (branch `native/r4-U3-handports-cars-crash`)
+
+Converted to native C with native signatures: `crash_effect_spawn(slot, type, alt, const f32 *vec)`, `road(Car *)`, `ai_drive(Car *)`, `rf_car_surface_layers(Car *)`,
+`race_branch_remap` and `race_branch_map` (`s32 *` results), and the six units `syminit`, `check_if_finished_resurrecting`, `update_model`,
+`respawn_node_select`, `car_explosion_spawn`, `car_effects_update`. `schedule.py`: 0 reasons for all six, the six hand ports are units (native, done);
+`callee_interfaces.tsv` has no convert row for the five addresses. diffcheck PASS on recorded cases, perturbation 24 and seeds for all twelve
+(`converted.tsv` has the counts); skip list `tools/native/targeted/r4_U3_skips.tsv` (out-of-domain variants only: an index outside a native table).
+Mutation (executed-line mutants, `--per 12`): road 8/12, syminit 2/2, check_if_finished_resurrecting 1/1, crash_effect_spawn 10/11, car_explosion_spawn 10/12,
+car_effects_update 10/11, ai_drive 5/12, rf_car_surface_layers 10/11, race_branch_remap 1/1, race_branch_map 11/12, respawn_node_select 2/2, update_model 7/12.
+The misses (road, ai_drive, update_model) are below 80%: the survivors are `<` to `<=` and `>` to `>=` on clamps and thresholds where the mutant stores the same value
+at the boundary, and update_model's respawn tests, whose other side changes the callee log.
+Model (heap_types.spec): `RoadBranchTable.b` is RoadBranch[1916] (section added), `RoutePtsBlock.pts` is RoadPoint[816] (y added), Car.wheel_basis, arr_8013C098.trail_b,
+crash_fx_alpha[6], CarParticlePool.glow_mat. `ser_test` (core_tests.sh) passes, G-ram `--native-head` 22 of 22 sessions identical on 140,876 fields.
+The pointer words road_graph.branches are tokens until an object exists, so the thunks bind the table (`nat_road_table.h`); point lists (branch points, route points) are gathered from the state.
+Not typed: update_model's game mode 2 chain from the slot node table 0x80152698 (no session reaches it, no record type is evidenced; read with nat_peek_u32).

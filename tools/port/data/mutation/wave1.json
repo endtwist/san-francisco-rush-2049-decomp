@@ -2269,25 +2269,20 @@
   "via": "native-diffcheck"
  },
  "check_if_finished_resurrecting": {
-  "code_lines": 49,
-  "equivalent": 1,
-  "executed_lines": 49,
-  "killed": 6,
+  "cases": 82,
+  "code_lines": 29,
+  "equivalent": 0,
+  "executed_lines": 4,
+  "killed": 1,
   "log": [
-   "' < ' -> ' <= ' line 58: killed",
-   "' + ' -> ' - ' line 60: killed",
-   "' + ' -> ' - ' line 48: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 24: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 31: SURVIVED",
-   "' + ' -> ' - ' line 38: killed"
+   "' != ' -> ' == ' line 39: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 76,
-  "sites_total": 76,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 5,
   "src": "game/cars/check_if_finished_resurrecting.c",
-  "src_sha": "0abf4de79d9b50d96894ad4a2eb590edc3e137c32e025ce47750ac7047e23215"
+  "src_sha": "71568e9b9a9819250d8d01f57b744c56ecf18b76943189f0e37dc95280ec83e2",
+  "via": "native-diffcheck"
  },
  "checkword": {
   "cases": 615,

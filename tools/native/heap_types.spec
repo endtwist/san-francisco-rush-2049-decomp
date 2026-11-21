@@ -672,6 +672,7 @@ count arr_80161368 10
 #   points +12), each with 6-byte points (x +0, z +4)
 struct RoadPoint 6
   x 0 s16
+  y 2 s16
   z 4 s16
 struct RoadBranch 16
   type 0 u8
@@ -679,6 +680,7 @@ struct RoadBranch 16
   next_pos 2 u16
   prev 4 s8
   prev_pos 6 u16
+  section 8 s8
   num  10 u16
   pts  12 ptr RoadPoint
 #   the model record an effect node drives (EffectNode.link; effect_node_texture_anim_step): the record table has no struct for it, only the
@@ -960,6 +962,8 @@ struct CarParticlePool 400
 #   car_explosion_particles_update (objects/car_explosion_particles_update.c): the car position the pool follows (+376), the colour alpha
 #   (+388), the phase counter (+389), the remaining life (+392) and the timer (+396); the four particles are CarParticle records
 #   (84-byte steps from +4; their handle is the pool's handle_0..3, the fifth handle_4 is the glow node)
+#   glow_mat (+340, round 4 U3, car_explosion_spawn): the glow node's matrix, nine floats ahead of its position
+  glow_mat 340 f32[9]
   pos 376 f32[3]
   alpha 388 u8
   phase 389 u8
@@ -1034,8 +1038,10 @@ root car_param_vals 0x801112D0 CarParamVals 1
 #   branches of 16 bytes: type u8 +0, next s8 +1, nextPos u16 +2, prev s8 +4, ...) road_graph.branches points at; the block's size is fixed
 #   by its allocation site (heap_80097798_30656, every observed base of the word lands in it). Kept as the bytes the road graph code reads
 #   at record * 16 + offset.
+#   Round 4 (U3, race/branch.c): the table is typed as its 1916 branch records of 16 bytes (RoadBranch, above; section +8 is the route section the node
+#   belongs to, road_graph_link_build)
 struct RoadBranchTable 30656
-  b 0 u8[30656]
+  b 0 RoadBranch[1916:16]
 ptrfield road_graph_t 4 RoadBranchTable
 # ---- lane r1-B7: bytes of existing blocks that the access trace never touched but the converted functions read or write.
 # `extend BLOCK` adds members to a generated block (root name) or record type; N64 offsets inside the record; KIND[N:ES] is N elements ES bytes apart.
@@ -1333,9 +1339,9 @@ ptrglobal venue_scene_records heap_80097798_1194272   # 0x801392D0: 1738/1738 of
 ptrfield snd_voices_t 0 heap_800A4CB8_384   # snd_voices.table 0x80144C48: 1259323/1259323 of the observed bases in heap_800A4CB8_384 (trace)
 ptrfield level_t 80 heap_80097798_17056   # level.placement_keys 0x801497C0: 242606/281381 of the observed bases in heap_80097798_17056 (trace)
 # 0x801407F4 (stunt_rules.route_pts): the pointee has no native struct (heap_80097798_4896: the sessions' accesses through the word name no
-# member); the block is the route point list, 4896 bytes, typed as that block of bytes
+# member); the block is the route point list, 4896 bytes. Round 4 (U3, cars/respawn_node_select.c): typed as its 816 points of 6 bytes
 struct RoutePtsBlock 4896
-  raw 0 s8[4896]
+  pts 0 RoadPoint[816:6]
 ptrglobal route_pts RoutePtsBlock
 # 0x801526F0: the word right after the four chase_cam[] floats (0x801526E0..0x801526EF; the state map's array of 6 had grown over it): the
 # pointee is the 351456-byte heap block (heap_80097798_351456) that took all the observed bases
@@ -1621,11 +1627,17 @@ ptrfield CarData 896 PlayerRec
 #      the position it flies from (+0x6D4) and the third coordinate of the waypoint table (12 bytes per node from 0x80161450; the generated
 #      block has x and y only)
 extend cars
+  wheel_basis 0x310 f32[36]
   quat_start 0x69C f32[4]
   quat_end   0x6AC f32[4]
   init_pos   0x6D4 f32[3]
 extend resurrect_nodes
   pos 0 f32[3]
+# ---- round 4, U3 (crash/crash_effect.c): the trail points of a car (24 bytes from 0x8013C098: the type 6 point at +0, the type 7 point at +12; the
+#      generated block has the first only) and the exhaust alpha of each car (one byte per car from 0x8013A020)
+extend arr_8013C098
+  trail_b 12 f32[3]
+array crash_fx_alpha 0x8013A020 u8 6 fixed
 # ---- lane r2-B5 (cars/update_game_data.c): the tire position (x, y, z) of each of the four tires in the car spec: x and y are the members above,
 #      z is tire_positions (the three floats of tire j are at +0x70 + 12 * j); the roll / pitch curves of the car bodies: three records of nine
 #      floats (the body class of a car type picks one through body_force_curve)
