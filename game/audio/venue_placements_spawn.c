@@ -135,7 +135,7 @@ static void pools_allocate(void)
         u32 key = key_word(i);
         Target *node;
 
-        for (node = venue_first_object(); node != NULL; node = node->link) {
+        for (node = venue_first_object(); node != NULL; node = venue_next_object(node)) {
             if ((node->flags & 8) && (u32)node->key == key) {
                 key_word_set(i, nat_map_n64(node));
                 break;
@@ -173,7 +173,7 @@ void pp_venue_placements_spawn(void)
         if (venue_pool_count[i])
             venue_pool_next.p[i] = venue_pool_base.p[i];
     }
-    for (node = venue_first_object(); node != NULL; node = node->link)
+    for (node = venue_first_object(); node != NULL; node = venue_next_object(node))
         pp_venue_object_node_activate(node);
     if (game_mode == MODE_BATTLE)
         pp_call_v(0x8039133Cu, "i", "func_8039133C", 1, pp_ai((u32)(s32)level_objects_no_hud));   /* the battle overlay: a direct call once overlays are gone */

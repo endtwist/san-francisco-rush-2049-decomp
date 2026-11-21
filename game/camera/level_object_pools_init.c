@@ -92,7 +92,7 @@ void pp_level_object_pools_init(s32 arg0)
     camera_list_clear();
     unk_80150B64 = 0;
     for (i = 0; i < 8; i++)
-        NAT_AT(arr_80150E28, i) = 0;
+        NAT_AT(venue_pool_count, i) = 0;
     unk_80151408 = 0;
     for (i = 0; i < 4; i++) {
         NAT_AT(arr_80151528, i).w_0[0] = 0;
@@ -108,7 +108,7 @@ void pp_level_object_pools_init(s32 arg0)
             block = (u32)heap_alloc(0, 120);
             unk_80151A70 = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
         }
-        arr_80150E28[5] = 16;
+        venue_pool_count[5] = 16;
         pp_call_v(0x803914A8u, "", "func_803914A8", 0);
         node_pool_init(&obj_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
     }

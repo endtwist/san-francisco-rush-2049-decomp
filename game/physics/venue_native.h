@@ -54,6 +54,13 @@ static inline Target *venue_first_object(void)
     return venue_object_at(nat_map_n64(level_obj_pool.active));
 }
 
+/* The object after `node` in the level's object list. The link points at an element of the pool memory (a LevelObject of level_objects), so the next
+ * object is made at its address instead of read through the typed pointer. */
+static inline Target *venue_next_object(const Target *node)
+{
+    return venue_object_at(nat_map_n64(node->link));
+}
+
 /* `n` category records after `p` in the pool or table of `category`: the records are venue_stride[category] bytes (N64) apart. */
 static inline void *venue_record_after(const void *p, s32 category, s32 n)
 {
