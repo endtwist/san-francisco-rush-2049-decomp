@@ -2575,13 +2575,14 @@ extend battle_state
   fog 4 FogColor[19:3]
 # ---- round 5, lane r5-U2-ghost-slots (results_screen_mode_set).
 #   the box rectangles of the post-race screens: for a player count n (1..4) the four records of 48 bytes from 0x801148E8 + (n - 1) * 48, one box per
-#   human player (results_screen_mode_set places the per-player boxes with them: x, y, width, height, then four bytes no code reads here)
+#   human player (results_screen_mode_set places the per-player boxes with them: x, y, width, height; unlocks_msg_draw centres its text on centre_x / centre_y)
 struct ResultsBox 12
   x      0 s16
   y      2 s16
   w      4 s16
   h      6 s16
-  raw_8  8 u8[4]
+  centre_x 8 s16
+  centre_y 10 s16
 root results_player_boxes 0x801148E8 ResultsBox 16 fixed
 #   the row cursor of the ghost save screen (ghost_save_update steps it 0..3 with wrapping; results_screen_mode_set clears it on entering mode 4)
 global ghost_save_row 0x80144DA0 s32

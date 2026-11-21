@@ -40510,7 +40510,8 @@ member	ResultsBox	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	ResultsBox	y	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	ResultsBox	w	0x4	4	2	1	2	be	s16			heap_types.spec	20
 member	ResultsBox	h	0x6	6	2	1	2	be	s16			heap_types.spec	20
-member	ResultsBox	raw_8	0x8	8	1	4	1	be	u8			heap_types.spec	20
+member	ResultsBox	centre_x	0x8	8	2	1	2	be	s16			heap_types.spec	20
+member	ResultsBox	centre_y	0xA	10	2	1	2	be	s16			heap_types.spec	20
 member	DlRect	x0	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	DlRect	y0	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	DlRect	x1	0x4	4	2	1	2	be	u16			heap_types.spec	20

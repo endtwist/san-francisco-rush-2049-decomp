@@ -24045,7 +24045,8 @@ struct ResultsBox {
     s16 y;  /* N64 +0x2 */
     s16 w;  /* N64 +0x4 */
     s16 h;  /* N64 +0x6 */
-    u8 raw_8[4];  /* N64 +0x8 */
+    s16 centre_x;  /* N64 +0x8 */
+    s16 centre_y;  /* N64 +0xA */
 };
 
 /* DlRect: 8 bytes native, 8 bytes N64 */

@@ -41,7 +41,7 @@ s32 pp_unl_bitcount(u32 x, u8 n);
 
 /* one argument of the text printer's argument list */
 #define RDL_I(v) { 'i', { .i = (s32)(v) } }
-#define RDL_S(p) { 'p', { .p = (p) } }
+#define RDL_S(str) { 'p', { .p = (str) } }
 #define RDL_END { 0, { .i = 0 } }
 
 /* the text drawing lock: osRecvMesg / osSendMesg on the queue the text routines share (the queue is not a typed object of the model yet) */
