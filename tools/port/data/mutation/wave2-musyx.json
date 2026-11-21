@@ -4447,7 +4447,7 @@
   "via": "native-diffcheck"
  },
  "sound_cmd_thread": {
-  "cases": 5006,
+  "cases": 6637,
   "code_lines": 266,
   "equivalent": 1,
   "executed_lines": 266,

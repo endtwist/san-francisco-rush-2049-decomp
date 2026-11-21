@@ -2170,7 +2170,7 @@ Convertible now: `AnimateFlag`, `hud_finish_panel_anim`, `pak_poll`, `game_late_
 Assignment: the four thread mains (`rumble_thread_main`, `dma_thread_main`, `audio_thread_main`, `sound_cmd_thread`), the pak units (`pak_system_init`, `pak_is_disabled`,
 `pak_entry_alloc`), `hw_ai_init`, and the platform layer paths of the pak / rumble calls. All eight were converted in earlier rounds and carried NOCASES. **Now PASS in `converted.tsv`
 (lane `r5-U6-platform-threads`); NOCASES 98 to 90, and `vec3_length` is no longer NOSRC (PASS).** Recorded on a reference tree (the merge base `c6757b7a` plus the `PP_CALLREC` files `pp_registry.c`, `pp_rt.h`,
-`core.c`, `runtime/Makefile` of this branch); cases are targeted seeds whose result the unconverted port records (`seed_cases.py`), then `--perturb 24` (16 for `sound_cmd_thread`), `--mutate --per 12 --archive`.
+`core.c`, `runtime/Makefile` of this branch); cases are targeted seeds whose result the unconverted port records (`seed_cases.py`), then `--perturb 24`, `--mutate --per 12 --archive`.
 
 | function | cases (seeds) | mutants killed | notes |
 |---|---|---|---|
@@ -2181,7 +2181,7 @@ Assignment: the four thread mains (`rumble_thread_main`, `dma_thread_main`, `aud
 | `dma_thread_main` | 387 (21) | 1/1 | thread main |
 | `audio_thread_main` | 886 (57) | 7/7 | thread main; every message kind, the clock wrap at exactly 14400.0 |
 | `rumble_thread_main` | 1,371 (70) | 9/10 (1 equivalent counted by the tool, 1 survivor) | thread main; `level <= 0` to `< 0` survives: the table word of level 0 is `0x0000` in the shipped data and a seed cannot put another value there (the harness image holds the words the reference touched, and the reference never reads the table at level 0) |
-| `sound_cmd_thread` | 5,006 (531) | 11/11 (1 equivalent) | thread main; the 414 message cases of `r3_B2_sound_cmd.py` wrapped into the thread's receive, alone and in 120 disjoint pairs |
+| `sound_cmd_thread` | 6,637 (531) | 11/11 (1 equivalent) | thread main; the 414 message cases of `r3_B2_sound_cmd.py` wrapped into the thread's receive, alone and in 120 disjoint pairs |
 | `vec3_length` | 11,925 (533) | 5/5 | was NOSRC: the seeds name the registry entry of the file (origin `g`), the hand port of `hand_adapters.c` is not involved |
 
 **How a thread main gets cases.** A thread main never returns, so no call can be recorded and the harness had no way to end one. New: `dc-park:` in the header of the converted file (or `DC_PARK=1`, or `--park`):

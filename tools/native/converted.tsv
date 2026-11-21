@@ -895,7 +895,7 @@ snd_listeners_free	audio/snd_listeners_free.c	0x800D5374	r3-B1	types.h	PASS	16 c
 snd_listeners_init	audio/snd_listeners_init.c	0x800D6530	r3-B1	types.h	PASS	2373 cases
 snd_node_alloc	audio/snd_node_alloc.c	0x80092278	r3-B1	types.h	PASS	1260 cases
 snd_node_free	audio/snd_node_free.c	0x80095800	r3-B2	types.h	PASS	428 cases
-sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	r5-U6-platform-threads	types.h	PASS	5006 cases (531 seeds, perturb 16)
+sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	r5-U6-platform-threads	types.h	PASS	6637 cases (531 seeds, perturb 24)
 sound_frame_update	audio/sound_frame_update.c	0x80098FB8	r3-B2	types.h	PASS	81 cases
 voice_entity_alloc	audio/voice_entity_alloc.c	0x800AED20	r3-B2	types.h	PASS	56 cases
 voice_request_doppler_set	audio/voice_request_doppler_set.c	0x8009570C	r3-B2	types.h	PASS	346 cases
