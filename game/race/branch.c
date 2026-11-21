@@ -13,15 +13,13 @@
  * ROM: 0x800D3430 (92 bytes)  race_branch_remap
  * Native: the result goes to two words the caller owns (out_node, out_pos: a state member or a cell of the caller's frame). The
  * three road walkers (path_walk_next, path_walk_prev, path_pos_retreat) are converted and take the road descriptors as a gathered view
- * and plain locals: the end state calls them directly, the harness replays the registry calls with the frame words of the original
- * (a 0x20-byte frame: lengths at +0 +4 +8, positions at +0xC +0x14 +0x18, node at +0x10) and reads the results from there.
+ * and plain locals; they are called directly (the lengths, positions and node the original kept in its 0x20-byte frame are locals).
  */
 #include <stdlib.h>
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_road_table.h"
 #include "rom_calls.h"
@@ -34,9 +32,6 @@ s32 (path_walk_next)(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32
 s32 (path_walk_prev)(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 *dist, s32 stop_at_typed, s32 depth);
 void (path_pos_retreat)(const RoadView *road, s32 segment, s32 distance, s32 amount, s32 *out_segment, s32 *out_distance);
 
-#define FRAME_SIZE 0x20
-#define F(off) NAT_FRAME_ADDR(FRAME_SIZE, off)
-#define FRAME_S32(off) ((s32)*nat_cell(F(off)))
 #define BRANCHES 1916
 
 static const RoadBranch *branch_at(s32 n)
@@ -115,23 +110,18 @@ s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typ
         RoadView view;
 
         memset(&view, 0, sizeof view);
-        if (!NAT_HARNESS())     /* the direct calls take the descriptors as a view; the replayed registry calls need none */
-            nt_road_gather(&view, 0, 256);
-        NAT_CALL(ok = path_walk_next(node, pos, F(0xC), F(0x0), 0), ok = (path_walk_next)(&view, node, pos, &a_pos, &a_len, 0),
-                 a_pos = FRAME_S32(0xC); a_len = FRAME_S32(0x0));
+        nt_road_gather(&view, 0, 256);      /* the walkers take the road descriptors as a view */
+        ok = (path_walk_next)(&view, node, pos, &a_pos, &a_len, 0);
         if (!ok) {
             road_view_free(&view);
             return 0;
         }
-        NAT_CALL(ok = path_walk_prev(node, pos, F(0x10), F(0x14), F(0x4), stop_typed, 0),
-                 ok = (path_walk_prev)(&view, node, pos, &m_node, &m_pos, &a_tot, stop_typed, 0),
-                 m_node = FRAME_S32(0x10); m_pos = FRAME_S32(0x14); a_tot = FRAME_S32(0x4));
+        ok = (path_walk_prev)(&view, node, pos, &m_node, &m_pos, &a_tot, stop_typed, 0);
         if (!ok) {
             road_view_free(&view);
             return 0;
         }
-        NAT_CALL(ok = path_walk_next((u32)m_node, (u32)m_pos, F(0x18), F(0x8), 0), ok = (path_walk_next)(&view, m_node, m_pos, &b_pos, &b_len, 0),
-                 b_pos = FRAME_S32(0x18); b_len = FRAME_S32(0x8));
+        ok = (path_walk_next)(&view, m_node, m_pos, &b_pos, &b_len, 0);
         if (!ok) {
             road_view_free(&view);
             return 0;
@@ -157,8 +147,7 @@ s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typ
         bl = b_len;
         tot = a_tot + al;
         a_tot = tot;
-        NAT_CALL(path_pos_retreat((u32)m_node, (u32)m_pos, bl - pp_div_s32(al * bl, tot), nat_map_n64(out_node), nat_map_n64(out_pos)),
-                 (path_pos_retreat)(&view, m_node, m_pos, bl - pp_div_s32(al * bl, tot), out_node, out_pos));
+        (path_pos_retreat)(&view, m_node, m_pos, bl - pp_div_s32(al * bl, tot), out_node, out_pos);
         road_view_free(&view);
         return 1;
     }

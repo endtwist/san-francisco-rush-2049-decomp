@@ -2735,3 +2735,5 @@ count cam_hold 4
 extend unk_801106A0
   last_clock 4 f32[4]
 global view_car_count 0x801543CA s16
+# ---- lane L11 (race_respawn_place): the time of the last placement of each car in a battle arena (0x80117360, the word after the random seed)
+array arena_last_placed 0x80117360 f32 6 fixed

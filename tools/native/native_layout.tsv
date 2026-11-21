@@ -1847,12 +1847,13 @@ root	code_bits		0x801170E8	0	20	1	20	be	struct	code_bits_t
 root	walk_disable		0x801170FC	0	4	1	4	be	s32				35
 root	pause_pos		0x80117110	0	24	16	24	be	struct	PausePos			
 root	pause_panel		0x80117280	0	208	1	208	be	struct	pause_panel_t			
-root	unk_80117284		0x80117284	0	242	1	242	be	struct	unk_80117284_t			
+root	unk_80117284		0x80117284	0	213	1	213	be	struct	unk_80117284_t			
 root	unk_801172DA		0x801172DA	0	2	1	2	be	s16				1
 root	unk_801172F8		0x801172F8	0	2	1	2	be	s16				1
 root	unk_801172FA		0x801172FA	0	2	1	2	be	s16				1
 root	unk_80117359		0x80117359	0	1	3	1	be	u8				3
 root	seed		0x8011735C	0	8	1	8	be	struct	seed_t			
+root	arena_last_placed		0x80117360	0	4	6	4	be	f32				1000000
 root	arr_801173D8		0x801173D8	0	4	12	4	be	u32				1
 root	arr_80117408		0x80117408	0	2	12	2	be	s16				1
 root	name_entry_80117420		0x80117420	0	4	1	4	be	struct	name_entry_80117420_t			
@@ -13881,7 +13882,6 @@ member	pause_panel_t	blit_kind_8	0xC4	16	4	1	4	be	u32			N3a.tsv	4
 member	pause_panel_t	blit_kind_7	0xC8	20	4	1	4	be	u32			N3a.tsv	4
 member	pause_panel_t	box	0xCC	24	4	1	4	be	u32			N3a.tsv	5
 member	seed_t	unk_0_0	0x0	0	4	1	4	be	s32			ours crash/crash_effect.c:45 (G_SEED)	79
-member	seed_t	unk_0_4	0x4	4	4	1	4	be	f32			rec H5	3
 member	name_entry_80117420_t	charset	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	options_80117428_t	synced	0x0	0	1	1	1	be	s8			N3.tsv	8
 member	options_t	value	0x0	0	1	1	1	be	s8			N3.tsv	22
@@ -42043,9 +42043,6 @@ member	unk_80117284_t	unk_A4	0xA4	160	4	4	4	be	u32			access trace	6
 member	unk_80117284_t	unk_CC	0xCC	176	1	1	1	be	s8		unk_CC_u8:u8	access trace	2031
 member	unk_80117284_t	unk_D0	0xD0	177	1	1	1	be	s8		unk_D0_u8:u8	access trace	103
 member	unk_80117284_t	unk_D4	0xD4	178	1	1	1	be	u8			access trace	1007
-member	unk_80117284_t	unk_E0	0xE0	180	4	1	4	be	f32			access trace	2
-member	unk_80117284_t	unk_EE	0xEE	184	2	1	2	be	s16			access trace	10
-member	unk_80117284_t	unk_F0	0xF0	186	2	1	2	be	s16			access trace	4
 member	unk_80118D70_t	unk_0	0x0	0	4	3	4	be	f32			access trace	218400
 member	unk_80118D70_t	unk_24	0x24	12	4	3	4	be	f32			access trace	102531
 member	unk_80118EE8_t	unk_0	0x0	0	4	21	4	be	u32			access trace	43098

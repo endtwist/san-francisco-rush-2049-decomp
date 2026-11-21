@@ -36,6 +36,9 @@
 #include "rom_calls.h"
 
 void pp_playgame_state_change(void);
+void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
+void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
+void pp_pak_note_scan(u32 a0, u32 a1);
 
 #define OVERLAY_BASE 0x8038A400u    /* the overlay region: loaded and released as one heap block */
 #define OVERLAY_END 0x803BB380u
@@ -342,9 +345,9 @@ void pp_playgame_state_change(void)
                     const PlayerRec *player = &NAT_AT(players, i);
 
                     if (player->handle_48 != NULL) {
-                        const PakNoteHandle *note = player->handle_48->object->note;
+                        PakNoteHandle *note = player->handle_48->object->note;
 
-                        pp_call_i(0x800A3424u, "iii", "pak_file_active_set", 3, pp_ai(note != NULL ? nat_map_n64(note) : 0), pp_ai(0), pp_ai((u32)i));
+                        pp_pak_file_active_set(note != NULL ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, nat_map_n64(note)) : NULL, 0);
                     }
                 }
             }
@@ -409,7 +412,7 @@ void pp_playgame_state_change(void)
                     if (expansion == 0 && game_mode != 6 && game_mode != 4 && game_mode != 5)
                         voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
                     if (expansion == 0 && game_mode == 6)
-                        pp_call_v(0x800C84FCu, "iiiii", "snd_listener_voice_pools_init", 5, pp_ai(5), pp_ai(64), pp_ai(1065353216), pp_ai(1128792064), pp_ai(0));
+                        pp_snd_listener_voice_pools_init(5, 64, 1.0f, 2.0e2f, 0);
                     visual_objects_update(1);
                 }
                 if (game_mode == 6 || game_mode == 4 || game_mode == 5 || unk_80156994 != 0)
@@ -441,7 +444,7 @@ void pp_playgame_state_change(void)
                 player_mode_set(-1, 1);
                 state = (s32)gstate;
             } else if (state & 8388608) {
-                pp_call_i(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(1), pp_ai(0));
+                pp_pak_note_scan(1, 0);
                 visual_objects_update(1);
                 state = (s32)gstate;
             } else if (state & 536870912) {

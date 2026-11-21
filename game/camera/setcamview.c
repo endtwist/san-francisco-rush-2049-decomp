@@ -39,7 +39,7 @@
 #undef steady_move_cam
 #undef cam_path_follow
 
-#define GAME_THREAD 0x80034840u          /* the OSThread of the game loop */
+#define GAME_THREAD nat_map_n64(&unk_80034840)   /* the OSThread of the game loop (a registry operand) */
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);
