@@ -2754,3 +2754,28 @@ struct ArrowPos 4
   y 2 s16
 root track_arrow_pos 0x803B9224 ArrowPos 8 fixed
 array track_arrow_blit_name 0x803B8294 u32 32 fixed
+# ---- rest lane L06 (game/frontend/fe10_ptpak.c: the Controller Pak manager screen)
+#   the screen's state in the front-end overlay: set-up flag, the screen's blit, the draw-on flag, the message box kind (0 none, 1 no controller, 2 no pak);
+#   the page (0 controller list, 1 note list, 2 delete confirmation, 3 / 4 message pages), the note slots shown, the delete answer, the selected controller,
+#   the free pages of its pak, the selected note handle, the note count and the cursor; the 8-row window of the note list (first row, rows, cursor row)
+struct FePakOverlay 16
+  set_up  0  s8
+  blit    4  ptr Blit
+  draw_on 8  s8
+  msgbox  12 s32
+root fe_pak_overlay 0x803B46A8 FePakOverlay 1 fixed
+struct FePakPage 24
+  page        0  u32
+  slots       4  s32
+  confirm     8  s8
+  port        10 s16
+  free_pages  12 s16
+  note        16 ptr PakNoteHandle
+  note_count  20 s16
+  note_cursor 22 s16
+root fe_pak_page 0x803B9BB0 FePakPage 1 fixed
+struct FePakList 6
+  top    0 s16
+  rows   2 s16
+  cursor 4 s16
+root fe_pak_list 0x803B9E38 FePakList 1 fixed
