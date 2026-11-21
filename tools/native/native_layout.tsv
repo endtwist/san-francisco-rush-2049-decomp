@@ -1535,9 +1535,9 @@ root	unk_80110690		0x80110690	0	4	1	4	be	f32				1
 root	unk_80110694		0x80110694	0	4	1	4	be	f32				1
 root	unk_80110698		0x80110698	0	4	1	4	be	f32				1
 root	unk_8011069C		0x8011069C	0	4	1	4	be	f32				1
-root	unk_801106A0		0x801106A0	0	8	1	8	be	struct	unk_801106A0_t			
-root	cam_hold		0x801106B4	0	4	3	4	be	struct	CamHold			
-root	arr_801106C0		0x801106C0	0	4	124	4	be	f32				7
+root	unk_801106A0		0x801106A0	0	20	1	20	be	struct	unk_801106A0_t			
+root	cam_hold		0x801106B4	0	4	4	4	be	struct	CamHold			
+root	unk_801106D4		0x801106D4	0	88	1	88	be	struct	unk_801106D4_t			
 root	arr_801108B0		0x801108B0	0	4	6	4	be	u32				1
 root	arr_801108C8		0x801108C8	0	4	5	4	be	f32				10
 root	car_specs		0x801108D0	0	180	6	180	be	struct	CarSpec			
@@ -3004,6 +3004,7 @@ root	unk_801543A4		0x801543A4	0	2	1	2	be	u16				3
 root	unk_801543A8		0x801543A8	0	4	1	4	be	u32				8
 root	lap_length		0x801543AC	0	4	1	4	be	f32				5
 root	unk_801543B0		0x801543B0	0	4	1	4	be	u32				8
+root	view_car_count		0x801543CA	0	2	1	2	be	s16				1000000
 root	race_clock		0x801543CC	0	4	1	4	be	f32				1000000
 root	unk_801543D0		0x801543D0	0	4	1	4	be	f32				1000000
 root	unk_801543D4		0x801543D4	0	1	1	1	be	u8				1000000
@@ -13612,7 +13613,7 @@ member	audio_options_t	layout_value_x	0x1A2	168	4	1	4	be	s32			N1.tsv	2
 member	finish_cam_t	circle_clock	0x0	0	4	1	4	be	f32			N2.tsv	5
 member	finished_t	controller	0x0	0	1	1	1	be	s8			decomp struct field C97Input.controller (port generator comment)	8
 member	unk_801106A0_t	unk_0	0x0	0	4	1	4	be	f32				1
-member	unk_801106A0_t	last_clock	0x4	4	4	1	4	be	f32			rec H5	13
+member	unk_801106A0_t	last_clock	0x4	4	4	4	4	be	f32			heap_types.spec	20
 member	last_cam_change_t	clock	0x0	0	4	1	4	be	f32			N2.tsv	5
 member	cam_hold_t	time	0x0	0	4	1	4	be	f32			N2.tsv	7
 member	car_type_brake_gain_scale_t	scale	0x0	0	4	1	4	be	f32			N1.tsv	4
@@ -15210,8 +15211,7 @@ member	track_801527A4_t	bank	0x19E0	20	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	mode	0x19F0	21	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	variant	0x19F8	22	1	1	1	be	s8			rec H5	13
 member	track_801527A4_t	wrong_way_time	0x1C14	24	4	4	4	be	f32			heap_types.spec	20
-member	track_801527A4_t	nslots	0x1C26	40	2	1	2	be	s16			rec H5	13
-member	track_801527A4_t	unk_0_2A44	0x2A44	44	4	1	4	be	s32			rec H5	3
+member	track_801527A4_t	unk_0_2A44	0x2A44	40	4	1	4	be	s32			rec H5	3
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3		1
@@ -38243,7 +38243,8 @@ member	GhostHeader	cleared_36	0x24	36	2	1	2	be	s16			heap_types.spec	20
 member	GhostHeader	raw_38	0x26	38	1	2	1	be	u8			heap_types.spec	20
 member	GhostHeader	ident_a	0x28	40	4	1	4	be	s32			heap_types.spec	20
 member	GhostHeader	ident_b	0x2C	44	4	1	4	be	s32			heap_types.spec	20
-member	GhostHeader	raw_48	0x30	48	1	8	1	be	u8			heap_types.spec	20
+member	GhostHeader	raw_48	0x30	48	1	4	1	be	u8			heap_types.spec	20
+member	GhostHeader	tick_len	0x34	52	4	1	4	be	f32			heap_types.spec	20
 member	GhostHeader	score	0x38	56	4	1	4	be	f32			heap_types.spec	20
 member	GhostHeader	bytes	0x3C	60	4	1	4	be	u32			heap_types.spec	20
 member	GhostHeader	samples_bytes	0x40	64	4	1	4	be	s32			heap_types.spec	20
@@ -41721,6 +41722,12 @@ member	unk_801104B8_t	unk_E8_	0xE8	116	4	1	4	be	f32		unk_EB:u8@0,unk_EA:u8@1,unk
 member	unk_801104B8_t	unk_108	0x108	120	4	1	4	be	u32			access trace	2
 member	unk_801104B8_t	unk_10C	0x10C	124	2	8	2	be	s16			access trace	10
 member	unk_801104B8_t	unk_11C	0x11C	140	4	4	4	be	u32			access trace	6
+member	unk_801106D4_t	unk_0	0x0	0	4	3	4	be	f32			access trace	32
+member	unk_801106D4_t	unk_10	0x10	12	4	3	4	be	f32			access trace	32
+member	unk_801106D4_t	unk_20	0x20	24	4	3	4	be	f32			access trace	32
+member	unk_801106D4_t	unk_30	0x30	36	4	3	4	be	f32			access trace	32
+member	unk_801106D4_t	unk_40	0x40	48	4	3	4	be	f32			access trace	32
+member	unk_801106D4_t	unk_54	0x54	60	4	1	4	be	f32			access trace	8
 member	unk_801108E8_t	unk_0	0x0	0	4	5	4	be	f32			access trace	1277864
 member	unk_801108E8_t	unk_18	0x18	20	4	8	4	be	f32			access trace	1277864
 member	unk_801108E8_t	unk_40	0x40	52	4	1	4	be	f32			access trace	154989

@@ -10,125 +10,188 @@
  *
  * ROM: 0x800EC0DC (180 bytes)  race_frame_players
  * ROM: 0x800FA9B4 (924 bytes)  race_frame_update
+ * Native: the cars are cars[] (Car) and game_car[] (CarData), the viewports views[], the local players players[], the slot kinds slots[]. The slot
+ * the original kept in its frame (the s16 whose address goes to blast_effect_spawn as the car index) is a local. The replay test follows the
+ * ghost chain of the car's bind (ghost_binds[].slot -> entry -> image -> header) to the stream record's mode byte (GhostHeader.loaded).
+ * race_player_update, update_game_data, scene_node_pose_set, blast_effect_spawn, car_sounds_stop, snd_play, voice_play_3d, stunt_abort,
+ * view_vec_clear, car_effects_update, race_car_object_hit_test, car_effect_entities_update, tex_anim_update and race_hud_and_hint_update are
+ * called directly. The battle overlay's frame and the callees that are not native yet (race_stunt_frame, race_route_progress,
+ * race_check_checkpoints, race_frame_human_visibility, race_car_reset_check) stay registry calls.
  */
-#include "runtime/pp_rt.h"
-#include "race/race.h"
-#include <string.h>
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_ghost.h"
 #include "rom_calls.h"
-#include "state.h"
+#undef race_frame_players
+#undef race_frame_update
+#undef CheckCameraView
+#undef car_effect_entities_update
+#undef blast_effect_spawn
+#undef car_sounds_stop
+#undef snd_play
+#undef voice_play_3d
+#undef stunt_abort
+#undef view_vec_clear
+#undef car_effects_update
+#undef race_car_object_hit_test
+#undef tex_anim_update
+#undef race_hud_and_hint_update
+#undef update_game_data
+#undef scene_node_pose_set
 
+void race_frame_players(void);
+void race_frame_update(void);
+void race_player_update(void);
+void race_drone_catchup(void);
+void update_game_data(void);
+void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
+void pp_car_effect_entities_update(void);
+void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
+void pp_car_sounds_stop(Car *car);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void pp_stunt_abort(s32 idx);
+void view_vec_clear(s16 view);
+void pp_car_effects_update(s16 player);
+void pp_race_car_object_hit_test(s16 player);
+void tex_anim_update(void);
+void pp_race_hud_and_hint_update(void);
 
-#define G_MODE       0x8014A110u
-#define G_NHUMANS    0x8014A108u   /* s16 local players */
-#define G_PREC       0x80152818u
-#define G_CARS       0x8014A250u
-#define G_NCARS      0x80152744u   /* s8 */
-#define G_STATE      0x801174B4u
-#define G_PLAYERS    0x8014A118u   /* stride 0x4C */
-#define G_MARKERS    0x80150B70u   /* stride 0x98 */
-#define G_SFX_ON     0x8010FFC0u   /* s8 */
-#define G_SLOTS      0x80153E88u   /* 8-byte slot records, +7 kind */
-#define G_REPLAY     0x80152698u   /* u32[slot] replay slots */
-#define G_CARFLAGS   0x801392D8u   /* u32[slot] */
-#define G_NO_HUD     0x80114650u   /* s8 */
-
-/* 0x800EC0DC */
+/* race_frame_players @ 0x800EC0DC */
 void race_frame_players(void)
 {
+    s32 i;
+
     update_game_data();
-    if (LD(g_game_mode) == 2 && LD(g_num_humans) >= 2) {
-        u32 rec = G_PREC + 0x3B8u;
-        for (s32 i = 1; i < LD(g_num_humans); i++, rec += 0x3B8u)
-            scene_node_pose_set((s32)pp_ld_s16(rec + 0xF6), rec + 8, rec + 0x50);
+    if (game_mode == 2 && num_humans >= 2) {
+        for (i = 1; i < num_humans; i++) {
+            CarData *rec = &NAT_AT(game_car, i);
+
+            scene_node_pose_set(rec->pose_node, rec->pos, &rec->dr_uvs_tilt_00);
+        }
     }
-    CheckCameraView();
+    race_player_update();
 }
 
-/* 0x800FA9B4 */
+/* a replay is playing on the car's slot: its bind holds a stream record whose mode byte is not negative */
+static int replay_playing(s32 slot)
+{
+    PakEntrySlot *bind = NAT_AT(ghost_binds, slot).slot;
+
+    return bind != NULL && ghost_header(ghost_entry(bind))->loaded >= 0;
+}
+
+/* race_frame_update @ 0x800FA9B4 */
 void race_frame_update(void)
 {
-    PP_FRAME(fp, 0x10);
-    const u32 slot_at = fp + 0x0A;           /* s16 slot (ROM sp+0xBA); its address goes to 0x800AF06C */
+    s32 mode;
+    s32 i;
 
-    rom_race_frame_players();
-    s32 mode = LD(g_game_mode);
+    race_frame_players();
+    mode = game_mode;
     if (mode == 4) {
         rom_race_stunt_frame();
     } else if (mode == 6) {
         pp_call_v(0x8038FCE0u, "", "battle_8038FCE0", 0);
         pp_call_v(0x80390F60u, "", "battle_80390F60", 0);
     } else {
-        if (mode == 5) rom_race_route_progress();
-        else rom_race_drone_catchup();
+        if (mode == 5)
+            rom_race_route_progress();
+        else
+            race_drone_catchup();
         rom_race_check_checkpoints();
     }
-    car_effect_entities_update();
+    pp_car_effect_entities_update();
     rom_race_frame_human_visibility();
 
-    u32 rec = G_PREC, car = G_CARS;
-    for (s32 i = 0; i < LD(g_num_cars); i++, rec += 0x3B8u, car += 0x808u) {
-        pp_st_s16(slot_at, pp_ld_s16(car + 0x7C6));
-        if (pp_ld_s8(rec + 0xED) < 0) {
-            /* re-placed this frame (rec+0xED < 0) */
-            s32 mk = pp_ld_s8(rec + 0x35C);
-            if (!(LD(g_gstate) & 8)) {
-                s32 sl = pp_ld_s16(slot_at);
-                if (sl < LD(g_num_humans)) {
-                    u32 c = G_PLAYERS + (u32)(sl * 0x4C) + 0x40;
-                    pp_st_u16(c, (u16)(pp_ld_u16(c) + 1));   /* resets counter */
-                }
+    for (i = 0; i < num_cars; i++) {
+        Car *car = &NAT_AT(cars, i);
+        CarData *rec = &NAT_AT(game_car, i);
+        s16 slot = car->slot_7C6;
+
+        if (rec->respawn_event < 0) {
+            /* re-placed this frame */
+            s32 view = rec->slot_35C;
+            s32 quiet_mode;
+
+            if (!(gstate & 8)) {
+                if (slot < num_humans)
+                    NAT_AT(players, slot).count = (u16)(NAT_AT(players, slot).count + 1);   /* resets counter */
             }
-            if (mk >= 0) {
-                u32 m = G_MARKERS + (u32)(mk * 0x98);
-                s8 prev = pp_ld_s8(rec + 0x35D);
-                f32 x = pp_ld_f32(m + 0x24), y = pp_ld_f32(m + 0x28), z = pp_ld_f32(m + 0x2C);
-                pp_st_s8(rec + 0x35D, 4);
-                pp_st_s8(rec + 0x35E, prev);
-                pp_st_f32(m + 0x84, x); pp_st_f32(m + 0x88, y); pp_st_f32(m + 0x8C, z);
+            if (view >= 0) {
+                View *cam = &NAT_AT(views, view);
+                s8 prev = rec->render_state;
+                f32 x = cam->pos_24[0], y = cam->pos_24[1], z = cam->pos_24[2];
+
+                rec->render_state = 4;
+                rec->saved_render_state = prev;
+                cam->v84_84[0] = x;
+                cam->v84_84[1] = y;
+                cam->v84_84[2] = z;
             }
-            blast_effect_spawn(slot_at, 1, 1.0f, 0);
-            car_sounds_stop(car);
-            s32 m2;
-            if (pp_ld_s8(car + 0x7CC) == 2) {
-                m2 = LD(g_game_mode);
+            pp_blast_effect_spawn(&slot, 1, 1.0f, 0);
+            pp_car_sounds_stop(car);
+            if (car->kind == 2) {
                 int quiet = 0;
-                if (m2 == 2) {
-                    u32 r = pp_ld_u32(G_REPLAY + (u32)(pp_ld_s16(car + 0x7C6) * 4));
-                    if (r && pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(r) + 0x28)) + 5) >= 0) quiet = 1;   /* replay playing */
-                }
-                if (!quiet && LD(g_sfx_enable) != 0) {
-                    snd_play(0x2D, (s32)pp_ld_s16(car + 0x7C6), 1, 1);
-                    m2 = LD(g_game_mode);
+
+                quiet_mode = game_mode;
+                if (quiet_mode == 2 && replay_playing(car->slot_7C6))
+                    quiet = 1;
+                if (!quiet && sfx_enable.unk_0 != 0) {
+                    pp_snd_play(0x2D, (u32)(s32)car->slot_7C6, 1, 1);
+                    quiet_mode = game_mode;
                 }
             } else {
-                s32 sl = pp_ld_s16(car + 0x7C6);
-                if (LD(g_sfx_enable) != 0)
-                    /* a1 is an int the ROM never reads (it stores it to its frame and does not load it back;
-                     * the ROM caller loads it with the word 0x801141B0); args 3..6 are f32 (o32: after the
-                     * int first arguments they travel in a2, a3 and the stack as raw words) */
-                    voice_play_3d(car + 0x22C, 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, sl, 0, 0x80);
-                m2 = LD(g_game_mode);
+                s32 sl = car->slot_7C6;
+
+                if (sfx_enable.unk_0 != 0)
+                    /* the second operand is an int the callee never reads; the arguments 3 to 6 are floats */
+                    pp_voice_play_3d(car->RWR, nat_map_n64(&unk_801141B0), 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, (u32)sl, 0, 0x80);
+                quiet_mode = game_mode;
             }
-            if (m2 == 4) stunt_abort((s32)pp_ld_s16(slot_at));
-            pp_st_s8(rec + 0xED, 0);
-        } else if (pp_ld_s8(rec + 0xED) > 0) {
-            u32 w = G_CARFLAGS + (u32)(pp_ld_s16(slot_at) * 4);
-            s32 mk = pp_ld_s8(rec + 0x35C);
-            pp_st_u32(w, pp_ld_u32(w) & ~0x20u);
-            if (mk >= 0) {
-                pp_st_s8(rec + 0x35D, pp_ld_s8(rec + 0x35E));
-                view_vec_clear(mk);
+            if (quiet_mode == 4)
+                pp_stunt_abort((s32)slot);
+            rec->respawn_event = 0;
+        } else if (rec->respawn_event > 0) {
+            s32 view = rec->slot_35C;
+
+            NAT_AT(carflags, slot).flags &= ~0x20u;
+            if (view >= 0) {
+                rec->render_state = rec->saved_render_state;
+                view_vec_clear((s16)view);
             }
-            pp_st_s8(rec + 0xED, 0);
+            rec->respawn_event = 0;
         }
-        car_effects_update((s32)pp_ld_s16(slot_at));
-        u32 kind = pp_ld_u8(G_SLOTS + 7 + (u32)(pp_ld_s16(slot_at) * 8));
-        if (kind == 0 || kind == 6) {
-            if (LD(g_game_mode) != 2 || pp_ld_s16(slot_at) == 0)
-                race_car_object_hit_test((s32)pp_ld_s16(slot_at));
+        pp_car_effects_update(slot);
+        {
+            u32 kind = NAT_AT(slots, slot).kind_7;
+
+            if (kind == 0 || kind == 6) {
+                if (game_mode != 2 || slot == 0)
+                    pp_race_car_object_hit_test(slot);
+            }
         }
     }
     tex_anim_update();
     race_car_reset_check();
-    if (LD(g_no_hud) == 0) race_hud_and_hint_update();
+    if (no_hud == 0)
+        pp_race_hud_and_hint_update();
 }
+
+PPRet pp_thunk_race_frame_players(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    race_frame_players();
+    return r;
+}
+const PPPortInfo pp_info_race_frame_players = { "race_frame_players", 0x800EC0DCu, "", 'v', 32, pp_thunk_race_frame_players, 'h' };
+
+PPRet pp_thunk_race_frame_update(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    race_frame_update();
+    return r;
+}
+const PPPortInfo pp_info_race_frame_update = { "race_frame_update", 0x800FA9B4u, "", 'v', 32, pp_thunk_race_frame_update, 'h' };

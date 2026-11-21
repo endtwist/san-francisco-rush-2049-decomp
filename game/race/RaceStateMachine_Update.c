@@ -21,6 +21,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef race_teardown          /* rom_calls.h: the registry call of this function */
+
+void race_teardown(void);
 
 #define MENU_STATE walk_disable        /* 0x801170FC */
 #define CONTROLLER_PRESENT unk_80117284.unk_CC      /* 0x80117350 */
@@ -31,13 +34,23 @@ enum { EXIT_NONE, EXIT_TEARDOWN, EXIT_CONTROL_BYTE };
 
 void pp_RaceStateMachine_Update(void);
 
+/* the converted callees, called directly */
+SndCmdSlot *pp_snd_cmd_alloc(void);
+void pp_snd_listeners_free(void);
+void pp_snd_listeners_init(void);
+void pp_players_frame_update(void);
+void pp_race_go_start(void);
+void pp_audio_options_input(void);
+void pp_video_options_screen(void);
+void pp_options_menu_input(void);
+
 /* posts a command block of the given kind to the sound thread's queue */
 static void post_sound_command(u8 kind)
 {
     SndCmdSlot *msg;
 
     rom_osRecvMesg(0x80142728u, 0, 1);
-    msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    msg = pp_snd_cmd_alloc();
     msg->kind = kind;
     rom_osSendMesg(0x80142728u, 0, 0);
     rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
@@ -46,7 +59,7 @@ static void post_sound_command(u8 kind)
 static void reset_sequence(void)
 {
     pause_panel_setup(0);
-    pp_call_v(0x800013DCu, "", "func_800013DC", 0);
+    gScTimeEnabled = 0;
     post_sound_command(7);
 }
 
@@ -85,11 +98,11 @@ void pp_RaceStateMachine_Update(void)
         CONTROLLER_PRESENT = (u8)(NAT_AT(pads, i).connected == 0);
         pause_panel_setup(1);
         menurow = 0;
-        pp_call_v(0x800013C0u, "", "func_800013C0", 0);
+        gScTimeEnabled = 1;
         post_sound_command(7);
         snd_master_volume_queue(0.0f, unk_801242A8, 1, 0);
-        pp_call_v(0x800D5374u, "", "snd_listeners_free", 0);
-        pp_call_v(0x800D5798u, "", "players_frame_update", 0);
+        pp_snd_listeners_free();
+        pp_players_frame_update();
         for (obj = level_obj_pool.active; obj != NULL; obj = obj->next) {
             obj->state = 2;
             obj->handle = -1;
@@ -157,22 +170,22 @@ void pp_RaceStateMachine_Update(void)
         }
         if (start_race) {
             pause_panel_setup(0);
-            pp_call_v(0x800013DCu, "", "func_800013DC", 0);
-            pp_call_v(0x800D6530u, "", "snd_listeners_init", 0);
+            gScTimeEnabled = 0;
+            pp_snd_listeners_init();
             post_sound_command(9);
             music_start_selected(1);
             if (!((gstate << 10) & 0x80000000u))
                 music_start_selected(0);
-            pp_call_v(0x800D60ACu, "", "race_go_start", 0);
+            pp_race_go_start();
             player_mode_set(-1, 0);
             return;
         }
         break;
     }
-    case 2: pp_call_v(0x800D7634u, "", "audio_options_input", 0); break;
-    case 3: pp_call_v(0x800B8C14u, "", "video_options_screen", 0); break;
+    case 2: pp_audio_options_input(); break;
+    case 3: pp_video_options_screen(); break;
     case 4: pp_call_v(0x800D91A0u, "", "func_800D91A0", 0); break;
-    case 5: pp_call_v(0x800DB1E0u, "", "options_menu_input", 0); break;
+    case 5: pp_options_menu_input(); break;
     case 6: {
         u32 f = menu_flags();
 
@@ -217,7 +230,7 @@ void pp_RaceStateMachine_Update(void)
         reset_sequence();
     } else if (exit_kind == EXIT_TEARDOWN) {
         reset_sequence();
-        pp_call_v(0x800D5A04u, "", "race_teardown", 0);
+        race_teardown();
     }
     state = (u32)MENU_STATE;
     if (state != 0) {
@@ -232,7 +245,7 @@ void pp_RaceStateMachine_Update(void)
     if (abort_flag != 0) {
         no_hud = 0;
         reset_sequence();
-        pp_call_v(0x800D5A04u, "", "race_teardown", 0);
+        race_teardown();
     }
 }
 

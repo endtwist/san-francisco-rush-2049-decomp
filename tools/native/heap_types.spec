@@ -1800,7 +1800,8 @@ struct GhostHeader 88
   raw_38 38 u8[2]
   ident_a 40 s32
   ident_b 44 s32
-  raw_48 48 u8[8]
+  raw_48 48 u8[4]
+  tick_len 52 f32     # (L11) the tick length of the replay stream, read by race_replay_step (the stream is the record's samples block: offset, head = position, tail = length)
   score  56 f32
   bytes  60 u32
   samples_bytes 64 s32
@@ -2727,3 +2728,10 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+# ---- lane L11 (race_player_update): the camera tables of the viewports and the viewed-car cursor's wrap count.
+#   cam_hold: the hold time of each of the four viewports (0x801106B4 ..); unk_801106A0.last_clock: the race clock of the last automatic view change of each of the four viewports (0x801106A4 ..);
+#   view_car_count: the number of cars the viewed-car cursor of replay playback wraps at (an s16 no session touched)
+count cam_hold 4
+extend unk_801106A0
+  last_clock 4 f32[4]
+global view_car_count 0x801543CA s16
