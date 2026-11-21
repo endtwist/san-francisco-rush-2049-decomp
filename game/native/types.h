@@ -9977,7 +9977,7 @@ struct rear_view_blend_t {
     f32 blend;  /* N64 +0x0 */
 };
 
-/* track_801527A4_t: 48 bytes native, 17819 bytes N64 */
+/* track_801527A4_t: 44 bytes native, 17819 bytes N64 */
 struct track_801527A4_t {
     u16 vertex_count;  /* N64 +0x0 */
     s16 sched_row;  /* N64 +0x1764 */
@@ -9990,7 +9990,6 @@ struct track_801527A4_t {
     s8 mode;  /* N64 +0x19F0 */
     s8 variant;  /* N64 +0x19F8 */
     f32 wrong_way_time[4];  /* N64 +0x1C14 */
-    s16 nslots;  /* N64 +0x1C26 */
     s32 unk_0_2A44;  /* N64 +0x2A44 */
 };
 
@@ -219154,6 +219153,7 @@ extern u16 unk_801543A4;
 extern u32 unk_801543A8;
 extern f32 lap_length;
 extern u32 unk_801543B0;
+extern s16 num_slots;
 extern f32 race_clock;
 extern f32 unk_801543D0;
 extern u8 unk_801543D4;

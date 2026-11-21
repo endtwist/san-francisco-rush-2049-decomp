@@ -2727,3 +2727,7 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+
+# ---- lane rest-L03 (fe10_ptres.c, fe10_ptu.c, fe10_ptpg.c)
+#   num_slots: the number of car slots of the race (race_init loops over it; the standings table has a place column when it is not 1)
+global num_slots 0x801543CA s16
