@@ -9088,7 +9088,7 @@ root	unk_803A8118		0x803A8118	0	4	67	4	be	s32				48
 root	unk_803A8224		0x803A8224	0	4	670	4	be	s32				483
 root	unk_803A8C9C		0x803A8C9C	0	4	738	4	be	s32				541
 root	unk_803A9824		0x803A9824	0	4	6231	4	be	s32				5486
-root	unk_803AF980		0x803AF980	0	4	1	4	be	u32				4
+root	ghost_rows_enabled		0x803AF980	0	4	1	4	be	u32				1000000
 root	arr_803AF984		0x803AF984	0	4	9	4	be	u32				1
 root	scr		0x803AF9A8	0	2816	4	2816	be	struct	scr_t			
 root	unk_803AF9B4		0x803AF9B4	0	11320	1	11320	be	struct	unk_803AF9B4_t			

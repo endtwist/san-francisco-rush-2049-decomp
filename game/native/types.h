@@ -225016,7 +225016,7 @@ extern s32 unk_803A8118[67];
 extern s32 unk_803A8224[670];
 extern s32 unk_803A8C9C[738];
 extern s32 unk_803A9824[6231];
-extern u32 unk_803AF980;
+extern u32 ghost_rows_enabled;
 extern u32 arr_803AF984[9];
 extern scr_t scr[4];
 extern unk_803AF9B4_t unk_803AF9B4;

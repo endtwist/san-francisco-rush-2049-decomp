@@ -9090,7 +9090,7 @@ s32 unk_803A8118[67];
 s32 unk_803A8224[670];
 s32 unk_803A8C9C[738];
 s32 unk_803A9824[6231];
-u32 unk_803AF980;
+u32 ghost_rows_enabled;
 u32 arr_803AF984[9];
 scr_t scr[4];
 unk_803AF9B4_t unk_803AF9B4;
@@ -462709,7 +462709,7 @@ const NatRoot nat_roots[] = {
     { "unk_803A8224", (void *)unk_803A8224, 0x803A8224u, 670, 4, 4, -1, 4, 4 },
     { "unk_803A8C9C", (void *)unk_803A8C9C, 0x803A8C9Cu, 738, 4, 4, -1, 4, 4 },
     { "unk_803A9824", (void *)unk_803A9824, 0x803A9824u, 6231, 4, 4, -1, 4, 4 },
-    { "unk_803AF980", (void *)&unk_803AF980, 0x803AF980u, 1, 4, 4, -1, 5, 4 },
+    { "ghost_rows_enabled", (void *)&ghost_rows_enabled, 0x803AF980u, 1, 4, 4, -1, 5, 4 },
     { "arr_803AF984", (void *)arr_803AF984, 0x803AF984u, 9, 4, 4, -1, 5, 4 },
     { "scr", (void *)scr, 0x803AF9A8u, 4, 2816, sizeof(scr_t), 522, 0, 0 },
     { "unk_803AF9B4", (void *)&unk_803AF9B4, 0x803AF9B4u, 1, 11320, sizeof(unk_803AF9B4_t), 2974, 0, 0 },

@@ -2872,3 +2872,5 @@ global circuit_progress 0x803BAD90 ptr
 ptrglobal circuit_progress u8
 array cir_code_buffer 0x803BAD98 u8 32 fixed
 global cir_confirm_yes 0x803BADC4 u8
+#   a word of the track and car screens: 0 hides the second circuit row and picks the shorter empty-slot text (set by the overlay's own set-up)
+global ghost_rows_enabled 0x803AF980 u32
