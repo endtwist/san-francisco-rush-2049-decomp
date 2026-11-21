@@ -139,6 +139,7 @@ LIB_SRCS := \
   track/track_collision.c \
   track/track_mem.c \
   track/track_render.c \
+  track/trk_scenery_cull.c \
   unlocks/cheats.c \
   unlocks/unlocks.c \
 

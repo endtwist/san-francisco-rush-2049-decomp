@@ -4,7 +4,7 @@
  * Called by text_draw. Measures the string (text_byte_len), copies it into the working buffer (memcpy, strcpy, strncpy) and passes each line to text_glyphs_emit, using the text state words around 0x80149D92 and 0x80149DD0.
  *
  * ROM: 0x800B6BEC (1280 bytes)
- * Native: the command queue is text_cmd_buf[] (800 bytes) with its length word unk_80149D90.unk_40, the style the queue last recorded is the shadow_color / amount / x / y /
+ * Native: the command queue is text_cmd_buf[] (800 bytes) with its length word text_cmd_count, the style the queue last recorded is the shadow_color / amount / x / y /
  * bank / mode / variant members of track_801527A4; the queue records are 0 font, 1 line gap, 2 character gap, 3 position, 4 fade, 5 colour, 6 string. The string is a
  * `const u8 *` into a window of the bytes at its N64 address, handed on to the callees through the address map. The 256-byte frame buffer of the original (the
  * strcpy / strncpy target that nothing reads again) is a local array at its frame address.
@@ -62,7 +62,7 @@ void pp_text_draw_string(const u8 *str, s16 len)
     rom_osRecvMesg(QLOCK, 0, 1);
     if (nat_text_q_on_get() == 0) {
         nat_text_q_on_set(1);
-        unk_80149D90.unk_40 = 0;
+        text_cmd_count = 0;
         track_801527A4.shadow_color = 0xE6E6E6FFu;
         track_801527A4.amount = -1.0f;
         track_801527A4.x = 0;
@@ -80,7 +80,7 @@ void pp_text_draw_string(const u8 *str, s16 len)
     if (track_801527A4.amount != fade) needed += 5;
     if (track_801527A4.shadow_color != text.color) needed += 5;
     n = text_byte_len(nat_map_n64(str), len);
-    at = unk_80149D90.unk_40;
+    at = text_cmd_count;
     if (at + (needed + n + 2) >= QUEUE_END) {
         rom_osSendMesg(QLOCK, 0, 0);
         return;
@@ -90,21 +90,21 @@ void pp_text_draw_string(const u8 *str, s16 len)
         q_put(at, 0);
         q_put(at + 1, (u8)text.font);
         at += 2;
-        unk_80149D90.unk_40 = at;
+        text_cmd_count = at;
     }
     if (track_801527A4.mode != text.line_gap) {
         track_801527A4.mode = text.line_gap;
         q_put(at, 1);
         q_put(at + 1, (u8)text.line_gap);
         at += 2;
-        unk_80149D90.unk_40 = at;
+        text_cmd_count = at;
     }
     if (track_801527A4.variant != (s8)text.char_gap) {
         track_801527A4.variant = (s8)text.char_gap;
         q_put(at, 2);
         q_put(at + 1, text.char_gap);
         at += 2;
-        unk_80149D90.unk_40 = at;
+        text_cmd_count = at;
     }
     if (track_801527A4.x != text.x || track_801527A4.y != text.y) {
         q_put(at, 3);
@@ -113,7 +113,7 @@ void pp_text_draw_string(const u8 *str, s16 len)
         q_put(at + 3, (u16)text.y >> 8);
         q_put(at + 4, (u8)text.y);
         at += 5;
-        unk_80149D90.unk_40 = at;
+        text_cmd_count = at;
         track_801527A4.x = text.x;
         track_801527A4.y = text.y;
     }
@@ -127,21 +127,21 @@ void pp_text_draw_string(const u8 *str, s16 len)
         q_put(at + 3, bits >> 8);
         q_put(at + 4, bits);
         at += 5;
-        unk_80149D90.unk_40 = at;
+        text_cmd_count = at;
     }
     if (track_801527A4.shadow_color != text.color) {
         track_801527A4.shadow_color = text.color;
         q_put(at, 5);
-        unk_80149D90.unk_40 = at + 1;
+        text_cmd_count = at + 1;
         rom_memcpy(nat_map_n64(&NAT_AT(text_cmd_buf, at + 1)), nat_map_n64(&text.color), 4);
-        at = unk_80149D90.unk_40 + 4;
-        unk_80149D90.unk_40 = at;
+        at = text_cmd_count + 4;
+        text_cmd_count = at;
     }
     q_put(at, 6);
     q_put(at + 1, (u8)n);
-    unk_80149D90.unk_40 = at + 2;
+    text_cmd_count = at + 2;
     rom_memcpy(nat_map_n64(&NAT_AT(text_cmd_buf, at + 2)), nat_map_n64(str), n);
-    unk_80149D90.unk_40 = unk_80149D90.unk_40 + n;
+    text_cmd_count = text_cmd_count + n;
     rom_osSendMesg(QLOCK, 0, 0);
 }
 

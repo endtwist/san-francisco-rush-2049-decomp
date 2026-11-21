@@ -1414,11 +1414,17 @@ struct GfxCmd 8
   w1 4 u32
 ptrglobal gfx2p GfxCmd
 ptrglobal gfxp GfxCmd
-ptrglobal unk_80161430 GfxCmd
-#   0x80161434: the vertex array render_view.c writes (16-byte vertices, the object-space position is three s16 at +0)
+#   0x80161430: the command scene_walk patches once it knows how many commands a pushed branch holds (the address of the command after the two it emitted);
+#   non-NULL also makes the palette load repeat (tex_tlut_load)
+global dl_patch 0x80161430 ptr
+ptrglobal dl_patch GfxCmd
+#   0x80161434: the vertex array render_view.c writes (16-byte vertices: the object-space position is three s16 at +0, the texture coordinates two s16 at +8, the colour four bytes at +12)
 struct VtxRec 16
   ob 0 s16[3]
-ptrglobal unk_80161434 VtxRec
+  tc 8 s16[2]
+  color 12 u8[4]
+global vtx_cursor 0x80161434 ptr
+ptrglobal vtx_cursor VtxRec
 #   0x801497F8 g_polys: the collision polygons (track_collision.h, trk_poly_test.c): type +0, vertex count +2, the 3x3 s16 matrix +4, vertex index offset +22
 struct CollPoly 24
   type 0 u16
@@ -2517,3 +2523,64 @@ struct FogColor 3
   b 2 u8
 extend battle_state
   fog 4 FogColor[19:3]
+# ---- round 5, U1-render-chain
+#   trk_scenery_cull (game/track/trk_scenery_cull.c): the road-stretch boxes (104 bytes, the table the word at 0x80149B80 points at): the centre the camera is
+#   measured from (+0x34), the link to the next box (+0x44, -1 ends the chain) and the limits of the box around the centre (x, z both ways, y below; max_y
+#   only scales the height test). The per-track scenery masks are rodata of the data block: one 128-bit row (four words, a bit per scenery node) per road
+#   stretch, the rows of the 19 tracks one after the other from 0x8011B898; the row used when no stretch matches (all bits set) is at 0x8011E75C; the
+#   scenery node count of each track follows the rows (0x8011E748, a byte per track).
+struct SceneBox 104
+  centre 52 f32[3]
+  next   68 s16
+  min_x  80 f32
+  min_y  84 f32
+  min_z  88 f32
+  max_x  92 f32
+  max_y  96 f32
+  max_z  100 f32
+struct SceneBoxTable 26624 heap
+  box 0 SceneBox[256:104]
+global scene_boxes 0x80149B80 ptr
+ptrglobal scene_boxes SceneBoxTable
+array scenery_masks 0x8011B898 u32 2988 fixed
+array scenery_mask_none 0x8011E75C u32 4 fixed
+array scenery_node_count 0x8011E748 u8 19 fixed
+#   the table holds the boxes of one track (the chains of the recorded sessions reach box 154; the mask rows are indexed by the position in the chain, at most 122)
+#   the first scenery node of the track (a node index, s16 at 0x80149D90) and the switch that turns all scenery off (s8 at 0x8014061A)
+#   (the state map block at 0x80149D90 holds this halfword and, 64 bytes on, the length word of the text command queue written by text_draw_string)
+global scenery_first 0x80149D90 s16
+global text_cmd_count 0x80149DD0 s32
+extend scenery_off
+  scenery_disabled 0 s8
+#   render chain (render_display_list, scene_node_model_draw, scene_walk, render_view, ui_frame_draw), the records it reads:
+#   DlRect: a rectangle in 11.5 fixed point screen units (a node's rect / clip, the display-list texture rectangles); the clip of a node whose flag 0x80000 is set
+#   points at a local of scene_node_model_draw while the node is drawn
+struct DlRect 8
+  x0 0 u16
+  y0 2 u16
+  x1 4 u16
+  y1 6 u16
+#   NodeLights: what a scene node's light word points at (the display-list data of its lights: the ambient record (8 bytes) and two lights (16 bytes each));
+#   its address goes into G_MOVEMEM words
+struct LightDef 16
+  raw 0 u8[16]
+struct NodeLights 40
+  ambient 0 u8[8]
+  light 8 LightDef[2:16]
+#   scene node (ModelRec, 68 bytes at 0x8012E700), the words scene_walk and scene_node_model_draw read: lights (the count of lights in bits 0..2, the index of their
+#   vertex block in bits 3..12), mode (the lighting mode, -1 none), light (the NodeLights record), tex (the texture of each level of detail), rect, clip (the node's
+#   texture rectangle and clip rectangle) and pal (the palette record loaded for the node). The record types of the generated model name the same bytes w4, raw_1A,
+#   w28_1C, value and sound.
+extend models
+  lights 4 u32
+  mode 26 s16
+  light 28 ptr NodeLights
+  tex 32 ptr[4] ext:NlTexture
+  rect 48 ptr DlRect
+  clip 52 ptr DlRect
+  pal 56 ptr ext:NlPalette
+#   the texture table and the palette table of each model list: the address of the list's first record (36-byte texture records, 24-byte palette records)
+ptrfield arr_80151AE8_t 0 ext:NlTexture
+ptrfield arr_80138670_t 0 ext:NlPalette
+#   the cache of the last projection mode the 3D list set (arr_8017A510 element 4's word at +8: 1 = orthographic, 0 = perspective, -1 = unknown)
+global scene_ortho_state 0x8017A638 s32

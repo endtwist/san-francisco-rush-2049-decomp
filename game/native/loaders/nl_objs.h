@@ -17,10 +17,11 @@
 
 /* one level of detail of a model: its display list and vertex pool */
 typedef struct NlModelLevel {
+    u16 tex;        /* +0x18+16k: texture of the level (bits 0..9: index in the model list's texture table, bits 10..: the list) */
+    u16 flags;      /* +0x1A+16k: bit 0 texture load, 1 palette reload, 2 prim colour, 4 clamp, 15 texture of the level (tex) */
     f32 dist;       /* +0x1C+16k: switch distance (k < 3), cull distance for the last level */
     u8 *dl;         /* +0x20+16k: display list (byte command buffer); NULL when the level is unused */
     u8 *vtx;        /* +0x24+16k: vertex pool base; NULL when unused */
-    u32 unk_28;     /* +0x28+16k (k < 3) */
     u32 raw_dl;     /* the word at +0x20+16k when the level is unused (k >= nlevels): kept verbatim */
     u32 raw_vtx;
 } NlModelLevel;
@@ -32,7 +33,6 @@ typedef struct NlModel {
     f32  radius;        /* +0x10: bounding radius */
     u16  unk_14;        /* +0x14 */
     s16  nlevels;       /* +0x16 */
-    u32  unk_18;        /* +0x18 */
     NlModelLevel level[4];
 } NlModel;
 
@@ -52,7 +52,9 @@ typedef struct NlTexture {
 /* PLHD record, 0x18 bytes */
 typedef struct NlPalette {
     char name[16];      /* +0x00 */
-    u32  unk_10;        /* +0x10 */
+    u8   first;         /* +0x10: first palette entry the record loads */
+    u8   last;          /* +0x11: last entry */
+    u16  unk_12;        /* +0x12 */
     u8  *colors;        /* +0x14: palette entries (into the IMAG chunk) */
 } NlPalette;
 

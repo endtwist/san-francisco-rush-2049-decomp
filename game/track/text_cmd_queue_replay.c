@@ -7,7 +7,7 @@
  * state at 0x80149D92 to 0x80149DD8 through text_char_spacing_set and text_line_spacing_set.
  *
  * ROM: 0x800ED804 (712 bytes)
- * Native: the queue is text_cmd_buf[] with its length word unk_80149D90.unk_40 (written by text_draw_string): records 0 font, 1 line gap, 2 character gap, 3 position,
+ * Native: the queue is text_cmd_buf[] with its length word text_cmd_count (written by text_draw_string): records 0 font, 1 line gap, 2 character gap, 3 position,
  * 4 fade, 5 colour, 6 string; the 4-byte fade of record 4 is the float's big-endian bits, handed to screen_fade_set. A string record's text is handed to text_glyphs_emit
  * as the N64 address of its bytes in the queue.
  */
@@ -43,7 +43,7 @@ void pp_text_cmd_queue_replay(s32 arg)
                         nat_map_n64(&text.font), nat_map_n64(&text.line_gap), nat_map_n64(&text.char_gap));
     text_font_set((s32)text.font);
     text.flags = text.flags & 32768;
-    n = unk_80149D90.unk_40;
+    n = text_cmd_count;
     for (i = 0; i < n; ) {
         u32 op = q_at(i);
 
@@ -55,17 +55,17 @@ void pp_text_cmd_queue_replay(s32 arg)
         case 0:
             i++;
             text_font_set((s32)q_at(p));
-            n = unk_80149D90.unk_40;
+            n = text_cmd_count;
             break;
         case 1:
             i++;
             text_line_spacing_set((s32)q_at(p));
-            n = unk_80149D90.unk_40;
+            n = text_cmd_count;
             break;
         case 2:
             i++;
             text_char_spacing_set((s32)q_at(p));
-            n = unk_80149D90.unk_40;
+            n = text_cmd_count;
             break;
         case 3: {
             s16 x = (s16)((q_at(p) << 8) | q_at(p + 1));
@@ -85,20 +85,20 @@ void pp_text_cmd_queue_replay(s32 arg)
             i = i + 4;
             memcpy(&fade, &bits, sizeof fade);
             screen_fade_set(fade);
-            n = unk_80149D90.unk_40;
+            n = text_cmd_count;
             break;
         }
         case 5:
             set_text_rgba(q_at(p), q_at(p + 1), q_at(p + 2), q_at(p + 3));
             i = i + 4;
-            n = unk_80149D90.unk_40;
+            n = text_cmd_count;
             break;
         case 6: {
             s32 len = (s32)q_at(p);
 
             i++;
             text_glyphs_emit(nat_map_n64(&NAT_AT(text_cmd_buf, i)), len);
-            n = unk_80149D90.unk_40;
+            n = text_cmd_count;
             i = i + len;
             break;
         }

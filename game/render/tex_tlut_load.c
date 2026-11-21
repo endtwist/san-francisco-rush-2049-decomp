@@ -1,17 +1,17 @@
 /*
- * tex_tlut_load — appends the palette load commands for a texture.
+ * tex_tlut_load — appends the palette load commands for a palette record.
  *
- * Appends the commands that load a texture's palette to the display list
- * whose write pointer is at `gfxp`, unless the same palette table is already
- * loaded. The table pointer is at +20 of the texture record and the entry range
- * is bytes +16 (first) to +17 (last). The loaded table is remembered at
- * 0x8017A4B0 and is reloaded anyway while 0x80161430 is non-zero. Six commands
- * are written: G_SETTIMG of the table, tile sync, G_SETTILE at TMEM address
- * 256 + first, load sync, G_LOADTLUT of last - first + 1 entries, pipe sync.
+ * Appends the commands that load a palette to the display list whose write
+ * pointer is at `gfxp`, unless the same palette table is already loaded. The
+ * record gives the table (colors) and the entry range (first to last). The
+ * loaded table is remembered at 0x8017A4B0 and is reloaded anyway while 0x80161430
+ * (dl_patch) is non-zero. Six commands are written: G_SETTIMG of the table, tile
+ * sync, G_SETTILE at TMEM address 256 + first, load sync, G_LOADTLUT of
+ * last - first + 1 entries, pipe sync.
  *
- * Native: the display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette table's address word stays a u32
- * (it is a display-list address word); the remembered table is track_render_8017A4B0.last_palette_table and the forced-reload word
- * unk_80161430. No session loads a palette this way: never called.
+ * Native: the display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette record is the loader's NlPalette
+ * (nl_objs.h) and the table's address goes into the command as the address word the renderer reads; the remembered table is
+ * track_render_8017A4B0.last_palette_table.
  *
  * ROM: 0x80099B30 (204 bytes)
  */
@@ -19,26 +19,28 @@
 #include "native/nat_gfx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/loaders/nl_objs.h"
 
-void tex_tlut_load(GfxCmd **gfxp, const Texture36 *tex);
+void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette);
 
 /* tex_tlut_load @ 0x80099B30 */
-void tex_tlut_load(GfxCmd **gfxp, const Texture36 *tex)
+void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
 {
     GfxCmd *gfx = *gfxp;
+    u32 table = nat_map_n64(palette->colors);
 
-    if ((u32)track_render_8017A4B0.last_palette_table != tex->table || unk_80161430 != NULL) {
-        track_render_8017A4B0.last_palette_table = (s32)tex->table;
+    if ((u32)track_render_8017A4B0.last_palette_table != table || dl_patch != NULL) {
+        track_render_8017A4B0.last_palette_table = (s32)table;
         /* G_SETTIMG: the palette table */
         gfx->w0 = (253u << 24) | (0u << 21) | (2u << 19) | ((1 - 1) & 4095u);
-        gfx->w1 = tex->table;
+        gfx->w1 = table;
         gfx++;
         /* G_RDPTILESYNC */
         gfx->w0 = 232u << 24;
         gfx->w1 = 0;
         gfx++;
         /* G_SETTILE at the palette's TMEM address 256 + first */
-        gfx->w0 = (245u << 24) | (0u << 21) | (0u << 19) | (0u << 9) | ((u32)(256 + tex->first) & 511u);
+        gfx->w0 = (245u << 24) | (0u << 21) | (0u << 19) | (0u << 9) | ((u32)(256 + palette->first) & 511u);
         gfx->w1 = (7u << 24);
         gfx++;
         /* G_RDPLOADSYNC */
@@ -47,7 +49,7 @@ void tex_tlut_load(GfxCmd **gfxp, const Texture36 *tex)
         gfx++;
         /* G_LOADTLUT of last - first + 1 entries */
         gfx->w0 = 240u << 24;
-        gfx->w1 = (7u << 24) | (((u32)(tex->last - tex->first + 1 - 1) & 1023u) << 14);
+        gfx->w1 = (7u << 24) | (((u32)(palette->last - palette->first + 1 - 1) & 1023u) << 14);
         gfx++;
         /* G_RDPPIPESYNC */
         gfx->w0 = 231u << 24;
@@ -71,9 +73,15 @@ PPRet pp_thunk_tex_tlut_load(const PPArg *a)
     GfxCmd buf[6];
     GfxCmd *write = buf;
     u32 gfx_addr = peek_word(a[0].v.i);
+    u32 head = nat_peek_u32(a[1].v.i + 0x10);
+    NlPalette palette;
     u32 k;
 
-    tex_tlut_load(&write, (const Texture36 *)nat_obj_at(NAT_SID_Texture36, a[1].v.i));
+    memset(&palette, 0, sizeof palette);
+    palette.first = (u8)(head >> 24);
+    palette.last = (u8)(head >> 16);
+    palette.colors = (u8 *)nat_map_host(nat_peek_u32(a[1].v.i + 0x14));
+    tex_tlut_load(&write, &palette);
     for (k = 0; k < (u32)(write - buf); k++) {
         nat_poke_u32(gfx_addr + 8 * k, buf[k].w0);
         nat_poke_u32(gfx_addr + 8 * k + 4, buf[k].w1);

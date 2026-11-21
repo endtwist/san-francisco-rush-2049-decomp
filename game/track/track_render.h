@@ -37,11 +37,11 @@ s32 trk_node_chain_visible(u32 node, s32 vp);
 /* 0x8009DD18: 1 if node lacks hidden bit vp, else whether any descendant does */
 s32 trk_node_visible(u32 node, s32 vp);
 
-/* 0x8009EBC0: scenery culling. Finds the road-stretch box nearest `pos`
+/* 0x8009EBC0 on the RDRAM mirror (the converted function, native state, is trk_scenery_cull in trk_scenery_cull.c): scenery culling. Finds the road-stretch box nearest `pos`
  * (camera eye), reads that stretch's 128-bit mask from the per-track table
  * and sets/clears node flag bit31 for the track's scenery nodes. Returns the
  * stretch ordinal chosen (-1 if none) for diagnostics (ROM returns void). */
-s32 trk_scenery_cull(s32 vp, const f32 pos[3], s32 force_all);
+s32 trk_scenery_cull_mirror(s32 vp, const f32 pos[3], s32 force_all);
 
 /* Front half of 0x8009C8F0 (scene_node_model_draw): distance cull + LOD
  * level choice for one node, case depth a2 == 0 (node position relative to

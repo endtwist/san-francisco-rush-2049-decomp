@@ -45,7 +45,7 @@ static int check_scenery(void)
     }
     f32 eye[3];
     for (int k = 0; k < 3; k++) eye[k] = trk_rf(TRK_CAMERAS + 0x24 + 4 * k);
-    s32 stretch = trk_scenery_cull(0, eye, 0);
+    s32 stretch = trk_scenery_cull_mirror(0, eye, 0);
     int diff = 0, hidden = 0;
     for (int i = 0; i < n; i++) {
         u32 f = trk_r32(TRK_NODES + (u32)i * TRK_NODE_STRIDE);
