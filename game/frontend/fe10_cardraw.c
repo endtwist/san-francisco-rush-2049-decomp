@@ -57,6 +57,9 @@ extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);         
 #define replay_sprintf_time(a0, a1, a2, a3, a4) pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4))
 
 #define MAX_PLAYERS 4
+#define paint_colours arr_801226C0           /* the paint table (RGB entries; the blue byte is the model's third member) */
+#define PAINT_BLUE(c) (NAT_AT(paint_colours, (c)).unk_2)
+#define player_text_colours arr_801146AC   /* the text colour of each player */
 #define ELEMENT_ECHO_OFFSET 19     /* the echo of option row k is element k + 19 of the player's screen */
 #define ROW_COLOUR_BASE 7          /* the colour tags: 7, 8, 9 are the paint slots 0, 1, 2 */
 
@@ -227,10 +230,10 @@ static s32 hidden_test(const CarSelectElement *row, f32 low, f32 high)
     return row->alpha == 0;
 }
 
-/* the option a player chose for a car part: the table holds 13 defaults and then 13 choices a player */
-static s32 choice_at(const s8 *table, s32 player, s32 car)
+/* the option a player chose for a car part: the choices of a table are 13 a player */
+static s32 choice_at(const s8 *choices, s32 player, s32 car)
 {
-    return table[13 + 13 * player + car];
+    return choices[13 * player + car];
 }
 
 u32 fe_cd_colour(Blit *e)
@@ -268,7 +271,7 @@ u32 fe_cd_colour(Blit *e)
     car = NAT_AT(car_select_selected, p);
     if (k == ROW_COLOUR_BASE) {
         slot = 0;
-        c = choice_at(&car_tex_index[136], p, car);
+        c = choice_at(&car_tex_index[136 + 13], p, car);
     } else if ((k << 6) == 0x200) {
         slot = 1;
         c = choice_at(car_paint_slot1_choice, p, car);
@@ -279,7 +282,7 @@ u32 fe_cd_colour(Blit *e)
     swatch = &NAT_AT(NAT_AT(car_select_swatches, p).slot, slot);
     swatch->r = NAT_AT(paint_colours, c).r;
     swatch->g = NAT_AT(paint_colours, c).g;
-    swatch->b = NAT_AT(paint_colours, c).b;
+    swatch->b = PAINT_BLUE(c);
     swatch->a = e->alpha;
     e->image = nat_map_n64(swatch);
     e->anim_id = (e->anim_id & 0x0FFFFFFFu) | ((u32)c << 28);
@@ -437,7 +440,7 @@ u32 fe_cd_labels(Blit *e)
                 continue;
             if (game_mode == 2)
                 continue;
-            bank = (s8)(lang.index - 1);
+            bank = (s8)(lang.unk_0_0 - 1);
             NAT_CALL(entry = (u32)MBOX_FindTexture_Err(nat_map_n64(&car_select_text[TEXT_BARS_LARGE]), NAT_FRAME_ADDR(0x70, 0x66), 0, (u32)(s32)bank, 1),
                      entry = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)&car_select_text[TEXT_BARS_LARGE], &id, 0, bank, 1)));
             y = (s32)(row * 2u) * (texture_rows(entry) / 8) + 0x30;
@@ -504,23 +507,23 @@ static TextRef stat_value(u8 *buffer, u32 stat, s32 s3)
         return t;
     }
     case STAT_COLOUR:
-        return header_text(8, (u32)choice_at(car_colour_choice, s3, car));
+        return header_text(8, (u32)choice_at(car_colour.choice, s3, car));
     case STAT_TRANSMISSION:
-        return header_text(0xA, (u32)choice_at(car_trans_choice, s3, car));
+        return header_text(0xA, (u32)choice_at(car_trans.choice, s3, car));
     case STAT_ENGINE:
-        return header_text(0xC, (u32)choice_at(car_engine_choice, s3, car));
+        return header_text(0xC, (u32)choice_at(car_engine.choice, s3, car));
     case STAT_TIRES:
-        return header_text(0xE, (u32)choice_at(car_tire_choice, s3, car));
+        return header_text(0xE, (u32)choice_at(car_tire.choice, s3, car));
     case STAT_FRAME:
-        return header_text(0x10, (u32)choice_at(car_frame_choice, s3, car));
+        return header_text(0x10, (u32)choice_at(car_frame.choice, s3, car));
     case STAT_PARAM:
-        return header_text(0x12, (u32)choice_at(car_param_choice, s3, car));
+        return header_text(0x12, (u32)choice_at(&car_param_idx.v[13], s3, car));
     case STAT_TEAM:
         return header_text(0x18, (u32)(s32)NAT_AT(team_table, s3));
     case STAT_TEXTURE_A:
-        return header_text(0x14, (u32)choice_at(&car_tex_index[0], s3, car));
+        return header_text(0x14, (u32)choice_at(&car_tex_index[13], s3, car));
     case STAT_TEXTURE_B:
-        return header_text(0x16, (u32)choice_at(&car_tex_index[68], s3, car));
+        return header_text(0x16, (u32)choice_at(&car_tex_index[68 + 13], s3, car));
     case STAT_PART_TEXTURE:
         return format_one(buffer, TEXT_NUMBER_FORMAT, NAT_AT(car_select_part_texture, s3) + 1);
     case STAT_GHOST_1:

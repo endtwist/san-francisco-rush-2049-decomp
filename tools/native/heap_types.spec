@@ -2730,9 +2730,6 @@ array name_charset 0x80121178 u8 55 fixed
 
 # ---- lane L14 (frontend/fe10_cardraw.c): the draw callbacks of the car-select screen. Names are proposals (from what the code does with the words); the
 # records and arrays shared with the other car-select lanes keep the names those lanes use (L05, L07, L09), so the integrator finds the same line.
-#   the language index of the text resources (the byte of the language setting), named by its use
-extend lang
-  index 0 u8
 #   One element of the car-select screen: a scene-node pair shown for a row or a title piece (64 bytes). kind is the row kind (rows only), node the scene node
 #   (-1 none), level the row's highlight (the turntable's spin angle), the 3 x 3 matrix and position the node is placed with, alpha the row's fade.
 struct CarSelectElement 64
@@ -2768,7 +2765,7 @@ array car_select_part_texture 0x803B28B0 s16 4 fixed
 array car_select_row_layout 0x803B25AC f32 7 fixed
 #   the string pool of the car-select overlay (the strings are addressed by their byte offset)
 array car_select_text 0x803B839D u8 692 fixed
-#   the colours a player's stat bars and swatches show: three RGBA entries a player (one per paint slot), the paint table they are read from (256 entries)
+#   the colours a player's stat bars and swatches show: three RGBA entries a player (one per paint slot); the paint table they are read from is arr_801226C0
 struct Rgba8 4
   r 0 u8
   g 1 u8
@@ -2777,19 +2774,118 @@ struct Rgba8 4
 struct CarSelectSwatches 12
   slot 0 Rgba8[3:4]
 root car_select_swatches 0x803B9B60 CarSelectSwatches 4 fixed
-root paint_colours 0x801226C0 Rgba8 256 fixed
-#   the option chosen for a car part: each table is 13 default bytes (one a car) and 13 a player after them (choice[13 + 13 * player + car]); the three tables from
-#   0x8011157C (two texture options, the first paint slot, 68 bytes apart) are the curated byte array car_tex_index
-array car_colour_choice 0x80110E78 s8 65 fixed
-array car_trans_choice 0x8011103C s8 65 fixed
-array car_engine_choice 0x80111080 s8 65 fixed
-array car_tire_choice 0x8011119C s8 65 fixed
-array car_frame_choice 0x80111230 s8 65 fixed
-array car_param_choice 0x8011128C s8 65 fixed
-array car_paint_slot1_choice 0x80111648 s8 65 fixed
-array car_paint_slot2_choice 0x8011168C s8 65 fixed
-#   the name of each car (address of its string), the text colour of each player, the position of the waiting text, the limits and divisors of the screen's draws
+#   the option chosen for a car part: each table is 13 default bytes (one a car) and 13 a player after them (choice[13 * player + car] after the defaults); the
+#   five part tables gain the choices (as the car-select lane L09 names them), the parameter table is car_param_idx.v (13 + 13 * player + car), the three tables from
+#   0x8011157C (two texture options, the first paint slot, 68 bytes apart) are the curated byte array car_tex_index and the choices of the other two paint slots
+#   follow their 13 default bytes (arr_80111648, arr_8011168C)
+extend car_colour
+  choice 13 s8[52]
+extend car_trans
+  choice 13 s8[52]
+extend car_engine
+  choice 13 s8[52]
+extend car_tire
+  choice 13 s8[52]
+extend car_frame
+  choice 13 s8[52]
+array car_paint_slot1_choice 0x80111655 s8 52 fixed
+array car_paint_slot2_choice 0x80111699 s8 52 fixed
+#   the name of each car (address of its string), the position of the waiting text, the limits and divisors of the screen's draws
 array car_name_strings 0x80110D70 u32 13 fixed
-array player_text_colours 0x801146AC u32 4 fixed
 array car_select_wait_pos 0x803B3048 f32 3 fixed
 array car_draw_limits 0x803B97A0 f32 10 fixed
+
+# ---- lane L14 (frontend/fe10_tracksetup.c): set-up of the SELECT TRACK screen of the front-end overlay. Names are proposals (from what the code does with the
+# words); the records the screen's draw lane (L12, fe10_trackframe.c) names keep its names and member lines.
+#   the row list: the 48 screen records of 64 bytes (records 0..20 the rows, 21..41 their second texts, 42..47 the heading, the arrow and the button pieces): kind
+#   +0 (an index into track_row_names), the scene node handle +4 (-1: none), the text's matrix +12, position +48 / +52 / +56
+extend fe_ovl_track_rows
+  matrix 12 f32[9]
+  x 48 f32
+  kind 0 u32
+count fe_ovl_track_rows 48
+#   the venue records (72 bytes, 20 of them: 18 venues, the heading as record 19): the scene node handle +0, the target scale +20, the model's matrix +24, its position +60
+extend fe_ovl_track_venues
+  x_off 4 f32
+  y_off 8 f32
+  matrix 24 f32[9]
+count fe_ovl_track_venues 20
+global track_venue_blend 0x803BACCC f32
+#   per venue: the camera height of its view, and the resource name of its model (the entry after the 19 venues is the heading's)
+array track_venue_camera_y 0x803B7A20 f32 19 fixed
+global track_venue_name 0x803B7738 ptr 20
+ptrglobal track_venue_name u8
+#   the venue models' buffers: per track (the heading is record 6) the model level the draw code takes (the texture and flags halfwords, the switch distance, the display list
+#   and the vertex block, as the level of the loader's model record), the copy of the model's own level the set-up replaces, and the buffers as the game heap handed them out
+#   (the display list is written at the aligned address, the first vertex words point at the unaligned one)
+struct TrackVenueDl 16
+  tex 0 u16
+  flags 2 u16
+  dist 4 f32
+  dl 8 ptr GfxCmd
+  verts 12 ptr VtxRec
+root track_venue_dl 0x803BAAE8 TrackVenueDl 7 fixed
+struct TrackSavedLevel 16
+  tex 0 u16
+  flags 2 u16
+  dist 4 f32
+  dl 8 ptr
+  vtx 12 ptr
+root track_saved_levels 0x803BAB58 TrackSavedLevel 7 fixed
+global track_vertex_block 0x803BAC00 ptr
+ptrglobal track_vertex_block VtxRec
+global track_dl_block 0x803BABE0 ptr
+ptrglobal track_dl_block u8
+global track_vertex_src 0x803BABE8 ptr 6
+ptrglobal track_vertex_src u8
+global track_dl_src 0x803BABC8 ptr 6
+ptrglobal track_dl_src u8
+#   the screen's words: the venue shown in the list, the carousel's size and the selection in it, the row cursor, the first row shown, the number of rows (the kind of each
+#   is fe_ovl_track_select[n].row_kind), a byte the set-up clears while the list is not moving, the spin angle of the list, the camera of the list
+global track_list_venue 0x803BA84E s16
+global track_carousel_count 0x803BA852 s16
+global track_carousel_index 0x803BA856 s16
+global track_row_cursor 0x803BA85A s16
+global track_row_top 0x803BA878 s16
+global track_row_count 0x803BA898 s16
+global track_list_moving 0x803BA910 s8
+global track_spin_angle 0x803BA220 u16
+global track_spin_fraction 0x803BA222 s16
+array track_list_camera 0x803BAE10 f32 3 fixed
+#   the screen objects exist (set after the 48 records are made); the resource handle of the track the venue model is built from (-1: none)
+global track_objects_ready 0x803B7714 u32
+global track_venue_resource 0x803B7CDC s32
+#   which venues are offered (a byte a venue, 0 .. 18) and, per game mode (seven), which of the 21 rows are shown by default
+array track_venue_offered 0x803B8314 s8 19 fixed
+struct TrackRowDefaults 84
+  row 0 s32[21]
+root track_row_defaults 0x803B77D4 TrackRowDefaults 7 fixed
+#   the colour word of the screen's scene nodes, the resource names of the row texts (nine, by row kind) and of the screen's pieces (FOG, BUTTON_TITLE, CURSOR, A1, B1)
+global track_row_node_color 0x803B8394 u32
+global track_row_names 0x803B6AF0 ptr 9
+ptrglobal track_row_names u8
+array track_screen_names 0x803B9260 u8 36 fixed
+#   the colour of the track outline's vertices, the position of the venue objects (track, heading, stunt arena, battle arena: three floats each) and the screen's tuning
+#   values (tilt and turn angles, positions of the arrow and button pieces, the outline's scale and its raise at the last segment)
+array track_ribbon_colour 0x803B8354 u8 4 fixed
+array track_race_pos 0x803B8358 f32 3 fixed
+array track_heading_pos 0x803B8364 f32 3 fixed
+array track_stunt_pos 0x803B8370 f32 3 fixed
+array track_battle_pos 0x803B837C f32 3 fixed
+array track_setup_values 0x803B930C f32 18 fixed
+#   the descriptor table of the screen's blit group (17 descriptors of 36 bytes: NewMultiBlit's table)
+struct BlitDescriptor 36
+  texname 0 u32
+  x 4 s16
+  y 6 s16
+  width 8 s16
+  height 10 s16
+  top 12 s16
+  bot 14 s16
+  left 16 s16
+  right 18 s16
+  zdepth 20 u32
+  alpha 24 u32
+  animfunc 28 u32
+  animid 32 u32
+root track_blit_descriptors 0x803B7A6C BlitDescriptor 17 fixed
