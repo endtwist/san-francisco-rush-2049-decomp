@@ -765,7 +765,7 @@ ghost_record_insert	save/ghost_record_insert.c	0x800CB748	r2-B7	types.h	PASS	204
 pak_lock	save/pak_lock.c	0x8008A704	r2-B7	types.h	PASS	2 cases
 pak_note_image_free	save/pak_note_image_free.c	0x800A25C0	r2-B7	types.h	PASS	49 cases
 gfx_frame_begin	frontend/gfx_frame_begin.c	0x800EDDC0	r2-B8	types.h	PASS	64 cases
-ghost_entry_images_release	frontend/ghost_entry_images_release.c	0x800CBE8C	r2-B8	types.h	PASS	10 cases
+ghost_entry_images_release	frontend/ghost_entry_images_release.c	0x800CBE8C	r2-B8	types.h	PASS	210 cases (retyped in r5-U2-ghost-slots: the handle is a PakEntrySlot)
 options_menu_anim	frontend/options_menu_anim.c	0x800DA2C0	r2-B8	types.h	PASS	11 cases
 options_menu_setup	frontend/options_menu_setup.c	0x800DABDC	r2-B8	types.h	PASS	13 cases
 results_menu_draw	frontend/results_menu_draw.c	0x8010221C	r2-B8	types.h	PASS	56 cases
@@ -1014,7 +1014,7 @@ circuit_code_pack	save/circuit_code_pack.c	0x800F45F8	r3-U4-pointers-frontend-sa
 circuit_stats_add	save/circuit_stats_add.c	0x800F43B8	r3-U4-pointers-frontend-save	types.h	PASS	1824 cases
 code_bits_begin	save/code_bits_begin.c	0x800DC628	r3-U4-pointers-frontend-save	types.h	PASS	239 cases
 code_bits_read	save/code_bits_read.c	0x800DC57C	r3-U4-pointers-frontend-save	types.h	PASS	513 cases
-pak_block_verify	save/pak_block_verify.c	0x800C7110	r3-U4-pointers-frontend-save	types.h	PASS	107 cases
+pak_block_verify	save/pak_block_verify.c	0x800C7110	r3-U4-pointers-frontend-save	types.h	PASS	300 cases (retyped in r5-U2-ghost-slots: the handle is a PakEntrySlot)
 pak_file_active_set	save/pak_file_active_set.c	0x800A3424	r3-U4-pointers-frontend-save	types.h	PASS	15 cases
 pak_str_decode	save/pak_str_decode.c	0x800A1644	r3-U4-pointers-frontend-save	types.h	PASS	406 cases
 profile_car_part_set	save/profile_car_part_set.c	0x800C7578	r3-U4-pointers-frontend-save	types.h	PASS	148 cases
@@ -1150,3 +1150,8 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	r5-U2-ghost-slots	types.h	PASS	839 cases (108 seeds, perturbed)
+ghost_slot_bind	save/ghost_slot_bind.c	0x800CBF2C	r5-U2-ghost-slots	types.h	PASS	1472 cases (107 seeds, perturbed; 1 left out)
+ghost_slot_bind_back_select	frontend/ghost_slot_bind_back_select.c	0x800CC804	r5-U2-ghost-slots	types.h	PASS	18 cases (seeds; no variable entry word)
+pak_ghost_compress	save/pak_ghost_compress.c	0x800CC50C	r5-U2-ghost-slots	types.h	PASS	1125 cases (135 seeds, perturbed)
+results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	r5-U2-ghost-slots	types.h	PASS	3601 cases (recorded, 2744 seeds, perturbed; 28 left out)

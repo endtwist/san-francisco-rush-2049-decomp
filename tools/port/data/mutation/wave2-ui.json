@@ -204,25 +204,21 @@
   "via": "native-diffcheck"
  },
  "ghost_load_inflate": {
-  "code_lines": 15,
+  "cases": 839,
+  "code_lines": 13,
   "equivalent": 0,
-  "executed_lines": 15,
-  "killed": 8,
+  "executed_lines": 13,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 18: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 16: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 25: killed"
+   "' == ' -> ' != ' line 36: killed",
+   "' + ' -> ' - ' line 41: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 25,
-  "sites_total": 25,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/save/ghost_load_inflate.c",
-  "src_sha": "631b00a3ee082527d160d73b2d7ea397e4228032c71cfa86831aafe2bfebf494"
+  "src_sha": "367195f3eb76e3616db4d6fbf33b5e5ae940f856277342f45a0321689c3318c0",
+  "via": "native-diffcheck"
  },
  "impact_point_record": {
   "cases": 1044,
