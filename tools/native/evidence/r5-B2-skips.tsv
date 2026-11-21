@@ -1,0 +1,161 @@
+hash	function	reason
+c0a8bae1dffbda15	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+d615651de7717038	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+216b66f3d20783b1	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+d7ba6d6da6664149	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+78c79db3d496f87f	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+ddc50f3a31422c93	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+b4d3117844dae27e	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+cd2deedc0e142688	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+aba1e33268f31d0b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a773b04b61274bfb	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+3898cae1dc50bf15	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+28eb9660808127dd	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+96425b7494d5546a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+684808bdedfde91a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+02edcee39c88c84b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+494e27bcaaa230b9	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+dabff67dd13ec4e7	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+440d0083b07f2272	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+6f03375846345925	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+4b82b2b9c8a9f4c6	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e98d6cac8c730a98	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+13c60a63adb18140	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+d40a34c40eb0362d	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+da8b62633ce48e7f	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+2a574241ece4a3a3	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+71b28f5901da44bd	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+71b518ba2dfdc7fd	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a6f6e9599df2b950	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+94459c73a2c97272	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+631a9a93b5b3179a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+74b4d1638fc8d1e1	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+13a2f6198d503964	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+f4dd21f56578f35a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+8e5954be3adf3e21	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+58fb4d08535de738	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+1baf07714fa6f46e	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+471410ec7367d050	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+f6a8879c48c9d832	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+ed258430cefdcc72	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a1f587aafb9bd92d	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+5170f33ac1632858	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+48708a90c69c3db5	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+7dbd379ab925aabf	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+37bd01495080b1a2	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+4efa8d9c24c3baa5	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+df4f48510efaca59	hud_finish_panel_anim	the race record index byte of a player perturbed outside the 6 race records (game_car[car].place): the original reads the neighbouring global
+78f0a4fe64d2c015	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+79d04af852577bc3	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+9e78602ec46a300c	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+d8da12bc183679d7	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+db11a90b8e2dc96c	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+b15049928adf0f36	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+0fe2ebcd3a287dd8	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+387a5951868589ef	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a00145c632d505ed	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+f6d5c4eb0e36a662	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+4e325ed9a3ad64ac	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a5a864cead007d17	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+59e80842e9432272	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+c8a921918b64a2ec	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+38ebf5a27ec778fc	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+9c83e67c03f44f15	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e9b9528a3f77d4c0	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+ad59c67fdf368ee7	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+4a9a3b6679e2cf81	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+3d5467144fac2326	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+50724735e474ac69	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+c2258e0d25e12162	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+aca07d7720bf1755	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+50717abfe8a6a304	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+b66df1143dd976fa	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+e90d58e2246acae3	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a2ad53d53723da6c	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+d68bbc3468d3b19d	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+22577cd750c1aaba	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+7cbda33230506047	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+b52a1713612b8af5	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+9709f6a7d97c4d54	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+361118ce84b77cb9	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+678b32712bacb93a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a7a7256f62465416	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+0f58d8d3a8376250	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+72655e68069e7712	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+477b24fb094d5d02	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+80224e0974eb4710	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+32d6bc2cf476c325	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+12c500314582b0a5	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+70ca0bd5a89a6f5b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+5aad437d7159411b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+66da9daa3f9804ec	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+83c224ba613eee6a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+3f436ba96fb82385	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+d092b3fe7891481a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+61b6ae09ce3d6f8f	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+476dc0443a0c6d9b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+70fb31561a9a5258	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+231a68fbe80d78ea	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+b5e4652e2267b7c2	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+4ffe86ba45a26cec	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+bd9e56dfd0a6c6eb	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+8496762244b103b1	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a46bdccae1518bad	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+a19fcd1b9a2de9a8	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+8062084d7655854a	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e44a304f80e331d4	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+bcc60a9b322683e8	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+7e41aa0fbeaa6c28	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e79b604fa1f2dd76	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+b05eee677a955183	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+552c810051ec4ad7	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+980ca10d0e9c7934	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+f702420d63347036	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+c541f8c71573bdba	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+ef3846586ec2ef6b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e8979f1a7c02878f	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+6b48984d0414e2f2	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+5e1086825fddcdf1	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+99589de41c9a49c2	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+9da3f67cc982700b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+2ca928fd5821a600	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+d54777d4e7dcc144	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+58a263267140dce4	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+034f65501322ab6c	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+84f8148b6abf278e	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+d9f62323725392c2	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+7b896d24bf17a992	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+177b0dfcebefb539	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+87a180a90e0281c4	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+51595983433e779d	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+d8d9f738ca34094e	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+0b7a251547b22e9b	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+126203ea7dad3ffa	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e4de145925b9cc84	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+fda14c4564db491e	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+198b86b7595932c6	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+4f87421f91b11faa	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+a7e154b6ba6c3e14	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+42d0120c958f1e32	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+4bc322df34c9e285	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+84cf2fd59a33b591	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e5d2011cb09e6b84	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+2b9dfb2a96a51e13	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+2b8781e06ac09c26	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+ad5841288dc20e41	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+73571f83876826b6	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+c8dabe5e9a5b5398	hud_finish_panel_anim	nplayers perturbed above the 6 player records (cars[i], first loop): the original reads the neighbouring global
+fc50418643e62cb9	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+b7067d196c7fdc29	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+6d12dc3e532836b4	hud_finish_panel_anim	the slot halfword of the local player's record perturbed outside the 6 player records (cars[slot].kind): the original reads the neighbouring global
+41e93d92ca1e71c4	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+93b04734857b08a1	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+ff7e8593925064e3	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+ed4bccc6fcb88e99	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+c30920c8a7ff17ba	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+c93bc48c881ce89c	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+e6e310490b712aa1	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+c0f3f4856eaaa1b1	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+85238c7ab66ce5e8	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+99c61b07fa86c7b4	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global
+5079c81f9ae5d785	hud_finish_panel_anim	the slot halfword of a player record perturbed outside the 6 race records (game_car[slot], first loop): the original reads the neighbouring global

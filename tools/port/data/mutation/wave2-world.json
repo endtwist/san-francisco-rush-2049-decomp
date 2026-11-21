@@ -307,25 +307,31 @@
   "src_sha": "fd5c379970686f671948be229a017856a0870fcac189ed3441e97e2f3b1958d1"
  },
  "hud_finish_panel_anim": {
-  "code_lines": 149,
+  "cases": 6012,
+  "code_lines": 126,
   "equivalent": 0,
-  "executed_lines": 142,
-  "killed": 8,
+  "executed_lines": 126,
+  "killed": 12,
   "log": [
-   "' != ' -> ' == ' line 150: killed",
-   "' > ' -> ' >= ' line 95: killed",
-   "' < ' -> ' <= ' line 57: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 149: killed",
-   "' + ' -> ' - ' line 87: killed",
-   "' * ' -> ' + ' line 133: killed",
-   "' + ' -> ' - ' line 84: killed",
-   "' * ' -> ' + ' line 144: killed"
+   "' != ' -> ' == ' line 116: killed",
+   "' == ' -> ' != ' line 107: killed",
+   "' != ' -> ' == ' line 177: killed",
+   "' + ' -> ' - ' line 118: killed",
+   "' + ' -> ' - ' line 176: killed",
+   "' == ' -> ' != ' line 141: killed",
+   "' >= ' -> ' > ' line 104: killed",
+   "' == ' -> ' != ' line 167: killed",
+   "' == ' -> ' != ' line 91: killed",
+   "' == ' -> ' != ' line 93: killed",
+   "' == ' -> ' != ' line 153: killed",
+   "' < ' -> ' <= ' line 129: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 117,
-  "sites_total": 125,
+  "mutants": 12,
+  "sites_executed": 39,
+  "sites_total": 39,
   "src": "game/hud/hud_finish_panel_anim.c",
-  "src_sha": "01ad4d277a7b3ea4e28a2b47a6a5a754755077fab628544db8811dd9f66cc4d7"
+  "src_sha": "6e20c12880359fb06111c6f450e67f677631b3d5917e56c965df170842ce917d",
+  "via": "native-diffcheck"
  },
  "hud_lap_counter_anim": {
   "cases": 130,

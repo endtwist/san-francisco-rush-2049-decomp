@@ -1,20 +1,30 @@
 /*
  * hud_finish_panel_anim — finish-screen HUD task.
  *
- * Counts the finished players (byte +0xEF of the 952-byte race records at 0x80152818) and whether the local team (0x80152734) is present. When two or
+ * Counts the finished players (byte +0xEF of the 952-byte race records) and whether the local team (0x80152734) is present. When two or
  * more players have all finished it draws the centre banner box (cached in 0x80154360). Then, for each finished player, it draws a result panel at
  * the player's anchor (0x80115F28), with text chosen by game mode 0x8014A110: mode 4 a score line, 5 a time (m:ss.mmm) or a fixed string, 6 a count,
  * otherwise the position with the best lap and the time or team line. Text is formatted with sprintf into stack buffers. Returns 1.
  *
  * ROM: 0x80105EA8 (2508 bytes)
+ * Native: the player records are cars[i] (laps_7E8, slot_7C6, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] / .y[i] (the same 32-byte rows), the box handles
+ * rumble_box[i] (rumble_box[4] is the cached banner box), the player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names,
+ * the strings the language string tables' entries (native/nat_str.h). The three text buffers (140, 32 and 32 bytes) are locals at their frame addresses (nat_frame_local), staged for the callee that reads
+ * them; the format strings 0x80120DBC.. are ROM strings handed to the text sprintf callee as their addresses. The unsigned float conversion is kept as in the original (w2_f2u).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include "native/nat_str.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
-#define NPLAYERS 0x80151AD0u
-#define PREC     0x8014A250u      /* player records, 0x808 bytes */
-#define STRTAB   0x8017A4E4u      /* -> language string table */
+s32 pp_hud_finish_panel_anim(s32 arg0);
+
+#define FRAME 0x190u
 
 /* IDO float -> unsigned under round-to-zero (as emitted here): a valid cvt.w.s that
  * is negative gives 0xFFFFFFFF; an invalid one (>= 2^31 / NaN) retries biased by 2^31
@@ -31,138 +41,164 @@ static u32 w2_f2u(f32 f)
     s32 r = (s32)f;
     return r < 0 ? 0xFFFFFFFFu : (u32)r;
 }
-static u32 strtab(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
+
+/* the N64 address of the string the entry at byte offset off of the language string table names */
+static u32 strtab(u32 off) { return nat_be32(lang_text.strs, off); }
+
+/* the name inside the note object a player's handle names (the object's first word plus 0x14) */
+static u32 player_name(s32 player)
+{
+    const default_car_t *handle = NAT_AT(players, player).handle_48;
+
+    return nat_peek_u32(handle ? nat_map_n64(handle) : 0) + 0x14u;
+}
+
+/* the m:ss.mmm arguments of a finish time */
+static void time_parts(f32 t, u32 *min, u32 *sec, u32 *ms)
+{
+    u32 whole = w2_f2u(t);
+
+    *min = whole / 60u % 100u;
+    *sec = whole % 60u;
+    *ms = w2_f2u(t * 1000.0f) % 1000u;
+}
 
 s32 pp_hud_finish_panel_anim(s32 arg0)
 {
-    PP_FRAME(fp, 0x190);
+    u8 line[0x8C];      /* the text of a panel (frame +0x104) */
+    u8 pos_text[0x20];  /* the position and ordinal (frame +0xC8) */
+    u8 time_text[0x20]; /* the best lap or time (frame +0xA8) */
+    u32 line_addr, pos_addr, time_addr;
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    s32 n;
+    s32 i;
+    s32 finished = 0;
+    s32 team = 0;
+
     (void)arg0;
-    u32 s7 = fp + 0x104;
-    s32 n = LD(g_nplayers);
-    s32 finished = 0, team = 0;
-    if (n > 0) {
-        u32 end = PREC + (u32)n * 0x808u;
-        s32 local = LD(total_laps);
-        u32 r = PREC;
-        do {
-            if (local == pp_ld_s8(r + 0x7E8))
-                team = 1;
-            s32 idx = pp_ld_s16(r + 0x7C6);
-            r += 0x808u;
-            if (LD(game_car, idx, place_locked) == 1)
-                finished++;
-        } while (r < end);
+    memset(line, 0, sizeof line);
+    memset(pos_text, 0, sizeof pos_text);
+    memset(time_text, 0, sizeof time_text);
+    line_addr = nat_frame_local(line, sizeof line, FRAME, 0x104);
+    pos_addr = nat_frame_local(pos_text, sizeof pos_text, FRAME, 0xC8);
+    time_addr = nat_frame_local(time_text, sizeof time_text, FRAME, 0xA8);
+    NAT_LOAD_BYTES(line_addr, line, sizeof line);
+    NAT_LOAD_BYTES(pos_addr, pos_text, sizeof pos_text);
+    NAT_LOAD_BYTES(time_addr, time_text, sizeof time_text);
+
+    n = nplayers;
+    for (i = 0; i < n; i++) {
+        if (total_laps == NAT_AT(cars, i).laps_7E8)
+            team = 1;
+        if (NAT_AT(game_car, NAT_AT(cars, i).slot_7C6).place_locked_EF == 1)
+            finished++;
     }
     text_depth_set(0.0f);
-    ST(g_justify, 1);
-    ST(justify_v, 1);
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    justify = 1;
+    justify_v = 1;
+    rom_osRecvMesg(lock, 0, 1);
     text_font_set(10);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    rom_osSendMesg(lock, 0, 0);
 
-    n = LD(g_nplayers);
-    if (n >= 2 && finished == n && (LD(elimination_rule) == 0 || team != 0)) {
-        if (pp_ld_u32(0x80154360u) == 0) {
-            s32 v = text_line_height();
-            s32 h = v / 2;
-            pp_st_u32(0x80154360u, ui_box_create(0x5B, 0x6A - h, 0xE5, h + 0x72, 0xC0, 0, 0, 1));
+    n = nplayers;
+    if (n >= 2 && finished == n && (elimination_rule == 0 || team != 0)) {
+        s32 me;
+
+        if (rumble_box[4] == 0) {
+            s32 half = text_line_height() / 2;
+
+            rumble_box[4] = ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1);
         }
         text_color_set(0x16);
-        s32 me = pp_ld_s8(0x80143F54u);
-        s32 t6 = LD(cars, me, slot);
-        if (LD(cars, t6, kind) == 1) {
-            pp_call_v(0x800B4360u, "ii", "text_sprintf", 2, pp_ai(s7), pp_ai(strtab(0x320)));
+        me = slots_80143F54_s1[0].player;
+        if (NAT_AT(cars, NAT_AT(cars, me).slot_7C6).kind == 1) {
+            pp_call_v(0x800B4360u, "ii", "text_sprintf", 2, pp_ai(line_addr), pp_ai(strtab(0x320)));
+        } else if (unk_80150B60 != 0) {
+            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(line_addr), pp_ai(strtab(0x324)),
+                      pp_ai((u32)unk_80150B60 + 1u), pp_ai(nat_map_n64(&cars[0])));
         } else {
-            u32 lap = pp_ld_u32(0x80150B60u);
-            if (lap != 0)
-                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(s7), pp_ai(strtab(0x324)),
-                          pp_ai(lap + 1), pp_ai(PREC));
-            else
-                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(s7), pp_ai(strtab(0x31C)),
-                          pp_ai(pp_ld_u32(LD(players, me, handle)) + 0x14), pp_ai(PREC));
+            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(line_addr), pp_ai(strtab(0x31C)),
+                      pp_ai(player_name(me)), pp_ai(nat_map_n64(&cars[0])));
         }
-        text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, s7);
+        NAT_STAGE_BYTES(line_addr, line, sizeof line);
+        text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, line_addr);
     }
 
     text_color_set(1);
-    n = LD(g_nplayers);
-    if (n > 0) {
-        u32 r = PREC;
-        s32 i = 0;
-        do {
-            if (LD(elimination_rule) != 0 && LD(total_laps) != pp_ld_s8(r + 0x7E8))
-                goto next;
-            if (LD(game_car, pp_ld_s16(r + 0x7C6), place_locked) != 1)
-                goto next;
-            {
-                u32 v0 = (u32)(n << 5) + (u32)i * 8u + 0x80115F28u;
-                u32 slot = 0x80154350u + (u32)i * 4u;
-                u32 s1 = 0x8014A118u + (u32)i * 76u;
-                s32 x = pp_ld_s32(v0 - 0x20);
-                s32 y = pp_ld_s32(v0 - 0x1C);
-                if (n == 4 && i >= 2)
-                    y += 12;
-                if (pp_ld_u32(slot) == 0) {
-                    u32 s0 = 0x80116148u + (u32)i * 8u;
-                    s32 v = text_line_height();
-                    s32 h = v * 3 / 2;
-                    u32 box = ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
-                    pp_st_u32(slot, box);
-                    ui_box_text_pair_set(box, s0, s0 + 4);
-                }
-                s32 mode = LD(g_game_mode);
-                u32 name = pp_ld_u32(pp_ld_u32(s1 + 0x48)) + 0x14;
-                if (mode == 4) {
-                    pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(s7), pp_ai(0x80120DBCu), pp_ai(name),
-                              pp_ai(pp_ld_u32(0x8015204Cu + (u32)i * 120u)), pp_ai(strtab(0x208)));
-                } else if (mode == 5) {
-                    if (pp_ld_u8(0x80144018u + (u32)i) != 1) {
-                        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(s7), pp_ai(0x80120DC8u), pp_ai(name),
-                                  pp_ai(strtab(0x358)));
-                    } else {
-                        f32 t = LD(game_car, pp_ld_u8(s1), fintime);
-                        u32 sec = w2_f2u(t);
-                        u32 ms = w2_f2u(t * 1000.0f);
-                        pp_call_v(0x800B4360u, "iiiiiii", "text_sprintf", 7, pp_ai(s7), pp_ai(0x80120DD0u), pp_ai(name),
-                                  pp_ai(strtab(0x340)), pp_ai(sec / 60u % 100u), pp_ai(sec % 60u), pp_ai(ms % 1000u));
-                    }
-                } else if (mode == 6) {
-                    pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(s7), pp_ai(0x80120DE4u), pp_ai(name),
-                              pp_ai((u32)(s32)LD(game_car, i, pl_3a3)), pp_ai(strtab(0x208)));
-                } else {
-                    u32 rr = pp_ld_u8(s1) * 952u;
-                    s32 pos = pp_ld_s8(0x80152906u + rr);
-                    u32 ord = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u +
-                                        (u32)pos * 4u);
-                    pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(fp + 0xC8), pp_ai(strtab(0x318)),
-                              pp_ai((u32)(pos + 1)), pp_ai(ord));
-                    u32 t1 = pp_ld_u8(s1);
-                    s32 tm = LD(cars, t1, laps);
-                    s32 local = LD(total_laps);
-                    if (local != tm) {
-                        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(fp + 0xA8), pp_ai(strtab(0x33C)),
-                                  pp_ai((u32)tm), pp_ai((u32)local));
-                    } else {
-                        f32 t = LD(game_car, t1, fintime);
-                        u32 sec = w2_f2u(t);
-                        u32 ms = w2_f2u(t * 1000.0f);
-                        pp_call_v(0x800B4360u, "iiiiii", "text_sprintf", 6, pp_ai(fp + 0xA8), pp_ai(0x80120DF0u),
-                                  pp_ai(strtab(0x340)), pp_ai(sec / 60u % 100u), pp_ai(sec % 60u), pp_ai(ms % 1000u));
-                    }
-                    pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(s7), pp_ai(0x80120E00u), pp_ai(name),
-                              pp_ai(fp + 0xC8), pp_ai(fp + 0xA8));
-                }
-                text_draw_wrapped((s32)(s16)x, (s32)(s16)y, 0xA0, 0x6E, -1, 0, s7);
-                n = LD(g_nplayers);
+    n = nplayers;
+    for (i = 0; i < n; i++) {
+        const HudAnchorRow *anchor;
+        s32 x, y, mode, car;
+        u32 name;
+
+        if (elimination_rule != 0 && total_laps != NAT_AT(cars, i).laps_7E8)
+            continue;
+        if (NAT_AT(game_car, NAT_AT(cars, i).slot_7C6).place_locked_EF != 1)
+            continue;
+        anchor = &NAT_AT(wrong_way_anchor, n - 1);
+        x = anchor->x[nat_idx(i, 4)];
+        y = anchor->y[i];
+        if (n == 4 && i >= 2)
+            y += 12;
+        if (NAT_AT(rumble_box, i) == 0) {
+            s32 h = text_line_height() * 3 / 2;
+            s32 box = ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
+
+            NAT_AT(rumble_box, i) = box;
+            ui_box_text_pair_set(box, nat_map_n64(&NAT_AT(arr_80116148, i).unk_0), nat_map_n64(&NAT_AT(arr_80116148, i).unk_4));
+        }
+        mode = game_mode;
+        name = player_name(i);
+        car = (s32)((u32)NAT_AT(players, i).car >> 24);
+        if (mode == 4) {
+            pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(line_addr), pp_ai(0x80120DBCu), pp_ai(name),
+                      pp_ai((u32)NAT_AT(stunt_scores, i).key), pp_ai(strtab(0x208)));
+        } else if (mode == 5) {
+            if (NAT_AT(lap_index, i) != 1) {
+                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(line_addr), pp_ai(0x80120DC8u), pp_ai(name),
+                          pp_ai(strtab(0x358)));
+            } else {
+                u32 min, sec, ms;
+
+                time_parts(NAT_AT(game_car, car).fintime, &min, &sec, &ms);
+                pp_call_v(0x800B4360u, "iiiiiii", "text_sprintf", 7, pp_ai(line_addr), pp_ai(0x80120DD0u), pp_ai(name),
+                          pp_ai(strtab(0x340)), pp_ai(min), pp_ai(sec), pp_ai(ms));
             }
-next:
-            i++;
-            r += 0x808u;
-        } while (i < n);
+        } else if (mode == 6) {
+            pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(line_addr), pp_ai(0x80120DE4u), pp_ai(name),
+                      pp_ai((u32)(s32)NAT_AT(game_car, i).pl_3a3), pp_ai(strtab(0x208)));
+        } else {
+            s32 place = NAT_AT(game_car, car).place_EE;
+            s32 laps = NAT_AT(cars, car).laps_7E8;
+            u32 ordinal = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)place * 4u);
+
+            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(pos_addr), pp_ai(strtab(0x318)),
+                      pp_ai((u32)(place + 1)), pp_ai(ordinal));
+            if (total_laps != laps) {
+                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(time_addr), pp_ai(strtab(0x33C)),
+                          pp_ai((u32)laps), pp_ai((u32)(s32)total_laps));
+            } else {
+                u32 min, sec, ms;
+
+                time_parts(NAT_AT(game_car, car).fintime, &min, &sec, &ms);
+                pp_call_v(0x800B4360u, "iiiiii", "text_sprintf", 6, pp_ai(time_addr), pp_ai(0x80120DF0u),
+                          pp_ai(strtab(0x340)), pp_ai(min), pp_ai(sec), pp_ai(ms));
+            }
+            NAT_STAGE_BYTES(pos_addr, pos_text, sizeof pos_text);
+            NAT_STAGE_BYTES(time_addr, time_text, sizeof time_text);
+            pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(line_addr), pp_ai(0x80120E00u), pp_ai(name),
+                      pp_ai(pos_addr), pp_ai(time_addr));
+        }
+        NAT_STAGE_BYTES(line_addr, line, sizeof line);
+        text_draw_wrapped((s32)(s16)x, (s32)(s16)y, 0xA0, 0x6E, -1, 0, line_addr);
+        n = nplayers;
     }
     text_depth_set(-1.0f);
-    ST(justify_v, 3);
-    ST(g_justify, 0);
+    justify_v = 3;
+    justify = 0;
+    nat_local_release(time_text);
+    nat_local_release(pos_text);
+    nat_local_release(line);
     return 1;
 }
 
