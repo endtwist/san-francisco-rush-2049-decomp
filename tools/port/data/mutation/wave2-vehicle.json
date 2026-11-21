@@ -1075,24 +1075,37 @@
   "via": "native-diffcheck"
  },
  "voices_update": {
-  "code_lines": 421,
-  "equivalent": 1,
-  "executed_lines": 337,
-  "killed": 6,
+  "cases": 782,
+  "code_lines": 51,
+  "equivalent": 0,
+  "executed_lines": 51,
+  "killed": 19,
   "log": [
-   "' + ' -> ' - ' line 201: killed",
-   "' + ' -> ' - ' line 80: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 128: killed",
-   "' + ' -> ' - ' line 177: killed",
-   "' + ' -> ' - ' line 175: SURVIVED",
-   "' != ' -> ' == ' line 429: killed",
-   "' + ' -> ' - ' line 79: killed",
-   "' + ' -> ' - ' line 427: killed"
+   "' == ' -> ' != ' line 161: killed",
+   "' != ' -> ' == ' line 171: killed",
+   "' != ' -> ' == ' line 176: killed",
+   "' != ' -> ' == ' line 190: killed",
+   "' != ' -> ' == ' line 189: killed",
+   "' != ' -> ' == ' line 188: killed",
+   "' == ' -> ' != ' line 192: killed",
+   "' + ' -> ' - ' line 163: killed",
+   "' + ' -> ' - ' line 195: killed",
+   "' == ' -> ' != ' line 178: killed",
+   "' != ' -> ' == ' line 207: killed",
+   "' != ' -> ' == ' line 206: killed",
+   "' < ' -> ' <= ' line 174: killed",
+   "' == ' -> ' != ' line 183: killed",
+   "' != ' -> ' == ' line 202: killed",
+   "' != ' -> ' == ' line 176: killed",
+   "' != ' -> ' == ' line 189: killed",
+   "' == ' -> ' != ' line 176: killed",
+   "' == ' -> ' != ' line 189: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 216,
-  "sites_total": 228,
+  "mutants": 19,
+  "sites_executed": 19,
+  "sites_total": 19,
   "src": "game/camera/voices_update.c",
-  "src_sha": "f532b3fe5f3b1f69fdf5bc0fb191b7da126894eba8352e7d1754ec6db1c16f08"
+  "src_sha": "1f5d6d81e8893fe3877bdb69bd70ea89016e35ff0b0c5d6cd1def2bc5f2196e2",
+  "via": "native-diffcheck"
  }
 }

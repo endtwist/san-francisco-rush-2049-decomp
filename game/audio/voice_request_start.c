@@ -85,10 +85,10 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
             slot->fx_handle = (u32)-1;
             slot->in_use = 1;
             slot->hold = 0;
-            slot->unk_2 = 0;
-            slot->unk_3 = 0;
-            slot->unk_4 = 0;
-            slot->unk_5 = 0;
+            slot->stopping = 0;
+            slot->key_off_sent = 0;
+            slot->stop_marked = 0;
+            slot->deferred = 0;
             slot->handle = (s32)((snd_voices_80110288.handle_counter << 8) | i);
             if (snd_voices_80110288.handle_counter >= 16777215)
                 snd_voices_80110288.handle_counter = 1;

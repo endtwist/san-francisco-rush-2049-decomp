@@ -1883,10 +1883,10 @@ field heap_800C84FC_320 0x4 u32 prev
 ptrfield heap_800C84FC_320 4 heap_800C84FC_320
 # ---- lane r3-B3: bytes of existing blocks that the converted voice request and chase camera units read or write (names are proposals)
 #   voice slot flag bytes (voice_request_start clears +2..+5, voice_request_stop sets +2; the generated record has +0, +1, the handle, resource, state)
-field heap_800A4CB8_384 0x2 s8 unk_2
-field heap_800A4CB8_384 0x3 s8 unk_3
-field heap_800A4CB8_384 0x4 s8 unk_4
-field heap_800A4CB8_384 0x5 s8 unk_5
+field heap_800A4CB8_384 0x2 s8 stopping
+field heap_800A4CB8_384 0x3 s8 key_off_sent
+field heap_800A4CB8_384 0x4 s8 stop_marked
+field heap_800A4CB8_384 0x5 s8 deferred
 #   wheel contacts of each view's car (wheel_contacts in race/player_update.c): the count of wheels in contact and their average; View3Cam reads both
 array wheel_contact_count 0x801525F8 s8 4
 array wheel_contact_avg 0x80152680 f32 4
@@ -2517,3 +2517,10 @@ struct FogColor 3
   b 2 u8
 extend battle_state
   fog 4 FogColor[19:3]
+# ---- round 5, U4-venue-objects (game/camera/voices_update.c)
+#   the voice slot flag bytes got names (proposals, from voices_update, voice_request_stop and voices_stop_all): stopping = a stop request is queued (voice_request_stop sets it),
+#   key_off_sent = the key-off was sent to the synth, stop_marked = marked for the staged stop (voices_stop_all sets it; voices_update stops one marked voice per call
+#   until a quarter of the voices are left), deferred = a request for the voice was postponed this call (set on a failed attempt, cleared at the end of voices_update)
+#   the number of voices that ended in each of the last five calls (voices_update: the window shifts up one element per call, element 0 counts the voices released in this call,
+#   the oldest element is added to the running total snd_voices_total); the state map had the first and the last element as separate words
+array voice_release_history 0x801460C8 s32 5 fixed

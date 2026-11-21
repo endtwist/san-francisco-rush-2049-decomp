@@ -2662,11 +2662,10 @@ root	best_lap		0x80144DA8	0	4	4	4	be	f32				6
 root	snd_voices_total		0x80144DB8	0	4	1	4	be	s32				1000000
 root	pak_notes		0x80144DC0	0	76	64	76	be	struct	PakNote			
 root	unk_80146080		0x80146080	0	4	1	4	be	u32				2
-root	unk_801460A9		0x801460A9	0	47	1	47	be	struct	unk_801460A9_t			
+root	unk_801460A9		0x801460A9	0	2	1	2	be	struct	unk_801460A9_t			
 root	unk_801460B8		0x801460B8	0	4	1	4	be	u32				1
 root	ghost		0x801460C0	0	236	1	236	be	struct	ghost_t			
-root	unk_801460C8		0x801460C8	0	4	1	4	be	s32				5
-root	unk_801460D8		0x801460D8	0	4	1	4	be	s32				1
+root	voice_release_history		0x801460C8	0	4	5	4	be	s32				1000000
 root	pak_801460E0		0x801460E0	0	16	1	16	be	struct	pak_801460E0_t			
 root	ghost_save		0x801460F0	0	89	1	89	be	struct	ghost_save_t			
 root	snd_voices_801460F4		0x801460F4	0	4	1	4	be	struct	snd_voices_801460F4_t			
@@ -19398,10 +19397,10 @@ member	heap_800A4CB8_1536	priority	0x18	40	4	1	4	be	f32		unk_18:u32	rec H3	13
 member	heap_800A4CB8_1536	route	0x1C	44	4	1	4	be	f32		route_bits:u32	rec H3+review-ok	13
 member	heap_800A4CB8_384	in_use	0x0	0	1	1	1	be	u8			rec heap_types.spec	13
 member	heap_800A4CB8_384	hold	0x1	1	1	1	1	be	s8			rec heap_types.spec	13
-member	heap_800A4CB8_384	unk_2	0x2	2	1	1	1	be	s8			rec heap_types.spec	3
-member	heap_800A4CB8_384	unk_3	0x3	3	1	1	1	be	s8			rec heap_types.spec	3
-member	heap_800A4CB8_384	unk_4	0x4	4	1	1	1	be	s8			rec heap_types.spec	3
-member	heap_800A4CB8_384	unk_5	0x5	5	1	1	1	be	s8			rec heap_types.spec	3
+member	heap_800A4CB8_384	stopping	0x2	2	1	1	1	be	s8			rec heap_types.spec	13
+member	heap_800A4CB8_384	key_off_sent	0x3	3	1	1	1	be	s8			rec heap_types.spec	13
+member	heap_800A4CB8_384	stop_marked	0x4	4	1	1	1	be	s8			rec heap_types.spec	13
+member	heap_800A4CB8_384	deferred	0x5	5	1	1	1	be	s8			rec heap_types.spec	13
 member	heap_800A4CB8_384	handle	0x8	8	4	1	4	be	s32			rec H5	13
 member	heap_800A4CB8_384	resource	0xC	12	4	1	4	be	s32			rec H5	13
 member	heap_800A4CB8_384	fx_handle	0x10	16	4	1	4	be	u32			rec H5	13
@@ -42599,7 +42598,6 @@ member	unk_80144D62_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_80144D62_t	unk_3E	0x3E	4	4	1	4	be	u32			access trace	1
 member	unk_801460A9_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_801460A9_t	unk_1	0x1	1	1	1	1	be	u8			access trace	1
-member	unk_801460A9_t	unk_23	0x23	4	4	3	4	be	s32			access trace	845190
 member	unk_80149790_t	unk_0	0x0	0	4	1	4	be	s32			access trace	18
 member	unk_80149790_t	unk_18	0x18	4	4	1	4	be	u32			access trace	211052
 member	unk_80149790_t	unk_1C	0x1C	8	4	1	4	be	u32			access trace	211030

@@ -21831,10 +21831,10 @@ struct heap_800A4CB8_1536 {
 struct heap_800A4CB8_384 {
     u8 in_use;  /* N64 +0x0 */
     s8 hold;  /* N64 +0x1 */
-    s8 unk_2;  /* N64 +0x2 */
-    s8 unk_3;  /* N64 +0x3 */
-    s8 unk_4;  /* N64 +0x4 */
-    s8 unk_5;  /* N64 +0x5 */
+    s8 stopping;  /* N64 +0x2 */
+    s8 key_off_sent;  /* N64 +0x3 */
+    s8 stop_marked;  /* N64 +0x4 */
+    s8 deferred;  /* N64 +0x5 */
     s32 handle;  /* N64 +0x8 */
     s32 resource;  /* N64 +0xC */
     u32 fx_handle;  /* N64 +0x10 */
@@ -26716,11 +26716,10 @@ struct unk_80144D62_t {
     u32 unk_3E;  /* N64 +0x3E */
 };
 
-/* unk_801460A9_t: 16 bytes native, 47 bytes N64 */
+/* unk_801460A9_t: 2 bytes native, 2 bytes N64 */
 struct unk_801460A9_t {
     u8 unk_0;  /* N64 +0x0 */
     u8 unk_1;  /* N64 +0x1 */
-    s32 unk_23[3];  /* N64 +0x23 */
 };
 
 /* unk_80149790_t: 52 bytes native, 88 bytes N64 */
@@ -218691,8 +218690,7 @@ extern u32 unk_80146080;
 extern unk_801460A9_t unk_801460A9;
 extern u32 unk_801460B8;
 extern ghost_t ghost;
-extern s32 unk_801460C8;
-extern s32 unk_801460D8;
+extern s32 voice_release_history[5];
 extern pak_801460E0_t pak_801460E0;
 extern ghost_save_t ghost_save;
 extern snd_voices_801460F4_t snd_voices_801460F4;
