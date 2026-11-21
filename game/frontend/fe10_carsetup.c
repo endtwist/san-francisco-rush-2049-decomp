@@ -9,9 +9,9 @@
  *
  * Native: a player's screen state is the car_select_* arrays (cursor row, top row, input armed, confirmed, part sound, the car and its list index, the 13-car list with its count, the list entries with
  * their highlight / heading / offset / car), the option tables are car_trans / car_engine / car_tire / car_frame / car_colour (13 defaults, then the current option of each car for each player in `current`),
- * car_param_idx, car_tex_index, car_tune_choice, car_variant_choice and the wheel scale tables (the same 13 + 52 layout), the two arrow models of a player are car_select_arrow_nodes with the scene nodes the
- * transforms of car_name_boards carry. The profile of a player is players[p].handle_48. The screen's 38 blits are car_select_blits (NewMultiBlit's descriptors), the 48 transforms it uses
- * car_select_xforms. The callees take typed pointers (their own ports); the player of fe_car_rows_setup is its argument (the original reads the byte of its caller's frame).
+ * car_param_idx, car_tex_index, arr_80111648, arr_8011168C and the wheel scale tables (the same 13 + 52 layout), the two arrow models of a player are car_select_arrow_nodes with the scene nodes the
+ * transforms of car_name_boards carry. The profile of a player is players[p].handle_48. The screen's 38 blits are car_select_blits (NewMultiBlit's descriptors); the 48 transforms it allocates are kept
+ * as handles in the table of transform owners (owner_table_set). The callees take typed pointers (their own ports); the player of fe_car_rows_setup is its argument (the original reads the byte of its caller's frame).
  *
  * dc-direct: 0x803A0498=frontend/fe10_carfns1.c, 0x8039D300=frontend/fe10_carfns1.c, 0x8039E3BC=frontend/fe10_carfns1.c, 0x8039FF04=frontend/fe10_carfns1.c, 0x800A7D6C=render/xform_alloc.c, 0x800C9BE0=modes/init_state_begin.c, 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A6404=render/split_views_setup_2p_full_width.c, 0x800BB140=cars/car_slots_shuffle_load.c, 0x800B2928=audio/car_model_tables_init.c, 0x800B8374=objects/view_frame_quads_create.c, 0x800B3B4C=frontend/ui_box_create.c, 0x8008D6B0=math/mat3_copy.c, 0x80092E2C=frontend/res_record_find_by_name.c, 0x8008E398=math/sign_extend_call.c, 0x8008AE8C=render/scene_node_hide.c, 0x8008B0D8=render/scene_node_show.c, 0x800F7620=unlocks/unl_car_unlocked.c, 0x800F75EC=unlocks/unl_trans_unlocked.c, 0x800F7604=unlocks/unl_engine_unlocked.c, 0x800F75D0=unlocks/unl_tire_unlocked.c, 0x800F75B0=unlocks/unl_frame_unlocked.c, 0x800CDA60=save/profile_car_part_get.c, 0x800C7578=save/profile_car_part_set.c, 0x800CDE88=save/profile_car_get.c, 0x800CCA04=save/profile_car_set.c, 0x800CDDE8=save/profile_colour_get.c, 0x800B37E8=hud/NewMultiBlit.c, 0x800B82C8=objects/view_records_reset_all.c, 0x800B811C=objects/view_records_update.c, 0x800B6138=objects/controller_and_player_input_clear.c
  */
@@ -130,6 +130,25 @@ static void unlock_fix(s8 (*unlocked)(s32 row, s32 column), s32 p, s8 *slot)
     }
 }
 
+/* entry `index` of the table of transform handles the models are placed with (4 rows of 12): the model keeps column 0 of each row in arr_803B9AA0 and columns 1 to 11 in the arrays of
+ * unk_803B9A8E that overlap the table (as scene_node_create_owned reads them); a handle is the transform's address word */
+static void owner_table_set(s32 index, u32 handle)
+{
+    s32 r = nat_index(index, XFORMS, __LINE__) / 12;
+    s32 c = index % 12;
+
+    if (c == 0) {
+        arr_803B9AA0[r].unk_0 = handle;
+        return;
+    }
+    switch (r) {
+    case 0: unk_803B9A8E.unk_16[c - 1] = (s32)handle; break;
+    case 1: unk_803B9A8E.unk_46[c - 1] = (s32)handle; break;
+    case 2: unk_803B9A8E.unk_76[c - 1] = (s32)handle; break;
+    default: unk_803B9A8E.unk_A6[c - 1] = (s32)handle; break;
+    }
+}
+
 static u32 req(u32 id)
 {
     return res_request(id, 0, 0, 0, 0);
@@ -184,7 +203,7 @@ void fe_car_setup(void)
         } while (p < n);
     }
     for (i = 0; i < XFORMS; i++)
-        car_select_xforms[i].node = pp_xform_alloc();
+        owner_table_set(i, nat_map_n64(pp_xform_alloc()));
     pp_init_state_begin(unk_801543D4 < 4 ? (const ProfileOwner *)NAT_AT(players, unk_801543D4).handle_48 : NULL);
     padkind[0] = 0;
     unk_80146181 = 0;
@@ -235,8 +254,8 @@ void fe_car_setup(void)
             s8 *frame = &car_frame.current[CARS * p];
             s8 *param = &car_param_idx.v[OPTION_CURRENT + CARS * p];
             s8 *model_row = &car_tex_index[OPTION_MODEL_ROW + OPTION_CURRENT + CARS * p];
-            s8 *tune = &car_tune_choice[OPTION_CURRENT + CARS * p];
-            s8 *variant = &car_variant_choice[OPTION_CURRENT + CARS * p];
+            s8 *tune = &arr_80111648[OPTION_CURRENT + CARS * p];
+            s8 *variant = &arr_8011168C[OPTION_CURRENT + CARS * p];
             s8 *part8 = &car_tex_index[OPTION_CURRENT + CARS * p];
             s8 *sound_row = &car_tex_index[OPTION_SOUND_ROW + OPTION_CURRENT + CARS * p];
             f32 *wheel_front = &wheel_scale_front[OPTION_CURRENT + CARS * p];

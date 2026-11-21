@@ -1577,8 +1577,8 @@ root	body_curves		0x801114F4	0	36	3	36	be	struct	BodyCurve
 root	body_force_curve		0x80111560	0	4	3	4	be	struct	body_force_curve_t			
 root	car_type_body_class		0x8011156C	0	1	16	1	be	struct	car_type_body_class_t			
 root	car_tex_index		0x8011157C	0	1	201	1	be	s8				1000000
-root	car_tune_choice		0x80111648	0	1	65	1	be	s8				1000000
-root	car_variant_choice		0x8011168C	0	1	65	1	be	s8				1000000
+root	arr_80111648		0x80111648	0	1	65	1	be	s8				4
+root	arr_8011168C		0x8011168C	0	1	65	1	be	s8				4
 root	car_tunes		0x801116D0	0	44	3	44	be	struct	CarTuning			
 root	unk_801116D0		0x801116D0	0	40	1	40	be	struct	unk_801116D0_t			
 root	tune_table		0x801116D4	0	44	2	44	be	struct	tune_table_t			
@@ -9595,11 +9595,10 @@ root	codeidx		0x803B9A82	0	2	1	2	be	s16				8
 root	fe_ovl_803B9A84		0x803B9A84	0	4624	1	4624	be	struct	fe_ovl_803B9A84_t			
 root	unk_803B9A8A		0x803B9A8A	0	2	1	2	be	s16				1
 root	unk_803B9A8C		0x803B9A8C	0	2	1	2	be	s16				1
-root	unk_803B9A8E		0x803B9A8E	0	18	1	18	be	struct	unk_803B9A8E_t			
+root	unk_803B9A8E		0x803B9A8E	0	946	1	946	be	struct	unk_803B9A8E_t			
 root	unk_803B9A94		0x803B9A94	0	4	1	4	be	f32				2
-root	car_select_xforms		0x803B9AA0	0	4	48	4	be	struct	XformRef			
+root	arr_803B9AA0		0x803B9AA0	0	48	4	48	be	struct	arr_803B9AA0_t			
 root	arr_803B9B60		0x803B9B60	0	12	4	12	be	struct	arr_803B9B60_t			
-root	unk_803B9B64		0x803B9B64	0	732	1	732	be	struct	unk_803B9B64_t			
 root	arr_803B9B90		0x803B9B90	0	4	4	4	be	u32				4
 root	arr_803B9BA0		0x803B9BA0	0	4	4	4	be	u32				3
 root	page_3B9BB0		0x803B9BB0	0	4	1	4	be	u32				3
@@ -40502,7 +40501,6 @@ member	CoinIcon	xf.m	0x4	4	4	9	4	be	f32			heap_types.spec	20
 member	CoinIcon	xf.pos_x	0x28	40	4	1	4	be	f32			heap_types.spec	20
 member	CoinIcon	xf.pos_y	0x2C	44	4	1	4	be	f32			heap_types.spec	20
 member	CoinIcon	xf.pos_z	0x30	48	4	1	4	be	f32			heap_types.spec	20
-member	XformRef	node	0x0	0	4	1	4	be	ptr	Xform		heap_types.spec	20
 member	CarSelectBox	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
 member	CarSelectEntry	highlight	0x0	0	4	1	4	be	f32			heap_types.spec	20
 member	CarSelectEntry	heading	0x4	4	4	1	4	be	f32			heap_types.spec	20
@@ -128530,20 +128528,24 @@ member	unk_803B9A8E_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_803B9A8E_t	unk_2	0x2	4	4	1	4	be	s32			access trace	25
 member	unk_803B9A8E_t	unk_A	0xA	8	4	1	4	be	s32			access trace	25
 member	unk_803B9A8E_t	unk_E	0xE	12	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_0	0x0	0	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_4	0x4	4	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_C	0xC	8	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_10	0x10	12	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_18	0x18	16	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_1C	0x1C	20	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_24	0x24	24	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_28	0x28	28	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_50	0x50	32	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_55	0x55	36	1	1	1	be	u8			access trace	1
-member	unk_803B9B64_t	unk_5A	0x5A	38	2	1	2	be	u16			access trace	1
-member	unk_803B9B64_t	unk_5C	0x5C	40	4	1	4	be	s32			access trace	25
-member	unk_803B9B64_t	unk_6E	0x6E	44	2	52	12	be	u16			access trace	52
-member	unk_803B9B64_t	unk_2DA	0x2DA	148	2	1	2	be	u16			access trace	1
+member	unk_803B9A8E_t	unk_16	0x16	16	4	11	4	be	s32			access trace	455
+member	unk_803B9A8E_t	unk_46	0x46	60	4	11	4	be	s32			access trace	415
+member	unk_803B9A8E_t	unk_76	0x76	104	4	11	4	be	s32			access trace	447
+member	unk_803B9A8E_t	unk_A6	0xA6	148	4	11	4	be	s32			access trace	415
+member	unk_803B9A8E_t	unk_D6	0xD6	192	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_DA	0xDA	196	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_E2	0xE2	200	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_E6	0xE6	204	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_EE	0xEE	208	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_F2	0xF2	212	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_FA	0xFA	216	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_FE	0xFE	220	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_126	0x126	224	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_12B	0x12B	228	1	1	1	be	u8			access trace	1
+member	unk_803B9A8E_t	unk_130	0x130	230	2	1	2	be	u16			access trace	1
+member	unk_803B9A8E_t	unk_132	0x132	232	4	1	4	be	s32			access trace	25
+member	unk_803B9A8E_t	unk_144	0x144	236	2	52	12	be	u16			access trace	52
+member	unk_803B9A8E_t	unk_3B0	0x3B0	340	2	1	2	be	u16			access trace	1
 member	unk_803BA00D_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803BA00D_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803BA00D_t	unk_7	0x7	4	4	1	4	be	s32			access trace	25

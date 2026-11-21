@@ -2758,10 +2758,6 @@ global car_select_entry_heading 0x803B973C f32
 global car_select_view_scale 0x803B25A8 f32
 #   (also L09) the row window of the screen: seven floats the set-up writes
 array car_select_row_layout 0x803B25AC f32 7 fixed
-#   (L15) the 48 transforms the screen allocates (xform_alloc)
-struct XformRef 4
-  node 0 ptr Xform
-root car_select_xforms 0x803B9AA0 XformRef 48 fixed
 #   (also L09) the boxes of the four players
 struct CarSelectBox 4
   box 0 ptr arr_80116DE4_t
@@ -2798,9 +2794,9 @@ extend car_frame
 extend car_colour
   defaults 0 s8[13]
   current 13 s8[52]
-#   (L15) the tune and the variant a car is built with (the option tables 6 and 7: 13 defaults, then the current option of each car for each player)
-array car_tune_choice 0x80111648 s8 65 fixed
-array car_variant_choice 0x8011168C s8 65 fixed
+#   (also L05) the option tables 6 and 7 of the car select (the tune and the variant a car is built with): 13 defaults, then the current option of each car for each player
+count arr_80111648 65
+count arr_8011168C 65
 #   (also L05) one 36-byte descriptor of a blit group (NewMultiBlit); the car-select screen's group is 38 of them
 struct BlitDescriptor 36
   texname  0  u32
