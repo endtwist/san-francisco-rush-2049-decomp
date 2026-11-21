@@ -2732,8 +2732,6 @@ extend name_entry_80117420
 array name_charset 0x80121178 u8 55 fixed
 
 # ---- lane rest-L03 (fe10_ptres.c, fe10_ptu.c, fe10_ptpg.c)
-#   num_slots: the number of car slots of the race (race_init loops over it; the standings table has a place column when it is not 1)
-global num_slots 0x801543CA s16
 #   the rows of the records / totals screen overlay (fe_records_list, fe_records_page; fe10_ptrec places the same rows): 64-byte records from 0x803B5F28; a row has
 #   its kind (the list column it belongs to), the slide phase the draw tests against the window of the screen, the projected position (x, y, z; z is the depth
 #   screen_dim_curve_set takes) and the fade byte (0: hidden)

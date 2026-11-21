@@ -29,7 +29,7 @@ void pp_results_standings_race_draw(void);
 static u8 local_player_car(void) { return unk_801543D4; }
 
 /* the number of car slots of the race */
-static s16 slot_count(void) { return num_slots; }
+static s16 slot_count(void) { return track_801527A4.nslots; }
 
 /* the colour bytes of a standings cell: {0,0,0,0xC0}, tinted by the player's team for row, col > 0 */
 static void cell_colour(u8 c[4], s32 tint, s32 team)

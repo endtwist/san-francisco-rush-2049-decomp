@@ -1283,12 +1283,14 @@ static PPRet pp_thunk_fe_records_page(const PPArg *a) { RET0; r.i = (u32)pp_fe_r
 static PPRet pp_thunk_fe_records_list(const PPArg *a) { RET0; (void)a; pp_fe_records_list(); return r; }
 static PPRet pp_thunk_fe_records_time(const PPArg *a)
 {
-    u8 buf[48];
+    NatWin win;
+    u8 *buf;
     RET0;
-    memset(buf, 0, sizeof buf);
-    nat_local_addr(buf, sizeof buf);
+    buf = nat_win_open(&win, a[0].v.i, 48);
+    nat_win_map(&win);
     pp_fe_records_time(buf, a[1].v.f);
-    nat_local_release(buf);
+    nat_win_unmap(&win);
+    nat_win_close(&win);
     return r;
 }
 static PPRet pp_thunk_fe_records_laps(const PPArg *a) { RET0; pp_fe_records_laps(a[0].v.i); return r; }
