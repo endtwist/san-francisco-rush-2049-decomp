@@ -21,22 +21,21 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "nat_frame.h"
 #include <assert.h>
-#include "rom_calls.h"
 
 void pp_car_model_tables_init(s32 for_game);
+void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);     /* frontend/res_record_find_by_name.c */
+void fe_car_models_reset(void);                                                      /* frontend/fe10_carfns1.c */
 
-/* Native: the texture lookups (MBOX_FindTexture_Err, res_record_find_by_name, car_model_ids_lookup) and the overlay reset are
- * calls to functions that are not converted yet; the id MBOX_FindTexture_Err returns for the 24 textures goes through the frame
- * slot of the unconverted port (24 bytes, slot 0, a halfword). The texture definition of a hit is the 36-byte record of its bank
- * table (bank data outside the native model): its pointer is an address token. */
+/* The texture lookups take the name as a pointer to the string (the table entries name them) and answer the entry they found as a pointer
+ * (the 36-byte texture definition of the bank table) and its id through an out parameter. */
 void pp_car_model_tables_init(s32 for_game)
 {
     s32 i;
     s32 k;
-    u32 id;
-    u32 *slot;
+    s8 last_bank = (s8)(lang.unk_0_0 - 1);
     assert(sizeof car_part_slots / sizeof car_part_slots[0] >= 52);
     for (i = 0; i < 32; i++) {
         arr_8013F300[i] = (u32)((u16)(((arr_801226C0[i].r << 8) & 63488) | ((arr_801226C0[i].g << 3) & 1984) |
@@ -48,30 +47,27 @@ void pp_car_model_tables_init(s32 for_game)
     rgb_four[3] = 16;
     if (!for_game)
         return;
-    rom_memset(nat_map_n64(car_part_slots), 0, 3328);
+    memset(car_part_slots, 0, sizeof car_part_slots);
     if (gstate & 256) {
-        pp_call_v(0x80391470u, "", "fe_car_models_reset", 0);   /* the frontend overlay: a direct call once overlays are gone */
+        fe_car_models_reset();
         for (i = 0; i < 156; i++)
             texframes[i].tex_id_0 = 0;
     } else {
         for (i = 0; i < 13; i++) {
-            car_model_ids_lookup((s16)i, (s16)slots[i].model, car_model_slot[i]);
+            pp_car_model_ids_lookup((s16)i, (s16)slots[i].model, car_model_slot[i]);
             arr_8013FE90[i] = 0;
         }
     }
-    slot = NAT_FRAME_SLOT(24, 0);
     for (k = 0; k < 24; k++) {
-        if (MBOX_FindTexture_Err(arr_8011B3A0[k], nat_map_n64(slot), 0, (s8)(lang.unk_0_0 - 1), 0)) {
-            id = *slot >> 16;
-            assert((id >> 10) < sizeof arr_80151AE8 / sizeof arr_80151AE8[0]);
-            texdef_ref[k].def = nat_map_host(nat_map_n64(arr_80151AE8[id >> 10].first) + (id & 1023) * 36u);
-        } else {
-            texdef_ref[k].def = NULL;
-        }
+        s16 id;
+        texdef_ref[k].def = pp_MBOX_FindTexture_Err((const char *)nat_map_host(arr_8011B3A0[k]), &id, 0, (s8)(lang.unk_0_0 - 1), 0);
     }
-    texframes[156].tex_id_0 = (u16)(s16)res_record_find_by_name(arr_8011B3A0[24], 0, (s8)(lang.unk_0_0 - 1), 1);
-    for (k = 0; k < 10; k++)
-        MBOX_FindTexture_Err(arr_8011B404[k], nat_map_n64(&arr_80161368[k]), 0, (s8)(lang.unk_0_0 - 1), 0);
+    texframes[156].tex_id_0 = (u16)(s16)pp_res_record_find_by_name((const u8 *)nat_map_host(arr_8011B3A0[24]), 0, last_bank, 1);
+    for (k = 0; k < 10; k++) {
+        s16 id;
+        pp_MBOX_FindTexture_Err((const char *)nat_map_host(arr_8011B404[k]), &id, 0, (s8)(lang.unk_0_0 - 1), 0);
+        arr_80161368[k] = (u16)id;
+    }
 }
 
 PPRet pp_thunk_car_model_tables_init(const PPArg *a)
