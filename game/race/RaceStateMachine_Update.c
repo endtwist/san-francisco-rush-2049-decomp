@@ -21,6 +21,16 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+
+/* the converted callees, called directly */
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_music_start_selected(s32 mode);
+void pp_pause_panel_setup(s32 kind);
+void pp_player_mode_set(s32 player, s32 value);
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_visual_objects_update(s32 action);
 #undef race_teardown          /* rom_calls.h: the registry call of this function */
 
 void race_teardown(void);
@@ -58,7 +68,7 @@ static void post_sound_command(u8 kind)
 
 static void reset_sequence(void)
 {
-    pause_panel_setup(0);
+    pp_pause_panel_setup(0);
     gScTimeEnabled = 0;
     post_sound_command(7);
 }
@@ -96,20 +106,20 @@ void pp_RaceStateMachine_Update(void)
             return;
         SELECTED_PLAYER = i;
         CONTROLLER_PRESENT = (u8)(NAT_AT(pads, i).connected == 0);
-        pause_panel_setup(1);
+        pp_pause_panel_setup(1);
         menurow = 0;
         gScTimeEnabled = 1;
         post_sound_command(7);
-        snd_master_volume_queue(0.0f, unk_801242A8, 1, 0);
+        pp_snd_master_volume_queue(0.0f, unk_801242A8, 1, 0);
         pp_snd_listeners_free();
         pp_players_frame_update();
         for (obj = level_obj_pool.active; obj != NULL; obj = obj->next) {
             obj->state = 2;
             obj->handle = -1;
         }
-        player_mode_set(-1, 1);
-        visual_objects_update(1);
-        snd_play(0x2E, 0, 1, 0);
+        pp_player_mode_set(-1, 1);
+        pp_visual_objects_update(1);
+        pp_snd_play(0x2E, 0, 1, 0);
         break;
     }
     case 1: {
@@ -117,25 +127,25 @@ void pp_RaceStateMachine_Update(void)
         int start_race = 0;
 
         if (f & 2) {
-            snd_play(0x25, 0, 1, 0);
+            pp_snd_play(0x25, 0, 1, 0);
             switch (menurow) {
             case 0:
                 start_race = 1;
                 break;
-            case 1: pause_panel_setup(5); break;
+            case 1: pp_pause_panel_setup(5); break;
             case 2:
                 NAT_AT(unk_8015418C, SELECTED_PLAYER) = 1;
-                pause_panel_setup(4);
+                pp_pause_panel_setup(4);
                 break;
-            case 3: pause_panel_setup(2); break;
-            case 4: pause_panel_setup(3); break;
-            case 5: pause_panel_setup(6); break;
+            case 3: pp_pause_panel_setup(2); break;
+            case 4: pp_pause_panel_setup(3); break;
+            case 5: pp_pause_panel_setup(6); break;
             case 6:
                 if (race_clock < 15.0f) {
                     no_hud = 1;
                     exit_kind = EXIT_TEARDOWN;
                 } else
-                    pause_panel_setup(7);
+                    pp_pause_panel_setup(7);
                 break;
             case 7:
                 if (race_clock < 15.0f) {
@@ -144,14 +154,14 @@ void pp_RaceStateMachine_Update(void)
                     no_hud = 0;
                     exit_kind = ((o << 9) & 0x80000000u) ? EXIT_CONTROL_BYTE : EXIT_TEARDOWN;
                 } else
-                    pause_panel_setup(8);
+                    pp_pause_panel_setup(8);
                 break;
             default: break;
             }
         } else if (f & 0x400) {
             s32 r;
 
-            menu_input_sound_updown(f);
+            pp_menu_input_sound_updown(f);
             r = (s32)menurow - 1;
             menurow = (u32)r;
             if (r < 0)
@@ -159,7 +169,7 @@ void pp_RaceStateMachine_Update(void)
         } else if (f & 0x800) {
             s32 r;
 
-            menu_input_sound_updown(f);
+            pp_menu_input_sound_updown(f);
             r = (s32)menurow + 1;
             menurow = (u32)r;
             if (!(r < 8))
@@ -169,15 +179,15 @@ void pp_RaceStateMachine_Update(void)
             start_race = 1;
         }
         if (start_race) {
-            pause_panel_setup(0);
+            pp_pause_panel_setup(0);
             gScTimeEnabled = 0;
             pp_snd_listeners_init();
             post_sound_command(9);
-            music_start_selected(1);
+            pp_music_start_selected(1);
             if (!((gstate << 10) & 0x80000000u))
-                music_start_selected(0);
+                pp_music_start_selected(0);
             pp_race_go_start();
-            player_mode_set(-1, 0);
+            pp_player_mode_set(-1, 0);
             return;
         }
         break;
@@ -191,7 +201,7 @@ void pp_RaceStateMachine_Update(void)
 
         if (f & 7) {
             menu_input_sound_play(f);
-            pause_panel_setup(1);
+            pp_pause_panel_setup(1);
         }
         break;
     }
@@ -201,7 +211,7 @@ void pp_RaceStateMachine_Update(void)
 
         if (f & 0x3000) {
             MENU_FLIP = (u8)(MENU_FLIP == 0);
-            menu_input_sound_leftright(f);
+            pp_menu_input_sound_leftright(f);
             f = menu_flags();
         }
         if (f & 2) {
@@ -216,10 +226,10 @@ void pp_RaceStateMachine_Update(void)
                     exit_kind = EXIT_TEARDOWN;
                 }
             } else
-                pause_panel_setup(1);
+                pp_pause_panel_setup(1);
         } else if (f & 5) {
             menu_input_sound_play(f);
-            pause_panel_setup(1);
+            pp_pause_panel_setup(1);
         }
         break;
     }

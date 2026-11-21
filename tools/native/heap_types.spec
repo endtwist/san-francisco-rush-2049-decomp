@@ -2729,11 +2729,8 @@ extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
 # ---- lane L11 (race_player_update): the camera tables of the viewports and the viewed-car cursor's wrap count.
-#   cam_hold: the hold time of each of the four viewports (0x801106B4 ..); unk_801106A0.last_clock: the race clock of the last automatic view change of each of the four viewports (0x801106A4 ..);
-#   view_car_count: the number of cars the viewed-car cursor of replay playback wraps at (an s16 no session touched)
-count cam_hold 4
+#   unk_801106A0.last_clock: the race clock of the last automatic view change of each of the four viewports (0x801106A4 ..; the hold times of the viewports follow in cam_hold, the fourth one in arr_801106C0[0])
 extend unk_801106A0
   last_clock 4 f32[4]
-global view_car_count 0x801543CA s16
 # ---- lane L11 (race_respawn_place): the time of the last placement of each car in a battle arena (0x80117360, the word after the random seed)
 array arena_last_placed 0x80117360 f32 6 fixed

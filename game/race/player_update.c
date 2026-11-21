@@ -12,7 +12,7 @@
  *
  * ROM: 0x800EB90C (2000 bytes)
  * Native: the viewports are views[] (the car of a viewport is View.player), the car records game_car[] (CarData: render_state is the camera view
- * mode, slot_35C the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold, vec,
+ * mode, slot_35C the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is arr_801106C0[0]), vec,
  * wheel_contact_count and wheel_contact_avg, the car models models[].obj (Xform). The camera functions init_view3, profile_view_set, blink_resurrecting_cars,
  * mat3_copy are called directly; init_camera_on_track and setcamview keep their registry calls (their thunks gather the road and the profile).
  */
@@ -41,6 +41,14 @@ static u32 lcg(void)
     return x;
 }
 
+/* the hold time of viewport s: cam_hold has three words, the fourth viewport's word is the first entry of arr_801106C0 */
+static f32 *hold_time(s32 s)
+{
+    if (s == 3)
+        return &arr_801106C0[0];
+    return &NAT_AT(cam_hold, s).time;
+}
+
 static void zero_vec(vec_t *v)
 {
     v->x = 0.0f;
@@ -65,7 +73,7 @@ static void viewed_car_cycle(void)
     rec->slot_35C = -1;
     for (;;) {
         v++;
-        if (!(v < view_car_count)) {
+        if (!(v < track_801527A4.nslots)) {
             v = 0;
         }
         rec = &NAT_AT(game_car, v);
@@ -86,7 +94,7 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
     u32 r2;
     f32 a;
 
-    if (!(NAT_AT(cam_hold, s).time < clock - t0) && !(clock < t0))
+    if (!(*hold_time(s) < clock - t0) && !(clock < t0))
         return m;
     if (m == 4)
         return m;
@@ -96,7 +104,7 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
     r1 = lcg();
     r2 = lcg();
     a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;
-    NAT_AT(cam_hold, s).time = (f32)(a + 2.5);
+    *hold_time(s) = (f32)(a + 2.5);
     switch (f2u_rz((f32)(s32)((r2 >> 16) & 0x7FFF) * 11.0f / 32768.0f)) {
     case 0: return 0;
     case 1: zero_vec(&NAT_AT(vec, s)); return 1;
@@ -105,7 +113,7 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
     case 4: init_view3(rec); return 10;
     default:
         init_camera_on_track(nat_map_n64(rec));
-        NAT_AT(cam_hold, s).time = 3.0f;
+        *hold_time(s) = 3.0f;
         return 6;
     }
 }
