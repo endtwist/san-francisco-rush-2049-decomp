@@ -2727,3 +2727,5 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+#   the line-of-sight matrix of the human players in battle mode (race_frame_human_visibility): 4 x 4 bytes, row i column j
+array los 0x801613C0 u8 16 fixed
