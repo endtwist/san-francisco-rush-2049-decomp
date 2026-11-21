@@ -2237,25 +2237,20 @@
   "via": "native-diffcheck"
  },
  "car_wheel_fx_spawn": {
-  "code_lines": 143,
+  "cases": 3979,
+  "code_lines": 70,
   "equivalent": 0,
-  "executed_lines": 137,
-  "killed": 8,
+  "executed_lines": 36,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 163: killed",
-   "' + ' -> ' - ' line 116: killed",
-   "' + ' -> ' - ' line 117: killed",
-   "' < ' -> ' <= ' line 144: killed",
-   "' + ' -> ' - ' line 127: killed",
-   "' + ' -> ' - ' line 136: killed",
-   "' + ' -> ' - ' line 155: killed",
-   "' + ' -> ' - ' line 89: killed"
+   "' == ' -> ' != ' line 134: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 347,
-  "sites_total": 352,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 17,
   "src": "game/physics/car_wheel_fx_spawn.c",
-  "src_sha": "fcddb85c959656e7d4552f2e086f1fcc1d9b47a52508e09c60602ee85e7fb36b"
+  "src_sha": "76477560ba61a1e8cddb89375acc146e82d1b3438db7844dc09124138eb9faf6",
+  "via": "native-diffcheck"
  },
  "carsetup": {
   "cases": 100,
@@ -11051,19 +11046,19 @@
   "code_lines": 17,
   "equivalent": 0,
   "executed_lines": 11,
-  "killed": 5,
+  "killed": 4,
   "log": [
-   "' < ' -> ' <= ' line 142: killed",
-   "' == ' -> ' != ' line 147: killed",
-   "' == ' -> ' != ' line 150: killed",
-   "' != ' -> ' == ' line 154: killed",
+   "' != ' -> ' == ' line 152: killed",
+   "' == ' -> ' != ' line 143: killed",
+   "' == ' -> ' != ' line 148: killed",
+   "' < ' -> ' <= ' line 140: SURVIVED",
    "' == ' -> ' != ' line 145: killed"
   ],
   "mutants": 5,
   "sites_executed": 5,
   "sites_total": 9,
   "src": "game/camera/trk_surface_probe.c",
-  "src_sha": "a12fa88048f0d6b81343ede08273b10b34089698525ae8d4213eaa70a788ff2a",
+  "src_sha": "ff34d08c7e5f26aac6223d987f25b49cb2cde1b7096ad187b3149370325dc983",
   "via": "native-diffcheck"
  },
  "trk_vidx_decode": {

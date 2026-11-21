@@ -25,15 +25,11 @@ static inline void nt_get_fast(u32 addr, u8 *dst, u32 n)
     }
 }
 
-/* the number of polygons of the loaded road: the vertex table follows the polygon table (road_tables_init) */
+/* The polygons a list can name: a decoded run value is 13 bits and a run adds at most 7, so no index reaches 8200. The table of the road is
+ * shorter; an index past it reads the words that follow the table, as the original does (the vertices). */
 static inline s32 nt_poly_count(void)
 {
-    u32 polys = g_polys ? nat_map_n64(g_polys) : 0;
-    u32 verts = g_verts ? nat_map_n64(g_verts) : 0;
-
-    if (polys == 0 || verts <= polys || (verts - polys) / 24u > 65535u)
-        return 0;
-    return (s32)((verts - polys) / 24u);
+    return 8200;
 }
 
 /* gather n polygons from N64 address base */
