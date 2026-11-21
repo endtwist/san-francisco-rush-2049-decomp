@@ -1164,12 +1164,18 @@ struct PakNote 76
   next    0  ptr PakNoteHandle
   prev    4  ptr PakNoteHandle
   func    8  u32
+#   round 5, B3 (pak_poll): the word after the callback (cleared with it when a note is made), the one-character extension of the file name
+#   (pak_str_decode writes four characters at +53 of the eight bytes from +52, the second is cleared when the first is set; the name decode
+#   writes 16 characters from +18) and the image length in 256-byte pages
+  func_arg 12 u32
   port    16 u8
   file    17 u8
-  name    18 u8[14]
+  name    18 u8[18]
   image   36 u32
   bound   40 u32
+  ext_name 52 u8[8]
   length  64 u32
+  pages   68 u32
   enabled 72 s32
 struct PakNoteHandle 4
   note 0 ptr PakNote

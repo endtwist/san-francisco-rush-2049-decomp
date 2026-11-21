@@ -2164,3 +2164,21 @@ Convertible now: `AnimateFlag`, `hud_finish_panel_anim`, `pak_poll`, `game_late_
 `profile_slots_init`, `results_player_panel_anim`, `hud_coin_icons_draw`, `race_hud_and_hint_update`, `blast_effect_spawn`; by a missing record type: `results_screen_mode_set`, `venue_object_node_activate`, `render_display_list`, `ghost_load_inflate`, `ghost_slot_bind`, `pak_ghost_compress`,
 `venue_object_spawn_node`, `pak_note_scan`, `scene_node_model_draw`, `render_view`; blocked by one of those: `ghost_slot_bind_back_select`, `ghost_save_update`, `venue_placements_spawn`, `model_node_tree_create`, `scene_walk`, `ui_frame_draw`.
 98 converted functions have no case (no session calls them and no seed spec exists: 37 musyx units, 18 host shims, the thread mains, small units); their evidence is the lanes' own.
+
+## Round 5, batch B3 (branch `native/r5-B3`: `pak_poll`)
+
+`pak_poll` (650 lines of goto-structured generated code) is native in one function body: structured loops (port loop, set-up retry loop, error-callback loop), the per-port flags a local array, the OSPfs
+copy and the two bytes the error callback writes in cells of the frame the unconverted port had (`NAT_FRAME_SLOT`, frame 0x100). Every callee stays a registry call with N64 addresses (osPfs*, osMotorInit,
+memcpy / memcmp, the lock queue, `pak_err_map`, `pak_notes_close_all`, `pak_state_reset`, `pak_port_flush`, `pak_str_decode`, `pak_note_link`, `list_remove`, and the error callback through
+`pak_80144008.error_callback`), as in `pak_note_flush`. The takeover branch of the original that runs when the same pak is found on another port while this port's `poll_pending` is clear is dead (the flag is
+set just before the search) and is not written.
+
+Model rows added to `tools/native/heap_types.spec` (`PakNote`, regenerated: `types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`): `func_arg` (+12), `ext_name` (+52, 8 bytes: the four
+characters `pak_str_decode` writes at +53), `pages` (+68), and `name` widened from 14 to 18 bytes (the decode writes 16 characters from +18, whole words are replayed). The
+generator then folds three trace-made blocks (`unk_80146080`, `unk_801460A9`, `unk_801460B8`: bytes of the last note) into `PakNote`; nothing references them.
+Not modelled (bytes only registry callees touch): the 104-byte OSPfs copy and the 32-byte pak ID of `PakState` (+12 ... +115), the extension / name bytes of the file entries (+150, +154).
+
+Verification (reference tree: merge base `c6757b7a` with the `PP_CALLREC` files of `native/loop`): the 22 sessions only make the idle call (4 distinct recorded cases), so the cases are
+`tools/native/targeted/r5_B3_pak_poll.py` (seeds through `seed_cases.py`: 61 of 64 seeds kept by the reference; lost pak in every state, status 10 with each callback outcome and the repair
+path, other set-up results, the same pak with dirty / clean / missing images, a pak found on another port, flush failure and retry, new pak with the file entries, first-use queue, error port gate,
+inactive system). `diffcheck pak_poll`: 1131 cases (65 recorded or seeded, 1115 perturbed variants) PASS. Mutation `--per 24`: 24 of 24 killed (84 executed sites), archived in `wave2-ui.json`.
