@@ -11047,25 +11047,24 @@
   "via": "native-diffcheck"
  },
  "trk_surface_probe": {
-  "code_lines": 130,
-  "equivalent": 3,
-  "executed_lines": 114,
+  "cases": 102,
+  "code_lines": 17,
+  "equivalent": 0,
+  "executed_lines": 11,
   "killed": 5,
   "log": [
-   "' + ' -> ' - ' line 120: killed",
-   "' + ' -> ' - ' line 93: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 137: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 143: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 94: killed",
-   "' + ' -> ' - ' line 150: killed",
-   "' + ' -> ' - ' line 124: killed",
-   "' + ' -> ' - ' line 84: killed"
+   "' < ' -> ' <= ' line 142: killed",
+   "' == ' -> ' != ' line 147: killed",
+   "' == ' -> ' != ' line 150: killed",
+   "' != ' -> ' == ' line 154: killed",
+   "' == ' -> ' != ' line 145: killed"
   ],
   "mutants": 5,
-  "sites_executed": 186,
-  "sites_total": 232,
+  "sites_executed": 5,
+  "sites_total": 9,
   "src": "game/camera/trk_surface_probe.c",
-  "src_sha": "c1dce14641167fa19814aaa49d6a4b6b5791051530309a80921cd6022617e535"
+  "src_sha": "a12fa88048f0d6b81343ede08273b10b34089698525ae8d4213eaa70a788ff2a",
+  "via": "native-diffcheck"
  },
  "trk_vidx_decode": {
   "cases": 684,
