@@ -1849,3 +1849,18 @@ combinations, name equal / different, three note pool slots, and four default-pr
 memset / memcpy effects and the checksum computed on a word model), result recorded by the unconverted port (`seed_cases.py`, reference tree = `native/loop` with the unconverted
 `pak_block_checksum`). `diffcheck --perturb 24`: 75 valid variants of 623 tried, 92 cases PASS. `--mutate --per 12 --archive`: 1 of 1 killed (one executed mutable site;
 the branches of load and init live in `profile_load.c` / `profile_init.c`, which keep their own evidence). Evidence class kept (V3). `converted.tsv` row added; no shared header touched.
+
+## Round 4, batch B9 (branch `native/r4-B9`)
+
+`playgame_state_change` (modes, wave 2) is native: the state dispatch is an if / else-if chain on `state` (the `goto block_84` reloads of `gstate` kept as `state = gstate`), the
+private helper copies (`game_load_overlay`, `overlay_b_load`, `display_enable`, `text_font_tables_refresh`, `res_slot_find`, `res_request`, `snd_master_volume_queue`,
+`text_font_set`) are static native functions over `arr_80156D38[64]`, `arr_8002E580[184]`, `pp_ovl_flag_a/b`, `display`, `text` and the loader's font metrics (`nat_font.h`); the ghost
+list is `ghost_refs_a` (the original read it as `arr_8012E690[6].z`); the pak note of a player is `players[i].handle_48->object->note` handed to the callee as an N64 address; the
+async receive slot is a local (`nat_local_addr`). A resource request with `skip` set and no free slot used an uninitialised register in the original; the native code uses -1 (no caller
+passes skip). No model, header or generator change. Shared files touched: `tools/native/converted.tsv` (row), `schedule.tsv` / `schedule.md` (regenerated), `tools/port/data/mutation/wave2-ui.json` (archive entry).
+
+Measured: the sessions call it 220 times but take one state change (0x4000000: only the fog), so 878 seeds (`tools/native/targeted/r4_B9_playgame_state_change.py`: every state bit and
+priority pair, humans, pak notes, ghost lists, overlays, resource slots found / made / full, fonts) were made, 712 recorded by the reference. diffcheck with `--perturb 24`: **PASS, 7,102
+cases**; 69 perturbed variants left out (`tools/native/evidence/r4-B9-skips.tsv`: an index word outside its native table, a slot data word that is no object address, a font header with the
+kerning flag whose glyph-record words have no model member). Mutation `--per 12`: **12 of 12 killed** (25 of 25 sites executed, V3 kept). Lines no case executes: the kerning-row loop
+(the written words have no member), the async branch of `res_request` (no caller), the `text_spacing_set` call of `text_font_set(0)` (callers pass 5, 6, 7), the table-full fault.

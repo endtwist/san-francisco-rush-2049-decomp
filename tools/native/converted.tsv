@@ -1080,3 +1080,4 @@ circuit_code_apply	race/circuit_code_apply.c	0x800FE080	r4-B6	types.h	PASS	5497 
 ghost_record_match	save/ghost_record_match.c	0x800F0F44	r4-B6	types.h	PASS	2209 cases
 race_stats_commit	race/race_stats_commit.c	0x800F56E0	r4-B7	types.h	PASS	7041 cases
 profile_load_or_init	save/profile_load_or_init.c	0x800CD058	r4-B8	types.h	PASS	92 cases
+playgame_state_change	modes/playgame_state_change.c	0x800CA3B4	r4-B9	types.h	PASS	7102 cases

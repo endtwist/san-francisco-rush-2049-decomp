@@ -445,25 +445,31 @@
   "via": "native-diffcheck"
  },
  "playgame_state_change": {
-  "code_lines": 290,
-  "equivalent": 1,
-  "executed_lines": 290,
-  "killed": 6,
+  "cases": 7102,
+  "code_lines": 166,
+  "equivalent": 0,
+  "executed_lines": 166,
+  "killed": 12,
   "log": [
-   "' == ' -> ' != ' line 538: killed",
-   "' < ' -> ' <= ' line 477: SURVIVED",
-   "' + ' -> ' - ' line 504: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 537: EQUIVALENT (identical object)",
-   "' != ' -> ' == ' line 427: killed",
-   "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 346: killed",
-   "' + ' -> ' - ' line 513: killed",
-   "'0x1.e000000000000p+4f' -> '(0x1.e000000000000p+4f * 1.0001f)' line 353: killed"
+   "' != ' -> ' == ' line 345: killed",
+   "' == ' -> ' != ' line 292: killed",
+   "' == ' -> ' != ' line 410: killed",
+   "' < ' -> ' <= ' line 342: killed",
+   "' == ' -> ' != ' line 401: killed",
+   "' == ' -> ' != ' line 418: killed",
+   "' == ' -> ' != ' line 407: killed",
+   "' != ' -> ' == ' line 364: killed",
+   "' == ' -> ' != ' line 416: killed",
+   "' == ' -> ' != ' line 321: killed",
+   "' == ' -> ' != ' line 305: killed",
+   "' == ' -> ' != ' line 412: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 103,
-  "sites_total": 103,
+  "mutants": 12,
+  "sites_executed": 25,
+  "sites_total": 25,
   "src": "game/modes/playgame_state_change.c",
-  "src_sha": "3df0835be7df7978027ae254138fd80c71ea8c4a91a1ff734960dabf155745e3"
+  "src_sha": "c62cf4d2560bd75dc3f939775360a1768a27642b441a1b6a0d17f6b38e851520",
+  "via": "native-diffcheck"
  },
  "profile_ctrl_config_set": {
   "cases": 6,
