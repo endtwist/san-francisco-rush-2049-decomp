@@ -2727,3 +2727,69 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+
+# ---- lane L14 (frontend/fe10_cardraw.c): the draw callbacks of the car-select screen. Names are proposals (from what the code does with the words); the
+# records and arrays shared with the other car-select lanes keep the names those lanes use (L05, L07, L09), so the integrator finds the same line.
+#   the language index of the text resources (the byte of the language setting), named by its use
+extend lang
+  index 0 u8
+#   One element of the car-select screen: a scene-node pair shown for a row or a title piece (64 bytes). kind is the row kind (rows only), node the scene node
+#   (-1 none), level the row's highlight (the turntable's spin angle), the 3 x 3 matrix and position the node is placed with, alpha the row's fade.
+struct CarSelectElement 64
+  kind   0  u32
+  node   4  s32
+  level  8  f32
+  matrix 12 f32[9]
+  pos    48 f32[3]
+  alpha  60 u8
+#   Per player (four, 2816 bytes each): the 19 option rows, their 19 echoes (the second node pair of every row), then the six title pieces (banner,
+#   turntable, the two player-ready marks, the two all-ready marks).
+struct CarSelectScreen 2816
+  rows    0    CarSelectElement[19:64]
+  echoes  1216 CarSelectElement[19:64]
+  titles  2432 CarSelectElement[6:64]
+root car_select_screens 0x803AF9A8 CarSelectScreen 4 fixed
+#   the row kinds a player's option list holds (the first row_count of the 19 words)
+struct CarSelectRowKinds 76
+  kind 0 u32[19]
+root car_select_row_kinds 0x803BA060 CarSelectRowKinds 4 fixed
+#   four stat factors (a 16-byte record), one record per player: the product over the five parts of the player's choices
+struct CarSelectFactors 16
+  v 0 f32[4]
+root car_select_stats 0x803BA190 CarSelectFactors 4 fixed
+global car_select_selected 0x803B9FD0 s8 4
+global car_select_confirmed 0x803BA028 s8 4
+global car_select_row_count 0x803BA050 s32 4
+global car_select_rows_built 0x803B9B90 u32 4
+global car_select_ghost_rows 0x803AF980 u32
+global car_extra_slots 0x803BA00C s8
+array car_select_part_texture 0x803B28B0 s16 4 fixed
+#   layout constants the overlay's data holds: the row window (camera scale, row pitch, x, window top, window bottom, focal length, plane depth)
+array car_select_row_layout 0x803B25AC f32 7 fixed
+#   the string pool of the car-select overlay (the strings are addressed by their byte offset)
+array car_select_text 0x803B839D u8 692 fixed
+#   the colours a player's stat bars and swatches show: three RGBA entries a player (one per paint slot), the paint table they are read from (256 entries)
+struct Rgba8 4
+  r 0 u8
+  g 1 u8
+  b 2 u8
+  a 3 u8
+struct CarSelectSwatches 12
+  slot 0 Rgba8[3:4]
+root car_select_swatches 0x803B9B60 CarSelectSwatches 4 fixed
+root paint_colours 0x801226C0 Rgba8 256 fixed
+#   the option chosen for a car part: each table is 13 default bytes (one a car) and 13 a player after them (choice[13 + 13 * player + car]); the three tables from
+#   0x8011157C (two texture options, the first paint slot, 68 bytes apart) are the curated byte array car_tex_index
+array car_colour_choice 0x80110E78 s8 65 fixed
+array car_trans_choice 0x8011103C s8 65 fixed
+array car_engine_choice 0x80111080 s8 65 fixed
+array car_tire_choice 0x8011119C s8 65 fixed
+array car_frame_choice 0x80111230 s8 65 fixed
+array car_param_choice 0x8011128C s8 65 fixed
+array car_paint_slot1_choice 0x80111648 s8 65 fixed
+array car_paint_slot2_choice 0x8011168C s8 65 fixed
+#   the name of each car (address of its string), the text colour of each player, the position of the waiting text, the limits and divisors of the screen's draws
+array car_name_strings 0x80110D70 u32 13 fixed
+array player_text_colours 0x801146AC u32 4 fixed
+array car_select_wait_pos 0x803B3048 f32 3 fixed
+array car_draw_limits 0x803B97A0 f32 10 fixed
