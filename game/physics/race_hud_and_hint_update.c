@@ -12,8 +12,10 @@
  * it draws no skid marks.
  *
  * ROM: 0x800F0100 (1396 bytes)
+ * dc-direct: 0x800B4200=frontend/text_font_set.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B3B4C=frontend/ui_box_create.c
  * Native: the four players' icon slots are laptime_timer[i], split_time[i] and split_last[i] (the three floats) and hud_coin_icon[i * 2 + j].handle (the two
- * model ids); the hint lines are arr_80114A0C[hint].strs[line] (string addresses of the ROM, measured by address), the hint title an entry of the menu
+ * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees); the blit lists (NewMultiBlit) and the hint strings (text_width) are ROM data
+ * with no typed home, the OS queue calls, the frame timer calls (viScheduleTick, viGetTimeToDeadline: boot_vi.c) and the battle HUD setup (0x803925D0) are not native, so those stay registry calls. The hint lines are arr_80114A0C[hint].strs[line] (string addresses of the ROM, measured by address), the hint title an entry of the menu
  * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32). The blit lists handed to NewMultiBlit are ROM data.
  */
 #include "pp_rt.h"
@@ -22,6 +24,13 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#undef text_font_set       /* the converted functions, called directly */
+#undef ui_boxes_release_all
+#undef ui_box_create
+
+s32 pp_text_font_set(s32 selection);
+void pp_ui_boxes_release_all(s32 all);
+arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 void pp_race_hud_and_hint_update(void);
 
@@ -112,7 +121,7 @@ void pp_race_hud_and_hint_update(void)
         q = m / 32768.0f;
         unk_801543A0 = pp_f2i_s32(q);
         rom_osRecvMesg(lock, 0, 1);
-        text_font_set(11);
+        (void)pp_text_font_set(11);
         rom_osSendMesg(lock, 0, 0);
         hint = unk_80154394;
         title = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u));
@@ -139,8 +148,8 @@ void pp_race_hud_and_hint_update(void)
             x = 0x118 - (s32)unk_801543A8;
             y = 0x91 - (s32)unk_801543B0 * 10;
         }
-        ui_boxes_release_all(0);
-        ui_box_create(x, y, (u32)x + unk_801543A8 + 0x14, unk_801543B0 * 10u + (u32)y + 0x20, 0xC0, 0, 0, 0);
+        pp_ui_boxes_release_all(0);
+        (void)pp_ui_box_create(x, y, (s32)((u32)x + unk_801543A8 + 0x14), (s32)(unk_801543B0 * 10u + (u32)y + 0x20), 0xC0, 0, 0, 0);
     }
 }
 
