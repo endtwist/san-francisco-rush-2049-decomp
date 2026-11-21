@@ -1,15 +1,14 @@
 /*
  * race_load — hand ports on the race-load path, car select to first frame.
  *
- * race_load_slots_reset resets the resource slots on a change into a race or the
- * front end. Its wait on the gfx task count would spin forever on the host, so the
- * spin hands time on through race_load_spin_hook, which the boot host sets.
+ * race_load_slots_reset (race_load_slots_reset.c) resets the resource slots on a change into a race or the
+ * front end; its wait on the gfx task count hands time on through race_load_spin_hook, which the boot host
+ * sets and this file holds.
  * race_load_venue sets up the venue once everything is resident. race_load_ghosts
  * adds the ghost cars for the race. race_load_slot_release frees one resource
  * slot's data. race_load_cmp_name and race_load_cmp_name4 return strcmp's result:
  * a void port reads as 0 (equal) to the dispatch search, so these keep the int.
  *
- * ROM: 0x800A5BB8 (372 bytes)  race_load_slots_reset
  * ROM: 0x800BB9B0 (2104 bytes)  race_load_venue
  * ROM: 0x800F6AB8 (2180 bytes)  race_load_ghosts
  * ROM: 0x8009508C (32 bytes)  race_load_cmp_name
@@ -21,48 +20,7 @@
 #include "records.h"
 
 void (*race_load_spin_hook)(void);
-#define SPIN_NO_HOOK() pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x800A5BB8u)
-
-static void spin_gfx_count(void)
-{
-    while (LD(taskcount) != 0) {
-        if (!race_load_spin_hook)
-            SPIN_NO_HOOK();
-        race_load_spin_hook();
-    }
-}
-
-/* 0x800A5BB8 */
-void race_load_slots_reset(void)
-{
-    PP_FRAME_ROM(fp, 0x40);   /* frame */
-    u32 msg = fp + 0x34;
-    if (rom_osRecvMesg(0x80035440u, msg, 0) == -1)
-        rom_osRecvMesg(0x80035440u, msg, 1);
-    rom_osSendMesg(0x80035440u, 0, 1);
-    spin_gfx_count();
-    ST(p1_cur, 6, buttons, 0);
-    ST(taskrec, 2, next, 0);
-    pp_st_u32(0x801613ACu, 0);
-    pp_st_u32(0x80156BACu, 0);
-    pp_st_u32(0x801613B4u, 0);
-    ST(g_scene.root, -1);
-    viewport_fullscreen_set();
-    ST(g_scene.view_scale, 1.0f);
-    pp_st_s16(0x80140618u, 0);
-    pp_st_u32(0x801406B8u, 0x8011EA18u);
-    hud_obj_pool_init();
-    for (s32 i = 0; i < 64; i++) {
-        u32 s = 0x80156D38u + (u32)i * 20u;
-        if (pp_ld_u32(s + 0xC) != 0 && pp_ld_s8(s + 2) == 0)
-            res_slot_release(i);
-    }
-    ST(g_lang, 0);
-    for (s32 i = 0; i < 64; i++)
-        if (LD(arr_80156D38, i, p0C) != 0) ST(g_lang, (u8)(i + 1));
-    heap_compact(0);
-    lang_init();
-}
+/* race_load_slots_reset (0x800A5BB8): native, in race_load_slots_reset.c; the hook it waits through is this one */
 
 /* ---- 0x800BB9B0 the venue (track / arena) loader --------------------------
  * (idx = venue index s8 0x8014978C: 0-5 tracks, 6-13 arenas, 14.. stunt /
