@@ -1099,19 +1099,20 @@
   "src_sha": "bc2e57687541baa0d65172c67d977aa6c1d03d3b309673b7935a543afb08ac94"
  },
  "hw_ai_init": {
-  "code_lines": 12,
+  "cases": 346,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 12,
-  "killed": 2,
+  "executed_lines": 10,
+  "killed": 1,
   "log": [
-   "' + ' -> ' - ' line 22: killed",
-   "' * ' -> ' + ' line 22: killed"
+   "' + ' -> ' - ' line 30: killed"
   ],
-  "mutants": 2,
-  "sites_executed": 2,
+  "mutants": 1,
+  "sites_executed": 1,
   "sites_total": 2,
   "src": "game/audio/musyx/hw_ai_init.c",
-  "src_sha": "40bd34d8cf331d0cf115433e35b4a8ec879ae6c1526a89fe61f2e37b73827765"
+  "src_sha": "de000ea71c4cc1c235513685554b17f3d9f1e80fcac72f73b67df66a290dd8c1",
+  "via": "native-diffcheck"
  },
  "hw_ai_set_frequency": {
   "cases": 31,

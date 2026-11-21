@@ -5654,7 +5654,7 @@
   "via": "native-diffcheck"
  },
  "pak_entry_alloc": {
-  "cases": 35,
+  "cases": 671,
   "code_lines": 10,
   "equivalent": 0,
   "executed_lines": 10,
@@ -5751,7 +5751,7 @@
   "via": "native-diffcheck"
  },
  "pak_is_disabled": {
-  "cases": 34,
+  "cases": 321,
   "code_lines": 6,
   "equivalent": 0,
   "executed_lines": 6,
