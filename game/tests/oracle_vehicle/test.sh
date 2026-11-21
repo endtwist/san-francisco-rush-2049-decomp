@@ -10,7 +10,6 @@
 #  3. exits nonzero on any FAIL not listed in known_failures.txt.
 # Env: M64CTL (default /tmp/m64ctl), GC_BUILD_DIR, PP_ORACLE_ARGS (e.g. -v).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
-. "$GC_TREE/native_branch.sh"; native_defer_suite "vehicle-batch oracle links converted functions; converted functions read the native state, which only the diffcheck thunks fill"
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)

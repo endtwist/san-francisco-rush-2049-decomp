@@ -18,10 +18,6 @@ G=$(cd "$HERE/.." && pwd)
 CC=${CC:-cc}
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/physics
 mkdir -p "$BUILD"
-. "$GC_TREE/native_branch.sh"
-if native_mixed; then
-  native_defer "test_physics, test_oracle and the physai oracle link pa_*.c, of which pa_flag_reset, pa_input_smooth and pa_pre_sub are converted and read the native state"
-else
 # -ffp-contract=off: MIPS R4300 has no fused multiply-add; contraction would
 # change single-precision rounding and break the bit-exact replays.
 CFLAGS="-std=gnu11 -O1 -Wall -Wextra -Wno-unused-but-set-variable -Wno-unused-parameter -ffp-contract=off -fno-strict-aliasing -I$G -I$G/core -I$G/runtime"
@@ -41,5 +37,4 @@ $CC $CFLAGS -o "$BUILD/test_oracle" "$HERE/test/oracle.c" "$HERE/test/mipsi.c" "
 "$BUILD/test_physics" "$HERE/fixtures"
 "$BUILD/test_oracle" "$HERE/fixtures"
 GC_BUILD_DIR=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build} sh "$HERE/test/run_physai.sh"
-fi
 python3 "$HERE/test/scan_literals.py"

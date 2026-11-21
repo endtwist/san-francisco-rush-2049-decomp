@@ -150,10 +150,13 @@ u8* gc_ptr(u32 addr, u32 len)
     return gc_rdram + GC_PHYS(addr);
 }
 
-u8  gc_r8 (u32 a) { return *gc_ptr(a, 1); }
-u16 gc_r16(u32 a) { return gc_be16(gc_ptr(a, 2)); }
-u32 gc_r32(u32 a) { return gc_be32(gc_ptr(a, 4)); }
-u64 gc_r64(u32 a) { const u8* p = gc_ptr(a, 8);
+const GcMemOps *gc_mem_ops;
+
+u8  gc_r8 (u32 a) { if (gc_mem_ops) return gc_mem_ops->r8(a); return *gc_ptr(a, 1); }
+u16 gc_r16(u32 a) { if (gc_mem_ops) return gc_mem_ops->r16(a); return gc_be16(gc_ptr(a, 2)); }
+u32 gc_r32(u32 a) { if (gc_mem_ops) return gc_mem_ops->r32(a); return gc_be32(gc_ptr(a, 4)); }
+u64 gc_r64(u32 a) { if (gc_mem_ops) return ((u64)gc_mem_ops->r32(a) << 32) | gc_mem_ops->r32(a + 4);
+    const u8* p = gc_ptr(a, 8);
     return ((u64)gc_be32(p) << 32) | gc_be32(p + 4); }
 s8  gc_rs8 (u32 a) { return (s8)gc_r8(a); }
 s16 gc_rs16(u32 a) { return (s16)gc_r16(a); }
@@ -161,25 +164,28 @@ s32 gc_rs32(u32 a) { return (s32)gc_r32(a); }
 f32 gc_rf32(u32 a) { return gc_f32_from_bits(gc_r32(a)); }
 f64 gc_rf64(u32 a) { u64 u = gc_r64(a); f64 d; memcpy(&d, &u, 8); return d; }
 
-void gc_w8 (u32 a, u8 v)  { *gc_ptr(a, 1) = v; }
-void gc_w16(u32 a, u16 v) { u8* p = gc_ptr(a, 2); p[0] = (u8)(v >> 8); p[1] = (u8)v; }
-void gc_w32(u32 a, u32 v) { gc_put_be32(gc_ptr(a, 4), v); }
-void gc_w64(u32 a, u64 v) { u8* p = gc_ptr(a, 8);
+void gc_w8 (u32 a, u8 v)  { if (gc_mem_ops) { gc_mem_ops->w8(a, v); return; } *gc_ptr(a, 1) = v; }
+void gc_w16(u32 a, u16 v) { if (gc_mem_ops) { gc_mem_ops->w16(a, v); return; } u8* p = gc_ptr(a, 2); p[0] = (u8)(v >> 8); p[1] = (u8)v; }
+void gc_w32(u32 a, u32 v) { if (gc_mem_ops) { gc_mem_ops->w32(a, v); return; } gc_put_be32(gc_ptr(a, 4), v); }
+void gc_w64(u32 a, u64 v) { if (gc_mem_ops) { gc_mem_ops->w32(a, (u32)(v >> 32)); gc_mem_ops->w32(a + 4, (u32)v); return; }
+    u8* p = gc_ptr(a, 8);
     gc_put_be32(p, (u32)(v >> 32)); gc_put_be32(p + 4, (u32)v); }
 void gc_wf32(u32 a, f32 v) { gc_w32(a, gc_bits_from_f32(v)); }
 void gc_wf64(u32 a, f64 v) { u64 u; memcpy(&u, &v, 8); gc_w64(a, u); }
 
-void gc_read(u32 a, void* dst, u32 len)        { memcpy(dst, gc_ptr(a, len), len); }
-void gc_write(u32 a, const void* src, u32 len) { memcpy(gc_ptr(a, len), src, len); }
+void gc_read(u32 a, void* dst, u32 len)        { if (gc_mem_ops) { gc_mem_ops->read(a, dst, len); return; } memcpy(dst, gc_ptr(a, len), len); }
+void gc_write(u32 a, const void* src, u32 len) { if (gc_mem_ops) { gc_mem_ops->write(a, src, len); return; } memcpy(gc_ptr(a, len), src, len); }
 
 void gc_read_words(u32 a, u32* dst, u32 count)
 {
+    if (gc_mem_ops) { for (u32 i = 0; i < count; i++) dst[i] = gc_mem_ops->r32(a + 4 * i); return; }
     const u8* p = gc_ptr(a, count * 4);
     for (u32 i = 0; i < count; i++) dst[i] = gc_be32(p + 4 * i);
 }
 
 void gc_read_f32s(u32 a, f32* dst, u32 count)
 {
+    if (gc_mem_ops) { for (u32 i = 0; i < count; i++) dst[i] = gc_f32_from_bits(gc_mem_ops->r32(a + 4 * i)); return; }
     const u8* p = gc_ptr(a, count * 4);
     for (u32 i = 0; i < count; i++) dst[i] = gc_bef32(p + 4 * i);
 }

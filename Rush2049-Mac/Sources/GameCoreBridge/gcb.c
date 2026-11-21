@@ -6,6 +6,7 @@
 #include "gcb.h"
 #include "pp_rt.h"
 #include "core.h"
+#include "native/nat.h"      /* the switch: nat_export (mirror_copy) */
 #include "input/input.h"
 #include "race/race.h"
 void race_frame_update(void);   /* game/race/race_frame.c 0x800FA9B4 */
@@ -248,6 +249,9 @@ static void mirror_copy(u8 *dst)
         at = sp[i].hi;
     }
     if (at < GC_RDRAM_SIZE) memcpy(dst + at, gc_rdram + at, GC_RDRAM_SIZE - at);
+    /* the switch: the game's state is the native state, the mirror only its residue; the image the renderer, the mixer and the hashes read is the
+     * residue with every member and object of the native state written over it */
+    if (gc_mem_ops) nat_export(dst);
 }
 /* lift every guard span (before the whole mirror is overwritten from a file or an image) */
 static void guard_lift_all(void) { if (gc_guard_protected_bytes() > 0) gc_guard_remove_overlapping(0x80000000u, GC_RDRAM_SIZE); }
@@ -859,6 +863,12 @@ long gcb_audio_tasks(void) { return g_audio_tasks; }
 int  gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd)
 {
     g_audio_tasks++;
+    if (gc_mem_ops) {                    /* the mixer reads an image: the native state composed over the residue (one buffer, reused) */
+        static u8 *img;
+        if (!img) img = (u8 *)malloc(GC_RDRAM_SIZE);
+        mirror_copy(img);
+        return gc_audio_submit_task(img, data_ptr, nsfd);
+    }
     return gc_audio_submit_task(gc_rdram, data_ptr, nsfd);
 }
 #include "audio/audio_thread.h"

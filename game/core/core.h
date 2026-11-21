@@ -62,6 +62,23 @@ int  gc_rdram_init(void);             /* 0 ok; idempotent */
 void gc_rdram_clear(void);            /* zero the whole mirror */
 void gc_rdram_free(void);
 
+/* The switch (game/native/native_ser.c, "live memory view"): when the native state is the game's memory, gc_mem_ops points at its address view
+ * and every typed accessor below (and pp_ld_* / pp_st_* of runtime/pp_rt.h) goes through it: an address is read from the member or object of the
+ * native state that holds it, else from the mirror (the residue). NULL (the default): the mirror is the memory. */
+typedef struct GcMemOps {
+    u8  (*r8)(u32 a);
+    u16 (*r16)(u32 a);
+    u32 (*r32)(u32 a);
+    void (*w8)(u32 a, u8 v);
+    void (*w16)(u32 a, u16 v);
+    void (*w32)(u32 a, u32 v);
+    void (*read)(u32 a, void *dst, u32 n);
+    void (*write)(u32 a, const void *src, u32 n);
+    void (*zero)(u32 a, u32 n);
+    void (*copy)(u32 d, u32 s, u32 n);
+} GcMemOps;
+extern const GcMemOps *gc_mem_ops;
+
 /* Host pointer to the mirror byte at `addr` with `len` bytes in range
  * (aborts otherwise). Data is BIG-ENDIAN: use the typed accessors or the
  * gc_be* helpers to interpret it. */

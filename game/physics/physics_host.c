@@ -96,7 +96,10 @@ u32 physics_car_addr(const Car* car)
 void physics_car_from_rdram(Car* car, u32 addr)
 {
     note_car_addr(car, addr);
-    const u8* src = gc_ptr(addr, sizeof(Car));
+    u8 window[sizeof(Car)];
+    const u8* src;
+    if (gc_mem_ops) { gc_read(addr, window, sizeof(Car)); src = window; }     /* the native state's address view hands out no pointer */
+    else src = gc_ptr(addr, sizeof(Car));
     u8* dst = (u8*)car;
     for (u32 i = 0; i < sizeof(Car); i += 4) {
         u32 w = gc_be32(src + i);
@@ -112,7 +115,8 @@ void physics_car_from_rdram(Car* car, u32 addr)
 
 void physics_car_to_rdram(const Car* car, u32 addr)
 {
-    u8* dst = gc_ptr(addr, sizeof(Car));
+    u8 window[sizeof(Car)];
+    u8* dst = gc_mem_ops ? window : gc_ptr(addr, sizeof(Car));
     const u8* src = (const u8*)car;
     for (u32 i = 0; i < sizeof(Car); i += 4) {
         u32 w;
@@ -125,4 +129,5 @@ void physics_car_to_rdram(const Car* car, u32 addr)
             if (kSubword[k].size == 1) dst[o] = src[o];
             else { u16 h; memcpy(&h, src + o, 2); dst[o] = (u8)(h >> 8); dst[o + 1] = (u8)h; }
         }
+    if (gc_mem_ops) gc_write(addr, window, sizeof(Car));
 }

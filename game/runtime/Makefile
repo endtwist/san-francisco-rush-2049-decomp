@@ -108,6 +108,10 @@ CORE_SRCS := $(GC)/core/core.c $(GC)/core/os_shim.c
 # the native state (game/native): the globals of the converted functions, the serializer and the native heap. A tree with converted
 # functions links them into every program that links the production library (the converted functions name the native globals).
 NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/loaders/nl_save.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c))
+# The switch: the native state is the game's memory, so its code is part of the production library (the programs that link it no longer name these
+# objects; the two boot files are in libgamecore.a). The harness and the production-link programs below still list NATIVE_DEPS: an object named on the
+# command line is taken from there and the archive member of the same file is never pulled.
+NATIVE_LIB_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/loaders/nl_save.c))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 
 .PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link
@@ -116,7 +120,7 @@ all lib: $(LIB)
 # production = merged ports + merged registry + runtime + shims + shim table ->
 # loud stub + every hand adapter lane and the hand-port sources it needs
 PROD_HAND_OBJS := $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
-PROD_OBJS := $(PROD_PORT_OBJS) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(PROD_HAND_OBJS)
+PROD_OBJS := $(PROD_PORT_OBJS) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(PROD_HAND_OBJS) $(NATIVE_LIB_DEPS)
 $(LIB): $(PROD_OBJS)
 	@mkdir -p $(dir $@)
 	@rm -f $@

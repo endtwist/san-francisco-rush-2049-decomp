@@ -15,11 +15,6 @@ CC=${CC:-cc}
 PPRT="$D/../runtime/pp_registry.c $D/../runtime/pp_fallback_stub.c $D/test/pp_empty_registry.c"
 PPINC="-I$D/../core -I$D/.. -I$D/../runtime"
 G=$(cd "$D/.." && pwd)
-. "$G/native_branch.sh"
-if native_mixed; then
-  native_defer "fixture replay and oracle_race link race.c, which calls the converted race_car_tracked / race_car_snapshot (native state)"
-  rc=0; rc2=0
-else
 $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B" \
     "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/os_shim.c" -lm
 set +e
@@ -39,7 +34,6 @@ set +e
 "$B.orc" "$D/fixtures/oracle_base.fix"; rc2=$?
 "$B.orc" "$D/fixtures/oracle_track2.fix" || rc2=1
 rm -f "$B.orc"
-fi
 # references/car-physics.md: ROM-vs-C oracle of the racebattle hand ports with no generated twin
 # (sim step 0x800E6AF8, ...): real emulator states from dumps/ + designed
 # perturbations (test/cases_sim_*.txt), branch coverage; --mutation (env
@@ -50,11 +44,6 @@ G=$(cd "$D/.." && pwd)
 # references/race-rules.md hand ports (each with a Target row in test/race_hand_targets.inc)
 RACE_HAND_SRCS="$D/race.c $D/branch.c $D/replay.c $D/race_modes.c $D/respawn.c $D/race_frame.c $D/player_update.c $D/race_init.c $D/stunt_frame.c $D/drone_catchup.c $D/race_state.c $D/race_countdown.c"
 export DUMPS=${DUMPS:-$(cd "$G/.." && pwd)/dumps}
-. "$G/native_branch.sh"
-if native_mixed; then
-  native_defer "race hand-port oracle (oracle_hand) links race_countdown.c, which is converted and reads the native state"
-  rc3=0
-else
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_hand" \
@@ -63,9 +52,8 @@ $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unu
 set +e
 cat "$D"/test/cases_sim_*.txt "$D"/test/cases_race_*.txt >"$GCB/cases_hand.txt"
 "$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
-fi
 rc4=0
-if [ "${RACE_MUTATION:-0}" = 1 ] && ! native_mixed; then
+if [ "${RACE_MUTATION:-0}" = 1 ]; then
   # one mutate_hand.py run per hand-port file; --max high
   # enough to mutate every site of the largest file (respawn.c)
   # race.c under oracle_hand: 0x800ECC18 and 0x800D1CE0 with their call
@@ -87,10 +75,6 @@ fi
 # perturbations, branch coverage; RACE_MUTATION=1 also runs test/mutate_load.py per port.
 # Then the first-race-frame key structures of the app's standalone start vs the emulator
 # (tools/gate/first_frame_keys.sh: SKIP without the captures).
-if native_mixed; then
-  native_defer "race-load oracle (oracle_load) links race_load.c and load_frame.c, which call the converted res_slot_release / trk_edge_near (native state)"
-  rc5=0
-else
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
@@ -111,17 +95,10 @@ if [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
 else
   echo "SKIP oracle_load: no captures in $DUMPS/load10/emu (development data)"
 fi
-fi
-if native_mixed; then native_defer "first-frame key structures: the playable runner plays the production ports on the mirror"; rc6=0
-else GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=$?; fi
+GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=$?
 # references/race-rules.md (raceframe lane): ROM-vs-C oracle of the race-frame ports rf_*.c (0x800C0AC0,
 # 0x800C04CC, 0x800C00E0, 0x800DFBA0, 0x800DFB08, 0x8008C884) on dumps/load10/emu +
 # dumps/crash10/states (SKIP when absent) and designed perturbations; RACE_MUTATION=1 adds
 # the all-sites mutation check (rftest/mutate_rf.py).
-if native_mixed; then
-  native_defer "raceframe oracle (rftest) links rf_sound.c, whose rf_car_surface_layers is converted and reads the native state"
-  rc7=0
-else
 RF_MUTATION=${RACE_MUTATION:-0} GC_BUILD_DIR="${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}" bash "$D/rftest/run_rf.sh"; rc7=$?
-fi
 [ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && [ $rc5 -eq 0 ] && [ $rc6 -eq 0 ] && [ $rc7 -eq 0 ]

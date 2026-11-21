@@ -102,6 +102,29 @@ u32 *nat_cell(u32 n64);
 void *nat_ptr(u32 n64);
 void *nat_foreign_host(u32 n64);   /* host address of a registered foreign object, any N64 range (a pseudo local address); NULL if none */
 
+/* ---- live memory view: the native state is the game's memory (the switch; native_ser.c, "live memory view").
+ * nat_attach(rdram, scratch): the image becomes the residue (bytes no member or object holds) and the shadow stack the live scratch;
+ * nat_boot_import(): the roots take their first values from the residue (power-on data sections). From then on addresses are read and
+ * written through nat_mem_* (the accessors of pp_rt.h / core.c do it when PP_NATIVE_STATE is set). nat_mem_snapshot gives the image
+ * the game would see, for consumers that still read one (HLE renderer, mixer, hashing). */
+void nat_attach(u8 *rdram, u8 *scratch);
+int nat_is_attached(void);
+void nat_boot_import(void);
+void nat_attach_enable(void);   /* from here gc_mem_ops routes every accessor to the native state */
+u8 nat_mem_r8(u32 a);
+u16 nat_mem_r16(u32 a);
+u32 nat_mem_r32(u32 a);
+void nat_mem_w8(u32 a, u8 v);
+void nat_mem_w16(u32 a, u16 v);
+void nat_mem_w32(u32 a, u32 v);
+void nat_mem_read(u32 a, void *dst, u32 n);
+void nat_mem_write(u32 a, const void *src, u32 n);
+void nat_mem_zero(u32 a, u32 n);
+void nat_mem_copy(u32 d, u32 s, u32 n);
+void nat_mem_snapshot(u8 *dst);
+u32 nat_cells_mark(void);
+void nat_cells_flush(u32 mark);
+
 /* ---- address map */
 void *nat_map_host(u32 n64);                  /* N64 address -> native pointer (a token when the address is no member boundary) */
 u32 nat_map_n64(const void *p);               /* native pointer -> N64 address; faults when p is not a native object */

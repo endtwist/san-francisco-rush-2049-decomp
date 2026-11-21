@@ -53,10 +53,7 @@ else
   echo "SKIP lzss_check: no ROM ($ROMF)"
 fi
 rc3=0
-. "$G/native_branch.sh"
-if [ "${BOOT_SMOKE:-1}" = 1 ] && native_mixed; then
-  native_defer "playable smoke: the runner plays the production ports on the mirror, converted functions need the native state"
-elif [ "${BOOT_SMOKE:-1}" = 1 ]; then
+if [ "${BOOT_SMOKE:-1}" = 1 ]; then
   L=$("$ROOT/tools/playable/run" --fields 600 2>/dev/null | grep -E '^(SUMMARY|DIED)')
   echo "$L"
   echo "$L" | grep -q '^SUMMARY' || rc3=1

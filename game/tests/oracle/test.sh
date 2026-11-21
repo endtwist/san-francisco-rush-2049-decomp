@@ -32,7 +32,6 @@
 #      M64CTL (default $ROOT/dumps/m64ctl, else /tmp/m64ctl), W2CAP locate the big emulator dumps.
 #      GC_BUILD_DIR (default $TMPDIR/game-build) for build outputs.
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
-. "$GC_TREE/native_branch.sh"; native_defer_suite "wave-1 port oracle links the production library with the converted functions; converted functions read the native state, which only the diffcheck thunks fill"
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)

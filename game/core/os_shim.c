@@ -227,6 +227,13 @@ int gc_pi_read(u32 romOff, void* dst, u32 size)
 
 int gc_pi_dma_to_rdram(u32 romOff, u32 vAddr, u32 size)
 {
+    if (gc_mem_ops) {                    /* the native state's address view: read into a buffer, store through it */
+        u8* tmp = (u8*)malloc(size ? size : 1);
+        int rc = gc_pi_read(romOff, tmp, size);
+        if (rc == 0) gc_write(vAddr, tmp, size);
+        free(tmp);
+        return rc;
+    }
     return gc_pi_read(romOff, gc_ptr(vAddr, size), size);
 }
 

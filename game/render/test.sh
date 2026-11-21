@@ -56,7 +56,7 @@ fail=0
 pass() { echo "PASS $*"; }
 bad()  { echo "FAIL $*"; fail=1; }
 skip() { echo "SKIP $*"; }
-GC_TREE=${GC_TREE:-$(cd "$HERE/.." && pwd)}; . "$GC_TREE/native_branch.sh"
+GC_TREE=${GC_TREE:-$(cd "$HERE/.." && pwd)}
 
 make -s -C "$HERE" >/dev/null
 pass "build (librender.a, rdl_dump)"
@@ -253,8 +253,6 @@ if make -s -C "$HERE" live oracle >/dev/null 2>&1; then
     if grep -q "errors 0" "$OUT/live_tmem.txt" && [ $((t1-t0)) -le 1 ]; then pass "TMEM bound: stray LOADBLOCK state interprets in $((t1-t0)) s, 0 errors"
     else cat "$OUT/live_tmem.txt"; bad "TMEM bound ($((t1-t0)) s)"; fi
   fi
-elif native_mixed; then
-  skip "native branch: deferred to switch (live gfx-task oracle links the production ports with converted functions)"
 else
   bad "live/oracle build"
 fi
@@ -262,8 +260,7 @@ fi
 if make -s -C "$HERE" tmemtest >/dev/null 2>&1 && line=$("$B/test_tmem" | tail -1) && echo "$line" | grep -q '^PASS'; then pass "${line#PASS }"
 else echo "${line:-test_tmem did not build}"; bad "test_tmem (LOADTILE wrap)"; fi
 # 14b. the race-clock cases that claim trunc vs round each kill the mutant alone
-if native_mixed; then skip "native branch: deferred to switch (mutate_live --claims rebuilds the live oracle with the production ports)"
-elif OUT="$OUT" python3 "$ROOT/tools/render/mutate_live.py" --claims > "$OUT/mutate_claims.log" 2>&1; then pass "$(grep '^mutate_live --claims' "$OUT/mutate_claims.log")"
+if OUT="$OUT" python3 "$ROOT/tools/render/mutate_live.py" --claims > "$OUT/mutate_claims.log" 2>&1; then pass "$(grep '^mutate_live --claims' "$OUT/mutate_claims.log")"
 else tail -8 "$OUT/mutate_claims.log"; bad "mutate_live --claims (a _trunc case does not kill trunc -> round)"; fi
 # 16. draw-time HLE interpolation on archived consecutive live frames
 if make -s -C "$HERE" blendtest >/dev/null 2>&1; then
@@ -288,9 +285,7 @@ if make -s -C "$HERE" blendmid >/dev/null 2>&1; then
   done
 else bad "test_blend_mid build"; fi
 # 14. mutation (slow; opt-in)
-if [ "${1:-}" = "--mutation" ] && native_mixed; then
-  skip "native branch: deferred to switch (mutate_live)"
-elif [ "${1:-}" = "--mutation" ]; then
+if [ "${1:-}" = "--mutation" ]; then
   if OUT="$OUT" python3 "$ROOT/tools/render/mutate_live.py" > "$OUT/mutate_live.log" 2>&1; then pass "$(grep '^mutate_live' "$OUT/mutate_live.log")"
   else tail -5 "$OUT/mutate_live.log"; bad "mutate_live"; fi
 fi

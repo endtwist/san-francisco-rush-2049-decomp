@@ -25,6 +25,11 @@
 #include <zlib.h>
 #include "state.h"
 
+/* the native state (game/native/native_ser.c); weak: programs that link the boot code without it (the boot oracle) keep the mirror as the memory */
+__attribute__((weak)) void nat_attach(u8 *rdram, u8 *scratch);
+__attribute__((weak)) void nat_boot_import(void);
+__attribute__((weak)) void nat_attach_enable(void);
+
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
 
@@ -74,6 +79,18 @@ int boot_res_open(const char *dir)
     return 0;
 }
 
+/* bytes into the game's memory: the mirror before the native state is attached (power-on builds the image the state is imported from), the
+ * native state's address view after (gc_write goes through gc_mem_ops) */
+static int put_res(const GcResEntry *e, u32 off, u32 at, u32 n)
+{
+    if (!gc_mem_ops) return (long)gc_res_read(e, off, pp_p(at, n), n) == (long)n ? 0 : -1;
+    u8 *tmp = malloc(n ? n : 1);
+    long got = gc_res_read(e, off, tmp, n);
+    if (got == (long)n) gc_write(at, tmp, n);
+    free(tmp);
+    return got == (long)n ? 0 : -1;
+}
+
 /* load every `kind` section of `image` (relocated by dst - vram) */
 static long load_sections(const char *image, u32 vram, u32 dst, const char *logkind)
 {
@@ -84,7 +101,7 @@ static long load_sections(const char *image, u32 vram, u32 dst, const char *logk
         if (!strcmp(s->kind, "text") || !strcmp(s->kind, "ucode")) {
             pp_zero(at, s->size);                       /* code is not shipped */
         } else if (!strcmp(s->kind, "data") || !strcmp(s->kind, "ipl3")) {
-            if (gc_res_read(s, 0, pp_p(at, s->size), s->size) != s->size)
+            if (put_res(s, 0, at, s->size) != 0)
                 gc_fatal("boot: resources file data/%s (%s data section at 0x%08X, 0x%X bytes) missing or short",
                          s->file, image, s->vram, s->size);
             ctx();
@@ -128,6 +145,15 @@ int boot_res_power_on(void)
     pp_st_u32(0x80000300u, 1);
     ST(g_osRomBase, 0xB0000000u);
     ST(g_osMemSize, 0x00800000u);
+    /* The switch: the game's state is the native state of game/native. The image built above (the boot segment's data sections and the boot
+     * words) is imported into it once; from here on addresses go through the native state's address view and the mirror is only the residue
+     * (kernel objects, hardware words, heap bytes that are no record, display lists). */
+    if (!g_dev && nat_attach) {
+        pp_rt_init();
+        nat_attach(gc_rdram, pp_scratch);
+        nat_boot_import();
+        nat_attach_enable();
+    }
     return 0;
 }
 
@@ -179,7 +205,7 @@ long boot_res_load_by_rom(u32 rom, u32 dst, u32 maxlen)
     if (!e) return -1;
     long sz = gc_res_file_size(e);
     if (sz < 0 || (maxlen && (u32)sz > maxlen)) return -1;
-    if (dst && gc_res_read(e, 0, pp_p(dst, (u32)sz), (u32)sz) != sz) return -1;
+    if (dst && put_res(e, 0, dst, (u32)sz) != 0) return -1;
     ctx();
     gc_cart_log("res", rom, (u32)sz, dst, e->file);
     boot_stats.res_loads++;
@@ -199,9 +225,11 @@ long boot_res_consumed(u32 rom)
 int boot_res_pi_read(u32 rom, u32 dst, u32 len)
 {
     ctx();
-    int rc = gc_res_cart_read(rom, pp_p(dst, len), len);
+    u8 *bounce = gc_mem_ops ? malloc(len ? len : 1) : NULL;      /* the native state's address view has no host pointer to hand the reader */
+    int rc = gc_res_cart_read(rom, bounce ? bounce : pp_p(dst, len), len);
+    if (bounce) { if (rc == 0) gc_write(dst, bounce, len); free(bounce); }
     if (rc != 0 && g_dev && rom < gc_rom_size() && len <= gc_rom_size() - rom) {
-        memcpy(pp_p(dst, len), gc_rom_data() + rom, len);
+        gc_write(dst, gc_rom_data() + rom, len);
         gc_cart_log("ROM-IMAGE", rom, len, dst, "pi (development interpreter build)");
         return 0;
     }
