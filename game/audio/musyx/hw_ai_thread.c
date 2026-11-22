@@ -46,8 +46,8 @@ void pp_hw_ai_thread(void *argument)
     for (i = 1; i < hw.ai_buffer_count; i++) {
         ai_buffers[i].ptr = ai_buffers[i - 1].ptr + 768 * 1u;
     }
-    rom_bzero(ai_buffers[0].ptr, hw.ai_buffer_count * 768);
-    rom_osWritebackDCache(ai_buffers[0].ptr, hw.ai_buffer_count * 768);
+    memset(nat_map_host(ai_buffers[0].ptr), 0, (size_t)(hw.ai_buffer_count * 768));
+    osWritebackDCache(nat_map_host(ai_buffers[0].ptr), hw.ai_buffer_count * 768);
     hw.ai_playing_index = 0;
     osAiSetNextBuffer(ai_buffers[0].ptr, 768);
     stop = 0;

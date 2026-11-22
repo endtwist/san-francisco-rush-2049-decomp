@@ -1,5 +1,5 @@
 /*
- * hw_codebook_fetch — MusyX hardware layer: returns the RDRAM copy of a
+ * hw_codebook_fetch — MusyX hardware layer: returns the cached copy of a
  * sample's ADPCM codebook.
  *
  * `id` is the codebook's ROM address (the word the sample directory holds: a SampleSource word of nl_samplebank.h, kept as the cache key and

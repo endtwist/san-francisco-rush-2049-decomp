@@ -26,7 +26,7 @@ void pp_hw_codebook_cache_init(s32 count)
     MX_CHECK_COUNT(count, audio_buffer_nodes);
     unk_80038338 = nat_map_host(mx_alloc((u32)count * 20u, 0));
     unk_8003833C = mx_alloc((u32)(count * 256), 0);
-    rom_osInvalDCache(unk_8003833C, count * 256);
+    osInvalDCache(nat_map_host(unk_8003833C), count * 256);
     active = NULL;
     freel = unk_80038338;
     nodes = (heap_8010FC80_1920 *)unk_80038338;
