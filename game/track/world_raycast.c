@@ -20,6 +20,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_u5.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
 #undef world_raycast /* rom_calls.h: the registry call macro of this function */
@@ -201,6 +202,31 @@ u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPo
         if (node == 0)
             return 0;
     }
+}
+
+/* the ray on the loaded track with native vectors: the collision grid, the polygon table and the lists are gathered as typed views; `end` and
+ * `mat` are mapped for the callees that name them by address for the length of the call */
+u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType)
+{
+    u32 gbase = g_grid_base;
+    s32 gcount = nt_grid_count();
+    QNode *grid = nt_get_grid(gbase, gcount);
+    u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
+    s32 pcount = nt_poly_count();
+    CollPoly *polys = nt_get_polys(pbase, pcount);
+    u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
+    u32 hit;
+
+    nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
+    nat_local_addr(end, 3 * sizeof(f32));
+    nat_local_addr(mat, 9 * sizeof(f32));
+    hit = world_raycast(grid, gcount, gbase, polys, pcount, pbase, lists, start, end, mat, radius, snap, skipType);
+    nat_local_release(end);
+    nat_local_release(mat);
+    free(grid);
+    free(polys);
+    free(lists);
+    return hit;
 }
 
 PPRet pp_thunk_world_raycast(const PPArg *a)
