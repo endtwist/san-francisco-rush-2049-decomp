@@ -21,6 +21,8 @@
 #include "rom_calls.h"
 #undef RemoveBlit
 void RemoveBlit(Blit *blit);
+#undef split_views_setup_2p_narrow   /* the converted function, called directly */
+s32 split_views_setup_2p_narrow(s32 players);
 s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_finish_state_alt(void);

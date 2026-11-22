@@ -15,6 +15,8 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#undef split_views_setup_2p_narrow   /* the converted function, called directly */
+s32 split_views_setup_2p_narrow(s32 players);
 void pp_car_sound_reset(s16 arg0);
 #undef race_teardown   /* rom_calls.h names the callers' macro; this file defines the function */
 #undef RemoveBlit

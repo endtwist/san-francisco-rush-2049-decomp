@@ -15,8 +15,14 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef autoshift   /* rom_calls.h: the registry call macro of this function */
+#undef find_best_gear
+#undef upshift
+#undef downshift
 
 void autoshift(Car *car);
+void find_best_gear(Car *m, f32 limit, f32 unused);
+void upshift(Car *car);
+void downshift(Car *car);
 
 void autoshift(Car *car)
 {
@@ -27,18 +33,16 @@ void autoshift(Car *car)
     f32 up = gain * params->unk_AC * fact;
     f32 down = gain * params->unk_B0 * fact;
     s16 cmd = car->commandgear;
-    u32 addr;
     if (cmd == 0 || cmd == -1) {
         car->gear_3F4 = cmd;
         return;
     }
-    addr = nat_map_n64(car);
     if (car->gear_3F4 == 0 || car->gear_3F4 == -1)
-        find_best_gear(addr, up, down);
+        find_best_gear(car, up, down);
     if (car->engangvel > up)
-        upshift(addr);
+        upshift(car);
     if (car->engangvel < down)
-        downshift(addr);
+        downshift(car);
 }
 
 PPRet pp_thunk_autoshift(const PPArg *a)

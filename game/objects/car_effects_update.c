@@ -25,6 +25,8 @@
 #include "native/nat_stage.h"
 #include "render/car_native.h"
 #include "crash/crash.h"
+#include "rom_calls.h"
+#undef car_skids_update   /* the converted function, called directly */
 void car_skids_update(s32 slot);
 
 void pp_car_effects_update(s16 player);

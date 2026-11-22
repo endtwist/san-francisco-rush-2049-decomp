@@ -1572,7 +1572,6 @@ root	car_paint_green		0x80111655	0	1	52	1	be	u8				1000000
 root	arr_8011168C		0x8011168C	0	1	13	1	be	s8				4
 root	car_paint_blue		0x80111699	0	1	52	1	be	s8				1000000
 root	car_tunes		0x801116D0	0	44	3	44	be	struct	CarTuning			
-root	unk_801116D0		0x801116D0	0	40	1	40	be	struct	unk_801116D0_t			
 root	tune_table		0x801116D4	0	44	2	44	be	struct	tune_table_t			
 root	arr_80111754		0x80111754	0	4	6	4	be	f32				4
 root	arr_8011176C		0x8011176C	0	4	6	4	be	s32				2
@@ -1615,9 +1614,9 @@ root	unk_80114160		0x80114160	0	4	1	4	be	f32				2
 root	unk_80114164		0x80114164	0	4	1	4	be	f32				2
 root	unk_80114168		0x80114168	0	4	1	4	be	f32				2
 root	arr_8011416C		0x8011416C	0	4	3	4	be	f32				2
-root	arr_80114178		0x80114178	0	4	3	4	be	f32				2
-root	arr_80114184		0x80114184	0	224	1	224	be	struct	arr_80114184_t			
-root	arr_80114188		0x80114188	0	224	1	224	be	struct	arr_80114188_t			
+root	gravity_gear_scale		0x80114178	0	4	3	4	be	f32				1000000
+root	phys_angdrag_airborne		0x80114184	0	4	1	4	be	f32				1000000
+root	phys_angdrag_enabled		0x80114188	0	4	1	4	be	f32				1000000
 root	c_identity		0x8011418C	0	224	1	224	be	struct	c_identity_t			
 root	arr_80114190		0x80114190	0	224	1	224	be	struct	arr_80114190_t			
 root	arr_80114194		0x80114194	0	224	1	224	be	struct	arr_80114194_t			
@@ -2293,10 +2292,10 @@ root	crash_corner_cut_4		0x801243A4	0	4	1	4	be	f32				1000000
 root	crash_corner_cut_3		0x801243A8	0	4	1	4	be	f32				1000000
 root	crash_roof_up_slow		0x801243AC	0	4	1	4	be	f32				1000000
 root	crash_roof_up_fast		0x801243B0	0	4	1	4	be	f32				1000000
-root	unk_801243B4		0x801243B4	0	4	1	4	be	f32				1
-root	unk_801243B8		0x801243B8	0	4	1	4	be	f32				1
-root	unk_801243BC		0x801243BC	0	4	1	4	be	f32				1
-root	unk_801243C0		0x801243C0	0	4	1	4	be	f32				1
+root	phys_vel_zero_throttle		0x801243B4	0	4	1	4	be	f32				1000000
+root	phys_vel_zero_eps		0x801243B8	0	4	1	4	be	f32				1000000
+root	phys_angvel_damping		0x801243BC	0	4	1	4	be	f32				1000000
+root	phys_yaw_gain_fast		0x801243C0	0	4	1	4	be	f32				1000000
 root	unk_801243CC		0x801243CC	0	4	1	4	be	f32				1
 root	unk_801243D0		0x801243D0	0	4	1	4	be	f32				1
 root	unk_801243D4		0x801243D4	0	4	1	4	be	f32				1
@@ -14675,121 +14674,121 @@ member	Car	topscrape_641_	0x641	1613	1	1	1	be	s8		topscrape_641:u8	rec rr+rushth
 member	Car	thumpflag_642_	0x642	1614	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
 member	Car	last_collision_kind	0x643	1615	1	1	1	be	s8			rec H2	13
 member	Car	collision_mask	0x644	1616	2	1	2	be	s16			rec H2	13
-member	Car	unk_648	0x648	1620	4	1	4	be	u32			rec H2+low-demoted	3
-member	Car	unk_64c	0x64C	1624	4	1	4	be	f32			rec H2	3
-member	Car	forceavg	0x650	1628	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	colrad	0x654	1632	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	shifttime	0x658	1636	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	bog_state	0x65C	1640	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	raw_660	0x660	1644	4	1	4	be	f32			view bytes	0
-member	Car	unk_664	0x664	1648	4	1	4	be	f32			rec H2	3
-member	Car	raw_668	0x668	1652	4	1	4	be	f32			view bytes	0
-member	Car	resurrect_pos_x_66C	0x66C	1656	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_pos_y_670	0x670	1660	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_pos_z_674	0x674	1664	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_00	0x678	1668	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_01	0x67C	1672	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_02	0x680	1676	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_10	0x684	1680	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_11	0x688	1684	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_12	0x68C	1688	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_20	0x690	1692	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_21	0x694	1696	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_22	0x698	1700	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	quat_start	0x69C	1704	4	4	4	be	f32			heap_types.spec	20
-member	Car	quat_end	0x6AC	1720	4	4	4	be	f32			heap_types.spec	20
-member	Car	speed	0x6BC	1736	4	1	4	be	s32			decomp struct field Vehicle2056.speed (port generator comment)	2
-member	Car	resurrect_velocity	0x6C0	1740	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	respawn	0x6C4	1744	2	1	2	be	s16			ours race/race.h:89 (CAR_RESPAWN)	28
-member	Car	resurrect_time	0x6C8	1748	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	state_6CC	0x6CC	1752	1	1	1	be	s8			decomp struct field Vehicle2056.state (port generator comment)	3
-member	Car	index	0x6CD	1753	1	1	1	be	s8			rec H5	13
-member	Car	camera	0x6D0	1754	2	1	2	be	s16			decomp struct field Vehicle2056.camera (port generator comment)	6
-member	Car	init_pos	0x6D4	1756	4	3	4	be	f32			heap_types.spec	20
-member	Car	inituv_0	0x6E0	1768	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_1	0x6E4	1772	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_2	0x6E8	1776	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_3	0x6EC	1780	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_4	0x6F0	1784	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_5	0x6F4	1788	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_6	0x6F8	1792	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_7	0x6FC	1796	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_8	0x700	1800	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	grid_pos_x	0x704	1804	4	1	4	be	f32			rec H2	13
-member	Car	grid_pos_y	0x708	1808	4	1	4	be	f32			rec H2	13
-member	Car	grid_pos_z	0x70C	1812	4	1	4	be	f32			rec H2	13
-member	Car	fastin_lasttime	0x710	1816	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	clock	0x714	1820	4	1	4	be	f32			decomp struct field Vehicle2056.clock (port generator comment)	22
-member	Car	fastin_modeltime	0x718	1824	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	selected	0x71C	1828	2	1	2	be	s16			decomp struct field Vehicle2056.selected (port generator comment)	16
-member	Car	steer	0x720	1832	4	1	4	be	f32			ours input/input.h:103 (IN_CAR_STEER)	21
-member	Car	mainin_clutch	0x724	1836	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brake_728	0x728	1840	4	1	4	be	f32			ours input/input.h:104 (IN_CAR_BRAKE)	29
-member	Car	gas	0x72C	1844	4	1	4	be	f32			ours input/input.h:105 (IN_CAR_GAS)	29
-member	Car	gear_730	0x730	1848	1	1	1	be	s8			ours input/input.h:106 (IN_CAR_GEAR)	34
-member	Car	flagB	0x731	1849	1	1	1	be	s8			decomp struct field Model.flagB (port generator comment)	13
-member	Car	flagA	0x732	1850	1	1	1	be	s8			decomp struct field Model.flagA (port generator comment)	14
-member	Car	unk_734	0x734	1852	4	1	4	be	f32				2
-member	Car	unk_738	0x738	1856	4	1	4	be	f32				2
-member	Car	unk_73C	0x73C	1860	4	1	4	be	f32				2
-member	Car	unk_740	0x740	1864	4	1	4	be	f32				2
-member	Car	unk_744	0x744	1868	4	1	4	be	f32				2
-member	Car	unk_748	0x748	1872	4	1	4	be	f32				2
-member	Car	unk_74C	0x74C	1876	4	1	4	be	f32				2
-member	Car	unk_750	0x750	1880	4	1	4	be	f32				2
-member	Car	unk_754	0x754	1884	4	1	4	be	f32				2
-member	Car	mph_758_	0x758	1888	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	wheelHeight_vj_wheelHeight	0x75C	1892	4	1	4	be	f32			decomp struct field .wheelHeight (port generator comment)	7
-member	Car	unk_760	0x760	1896	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	unk_764	0x764	1900	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	unk_768	0x768	1904	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	airdist_76C	0x76C	1908	4	4	4	be	f32			decomp struct field .airdist[1] (port generator comment)	6
-member	Car	reckon_RWV_x	0x77C	1924	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWV_y	0x780	1928	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWV_z	0x784	1932	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_x	0x788	1936	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_y	0x78C	1940	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_z	0x790	1944	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckonRWR	0x794	1948	4	3	4	be	f32			N1.tsv	21
-member	Car	reckon_UV_00	0x7A0	1960	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_01	0x7A4	1964	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_02	0x7A8	1968	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_10	0x7AC	1972	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_11	0x7B0	1976	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_12	0x7B4	1980	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_20_7B8	0x7B8	1984	4	1	4	be	f32		unk_0:u32	rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_21	0x7BC	1988	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_22	0x7C0	1992	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	path_node	0x7C4	1996	2	1	2	be	s16			N2.tsv	8
-member	Car	slot_7C6	0x7C6	1998	2	1	2	be	s16			rushtherock game/modeldat.h (MODELDAT)	100
-member	Car	in_game_7C8	0x7C8	2000	2	1	2	be	s16			N1.tsv	20
-member	Car	s7CA	0x7CA	2002	2	1	2	be	s16			decomp struct field HudRec.s7CA (port generator comment)	22
-member	Car	kind	0x7CC	2004	1	1	1	be	s8			ours race/race.h:92 (CAR_KIND)	43
-member	Car	tune	0x7CD	2005	1	1	1	be	s8			decomp struct field .tune (port generator comment)	4
-member	Car	variant	0x7CE	2006	1	1	1	be	s8			decomp struct field .variant (port generator comment)	4
-member	Car	style	0x7CF	2007	1	1	1	be	s8			decomp struct field .style (port generator comment)	4
-member	Car	rpm	0x7D0	2008	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	flags	0x7D4	2012	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
-member	Car	stuck_time	0x7D8	2016	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	laparmed	0x7DC	2020	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
-member	Car	data_valid_7DD_	0x7DD	2021	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	avoid_ok	0x7DE	2022	1	1	1	be	s8			N12.tsv	8
-member	Car	hide_car_7DF_	0x7DF	2023	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	force	0x7E0	2024	2	1	2	be	s16			decomp struct field Vehicle2056.force (port generator comment)	1
-member	Car	last_cp	0x7E2	2026	2	1	2	be	s16			ours race/race.h:95 (CAR_LAST_CP)	26
-member	Car	next_cp	0x7E4	2028	2	1	2	be	s16			ours race/race.h:96 (CAR_NEXT_CP)	19
-member	Car	drone_target	0x7E6	2030	2	1	2	be	s16			decomp struct field .drone_target (port generator comment)	8
-member	Car	laps_7E8	0x7E8	2032	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	25
-member	Car	cp_side	0x7E9	2033	1	1	1	be	s8			ours race/race.h:98 (CAR_CP_SIDE)	4
-member	Car	done_a	0x7EA	2034	1	1	1	be	s8			ours race/race.h:99 (CAR_DONE_A)	9
-member	Car	done_b	0x7EB	2035	1	1	1	be	s8			ours race/race.h:100 (CAR_DONE_B)	13
-member	Car	drone_scale_7EC	0x7EC	2036	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	time_boost	0x7F0	2040	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	time_fudge_7F4_	0x7F4	2044	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	level_vj_level	0x7F8	2048	4	1	4	be	f32			decomp struct field Car.level (port generator comment)	10
-member	Car	wheel_b	0x7FC	2052	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_b (port generator comment)	3
-member	Car	wheel_c	0x800	2056	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_c (port generator comment)	3
-member	Car	wheel_d	0x804	2060	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_d (port generator comment)	3
+member	Car	unk_648	0x648	1624	4	1	4	be	ptr	CollPoly		rec H2+low-demoted	3
+member	Car	unk_64c	0x64C	1632	4	1	4	be	f32			rec H2	3
+member	Car	forceavg	0x650	1636	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	colrad	0x654	1640	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	shifttime	0x658	1644	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	bog_state	0x65C	1648	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	raw_660	0x660	1652	4	1	4	be	f32			view bytes	0
+member	Car	unk_664	0x664	1656	4	1	4	be	f32			rec H2	3
+member	Car	raw_668	0x668	1660	4	1	4	be	f32			view bytes	0
+member	Car	resurrect_pos_x_66C	0x66C	1664	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_pos_y_670	0x670	1668	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_pos_z_674	0x674	1672	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_00	0x678	1676	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_01	0x67C	1680	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_02	0x680	1684	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_10	0x684	1688	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_11	0x688	1692	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_12	0x68C	1696	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_20	0x690	1700	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_21	0x694	1704	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_22	0x698	1708	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	quat_start	0x69C	1712	4	4	4	be	f32			heap_types.spec	20
+member	Car	quat_end	0x6AC	1728	4	4	4	be	f32			heap_types.spec	20
+member	Car	speed	0x6BC	1744	4	1	4	be	s32			decomp struct field Vehicle2056.speed (port generator comment)	2
+member	Car	resurrect_velocity	0x6C0	1748	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	respawn	0x6C4	1752	2	1	2	be	s16			ours race/race.h:89 (CAR_RESPAWN)	28
+member	Car	resurrect_time	0x6C8	1756	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	state_6CC	0x6CC	1760	1	1	1	be	s8			decomp struct field Vehicle2056.state (port generator comment)	3
+member	Car	index	0x6CD	1761	1	1	1	be	s8			rec H5	13
+member	Car	camera	0x6D0	1762	2	1	2	be	s16			decomp struct field Vehicle2056.camera (port generator comment)	6
+member	Car	init_pos	0x6D4	1764	4	3	4	be	f32			heap_types.spec	20
+member	Car	inituv_0	0x6E0	1776	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_1	0x6E4	1780	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_2	0x6E8	1784	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_3	0x6EC	1788	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_4	0x6F0	1792	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_5	0x6F4	1796	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_6	0x6F8	1800	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_7	0x6FC	1804	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_8	0x700	1808	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	grid_pos_x	0x704	1812	4	1	4	be	f32			rec H2	13
+member	Car	grid_pos_y	0x708	1816	4	1	4	be	f32			rec H2	13
+member	Car	grid_pos_z	0x70C	1820	4	1	4	be	f32			rec H2	13
+member	Car	fastin_lasttime	0x710	1824	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	clock	0x714	1828	4	1	4	be	f32			decomp struct field Vehicle2056.clock (port generator comment)	22
+member	Car	fastin_modeltime	0x718	1832	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	selected	0x71C	1836	2	1	2	be	s16			decomp struct field Vehicle2056.selected (port generator comment)	16
+member	Car	steer	0x720	1840	4	1	4	be	f32			ours input/input.h:103 (IN_CAR_STEER)	21
+member	Car	mainin_clutch	0x724	1844	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brake_728	0x728	1848	4	1	4	be	f32			ours input/input.h:104 (IN_CAR_BRAKE)	29
+member	Car	gas	0x72C	1852	4	1	4	be	f32			ours input/input.h:105 (IN_CAR_GAS)	29
+member	Car	gear_730	0x730	1856	1	1	1	be	s8			ours input/input.h:106 (IN_CAR_GEAR)	34
+member	Car	flagB	0x731	1857	1	1	1	be	s8			decomp struct field Model.flagB (port generator comment)	13
+member	Car	flagA	0x732	1858	1	1	1	be	s8			decomp struct field Model.flagA (port generator comment)	14
+member	Car	unk_734	0x734	1860	4	1	4	be	f32				2
+member	Car	unk_738	0x738	1864	4	1	4	be	f32				2
+member	Car	unk_73C	0x73C	1868	4	1	4	be	f32				2
+member	Car	unk_740	0x740	1872	4	1	4	be	f32				2
+member	Car	unk_744	0x744	1876	4	1	4	be	f32				2
+member	Car	unk_748	0x748	1880	4	1	4	be	f32				2
+member	Car	unk_74C	0x74C	1884	4	1	4	be	f32				2
+member	Car	unk_750	0x750	1888	4	1	4	be	f32				2
+member	Car	unk_754	0x754	1892	4	1	4	be	f32				2
+member	Car	mph_758_	0x758	1896	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	wheelHeight_vj_wheelHeight	0x75C	1900	4	1	4	be	f32			decomp struct field .wheelHeight (port generator comment)	7
+member	Car	unk_760	0x760	1904	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	unk_764	0x764	1908	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	unk_768	0x768	1912	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	airdist_76C	0x76C	1916	4	4	4	be	f32			decomp struct field .airdist[1] (port generator comment)	6
+member	Car	reckon_RWV_x	0x77C	1932	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWV_y	0x780	1936	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWV_z	0x784	1940	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_x	0x788	1944	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_y	0x78C	1948	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_z	0x790	1952	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckonRWR	0x794	1956	4	3	4	be	f32			N1.tsv	21
+member	Car	reckon_UV_00	0x7A0	1968	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_01	0x7A4	1972	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_02	0x7A8	1976	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_10	0x7AC	1980	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_11	0x7B0	1984	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_12	0x7B4	1988	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_20_7B8	0x7B8	1992	4	1	4	be	f32		unk_0:u32	rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_21	0x7BC	1996	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_22	0x7C0	2000	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	path_node	0x7C4	2004	2	1	2	be	s16			N2.tsv	8
+member	Car	slot_7C6	0x7C6	2006	2	1	2	be	s16			rushtherock game/modeldat.h (MODELDAT)	100
+member	Car	in_game_7C8	0x7C8	2008	2	1	2	be	s16			N1.tsv	20
+member	Car	s7CA	0x7CA	2010	2	1	2	be	s16			decomp struct field HudRec.s7CA (port generator comment)	22
+member	Car	kind	0x7CC	2012	1	1	1	be	s8			ours race/race.h:92 (CAR_KIND)	43
+member	Car	tune	0x7CD	2013	1	1	1	be	s8			decomp struct field .tune (port generator comment)	4
+member	Car	variant	0x7CE	2014	1	1	1	be	s8			decomp struct field .variant (port generator comment)	4
+member	Car	style	0x7CF	2015	1	1	1	be	s8			decomp struct field .style (port generator comment)	4
+member	Car	rpm	0x7D0	2016	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	flags	0x7D4	2020	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
+member	Car	stuck_time	0x7D8	2024	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	laparmed	0x7DC	2028	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
+member	Car	data_valid_7DD_	0x7DD	2029	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	avoid_ok	0x7DE	2030	1	1	1	be	s8			N12.tsv	8
+member	Car	hide_car_7DF_	0x7DF	2031	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	force	0x7E0	2032	2	1	2	be	s16			decomp struct field Vehicle2056.force (port generator comment)	1
+member	Car	last_cp	0x7E2	2034	2	1	2	be	s16			ours race/race.h:95 (CAR_LAST_CP)	26
+member	Car	next_cp	0x7E4	2036	2	1	2	be	s16			ours race/race.h:96 (CAR_NEXT_CP)	19
+member	Car	drone_target	0x7E6	2038	2	1	2	be	s16			decomp struct field .drone_target (port generator comment)	8
+member	Car	laps_7E8	0x7E8	2040	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	25
+member	Car	cp_side	0x7E9	2041	1	1	1	be	s8			ours race/race.h:98 (CAR_CP_SIDE)	4
+member	Car	done_a	0x7EA	2042	1	1	1	be	s8			ours race/race.h:99 (CAR_DONE_A)	9
+member	Car	done_b	0x7EB	2043	1	1	1	be	s8			ours race/race.h:100 (CAR_DONE_B)	13
+member	Car	drone_scale_7EC	0x7EC	2044	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	time_boost	0x7F0	2048	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	time_fudge_7F4_	0x7F4	2052	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	level_vj_level	0x7F8	2056	4	1	4	be	f32			decomp struct field Car.level (port generator comment)	10
+member	Car	wheel_b	0x7FC	2060	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_b (port generator comment)	3
+member	Car	wheel_c	0x800	2064	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_c (port generator comment)	3
+member	Car	wheel_d	0x804	2068	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_d (port generator comment)	3
 member	cars_8014A250_t	sviscode	0x61C	0	2	1	2	be	u16			N1.tsv	3
 member	car_base_t	suspension	0x5CC	0	4	1	4	be	f32			decomp struct field Model2056.suspension (port generator comment)	1
 member	cameras_t	pos	0x24	0	4	1	4	be	f32			decomp struct field .pos (port generator comment)	2
@@ -19957,13 +19956,15 @@ member	CarSpec	clutchmaxt	0xA8	168	4	1	4	be	f32			heap_types.spec	20
 member	CarSpec	unk_AC	0xAC	172	4	1	4	be	f32			heap_types.spec	20
 member	CarSpec	unk_B0	0xB0	176	4	1	4	be	f32			heap_types.spec	20
 member	TireDesc	v	0x0	0	4	6	4	be	f32			heap_types.spec	20
-member	CarTuning	unk_8	0x8	0	4	1	4	be	f32			heap_types.spec	20
-member	CarTuning	unk_C	0xC	4	4	1	4	be	f32			heap_types.spec	20
-member	CarTuning	clutch_gain	0x10	8	4	1	4	be	f32			heap_types.spec	20
-member	CarTuning	unk_14	0x14	12	4	1	4	be	f32			heap_types.spec	20
-member	CarTuning	unk_18	0x18	16	4	1	4	be	f32			heap_types.spec	20
-member	CarTuning	unk_1C	0x1C	20	4	1	4	be	f32			heap_types.spec	20
-member	CarTuning	scale	0x20	24	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	rear_blend	0x0	0	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	unk_8	0x8	4	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	unk_C	0xC	8	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	clutch_gain	0x10	12	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	unk_14	0x14	16	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	unk_18	0x18	20	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	unk_1C	0x1C	24	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	scale	0x20	28	4	1	4	be	f32			heap_types.spec	20
+member	CarTuning	drift_gain	0x24	32	4	1	4	be	f32			heap_types.spec	20
 member	GearRatios	v	0x0	0	4	48	4	be	f32			heap_types.spec	20
 member	TorqueFactorRow	factor	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	TorqueCurve	v	0x0	0	2	120	2	be	s16			heap_types.spec	20
@@ -42200,8 +42201,6 @@ member	unk_801104B8_t	unk_DC_	0xDC	104	4	1	4	be	f32		unk_DF:u8@0,unk_DE:u8@1,unk
 member	unk_801104B8_t	unk_E0_	0xE0	108	4	1	4	be	f32		unk_E3:u8@0,unk_E2:u8@1,unk_E1:u8@2,unk_E0:u8@3	access trace	660
 member	unk_801104B8_t	unk_E4_	0xE4	112	4	1	4	be	f32		unk_E7:u8@0,unk_E6:u8@1,unk_E5:u8@2,unk_E4:u8@3	access trace	663
 member	unk_801104B8_t	unk_E8_	0xE8	116	4	1	4	be	f32		unk_EB:u8@0,unk_EA:u8@1,unk_E9:u8@2,unk_E8:u8@3	access trace	663
-member	unk_801116D0_t	unk_0	0x0	0	4	1	4	be	f32			access trace	301630
-member	unk_801116D0_t	unk_24	0x24	4	4	1	4	be	f32			access trace	55321
 member	unk_801140F4_t	unk_0	0x0	0	4	1	4	be	u32			access trace	6300
 member	unk_801140F4_t	unk_5	0x5	4	1	1	1	be	u8			access trace	1
 member	unk_801140F4_t	unk_6	0x6	6	2	1	2	be	u16			access trace	1

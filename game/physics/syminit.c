@@ -7,7 +7,7 @@
  *
  * ROM: 0x800D11BC (140 bytes)
  * Native: takes the car (cars[]). road is converted (pa_phase_a.c): the end state calls it directly, the harness replays the registry call;
- * initialize and positions are registry calls with the car's N64 address until they are converted.
+ * initialize and positions are called directly with the car.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -15,20 +15,24 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 
+#undef initialize
+#undef positions
+void initialize(Car *car);
+void positions(Car *m);
 void pp_syminit(Car *car);
 void (road)(Car *car);
 
 /* syminit @ 0x800D11BC */
 void pp_syminit(Car *car)
 {
-    initialize(nat_map_n64(car));
+    initialize(car);
     car->steer = 0.0f;
     car->mainin_clutch = 0.0f;
     car->brake_728 = 0.0f;
     car->gas = 1.0f;
     car->gear_730 = 1;
     (road)(car);
-    positions(nat_map_n64(car));
+    positions(car);
     car->rpm = (s16)pp_f2i_s32((car->engangvel * unk_8012416C) * unk_80124170);
 }
 

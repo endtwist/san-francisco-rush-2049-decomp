@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
 #include "rom_calls.h"
+#undef path_point_next   /* the converted function, called directly */
 
 /* a route point with its speed byte */
 typedef struct RoutePtW { s16 x, y, z; u8 speed; } RoutePtW;
@@ -31,6 +32,7 @@ typedef struct RoutePtW { s16 x, y, z; u8 speed; } RoutePtW;
 #define ROUTE_PTS_MAX 32768
 
 void gate_path_lengths_compute(const RoutePtW *pts);
+s16 path_point_next(s16 point, s16 path);
 
 /* the weighted length of the segment from point a to point b */
 static f32 segment_time(const RoutePtW *pts, s32 a, s32 b)

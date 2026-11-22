@@ -13,8 +13,10 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef car_orientation_renormalize   /* rom_calls.h: the registry call macro of this function */
+#undef vec3_inv_len
 
 void car_orientation_renormalize(Car *car);
+f32 pp_vec3_inv_len(const f32 *v);
 
 #define K_RENORM 0x1.001062p+0f   /* 0x80124118, 0x8012411C, 0x80124120: the same word */
 
@@ -28,7 +30,7 @@ void car_orientation_renormalize(Car *car)
     int i;
 
     for (i = 0; i < 3; i++) {
-        f32 k = vec3_inv_len(nat_map_n64(rows[i][0])) * K_RENORM;
+        f32 k = pp_vec3_inv_len(rows[i][0]) * K_RENORM;
         *rows[i][0] = *rows[i][0] * k;
         *rows[i][1] = *rows[i][1] * k;
         *rows[i][2] = *rows[i][2] * k;

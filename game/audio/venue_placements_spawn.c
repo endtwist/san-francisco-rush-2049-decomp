@@ -35,6 +35,8 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#undef movcoll_disable_tag   /* the converted function, called directly */
+void movcoll_disable_tag(u32 id);
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"

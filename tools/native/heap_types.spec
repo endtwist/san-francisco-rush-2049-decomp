@@ -869,6 +869,7 @@ struct TireDesc 24
   v 0 f32[6]
 root tire_descs 0x8011F814 TireDesc 2
 struct CarTuning 44
+  rear_blend  0x0 f32
   unk_8        0x8 f32
   unk_C        0xC f32
   clutch_gain 0x10 f32
@@ -876,6 +877,7 @@ struct CarTuning 44
   unk_18      0x18 f32
   unk_1C      0x1C f32
   scale       0x20 f32
+  drift_gain  0x24 f32
 root car_tunes 0x801116D0 CarTuning 3
 ptrfield Car 0 CarSpec
 ptrfield Car 4 CarTuning
@@ -894,6 +896,8 @@ struct TorqueCurve 240
   v 0 s16[120]
 root torque_curve 0x8011F724 TorqueCurve 1
 ptrfield Car 0x40C TorqueCurve
+#   the face the car is pushing against (rest2 L09: set by phys_wheel_force, read by phys_phase_b and surface_push_apply; was a word)
+ptrfield Car 0x648 CollPoly
 #   the car record bytes steer_constants and skid_quad_init use that no port touched in the sessions: the second steering constant
 #   (steer_constants writes it) and the wheel heights of the rear wheels (skid_quad_init)
 field Car 0x3C8 f32 unk_3C8
@@ -3983,3 +3987,12 @@ extend arr_80116DE4
   text_a 2 u8[4]
   text_b 6 u8[4]
   parts 12 ptr[5] Blit
+# ---- rest2 L09: the constants the car physics phases C, D and G read (hand ports on the mirror before), named for what they set:
+#   the rear tires'' z-force blend of the tuning record is CarTuning.rear_blend (+0x0), the slide correction of phase D is CarTuning.drift_gain (+0x24)
+global phys_vel_zero_throttle 0x801243B4 f32
+global phys_vel_zero_eps 0x801243B8 f32
+global phys_angvel_damping 0x801243BC f32
+global phys_yaw_gain_fast 0x801243C0 f32
+global phys_angdrag_airborne 0x80114184 f32
+global phys_angdrag_enabled 0x80114188 f32
+global gravity_gear_scale 0x80114178 f32 3

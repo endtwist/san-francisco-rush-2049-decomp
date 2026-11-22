@@ -10,8 +10,7 @@
  * dc-vary: 8014A640=41A80000; 8014AE48=41A80000; 8014B650=41A80000; 8014BE58=41A80000; 8014C660=41A80000; 8014CE68=41A80000
  * Native: the slot is a CarSlot of the car's table (state, handle = the scene node, index = the car), the car a CarData of game_car[] and its
  * physics record a Car of cars[]; the effect node's transform is an Xform (the node's object word, mapped by the address map). The scene
- * node calls, LookInDir, mat3_scale and model_part_set are registry calls on addresses until they are called directly; the matrix and the
- * direction they work on are the node's own Xform, so the call arguments are the addresses the address map gives it. The unconverted code
+ * node calls, LookInDir and mat3_scale are called directly on the node's own Xform; model_part_set stays a registry call (its record list is read at an N64 address). The unconverted code
  * returns from the update with the node shown and the frame set, or hides the node and sets state -1 (the label `reload`): the structured
  * form carries that as the fall-through after the if.
  */
@@ -21,6 +20,15 @@
 #include "native/nat.h"
 #include "render/car_native.h"
 #include "rom_calls.h"
+#undef scene_node_show   /* the converted functions, called directly */
+#undef scene_node_hide
+#undef LookInDir
+#undef mat3_scale
+
+void scene_node_show(s32 node, s32 mode, u32 views);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
 static s32 pp_visual_show_set(s32 flag, const CarSlot *slot);
 static s32 pp_rand(void);
@@ -59,7 +67,7 @@ static f32 pp_Random(f32 max)
 /* the transform record of a scene node: its object word, a 3x3 matrix followed by the position */
 static Xform *pp_model_mat(s16 idx)
 {
-    return (Xform *)nat_map_host(nat_map_n64(NAT_AT(models, idx).obj));
+    return NAT_AT(models, idx).obj;
 }
 
 /* puts the node at (x, y, z) as a direction for LookInDir (which reads it at the position words and writes the matrix), then sets the position (nx, ny, nz) */
@@ -71,7 +79,7 @@ static void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32
     v->pos_x = x;
     v->pos_y = y;
     v->pos_z = z;
-    LookInDir(nat_map_n64(&v->pos_x), nat_map_n64(v));
+    LookInDir(&v->pos_x, (f32 (*)[3])v->m);
     v->pos_x = nx;
     v->pos_y = ny;
     v->pos_z = nz;
@@ -87,7 +95,7 @@ static void pp_spark_place(CarSlot *slot, const CarData *car, f32 nx, f32 ny, f3
     t = (s16)pp_f2i_s32(cars[nat_idx(slot->index, 6)].magvel_3F0);
     if (t < 100) {
         m = pp_model_mat(slot->handle);
-        mat3_scale(nat_map_n64(m), nat_map_n64(m), (f32)t / 1.0e2f);
+        mat3_scale((const f32 (*)[3])m->m, (f32 (*)[3])m->m, (f32)t / 1.0e2f);
     }
 }
 

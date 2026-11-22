@@ -41,14 +41,15 @@ void pp_race_hud_and_hint_update(void);
 #define BLIT_HUD_STANDARD 0x80114C58u
 #define BLIT_HUD_MAIN 0x801158DCu
 
-static u32 width(u32 s) { return (u32)text_width(s, -1); }
+static u32 width(const void *s) { return (u32)text_width(nat_map_n64(s), -1); }
 static u32 snd(u32 cue, u32 k)
 {
     return (u32)NewMultiBlit(0, 0, cue, k);
 }
-static u32 hint_line(s32 hint, s32 line)
+/* line `line` of hint `hint` (NULL past the last line) */
+static const void *hint_line(s32 hint, s32 line)
 {
-    return nat_map_n64(NAT_AT(NAT_AT(arr_80114A0C, hint).strs, line));
+    return NAT_AT(NAT_AT(arr_80114A0C, hint).strs, line);
 }
 
 void pp_race_hud_and_hint_update(void)
@@ -105,9 +106,9 @@ void pp_race_hud_and_hint_update(void)
         f32 next = unk_80154644;
         f32 per, r, m, q;
         u32 lcg;
-        u32 title;
+        const u8 *title;
         s32 hint, corner, x, y;
-        u32 line;
+        const void *line;
 
         if (!(next <= timer_sec))
             return;
@@ -124,11 +125,11 @@ void pp_race_hud_and_hint_update(void)
         (void)pp_text_font_set(11);
         rom_osSendMesg(lock, 0, 0);
         hint = unk_80154394;
-        title = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u));
+        title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
         unk_801543A8 = width(title);
         unk_801543B0 = 0;
         line = hint_line(hint, 0);
-        while (line != 0) {
+        while (line != NULL) {
             if (unk_801543A8 < width(line))
                 unk_801543A8 = width(hint_line(hint, (s32)unk_801543B0));
             unk_801543B0 = unk_801543B0 + 1;

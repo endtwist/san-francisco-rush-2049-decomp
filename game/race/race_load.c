@@ -16,6 +16,9 @@
  */
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
+#undef venue_ids_init_and_spawn   /* the converted function, called directly */
+void venue_ids_init_and_spawn(void);
+void pp_effect_entity_pool_init(void);
 #include "state.h"
 #include "records.h"
 u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);

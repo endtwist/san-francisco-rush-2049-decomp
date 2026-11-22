@@ -172,7 +172,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
         return;
     }
     if (out[1] < 1.0f && (best->cnt & 0x30))
-        car->unk_648 = nat_map_n64(best);
+        car->unk_648 = best;
     if (best->type & FACE_SOLID_WALL) {
         nat_stage_f32v(FRAME(FRAME_POINT), out, 3);
         trk_road_tube(nat_map_n64(best), (u32)(u16)vertex, nat_map_n64(pos), FRAME(FRAME_POINT), nat_map_n64(basis), START_DEPTH);
