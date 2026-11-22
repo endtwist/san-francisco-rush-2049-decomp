@@ -1162,6 +1162,8 @@ struct ProfileSlot 48
 #   handle cell (ProfileData) for the four static slots (profile_slots_init); no converted code read it as the block it was typed as
   link 0  ptr ProfileRef
 #   (rest L03) +4 is the left link of the slot tree that fe_records_list walks (the larger side is link)
+
+#   (also L03) +4 is the left link of the slot tree that the SELECT PLAYERS and records screens walk (the larger side is link)
   left 4  ptr ProfileRef
   note 8  ptr PakNoteHandle
   w12  12 s32
@@ -3128,6 +3130,75 @@ global cir_bottom 0x803B33D8 f32
 global cir_depth 0x803B33DC f32
 global cir_trophy_depth 0x803B33E0 f32
 #   one 36-byte descriptor of a blit group (NewMultiBlit)
+
+# ---- rest lane L15 (game/frontend/fe10_carsetup.c, game/frontend/fe10_menudraw.c, game/hud/NewMultiBlit.c). Where another lane's block names the same bytes, the line is
+#   written as that lane writes it (marked "also L05/L07/L09/L01"): the integration keeps one copy.
+#   the car-select screen's flags and per-player arrays (the names car_select_* are the ones L07 and L09 use)
+global car_select_ready 0x803B28A8 s8
+global car_select_blit 0x803B28AC ptr
+ptrglobal car_select_blit Blit
+array car_select_cursor_row 0x803B28B8 u32 4 fixed
+array car_select_car 0x803B9FD0 s8 4 fixed
+array car_select_list_index 0x803B9FD4 s8 4 fixed
+array car_select_slot_car 0x803BA018 s16 4 fixed
+array car_select_count 0x803BA020 s16 4 fixed
+array car_select_confirmed 0x803BA028 s8 4 fixed
+global car_select_slot_last 0x803BA00C s8
+global car_select_all_confirmed 0x803BA02C s8
+array car_select_part_sound 0x803BA1D0 s32 4 fixed
+#   (L15) the list of the 13 cars of a player, in car-select order (13 entries a player, 4 players), the cursor row, the top row of the option window and whether the player's
+#   input is armed
+array car_select_list 0x803B9FD8 s8 52 fixed
+array car_select_top_row 0x803BA038 s32 4 fixed
+array car_select_input_armed 0x803BA048 s8 4 fixed
+#   (L15) the car ids in the order the list starts from (13 of the 16 bytes of the overlay's data), the camera values the screen sets (1 view / more views: a float triple each),
+#   the heading a list entry starts with
+array car_select_order 0x803B3010 s8 13 fixed
+array car_select_view_params 0x803B9720 f32 6 fixed
+global car_select_entry_heading 0x803B973C f32
+global car_select_view_scale 0x803B25A8 f32
+#   (also L09) the row window of the screen: seven floats the set-up writes
+array car_select_row_layout 0x803B25AC f32 7 fixed
+#   (also L09) the boxes of the four players
+struct CarSelectBox 4
+  box 0 ptr arr_80116DE4_t
+root car_select_boxes 0x803B9FC0 CarSelectBox 4 fixed
+#   (also L07, with offset added by L15) a car-select list entry (12 bytes; 13 a player from 0x803B9BC8): the highlight (0..1, rises on the selected entry), the heading (radians),
+#   the entry's distance from the selected one (the selected one is 0, counted round the list) and the car id
+struct CarSelectEntry 12
+  highlight 0 f32
+  heading   4 f32
+  offset    8 s8
+  car       9 s8
+root car_select_entries 0x803B9BC8 CarSelectEntry 52 fixed
+#   (also L07) the two name board matrices of a player (two transforms, 96 bytes a player)
+struct NameBoard 96
+  board 0 Xform[2:48]
+root car_name_boards 0x803B9E40 NameBoard 4 fixed
+#   (also L09) the scene nodes of a player's two arrows
+struct CarSelectArrowNodes 8
+  node 0 s32[2]
+root car_select_arrow_nodes 0x803B25CC CarSelectArrowNodes 4 fixed
+#   (also L07) the option tables of the car select: 13 default entries then 4 rows of 13 (the current option of each car for each player)
+extend car_trans
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_engine
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_tire
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_frame
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_colour
+  defaults 0 s8[13]
+  current 13 s8[52]
+#   (also L05) the option tables 6 and 7 of the car select (the tune and the variant a car is built with): 13 defaults, then the current option of each car for each player
+count arr_80111648 65
+count arr_8011168C 65
+#   (also L05) one 36-byte descriptor of a blit group (NewMultiBlit); the car-select screen's group is 38 of them
 struct BlitDescriptor 36
   texname  0  u32
   dulx     4  s16
@@ -3807,3 +3878,90 @@ root track_blit_descriptors 0x803B7A6C BlitDescriptor 17 fixed
 array ghost_note_format 0x801211E4 u8 8 fixed
 array ghost_note_suffix_mode_set 0x801211EC u8 4 fixed
 array ghost_note_suffix_mode_clear 0x801211F0 u8 4 fixed
+
+root car_select_blits 0x803B2AB8 BlitDescriptor 38 fixed
+#   (also L05) the option rows of the car select reach 201 entries of the texture index table
+count car_tex_index 201
+#   (L15) the record names of the two arrow models of a player (two strings, 12 bytes apart)
+array car_select_arrow_names 0x803B85B0 u8 24 fixed
+#   (L15) the strings of the race HUD in the main image's data (format strings and texture names, 0x80120D9C..0x80120E67), addressed by their byte offset in the pool:
+#   rev meter textures (2 players, 3 or more), the finish panel formats (stunt score, time trial name, time trial finish time, battle count, best lap and time, panel), the
+#   coin count format, the radar and track map textures, the lap count formats (shadow, face) and the short segment message of the AI
+array hud_text 0x80120D9C u8 204 fixed
+#   (L15) the image record every blit without a texture shows (its address is the image handle of an empty blit)
+global blit_empty_image 0x80110664 u32
+# ---- L15, fe10_menudraw.c: the draw callbacks of the CHEATS, SELECT MODE and SELECT PLAYERS screens
+#   (also L09) the menu value of the first cheat item
+extend cheats
+  tail_lock_value 0 s16
+#   (also L04) a record of the front-end screens that show 3D rows: +0 the kind, +4 the scene node (-1: none), +8 the tilt angle, +12 the node's 3x3 matrix, +48 its position, +60 its alpha
+struct ScreenRow 64
+  kind  0 s32
+  node  4 s32
+  angle 8 f32
+  mat  12 f32[9]
+  pos  48 f32[3]
+  alpha 60 u8
+#   (L15) the SELECT PLAYERS screen: 22 rows a player from 0x803B470C (0..13 the option rows, 14 and 15 the two value rows, 16 the title, the rest the dialog)
+root players_rows 0x803B470C ScreenRow 88 fixed
+#   (also L01) the SELECT MODE screen: 13 records of 64 bytes from 0x803B42F4 (seven modes, the selection bar at 7, the scenery text rows 8 to 12); a record is the string id (rows 0 to 6:
+#   the index into mode_names), the scene object handle, the eased highlight level and a transform with position
+struct ModeRecord 64
+  string_id 0  u32
+  handle    4  s32
+  highlight 8  f32
+  xf        12 Xform
+root mode_records 0x803B42F4 ModeRecord 13 fixed
+#   (L15) the SELECT MODE screen: the highlight window of a mode row (a row is not drawn between the first two values; the fade is halved between the next two; the shadow below the last),
+#   the format strings of the player count line (one player, more)
+array mode_select_window 0x803B9820 f32 5 fixed
+array mode_select_text 0x803B8854 u8 16 fixed
+#   (L15) the SELECT PLAYERS screen's layout records (24 bytes; entry (players - 1) * 4 + player): y and size of the player's panel and its x centre
+struct PlayersLayout 24
+  y      0  s32
+  width  4  s32
+  height 8  s32
+  x      12 s32
+root players_layout 0x803B5D54 PlayersLayout 16 fixed
+#   (L15) the highlight windows of the option rows of the panel and of the dialog panel (not drawn between the first two values, hidden fade below / shadow below the third), the format
+#   strings (panel title, ghost / message dialog, player title of the two label kinds) and the three keys of the name entry (END, DEL and the third key, 4 bytes each)
+array players_window 0x803B9848 f32 3 fixed
+array players_dialog_window 0x803B986C f32 3 fixed
+array players_text 0x803B899C u8 64 fixed
+array players_name_keys 0x803B5EDC u8 12 fixed
+#   (L15) the format of the CHEATS screen's fog line, the single character names of the four controller pads
+array cheat_value_format 0x803B8668 u8 8 fixed
+array pad_name_text 0x80123840 u8 16 fixed
+#   (L15) per player of the SELECT PLAYERS screen: the box of the panel, whether the pad is in use by another player, the profile the cursor is on (the root of the slot tree the rows list), the
+#   name being typed (13 bytes), the cursor in the name keys, the sub-state (0 panel, 1 waiting, 2 empty, 3 name entry, 4 dialog), the 14 row-enabled flags, the selected row, the row-0 changed
+#   flag, the pad of the player, the pad status, the car row, the dialog flags and the answer
+struct UiBoxRef 4
+  box 0 ptr arr_80116DE4_t
+root players_boxes 0x803BAC08 UiBoxRef 4 fixed
+array players_pad_busy 0x803BAC68 u32 4 fixed
+struct ProfileCursor 4
+  slot 0 ptr ProfileRef
+root players_profile 0x803BAC80 ProfileCursor 4 fixed
+array players_name_text 0x803BAC98 u8 52 fixed
+array players_key_cursor 0x803BACD0 s16 4 fixed
+array players_substate 0x803BACE0 u32 4 fixed
+array players_row_enabled 0x803BAD00 s8 56 fixed
+array players_choose_row 0x803BAD80 s32 4 fixed
+array players_changed 0x803BADB8 s8 4 fixed
+array players_pad 0x803BADBC s8 4 fixed
+array players_pad_status 0x803BADC0 s8 4 fixed
+array players_car_row 0x803BADC8 s8 4 fixed
+array players_name_pending 0x803BADCC s8 4 fixed
+array players_answer_yes 0x803BADD0 u8 4 fixed
+array players_dialog_open 0x803BADD4 s8 4 fixed
+array players_dialog_text 0x803BADD8 u8 52 fixed
+#   (L15) the three blit descriptors of the audio options screen (36 bytes each): the full screen's one-element group, then the two-element group of the small screen (NewMultiBlit reads them)
+root audio_options_blits 0x801105C0 BlitDescriptor 3 fixed
+# ---- L15, game/ai: the AI's constants and per-car targets
+#   the ROM float constants of the AI (ai_steer_target, ai_path_search, ai_path_nearest; the entry names are AI_* of game/ai/ai_route.h)
+array ai_path_consts 0x80124408 f32 19 fixed
+#   the target the AI steered to last step (ai_prev) and the base the point types 3 and 4 blend against (ai_base), one vector a car
+struct AiVec3 12
+  v 0 f32[3]
+root ai_prev 0x80153F88 AiVec3 6 fixed
+root ai_base 0x80154138 AiVec3 6 fixed

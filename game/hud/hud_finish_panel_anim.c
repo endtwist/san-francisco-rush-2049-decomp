@@ -10,7 +10,8 @@
  * Native: the player records are cars[i] (laps_7E8, slot_7C6, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] / .y[i] (the same 32-byte rows), the box handles
  * rumble_box[i] (rumble_box[4] is the cached banner box), the player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names,
  * the strings the language string tables' entries (native/nat_str.h). The three text buffers (140, 32 and 32 bytes) are locals at their frame addresses (nat_frame_local), staged for the callee that reads
- * them; the format strings 0x80120DBC.. are ROM strings handed to the text sprintf callee as their addresses. The unsigned float conversion is kept as in the original (w2_f2u).
+ * them; the format strings are entries of the pool hud_text and the language strings entries of the language string table, handed to the text sprintf callee as typed arguments. The unsigned float conversion
+ * is kept as in the original (w2_f2u).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,6 +22,9 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+#include "render/rdl_text.h"
+
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 s32 pp_hud_finish_panel_anim(s32 arg0);
 
@@ -42,15 +46,25 @@ static u32 w2_f2u(f32 f)
     return r < 0 ? 0xFFFFFFFFu : (u32)r;
 }
 
-/* the N64 address of the string the entry at byte offset off of the language string table names */
-static u32 strtab(u32 off) { return nat_be32(lang_text.strs, off); }
+/* the offsets of the format strings in the pool hud_text */
+#define TEXT_FMT_STUNT_SCORE 0x20       /* name, score, "points" */
+#define TEXT_FMT_TRIAL_NAME 0x2C
+#define TEXT_FMT_TRIAL_TIME 0x34        /* name, "time", minutes, seconds, milliseconds */
+#define TEXT_FMT_BATTLE_COUNT 0x48
+#define TEXT_FMT_BEST_TIME 0x54         /* "time", minutes, seconds, milliseconds */
+#define TEXT_FMT_PANEL 0x64             /* name, position text, time text */
 
-/* the name inside the note object a player's handle names (the object's first word plus 0x14) */
-static u32 player_name(s32 player)
+#define ARG_INT(v) { 'i', { .i = (s32)(v) } }
+#define ARG_STR(s) { 'p', { .p = (s) } }
+#define ARG_END { 0, { .i = 0 } }
+
+/* the string the entry at byte offset off of the language string table names */
+static const u8 *strtab(u32 off) { return nat_str_entry(lang_text.strs, off); }
+
+/* the name inside the note object a player's handle names */
+static const u8 *player_name(s32 player)
 {
-    const default_car_t *handle = NAT_AT(players, player).handle_48;
-
-    return nat_peek_u32(handle ? nat_map_n64(handle) : 0) + 0x14u;
+    return NAT_AT(players, player).handle_48->object->name;
 }
 
 /* the m:ss.mmm arguments of a finish time */
@@ -112,13 +126,17 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         text_color_set(0x16);
         me = slots_80143F54_s1[0].player;
         if (NAT_AT(cars, NAT_AT(cars, me).slot_7C6).kind == 1) {
-            pp_call_v(0x800B4360u, "ii", "text_sprintf", 2, pp_ai(line_addr), pp_ai(strtab(0x320)));
+            const RdlArg args[] = { ARG_END };
+
+            pp_text_sprintf(line, strtab(0x320), args);
         } else if (unk_80150B60 != 0) {
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(line_addr), pp_ai(strtab(0x324)),
-                      pp_ai((u32)unk_80150B60 + 1u), pp_ai(nat_map_n64(&cars[0])));
+            const RdlArg args[] = { ARG_INT((u32)unk_80150B60 + 1u), ARG_STR(&cars[0]), ARG_END };
+
+            pp_text_sprintf(line, strtab(0x324), args);
         } else {
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(line_addr), pp_ai(strtab(0x31C)),
-                      pp_ai(player_name(me)), pp_ai(nat_map_n64(&cars[0])));
+            const RdlArg args[] = { ARG_STR(player_name(me)), ARG_STR(&cars[0]), ARG_END };
+
+            pp_text_sprintf(line, strtab(0x31C), args);
         }
         NAT_STAGE_BYTES(line_addr, line, sizeof line);
         text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, line_addr);
@@ -129,7 +147,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     for (i = 0; i < n; i++) {
         const HudAnchorRow *anchor;
         s32 x, y, mode, car;
-        u32 name;
+        const u8 *name;
 
         if (elimination_rule != 0 && total_laps != NAT_AT(cars, i).laps_7E8)
             continue;
@@ -151,43 +169,52 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         name = player_name(i);
         car = (s32)((u32)NAT_AT(players, i).car >> 24);
         if (mode == 4) {
-            pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(line_addr), pp_ai(0x80120DBCu), pp_ai(name),
-                      pp_ai((u32)NAT_AT(stunt_scores, i).key), pp_ai(strtab(0x208)));
+            const RdlArg args[] = { ARG_STR(name), ARG_INT(NAT_AT(stunt_scores, i).key), ARG_STR(strtab(0x208)), ARG_END };
+
+            pp_text_sprintf(line, &hud_text[TEXT_FMT_STUNT_SCORE], args);
         } else if (mode == 5) {
             if (NAT_AT(lap_index, i) != 1) {
-                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(line_addr), pp_ai(0x80120DC8u), pp_ai(name),
-                          pp_ai(strtab(0x358)));
+                const RdlArg args[] = { ARG_STR(name), ARG_STR(strtab(0x358)), ARG_END };
+
+                pp_text_sprintf(line, &hud_text[TEXT_FMT_TRIAL_NAME], args);
             } else {
                 u32 min, sec, ms;
 
                 time_parts(NAT_AT(game_car, car).fintime, &min, &sec, &ms);
-                pp_call_v(0x800B4360u, "iiiiiii", "text_sprintf", 7, pp_ai(line_addr), pp_ai(0x80120DD0u), pp_ai(name),
-                          pp_ai(strtab(0x340)), pp_ai(min), pp_ai(sec), pp_ai(ms));
+                {
+                    const RdlArg args[] = { ARG_STR(name), ARG_STR(strtab(0x340)), ARG_INT(min), ARG_INT(sec), ARG_INT(ms), ARG_END };
+
+                    pp_text_sprintf(line, &hud_text[TEXT_FMT_TRIAL_TIME], args);
+                }
             }
         } else if (mode == 6) {
-            pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(line_addr), pp_ai(0x80120DE4u), pp_ai(name),
-                      pp_ai((u32)(s32)NAT_AT(game_car, i).pl_3a3), pp_ai(strtab(0x208)));
+            const RdlArg args[] = { ARG_STR(name), ARG_INT(NAT_AT(game_car, i).pl_3a3), ARG_STR(strtab(0x208)), ARG_END };
+
+            pp_text_sprintf(line, &hud_text[TEXT_FMT_BATTLE_COUNT], args);
         } else {
             s32 place = NAT_AT(game_car, car).place_EE;
             s32 laps = NAT_AT(cars, car).laps_7E8;
-            u32 ordinal = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)place * 4u);
+            const u8 *ordinal = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)place * 4u);
 
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(pos_addr), pp_ai(strtab(0x318)),
-                      pp_ai((u32)(place + 1)), pp_ai(ordinal));
+            const RdlArg pos_args[] = { ARG_INT(place + 1), ARG_STR(ordinal), ARG_END };
+            const RdlArg panel_args[] = { ARG_STR(name), ARG_STR(pos_text), ARG_STR(time_text), ARG_END };
+
+            pp_text_sprintf(pos_text, strtab(0x318), pos_args);
             if (total_laps != laps) {
-                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(time_addr), pp_ai(strtab(0x33C)),
-                          pp_ai((u32)laps), pp_ai((u32)(s32)total_laps));
+                const RdlArg lap_args[] = { ARG_INT(laps), ARG_INT(total_laps), ARG_END };
+
+                pp_text_sprintf(time_text, strtab(0x33C), lap_args);
             } else {
                 u32 min, sec, ms;
 
                 time_parts(NAT_AT(game_car, car).fintime, &min, &sec, &ms);
-                pp_call_v(0x800B4360u, "iiiiii", "text_sprintf", 6, pp_ai(time_addr), pp_ai(0x80120DF0u),
-                          pp_ai(strtab(0x340)), pp_ai(min), pp_ai(sec), pp_ai(ms));
+                {
+                    const RdlArg time_args[] = { ARG_STR(strtab(0x340)), ARG_INT(min), ARG_INT(sec), ARG_INT(ms), ARG_END };
+
+                    pp_text_sprintf(time_text, &hud_text[TEXT_FMT_BEST_TIME], time_args);
+                }
             }
-            NAT_STAGE_BYTES(pos_addr, pos_text, sizeof pos_text);
-            NAT_STAGE_BYTES(time_addr, time_text, sizeof time_text);
-            pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(line_addr), pp_ai(0x80120E00u), pp_ai(name),
-                      pp_ai(pos_addr), pp_ai(time_addr));
+            pp_text_sprintf(line, &hud_text[TEXT_FMT_PANEL], panel_args);
         }
         NAT_STAGE_BYTES(line_addr, line, sizeof line);
         text_draw_wrapped((s32)(s16)x, (s32)(s16)y, 0xA0, 0x6E, -1, 0, line_addr);

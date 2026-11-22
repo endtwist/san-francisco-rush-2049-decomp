@@ -22,7 +22,7 @@
  * row_node_set put the word together (the PUNNING rule: explicit shifts of the members that cover the bytes). The matrix copies, tilts and
  * scales, the scene node, texture, blit and sound calls are registry calls on addresses (nat_map_n64 of the members); the out slot of
  * MBOX_FindTexture_Err is the frame slot of the unconverted port (24-byte frame, offset 0; audio/nat_frame.h) and is not read back. The
- * blit descriptor at 0x801105E4 and the texture names are ROM data the callees read by address. A scene node that scene_node_create
+ * blit descriptors are audio_options_blits (typed for NewMultiBlit) and the texture names ROM data the callees read by address. A scene node that scene_node_create
  * could not make (-1) takes no node tag: the original stored through models[-1], the word before the table (audit rule: bound first).
  */
 #include "pp_rt.h"
@@ -32,9 +32,16 @@
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
 
+#undef NewMultiBlit
+#undef view_frame_quads_create
+
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
+void pp_view_frame_quads_create(void);
+
 #define AUDIO_DEBUG_MASK 0x7C03FFFEu   /* the debug flag bits that select the full screen */
 #define AUDIO_ROWS 12
-#define AUDIO_BLIT_SMALL 0x801105E4u   /* ROM blit descriptor of the two-element multi-blit */
+#define AUDIO_BLIT_FULL 0              /* audio_options_blits[0]: the one-element group of the full screen */
+#define AUDIO_BLIT_SMALL 1             /* audio_options_blits[1..2]: the two-element group of the small screen */
 
 void pp_audio_options_setup(void);
 
@@ -113,7 +120,7 @@ void pp_audio_options_setup(void)
     audio_options_layout_measure();
     out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
     if (gstate & AUDIO_DEBUG_MASK) {
-        pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
+        pp_view_frame_quads_create();
         keep = unk_80110660;
         for (k = 0; k < AUDIO_ROWS; k++) {
             if (row_node(k) == -1) {
@@ -151,9 +158,9 @@ void pp_audio_options_setup(void)
         audio_options.rows_built = 1;
         audio_options.snap = 1;
         view_records_reset_all();
-        audio_options.blit = (Blit *)nat_obj_at(NAT_SID_Blit, (u32)NewMultiBlit(0, 0, nat_map_n64(&unk_801104B8.unk_108), 1));
+        audio_options.blit = pp_NewMultiBlit(0, 0, &audio_options_blits[AUDIO_BLIT_FULL], 1);
     } else {
-        audio_options.blit = (Blit *)nat_obj_at(NAT_SID_Blit, (u32)NewMultiBlit(0, 0, AUDIO_BLIT_SMALL, 2));
+        audio_options.blit = pp_NewMultiBlit(0, 0, &audio_options_blits[AUDIO_BLIT_SMALL], 2);
     }
     controller_and_player_input_clear();
     audio_options.leave_state = 0;

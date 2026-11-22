@@ -38,15 +38,23 @@
 #include "native/loaders/nl_gen.h"
 #include "rom_calls.h"
 #include "ai/ai.h"
+#include "ai/ai_route.h"
 
 #undef ai_drive
+#undef text_draw
+#undef text_color_set
+
+void pp_ai_path_search(s32 flag, Car *car, CarData *nav);
+void pp_ai_steer_target(s32 n_in);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+void pp_text_color_set(s32 mode);
 
 _Static_assert(offsetof(CarData, unk_330) == offsetof(CarData, nav_target_328) + 2 * sizeof(f32) && offsetof(CarData, unk_32C) == offsetof(CarData, nav_target_328) + sizeof(f32),
                "the target point is not three consecutive floats");
 
 void ai_drive(Car *car);
 
-#define DEBUG_TEXT 0x80120E50u   /* the ROM string the short-segment message prints */
+#define TEXT_SHORT_SEGMENT 0xB4  /* offset in hud_text of the message the short-segment test prints */
 
 /* the point index and the path of the navigation record: the high halves of the words nav_point and route */
 static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
@@ -58,26 +66,9 @@ static s16 next_pt(s16 i, s16 path)
     return (s16)path_point_next((s32)i, (s32)path);
 }
 
-/* A route's points are a loader-owned run behind routes[k].points (8 bytes each: x, y, z, speed, type): the model's pointer reaches the first record
- * only, so a point is read from the state by its address, as the track functions do (the end state indexes routes[k].points). */
-static NlRoutePt8 route_point(s16 path, s16 index)
-{
-    u32 k = nat_idx(path, 4);
-    u32 base = routes[k].points ? nat_map_n64(routes[k].points) : 0;
-    u32 at = base + 8u * (u32)(s32)index;
-    NlRoutePt8 pt;
-
-    pt.x = nt_get_s16(at);
-    pt.y = nt_get_s16(at + 2);
-    pt.z = nt_get_s16(at + 4);
-    pt.speed = nt_get_u8(at + 6);
-    pt.type = nt_get_u8(at + 7);
-    return pt;
-}
-
 static void path_search(u32 flag, Car *car, CarData *nav)
 {
-    rom_ai_path_search(flag, nat_map_n64(car), nat_map_n64(&nav->nav_along));
+    pp_ai_path_search((s32)flag, car, nav);
 }
 
 void ai_drive(Car *car)
@@ -125,8 +116,8 @@ void ai_drive(Car *car)
     else if (1.0f < t)
         t = 1.0f;
     k = unk_80124454;
-    f0 = (f32)route_point(path_of(nav), point_of(nav)).speed * k;
-    f1 = (f32)route_point(path_of(nav), ni).speed * k;
+    f0 = (f32)ai_route_point(path_of(nav), point_of(nav)).speed * k;
+    f1 = (f32)ai_route_point(path_of(nav), ni).speed * k;
     nav->nav_target_speed = (f1 - f0) * t + f0;
     a = nav->nav_across;
     a = 0.0f < a ? a : -a;
@@ -142,9 +133,9 @@ void ai_drive(Car *car)
 
     /* look-ahead along the selected path */
     sel = path_of(nav);
-    p = route_point(sel, point_of(nav));
+    p = ai_route_point(sel, point_of(nav));
     idx = next_pt(point_of(nav), sel);
-    q = route_point(path_of(nav), idx);
+    q = ai_route_point(path_of(nav), idx);
     rem = nav->nav_along + 80.0f;
     rem = rem - nav->nav_seg_len;
     seg = nav->nav_seg_len;
@@ -155,7 +146,7 @@ void ai_drive(Car *car)
 
         p = q;
         idx = next_pt(idx, path_of(nav));
-        q = route_point(path_of(nav), idx);
+        q = ai_route_point(path_of(nav), idx);
         dx = (f32)(q.x - p.x);
         dy = (f32)(q.y - p.y);
         dz = (f32)(q.z - p.z);
@@ -163,8 +154,8 @@ void ai_drive(Car *car)
         rem = rem - seg;
     }
     if (seg < unk_80124464) {
-        text_color_set(5);
-        text_draw(0x50, 0xA0, DEBUG_TEXT);
+        pp_text_color_set(5);
+        pp_text_draw(0x50, 0xA0, &hud_text[TEXT_SHORT_SEGMENT]);
         w = 1.0f;
     } else {
         w = (seg + rem) / seg;
@@ -176,7 +167,7 @@ void ai_drive(Car *car)
     target[0] = (f32)(q.x - p.x) * w + (f32)p.x;
     target[1] = (f32)(q.y - p.y) * w + (f32)p.y;
     target[2] = (f32)(q.z - p.z) * w + (f32)p.z;
-    rom_ai_steer_target((s32)car->slot_7C6);
+    pp_ai_steer_target((s32)car->slot_7C6);
 
     /* throttle law (0x800E5074..0x800E52C4) */
     vy = car->RWV_y;

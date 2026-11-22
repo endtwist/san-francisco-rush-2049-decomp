@@ -17,8 +17,8 @@
 
 void InitBlit(Blit *blit);
 
-/* the placeholder image of an empty blit (the word at 0x80110664, a ROM-data address kept as the image handle value) */
-#define BLIT_EMPTY_IMAGE 0x80110664u
+/* the placeholder image of an empty blit: the address of the record blit_empty_image is kept as the image handle value */
+#define BLIT_EMPTY_IMAGE nat_map_n64(&blit_empty_image)
 
 /* a halfword of a texture directory entry (36 bytes inside a loaded resource, no member boundary: read through the address map) */
 static u16 texdef_u16(u32 n64)

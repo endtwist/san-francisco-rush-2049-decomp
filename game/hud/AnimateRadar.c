@@ -16,7 +16,7 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 
-#define RADAR_TEXTURE_NAME 0x80120E34u /* ROM string: the radar texture for two or more players */
+#define TEXT_RADAR_TEXTURE 0x98 /* offset in hud_text of the radar texture name for two or more players */
 
 s32 pp_AnimateRadar(Blit *node);
 
@@ -48,7 +48,7 @@ s32 pp_AnimateRadar(Blit *node)
     node->x = (s16)anchor->x[nat_idx(index, 4)];
     node->y = (s16)anchor->y[index];
     if (nplayers >= 2) {
-        RenameBlit(nat_map_n64(node), RADAR_TEXTURE_NAME, 0);
+        RenameBlit(nat_map_n64(node), nat_map_n64(&hud_text[TEXT_RADAR_TEXTURE]), 0);
         node->alpha = 96;
     }
     UpdateBlit(nat_map_n64(node));

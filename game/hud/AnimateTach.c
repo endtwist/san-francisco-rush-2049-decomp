@@ -6,8 +6,8 @@
  * anchor (0x80115B68), and for part 1 crops its right edge to |engine value| * 1.35e-4 (at most 1) of its width, so the bar follows the revs.
  *
  * ROM: 0x800EF62C (712 bytes)
- * Native: the blit is a Blit record; the anchor table is tach_anchor[players - 1] (spec: 4 rows of 4 x / y pairs); the texture names are the ROM string
- * addresses RenameBlit takes; the engine value is the revs member of the car record.
+ * Native: the blit is a Blit record; the anchor table is tach_anchor[players - 1] (spec: 4 rows of 4 x / y pairs); the texture names are entries of the pool hud_text
+ * (their addresses go to RenameBlit); the engine value is the revs member of the car record.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -16,8 +16,8 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 
-#define TACH_TEXTURE_2P 0x80120D9Cu /* ROM strings: the rev meter textures for two players and for three or more */
-#define TACH_TEXTURE_3P 0x80120DACu
+#define TEXT_TACH_2P 0x00 /* offsets in hud_text of the rev meter texture names for two players and for three or more */
+#define TEXT_TACH_3P 0x10
 
 s32 pp_AnimateTach(Blit *blt);
 
@@ -48,9 +48,9 @@ s32 pp_AnimateTach(Blit *blt)
     if (blt->hide)
         return 1;
     if (nplayers == 2)
-        RenameBlit(nat_map_n64(blt), TACH_TEXTURE_2P, 0);
+        RenameBlit(nat_map_n64(blt), nat_map_n64(&hud_text[TEXT_TACH_2P]), 0);
     else if (nplayers >= 3)
-        RenameBlit(nat_map_n64(blt), TACH_TEXTURE_3P, 0);
+        RenameBlit(nat_map_n64(blt), nat_map_n64(&hud_text[TEXT_TACH_3P]), 0);
     anchor = &NAT_AT(tach_anchor, nplayers - 1);
     blt->x = (s16)(anchor->x[nat_idx(slot, 4)] - pp_div_s32(blt->width, 2));
     blt->y = (s16)anchor->y[slot];

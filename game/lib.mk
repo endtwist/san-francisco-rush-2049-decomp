@@ -73,7 +73,6 @@ LIB_SRCS := \
   frontend/fe_t3.c \
   frontend/fe_t3_gen.c \
   frontend/fe_ui_core.c \
-  hud/hud.c \
   input/input.c \
   modes/ghost.c \
   modes/pak.c \
