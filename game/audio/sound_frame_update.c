@@ -36,6 +36,7 @@
 #undef sound_emitter_schedule
 #undef voices_update
 #undef tree_walk
+void pp_snd_node_requeue_state3(rec59_t *n);
 s32 pp_voice_is_active(s32 id);
 void pp_snd_node_free(heap_800992AC_5440 *effect);
 s32 pp_snd_priority_calc(heap_800992AC_5440 *record);
@@ -93,7 +94,7 @@ void pp_sound_frame_update(void)
             next = effect->next_node;
             if (!pp_voice_is_active(effect->voice_link)) {
                 if (effect->looped)
-                    snd_node_requeue_state3(nat_map_n64(effect));
+                    pp_snd_node_requeue_state3((rec59_t *)(effect));
                 else
                     pp_snd_node_free(effect);
             } else {

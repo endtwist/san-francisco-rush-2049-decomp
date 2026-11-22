@@ -36,6 +36,7 @@
 #include "native/nat_font.h"
 #include "rom_calls.h"
 #undef records_reset
+void pp_pak_note_image_release(PakImageObj *obj);
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
 void pp_scene_cleanup_slots(void);
@@ -308,7 +309,7 @@ void pp_playgame_state_change(void)
             const GhostRefA *node;
 
             for (node = ghost_refs_a.first; node != NULL; node = node->next->next)
-                pak_note_image_release(nat_map_n64(node));
+                pp_pak_note_image_release((PakImageObj *)(node));
             pp_scene_cleanup_slots();
             player_cleanup_slots();
             race_load_slots_reset();

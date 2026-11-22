@@ -20,6 +20,8 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#undef text_wrap_line_count
+s16 text_wrap_line_count(s16 width, const u8 *string);
 s16 pp_text_line_height(void);
 s32 pp_font_char_width(u16 id);
 
@@ -49,7 +51,7 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
     u8 saved_byte = 0;
 
     if ((s32)justify_v != 3) {
-        s16 lines = (s16)text_wrap_line_count(width, nat_map_n64(str));
+        s16 lines = (s16)text_wrap_line_count(width, (const u8 *)(str));
 
         if ((s32)justify_v == 1)
             cursor_y = (s16)(y - pp_div_s32(lines * line_height, 2));

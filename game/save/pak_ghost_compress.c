@@ -32,6 +32,7 @@
 #include "native/nat_thunk.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void heap_free(u32 address, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 u32 pp_heap_block_size(u32 address);
@@ -57,7 +58,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     total = (s32)arg0->tail * 3;
     samples_sum = pp_pak_block_checksum(arg0->offset, total);
     arg0->cleared_36 = 0;
-    packed = (u32)heap_alloc_top(0, total);
+    packed = (u32)pp_heap_alloc_top(NULL, total);
     packed_len = deflate_mem(samples, total, packed, total, 9, 10, 4);
     nat_heap_lock_take();
     heap_free(nat_map_n64(arg0->offset), 0);

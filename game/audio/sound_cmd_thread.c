@@ -48,6 +48,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_locks.h"
 #include "rom_calls.h"
+void pp_snd_node_requeue_state3(rec59_t *n);
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 void pp_voice_request_doppler_set(s32 handle, f32 value);
@@ -265,7 +266,7 @@ static void op_stop_sound(const SndCmdSlot *cmd)
     }
     pp_voice_request_stop(node->voice_handle);
     if (node->looped != 0)
-        snd_node_requeue_state3(nat_map_n64(node));
+        pp_snd_node_requeue_state3((rec59_t *)(node));
     else
         effect_setup(node);
 }

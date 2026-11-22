@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef player_xform_table_clear
 void player_xform_table_clear(void);
@@ -39,7 +40,7 @@ void pp_view_scene_nodes_create(void)
     /* the player xform table: four words at 0x80124FD0 (player_xform) */
     for (i = 0; i < nplayers; i++) {
 
-        handle = res_record_find_by_name(nat_map_n64(&arr_801211F8[0x14]), 0, (s8)(lang.unk_0_0 - 1), 1);
+        handle = pp_res_record_find_by_name((const u8 *)(&arr_801211F8[0x14]), 0, (s8)(lang.unk_0_0 - 1), 1);
         val = xform_alloc();
         NAT_AT(player_xform, i).xform = (Xform *)nat_ptr((u32)val);
         scene_node_create(handle, val, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);
