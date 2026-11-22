@@ -15,23 +15,20 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "../nat_frame.h"
 #include "rom_calls.h"
 u16 pp_sndRand(void);
 void pp_sndConvertTicks(u32 *value, VoiceState *state);
-void pp_sndConvertMs(u32 time);
+void pp_sndConvertMs(u32 *time);
 u8 pp_hwIsActive(s32 index);
 
 u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
 
-/* The wait time is converted in place by the callee (sndConvertMs / sndConvertTicks, not converted yet): it goes through the
- * frame slot of the unconverted port (8 bytes, slot 0). */
+/* The wait time (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
 u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command)
 {
     u8 milliseconds;
     u8 result;
     u32 time;
-    u32 *slot;
     result = 0;
     time = (u16)(command->unk_4 >> 16);
     if (time != 0) {
@@ -53,13 +50,10 @@ u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command)
             time = pp_rem_u32((u16)pp_sndRand(), time);
         if (time != 65535) {
             milliseconds = (u8)((u8)(command->unk_4 >> 8) & 1);
-            slot = NAT_FRAME_SLOT(8, 0);
-            *slot = time;
             if (milliseconds)
-                pp_sndConvertMs(nat_map_n64(slot));
+                pp_sndConvertMs(&time);
             else
-                pp_sndConvertTicks(slot, state);
-            time = *slot;
+                pp_sndConvertTicks(&time, state);
             if (milliseconds) {
                 state->deadline9C = state->wait_clock + time;
             } else {

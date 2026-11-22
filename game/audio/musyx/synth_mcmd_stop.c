@@ -12,7 +12,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "../nat_frame.h"
 #include "rom_calls.h"
 void pp_vidRemoveVoiceReferences(VoiceState *state);
 void pp_voiceFree(VoiceState *state);

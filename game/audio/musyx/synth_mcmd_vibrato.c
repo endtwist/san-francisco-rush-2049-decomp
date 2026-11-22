@@ -14,33 +14,27 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "../nat_frame.h"
 #include "rom_calls.h"
 void pp_sndConvertTicks(u32 *value, VoiceState *state);
-void pp_sndConvertMs(u32 time);
+void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_vibrato(VoiceState *state, cmd_t *command);
 
-/* The period is converted in place by the callee (sndConvertMs / sndConvertTicks, not converted yet): it goes through the frame
- * slot of the unconverted port (8 bytes, slot 0). */
+/* The period (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
 u8 pp_synth_mcmd_vibrato(VoiceState *state, cmd_t *command)
 {
     s8 keyRange;
     s8 centRange;
     u32 period;
-    u32 *slot;
     if ((u8)(command->unk_0 >> 24) & 3)
         state->flags |= 32768;
     else
         state->flags &= (u32)~32768;
     period = (u16)(command->unk_4 >> 16);
-    slot = NAT_FRAME_SLOT(8, 0);
-    *slot = period;
     if ((u8)(command->unk_4 >> 8) & 1)
-        pp_sndConvertMs(nat_map_n64(slot));
+        pp_sndConvertMs(&period);
     else
-        pp_sndConvertTicks(slot, state);
-    period = *slot;
+        pp_sndConvertTicks(&period, state);
     if (period) {
         state->flags |= 16384;
         state->vibrato_period = period;
