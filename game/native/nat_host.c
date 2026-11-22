@@ -349,32 +349,23 @@ OSMesgQueue *nat_snd_lock(void)
     return &s_snd_lock;
 }
 
-/* the sound command queue (128 slots; the sound command thread receives from it, a command is the pointer of its block) */
-static OSMesgQueue s_snd_cmd_queue;
-static OSMesg s_snd_cmd_msg[128];
-static int s_snd_cmd_ready;
-
-OSMesgQueue *nat_snd_cmd_queue(void)
-{
-    if (!s_snd_cmd_ready) {
-        osCreateMesgQueue(&s_snd_cmd_queue, s_snd_cmd_msg, 128);
-        s_snd_cmd_ready = 1;
-    }
-    return &s_snd_cmd_queue;
-}
-
 /* the serial interface lock (Controller Pak, controllers and rumble share it): created with its token when the game's flag `siq_created` is
  * still clear, so a second call of nat_si_queue_create starts the queue over, as the original's osCreateMesgQueue did */
 static OSMesgQueue s_si_queue;
 static OSMesg s_si_queue_msg[1];
 
+static int s_si_queue_ready;
+
 OSMesgQueue *nat_si_queue(void)
 {
+    if (!s_si_queue_ready)
+        nat_si_queue_create();
     return &s_si_queue;
 }
 
 void nat_si_queue_create(void)
 {
+    s_si_queue_ready = 1;
     osCreateMesgQueue(&s_si_queue, s_si_queue_msg, 1);
     osSendMesg(&s_si_queue, NULL, OS_MESG_NOBLOCK);
 }

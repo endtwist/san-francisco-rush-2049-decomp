@@ -229,7 +229,7 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     node->camera = cam;
     result = cam->tag = node->tag;
     nat_snd_lock_give();
-    nat_snd_cmd_post(object);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(object), 0);
     nat_snd_lock_take();
     if (cam->active == 0) {
         ll_insert_before(&active_l, cam, entity_at(voice_entity_active_list.head));

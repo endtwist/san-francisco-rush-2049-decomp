@@ -84,6 +84,6 @@ static void pp_snd_free(s32 h)
     }
     nat_snd_lock_give();
     if (m != NULL)
-        nat_snd_cmd_post(m);
+        rom_osSendMesg(0x801427A8u, nat_map_n64(m), 0);
 }
 

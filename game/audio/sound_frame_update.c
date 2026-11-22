@@ -115,9 +115,9 @@ void pp_sound_frame_update(void)
         pp_tree_walk(0, snd_priority_tree_80143F60.root != 0 ? (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree_80143F60.root) : NULL, &rank, pp_snd_voice_rank_apply);
         nat_snd_lock_give();
         for (i = 0; i < snd_cmds.stop_count; i++)
-            nat_snd_cmd_post(nat_map_host(NAT_AT(arr_80143CF0, i)));
+            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143CF0, i), 0);
         for (i = 0; i < snd_cmds.start_count; i++)
-            nat_snd_cmd_post(nat_map_host(NAT_AT(arr_80143AE8, i)));
+            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143AE8, i), 0);
     }
     nat_snd_lock_take();
     pp_voices_update();
