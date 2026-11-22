@@ -15,7 +15,6 @@
 #include "rom_calls.h"
 #include "hud/blit_native.h"
 
-#undef UpdateBlit
 #undef RemoveBlit
 
 Blit *pp_NewBlit(u32 owner, s32 x, s32 y);

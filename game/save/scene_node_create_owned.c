@@ -21,7 +21,6 @@
 #include "rom_calls.h"
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 
-#undef scene_node_create_owned   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 

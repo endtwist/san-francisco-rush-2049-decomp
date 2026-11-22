@@ -20,7 +20,6 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
-#undef pak_note_mark_dirty   /* the converted function (save/pak_note_mark_dirty.c), called directly */
 void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size);
 
 void pp_pak_note_block_checksum_update(const ProfileOwner *handle);

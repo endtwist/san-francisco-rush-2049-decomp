@@ -14,7 +14,6 @@
 #include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 
-#undef text_style_reset /* rom_calls.h: the registry call macro of this function */
 
 void text_style_reset(void);
 void pp_text_style_defaults(u32 *rgba, f32 *amount, s16 *x, s16 *y, s8 *bank, s8 *mode, s8 *variant);

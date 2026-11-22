@@ -30,15 +30,11 @@
 #include "native/nat_str.h"
 #include "native/nat_list.h"
 #include "rom_calls.h"
-#undef pak_note_load
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 #undef pak_entry_alloc
 PakEntrySlot *pp_pak_entry_alloc(void);
-#undef pak_block_verify
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
-#undef pak_note_image_free
 void pp_pak_note_image_free(PakNoteHandle *h);
-#undef rom_pak_ghost_entry_add
 ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
 void pp_pak_poll(s32 unused, s32 quiet);
 

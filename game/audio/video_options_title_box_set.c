@@ -26,9 +26,7 @@
 #include "render/rdl_text.h"
 #include "rom_calls.h"
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
-#undef text_font_set   /* rom_calls.h: the registry calls; the text routines below are called directly */
 #undef text_width
-#undef text_line_height
 
 void pp_video_options_title_box_set(void);
 s32 pp_text_font_set(s32 selection);                                    /* frontend/text_font_set.c */

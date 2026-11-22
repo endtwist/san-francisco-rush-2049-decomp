@@ -31,7 +31,6 @@
 #include "rom_calls.h"
 void heap_free(u32 address, s32 tag);
 s32 pp_pak_err_map(s32 error);
-#undef pak_note_delete      /* rom_calls.h: the registry call macro of this function */
 
 extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
 extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */

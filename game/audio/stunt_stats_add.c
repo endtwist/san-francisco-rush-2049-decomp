@@ -25,7 +25,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
-#undef profile_stats_commit   /* the native function (save/profile_stats_commit.c) is called directly */
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);   /* save/profile_stats_commit.c */
 

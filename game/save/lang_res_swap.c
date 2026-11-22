@@ -14,11 +14,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef res_debug_hook
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
-#undef res_slot_type_init
 void pp_res_slot_type_init(s32 arg0);
-#undef res_load
 void pp_res_load(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 

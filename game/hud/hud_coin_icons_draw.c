@@ -29,7 +29,6 @@ void scene_node_hide(s32 node, s32 mode, u32 views);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
-#undef mat3_rotate_y
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 #undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);

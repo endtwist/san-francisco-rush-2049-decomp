@@ -37,15 +37,7 @@
 #undef mat3_turn_z
 #undef screen_fade_set
 #undef title_pos_calc
-#undef view_records_reset_all
-#undef view_frame_quads_create
-#undef sync_entry_register
-#undef text_depth_set
-#undef text_color_set
 #undef text_draw
-#undef set_text_rgba
-#undef text_shadow_set
-#undef text_line_height
 
 #define MENU_ROWS 10        /* menu rows (the other records of menu_rows are the markers and the scenery) */
 #define ROW_COUNT_MARKER 10 /* menu_rows[10]: the player-count marker of row 0 */

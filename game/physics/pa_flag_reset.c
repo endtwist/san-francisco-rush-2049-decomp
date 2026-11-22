@@ -12,8 +12,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef car_orientation_renormalize   /* rom_calls.h: the registry call macro of this function */
-#undef vec3_inv_len
 
 void car_orientation_renormalize(Car *car);
 f32 pp_vec3_inv_len(const f32 *v);

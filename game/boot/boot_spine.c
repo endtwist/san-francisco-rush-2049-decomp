@@ -31,12 +31,8 @@
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
-#undef PhysicsObjectList_Update
 #undef process_inputs
 #undef pad_init
-#undef frame_event_dispatch
-#undef UpdateActiveObjects
-#undef fe_screen_dispatch
 void pp_res_models_mirror_apply(s32 index);
 void pp_pak_insert_poll(void);
 void pp_ui_dl_begin(void);
@@ -57,7 +53,6 @@ void race_state_update(void);
 void fe_screen_dispatch(void);
 void pp_res_slot_type_init(s32 arg0);
 void pp_race_clock_preset(s32 t);
-#undef ui_frame_draw
 void ui_frame_draw(s32 arg0);
 void pp_heap_free_locked(u32 address);
 u32 pp_heap_block_size(u32 address);

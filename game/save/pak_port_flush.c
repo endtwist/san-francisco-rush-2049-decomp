@@ -23,7 +23,6 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
-#undef pak_note_flush          /* the native function (game/save/pak_note_flush.c) is called directly */
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pp_pak_port_flush(s32 index, s32 mode);

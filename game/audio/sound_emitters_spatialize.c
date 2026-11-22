@@ -24,10 +24,6 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 s32 pp_voice_is_active(s32 id);
-#undef vec3_normalize_safe    /* rom_calls.h: the registry call; race_vec_normalize is called directly */
-#undef snd_handle_lookup      /* the native functions are called directly */
-#undef snd_node_free
-#undef snd_params_set
 
 heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
 void pp_snd_node_free(heap_800992AC_5440 *effect);

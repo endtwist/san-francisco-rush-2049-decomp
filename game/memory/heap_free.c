@@ -16,7 +16,6 @@
 #include "native/nat.h"
 #include "native/nat_heap.h"
 #include "rom_calls.h"
-#undef heap_block_find
 #undef heap_block_alloc
 #undef heap_init
 

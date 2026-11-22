@@ -26,13 +26,10 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
-#undef setcamview                    /* rom_calls.h: the registry call of this function */
 #undef mat3_copy
 #undef view1_suscomp_offset
-#undef fix_camera_in_space
 #undef steady_move_cam
 #undef cam_path_follow
-#undef View3Cam
 
 #define GAME_THREAD nat_map_n64(&unk_80034840)   /* the OSThread of the game loop (a registry operand) */
 

@@ -29,14 +29,10 @@
 void race_stunt_frame(void);
 #undef race_frame_players
 #undef race_frame_update
-#undef car_sounds_stop
 #undef snd_play
-#undef voice_play_3d
 #undef view_vec_clear
-#undef car_effects_update
 #undef tex_anim_update
 #undef stunt_abort
-#undef car_effects_update
 #undef race_car_object_hit_test
 #undef race_hud_and_hint_update
 #undef scene_node_pose_set

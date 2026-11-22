@@ -21,10 +21,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "rom_calls.h"
-#undef audio_options_exit        /* rom_calls.h: the registry call of this function */
-#undef snd_cmd_alloc             /* the converted functions, called directly */
-#undef ui_boxes_release_all
-#undef view_frame_quads_free
 
 SndCmdSlot *pp_snd_cmd_alloc(void);
 void (scene_node_free)(s16 index, s32 free_children, s32 free_siblings);

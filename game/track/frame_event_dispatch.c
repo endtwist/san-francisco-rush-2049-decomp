@@ -20,8 +20,6 @@
 #include "native/nat_track_b5.h"
 #include "rom_calls.h"
 
-#undef frame_event_dispatch /* rom_calls.h: the registry call macro of this function */
-#undef frame_task_submit    /* the function itself is called */
 
 #define EVENT_QUEUE 0x8002ECF8u           /* gRetraceMesgQueue: the scheduler's messages */
 #define FRAME_DONE_QUEUE 0x8002ECC0u      /* gEventMesgQueue */

@@ -18,7 +18,6 @@
 #include "rom_calls.h"
 #undef scene_node_hide
 #undef track_coin_collected
-#undef track_coin_mark_collected
 void scene_node_hide(s32 node, s32 mode, u32 views);
 u32 track_coin_collected_of_player(s32 index, s32 bit);   /* track/track_coin_collected.c */
 void pp_track_coin_mark_collected(s32 index, s32 bit);   /* math/track_coin_mark_collected.c */

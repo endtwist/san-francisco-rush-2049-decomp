@@ -26,7 +26,6 @@
 #include "native/loaders/nl_objs.h"
 #include "rom_calls.h"
 
-#undef ui_frame_draw   /* rom_calls.h names the registry call; this file defines the function */
 
 void ui_frame_draw(s32 arg0);
 

@@ -17,7 +17,6 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef text_wrap_line_count   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
 s32 pp_font_char_width(u16 id);

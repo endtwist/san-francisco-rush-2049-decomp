@@ -23,7 +23,6 @@
 void pp_text_cmd_queue_replay(s32 arg);
 GfxCmd *pp_ui_dl_end(void);
 
-#undef frame_task_submit /* rom_calls.h: the registry call macro of this function */
 
 #define DL_BLOCK_OFFSET 40128u          /* the frame's display list starts this far into the block */
 #define UCODE_BOOT 0x80027DD0u

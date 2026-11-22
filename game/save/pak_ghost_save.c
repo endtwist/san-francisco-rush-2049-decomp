@@ -34,8 +34,6 @@
 #include "rom_calls.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void heap_free(u32 address, s32 tag);
-#undef pak_note_delete
-#undef pak_note_flush_locked
 void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_block_size(u32 address);
 s32 pp_pak_port_flush(s32 index, s32 mode);

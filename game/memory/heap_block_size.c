@@ -16,8 +16,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
-#undef heap_block_find
-#undef heap_find
 
 u32 pp_heap_block_size(u32 address);
 Heap *pp_heap_find(u32 address);   /* heap_find.c */

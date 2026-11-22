@@ -30,13 +30,6 @@
 #include "native/nat_bounds.h"
 #include "nat_frame.h"
 #include "rom_calls.h"
-#undef snd_node_free         /* the native functions are called directly */
-#undef snd_node_requeue_state3
-#undef snd_priority_calc
-#undef sound_emitters_spatialize
-#undef sound_emitter_schedule
-#undef voices_update
-#undef tree_walk
 s32 pp_voice_is_active(s32 id);
 void pp_snd_node_free(heap_800992AC_5440 *effect);
 void pp_snd_node_requeue_state3(heap_800992AC_5440 *n);   /* audio/snd_node_requeue_state3.c */

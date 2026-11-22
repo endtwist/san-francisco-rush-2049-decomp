@@ -21,7 +21,6 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-#undef effect_node_free
 #undef scene_node_free
 
 void effect_node_free(EffectNode *node, s32 unlink);

@@ -30,16 +30,10 @@
 #include "rom_calls.h"
 #include "modes/modes.h"
 #undef race_state_update
-#undef music_start_selected
-#undef pak_note_scan
 #undef tex_anim_update
 #undef race_car_object_hit_test
 #undef race_clock_preset
 #undef race_car_tracked
-#undef snd_listeners_free
-#undef players_frame_update
-#undef car_effects_update
-#undef snd_master_volume_queue
 #undef race_slot_configs_assign
 #undef race_prepare_step
 #undef finish_state_alt

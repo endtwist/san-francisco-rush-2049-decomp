@@ -30,9 +30,6 @@ void pp_text_draw(s16 x, s16 y, const u8 *object);
 #undef snd_play
 #undef viGetTimeToDeadline
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: (deadline - tick) * seconds per tick */
-#undef text_color_set
-#undef text_depth_set
-#undef text_font_set
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);

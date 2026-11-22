@@ -47,13 +47,10 @@
 #undef screen_fade_set
 #undef RemoveBlit
 #undef prompt_box_open
-#undef effect_node_alloc
 #undef LookInDir
 #undef mat3_copy
 #undef scene_node_hide
-#undef pak_note_flush_locked
 #undef pak_error_box
-#undef pak_note_delete
 
 typedef s32 (*NatPromptPollFn)(void);
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;

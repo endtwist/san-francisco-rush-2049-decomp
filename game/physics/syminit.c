@@ -16,7 +16,6 @@
 #include "rom_calls.h"
 
 #undef initialize
-#undef positions
 void initialize(Car *car);
 void positions(Car *m);
 void pp_syminit(Car *car);

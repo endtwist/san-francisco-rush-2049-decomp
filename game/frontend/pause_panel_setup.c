@@ -24,7 +24,6 @@ s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
 
-#undef pause_panel_setup /* rom_calls.h: the registry call macro of this function */
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void msg_box_draw(void);    /* frontend/fe10_ptend.c: the pause message box */

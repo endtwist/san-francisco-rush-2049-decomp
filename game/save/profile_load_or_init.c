@@ -21,7 +21,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef pak_note_delete           /* the native function is called directly */
 void pak_note_delete(PakNoteHandle *node);
 
 void pp_profile_init(ProfileRef *h);

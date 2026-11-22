@@ -23,7 +23,6 @@
 #include "native/nat_buf.h"
 #include "rom_calls.h"
 
-#undef world_raycast /* rom_calls.h: the registry call macro of this function */
 
 
 u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPoly *polys, s32 poly_count, u32 polys_base, const u8 *lists,

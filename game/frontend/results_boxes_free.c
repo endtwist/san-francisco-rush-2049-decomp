@@ -10,7 +10,6 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
-#undef ui_box_release
 void pp_ui_box_release(arr_80116DE4_t *box);
 
 void pp_results_boxes_free(void);

@@ -13,9 +13,7 @@
 #include "rom_calls.h"
 #undef player_xform_table_clear   /* the converted function, called directly */
 void player_xform_table_clear(void);
-#undef res_slot_release   /* the converted function (race/res_slot_release.c), called directly */
 void res_slot_release(s32 i);
-#undef track_data_release   /* rom_calls.h: the registry call macro of this function */
 
 void track_data_release(s32 arg0);
 

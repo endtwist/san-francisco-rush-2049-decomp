@@ -24,7 +24,6 @@
 #include "native/nat_bits.h"
 #include "native/nat_voice.h"
 #include "rom_calls.h"
-#undef voice_request_post
 
 void pp_voice_request_pan_set(s32 handle, f32 pan);
 

@@ -13,10 +13,7 @@
 #include "native/nat_locks.h"
 #include "rom_calls.h"
 #undef RemoveBlit
-#undef track_data_release
-#undef effect_node_free
 #undef split_views_setup_2p_narrow
-#undef race_teardown
 void RemoveBlit(Blit *blit);
 void track_data_release(s32 arg0);
 void effect_node_free(EffectNode *node, s32 unlink);

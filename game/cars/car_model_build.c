@@ -24,9 +24,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef car_parts_color_set
 void car_parts_color_set(s16 idx, const u32 *color);
-#undef scene_node_create_owned
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);

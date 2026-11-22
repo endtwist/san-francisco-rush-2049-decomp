@@ -11,9 +11,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef effect_node_free
-#undef car_visuals_hide
-#undef track_data_release
 void camera_race_setup(void);
 void race_frame_players(void);
 void race_go_reset(void);

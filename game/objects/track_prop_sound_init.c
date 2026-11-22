@@ -24,7 +24,6 @@
 #include "native/nat_thunk.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
-#undef effect_node_free
 void effect_node_free(EffectNode *node, s32 unlink);
 
 /* the strings the model name is searched for (ROM data at 0x80121DA0 / DA4 / DA8) */

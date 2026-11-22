@@ -19,8 +19,6 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
-#undef pak_note_flush_locked   /* rom_calls.h: the registry call macro of this function */
-#undef pak_note_flush          /* the native function (game/save/pak_note_flush.c) is called directly */
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);

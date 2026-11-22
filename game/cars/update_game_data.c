@@ -27,7 +27,6 @@ void wheel_surface_flags_update(s16 index);
 #undef game_reckon_all   /* the converted function, called directly */
 void game_reckon_all(f32 time);
 #undef mat3_copy
-#undef mat3_rotate_x
 #undef mat3_rotate_z
 void game_reckon_all(f32 time);
 void mat3_copy(const f32 *src, f32 *dst);

@@ -18,7 +18,6 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 
-#undef fe_screen_dispatch   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void fe_screen_dispatch(void);
 extern void (attract_state_run)(void);             /* physics/attract_state_run.c */

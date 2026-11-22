@@ -24,8 +24,6 @@
 void RemoveBlit(Blit *blit);
 #undef split_views_setup_2p_narrow   /* the converted function, called directly */
 s32 split_views_setup_2p_narrow(s32 players);
-#undef track_data_release
-#undef effect_node_free
 #undef split_views_setup_2p_narrow
 #undef RemoveBlit
 void pp_results_menu_boxes_set(s32 mode);

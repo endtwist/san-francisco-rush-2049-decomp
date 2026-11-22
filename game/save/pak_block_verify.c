@@ -21,7 +21,6 @@
 #include "native/nat.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
-#undef pak_note_delete           /* the native function is called directly */
 void pak_note_delete(PakNoteHandle *node);
 
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);

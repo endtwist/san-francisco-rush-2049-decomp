@@ -11,8 +11,8 @@ void process_inputs(void);
 void pp_rumble_init_all(void);
 void pp_controller_poll(void);
 void pp_input_init(void);
-struct Car;
-void car_impact_feedback(struct Car *car);
+typedef struct Car Car;
+void car_impact_feedback(Car *car);
 s8 in_any_enable_get(s32 port);
 s8 in_stick_dpad_get(s32 port);
 

@@ -35,7 +35,6 @@
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
-#undef records_reset
 void pp_pak_note_image_release(PakImageObj *obj);
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
@@ -45,7 +44,6 @@ void pp_frontend_res_ensure_active(void);
 void records_reset(void);
 void pp_state_change_preprocess(void);
 s8 pp_text_spacing_set(s8 value);
-#undef view_fog_set
 
 /* the converted callees, called directly */
 s32 pp_font_size_set(s32 sel);

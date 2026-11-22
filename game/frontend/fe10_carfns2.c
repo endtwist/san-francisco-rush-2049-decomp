@@ -35,15 +35,11 @@ s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 #undef scene_node_hide
 #undef scene_node_show
 #undef scene_node_pose_set
-#undef car_parts_color_set
 #undef car_model_slot_init
 #undef res_record_find_by_name
 #undef mat3_scale
 #undef mat3_copy
-#undef mat3_rotate_x
-#undef mat3_rotate_y
 #undef mat3_rotate_z
-#undef res_slot_release
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);

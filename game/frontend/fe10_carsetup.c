@@ -26,20 +26,12 @@
 #undef xform_alloc
 #undef init_state_begin
 #undef viewport_fullscreen_set
-#undef car_slots_shuffle_load
-#undef car_model_tables_init
-#undef view_frame_quads_create
 #undef ui_box_create
 #undef mat3_copy
 #undef res_record_find_by_name
 #undef scene_node_hide
 #undef scene_node_show
 #undef NewMultiBlit
-#undef view_records_reset_all
-#undef view_records_update
-#undef profile_car_part_set
-#undef profile_car_set
-#undef profile_colour_get
 
 /* callee ports: the native functions of their files, called directly */
 Xform *pp_xform_alloc(void);

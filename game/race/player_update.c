@@ -24,7 +24,6 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #undef race_player_update
-#undef profile_view_set
 #undef mat3_copy
 
 void race_player_update(void);

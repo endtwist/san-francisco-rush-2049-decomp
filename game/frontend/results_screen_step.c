@@ -12,7 +12,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
-#undef ui_box_release
 void pp_ui_box_release(arr_80116DE4_t *box);
 s32 pp_viDeadlinePassed(void);
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);

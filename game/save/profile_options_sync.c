@@ -19,7 +19,6 @@
 #include "rom_calls.h"
 #undef profile_option_get
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
-#undef update_viewport
 void pp_update_viewport(s32 x, s32 y);
 #undef profile_option_set
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);

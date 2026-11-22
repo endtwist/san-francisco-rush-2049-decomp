@@ -25,10 +25,7 @@
 #include "rom_calls.h"
 
 #undef update_resurrecting_car /* rom_calls.h: the registry call macro of this function */
-#undef interpolate
 #undef mat3_copy
-#undef make_uvs_from_quat
-#undef car_orientation_renormalize
 
 void update_resurrecting_car(Car *m);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);

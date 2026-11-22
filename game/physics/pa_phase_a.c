@@ -17,7 +17,6 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
-#undef road   /* rom_calls.h: the registry call macro of this function */
 
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
 _Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z_F0, 12), "the body forces are not twelve consecutive floats");

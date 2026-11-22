@@ -22,7 +22,6 @@
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
 #include "rom_calls.h"
-#undef ui_box_release
 #undef RemoveBlit
 void pp_ui_box_release(arr_80116DE4_t *box);
 void RemoveBlit(Blit *blit);

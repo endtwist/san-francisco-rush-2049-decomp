@@ -16,7 +16,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef event_free   /* rom_calls.h names the registry call; this file defines the function */
 
 void pp_event_free(heap_800992AC_384 *ev);
 

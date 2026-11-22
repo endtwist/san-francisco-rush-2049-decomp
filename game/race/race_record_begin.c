@@ -23,7 +23,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
-#undef pak_note_mark_dirty   /* the native function is called directly */
 
 void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
 void pp_race_record_begin(s32 arg0);

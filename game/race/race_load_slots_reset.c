@@ -23,7 +23,6 @@
 
 #undef viewport_fullscreen_set
 #undef hud_obj_pool_init
-#undef res_slot_release
 
 void race_load_slots_reset(void);
 void viewport_fullscreen_set(void);

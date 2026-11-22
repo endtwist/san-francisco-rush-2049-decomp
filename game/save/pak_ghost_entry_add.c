@@ -30,9 +30,7 @@
 #include "rom_calls.h"
 #undef profile_option_get
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
-#undef lang_update
 void pp_lang_update(void);
-#undef update_viewport
 void pp_update_viewport(s32 x, s32 y);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 

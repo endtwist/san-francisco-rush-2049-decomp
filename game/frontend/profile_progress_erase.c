@@ -19,8 +19,6 @@
 #include "rom_calls.h"
 void pp_records_remove_owner(s32 handle);
 s32 pp_pak_port_flush(s32 index, s32 mode);
-#undef pak_note_mark_dirty   /* the native function (game/save/pak_note_mark_dirty.c) is called directly */
-#undef pak_note_flush_locked
 s32 pp_profile_load(ProfileRef *h);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 

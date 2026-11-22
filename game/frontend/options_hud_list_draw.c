@@ -19,8 +19,6 @@
 #undef text_draw
 #undef text_width
 #undef screen_fade_set
-#undef options_row_draw
-#undef view_records_reset_all
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 void screen_fade_set(f32 amount);

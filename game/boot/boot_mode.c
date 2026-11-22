@@ -36,13 +36,7 @@
 #undef mat3_tilt_x
 #undef mat3_turn_z
 #undef mat3_copy
-#undef view_records_reset_all
-#undef view_frame_quads_create
-#undef view_frame_quads_free
 #undef RemoveBlit
-#undef menu_input_sound_play
-#undef menu_input_sound_updown
-#undef visual_objects_update
 
 #define MODES 7              /* mode_records[0 .. 6]: the modes */
 #define RECORD_COUNT 13

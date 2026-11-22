@@ -20,7 +20,6 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
-#undef text_wrap_line_count
 s16 text_wrap_line_count(s16 width, const u8 *string);
 s16 pp_text_line_height(void);
 s32 pp_font_char_width(u16 id);

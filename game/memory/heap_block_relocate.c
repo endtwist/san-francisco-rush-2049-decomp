@@ -22,8 +22,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
-#undef heap_block_find
-#undef heap_find
 void heap_free(u32 address, s32 tag);
 Heap *pp_heap_find(u32 address);   /* heap_find.c */
 Block *heap_block_find(Heap *heap, u32 addr, s32 tag);   /* heap_block_find.c */

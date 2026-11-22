@@ -23,10 +23,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef snd_free
-#undef snd_node_free
-#undef event_free
-#undef snd_handle_lookup
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 s32 pp_voice_is_active(s32 id);
 void pp_snd_free(s32 h);

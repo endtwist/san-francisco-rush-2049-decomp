@@ -26,8 +26,6 @@
 #include "native/nat_font.h"
 #include "rom_calls.h"
 #include "native/nat_lock_ids.h"
-#undef text_font_set       /* the converted functions, called directly */
-#undef ui_boxes_release_all
 #undef ui_box_create
 
 s32 pp_text_font_set(s32 selection);

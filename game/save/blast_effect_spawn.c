@@ -33,7 +33,6 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-#undef effect_node_alloc
 EffectNode * effect_node_alloc(void);
 #undef mat3_copy
 void mat3_copy(const f32 *src, f32 *dst);

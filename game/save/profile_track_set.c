@@ -25,7 +25,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef pak_note_mark_dirty   /* the native function (game/save/pak_note_mark_dirty.c) is called directly */
 
 void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);

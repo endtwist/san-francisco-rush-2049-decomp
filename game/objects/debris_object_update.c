@@ -23,7 +23,6 @@
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
-#undef effect_node_free
 #undef scene_node_free
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);

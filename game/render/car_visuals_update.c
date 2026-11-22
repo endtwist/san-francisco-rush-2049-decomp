@@ -28,12 +28,8 @@
 #include "rom_calls.h"
 #undef scene_node_hide            /* the converted functions, called directly */
 #undef scene_node_show
-#undef car_vis_flag_clear
 #undef visual_part_show_set
 #undef snd_play
-#undef snd_params_set
-#undef snd_volume_set
-#undef snd_free
 #undef crash_effect_spawn
 s32 pp_visual_show_set(s32 flag, u32 obj);
 void scene_node_hide(s32 node, s32 mode, u32 views);

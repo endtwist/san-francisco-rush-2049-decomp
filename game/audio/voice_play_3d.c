@@ -26,8 +26,6 @@
 #include "rom_calls.h"
 
 s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
-#undef voice_entity_alloc   /* the native functions are called directly */
-#undef snd_cmd_alloc
 heap_800C84FC_2816 *pp_voice_entity_alloc(void);
 SndCmdSlot *pp_snd_cmd_alloc(void);
 

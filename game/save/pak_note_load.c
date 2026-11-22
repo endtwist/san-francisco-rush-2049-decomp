@@ -29,7 +29,6 @@
 #include "native/nat_locks.h"
 #include "rom_calls.h"
 void heap_free(u32 address, s32 tag);
-#undef pak_note_delete
 void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_pak_err_map(s32 error);

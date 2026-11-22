@@ -31,7 +31,6 @@
 #include "native/nat_str.h"
 #include "rom_calls.h"
 #undef records_merge_player
-#undef stats_totals_accumulate
 void pp_pak_note_image_release(PakImageObj *obj);
 void records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
@@ -46,7 +45,6 @@ void pp_ui_box_release(arr_80116DE4_t *box);   /* audio/ui_box_release.c */
 #undef mat3_tilt_x
 #undef mat3_turn_z
 #undef RemoveBlit
-#undef records_tables_clear
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_color_set(s16 index, const u32 *color);

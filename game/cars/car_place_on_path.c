@@ -24,8 +24,6 @@
 #include "rom_calls.h"
 #undef mat3_copy
 #undef car_place_on_path      /* rom_calls.h: the registry call of this function */
-#undef car_orient_on_path
-#undef path_nearest_point_set
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

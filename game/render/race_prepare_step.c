@@ -42,7 +42,6 @@
 #undef hud_obj_pool_init
 #undef race_lap_state_reset
 #undef split_views_setup_2p_narrow
-#undef view_fog_set
 #undef view_fog_update
 
 SndCmdSlot * pp_snd_cmd_alloc(void);

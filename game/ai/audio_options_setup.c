@@ -49,7 +49,6 @@ void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 #undef NewMultiBlit
-#undef view_frame_quads_create
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void pp_view_frame_quads_create(void);

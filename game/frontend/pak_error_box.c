@@ -21,8 +21,6 @@
 #include "rom_calls.h"
 #undef NewMultiBlit
 #undef RemoveBlit
-#undef view_fog_get
-#undef view_fog_set
 #undef prompt_box_open
 #undef prompt_box_update
 void pp_frame_submit_and_poll_inputs(void);

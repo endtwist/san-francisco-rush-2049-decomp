@@ -34,7 +34,6 @@ void pp_player_mode_set(s32 player, s32 value);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_visual_objects_update(s32 action);
-#undef race_teardown          /* rom_calls.h: the registry call of this function */
 
 void race_teardown(void);
 

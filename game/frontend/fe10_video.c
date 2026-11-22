@@ -26,7 +26,6 @@
 #include "rom_calls.h"
 #undef title_pos_calc        /* rom_calls.h: the registry call macros of the native callees below */
 #undef screen_fade_set
-#undef text_wrap_line_count
 
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 void screen_fade_set(f32 amount);

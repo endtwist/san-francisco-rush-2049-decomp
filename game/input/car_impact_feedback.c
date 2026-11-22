@@ -24,7 +24,6 @@
 #include "rom_calls.h"
 #include "input/input.h"
 #undef car_impact_feedback   /* rom_calls.h names every ROM function as a call macro; this file defines it, and calls impact_point_record directly */
-#undef impact_point_record
 
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 void pp_snd_free(s32 h);

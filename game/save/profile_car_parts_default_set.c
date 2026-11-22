@@ -20,7 +20,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef profile_car_part_set
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 
 void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);

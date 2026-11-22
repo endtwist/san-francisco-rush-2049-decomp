@@ -43,7 +43,6 @@
 #undef mat3_scale
 #undef mat3_tilt_x
 #undef mat3_turn_z
-#undef mat3_rotate_y
 #undef mat3_copy
 #undef RemoveBlit
 

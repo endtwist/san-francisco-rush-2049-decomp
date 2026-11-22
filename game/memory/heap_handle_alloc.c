@@ -26,7 +26,6 @@
 #include "rom_calls.h"
 #include "native/nat.h"
 #undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
-#undef heap_block_find
 #undef heap_block_alloc
 #undef heap_alloc_at
 #undef heap_init

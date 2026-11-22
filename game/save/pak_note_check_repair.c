@@ -32,14 +32,10 @@
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
-#undef pak_note_delete           /* the native function is called directly */
 void pak_note_delete(PakNoteHandle *node);
 #undef pak_note_check_repair   /* rom_calls.h: the registry call macro of this function */
 #undef pak_block_checksum      /* the native functions are called directly */
-#undef pak_note_mark_dirty
 #undef profile_option_set
-#undef profile_controls_default
-#undef profile_car_parts_default_set
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 void pp_profile_controls_default(s8 *controls);

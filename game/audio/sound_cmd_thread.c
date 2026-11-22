@@ -48,7 +48,6 @@
 #include "native/nat_buf.h"
 #include "native/nat_locks.h"
 #include "rom_calls.h"
-#undef snd_node_requeue_state3
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 void pp_voice_request_doppler_set(s32 handle, f32 value);
