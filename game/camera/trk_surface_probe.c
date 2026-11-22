@@ -22,6 +22,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_u5.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
 #undef trk_surface_probe /* rom_calls.h: the registry call macro of this function */
@@ -155,36 +156,62 @@ u32 trk_surface_probe(const QNode *grid, s32 grid_count, u32 grid_base, const Co
     return 0;
 }
 
+/* The probe on the loaded track: gathers the grid, the polygon table and the lists, runs the four tries. `pos`, `out` and `mat` must be mapped
+ * (registered at an address) by the caller: the callees that take N64 addresses name them. */
+static u32 trk_surface_probe_gathered(f32 pos[3], f32 out[3], f32 mat[9])
+{
+    u32 gbase = g_grid_base;
+    s32 gcount = nt_grid_count();
+    QNode *grid = nt_get_grid(gbase, gcount);
+    u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
+    s32 pcount = nt_poly_count();
+    CollPoly *polys = nt_get_polys(pbase, pcount);
+    u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
+    u32 hit;
+
+    nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
+    hit = trk_surface_probe(grid, gcount, gbase, polys, pcount, pbase, lists, pos, out, mat);
+    free(grid);
+    free(polys);
+    free(lists);
+    return hit;
+}
+
+/* trk_surface_probe on native vectors: the probe position (moved by the four tries), the hit point (3 floats) and the road matrix (9 floats).
+ * Returns the polygon's handle, or 0. */
+s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9])
+{
+    u32 hit;
+
+    nat_local_addr(pos, 3 * sizeof(f32));
+    nat_local_addr(out, 3 * sizeof(f32));
+    nat_local_addr(mat, 9 * sizeof(f32));
+    hit = trk_surface_probe_gathered(pos, out, mat);
+    nat_local_release(pos);
+    nat_local_release(out);
+    nat_local_release(mat);
+    return (s32)hit;
+}
+
 PPRet pp_thunk_trk_surface_probe(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     {
         u32 pos_n = a[0].v.i, out_n = a[1].v.i, mat_n = a[2].v.i;
-        u32 gbase = g_grid_base;
-        s32 gcount = nt_grid_count();
-        QNode *grid = nt_get_grid(gbase, gcount);
-        u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
-        s32 pcount = nt_poly_count();
-        CollPoly *polys = nt_get_polys(pbase, pcount);
-        u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
         f32 pos[3], out[3], mat[9];
-        nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
         nat_ld_f32v(pos_n, pos, 3);
         nat_ld_f32v(out_n, out, 3);
         nat_ld_f32v(mat_n, mat, 9);
         nat_foreign_add(pos_n, sizeof pos, pos, sizeof pos, 0, 0, "pos");
         nat_foreign_add(out_n, sizeof out, out, sizeof out, 0, 0, "out");
         nat_foreign_add(mat_n, sizeof mat, mat, sizeof mat, 0, 0, "mat");
-        r.i = trk_surface_probe(grid, gcount, gbase, polys, pcount, pbase, lists, pos, out, mat);
+        r.i = trk_surface_probe_gathered(pos, out, mat);
         nat_foreign_remove(pos);
         nat_foreign_remove(out);
         nat_foreign_remove(mat);
         nat_st_f32v(pos_n, pos, 3);
         nat_st_f32v(out_n, out, 3);
         nat_st_f32v(mat_n, mat, 9);
-        free(grid);
-        free(polys);
-        free(lists);
     }
     return r;
 }

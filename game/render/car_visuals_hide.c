@@ -16,9 +16,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "car_native.h"
-#include "rom_calls.h"
-#undef car_visuals_hide   /* rom_calls.h names the registry call; this file defines the function */
-#undef scene_node_hide    /* the converted function, called directly */
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
 

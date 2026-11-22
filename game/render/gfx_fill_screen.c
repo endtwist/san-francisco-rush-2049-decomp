@@ -12,8 +12,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef gfx_fill_screen   /* rom_calls.h names the registry call; this file defines the function */
 
 #define G_RDPPIPESYNC 0xE7u
 #define G_SETCIMG 0xFFu
@@ -21,6 +19,15 @@
 #define G_FILLRECT 0xF6u
 
 void gfx_fill_screen(u16 color);
+
+/* The physical address of a frame buffer word as the display list carries it: a kernel segment address (0x80000000 .. 0xBFFFFFFF) loses its top
+ * three bits; any other address would need the TLB, which the game does not use (the library function answers -1). */
+static u32 physical_address(u32 virtual_address)
+{
+    if (virtual_address >= 0x80000000u && virtual_address < 0xC0000000u)
+        return virtual_address & 0x1FFFFFFFu;
+    return 0xFFFFFFFFu;
+}
 
 /* appends one command to the main display list */
 static void dl_emit(u32 w0, u32 w1)
@@ -38,7 +45,7 @@ void gfx_fill_screen(u16 color)
 {
     dl_emit(G_RDPPIPESYNC << 24, 0);
     dl_emit((G_SETCIMG << 24) | (0u << 21) | (2u << 19) | ((u32)(video.width - 1) & 0xFFFu),
-            rom_osVirtualToPhysical(NAT_AT(taskrec, frameidx).next_framebuffer));
+            physical_address(NAT_AT(taskrec, frameidx).next_framebuffer));
     dl_emit(G_SETFILLCOLOR << 24, ((u32)color << 16) | color);
     dl_emit((G_FILLRECT << 24) | (((u32)(video.width - 1) & 0x3FFu) << 14) | (((u32)(video.height - 1) & 0x3FFu) << 2), 0);
     dl_emit(G_RDPPIPESYNC << 24, 0);

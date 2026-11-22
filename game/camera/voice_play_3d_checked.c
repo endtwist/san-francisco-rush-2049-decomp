@@ -10,20 +10,18 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef voice_play_3d_checked   /* rom_calls.h: the registry call of this function */
 
+s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 s32 voice_play_3d_checked(const f32 *pos, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final);
 
-/* voice_play_3d_checked @ 0x800AEFE0: `pos` is the 3-float position the voice is played at (voice_play_3d stores it in the voice entity). The callee is
- * not converted yet: it takes the position's address. */
+/* voice_play_3d_checked @ 0x800AEFE0: `pos` is the 3-float position the voice is played at (voice_play_3d stores it in the voice entity). */
 s32 voice_play_3d_checked(const f32 *pos, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final)
 {
     if (!sfx_enable.unk_0)
         return -1;
     if (index == -1)
         return -1;
-    return voice_play_3d(pos != NULL ? nat_map_n64(pos) : 0, second, x, y, z, scalar, index, mode, flags, final);
+    return pp_voice_play_3d(pos, second, x, y, z, scalar, index, mode, flags, final);
 }
 
 PPRet pp_thunk_voice_play_3d_checked(const PPArg *a)

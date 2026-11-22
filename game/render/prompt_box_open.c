@@ -17,10 +17,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef prompt_box_open   /* rom_calls.h names the registry call; this file defines the function */
 
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+s8 in_any_enable_get(s32 port);
+s8 in_stick_dpad_get(s32 port);
+void pp_player_state_set(s32 player, s32 value);
+void pp_player_mode_set(s32 player, s32 value);
 
 /* Opens a prompt box for `player` (two boxes per player in one table of eight). The first call clears the table (every box busy, mode 0). The box
  * is the player's first box with mode 0; when both are taken the index runs to 2 and the box is the next player's first (a fault for player 3:
@@ -58,19 +60,19 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
         box->secondary[i] = (u8)(s8)in_stick_dpad_get(i);
         box->previous[i] = 0;
     }
-    player_state_set(-1, 0);
-    player_mode_set(-1, 0);
+    pp_player_state_set(-1, 0);
+    pp_player_mode_set(-1, 0);
     if (mode == 1) {
-        player_state_set(-1, 1);
-        player_mode_set(-1, 1);
+        pp_player_state_set(-1, 1);
+        pp_player_mode_set(-1, 1);
     } else {
         box->player = (s8)player;
         if (mode == 2) {
-            player_state_set(-1, 1);
-            player_mode_set(-1, 1);
+            pp_player_state_set(-1, 1);
+            pp_player_mode_set(-1, 1);
         } else {
-            player_state_set(box->player, 1);
-            player_mode_set(box->player, 1);
+            pp_player_state_set(box->player, 1);
+            pp_player_mode_set(box->player, 1);
         }
     }
     box->arg[0] = (s16)arg2;

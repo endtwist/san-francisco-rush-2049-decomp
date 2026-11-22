@@ -7,11 +7,9 @@
  * ROM: 0x800EB690 (636 bytes)
  *
  * Native: the route points of the car's track and the fixed-camera table of the current track are typed views the thunk gathers (RoadPointV
- * list, Position16V list: native/nat_track_b6.h style); the callees that are not native calls stay registry calls with the locals as addresses.
+ * list, Position16V list: native/nat_track_b6.h style); fix_camera_in_space and path_point_next are direct calls on native vectors.
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef init_camera_on_track   /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -24,6 +22,10 @@ typedef struct Position16V {
     s8 flag;
     f32 position[3];
 } Position16V;
+
+void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
+s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
+s16 path_point_next(s16 point, s16 path);
 
 void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 npoints, const Position16V *table, s32 ntable);
 
@@ -38,7 +40,6 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
     f32 mat[9];
     f32 dx, dz;
     s32 e = 0;
-    u32 point_addr, pos_addr, mat_addr, obj_addr;
 
     while (advances >= 0) {
         index = (s16)path_point_next(index, 0);
@@ -47,8 +48,6 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
     point[0] = (f32)points[nat_idx(index, (u32)npoints)].x;
     point[1] = (f32)points[nat_idx(index, (u32)npoints)].y;
     point[2] = (f32)points[nat_idx(index, (u32)npoints)].z;
-    obj_addr = nat_map_n64(object);
-    mat_addr = nat_local_addr(mat, sizeof mat);
     if (table != NULL) {
         while (table[nat_idx(e, (u32)ntable)].position[1] != unk_80124558) {
             const Position16V *entry = &table[e];
@@ -56,11 +55,7 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
             dx = entry->position[0] - point[0];
             dz = entry->position[2] - point[2];
             if (!(2.0e2f < sqrtf(dx * dx + dz * dz))) {
-                if (entry->flag != 0)
-                    fix_camera_in_space(1, obj_addr, nat_map_n64(entry->position), mat_addr);
-                else
-                    fix_camera_in_space(0, obj_addr, nat_map_n64(entry->position), mat_addr);
-                nat_local_release(mat);
+                fix_camera_in_space(entry->flag != 0 ? 1 : 0, object, entry->position, mat);
                 return;
             }
             e++;
@@ -70,13 +65,13 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
     pos[0] = point[0];
     pos[1] = ((f32)(((s32)seed.unk_0_0 >> 16) & 32767) * 1.0e1f) / 32768.0f + (point[1] + 1.0e1f);
     pos[2] = point[2];
-    point_addr = nat_local_addr(point, sizeof point);
-    pos_addr = nat_local_addr(pos, sizeof pos);
-    pos_pull_toward_target_if_blocked(pos_addr, point_addr);
-    fix_camera_in_space(0, obj_addr, pos_addr, mat_addr);
+    /* the callee names its two vectors by address (the ray cast it makes is not converted): they are mapped for the call */
+    nat_local_addr(point, sizeof point);
+    nat_local_addr(pos, sizeof pos);
+    pp_pos_pull_toward_target_if_blocked(pos, point);
     nat_local_release(point);
     nat_local_release(pos);
-    nat_local_release(mat);
+    fix_camera_in_space(0, object, pos, mat);
 }
 
 PPRet pp_thunk_init_camera_on_track(const PPArg *a)
@@ -97,13 +92,9 @@ PPRet pp_thunk_init_camera_on_track(const PPArg *a)
             for (s32 k = 0; k < 3; k++)
                 table[i].position[k] = nt_get_f32(taddr + 16u * (u32)i + 4u + 4u * (u32)k);
         }
-        nat_foreign_add(taddr, 16u * (u32)ntable, table, (u32)ntable * (u32)sizeof *table, 0, 0, "camera table");
     }
     init_camera_on_track(object, points, 1024, table, ntable);
-    if (table != NULL) {
-        nat_foreign_remove(table);
-        free(table);
-    }
+    free(table);
     free(points);
     return r;
 }

@@ -15,7 +15,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/profile_types.h"
-#include "rom_calls.h"
 
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
 void init_steady_move_cam(CarData *car);

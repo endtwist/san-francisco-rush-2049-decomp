@@ -16,8 +16,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef init_view3             /* the converted functions, called directly */
 
 void init_view3(CarData *gc);
 void init_steady_move_cam(CarData *car);

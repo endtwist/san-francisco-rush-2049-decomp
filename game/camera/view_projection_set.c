@@ -10,8 +10,6 @@
  * ROM: 0x800A5744 (452 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef view_projection_set   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_bits.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -46,7 +44,7 @@ arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 
                 h = height / 2.0f;
             else
                 h = height;
-            fy = pp_atanf((rom_tanf(fx / 2.0f) * h) / width) * (f32)2;
+            fy = pp_atanf((pp_tanf(fx / 2.0f) * h) / width) * (f32)2;
         }
         v->ortho = 0;
     } else {

@@ -16,6 +16,7 @@
 #include "thunk_words.h"
 
 void dl_vtx_records_mark(u8 *vtx, s32 flag);
+void dl_vtx_records_mark_at(u32 vtx, s32 flag);
 
 /* Marks the 16-byte vertex records of a display list's vertex block, from the first one to the one whose bit 15 (+6) is clear: sets bit 14
  * (marked) and, when `flag`, replaces the s16 at +8 by (size << 5) - old for records that carry a size (the low 9 bits of +6). */
@@ -39,19 +40,25 @@ void dl_vtx_records_mark(u8 *vtx, s32 flag)
     }
 }
 
-PPRet pp_thunk_dl_vtx_records_mark(const PPArg *a)
+/* dl_vtx_records_mark on the vertex block at N64 address `vtx` (the segment bit may be missing): the block runs to the first record without bit 15
+ * in its flags (the halfword at +6), gathered and written back around the call. */
+void dl_vtx_records_mark_at(u32 vtx, s32 flag)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
     ThunkBytes block;
-    u32 n64 = a[0].v.i | 0x80000000u;
+    u32 n64 = vtx | 0x80000000u;
     u32 records = 0;
 
-    /* the block runs to the first record without bit 15 in its flags (the halfword at +6) */
     do {
         records++;
     } while (records < 4096 && (nat_peek_u32(n64 + 16 * (records - 1) + 4) & 0x8000));
-    dl_vtx_records_mark(thunk_bytes_load(&block, n64, 16 * records), (s32)a[1].v.i);
+    dl_vtx_records_mark(thunk_bytes_load(&block, n64, 16 * records), flag);
     thunk_bytes_store(&block);
+}
+
+PPRet pp_thunk_dl_vtx_records_mark(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    dl_vtx_records_mark_at(a[0].v.i, (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_dl_vtx_records_mark = { "dl_vtx_records_mark", 0x800966D8u, "ii", 'v', 32, pp_thunk_dl_vtx_records_mark, 'g' };

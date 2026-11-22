@@ -13,8 +13,9 @@
  * unk_80151A70, 15 nodes of 8 bytes, each an ObjNode); pool_init is the helper below, one per header type, with
  * the game's own slot size as the value it stores (the size word of the header is game data, not sizeof). The counter group cleared at
  * the end is the words the race code keeps for the level (unk_80150B64, unk_80151408, arr_80151528, movcoll_body_slots, unk_80151688,
- * unk_801515F0, coins). The heap block of the small pool (heap_alloc: its result is an address word until the heap is typed) and the battle
- * counter reset (func_803914A8, a ROM-only overlay function) are registry calls; camera_list_clear is the native function, called directly.
+ * unk_801515F0, coins). The heap block of the small pool is pp_heap_alloc on the default heap (its
+ * result is an address word until the heap is typed); the battle counter reset (func_803914A8, a ROM-only overlay function that clears one
+ * byte) is that byte, picktab_80399AE0; camera_list_clear is the native function, called directly.
  *
  * ROM: 0x800BB834 (380 bytes)  level_object_pools_init
  * ROM: none (C helper)  pool_init
@@ -26,11 +27,10 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef camera_list_clear         /* the converted function, called directly */
-#undef pool_linked_list_init     /* folded into the helpers below (the same free list) */
+#include "native/nat_heap.h"
 
 void camera_list_clear(void);
+u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_level_object_pools_init(s32 arg0);
 
 #define LEVEL_OBJECTS 130
@@ -104,11 +104,11 @@ void pp_level_object_pools_init(s32 arg0)
         if (level_objects_no_hud == 0) {
             u32 block;
 
-            block = (u32)heap_alloc(0, 120);
+            block = pp_heap_alloc(NULL, 120);
             unk_80151A70 = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
         }
         venue_pool_count[5] = 16;
-        pp_call_v(0x803914A8u, "", "func_803914A8", 0);
+        picktab_80399AE0 = 0;   /* the battle overlay's counter clear (0x803914A8) clears this byte */
         node_pool_init(&obj_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
     }
     movcoll_body_slots = 0;

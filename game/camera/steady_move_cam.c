@@ -22,12 +22,6 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef LookInDir
-#undef init_view3
-#undef mat3_mul_vec3
-#undef vec3_mul_mat3
-#undef interpolate
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
