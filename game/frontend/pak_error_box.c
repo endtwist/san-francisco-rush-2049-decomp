@@ -9,7 +9,7 @@
  * with the saved values.
  *
  * Native: the fog values, the done flag and the two flag bytes are locals (the flag bytes are read once and written back after the loop); the
- * blit, the view, the box and the prompt calls are direct. The poll routine of a6 is the one computed call.
+ * blit, the view, the box and the prompt calls are direct. The poll routine of a6 is pak_is_disabled or none (poll_call).
  *
  * ROM: 0x800DE20C (584 bytes)
  */
@@ -40,12 +40,18 @@ void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);
 
 #define VIEWS 4
 
+#define PAK_IS_DISABLED 0x8008A6A4u          /* the poll routine's code address in the callers' words: save/pak_is_disabled.c, the only routine any caller passes */
+
+s32 pp_pak_is_disabled(s32 port);
+
 static u32 poll_target;
 
-/* the poll callback the caller passed: a computed call of its address (an overlay routine, no arguments, an integer result) */
+/* the poll callback the caller passed: the only routine passed is pak_is_disabled, called with no argument (its port argument reads as 0) */
 static s32 poll_call(void)
 {
-    return (s32)pp_call_i(poll_target, "", "indirect", 0);
+    if (poll_target != PAK_IS_DISABLED)
+        pp_fault("pak_error_box: poll routine outside the known set", poll_target);
+    return pp_pak_is_disabled(0);
 }
 
 /* The message box on typed flags: *flag_a and *flag_b are the two bytes prompt_box_update fills in (the caller's retry and abort flags), `poll` the ROM

@@ -5,9 +5,8 @@
  * each as changed for the pak note, then flushes the note. Returns 0 if the flush fails, otherwise raises the audio priority of the handle, flushes the pak port and returns 1.
  *
  * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock; the six cleared regions are
- * bytes of the block that no member covers (the block's N64 address + offset, memset through the registry as before), the dirty ranges go to
- * the native pak_note_mark_dirty directly. profile_load and pak_note_flush_locked are direct calls; pak_note_image_release (it takes a view of the profile slot) and the byte clears
- * of the block stay registry calls with the N64 addresses.
+ * byte ranges of the block (pb_at: the block is the note image byte for byte) that no member covers, cleared with memset; the dirty ranges go to
+ * the native pak_note_mark_dirty with the cleared bytes. profile_load and pak_note_flush_locked are direct calls; pak_note_image_release (it takes a view of the profile slot) stays a registry call with the N64 address.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
  *
@@ -16,6 +15,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
 void pp_records_remove_owner(s32 handle);
 s32 pp_pak_port_flush(s32 index, s32 mode);
@@ -25,7 +25,7 @@ s32 pp_profile_load(ProfileRef *h);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 
 s32 pp_profile_progress_erase(ProfileRef *arg0);
-void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);   /* save/pak_note_mark_dirty.c */
 
 s32 pp_profile_progress_erase(ProfileRef *arg0)
 {
@@ -33,17 +33,19 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
         { 140, 1152 }, { 1292, 256 }, { 1548, 96 }, { 1644, 24 }, { 1668, 112 }, { 1780, 76 }
     };
     ProfileSlot *obj;
-    u32 block;
+    ProfileBlock *block;
     int i;
 
     if (pp_profile_load(arg0) == 0) {
         return 0;
     }
     obj = arg0->slot;
-    block = nat_map_n64(obj->next->data);
+    block = obj->next->data;
     for (i = 0; i < 6; i++) {
-        rom_memset(block + region[i].off, 0, region[i].len);
-        pp_pak_note_mark_dirty(obj->note, block + region[i].off, region[i].len);
+        u8 *bytes = pb_at(block, region[i].off, region[i].len);
+
+        memset(bytes, 0, region[i].len);
+        pp_pak_note_mark_dirty(obj->note, bytes, region[i].len);
     }
     if ((s8)pak_note_flush_locked(obj->note, 0) == 0) {
         pak_note_image_release(nat_map_n64(arg0));

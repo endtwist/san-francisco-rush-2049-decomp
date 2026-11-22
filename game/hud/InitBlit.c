@@ -11,6 +11,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/loaders/nl_objs.h"
 #include "rom_calls.h"
 #include "hud/blit_native.h"
 
@@ -21,12 +22,6 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
 
 /* the placeholder image of an empty blit: the address of the record blit_empty_image is kept as the image handle value */
 #define BLIT_EMPTY_IMAGE nat_map_n64(&blit_empty_image)
-
-/* a halfword of a texture directory entry (36 bytes inside a loaded resource, no member boundary: read through the address map) */
-static u16 texdef_u16(u32 n64)
-{
-    return (u16)(nat_peek_u32(n64 & ~3u) >> (16 - 8 * (n64 & 2u)));
-}
 
 void InitBlit(Blit *blit)
 {
@@ -43,12 +38,11 @@ void InitBlit(Blit *blit)
         blit->height = 0;
         blit->image = 0;
     } else {
-        void *entry = pp_MBOX_FindTexture_Err((const char *)nat_ptr(blit->name), (s16 *)&blit->tex_index, 0, (s8)(lang.unk_0_0 - 1), 1);
-        u32 found = nat_map_n64(entry);       /* the texture directory entry (36 bytes inside a loaded resource), 0 when there is none */
+        const NlTexture *entry = (const NlTexture *)pp_MBOX_FindTexture_Err((const char *)nat_ptr(blit->name), (s16 *)&blit->tex_index, 0, (s8)(lang.unk_0_0 - 1), 1);   /* the texture directory entry, NULL when there is none */
 
         blit->info = (heap_80097798_16416 *)entry;
-        blit->width = (s16)(found != 0 ? texdef_u16(found + 16) : 0);
-        blit->height = (s16)(found != 0 ? texdef_u16(found + 18) : 0);
+        blit->width = (s16)(entry != NULL ? entry->width : 0);
+        blit->height = (s16)(entry != NULL ? entry->height : 0);
         blit->image = 0;
     }
     blit->state = 0;

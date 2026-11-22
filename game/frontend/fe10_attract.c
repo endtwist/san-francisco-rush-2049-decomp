@@ -12,7 +12,7 @@
  *
  * Native: the object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the sound, collision-body, effect-node and scene-node callees are called
  * directly (under the harness NAT_CALL replays the recorded registry call with the N64 operands of the original, locals at the address their slot had in its frame). The names of the scene and key flags are
- * proposals taken from what the code does with them. pool_node_remove still takes the pool and node by their link words (nat_links.h shadows, no typed pool in the model): it stays a registry call.
+ * proposals taken from what the code does with them. The level-object pool is a singly linked pool (level_obj_pool.doubly is 0, set by the pool's only initialiser), so the removal of an object from it is level_object_release.
  */
 #include "pp_rt.h"
 #include <math.h>
@@ -81,6 +81,28 @@ void anim_object_update(EffectNode *task, s32 flag);
 static LevelObject *sound_object(AnimObj *e)
 {
     return (LevelObject *)nat_ptr(nat_map_n64(e));
+}
+
+/* returns the object to the level-object pool: unlinks it from the active chain (linked backwards from level_obj_pool.active) and pushes it on the free chain */
+static void level_object_release(AnimObj *e)
+{
+    LevelObject *node = sound_object(e);
+    LevelObject *cur = level_obj_pool.active;
+    LevelObject *prev = NULL;
+
+    while (cur != NULL) {
+        if (cur == node) {
+            if (prev != NULL)
+                prev->next = node->next;
+            else
+                level_obj_pool.active = node->next;
+            break;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    node->next = level_obj_pool.free;
+    level_obj_pool.free = node;
 }
 
 static void sound_start_a(AnimObj *e)
@@ -541,7 +563,7 @@ void anim_object_update(EffectNode *task, s32 flag)
         return;
     if (!((u32)d->flags & SCENE_KEEP_COLOUR))
         (scene_node_free)(e->slot, 0, 0);
-    pool_node_remove(nat_map_n64(&level_obj_pool), nat_map_n64(e));
+    level_object_release(e);
     (effect_node_free)(task, 1);
 }
 
@@ -572,9 +594,9 @@ PPRet pp_thunk_att_pos(const PPArg *a)
     return r;
 }
 
-static const PPPortInfo at_800C0AC0 = { "anim_object_update", 0x800C0AC0u, "ii", 'v', 32, pp_thunk_anim_object_update, 'h' };
-static const PPPortInfo at_800C00E0 = { "att_rot", 0x800C00E0u, "i", 'v', 32, pp_thunk_att_rot, 'h' };
-static const PPPortInfo at_800C04CC = { "att_pos", 0x800C04CCu, "i", 'v', 32, pp_thunk_att_pos, 'h' };
+static const PPPortInfo info_anim_object_update = { "anim_object_update", 0x800C0AC0u, "ii", 'v', 32, pp_thunk_anim_object_update, 'h' };
+static const PPPortInfo info_att_rot = { "att_rot", 0x800C00E0u, "i", 'v', 32, pp_thunk_att_rot, 'h' };
+static const PPPortInfo info_att_pos = { "att_pos", 0x800C04CCu, "i", 'v', 32, pp_thunk_att_pos, 'h' };
 /* The one port of these three addresses. The frame counter of the task is not truncated to 16 bits before the comparison with the frame count (the ROM computes the next frame as 32 bits and compares it
  * with slt, so a task counter and frame count of 0x7FFF reset the counter and leave the colour table alone). */
-const PPPortInfo *const fe10_attract_entries[] = { &at_800C0AC0, &at_800C00E0, &at_800C04CC, NULL };
+const PPPortInfo *const fe10_attract_entries[] = { &info_anim_object_update, &info_att_rot, &info_att_pos, NULL };
