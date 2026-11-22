@@ -2,53 +2,58 @@
  * race_player_update — per-viewport camera and player update.
  *
  * Runs every rendered frame, from race_frame_players. In replay playback it moves
- * the viewed-car cursor (u8 0x80150C04) to the next active car. For each viewport
+ * the viewed-car cursor (the player byte of viewport 0) to the next active car. For each viewport
  * it picks the camera view: in attract mode a random view every 2.5 to 3.5 s
- * (from a linear congruential generator at 0x8011735C), and pad input cycles the
+ * (from a linear congruential generator, seed), and pad input cycles the
  * views. It then updates the viewport's wheel-contact average, which needs at
  * least three wheels on the ground, and places each car's model object at its
  * record position, 0.25 higher. The scan for the viewed car has no exit when no
  * car qualifies; that is the ROM's behaviour and it is kept.
  *
  * ROM: 0x800EB90C (2000 bytes)
+ * Native: the viewports are views[] (the car of a viewport is View.player), the car records game_car[] (CarData: render_state is the camera view
+ * mode, slot_35C the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is arr_801106C0[0]), vec,
+ * wheel_contact_count and wheel_contact_avg, the car models models[].obj (Xform). The camera functions init_view3, profile_view_set, blink_resurrecting_cars,
+ * mat3_copy are called directly; init_camera_on_track and setcamview keep their registry calls (their thunks gather the road and the profile).
  */
-#include "runtime/pp_rt.h"
-#include "race/race.h"
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#undef race_player_update
+#undef init_view3
+#undef profile_view_set
+#undef blink_resurrecting_cars
+#undef mat3_copy
 
-#define G_MODE      0x8014A110u
-#define G_STATE     0x801174B4u
-#define G_FLAGS_A   0x8015697Cu
-#define G_FLAGS_B   0x8015699Cu
-#define G_VIEWED    0x80150C04u   /* u8 viewed-car cursor (mode 2) */
-#define G_NCARS2    0x801543CAu   /* s16 car count for the cursor wrap */
-#define G_PREC      0x80152818u
-#define G_CARS      0x8014A250u
-#define G_NVIEWS    0x80151AD0u   /* s16 viewports */
-#define G_VIEWS     0x80150B70u   /* stride 0x98 */
-#define G_INPUT     0x8014A118u   /* stride 0x4C */
-#define G_CLOCK     0x801543CCu
-#define G_LAST      0x801106A4u   /* f32[] last camera change */
-#define G_DELAY     0x801106B4u   /* f32[] camera hold time */
-#define G_SEED      0x8011735Cu
-#define G_VEC       0x801526A8u   /* f32[3] per view index, stride 12 */
-#define G_PADLOCK   0x80110680u   /* s8[] per controller */
-#define G_CONTACTS  0x801525F8u   /* s8[] */
-#define G_AVERAGE   0x80152680u   /* f32[] */
-#define G_MODELS    0x8012E700u   /* stride 0x44 */
+void race_player_update(void);
+void init_view3(CarData *gc);
+void pp_profile_view_set(ProfileRef *handle, u8 value);
+void blink_resurrecting_cars(void);
+void mat3_copy(const f32 *src, f32 *dst);
 
 static u32 lcg(void)
 {
-    u32 x = pp_ld_u32(G_SEED) * 0x41C64E6Du + 0x3039u;
-    pp_st_u32(G_SEED, x);
+    u32 x = (u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u;
+
+    seed.unk_0_0 = (s32)x;
     return x;
 }
 
-static void zero_vec(u32 v)
+/* the hold time of viewport s: cam_hold has three words, the fourth viewport's word is the first entry of arr_801106C0 */
+static f32 *hold_time(s32 s)
 {
-    pp_st_f32(v, 0.0f); pp_st_f32(v + 4, 0.0f); pp_st_f32(v + 8, 0.0f);
+    if (s == 3)
+        return &arr_801106C0[0];
+    return &NAT_AT(cam_hold, s).time;
+}
+
+static void zero_vec(vec_t *v)
+{
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
 }
 
 /* cvt.w.s under round-to-zero: the IDO unsigned conversion sequence of the
@@ -59,122 +64,171 @@ static u32 f2u_rz(f32 f)
     return pp_f2i_u32(f);
 }
 
+/* the cursor goes to the next car that is in the game or whose viewport is not taken */
 static void viewed_car_cycle(void)
 {
-    s32 v = pp_ld_u8(G_VIEWED);
-    u32 rec = G_PREC + (u32)v * 0x3B8u;
-    pp_st_s8(rec + 0x35C, -1);
+    s32 v = (u8)NAT_AT(views, 0).player;
+    CarData *rec = &NAT_AT(game_car, v);
+
+    rec->slot_35C = -1;
     for (;;) {
         v++;
-        rec += 0x3B8u;
-        if (!(v < pp_ld_s16(G_NCARS2))) { rec = G_PREC; v = 0; }
-        if (LD(cars, v, in_game) != 0) break;
-        if (pp_ld_s8(rec + 0x35C) >= 0) break;
+        if (!(v < track_801527A4.nslots)) {
+            v = 0;
+        }
+        rec = &NAT_AT(game_car, v);
+        if (NAT_AT(cars, v).in_game_7C8 != 0)
+            break;
+        if (rec->slot_35C >= 0)
+            break;
     }
-    pp_st_s8(rec + 0x35C, 0);
-    pp_st_u8(G_VIEWED, (u8)v);
+    rec->slot_35C = 0;
+    NAT_AT(views, 0).player = (u8)v;
 }
 
-static s32 attract_camera(u32 rec, s32 s, s32 m)
+static s32 attract_camera(CarData *rec, s32 s, s32 m)
 {
-    u32 last = G_LAST + (u32)s * 4u, delay = G_DELAY + (u32)s * 4u;
-    f32 clock = pp_ld_f32(G_CLOCK), t0 = LDR(unk_801106A0_4, last, last_clock);
-    if (!(LDR(snd_priority_tree_1132, delay, delay) < clock - t0) && !(clock < t0)) return m;
-    if (m == 4) return m;
-    if (!(viGetTimeToDeadline() > 3.0f)) return m;
-    STR(unk_801106A0_4, last, last_clock, pp_ld_f32(G_CLOCK));
-    u32 r1 = lcg(), r2 = lcg();
-    f32 a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;
-    STR(snd_priority_tree_1132, delay, delay, (f32)(a + 2.5));
+    f32 clock = race_clock;
+    f32 t0 = NAT_AT(unk_801106A0.last_clock, s);
+    u32 r1;
+    u32 r2;
+    f32 a;
+
+    if (!(*hold_time(s) < clock - t0) && !(clock < t0))
+        return m;
+    if (m == 4)
+        return m;
+    if (!(viGetTimeToDeadline() > 3.0f))
+        return m;
+    NAT_AT(unk_801106A0.last_clock, s) = race_clock;
+    r1 = lcg();
+    r2 = lcg();
+    a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;
+    *hold_time(s) = (f32)(a + 2.5);
     switch (f2u_rz((f32)(s32)((r2 >> 16) & 0x7FFF) * 11.0f / 32768.0f)) {
     case 0: return 0;
-    case 1: zero_vec(G_VEC + (u32)s * 12u); return 1;
+    case 1: zero_vec(&NAT_AT(vec, s)); return 1;
     case 2: return m == 3 ? m : 2;
     case 3: return m == 2 ? m : 3;
     case 4: init_view3(rec); return 10;
     default:
-        init_camera_on_track(rec);
-        STR(snd_priority_tree_1132, delay, delay, 3.0f);
+        init_camera_on_track(nat_map_n64(rec));
+        *hold_time(s) = 3.0f;
         return 6;
     }
 }
 
-static s32 pad_camera(u32 in, u32 rec, s32 m)
+static s32 pad_camera(PlayerRec *in, CarData *rec, s32 m)
 {
-    if (LD(g_finished, pp_ld_u8(in), controller) != 0 && m != 4) return 5;
-    if (m == 4) return m;
-    if ((pp_ld_u32(in + 0x34) & pp_ld_u32(in + 4)) == 0) return m;
+    ProfileSlot *handle;
+
+    /* the byte at +0 of the player record: the high byte of its car word */
+    if (NAT_AT(finished, (u32)in->car >> 24).controller != 0 && m != 4)
+        return 5;
+    if (m == 4)
+        return m;
+    if ((in->pressed & in->edge) == 0)
+        return m;
     m++;
-    if (!(m < 4)) m = 0;
-    u32 h = pp_ld_u32(in + 0x48);
-    if (pp_ld_u32(pp_ld_u32(h) + 0x2C) != 0)
-        profile_view_set(h, (u32)m & 0xFFu);
+    if (!(m < 4))
+        m = 0;
+    handle = in->handle_48 != NULL ? in->handle_48->object : NULL;
+    if (handle != NULL && handle->next != NULL)
+        pp_profile_view_set((ProfileRef *)in->handle_48, (u8)m);
     if (m == 1) {
-        pp_st_f32(G_VEC + (u32)(pp_ld_s8(rec + 0x35C) * 12), 0.0f);
-        pp_st_f32(G_VEC + (u32)(pp_ld_s8(rec + 0x35C) * 12) + 4, 0.0f);
-        pp_st_f32(G_VEC + (u32)(pp_ld_s8(rec + 0x35C) * 12) + 8, 0.0f);
+        zero_vec(&NAT_AT(vec, rec->slot_35C));
     } else if (m == 2) {
+        View *cam;
+
         init_view3(rec);
-        pp_st_f32(G_VIEWS + (u32)(pp_ld_s8(rec + 0x35C) * 0x98) + 0x84, pp_ld_f32(rec + 8));
-        pp_st_f32(G_VIEWS + (u32)(pp_ld_s8(rec + 0x35C) * 0x98) + 0x88, pp_ld_f32(rec + 0xC) + 1.0f);
-        pp_st_f32(G_VIEWS + (u32)(pp_ld_s8(rec + 0x35C) * 0x98) + 0x8C, pp_ld_f32(rec + 0x10));
+        cam = &NAT_AT(views, rec->slot_35C);
+        cam->v84_84[0] = rec->pos[0];
+        cam->v84_84[1] = rec->pos[1] + 1.0f;
+        cam->v84_84[2] = rec->pos[2];
     } else if (m == 3) {
         init_view3(rec);
     }
     return m;
 }
 
-static void wheel_contacts(u32 car, s32 s)
+static void wheel_contacts(const Car *car, s32 s)
 {
-    u32 cnt = G_CONTACTS + (u32)s, avg = G_AVERAGE + (u32)s * 4u;
-    STR(elimination_timer_4, cnt, count, 0);
-    pp_st_f32(avg, 0.0f);
-    for (u32 w = 0; w < 16u; w += 4u) {
-        if (pp_ld_f32(car + 0x5EC + w) < 4.0f) {
-            STR(elimination_timer_4, cnt, count, (s8)(LDR(elimination_timer_4, cnt, count) + 1));
-            pp_st_f32(avg, pp_ld_f32(avg) + pp_ld_f32(car + 0x5CC + w));
+    const f32 suscomp[4] = { car->suscomp_0, car->suscomp_1_5D0, car->suscomp_2, car->suscomp_3 };
+    s32 w;
+    s32 n;
+
+    NAT_AT(wheel_contact_count, s) = 0;
+    NAT_AT(wheel_contact_avg, s) = 0.0f;
+    for (w = 0; w < 4; w++) {
+        if (car->wheel_gap[w] < 4.0f) {
+            NAT_AT(wheel_contact_count, s) = (s8)(NAT_AT(wheel_contact_count, s) + 1);
+            NAT_AT(wheel_contact_avg, s) = NAT_AT(wheel_contact_avg, s) + suscomp[w];
         }
     }
-    s32 n = LDR(elimination_timer_4, cnt, count);
-    if (n >= 3) pp_st_f32(avg, pp_ld_f32(avg) / (f32)n);
-    else pp_st_f32(avg, 0.0f);
+    n = NAT_AT(wheel_contact_count, s);
+    if (n >= 3)
+        NAT_AT(wheel_contact_avg, s) = NAT_AT(wheel_contact_avg, s) / (f32)n;
+    else
+        NAT_AT(wheel_contact_avg, s) = 0.0f;
 }
 
-/* 0x800EB90C */
+/* race_player_update @ 0x800EB90C */
 void race_player_update(void)
 {
-    if (LD(g_game_mode) == 2 && (LD(p1_cur, 1, buttons) & 2u) && (LD(flags_b) & 4u))
+    s32 v;
+    s32 i;
+
+    if (game_mode == 2 && (p1_cur_words[1] & 2u) && (unk_80156998[1] & 4u))
         viewed_car_cycle();
 
-    u32 in = G_INPUT, view = G_VIEWS;
-    for (s32 v = 0; v < LD(g_nplayers); v++, view += 0x98u, in += 0x4Cu) {
-        u32 c = pp_ld_u8(view + 0x94);
-        u32 rec = G_PREC + c * 0x3B8u, car = G_CARS + c * 0x808u;
-        s32 m = pp_ld_s8(rec + 0x35D);
-        s32 s = pp_ld_s8(rec + 0x35C);
-        if (LD(g_gstate) & 8u) m = attract_camera(rec, s, m);
-        else m = pad_camera(in, rec, m);
-        if (m != pp_ld_s8(rec + 0x35D)) {
-            pp_st_s8(rec + 0x35E, (s8)m);
-            pp_st_s8(rec + 0x35D, (s8)m);
+    for (v = 0; v < nplayers; v++) {
+        View *view = &NAT_AT(views, v);
+        PlayerRec *in = &NAT_AT(players, v);
+        u32 c = (u8)view->player;
+        CarData *rec = &NAT_AT(game_car, c);
+        Car *car = &NAT_AT(cars, c);
+        s32 m = rec->render_state;
+        s32 s = rec->slot_35C;
+
+        if (gstate & 8u)
+            m = attract_camera(rec, s, m);
+        else
+            m = pad_camera(in, rec, m);
+        if (m != rec->render_state) {
+            rec->saved_render_state = (s8)m;
+            rec->render_state = (s8)m;
         }
-        setcamview(rec);
+        setcamview(nat_map_n64(rec));
         wheel_contacts(car, s);
     }
 
     blink_resurrecting_cars();
-    for (s32 i = 0; i < 6; i++) {
-        u32 car = G_CARS + (u32)i * 0x808u;
-        if (pp_ld_s16(car + 0x7C8) == 0) continue;
-        u32 rec = G_PREC + (u32)i * 0x3B8u;
-        s32 model = pp_ld_s32(rec + 0xF4);
-        if (model < 0 || pp_ld_s8(car + 0x7CC) == 2 || pp_ld_s8(car + 0x7DF) != 0) continue;
-        u32 obj = pp_ld_u32(G_MODELS + (u32)((s16)model * 0x44) + 8);
-        pp_st_f32(obj + 0x24, pp_ld_f32(rec + 8));
-        pp_st_f32(obj + 0x28, pp_ld_f32(rec + 0xC));
-        f32 y = pp_ld_f32(obj + 0x28);          /* ROM order: y re-read before z is stored */
-        pp_st_f32(obj + 0x2C, pp_ld_f32(rec + 0x10));
-        pp_st_f32(obj + 0x28, y + 0.25f);
-        mat3_copy(rec + 0x50, obj);
+    for (i = 0; i < 6; i++) {
+        Car *car = &cars[i];
+        CarData *rec = &game_car[i];
+        s32 model;
+        Xform *obj;
+        f32 y;
+
+        if (car->in_game_7C8 == 0)
+            continue;
+        model = rec->model_F4;
+        if (model < 0 || car->kind == 2 || car->hide_car_7DF_ != 0)
+            continue;
+        obj = NAT_AT(models, (s16)model).obj;
+        obj->pos_x = rec->pos[0];
+        obj->pos_y = rec->pos[1];
+        y = obj->pos_y;          /* ROM order: y re-read before z is stored */
+        obj->pos_z = rec->pos[2];
+        obj->pos_y = y + 0.25f;
+        mat3_copy(&rec->dr_uvs_tilt_00, obj->m);
     }
 }
+
+PPRet pp_thunk_race_player_update(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    race_player_update();
+    return r;
+}
+const PPPortInfo pp_info_race_player_update = { "CheckCameraView", 0x800EB90Cu, "", 'v', 32, pp_thunk_race_player_update, 'h' };

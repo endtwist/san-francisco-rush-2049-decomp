@@ -34,8 +34,32 @@
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
+#undef heap_alloc_at
+#undef heap_free
+#undef player_cleanup_slots
+#undef view_fog_set
+
+/* the converted callees, called directly */
+s32 pp_font_size_set(s32 sel);
+void pp_frame_submit_and_poll_inputs(void);
+u32 heap_alloc_at(u32 addr, u32 size);
+u32 pp_heap_block_size(u32 address);
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void heap_free(u32 address, s32 tag);
+void player_cleanup_slots(void);
+void pp_player_mode_set(s32 player, s32 value);
+void pp_player_state_set(s32 player, s32 value);
+void pp_res_load(s32 index);
+void pp_res_slot_activate(s32 index);
+void pp_res_slot_type_init(s32 arg0);
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view);
+void pp_visual_objects_update(s32 action);
 
 void pp_playgame_state_change(void);
+void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
+void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
+void pp_pak_note_scan(u32 a0, u32 a1);
 
 #define OVERLAY_BASE 0x8038A400u    /* the overlay region: loaded and released as one heap block */
 #define OVERLAY_END 0x803BB380u
@@ -49,7 +73,7 @@ static void load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, s
     if (*loaded != 0)
         return;
     reserved = heap_alloc_at(dst, (s32)(dst_end - dst));
-    heap_block_use_count_adjust(reserved, 0);
+    pp_heap_block_use_count_adjust(reserved, 0);
     inflate_decompress(rom, dst, 1);
     rom_bzero(clear_start, (s32)(clear_end - clear_start));
     *loaded = 1;
@@ -149,8 +173,8 @@ static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
             r->p0C = (u32)heap_handle_alloc(buf, size);
         else
             r->p0C = (u32)heap_alloc((s32)buf, size);
-        r->unk_8 = (u32)heap_block_size(r->p0C);
-        res_slot_type_init(i);
+        r->unk_8 = (u32)pp_heap_block_size(r->p0C);
+        pp_res_slot_type_init(i);
         slot = i;
         break;
     }
@@ -162,7 +186,7 @@ static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
         unk_801569AC = slot;
         rom_osSendMesg(0x80156BB0u, 0, 1);
     } else {
-        res_load(slot);
+        pp_res_load(slot);
     }
     return slot;
 }
@@ -204,12 +228,12 @@ static s32 pp_text_font_set(s32 selection)
         text.font_slot = pp_res_slot_find(text.font + 38, -1);
         if (text.font_slot < 0) {
             text.font_slot = pp_res_request(text.font + 38, 0, 0, 1, 0);
-            res_slot_activate(text.font_slot);
+            pp_res_slot_activate(text.font_slot);
         }
         text.tex_slot = pp_res_slot_find(text.font + 22, -1);
         if (text.tex_slot < 0) {
             text.tex_slot = pp_res_request(text.font + 22, 0, 0, 0, unk_80114740);
-            res_slot_activate(text.tex_slot);
+            pp_res_slot_activate(text.tex_slot);
         }
         pp_text_font_tables_refresh(old != selection);
     }
@@ -232,14 +256,14 @@ static void players_state_set_all(void)
 
     if (num_humans > 0) {
         do {
-            player_state_set(i, 1);
-            player_mode_set(i, 1);
+            pp_player_state_set(i, 1);
+            pp_player_mode_set(i, 1);
             i++;
         } while (i < num_humans);
     }
     if (i < 4) {
         do {
-            player_state_set(i, 0);
+            pp_player_state_set(i, 0);
             i++;
         } while (i < 4);
     }
@@ -270,9 +294,9 @@ void pp_playgame_state_change(void)
         nplayers = 1;
         init_state_begin();
         viScheduleTick(3.0e1f);
-        frame_submit_and_poll_inputs();
-        frame_submit_and_poll_inputs();
-        frame_submit_and_poll_inputs();
+        pp_frame_submit_and_poll_inputs();
+        pp_frame_submit_and_poll_inputs();
+        pp_frame_submit_and_poll_inputs();
         records_reset();
         state = (s32)gstate;
         gstate_next = 2;
@@ -284,9 +308,9 @@ void pp_playgame_state_change(void)
         pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80123FB4, 0, 1);
         pp_display_enable(1);
         frontend_res_ensure_active();
-        player_state_set(-1, 0);
-        player_state_set(0, 1);
-        player_mode_set(-1, 1);
+        pp_player_state_set(-1, 0);
+        pp_player_state_set(0, 1);
+        pp_player_mode_set(-1, 1);
         state = (s32)gstate;
     } else if (!(state & 1073741824)) {
         if (state & 4) {
@@ -304,18 +328,18 @@ void pp_playgame_state_change(void)
                     const PlayerRec *player = &NAT_AT(players, i);
 
                     if (player->handle_48 != NULL) {
-                        const PakNoteHandle *note = player->handle_48->object->note;
+                        PakNoteHandle *note = player->handle_48->object->note;
 
-                        pp_call_i(0x800A3424u, "iii", "pak_file_active_set", 3, pp_ai(note != NULL ? nat_map_n64(note) : 0), pp_ai(0), pp_ai((u32)i));
+                        pp_pak_file_active_set(note != NULL ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, nat_map_n64(note)) : NULL, 0);
                     }
                 }
             }
-            player_state_set(-1, 0);
-            player_state_set(0, 1);
-            player_mode_set(-1, 1);
+            pp_player_state_set(-1, 0);
+            pp_player_state_set(0, 1);
+            pp_player_mode_set(-1, 1);
             if (unk_80156994 != 0 && !(gstate_latch & 8126464) && options.song < 13) {
                 pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_80123FBC, 1, 0);
-                sync_entry_register(6, 1);
+                pp_sync_entry_register(6, 1);
             }
             state = (s32)gstate;
             mirror_a = 0;
@@ -334,16 +358,16 @@ void pp_playgame_state_change(void)
                 pp_overlay_b_load();
             state = (s32)gstate;
         } else if (state & 16) {
-            player_state_set(-1, 0);
-            player_state_set(0, 1);
-            player_mode_set(-1, 1);
+            pp_player_state_set(-1, 0);
+            pp_player_state_set(0, 1);
+            pp_player_mode_set(-1, 1);
             state = (s32)gstate;
         } else if (state & 32) {
             players_state_set_all();
             state = (s32)gstate;
         } else if (state & 64) {
-            player_state_set(-1, 0);
-            player_state_set(0, 1);
+            pp_player_state_set(-1, 0);
+            pp_player_state_set(0, 1);
             state = (s32)gstate;
         } else if (!(state & (512 | 1024 | 2048 | 4096 | 8192 | 134217728))) {
             if (state & 16384) {
@@ -355,8 +379,8 @@ void pp_playgame_state_change(void)
                 state = (s32)gstate;
             } else if (state & 128) {
                 pp_res_request(60, 0, 0, 0, 0);
-                player_state_set(-1, 0);
-                player_state_set(0, 1);
+                pp_player_state_set(-1, 0);
+                pp_player_state_set(0, 1);
                 state = (s32)gstate;
             } else if (state & 262144) {
                 if (no_hud == 0) {
@@ -371,22 +395,22 @@ void pp_playgame_state_change(void)
                     if (expansion == 0 && game_mode != 6 && game_mode != 4 && game_mode != 5)
                         voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
                     if (expansion == 0 && game_mode == 6)
-                        pp_call_v(0x800C84FCu, "iiiii", "snd_listener_voice_pools_init", 5, pp_ai(5), pp_ai(64), pp_ai(1065353216), pp_ai(1128792064), pp_ai(0));
-                    visual_objects_update(1);
+                        pp_snd_listener_voice_pools_init(5, 64, 1.0f, 2.0e2f, 0);
+                    pp_visual_objects_update(1);
                 }
                 if (game_mode == 6 || game_mode == 4 || game_mode == 5 || unk_80156994 != 0)
                     pp_overlay_b_load();
                 if (no_hud == 0) {
-                    font_size_set(13);
-                    font_size_set(10);
-                    font_size_set(11);
-                    font_size_set(12);
-                    font_size_set(4);
-                    font_size_set(1);
-                    font_size_set(2);
-                    font_size_set(3);
-                    font_size_set(9);
-                    font_size_set(8);
+                    pp_font_size_set(13);
+                    pp_font_size_set(10);
+                    pp_font_size_set(11);
+                    pp_font_size_set(12);
+                    pp_font_size_set(4);
+                    pp_font_size_set(1);
+                    pp_font_size_set(2);
+                    pp_font_size_set(3);
+                    pp_font_size_set(9);
+                    pp_font_size_set(8);
                     rom_osRecvMesg(0x801461D0u, 0, 1);
                     pp_text_font_set(5);
                     rom_osSendMesg(0x801461D0u, 0, 0);
@@ -397,14 +421,14 @@ void pp_playgame_state_change(void)
                     pp_text_font_set(7);
                     rom_osSendMesg(0x801461D0u, 0, 0);
                 }
-                player_mode_set(-1, 0);
+                pp_player_mode_set(-1, 0);
                 state = (s32)gstate;
             } else if (state & 16777216) {
-                player_mode_set(-1, 1);
+                pp_player_mode_set(-1, 1);
                 state = (s32)gstate;
             } else if (state & 8388608) {
-                pp_call_i(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(1), pp_ai(0));
-                visual_objects_update(1);
+                pp_pak_note_scan(1, 0);
+                pp_visual_objects_update(1);
                 state = (s32)gstate;
             } else if (state & 536870912) {
                 scene_cleanup_slots();

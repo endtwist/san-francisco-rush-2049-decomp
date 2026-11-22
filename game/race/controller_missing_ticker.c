@@ -27,6 +27,10 @@
 #include "native/nat_str.h"
 #include "rom_calls.h"
 
+/* the converted callees, called directly */
+void pp_text_color_set(s32 mode);
+s32 pp_text_font_set(s32 selection);
+
 void pp_controller_missing_ticker(void);
 
 void pp_controller_missing_ticker(void)
@@ -62,9 +66,9 @@ void pp_controller_missing_ticker(void)
                     pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 508))));
     rom_strcat(line_addr, nat_map_n64(nat_str_entry(lang_text.strs, 512)));
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(11);
+    pp_text_font_set(11);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    text_color_set(22);
+    pp_text_color_set(22);
     state = gstate;
     if (!(state & 1) && !(state & 2)) {
         if ((state & 1073741824) || (state & 4) || (state & 8)) {

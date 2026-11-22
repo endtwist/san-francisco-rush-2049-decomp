@@ -7120,10 +7120,10 @@ struct finished_t {
     s8 controller;  /* N64 +0x0 */
 };
 
-/* unk_801106A0_t: 8 bytes native, 8 bytes N64 */
+/* unk_801106A0_t: 20 bytes native, 20 bytes N64 */
 struct unk_801106A0_t {
     f32 unk_0;  /* N64 +0x0 */
-    f32 last_clock;  /* N64 +0x4 */
+    f32 last_clock[4];  /* N64 +0x4 */
 };
 
 /* last_cam_change_t: 4 bytes native, 4 bytes N64 */
@@ -7727,10 +7727,9 @@ struct pause_panel_t {
     u32 box;  /* N64 +0xCC */
 };
 
-/* seed_t: 8 bytes native, 8 bytes N64 */
+/* seed_t: 4 bytes native, 8 bytes N64 */
 struct seed_t {
     s32 unk_0_0;  /* N64 +0x0 */
-    f32 unk_0_4;  /* N64 +0x4 */
 };
 
 /* name_entry_80117420_t: 8 bytes native, 4 bytes N64 */
@@ -23571,7 +23570,8 @@ struct GhostHeader {
     u8 raw_38[2];  /* N64 +0x26 */
     s32 ident_a;  /* N64 +0x28 */
     s32 ident_b;  /* N64 +0x2C */
-    u8 raw_48[8];  /* N64 +0x30 */
+    u8 raw_48[4];  /* N64 +0x30 */
+    f32 tick_len;  /* N64 +0x34 */
     f32 score;  /* N64 +0x38 */
     u32 bytes;  /* N64 +0x3C */
     s32 samples_bytes;  /* N64 +0x40 */
@@ -26460,7 +26460,7 @@ struct unk_801161B8_t {
     s32 unk_18;  /* N64 +0x18 */
 };
 
-/* unk_80117284_t: 188 bytes native, 242 bytes N64 */
+/* unk_80117284_t: 180 bytes native, 213 bytes N64 */
 struct unk_80117284_t {
     u32 unk_0;  /* N64 +0x0 */
     s16 unk_4[8];  /* N64 +0x4 */
@@ -26480,9 +26480,6 @@ struct unk_80117284_t {
     union { s8 unk_CC; u8 unk_CC_u8; };  /* N64 +0xCC */
     union { s8 unk_D0; u8 unk_D0_u8; };  /* N64 +0xD0 */
     u8 unk_D4;  /* N64 +0xD4 */
-    f32 unk_E0;  /* N64 +0xE0 */
-    s16 unk_EE;  /* N64 +0xEE */
-    s16 unk_F0;  /* N64 +0xF0 */
 };
 
 /* unk_80118D70_t: 24 bytes native, 48 bytes N64 */
@@ -215799,6 +215796,7 @@ extern s16 unk_801172F8;
 extern s16 unk_801172FA;
 extern u8 unk_80117359[3];
 extern seed_t seed;
+extern f32 arena_last_placed[6];
 extern u32 arr_801173D8[12];
 extern s16 arr_80117408[12];
 extern name_entry_80117420_t name_entry_80117420;

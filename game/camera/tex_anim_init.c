@@ -13,7 +13,7 @@
  *
  * Native: the table words are the addresses of the track data's TexAnimRow / TexSequence lists (the lists end at a row with no name / a sequence with
  * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups are registry calls
- * (MBOX_FindTexture_Err, res_palette_find) that write the id into the original's 8-byte frame at +0; the resource entries they return are
+ * (MBOX_FindTexture_Err) that writes the id into the original's 8-byte frame at +0; res_palette_find is called directly (its id goes to a local); the resource entries they return are
  * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get is a registry call.
  */
 #include "pp_rt.h"
@@ -24,6 +24,7 @@
 #include "native/nat.h"
 
 void pp_tex_anim_init(void);
+void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 
 #define FRAME 8
 #define ROW_SIZE 20u
@@ -70,7 +71,10 @@ void pp_tex_anim_init(void)
             if (row->kind >= 9) {
                 row->data = nat_peek_u32(find_texture(row->name) + 24);
             } else {
-                resource = (u32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(row->name), pp_ai(NAT_FRAME_ADDR(FRAME, 0)), pp_ai(0), pp_ai((u32)(s8)(lang.unk_0_0 - 1)), pp_ai(1));
+                u16 id;
+
+                /* the palette entry is bank data outside the model: its address is what the lookup returns */
+                resource = nat_map_n64(pp_res_palette_find((const char *)nat_ptr(row->name), &id, 0, (s8)(lang.unk_0_0 - 1)));
                 if (resource)
                     row->data = nat_peek_u32(resource + 20);
             }

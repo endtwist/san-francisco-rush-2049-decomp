@@ -1819,7 +1819,8 @@ struct GhostHeader 88
   raw_38 38 u8[2]
   ident_a 40 s32
   ident_b 44 s32
-  raw_48 48 u8[8]
+  raw_48 48 u8[4]
+  tick_len 52 f32     # (L11) the tick length of the replay stream, read by race_replay_step (the stream is the record's samples block: offset, head = position, tail = length)
   score  56 f32
   bytes  60 u32
   samples_bytes 64 s32
@@ -3521,3 +3522,10 @@ extend cheats
   tail_lock_value 0 s16
 # the car-select screen's saved-ghost slots: sbase points at the three slots (the same table as ghost.compressed)
 ptrglobal sbase PakEntrySlot
+
+# ---- lane L11 (race_player_update): the camera tables of the viewports and the viewed-car cursor's wrap count.
+#   unk_801106A0.last_clock: the race clock of the last automatic view change of each of the four viewports (0x801106A4 ..; the hold times of the viewports follow in cam_hold, the fourth one in arr_801106C0[0])
+extend unk_801106A0
+  last_clock 4 f32[4]
+# ---- lane L11 (race_respawn_place): the time of the last placement of each car in a battle arena (0x80117360, the word after the random seed)
+array arena_last_placed 0x80117360 f32 6 fixed
