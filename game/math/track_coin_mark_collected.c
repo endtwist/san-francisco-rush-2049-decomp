@@ -20,6 +20,9 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/loaders/nl_core.h"
+#include "native/nat.h"
+#include "native/nat_stage.h"
+#include "native/nat_profile_rw.h"
 
 void pp_profile_coins_commit(ProfileRef *handle, u8 mode);
 
@@ -66,3 +69,11 @@ void pp_track_coin_mark_collected(s32 index, s32 bit)
         }
     }
 }
+
+PPRet pp_thunk_track_coin_mark_collected(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_track_coin_mark_collected((s32)a[0].v.i, (s32)a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_track_coin_mark_collected = { "track_coin_mark_collected", 0x800F7C20u, "ii", 'v', 32, pp_thunk_track_coin_mark_collected, 'g' };

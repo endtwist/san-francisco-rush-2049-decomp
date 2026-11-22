@@ -18,6 +18,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
+#include "native/nat.h"
 
 void _tr_init(internal_state *s);
 void init_block(internal_state *s);
@@ -89,3 +90,11 @@ void _tr_init(internal_state *s)
     s->last_eob_len = 8;
     init_block(s);
 }
+
+PPRet pp_thunk__tr_init(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    _tr_init((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i));
+    return r;
+}
+const PPPortInfo pp_info__tr_init = { "_tr_init", 0x800AAB3Cu, "i", 'v', 32, pp_thunk__tr_init, 'g' };

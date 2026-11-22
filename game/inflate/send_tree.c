@@ -14,6 +14,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
+#include "native/nat.h"
+#include "deflate_thunk.h"
 
 #define REP_3_6 16
 #define REPZ_3_10 17
@@ -69,3 +71,17 @@ void send_tree(internal_state *s, const ct_data_s *tree, s32 max_code)
         }
     }
 }
+
+PPRet pp_thunk_send_tree(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
+    DflBind pend;
+
+    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
+    send_tree(s, (const ct_data_s *)nat_ptr(a[1].v.i), (s32)a[2].v.i);
+    dfl_restore(&pend);
+    dfl_flush(&pend);
+    return r;
+}
+const PPPortInfo pp_info_send_tree = { "send_tree", 0x800A8778u, "iii", 'v', 32, pp_thunk_send_tree, 'g' };

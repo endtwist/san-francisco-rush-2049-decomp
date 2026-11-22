@@ -79,3 +79,15 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     nat_lock_give(NAT_LOCK_SOUND);
     return handle;
 }
+
+PPRet pp_thunk_event_post(const PPArg *a)
+{
+    PPRet r; u32 va[PP_MAXARGS - 5]; s32 i, n = (s32)a[4].v.i;
+    memset(&r, 0, sizeof r);
+    if (n > PP_MAXARGS - 5) n = PP_MAXARGS - 5;     /* a vararg word past the PPArg window: never in the game (max 2) */
+    for (i = 0; i < PP_MAXARGS - 5; i++)
+        va[i] = a[5 + i].v.i;
+    r.i = cs_body((s32)a[0].v.i, a[1].v.f, (s32)a[2].v.i, (s32)a[3].v.i, n, va);
+    return r;
+}
+const PPPortInfo pp_info_event_post = { "event_post", 0x800D197Cu, "ifiii", 'i', 32, pp_thunk_event_post, 'o' };

@@ -12,6 +12,8 @@
 #include "pp_rt.h"
 #include <string.h>
 #include "native/types.h"
+#include "native/nat.h"
+#include "save/records_rows.h"
 
 void records_tables_clear(void);
 void records_reset(void);
@@ -28,3 +30,11 @@ void records_reset(void)
     memset(name_table, 0, sizeof name_table);
     memset(arr_80151A78, 0, sizeof arr_80151A78);
 }
+
+PPRet pp_thunk_records_reset(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    records_reset();
+    return r;
+}
+const PPPortInfo pp_info_records_reset = { "records_reset", 0x800C9480u, "", 'v', 32, pp_thunk_records_reset, 'g' };

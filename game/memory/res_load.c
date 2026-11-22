@@ -26,6 +26,8 @@
 #include "native/nat_font.h"
 #include "native/nat_res_typed.h"
 #include "rom_calls.h"
+#include "native/nat.h"
+#include "native/nat_stage.h"
 
 void pp_res_load(s32 index);
 void pp_res_slot_fixup(s32 slot, s32 first);
@@ -48,3 +50,11 @@ void pp_res_load(s32 index)
     slot->f0 = 1;
     pp_res_slot_fixup(index, 1);
 }
+
+PPRet pp_thunk_res_load(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_res_load((s32)a[0].v.i);
+    return r;
+}
+const PPPortInfo pp_info_res_load = { "res_load", 0x80097164u, "i", 'v', 32, pp_thunk_res_load, 'g' };

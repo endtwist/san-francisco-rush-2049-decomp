@@ -27,6 +27,7 @@
 #include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
 #include "rom_calls.h"
+#include "native/nat.h"
 f32 pp_atan2f(f32 y, f32 x);
 
 #undef scene_node_model_draw   /* rom_calls.h names the registry call; this file defines the function */
@@ -210,3 +211,24 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     *gp = gfx;
     return drawn;
 }
+
+PPRet pp_thunk_scene_node_model_draw(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    NatScene scene;
+    GfxCmd *local = NULL;
+    GfxCmd **gp;
+    NlPalette pal;
+    ModelRec *parent = a[1].v.i != 0 ? (ModelRec *)nat_map_host(a[1].v.i) : NULL;
+    ModelRec *node = (ModelRec *)nat_map_host(a[4].v.i);
+
+    nat_scene_open(&scene);
+    gp = nat_scene_cursor(a[0].v.i, &local);
+    if (a[6].v.i != 0)
+        nat_glue_palette(&pal, a[6].v.i);
+    r.i = (u32)scene_node_model_draw(gp, parent, (s32)a[2].v.i, (s32)a[3].v.i, node, (s32)a[5].v.i, a[6].v.i != 0 ? &pal : NULL);
+    nat_scene_cursor_close(a[0].v.i, &local);
+    nat_scene_close(&scene);
+    return r;
+}
+const PPPortInfo pp_info_scene_node_model_draw = { "scene_node_model_draw", 0x8009C8F0u, "iiiiiii", 'i', 32, pp_thunk_scene_node_model_draw, 'g' };

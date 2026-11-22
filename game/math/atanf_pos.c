@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 
 static f32 atanf_poly(f32 arg0);
 f32 atanf_pos(f32 arg0);
@@ -36,3 +37,11 @@ f32 atanf_pos(f32 arg0)
     }
     return atanf_poly((arg0 - 1.0f) / (arg0 + 1.0f)) + atanf_range.quarter_pi;
 }
+
+PPRet pp_thunk_atanf_pos(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    r.f = atanf_pos(a[0].v.f);
+    return r;
+}
+const PPPortInfo pp_info_atanf_pos = { "atanf_pos", 0x8008C680u, "f", 'f', 32, pp_thunk_atanf_pos, 'g' };

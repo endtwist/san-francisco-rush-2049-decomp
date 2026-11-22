@@ -57,3 +57,11 @@ void pp_player_record_activate(u32 player, s32 force)
     record->sy = stick_y;
     pp_player_state_set((s32)(player & 255), 1);
 }
+
+PPRet pp_thunk_player_record_activate(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_player_record_activate(a[0].v.i, (s32)a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_player_record_activate = { "player_record_activate", 0x800FD7E8u, "ii", 'v', 32, pp_thunk_player_record_activate, 'g' };

@@ -8,6 +8,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_nb.h"
 
 f32 pp_vec2_normalize(f32 *v);
 
@@ -27,3 +29,14 @@ f32 pp_vec2_normalize(f32 *v)
     }
     return length;
 }
+
+PPRet pp_thunk_vec2_normalize(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 *orig, *v = nb_load_f32(a[0].v.i, 2, &orig);
+    r.f = pp_vec2_normalize(v);
+    nb_store_words(a[0].v.i, v, orig, 2);
+    nb_free(v); free(orig);
+    return r;
+}
+const PPPortInfo pp_info_vec2_normalize = { "vec2_normalize", 0x800BDD90u, "i", 'f', 32, pp_thunk_vec2_normalize, 'g' };

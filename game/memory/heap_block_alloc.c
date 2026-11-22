@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat_heap.h"
 #include "rom_calls.h"
+#include "native/nat.h"
 #undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
 #undef heap_block_find
 #undef heap_block_alloc
@@ -63,3 +64,11 @@ u32 heap_block_alloc(Heap *heap, u32 size, u32 owner, s32 tag)
     b->tag = (s8)tag;
     return nat_obj_n64(b) + 32;
 }
+
+PPRet pp_thunk_heap_block_alloc(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = heap_block_alloc(nat_heap_at(a[0].v.i), a[1].v.i, a[2].v.i, (s32)a[3].v.i);
+    return r;
+}
+const PPPortInfo pp_info_heap_block_alloc = { "heap_block_alloc", 0x80097384u, "iiii", 'i', 32, pp_thunk_heap_block_alloc, 'g' };

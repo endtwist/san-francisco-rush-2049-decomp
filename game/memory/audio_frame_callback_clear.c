@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 
 void pp_audio_frame_callback_clear(s32 arg0);
 
@@ -18,3 +19,11 @@ void pp_audio_frame_callback_clear(s32 arg0)
     (void)arg0;
     cb_frame = 0;
 }
+
+PPRet pp_thunk_audio_frame_callback_clear(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_audio_frame_callback_clear((s32)a[0].v.i);
+    return r;
+}
+const PPPortInfo pp_info_audio_frame_callback_clear = { "audio_frame_callback_clear", 0x8010FC70u, "i", 'v', 32, pp_thunk_audio_frame_callback_clear, 'g' };

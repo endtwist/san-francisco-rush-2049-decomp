@@ -14,6 +14,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
+#include "native/nat.h"
+#include "deflate_thunk.h"
 
 u32 longest_match(internal_state *s, u16 cur_match);
 
@@ -63,3 +65,20 @@ u32 longest_match(internal_state *s, u16 cur_match)
         return (u32)best_len;
     return s->lookahead;
 }
+
+PPRet pp_thunk_longest_match(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
+    DflBind win, prv;
+
+    dfl_bind(&win, &s->window, 2 * s->w_size);
+    dfl_bind16(&prv, &s->prev, 2 * s->w_size);
+    r.i = longest_match(s, (u16)a[1].v.i);
+    dfl_restore(&win);
+    dfl_restore(&prv);
+    dfl_flush(&win);
+    dfl_flush(&prv);
+    return r;
+}
+const PPPortInfo pp_info_longest_match = { "longest_match", 0x800AA224u, "ii", 'i', 32, pp_thunk_longest_match, 'g' };

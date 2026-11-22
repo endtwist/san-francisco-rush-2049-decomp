@@ -77,3 +77,11 @@ void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value)
     }
     pp_profile_mode_set(handle, selector);
 }
+
+PPRet pp_thunk_profile_track_set(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    pp_profile_track_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (s32)a[1].v.i, (u8)a[2].v.i);
+    return r;
+}
+const PPPortInfo pp_info_profile_track_set = { "profile_track_set", 0x800CDAE0u, "iii", 'v', 32, pp_thunk_profile_track_set, 'g' };

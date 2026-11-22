@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_heap.h"
+#include "native/nat.h"
 
 Heap *pp_heap_find(u32 address);
 
@@ -25,3 +26,11 @@ Heap *pp_heap_find(u32 address)
     }
     return found;
 }
+
+PPRet pp_thunk_heap_find(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = nat_heap_n64(pp_heap_find(a[0].v.i));
+    return r;
+}
+const PPPortInfo pp_info_heap_find = { "heap_find", 0x80095F8Cu, "i", 'i', 32, pp_thunk_heap_find, 'g' };

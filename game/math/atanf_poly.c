@@ -28,3 +28,11 @@ f32 pp_atanf_poly(f32 arg0)
         return (((((LD(atanf_coef.p4) * new_var2 + LD(atanf_coef.p3)) * new_var2 + LD(atanf_coef.p2)) * new_var2 + LD(atanf_coef.p1)) * new_var + new_var3) / (((((temp_f2 + LD(atanf_coef.q4)) * new_var2 + LD(atanf_coef.q3)) * new_var2 + LD(atanf_coef.q2)) * new_var2 + LD(atanf_coef.q1)) * new_var2 + new_var3 * 1.0f)) * arg0;
     }
 }
+
+PPRet pp_thunk_atanf_poly(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.f = pp_atanf_poly(a[0].v.f);
+    return r;
+}
+const PPPortInfo pp_info_atanf_poly = { "atanf_poly", 0x8008C5E0u, "f", 'f', 32, pp_thunk_atanf_poly, 'g' };

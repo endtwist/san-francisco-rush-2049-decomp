@@ -38,3 +38,11 @@ u32 pp_event_alloc(void)
         snd_handle_80110254.event_serial = snd_handle_80110254.event_serial + 1;
     return n64;
 }
+
+PPRet pp_thunk_event_alloc(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = pp_event_alloc();
+    return r;
+}
+const PPPortInfo pp_info_event_alloc = { "event_alloc", 0x800D18D8u, "", 'i', 32, pp_thunk_event_alloc, 'g' };

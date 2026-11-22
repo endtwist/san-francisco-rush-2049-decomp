@@ -10,6 +10,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 
 u8 pp_profile_view_get(const ProfileRef *handle);
 
@@ -28,3 +31,11 @@ u8 pp_profile_view_get(const ProfileRef *handle)
         return p->a[3];
     }
 }
+
+PPRet pp_thunk_profile_view_get(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = pp_profile_view_get(nat_profile_owner_view(a[0].v.i));
+    return r;
+}
+const PPPortInfo pp_info_profile_view_get = { "profile_view_get", 0x800CDE38u, "i", 'i', 8, pp_thunk_profile_view_get, 'g' };

@@ -16,7 +16,7 @@
 #include "rom_calls.h"
 #include "musyx_native.h"
 s32 pp_snd_init_engine(u32 frequency);
-s32 pp_hwInit(u32 frequency, u16 count, u16 size, u32 flags);
+s32 pp_hwInit(u32 *frequency, u16 count, u16 size, u32 flags);
 
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 
@@ -33,7 +33,7 @@ s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u3
     }
     voice_pool.sequenced_limit = setting1;
     voice_pool.external_limit = setting2;
-    result = pp_hwInit(nat_map_n64(rate), snd_engine_8004FA18.voice_count, count, flags);
+    result = pp_hwInit(rate, snd_engine_8004FA18.voice_count, count, flags);
     if (result == 0) {
         result = pp_snd_init_engine(*rate);
     }

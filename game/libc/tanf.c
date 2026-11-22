@@ -12,6 +12,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 
 f32 pp_tanf(f32 x);
 f32 pp_modff(f32 input, f32 *ip);   /* libm modff (game/runtime/shims/gen/modff.c) */
@@ -45,3 +46,11 @@ f32 pp_tanf(f32 x)
         return xden / -xnum;
     return xnum / xden;
 }
+
+PPRet pp_thunk_tanf(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.f = pp_tanf(a[0].v.f);
+    return r;
+}
+const PPPortInfo pp_info_tanf = { "tanf", 0x800A557Cu, "f", 'f', 32, pp_thunk_tanf, 'g' };

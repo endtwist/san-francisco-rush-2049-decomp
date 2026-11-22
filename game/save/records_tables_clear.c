@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include <string.h>
 #include "native/types.h"
+#include "native/nat.h"
 
 void records_tables_clear(void);
 
@@ -27,3 +28,11 @@ void records_tables_clear(void)
     memset(&obstacle_stats, 0, sizeof obstacle_stats);
     memset(circuit_stats, 0, sizeof circuit_stats);
 }
+
+PPRet pp_thunk_records_tables_clear(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    records_tables_clear();
+    return r;
+}
+const PPPortInfo pp_info_records_tables_clear = { "records_tables_clear", 0x800C9404u, "", 'v', 32, pp_thunk_records_tables_clear, 'g' };

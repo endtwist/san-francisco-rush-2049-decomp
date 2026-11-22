@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+#include "native/nat.h"
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
 void pp_speed_mode0_wrapper(f32 blend, f32 amount);
@@ -18,3 +19,11 @@ void pp_speed_mode0_wrapper(f32 blend, f32 amount)
 {
     pp_snd_master_volume_queue(blend, amount, 1, 0);
 }
+
+PPRet pp_thunk_speed_mode0_wrapper(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_speed_mode0_wrapper(a[0].v.f, a[1].v.f);
+    return r;
+}
+const PPPortInfo pp_info_speed_mode0_wrapper = { "speed_mode0_wrapper", 0x800C92DCu, "ff", 'v', 32, pp_thunk_speed_mode0_wrapper, 'g' };

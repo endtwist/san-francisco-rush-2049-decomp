@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_links.h"
+#include "native/nat.h"
 
 typedef struct ListLink { void *next; void *prev; } ListLink;
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;
@@ -66,3 +67,26 @@ void pp_list_remove(ListHead *list, void *object)
     }
     list->count = list->count - 1;
 }
+
+PPRet pp_thunk_list_remove(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    u32 la = a[0].v.i, w0 = nb_get_u32(la);
+    ListHead list;
+    u32 head, tail, count0;
+    void *object;
+    list.indirect = (u8)(w0 >> 24); list.doubly = (u8)(w0 >> 16);
+    count0 = list.count = nb_get_u32(la + 4);
+    head = nb_get_u32(la + 8); tail = nb_get_u32(la + 12);
+    list.head = lk_load(head, list.indirect != 0, list.indirect != 0);
+    list.tail = lk_load(tail, list.indirect != 0, list.indirect != 0);
+    object = lk_load(a[1].v.i, list.indirect != 0, list.indirect != 0);
+    pp_list_remove(&list, object);
+    lk_store();
+    if (lk_n64(list.head) != head) nb_put_u32(la + 8, lk_n64(list.head));
+    if (lk_n64(list.tail) != tail) nb_put_u32(la + 12, lk_n64(list.tail));
+    if (list.count != count0) nb_put_u32(la + 4, list.count);
+    lk_free();
+    return r;
+}
+const PPPortInfo pp_info_list_remove = { "list_remove", 0x8009211Cu, "ii", 'v', 32, pp_thunk_list_remove, 'g' };

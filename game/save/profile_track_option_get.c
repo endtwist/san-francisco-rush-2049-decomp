@@ -14,6 +14,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 
 s8 profile_track_option_get(const ProfileRef *handle, u8 selector, s32 mode);
 
@@ -35,3 +38,11 @@ s8 profile_track_option_get(const ProfileRef *handle, u8 selector, s32 mode)
     }
     return (s8)p->a[4 + option];                                 /* the option bytes from N64 +80 */
 }
+
+PPRet pp_thunk_profile_track_option_get(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)(s32)profile_track_option_get(nat_profile_owner_view(a[0].v.i), (u8)a[1].v.i, (s32)a[2].v.i);
+    return r;
+}
+const PPPortInfo pp_info_profile_track_option_get = { "profile_track_option_get", 0x800B4B00u, "iii", 'i', 8, pp_thunk_profile_track_option_get, 'g' };

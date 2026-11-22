@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 
 f32 pp_atanf(f32 arg0);
 f32 atanf_pos(f32 arg0);
@@ -39,3 +40,11 @@ f32 pp_atan2f(f32 y, f32 x)
     }
     return -pp_atanf(-y / x);
 }
+
+PPRet pp_thunk_atan2f(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    r.f = pp_atan2f(a[0].v.f, a[1].v.f);
+    return r;
+}
+const PPPortInfo pp_info_atan2f = { "atan2f", 0x8008C768u, "ff", 'f', 32, pp_thunk_atan2f, 'g' };

@@ -37,3 +37,11 @@ void pp_poly_pool_reset(void)
     pool_linked_list_init(nat_map_n64(&skid_pool));
     memset(skid_marks, 0, sizeof skid_marks);
 }
+
+PPRet pp_thunk_poly_pool_reset(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_poly_pool_reset();
+    return r;
+}
+const PPPortInfo pp_info_poly_pool_reset = { "poly_pool_reset", 0x800B0580u, "", 'v', 32, pp_thunk_poly_pool_reset, 'g' };

@@ -34,3 +34,11 @@ void pp_frontend_res_ensure_active(void)
         pp_res_ensure_active(59);
     }
 }
+
+PPRet pp_thunk_frontend_res_ensure_active(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_frontend_res_ensure_active();
+    return r;
+}
+const PPPortInfo pp_info_frontend_res_ensure_active = { "frontend_res_ensure_active", 0x800C937Cu, "", 'v', 32, pp_thunk_frontend_res_ensure_active, 'g' };

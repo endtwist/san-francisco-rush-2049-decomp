@@ -10,6 +10,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk_buf.h"
 
 float nat_rom_sinf(float x);
 float nat_rom_cosf(float x);
@@ -44,3 +46,16 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle)
     matrix[1][2] = sy * sz - product * cz;
     matrix[2][2] = cy * cx;
 }
+
+PPRet pp_thunk_euler_to_matrix(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 m[3][3], m0[3][3], ang[3];
+    nat_words_get(a[0].v.i, m, 9);
+    nat_words_get(a[1].v.i, ang, 3);
+    memcpy(m0, m, sizeof m0);
+    euler_to_matrix(m, ang);
+    nat_words_put(a[0].v.i, m, m0, 9);
+    return r;
+}
+const PPPortInfo pp_info_euler_to_matrix = { "euler_to_matrix", 0x8008D764u, "ii", 'v', 32, pp_thunk_euler_to_matrix, 'g' };

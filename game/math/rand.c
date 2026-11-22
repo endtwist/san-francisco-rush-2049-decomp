@@ -19,3 +19,11 @@ s32 pp_rand(void)
         return (LD(g_seed) >> 16) & 32767;
     }
 }
+
+PPRet pp_thunk_rand(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = (u32)pp_rand();
+    return r;
+}
+const PPPortInfo pp_info_rand = { "rand", 0x8008B2B4u, "", 'i', 32, pp_thunk_rand, 'g' };

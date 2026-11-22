@@ -23,6 +23,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
+#include "native/nat.h"
+#include "deflate_thunk.h"
 
 #define TOO_FAR 4096
 
@@ -115,3 +117,44 @@ s32 deflate_slow(internal_state *s)
         return 2;
     return 1;
 }
+
+PPRet pp_thunk_deflate_slow(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
+    void *strm_word = s->strm;
+    z_stream_s *strm = (z_stream_s *)nat_obj_at(NAT_SID_z_stream_s, nat_map_n64(strm_word));
+    DflBind pend, pout, win, head, prv, lb, db, in, out;
+
+    s->strm = strm;
+    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
+    dfl_bind_inner(&pout, &s->pending_out, &pend);
+    dfl_bind(&win, &s->window, 2 * DFL_BUF_WINDOW);   /* fixed sizes: the state's window_size / hash_size are words the call may not read, and a replay holds the others as 0 */
+    dfl_bind16(&head, &s->head, 2 * DFL_BUF_WINDOW);
+    dfl_bind16(&prv, &s->prev, 2 * DFL_BUF_WINDOW);
+    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
+    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
+    dfl_bind(&in, &strm->next_in, strm->avail_in);
+    dfl_bind(&out, &strm->next_out, strm->avail_out);
+    r.i = (u32)deflate_slow(s);
+    dfl_restore(&out);
+    dfl_restore(&in);
+    dfl_restore(&pout);
+    dfl_restore(&pend);
+    dfl_restore(&win);
+    dfl_restore(&head);
+    dfl_restore(&prv);
+    dfl_restore(&lb);
+    dfl_restore(&db);
+    s->strm = strm_word;
+    dfl_flush(&out);
+    dfl_flush(&in);
+    dfl_flush(&pend);
+    dfl_flush(&win);
+    dfl_flush(&head);
+    dfl_flush(&prv);
+    dfl_flush(&lb);
+    dfl_flush(&db);
+    return r;
+}
+const PPPortInfo pp_info_deflate_slow = { "deflate_slow", 0x800AA708u, "i", 'i', 32, pp_thunk_deflate_slow, 'g' };
