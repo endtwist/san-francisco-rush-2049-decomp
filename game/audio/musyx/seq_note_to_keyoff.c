@@ -6,8 +6,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 
 void pp_seq_note_to_keyoff(SequenceNode *node);
 
@@ -28,11 +26,3 @@ void pp_seq_note_to_keyoff(SequenceNode *node)
     node->previous = NULL;
     seq.current_context->note_tail = node;
 }
-
-PPRet pp_thunk_seq_note_to_keyoff(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_seq_note_to_keyoff((SequenceNode *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_seq_note_to_keyoff = { "seq_note_to_keyoff", 0x800174D0u, "i", 'v', 32, pp_thunk_seq_note_to_keyoff, 'g' };

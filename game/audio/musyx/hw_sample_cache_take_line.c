@@ -11,7 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 heap_8010FC80_6144 *pp_hw_sample_cache_take_line(u32 tag);
 
@@ -55,11 +54,3 @@ heap_8010FC80_6144 *pp_hw_sample_cache_take_line(u32 tag)
     head_038358 = node;
     return node;
 }
-
-PPRet pp_thunk_hw_sample_cache_take_line(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = nat_map_n64(pp_hw_sample_cache_take_line(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hw_sample_cache_take_line = { "hw_sample_cache_take_line", 0x80012660u, "i", 'i', 32, pp_thunk_hw_sample_cache_take_line, 'g' };

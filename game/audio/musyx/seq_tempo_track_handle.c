@@ -11,7 +11,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_synthSetBpm(u32 value, u8 index);
 
 void pp_seq_tempo_track_handle(void);
@@ -29,13 +28,3 @@ void pp_seq_tempo_track_handle(void)
         }
     }
 }
-
-PPRet pp_thunk_seq_tempo_track_handle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    if (seq.current_context != NULL && seq.current_context->currentF6C != NULL)
-        mxr_fix(&seq.current_context->currentF6C);   /* the pair list is song data: a window of the image */
-    pp_seq_tempo_track_handle();
-    return r;
-}
-const PPPortInfo pp_info_seq_tempo_track_handle = { "seq_tempo_track_handle", 0x80018A30u, "", 'v', 32, pp_thunk_seq_tempo_track_handle, 'g' };

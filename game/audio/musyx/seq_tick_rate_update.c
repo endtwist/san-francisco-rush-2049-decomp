@@ -11,9 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 void pp_seq_tick_rate_update(void);
@@ -28,11 +25,3 @@ void pp_seq_tick_rate_update(void)
     ctx->whole11C = (s32)(value >> 16);
     ctx->half120 = (u32)(ctx->whole11C >> 1);
 }
-
-PPRet pp_thunk_seq_tick_rate_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_tick_rate_update();
-    return r;
-}
-const PPPortInfo pp_info_seq_tick_rate_update = { "seq_tick_rate_update", 0x8001897Cu, "", 'v', 32, pp_thunk_seq_tick_rate_update, 'g' };

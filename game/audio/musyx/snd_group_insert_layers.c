@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 const u8 *pp_snd_pool_find_layer(u16 id, const u8 *resource);
 s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
@@ -29,11 +27,3 @@ void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources)
         ids += 2;
     }
 }
-
-PPRet pp_thunk_snd_group_insert_layers(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_group_insert_layers(mxr_ptr(a[0].v.i), mxr_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_snd_group_insert_layers = { "snd_group_insert_layers", 0x80015058u, "ii", 'v', 32, pp_thunk_snd_group_insert_layers, 'g' };

@@ -14,6 +14,7 @@
 void pp_hw_task_wait(void);
 
 void pp_hw_delay_release(void);
+void pp_hw_task_wait(void);
 
 void pp_hw_delay_release(void)
 {

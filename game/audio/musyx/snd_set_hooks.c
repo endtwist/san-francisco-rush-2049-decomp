@@ -2,8 +2,8 @@
  * snd_set_hooks — MusyX: installs the host's service functions.
  *
  * Copies the 32-byte table `callbacks` (eight function pointers) to
- * 0x80038000. The hardware layer calls them for: submitting the audio task
- * (0x80038000), waiting for it (04), registering and removing the frame
+ * snd_hook_0. The hardware layer calls them for: submitting the audio task
+ * (snd_hook_0), waiting for it (04), registering and removing the frame
  * callback (08, 0C), running a DMA list (10), translating a sample address
  * (14), allocating memory (18) and freeing it (1C).
  *
@@ -11,8 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 void pp_snd_set_hooks(const u8 *callbacks);

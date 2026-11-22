@@ -22,11 +22,3 @@ void pp_hw_dma_list_reset(void)
     counter = value;
     nrec = 0;
 }
-
-PPRet pp_thunk_hw_dma_list_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_dma_list_reset();
-    return r;
-}
-const PPPortInfo pp_info_hw_dma_list_reset = { "hw_dma_list_reset", 0x80011894u, "", 'v', 32, pp_thunk_hw_dma_list_reset, 'g' };

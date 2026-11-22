@@ -12,101 +12,17 @@
 
 extern const PPPortInfo pp_info_inflate_io_wait;
 extern const PPPortInfo pp_info_osAiSetFrequency;
-extern const PPPortInfo pp_info_snd_init_engine;
-extern const PPPortInfo pp_info_sndInit;
-extern const PPPortInfo pp_info_snd_reinit;
-extern const PPPortInfo pp_info_sndQuit;
 extern const PPPortInfo pp_info_hw_ai_thread;
-extern const PPPortInfo pp_info_hw_ai_init;
-extern const PPPortInfo pp_info_hw_ai_set_frequency;
-extern const PPPortInfo pp_info_hw_delay_alloc;
 extern const PPPortInfo pp_info_hw_delay_release;
 extern const PPPortInfo pp_info_hw_delay_exit;
-extern const PPPortInfo pp_info_hw_voices_alloc;
 extern const PPPortInfo pp_info_hw_voices_free;
-extern const PPPortInfo pp_info_hw_dma_init;
 extern const PPPortInfo pp_info_hw_dma_exit;
-extern const PPPortInfo pp_info_hw_dma_list_reset;
-extern const PPPortInfo pp_info_hw_task_wait;
-extern const PPPortInfo pp_info_hw_task_submit;
-extern const PPPortInfo pp_info_hw_task_submit_frame;
-extern const PPPortInfo pp_info_hw_env_attack;
-extern const PPPortInfo pp_info_hw_env_release;
-extern const PPPortInfo pp_info_hw_env_update;
-extern const PPPortInfo pp_info_hw_voice_reset;
-extern const PPPortInfo pp_info_hw_voice_activate;
-extern const PPPortInfo pp_info_hw_dma_wait;
 extern const PPPortInfo pp_info_hw_dma_list_start;
-extern const PPPortInfo pp_info_hw_voice_advance;
-extern const PPPortInfo pp_info_hw_codebook_cache_init;
 extern const PPPortInfo pp_info_hw_codebook_cache_free;
-extern const PPPortInfo pp_info_hw_codebook_cache_age;
-extern const PPPortInfo pp_info_hw_codebook_fetch;
-extern const PPPortInfo pp_info_hw_sample_cache_init;
 extern const PPPortInfo pp_info_hw_sample_cache_free;
-extern const PPPortInfo pp_info_hw_sample_cache_take_line;
-extern const PPPortInfo pp_info_hw_sample_cache_resolve;
-extern const PPPortInfo pp_info_hw_voice_build_sfd;
-extern const PPPortInfo pp_info_hw_frame_begin;
-extern const PPPortInfo pp_info_hw_subframe_build;
-extern const PPPortInfo pp_info_hw_voice_positions_latch;
-extern const PPPortInfo pp_info_hw_subframe_process;
-extern const PPPortInfo pp_info_snd_audio_frame;
-extern const PPPortInfo pp_info_hw_frame_callback_install;
-extern const PPPortInfo pp_info_hw_frame_callback_remove;
-extern const PPPortInfo pp_info_hw_init_common;
-extern const PPPortInfo pp_info_hw_flags_to_mode;
-extern const PPPortInfo pp_info_hwInit;
-extern const PPPortInfo pp_info_hw_reinit;
-extern const PPPortInfo pp_info_hwExit;
-extern const PPPortInfo pp_info_hw_lock_init;
-extern const PPPortInfo pp_info_hwDisableIrq;
-extern const PPPortInfo pp_info_hwEnableIrq;
-extern const PPPortInfo pp_info_hwIRQEnterCritical;
-extern const PPPortInfo pp_info_hwIRQLeaveCritical;
-extern const PPPortInfo pp_info_hwIsActive;
-extern const PPPortInfo pp_info_hwGlobalActivity;
-extern const PPPortInfo pp_info_hwInitSamplePlayback;
-extern const PPPortInfo pp_info_hw_voice_quick_release;
-extern const PPPortInfo pp_info_hwSetADSR;
-extern const PPPortInfo pp_info_hwStart;
-extern const PPPortInfo pp_info_hw_voice_hold_clear;
-extern const PPPortInfo pp_info_hwSetPitch;
-extern const PPPortInfo pp_info_hwSetVolume;
-extern const PPPortInfo pp_info_hwBreak;
-extern const PPPortInfo pp_info_hwKeyOff;
-extern const PPPortInfo pp_info_hwGetPos;
-extern const PPPortInfo pp_info_hwFlushStream;
 extern const PPPortInfo pp_info_hw_stream_loop_pad;
-extern const PPPortInfo pp_info_hwTransAddr;
-extern const PPPortInfo pp_info_hw_data_init_noop;
-extern const PPPortInfo pp_info_hwSaveSample;
-extern const PPPortInfo pp_info_hwRemoveSample;
-extern const PPPortInfo pp_info_hw_voices_update_done_noop;
-extern const PPPortInfo pp_info_hw_ai_halt;
-extern const PPPortInfo pp_info_hwFrq2Pitch;
 extern const PPPortInfo pp_info_dataInitStack;
-extern const PPPortInfo pp_info_snd_pool_find;
-extern const PPPortInfo pp_info_snd_pool_find_macro;
-extern const PPPortInfo pp_info_snd_pool_find_curve;
-extern const PPPortInfo pp_info_snd_pool_find_keymap;
-extern const PPPortInfo pp_info_snd_pool_find_layer;
-extern const PPPortInfo pp_info_snd_group_insert_macros;
-extern const PPPortInfo pp_info_snd_group_insert_curves;
-extern const PPPortInfo pp_info_snd_group_insert_keymaps;
-extern const PPPortInfo pp_info_snd_group_insert_layers;
-extern const PPPortInfo pp_info_snd_group_remove_macros;
-extern const PPPortInfo pp_info_snd_group_remove_curves;
-extern const PPPortInfo pp_info_snd_group_remove_keymaps;
-extern const PPPortInfo pp_info_snd_group_remove_layers;
-extern const PPPortInfo pp_info_snd_group_insert_sdir;
-extern const PPPortInfo pp_info_snd_group_remove_sdir;
-extern const PPPortInfo pp_info_snd_group_insert_fx;
-extern const PPPortInfo pp_info_snd_group_remove_fx;
 extern const PPPortInfo pp_info_sndPushGroup;
-extern const PPPortInfo pp_info_sndPopGroup;
-extern const PPPortInfo pp_info_seqPlaySong;
-extern const PPPortInfo pp_info_sndSeqPlayEx;
 extern const PPPortInfo pp_info_dataInsertKeymap;
 extern const PPPortInfo pp_info_dataRemoveKeymap;
 extern const PPPortInfo pp_info_dataInsertLayer;
@@ -121,7 +37,6 @@ extern const PPPortInfo pp_info_dataInsertFX;
 extern const PPPortInfo pp_info_dataRemoveFX;
 extern const PPPortInfo pp_info_dataInsertMacro;
 extern const PPPortInfo pp_info_dataRemoveMacro;
-extern const PPPortInfo pp_info_snd_macro_id_compare;
 extern const PPPortInfo pp_info_dataGetMacro;
 extern const PPPortInfo pp_info_data_sdir_compare;
 extern const PPPortInfo pp_info_dataGetSample;
@@ -133,47 +48,6 @@ extern const PPPortInfo pp_info_dataGetLayer;
 extern const PPPortInfo pp_info_data_fx_compare;
 extern const PPPortInfo pp_info_dataGetFX;
 extern const PPPortInfo pp_info_dataInit;
-extern const PPPortInfo pp_info_seq_note_pool_init;
-extern const PPPortInfo pp_info_seq_notes_release;
-extern const PPPortInfo pp_info_seq_notes_kill;
-extern const PPPortInfo pp_info_seq_note_alloc;
-extern const PPPortInfo pp_info_seq_note_free;
-extern const PPPortInfo pp_info_seq_keyoff_note_free;
-extern const PPPortInfo pp_info_seq_note_to_keyoff;
-extern const PPPortInfo pp_info_seq_keyoff_notes_reap;
-extern const PPPortInfo pp_info_seq_id_counter_reset;
-extern const PPPortInfo pp_info_seq_public_id_new;
-extern const PPPortInfo pp_info_seqGetPrivateId;
-extern const PPPortInfo pp_info_seq_program_change;
-extern const PPPortInfo pp_info_seq_channel_ctrl130_set;
-extern const PPPortInfo pp_info_seq_channel_volume_set;
-extern const PPPortInfo pp_info_seq_program_map_build;
-extern const PPPortInfo pp_info_seqStartPlay;
-extern const PPPortInfo pp_info_seq_track_events_handle;
-extern const PPPortInfo pp_info_seq_track_time_advance;
-extern const PPPortInfo pp_info_seq_note_keyoffs_handle;
-extern const PPPortInfo pp_info_seq_pitchbend_stream_handle;
-extern const PPPortInfo pp_info_seq_modwheel_stream_handle;
-extern const PPPortInfo pp_info_seq_pattern_list_handle;
-extern const PPPortInfo pp_info_seq_tick_rate_update;
-extern const PPPortInfo pp_info_seq_tempo_track_handle;
-extern const PPPortInfo pp_info_seq_master_time_advance;
-extern const PPPortInfo pp_info_seq_tempo_track_restart;
-extern const PPPortInfo pp_info_seqPause;
-extern const PPPortInfo pp_info_seqStop;
-extern const PPPortInfo pp_info_sndSeqStop;
-extern const PPPortInfo pp_info_seqKillAllInstances;
-extern const PPPortInfo pp_info_seqSpeed;
-extern const PPPortInfo pp_info_sndSeqSpeed;
-extern const PPPortInfo pp_info_seqContinue;
-extern const PPPortInfo pp_info_sndSeqContinue;
-extern const PPPortInfo pp_info_seqMute;
-extern const PPPortInfo pp_info_sndSeqMute;
-extern const PPPortInfo pp_info_seqVolume;
-extern const PPPortInfo pp_info_sndSeqVolume;
-extern const PPPortInfo pp_info_seqCrossFade;
-extern const PPPortInfo pp_info_seqHandle;
-extern const PPPortInfo pp_info_seqInit;
 extern const PPPortInfo pp_info_synthSetBpm;
 extern const PPPortInfo pp_info_synthGetTicksPerSecond;
 extern const PPPortInfo pp_info_synth_portamento_apply;
@@ -196,33 +70,8 @@ extern const PPPortInfo pp_info_synthVolume;
 extern const PPPortInfo pp_info_synthIsFadeOutActive;
 extern const PPPortInfo pp_info_synthSetMusicVolumeType;
 extern const PPPortInfo pp_info_synthInit;
-extern const PPPortInfo pp_info_streamInit;
-extern const PPPortInfo pp_info_streamHandle;
 extern const PPPortInfo pp_info_stream_buffers_flush;
-extern const PPPortInfo pp_info_s3d_emitter_calc;
-extern const PPPortInfo pp_info_s3d_clamp_7bit;
-extern const PPPortInfo pp_info_s3d_clamp_14bit;
-extern const PPPortInfo pp_info_s3d_fx_params_set;
-extern const PPPortInfo pp_info_s3d_emitter_shutdown;
-extern const PPPortInfo pp_info_sndRemoveEmitter;
-extern const PPPortInfo pp_info_s3d_emitters_remove_all;
-extern const PPPortInfo pp_info_s3d_start_lists_clear;
-extern const PPPortInfo pp_info_s3d_running_emitter_add;
-extern const PPPortInfo pp_info_s3d_starting_emitter_add;
-extern const PPPortInfo pp_info_s3d_emitters_start;
-extern const PPPortInfo pp_info_s3dHandle;
-extern const PPPortInfo pp_info_s3dInit;
-extern const PPPortInfo pp_info_s3dExit;
-extern const PPPortInfo pp_info_hw_volume_calc;
-extern const PPPortInfo pp_info_sndPitchUpOne;
-extern const PPPortInfo pp_info_sndGetPitch;
-extern const PPPortInfo pp_info_f64_trunc_u32;
-extern const PPPortInfo pp_info_sndRand;
-extern const PPPortInfo pp_info_sndSin;
 extern const PPPortInfo pp_info_sndBSearch;
-extern const PPPortInfo pp_info_sndConvertMs;
-extern const PPPortInfo pp_info_sndConvertTicks;
-extern const PPPortInfo pp_info_sndConvert2Ms;
 extern const PPPortInfo pp_info_vidInit;
 extern const PPPortInfo pp_info_vid_list_find;
 extern const PPPortInfo pp_info_vid_next_id;
@@ -239,44 +88,10 @@ extern const PPPortInfo pp_info_voiceInit;
 extern const PPPortInfo pp_info_voiceKill;
 extern const PPPortInfo pp_info_voiceKillSound;
 extern const PPPortInfo pp_info_synthKillAllVoices;
-extern const PPPortInfo pp_info_sndFXKeyOff;
-extern const PPPortInfo pp_info_snd_fx_volume;
-extern const PPPortInfo pp_info_snd_fx_surround_pan;
-extern const PPPortInfo pp_info_snd_fx_doppler;
-extern const PPPortInfo pp_info_snd_fx_panning;
-extern const PPPortInfo pp_info_sndFXStartEx;
-extern const PPPortInfo pp_info_sndFXCheck;
-extern const PPPortInfo pp_info_sndSilence;
-extern const PPPortInfo pp_info_sndIsIdle;
-extern const PPPortInfo pp_info_sndVolume;
-extern const PPPortInfo pp_info_sndMasterVolume;
-extern const PPPortInfo pp_info_snd_set_mono;
 extern const PPPortInfo pp_info_snd_set_hooks;
-extern const PPPortInfo pp_info_snd_pre_nmi;
-extern const PPPortInfo pp_info_inpSetMidiCtrl;
-extern const PPPortInfo pp_info_inpSetMidiCtrl14;
-extern const PPPortInfo pp_info_inpResetMidiCtrl;
-extern const PPPortInfo pp_info_inpGetMidiCtrl;
-extern const PPPortInfo pp_info_inpFXCopyCtrl;
-extern const PPPortInfo pp_info_inpSetMidiLastNote;
-extern const PPPortInfo pp_info_inpGetMidiLastNote;
 extern const PPPortInfo pp_info_synth_porta_flag_set;
 extern const PPPortInfo pp_info_synth_porta_flag_get;
-extern const PPPortInfo pp_info_inpInit;
 extern const PPPortInfo pp_info_synth_input_eval;
-extern const PPPortInfo pp_info_inpGetVolume;
-extern const PPPortInfo pp_info_inpGetPanning;
-extern const PPPortInfo pp_info_inpGetSurPanning;
-extern const PPPortInfo pp_info_inpGetPitchBend;
-extern const PPPortInfo pp_info_inpGetDoppler;
-extern const PPPortInfo pp_info_inpGetModulation;
-extern const PPPortInfo pp_info_inpGetPedal;
-extern const PPPortInfo pp_info_inpGetPortamento;
-extern const PPPortInfo pp_info_inpGetReverb;
-extern const PPPortInfo pp_info_inpTranslateExCtrl;
-extern const PPPortInfo pp_info_inpGetExCtrl;
-extern const PPPortInfo pp_info_inpSetExCtrl;
-extern const PPPortInfo pp_info_macSetExternalKeyoff;
 extern const PPPortInfo pp_info_voiceIsLastStarted;
 extern const PPPortInfo pp_info_voiceSetLastStarted;
 extern const PPPortInfo pp_info_voiceResetLastStarted;
@@ -340,10 +155,6 @@ extern const PPPortInfo pp_info_synth_var_set;
 extern const PPPortInfo pp_info_synth_mcmd_var_calc;
 extern const PPPortInfo pp_info_synth_mcmd_set_var;
 extern const PPPortInfo pp_info_synth_mcmd_if_compare;
-extern const PPPortInfo pp_info_macHandle;
-extern const PPPortInfo pp_info_macStart;
-extern const PPPortInfo pp_info_salApplyMatrix;
-extern const PPPortInfo pp_info_salNormalizeVector;
 extern const PPPortInfo pp_info_dcache_create_dirty_range;
 extern const PPPortInfo pp_info_ui_draw_mode_set;
 extern const PPPortInfo pp_info_ui_draw_flags_clear;
@@ -1148,101 +959,17 @@ extern const PPPortInfo pp_info_rom_addr_to_pi;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_inflate_io_wait,   /* wave2/musyx */
     &pp_info_osAiSetFrequency,   /* wave2/musyx */
-    &pp_info_snd_init_engine,   /* wave2/musyx */
-    &pp_info_sndInit,   /* wave2/musyx */
-    &pp_info_snd_reinit,   /* wave2/musyx */
-    &pp_info_sndQuit,   /* wave2/musyx */
     &pp_info_hw_ai_thread,   /* wave2/musyx */
-    &pp_info_hw_ai_init,   /* wave2/musyx */
-    &pp_info_hw_ai_set_frequency,   /* wave2/musyx */
-    &pp_info_hw_delay_alloc,   /* wave2/musyx */
     &pp_info_hw_delay_release,   /* wave2/musyx */
     &pp_info_hw_delay_exit,   /* wave2/musyx */
-    &pp_info_hw_voices_alloc,   /* wave2/musyx */
     &pp_info_hw_voices_free,   /* wave2/musyx */
-    &pp_info_hw_dma_init,   /* wave2/musyx */
     &pp_info_hw_dma_exit,   /* wave2/musyx */
-    &pp_info_hw_dma_list_reset,   /* wave2/musyx */
-    &pp_info_hw_task_wait,   /* wave2/musyx */
-    &pp_info_hw_task_submit,   /* wave2/musyx */
-    &pp_info_hw_task_submit_frame,   /* wave2/musyx */
-    &pp_info_hw_env_attack,   /* wave2/musyx */
-    &pp_info_hw_env_release,   /* wave2/musyx */
-    &pp_info_hw_env_update,   /* wave2/musyx */
-    &pp_info_hw_voice_reset,   /* wave2/musyx */
-    &pp_info_hw_voice_activate,   /* wave2/musyx */
-    &pp_info_hw_dma_wait,   /* wave2/musyx */
     &pp_info_hw_dma_list_start,   /* wave2/musyx */
-    &pp_info_hw_voice_advance,   /* wave2/musyx */
-    &pp_info_hw_codebook_cache_init,   /* wave2/musyx */
     &pp_info_hw_codebook_cache_free,   /* wave2/musyx */
-    &pp_info_hw_codebook_cache_age,   /* wave2/musyx */
-    &pp_info_hw_codebook_fetch,   /* wave2/musyx */
-    &pp_info_hw_sample_cache_init,   /* wave2/musyx */
     &pp_info_hw_sample_cache_free,   /* wave2/musyx */
-    &pp_info_hw_sample_cache_take_line,   /* wave2/musyx */
-    &pp_info_hw_sample_cache_resolve,   /* wave2/musyx */
-    &pp_info_hw_voice_build_sfd,   /* wave2/musyx */
-    &pp_info_hw_frame_begin,   /* wave2/musyx */
-    &pp_info_hw_subframe_build,   /* wave2/musyx */
-    &pp_info_hw_voice_positions_latch,   /* wave2/musyx */
-    &pp_info_hw_subframe_process,   /* wave2/musyx */
-    &pp_info_snd_audio_frame,   /* wave2/musyx */
-    &pp_info_hw_frame_callback_install,   /* wave2/musyx */
-    &pp_info_hw_frame_callback_remove,   /* wave2/musyx */
-    &pp_info_hw_init_common,   /* wave2/musyx */
-    &pp_info_hw_flags_to_mode,   /* wave2/musyx */
-    &pp_info_hwInit,   /* wave2/musyx */
-    &pp_info_hw_reinit,   /* wave2/musyx */
-    &pp_info_hwExit,   /* wave2/musyx */
-    &pp_info_hw_lock_init,   /* wave2/musyx */
-    &pp_info_hwDisableIrq,   /* wave2/musyx */
-    &pp_info_hwEnableIrq,   /* wave2/musyx */
-    &pp_info_hwIRQEnterCritical,   /* wave2/musyx */
-    &pp_info_hwIRQLeaveCritical,   /* wave2/musyx */
-    &pp_info_hwIsActive,   /* wave2/musyx */
-    &pp_info_hwGlobalActivity,   /* wave2/musyx */
-    &pp_info_hwInitSamplePlayback,   /* wave2/musyx */
-    &pp_info_hw_voice_quick_release,   /* wave2/musyx */
-    &pp_info_hwSetADSR,   /* wave2/musyx */
-    &pp_info_hwStart,   /* wave2/musyx */
-    &pp_info_hw_voice_hold_clear,   /* wave2/musyx */
-    &pp_info_hwSetPitch,   /* wave2/musyx */
-    &pp_info_hwSetVolume,   /* wave2/musyx */
-    &pp_info_hwBreak,   /* wave2/musyx */
-    &pp_info_hwKeyOff,   /* wave2/musyx */
-    &pp_info_hwGetPos,   /* wave2/musyx */
-    &pp_info_hwFlushStream,   /* wave2/musyx */
     &pp_info_hw_stream_loop_pad,   /* wave2/musyx */
-    &pp_info_hwTransAddr,   /* wave2/musyx */
-    &pp_info_hw_data_init_noop,   /* wave2/musyx */
-    &pp_info_hwSaveSample,   /* wave2/musyx */
-    &pp_info_hwRemoveSample,   /* wave2/musyx */
-    &pp_info_hw_voices_update_done_noop,   /* wave2/musyx */
-    &pp_info_hw_ai_halt,   /* wave2/musyx */
-    &pp_info_hwFrq2Pitch,   /* wave2/musyx */
     &pp_info_dataInitStack,   /* wave2/musyx */
-    &pp_info_snd_pool_find,   /* wave2/musyx */
-    &pp_info_snd_pool_find_macro,   /* wave2/musyx */
-    &pp_info_snd_pool_find_curve,   /* wave2/musyx */
-    &pp_info_snd_pool_find_keymap,   /* wave2/musyx */
-    &pp_info_snd_pool_find_layer,   /* wave2/musyx */
-    &pp_info_snd_group_insert_macros,   /* wave2/musyx */
-    &pp_info_snd_group_insert_curves,   /* wave2/musyx */
-    &pp_info_snd_group_insert_keymaps,   /* wave2/musyx */
-    &pp_info_snd_group_insert_layers,   /* wave2/musyx */
-    &pp_info_snd_group_remove_macros,   /* wave2/musyx */
-    &pp_info_snd_group_remove_curves,   /* wave2/musyx */
-    &pp_info_snd_group_remove_keymaps,   /* wave2/musyx */
-    &pp_info_snd_group_remove_layers,   /* wave2/musyx */
-    &pp_info_snd_group_insert_sdir,   /* wave2/musyx */
-    &pp_info_snd_group_remove_sdir,   /* wave2/musyx */
-    &pp_info_snd_group_insert_fx,   /* wave2/musyx */
-    &pp_info_snd_group_remove_fx,   /* wave2/musyx */
     &pp_info_sndPushGroup,   /* wave2/musyx */
-    &pp_info_sndPopGroup,   /* wave2/musyx */
-    &pp_info_seqPlaySong,   /* wave2/musyx */
-    &pp_info_sndSeqPlayEx,   /* wave2/musyx */
     &pp_info_dataInsertKeymap,   /* wave2/musyx */
     &pp_info_dataRemoveKeymap,   /* wave2/musyx */
     &pp_info_dataInsertLayer,   /* wave2/musyx */
@@ -1257,7 +984,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_dataRemoveFX,   /* wave2/musyx */
     &pp_info_dataInsertMacro,   /* wave2/musyx */
     &pp_info_dataRemoveMacro,   /* wave2/musyx */
-    &pp_info_snd_macro_id_compare,   /* wave2/musyx */
     &pp_info_dataGetMacro,   /* wave2/musyx */
     &pp_info_data_sdir_compare,   /* wave2/musyx */
     &pp_info_dataGetSample,   /* wave2/musyx */
@@ -1269,47 +995,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_data_fx_compare,   /* wave2/musyx */
     &pp_info_dataGetFX,   /* wave2/musyx */
     &pp_info_dataInit,   /* wave2/musyx */
-    &pp_info_seq_note_pool_init,   /* wave2/musyx */
-    &pp_info_seq_notes_release,   /* wave2/musyx */
-    &pp_info_seq_notes_kill,   /* wave2/musyx */
-    &pp_info_seq_note_alloc,   /* wave2/musyx */
-    &pp_info_seq_note_free,   /* wave2/musyx */
-    &pp_info_seq_keyoff_note_free,   /* wave2/musyx */
-    &pp_info_seq_note_to_keyoff,   /* wave2/musyx */
-    &pp_info_seq_keyoff_notes_reap,   /* wave2/musyx */
-    &pp_info_seq_id_counter_reset,   /* wave2/musyx */
-    &pp_info_seq_public_id_new,   /* wave2/musyx */
-    &pp_info_seqGetPrivateId,   /* wave2/musyx */
-    &pp_info_seq_program_change,   /* wave2/musyx */
-    &pp_info_seq_channel_ctrl130_set,   /* wave2/musyx */
-    &pp_info_seq_channel_volume_set,   /* wave2/musyx */
-    &pp_info_seq_program_map_build,   /* wave2/musyx */
-    &pp_info_seqStartPlay,   /* wave2/musyx */
-    &pp_info_seq_track_events_handle,   /* wave2/musyx */
-    &pp_info_seq_track_time_advance,   /* wave2/musyx */
-    &pp_info_seq_note_keyoffs_handle,   /* wave2/musyx */
-    &pp_info_seq_pitchbend_stream_handle,   /* wave2/musyx */
-    &pp_info_seq_modwheel_stream_handle,   /* wave2/musyx */
-    &pp_info_seq_pattern_list_handle,   /* wave2/musyx */
-    &pp_info_seq_tick_rate_update,   /* wave2/musyx */
-    &pp_info_seq_tempo_track_handle,   /* wave2/musyx */
-    &pp_info_seq_master_time_advance,   /* wave2/musyx */
-    &pp_info_seq_tempo_track_restart,   /* wave2/musyx */
-    &pp_info_seqPause,   /* wave2/musyx */
-    &pp_info_seqStop,   /* wave2/musyx */
-    &pp_info_sndSeqStop,   /* wave2/musyx */
-    &pp_info_seqKillAllInstances,   /* wave2/musyx */
-    &pp_info_seqSpeed,   /* wave2/musyx */
-    &pp_info_sndSeqSpeed,   /* wave2/musyx */
-    &pp_info_seqContinue,   /* wave2/musyx */
-    &pp_info_sndSeqContinue,   /* wave2/musyx */
-    &pp_info_seqMute,   /* wave2/musyx */
-    &pp_info_sndSeqMute,   /* wave2/musyx */
-    &pp_info_seqVolume,   /* wave2/musyx */
-    &pp_info_sndSeqVolume,   /* wave2/musyx */
-    &pp_info_seqCrossFade,   /* wave2/musyx */
-    &pp_info_seqHandle,   /* wave2/musyx */
-    &pp_info_seqInit,   /* wave2/musyx */
     &pp_info_synthSetBpm,   /* wave2/musyx */
     &pp_info_synthGetTicksPerSecond,   /* wave2/musyx */
     &pp_info_synth_portamento_apply,   /* wave2/musyx */
@@ -1332,33 +1017,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_synthIsFadeOutActive,   /* wave2/musyx */
     &pp_info_synthSetMusicVolumeType,   /* wave2/musyx */
     &pp_info_synthInit,   /* wave2/musyx */
-    &pp_info_streamInit,   /* wave2/musyx */
-    &pp_info_streamHandle,   /* wave2/musyx */
     &pp_info_stream_buffers_flush,   /* wave2/musyx */
-    &pp_info_s3d_emitter_calc,   /* wave2/musyx */
-    &pp_info_s3d_clamp_7bit,   /* wave2/musyx */
-    &pp_info_s3d_clamp_14bit,   /* wave2/musyx */
-    &pp_info_s3d_fx_params_set,   /* wave2/musyx */
-    &pp_info_s3d_emitter_shutdown,   /* wave2/musyx */
-    &pp_info_sndRemoveEmitter,   /* wave2/musyx */
-    &pp_info_s3d_emitters_remove_all,   /* wave2/musyx */
-    &pp_info_s3d_start_lists_clear,   /* wave2/musyx */
-    &pp_info_s3d_running_emitter_add,   /* wave2/musyx */
-    &pp_info_s3d_starting_emitter_add,   /* wave2/musyx */
-    &pp_info_s3d_emitters_start,   /* wave2/musyx */
-    &pp_info_s3dHandle,   /* wave2/musyx */
-    &pp_info_s3dInit,   /* wave2/musyx */
-    &pp_info_s3dExit,   /* wave2/musyx */
-    &pp_info_hw_volume_calc,   /* wave2/musyx */
-    &pp_info_sndPitchUpOne,   /* wave2/musyx */
-    &pp_info_sndGetPitch,   /* wave2/musyx */
-    &pp_info_f64_trunc_u32,   /* wave2/musyx */
-    &pp_info_sndRand,   /* wave2/musyx */
-    &pp_info_sndSin,   /* wave2/musyx */
     &pp_info_sndBSearch,   /* wave2/musyx */
-    &pp_info_sndConvertMs,   /* wave2/musyx */
-    &pp_info_sndConvertTicks,   /* wave2/musyx */
-    &pp_info_sndConvert2Ms,   /* wave2/musyx */
     &pp_info_vidInit,   /* wave2/musyx */
     &pp_info_vid_list_find,   /* wave2/musyx */
     &pp_info_vid_next_id,   /* wave2/musyx */
@@ -1375,44 +1035,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_voiceKill,   /* wave2/musyx */
     &pp_info_voiceKillSound,   /* wave2/musyx */
     &pp_info_synthKillAllVoices,   /* wave2/musyx */
-    &pp_info_sndFXKeyOff,   /* wave2/musyx */
-    &pp_info_snd_fx_volume,   /* wave2/musyx */
-    &pp_info_snd_fx_surround_pan,   /* wave2/musyx */
-    &pp_info_snd_fx_doppler,   /* wave2/musyx */
-    &pp_info_snd_fx_panning,   /* wave2/musyx */
-    &pp_info_sndFXStartEx,   /* wave2/musyx */
-    &pp_info_sndFXCheck,   /* wave2/musyx */
-    &pp_info_sndSilence,   /* wave2/musyx */
-    &pp_info_sndIsIdle,   /* wave2/musyx */
-    &pp_info_sndVolume,   /* wave2/musyx */
-    &pp_info_sndMasterVolume,   /* wave2/musyx */
-    &pp_info_snd_set_mono,   /* wave2/musyx */
     &pp_info_snd_set_hooks,   /* wave2/musyx */
-    &pp_info_snd_pre_nmi,   /* wave2/musyx */
-    &pp_info_inpSetMidiCtrl,   /* wave2/musyx */
-    &pp_info_inpSetMidiCtrl14,   /* wave2/musyx */
-    &pp_info_inpResetMidiCtrl,   /* wave2/musyx */
-    &pp_info_inpGetMidiCtrl,   /* wave2/musyx */
-    &pp_info_inpFXCopyCtrl,   /* wave2/musyx */
-    &pp_info_inpSetMidiLastNote,   /* wave2/musyx */
-    &pp_info_inpGetMidiLastNote,   /* wave2/musyx */
     &pp_info_synth_porta_flag_set,   /* wave2/musyx */
     &pp_info_synth_porta_flag_get,   /* wave2/musyx */
-    &pp_info_inpInit,   /* wave2/musyx */
     &pp_info_synth_input_eval,   /* wave2/musyx */
-    &pp_info_inpGetVolume,   /* wave2/musyx */
-    &pp_info_inpGetPanning,   /* wave2/musyx */
-    &pp_info_inpGetSurPanning,   /* wave2/musyx */
-    &pp_info_inpGetPitchBend,   /* wave2/musyx */
-    &pp_info_inpGetDoppler,   /* wave2/musyx */
-    &pp_info_inpGetModulation,   /* wave2/musyx */
-    &pp_info_inpGetPedal,   /* wave2/musyx */
-    &pp_info_inpGetPortamento,   /* wave2/musyx */
-    &pp_info_inpGetReverb,   /* wave2/musyx */
-    &pp_info_inpTranslateExCtrl,   /* wave2/musyx */
-    &pp_info_inpGetExCtrl,   /* wave2/musyx */
-    &pp_info_inpSetExCtrl,   /* wave2/musyx */
-    &pp_info_macSetExternalKeyoff,   /* wave2/musyx */
     &pp_info_voiceIsLastStarted,   /* wave2/musyx */
     &pp_info_voiceSetLastStarted,   /* wave2/musyx */
     &pp_info_voiceResetLastStarted,   /* wave2/musyx */
@@ -1476,10 +1102,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_synth_mcmd_var_calc,   /* wave2/musyx */
     &pp_info_synth_mcmd_set_var,   /* wave2/musyx */
     &pp_info_synth_mcmd_if_compare,   /* wave2/musyx */
-    &pp_info_macHandle,   /* wave2/musyx */
-    &pp_info_macStart,   /* wave2/musyx */
-    &pp_info_salApplyMatrix,   /* wave2/musyx */
-    &pp_info_salNormalizeVector,   /* wave2/musyx */
     &pp_info_dcache_create_dirty_range,   /* wave2/musyx */
     &pp_info_ui_draw_mode_set,   /* wave1 */
     &pp_info_ui_draw_flags_clear,   /* wave1 */

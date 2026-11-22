@@ -14,7 +14,6 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
 void pp_hw_sample_cache_init(u16 count);
 
@@ -39,11 +38,3 @@ void pp_hw_sample_cache_init(u16 count)
     }
     nodes[i - 1].next_node = NULL;
 }
-
-PPRet pp_thunk_hw_sample_cache_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_sample_cache_init((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_sample_cache_init = { "hw_sample_cache_init", 0x800123A8u, "i", 'v', 32, pp_thunk_hw_sample_cache_init, 'g' };

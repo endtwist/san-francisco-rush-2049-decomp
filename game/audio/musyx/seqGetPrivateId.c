@@ -18,11 +18,3 @@ u32 pp_seqGetPrivateId(u32 identifier)
 {
     return mx_seq_private_id(identifier);
 }
-
-PPRet pp_thunk_seqGetPrivateId(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_seqGetPrivateId(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seqGetPrivateId = { "seqGetPrivateId", 0x80017644u, "i", 'i', 32, pp_thunk_seqGetPrivateId, 'g' };

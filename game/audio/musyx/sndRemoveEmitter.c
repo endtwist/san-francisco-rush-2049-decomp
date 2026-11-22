@@ -11,9 +11,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_buf.h"
-#include "rom_calls.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);
 s32 pp_synthSendKeyOff(u32 key);
@@ -46,11 +44,3 @@ s32 pp_sndRemoveEmitter(Emitter *state)
     }
     return 0;
 }
-
-PPRet pp_thunk_sndRemoveEmitter(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_sndRemoveEmitter((Emitter *)nat_obj_at(NAT_SID_Emitter, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_sndRemoveEmitter = { "sndRemoveEmitter", 0x8001D4CCu, "i", 'i', 32, pp_thunk_sndRemoveEmitter, 'g' };

@@ -21,11 +21,3 @@ void pp_hwDisableIrq(void)
     }
     hw_8002C5DC.engine_lock_depth = hw_8002C5DC.engine_lock_depth + 1;
 }
-
-PPRet pp_thunk_hwDisableIrq(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hwDisableIrq();
-    return r;
-}
-const PPPortInfo pp_info_hwDisableIrq = { "hwDisableIrq", 0x80014594u, "", 'v', 32, pp_thunk_hwDisableIrq, 'g' };

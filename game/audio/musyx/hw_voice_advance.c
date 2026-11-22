@@ -11,8 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 f64 pp_f64_trunc_u32(f64 value);
 
 void pp_hw_voice_advance(AudioState *audio, u16 samples);
@@ -37,11 +35,3 @@ void pp_hw_voice_advance(AudioState *audio, u16 samples)
         audio->position = audio->position + increment;
     }
 }
-
-PPRet pp_thunk_hw_voice_advance(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_voice_advance((AudioState *)nat_ptr(a[0].v.i), (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_voice_advance = { "hw_voice_advance", 0x80011D74u, "ii", 'v', 32, pp_thunk_hw_voice_advance, 'g' };

@@ -13,9 +13,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
@@ -46,11 +43,3 @@ void pp_seqMute(u32 identifier, u32 first, u32 second)
         }
     }
 }
-
-PPRet pp_thunk_seqMute(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqMute(a[0].v.i, a[1].v.i, a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seqMute = { "seqMute", 0x800190ACu, "iii", 'v', 32, pp_thunk_seqMute, 'g' };

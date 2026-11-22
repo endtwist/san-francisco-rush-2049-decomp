@@ -18,11 +18,3 @@ void pp_hwIRQEnterCritical(void)
 {
     osRecvMesg(&hw_lock_queue, NULL, OS_MESG_BLOCK);
 }
-
-PPRet pp_thunk_hwIRQEnterCritical(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hwIRQEnterCritical();
-    return r;
-}
-const PPPortInfo pp_info_hwIRQEnterCritical = { "hwIRQEnterCritical", 0x80014624u, "", 'v', 32, pp_thunk_hwIRQEnterCritical, 'g' };

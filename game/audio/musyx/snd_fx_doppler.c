@@ -7,7 +7,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);
 s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
@@ -25,11 +24,3 @@ s32 pp_snd_fx_doppler(u32 identifier, u16 value)
     }
     return result;
 }
-
-PPRet pp_thunk_snd_fx_doppler(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_snd_fx_doppler(a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_fx_doppler = { "snd_fx_doppler", 0x8001FFA0u, "ii", 'i', 32, pp_thunk_snd_fx_doppler, 'g' };

@@ -8,8 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 s32 pp_synthSendKeyOff(u32 key);
 
 void pp_s3d_emitter_shutdown(Emitter *state);
@@ -27,11 +25,3 @@ void pp_s3d_emitter_shutdown(Emitter *state)
     if (state->handle != 4294967295u)
         pp_synthSendKeyOff(state->handle);
 }
-
-PPRet pp_thunk_s3d_emitter_shutdown(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_s3d_emitter_shutdown((Emitter *)nat_obj_at(NAT_SID_Emitter, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_s3d_emitter_shutdown = { "s3d_emitter_shutdown", 0x8001D084u, "i", 'v', 32, pp_thunk_s3d_emitter_shutdown, 'g' };

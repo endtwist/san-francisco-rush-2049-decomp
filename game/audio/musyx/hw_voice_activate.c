@@ -6,7 +6,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 void pp_hw_env_attack(AudioState *audio);
@@ -19,11 +18,3 @@ void pp_hw_voice_activate(u16 index)
     pp_hw_env_attack(audio);
     audio->active = 1;
 }
-
-PPRet pp_thunk_hw_voice_activate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_voice_activate((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_voice_activate = { "hw_voice_activate", 0x80011C84u, "i", 'v', 32, pp_thunk_hw_voice_activate, 'g' };

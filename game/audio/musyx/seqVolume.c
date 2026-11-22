@@ -14,9 +14,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
@@ -68,11 +65,3 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
         }
     }
 }
-
-PPRet pp_thunk_seqVolume(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqVolume((u8)a[0].v.i, (u16)a[1].v.i, a[2].v.i, (u8)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seqVolume = { "seqVolume", 0x80019194u, "iiii", 'v', 32, pp_thunk_seqVolume, 'g' };

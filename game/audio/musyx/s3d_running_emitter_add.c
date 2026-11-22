@@ -12,9 +12,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 void pp_s3d_running_emitter_add(Emitter *object, f32 distance);
 
@@ -56,11 +54,3 @@ void pp_s3d_running_emitter_add(Emitter *object, f32 distance)
     node->object = object;
     s3d.running_entry_count++;
 }
-
-PPRet pp_thunk_s3d_running_emitter_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_s3d_running_emitter_add((Emitter *)nat_obj_at(NAT_SID_Emitter, a[0].v.i), a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_s3d_running_emitter_add = { "s3d_running_emitter_add", 0x8001D944u, "if", 'v', 32, pp_thunk_s3d_running_emitter_add, 'g' };

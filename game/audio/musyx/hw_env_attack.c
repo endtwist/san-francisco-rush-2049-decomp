@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_hw_env_attack(AudioState *audio);
 
@@ -22,11 +21,3 @@ void pp_hw_env_attack(AudioState *audio)
     audio->count = audio->initial_count;
     audio->scale = 1.0f;
 }
-
-PPRet pp_thunk_hw_env_attack(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_env_attack((AudioState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hw_env_attack = { "hw_env_attack", 0x80011A10u, "i", 'v', 32, pp_thunk_hw_env_attack, 'g' };

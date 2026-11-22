@@ -11,7 +11,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 u32 pp_hwGetPos(s32 index);
 
 void pp_hw_voice_positions_latch(void);
@@ -27,11 +26,3 @@ void pp_hw_voice_positions_latch(void)
         }
     }
 }
-
-PPRet pp_thunk_hw_voice_positions_latch(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_voice_positions_latch();
-    return r;
-}
-const PPPortInfo pp_info_hw_voice_positions_latch = { "hw_voice_positions_latch", 0x80013C84u, "", 'v', 32, pp_thunk_hw_voice_positions_latch, 'g' };

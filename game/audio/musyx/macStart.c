@@ -17,9 +17,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_vidRemoveVoiceReferences(VoiceState *state);
 u32 pp_vidMakeNew(VoiceState *state);
 void pp_voiceSetPriority(VoiceState *state, u8 channel);
@@ -89,11 +87,3 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
     }
     return 4294967295u;
 }
-
-PPRet pp_thunk_macStart(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_macStart(a[0].v.i, (u16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i, (u8)a[5].v.i, (u8)a[6].v.i, (u16)a[7].v.i, (u16)a[8].v.i, (u8)a[9].v.i, (u8)a[10].v.i);
-    return r;
-}
-const PPPortInfo pp_info_macStart = { "macStart", 0x80024988u, "iiiiiiiiiii", 'i', 32, pp_thunk_macStart, 'g' };

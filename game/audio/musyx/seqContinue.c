@@ -30,11 +30,3 @@ void pp_seqContinue(u32 identifier)
         }
     }
 }
-
-PPRet pp_thunk_seqContinue(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqContinue(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seqContinue = { "seqContinue", 0x80018FECu, "i", 'v', 32, pp_thunk_seqContinue, 'g' };

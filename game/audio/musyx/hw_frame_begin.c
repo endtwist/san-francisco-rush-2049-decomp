@@ -1,16 +1,15 @@
 /*
  * hw_frame_begin — MusyX hardware layer: starts building a new audio frame.
  *
- * Picks the frame buffer for the current buffer index (byte 0x8003829E) and
- * its block counter, resets the record allocation cursors (0x80038030,
- * 0x80038034) to the first command of that buffer and zeroes the block
+ * Picks the frame buffer for the current buffer index (byte hw.sfd_buffer_index) and
+ * its block counter, resets the record allocation cursors (hw.cmd_cursor,
+ * hw.cmd_cursor_aligned) to the first command of that buffer and zeroes the block
  * counter and the first block's command count.
  *
  * ROM: 0x80013964 (112 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "musyx_native.h"
 
@@ -34,11 +33,3 @@ void pp_hw_frame_begin(void)
     *hw.sfd_used_ptr = 0;
     hw.sfd_current->count = 0;   /* the command count of the first block (the halfword at +0 of the buffer) */
 }
-
-PPRet pp_thunk_hw_frame_begin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_frame_begin();
-    return r;
-}
-const PPPortInfo pp_info_hw_frame_begin = { "hw_frame_begin", 0x80013964u, "", 'v', 32, pp_thunk_hw_frame_begin, 'g' };

@@ -8,8 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 s32 pp_snd_init_engine(u32 frequency);
 s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags);
 
@@ -33,11 +31,3 @@ s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count,
         result = pp_snd_init_engine(rate);
     return result;
 }
-
-PPRet pp_thunk_snd_reinit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_snd_reinit(a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u16)a[4].v.i, a[5].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_reinit = { "snd_reinit", 0x800108E0u, "iiiiii", 'i', 32, pp_thunk_snd_reinit, 'g' };

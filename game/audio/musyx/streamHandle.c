@@ -17,7 +17,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 u32 pp_hwGetPos(s32 index);
 
 void pp_streamHandle(void);
@@ -36,11 +35,3 @@ void pp_streamHandle(void)
         }
     }
 }
-
-PPRet pp_thunk_streamHandle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_streamHandle();
-    return r;
-}
-const PPPortInfo pp_info_streamHandle = { "streamHandle", 0x8001C3CCu, "", 'v', 32, pp_thunk_streamHandle, 'g' };

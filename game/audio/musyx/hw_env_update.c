@@ -17,7 +17,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
 void pp_hw_env_update(AudioState *audio, u16 samples, u8 *active);
 
@@ -61,13 +60,3 @@ void pp_hw_env_update(AudioState *audio, u16 samples, u8 *active)
     audio->value = (audio->scale - audio->saved_value) * ratio + audio->saved_value;
     audio->step = audio->step + increment;
 }
-
-PPRet pp_thunk_hw_env_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the flag byte is a byte of a word of the caller's emulated frame (big-endian: byte k of a cell is host byte 3 - k) */
-    u8 *active = (u8 *)nat_cell(a[2].v.i & ~3u) + (3 - (a[2].v.i & 3));
-    pp_hw_env_update((AudioState *)nat_ptr(a[0].v.i), (u16)a[1].v.i, active);
-    return r;
-}
-const PPPortInfo pp_info_hw_env_update = { "hw_env_update", 0x80011A64u, "iii", 'v', 32, pp_thunk_hw_env_update, 'g' };

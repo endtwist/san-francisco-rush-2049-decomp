@@ -28,11 +28,3 @@ u8 pp_hw_flags_to_mode(u32 flags)
     }
     return result;
 }
-
-PPRet pp_thunk_hw_flags_to_mode(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_hw_flags_to_mode(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_flags_to_mode = { "hw_flags_to_mode", 0x80014374u, "i", 'i', 8, pp_thunk_hw_flags_to_mode, 'g' };

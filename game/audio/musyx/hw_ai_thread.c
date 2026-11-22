@@ -1,11 +1,11 @@
 /*
  * hw_ai_thread — MusyX hardware layer: the audio interface (DAC) thread.
  *
- * Allocates a ring of 16 buffers of 768 bytes (24 if 0x80038290 is set,
+ * Allocates a ring of 16 buffers of 768 bytes (24 if hw.ai_ring_24 is set,
  * halved when the rate is 22050 Hz or lower), clears it and queues the first
- * with osAiSetNextBuffer(). It then loops on the AI event queue: event 1
+ * with osAiSetNextBuffer. It then loops on the AI event queue: event 1
  * queues the next ring buffer, event 255 ends the thread; events are ignored
- * while the pause flag 0x80038291 is set.
+ * while the pause flag hw.ai_paused is set.
  *
  * ROM: 0x80010A40 (552 bytes)
  *

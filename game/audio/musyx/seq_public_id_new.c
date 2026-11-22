@@ -2,7 +2,7 @@
  * seq_public_id_new — MusyX sequencer: gives a sequence instance its public
  * id.
  *
- * Takes the next value of the 31-bit counter at 0x8004BE84 that no running
+ * Takes the next value of the 31-bit counter at seq.public_id_counter that no running
  * instance uses, stores it as the instance `slot`'s identifier and returns
  * it.
  *
@@ -10,9 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 u32 pp_seq_public_id_new(u32 slot);
@@ -34,11 +32,3 @@ u32 pp_seq_public_id_new(u32 slot)
     NAT_AT(seq_contexts, slot).identifier = identifier;
     return identifier;
 }
-
-PPRet pp_thunk_seq_public_id_new(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_seq_public_id_new(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seq_public_id_new = { "seq_public_id_new", 0x800175B4u, "i", 'i', 32, pp_thunk_seq_public_id_new, 'g' };

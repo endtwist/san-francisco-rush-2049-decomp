@@ -3,7 +3,7 @@
  * for one active voice.
  *
  * Appends a 0x50-byte record to the current command block for the 104-byte
- * voice record `a0`, and moves the request cursor on (0x80038030). It works
+ * voice record `a0`, and moves the request cursor on (hw.cmd_cursor). It works
  * out how many source samples this subframe needs (pitch * 192 / 4096, plus
  * 6) and the integer play position, then splits the read into one or two
  * pieces depending on whether it runs past the loop end, wraps, or hits the
@@ -30,11 +30,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
 void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);
 void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
@@ -266,11 +264,3 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
     pp_hw_voice_advance(voice, SUBFRAME);
     voice->active = state;
 }
-
-PPRet pp_thunk_hw_voice_build_sfd(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_hw_voice_build_sfd((AudioState *)nat_ptr(a[0].v.i), a[1].v.i, a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_voice_build_sfd = { "hw_voice_build_sfd", 0x80012D18u, "iii", 'v', 32, pp_thunk_hw_voice_build_sfd, 'o' };

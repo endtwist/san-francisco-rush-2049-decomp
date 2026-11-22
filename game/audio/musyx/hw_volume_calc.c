@@ -15,7 +15,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
 void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output);
 
@@ -69,11 +68,3 @@ void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16
     gain = mx_interp(snd_pitch_ratio + 256, aux >> 16, fraction);
     *aux_output = (u16)pp_f2i_s32((gain * unk_8002D920) * scale);
 }
-
-PPRet pp_thunk_hw_volume_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_volume_calc((u16 *)nat_ptr(a[0].v.i), (u16 *)nat_ptr(a[1].v.i), a[2].v.i, a[3].v.i, a[4].v.i, (u16 *)nat_ptr(a[5].v.i), a[6].v.i, (u16 *)nat_ptr(a[7].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hw_volume_calc = { "hw_volume_calc", 0x8001E0E0u, "iiiiiiii", 'v', 32, pp_thunk_hw_volume_calc, 'g' };

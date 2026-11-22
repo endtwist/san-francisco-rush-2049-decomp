@@ -2,7 +2,7 @@
  * hw_dma_wait — MusyX hardware layer: waits for the PI request list to
  * finish.
  *
- * If the busy flag (0x800382CC) is set, blocks on the completion queue
+ * If the busy flag (hw.dma_busy) is set, blocks on the completion queue
  * (0x800382B0), clears the flag and yields the thread.
  *
  * ROM: 0x80011CD8 (76 bytes)
@@ -21,11 +21,3 @@ void pp_hw_dma_wait(void)
         osYieldThread();
     }
 }
-
-PPRet pp_thunk_hw_dma_wait(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_dma_wait();
-    return r;
-}
-const PPPortInfo pp_info_hw_dma_wait = { "hw_dma_wait", 0x80011CD8u, "", 'v', 32, pp_thunk_hw_dma_wait, 'g' };

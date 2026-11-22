@@ -6,8 +6,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 
 void pp_seq_notes_release(SequenceContext *state);
 
@@ -33,11 +31,3 @@ void pp_seq_notes_release(SequenceContext *state)
     release_list(&state->note_head);
     release_list(&state->note_tail);
 }
-
-PPRet pp_thunk_seq_notes_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_seq_notes_release((SequenceContext *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_seq_notes_release = { "seq_notes_release", 0x8001729Cu, "i", 'v', 32, pp_thunk_seq_notes_release, 'g' };

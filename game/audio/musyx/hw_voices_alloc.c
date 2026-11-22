@@ -2,12 +2,12 @@
  * hw_voices_alloc — MusyX hardware layer: allocates the voice records and
  * the frame command buffers.
  *
- * Allocates `count` 104-byte voice records (0x80038294), each marked
+ * Allocates `count` 104-byte voice records (hw.voice_slots), each marked
  * inactive with the changed flag clear and bit index 255. Works out how many
  * 2576-byte command blocks a frame needs from the rate (frame length depends
- * on the 0x80038290 flag), allocates two such buffers (0x800382D8,
- * 0x800382DC) with their block counters cleared, and a 664-byte work area
- * (0x800382E4) that is zeroed and written back.
+ * on the hw.ai_ring_24 flag), allocates two such buffers (hw.sfd_buffer0,
+ * hw.sfd_buffer1) with their block counters cleared, and a 664-byte work area
+ * (hw.work_buffer) that is zeroed and written back.
  *
  * ROM: 0x80011104 (840 bytes)
  * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
@@ -46,11 +46,3 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
     hw.work_buffer = mx_alloc(664, 0);
     rom_bzero(hw.work_buffer, 664);   /* the work area is mixer scratch read from the image: zeroed there until the mixer takes AudioBlock.work as a native buffer */
 }
-
-PPRet pp_thunk_hw_voices_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_voices_alloc((u16)a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_voices_alloc = { "hw_voices_alloc", 0x80011104u, "ii", 'v', 32, pp_thunk_hw_voices_alloc, 'g' };

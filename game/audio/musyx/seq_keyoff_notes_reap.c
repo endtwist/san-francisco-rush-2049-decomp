@@ -11,8 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 u32 pp_sndFXCheck(u32 value);
 
 static void pp_seq_keyoff_note_free(SequenceNode *node);
@@ -46,11 +44,3 @@ void pp_seq_keyoff_notes_reap(void)
         entry = next;
     }
 }
-
-PPRet pp_thunk_seq_keyoff_notes_reap(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_keyoff_notes_reap();
-    return r;
-}
-const PPPortInfo pp_info_seq_keyoff_notes_reap = { "seq_keyoff_notes_reap", 0x80017540u, "", 'v', 32, pp_thunk_seq_keyoff_notes_reap, 'g' };

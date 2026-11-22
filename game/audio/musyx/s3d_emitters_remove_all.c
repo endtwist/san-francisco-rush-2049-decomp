@@ -14,10 +14,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_s3d.h"
-#include "rom_calls.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);
 s32 pp_synthSendKeyOff(u32 key);
@@ -64,11 +62,3 @@ void pp_s3d_emitters_remove_all(void)
         state = next;
     }
 }
-
-PPRet pp_thunk_s3d_emitters_remove_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_s3d_emitters_remove_all();
-    return r;
-}
-const PPPortInfo pp_info_s3d_emitters_remove_all = { "s3d_emitters_remove_all", 0x8001D578u, "", 'v', 32, pp_thunk_s3d_emitters_remove_all, 'g' };

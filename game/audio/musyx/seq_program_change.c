@@ -11,7 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 
@@ -37,16 +36,3 @@ void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel)
             NAT_AT(context->programs, channel) = program_word((const u8 *)context->bank_b, program);
     }
 }
-
-PPRet pp_thunk_seq_program_change(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        SequenceContext *context = (SequenceContext *)nat_map_host(a[0].v.i);
-        mxr_fix(&context->bank_a);
-        mxr_fix(&context->bank_b);
-        pp_seq_program_change(context, (u8)a[1].v.i, (u8)a[2].v.i);
-    }
-    return r;
-}
-const PPPortInfo pp_info_seq_program_change = { "seq_program_change", 0x80017720u, "iii", 'v', 32, pp_thunk_seq_program_change, 'g' };

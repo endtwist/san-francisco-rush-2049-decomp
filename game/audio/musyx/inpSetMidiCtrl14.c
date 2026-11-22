@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
 void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value);
@@ -27,11 +25,3 @@ void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value)
         pp_inpSetMidiCtrl(controller, channel, set, (u8)(value >> 7));
     }
 }
-
-PPRet pp_thunk_inpSetMidiCtrl14(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_inpSetMidiCtrl14((u8)a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i, (u16)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_inpSetMidiCtrl14 = { "inpSetMidiCtrl14", 0x800206ACu, "iiii", 'v', 32, pp_thunk_inpSetMidiCtrl14, 'g' };

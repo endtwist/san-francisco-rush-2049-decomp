@@ -13,8 +13,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 s32 pp_voiceKillSound(u32 key);
 void pp_seqPause(u32 identifier);
@@ -80,11 +78,3 @@ void pp_seqStop(u32 identifier)
         }
     }
 }
-
-PPRet pp_thunk_seqStop(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqStop(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seqStop = { "seqStop", 0x80018D40u, "i", 'v', 32, pp_thunk_seqStop, 'g' };

@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_hw_env_release(AudioState *audio);
 
@@ -21,11 +20,3 @@ void pp_hw_env_release(AudioState *audio)
     audio->scale = 0.0f;
     audio->count = audio->release_count;
 }
-
-PPRet pp_thunk_hw_env_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_env_release((AudioState *)nat_obj_at(NAT_SID_AudioState, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hw_env_release = { "hw_env_release", 0x80011A3Cu, "i", 'v', 32, pp_thunk_hw_env_release, 'g' };

@@ -7,8 +7,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 
 SequenceNode *pp_seq_note_alloc(void);
 
@@ -30,12 +28,3 @@ SequenceNode *pp_seq_note_alloc(void)
     }
     return node;
 }
-
-PPRet pp_thunk_seq_note_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    SequenceNode *node = pp_seq_note_alloc();
-    r.i = node ? nat_map_n64(node) : 0;
-    return r;
-}
-const PPPortInfo pp_info_seq_note_alloc = { "seq_note_alloc", 0x800173B4u, "", 'i', 32, pp_thunk_seq_note_alloc, 'g' };

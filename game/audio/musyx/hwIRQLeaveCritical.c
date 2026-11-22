@@ -14,11 +14,3 @@ void pp_hwIRQLeaveCritical(void)
 {
     osSendMesg(&hw_lock_queue, NULL, OS_MESG_NOBLOCK);
 }
-
-PPRet pp_thunk_hwIRQLeaveCritical(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    (void)a; pp_hwIRQLeaveCritical();
-    return r;
-}
-const PPPortInfo pp_info_hwIRQLeaveCritical = { "hwIRQLeaveCritical", 0x80014650u, "", 'v', 32, pp_thunk_hwIRQLeaveCritical, 'o' };
