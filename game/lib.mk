@@ -37,7 +37,6 @@ LIB_SRCS := \
   crash/crash_detect.c \
   crash/crash_effect.c \
   crash/crash_wreck.c \
-  debugmenu/debugmenu.c \
   frontend/fe10_attract.c \
   frontend/fe10_car.c \
   frontend/fe10_cardraw.c \
@@ -62,8 +61,6 @@ LIB_SRCS := \
   frontend/fe10_trackframe.c \
   frontend/fe10_tracksetup.c \
   frontend/fe10_video.c \
-  input/input.c \
-  modes/ghost.c \
   objects/anim_path.c \
   objects/objmath.c \
   objects/texanim.c \

@@ -108,7 +108,7 @@ add_row() { table="$table$(printf '%-20s %-5s %s' "$1" "$2" "$3")
 "; }
 
 # the suites: the hand-written subsystems (ai has no test.sh: a SKIP row) and the port oracles
-SUITES="ai audio battle boot core crash debugmenu frontend hud input modes objects physics race render track unlocks
+SUITES="ai audio battle boot core crash frontend hud objects physics race render track unlocks
         tests/oracle tests/oracle_loop tests/oracle_musyx tests/oracle_ui tests/oracle_vehicle tests/oracle_world"
 
 # one suite: run it and record rc / seconds next to its log
