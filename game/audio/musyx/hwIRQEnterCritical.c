@@ -9,14 +9,14 @@
  * ROM: 0x80014624 (44 bytes)
  */
 #include "pp_rt.h"
+#include "musyx_os.h"
 #include "native/types.h"
-#include "rom_calls.h"
 
 void pp_hwIRQEnterCritical(void);
 
 void pp_hwIRQEnterCritical(void)
 {
-    rom_osRecvMesg(0x80038368u, 0, 1);
+    osRecvMesg(&hw_lock_queue, NULL, OS_MESG_BLOCK);
 }
 
 PPRet pp_thunk_hwIRQEnterCritical(const PPArg *a)

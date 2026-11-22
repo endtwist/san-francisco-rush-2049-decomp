@@ -276,6 +276,26 @@ struct SequenceNode 24
   whole     20 s32
 root seq_nodes 0x800426B0 SequenceNode 256
 ptrfield seq_80043EB0_t 0 SequenceNode
+# A crossfade request (40 bytes): the sequence to fade out and by how long, the next sequence (or the song group, program and stream to start),
+# its volume, the mute masks, the speed and the flags (1 fade mode, 2 continue the next sequence, 4 run at the next sync marker, 8 / 16 / 32 options
+# of the song started, 64 fade mode, 128 mute at once). The pad members are bytes that the request carries and seqCrossFade copies.
+struct SequenceRequest 40
+  identifier       0  u32
+  duration         4  u16
+  pad06            6  u16
+  next_identifier  8  u32
+  next_duration    12 u16
+  pad0E            14 u16
+  stream           16 ptr
+  group            20 u16
+  program          22 u16
+  channel          24 u8
+  pad19            25 u8[3]
+  first            28 u32
+  second           32 u32
+  value            36 u16
+  flags            38 u8
+  pad27            39 u8
 struct SequenceContext 4088
   identifier     0      u32
 #   (r2-U3) the program banks and the program maps of the context (seq_program_map_build, seq_program_change): bank_a / bank_b point at 8-byte
@@ -329,26 +349,11 @@ struct SequenceContext 4088
   channelFC4   4036     u8
   state                    4037  u8
   loop_count               4038  u16
-#   (r2-U3) the stored crossfade request (a 40-byte SequenceRequest; seqCrossFade copies a request here, valueFE0 / firstFE4 / secondFE8 / valueFEC /
-#   flags below are its channel, first, second, value and flags bytes)
-  request_identifier       4040  u32
-  request_duration         4044  u16
-  request_pad_4046         4046  u16
-  request_next_identifier  4048  u32
-  request_next_duration    4052  u16
-  request_pad_4054         4054  u16
-  request_stream           4056  u32
-  request_group            4060  u16
-  request_program          4062  u16
-  valueFE0                 4064  u8
-  request_pad_4065         4065  u8[3]
-  firstFE4                 4068  u32
-  secondFE8                4072  u32
-  valueFEC                 4076  u16
-  flags        4078     u8
-  pendingFF0   4080     ptr
-  pending_FF4              4084  u8
-  request_pad_4079         4079  u8
+#   the stored crossfade request (seqCrossFade copies a request here; seq_track_events_handle runs it at the next sync marker and the result word it
+#   was given is `request_result`)
+  request                  4040  SequenceRequest
+  request_result           4080  ptr
+  request_pending          4084  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
 ptrfield seq_t 8 SequenceContext
 #   (B1's `global unk_8004F808` is not taken: the word is synth.frame_samples in the state map and game/audio/musyx/synth_update.c on native/loop uses that name)

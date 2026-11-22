@@ -8,15 +8,15 @@
  * ROM: 0x80011CD8 (76 bytes)
  */
 #include "pp_rt.h"
+#include "musyx_os.h"
 #include "native/types.h"
-#include "rom_calls.h"
 
 void pp_hw_dma_wait(void);
 
 void pp_hw_dma_wait(void)
 {
     if (hw.dma_busy != 0) {
-        rom_osRecvMesg(0x800382B0u, 0, 1);
+        osRecvMesg(&hw_dma_queue, NULL, OS_MESG_BLOCK);
         hw.dma_busy = 0;
         osYieldThread();
     }

@@ -25,6 +25,8 @@
 #include "musyx_native.h"
 #include "rom_calls.h"
 void pp_seq_note_free(SequenceNode *node);
+void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
+SequenceNode *pp_seq_note_alloc(void);
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 void pp_seq_channel_ctrl130_set(u8 channel, u8 value);
@@ -73,9 +75,9 @@ u8 pp_seq_track_events_handle(void)
                     pp_seq_channel_ctrl130_set((u8)(key & 127), channel);
                 } else if ((key & 128) == 128 && (velocity & 128) == 128) {
                     if ((velocity & 127) == 104) {
-                        if (CTX->pending_FF4) {
-                            seqCrossFade(nat_map_n64(&CTX->request_identifier), nat_map_n64(CTX->pendingFF0), 1);
-                            CTX->pending_FF4 = 0;
+                        if (CTX->request_pending) {
+                            pp_seqCrossFade(&CTX->request, (u32 *)CTX->request_result, 1);
+                            CTX->request_pending = 0;
                         }
                     } else {
                         pp_inpSetMidiCtrl((u8)(velocity & 127), channel, (u8)seq.current_index, (u8)(key & 127));
@@ -93,7 +95,7 @@ u8 pp_seq_track_events_handle(void)
                             key = key > 127 ? 127 : (key < 0 ? 0 : key);
                             velocity = velocity + CTX->track_velocity_offset[i];
                             velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
-                            note = (SequenceNode *)nat_map_host(seq_note_alloc());
+                            note = pp_seq_note_alloc();
                             if (note != NULL) {
                                 identifier = pp_synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->channels528, number), (s16)(seq.current_fade_out_active ? -1 : 0));
                                 if (identifier != 4294967295u) {

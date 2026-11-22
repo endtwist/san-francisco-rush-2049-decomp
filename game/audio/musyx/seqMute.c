@@ -40,9 +40,9 @@ void pp_seqMute(u32 identifier, u32 first, u32 second)
             seq_contexts[index].enabled = first;
             seq_contexts[index].second114 = second;
         } else {
-            seq_contexts[index].firstFE4 = first;
-            seq_contexts[index].secondFE8 = second;
-            seq_contexts[index].flags = (u8)(seq_contexts[index].flags | 16);
+            seq_contexts[index].request.first = first;
+            seq_contexts[index].request.second = second;
+            seq_contexts[index].request.flags = (u8)(seq_contexts[index].request.flags | 16);
         }
     }
 }

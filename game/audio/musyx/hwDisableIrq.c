@@ -9,15 +9,15 @@
  * ROM: 0x80014594 (72 bytes)
  */
 #include "pp_rt.h"
+#include "musyx_os.h"
 #include "native/types.h"
-#include "rom_calls.h"
 
 void pp_hwDisableIrq(void);
 
 void pp_hwDisableIrq(void)
 {
     if (hw_8002C5DC.engine_lock_depth == 0) {
-        rom_osRecvMesg(0x80038368u, 0, 1);
+        osRecvMesg(&hw_lock_queue, NULL, OS_MESG_BLOCK);
     }
     hw_8002C5DC.engine_lock_depth = hw_8002C5DC.engine_lock_depth + 1;
 }

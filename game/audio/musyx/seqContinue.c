@@ -26,7 +26,7 @@ void pp_seqContinue(u32 identifier)
         if ((index & 2147483648u) == 0) {
             seq_contexts[index].activeFC0 = 1;
         } else {
-            seq_contexts[index & 2147483647u].flags = (u8)(seq_contexts[index & 2147483647u].flags & ~8);
+            seq_contexts[index & 2147483647u].request.flags = (u8)(seq_contexts[index & 2147483647u].request.flags & ~8);
         }
     }
 }

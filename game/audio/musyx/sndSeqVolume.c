@@ -47,18 +47,18 @@ static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
         } else {
             switch (flags & 15) {
             case 0:
-                ctx->valueFE0 = channel;
+                ctx->request.channel = channel;
                 break;
             case 1:
-                ctx->pendingFF0 = 0;
+                ctx->request_result = 0;
                 break;
             case 2:
-                ctx->valueFE0 = channel;
-                ctx->flags = (u8)(ctx->flags | 8);
+                ctx->request.channel = channel;
+                ctx->request.flags = (u8)(ctx->request.flags | 8);
                 break;
             case 3:
-                ctx->valueFE0 = channel;
-                ctx->flags = (u8)(ctx->flags | 128);
+                ctx->request.channel = channel;
+                ctx->request.flags = (u8)(ctx->request.flags | 128);
                 break;
             }
         }

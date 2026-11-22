@@ -7,8 +7,7 @@
  * nat_seq_options_view() (the endianness lives in this loader). The map and the fade group list are byte runs of the caller's data and
  * stay `const u8 *`.
  *
- * SequenceRequest is the 40-byte crossfade request that a SequenceContext keeps (members request_* .. flags of the model, N64 +4040 ..
- * +4079); seqCrossFade takes one. Its native form carries the pad members too, because the original copied all 40 bytes.
+ * SequenceRequest (native/types.h) is the 40-byte crossfade request that a SequenceContext keeps (its `request` member); seqCrossFade takes one.
  *
  * The *_view helpers are thunk glue for the diffcheck harness (they read the record from the image of the case); at the switch the
  * callers hand the structs over directly.
@@ -32,24 +31,6 @@ typedef struct SequenceOptions {
     const u8 *fade_groups;      /* fade_count group bytes */
 } SequenceOptions;
 
-typedef struct SequenceRequest {
-    u32 identifier;
-    u16 duration;
-    u16 pad06;
-    u32 next_identifier;
-    u16 next_duration;
-    u16 pad0E;
-    u32 stream;
-    u16 group;
-    u16 program;
-    u8 channel;
-    u8 pad19[3];
-    u32 first;
-    u32 second;
-    u16 value;
-    u8 flags;
-    u8 pad27;
-} SequenceRequest;
 
 #ifdef MUSYX_NATIVE_RES_H
 /* the options record at an N64 address (NULL for 0) as a native struct; the record is registered at its address so that nat_map_n64
@@ -78,6 +59,7 @@ static inline const SequenceOptions *nat_seq_options_view(u32 n64)
 }
 #endif
 
+#ifdef MUSYX_NATIVE_RES_H
 /* the request at an N64 address as a native struct (a copy; the function only reads it) */
 static inline const SequenceRequest *nat_seq_request_view(u32 n64)
 {
@@ -91,7 +73,7 @@ static inline const SequenceRequest *nat_seq_request_view(u32 n64)
     q->next_identifier = nt_rd32(n64 + 8);
     q->next_duration = nt_rd16(n64 + 12);
     q->pad0E = nt_rd16(n64 + 14);
-    q->stream = nt_rd32(n64 + 16);
+    q->stream = (void *)(nt_rd32(n64 + 16) ? mxr_ptr(nt_rd32(n64 + 16)) : NULL);
     q->group = nt_rd16(n64 + 20);
     q->program = nt_rd16(n64 + 22);
     q->channel = nt_rd8(n64 + 24);
@@ -105,4 +87,5 @@ static inline const SequenceRequest *nat_seq_request_view(u32 n64)
     q->pad27 = nt_rd8(n64 + 39);
     return q;
 }
+#endif
 #endif

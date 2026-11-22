@@ -26,7 +26,8 @@
 #include "native/nat_seq.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
-s32 pp_sndSeqPlayEx(u16 group, u16 item, u32 context, u32 option);
+s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
+s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 void pp_seqSpeed(u32 identifier, u16 value);
 void pp_sndSeqSpeed(u32 identifier, u16 value);
 void pp_seqContinue(u32 identifier);
@@ -39,13 +40,11 @@ u32 pp_seqGetPrivateId(u32 identifier);
 
 void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
 
-/* seqCrossFade @ 0x80019490. `state` is the request record (SequenceRequest), `result` the caller's word for the id of the sequence that
- * plays afterwards (a context keeps its address while the request waits for the sync marker). The options of a song started here are a
- * local record that the original kept in its 32-byte frame; the callee call takes its address. */
+/* seqCrossFade @ 0x80019490. `state` is the request record, `result` the caller's word for the id of the sequence that plays afterwards (a
+ * context keeps its address while the request waits for the next marker). The options of a song started here are a local record. */
 void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
 {
     SequenceOptions options;
-    u32 options_addr;
     u32 index;
     SequenceContext *context;
     memset(&options, 0, sizeof options);
@@ -53,28 +52,11 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
     if (index != 4294967295u) {
         if (state->flags & 4) {
             context = &NAT_AT(seq_contexts, index);
-            /* the request is copied into the context's request members (all 40 bytes, pads included) */
-            context->request_identifier = state->identifier;
-            context->request_duration = state->duration;
-            context->request_pad_4046 = state->pad06;
-            context->request_next_identifier = state->next_identifier;
-            context->request_next_duration = state->next_duration;
-            context->request_pad_4054 = state->pad0E;
-            context->request_stream = state->stream;
-            context->request_group = state->group;
-            context->request_program = state->program;
-            context->valueFE0 = state->channel;
-            context->request_pad_4065[0] = state->pad19[0];
-            context->request_pad_4065[1] = state->pad19[1];
-            context->request_pad_4065[2] = state->pad19[2];
-            context->firstFE4 = state->first;
-            context->secondFE8 = state->second;
-            context->valueFEC = state->value;
-            context->flags = state->flags;
-            context->request_pad_4079 = state->pad27;
-            context->flags = (u8)(context->flags & ~4);
-            context->pending_FF4 = 1;
-            context->pendingFF0 = result;
+            /* the request is copied into the context (all 40 bytes, pads included) and runs at the next marker of the sequence */
+            context->request = *state;
+            context->request.flags = (u8)(context->request.flags & ~4);
+            context->request_pending = 1;
+            context->request_result = result;
             *result = state->identifier | 2147483648u;
         } else {
             if (unlocked) {
@@ -130,17 +112,15 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
                     options.fade_time = state->next_duration;
                     options.volume = state->channel;
                     options.fade_count = 0;
-                    options_addr = nat_frame_local(&options, sizeof options, 32, 0);
                     if (unlocked) {
-                        *result = (u32)seqPlaySong(state->group, state->program, state->stream, options_addr, 1);
+                        *result = (u32)pp_seqPlaySong(state->group, state->program, (const u8 *)state->stream, &options, 1);
                         if (*result != 4294967295u && (state->flags & 128))
                             pp_seqMute(*result, 0, 0);
                     } else {
-                        *result = (u32)pp_sndSeqPlayEx(state->group, state->program, state->stream, options_addr);
+                        *result = (u32)pp_sndSeqPlayEx(state->group, state->program, (const u8 *)state->stream, &options);
                         if (*result != 4294967295u && (state->flags & 128))
                             pp_sndSeqMute(*result, 0, 0);
                     }
-                    nat_local_release(&options);
                 }
             }
         }

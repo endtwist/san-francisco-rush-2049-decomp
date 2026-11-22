@@ -9,8 +9,8 @@
  * ROM: 0x800118C0 (80 bytes)
  */
 #include "pp_rt.h"
+#include "musyx_os.h"
 #include "native/types.h"
-#include "rom_calls.h"
 
 void pp_hw_task_wait(void);
 

@@ -55,7 +55,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     if (slot == 8)
         return 4294967295u;
     context = &seq_contexts[slot];
-    context->pending_FF4 = 0;
+    context->request_pending = 0;
     context->bank_a = (void *)bank_a;
     context->bank_b = (void *)bank_b;
     context->sequence_data = (void *)data;

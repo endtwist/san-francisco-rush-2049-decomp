@@ -84,7 +84,7 @@ static void pp_seqStop(u32 identifier)
             identifier = identifier & 2147483647u;
             MX_CHECK(identifier, seq_contexts);
             if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
-                seq_contexts[identifier].pendingFF0 = 0;
+                seq_contexts[identifier].request_result = 0;
             }
         }
     }

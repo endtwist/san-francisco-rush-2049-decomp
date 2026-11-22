@@ -76,7 +76,7 @@ void pp_seqStop(u32 identifier)
             seq_contexts[index].inactiveFC1 = 1;
         } else {
             if (seq_contexts[index].activeFC0 && !seq_contexts[index].inactiveFC1)
-                seq_contexts[index].pendingFF0 = 0;
+                seq_contexts[index].request_result = 0;
         }
     }
 }

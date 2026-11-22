@@ -75,7 +75,7 @@ void pp_seqPause(u32 identifier)
             }
         } else {
             if (seq_contexts[index].activeFC0 && !seq_contexts[index].inactiveFC1)
-                seq_contexts[index].flags = (u8)(seq_contexts[index].flags | 8);
+                seq_contexts[index].request.flags = (u8)(seq_contexts[index].request.flags | 8);
         }
     }
 }

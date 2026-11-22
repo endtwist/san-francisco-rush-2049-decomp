@@ -8,8 +8,8 @@
  * ROM: 0x800145DC (72 bytes)
  */
 #include "pp_rt.h"
+#include "musyx_os.h"
 #include "native/types.h"
-#include "rom_calls.h"
 
 void pp_hwEnableIrq(void);
 
@@ -20,7 +20,7 @@ void pp_hwEnableIrq(void)
             {
                 if (--hw_8002C5DC.engine_lock_depth == 0)
                     {
-                        rom_osSendMesg(0x80038368u, 0, 0);
+                        osSendMesg(&hw_lock_queue, NULL, OS_MESG_NOBLOCK);
                     }
             }
     }
