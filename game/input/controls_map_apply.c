@@ -7,7 +7,7 @@
  * (and to the per-port save slot 0x80146150 when there is no handle or mode is set). Finally each of the ten bindings of the
  * record (+0x18) is looked up from its configuration byte in the button table 0x801118E4.
  *
- * Native: the rows are ctrl_config[port].values (the default row unk_8013C228) of the model, the changed flags arr_80139300, the player records
+ * Native: the rows are ctrl_config[port].values (the default row unk_8013C228) of the model, the changed flags controls_changed, the player records
  * players[]; the ten bindings of a record are the ten consecutive words gas .. btn731 (+0x18..+0x3C, asserted below). profile_ctrl_config_set stays
  * a registry call on the addresses of the typed handle and row (it converts in its own task and its registry thunk takes the addresses).
  *
@@ -40,8 +40,8 @@ void pp_controls_map_apply(s32 mode)
         u32 port = player_port(player);
         const s8 *config = mode ? (const s8 *)unk_8013C228 : ctrl_config[NAT_IDX(port, 4)].values;
         u32 *bindings = &player->gas;
-        if (port != 5 && arr_80139300[NAT_IDX(port, 8)] != 0) {
-            arr_80139300[port] = 0;
+        if (port != 5 && controls_changed[NAT_IDX(port, 8)] != 0) {
+            controls_changed[port] = 0;
             if (player->handle_48 != NULL)
                 profile_ctrl_config_set(nat_map_n64(player->handle_48), nat_map_n64(config));
             if (player->handle_48 == NULL || mode)

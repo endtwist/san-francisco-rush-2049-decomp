@@ -19,7 +19,7 @@ void pp_mainui_ncols_update(void);
 
 void pp_mainui_ncols_update(void)
 {
-    s32 height = NAT_AT(arr_80113E8C, nplayers).unk_0;
+    s32 height = NAT_AT(results_layout, (nplayers - 1) * 4).height;
     s32 count = 2;
     s32 index;
 

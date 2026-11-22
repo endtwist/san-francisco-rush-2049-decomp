@@ -2405,16 +2405,18 @@ struct ResultsRow 64
   kind   0 s32
   handle 4 s32
   ang    8 f32
+  mat   12 f32[9]
   pos   48 f32[3]
   alpha 60 u8
 root results_rows 0x80111998 ResultsRow 68 fixed
 struct ResultsLayout 24
-  y      0 s32
-  width  4 s32
-  height 8 s32
-  x     12 s32
-  box_y 16 s32
-root results_layout 0x80113EE4 ResultsLayout 16 fixed
+  box_x  0 s32
+  y      4 s32
+  width  8 s32
+  height 12 s32
+  x     16 s32
+  box_y 20 s32
+root results_layout 0x80113EE0 ResultsLayout 16 fixed
 #   the enable byte of each of the ten rows of a player (the generated block saw the first word), the control kind of each row of a control configuration
 #   (the generated block saw the steer kind at +2) and the per-player byte after the field of view word of the split-screen block (unk_80154188 +4..+7; its generated unk_5..unk_7 had no user)
 extend arr_80149DA8
@@ -2855,3 +2857,76 @@ array menu_row_enabled 0x803B65E4 s8 10 fixed
 array title_pak_format 0x803B92B4 u8 32 fixed
 array after_title_text 0x803B8D64 u8 48 fixed
 array version_format 0x803B87E8 u8 32 fixed
+
+# ---- lane rest-L02 (game/frontend/fe10_mainui.c, fe10_plydraw.c, fe10_ptcird.c)
+#   ResultsRow +12: the 3x3 matrix of the row's scene node (the row is the owner scene_node_create is given; the matrix and the position +48 are one Xform).
+#   ResultsLayout is rebased on the first word of its 24-byte record (the box the name-entry board makes for each player: x, y, width, height; the results
+#   screen reads the y, width, height and x of the same record at +4 .. +16): box_x at +0 is the word the old base (0x80113EE4) put at -4 of the first record.
+#   The layout of a list of menu rows (the circuit / players screens at 0x803B5D0C, the name-entry board at 0x80112A98): +0 1.0, +4 the scale, +8 the pitch between
+#   rows, +12 the x of the list, +16 the top y, +20 the bottom y, +24 the depth, +28 the camera distance the x and y are projected with.
+struct MenuLayout 32
+  unit   0 f32
+  scale  4 f32
+  pitch  8 f32
+  x0    12 f32
+  top   16 f32
+  bottom 20 f32
+  depth 24 f32
+  dist  28 f32
+global players_layout 0x803B5D0C MenuLayout
+global board_layout 0x80112A98 MenuLayout
+#   the panel of one player of the players screen: 22 rows (the 14 list rows, the cursor marker rows 14 and 15, row 16 and the rows 18 .. 21 are shown and hidden by
+#   sub-state, row 17 is the panel itself: angle +0x448, matrix, position), 0x580 bytes, four players from 0x803B470C
+struct PlayersPanel 1408
+  rows 0 ResultsRow[22:64]
+root players_panels 0x803B470C PlayersPanel 4 fixed
+#   per player of the players screen: the panel's entry built flag, the sub-state, the snap flag (rows jump to their targets), the panel and row slide speeds,
+#   the rows enabled flags (14 a player), how many rows fit, the cursor row, the confirmed flag, the cursor row of the car sub-state, the name pending and dialog flags
+array panel_built 0x803BA868 u32 4 fixed
+array player_substate 0x803BACE0 u32 4 fixed
+array panel_snap 0x803BA888 u32 4 fixed
+array panel_slide_speed 0x803BA8A0 f32 4 fixed
+array row_slide_speed 0x803BA8F8 f32 4 fixed
+array rows_enabled 0x803BAD40 s8 56 fixed
+array rows_visible 0x803BAD78 s8 4 fixed
+array cursor_row 0x803BAD80 s32 4 fixed
+array confirmed 0x803BADB8 s8 4 fixed
+array car_row 0x803BADC8 s8 4 fixed
+array name_pending 0x803BADCC s8 4 fixed
+array dialog_open 0x803BADD4 s8 4 fixed
+#   the name-entry (controls) board: built flag, the blit of its background, the done word (0 running, 2 finished), per player the snap flag, the panel slide speed,
+#   the row slide speed, the duplicate-binding flag and the controls-changed byte of each port
+global mainui_ready 0x80113ED4 u8
+global mainui_blit 0x80113ED8 ptr
+ptrglobal mainui_blit Blit
+global mainui_done 0x80113EDC u32
+array board_snap 0x80154630 u32 4 fixed
+array board_slide_speed 0x80154648 f32 4 fixed
+array board_row_slide_speed 0x80154FC0 f32 4 fixed
+array has_duplicates 0x80149DD4 u8 4 fixed
+array controls_changed 0x80139300 s8 8 fixed
+#   the descriptor tables NewMultiBlit reads for the board's background (ROM data): 36 bytes each, the race / pause board (81), one player (21), several players (41)
+struct BlitDesc 36
+  texname 0 u32
+  dulx    4 s16
+  duly    6 s16
+  width   8 s16
+  height 10 s16
+  top    12 s16
+  bot    14 s16
+  left   16 s16
+  right  18 s16
+  zdepth 20 u32
+  alpha  24 u32
+  animfunc 28 u32
+  animid 32 u32
+root board_blits_race 0x80112AB8 BlitDesc 81 fixed
+root board_blits_solo 0x8011361C BlitDesc 21 fixed
+root board_blits_multi 0x80113910 BlitDesc 41 fixed
+#   the circuit screen's box (the message box group the text boxes are sized in): the group record
+global box 0x803BACF0 ptr
+ptrglobal box arr_80116DE4_t
+#   the circuit screen: the models-built flag, the scale of the list's text positions, the circuit kind (index of circuit_mode: 0 .. 3) the screen is showing
+global circuit_models_built 0x803B33C0 u32
+global circuit_list_scale 0x803B33C8 f32
+global circuit_kind 0x803BAD38 u32

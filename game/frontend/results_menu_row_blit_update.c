@@ -75,7 +75,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     s32 last = (s32)(((selector >> 16) & 255) - 1);  /* the kind last drawn */
     s16 scroll = NAT_AT(results_scroll, player).position;
     s32 row = scroll + count - 1;
-    f32 scale = unk_80112A9C.unk_0;
+    f32 scale = board_layout.scale;
     s16 seen = 0;
     s16 pass = 0;
     s8 hidden;
@@ -83,7 +83,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     s16 xy[2];
 
     if (nplayers >= 2)
-        scale = unk_80112A9C.unk_0 * 0.5f;
+        scale = board_layout.scale * 0.5f;
     if (count > 0) {
         do {
             s32 skipped = 1;
@@ -121,7 +121,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             const ResultsRow *rec = result_row(player, row);
 
             row_pos(player, rec, xy);
-            blit->x = (s16)pp_f2i_s32((f32)xy[0] + ((55.0f * scale) * 3.0e2f) / mainui.layout_depth);
+            blit->x = (s16)pp_f2i_s32((f32)xy[0] + ((55.0f * scale) * 3.0e2f) / board_layout.depth);
             blit->y = (s16)(xy[1] - blit->height / 2);
             blit->alpha = rec->alpha;
         } else {
@@ -146,7 +146,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         u8 alpha;
 
         row_pos(player, rec, xy);
-        blit->x = (s16)pp_f2i_s32((f32)xy[0] + ((75.0f * scale) * 3.0e2f) / mainui.layout_depth);
+        blit->x = (s16)pp_f2i_s32((f32)xy[0] + ((75.0f * scale) * 3.0e2f) / board_layout.depth);
         blit->y = (s16)(xy[1] - blit->height / 2);
         blit->state = 32512;
         if (stat != 0)

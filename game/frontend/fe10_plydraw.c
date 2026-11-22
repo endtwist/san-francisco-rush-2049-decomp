@@ -1,263 +1,371 @@
 /*
  * fe10_plydraw — draws one player's panel of the players screen (front-end state 0x20).
  *
- * Called once per player per frame by the players screen. The player index is the low byte of the caller's outgoing word. Player blocks live at 0x803B470C + 0x580 * player, each with 22 row entries of 0x40 bytes
- * (row type, object handle, text handle, highlight, transform, position, alpha). When the player's panel is not drawn it returns. In sub-states 1 and 3 it shows or hides entries by sub-state; otherwise it spins and eases the
- * block towards its target, eases the highlight of 14 rows (the cursor row, unless confirmed, rises to its maximum), lays the rows out down the list, and sets each row's text, alpha (full inside the window, ramped at the edges) and
- * shown state, plus the cursor markers.
+ * Called once per player per frame by the players screen. When the player's panel is not built it returns. In sub-states 1 and 3 (and 4 while a dialog or a name
+ * is pending) it shows or hides rows by sub-state; in 2, 5, 6 and 7 it hides them all; otherwise it spins and eases the panel towards its target, eases the highlight
+ * angle of the 14 list rows (the cursor row, unless confirmed, rises to its maximum), lays the rows out down the list, and sets each row's texture, alpha (full
+ * inside the window, ramped at the edges) and shown state, plus the cursor markers (rows 14 and 15).
  *
  * ROM: 0x80394DD8 (4156 bytes)  fe_players_draw
+ *
+ * Native: the panel of a player is players_panels[p], 22 rows of ResultsRow (row 17 is the panel itself: its angle spins, its matrix is rebuilt and its position is
+ * eased), the layout of the list is players_layout, the per-player state is the arrays panel_built, player_substate, panel_snap and the rest of the spec; the
+ * callees take typed pointers (the row's matrix, a local colour word), the constants of the original's data words are literals.
  */
-#include "runtime/pp_rt.h"
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_idx.h"
+#include <math.h>
 #include <string.h>
-#include "rom_calls.h"
-#include "state.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
-#define F pp_ld_f32
-#define SF pp_st_f32
+void scene_node_show(s32 node, s32 mode, u32 views);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void scene_node_color_set(s16 index, const u32 *color);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
+void mat3_turn_z(f32 angle, f32 (*uv)[3]);
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+void fe_players_draw(s32 player);
 
-#define DT      0x8002EB94u
-#define IDMTX   0x8011418Cu
-#define LANG    0x80140BDCu
-#define K10     0x803B5D10u
-#define K14     0x803B5D14u
-#define K18     0x803B5D18u
-#define K1C     0x803B5D1Cu
-#define K20     0x803B5D20u
-#define K24     0x803B5D24u
+#define PANEL_ROWS 22
+#define LIST_ROWS 14
+#define ROW_CURSOR_A 14                   /* the cursor marker beside the list (highlight, position and alpha of its own) */
+#define ROW_CURSOR_B 15
+#define ROW_PANEL 17                      /* the panel: angle, matrix and position of the whole list */
+#define TWO_PI 6.2831855f
+#define HALF_PI 1.5707964f
+#define HIGHLIGHT_MAX 3.1415927f          /* the highlight angle of a fully lit row */
+#define HIGHLIGHT_RATE 12.566371f         /* radians a second the highlight moves */
+#define PANEL_SCALE 0.4f
+#define TINT_WHITE 0xFFFFFFFFu            /* the base colour word of the rows */
 
-static f32 fabs32(f32 x) { u32 u; memcpy(&u, &x, 4); u &= 0x7FFFFFFFu; memcpy(&x, &u, 4); return x; }
+static const f32 identity[3][3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
 
-static void show(u32 h, u32 bits) { scene_node_show(h, 0, bits); }
-static void hide(u32 h)           { scene_node_hide(h, 1, 0xF); }
-static void copy3(u32 dst, u32 src) { rom_memcpy(dst, src, 0xC); }
-static u32 text(u32 fp, u32 str)
+static f32 (*mat(ResultsRow *row))[3] { return (f32 (*)[3])row->mat; }
+
+static void show(s32 node, u32 views) { scene_node_show(node, 0, views); }
+static void hide(s32 node) { scene_node_hide(node, 1, 0xF); }
+
+/* the texture a row draws with: the resource "BUTTON_SELECT" while the row is tilted past flat, else "BUTTON" */
+static void *button_texture(int selected)
 {
-    u32 l = (u32)(s32)(s8)(LD(g_lang) - 1);
-    pp_st_u32(fp + 0x10, 1);
-    return MBOX_FindTexture_Err(str, fp + 0x6E, 0, l, 1);
+    s16 id;
+
+    return pp_MBOX_FindTexture_Err(selected ? "BUTTON_SELECT" : "BUTTON", &id, 0, (s8)(lang.unk_0_0 - 1), 1);
 }
 
-void fe_players_draw(u32 arg)
+static void set_texture(ResultsRow *row, const void *texture)
 {
-    PP_FRAME_ROM(fp, 0xA0);
-    s32 p = (s8)(u8)arg;
-    u32 b = 0x803B470Cu + 0x580u * (u32)p, pw = 4u * (u32)p, sub = 0x803BACE0u + pw;
-    pp_st_u8(fp + 0x77, 1);
-    pp_st_u32(fp + 0x68, pp_ld_u32(0x803B5EECu));
-    if (pp_ld_u32(0x803BA868u + pw) == 0) return;
-    u32 v0 = pp_ld_u32(sub);
-    if (v0 == 1) {
-        for (u32 o = 0; o != 0x580; o += 0x40) {
-            if (o == 0x400 || o == 0x500 || o == 0x540) show(pp_ld_u32(b + o + 4), 1u << p);
-            else hide(pp_ld_u32(b + o + 4));
-        }
+    pp_scene_node_tex_set((s16)row->handle, texture != NULL ? (s32)nat_map_n64(texture) : 0, -1);
+}
+
+/* sets the sub-state's row visibility: the rows named by the mask are shown to the player's view, the others hidden */
+static void rows_show_hide(ResultsRow *rows, u32 views, const u8 *shown)
+{
+    s32 k;
+
+    for (k = 0; k < PANEL_ROWS; k++) {
+        if (shown[k])
+            show(rows[k].handle, views);
+        else
+            hide(rows[k].handle);
+    }
+}
+
+/* the alpha of a row at height y inside the window [bottom, top] with a ramp of one pitch at either edge */
+static u8 row_alpha(f32 y, f32 top, f32 bottom, f32 ramp)
+{
+    if (top + ramp < y)
+        return 0;
+    if (y < bottom - ramp)
+        return 0;
+    if (top < y)
+        return pp_f2i_u8(255.0f - ((y - top) * 255.0f) / ramp);
+    if (y < bottom)
+        return pp_f2i_u8(255.0f - ((bottom - y) * 255.0f) / ramp);
+    return 0xFF;
+}
+
+/* eases a slide speed: raised to follow the distance still to go (clamped to a range scaled by the layout), kept when the distance is smaller */
+static f32 slide_speed(f32 speed, f32 distance_rate, f32 scale)
+{
+    if (speed < distance_rate) {
+        f32 hi = 540.0f * scale;
+        f32 lo = 180.0f * scale;
+
+        speed = distance_rate;
+        if (!(speed < hi))
+            speed = hi;
+        if (!(lo < speed))
+            speed = lo;
+    }
+    return speed;
+}
+
+void fe_players_draw(s32 player)
+{
+    static const u8 shown_sub1[PANEL_ROWS] = { [16] = 1, [20] = 1, [21] = 1 };
+    static const u8 shown_sub3[PANEL_ROWS] = { [16] = 1, [18] = 1, [19] = 1, [20] = 1, [21] = 1 };
+    static const u8 shown_none[PANEL_ROWS] = { 0 };
+    static const u8 shown_all[PANEL_ROWS] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+    s32 p = (s8)(u8)player;
+    PlayersPanel *panel = &NAT_AT(players_panels, p);
+    ResultsRow *rows = panel->rows;
+    u32 views = 1u << p;
+    u32 tint = TINT_WHITE;
+    u8 settled = 1;
+    u32 substate;
+    s32 cnt;
+    f32 f2, pitch, scale, height, list_top, count_f;
+    f32 prev_pos[3];
+    f32 panel_y_prev;
+    f32 step;
+    s32 k;
+
+    if (panel_built[NAT_IDX(p, 4)] == 0)
+        return;
+    substate = player_substate[p];
+    if (substate == 1) {
+        rows_show_hide(rows, views, shown_sub1);
         return;
     }
-    if (v0 == 3 || (v0 == 4 && (pp_ld_s8(0x803BADD4u + (u32)p) == 1 || pp_ld_s8(0x803BADCCu + (u32)p) == 1))) {
-        for (u32 o = 0; o != 0x580; o += 0x40) {
-            if (o == 0x400 || o == 0x500 || o == 0x540 || o == 0x480 || o == 0x4C0) show(pp_ld_u32(b + o + 4), 1u << p);
-            else hide(pp_ld_u32(b + o + 4));
-        }
+    if (substate == 3 || (substate == 4 && (dialog_open[p] == 1 || name_pending[p] == 1))) {
+        rows_show_hide(rows, views, shown_sub3);
         return;
     }
-    if (v0 == 2 || v0 == 5 || v0 == 6 || v0 == 7) {
-        for (u32 o = 0; o != 0x580; o += 0x40) hide(pp_ld_u32(b + o + 4));
+    if (substate == 2 || substate == 5 || substate == 6 || substate == 7) {
+        rows_show_hide(rows, views, shown_none);
         return;
     }
+
     /* the list */
-    pp_st_u32(fp + 0x48, 1u << p);
-    pp_st_u32(fp + 0x60, pw);
-    pp_st_u32(fp + 0x5C, sub);
-    for (u32 o = 0; o != 0x580; o += 0x40) show(pp_ld_u32(b + o + 4), pp_ld_u32(fp + 0x48));
-    v0 = pp_ld_u32(sub);
-    u32 rows = 0x803BAD40u + 14u * (u32)p;
-    s32 cnt = 0;
-    if (v0 == 0) {
-        s32 n = pp_ld_s32(0x803BAD80u + pw);
-        for (s32 i = 0; i < n; i++) if (pp_ld_s8(rows + (u32)i) != 0) cnt++;
-    } else if (v0 == 4) {
-        s32 n = pp_ld_s8(0x803BADC8u + (u32)p);
-        for (s32 i = 0; i < n; i++) if (pp_ld_s8(rows + (u32)i) != 0) cnt++;
+    rows_show_hide(rows, views, shown_all);
+    substate = player_substate[p];
+    cnt = 0;
+    if (substate == 0) {
+        s32 n = cursor_row[p];
+
+        for (k = 0; k < n; k++)
+            if (NAT_AT(rows_enabled, p * LIST_ROWS + k) != 0)
+                cnt++;
+    } else if (substate == 4) {
+        s32 n = car_row[p];
+
+        for (k = 0; k < n; k++)
+            if (NAT_AT(rows_enabled, p * LIST_ROWS + k) != 0)
+                cnt++;
     }
-    f32 f14 = LD(k1c);
-    f32 f2 = (f32)(pp_ld_s8(0x803BAD78u + (u32)p) - 1);
-    f32 f12 = F(K14), f18 = F(K10);
-    f32 f0 = f14 - LD(k20);
-    f32 f22 = (f32)cnt, f24;
-    if (f0 < (f2 * f12) * f18) f24 = f14 - (f22 * f0) / f2;
-    else f24 = f14 - (f22 * f12) * f18;
-    copy3(fp + 0x84, b + 0x470);
-    f32 step = F(0x803B9470u);
-    f32 a = F(b + 0x448) + step * LD(tick_dt);
-    SF(b + 0x448, a);
-    if (step < F(b + 0x448)) SF(b + 0x448, F(b + 0x448) - step);
-    u32 m = b + 0x44C;
-    rom_memcpy(m, IDMTX, 0x24);
+    scale = players_layout.scale;
+    pitch = players_layout.pitch;
+    f2 = (f32)(rows_visible[p] - 1);
+    height = players_layout.top - players_layout.bottom;
+    count_f = (f32)cnt;
+    if (height < (f2 * pitch) * scale)
+        list_top = players_layout.top - (count_f * height) / f2;
+    else
+        list_top = players_layout.top - (count_f * pitch) * scale;
+
+    /* the panel itself: spins, then eases towards its target position */
     {
-        f32 k28 = F(0x803B5D28u), k24 = LD(g_k24);
-        f18 = F(K10);
-        f32 x = (LD(k18) * k28) / k24 + -165.0f * f18;
-        u32 snap = 0x803BA888u + pw;
-        u32 t9 = pp_ld_u32(snap);
-        SF(b + 0x478, k28);
-        SF(b + 0x470, x);
-        SF(b + 0x474, (f24 * k28) / k24);
-        pp_st_u32(fp + 0x34, snap);
-        if (t9 == 0) {
-            f32 f20 = F(fp + 0x88), f16 = F(b + 0x474);
-            f32 d = fabs32(f16 - f20);
-            u32 sp = 0x803BA8A0u + pw;
-            f32 s = F(sp);
-            if (s < ((d * 60.0f) * f18) / 10.0f) {
-                s = ((d * 60.0f) * f18) / 10.0f;
-                f32 hi = 540.0f * f18, lo = 180.0f * f18;
-                if (!(s < hi)) s = hi;
-                if (!(lo < s)) s = lo;
-                SF(sp, s);
-            }
-            if (s * LD(tick_dt) + f20 < f16) SF(b + 0x474, s * LD(tick_dt) + f20);
-            else if (f16 < f20 - s * LD(tick_dt)) SF(b + 0x474, f20 - s * LD(tick_dt));
-            else SF(sp, 180.0f * f18);
-        }
-    }
-    mat3_turn_z(F(b + 0x448), m);
-    f32 f26 = F(0x803B9474u);
-    mat3_tilt_x(f26, m);
-    mat3_scale(m, m, F(K10) * F(0x803B9478u));
-    f32 f28 = F(0x803B947Cu);
-    f32 f30 = (f22 * F(K14)) * F(K10) + f24;
-    f32 zero = 0.0f;
-    f24 = F(0x803B9480u);
-    pp_st_u32(fp + 0x28, b + 0xC);
-    pp_st_u32(fp + 0x30, b + 0x30);
-    u32 s4 = b;
-    for (s32 k = 0; k != 14; k++) {
-        u32 e = b + 0x40u * (u32)k, flag = rows + (u32)k;
-        u32 snap = pp_ld_u32(fp + 0x34);
-        v0 = pp_ld_u32(sub);
-        int sel = 0;
-        if (v0 == 0) sel = k == pp_ld_s32(0x803BAD80u + pw);
-        else if (v0 == 4) sel = k == pp_ld_s8(0x803BADC8u + (u32)p);
-        if (sel && pp_ld_s8(0x803BADB8u + (u32)p) == 0) {
-            f32 h = F(e + 8);
-            if (h < f24) h = h + f28 * LD(tick_dt);
-            if (f24 < h) h = f24;
-            if (pp_ld_u32(snap) != 0) h = f24;
-            SF(e + 8, h);
-        } else {
-            f32 h = F(e + 8);
-            if (zero < h) h = h - f28 * LD(tick_dt);
-            if (h < zero) h = zero;
-            if (pp_ld_u32(snap) != 0) h = zero;
-            SF(e + 8, h);
-        }
-        copy3(fp + 0x84, pp_ld_u32(fp + 0x30));
-        s32 ty = pp_ld_s32(e);
-        f18 = F(K10);
-        if (ty == 9) SF(e + 0x30, zero * f18 + LD(k18));
-        else if (ty == 7) SF(e + 0x30, -80.0f * f18 + LD(k18));
-        else SF(e + 0x30, -120.0f * f18 + LD(k18));
-        SF(e + 0x34, f30);
-        SF(e + 0x38, LD(g_k24));
-        if (pp_ld_u32(snap) == 0) {
-            f32 f20 = F(fp + 0x88), y = F(e + 0x34);
-            f32 d = fabs32(y - f20);
-            u32 sp = 0x803BA8F8u + pw;
-            f32 s = F(sp);
-            if (s < (d * 60.0f) / 10.0f) {
-                s = (d * 60.0f) / 10.0f;
-                f32 hi = 540.0f * f18, lo = 180.0f * f18;
-                if (!(s < hi)) s = hi;
-                if (!(lo < s)) s = lo;
-                SF(sp, s);
-            }
-            if (s * LD(tick_dt) + f20 < y) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, s * LD(tick_dt) + f20); }
-            else if (y < f20 - s * LD(tick_dt)) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, f20 - s * LD(tick_dt)); }
-        }
-        mat3_scale(IDMTX, pp_ld_u32(fp + 0x28), f18);
-        mat3_tilt_x(F(e + 8) - f26, pp_ld_u32(fp + 0x28));
-        s4 = text(fp, f26 < F(e + 8) ? 0x803B89F4u : 0x803B8A04u);
-        scene_node_tex_set((s32)pp_ld_s16(e + 6), s4, 0xFFFFFFFFu);
+        ResultsRow *body = &rows[ROW_PANEL];
+
+        memcpy(prev_pos, body->pos, sizeof prev_pos);
+        panel_y_prev = prev_pos[1];
+        step = TWO_PI;
+        body->ang = body->ang + step * tick_dt;
+        if (step < body->ang)
+            body->ang = body->ang - step;
+        memcpy(body->mat, identity, sizeof body->mat);
         {
-            f32 top = LD(k1c), w = F(K14) * F(K10), y = F(e + 0x34);
-            u8 al;
-            if (top + w < y) al = 0;
-            else {
-                f32 bot = LD(k20);
-                if (y < bot - w) al = 0;
-                else if (top < y) al = pp_f2i_u8(255.0f - ((y - top) * 255.0f) / w);
-                else if (y < bot) al = pp_f2i_u8(255.0f - ((bot - y) * 255.0f) / w);
-                else al = 0xFF;
-            }
-            pp_st_u8(e + 0x3C, al);
-        }
-        if (pp_ld_s8(flag) == 0) pp_st_u8(e + 0x3C, 0);
-        pp_st_u8(fp + 0x6B, pp_ld_u8(e + 0x3C));
-        scene_node_color_set((s32)pp_ld_s16(e + 6), fp + 0x68);
-        if (pp_ld_s8(flag) != 0 && pp_ld_u8(e + 0x3C) != 0) show(pp_ld_u32(e + 4), pp_ld_u32(fp + 0x48));
-        else hide(pp_ld_u32(e + 4));
-        if (k == 1) {
-            f18 = F(K10);
-            SF(b + 0x3F0, 160.0f * f18 + LD(k18));
-            SF(b + 0x3F4, F(e + 0x34));
-            SF(b + 0x3F8, F(e + 0x38));
-            SF(b + 0x3C8, F(e + 8));
-            mat3_scale(IDMTX, b + 0x3CC, f18);
-            mat3_tilt_x(F(b + 0x3C8) - f26, b + 0x3CC);
-            scene_node_tex_set((s32)pp_ld_s16(b + 0x3C6), s4, 0xFFFFFFFFu);
-            pp_st_u8(b + 0x3FC, pp_ld_u8(e + 0x3C));
-            scene_node_color_set((s32)pp_ld_s16(b + 0x3C6), fp + 0x68);
-            if (pp_ld_s8(flag) != 0 && pp_ld_u8(e + 0x3C) != 0) show(pp_ld_u32(b + 0x3C4), pp_ld_u32(fp + 0x48));
-            else hide(pp_ld_u32(b + 0x3C4));
-        } else {
-            s32 cur = 0;
-            int z = pp_ld_u32(pp_ld_u32(fp + 0x5C)) != 0;
-            if (!z) {
-                cur = pp_ld_s32(0x803BAD80u + pp_ld_u32(fp + 0x60));
-                if (cur != 0 && (cur < 3 || !(cur < 11))) z = 1;
-            }
-            if (z) {
-                SF(b + 0x388, zero);
-                hide(pp_ld_u32(b + 0x384));
-            } else if (k == cur) {
-                f18 = F(K10);
-                SF(b + 0x3B0, 120.0f * f18 + LD(k18));
-                SF(b + 0x3B4, F(e + 0x34));
-                SF(b + 0x3B8, F(e + 0x38));
-                f32 h = F(b + 0x388);
-                if (pp_ld_s8(0x803BADB8u + (u32)p) != 0) {
-                    if (h < f24) h = h + f28 * LD(tick_dt);
-                    if (f24 < h) h = f24;
-                    if (pp_ld_u32(pp_ld_u32(fp + 0x34)) != 0) h = f24;
-                } else {
-                    if (zero < h) h = h - f28 * LD(tick_dt);
-                    if (h < zero) h = zero;
-                    if (pp_ld_u32(pp_ld_u32(fp + 0x34)) != 0) h = zero;
+            f32 dist = players_layout.dist, depth = players_layout.depth;
+            f32 x = (players_layout.x0 * dist) / depth + -165.0f * scale;
+
+            body->pos[2] = dist;
+            body->pos[0] = x;
+            body->pos[1] = (list_top * dist) / depth;
+            if (panel_snap[p] == 0) {
+                f32 target = body->pos[1];
+                f32 d = fabsf(target - panel_y_prev);
+                f32 s = panel_slide_speed[p];
+
+                if (s < ((d * 60.0f) * scale) / 10.0f) {
+                    s = slide_speed(s, ((d * 60.0f) * scale) / 10.0f, scale);
+                    panel_slide_speed[p] = s;
                 }
-                SF(b + 0x388, h);
-                mat3_scale(IDMTX, b + 0x38C, f18);
-                mat3_tilt_x(F(b + 0x388) - f26, b + 0x38C);
-                s4 = text(fp, f26 < F(b + 0x388) ? 0x803B8A0Cu : 0x803B8A1Cu);
-                scene_node_tex_set((s32)pp_ld_s16(b + 0x386), s4, 0xFFFFFFFFu);
-                pp_st_u8(b + 0x3BC, pp_ld_u8(e + 0x3C));
-                scene_node_color_set((s32)pp_ld_s16(b + 0x386), fp + 0x68);
-                if (pp_ld_s8(flag) != 0 && pp_ld_u8(e + 0x3C) != 0) show(pp_ld_u32(b + 0x384), pp_ld_u32(fp + 0x48));
-                else { SF(b + 0x388, zero); hide(pp_ld_u32(b + 0x384)); }
+                if (s * tick_dt + panel_y_prev < target)
+                    body->pos[1] = s * tick_dt + panel_y_prev;
+                else if (target < panel_y_prev - s * tick_dt)
+                    body->pos[1] = panel_y_prev - s * tick_dt;
+                else
+                    panel_slide_speed[p] = 180.0f * scale;
             }
         }
-        if (pp_ld_s8(flag) == 1) f30 = f30 - F(K14) * F(K10);
-        pp_st_u32(fp + 0x28, pp_ld_u32(fp + 0x28) + 0x40);
-        pp_st_u32(fp + 0x30, pp_ld_u32(fp + 0x30) + 0x40);
+        mat3_turn_z(body->ang, mat(body));
+        mat3_tilt_x(HALF_PI, mat(body));
+        mat3_scale((const f32 (*)[3])mat(body), mat(body), scale * PANEL_SCALE);
     }
-    if (pp_ld_s8(fp + 0x77) == 1) SF(0x803BA8F8u + pp_ld_u32(fp + 0x60), zero);
-    pp_st_u32(pp_ld_u32(fp + 0x34), 0);
+    {
+        f32 flat = HALF_PI;
+        f32 rate = HIGHLIGHT_RATE;
+        f32 row_y = (count_f * players_layout.pitch) * scale + list_top;
+        f32 zero = 0.0f;
+        f32 max_highlight = HIGHLIGHT_MAX;
+        void *texture = NULL;
+
+        for (k = 0; k != LIST_ROWS; k++) {
+            ResultsRow *e = &rows[k];
+            s8 enabled = NAT_AT(rows_enabled, p * LIST_ROWS + k);
+            int selected = 0;
+            s32 ty;
+            f32 h;
+
+            substate = player_substate[p];
+            if (substate == 0)
+                selected = k == cursor_row[p];
+            else if (substate == 4)
+                selected = k == car_row[p];
+            if (selected && confirmed[p] == 0) {
+                h = e->ang;
+                if (h < max_highlight)
+                    h = h + rate * tick_dt;
+                if (max_highlight < h)
+                    h = max_highlight;
+                if (panel_snap[p] != 0)
+                    h = max_highlight;
+                e->ang = h;
+            } else {
+                h = e->ang;
+                if (zero < h)
+                    h = h - rate * tick_dt;
+                if (h < zero)
+                    h = zero;
+                if (panel_snap[p] != 0)
+                    h = zero;
+                e->ang = h;
+            }
+            memcpy(prev_pos, e->pos, sizeof prev_pos);
+            ty = e->kind;
+            if (ty == 9)
+                e->pos[0] = zero * scale + players_layout.x0;
+            else if (ty == 7)
+                e->pos[0] = -80.0f * scale + players_layout.x0;
+            else
+                e->pos[0] = -120.0f * scale + players_layout.x0;
+            e->pos[1] = row_y;
+            e->pos[2] = players_layout.depth;
+            if (panel_snap[p] == 0) {
+                f32 from = prev_pos[1], y = e->pos[1];
+                f32 d = fabsf(y - from);
+                f32 s = row_slide_speed[p];
+
+                if (s < (d * 60.0f) / 10.0f) {
+                    s = slide_speed(s, (d * 60.0f) / 10.0f, scale);
+                    row_slide_speed[p] = s;
+                }
+                if (s * tick_dt + from < y) {
+                    settled = 0;
+                    e->pos[1] = s * tick_dt + from;
+                } else if (y < from - s * tick_dt) {
+                    settled = 0;
+                    e->pos[1] = from - s * tick_dt;
+                }
+            }
+            mat3_scale(identity, mat(e), scale);
+            mat3_tilt_x(e->ang - flat, mat(e));
+            texture = button_texture(flat < e->ang);
+            set_texture(e, texture);
+            e->alpha = row_alpha(e->pos[1], players_layout.top, players_layout.bottom, players_layout.pitch * scale);
+            if (enabled == 0)
+                e->alpha = 0;
+            tint = (tint & 0xFFFFFF00u) | e->alpha;
+            scene_node_color_set((s16)e->handle, &tint);
+            if (enabled != 0 && e->alpha != 0)
+                show(e->handle, views);
+            else
+                hide(e->handle);
+            if (k == 1) {
+                ResultsRow *marker = &rows[ROW_CURSOR_B];
+
+                marker->pos[0] = 160.0f * scale + players_layout.x0;
+                marker->pos[1] = e->pos[1];
+                marker->pos[2] = e->pos[2];
+                marker->ang = e->ang;
+                mat3_scale(identity, mat(marker), scale);
+                mat3_tilt_x(marker->ang - flat, mat(marker));
+                set_texture(marker, texture);
+                marker->alpha = e->alpha;
+                scene_node_color_set((s16)marker->handle, &tint);
+                if (enabled != 0 && e->alpha != 0)
+                    show(marker->handle, views);
+                else
+                    hide(marker->handle);
+            } else {
+                ResultsRow *marker = &rows[ROW_CURSOR_A];
+                s32 cur = 0;
+                int hidden = player_substate[p] != 0;
+
+                if (!hidden) {
+                    cur = cursor_row[p];
+                    if (cur != 0 && (cur < 3 || !(cur < 11)))
+                        hidden = 1;
+                }
+                if (hidden) {
+                    marker->ang = zero;
+                    hide(marker->handle);
+                } else if (k == cur) {
+                    marker->pos[0] = 120.0f * scale + players_layout.x0;
+                    marker->pos[1] = e->pos[1];
+                    marker->pos[2] = e->pos[2];
+                    h = marker->ang;
+                    if (confirmed[p] != 0) {
+                        if (h < max_highlight)
+                            h = h + rate * tick_dt;
+                        if (max_highlight < h)
+                            h = max_highlight;
+                        if (panel_snap[p] != 0)
+                            h = max_highlight;
+                    } else {
+                        if (zero < h)
+                            h = h - rate * tick_dt;
+                        if (h < zero)
+                            h = zero;
+                        if (panel_snap[p] != 0)
+                            h = zero;
+                    }
+                    marker->ang = h;
+                    mat3_scale(identity, mat(marker), scale);
+                    mat3_tilt_x(marker->ang - flat, mat(marker));
+                    texture = button_texture(flat < marker->ang);
+                    set_texture(marker, texture);
+                    marker->alpha = e->alpha;
+                    scene_node_color_set((s16)marker->handle, &tint);
+                    if (enabled != 0 && e->alpha != 0) {
+                        show(marker->handle, views);
+                    } else {
+                        marker->ang = zero;
+                        hide(marker->handle);
+                    }
+                }
+            }
+            if (enabled == 1)
+                row_y = row_y - pitch * scale;
+        }
+    }
+    if (settled == 1)
+        row_slide_speed[p] = 0.0f;
+    panel_snap[p] = 0;
 }
 
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_plydraw(const PPArg *a) { RET0; fe_players_draw(a[0].v.i); return r; }
+static PPRet t_plydraw(const PPArg *a)
+{
+    PPRet r;
+
+    memset(&r, 0, sizeof r);
+    fe_players_draw((s32)a[0].v.i);
+    return r;
+}
 static const PPPortInfo pd_80394DD8 = { "fe_players_draw", 0x80394DD8u, "i", 'v', 32, t_plydraw, 'A' };
 const PPPortInfo *const fe10_plydraw_entries[] = { &pd_80394DD8, NULL };
