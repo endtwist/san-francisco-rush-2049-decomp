@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_voice.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
@@ -50,7 +51,7 @@ void pp_voices_init(s32 count)
     pp_heap_block_use_count_adjust(voice_req.pool, 0);
     rom_memset(voice_req.pool, 0, (u32)n * 32u);
     for (i = 0; i < n; i++)
-        list_insert_before(0x80146138u, voice_req.pool + (u32)i * 32u + 0, voice_req_free_list.head);
+        voice_req_free_insert(voice_req_node_at(voice_req.pool + (u32)i * 32u));
     snd_voices_total = count;
     /* the five words 0x801460C8 .. 0x801460D8: the number of voices released in each of the last five voices_update calls */
     for (i = 0; i < 5; i++)

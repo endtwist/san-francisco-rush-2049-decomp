@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_voice.h"
 #include "rom_calls.h"
 
 void pp_snd_cmd_music_fade_handle(s32 value);
@@ -24,7 +25,7 @@ void pp_snd_cmd_music_fade_handle(s32 value)
         pp_fault("music fade without a free request node", 0);
     }
     node->busy = 0;
-    list_remove(0x80146138u, nat_map_n64(node));
+    voice_req_free_detach(node);
     node->kind = 4;
     node->key_s32 = NULL;
     node->value = (f32)value;

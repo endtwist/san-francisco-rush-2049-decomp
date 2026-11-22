@@ -14,8 +14,7 @@
  * voice_release_history[5], the running total snd_voices_total. The original walks the requests newest first through their back links and reads the link
  * before it may move the node, as the loops here do. The synth calls (sndFXKeyOff, snd_fx_volume, sndFXCheck, snd_fx_panning, snd_fx_surround_pan,
  * snd_fx_doppler) and voice_request_stop are called directly (the key-off and volume calls repeat the handle in an extra register argument of the original,
- * which the converted functions do not take). The list calls and snd_voice_start stay registry calls with the addresses the address map gives the
- * records: the list routines take link-word shadows and snd_voice_start a differently typed view of the voice slot. The voice count (16 in every
+ * which the converted functions do not take). The request lists are worked on the nodes (voice_req_release, nat_voice.h); snd_voice_start takes a differently typed view of the voice slot. The voice count (16 in every
  * session) is a boundary of the slot table: a perturbed count past the table would read the neighbouring block.
  *
  * dc-keep: 801460F4-801460F7   (the voice count)
@@ -38,18 +37,13 @@ s32 pp_snd_fx_surround_pan(u32 identifier, u8 value);
 s32 pp_snd_fx_doppler(u32 identifier, u16 value);
 void pp_voice_request_stop(s32 handle);
 
-/* the list headers, as the list routines (registry calls) take them: the request queue and the request pool */
-#define VOICE_REQ_ACTIVE nat_map_n64(&voice_req_active_list)
-#define VOICE_REQ_FREE nat_map_n64(&voice_req_free_list)
-
 /* The kinds of request: start the voice, stop it, set its parameters, set the mono flag. */
 enum { REQ_START = 0, REQ_STOP = 2, REQ_PARAMS = 3, REQ_MONO = 4 };
 
 /* A request that is done goes back to the pool. */
 static void request_release(heap_800A4CB8_1536 *req)
 {
-    list_remove(VOICE_REQ_ACTIVE, nat_map_n64(req));
-    list_insert_before(VOICE_REQ_FREE, nat_map_n64(req), voice_req_free_list.head);
+    voice_req_release(req);
 }
 
 /* The request could not be carried out now: count the attempt, hold back the other requests for the voice for this call, and give up on it after ten

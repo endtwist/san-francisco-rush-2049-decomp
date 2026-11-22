@@ -118,6 +118,19 @@ void voice_req_free_detach(VoiceReq *node)
     list_remove_node(LIST_FREE, node);
 }
 
+/* Puts a node on the front of the free list (voices_init builds the pool this way). */
+void voice_req_free_insert(VoiceReq *node)
+{
+    list_insert_node_before(LIST_FREE, node, list_head(LIST_FREE));
+}
+
+/* A request that is done: off the active list, back on the front of the free list. */
+void voice_req_release(VoiceReq *node)
+{
+    list_remove_node(LIST_ACTIVE, node);
+    list_insert_node_before(LIST_FREE, node, list_head(LIST_FREE));
+}
+
 /* Posts a voice request: a request of kind 2 for a voice that is not held cancels the queued requests for the same voice (they go back to
  * the free list), clears the voice and goes to the free list itself; every other request is queued as active. */
 void pp_voice_request_post(VoiceReq *req)
