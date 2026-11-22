@@ -1,9 +1,9 @@
 {
  "prod": {
-  "name": 5253,
-  "bridge": 14019,
-  "lit": 6735,
-  "macrocall": 4811,
+  "name": 5281,
+  "bridge": 14058,
+  "lit": 6746,
+  "macrocall": 4821,
   "dispatch": 96,
   "image": 143,
   "addr": 1519,
@@ -19,14 +19,14 @@
   "addr": 94
  },
  "test": {
-  "lit": 12129,
-  "name": 9196,
+  "lit": 12118,
+  "name": 9168,
   "cpu": 72705,
   "image": 357,
   "addr": 10443,
-  "bridge": 2551,
+  "bridge": 2512,
   "goto": 4632,
-  "macrocall": 76,
+  "macrocall": 66,
   "dispatch": 2690
  },
  "header": {

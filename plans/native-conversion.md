@@ -2572,3 +2572,49 @@ Measured with the extended script: `cpu` is 0 in every class except test (the in
 - the registry itself: `rom_calls.h` (1,200 macro definitions), `pp_rt.h`, `records.h`, `state.h`, `pp_call_*` (96 prod sites), 4,811 uses of the registry macros of which 1,200 have a native function with the same arity (their thunks need arguments that are typed pointers; the sites pass N64 address words from model members that are still `u32`), the rest call ROM-only libultra / libc routines and converted units whose thunks present shadows (`list_*`, text pools, `nb_*` windows).
 - not done in this run, with no technical obstacle found: replacing those 428 queue calls and the kernel, converting `input.c` / `ghost.c` / `texanim.c` / `debugmenu.c` / `race_load.c` / the boot files to the model, the typed `u32` link words, the mixer and renderer inputs. Mixer: `gc_mixer_render_task` still renders from RDRAM bytes while `hw_task_submit` now hands native `AudioBlock`s to `nat_audio_task_submit`: no sink is registered by `gcb.c` yet, so the app produces no audio until the mixer reads those blocks.
 - open fault found by the runs and not fixed: `race.txt` (above).
+
+
+## Rest round 2, plan (branch `native/rest2-plan`, from `native/rest` 2e353bc3; code only, nothing run)
+
+`python3 tools/native/rest2_plan.py` (`--root DIR` measures a `git archive` export of a commit) writes `tools/native/rest2_plan.json`: the audit, every remaining addr / cpu / dispatch / image hit by file and function, the ROM functions without a C definition, the callees that still take or return an N64 address, the registry call sites, the u32 link words, and 16 lanes of whole files. The run measured `native/rest` exactly (an export of the commit), not the working tree.
+
+**Audit table** (`end_state_audit.py`, now importable; a compiled source named `*_check.c` was classed as test, five prod files: `road_node_walk_check.c`, `voice_playing_check.c`, `race_car_reset_check.c`, `player_conditional_check.c`, `race_all_finished_check.c`; compiled sources are prod whatever their name; addr / cpu / dispatch / image are unchanged, prod bridge 14,019 -> 14,058 and macrocall 4,811 -> 4,821):
+
+```
+class               addr       cpu  dispatch    bridge       lit      name      goto     image macrocall
+prod                1519         0        96     14058      6746      5281        53       143      4821
+header               210         0      1210      2413      3813      2014         0       131      1249
+generated              0         0         0         1     12955   1708812         0         0         0
+runtime-other          0         0         0         0         0         0         0         0         0
+other                 94         0         0         4       843       211        20         5        47
+test               10443     72705      2690      2512     12118      9168      4632       357        66
+```
+
+Outside the test class: addr 1,823 (57 + 10 + 2 files), cpu 0, dispatch 1,306 (1,200 of them are the macro definitions of `runtime/rom_calls.h`), image 279. Every file with a hit is in a lane; the lane totals reproduce the audit (addr 1,823, dispatch 1,306, image 279, macrocall 6,117).
+
+**ROM / overlay functions without a C definition.** Reached through the registry or by address (1,352 addresses: the `rom_calls.h` macros used by non-test code, the literal addresses of `pp_call_*` / `CI` / `CV` / `fe_t3_*`, the static targets of the computed calls, the 1,194 targets observed in the 22 sessions): 0 have no registration; 1,619 addresses are served (generated and hand ports, boot / overlay entries, the shim table; one is a shim with no PPPortInfo, `sprintf`). Of the 1,662 live ROM functions (`tools/coverage/data/functions.csv` minus `dead.tsv`) 59 have no registration and are called by nothing in the game: 8 have their C inside a parent definition (7 battle functions, `highscore_entry_anim`), 4 are compiler support routines (`__udivdi3`, `__ashldi3`, `__muldi3`, `__floatundisf`: the C operator), 19 are named only by the hand kernel / shim sources (work folded into another function: `osViInit`, `__osPopThread`, `__osProbeTLB`, `guOrthoF` ...), 28 appear nowhere (`osViModeTableGet`, `__osSpDma`, `__osTlbInit`, `osPiGetAccess` ...). The 51 that are not inside a parent are the kernel lane's to write (`rom.no_c_definition.functions` lists address, name and disposition). Ten shim-only entries (`viUpdateTime`, `viGetTimeToDeadline`, `sprintf`, `osCreateMesgQueue`, `osWritebackDCache`, `bzero`, `sinf`, `cosf`, `osVirtualToPhysical`, `sqrtf`) have C in `runtime/shims/shims.c` with address interfaces.
+
+**Callees with an N64-address interface** (`iface.callees`: 204 functions outside the address view, 112 address-view primitives in `core`, `pp_rt.h`, `native_ser.c`, `nat_*` bridges; method in the JSON: integer parameters used as the base of `pp_ld_*` / `pp_st_*` / `nat_map_host` / `nat_mem_*` / `gc_r*` ..., integer returns of `nat_map_n64`, callers by name plus the macro / literal call files of the ROM address). 13 have a typed function that exists (`nat_platform.h`, the C library): their callers switch in their own lanes and the final lane deletes the old callee; the other 191 are inside one lane with all their callers (checked: no caller outside the lane except files of the final lane). Registry call sites: 4,752 macro sites + 48 literal sites over 886 callees, 733 of them to callees with an address interface. u32 link words: 604 `nat_map_host` / `nat_ptr*` sites, members in `link_words`.
+
+**Lanes** (weight = 3 x (addr + dispatch + image) + 2 x macrocall + bridge / 2 + 8 per address-interface callee; deleted registry files weigh 1):
+
+| lane | content | files | weight | addr | dispatch | image | macrocall | bridge | iface callees |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| L01 | hub callees (typed interfaces for callees with many callers) and all their callers | 130 | 6390 | 576 | 42 | 13 | 1427 | 2022 | 79 |
+| L02 | kernel and boot onto the platform layer; ROM functions that have no C definition | 19 | 1636 | 329 | 8 | 4 | 94 | 209 | 40 |
+| L03 | hand ports on core memory to the model | 62 | 2139 | 485 | 5 | 36 | 137 | 318 | 16 |
+| L04 | files of frontend, save | 55 | 995 | 3 | 1 | 0 | 345 | 490 | 6 |
+| L05 | files of frontend, hud, camera | 83 | 988 | 0 | 2 | 1 | 310 | 701 | 1 |
+| L06 | files of render, camera | 68 | 986 | 8 | 1 | 34 | 308 | 466 | 1 |
+| L07 | files of render, track | 81 | 993 | 0 | 0 | 5 | 320 | 596 | 5 |
+| L08 | files of objects, track, physics | 86 | 990 | 6 | 5 | 12 | 284 | 674 | 2 |
+| L09 | files of physics, race | 74 | 978 | 12 | 11 | 3 | 290 | 623 | 1 |
+| L10 | files of race, battle, cars, hud | 72 | 980 | 2 | 8 | 12 | 220 | 581 | 23 |
+| L11 | files of audio, ai, race, cars | 107 | 990 | 5 | 0 | 19 | 241 | 744 | 8 |
+| L12 | files of audio | 141 | 992 | 0 | 0 | 1 | 243 | 926 | 5 |
+| L13 | files of audio | 154 | 990 | 0 | 0 | 3 | 197 | 1174 | 0 |
+| L14 | files of save, audio, libc | 99 | 990 | 0 | 0 | 0 | 246 | 851 | 9 |
+| L15 | files of math, memory, inflate, unlocks | 136 | 996 | 6 | 2 | 3 | 201 | 993 | 8 |
+| L16 | address view, registry and platform link-in removal (after every other lane) | 72 | 2851 | 391 | 1221 | 133 | 1254 | 5107 | 112 |
+
+L01 is one component: the five hub callees without a typed alternative (`pp_text_sprintf`, `pp_scene_node_tex_set`, `heap_free`, `scene_node_create`, `pp_heap_block_use_count_adjust`) and the 130 files that call them (35 frontend, 21 audio, 15 boot, 12 memory, 10 render ...); removing those five leaves no component above 44 files. The component is 26 % of the weight and cannot be split under the rule that a callee and all its callers change in one lane. L02 holds the boot / kernel files not in L01, `audio_thread`, `race_load`, `libultra` and the 51 functions to write. L03 holds `input`, `debugmenu`, `modes` (`stunt.c` and `pak.c` are not built: delete or move to `modes/test/`), `texanim.c`, `anim_path.c`, `physics/helpers.c`, `physics_host.c`, `ai_driver.c`. L04..L15 are directory lanes packed to about 990. The open fault of `race.txt` (`race.c`, `gate_cross_indices_update.c`, `road_data_load.c`) is in L11 together with the mixer (`mixer.c`, `audio_out.c`); the display-list files `rdl_*.c` are in L06. L16 runs after L01..L15: it deletes the address view, the registry (`rom_calls.h`, `records.h`, `state.h`, `registry_prod.c`, `pp_registry.c`, the hand tables), `core/os_shim.c` and `runtime/shims`, links `nat_platform.c` into the game library and registers the audio sink of the app bridge.
