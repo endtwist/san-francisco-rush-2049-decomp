@@ -10,7 +10,8 @@
 #include "input/input.h"
 #include "race/race.h"
 void race_frame_update(void);   /* game/race/race_frame.c 0x800FA9B4 */
-#include "hud/hud.h"
+#define HUD_A_RACE_TIME 0x801543CCu   /* f32 seconds: the race clock (game/hud/hud.h held the constant; the header went with the superseded validation ports) */
+#define RACE_ROAD 0x801407F0u         /* u16 count, ptr nodes (s16 xyz): the road description (race/race.h held the constant) */
 #include "track/track_mem.h"
 #include "physics/car_physics.h"
 #include "render/rdl_live.h"

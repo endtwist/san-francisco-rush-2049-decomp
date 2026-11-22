@@ -64,8 +64,6 @@ LIB_SRCS := \
   frontend/fe10_video.c \
   input/input.c \
   modes/ghost.c \
-  modes/pak.c \
-  modes/stunt.c \
   objects/anim_path.c \
   objects/objmath.c \
   objects/texanim.c \

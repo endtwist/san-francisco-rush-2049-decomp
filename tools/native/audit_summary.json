@@ -2,20 +2,21 @@
  "prod": {
   "name": 5253,
   "bridge": 14019,
-  "lit": 6753,
-  "macrocall": 4814,
+  "lit": 6735,
+  "macrocall": 4811,
   "dispatch": 96,
-  "image": 145,
-  "addr": 1613,
+  "image": 143,
+  "addr": 1519,
   "goto": 53
  },
  "other": {
-  "image": 3,
-  "lit": 825,
+  "image": 5,
+  "lit": 843,
   "bridge": 4,
   "name": 211,
   "goto": 20,
-  "macrocall": 44
+  "macrocall": 47,
+  "addr": 94
  },
  "test": {
   "lit": 12129,
