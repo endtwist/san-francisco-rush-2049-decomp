@@ -8,17 +8,19 @@
  * ROM: 0x800DD0C0 (908 bytes)
  * Native: the slot record is prompt_boxes[row * 2 + col] (x, y, width, height are its arg[0 .. 3], the option flag its enabled byte; a record outside the eight is a fault); the game
  * state is gstate; the string pieces are entries of the language table (native/nat_str.h) and of the menu-asset table (lang_text.strings with the header halfword +0x32); the
- * string buffer is a local array at its frame address (nat_frame_local) for the text_strcpy / text_strcat callees.
+ * string buffer is a local array for the text_strcpy / text_strcat callees.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
+u8 *pp_text_strcpy(u8 *destination, const u8 *source);
+u8 *pp_text_strcat(u8 *destination, const u8 *source);
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
@@ -28,25 +30,17 @@ s16 pp_text_line_height(void);
 
 void pp_prompt_box_text_draw(s32 row, s32 col);
 
-
-static void slot_locked(s32 sel)
-{
-    nat_font_set_locked(sel);
-}
-
 void pp_prompt_box_text_draw(s32 row, s32 col)
 {
     u8 str[268];
-    u32 buf;
     s32 wide = (gstate & 0x7C03FFFEu) == 0;
     s32 v1, s4, a2, x, y, h;
     const PromptBox *r;
 
-    buf = nat_frame_local(str, sizeof str, 0x1B8, 0xAC);
-    slot_locked(11);
+    nat_font_set_locked(11);
     pp_text_color_set(1);
-    text_strcpy(buf, nat_map_n64(nat_str_entry(lang_text.strs, 0x1A0)));
-    text_strcat(buf, nat_map_n64(nat_str_entry(lang_text.strs, wide ? 0x19C : 0x198)));
+    pp_text_strcpy(str, nat_str_entry(lang_text.strs, 0x1A0));
+    pp_text_strcat(str, nat_str_entry(lang_text.strs, wide ? 0x19C : 0x198));
     justify = 1;
     justify_v = 1;
     v1 = wide ? 40 : 20;
@@ -56,7 +50,7 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     h = r->arg[3];
     x = (s16)(a2 / 2 + r->arg[0]);
     y = (s16)((h - v1) / 2 + r->arg[1] + 20);
-    text_draw_wrapped(x, y, a2, (s32)(s16)(h - s4), -1, 0, buf);
+    pp_text_draw_wrapped(x, y, a2, (s32)(s16)(h - s4), -1, 0, str);
     if (wide) {
         s32 n = pp_text_line_height();
         s32 cx = r->arg[2] / 2 + r->arg[0];
@@ -64,17 +58,16 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
         s32 flag;
 
         flag = r->enabled;
-        slot_locked(flag ? 11 : 10);
+        nat_font_set_locked(flag ? 11 : 10);
         pp_text_color_set(flag ? 1 : 0x16);
         pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), nat_str_entry(lang_text.strs, 0x3B0));
-        slot_locked(flag ? 10 : 11);
+        nat_font_set_locked(flag ? 10 : 11);
         pp_text_color_set(flag ? 0x16 : 1);
         pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u));
     }
     justify_v = 3;
     justify = 0;
-    slot_locked(11);
-    nat_local_release(str);
+    nat_font_set_locked(11);
 }
 
 PPRet pp_thunk_prompt_box_text_draw(const PPArg *a)

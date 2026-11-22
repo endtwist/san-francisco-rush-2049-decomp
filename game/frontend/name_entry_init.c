@@ -17,6 +17,9 @@
 #include "rom_calls.h"
 
 void pp_name_entry_init(void);
+u8 *pp_memset(u8 *dest, s32 c, u32 n);
+u8 *pp_strcpy(u8 *dest, const u8 *src);
+u32 pp_strlen(const u8 *str);
 
 void pp_name_entry_init(void)
 {
@@ -24,7 +27,7 @@ void pp_name_entry_init(void)
     s32 j;
     s32 k;
     default_car_t *profile;
-    u32 entry;
+    u8 *entry;
 
     for (i = 0; i < num_humans; i++) {
         PlayerRec *player = &NAT_AT(players, i);
@@ -48,19 +51,19 @@ void pp_name_entry_init(void)
         if (NAT_AT(new_aux, i).flag == 0) {
             continue;
         }
-        entry = nat_map_n64(&NAT_AT(entry_names, i));
+        entry = NAT_AT(entry_names, i).chars;
         if (profile->object->note == NULL) {
             NAT_AT(new_aux, i).flag = 1;
             NAT_AT(name_entry, i).cell = -1;
             if ((u32)NAT_AT(arr_801424F0, i) == 4294967295u) {
-                rom_memset(entry, 0, 13);
+                pp_memset(entry, 0, 13);
             } else {
-                rom_strcpy(entry, nat_map_n64(&NAT_AT(name_table, NAT_AT(arr_801424F0, i))));
+                pp_strcpy(entry, NAT_AT(name_table, NAT_AT(arr_801424F0, i)).chars);
             }
-            NAT_AT(arr_80144C40, i) = (s16)rom_strlen(entry);
+            NAT_AT(arr_80144C40, i) = (s16)pp_strlen(entry);
         } else {
             NAT_AT(new_aux, i).flag = 0;
-            rom_strcpy(entry, nat_map_n64(&profile->object->name[0]));
+            pp_strcpy(entry, profile->object->name);
         }
     }
 }

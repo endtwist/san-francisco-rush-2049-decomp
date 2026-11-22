@@ -23,7 +23,6 @@ void pp_text_color_set(s32 mode);
 
 void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf);
 
-
 void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
 {
     const PromptBox *r;
@@ -36,7 +35,7 @@ void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
     h = r->arg[3];
     justify = 1;
     justify_v = 1;
-    pp_text_draw_wrapped((s32)(s16)(w / 2 + r->arg[0]), (s32)(s16)(h / 2 + r->arg[1]), w, h, -1, 0, buf);
+    pp_text_draw_wrapped((s32)(s16)(w / 2 + r->arg[0]), (s32)(s16)(h / 2 + r->arg[1]), w, h, -1, 0, (u8 *)buf);
     justify_v = 3;
     justify = 0;
 }
