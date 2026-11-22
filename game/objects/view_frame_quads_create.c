@@ -9,10 +9,10 @@
  *
  * ROM: 0x800B8374 (732 bytes)
  * Native: the rectangle rows are scroll_points[(players - 1) * 4 + view] (spec), the primitive lists point_lists[view].list (PointList, made at the
- * address prim_alloc returns), the texture record point_scroll_dims.dims and the flag table frame_quad_flags ((players - 1) * 4 + view) / scroll_done. MBOX_FindTexture_Err and
- * prim_alloc are still registry calls on addresses: the twelve quad coordinates, the texture id the first one writes, and the four parameter bytes copied
- * from 0x8011464C go through the frame slots of the unconverted port (56-byte frame: coordinates at offset 0, id at 48, parameter at 52;
- * audio/nat_frame.h), which disappear when they take the locals.
+ * address prim_alloc returns), the texture record point_scroll_dims.dims and the flag table frame_quad_flags ((players - 1) * 4 + view) / scroll_done. MBOX_FindTexture_Err is called
+ * directly (the texture id is a local). prim_alloc is still a registry call on addresses (its record is textured: the thunk gives it the texture records):
+ * the twelve quad coordinates and the four parameter bytes copied from 0x8011464C go through the frame slots of the unconverted port (56-byte frame:
+ * coordinates at offset 0, parameter at 52; audio/nat_frame.h).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -27,6 +27,8 @@
 #define QUAD_LIST_FLAG_128 0x8011421Cu /* ROM blit lists: the multi-blit of the frame quads (HUD flag 128 chooses) */
 #define QUAD_LIST_DEFAULT 0x801141D4u
 
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
+
 void pp_view_frame_quads_create(void);
 
 void pp_view_frame_quads_create(void)
@@ -39,18 +41,17 @@ void pp_view_frame_quads_create(void)
     f32 right;
     f32 bottom;
     u32 coord;
-    u32 texid;
+    s16 texid;
     u32 param;
     PointList *list;
     const ScrollPoint *row;
 
     unk_801391E4 = 1025;
     coord = nat_map_n64(NAT_FRAME_SLOT(56, 0));
-    texid = nat_map_n64(NAT_FRAME_SLOT(56, 48));
     param = nat_map_n64(NAT_FRAME_SLOT(56, 52));
     for (i = 0; i < 4; i++) {
         nat_st_u32(param, frame_quad_param);
-        point_scroll_dims.dims = (ScreenDims *)nat_ptr(MBOX_FindTexture_Err(QUAD_TEXTURE_NAME, texid, 0, (s8)(lang.unk_0_0 - 1), 1));
+        point_scroll_dims.dims = (ScreenDims *)pp_MBOX_FindTexture_Err((const char *)nat_ptr(QUAD_TEXTURE_NAME), &texid, 0, (s8)(lang.unk_0_0 - 1), 1);
         scale = (f32)unk_801391E4;
         row = &NAT_AT(scroll_points, (nplayers - 1) * 4 + i);
         right = row->rect[1] * scale;
@@ -70,7 +71,7 @@ void pp_view_frame_quads_create(void)
         nat_st_f32(coord + 40, top);
         nat_st_f32(coord + 44, scale);
         list = (PointList *)nat_obj_at(NAT_SID_PointList,
-                                       prim_alloc(4, coord, (u16)(nat_ld_u32(texid) >> 16), param, NAT_AT(frame_quad_flags, (nplayers - 1) * 4 + i) | 4624, 1));
+                                       prim_alloc(4, coord, (u16)texid, param, NAT_AT(frame_quad_flags, (nplayers - 1) * 4 + i) | 4624, 1));
         point_lists[i].list = list;
         list->flags = (u16)(list->flags & 32767);
         if (NAT_AT(scroll_done, nplayers - 1) == 1) {

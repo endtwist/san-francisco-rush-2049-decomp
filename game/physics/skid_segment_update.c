@@ -16,7 +16,9 @@
  * effect_objs[]), the camera position views[0].pos_24. The colour is the address of a three-byte colour of the game's data tables
  * (0x8011AD8C or 0x80117438: bytes outside the model's members, read with nt_rd8) that the display-list routines also take by address.
  * The original's private copy of skid_quad_init is the converted function (physics/skid_quad_init.c), called directly; the pool and
- * display-list routines (obj_pool_alloc, pool_node_remove, poly_record_set / free, prim_alloc) stay registry calls on addresses.
+ * display-list routines obj_pool_alloc, pool_node_remove, poly_record_set and prim_alloc stay registry calls on addresses (the pool nodes
+ * keep their +4 link word outside the model, the record is textured: the thunks give those calls the typed shadows and texture records); poly_record_free is called
+ * directly on the record the handle names.
  *
  * dc-direct: 0x800AF8C0=physics/skid_quad_init.c, 0x8008B474=math/vector_copy_scale.c
  */
@@ -27,7 +29,10 @@
 #include "native/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "render/poly_native.h"
+#undef poly_record_free     /* the converted function, called directly */
 
+void poly_record_free(s32 record);
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
 void skid_segment_update(SkidMark *ns, s16 slot, u32 tire, u32 color);
 
@@ -57,7 +62,7 @@ static EffectObj *skid_mark_alloc(u32 color)
             }
         }
         s = fars;
-        poly_record_free((u32)s->handle);
+        poly_record_free(poly_record_of((u32)s->handle));
         pool_node_remove(nat_map_n64(&skid_pool), nat_map_n64(s));
         node = obj_pool_alloc(0x80155220u);
         s = node ? (EffectObj *)nat_map_host(node) : NULL;
