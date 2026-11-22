@@ -139,7 +139,7 @@ u32 boot_os_stack_high_water(void)
 {
     u32 worst = 0;
     for (int i = 0; i < g_nt; i++) {
-        u32 top = g_t[i].stack_top, lo = top - STACK_SLICE, a = lo;
+        u32 top = g_t[i].stack_top, lo = top - STACK_SLICE, a = lo + 16;     /* the first words of a slice are the top of the stack of the thread below it (its entry frame), not this thread's use */
         while (a < top && pp_ld_u8(a) == 0) a++;
         if (top - a > worst) worst = top - a;
     }

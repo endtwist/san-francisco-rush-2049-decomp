@@ -8,9 +8,6 @@
  * ROM: 0x80092E2C (436 bytes)
  * Native: the bank table is model_tabs[i] (record table address and count) and lang.unk_0_0 the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; the strncpy / bsearch callees still take N64 addresses (nat_map_n64, nat_local_addr) and the comparison routine its ROM code address until they are converted. The null-name path copies "AAANULLOBJ" with the function's own code and is not verified by diffcheck (the key is not visible to the bsearch callee replay). A bank outside the 64 is a fault (NAT_AT).
  */
-#include <stdio.h>
-#include <execinfo.h>
-#include <stdlib.h>
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -42,7 +39,6 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
         memcpy(key, null_name, sizeof null_name);
     } else {
         rom_strncpy(key_addr, nat_map_n64(name), 16);
-        if (getenv("DBG_FIND")) fprintf(stderr, "find: name '%.16s' (addr %08X) key_addr %08X -> key host '%.16s' word0 %08X\n", (const char *)name, nat_map_n64(name), key_addr, (const char *)key, nat_mem_r32(key_addr));
     }
     if (first < 0) {
         first = 0;
@@ -61,7 +57,6 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
     }
     nat_local_release(key);
     if (found == 0) {
-        if (getenv("DBG_FIND")) { int nl = 0; if (key[0] == 0x33) { void *bt[12]; int nb = backtrace(bt, 12); backtrace_symbols_fd(bt, nb, 2); } fprintf(stderr, "find_by_name: '%.16s' not found (banks %d..%d, loaded:", (const char *)key, (int)first, (int)last); for (i = first; i <= last; i++) if ((s8)res_slot_loaded_get(i)) { fprintf(stderr, " %d(n=%d)", (int)i, (int)NAT_AT(model_tabs, i).count); nl++; } fprintf(stderr, ")\n"); }
         return -1;
     }
     return ((s32)(found - bank_addr(&model_tabs[i])) / 88) | (i << 10);

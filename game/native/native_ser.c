@@ -17,9 +17,6 @@
  */
 #include "native/nat.h"
 #include <stdlib.h>
-#include <execinfo.h>
-#include <signal.h>
-#include <unistd.h>
 #include <stdio.h>
 
 NatStats nat_stats;
@@ -442,7 +439,7 @@ static void *import_ptr_typed(u32 v, s32 target)
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
         if (o && PHYS(o->n64) == phys && o->sid != target && g_live && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
-        if (!o && root_elem_is(target, phys)) return import_ptr(v);
+        if (g_live && !o && root_elem_is(target, phys)) return import_ptr(v);
         if (!o && phys + size <= RDRAM_MAX && !obj_find(phys + size - 1)) {
             int fresh;
             void *h = obj_create(target, v, &fresh);
@@ -1546,24 +1543,3 @@ void nat_mem_snapshot(u8 *dst)
 u64 nat_cells_mark(void) { return 0; }
 void nat_cells_flush(u64 mark) { (void)mark; }
 
-/* DBGSEGV (debug aid) */
-static void dbg_segv(int sig, siginfo_t *si, void *ctx)
-{
-    void *bt[40];
-    int n = backtrace(bt, 40);
-    (void)sig; (void)ctx;
-    fprintf(stderr, "SEGV at %p\n", si->si_addr);
-    backtrace_symbols_fd(bt, n, 2);
-    _exit(139);
-}
-__attribute__((constructor)) static void dbg_segv_init(void)
-{
-    if (getenv("DBG_SEGV")) {
-        struct sigaction sa;
-        memset(&sa, 0, sizeof sa);
-        sa.sa_sigaction = dbg_segv;
-        sa.sa_flags = SA_SIGINFO;
-        sigaction(SIGSEGV, &sa, NULL);
-        sigaction(SIGBUS, &sa, NULL);
-    }
-}
