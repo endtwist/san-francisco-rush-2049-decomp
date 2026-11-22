@@ -1,12 +1,12 @@
 {
  "prod": {
-  "name": 5192,
-  "bridge": 12126,
-  "lit": 6056,
-  "macrocall": 2615,
-  "dispatch": 88,
-  "image": 118,
-  "addr": 1137,
+  "name": 5200,
+  "bridge": 13274,
+  "lit": 6179,
+  "macrocall": 2602,
+  "dispatch": 89,
+  "image": 117,
+  "addr": 1138,
   "goto": 46
  },
  "other": {
@@ -29,13 +29,13 @@
   "dispatch": 2690
  },
  "header": {
-  "lit": 2580,
-  "image": 88,
-  "name": 2020,
-  "addr": 201,
-  "bridge": 1473,
+  "lit": 2570,
+  "image": 86,
+  "name": 2022,
+  "addr": 199,
+  "bridge": 1449,
   "macrocall": 741,
-  "dispatch": 728
+  "dispatch": 720
  },
  "generated": {
   "name": 1708340,

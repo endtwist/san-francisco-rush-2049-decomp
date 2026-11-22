@@ -7,13 +7,11 @@
 #include "pp_rt.h"
 #include "core.h"
 #include "native/nat.h"      /* the switch: nat_export (mirror_copy) */
-#include "input/input.h"
 #include "race/race.h"
 void race_frame_update(void);   /* game/race/race_frame.c 0x800FA9B4 */
 #define HUD_A_RACE_TIME 0x801543CCu   /* f32 seconds: the race clock (game/hud/hud.h held the constant; the header went with the superseded validation ports) */
 #define RACE_ROAD 0x801407F0u         /* u16 count, ptr nodes (s16 xyz): the road description (race/race.h held the constant) */
 #include "track/track_mem.h"
-#include "physics/car_physics.h"
 #include "render/rdl_live.h"
 #include "audio/audio_thread.h"   /* gc_sound_cmd_attach (gcb_init), gc_audio_vi_tick */
 /* game/render/render_adapters.c: host decision for the scenery-mask
@@ -26,8 +24,6 @@ int rdl_host_scenery_cull_rom(int vp, const float eye[3], int rom_force_all);
  * tools/render/rdl_frame_oracle). Not in the auto-discovered lane table: the
  * ported gate cannot pass varargs. Installed here. */
 const PPPortInfo *const *rdl_hud_vararg_ports(void);
-void car_pre_phase(Car* car);   /* car_prephase.c 0x800E32CC */
-void car_integrate(Car* car);   /* car_integrate.c 0x800D0424 */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,42 +45,6 @@ static PPRet h_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = na
 static PPRet h_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_cosf(a[0].v.f); return r; }
 static const PPPortInfo hi_sinf = { "sinf", 0x80008730u, "f", 'f', 32, h_sinf, 'h' };
 static const PPPortInfo hi_cosf = { "cosf", 0x800088F0u, "f", 'f', 32, h_cosf, 'h' };
-
-/* game/physics hand ports (validated: car_pre_phase 2,442 ROM-oracle
- * cases, car_integrate 594) used in place of the wave-1 ports when
- * GCB_STEP_HANDPHYS is set. Marshalling: Car <-> mirror via physics_host.c. */
-static int g_handphys;
-static u32 g_cur_m;   /* mirror address of the car the hand port is working on */
-/* The hand car_pre_phase calls 0x800E2F00 / 0x800E31D4, which game/physics
- * leaves as stubs with a forwarding seam. Forward them to the wave-1 ports
- * (oracle PASS) through the mirror: write the host Car back, run, reload. */
-static int seam_rom_callee(u32 addr, Car *car)
-{
-    physics_car_to_rdram(car, g_cur_m);
-    pp_call_v(addr, "i", "physics seam", 1, pp_ai(g_cur_m));
-    physics_car_from_rdram(car, g_cur_m);
-    return 1;
-}
-static PPRet h_pre_phase(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 m = a[0].v.i;
-    if (!g_handphys) { const PPPortInfo *p = pp_lookup_generated(0x800E32CCu); return p->fn(a); }
-    static Car c; g_cur_m = m; gc_physics_rom_callee = seam_rom_callee;
-    physics_car_from_rdram(&c, m); car_pre_phase(&c); physics_car_to_rdram(&c, m);
-    return r;
-}
-static PPRet h_integrate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 m = a[0].v.i;
-    if (!g_handphys) { const PPPortInfo *p = pp_lookup_generated(0x800D0424u); return p->fn(a); }
-    static Car c; g_cur_m = m; gc_physics_rom_callee = seam_rom_callee;
-    physics_car_from_rdram(&c, m); car_integrate(&c); physics_car_to_rdram(&c, m);
-    return r;
-}
-static const PPPortInfo hi_pre = { "car_pre_phase(hand)", 0x800E32CCu, "i", 'v', 32, h_pre_phase, 'h' };
-static const PPPortInfo hi_int = { "car_integrate(hand)", 0x800D0424u, "i", 'v', 32, h_integrate, 'h' };
 
 /* HOST watchdog: 0x800B9338 (route next-point, wave-1 PASS) is the step of
  * the AI look-ahead loop in 0x800E4B58; on a route state the oracle never
@@ -128,7 +88,7 @@ int gcb_init(void)
     /* 3. this file's adapters (gamecore hand ports with marshalling, the HOST
      *    guard/watchdog wrappers); they replace an entry with the same address. */
     static const PPPortInfo *const mine[] = {
-        &hi_sinf, &hi_cosf, &hi_pre, &hi_int, &hi_route, &hi_car_update, 0 };
+        &hi_sinf, &hi_cosf, &hi_route, &hi_car_update, 0 };
     pp_hand_add_list(mine);   /* 0x800E6AF8: ported/hand built-in */
     const char *bt = getenv("RUSH_BOOT");
     int boot = bt && bt[0] == '1';
@@ -137,7 +97,7 @@ int gcb_init(void)
      * the app dispatches what the headless runner dispatches: the credited ports of the merged registry
      * (trk_grid_descend, car_controls) and of load10_adapters.c (trk_edge_near). */
     if (!boot) {
-        static const PPPortInfo *const snap[] = { &hi_car_controls, 0 };   /* the old hand ports of trk_edge_near / trk_grid_descend (track_collision.c) are the native units now */
+        static const PPPortInfo *const snap[] = { 0 };   /* the old hand ports of trk_edge_near / trk_grid_descend (track_collision.c) are the native units now */
         pp_hand_add_list(snap);
     }
     /* the threaded boot path has real threads and its own RSP endpoints
@@ -296,6 +256,14 @@ int gcb_save_snapshot(const char *path)
 }
 
 /* ---- input ---------------------------------------------------------------- */
+/* the controller state the host hands to osContGetReadData (the layout of OSContPad) */
+typedef struct { u16 button; s8 stick_x; s8 stick_y; u8 errnum; } InContPad;
+#define IN_A_REC     0x8014A118u   /* PlayerRec[], stride 0x4C */
+#define IN_REC_CAR   0x00          /* u8 car index */
+#define IN_CAR_STEER 0x720         /* f32 */
+#define IN_CAR_BRAKE 0x728         /* f32 */
+#define IN_CAR_GAS   0x72C         /* f32 */
+#define IN_CAR_GEAR  0x730         /* s8: -1 reverse, 1..4 */
 static InContPad g_pads[4];
 void gcb_set_pad(int port, uint16_t buttons, int8_t sx, int8_t sy)
 {
@@ -364,12 +332,6 @@ static PPRet h_car_update(const PPArg *a)
     return r;
 }
 static const PPPortInfo hi_car_update = { "car_update(guard)", 0x800E56F8u, "i", 'v', 32, h_car_update, 'h' };
-
-/* 0x800E681C car controls: game/input hand port in_car_controls
- * (validated 547/547 frames, references/input-and-controls.md) is primary over the wave-1 port
- * ( rule: a validated hand port stays primary). */
-static PPRet h_car_controls(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); (void)a; in_car_controls(); return r; }
-static const PPPortInfo hi_car_controls = { "in_car_controls(hand)", 0x800E681Cu, "", 'v', 32, h_car_controls, 'h' };
 
 /* 0x800E6AF8 the sim step itself (game/race race_sim_step, V3), so a
  * ported caller that pp_calls it reaches the hand port. */
@@ -744,7 +706,6 @@ int  gcb_audio_driving(void) { if (g_audio_drive < 0) { const char *e = getenv("
 
 int gcb_step(int flags)
 {
-    g_handphys = (flags & GCB_STEP_HANDPHYS) != 0;
     g_ai_enabled = (flags & GCB_STEP_AI) != 0;
     vi_retrace();
     audio_vi();   /* the audio thread outranks the game threads: it runs first on a retrace */
@@ -754,11 +715,11 @@ int gcb_step(int flags)
          * here, once per tick, before the sim step (their ROM caller, the
          * controller thread, is not ported). The car-controls stage
          * 0x800E681C is called by the sim step itself. */
-        in_pad_read(g_pads, NULL);       /* 0x800E73D8 */
-        in_pad_process();                /* 0x800E7134 */
+        /* the game's own pad_process and process_inputs, as registry ports (the controller thread's pad_read reads g_pads through osContGetReadData) */
+        pp_call_v(0x800E7134u, "", "pad_process", 0);
         /* 0x800C997C process_inputs is the frame sync's (0x800C9AE0, once per
          * game frame) in the ROM; per tick only when no game frame runs here */
-        if (!(flags & GCB_STEP_RACE)) in_process_inputs();
+        if (!(flags & GCB_STEP_RACE)) pp_call_v(0x800C997Cu, "", "process_inputs", 0);
     }
     /* ROM: the sim thread 0x800E7808 calls 0x800E6AF8 once per 1/60 s tick.
      * race_sim_step (game/race/sim_step.c, V3, references/car-physics.md) does the clock,
