@@ -22,31 +22,8 @@
 
 u32 heap_alloc_at(u32 addr, u32 size);
 
-/* a block header at the N64 address `n64` (the payload address minus 32 is the game's address of the header) */
-static Block *block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
-{
-    Block *n = (Block *)nat_obj_new(NAT_SID_Block, n64);
-    n->next = next;
-    n->prev = prev;
-    n->size = size;
-    n->owner = owner;
-    n->used = (s8)used;
-    n->tag = (s8)tag;
-    n->lock = 0;
-    n->magic = NAT_HEAP_MAGIC;
-    return n;
-}
-
-/* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds addr */
-static Heap *heap_find_in(u32 addr)
-{
-    Heap *found = NULL;
-    Heap *h;
-    for (h = nat_heap_default(); h != NULL; h = h->next)
-        if (addr >= nat_obj_n64(h->first) && addr < h->end)
-            found = h;
-    return found;
-}
+Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
+Heap *pp_heap_find(u32 address);   /* heap_find.c */
 
 /* heap_alloc_at @ 0x800A0FDC: a used block whose payload starts at addr. Takes the heap lock (0x80152770) around the work. */
 u32 heap_alloc_at(u32 addr, u32 size)
@@ -55,7 +32,7 @@ u32 heap_alloc_at(u32 addr, u32 size)
     Block *b;
     u32 result;
     nat_heap_lock_take();
-    heap = nat_heap_at(heap_find(addr));
+    heap = pp_heap_find(addr);
     size = (size + 31) & ~31u;
     for (b = heap->first; b != NULL; b = b->next)
         if (addr >= nat_obj_n64(b) && (b->next == NULL || addr < nat_obj_n64(b->next)))
@@ -71,7 +48,7 @@ u32 heap_alloc_at(u32 addr, u32 size)
         Block *n;
         if (before < 64)
             nat_obj_free(b);          /* the gap in front of the new header is under 64 bytes: it joins the block before b */
-        n = block_new(header, bnext, NULL, bsize - before, 1, NULL, 0);
+        n = heap_block_new(header, bnext, NULL, bsize - before, 1, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else
@@ -89,7 +66,7 @@ u32 heap_alloc_at(u32 addr, u32 size)
         result = nat_obj_n64(b) + 32;
     }
     if (b->size - size >= 64) {
-        Block *n = block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        Block *n = heap_block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else

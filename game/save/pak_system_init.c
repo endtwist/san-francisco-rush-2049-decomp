@@ -16,14 +16,17 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
 void pp_pak_state_reset(u8 port);
 
 void pp_pak_system_init(s32 mode);
 
+NAT_LIST_CHECK(pak_801460E0_t, head, tail);
+
 /* The pak system: the error callback (a ROM code address, a callback id until the callee is converted), the free list of 64 note handles
- * (pak_note_handles bound to pak_notes, heap_types.spec) built with the list_insert_before callee, the four port lists, the port records, the
- * pak thread and the first insertion poll. The callees take N64 addresses (nat_map_n64) and the thread objects / entry stay platform
+ * (pak_note_handles bound to pak_notes, heap_types.spec) built with pp_list_insert_before, the four port lists, the port records, the
+ * pak thread and the first insertion poll. The thread objects / entry stay platform
  * constants until the platform layer implements them. */
 void pp_pak_system_init(s32 mode)
 {
@@ -38,7 +41,7 @@ void pp_pak_system_init(s32 mode)
     pak_801460E0.head = NULL;
     for (i = 0; i < 64; i++) {
         pak_note_handles[i].note = &pak_notes[i];
-        list_insert_before(nat_map_n64(&pak_801460E0), nat_map_n64(&pak_note_handles[i]), nat_map_n64(pak_801460E0.head));
+        pp_list_insert_before((NatList *)&pak_801460E0, &pak_note_handles[i], pak_801460E0.head);
     }
     for (port = 0; port < 4; port++) {
         pak_note_lists[port].indirect = 1;

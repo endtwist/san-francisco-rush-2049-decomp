@@ -26,7 +26,7 @@
  * callback writes through their addresses live in cells of the frame the unconverted port had (NAT_FRAME_SLOT, PP_FRAME 0x100:
  * flags +0, callback bytes +5 and +6, OSPfs +8, message slots +0x70 ..): the callees that take them (osPfsInitPak, osPfsFileState,
  * osPfsFreeBlocks, osPfsRepairId, osMotorInit, memcpy, memcmp, the callback) are registry calls with N64 addresses, as are the lock
- * queue, pak_err_map, pak_notes_close_all, pak_state_reset, pak_port_flush, pak_str_decode, pak_note_link and list_remove.
+ * queue, pak_err_map, pak_notes_close_all, pak_state_reset, pak_port_flush, pak_str_decode, and pak_note_link.
  * The image bytes of a note (the dirty bitmap behind the payload) are read with nat_peek_u32. A note made here gets its length,
  * pages, callback word and extension through the PakNote members; a port index or file index outside the four records / sixteen
  * entries is a fault (NAT_AT). The immediate takeover branch of the original (same pak on another port while this port's
@@ -41,6 +41,7 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
 void pp_pak_lock(void);
 s32 pp_pak_err_map(s32 error);
@@ -48,6 +49,8 @@ void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
 void pp_pak_notes_close_all(s32 index);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 void pp_pak_state_reset(u8 port);
+
+NAT_LIST_CHECK(pak_801460E0_t, head, tail);
 
 extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
 
@@ -352,7 +355,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     if (h == NULL) {
                         pp_fault("pak_poll: the free note list is empty", (u32)i);
                     }
-                    list_remove(nat_map_n64(&pak_801460E0), nat_map_n64(h));
+                    pp_list_remove((NatList *)&pak_801460E0, h);
                     note = h->note;
                     note->func = 0;
                     note->func_arg = 0;

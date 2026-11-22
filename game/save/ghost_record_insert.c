@@ -67,6 +67,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     f32 score = nat_bits_f32(be32(entry + 56));
     u32 bytes = be32(entry + 60);
     s32 i;
+    s32 j;
     s32 first;
     GhostRecord *record;
     GhostHeader *block;
@@ -91,14 +92,14 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     if (record_at(first)->handle != NULL) {
         pp_release_handle(record_at(first)->handle);
     }
-    if (i > 0) {
-        rom_memmove(nat_map_n64(record_at(first)), nat_map_n64(record_at(first + 1)), (u32)i * 44u);
+    for (j = 0; j < i; j++) {
+        *record_at(first + j) = *record_at(first + j + 1);   /* the records below slot `i` move down one place */
     }
     record = record_at(first + i);
     record->player = player;
     record->mode = mode;
-    rom_memcpy(nat_map_n64(record->name), nat_map_n64(entry + 22), 13);
-    rom_memcpy(nat_map_n64(record->ident), nat_map_n64(entry + 40), 8);
+    memcpy(record->name, entry + 22, sizeof record->name);
+    memcpy(record->ident, entry + 40, sizeof record->ident);
     record->score = score;
     handle_addr = (u32)pp_heap_handle_alloc(NULL, (s32)(bytes + 88u));
     record->handle = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, handle_addr);

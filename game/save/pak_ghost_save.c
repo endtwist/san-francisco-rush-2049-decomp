@@ -16,8 +16,9 @@
  * Native: the profile is players[0].handle_48 (default_car_t -> ProfileSlot -> its note handle -> PakNote name), the slot a PakEntrySlot -> PakEntry
  * (image = GhostHandle -> GhostHeader, note, track, hhigh, name, ident_a / ident_b, score, samples), the entry list the ghost_refs_b chain as ghost_record_match
  * reads it (the thunk makes the head word the slot it names). The name buffer is the original's frame slot (frame 0xB8, +0x90: the callees sprintf and
- * pak_note_open take its address). The note name is formatted by the host sprintf (nat_sprintf) from the format and suffix strings of the data (ghost_note_format, ghost_note_suffix_mode_set / _clear) and staged into the frame slot for the callee that still takes its address. Every callee (the heap, the lock queue, ghost_record_insert, ghost_slot_bind, pak_note_*, the lists, strcmp,
- * memcpy, sprintf) is a registry call with N64 addresses of the typed objects until the switch. An entry slot without an entry or a ghost without a
+ * pak_note_open take its address). The note name is formatted by the host sprintf (nat_sprintf) from the format and suffix strings of the data (ghost_note_format, ghost_note_suffix_mode_set / _clear) and staged into the frame slot for the callee that still takes its address. The entry list is changed with pp_list_insert_before on the typed header, the names are compared with strcmp, and pak_note_mark_dirty,
+ * pak_note_flush_locked and pak_note_image_free are called on the typed note handle. The heap, ghost_record_insert, pak_note_open and memcpy
+ * are registry calls with N64 addresses of the typed objects until the switch. An entry slot without an entry or a ghost without a
  * block is a fault (the original read low memory).
  *
  * ROM: 0x800CC040 (896 bytes)
@@ -29,14 +30,21 @@
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "native/nat_host.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void heap_free(u32 address, s32 tag);
 #undef pak_note_delete
+#undef pak_note_flush_locked
 void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_block_size(u32 address);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
+s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
+void pp_pak_note_image_free(PakNoteHandle *h);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
+
+NAT_LIST_CHECK(GhostRefHeadB, first, last);
 #undef pak_ghost_save   /* rom_calls.h: the registry call macro of this function */
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
@@ -96,11 +104,11 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
                 pp_fault("pak_ghost_save: listed entry without a note", 0);
             old_note = old->note->note;
             if (port == (s32)old_note->port) {
-                if (pp_strcmp((const u8 *)(&old->name[0]), (const u8 *)(&ghost->name[0])) == 0 &&
+                if (strcmp((const char *)&old->name[0], (const char *)&ghost->name[0]) == 0 &&
                     old->ident_a == ghost->ident_a && old->ident_b == ghost->ident_b &&
                     ghost->player == old->track && ghost->mode == old->hhigh) {
                     for (i = 0; i < 4; i++) {
-                        if (nat_map_n64(NAT_AT(ghost_binds, i).slot) == nat_map_n64(link)) {
+                        if (NAT_AT(ghost_binds, i).slot == link) {
                             NAT_AT(ghost_binds, i).slot = NULL;
                             break;
                         }
@@ -143,17 +151,17 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     rom_memcpy(nat_map_n64(image->header), nat_map_n64(ghost_of(entry)), (u32)size);
     free_locked(nat_map_n64(entry->image));
     entry->image = image;
-    pak_note_mark_dirty(opened, nat_map_n64(image->header), (u32)size);
-    pak_note_flush_locked(opened, 0);
+    pp_pak_note_mark_dirty(note_handle, image->header, (u32)size);
+    pak_note_flush_locked(note_handle, 0);
     pp_pak_port_flush((u32)port, 1);
-    pak_note_image_free(opened);
+    pp_pak_note_image_free(note_handle);
     entry->image = NULL;
     entry->samples = NULL;
     for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
         if (entry->score < entry_of(link)->score)
             break;
     }
-    list_insert_before(0x80152020u, nat_map_n64(slot), nat_map_n64(link));
+    pp_list_insert_before((NatList *)&ghost_refs_b, slot, link);
     return 1;
 }
 

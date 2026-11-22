@@ -31,7 +31,7 @@
 #undef heap_alloc_at
 #undef heap_init
 
-u32 heap_block_alloc(Heap *heap, u32 size, u32 owner, s32 tag);
+u32 heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 /* A handle table is {count, slots, next}. `t` is 0 for the first table (the heap header's members) or the N64 address of a later one. */
@@ -53,7 +53,7 @@ static u32 tbl_next(const Heap *h, u32 t)
 /* A new slot array of max_handles zeroed words, in a heap block of tag 1. */
 static u32 slots_new(Heap *h)
 {
-    u32 slots = heap_block_alloc(h, (u32)(h->max_handles * 4), 0, 1);
+    u32 slots = heap_block_alloc(h, (u32)(h->max_handles * 4), NULL, 1);
 
     rom_memset(slots, 0, h->max_handles * 4);
     return slots;
@@ -86,7 +86,7 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
         if (i < count)
             break;
         if (tbl_next(h, t) == 0) {
-            u32 next = heap_block_alloc(h, 12, 0, 1);
+            u32 next = heap_block_alloc(h, 12, NULL, 1);
             u32 slots;
 
             if (t == 0)
@@ -100,7 +100,7 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
         }
         t = tbl_next(h, t);
     }
-    nat_poke_u32(slot, heap_block_alloc(h, size, slot, 0));
+    nat_poke_u32(slot, heap_block_alloc(h, size, nat_map_host(slot), 0));
     nat_lock_give(NAT_LOCK_HEAP);
     return slot;
 }

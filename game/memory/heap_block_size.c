@@ -16,8 +16,12 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
+#undef heap_block_find
+#undef heap_find
 
 u32 pp_heap_block_size(u32 address);
+Heap *pp_heap_find(u32 address);   /* heap_find.c */
+Block *heap_block_find(Heap *heap, u32 addr, s32 tag);   /* heap_block_find.c */
 
 /* heap_block_size @ 0x8009731C */
 u32 pp_heap_block_size(u32 address)
@@ -27,8 +31,8 @@ u32 pp_heap_block_size(u32 address)
     u32 result;
 
     nat_heap_lock_take();
-    heap = nat_heap_find(address);
-    block = (Block *)nat_obj_at(NAT_SID_Block, heap_block_find(nat_heap_n64(heap), address, 0));
+    heap = pp_heap_find(address);
+    block = heap_block_find(heap, address, 0);
     result = block->size;
     nat_heap_lock_give();
     return result;
