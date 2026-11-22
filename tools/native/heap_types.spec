@@ -1726,7 +1726,7 @@ struct GhostHeader 88
   raw_38 38 u8[2]
   ident_a 40 s32
   ident_b 44 s32
-  raw_48 48 u8[4]
+  best_time 48 u32   # (rest3 L03) race_load_ghosts: the venue's best time of the profile, the halfword of its record table widened to a word
   tick_len 52 f32     # (L11) the tick length of the replay stream, read by race_replay_step (the stream is the record's samples block: offset, head = position, tail = length)
   score  56 f32
   bytes  60 u32
@@ -3904,3 +3904,21 @@ array pak_ghost_ext_name 0x801211C8 u8 4 fixed
 array profile_cheat_name 0x801211CC u8 16 fixed
 # the request nodes of the voice request lists link to request nodes (+0 next, +4 prev)
 ptrfield heap_800A4CB8_1536 0 heap_800A4CB8_1536
+# ---- rest3 L03 (race_load_venue, race_load_ghosts): the records of the race load
+#   the WHDR chunk of a venue's world resource: a count word, then 20-byte entries {+0 the offset of the entry's model node tree (race_load_venue adds the resource's address:
+#   it becomes the address scene_boxes holds), +4 the name (16 bytes, compared with the venue name)}. The chunk is a block of the resource, so the entries are made at their addresses.
+struct WorldHdrEntry 20
+  first 0 u32
+  name  4 u8[16]
+struct WorldHdr 4
+  count 0 s32
+#   the ghost race (mode 2) tables: four ghost players. Each has a profile record (48 bytes; the handle cell at 0x801409F0 is what the player's handle word names), a ghost header
+#   (88 bytes) behind a handle cell (0x80142500) and a list entry (44 bytes) behind a list cell (0x80140AF8; ghost_binds names the cells).
+#   the venue names (ROM text: TRACK1 .. OBSTACLE1, 19 NUL-terminated strings back to back; the table arr_8011A924 names each by its address, the first is the start of the text)
+array venue_name_text 0x8012252C u8 124 fixed
+root ghost_race_profile_refs 0x801409F0 ProfileRef 4 fixed
+root ghost_race_profile_slots 0x80140A18 ProfileSlot 4 fixed
+root ghost_race_entry_slots 0x80140AF8 PakEntrySlot 4 fixed
+root ghost_race_entries 0x80140B28 PakEntry 4 fixed
+root ghost_race_header_cells 0x80142500 GhostHandle 4 fixed
+root ghost_race_headers 0x80142530 GhostHeader 4 fixed
