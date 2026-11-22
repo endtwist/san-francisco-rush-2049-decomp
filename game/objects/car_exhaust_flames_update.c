@@ -42,7 +42,7 @@ s32 pp_et_rand(void)
 
 static Xform *scene_obj_of(s32 handle)
 {
-    return (Xform *)nat_map_host(nat_map_n64(NAT_AT(models, (s16)handle).obj));
+    return NAT_AT(models, (s16)handle).obj;
 }
 
 static f32 xform_pos_get(const Xform *x, s32 axis)

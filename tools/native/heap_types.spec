@@ -1606,7 +1606,7 @@ struct AngleVec 12
 #   the object whose note image pak_note_image_release frees (callers pass the address of a word that holds the object's address): the image pointer
 #   at +8 and the word at +44 that says an image is attached (cleared after the free)
 struct PakImageObj 48
-  image  8 ptr
+  image  8 ptr PakNoteHandle
   linked 44 s32
 # The HUD anchor tables (game/hud/Animate*.c, hud_time_remaining_clock.c): ROM data read as `base + (players - 1) * 32 + slot * 8` (x at +0, y at +4):
 # four rows (one per player count) of four x / y pairs. The state map has the few elements the sessions read, scattered over other blocks.

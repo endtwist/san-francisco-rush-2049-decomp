@@ -21,6 +21,7 @@
 #include "native/nat_thunk.h"
 
 u32 pp_track_coin_collected(const PlayerRec *player, const ProfileOwner *default_owner, const ProfileObject *ref_car, s32 bit);
+u32 track_coin_collected_of_player(s32 index, s32 bit);
 
 /* track_coin_collected @ 0x800F7A98 */
 u32 pp_track_coin_collected(const PlayerRec *player, const ProfileOwner *default_owner, const ProfileObject *ref_car, s32 bit)
@@ -52,18 +53,21 @@ u32 pp_track_coin_collected(const PlayerRec *player, const ProfileOwner *default
     return 1;
 }
 
+/* The same for a player slot: the profile views of the player's default car and reference car are built from the state (the callers pass the slot index). */
+u32 track_coin_collected_of_player(s32 index, s32 bit)
+{
+    const PlayerRec *player = &players[nat_idx(index, 4)];
+    const ProfileOwner *owner = nat_profile_owner_view(nat_map_n64(&default_car[nat_idx(player->port, 4)]));
+    u32 ref = player->handle_48 ? nat_map_n64(player->handle_48) : 0;
+    const ProfileObject *ref_car = player->handle_48 ? nat_profile_object_view(nat_peek_u32(ref)) : NULL;
+
+    return pp_track_coin_collected(player, owner, ref_car, bit);
+}
+
 PPRet pp_thunk_track_coin_collected(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        s32 index = (s32)a[0].v.i;
-        const PlayerRec *player = &players[nat_idx(index, 4)];
-        const ProfileOwner *owner = nat_profile_owner_view(nat_map_n64(&default_car[nat_idx(player->port, 4)]));
-        u32 ref = player->handle_48 ? nat_map_n64(player->handle_48) : 0;
-        const ProfileObject *ref_car = player->handle_48 ? nat_profile_object_view(nat_peek_u32(ref)) : NULL;
-
-        r.i = pp_track_coin_collected(player, owner, ref_car, (s32)a[1].v.i);
-    }
+    r.i = track_coin_collected_of_player((s32)a[0].v.i, (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_track_coin_collected = { "track_coin_collected", 0x800F7A98u, "ii", 'i', 32, pp_thunk_track_coin_collected, 'g' };

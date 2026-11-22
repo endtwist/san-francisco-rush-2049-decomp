@@ -9,13 +9,18 @@
  *
  * ROM: 0x800C69C0 (224 bytes)
  * Native: the positions are typed three-float vectors (the thunk hands the caller's: a heap record's field or a frame cell); the
- * vector and the scratch result are locals with pseudo addresses for the two callees.
+ * vector is a local and vec3_normalize is called directly; the scratch result is a local with a pseudo address for world_raycast_at (the native entry
+ * of world_raycast that takes the operands as addresses).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#undef world_raycast
+#undef vec3_normalize
+u32 world_raycast_at(u32 start_n, u32 end_n, u32 mat_n, f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
+f32 pp_vec3_normalize(f32 *v);   /* math/vec3_normalize.c */
 
 s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
 
@@ -23,22 +28,19 @@ s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target)
 {
     f32 vec[3];
     u8 scratch[48] = { 0 };
-    u32 vec_addr = nat_local_addr(vec, sizeof vec);
     u32 scratch_addr = nat_local_addr(scratch, sizeof scratch);
-    u32 hit = (u32)pp_call_i(0x800ADD58u, "iiiiii", "world_raycast", 6, pp_ai(nat_map_n64(target)), pp_ai(nat_map_n64(pos)),
-                             pp_ai(scratch_addr), pp_ai(0x3F000000u), pp_ai(1), pp_ai(6));
+    u32 hit = world_raycast_at(nat_map_n64(target), nat_map_n64(pos), scratch_addr, 0.5f, 1, 6);
 
     if (hit != 0) {
         vec[0] = target[0] - pos[0];
         vec[1] = target[1] - pos[1];
         vec[2] = target[2] - pos[2];
-        vec3_normalize(vec_addr);
+        pp_vec3_normalize(vec);
         pos[0] = vec[0] * 0.25f + pos[0];
         pos[1] = vec[1] * 0.25f + pos[1];
         pos[2] = vec[2] * 0.25f + pos[2];
     }
     nat_local_release(scratch);
-    nat_local_release(vec);
     return 0;
 }
 

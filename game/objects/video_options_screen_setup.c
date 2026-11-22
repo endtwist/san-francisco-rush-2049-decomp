@@ -13,9 +13,8 @@
  *
  * ROM: 0x800B8820 (1012 bytes)
  * Native: the 12 records are video_nodes[] (spec: kind, scene node, matrix, position), the panel state is video_options. The matrix copies, the
- * tilt and scale, the texture and scene-node calls are registry calls on addresses (nat_map_n64 of the members); the out slot of
- * MBOX_FindTexture_Err is the frame slot of the unconverted port (24-byte frame, offset 0; audio/nat_frame.h) and is not read back. The ROM
- * lists the multi-blits are made from (0x8011ACA0, 0x8011ACE8) and the texture names (0x8012268C, 0x80122694, 0x80122698) are passed by address.
+ * tilt and scale and the scene-node calls take the members' addresses (nat_map_n64); the out slot of MBOX_FindTexture_Err is a local that is not
+ * read back. The ROM lists the multi-blits are made from (0x8011ACA0, 0x8011ACE8) are passed by address; the texture names are strings.
  * view_frame_quads_create is a direct call.
  *
  * dc-direct: 0x800B8374=objects/view_frame_quads_create.c
@@ -24,7 +23,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
 #include "rom_calls.h"
 void pp_view_records_reset_all(void);
 void pp_video_options_names_layout(void);
@@ -42,9 +40,9 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 #define VIDEO_HUD_MASK 0x7BFFFFFEu    /* the HUD flag bits that select the full panel */
 #define VIDEO_LIST_FULL 0x8011ACA0u   /* ROM blit lists of the multi-blit */
 #define VIDEO_LIST_SMALL 0x8011ACE8u
-#define VIDEO_TEX_A 0x8012268Cu       /* ROM strings: texture names of three of the panel's nodes */
-#define VIDEO_TEX_B 0x80122694u
-#define VIDEO_TEX_C 0x80122698u
+#define VIDEO_TEX_A "CURSOR"          /* ROM strings at 0x8012268C / 94 / 98: texture names of three of the panel's nodes */
+#define VIDEO_TEX_B "B1"
+#define VIDEO_TEX_C "BUTTON_TITLE"
 
 void pp_video_options_screen_setup(void);
 void pp_view_frame_quads_create(void);
@@ -60,11 +58,9 @@ void pp_video_options_screen_setup(void)
     f32 ang;
     s32 idx;
     VideoNode *rec;
-    u32 out;
 
     options_80117428.synced = 1;
     pp_video_options_names_layout();
-    out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
     if (gstate & VIDEO_HUD_MASK) {
         pp_view_frame_quads_create();
         keep = unk_8011AD88;
@@ -80,8 +76,8 @@ void pp_video_options_screen_setup(void)
                 NAT_AT(models, id).v3C = keep;
             }
         }
-        pp_scene_node_tex_set((s32)(s16)video_nodes[8].node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(VIDEO_TEX_A), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
-        pp_scene_node_tex_set((s32)(s16)video_nodes[9].node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(VIDEO_TEX_B), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)(s16)video_nodes[8].node, nat_map_n64(pp_MBOX_FindTexture_Err(VIDEO_TEX_A, &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)(s16)video_nodes[9].node, nat_map_n64(pp_MBOX_FindTexture_Err(VIDEO_TEX_B, &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
         memcpy(&video_nodes[9].mat[0], identity, sizeof identity);
         ang = unk_80123DE4;
         mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[9].mat[0]));
@@ -94,7 +90,7 @@ void pp_video_options_screen_setup(void)
         video_nodes[10].pos[1] = unk_80123DE8;
         video_nodes[10].pos[2] = 1.0e2f;
         video_nodes[10].pos[0] = unk_80123DF0;
-        pp_scene_node_tex_set((s32)(s16)video_nodes[11].node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(VIDEO_TEX_C), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)(s16)video_nodes[11].node, nat_map_n64(pp_MBOX_FindTexture_Err(VIDEO_TEX_C, &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
         memcpy(&video_nodes[11].mat[0], identity, sizeof identity);
         mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[11].mat[0]));
         video_nodes[11].pos[1] = 115.0f;

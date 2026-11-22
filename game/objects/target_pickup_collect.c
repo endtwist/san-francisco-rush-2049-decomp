@@ -17,7 +17,11 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef scene_node_hide
+#undef track_coin_collected
+#undef track_coin_mark_collected
 void scene_node_hide(s32 node, s32 mode, u32 views);
+u32 track_coin_collected_of_player(s32 index, s32 bit);   /* track/track_coin_collected.c */
+void pp_track_coin_mark_collected(s32 index, s32 bit);   /* math/track_coin_mark_collected.c */
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_pickup_collect(Target *t);
@@ -29,10 +33,10 @@ void pp_target_pickup_collect(Target *t)
 
     t->flags = (u8)(t->flags & 0xFB);
     data = t->data;
-    if (game_car[nat_idx(slot, 6)].slot_35C >= 0 && track_coin_collected((s32)slot, (s32)data->coin) == 0) {
+    if (game_car[nat_idx(slot, 6)].slot_35C >= 0 && track_coin_collected_of_player((s32)slot, (s32)data->coin) == 0) {
         s32 bit = 1 << (game_car[nat_idx(t->slot, 6)].slot_35C & 31);
 
-        track_coin_mark_collected((s32)t->slot, (s32)data->coin);
+        pp_track_coin_mark_collected((s32)t->slot, (s32)data->coin);
         scene_node_hide((u32)t->node, 1, (u32)bit);
         scene_node_hide((u32)data->handle, 1, (u32)bit);
         data->mask = (u16)(data->mask & ~bit);

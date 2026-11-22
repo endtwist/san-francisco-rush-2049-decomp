@@ -255739,7 +255739,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(PlaceLayout, w), 32, 4, 4, 4, -1, "w" },
     { 0, offsetof(BodyCurve, v), 9, 4, 8, 4, -1, "v" },
     { 0, offsetof(AngleVec, v), 3, 4, 8, 4, -1, "v" },
-    { 8, offsetof(PakImageObj, image), 1, 4, 10, 4, -1, "image" },
+    { 8, offsetof(PakImageObj, image), 1, 4, 10, 4, 2473, "image" },
     { 44, offsetof(PakImageObj, linked), 1, 4, 4, 4, -1, "linked" },
     { 0, offsetof(HudAnchorRow, x), 4, 8, 4, 4, -1, "x" },
     { 4, offsetof(HudAnchorRow, y), 4, 8, 4, 4, -1, "y" },

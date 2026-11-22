@@ -22,7 +22,6 @@ s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 void mat3_copy(const f32 *src, f32 *dst);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
-s32 pp_visual_show_set(s32 flag, u32 obj);
 
 #undef car_anim_slot_update /* rom_calls.h: the registry call macro of this function */
 
@@ -55,7 +54,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     side_slot = &car_slot_table(car)[16 + side];
     if (side_slot->flags & 16) {
         scene_node_show(record->handle, 0, 15);
-        pose = (Xform *)nat_map_host(nat_map_n64(models[nat_idx(record->handle, 600)].obj));      /* the node's transform: an Xform of the pool */
+        pose = models[nat_idx(record->handle, 600)].obj;      /* the node's transform: an Xform of the pool */
         mat3_copy(identity, pose->m);
         if (side)
             scale = player->pl_input->sx * 8.0f;
@@ -69,7 +68,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     }
     view = unk_80140418 != 0 || (player->flags_E8 & 8) != 0;
     enabled = (player->flags_E8 & 16) == 0 && player->hidden == 0;
-    if (pp_visual_show_set(enabled, nat_map_n64(record))) {
+    if (visual_part_show_set(&record->handle, enabled, -1)) {   /* part < 0: the whole visual */
         visual_part_show_set(&record->handle, player->render_state >= 2, (s32)player->slot_35C);
         if (view)
             models[nat_idx(record->handle, 600)].flags ^= 2147483648u;

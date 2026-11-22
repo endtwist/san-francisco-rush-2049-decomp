@@ -59,32 +59,48 @@ u8 *trk_load_rdram(const char *path, int deswap)
     return m;
 }
 
+static u32 be32_of(const u8 *b)
+{
+    return ((u32)b[0] << 24) | ((u32)b[1] << 16) | ((u32)b[2] << 8) | b[3];
+}
+
+/* reads the pages of an open fixture (after its 12-byte header) into the zeroed image; 1 on success */
+static int read_pages(FILE *f, u32 count, u8 *image)
+{
+    for (u32 i = 0; i < count; i++) {
+        u8 a4[4];
+        u32 va, off;
+
+        if (fread(a4, 1, 4, f) != 4)
+            return 0;
+        va = be32_of(a4);
+        off = va - TRK_RDRAM_BASE;
+        if (va < TRK_RDRAM_BASE || off + 4096 > TRK_RDRAM_SIZE || (off & 4095))
+            return 0;
+        if (fread(image + off, 1, 4096, f) != 4096)
+            return 0;
+    }
+    return 1;
+}
+
 /* page fixture: "TRKPAGE1" u32be count, then count x { u32be vaddr; u8[4096] } */
 u8 *trk_load_pages(const char *path)
 {
     FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
     char magic[8];
     u8 c4[4];
     u8 *m = NULL;
-    if (fread(magic, 1, 8, f) != 8 || memcmp(magic, "TRKPAGE1", 8) || fread(c4, 1, 4, f) != 4) goto fail;
-    u32 count = ((u32)c4[0] << 24) | ((u32)c4[1] << 16) | ((u32)c4[2] << 8) | c4[3];
-    m = calloc(1, TRK_RDRAM_SIZE);
-    if (!m) goto fail;
-    for (u32 i = 0; i < count; i++) {
-        u8 a4[4];
-        if (fread(a4, 1, 4, f) != 4) goto fail;
-        u32 va = ((u32)a4[0] << 24) | ((u32)a4[1] << 16) | ((u32)a4[2] << 8) | a4[3];
-        u32 off = va - TRK_RDRAM_BASE;
-        if (va < TRK_RDRAM_BASE || off + 4096 > TRK_RDRAM_SIZE || (off & 4095)) goto fail;
-        if (fread(m + off, 1, 4096, f) != 4096) goto fail;
+
+    if (!f) return NULL;
+    if (fread(magic, 1, 8, f) == 8 && memcmp(magic, "TRKPAGE1", 8) == 0 && fread(c4, 1, 4, f) == 4) {
+        m = calloc(1, TRK_RDRAM_SIZE);
+        if (m && !read_pages(f, be32_of(c4), m)) {
+            free(m);
+            m = NULL;
+        }
     }
     fclose(f);
     return m;
-fail:
-    fclose(f);
-    free(m);
-    return NULL;
 }
 
 int trk_save_pages(const char *path, const u8 *image)
