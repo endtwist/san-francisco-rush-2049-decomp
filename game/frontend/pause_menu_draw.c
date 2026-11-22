@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 s16 pp_text_line_height(void);
 void pp_UpdateBlit(Blit *spr);
@@ -21,16 +22,8 @@ void pp_text_color_set(s32 mode);
 
 s32 pp_pause_menu_draw(Blit *blt);
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    pp_text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 s32 pp_pause_menu_draw(Blit *blt)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s8 hide = blt->hide;
     s16 x;
     s32 y;
@@ -43,10 +36,10 @@ s32 pp_pause_menu_draw(Blit *blt)
     }
     if (hide == 0) {
         pp_text_depth_set(0.0f);
-        font_lock_set(lock, 13);
+        nat_font_set_locked(13);
         x = pause_panel.anchor_x;
         y = pp_text_line_height() * 2 + pause_panel.anchor_y;
-        font_lock_set(lock, 10);
+        nat_font_set_locked(10);
         for (i = 0; i != 8; i++) {
             u32 str;
 

@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 #undef RemoveBlit
 #undef track_data_release
@@ -36,11 +37,11 @@ static void post_sound_command(u8 kind)
 {
     SndCmdSlot *msg;
 
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     msg = pp_snd_cmd_alloc();
     msg->kind = kind;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
+    nat_snd_lock_release();
+    nat_snd_cmd_send(msg);
 }
 
 /* leaves the results for a new race: drops the track data and the effect nodes, resets the polygon pool and the split screen */

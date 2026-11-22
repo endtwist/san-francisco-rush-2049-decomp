@@ -114,7 +114,7 @@ s32 pp_options_screen_draw(u32 state)
             options_row_draw(13, 160, y, nat_be32(lang_text.strs, 14 * 4u), value_text(options.coin_display));
             break;
         case 0:
-            options_row_draw(0, 160, y, nat_be32(lang_text.strs, 25 * 4u), NAT_AT(arr_801164D0, nat_language_get()));
+            options_row_draw(0, 160, y, nat_be32(lang_text.strs, 25 * 4u), nat_map_n64(NAT_AT(language_names, nat_language_get()).text));
             break;
         }
         y = y + pp_text_line_height();

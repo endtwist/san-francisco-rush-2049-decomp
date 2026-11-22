@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 #undef ui_box_release
 #undef RemoveBlit
@@ -52,13 +53,6 @@ static arr_80116DE4_t *box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colou
 }
 
 /* the text under the font of the given size, taken under the text lock */
-static void font_locked(s32 font)
-{
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    pp_text_font_set(font);
-    rom_osSendMesg(0x801461D0u, 0, 0);
-}
-
 /* a box for the player rectangles of the current player count (0xB0 is the panel colour) */
 static void player_boxes_make(void)
 {
@@ -138,20 +132,20 @@ void pp_results_screen_mode_set(s32 mode)
         break;
     case 4:
         if (results_menu_boxes[0].handle == NULL) {
-            font_locked(0xD);
+            nat_font_set_locked(0xD);
             results_menu_boxes[0].handle = title_box_make(results_title_text);
         }
         if (results_menu_boxes[1].handle == NULL) {
             s32 line;
 
-            font_locked(0xA);
+            nat_font_set_locked(0xA);
             line = pp_text_line_height();
             results_menu_boxes[1].handle = box_create(0x5B, 0x33, 0xE5, line * 3 + 0x3B, 0xB0u);
         }
         if (results_menu_boxes[2].handle == NULL) {
             s32 line;
 
-            font_locked(0xA);
+            nat_font_set_locked(0xA);
             line = pp_text_line_height();
             results_menu_boxes[2].handle = box_create(0x5B, 0x6A, 0xE5, line * 5 + 0x72, 0xB0u);
         }
@@ -168,7 +162,7 @@ void pp_results_screen_mode_set(s32 mode)
         if (results_title_boxes[0].handle == NULL) {
             const u8 *obj;
 
-            font_locked(0xD);
+            nat_font_set_locked(0xD);
             obj = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
             results_title_boxes[0].handle = title_box_make(obj);
         }

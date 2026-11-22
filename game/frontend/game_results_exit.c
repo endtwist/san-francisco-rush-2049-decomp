@@ -20,6 +20,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
@@ -43,12 +44,6 @@ static const f32 ROW_LIMIT_LOW = 0.69813168f;     /* ROM 0x80124840: 40 degrees 
 static const f32 ROW_LIMIT_HIGH = 2.44346094f;    /* ROM 0x8012483C: 140 degrees */
 static const f32 HIGHLIGHT_LIMIT = 1.57079637f;   /* ROM 0x80124844: 90 degrees */
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    pp_text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
 static void w2_colour(s32 c) { pp_text_color_set(c); }
 static void w2_text(s32 x, s32 y, u32 str)
 {
@@ -72,7 +67,6 @@ void pp_game_results_exit(s32 arg)
     u8 buf[TEXT_LEN + 1];
     u32 buf_addr;
     s16 out[2];
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s32 player = (s8)arg;
     f32 scale = SCALE_ONE_PLAYER;
     const PlayerRec *rec;
@@ -83,7 +77,7 @@ void pp_game_results_exit(s32 arg)
     buf_addr = nat_frame_local(buf, TEXT_LEN, FRAME_SIZE, 0);
     if (nplayers >= 2)
         scale = scale * 0.5f;
-    font_lock_set(lock, 0xB);
+    nat_font_set_locked(0xB);
     rec = &NAT_AT(players, player);
     justify = 1;
     justify_v = 1;
@@ -99,7 +93,7 @@ void pp_game_results_exit(s32 arg)
         w2_project(player, NAT_AT(results_rows, player * 17 + 13).pos, out);
         x = out[0];
         y = out[1];
-        font_lock_set(lock, nplayers >= 2 ? 0xB : 0xD);
+        nat_font_set_locked(nplayers >= 2 ? 0xB : 0xD);
         w2_colour(1);
         width = nplayers == 1 ? 0x96 : 0x45;
         pp_text_ellipsize_to_width(buf, slot->name, (s16)width);
@@ -110,7 +104,7 @@ void pp_game_results_exit(s32 arg)
             if ((gstate & 0x7C0000u) != 0) {
                 const ResultsLayout *box = &NAT_AT(results_layout, (nplayers - 1) * 4 + player);
 
-                font_lock_set(lock, nplayers == 1 ? 0xA : 0xB);
+                nat_font_set_locked(nplayers == 1 ? 0xA : 0xB);
                 w2_colour(1);
                 justify = 1;
                 justify_v = 1;
@@ -120,7 +114,7 @@ void pp_game_results_exit(s32 arg)
             }
             goto end;
         }
-        font_lock_set(lock, nplayers == 1 ? 0xB : 0xC);
+        nat_font_set_locked(nplayers == 1 ? 0xB : 0xC);
         {
             s32 i;
 

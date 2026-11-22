@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 s16 pp_text_line_height(void);
 void pp_video_options_title_box_set(void);
@@ -24,9 +25,7 @@ s32 pp_notice_box_create_once(s32 arg0)
     (void)arg0;
     if (unk_8011AD38 == 0) {
         if (!(gstate & 2080636926)) {
-            rom_osRecvMesg(0x801461D0u, 0, 1);
-            pp_text_font_set(13);
-            rom_osSendMesg(0x801461D0u, 0, 0);
+            nat_font_set_locked(13);
             /* the controller flag is set when the pad of the player at 0x8015698C is not connected */
             video_options.controller_flag = (s8)(pads[nat_idx(unk_8015698C, 4)].connected == 0);
             pp_video_options_title_box_set();

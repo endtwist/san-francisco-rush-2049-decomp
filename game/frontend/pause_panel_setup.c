@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_pause_panel_clear(void);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
@@ -30,14 +31,6 @@ void msg_box_draw(void);    /* frontend/fe10_ptend.c: the pause message box */
 
 void pp_pause_panel_setup(s32 kind);
 
-#define LOCK nat_map_n64(&arr_801461C0[4])   /* the text display lock */
-
-static void font_lock(s32 arg)
-{
-    rom_osRecvMesg(LOCK, 0, 1);
-    pp_text_font_set(arg);
-    rom_osSendMesg(LOCK, 0, 0);
-}
 
 static s32 str_width(const u8 *str)
 {
@@ -73,11 +66,11 @@ void pp_pause_panel_setup(s32 kind)
 
         if (pause_panel.blit_kind_1 == NULL) pause_panel.blit_kind_1 = sound(0);
         msg_box_draw();
-        font_lock(0xD);
+        nat_font_set_locked(0xD);
         cx = pause_panel.anchor_x;
         h = pp_text_line_height();
         y = h * 2 + pause_panel.anchor_y;
-        font_lock(0xA);
+        nat_font_set_locked(0xA);
         wmax = 0;
         for (off = 0; off != 0x20; off += 4) {
             u32 tab = (u32)nat_be16(lang_text.header, 0x70) * 4u;
@@ -95,7 +88,7 @@ void pp_pause_panel_setup(s32 kind)
 
         pause_menu_flip = 0;
         msg_box_draw();
-        font_lock(0xA);
+        nat_font_set_locked(0xA);
         cx = pause_pos[1].x;
         h = pp_text_line_height();
         y = pause_pos[1].y - h / 2;
@@ -103,7 +96,7 @@ void pp_pause_panel_setup(s32 kind)
         lh = pp_text_line_height();
         half = w / 2;
         panel_box(cx - half - 8, y - 4, half + cx + 8, lh + y + 4, 0x80094FE8u);
-        font_lock(0xB);
+        nat_font_set_locked(0xB);
         wa = str_width(lang_str(0x2AC));
         wb = str_width(lang_str(0x2A8));
         if (!((u32)wb < (u32)wa)) wa = str_width(lang_str(0x2A8));
@@ -129,11 +122,11 @@ void pp_pause_panel_setup(s32 kind)
 
         pause_menu_flip = 0;
         msg_box_draw();
-        font_lock(0xD);
+        nat_font_set_locked(0xD);
         cx = pause_panel.anchor_x;
         h = pp_text_line_height();
         y = h * 2 + pause_panel.anchor_y;
-        font_lock(0xA);
+        nat_font_set_locked(0xA);
         w = str_width(lang_str(0x360));
         lh = pp_text_line_height();
         half = w / 2;

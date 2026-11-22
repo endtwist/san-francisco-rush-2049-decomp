@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 s16 pp_text_line_height(void);
 void pp_results_standings_race_draw(void);
@@ -51,17 +52,13 @@ void pp_results_menu_draw(void)
     pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    pp_text_font_set(13);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_font_set_locked(13);
     pp_text_color_set(1);
     x = unk_80114724;
     y = unk_80114725;
     text_draw((s32)(s16)x, (s32)(s16)y, lang_word(lang_text.strs, 0xFC));
     y = 0x76;
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    pp_text_font_set(10);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_font_set_locked(10);
     for (i = 0; i != 7; i++) {
         u32 str;
         if (pp_results_menu_row_enabled(i) == 0)

@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_results_stats_commit_by_mode(void);
 void pp_results_screen_mode_set(s32 mode);
@@ -58,11 +59,11 @@ void pp_results_flow_update(void)
     s32 add;
 
     ghost.compressed = 0;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     slot = pp_snd_cmd_alloc();
     slot->kind = 1;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(slot), 0);
+    nat_snd_lock_release();
+    nat_snd_cmd_send(slot);
     if (options.song < 13) {
         f32 blend;
 

@@ -17,6 +17,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_unlocks_msg_draw(void);
 void pp_ghost_save_draw(void);
@@ -28,9 +29,6 @@ s32 pp_text_font_set(s32 selection);
 
 s32 pp_postrace_screen_draw(s32 arg0);
 
-#define LOCK()   (void)rom_osRecvMesg(0x801461D0u, 0, 1)
-#define UNLOCK() (void)rom_osSendMesg(0x801461D0u, 0, 0)
-#define SLOT(k)  (void)pp_text_font_set(k)
 #define COLOR(c) pp_text_color_set(c)
 #define DRAW(x, y, s) text_draw((u32)(s32)(s16)(x), (u32)(s32)(s16)(y), s)
 #define FRAME 0x248u
@@ -66,7 +64,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         u32 len;
         s32 n, per, x0, x, y;
 
-        LOCK(); SLOT(11); UNLOCK();
+        nat_font_set_locked(11);
         COLOR(1);
         DRAW(0xA0 - (width(nat_map_n64(nat_str_entry(lang_text.strs, 0x100))) >> 1), 0x50, nat_map_n64(nat_str_entry(lang_text.strs, 0x100)));
         DRAW(0xA0 - (width(nat_map_n64(nat_str_entry(lang_text.strs, 0x104))) >> 1), 0x78, nat_map_n64(nat_str_entry(lang_text.strs, 0x104)));
@@ -116,7 +114,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         s32 r;
         const u8 *title;
 
-        LOCK(); SLOT(13); UNLOCK();
+        nat_font_set_locked(13);
         COLOR(1);
         title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
         w = width(nat_map_n64(title));
@@ -125,15 +123,15 @@ s32 pp_postrace_screen_draw(s32 arg0)
             u32 wr;
 
             rom_sprintf(rank_a, nat_map_n64(&arr_801202F8[(0x80120674u - 0x801202F8u) / 4u]), r + 1);
-            LOCK(); SLOT(5); UNLOCK();
+            nat_font_set_locked(5);
             team_color(r);
             wr = width(rank_a);
             DRAW(0x10, y, rank_a);
-            LOCK(); SLOT(11); UNLOCK();
+            nat_font_set_locked(11);
             DRAW(wr + 0x10, y + 2, nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)r * 4u)));
         }
         for (r = 0; r < 5; r++) {
-            LOCK(); SLOT(10); UNLOCK();
+            nat_font_set_locked(10);
             team_color(r);
             text_ellipsize_to_width(name_a, NAT_AT(arr_80143FE0, r), 0xA0);
             DRAW(0x45, 0x50 + r * 0x18, name_a);
@@ -141,9 +139,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         for (r = 0; r < 5; r++) {
             u32 nm = nat_map_n64(NAT_AT(standings_text, r).text);
 
-            LOCK();
-            SLOT(2);
-            UNLOCK();
+            nat_font_set_locked(2);
             team_color(r);
             DRAW(0x130 - width(nm), 0x50 + r * 0x18, nm);
         }

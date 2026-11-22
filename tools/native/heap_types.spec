@@ -3957,3 +3957,7 @@ global pause_menu_flip 0x80117354 s8
 ptrfield pause_panel_t 0xCC arr_80116DE4_t
 #   the title string of the results menu (ROM data, 12 bytes before fmt_time_race; results_screen_mode_set measures it for the title box)
 array results_title_text 0x80120600 u8 12 fixed
+#   the six language names the options screens print (pointers to ROM strings, 0x801164D0)
+struct LanguageName 4
+  text 0 ptr u8
+root language_names 0x801164D0 LanguageName 6 fixed

@@ -1804,7 +1804,7 @@ root	cheats		0x801164A4	0	42	1	42	be	struct	cheats_t
 root	cheat_allcars		0x801164C0	0	2	1	2	be	s16				8
 root	cheat_alltracks		0x801164C2	0	2	1	2	be	s16				9
 root	cheat_allparts		0x801164C4	0	2	1	2	be	s16				8
-root	arr_801164D0		0x801164D0	0	4	6	4	be	u32				2
+root	language_names		0x801164D0	0	4	6	4	be	struct	LanguageName			
 root	arr_801164E8		0x801164E8	0	4	9	4	be	u32				2
 root	arr_8011650C		0x8011650C	0	64	32	64	be	struct	arr_8011650C_t			
 root	options_menu		0x80116D0C	0	157	1	157	be	struct	options_menu_t			
@@ -41048,6 +41048,7 @@ member	VoiceReqFreeList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	VoiceReqFreeList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	VoiceReqFreeList	head	0x8	8	4	1	4	be	u32			heap_types.spec	20
 member	VoiceReqFreeList	tail	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	LanguageName	text	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
