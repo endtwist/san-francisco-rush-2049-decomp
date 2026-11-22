@@ -26,7 +26,7 @@
 #undef pak_note_mark_dirty   /* the native function (game/save/pak_note_mark_dirty.c) is called directly */
 
 void pp_profile_view_set(ProfileRef *handle, u8 value);
-void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
 void pp_profile_view_set(ProfileRef *handle, u8 value)
@@ -44,7 +44,7 @@ void pp_profile_view_set(ProfileRef *handle, u8 value)
             }
             data->a[3] = value;
             data->sum_a = pp_pak_block_checksum(data->a, 16);
-            pp_pak_note_mark_dirty(slot->note, nat_map_n64(&data->sum_a), 20);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_a, 20);
             break;
         case 6:
             if (value == data->b6[3]) {
@@ -52,7 +52,7 @@ void pp_profile_view_set(ProfileRef *handle, u8 value)
             }
             data->b6[3] = value;
             data->sum_6 = pp_pak_block_checksum(data->b6, 12);
-            pp_pak_note_mark_dirty(slot->note, nat_map_n64(&data->sum_6), 16);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_6, 16);
             break;
         case 4:
             if (value == data->b4[3]) {
@@ -60,7 +60,7 @@ void pp_profile_view_set(ProfileRef *handle, u8 value)
             }
             data->b4[3] = value;
             data->sum_4 = pp_pak_block_checksum(data->b4, 16);
-            pp_pak_note_mark_dirty(slot->note, nat_map_n64(&data->sum_4), 20);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_4, 20);
             break;
         case 5:
             if (value == data->b5[3]) {
@@ -68,7 +68,7 @@ void pp_profile_view_set(ProfileRef *handle, u8 value)
             }
             data->b5[3] = value;
             data->sum_5 = pp_pak_block_checksum(data->b5, 8);
-            pp_pak_note_mark_dirty(slot->note, nat_map_n64(&data->sum_5), 12);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_5, 12);
             break;
     }
 }

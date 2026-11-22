@@ -15,6 +15,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
+#include "native/nat_list.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
@@ -23,6 +24,9 @@ void heap_free(u32 address, s32 tag);
 extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pp_pak_notes_close_all(s32 index);
+
+NAT_LIST_CHECK(pak_note_lists_t, head, tail);
+NAT_LIST_CHECK(pak_801460E0_t, head, tail);
 
 void pp_pak_notes_close_all(s32 index)
 {
@@ -41,8 +45,8 @@ void pp_pak_notes_close_all(s32 index)
             nat_heap_lock_give();
             object->enabled = 0;
         }
-        list_remove(nat_map_n64(&NAT_AT(pak_note_lists, handle->note->port)), nat_map_n64(handle));
-        list_insert_before(nat_map_n64(&pak_801460E0), nat_map_n64(handle), nat_map_n64(pak_801460E0.head));
+        pp_list_remove((NatList *)&NAT_AT(pak_note_lists, handle->note->port), handle);
+        pp_list_insert_before((NatList *)&pak_801460E0, handle, pak_801460E0.head);
         handle = next;
     }
 }

@@ -25,47 +25,8 @@
 
 void heap_init(Heap *heap, u16 count, u16 a);
 
-/* a block header at the N64 address `n64` (the payload address minus 32 is the game's address of the header) */
-static Block *block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
-{
-    Block *n = (Block *)nat_obj_new(NAT_SID_Block, n64);
-    n->next = next;
-    n->prev = prev;
-    n->size = size;
-    n->owner = owner;
-    n->used = (s8)used;
-    n->tag = (s8)tag;
-    n->lock = 0;
-    n->magic = NAT_HEAP_MAGIC;
-    return n;
-}
-
-/* the static helper of the original: heap_block_alloc @ 0x80097384: the first free block of at least `size` bytes (rounded up to 32) is marked used for `owner`
- * (the N64 address of the handle slot, 0: none) and `tag`; a surplus of 64 bytes or more is split off as a new free block.
- * Returns the payload address (the block's address + 32). */
-static u32 block_alloc(Heap *heap, u32 size, u32 owner, s32 tag)
-{
-    Block *b;
-    size = (size + 31) & ~31u;
-    for (b = heap->first; b != NULL; b = b->next)
-        if (!b->used && b->size >= size)
-            break;
-    if (b == NULL)
-        pp_fault("heap_block_alloc: no free block large enough", size);
-    if (b->size - size >= 64) {
-        Block *n = block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
-        if (n->next != NULL)
-            n->next->prev = n;
-        else
-            heap->last = n;
-        b->next = n;
-        b->size = size;
-    }
-    b->used = 1;
-    b->owner = owner ? nat_map_host(owner) : NULL;
-    b->tag = (s8)tag;
-    return nat_obj_n64(b) + 32;
-}
+Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
+u32 heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);   /* heap_block_alloc.c */
 
 /* heap_init @ 0x800E7B44: the header at `heap` (its end address already set by the caller): one free block from the first
  * 32-byte boundary after the header, and the first handle table of `count` slots (allocated from the heap itself). */
@@ -76,14 +37,14 @@ void heap_init(Heap *heap, u16 count, u16 a)
     Block *b;
     heap->magic = NAT_HEAP_MAGIC;
     heap->next = NULL;
-    b = block_new(first, NULL, NULL, heap->end - first - 32, 0, NULL, 0);
+    b = heap_block_new(first, NULL, NULL, heap->end - first - 32, 0, NULL, 0);
     heap->first = b;
     heap->last = b;
     heap->tbl_count = count;
     heap->max_handles = a;
     heap->tbl_next = NULL;
     if (count > 0) {
-        u32 slots = block_alloc(heap, (u32)count * 4, 0, 1);
+        u32 slots = heap_block_alloc(heap, (u32)count * 4, NULL, 1);
         heap->tbl_slots = nat_map_host(slots);
         rom_memset(slots, 0, count * 4);
     } else {

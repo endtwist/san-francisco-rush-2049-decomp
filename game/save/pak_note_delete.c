@@ -12,9 +12,10 @@
  * node moves from the port's list to the free list at 0x801460E0.
  *
  * Native: the node is a PakNoteHandle, its object a PakNote (done +8, image handle +72 = `enabled`), the port a PakState (status, free_bytes,
- * file_size / file_game / file_company of the entry), the lists PakNote lists. The retry byte the error callback writes lives in the cell of the
- * unconverted frame (16 bytes, words 0 and 4 the lock message slots, word 8 the callback's retry byte, word 12 its abort byte). The registry
- * callees (lock queue, osPfsDeleteFile, osPfsFreeBlocks, pak_err_map, heap_free, list_remove, list_insert_before) take N64 addresses.
+ * file_size / file_game / file_company of the entry), the lists PakNote lists. The pak lock is the platform queue (nat_pak_lock_take / release);
+ * the retry and quit flags the error box fills in are locals (pak_error_box_show). The lists are changed with pp_list_remove / pp_list_insert_before on
+ * the typed headers. osPfsDeleteFile, osPfsFreeBlocks, pak_err_map and heap_free are registry calls with N64 addresses (the OSPfs and the directory
+ * entry are bytes of the port record).
  *
  * ROM: 0x800A2680 (784 bytes)
  */
@@ -25,40 +26,33 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
+#include "native/nat_locks.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
 void heap_free(u32 address, s32 tag);
 s32 pp_pak_err_map(s32 error);
 #undef pak_note_delete      /* rom_calls.h: the registry call macro of this function */
 
-extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
 extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pak_note_delete(PakNoteHandle *node);
 
-#define PAK_QUEUE 0x801497D0u
-#define PAK_QUEUE_BUF 0x801527E4u
-
-static void delete_lock_take(u32 *msg_cell)
-{
-    if (siq_created == 0) {
-        siq_created = 1;
-        rom_osCreateMesgQueue(PAK_QUEUE, PAK_QUEUE_BUF, 1);
-        rom_osSendMesg(PAK_QUEUE, 0, 0);
-    }
-    rom_osRecvMesg(PAK_QUEUE, nat_map_n64(msg_cell), 1);
-}
+NAT_LIST_CHECK(pak_note_lists_t, head, tail);
+NAT_LIST_CHECK(pak_801460E0_t, head, tail);
 
 void pak_note_delete(PakNoteHandle *node)
 {
     PakNote *req;
     PakState *ctl;
-    u32 *retry = NAT_FRAME_SLOT(16, 8);
+    s8 retry = 0;       /* the flags the error box fills in: retry the delete, quit */
+    s8 quit = 0;
     s32 port;
     s32 file;
     PakNoteHandle *cur;
     u32 buf;
 
-    delete_lock_take(NAT_FRAME_SLOT(16, 0));
+    nat_pak_lock_take(0);
     req = node->note;
     port = req->port;
     file = req->file;
@@ -71,9 +65,9 @@ void pak_note_delete(PakNoteHandle *node)
             break;
         }
         ctl->status = (u32)pp_pak_err_map(result);
-        rom_osSendMesg(PAK_QUEUE, 0, 0);
+        nat_pak_lock_release();
         pak.error_port = (s8)port;
-        pak_error_box((u32)port, (s32)ctl->status, 0, 0, nat_map_n64(retry), nat_map_n64(retry) + 4u, 0x8008A6A4u);
+        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, 0x8008A6A4u);
         pak.error_port = -1;
         for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
             if (node == cur) {
@@ -83,9 +77,9 @@ void pak_note_delete(PakNoteHandle *node)
         if (cur == NULL) {
             return;
         }
-        delete_lock_take(NAT_FRAME_SLOT(16, 4));
-        if ((s8)(*retry >> 24) == 0) {
-            rom_osSendMesg(PAK_QUEUE, 0, 0);
+        nat_pak_lock_take(0);
+        if (retry == 0) {
+            nat_pak_lock_release();
             return;
         }
     }
@@ -101,9 +95,9 @@ void pak_note_delete(PakNoteHandle *node)
         nat_heap_lock_give();
         req->enabled = 0;
     }
-    list_remove(nat_map_n64(&NAT_AT(pak_note_lists, node->note->port)), nat_map_n64(node));
-    list_insert_before(nat_map_n64(&pak_801460E0), nat_map_n64(node), nat_map_n64(pak_801460E0.head));
-    rom_osSendMesg(PAK_QUEUE, 0, 0);
+    pp_list_remove((NatList *)&NAT_AT(pak_note_lists, node->note->port), node);
+    pp_list_insert_before((NatList *)&pak_801460E0, node, pak_801460E0.head);
+    nat_pak_lock_release();
 }
 
 PPRet pp_thunk_pak_note_delete(const PPArg *a)

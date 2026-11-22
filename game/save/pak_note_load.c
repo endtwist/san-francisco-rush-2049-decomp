@@ -13,10 +13,9 @@
  * node is still on the port's list the image is freed again.
  *
  * Native: the node is a PakNoteHandle, its object a PakNote (length +64, the image handle +72 = `enabled`: the N64 address of a heap handle slot
- * whose word is the payload), the port a PakState (status, file_busy, file_bitmap of the entry). The retry byte the error callback writes lives in
- * the cell of the unconverted frame (16 bytes: words 0 and 4 the lock message slots, word 8 the retry byte, word 12 the abort byte). The lock
- * queue, heap_handle_alloc, memset, osInvalDCache, osPfsReadWriteFile, pak_err_map, heap_free and pak_note_delete (which makes registry calls of
- * its own) stay registry calls with N64 addresses.
+ * whose word is the payload), the port a PakState (status, file_busy, file_bitmap of the entry). The pak lock is the platform queue (nat_pak_lock_take /
+ * release); the retry and quit flags the error box fills in are locals (pak_error_box_show). heap_handle_alloc, memset, osInvalDCache,
+ * osPfsReadWriteFile, pak_err_map, heap_free and pak_note_delete (which makes registry calls of its own) stay registry calls with N64 addresses.
  *
  * ROM: 0x800A2990 (852 bytes)
  */
@@ -27,6 +26,7 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 void heap_free(u32 address, s32 tag);
 #undef pak_note_delete
@@ -34,28 +34,16 @@ void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
 
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
-
-#define PAK_QUEUE 0x801497D0u
-#define PAK_QUEUE_BUF 0x801527E4u
-
-static void load_lock_take(u32 *msg_cell)
-{
-    if (siq_created == 0) {
-        siq_created = 1;
-        rom_osCreateMesgQueue(PAK_QUEUE, PAK_QUEUE_BUF, 1);
-        rom_osSendMesg(PAK_QUEUE, 0, 0);
-    }
-    rom_osRecvMesg(PAK_QUEUE, nat_map_n64(msg_cell), 1);
-}
 
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
 {
     PakNote *req = node->note;
     PakState *ctl;
-    u32 *retry = NAT_FRAME_SLOT(16, 8);
+    s8 retry = 0;       /* the flags the error box fills in: retry the read, quit */
+    s8 quit = 0;
     s32 port = req->port;
     s32 index = req->file;
     u32 rounded;
@@ -69,28 +57,28 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     h = (u32)pp_heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
     req->enabled = (s32)h;
     rom_memset(nat_peek_u32(h) + req->length, 0, NAT_AT(ctl->file_bitmap, index));
-    load_lock_take(NAT_FRAME_SLOT(16, 0));
+    nat_pak_lock_take(0);
     rounded = (((u32)size + 31u) >> 5) << 5;
     for (;;) {
         s32 result = osPfsReadWriteFile(nat_map_n64(ctl) + 12u, index, 0, offset, (s32)rounded, nat_peek_u32((u32)req->enabled));
 
         if (result == 0) {
-            rom_osSendMesg(PAK_QUEUE, 0, 0);
+            nat_pak_lock_release();
             NAT_AT(ctl->file_busy, index) = (s8)((u32)size != req->length);
             return;
         }
         ctl->status = (u32)pp_pak_err_map(result);
         if ((s32)ctl->status == 9) {
-            rom_osSendMesg(PAK_QUEUE, 0, 0);
+            nat_pak_lock_release();
             pak_note_delete(node);
             return;
         }
-        rom_osSendMesg(PAK_QUEUE, 0, 0);
+        nat_pak_lock_release();
         pak.error_port = (s8)port;
-        pak_error_box((u32)port, (s32)ctl->status, 0, 0, nat_map_n64(retry), nat_map_n64(retry) + 4u, 0x8008A6A4u);
+        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, 0x8008A6A4u);
         pak.error_port = -1;
-        load_lock_take(NAT_FRAME_SLOT(16, 4));
-        if ((s8)(*retry >> 24) == 0) {
+        nat_pak_lock_take(0);
+        if (retry == 0) {
             break;
         }
     }
@@ -107,7 +95,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
             break;
         }
     }
-    rom_osSendMesg(PAK_QUEUE, 0, 0);
+    nat_pak_lock_release();
 }
 
 PPRet pp_thunk_pak_note_load(const PPArg *a)

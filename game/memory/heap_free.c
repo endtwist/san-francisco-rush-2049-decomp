@@ -22,52 +22,15 @@
 
 void heap_free(u32 address, s32 tag);
 
-/* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds addr */
-static Heap *heap_find_in(u32 addr)
-{
-    Heap *found = NULL;
-    Heap *h;
-    for (h = nat_heap_default(); h != NULL; h = h->next)
-        if (addr >= nat_obj_n64(h->first) && addr < h->end)
-            found = h;
-    return found;
-}
-
-/* heap_block_find @ 0x80095EF4: the block of `heap` with the given tag whose payload holds addr. The first handle table is the
- * heap header's own (count, slots); later tables are not modelled and are read as N64 words (3 words: count, slots, next). An
- * addr inside a table's slot array is a handle: the payload address is the word in the slot. */
-static Block *block_find(Heap *heap, u32 addr, s32 tag)
-{
-    u32 count = (u32)heap->tbl_count;
-    u32 slots = heap->tbl_slots ? nat_map_n64(heap->tbl_slots) : 0;
-    u32 next = heap->tbl_next ? nat_map_n64(heap->tbl_next) : 0;
-    Block *b;
-    for (;;) {
-        if (slots == 0)
-            break;
-        if (addr >= slots && addr < slots + count * 4u) {
-            addr = nat_peek_u32(addr);
-            break;
-        }
-        if (next == 0)
-            break;
-        count = nat_peek_u32(next);
-        slots = nat_peek_u32(next + 4);
-        next = nat_peek_u32(next + 8);
-    }
-    for (b = heap->first; b != NULL; b = b->next) {
-        if (tag == b->tag && addr >= nat_obj_n64(b) && (b->next == NULL || addr < nat_obj_n64(b->next)))
-            break;
-    }
-    return b;
-}
+Heap *pp_heap_find(u32 address);   /* heap_find.c */
+Block *heap_block_find(Heap *heap, u32 addr, s32 tag);   /* heap_block_find.c */
 
 /* heap_free @ 0x80095FD8: free the block of the tag that holds `address` and merge it with free neighbours. The poison fill of
  * the freed bytes stays a call (heap_poison): the bytes of a freed payload are not state. */
 void heap_free(u32 address, s32 tag)
 {
-    Heap *heap = heap_find_in(address);
-    Block *block = block_find(heap, address, tag);
+    Heap *heap = pp_heap_find(address);
+    Block *block = heap_block_find(heap, address, tag);
     Block *next;
     Block *prev;
     heap_poison(nat_obj_n64(block) + 32, block->size);
