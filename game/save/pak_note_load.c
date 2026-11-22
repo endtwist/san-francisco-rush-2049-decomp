@@ -23,10 +23,14 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void heap_free(u32 address, s32 tag);
+#undef pak_note_delete
+void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_pak_err_map(s32 error);
 
@@ -65,7 +69,6 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     h = (u32)pp_heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
     req->enabled = (s32)h;
     rom_memset(nat_peek_u32(h) + req->length, 0, NAT_AT(ctl->file_bitmap, index));
-    rom_osInvalDCache(nat_peek_u32((u32)req->enabled), req->length);
     load_lock_take(NAT_FRAME_SLOT(16, 0));
     rounded = (((u32)size + 31u) >> 5) << 5;
     for (;;) {
@@ -79,7 +82,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
         ctl->status = (u32)pp_pak_err_map(result);
         if ((s32)ctl->status == 9) {
             rom_osSendMesg(PAK_QUEUE, 0, 0);
-            pak_note_delete(nat_map_n64(node));
+            pak_note_delete(node);
             return;
         }
         rom_osSendMesg(PAK_QUEUE, 0, 0);
@@ -96,9 +99,9 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
             u32 buf = (u32)req->enabled;
 
             if (buf != 0) {
-                rom_osRecvMesg(0x80152770u, 0, 1);
+                nat_heap_lock_take();
                 heap_free(buf, 0);
-                rom_osSendMesg(0x80152770u, 0, 0);
+                nat_heap_lock_give();
                 req->enabled = 0;
             }
             break;

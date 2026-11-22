@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
@@ -27,20 +28,17 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_audio_options_title_box_set(void)
 {
     u8 buf[80];
-    u32 buf_addr;
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s32 w;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 80, 0);
-    rom_osRecvMesg(lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(13);
-    rom_osSendMesg(lock, 0, 0);
+    nat_text_lock_give();
     if (audio_options.controller_flag) {
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_audio_box, args);
-        w = text_width(buf_addr, -1);
+        w = pp_text_width(buf, -1);
     } else {
         w = pp_text_width(nat_str_entry(lang_text.strs, 52 * 4u), -1);
     }
@@ -49,7 +47,6 @@ void pp_audio_options_title_box_set(void)
     } else {
         audio_options.title_box = (u32)nat_map_n64(pp_ui_box_create((u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)pp_text_line_height() + 14), 176, 0, 0, 0));
     }
-    nat_local_release(buf);
 }
 
 PPRet pp_thunk_audio_options_title_box_set(const PPArg *a)

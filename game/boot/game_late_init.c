@@ -21,8 +21,13 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "rom_calls.h"
+void heap_free(u32 address, s32 tag);
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void hud_obj_pool_init(void);
+void pp_player_state_set(s32 player, s32 value);
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void pp_heap_system_init(u16 count, u16 a);
 
@@ -34,9 +39,6 @@ void pp_heap_system_init(u16 count, u16 a);
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
 #define TASK_KIND_VIEW 2
-#define SND_LOCK_QUEUE 0x80152770u
-#define FONT_QUEUE 0x801461D0u
-#define FONT_QUEUE_SLOTS 0x801461FCu
 #define DEFAULT_FOV 90.0f
 
 void pp_game_late_init(void);
@@ -50,9 +52,9 @@ static u32 boot_info_word(void)
 /* free a sound buffer block under the sound lock */
 static void sound_buffer_release(u32 block)
 {
-    rom_osRecvMesg(SND_LOCK_QUEUE, 0, 1);
+    nat_heap_lock_take();
     heap_free(block, 0);
-    rom_osSendMesg(SND_LOCK_QUEUE, 0, 0);
+    nat_heap_lock_give();
 }
 
 /* game_late_init @ 0x800EEA7C */
@@ -76,13 +78,13 @@ void pp_game_late_init(void)
     pp_viewport_setup(boot_info_word(), vi_mode_index(), video.width, video.height);
     buffer_a = (u32)heap_alloc(0, FRAME_BUFFER_BYTES);
     gfx.dl_buffer = buffer_a;
-    heap_block_use_count_adjust(buffer_a, 0);
+    pp_heap_block_use_count_adjust(buffer_a, 0);
     buffer_b = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
     unk_80156CBC.unk_30 = buffer_b;                          /* taskrec[2].framebuffer */
-    heap_block_use_count_adjust(buffer_b, 0);
+    pp_heap_block_use_count_adjust(buffer_b, 0);
     buffer_c = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
     unk_80157240 = buffer_c;
-    heap_block_use_count_adjust(buffer_c, 0);
+    pp_heap_block_use_count_adjust(buffer_c, 0);
     gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
     unk_80156CBC.unk_30 = (unk_80156CBC.unk_30 + 32) & ~63u;
     unk_80157240 = (unk_80157240 + 32) & ~63u;
@@ -114,14 +116,13 @@ void pp_game_late_init(void)
                 }
         }
     input_and_ctrl_configs_reset();
-    player_state_set(-1, 0);
+    pp_player_state_set(-1, 0);
     options_defaults_init();
     viTickStart();
     if (!unk_801147C0)
         {
             unk_801147C0 = 1;
-            rom_osCreateMesgQueue(FONT_QUEUE, FONT_QUEUE_SLOTS, 1);
-            rom_osSendMesg(FONT_QUEUE, 0, 0);
+            (void)nat_text_lock();      /* the font lock exists, its token in it */
         }
     text.font = -1;
 }

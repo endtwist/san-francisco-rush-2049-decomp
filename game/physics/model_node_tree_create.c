@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_stage.h"
 #include "venue_native.h"
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 
 s32 (pp_res_record_find_by_name)(const u8 *name, s8 first, s8 last, s8 complain);
 void (model_bbox_vertices)(const f32 *min, const f32 *max, s16 node);

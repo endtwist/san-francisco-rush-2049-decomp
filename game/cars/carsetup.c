@@ -26,7 +26,6 @@
 #include <stddef.h>
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef carsetup   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/car_tire.h"
 #include "native/nat_idx.h"
 #include "native/types.h"

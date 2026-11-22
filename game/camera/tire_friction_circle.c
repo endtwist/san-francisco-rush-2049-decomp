@@ -20,7 +20,6 @@
 #include <stddef.h>
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef tire_friction_circle   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/car_tire.h"
 #include "native/types.h"
 #include "native/nat.h"

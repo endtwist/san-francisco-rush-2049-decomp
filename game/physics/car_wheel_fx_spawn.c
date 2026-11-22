@@ -32,6 +32,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef vec3_normalize /* the converted functions, called directly */
 #undef LookInDir
 #undef mat3_copy

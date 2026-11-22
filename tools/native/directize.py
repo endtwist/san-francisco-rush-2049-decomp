@@ -19,9 +19,9 @@ for dp, dn, fn in os.walk('game'):
         s = open(p, errors='replace').read()
         for m in info_rx.finditer(s):
             cname, label, addr = m.group(1), m.group(2), int(m.group(3), 16)
-            pm = re.search(r'^((?:const\s+)?[A-Za-z_][\w \*]*?)\s*(\*?)\s*pp_%s\(([^)]*)\)\s*;' % re.escape(cname), s, re.M)
+            pm = re.search(r'^((?:const\s+)?[A-Za-z_][\w \*]*?)\s*(\*?)\s*(pp_)?%s\(([^)]*)\)\s*;' % re.escape(cname), s, re.M)
             if not pm:
-                pm = re.search(r'^((?:const\s+)?[A-Za-z_][\w \*]*?)\s*(\*?)\s*pp_%s\(([^)]*)\)\s*$' % re.escape(cname), s, re.M)
+                pm = re.search(r'^((?:const\s+)?[A-Za-z_][\w \*]*?)\s*(\*?)\s*(pp_)?%s\(([^)]*)\)\s*$' % re.escape(cname), s, re.M)
             tm = re.search(r'PPRet pp_thunk_%s\(const PPArg \*a\)\s*\{(.*?)\n\}' % re.escape(cname), s, re.S)
             body = tm.group(1) if tm else None
             banned = re.compile(r'\b(nb_\w+|lk_\w+|nat_cell\w*|nat_local\w*|nt_\w+|nat_view\w*|nat_obj_at|nat_mem\w*|pp_ld_\w+|pp_st_\w+|gc_\w+|rom_\w+|memcpy|for|while|if|nat_str\w*|nat_buf\w*|NatBuf|nat_attach\w*)\b')
@@ -29,8 +29,8 @@ for dp, dn, fn in os.walk('game'):
                 continue
             if pm:
                 ret = (pm.group(1) + (' *' if pm.group(2) else '')).strip()
-                params = [x.strip() for x in pm.group(3).split(',')] if pm.group(3).strip() not in ('', 'void') else []
-                native.setdefault(addr, ('pp_' + cname, ret, params, p))
+                params = [x.strip() for x in pm.group(4).split(',')] if pm.group(4).strip() not in ('', 'void') else []
+                native.setdefault(addr, ((pm.group(3) or '') + cname, ret, params, p))
 
 macros = {}      # name -> (addr, nargs)
 mrx = re.compile(r'^#define (\w+)\(([^)]*)\)\s+.*pp_call_\w\(0x([0-9A-F]+)u,\s*"([^"]*)"')
@@ -177,7 +177,9 @@ def process(path):
     used = {t[0]: t for t in table.values() if re.search(r'\b%s\(' % t[0], new)}
     miss = []
     for fn, (fn2, ret, params, f) in used.items():
-        if not re.search(r'^[\w \*]*\b%s\([^)]*\)\s*;' % fn, new, re.M) and f != path:
+        if fn in macros and not re.search(r'^\s*#\s*undef\s+%s\b' % fn, new, re.M) and f != path:
+            miss.append('#undef %s' % fn)      # the native function has the name of the registry macro
+        if not re.search(r'^[A-Za-z_]\w*[ \*]+%s\([^)]*\)\s*;' % fn, new, re.M) and f != path:
             miss.append('%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void'))
     if miss:
         # after the last #include
@@ -215,10 +217,15 @@ def process(path):
                 pos = end; continue
             trial = cur[:m.start()] + '%s(%s)' % (fn, ', '.join(conv)) + cur[end:]
             # a declaration of the callee when missing
-            if not re.search(r'\b%s\([^)]*\)\s*;' % fn, trial) and f != path:
+            if f != path and (not re.search(r'^[A-Za-z_]\w*[ \*]+%s\([^)]*\)\s*;' % fn, trial, re.M) or (fn in macros and not re.search(r'^\s*#\s*undef\s+%s\b' % fn, trial, re.M))):
                 incs = list(re.finditer(r'^#include .*$', trial, re.M))
                 at = incs[-1].end() if incs else 0
-                trial = trial[:at] + '\n%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void') + trial[at:]
+                add = ''
+                if fn in macros and not re.search(r'^\s*#\s*undef\s+%s\b' % fn, trial, re.M):
+                    add += '\n#undef %s' % fn
+                if not re.search(r'^[A-Za-z_]\w*[ \*]+%s\([^)]*\)\s*;' % fn, trial, re.M):
+                    add += '\n%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void')
+                trial = trial[:at] + add + trial[at:]
             open(path, 'w', errors='surrogateescape').write(trial)
             e2, _ = errors(path)
             if e2 - base_err:

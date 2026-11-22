@@ -19,6 +19,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
@@ -51,9 +52,9 @@ s32 pp_battle_round_text_draw(Blit *rec)
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, sizeof buf, 0x98, 0x60);
     pp_text_depth_set(0.0f);
-    rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
+    nat_text_lock_take();
     (void)pp_text_font_set(13);
-    rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
+    nat_text_lock_give();
     x = pause_panel.anchor_x;
     y = pause_panel.anchor_y;
     str = buf;

@@ -35,7 +35,6 @@
 /* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
 #undef title_pos_calc
 #undef screen_fade_set
-#undef screen_dim_curve_set
 #undef text_wrap_line_count
 
 /* callee ports: the native functions of their files, called directly */

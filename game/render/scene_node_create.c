@@ -16,7 +16,8 @@
 #include "native/nat.h"
 #include "scene_native.h"
 #include "rom_calls.h"
-#undef scene_node_create   /* rom_calls.h names the registry call; this file defines the function */
+#undef scene_node_link
+void scene_node_link(s16 node, s16 parent);
 
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 

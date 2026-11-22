@@ -30,6 +30,9 @@
 #include "native/nat_str.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
+void heap_free(u32 address, s32 tag);
+#undef pak_note_delete
+void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_block_size(u32 address);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
@@ -37,7 +40,6 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
 
-#define LOCK 0x80152770u
 #define NOTE_NAME_BYTES 40   /* the name buffer of the original's frame (+0x90 .. +0xB8) */
 
 static PakEntry *entry_of(PakEntrySlot *link)
@@ -57,9 +59,9 @@ static GhostHeader *ghost_of(const PakEntry *entry)
 /* the handle freed under the lock queue */
 static void free_locked(u32 handle)
 {
-    rom_osRecvMesg(LOCK, 0, 1);
+    nat_heap_lock_take();
     heap_free(handle, 0);
-    rom_osSendMesg(LOCK, 0, 0);
+    nat_heap_lock_give();
 }
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard)
@@ -107,7 +109,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
 
                         ghost_record_insert(nat_map_n64(older), nat_map_n64(older) + 0x58);
                         if (link->entry->note != NULL)
-                            pak_note_delete(nat_map_n64(link->entry->note));
+                            pak_note_delete(link->entry->note);
                     }
                     break;
                 }

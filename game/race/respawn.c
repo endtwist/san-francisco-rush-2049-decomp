@@ -40,13 +40,11 @@
 #include "native/nat_track_b6.h"
 #include "rom_calls.h"
 #undef race_respawn_place
-#undef syminit
 #undef mat3_copy
 #undef matrix_heading
 #undef mat3_rot02
 #undef make_quat_from_uvs
 #undef vec3_mul_mat3
-#undef respawn_node_select
 #undef car_route_marker_init
 
 void race_respawn_place(Car *car);

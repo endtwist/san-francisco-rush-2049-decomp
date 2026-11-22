@@ -26,6 +26,23 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+void pp_pak_note_scan(u32 a0, u32 a1);
+void pp_set_next_game_state(s32 arg0);
+#undef scene_node_free
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_play(s32 arg0);
+void pp_text_depth_set(f32 value);
+#undef screen_fade_set
+void screen_fade_set(f32 amount);
+void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
+void pp_text_color_set(s32 mode);
+s32 pp_text_font_set(s32 selection);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 void pp_text_shadow_set(u32 first, u32 second);
 
@@ -99,20 +116,20 @@ static void gcopy(char *out, size_t n, u32 a)
 static void font(u32 f)                    /* 0x800B4200 under the font mutex, as the game does */
 {
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(f);
+    pp_text_font_set(f);
     rom_osSendMesg(0x801461D0u, 0, 0);
 }
-static void colour(u32 c) { text_color_set(c); }
+static void colour(u32 c) { pp_text_color_set(c); }
 /* text colour indices of the game's palette (0x800B74A0): 1 white, 3 grey, 5 red, 11 green,
  * 14 yellow; 0x16 the animated highlight the menus use for the selected item */
 enum { C_WHITE = 1, C_GREY = 3, C_RED = 5, C_GREEN = 11, C_YELLOW = 14, C_LIT = 0x16 };
-static void rgba(u32 r, u32 g, u32 b, u32 a) { set_text_rgba(r, g, b, a); }
+static void rgba(u32 r, u32 g, u32 b, u32 a) { pp_set_text_rgba(r, g, b, a); }
 static void text_at(s32 x, s32 y, u32 s) { text_draw((s32)(s16)x, (s32)(s16)y, s); }
 static s32 text_w(u32 s) { return text_width(s, (s32)(s16)-1); }
 static void text_c(s32 x, s32 y, u32 s) { text_at(x - (text_w(s) >> 1), y, s); }
 static void text_r(s32 x, s32 y, u32 s) { text_at(x - text_w(s), y, s); }
 static void fade(f32 a) { screen_fade_set(a); }
-static void depth(f32 z) { text_depth_set(z); }
+static void depth(f32 z) { pp_text_depth_set(z); }
 static void shadow_default(void)
 {
     pp_text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
@@ -131,8 +148,8 @@ static void proj(u32 pos, s32 *x, s32 *y)
     title_pos_calc(0, pos, 0x80150B70u, 0, H_XY);
     *x = pp_ld_s16(H_XY); *y = pp_ld_s16(H_XY + 2);
 }
-static void snd_ok(u32 b) { menu_input_sound_play(b); }
-static void snd_move(u32 b) { menu_input_sound_updown(b); }
+static void snd_ok(u32 b) { pp_menu_input_sound_play(b); }
+static void snd_move(u32 b) { pp_menu_input_sound_updown(b); }
 static void snd_side(u32 b, s32 d) { CV(0x800B5F88u, "ii", "menu_input_sound_leftright", 2, A(b), A((u32)d)); }
 
 /* ---- objects ---------------------------------------------------------------- */
@@ -563,7 +580,7 @@ static void input(void)
     }
     if (b & B_B) {
         snd_ok(b);
-        if (g_sc == SC_ONLINE) { screen_free(); g_sc = SC_ONLINE; set_next_game_state(0x10); }
+        if (g_sc == SC_ONLINE) { screen_free(); g_sc = SC_ONLINE; pp_set_next_game_state(0x10); }
         else if (g_sc == SC_LOBBY) go(g_lobby_from);
         else if (g_sc == SC_RESULTS) { g_ready = 0; go(SC_LOBBY); }
         else go(SC_ONLINE);
@@ -879,7 +896,7 @@ static PPRet t_dispatch(const PPArg *a)
         PP_FRAME_ROM(fp, 0x18); (void)fp;
         online_frame();
         screen_point_lists_scroll();
-        pak_note_scan(0, 0);
+        pp_pak_note_scan(0, 0);
         PPRet r; memset(&r, 0, sizeof r); return r;
     }
     int menu = s == 0x10u && boot_res_overlay == 1;
@@ -890,7 +907,7 @@ static PPRet t_dispatch(const PPArg *a)
     if (menu && LD(menu_ready) == 0 && LD(menu_sel) == 5u &&
         LD(g_gstate) == 0x10u && pp_ld_u32(0x801174B8u) == 0x10u) {
         g_sc = SC_ONLINE; g_built = -1; g_sel[SC_ONLINE] = 0;
-        set_next_game_state(0x10000000u);
+        pp_set_next_game_state(0x10000000u);
     }
     return r;
 }

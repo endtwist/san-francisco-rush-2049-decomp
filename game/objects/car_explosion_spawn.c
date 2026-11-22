@@ -23,6 +23,11 @@
 #include "native/nat_track_b5.h"
 #include "crash/crash.h"
 #include "rom_calls.h"
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+#undef scene_node_free
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
+#undef effect_node_alloc
+EffectNode * effect_node_alloc(void);
 
 void pp_car_explosion_spawn(s16 car);
 void (mat3_copy)(const f32 *src, f32 *dst);

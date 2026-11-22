@@ -31,6 +31,11 @@
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
+void pp_res_slot_type_init(s32 arg0);
+void pp_race_clock_preset(s32 t);
+#undef ui_frame_draw
+void ui_frame_draw(s32 arg0);
+void pp_heap_free_locked(u32 address);
 u32 pp_heap_block_size(u32 address);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 void pp_res_load(s32 index);
@@ -108,8 +113,6 @@ void bsp_main(u32 arg)
     rom_osCreateMesgQueue(0x8002ECC0u, 0x8002ECD8u, 8);
     u32 mode = vi_mode_index();
     osCreateScheduler(0x8002E8E8u, 0x80033EA0u + 0x640u, 0xC, mode, 1);
-    rom_osInvalICache(0x80086A50u, 0x8010FD80u - 0x80086A50u);
-    rom_osInvalDCache(0x8010FD80u, 0x801249F0u - 0x8010FD80u);
     inflate_rom(0x00B0CB10u, 0x80086A50u, 0);
     rom_bzero(0x801249F0u, 0x8017A640u - 0x801249F0u);
     osScAddClient(0x8002E8E8u, fp + 0x30, 0x8002ECF8u);
@@ -207,7 +210,6 @@ s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
     ST(inptr, 0x80084A50u);
     ST(inend, 0x80084A50u);
     ST(g_toggle, 1);
-    rom_osInvalDCache(0x80084A50u, 0x1000);
     u32 work = 0;
     if (alloc) work = heap_alloc_top(0, 0x2EE0);
     long n = boot_res_load_code(rom, dst);
@@ -215,8 +217,7 @@ s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
     if (n < 0) gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
                         rom, dst, rom);
     ST(outptr, dst + (u32)n);
-    if (alloc) heap_free_locked(work);
-    rom_osInvalICache(dst, n);
+    if (alloc) pp_heap_free_locked(work);
     (void)fp;
     return (s32)(LD(outptr) - dst);
 }
@@ -234,7 +235,6 @@ s32 bsp_lzss_decode(u32 rom, u32 dst)
 {
     PP_FRAME_ROM(fp, 0x88); (void)fp;
     pp_st_u32(0x80035480u, 1);
-    rom_osInvalDCache(0x80084A50u, 0x1000);
     long n = boot_res_load_by_rom(rom, dst, 0);
     if (n < 0) gc_fatal("boot: LZSS 0x%06X -> 0x%08X: no resource with that ROM offset in the resources folder", rom, dst);
     long c = boot_res_consumed(rom);
@@ -419,7 +419,7 @@ void bsp_sim_thread(u32 arg)
     rom_osCreateMesgQueue(q, 0x8017A4B8u, 8);
     pad_init();
     pp_st_u16(0x801525F0u, 0);
-    race_clock_preset(0);
+    pp_race_clock_preset(0);
     osScAddClient(0x8002E8E8u, fp + 0x38, q);
     for (;;) {
         rom_osRecvMesg(q, fp + 0x34, 1);
@@ -469,7 +469,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
                                    : (u32)heap_alloc(arena, size);
         pp_st_u32(s + 0xC, p);
         pp_st_u32(s + 8, pp_heap_block_size(pp_ld_u32(s + 0xC)));
-        res_slot_type_init(i);
+        pp_res_slot_type_init(i);
         slot = i;
         break;
     }

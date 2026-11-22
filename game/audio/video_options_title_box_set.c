@@ -20,6 +20,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
@@ -38,15 +39,14 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);        /* rende
 void pp_video_options_title_box_set(void)
 {
     u8 buf[0x4C];
-    u32 q = nat_map_n64(&arr_801461C0[4]);
     s32 half_w, w;
     u32 line;
 
     memset(buf, 0, sizeof buf);
     nat_local_addr(buf, sizeof buf);
-    rom_osRecvMesg(q, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(13);
-    rom_osSendMesg(q, 0, 0);
+    nat_text_lock_give();
     if (video_options.controller_flag != 0) {
         RdlArg args[3];
 

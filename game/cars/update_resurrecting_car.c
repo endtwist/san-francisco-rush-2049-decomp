@@ -23,7 +23,6 @@
 #include "native/nat_track_b5.h"
 #include "rom_calls.h"
 
-#undef update_resurrecting_car /* rom_calls.h: the registry call macro of this function */
 
 void update_resurrecting_car(Car *m);
 

@@ -14,7 +14,6 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef ai_moving_body_slow_factor   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
 #include "physics/movcoll_native.h"

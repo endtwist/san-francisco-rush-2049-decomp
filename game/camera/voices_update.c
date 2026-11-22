@@ -27,10 +27,6 @@
 #include "rom_calls.h"
 void pp_snd_set_mono(u8 value);
 s32 pp_snd_voice_start(rec57_t *voice, f32 volume, f32 pan);
-#undef sndFXCheck                /* the converted synth and voice calls, called directly */
-#undef snd_fx_panning
-#undef snd_fx_surround_pan
-#undef snd_fx_doppler
 #undef voice_request_stop
 
 void pp_voices_update(void);

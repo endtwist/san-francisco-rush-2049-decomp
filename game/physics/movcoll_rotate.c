@@ -20,7 +20,6 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef movcoll_rotate   /* rom_calls.h names the callers' macros; this file defines the functions */
 #undef trk_poly_mat
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"

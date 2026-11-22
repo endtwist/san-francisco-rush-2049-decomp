@@ -31,9 +31,20 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+#undef controller_and_player_input_clear
+void controller_and_player_input_clear(void);
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+void pp_music_start_selected(s32 mode);
+#undef mat3_scale
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+#undef mat3_tilt_x
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 #undef NewMultiBlit
 #undef view_frame_quads_create
 
@@ -126,7 +137,7 @@ void pp_audio_options_setup(void)
         keep = unk_80110660;
         for (k = 0; k < AUDIO_ROWS; k++) {
             if (row_node(k) == -1) {
-                rom_memcpy(nat_map_n64(row_mat(k)), nat_map_n64(&c_identity[0]), 36);
+                memcpy(row_mat(k), identity, sizeof identity);
                 name = res_record_find_by_name(NAT_AT(audio_options_res_names, NAT_AT(audio_options_rows, k).res_name_index).name, 0,
                                                (s32)(s8)(lang.unk_0_0 - 1), 1);
                 flags = audio_options_rows[k].res_name_index == 0 || audio_options_rows[k].res_name_index == 1 ||
@@ -137,23 +148,23 @@ void pp_audio_options_setup(void)
                     NAT_AT(models, id).v3C = keep;
             }
         }
-        pp_scene_node_tex_set((s32)audio_options.rows_8_node, MBOX_FindTexture_Err(nat_map_n64(&unk_8011F6E4.unk_C), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        pp_scene_node_tex_set((s32)audio_options.rows_9_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_14), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(row_mat(9)), nat_map_n64(&c_identity[0]), 36);
+        pp_scene_node_tex_set((s32)audio_options.rows_8_node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(&unk_8011F6E4.unk_C), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)audio_options.rows_9_node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(unk_8011F6E4.unk_14), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        memcpy(row_mat(9), identity, sizeof identity);
         ang = unk_801241C0;
-        mat3_tilt_x(ang, nat_map_n64(row_mat(9)));
+        mat3_tilt_x(ang, (f32 (*)[3])(row_mat(9)));
         audio_options.rows_9_pos_pos[1] = unk_801241C4;
         audio_options.rows_9_pos_pos[2] = 1.0e2f;
         audio_options.rows_9_pos_pos[0] = unk_801241C8;
-        mat3_scale(nat_map_n64(row_mat(9)), nat_map_n64(row_mat(9)), 0.5f);
-        rom_memcpy(nat_map_n64(row_mat(10)), nat_map_n64(&c_identity[0]), 36);
-        mat3_tilt_x(ang, nat_map_n64(row_mat(10)));
+        mat3_scale((const f32 (*)[3])(row_mat(9)), (f32 (*)[3])(row_mat(9)), 0.5f);
+        memcpy(row_mat(10), identity, sizeof identity);
+        mat3_tilt_x(ang, (f32 (*)[3])(row_mat(10)));
         audio_options.rows_10_pos_pos[1] = unk_801241C4;
         audio_options.rows_10_pos_pos[2] = 1.0e2f;
         audio_options.rows_10_pos_pos[0] = unk_801241CC;
-        pp_scene_node_tex_set((s32)audio_options.rows_11_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_18), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(row_mat(11)), nat_map_n64(&c_identity[0]), 36);
-        mat3_tilt_x(ang, nat_map_n64(row_mat(11)));
+        pp_scene_node_tex_set((s32)audio_options.rows_11_node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(unk_8011F6E4.unk_18), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        memcpy(row_mat(11), identity, sizeof identity);
+        mat3_tilt_x(ang, (f32 (*)[3])(row_mat(11)));
         audio_options.rows_11_pos_pos[1] = 115.0f;
         audio_options.rows_11_pos_pos[0] = 0.0f;
         audio_options.rows_11_pos_pos[2] = 2.0e2f;
@@ -177,12 +188,12 @@ void pp_audio_options_setup(void)
         pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D0, 1, 0);
         n = audio_options.song;
         if (n < 12) {
-            sync_entry_register(n, 1);
+            pp_sync_entry_register(n, 1);
         } else if (n == 12) {
             if (gstate & AUDIO_DEBUG_MASK)
-                sync_entry_register(6, 1);
+                pp_sync_entry_register(6, 1);
             else
-                music_start_selected(0);
+                pp_music_start_selected(0);
         }
     }
     audio_options.open = 1;

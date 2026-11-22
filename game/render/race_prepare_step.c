@@ -43,7 +43,6 @@
 #undef split_views_setup_2p_narrow
 #undef view_fog_set
 #undef view_fog_update
-#undef init_view
 #undef controller_and_player_input_clear
 
 SndCmdSlot * pp_snd_cmd_alloc(void);

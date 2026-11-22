@@ -13,12 +13,18 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+#undef mat3_tilt_x
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 s32 pp_text_font_set(s32 selection);
 
 void pp_options_menu_setup(void);
@@ -38,7 +44,6 @@ static s32 player0_pad(void)
 
 void pp_options_menu_setup(void)
 {
-    u32 text_lock = nat_map_n64(&arr_801461C0[4]);
     s32 sp9C;
     s32 i;
     s32 var_v0;
@@ -49,13 +54,13 @@ void pp_options_menu_setup(void)
     f32 temp_f22;
 
     options_80117428.synced = 1;
-    rom_osRecvMesg(text_lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(13);
-    rom_osSendMesg(text_lock, 0, 0);
+    nat_text_lock_give();
     temp_s4 = 210 - pp_text_line_height() * 2;
-    rom_osRecvMesg(text_lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(11);
-    rom_osSendMesg(text_lock, 0, 0);
+    nat_text_lock_give();
     temp_s4_2 = temp_s4 - pp_text_line_height();
     options_menu_80149B84.row_count = 0;
     for (i = 0; i < 14; i++) {
@@ -87,7 +92,7 @@ void pp_options_menu_setup(void)
                 s32 node;
                 s32 flags;
 
-                rom_memcpy(nat_map_n64(row->mat), 0x8011418Cu, 36);
+                memcpy(row->mat, identity, sizeof identity);
                 kind = row->kind;
                 name = res_record_find_by_name(NAT_AT(arr_801164E8, kind), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
                 flags = (kind == 0 || kind == 1 || kind == 2) ? 270336 : 0;
@@ -96,24 +101,24 @@ void pp_options_menu_setup(void)
                 NAT_AT(models, node).v3C = (u32)sp9C;
             }
         }
-        pp_scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, MBOX_FindTexture_Err(0x8012102Cu, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        pp_scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, MBOX_FindTexture_Err(0x80121034u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(arr_8011650C[29].mat), 0x8011418Cu, 36);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x8012102Cu), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121034u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        memcpy(arr_8011650C[29].mat, identity, sizeof identity);
         temp_f20 = unk_80124238;
-        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[29].mat));
+        mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[29].mat));
         temp_f22 = unk_8012423C;
         arr_8011650C[29].pos[1] = temp_f22;
         arr_8011650C[29].pos[2] = 1.0e2f;
         arr_8011650C[29].pos[0] = unk_80124240;
         (mat3_scale)((const f32 (*)[3])arr_8011650C[29].mat, (f32 (*)[3])arr_8011650C[29].mat, 0.5f);
-        rom_memcpy(nat_map_n64(arr_8011650C[30].mat), 0x8011418Cu, 36);
-        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[30].mat));
+        memcpy(arr_8011650C[30].mat, identity, sizeof identity);
+        mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[30].mat));
         arr_8011650C[30].pos[1] = temp_f22;
         arr_8011650C[30].pos[2] = 1.0e2f;
         arr_8011650C[30].pos[0] = unk_80124244;
-        pp_scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, MBOX_FindTexture_Err(0x80121038u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(arr_8011650C[31].mat), 0x8011418Cu, 36);
-        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[31].mat));
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121038u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        memcpy(arr_8011650C[31].mat, identity, sizeof identity);
+        mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[31].mat));
         arr_8011650C[31].pos[1] = 115.0f;
         arr_8011650C[31].pos[0] = 0.0f;
         arr_8011650C[31].pos[2] = 2.0e2f;
@@ -123,14 +128,14 @@ void pp_options_menu_setup(void)
         var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[14]), 1);
     } else {
         options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
-        rom_osRecvMesg(text_lock, 0, 1);
+        nat_text_lock_take();
         pp_text_font_set(13);
-        rom_osSendMesg(text_lock, 0, 0);
+        nat_text_lock_give();
         options_title_box_place();
         temp_s4_3 = (s16)(text_line_height() * 2 + 10);
-        rom_osRecvMesg(text_lock, 0, 1);
+        nat_text_lock_take();
         pp_text_font_set(11);
-        rom_osSendMesg(text_lock, 0, 0);
+        nat_text_lock_give();
         pp_ui_box_create(40, temp_s4_3 - 4, 280, pp_text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
         var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1);
     }

@@ -32,7 +32,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
-#undef pak_note_check_repair   /* rom_calls.h: the registry call macro of this function */
 #undef pak_block_checksum      /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);

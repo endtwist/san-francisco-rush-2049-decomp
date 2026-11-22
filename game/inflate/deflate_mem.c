@@ -28,14 +28,14 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 #include "deflate_native.h"
 #include "deflate_thunk.h"
 #include "rom_calls.h"
-#undef _tr_init       /* converted functions, called directly */
-#undef deflate_slow
+void heap_free(u32 address, s32 tag);
 
 void _tr_init(internal_state *s);
 s32 deflate_slow(internal_state *s);
@@ -67,9 +67,9 @@ static void dm_release(DmRun *run);
 static
 void pp_heap_free_locked(u32 address)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(address, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 /* mem_free: releases a block through heap_free_locked. */

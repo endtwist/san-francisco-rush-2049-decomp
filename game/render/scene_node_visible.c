@@ -13,7 +13,6 @@
 #include "native/nat.h"
 #include "scene_native.h"
 #include "rom_calls.h"
-#undef scene_node_visible   /* rom_calls.h names the registry call; this file defines the function */
 
 s32 scene_node_visible(const ModelRec *node, s32 view);
 

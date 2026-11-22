@@ -44,6 +44,7 @@
 #include "native/nat_args.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void pp_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg);
 
 void bs_create_scheduler(OSSched *sc, u32 stack, s32 pri, u32 mode, u32 fields);
 void bs_main(OSSched *sc);
@@ -123,10 +124,10 @@ void bs_create_scheduler(OSSched *sc, u32 stack, s32 pri, u32 mode, u32 fields)
     osCreateViManager(0xFE);
     osViSetMode((mode & 0xFF) * VI_MODE_SIZE + VI_MODE_TABLE);
     osViBlack(1);
-    rom_osSetEventMesg(4, queue, MSG_SP_DONE);
-    rom_osSetEventMesg(9, queue, MSG_DP_DONE);
-    rom_osSetEventMesg(0xE, queue, MSG_PRE_NMI);
-    rom_osSetEventMesg(0, queue, MSG_COMMAND);
+    pp_osSetEventMesg(4, sc->interrupt_queue, MSG_SP_DONE);
+    pp_osSetEventMesg(9, sc->interrupt_queue, MSG_DP_DONE);
+    pp_osSetEventMesg(0xE, sc->interrupt_queue, MSG_PRE_NMI);
+    pp_osSetEventMesg(0, sc->interrupt_queue, MSG_COMMAND);
     rom_osViSetEvent(queue, MSG_RETRACE, fields & 0xFF);
     osCreateThread(nat_map_n64(sc->thread), 4, SCHEDULER_THREAD_ENTRY, nat_map_n64(sc), stack, pri);
     osStartThread(nat_map_n64(sc->thread));

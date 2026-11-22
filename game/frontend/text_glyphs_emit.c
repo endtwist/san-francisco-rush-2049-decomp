@@ -19,7 +19,6 @@ void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-#undef text_glyphs_emit /* rom_calls.h: the registry call macro of this function */
 
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 

@@ -18,7 +18,6 @@
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef DeathCam                 /* rom_calls.h: the registry call of this function */
 #undef scene_node_pose_set      /* the converted functions, called directly */
 #undef LookInDir
 #undef mat3_mul_vec3

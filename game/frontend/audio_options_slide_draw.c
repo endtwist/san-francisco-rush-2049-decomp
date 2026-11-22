@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
@@ -28,27 +29,27 @@ void pp_text_depth_set(f32 value);
 void (screen_fade_set)(f32 amount);
 
 void pp_audio_options_slide_draw(void);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+s32 pp_text_width(const u8 *str, s16 maxlen);
+u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 _Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
-/* the original's frame (0xF0 bytes): the two halfwords title_pos_calc writes (x at +0xB8, y at +0xBA) and the value text at +0xBC */
-#define XY_SLOT NAT_FRAME_ADDR(0xF0, 0xB8)
-
 static void w2_lock_setup(s32 v)
 {
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(v);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_text_lock_give();
 }
 static void w2_pos(const f32 *node, s16 xy[2])
 {
     (title_pos_calc)(0, node, views[0].rot_0, NULL, xy);
 }
-static void w2_text(s32 x, s32 y, u32 s)
+static void w2_text(s32 x, s32 y, const u8 *s)
 {
-    text_draw((s32)(s16)x, (s32)(s16)y, s);
+    pp_text_draw((s16)x, (s16)y, s);
 }
 static void w2_copy_tint(void)
 {
@@ -61,7 +62,6 @@ static void w2_copy_tint(void)
 void pp_audio_options_slide_draw(void)
 {
     u8 buf[0x35];                 /* the 52 bytes of the original's frame, and a terminator after them for the upper-casing loop */
-    u32 buf_addr;
     s16 out[2];
     s32 i;
     s32 x, y;
@@ -69,7 +69,6 @@ void pp_audio_options_slide_draw(void)
     f32 l28, l26, l24, l22;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, 0x34, 0xF0, 0xBC);
     pp_text_depth_set(0.0f);
     justify_v = 1;
     justify = 0;
@@ -78,8 +77,8 @@ void pp_audio_options_slide_draw(void)
     w2_pos(audio_options.rows_11_pos_pos, out);
     x = out[0];
     y = out[1];
-    w = (u32)text_width(nat_be32(lang_text.strs, 0xD0), -1);
-    w2_text(x - (s32)(w >> 1), y, nat_be32(lang_text.strs, 0xD0));
+    w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xD0), -1);
+    w2_text(x - (s32)(w >> 1), y, nat_str_entry(lang_text.strs, 0xD0));
     w2_lock_setup(0xB);
     l28 = unk_80124828;
     l26 = unk_8012482C;
@@ -88,7 +87,7 @@ void pp_audio_options_slide_draw(void)
     for (i = 0; i < 4; i++) {
         const arr_801102B4_t *row = &arr_801102B4[i];
         f32 v = row->ang;
-        u32 lab;
+        const u8 *lab;
 
         if (l22 < v && v < l24)
             continue;
@@ -106,7 +105,7 @@ void pp_audio_options_slide_draw(void)
         w2_pos(row->pos_30, out);
         x = out[0] - 0x37;
         y = out[1];
-        lab = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4E) * 4u + (u32)i * 4u);
+        lab = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4E) * 4u + (u32)i * 4u);
         w2_text(x, y, lab);
         switch (i) {
         case 0:
@@ -125,19 +124,19 @@ void pp_audio_options_slide_draw(void)
             break;
         case 2: {
             s32 m = audio_options.song;
-            u32 str;
+            const u8 *str;
             if (m == 12)
-                str = nat_be32(lang_text.strs, 0x88);
+                str = nat_str_entry(lang_text.strs, 0x88);
             else if (m == 13)
-                str = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x20) * 4u);
+                str = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x20) * 4u);
             else
-                str = NAT_AT(arr_80110030, m);
-            text_strcpy(buf_addr, str);
+                str = (const u8 *)nat_ptr(NAT_AT(arr_80110030, m));
+            pp_text_strcpy(buf, str);
             break;
         }
         default: {
-            u32 str = nat_be32(lang_text.strings, (u32)(options.music_mode * 4) + (u32)nat_be16(lang_text.header, 0x50) * 4u);
-            text_strcpy(buf_addr, str);
+            const u8 *str = nat_str_entry(lang_text.strings, (u32)(options.music_mode * 4) + (u32)nat_be16(lang_text.header, 0x50) * 4u);
+            pp_text_strcpy(buf, str);
             break;
         }
         }
@@ -148,14 +147,13 @@ void pp_audio_options_slide_draw(void)
         w2_pos(arr_801102B4[i + 4].pos_30, out);
         x = out[0] - 0x23;
         y = out[1];
-        w2_text(x, y, buf_addr);
+        w2_text(x, y, buf);
     }
     justify_v = 3;
     justify = 0;
     (screen_fade_set)(-1.0f);
     w2_copy_tint();
     pp_text_depth_set(-1.0f);
-    nat_local_release(buf);
 }
 
 PPRet pp_thunk_audio_options_slide_draw(const PPArg *a)

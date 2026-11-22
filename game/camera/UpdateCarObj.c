@@ -15,9 +15,6 @@
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef UpdateCarObj             /* rom_calls.h: the registry call of this function */
-#undef car_matrix_frame_scale   /* the converted functions, called directly */
-#undef cam_view_follow
 #undef mat3_mul_vec3
 #undef vec3_mul_mat3
 #undef interpolate

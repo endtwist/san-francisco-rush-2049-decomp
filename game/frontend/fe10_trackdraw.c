@@ -25,7 +25,6 @@
 #include "rom_calls.h"
 #undef title_pos_calc        /* rom_calls.h: the registry call macros of the native callees below */
 #undef screen_fade_set
-#undef blit_hide_set
 #undef RenameBlit
 #undef UpdateBlit
 

@@ -20,8 +20,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_track_b6.h"
 #include "rom_calls.h"
-#undef cam_path_follow   /* rom_calls.h: the registry call of this function */
-#undef cam_view_follow   /* the converted functions, called directly */
 #undef path_point_next
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);

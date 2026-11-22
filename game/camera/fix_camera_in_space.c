@@ -15,7 +15,6 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #undef fix_camera_in_space   /* rom_calls.h: the registry call of this function */
-#undef cam_view_follow       /* the converted function, called directly */
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);

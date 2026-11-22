@@ -29,26 +29,15 @@
 #include "native/nat_thunk.h"
 #include "render/scene_native.h"
 #include "rom_calls.h"
+s32 scene_node_create_for_views(s32 parent, s32 model, s16 view, s32 mask, s32 flags);
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 /* rom_calls.h: the registry calls of the callees that are converted; they are called directly here */
 #undef scene_node_hide
 #undef scene_node_show
-#undef scene_node_release
-#undef scene_node_release_one
 #undef scene_node_pose_set
-#undef scene_node_tex_set
-#undef scene_node_color_set
-#undef scene_node_reparent
-#undef scene_node_fields_1a_1c_set
 #undef car_parts_color_set
-#undef player_state_get
-#undef car_model_ids_lookup
-#undef car_model_build
-#undef car_part_texture_set
-#undef car_paint_palette_build
 #undef car_model_slot_init
 #undef res_record_find_by_name
-#undef text_scale_get
 #undef mat3_scale
 #undef mat3_copy
 #undef mat3_rotate_x
@@ -56,7 +45,6 @@ s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 #undef mat3_rotate_z
 #undef mat3_mul_vec3
 #undef res_slot_release
-#undef stat_race_end
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);

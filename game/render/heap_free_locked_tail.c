@@ -12,9 +12,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
-#undef heap_free     /* rom_calls.h names the registry call; the native heap_free of game/memory/heap_free.c is called directly */
 
 void heap_free(u32 address, s32 tag);
 void heap_free_locked_tail(u32 address);
@@ -23,9 +22,9 @@ void heap_free_locked_tail(u32 address);
  * poisons the block and merges it with free neighbours), a send that gives the lock back. */
 void heap_free_locked_tail(u32 address)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(address, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 PPRet pp_thunk_heap_free_locked_tail(const PPArg *a)

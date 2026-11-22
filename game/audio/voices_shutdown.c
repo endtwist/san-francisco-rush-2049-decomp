@@ -10,16 +10,18 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
+void heap_free(u32 address, s32 tag);
 
 void pp_voices_shutdown(void);
 
 /* frees a heap block (by its N64 address) with the heap lock held */
 static void heap_free_with_lock(u32 block)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(block, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 void pp_voices_shutdown(void)

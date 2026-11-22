@@ -560,7 +560,6 @@ u32 bi_inflate_refill(void)
     p = LD(inptr);
     ST(inend, p + 0x1000);
     ST(st_src, LD(st_src) + 0x1000);
-    rom_osInvalDCache(p, 0x1000);
     rom_osPiStartDma(G_PIMB, 0, 0, LD(st_src), fill, 0x1000, G_MQ);
     ST(inptr, LD(inptr) + 2);
     p = LD(inptr);

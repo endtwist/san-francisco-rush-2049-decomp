@@ -26,10 +26,12 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+void heap_free(u32 address, s32 tag);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);
@@ -136,7 +138,7 @@ const PPPortInfo pp_info_ghost_record_insert = { "ghost_record_insert", 0x800CB7
 static
 void pp_release_handle(GhostHandle *handle)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(nat_map_n64(handle), 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }

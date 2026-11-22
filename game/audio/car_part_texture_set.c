@@ -19,6 +19,11 @@
 #include "nat_frame.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
@@ -50,7 +55,7 @@ void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
     if (tex == -1) {
         scene_node_hide(slot->node, 0, (s32)mask);
     } else {
-        t = MBOX_FindTexture_Err(arr_8011B438[tex], NAT_FRAME_BUF(), 0, (s8)(lang.unk_0_0 - 1), 1);
+        t = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(arr_8011B438[tex]), &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1));
         pp_scene_node_tex_set((s16)slot->node, t, -1);
         scene_node_show(slot->node, 0, (s32)mask);
     }

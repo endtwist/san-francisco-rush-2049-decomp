@@ -15,10 +15,24 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+void pp_text_color_set(s32 mode);
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
+#undef mat3_rotate_y
+void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
+#undef mat3_scale
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
 s32 pp_hud_coin_icons_draw(s32 arg0);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
@@ -42,19 +56,17 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
 {
     s16 xy[2];
     u8 text[8];
-    u32 xy_addr, text_addr;
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    u32 xy_addr;
     s32 p, k;
 
     (void)arg0;
     memset(xy, 0, sizeof xy);
     memset(text, 0, sizeof text);
     xy_addr = nat_frame_local(xy, sizeof xy, FRAME_SIZE, XY_OFF);
-    text_addr = nat_frame_local(text, sizeof text, FRAME_SIZE, TEXT_OFF);
-    text_depth_set(0.0f);
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(nplayers == 1 ? 10 : 12);
-    rom_osSendMesg(lock, 0, 0);
+    pp_text_depth_set(0.0f);
+    nat_text_lock_take();
+    pp_text_font_set(nplayers == 1 ? 10 : 12);
+    nat_text_lock_give();
     justify = 0;
     justify_v = 1;
     if (nplayers > 0) {
@@ -77,8 +89,8 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     NAT_AT(models, icon->handle).scaleB = 10.0f;
                 }
                 sc = num_humans == 1 || num_humans == 2 ? scale_split : scale_default;
-                mat3_scale(nat_map_n64(view), nat_map_n64(&icon->xf), sc);
-                mat3_rotate_y(hud_icon_angle, nat_map_n64(&icon->xf));
+                mat3_scale((const f32 (*)[3])(view), (f32 (*)[3])(&icon->xf), sc);
+                mat3_rotate_y(hud_icon_angle, (f32 (*)[3])(&icon->xf));
                 slot = anchor_of(nplayers, p);
                 xy[0] = (s16)(u16)slot->x;
                 xy[1] = (s16)(u16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
@@ -93,10 +105,10 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     const RdlArg count_args[] = { { 'i', { .i = (s32)player_coin_count(p, k + 1) } }, { 0, { .i = 0 } } };
 
                     pp_text_sprintf(text, &hud_text[TEXT_FMT_COIN_COUNT], count_args);
-                    text_color_set(0);
-                    text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), text_addr);
-                    text_color_set(1);
-                    text_draw(x, y, text_addr);
+                    pp_text_color_set(0);
+                    pp_text_draw((s16)((s32)(s16)(x + 1)), (s16)((s32)(s16)(y + 1)), text);
+                    pp_text_color_set(1);
+                    pp_text_draw((s16)(x), (s16)(y), text);
                 } else {
                     scene_node_hide((u32)(s32)icon->handle, 1, 15);
                 }
@@ -105,9 +117,8 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
         justify = 0;
     }
     justify_v = 3;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     nat_local_release(xy);
-    nat_local_release(text);
     return 1;
 }
 

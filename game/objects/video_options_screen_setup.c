@@ -26,8 +26,17 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+#undef controller_and_player_input_clear
+void controller_and_player_input_clear(void);
+#undef mat3_scale
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+#undef mat3_tilt_x
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 #define VIDEO_HUD_MASK 0x7BFFFFFEu    /* the HUD flag bits that select the full panel */
 #define VIDEO_LIST_FULL 0x8011ACA0u   /* ROM blit lists of the multi-blit */
 #define VIDEO_LIST_SMALL 0x8011ACE8u
@@ -60,7 +69,7 @@ void pp_video_options_screen_setup(void)
         for (k = 0; k < 12; k++) {
             rec = &video_nodes[k];
             if (rec->node == -1) {
-                rom_memcpy(nat_map_n64(&rec->mat[0]), nat_map_n64(&c_identity[0]), 36);
+                memcpy(&rec->mat[0], identity, sizeof identity);
                 s = res_record_find_by_name(NAT_AT(arr_8011A970, rec->kind), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
                 v1 = rec->kind;
                 flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
@@ -69,23 +78,23 @@ void pp_video_options_screen_setup(void)
                 NAT_AT(models, id).v3C = keep;
             }
         }
-        pp_scene_node_tex_set((s32)(s16)video_nodes[8].node, MBOX_FindTexture_Err(VIDEO_TEX_A, out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        pp_scene_node_tex_set((s32)(s16)video_nodes[9].node, MBOX_FindTexture_Err(VIDEO_TEX_B, out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(&video_nodes[9].mat[0]), nat_map_n64(&c_identity[0]), 36);
+        pp_scene_node_tex_set((s32)(s16)video_nodes[8].node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(VIDEO_TEX_A), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)(s16)video_nodes[9].node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(VIDEO_TEX_B), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        memcpy(&video_nodes[9].mat[0], identity, sizeof identity);
         ang = unk_80123DE4;
-        mat3_tilt_x(ang, nat_map_n64(&video_nodes[9].mat[0]));
+        mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[9].mat[0]));
         video_nodes[9].pos[1] = unk_80123DE8;
         video_nodes[9].pos[2] = 1.0e2f;
         video_nodes[9].pos[0] = unk_80123DEC;
-        mat3_scale(nat_map_n64(&video_nodes[9].mat[0]), nat_map_n64(&video_nodes[9].mat[0]), 0.5f);
-        rom_memcpy(nat_map_n64(&video_nodes[10].mat[0]), nat_map_n64(&c_identity[0]), 36);
-        mat3_tilt_x(ang, nat_map_n64(&video_nodes[10].mat[0]));
+        mat3_scale((const f32 (*)[3])(&video_nodes[9].mat[0]), (f32 (*)[3])(&video_nodes[9].mat[0]), 0.5f);
+        memcpy(&video_nodes[10].mat[0], identity, sizeof identity);
+        mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[10].mat[0]));
         video_nodes[10].pos[1] = unk_80123DE8;
         video_nodes[10].pos[2] = 1.0e2f;
         video_nodes[10].pos[0] = unk_80123DF0;
-        pp_scene_node_tex_set((s32)(s16)video_nodes[11].node, MBOX_FindTexture_Err(VIDEO_TEX_C, out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(&video_nodes[11].mat[0]), nat_map_n64(&c_identity[0]), 36);
-        mat3_tilt_x(ang, nat_map_n64(&video_nodes[11].mat[0]));
+        pp_scene_node_tex_set((s32)(s16)video_nodes[11].node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(VIDEO_TEX_C), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        memcpy(&video_nodes[11].mat[0], identity, sizeof identity);
+        mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[11].mat[0]));
         video_nodes[11].pos[1] = 115.0f;
         video_nodes[11].pos[0] = 0.0f;
         video_nodes[11].pos[2] = 2.0e2f;

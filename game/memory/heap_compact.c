@@ -19,8 +19,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
+void heap_free(u32 address, s32 tag);
 
 void pp_heap_compact(Heap *hint);
 
@@ -38,7 +39,7 @@ void pp_heap_compact(Heap *hint)
     s32 adjacent;
     u32 size;
     u32 difference;
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap = hint != NULL ? hint : nat_heap_default();
     block = heap->first;
     while (block != NULL) {
@@ -114,7 +115,7 @@ void pp_heap_compact(Heap *hint)
         }
         block = after;
     }
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 PPRet pp_thunk_heap_compact(const PPArg *a)

@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
@@ -45,17 +46,14 @@ s32 pp_unl_bitcount(u32 x, u8 n);
 #define RDL_S(str) { 'p', { .p = (str) } }
 #define RDL_END { 0, { .i = 0 } }
 
-/* the text drawing lock: osRecvMesg / osSendMesg on the queue the text routines share (the queue is not a typed object of the model yet) */
-static inline u32 text_lock_queue(void) { return nat_map_n64(&arr_801461C0[4]); }
-
 /* a font selection made under the lock */
 static inline s32 font_locked(s32 font)
 {
     s32 v;
 
-    rom_osRecvMesg(text_lock_queue(), 0, 1);
+    nat_text_lock_take();
     v = pp_text_font_set(font);
-    rom_osSendMesg(text_lock_queue(), 0, 0);
+    nat_text_lock_give();
     return v;
 }
 

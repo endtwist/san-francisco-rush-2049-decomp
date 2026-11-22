@@ -18,18 +18,18 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     Heap *owner = nat_heap_find(address);
     Block *block = nat_heap_block_find(owner, address, 0);
     if (block->owner != NULL) {
-        rom_osSendMesg(0x80152770u, 0, 0);
+        nat_heap_lock_give();
         return;
     }
     if (decrement) {
@@ -39,7 +39,7 @@ void pp_heap_block_use_count_adjust(u32 address, s32 decrement)
         if (block->lock < 255)
             block->lock++;
     }
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 PPRet pp_thunk_heap_block_use_count_adjust(const PPArg *a)

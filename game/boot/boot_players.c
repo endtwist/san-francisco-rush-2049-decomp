@@ -50,6 +50,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#undef scene_node_hide
+#undef scene_node_show
+#undef scene_node_free
+#undef viewport_fullscreen_set
+#undef RemoveBlit
+#undef controller_and_player_input_clear
 
 /* the callees (native, typed) */
 s8 pp_pak_enabled_get(s32 port);

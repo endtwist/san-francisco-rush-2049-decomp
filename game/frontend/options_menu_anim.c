@@ -19,8 +19,20 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
+#undef mat3_scale
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+#undef mat3_tilt_x
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
+#undef mat3_turn_z
+void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 void pp_options_menu_anim(void);
 
 /* NOTE: string "BUTTON": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121058 */
@@ -73,7 +85,7 @@ void pp_options_menu_anim(void)
     sel->ang = sel->ang + 6.2831855f * tick_dt;
     if (6.2831855f < sel->ang)
         sel->ang = sel->ang - 6.2831855f;
-    rom_memcpy(nat_map_n64(sel->mat), 0x8011418Cu, 36);
+    memcpy(sel->mat, identity, sizeof identity);
     sel->pos[0] = -1.6e2f;
     sel->pos[2] = 225.0f;
     sel_y = 75.0f - ((f32)n * 165.0f) / (f32)(options_menu_80149B84.row_count - 1);
@@ -98,9 +110,9 @@ void pp_options_menu_anim(void)
             options_menu_8015273C.row_speed = 1.8e2f;
         }
     }
-    mat3_turn_z(sel->ang, nat_map_n64(sel->mat));
-    mat3_tilt_x(1.5707964f, nat_map_n64(sel->mat));
-    mat3_scale(nat_map_n64(sel->mat), nat_map_n64(sel->mat), 0.4f);
+    mat3_turn_z(sel->ang, (f32 (*)[3])(sel->mat));
+    mat3_tilt_x(1.5707964f, (f32 (*)[3])(sel->mat));
+    mat3_scale((const f32 (*)[3])(sel->mat), (f32 (*)[3])(sel->mat), 0.4f);
     yi = pp_f2i_s32(sel_y * 1.33f + (f32)(n * 40));
     for (i = 0; i < 14; i++) {
         arr_8011650C_t *row = &arr_8011650C[i];
@@ -122,8 +134,8 @@ void pp_options_menu_anim(void)
                 row->ang = 0.0f;
         }
         row2->ang = row->ang;
-        rom_memcpy(nat_map_n64(row->mat), 0x8011418Cu, 36);
-        rom_memcpy(nat_map_n64(row2->mat), 0x8011418Cu, 36);
+        memcpy(row->mat, identity, sizeof identity);
+        memcpy(row2->mat, identity, sizeof identity);
         pos_copy_to_frame(row);
         row->pos[0] = -9.0e1f;
         row->pos[1] = (f32)yi;
@@ -147,12 +159,12 @@ void pp_options_menu_anim(void)
         row2->pos[0] = 1.5e2f;
         row2->pos[1] = (row->pos[1] * 31.0f) / 3.0e1f;
         row2->pos[2] = 3.1e2f;
-        mat3_tilt_x(row->ang - 1.5707964f, nat_map_n64(row->mat));
-        mat3_tilt_x(row2->ang - 1.5707964f, nat_map_n64(row2->mat));
+        mat3_tilt_x(row->ang - 1.5707964f, (f32 (*)[3])(row->mat));
+        mat3_tilt_x(row2->ang - 1.5707964f, (f32 (*)[3])(row2->mat));
         if (1.5707964f < row->ang)
-            name = MBOX_FindTexture_Err(0x80121048u, nat_map_n64(NAT_FRAME_SLOT(FRAME, SLOT_ERR)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121048u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
         else
-            name = MBOX_FindTexture_Err(0x80121058u, nat_map_n64(NAT_FRAME_SLOT(FRAME, SLOT_ERR)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121058u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
         pp_scene_node_tex_set((s16)row->handle, name, -1);
         pp_scene_node_tex_set((s16)row2->handle, name, -1);
         if (1.4e2f < row->pos[1] || row->pos[1] < -1.6e2f)

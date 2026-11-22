@@ -18,7 +18,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef pak_dirty_mark   /* the native function (game/save/pak_dirty_mark.c) is called directly */
 
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);

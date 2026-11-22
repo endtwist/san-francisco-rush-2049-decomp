@@ -13,6 +13,11 @@
 #include "boot.h"
 #include "rom_calls.h"
 #include "state.h"
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void pp_audio_init(u32 a0, u32 a1, u32 a2);
+void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
+s32 pp_highest_set_bit(s32 arg0);
+void voice_manager_shutdown(void);
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -48,7 +53,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         rom_osCreateMesgQueue(0x80142728u, 0x80142768u, 1);
         rom_osSendMesg(0x80142728u, 0, 0);
     }
-    audio_init(a0 & 0xFF, n1, n2);
+    pp_audio_init(a0 & 0xFF, n1, n2);
     if (pp_ld_u32(fp + 0x38) == 0) {
         osCreateThread(0x80034F00u, 10, 0x800992ACu, 0, 0x800339F0u, 10);
         osStartThread(0x80034F00u);
@@ -63,7 +68,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     }
     u32 pool = heap_alloc(0, LD(snd_sources.capacity) * 0x44);
     ST(snd_sources.table, pool);
-    heap_block_use_count_adjust(pool, 0);
+    pp_heap_block_use_count_adjust(pool, 0);
     s32 n = LD(snd_sources.capacity);
     const u32 l1 = 0x80143FF8u;
     list_head_init(l1);
@@ -71,7 +76,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     list_head_init(0x80144C50u);
     u32 pool2 = heap_alloc(0, n * 3 * 4);
     ST(snd_priority_tree.nodes, pool2);
-    heap_block_use_count_adjust(pool2, 0);
+    pp_heap_block_use_count_adjust(pool2, 0);
     pp_st_u32(0x80143F58u, 0x8009539Cu);
     ST(snd_priority_tree.root, 0);
     pp_st_u32(0x80143F58u + 4, 0);
@@ -91,7 +96,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         } while (i < vcount);
         i = 0;
     }
-    s32 sh = highest_set_bit(vcount);
+    s32 sh = pp_highest_set_bit(vcount);
     s32 lim = 1 << sh;
     ST(snd_handle.serial_shift, sh);
     if (lim < LD(snd_sources.capacity)) {
@@ -102,7 +107,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     ST(snd_handle.index_mask, lim - 1);
     u32 pool3 = heap_alloc(0, 0x168);
     ST(g_events.pool, pool3);
-    heap_block_use_count_adjust(pool3, 0);
+    pp_heap_block_use_count_adjust(pool3, 0);
     const u32 l3 = 0x80149808u;
     list_head_init(l3);
     list_head_init(0x80149860u);
@@ -113,6 +118,6 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         pp_st_u8(LD(g_events.pool) + off + 0xD, 0);
         list_insert_before(l3, off + LD(g_events.pool), LD(event_free_list.head));
     }
-    snd_listener_voice_pools_init(a3, s4, f5, f6, s7);
+    pp_snd_listener_voice_pools_init(a3, s4, f5, f6, s7);
     pp_st_u8(0x8011023Cu, 1);
 }

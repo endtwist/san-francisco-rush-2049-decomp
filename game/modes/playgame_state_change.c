@@ -30,12 +30,12 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
-#undef heap_alloc_at
-#undef heap_free
+s8 pp_text_spacing_set(s8 value);
 #undef player_cleanup_slots
 #undef view_fog_set
 
@@ -87,9 +87,9 @@ static void pp_overlay_b_load(void)
 
 static void overlay_release(void)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(OVERLAY_BASE, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 /* display_enable @ 0x800C8FA4 (private copy) */
@@ -238,7 +238,7 @@ static s32 pp_text_font_set(s32 selection)
         pp_text_font_tables_refresh(old != selection);
     }
     if (selection == 0)
-        text_spacing_set(1);
+        pp_text_spacing_set(1);
     return old;
 }
 
@@ -411,15 +411,15 @@ void pp_playgame_state_change(void)
                     pp_font_size_set(3);
                     pp_font_size_set(9);
                     pp_font_size_set(8);
-                    rom_osRecvMesg(0x801461D0u, 0, 1);
+                    nat_text_lock_take();
                     pp_text_font_set(5);
-                    rom_osSendMesg(0x801461D0u, 0, 0);
-                    rom_osRecvMesg(0x801461D0u, 0, 1);
+                    nat_text_lock_give();
+                    nat_text_lock_take();
                     pp_text_font_set(6);
-                    rom_osSendMesg(0x801461D0u, 0, 0);
-                    rom_osRecvMesg(0x801461D0u, 0, 1);
+                    nat_text_lock_give();
+                    nat_text_lock_take();
                     pp_text_font_set(7);
-                    rom_osSendMesg(0x801461D0u, 0, 0);
+                    nat_text_lock_give();
                 }
                 pp_player_mode_set(-1, 0);
                 state = (s32)gstate;

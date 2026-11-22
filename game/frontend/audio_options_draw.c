@@ -14,12 +14,15 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
+#undef screen_fade_set
+void screen_fade_set(f32 amount);
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
@@ -27,33 +30,32 @@ void pp_text_depth_set(f32 value);
 s16 pp_text_line_height(void);
 void (screen_fade_set)(f32 amount);
 
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+s32 pp_text_width(const u8 *str, s16 maxlen);
+u8 *pp_text_strcpy(u8 *destination, const u8 *source);
+
 s32 pp_audio_options_draw(Blit *blt);
 void pp_audio_options_slide_draw(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
-/* the original's frame is 0x120 bytes; the text buffer is its slot at +0xEC (52 bytes, up to the saved column at +0x118) */
-#define FRAME_SIZE 0x120u
-#define BUF_OFF 0xECu
 #define BUF_LEN 0x34
 
-static void font_lock_set(u32 lock, s32 v)
+static void font_lock_set(s32 v)
 {
-    rom_osRecvMesg(lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
+    nat_text_lock_give();
 }
-static u32 width(u32 s) { return (u32)text_width(s, -1); }
-static u32 str(u32 off) { return nat_map_n64(nat_str_entry(lang_text.strs, off)); }
-static u32 tbl(u32 idxoff, u32 k)
+static u32 width(const u8 *s) { return (u32)pp_text_width(s, -1); }
+static const u8 *str(u32 off) { return nat_str_entry(lang_text.strs, off); }
+static const u8 *tbl(u32 idxoff, u32 k)
 {
-    return nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idxoff) * 4u + k * 4u));
+    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idxoff) * 4u + k * 4u);
 }
 
 s32 pp_audio_options_draw(Blit *blt)
 {
     u8 buf[BUF_LEN + 1];
-    u32 buf_addr;
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s32 y, cx, row;
 
     if (audio_options.rows_built == 1) {
@@ -61,26 +63,25 @@ s32 pp_audio_options_draw(Blit *blt)
         return 1;
     }
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, BUF_LEN, FRAME_SIZE, BUF_OFF);
     pp_text_depth_set(0.0f);
-    font_lock_set(lock, 13);
+    font_lock_set(13);
     pp_text_color_set(1);
     if ((gstate & 0x7C0000u) && audio_options.controller_flag != 0) {
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_audio_title, args);
-        text_draw((u32)(s32)(s16)(0xA0 - (width(buf_addr) >> 1)), 10, buf_addr);
+        pp_text_draw((s16)(0xA0 - (width(buf) >> 1)), 10, buf);
     } else {
         u32 w = width(str(0xD0));
 
-        text_draw((u32)(s32)(s16)(0xA0 - (w >> 1)), 10, str(0xD0));
+        pp_text_draw((s16)(0xA0 - (w >> 1)), 10, str(0xD0));
     }
     y = pp_text_line_height() * 2 + 10;
-    font_lock_set(lock, 10);
+    font_lock_set(10);
     cx = audio_options.layout_value_x;
     for (row = 0; row != 4; row++) {
         s32 xv = (s16)(cx + 5), xl = (s16)(cx - 5);
-        u32 label = tbl(0x4E, (u32)row);
+        const u8 *label = tbl(0x4E, (u32)row);
         u32 w;
         s32 yy;
         u8 *p;
@@ -88,7 +89,7 @@ s32 pp_audio_options_draw(Blit *blt)
         pp_text_color_set(row == audio_options.selected_row ? 0x16 : 1);
         w = width(label);
         yy = (s16)y;
-        text_draw((u32)(s32)(s16)((u32)xl - w), (u32)yy, label);
+        pp_text_draw((s16)((u32)xl - w), (s16)yy, label);
         switch (row) {
         case 0:
             {
@@ -106,19 +107,19 @@ s32 pp_audio_options_draw(Blit *blt)
             break;
         case 2: {
             s32 v = audio_options.song;
-            u32 s;
+            const u8 *s;
 
             if (v == 12)
                 s = str(0x88);
             else if (v == 13)
                 s = tbl(0x20, 0);
             else
-                s = NAT_AT(arr_80110030, v);
-            text_strcpy(buf_addr, s);
+                s = (const u8 *)nat_ptr(NAT_AT(arr_80110030, v));
+            pp_text_strcpy(buf, s);
             break;
         }
         default:
-            text_strcpy(buf_addr, tbl(0x50, (u32)(s32)options.music_mode));
+            pp_text_strcpy(buf, tbl(0x50, (u32)(s32)options.music_mode));
             break;
         }
         for (p = buf; *p != 0; p++) {
@@ -126,14 +127,13 @@ s32 pp_audio_options_draw(Blit *blt)
 
             *p = ch >= 0x61 && ch < 0x7B ? (u8)(ch ^ 0x20) : ch;
         }
-        text_draw((u32)(s32)(s16)xv, (u32)yy, buf_addr);
+        pp_text_draw((s16)xv, (s16)yy, buf);
         y += pp_text_line_height();
     }
     (screen_fade_set)(-1.0f);
     text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
     text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
     pp_text_depth_set(-1.0f);
-    nat_local_release(buf);
     return 1;
 }
 

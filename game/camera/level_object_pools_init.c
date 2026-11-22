@@ -27,7 +27,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef level_object_pools_init   /* rom_calls.h: the registry call of this function */
 #undef camera_list_clear         /* the converted function, called directly */
 #undef pool_linked_list_init     /* folded into the helpers below (the same free list) */
 

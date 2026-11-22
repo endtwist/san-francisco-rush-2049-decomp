@@ -16,10 +16,8 @@
 #include "native/nat.h"
 #include "native/nat_heap.h"
 #include "rom_calls.h"
-#undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
 #undef heap_block_find
 #undef heap_block_alloc
-#undef heap_alloc_at
 #undef heap_init
 
 void heap_free(u32 address, s32 tag);

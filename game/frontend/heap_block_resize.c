@@ -9,7 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 
 void pp_heap_block_resize(u32 address, u32 desired);
@@ -41,7 +41,7 @@ void pp_heap_block_resize(u32 address, u32 desired)
     Block *moved;
     u32 size;
 
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     desired = (desired + 31) & ~31u;
     heap = nat_heap_find(address);
     block = nat_heap_block_find(heap, address, 0);
@@ -105,7 +105,7 @@ void pp_heap_block_resize(u32 address, u32 desired)
         }
         block->size = desired;
     }
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 PPRet pp_thunk_heap_block_resize(const PPArg *a)

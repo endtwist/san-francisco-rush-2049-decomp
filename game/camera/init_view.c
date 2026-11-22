@@ -17,9 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef init_view              /* rom_calls.h: the registry call of this function */
 #undef init_view3             /* the converted functions, called directly */
-#undef init_steady_move_cam
 
 void init_view3(CarData *gc);
 void init_steady_move_cam(CarData *car);

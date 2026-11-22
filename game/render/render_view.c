@@ -39,13 +39,6 @@
 #include "scene_native.h"
 #include "rom_calls.h"
 
-#undef render_view   /* rom_calls.h names the registry call; this file defines the function */
-#undef scene_walk
-#undef render_display_list
-#undef guOrtho
-#undef guPerspective
-#undef guLookAtF
-#undef guMtxIdent
 #undef mat3_copy
 #undef mat3_rotate_z
 #undef vec3_mul_mat3

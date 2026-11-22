@@ -16,8 +16,6 @@
 #include "native/nat.h"
 #include "native/profile_types.h"
 #include "rom_calls.h"
-#undef init_steady_move_cam   /* rom_calls.h: the registry call of this function */
-#undef steady_move_cam        /* the converted function, called directly */
 
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
 void init_steady_move_cam(CarData *car);

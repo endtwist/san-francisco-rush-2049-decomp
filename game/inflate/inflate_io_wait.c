@@ -39,7 +39,6 @@ u32 pp_inflate_io_wait(void)
         fill = 0x80084A50u;
         next = 0x80085A50u;
     }
-    rom_osInvalDCache(fill, 4096);
     rom_osPiStartDma(0x80035488u, 0, 0, gLzssSrc, fill, 4096, 0x80035428u);
     gLzssSrc += 4096;
     gLzssToggle ^= 1;

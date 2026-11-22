@@ -11,7 +11,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef mat3_rows_rotate_y   /* rom_calls.h names the registry call; this file defines the function */
 
 void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);
 

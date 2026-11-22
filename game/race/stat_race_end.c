@@ -17,10 +17,9 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 
-#undef stat_race_end /* rom_calls.h: the registry call macro of this function */
 
 void stat_race_end(s32 index);
 
@@ -114,9 +113,9 @@ void stat_race_end(s32 index)
 {
     u32 address = nat_map_n64(car_model_slots[nat_idx(index + 3, 32)].data);
 
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free_block(address, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 PPRet pp_thunk_stat_race_end(const PPArg *a)

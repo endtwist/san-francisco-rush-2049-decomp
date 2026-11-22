@@ -39,6 +39,7 @@
 #include "native/nat.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
+void pp_ghost_load_inflate(PakEntrySlot *h);
 void pp_heap_block_relocate(u32 addr);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
@@ -65,7 +66,7 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
     if (ghost_image(o) != NULL) {
         if (o->note == NULL) {
             if (back) {
-                ghost_load_inflate(nat_map_n64(h));
+                pp_ghost_load_inflate(h);
             }
             return 1;
         }
@@ -82,7 +83,7 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
         return 0;
     }
     if (back) {
-        ghost_load_inflate(nat_map_n64(h));
+        pp_ghost_load_inflate(h);
     }
     if (select) {
         pp_heap_block_resize(nat_map_n64(ghost_image(o)), 88);

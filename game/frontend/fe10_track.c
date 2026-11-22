@@ -26,7 +26,6 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 
-#undef scene_node_release_one
 #undef RemoveBlit
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);

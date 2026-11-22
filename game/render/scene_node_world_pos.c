@@ -13,7 +13,6 @@
 #include "scene_native.h"
 #include "thunk_words.h"
 #include "rom_calls.h"
-#undef scene_node_world_pos   /* rom_calls.h names the registry call; this file defines the function */
 
 void scene_node_world_pos(f32 *out, s32 node);
 
