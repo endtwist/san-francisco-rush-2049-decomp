@@ -17,11 +17,9 @@
 #include <stdio.h>
 #include <math.h>
 
-/* game/physics/helpers.c: ROM-exact libultra __sinf/__cosf (validated
- * there on 75,023 inputs; re-validated in shim_oracle.c). Linked from
- * libgamecore.a (physics) or $(BUILD)/host/physics/helpers.o. */
-float gc_rom_sinf(float x);
-float gc_rom_cosf(float x);
+/* game/native/nat_host.c: libultra __sinf / __cosf bit for bit */
+float nat_rom_sinf(float x);
+float nat_rom_cosf(float x);
 /* game/core: cache maintenance is a no-op on the host */
 void osWritebackDCache(void *p, s32 len);
 
@@ -125,8 +123,8 @@ s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
 }
 
 /* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> game/physics */
-static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_sinf(a[0].v.f); return r; }
-static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_cosf(a[0].v.f); return r; }
+static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_sinf(a[0].v.f); return r; }
+static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_cosf(a[0].v.f); return r; }
 /* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
  * IEEE single-precision square root. Callers: s3d_emitter_calc (wave2/musyx override pp_call) and
  * inline jal sites in the game image (core12). */

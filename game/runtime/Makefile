@@ -73,13 +73,13 @@ PROD_REG_OBJ   := $(BUILD)/obj/merge/registry_prod.o
 # libc/libm/libultra callees of the ports: a shim table consulted by the
 # production pp_unported_call (shims/pp_shim_fallback.c) before the
 # unchanged loud stub, which is pp_fallback_stub.c compiled under the name
-# pp_stub_unported_call. gc_rom_sinf/gc_rom_cosf come from game/physics
-# (libgamecore.a, or SHIM_DEPS below for the stand-alone tests).
+# pp_stub_unported_call. __sinf / __cosf are nat_rom_sinf / nat_rom_cosf (game/native/nat_host.c). SHIM_DEPS: the port
+# objects the stand-alone tests link besides libgamecore.a.
 SHIM_GEN_SRCS := $(patsubst $(ROOT)/%,%,$(sort $(wildcard $(ROOT)/shims/gen/*.c)))
 SHIM_SRCS := shims/shims.c $(SHIM_GEN_SRCS)
 SHIM_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(SHIM_SRCS))
 SHIM_FALLBACK_OBJS := $(BUILD)/obj/shims/pp_shim_fallback.o $(BUILD)/obj/rt/pp_fallback_stub_inner.o
-SHIM_DEPS := $(BUILD)/host/physics/helpers.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.c $(GC)/physics/pa_input_smooth.c $(GC)/physics/pa_pre_sub.c $(GC)/physics/physics_host.c)
+SHIM_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.c $(GC)/physics/pa_input_smooth.c $(GC)/physics/pa_pre_sub.c)
 
 # hand-port adapters: every <subsystem>/<key>_adapters.c of HAND_ADAPTERS is compiled in
 # and its hand_<key>_register() is called by pp_hand_install() through hand_discovered.c (same order as

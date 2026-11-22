@@ -27,7 +27,7 @@ import os, re, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 GC = os.path.abspath(os.path.join(HERE, '..', '..'))
 DIRS = [os.path.join(GC, 'physics'), os.path.join(GC, 'ai')]
-SKIP_FILES = {'test_physics.c'}           # the legacy fixture-replay test (test code)
+SKIP_FILES = set()
 SKIP_DIRS = {'test', 'tools', 'fixtures', 'upstream'}
 
 FLOAT = re.compile(r'(?<![\w.])((?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?)([fF]?)(?![\w.])')

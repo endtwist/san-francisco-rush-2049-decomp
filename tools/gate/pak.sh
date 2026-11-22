@@ -42,8 +42,8 @@ bad() { summary+="FAIL  $1"$'\n'; fails=$((fails+1)); }
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function $GC_RT_IFLAGS -I$GC/core -I$GC/boot -I$GC"
 SRCS=$(sed -n 's/^SRCS="\(.*\)"$/\1/p' "$ROOT/tools/playable/run" | sed "s#\$GC#$GC#g; s#\$HERE/run.c#$ROOT/tools/gate/pak_selftest.c#")
 if cc $CF -o "$OUT/pak_selftest" $SRCS "$GC_BUILD_DIR/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
-      "$GC/physics/helpers.c" "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
-      "$GC/physics/physics_host.c" -lz -lm -lpthread 2> "$OUT/selftest_build.log"; then
+      "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
+      -lz -lm -lpthread 2> "$OUT/selftest_build.log"; then
   "$OUT/pak_selftest" "$OUT/st" 2>/dev/null | grep -v '^hand:' > "$OUT/selftest.log"
   last=$(tail -1 "$OUT/selftest.log")
   case "$last" in PASS*) ok "selftest: ${last#PASS }";; *) bad "selftest: $last (see $OUT/selftest.log)";; esac

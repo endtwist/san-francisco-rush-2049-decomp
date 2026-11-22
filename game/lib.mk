@@ -61,14 +61,6 @@ LIB_SRCS := \
   frontend/fe10_trackframe.c \
   frontend/fe10_tracksetup.c \
   frontend/fe10_video.c \
-  objects/anim_path.c \
-  objects/objmath.c \
-  objects/texanim.c \
-  physics/ai_driver.c \
-  physics/car_engine.c \
-  physics/car_integrate.c \
-  physics/car_prephase.c \
-  physics/helpers.c \
   physics/pa_contact_impulse.c \
   physics/pa_face_contact.c \
   physics/pa_flag_reset.c \
@@ -85,7 +77,6 @@ LIB_SRCS := \
   physics/pa_pre_sub.c \
   physics/pa_wheel_force.c \
   physics/pa_wheel_pre_pass.c \
-  physics/physics_host.c \
   race/branch.c \
   race/drone_catchup.c \
   race/load_frame.c \

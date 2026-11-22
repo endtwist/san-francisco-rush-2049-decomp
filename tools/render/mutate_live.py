@@ -44,8 +44,8 @@ CASES = os.path.join(ROOT, 'tools/render/cases_live.txt')
 CF = ['-O1', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
       '-I' + PRT, '-I' + os.path.join(GCT, 'core'),
       '-I' + GCT, '-I' + os.path.join(GCT, 'render')]
-PHOST = [os.path.join(PB, 'host', x) for x in ('core/core.o', 'core/os_shim.o', 'physics/helpers.o', 'physics/pa_flag_reset.o',
-                                               'physics/pa_input_smooth.o', 'physics/pa_pre_sub.o', 'physics/physics_host.o')]
+PHOST = [os.path.join(PB, 'host', x) for x in ('core/core.o', 'core/os_shim.o', 'physics/pa_flag_reset.o',
+                                               'physics/pa_input_smooth.o', 'physics/pa_pre_sub.o')]
 
 
 def sh(cmd, **kw):
