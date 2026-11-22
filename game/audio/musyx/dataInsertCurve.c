@@ -14,6 +14,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataInsertCurve(u16 id, u32 payload);
 
@@ -23,7 +25,7 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
     s32 j;
     CurveEntry *entry;
     MX_CHECK_COUNT(data_registry_800385A0.curve_count, curve_table);
-    hwDisableIrq();
+    pp_hwDisableIrq();
     for (i = 0; i < data_registry_800385A0.curve_count && curve_table[i].id < id; ++i) {}
     if (i < data_registry_800385A0.curve_count) {
         entry = &curve_table[i];
@@ -34,11 +36,11 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
                 }
                 data_registry_800385A0.curve_count = data_registry_800385A0.curve_count + 1;
             } else {
-                hwEnableIrq();
+                pp_hwEnableIrq();
                 return 0;
             }
         } else {
-            hwEnableIrq();
+            pp_hwEnableIrq();
             entry->references = (u16)(entry->references + 1);
             return 0;
         }
@@ -47,13 +49,13 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
         entry = &curve_table[i];
         data_registry_800385A0.curve_count = data_registry_800385A0.curve_count + 1;
     } else {
-        hwEnableIrq();
+        pp_hwEnableIrq();
         return 0;
     }
     entry->payload = payload;
     entry->id = id;
     entry->references = 1;
-    hwEnableIrq();
+    pp_hwEnableIrq();
     return 1;
 }
 

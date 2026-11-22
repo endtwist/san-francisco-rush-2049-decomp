@@ -11,6 +11,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataRemoveFX(u16 id);
 
@@ -21,12 +23,12 @@ s32 pp_dataRemoveFX(u16 id)
     assert(data_registry_80042228.fx_count <= MX_COUNT(arr_80042230));
     for (i = 0; i < data_registry_80042228.fx_count && id != arr_80042230[i].id; i++) {}
     if (i != data_registry_80042228.fx_count) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         for (j = i + 1; j < data_registry_80042228.fx_count; j++) {
             arr_80042230[j - 1] = arr_80042230[j];
         }
         data_registry_80042228.fx_count = data_registry_80042228.fx_count - 1;
-        hwEnableIrq();
+        pp_hwEnableIrq();
         return 1;
     }
     return 0;

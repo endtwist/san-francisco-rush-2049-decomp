@@ -199,9 +199,3 @@ void pp_ai_steer_target(s32 n_in)
             base[k] = raw[k];
     }
 }
-
-/* the registry entry: the car's slot as a register value */
-void ai_steer_target(u32 a_n)
-{
-    pp_ai_steer_target((s16)a_n);
-}

@@ -21,6 +21,11 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 
+#undef effect_node_free
+#undef scene_node_free
+
+void effect_node_free(EffectNode *node, s32 unlink);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode);
 
 /* The model record the node drives is a heap record behind the untyped link: it is made at its N64 address (TexAnimModel, spec). */
@@ -43,12 +48,12 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
             const ObjectModel *kind;
             kind = &NAT_AT(object_models, m->type);
             if (kind->flags & 4096) {
-                effect_node_free(nat_map_n64(obj), 1);
+                effect_node_free(obj, 1);
                 return;
             }
             if (kind->flags & 8192) {
                 scene_node_free(m->id, 0, 0);
-                effect_node_free(nat_map_n64(obj), 1);
+                effect_node_free(obj, 1);
                 return;
             }
             obj->count = 0;
@@ -62,7 +67,7 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
         }
         return;
     }
-    effect_node_free(nat_map_n64(obj), 1);
+    effect_node_free(obj, 1);
 }
 
 PPRet pp_thunk_effect_node_texture_anim_step(const PPArg *a)

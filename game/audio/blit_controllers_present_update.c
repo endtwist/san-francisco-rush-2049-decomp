@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_UpdateBlit(Blit *spr);
 
 s32 pp_blit_controllers_present_update(Blit *spr);
 
@@ -25,7 +26,7 @@ s32 pp_blit_controllers_present_update(Blit *spr)
     }
     if (flag != spr->hide) {
         spr->hide = (s8)flag;
-        UpdateBlit(nat_map_n64(spr));
+        pp_UpdateBlit(spr);
     }
     return 1;
 }

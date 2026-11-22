@@ -28,7 +28,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "audio/snd_layer.h"
 #include "rom_calls.h"
+void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void pp_snd_volume_set(s32 h, f32 opacity);
+void pp_player_conditional_check(SndLayerRef layer, s32 arg1);
+s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
 f32 pp_rand_float_max(f32 max);
 s32 pp_voice_is_playing(s32 h);
 
@@ -41,7 +47,7 @@ void pp_car_engine_sound_update(Car *vehicle);
 static void pp_eng_volume(s32 handle, f32 value)
 {
     rom_osRecvMesg(0x80142728u, 0, 1);
-    snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
+    pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
     rom_osSendMesg(0x80142728u, 0, 0);
 }
 
@@ -93,22 +99,19 @@ void pp_car_engine_sound_update(Car *vehicle)
             }
             if (pitch != set->level[i]) {
                 set->level[i] = pitch;
-                snd_volume_set(set->handle[i], pitch);
+                pp_snd_volume_set(set->handle[i], pitch);
             }
         } else {
-            const u32 ref = nat_map_n64(&unk_801141B0);
-            const u32 pos = nat_map_n64(&vehicle->RWR);
-
             pitch = pitch * 0.75f;
             if (gstate & GSTATE_RACE_RUNNING) {
                 if (set->extra_handle != -1)
-                    player_conditional_check(nat_map_n64(&set->extra_handle), 1);
+                    pp_player_conditional_check(snd_layer_extra(set), 1);
             } else if (0.75f < (f32)(s32)unk_80152032) {
                 if (set->extra_handle == -1 || pp_voice_is_playing(set->extra_handle) == 0) {
                     if (pp_f2i_s32(pp_rand_float_max(5.0f)) == 0) {
-                        set->extra_handle = (s32)voice_play_3d(ref, (s32)ref, 4.0e2f, 0.0f, 1.0f, 0.0f,
+                        set->extra_handle = (s32)pp_voice_play_3d((const f32 *)&unk_801141B0, 0, 4.0e2f, 0.0f, 1.0f, 0.0f,
                                                                pp_f2i_s32(pp_rand_float_max(3.0f) + 98.0f), player, 0, 128);
-                        voice_position_set(set->extra_handle, (s32)pos, (s32)ref, 0.8f, -2.0f);
+                        pp_voice_position_set(set->extra_handle, vehicle->RWR, 0, 0.8f, -2.0f);
                     }
                 }
             }
@@ -116,7 +119,7 @@ void pp_car_engine_sound_update(Car *vehicle)
                 set->style[i] = vol;
             else
                 vol = -2.0f;
-            voice_position_set(set->handle[i], (s32)pos, (s32)ref, pitch, vol);
+            pp_voice_position_set(set->handle[i], vehicle->RWR, 0, pitch, vol);
         }
     }
 }

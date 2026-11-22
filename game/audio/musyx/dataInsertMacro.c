@@ -16,6 +16,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataInsertMacro(u16 id, u32 payload);
 
@@ -28,7 +30,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry.macro_count, arr_8003E228);
-    hwDisableIrq();
+    pp_hwDisableIrq();
     MX_CHECK(id >> 6, macro_ranges);
     range = &macro_ranges[id >> 6];
     if (range->count == 0) {
@@ -43,7 +45,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
             entry = &arr_8003E228[position];
             if (entry->id == id) {
                 entry->references = (u16)(entry->references + 1);
-                hwEnableIrq();
+                pp_hwEnableIrq();
                 return 0;
             }
         }
@@ -64,10 +66,10 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
         entry->references = 1;
         range->count = (u16)(range->count + 1);
         data_registry.macro_count = data_registry.macro_count + 1;
-        hwEnableIrq();
+        pp_hwEnableIrq();
         return 1;
     }
-    hwEnableIrq();
+    pp_hwEnableIrq();
     return 0;
 }
 

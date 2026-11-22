@@ -12,6 +12,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataRemoveLayer(u16 id);
 
@@ -20,7 +22,7 @@ s32 pp_dataRemoveLayer(u16 id)
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry.layer_count, arr_8003CE20);
-    hwDisableIrq();
+    pp_hwDisableIrq();
     for (i = 0; i < data_registry.layer_count && arr_8003CE20[i].id != id; i++) {}
     if (i != data_registry.layer_count) {
         arr_8003CE20[i].references = (u16)(arr_8003CE20[i].references - 1);
@@ -29,11 +31,11 @@ s32 pp_dataRemoveLayer(u16 id)
                 arr_8003CE20[j - 1] = arr_8003CE20[j];
             }
             data_registry.layer_count = data_registry.layer_count - 1;
-            hwEnableIrq();
+            pp_hwEnableIrq();
             return 1;
         }
     }
-    hwEnableIrq();
+    pp_hwEnableIrq();
     return 0;
 }
 

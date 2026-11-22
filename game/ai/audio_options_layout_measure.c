@@ -21,13 +21,16 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+s32 pp_text_width(const u8 *str, s16 maxlen);
+s32 pp_text_font_set(s32 selection);
+s16 pp_text_line_height(void);
+u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 
 void pp_audio_options_layout_measure(void);
 
 void pp_audio_options_layout_measure(void)
 {
     u8 buf[48];
-    u32 buf_addr;
     u32 lock = nat_map_n64(&arr_801461C0[4]);
     u32 w0;
     u32 w1;
@@ -40,9 +43,8 @@ void pp_audio_options_layout_measure(void)
     u8 c;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 48, 0);
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(10);
+    pp_text_font_set(10);
     rom_osSendMesg(lock, 0, 0);
     w0 = 0;
     count = 0;
@@ -52,23 +54,23 @@ void pp_audio_options_layout_measure(void)
     do {
         const u8 *label = nat_str_entry(lang_text.strings, (u32)(nat_be16(lang_text.header, 78) * 4) + (u32)off);
 
-        v = text_width(nat_map_n64(label), -1);
+        v = pp_text_width(label, -1);
         if (w0 < v) {
-            w0 = text_width(nat_map_n64(label), -1);
+            w0 = pp_text_width(label, -1);
         }
         if (row == 0 || row == 1) {
-            v = text_width(nat_map_n64(&unk_8011F6E4.unk_4[0]), -1);
+            v = pp_text_width(&unk_8011F6E4.unk_4[0], -1);
             if (w1 < v) {
-                w1 = text_width(nat_map_n64(&unk_8011F6E4.unk_8), -1);
+                w1 = pp_text_width(&unk_8011F6E4.unk_8, -1);
             }
         } else if (row == 2) {
             for (i = 0; i != 14; i++) {
                 if (i < 12) {
-                    text_strcpy(buf_addr, arr_80110030[i]);
+                    pp_text_strcpy(buf, (const u8 *)nat_map_host(arr_80110030[i]));
                 } else if (i == 12) {
-                    text_strcpy(buf_addr, nat_map_n64(nat_str_entry(lang_text.strs, 136)));
+                    pp_text_strcpy(buf, nat_str_entry(lang_text.strs, 136));
                 } else if (i == 13) {
-                    text_strcpy(buf_addr, nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 32) * 4u)));
+                    pp_text_strcpy(buf, nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 32) * 4u));
                 }
                 for (p = buf; (c = *p) != 0; p++) {
                     if (c >= 97 && c < 123) {
@@ -77,22 +79,22 @@ void pp_audio_options_layout_measure(void)
                         *p = c;
                     }
                 }
-                v = text_width(buf_addr, -1);
+                v = pp_text_width(buf, -1);
                 if (w1 < v) {
-                    w1 = text_width(buf_addr, -1);
+                    w1 = pp_text_width(buf, -1);
                 }
             }
         } else if (row == 3) {
-            u32 first = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 80) * 4u));
-            u32 second = nat_map_n64(nat_str_entry(lang_text.strings, (u32)(nat_be16(lang_text.header, 80) + 1) * 4u));
+            const u8 *first = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 80) * 4u);
+            const u8 *second = nat_str_entry(lang_text.strings, (u32)(nat_be16(lang_text.header, 80) + 1) * 4u);
 
-            v = text_width(first, -1);
+            v = pp_text_width(first, -1);
             if (w1 < v) {
-                w1 = text_width(first, -1);
+                w1 = pp_text_width(first, -1);
             }
-            v = text_width(second, -1);
+            v = pp_text_width(second, -1);
             if (w1 < v) {
-                w1 = text_width(second, -1);
+                w1 = pp_text_width(second, -1);
             }
         }
         count++;
@@ -100,10 +102,9 @@ void pp_audio_options_layout_measure(void)
         row++;
     } while (row != 4);
     audio_options.layout_width = (s32)(w0 + w1 + 10);
-    audio_options.layout_height = (s32)((u32)text_line_height() * (u32)count);
+    audio_options.layout_height = (s32)((u32)pp_text_line_height() * (u32)count);
     audio_options.layout_x = 160 - audio_options.layout_width / 2;
     audio_options.layout_value_x = (s32)((u32)audio_options.layout_x + w0 + 5);
-    nat_local_release(buf);
 }
 
 PPRet pp_thunk_audio_options_layout_measure(const PPArg *a)

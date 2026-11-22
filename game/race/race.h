@@ -2,10 +2,9 @@
  * game/race/race.h — race logic (checkpoints, laps, placing, finish)
  *
  * Decompiled from the resident main segment of San Francisco Rush 2049 (USA)
- * (code read from the race RDRAM dump; see references/race-rules.md). Every
- * function runs against the gamecore RDRAM mirror (core.h) at the game's own
- * N64 addresses, so the data layout is byte-exact by construction (the
- * fe_menu.c "RDRAM mirror" pattern,  B.1).
+ * (see references/race-rules.md). The functions work on the native records
+ * (Car, CarData, Checkpoint) of native/types.h. The N64 offsets and addresses
+ * below name the fields of the original and are checked against the model.
  *
  * Call graph found in the ROM (per simulation tick, sim thread 0x800E7808):
  *   0x800E6AF8 sim_step
@@ -28,12 +27,13 @@
 #define GAMECORE_RACE_H
 
 #include "../core/core.h"
+#include "../native/types.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* ---- addresses (all verified against trace_race1 / rdram_race2, references/race-rules.md) - */
+/* ---- addresses (all verified against trace_race1 / the race memory dump, references/race-rules.md) - */
 #define RACE_CAR_BASE        0x8014A250u  /* car struct array (0x808 stride) */
 #define RACE_CAR_STRIDE      0x808u
 #define RACE_REC_BASE        0x80152818u  /* per-player race record (0x3B8 stride) */
@@ -137,7 +137,7 @@ extern RaceHooks race_hooks;     /* zero-initialised: sfx/hud/format_time loud s
 
 /* ---- decompiled functions ---------------------------------------------- */
 void race_check_checkpoints(void);                  /* 0x800F8EC8 */
-void race_passed_checkpoint(u32 car, f32 t);        /* 0x800D24C8 */
+void race_passed_checkpoint(Car *car, f32 t);       /* 0x800D24C8 */
 void race_rank_update(void);                        /* 0x800D1AB0 */
 void race_finish_place(s32 slot, f32 t);            /* 0x800D1CE0 */
 void race_lap_time_record(s32 slot, f32 t);         /* 0x800D2054 */
@@ -169,7 +169,7 @@ void race_car_snapshot(s32 car_index, s32 unused);  /* 0x800D4D84 */
 
 /* 0x800EC270: per-car race-record checkpoint init at race start (a0 = car,
  * a1 = record). Called from the race/car init 0x800EC2F8 (not decompiled). */
-void race_record_init(u32 car, u32 rec);           /* 0x800EC270 */
+void pp_race_record_init(Car *car, CarData *rec);   /* 0x800EC270 */
 
 /* Race clock: fragment of sim_step 0x800E6AF8 (0x800E6B40..0x800E6B9C):
  * while RACE_G_RUNNING != 0, ticks = ++RACE_G_TICKS; RACE_G_RACE_CLOCK =
@@ -201,7 +201,7 @@ s32  race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_ty
 s32  race_replay_step(s32 player, u32 dt_out);  /* 0x800E5D64 mode-2 replay reader */
 void race_route_progress(void);                 /* 0x800D169C mode 5 */
 void race_car_reset(s32 action, s32 index);     /* 0x800E543C */
-void race_respawn_place(u32 car);               /* 0x800D3B28 */
+void race_respawn_place(Car *car);               /* 0x800D3B28 */
 void race_frame_players(void);                  /* 0x800EC0DC */
 void race_frame_update(void);                   /* 0x800FA9B4 per-frame race update */
 void race_player_update(void);                  /* 0x800EB90C per-viewport camera / contacts */

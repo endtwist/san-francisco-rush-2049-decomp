@@ -14,8 +14,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
+void pp_hwSaveSample(const void *descriptor, const void *data);
 s32 pp_dataAddSampleReference(u16 id, SampleRecord *records);
 
 s32 pp_dataAddSampleReference(u16 id, SampleRecord *records)
@@ -27,7 +27,7 @@ s32 pp_dataAddSampleReference(u16 id, SampleRecord *records)
         if (records->identifier == id) {
             if (records->references == 0) {
                 records->data = arr_800385A8[index].base + records->offset * 1u;
-                hwSaveSample(MX_STACK_SLOT, MX_ADDR(&records->data));
+                pp_hwSaveSample(NULL, &records->data);
             }
             records->references = (u16)(records->references + 1);
             break;

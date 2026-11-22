@@ -18,6 +18,9 @@
 #include "pp_rt.h"
 #include "physics/physai.h"
 #include "ai/ai.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include <stddef.h>
 #include <string.h>
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
@@ -26,16 +29,38 @@
 #define V1(fn) static PPRet hp_##fn(const PPArg *a) { RET0; fn(AI(0)); return r; }
 V1(phys_phase_c) V1(phys_phase_d) V1(phys_phase_e)
 V1(phys_phase_g)
-V1(ai_steer_target)
 
 static PPRet hp_phys_contact_impulse(const PPArg *a)
 {
     RET0; phys_contact_impulse(AI(0), AI(1), AI(2), a[3].v.f, AI(4), AI(5), AI(6), AI(7)); return r;
 }
-static PPRet hp_ai_path_search(const PPArg *a) { RET0; ai_path_search(AI(0), AI(1), AI(2)); return r; }
+/* the AI callees take their registers as o32 arguments: the slot, and the car and the navigation record (the block of its game record from nav_along) as addresses */
+static PPRet hp_ai_steer_target(const PPArg *a) { RET0; pp_ai_steer_target((s16)AI(0)); return r; }
+static PPRet hp_ai_path_search(const PPArg *a)
+{
+    RET0;
+    pp_ai_path_search((s32)AI(0), (Car *)nat_ptr(AI(1)), (CarData *)((u8 *)nat_ptr(AI(2)) - offsetof(CarData, nav_along)));
+    return r;
+}
 static PPRet hp_ai_path_nearest(const PPArg *a)
 {
-    RET0; r.i = (u32)ai_path_nearest(AI(0), AI(1), AI(2), AI(3), AI(4)); return r;
+    /* the position is the address of the caller's s16 triple */
+    u32 pos = AI(0);
+    u32 w0 = nat_peek_u32(pos & ~3u), w1 = nat_peek_u32((pos & ~3u) + 4u);
+    s16 p[3];
+
+    RET0;
+    if (pos & 2u) {
+        p[0] = (s16)(w0 & 0xFFFFu);
+        p[1] = (s16)(w1 >> 16);
+        p[2] = (s16)(w1 & 0xFFFFu);
+    } else {
+        p[0] = (s16)(w0 >> 16);
+        p[1] = (s16)(w0 & 0xFFFFu);
+        p[2] = (s16)(w1 >> 16);
+    }
+    r.i = (u32)pp_ai_path_nearest(p, (s32)AI(1), (s32)AI(2), (s32)AI(3), (s32)AI(4));
+    return r;
 }
 
 #define HI(id, nm, ad, sg, rt, fn) static const PPPortInfo hpi_##id = { nm, ad, sg, rt, 32, fn, 'h' };

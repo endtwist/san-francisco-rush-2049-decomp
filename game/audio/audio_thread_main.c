@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+void pp_snd_pre_nmi(void);
 
 #define SCHEDULER 0x8002E8E8u    /* the scheduler (client list owner); the platform creates it */
 #define AUDIO_QUEUE 0x80152788u  /* the audio thread's message queue (8 slots at 0x801527A8) */
@@ -29,7 +30,7 @@ void pp_snd_audio_frame(void);
 
 static void controller_rumble_thunk(void)
 {
-    snd_pre_nmi();
+    pp_snd_pre_nmi();
 }
 
 void pp_audio_thread_main(u32 arg)

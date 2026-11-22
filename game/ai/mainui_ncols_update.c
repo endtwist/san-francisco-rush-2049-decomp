@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_text_font_set(s32 selection);
 
 void pp_mainui_ncols_update(void);
 
@@ -24,7 +25,7 @@ void pp_mainui_ncols_update(void)
     s32 index;
 
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(11);
+    pp_text_font_set(11);
     rom_osSendMesg(0x801461D0u, 0, 0);
     ncols = (s16)pp_div_s32(height - 24, 16);
     for (index = 0; index < 12; index++) {

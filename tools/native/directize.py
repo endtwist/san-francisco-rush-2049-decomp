@@ -74,7 +74,8 @@ def split_args(s, i):
             depth += 1
         elif c in ')]}':
             if depth == 0:
-                args.append(s[cur:j].strip())
+                if s[cur:j].strip() or args:
+                    args.append(s[cur:j].strip())
                 return args, j + 1
             depth -= 1
         elif c == ',' and depth == 0:
@@ -215,7 +216,7 @@ def process(path):
                 pos = end; continue
             trial = cur[:m.start()] + '%s(%s)' % (fn, ', '.join(conv)) + cur[end:]
             # a declaration of the callee when missing
-            if not re.search(r'\b%s\([^)]*\)\s*;' % fn, trial) and f != path:
+            if not re.search(r'^(?:extern\s+)?[A-Za-z_][\w \*]*\b%s\([^)]*\)\s*;' % fn, trial, re.M) and f != path:
                 incs = list(re.finditer(r'^#include .*$', trial, re.M))
                 at = incs[-1].end() if incs else 0
                 trial = trial[:at] + '\n%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void') + trial[at:]

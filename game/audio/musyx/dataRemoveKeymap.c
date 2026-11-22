@@ -12,6 +12,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataRemoveKeymap(u16 id);
 
@@ -20,7 +22,7 @@ s32 pp_dataRemoveKeymap(u16 id)
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry.keymap_count, arr_8003C618);
-    hwDisableIrq();
+    pp_hwDisableIrq();
     for (i = 0; i < data_registry.keymap_count && id != arr_8003C618[i].id; i++) {}
     if (i != data_registry.keymap_count) {
         arr_8003C618[i].references = (u16)(arr_8003C618[i].references - 1);
@@ -29,11 +31,11 @@ s32 pp_dataRemoveKeymap(u16 id)
                 arr_8003C618[j - 1] = arr_8003C618[j];
             }
             data_registry.keymap_count = data_registry.keymap_count - 1;
-            hwEnableIrq();
+            pp_hwEnableIrq();
             return 1;
         }
     }
-    hwEnableIrq();
+    pp_hwEnableIrq();
     return 0;
 }
 

@@ -20,6 +20,7 @@
  * Native: the checkpoints are the typed records (the crossing slots through cp_slot); the road descriptors and their point lists are a
  * typed parameter (the registry thunk gathers them from the loaded road). The three finders are registry callees.
  */
+#include <stdlib.h>
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -28,7 +29,37 @@
 #include "native/nat_track_u6.h"
 #include "rom_calls.h"
 
+#undef gate_road_cross_find
+#undef gate_route_cross_find
+#undef race_road_length
+
+s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
+s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
+f32 race_road_length(s32 from, s32 to);
+
 void pp_gate_cross_indices_update(s16 mode);
+
+/* The crossing of gate `gate` on the main road (-1 if none): the road's points are gathered from the loaded road, as the registry thunk of the finder does. */
+static s16 road_cross(s16 gate)
+{
+    s32 count = (s32)map_net;
+    RoadPointV *pts = nt_get_points(route_pts ? nat_map_n64(route_pts) : 0, count);
+    s16 found = gate_road_cross_find(pts, count, gate);
+
+    free(pts);
+    return found;
+}
+
+/* The crossing of gate `gate` on the route `path` (the points are 8-byte records of the route). */
+static s16 route_cross(s16 gate, s16 path)
+{
+    s32 count = route_count(path);
+    RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 4)].points), count, 8);
+    s16 found = gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], pts, count);
+
+    free(pts);
+    return found;
+}
 
 /* The point of the route `route` of the road where it crosses gate `who`; -1 if it does not (a route of type 2 only crosses gate 0 at 0). */
 static s32 gate_node_cross_find(const RoadView *road, s16 who, s16 route)
@@ -78,18 +109,18 @@ void pp_gate_cross_indices_update(s16 mode)
         if (mode < 0) {
             for (j = 0; j < 20; j++) {
                 if (j == 0)
-                    *cp_slot(i, j) = (s16)gate_road_cross_find((s16)i);
+                    *cp_slot(i, j) = road_cross((s16)i);
                 else if (j >= 5)
                     *cp_slot(i, j) = (s16)gate_node_cross_find(road, (s16)i, (s16)(j - 5));
                 else
-                    *cp_slot(i, j) = (s16)gate_route_cross_find((s16)i, (s16)(j - 1));
+                    *cp_slot(i, j) = route_cross((s16)i, (s16)(j - 1));
             }
         } else if (mode == 0) {
-            *cp_slot(i, mode) = (s16)gate_road_cross_find((s16)i);
+            *cp_slot(i, mode) = road_cross((s16)i);
             for (j = 0; j < road_graph.branch_count; j++)
                 *cp_slot(i, j + 5) = (s16)gate_node_cross_find(road, (s16)i, (s16)j);
         } else {
-            *cp_slot(i, mode) = (s16)gate_route_cross_find((s16)i, (s16)(mode - 1));
+            *cp_slot(i, mode) = route_cross((s16)i, (s16)(mode - 1));
         }
     }
     lap1_length = 0.0f;
@@ -97,7 +128,7 @@ void pp_gate_cross_indices_update(s16 mode)
     done = 0;
     for (k = 0; k < cp_hdr.count; k++) {
         next = (k + 1 == cp_hdr.count) ? cp_hdr.loop_checkpoint : k + 1;
-        checkpoints[nat_idx(k, 10)].seglen = rom_race_road_length((s32)checkpoints[k].node, (s32)checkpoints[nat_idx(next, 10)].node);
+        checkpoints[nat_idx(k, 10)].seglen = race_road_length((s32)checkpoints[k].node, (s32)checkpoints[nat_idx(next, 10)].node);
         if (k > 0 && k == cp_hdr.finish_checkpoint)
             done = 1;
         if (!done)

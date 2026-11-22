@@ -18,6 +18,7 @@
  */
 #include "pp_rt.h"
 #include <stdio.h>
+#include "native/nat.h"
 #include "race/race.h"
 /* racebattle hand ports without a generated twin: compiled into this
  * translation unit because ported/Makefile's HAND_SRCS lists only race.c
@@ -63,7 +64,7 @@ static int g_hooks_done;
 
 /* ---- race (game/race/race.c) -------------------------------- */
 static PPRet hand_race_check_checkpoints(const PPArg *a) { RET0; (void)a; HOOKS(); race_check_checkpoints(); return r; }
-static PPRet hand_race_passed_checkpoint(const PPArg *a) { RET0; HOOKS(); race_passed_checkpoint(a[0].v.i, a[1].v.f); return r; }
+static PPRet hand_race_passed_checkpoint(const PPArg *a) { RET0; HOOKS(); race_passed_checkpoint((Car *)nat_ptr(a[0].v.i), a[1].v.f); return r; }
 static PPRet hand_race_rank_update(const PPArg *a) { RET0; (void)a; HOOKS(); race_rank_update(); return r; }
 static PPRet hand_race_lap_time_record(const PPArg *a) { RET0; HOOKS(); race_lap_time_record((s32)a[0].v.i, a[1].v.f); return r; }
 static PPRet hand_race_split_time(const PPArg *a) { RET0; HOOKS(); race_split_time((s32)a[0].v.i, a[1].v.f); return r; }
@@ -78,7 +79,7 @@ static PPRet hand_race_vec_normalize(const PPArg *a)
     st_vec3(a[0].v.i, v);
     return r;
 }
-static PPRet hand_race_record_init(const PPArg *a) { RET0; HOOKS(); race_record_init(a[0].v.i, a[1].v.i); return r; }
+static PPRet hand_race_record_init(const PPArg *a) { RET0; HOOKS(); pp_race_record_init((Car *)nat_ptr(a[0].v.i), (CarData *)nat_ptr(a[1].v.i)); return r; }
 static PPRet hand_race_vec_mag(const PPArg *a) { RET0; HOOKS(); f32 v[3]; ld_vec3(a[0].v.i, v); r.f = race_vec_mag(v); return r; }
 /* whole sim step (validated by race/test/oracle_hand.c) */
 static PPRet hand_race_sim_step(const PPArg *a) { RET0; (void)a; race_sim_step(); return r; }

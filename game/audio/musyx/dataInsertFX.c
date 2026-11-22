@@ -12,6 +12,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);
 
@@ -21,7 +23,7 @@ s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
     MX_CHECK_COUNT(data_registry_80042228.fx_count, arr_80042230);
     for (i = 0; i < data_registry_80042228.fx_count && arr_80042230[i].id != id; i++) {}
     if (i == data_registry_80042228.fx_count && data_registry_80042228.fx_count < 128) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         arr_80042230[data_registry_80042228.fx_count].id = id;
         arr_80042230[data_registry_80042228.fx_count].count = count;
         arr_80042230[data_registry_80042228.fx_count].descriptors = MX_ADDR(descriptors);
@@ -29,7 +31,7 @@ s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
             descriptors[i].parameter = 31;
         }
         data_registry_80042228.fx_count = data_registry_80042228.fx_count + 1;
-        hwEnableIrq();
+        pp_hwEnableIrq();
         return 1;
     }
     return 0;

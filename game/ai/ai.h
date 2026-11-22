@@ -1,18 +1,19 @@
 /*
  * ai.h — declarations for the AI driver and its path search.
  *
- * The functions work on the RDRAM mirror: N64 addresses go in, callees are
- * reached through pp_call, and .rodata constants are read from the mirror
- * where the ROM reads them (conventions as physics/physai.h).
+ * The functions take the native Car and CarData records (native/types.h).
  *
  * ROM: none (C header)
  */
 #ifndef GC_AI_H
 #define GC_AI_H
 #include "physics/physai.h"
+#include "native/types.h"
 
 /* 0x800E4B58 AI driver (per AI car, per step): native (ai_drive.c), void ai_drive(Car *car) */
-void ai_steer_target(u32 car);                           /* 0x800E398C steering target / look-ahead */
-void ai_path_search(u32 car, u32 a1, u32 a2);            /* 0x800E451C maxpath search */
-s32  ai_path_nearest(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4); /* 0x800E4300 nearest path point */
+/* 0x800E398C steering target / look-ahead, 0x800E451C maxpath search, 0x800E4300 nearest path point: native (ai_steer_target.c, ai_path_search.c,
+ * ai_path_nearest.c), typed; the registry adapters are in physics/physai_adapters.c */
+void pp_ai_steer_target(s32 slot);
+void pp_ai_path_search(s32 flag, Car *car, CarData *nav);
+s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cur);
 #endif
