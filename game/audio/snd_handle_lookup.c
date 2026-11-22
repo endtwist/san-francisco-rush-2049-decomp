@@ -13,10 +13,10 @@
 #include "native/nat.h"
 #include "native/nat_snd.h"
 
-heap_800992AC_5440 *snd_handle_lookup(s32 h);
+heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
 
 /* The live node of a handle, or NULL for -1 and for a handle whose slot has been reused. */
-heap_800992AC_5440 *snd_handle_lookup(s32 h)
+heap_800992AC_5440 *pp_snd_handle_lookup(s32 h)
 {
     heap_800992AC_5440 *node;
     if (h == -1)
@@ -30,7 +30,7 @@ heap_800992AC_5440 *snd_handle_lookup(s32 h)
 PPRet pp_thunk_snd_handle_lookup(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    heap_800992AC_5440 *node = snd_handle_lookup((s32)a[0].v.i);
+    heap_800992AC_5440 *node = pp_snd_handle_lookup((s32)a[0].v.i);
     r.i = node != NULL ? nat_map_n64(node) : 0;
     return r;
 }
