@@ -25,6 +25,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+#undef results_screen_mode_set
+void pp_results_screen_mode_set(s32 mode);
 void pp_ghost_record_match(s32 idx);
 
 void pp_ghost_save_update(void);
@@ -114,7 +116,7 @@ void pp_ghost_save_update(void)
             finished = 1;
         }
         if (finished == 1)
-            results_screen_mode_set(5);
+            pp_results_screen_mode_set(5);
     }
     pp_ghost_record_match((s32)ghost.save_port);
 }

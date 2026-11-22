@@ -18,16 +18,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
 void pp_records_remove_owner(s32 handle);
 
 void pp_ghost_entries_drop(u32 identifier);
 
-/* the list header record the list routines take by address: its head word (+8) is the root ghost_refs_a (ghost list) or ghost_refs_b (pending list) */
-static u32 list_header(const void *head_word)
-{
-    return nat_map_n64(head_word) - 8u;
-}
+NAT_LIST_CHECK(GhostRefHeadA, first, last);
+NAT_LIST_CHECK(GhostRefHeadB, first, last);
 
 /* the object of a node of the first list (it holds the id and the link to the next node) */
 static GhostRefA *object_a(GhostRefA *node)
@@ -57,13 +55,13 @@ void pp_ghost_entries_drop(u32 identifier)
                     NAT_AT(players, i).handle_48 = NULL;
             }
             pp_records_remove_owner(nat_map_n64(node));
-            list_remove(list_header(&ghost_refs_a), nat_map_n64(node));
+            pp_list_remove((NatList *)&ghost_refs_a, node);
             return;
         }
     }
     for (pending = ghost_refs_b.first; pending != NULL; pending = object_b(pending)->next) {
         if ((u32)object_b(pending)->id == identifier) {
-            list_remove(list_header(&ghost_refs_b), nat_map_n64(pending));
+            pp_list_remove((NatList *)&ghost_refs_b, pending);
             pending->next = NULL;
             return;
         }

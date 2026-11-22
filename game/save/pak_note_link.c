@@ -12,18 +12,21 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
 
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
 
-/* Links the note handle onto the list of the port its note belongs to, before the list's current head. The list insertion is the callee
- * (list_insert_before), which still takes N64 addresses (nat_map_n64) until it is converted. arg0 is not used. */
+/* Links the note handle onto the list of the port its note belongs to, before the list's current head (the notes of a port are an indirect list:
+ * the link record of a handle is its note). arg0 is not used. */
+NAT_LIST_CHECK(pak_note_lists_t, head, tail);
+
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1)
 {
     pak_note_lists_t *list = &NAT_AT(pak_note_lists, arg1->note->port);
 
     (void)arg0;
-    list_insert_before(nat_map_n64(list), nat_map_n64(arg1), nat_map_n64(list->head));
+    pp_list_insert_before((NatList *)list, arg1, list->head);
 }
 
 PPRet pp_thunk_pak_note_link(const PPArg *a)

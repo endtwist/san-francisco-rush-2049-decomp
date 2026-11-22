@@ -26,10 +26,18 @@
 #include "native/nat_language.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
+#undef profile_option_get
+s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
+#undef lang_update
+void pp_lang_update(void);
+#undef update_viewport
+void pp_update_viewport(s32 x, s32 y);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 
 ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
+NAT_LIST_CHECK(GhostRefHeadA, first, last);
 s32 (pak_note_check_repair)(ProfileRef *handle, s32 repair);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
 
 /* option i of the 21 general options (the byte 0x80146108 + i) */
@@ -92,19 +100,19 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
         s32 language;
 
         for (i = 0; i != 0x15; i++)
-            *option_cell(i) = (s8)profile_option_get(nat_map_n64(cell), (u32)(i & 0xFF));
+            *option_cell(i) = (s8)pp_profile_option_get(cell, (u8)(i & 0xFF));
         unk_80146119 = 1;
-        language = profile_option_get(nat_map_n64(cell), 0x10);
+        language = pp_profile_option_get(cell, 0x10);
         options.language = (s8)language;
         nat_language_set((s16)(u16)language);
-        lang_update();
-        update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
+        pp_lang_update();
+        pp_update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
     }
     for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
         if (strcmp((const char *)&node->slot->name[0], (const char *)&record->name[0]) > 0)
             break;
     }
-    list_insert_before(0x8012E6D8u, nat_map_n64(cell), nat_map_n64(node));
+    pp_list_insert_before((NatList *)&ghost_refs_a, cell, node);
     records_merge_player(nat_map_n64(cell));
     pak_note_image_release(nat_map_n64(cell));
     return cell;
