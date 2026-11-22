@@ -10,11 +10,12 @@
 #include "rom_calls.h"
 #include "musyx_native.h"
 
+void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);
 u8 pp_synth_mcmd_vol_select(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_vol_select(VoiceState *state, MacroCommand *command)
 {
-    synth_input_select(MX_ADDR(state), MX_INPUT_ADDR(state, 0), MX_ADDR(command), 2097152);
+    pp_synth_input_select(state, &state->input[0], command, 2097152);
     return 0;
 }
 

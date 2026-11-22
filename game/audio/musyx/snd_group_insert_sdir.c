@@ -12,6 +12,8 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+u32 pp_hwTransAddr(u32 address);
+s32 pp_dataAddSampleReference(u16 id, SampleRecord *records);
 s32 pp_dataInsertSDir(SampleRecord *records, u32 base);
 
 void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records);
@@ -19,9 +21,9 @@ void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records);
 void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records)
 {
     u16 id;
-    if (pp_dataInsertSDir(records, hwTransAddr(address))) {
+    if (pp_dataInsertSDir(records, pp_hwTransAddr(address))) {
         while ((id = mxr_be16(ids)) != 65535) {
-            dataAddSampleReference(id, nat_map_n64(records));
+            pp_dataAddSampleReference(id, records);
             ids += 2;
         }
     }

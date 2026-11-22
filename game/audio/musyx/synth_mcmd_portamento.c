@@ -14,8 +14,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "../nat_frame.h"
 #include "rom_calls.h"
+void pp_synthInitPortamento(VoiceState *state);
+void pp_sndConvertTicks(u32 *value, VoiceState *state);
+void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
 void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
@@ -23,24 +25,24 @@ u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
 /* synth_mcmd_portamento @ 0x800239A4: mode, glide time (ms or ticks, converted in place by the callee), then switches portamento off (0) or on (1) */
 u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
 {
-    u32 *slot = NAT_FRAME_SLOT(8, 0);
+    u32 time;
     state->state98 = (u8)(command->word0 >> 16);
-    *slot = (u16)(command->word1 >> 16);
+    time = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
-        pp_sndConvertMs(slot);
+        pp_sndConvertMs(&time);
     else
-        sndConvertTicks(nat_map_n64(slot), nat_map_n64(state));
-    state->stored90 = *slot;
+        pp_sndConvertTicks(&time, state);
+    state->stored90 = time;
     switch ((s32)(u8)(command->word0 >> 8)) {
     case 0:
         state->flags &= (u32)~2048;
         state->flags |= 4096;
         if (state->channel != 255)
-            synth_porta_flag_set(state->channel, state->set, 0);
+            pp_synth_porta_flag_set(state->channel, state->set, 0);
         break;
     case 1:
         if (!(state->flags & 2048))
-            synthInitPortamento(nat_map_n64(state));
+            pp_synthInitPortamento(state);
         state->flags |= 6144;
         break;
     }

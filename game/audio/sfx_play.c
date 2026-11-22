@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
@@ -20,7 +21,7 @@ s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
         return -1;
     if (arg0 == -1)
         return -1;
-    return snd_play(arg0, arg1, arg2, arg3);
+    return pp_snd_play(arg0, arg1, arg2, arg3);
 }
 
 PPRet pp_thunk_sfx_play(const PPArg *a)

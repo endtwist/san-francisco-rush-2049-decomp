@@ -13,6 +13,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u16 pp_sndRand(void);
+u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command);
 
 u8 pp_synth_mcmd_random_note(VoiceState *state, cmd_t *command);
 
@@ -41,12 +43,12 @@ u8 pp_synth_mcmd_random_note(VoiceState *state, cmd_t *command)
         high = (u8)(upper < 0 ? 0 : (upper > 127 ? 127 : (s32)upper));
     }
     if (randomDetune)
-        detune = (u8)(pp_rem_s32((u16)sndRand(), 201) - 100);
+        detune = (u8)(pp_rem_s32((u16)pp_sndRand(), 201) - 100);
     else
         detune = (u8)(command->unk_0 >> 16);
-    command->unk_0 = (u32)((detune << 16) | 25 | ((low + pp_rem_s32((u16)sndRand(), high - low + 1)) * 256));
+    command->unk_0 = (u32)((detune << 16) | 25 | ((low + pp_rem_s32((u16)pp_sndRand(), high - low + 1)) * 256));
     command->unk_4 = 0;
-    synth_mcmd_set_note(nat_map_n64(state), nat_map_n64(command));
+    pp_synth_mcmd_set_note(state, command);
     return 0;
 }
 

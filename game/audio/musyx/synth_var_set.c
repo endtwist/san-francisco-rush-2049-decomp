@@ -12,13 +12,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_inpSetExCtrl(const VoiceState *voice, u8 controller, s16 value);
 
 void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
 
 void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value)
 {
     if (isController) {
-        inpSetExCtrl(nat_map_n64(voice), index, value);
+        pp_inpSetExCtrl(voice, index, value);
     } else {
         index = (u8)(index & 31);
         if (index < 16)

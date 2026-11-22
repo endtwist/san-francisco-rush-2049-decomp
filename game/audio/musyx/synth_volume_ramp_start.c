@@ -14,6 +14,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_sndConvertTicks(u32 *value, VoiceState *state);
+u32 pp_sndConvert2Ms(u32 time);
+u32 pp_synth_volume_curve(u32 volume, u16 curve);
 void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 start);
@@ -29,8 +32,8 @@ u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 star
     if ((u8)(command->word1 >> 8) & 1)
         pp_sndConvertMs(&state->volume_ramp_time);
     else
-        sndConvertTicks(nat_map_n64(&state->volume_ramp_time), nat_map_n64(state));
-    milliseconds = sndConvert2Ms(state->volume_ramp_time);
+        pp_sndConvertTicks(&state->volume_ramp_time, state);
+    milliseconds = pp_sndConvert2Ms(state->volume_ramp_time);
     if (milliseconds == 0)
         milliseconds = 1;
     target = ((u8)(command->word0 >> 8) * state->volume30) >> 7;
@@ -38,7 +41,7 @@ u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 star
     if (target > 8323072)
         target = 8323072;
     curve = (u16)(((u8)(command->word0 >> 24) << 8) | (u8)command->word1);
-    target = synth_volume_curve(target, curve);
+    target = pp_synth_volume_curve(target, curve);
     state->volume_target = target;
     state->volume_delta = pp_div_s32((s32)(target - start), milliseconds);
     state->volume30 = start;

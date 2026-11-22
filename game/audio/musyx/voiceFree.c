@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_voiceRemovePriority(VoiceState *state);
 
 void pp_voiceFree(VoiceState *state);
 
@@ -22,7 +23,7 @@ void pp_voiceFree(VoiceState *state)
 {
     u32 index;
     ChannelLink *link;
-    voiceRemovePriority(nat_map_n64(state));
+    pp_voiceRemovePriority(state);
     index = state->identifier & 255;
     MX_CHECK(index, voice_free_links);
     link = &voice_free_links[index];

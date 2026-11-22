@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_voiceRemovePriority(VoiceState *state);
 
 void pp_voiceSetPriority(VoiceState *state, u8 channel);
 
@@ -29,7 +30,7 @@ void pp_voiceSetPriority(VoiceState *state, u8 channel)
     if (link->active == 1) {
         if (channel == state->channel2E)
             return;
-        voiceRemovePriority(nat_map_n64(state));
+        pp_voiceRemovePriority(state);
     }
     link->active = 1;
     link->previous = 255;

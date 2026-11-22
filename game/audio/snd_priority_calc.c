@@ -14,7 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-s32 snd_priority_calc(heap_800992AC_5440 *record);
+s32 pp_snd_priority_calc(heap_800992AC_5440 *record);
 
 /* Time since `start` on the sound clock (wraps at 14400.0), divided by `divisor` (ROM 0x800986DC). */
 static f32 clock_elapsed_scaled(f32 start, f32 divisor)
@@ -25,7 +25,7 @@ static f32 clock_elapsed_scaled(f32 start, f32 divisor)
     return (now - start) / divisor;
 }
 
-s32 snd_priority_calc(heap_800992AC_5440 *record)
+s32 pp_snd_priority_calc(heap_800992AC_5440 *record)
 {
     s32 result;
     result = record->unk_1b;
@@ -41,7 +41,7 @@ s32 snd_priority_calc(heap_800992AC_5440 *record)
 PPRet pp_thunk_snd_priority_calc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)snd_priority_calc((heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, a[0].v.i));
+    r.i = (u32)pp_snd_priority_calc((heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_snd_priority_calc = { "snd_priority_calc", 0x80098710u, "i", 'i', 32, pp_thunk_snd_priority_calc, 'g' };

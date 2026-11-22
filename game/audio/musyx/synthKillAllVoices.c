@@ -17,12 +17,15 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_hwKeyOff(s32 index);
+void pp_voiceFree(VoiceState *state);
+void pp_voiceResetLastStarted(VoiceState *voice);
 
 void pp_synthKillAllVoices(u8 preserve_external);
 
 static void pp_vidRemoveVoiceReferences(VoiceState *state)
 {
-    voiceResetLastStarted(nat_map_n64(state));
+    pp_voiceResetLastStarted(state);
     if (state->identifier != 4294967295u) {
         if (state->parent_identifier != 4294967295u) {
             NAT_AT(synth_voice_table, state->parent_identifier & 255).next_identifier = state->next_identifier;
@@ -58,7 +61,7 @@ static void pp_voiceKill(VoiceState *state)
     pp_vidRemoveVoiceReferences(state);
     state->flags = state->flags & ~3u;
     state->age28 = 0;
-    voiceFree(nat_map_n64(state));
+    pp_voiceFree(state);
 }
 
 void pp_synthKillAllVoices(u8 preserve_external)
@@ -75,7 +78,7 @@ void pp_synthKillAllVoices(u8 preserve_external)
                 continue;
             }
         }
-        hwKeyOff(i);
+        pp_hwKeyOff(i);
     }
 }
 

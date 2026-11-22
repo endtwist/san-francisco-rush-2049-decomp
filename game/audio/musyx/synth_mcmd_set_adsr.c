@@ -12,15 +12,14 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "../nat_frame.h"
 #include "rom_calls.h"
 u32 pp_dataGetCurve(u16 key);
+void pp_hwSetADSR(s32 index, const u16 *data);
 
 u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command);
 
 /* The curve is little-endian data inside a big-endian file: each of its four halfwords is byte swapped. The envelope record
- * (attack, decay, sustain, release as u16) is handed to hwSetADSR (not converted yet) through the frame slot of the unconverted
- * port (8 bytes, two words). */
+ * (attack, decay, sustain, release as u16) is handed to hwSetADSR. */
 u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command)
 {
     u32 curve;
@@ -29,6 +28,7 @@ u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command)
     u16 decay;
     u16 sustain;
     u16 release;
+    u16 envelope[4];
     curve = pp_dataGetCurve((u16)(command->unk_0 >> 8));
     if (curve != 0) {
         table = (heap_80097798_12544 *)nat_obj_at(NAT_SID_heap_80097798_12544, curve);
@@ -36,9 +36,11 @@ u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command)
         decay = (u16)((table->decay >> 8) | (table->decay << 8));
         sustain = (u16)((table->id >> 8) | (table->id << 8));
         release = (u16)((table->release >> 8) | (table->release << 8));
-        *NAT_FRAME_SLOT(8, 0) = ((u32)attack << 16) | decay;
-        *NAT_FRAME_SLOT(8, 4) = ((u32)sustain << 16) | release;
-        hwSetADSR(state->identifier & 255, nat_map_n64(NAT_FRAME_SLOT(8, 0)));
+        envelope[0] = attack;
+        envelope[1] = decay;
+        envelope[2] = sustain;
+        envelope[3] = release;
+        pp_hwSetADSR(state->identifier & 255, envelope);
         state->flags |= 512;
     }
     return 0;

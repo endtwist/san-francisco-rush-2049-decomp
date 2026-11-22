@@ -102,7 +102,7 @@ def convert_arg(a, ptype):
     isptr = '*' in ptype
     if isptr and a in ALIAS:
         return ALIAS[a]
-    m = re.fullmatch(r'nat_map_n64\((.*)\)', a, re.S)
+    m = re.fullmatch(r'(?:nat_map_n64|MX_ADDR)\((.*)\)', a, re.S)
     if isptr:
         if a in ('0', 'NULL', '0u'):
             return 'NULL'

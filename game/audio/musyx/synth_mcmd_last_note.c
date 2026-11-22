@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
 void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
 
 u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command);
@@ -23,7 +24,7 @@ u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command)
     if (state->channel != 255)
         pp_inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
     command->word0 = 4;
-    return (u8)synth_mcmd_wait(MX_ADDR(state), MX_ADDR(command));
+    return (u8)pp_synth_mcmd_wait(state, command);
 }
 
 PPRet pp_thunk_synth_mcmd_last_note(const PPArg *a)

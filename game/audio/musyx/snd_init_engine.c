@@ -12,18 +12,24 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_dataInitStack(void);
+void pp_dataInit(void);
+void pp_seqInit(void);
+void pp_synthInit(u32 configuration);
+void pp_streamInit(void);
+void pp_s3dInit(void);
 
 s32 pp_snd_init_engine(u32 frequency);
 
 s32 pp_snd_init_engine(u32 frequency)
 {
-    dataInitStack();
-    dataInit();
-    seqInit();
+    pp_dataInitStack();
+    pp_dataInit();
+    pp_seqInit();
     voice_pool_8004BE94.alloc_locked = 0;
-    synthInit(frequency);
-    streamInit();
-    s3dInit();
+    pp_synthInit(frequency);
+    pp_streamInit();
+    pp_s3dInit();
     snd_engine.initialized = 1;
     return 0;
 }

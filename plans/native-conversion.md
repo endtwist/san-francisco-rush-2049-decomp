@@ -2875,3 +2875,27 @@ Left, with the reason:
   addresses in header comments (state words, queues, tables) and the two callback addresses above.
 - Merge notes: `hwDisableIrq.c`, `hwEnableIrq.c`, `hwIRQEnterCritical.c`, `hwIRQLeaveCritical.c`, `hw_dma_init.c` (lane L11) and `synth_mcmd_{portamento,wait,vibrato,panning,setup_lfo}.c`, `synthVolume.c`,
   `synth_volume_ramp_start.c`, `synth_layer_start.c` (lane L13) were edited for the queues and for `sndConvertMs(u32 *)`; `synth_mcmd_*_select.c` keep working through `MX_INPUT_ADDR`.
+
+### Rest round 2, lane L13 (154 files of `game/audio`, branch `native/rest2-L13`, built, not run)
+
+Branch from the plan commit 3d1204a4, with `native/rest2-L12` merged (the `ControlInput` records of `VoiceState.input[9]`). Changes:
+
+- 95 registry macro sites by `directize.py` and 8 pool lookups by hand are direct calls of the native function (`directize.py`: it now unwraps `MX_ADDR(...)` arguments; the pool lookups of `snd_pool_find_*` and `snd_group_insert_*` call the typed functions without `mxr_from`; `snd_cmd_alloc` results are `SndCmdSlot *`, not a truncated `(u32)` of the pointer).
+- `sndConvertMs` takes `u32 *` and multiplies in place (it was `LDR`/`STR` on an address); its seven callers use a local word instead of an emulated frame slot (`NAT_FRAME_SLOT`, `mxl_slot`): `synthVolume`, `synth_mcmd_panning`, `_portamento`, `_setup_lfo`, `_vibrato`, `_wait`, `synth_volume_ramp_start`. `synth_mcmd_set_adsr` passes a local `u16[4]` to `pp_hwSetADSR`, `snd_reinit` a local frequency to `pp_hw_reinit`.
+- The nine `*_select` commands call `pp_synth_input_select(state, &state->input[k], command, flag)` on the voice's records.
+- `snd_handle_lookup` and `snd_priority_calc` are `pp_` functions (the unprefixed names were the registry macros); comments of `musyx_rsp.h` and `rush_lz.h` do not name the memory image.
+
+Audit counts of the 154 files (`end_state_audit.py` patterns), before -> after: addr 0 -> 0, cpu 0 -> 0, dispatch 0 -> 0, image 3 -> 0, macrocall 197 -> 78, bridge 1174 -> 1128, lit 320 -> 320, name 307 -> 307, goto 0 -> 0. Of the 78 macrocall hits 38 are comment text, 18 are `rom_osSendMesg` / `rom_osRecvMesg`, 22 are the calls listed below. Of the 1128 bridge hits 1047 are the `pp_thunk_*` / `pp_info_*` / `PPArg` / `PPRet` boilerplate of the registry entries and 81 are `nat_map_n64` / `nat_ptr` / `nat_obj_at` / `nat_cell` outside thunks (268 before the lane).
+
+Builds (`-j2`, `/tmp/native-rest2-L13`, deleted afterwards): `game/runtime` library, `game` library (`CFLAGS` with `-Igame/runtime`: the default flags of `make -C game lib` do not find `pp_rt.h` for `ai/ai_drive.c` and `ai/ai_path_nearest.c`, unchanged by this lane), headless runner link, `-fsyntax-only` of `dc_main.c`, `state_native.c`, `state_identity.c`.
+
+Left, with the reason:
+
+- `pp_thunk_*` / `pp_info_*` of the 154 files (1,047 bridge hits): the entries are listed in `registry_prod.c`, `game/tests/oracle_musyx/registry.c` and called by ROM address from files of other lanes; the registry is deleted by L16.
+- `rom_osSendMesg` / `rom_osRecvMesg` on the queues 0x80142728 (command lock) and 0x801427A8 (sound command queue), 18 sites in `snd_play`, `snd_start_cmd`, `snd_free`, `snd_params_set`, `snd_listener_add`, `snd_listeners_free`, `snd_cmd_music_fade_post`: the queues are created in `boot_gfx.c` and used by files of other lanes (frontend, memory, modes, boot) and by the sound thread; a native `OSMesgQueue` has to replace all of them at once.
+- `list_remove`, `list_insert_before`, `pool_node_remove` (`snd_listener_add`, `snd_listeners_free`, `snd_node_requeue_state3`, `skid_marks_fade`) and the u32 head / tail words of `snd_listener_list`, `snd_listener_free_list`, `snd_wait_list`, `list2`: the callees are L15's and take the header through the shadow of `nat_links.h`; the members are read as u32 by `sound_emitters_spatialize.c`, `sound_cmd_thread.c`, `sound_frame_update.c`, `voice_play_3d.c`, `nat_sndnode.h`, `hud/snd_listener_voice_pools_init.c`, `boot_gfx.c` (other lanes); retyping them in `heap_types.spec` breaks those files.
+- `dataInsertCurve` / `Keymap` / `Layer` / `Macro` payload addresses (`snd_group_insert_*`), `dataGetCurve` (`synth_mcmd_set_adsr`): L11's callees with an address interface; the resource data has no native model (`mxr_ptr` windows over the residue).
+- `hw_stream_loop_pad(arr_8004FA50[i].buffer, ...)`: the stream buffer is a run of the emulated image; `arr_8004FA50.buffer` stays a u32.
+- `race_countdown_numbers_draw`, `res_palette_find`, `skid_marks_fade`: `prim_alloc`, `poly_record_set` / `_free`, `vec3_mul_mat3_signed`, `sprintf`, `strcpy`, `bsearch` (with the ROM comparator address), `MBOX_FindTexture_Err` take addresses of locals and tables; the callees belong to render / libc / hud lanes.
+- `name` (307 hits): the roots and records are generator names (`snd_engine_8004FA18`, `arr_800504C8`, `heap_800992AC_5440`, `unk_80056208`, `cmd_t.unk_0` ...) used by files of other lanes; a rename needs the names and one rename over all users.
+- `lit` (320): the 154 `pp_info_*` ROM addresses and the queue addresses above.

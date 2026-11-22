@@ -12,8 +12,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "../nat_frame.h"
 #include "rom_calls.h"
+void pp_vidRemoveVoiceReferences(VoiceState *state);
+void pp_voiceFree(VoiceState *state);
 
 static u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
 u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command);
@@ -21,8 +22,8 @@ u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command);
 /* SoundMacro command END: drops the voice's references and frees it */
 static u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command)
 {
-    vidRemoveVoiceReferences(nat_map_n64(state));
-    voiceFree(nat_map_n64(state));
+    pp_vidRemoveVoiceReferences(state);
+    pp_voiceFree(state);
     return 1;
 }
 

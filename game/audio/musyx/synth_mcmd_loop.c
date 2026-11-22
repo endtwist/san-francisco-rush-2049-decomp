@@ -13,6 +13,7 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+u16 pp_sndRand(void);
 u8 pp_hwIsActive(s32 index);
 
 u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command);
@@ -24,7 +25,7 @@ u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
     int again;                     /* the original's label `skip`: the code that either ends the loop or jumps back */
     if (state->loop68 == 0) {
         if ((u8)(word0 >> 16) & 1)
-            state->loop68 = (u16)pp_rem_s32((u16)sndRand(), (u16)(word1 >> 16));
+            state->loop68 = (u16)pp_rem_s32((u16)pp_sndRand(), (u16)(word1 >> 16));
         else
             state->loop68 = (u16)(word1 >> 16);
         again = state->loop68 == 65535;

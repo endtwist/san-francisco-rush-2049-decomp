@@ -29,19 +29,19 @@ static void synth_channel_fade(ChannelState *channel, u8 volume, u16 time, u32 t
 
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
 {
-    u32 *ticks = mxl_slot();
+    u32 ticks;
     s32 i;
     u8 type;
     if (time == 0) {
         ++time;
     }
-    *ticks = time;
-    pp_sndConvertMs(ticks);
+    ticks = time;
+    pp_sndConvertMs(&ticks);
     switch ((s32)vGroup) {
     case 255:
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == 0 || synth_channels[i].type == 1) {
-                synth_channel_fade(&synth_channels[i], volume, time, *ticks);
+                synth_channel_fade(&synth_channels[i], volume, time, ticks);
                 synth_channels[i].seqId = 4294967295u;
             }
         }
@@ -49,7 +49,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
     case 252:
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == 2 || synth_channels[i].type == 3) {
-                synth_channel_fade(&synth_channels[i], volume, time, *ticks);
+                synth_channel_fade(&synth_channels[i], volume, time, ticks);
                 synth_channels[i].seqId = 4294967295u;
             }
         }
@@ -61,14 +61,14 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         type = (u8)(vGroup == 250 ? 2 : vGroup == 251 ? 3 : vGroup == 253 ? 0 : 1);
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == type) {
-                synth_channel_fade(&synth_channels[i], volume, time, *ticks);
+                synth_channel_fade(&synth_channels[i], volume, time, ticks);
                 synth_channels[i].seqId = 4294967295u;
             }
         }
         return;
     default:
         i = vGroup;
-        synth_channel_fade(&NAT_AT(synth_channels, i), volume, time, *ticks);
+        synth_channel_fade(&NAT_AT(synth_channels, i), volume, time, ticks);
         synth_channels[i].seqMode = seqMode;
         synth_channels[i].seqId = seqId;
         return;
