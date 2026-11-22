@@ -14,15 +14,15 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_host.h"
+#include "native/nat_lock_ids.h"
 
 #define NAT_SND_QUEUE 0x801427A8u       /* the sound thread's command queue */
 
 s32 pp_text_font_set(s32 selection);    /* frontend/text_font_set.c */
 
-static inline void nat_font_lock_take(void) { nat_text_lock_take(); }       /* the font mutex is the text display lock of nat_host.h */
+static inline void nat_font_lock_take(void) { nat_lock_take(NAT_LOCK_FONT); }       /* the font mutex is the text display lock of nat_host.h */
 
-static inline void nat_font_lock_release(void) { nat_text_lock_give(); }
+static inline void nat_font_lock_release(void) { nat_lock_give(NAT_LOCK_FONT); }
 
 /* selects font `font` under the font mutex; returns the previous font */
 static inline s32 nat_font_set_locked(s32 font)
@@ -35,8 +35,11 @@ static inline s32 nat_font_set_locked(s32 font)
     return previous;
 }
 
-/* the sound command lock: nat_snd_lock_take (nat_host.h) and this release */
-static inline void nat_snd_lock_release(void) { nat_snd_lock_give(); }
+/* the sound command lock */
+#ifndef NAT_HOST_H     /* the same function as nat_host.h's: whichever header comes first defines it */
+static inline void nat_snd_lock_take(void) { nat_lock_take(NAT_LOCK_SOUND); }
+#endif
+static inline void nat_snd_lock_release(void) { nat_lock_give(NAT_LOCK_SOUND); }
 
 /* posts a filled sound command to the sound thread */
 static inline void nat_snd_cmd_send(const SndCmdSlot *cmd)
@@ -50,13 +53,11 @@ static inline void nat_pak_lock_take(u32 message_addr)
     (void)message_addr;
     if (siq_created == 0) {
         siq_created = 1;
-        nat_si_queue_create();
+        nat_lock_create(NAT_LOCK_PAK);
     }
-    nat_si_lock_take();
+    nat_lock_take(NAT_LOCK_PAK);
 }
 
-static inline void nat_pak_lock_release(void) { nat_si_lock_give(); }
-
-#include "native/nat_lock_ids.h"   /* NatLockId, nat_lock_create / nat_lock_take / nat_lock_give */
+static inline void nat_pak_lock_release(void) { nat_lock_give(NAT_LOCK_PAK); }
 
 #endif

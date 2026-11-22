@@ -18,8 +18,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-float gc_rom_sinf(float x);
-float gc_rom_cosf(float x);
+float nat_rom_sinf(float x);
+float nat_rom_cosf(float x);
 
 void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr);
 
@@ -90,10 +90,10 @@ void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr)
     }
     if (dp < 0.98f) {
         theta = asin_acos(dp, 1);
-        sint = gc_rom_sinf(theta);
+        sint = nat_rom_sinf(theta);
         isint = 1.0f / sint;
-        X1 = gc_rom_sinf(((f32)1 - frac) * theta) * isint;
-        X2 = gc_rom_sinf(frac * theta) * isint;
+        X1 = nat_rom_sinf(((f32)1 - frac) * theta) * isint;
+        X2 = nat_rom_sinf(frac * theta) * isint;
         for (i = 0; i < 4; i++)
             qr[i] = q1[i] * X1 + qr[i] * X2;
     } else {

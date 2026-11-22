@@ -9,7 +9,7 @@
  *
  * ROM: 0x800BCEE4 (412 bytes)
  *
- * Native: the vectors are float[3], the frames float[9] (rows of three); the sine and cosine are the ROM's (gc_rom_sinf, gc_rom_cosf of helpers.c).
+ * Native: the vectors are float[3], the frames float[9] (rows of three); the sine and cosine are the ROM's (nat_rom_sinf, nat_rom_cosf of helpers.c).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,8 +21,8 @@
 #undef mat3_mul_vec3
 
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
-float gc_rom_sinf(float x);
-float gc_rom_cosf(float x);
+float nat_rom_sinf(float x);
+float nat_rom_cosf(float x);
 
 static void cross_into(f32 *dst, const f32 *a, const f32 *b)  /* dst = a x b, ROM operand order */
 {
@@ -41,9 +41,9 @@ void wheel_contact_frame_build(const f32 *origin, const f32 *u, const f32 *v, f3
     for (k = 0; k < 3; k++)
         t[k] = origin[k] + t[k];
     (mat3_mul_vec3)(src + 3, out + 3, basis);
-    out[0] = gc_rom_cosf(angle);
+    out[0] = nat_rom_cosf(angle);
     out[1] = 0.0f;
-    out[2] = -gc_rom_sinf(angle);
+    out[2] = -nat_rom_sinf(angle);
     cross_into(out + 6, out + 0, out + 3);
     cross_into(out + 0, out + 3, out + 6);
     (mat3_mul_vec3)(t, point, out);

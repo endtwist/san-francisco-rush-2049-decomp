@@ -32,7 +32,7 @@ s32 pp_voice_is_active(s32 id);
 void pp_snd_free(s32 h);
 void pp_snd_node_free(heap_800992AC_5440 *effect);
 void pp_event_free(heap_800992AC_384 *ev);
-heap_800992AC_5440 *snd_handle_lookup(s32 h);
+heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
 
 void pp_sound_emitter_schedule(void);
 
@@ -97,7 +97,7 @@ void pp_sound_emitter_schedule(void)
             pp_snd_free(ev->link);
             pp_event_free(ev);
         } else {
-            node = snd_handle_lookup(handle);
+            node = pp_snd_handle_lookup(handle);
             advance = 1;
             if (node != NULL) {
                 advance = node->state_s32 == 2 && node->msg_count == 0 && pp_voice_is_active(node->voice_link) == 0;
@@ -118,7 +118,7 @@ void pp_sound_emitter_schedule(void)
                     ev->flag24 = (u8)(index + 1);
                     played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
                     ev->link = played;
-                    node = snd_handle_lookup(played);
+                    node = pp_snd_handle_lookup(played);
                     node->camera = (heap_800C84FC_2816 *)ev;     /* the owner word of the node: here the emitter record */
                 }
             }

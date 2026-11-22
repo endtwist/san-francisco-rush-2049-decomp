@@ -29,7 +29,7 @@ s32 pp_voice_is_active(s32 id);
 #undef snd_node_free
 #undef snd_params_set
 
-heap_800992AC_5440 *snd_handle_lookup(s32 h);
+heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
 void pp_snd_node_free(heap_800992AC_5440 *effect);
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 f32 race_vec_normalize(f32 v[3]);
@@ -57,7 +57,7 @@ void pp_sound_emitters_spatialize(void)
     emitter = entity_obj(voice_entity_active_list.head);
     while (emitter != NULL) {
         heap_800C84FC_2816 *next = emitter->next;
-        heap_800992AC_5440 *node = snd_handle_lookup(emitter->tag);
+        heap_800992AC_5440 *node = pp_snd_handle_lookup(emitter->tag);
         if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && pp_voice_is_active(node->voice_link) == 0) {
             pp_snd_node_free(node);
             emitter = next;

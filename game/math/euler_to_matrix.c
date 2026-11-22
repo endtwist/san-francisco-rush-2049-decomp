@@ -11,8 +11,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 
-float gc_rom_sinf(float x);
-float gc_rom_cosf(float x);
+float nat_rom_sinf(float x);
+float nat_rom_cosf(float x);
 
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
 
@@ -26,12 +26,12 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle)
     f32 cz;
     f32 sz;
     f32 product;
-    cx = gc_rom_cosf(angle[0]);
-    sx = gc_rom_sinf(angle[0]);
-    cy = gc_rom_cosf(angle[1]);
-    sy = gc_rom_sinf(angle[1]);
-    cz = gc_rom_cosf(angle[2]);
-    sz = gc_rom_sinf(angle[2]);
+    cx = nat_rom_cosf(angle[0]);
+    sx = nat_rom_sinf(angle[0]);
+    cy = nat_rom_cosf(angle[1]);
+    sy = nat_rom_sinf(angle[1]);
+    cz = nat_rom_cosf(angle[2]);
+    sz = nat_rom_sinf(angle[2]);
     product = sy * sx;
     matrix[2][1] = sx;
     matrix[0][0] = cy * cz - product * sz;

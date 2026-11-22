@@ -68,8 +68,8 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
 s16 path_nearest_point(const RoadPointV *pos, const RoadPointV *points, s32 count);
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
 void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance);
-float gc_rom_sinf(float x);   /* libultra __sinf, __cosf (physics/helpers.c) */
-float gc_rom_cosf(float x);
+float nat_rom_sinf(float x);   /* libultra __sinf, __cosf (native/nat_host.c) */
+float nat_rom_cosf(float x);
 
 #define ROAD_LIST_N 256     /* the points of a road descriptor's list gathered for the orientation (the code reads the lists of other descriptors without their counts) */
 #define ROUTE_SET_N 1024    /* the 8-byte points of a route set gathered for the orientation */
@@ -324,14 +324,14 @@ void race_respawn_place(Car *car)
                 blocked = 1;
             } else {
                 pp_matrix_heading(&car->resurrect_uvs_00, &head2);
-                s = gc_rom_sinf(head + head2);
-                c = gc_rom_cosf(head + head2);
+                s = nat_rom_sinf(head + head2);
+                c = nat_rom_cosf(head + head2);
                 mat3_rot02(-s, c, (f32 (*)[3])&car->resurrect_uvs_00);
                 blocked = 0;
             }
         } else {
-            s = gc_rom_sinf(head);
-            c = gc_rom_cosf(head);
+            s = nat_rom_sinf(head);
+            c = nat_rom_cosf(head);
             /* the orientation block becomes the identity (c_identity) */
             car->resurrect_uvs_00 = 1.0f; car->resurrect_uvs_01 = 0.0f; car->resurrect_uvs_02 = 0.0f;
             car->resurrect_uvs_10 = 0.0f; car->resurrect_uvs_11 = 1.0f; car->resurrect_uvs_12 = 0.0f;

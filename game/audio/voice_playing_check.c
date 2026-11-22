@@ -15,7 +15,7 @@
 #include "native/nat_snd.h"
 #include "rom_calls.h"
 #undef snd_handle_lookup
-heap_800992AC_5440 *snd_handle_lookup(s32 h);
+heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
 s32 pp_voice_is_active(s32 id);
 
 s32 pp_voice_playing_check(s32 arg0);
@@ -25,7 +25,7 @@ s32 pp_voice_playing_check(s32 arg0)
     s32 result;
     heap_800992AC_5440 *node;
     nat_snd_lock_take();
-    node = snd_handle_lookup(arg0);
+    node = pp_snd_handle_lookup(arg0);
     if (node != NULL) {
         if (node->state_s32 == 1 || node->state_s32 == 3)
             result = 1;

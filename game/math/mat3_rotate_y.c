@@ -11,8 +11,8 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 
-float gc_rom_sinf(float x);
-float gc_rom_cosf(float x);
+float nat_rom_sinf(float x);
+float nat_rom_cosf(float x);
 
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 
@@ -24,8 +24,8 @@ void mat3_rotate_y(f32 angle, f32 (*uv)[3])
     f32 cost;
     s32 i;
     if (angle < -0.0001f || angle > 0.0001f) {
-        sint = gc_rom_sinf(angle);
-        cost = gc_rom_cosf(angle);
+        sint = nat_rom_sinf(angle);
+        cost = nat_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
             (void)NAT_IDX(i, 3);
             ut = uv[0][i] * cost + uv[2][i] * sint;

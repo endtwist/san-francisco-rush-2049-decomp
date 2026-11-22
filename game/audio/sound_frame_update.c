@@ -37,7 +37,7 @@
 #undef tree_walk
 s32 pp_voice_is_active(s32 id);
 void pp_snd_node_free(heap_800992AC_5440 *effect);
-s32 snd_priority_calc(heap_800992AC_5440 *record);
+s32 pp_snd_priority_calc(heap_800992AC_5440 *record);
 void pp_sound_emitters_spatialize(void);
 void pp_sound_emitter_schedule(void);
 void pp_voices_update(void);
@@ -59,7 +59,7 @@ static void sound_tree_insert(SndNode *effect)
 {
     heap_800992AC_960 *entry;
 
-    effect->priority = snd_priority_calc(effect);
+    effect->priority = pp_snd_priority_calc(effect);
     entry = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree.nodes + (u32)unk_80143F58.count * 12u);
     entry->sound = effect;
     tree_insert(nat_map_n64(&unk_80143F58), nat_map_n64(&snd_priority_tree_80143F60.root), nat_map_n64(entry));

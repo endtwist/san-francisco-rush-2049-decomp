@@ -16,6 +16,9 @@ void nat_lock_create(NatLockId id)
     case NAT_LOCK_PAK:
         nat_si_queue_create();
         break;
+    case NAT_LOCK_FONT:
+        (void)nat_text_lock();
+        break;
     default:
         break;
     }
@@ -33,6 +36,9 @@ void nat_lock_take(NatLockId id)
     case NAT_LOCK_PAK:
         nat_si_lock_take();
         break;
+    case NAT_LOCK_FONT:
+        nat_text_lock_take();
+        break;
     default:
         break;
     }
@@ -49,6 +55,9 @@ void nat_lock_give(NatLockId id)
         break;
     case NAT_LOCK_PAK:
         nat_si_lock_give();
+        break;
+    case NAT_LOCK_FONT:
+        nat_text_lock_give();
         break;
     default:
         break;

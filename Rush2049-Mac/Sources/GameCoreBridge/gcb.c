@@ -41,10 +41,12 @@ void car_integrate(Car* car);   /* car_integrate.c 0x800D0424 */
  * tools/port/merge.py) and every hand adapter lane (pp_hand_install). This
  * file only adds its own adapters below on top (hand table, searched first). */
 
-/* libultra __sinf/__cosf: game/physics/helpers.c gc_rom_sinf/gc_rom_cosf,
+float nat_rom_sinf(float x);   /* game/native/nat_host.c */
+float nat_rom_cosf(float x);
+/* libultra __sinf/__cosf: game/native/nat_host.c nat_rom_sinf/nat_rom_cosf,
  * ROM-oracle bit-exact on 75,023 inputs. */
-static PPRet h_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_sinf(a[0].v.f); return r; }
-static PPRet h_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_cosf(a[0].v.f); return r; }
+static PPRet h_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_sinf(a[0].v.f); return r; }
+static PPRet h_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_cosf(a[0].v.f); return r; }
 static const PPPortInfo hi_sinf = { "sinf", 0x80008730u, "f", 'f', 32, h_sinf, 'h' };
 static const PPPortInfo hi_cosf = { "cosf", 0x800088F0u, "f", 'f', 32, h_cosf, 'h' };
 
