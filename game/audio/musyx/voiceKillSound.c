@@ -19,6 +19,7 @@
 #include "musyx_native.h"
 #include "rom_calls.h"
 #include "musyx_voice.h"
+void pp_voiceFree(VoiceState *state);
 void pp_hwKeyOff(s32 index);
 
 static VidNode *pp_vid_list_find(u32 key);
@@ -56,7 +57,7 @@ static void pp_voiceKill(VoiceState *state)
     mx_vid_remove_voice_references(state);
     state->flags &= ~3u;
     state->age28 = 0;
-    voiceFree(nat_map_n64(state));
+    pp_voiceFree(state);
 }
 
 /* Kills every voice of the public sound id `key` (the chain starts at the voice the id node names) and keys off its hardware

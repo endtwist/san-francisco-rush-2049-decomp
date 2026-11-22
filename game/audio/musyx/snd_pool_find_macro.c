@@ -9,12 +9,13 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+const u8 *pp_snd_pool_find(u16 id, const u8 *entry);
 
 const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource);
 
 const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource)
 {
-    return (const u8 *)mxr_from(snd_pool_find(id, nat_map_n64(resource + mxr_be32(resource + 0))));
+    return pp_snd_pool_find(id, resource + mxr_be32(resource + 0));
 }
 
 PPRet pp_thunk_snd_pool_find_macro(const PPArg *a)

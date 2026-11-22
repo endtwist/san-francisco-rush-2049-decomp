@@ -17,6 +17,8 @@
 #include "native/nat.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
+u16 pp_sndRand(void);
+void pp_sndConvertTicks(u32 *value, VoiceState *state);
 void pp_sndConvertMs(u32 time);
 u8 pp_hwIsActive(s32 index);
 
@@ -48,7 +50,7 @@ u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command)
             state->flags &= ~1048576u;
         }
         if ((u8)(command->unk_0 >> 16) & 1)
-            time = pp_rem_u32((u16)sndRand(), time);
+            time = pp_rem_u32((u16)pp_sndRand(), time);
         if (time != 65535) {
             milliseconds = (u8)((u8)(command->unk_4 >> 8) & 1);
             slot = NAT_FRAME_SLOT(8, 0);
@@ -56,7 +58,7 @@ u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command)
             if (milliseconds)
                 pp_sndConvertMs(nat_map_n64(slot));
             else
-                sndConvertTicks(nat_map_n64(slot), nat_map_n64(state));
+                pp_sndConvertTicks(slot, state);
             time = *slot;
             if (milliseconds) {
                 state->deadline9C = state->wait_clock + time;

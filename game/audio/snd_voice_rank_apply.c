@@ -22,6 +22,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+SndCmdSlot * pp_snd_cmd_alloc(void);
 
 static s32 pp_clock_deadline_passed(f32 x, f32 delta);
 void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist);
@@ -45,7 +46,7 @@ void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist)
         (s->looped && s->state_s32 == 2 && s->pos_x <= 0.0f && pp_clock_deadline_passed(s->start, 0.2f))) {
         if (s->state_s32 != 2)
             return;
-        c = (SndCmdSlot *)nat_map_host((u32)snd_cmd_alloc());
+        c = (SndCmdSlot *)nat_map_host((u32)pp_snd_cmd_alloc());
         NAT_AT(arr_80143CF0, snd_cmds.stop_count++) = nat_map_n64(c);
         c->kind = 5;
         c->value = nat_map_n64(v->sound);
@@ -55,7 +56,7 @@ void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist)
     if (s->state_s32 == 2)
         return;
     if (s->pos_x > 0.1f || (!s->looped && s->mode == 1)) {
-        c = (SndCmdSlot *)nat_map_host((u32)snd_cmd_alloc());
+        c = (SndCmdSlot *)nat_map_host((u32)pp_snd_cmd_alloc());
         NAT_AT(arr_80143AE8, snd_cmds.start_count++) = nat_map_n64(c);
         c->kind = 3;
         c->value = nat_map_n64(v->sound);

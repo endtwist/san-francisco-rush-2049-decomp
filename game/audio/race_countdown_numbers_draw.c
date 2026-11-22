@@ -20,6 +20,7 @@
 #include "native/nat_buf.h"
 #include "render/poly_native.h"
 #include "rom_calls.h"
+s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void * pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
 void pp_race_countdown_numbers_draw(s32 show);
@@ -65,11 +66,11 @@ void pp_race_countdown_numbers_draw(s32 show)
                     MBOX_FindTexture_Err(fa + (u32)offsetof(__typeof__(frame), name), nat_map_n64(&unk_80154398), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
                     unk_801543A4 = (u16)unk_80152032;
                     if (unk_80152032 == 3)
-                        rom_sfx_play(75, 0, 1, 0);
+                        pp_sfx_play(75, 0, 1, 0);
                     else if (unk_80152032 == 2)
-                        rom_sfx_play(76, 0, 1, 0);
+                        pp_sfx_play(76, 0, 1, 0);
                     else
-                        rom_sfx_play(77, 0, 1, 0);
+                        pp_sfx_play(77, 0, 1, 0);
                 }
                 poly_record_set(*poly, 4, fa, unk_80154398, nat_map_n64(&unk_801140F4), 0, 1);
                 POLY_RECORD(poly_record_of(*poly)).flags &= 32767;

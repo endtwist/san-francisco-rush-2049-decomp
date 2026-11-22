@@ -16,6 +16,7 @@
 #include "native/nat.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
+void pp_sndConvertTicks(u32 *value, VoiceState *state);
 void pp_sndConvertMs(u32 time);
 
 u8 pp_synth_mcmd_vibrato(VoiceState *state, cmd_t *command);
@@ -38,7 +39,7 @@ u8 pp_synth_mcmd_vibrato(VoiceState *state, cmd_t *command)
     if ((u8)(command->unk_4 >> 8) & 1)
         pp_sndConvertMs(nat_map_n64(slot));
     else
-        sndConvertTicks(nat_map_n64(slot), nat_map_n64(state));
+        pp_sndConvertTicks(slot, state);
     period = *slot;
     if (period) {
         state->flags |= 16384;

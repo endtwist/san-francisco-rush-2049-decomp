@@ -9,14 +9,16 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_vidRemoveVoiceReferences(VoiceState *state);
+void pp_voiceFree(VoiceState *state);
 
 u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command);
 
 u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command)
 {
     (void)command;
-    vidRemoveVoiceReferences(nat_map_n64(state));
-    voiceFree(nat_map_n64(state));
+    pp_vidRemoveVoiceReferences(state);
+    pp_voiceFree(state);
     return 1;
 }
 

@@ -19,6 +19,7 @@
 #include "native/nat_bits.h"
 #include "native/nat_sndnode.h"
 #include "rom_calls.h"
+SndCmdSlot * pp_snd_cmd_alloc(void);
 
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 
@@ -28,7 +29,7 @@ u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32
     SndNode *node;
     u32 result;
     rom_osRecvMesg(0x80142728u, 0, 1);
-    object = (SndCmdSlot *)nat_map_host((u32)snd_cmd_alloc());
+    object = (SndCmdSlot *)nat_map_host((u32)pp_snd_cmd_alloc());
     object->kind = 2;
     object->value = value;
     node = snd_node_alloc();

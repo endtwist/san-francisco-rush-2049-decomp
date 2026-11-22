@@ -17,6 +17,9 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_vidRemoveVoiceReferences(VoiceState *state);
+u32 pp_vidMakeNew(VoiceState *state);
+void pp_voiceSetLastStarted(VoiceState *voice);
 u8 pp_hwIsActive(s32 index);
 void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
 
@@ -42,11 +45,11 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
             state->cents = 0;
             state->glide = 0;
             state->flags = state->flags | 526336;
-            vidRemoveVoiceReferences(MX_ADDR(state));
+            pp_vidRemoveVoiceReferences(state);
             if (result == 4294967295u) {
                 state->next_identifier = 4294967295u;
                 state->parent_identifier = 4294967295u;
-                result = vidMakeNew(MX_ADDR(state));
+                result = pp_vidMakeNew(state);
                 previous = state->identifier;
             } else {
                 MX_CHECK(previous & 255, synth_voice_table);
@@ -57,7 +60,7 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
         }
     }
     if (result != 4294967295u) {
-        voiceSetLastStarted(MX_ADDR(last));
+        pp_voiceSetLastStarted(last);
         pp_inpSetMidiLastNote(last->channel, last->set, (u8)last->key);
     }
     return result;

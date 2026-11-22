@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);
 
 void pp_snd_group_insert_fx(u16 id, const u8 *data);
 
@@ -19,7 +20,7 @@ void pp_snd_group_insert_fx(u16 id, const u8 *data)
     u16 count;
     count = mxr_be16(data);
     data += 4;
-    dataInsertFX(id, nat_map_n64(data), count);
+    pp_dataInsertFX(id, data, count);
 }
 
 PPRet pp_thunk_snd_group_insert_fx(const PPArg *a)

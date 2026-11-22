@@ -10,16 +10,17 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source);
 
 void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source);
 
 void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source)
 {
-    inpFXCopyCtrl(7, MX_ADDR(destination), MX_ADDR(source));
-    inpFXCopyCtrl(10, MX_ADDR(destination), MX_ADDR(source));
-    inpFXCopyCtrl(91, MX_ADDR(destination), MX_ADDR(source));
-    inpFXCopyCtrl(128, MX_ADDR(destination), MX_ADDR(source));
-    inpFXCopyCtrl(132, MX_ADDR(destination), MX_ADDR(source));
+    pp_inpFXCopyCtrl(7, destination, source);
+    pp_inpFXCopyCtrl(10, destination, source);
+    pp_inpFXCopyCtrl(91, destination, source);
+    pp_inpFXCopyCtrl(128, destination, source);
+    pp_inpFXCopyCtrl(132, destination, source);
 }
 
 PPRet pp_thunk_synth_fx_ctrls_copy(const PPArg *a)

@@ -16,6 +16,9 @@
 #include "native/nat_idx.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
+void pp_synthInitPortamento(VoiceState *state);
+void pp_sndConvertTicks(u32 *value, VoiceState *state);
+void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
 void pp_sndConvertMs(u32 time);
 
 u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
@@ -29,18 +32,18 @@ u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
     if ((u8)(command->word1 >> 8) & 1)
         pp_sndConvertMs(nat_map_n64(slot));
     else
-        sndConvertTicks(nat_map_n64(slot), nat_map_n64(state));
+        pp_sndConvertTicks(slot, state);
     state->stored90 = *slot;
     switch ((s32)(u8)(command->word0 >> 8)) {
     case 0:
         state->flags &= (u32)~2048;
         state->flags |= 4096;
         if (state->channel != 255)
-            synth_porta_flag_set(state->channel, state->set, 0);
+            pp_synth_porta_flag_set(state->channel, state->set, 0);
         break;
     case 1:
         if (!(state->flags & 2048))
-            synthInitPortamento(nat_map_n64(state));
+            pp_synthInitPortamento(state);
         state->flags |= 6144;
         break;
     }

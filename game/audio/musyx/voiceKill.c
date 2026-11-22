@@ -15,6 +15,7 @@
 #include "musyx_native.h"
 #include "rom_calls.h"
 #include "musyx_voice.h"
+void pp_voiceFree(VoiceState *state);
 
 void pp_voiceKill(VoiceState *state);
 
@@ -23,7 +24,7 @@ void pp_voiceKill(VoiceState *state)
     mx_vid_remove_voice_references(state);
     state->flags &= ~3u;
     state->age28 = 0;
-    voiceFree(nat_map_n64(state));
+    pp_voiceFree(state);
 }
 
 PPRet pp_thunk_voiceKill(const PPArg *a)

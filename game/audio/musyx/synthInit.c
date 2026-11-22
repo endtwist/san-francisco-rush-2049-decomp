@@ -5,8 +5,8 @@
  * the mono flag to 0, and resets the 32 voice states (416 bytes each from
  * 0x8004BEB8) and the 32 fader groups (40 bytes each from 0x8004F300; group
  * 31 gets type 1, groups 23 to 30 type 0, the others type 4, and groups 21
- * and 22 start at full volume). Then runs vidInit(), voiceInit() and
- * voiceInitLastStarted() and clears the 16 halfwords at 0x8004BE98.
+ * and 22 start at full volume). Then runs pp_vidInit(), pp_voiceInit() and
+ * pp_voiceInitLastStarted() and clears the 16 halfwords at 0x8004BE98.
  *
  * ROM: 0x8001C1D8 (440 bytes)
  */
@@ -16,6 +16,10 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_synthSetBpm(u32 value, u8 index);
+void pp_vidInit(void);
+void pp_voiceInit(void);
+void pp_voiceInitLastStarted(void);
 
 void pp_synthInit(u32 configuration);
 
@@ -24,7 +28,7 @@ void pp_synthInit(u32 configuration)
     s32 i;
     synth.mixer_rate = (s32)configuration;
     unk_8004F804 = 10240;
-    synthSetBpm(120, 255);
+    pp_synthSetBpm(120, 255);
     synth.mono = 0;
     for (i = 0; i < 32; i++) {
         VoiceState *voice = &NAT_AT(synth_voice_table, i);
@@ -66,12 +70,12 @@ void pp_synthInit(u32 configuration)
     }
     synth_channels[21].volume = 8323072;
     synth_channels[22].volume = 8323072;
-    vidInit();
-    voiceInit();
+    pp_vidInit();
+    pp_voiceInit();
     for (i = 0; i < 16; i++) {
         NAT_AT(arr_8004BE98, i).word = 0;
     }
-    voiceInitLastStarted();
+    pp_voiceInitLastStarted();
 }
 
 PPRet pp_thunk_synthInit(const PPArg *a)
