@@ -2618,3 +2618,38 @@ Outside the test class: addr 1,823 (57 + 10 + 2 files), cpu 0, dispatch 1,306 (1
 | L16 | address view, registry and platform link-in removal (after every other lane) | 72 | 2851 | 391 | 1221 | 133 | 1254 | 5107 | 112 |
 
 L01 is one component: the five hub callees without a typed alternative (`pp_text_sprintf`, `pp_scene_node_tex_set`, `heap_free`, `scene_node_create`, `pp_heap_block_use_count_adjust`) and the 130 files that call them (35 frontend, 21 audio, 15 boot, 12 memory, 10 render ...); removing those five leaves no component above 44 files. The component is 26 % of the weight and cannot be split under the rule that a callee and all its callers change in one lane. L02 holds the boot / kernel files not in L01, `audio_thread`, `race_load`, `libultra` and the 51 functions to write. L03 holds `input`, `debugmenu`, `modes` (`stunt.c` and `pak.c` are not built: delete or move to `modes/test/`), `texanim.c`, `anim_path.c`, `physics/helpers.c`, `physics_host.c`, `ai_driver.c`. L04..L15 are directory lanes packed to about 990. The open fault of `race.txt` (`race.c`, `gate_cross_indices_update.c`, `road_data_load.c`) is in L11 together with the mixer (`mixer.c`, `audio_out.c`); the display-list files `rdl_*.c` are in L06. L16 runs after L01..L15: it deletes the address view, the registry (`rom_calls.h`, `records.h`, `state.h`, `registry_prod.c`, `pp_registry.c`, the hand tables), `core/os_shim.c` and `runtime/shims`, links `nat_platform.c` into the game library and registers the audio sink of the app bridge.
+
+## Rest round 2, lane L07 (branch `native/rest2-L07`, render and track, code only)
+
+Audit counts over the 81 files of the lane (`tools/native/end_state_audit.py` patterns, base `2e353bc3` against this branch): addr 0 / 0, dispatch 0 / 0, image 5 / 2 (the three removed were wording in
+`rdl_internal.h` and `rdl_obj.c`; the two left name `gc_rdram` in `rdl_live.h`, whose implementation `rdl_live.c` is outside the lane), bridge 596 / 542, macrocall 320 / 192, name 133 / 134 (the
+`heap_800A4CB8_1536` prototype of the direct `pp_voice_request_post` call). Registry macro expansions in the lane's files (preprocessed, `pp_call_*` with the callee's name): 94 before, 20 after.
+
+- Direct typed calls instead of registry calls: the scene-node functions (`scene_node_find_parent` / `find_prev` / `last_sibling` / `free` / `link` / `show` / `hide`, `scene_chain_visible`, `scene_parent_find`), `pp_res_slot_find`,
+  `viewport_fullscreen_set`, `view_setup` (with `&viewports[k]` / `&view_rect_*` instead of address words; `view_table_set` takes `Vp16 *` and `Rect16 *`), `pp_text_style_defaults` (typed member pointers), `pp_text_font_set`,
+  `pp_text_line_spacing_set`, `pp_text_char_spacing_set`, `screen_fade_set`, `pp_text_draw`, `pp_voice_request_post`, the video options callees (`pp_video_options_exit`, `pp_pause_panel_setup`,
+  `pp_menu_input_sound_*`, `pp_update_viewport`, `pp_viDeadlinePassed`, `video_options_draw`, `pp_visual_objects_update`, `pp_ui_boxes_release_all`, `RemoveBlit`, `pp_view_frame_quads_free`),
+  `pp_snd_pre_nmi`, `pp_rumble_init_all`, `pp_gfx_frame_begin`, `pp_ui_dl_end`, `path_point_next`, `car_route_marker_init`, the six stats functions of `results_stats_commit_by_mode`
+  (which now switches on `game_mode` instead of reading the word through the address macro), `frame_task_submit` from `frame_event_dispatch`.
+- Typed interfaces: `scene_node_matrix_get` returns `Xform *` (its thunk maps it back), `coll_quad_find` takes and returns `QNode` pointers and a `s16 *` quadrant and calls `trk_grid_descend` directly (the grid
+  gather and the address words are in its thunk; `trk_grid_descend.c` uses the `QNode` of `nat_track_b5.h`), `dl_append` of `frame_task_submit.c` is `gfx_emit(&gfxp, ...)`, `view_table_set` (above).
+- Locals instead of emulated frame slots: `view_screen_point_unproject` (the point and world vectors of the `vec3_mul_mat3` call), `xform_alloc` (the identity matrix is a const array; `mat3_copy` through the registry is a `memcpy`),
+  `scene_find_by_name` (`strcmp` of the host string against the first 20 bytes of the loader's `NlModel` record in the resource's byte order, instead of a registry `strcmp` on N64 addresses).
+- 34 registry macros of `rom_calls.h` that no source expands any more are deleted (the lane's functions and `billboard_yaw_mtx`, `mtx_rot_to_fixed`, `video_options_draw`, `viewport_fullscreen_set`).
+- Build: `make -C game/runtime BUILD=/tmp/native-rest2-L07/ported -j2` builds `libgamecore_ported.a` (1,173 port objects, 98 hand adapter objects, 18 shim objects) from clean; `-fsyntax-only` of the 62 sources that
+  mention a deleted macro: 0 errors. `regcheck` does not link on this tree for a reason outside the lane (`fe_mode_enabled`, `fe_players_car_taken`, `fe_players_other3/4` undefined in `fe10_menudraw.o`).
+
+Left, with the reason:
+- The `os*` libultra services of the frame scheduler (`rom_osRecvMesg` / `rom_osSendMesg` on the queues at 0x8002ECF8 / 0x8002ECC0 / 0x8002E960 and the text lock `arr_801461C0[4]`, `osStartThread` / `osStopThread`
+  of the graphics thread, `osViBlack`, `osViGetCurrentFramebuffer`, `osViGetNextFramebuffer`, `apply_display_mode`, `render_adapters.c`): the objects are created by `boot_spine.c` through the registry and shared
+  with `audio_task_submit`, `frame_submit_and_poll_inputs` and the text callers of other lanes; they become `nat_platform` objects only together with those creators (kernel lane).
+- `rom_vsprintf` in `rdl_text_printf.c`: the formatter reads a big-endian argument area and N64 string addresses (`pp_vsprintf`); no typed formatter exists, and the argument area's phase is that of the harness frame.
+- `list_remove` in `snd_cmd_music_fade_handle.c` (the free list header is two address words in the model, not the `ListHead` of the callee), `tex_dl_scroll` / `tex_dl_set_image` in `tex_anim_update.c` (the
+  display lists are image bytes behind loader-owned address words of the animation tables).
+- Address words that are display-list contents (`gfx_emit(..., nat_map_n64(object))`, `image_addr`, `gfx_frame.mtx_cursor`, the light and vertex addresses of `scene_walk.c` / `render_view.c`) and RSP task words
+  (`frame_task_submit.c`): the display list is the renderer's command buffer, its address words are hardware words.
+- The link words `g_segs`, `g_grid_base`, `g_vidx`, `g_polylists` (`road_tables_init.c`), `video_options.multiblit`, `route_pts`, `road_graph.branches`, `chase_cam_target`, the transform owners behind `models.obj` (`scene_native.h`):
+  each is read by files of other lanes (physics, camera, cars, audio) that treat it as an address; a pointer member type changes all of them at once.
+- The thunk, `pp_info_` and `PPArg` / `PPRet` lines (451 of the bridge hits): the registry entry of each function, used by the callers outside the lane that still call by address and by the harness; removed with the registry.
+- `game/track/track_collision.c` (class other, 26 macro-name hits): the emulated-memory reference of `game/track/test.sh`; not compiled into the game.
+- The 192 macro-name hits that remain are the function's own definition, prototype and thunk lines, for functions whose macro in `rom_calls.h` still has callers in other lanes.

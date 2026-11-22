@@ -17,15 +17,12 @@
  * Native: the screen's state is the members of video_options (the flags at +0x1B8, +0x1BB and +0x1C0 keep the model's placeholder names:
  * adjust_on_1B8 is the deadline-pending flag, adjust_on_1BB[1] the confirm-pending flag, swap_rows the confirm choice), the button words are the
  * pad globals indexed by the current player (a player outside the table is a fault, NAT_AT), the options are `options`; the callees are direct calls
- * except the retrace deadline check (viDeadlinePassed), a libultra service that has no C definition yet.
+ * (the retrace deadline check is the C shim pp_viDeadlinePassed).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef video_options_screen   /* rom_calls.h names the registry call; this file defines the function */
-#undef video_options_draw     /* the function itself is called */
 
 #define BTN_SHARED_PADS 0x7C03FFFEu   /* gstate bits: the screen reads the shared pad words */
 #define BTN_PAD_FOLLOW 0x7C0000u      /* gstate bits: the title box follows the current player's controller */
@@ -37,6 +34,7 @@
 #define ROWS 4
 
 void pp_video_options_screen(void);
+s32 pp_viDeadlinePassed(void);
 void pp_video_options_exit(void);
 void pp_pause_panel_setup(s32 kind);
 void pp_video_options_screen_setup(void);
@@ -87,7 +85,7 @@ void pp_video_options_screen(void)
     if (video_options.open == 0)
         pp_video_options_screen_setup();
     if (video_options.adjust_on_1B8 == 1) {
-        if (viDeadlinePassed()) {
+        if (pp_viDeadlinePassed()) {
             video_options.adjust_on_1B8 = 0;
             video_options.adjust_on_1BB[1] = 1;
             video_options.swap_rows = 0;
