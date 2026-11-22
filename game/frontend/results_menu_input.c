@@ -11,6 +11,17 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef RemoveBlit
+#undef track_data_release
+#undef effect_node_free
+#undef split_views_setup_2p_narrow
+#undef race_teardown
+void RemoveBlit(Blit *blit);
+void track_data_release(s32 arg0);
+void effect_node_free(EffectNode *node, s32 unlink);
+s32 split_views_setup_2p_narrow(s32 players);
+void race_teardown(void);
+SndCmdSlot *pp_snd_cmd_alloc(void);
 void pp_results_menu_close(void);
 void pp_poly_pool_reset(void);
 void pp_menu_input_sound_updown(s32 arg0);
@@ -26,7 +37,7 @@ static void post_sound_command(u8 kind)
     SndCmdSlot *msg;
 
     rom_osRecvMesg(0x80142728u, 0, 1);
-    msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    msg = pp_snd_cmd_alloc();
     msg->kind = kind;
     rom_osSendMesg(0x80142728u, 0, 0);
     rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
@@ -37,14 +48,14 @@ static void release_race_for_restart(void)
 {
     track_data_release((s32)track_index);
     while (freelist != 0) {
-        effect_node_free(nat_map_n64(freelist), 1);
+        effect_node_free(freelist, 1);
     }
     pp_poly_pool_reset();
     nplayers = 1;
     split_views_setup_2p_narrow(1);
-    if (players_hud_blit != 0) {
+    if (players_hud_blit != NULL) {
         RemoveBlit(players_hud_blit);
-        players_hud_blit = 0;
+        players_hud_blit = NULL;
     }
 }
 

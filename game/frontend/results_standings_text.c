@@ -18,6 +18,7 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
@@ -94,7 +95,7 @@ void pp_results_standings_text(void)
             pp_text_sprintf((u8 *)&NAT_AT(standings_text, i), fmt, args);
         }
     }
-    if (results_title_boxes[0].handle == 0)
+    if (results_title_boxes[0].handle == NULL)
         return;
     rom_osRecvMesg(0x801461D0u, 0, 1);
     pp_text_font_set(0xDu);
@@ -105,7 +106,7 @@ void pp_results_standings_text(void)
         s32 sum = pp_text_line_height();
         s32 half = width / 2;
 
-        ui_box_move(results_title_boxes[0].handle, 0x98 - half, 6, half + 0xA8, sum + 0xE);
+        pp_ui_box_move_record(results_title_boxes[0].handle, 0x98 - half, 6, half + 0xA8, sum + 0xE);
     }
 }
 

@@ -7,7 +7,7 @@
  *
  * ROM: 0x8010B9C8 (700 bytes)
  * Native: the blit is a `Blit *` (the original's record type rec9_24 is its layout: hide at +0x1A); the heading is the language string at +0x360 of lang_text.strs and the
- * two choices are the entries at the offset the header halfword +0x30 names in lang_text.strings (native/nat_str.h); the selection is unk_80117284.unk_D0; the lock is arr_801461C0[4].
+ * two choices are the entries at the offset the header halfword +0x30 names in lang_text.strings (native/nat_str.h); the selection is pause_menu_flip; the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -61,10 +61,10 @@ s32 pp_pause_confirm_draw(Blit *blt)
     w = (s32)text_width(heading, -1);
     choices = (const u8 *)lang_text.strings + (u32)nat_be16(lang_text.header, 0x30) * 4;
     x = pause_panel.anchor_x - w / 4;
-    text_color_set(unk_80117284.unk_D0 ? 0x16 : 1);
+    text_color_set(pause_menu_flip ? 0x16 : 1);
     draw_centred(x, y, nat_map_n64(nat_str_entry(choices, 0)));
     x = pause_panel.anchor_x + w / 4;
-    text_color_set(unk_80117284.unk_D0 ? 1 : 0x16);
+    text_color_set(pause_menu_flip ? 1 : 0x16);
     draw_centred(x, y, nat_map_n64(nat_str_entry(choices, 4)));
     text_depth_set(-1.0f);
     return 1;

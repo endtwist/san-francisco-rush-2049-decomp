@@ -13,6 +13,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef ui_box_release
+void pp_ui_box_release(arr_80116DE4_t *box);
 void pp_menu_input_sound_play(s32 arg0);
 
 void pp_unlocks_msg_update(void);
@@ -30,9 +32,9 @@ void pp_unlocks_msg_update(void)
                 pp_menu_input_sound_play(NAT_AT(players, i).edge);
                 NAT_AT(new_flag, i).flag = 0;
             }
-        } else if (NAT_AT(results_boxes, i).handle != 0) {
-            ui_box_release(NAT_AT(results_boxes, i).handle);
-            NAT_AT(results_boxes, i).handle = 0;
+        } else if (NAT_AT(results_boxes, i).handle != NULL) {
+            pp_ui_box_release(NAT_AT(results_boxes, i).handle);
+            NAT_AT(results_boxes, i).handle = NULL;
         }
     }
     for (i = 0; i < num_humans; i++) {

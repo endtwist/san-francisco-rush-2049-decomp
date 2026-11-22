@@ -15,6 +15,7 @@
  * arr_801461C0[], the port names arr_8011EAD0[] and the ghost_save flags. The text buffers are local arrays.
  */
 #include "fe10_pt_text.h"
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
 void pp_results_kills_table_draw(void);
 void pp_unlocks_msg_draw(void);
@@ -244,11 +245,11 @@ void pp_unlocks_msg_draw(void)
         box = &NAT_AT(results_player_boxes, (nplayers - 1) * 4 + p);
         x = box->centre_x;
         y = box->centre_y - (s32)((u32)line_h() * (u32)k) / 2;
-        if (NAT_AT(results_boxes, p).handle != 0) {
+        if (NAT_AT(results_boxes, p).handle != NULL) {
             s32 x0 = box->x;
             s32 w = box->w;
 
-            ui_box_move(NAT_AT(results_boxes, p).handle, x0, y - 4, w + x0, (u32)line_h() * (u32)k + (u32)y + 4);
+            pp_ui_box_move_record(NAT_AT(results_boxes, p).handle, x0, y - 4, w + x0, (u32)line_h() * (u32)k + (u32)y + 4);
         }
         pp_text_color_set(1);
         cx = (s16)x;

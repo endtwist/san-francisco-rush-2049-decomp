@@ -57,7 +57,7 @@ s32 pp_battle_round_text_draw(Blit *rec)
     x = pause_panel.anchor_x;
     y = pause_panel.anchor_y;
     str = buf;
-    if (unk_80117284.unk_CC != 0) {
+    if (pause_pad_present != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x801210CCu),
                   pp_ai((u32)unk_8015698C + 1u), pp_ai(nat_be32(lang_text.strs, 0x3A4)));
         pp_text_color_set(1);

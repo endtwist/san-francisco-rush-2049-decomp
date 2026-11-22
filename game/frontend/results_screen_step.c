@@ -12,6 +12,8 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+#undef ui_box_release
+void pp_ui_box_release(arr_80116DE4_t *box);
 s32 pp_viDeadlinePassed(void);
 void pp_results_standings_text(void);
 void pp_ghost_save_update(void);
@@ -60,9 +62,9 @@ void pp_results_screen_step(void)
             if (new_aux[nat_idx(i, 4)].flag == 1) {
                 pp_GetHighScoreName(i);
                 flag = 0;
-            } else if (results_boxes[nat_idx(i, 4)].handle != 0) {
-                ui_box_release(results_boxes[i].handle);
-                results_boxes[i].handle = 0;
+            } else if (results_boxes[nat_idx(i, 4)].handle != NULL) {
+                pp_ui_box_release(results_boxes[i].handle);
+                results_boxes[i].handle = NULL;
             }
         }
         if (flag == 1) {

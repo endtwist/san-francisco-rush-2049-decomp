@@ -3927,3 +3927,33 @@ struct VoiceReqFreeList 16
   tail     12 u32
 root voice_req_free_list 0x80146138 VoiceReqFreeList 1
 global main_menu_blit 0x803B65B8 BlitDescriptor
+
+# ---- rest2 lane L04 (frontend, save): the u32 words that hold the objects the results screen, the pause panel and the options menu create.
+#   results_80146208.sound_handles / results_boxes / results_title_boxes / results_menu_boxes `handle`: the UI box record ui_box_create answers
+#   (a 32-byte entry of the table at 0x80116DE4); pause_panel blit_*, options_menu.blit, players_hud_blit, snd_1148CC: the blit chain NewMultiBlit answers
+ptrfield results_80146208_t 0 arr_80116DE4_t
+ptrfield results_boxes_t 0 arr_80116DE4_t
+ptrfield results_title_boxes_t 0 arr_80116DE4_t
+ptrfield results_menu_boxes_t 0 arr_80116DE4_t
+ptrfield pause_panel_t 0xB8 Blit
+ptrfield pause_panel_t 0xBC Blit
+ptrfield pause_panel_t 0xC0 Blit
+ptrfield pause_panel_t 0xC4 Blit
+ptrfield pause_panel_t 0xC8 Blit
+ptrfield options_menu_t 0x8C Blit
+global players_hud_blit 0x801541A4 ptr
+ptrglobal players_hud_blit Blit
+global snd_1148CC 0x801148CC ptr
+ptrglobal snd_1148CC Blit
+#   the single-blit and five-blit descriptor tables NewMultiBlit reads (ROM data of the data segment): the pause panel's five (shared, kind 6, 8, 7 follow the
+#   first), the pak message box's, the results screen's looping sound blit (ends where snd_1148CC starts)
+root pause_blits 0x80117284 BlitDescriptor 5 fixed
+root pak_box_blit 0x80116DBC BlitDescriptor 1 fixed
+root results_blit 0x801148A8 BlitDescriptor 1 fixed
+#   the two flag bytes the pause panel keeps after its descriptors (read by the race state machine, the pause confirm and the end-of-race message box):
+#   a controller is present (+0xCC of the old block that began at 0x80117284), the menu flip (+0xD0)
+global pause_pad_present 0x80117350 s8
+global pause_menu_flip 0x80117354 s8
+ptrfield pause_panel_t 0xCC arr_80116DE4_t
+#   the title string of the results menu (ROM data, 12 bytes before fmt_time_race; results_screen_mode_set measures it for the title box)
+array results_title_text 0x80120600 u8 12 fixed
