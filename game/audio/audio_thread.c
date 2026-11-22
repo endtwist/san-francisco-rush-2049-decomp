@@ -24,6 +24,8 @@ s32 pp_shim_post_event(u32 e);
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
+void pp_snd_pre_nmi(void);
+s32 pp_dma_list_next(void);
 
 #define OS_RECV   0x80007270u   /* osRecvMesg                      (host shim) */
 #define OS_SEND   0x800075E0u   /* osSendMesg (symbol name osJamMesg, host shim) */
@@ -125,7 +127,7 @@ s32 gc_audio_thread_step(void)
         break;
     }
     case 4:
-        snd_pre_nmi();   /* controller_rumble_thunk */
+        pp_snd_pre_nmi();   /* controller_rumble_thunk */
         break;
     }
     return type;
@@ -159,7 +161,7 @@ s32 gc_dma_thread_step(void)
 {
     s32 n = 0;
     while (recv_nb(GC_DMA_THREAD_QUEUE, 0) == 0) {
-        if (dma_list_next() == 0) {
+        if (pp_dma_list_next() == 0) {
             pp_st_s8(0x80153F10u, 0);
             rom_osSendMesg(pp_ld_u32(0x80153F10u + 12), 0, 1);
         }
