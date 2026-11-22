@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include "rom_calls.h"
 
+void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_res_models_mirror_apply(s32 index);
 
 /* The N64 address of the display list of level `k` of a model: the list's own address, or the verbatim word of an unused level. */
@@ -35,7 +36,7 @@ void pp_res_models_mirror_apply(s32 index)
     const NlModel *m;
     s32 i;
     s32 j;
-    res_debug_hook(index, 1, 1);
+    pp_res_debug_hook(index, 1, 1);
     if (slot->loaded_3 != 0) {
         if (slot->mode != (mirror_b.unk_0_0 != 0)) {
             m = tab->ptr;

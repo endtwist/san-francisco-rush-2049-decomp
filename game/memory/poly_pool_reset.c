@@ -17,6 +17,8 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 
+#undef poly_record_free   /* the native function (game/render/poly_record_free.c) is called directly */
+void poly_record_free(s32 record);
 void pp_poly_pool_reset(void);
 
 /* poly_pool_reset @ 0x800B0580 */
@@ -25,7 +27,7 @@ void pp_poly_pool_reset(void)
     EffectObj *node;
     while (skid_pool.active != NULL) {
         node = skid_pool.active;
-        poly_record_free((u32)node->handle);
+        poly_record_free((s32)node->handle);
         pool_node_remove(nat_map_n64(&skid_pool), nat_map_n64(node));
     }
     skid_pool.mem = effect_objs;
