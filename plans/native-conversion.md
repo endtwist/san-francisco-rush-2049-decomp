@@ -3103,3 +3103,39 @@ Lane L06 of `tools/native/rest3_plan.json`: 43 files of `game/camera`, 16 of `ga
 - `display_list_traverse`, `dl_relocate` (`nat_map_host` of display-list address words): a display list names its sub-lists by N64 address; the display-list reader (L04) takes the same words.
 - `level_object_pools_init` (`nat_map_n64`, `nat_obj_new` at heap addresses), `camera_native.h` (`anim_scene_key`, `coll_poly`), `car_native.h` (thunk-side helpers), `view_fog_update`, `car_light_tex_select` (token resolve in the thunk): records of heap blocks and loader arrays are made at their N64 addresses (the element stride differs from the native `sizeof`); a typed array needs the loaders (`NlModel`) rewritten.
 - Placeholder names (`unk_`, `arr_`, hex suffixes) in the lane's files: no name for them exists in `rec_fields_rr.tsv`; none was invented.
+## Rest round 3, lane L07 (branch `native/rest3-L07`, from `native/rest3-plan` c8224488; render, track, 90 files; code only, build only)
+
+Audit counts over the 90 files of the lane (`tools/native/end_state_audit.py` patterns, base c8224488 against this branch): addr 0 / 0, dispatch 0 / 0, image 1 / 0 (a comment in `rdl_hostcull.c` that
+said RDRAM), macrocall 169 / 75, bridge 616 / 596, name 158 / 156, lit 281 / 280 (goto 0). `rom_calls.h` defines 687 registry macros instead of 708.
+
+- Direct calls instead of registry calls: `rdl_text_printf.c` formats through `pp_vsprintf` (declared with `NatVa` in the new `native/nat_vsprintf.h`, which `runtime/shims/gen/vsprintf.c` now includes instead of its private copy): the buffer
+  and the argument words are locals, `rom_vsprintf`, `nat_frame_local`, `nat_local_bytes` and `nat_local_release` are gone from the file. `snd_cmd_music_fade_handle.c` takes its node with `voice_req_free_back()` (no `nat_map_host` of the tail word, no
+  `nat_obj_at` in the thunk, no `rom_calls.h`).
+- Typed interface: `gfx_emit_ptr(&cursor, w0, object)` in `native/nat_gbi.h` writes the address word of the object a display-list command names (NULL: 0). The 31 `gfx_emit(..., nat_map_n64(object))` sites of `render_display_list.c`
+  (with its address-interface callee `image_addr`, deleted: 19 callers), `render_view.c`, `scene_walk.c` and `scene_node_model_draw.c` call it; the mapping to the N64 address word is made in the one inline function.
+- 21 macros of `rom_calls.h` with no expansion left are deleted (`LookInDir`, `asin_acos_kernel`, `dl_vtx_records_mark`, `in_any_enable_get`, `in_stick_dpad_get`, `mat3_rotate_z`, `path_dist_to_section`, `path_nearest_point`,
+  `path_point_next`, `path_point_prev`, `path_pos_advance`, `prompt_box_open`, `scene_node_free`, `scene_node_hide`, `scene_node_link`, `scene_node_show`, `screen_fade_set`, `trk_grid_descend`, `vec3_mul_mat3`, `view_setup`,
+  `gate_route_cross_find`). Found with a trial that deleted the 41 candidates and syntax-checked the 218 non-test sources that name them (`-Werror=implicit-function-declaration`): the other 20 still have an expander in a file of another lane
+  (below). The `#undef` lines of those 21 names in files outside the lane are left (dead, harmless; the owner lane or L16 drops them), the two in the lane's files (`scene_node_model_draw.c`, `text_cmd_queue_replay.c`) are removed.
+- Build (`-j2`, `/tmp/native-rest3-L07`, deleted afterwards): `tools/playable/run --build-only` from a clean directory (production library, runner).
+
+Left, with the reason:
+- Macros that still have an expander in another lane's file (so the macro-name hits in the lane's definition and prototype lines stay): `coll_quad_find`, `fPathInterp`, `mat3_copy` (`world_raycast.c`, `trk_surface_probe.c`, `pa_wheel_pre_pass.c`,
+  `pa_wheel_force.c`), `model_part_set` (six `car_spark_update*` files), `poly_record_free`, `poly_record_set`, `prim_alloc` (`skid_*`, `race_countdown_numbers_draw.c`, `view_frame_quads_*`), `RemoveBlit` (`boot_spine.c`, `boot_online.c`,
+  `results_menu_close.c`, `view_frame_quads_free.c`), `scene_node_pose_set`, `visual_part_show_set` (`anim_state_update.c`), `gate_road_cross_find` (`fe10_tracksetup.c`), `path_nearest_point_set` (`car_place_on_path.c`), `road_box_scene_find`
+  (`venue_object_spawn_node.c`), `road_tables_init` (`race_load.c`), `view_screen_point_unproject` (`hud_coin_icons_draw.c`), `tex_dl_image_get` (`tex_anim_init.c`), `pak_note_flush_locked` (`pak_ghost_save.c`), `frame_task_submit`
+  (`rdl_live.c`), `frame_event_dispatch` (`boot_spine.c`). Each caller is a registry macro site of its own lane's file; the macro goes when the last of them does.
+- `frame_event_dispatch.c`, `frame_task_submit.c` (`rom_osRecvMesg` / `rom_osSendMesg` on 0x8002ECF8 / 0x8002ECC0 / 0x8002E960, `osStartThread` / `osStopThread` of the graphics thread, `osViBlack`, `osViGetCurrentFramebuffer`,
+  `osViGetNextFramebuffer`, `apply_display_mode`): the queues, the thread and the video state are kernel objects created by `boot_spine.c` / `boot_gfx.c` / `boot_sched.c` (L01) through the registry and shared with the audio, input and save files;
+  the nat_platform replacements exist (`osRecvMesg` etc. in `nat_platform.c`) but are not linked, and the scheduler objects cannot change owner without the creators.
+- `tex_dl_scroll`, `tex_dl_set_image` in `tex_anim_update.c`: the display lists are image bytes behind the loader-owned address words of the animation tables (`tex_anim_table.row`, `tex_flipbook_table.sequence` stay u32 words: `tex_anim_init.c`
+  of camera builds the rows from them by address, and the pointee lists are track data outside the model).
+- Link words `g_segs`, `g_grid_base`, `g_vidx`, `g_polylists`, `route_pts`, `road_graph.branches`, `chase_cam_target`, `scene_boxes`, `video_options.multiblit`, `voice_req_free_list.head/tail`, the transform owners behind `models.obj`
+  (`scene_native.h`): every one is read or written by files of other lanes (physics, camera, hud, audio, objects, race) that treat it as an address word or build it with `nat_obj_at`; retyping a spec member changes all of them at once, and
+  the state import has to make the pointees (the free-list head of `voice_req_free_list` needs the `voice_req_active_prepare` step in every audio thunk). `NewMultiBlit` (the producer of `video_options.multiblit`) has callers in boot, frontend and objects.
+- `model_part_set` on `NlModel`: the 88-byte record has the layout of `NlModel` (header 24 bytes, four 16-byte levels: `tex` / `flags` are the part value and flag); the thunk loads the image records into a foreign copy at the list's address, so the
+  function reads the copy through `nat_map_host(nat_map_n64(ptr))`; replacing both by the pointer needs the harness state import to point `model_tabs[].ptr` at loader memory, which cannot be checked before the Test phase.
+- Display-list address words (`level_list` of `scene_node_model_draw.c`, `dl_patch[-1].w1`, `gfx_frame.mtx_cursor`, `gfx_state.last_texture`, `unk_80156B88.unk_20` / `unk_44`) and the OSTask words of `frame_task_submit.c`: hardware words of the RSP interface.
+- `trk_scenery_cull_mirror` in `rdl_hostcull.c`: the copy over a memory dump that `rdl_dump`, `rdl_replay` and the other dump tools link through `game/render/Makefile`; the native `trk_scenery_cull` cannot be linked there.
+- The thunk, `pp_info_` and `PPArg` / `PPRet` lines (about 480 of the 596 bridge hits): the registry entry of each function, used by the callers that still call by address and by the diffcheck harness (`dc_find` through `pp_info_*`); removed with the registry (L16).
+- The `scene_native.h` / `thunk_words.h` / `rdl_text.h` glue (`nat_map_host(nat_map_n64(obj) + off)`, `nat_cell`, `nat_peek_u32`, `nat_ptr`): the transform owners and the thunk side of the same registry entries.

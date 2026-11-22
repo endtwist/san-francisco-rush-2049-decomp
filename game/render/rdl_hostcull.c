@@ -1,7 +1,7 @@
 /*
  * rdl_hostcull — host-side scenery culling for the display-list interpreter.
  *
- * rdl_host_scenery_cull asks trk_scenery_cull_mirror (the RDRAM mirror copy; the tools that read dumps link it) which scenery to draw, forcing all
+ * rdl_host_scenery_cull asks trk_scenery_cull_mirror (the copy over a memory dump; the tools that read dumps link it) which scenery to draw, forcing all
  * of it visible when the view is wider than 4:3 and the host view asks for that.
  * The _rom variant also forces it when the caller says the original code does.
  *

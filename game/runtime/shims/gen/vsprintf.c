@@ -20,18 +20,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"
+#include "native/nat_vsprintf.h"
 #include <math.h>
 
-/* The arguments of a formatted call: `bytes` holds the argument area as the N64 stack has it (big-endian words), `pos` the byte offset of the next
- * argument (it starts at the offset of the area's first word within an 8-byte block, so doubles align as on the N64). */
-typedef struct NatVa {
-    const u8 *bytes;
-    u32 size;
-    u32 pos;
-} NatVa;
-
 f64 pp_modf(f64 input, f64 *ip);
-s32 pp_vsprintf(u8 *output, const u8 *fmt, NatVa *va);
 s32 pp___ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 *startp, u8 *endp);
 u8 *pp___round_helper(f64 value, s32 *exponent, u8 *start, u8 *end, u8 nextDigit, u8 *sign);
 static u8 *pp___write_exponent(u8 *output, s32 exponent, s32 format);

@@ -146,7 +146,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                 s32 fog_culled = 0;
 
                 if (node->flags & NODE_LIGHT_VERTEX)
-                    gfx_emit(&gfx, G_VTX << 24 | 0x1012u, nat_map_n64(&NAT_AT(head->vtx, view)));
+                    gfx_emit_ptr(&gfx, G_VTX << 24 | 0x1012u, &NAT_AT(head->vtx, view));
                 if (node->flags & NODE_NO_MATRIX) {
                     more = 0;
                 } else {
@@ -163,12 +163,12 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                     node_lights(&gfx, node);
                 if ((node->flags & NODE_BOX_A) || (node->flags & NODE_BOX_B)) {
                     dl_patch = gfx + 2;
-                    gfx_emit(&gfx, G_DL << 24, nat_map_n64(dl_patch));
+                    gfx_emit_ptr(&gfx, G_DL << 24, dl_patch);
                     gfx_emit(&gfx, G_DL << 24 | 0x10000u, 0);
                     pushed = 1;
                     saved = total;
                     total = 0;
-                    gfx_emit(&gfx, G_VTX << 24 | 8u << 12 | 8u << 1, nat_map_n64(&((node->flags & NODE_BOX_A) ? cull_box_flag16 : cull_box_flag32)[0]));
+                    gfx_emit_ptr(&gfx, G_VTX << 24 | 8u << 12 | 8u << 1, &((node->flags & NODE_BOX_A) ? cull_box_flag16 : cull_box_flag32)[0]);
                     gfx_emit(&gfx, G_CULLDL << 24, 7 * 2);
                 } else if (node->lights & 7) {
                     s32 n = (s32)(node->lights & 7);
@@ -187,13 +187,13 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                     }
                     if (!fog_culled) {
                         dl_patch = gfx + 2;
-                        gfx_emit(&gfx, G_DL << 24, nat_map_n64(dl_patch));
+                        gfx_emit_ptr(&gfx, G_DL << 24, dl_patch);
                         gfx_emit(&gfx, G_DL << 24 | 0x10000u, 0);
                         track_render_8017A4B0.last_palette_table = 0;
                         pushed = 1;
                         gfx_state.last_texture = 0;
                         saved = total;
-                        gfx_emit(&gfx, G_VTX << 24 | ((u32)(n + 1) & 0xFF) << 12 | ((u32)(n + 1) & 0x7F) << 1, nat_map_n64(corners));
+                        gfx_emit_ptr(&gfx, G_VTX << 24 | ((u32)(n + 1) & 0xFF) << 12 | ((u32)(n + 1) & 0x7F) << 1, corners);
                         gfx_emit(&gfx, G_CULLDL << 24, (u32)(n * 2) & 0xFFFF);
                         total = 0;
                     }
