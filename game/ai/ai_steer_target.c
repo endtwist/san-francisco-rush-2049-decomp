@@ -30,7 +30,6 @@
 
 #undef mat3_mul_vec3
 #undef vec3_length
-#undef ai_moving_body_slow_factor
 
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 f32 pp_vec3_length(const f32 *v);

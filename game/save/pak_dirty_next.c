@@ -18,7 +18,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef pak_dirty_next   /* rom_calls.h: the registry call macro of this function */
 
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
 

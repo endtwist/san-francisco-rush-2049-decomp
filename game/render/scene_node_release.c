@@ -10,7 +10,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef scene_node_release   /* rom_calls.h: the registry call of this function */
 
 void scene_node_release(s16 node, s32 free_children);
 

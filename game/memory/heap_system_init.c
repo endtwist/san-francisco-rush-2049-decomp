@@ -20,7 +20,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
 #undef heap_block_find
@@ -53,8 +53,7 @@ void pp_heap_system_init(u16 count, u16 a)
 {
     if (unk_80116488 == 0) {
         unk_80116488 = 1;
-        rom_osCreateMesgQueue(0x80152770u, 0x801527A0u, 1);
-        rom_osSendMesg(0x80152770u, 0, 0);
+        (void)nat_heap_lock();      /* the lock queue exists, one token in it */
     }
     heap_init(heap_region_init(), count, a);
 }

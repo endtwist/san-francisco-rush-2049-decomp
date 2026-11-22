@@ -14,7 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry calls; the heap routines of this file are its own copies */
@@ -129,9 +129,9 @@ static void note_image_free(PakNoteHandle *h)
     if ((u32)s->enabled != 0) {
         u32 data = (u32)s->enabled;
 
-        rom_osRecvMesg(0x80152770u, 0, 1);
+        nat_heap_lock_take();
         heap_free_here(data, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
+        nat_heap_lock_give();
         s->enabled = 0;
         pak_seat_busy_clear(s->port, s->file);
     }
@@ -144,9 +144,9 @@ void pp_ghost_entry_images_release(PakEntrySlot *h)
     if (ghost_samples(o) != NULL) {
         u32 old = nat_map_n64(o->samples);
 
-        rom_osRecvMesg(0x80152770u, 0, 1);
+        nat_heap_lock_take();
         heap_free_here(old, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
+        nat_heap_lock_give();
         o->samples = NULL;
         ghost_header(o)->offset = NULL;                   /* the sample pointer of the ghost block */
         if (o->note != NULL) {

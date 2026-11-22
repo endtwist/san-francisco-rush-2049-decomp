@@ -30,7 +30,6 @@
 #include "native/nat_bounds.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
-#undef sign_extend_call
 #undef scene_node_hide
 #undef scene_node_show
 #undef scene_node_color_set
@@ -43,14 +42,10 @@
 #undef controller_and_player_input_clear
 #undef view_records_reset_all
 #undef view_frame_quads_create
-#undef speed_mode0_wrapper
 #undef sync_entry_register
 #undef text_depth_set
-#undef font_size_set
 #undef text_color_set
-#undef text_mode_set
 #undef text_draw
-#undef text_center_x
 #undef set_text_rgba
 #undef text_shadow_set
 #undef text_line_height

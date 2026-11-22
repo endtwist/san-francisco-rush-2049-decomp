@@ -14,8 +14,6 @@
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef circle_camera_around_car   /* rom_calls.h: the registry call of this function */
-#undef cam_view_follow            /* the converted function, called directly */
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 void circle_camera_around_car(const CarData *object, const f32 *carpos, const f32 *matrix);

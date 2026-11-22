@@ -26,6 +26,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 #include "native/nat_thunk.h"
@@ -56,9 +57,9 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     arg0->cleared_36 = 0;
     packed = (u32)heap_alloc_top(0, total);
     packed_len = deflate_mem(samples, total, packed, total, 9, 10, 4);
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(nat_map_n64(arg0->offset), 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
     arg0->offset = NULL;
     slot = (PakEntrySlot *)nat_map_host((u32)pak_entry_alloc());
     entry = ghost_entry(slot);
@@ -76,9 +77,9 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     block->stream_sum = (u32)pak_block_checksum(packed, packed_len);
     block->samples_sum = (u32)samples_sum;
     rom_memcpy(nat_map_n64(block) + 88u, packed, (u32)packed_len);
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(packed, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
     entry->track = block->player;
     entry->hhigh = block->mode;
     /* the fourth argument is the register the original left in a3 (the image handle); memcpy ignores it */

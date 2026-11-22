@@ -21,6 +21,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "rom_calls.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
@@ -34,7 +35,6 @@ void pp_heap_system_init(u16 count, u16 a);
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
 #define TASK_KIND_VIEW 2
-#define SND_LOCK_QUEUE 0x80152770u
 #define FONT_QUEUE 0x801461D0u
 #define FONT_QUEUE_SLOTS 0x801461FCu
 #define DEFAULT_FOV 90.0f
@@ -50,9 +50,9 @@ static u32 boot_info_word(void)
 /* free a sound buffer block under the sound lock */
 static void sound_buffer_release(u32 block)
 {
-    rom_osRecvMesg(SND_LOCK_QUEUE, 0, 1);
+    nat_heap_lock_take();
     heap_free(block, 0);
-    rom_osSendMesg(SND_LOCK_QUEUE, 0, 0);
+    nat_heap_lock_give();
 }
 
 /* game_late_init @ 0x800EEA7C */

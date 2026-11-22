@@ -23,9 +23,16 @@
 #include "native/nat_bounds.h"
 #include "../audio/nat_frame.h"
 #include "rom_calls.h"
+#undef mat3_scale
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+#undef mat3_tilt_x
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
+#undef mat3_turn_z
+void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 #undef video_options_draw   /* rom_calls.h names the registry call; this file defines the function */
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 #define PI_F 3.1415927f
 #define HALF_PI_F 1.5707964f
 #define TWO_PI_F 6.2831855f
@@ -72,7 +79,7 @@ void video_options_draw(void)
             if (row->ang < 0.0f || video_options.snap_rows == 1)
                 row->ang = 0.0f;
         }
-        rom_memcpy(nat_map_n64(&row->mat[0]), nat_map_n64(&c_identity[0]), 36);
+        memcpy(&row->mat[0], identity, sizeof identity);
         rom_memcpy(nat_map_n64(FRAME_SLOT(16)), nat_map_n64(&row->pos[0]), 12);
         row->pos[0] = -9.0e1f;
         row->pos[1] = y;
@@ -88,8 +95,8 @@ void video_options_draw(void)
         right->pos[0] = 1.5e2f;
         right->pos[1] = row->pos[1];
         right->pos[2] = row->pos[2];
-        mat3_tilt_x(row->ang - HALF_PI_F, nat_map_n64(&row->mat[0]));
-        rom_memcpy(nat_map_n64(&right->mat[0]), nat_map_n64(&row->mat[0]), 36);
+        mat3_tilt_x(row->ang - HALF_PI_F, (f32 (*)[3])(&row->mat[0]));
+        memcpy(&right->mat[0], &row->mat[0], 36);
         /* BUTTON_SELECT once the button is past half way over, BUTTON before */
         name = MBOX_FindTexture_Err(nat_map_n64(&button_names[HALF_PI_F < row->ang ? 0 : 16]), nat_map_n64(FRAME_SLOT(28)), 0,
                                     (s32)(s8)(lang.unk_0_0 - 1), 1);
@@ -113,7 +120,7 @@ void video_options_draw(void)
     NAT_AT(video_nodes, 8).ang = NAT_AT(video_nodes, 8).ang + TWO_PI_F * tick_dt;
     if (TWO_PI_F < NAT_AT(video_nodes, 8).ang)
         NAT_AT(video_nodes, 8).ang = NAT_AT(video_nodes, 8).ang - TWO_PI_F;
-    rom_memcpy(nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]), nat_map_n64(&c_identity[0]), 36);
+    memcpy(&NAT_AT(video_nodes, 8).mat[0], identity, sizeof identity);
     NAT_AT(video_nodes, 8).pos[0] = -1.6e2f;
     NAT_AT(video_nodes, 8).pos[2] = 225.0f;
     NAT_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 3.0e2f;
@@ -135,9 +142,9 @@ void video_options_draw(void)
         else
             video_options_80152678.selector_step = 1.8e2f * video_options.speed_scale;
     }
-    mat3_turn_z(NAT_AT(video_nodes, 8).ang, nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]));
-    mat3_tilt_x(HALF_PI_F, nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]));
-    mat3_scale(nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]), nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]), 0.4f);
+    mat3_turn_z(NAT_AT(video_nodes, 8).ang, (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]));
+    mat3_tilt_x(HALF_PI_F, (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]));
+    mat3_scale((const f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), 0.4f);
     video_options.snap_rows = 0;
 }
 

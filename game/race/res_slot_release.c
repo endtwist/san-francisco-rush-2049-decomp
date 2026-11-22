@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 #undef res_slot_release   /* rom_calls.h: the registry call macro of this function */
@@ -33,9 +34,9 @@ void res_slot_release(s32 i)
             pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x80096130u);
         race_load_spin_hook();
     }
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(slot->p0C, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
     slot->p0C = 0;
     rom_memset(nat_map_n64(&model_tabs[i]), 0, 8);
     rom_memset(nat_map_n64(&arr_80151AE8[i]), 0, 8);

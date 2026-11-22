@@ -23,7 +23,6 @@
 #include "native/nat_bounds.h"
 
 #undef path_point_next
-#undef vec2_normalize
 
 s16 path_point_next(s16 point, s16 path);
 f32 pp_vec2_normalize(f32 *v);

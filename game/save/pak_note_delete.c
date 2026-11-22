@@ -21,6 +21,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
@@ -94,9 +95,9 @@ void pak_note_delete(PakNoteHandle *node)
     NAT_AT(ctl->file_size, file) = 0;
     buf = (u32)req->enabled;
     if (buf != 0) {
-        rom_osRecvMesg(0x80152770u, 0, 1);
+        nat_heap_lock_take();
         heap_free(buf, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
+        nat_heap_lock_give();
         req->enabled = 0;
     }
     list_remove(nat_map_n64(&NAT_AT(pak_note_lists, node->note->port)), nat_map_n64(node));

@@ -16,9 +16,12 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#undef mat3_tilt_x
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 s32 pp_text_font_set(s32 selection);
 
 void pp_options_menu_setup(void);
@@ -87,7 +90,7 @@ void pp_options_menu_setup(void)
                 s32 node;
                 s32 flags;
 
-                rom_memcpy(nat_map_n64(row->mat), 0x8011418Cu, 36);
+                memcpy(row->mat, identity, sizeof identity);
                 kind = row->kind;
                 name = res_record_find_by_name(NAT_AT(arr_801164E8, kind), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
                 flags = (kind == 0 || kind == 1 || kind == 2) ? 270336 : 0;
@@ -98,22 +101,22 @@ void pp_options_menu_setup(void)
         }
         pp_scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, MBOX_FindTexture_Err(0x8012102Cu, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
         pp_scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, MBOX_FindTexture_Err(0x80121034u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(arr_8011650C[29].mat), 0x8011418Cu, 36);
+        memcpy(arr_8011650C[29].mat, identity, sizeof identity);
         temp_f20 = unk_80124238;
-        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[29].mat));
+        mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[29].mat));
         temp_f22 = unk_8012423C;
         arr_8011650C[29].pos[1] = temp_f22;
         arr_8011650C[29].pos[2] = 1.0e2f;
         arr_8011650C[29].pos[0] = unk_80124240;
         (mat3_scale)((const f32 (*)[3])arr_8011650C[29].mat, (f32 (*)[3])arr_8011650C[29].mat, 0.5f);
-        rom_memcpy(nat_map_n64(arr_8011650C[30].mat), 0x8011418Cu, 36);
-        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[30].mat));
+        memcpy(arr_8011650C[30].mat, identity, sizeof identity);
+        mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[30].mat));
         arr_8011650C[30].pos[1] = temp_f22;
         arr_8011650C[30].pos[2] = 1.0e2f;
         arr_8011650C[30].pos[0] = unk_80124244;
         pp_scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, MBOX_FindTexture_Err(0x80121038u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        rom_memcpy(nat_map_n64(arr_8011650C[31].mat), 0x8011418Cu, 36);
-        mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[31].mat));
+        memcpy(arr_8011650C[31].mat, identity, sizeof identity);
+        mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[31].mat));
         arr_8011650C[31].pos[1] = 115.0f;
         arr_8011650C[31].pos[0] = 0.0f;
         arr_8011650C[31].pos[2] = 2.0e2f;

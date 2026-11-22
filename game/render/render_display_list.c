@@ -30,7 +30,6 @@
 #include "native/loaders/nl_objs.h"
 #include "rom_calls.h"
 
-#undef render_display_list   /* rom_calls.h names the registry call; this file defines the function */
 #undef tex_dim_log2
 #undef tex_tlut_load
 

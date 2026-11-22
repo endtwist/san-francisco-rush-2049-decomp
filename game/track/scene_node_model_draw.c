@@ -31,10 +31,8 @@
 f32 pp_atan2f(f32 y, f32 x);
 
 #undef scene_node_model_draw   /* rom_calls.h names the registry call; this file defines the function */
-#undef render_display_list
 #undef tex_tlut_load
 #undef vec3_normalize
-#undef gfx_lookat_build
 #undef asin_acos_kernel
 
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal);

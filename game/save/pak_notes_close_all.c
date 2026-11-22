@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
@@ -34,9 +35,9 @@ void pp_pak_notes_close_all(s32 index)
             pp_ghost_entries_drop(nat_map_n64(handle));
         }
         if (object->enabled != 0) {
-            rom_osRecvMesg(0x80152770u, 0, 1);
+            nat_heap_lock_take();
             heap_free((u32)object->enabled, 0);
-            rom_osSendMesg(0x80152770u, 0, 0);
+            nat_heap_lock_give();
             object->enabled = 0;
         }
         list_remove(nat_map_n64(&NAT_AT(pak_note_lists, handle->note->port)), nat_map_n64(handle));

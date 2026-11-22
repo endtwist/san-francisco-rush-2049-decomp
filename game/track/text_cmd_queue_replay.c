@@ -21,7 +21,6 @@ void pp_text_glyphs_emit(const u8 *str, u32 length);
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 s32 pp_text_font_set(s32 selection);
 
-#undef text_cmd_queue_replay /* rom_calls.h: the registry call macro of this function */
 
 void pp_text_cmd_queue_replay(s32 arg);
 

@@ -19,7 +19,6 @@
 s32 pp_text_byte_len(const u8 *str, s16 max);
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 
-#undef text_draw_string /* rom_calls.h: the registry call macro of this function */
 
 void pp_text_draw_string(const u8 *str, s16 len);
 

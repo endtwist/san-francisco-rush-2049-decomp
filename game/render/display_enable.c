@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 
 #define OVERLAY_BASE 0x8038A400u   /* the overlay region: loaded and released as one heap block */
@@ -20,9 +21,9 @@ void pp_display_enable(s32 on);
 
 static void overlay_release(void)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(OVERLAY_BASE, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 /* display_enable @ 0x800C8FA4 */

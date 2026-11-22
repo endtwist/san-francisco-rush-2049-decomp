@@ -26,7 +26,6 @@
 #include "rom_calls.h"
 
 #undef ui_frame_draw   /* rom_calls.h names the registry call; this file defines the function */
-#undef render_view
 
 void ui_frame_draw(s32 arg0);
 void render_view(s32 view, const View *eye);

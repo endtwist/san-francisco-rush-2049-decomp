@@ -21,7 +21,6 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 #undef FilterBadChars    /* rom_calls.h: the registry call of this function */
-#undef checkword         /* the converted function, called directly */
 
 s32 pp_checkword(const u8 *op, u8 *wp);
 u8 pp_FilterBadChars(u8 *name);

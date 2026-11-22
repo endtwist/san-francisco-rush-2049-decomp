@@ -15,7 +15,6 @@
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_formats.h"
 #include "rom_calls.h"
-#undef movcoll_translate   /* rom_calls.h: the registry call of this function */
 
 void movcoll_translate(s32 id, const f32 *off);
 

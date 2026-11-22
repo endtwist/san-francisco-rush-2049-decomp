@@ -30,7 +30,6 @@
 #undef mat3_mul_vec3        /* the converted functions, called directly */
 #undef vec3_mul_mat3
 #undef vec3_length
-#undef ForceApart
 #undef battle_apply_damage
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);

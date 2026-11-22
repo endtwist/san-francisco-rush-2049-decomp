@@ -14,7 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
 #undef heap_block_find
@@ -56,7 +56,7 @@ u32 heap_alloc_at(u32 addr, u32 size)
     Heap *heap;
     Block *b;
     u32 result;
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap = nat_heap_at(heap_find(addr));
     size = (size + 31) & ~31u;
     for (b = heap->first; b != NULL; b = b->next)
@@ -102,7 +102,7 @@ u32 heap_alloc_at(u32 addr, u32 size)
     b->owner = NULL;
     b->used = 1;
     b->tag = 0;
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
     return result;
 }
 

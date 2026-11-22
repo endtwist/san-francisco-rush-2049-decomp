@@ -23,7 +23,6 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
-#undef attract_state_run   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void attract_state_run(void);
 

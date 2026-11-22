@@ -29,15 +29,10 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 #undef setcamview                    /* rom_calls.h: the registry call of this function */
-#undef car_matrix_frame_scale        /* the converted functions, called directly */
 #undef mat3_copy
 #undef vec3_mul_mat3
 #undef view1_suscomp_offset
-#undef DeathCam
-#undef UpdateCarObj
 #undef fix_camera_in_space
-#undef steady_move_cam
-#undef cam_path_follow
 
 #define GAME_THREAD nat_map_n64(&unk_80034840)   /* the OSThread of the game loop (a registry operand) */
 

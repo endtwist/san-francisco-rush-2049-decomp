@@ -30,6 +30,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
@@ -87,9 +88,9 @@ static void pp_overlay_b_load(void)
 
 static void overlay_release(void)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(OVERLAY_BASE, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 /* display_enable @ 0x800C8FA4 (private copy) */

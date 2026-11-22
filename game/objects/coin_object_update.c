@@ -28,7 +28,10 @@
 #include "native/nat.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+#undef mat3_copy
+void mat3_copy(const f32 *src, f32 *dst);
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 #undef coin_object_update /* rom_calls.h: the registry call macro of this function */
 
 void pp_coin_object_update(EffectNode *node, s16 update);
@@ -96,7 +99,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
         coin->spin[0] = 0.0f;
         coin->spin[2] = 0.0f;
         coin->spin[1] = 3.0f;
-        mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(coin->matrix));
+        mat3_copy(identity, coin->matrix);
         coin->position[0] = entity->soundPos[0];
         coin->position[1] = entity->soundPos[1];
         coin->position[2] = entity->soundPos[2];

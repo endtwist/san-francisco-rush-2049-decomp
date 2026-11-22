@@ -20,7 +20,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 
 void pp_heap_block_relocate(u32 addr);
@@ -39,7 +39,7 @@ void pp_heap_block_relocate(u32 addr)
     u32 size;
     u32 used;
 
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap = (Heap *)nat_obj_at(NAT_SID_Heap, heap_find(addr));
     old = (Block *)nat_obj_at(NAT_SID_Block, heap_block_find(nat_heap_n64(heap), addr, 0));
     after = old->next;
@@ -61,7 +61,7 @@ void pp_heap_block_relocate(u32 addr)
         }
     }
     if (b == NULL) {
-        rom_osSendMesg(0x80152770u, 0, 0);
+        nat_heap_lock_give();
         return;
     }
     b->owner = old->owner;
@@ -101,7 +101,7 @@ void pp_heap_block_relocate(u32 addr)
             old = n;
     }
     heap_free(nat_obj_n64(old) + 32, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 PPRet pp_thunk_heap_block_relocate(const PPArg *a)

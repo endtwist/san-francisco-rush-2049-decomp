@@ -16,7 +16,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef pak_dirty_mark   /* rom_calls.h: the registry call macro of this function */
 
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 

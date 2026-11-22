@@ -30,7 +30,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef sign_extend_call
 #undef scene_node_hide
 #undef scene_node_show
 #undef scene_node_color_set
@@ -47,9 +46,7 @@
 #undef set_next_game_state
 #undef menu_input_sound_play
 #undef menu_input_sound_updown
-#undef pak_present_get
 #undef visual_objects_update
-#undef profile_mode_get
 #undef unl_any_track
 
 #define MODES 7              /* mode_records[0 .. 6]: the modes */

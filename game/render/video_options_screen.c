@@ -24,7 +24,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef video_options_screen   /* rom_calls.h names the registry call; this file defines the function */
 
 #define BTN_SHARED_PADS 0x7C03FFFEu   /* gstate bits: the screen reads the shared pad words */
 #define BTN_PAD_FOLLOW 0x7C0000u      /* gstate bits: the title box follows the current player's controller */

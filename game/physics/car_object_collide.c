@@ -25,8 +25,6 @@
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef car_object_collide   /* rom_calls.h: the registry call of this function */
-#undef car_push_apply       /* the converted functions, called directly */
 #undef mat3_mul_vec3
 #undef vec3_mul_mat3
 

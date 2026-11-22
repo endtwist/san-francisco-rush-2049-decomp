@@ -19,6 +19,10 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+#undef mat3_rotate_y
+void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
+#undef mat3_scale
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
 s32 pp_hud_coin_icons_draw(s32 arg0);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
@@ -77,8 +81,8 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     NAT_AT(models, icon->handle).scaleB = 10.0f;
                 }
                 sc = num_humans == 1 || num_humans == 2 ? scale_split : scale_default;
-                mat3_scale(nat_map_n64(view), nat_map_n64(&icon->xf), sc);
-                mat3_rotate_y(hud_icon_angle, nat_map_n64(&icon->xf));
+                mat3_scale((const f32 (*)[3])(view), (f32 (*)[3])(&icon->xf), sc);
+                mat3_rotate_y(hud_icon_angle, (f32 (*)[3])(&icon->xf));
                 slot = anchor_of(nplayers, p);
                 xy[0] = (s16)(u16)slot->x;
                 xy[1] = (s16)(u16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);

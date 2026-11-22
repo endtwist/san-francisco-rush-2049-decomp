@@ -29,9 +29,11 @@
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#undef mat3_copy
+void mat3_copy(const f32 *src, f32 *dst);
 void pp_car_explosion_spawn(s16 car);
-#undef blast_effect_spawn   /* rom_calls.h: the registry call macro of this function */
 
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
 
 /* the effect node effect_node_alloc hands out (an N64 address of the pool), 0: none left */
@@ -72,7 +74,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             follow->unk_14 = 0x80090B68u;          /* callback: the follow node's update */
             follow->state = car;
             follow->value = race_clock;
-            mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&ring->mat[0]));
+            mat3_copy(identity, &ring->mat[0]);
             old = ring->handle;
             ring->position[0] = vehicle->pos[0];
             ring->position[1] = vehicle->pos[1];
@@ -95,7 +97,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
     slot = NAT_AT(blast_effects_8013C238, blast_effects.next_slot).node;
     if (slot == NULL)
         pp_fault("blast_effect_spawn: ring slot without a transform", 0);
-    mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&slot->m[0]));
+    mat3_copy(identity, &slot->m[0]);
     rec->unk_14 = 0x800908A0u;                     /* callback: the effect's update */
     rec->value = unk_80123C04;
     if (attach != 0) {

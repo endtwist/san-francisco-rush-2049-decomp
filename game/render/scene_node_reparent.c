@@ -17,7 +17,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef scene_node_reparent      /* rom_calls.h: the registry call of this function */
 
 void scene_node_reparent(s16 node, s16 parent);
 

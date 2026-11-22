@@ -28,6 +28,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
@@ -67,9 +68,9 @@ static void dm_release(DmRun *run);
 static
 void pp_heap_free_locked(u32 address)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(address, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 /* mem_free: releases a block through heap_free_locked. */

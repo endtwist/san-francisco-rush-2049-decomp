@@ -26,19 +26,12 @@
 #include "rom_calls.h"
 #undef race_frame_players
 #undef race_frame_update
-#undef CheckCameraView
-#undef car_effect_entities_update
-#undef blast_effect_spawn
 #undef car_sounds_stop
 #undef snd_play
 #undef voice_play_3d
-#undef stunt_abort
 #undef view_vec_clear
 #undef car_effects_update
-#undef race_car_object_hit_test
 #undef tex_anim_update
-#undef race_hud_and_hint_update
-#undef update_game_data
 #undef scene_node_pose_set
 
 void race_frame_players(void);

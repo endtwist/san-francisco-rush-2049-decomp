@@ -18,7 +18,6 @@
 #include "dl_bytes.h"
 #include "thunk_words.h"
 #include "rom_calls.h"
-#undef dl_relocate   /* rom_calls.h names the registry call; this file defines the function */
 
 void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask);
 

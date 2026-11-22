@@ -37,7 +37,6 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
 
-#define LOCK 0x80152770u
 #define NOTE_NAME_BYTES 40   /* the name buffer of the original's frame (+0x90 .. +0xB8) */
 
 static PakEntry *entry_of(PakEntrySlot *link)
@@ -57,9 +56,9 @@ static GhostHeader *ghost_of(const PakEntry *entry)
 /* the handle freed under the lock queue */
 static void free_locked(u32 handle)
 {
-    rom_osRecvMesg(LOCK, 0, 1);
+    nat_heap_lock_take();
     heap_free(handle, 0);
-    rom_osSendMesg(LOCK, 0, 0);
+    nat_heap_lock_give();
 }
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard)

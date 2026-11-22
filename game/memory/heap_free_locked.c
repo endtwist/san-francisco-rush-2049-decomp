@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry call; this is the function of heap_free.c */
 
@@ -20,9 +21,9 @@ void pp_heap_free_locked(u32 address);
 /* heap_free_locked @ 0x800960D4: heap_free(address, 0) between taking and releasing the heap lock. */
 void pp_heap_free_locked(u32 address)
 {
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_heap_lock_take();
     heap_free(address, 0);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_heap_lock_give();
 }
 
 PPRet pp_thunk_heap_free_locked(const PPArg *a)

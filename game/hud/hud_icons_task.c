@@ -13,7 +13,6 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 
-#undef hud_coin_icons_draw
 s32 pp_hud_coin_icons_draw(s32 arg0);
 void pp_hud_icons_task(void);
 
