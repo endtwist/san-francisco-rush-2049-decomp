@@ -80,7 +80,7 @@ PPRet pp_thunk_explosion_flipbook_update(const PPArg *a)
     Xform *obj = NULL;
 
     if ((s16)a[1].v.i != 0 && node->state >= 0 && node->handle >= 0 && node->handle < 600 && models[node->handle].obj != NULL)
-        obj = (Xform *)nat_map_host(nat_map_n64(models[node->handle].obj));
+        obj = models[node->handle].obj;
     if (obj != NULL) {
         local[0] = obj->pos_x;
         local[1] = obj->pos_y;

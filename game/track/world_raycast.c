@@ -28,6 +28,8 @@
 u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPoly *polys, s32 poly_count, u32 polys_base, const u8 *lists,
                   const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);
 
+u32 world_raycast_at(u32 start_n, u32 end_n, u32 mat_n, f32 radius, s32 snap, s32 skipType);
+
 static f32 ray_floor(f32 v)
 {
     if (v < 0.0f && (f32)pp_f2i_s32(v) != v)
@@ -203,34 +205,41 @@ u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPo
     }
 }
 
+/* world_raycast with the start, end and result operands as N64 addresses (a heap record's member, a frame cell or a caller's local address): the loaded road tables
+ * (grid, polygons, polygon lists) are gathered for the call and the end point and the matrix are written back */
+u32 world_raycast_at(u32 start_n, u32 end_n, u32 mat_n, f32 radius, s32 snap, s32 skipType)
+{
+    u32 gbase = g_grid_base;
+    s32 gcount = nt_grid_count();
+    QNode *grid = nt_get_grid(gbase, gcount);
+    u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
+    s32 pcount = nt_poly_count();
+    CollPoly *polys = nt_get_polys(pbase, pcount);
+    u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
+    f32 start[3], end[3], mat[9];
+    u32 hit;
+
+    nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
+    nat_ld_f32v(start_n, start, 3);
+    nat_ld_f32v(end_n, end, 3);
+    nat_ld_f32v(mat_n, mat, 9);
+    nat_foreign_add(end_n, sizeof end, end, sizeof end, 0, 0, "end");
+    nat_foreign_add(mat_n, sizeof mat, mat, sizeof mat, 0, 0, "mat");
+    hit = world_raycast(grid, gcount, gbase, polys, pcount, pbase, lists, start, end, mat, radius, snap, skipType);
+    nat_foreign_remove(end);
+    nat_foreign_remove(mat);
+    nat_st_f32v(end_n, end, 3);
+    nat_st_f32v(mat_n, mat, 9);
+    free(grid);
+    free(polys);
+    free(lists);
+    return hit;
+}
+
 PPRet pp_thunk_world_raycast(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        u32 start_n = a[0].v.i, end_n = a[1].v.i, mat_n = a[2].v.i;
-        u32 gbase = g_grid_base;
-        s32 gcount = nt_grid_count();
-        QNode *grid = nt_get_grid(gbase, gcount);
-        u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
-        s32 pcount = nt_poly_count();
-        CollPoly *polys = nt_get_polys(pbase, pcount);
-        u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
-        f32 start[3], end[3], mat[9];
-        nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
-        nat_ld_f32v(start_n, start, 3);
-        nat_ld_f32v(end_n, end, 3);
-        nat_ld_f32v(mat_n, mat, 9);
-        nat_foreign_add(end_n, sizeof end, end, sizeof end, 0, 0, "end");
-        nat_foreign_add(mat_n, sizeof mat, mat, sizeof mat, 0, 0, "mat");
-        r.i = world_raycast(grid, gcount, gbase, polys, pcount, pbase, lists, start, end, mat, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
-        nat_foreign_remove(end);
-        nat_foreign_remove(mat);
-        nat_st_f32v(end_n, end, 3);
-        nat_st_f32v(mat_n, mat, 9);
-        free(grid);
-        free(polys);
-        free(lists);
-    }
+    r.i = world_raycast_at(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
     return r;
 }
 const PPPortInfo pp_info_world_raycast = { "world_raycast", 0x800ADD58u, "iiifii", 'i', 32, pp_thunk_world_raycast, 'g' };
