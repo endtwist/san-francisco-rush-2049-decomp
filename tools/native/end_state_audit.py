@@ -17,8 +17,8 @@ Categories (each hit = one line):
 """
 import os, re, sys, collections, json
 
-ROOT = sys.argv[1]
-G = os.path.join(ROOT, 'game')
+ROOT = None
+G = None
 PAT = {
     # core-memory accessors (gc_r*/gc_w*, the LD/ST field macros of the hand ports, the PP_FRAME_ROM frame slots) are emulated-memory access too
     'addr': re.compile(r'\b(pp_ld_[us](8|16|32)|pp_st_[us](8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|nat_mem_\w+|fe_[rw](8|16|32)|gc_mem_ops|mipsi_mem|pp_mem\w*|gc_r(s?8|s?16|32|f32|f64)|gc_w(8|16|32|f32|f64)|gc_read|gc_write|gc_copy|gc_zero|PP_FRAME_ROM|NAT_FRAME_ADDR)\b'),
@@ -30,7 +30,7 @@ PAT = {
     'goto': re.compile(r'\bgoto\s+\w+'),
     'image': re.compile(r'\b(gc_rdram|rdram|nat_mem_snapshot|RDRAM|g_residue\w*|nat_residue\w*|pp_scratch|mirror_copy)\b'),
 }
-def rom_call_macros():
+def rom_call_macros(G):
     names = set()
     try:
         for line in open(os.path.join(G, 'runtime', 'rom_calls.h'), errors='replace'):
@@ -40,8 +40,6 @@ def rom_call_macros():
     except OSError:
         pass
     return names
-MACRO_NAMES = rom_call_macros()
-PAT['macrocall'] = re.compile(r'(?<![\w.>])(' + '|'.join(sorted(map(re.escape, MACRO_NAMES), key=len, reverse=True)) + r')\(') if MACRO_NAMES else re.compile(r'(?!x)x')
 COMMENT_ORIGIN = re.compile(r'ROM:|@ ?0x80|origin', re.I)
 
 def lib_sources():
@@ -74,43 +72,62 @@ def lib_sources():
         s.add('game/' + rel)
     return s
 
-PROD = lib_sources()
+PROD = set()
+GENERATED = {'game/native/types.h', 'game/native/native_layout.c'}
+def init(root):
+    """set ROOT / G, build the macrocall pattern from rom_calls.h and the production source set; every function below needs it"""
+    global ROOT, G, PROD
+    ROOT = root
+    G = os.path.join(ROOT, 'game')
+    names = rom_call_macros(G)
+    PAT['macrocall'] = re.compile(r'(?<![\w.>])(' + '|'.join(sorted(map(re.escape, names), key=len, reverse=True)) + r')\(') if names else re.compile(r'(?!x)x')
+    PROD = lib_sources()
+    return names
 def klass(rel):
     b = os.path.basename(rel)
-    if re.search(r'/(test|tests|rftest)/', rel) or rel.startswith('game/tests/') or re.match(r'(test_|oracle|.*_diff\.c|.*_check\.c|.*oracle.*)', b):
+    if re.search(r'/(test|tests|rftest)/', rel) or rel.startswith('game/tests/'):
         return 'test'
-    if rel in PROD: return 'prod'
+    if rel in PROD: return 'prod'     # a compiled source is production whatever its name (road_node_walk_check.c, race_car_reset_check.c ...)
+    if re.match(r'(test_|oracle|.*_diff\.c|.*_check\.c|.*oracle.*)', b):
+        return 'test'
     if rel.endswith('.h'): return 'header'
     if rel.startswith('game/runtime/'): return 'runtime-other'
     return 'other'
 
-tot = collections.Counter(); byk = collections.defaultdict(collections.Counter)
-bydir = collections.defaultdict(collections.Counter); files = collections.defaultdict(set)
-generated = {'game/native/types.h', 'game/native/native_layout.c'}
-for dp, dn, fn in os.walk(G):
-    for f in fn:
-        if not f.endswith(('.c', '.h')): continue
-        p = os.path.join(dp, f); rel = os.path.relpath(p, ROOT)
-        k = 'generated' if rel in generated else klass(rel)
-        for line in open(p, errors='replace'):
-            code = line
-            for cat, rx in PAT.items():
-                if cat == 'lit' and COMMENT_ORIGIN.search(line): continue
-                n = len(rx.findall(code))
-                if n:
-                    tot[cat] += n; byk[k][cat] += n
-                    d = rel.split('/')[1]; bydir[(k, d)][cat] += n; files[(k, cat)].add(rel)
-cats = list(PAT)
-print('class'.ljust(14) + ''.join(c.rjust(10) for c in cats))
-for k in ['prod', 'header', 'generated', 'runtime-other', 'other', 'test']:
-    print(k.ljust(14) + ''.join(str(byk[k][c]).rjust(10) for c in cats) + '   files: ' + ' '.join(f'{c}={len(files[(k, c)])}' for c in cats if files[(k, c)]))
-print('\nprod + header + runtime-other + other, by directory:')
-rows = collections.Counter()
-for (k, d), c in bydir.items():
-    if k in ('prod', 'header', 'runtime-other', 'other'):
-        for cat in cats: rows[(d, cat)] += c[cat]
-dirs = sorted({d for d, _ in rows}, key=lambda d: -sum(rows[(d, c)] for c in cats))
-print('dir'.ljust(12) + ''.join(c.rjust(10) for c in cats))
-for d in dirs:
-    print(d.ljust(12) + ''.join(str(rows[(d, c)]).rjust(10) for c in cats))
-json.dump({k: dict(v) for k, v in byk.items()}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audit_summary.json'), 'w'), indent=1)
+def main():
+    init(sys.argv[1])
+    tot = collections.Counter(); byk = collections.defaultdict(collections.Counter)
+    bydir = collections.defaultdict(collections.Counter); files = collections.defaultdict(set)
+    generated = GENERATED
+    for dp, dn, fn in os.walk(G):
+        for f in fn:
+            if not f.endswith(('.c', '.h')): continue
+            p = os.path.join(dp, f); rel = os.path.relpath(p, ROOT)
+            k = 'generated' if rel in generated else klass(rel)
+            for line in open(p, errors='replace'):
+                code = line
+                for cat, rx in PAT.items():
+                    if cat == 'lit' and COMMENT_ORIGIN.search(line): continue
+                    n = len(rx.findall(code))
+                    if n:
+                        tot[cat] += n; byk[k][cat] += n
+                        d = rel.split('/')[1]; bydir[(k, d)][cat] += n; files[(k, cat)].add(rel)
+    cats = list(PAT)
+    print('class'.ljust(14) + ''.join(c.rjust(10) for c in cats))
+    for k in ['prod', 'header', 'generated', 'runtime-other', 'other', 'test']:
+        print(k.ljust(14) + ''.join(str(byk[k][c]).rjust(10) for c in cats) + '   files: ' + ' '.join(f'{c}={len(files[(k, c)])}' for c in cats if files[(k, c)]))
+    print('\nprod + header + runtime-other + other, by directory:')
+    rows = collections.Counter()
+    for (k, d), c in bydir.items():
+        if k in ('prod', 'header', 'runtime-other', 'other'):
+            for cat in cats: rows[(d, cat)] += c[cat]
+    dirs = sorted({d for d, _ in rows}, key=lambda d: -sum(rows[(d, c)] for c in cats))
+    print('dir'.ljust(12) + ''.join(c.rjust(10) for c in cats))
+    for d in dirs:
+        print(d.ljust(12) + ''.join(str(rows[(d, c)]).rjust(10) for c in cats))
+    json.dump({k: dict(v) for k, v in byk.items()}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audit_summary.json'), 'w'), indent=1)
+
+
+
+if __name__ == '__main__':
+    main()
