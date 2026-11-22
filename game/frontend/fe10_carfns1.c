@@ -7,7 +7,7 @@
  * fe_car_slots_reset and fe_car_models_reset reset the slot records and the 52 model records.
  *
  * Native: a player's rows are car_select_screens[p] (CarSelectElement: scene node, highlight level, matrix, position, fade), the option rows are the kinds in
- * car_select_row_kinds[p], the saved-ghost slots are sbase[0..2] and the list of ghosts the PakEntrySlot list ghost_refs_b (a slot's entry is the ghost's
+ * car_rows[p], the saved-ghost slots are sbase[0..2] and the list of ghosts the PakEntrySlot list ghost_refs_b (a slot's entry is the ghost's
  * PakEntry, whose first member links to the next slot); the slots shown are ghost_binds[], ghost_binds[1..3] being the list cursors. The layout constants
  * the overlay holds (row window, highlight, title pieces) are the arrays car_select_*_layout, the texture names strings of car_select_texture_names. Every callee
  * is called directly. fe_car_rows_setup takes the player as its argument (the original reads the byte of its caller's frame).
@@ -114,12 +114,12 @@ void fe_car_rows_update(s32 p);
 #define HIGHLIGHT_FALL car_select_highlight_layout[5]
 /* the title pieces (car_select_title_layout) */
 #define TITLE_TILT car_select_title_layout[0]
-#define TEXTURE_BANNER (const char *)&car_select_texture_names[0x00]
-#define TEXTURE_TURNTABLE (const char *)&car_select_texture_names[0x10]
-#define TEXTURE_READY_A (const char *)&car_select_texture_names[0x18]
-#define TEXTURE_ALL_READY (const char *)&car_select_texture_names[0x1C]
-#define TEXTURE_ROW_ON (const char *)&car_select_texture_names[0x20]
-#define TEXTURE_ROW_OFF (const char *)&car_select_texture_names[0x30]
+#define TEXTURE_BANNER (const char *)&car_select_text[0x264 + 0x00]
+#define TEXTURE_TURNTABLE (const char *)&car_select_text[0x264 + 0x10]
+#define TEXTURE_READY_A (const char *)&car_select_text[0x264 + 0x18]
+#define TEXTURE_ALL_READY (const char *)&car_select_text[0x264 + 0x1C]
+#define TEXTURE_ROW_ON (const char *)&car_select_text[0x264 + 0x20]
+#define TEXTURE_ROW_OFF (const char *)&car_select_text[0x264 + 0x30]
 
 static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
@@ -162,10 +162,10 @@ void fe_car_leave(void)
         pp_res_release_by_id(0x51);
     }
     for (k = 0; k < PLAYERS; k++) {
-        if (car_select_boxes[k].box == NULL)
+        if (car_boxes[k].box == NULL)
             continue;
-        pp_ui_box_release(car_select_boxes[k].box);
-        car_select_boxes[k].box = NULL;
+        pp_ui_box_release(car_boxes[k].box);
+        car_boxes[k].box = NULL;
     }
     for (p = 0; p < num_humans; p++) {
         CarSelectScreen *screen = &car_select_screens[(s8)p];
@@ -186,13 +186,13 @@ void fe_car_leave(void)
         }
         if (p <= 0) {
             for (k = 0; k < 11; k++) {
-                CarSelectPreview *preview = &car_select_previews[k];
+                StatBar *preview = &NAT_AT(car_stat_bars, k);
 
                 if (preview->node == -1)
                     continue;
                 scene_node_release_one(preview->node);
                 preview->node = (s16)0xFFFF;
-                preview->shadow = (s16)0xFFFF;
+                preview->value = (s16)0xFFFF;
             }
             if (car_select_title_node != SCENE_NODE_NONE) {
                 scene_node_release_one((s16)car_select_title_node);
@@ -210,7 +210,7 @@ void fe_car_leave(void)
     viewport_fullscreen_set();
     pp_scene_reset();
     for (p = 0; p < num_humans; p++)
-        pp_snd_free(car_select_part_sound[p]);
+        pp_snd_free(car_part_sound[p]);
     car_select_open = 0;
 }
 
@@ -322,7 +322,7 @@ void fe_car_ghosts(void)
     for (i = 0; i < PICKED_COUNT; i++)
         picked[i] = NULL;
     for (i = 1; i < 4; i++)
-        car_select_shown_car[i] = (s16)0xFFFF;
+        car_select_slot_car[i] = (s16)0xFFFF;
     if (game_mode != 2)
         return;
     if (old_track_flag == 0) {
@@ -335,7 +335,7 @@ void fe_car_ghosts(void)
             if (pp_ghost_slot_bind_back_select(n) != 0) best = n;
         }
         for (i = 0; i != 3; i++) {
-            PakEntrySlot *slot = &sbase[i];
+            PakEntrySlot *slot = &car_slot_base[i];
             const PakEntry *d = ghost_entry(slot);
 
             if (d->image == NULL || !here(d) || !mine(d, profile)) continue;
@@ -349,13 +349,13 @@ void fe_car_ghosts(void)
                 next = d->next;
                 if (here(d)) insert_fastest_first(n, d);
             }
-            limit = sbase + 3;
-            for (n = sbase; n < limit; n++) {
+            limit = car_slot_base + 3;
+            for (n = car_slot_base; n < limit; n++) {
                 const PakEntry *d = ghost_entry(n);
 
                 if (d->image == NULL || !here(d)) continue;
                 insert_fastest_first(n, d);
-                limit = sbase + 3;
+                limit = car_slot_base + 3;
             }
             for (i = 1; i < 3; i++) {
                 PakEntrySlot *v;
@@ -378,13 +378,13 @@ void fe_car_ghosts(void)
                 if (!here(d) || n == best) continue;
                 neighbour(picked, n, d, best);
             }
-            limit = sbase + 3;
-            for (n = sbase; n < limit; n++) {
+            limit = car_slot_base + 3;
+            for (n = car_slot_base; n < limit; n++) {
                 const PakEntry *d = ghost_entry(n);
 
                 if (d->image == NULL || !here(d) || n == best) continue;
                 neighbour(picked, n, d, best);
-                limit = sbase + 3;
+                limit = car_slot_base + 3;
             }
             if (picked[FASTER_FAR] != NULL) {
                 ghost_binds[1].slot = picked[FASTER_FAR];
@@ -405,13 +405,13 @@ void fe_car_ghosts(void)
             next = d->next;
             if (here(d)) insert_slowest_last(n, d);
         }
-        limit = sbase + 3;
-        for (n = sbase; n < limit; n++) {
+        limit = car_slot_base + 3;
+        for (n = car_slot_base; n < limit; n++) {
             const PakEntry *d = ghost_entry(n);
 
             if (d->image == NULL || !here(d)) continue;
             insert_slowest_last(n, d);
-            limit = sbase + 3;
+            limit = car_slot_base + 3;
         }
     }
     if (EXPANSION_PAK != 0)
@@ -428,13 +428,13 @@ void fe_car_ghosts(void)
 /* ---- 0x8039D300 ---------------------------------------------------------- */
 void fe_car_stat_factors(s32 p)
 {
-    s32 car = NAT_AT(car_select_selected, p);
+    s32 car = NAT_AT(car_choice, p);
     s32 offset = 13 * p + car;
-    const CarSelectFactors *colour = &NAT_AT(factor_colour, NAT_AT(car_colour.choice, offset));
-    const CarSelectFactors *trans = &NAT_AT(factor_trans, NAT_AT(car_trans.choice, offset));
-    const CarSelectFactors *engine = &NAT_AT(factor_engine, NAT_AT(car_engine.choice, offset));
-    const CarSelectFactors *tire = &NAT_AT(factor_tire, NAT_AT(car_tire.choice, offset));
-    const CarSelectFactors *frame = &NAT_AT(factor_frame, NAT_AT(car_frame.choice, offset));
+    const CarSelectFactors *colour = &NAT_AT(factor_colour, NAT_AT(car_colour.current, offset));
+    const CarSelectFactors *trans = &NAT_AT(factor_trans, NAT_AT(car_trans.current, offset));
+    const CarSelectFactors *engine = &NAT_AT(factor_engine, NAT_AT(car_engine.current, offset));
+    const CarSelectFactors *tire = &NAT_AT(factor_tire, NAT_AT(car_tire.current, offset));
+    const CarSelectFactors *frame = &NAT_AT(factor_frame, NAT_AT(car_frame.current, offset));
     CarSelectFactors *out = &car_select_stats[p];
     s32 i;
 
@@ -451,7 +451,7 @@ void fe_car_stat_factors(s32 p)
 s32 fe_car_row_ok(s32 k, s32 p)
 {
     s32 ok = 1;
-    s32 car = car_select_selected[p];
+    s32 car = car_choice[p];
 
     if ((k == 13 || k == 14) && CHEAT_TIRE_SCALING == 0) ok = 0;
     if (EXPANSION_PAK == 0) {
@@ -486,14 +486,14 @@ void fe_car_rows_build(s32 p)
 {
     s32 k;
 
-    NAT_AT(car_select_row_count, p) = 0;
+    NAT_AT(car_row_count, p) = 0;
     for (k = 0; k != 0x13; k++) {
         s32 n;
 
         if (fe_car_row_ok(k, p) == 0) continue;
-        n = car_select_row_count[p];
-        NAT_AT(car_select_row_kinds[p].kind, n) = (u32)k;
-        car_select_row_count[p] = n + 1;
+        n = car_row_count[p];
+        NAT_AT(car_rows[p].kind, n) = (u32)k;
+        car_row_count[p] = n + 1;
     }
 }
 
@@ -616,7 +616,7 @@ void fe_car_rows_setup(s32 player)
     all_b->pos[1] = nplayers < 2 ? f26 : f24;
     position_scale(all_b, f20);
     car_select_rows_built[p] = 1;
-    car_select_rows_snap[p] = 1;
+    car_stats_dirty[p] = 1;
     pp_view_records_reset_all();
 }
 
@@ -629,7 +629,7 @@ PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d)
 
     if (s1 == NULL) {
         if (step > 0) s1 = ghost_list_head();
-        else s1 = sbase + 2;
+        else s1 = car_slot_base + 2;
     }
     while (s1 != NULL) {
         const PakEntry *entry = ghost_entry(s1);
@@ -667,7 +667,7 @@ PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d)
         }
     next:
         if (s0 == NULL) {
-            PakEntrySlot *saved = sbase;
+            PakEntrySlot *saved = car_slot_base;
 
             if (s1 == saved) s0 = step > 0 ? saved + 1 : ghost_list_tail();
             else if (s1 == saved + 1) s0 = step > 0 ? saved + 2 : saved;
@@ -686,15 +686,15 @@ static void model_reset(CarSelectModel *m)
 {
     m->shown = 0;
     m->hide_pending = 1;
-    m->tire_set = 0;
+    m->sound_ready = 0;
     m->sound = -1;
-    m->ready = 0;
-    m->colour[0] = 0xFF;
-    m->colour[1] = 0xFF;
-    m->colour[2] = 0xFF;
-    m->tire = -1;
-    m->option_a = -1.0f;
-    m->option_b = -1.0f;
+    m->sound_allocated = 0;
+    m->paint_r = 0xFF;
+    m->paint_g = 0xFF;
+    m->paint_b = 0xFF;
+    m->tyre = -1;
+    m->wheel_front = -1.0f;
+    m->wheel_rear = -1.0f;
 }
 void fe_car_models_reset(void)
 {
@@ -748,14 +748,14 @@ void fe_car_rows_update(s32 player)
     if (NAT_AT(car_select_rows_built, p) == 0) return;
     {
         f32 f14 = ROW_WINDOW_TOP;
-        f32 f2 = (f32)(car_select_row_count[p] - 1);
+        f32 f2 = (f32)(car_row_count[p] - 1);
         f32 f4 = ROW_WINDOW_BOTTOM;
         f32 f12 = ROW_PITCH;
         f32 f0;
 
         f18 = ROW_CAMERA_SCALE;
         f0 = f14 - f4;
-        cursor = car_select_cursor[p];
+        cursor = car_row_cursor[p];
         if (f0 < f2 * f12 * f18) f20 = f14 - (f32)cursor * f0 / f2;
         else f20 = f14 - (f32)cursor * f12 * f18;
     }
@@ -786,7 +786,7 @@ void fe_car_rows_update(s32 player)
         turntable->pos[0] = f8 / f2 + g4;
         turntable->pos[1] = f6 / f2;
     }
-    if (car_select_rows_snap[p] == 0) {
+    if (car_stats_dirty[p] == 0) {
         /* the camera height eases towards its target */
         f32 f22 = prev[1];
         f32 f16 = turntable->pos[1];
@@ -814,13 +814,13 @@ void fe_car_rows_update(s32 player)
     mat3_turn_z(turntable->level, mat3_of(turntable->matrix));
     f30 = HIGHLIGHT_BASE;
     mat3_tilt_x(f30, mat3_of(turntable->matrix));
-    f24 = (f32)car_select_cursor[p] * ROW_PITCH * ROW_CAMERA_SCALE + f20;
+    f24 = (f32)car_row_cursor[p] * ROW_PITCH * ROW_CAMERA_SCALE + f20;
     f26 = HIGHLIGHT_MAX;
     step = &car_select_ease_step[4 + p];
     for (k = 0; k != ROW_COUNT; k++) {
         CarSelectElement *row = &screen->rows[k];
         CarSelectElement *echo = &screen->echoes[k];
-        u32 kind = car_select_row_kinds[p].kind[car_select_cursor[p]];
+        u32 kind = car_rows[p].kind[car_row_cursor[p]];
         f32 f0 = row->level;
         s16 found;
         void *texture;
@@ -832,14 +832,14 @@ void fe_car_rows_update(s32 player)
                 f0 = row->level;
             }
             if (f26 < f0) row->level = f26;
-            if (car_select_rows_snap[p] != 0) row->level = f26;
+            if (car_stats_dirty[p] != 0) row->level = f26;
         } else {
             if (f28 < f0) {
                 row->level = f0 - HIGHLIGHT_FALL * tick_dt;
                 f0 = row->level;
             }
             if (f0 < f28) row->level = f28;
-            if (car_select_rows_snap[p] != 0) row->level = f28;
+            if (car_stats_dirty[p] != 0) row->level = f28;
         }
         memcpy(prev, row->pos, sizeof prev);
         f20 = ROW_X;
@@ -847,7 +847,7 @@ void fe_car_rows_update(s32 player)
         row->pos[1] = f24;
         row->pos[0] = -120.0f * f18 + f20;
         row->pos[2] = ROW_FOCAL;
-        if (car_select_rows_snap[p] == 0) {
+        if (car_stats_dirty[p] == 0) {
             /* the row's y eases towards its slot */
             f32 f22 = prev[1];
             f32 f12 = row->pos[1];
@@ -918,7 +918,7 @@ void fe_car_rows_update(s32 player)
             scene_node_hide(echo->node, 1, VIEWS_ALL);
             continue;
         }
-        if (row->alpha == 0 || car_select_confirmed[p] == 1) {
+        if (row->alpha == 0 || car_confirmed[p] == 1) {
             scene_node_hide(row->node, 1, VIEWS_ALL);
             scene_node_hide(echo->node, 1, VIEWS_ALL);
         } else {
@@ -929,7 +929,7 @@ void fe_car_rows_update(s32 player)
         }
         f24 = f24 - ROW_PITCH * ROW_CAMERA_SCALE;
     }
-    if (car_select_confirmed[p] == 1) {
+    if (car_confirmed[p] == 1) {
         scene_node_hide(screen->titles[TITLE_READY_A].node, 1, VIEWS_ALL);
         scene_node_hide(screen->titles[TITLE_READY_B].node, 1, VIEWS_ALL);
         turntable->pos[2] = 2000.0f;
@@ -939,7 +939,7 @@ void fe_car_rows_update(s32 player)
         scene_node_show(screen->titles[TITLE_READY_A].node, 0, view);
         scene_node_show(screen->titles[TITLE_READY_B].node, 0, view);
     }
-    if (car_select_all_confirmed == 1) {
+    if (car_all_confirmed == 1) {
         scene_node_hide(screen->titles[TITLE_ALL_READY_A].node, 1, VIEWS_ALL);
         scene_node_hide(screen->titles[TITLE_ALL_READY_B].node, 1, VIEWS_ALL);
     } else {
@@ -949,7 +949,7 @@ void fe_car_rows_update(s32 player)
         scene_node_show(screen->titles[TITLE_ALL_READY_B].node, 0, view);
     }
     if (settled == 1) *step = f28;
-    car_select_rows_snap[p] = 0;
+    car_stats_dirty[p] = 0;
 }
 
 /* ---- dispatch entries (image A) ------------------------------------------- */

@@ -11,7 +11,7 @@
  * ROM: 0x803A44FC (3668 bytes)  fe_cd_names
  *
  * Native: the elements are Blit records; a player's screen is car_select_screens[p] (rows, echoes and title pieces are 44 consecutive elements: the echo of row k is element k + 19), the
- * row kinds car_select_row_kinds, the confirmed flags, the chosen car, the swatch colours, the stat factors and the per-part choice tables are the arrays of the spec; the text, blit, projection and
+ * row kinds car_rows, the confirmed flags, the chosen car, the swatch colours, the stat factors and the per-part choice tables are the arrays of the spec; the text, blit, projection and
  * resource callees are called directly. Under the harness each call is replayed as the registry call of the original (N64 operands; a local is the address its slot had in the original's frame:
  * a position vector, the screen position and the text buffer; a text a callee reads from the buffer is what a callee call before it wrote there). The names of the spec entries are proposals
  * taken from what the code does with them. The tag of an element holds, from the low nibble: the option (cells, bars), the player, the row; the stale frame words of the original (the swatch
@@ -65,12 +65,12 @@ extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);         
 
 /* offsets in the overlay's string pool (car_select_text) */
 enum {
-    TEXT_BARS_SMALL = 0x23B,       /* resource name of the small stat bars */
-    TEXT_BARS_LARGE = 0x24B,       /* resource name of the large stat bars */
-    TEXT_GHOST_FORMAT = 0x25B,     /* "GHOST %d" */
-    TEXT_TIME_FORMAT = 0x267,      /* "TIME m:ss.mmm" */
-    TEXT_READY = 0x27B,            /* "GET READY TO RACE" */
-    TEXT_NUMBER_FORMAT = 0x28F     /* "%d" */
+    TEXT_BARS_SMALL = 0x20C,       /* resource name of the small stat bars */
+    TEXT_BARS_LARGE = 0x21C,       /* resource name of the large stat bars */
+    TEXT_GHOST_FORMAT = 0x22C,     /* "GHOST %d" */
+    TEXT_TIME_FORMAT = 0x238,      /* "TIME m:ss.mmm" */
+    TEXT_READY = 0x24C,            /* "GET READY TO RACE" */
+    TEXT_NUMBER_FORMAT = 0x260     /* "%d" */
 };
 
 /* car_draw_limits */
@@ -253,7 +253,7 @@ u32 fe_cd_colour(Blit *e)
         e->anim_func = 0;
         return 1;
     }
-    if (NAT_AT(car_select_confirmed, p) != 0) {
+    if (NAT_AT(car_confirmed, p) != 0) {
         hide_set(e, 1);
         return 1;
     }
@@ -268,16 +268,16 @@ u32 fe_cd_colour(Blit *e)
     e->x = (s16)(xy[0] - half(e->width));
     e->y = (s16)(xy[1] - half(e->height));
     e->alpha = rec->alpha;
-    car = NAT_AT(car_select_selected, p);
+    car = NAT_AT(car_choice, p);
     if (k == ROW_COLOUR_BASE) {
         slot = 0;
         c = choice_at(&car_tex_index[136 + 13], p, car);
     } else if ((k << 6) == 0x200) {
         slot = 1;
-        c = choice_at(car_paint_slot1_choice, p, car);
+        c = choice_at(car_paint_green, p, car);
     } else if ((k << 6) == 0x240) {
         slot = 2;
-        c = choice_at(car_paint_slot2_choice, p, car);
+        c = choice_at(car_paint_blue, p, car);
     }
     swatch = &NAT_AT(NAT_AT(car_select_swatches, p).slot, slot);
     swatch->r = NAT_AT(paint_colours, c).r;
@@ -314,7 +314,7 @@ u32 fe_cd_bars(Blit *e)
         e->anim_func = 0;
         return 1;
     }
-    if (NAT_AT(car_select_confirmed, p) != 0) {
+    if (NAT_AT(car_confirmed, p) != 0) {
         hide_set(e, 1);
         return 1;
     }
@@ -344,7 +344,7 @@ u32 fe_cd_bars(Blit *e)
     }
     if (r == 1) {
         s32 a = e->top, b = e->bot;
-        s32 car = NAT_AT(car_select_selected, p);
+        s32 car = NAT_AT(car_choice, p);
 
         e->top = (s16)(a + q);
         e->bot = (s16)(b + q);
@@ -389,7 +389,7 @@ u32 fe_cd_cells(Blit *e)
             return 1;
         }
     }
-    if (hide_set(e, NAT_AT(car_select_confirmed, p) == 1) != 0)
+    if (hide_set(e, NAT_AT(car_confirmed, p) == 1) != 0)
         return 1;
     if (j == 1) {
         f32 f = NAT_AT(NAT_AT(car_select_stats, p).v, i) * (f32)e->width;
@@ -426,7 +426,7 @@ u32 fe_cd_labels(Blit *e)
     for (pl = 0; pl < n; pl++) {
         u32 row;
 
-        if (NAT_AT(car_select_confirmed, pl) == 1)
+        if (NAT_AT(car_confirmed, pl) == 1)
             continue;
         for (row = 0; row != 4; row++) {
             s16 id;
@@ -495,7 +495,7 @@ static TextRef ghost_name(u8 *buffer, const PakEntrySlot *slot)
 /* the value string of stat id `stat` of player s3; host NULL = none */
 static TextRef stat_value(u8 *buffer, u32 stat, s32 s3)
 {
-    s32 car = NAT_AT(car_select_selected, s3);
+    s32 car = NAT_AT(car_choice, s3);
 
     if (stat >= STAT_COUNT)
         return text_none();
@@ -507,15 +507,15 @@ static TextRef stat_value(u8 *buffer, u32 stat, s32 s3)
         return t;
     }
     case STAT_COLOUR:
-        return header_text(8, (u32)choice_at(car_colour.choice, s3, car));
+        return header_text(8, (u32)choice_at(car_colour.current, s3, car));
     case STAT_TRANSMISSION:
-        return header_text(0xA, (u32)choice_at(car_trans.choice, s3, car));
+        return header_text(0xA, (u32)choice_at(car_trans.current, s3, car));
     case STAT_ENGINE:
-        return header_text(0xC, (u32)choice_at(car_engine.choice, s3, car));
+        return header_text(0xC, (u32)choice_at(car_engine.current, s3, car));
     case STAT_TIRES:
-        return header_text(0xE, (u32)choice_at(car_tire.choice, s3, car));
+        return header_text(0xE, (u32)choice_at(car_tire.current, s3, car));
     case STAT_FRAME:
-        return header_text(0x10, (u32)choice_at(car_frame.choice, s3, car));
+        return header_text(0x10, (u32)choice_at(car_frame.current, s3, car));
     case STAT_PARAM:
         return header_text(0x12, (u32)choice_at(&car_param_idx.v[13], s3, car));
     case STAT_TEAM:
@@ -647,7 +647,7 @@ u32 fe_cd_names(Blit *e)
                     break;
             }
         }
-        if (NAT_AT(car_select_confirmed, s3) != 0) {
+        if (NAT_AT(car_confirmed, s3) != 0) {
             /* confirmed: the waiting text */
             f32 wait[3];
             s32 d, n, x, others = 0, other = 0, o;
@@ -663,7 +663,7 @@ u32 fe_cd_names(Blit *e)
             n = num_humans;
             s2 = xy[1] - d;
             for (o = 0; o < n; o++) {
-                if (s3 != o && NAT_AT(car_select_confirmed, o) == 0) {
+                if (s3 != o && NAT_AT(car_confirmed, o) == 0) {
                     other = o;
                     others++;
                 }
@@ -694,12 +694,12 @@ u32 fe_cd_names(Blit *e)
             s32 rows;
 
             set_font(nplayers == 1 ? 0xB : 0xC);
-            rows = car_select_row_count[s3];
+            rows = car_row_count[s3];
             if (rows > 0) {
                 s32 i;
 
-                for (i = 0; i < car_select_row_count[s3]; i++) {
-                    u32 id = NAT_AT(car_select_row_kinds[s3].kind, i);
+                for (i = 0; i < car_row_count[s3]; i++) {
+                    u32 id = NAT_AT(car_rows[s3].kind, i);
                     const CarSelectElement *row = element(s3, id);
                     f32 level = row->level;
                     u32 alpha;

@@ -70,7 +70,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
             if (unk_8011FFC0 != 0)
                 snd_play(2, 0, 2, 0);
         }
-        if (unk_80124F74 < 6 && (tick & 8))
+        if (unk_80124F74 < 6 && (sched.retrace_count & 8))
             return 1;
     } else {
         arr_80116198[4].unk_0 = 30;

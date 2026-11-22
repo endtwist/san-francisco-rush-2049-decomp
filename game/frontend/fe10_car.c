@@ -1,7 +1,7 @@
 /*
  * fe10_car — the car-select screen handler (front-end state 0x100).
  *
- * fe_car_screen runs once per frame. On the first frame it runs the set-up (fe_car_setup, flag car_select_ready). Each frame it reads the players' pad words (edge word: A and B 3, START 4), moves each player's cursor
+ * fe_car_screen runs once per frame. On the first frame it runs the set-up (fe_car_setup, flag car_select_open). Each frame it reads the players' pad words (edge word: A and B 3, START 4), moves each player's cursor
  * over the rows of their option list (car, colour, transmission, engine, tires, frame and so on; row kinds 0..18), changes the row's value with left and right in the option tables, handles confirmation and
  * backing out (the next game state is set with set_next_game_state), and runs the per-frame update (fe_car_frame) and the screen's leave path (fe_car_leave).
  *
@@ -58,9 +58,9 @@ s32 fe_car_ghost_next(u32 cursor, s32 d);
 #define TEXT_UNLIMITED ((s16)-1)
 
 /* the fixed offsets into the string pool car_select_text (the pool of the overlay's constant strings) */
-#define TEXT_ALL_CONFIRMED   0x1DF
-#define TEXT_CAR_NAME_WIDTH  0x1F3
-#define TEXT_CAR_NAME_WIDTH2 0x203
+#define TEXT_ALL_CONFIRMED   0x1B0
+#define TEXT_CAR_NAME_WIDTH  0x1C4
+#define TEXT_CAR_NAME_WIDTH2 0x1D4
 
 /* the offsets of the language strings (byte offsets into lang_text.strs) the boxes are sized from */
 #define LANG_WAITING_ONE_ALL 0x25C
@@ -135,8 +135,8 @@ static void confirmed_box(s32 p)
     fe_car_rows_update((s32)(s8)p);
 }
 
-/* mode 2: the extra boxes k = 1 .. car_extra_slots (box != NULL) at the view position of (x, -z / 2, y) of car_extra_anchor; width: slot k empty ->
- * lang string 0x384 (0x380 when ghost_rows_enabled is set), else the wider of its car name (+0xA of its entry) and the two strings of the pool. */
+/* mode 2: the extra boxes k = 1 .. car_extra_slots (box != NULL) at the view position of (x, -z / 2, y) of car_select_screens[0].titles[0].pos; width: slot k empty ->
+ * lang string 0x384 (0x380 when car_select_ghost_rows is set), else the wider of its car name (+0xA of its entry) and the two strings of the pool. */
 static void mode2_boxes(void)
 {
     s32 n = car_extra_slots + 1;
@@ -150,16 +150,16 @@ static void mode2_boxes(void)
 
         if (NAT_AT(car_boxes, k).box == NULL)
             continue;
-        pos[1] = -car_extra_anchor[1] * 0.5f;
-        pos[0] = car_extra_anchor[0];
-        pos[2] = car_extra_anchor[2];
+        pos[1] = -car_select_screens[0].titles[0].pos[1] * 0.5f;
+        pos[0] = car_select_screens[0].titles[0].pos[0];
+        pos[2] = car_select_screens[0].titles[0].pos[2];
         (title_pos_calc)(k, pos, NAT_AT(views, k).rot_0, NULL, xy);
         s5 = xy[0];
         s2 = xy[1];
         pp_font_size_set(0xC);
         slot = NAT_AT(ghost_binds, k).slot;
         if (slot == NULL) {
-            if (ghost_rows_enabled == 0)
+            if (car_select_ghost_rows == 0)
                 s0 = (s16)text_w(lang_str(LANG_SLOT_EMPTY_B));
             else
                 s0 = (s16)text_w(lang_str(LANG_SLOT_EMPTY_A));
@@ -289,7 +289,7 @@ static void option_colour(PlayerRec *rec, s32 p, s32 d, s32 *play_sound)
         s32 car = NAT_AT(car_choice, p);
         s8 *b = &cur[car];
 
-        *b = car_colour.default_[car];
+        *b = car_colour.defaults[car];
         a2 = *b;
     }
     rec->active = (u8)a2;
@@ -416,7 +416,7 @@ static void option_sound(PlayerRec *rec, s32 p, s32 d, s32 *play_sound)
 static void option_texture(s32 p, s32 d)
 {
     s32 car = NAT_AT(car_choice, p);
-    s16 *b = &car_texture_pick[p];
+    s16 *b = &car_select_part_texture[p];
     s32 a2;
 
     if (d) {
@@ -572,34 +572,34 @@ static void player_input(s32 p, s32 *play_sound)
         }
     }
     if (armed_path) {
-        s32 r1 = car_row_cursor[p] - 1, top = car_top_row[p], cnt = car_row_count[p];
+        s32 r1 = car_row_cursor[p] - 1, top = car_select_top_row[p], cnt = car_row_count[p];
 
         shown = car_choice[p];
         if (r1 < top) {
-            car_top_row[p] = r1;
+            car_select_top_row[p] = r1;
             top = r1;
         }
         if (top < r1) {
-            car_top_row[p] = r1;
+            car_select_top_row[p] = r1;
             top = r1;
         }
         if (cnt - 3 < top) {
-            car_top_row[p] = cnt - 3;
+            car_select_top_row[p] = cnt - 3;
             top = cnt - 3;
         }
         if (!(top > 0))
-            car_top_row[p] = 1;
+            car_select_top_row[p] = 1;
         car_input_armed[p] = 1;
     }
     {
-        s32 v0 = car_shown[p];
+        s32 v0 = car_select_slot_car[p];
 
         if (v0 != shown) {
             if (v0 >= 0) {
                 pp_profile_car_set(profile_of(p), (u8)(shown & 0xFF));
                 shown = car_choice[p];
             }
-            car_shown[p] = (s16)shown;
+            car_select_slot_car[p] = (s16)shown;
         }
     }
     if (game_mode == 2)
@@ -611,7 +611,7 @@ static void player_input(s32 p, s32 *play_sound)
 /* the car select (state 0x100).
  * The slot table base car_slot_base = the ghost slot table (+ 3 slots x (venue + 6 if hhigh) in attract). Entry: a state change while the screen runs (gstate_latch != 1
  * and != the current state): fe_car_ghosts, request 0x40000, return; else gstate_latch = 1. Slots 1..3 (ghost_binds[k]) keep their entry only while it is still in the list
- * ghost_refs_b (with a note the pak check accepts) or is one of the three base slots; else NULL. Set-up while car_select_ready == 0; per-frame fe_car_frame. A player whose
+ * ghost_refs_b (with a note the pak check accepts) or is one of the three base slots; else NULL. Set-up while car_select_open == 0; per-frame fe_car_frame. A player whose
  * pak is gone -> leave, state 0x20; the abort flag -> leave, state 4 (both clear the frame counter). Frame counter + 1. Per player (not every one confirmed yet): START
  * un-confirms a confirmed player, else sound 0x26, leave, back to SELECT TRACK (0x80). A confirmed player gets his box (confirmed_box), the others player_input().
  * Then car_all_confirmed = every player confirmed; when it is and the counter reached 10: speed_mode0_wrapper (0.0, 3.0), request 0x40000 (the race), leave, mode 3:
@@ -665,7 +665,7 @@ void fe_car_screen(void)
         }
         bind->slot = s1;
     }
-    if (car_select_ready == 0)
+    if (car_select_open == 0)
         fe_car_setup();
     fe_car_frame();
     for (p = 0; p < num_humans; p++) {

@@ -36,7 +36,7 @@ void pp_controller_poll(void)
     rom_osRecvMesg(lock, 0, 1);
     if (reset_last != 0) {
         reset_last = 0;
-        last_input = tick;
+        last_input = sched.retrace_count;
     }
     any_cur = 0;
     any_repeat = 0;
@@ -65,7 +65,7 @@ void pp_controller_poll(void)
         latch[i].buttons = 0;
         repeat[i].buttons = 0;
         if (held != 0)
-            last_input = tick;
+            last_input = sched.retrace_count;
         connected = or_enable[i].enabled;
         if (connected) {
             any_edge |= unk_80156998[i];
@@ -75,9 +75,9 @@ void pp_controller_poll(void)
             u32 *stamp = &pad_repeat_ts[i].ts[b];
             mask = 1u << b;
             if ((u32)held & mask) {
-                if (*stamp == 0 || (u32)pp_f2i_s32(repeat_time * ticks_per_sec) < (u32)tick - *stamp) {
+                if (*stamp == 0 || (u32)pp_f2i_s32(repeat_time * ticks_per_sec) < (u32)sched.retrace_count - *stamp) {
                     repeat[i].buttons |= mask;
-                    *stamp = (u32)tick;
+                    *stamp = (u32)sched.retrace_count;
                 }
             } else {
                 *stamp = 0;

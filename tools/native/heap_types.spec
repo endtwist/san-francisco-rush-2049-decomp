@@ -202,7 +202,6 @@ struct MidiChannelControls 134
 root midi_ctrl_channels 0x80050D00 MidiChannelControls 160
 array midi_last_note 0x80050C60 u8 160
 #   volume gain curve of hw_volume_calc: 129 floats (0x8002CA40 .. 0x8002CC44) read from the game's data
-array hw_gain_curve 0x8002CA40 f32 129
 #   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, allocated at 0x801A8540 in every session).
 #   Members are those of the heap record heap_8010FC80_3328 (same names) plus the bytes hwBreak, hwSetVolume, hw_voice_reset and
 #   hw_voices_alloc touch (decomp record AudioState: fields18, value40 .. value46, bit_index, changed).
@@ -1166,7 +1165,6 @@ struct ProfileSlot 48
 #   (also L03) +4 is the left link of the slot tree that the SELECT PLAYERS and records screens walk (the larger side is link)
   left 4  ptr ProfileRef
 
-  prev 4  ptr ProfileRef
   note 8  ptr PakNoteHandle
   w12  12 s32
   w16  16 s32
@@ -1288,7 +1286,6 @@ struct ScrollPoint 56
 root scroll_points 0x80114264 ScrollPoint 16 fixed
 array scroll_done 0x8011463C s32 4
 #   the language name table the lang_res_swap reload fills (six words of a loaded block in the sessions' layout)
-array unk_8019E068 0x8019E068 u32 6
 #   text state (the text_* functions): the character-to-glyph table is 256 halfwords at text+0xF8 (the generated block holds the first one)
 extend text
   char_to_glyph 248 s16[256]
@@ -2615,9 +2612,6 @@ struct ResultsBox 12
   h      6 s16
   centre_x 8 s16
   centre_y 10 s16
-
-  entry_x 8 s16
-  raw_a  10 u8[2]
 root results_player_boxes 0x801148E8 ResultsBox 16 fixed
 #   the row cursor of the ghost save screen (ghost_save_update steps it 0..3 with wrapping; results_screen_mode_set clears it on entering mode 4)
 global ghost_save_row 0x80144DA0 s32
@@ -2888,7 +2882,7 @@ global after_title_music 0x803B6AE8 u32
 global after_title_flag 0x803B6AEC s32
 global main_menu_exit_blend 0x803B9400 f32
 array menu_row_enabled 0x803B65E4 s8 10 fixed
-array title_pak_format 0x803B92B4 u8 32 fixed
+array title_pak_format 0x803B92B4 u8 20 fixed
 array after_title_text 0x803B8D64 u8 48 fixed
 array version_format 0x803B87E8 u8 32 fixed
 
@@ -2976,12 +2970,7 @@ root board_blits_race 0x80112AB8 BlitDesc 81 fixed
 root board_blits_solo 0x8011361C BlitDesc 21 fixed
 root board_blits_multi 0x80113910 BlitDesc 41 fixed
 #   the circuit screen's box (the message box group the text boxes are sized in): the group record
-global box 0x803BACF0 ptr
-ptrglobal box arr_80116DE4_t
 #   the circuit screen: the models-built flag, the scale of the list's text positions, the circuit kind (index of circuit_mode: 0 .. 3) the screen is showing
-global circuit_models_built 0x803B33C0 u32
-global circuit_list_scale 0x803B33C8 f32
-global circuit_kind 0x803BAD38 u32
 
 # ---- lane rest-L03 (fe10_ptres.c, fe10_ptu.c, fe10_ptpg.c)
 #   the rows of the records / totals screen overlay (fe_records_list, fe_records_page; fe10_ptrec places the same rows): 64-byte records from 0x803B5F28; a row has
@@ -3088,25 +3077,25 @@ extend car_tire
 extend car_frame
   current 13 s8[52]
 extend car_colour
-  default_ 0 s8[13]
   current 13 s8[52]
 count car_tex_index 201
 count arr_80111648 65
 count arr_8011168C 65
-global car_select_ready 0x803B28A8 s8
-array car_texture_pick 0x803B28B0 s16 4 fixed
 array car_row_cursor 0x803B28B8 s32 4 fixed
 array car_confirm_anchor 0x803B3030 f32 3 fixed
-array car_extra_anchor 0x803B0358 f32 3 fixed
 #   the string pool of the car-select overlay (the strings are addressed by their byte offset)
-array car_select_text 0x803B839D u8 692 fixed
+array car_select_text 0x803B83CC u8 645 fixed
 #   step, lowest and highest value of a wheel-scale option (the rear one has no highest value in use)
 struct WheelLimits 12
   step 0 f32
   low  4 f32
   high 8 f32
 root wheel_limits_front 0x803B978C WheelLimits 1
-root wheel_limits_rear 0x803B9798 WheelLimits 1
+#   the rear one has no highest value in use: its record is the step and the lowest value only (the next word belongs to car_draw_limits)
+struct WheelLimitsRear 8
+  step 0 f32
+  low  4 f32
+root wheel_limits_rear 0x803B9798 WheelLimitsRear 1
 array car_stats_dirty 0x803B9BA0 u32 4 fixed
 struct CarBox 4
   box 0 ptr arr_80116DE4_t
@@ -3117,12 +3106,10 @@ array car_list 0x803B9FD8 s8 52 fixed
 global car_extra_slots 0x803BA00C s8
 global car_slot_base 0x803BA010 ptr
 ptrglobal car_slot_base PakEntrySlot
-array car_shown 0x803BA018 s16 4 fixed
 array car_count 0x803BA020 s16 4 fixed
 array car_confirmed 0x803BA028 s8 4 fixed
 global car_all_confirmed 0x803BA02C s8
 global car_confirm_frames 0x803BA030 s32
-array car_top_row 0x803BA038 s32 4 fixed
 array car_input_armed 0x803BA048 s8 4 fixed
 array car_repeat_armed 0x803BA04C s8 4 fixed
 array car_row_count 0x803BA050 s32 4 fixed
@@ -3154,23 +3141,12 @@ global cir_trophy_depth 0x803B33E0 f32
 # ---- rest lane L15 (game/frontend/fe10_carsetup.c, game/frontend/fe10_menudraw.c, game/hud/NewMultiBlit.c). Where another lane's block names the same bytes, the line is
 #   written as that lane writes it (marked "also L05/L07/L09/L01"): the integration keeps one copy.
 #   the car-select screen's flags and per-player arrays (the names car_select_* are the ones L07 and L09 use)
-global car_select_ready 0x803B28A8 s8
 global car_select_blit 0x803B28AC ptr
 ptrglobal car_select_blit Blit
-array car_select_cursor_row 0x803B28B8 u32 4 fixed
-array car_select_car 0x803B9FD0 s8 4 fixed
-array car_select_list_index 0x803B9FD4 s8 4 fixed
 array car_select_slot_car 0x803BA018 s16 4 fixed
-array car_select_count 0x803BA020 s16 4 fixed
-array car_select_confirmed 0x803BA028 s8 4 fixed
-global car_select_slot_last 0x803BA00C s8
-global car_select_all_confirmed 0x803BA02C s8
-array car_select_part_sound 0x803BA1D0 s32 4 fixed
 #   (L15) the list of the 13 cars of a player, in car-select order (13 entries a player, 4 players), the cursor row, the top row of the option window and whether the player's
 #   input is armed
-array car_select_list 0x803B9FD8 s8 52 fixed
 array car_select_top_row 0x803BA038 s32 4 fixed
-array car_select_input_armed 0x803BA048 s8 4 fixed
 #   (L15) the car ids in the order the list starts from (13 of the 16 bytes of the overlay's data), the camera values the screen sets (1 view / more views: a float triple each),
 #   the heading a list entry starts with
 array car_select_order 0x803B3010 s8 13 fixed
@@ -3182,7 +3158,6 @@ array car_select_row_layout 0x803B25AC f32 7 fixed
 #   (also L09) the boxes of the four players
 struct CarSelectBox 4
   box 0 ptr arr_80116DE4_t
-root car_select_boxes 0x803B9FC0 CarSelectBox 4 fixed
 #   (also L07, with offset added by L15) a car-select list entry (12 bytes; 13 a player from 0x803B9BC8): the highlight (0..1, rises on the selected entry), the heading (radians),
 #   the entry's distance from the selected one (the selected one is 0, counted round the list) and the car id
 struct CarSelectEntry 12
@@ -3252,7 +3227,7 @@ global cir_trophy_text 0x803B344C s32
 global cir_trophy_tint 0x803B3450 u32
 global cir_build_tint 0x803B3458 u32
 global cir_row_tint 0x803B345C u32
-array cir_text 0x803B8651 u8 423 fixed
+array cir_text 0x803B8651 u8 407 fixed
 struct CirConsts 64
   pivot            0  f32
   highlight        4  f32
@@ -3279,10 +3254,10 @@ global cir_box_width 0x803B9A86 s16
 global cir_box_height 0x803B9A88 s16
 global cir_box_y 0x803B9A8A s16
 global cir_box_top 0x803B9A8C s16
-global cir_trophy_speed 0x803BA228 f32
-global cir_row_speed 0x803BA22C f32
 global cir_box 0x803BACF0 ptr
 ptrglobal cir_box arr_80116DE4_t
+global cir_trophy_speed 0x803BA228 f32
+global cir_row_speed 0x803BA22C f32
 global cir_row 0x803BACF8 s32
 global cir_circuit 0x803BAD38 s32
 global circuit_progress 0x803BAD90 ptr
@@ -3290,7 +3265,6 @@ ptrglobal circuit_progress u8
 array cir_code_buffer 0x803BAD98 u8 32 fixed
 global cir_confirm_yes 0x803BADC4 u8
 #   a word of the track and car screens: 0 hides the second circuit row and picks the shorter empty-slot text (set by the overlay's own set-up)
-global ghost_rows_enabled 0x803AF980 u32
 
 # ---- rest lane L06 (game/frontend/fe10_video.c: the VIDEO screen draw)
 #   the text height in pixels of the two message boxes of the adjust view (a halfword each, 4 bytes apart; the box handle words are unk_8011AD60.unk_0 / unk_4)
@@ -3386,30 +3360,20 @@ struct StatBar 52
 root car_stat_bars 0x803B2618 StatBar 11 fixed
 #   the two light records the stat bar nodes use (NodeLights), the header node of the stat panel (a scene node handle, -1 none; its low half is the parent of the bars)
 root car_stat_lights 0x803B2858 NodeLights 2 fixed
-global car_stat_header 0x803B25C8 s32
 #   per bar: the option kind it shows (0..4: engine, frame, transmission, tyres, colour) as u16, and per kind the address of the format string of its text
 array car_stat_bar_kind 0x803B2600 u16 11 fixed
 array car_stat_format 0x803B25EC u32 5 fixed
 #   the direction the stat panel's light is taken from (a vector), the name of the stat panel text resource (a string, 16 bytes read)
 array car_stat_axis 0x803B303C f32 3 fixed
-array car_stat_title_name 0x803B85CC u8 16 fixed
 #   the colours car 1's model is tinted with (flag 1 / flag 0), and the colour word the car parts take (the last byte is the alpha)
 array car_tint_colours 0x803B3054 u32 2 fixed
 global car_part_colour 0x803B65B4 u32
 #   per player: the car shown, the highlighted list entry, the number of cars in the list, the confirmed flag, the part texture, the cursor row; the shown car of the extra (network) slots
-array car_select_car 0x803B9FD0 s8 4 fixed
-array car_select_list_index 0x803B9FD4 s8 4 fixed
-array car_select_count 0x803BA020 s16 4 fixed
-array car_select_confirmed 0x803BA028 s8 4 fixed
 array car_select_part_texture 0x803B28B0 s16 4 fixed
-array car_select_cursor_row 0x803B28B8 u32 4 fixed
 array car_select_slot_car 0x803BA018 s16 4 fixed
-global car_select_slot_last 0x803BA00C s8
-global car_select_confirm_frames 0x803BA030 u32
 #   the kind of each row of a player's screen (19 words a player: 1 .. 5 = an option row the stat bars show, 11 = the turntable row)
 struct CarSelectRows 76
   kind 0 s32[19]
-root car_select_rows 0x803BA060 CarSelectRows 4 fixed
 #   the two name board matrices of a player (two transforms, 96 bytes a player)
 struct NameBoard 96
   board 0 Xform[2:48]
@@ -3464,8 +3428,7 @@ global car_select_board_y_split 0x803B96E8 f32
 global car_stat_gain 0x803B9628 f32
 global car_stat_turn_a 0x803B966C f32
 global car_stat_turn_b 0x803B9670 f32
-#   the paint colour of each car id for each player (red, green: u8; blue: s8; 13 cars a player, 4 players), the shown model id of each car id (52, the table the car select and the race slots share)
-array car_paint_red 0x80111611 u8 52 fixed
+#   the paint colour of each car id for each player (green: u8; blue: s8; 13 cars a player, 4 players; the red one is car_tex_index[149 + 13 * player + car]), the shown model id of each car id (52, the table the car select and the race slots share)
 array car_paint_green 0x80111655 u8 52 fixed
 array car_paint_blue 0x80111699 s8 52 fixed
 array car_model_slot 0x80142B08 s16 52 fixed
@@ -3536,7 +3499,6 @@ root car_select_screens 0x803AF9A8 CarSelectScreen 4 fixed
 #   the row kinds a player's option list holds (the first row_count of the 19 words)
 struct CarSelectRowKinds 76
   kind 0 u32[19]
-root car_select_row_kinds 0x803BA060 CarSelectRowKinds 4 fixed
 #   four stat factors (a 16-byte record), one record per option of a car part; the product over the five parts of a player's choices is car_select_stats
 struct CarSelectFactors 16
   v 0 f32[4]
@@ -3553,9 +3515,6 @@ root factor_frame 0x803B2A58 CarSelectFactors 16 fixed
 struct CarSelectFactors 16
   v 0 f32[4]
 root car_select_stats 0x803BA190 CarSelectFactors 4 fixed
-global car_select_selected 0x803B9FD0 s8 4
-global car_select_confirmed 0x803BA028 s8 4
-global car_select_row_count 0x803BA050 s32 4
 global car_select_rows_built 0x803B9B90 u32 4
 global car_select_ghost_rows 0x803AF980 u32
 global car_extra_slots 0x803BA00C s8
@@ -3563,7 +3522,7 @@ array car_select_part_texture 0x803B28B0 s16 4 fixed
 #   layout constants the overlay's data holds: the row window (camera scale, row pitch, x, window top, window bottom, focal length, plane depth)
 array car_select_row_layout 0x803B25AC f32 7 fixed
 #   the string pool of the car-select overlay (the strings are addressed by their byte offset)
-array car_select_text 0x803B839D u8 692 fixed
+array car_select_text 0x803B83CC u8 645 fixed
 #   the colours a player's stat bars and swatches show: three RGBA entries a player (one per paint slot); the paint table they are read from is arr_801226C0
 struct Rgba8 4
   r 0 u8
@@ -3577,35 +3536,11 @@ root car_select_swatches 0x803B9B60 CarSelectSwatches 4 fixed
 #   five part tables gain the choices (as the car-select lane L09 names them), the parameter table is car_param_idx.v (13 + 13 * player + car), the three tables from
 #   0x8011157C (two texture options, the first paint slot, 68 bytes apart) are the curated byte array car_tex_index and the choices of the other two paint slots
 #   follow their 13 default bytes (arr_80111648, arr_8011168C)
-extend car_colour
-  choice 13 s8[52]
-extend car_trans
-  choice 13 s8[52]
-extend car_engine
-  choice 13 s8[52]
-extend car_tire
-  choice 13 s8[52]
-extend car_frame
-  choice 13 s8[52]
 #   the scene nodes of a player's two arrows, and of the eleven car previews of player 0 (52 bytes each: node, shadow node)
 struct CarSelectArrowNodes 8
   node 0 s32[2]
 root car_select_arrow_nodes 0x803B25CC CarSelectArrowNodes 4 fixed
-struct CarSelectPreview 52
-  node   0 s16
-  shadow 2 s16
-root car_select_previews 0x803B2618 CarSelectPreview 11 fixed
-struct CarSelectBox 4
-  box 0 ptr arr_80116DE4
-root car_select_boxes 0x803B9FC0 CarSelectBox 4 fixed
-global car_select_selected 0x803B9FD0 s8 4
-global car_select_confirmed 0x803BA028 s8 4
-global car_select_all_confirmed 0x803BA02C s8
-global car_select_cursor 0x803B28B8 s32 4
-global car_select_row_count 0x803BA050 s32 4
 global car_select_rows_built 0x803B9B90 u32 4
-global car_select_rows_snap 0x803B9BA0 u32 4
-global car_select_part_sound 0x803BA1D0 s32 4
 #   the easing steps: 0 .. 3 the camera height of a player, 4 .. 7 the row y of a player
 global car_select_ease_step 0x803BA200 f32 8
 global car_select_option_mask 0x803B3020 s8 16
@@ -3618,26 +3553,13 @@ global car_select_title_node 0x803B25C8 s32
 global car_select_blit 0x803B28AC ptr
 ptrglobal car_select_blit Blit
 global car_select_open 0x803B28A8 u8
-global car_select_shown_car 0x803BA018 s16 4
 #   layout constants the overlay's data holds: the row window (camera scale, row pitch, x, window top, window bottom, focal length, plane depth), the highlight
 #   (turntable period, turntable scale, tilt, highest level, rise per second, fall per second) and the title pieces (tilt, then positions)
 array car_select_row_layout 0x803B25AC f32 7 fixed
 array car_select_highlight_layout 0x803B9610 f32 6 fixed
 array car_select_title_layout 0x803B96F8 f32 10 fixed
 #   the texture names of the screen's pieces (strings in the overlay's data)
-array car_select_texture_names 0x803B8630 u8 64 fixed
 #   a model record of the car-select screen (24 bytes, 52 of them from 0x803BA2F0): fe_car_models_reset clears them
-struct CarSelectModel 24
-  shown        0  u8
-  hide_pending 1  u8
-  tire_set     2  u8
-  ready        3  u8
-  sound        4  s32
-  colour       8  u8[3]
-  tire         12 s32
-  option_a     16 f32
-  option_b     20 f32
-root car_select_models 0x803BA2F0 CarSelectModel 52 fixed
 # the cheats screen: the screen's blit and the code record in play (the 21 code records of 164 bytes: the cheat codes are a sequence of words), the menu
 # value of the first item (the tail lock)
 struct CheatCode 164
@@ -3670,8 +3592,6 @@ count fe_ovl_track_rows 42
 #   the venue records (72 bytes, 20 of them: 18 venues, the heading as record 19): the screen offsets +4 / +8, the model's matrix +24 (record 19's is the venue-copy
 #   model), its position +60 / +64 / +68 (members of the generated block)
 
-array car_paint_slot1_choice 0x80111655 s8 52 fixed
-array car_paint_slot2_choice 0x80111699 s8 52 fixed
 #   the name of each car (address of its string), the position of the waiting text, the limits and divisors of the screen's draws
 array car_name_strings 0x80110D70 u32 13 fixed
 array car_select_wait_pos 0x803B3048 f32 3 fixed
@@ -3734,12 +3654,11 @@ global track_text_color 0x803B8398 u32
 array track_text_name_lit 0x803B9284 u8 16 fixed
 array track_text_name_dim 0x803B9294 u8 8 fixed
 array track_text2_name_lit 0x803B929C u8 16 fixed
-array track_text2_name_dim 0x803B92AC u8 16 fixed
+array track_text2_name_dim 0x803B92AC u8 8 fixed
 #   per venue: the name of its sound blit owner and the resource name of its heading text; the owner record of the second sound
 array track_venue_blit_owner 0x803B7788 u32 19 fixed
 global track_venue_name 0x803B7738 ptr 19
 ptrglobal track_venue_name u8
-array track_second_sound_owner 0x803B9260 u8 20 fixed
 #   the light of the venue sound blit: the colour and its alpha (the blit's alpha is copied from it), four cleared bytes; the blit image points at +8; track_light_ref holds its address
 struct TrackLight 16
   color 0 u8[3]
@@ -3751,9 +3670,6 @@ global track_light_ref 0x803BA1FC ptr
 ptrglobal track_light_ref TrackLight
 #   the venue models' buffers: per track (the heading is record 6) the display list cursor +8 and the vertex block +12 the draw code recolours; the blocks of the
 #   copy the venue load makes (vertices, display list) and their sources in the overlay's data, per track
-struct TrackVenueDl 16
-  dl 8 ptr GfxCmd
-  verts 12 ptr VtxRec
 root track_venue_dl 0x803BAAE8 TrackVenueDl 7 fixed
 
 global track_venue_blend 0x803BACCC f32
@@ -3770,14 +3686,6 @@ struct TrackVenueDl 16
   dist 4 f32
   dl 8 ptr GfxCmd
   verts 12 ptr VtxRec
-root track_venue_dl 0x803BAAE8 TrackVenueDl 7 fixed
-struct TrackSavedLevel 16
-  tex 0 u16
-  flags 2 u16
-  dist 4 f32
-  dl 8 ptr
-  vtx 12 ptr
-root track_saved_levels 0x803BAB58 TrackSavedLevel 7 fixed
 global track_vertex_block 0x803BAC00 ptr
 ptrglobal track_vertex_block VtxRec
 global track_dl_block 0x803BABE0 ptr
@@ -3835,14 +3743,6 @@ extend stunt_tricks
   combo_start 84 f32
 #   the part tables a race reads for each car (race_init): row 0 is the default of each of the 13 cars (`defaults`), rows 1 to 4 (13 bytes each, from +13) are
 #   the part a local player chose (`chosen`, row - 1 times 13 plus the car); the stride of the four tables is 0x44, the fifth is car_tex_index
-extend car_trans
-  chosen 13 s8[52]
-extend car_engine
-  chosen 13 s8[52]
-extend car_tire
-  chosen 13 s8[52]
-extend car_frame
-  chosen 13 s8[52]
 
 #   the screen's words: the venue shown in the list, the carousel's size and the selection in it, the row cursor, the first row shown, the number of rows (the kind of each
 #   is fe_ovl_track_select[n].row_kind), a byte the set-up clears while the list is not moving, the spin angle of the list, the camera of the list
@@ -3878,20 +3778,6 @@ array track_stunt_pos 0x803B8370 f32 3 fixed
 array track_battle_pos 0x803B837C f32 3 fixed
 array track_setup_values 0x803B930C f32 18 fixed
 #   the descriptor table of the screen's blit group (17 descriptors of 36 bytes: NewMultiBlit's table)
-struct BlitDescriptor 36
-  texname 0 u32
-  x 4 s16
-  y 6 s16
-  width 8 s16
-  height 10 s16
-  top 12 s16
-  bot 14 s16
-  left 16 s16
-  right 18 s16
-  zdepth 20 u32
-  alpha 24 u32
-  animfunc 28 u32
-  animid 32 u32
 root track_blit_descriptors 0x803B7A6C BlitDescriptor 17 fixed
 
 # ---- lane L14 (save/pak_ghost_save.c): the note name of a ghost is "<profile note name><player + 1><suffix>" (sprintf of the format and one of two suffixes by the mode byte): ROM strings
@@ -3903,7 +3789,6 @@ root car_select_blits 0x803B2AB8 BlitDescriptor 38 fixed
 #   (also L05) the option rows of the car select reach 201 entries of the texture index table
 count car_tex_index 201
 #   (L15) the record names of the two arrow models of a player (two strings, 12 bytes apart)
-array car_select_arrow_names 0x803B85B0 u8 24 fixed
 #   (L15) the strings of the race HUD in the main image's data (format strings and texture names, 0x80120D9C..0x80120E67), addressed by their byte offset in the pool:
 #   rev meter textures (2 players, 3 or more), the finish panel formats (stunt score, time trial name, time trial finish time, battle count, best lap and time, panel), the
 #   coin count format, the radar and track map textures, the lap count formats (shadow, face) and the short segment message of the AI
@@ -3923,7 +3808,6 @@ struct ScreenRow 64
   pos  48 f32[3]
   alpha 60 u8
 #   (L15) the SELECT PLAYERS screen: 22 rows a player from 0x803B470C (0..13 the option rows, 14 and 15 the two value rows, 16 the title, the rest the dialog)
-root players_rows 0x803B470C ScreenRow 88 fixed
 #   (also L01) the SELECT MODE screen: 13 records of 64 bytes from 0x803B42F4 (seven modes, the selection bar at 7, the scenery text rows 8 to 12); a record is the string id (rows 0 to 6:
 #   the index into mode_names), the scene object handle, the eased highlight level and a transform with position
 struct ModeRecord 64
@@ -3942,15 +3826,14 @@ struct PlayersLayout 24
   width  4  s32
   height 8  s32
   x      12 s32
-root players_layout 0x803B5D54 PlayersLayout 16 fixed
+root players_row_layouts 0x803B5D54 PlayersLayout 16 fixed
 #   (L15) the highlight windows of the option rows of the panel and of the dialog panel (not drawn between the first two values, hidden fade below / shadow below the third), the format
 #   strings (panel title, ghost / message dialog, player title of the two label kinds) and the three keys of the name entry (END, DEL and the third key, 4 bytes each)
 array players_window 0x803B9848 f32 3 fixed
 array players_dialog_window 0x803B986C f32 3 fixed
-array players_text 0x803B899C u8 64 fixed
+array players_text 0x803B899C u8 72 fixed
 array players_name_keys 0x803B5EDC u8 12 fixed
 #   (L15) the format of the CHEATS screen's fog line, the single character names of the four controller pads
-array cheat_value_format 0x803B8668 u8 8 fixed
 array pad_name_text 0x80123840 u8 16 fixed
 #   (L15) per player of the SELECT PLAYERS screen: the box of the panel, whether the pad is in use by another player, the profile the cursor is on (the root of the slot tree the rows list), the
 #   name being typed (13 bytes), the cursor in the name keys, the sub-state (0 panel, 1 waiting, 2 empty, 3 name entry, 4 dialog), the 14 row-enabled flags, the selected row, the row-0 changed
@@ -3958,22 +3841,11 @@ array pad_name_text 0x80123840 u8 16 fixed
 struct UiBoxRef 4
   box 0 ptr arr_80116DE4_t
 root players_boxes 0x803BAC08 UiBoxRef 4 fixed
-array players_pad_busy 0x803BAC68 u32 4 fixed
 struct ProfileCursor 4
   slot 0 ptr ProfileRef
 root players_profile 0x803BAC80 ProfileCursor 4 fixed
 array players_name_text 0x803BAC98 u8 52 fixed
-array players_key_cursor 0x803BACD0 s16 4 fixed
-array players_substate 0x803BACE0 u32 4 fixed
 array players_row_enabled 0x803BAD00 s8 56 fixed
-array players_choose_row 0x803BAD80 s32 4 fixed
-array players_changed 0x803BADB8 s8 4 fixed
-array players_pad 0x803BADBC s8 4 fixed
-array players_pad_status 0x803BADC0 s8 4 fixed
-array players_car_row 0x803BADC8 s8 4 fixed
-array players_name_pending 0x803BADCC s8 4 fixed
-array players_answer_yes 0x803BADD0 u8 4 fixed
-array players_dialog_open 0x803BADD4 s8 4 fixed
 array players_dialog_text 0x803BADD8 u8 52 fixed
 #   (L15) the three blit descriptors of the audio options screen (36 bytes each): the full screen's one-element group, then the two-element group of the small screen (NewMultiBlit reads them)
 root audio_options_blits 0x801105C0 BlitDescriptor 3 fixed
@@ -3990,14 +3862,13 @@ root ai_base 0x80154138 AiVec3 6 fixed
 #   the screen's blit descriptor (0x803B5D2C), the panel height for n players (the word 96 * (n - 1) after 0x803B5D5C), the table of the 12 texture-name pointers the rows are
 #   made from (0x803B46DC) and the texture names of the panel's four fixed texts
 root players_blit 0x803B5D2C BlitDesc 1 fixed
-array panel_height 0x803B5D5C s32 4 96 fixed
 array row_names 0x803B46DC u32 12 fixed
-struct PlayersNames 32
-  title   0 u8[16]
-  cursor 16 u8[8]
-  a_text 24 u8[4]
-  b_text 28 u8[4]
-root players_names 0x803B89D4 PlayersNames 1 fixed
+#   (the panel's title text, 16 bytes, is players_text[0x38])
+struct PlayersNames 16
+  cursor  0 u8[8]
+  a_text  8 u8[4]
+  b_text 12 u8[4]
+root players_names 0x803B89E4 PlayersNames 1 fixed
 #   the constants of the panel's fixed texts (frontend overlay rodata from 0x803B94BC: f32): the tilt, the x of the four button marks, the y for one player / for several, the
 #   turn of the second mark, the pitch of the list for two players / for more
 struct PlayersConsts 48
@@ -4022,18 +3893,13 @@ array player_pad 0x803BADBC s8 4 fixed
 array pad_profiles 0x803BADC0 s8 4 fixed
 struct ProfileSelection 4
   profile 0 ptr ProfileRef
-root profile_selection 0x803BAC80 ProfileSelection 4 fixed
 struct NameBuffer 13
   c 0 u8[13]
-root name_buffer 0x803BAC98 NameBuffer 4 fixed
-root name_shown 0x803BADD8 NameBuffer 4 fixed
 array name_key 0x803BACD0 s16 4 fixed
 array name_length 0x803BACD8 s16 4 fixed
 array name_answer 0x803BADD0 s8 4 fixed
-array rows_available 0x803BAD00 s8 56 fixed
 struct BoxSlot 4
   box 0 ptr arr_80116DE4_t
-root profile_boxes 0x803BAC08 BoxSlot 4 fixed
 global rows_fit 0x803BACF4 u8
 #   the screen: set up flag, the confirm request (1 all ready, 2 back), the screen's sound blit, the colour word every row's scene node is given
 global players_setup 0x803B5ED0 u8

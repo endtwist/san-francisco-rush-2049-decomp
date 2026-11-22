@@ -102,7 +102,7 @@ void frame_task_submit(void)
     taskcount = (s16)(taskcount + 1);
     osStartThread(GFX_THREAD);
     rom_osSendMesg(GFX_TASK_QUEUE, record_n64, 1);
-    ticks_02EB98 = tick;
+    ticks_02EB98 = sched.retrace_count;
 }
 
 PPRet pp_thunk_frame_task_submit(const PPArg *a)

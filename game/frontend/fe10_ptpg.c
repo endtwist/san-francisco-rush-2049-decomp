@@ -21,7 +21,7 @@
  * Native: the pages show the record set of the selected note (the global `note`, the profile slot of the pak file; no note: the session's own records) in three shapes: the track
  * records (twelve, 96 bytes: RankWeights in the session, the bytes of the note image ProfileBlock.prog_a in a note), the stunt records (StuntStat, prog_b), the battle records (BattleStat,
  * prog_c), the obstacle record (ObstacleStat, prog_d) and the circuit records (CircuitStat, prog_e); a note's records are read from its big-endian image (native/nat_profile_blk.h) into
- * the same structs. The rows of the screen overlay are screen_objects[] (kind, phase, projected position, fade byte); the list rows are the profile slots of the pak (ProfileSlot, a tree
+ * the same structs. The rows of the screen overlay are records_rows[] (kind, phase, projected position, fade byte); the list rows are the profile slots of the pak (ProfileSlot, a tree
  * through link / left). The unlock pages recompute the unlock tables for the note (pp_unl_recompute with the note as player 0's profile). The ROM strings the overlay formats with are
  * read by rom_text. The selected track is `track`, the page of a kind fe_ovl_pak_screen[kind].port_status.
  */
@@ -51,8 +51,8 @@ void pp_unl_recompute(const ProfileOwner *const owners[4]);
 
 /* readable names of overlay words the model still carries under their address names */
 #define records_page page_3BA804         /* 0: the list of notes, 1: the record pages */
-#define frame_group unk_803B6530         /* handle of the box group that frames the page text */
-#define circuit_page unk_803BA860        /* the selected circuit record */
+#define frame_group records_box         /* handle of the box group that frames the page text */
+#define circuit_page records_arena        /* the selected circuit record */
 #define last_time unk_803BA90C           /* the last time fe_records_time formatted */
 #define slide_hidden_max unk_803B98B0    /* a row whose phase is inside (slide_hidden_min, slide_hidden_max) is off screen */
 #define slide_hidden_min unk_803B98B4
@@ -60,7 +60,7 @@ void pp_unl_recompute(const ProfileOwner *const owners[4]);
 #define page_hidden_min unk_803B9980     /* the same three thresholds for the heading rows of the record pages */
 #define page_hidden_max unk_803B9984
 #define page_select_phase unk_803B9988
-#define depth_scale_divisor unk_803B64FC /* the divisor of the slide shift (the depth range of the screen) */
+#define depth_scale_divisor records_view_depth /* the divisor of the slide shift (the depth range of the screen) */
 #define dialog_width unk_803B8AD0        /* the dialog text box of the list page: width and height */
 #define dialog_height unk_803B8AD2
 
@@ -566,8 +566,8 @@ void pp_fe_records_list(void)
     u32 row;
 
     mode(0, 1);
-    proj(NAT_AT(screen_objects, 17).pos, xy);
-    depth = NAT_AT(screen_objects, 17).pos[2];
+    proj(NAT_AT(records_rows, 17).pos, xy);
+    depth = NAT_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
     (screen_dim_curve_set)(depth - 10.0f);
@@ -588,7 +588,7 @@ void pp_fe_records_list(void)
     }
     xv = x;
     for (row = 0; row != NAME_ROWS; row++) {
-        const ScreenObject *obj = &NAT_AT(screen_objects, row);
+        const ScreenRow *obj = &NAT_AT(records_rows, row);
         f32 phase;
 
         frame_box(-0x14, 0, -0xA, 0xA);
@@ -602,21 +602,21 @@ void pp_fe_records_list(void)
             s5 = pg_scale(f28, xy[0]);
         y = xy[1];
         if (row == 1) {
-            proj(NAT_AT(screen_objects, 14).pos, xy);
+            proj(NAT_AT(records_rows, 14).pos, xy);
             xv = pg_scale(f30, xy[0]);
         } else {
-            proj(NAT_AT(screen_objects, 13).pos, xy);
+            proj(NAT_AT(records_rows, 13).pos, xy);
             xv = pg_scale(f28, xy[0]);
         }
         if ((s32)row >= 3 && (s32)row < 0xB && (s32)row == curr) {
-            f32 current = NAT_AT(screen_objects, 13).phase;
+            f32 current = NAT_AT(records_rows, 13).angle;
 
             if (current < hidden_min || hidden_max < current) {
-                u8 fade = NAT_AT(screen_objects, 13).alpha;
+                u8 fade = NAT_AT(records_rows, 13).alpha;
 
                 if (fade != 0) {
                     (screen_fade_set)(u2f(fade));
-                    if (NAT_AT(screen_objects, 13).phase < select_phase) {
+                    if (NAT_AT(records_rows, 13).angle < select_phase) {
                         shadow();
                         colour(1);
                     } else {
@@ -630,13 +630,13 @@ void pp_fe_records_list(void)
                 }
             }
         }
-        phase = obj->phase;
+        phase = obj->angle;
         if (hidden_min < phase && phase < hidden_max)
             continue;
         if (obj->alpha == 0)
             continue;
         (screen_fade_set)(u2f(obj->alpha));
-        if (obj->phase < select_phase) {
+        if (obj->angle < select_phase) {
             shadow();
             colour(1);
         } else {
@@ -752,8 +752,8 @@ s32 pp_fe_records_page(const Blit *task)
     memset(text, 0, sizeof text);
     nat_local_addr(text, sizeof text);
     mode(1, 1);
-    proj(NAT_AT(screen_objects, 17).pos, xy);
-    depth = NAT_AT(screen_objects, 17).pos[2];
+    proj(NAT_AT(records_rows, 17).pos, xy);
+    depth = NAT_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
     (screen_dim_curve_set)(depth - 10.0f);
@@ -769,17 +769,17 @@ s32 pp_fe_records_page(const Blit *task)
     pp_text_line_height();
     font(0xB);
     for (s4 = 0; s4 != 2; s4++) {
-        const ScreenObject *obj = &NAT_AT(screen_objects, 11 + s4);
+        const ScreenRow *obj = &NAT_AT(records_rows, 11 + s4);
         s32 lx;
         s32 vx;
         s32 ys;
 
-        if (page_hidden_min < obj->phase && obj->phase < page_hidden_max)
+        if (page_hidden_min < obj->angle && obj->angle < page_hidden_max)
             continue;
         if (obj->alpha == 0)
             continue;
         (screen_fade_set)(u2f(obj->alpha));
-        if (obj->phase < page_select_phase) {
+        if (obj->angle < page_select_phase) {
             shadow();
             colour(1);
         } else {
@@ -790,7 +790,7 @@ s32 pp_fe_records_page(const Blit *task)
         proj(obj->pos, xy);
         lx = pg_scale(35.0f, xy[0]);
         ys = xy[1];
-        proj(NAT_AT(screen_objects, 15).pos, xy);
+        proj(NAT_AT(records_rows, 15).pos, xy);
         vx = pg_scale(55.0f, xy[0]);
         ys = (s16)ys;
         draw(lx, ys, label(0x66, s4));
@@ -1024,7 +1024,7 @@ void pp_fe_records_p11(void)
     for (k = 6; k < 0xD; k++) {
         if (NAT_AT(unlock_cars, 0).car[k] == 0)
             continue;
-        w = wide_line((const u8 *)nat_map_host(NAT_AT(arr_80110D70, k)), 0xA0, w, &y);
+        w = wide_line((const u8 *)nat_map_host(NAT_AT(car_name_strings, k)), 0xA0, w, &y);
     }
     if (y == 0x5A)
         w = wide_line(lang_string(0xF4), 0xA0, w, &y);

@@ -13,15 +13,15 @@
  * right 0x2000, up 0x400, down 0x800), the player's profile (handle_48) and the pad (port); players_panels[p] the 22 rows of
  * player p's panel (kind = the index into row_names, the scene node handle, the eased highlight, matrix and position);
  * panel_built, panel_snap and player_substate (0 choose, 1 chosen, 2 release the car, 3 name entry, 4 car choice, 5 / 6
- * options) are per player. rows_available (14 a player) are the rows a player's cursor may rest on, rows_enabled the rows
+ * options) are per player. players_row_enabled (14 a player) are the rows a player's cursor may rest on, rows_enabled the rows
  * shown; cursor_row the cursor, confirmed the "armed" byte of the chosen car, player_pad the pad whose profiles the cursor
- * lists, pad_profiles how many it has, profile_selection the profile under the cursor. pad_status / pad_busy are per pad
+ * lists, pad_profiles how many it has, players_profile the profile under the cursor. pad_status / pad_busy are per pad
  * (-4 no pad, -1 no pak, -2 / -3 pak error, else the listed profiles on the pad; busy: not enough room for a note).
  * The profiles listed are the nodes of the list ghost_refs_a (first / last): a profile (ProfileRef) is linked to the next
  * one by slot->link and to the previous by slot->prev, its pad is slot->note->note->port, its name slot->name; the four
- * default profiles are default_car[]. name_buffer is the name being typed, name_key its cursor (0..53 on the 6 x 9 grid,
- * -1 END, -2 DEL, -3 SPACE), name_length its length; name_shown the copy under the delete dialog (name_pending, name_answer,
- * dialog_open). players_layout is the list layout, panel_height the panel's height for n players, row_names / players_names
+ * default profiles are default_car[]. players_name_text is the name being typed, name_key its cursor (0..53 on the 6 x 9 grid,
+ * -1 END, -2 DEL, -3 SPACE), name_length its length; players_dialog_text the copy under the delete dialog (name_pending, name_answer,
+ * dialog_open). players_layout is the list layout, players_row_layouts[(n - 1) * 4].height the panel's height for n players, row_names / players_names
  * / players_consts the ROM texture names and layout constants, players_blit the screen's sound, players_setup /
  * players_confirm (1 all ready, 2 back) / players_sound / players_style the screen flags; unk_8015418C is the player's profile lock (set
  * once the profile is loaded), arr_80154618 the results screen's per-player state word, unk_80154188.unk_0_f32 the field of view.
@@ -137,7 +137,7 @@ static void matrix_identity(ResultsRow *row) { memcpy(row->mat, identity, sizeof
 
 /* ---- the profile list ---- */
 static ProfileRef *profile_next(const ProfileRef *n) { return n->slot->link; }
-static ProfileRef *profile_prev(const ProfileRef *n) { return n->slot->prev; }
+static ProfileRef *profile_prev(const ProfileRef *n) { return n->slot->left; }
 static ProfileRef *profile_step(const ProfileRef *n, int back) { return back ? profile_prev(n) : profile_next(n); }
 /* the pad of a profile: the port of its pak note */
 static u8 profile_pad(const ProfileRef *n) { return n->slot->note->note->port; }
@@ -149,7 +149,7 @@ static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).handle_48 = (de
 static ProfileRef *profile_ref(u32 n64) { return n64 != 0 ? (ProfileRef *)nat_map_host(n64) : NULL; }
 
 /* row-flag tables: the 14 flags of player p */
-static s8 *avail_of(s32 p) { return &NAT_AT(rows_available, p * ROWS); }
+static s8 *avail_of(s32 p) { return &NAT_AT(players_row_enabled, p * ROWS); }
 static s8 *shown_of(s32 p) { return &NAT_AT(rows_enabled, p * ROWS); }
 
 /* the string-table column of every text lookup: (s8)(language byte - 1) */
@@ -219,7 +219,7 @@ void fe_players_pads(void)
 }
 
 /* 0x80394564 (p = player, -1 = every player): the row flags of player p. Pad q = player_pad[p]; its status low byte ->
- * pad_profiles[p] (s). rows_available A: 1, 1, 0, eight "row j < s", s >= 0 && pad not busy, s > 0, 0; sub-state 4 clears
+ * pad_profiles[p] (s). players_row_enabled A: 1, 1, 0, eight "row j < s", s >= 0 && pad not busy, s > 0, 0; sub-state 4 clears
  * A[0], A[1], A[11], A[12]. rows_enabled B: A[0], sub-state 4 ? 1 : A[1] != 0, s < 1 || (busy && sub-state != 4),
  * A[3..13]. rows_visible[p] = the number of nonzero B bytes. */
 void fe_players_rows(s32 p)
@@ -277,7 +277,7 @@ void fe_players_enter(s32 p, s32 k)
         ProfileRef *head = list_first(), *o = head;
         s32 r;
 
-        NAT_AT(profile_selection, p).profile = NULL;
+        NAT_AT(players_profile, p).slot = NULL;
         if (head != NULL) {
             ProfileRef *car = car_of(p);
 
@@ -290,14 +290,14 @@ void fe_players_enter(s32 p, s32 k)
         if (o == NULL || o->slot->note == NULL) {
             u32 st = NAT_AT(player_substate, p);
 
-            NAT_AT(profile_selection, p).profile = default_profile(p);
+            NAT_AT(players_profile, p).slot = default_profile(p);
             if (st != SUB_NAME && st != SUB_CAR) NAT_AT(player_pad, p) = (s8)NAT_AT(players, p).port;
             r = NAT_AT(cursor_row, p);
             if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) NAT_AT(cursor_row, p) = 0;
         } else {
             ProfileRef *v;
 
-            NAT_AT(profile_selection, p).profile = o;
+            NAT_AT(players_profile, p).slot = o;
             NAT_AT(player_pad, p) = (s8)profile_pad(o);
             r = NAT_AT(cursor_row, p);
             if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) {
@@ -311,7 +311,7 @@ void fe_players_enter(s32 p, s32 k)
         }
         NAT_AT(confirmed, p) = 0;
     } else if (k == SUB_NAME) {
-        memset(NAT_AT(name_buffer, p).c, 0, sizeof NAT_AT(name_buffer, p).c);
+        memset(&NAT_AT(players_name_text, p * 13), 0, 13);
         NAT_AT(name_key, p) = 0;
         NAT_AT(name_length, p) = 0;
         car_set(p, NULL);
@@ -379,7 +379,7 @@ void fe_players_entry(s32 p)
         ResultsRow *b_alt = &panel->rows[ROW_B_ALT];
         const f32 ang = players_consts.tilt;
 
-        bind_text(title, players_names.title);
+        bind_text(title, &players_text[0x38]);
         matrix_identity(title);
         mat3_tilt_x(ang, mat_of(title));
         title->pos[0] = 0.0f;
@@ -477,7 +477,7 @@ static void walk_list(ProfileRef **sel, ProfileRef *v, int back, s32 pad)
  * 12 while nobody is in 4 */
 static int row_accept(s32 p)
 {
-    if (fe_players_car_taken(NAT_AT(profile_selection, p).profile, p) == 1) return 0;
+    if (fe_players_car_taken(NAT_AT(players_profile, p).slot, p) == 1) return 0;
     if (NAT_AT(cursor_row, p) == ROW_NAME && fe_players_other3(p) == 1) return 0;
     if (NAT_AT(cursor_row, p) != ROW_CAR_CHOICE) return 1;
     return fe_players_other4(p) != 1;
@@ -488,7 +488,7 @@ static int row_accept(s32 p)
  * flag */
 static s32 cursor_step(s32 p, s32 dir)
 {
-    ProfileRef **sel = &NAT_AT(profile_selection, p).profile;
+    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
     s8 *avail = avail_of(p);
     s32 pad = NAT_AT(player_pad, p);
     s32 r = NAT_AT(cursor_row, p) + dir;
@@ -518,7 +518,7 @@ static s32 cursor_step(s32 p, s32 dir)
  * the profiles). */
 void fe_players_choose(s32 p)
 {
-    ProfileRef **sel = &NAT_AT(profile_selection, p).profile;
+    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
     s8 *avail = avail_of(p);
     PlayerRec *pl = &NAT_AT(players, p);
     int search = avail[NAT_AT(cursor_row, p)] == 0 || !row_accept(p);
@@ -672,10 +672,10 @@ void fe_players_leave(void)
             row->handle = -1;
         }
         NAT_AT(panel_built, p) = 0;
-        box = NAT_AT(profile_boxes, i).box;
+        box = NAT_AT(players_boxes, i).box;
         if (box != NULL) {
             pp_ui_box_release(box);
-            NAT_AT(profile_boxes, i).box = NULL;
+            NAT_AT(players_boxes, i).box = NULL;
         }
     }
     fe_slots_release();
@@ -693,7 +693,7 @@ void fe_players_leave(void)
 
 /* 0x80397FFC (players screen set-up, while players_setup == 0): every player's profile deactivated (pak file active 0);
  * the pad status; per player: team slot = i, port = i, cursor row 3, its entry (fe_players_enter (i, 0)), the rows that
- * fit: (panel_height for n players - line height in font 0xB (n >= 2) / 0xD) / line height in font 0xC / 0xA -> rows_fit,
+ * fit: (players_row_layouts[(n - 1) * 4].height for n players - line height in font 0xB (n >= 2) / 0xD) / line height in font 0xC / 0xA -> rows_fit,
  * then fe_players_entry (i); the row flags; the list layout for n players (nplayers = n, 3 counts as 4: unit 1, scale 1
  * for one player, players_consts.pitch_2 / pitch_n else, pitch 40, x 0, top 100 / 69, bottom -120, depth 300, distance
  * 225); the split views; the frame quads; a profile box per player (ui_box_create (-20, 0, -10, 10, 0xC0, 0, 0, 0)); the
@@ -717,7 +717,7 @@ void fe_players_setup(void)
         NAT_AT(cursor_row, i) = 3;
         fe_players_enter(i, 0);
         n = num_humans;
-        h = NAT_AT(panel_height, n - 1);
+        h = NAT_AT(players_row_layouts, (n - 1) * 4).height;
         pp_font_size_set(n < 2 ? 0xD : 0xB);
         h -= pp_text_line_height();
         pp_font_size_set(num_humans < 2 ? 0xA : 0xC);
@@ -747,7 +747,7 @@ void fe_players_setup(void)
     split_views_setup_2p_full_width((s32)c);
     pp_view_frame_quads_create();
     for (i = 0; i < num_humans; i++)
-        NAT_AT(profile_boxes, i).box = pp_ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0);
+        NAT_AT(players_boxes, i).box = pp_ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0);
     players_sound = pp_NewMultiBlit(0, 0, &players_blit, 1);
     players_confirm = 0;
     controller_and_player_input_clear();
@@ -939,7 +939,7 @@ void fe_players_screen(void)
 }
 
 /* a name character, the byte before the buffer (an empty name) reading as no space */
-static u8 name_char(s32 p, s32 index) { return index >= 0 ? NAT_AT(name_buffer, p).c[index] : 0; }
+static u8 name_char(s32 p, s32 index) { return index >= 0 ? NAT_AT(players_name_text, p * 13 + index) : 0; }
 
 /* 0x803968C0 (sub-state 3, the name entry). Pad c = player_pad[p]: status < 0 or the pad busy: back to the entry
  * (fe_players_enter (p, 0)), and the input below still runs. The cursor name_key[p] on a 6 x 9 key grid (0..53) or the keys
@@ -959,7 +959,7 @@ void fe_players_name(s32 p)
     s32 c = NAT_AT(player_pad, p);
     s16 *cur = &NAT_AT(name_key, p);
     s16 *len = &NAT_AT(name_length, p);
-    u8 *name = NAT_AT(name_buffer, p).c;
+    u8 *name = &NAT_AT(players_name_text, p * 13);
     u32 e, b;
     s32 v, n;
 
@@ -1016,7 +1016,7 @@ void fe_players_name(s32 p)
                     car_set(p, obj);
                     fe_players_rows(-1);
                     NAT_AT(cursor_row, p) = 3;
-                    NAT_AT(profile_selection, p).profile = obj;
+                    NAT_AT(players_profile, p).slot = obj;
                     for (q = 0; q < num_humans; q++) {
                         s32 sq;
 
@@ -1025,7 +1025,7 @@ void fe_players_name(s32 p)
                         sq = NAT_AT(cursor_row, q);
                         if (sq < 3 || !(sq < 0xB)) continue;
                         NAT_AT(cursor_row, q) = 1;
-                        NAT_AT(profile_selection, q).profile = NULL;
+                        NAT_AT(players_profile, q).slot = NULL;
                     }
                 }
                 fe_players_pads();
@@ -1075,7 +1075,7 @@ static ProfileRef *car_walk(ProfileRef **sel, ProfileRef *t, int back, s32 pad)
  * list's first / last of the pad; others clear it; returns the row's available flag */
 static s32 car_row_object(s32 p, int back)
 {
-    ProfileRef **sel = &NAT_AT(profile_selection, p).profile;
+    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
     s8 *avail = avail_of(p);
     s32 pad = NAT_AT(player_pad, p);
     s32 r = NAT_AT(car_row, p);
@@ -1104,14 +1104,14 @@ static void pad_mates_reset(s32 p)
         sq = NAT_AT(cursor_row, q);
         if (sq < 3 || !(sq < 0xB)) continue;
         NAT_AT(cursor_row, q) = 1;
-        NAT_AT(profile_selection, q).profile = NULL;
+        NAT_AT(players_profile, q).slot = NULL;
     }
 }
 
 /* 0x80395E8C (sub-state 4, the car choice of the player's pad). Pad c = player_pad[p] (status <= 0: back to the entry); row r
- * = car_row[p] (0..13; rows 3..10 are the pad's profiles, the others fixed entries), the enable bytes rows_available, the
- * chosen profile profile_selection[p], the snap flag panel_snap[p], name_pending / name_answer / dialog_open (a name
- * pending / its YES / NO answer, a dialog open) and the name copy name_shown. The profiles are the list ghost_refs_a
+ * = car_row[p] (0..13; rows 3..10 are the pad's profiles, the others fixed entries), the enable bytes players_row_enabled, the
+ * chosen profile players_profile[p], the snap flag panel_snap[p], name_pending / name_answer / dialog_open (a name
+ * pending / its YES / NO answer, a dialog open) and the name copy players_dialog_text. The profiles are the list ghost_refs_a
  * (first / last).
  * Entry: when the row is disabled or its profile is taken by another player the row steps forward (wrapping at 14) to
  * the next enabled, free one; for car rows the profile is the pad's next one after the current (else the list's first of
@@ -1120,7 +1120,7 @@ static void pad_mates_reset(s32 p)
  * answer; else the entry. & 2 (sound): dialog -> as above; name pending: answer YES -> profile_load_or_init (profile), and
  * when the profile is no longer in the list every other player of the pad with a cursor in rows 3..10 goes back to row 1
  * (no selection), the selection 0, the pad status, the row flags, row 0 and the dialog flag set; answer NO -> sound (4);
- * either way pending and answer cleared. No name pending on a car row: the profile's name copied to name_shown, pending
+ * either way pending and answer cleared. No name pending on a car row: the profile's name copied to players_dialog_text, pending
  * set, answer NO. Repeat: 0x2000 / 0x1000 (not with the dialog open): pending -> the answer toggles (sound); on row 1 the
  * pad +1 / -1 (wrapping 0..3), the row flags, sound. 0x400 / 0x800 (neither flag): sound, then the row steps back / forward
  * to the next enabled free row: on row 3 (up) / 10 (down) the pad's previous / next profile is tried first (found: stay);
@@ -1129,7 +1129,7 @@ void fe_players_car(s32 p)
 {
     PlayerRec *pl = &NAT_AT(players, p);
     s8 *avail = avail_of(p);
-    ProfileRef **sel = &NAT_AT(profile_selection, p).profile;
+    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
     s8 *row = &NAT_AT(car_row, p);
     s8 *pad = &NAT_AT(player_pad, p);
     s32 r0 = *row;
@@ -1204,7 +1204,7 @@ void fe_players_car(s32 p)
 
             if (!(r < 3) && r < 0xB) {
                 pp_menu_input_sound_play((s32)b);
-                pp_text_strcpy(NAT_AT(name_shown, p).c, (*sel)->slot->name);
+                pp_text_strcpy(&NAT_AT(players_dialog_text, p * 13), (*sel)->slot->name);
                 NAT_AT(name_pending, p) = 1;
                 NAT_AT(name_answer, p) = 0;
             }

@@ -266,7 +266,7 @@ void pp_unlocks_msg_draw(void)
         for (i = 0; i < 13; i++) {
             if (NAT_AT(unlock_cars, p).car[i] == 0 || NAT_AT(old_unlock_cars, p).car[i] != 0)
                 continue;
-            text_centred(cx, y, nat_map_host(NAT_AT(arr_80110D70, i)));
+            text_centred(cx, y, nat_map_host(NAT_AT(car_name_strings, i)));
             y += line_h();
         }
         y = unlocks_draw(NAT_AT(unlock_circuits, p).circuit, NAT_AT(old_unlock_circuits, p).circuit, 4, rom_text(0x8012062Cu), 0x58, 0, cx, y, line);

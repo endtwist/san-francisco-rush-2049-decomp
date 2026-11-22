@@ -49,7 +49,7 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
     }
     box = &NAT_AT(prompt_boxes, player * 2 + j);
     box->busy = 0;
-    box->deadline = (u32)pp_f2i_s32(3.0f * ticks_per_sec) + (u32)tick;
+    box->deadline = (u32)pp_f2i_s32(3.0f * ticks_per_sec) + (u32)sched.retrace_count;
     box->enabled = 1;
     box->unk_2 = 0;
     box->mode = mode;

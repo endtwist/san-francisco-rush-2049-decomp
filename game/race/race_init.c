@@ -47,19 +47,19 @@ static s8 part_table(s32 t, s32 row, u32 body)
     switch (t) {
     case 0:
         defaults = car_trans.defaults;
-        chosen = car_trans.chosen;
+        chosen = car_trans.current;
         break;
     case 1:
         defaults = car_engine.defaults;
-        chosen = car_engine.chosen;
+        chosen = car_engine.current;
         break;
     case 2:
         defaults = car_tire.defaults;
-        chosen = car_tire.chosen;
+        chosen = car_tire.current;
         break;
     case 3:
         defaults = car_frame.defaults;
-        chosen = car_frame.chosen;
+        chosen = car_frame.current;
         break;
     default:
         return NAT_AT(car_tex_index, row * PART_ROW_SIZE + (s32)body);

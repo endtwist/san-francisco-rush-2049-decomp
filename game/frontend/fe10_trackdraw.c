@@ -146,16 +146,16 @@ u32 fe_td_arrow(Blit *e)
     u32 slot_arrow;
     const ArrowPos *pos;
 
-    if (pp_blit_hide_set(e, shown_3B7714 == 1) != 0)
+    if (pp_blit_hide_set(e, track_objects_ready == 1) != 0)
         return 1;
     if (group == 1 && pp_blit_hide_set(e, arrow == 2) != 0)
         return 1;
     if (group == 0) {
         if (arrow == 2) {
-            if (pp_blit_hide_set(e, top == 0) != 0)
+            if (pp_blit_hide_set(e, track_row_top == 0) != 0)
                 return 1;
         } else if (arrow == 3) {
-            if (pp_blit_hide_set(e, nrows - top < 5) != 0)
+            if (pp_blit_hide_set(e, track_row_count - track_row_top < 5) != 0)
                 return 1;
         }
     }
@@ -175,13 +175,13 @@ u32 fe_td_arrow(Blit *e)
     if (group == 0) {
         pp_font_size_set(0xB);
         if (slot_arrow == 0) {
-            const u8 *label = menu_str(2, NAT_AT(fe_ovl_track_select, cursor_3BA85A).row_kind);
+            const u8 *label = menu_str(2, NAT_AT(fe_ovl_track_select, track_row_cursor).row_kind);
             s32 wd = pp_text_width(label, -1);
 
             e->x = (s16)(e->x - wd);
         }
         if (slot_arrow == 0 || slot_arrow == 4) {
-            s32 d = cursor_3BA85A - top;
+            s32 d = track_row_cursor - track_row_top;
 
             e->y = (s16)(e->y + d * 13);
         }
@@ -292,7 +292,7 @@ u32 fe_td_text(Blit *e)
 
     (void)e;
     none[0].k = 0;
-    if (shown_3B7714 != 1)
+    if (track_objects_ready != 1)
         return 1;
     pp_text_depth_set(0.0f);
     pp_text_mode_set(0, 1);
@@ -320,7 +320,7 @@ u32 fe_td_text(Blit *e)
         put(pp_text_center_x(str, (s16)x), y, str);
     }
     pp_font_size_set(0xB);
-    for (i = 0; i < nrows; i++) {
+    for (i = 0; i < track_row_count; i++) {
         s32 kind = NAT_AT(fe_ovl_track_select, i).row_kind;
         const fe_ovl_track_rows_t *label = &NAT_AT(fe_ovl_track_rows, kind);
         const fe_ovl_track_rows_t *value = &NAT_AT(fe_ovl_track_rows, kind + VALUE_ROW_BASE);

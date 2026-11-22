@@ -8,7 +8,7 @@
  * ROM: 0x803A5948 (4320 bytes)  fe_cir_draw
  * ROM: 0x803A5658 (736 bytes)  fe_cir_standings
  *
- * Native: the screen's state is the globals of the model (circuit_models_built, dlg, dlg2, kind0, kind1, spin, row, yesno, codebuf, codecur, circuit_kind), the
+ * Native: the screen's state is the globals of the model (cir_built, dlg, dlg2, kind0, kind1, spin, row, yesno, codebuf, codecur, cir_circuit), the
  * circuit list rows are fe_ovl_cir_models[0..3] (rows 4 to 6 hold the screen anchors of the texts), the progress record prog is the circuit record of the current
  * profile (+8 the circuit, +9 the race), the standings records are gShadowTextureId[0..5]; the strings are the language resource's (nat_str_entry), the format
  * strings are literals and the message buffers are locals. The text and box callees are called directly on typed pointers.
@@ -96,7 +96,7 @@ static void project(const f32 *anchor, s16 xy[2])
 /* x = trunc ((f32) px - 35.0f * the list scale) */
 static s32 list_x(const s16 xy[2])
 {
-    f32 offset = 35.0f * circuit_list_scale;
+    f32 offset = 35.0f * cir_scale;
     f32 x = (f32)xy[0] - offset;
 
     return pp_f2i_s32(x);
@@ -114,9 +114,9 @@ static void box_at(s32 x0, s32 y0, s32 x1, s32 y1)
     UiBoxGroup group;
     s32 i;
 
-    group.part[0] = (Blit *)nat_ptr(box->part_vj_part);
+    group.part[0] = (Blit *)nat_ptr(cir_box->part_vj_part);
     for (i = 1; i < 5; i++)
-        group.part[i] = (Blit *)nat_ptr(NAT_AT(box->raw_10, i - 1));
+        group.part[i] = (Blit *)nat_ptr(NAT_AT(cir_box->raw_10, i - 1));
     pp_ui_box_move(&group, x0, y0, x1, y1);
 }
 
@@ -136,18 +136,18 @@ static const u8 *circuit_name(const s8 *progress)
 
 s32 fe_cir_draw(u32 blit)
 {
-    const s8 *progress = (const s8 *)prog;
+    const s8 *progress = (const s8 *)circuit_progress;
     u8 buf[MSG_BUF];
     s16 xy[2];
     const u8 *title;
     s32 x, y, cx;
 
     (void)blit;
-    if (circuit_models_built != 1)
+    if (cir_built != 1)
         return 1;
     pp_text_depth_set(0.0f);
     mode(0, 1);
-    project(&fe_ovl_cir_models[ROW_ANCHOR_TITLE].x, xy);
+    project(cir_models[ROW_ANCHOR_TITLE].pos, xy);
     x = xy[0];
     y = xy[1];
     font(0xD);
@@ -156,7 +156,7 @@ s32 fe_cir_draw(u32 blit)
     cx = centre_x(title, x);
     text_at(cx, y, title);
     buf[1] = 0;
-    if (dlg != 0) {
+    if (cir_code_dialog != 0) {
         /* name entry */
         s32 s1, s5, s2, i;
 
@@ -166,7 +166,7 @@ s32 fe_cir_draw(u32 blit)
         colour(1);
         text_at(centre_x(txt(0xB0), 0xA0), 0x3B, txt(0xB0));
         s5 = 0x4B;
-        if ((s8)fe_ovl_803B3408.cir_screen_code_check_zero != 0 || (s8)fe_ovl_803B3408.cir_screen_code_check_minus1 != 0) {
+        if ((s8)cir_code_wrong != 0 || (s8)cir_code_invalid != 0) {
             colour(5);
             text_at(centre_x(txt(0x218), 0xA0), s5, txt(0x218));
         }
@@ -175,7 +175,7 @@ s32 fe_cir_draw(u32 blit)
         buf[1] = 0;
         i = 0;
         do {
-            buf[0] = NAT_AT(codebuf, i);
+            buf[0] = NAT_AT(cir_code_buffer, i);
             s2 = (s16)s5;
             text_at(centre_x(buf, s1 + 4), s2, buf);
             i++;
@@ -193,7 +193,7 @@ s32 fe_cir_draw(u32 blit)
         i = 0;
         do {
             buf[0] = code_symbols.chars[i];
-            colour(i == codecur ? 0x16 : 1);
+            colour(i == cir_code_cursor ? 0x16 : 1);
             text_at(centre_x(buf, s1 + 5), s2, buf);
             i++;
             s1 += 0xB;
@@ -204,11 +204,11 @@ s32 fe_cir_draw(u32 blit)
             }
         } while (i != 0x20);
         s1 += 0xC;
-        colour(codecur == -2 ? 0x16 : 1);
+        colour(cir_code_cursor == -2 ? 0x16 : 1);
         text_at(centre_x(DEL_LABEL, s1 + 5), s2, DEL_LABEL);
-        if (box != NULL)
+        if (cir_box != NULL)
             box_at(0x50, 0x37, 0xF0, 0xA5);
-    } else if (dlg2 != 0) {
+    } else if (cir_confirm_dialog != 0) {
         /* YES / NO */
         s32 h, s5, s2;
 
@@ -218,13 +218,13 @@ s32 fe_cir_draw(u32 blit)
         pp_text_draw_wrapped(0xA0, 0x3B, 0x8C, 0x4E, -1, 0, (u8 *)txt(0x180));
         h = line_h();
         s5 = h * 5 + 0x3B;
-        colour((s8)yesno != 0 ? 0x16 : 1);
+        colour((s8)cir_confirm_yes != 0 ? 0x16 : 1);
         s2 = (s16)s5;
         text_at(0x91, s2, str_tab(0x30, 0));
-        colour((s8)yesno != 0 ? 1 : 0x16);
+        colour((s8)cir_confirm_yes != 0 ? 1 : 0x16);
         text_at(0xAF, s2, str_tab(0x30, 1));
         mode(0, 3);
-        if (box != NULL)
+        if (cir_box != NULL)
             box_at(0x3C, 0x37, 0x104, 0x82);
     } else {
         /* the circuit list */
@@ -232,10 +232,10 @@ s32 fe_cir_draw(u32 blit)
 
         font(0xB);
         for (k = 0; k != CIRCUIT_ROWS; k++) {
-            const fe_ovl_cir_models_t *rec = &fe_ovl_cir_models[k];
+            const CirModel *rec = &cir_models[k];
             u32 alpha;
             s32 lx, ly;
-            f32 hl = rec->highlight;
+            f32 hl = rec->tilt;
 
             if (HIDE_LOW < hl && hl < HIDE_HIGH)
                 continue;
@@ -243,10 +243,10 @@ s32 fe_cir_draw(u32 blit)
             if (alpha == 0)
                 continue;
             screen_fade_set((f32)(s32)alpha);
-            project(&fe_ovl_cir_models[k].x, xy);
+            project(cir_models[k].pos, xy);
             lx = list_x(xy);
             ly = xy[1];
-            if (rec->highlight < SELECT_ANGLE) {
+            if (rec->tilt < SELECT_ANGLE) {
                 pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
                 colour(1);
             } else {
@@ -258,9 +258,9 @@ s32 fe_cir_draw(u32 blit)
                 const u8 *s;
                 s32 race;
 
-                project(&fe_ovl_cir_models[ROW_ANCHOR_RACE].x, xy);
+                project(cir_models[ROW_ANCHOR_RACE].pos, xy);
                 lx = list_x(xy);
-                race = fe_ovl_803B9A84.cir_screen_race;
+                race = cir_race_pick;
                 ly = xy[1];
                 if (progress[9] == race) {
                     s = txt(0x2C0);
@@ -271,14 +271,14 @@ s32 fe_cir_draw(u32 blit)
                 text_at(lx, ly, s);
             }
             if (k == 2) {
-                project(&fe_ovl_cir_models[ROW_ANCHOR_KIND].x, xy);
+                project(cir_models[ROW_ANCHOR_KIND].pos, xy);
                 ly = xy[1];
                 lx = list_x(xy);
-                text_at(lx, ly, str_tab(0x58, circuit_kind));
+                text_at(lx, ly, str_tab(0x58, cir_circuit));
             }
         }
         screen_fade_set(-1.0f);
-        if (spin != 0) {
+        if (cir_spin != 0) {
             /* circuit complete */
             s32 w, s5;
 
@@ -301,7 +301,7 @@ s32 fe_cir_draw(u32 blit)
             w = max_w(w, buf);
             s5 = msg_line(buf, s5);
             msg_box(w, 0x95, s5);
-        } else if (row == 2) {
+        } else if (cir_row == 2) {
             /* points needed */
             s32 w, h, s5, t1;
             u32 kind, t0;
@@ -309,11 +309,11 @@ s32 fe_cir_draw(u32 blit)
             mode(0, 3);
             font(0xB);
             colour(1);
-            nat_sprintf((char *)buf, "%s %s", (const char *)str_tab(0x58, circuit_kind), (const char *)txt(0xA8));
+            nat_sprintf((char *)buf, "%s %s", (const char *)str_tab(0x58, cir_circuit), (const char *)txt(0xA8));
             w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
             text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
             h = line_h();
-            kind = circuit_kind;
+            kind = cir_circuit;
             t1 = NAT_AT(circuit_mode, kind).track_count;
             s5 = h + 0x81;
             if (unk_80156994 == 0 && !(t1 < 5))
@@ -323,22 +323,22 @@ s32 fe_cir_draw(u32 blit)
             w = max_w(w, buf);
             s5 = msg_line(buf, s5);
             msg_box(w, 0x7D, s5);
-        } else if (kind1 == 0) {
+        } else if (cir_started == 0) {
             box_at(-0x14, 0x64, -0xA, 0x78);
         } else {
             /* circuit kind info */
             mode(0, 3);
             font(0xB);
             colour(1);
-            if (row == 1) {
+            if (cir_row == 1) {
                 mode(0, 3);
                 fe_cir_standings();
-                if (box != NULL)
+                if (cir_box != NULL)
                     box_at(0xC, 0x7D, 0x134, 0xCD);
             } else {
                 s32 w, s5;
 
-                if (kind0 != 0) {
+                if (cir_continue_offered != 0) {
                     nat_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x10C));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
                     text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
@@ -383,7 +383,7 @@ s32 fe_cir_draw(u32 blit)
  */
 void fe_cir_standings(void)
 {
-    const s8 *progress = (const s8 *)prog;
+    const s8 *progress = (const s8 *)circuit_progress;
     u8 name[32];
     u8 number[64];
     s32 k;
@@ -393,7 +393,7 @@ void fe_cir_standings(void)
     pp_text_glyph_height();
     for (k = 0; k < STANDINGS_ROWS; k++) {
         const gShadowTextureId_t *rec = &gShadowTextureId[k];
-        s32 race = fe_ovl_803B9A84.cir_screen_race;
+        s32 race = cir_race_pick;
         s32 p, x0, x, y, x1;
         u32 pts;
 
@@ -423,7 +423,7 @@ void fe_cir_standings(void)
             pp_text_strcpy(name, (const u8 *)nat_map_host(NAT_AT(gPlayerInputEnabled, rec->id_vj_id)));
         x1 = (s16)(x0 + 0xF);
         pp_text_draw_fitted((s16)x1, (s16)(y + 2), 0x78, name);
-        race = fe_ovl_803B9A84.cir_screen_race;
+        race = cir_race_pick;
         pts = progress[9] == race ? rec->h2 : NAT_AT(rec->points, race);
         nat_sprintf((char *)number, "%d ", (int)pts);
         pp_text_strcat(number, txt(0x208));

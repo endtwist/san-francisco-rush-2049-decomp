@@ -1,0 +1,56 @@
+{
+ "other": {
+  "name": 4335,
+  "bridge": 8021,
+  "lit": 5331,
+  "dispatch": 50,
+  "image": 38,
+  "goto": 34,
+  "addr": 53,
+  "cpu": 1
+ },
+ "test": {
+  "lit": 11973,
+  "name": 9196,
+  "cpu": 72534,
+  "image": 314,
+  "addr": 9709,
+  "bridge": 2527,
+  "goto": 4629,
+  "dispatch": 2688
+ },
+ "header": {
+  "lit": 3815,
+  "image": 131,
+  "name": 2014,
+  "addr": 192,
+  "dispatch": 1210,
+  "bridge": 2176,
+  "cpu": 35
+ },
+ "prod": {
+  "lit": 2206,
+  "image": 82,
+  "goto": 17,
+  "bridge": 1156,
+  "addr": 871,
+  "name": 1185,
+  "dispatch": 58,
+  "cpu": 2
+ },
+ "generated": {
+  "name": 1712966,
+  "lit": 12983,
+  "bridge": 1
+ },
+ "runtime-other": {
+  "image": 33,
+  "lit": 228,
+  "bridge": 2660,
+  "dispatch": 12,
+  "addr": 127,
+  "cpu": 136,
+  "name": 8,
+  "goto": 25
+ }
+}

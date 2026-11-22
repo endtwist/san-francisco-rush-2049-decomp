@@ -79,7 +79,7 @@ s32 pp_AnimateDot(Blit *blt)
     if (car->pl_excluded > 0)
         flash = 0;
     if (slot < track_801527A4.nslots) {
-        blt->alpha = (u8)((tick & 8) && flash ? 64 : 255);
+        blt->alpha = (u8)((sched.retrace_count & 8) && flash ? 64 : 255);
         if (m->kind == 2)
             stat_race_update(nat_map_n64(blt), (s32)slot, (s32)size, (s32)size);
         else if (m->kind == 1)

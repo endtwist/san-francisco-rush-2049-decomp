@@ -1312,6 +1312,7 @@ def build_model():
             r.struct, r.ctype, r.members, r.off0 = st, None, list(st.members), 0
             r.views = []
             r.weight, r.named, r.cname_want, r.size = 10 ** 6, True, gname, st.n64_size
+            r.spec_root, r.src = True, 'heap_types.spec'
             roots.append(r)
             continue
         r.base, r.array, r.count, r.stride = addr, gcount > 1, gcount, (SIZE.get(kind, 4) if gcount > 1 else 0)
@@ -1355,6 +1356,9 @@ def root_elems(r):
     return base, es, w
 
 
+SPEC_LOST = []
+
+
 def resolve_ownership(M):
     """One native home per N64 byte. Roots are taken in order of quality (named / record-merged first, then by use); a root
     keeps the members and elements whose bytes are still free. What is dropped stays a view: the bytes have a better home."""
@@ -1386,8 +1390,10 @@ def resolve_ownership(M):
                 n += 1
             if n == 0:
                 dropped['plain roots wholly owned elsewhere'] += 1
+                if getattr(r, 'spec_root', False): SPEC_LOST.append((r.name, r.base, 'wholly owned elsewhere'))
                 continue
             if n < r.count:
+                if getattr(r, 'spec_root', False): SPEC_LOST.append((r.name, r.base, 'cut %d of %d elements' % (r.count - n, r.count)))
                 dropped['plain root elements cut'] += r.count - n
                 r.count = n
             for e in range(n):
@@ -1440,8 +1446,10 @@ def resolve_ownership(M):
                     break
         if not members:
             dropped['struct roots wholly owned elsewhere'] += 1
+            if getattr(r, 'spec_root', False): SPEC_LOST.append((r.name, r.base, 'struct wholly owned elsewhere'))
             continue
         if len(members) != len(st.members):
+            if getattr(r, 'spec_root', False): SPEC_LOST.append((r.name, r.base, 'members dropped: ' + ' '.join(m.name for m in st.members if m not in members)))
             st.members = members
             layout_struct(st, M.names)
         if r.array:
@@ -2237,6 +2245,8 @@ def main():
     M = build_model()
     finalize(M)
     resolve_ownership(M)
+    if os.environ.get('GEN_SPEC_LOST'):
+        for n, b, why in SPEC_LOST: print('SPEC_LOST %s 0x%08X %s' % (n, b, why))
     add_placeholders(M)
     for lp in LATE_PTRF:
         if not lp[3]:

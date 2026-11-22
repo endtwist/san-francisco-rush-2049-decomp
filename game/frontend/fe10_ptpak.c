@@ -781,7 +781,7 @@ ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
     note->func = pp_info_ghost_entries_drop.addr;
     note->func_arg = pp_info_ghost_ref_replace.addr;
     block = pb_data(rec);
-    pb_put32(pb_at(block, 4, 4), (u32)tick);
+    pb_put32(pb_at(block, 4, 4), (u32)sched.retrace_count);
     pb_put32(pb_at(block, 8, 4), (nat_map_n64(ref) << 3) | (u32)port);
     strcpy((char *)pb_at(block, 0xD, (u32)strlen((const char *)name) + 1u), (const char *)name);
     pb_put32(pb_at(block, 0, 4), pp_pak_block_checksum(pb_at(block, 4, 0x18), 0x18));

@@ -13,7 +13,7 @@
  * Native: the rows and venue records are fe_ovl_track_rows and fe_ovl_track_venues (record 19 of the venues is the heading), the carousel fe_ovl_track_carousel, the screen's words the track_* globals of the
  * spec; the scene-node, matrix, resource and model callees are called directly (under the harness NAT_CALL replays the registry call of the original with the N64 operands, locals at the address their slot had
  * in its frame). A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out; the model level (the loader's NlModel level 0) is
- * saved to track_saved_levels and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
+ * saved to track_level_saves and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
  * Left as registry calls: res_request (no native function), gate_road_cross_find, init_state_begin and profile_track_get (their native forms take profile and path views the thunks build from the state).
  * The set-up frame's word at +4 (a residue the draw code read as an uninitialised stack slot) is not written: the draw code's end state takes it as 0, which is what the original left there.
@@ -379,7 +379,7 @@ static NlModelLevel *model_level(s32 record)
     return &NAT_AT(model_tabs, record >> 10).ptr[record & 0x3FF].level[0];
 }
 
-static void level_save(TrackSavedLevel *saved, const NlModelLevel *level)
+static void level_save(ModelLevelSave *saved, const NlModelLevel *level)
 {
     saved->tex = level->tex;
     saved->flags = level->flags;
@@ -677,7 +677,7 @@ void fe_track_venue_models(void)
                     NAT_AT(fe_ovl_track_venues, v).scale_target = track_setup_values[VALUE_PATH_SCALE] / (f32)extent;
                     record = find_name(NAT_AT(track_venue_name, v));
                     level = model_level(record);
-                    level_save(&NAT_AT(track_saved_levels, track_index), level);
+                    level_save(&NAT_AT(track_level_saves, track_index), level);
                     size = ((u32)fe_ovl.track_select_vertex_rows << 6) + 0x40;
                     raw = heap_block(size, &aligned);
                     v = track_index;
@@ -725,7 +725,7 @@ void fe_track_venue_models(void)
         /* the heading (venue 19, model record 6) */
         record = find_name(NAT_AT(track_venue_name, VENUE_HEADING));
         level = model_level(record);
-        level_save(&NAT_AT(track_saved_levels, STATE_HEADING), level);
+        level_save(&NAT_AT(track_level_saves, STATE_HEADING), level);
         {
             u8 *raw, *aligned;
             u32 rows = (u32)fe_ovl.track_select_vertex_rows;
@@ -745,7 +745,7 @@ void fe_track_venue_models(void)
         if ((s32)NAT_AT(fe_ovl_track_venues, VENUE_HEADING).handle == -1)
             venue_object_make(VENUE_HEADING, record, 1.0f, track_setup_values[VALUE_HEADING_TILT], track_heading_pos);
     }
-    fe_ovl_803B9A84.track_select_models_built = 1;
+    track_select_models_built = 1;
     fe_ovl.track_select_phase = 0.0f;
 }
 
@@ -933,7 +933,7 @@ void fe_track_setup(void)
     fe_ovl.track_select_set_up = 1;
     v = track_index;
     fe_ovl_803B9A84.track_select_shown_venue = 0xFFFFFFFFu;
-    fe_ovl_803B9A84.track_select_target_venue = (u32)v;
+    track_select_target_venue = (u32)v;
     track_venue_blend = 0.0f;
 }
 

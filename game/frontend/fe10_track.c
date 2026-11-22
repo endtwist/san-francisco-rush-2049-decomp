@@ -98,7 +98,7 @@ void fe_track_leave(void)
             scene_node_release_one((s16)row->handle);
         row->handle = 0xFFFFFFFFu;
     }
-    shown_3B7714 = 0;
+    track_objects_ready = 0;
     if (fe_ovl.track_select_blit != 0) {
         RemoveBlit((Blit *)nat_map_host(fe_ovl.track_select_blit));
         fe_ovl.track_select_blit = 0;
@@ -125,27 +125,25 @@ void fe_track_leave(void)
         for (k = 0; k != 7; k++) {
             s32 idx = k < 6 ? k : NAME_TABLE_HEADING;
             s32 lang_id = (s8)(lang.unk_0_0 - 1);
-            s32 id = pp_res_record_find_by_name((const u8 *)nat_ptr(NAT_AT(arr_803B7738, idx)), 0, (s8)lang_id, 1);
+            s32 id = pp_res_record_find_by_name(NAT_AT(track_venue_name, idx), 0, (s8)lang_id, 1);
             NlModelLevel *level = &NAT_AT(model_tabs, id >> 10).ptr[id & 0x3FF].level[0];
             const ModelLevelSave *save = &NAT_AT(track_level_saves, k);
-            u32 first;
-            u32 second;
+            void **first = k < 6 ? (void **)&NAT_AT(track_dl_src, k) : (void **)&track_dl_block;
+            void **second = k < 6 ? (void **)&NAT_AT(track_vertex_src, k) : (void **)&track_vertex_block;
 
             level->tex = save->tex;
             level->flags = save->flags;
             level->dist = save->dist;
             level->dl = save->dl;
             level->vtx = save->vtx;
-            first = NAT_AT(arr_803BABC8, k);
-            if (first != 0)
-                pp_heap_free_locked(first);
-            second = NAT_AT(arr_803BABE8, k);
-            NAT_AT(arr_803BABC8, k) = 0;
-            if (second != 0)
-                pp_heap_free_locked(second);
-            NAT_AT(arr_803BABE8, k) = 0;
-            NAT_AT(arr_803BAAE8, k).unk_8 = 0;
-            NAT_AT(arr_803BAAE8, k).unk_C = 0;
+            if (*first != NULL)
+                pp_heap_free_locked(nat_map_n64(*first));
+            *first = NULL;
+            if (*second != NULL)
+                pp_heap_free_locked(nat_map_n64(*second));
+            *second = NULL;
+            NAT_AT(track_venue_dl, k).dl = NULL;
+            NAT_AT(track_venue_dl, k).verts = NULL;
         }
         track_select_models_built = 0;
     }
@@ -226,7 +224,7 @@ static void stack_residue(void)
 }
 
 /* the row kind of the cursor row */
-static s16 cursor_row_kind(void) { return NAT_AT(fe_ovl_track_select, cursor_3BA85A).row_kind; }
+static s16 cursor_row_kind(void) { return NAT_AT(fe_ovl_track_select, track_row_cursor).row_kind; }
 
 /* 0x8038E5DC (SELECT TRACK, state 0x80).
  * Entry: a state change while the screen runs (the latch != 1 and != the current state) requests 0x100 and returns; else the latch = 1. Set-up fe_track_setup while the screen is
@@ -298,7 +296,7 @@ void fe_track_screen(void)
 
         if (mode == 3 && (circuit.race_index > 0 || cursor_row_kind() != 0x14))
             skip = 1;
-        else if (d == 0 && unk_803BA910 == 0)
+        else if (d == 0 && track_list_moving == 0)
             skip = 1;
         else
             skip = mode == 2 && cursor_row_kind() == 2;
@@ -313,11 +311,11 @@ void fe_track_screen(void)
             case 0:
                 if (d == 0)
                     break;
-                vidx = (s16)(vidx + d);
-                if (vidx < 0)
-                    vidx = (s16)(vcnt - 1);
-                else if (vidx >= vcnt)
-                    vidx = 0;
+                track_carousel_index = (s16)(track_carousel_index + d);
+                if (track_carousel_index < 0)
+                    track_carousel_index = (s16)(track_carousel_count - 1);
+                else if (track_carousel_index >= track_carousel_count)
+                    track_carousel_index = 0;
                 do {
                     track_index = (s8)(track_index + d);
                     if (track_index < 0)
@@ -419,39 +417,39 @@ void fe_track_screen(void)
             if (unk_80156994 != 0 || track_index != 5) {
                 pp_snd_play(0x28, 0, 1, 0);
                 stack_residue();
-                cursor_3BA85A = (s16)(cursor_3BA85A - 1);
-                if (cursor_3BA85A < 0)
-                    cursor_3BA85A = (s16)(nrows - 1);
+                track_row_cursor = (s16)(track_row_cursor - 1);
+                if (track_row_cursor < 0)
+                    track_row_cursor = (s16)(track_row_count - 1);
             }
         } else if (rep & 0x800) {
             if (unk_80156994 != 0 || track_index != 5) {
                 pp_snd_play(0x27, 0, 1, 0);
                 stack_residue();
-                cursor_3BA85A = (s16)(cursor_3BA85A + 1);
-                if (cursor_3BA85A >= nrows)
-                    cursor_3BA85A = 0;
+                track_row_cursor = (s16)(track_row_cursor + 1);
+                if (track_row_cursor >= track_row_count)
+                    track_row_cursor = 0;
             }
         }
     }
     if (!window_done) {
-        s32 cur = cursor_3BA85A;
-        s32 cnt = nrows;
-        s32 first = top;
+        s32 cur = track_row_cursor;
+        s32 cnt = track_row_count;
+        s32 first = track_row_top;
 
         if (cur - 1 < first) {
-            top = (s16)(cur - 1);
-            first = top;
+            track_row_top = (s16)(cur - 1);
+            first = track_row_top;
         }
         if (first < cur - 2) {
-            top = (s16)(cur - 2);
-            first = top;
+            track_row_top = (s16)(cur - 2);
+            first = track_row_top;
         }
         if (cnt - 4 < first) {
-            top = (s16)(cnt - 4);
-            first = top;
+            track_row_top = (s16)(cnt - 4);
+            first = track_row_top;
         }
         if (first < 0)
-            top = 0;
+            track_row_top = 0;
     }
     {
         s32 venue = track_index;
@@ -463,9 +461,9 @@ void fe_track_screen(void)
                 f = cursor_row_kind() == 0x14;
         }
         unk_803BA908 = (u8)f;
-        if (shown_3BA84E != venue) {
+        if (track_list_venue != venue) {
             track_select_target_venue = (u32)venue;
-            shown_3BA84E = (s16)venue;
+            track_list_venue = (s16)venue;
             for (p = 0; p < num_humans; p++) {
                 u32 mode = (u32)game_mode;
                 s32 v = track_index;

@@ -1,7 +1,7 @@
 /*
  * fe10_carsetup — set-up of the car-select screen.
  *
- * fe_car_setup runs from the screen handler while the set-up flag (car_select_ready) is 0. It starts with the ghost-list helper and requests the screen's resources (resource ids 0x3E, then 0x50 and 0x3D in
+ * fe_car_setup runs from the screen handler while the set-up flag (car_select_open) is 0. It starts with the ghost-list helper and requests the screen's resources (resource ids 0x3E, then 0x50 and 0x3D in
  * attract mode, otherwise a venue-dependent set), builds each player's records, option lists and models and the UI element boxes, and sets the cursors and default values from the player count (num_humans)
  * and the language byte (lang).
  *
@@ -172,15 +172,15 @@ void fe_car_setup(void)
     }
 
     n = num_humans;
-    car_select_all_confirmed = 0;
+    car_all_confirmed = 0;
     if (n > 0) {
         p = 0;
         do {
-            NAT_AT(car_select_cursor_row, p) = 0;
-            NAT_AT(car_select_input_armed, p) = 1;
+            NAT_AT(car_row_cursor, p) = 0;
+            NAT_AT(car_input_armed, p) = 1;
             NAT_AT(car_select_top_row, p) = 1;
-            NAT_AT(car_select_confirmed, p) = 0;
-            NAT_AT(car_select_part_sound, p) = -1;
+            NAT_AT(car_confirmed, p) = 0;
+            NAT_AT(car_part_sound, p) = -1;
             fe_car_stat_factors(p);
             n = num_humans;
             p++;
@@ -192,12 +192,12 @@ void fe_car_setup(void)
         do {
             s32 j;
 
-            NAT_AT(car_select_count, p) = 0;
+            NAT_AT(car_count, p) = 0;
             for (j = 0; j != CARS; j++) {
-                s32 v = NAT_AT(car_select_count, p);
+                s32 v = NAT_AT(car_count, p);
 
-                NAT_AT(car_select_list, CARS * p + v) = car_select_order[j];
-                NAT_AT(car_select_count, p) = (s16)(v + 1);
+                NAT_AT(car_list, CARS * p + v) = car_select_order[j];
+                NAT_AT(car_count, p) = (s16)(v + 1);
             }
             p++;
         } while (p < n);
@@ -216,10 +216,10 @@ void fe_car_setup(void)
     if (nplayers == 3)
         nplayers = 4;
     if (game_mode == 2) {
-        car_select_slot_last = 3;
+        car_extra_slots = 3;
         nplayers = 4;
         if (unk_80156994 == 0) {
-            car_select_slot_last = 1;
+            car_extra_slots = 1;
             nplayers = 2;
         }
     }
@@ -241,7 +241,7 @@ void fe_car_setup(void)
     pp_car_model_tables_init(1);
     pp_view_frame_quads_create();
     for (i = 0; i < BOXES; i++)
-        car_select_boxes[i].box = pp_ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0);
+        car_boxes[i].box = pp_ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0);
 
     if (num_humans > 0) {
         p = 0;
@@ -267,10 +267,10 @@ void fe_car_setup(void)
             mat3_copy(identity_matrix, board->board[0].m);
             mat3_copy(identity_matrix, board->board[1].m);
             /* the two arrow models: pp_sign_extend_call is scene_node_create with a 16-bit index */
-            handle = pp_res_record_find_by_name(&car_select_arrow_names[0], 0, (s8)(lang.unk_0_0 - 1), 1);
+            handle = pp_res_record_find_by_name(&car_select_text[0x1E4], 0, (s8)(lang.unk_0_0 - 1), 1);
             handle = pp_sign_extend_call((u32)handle, nat_map_n64(&board->board[0]), -1, 0x40000u);
             NAT_AT(car_select_arrow_nodes, p).node[0] = handle;
-            handle = pp_res_record_find_by_name(&car_select_arrow_names[ARROW_NAME_SIZE], 0, (s8)(lang.unk_0_0 - 1), 1);
+            handle = pp_res_record_find_by_name(&car_select_text[0x1E4 + ARROW_NAME_SIZE], 0, (s8)(lang.unk_0_0 - 1), 1);
             handle = pp_sign_extend_call((u32)handle, nat_map_n64(&board->board[1]), -1, 0);
             NAT_AT(car_select_arrow_nodes, p).node[1] = handle;
             scene_node_hide(car_select_arrow_nodes[p].node[0], 1, 15);
@@ -319,48 +319,48 @@ void fe_car_setup(void)
                 }
             }
             /* the player's car: stepped down (0 -> 12) until it is unlocked */
-            car_select_car[p] = (s8)pp_profile_car_get(profile_owner(rec));
-            if (pp_unl_car_unlocked(p, (s32)car_select_car[p]) == 0) {
+            car_choice[p] = (s8)pp_profile_car_get(profile_owner(rec));
+            if (pp_unl_car_unlocked(p, (s32)car_choice[p]) == 0) {
                 do {
-                    s32 v = car_select_car[p];
+                    s32 v = car_choice[p];
 
                     if (v != 0)
-                        car_select_car[p] = (s8)(v - 1);
+                        car_choice[p] = (s8)(v - 1);
                     else
-                        car_select_car[p] = 12;
-                } while (pp_unl_car_unlocked(p, (s32)car_select_car[p]) == 0);
+                        car_choice[p] = 12;
+                } while (pp_unl_car_unlocked(p, (s32)car_choice[p]) == 0);
             }
             /* its index in the car-order list */
             {
                 s32 index;
                 s32 count;
 
-                car_select_list_index[p] = 0;
-                index = car_select_list_index[p];
-                count = NAT_AT(car_select_count, p);
+                car_list_pos[p] = 0;
+                index = car_list_pos[p];
+                count = NAT_AT(car_count, p);
                 if (index < count) {
-                    s32 car = car_select_car[p];
+                    s32 car = car_choice[p];
 
-                    while (car != NAT_AT(car_select_list, CARS * p + index)) {
-                        car_select_list_index[p] = (s8)(index + 1);
-                        index = car_select_list_index[p];
+                    while (car != NAT_AT(car_list, CARS * p + index)) {
+                        car_list_pos[p] = (s8)(index + 1);
+                        index = car_list_pos[p];
                         if (index >= count)
                             break;
                     }
                 }
                 if (index >= count) {
-                    car_select_list_index[p] = (s8)(p + 1);
-                    car_select_car[p] = NAT_AT(car_select_list, CARS * p + (s32)car_select_list_index[p]);
-                    pp_profile_car_set(profile_ref(rec), (u8)car_select_car[p]);
+                    car_list_pos[p] = (s8)(p + 1);
+                    car_choice[p] = NAT_AT(car_list, CARS * p + (s32)car_list_pos[p]);
+                    pp_profile_car_set(profile_ref(rec), (u8)car_choice[p]);
                 }
             }
             car_select_slot_car[p] = -1;
             fe_car_rows_build(p);
             {
-                s32 count = NAT_AT(car_select_count, p);
+                s32 count = NAT_AT(car_count, p);
 
                 if (count > 0) {
-                    s32 distance = -car_select_list_index[p];
+                    s32 distance = -car_list_pos[p];
                     s32 k = 0;
 
                     do {
@@ -374,7 +374,7 @@ void fe_car_setup(void)
                         if (a2 < 0)
                             entry->offset = (s8)(a2 + count);
                         distance++;
-                        entry->car = (s8)(NAT_AT(car_select_list, CARS * p + k - 1) + CARS * p);
+                        entry->car = (s8)(NAT_AT(car_list, CARS * p + k - 1) + CARS * p);
                         entry->heading = heading;
                     } while (k < count);
                 }
@@ -405,5 +405,5 @@ void fe_car_setup(void)
     pp_view_records_reset_all();
     pp_view_records_update();
     controller_and_player_input_clear();
-    car_select_ready = 1;
+    car_select_open = 1;
 }

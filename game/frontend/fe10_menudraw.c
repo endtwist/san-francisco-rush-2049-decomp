@@ -13,11 +13,11 @@
  * ROM: 0x803A9088 (3668 bytes)  fe_md_9088
  *
  * Native: the UI walker's element is a Blit (unused by these callbacks). The cheat list is the cheats screen's value members (cheat_value), cheat_revealed and the cursor cs_sel, its strings entries
- * of the language tables; the SELECT MODE rows are mode_records and the cursor mode_sel; a player's SELECT PLAYERS screen is 22 rows of players_rows (kind, tilt angle, position, fade), the layout of
+ * of the language tables; the SELECT MODE rows are mode_records and the cursor mode_sel; a player's SELECT PLAYERS screen is 22 rows of players_panels (kind, tilt angle, position, fade), the layout of
  * its panel a record of players_layout, the per-player state the players_* arrays (box, sub-state, cursor row, pad, profile cursor, name being typed, dialog flags). The rows a player picks from are the
  * tree of profile slots whose root is players_profile[p] (ProfileSlot.link the larger side, .left the smaller; the node's note names the pad the profile was saved on) and, beyond it, the profile list
  * (the head record ghost_refs_a, shared with the ghost list). Text goes through the typed text callees: a string is a `const u8 *` (language table entry, pool entry or profile name), the
- * format strings are entries of mode_select_text, players_text and cheat_value_format, the sprintf arguments RdlArg. fe_md_name takes the player as its argument (the original reads the word at
+ * format strings are entries of mode_select_text, players_text and cir_text[0x17], the sprintf arguments RdlArg. fe_md_name takes the player as its argument (the original reads the word at
  * its caller's stack pointer); fe_md_players_draw's other callees are called directly.
  *
  * dc-direct: 0x80399394=boot/boot_mode.c, 0x80395E24=boot/boot_players.c, 0x80396F44=boot/boot_players.c, 0x80396EE8=boot/boot_players.c, 0x800B39BC=frontend/ui_box_move.c, 0x800B3F00=objects/text_glyph_height.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B7170=audio/text_right_align_x.c, 0x800B71A0=audio/text_center_x.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800BDEBC=camera/text_wrap_line_count.c, 0x800BE078=camera/text_draw_wrapped.c, 0x800BE9A0=audio/text_draw_fitted.c, 0x800ED764=modes/text_char_spacing_set.c, 0x800B669C=frontend/text_mode_set.c, 0x800ED66C=render/screen_fade_set.c, 0x800F6928=render/screen_dim_curve_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B42F0=frontend/font_size_set.c, 0x800BEA3C=frontend/text_shadow_set.c, 0x800B4360=render/rdl_text_sprintf.c
@@ -69,7 +69,7 @@ s32 fe_players_other4(s32 p);
 #define ARG_STR(s) { 'p', { .p = (s) } }
 #define ARG_END { 0, { .i = 0 } }
 
-#define ROWS_PER_PLAYER 22          /* the rows of players_rows a player owns */
+#define ROWS_PER_PLAYER 22          /* the rows of players_panels a player owns */
 #define PLAYER_ROWS 14              /* the option rows (the first rows of the player's block) */
 #define ROW_VALUE_A 14              /* the two value rows and the title row after the option rows */
 #define ROW_VALUE_B 15
@@ -196,7 +196,7 @@ s32 fe_md_cheats_draw(Blit *element)
             const RdlArg args[] = { ARG_INT(unk_801613AB), ARG_END };
 
             memset(text, 0, sizeof text);
-            pp_text_sprintf(text, cheat_value_format, args);
+            pp_text_sprintf(text, &cir_text[0x17], args);
             val = text;
         } else {
             s32 v = cheat_value(it);
@@ -309,7 +309,7 @@ static s32 trunc_off(s32 x, f32 k, f32 f22, f32 f24)
 {
     f32 a = k * f22;
     f32 b = a * f24;
-    f32 q = b / k24;
+    f32 q = b / players_layout.depth;
 
     return pp_f2i_s32((f32)x - q);
 }
@@ -408,7 +408,7 @@ static const u8 *player_profile_name(s32 p)
 /* the layout record of player p for the current player count */
 static const PlayersLayout *layout_of(s32 p)
 {
-    return &NAT_AT(players_layout, (num_humans - 1) * 4 + p);
+    return &NAT_AT(players_row_layouts, (num_humans - 1) * 4 + p);
 }
 
 /* the width the profile names of the rows are fitted to */
@@ -422,17 +422,17 @@ static s32 name_fit_width(s32 players)
 /* ---- 0x803A7B58 the player panel (frame 0xB0) ---------------------- */
 void fe_md_panel(s32 p)
 {
-    f32 f22 = fe_ovl.players_layout_spacing;
-    ScreenRow *rows = &NAT_AT(players_rows, ROWS_PER_PLAYER * p);
+    f32 f22 = players_layout.scale;
+    ResultsRow *rows = NAT_AT(players_panels, p).rows;
     const f32 *view = NAT_AT(views, p).rot_0;
-    s32 *cursor = &NAT_AT(players_choose_row, p);
+    s32 *cursor = &NAT_AT(cursor_row, p);
     u8 title_text[0x18];
     s16 xy[2];
     s32 n, xa4, ya8, xac = 0, w, row, a1;
     f32 f30, f28, f26, f24;
     const u8 *s3 = NULL;
-    const s8 *pad = &NAT_AT(players_pad, p);
-    const s8 *status = &NAT_AT(players_pad_status, p);
+    const s8 *pad = &NAT_AT(player_pad, p);
+    const s8 *status = &NAT_AT(pad_profiles, p);
 
     if (!(num_humans < 2))
         f22 = f22 * 0.5f;
@@ -489,8 +489,8 @@ void fe_md_panel(s32 p)
     f26 = players_window[2];
     f24 = 300.0f;
     for (row = 0; row != PLAYER_ROWS; row++) {
-        const ScreenRow *r = &rows[row];
-        f32 f0 = r->angle;
+        const ResultsRow *r = &rows[row];
+        f32 f0 = r->ang;
         u32 al;
         u32 kind;
 
@@ -502,7 +502,7 @@ void fe_md_panel(s32 p)
         if (al == 0)
             continue;
         screen_fade_set((f32)(s32)al);
-        if (r->angle < f30) {
+        if (r->ang < f30) {
             shadow();
             style(1);
         } else {
@@ -525,7 +525,7 @@ void fe_md_panel(s32 p)
             f32 q;
 
             title_pos_calc(p, rows[ROW_VALUE_B].pos, view, NULL, xy);
-            q = f20 / k24;
+            q = f20 / players_layout.depth;
             xa4 = pp_f2i_s32((f32)xy[0] - q);
         }
         if (row < 4)
@@ -536,7 +536,7 @@ void fe_md_panel(s32 p)
             s3 = menu_str(0x2A, row - 7);
         if (row == 0) {
             if (row == *cursor)
-                style(NAT_AT(players_changed, p) != 0 ? 1 : 0x16);
+                style(NAT_AT(confirmed, p) != 0 ? 1 : 0x16);
             else
                 style(1);
             put(xac, ya8, s3);
@@ -561,7 +561,7 @@ void fe_md_panel(s32 p)
             case 5: s3 = lang_str(0x250); break;
             default: break;
             }
-            if (NAT_AT(players_pad_busy, (s32)*pad) != 0)
+            if (NAT_AT(pad_busy, (s32)*pad) != 0)
                 s3 = lang_str(0x284);
             style(0);
             w = align_center(s3, xac);
@@ -579,7 +579,7 @@ void fe_md_panel(s32 p)
                 if ((u32)wd < r2)
                     pp_text_char_spacing_set(0);
                 if (row == *cursor && s0 == head) {
-                    style(NAT_AT(players_changed, p) != 0 ? 1 : 0x16);
+                    style(NAT_AT(confirmed, p) != 0 ? 1 : 0x16);
                 } else {
                     style(1);
                     if (fe_players_car_taken(nat_map_n64(s0), p) != 0)
@@ -605,18 +605,18 @@ void fe_md_panel(s32 p)
     if (a1 == 0 || (a1 >= 3 && a1 < 0xB)) {
         f32 a = 45.0f * f22;
         f32 f20 = a * 300.0f;
-        const s8 *changed = &NAT_AT(players_changed, p);
-        const ScreenRow *value_row = &rows[ROW_VALUE_A];
+        const s8 *changed = &NAT_AT(confirmed, p);
+        const ResultsRow *value_row = &rows[ROW_VALUE_A];
         f32 q;
         f32 f0;
         int draw;
 
         title_pos_calc(p, value_row->pos, view, NULL, xy);
-        q = f20 / k24;
+        q = f20 / players_layout.depth;
         ya8 = xy[1];
         xa4 = pp_f2i_s32((f32)xy[0] - q);
         style(*changed == 1 ? 0x16 : 1);
-        f0 = value_row->angle;
+        f0 = value_row->ang;
         if (f0 <= f26)
             draw = 1;
         else
@@ -626,7 +626,7 @@ void fe_md_panel(s32 p)
 
             if (al != 0) {
                 screen_fade_set((f32)(s32)al);
-                if (value_row->angle < f30) {
+                if (value_row->ang < f30) {
                     shadow();
                     style(1);
                 } else {
@@ -647,7 +647,7 @@ void fe_md_wait(s32 p)
 {
     const PlayersLayout *layout;
     const f32 *view = NAT_AT(views, p).rot_0;
-    const ScreenRow *title_row = &NAT_AT(players_rows, ROWS_PER_PLAYER * p + ROW_TITLE);
+    const ResultsRow *title_row = &NAT_AT(players_panels, p).rows[ROW_TITLE];
     s16 xy[2];
     const u8 *s1;
     s32 x, y, x16, y0, w, wd, n, count = 0, other = 0, i, cx, lh, h;
@@ -680,7 +680,7 @@ void fe_md_wait(s32 p)
     for (i = 0; i < n; i++) {
         if (i == p)
             continue;
-        if (NAT_AT(players_substate, i) == 1)
+        if (NAT_AT(player_substate, i) == 1)
             continue;
         other = i;
         count++;
@@ -696,7 +696,7 @@ void fe_md_wait(s32 p)
     r = (u32)pp_text_width(s1, (s16)SLOT_NAME_LIMIT);
     if ((u32)wd < r)
         wd = (s16)pp_text_width(s1, (s16)SLOT_NAME_LIMIT);
-    layout = &NAT_AT(players_layout, (num_humans - 1) * 4 + p);
+    layout = &NAT_AT(players_row_layouts, (num_humans - 1) * 4 + p);
     cx = layout->x;
     lh = pp_text_line_height();
     h = wd / 2;
@@ -707,8 +707,8 @@ void fe_md_wait(s32 p)
 void fe_md_name(s32 p)
 {
     const f32 *view = NAT_AT(views, p).rot_0;
-    const ScreenRow *title_row = &NAT_AT(players_rows, ROWS_PER_PLAYER * p + ROW_TITLE);
-    const s16 *cursor = &NAT_AT(players_key_cursor, p);
+    const ResultsRow *title_row = &NAT_AT(players_panels, p).rows[ROW_TITLE];
+    const s16 *cursor = &NAT_AT(name_key, p);
     const PlayersLayout *layout;
     s16 xy[2];
     s16 box_top = 0;
@@ -794,10 +794,10 @@ void fe_md_name(s32 p)
 void fe_md_9088(s32 p)
 {
     s32 n = num_humans;
-    f32 f22 = fe_ovl.players_layout_spacing;
-    ScreenRow *rows = &NAT_AT(players_rows, ROWS_PER_PLAYER * p);
+    f32 f22 = players_layout.scale;
+    ResultsRow *rows = NAT_AT(players_panels, p).rows;
     const f32 *view = NAT_AT(views, p).rot_0;
-    const ScreenRow *title_row = &rows[ROW_TITLE];
+    const ResultsRow *title_row = &rows[ROW_TITLE];
     const PlayersLayout *layout;
     u8 text[0x90];
     s16 xy[2];
@@ -820,8 +820,8 @@ void fe_md_9088(s32 p)
     put(w, y108, s7);
     y108 = y108 + pp_text_line_height();
     select_font(num_humans < 2 ? 0xA : 0xC);
-    if (NAT_AT(players_name_pending, p) == 1 || NAT_AT(players_dialog_open, p) == 1) {
-        int ghost = NAT_AT(players_name_pending, p) == 1;
+    if (NAT_AT(name_pending, p) == 1 || NAT_AT(dialog_open, p) == 1) {
+        int ghost = NAT_AT(name_pending, p) == 1;
         const u8 *typed = &NAT_AT(players_dialog_text, NAME_TEXT_SIZE * p);
         s32 s5, bh, lines, lh, h;
 
@@ -852,7 +852,7 @@ void fe_md_9088(s32 p)
             const u8 *answer_yes = menu_str(0x30, 0);
             const u8 *answer_no = menu_str(0x30, 1);
             s32 lx, yy;
-            s32 chosen = NAT_AT(players_answer_yes, p);
+            s32 chosen = NAT_AT(name_answer, p);
 
             y108 = y108 + (s32)((u32)lh * (u32)(lines + 1));
             s7 = answer_yes;
@@ -871,8 +871,8 @@ void fe_md_9088(s32 p)
         pp_ui_box_move(NAT_AT(players_boxes, p).box, x104 - h - 4, s5, h + x104 + 4, y108 + 4);
     } else {
         f32 f30, f28, f26, f24;
-        const s8 *pad = &NAT_AT(players_pad, p);
-        const s8 *status = &NAT_AT(players_pad_status, p);
+        const s8 *pad = &NAT_AT(player_pad, p);
+        const s8 *status = &NAT_AT(pad_profiles, p);
         s32 fpv = 0, x38b = x38, row;
 
         pp_ui_box_move(NAT_AT(players_boxes, p).box, -0x14, 0, -0xA, 0xA);
@@ -881,8 +881,8 @@ void fe_md_9088(s32 p)
         f26 = players_dialog_window[2];
         f24 = 300.0f;
         for (row = 0; row != PLAYER_ROWS; row++) {
-            const ScreenRow *r = &rows[row];
-            f32 f0 = r->angle;
+            const ResultsRow *r = &rows[row];
+            f32 f0 = r->ang;
             u32 al;
             u32 kind;
 
@@ -894,7 +894,7 @@ void fe_md_9088(s32 p)
             if (al == 0)
                 continue;
             screen_fade_set((f32)(s32)al);
-            if (r->angle < f30) {
+            if (r->ang < f30) {
                 shadow();
                 style(1);
             } else {
@@ -917,7 +917,7 @@ void fe_md_9088(s32 p)
                 f32 q;
 
                 title_pos_calc(p, rows[ROW_VALUE_A].pos, view, NULL, xy);
-                q = f20 / k24;
+                q = f20 / players_layout.depth;
                 x104 = pp_f2i_s32((f32)xy[0] - q);
             } else if (row == 1) {
                 f32 a = 25.0f * f22;
@@ -925,14 +925,14 @@ void fe_md_9088(s32 p)
                 f32 q;
 
                 title_pos_calc(p, rows[ROW_VALUE_B].pos, view, NULL, xy);
-                q = f20 / k24;
+                q = f20 / players_layout.depth;
                 x104 = pp_f2i_s32((f32)xy[0] - q);
             }
             if (row == 1) {
                 s32 yy;
 
                 x38b = (s16)x104;
-                style(NAT_AT(players_car_row, p) == 1 ? 0x16 : 1);
+                style(NAT_AT(car_row, p) == 1 ? 0x16 : 1);
                 yy = (s16)y108;
                 put(fpv, yy, menu_str(0x2A, row));
                 s7 = (const u8 *)nat_map_host(NAT_AT(arr_8011EAD0, (s32)*pad));
@@ -941,7 +941,7 @@ void fe_md_9088(s32 p)
                 s32 b = *status;
                 f32 a = 65.0f * f22;
                 f32 bb = a * f24;
-                f32 f2 = bb / k24;
+                f32 f2 = bb / players_layout.depth;
 
                 switch ((u32)(b + 5) < 6 ? b + 5 : -1) {   /* jump table */
                 case 0: s7 = lang_str(0x284); break;
@@ -958,7 +958,7 @@ void fe_md_9088(s32 p)
                 put(w, y108, s7);
             } else if (row >= 3 && row < 0xB) {
                 ProfileRef *head = NAT_AT(players_profile, p).slot;
-                s32 selected = NAT_AT(players_car_row, p);
+                s32 selected = NAT_AT(car_row, p);
                 ProfileRef *s0 = profile_search(head, row, selected, *pad, *status);
 
                 if (s0 != NULL) {
@@ -1002,7 +1002,7 @@ s32 fe_md_players_draw(Blit *element)
     pp_text_depth_set(0.0f);
     if (num_humans > 0) {
         do {
-            u32 k = NAT_AT(players_substate, p);
+            u32 k = NAT_AT(player_substate, p);
 
             switch (k < 7 ? (s32)k : -1) {
             case 0:

@@ -344,12 +344,12 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
 }
 
 /* ---- 0x8039ED20: tint of player 1's car model ----------------------------
- * flag 1: the colour car_tint_colours[0], else [1]; when the car (car_select_car[0]) has a model: scene_node_color_set for the model and the parts
+ * flag 1: the colour car_tint_colours[0], else [1]; when the car (car_choice[0]) has a model: scene_node_color_set for the model and the parts
  * (body, node, the four wheels). */
 void fe_car_tint(s32 flag)
 {
     u32 colour = car_tint_colours[flag == 1 ? 0 : 1];
-    const CarPartSlot *parts = &NAT_AT(car_part_slots, car_select_car[0]);
+    const CarPartSlot *parts = &NAT_AT(car_part_slots, car_choice[0]);
     s32 node_word = parts->id_0[0];
     s32 i;
 
@@ -371,9 +371,9 @@ void fe_car_tint(s32 flag)
  * 4 / 8: on a wheel or body part of the car, 2 / 6 and 5 / 9 turned); then the bar is parented to the header and shown with the light of its kind. */
 static void stat_value(const s8 *current, s32 player, s32 car, s32 option_count, s32 want_kind, s32 *selected, f32 *scale, s32 *value)
 {
-    s32 row = (s32)NAT_AT(car_select_cursor_row, player);
+    s32 row = (s32)NAT_AT(car_row_cursor, player);
 
-    if (NAT_AT(car_select_rows, player).kind[row] == want_kind) {
+    if (NAT_AT(car_rows, player).kind[row] == want_kind) {
         f32 s = pp_text_scale_get();
 
         *selected = 1;
@@ -410,8 +410,8 @@ void fe_car_stats(s32 player)
         return;
     if (game_mode == 2)
         return;
-    if (NAT_AT(car_select_confirmed, player) != 1) {
-        s32 kind = NAT_AT(car_select_rows, player).kind[NAT_AT(car_select_cursor_row, player)];
+    if (NAT_AT(car_confirmed, player) != 1) {
+        s32 kind = NAT_AT(car_rows, player).kind[NAT_AT(car_row_cursor, player)];
 
         show = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5;
     }
@@ -426,17 +426,17 @@ void fe_car_stats(s32 player)
         }
         return;
     }
-    car = NAT_AT(car_select_car, player);
+    car = NAT_AT(car_choice, player);
     parts = &NAT_AT(car_part_slots, car + CARS_PER_PLAYER * player);
-    if (car_stat_header == -1) {
+    if (car_select_title_node == -1) {
         s32 language = (s8)(lang.unk_0_0 - 1);
-        s32 title = pp_res_record_find_by_name(car_stat_title_name, 0, (s8)language, 1);
+        s32 title = pp_res_record_find_by_name(&car_select_text[0x200], 0, (s8)language, 1);
         u32 header = scene_node_create_for_views((u32)title, (u32)addr_of(NAT_AT(models, (s16)parts->id_0[0]).obj), ALL_VIEWS, 0xFFFFFFFFu, 0);
 
-        car_stat_header = (s32)header;
+        car_select_title_node = (s32)header;
         scene_node_hide((s32)header, 1, ALL_VIEWS);
     } else {
-        NAT_AT(models, car_stat_header).obj = NAT_AT(models, (s16)parts->id_0[0]).obj;
+        NAT_AT(models, car_select_title_node).obj = NAT_AT(models, (s16)parts->id_0[0]).obj;
     }
     car_stat_lights[1].ambient[0] = (u8)pp_f2i_u32(pp_text_scale_get() * 255.0f);
     mat3_mul_vec3(axis, probe, scene_node_obj_f32((s16)parts->id_0[0], 0));
@@ -518,7 +518,7 @@ void fe_car_stats(s32 player)
             case 4: case 8: stat_place(bar, parts, 3, scale, 0, 0.0f); break;
             default: break;
             }
-            scene_node_reparent(bar->node, (s16)car_stat_header);
+            scene_node_reparent(bar->node, (s16)car_select_title_node);
             scene_node_show(bar->node, 0, view_mask);
             scene_node_fields_1a_1c_set(bar->node, 1, (u32)addr_of(&car_stat_lights[selected]));
         }
@@ -526,14 +526,14 @@ void fe_car_stats(s32 player)
 }
 
 /* ---- 0x8039EF08: car select, every frame ---------------------------------
- * Per player p, per car-list entry k (car_select_entries[13 p + k], length car_select_count[p]): the highlight rises by 5 x dt to 1.0 on the selected
- * entry (car_select_list_index[p]), else falls to 0. The heading: confirmed (car_select_confirmed[p]): the spin settles (10 - frame counter < 2: the settle
+ * Per player p, per car-list entry k (car_select_entries[13 p + k], length car_count[p]): the highlight rises by 5 x dt to 1.0 on the selected
+ * entry (car_list_pos[p]), else falls to 0. The heading: confirmed (car_confirmed[p]): the spin settles (10 - frame counter < 2: the settle
  * heading; else minus the confirm step, wrapped to (-pi, pi], minus 1 / (9 - frames) of itself, plus the confirm offset); else on a row of kind 11 (the turntable)
  * it eases to 0 (rates by quadrant x dt x 4, plus the turntable bias), otherwise it spins (plus the spin rate x dt, wrapped below 2 pi). The entry's matrix: scale 2.5,
  * rotated by the tilt and the heading; its position (0, y by car % 13 == 10 and one view, 40.5); fe_car_model (car, p, colour (battle team colour or the car's paint),
  * part texture, position, matrix, highlight x 255). With fewer than 3 players (not mode 2) the mirror model in slot 2 (p 0) / 3: car id + 0x1A, matrix scaled 1.2
  * and rolled, position scaled and lowered, alpha / 1.5. On the selected entry: the two name board transforms (scaled 1.3, tilted, rotated by the heading, placed by the view
- * count), and in mode 2 the extra slots 1..car_select_slot_last: the car of the slot's ghost when it changed from the shown one (-1 none: the old model
+ * count), and in mode 2 the extra slots 1..car_extra_slots: the car of the slot's ghost when it changed from the shown one (-1 none: the old model
  * hidden first, alpha 0): its option bytes, wheel scales from the ghost header, the model shown. After the list, one player not in mode 2: fe_car_tint (player 1 not
  * confirmed and his row kind 1..5), fe_car_stats (p). */
 static f32 wrap_angle(f32 a, f32 two_pi, f32 pi, f32 neg_pi)
@@ -557,7 +557,7 @@ static void entry_model(s32 car, s32 slot, s32 player, f32 *pos, f32 *mat, u32 a
     } else {
         s32 o = CARS_PER_PLAYER * player + r;
 
-        red = NAT_AT(car_paint_red, o);
+        red = (u8)NAT_AT(car_tex_index, 149 + o);
         green = NAT_AT(car_paint_green, o);
         blue = NAT_AT(car_paint_blue, o);
     }
@@ -575,7 +575,7 @@ void fe_car_frame(void)
     if (players <= 0)
         return;
     do {
-        s32 count = NAT_AT(car_select_count, p);
+        s32 count = NAT_AT(car_count, p);
 
         if (count > 0) {
             s32 k = 0;
@@ -589,7 +589,7 @@ void fe_car_frame(void)
                 s32 alpha;
 
                 /* highlight */
-                if (k == NAT_AT(car_select_list_index, p)) {
+                if (k == NAT_AT(car_list_pos, p)) {
                     entry->highlight = entry->highlight + 5.0f * tick_dt;
                     if (1.0f < entry->highlight) entry->highlight = 1.0f;
                 } else {
@@ -597,8 +597,8 @@ void fe_car_frame(void)
                     if (entry->highlight < 0.0f) entry->highlight = 0.0f;
                 }
                 /* heading */
-                if (NAT_AT(car_select_confirmed, p) != 0) {
-                    s32 frames = 10 - (s32)car_select_confirm_frames;
+                if (NAT_AT(car_confirmed, p) != 0) {
+                    s32 frames = 10 - (s32)car_confirm_frames;
 
                     if (frames < 2) {
                         entry->heading = car_select_settle_heading;
@@ -612,7 +612,7 @@ void fe_car_frame(void)
                         entry->heading = h - quotient;
                         entry->heading = entry->heading + car_select_confirm_offset;
                     }
-                } else if (NAT_AT(car_select_rows, p).kind[NAT_AT(car_select_cursor_row, p)] != 11) {
+                } else if (NAT_AT(car_rows, p).kind[NAT_AT(car_row_cursor, p)] != 11) {
                     f32 h = entry->heading + car_select_spin_rate * tick_dt;
 
                     if (two_pi <= h) h = h - two_pi;
@@ -683,7 +683,7 @@ void fe_car_frame(void)
                     entry_model(mirror_entry->car, mirror_slot, p, mirror_pos, mirror, pp_f2i_u32(fa / 1.5f));
                 }
                 /* the selected entry: name boards, mode-2 slots */
-                if (k == NAT_AT(car_select_list_index, p)) {
+                if (k == NAT_AT(car_list_pos, p)) {
                     NameBoard *board = &NAT_AT(car_name_boards, p);
                     Xform *b0 = &board->board[0];
                     Xform *b1 = &board->board[1];
@@ -712,7 +712,7 @@ void fe_car_frame(void)
                         b0->pos_z = 45.0f;
                         b1->pos_z = 45.0f;
                     }
-                    if (game_mode == 2 && car_select_slot_last + 1 >= 2) {
+                    if (game_mode == 2 && car_extra_slots + 1 >= 2) {
                         s32 slot = 1;
 
                         do {
@@ -740,18 +740,18 @@ void fe_car_frame(void)
                                 fe_car_model(slot_entry->car, (s16)slot, ghost->paint_r, ghost->paint_g, (u8)ghost->paint_b, 0, pos, mat, 0xFF);
                             }
                             slot++;
-                        } while (slot < car_select_slot_last + 1);
+                        } while (slot < car_extra_slots + 1);
                     }
                 }
                 k++;
-            } while (k < NAT_AT(car_select_count, p));
+            } while (k < NAT_AT(car_count, p));
             players = num_humans;
         }
         if (players == 1 && game_mode != 2) {
             s32 tint_flag = 0;
 
-            if (car_select_confirmed[0] == 0) {
-                s32 kind = NAT_AT(car_select_rows, p).kind[NAT_AT(car_select_cursor_row, p)];
+            if (car_confirmed[0] == 0) {
+                s32 kind = NAT_AT(car_rows, p).kind[NAT_AT(car_row_cursor, p)];
 
                 tint_flag = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5;
             }

@@ -179,7 +179,7 @@ void hs_entry_draw(s32 p)
 
     font_lock_set(0xC);
     y = entry_box(p)->y;
-    x = entry_box(p)->entry_x;
+    x = entry_box(p)->centre_x;
     pp_text_color_set(1);
     {
         u32 w = (u32)text_width_of(lang_str(0x258));
@@ -187,11 +187,11 @@ void hs_entry_draw(s32 p)
         text_at((s32)((u32)x - (w >> 1)), y + 4, lang_str(0x258));   /* the ROM re-reads the pointer */
     }
     y = entry_box(p)->y;
-    x = entry_box(p)->entry_x;
+    x = entry_box(p)->centre_x;
     pp_text_color_set(0x16);
     centred_text(x, y + 0xF, NAT_AT(entry_names, p).chars);
     y = entry_box(p)->y + 0x1E;
-    x = entry_box(p)->entry_x;
+    x = entry_box(p)->centre_x;
     row_y = (s16)y;
     cursor = &NAT_AT(name_entry, p).cell;
     charset = name_entry_80117420.charset;
@@ -203,12 +203,12 @@ void hs_entry_draw(s32 p)
         col_x += 0xC;
         if ((i + 1) % 9 == 0) {
             y += 0xA;
-            col_x = entry_box(p)->entry_x;
+            col_x = entry_box(p)->centre_x;
             row_y = (s16)y;
             col_x -= 0x30;
         }
     }
-    kx = entry_box(p)->entry_x - 0x24;
+    kx = entry_box(p)->centre_x - 0x24;
     key_draw(*cursor, -3, kx, row_y, &unk_801149A8[8]);
     kx += 0x24;
     key_draw(*cursor, -2, kx, row_y, &unk_801149A8[0]);

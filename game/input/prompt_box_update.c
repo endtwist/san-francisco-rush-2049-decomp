@@ -266,19 +266,19 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
                  pp_prompt_box_title_three_options_draw(slot->enabled, player, idx, slot->unk_2, STRS(472), STRS(944), MENU(52), MENU_NEXT(52)));
         break;
     case 11:
-        if ((u32)slot->deadline < (u32)tick) {
+        if ((u32)slot->deadline < (u32)sched.retrace_count) {
             slot->busy = 1;
         }
         title_draw(player, idx, STRS(476));
         break;
     case 12:
-        if ((u32)slot->deadline < (u32)tick) {
+        if ((u32)slot->deadline < (u32)sched.retrace_count) {
             slot->busy = 1;
         }
         title_draw(player, idx, STRS(480));
         break;
     case 13:
-        if ((u32)slot->deadline < (u32)tick) {
+        if ((u32)slot->deadline < (u32)sched.retrace_count) {
             slot->busy = 1;
         }
         title_draw(player, idx, STRS(484));
