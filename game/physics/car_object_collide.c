@@ -24,9 +24,6 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef mat3_mul_vec3
-#undef vec3_mul_mat3
 
 void car_push_apply(Car *car, const f32 *dir);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);

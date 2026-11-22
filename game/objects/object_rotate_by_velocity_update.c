@@ -15,7 +15,8 @@
 #include "native/nat.h"
 #include "native/nat_args.h"
 #include "audio/nat_frame.h"
-#include "rom_calls.h"
+void pp_rotateuv(const f32 *angles, f32 *mat);
+void effect_node_free(EffectNode *node, s32 unlink);
 
 void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode);
 
@@ -23,20 +24,19 @@ void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode)
 {
     TexAnimModel *model;
     const AngleVec *vel;
-    u32 angles;
+    f32 angles[3];
 
     if (mode == 0) {
-        effect_node_free(nat_map_n64(node), 1);
+        effect_node_free(node, 1);
         return;
     }
     if (walk_disable == 0) {
         model = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(node->link));
         vel = (const AngleVec *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(model->data));
-        angles = nat_map_n64(NAT_FRAME_SLOT(16, 0));
-        nat_st_f32(angles + 0, vel->v[0] * tick_dt);
-        nat_st_f32(angles + 4, vel->v[1] * tick_dt);
-        nat_st_f32(angles + 8, vel->v[2] * tick_dt);
-        rotateuv(angles, nat_map_n64(&model->mat[0]));
+        angles[0] = vel->v[0] * tick_dt;
+        angles[1] = vel->v[1] * tick_dt;
+        angles[2] = vel->v[2] * tick_dt;
+        pp_rotateuv(angles, model->mat);
     }
 }
 

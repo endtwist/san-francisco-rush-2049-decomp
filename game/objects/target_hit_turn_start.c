@@ -15,7 +15,8 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+EffectNode *effect_node_alloc(void);
+void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_hit_turn_start(Target *t);
@@ -28,7 +29,7 @@ void pp_target_hit_turn_start(Target *t)
     f32 dot;
 
     t->state = 7;
-    v = (EffectNode *)nat_map_host(effect_node_alloc());
+    v = effect_node_alloc();
     if (v == NULL)
         return;
     v->count = 0;
@@ -38,7 +39,7 @@ void pp_target_hit_turn_start(Target *t)
     car = &game_car[nat_idx(t->slot, 6)];
     dot = (car->dir_14[0] * t->uv[6] + car->dir_14[1] * t->uv[7]) + car->dir_14[2] * t->uv[8];
     if (dot > 0.0f)
-        mat3_rotate_y(3.1415927f, nat_map_n64(t->uv));
+        mat3_rotate_y(3.1415927f, (f32 (*)[3])t->uv);
     t->flags = (u8)(t->flags & ~6);
     v->next = freelist;
     freelist = v;

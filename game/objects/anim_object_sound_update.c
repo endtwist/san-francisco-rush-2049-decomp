@@ -17,15 +17,18 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 s32 pp_voice_is_playing(s32 h);
+s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
+void pp_voice_release(s32 h);
+void pp_anim_object_sound_start_a(LevelObject *o);
 
 void pp_anim_object_sound_update(LevelObject *o);
 
-/* The voice is moved to the object's position with the listener vector at unk_801141B0 (N64 addresses for the registry call). */
+/* The voice is moved to the object's position. */
 static void voice_clip(s32 handle, LevelObject *o, f32 level, f32 style)
 {
-    voice_position_set(handle, nat_map_n64(o->pos), nat_map_n64(&unk_801141B0), level, style);
+    pp_voice_position_set(handle, o->pos, 0, level, style);
 }
 
 /* anim_object_sound_update @ 0x800BF45C: o is an entry of the level-object pool; ctrl is its animation control record. */
@@ -70,12 +73,12 @@ void pp_anim_object_sound_update(LevelObject *o)
         return;
     }
     if (o->state == 2) {
-        anim_object_sound_start_a(nat_map_n64(o));
+        pp_anim_object_sound_start_a(o);
         return;
     }
     if (pp_voice_is_playing(o->handle) != 0)
         return;
-    voice_release(o->handle);
+    pp_voice_release(o->handle);
     m = &NAT_AT(object_models, o->model);
     id = (s32)m->loop_track;
     if (id == -1) {
@@ -86,7 +89,7 @@ void pp_anim_object_sound_update(LevelObject *o)
     if (sfx_enable.unk_0 == 0) {
         handle = -1;
     } else {
-        handle = voice_play_3d(nat_map_n64(o->pos), nat_map_n64(&unk_801141B0), m->voice_volume, vol, pitch, vol, id, 0, m->voice_value, 0x80);
+        handle = pp_voice_play_3d(o->pos, 0, m->voice_volume, vol, pitch, vol, (u32)id, 0, (u32)m->voice_value, 0x80);
     }
     o->handle = handle;
     if ((s32)m->loop_track == 1)

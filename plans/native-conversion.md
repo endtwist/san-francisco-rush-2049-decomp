@@ -2774,3 +2774,28 @@ Left, with the reason:
 - The thunk, `pp_info_` and `PPArg` / `PPRet` lines (451 of the bridge hits): the registry entry of each function, used by the callers outside the lane that still call by address and by the harness; removed with the registry.
 - `game/track/track_collision.c` (class other, 26 macro-name hits): the emulated-memory reference of `game/track/test.sh`; not compiled into the game.
 - The 192 macro-name hits that remain are the function's own definition, prototype and thunk lines, for functions whose macro in `rom_calls.h` still has callers in other lanes.
+### Rest round 2, lane L08 (files of objects, physics, track; code only, build checked)
+
+Branch `native/rest2-L08` from `native/rest` 2e353bc3 plus the committed plan files. Audit categories over the 86 files of the lane (`end_state_audit.py` patterns, measured on the files before and after):
+
+| | addr | dispatch | image | macrocall (names) | bridge | bridge without thunk tokens | goto | name | lit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| before | 6 | 5 | 12 | 284 | 674 | 218 | 8 | 188 | 435 |
+| after | 6 | 5 | 12 | 291 | 596 | 140 | 5 | 187 | 434 |
+
+The macrocall column counts every occurrence of a `rom_calls.h` macro name followed by `(`, which includes the prototype that a converted call needs, the definition of a function of the same name and the thunk's call of its own port; it only falls when the macros leave `rom_calls.h` (final lane). The real registry macro call sites (files that still include `rom_calls.h` and keep the macro, comments and prototypes excluded) went from 164 to 55; files including `rom_calls.h` went from 50 to 16.
+
+Done: direct typed calls (the C definition of the callee, `#undef` and `rom_calls.h` dropped where nothing else needs it) for the voice, scene node, effect node, matrix, text, view record, blit, sound and ui callees in 55 files; `rotateuv`, `LookInDir`, `text_draw` and `mat3_*` calls with local arrays instead of frame cells and `nat_local_addr`; `car_shadow_quad_update` with its corners and colour word as locals (`poly_record_set` / `poly_record_free` called directly); `trk_poly_test` rewritten on locals (typed `trk_edge_near`, `mat3_mul_vec3`, `pp_trk_poly_mat`, `trk_vidx_decode`; the vertex index stream is a parameter that the thunk supplies; `goto done` removed). Thunks (`pp_thunk_*`, `pp_info_*`) stay: the diffcheck harness runs a function through its thunk and the registry files are the final lane's.
+
+Left, with the reason:
+- computed calls (`UpdateActiveObjects` blit callback, `car_effects_update` slot callback, `PhysicsObjectList_Update` node callback, `explosion_flipbook_update` overlay 0x8038A408): the callback words are ROM addresses written by tables and files of other lanes (hud, frontend, render, audio); the native form is a holder type plus serializer row (`dispatch_model_rows.tsv`) and every writer, which no single lane can change.
+- message queue calls (`entity_hierarchy_update`, `snd_cmd_post_*`, `hud_time_remaining_clock`), `viGetTimeToDeadline`, `viScheduleTick`, `viDeadlinePassed`: the queue objects at 0x80142728 / 0x801427A8 and the vi scheduler words have no native platform object yet (kernel lane).
+- `event_free`, `debris_object_update` (`list_remove`, `list_insert_before`, `pool_node_remove`): the lists and the pool are not records of the model (0x80149808 / 0x80149860 are one byte roots, the node links are u32 words, the typed callees work on `lk_load` shadows).
+- `world_raycast`, `pos_pull_toward_target_if_blocked`, `trk_poly_test` thunk, `track_data_release`: the collision grid, polygon lists, vertex index streams and road segments are bytes in the emulated memory (`g_grid_base`, `g_polylists`, `g_vidx`, `g_segs`); `coll_quad_find` takes an output address. A native track data model needs its loader (render / track lanes).
+- `view_frame_quads_create`, `attract_state_run` (`NewMultiBlit`, `MBOX_FindTexture_Err`, `prim_alloc`): the blit descriptor tables and texture names are ROM data without a native table.
+- `track_prop_sound_init` (`rom_strstr` on the ROM string constants), `pak_note_*` (`pak_note_mark_dirty` / `pak_note_image_free` take note addresses), `target_pickup_collect` (`track_coin_*` gather the profile records), `car_physics_pipeline` (`road`, `forces1`, `forces2`, `antispin`, `torques`, `accelerations`, `velocities`: hand ports on core memory, lane L03).
+- `car_engine`, `car_integrate`, `car_prephase` (6 addr): host car struct (`core.h`) cannot share a unit with `native/types.h`; their test links have no native state.
+- `nat_obj_at` on global-block members (`LevelObject.ctrl`, `EffectNode.link`, `TexAnimModel.data`, `AnimScene.keys`): import makes target objects only for members of objects, so a member of a global block holds a token until `nat_obj_at`.
+- names (`unk_*`, `arr_*`, hex-suffixed): globals named by the generator; a rename changes every file of every lane.
+
+Builds (`-j2`, `/tmp/native-rest2-L08`, deleted afterwards): `game/runtime` library, `game` library, the headless runner link (`tools/playable/run --build-only`), `-fsyntax-only` of `dc_main.c`, `state_native.c`, `state_identity.c` and of every lane file that includes `native/types.h`.

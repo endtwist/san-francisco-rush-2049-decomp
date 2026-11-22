@@ -16,6 +16,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_pickup_collect(Target *t);

@@ -14,8 +14,10 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 #include "native/nat_buf.h"
+EffectNode *effect_node_alloc(void);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
+void mat3_copy(const f32 *src, f32 *dst);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_visual_start(Target *t);
@@ -26,9 +28,8 @@ void pp_target_visual_start(Target *t)
     const CarData *car;
     EffectNode *v;
     f32 uvs[9];
-    u32 uvs_addr;
 
-    v = (EffectNode *)nat_map_host(effect_node_alloc());
+    v = effect_node_alloc();
     if (v == NULL)
         return;
     v->count = 0;
@@ -38,10 +39,8 @@ void pp_target_visual_start(Target *t)
     t->state = 4;
     t->flags = (u8)(t->flags & ~6);
     car = &game_car[nat_idx(t->slot, 6)];
-    uvs_addr = nat_local_addr(uvs, sizeof uvs);
-    LookInDir(nat_map_n64(car->dir_14), uvs_addr);
-    mat3_copy(uvs_addr, nat_map_n64(t->uv));
-    nat_local_release(uvs);
+    LookInDir(car->dir_14, (f32 (*)[3])uvs);
+    mat3_copy(uvs, t->uv);
     v->next = freelist;
     freelist = v;
     pp_car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);

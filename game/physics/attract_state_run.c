@@ -23,6 +23,12 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#undef RemoveBlit
+#undef controller_and_player_input_clear
+void RemoveBlit(Blit *blit);
+void pp_attract_demo_race(s32 start);
+void controller_and_player_input_clear(void);
+#undef attract_state_run   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void attract_state_run(void);
 
@@ -47,22 +53,22 @@ void attract_state_run(void)
         unk_801140F4.unk_58 = 1;
         controller_and_player_input_clear();
     }
-    attract_demo_race(1);
+    pp_attract_demo_race(1);
     if (abort_flag && unk_80114154) {
         if (attract_blit) {
-            RemoveBlit(nat_map_n64(attract_blit));
+            RemoveBlit(attract_blit);
             attract_blit = NULL;
         }
-        attract_demo_race(0);
+        pp_attract_demo_race(0);
         unk_801140F4.unk_58 = 0;
         gstate_next = 4;
     } else if (((any_edge & 7) && unk_80114154) || viDeadlinePassed()) {
         selected = (any_edge & 1) != 0;
         if (attract_blit) {
-            RemoveBlit(nat_map_n64(attract_blit));
+            RemoveBlit(attract_blit);
             attract_blit = NULL;
         }
-        attract_demo_race(0);
+        pp_attract_demo_race(0);
         unk_801140F4.unk_58 = 0;
         if (attract_step == 5 && viDeadlinePassed()) {
             gstate_next = 2;

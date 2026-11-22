@@ -11,9 +11,8 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+void RemoveBlit(Blit *blit);
 
-#undef UpdateActiveObjects /* rom_calls.h: the registry call macro of this function */
 
 void UpdateActiveObjects(void);
 
@@ -27,7 +26,7 @@ void UpdateActiveObjects(void)
         /* the callback is a game function address held in the blit (a computed call) */
         if (blit->anim_func != 0 && blit->name != 0xFFFFFFFFu &&
             (s32)pp_call_i(blit->anim_func, "i", "indirect", 1, pp_ai(nat_map_n64(blit))) == 0) {
-            RemoveBlit(nat_map_n64(blit));
+            RemoveBlit(blit);
             i--;   /* the slot now holds another blit: examine the same index again */
         }
     }

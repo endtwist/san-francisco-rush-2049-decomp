@@ -16,8 +16,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
-#undef mat3_mul_vec3        /* the converted function, called directly */
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void ForceApart(Car *car, Car *a, Car *b, const f32 *dir);

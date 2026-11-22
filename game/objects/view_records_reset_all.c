@@ -9,7 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+void pp_view_records_update(void);
 void pp_view_record_reset(s16 arg0);
 
 void pp_view_records_reset_all(void);
@@ -20,7 +20,7 @@ void pp_view_records_reset_all(void)
 
     for (k = 0; k < 4; k++)
         pp_view_record_reset((s16)(1 << k));
-    view_records_update();
+    pp_view_records_update();
 }
 
 PPRet pp_thunk_view_records_reset_all(const PPArg *a)

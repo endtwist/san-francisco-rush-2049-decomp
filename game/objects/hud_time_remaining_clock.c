@@ -25,6 +25,15 @@
 #include "native/nat_nb.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+#undef snd_play
+#undef text_color_set
+#undef text_depth_set
+#undef text_font_set
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_text_color_set(s32 mode);
+void pp_text_depth_set(f32 value);
+s32 pp_text_font_set(s32 selection);
 s32 pp_font_char_width(u16 id);
 
 s32 pp_hud_time_remaining_clock(s32 arg0);
@@ -32,7 +41,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0);
 s32 pp_hud_time_remaining_clock(s32 arg0)
 {
     u8 digit[5];
-    u32 str;
+    u8 str[2];
     u32 lock;
     s32 mode;
     f32 left;
@@ -69,7 +78,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         if (!(beeps < s0)) {
             arr_80116198[4].unk_0 = beeps < 6 ? beeps - 1 : 5;
             if (unk_8011FFC0 != 0)
-                snd_play(2, 0, 2, 0);
+                pp_snd_play(2, 0, 2, 0);
         }
         if (unk_80124F74 < 6 && (sched.retrace_count & 8))
             return 1;
@@ -78,7 +87,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     }
     x = NAT_AT(clock_anchor, nplayers - 1).x;
     y = clock_anchor[nplayers - 1].y;
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
     if (game_mode == 4) {
@@ -98,26 +107,25 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     slot = n == 1 ? 9 : n < 4 ? 8 : 5;
     lock = nat_map_n64(&arr_801461C0[4]);
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(slot);
+    pp_text_font_set(slot);
     rom_osSendMesg(lock, 0, 0);
     wd = pp_font_char_width(0x38) + 1;
     wc = pp_font_char_width(0x3A);
     wcol = wc + 1;
     x -= (wd * 3 + wc + 1) / 2;
-    str = nat_map_n64(NAT_FRAME_SLOT(0xD8, 0xC8));
     for (k = 0; k < 5; k++) {
         u8 ch = digit[k];
 
-        nb_put8(str + 1, 0);
-        nb_put8(str, ch);
+        str[1] = 0;
+        str[0] = ch;
         if (!(k < 1) || ch != '0') {
             s32 ys = (s16)y;
             s32 y1 = (s16)(y + 1);
 
-            text_color_set(0);
-            text_draw((s32)(s16)(x + 1), y1, str);
-            text_color_set(14);
-            text_draw((s32)(s16)x, ys, str);
+            pp_text_color_set(0);
+            pp_text_draw((s16)(x + 1), (s16)y1, str);
+            pp_text_color_set(14);
+            pp_text_draw((s16)x, (s16)ys, str);
         }
         if (k == 1 || k == 2)
             x += (wd + wcol) / 2;
@@ -126,7 +134,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     }
     justify_v = 3;
     justify = 0;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 
