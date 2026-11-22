@@ -69,21 +69,3 @@ s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cu
     }
     return best;
 }
-
-/* the registry entry: the position is the address of the caller's s16 triple */
-s32 ai_path_nearest(u32 pos, u32 a_prev, u32 a_pt, u32 a_row, u32 a_cur)
-{
-    u32 w0 = nat_peek_u32(pos & ~3u), w1 = nat_peek_u32((pos & ~3u) + 4u);
-    s16 p[3];
-
-    if (pos & 2u) {
-        p[0] = (s16)(w0 & 0xFFFFu);
-        p[1] = (s16)(w1 >> 16);
-        p[2] = (s16)(w1 & 0xFFFFu);
-    } else {
-        p[0] = (s16)(w0 >> 16);
-        p[1] = (s16)(w0 & 0xFFFFu);
-        p[2] = (s16)(w1 >> 16);
-    }
-    return pp_ai_path_nearest(p, (s32)a_prev, (s32)a_pt, (s32)a_row, (s32)a_cur);
-}

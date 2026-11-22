@@ -8,6 +8,7 @@ LIB_SRCS := \
   ai/ai_path_search.c \
   ai/ai_steer_target.c \
   audio/audio_out.c \
+  audio/audio_sfd.c \
   audio/audio_thread.c \
   audio/mixer.c \
   audio/musyx_adpcm.c \

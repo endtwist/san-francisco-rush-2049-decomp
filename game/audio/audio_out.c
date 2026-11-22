@@ -10,6 +10,8 @@
  *
  * ROM: none (C helper)
  */
+#include "../native/nat_platform.h"
+#include "../native/nat.h"
 #include "audio_out.h"
 #include "mixer.h"
 #include <stdatomic.h>
@@ -34,9 +36,9 @@ void gc_audio_init(double out_rate, int interp)
 
 void gc_audio_set_gain(float g) { g_mix.gain = g; }
 
-int gc_audio_submit_task(const u8* rdram, u32 data_ptr, u32 nsfd)
+int gc_audio_submit_task(const AudioBlock* blocks, u32 nblocks)
 {
-    int n = gc_mixer_render_task(&g_mix, rdram, data_ptr, nsfd, g_scratch, 8192), i;
+    int n = gc_mixer_render_task(&g_mix, blocks, nblocks, g_scratch, 8192), i;
     unsigned wr = atomic_load_explicit(&g_wr, memory_order_relaxed);
     unsigned rd = atomic_load_explicit(&g_rd, memory_order_acquire);
     unsigned room = RING_FRAMES - (wr - rd);
@@ -77,3 +79,22 @@ int gc_audio_buffered(void)
 
 unsigned gc_audio_underruns(void) { return atomic_load(&g_under); }
 unsigned gc_audio_dropped(void) { return atomic_load(&g_drop); }
+
+/* the sample bytes of the engine's caches: the state's address map names them (KSEG0 of the physical address) */
+static const u8* sample_host_bytes(u32 phys, u32 n)
+{
+    (void)n;
+    return (const u8*)nat_map_host(0x80000000u | phys);
+}
+
+static void audio_sink(const AudioTask* task, void* ud)
+{
+    (void)ud;
+    gc_audio_submit_task(task->commands, task->blocks);
+}
+
+void gc_audio_attach(void)
+{
+    gc_mixer_sample_bytes = sample_host_bytes;
+    nat_audio_set_sink(audio_sink, NULL);
+}

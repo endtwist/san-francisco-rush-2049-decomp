@@ -9,14 +9,14 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
+void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output);
 void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux);
 
 void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux)
 {
     AudioState *voice = MX_VOICE(index);
-    hw_volume_calc(MX_ADDR(&voice->value42), MX_ADDR(&voice->value40), volume, pan, span, MX_ADDR(&voice->value44), aux, MX_ADDR(&voice->value46));
+    pp_hw_volume_calc(&voice->value42, &voice->value40, volume, pan, span, &voice->value44, aux, &voice->value46);
 }
 
 PPRet pp_thunk_hwSetVolume(const PPArg *a)

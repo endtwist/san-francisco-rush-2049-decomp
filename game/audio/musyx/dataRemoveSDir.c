@@ -11,6 +11,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataRemoveSDir(u32 records);
 
@@ -21,12 +23,12 @@ s32 pp_dataRemoveSDir(u32 records)
     assert(data_registry_800385A0.sample_dir_count <= MX_COUNT(arr_800385A8));
     for (index = 0; index < data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != records; ++index) {}
     if (index != data_registry_800385A0.sample_dir_count) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         for (following = index + 1; following < data_registry_800385A0.sample_dir_count; ++following) {
             arr_800385A8[following - 1] = arr_800385A8[following];
         }
         data_registry_800385A0.sample_dir_count = data_registry_800385A0.sample_dir_count - 1;
-        hwEnableIrq();
+        pp_hwEnableIrq();
         return 1;
     }
     return 0;

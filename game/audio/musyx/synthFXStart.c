@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_dataGetFX(u16 key);
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
@@ -23,7 +24,7 @@ u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
 {
     u32 result = 4294967295u;
-    const u8 *preset = mxr_from(dataGetFX(identifier));
+    const u8 *preset = mxr_from(pp_dataGetFX(identifier));
     if (preset != NULL) {
         if (first == 255)
             first = preset[6];

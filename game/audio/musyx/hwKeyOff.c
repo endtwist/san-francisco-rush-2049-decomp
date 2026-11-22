@@ -11,8 +11,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
+void pp_hw_env_release(AudioState *audio);
 void pp_hwKeyOff(s32 index);
 
 void pp_hwKeyOff(s32 index)
@@ -23,7 +23,7 @@ void pp_hwKeyOff(s32 index)
         if (voice->held != 0) {
             voice->held = 0;
         } else {
-            hw_env_release(MX_ADDR(voice));
+            pp_hw_env_release(voice);
         }
     }
 }

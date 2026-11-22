@@ -74,7 +74,8 @@ def split_args(s, i):
             depth += 1
         elif c in ')]}':
             if depth == 0:
-                args.append(s[cur:j].strip())
+                if s[cur:j].strip() or args:
+                    args.append(s[cur:j].strip())
                 return args, j + 1
             depth -= 1
         elif c == ',' and depth == 0:

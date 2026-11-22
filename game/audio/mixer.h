@@ -3,17 +3,16 @@
  *
  * Replaces the RSP audio microcode stage (task type 2, ucode 0x8002A050) with
  * a host synthesiser: it reads the voice state the CPU-side MusyX engine
- * wrote into the RDRAM mirror for one audio task (the SFD blocks at the task's
- * data_ptr, layout in musyx_rsp.h) and synthesises directly at the host output
+ * wrote for one audio task (the AudioBlocks of native/types.h that the engine hands to
+ * nat_audio_task_submit) and synthesises directly at the host output
  * rate (e.g. 48 kHz): ADPCM decode of the sample-cache bytes each voice points
- * at (catsrc), resample at the voice pitch with a windowed-sinc interpolator,
+ * at (pieces), resample at the voice pitch with a windowed-sinc interpolator,
  * apply the four per-voice envelope ramps (left, right and the two effect
  * sends) and mix. No RSP command list or DMEM layout is reproduced.
  *
- * Everything is read from the RDRAM image passed in (gc_rdram in the game):
- * the sample bytes are the cache lines the engine streamed from resource 9
- * (samp), the codebooks are the engine's codebook-cache copies. Nothing
- * ROM-derived is compiled in.
+ * The sample bytes are the cache lines the engine streamed from resource 9
+ * (samp), the codebooks are the engine's codebook-cache copies; they are read
+ * through gc_mixer_sample_bytes. Nothing ROM-derived is compiled in.
  *
  * ROM: none (C helper)
  */
@@ -21,6 +20,7 @@
 #define GAMECORE_AUDIO_MIXER_H
 
 #include "../core/core.h"
+typedef struct AudioBlock AudioBlock;   /* native/types.h */
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,15 +53,17 @@ typedef struct {
 
 void gc_mixer_init(GcMixer* m, double out_rate, int interp);
 
-/* Render one SFD block at physical address `sfd` of the big-endian RDRAM
- * image. Writes interleaved float L,R frames (full scale = 1.0) to `out` and
+/* The host pointer of `n` bytes of sample data at the N64 physical address `phys` (ADPCM blocks and codebooks, as the engine's tables hold them).
+ * Set before the first block is rendered (audio_out.c sets it for the game). */
+extern const u8* (*gc_mixer_sample_bytes)(u32 phys, u32 n);
+
+/* Render one block (an AudioBlock of the engine). Writes interleaved float L,R frames (full scale = 1.0) to `out` and
  * returns the frame count (192 at out_rate 0; ~418/419 at 48 kHz). `cap` is
  * the capacity of `out` in frames. */
-int gc_mixer_render_sfd(GcMixer* m, const u8* rdram, u32 sfd, float* out, int cap);
+int gc_mixer_render_block(GcMixer* m, const AudioBlock* blk, float* out, int cap);
 
-/* Render a whole audio task: `nsfd` SFD blocks from data_ptr (OSTask
- * data_ptr / data_size). Returns frames written. */
-int gc_mixer_render_task(GcMixer* m, const u8* rdram, u32 data_ptr, u32 nsfd, float* out, int cap);
+/* Render a whole audio task: `nblocks` blocks from `blocks`. Returns frames written. */
+int gc_mixer_render_task(GcMixer* m, const AudioBlock* blocks, u32 nblocks, float* out, int cap);
 
 #ifdef __cplusplus
 }

@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../sfd_ram.h"
 
 extern long nat_calls[];
 extern const int nat_n;
@@ -99,7 +100,7 @@ static void hook(u32 data, u32 nsfd)
         fwrite(gc_rdram + a, 1, 0xA10, g_sfd);
         voice_chunks(a);
     }
-    int n = gc_mixer_render_task(&g_m22, gc_rdram, data & 0x1FFFFFFFu, nsfd, g_buf, 8192);
+    int n = sfd_ram_render_task(&g_m22, gc_rdram, data & 0x1FFFFFFFu, nsfd, g_buf, 8192);
     wav_put(g_w22, g_buf, n);
     g_n22 += n;
     g_task++;

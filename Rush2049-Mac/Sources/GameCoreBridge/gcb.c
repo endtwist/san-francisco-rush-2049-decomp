@@ -824,7 +824,7 @@ int gcb_step(int flags)
  * nothing produces audio tasks and the output is silence: music and sfx are
  * only as complete as the MusyX engine port. */
 #include "audio/audio_out.h"
-void gcb_audio_init(double rate, int interp) { gc_audio_init(rate, interp); }
+void gcb_audio_init(double rate, int interp) { gc_audio_init(rate, interp); gc_audio_attach(); }
 int  gcb_audio_render(float *out, int frames) { return gc_audio_render(out, frames); }
 void gcb_audio_set_gain(float g) { gc_audio_set_gain(g); }
 int  gcb_audio_buffered(void) { return gc_audio_buffered(); }
@@ -834,13 +834,7 @@ long gcb_audio_tasks(void) { return g_audio_tasks; }
 int  gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd)
 {
     g_audio_tasks++;
-    if (gc_mem_ops) {                    /* the mixer reads an image: the native state composed over the residue (one buffer, reused) */
-        static u8 *img;
-        if (!img) img = (u8 *)malloc(GC_RDRAM_SIZE);
-        mirror_copy(img);
-        return gc_audio_submit_task(img, data_ptr, nsfd);
-    }
-    return gc_audio_submit_task(gc_rdram, data_ptr, nsfd);
+    return gc_audio_submit_sfd(data_ptr, nsfd);
 }
 #include "audio/audio_thread.h"
 static void count_task(u32 data, u32 nsfd) { (void)data; (void)nsfd; g_audio_tasks++; }

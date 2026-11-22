@@ -22,8 +22,8 @@
  * ROM: 0x800E4B58 (2268 bytes)
  * Native: takes the Car; the navigation record is game_car[car->slot_7C6] (CarData). The point index and the path of the car are the high halves of
  * its words nav_point and route (the model holds the words); the route's points are the loader-owned point list behind routes[path].points
- * (8 bytes each: x, y, z, speed, type). The path search, the steering target, the path point walkers, atan2f and the debug text are registry
- * calls that take the navigation record's address.
+ * (8 bytes each: x, y, z, speed, type). The path search, the steering target, the path point walkers, atan2f and the debug text are direct calls
+ * on the car and the navigation record.
  */
 #include <stddef.h>
 #include <math.h>
@@ -42,9 +42,13 @@
 f32 pp_atan2f(f32 y, f32 x);
 
 #undef ai_drive
+#undef path_point_next
+#undef path_point_prev
 #undef text_draw
 #undef text_color_set
 
+s16 path_point_next(s16 point, s16 path);
+s16 path_point_prev(s16 point, s16 path);
 void pp_ai_path_search(s32 flag, Car *car, CarData *nav);
 void pp_ai_steer_target(s32 n_in);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -64,7 +68,7 @@ static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
 
 static s16 next_pt(s16 i, s16 path)
 {
-    return (s16)path_point_next((s32)i, (s32)path);
+    return path_point_next(i, path);
 }
 
 static void path_search(u32 flag, Car *car, CarData *nav)
@@ -107,7 +111,7 @@ void ai_drive(Car *car)
         nav->nav_switch_time = race_clock;
         path_search(0, car, nav);
     } else if (nav->nav_along < 0.0f) {
-        point_set(nav, (s16)path_point_prev((s32)point_of(nav), (s32)path_of(nav)));
+        point_set(nav, path_point_prev(point_of(nav), path_of(nav)));
         path_search(0, car, nav);
     }
     ni = next_pt(point_of(nav), path_of(nav));

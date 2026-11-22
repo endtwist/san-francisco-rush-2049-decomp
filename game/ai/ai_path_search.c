@@ -166,9 +166,3 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
     p2 = ai_route_point(path_of(nav), path_point_next(n1, path_of(nav)));
     nav->cross = (f32)(p2.x - p0.x) * v[1] - v[0] * (f32)(p2.z - p0.z);
 }
-
-/* the registry entry: the car and the navigation record (the block of its game record from nav_along) as addresses */
-void ai_path_search(u32 flag, u32 car, u32 nav)
-{
-    pp_ai_path_search((s32)flag, (Car *)nat_ptr(car), (CarData *)((u8 *)nat_ptr(nav) - offsetof(CarData, nav_along)));
-}

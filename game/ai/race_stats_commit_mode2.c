@@ -30,8 +30,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 
+void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 void pp_race_stats_commit_mode2(void);
 
 static void stat_load(RankWeights *s, const u8 *b)
@@ -140,7 +140,7 @@ void pp_race_stats_commit_mode2(void)
         stat_add(&stats, 0, table, player, record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(rank_weights, table), 1, table, player, record);
-        profile_stats_commit(nat_map_n64(record->handle_48), (u8)refresh);
+        pp_profile_stats_commit((ProfileRef *)record->handle_48, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
     }
 }
 

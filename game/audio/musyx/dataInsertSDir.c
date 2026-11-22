@@ -13,6 +13,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataInsertSDir(SampleRecord *records, u32 base);
 
@@ -33,7 +35,7 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
                 entry++;
             }
             entry = records;
-            hwDisableIrq();
+            pp_hwDisableIrq();
             arr_800385A8[data_registry_800385A0.sample_dir_count].records = MX_ADDR(records);
             arr_800385A8[data_registry_800385A0.sample_dir_count].base = base;
             arr_800385A8[data_registry_800385A0.sample_dir_count].count = count;
@@ -42,7 +44,7 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
                 entry++;
             }
             data_registry_800385A0.sample_dir_count = data_registry_800385A0.sample_dir_count + 1;
-            hwEnableIrq();
+            pp_hwEnableIrq();
             return 1;
         }
         return 0;

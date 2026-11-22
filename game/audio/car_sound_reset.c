@@ -10,8 +10,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
+void pp_car_sounds_stop(Car *car);
 void pp_car_sound_reset(s16 arg0);
 
 void pp_car_sound_reset(s16 arg0)
@@ -19,7 +19,7 @@ void pp_car_sound_reset(s16 arg0)
     Car *car = &cars[arg0];
 
     car->selected = 0;
-    car_sounds_stop(nat_map_n64(car));
+    pp_car_sounds_stop(car);
     car->wheel_b = 0.0f;
     car->wheel_c = 0.0f;
     car->wheel_d = 0.0f;

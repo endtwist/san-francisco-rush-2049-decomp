@@ -31,6 +31,16 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_audio_options_exit(void);
+void pp_audio_options_title_box_set(void);
+void pp_audio_options_anim(void);
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_play(s32 arg0);
+void pp_audio_options_setup(void);
+void pp_music_start_selected(s32 mode);
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+SndCmdSlot * pp_snd_cmd_alloc(void);
 void pp_snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_pause_panel_setup(s32 kind);
@@ -46,8 +56,8 @@ static void sound_cmd_post_kind1(void)
     u32 msg;
     SndCmdSlot *cmd;
     rom_osRecvMesg(0x80142728u, 0, 1);
-    msg = (u32)snd_cmd_alloc();
-    cmd = (SndCmdSlot *)nat_map_host(msg);
+    cmd = pp_snd_cmd_alloc();
+    msg = nat_map_n64(cmd);
     cmd->kind = 1;
     rom_osSendMesg(0x80142728u, 0, 0);
     rom_osSendMesg(0x801427A8u, msg, 0);
@@ -57,12 +67,12 @@ static void sound_cmd_post_kind1(void)
 static void song_start(void)
 {
     if (audio_options.song < 12) {
-        sync_entry_register(audio_options.song, 1);
+        pp_sync_entry_register(audio_options.song, 1);
     } else if (audio_options.song == 12) {
         if (gstate & AUDIO_DEBUG_MASK)
-            sync_entry_register(6, 1);
+            pp_sync_entry_register(6, 1);
         else
-            music_start_selected(0);
+            pp_music_start_selected(0);
     }
 }
 
@@ -78,9 +88,9 @@ void pp_audio_options_input(void)
     else
         pad = NAT_AT(unk_80156998, unk_8015698C);
     if (audio_options.open == 0)
-        audio_options_setup();
+        pp_audio_options_setup();
     if (pad & 5) {
-        menu_input_sound_play(pad);
+        pp_menu_input_sound_play(pad);
         audio_options.leave_state = 2;
     } else if (pad & 2) {
         if (audio_options.selected_row == 2) {
@@ -90,7 +100,7 @@ void pp_audio_options_input(void)
         }
     } else if (pad & 3072) {
         step = (pad & 1024) ? -1 : 1;
-        menu_input_sound_updown(pad);
+        pp_menu_input_sound_updown(pad);
         row = audio_options.selected_row + step;
         audio_options.selected_row = row;
         if (row >= 4) {
@@ -106,7 +116,7 @@ void pp_audio_options_input(void)
         }
     } else if (pad & 12288) {
         step = (pad & 4096) ? -1 : 1;
-        menu_input_sound_leftright(pad);
+        pp_menu_input_sound_leftright(pad);
         switch (audio_options.selected_row) {
         case 0:
             options.sfx_volume = (s8)(options.sfx_volume + step);
@@ -146,15 +156,15 @@ void pp_audio_options_input(void)
             break;
         }
     }
-    audio_options_anim();
+    pp_audio_options_anim();
     if (gstate & AUDIO_TITLE_MASK) {
         if ((NAT_AT(pads, unk_8015698C).connected == 0) != audio_options.controller_flag) {
             audio_options.controller_flag = (s8)(pads[unk_8015698C].connected == 0);
-            audio_options_title_box_set();
+            pp_audio_options_title_box_set();
         }
     }
     if (abort_flag != 0) {
-        audio_options_exit();
+        pp_audio_options_exit();
         if (gstate & AUDIO_DEBUG_MASK) {
             gstate_next = 4;
             return;
@@ -163,7 +173,7 @@ void pp_audio_options_input(void)
         return;
     }
     if (audio_options.leave_state != 0) {
-        audio_options_exit();
+        pp_audio_options_exit();
         if (gstate & AUDIO_DEBUG_MASK) {
             gstate_next = 16;
             return;

@@ -69,6 +69,9 @@ s32 gc_audio_ai_step(void);
  * otherwise return -1 (not handled). */
 s32 gc_audio_sp_task_start(u32 task_vaddr);
 
+/* Synthesise `nsfd` SFD blocks at the physical address `data` of the emulated memory through the mixer; returns the frames queued. */
+s32 gc_audio_submit_sfd(u32 data, u32 nsfd);
+
 /* Scaffolding until the scheduler thread runs natively: drain the scheduler task queue
  * (sc + 0x78) and the matching wake-up (0x29E on sc + 0x40); run every audio task through
  * gc_audio_sp_task_start and send its done message (task +0x54 to task +0x50). Non-audio

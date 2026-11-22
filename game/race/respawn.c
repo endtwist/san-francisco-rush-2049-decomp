@@ -30,6 +30,7 @@
  * (unk_80124184 .. unk_8012419C, far_124190, maxspd) under the names of their use, the lui immediates (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
  */
 #include <math.h>
+#include <stdlib.h>
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -39,6 +40,8 @@
 #include "native/nat_thunk_b6.h"
 #include "native/nat_track_b6.h"
 #include "rom_calls.h"
+#include "race/race.h"
+s32 pp_viDeadlinePassed(void);
 #undef race_respawn_place
 #undef mat3_copy
 #undef matrix_heading
@@ -46,8 +49,13 @@
 #undef make_quat_from_uvs
 #undef vec3_mul_mat3
 #undef car_route_marker_init
+#undef car_orient_on_path
+#undef path_nearest_point
+#undef path_dist_to_section
+#undef path_pos_advance
 
 void race_respawn_place(Car *car);
+void race_passed_checkpoint(Car *car, f32 t);
 void pp_syminit(Car *car);
 void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
 void car_route_marker_init(const Car *car, s16 point);
@@ -56,6 +64,86 @@ void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3]);
 void mat3_copy(const f32 *src, f32 *dst);
 void make_quat_from_uvs(const f32 (*m)[3], f32 *q);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);
+s16 path_nearest_point(const RoadPointV *pos, const RoadPointV *points, s32 count);
+s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
+void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance);
+float gc_rom_sinf(float x);   /* libultra __sinf, __cosf (physics/helpers.c) */
+float gc_rom_cosf(float x);
+
+#define ROAD_LIST_N 256     /* the points of a road descriptor's list gathered for the orientation (the code reads the lists of other descriptors without their counts) */
+#define ROUTE_SET_N 1024    /* the 8-byte points of a route set gathered for the orientation */
+#define ROUTE_PTS_N 816     /* the 6-byte points of the route block (4,896 bytes) */
+
+_Static_assert(offsetof(Car, resurrect_uvs_22) == offsetof(Car, resurrect_uvs_00) + 8 * sizeof(f32) && offsetof(Car, resurrect_uvs_12) == offsetof(Car, resurrect_uvs_00) + 5 * sizeof(f32),
+               "the orientation block is not nine consecutive floats");
+
+/* The track functions take the loaded road as gathered views (typed arrays copied from the loader-owned blob), as their registry entries gather them. */
+
+/* the orientation of the car's block on point `idx` of path `path`: mode 0 reads the route set `path`, any other mode the arena node `path`, path < 0 the route block */
+static void orient_on_path(Car *car, s32 mode, s32 idx, s32 path)
+{
+    RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
+    RoadPointV *set = NULL;
+    RoadView road = { 0, NULL };
+
+    if (path >= 0 && mode == 0) {
+        set = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 4)].points), ROUTE_SET_N, 8);
+    } else if (path >= 0) {
+        s32 b;
+
+        nt_road_gather(&road, 1, 256);
+        for (b = 0; b < road.count; b++) {
+            u32 lp = nt_word(nat_map_n64(road_graph.branches) + 16u * (u32)b + 12u);
+
+            if (lp != 0) {
+                free((void *)road.branch[b].points);
+                road.branch[b].points = nt_get_points(lp, ROAD_LIST_N);
+            }
+        }
+    }
+    car_orient_on_path(mode, idx, path, (f32 (*)[3])&car->resurrect_uvs_00, rpts, set, &road);
+    if (road.branch)
+        nt_road_free(&road);
+    free(set);
+    free(rpts);
+}
+
+/* the point of route set 0 nearest to the point (x, y, z) */
+static s16 nearest_route_point(s32 x, s32 y, s32 z)
+{
+    s32 count = route_count(0);
+    RoadPointV pos;
+    RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(0, 6)].points), count, 8);
+    s16 found;
+
+    pos.x = (s16)x;
+    pos.y = (s16)y;
+    pos.z = (s16)z;
+    found = path_nearest_point(&pos, pts, count);
+    free(pts);
+    return found;
+}
+
+static s32 dist_to_section(s32 mode, s32 path, s32 point, s32 sec)
+{
+    RoadView road;
+    s32 d;
+
+    nt_road_gather(&road, 0, 256);
+    d = path_dist_to_section(&road, mode, path, point, sec);
+    nt_road_free(&road);
+    return d;
+}
+
+static void pos_advance(s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance)
+{
+    RoadView road;
+
+    nt_road_gather(&road, 0, 256);
+    path_pos_advance(&road, mode, segment, distance, increment, out_segment, out_distance);
+    nt_road_free(&road);
+}
 
 /* the rodata floats of the placement, by use */
 #define ATTRACT_START_SPEED_SCALE  unk_80124184.unk_0_0_   /* attract: route speed * this / 2 */
@@ -111,11 +199,6 @@ static void node_point(const RoadBranch *br, s32 idx, s32 *x, s32 *y, s32 *z)
     *z = nt_get_s16(a + 4);
 }
 
-static u32 node_point_addr(const RoadBranch *br, s32 idx)
-{
-    return nat_map_n64(br->pts) + (u32)idx * 6u;
-}
-
 /* point idx of route set `route` (8-byte entries: x, y, z, speed) */
 static void route_point(s32 route, s32 idx, s32 *x, s32 *y, s32 *z)
 {
@@ -139,8 +222,8 @@ static u16 polygon_flags(u32 poly)
 
 static void checkpoint(Car *car)
 {
-    if (viDeadlinePassed() == 0)
-        rom_race_passed_checkpoint(nat_map_n64(car), car->clock);
+    if (pp_viDeadlinePassed() == 0)
+        race_passed_checkpoint(car, car->clock);
 }
 
 /* race_respawn_place @ 0x800D3B28 */
@@ -241,14 +324,14 @@ void race_respawn_place(Car *car)
                 blocked = 1;
             } else {
                 pp_matrix_heading(&car->resurrect_uvs_00, &head2);
-                s = rom_sinf(head + head2);
-                c = rom_cosf(head + head2);
+                s = gc_rom_sinf(head + head2);
+                c = gc_rom_cosf(head + head2);
                 mat3_rot02(-s, c, (f32 (*)[3])&car->resurrect_uvs_00);
                 blocked = 0;
             }
         } else {
-            s = rom_sinf(head);
-            c = rom_cosf(head);
+            s = gc_rom_sinf(head);
+            c = gc_rom_cosf(head);
             /* the orientation block becomes the identity (c_identity) */
             car->resurrect_uvs_00 = 1.0f; car->resurrect_uvs_01 = 0.0f; car->resurrect_uvs_02 = 0.0f;
             car->resurrect_uvs_10 = 0.0f; car->resurrect_uvs_11 = 1.0f; car->resurrect_uvs_12 = 0.0f;
@@ -274,8 +357,6 @@ void race_respawn_place(Car *car)
         f32 spd;
         s32 dist;
         s32 nxc;
-        u32 cell_node2;
-        u32 cell_idx2;
 
         car->done_a = 0;
         rec->pl_active = car->done_a;
@@ -294,7 +375,7 @@ void race_respawn_place(Car *car)
                 node_point(&nat_road_table()->b[node], idx, &x, &y, &z);
                 place_at(car, x, y, z);
                 car->speed = 0;
-                car_orient_on_path(1, idx, node, nat_map_n64(&car->resurrect_uvs_00));
+                orient_on_path(car, 1, idx, node);
                 car->enabled = 0;
                 car->grid_pos_z = 0.0f;
                 car->flags = car->flags & ~0x10u;
@@ -340,11 +421,20 @@ void race_respawn_place(Car *car)
         } else if (car->speed < 0) {
             car->speed = 1;
         } else if (arena) {
-            u32 pt = node >= 0 ? node_point_addr(&nat_road_table()->b[nat_idx(node, 1916)], idx)
-                               : nat_map_n64(&nat_route_pts()->pts[nat_idx(idx, 816)]);
-            u32 sec = path_nearest_point(pt, 0);
+            s32 px, py, pz;
+            s32 sec;
 
-            car->speed = pp_f2i_s32(route_speed(0, (s32)sec) * ARENA_START_SPEED_SCALE);
+            if (node >= 0) {
+                node_point(&nat_road_table()->b[nat_idx(node, 1916)], idx, &px, &py, &pz);
+            } else {
+                const RoadPoint *rp = &nat_route_pts()->pts[nat_idx(idx, 816)];
+
+                px = rp->x;
+                py = rp->y;
+                pz = rp->z;
+            }
+            sec = (u32)(s32)nearest_route_point(px, py, pz);
+            car->speed = pp_f2i_s32(route_speed(0, sec) * ARENA_START_SPEED_SCALE);
         } else {
             car->speed = pp_f2i_s32(route_speed(node, idx) * ROUTE_START_SPEED_SCALE);
         }
@@ -356,17 +446,13 @@ void race_respawn_place(Car *car)
         dist = pp_f2i_s32(spd * scale * gap / 20.0f);
         nxc = car->next_cp;
         if (cp_hdr.finish_checkpoint == nxc && total_laps == car->laps_7E8 + 1 && !mode_is(game_mode, 1, 4, 6, 5)) {
-            s32 left = path_dist_to_section(arena, node, idx, nxc) / 2;
+            s32 left = dist_to_section(arena, node, idx, nxc) / 2;
 
             if (left < dist) dist = left;        /* never past the finish line */
         }
         node2 = 0;
         idx2 = 0;
-        cell_node2 = nat_local_addr(&node2, sizeof node2);
-        cell_idx2 = nat_local_addr(&idx2, sizeof idx2);
-        path_pos_advance(arena, node, idx, dist, cell_node2, cell_idx2);
-        nat_local_release(&node2);
-        nat_local_release(&idx2);
+        pos_advance(arena, node, idx, dist, &node2, &idx2);
         if (node2 >= 0) {
             if (arena) {
                 s32 x, y, z;
@@ -401,7 +487,7 @@ void race_respawn_place(Car *car)
             }
         }
         if (!mode_is(game_mode, 1, 6, 4, 5)) car->speed = 58;
-        car_orient_on_path(arena, idx2, node2, nat_map_n64(&car->resurrect_uvs_00));
+        orient_on_path(car, arena, idx2, node2);
         if (arena) {
             s32 m;
 

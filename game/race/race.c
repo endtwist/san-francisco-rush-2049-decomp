@@ -31,7 +31,7 @@
  * cp_hdr; the road is route_pts->pts[] (the main road, map_net nodes) and road_graph.branches->b[] (each branch has its own points). The frame arrays of
  * the ROM (the sort lists and the times of the ranking functions) are locals of the size of the car table; an index past it is a fault. The other
  * subsystems' functions the hooks stand for (race_hooks, set by the host: sound, banner, time text, music) keep their trampolines; the branch remap is a
- * direct call. race_passed_checkpoint and race_record_init keep their address arguments for the registry's hand adapters and map them to the records.
+ * direct call. race_passed_checkpoint and race_record_init take the car and its race record; the registry's hand adapters map their address arguments to them.
  *
  * dc-direct: 0x800D3430=race/branch.c, 0x800B9F60=race/race_road_next.c, 0x800CF604=race/race_car_tracked.c
  */
@@ -49,6 +49,9 @@
 #undef race_branch_remap
 
 RaceHooks race_hooks;
+
+void race_passed_checkpoint(Car *car, f32 t);
+void pp_race_record_init(Car *car, CarData *rec);
 
 #define CARS 6                  /* car records and slots of a race */
 #define KIND_LOCAL_HUMAN 6      /* SlotStatus.kind_7 of a local player's slot */
@@ -290,7 +293,7 @@ void race_split_time(s32 slot, f32 t)
 
 /* ---- 0x800D24C8 race_passed_checkpoint (1120 B) --------------------------
  * `car` crossed the plane of its next checkpoint at race time t. */
-static void passed_checkpoint(Car *car, f32 t)
+void race_passed_checkpoint(Car *car, f32 t)
 {
     s16 last, slot;
     s32 lapped = 0;
@@ -373,12 +376,6 @@ static void passed_checkpoint(Car *car, f32 t)
     }
 }
 
-/* the registry's entry: car is the N64 address of the car record */
-void race_passed_checkpoint(u32 car, f32 t)
-{
-    passed_checkpoint((Car *)nat_ptr(car), t);
-}
-
 /* ---- 0x800F8EC8 race_check_checkpoints (1024 B) --------------------------
  * Per tick: odometer, checkpoint plane crossing (radius test in x/z, crossing
  * time interpolated inside the tick), then distance/placing and the "you are
@@ -433,7 +430,7 @@ void race_check_checkpoints(void)
                     f32 frac = dot / (dot - NAT_AT(prev_dot, i));
                     f32 t = rec->time_4 - tick_dt * frac;
 
-                    passed_checkpoint(car, t);
+                    race_passed_checkpoint(car, t);
                 }
             }
             prev_dot[i] = dot;
@@ -734,12 +731,6 @@ void pp_race_record_init(Car *car, CarData *rec)
     rec->branch = -1;
     rec->node = 0;
     rec->mainnode = 0;
-}
-
-/* the registry's entry: car and rec are the N64 addresses of the car and its record */
-void race_record_init(u32 car, u32 rec)
-{
-    pp_race_record_init((Car *)nat_ptr(car), (CarData *)nat_ptr(rec));
 }
 
 /* ---- race clock fragment of 0x800E6AF8 ----------------------------------- */

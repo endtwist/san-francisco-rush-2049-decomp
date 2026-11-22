@@ -12,6 +12,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataRemoveCurve(u16 id);
 
@@ -20,7 +22,7 @@ s32 pp_dataRemoveCurve(u16 id)
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry_800385A0.curve_count, curve_table);
-    hwDisableIrq();
+    pp_hwDisableIrq();
     for (i = 0; i < data_registry_800385A0.curve_count && id != curve_table[i].id; i++) {}
     if (i != data_registry_800385A0.curve_count) {
         curve_table[i].references = (u16)(curve_table[i].references - 1);
@@ -29,11 +31,11 @@ s32 pp_dataRemoveCurve(u16 id)
                 curve_table[j - 1] = curve_table[j];
             }
             data_registry_800385A0.curve_count = data_registry_800385A0.curve_count - 1;
-            hwEnableIrq();
+            pp_hwEnableIrq();
             return 1;
         }
     }
-    hwEnableIrq();
+    pp_hwEnableIrq();
     return 0;
 }
 

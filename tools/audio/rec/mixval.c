@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include "../../../game/audio/mixer.h"
 #include "voicesel.h"
+#include "../sfd_ram.h"
 
 extern double gc_mixer_center_bias;
 extern uint32_t gc_mixer_voice_mask;
@@ -88,15 +89,15 @@ int main(int argc, char** argv)
         if (tn < first) {
             /* keep the mixer's cross-subframe state warm */
             float tmp[2 * 8192];
-            gc_mixer_render_task(&m, g_ram, dptr, dsz, tmp, 8192);
-            if (wh) gc_mixer_render_task(&hi, g_ram, dptr, dsz, tmp, 8192);
+            sfd_ram_render_task(&m, g_ram, dptr, dsz, tmp, 8192);
+            if (wh) sfd_ram_render_task(&hi, g_ram, dptr, dsz, tmp, 8192);
             continue;
         }
         if (tn >= first + count) break;
         ntask++;
         if (wh) {
             float ho[2 * 8192];
-            int hn = gc_mixer_render_task(&hi, g_ram, dptr, dsz, ho, 8192);
+            int hn = sfd_ram_render_task(&hi, g_ram, dptr, dsz, ho, 8192);
             for (int i = 0; i < 2 * hn; i++) {
                 double y = ho[i] * 32768.0;
                 int16_t q = (int16_t)(y > 32767 ? 32767 : y < -32768 ? -32768 : lrint(y));
@@ -106,7 +107,7 @@ int main(int argc, char** argv)
         }
         for (uint32_t s = 0; s < dsz && s < outn; s++) {
             float o[2 * 512];
-            int n = gc_mixer_render_sfd(&m, g_ram, dptr + s * 0xA10, o, 512);
+            int n = sfd_ram_render_sfd(&m, g_ram, dptr + s * 0xA10, o, 512);
             if (n != 192) { fprintf(stderr, "n=%d\n", n); return 2; }
             const uint8_t* rb = outb[s];
             double lxy = 0, lxx = 0, lyy = 0;

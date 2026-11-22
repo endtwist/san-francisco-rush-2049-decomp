@@ -26,8 +26,16 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "audio/snd_layer.h"
 #include "rom_calls.h"
 void pp_snd_free(s32 h);
+void pp_voice_release(s32 h);
+void pp_snd_volume_set(s32 h, f32 opacity);
+void pp_entity_hierarchy_update(s32 h, f32 value);
+s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
+void pp_car_engine_sound_update(Car *vehicle);
+void rf_car_surface_layers(Car *car);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 void pp_car_sound_update(Car *model);
@@ -51,21 +59,21 @@ static void layer_set(arr_80140640_t *state, f32 level, f32 style)
 {
     if (level != state->level) {
         state->level = level;
-        snd_volume_set(state->handle, level);
+        pp_snd_volume_set(state->handle, level);
     }
     if (style != state->style) {
         state->style = style;
-        entity_hierarchy_update(state->handle, style);
+        pp_entity_hierarchy_update(state->handle, style);
     }
 }
 
 static void layer_stop(arr_80140640_t *e, s32 mode)
 {
     if (mode == 2)
-        snd_free(e->handle);
+        pp_snd_free(e->handle);
     else
-        voice_release(e->handle);
-    snd_layer_state_init(nat_map_n64(e));
+        pp_voice_release(e->handle);
+    snd_layer_reset(snd_layer_wheel(e));
 }
 
 void pp_car_sound_update(Car *model)
@@ -87,7 +95,7 @@ void pp_car_sound_update(Car *model)
     NAT_AT(arr_8010FFCC, original_slot) = 1;
     if (!NAT_AT(sfx_ready, original_slot))
         return;
-    car_engine_sound_update(nat_map_n64(model));
+    pp_car_engine_sound_update(model);
     slot = model->slot_7C6;
     if (model->kind == 2) {
         style = 0.5f;
@@ -106,7 +114,7 @@ void pp_car_sound_update(Car *model)
             if (model->kind == 2)
                 entry->handle = (s32)pp_snd_play(36, (s32)model->slot_7C6, 2, 2);
             else
-                entry->handle = (s32)voice_play_3d(nat_map_n64(model->RWR), nat_map_n64(&unk_801141B0), 4.0e2f, 0.0f, 1.0f, 0.0f, 36, slot, 0, 130);
+                entry->handle = (s32)pp_voice_play_3d(model->RWR, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, 36, slot, 0, 130);
         }
         if (entry->handle != -1) {
             if (level <= 0.0f) {
@@ -118,13 +126,13 @@ void pp_car_sound_update(Car *model)
                     entry->style = style;
                 else
                     style = -2.0f;
-                voice_position_set(entry->handle, nat_map_n64(model->RWR), nat_map_n64(&unk_801141B0), level, style);
+                pp_voice_position_set(entry->handle, model->RWR, 0, level, style);
             }
         }
     }
     if (model->kind != 2)
         return;
-    rom_rf_car_surface_layers(nat_map_n64(model));
+    rf_car_surface_layers(model);
     car_impact_feedback(nat_map_n64(model));
     if (timer_sec < NAT_AT(arr_80110020, original_slot))
         NAT_AT(arr_80110020, original_slot) = 0.0f;

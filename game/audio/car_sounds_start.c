@@ -22,9 +22,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include "audio/snd_layer.h"
 
 void pp_car_sounds_start(Car *vehicle);
+void pp_impact_state_reset(s16 slot);
+u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
+s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 
 void pp_car_sounds_start(Car *vehicle)
 {
@@ -37,24 +40,23 @@ void pp_car_sounds_start(Car *vehicle)
     set->definition = &NAT_AT(car_snd_defs, vehicle->category);
     for (i = 0; i < 2; i++) {
         s32 object;
-        snd_layer_state_init(nat_map_n64(&set->handle[i]));
+        snd_layer_reset(snd_layer_engine(set, i));
         object = set->definition->object[i];
         if (object != -1) {
             if (vehicle->kind == 2)
-                set->handle[i] = (s32)snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f);
+                set->handle[i] = (s32)pp_snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f);
             else
-                set->handle[i] = (s32)voice_play_3d(nat_map_n64(&unk_801141B0), nat_map_n64(&unk_801141B0), 4.0e2f, 0.0f, 1.0f, 0.0f, object,
+                set->handle[i] = (s32)pp_voice_play_3d((const f32 *)&unk_801141B0, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, object,
                                                     player, 0, 128);
         }
     }
-    snd_layer_state_init(nat_map_n64(&set->extra_handle));
-    snd_layer_state_init(nat_map_n64(&NAT_AT(arr_80140640, player)));
+    snd_layer_reset(snd_layer_extra(set));
+    snd_layer_reset(snd_layer_wheel(&NAT_AT(arr_80140640, player)));
     if (player < 4) {
-        snd_layer_state_init(nat_map_n64(&NAT_AT(layers, player).handle[0]));
-        snd_layer_state_init(nat_map_n64(&NAT_AT(layers, player).handle[1]));
-        snd_layer_state_init(nat_map_n64(&NAT_AT(layers, player).handle[2]));
+        for (i = 0; i < 3; i++)
+            snd_layer_reset(snd_layer_impact(&NAT_AT(layers, player), i));
         NAT_AT(impact_snd_handle, player) = -1;
-        impact_state_reset(player);
+        pp_impact_state_reset(player);
         NAT_AT(arr_801407E0, player) = -1;
         NAT_AT(arr_801407C0, player) = -1;
     }

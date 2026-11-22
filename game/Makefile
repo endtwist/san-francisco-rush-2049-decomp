@@ -22,7 +22,7 @@ CSTD   ?= -std=c11
 # -ffp-contract=off: the N64 FPU has no FMA; keep single-precision rounding
 # identical to the ROM (bit-exact fixtures depend on it).
 CFLAGS ?= -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-but-set-variable
-CFLAGS += $(CSTD) -ffp-contract=off -I$(ROOT) -I$(ROOT)/core
+CFLAGS += $(CSTD) -ffp-contract=off -I$(ROOT) -I$(ROOT)/core -I$(ROOT)/runtime
 
 # the library's sources: lib.mk (LIB_SRCS, tree-relative). The subsystem directories also hold the ported
 # functions (runtime/Makefile builds those into libgamecore_ported.a), so this is a list, not a glob.

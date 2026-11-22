@@ -15,6 +15,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
 
@@ -24,7 +26,7 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
     s32 j;
     arr_8003CE20_t *entry;
     MX_CHECK_COUNT(data_registry.layer_count, arr_8003CE20);
-    hwDisableIrq();
+    pp_hwDisableIrq();
     for (i = 0; i < data_registry.layer_count && arr_8003CE20[i].id < id; ++i) {}
     if (i < data_registry.layer_count) {
         entry = &arr_8003CE20[i];
@@ -35,12 +37,12 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
                 }
                 data_registry.layer_count = data_registry.layer_count + 1;
             } else {
-                hwEnableIrq();
+                pp_hwEnableIrq();
                 return 0;
             }
         } else {
             entry->references = (u16)(entry->references + 1);
-            hwEnableIrq();
+            pp_hwEnableIrq();
             return 0;
         }
     } else if (data_registry.layer_count < 256) {
@@ -48,14 +50,14 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
         entry = &arr_8003CE20[i];
         data_registry.layer_count = data_registry.layer_count + 1;
     } else {
-        hwEnableIrq();
+        pp_hwEnableIrq();
         return 0;
     }
     entry->payload = payload;
     entry->id = id;
     entry->parameter = parameter;
     entry->references = 1;
-    hwEnableIrq();
+    pp_hwEnableIrq();
     return 1;
 }
 

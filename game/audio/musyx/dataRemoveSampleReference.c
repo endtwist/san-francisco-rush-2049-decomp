@@ -12,7 +12,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
+
+void pp_hwRemoveSample(const void *descriptor, const void *data);
 s32 pp_dataRemoveSDir(u32 records);
 
 s32 pp_dataRemoveSampleReference(u16 id);
@@ -32,7 +33,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
                 found = 1;
                 resource->references = (u16)(resource->references - 1);
                 if (resource->references == 0) {
-                    hwRemoveSample(MX_ADDR(&resource->frequency), resource->offset);
+                    pp_hwRemoveSample(&resource->frequency, NULL);   /* the hardware layer keeps no sample state: the call has no effect */
                 }
             }
             if (resource->references != 0) {

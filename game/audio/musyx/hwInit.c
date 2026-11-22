@@ -12,17 +12,20 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
+void pp_hw_lock_init(void);
+void pp_hw_ai_init(u32 *frequency);
+void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode);
+u8 pp_hw_flags_to_mode(u32 flags);
 
 s32 pp_hwInit(u32 frequency, u16 count, u16 size, u32 flags);
 
 s32 pp_hwInit(u32 frequency, u16 count, u16 size, u32 flags)
 {
     hw.ai_paused = 0;
-    hw_lock_init();
+    pp_hw_lock_init();
     hw.ai_ring_24 = (u8)((flags & 1048576) != 0);
-    hw_ai_init(frequency);
-    hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
+    pp_hw_ai_init(&frequency);
+    pp_hw_init_common(&frequency, count, size, pp_hw_flags_to_mode(flags));
     return 0;
 }
 

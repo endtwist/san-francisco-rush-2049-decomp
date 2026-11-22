@@ -14,6 +14,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 s32 pp_dataInsertKeymap(u16 id, u32 payload);
 
@@ -21,7 +23,7 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
 {
     s32 i;
     s32 j;
-    hwDisableIrq();
+    pp_hwDisableIrq();
     for (i = 0; i < data_registry.keymap_count && arr_8003C618[i].id < id; i++) {}
     if (i < data_registry.keymap_count) {
         if (arr_8003C618[i].id != id) {
@@ -32,12 +34,12 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
                 }
                 data_registry.keymap_count = data_registry.keymap_count + 1;
             } else {
-                hwEnableIrq();
+                pp_hwEnableIrq();
                 return 0;
             }
         } else {
             arr_8003C618[i].references = (u16)(arr_8003C618[i].references + 1);
-            hwEnableIrq();
+            pp_hwEnableIrq();
             return 0;
         }
     } else {
@@ -45,14 +47,14 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
             MX_CHECK(data_registry.keymap_count, arr_8003C618);
             data_registry.keymap_count = data_registry.keymap_count + 1;
         } else {
-            hwEnableIrq();
+            pp_hwEnableIrq();
             return 0;
         }
     }
     arr_8003C618[i].payload = payload;
     arr_8003C618[i].id = id;
     arr_8003C618[i].references = 1;
-    hwEnableIrq();
+    pp_hwEnableIrq();
     return 1;
 }
 

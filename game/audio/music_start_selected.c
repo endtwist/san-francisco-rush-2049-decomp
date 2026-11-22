@@ -43,7 +43,7 @@ void pp_music_start_selected(s32 mode)
     amount = mode ? 1.0f : unk_801241A8;
     pp_snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
     if (options.song == 12)
-        sync_entry_register(selected, 1);
+        pp_sync_entry_register(selected, 1);
     else if (options.song < 12)
         pp_sync_entry_register((s32)options.song, 1);
 }
