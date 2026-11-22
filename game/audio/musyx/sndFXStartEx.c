@@ -1,7 +1,7 @@
 /*
  * sndFXStartEx — MusyX API: starts a sound effect.
  *
- * When the engine is running, calls synthFXStart() under the engine lock
+ * When the engine is running, calls synthFXStart under the engine lock
  * with the effect id, volume and pan (255 selects the effect's own default)
  * and returns the new voice id, or -1.
  *

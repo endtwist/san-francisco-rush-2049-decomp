@@ -1,6 +1,6 @@
 /*
- * hw_init_common — MusyX hardware layer: setup shared by hwInit() and
- * hw_reinit().
+ * hw_init_common — MusyX hardware layer: setup shared by hwInit and
+ * hw_reinit.
  *
  * Limits the voice count to 32, clears the task-pending flag (0x800382CD),
  * allocates the voices, the DMA request list and caches and the delay

@@ -1,6 +1,6 @@
 /*
  * inpGetSurPanning — MusyX input layer: returns a voice's surround panning
- * input (default controller 131), evaluated through synth_input_eval().
+ * input (default controller 131), evaluated through synth_input_eval.
  *
  * ROM: 0x80021468 (32 bytes)
  */

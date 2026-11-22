@@ -8,11 +8,11 @@
  * program change, with velocity 1 a controller 130 change, and with velocity
  * bit 7 set a controller change (controller = velocity & 127, value = key &
  * 127), except controller 104, which is the crossfade sync marker: it runs
- * the stored crossfade request, if any, with seqCrossFade(). Anything else
+ * the stored crossfade request, if any, with seqCrossFade. Anything else
  * is a note: unless the track is disabled in the 64-bit enable mask, key and
  * velocity are offset by the track's transpose and velocity offset and
  * clamped to 0..127, and a note node is allocated and the voice started with
- * synthStartSound() on the channel's current program; the note's key-off
+ * synthStartSound on the channel's current program; the note's key-off
  * deadline is the event time plus the note length. Returns non-zero if any
  * track still has events.
  *

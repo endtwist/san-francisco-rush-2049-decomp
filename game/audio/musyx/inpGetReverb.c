@@ -1,6 +1,6 @@
 /*
  * inpGetReverb — MusyX input layer: returns a voice's reverb (aux send)
- * input (default controller 91), evaluated through synth_input_eval().
+ * input (default controller 91), evaluated through synth_input_eval.
  *
  * ROM: 0x80021528 (32 bytes)
  */

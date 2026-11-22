@@ -3,14 +3,14 @@
  *
  * `packed` holds the macro id in its top 16 bits and the priority and
  * voice-allocation arguments below that. Looks the macro up with
- * pp_dataGetMacro() and allocates a voice with voiceAllocate(); both must
+ * pp_dataGetMacro() and allocates a voice with voiceAllocate; both must
  * succeed, otherwise the result is 0xFFFFFFFF. The voice state is reset and
  * filled in: program counter at `offset` commands into the macro, key,
  * volume, pan, group, allocation, age 0x75300000 with speed 1024, and the
  * identifier (macro id << 16 | key << 8 | voice index). A key with bit 7 set
  * marks an external voice: it gets its own controller row (set 255, channel
- * = voice index), reset with inpResetMidiCtrl(); otherwise `channel` and
- * `set` are used. Returns a new public voice id from vidMakeNew() if `start`
+ * = voice index), reset with inpResetMidiCtrl; otherwise `channel` and
+ * `set` are used. Returns a new public voice id from vidMakeNew if `start`
  * is set, else the raw identifier.
  *
  * ROM: 0x80024988 (616 bytes)

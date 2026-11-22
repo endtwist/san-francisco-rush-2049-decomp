@@ -1,8 +1,8 @@
 /*
- * hw_reinit — MusyX hardware layer: hwInit() without starting the AI thread.
+ * hw_reinit — MusyX hardware layer: hwInit without starting the AI thread.
  *
- * Creates the engine lock, changes the DAC rate with hw_ai_set_frequency()
- * and runs hw_init_common(). Always returns 0. Used when the engine is
+ * Creates the engine lock, changes the DAC rate with hw_ai_set_frequency
+ * and runs hw_init_common. Always returns 0. Used when the engine is
  * restarted at another rate.
  *
  * ROM: 0x80014434 (84 bytes)

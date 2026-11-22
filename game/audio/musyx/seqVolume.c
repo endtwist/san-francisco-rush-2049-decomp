@@ -1,7 +1,7 @@
 /*
  * seqVolume — MusyX sequencer: sets or fades a sequence's volume.
  *
- * For a running sequence calls synthVolume() for its volume group with the
+ * For a running sequence calls synthVolume for its volume group with the
  * given duration and mode, and then for each distinct group in its 64-entry
  * track-group map. For a crossfade request still waiting (id with bit 31)
  * the mode decides what is stored in the request: 0 the value, 1 cancels it,

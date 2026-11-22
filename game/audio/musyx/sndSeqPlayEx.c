@@ -1,7 +1,7 @@
 /*
  * sndSeqPlayEx — MusyX API: starts a song.
  *
- * Calls seqPlaySong() for sound group `group` and program `item` with the
+ * Calls seqPlaySong for sound group `group` and program `item` with the
  * stream `stream` and the options record `options`, letting it take the
  * engine lock. Returns the sequence id or -1.
  *

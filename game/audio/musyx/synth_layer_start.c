@@ -2,11 +2,11 @@
  * synth_layer_start — MusyX synth: starts a layer, one voice for each of its
  * entries.
  *
- * Looks up the layer table (dataGetLayer()) and, for each 12-byte entry
+ * Looks up the layer table (dataGetLayer) and, for each 12-byte entry
  * whose key range covers the key, works out the transposed note, pan (unless
  * its pan byte has bit 7 set, which forces 128), volume and priority from
- * the entry. Legato is tried first (synth_legato_try()). Entries that name a
- * SoundMacro are started with macStart(); the voices are chained as parent
+ * the entry. Legato is tried first (synth_legato_try). Entries that name a
+ * SoundMacro are started with macStart; the voices are chained as parent
  * and child and the first one's public id is returned (0xFFFFFFFF if nothing
  * started).
  *

@@ -1,6 +1,6 @@
 /*
  * inpGetDoppler — MusyX input layer: returns a voice's doppler input
- * (default controller 132), evaluated through synth_input_eval(); used as a
+ * (default controller 132), evaluated through synth_input_eval; used as a
  * pitch scale.
  *
  * ROM: 0x800214A8 (32 bytes)

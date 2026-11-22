@@ -8,7 +8,7 @@
  * over distance / maximum distance. Unless the emitter is silenced (flag
  * 0x80000), the doppler factor comes from the relative speed along the line
  * between emitter and listener against the listener's speed of sound. The
- * emitter position is moved into the listener's frame with salApplyMatrix():
+ * emitter position is moved into the listener's frame with salApplyMatrix:
  * the front/back part is scaled by the listener's front and back ranges, and
  * the normalised x and y give the pan. Volume is summed over the listeners;
  * pan x, y and z are averaged over them. Results: *vol, *dop (1.0 if none),

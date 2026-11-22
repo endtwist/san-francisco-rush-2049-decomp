@@ -5,7 +5,7 @@
  * When the engine is running (0x8002C630), counts down the subframes per
  * tick (0x800382A0, reloaded from 0x800382A4); on reaching 0 it runs the
  * sequencer (seqHandle) and the synth (synth_update). It then builds the
- * subframe into that AI buffer with hw_subframe_build(). Always returns 1.
+ * subframe into that AI buffer with hw_subframe_build. Always returns 1.
  *
  * ROM: 0x80013D70 (124 bytes)
  */

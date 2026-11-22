@@ -12,7 +12,7 @@
  * either the existing next sequence (flag 2) is continued, faded in to the
  * requested volume and given its mute masks and speed, with its id in
  * `*result` (or -1 if it is gone), or a new song is started with
- * seqPlaySong() and `*result` gets the new id (muted at once if flag 128 is
+ * seqPlaySong and `*result` gets the new id (muted at once if flag 128 is
  * set). `unlocked` is non-zero when the caller already holds the engine
  * lock; otherwise the locking sndSeq* entry points are used.
  *

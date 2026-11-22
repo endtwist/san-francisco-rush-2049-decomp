@@ -5,7 +5,7 @@
  * group named by `id` (it has to be a type 0 song group), finds the program
  * with `program_id` in its program list (132-byte records up to id 0xFFFF)
  * and starts the song data `stream` with that program and the two banks of
- * the group through seqStartPlay(), under the engine's interrupt lock unless
+ * the group through seqStartPlay, under the engine's interrupt lock unless
  * the caller holds it (`unlocked`). Returns the new sequence id.
  *
  * ROM: 0x8001558C (260 bytes)

@@ -2,7 +2,7 @@
  * sndMasterVolume — MusyX API: fades the master volume of the music group
  * (21) and/or the sound effect group (22).
  *
- * When the engine is running, calls synthVolume() under the engine lock with
+ * When the engine is running, calls synthVolume under the engine lock with
  * the target volume and duration for each group whose flag (`first` for
  * music, `second` for effects) is non-zero.
  *

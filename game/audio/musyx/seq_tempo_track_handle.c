@@ -3,7 +3,7 @@
  * master track that are due.
  *
  * Each 8-byte entry is a time and a tempo; while the next entry's time has
- * been reached, synthSetBpm() is called with its tempo and it becomes the
+ * been reached, synthSetBpm is called with its tempo and it becomes the
  * current rate.
  *
  * ROM: 0x80018A30 (188 bytes)

@@ -3,12 +3,12 @@
  *
  * Clears the start lists, then walks the emitter list (head 0x8004FD50). An
  * emitter flagged finished (0x40000) is shut down. Others get volume,
- * doppler and pan from s3d_emitter_calc(). A starting emitter either goes
+ * doppler and pan from s3d_emitter_calc. A starting emitter either goes
  * into its group's start queue (s3d_starting_emitter_add) or starts its
- * sound effect directly with synthFXStart(); a running one is checked with
+ * sound effect directly with synthFXStart; a running one is checked with
  * pp_sndFXCheck() and is keyed off when its volume reaches 0 (for emitters that
  * stop when silent) or has its volume, pan, surround pan and doppler pushed
- * to the voice with s3d_fx_params_set() and is added to its group's running
+ * to the voice with s3d_fx_params_set and is added to its group's running
  * list. A fade-in counter is stepped while flag 0x100000 is set. At the end
  * pp_s3d_emitters_start() starts the queued emitters.
  *

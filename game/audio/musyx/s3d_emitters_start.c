@@ -7,10 +7,10 @@
  * waiting emitter starts at once if nothing is running in its group or its
  * volume beats the running one by more than the upper threshold; between the
  * two thresholds it must win 20 times in a row (counter at offset 62) first;
- * at or below the lower threshold it waits. Starting means synthFXStart()
+ * at or below the lower threshold it waits. Starting means synthFXStart
  * with volume 127 and pan 64: on failure the emitter is marked finished
  * (unless flag 2), on success its fade-in starts from 0 (flag 0x100000), its
- * parameters are applied with s3d_fx_params_set() and the group's running
+ * parameters are applied with s3d_fx_params_set and the group's running
  * pointer moves on.
  *
  * ROM: 0x8001DC08 (472 bytes)

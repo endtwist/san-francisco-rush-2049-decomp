@@ -1,6 +1,6 @@
 /*
  * inpGetVolume — MusyX input layer: returns a voice's volume input (default
- * controller 7), evaluated through synth_input_eval().
+ * controller 7), evaluated through synth_input_eval.
  *
  * ROM: 0x80021428 (32 bytes)
  */

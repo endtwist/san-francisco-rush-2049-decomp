@@ -1,6 +1,6 @@
 /*
  * sndVolume — MusyX API: fades the volume of group `mode` to `channel` over
- * `duration` with synthVolume(), under the engine lock, if the engine is
+ * `duration` with synthVolume, under the engine lock, if the engine is
  * running.
  *
  * ROM: 0x8002043C (88 bytes)

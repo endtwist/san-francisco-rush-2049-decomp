@@ -1,6 +1,6 @@
 /*
  * inpGetPitchBend — MusyX input layer: returns a voice's pitch wheel input
- * (default controller 128), evaluated through synth_input_eval().
+ * (default controller 128), evaluated through synth_input_eval.
  *
  * ROM: 0x80021488 (32 bytes)
  */
