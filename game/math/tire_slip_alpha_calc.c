@@ -10,8 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 f32 pp_tire_slip_alpha_calc(const f32 *vector);
 
@@ -34,15 +32,3 @@ f32 pp_tire_slip_alpha_calc(const f32 *vector)
     }
     return result;
 }
-
-PPRet pp_thunk_tire_slip_alpha_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 v[3];
-    v[0] = nb_get_f32(a[0].v.i);
-    v[1] = 0.0f;                          /* not read */
-    v[2] = nb_get_f32(a[0].v.i + 8);
-    r.f = pp_tire_slip_alpha_calc(v);
-    return r;
-}
-const PPPortInfo pp_info_tire_slip_alpha_calc = { "tire_slip_alpha_calc", 0x800BC21Cu, "i", 'f', 32, pp_thunk_tire_slip_alpha_calc, 'g' };

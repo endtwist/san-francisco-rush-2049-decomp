@@ -12,7 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_reschunks.h"
 #include "rom_calls.h"
 
@@ -33,12 +32,3 @@ s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out)
         *out = (s32)nb_get_u32(entry + 8u);
     return (s32)nb_get_u32(entry + 4u);
 }
-
-PPRet pp_thunk_lookup_with_output(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_lookup_with_output(a[0].v.i ? (ResTab *)res_view(a[0].v.i, 3) : NULL, (s32)a[1].v.i, a[2].v.i ? (s32 *)res_view(a[2].v.i, 1) : NULL);
-    nb_views_end();
-    return r;
-}
-const PPPortInfo pp_info_lookup_with_output = { "lookup_with_output", 0x80096B5Cu, "iii", 'i', 32, pp_thunk_lookup_with_output, 'g' };

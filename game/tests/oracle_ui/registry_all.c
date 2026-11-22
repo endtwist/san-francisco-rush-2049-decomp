@@ -15,7 +15,6 @@ extern const PPPortInfo pp_info_playgame_state_change;
 extern const PPPortInfo pp_info_ghost_load_inflate;
 extern const PPPortInfo pp_info_profile_ctrl_config_set;
 extern const PPPortInfo pp_info_race_car_reset_check;
-extern const PPPortInfo pp_info_race_hud_release;
 extern const PPPortInfo pp_info_audio_options_exit;
 extern const PPPortInfo pp_info_mainui_ncols_update;
 extern const PPPortInfo pp_info_options_menu_setup;
@@ -51,7 +50,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_ghost_load_inflate,
     &pp_info_profile_ctrl_config_set,
     &pp_info_race_car_reset_check,
-    &pp_info_race_hud_release,
     &pp_info_audio_options_exit,
     &pp_info_mainui_ncols_update,
     &pp_info_options_menu_setup,

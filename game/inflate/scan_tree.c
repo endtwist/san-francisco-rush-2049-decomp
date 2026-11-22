@@ -11,7 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
 
 void scan_tree(internal_state *s, ct_data_s *tree, s32 max_code);
@@ -58,11 +57,3 @@ void scan_tree(internal_state *s, ct_data_s *tree, s32 max_code)
         }
     }
 }
-
-PPRet pp_thunk_scan_tree(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    scan_tree((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i), (ct_data_s *)nat_ptr(a[1].v.i), (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scan_tree = { "scan_tree", 0x800A9710u, "iii", 'v', 32, pp_thunk_scan_tree, 'g' };

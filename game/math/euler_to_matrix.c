@@ -10,11 +10,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
 
-#undef euler_to_matrix   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+float gc_rom_sinf(float x);
+float gc_rom_cosf(float x);
 
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
 
@@ -28,12 +26,12 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle)
     f32 cz;
     f32 sz;
     f32 product;
-    cx = rom_cosf(angle[0]);
-    sx = rom_sinf(angle[0]);
-    cy = rom_cosf(angle[1]);
-    sy = rom_sinf(angle[1]);
-    cz = rom_cosf(angle[2]);
-    sz = rom_sinf(angle[2]);
+    cx = gc_rom_cosf(angle[0]);
+    sx = gc_rom_sinf(angle[0]);
+    cy = gc_rom_cosf(angle[1]);
+    sy = gc_rom_sinf(angle[1]);
+    cz = gc_rom_cosf(angle[2]);
+    sz = gc_rom_sinf(angle[2]);
     product = sy * sx;
     matrix[2][1] = sx;
     matrix[0][0] = cy * cz - product * sz;
@@ -46,16 +44,3 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle)
     matrix[1][2] = sy * sz - product * cz;
     matrix[2][2] = cy * cx;
 }
-
-PPRet pp_thunk_euler_to_matrix(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 m[3][3], m0[3][3], ang[3];
-    nat_words_get(a[0].v.i, m, 9);
-    nat_words_get(a[1].v.i, ang, 3);
-    memcpy(m0, m, sizeof m0);
-    euler_to_matrix(m, ang);
-    nat_words_put(a[0].v.i, m, m0, 9);
-    return r;
-}
-const PPPortInfo pp_info_euler_to_matrix = { "euler_to_matrix", 0x8008D764u, "ii", 'v', 32, pp_thunk_euler_to_matrix, 'g' };

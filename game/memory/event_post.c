@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include <stdarg.h>
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 #undef event_post   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -52,7 +53,7 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     s32 i;
     u32 handle;
 
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     n64 = event_alloc();
     ev = (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64);
     arg[0] = &ev->arg0;
@@ -75,18 +76,6 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     list_insert_before(0x80149860u, n64, event_list.head);
     ev->active = 1;
     handle = ev->handle;
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
     return handle;
 }
-
-PPRet pp_thunk_event_post(const PPArg *a)
-{
-    PPRet r; u32 va[PP_MAXARGS - 5]; s32 i, n = (s32)a[4].v.i;
-    memset(&r, 0, sizeof r);
-    if (n > PP_MAXARGS - 5) n = PP_MAXARGS - 5;     /* a vararg word past the PPArg window: never in the game (max 2) */
-    for (i = 0; i < PP_MAXARGS - 5; i++)
-        va[i] = a[5 + i].v.i;
-    r.i = cs_body((s32)a[0].v.i, a[1].v.f, (s32)a[2].v.i, (s32)a[3].v.i, n, va);
-    return r;
-}
-const PPPortInfo pp_info_event_post = { "event_post", 0x800D197Cu, "ifiii", 'i', 32, pp_thunk_event_post, 'o' };

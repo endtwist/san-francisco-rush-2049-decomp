@@ -12,7 +12,7 @@
  *
  * usage: oracle <fixtures-dir>
  */
-#include "../unlocks.h"
+#include "unlocks.h"
 #include "mipsi.h"
 #include <stdio.h>
 #include <stdlib.h>

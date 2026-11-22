@@ -10,7 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void pp_res_slot_type_init(s32 arg0);
@@ -25,11 +24,3 @@ void pp_res_slot_type_init(s32 arg0)
             lang.unk_0_0 = (u8)(arg0 + 1);
     }
 }
-
-PPRet pp_thunk_res_slot_type_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_slot_type_init((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_slot_type_init = { "res_slot_type_init", 0x800972C4u, "i", 'v', 32, pp_thunk_res_slot_type_init, 'g' };

@@ -22761,8 +22761,12 @@ struct CheckpointCellsTail {
     s16 cell[9];  /* N64 +0x38 */
 };
 
-/* SkidPool: 16 bytes native, 24 bytes N64 */
+/* SkidPool: 40 bytes native, 24 bytes N64 */
 struct SkidPool {
+    u8 doubly;  /* N64 +0x0 */
+    s32 count;  /* N64 +0x4 */
+    s32 size;  /* N64 +0x8 */
+    EffectObj *mem;  /* N64 +0xC */
     EffectObj *active;  /* N64 +0x10 */
     EffectObj *free;  /* N64 +0x14 */
 };
@@ -216124,10 +216128,6 @@ extern chase_follow_timer_t chase_follow_timer[4];
 extern unk_801551EC_t unk_801551EC;
 extern f32 arr_80155210[4];
 extern SkidPool skid_pool;
-extern u8 unk_80155220;
-extern s32 unk_80155224;
-extern s32 unk_80155228;
-extern u32 unk_8015522C;
 extern gc_aud_sctask_t gc_aud_sctask;
 extern SkidMark skid_marks[24];
 extern EffectObj effect_objs[100];

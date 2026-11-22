@@ -11,7 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_heap.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
@@ -50,12 +49,3 @@ Block *heap_block_find(Heap *heap, u32 addr, s32 tag)
     }
     return b;
 }
-
-PPRet pp_thunk_heap_block_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    Block *b = heap_block_find(nat_heap_at(a[0].v.i), a[1].v.i, (s32)a[2].v.i);
-    r.i = b ? nat_obj_n64(b) : 0;
-    return r;
-}
-const PPPortInfo pp_info_heap_block_find = { "heap_block_find", 0x80095EF4u, "iii", 'i', 32, pp_thunk_heap_block_find, 'g' };

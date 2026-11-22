@@ -19,14 +19,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
-#include "rom_calls.h"
-#undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
-#undef heap_block_find
-#undef heap_block_alloc
-#undef heap_alloc_at
-#undef heap_init
+#include "native/nat_heap.h"
+#include "native/nat_lock_ids.h"
 
 void heap_init(Heap *heap, u16 count, u16 a);
 void pp_heap_system_init(u16 count, u16 a);
@@ -53,15 +47,7 @@ void pp_heap_system_init(u16 count, u16 a)
 {
     if (unk_80116488 == 0) {
         unk_80116488 = 1;
-        (void)nat_heap_lock();      /* the lock queue exists, one token in it */
+        nat_lock_create(NAT_LOCK_HEAP);
     }
     heap_init(heap_region_init(), count, a);
 }
-
-PPRet pp_thunk_heap_system_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_heap_system_init((u16)a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_system_init = { "heap_system_init", 0x800E7D0Cu, "ii", 'v', 32, pp_thunk_heap_system_init, 'g' };

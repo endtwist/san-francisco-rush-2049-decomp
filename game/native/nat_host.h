@@ -79,6 +79,7 @@ static inline Heap *nat_heap_resolve_arg_compact(Heap *h) { return h ? h : nat_h
 static inline Heap *nat_heap_or_default(Heap *h) { return h ? h : nat_heap_default(); }
 void nat_mem_free(u32 addr);                               /* heap_free_locked: take the heap lock, nat_heap_free(addr, 0), give it back */
 OSMesgQueue *nat_heap_lock(void);                          /* the heap lock queue (one token) */
+void nat_heap_lock_create(void);                           /* makes the queue again, with its one token (heap_system_init: osCreateMesgQueue) */
 static inline void nat_heap_lock_take(void) { osRecvMesg(nat_heap_lock(), NULL, OS_MESG_BLOCK); }     /* the game's heap functions take the lock around their work ... */
 static inline void nat_heap_lock_give(void) { osSendMesg(nat_heap_lock(), NULL, OS_MESG_NOBLOCK); }   /* ... and give it back */
 /* the text display lock (the font mutex the text and HUD drawing hold around font selection and text calls): a one-token queue of its own */
@@ -104,6 +105,7 @@ int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t 
 int32_t nat_lzss_decompress(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);
 /* the sound command lock (the sound functions of game/audio; the command queue stays the registry queue until its consumer, the sound command thread, is converted) */
 OSMesgQueue *nat_snd_lock(void);
+void nat_snd_lock_create(void);                            /* makes the queue again, with its one token */
 static inline void nat_snd_lock_take(void) { osRecvMesg(nat_snd_lock(), NULL, OS_MESG_BLOCK); }
 static inline void nat_snd_lock_give(void) { osSendMesg(nat_snd_lock(), NULL, OS_MESG_NOBLOCK); }
 /* the serial interface queue of the Controller Pak, controller and rumble code: nat_si_queue_create makes it with its one token (callers

@@ -11,8 +11,6 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_view.h"
 
 void *pp_memmove(void *dst, const void *src, u32 n);
 
@@ -22,20 +20,3 @@ void *pp_memmove(void *dst, const void *src, u32 n)
 {
     return memmove(dst, src, n);
 }
-
-PPRet pp_thunk_memmove(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 d = a[0].v.i, s = a[1].v.i, n = a[2].v.i;
-    u32 lo = d < s ? d : s, hi = (d > s ? d : s) + n;
-    u8 *buf;
-    if (n == 0) { r.i = d; return r; }
-    buf = (u8 *)malloc(hi - lo);
-    nat_bytes_in(buf, lo, hi - lo);          /* one buffer holds both ranges, so an overlap is the overlap of the original */
-    pp_memmove(buf + (d - lo), buf + (s - lo), n);
-    nat_bytes_out(buf + (d - lo), d, n);      /* only the destination changes */
-    free(buf);
-    r.i = d;
-    return r;
-}
-const PPPortInfo pp_info_memmove = { "memmove", 0x800A47C0u, "iii", 'i', 32, pp_thunk_memmove, 'g' };

@@ -10,8 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 typedef struct ResChunk {
     s32 key;
@@ -38,24 +36,3 @@ ResChunk *pp_res_chunk_find(const ResChunkTable *h, s32 key)
     }
     return NULL;
 }
-
-PPRet pp_thunk_res_chunk_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ResChunkTable table, *h = NULL;
-    ResChunk *entries = NULL, *found;
-    if (a[0].v.i != 0) {
-        u32 base = nb_get_u32(a[0].v.i + 8);
-        s32 count = (s32)nb_get_u32(a[0].v.i + 4);
-        entries = (ResChunk *)nb_load_words(base, count > 0 ? 3u * (u32)count : 0, NULL);
-        table.count = count;
-        table.tbl = entries;
-        h = &table;
-    }
-    found = pp_res_chunk_find(h, (s32)a[1].v.i);
-    r.i = found != NULL ? nat_map_n64(found) : 0;
-    if (entries != NULL)
-        nb_free(entries);
-    return r;
-}
-const PPPortInfo pp_info_res_chunk_find = { "res_chunk_find", 0x80096B00u, "ii", 'i', 32, pp_thunk_res_chunk_find, 'g' };

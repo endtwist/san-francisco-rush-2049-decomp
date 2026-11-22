@@ -29,11 +29,3 @@ void pp_dma_thread_main(s32 arg0)
         }
     }
 }
-
-PPRet pp_thunk_dma_thread_main(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_dma_thread_main((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_dma_thread_main = { "dma_thread_main", 0x8008AC74u, "i", 'v', 32, pp_thunk_dma_thread_main, 'g' };

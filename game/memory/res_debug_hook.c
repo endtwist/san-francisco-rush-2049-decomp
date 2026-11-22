@@ -36,11 +36,3 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
         /* if (0) block dropped */
     }
 }
-
-PPRet pp_thunk_res_debug_hook(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_debug_hook((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_debug_hook = { "res_debug_hook", 0x80096288u, "iii", 'v', 32, pp_thunk_res_debug_hook, 'g' };

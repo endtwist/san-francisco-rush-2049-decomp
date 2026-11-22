@@ -2931,3 +2931,28 @@ Not converted, with the reason:
   typed header and an unmodelled stream), `heap_poison` of the note image header, `bsearch` (u32 element addresses), `pak_state_reset` (clears the 772 bytes of the record, the OSPfs part included).
 - The callback and function-address words stored in records (`note->func`, `note->func_arg`, the car slot `cb`: 0x80094C28, 0x800949D4, 0x80093B20) and the ROM data addresses of the sound tables have no function pointer
   members in the spec.
+## Rest round 2, L15 (math, memory, inflate, unlocks, libc, save, crash; branch `native/rest2-L15`)
+
+Measured by the lane's counter over the 136 files of the lane (`end_state_audit.py` patterns; before = the plan commit 3d1204a4):
+
+| | before | after |
+|---|---:|---:|
+| bridge | 993 | 57 |
+| macrocall | 201 | 122 (about 100 are the name of a native function that equals a `rom_calls.h` macro name: the file's own prototype or definition, or a direct call; 21 are registry sites) |
+| addr | 6 | 4 (the names `pp_memcmp` / `pp_memmove`) |
+| dispatch | 2 | 0 |
+| image | 3 | 0 |
+| goto | 1 | 0 |
+| lit | 451 | 225 |
+| name | 146 | 139 |
+
+What changed. The `pp_thunk_*` and `pp_info_*` registration glue of the 130 function files is removed together with its registry entries (`registry_prod.c`, the oracle registries under `game/tests`); `crash10_adapters.c` keeps the one entry of `crash_effect_spawn` (its thunk is in `crash_effect.c`, L01). `deflate_thunk.h` stays until `deflate_mem.c` (L01) drops its thunk. Callees with a typed native function are called directly (`gc_rom_sinf` / `gc_rom_cosf`, `pp_atanf`, `mat3_rotate_*`, `car_place_on_path`, `b_803914B4_hit_event`, `b_8039244C_hud_teardown`, `bsp_resource_request`, `res_slot_release`, `pp_ui_box_release`, `pp_results_screen_mode_set`, `poly_record_free`, `pp_res_debug_hook`, `pp_pool_linked_list_init`). The profile and statistics functions take the model's records instead of harness views: `profile_view_get`, `profile_track_option_get`, `stats_totals_accumulate`, `records_merge_player` take a `ProfileRef`; `track_coin_mark_collected(index, bit)` reaches the note block of the default slot or the player's handle; `records_reset()` / `records_tables_clear()` clear `rank_ids`, `rank_weights`, `stunt_stats`, `battle_stats`, `obstacle_stats`, `circuit_stats` and the name tables; the totals are added into those typed globals. `SkidPool` in `heap_types.spec` gained `doubly`, `count`, `size`, `mem` (the four `unk_8015522x` roots are gone from the generated files). `game/native/nat_locks.[ch]` gives the sound, heap and Controller Pak locks as platform queues (`nat_lock_create` / `nat_lock_take` / `nat_lock_give`); `heap_*`, `event_post` and `rumble_thread_main` use them. `unlocks.h` (the layout header of the old hand port) is under `game/unlocks/test/`. `highest_set_bit` has no goto.
+
+Not done, with the reason (each is shared state or a callee owned by another lane):
+- Lock queues at ROM addresses still used by files of other lanes (`rom_osRecvMesg(0x80152770u ...)` in `heap_alloc_at`, `heap_free_locked`, `heap_compact`, `deflate_mem`; 0x80142728 in about 60 audio, frontend, race files; 0x801497D0 in `pak_lock`, `pak_note_*`): those sites move to `nat_lock_*` in their lanes; until then a lock taken by address and one taken by id are different queues.
+- The heap: payload addresses, the handle tables and their slot words are raw heap words (`nat_peek_u32` / `nat_poke_u32`, `rom_memset` of a slot array, `nat_map_host` of a slot as block owner). `Heap.tbl_slots` / `tbl_next` are read by `heap_free`, `ghost_entry_images_release`, `stat_race_end`, `pak_note_image_free` and `nat_heap.c`, so they cannot change in one lane. The 8 address-interface callees of the lane (`block_alloc`, `heap_block_alloc`, `heap_block_find`, `tbl_slots`, `tbl_next`, two `level_list`, `pfs_of`) wait on that and on the display-list and Pfs records.
+- `event_alloc` / `event_post` list calls (`list_remove`, `list_insert_before` on the u32 `event_list` / `event_free_list` heads, used by sound and boot files), the pool functions (`pool_node_remove`, `pool_linked_list_init` walk nodes by the N64 stride `size`; `skid_pool.mem` is a native array of larger elements), `dma_thread_main` (its queue is the completion queue of `dma_list_next`, L01, and `audio_thread`), `rumble_thread_main` scheduler client and OSPfs (`PakState` is not an `OSPfs`), `res_chunks_rebase` / `lookup_with_output` (the chunk tables are bytes of a loaded resource, `ResTab` shadows), `res_load` (`nat_res_fill` on a block address), `pak_note_mark_dirty` addresses in `profile_track_set` / `profile_view_set`, `rank_ids` owner words stored as `(s32)nat_map_n64(handle)` (the member is `s32` for six files of other lanes), `results_boxes[].handle` and `race_hud` blit words as `u32` handles (members used by frontend files).
+- `pp_memcmp` / `pp_memmove` are counted as addr by the pattern `pp_mem*`; the names stay because the callers of other lanes use them.
+- The oracle registries and `tools/native/proof/tree_walk.c`, `tools/native/tree_test.c` still name `pp_thunk_tree_walk`; `diffcheck` needs a typed entry for the functions whose thunk is gone (code phase only).
+
+Builds (`-j2`, build dirs under `/tmp/native-rest2-L15*`, deleted afterwards): `game/runtime` library, the headless runner link (`tools/playable/run --build-only`), `-fsyntax-only` of the harness files that include `native/types.h`.

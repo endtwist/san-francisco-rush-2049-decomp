@@ -19,10 +19,10 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 void pp_ui_boxes_release_all(s32 arg0);
-
-#undef race_hud_release   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+void RemoveBlit(Blit *blit);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
+void b_8039244C_hud_teardown(void);   /* battle overlay (battle/src) */
 
 void race_hud_release(void);
 
@@ -38,7 +38,7 @@ void race_hud_release(void)
     s32 i;
     if (race_hud.blit_main != 0) {
         pp_ui_boxes_release_all(1);
-        RemoveBlit(race_hud.blit_main);
+        RemoveBlit((Blit *)nat_map_host(race_hud.blit_main));
         race_hud.blit_main = 0;
         i = 0;
         if (nplayers > 0) {
@@ -63,18 +63,10 @@ void race_hud_release(void)
         rumble_box[4] = 0;
     }
     if (race_hud.blit_standard != 0) {
-        RemoveBlit(race_hud.blit_standard);
+        RemoveBlit((Blit *)nat_map_host(race_hud.blit_standard));
         race_hud.blit_standard = 0;
     }
     if (game_mode == 6 || game_mode == 4) {
-        (void)pp_call_i(0x8039244Cu, "", "func_8039244c", 0);
+        b_8039244C_hud_teardown();
     }
 }
-
-PPRet pp_thunk_race_hud_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_hud_release();
-    return r;
-}
-const PPPortInfo pp_info_race_hud_release = { "race_hud_release", 0x800D58CCu, "", 'v', 32, pp_thunk_race_hud_release, 'g' };

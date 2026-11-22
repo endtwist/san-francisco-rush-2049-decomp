@@ -145,6 +145,13 @@ static OSMesgQueue s_heap_lock;
 static OSMesg s_heap_lock_msg[1];
 static int s_heap_lock_ready;
 
+void nat_heap_lock_create(void)
+{
+    osCreateMesgQueue(&s_heap_lock, s_heap_lock_msg, 1);
+    osSendMesg(&s_heap_lock, NULL, OS_MESG_NOBLOCK);
+    s_heap_lock_ready = 1;
+}
+
 OSMesgQueue *nat_heap_lock(void)
 {
     if (!s_heap_lock_ready) {
@@ -352,6 +359,13 @@ void (*nat_stage_hook)(unsigned n64, unsigned words) = 0;
 static OSMesgQueue s_snd_lock;
 static OSMesg s_snd_lock_msg[1];
 static int s_snd_lock_ready;
+
+void nat_snd_lock_create(void)
+{
+    osCreateMesgQueue(&s_snd_lock, s_snd_lock_msg, 1);
+    osSendMesg(&s_snd_lock, NULL, OS_MESG_NOBLOCK);
+    s_snd_lock_ready = 1;
+}
 
 OSMesgQueue *nat_snd_lock(void)
 {

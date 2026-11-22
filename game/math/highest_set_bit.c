@@ -14,30 +14,13 @@ s32 pp_highest_set_bit(s32 arg0);
 /* highest_set_bit @ 0x800C8738 */
 s32 pp_highest_set_bit(s32 arg0)
 {
-    {
-        u32 temp_t9;
-        s32 var_v1;
-        var_v1 = 31;
-loop_1:
-        if ((1 << (var_v1 & 31)) & arg0)
-            {
-                return var_v1;
-            }
-        var_v1 = (var_v1 - 1) & 255;
-        temp_t9 = (u32)var_v1;
-        var_v1 = (s32)temp_t9;
-        if (temp_t9 == 0)
-            {
-                return 0;
-            }
-        goto loop_1;
+    s32 bit = 31;
+
+    for (;;) {
+        if ((1 << (bit & 31)) & arg0)
+            return bit;
+        bit = (bit - 1) & 255;
+        if (bit == 0)
+            return 0;
     }
 }
-
-PPRet pp_thunk_highest_set_bit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_highest_set_bit((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_highest_set_bit = { "highest_set_bit", 0x800C8738u, "i", 'i', 32, pp_thunk_highest_set_bit, 'g' };

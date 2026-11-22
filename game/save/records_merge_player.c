@@ -11,52 +11,46 @@
  *
  * ROM: 0x800C734C (556 bytes)
  *
- * Native: the entry, its owner and its save slot are handle records the model does not type, and the best-times table and the owner
- * table are cut across unrelated blocks of it. The function takes the handle chain and the two tables as the typed shapes of
- * records_rows.h (the entry shape carries its own handle, which is what the owner table stores; the registry thunk builds the shapes
- * from the image and writes the changed bytes back; the caller passes the real records once the model has them).
+ * Native: the handle is a ProfileRef (profile slot -> data cell -> the note block); the saved times are the track rows of the note's prog_a
+ * (big-endian floats, 96 bytes a track), the best times are rank_weights[].weight and the owners rank_ids[].id.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/nat.h"
-#include "save/records_rows.h"
+#include "native/loaders/nl_core.h"
 
-typedef struct SaveSlot { const StatsTables *data; } SaveSlot;
-typedef struct SaveOwner { const SaveSlot *slot; } SaveOwner;
-typedef struct SaveEntry { const SaveOwner *owner; u32 handle; } SaveEntry;
-
-void records_merge_player(const SaveEntry *entry, StatsTables *best, RecordOwners *owners);
+void records_merge_player(const ProfileRef *handle);
 
 /* records_merge_player @ 0x800C734C */
-void records_merge_player(const SaveEntry *entry, StatsTables *best, RecordOwners *owners)
+void records_merge_player(const ProfileRef *handle)
 {
-    const StatsTables *data;
+    const ProfileBlock *data;
     s32 i;
     s32 j;
     s32 k;
-    s32 m;
     s32 l;
-    if (entry->owner->slot == NULL) {
+    s32 m;
+    if (handle->slot->next == NULL) {
         return;
     }
-    data = entry->owner->slot->data;
+    data = handle->slot->next->data;
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 3; j++) {
-            const f32 *src = data->a[NAT_IDX(i, 12)].times[NAT_IDX(j, 3)];
-            f32 *times = best->a[i].times[NAT_IDX(j, 3)];
-            u32 *own = owners->entry[i][NAT_IDX(j, 3)];
+            const u8 *src = &data->prog_a[96u * (u32)NAT_IDX(i, 12) + 4u + 20u * (u32)NAT_IDX(j, 3)];
+            f32 *times = &rank_weights[i].weight[5 * j];
+            s32 *own = &rank_ids[i].id[5 * j];
             l = 0;
             for (k = 0; k < 5; k++) {
                 (void)NAT_IDX(k, 5);
-                if (0.0f < src[NAT_IDX(l, 5)]) {
-                    if (0.0f == times[NAT_IDX(k, 5)] || src[l] < times[k]) {
+                if (0.0f < nl_bef32(src + 4 * NAT_IDX(l, 5))) {
+                    if (0.0f == times[k] || nl_bef32(src + 4 * l) < times[k]) {
                         for (m = 4; m > k; m--) {
-                            times[NAT_IDX(m, 5)] = times[NAT_IDX(m - 1, 5)];
-                            own[NAT_IDX(m, 5)] = own[NAT_IDX(m - 1, 5)];
+                            times[m] = times[m - 1];
+                            own[m] = own[m - 1];
                         }
-                        times[k] = src[l];
-                        own[NAT_IDX(m, 5)] = entry->handle;
+                        times[k] = nl_bef32(src + 4 * l);
+                        own[k] = (s32)nat_map_n64(handle);      /* rank_ids holds the handle word of the player */
                         l++;
                     }
                 }
@@ -64,32 +58,3 @@ void records_merge_player(const SaveEntry *entry, StatsTables *best, RecordOwner
         }
     }
 }
-
-PPRet pp_thunk_records_merge_player(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 owner = nat_peek_u32(a[0].v.i);
-    u32 slot = owner ? nat_peek_u32(owner + 44u) : 0;
-    u32 data = slot ? nat_peek_u32(slot) : 0;
-    SaveSlot sl; SaveOwner ow; SaveEntry en;
-    StatsTables rec, best;
-    RecordOwners owners;
-    u8 raw_rec[RR_BYTES], raw_best[RR_BYTES], raw_own[720];
-    StatsBases gb = stats_bases_global();
-    memset(&rec, 0, sizeof rec);
-    sl.data = data ? &rec : NULL;
-    ow.slot = slot ? &sl : NULL;
-    en.owner = owner ? &ow : NULL;
-    en.handle = a[0].v.i;
-    if (data) {
-        StatsBases rb = stats_bases_record(data);
-        stats_tables_get(&rb, &rec, raw_rec);
-    }
-    stats_tables_get(&gb, &best, raw_best);
-    record_owners_get(&owners, raw_own);
-    records_merge_player(&en, &best, &owners);
-    stats_tables_put(&gb, &best, raw_best);
-    record_owners_put(&owners, raw_own);
-    return r;
-}
-const PPPortInfo pp_info_records_merge_player = { "records_merge_player", 0x800C734Cu, "i", 'v', 32, pp_thunk_records_merge_player, 'g' };

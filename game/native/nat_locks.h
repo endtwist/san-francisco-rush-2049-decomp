@@ -7,7 +7,7 @@
  * The Controller Pak lock (0x801497D0, created on first use: siq_created) is taken with nat_pak_lock_take, whose operand is the address of the word the
  * message is received into, and released with nat_pak_lock_release.
  * The queues are objects of the emulated kernel until the platform layer (nat_platform.h) holds them: the calls below are the only code that names
- * their addresses, so that switch is one change here.
+ * their addresses, so that switch is one change here. The locks by id (nat_lock_ids.h) are included here.
  */
 #ifndef NAT_LOCKS_H
 #define NAT_LOCKS_H
@@ -75,4 +75,7 @@ static inline void nat_pak_lock_release(void)
 {
     (void)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(NAT_PAK_LOCK), pp_ai(0), pp_ai(0));
 }
+
+#include "native/nat_lock_ids.h"   /* NatLockId, nat_lock_create / nat_lock_take / nat_lock_give */
+
 #endif

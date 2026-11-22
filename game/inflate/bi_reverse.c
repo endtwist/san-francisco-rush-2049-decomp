@@ -23,11 +23,3 @@ u32 pp_bi_reverse(u32 code, s32 len)
         return res >> 1;
     }
 }
-
-PPRet pp_thunk_bi_reverse(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_bi_reverse(a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_bi_reverse = { "bi_reverse", 0x800A8F38u, "ii", 'i', 32, pp_thunk_bi_reverse, 'g' };

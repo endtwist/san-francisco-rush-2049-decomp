@@ -21,8 +21,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
+#include "native/nat_heap.h"
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
 #undef heap_block_find
@@ -68,7 +68,7 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
     u32 i;
     u32 count;
 
-    nat_heap_lock_take();
+    nat_lock_take(NAT_LOCK_HEAP);
     h = heap ? heap : nat_heap_default();
     if (h->tbl_slots == NULL) {
         h->tbl_count = h->max_handles;
@@ -100,14 +100,6 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
         t = tbl_next(h, t);
     }
     nat_poke_u32(slot, heap_block_alloc(h, size, slot, 0));
-    nat_heap_lock_give();
+    nat_lock_give(NAT_LOCK_HEAP);
     return slot;
 }
-
-PPRet pp_thunk_heap_handle_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_heap_handle_alloc(a[0].v.i ? nat_heap_at(a[0].v.i) : NULL, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_handle_alloc = { "heap_handle_alloc", 0x800974ECu, "ii", 'i', 32, pp_thunk_heap_handle_alloc, 'g' };

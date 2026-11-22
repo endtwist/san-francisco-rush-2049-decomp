@@ -11,7 +11,6 @@ extern const PPPortInfo pp_info_pak_port_flush;
 extern const PPPortInfo pp_info_pak_note_delete;
 extern const PPPortInfo pp_info_pak_note_load;
 extern const PPPortInfo pp_info_pak_system_init;
-extern const PPPortInfo pp_info_res_release_by_id;
 extern const PPPortInfo pp_info_lang_res_swap;
 extern const PPPortInfo pp_info_split_views_setup_2p_full_width;
 extern const PPPortInfo pp_info_split_views_setup_2p_narrow;
@@ -55,7 +54,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pak_note_delete,   /* 0x800A2680 */
     &pp_info_pak_note_load,   /* 0x800A2990 */
     &pp_info_pak_system_init,   /* 0x800A4508 */
-    &pp_info_res_release_by_id,   /* 0x800A4AC4 */
     &pp_info_lang_res_swap,   /* 0x800A501C */
     &pp_info_split_views_setup_2p_full_width,   /* 0x800A6404 */
     &pp_info_split_views_setup_2p_narrow,   /* 0x800A6BE4 */

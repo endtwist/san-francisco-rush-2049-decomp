@@ -36,11 +36,3 @@ f32 map_range_clamped(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f
     offset = out_bound1 - slope * in_bound1;
     return slope * input + offset;
 }
-
-PPRet pp_thunk_map_range_clamped(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.f = map_range_clamped(a[0].v.f, a[1].v.f, a[2].v.f, a[3].v.f, a[4].v.f);
-    return r;
-}
-const PPPortInfo pp_info_map_range_clamped = { "map_range_clamped", 0x800F92C8u, "fffff", 'f', 32, pp_thunk_map_range_clamped, 'g' };

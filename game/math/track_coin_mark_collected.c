@@ -10,74 +10,59 @@
  * through the handle's object otherwise; in the handle case it also calls
  * profile_coins_commit(handle, track_index).
  *
- * Native: the profile is the loader's NlProfile reached through the chain of profile_types.h (the default slot of the player's selector, or the
- * player's handle): track[track_index].coins and track[track_index + 6].coins (the two 96-byte-block fields), stunt[track_index - 14].coins. The
- * commit stays a registry call on the handle's address (profile_coins_commit converts in its own task; the registry thunk takes the address).
- * The harness thunk (nat_profile_rw.h) parses the profile out of the state, flushes it before the commit and at the end.
+ * Native: the profile is the note block (ProfileBlock) of the default slot of the player's port, or of the player's handle. The track rows are the
+ * 96-byte records of prog_a (coins a halfword at +92 of the row, rows track_index and track_index + 6), the stunt rows the 64-byte records of
+ * prog_b (coins at +60 of row track_index - 14); the note holds them big-endian.
  *
  * ROM: 0x800F7C20 (528 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
-#include "native/nat_profile_rw.h"
-#include "rom_calls.h"
+#include "native/loaders/nl_core.h"
 
-void pp_track_coin_mark_collected(s32 player, s32 bit, const ProfileOwner *default_owner, const ProfileOwner *own);
+void pp_profile_coins_commit(ProfileRef *handle, u8 mode);
 
-/* the player's profile selector: byte 1 of the first word of the record (big-endian) */
-static u32 player_selector(const PlayerRec *player)
+#define TRACK_ROW_BYTES 96u
+#define TRACK_COINS 92u        /* the coin mask of a track row */
+#define STUNT_ROW_BYTES 64u
+#define STUNT_COINS 60u        /* the coin mask of a stunt row */
+
+static void coins_or(u8 *coins, u32 mask)
 {
-    return ((u32)player->car >> 16) & 0xFFu;
+    nl_put16(coins, (u16)(nl_be16(coins) | mask));
 }
 
-/* track_coin_mark_collected @ 0x800F7C20 */
-void pp_track_coin_mark_collected(s32 index, s32 bit, const ProfileOwner *default_owner, const ProfileOwner *own)
+/* the profile of `player` has the coin bit `bit` of the current track (track_index) set */
+void pp_track_coin_mark_collected(s32 index, s32 bit)
 {
     const PlayerRec *player = &players[NAT_IDX(index, 4)];
     s32 mode = track_index;
     u32 mask;
-    NlProfile *profile;
+    ProfileBlock *profile;
     if (gstate & 8)
         return;
     if (mode >= 0 && mode < 6) {
         mask = 1u << (bit & 31);
         if (player->handle_48 == NULL) {
-            profile = default_owner->object->resource->fields;
-            profile->track[mode].coins = (u16)(profile->track[mode].coins | mask);
-            profile->track[mode + 6].coins = (u16)(profile->track[mode + 6].coins | mask);
-        } else if (own->object->resource != NULL) {
-            profile = own->object->resource->fields;
-            profile->track[mode].coins = (u16)(profile->track[mode].coins | mask);
-            profile->track[mode + 6].coins = (u16)(profile->track[mode + 6].coins | mask);
-            (void)0;
-            profile_coins_commit(nat_map_n64(player->handle_48), (u8)mode);
+            profile = default_car[NAT_IDX(player->port, 4)].object->next->data;
+            coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)mode + TRACK_COINS], mask);
+            coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)(mode + 6) + TRACK_COINS], mask);
+        } else if (player->handle_48->object->next != NULL) {
+            profile = player->handle_48->object->next->data;
+            coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)mode + TRACK_COINS], mask);
+            coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)(mode + 6) + TRACK_COINS], mask);
+            pp_profile_coins_commit((ProfileRef *)player->handle_48, (u8)mode);
         }
     } else if (mode >= 14 && mode < 18) {
         mask = 1u << (bit & 31);
         if (player->handle_48 == NULL) {
-            profile = default_owner->object->resource->fields;
-            profile->stunt[mode - 14].coins = (u16)(profile->stunt[mode - 14].coins | mask);
+            profile = default_car[NAT_IDX(player->port, 4)].object->next->data;
+            coins_or(&profile->prog_b[STUNT_ROW_BYTES * (u32)(mode - 14) + STUNT_COINS], mask);
         } else {
-            profile = own->object->resource->fields;
-            profile->stunt[mode - 14].coins = (u16)(profile->stunt[mode - 14].coins | mask);
-            (void)0;
-            profile_coins_commit(nat_map_n64(player->handle_48), (u8)mode);
+            profile = player->handle_48->object->next->data;
+            coins_or(&profile->prog_b[STUNT_ROW_BYTES * (u32)(mode - 14) + STUNT_COINS], mask);
+            pp_profile_coins_commit((ProfileRef *)player->handle_48, (u8)mode);
         }
     }
 }
-
-PPRet pp_thunk_track_coin_mark_collected(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    const PlayerRec *player = &players[NAT_IDX(a[0].v.i, 4)];
-    const ProfileOwner *default_owner = nat_profile_owner_rw(nat_map_n64(&default_car[NAT_IDX(player_selector(player), 4)]));
-    const ProfileOwner *own = player->handle_48 != NULL ? nat_profile_owner_rw(nat_map_n64(player->handle_48)) : NULL;
-    pp_track_coin_mark_collected((s32)a[0].v.i, (s32)a[1].v.i, default_owner, own);
-    nat_profile_flush();
-    nat_profile_release();
-    return r;
-}
-const PPPortInfo pp_info_track_coin_mark_collected = { "track_coin_mark_collected", 0x800F7C20u, "ii", 'v', 32, pp_thunk_track_coin_mark_collected, 'g' };

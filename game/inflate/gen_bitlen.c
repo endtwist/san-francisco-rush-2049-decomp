@@ -13,7 +13,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
 
 void gen_bitlen(internal_state *s, tree_desc_s *desc);
@@ -85,13 +84,3 @@ void gen_bitlen(internal_state *s, tree_desc_s *desc)
         }
     }
 }
-
-PPRet pp_thunk_gen_bitlen(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-
-    gen_bitlen(s, (tree_desc_s *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_gen_bitlen = { "gen_bitlen", 0x800A9054u, "ii", 'v', 32, pp_thunk_gen_bitlen, 'g' };

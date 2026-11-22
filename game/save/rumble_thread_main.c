@@ -33,9 +33,8 @@
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 #include "native/nat_buf.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 
 #undef rumble_thread_main   /* rom_calls.h names every ROM function as a call macro; this file defines it */
@@ -53,14 +52,12 @@ typedef struct SchedClient {    /* OSScClient: the scheduler's list link and the
 } SchedClient;
 
 static SchedClient client;      /* the thread's scheduler client record */
-static u32 lock_message;        /* message slots of the lock and of the scheduler queue, written by osRecvMesg and not read */
 static u32 tick_message;
 
 static void rumble_pak_queue_init(void)
 {
     siq_created = 1;
-    rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-    rom_osSendMesg(0x801497D0u, 0, 0);
+    nat_lock_create(NAT_LOCK_PAK);
 }
 
 static void rumble_pak_lock(void)
@@ -68,12 +65,12 @@ static void rumble_pak_lock(void)
     if (!siq_created) {
         rumble_pak_queue_init();
     }
-    rom_osRecvMesg(0x801497D0u, nat_map_n64(&lock_message), 1);
+    nat_lock_take(NAT_LOCK_PAK);
 }
 
 static void rumble_pak_unlock(void)
 {
-    rom_osSendMesg(0x801497D0u, 0, 0);
+    nat_lock_give(NAT_LOCK_PAK);
 }
 
 /* the pak file system record of a port (an OSPfs, platform state) starts 12 bytes into the port record */
@@ -152,15 +149,3 @@ void rumble_thread_main(void *arg)
         rumble_pak_unlock();
     }
 }
-
-PPRet pp_thunk_rumble_thread_main(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the three records live as long as the thread (the scheduler keeps the client's address): each gets its own pseudo address, none a word of some thread's stack */
-    (void)nat_local_addr(&client, sizeof client);
-    (void)nat_local_addr(&lock_message, sizeof lock_message);
-    (void)nat_local_addr(&tick_message, sizeof tick_message);
-    rumble_thread_main(NULL);
-    return r;
-}
-const PPPortInfo pp_info_rumble_thread_main = { "rumble_thread_main", 0x8008A77Cu, "i", 'v', 32, pp_thunk_rumble_thread_main, 'g' };

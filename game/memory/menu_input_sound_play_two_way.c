@@ -29,11 +29,3 @@ void pp_menu_input_sound_play_two_way(s32 arg0)
         pp_snd_play(var_a0, 0, 1, 0u);
     }
 }
-
-PPRet pp_thunk_menu_input_sound_play_two_way(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_menu_input_sound_play_two_way((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_menu_input_sound_play_two_way = { "menu_input_sound_play_two_way", 0x800FEC60u, "i", 'v', 32, pp_thunk_menu_input_sound_play_two_way, 'g' };

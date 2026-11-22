@@ -13,7 +13,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_reschunks.h"
 
 void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
@@ -36,12 +35,3 @@ void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta)
         nb_put_u32(offset_word, nb_get_u32(offset_word) + delta);
     }
 }
-
-PPRet pp_thunk_res_chunks_rebase(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_res_chunks_rebase(a[0].v.i ? (ResTab *)res_view(a[0].v.i, 3) : NULL, a[1].v.i, a[2].v.i);
-    nb_views_end();
-    return r;
-}
-const PPPortInfo pp_info_res_chunks_rebase = { "res_chunks_rebase", 0x80096BBCu, "iii", 'v', 32, pp_thunk_res_chunks_rebase, 'g' };

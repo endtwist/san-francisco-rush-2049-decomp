@@ -20,9 +20,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_view.h"
 #include "native/nat_res.h"
 #include "native/nat_font.h"
@@ -38,7 +36,7 @@ void pp_res_load(s32 index)
     ResSlot *slot = &NAT_AT(arr_80156D38, index);
     u32 type = slot->type;
     s32 method = NAT_AT(arr_80123564, type);
-    s32 source = NAT_AT(arr_8011B5BC, type);
+    (void)NAT_AT(arr_8011B5BC, type);                  /* the bound check of the source table the ROM indexes here */
     u32 destination = slot->sub != 0 ? nat_word_get(slot->p0C) : slot->p0C;
     {
         nat_res_typed_drop((int)index);                                                  /* the slot loads new bytes: its loader objects go, and those of any resource that stood on the block */
@@ -50,11 +48,3 @@ void pp_res_load(s32 index)
     slot->f0 = 1;
     pp_res_slot_fixup(index, 1);
 }
-
-PPRet pp_thunk_res_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_load((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_load = { "res_load", 0x80097164u, "i", 'v', 32, pp_thunk_res_load, 'g' };

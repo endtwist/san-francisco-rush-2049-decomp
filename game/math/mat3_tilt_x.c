@@ -11,11 +11,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
 
-#undef mat3_tilt_x   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+float gc_rom_sinf(float x);
+float gc_rom_cosf(float x);
 
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 
@@ -27,8 +25,8 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3])
     f32 cost;
     s32 i;
     if (angle < -0.001f || angle > 0.001f) {
-        sint = rom_sinf(angle);
-        cost = rom_cosf(angle);
+        sint = gc_rom_sinf(angle);
+        cost = gc_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
             (void)NAT_IDX(i, 3);
             ut = uv[i][1] * cost - uv[i][2] * sint;
@@ -37,15 +35,3 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3])
         }
     }
 }
-
-PPRet pp_thunk_mat3_tilt_x(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 m[3][3], m0[3][3];
-    nat_words_get(a[1].v.i, m, 9);
-    memcpy(m0, m, sizeof m0);
-    mat3_tilt_x(a[0].v.f, m);
-    nat_words_put(a[1].v.i, m, m0, 9);
-    return r;
-}
-const PPPortInfo pp_info_mat3_tilt_x = { "mat3_tilt_x", 0x800B5898u, "fi", 'v', 32, pp_thunk_mat3_tilt_x, 'g' };

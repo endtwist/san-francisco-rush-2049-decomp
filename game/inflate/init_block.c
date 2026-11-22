@@ -12,7 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
 
 void init_block(internal_state *s);
@@ -32,11 +31,3 @@ void init_block(internal_state *s)
     s->opt_len = s->static_len = 0;
     s->last_lit = s->matches = 0;
 }
-
-PPRet pp_thunk_init_block(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    init_block((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_init_block = { "init_block", 0x800A81FCu, "i", 'v', 32, pp_thunk_init_block, 'g' };
