@@ -12,9 +12,8 @@
  * ROM: 0x800BDAA8 (744 bytes)
  *
  * Native: the table words are the addresses of the track data's TexAnimRow / TexSequence lists (the lists end at a row with no name / a sequence with
- * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups are registry calls
- * (MBOX_FindTexture_Err) that writes the id into the original's 8-byte frame at +0; res_palette_find is called directly (its id goes to a local); the resource entries they return are
- * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get is a registry call.
+ * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups (pp_MBOX_FindTexture_Err, res_palette_find) are direct calls (the id goes to a local); the resource entries they return are
+ * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get takes the display list its thunk gathers: it stays a registry call.
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
@@ -25,8 +24,8 @@
 
 void pp_tex_anim_init(void);
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
-#define FRAME 8
 #define ROW_SIZE 20u
 #define SEQ_SIZE 20u
 #define ITEM_SIZE 12u
@@ -49,7 +48,9 @@ static TexItem *item_at(const TexSequence *seq, s32 i)
 /* the texture entry named by `name`, looked up in banks 0 .. lang - 1 (the id goes to the frame word the original named) */
 static u32 find_texture(u32 name)
 {
-    return (u32)MBOX_FindTexture_Err(name, NAT_FRAME_ADDR(FRAME, 0), 0, (s8)(lang.unk_0_0 - 1), 1);
+    s16 id;     /* the id the lookup stores; the original wrote it to its frame and never read it */
+
+    return nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(name), &id, 0, (s8)(lang.unk_0_0 - 1), 1));
 }
 
 /* tex_anim_init @ 0x800BDAA8 */

@@ -12,9 +12,7 @@
  * record + 0x50) is the nine floats from dr_uvs_tilt_00. The profile chain of the car's player (profile_types.h) is a parameter, which the
  * thunk builds from the player's handle word; only the steady-move camera reads it. The thread stop and start around the chase camera's
  * force average are platform calls on the game thread (0x80034840) and keep their address operand; the ray test (pos_pull_toward_target_if_blocked)
- * is a callee that keeps its registry call: its vector operand is a local the original kept in its frame. The orbit camera makes registry calls of its
- * own (sin and cos), so it is replayed under the harness too (a callee called directly cannot make registry calls: its calls are not in the log of the
- * caller) and is the direct call in the end state.
+ * is a callee that keeps its registry call: its vector operand is a local the original kept in its frame. The orbit camera and View3Cam are direct calls.
  *
  * ROM: 0x800EB028 (1640 bytes)
  *
@@ -38,6 +36,7 @@
 #undef fix_camera_in_space
 #undef steady_move_cam
 #undef cam_path_follow
+#undef View3Cam
 
 #define GAME_THREAD nat_map_n64(&unk_80034840)   /* the OSThread of the game loop (a registry operand) */
 
@@ -50,6 +49,7 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
 void (circle_camera_around_car)(const CarData *object, const f32 *carpos, const f32 *matrix);
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
+void View3Cam(const CarData *car, const f32 *vel);
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
 s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
 void setcamview(CarData *e, const ProfileOwner *owner);
@@ -180,7 +180,14 @@ void setcamview(CarData *e, const ProfileOwner *owner)
     case 2:
     case 3:
         eye_save(cam, v);
-        View3Cam(nat_map_n64(e), nat_map_n64(cam->pos_24));
+        {
+            f32 eye[3];   /* the callee gets the eye as it is before the call: it writes the view's eye */
+
+            eye[0] = cam->pos_24[0];
+            eye[1] = cam->pos_24[1];
+            eye[2] = cam->pos_24[2];
+            View3Cam(e, eye);
+        }
         matrix_from_view(cam);
         eye_from_smoothed(cam);
         if (pl->respawn < 0)

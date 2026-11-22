@@ -11,7 +11,7 @@
  *
  * Native: the car is a Car and the tire a tire index 0..3 (car_tire.h: the tire records are the members tire0_* .. tire3_*, including
  * angvel, sliptorque and slipflag), the tire velocity a pointer to three consecutive floats of the car (TIREV_*_x..z), the two results
- * floats the caller owns; the slip angle routine is a port reached through the registry with the vector's address; the brake threshold is
+ * floats the caller owns; the slip angle routine is called directly on the vector; the brake threshold is
  * the word at 0x80123E0C. The tire record's address of the original is the car plus 0x430 + 92 * tire.
  *
  * ROM: 0x800BC2BC (2300 bytes)
@@ -19,11 +19,11 @@
 #include <math.h>
 #include <stddef.h>
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef tire_friction_circle   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/car_tire.h"
 #include "native/types.h"
 #include "native/nat.h"
+
+f32 pp_tire_slip_alpha_calc(const f32 *vector);
 
 /* the four tire velocity vectors of a car are twelve consecutive floats */
 #define TIREV_AT(k, m) (offsetof(Car, m) == offsetof(Car, TIREV_0_x) + 4 * (k))
@@ -154,7 +154,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
     l2 = k2;
     l3 = k3;
     maxf = Cfmax * normalforce;
-    alpha = tire_slip_alpha_calc(nat_map_n64(tirev));
+    alpha = pp_tire_slip_alpha_calc(tirev);
     *t.sliptorque = (f32)0;
     if (alpha >= (f32)0) {
         if (alpha >= Afmax) {
