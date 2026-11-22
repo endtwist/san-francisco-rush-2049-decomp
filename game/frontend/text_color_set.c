@@ -18,6 +18,7 @@ void pp_text_color_set(s32 mode);
 
 #include <assert.h>
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
+void pp_frame_callback_add(s32 arg0);   /* boot/frame_callback_add.c */
 
 /* byte `i` (0 = red) of a big-endian colour word */
 static u8 color_byte(u32 word, int i)
@@ -33,7 +34,7 @@ void pp_text_color_set(s32 mode)
         if (!unk_80118E1C) {
             unk_80118E1C = 1;
             pp_text_pulse_update();
-            frame_callback_add(0x800947F0u);
+            pp_frame_callback_add(0x800947F0);      /* the per-frame callback text_pulse_update (its entry address) */
         }
         from = text_80118E28.shadow_color_b;
         to = text_80118E28.shadow_color_a;

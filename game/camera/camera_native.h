@@ -11,7 +11,7 @@
 #define ANIM_KEY_N64_SIZE 68u
 
 /* The key `idx` of the scene's key array. The original reads the key count only in some paths, so the index is not tested against it
- * here (a recorded image holds the count only when the original read it); an address outside RDRAM or over another object is a fault
+ * here (a recorded image holds the count only when the original read it); an address outside the memory view or over another object is a fault
  * of nat_obj_at. */
 static inline AnimKey *anim_scene_key(const AnimScene *scene, s32 idx)
 {

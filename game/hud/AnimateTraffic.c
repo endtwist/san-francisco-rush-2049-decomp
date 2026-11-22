@@ -7,8 +7,7 @@
  *
  * ROM: 0x80108F40 (1320 bytes)
  * Native: the blit is a Blit record, the cars are cars[] / game_car[], the viewer anchor is radar_anchor[players - 1] (spec) and the radar size radar_w /
- * radar_h. mat3_mul_vec3 is still a registry call on addresses: the relative position and the result go through the frame slots of the unconverted port
- * (24-byte frame, vectors at offsets 12 and 0; audio/nat_frame.h), which disappear when it takes the locals.
+ * radar_h; the relative position and its image in the viewer's frame are locals.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -16,9 +15,12 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "audio/nat_frame.h"
 #include "rom_calls.h"
 #include "hud/blit_native.h"
+
+#undef mat3_mul_vec3 /* the converted functions are called directly */
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);   /* math/mat3_mul_vec3.c */
+s32 race_car_tracked(s32 slot);                                 /* race/race_car_tracked.c */
 
 static s32 pp_Hidden(Blit *blt, s32 hide);
 s32 pp_AnimateTraffic(Blit *blt);
@@ -54,8 +56,8 @@ s32 pp_AnimateTraffic(Blit *blt)
     s32 width;
     s32 height;
     f32 scale;
-    u32 rel;
-    u32 out;
+    f32 rel[3];
+    f32 out[3];
     const CarData *gc;
     const CarData *view_car;
     const Car *m;
@@ -75,27 +77,25 @@ s32 pp_AnimateTraffic(Blit *blt)
         blt->anim_func = 0;
         return pp_Hidden(blt, 1);
     }
-    if (pp_Hidden(blt, slot != view && !rom_race_car_tracked(slot)))
+    if (pp_Hidden(blt, slot != view && !race_car_tracked(slot)))
         return 1;
     m = &NAT_AT(cars, slot);
     gc = &NAT_AT(game_car, slot);
     view_car = &game_car[view];
-    rel = nat_map_n64(NAT_FRAME_SLOT(24, 12));
-    out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
-    nat_st_f32(rel + 0, gc->pos[0] - view_car->pos[0]);
-    nat_st_f32(rel + 4, gc->pos[1] - view_car->pos[1]);
-    nat_st_f32(rel + 8, gc->pos[2] - view_car->pos[2]);
-    mat3_mul_vec3(rel, out, nat_map_n64(&view_car->matrix[0]));
+    rel[0] = gc->pos[0] - view_car->pos[0];
+    rel[1] = gc->pos[1] - view_car->pos[1];
+    rel[2] = gc->pos[2] - view_car->pos[2];
+    mat3_mul_vec3(rel, out, view_car->matrix);
     blt->x = pp_f2i_s16((f32)radar_w * 0.5f);
     blt->y = 16;
     if (mirror_b.unk_0_0) {
         scale = 1.0f / 4.8e2f;
-        blt->x = pp_cv_s16((f32)blt->x + (-nat_ld_f32(out + 0) * scale) * (f32)radar_w);
+        blt->x = pp_cv_s16((f32)blt->x + (-out[0] * scale) * (f32)radar_w);
     } else {
         scale = 1.0f / 4.8e2f;
-        blt->x = pp_cv_s16((f32)blt->x + (nat_ld_f32(out + 0) * scale) * (f32)radar_w);
+        blt->x = pp_cv_s16((f32)blt->x + (out[0] * scale) * (f32)radar_w);
     }
-    blt->y = pp_cv_s16((f32)blt->y + (nat_ld_f32(out + 8) * -scale) * (f32)radar_h);
+    blt->y = pp_cv_s16((f32)blt->y + (out[2] * -scale) * (f32)radar_h);
     if (pp_Hidden(blt, blt->x < width || blt->x > radar_w - width || blt->y < height || blt->y > radar_h - height))
         return 1;
     anchor = &NAT_AT(radar_anchor, nplayers - 1);

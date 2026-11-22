@@ -17,6 +17,7 @@
 #undef InitBlit /* rom_calls.h: the registry call macro of this function */
 
 void InitBlit(Blit *blit);
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* MBOX_FindTexture_Err.c */
 
 /* the placeholder image of an empty blit: the address of the record blit_empty_image is kept as the image handle value */
 #define BLIT_EMPTY_IMAGE nat_map_n64(&blit_empty_image)
@@ -42,9 +43,10 @@ void InitBlit(Blit *blit)
         blit->height = 0;
         blit->image = 0;
     } else {
-        u32 found = (u32)MBOX_FindTexture_Err(blit->name, nat_map_n64(&blit->tex_index), 0, (s8)(lang.unk_0_0 - 1), 1);
+        void *entry = pp_MBOX_FindTexture_Err((const char *)nat_ptr(blit->name), (s16 *)&blit->tex_index, 0, (s8)(lang.unk_0_0 - 1), 1);
+        u32 found = nat_map_n64(entry);       /* the texture directory entry (36 bytes inside a loaded resource), 0 when there is none */
 
-        blit->info = found != 0 ? (heap_80097798_16416 *)nat_map_host(found) : NULL;
+        blit->info = (heap_80097798_16416 *)entry;
         blit->width = (s16)(found != 0 ? texdef_u16(found + 16) : 0);
         blit->height = (s16)(found != 0 ? texdef_u16(found + 18) : 0);
         blit->image = 0;

@@ -21,6 +21,7 @@
 #include "native/nat.h"
 
 #define ROUTE_PTS_N 816
+#define TEXT_TRACKMAP_FOUR 0xA4 /* offset in hud_text of the track map texture name for four players */
 
 s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts);
 
@@ -60,7 +61,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     if (!(blt->anim_id & 16))
         return 1;
     if (nplayers == 4)
-        RenameBlit(nat_map_n64(blt), 0x80120E40u, 0);
+        pp_RenameBlit(blt, nat_map_n64(&hud_text[TEXT_TRACKMAP_FOUR]), 0);
     size = blt->width;
     arr_80116198[5].unk_4 = size;
     if (blt->anim_id & 16) {
