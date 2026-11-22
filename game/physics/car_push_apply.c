@@ -15,9 +15,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
-#undef car_push_apply       /* rom_calls.h: the registry call of this function */
-#undef mat3_mul_vec3        /* the converted function, called directly */
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void car_push_apply(Car *car, const f32 *dir);

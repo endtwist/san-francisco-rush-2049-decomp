@@ -20,9 +20,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef PhysicsObjectList_Update   /* rom_calls.h names the callers' macro; this file defines the function */
-#undef skid_marks_fade             /* the converted function, called directly */
 
 void pp_skid_marks_fade(void);
 
