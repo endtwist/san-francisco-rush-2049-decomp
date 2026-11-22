@@ -20,6 +20,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 
 #undef pad_process   /* rom_calls.h names every ROM function as a call macro; this file defines it */
@@ -67,7 +68,7 @@ void pp_pad_process(void)
 
     if (init_done == 0)
         pp_input_init();
-    rom_osRecvMesg(0x801497A8u, 0, 1);
+    nat_lock_take(NAT_LOCK_INPUT);
     for (pad = 0; pad < 4; pad++) {
         PadState *state = &pads[pad];
         stickb_t *raw = &stickb[pad];
@@ -113,7 +114,7 @@ void pp_pad_process(void)
         y = pad_stick_scale(1.0f, (f32)calib->y, raw->raw_y);
         pad_sticks[pad].y = y;
     }
-    rom_osSendMesg(0x801497A8u, 0, 0);
+    nat_lock_give(NAT_LOCK_INPUT);
 }
 
 PPRet pp_thunk_pad_process(const PPArg *a)

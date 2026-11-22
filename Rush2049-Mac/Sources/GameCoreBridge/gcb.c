@@ -7,8 +7,11 @@
 #include "pp_rt.h"
 #include "core.h"
 #include "native/nat.h"      /* the switch: nat_export (mirror_copy) */
+#include "input/pad_host.h"   /* nat_pad_host_read */
 #include "race/race.h"
 void race_frame_update(void);   /* game/race/race_frame.c 0x800FA9B4 */
+void pp_pad_process(void);      /* game/input/pad_process.c */
+void process_inputs(void);      /* game/input/process_inputs.c */
 #define HUD_A_RACE_TIME 0x801543CCu   /* f32 seconds: the race clock (game/hud/hud.h held the constant; the header went with the superseded validation ports) */
 #define RACE_ROAD 0x801407F0u         /* u16 count, ptr nodes (s16 xyz): the road description (race/race.h held the constant) */
 #include "track/track_mem.h"
@@ -269,6 +272,20 @@ void gcb_set_pad(int port, uint16_t buttons, int8_t sx, int8_t sy)
 {
     if (port < 0 || port > 3) return;
     g_pads[port].button = buttons; g_pads[port].stick_x = sx; g_pads[port].stick_y = sy; g_pads[port].errnum = 0;
+}
+
+/* the pad_read stage of a host that has no controller thread: the four host pads (all present, no errors) into the game's pad records, as the
+ * controller thread's pad_read makes them from osContGetReadData (game/input/pad_host_read.c) */
+static void host_pad_read(void)
+{
+    NatHostPad host[4];
+    for (int ch = 0; ch < 4; ch++) {
+        host[ch].buttons = g_pads[ch].button;
+        host[ch].stick_x = g_pads[ch].stick_x;
+        host[ch].stick_y = g_pads[ch].stick_y;
+        host[ch].present = g_pads[ch].errnum == 0;
+    }
+    nat_pad_host_read(host);
 }
 
 /* ---- frame ------------------------------------------------------------------ */
@@ -710,16 +727,12 @@ int gcb_step(int flags)
     vi_retrace();
     audio_vi();   /* the audio thread outranks the game threads: it runs first on a retrace */
     if (flags & GCB_STEP_INPUT) {
-        /* osContGetReadData is host I/O; the three ROM routines after it turn
-         * the pad bytes into the game's controller state. HOST: they are run
-         * here, once per tick, before the sim step (their ROM caller, the
-         * controller thread, is not ported). The car-controls stage
-         * 0x800E681C is called by the sim step itself. */
-        /* the game's own pad_process and process_inputs, as registry ports (the controller thread's pad_read reads g_pads through osContGetReadData) */
-        pp_call_v(0x800E7134u, "", "pad_process", 0);
-        /* 0x800C997C process_inputs is the frame sync's (0x800C9AE0, once per
-         * game frame) in the ROM; per tick only when no game frame runs here */
-        if (!(flags & GCB_STEP_RACE)) pp_call_v(0x800C997Cu, "", "process_inputs", 0);
+        /* HOST: the controller thread's pad_read (the host pads into the game's pad records), then the game's own pad_process and process_inputs, once per
+         * tick before the sim step (their ROM caller, the controller thread, does not run here). The car-controls stage is called by the sim step itself. */
+        host_pad_read();
+        pp_pad_process();
+        /* process_inputs is the frame sync's (once per game frame) in the ROM; per tick only when no game frame runs here */
+        if (!(flags & GCB_STEP_RACE)) process_inputs();
     }
     /* ROM: the sim thread 0x800E7808 calls 0x800E6AF8 once per 1/60 s tick.
      * race_sim_step (game/race/sim_step.c, V3, references/car-physics.md) does the clock,

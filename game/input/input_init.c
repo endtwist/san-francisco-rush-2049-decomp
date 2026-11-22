@@ -18,6 +18,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_state_set(s32 player, s32 value);
@@ -62,8 +63,7 @@ void pp_input_init(void)
     if (mutex_made == 0) {
         pad_calib[0].y = 70;
         mutex_made = 1;
-        rom_osCreateMesgQueue(0x801497A8u, 0x80152730u, 1);
-        rom_osSendMesg(0x801497A8u, 0, 0);
+        nat_lock_create(NAT_LOCK_INPUT);
     }
     while (bitpattern == 128)
         pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */

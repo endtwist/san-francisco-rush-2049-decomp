@@ -16,6 +16,7 @@ typedef enum NatLockId {
     NAT_LOCK_HEAP,      /* game heap lock (0x80152770) */
     NAT_LOCK_PAK,       /* Controller Pak lock (0x801497D0) */
     NAT_LOCK_FONT,      /* font mutex: the text display lock (0x801461D0) */
+    NAT_LOCK_INPUT,     /* controller state lock: pad_process, controller_poll, the input state clear (0x801497A8) */
     NAT_LOCK_COUNT
 } NatLockId;
 

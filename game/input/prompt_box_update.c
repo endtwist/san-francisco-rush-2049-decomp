@@ -29,6 +29,7 @@
 
 typedef s32 (*NatPromptPollFn)(void);
 
+int nat_sprintf(char *dst, const char *fmt, ...);   /* native/nat_host.c (its header cannot be included together with rom_calls.h) */
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 extern void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 extern void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
@@ -165,7 +166,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     text_color(1);
     font_locked(11);
     text_color(1);
-    rom_sprintf(N(frame), N(prompt_player_fmt), player + 1);
+    nat_sprintf((char *)frame, (const char *)prompt_player_fmt, player + 1);
     w = text_extent(frame);
     text_at((s32)(s16)((u32)(s32)(s16)(slot->arg[2] / 2 + slot->arg[0]) - ((u32)w >> 1)), (s32)slot->arg[1], frame);
     switch (slot->mode) {

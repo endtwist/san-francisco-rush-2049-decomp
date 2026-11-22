@@ -57,7 +57,6 @@ long gcb_ai_skipped(void);     /* AI car updates skipped by the dev switch */
 #define GCB_STEP_AI       1
 #define GCB_STEP_RACE     2
 #define GCB_STEP_INPUT    4
-#define GCB_STEP_HANDPHYS 8   /* use game/physics hand ports for pre_phase+integrate */
 
 int   gcb_num_cars(void);
 int   gcb_player_car(void);

@@ -17,6 +17,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 
 void pp_controller_poll(void);
@@ -31,9 +32,8 @@ void pp_controller_poll(void)
     s32 connected;
     f32 repeat_time;
     f32 x;
-    u32 lock = nat_map_n64(&unk_80149790.unk_18);
 
-    rom_osRecvMesg(lock, 0, 1);
+    nat_lock_take(NAT_LOCK_INPUT);
     if (reset_last != 0) {
         reset_last = 0;
         last_input = sched.retrace_count;
@@ -51,7 +51,7 @@ void pp_controller_poll(void)
             p1_cur_words[i] = 0;
             unk_80156998[i] = 0;
         }
-        rom_osSendMesg(lock, 0, 0);
+        nat_lock_give(NAT_LOCK_INPUT);
         return;
     }
     repeat_time = repeat_sec;
@@ -86,7 +86,7 @@ void pp_controller_poll(void)
         if (connected)
             any_repeat |= repeat[i].buttons;
     }
-    rom_osSendMesg(lock, 0, 0);
+    nat_lock_give(NAT_LOCK_INPUT);
 }
 
 PPRet pp_thunk_controller_poll(const PPArg *a)

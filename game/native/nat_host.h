@@ -110,6 +110,11 @@ void nat_snd_lock_create(void);                            /* makes the queue ag
 static inline void nat_snd_lock_take(void) { osRecvMesg(nat_snd_lock(), NULL, OS_MESG_BLOCK); }
 #endif
 static inline void nat_snd_lock_give(void) { osSendMesg(nat_snd_lock(), NULL, OS_MESG_NOBLOCK); }
+/* the controller state lock (pad_process, controller_poll, controller_input_state_clear take it around the pad words; input_init makes it once) */
+OSMesgQueue *nat_input_lock(void);
+void nat_input_lock_create(void);                          /* makes the queue again, with its one token */
+static inline void nat_input_lock_take(void) { osRecvMesg(nat_input_lock(), NULL, OS_MESG_BLOCK); }
+static inline void nat_input_lock_give(void) { osSendMesg(nat_input_lock(), NULL, OS_MESG_NOBLOCK); }
 /* the serial interface queue of the Controller Pak, controller and rumble code: nat_si_queue_create makes it with its one token (callers
  * do it while the game flag siq_created is clear and set the flag), take / give are the lock */
 OSMesgQueue *nat_si_queue(void);
