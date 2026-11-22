@@ -9,8 +9,7 @@
  * player bit in the record flags is cleared or set according to the car state bytes slot_35C and render_state.
  *
  * Native: the record is the CarSlot of the car (its handle is the polygon record, its index the car), the car and its model are
- * game_car[] and cars[]; the corners are a local array. poly_record_set still takes N64 addresses (the polygon record, the corner
- * array of the original's frame, the colour word): the corners are written to the cells of that frame for the call (nt_frame_base).
+ * game_car[] and cars[]; the corners are a local array and the colour word is assembled from the bytes of the model and car_shadow_alpha.
  *
  * ROM: 0x8008D120 (1424 bytes)
  */
@@ -19,18 +18,16 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
+#include "native/ptr_placeholders.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
-
-#undef car_shadow_quad_update /* rom_calls.h: the registry call macro of this function */
-
-#define CAR_SHADOW_COLOUR 0x8011AD8Cu      /* the colour word of the shadow polygon: RGB constant, alpha in the last byte (car_shadow_alpha) */
+void poly_record_free(s32 record);
+void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 
 void car_shadow_quad_update(CarSlot *v, s16 op);
 
 void car_shadow_quad_update(CarSlot *v, s16 op)
 {
-    u32 fp = nt_frame_base(112);        /* where the original kept its locals: the corners at +48 */
+    u32 colour;                         /* the colour word of the shadow polygon: RGB bytes of the model, alpha in the last byte (car_shadow_alpha) */
     f32 wd[4];                          /* the wheel air distances, clamped at 0 */
     f32 quad[4][3];
     f32 d1;
@@ -49,7 +46,7 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
 
     if (op == 0) {
         if (v->handle >= 0)
-            poly_record_free(nat_map_n64(&poly_records[nat_idx(v->handle, 200)]));
+            poly_record_free((s32)nat_idx(v->handle, 200));
         v->cb = 0;
         v->handle = -1;
         return;
@@ -120,8 +117,8 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
     } else {
         poly->flags = (u16)(poly->flags | 15);
     }
-    nat_st_f32v(fp + 48, &quad[0][0], 12);
-    poly_record_set(nat_map_n64(poly), 4, fp + 48, 0, CAR_SHADOW_COLOUR, 0, 0);
+    colour = ((u32)unk_8011AD60.unk_2C_ << 16) | ((u32)unk_8011AD60.unk_2E_ << 8) | car_shadow_alpha;
+    poly_record_set((s32)nat_idx(v->handle, 200), 4, (const Vec3 *)quad, 0, &colour, 0, 0);
 }
 
 PPRet pp_thunk_car_shadow_quad_update(const PPArg *a)
