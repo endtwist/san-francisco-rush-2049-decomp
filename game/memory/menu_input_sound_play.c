@@ -7,7 +7,6 @@
  * ROM: 0x800B5FC4 (80 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 void pp_menu_input_sound_play(s32 arg0);

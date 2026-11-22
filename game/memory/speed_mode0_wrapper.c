@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 #include "native/nat.h"
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 

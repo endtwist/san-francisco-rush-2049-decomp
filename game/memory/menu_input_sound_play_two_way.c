@@ -8,7 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 void pp_menu_input_sound_play_two_way(s32 arg0);

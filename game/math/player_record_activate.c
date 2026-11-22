@@ -15,7 +15,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "input/pad_homes.h"
-#include "rom_calls.h"
 void pp_player_state_set(s32 player, s32 value);
 
 void pp_player_record_activate(u32 player, s32 force);

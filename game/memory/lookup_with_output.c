@@ -8,12 +8,11 @@
  * returns 0 and stores 0 to out.
  *
  * ROM: 0x80096B5C (96 bytes)
- * Native: the table is a ResTab; res_chunk_find stays a registry call and its answer, the entry's address, is read word by word through the memory view.
+ * Native: the table is a ResTab; the entries are searched by key directly (the entry's address is read word by word through the memory view).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_reschunks.h"
-#include "rom_calls.h"
 #include "native/nat.h"
 
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
@@ -22,8 +21,15 @@ s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out)
 {
     u32 entry = 0;
-    if (table != NULL)
-        entry = res_chunk_find(nat_map_n64(table), key);
+    if (table != NULL) {
+        s32 i;
+        for (i = 0; i < table->count; i++) {
+            if ((s32)nb_get_u32(table->entries + 12u * (u32)i) == key) {
+                entry = table->entries + 12u * (u32)i;
+                break;
+            }
+        }
+    }
     if (entry == 0) {
         if (out != NULL)
             *out = 0;
