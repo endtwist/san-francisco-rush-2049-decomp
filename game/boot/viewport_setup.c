@@ -2,9 +2,9 @@
  * viewport_setup — the game's VI mode and screen geometry set-up: pp_viewport_setup(tvType, modeIndex, width, height).
  *
  * Picks the tick rate of the TV system (50 Hz for type 0, else 60 Hz) and the matching tick length, remembers the TV type and the mode index, points the viewport
- * at the mode's entry of the VI mode table (0x8002B1B0 + 0x50 * mode), takes the four screen edges from the entry's horizontal and vertical start / end words, and
- * either loads the offsets and scales for the TV type from the table at 0x8002AFF8 (8 bytes per type; no mode buffer yet: 0x8002B014 is 0) or scales the viewport by
- * width / height against the old size (viewport_scale). It then stores the width and height and has bv_mode_build (0x800015F0) build the custom mode.
+ * at the mode's entry of the VI mode table (80 bytes per mode), takes the four screen edges from the entry's horizontal and vertical start / end words, and
+ * either loads the offsets and scales for the TV type from the per-type table (8 bytes per type; no mode buffer yet) or scales the viewport by
+ * width / height against the old size (viewport_scale). It then stores the width and height and has bv_mode_build build the custom mode.
  *
  * ROM: 0x80001B44 (size not recorded)  viewport_setup
  * Native: the globals are ticks_per_sec, tick_len, gViewportX / gViewportY (type and mode index), gViewportStruct (the mode entry's N64 address), the four edges

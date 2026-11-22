@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
+#include "native/nat_nb.h"
 #include "native/nat_reschunks.h"
 #include "physics/venue_native.h"
 #include "rom_calls.h"
@@ -32,6 +33,7 @@
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c */
 void pp_res_chunks_init(ResTab *table, u32 header);
+s32 pp_strcmp(const u8 *s1, const u8 *s2);   /* game/libc/strcmp.c */
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 void pp_level_object_pools_init(s32 arg0);
 void pp_view_scene_nodes_create(void);
@@ -477,15 +479,28 @@ void race_load_ghosts(void)
  * cleared 4.6 KB of that font resource, then faulted. These return the
  * strcmp result. The venue world header search of race_load_venue is a typed search
  * (world_entry_find) and no longer goes through bsearch. */
+/* strcmp of the two NUL-terminated names at N64 addresses (the texture directory is a block of the resource image): the bytes are
+ * read through the memory view and compared by the native strcmp */
+static s32 names_compare(u32 a, u32 b)
+{
+    u8 *first = nb_load(a, nb_strlen(a) + 1u, NULL);
+    u8 *second = nb_load(b, nb_strlen(b) + 1u, NULL);
+    s32 order = pp_strcmp(first, second);
+
+    nb_free(first);
+    nb_free(second);
+    return order;
+}
+
 /* 0x8009508C */
 s32 race_load_cmp_name(u32 a, u32 b)
 {
-    return rom_strcmp(a, b);
+    return names_compare(a, b);
 }
 /* 0x8008AD48 */
 s32 race_load_cmp_name4(u32 a, u32 b)
 {
-    return rom_strcmp(a + 4, b + 4);
+    return names_compare(a + 4, b + 4);
 }
 
 /* 0x80096130 resource slot release: native, in res_slot_release.c */

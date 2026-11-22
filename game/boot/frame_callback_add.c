@@ -1,9 +1,9 @@
 /*
  * frame_callback_add — adds a callback to the table of per-frame callbacks.
  *
- * The table has ten word slots at 0x801551E8. The first call (byte 0x801147C4 is 0) clears it.
+ * The table has ten word slots. The first call (the `initialized` flag is 0) clears it.
  * The callback pointer goes into the first empty slot; with all ten full it is dropped. The file
- * holds a private copy of the first-use clearing (ROM 0x800B73E4).
+ * holds a private copy of the first-use clearing.
  *
  * ROM: 0x800B7438 (96 bytes)  frame_callback_add
  * ROM: 0x800B73E4 (84 bytes)  the first-use clearing, standalone in frame_callbacks_init.c
@@ -15,7 +15,7 @@
 
 void pp_frame_callback_add(s32 arg0);
 
-/* Slot i of the ten-word callback table at 0x801551E8. The model has no array root for it, so the slot is picked by index:
+/* Slot i of the ten-word callback table. The model has no array root for it, so the slot is picked by index:
  * slot 0 is track_801527A4.unk_0_2A44 and slots 1..9 are unk_801551EC.unk_0[0..8]. */
 static s32 *frame_callback_slot(int i)
 {

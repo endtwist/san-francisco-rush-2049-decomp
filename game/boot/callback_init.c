@@ -1,7 +1,7 @@
 /*
- * callback_init — blit callback that points a blit at the image at 0x801146FC.
+ * callback_init — blit callback that points a blit at a boot-data image.
  *
- * Stores 0x801146FC as the blit's image pointer (+4), calls UpdateBlit on it and returns 1.
+ * Stores the image record's address as the blit's image pointer, calls UpdateBlit on it and returns 1.
  *
  * ROM: 0x80100D30 (44 bytes)
  */
@@ -9,12 +9,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 
+#define BLIT_IMAGE_BOOT 0x801146FCu    /* origin: the image record of the boot data the blit shows */
+
 void pp_UpdateBlit(Blit *spr);
 s32 pp_callback_init(Blit *blit);
 
 s32 pp_callback_init(Blit *blit)
 {
-    blit->image = 0x801146FCu;
+    blit->image = BLIT_IMAGE_BOOT;
     pp_UpdateBlit(blit);
     return 1;
 }
