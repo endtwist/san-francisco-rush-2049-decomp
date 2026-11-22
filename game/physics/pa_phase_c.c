@@ -23,6 +23,7 @@
 #include "rom_calls.h"
 #undef mat3_mul_vec3
 
+void phys_phase_c(Car *car);
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
 _Static_assert(RUN(TIREFORCE_0_x, TIREFORCE_3_z_90, 12), "the tire forces are not twelve consecutive floats");
 _Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z_F0, 12), "the body forces are not twelve consecutive floats");

@@ -18,8 +18,7 @@
  * Native: takes the car; the per-wheel records are runs of consecutive floats of it (TIREV, TIREFORCE, tire_uv, suscomp, torque, roadcode: checked
  * in pa_phase_a.c, tire_force_calc.c and below), the car type's parameters are the CarSpec at car->tires. tire_force_calc is the native function
  * (its registry call is replayed under the harness, with the original's operands: the tire record of wheel i is the address of its first member),
- * surface_push_apply is called directly; wheel_contact_frame_build is not native (pa_contact_impulse.c) and stays a registry call on the
- * addresses of the car's members.
+ * surface_push_apply and wheel_contact_frame_build (pa_contact_impulse.c) are called directly.
  *
  * dc-direct: 0x800E1F80=physics/surface_push_apply.c
  */
@@ -32,6 +31,7 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 #undef surface_push_apply     /* the converted function, called directly */
+#undef wheel_contact_frame_build
 
 _Static_assert(offsetof(Car, TIREV_3_z) - offsetof(Car, TIREV_0_x) == 11 * sizeof(f32), "Car.TIREV is not 12 consecutive floats");
 _Static_assert(offsetof(Car, TIREFORCE_3_z_90) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
@@ -42,6 +42,7 @@ _Static_assert(offsetof(Car, roadcode_3_618) - offsetof(Car, roadcode_0_60C) == 
 _Static_assert(offsetof(Car, UV_22_30C) - offsetof(Car, UV_00_2EC) == 8 * sizeof(f32), "Car.UV is not nine consecutive floats");
 
 void surface_push_apply(Car *m);
+void wheel_contact_frame_build(const f32 *origin, const f32 *u, const f32 *v, f32 angle, const f32 *basis, const f32 *src, f32 *out, f32 *point);
 void (tire_force_calc)(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
                        f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);
 void phys_phase_b(Car *car);
@@ -56,10 +57,10 @@ static void wheel_frame(Car *car, s32 i, f32 steer)
 {
     const CarSpec *spec = car->tires;
     const u32 wheel = nat_idx(i, TIRE_COUNT);
+    const f32 position[3] = { spec->tire_pos_x[wheel], spec->tire_pos_y[wheel], spec->tire_positions[wheel] };   /* the wheel's x, y, z are three arrays of the parameter block */
 
-    wheel_contact_frame_build(nat_map_n64(&car->V_x_40), nat_map_n64(&car->W_x), nat_map_n64(&spec->tire_pos_x[wheel]), steer,
-                              nat_map_n64(&car->UV_00_2EC), nat_map_n64(&car->wheel_basis[9 * wheel]),
-                              nat_map_n64(&(&car->tire_uv_0)[9 * wheel]), nat_map_n64(&(&car->TIREV_0_x)[3 * wheel]));
+    wheel_contact_frame_build(&car->V_x_40, &car->W_x, position, steer, &car->UV_00_2EC, &car->wheel_basis[9 * wheel],
+                              &(&car->tire_uv_0)[9 * wheel], &(&car->TIREV_0_x)[3 * wheel]);
 }
 
 /* the force of wheel i, from its suspension compression and that of the wheel on the same axle (other) */

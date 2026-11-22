@@ -22,6 +22,8 @@
 #include "native/nat_idx.h"
 #include "physics/physai.h"
 
+void phys_phase_g(Car *car);
+
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
 _Static_assert(RUN(A_x_28, A_z_30, 3), "A is not three consecutive floats");
 _Static_assert(RUN(AA_x, AA_z, 3), "AA is not three consecutive floats");

@@ -16,6 +16,8 @@
 #include "native/nat.h"
 #include "physics/physai.h"
 
+void phys_phase_d(Car *car);
+
 /* phys_phase_d @ 0x800E1AA0 */
 void phys_phase_d(Car *car)
 {

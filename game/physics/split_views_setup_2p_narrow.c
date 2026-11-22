@@ -12,14 +12,14 @@
  *
  * Native: the views are arr_8017A510[], their viewports viewports[1..6] (16 bytes each from 0x8011EA30) and clip rectangles the
  * roots view_rect_full / _two_top / _two_bottom / _quad_tl / _tr / _bl / _br (Rect16 at 0x80149870, B00, B20, B40, B58, B68, B78); the horizontal field of view is
- * the float word the model holds as unk_80154188.unk_0; view_setup is a port reached through the registry (the addresses of the
- * records come from the address map).
+ * the float word the model holds as unk_80154188.unk_0; view_setup is called directly.
  *
  * ROM: 0x800A6BE4 (2072 bytes)
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
 #undef split_views_setup_2p_narrow   /* rom_calls.h names the callers' macro; this file defines the function */
+#undef view_setup
 #include "native/nat_bits.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -27,6 +27,7 @@
 
 
 s32 split_views_setup_2p_narrow(s32 players);
+void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
 /* split_views_setup_2p_narrow @ 0x800A6BE4 */
 s32 split_views_setup_2p_narrow(s32 players)
@@ -41,7 +42,7 @@ s32 split_views_setup_2p_narrow(s32 players)
         if (players == 1) {
             width = video.width;
             height = video.height;
-            view_setup(0, nat_map_n64(&viewports[0]), nat_map_n64(&view_rect_full), fov, 0.0f, (f32)width, (f32)height,
+            view_setup(0, &viewports[0], &view_rect_full, fov, 0.0f, (f32)width, (f32)height,
                        (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2));
             view_rect_full.left = 0;
             view_rect_full.top = 0;
@@ -53,7 +54,7 @@ s32 split_views_setup_2p_narrow(s32 players)
         } else if (players == 2) {
             width = video.width * 3;
             height = video.height;
-            view_setup(0, nat_map_n64(&viewports[1]), nat_map_n64(&view_rect_two_top), fov, 0.0f, (f32)pp_div_s32(width, 4), (f32)pp_div_s32(height, 2),
+            view_setup(0, &viewports[1], &view_rect_two_top, fov, 0.0f, (f32)pp_div_s32(width, 4), (f32)pp_div_s32(height, 2),
                        (f32)(pp_div_s32(width, 8) + 2), (f32)pp_div_s32(height, 4));
             width = video.width * 3;
             height = video.height;
@@ -63,7 +64,7 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_two_top.bottom = (s16)(pp_div_s32(height, 2) - 1);
             arr_8017A510[0].first = &viewports[1];
             arr_8017A510[0].bounds = &view_rect_two_top;
-            view_setup(1, nat_map_n64(&viewports[2]), nat_map_n64(&view_rect_two_bottom), fov, 0.0f, (f32)pp_div_s32(width, 4), (f32)pp_div_s32(height, 2),
+            view_setup(1, &viewports[2], &view_rect_two_bottom, fov, 0.0f, (f32)pp_div_s32(width, 4), (f32)pp_div_s32(height, 2),
                        (f32)(pp_div_s32(width, 8) + 2), (f32)pp_div_s32(height * 3, 4));
             width = video.width * 3;
             height = video.height;
@@ -77,7 +78,7 @@ s32 split_views_setup_2p_narrow(s32 players)
         } else if (players == 3 || players == 4) {
             width = video.width;
             height = video.height;
-            view_setup(0, nat_map_n64(&viewports[3]), nat_map_n64(&view_rect_quad_tl), fov * k_split_views.narrow_quad_fov_scale[0], 0.0f,
+            view_setup(0, &viewports[3], &view_rect_quad_tl, fov * k_split_views.narrow_quad_fov_scale[0], 0.0f,
                        (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2), (f32)(pp_div_s32(width, 4) + 1), (f32)(pp_div_s32(height, 4) + 1));
             width = video.width;
             height = video.height;
@@ -87,7 +88,7 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_quad_tl.bottom = (s16)(pp_div_s32(height, 2) - 1);
             arr_8017A510[0].first = &viewports[3];
             arr_8017A510[0].bounds = &view_rect_quad_tl;
-            view_setup(1, nat_map_n64(&viewports[4]), nat_map_n64(&view_rect_quad_tr), fov * k_split_views.narrow_quad_fov_scale[1], 0.0f,
+            view_setup(1, &viewports[4], &view_rect_quad_tr, fov * k_split_views.narrow_quad_fov_scale[1], 0.0f,
                        (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height, 4) + 1));
             width = video.width;
             height = video.height;
@@ -97,7 +98,7 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_quad_tr.bottom = (s16)(pp_div_s32(height, 2) - 1);
             arr_8017A510[1].first = &viewports[4];
             arr_8017A510[1].bounds = &view_rect_quad_tr;
-            view_setup(2, nat_map_n64(&viewports[5]), nat_map_n64(&view_rect_quad_bl), fov * k_split_views.narrow_quad_fov_scale[2], 0.0f,
+            view_setup(2, &viewports[5], &view_rect_quad_bl, fov * k_split_views.narrow_quad_fov_scale[2], 0.0f,
                        (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width, 4) + 1), (f32)(pp_div_s32(height * 3, 4) + 2));
             width = video.width;
             height = video.height;
@@ -107,7 +108,7 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_quad_bl.bottom = (s16)height;
             arr_8017A510[2].first = &viewports[5];
             arr_8017A510[2].bounds = &view_rect_quad_bl;
-            view_setup(3, nat_map_n64(&viewports[6]), nat_map_n64(&view_rect_quad_br), fov * k_split_views.narrow_quad_fov_scale[3], 0.0f,
+            view_setup(3, &viewports[6], &view_rect_quad_br, fov * k_split_views.narrow_quad_fov_scale[3], 0.0f,
                        (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height * 3, 4) + 2));
             width = video.width;
             height = video.height;
