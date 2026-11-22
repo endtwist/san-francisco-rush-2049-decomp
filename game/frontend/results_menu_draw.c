@@ -13,6 +13,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s16 pp_text_line_height(void);
+void pp_results_standings_race_draw(void);
+void pp_results_standings_stunt_draw(void);
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
@@ -71,17 +74,17 @@ void pp_results_menu_draw(void)
         }
         pp_text_color_set(i == results_menu.selected ? 0x16 : 1);
         text_draw((s32)(s16)x, (s32)(s16)y, str);
-        y = (s16)(y + text_line_height());
+        y = (s16)(y + pp_text_line_height());
     }
     justify_v = 3;
     justify = 0;
     pp_text_depth_set(-1.0f);
     switch (game_mode) {
     case 0: case 2: case 3: case 5:
-        results_standings_race_draw();
+        pp_results_standings_race_draw();
         break;
     case 4:
-        results_standings_stunt_draw();
+        pp_results_standings_stunt_draw();
         break;
     case 6:
         results_standings_battle_draw();

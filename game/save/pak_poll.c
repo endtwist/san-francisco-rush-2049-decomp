@@ -41,6 +41,7 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void pp_pak_lock(void);
 s32 pp_pak_err_map(s32 error);
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
 void pp_pak_notes_close_all(s32 index);
@@ -118,7 +119,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
     if (pak.active == 0) {
         return;
     }
-    pak_lock();
+    pp_pak_lock();
     for (port = 0; port < 4; port++) {
         PakState *p = &NAT_AT(paks, port);
         int same_pak = 0;

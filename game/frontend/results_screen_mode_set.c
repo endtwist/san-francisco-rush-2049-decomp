@@ -21,6 +21,9 @@
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+s16 pp_text_line_height(void);
+void pp_results_standings_text(void);
+void pp_results_boxes_free(void);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 s32 pp_text_font_set(s32 selection);
 void pp_ghost_record_match(s32 idx);
@@ -71,7 +74,7 @@ static void player_boxes_make(void)
 static u32 title_box_make(u32 obj)
 {
     s32 width = text_width(obj, -1);
-    s32 line = text_line_height();
+    s32 line = pp_text_line_height();
     s32 half = width / 2;
 
     return box_create(0x98 - half, 6, half + 0xA8, line + 0xE, 0xB0u);
@@ -114,7 +117,7 @@ void pp_results_screen_mode_set(s32 mode)
     shown = mode;
     switch (mode) {                                  /* set up the new mode */
     case 0:
-        results_boxes_free();
+        pp_results_boxes_free();
         shown = cur_80140B20;
         break;
     case 1:
@@ -136,14 +139,14 @@ void pp_results_screen_mode_set(s32 mode)
             s32 line;
 
             font_locked(0xA);
-            line = text_line_height();
+            line = pp_text_line_height();
             results_menu_boxes[1].handle = box_create(0x5B, 0x33, 0xE5, line * 3 + 0x3B, 0xB0u);
         }
         if (results_menu_boxes[2].handle == 0) {
             s32 line;
 
             font_locked(0xA);
-            line = text_line_height();
+            line = pp_text_line_height();
             results_menu_boxes[2].handle = box_create(0x5B, 0x6A, 0xE5, line * 5 + 0x72, 0xB0u);
         }
         viScheduleTick(600.0f);
@@ -155,7 +158,7 @@ void pp_results_screen_mode_set(s32 mode)
         break;
     case 5:
         results.record_kind = game_mode == 2 ? 2 : 0;
-        results_standings_text();
+        pp_results_standings_text();
         if (results_title_boxes[0].handle == 0) {
             u32 obj;
 

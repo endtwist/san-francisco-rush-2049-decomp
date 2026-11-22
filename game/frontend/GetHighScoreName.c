@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_viDeadlinePassed(void);
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_leftright(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
@@ -105,9 +106,9 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = (s16)(*cell + 1);
     }
-    if ((input->edge & 3) || viDeadlinePassed()) {
+    if ((input->edge & 3) || pp_viDeadlinePassed()) {
         pp_menu_input_sound_play(input->edge);
-        if ((input->edge & 1) || viDeadlinePassed())
+        if ((input->edge & 1) || pp_viDeadlinePassed())
             *cell = -1;
         if (*cell == -2) {
             if (*cursor > 0) {

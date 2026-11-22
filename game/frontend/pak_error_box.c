@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_frame_submit_and_poll_inputs(void);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
 void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);
@@ -64,7 +65,7 @@ void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
     }
     while ((s8)(*done & 0xFFu) == 0) {
         if (osGetThreadId(0) == 7) {
-            frame_submit_and_poll_inputs();
+            pp_frame_submit_and_poll_inputs();
         }
         if (mode != 11 && mode != 12 && mode != 13 && mode != 10) {
             pp_pak_note_scan(0, 0);

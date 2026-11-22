@@ -10,6 +10,8 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+s16 pp_text_line_height(void);
+void pp_video_options_title_box_set(void);
 s32 pp_text_font_set(s32 selection);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
@@ -27,8 +29,8 @@ s32 pp_notice_box_create_once(s32 arg0)
             rom_osSendMesg(0x801461D0u, 0, 0);
             /* the controller flag is set when the pad of the player at 0x8015698C is not connected */
             video_options.controller_flag = (s8)(pads[nat_idx(unk_8015698C, 4)].connected == 0);
-            video_options_title_box_set();
-            line_y = (s16)(text_line_height() * 2 + 10);
+            pp_video_options_title_box_set();
+            line_y = (s16)(pp_text_line_height() * 2 + 10);
             pp_ui_box_create(video_options.name_box_x - 8, line_y - 4, video_options.name_box_x + (s32)video_options.name_box_width + 8, line_y + (s32)video_options.name_box_height + 4, 176, 0, 0, 0);
         }
         pp_ui_box_create(20, 136, 300, 204, 176, 0, 0, 0);

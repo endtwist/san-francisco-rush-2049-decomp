@@ -12,6 +12,11 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+s32 pp_viDeadlinePassed(void);
+void pp_results_standings_text(void);
+void pp_ghost_save_update(void);
+void pp_unlocks_msg_update(void);
+void pp_results_flow_update(void);
 void pp_res_release_by_id(s32 a);
 void pp_visual_objects_update(s32 action);
 void pp_menu_input_sound_leftright(s32 arg0);
@@ -29,7 +34,7 @@ void pp_results_screen_step(void)
     s32 flag;
 
     if (results.started == 0) {
-        results_flow_update();
+        pp_results_flow_update();
         pp_pak_note_scan(1, 0);
         pp_visual_objects_update(0);
     }
@@ -39,11 +44,11 @@ void pp_results_screen_step(void)
     }
     switch (cur_80140B20) {
     case 1:
-        unlocks_msg_update();
+        pp_unlocks_msg_update();
         break;
     case 2:
         for (i = 0; i < num_humans; i++) {
-            if ((players[nat_idx(i, 4)].edge & 3) != 0 || viDeadlinePassed() != 0) {
+            if ((players[nat_idx(i, 4)].edge & 3) != 0 || pp_viDeadlinePassed() != 0) {
                 pp_menu_input_sound_play(players[nat_idx(i, 4)].edge);
                 pp_results_screen_mode_set(3);
             }
@@ -79,7 +84,7 @@ void pp_results_screen_step(void)
         break;
     case 4:
         pp_pak_note_scan(0, 0);
-        ghost_save_update();
+        pp_ghost_save_update();
         break;
     case 5:
         if (game_mode != 2 && (any_edge & 12288) != 0) {
@@ -89,12 +94,12 @@ void pp_results_screen_step(void)
             } else {
                 results.record_kind = 0;
             }
-            results_standings_text();
+            pp_results_standings_text();
             viScheduleTick(15.0f);
-        } else if ((any_edge & 3) != 0 || viDeadlinePassed() != 0) {
-            if (game_mode != 2 && viDeadlinePassed() != 0 && results.record_kind == 0) {
+        } else if ((any_edge & 3) != 0 || pp_viDeadlinePassed() != 0) {
+            if (game_mode != 2 && pp_viDeadlinePassed() != 0 && results.record_kind == 0) {
                 results.record_kind = 1;
-                results_standings_text();
+                pp_results_standings_text();
                 viScheduleTick(15.0f);
             } else {
                 pp_menu_input_sound_play(any_edge);

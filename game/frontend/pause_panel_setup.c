@@ -16,6 +16,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_pause_panel_clear(void);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
@@ -60,7 +61,7 @@ void pp_pause_panel_setup(s32 kind)
     s32 v;
 
     walk_disable = kind;
-    pause_panel_clear();
+    pp_pause_panel_clear();
     v = walk_disable;
     if (v == 1) {
         s32 cx, h, y, wmax, lh, half;

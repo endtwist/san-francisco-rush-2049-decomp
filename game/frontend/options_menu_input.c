@@ -13,6 +13,10 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void pp_lang_update(void);
+void pp_options_menu_leave(void);
+void pp_options_menu_anim(void);
+void pp_options_menu_setup(void);
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pause_panel_setup(s32 kind);
@@ -59,7 +63,7 @@ void pp_options_menu_input(void)
         pressed = repeat[nat_idx(p, 4)].buttons;
     }
     if (options_menu.built == 0) {
-        options_menu_setup();
+        pp_options_menu_setup();
     }
     if (held & 5) {
         pp_menu_input_sound_play(held);
@@ -134,7 +138,7 @@ void pp_options_menu_input(void)
             }
             options.language = (s8)x;
             unk_80146119 = 1;
-            lang_update();
+            pp_lang_update();
         } else if (row == 1) {
             options.player_arrows = (s8)(options.player_arrows == 0);
         } else if (row < 14) {
@@ -146,7 +150,7 @@ void pp_options_menu_input(void)
             init_state_begin();
         }
     }
-    options_menu_anim();
+    pp_options_menu_anim();
     if (gstate & 0x7C0000u) {
         s32 none = pads[nat_idx(unk_8015698C, 4)].connected == 0;
 
@@ -156,14 +160,14 @@ void pp_options_menu_input(void)
         }
     }
     if (abort_flag != 0) {
-        options_menu_leave();
+        pp_options_menu_leave();
         if (gstate & MODE_ATTRACT_MASK) {
             gstate_next = 4;
         } else {
             pp_pause_panel_setup(1);
         }
     } else if (unk_80116DA0 != 0) {
-        options_menu_leave();
+        pp_options_menu_leave();
         if (gstate & MODE_ATTRACT_MASK) {
             gstate_next = 16;
         } else {

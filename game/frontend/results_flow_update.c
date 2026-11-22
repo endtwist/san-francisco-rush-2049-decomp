@@ -24,6 +24,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void pp_results_stats_commit_by_mode(void);
 void pp_results_screen_mode_set(s32 mode);
 
 SndCmdSlot *pp_snd_cmd_alloc(void);
@@ -76,7 +77,7 @@ void pp_results_flow_update(void)
     memcpy(old_unlock_engines, unlock_engines, sizeof old_unlock_engines);
     memcpy(old_unlock_tires, unlock_tires, sizeof old_unlock_tires);
     memcpy(old_unlock_frames, unlock_frames, sizeof old_unlock_frames);
-    results_stats_commit_by_mode();
+    pp_results_stats_commit_by_mode();
     cur_80140B20 = 0;
     results.started = 1;
     results_80143CE8.circuit_code_ready = 0;

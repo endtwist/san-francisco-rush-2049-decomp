@@ -18,6 +18,8 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_unlocks_msg_draw(void);
+void pp_ghost_save_draw(void);
 void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
@@ -57,7 +59,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
     pp_text_depth_set(0.0f);
     switch ((u32)cur_80140B20) {
     case 1:
-        rom_unlocks_msg_draw();
+        pp_unlocks_msg_draw();
         break;
     case 2: {
         u32 nm = nat_map_n64(entry_name);
@@ -106,7 +108,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         break;
     }
     case 4:
-        rom_ghost_save_draw();
+        pp_ghost_save_draw();
         break;
     case 5: {
         u32 w;

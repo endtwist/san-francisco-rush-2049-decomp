@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+s16 pp_text_line_height(void);
 void pp_res_slot_activate(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
@@ -73,7 +74,7 @@ void pp_results_menu_boxes_set(s32 mode)
         width = pp_text_width(nat_str_entry(lang_text.strs, 252), -1);
         x = unk_80114724;
         y = unk_80114725;
-        h = (s16)text_line_height();
+        h = (s16)pp_text_line_height();
         pp_ui_box_create(x - width / 2 - 8, y - 4, width / 2 + x + 8, h + y + 4, 176, 0, 0, 0);
         rom_osRecvMesg(lock, 0, 1);
         font_select(10);
@@ -89,7 +90,7 @@ void pp_results_menu_boxes_set(s32 mode)
                 }
             }
         }
-        h = (s16)text_line_height();
+        h = (s16)pp_text_line_height();
         pp_ui_box_create(x - width / 2 - 8, 114, width / 2 + x + 8, h * count + 122, 176, 0, 0, 0);
     }
 }

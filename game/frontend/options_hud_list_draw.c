@@ -15,6 +15,7 @@
 #include "native/nat_language.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
+void pp_view_records_reset_all(void);
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
@@ -121,7 +122,7 @@ void pp_options_hud_list_draw(void)
             break;
         }
     }
-    view_records_reset_all();
+    pp_view_records_reset_all();
     justify_v = 3;
     justify = 0;
     screen_fade_set(-1.0f);

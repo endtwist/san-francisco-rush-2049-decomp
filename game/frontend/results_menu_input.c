@@ -11,6 +11,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_results_menu_close(void);
+void pp_poly_pool_reset(void);
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_results_menu_boxes_set(s32 mode);
@@ -37,7 +39,7 @@ static void release_race_for_restart(void)
     while (freelist != 0) {
         effect_node_free(nat_map_n64(freelist), 1);
     }
-    poly_pool_reset();
+    pp_poly_pool_reset();
     nplayers = 1;
     split_views_setup_2p_narrow(1);
     if (players_hud_blit != 0) {
@@ -61,11 +63,11 @@ void pp_results_menu_input(void)
             if (game_mode == 2) {
                 post_sound_command(1);
                 release_race_for_restart();
-                results_menu_close();
+                pp_results_menu_close();
                 gstate_latch = 262144;
                 gstate_next = 4;
             } else {
-                results_menu_close();
+                pp_results_menu_close();
                 no_hud = 1;
                 post_sound_command(7);
                 race_teardown();
@@ -89,7 +91,7 @@ void pp_results_menu_input(void)
             } else if (results_menu.selected == 6) {
                 gstate_latch = 16;
             }
-            results_menu_close();
+            pp_results_menu_close();
             gstate_next = 4;
             break;
         }
