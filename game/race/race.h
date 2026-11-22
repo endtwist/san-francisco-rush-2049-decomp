@@ -47,31 +47,24 @@ extern "C" {
 
 #define RACE_G_GAME_MODE     0x8014A110u  /* s32: 1 = no race logic, 2 = (multi) */
 #define RACE_G_NUM_HUMANS    0x8014A108u  /* s16 */
-#define RACE_G_LOCAL_SLOT    0x8014A118u  /* u8 local player's slot */
 #define RACE_G_NUM_CARS      0x80152744u  /* s8 cars in race */
 #define RACE_G_TOTAL_LAPS    0x80152734u  /* s16 laps to win */
-#define RACE_G_NUM_PLAYERS   0x801543CAu  /* s16 race records in use */
 #define RACE_G_LAP_LENGTH    0x801543ACu  /* f32 sum of checkpoint segment lengths */
 #define RACE_G_CLOCK         0x8002EB90u  /* f32 game clock (s) */
-#define RACE_G_TICK_DT       0x8002EB94u  /* f32 tick length (1/30 s) */
 #define RACE_G_DEBUG_FLAGS   0x801174B4u  /* u32; bit 3 suppresses lap counting */
 #define RACE_G_SFX_ENABLE    0x8010FFC0u  /* s8 */
 #define RACE_G_LAPS_LEFT     0x80152014u  /* s8 min laps-to-go shown to the player */
-#define RACE_G_FINAL_LAP     0x80152015u  /* s8 "final lap" flag */
 #define RACE_G_LEAD_TIME     0x80152018u  /* f32 clock when "1st place" was called */
 #define RACE_G_LEAD_FLAG     0x80152031u  /* s8 */
-#define RACE_G_LEAD_ENABLE   0x80153FD2u  /* s16 */
 #define RACE_G_MUSIC_DONE    0x80152718u  /* s8 */
 #define RACE_G_FINISHED      0x80110680u  /* s8[slot] */
 #define RACE_G_FINISH_CLOCK  0x80110668u  /* f32[slot] clock at finish */
 #define RACE_G_SPLIT_SHOW    0x80142740u  /* f32[slot] split display timer */
 #define RACE_G_SPLIT_TIME    0x80142770u  /* f32[slot] last split */
 #define RACE_G_SPLIT_LAST    0x80142AC8u  /* f32[slot] time at previous split */
-#define RACE_G_SPLIT_TEXT    0x80143AC8u  /* char[slot][8] formatted split */
 #define RACE_G_LAP_INDEX     0x80144018u  /* u8[slot] laps recorded */
 #define RACE_G_LAP_TIMES     0x80149A78u  /* f32[slot][8] lap times */
 #define RACE_G_BEST_LAP      0x80144DA8u  /* f32[slot] best lap */
-#define RACE_K_FINISH_BASE   0x80124178u  /* f32 rodata 5999.999 */
 
 /* checkpoint header fields (s16 at RACE_CP_HDR + off) */
 #define CPH_LOOP     0x02   /* index after wrap */
@@ -158,14 +151,7 @@ void race_road_next(s32 branch, s32 idx, s32* out_branch, s32* out_idx); /* 0x80
 s32  race_car_tracked(s32 slot);                    /* 0x800CF604 */
 f32  race_vec_normalize(f32 v[3]);                  /* 0x80098A54 */
 
-/* road graph (Track data; header at RACE_ROAD) */
-#define RACE_ROAD            0x801407F0u  /* u16 count, ptr nodes(s16 xyz), u8 nbranch, ptr branches */
-#define RACE_K_NEAR2         0x80124574u  /* f32 10000.0 */
-#define RACE_K_BRANCH2       0x80124578u  /* f32 2500.0 */
-#define RACE_K_HUGE          0x8012457Cu  /* f32 1e20 */
-#define RACE_K_FAR2          0x80124580u  /* f32 40000.0 */
-#define RACE_K_LOST2         0x80124584u  /* f32 40000.0 */
-#define RACE_G_LAP1_LENGTH   0x80152800u  /* f32 first-lap distance */
+/* race record fields of the road search (rec = RACE_REC_BASE + slot*0x3B8) */
 #define REC_BRANCH   0x0FA  /* s16 road branch the car is on, -1 = main road */
 #define REC_NODE     0x0FC  /* s16 nearest node (on REC_BRANCH) */
 #define REC_MAINNODE 0x0FE  /* s16 last accepted main-road node */

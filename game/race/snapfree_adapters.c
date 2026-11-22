@@ -16,7 +16,6 @@
 #include "pp_rt.h"
 #include <string.h>
 
-void race_load_slots_reset(void);
 s32 race_load_venue(s32 idx, s32 async, s32 quiet);
 void race_load_ghosts(void);
 s32 race_load_cmp_name(u32 a, u32 b);
@@ -24,13 +23,10 @@ void race_load_slot_release(s32 i);
 s32 race_load_cmp_name4(u32 a, u32 b);
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet hs_slots_reset(const PPArg *a) { RET0; (void)a; race_load_slots_reset(); return r; }
 static PPRet hs_venue(const PPArg *a) { RET0; r.i = (u32)race_load_venue((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i); return r; }
 static PPRet hs_ghosts(const PPArg *a) { RET0; (void)a; race_load_ghosts(); return r; }
 static PPRet hs_cmp(const PPArg *a) { RET0; r.i = (u32)race_load_cmp_name(a[0].v.i, a[1].v.i); return r; }
 static PPRet hs_cmp4(const PPArg *a) { RET0; r.i = (u32)race_load_cmp_name4(a[0].v.i, a[1].v.i); return r; }
-
-static const PPPortInfo hsi_A5BB8 = { "race_load_slots_reset", 0x800A5BB8u, "", 'v', 32, hs_slots_reset, 'h' };
 
 static const PPPortInfo hsi_BB9B0 = { "race_load_venue", 0x800BB9B0u, "iii", 'i', 32, hs_venue, 'h' };
 static const PPPortInfo hsi_F6AB8 = { "race_load_ghosts", 0x800F6AB8u, "", 'v', 32, hs_ghosts, 'h' };
@@ -41,7 +37,7 @@ static const PPPortInfo hsi_9508C = { "race_load_cmp_name", 0x8009508Cu, "ii", '
 static const PPPortInfo hsi_8AD48 = { "race_load_cmp_name4", 0x8008AD48u, "ii", 'i', 32, hs_cmp4, 'h' };
 
 
-/* res_slot_release is native: its registry entry (pp_info, thunk) is in its own file */
-extern const PPPortInfo pp_info_res_slot_release;
-static const PPPortInfo *const g_tab[] = { &hsi_A5BB8, &hsi_BB9B0, &hsi_F6AB8, &hsi_9508C, &hsi_8AD48, &pp_info_res_slot_release, 0 };
+/* res_slot_release and race_load_slots_reset are native: their registry entries (pp_info, thunk) are in their own files */
+extern const PPPortInfo pp_info_res_slot_release, pp_info_race_load_slots_reset;
+static const PPPortInfo *const g_tab[] = { &pp_info_race_load_slots_reset, &hsi_BB9B0, &hsi_F6AB8, &hsi_9508C, &hsi_8AD48, &pp_info_res_slot_release, 0 };
 const PPPortInfo *const *hand_snapfree_register(void) { return g_tab; }

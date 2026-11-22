@@ -115,6 +115,7 @@ LIB_SRCS := \
   race/race_frame.c \
   race/race_init.c \
   race/race_load.c \
+  race/race_load_slots_reset.c \
   race/race_modes.c \
   race/race_road_next.c \
   race/race_state.c \

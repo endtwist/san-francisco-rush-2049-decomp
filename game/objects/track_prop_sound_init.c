@@ -11,10 +11,12 @@
  *
  * ROM: 0x8010D85C (368 bytes)
  * Native: the node's link is the model record (TexAnimModel, made at its address) and its data word the address of the model's name; the string
- * search callee (strstr) and res_palette_find are registry calls on N64 addresses, so the name stays an address and the team digit is read at the
- * address strstr returns. The word 0x80094888 stored in the node is the ROM entry of effect_node_texture_anim_step: the node's callback word.
- * The out slot of res_palette_find is the frame slot of the unconverted port (24-byte frame, offset 16; audio/nat_frame.h); it is not read back.
+ * search callee (strstr) is a registry call on N64 addresses, so the name stays an address and the team digit is read at the
+ * address strstr returns. res_palette_find is a direct call (its id output is a local that is not read back). The word 0x80094888 stored in the node is
+ * the ROM entry of effect_node_texture_anim_step: the node's callback word.
  * The strings "BLU", "GRN" and "_OFF" are ROM data at 0x80121DA0 / DA4 / DA8 passed to strstr by address.
+ *
+ * dc-direct: 0x800B0F68=audio/res_palette_find.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -30,6 +32,7 @@
 #define CB_TEXTURE_ANIM_STEP 0x80094888u /* effect_node_texture_anim_step */
 
 void pp_track_prop_sound_init(EffectNode *obj, s16 mode);
+void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 
 void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
 {
@@ -37,7 +40,8 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
     u32 name;
     u32 p;
     s32 i;
-    s32 r;
+    void *palette;
+    u16 palette_id;
 
     if (mode == 0) {
         effect_node_free(nat_map_n64(obj), 1);
@@ -55,9 +59,8 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
             i = 1;
         else
             i = 0;
-        r = (s32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(NAT_AT(arr_80118E08, i)), pp_ai(nat_map_n64(NAT_FRAME_SLOT(24, 16))),
-                           pp_ai(0), pp_ai((u32)(s32)(s8)(lang.unk_0_0 - 1)), pp_ai(1));
-        NAT_AT(models, m->id).pal = (NlPalette *)nat_map_host((u32)r);
+        palette = pp_res_palette_find((const char *)nat_ptr(NAT_AT(arr_80118E08, i)), &palette_id, 0, (s8)(lang.unk_0_0 - 1));
+        NAT_AT(models, m->id).pal = (NlPalette *)palette;
         p = rom_strstr(name, TEXT_OFF);
         if (p != 0)
             i = (s8)(nt_rd8(p + 4) - 48);

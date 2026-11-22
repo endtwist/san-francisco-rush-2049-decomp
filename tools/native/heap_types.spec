@@ -3637,3 +3637,45 @@ array prompt_join_mode_15 0x80121088 u8 4 fixed
 # the fade table (the mark's, then the four records after it)
 array scorch_vertices 0x80394888 f32 12 fixed
 array scorch_fade 0x803948B8 u32 5 fixed
+
+#   the line-of-sight matrix of the human players in battle mode (race_frame_human_visibility): 4 x 4 bytes, row i column j
+array los 0x801613C0 u8 16 fixed
+#   rf_car_quad (rf_quad.c): the constants of the battle marker's placement on the screen (angle limits, wrap offsets and width factors) and the colour
+#   bytes of the quads: the neutral colour (three bytes), the battle alpha table (12 bytes) and the quad's base colour word
+global marker_depth 0x80123904 f32
+global marker_height_ratio 0x80123908 f32
+global marker_side_fraction 0x8012390C f32
+global marker_left_far 0x80123910 f32
+global marker_side_width 0x80123914 f32
+global marker_left_limit 0x80123918 f32
+global marker_left_wrap 0x8012391C f32
+global marker_right_limit 0x80123920 f32
+global marker_right_wrap 0x80123924 f32
+global marker_centre_width 0x80123928 f32
+global marker_right_far 0x8012392C f32
+global marker_right_width 0x80123930 f32
+global marker_edge_ref 0x80123934 f32
+array quad_neutral_rgb 0x8011B568 u8 3 fixed
+array quad_battle_alpha 0x8011B56C u8 12 fixed
+global quad_base_colour 0x8011B578 u32
+
+# ---- lane rest-L13 (race/sim_step.c, stunt_frame.c, race_init.c, race.c, race_load.c)
+#   the AI car schedule of race_sim_step: rows of three halfwords (cars to step on each tick, -1 ends a row), 12 rows up to the next block (arr_80120EBC)
+array ai_schedule 0x80120E74 s16 36 fixed
+#   the times of a stunt trick record (race_stunt_frame): take-off, landing and the same for two-wheel driving, and the start of the combo clock
+extend stunt_tricks
+  air_start 52 f32
+  air_end 56 f32
+  two_wheel_start 60 f32
+  two_wheel_end 64 f32
+  combo_start 84 f32
+#   the part tables a race reads for each car (race_init): row 0 is the default of each of the 13 cars (`defaults`), rows 1 to 4 (13 bytes each, from +13) are
+#   the part a local player chose (`chosen`, row - 1 times 13 plus the car); the stride of the four tables is 0x44, the fifth is car_tex_index
+extend car_trans
+  chosen 13 s8[52]
+extend car_engine
+  chosen 13 s8[52]
+extend car_tire
+  chosen 13 s8[52]
+extend car_frame
+  chosen 13 s8[52]
