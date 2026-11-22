@@ -28,6 +28,7 @@ LIB_SRCS := \
   boot/boot_overlay.c \
   boot/boot_pak.c \
   boot/boot_pfs.c \
+  boot/boot_pfs_rom.c \
   boot/boot_players.c \
   boot/boot_res.c \
   boot/boot_sched.c \
