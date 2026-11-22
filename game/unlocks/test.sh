@@ -18,7 +18,7 @@ CC=${CC:-cc}
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/unlocks
 mkdir -p "$BUILD"
 CFLAGS="-std=c11 -O1 -Wall -Wextra -Wno-missing-field-initializers -ffp-contract=off -fno-strict-aliasing"
-SRC="$HERE/unlocks.c $HERE/cheats.c $HERE/../core/core.c $HERE/../core/os_shim.c"
+SRC="$HERE/test/unlocks.c $HERE/test/cheats.c $HERE/../core/core.c $HERE/../core/os_shim.c"
 $CC $CFLAGS -o "$BUILD/oracle" "$HERE/test/oracle.c" "$HERE/test/mipsi.c" $SRC -lz -lm
 $CC $CFLAGS -o "$BUILD/replay" "$HERE/test/replay.c" $SRC -lz -lm
 rc=0

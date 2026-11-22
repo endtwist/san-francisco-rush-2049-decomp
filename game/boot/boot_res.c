@@ -9,15 +9,12 @@
  * (and the LZSS decoder 0x80004AFC) it loads the decoded res/NNN_<label>.bin. PI DMA
  * (osPiStartDma) and osPiReadIo read raw resources (for example the MusyX sample bank res/009)
  * and boot data sections. No ROM image is opened. A request the manifest does not serve is a
- * loud fatal naming the range. Development builds that link the mipsi interpreter execute
- * unported ROM code from the mirror and so need the code bytes: only there are the code
- * images read from the ROM file on top of the manifest data, every such read logged ROM-IMAGE.
+ * loud fatal naming the range.
  *
  * ROM: none (C helper)
  */
 #include "boot.h"
 #ifndef _WIN32
-#include <dlfcn.h>
 #endif
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,7 +33,6 @@ u32 boot_res_overlay_rom;
 #define OVL_A   0x8002B020u   /* front-end overlay ROM offset (boot data) */
 #define OVL_B   0x8002B024u   /* battle-HUD overlay ROM offset */
 
-static int g_dev;             /* 1: an interpreter build (code images from the ROM file) */
 
 /* the access log's "who": current N64 thread + running port (static buffer:
  * one game thread runs at a time) */
@@ -64,18 +60,6 @@ int boot_res_open(const char *dir)
         return -1;
     }
     gc_guard_who = who;
-    /* an interpreter build exports mipsi_call (static executables export their globals) */
-#ifdef _WIN32
-    g_dev = 0;   /* Windows builds never link the interpreter (mipsi) */
-#else
-    g_dev = dlsym(RTLD_DEFAULT, "mipsi_call") != NULL;
-#endif
-    if (g_dev) {
-        if (gc_rom_load(NULL) != 0)
-            gc_fatal("boot: interpreter build (mipsi linked): the development ROM file ($GC_ROM or %s) is needed for code images",
-                     GC_ROM_DEFAULT_PATH);
-        fprintf(stderr, "boot: DEVELOPMENT interpreter build: code images from the ROM file (logged ROM-IMAGE, for devs)\n");
-    }
     return 0;
 }
 
@@ -132,23 +116,17 @@ int boot_res_power_on(void)
 {
     gc_rdram_clear();
     const GcResEntry *seg = gc_res_find(0x1000u, "segment");
-    if (g_dev) {
-        const u8 *rom = gc_rom_data();
-        memcpy(pp_p(0x80000400u, 0x100000), rom + 0x1000, 0x100000);
-        gc_cart_log("ROM-IMAGE", 0x1000, 0x100000, 0x80000400u, "ipl3 (development interpreter build)");
-    } else {
-        load_sections(seg->image, seg->vram, seg->vram, "ipl3");
-        guard_sections(seg->image, seg->vram, seg->vram);
-        if (gc_guard_enabled())
-            fprintf(stderr, "boot: code guard on (RUSH_GUARD_CODE): %ld bytes of boot code protected\n", gc_guard_protected_bytes());
-    }
+    load_sections(seg->image, seg->vram, seg->vram, "ipl3");
+    guard_sections(seg->image, seg->vram, seg->vram);
+    if (gc_guard_enabled())
+        fprintf(stderr, "boot: code guard on (RUSH_GUARD_CODE): %ld bytes of boot code protected\n", gc_guard_protected_bytes());
     pp_st_u32(0x80000300u, 1);
     ST(g_osRomBase, 0xB0000000u);
     ST(g_osMemSize, 0x00800000u);
     /* The switch: the game's state is the native state of game/native. The image built above (the boot segment's data sections and the boot
      * words) is imported into it once; from here on addresses go through the native state's address view and the mirror is only the residue
      * (kernel objects, hardware words, heap bytes that are no record, display lists). */
-    if (!g_dev && nat_attach) {
+    if (nat_attach) {
         pp_rt_init();
         nat_attach(gc_rdram, pp_scratch);
         nat_boot_import();
@@ -165,17 +143,7 @@ long boot_res_load_code(u32 rom, u32 dst)
     const GcResEntry *im = gc_res_find(rom, "image");
     if (!im) return -1;
     gc_guard_remove_overlapping(dst, im->size);
-    if (g_dev) {
-        const u8 *r = gc_rom_data();
-        z_stream z; memset(&z, 0, sizeof z);
-        if (inflateInit2(&z, -15) != Z_OK) gc_fatal("boot: zlib");
-        z.next_in = (Bytef *)(r + rom); z.avail_in = gc_rom_size() - rom;
-        z.next_out = pp_p(dst, im->size); z.avail_out = im->size;
-        int zr = inflate(&z, Z_FINISH);
-        inflateEnd(&z);
-        if (zr != Z_STREAM_END || z.total_out != im->size) gc_fatal("boot: inflate of code image 0x%06X failed", rom);
-        gc_cart_log("ROM-IMAGE", rom, (u32)z.total_in, dst, "inflate (development interpreter build)");
-    } else {
+    {
         load_sections(im->image, im->vram, dst, "inflate");
         guard_sections(im->image, im->vram, dst);
         if (gc_guard_enabled())
@@ -228,11 +196,6 @@ int boot_res_pi_read(u32 rom, u32 dst, u32 len)
     u8 *bounce = gc_mem_ops ? malloc(len ? len : 1) : NULL;      /* the native state's address view has no host pointer to hand the reader */
     int rc = gc_res_cart_read(rom, bounce ? bounce : pp_p(dst, len), len);
     if (bounce) { if (rc == 0) gc_write(dst, bounce, len); free(bounce); }
-    if (rc != 0 && g_dev && rom < gc_rom_size() && len <= gc_rom_size() - rom) {
-        gc_write(dst, gc_rom_data() + rom, len);
-        gc_cart_log("ROM-IMAGE", rom, len, dst, "pi (development interpreter build)");
-        return 0;
-    }
     gc_cart_log(rc == 0 ? "pi" : rc == -3 ? "pi-CODE" : "pi-MISSING", rom, len, dst, rc == 0 ? "manifest" : "-");
     return rc;
 }

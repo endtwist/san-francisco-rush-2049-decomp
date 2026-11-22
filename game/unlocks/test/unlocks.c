@@ -20,7 +20,7 @@
  * ROM: 0x800F6234 .. 0x800F63F0  unl_diff_new (part of 0x800F5F90)
  * ROM: 0x800CCFC8 .. 0x800CD01C  unl_name_cheat (part of 0x800CCEFC)
  */
-#include "unlocks.h"
+#include "../unlocks.h"
 s32 pp_unl_any_track(s32 idx);
 s32 pp_unl_any_circuit(s32 field);
 

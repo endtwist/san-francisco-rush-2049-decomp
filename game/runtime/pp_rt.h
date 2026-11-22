@@ -8,10 +8,10 @@
  * semantics; the scratch is never part of gc_rdram, so the oracle never compares it. Calls to
  * functions outside the generated file go through pp_call_<ret>(addr, sig, label, n, PPArg...)
  * into the registry (pp_registry.c): a registered C implementation (hand port adapter, override
- * or generated) or, for an unported callee, pp_unported_call(): the ROM in mipsi in the
+ * or generated) or, for an unported callee, pp_unported_call(): the ROM in the validation interpreter in the
  * validation build, a loud stub in production (never silently ROM code). Call pp_rt_init()
  * once before running ported code (production: after gc_rdram_init(); validation: after
- * pointing gc_rdram at mipsi_mem).
+ * pointing gc_rdram at the validation interpreter memory).
  *
  * ROM: none (C helper)
  */
@@ -311,7 +311,7 @@ const PPPortInfo *pp_lookup_hand(u32 addr);       /* hand adapter only */
 const PPPortInfo *pp_lookup_name(const char *name);
 
 /* Dispatch policy. 1 (default, production): a callee with a C port runs as C.
- * 0 (oracle isolation): every pp_call goes to pp_unported_call (ROM in mipsi),
+ * 0 (oracle isolation): every pp_call goes to pp_unported_call (ROM in the validation interpreter),
  * so a REF/CAND diff isolates the function under test.
  * pp_use_hand: 1 (default) hand adapters win over generated code. */
 extern int pp_prefer_ports;
