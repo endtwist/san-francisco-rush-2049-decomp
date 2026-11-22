@@ -1156,6 +1156,8 @@ struct ProfileSlot 48
 #   (round 5, U3) +0 is the pointer to a 4-byte cell: the next cell of the ghost list for a slot made by pak_ghost_entry_add (list_insert_before writes the link record's next there), the data
 #   handle cell (ProfileData) for the four static slots (profile_slots_init); no converted code read it as the block it was typed as
   link 0  ptr ProfileRef
+#   (rest L03) +4 is the left link of the slot tree that fe_records_list walks (the larger side is link)
+  left 4  ptr ProfileRef
   note 8  ptr PakNoteHandle
   w12  12 s32
   w16  16 s32
@@ -2577,13 +2579,14 @@ extend battle_state
   fog 4 FogColor[19:3]
 # ---- round 5, lane r5-U2-ghost-slots (results_screen_mode_set).
 #   the box rectangles of the post-race screens: for a player count n (1..4) the four records of 48 bytes from 0x801148E8 + (n - 1) * 48, one box per
-#   human player (results_screen_mode_set places the per-player boxes with them: x, y, width, height, then four bytes no code reads here)
+#   human player (results_screen_mode_set places the per-player boxes with them: x, y, width, height; unlocks_msg_draw centres its text on centre_x / centre_y)
 struct ResultsBox 12
   x      0 s16
   y      2 s16
   w      4 s16
   h      6 s16
-  raw_8  8 u8[4]
+  centre_x 8 s16
+  centre_y 10 s16
 root results_player_boxes 0x801148E8 ResultsBox 16 fixed
 #   the row cursor of the ghost save screen (ghost_save_update steps it 0..3 with wrapping; results_screen_mode_set clears it on entering mode 4)
 global ghost_save_row 0x80144DA0 s32
@@ -2930,3 +2933,14 @@ ptrglobal box arr_80116DE4_t
 global circuit_models_built 0x803B33C0 u32
 global circuit_list_scale 0x803B33C8 f32
 global circuit_kind 0x803BAD38 u32
+
+# ---- lane rest-L03 (fe10_ptres.c, fe10_ptu.c, fe10_ptpg.c)
+#   the rows of the records / totals screen overlay (fe_records_list, fe_records_page; fe10_ptrec places the same rows): 64-byte records from 0x803B5F28; a row has
+#   its kind (the list column it belongs to), the slide phase the draw tests against the window of the screen, the projected position (x, y, z; z is the depth
+#   screen_dim_curve_set takes) and the fade byte (0: hidden)
+struct ScreenObject 64
+  kind  0  u32
+  phase 8  f32
+  pos   48 f32[3]
+  alpha 60 u8
+root screen_objects 0x803B5F28 ScreenObject 18 fixed

@@ -1,400 +1,480 @@
 /*
- * fe10_ptu — four post-race and pak functions: kills table, unlocks message, ghost save, ghost entry.
+ * fe10_ptu — three post-race drawers: kills table, unlocks message and ghost save screen (pak_ghost_entry_add is registered here too, from game/save).
  *
- * results_kills_table_draw (0x80102980) draws the kills table; unlocks_msg_draw (0x80103D28) draws the new-unlocks message; ghost_save_draw (0x80104B14) draws the ghost save screen; pak_ghost_entry_add (0x800C7EC8)
- * adds a ghost entry to the pak. They use the text helpers of fe10_ptend and a framed text box (0x800BE078 with ui_box_move).
+ * results_kills_table_draw (0x80102980) draws the kills table; unlocks_msg_draw (0x80103D28) draws the new-unlocks message; ghost_save_draw (0x80104B14) draws the ghost save screen.
+ * They share the text helpers of fe10_pt_text.h and a framed text box (text_draw_wrapped with ui_box_move).
  *
  * ROM: 0x80102980 (1456 bytes)  results_kills_table_draw
  * ROM: 0x80103D28 (2516 bytes)  unlocks_msg_draw
  * ROM: 0x80104B14 (2404 bytes)  ghost_save_draw
+ *
+ * Native: the kills table reads the finishing teams team_table[], the names players[i].handle_48->object->name, the kill counts score_grid[] (four per column) and the
+ * stunt-less car record game_car[].pl_3a3; the unlocks message compares the unlock tables unlock_*[player] with their snapshots old_unlock_*[player] taken before the
+ * race (new_flag[] says which player has news), places its text by the player's box results_player_boxes[(nplayers - 1) * 4 + player] and sizes the player's box group
+ * results_boxes[player].handle with it; the ghost save screen reads ghost.compressed (the entry being saved), ghost.save_port, the per-port entries arr_80146198[] and states
+ * arr_801461C0[], the port names arr_8011EAD0[] and the ghost_save flags. The text buffers are local arrays.
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
-#include "rom_calls.h"
-#include "state.h"
+#include "fe10_pt_text.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+void pp_results_kills_table_draw(void);
+void pp_unlocks_msg_draw(void);
+void pp_ghost_save_draw(void);
+extern const PPPortInfo pp_info_pak_ghost_entry_add;   /* game/save/pak_ghost_entry_add.c */
 
-#define MESGQ 0x801461D0u
+#define NAME_LEN 144
+#define NUM_LEN 40
 
-static u32 lock(u32 font)
+/* the 19 track flags of a player's unlock row: one byte each, in the order of the record's members */
+_Static_assert(sizeof(UnlockRec) == 19, "UnlockRec is 19 flag bytes");
+static const u8 *track_flags(s32 player) { return (const u8 *)&NAT_AT(unlock_tracks, player); }
+
+static s32 line_h(void) { return pp_text_line_height(); }
+
+/* {0,0,0,0xC0}; then for a tinted cell team 0 -> byte 2, 1 -> byte 0, 2 -> bytes 1 and 0, 3 -> byte 1 (value v) */
+static void box_colour(u8 c[4])
 {
-    rom_osRecvMesg(MESGQ, 0, 1);
-    u32 v = text_font_set(font);
-    rom_osSendMesg(MESGQ, 0, 0);
-    return v;
+    c[0] = 0;
+    c[1] = 0;
+    c[2] = 0;
+    c[3] = 0xC0;
 }
-static void bgbox(u32 x, u32 w, u32 col, u32 y, u32 h)
+static void tint(u8 c[4], s32 team, u8 v)
 {
-    results_cell_box_draw(x, w, col, y, h);
-}
-static u32 width(u32 s) { return text_width(s, 0xFFFFFFFFu); }
-static s32 line_h(void) { return text_line_height(); }
-static void colour(u32 c) { text_color_set(c); }
-static void text(s32 x, s32 y, u32 s) { text_draw((s32)(s16)x, (s32)(s16)y, s); }
-/* centred on x: x - (u32)width >> 1 */
-static void ctext(s32 x, s32 y, u32 s)
-{
-    u32 w = width(s);
-    text((s32)((u32)x - (w >> 1)), y, s);
-}
-static void box4(u32 c)
-{
-    pp_st_u8(c + 0, 0);
-    pp_st_u8(c + 1, 0);
-    pp_st_u8(c + 2, 0);
-    pp_st_u8(c + 3, 0xC0);
-}
-/* team 0 -> byte 2, 1 -> byte 0, 2 -> bytes 1+0, 3 -> byte 1 (value v) */
-static void tint(u32 c, s32 team, u32 v)
-{
-    if (team == 0) pp_st_u8(c + 2, (u8)v);
-    else if (team == 1) pp_st_u8(c + 0, (u8)v);
-    else if (team == 2) { pp_st_u8(c + 1, (u8)v); pp_st_u8(c + 0, (u8)v); }
-    else if (team == 3) pp_st_u8(c + 1, (u8)v);
+    if (team == 0)
+        c[2] = v;
+    else if (team == 1)
+        c[0] = v;
+    else if (team == 2) {
+        c[1] = v;
+        c[0] = v;
+    } else if (team == 3)
+        c[1] = v;
 }
 
-/* ---- 0x80102980 ------------------------------------------------------------------------------ */
-void kills_table_draw(void)
+static const u8 *player_name(s32 player)
 {
-    PP_FRAME_ROM(fp, 0x1E0);
-    s32 n = LD(g_num_humans);
-    pp_st_u32(fp + 0x1A4, (u32)(n + 2));
-    s32 C = n + 1;
-    u32 col = fp + 0x18C;
-    if ((s32)pp_ld_u32(fp + 0x1A4) > 0) {
-        for (s32 r = 0; r != (s32)pp_ld_u32(fp + 0x1A4); r++) {
-            if (C <= 0) continue;
-            for (s32 c = 0; c != C; c++) {
-                if (r == 0 && c == 0) continue;
-                s32 R = (s32)pp_ld_u32(fp + 0x1A4);
-                s32 y = (s32)((u32)r * 16u) - (s32)((u32)R * 16u) / 2 + 0x6E;
-                s32 x = 0xA0 - (s32)((u32)C * 60u) / 2 + c * 60;
-                s32 ys = y;
-                if (r >= 2) {
-                    if (r == 2 && c == 0) {
-                        box4(col);
-                        bgbox((u32)x, (u32)C * 60u, col, (u32)y, 8);
-                    }
-                    ys = y + 8;
+    return NAT_AT(players, player).handle_48->object->name;
+}
+
+/* results_kills_table_draw @ 0x80102980 */
+void pp_results_kills_table_draw(void)
+{
+    u8 colour[4];
+    u8 name[NAME_LEN];
+    u8 number[NUM_LEN];
+    const u8 *text = NULL;
+    s32 n = num_humans;
+    s32 rows = n + 2;
+    s32 cols = n + 1;
+    s32 r;
+    s32 c;
+
+    memset(colour, 0, sizeof colour);
+    memset(name, 0, sizeof name);
+    memset(number, 0, sizeof number);
+    nat_local_addr(name, sizeof name);
+    nat_local_addr(number, sizeof number);
+    for (r = 0; r < rows; r++) {
+        for (c = 0; c < cols; c++) {
+            s32 y;
+            s32 x;
+            s32 box_y;
+
+            if (r == 0 && c == 0)
+                continue;
+            y = r * 16 - rows * 16 / 2 + 0x6E;
+            x = 0xA0 - cols * 60 / 2 + c * 60;
+            box_y = y;
+            if (r >= 2) {
+                if (r == 2 && c == 0) {
+                    box_colour(colour);
+                    pp_results_cell_box_draw(x, cols * 60, colour, y, 8);
                 }
-                box4(col);
-                if (c != 0 && r != 0) {
-                    s32 team = pp_ld_s8(0x8012E67Cu + (u32)c - 1);
-                    tint(col, team, c + 1 == r ? 0x40 : 0x80);
-                }
-                bgbox((u32)x, 0x3C, col, (u32)ys, 0x10);
+                box_y = y + 8;
             }
+            box_colour(colour);
+            if (c != 0 && r != 0)
+                tint(colour, NAT_AT(team_table, c - 1), c + 1 == r ? 0x40 : 0x80);
+            pp_results_cell_box_draw(x, 0x3C, colour, box_y, 0x10);
         }
     }
-    text_depth_set(0.0f);
-    ST(g_justify, 1);
-    ST(justify_v, 1);
-    lock(0xB);
-    if ((s32)pp_ld_u32(fp + 0x1A4) > 0) {
-        u32 s3 = 0;
-        for (s32 r = 0; r != (s32)pp_ld_u32(fp + 0x1A4); r++) {
-            if (C <= 0) continue;
-            for (s32 c = 0; c != C; c++) {
-                if (r == 0 && c == 0) continue;
-                s32 R = (s32)pp_ld_u32(fp + 0x1A4);
-                s32 y = (s32)((u32)r * 16u) - (s32)((u32)R * 16u) / 2 + 0x6E;
-                if (r >= 2) y += 8;
-                if (r == 0) {
-                    s32 team = pp_ld_s8(0x8012E67Bu + (u32)c);
-                    u32 rec = 0x8014A118u + 0x4Cu * (u32)c;
-                    s32 x = 0xA0 - (s32)((u32)C * 60u) / 2;
-                    colour(pp_ld_u32(0x801146ACu + 4u * (u32)team));
-                    s3 = pp_ld_u32(pp_ld_u32(rec - 4)) + 0x14;
-                    text_ellipsize_to_width(fp + 0xD0, s3, 0x3C);
-                    text(x + c * 60 + 0x1E, y + 8, fp + 0xD0);
+    pp_text_depth_set(0.0f);
+    justify = 1;
+    justify_v = 1;
+    font_locked(0xB);
+    for (r = 0; r < rows; r++) {
+        for (c = 0; c < cols; c++) {
+            s32 y;
+
+            if (r == 0 && c == 0)
+                continue;
+            y = r * 16 - rows * 16 / 2 + 0x6E;
+            if (r >= 2)
+                y += 8;
+            if (r == 0) {
+                s32 x = 0xA0 - cols * 60 / 2;
+
+                pp_text_color_set((s32)NAT_AT(arr_801146AC, NAT_AT(team_table, c - 1)));
+                text = player_name(c - 1);
+                pp_text_ellipsize_to_width(name, text, 0x3C);
+                pp_text_draw((s16)(x + c * 60 + 0x1E), (s16)(y + 8), name);
+                continue;
+            }
+            if (c == 0) {
+                if (r == 1) {
+                    pp_text_color_set(1);
+                    text = lang_string(0x208);
+                } else {
+                    s32 x = 0xA0 - cols * 60 / 2;
+
+                    pp_text_color_set((s32)NAT_AT(arr_801146AC, NAT_AT(team_table, r - 2)));
+                    text = player_name(r - 2);
+                    pp_text_ellipsize_to_width(name, text, 0x3C);
+                    pp_text_draw((s16)(x + 0x1E), (s16)(y + 8), name);
                     continue;
                 }
-                if (c == 0) {
-                    if (r == 1) {
-                        colour(1);
-                        s3 = pp_ld_u32(LD(g_lang_strs) + 0x208);
-                    } else {
-                        s32 team = pp_ld_s8(0x8012E67Au + (u32)r);
-                        u32 rec = 0x8014A118u + 0x4Cu * (u32)r;
-                        s32 x = 0xA0 - (s32)((u32)C * 60u) / 2;
-                        colour(pp_ld_u32(0x801146ACu + 4u * (u32)team));
-                        s3 = pp_ld_u32(pp_ld_u32(rec - 0x50)) + 0x14;
-                        text_ellipsize_to_width(fp + 0x40, s3, 0x3C);
-                        text(x + 0x1E, y + 8, fp + 0x40);
-                        continue;
-                    }
-                } else if (r == 1) {
-                    s3 = fp + 0x1A8;
-                    u32 car = pp_ld_u8(0x8014A0CCu + 0x4Cu * (u32)c);
-                    s32 sc = LD(game_car, car, pl_3a3);
-                    colour(1);
-                    CV(0x800B4360u, "iii", "text_sprintf", 3, A(s3), A(0x8012039Cu), A((u32)sc));
-                } else {
-                    s3 = fp + 0x1A8;
-                    u32 k = 4u * (u32)c + (u32)r + 0x80149428u;
-                    colour(c + 1 == r ? 4 : 1);
-                    CV(0x800B4360u, "iii", "text_sprintf", 3, A(s3), A(0x801203A0u), A((u32)(s32)pp_ld_s8(k - 6)));
-                }
-                text((s32)((u32)c * 60u) - (s32)((u32)C * 60u) / 2 + 0xBE, y + 8, s3);
+            } else if (r == 1) {
+                RdlArg args[] = { RDL_I(NAT_AT(game_car, player_first_byte(c - 1)).pl_3a3), RDL_END };
+
+                text = number;
+                pp_text_color_set(1);
+                pp_text_sprintf(number, rom_text(0x8012039Cu), args);
+            } else {
+                RdlArg args[] = { RDL_I(NAT_AT(score_grid, 4 * c + r - 6)), RDL_END };
+
+                text = number;
+                pp_text_color_set(c + 1 == r ? 4 : 1);
+                pp_text_sprintf(number, rom_text(0x801203A0u), args);
             }
+            pp_text_draw((s16)(c * 60 - cols * 60 / 2 + 0xBE), (s16)(y + 8), text);
         }
     }
-    text_depth_set(-1.0f);
-    ST(justify_v, 3);
-    ST(g_justify, 0);
+    pp_text_depth_set(-1.0f);
+    justify_v = 3;
+    justify = 0;
+    nat_local_release(number);
+    nat_local_release(name);
 }
 
-/* ---- 0x80103D28 ------------------------------------------------------------------------------ */
-/* count of newly earned items in one group: new s8 [nw + i] != 0 and old s8 [old + i] == 0 */
-static s32 unlocks_count(u32 nw, u32 old, s32 cnt)
+/* the number of items of one group newly earned: its flag is set and was not set in the snapshot */
+static s32 unlocks_count(const s8 *now, const s8 *before, s32 count)
 {
-    s32 k = 0;
-    for (s32 i = 0; i < cnt; i++)
-        if (pp_ld_s8(nw + (u32)i) != 0 && pp_ld_s8(old + (u32)i) == 0) k++;
-    return k;
+    s32 earned = 0;
+    s32 i;
+
+    for (i = 0; i < count; i++)
+        if (now[i] != 0 && before[i] == 0)
+            earned++;
+    return earned;
 }
-/* the five formatted groups: per new item sprintf (buf, fmt, *(T + 4 u16 *(I + ti) + 4i), second) centred */
-static s32 unlocks_draw(u32 nw, u32 old, s32 cnt, u32 fmt, u32 ti, u32 si, s32 x, s32 y, u32 buf)
+
+/* the track flags, which are bytes of a record of their own */
+static s32 track_count(const u8 *now, const u8 *before, s32 count)
 {
-    for (s32 i = 0; i < cnt; i++) {
-        if (pp_ld_s8(nw + (u32)i) == 0 || pp_ld_s8(old + (u32)i) != 0) continue;
-        u32 I = LD(menu_assets.header), T = LD(menu_assets.strings), sec;
-        u32 first = pp_ld_u32(T + 4u * pp_ld_u16(I + ti) + 4u * (u32)i);
-        if (si == 0) sec = pp_ld_u32(LD(g_lang_strs) + 0xA8);
-        else sec = pp_ld_u32(T + 4u * pp_ld_u16(I + 4) + si);
-        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(fmt), A(first), A(sec));
-        ctext(x, y, buf);
+    s32 earned = 0;
+    s32 i;
+
+    for (i = 0; i < count; i++)
+        if ((s8)now[i] != 0 && (s8)before[i] == 0)
+            earned++;
+    return earned;
+}
+
+/* the five groups with a formatted line each: for every item newly earned a line "(item) (second text)" centred at x; returns y after them */
+static s32 unlocks_draw(const s8 *now, const s8 *before, s32 count, const u8 *fmt, u32 item_index, u32 second_offset, s32 x, s32 y, u8 *buf)
+{
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        const u8 *first;
+        const u8 *second;
+        RdlArg args[3];
+
+        if (now[i] == 0 || before[i] != 0)
+            continue;
+        first = lang_label(item_index, (u32)i);
+        if (second_offset == 0)
+            second = lang_string(0xA8);
+        else
+            second = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 4) * 4u + second_offset);
+        args[0].k = 'p';
+        args[0].v.p = first;
+        args[1].k = 'p';
+        args[1].v.p = second;
+        args[2].k = 0;
+        args[2].v.i = 0;
+        pp_text_sprintf(buf, fmt, args);
+        text_centred(x, y, buf);
         y += line_h();
     }
     return y;
 }
-void unlocks_msg_draw(void)
+
+/* unlocks_msg_draw @ 0x80103D28 */
+void pp_unlocks_msg_draw(void)
 {
-    PP_FRAME_ROM(fp, 0x108);
-    lock(0xB);
-    u32 flag = 0x80142694u;
-    for (s32 p = 0; p < LD(g_num_humans); p++, flag++) {
-        if (pp_ld_s8(flag) == 0) continue;
-        u32 up = (u32)p;
-        u32 nA = 0x80150DD8u + 19u * up, nB = 0x80150E30u + 13u * up, nC = 0x80150E88u + 4u * up;
-        u32 nD = 0x80150EB8u + 8u * up, nE = 0x80150ED8u + 9u * up, nF = 0x80150F00u + 5u * up, nG = 0x80150F40u + 6u * up;
-        u32 oA = 0x801426A0u + 19u * up, oB = 0x801426F0u + 13u * up, oC = 0x80142750u + 4u * up;
-        u32 oD = 0x80142780u + 8u * up, oE = 0x80142AD8u + 9u * up, oF = 0x80142D78u + 5u * up, oG = 0x80142DC0u + 6u * up;
-        u32 t0 = 12u * up, t1 = 0x80149418u + 4u * up;
-        pp_st_u32(fp + 0x38, nD);
-        pp_st_u32(fp + 0x34, nE);
-        pp_st_u32(fp + 0x30, nF);
-        pp_st_u32(fp + 0x2C, nG);
-        s32 k = 3;
-        k += unlocks_count(nA, oA, 19);
-        k += unlocks_count(nB, oB, 13);
-        pp_st_u32(fp + 0x48, flag);
-        k += unlocks_count(nC, oC, 4);
-        pp_st_u32(fp + 0x3C, nC);
-        k += unlocks_count(nD, oD, 8);
-        pp_st_u32(fp + 0x4C, nA);
-        pp_st_u32(fp + 0x40, nB);
-        k += unlocks_count(nE, oE, 9);
-        k += unlocks_count(nF, oF, 5);
-        k += unlocks_count(nG, oG, 6);
-        u32 lay = 48u * (u32)(s32)LD(g_nplayers) + t0;
-        s32 x = pp_ld_s16(0x801148C0u + lay);
-        pp_st_u32(fp + 0x28, t0);
-        pp_st_u32(fp + 0x24, t1);
-        s32 h = line_h();
-        lay = 48u * (u32)(s32)LD(g_nplayers) + t0;
-        s32 tot = (s32)((u32)h * (u32)k);
-        s32 y = pp_ld_s16(0x801148C2u + lay) - tot / 2;
-        if (pp_ld_u32(t1) != 0) {
-            pp_st_u32(fp + 0x28, t0);
-            pp_st_u32(fp + 0x24, t1);
-            s32 h2 = line_h();
-            u32 v1 = 48u * (u32)(s32)LD(g_nplayers) + t0 + 0x801148E8u;
-            s32 x0 = pp_ld_s16(v1 - 0x30), w = pp_ld_s16(v1 - 0x2C);
-            u32 hk = (u32)h2 * (u32)k;
-            ui_box_move(pp_ld_u32(t1), x0, y - 4, w + x0, hk + (u32)y + 4);
+    u8 line[NAME_LEN];
+    s32 p;
+
+    memset(line, 0, sizeof line);
+    nat_local_addr(line, sizeof line);
+    font_locked(0xB);
+    for (p = 0; p < num_humans; p++) {
+        const u8 *tracks_now;
+        const u8 *tracks_before;
+        const ResultsBox *box;
+        s32 k;
+        s32 x;
+        s32 y;
+        s32 cx;
+        s32 i;
+
+        if (NAT_AT(new_flag, p).flag == 0)
+            continue;
+        tracks_now = track_flags(p);
+        tracks_before = NAT_AT(old_unlock_tracks, p).track;
+        k = 3;
+        k += track_count(tracks_now, tracks_before, 19);
+        k += unlocks_count(NAT_AT(unlock_cars, p).car, NAT_AT(old_unlock_cars, p).car, 13);
+        k += unlocks_count(NAT_AT(unlock_circuits, p).circuit, NAT_AT(old_unlock_circuits, p).circuit, 4);
+        k += unlocks_count(NAT_AT(unlock_trans, p).trans, NAT_AT(old_unlock_trans, p).trans, 8);
+        k += unlocks_count(NAT_AT(unlock_engines, p).engine, NAT_AT(old_unlock_engines, p).engine, 9);
+        k += unlocks_count(NAT_AT(unlock_tires, p).tire, NAT_AT(old_unlock_tires, p).tire, 5);
+        k += unlocks_count(NAT_AT(unlock_frames, p).frame, NAT_AT(old_unlock_frames, p).frame, 6);
+        box = &NAT_AT(results_player_boxes, (nplayers - 1) * 4 + p);
+        x = box->centre_x;
+        y = box->centre_y - (s32)((u32)line_h() * (u32)k) / 2;
+        if (NAT_AT(results_boxes, p).handle != 0) {
+            s32 x0 = box->x;
+            s32 w = box->w;
+
+            ui_box_move(NAT_AT(results_boxes, p).handle, x0, y - 4, w + x0, (u32)line_h() * (u32)k + (u32)y + 4);
         }
-        colour(1);
-        s32 cx = (s16)x;
-        u32 wt = width(pp_ld_u32(LD(g_lang_strs) + 0xDC));
-        text((s32)((u32)cx - (wt >> 1)), y, pp_ld_u32(LD(g_lang_strs) + 0xDC));
+        pp_text_color_set(1);
+        cx = (s16)x;
+        text_centred(cx, y, lang_string(0xDC));
         y += line_h();
-        wt = width(pp_ld_u32(LD(g_lang_strs) + 0xE0));
-        text((s32)((u32)cx - (wt >> 1)), y, pp_ld_u32(LD(g_lang_strs) + 0xE0));
+        text_centred(cx, y, lang_string(0xE0));
         y += 2 * line_h();
-        colour(0x16);
-        for (s32 i = 0; i < 19; i++) {
-            if (pp_ld_s8(nA + (u32)i) == 0 || pp_ld_s8(oA + (u32)i) != 0) continue;
-            u32 s = 0x8011A8D8u + 4u * (u32)i;
-            ctext(cx, y, pp_ld_u32(s));
+        pp_text_color_set(0x16);
+        for (i = 0; i < 19; i++) {
+            if ((s8)tracks_now[i] == 0 || (s8)tracks_before[i] != 0)
+                continue;
+            text_centred(cx, y, nat_map_host(NAT_AT(arr_8011A8D8, i)));
             y += line_h();
         }
-        for (s32 i = 0; i < 13; i++) {
-            if (pp_ld_s8(nB + (u32)i) == 0 || pp_ld_s8(oB + (u32)i) != 0) continue;
-            u32 s = 0x80110D70u + 4u * (u32)i;
-            ctext(cx, y, pp_ld_u32(s));
+        for (i = 0; i < 13; i++) {
+            if (NAT_AT(unlock_cars, p).car[i] == 0 || NAT_AT(old_unlock_cars, p).car[i] != 0)
+                continue;
+            text_centred(cx, y, nat_map_host(NAT_AT(arr_80110D70, i)));
             y += line_h();
         }
-        u32 buf = fp + 0xB8;
-        y = unlocks_draw(nC, oC, 4, 0x8012062Cu, 0x58, 0, cx, y, buf);
-        y = unlocks_draw(nD, oD, 8, 0x80120634u, 8, 4, cx, y, buf);
-        y = unlocks_draw(nE, oE, 9, 0x8012063Cu, 0xC, 0xC, cx, y, buf);
-        y = unlocks_draw(nF, oF, 5, 0x80120644u, 0xE, 0x10, cx, y, buf);
-        y = unlocks_draw(nG, oG, 6, 0x8012064Cu, 0x10, 0x14, cx, y, buf);
+        y = unlocks_draw(NAT_AT(unlock_circuits, p).circuit, NAT_AT(old_unlock_circuits, p).circuit, 4, rom_text(0x8012062Cu), 0x58, 0, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_trans, p).trans, NAT_AT(old_unlock_trans, p).trans, 8, rom_text(0x80120634u), 8, 4, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_engines, p).engine, NAT_AT(old_unlock_engines, p).engine, 9, rom_text(0x8012063Cu), 0xC, 0xC, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_tires, p).tire, NAT_AT(old_unlock_tires, p).tire, 5, rom_text(0x80120644u), 0xE, 0x10, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_frames, p).frame, NAT_AT(old_unlock_frames, p).frame, 6, rom_text(0x8012064Cu), 0x10, 0x14, cx, y, line);
     }
+    nat_local_release(line);
 }
 
-/* ---- 0x80104B14 ------------------------------------------------------------------------------ */
-/* sprintf (buf, fmt, t/60, t%60, (t*1000)%1000) of a record time, truncated as the ROM (trunc.w.s) */
-static void gs_time(u32 buf, u32 fmt, f32 t)
+/* sprintf (buf, fmt, t / 60, t % 60, (t * 1000) % 1000) of a record time, truncated as the ROM (trunc.w.s) */
+static void ghost_time(u8 *buf, const u8 *fmt, f32 t)
 {
-    s32 s = pp_f2i_s32(t);
-    f32 ms = t * 1000.0f;
-    f32 mn = t / 60.0f;
-    s32 m = pp_f2i_s32(mn);
-    s32 q = pp_f2i_s32(ms);
-    CV(0x800B4360u, "iiiii", "text_sprintf", 5, A(buf), A(fmt), A((u32)m), A((u32)(s % 60)), A((u32)(q % 1000)));
+    s32 seconds = pp_f2i_s32(t);
+    f32 millis = t * 1000.0f;
+    f32 minutes = t / 60.0f;
+    s32 m = pp_f2i_s32(minutes);
+    s32 q = pp_f2i_s32(millis);
+    RdlArg args[] = { RDL_I(m), RDL_I(seconds % 60), RDL_I(q % 1000), RDL_END };
+
+    pp_text_sprintf(buf, fmt, args);
 }
-/* the framed message box between 0x80118E20 = 1 / 0x80118E24 = 3 and 0x80118E20 = 0 / 0x80118E24 = 3 */
-static void gs_box(s32 lines, u32 str)
+
+/* the framed message box (justify 1 / 3), `lines` rows high */
+static void ghost_box(s32 lines, const u8 *str)
 {
     s32 h;
-    if (lines == 4) {             /* 0x801460FC: the line height is read before the two stores */
+
+    if (lines == 4) {             /* the line height is read before the two justify stores */
         h = line_h();
-        ST(g_justify, 1);
-        ST(justify_v, 3);
+        justify = 1;
+        justify_v = 3;
     } else {
-        ST(g_justify, 1);
-        ST(justify_v, 3);
+        justify = 1;
+        justify_v = 3;
         h = line_h();
     }
-    s32 hh = (s16)(u32)(h * lines);
-    text_draw_wrapped(0xA0, 0x6E, 0x82, hh, 0xFFFFFFFFu, 0, str);
-    ST(g_justify, 0);
-    ST(justify_v, 3);
+    pp_text_draw_wrapped(0xA0, 0x6E, 0x82, (s16)(h * lines), -1, 0, (u8 *)str);
+    justify = 0;
+    justify_v = 3;
 }
-void ghost_save_draw(void)
+
+/* the entry a save port holds */
+static const PakEntry *port_entry(s32 port)
 {
-    PP_FRAME_ROM(fp, 0x240);
-    lock(0xD);
-    colour(1);
-    u32 s5 = pp_ld_u32(LD(g_lang_strs) + 0x36C);
-    ctext(0xA0, 0xA, s5);
-    lock(0xB);
-    s5 = pp_ld_u32(LD(g_lang_strs) + 0x370);
-    ctext(0xA0, 0x37, s5);
-    lock(0xA);
-    s32 y = line_h() + 0x37;
-    s5 = pp_ld_u32(LD(g_ghost.compressed)) + 0xA;
-    ctext(0xA0, y, s5);
+    const PakEntrySlot *slot = (const PakEntrySlot *)nat_map_host(NAT_AT(arr_80146198, port));
+
+    return slot->entry;
+}
+
+/* the name of a save port */
+static const u8 *port_name(s32 port)
+{
+    return (const u8 *)nat_map_host(NAT_AT(arr_8011EAD0, port));
+}
+
+/* ghost_save_draw @ 0x80104B14 */
+void pp_ghost_save_draw(void)
+{
+    u8 time_text[16];
+    u8 message[NAME_LEN];
+    const u8 *text;
+    const PakEntry *saved = ghost.compressed->entry;
+    s32 y;
+    s32 i;
+
+    memset(time_text, 0, sizeof time_text);
+    memset(message, 0, sizeof message);
+    nat_local_addr(time_text, sizeof time_text);
+    nat_local_addr(message, sizeof message);
+    font_locked(0xD);
+    pp_text_color_set(1);
+    text = lang_string(0x36C);
+    text_centred(0xA0, 0xA, text);
+    font_locked(0xB);
+    text = lang_string(0x370);
+    text_centred(0xA0, 0x37, text);
+    font_locked(0xA);
+    y = line_h() + 0x37;
+    text = saved->name;
+    text_centred(0xA0, y, text);
     y += line_h();
-    lock(2);
-    u32 s3 = fp + 0x1A0;
-    gs_time(s3, 0x80120654u, pp_ld_f32(pp_ld_u32(LD(g_ghost.compressed)) + 0x20));
-    ctext(0xA0, y, s3);
-    if (LD(ghost_save.notice_name_open) == 1) {
-        lock(0xA);
-        s32 port = LD(g_ghost.save_port);
-        u32 rec = pp_ld_u32(0x80146198u + 4u * (u32)port);
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x1B0), A(pp_ld_u32(LD(g_lang_strs) + 0x37C)), A(pp_ld_u32(rec) + 0xA));
-        gs_box(6, fp + 0x1B0);
-        return;
+    font_locked(2);
+    ghost_time(time_text, rom_text(0x80120654u), saved->score);
+    text_centred(0xA0, y, time_text);
+    if (ghost_save.notice_name_open == 1) {
+        RdlArg args[] = { RDL_S(port_entry(ghost.save_port)->name), RDL_END };
+
+        font_locked(0xA);
+        pp_text_sprintf(message, lang_string(0x37C), args);
+        ghost_box(6, message);
+        goto done;
     }
-    if (LD(ghost_save.confirm_open) == 1) {
-        lock(0xA);
-        gs_box(4, pp_ld_u32(LD(g_lang_strs) + 0x374));
+    if (ghost_save.confirm_open == 1) {
+        s32 row;
+
+        font_locked(0xA);
+        ghost_box(4, lang_string(0x374));
         y = 2 * line_h() + 0x6E;
-        s32 yes = LD(ghost_save.confirm_yes);
-        colour(yes != 0 ? 0x16 : 1);
-        u32 I = LD(menu_assets.header), T = LD(menu_assets.strings);
-        s5 = pp_ld_u32(T + 4u * pp_ld_u16(I + 0x30));
-        s32 sy = (s16)y;
-        ctext(0x91, sy, s5);
-        colour(LD(ghost_save.confirm_yes) != 0 ? 1 : 0x16);
-        I = LD(menu_assets.header); T = LD(menu_assets.strings);
-        s5 = pp_ld_u32(T + 4u * pp_ld_u16(I + 0x30) + 4);
-        ctext(0xAF, sy, s5);
-        return;
+        pp_text_color_set(ghost_save.confirm_yes != 0 ? 0x16 : 1);
+        text = lang_label(0x30, 0);
+        row = (s16)y;
+        text_centred(0x91, row, text);
+        pp_text_color_set(ghost_save.confirm_yes != 0 ? 1 : 0x16);
+        text = lang_label(0x30, 1);
+        text_centred(0xAF, row, text);
+        goto done;
     }
-    if (LD(ghost_save.notice_port_open) == 1) {
-        lock(0xA);
-        s32 port = LD(g_ghost.save_port);
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x1B0), A(pp_ld_u32(LD(g_lang_strs) + 0x378)),
-           A(pp_ld_u32(0x8011EAD0u + 4u * (u32)port)));
-        gs_box(6, fp + 0x1B0);
-        return;
+    if (ghost_save.notice_port_open == 1) {
+        RdlArg args[] = { RDL_S(port_name(ghost.save_port)), RDL_END };
+
+        font_locked(0xA);
+        pp_text_sprintf(message, lang_string(0x378), args);
+        ghost_box(6, message);
+        goto done;
     }
-    lock(0xA);
+    font_locked(0xA);
     y = 0x6E;
-    for (s32 i = 0; i != 4; i++) {
-        colour(i == (s32)pp_ld_u32(0x80144DA0u) ? 0x16 : 1);
-        pp_st_u8(s3, 0);
+    for (i = 0; i != 4; i++) {
+        pp_text_color_set(i == ghost_save_row ? 0x16 : 1);
+        time_text[0] = 0;
         if (i == 1) {
-            s32 port = LD(g_ghost.save_port);
-            s32 v = (s32)pp_ld_u32(0x801461C0u + 4u * (u32)port);
-            u32 E = LD(g_lang_strs);
-            switch (v) {
-            case -5: s5 = pp_ld_u32(E + 0x280); break;
-            case -4: s5 = pp_ld_u32(E + 0x294); break;
-            case -3: s5 = pp_ld_u32(E + 0x2A4); break;
-            case -2: s5 = pp_ld_u32(E + 0x298); break;
-            case -1: s5 = pp_ld_u32(E + 0x2A0); break;
-            case 0: {
-                u32 I = LD(menu_assets.header), T = LD(menu_assets.strings);
-                s5 = pp_ld_u32(T + 4u * pp_ld_u16(I + 0x5C) + 4u * (u32)i);
-                break;
-            }
+            s32 state = NAT_AT(arr_801461C0, ghost.save_port);
+
+            switch (state) {
+            case -5: text = lang_string(0x280); break;
+            case -4: text = lang_string(0x294); break;
+            case -3: text = lang_string(0x2A4); break;
+            case -2: text = lang_string(0x298); break;
+            case -1: text = lang_string(0x2A0); break;
+            case 0: text = lang_label(0x5C, (u32)i); break;
             case 1: case 2: {
-                u32 r = pp_ld_u32(pp_ld_u32(0x80146198u + 4u * (u32)port));
-                s5 = r + 0xA;
-                gs_time(s3, 0x80120664u, pp_ld_f32(r + 0x20));
-                v = (s32)pp_ld_u32(0x801461C0u + 4u * (u32)(s32)LD(g_ghost.save_port));
+                const PakEntry *entry = port_entry(ghost.save_port);
+
+                text = entry->name;
+                ghost_time(time_text, rom_text(0x80120664u), entry->score);
+                state = NAT_AT(arr_801461C0, ghost.save_port);
                 break;
             }
             default: break;
             }
-            if (v == 2) colour(5);
+            if (state == 2)
+                pp_text_color_set(5);
         } else {
-            u32 I = LD(menu_assets.header), T = LD(menu_assets.strings);
-            s5 = pp_ld_u32(T + 4u * pp_ld_u16(I + 0x5C) + 4u * (u32)i);
+            text = lang_label(0x5C, (u32)i);
         }
         if (i == 2) {
-            s32 v = (s32)pp_ld_u32(0x801461C0u + 4u * (u32)(s32)LD(g_ghost.save_port));
-            if (v != 0 && v != 1) colour(4);
+            s32 state = NAT_AT(arr_801461C0, ghost.save_port);
+
+            if (state != 0 && state != 1)
+                pp_text_color_set(4);
         }
         if (i == 1) {
-            ctext(0xA0, y, s5);
+            text_centred(0xA0, y, text);
             y += line_h();
-            if (pp_ld_u8(s3) != 0) {
-                lock(2);
-                ctext(0xA0, y, s3);
-                lock(0xA);
+            if (time_text[0] != 0) {
+                font_locked(2);
+                text_centred(0xA0, y, time_text);
+                font_locked(0xA);
             }
         } else {
-            s32 sy = (s16)y;
-            text(0x5F, sy, s5);
+            s32 row = (s16)y;
+
+            pp_text_draw(0x5F, (s16)row, text);
             if (i == 0) {
-                u32 nm = pp_ld_u32(0x8011EAD0u + 4u * (u32)(s32)LD(g_ghost.save_port));
-                u32 w = width(nm);
-                text((s32)(0xE1u - w), sy, pp_ld_u32(0x8011EAD0u + 4u * (u32)(s32)LD(g_ghost.save_port)));
+                const u8 *port = port_name(ghost.save_port);
+                u32 w = (u32)pp_text_width(port, -1);
+
+                pp_text_draw((s16)(0xE1u - w), (s16)row, port_name(ghost.save_port));
             }
         }
-        colour(1);
+        pp_text_color_set(1);
         y += line_h();
     }
+done:
+    nat_local_release(message);
+    nat_local_release(time_text);
 }
 
-/* 0x800C7EC8 pak_ghost_entry_add: game/save/pak_ghost_entry_add.c */
+static PPRet pp_thunk_results_kills_table_draw(const PPArg *a)
+{
+    PPRet r;
 
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_kills(const PPArg *a) { RET0; (void)a; kills_table_draw(); return r; }
-static PPRet t_unlocks(const PPArg *a) { RET0; (void)a; unlocks_msg_draw(); return r; }
-static PPRet t_ghost(const PPArg *a) { RET0; (void)a; ghost_save_draw(); return r; }
-static const PPPortInfo e_80102980 = { "results_kills_table_draw", 0x80102980u, "", 'v', 32, t_kills, 'h' };
-static const PPPortInfo e_80103D28 = { "unlocks_msg_draw", 0x80103D28u, "", 'v', 32, t_unlocks, 'h' };
-static const PPPortInfo e_80104B14 = { "ghost_save_draw", 0x80104B14u, "", 'v', 32, t_ghost, 'h' };
-extern const PPPortInfo pp_info_pak_ghost_entry_add;   /* game/save/pak_ghost_entry_add.c */
-const PPPortInfo *const fe10_ptu_entries[] = { &e_80102980, &e_80103D28, &e_80104B14, &pp_info_pak_ghost_entry_add, NULL };
+    memset(&r, 0, sizeof r);
+    (void)a;
+    pp_results_kills_table_draw();
+    return r;
+}
+static PPRet pp_thunk_unlocks_msg_draw(const PPArg *a)
+{
+    PPRet r;
+
+    memset(&r, 0, sizeof r);
+    (void)a;
+    pp_unlocks_msg_draw();
+    return r;
+}
+static PPRet pp_thunk_ghost_save_draw(const PPArg *a)
+{
+    PPRet r;
+
+    memset(&r, 0, sizeof r);
+    (void)a;
+    pp_ghost_save_draw();
+    return r;
+}
+static const PPPortInfo pp_info_results_kills_table_draw = { "results_kills_table_draw", 0x80102980u, "", 'v', 32, pp_thunk_results_kills_table_draw, 'h' };
+static const PPPortInfo pp_info_unlocks_msg_draw = { "unlocks_msg_draw", 0x80103D28u, "", 'v', 32, pp_thunk_unlocks_msg_draw, 'h' };
+static const PPPortInfo pp_info_ghost_save_draw = { "ghost_save_draw", 0x80104B14u, "", 'v', 32, pp_thunk_ghost_save_draw, 'h' };
+const PPPortInfo *const fe10_ptu_entries[] = { &pp_info_results_kills_table_draw, &pp_info_unlocks_msg_draw, &pp_info_ghost_save_draw, &pp_info_pak_ghost_entry_add, NULL };
