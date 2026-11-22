@@ -9,14 +9,18 @@
  * unk_8011AD38 and video_options.open.
  *
  * ROM: 0x800B5688 (196 bytes)
- * Native: the twelve records are video_nodes[] (VideoNode), the screen's flags are members of video_options; the callees take scene node ids and the blit id as they did.
+ * Native: the twelve records are video_nodes[] (VideoNode), the screen's flags are members of video_options; the callees are direct calls; the blit is the address word video_options.multiblit holds (NewMultiBlit stores it from the registry).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
 void pp_video_options_exit(void);
+void pp_visual_objects_update(s32 action);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
+void pp_ui_boxes_release_all(s32 all);
+void RemoveBlit(Blit *blit);
+void pp_view_frame_quads_free(void);
 
 void pp_video_options_exit(void)
 {
@@ -24,7 +28,7 @@ void pp_video_options_exit(void)
 
     if (video_options.open == 0)
         return;
-    visual_objects_update(1);
+    pp_visual_objects_update(1);
     for (i = 0; i < 12; i++) {
         if (video_nodes[i].node != -1) {
             scene_node_free((s16)video_nodes[i].node, 0, 0);
@@ -32,13 +36,13 @@ void pp_video_options_exit(void)
         }
     }
     video_options.rows_built = 0;
-    ui_boxes_release_all(0);
+    pp_ui_boxes_release_all(0);
     video_options.title_box = 0;
     if (video_options.multiblit != 0) {
-        RemoveBlit(video_options.multiblit);
+        RemoveBlit((Blit *)nat_map_host((u32)video_options.multiblit));
         video_options.multiblit = 0;
     }
-    view_frame_quads_free();
+    pp_view_frame_quads_free();
     unk_8011AD38 = 0;
     video_options.open = 0;
 }

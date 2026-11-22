@@ -16,8 +16,8 @@
  * ROM: 0x800B8C14 (1252 bytes)
  * Native: the screen's state is the members of video_options (the flags at +0x1B8, +0x1BB and +0x1C0 keep the model's placeholder names:
  * adjust_on_1B8 is the deadline-pending flag, adjust_on_1BB[1] the confirm-pending flag, swap_rows the confirm choice), the button words are the
- * pad globals indexed by the current player (a player outside the table is a fault, NAT_AT), the options are `options`; the callees keep going
- * through the registry.
+ * pad globals indexed by the current player (a player outside the table is a fault, NAT_AT), the options are `options`; the callees are direct calls
+ * except the retrace deadline check (viDeadlinePassed), a libultra service that has no C definition yet.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -25,6 +25,7 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #undef video_options_screen   /* rom_calls.h names the registry call; this file defines the function */
+#undef video_options_draw     /* the function itself is called */
 
 #define BTN_SHARED_PADS 0x7C03FFFEu   /* gstate bits: the screen reads the shared pad words */
 #define BTN_PAD_FOLLOW 0x7C0000u      /* gstate bits: the title box follows the current player's controller */
@@ -36,16 +37,25 @@
 #define ROWS 4
 
 void pp_video_options_screen(void);
+void pp_video_options_exit(void);
+void pp_pause_panel_setup(s32 kind);
+void pp_video_options_screen_setup(void);
+void pp_menu_input_sound_play(s32 arg0);
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_update_viewport(s32 x, s32 y);
+void video_options_draw(void);
+void pp_video_options_title_box_set(void);
 
 /* menu_exit: closes the screen, then stores `code` in gstate_next when gstate & 0x7C03FFFE is non-zero, or else opens the pause panel. No ROM
  * function of its own. */
 static void pp_menu_exit(s32 code)
 {
-    video_options_exit();
+    pp_video_options_exit();
     if (gstate & BTN_SHARED_PADS)
         gstate_next = code;
     else
-        pause_panel_setup(1);
+        pp_pause_panel_setup(1);
 }
 
 /* one axis of the screen position: step, clamp to the limit */
@@ -75,7 +85,7 @@ void pp_video_options_screen(void)
         hold = (s32)NAT_AT(p1_cur_words, unk_8015698C);
     }
     if (video_options.open == 0)
-        video_options_screen_setup();
+        pp_video_options_screen_setup();
     if (video_options.adjust_on_1B8 == 1) {
         if (viDeadlinePassed()) {
             video_options.adjust_on_1B8 = 0;
@@ -84,39 +94,39 @@ void pp_video_options_screen(void)
         }
     } else if (video_options.adjust_on_1BB[1] == 1) {
         if (btn & 7) {
-            menu_input_sound_play(btn);
+            pp_menu_input_sound_play(btn);
             if (btn & 4)
                 video_options.swap_rows = 0;
             video_options.adjust_on_1BB[1] = 0;
         } else if (btn & BTN_LEFT_RIGHT) {
-            menu_input_sound_leftright(btn);
+            pp_menu_input_sound_leftright(btn);
             video_options.swap_rows = (s8)!video_options.swap_rows;
         }
     } else if (btn & 5) {
-        menu_input_sound_play(btn);
+        pp_menu_input_sound_play(btn);
         video_options.leave_code = 2;
     } else if (hold & BTN_LEFT_RIGHT) {
         if (rep & BTN_LEFT_RIGHT) {
             s32 dz = (rep & BTN_LEFT) ? -1 : 1;
 
-            menu_input_sound_leftright(btn);
+            pp_menu_input_sound_leftright(btn);
             switch (video_options.selected_row) {
             case 0:
                 video_options.y_offset = offset_step(video_options.y_offset, dz);
                 options.screen_y_offset = (s8)video_options.y_offset;
-                update_viewport(video_options.x_offset, video_options.y_offset);
+                pp_update_viewport(video_options.x_offset, video_options.y_offset);
                 break;
             case 1:
                 video_options.x_offset = offset_step(video_options.x_offset, dz);
                 options.screen_x_offset = (s8)video_options.x_offset;
-                update_viewport(video_options.x_offset, video_options.y_offset);
+                pp_update_viewport(video_options.x_offset, video_options.y_offset);
                 break;
             }
         }
     } else if (btn & BTN_UP_DOWN) {
         s32 ds = (btn & BTN_UP) ? -1 : 1;
 
-        menu_input_sound_updown(btn);
+        pp_menu_input_sound_updown(btn);
         do {
             video_options.selected_row = video_options.selected_row + ds;
             if (video_options.selected_row > ROWS - 1)
@@ -132,7 +142,7 @@ void pp_video_options_screen(void)
             options.screen_y_offset = 0;
             unk_8011AD48 = 0;
             unk_80161398 = 0;
-            update_viewport(0, 0);
+            pp_update_viewport(0, 0);
         }
     }
     video_options_draw();
@@ -141,7 +151,7 @@ void pp_video_options_screen(void)
 
         if (!pad->connected != video_options.controller_flag) {
             video_options.controller_flag = (s8)!pad->connected;
-            video_options_title_box_set();
+            pp_video_options_title_box_set();
         }
     }
     if (abort_flag)
