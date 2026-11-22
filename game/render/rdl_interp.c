@@ -534,6 +534,20 @@ static void set_tile(RdlCtx *c, uint32_t w0, uint32_t w1)
     c->state_dirty = 1;
 }
 
+/* G_ENDDL (and a culled list): returns to the caller's list; 1 when the frame's top-level list ends */
+static int dl_return(RdlCtx *c, uint32_t *pc)
+{
+    if (c->call_depth == 0)
+        return 1;
+    c->call_depth--;
+    c->xf_dirty = 1;   /* back in the parent instance */
+    *pc = c->ret[c->call_depth];
+    if (c->call_idx[c->call_depth] >= 0)
+        c->state_dirty = 1;   /* call edge */
+    c->call_idx[c->call_depth] = -1;
+    return 0;
+}
+
 int rdl_run_frame(const RdlParams *p, RdlFrame *f)
 {
     RdlCtx *c = calloc(1, sizeof *c);
@@ -575,7 +589,8 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     uint32_t tr_half[2] = { 0, 0 };
     int tr_flip = 0, tr_n = 0;
 
-    for (uint32_t n = 0; n < maxc; n++) {
+    int finished = 0;   /* the frame list returned from its top level */
+    for (uint32_t n = 0; n < maxc && !finished; n++) {
         uint32_t w0 = rdl_r32(c, pc), w1 = rdl_r32(c, pc + 4);
         uint8_t op = (uint8_t)(w0 >> 24);
         uint32_t at = pc;
@@ -640,7 +655,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             f->stats.culldl_tested++;
             if (any && acc && !c->no_culldl) {
                 f->stats.culldl_culled++;
-                goto enddl;
+                finished = dl_return(c, &pc);
             }
             break; }
         case 0x04: { /* G_BRANCH_Z: rdphalf1 = target */
@@ -732,7 +747,11 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             uint32_t ikey = ci >= 0 && f->calls[ci].object_idx >= 0 ? f->objects[f->calls[ci].object_idx].entry
                                                                     : tgt | 0x80000000u;
             if (push) {
-                if (c->call_depth >= RDL_CALLSTACK) { rdl_error(c, "DL call stack overflow at %08x", at, 0); goto done; }
+                if (c->call_depth >= RDL_CALLSTACK) {
+                    rdl_error(c, "DL call stack overflow at %08x", at, 0);
+                    finished = 1;
+                    break;
+                }
                 c->ret[c->call_depth] = pc;
                 c->call_target[c->call_depth] = tgt;
                 c->call_idx[c->call_depth] = ci;
@@ -753,13 +772,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             pc = tgt;
             break; }
         case 0xDF: /* G_ENDDL */
-        enddl:
-            if (c->call_depth == 0) goto done;
-            c->call_depth--;
-            c->xf_dirty = 1;   /* back in the parent instance */
-            pc = c->ret[c->call_depth];
-            if (c->call_idx[c->call_depth] >= 0) c->state_dirty = 1;   /* call edge */
-            c->call_idx[c->call_depth] = -1;
+            finished = dl_return(c, &pc);
             break;
         case 0xE1: rdphalf1 = w1; break;          /* G_RDPHALF_1 */
         case 0xF1: rdphalf2 = w1; (void)rdphalf2; break; /* G_RDPHALF_2 */
@@ -832,8 +845,8 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             break;
         }
     }
-    rdl_error(c, "frame DL from %08x did not end within max_cmds (%u)", p->dl_start, maxc);
-done:
+    if (!finished)
+        rdl_error(c, "frame DL from %08x did not end within max_cmds (%u)", p->dl_start, maxc);
     rdl_ctx_free(c);
     return 0;
 }
