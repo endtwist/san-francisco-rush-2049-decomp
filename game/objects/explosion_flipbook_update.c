@@ -14,8 +14,8 @@
  *
  * Native: the node is an EffectNode (count, handle, state = the car, value), the car a CarData, the frame table texframes[164 ...]. The translation of
  * the node's scene object (the Xform that models[handle].obj points at, position floats) is a typed
- * pointer the thunk hands over (the three floats as a local array, written back); the scorch mark is battle_scorch_place by its registry call, effect_node_free,
- * scene_node_free and car_explosion_spawn registry calls.
+ * pointer the thunk hands over (the three floats as a local array, written back); the scorch mark is battle_scorch_place, called directly with the car's position member; effect_node_free,
+ * scene_node_free and car_explosion_spawn are the converted functions, called directly.
  *
  * ROM: 0x800908A0 (712 bytes)
  */
@@ -26,6 +26,7 @@
 #include "native/nat_thunk.h"
 void pp_car_explosion_spawn(s16 car);
 void effect_node_free(EffectNode *node, s32 unlink);
+void battle_scorch_place(const f32 *pos, s32 car);   /* battle/battle_scorch_place.c, the battle overlay function 0x8038A408 */
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos);
@@ -63,7 +64,7 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos)
         node->count = (s16)(node->count + 1);
         if (node->state >= 0) {
             if (num_humans < 4 && (unk_80156994 || track_index >= 6) && node->count == 4)
-                pp_call_v(0x8038A408u, "ii", "func_8038A408", 2, pp_ai(nat_map_n64(NAT_AT(game_car, node->state).pos)), pp_ai((u32)(s32)node->state));
+                battle_scorch_place(NAT_AT(game_car, node->state).pos, (s32)node->state);
             if (node->count == 3)
                 pp_car_explosion_spawn(node->state);
         }

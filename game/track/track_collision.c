@@ -106,127 +106,128 @@ void trk_polylist_decode(u32 src, s32 n, u16 *dst, u16 hint)
     u16 *back = dst + n - 1;
     if (n <= 0) return;
     do {
-        u32 v = ((u32)trk_r8(src) << 8) + trk_r8(src + 1);
-        src += 2;
-        s32 cnt = (s32)(v >> 13);
-        u32 idx = v & 0x1FFF;
-        n -= cnt;
-        n -= 1;
-        do {
-            if (idx == hint) *dst++ = (u16)idx;
-            else *back-- = (u16)idx;
-            idx++;
-        } while (--cnt >= 0);
-    } while (n > 0);
-}
-
-/* ---- 0x800AD5D0 ---------------------------------------------------------- */
-u16 trk_vidx_decode(u32 p, s32 n, u16 *out)
-{
-    if (n > 0) {
-        do {
-            u32 v = ((u32)trk_r8(p) << 8) + trk_r8(p + 1);
-            p += 2;
-            s32 run = 0;
-            if (n >= 2) {
-                u8 b = trk_r8(p);
-                if (b >= 0xE0) { run = b & 0x1F; p += 1; }
-            }
-            n -= run;
+            u32 v = ((u32)trk_r8(src) << 8) + trk_r8(src + 1);
+            src += 2;
+            s32 cnt = (s32)(v >> 13);
+            u32 idx = v & 0x1FFF;
+            n -= cnt;
             n -= 1;
-            do { *out++ = (u16)v; v++; } while (--run >= 0);
+            do {
+                if (idx == hint) *dst++ = (u16)idx;
+                else *back-- = (u16)idx;
+                idx++;
+            } while (--cnt >= 0);
         } while (n > 0);
     }
-    return (u16)(((u32)trk_r8(p) << 8) + trk_r8(p + 1));
-}
 
-/* ---- 0x800AD650 ---------------------------------------------------------- */
-void trk_poly_mat(f32 out[9], u32 src)
-{
-    const f32 k = 6.1035156e-05f;              /* lui 0x3880 = 2^-14 */
-    for (int i = 0; i < 9; i++) out[i] = (f32)trk_rs16(src + 2 * i) * k;
-}
-
-/* ---- 0x800AD4C8 (float tolerance arrives in f18 in the ROM): the emulated-memory copy, named trk_edge_near_mem so that
- * the native port game/race/trk_edge_near.c can carry the registry name ------------- */
-s32 trk_edge_near_mem(const f32 e[3], const f32 p[3], f32 tmp[3], f32 tol)
-{
-    f32 ex = e[0], ez = e[2];
-    f32 len2 = ez * ez + ex * ex;
-    f32 t = (ez * p[2] + p[0] * ex) / len2;
-    if (t < 0.0f) {
-        tmp[1] = 0.0f;
-        tmp[0] = trk_rf(TRK_C_IDENTITY + 0x24) - p[0];
-        tmp[2] = trk_rf(TRK_C_IDENTITY + 0x2C) - p[2];
-    } else if (1.0f < t) {
-        tmp[1] = 0.0f;
-        tmp[0] = ex - p[0];
-        tmp[2] = e[2] - p[2];
-    } else {
-        tmp[1] = 0.0f;
-        tmp[0] = ex * t - p[0];
-        tmp[2] = e[2] * t - p[2];
-    }
-    f32 d2 = tmp[2] * tmp[2] + tmp[0] * tmp[0];
-    return tol <= d2 ? 0 : 1;
-}
-
-/* ---- 0x800C3AD0 ----------------------------------------------------------
- * ROM register contract (caller-owned s-regs): s4=poly s5=seg_out s7=lmat
- * s0=lout s2=pt s6=prev fp=best f20=min_h. Clobbers caller s1/s3/s5 (both
- * ROM callers reload them). Vertex 0 is world-space; vertices 1..n-1 are
- * stored in the polygon's local plane frame (y = 0) relative to vertex 0. */
-s32 trk_poly_test(u32 poly, u16 *seg_out, f32 lmat[9], f32 lout[3],
-                  const f32 pt[3], const f32 *prev, f32 *best, f32 min_h)
-{
-    u16 idx[16];
-    f32 v[3], d[3], tmp[3];
-    s32 n = trk_r16(poly + 2) & 0xF;
-    s32 res = 1;
-
-    *seg_out = trk_vidx_decode(trk_r32(TRK_G_VIDX) + trk_r16(poly + 0x16), n, idx);
-    trk_poly_mat(lmat, poly + 4);
-    vert(idx[0], v);
-    d[0] = pt[0] - v[0]; d[1] = pt[1] - v[1]; d[2] = pt[2] - v[2];
-    trk_mat_mul_vec(d, lout, lmat);
-    if (lout[1] <= min_h) return 0;
-    if (*best < lout[1]) return 0;
-
-    /* edge v[n-1] -> v0 */
-    vert(idx[n - 1], v);
+    /* ---- 0x800AD5D0 ---------------------------------------------------------- */
+    u16 trk_vidx_decode(u32 p, s32 n, u16 *out)
     {
-        f32 f0 = (v[2] - lout[2]) * v[0] - v[2] * (v[0] - lout[0]);
-        if (f0 < 0.0f) {
-            if (!trk_edge_near_mem(v, lout, tmp, trk_rf(0x80123F70))) return 0;
-            res = -1;
-            goto done;
+        if (n > 0) {
+            do {
+                u32 v = ((u32)trk_r8(p) << 8) + trk_r8(p + 1);
+                p += 2;
+                s32 run = 0;
+                if (n >= 2) {
+                    u8 b = trk_r8(p);
+                    if (b >= 0xE0) { run = b & 0x1F; p += 1; }
+                }
+                n -= run;
+                n -= 1;
+                do { *out++ = (u16)v; v++; } while (--run >= 0);
+            } while (n > 0);
         }
+        return (u16)(((u32)trk_r8(p) << 8) + trk_r8(p + 1));
     }
-    /* edge v0 -> v1 */
-    vert(idx[1], v);
+
+    /* ---- 0x800AD650 ---------------------------------------------------------- */
+    void trk_poly_mat(f32 out[9], u32 src)
     {
-        f32 f0 = lout[2] * v[0] - v[2] * lout[0];
-        if (f0 < 0.0f) {
-            if (!trk_edge_near_mem(v, lout, tmp, trk_rf(0x80123F74))) return 0;
-            res = -1;
-            goto done;
-        }
+        const f32 k = 6.1035156e-05f;              /* lui 0x3880 = 2^-14 */
+        for (int i = 0; i < 9; i++) out[i] = (f32)trk_rs16(src + 2 * i) * k;
     }
-    /* edges v[k-1] -> v[k], k = 2..n-1 */
-    for (s32 k = 2; k < n; k++) {
-        f32 px = v[0], pz = v[2];
-        f32 e[3], q[3];
-        vert(idx[k], v);
-        e[0] = v[0] - px; e[1] = 0.0f; e[2] = v[2] - pz;
-        q[0] = lout[0] - px; q[1] = 0.0f; q[2] = lout[2] - pz;
-        f32 f0 = q[2] * e[0] - e[2] * q[0];
-        if (f0 < 0.0f) {
-            if (!trk_edge_near_mem(e, q, tmp, trk_rf(0x80123F78))) return 0;
-            res = -1;
-            goto done;
+
+    /* ---- 0x800AD4C8 (float tolerance arrives in f18 in the ROM): the emulated-memory copy, named trk_edge_near_mem so that
+     * the native port game/race/trk_edge_near.c can carry the registry name ------------- */
+    s32 trk_edge_near_mem(const f32 e[3], const f32 p[3], f32 tmp[3], f32 tol)
+    {
+        f32 ex = e[0], ez = e[2];
+        f32 len2 = ez * ez + ex * ex;
+        f32 t = (ez * p[2] + p[0] * ex) / len2;
+        if (t < 0.0f) {
+            tmp[1] = 0.0f;
+            tmp[0] = trk_rf(TRK_C_IDENTITY + 0x24) - p[0];
+            tmp[2] = trk_rf(TRK_C_IDENTITY + 0x2C) - p[2];
+        } else if (1.0f < t) {
+            tmp[1] = 0.0f;
+            tmp[0] = ex - p[0];
+            tmp[2] = e[2] - p[2];
+        } else {
+            tmp[1] = 0.0f;
+            tmp[0] = ex * t - p[0];
+            tmp[2] = e[2] * t - p[2];
         }
+        f32 d2 = tmp[2] * tmp[2] + tmp[0] * tmp[0];
+        return tol <= d2 ? 0 : 1;
     }
-done:
+
+    /* ---- 0x800C3AD0 ----------------------------------------------------------
+     * ROM register contract (caller-owned s-regs): s4=poly s5=seg_out s7=lmat
+     * s0=lout s2=pt s6=prev fp=best f20=min_h. Clobbers caller s1/s3/s5 (both
+     * ROM callers reload them). Vertex 0 is world-space; vertices 1..n-1 are
+     * stored in the polygon's local plane frame (y = 0) relative to vertex 0. */
+    s32 trk_poly_test(u32 poly, u16 *seg_out, f32 lmat[9], f32 lout[3],
+                      const f32 pt[3], const f32 *prev, f32 *best, f32 min_h)
+    {
+        u16 idx[16];
+        f32 v[3], d[3], tmp[3];
+        s32 n = trk_r16(poly + 2) & 0xF;
+        s32 res = 1;
+
+        *seg_out = trk_vidx_decode(trk_r32(TRK_G_VIDX) + trk_r16(poly + 0x16), n, idx);
+        trk_poly_mat(lmat, poly + 4);
+        vert(idx[0], v);
+        d[0] = pt[0] - v[0]; d[1] = pt[1] - v[1]; d[2] = pt[2] - v[2];
+        trk_mat_mul_vec(d, lout, lmat);
+        if (lout[1] <= min_h) return 0;
+        if (*best < lout[1]) return 0;
+
+        /* the edges in order (v[n-1] -> v0, v0 -> v1, then v[k-1] -> v[k]); the first one the point lies outside decides, the rest are skipped */
+        do {
+        vert(idx[n - 1], v);
+        {
+            f32 f0 = (v[2] - lout[2]) * v[0] - v[2] * (v[0] - lout[0]);
+            if (f0 < 0.0f) {
+                if (!trk_edge_near_mem(v, lout, tmp, trk_rf(0x80123F70))) return 0;
+                res = -1;
+                break;
+            }
+        }
+        /* edge v0 -> v1 */
+        vert(idx[1], v);
+        {
+            f32 f0 = lout[2] * v[0] - v[2] * lout[0];
+            if (f0 < 0.0f) {
+                if (!trk_edge_near_mem(v, lout, tmp, trk_rf(0x80123F74))) return 0;
+                res = -1;
+                break;
+            }
+        }
+        /* edges v[k-1] -> v[k], k = 2..n-1 */
+        for (s32 k = 2; k < n; k++) {
+            f32 px = v[0], pz = v[2];
+            f32 e[3], q[3];
+            vert(idx[k], v);
+            e[0] = v[0] - px; e[1] = 0.0f; e[2] = v[2] - pz;
+            q[0] = lout[0] - px; q[1] = 0.0f; q[2] = lout[2] - pz;
+            f32 f0 = q[2] * e[0] - e[2] * q[0];
+            if (f0 < 0.0f) {
+                if (!trk_edge_near_mem(e, q, tmp, trk_rf(0x80123F78))) return 0;
+                res = -1;
+                break;
+            }
+        }
+    } while (0);
     *best = lout[1];
     if (prev == NULL) return res;
     {
