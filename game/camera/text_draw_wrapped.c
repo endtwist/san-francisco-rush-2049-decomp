@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+s16 pp_text_line_height(void);
 s32 pp_font_char_width(u16 id);
 
 #undef text_draw_wrapped /* rom_calls.h: the registry call macro of this function */
@@ -30,7 +31,7 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
 
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str)
 {
-    s16 line_height = (s16)text_line_height();
+    s16 line_height = (s16)pp_text_line_height();
     s16 spacing = (s8)text.char_gap;
     s16 cursor_y = y;
     s16 bottom;

@@ -32,6 +32,8 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_view_records_reset_all(void);
+void pp_audio_options_layout_measure(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef controller_and_player_input_clear
@@ -131,7 +133,7 @@ void pp_audio_options_setup(void)
     SndCmdSlot *cmd;
 
     options_80117428.synced = 1;
-    audio_options_layout_measure();
+    pp_audio_options_layout_measure();
     out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
     if (gstate & AUDIO_DEBUG_MASK) {
         pp_view_frame_quads_create();
@@ -171,7 +173,7 @@ void pp_audio_options_setup(void)
         audio_options.rows_11_pos_pos[2] = 2.0e2f;
         audio_options.rows_built = 1;
         audio_options.snap = 1;
-        view_records_reset_all();
+        pp_view_records_reset_all();
         audio_options.blit = pp_NewMultiBlit(0, 0, &audio_options_blits[AUDIO_BLIT_FULL], 1);
     } else {
         audio_options.blit = pp_NewMultiBlit(0, 0, &audio_options_blits[AUDIO_BLIT_SMALL], 2);

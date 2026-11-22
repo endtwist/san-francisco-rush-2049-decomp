@@ -27,6 +27,10 @@
 #include "rom_calls.h"
 #include "state.h"
 #include "native/nat_lock_ids.h"
+void pp_view_frame_quads_free(void);
+void pp_view_records_reset_all(void);
+void pp_view_frame_quads_create(void);
+void pp_screen_point_lists_scroll(void);
 void pp_pak_note_scan(u32 a0, u32 a1);
 void pp_set_next_game_state(s32 arg0);
 #undef scene_node_free
@@ -339,14 +343,14 @@ static void build_rows(void)
 static void screen_free(void)
 {
     if (g_elem) { RemoveBlit(g_elem); g_elem = 0; }
-    view_frame_quads_free();
+    pp_view_frame_quads_free();
     obj_free_all();
     g_built = -1;
 }
 static void screen_build(void)
 {
     build_rows();
-    view_frame_quads_create();
+    pp_view_frame_quads_create();
     /* title pill (OPTIONS record 31: S2, BUTTON_TITLE, (0, 115, 200)) */
     obj_new(R_TITLE, M_S2); obj_orient(R_TITLE, -HALF_PI, 0, 1.0f); obj_pos(R_TITLE, 0.0f, 115.0f, 200.0f);
     texture(REC(R_TITLE), S_BUTTON_TITLE);
@@ -365,7 +369,7 @@ static void screen_build(void)
         else if (g_rows[i].kind == 1) { obj_new(R_ROW + i, M_S3); obj_new(R_VAL + i, M_S1); }
         else obj_new(R_ROW + i, M_S3);
     }
-    view_records_reset_all();
+    pp_view_records_reset_all();
     /* the text layer: a UI element like the OPTIONS screen's (descriptor 0x80116D4C), callback = host */
     pp_copy(H_DESC, 0x80116D4Cu, 0x24);
     pp_st_u32(H_DESC + 0x1C, H_CB);
@@ -896,7 +900,7 @@ static PPRet t_dispatch(const PPArg *a)
     if (s & 0x10000000u) {                     /* the online screens (NEW) */
         PP_FRAME_ROM(fp, 0x18); (void)fp;
         online_frame();
-        screen_point_lists_scroll();
+        pp_screen_point_lists_scroll();
         pp_pak_note_scan(0, 0);
         PPRet r; memset(&r, 0, sizeof r); return r;
     }

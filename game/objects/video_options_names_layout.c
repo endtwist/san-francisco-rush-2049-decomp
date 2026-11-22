@@ -20,6 +20,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+s16 pp_text_line_height(void);
 s32 pp_text_font_set(s32 selection);
 
 void pp_video_options_names_layout(void);
@@ -63,7 +64,7 @@ void pp_video_options_names_layout(void)
     }
     video_options.name_box_width = wname + wlabel + 10;
     {
-        u32 v = (u32)(s16)text_line_height();
+        u32 v = (u32)(s16)pp_text_line_height();
         s32 w, x;
 
         video_options.name_box_height = v * n;

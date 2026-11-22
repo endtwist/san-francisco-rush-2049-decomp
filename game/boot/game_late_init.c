@@ -24,6 +24,11 @@
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "rom_calls.h"
+void pp_scene_reset(void);
+void pp_view_records_reset_all(void);
+void pp_profile_slots_init(void);
+void pp_options_defaults_init(void);
+void pp_input_and_ctrl_configs_reset(void);
 void heap_free(u32 address, s32 tag);
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 void hud_obj_pool_init(void);
@@ -65,7 +70,7 @@ void pp_game_late_init(void)
     u32 buffer_c;
 
     pp_heap_system_init(HEAP_COUNT, HEAP_ALIGN);
-    profile_slots_init();
+    pp_profile_slots_init();
     unk_8015F738 = 0;
     unk_80161380 = 0;
     unk_80161398 = 0;
@@ -98,9 +103,9 @@ void pp_game_late_init(void)
     gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
     gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);
     unk_801497F4 = FRAME_LIST_A + FRAME_DL_OFFSET;
-    scene_reset();
+    pp_scene_reset();
     hud_obj_pool_init();
-    view_records_reset_all();
+    pp_view_records_reset_all();
     voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
     if (!unk_80156994)
         {
@@ -115,9 +120,9 @@ void pp_game_late_init(void)
                     snd_buffers.voice_manager = NULL;
                 }
         }
-    input_and_ctrl_configs_reset();
+    pp_input_and_ctrl_configs_reset();
     pp_player_state_set(-1, 0);
-    options_defaults_init();
+    pp_options_defaults_init();
     viTickStart();
     if (!unk_801147C0)
         {

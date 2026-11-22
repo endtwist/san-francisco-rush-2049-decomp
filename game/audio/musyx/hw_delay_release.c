@@ -11,13 +11,14 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hw_task_wait(void);
 
 void pp_hw_delay_release(void);
 
 void pp_hw_delay_release(void)
 {
     if (hw.delay_loop != 0) {
-        hw_task_wait();
+        pp_hw_task_wait();
         mx_free(MX_ADDR(hw.delay_loop));
         hw.delay_loop = 0;
     }

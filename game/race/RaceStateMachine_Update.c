@@ -22,6 +22,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_menu_input_sound_play(s32 arg0);
+void pp_pak_note_scan(u32 a0, u32 a1);
 
 /* the converted callees, called directly */
 void pp_menu_input_sound_leftright(s32 arg0);
@@ -86,7 +88,7 @@ void pp_RaceStateMachine_Update(void)
     u32 state;
 
     if (MENU_STATE != 0)
-        pak_note_scan(0, 0);
+        pp_pak_note_scan(0, 0);
     switch (MENU_STATE) {
     case 0: {
         s32 n = nplayers;
@@ -176,7 +178,7 @@ void pp_RaceStateMachine_Update(void)
             if (!(r < 8))
                 menurow = 0;
         } else if (f & 5) {
-            menu_input_sound_play(f);
+            pp_menu_input_sound_play(f);
             start_race = 1;
         }
         if (start_race) {
@@ -201,7 +203,7 @@ void pp_RaceStateMachine_Update(void)
         u32 f = menu_flags();
 
         if (f & 7) {
-            menu_input_sound_play(f);
+            pp_menu_input_sound_play(f);
             pp_pause_panel_setup(1);
         }
         break;
@@ -229,7 +231,7 @@ void pp_RaceStateMachine_Update(void)
             } else
                 pp_pause_panel_setup(1);
         } else if (f & 5) {
-            menu_input_sound_play(f);
+            pp_menu_input_sound_play(f);
             pp_pause_panel_setup(1);
         }
         break;
