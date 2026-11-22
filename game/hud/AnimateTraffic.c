@@ -22,6 +22,21 @@
 static s32 pp_Hidden(Blit *blt, s32 hide);
 s32 pp_AnimateTraffic(Blit *blt);
 
+#define CAR_N64_SIZE 2056u        /* the N64 record of a car */
+#define CAR_IN_GAME_OFFSET 0x7C8u
+
+/* Is the slot's car in the game? The marker table names slots past the end of cars[] (the radar draws one marker per descriptor): the original reads the halfword at the
+ * same offset of the memory that follows the array, and that memory is read as it is. */
+static s32 slot_in_game(s16 slot)
+{
+    u32 a;
+
+    if (slot >= 0 && slot < 6)
+        return NAT_AT(cars, slot).in_game_7C8 != 0;
+    a = nat_map_n64(&cars[0]) + (u32)(s32)slot * CAR_N64_SIZE + CAR_IN_GAME_OFFSET;
+    return (s16)(nat_peek_u32(a & ~3u) >> ((a & 2u) ? 0 : 16)) != 0;
+}
+
 static s32 pp_Hidden(Blit *blt, s32 hide)
 {
     if (hide != blt->hide) {
@@ -55,13 +70,13 @@ s32 pp_AnimateTraffic(Blit *blt)
     slot = (s16)(blt->anim_id & 15);
     if (pp_Hidden(blt, !unk_80156CBC.unk_2C || NAT_AT(game_car, view).place_locked_EF == 1))
         return 1;
-    m = &NAT_AT(cars, slot);
-    if (!m->in_game_7C8) {
+    if (!slot_in_game(slot)) {
         blt->anim_func = 0;
         return pp_Hidden(blt, 1);
     }
     if (pp_Hidden(blt, slot != view && !rom_race_car_tracked(slot)))
         return 1;
+    m = &NAT_AT(cars, slot);
     gc = &NAT_AT(game_car, slot);
     view_car = &game_car[view];
     rel = nat_map_n64(NAT_FRAME_SLOT(24, 12));

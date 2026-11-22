@@ -29,6 +29,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/nat_buf.h"
 #include "native/nat_thunk_b6.h"
 #include "rom_calls.h"
 
@@ -66,15 +67,34 @@ static Target *object_key(u32 keys, u32 i)
 
 /* Runs the shape test `shape` (the table word is the code address) on an object with the player slot, the object's position and size: the
  * form of shapes 0 to 2, and the only one the battle pool walk uses. */
-static s32 shape_test_pos(s32 shape, Target *obj)
+static s32 shape_test_pos(s32 shape, Target *obj, u32 player_addr)
 {
-    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(NAT_FRAME_ADDR(80, 0)), pp_ai(nat_map_n64(&obj->pos[0])), pp_ai(nat_map_n64(&obj->radius)), pp_ai(0));
+    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(player_addr), pp_ai(nat_map_n64(&obj->pos[0])), pp_ai(nat_map_n64(&obj->radius)), pp_ai(0));
 }
 
 /* The form of shapes 3 to 5: the object and the player slot. */
-static s32 shape_test_obj(s32 shape, Target *obj)
+static s32 shape_test_obj(s32 shape, Target *obj, u32 player_addr)
 {
-    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(nat_map_n64(obj)), pp_ai(NAT_FRAME_ADDR(80, 0)), pp_ai(0), pp_ai(0));
+    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(nat_map_n64(obj)), pp_ai(player_addr), pp_ai(0), pp_ai(0));
+}
+
+/* The player slot the shape tests read (a halfword at an address): the original's frame slot under the harness (the recording holds it), a four-byte local in N64
+ * order in the running game. */
+static u32 player_slot(s16 player, u8 *bytes)
+{
+    if (NAT_HARNESS())
+        return NAT_FRAME_ADDR(80, 0);
+    bytes[0] = (u8)((u16)player >> 8);
+    bytes[1] = (u8)player;
+    bytes[2] = 0;
+    bytes[3] = 0;
+    return nat_local_bytes(bytes, 4);
+}
+
+static void player_slot_end(u8 *bytes)
+{
+    if (!NAT_HARNESS())
+        nat_local_release(bytes);
 }
 
 /* A hit: flag bit 4, the player that hit it, and the type's onHit handler. */
@@ -98,16 +118,19 @@ void pp_race_car_object_hit_test(s16 player)
     f32 pos[3];
     u32 idx;
     u32 i;
+    u8 slot_bytes[4];
+    u32 player_addr;
 
     if ((gstate & 8) && unk_80156994 == 0)
         return;
+    player_addr = player_slot(player, slot_bytes);
     if (game_mode == 6) {
         for (node = obj_pool.active; node != NULL; node = next) {
             Target *obj = node->obj;
             const ObjectModel *type = &object_models[nat_idx(obj->type, 131)];
 
             next = node->link;
-            if (shape_test_pos(type->kind, obj)) {
+            if (shape_test_pos(type->kind, obj, player_addr)) {
                 hit_record(obj, type, player);
                 pool_node_remove(nat_map_n64(&obj_pool), nat_map_n64(node));
             }
@@ -122,8 +145,10 @@ void pp_race_car_object_hit_test(s16 player)
     idx = 0;
     for (;;) {
         tree = tree_node(tree_base, idx);
-        if (!(tree.minx <= pos[0] && pos[0] < tree.maxx && tree.minz <= pos[2] && pos[2] < tree.maxz))
+        if (!(tree.minx <= pos[0] && pos[0] < tree.maxx && tree.minz <= pos[2] && pos[2] < tree.maxz)) {
+            player_slot_end(slot_bytes);
             return;
+        }
         if (!(tree.flags & 1))
             break;
         {
@@ -146,10 +171,11 @@ void pp_race_car_object_hit_test(s16 player)
 
             if (shape < 0 || shape > 5)
                 continue;
-            if (shape <= 2 ? shape_test_pos(shape, obj) : shape_test_obj(shape, obj))
+            if (shape <= 2 ? shape_test_pos(shape, obj, player_addr) : shape_test_obj(shape, obj, player_addr))
                 hit_record(obj, type, player);
         }
     }
+    player_slot_end(slot_bytes);
 }
 
 /* The pool nodes are heap records the model holds as objects made from typed pointer members of other objects; the pointer of a global block

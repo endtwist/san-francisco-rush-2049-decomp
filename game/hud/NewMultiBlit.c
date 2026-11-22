@@ -8,6 +8,7 @@
  *
  * ROM: 0x800B37E8 (468 bytes)
  */
+#include <stdlib.h>
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -87,11 +88,9 @@ PPRet pp_thunk_NewMultiBlit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     s16 nblits = (s16)a[3].v.i;
-    MultiBlit table[64];
+    MultiBlit *table = (MultiBlit *)calloc(nblits > 0 ? (size_t)nblits : 1u, sizeof *table);
     s32 i;
 
-    if (nblits > 64)
-        pp_fault("NewMultiBlit: more descriptors than the harness reads", (u32)nblits);
     for (i = 0; i < nblits; i++) {
         u32 p = a[2].v.i + 36u * (u32)i;
 
@@ -110,6 +109,7 @@ PPRet pp_thunk_NewMultiBlit(const PPArg *a)
         table[i].animid = nt_rd32(p + 32);
     }
     r.i = nat_map_n64(pp_NewMultiBlit((s16)a[0].v.i, (s16)a[1].v.i, table, nblits));
+    free(table);
     return r;
 }
 const PPPortInfo pp_info_NewMultiBlit = { "NewMultiBlit", 0x800B37E8u, "iiii", 'i', 32, pp_thunk_NewMultiBlit, 'g' };

@@ -339,13 +339,21 @@ u32 nat_map_n64(const void *p)
             }
         }
     }
-    for (u32 i = 0; i < g_nfor; i++) {
-        const NatForeign *f = &g_for[i];
-        const u8 *lo = f->host;
-        if ((const u8 *)p >= lo && ((size_t)((const u8 *)p - lo) < f->host_size || (!f->host_size && (const u8 *)p == lo))) {
-            size_t d = (size_t)((const u8 *)p - lo);
-            if (!f->elem_n64) return f->n64 + (u32)d;
-            if (d % f->elem_host == 0) return f->n64 + (u32)(d / f->elem_host) * f->elem_n64;
+    {   /* the smallest registered host run that holds p: a pointer alias (256 bytes, nat_alias_n64) must not shadow the exact run of a local made after it */
+        const NatForeign *best = NULL;
+        for (u32 i = 0; i < g_nfor; i++) {
+            const NatForeign *f = &g_for[i];
+            const u8 *lo = f->host;
+            if ((const u8 *)p >= lo && ((size_t)((const u8 *)p - lo) < f->host_size || (!f->host_size && (const u8 *)p == lo))) {
+                size_t d = (size_t)((const u8 *)p - lo);
+                if (f->elem_n64 && d % f->elem_host != 0) continue;
+                if (!best || f->host_size < best->host_size) best = f;
+            }
+        }
+        if (best) {
+            size_t d = (size_t)((const u8 *)p - (const u8 *)best->host);
+            if (!best->elem_n64) return best->n64 + (u32)d;
+            return best->n64 + (u32)(d / best->elem_host) * best->elem_n64;
         }
     }
     /* global blocks, sorted by host address */
@@ -687,9 +695,23 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
         g_nobj--;
         old = obj_find(phys);
     }
-    if (old) pp_fault("nat_obj_at: overlaps a live object", n64);
+    if (old && g_live && PHYS(old->n64) < phys) {
+        /* the new record starts inside the span of an older one (the span is what the members of its type map: a member read past the end of the real record names bytes of
+         * the next): the older claim ends where the new one begins */
+        ((NatObj *)old)->size = phys - PHYS(old->n64);
+        old = obj_find(phys);
+    }
+    if (old) {
+        fprintf(stderr, "nat_obj_at: want %s (%u bytes) at 0x%08X; live object %s at 0x%08X, %u bytes\n", nat_structs[sid].name, st->heap_size ? st->span : st->n64_size, n64, nat_structs[old->sid].name, old->n64, old->size);
+        pp_fault("nat_obj_at: overlaps a live object", n64);
+    }
     u32 size = st->heap_size ? st->span : st->n64_size;      /* a record of a heap block claims the bytes its members map, not the block */
     if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
+    if (g_live) {   /* an object that starts inside the new span keeps its bytes: the new claim ends there */
+        u32 lo = 0, hi = g_nobj;
+        while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(g_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
+        if (lo < g_nobj && PHYS(g_obj[lo].n64) < phys + size) size = PHYS(g_obj[lo].n64) - phys;
+    }
     {   /* the live bytes are taken before the claim moves the homes of the members that lie inside the range */
         u8 *live = NULL;
         if (pre_live) live = pre_live;
