@@ -703,6 +703,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
         pp_fault("nat_obj_at: overlaps a live object", n64);
     }
     u32 size = st->heap_size ? st->span : st->n64_size;      /* a record of a heap block claims the bytes its members map, not the block */
+    u32 full = size;
     if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
     if (g_live) {   /* an object that starts inside the new span keeps its bytes: the new claim ends there */
         u32 lo = 0, hi = g_nobj;
@@ -712,7 +713,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     {   /* the live bytes are taken before the claim moves the homes of the members that lie inside the range */
         u8 *live = NULL;
         if (pre_live) live = pre_live;
-        else if (g_live && g_snap) { live = malloc(size ? size : 1); mem_read_bytes(phys, live, size); }
+        else if (g_live && g_snap) { live = malloc(full ? full : 1); mem_read_bytes(phys, live, full); }       /* the members read the whole span, the claim may be shorter */
         u8 *host = (u8 *)dorm_take(sid, n64);          /* a view made earlier is read again in place: the pointers that name it stay good */
         int again = host != NULL;
         if (!again) {

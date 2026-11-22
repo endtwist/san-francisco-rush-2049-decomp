@@ -24,6 +24,22 @@ typedef struct TypedSlot {
 static TypedSlot typed[TYPED_SLOTS];
 static int hook_added;
 
+/* The loader objects of a dropped slot are not freed at once: scene node records, scene arrays and the callers' typed pointers made from them (the textures a node points at) may still
+ * hold host pointers into them until the game has replaced those nodes. The oldest of the last QUARANTINE dropped resources is freed when a new one is dropped. */
+#define QUARANTINE 16
+static NlRes *quarantine[QUARANTINE];
+static int quarantine_head;
+
+static void quarantine_put(NlRes *res)
+{
+    if (res == NULL) {
+        return;
+    }
+    nl_res_free(quarantine[quarantine_head]);
+    quarantine[quarantine_head] = res;
+    quarantine_head = (quarantine_head + 1) % QUARANTINE;
+}
+
 static void reg(TypedSlot *t, u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host)
 {
     if (host == NULL || size == 0 || n64 == 0 || t->nhost == TYPED_HOSTS) {
@@ -42,10 +58,30 @@ void nat_res_typed_drop(int slot)
         return;
     }
     t = &typed[slot];
-    for (i = 0; i < t->nhost; i++) {
-        nat_foreign_remove(t->host[i]);
+    if (t->res != NULL) {
+        /* the tables of the slot name the loader's arrays; until the slot is fixed up again they name the bytes of the block (the address words the original left there) */
+        const NlObjs *o = nl_res_objs(t->res);
+        u32 models = nl_res_n64(t->res, o->models);
+        u32 textures = nl_res_n64(t->res, o->textures);
+        u32 palettes = nl_res_n64(t->res, o->palettes);
+        int own_models = model_tabs[slot].ptr == o->models;
+        int own_textures = arr_80151AE8[slot].first == o->textures;
+        int own_palettes = arr_80138670[slot].pal == o->palettes;
+
+        for (i = 0; i < t->nhost; i++) {
+            nat_foreign_remove(t->host[i]);
+        }
+        if (own_models) {
+            model_tabs[slot].ptr = (NlModel *)nat_map_host(models);
+        }
+        if (own_textures) {
+            arr_80151AE8[slot].first = (NlTexture *)nat_map_host(textures);
+        }
+        if (own_palettes) {
+            arr_80138670[slot].pal = (NlPalette *)nat_map_host(palettes);
+        }
     }
-    nl_res_free(t->res);
+    quarantine_put(t->res);
     memset(t, 0, sizeof *t);
 }
 
