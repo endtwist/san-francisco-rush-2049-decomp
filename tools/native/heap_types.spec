@@ -352,6 +352,15 @@ struct SequenceContext 4088
 root seq_contexts 0x80043EB8 SequenceContext 8
 ptrfield seq_t 8 SequenceContext
 #   (B1's `global unk_8004F808` is not taken: the word is synth.frame_samples in the state map and game/audio/musyx/synth_update.c on native/loop uses that name)
+# One source of a control input: a controller number, how it merges with the running value (0 replaces, 1 adds, 2 multiplies), and its scale (256 = 1.0).
+struct ControlSource 4
+  controller 0 u8
+  combine    1 u8
+  scale      2 s16
+# A control input of a voice: up to four sources and the number in use (synth_input_select appends sources, synth_input_eval evaluates them).
+struct ControlInput 18
+  source 0 ControlSource[4:4]
+  count  16 u8
 #   synth voices: 32 voices of 416 bytes (0x8004BEB8 .. 0x8004F2B8), decomp record VoiceState. Members: the ones the voice input functions
 #   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
 #   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
@@ -360,88 +369,6 @@ struct VoiceState 416
   current04                4     u32
   saved08                  8     u32
   saved0C                  12    u32
-  # r1-U5: sources 1..3 of the nine control inputs (synth_input_select appends up to four sources; B1 named source 0)
-  input0_controller_1 200 u8
-  input0_combine_1 201 u8
-  input0_scale_1 202 u16
-  input0_controller_2 204 u8
-  input0_combine_2 205 u8
-  input0_scale_2 206 u16
-  input0_controller_3 208 u8
-  input0_combine_3 209 u8
-  input0_scale_3 210 u16
-  input1_controller_1 218 u8
-  input1_combine_1 219 u8
-  input1_scale_1 220 u16
-  input1_controller_2 222 u8
-  input1_combine_2 223 u8
-  input1_scale_2 224 u16
-  input1_controller_3 226 u8
-  input1_combine_3 227 u8
-  input1_scale_3 228 u16
-  input2_controller_1 236 u8
-  input2_combine_1 237 u8
-  input2_scale_1 238 u16
-  input2_controller_2 240 u8
-  input2_combine_2 241 u8
-  input2_scale_2 242 u16
-  input2_controller_3 244 u8
-  input2_combine_3 245 u8
-  input2_scale_3 246 u16
-  input3_controller_1 254 u8
-  input3_combine_1 255 u8
-  input3_scale_1 256 u16
-  input3_controller_2 258 u8
-  input3_combine_2 259 u8
-  input3_scale_2 260 u16
-  input3_controller_3 262 u8
-  input3_combine_3 263 u8
-  input3_scale_3 264 u16
-  input4_controller_1 272 u8
-  input4_combine_1 273 u8
-  input4_scale_1 274 u16
-  input4_controller_2 276 u8
-  input4_combine_2 277 u8
-  input4_scale_2 278 u16
-  input4_controller_3 280 u8
-  input4_combine_3 281 u8
-  input4_scale_3 282 u16
-  input5_controller_1 290 u8
-  input5_combine_1 291 u8
-  input5_scale_1 292 u16
-  input5_controller_2 294 u8
-  input5_combine_2 295 u8
-  input5_scale_2 296 u16
-  input5_controller_3 298 u8
-  input5_combine_3 299 u8
-  input5_scale_3 300 u16
-  input6_controller_1 308 u8
-  input6_combine_1 309 u8
-  input6_scale_1 310 u16
-  input6_controller_2 312 u8
-  input6_combine_2 313 u8
-  input6_scale_2 314 u16
-  input6_controller_3 316 u8
-  input6_combine_3 317 u8
-  input6_scale_3 318 u16
-  input7_controller_1 326 u8
-  input7_combine_1 327 u8
-  input7_scale_1 328 u16
-  input7_controller_2 330 u8
-  input7_combine_2 331 u8
-  input7_scale_2 332 u16
-  input7_controller_3 334 u8
-  input7_combine_3 335 u8
-  input7_scale_3 336 u16
-  input8_controller_1 344 u8
-  input8_combine_1 345 u8
-  input8_scale_1 346 u16
-  input8_controller_2 348 u8
-  input8_combine_2 349 u8
-  input8_scale_2 350 u16
-  input8_controller_3 352 u8
-  input8_combine_3 353 u8
-  input8_scale_3 354 u16
   originalVolume34         52    u32
   panDelta3C               60    u32
   next_identifier          16    u32
@@ -505,42 +432,8 @@ struct VoiceState 416
   original_key             193   u8
   output_level             194   u8
   output_level_lo          195   u8
-  input0_controller 196 u8
-  input0_combine 197 u8
-  input0_scale 198 u16
-  input0_count 212 u8
-  input1_controller 214 u8
-  input1_combine 215 u8
-  input1_scale 216 u16
-  input1_count 230 u8
-  input2_controller 232 u8
-  input2_combine 233 u8
-  input2_scale 234 u16
-  input2_count 248 u8
-  input3_controller 250 u8
-  input3_combine 251 u8
-  input3_scale 252 u16
-  input3_count 266 u8
-  input4_controller 268 u8
-  input4_combine 269 u8
-  input4_scale 270 u16
-  input4_count 284 u8
-  input5_controller 286 u8
-  input5_combine 287 u8
-  input5_scale 288 u16
-  input5_count 302 u8
-  input6_controller 304 u8
-  input6_combine 305 u8
-  input6_scale 306 u16
-  input6_count 320 u8
-  input7_controller 322 u8
-  input7_combine 323 u8
-  input7_scale 324 u16
-  input7_count 338 u8
-  input8_controller 340 u8
-  input8_combine 341 u8
-  input8_scale 342 u16
-  input8_count 356 u8
+  # the nine control inputs of a voice (volume, pan, surround pan, pitch wheel, doppler, modulation, pedal, portamento, reverb): ControlInput records, 18 bytes each
+  input 196 ControlInput[9:18]
   lfo_vj_phase             360   u32
   lfo_vj_period_16C        364   u32
   lfo170        368  s16
