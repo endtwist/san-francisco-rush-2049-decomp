@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""end_state_audit.py ROOT -- measure every way game/ is not yet ordinary native C.
+
+Scans every .c/.h under ROOT/game. Each file is classed:
+  prod  - compiled into the game (listed in game/lib.mk, or game/runtime production objects, or included by them)
+  test  - under a test/ or tests/ directory, or named test_*/oracle*/ *_diff / *check
+  other - everything else (tools, unlisted sources)
+Categories (each hit = one line):
+  addr     emulated-memory access by N64 address
+  cpu      CPU / register-file emulation
+  dispatch calls dispatched by ROM address
+  bridge   transition glue between emulated and native
+  lit      N64 address literals in code (not in a ROM:/origin comment)
+  name     placeholder identifiers (unk_, arr_, hex-suffixed, address-named)
+  goto     goto statements
+  image    reads of a whole emulated memory image
+"""
+import os, re, sys, collections, json
+
+ROOT = sys.argv[1]
+G = os.path.join(ROOT, 'game')
+PAT = {
+    'addr': re.compile(r'\b(pp_ld_[us](8|16|32)|pp_st_[us](8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|nat_mem_\w+|fe_[rw](8|16|32)|gc_mem_ops|mipsi_mem|pp_mem\w*)\b'),
+    'cpu': re.compile(r'\b(FeCpu|mipsi_\w+|Mipsi\w*)\b|c->r\[|\bc->f\['),
+    'dispatch': re.compile(r'\b(pp_call_\w+|fe_t3_call|fe_t3_enter|fe_t3_find|fe_ext|pp_unported_call|C[IV])\s*\('),
+    'bridge': re.compile(r'\b(pp_thunk_\w+|pp_info_\w+|PPArg|PPRet|nat_ptr\w*|nat_obj_at|nat_addr\w*|nat_attach\w*|nat_boot_import|pp_ai|pp_af)\b'),
+    'lit': re.compile(r'\b0x80[0-9A-Fa-f]{6}u?\b'),
+    'name': re.compile(r'\b(unk_\w+|arr_\w+|heap_[0-9A-Fa-f]{8}\w*|rec\d+_t|[A-Za-z]\w*_[0-9A-F]{3,8})\b'),
+    'goto': re.compile(r'\bgoto\s+\w+'),
+    'image': re.compile(r'\b(gc_rdram|rdram|nat_mem_snapshot|RDRAM)\b'),
+}
+COMMENT_ORIGIN = re.compile(r'ROM:|@ ?0x80|origin', re.I)
+
+def lib_sources():
+    s = set()
+    mk = os.path.join(G, 'lib.mk')
+    for line in open(mk):
+        m = re.match(r'\s*([\w/.-]+\.c)\b', line)
+        if m: s.add('game/' + m.group(1))
+    return s
+
+PROD = lib_sources()
+def klass(rel):
+    b = os.path.basename(rel)
+    if re.search(r'/(test|tests|rftest)/', rel) or rel.startswith('game/tests/') or re.match(r'(test_|oracle|.*_diff\.c|.*_check\.c|.*oracle.*)', b):
+        return 'test'
+    if rel in PROD: return 'prod'
+    if rel.endswith('.h'): return 'header'
+    if rel.startswith('game/runtime/'): return 'runtime-other'
+    return 'other'
+
+tot = collections.Counter(); byk = collections.defaultdict(collections.Counter)
+bydir = collections.defaultdict(collections.Counter); files = collections.defaultdict(set)
+generated = {'game/native/types.h', 'game/native/native_layout.c'}
+for dp, dn, fn in os.walk(G):
+    for f in fn:
+        if not f.endswith(('.c', '.h')): continue
+        p = os.path.join(dp, f); rel = os.path.relpath(p, ROOT)
+        k = 'generated' if rel in generated else klass(rel)
+        for line in open(p, errors='replace'):
+            code = line
+            for cat, rx in PAT.items():
+                if cat == 'lit' and COMMENT_ORIGIN.search(line): continue
+                n = len(rx.findall(code))
+                if n:
+                    tot[cat] += n; byk[k][cat] += n
+                    d = rel.split('/')[1]; bydir[(k, d)][cat] += n; files[(k, cat)].add(rel)
+cats = list(PAT)
+print('class'.ljust(14) + ''.join(c.rjust(10) for c in cats))
+for k in ['prod', 'header', 'generated', 'runtime-other', 'other', 'test']:
+    print(k.ljust(14) + ''.join(str(byk[k][c]).rjust(10) for c in cats) + '   files: ' + ' '.join(f'{c}={len(files[(k, c)])}' for c in cats if files[(k, c)]))
+print('\nprod + header + runtime-other + other, by directory:')
+rows = collections.Counter()
+for (k, d), c in bydir.items():
+    if k in ('prod', 'header', 'runtime-other', 'other'):
+        for cat in cats: rows[(d, cat)] += c[cat]
+dirs = sorted({d for d, _ in rows}, key=lambda d: -sum(rows[(d, c)] for c in cats))
+print('dir'.ljust(12) + ''.join(c.rjust(10) for c in cats))
+for d in dirs:
+    print(d.ljust(12) + ''.join(str(rows[(d, c)]).rjust(10) for c in cats))
+json.dump({k: dict(v) for k, v in byk.items()}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audit_summary.json'), 'w'), indent=1)
