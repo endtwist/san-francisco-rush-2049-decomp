@@ -217,7 +217,7 @@ void fe_menu_enter(void)
     menu_action = 0;
     controller_and_player_input_clear();
     if (cheat_menu_on == 0) {
-        cheat_seq = cheat_codes;
+        cheat_seq = &NAT_AT(cheat_codes, 21);
         code_deadline = 0.0f;
         cheat_step = 0;
     }

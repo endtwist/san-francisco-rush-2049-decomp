@@ -2782,7 +2782,6 @@ extend fe_ovl
 #   the table of the main menu's row names (eight addresses of the resource names a row's string id indexes; 0x803B65F0), the button sequence of the
 #   cheat code the menu arms (0x803B41D4, 41 words: the count in the first, then the press and hold masks of each step).
 array menu_row_names 0x803B65F0 u32 8 fixed
-array cheat_codes 0x803B41D4 s32 41 fixed
 #   the constants of the main menu layout (frontend overlay rodata, 0x803B93C4..0x803B93FC: f32)
 struct MenuConsts 60
   ease_rate        0  f32
@@ -3562,7 +3561,7 @@ array car_select_title_layout 0x803B96F8 f32 10 fixed
 # value of the first item (the tail lock)
 struct CheatCode 164
   words 0 u32[41]
-root cheat_codes 0x803B3460 CheatCode 21 fixed
+root cheat_codes 0x803B3460 CheatCode 22 fixed
 global cs_handle 0x803B3090 ptr
 ptrglobal cs_handle Blit
 global cheat_seq 0x803B4278 ptr

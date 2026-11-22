@@ -721,6 +721,7 @@ addr	name	sig	ret	origin	part	source
 0x800B7438	frame_callback_add	i	v	g	wave1	game/boot/frame_callback_add.c
 0x800B74A0	text_color_set	i	v	g	wave1	game/frontend/text_color_set.c
 0x800B78A4	unl_bitcount	ii	i	g	wave1	game/unlocks/unl_bitcount.c
+0x8038F648	unl_cheat_code_step		i	g	rest	game/unlocks/unl_cheat_code_step.c
 0x800B78F0	player_coin_count	ii	i	g	wave1	game/race/player_coin_count.c
 0x800B7A40	hud_coin_icons_draw	i	i	o	wave2/world	game/hud/hud_coin_icons_draw.c
 0x800B7FF8	hud_icons_task		v	g	wave1	game/hud/hud_icons_task.c

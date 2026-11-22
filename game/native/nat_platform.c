@@ -535,32 +535,6 @@ int32_t __osMotorAccess(OSPfs *pfs, int32_t flag)
     return 0;
 }
 
-/* ======================================================================== audio task hand-off */
-static NatAudioSink s_asink;
-static void *s_asink_ud;
-static AudioTask s_alog[NAT_AUDIO_LOG];
-static int s_alog_n;
-static unsigned s_alog_total;
-
-void nat_audio_set_sink(NatAudioSink fn, void *ud) { s_asink = fn; s_asink_ud = ud; }
-void nat_audio_task_clear(void) { s_alog_n = 0; s_alog_total = 0; }
-unsigned nat_audio_task_total(void) { return s_alog_total; }
-int nat_audio_task_log(AudioTask *out, int max)
-{
-    int n = s_alog_n < max ? s_alog_n : max;
-    for (int i = 0; i < n; i++) out[i] = s_alog[i];
-    return n;
-}
-
-int32_t nat_audio_task_submit(const AudioTask *task)
-{
-    if (task == NULL || task->blocks == 0 || task->commands == NULL) return 0;
-    if (s_alog_n < NAT_AUDIO_LOG) s_alog[s_alog_n++] = *task;
-    s_alog_total++;
-    if (s_asink) s_asink(task, s_asink_ud);
-    return 1;
-}
-
 /* ======================================================================== Controller Pak
  * 32 KB, 128 pages of 256 bytes:  page 0 id block, page 1 inode table (128 big-endian u16: next page, 1 = last page of the file,
  * 3 = free), page 2 its backup, pages 3-4 the directory (16 entries of 32 bytes: game code, company code, start page, status,

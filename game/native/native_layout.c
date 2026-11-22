@@ -9157,8 +9157,7 @@ u32 cir_trophy_tint;
 u32 unk_803B3454;
 u32 cir_build_tint;
 u32 cir_row_tint;
-CheatCode cheat_codes[21];
-s32 cheat_codes_803B41D4[41];
+CheatCode cheat_codes[22];
 CheatCode *cheat_seq;
 f32 code_deadline;
 u32 cheat_step;
@@ -457547,8 +457546,7 @@ const NatRoot nat_roots[] = {
     { "unk_803B3454", (void *)&unk_803B3454, 0x803B3454u, 1, 4, 4, -1, 5, 4 },
     { "cir_build_tint", (void *)&cir_build_tint, 0x803B3458u, 1, 4, 4, -1, 5, 4 },
     { "cir_row_tint", (void *)&cir_row_tint, 0x803B345Cu, 1, 4, 4, -1, 5, 4 },
-    { "cheat_codes", (void *)cheat_codes, 0x803B3460u, 21, 164, sizeof(CheatCode), 2627, 0, 0 },
-    { "cheat_codes_803B41D4", (void *)cheat_codes_803B41D4, 0x803B41D4u, 41, 4, 4, -1, 4, 4 },
+    { "cheat_codes", (void *)cheat_codes, 0x803B3460u, 22, 164, sizeof(CheatCode), 2627, 0, 0 },
     { "cheat_seq", (void *)&cheat_seq, 0x803B4278u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "code_deadline", (void *)&code_deadline, 0x803B427Cu, 1, 4, 4, -1, 8, 4 },
     { "cheat_step", (void *)&cheat_step, 0x803B4280u, 1, 4, 4, -1, 5, 4 },
@@ -461356,7 +461354,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 12963;
+const unsigned nat_nroots = 12962;
 const NatHeapType nat_heap_types[] = {
     { 28, 2551 },
     { 88, 2617 },

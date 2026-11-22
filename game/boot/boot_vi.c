@@ -109,12 +109,12 @@ void bv_empty(void) { }
  * gViAccumTotal = now */
 void bv_deadline_set(f32 secs)
 {
-    s32 now = tick;
+    s32 now = sched.retrace_count;
     s32 d;
 
     gViAccumTotal = now;
     d = pp_f2i_s32(secs * ticks_per_sec);
-    gViAccumTime = d + tick;
+    gViAccumTime = d + sched.retrace_count;
 }
 /* 0x8000153C (f32 seconds): deadline += trunc(seconds * fields/s) */
 void bv_deadline_add(f32 secs)

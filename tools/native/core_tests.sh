@@ -60,7 +60,7 @@ echo "== platform_test (platform layer and host callees against the game's own c
 cc $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -DosJamMesg=ref_osJamMesg -DosRecvMesg=ref_osRecvMesg \
    -DosSetEventMesg=ref_osSetEventMesg -Dgc_post_event=ref_gc_post_event -DosViSetEvent=ref_osViSetEvent -Dgc_vi_retrace=ref_gc_vi_retrace \
    -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o" 2>/dev/null
-cc -I"$REFD/src" $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
+cc -I"$REFD/src" $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
    "$B/os_shim_ref.o" "$G/core/core.c" "$G/libultra/osAiSetFrequency.c" "$G/physics/helpers.c" \
    "$REFD"/pool_header_init.c "$REFD"/pool_linked_list_init.c "$REFD"/obj_pool_alloc.c "$REFD"/pool_node_remove.c \
    "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c "$REFD"/heap_block_size.c "$REFD"/heap_find.c \
@@ -71,7 +71,7 @@ grep -v "^nat_platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
 ROM=${ROM_IMAGE:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
 if [ -f "$ROM" ] && [ -d "$RES/data/res" ]; then
   echo "== codec_check (nat_inflate_decompress / nat_lzss_decompress on the game's compressed resources; needs the ROM image)"
-  cc $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_host.c" "$G/core/core.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check" 2>/dev/null
+  cc $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/core/core.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check" 2>/dev/null
   "$B/codec_check" "$ROM" "$RES"
 else
   echo "== codec_check skipped: no ROM image or resources folder (development inputs, never committed)"

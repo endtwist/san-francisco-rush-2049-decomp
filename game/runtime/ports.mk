@@ -309,6 +309,7 @@ PP_PROD_SRCS := \
   boot/frame_callback_add.c \
   frontend/text_color_set.c \
   unlocks/unl_bitcount.c \
+  unlocks/unl_cheat_code_step.c \
   race/player_coin_count.c \
   hud/hud_icons_task.c \
   objects/view_record_pos_to_player_node.c \
