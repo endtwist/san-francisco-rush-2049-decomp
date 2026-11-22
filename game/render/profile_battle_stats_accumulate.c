@@ -14,8 +14,7 @@
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the record is the 12 big-endian bytes at +1548 + 12 * (track_index - 6), read into a BattleStat, updated and
  * written back); the session copy is battle_stats[] (eight records). One update routine serves both; the score matrix is score_grid[row * 4 +
- * column]. A record outside the profile's eight or the session's eight is a fault. profile_stats_commit stays a registry call with the N64
- * address of the handle.
+ * column]. A record outside the profile's eight or the session's eight is a fault. pp_profile_stats_commit is called directly with the handle.
  *
  * ROM: 0x800F497C (528 bytes)
  */
@@ -24,7 +23,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
+
+void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
 void pp_profile_battle_stats_accumulate(void);
 
@@ -88,7 +88,7 @@ void pp_profile_battle_stats_accumulate(void)
         stat_add(&stats, player);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(battle_stats, table), player);
-        profile_stats_commit(nat_map_n64(record->handle_48), (u8)track_index);
+        pp_profile_stats_commit((ProfileRef *)record->handle_48, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
     }
 }
 
