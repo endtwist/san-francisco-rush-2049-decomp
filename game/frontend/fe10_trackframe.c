@@ -672,17 +672,17 @@ void fe_track_rows(void)
         else
             y_list = y_high - ((f32)track_row_cursor * pitch) * row_scale;
     }
-    NAT_CALL(rom_memcpy(NAT_FRAME_ADDR(0x78, 0x5C), nat_map_n64(&track_list_xform.pos_x), 0xC),
-             (old[0] = track_list_xform.pos_x, old[1] = track_list_xform.pos_y, old[2] = track_list_xform.pos_z),
+    NAT_CALL(rom_memcpy(NAT_FRAME_ADDR(0x78, 0x5C), nat_map_n64(&fe_ovl_track_rows[43].x), 0xC),
+             (old[0] = fe_ovl_track_rows[43].x, old[1] = fe_ovl_track_rows[43].y, old[2] = fe_ovl_track_rows[43].z),
              nat_local_f32v(NAT_FRAME_ADDR(0x78, 0x5C), old, 3));
     {
         f32 range = track_list_spin_range;
         f32 spin;
 
-        track_list_spin = track_list_spin + range * tick_dt;
-        spin = track_list_spin;
+        fe_ovl_track_rows[43].highlight = fe_ovl_track_rows[43].highlight + range * tick_dt;
+        spin = fe_ovl_track_rows[43].highlight;
         if (range < spin)
-            track_list_spin = spin - range;
+            fe_ovl_track_rows[43].highlight = spin - range;
     }
     {
         f32 depth = track_list_depth, row_depth = track_row_depth, x = track_list_x;
@@ -690,29 +690,29 @@ void fe_track_rows(void)
         f32 sy;
 
         scale = fe_ovl.track_select_row_scale;
-        track_list_xform.pos_z = depth;
+        fe_ovl_track_rows[43].z = depth;
         sy = y_list * depth;
-        track_list_xform.pos_x = sx / row_depth + -180.0f * scale;
-        track_list_xform.pos_y = sy / row_depth;
+        fe_ovl_track_rows[43].x = sx / row_depth + -180.0f * scale;
+        fe_ovl_track_rows[43].y = sy / row_depth;
     }
     if (fe_ovl.track_select_snap_rows == 0) {
-        f32 y_old = old[1], y_goal = track_list_xform.pos_y, speed = fe_ovl_803B9A84.track_select_list_speed;
+        f32 y_old = old[1], y_goal = fe_ovl_track_rows[43].y, speed = fe_ovl_803B9A84.track_select_list_speed;
         f32 distance = fabsf(y_goal - y_old);
 
         speed = follow_speed(speed, distance, scale);
         if (y_old + speed * tick_dt < y_goal) {
-            track_list_xform.pos_y = y_old + speed * tick_dt;
+            fe_ovl_track_rows[43].y = y_old + speed * tick_dt;
             fe_ovl_803B9A84.track_select_list_speed = speed;
         } else if (y_goal < y_old - speed * tick_dt) {
-            track_list_xform.pos_y = y_old - speed * tick_dt;
+            fe_ovl_track_rows[43].y = y_old - speed * tick_dt;
             fe_ovl_803B9A84.track_select_list_speed = speed;
         } else {
             fe_ovl_803B9A84.track_select_list_speed = 180.0f * scale;
         }
     }
-    m_scale(identity_matrix, track_list_xform.m, scale * track_list_scale);
-    m_turn_z(track_list_spin, track_list_xform.m);
-    m_tilt_x(tilt, track_list_xform.m);
+    m_scale(identity_matrix, fe_ovl_track_rows[43].matrix, scale * track_list_scale);
+    m_turn_z(fe_ovl_track_rows[43].highlight, fe_ovl_track_rows[43].matrix);
+    m_tilt_x(tilt, fe_ovl_track_rows[43].matrix);
     y_row = ((f32)track_row_cursor * fe_ovl.track_select_row_pitch) * fe_ovl.track_select_row_scale + y_list;
     for (k = 0; k != ROW_COUNT; k++) {
         fe_ovl_track_rows_t *row = &fe_ovl_track_rows[k];

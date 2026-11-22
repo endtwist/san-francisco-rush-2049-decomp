@@ -296,7 +296,7 @@ u32 fe_td_text(Blit *e)
         return 1;
     pp_text_depth_set(0.0f);
     pp_text_mode_set(0, 1);
-    title_pos_calc(0, track_select_title_anchor, views[0].rot_0, NULL, xy);
+    title_pos_calc(0, &fe_ovl_track_rows[42].x, views[0].rot_0, NULL, xy);
     x = xy[0];
     y = xy[1];
     pp_font_size_set(0xD);

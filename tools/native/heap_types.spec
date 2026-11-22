@@ -3274,11 +3274,9 @@ array video_adjust_box_width 0x80156988 s16 2 40 fixed
 # ---- rest lane L06 (game/frontend/fe10_trackdraw.c: the SELECT TRACK draw callbacks)
 #   the row records of the track select screen: 21 rows of labels and 21 of values (42 records of 64 bytes); a row's anchor point is the float triple
 #   at +0x30 (x, then the generated y and z), which title_pos_calc projects
-count fe_ovl_track_rows 42
 extend fe_ovl_track_rows
   x 0x30 f32
 #   the title anchor of the screen (three floats title_pos_calc projects)
-array track_select_title_anchor 0x803B75C4 f32 3 fixed
 #   the position table of the selection arrows (screen x, y of arrow k1 in group k2: entry k2 * 4 + k1) and the resource names of the arrow images
 #   (two words a kind: normal and selected)
 struct ArrowPos 4
@@ -3588,7 +3586,6 @@ array arena_last_placed 0x80117360 f32 6 fixed
 extend fe_ovl_track_rows
   matrix 12 f32[9]
   x 48 f32
-count fe_ovl_track_rows 42
 #   the venue records (72 bytes, 20 of them: 18 venues, the heading as record 19): the screen offsets +4 / +8, the model's matrix +24 (record 19's is the venue-copy
 #   model), its position +60 / +64 / +68 (members of the generated block)
 
@@ -3613,8 +3610,6 @@ extend fe_ovl_track_venues
   matrix 24 f32[9]
 count fe_ovl_track_venues 20
 #   the list's transform (matrix, position) and the spin angle before it; the name object's transform (matrix, position); the camera's y
-global track_list_spin 0x803B75DC f32
-global track_list_xform 0x803B75E0 Xform
 global track_name_xform 0x803BAC30 Xform
 global track_camera_y 0x803B9A94 f32
 #   the blend between the shown venue and the new one (0 .. 1)
