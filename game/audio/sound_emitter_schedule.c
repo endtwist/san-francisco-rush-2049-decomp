@@ -23,8 +23,16 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef snd_free
+#undef snd_node_free
+#undef event_free
+#undef snd_handle_lookup
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 s32 pp_voice_is_active(s32 id);
+void pp_snd_free(s32 h);
+void pp_snd_node_free(heap_800992AC_5440 *effect);
+void pp_event_free(heap_800992AC_384 *ev);
+heap_800992AC_5440 *snd_handle_lookup(s32 h);
 
 void pp_sound_emitter_schedule(void);
 
@@ -33,11 +41,6 @@ void pp_sound_emitter_schedule(void);
 static heap_800992AC_384 *event_obj(u32 n64)
 {
     return n64 ? (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64) : NULL;
-}
-
-static heap_800992AC_5440 *node_obj(u32 n64)
-{
-    return n64 ? (heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, n64) : NULL;
 }
 
 /* the sound id word `k` of an emitter: the four ids at +28, and the words behind them (data at +44, func at +48) that the original read for an
@@ -67,7 +70,6 @@ void pp_sound_emitter_schedule(void)
     f32 f12;
     s32 handle;
     s32 played;
-    u32 n64;
     u8 index;
     int release;
     int advance;
@@ -92,16 +94,15 @@ void pp_sound_emitter_schedule(void)
             release = 1;
         }
         if (release) {
-            snd_free(ev->link);
-            event_free(nat_map_n64(ev));
+            pp_snd_free(ev->link);
+            pp_event_free(ev);
         } else {
-            n64 = (u32)snd_handle_lookup(handle);
+            node = snd_handle_lookup(handle);
             advance = 1;
-            if (n64 != 0) {
-                node = node_obj(n64);
+            if (node != NULL) {
                 advance = node->state_s32 == 2 && node->msg_count == 0 && pp_voice_is_active(node->voice_link) == 0;
                 if (advance)
-                    snd_node_free(n64);
+                    pp_snd_node_free(node);
             }
             if (advance) {
                 index = ev->flag24;
@@ -112,12 +113,12 @@ void pp_sound_emitter_schedule(void)
                     } while (index < 4 && emitter_id(ev, index) == -1);
                 }
                 if (index >= 4) {
-                    event_free(nat_map_n64(ev));
+                    pp_event_free(ev);
                 } else {
                     ev->flag24 = (u8)(index + 1);
                     played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
                     ev->link = played;
-                    node = node_obj((u32)snd_handle_lookup(played));
+                    node = snd_handle_lookup(played);
                     node->camera = (heap_800C84FC_2816 *)ev;     /* the owner word of the node: here the emitter record */
                 }
             }

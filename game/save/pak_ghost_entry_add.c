@@ -101,7 +101,7 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
         update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
     }
     for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
-        if (rom_strcmp(nat_map_n64(&node->slot->name[0]), nat_map_n64(&record->name[0])) > 0)
+        if (strcmp((const char *)&node->slot->name[0], (const char *)&record->name[0]) > 0)
             break;
     }
     list_insert_before(0x8012E6D8u, nat_map_n64(cell), nat_map_n64(node));

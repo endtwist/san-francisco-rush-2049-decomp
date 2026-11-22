@@ -88,10 +88,10 @@ void pp_ghost_record_match(s32 idx)
             if (hhigh != entry->hhigh)
                 continue;
             ref = reference_slot();
-            if (rom_strncmp(nat_map_n64(handle_note(entry->note)->name), nat_map_n64(handle_note(ref->note)->name), 14) != 0)
+            if (strncmp((const char *)handle_note(entry->note)->name, (const char *)handle_note(ref->note)->name, 14) != 0)
                 continue;
             NAT_AT(arr_80146198, idx) = nat_map_n64(link);
-            if (rom_strcmp(nat_map_n64(entry->name), nat_map_n64(ref->name)) == 0 && entry->ident_a == ref->w12 && entry->ident_b == ref->w16)
+            if (strcmp((const char *)entry->name, (const char *)ref->name) == 0 && entry->ident_a == ref->w12 && entry->ident_b == ref->w16)
                 NAT_AT(arr_801461C0, idx) = 1;
             else
                 NAT_AT(arr_801461C0, idx) = 2;

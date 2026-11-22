@@ -25,7 +25,13 @@
 #include "rom_calls.h"
 s32 pp_voice_is_active(s32 id);
 #undef vec3_normalize_safe    /* rom_calls.h: the registry call; race_vec_normalize is called directly */
+#undef snd_handle_lookup      /* the native functions are called directly */
+#undef snd_node_free
+#undef snd_params_set
 
+heap_800992AC_5440 *snd_handle_lookup(s32 h);
+void pp_snd_node_free(heap_800992AC_5440 *effect);
+void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 f32 race_vec_normalize(f32 v[3]);
 void pp_sound_emitters_spatialize(void);
 
@@ -37,11 +43,6 @@ static heap_800C84FC_2816 *entity_obj(u32 n64)
 static heap_800C84FC_320 *listener_obj(u32 n64)
 {
     return n64 ? (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, n64) : NULL;
-}
-
-static heap_800992AC_5440 *node_obj(u32 n64)
-{
-    return n64 ? (heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, n64) : NULL;
 }
 
 /* sound_emitters_spatialize @ 0x80098AE4. The emitter list is voice_entity_active_list (records heap_800C84FC_2816: position x_c / y_10 / z, range
@@ -56,10 +57,9 @@ void pp_sound_emitters_spatialize(void)
     emitter = entity_obj(voice_entity_active_list.head);
     while (emitter != NULL) {
         heap_800C84FC_2816 *next = emitter->next;
-        u32 node_addr = (u32)snd_handle_lookup(emitter->tag);
-        heap_800992AC_5440 *node = node_obj(node_addr);
+        heap_800992AC_5440 *node = snd_handle_lookup(emitter->tag);
         if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && pp_voice_is_active(node->voice_link) == 0) {
-            snd_node_free(node_addr);
+            pp_snd_node_free(node);
             emitter = next;
             continue;
         }
@@ -132,7 +132,7 @@ void pp_sound_emitters_spatialize(void)
                 pan2 = -one;
             else
                 pan2 = one < f24 ? one : f24;
-            snd_params_set(emitter->tag, gain, pan1, pan2, f28);
+            pp_snd_params_set(emitter->tag, gain, pan1, pan2, f28);
         }
         emitter = next;
     }

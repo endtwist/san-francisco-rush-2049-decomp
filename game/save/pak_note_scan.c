@@ -119,8 +119,8 @@ void pp_pak_note_scan(u32 a0, u32 a1)
                 PakNote *note = note_of(handle);
                 PakNoteHandle *next = note->next;
 
-                if (rom_strncmp(0x801211BCu, nat_map_n64(&note->name[0]), 8) == 0) {
-                    if (rom_strncmp(0x801211C8u, nat_map_n64(&note->ext_name[1]), 1) == 0) {
+                if (strncmp((const char *)pak_note_game_name, (const char *)&note->name[0], 8) == 0) {
+                    if (strncmp((const char *)pak_ghost_ext_name, (const char *)&note->ext_name[1], 1) == 0) {
                         rom_pak_ghost_entry_add(nat_map_n64(handle));
                     } else {
                         PakEntrySlot *link;

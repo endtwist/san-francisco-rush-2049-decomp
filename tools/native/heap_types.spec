@@ -3927,3 +3927,10 @@ struct VoiceReqFreeList 16
   tail     12 u32
 root voice_req_free_list 0x80146138 VoiceReqFreeList 1
 global main_menu_blit 0x803B65B8 BlitDescriptor
+
+# ---- L14 (rest round 2): ROM data strings of the profile / ghost note code (the note name the game writes, the ghost note's file-extension letter and the cheat profile name), compared with strncmp / strcmp
+array pak_note_game_name 0x801211BC u8 12 fixed
+array pak_ghost_ext_name 0x801211C8 u8 4 fixed
+array profile_cheat_name 0x801211CC u8 16 fixed
+# the request nodes of the voice request lists link to request nodes (+0 next, +4 prev)
+ptrfield heap_800A4CB8_1536 0 heap_800A4CB8_1536
