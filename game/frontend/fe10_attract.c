@@ -12,7 +12,7 @@
  *
  * Native: the object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the sound, collision-body, effect-node and scene-node callees are called
  * directly (under the harness NAT_CALL replays the recorded registry call with the N64 operands of the original, locals at the address their slot had in its frame). The names of the scene and key flags are
- * proposals taken from what the code does with them. pool_node_remove still takes the pool and node by their link words (nat_links.h shadows, no typed pool in the model): it stays a registry call.
+ * proposals taken from what the code does with them. The level-object pool is a singly linked pool (level_obj_pool.doubly is 0, set by the pool's only initialiser), so the removal of an object from it is level_object_release.
  */
 #include "pp_rt.h"
 #include <math.h>
@@ -81,6 +81,28 @@ void anim_object_update(EffectNode *task, s32 flag);
 static LevelObject *sound_object(AnimObj *e)
 {
     return (LevelObject *)nat_ptr(nat_map_n64(e));
+}
+
+/* returns the object to the level-object pool: unlinks it from the active chain (linked backwards from level_obj_pool.active) and pushes it on the free chain */
+static void level_object_release(AnimObj *e)
+{
+    LevelObject *node = sound_object(e);
+    LevelObject *cur = level_obj_pool.active;
+    LevelObject *prev = NULL;
+
+    while (cur != NULL) {
+        if (cur == node) {
+            if (prev != NULL)
+                prev->next = node->next;
+            else
+                level_obj_pool.active = node->next;
+            break;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    node->next = level_obj_pool.free;
+    level_obj_pool.free = node;
 }
 
 static void sound_start_a(AnimObj *e)
@@ -541,7 +563,7 @@ void anim_object_update(EffectNode *task, s32 flag)
         return;
     if (!((u32)d->flags & SCENE_KEEP_COLOUR))
         (scene_node_free)(e->slot, 0, 0);
-    pool_node_remove(nat_map_n64(&level_obj_pool), nat_map_n64(e));
+    level_object_release(e);
     (effect_node_free)(task, 1);
 }
 

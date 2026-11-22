@@ -6,35 +6,51 @@
  * when not found (complain only selects an error report that does nothing here).
  *
  * ROM: 0x80092E2C (436 bytes)
- * Native: the bank table is model_tabs[i] (record table address and count) and lang.unk_0_0 the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; strncpy is the native libc function; the bsearch callee still takes N64 addresses (nat_map_n64, nat_local_addr) and the comparison routine its ROM code address until it is converted. The null-name path copies "AAANULLOBJ" with the function's own code and is not verified by diffcheck (the key is not visible to the bsearch callee replay). A bank outside the 64 is a fault (NAT_AT).
+ * Native: the bank table is model_tabs[i] (record table address and count) and lang.unk_0_0 the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; strncpy is the native libc function; the bank's records are the loader's NlModel array and the search is nat_table_search (the bsearch callee's steps on record indexes, the 15-character name compare on NlModel.name and the word after it). A bank outside the 64 is a fault (NAT_AT).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
+#include "native/loaders/nl_objs.h"
+#include "native/nat_search.h"
 #include "rom_calls.h"
-u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);
 s8 pp_res_slot_loaded_get(s32 arg0);
 
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 
-/* the N64 address of the record table of a bank (the search callee still takes it); 0 when the bank has none */
-static u32 bank_addr(const model_tabs_t *tab) { return tab->ptr ? nat_map_n64(tab->ptr) : 0; }
+/* The record's 16-character name: the 12 bytes of NlModel.name, then the four bytes of the word that follows them (the name of 13 to 16 characters runs on
+ * into it; the loader keeps that word as a value, its bytes are the characters in big-endian order). */
+static void model_name(const NlModel *m, char out[16])
+{
+    memcpy(out, m->name, 12);
+    out[12] = (char)(m->fmt >> 24);
+    out[13] = (char)(m->fmt >> 16);
+    out[14] = (char)(m->fmt >> 8);
+    out[15] = (char)m->fmt;
+}
+
+/* the name compare of at most 15 characters between the key and a record */
+static s32 model_compare(const void *key, const void *element)
+{
+    char name[16];
+
+    model_name((const NlModel *)element, name);
+    return strncmp((const char *)key, name, 15);
+}
 
 /* The name (up to 16 characters; a null or empty name becomes "AAANULLOBJ", the string the original read from 0x80120E68) is copied into the
- * 88-byte search key with the strncpy callee, and every loaded bank (model_tabs[i]: the address of its table of 88-byte records and the record count;
- * lang.unk_0_0 is the bank count) is searched with the bsearch callee. The bsearch callee still takes N64 addresses (nat_map_n64 / nat_local_addr) and
- * the comparison routine is passed as its ROM code address until it is converted. The result is the record index or'ed with the bank << 10, or
+ * 88-byte search key with the strncpy callee, and every loaded bank (model_tabs[i]: its table of records and the record count;
+ * lang.unk_0_0 is the bank count) is searched for it. The result is the record index or'ed with the bank << 10, or
  * -1. A bank outside the 64 is a fault (NAT_AT). */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
 {
     static const u8 null_name[] = "AAANULLOBJ";
     u8 key[88] = { 0 };
     s32 i;
-    u32 found = 0;
-    u32 key_addr = nat_local_bytes(key, sizeof key);
+    s32 found = -1;
 
     (void)complain;
     if (name == NULL || name[0] == 0) {
@@ -49,19 +65,24 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
         last = (s8)(lang.unk_0_0 - 1);
     }
     for (i = first; i <= last; i++) {
+        const model_tabs_t *bank;
+
         if ((s8)pp_res_slot_loaded_get(i) == 0) {
             continue;
         }
-        found = pp_bsearch(key_addr, bank_addr(&NAT_AT(model_tabs, i)), (u32)NAT_AT(model_tabs, i).count, 88u, 0x80095120u);
-        if (found != 0) {
+        bank = &NAT_AT(model_tabs, i);
+        if (bank->ptr == NULL) {
+            continue;
+        }
+        found = nat_table_search(bank->ptr, (u32)bank->count, sizeof(NlModel), key, model_compare);
+        if (found >= 0) {
             break;
         }
     }
-    nat_local_release(key);
-    if (found == 0) {
+    if (found < 0) {
         return -1;
     }
-    return ((s32)(found - bank_addr(&model_tabs[i])) / 88) | (i << 10);
+    return found | (i << 10);
 }
 
 PPRet pp_thunk_res_record_find_by_name(const PPArg *a)
