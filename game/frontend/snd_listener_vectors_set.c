@@ -25,12 +25,12 @@ void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32
     source[2] = c;
     source[3] = d;
     if (node_vectors != NULL) {
-        rom_osRecvMesg(0x80142728u, 0, 1);
+        rom_osRecvMesg(nat_map_n64(&unk_80142728), 0, 1);      /* the listener lock: a queue object of the kernel */
         pp_node_hook_noop(nat_map_n64(node_vectors) - 12);
         for (v = 0; v < 4; v++)
             for (k = 0; k < 3; k++)
                 node_vectors[v][k] = source[v][k];
-        rom_osSendMesg(0x80142728u, 0, 0);
+        rom_osSendMesg(nat_map_n64(&unk_80142728), 0, 0);
     }
 }
 

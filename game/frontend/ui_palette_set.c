@@ -45,7 +45,7 @@ void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank)
     ui_palette_img = (void *)img;
 }
 
-/* ui_palette_set(0x8011EACC, 4, 1, 0): the fade colour as the primitive colour (red, green, blue of unk_8011EACC and the alpha of ui_8011EACF) and the
+/* ui_palette_set of the fade colour at 0x8011EACC with mode 4: the fade colour as the primitive colour (red, green, blue of unk_8011EACC and the alpha of ui_8011EACF) and the
  * word that follows it as the environment colour; the cached image is the colour's own address. */
 void pp_ui_palette_fade_set(void)
 {

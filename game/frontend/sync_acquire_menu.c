@@ -7,6 +7,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_sync_acquire_menu(void);
@@ -14,7 +15,7 @@ void pp_sync_acquire_menu(void);
 void pp_sync_acquire_menu(void)
 {
     {
-        rom_osRecvMesg(0x80152750u, 0, 1);
+        rom_osRecvMesg(nat_map_n64(&unk_80152750), 0, 1);      /* the menu lock: a queue object of the kernel */
     }
 }
 

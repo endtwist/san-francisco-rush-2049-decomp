@@ -51,7 +51,7 @@ void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s3
     part[4]->y = (s16)(part[4]->y + (part[4]->height - 1));
     part[4]->height = 1;
     for (i = 0; i < 5; i++)
-        UpdateBlit(nat_map_n64(part[i]));
+        pp_UpdateBlit(part[i]);
 }
 
 PPRet pp_thunk_ui_box_move(const PPArg *a)
