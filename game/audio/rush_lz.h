@@ -24,7 +24,7 @@ extern "C" {
  *      streaming cartridge bytes; a bounded buffer cannot)
  *   -2 output would exceed dst_cap
  *   -3 back-reference before the start of dst (ROM code reads whatever
- *      precedes dst in RDRAM; refused here)                              */
+ *      precedes dst in main memory; refused here)                              */
 s32 rush_lz_decompress(const u8* src, u32 src_len, u8* dst, u32 dst_cap);
 
 #ifdef __cplusplus

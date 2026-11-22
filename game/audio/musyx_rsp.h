@@ -1,6 +1,6 @@
 /*
  * musyx_rsp.h — CPU to RSP interface of the MusyX v1 audio task, as found in
- * RDRAM.
+ * the N64 main memory.
  *
  * The OSTask (type 2, M_AUDTASK) is at 0x80155248, with a copy at 0x800382F8:
  *   ucode_boot 0x80027DD0 (0xD0 bytes), ucode 0x8002A050 (0x1000 bytes),
@@ -16,7 +16,7 @@
  * Voice field names follow mupen64plus-rsp-hle's musyx.c. Fields marked [v] are
  * confirmed against Rush's data; the others only fix the layout (the mixer that
  * reads them runs on the RSP and is not ported). All fields are big-endian in
- * RDRAM; the structs describe the layout and are accessed through byte offsets,
+ * main memory; the structs describe the layout and are accessed through byte offsets,
  * never by host-endian casts.
  *
  * ROM: none (C helper)
