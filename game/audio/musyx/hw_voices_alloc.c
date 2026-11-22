@@ -44,7 +44,7 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
     hw.sfd_used1 = 0;
     hw.sfd_used0 = 0;
     hw.work_buffer = mx_alloc(664, 0);
-    memset(nat_map_host(hw.work_buffer), 0, 664);
+    rom_bzero(hw.work_buffer, 664);   /* the work area is mixer scratch read from the image: zeroed there until the mixer takes AudioBlock.work as a native buffer */
 }
 
 PPRet pp_thunk_hw_voices_alloc(const PPArg *a)
