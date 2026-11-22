@@ -17,7 +17,7 @@
  *      rendered frames must equal the emulator trace.
  * ==========================================================================*/
 #include "mipsi.h"
-#include "../fe_cpu.h"
+#include "mirror/fe_cpu.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

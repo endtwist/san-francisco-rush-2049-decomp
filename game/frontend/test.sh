@@ -24,7 +24,7 @@ if [ "$missing" = 1 ]; then
 fi
 
 CFLAGS="-std=c11 -O1 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wno-tautological-compare -ffp-contract=off -fno-strict-aliasing"
-SRCS="$(ls "$HERE"/fe_*.c | grep -v /fe_car_slots_reset\.c)"   # fe_car_slots_reset.c is a native hand port of the fe10 lane (runtime registry), not part of this suite
+SRCS="$(ls "$HERE"/test/mirror/fe_*.c)"   # the RDRAM-mirror front end (test-only copy: the register-level translations and the mirror ports, not in libgamecore or lib.mk; the game runs the native implementations)
 $CC $CFLAGS -o "$WORK/fe_diff" $SRCS "$HERE/test/mipsi.c" "$HERE/test/fe_diff.c" -lm
 
 # 1) differential validation vs the ROM's own code (all scenarios)
