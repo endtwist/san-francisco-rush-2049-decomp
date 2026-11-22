@@ -114,7 +114,7 @@ s32 pp_audio_options_draw(Blit *blt)
             else if (v == 13)
                 s = tbl(0x20, 0);
             else
-                s = (const u8 *)nat_map_host(NAT_AT(arr_80110030, v));
+                s = (const u8 *)nat_ptr(NAT_AT(arr_80110030, v));
             pp_text_strcpy(buf, s);
             break;
         }

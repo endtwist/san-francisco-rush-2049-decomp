@@ -19,6 +19,7 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 #undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef scene_node_show
@@ -161,9 +162,9 @@ void pp_options_menu_anim(void)
         mat3_tilt_x(row->ang - 1.5707964f, (f32 (*)[3])(row->mat));
         mat3_tilt_x(row2->ang - 1.5707964f, (f32 (*)[3])(row2->mat));
         if (1.5707964f < row->ang)
-            name = MBOX_FindTexture_Err(0x80121048u, nat_map_n64(NAT_FRAME_SLOT(FRAME, SLOT_ERR)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121048u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
         else
-            name = MBOX_FindTexture_Err(0x80121058u, nat_map_n64(NAT_FRAME_SLOT(FRAME, SLOT_ERR)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121058u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
         pp_scene_node_tex_set((s16)row->handle, name, -1);
         pp_scene_node_tex_set((s16)row2->handle, name, -1);
         if (1.4e2f < row->pos[1] || row->pos[1] < -1.6e2f)

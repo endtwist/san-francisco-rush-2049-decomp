@@ -24,6 +24,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "nat_frame.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 #undef mat3_scale
@@ -90,9 +91,9 @@ void pp_audio_options_anim(void)
         mat3_tilt_x(arr_801102B4[i].ang - 1.5707964f, (f32 (*)[3])(arr_801102B4[i].mat));
         memcpy(arr_801102B4[i + 4].mat, arr_801102B4[i].mat, 36);
         if (1.5707964f < arr_801102B4[i].ang)
-            name = MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_28), nat_map_n64(NAT_FRAME_SLOT(64, 60)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(unk_8011F6E4.unk_28), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
         else
-            name = MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_38), nat_map_n64(NAT_FRAME_SLOT(64, 60)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(unk_8011F6E4.unk_38), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
         pp_scene_node_tex_set((s16)arr_801102B4[i].handle, name, -1);
         pp_scene_node_tex_set((s16)arr_801102B4[i + 4].handle, name, -1);
         scene_node_show(arr_801102B4[i].handle, 0, 15);

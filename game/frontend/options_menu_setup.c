@@ -17,6 +17,7 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 #undef scene_node_create
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef mat3_tilt_x
@@ -101,8 +102,8 @@ void pp_options_menu_setup(void)
                 NAT_AT(models, node).v3C = (u32)sp9C;
             }
         }
-        pp_scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, MBOX_FindTexture_Err(0x8012102Cu, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        pp_scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, MBOX_FindTexture_Err(0x80121034u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x8012102Cu), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121034u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
         memcpy(arr_8011650C[29].mat, identity, sizeof identity);
         temp_f20 = unk_80124238;
         mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[29].mat));
@@ -116,7 +117,7 @@ void pp_options_menu_setup(void)
         arr_8011650C[30].pos[1] = temp_f22;
         arr_8011650C[30].pos[2] = 1.0e2f;
         arr_8011650C[30].pos[0] = unk_80124244;
-        pp_scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, MBOX_FindTexture_Err(0x80121038u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121038u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
         memcpy(arr_8011650C[31].mat, identity, sizeof identity);
         mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[31].mat));
         arr_8011650C[31].pos[1] = 115.0f;

@@ -130,7 +130,7 @@ void pp_audio_options_slide_draw(void)
             else if (m == 13)
                 str = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x20) * 4u);
             else
-                str = (const u8 *)nat_map_host(NAT_AT(arr_80110030, m));
+                str = (const u8 *)nat_ptr(NAT_AT(arr_80110030, m));
             pp_text_strcpy(buf, str);
             break;
         }

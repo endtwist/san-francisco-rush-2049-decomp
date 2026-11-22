@@ -23,6 +23,7 @@
 #include "native/nat_bounds.h"
 #include "../audio/nat_frame.h"
 #include "rom_calls.h"
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 #undef scene_node_hide
@@ -102,8 +103,7 @@ void video_options_draw(void)
         mat3_tilt_x(row->ang - HALF_PI_F, (f32 (*)[3])(&row->mat[0]));
         memcpy(&right->mat[0], &row->mat[0], 36);
         /* BUTTON_SELECT once the button is past half way over, BUTTON before */
-        name = MBOX_FindTexture_Err(nat_map_n64(&button_names[HALF_PI_F < row->ang ? 0 : 16]), nat_map_n64(FRAME_SLOT(28)), 0,
-                                    (s32)(s8)(lang.unk_0_0 - 1), 1);
+        name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(&button_names[HALF_PI_F < row->ang ? 0 : 16]), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
         pp_scene_node_tex_set((s16)row->node, name, -1);
         pp_scene_node_tex_set((s16)right->node, name, -1);
         if (NAT_AT(video_options_slot_active, i).active == 0) {

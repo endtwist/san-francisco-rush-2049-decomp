@@ -70,7 +70,6 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     h = (u32)pp_heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
     req->enabled = (s32)h;
     rom_memset(nat_peek_u32(h) + req->length, 0, NAT_AT(ctl->file_bitmap, index));
-    rom_osInvalDCache(nat_peek_u32((u32)req->enabled), req->length);
     load_lock_take(NAT_FRAME_SLOT(16, 0));
     rounded = (((u32)size + 31u) >> 5) << 5;
     for (;;) {
