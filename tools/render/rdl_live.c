@@ -15,6 +15,7 @@
  */
 #include "rdl.h"
 #include "rdl_live.h"
+#include "rdl_live_check.h"
 #include "pp_rt.h"
 const PPPortInfo *const *rdl_hud_vararg_ports(void);
 

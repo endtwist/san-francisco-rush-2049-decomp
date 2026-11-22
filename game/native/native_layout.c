@@ -2695,7 +2695,7 @@ u8 unk_801497C4;
 GfxCmd *gfxp;
 u8 unk_801497E8;
 s32 unk_801497EC;
-u32 unk_801497F4;
+GfxCmd *frame_dl_start;
 CollPoly *g_polys;
 void *venue_whdr;
 u8 unk_80149808;
@@ -451091,7 +451091,7 @@ const NatRoot nat_roots[] = {
     { "gfxp", (void *)&gfxp, 0x801497C8u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "unk_801497E8", (void *)&unk_801497E8, 0x801497E8u, 1, 1, 1, -1, 1, 1 },
     { "unk_801497EC", (void *)&unk_801497EC, 0x801497ECu, 1, 4, 4, -1, 4, 4 },
-    { "unk_801497F4", (void *)&unk_801497F4, 0x801497F4u, 1, 4, 4, -1, 5, 4 },
+    { "frame_dl_start", (void *)&frame_dl_start, 0x801497F4u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "g_polys", (void *)&g_polys, 0x801497F8u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "venue_whdr", (void *)&venue_whdr, 0x801497FCu, 1, 4, sizeof(void *), -1, 10, 4 },
     { "unk_80149808", (void *)&unk_80149808, 0x80149808u, 1, 1, 1, -1, 1, 1 },

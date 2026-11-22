@@ -21,7 +21,7 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 
-void pp_profile_ctrl_config_set(ProfileRef *arg0, u32 arg1);   /* arg1: the address of the 11 control bytes until the callee takes them typed */
+void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);   /* save/profile_ctrl_config_set.c: the 11 control bytes */
 
 void pp_controls_map_apply(s32 mode);
 
@@ -46,9 +46,9 @@ void pp_controls_map_apply(s32 mode)
         if (port != 5 && controls_changed[NAT_IDX(port, 8)] != 0) {
             controls_changed[port] = 0;
             if (player->handle_48 != NULL)
-                pp_profile_ctrl_config_set((ProfileRef *)player->handle_48, nat_map_n64(config));
+                pp_profile_ctrl_config_set((ProfileRef *)player->handle_48, (const u8 *)config);
             if (player->handle_48 == NULL || mode)
-                pp_profile_ctrl_config_set((ProfileRef *)&default_car[NAT_IDX(port, 4)], nat_map_n64(config));
+                pp_profile_ctrl_config_set((ProfileRef *)&default_car[NAT_IDX(port, 4)], (const u8 *)config);
         }
         for (i = 0; i < 10; i++)
             bindings[i] = ctrl_button_table[NAT_IDX(config[i], 26)].binding;

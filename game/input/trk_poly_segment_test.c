@@ -112,39 +112,37 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
         if (trk_edge_near(vert, a, vc_out, rad2) == 0)
             return 0;
         res = -1;
-        goto done;
-    }
-    vert_pos(&verts[(u16)idx[1]], vert);
-    c = a[2] * vert[0] - a[0] * vert[2];
-    if (c < (f32)0) {
-        if (flag > 0)
-            return 0;
-        if (trk_edge_near(vert, a, vc_out, rad2) == 0)
-            return 0;
-        res = -1;
-        goto done;
-    }
-    for (k = 2; (u32)k < n; k++) {
-        prev[0] = vert[0];
-        prev[2] = vert[2];
-        vert_pos(&verts[(u16)idx[nat_index(k, IDX_MAX, __LINE__)]], vert);
-        rel[0] = vert[0] - prev[0];
-        rel[1] = 0.0f;
-        rel[2] = vert[2] - prev[2];
-        d[0] = a[0] - prev[0];
-        d[1] = 0.0f;
-        d[2] = a[2] - prev[2];
-        c = d[2] * rel[0] - d[0] * rel[2];
+    } else {
+        vert_pos(&verts[(u16)idx[1]], vert);
+        c = a[2] * vert[0] - a[0] * vert[2];
         if (c < (f32)0) {
             if (flag > 0)
                 return 0;
-            if (trk_edge_near(rel, d, vc_out, rad2) == 0)
+            if (trk_edge_near(vert, a, vc_out, rad2) == 0)
                 return 0;
             res = -1;
-            goto done;
+        } else {
+            for (k = 2; (u32)k < n && res == 1; k++) {
+                prev[0] = vert[0];
+                prev[2] = vert[2];
+                vert_pos(&verts[(u16)idx[nat_index(k, IDX_MAX, __LINE__)]], vert);
+                rel[0] = vert[0] - prev[0];
+                rel[1] = 0.0f;
+                rel[2] = vert[2] - prev[2];
+                d[0] = a[0] - prev[0];
+                d[1] = 0.0f;
+                d[2] = a[2] - prev[2];
+                c = d[2] * rel[0] - d[0] * rel[2];
+                if (c < (f32)0) {
+                    if (flag > 0)
+                        return 0;
+                    if (trk_edge_near(rel, d, vc_out, rad2) == 0)
+                        return 0;
+                    res = -1;
+                }
+            }
         }
     }
-done:
     vec3_mul_mat3(a, out, mat);
     out[0] = out[0] + origin[0];
     out[1] = out[1] + origin[1];

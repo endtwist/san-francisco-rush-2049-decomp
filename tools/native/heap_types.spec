@@ -3904,3 +3904,7 @@ array pak_ghost_ext_name 0x801211C8 u8 4 fixed
 array profile_cheat_name 0x801211CC u8 16 fixed
 # the request nodes of the voice request lists link to request nodes (+0 next, +4 prev)
 ptrfield heap_800A4CB8_1536 0 heap_800A4CB8_1536
+# ---- rest3 L04: the frame's display-list start. frame_submit_and_poll_inputs copies the display-list cursor into the word 0x801497F4 once per frame (game_late_init sets
+#   it to the first frame's list): the word is a pointer to the command the frame's list began at (the renderer reads the frame from it)
+global frame_dl_start 0x801497F4 ptr
+ptrglobal frame_dl_start GfxCmd

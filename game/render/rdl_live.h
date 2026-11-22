@@ -13,10 +13,10 @@
  *   end    0x800EDACC  gfx thread on message 2750: text console 0x800ED804,
  *                      2D-list close 0x800A48C8, G_DL(2D) + FULLSYNC + ENDDL,
  *                      OSTask fill at 0x80156BF0 + 128*idx, submit
- * All four (and their callees) are C ports in the production library; this
- * unit only sequences them on the gamecore mirror, as the two ROM threads do,
- * and reports the task. It needs the ported runtime (pp_rt) at link time and
- * is therefore NOT part of librender.a (which stays runtime-free).
+ * All four (and their callees) are native functions of the production library; this
+ * unit only sequences them, as the two ROM threads do, and reports the task. It needs
+ * the runtime (pp_rt) at link time and is therefore NOT part of librender.a (which
+ * stays runtime-free).
  *
  * ROM: none (C helper)
  */
@@ -45,25 +45,9 @@ typedef struct {
                                 the HUD range for draw-time interpolation */
 } RdlLiveFrame;
 
-/* Run the selected steps (RDL_LIVE_*) on gc_rdram. The scene step brackets
- * render_view so emit_a/emit_b give the emission-identity range
- * (rdl_emit_objmap). Returns 0 on success, -1 on fault. */
+/* Run the selected steps (RDL_LIVE_*) on the native state. The scene step brackets
+ * render_view (ui_frame_draw records the span, nat_scene_emit.h) so emit_a/emit_b give
+ * the emission-identity range (rdl_emit_objmap). Returns 0 on success, -1 on fault. */
 int rdl_live_build(unsigned steps, RdlLiveFrame *out);
-
-/* Validation: rebuild the
- * newest frame of a dump (big-endian 8 MB image) on gc_rdram and compare the
- * bytes written with the ROM's. task < 0 = auto (newest complete task).
- * verbose > 0 prints the first differences. Returns 0 when identical. */
-typedef struct {
-    int    task_idx;
-    int    dl_cmds, dl_cmds_rom, dl_diff, dl_first_diff;
-    int    dl2_cmds, dl2_cmds_rom, dl2_diff, dl2_first_diff;
-    long   ref_bytes, ref_diff;   /* bytes referenced by the DL (matrices, viewports, lights, vtx in the pool) */
-    int    task_diff;             /* OSTask words that differ (flags excluded: depends on the RSP queue depth) */
-    long   stub_calls;
-    int    fault;
-    char   summary[512];
-} RdlLiveReport;
-int rdl_live_check(const uint8_t *dump, int task, int verbose, RdlLiveReport *rep);
 
 #endif
