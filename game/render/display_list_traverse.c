@@ -12,6 +12,9 @@
  * length in words, else it is skipped as two words.
  *
  * ROM: 0x800963E8 (468 bytes)
+ 
+ *
+ * dc-direct: 0x8008AD6C=render/dl_tri_winding_flip.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,14 +24,18 @@
 #include "rom_calls.h"
 #undef display_list_traverse   /* rom_calls.h names the registry call; this file defines the function */
 
-void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, u32 cb);
+/* a command handler: gets the command's address, returns its length in words */
+typedef s32 (*DlCommandFn)(u8 *command);
+
+s32 dl_tri_winding_flip(u8 *command);
+void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandFn cb);
 
 /* Walks a display list (a byte command buffer, big-endian words) to its end command (0xDF000000), following the lists it points to: the address
  * words of 0xDE (call / branch) and 0xE1 + 0x04 commands are N64 address words and are resolved through the address map. flags: 1 follow a 0xE1
  * branch by recursion, 2 by continuing there, 4 do not recurse into 0xDE calls, 8 replace an address word equal to `match` by `replace`. Any
- * other command is handed to the callback `cb` (code address; it is called with the command's address and returns the command's length in
+ * other command is handed to the callback `cb` (called with the command's address; it returns the command's length in
  * words), or skipped as two words without one. */
-void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, u32 cb)
+void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandFn cb)
 {
     while (dl_be32(dl) != 0xDF000000u) {
         u32 word = dl_be32(dl);
@@ -58,8 +65,8 @@ void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, u32 cb)
             } else {
                 dl += 8;
             }
-        } else if (cb != 0) {
-            dl += (u32)(s32)pp_call_i(cb, "i", "indirect", 1, pp_ai(nat_map_n64(dl))) * 4u;
+        } else if (cb != NULL) {
+            dl += (u32)cb(dl) * 4u;
         } else {
             dl += 8;
         }
@@ -72,6 +79,17 @@ void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, u32 cb)
  * command. The words the call changed are written back. */
 #define THUNK_DL_BYTES 4096u
 
+/* thunk side: the handler a code address of a recorded call names (the only one the game passes is dl_tri_winding_flip) */
+static DlCommandFn command_fn(u32 code)
+{
+    if (code == 0)
+        return NULL;
+    if (code == 0x8008AD6Cu)
+        return dl_tri_winding_flip;
+    pp_fault("display_list_traverse: unknown command handler", code);
+    return NULL;
+}
+
 PPRet pp_thunk_display_list_traverse(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
@@ -82,7 +100,7 @@ PPRet pp_thunk_display_list_traverse(const PPArg *a)
     dl_put32(dl + THUNK_DL_BYTES + 4, 0);
     memcpy(list.orig + THUNK_DL_BYTES, dl + THUNK_DL_BYTES, 8);
     nat_foreign_add(list.n64, list.n, dl, list.n, 0, 0, "display list window");
-    display_list_traverse(dl, a[1].v.i, a[2].v.i, (s32)a[3].v.i, a[4].v.i);
+    display_list_traverse(dl, a[1].v.i, a[2].v.i, (s32)a[3].v.i, command_fn(a[4].v.i));
     nat_foreign_remove(dl);
     thunk_bytes_store(&list);
     return r;
