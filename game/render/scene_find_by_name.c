@@ -17,9 +17,9 @@
 
 s16 scene_find_by_name(const char *name);
 
-/* The first 24 bytes of a model record as the resource holds them (big-endian words): the name of 13 to 16 characters runs on into the format word,
- * and the comparison goes on into the radius when a name has no end there. */
-static void model_head_bytes(const NlModel *m, char out[25])
+/* The first 20 bytes of a model record as the resource holds them (big-endian words): the name of 13 to 16 characters runs on into the format word,
+ * and the comparison goes on into the radius when a name has no end there (a name of 20 or more characters is not met). */
+static void model_head_bytes(const NlModel *m, char out[21])
 {
     u32 fmt = m->fmt;
     f32 radius = m->radius;
@@ -32,11 +32,7 @@ static void model_head_bytes(const NlModel *m, char out[25])
         out[12 + i] = (char)(fmt >> (24 - 8 * i));
         out[16 + i] = (char)(radius_bits >> (24 - 8 * i));
     }
-    out[20] = (char)(m->unk_14 >> 8);
-    out[21] = (char)m->unk_14;
-    out[22] = (char)((u16)m->nlevels >> 8);
-    out[23] = (char)m->nlevels;
-    out[24] = '\0';
+    out[20] = '\0';
 }
 
 /* The first live node whose model record (88 bytes, in the table the node's id selects: id >> 10, record id & 1023) starts with the given name.
@@ -48,7 +44,7 @@ s16 scene_find_by_name(const char *name)
     for (i = 0; i < SCENE_NODE_COUNT; i++) {
         u16 id = SCENE_NODE(i).id;
         const model_tabs_t *tab = &NAT_AT(model_tabs, id >> 10);
-        char head[25];
+        char head[21];
 
         if (tab->ptr == NULL)
             continue;

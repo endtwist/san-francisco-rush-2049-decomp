@@ -594,8 +594,6 @@
 #define asin_acos_kernel(a0, a1) pp_call_f(0x8009C3F8u, "fi", "asin_acos_kernel", 2, pp_af(a0), pp_ai(a1)) /* 0x8009C3F8 f32(f32, u32) */
 #define gfx_lookat_build(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9) pp_call_v(0x8009C5E0u, "ifffffffff", "gfx_lookat_build", 10, pp_ai(a0), pp_af(a1), pp_af(a2), pp_af(a3), pp_af(a4), pp_af(a5), pp_af(a6), pp_af(a7), pp_af(a8), pp_af(a9)) /* 0x8009C5E0 void(u32, f32, f32, f32, f32, f32, f32, f32, f32, f32) */
 #define vec3_mul_mat3(a0, a1, a2) pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x8009E820 void(u32, u32, u32) */
-#define mtx_rot_to_fixed(a0, a1) pp_call_v(0x8009E8B4u, "ii", "mtx_rot_to_fixed", 2, pp_ai(a0), pp_ai(a1)) /* 0x8009E8B4 void(u32, u32) */
-#define billboard_yaw_mtx(a0) pp_call_v(0x8009E9D8u, "i", "billboard_yaw_mtx", 1, pp_ai(a0)) /* 0x8009E9D8 void(u32) */
 #define mat3_rotate_z(a0, a1) pp_call_v(0x8009EA68u, "fi", "mat3_rotate_z", 2, pp_af(a0), pp_ai(a1)) /* 0x8009EA68 void(f32, u32) */
 #define mat3_rows_rotate_y(a0, a1) pp_call_v(0x8009EB10u, "fi", "mat3_rows_rotate_y", 2, pp_af(a0), pp_ai(a1)) /* 0x8009EB10 void(f32, u32) */
 #define rom_trk_scenery_cull(a0, a1, a2) pp_call_v(0x8009EBC0u, "iii", "trk_scenery_cull", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x8009EBC0 void(s32, u32, u32) */
@@ -651,7 +649,6 @@
 #define rom_tanf(a0) pp_call_f(0x800A557Cu, "f", "tanf", 1, pp_af(a0)) /* 0x800A557C f32(f32) */
 #define view_projection_set(a0, a1, a2, a3, a4, a5, a6) pp_call_i(0x800A5744u, "iffffff", "view_projection_set", 7, pp_ai(a0), pp_af(a1), pp_af(a2), pp_af(a3), pp_af(a4), pp_af(a5), pp_af(a6)) /* 0x800A5744 u32(s32, f32, f32, f32, f32, f32, f32) */
 #define view_setup(a0, a1, a2, a3, a4, a5, a6, a7, a8) pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_af(a3), pp_af(a4), pp_af(a5), pp_af(a6), pp_af(a7), pp_af(a8)) /* 0x800A5908 void(u32, u32, u32, f32, f32, f32, f32, f32, f32) */
-#define viewport_fullscreen_set() pp_call_v(0x800A5A40u, "", "viewport_fullscreen_set", 0) /* 0x800A5A40 void() */
 #define scene_reset() pp_call_v(0x800A5B3Cu, "", "scene_reset", 0) /* 0x800A5B3C void() */
 #define rom_race_load_slots_reset() pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0) /* 0x800A5BB8 void() */
 #define audio_init(a0, a1, a2) pp_call_v(0x800A5D34u, "iii", "audio_init", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800A5D34 void(u32, u32, u32) */
@@ -753,7 +750,6 @@
 #define video_options_title_box_set() pp_call_v(0x800B574Cu, "", "video_options_title_box_set", 0) /* 0x800B574C void() */
 #define mat3_tilt_x(a0, a1) pp_call_v(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(a0), pp_ai(a1)) /* 0x800B5898 void(f32, u32) */
 #define mat3_turn_z(a0, a1) pp_call_v(0x800B5940u, "fi", "mat3_turn_z", 2, pp_af(a0), pp_ai(a1)) /* 0x800B5940 void(f32, u32) */
-#define video_options_draw() pp_call_v(0x800B59F0u, "", "video_options_draw", 0) /* 0x800B59F0 void() */
 #define menu_input_sound_updown(a0) pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(a0)) /* 0x800B5F4C void(u32) */
 #define menu_input_sound_leftright(a0) pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai(a0)) /* 0x800B5F88 void(u32) */
 #define menu_input_sound_play(a0) pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(a0)) /* 0x800B5FC4 void(u32) */
