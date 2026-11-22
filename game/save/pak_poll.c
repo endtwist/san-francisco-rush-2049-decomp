@@ -39,7 +39,10 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
+
+extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
 
 void pp_pak_poll(s32 unused, s32 quiet);
 
@@ -89,8 +92,9 @@ static int callback_repair_requested(void)
 static void error_report(s32 port, s32 code, u32 last)
 {
     pak.error_port = (s8)port;
-    pp_call_i(pak_80144008.error_callback, "iiiiiii", "pak_error_callback", 7, pp_ai((u32)port), pp_ai((u32)code), pp_ai(0), pp_ai(0),
-              pp_ai(frame_n64(5)), pp_ai(frame_n64(6)), pp_ai(last));
+    NAT_CALL(pp_call_i(pak_80144008.error_callback, "iiiiiii", "pak_error_callback", 7, pp_ai((u32)port), pp_ai((u32)code), pp_ai(0), pp_ai(0),
+                       pp_ai(frame_n64(5)), pp_ai(frame_n64(6)), pp_ai(last)),
+             pak_error_box((u32)port, code, 0, 0, frame_n64(5), frame_n64(6), last));
 }
 
 static u8 image_byte(u32 a)

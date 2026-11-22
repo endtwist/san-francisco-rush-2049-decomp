@@ -15,7 +15,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
+
+extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pp_pak_notes_close_all(s32 index);
 
@@ -28,7 +31,7 @@ void pp_pak_notes_close_all(s32 index)
         PakNoteHandle *next = object->next;
 
         if (object->func != 0) {
-            pp_call_v(object->func, "i", "indirect", 1, pp_ai(nat_map_n64(handle)));
+            NAT_CALL(pp_call_v(object->func, "i", "indirect", 1, pp_ai(nat_map_n64(handle))), pp_ghost_entries_drop(nat_map_n64(handle)));
         }
         if (object->enabled != 0) {
             rom_osRecvMesg(0x80152770u, 0, 1);

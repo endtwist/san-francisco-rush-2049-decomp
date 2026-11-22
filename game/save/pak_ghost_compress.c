@@ -29,6 +29,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 #include "native/nat_thunk.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
 
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
@@ -78,7 +79,9 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     rom_osSendMesg(0x80152770u, 0, 0);
     entry->track = block->player;
     entry->hhigh = block->mode;
-    pp_call_i(0x80007C68u, "iiii", "func_80007c68", 4, pp_ai(nat_map_n64(entry->name)), pp_ai(nat_map_n64(block->name)), pp_ai(13), pp_ai(nat_map_n64(entry->image)));
+    /* the fourth argument is the register the original left in a3 (the image handle); memcpy ignores it */
+    NAT_CALL(pp_call_i(0x80007C68u, "iiii", "func_80007c68", 4, pp_ai(nat_map_n64(entry->name)), pp_ai(nat_map_n64(block->name)), pp_ai(13), pp_ai(nat_map_n64(entry->image))),
+             memcpy(entry->name, block->name, 13));
     entry->ident_a = block->ident_a;
     entry->ident_b = block->ident_b;
     entry->score = block->score;

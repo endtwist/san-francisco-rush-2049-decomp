@@ -18,9 +18,8 @@
  *
  * ROM: 0x800E56F8 (1436 bytes)
  * Native: the car is cars[index] (Car), its game record game_car[index] (CarData); the callees that are converted are called directly in
- * the end state and replayed as registry calls under the harness. In game mode 2 a net player's slot node (the word the table at 0x80152698
- * holds for the car's slot) leads through three pointer words to a signed byte: no session reaches it and no record type is evidenced
- * for the nodes, so that chain is read through the address map (nat_peek_u32) and stays untyped.
+ * the end state and replayed as registry calls under the harness. In game mode 2 a net player's slot (ghost_binds[slot]) leads through its
+ * entry and the entry's image to the ghost header, whose `loaded` byte decides whether the player's level is derived.
  */
 #include <math.h>
 #include <string.h>
@@ -48,8 +47,6 @@ void (ai_drive)(Car *car);
 void (race_car_snapshot)(s32 car_index, s32 unused);
 void pp_car_sound_update(Car *model);
 
-#define SLOT_TABLE 0x80152698u   /* the net players' slot nodes, one word per slot (no model member past the first) */
-
 /* the bits of a float, as the registry passes it through an integer argument */
 static s32 f32_bits(f32 f)
 {
@@ -59,21 +56,15 @@ static s32 f32_bits(f32 f)
     return w;
 }
 
-/* game mode 2: the net player's slot node, when there is one, leads through three pointer words to a signed byte at +5; the player's level is only
- * derived when there is no node or that byte is negative */
+/* game mode 2: the net player's slot (ghost_binds), when there is one, leads through its entry and the entry's image to the ghost header, whose `loaded` byte is the signed
+ * byte at +5; the player's level is only derived when there is no slot or that byte is negative */
 static int net_slot_free(s32 slot)
 {
-    u32 node = nat_peek_u32(SLOT_TABLE + 4u * (u32)nat_idx(slot, 6));
-    u32 a;
-    u32 b;
-    u32 c;
+    const PakEntrySlot *node = NAT_AT(ghost_binds, slot).slot;
 
-    if (node == 0)
+    if (node == NULL)
         return 1;
-    a = nat_peek_u32(node + 0);
-    b = nat_peek_u32(a + 40);
-    c = nat_peek_u32(b + 0);
-    return (s8)((nat_peek_u32(c + 4) >> 16) & 0xFFu) < 0;
+    return node->entry->image->header->loaded < 0;
 }
 
 /* the level a human player's car gets from its motion (the pak request byte) */

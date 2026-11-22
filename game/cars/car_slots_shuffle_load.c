@@ -25,7 +25,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
+
+extern void fe_car_slots_reset(void);   /* frontend/fe_car_slots_reset.c */
 
 void pp_car_slots_shuffle_load(s32 force);
 
@@ -62,7 +65,7 @@ void pp_car_slots_shuffle_load(s32 force)
     s32 fits;
 
     if (force) {
-        pp_call_v(0x8039156Cu, "i", "fe_car_slots_reset", 1, pp_ai((u32)force));
+        NAT_CALL(pp_call_v(0x8039156Cu, "i", "fe_car_slots_reset", 1, pp_ai((u32)force)), fe_car_slots_reset());
         return;
     }
     loaded = 0;

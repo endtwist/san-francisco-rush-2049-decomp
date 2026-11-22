@@ -1,465 +1,762 @@
 /*
  * fe10_cardraw — draw callbacks of the car-select screen.
  *
- * The UI element walker calls each callback with the 0x40-byte element whose +0x28 word holds the callback (car-select elements start at 0x80146790); every callback returns 1. fe_cd_colour draws the colour
- * choice, fe_cd_bars the stat bars, fe_cd_cells the option cells, fe_cd_labels the labels and fe_cd_names the car and part names.
+ * The UI element walker calls each callback with the element (a Blit of the car-select group) whose anim_func word holds the callback and whose anim_id word is the tag the callback decodes; every callback
+ * returns 1. fe_cd_colour draws the colour choice, fe_cd_bars the stat bars, fe_cd_cells the option cells, fe_cd_labels the labels and fe_cd_names the car and part names.
  *
  * ROM: 0x803A3A6C (816 bytes)  fe_cd_colour
  * ROM: 0x803A3DA4 (912 bytes)  fe_cd_bars
  * ROM: 0x803A4134 (524 bytes)  fe_cd_cells
  * ROM: 0x803A4340 (428 bytes)  fe_cd_labels
  * ROM: 0x803A44FC (3668 bytes)  fe_cd_names
+ *
+ * Native: the elements are Blit records; a player's screen is car_select_screens[p] (rows, echoes and title pieces are 44 consecutive elements: the echo of row k is element k + 19), the
+ * row kinds car_select_row_kinds, the confirmed flags, the chosen car, the swatch colours, the stat factors and the per-part choice tables are the arrays of the spec; the text, blit, projection and
+ * resource callees are called directly. Under the harness each call is replayed as the registry call of the original (N64 operands; a local is the address its slot had in the original's frame:
+ * a position vector, the screen position and the text buffer; a text a callee reads from the buffer is what a callee call before it wrote there). The names of the spec entries are proposals
+ * taken from what the code does with them. The tag of an element holds, from the low nibble: the option (cells, bars), the player, the row; the stale frame words of the original (the swatch
+ * slot of a colour tag that is none of 7 / 8 / 9) are not input: the tags the screen creates are 7, 8 and 9.
  */
-#include "runtime/pp_rt.h"
+#include "pp_rt.h"
 #include <string.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_str.h"
+#include "native/nat_stage.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
-#include "state.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
-#define AF pp_af
+u32 fe_cd_colour(Blit *e);
+u32 fe_cd_bars(Blit *e);
+u32 fe_cd_cells(Blit *e);
+u32 fe_cd_labels(Blit *e);
+u32 fe_cd_names(Blit *e);
 
-#define NPL      0x8014A108u      /* s16 players */
-#define GMODE    0x8014A110u      /* s32 game mode */
-#define CONF     0x803BA028u      /* s8 [p] player confirmed */
-#define CARIDX   0x803B9FD0u      /* s8 [p] car index */
-#define SCR      0x803AF9A8u      /* per-player screen records, 0xB00 each */
-#define VIEW     0x80150B70u      /* viewports, 0x98 each */
-#define TEXTTAB  0x8017A4E0u      /* text table: +4 strings, +0xC header, +0x10 entries */
+extern s8 pp_blit_hide_set(Blit *blit, s32 value);                                   /* input/blit_hide_set.c */
+extern void pp_UpdateBlit(Blit *spr);                                                /* hud/UpdateBlit.c */
+extern void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);                       /* hud/RenameBlit.c */
+extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
+extern void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);   /* boot/title_pos_calc.c */
+extern u8 *pp_text_strcpy(u8 *destination, const u8 *source);                        /* frontend/text_strcpy.c */
+extern void pp_text_depth_set(f32 value);                                            /* frontend/text_depth_set.c */
+extern s32 pp_font_size_set(s32 sel);                                                /* frontend/font_size_set.c */
+extern void pp_text_color_set(s32 mode);                                             /* frontend/text_color_set.c */
+extern void pp_text_draw(s16 x, s16 y, const u8 *object);                            /* frontend/text_draw.c */
+extern s16 pp_text_center_x(const u8 *str, s16 x);                                   /* audio/text_center_x.c */
+extern s16 pp_text_line_height(void);                                                /* frontend/text_line_height.c */
+extern void pp_text_mode_set(u32 first, u32 second);                                 /* frontend/text_mode_set.c */
+extern void (screen_fade_set)(f32 amount);                                           /* render/screen_fade_set.c */
+extern void pp_text_shadow_set(u32 first, u32 second);                               /* frontend/text_shadow_set.c */
+extern void (screen_dim_curve_set)(f32 value);                                       /* render/screen_dim_curve_set.c */
+extern void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);         /* audio/text_draw_fitted.c */
+extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);              /* render/rdl_text_sprintf.c */
 
-static u32 hide_q(u32 e, u32 a1) { return blit_hide_set(e, a1); }
-static void commit(u32 e) { UpdateBlit(e); }
-static void proj(u32 p, u32 pos, u32 out)
+/* sprintf of the text renderer (no macro in rom_calls.h): the replay of the original's call */
+#define replay_sprintf(a0, a1, ...) pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(a0), pp_ai(a1), pp_ai(__VA_ARGS__))
+#define replay_sprintf_time(a0, a1, a2, a3, a4) pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4))
+
+#define MAX_PLAYERS 4
+#define paint_colours arr_801226C0           /* the paint table (RGB entries; the blue byte is the model's third member) */
+#define PAINT_BLUE(c) (NAT_AT(paint_colours, (c)).unk_2)
+#define player_text_colours arr_801146AC   /* the text colour of each player */
+#define ELEMENT_ECHO_OFFSET 19     /* the echo of option row k is element k + 19 of the player's screen */
+#define ROW_COLOUR_BASE 7          /* the colour tags: 7, 8, 9 are the paint slots 0, 1, 2 */
+
+/* offsets in the overlay's string pool (car_select_text) */
+enum {
+    TEXT_BARS_SMALL = 0x23B,       /* resource name of the small stat bars */
+    TEXT_BARS_LARGE = 0x24B,       /* resource name of the large stat bars */
+    TEXT_GHOST_FORMAT = 0x25B,     /* "GHOST %d" */
+    TEXT_TIME_FORMAT = 0x267,      /* "TIME m:ss.mmm" */
+    TEXT_READY = 0x27B,            /* "GET READY TO RACE" */
+    TEXT_NUMBER_FORMAT = 0x28F     /* "%d" */
+};
+
+/* car_draw_limits */
+enum {
+    LIMIT_COLOUR_LOW, LIMIT_COLOUR_HIGH,       /* the colour swatch is shown while the slide value lies inside */
+    LIMIT_BARS_LOW, LIMIT_BARS_HIGH,           /* the same for the stat bars */
+    LIMIT_BARS_SHIFT,                          /* above this slide value the bars sit half an element lower */
+    LIMIT_BAR_SCALE_FRONT, LIMIT_BAR_SCALE_REAR,
+    LIMIT_NAMES_DIM, LIMIT_NAMES_HIGH, LIMIT_NAMES_LOW   /* the names are shown while the slide value is outside (low, high); below `dim` the label is bright */
+};
+
+/* car_select_row_layout */
+enum { LAYOUT_CAMERA_SCALE = 0, LAYOUT_FOCAL_LENGTH = 5 };
+
+/* option rows (stat ids) of a player's list */
+enum {
+    STAT_CAR_NAME = 0, STAT_COLOUR = 1, STAT_TRANSMISSION = 2, STAT_ENGINE = 3, STAT_TIRES = 4, STAT_FRAME = 5, STAT_PARAM = 6,
+    STAT_TEAM = 10, STAT_TEXTURE_A = 11, STAT_TEXTURE_B = 12, STAT_PART_TEXTURE = 15, STAT_GHOST_1 = 16, STAT_GHOST_3 = 18, STAT_COUNT = 19
+};
+
+/* a text the callees take: the pointer the native callee reads and the N64 address the harness replays the original's call with */
+typedef struct {
+    const u8 *host;
+    u32 n64;
+} TextRef;
+
+static TextRef text_none(void)
 {
-    title_pos_calc(p, pos, VIEW + 0x98u * p, 0, out);
+    TextRef t = { NULL, 0 };
+
+    return t;
 }
-static s32 half(s32 v) { return v / 2; }
 
-/* hide = !(lo < slide && slide < hi) || alpha == 0 (rodata lo / hi) */
-static u32 hidden_test(u32 rec, u32 lo, u32 hi)
+static TextRef text_state(const u8 *p)
 {
-    f32 f0 = pp_ld_f32(rec + 8);
-    u32 a1 = pp_ld_f32(lo) < f0;
-    if (a1 != 0) {
-        a1 = f0 < pp_ld_f32(hi);
-        if (a1 != 0) return a1;
-    }
-    return pp_ld_u8(rec + 0x3C) == 0;
+    TextRef t = { p, nat_map_n64(p) };
+
+    return t;
 }
 
-/* 0x803A3A6C (frame 0x48) */
-u32 fe_cd_colour(u32 e)
+/* the string a table entry of the language resource names */
+static TextRef text_lang(const void *table, u32 off)
 {
-    PP_FRAME_ROM(fp, 0x48);
-    u32 v = pp_ld_u32(e + 0x2C);
-    s32 p = (s32)(v & 0xF);
-    u32 k = (v >> 16) & 0xFF;
-    if (!(p < LD(g_num_humans))) {
-        hide_q(e, 1);
-        pp_st_u32(e + 0x28, 0);
+    TextRef t = { nat_str_entry(table, off), nat_be32(table, off) };
+
+    return t;
+}
+
+static TextRef text_pool(u32 off)
+{
+    return text_state(&car_select_text[off]);
+}
+
+/* the language resource: a string of the table the header halfword hw selects, entry index n */
+static TextRef header_text(u32 hw, u32 n)
+{
+    return text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, hw) * 4u + n * 4u);
+}
+
+static s8 hide_set(Blit *e, s32 hide)
+{
+    s8 r;
+
+    NAT_CALL(r = (s8)blit_hide_set(nat_map_n64(e), (u32)hide), r = pp_blit_hide_set(e, hide));
+    return r;
+}
+
+static void commit(Blit *e)
+{
+    NAT_CALL(UpdateBlit(nat_map_n64(e)), pp_UpdateBlit(e));
+}
+
+/* screen position of a point (the player's view) in a local pair; node_n64 is the point's address in the original (a state word or a frame slot) */
+static void project(s32 player, const f32 *node, u32 node_n64, u32 xy_slot, s16 xy[2])
+{
+    NAT_CALL(title_pos_calc((u32)player, node_n64, nat_map_n64(&NAT_AT(views, player)), 0, xy_slot),
+             (title_pos_calc)(player, node, NAT_AT(views, player).rot_0, NULL, xy),
+             nat_local_s16v(xy_slot, xy, 2));
+}
+
+static void project_state(s32 player, const f32 *node, u32 xy_slot, s16 xy[2])
+{
+    project(player, node, nat_map_n64(node), xy_slot, xy);
+}
+
+static s32 half(s32 v)
+{
+    return v / 2;
+}
+
+static void draw(s32 x, s32 y, TextRef s)
+{
+    NAT_CALL(text_draw((u32)(s32)(s16)x, (u32)(s32)(s16)y, s.n64), pp_text_draw((s16)x, (s16)y, s.host));
+}
+
+static void set_depth(f32 depth)
+{
+    NAT_CALL(text_depth_set(depth), pp_text_depth_set(depth));
+}
+
+static void set_font(s32 sel)
+{
+    NAT_CALL(font_size_set((u32)sel), (void)pp_font_size_set(sel));
+}
+
+static void set_colour(s32 mode)
+{
+    NAT_CALL(text_color_set((u32)mode), pp_text_color_set(mode));
+}
+
+static void set_mode(u32 first, u32 second)
+{
+    NAT_CALL(text_mode_set(first, second), pp_text_mode_set(first, second));
+}
+
+static void set_fade(f32 amount)
+{
+    NAT_CALL(screen_fade_set(amount), (screen_fade_set)(amount));
+}
+
+static s32 line_height(void)
+{
+    s32 h;
+
+    NAT_CALL(h = text_line_height(), h = pp_text_line_height());
+    return h;
+}
+
+/* text s at (x measured by text_center_x, y) */
+static void put_text(TextRef s, s32 x, s32 y)
+{
+    s32 v;
+
+    NAT_CALL(v = text_center_x(s.n64, (u32)(s32)(s16)x), v = pp_text_center_x(s.host, (s16)x));
+    draw((s32)(s16)v, y, s);
+}
+
+/* element k of a player's screen: the rows, the echoes and the title pieces are consecutive 64-byte elements */
+static CarSelectElement *element(s32 player, u32 k)
+{
+    CarSelectScreen *s = &NAT_AT(car_select_screens, player);
+
+    if (k < ELEMENT_ECHO_OFFSET)
+        return &s->rows[k];
+    if (k < 2 * ELEMENT_ECHO_OFFSET)
+        return &s->echoes[k - ELEMENT_ECHO_OFFSET];
+    return &NAT_AT(s->titles, k - 2 * ELEMENT_ECHO_OFFSET);
+}
+
+/* hidden = not (low < slide && slide < high), or the element's alpha is 0 */
+static s32 hidden_test(const CarSelectElement *row, f32 low, f32 high)
+{
+    f32 slide = row->level;
+
+    if (low < slide && slide < high)
+        return 1;
+    return row->alpha == 0;
+}
+
+/* the option a player chose for a car part: the choices of a table are 13 a player */
+static s32 choice_at(const s8 *choices, s32 player, s32 car)
+{
+    return choices[13 * player + car];
+}
+
+u32 fe_cd_colour(Blit *e)
+{
+    u32 tag = e->anim_id;
+    s32 p = (s32)(tag & 0xF);
+    u32 k = (tag >> 16) & 0xFF;
+    const CarSelectElement *rec;
+    s16 xy[2];
+    s32 car;
+    u32 slot = 0;
+    s32 c = 0;
+    Rgba8 *swatch;
+
+    if (!(p < num_humans)) {
+        hide_set(e, 1);
+        e->anim_func = 0;
         return 1;
     }
-    if (pp_ld_s8(CONF + (u32)p) != 0) {
-        hide_q(e, 1);
+    if (NAT_AT(car_select_confirmed, p) != 0) {
+        hide_set(e, 1);
         return 1;
     }
-    u32 rec = SCR + (u32)p * 0xB00u + (k << 6);
-    if (hide_q(e, hidden_test(rec, 0x803B97A0u, 0x803B97A4u)) != 0) return 1;
-    proj((u32)p, rec + 0x4F0, fp + 0x34);
-    s32 w = pp_ld_s16(e + 0x14);
-    pp_st_s16(e + 0xE, (s16)(pp_ld_s16(fp + 0x34) - half(w)));
-    s32 h = pp_ld_s16(e + 0x16);
-    pp_st_s16(e + 0x10, (s16)(pp_ld_s16(fp + 0x36) - half(h)));
-    pp_st_u8(e + 0x18, pp_ld_u8(rec + 0x3C));
-    u32 base = (u32)p * 13u + (u32)pp_ld_s8(CARIDX + (u32)p);
-    if (k == 7) {
-        pp_st_u32(fp + 0x30, 0);
-        pp_st_s32(fp + 0x38, pp_ld_s8(0x80111611u + base));
+    rec = element(p, k);
+    if (hide_set(e, hidden_test(rec, car_draw_limits[LIMIT_COLOUR_LOW], car_draw_limits[LIMIT_COLOUR_HIGH])) != 0)
+        return 1;
+    {
+        const CarSelectElement *echo = element(p, k + ELEMENT_ECHO_OFFSET);
+
+        project_state(p, echo->pos, NAT_FRAME_ADDR(0x48, 0x34), xy);
+    }
+    e->x = (s16)(xy[0] - half(e->width));
+    e->y = (s16)(xy[1] - half(e->height));
+    e->alpha = rec->alpha;
+    car = NAT_AT(car_select_selected, p);
+    if (k == ROW_COLOUR_BASE) {
+        slot = 0;
+        c = choice_at(&car_tex_index[136 + 13], p, car);
     } else if ((k << 6) == 0x200) {
-        pp_st_u32(fp + 0x30, 1);
-        pp_st_s32(fp + 0x38, pp_ld_s8(0x80111655u + base));
+        slot = 1;
+        c = choice_at(car_paint_slot1_choice, p, car);
     } else if ((k << 6) == 0x240) {
-        pp_st_u32(fp + 0x30, 2);
-        pp_st_s32(fp + 0x38, pp_ld_s8(0x80111699u + base));
+        slot = 2;
+        c = choice_at(car_paint_slot2_choice, p, car);
     }
-    u32 j = pp_ld_u32(fp + 0x30);
-    u32 c = pp_ld_u32(fp + 0x38);
-    u32 src = 0x801226C0u + c * 4u;
-    u32 dst = 0x803B9B60u + (u32)p * 12u + j * 4u;
-    u8 r = pp_ld_u8(src), g = pp_ld_u8(src + 1), b = pp_ld_u8(src + 2);
-    pp_st_u8(dst, r);
-    pp_st_u8(dst + 1, g);
-    pp_st_u8(dst + 2, b);
-    pp_st_u8(dst + 3, pp_ld_u8(e + 0x18));
-    u32 w2 = pp_ld_u32(e + 0x2C);
-    pp_st_u32(e + 4, dst);
-    pp_st_u32(e + 0x2C, (w2 & 0x0FFFFFFFu) | (c << 28));
+    swatch = &NAT_AT(NAT_AT(car_select_swatches, p).slot, slot);
+    swatch->r = NAT_AT(paint_colours, c).r;
+    swatch->g = NAT_AT(paint_colours, c).g;
+    swatch->b = PAINT_BLUE(c);
+    swatch->a = e->alpha;
+    e->image = nat_map_n64(swatch);
+    e->anim_id = (e->anim_id & 0x0FFFFFFFu) | ((u32)c << 28);
     commit(e);
     return 1;
 }
 
-/* the fill column of a stat bar: ((stat - 0.75) / div * (width - 1)) / 15 */
-static s16 bar_fill(u32 e, u32 stat, u32 dv)
+/* the fill column of a stat bar: ((stat - 0.75) / divisor * (width - 1)) / 15 */
+static s16 bar_fill(const Blit *e, f32 stat, f32 divisor)
 {
-    f32 f = (pp_ld_f32(stat) - 0.75f) / pp_ld_f32(dv);
-    f = f * (f32)(pp_ld_s16(e + 0x14) - 1);
+    f32 f = (stat - 0.75f) / divisor;
+
+    f = f * (f32)(e->width - 1);
     return (s16)pp_f2i_s32(f / 15.0f);
 }
 
-/* 0x803A3DA4 (frame 0x40) */
-u32 fe_cd_bars(u32 e)
+u32 fe_cd_bars(Blit *e)
 {
-    PP_FRAME_ROM(fp, 0x40);
-    u32 v = pp_ld_u32(e + 0x2C);
-    s32 p = (s32)((v >> 4) & 0xF);
-    u32 r = v & 0xF;
-    u32 k = v >> 16;
-    if (!(p < LD(g_num_humans))) {
-        hide_q(e, 1);
-        pp_st_u32(e + 0x28, 0);
+    u32 tag = e->anim_id;
+    s32 p = (s32)((tag >> 4) & 0xF);
+    u32 r = tag & 0xF;
+    u32 k = tag >> 16;
+    const CarSelectElement *rec;
+    s16 xy[2];
+    s32 w, h, q;
+
+    if (!(p < num_humans)) {
+        hide_set(e, 1);
+        e->anim_func = 0;
         return 1;
     }
-    if (pp_ld_s8(CONF + (u32)p) != 0) {
-        hide_q(e, 1);
+    if (NAT_AT(car_select_confirmed, p) != 0) {
+        hide_set(e, 1);
         return 1;
     }
-    u32 rec = SCR + (u32)p * 0xB00u + (k << 6);
-    if (hide_q(e, hidden_test(rec, 0x803B97A8u, 0x803B97ACu)) != 0) return 1;
-    proj((u32)p, rec + 0x4F0, fp + 0x30);
-    s32 w = pp_ld_s16(e + 0x14);
-    s32 h = pp_ld_s16(e + 0x16);
-    pp_st_s16(e + 0xE, (s16)(pp_ld_s16(fp + 0x30) - half(w)));
-    s32 q = h / 4;
-    pp_st_s16(e + 0x10, (s16)(pp_ld_s16(fp + 0x32) - half(q)));
-    pp_st_s16(e + 0x20, 0);
-    pp_st_s16(e + 0x22, (s16)(w - 1));
-    pp_st_s16(e + 0x1C, 0);
-    pp_st_s16(e + 0x1E, (s16)(q - 1));
-    pp_st_u8(e + 0x18, pp_ld_u8(rec + 0x3C));
-    if (pp_ld_f32(0x803B97B0u) < pp_ld_f32(rec + 8)) {
+    rec = element(p, k);
+    if (hide_set(e, hidden_test(rec, car_draw_limits[LIMIT_BARS_LOW], car_draw_limits[LIMIT_BARS_HIGH])) != 0)
+        return 1;
+    {
+        const CarSelectElement *echo = element(p, k + ELEMENT_ECHO_OFFSET);
+
+        project_state(p, echo->pos, NAT_FRAME_ADDR(0x40, 0x30), xy);
+    }
+    w = e->width;
+    h = e->height;
+    e->x = (s16)(xy[0] - half(w));
+    q = h / 4;
+    e->y = (s16)(xy[1] - half(q));
+    e->left = 0;
+    e->right = (s16)(w - 1);
+    e->top = 0;
+    e->bot = (s16)(q - 1);
+    e->alpha = rec->alpha;
+    if (car_draw_limits[LIMIT_BARS_SHIFT] < rec->level) {
         s32 hh = half(h);
-        pp_st_s16(e + 0x1C, (s16)(pp_ld_s16(e + 0x1C) + hh));
-        pp_st_s16(e + 0x1E, (s16)(pp_ld_s16(e + 0x1E) + hh));
+
+        e->top = (s16)(e->top + hh);
+        e->bot = (s16)(e->bot + hh);
     }
     if (r == 1) {
-        s32 a = pp_ld_s16(e + 0x1C), b = pp_ld_s16(e + 0x1E);
-        pp_st_s16(e + 0x1C, (s16)(a + q));
-        pp_st_s16(e + 0x1E, (s16)(b + q));
-        u32 cell = (u32)p * 52u + (u32)(pp_ld_s8(CARIDX + (u32)p) * 4);
-        if (k == 0xD) pp_st_s16(e + 0x22, bar_fill(e, 0x80111310u + cell, 0x803B97B4u));
-        else if (k == 0xE) pp_st_s16(e + 0x22, bar_fill(e, 0x80111414u + cell, 0x803B97B8u));
+        s32 a = e->top, b = e->bot;
+        s32 car = NAT_AT(car_select_selected, p);
+
+        e->top = (s16)(a + q);
+        e->bot = (s16)(b + q);
+        if (k == 0xD)
+            e->right = bar_fill(e, wheel_scale_front[13 + 13 * p + car], car_draw_limits[LIMIT_BAR_SCALE_FRONT]);
+        else if (k == 0xE)
+            e->right = bar_fill(e, wheel_scale_rear[13 + 13 * p + car], car_draw_limits[LIMIT_BAR_SCALE_REAR]);
     }
     commit(e);
     return 1;
 }
 
-/* 0x803A4134 (frame 0x28) */
-u32 fe_cd_cells(u32 e)
+u32 fe_cd_cells(Blit *e)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    (void)fp;
-    u32 v = pp_ld_u32(e + 0x2C);
-    u32 i = (v >> 4) & 0xF;
-    s32 p = (s32)((v >> 8) & 0xF);
-    u32 j = v & 0xF;
-    if ((v >> 31) == 0) {
-        if (!(LD(g_num_humans) < 3) && p < 2) {
-            RenameBlit(e, 0x803B85D8u, 0);
-            v = pp_ld_u32(e + 0x2C);
+    u32 tag = e->anim_id;
+    u32 i = (tag >> 4) & 0xF;
+    s32 p = (s32)((tag >> 8) & 0xF);
+    u32 j = tag & 0xF;
+
+    if ((tag >> 31) == 0) {
+        s32 n;
+
+        if (!(num_humans < 3) && p < 2) {
+            u32 name = nat_map_n64(&car_select_text[TEXT_BARS_SMALL]);
+
+            NAT_CALL(RenameBlit(nat_map_n64(e), name, 0), pp_RenameBlit(e, name, 0));
+            tag = e->anim_id;
         }
-        pp_st_u32(e + 0x2C, v | 0x80000000u);
-        s32 n = LD(g_num_humans);
-        if (p < n && n == 1 && pp_ld_u32(GMODE) != 2) {
-            s32 h8 = pp_ld_s16(e + 0x16) / 8;
-            pp_st_s16(e + 0xE, 10);
-            pp_st_s16(e + 0x10, (s16)((s32)(i * 2u) * h8 + 0x30));
-            pp_st_s16(e + 0x20, 0);
-            pp_st_s16(e + 0x1C, (s16)((s32)(i * 2u + (j == 0)) * h8));
-            pp_st_s16(e + 0x1E, (s16)(pp_ld_s16(e + 0x1C) + h8 - 1));
+        e->anim_id = tag | 0x80000000u;
+        n = num_humans;
+        if (p < n && n == 1 && game_mode != 2) {
+            s32 h8 = e->height / 8;
+
+            e->x = 10;
+            e->y = (s16)((s32)(i * 2u) * h8 + 0x30);
+            e->left = 0;
+            e->top = (s16)((s32)(i * 2u + (j == 0)) * h8);
+            e->bot = (s16)(e->top + h8 - 1);
         } else {
-            hide_q(e, 1);
-            pp_st_u32(e + 0x28, 0);
+            hide_set(e, 1);
+            e->anim_func = 0;
             return 1;
         }
     }
-    if (hide_q(e, pp_ld_s8(CONF + (u32)p) == 1) != 0) return 1;
+    if (hide_set(e, NAT_AT(car_select_confirmed, p) == 1) != 0)
+        return 1;
     if (j == 1) {
-        f32 f = pp_ld_f32(0x803BA190u + (u32)p * 16u + i * 4u) * (f32)pp_ld_s16(e + 0x14);
-        pp_st_s16(e + 0x22, (s16)pp_f2i_s32(f - 1.0f));
-        s32 c = pp_ld_s16(e + 0x22);
-        if (c < 2) pp_st_s16(e + 0x22, 2);
-        else pp_st_s16(e + 0x22, (s16)c);
+        f32 f = NAT_AT(NAT_AT(car_select_stats, p).v, i) * (f32)e->width;
+        s32 c;
+
+        e->right = (s16)pp_f2i_s32(f - 1.0f);
+        c = e->right;
+        if (c < 2)
+            e->right = 2;
+        else
+            e->right = (s16)c;
     } else {
-        pp_st_s16(e + 0x22, (s16)(pp_ld_s16(e + 0x14) - 1));
+        e->right = (s16)(e->width - 1);
     }
     commit(e);
     return 1;
 }
 
-/* 0x803A4340 (frame 0x70) */
-u32 fe_cd_labels(u32 e)
+/* the texture record the resource banks name: its height halfword (+0x12) in the loaded bank data */
+static s32 texture_rows(u32 entry_n64)
 {
-    PP_FRAME_ROM(fp, 0x70);
-    pp_st_u32(fp + 0x70, e);
-    text_depth_set(0.0f);
-    font_size_set(0xC);
-    text_color_set(1);
-    s32 n = LD(g_num_humans);
-    u32 conf = CONF;
-    for (s32 pl = 0; pl < n; pl++, conf++) {
-        if (pp_ld_s8(conf) == 1) continue;
-        for (u32 row = 0; row != 4; row++) {
-            if (!(pl < n)) continue;
-            if (n != 1) continue;
-            if (pp_ld_u32(GMODE) == 2) continue;
-            u32 lang = (u32)(s32)(s8)(LD(g_lang) - 1);
-            pp_st_u32(fp + 0x10, 1);
-            u32 o = MBOX_FindTexture_Err(0x803B85E8u, fp + 0x66, 0, lang, 1);
-            s32 y = (s32)(row * 2u) * (pp_ld_u16(o + 0x12) / 8) + 0x30;
-            s32 d = text_line_height();
-            u32 str = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x1A) * 4u + row * 4u);
-            text_draw(0xA, (s32)(s16)(y - d), str);
-            n = LD(g_num_humans);
+    return (s32)(u16)nat_peek_u32(entry_n64 + 0x10u);
+}
+
+u32 fe_cd_labels(Blit *e)
+{
+    s32 n = num_humans;
+    s32 pl;
+
+    (void)e;
+    set_depth(0.0f);
+    set_font(0xC);
+    set_colour(1);
+    for (pl = 0; pl < n; pl++) {
+        u32 row;
+
+        if (NAT_AT(car_select_confirmed, pl) == 1)
+            continue;
+        for (row = 0; row != 4; row++) {
+            s16 id;
+            u32 entry;
+            s32 y, d;
+            s8 bank;
+
+            if (!(pl < n))
+                continue;
+            if (n != 1)
+                continue;
+            if (game_mode == 2)
+                continue;
+            bank = (s8)(lang.unk_0_0 - 1);
+            NAT_CALL(entry = (u32)MBOX_FindTexture_Err(nat_map_n64(&car_select_text[TEXT_BARS_LARGE]), NAT_FRAME_ADDR(0x70, 0x66), 0, (u32)(s32)bank, 1),
+                     entry = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)&car_select_text[TEXT_BARS_LARGE], &id, 0, bank, 1)));
+            y = (s32)(row * 2u) * (texture_rows(entry) / 8) + 0x30;
+            d = line_height();
+            draw(0xA, y - d, header_text(0x1A, row));
+            n = num_humans;
         }
     }
-    text_depth_set(-1.0f);
+    set_depth(-1.0f);
     return 1;
 }
 
-/* text s at (x measured by 0x800B71A0, y) */
-static void put_text(u32 s, s32 x, s32 y)
+#define NAMES_FRAME 0x138u
+#define NAMES_BUFFER_SLOT NAT_FRAME_ADDR(NAMES_FRAME, 0xDC)
+#define NAMES_XY_SLOT NAT_FRAME_ADDR(NAMES_FRAME, 0xD8)
+
+static TextRef buffer_text(const u8 *buffer)
 {
-    s32 v = text_center_x(s, (s32)(s16)x);
-    text_draw((s32)(s16)v, (s32)(s16)y, s);
+    TextRef t = { buffer, NAMES_BUFFER_SLOT };
+
+    return t;
 }
 
-/* 0x800BE6A4 (buf, the ghost name +0xA, else the text table's default) */
-static u32 ghost_name(u32 fp, u32 slot)
+/* sprintf("%d" and the like) into the buffer */
+static TextRef format_one(u8 *buffer, u32 format_off, s32 value)
 {
-    u32 g = pp_ld_u32(slot);
-    if (g != 0) {
-        text_strcpy(fp + 0xDC, pp_ld_u32(g) + 0xA);
+    RdlArg args[2];
+
+    args[0].k = 'i';
+    args[0].v.i = value;
+    args[1].k = 0;
+    NAT_CALL(replay_sprintf(NAMES_BUFFER_SLOT, nat_map_n64(&car_select_text[format_off]), (u32)value),
+             (void)pp_text_sprintf(buffer, &car_select_text[format_off], args));
+    return buffer_text(buffer);
+}
+
+/* the ghost name (the entry's name, else the text table's default) copied into the buffer */
+static TextRef ghost_name(u8 *buffer, const PakEntrySlot *slot)
+{
+    if (slot != NULL) {
+        TextRef name = text_state(slot->entry->name);
+
+        NAT_CALL(text_strcpy(NAMES_BUFFER_SLOT, name.n64), (void)pp_text_strcpy(buffer, name.host));
     } else {
-        u32 t = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x1E) * 4u);
-        text_strcpy(fp + 0xDC, t);
+        TextRef name = text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, 0x1E) * 4u);
+
+        NAT_CALL(text_strcpy(NAMES_BUFFER_SLOT, name.n64), (void)pp_text_strcpy(buffer, name.host));
     }
-    return fp + 0xDC;
+    return buffer_text(buffer);
 }
 
-/* the text-table entry: header word hw + the s8 byte at b */
-static u32 tab_entry(u32 hw, u32 b)
+/* the value string of stat id `stat` of player s3; host NULL = none */
+static TextRef stat_value(u8 *buffer, u32 stat, s32 s3)
 {
-    u32 c = (u32)(s32)pp_ld_s8(b);
-    return pp_ld_u32(LD(menu_assets.strings) + c * 4u + pp_ld_u16(LD(menu_assets.header) + hw) * 4u);
-}
+    s32 car = NAT_AT(car_select_selected, s3);
 
-/* the value string of stat id s4 (jump table 0x803B97C8), 0 = none */
-static u32 cd_value(u32 fp, u32 s4, u32 s3)
-{
-    u32 base = s3 * 13u + (u32)pp_ld_s8(CARIDX + s3);
-    if (s4 >= 0x13) return 0;
-    switch (s4) {
-    case 0: return pp_ld_u32(0x80110D70u + (u32)(pp_ld_s8(CARIDX + s3) * 4));
-    case 1: return tab_entry(8, 0x80110E85u + base);
-    case 2: return tab_entry(0xA, 0x80111049u + base);
-    case 3: return tab_entry(0xC, 0x8011108Du + base);
-    case 4: return tab_entry(0xE, 0x801111A9u + base);
-    case 5: return tab_entry(0x10, 0x8011123Du + base);
-    case 6: return tab_entry(0x12, 0x80111299u + base);
-    case 10: return tab_entry(0x18, 0x8012E67Cu + s3);
-    case 11: return tab_entry(0x14, 0x80111589u + base);
-    case 12: return tab_entry(0x16, 0x801115CDu + base);
-    case 15:
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0xDC), A(0x803B862Cu),
-           A((u32)(pp_ld_s16(0x803B28B0u + s3 * 2u) + 1)));
-        return fp + 0xDC;
-    case 16: return ghost_name(fp, 0x8015269Cu);
-    case 17: return ghost_name(fp, 0x801526A0u);
-    case 18: return ghost_name(fp, 0x801526A4u);
-    default: return 0;
+    if (stat >= STAT_COUNT)
+        return text_none();
+    switch (stat) {
+    case STAT_CAR_NAME: {
+        u32 str = NAT_AT(car_name_strings, car);
+        TextRef t = { (const u8 *)nat_map_host(str), str };
+
+        return t;
+    }
+    case STAT_COLOUR:
+        return header_text(8, (u32)choice_at(car_colour.choice, s3, car));
+    case STAT_TRANSMISSION:
+        return header_text(0xA, (u32)choice_at(car_trans.choice, s3, car));
+    case STAT_ENGINE:
+        return header_text(0xC, (u32)choice_at(car_engine.choice, s3, car));
+    case STAT_TIRES:
+        return header_text(0xE, (u32)choice_at(car_tire.choice, s3, car));
+    case STAT_FRAME:
+        return header_text(0x10, (u32)choice_at(car_frame.choice, s3, car));
+    case STAT_PARAM:
+        return header_text(0x12, (u32)choice_at(&car_param_idx.v[13], s3, car));
+    case STAT_TEAM:
+        return header_text(0x18, (u32)(s32)NAT_AT(team_table, s3));
+    case STAT_TEXTURE_A:
+        return header_text(0x14, (u32)choice_at(&car_tex_index[13], s3, car));
+    case STAT_TEXTURE_B:
+        return header_text(0x16, (u32)choice_at(&car_tex_index[68 + 13], s3, car));
+    case STAT_PART_TEXTURE:
+        return format_one(buffer, TEXT_NUMBER_FORMAT, NAT_AT(car_select_part_texture, s3) + 1);
+    case STAT_GHOST_1:
+    case STAT_GHOST_1 + 1:
+    case STAT_GHOST_3:
+        return ghost_name(buffer, ghost_binds[stat - STAT_GHOST_1 + 1].slot);
+    default:
+        return text_none();
     }
 }
 
-/* 0x803A44FC (frame 0x138) */
-u32 fe_cd_names(u32 e)
+u32 fe_cd_names(Blit *e)
 {
-    PP_FRAME_ROM(fp, 0x138);
-    pp_st_u32(fp + 0x138, e);
-    s32 v1 = LD(g_num_humans);
-    if (v1 <= 0) return 1;
-    f32 f30 = pp_ld_f32(0x803B97BCu), f28 = pp_ld_f32(0x803B97C0u), f26 = pp_ld_f32(0x803B97C4u);
-    u32 s5 = TEXTTAB;
-    u32 v0 = 0x803B9B90u;
-    u32 s98 = 0;
-    for (u32 s3 = 0; (s32)s3 < v1; s3++, v0 += 4u, s98 += 4u) {
-        if (pp_ld_u32(v0) != 1) continue;
-        f32 f22 = pp_ld_f32(0x803B25ACu);
-        u32 conf = CONF + s3;
-        u32 s6 = 0x8014A118u + s3 * 0x4Cu;
-        if (!(LD(g_nplayers) < 2)) f22 = f22 * 0.5f;
-        text_depth_set(0.0f);
-        text_mode_set(1, 1);
-        u32 s4 = 0x45;
-        if (LD(g_nplayers) == 1) {
-            s4 = 0x8C;
-            font_size_set(0xD);
+    u8 text[0x5C];          /* the text buffer of the original's frame (+0xDC) */
+    s32 humans = num_humans;
+    f32 dim = car_draw_limits[LIMIT_NAMES_DIM];
+    f32 high = car_draw_limits[LIMIT_NAMES_HIGH];
+    f32 low = car_draw_limits[LIMIT_NAMES_LOW];
+    s32 s3;
+
+    (void)e;
+    if (humans <= 0)
+        return 1;
+    for (s3 = 0; s3 < humans; s3++) {
+        f32 scale;
+        s32 name_width;
+        s16 xy[2];
+        s32 s1, s2;
+        const PlayerRec *player;
+
+        if (car_select_rows_built[s3] != 1)
+            continue;
+        scale = car_select_row_layout[LAYOUT_CAMERA_SCALE];
+        player = &players[s3];
+        if (!(nplayers < 2))
+            scale = scale * 0.5f;
+        set_depth(0.0f);
+        set_mode(1, 1);
+        name_width = 0x45;
+        if (nplayers == 1) {
+            name_width = 0x8C;
+            set_font(0xD);
         } else {
-            font_size_set(0xC);
+            set_font(0xC);
         }
-        proj(s3, SCR + s3 * 0xB00u + 0x9B0u, fp + 0xD8);
-        s32 s1 = pp_ld_s16(fp + 0xD8), s2 = pp_ld_s16(fp + 0xDA);
-        u32 s0 = pp_ld_u32(pp_ld_u32(s6 + 0x48)) + 0x14;
-        text_color_set(1);
-        text_draw_fitted((s32)(s16)s1, (s32)(s16)s2, (s32)(s16)s4, s0);
-        text_mode_set(0, 1);
-        if (pp_ld_u32(GMODE) == 2 && !(pp_ld_s8(0x803BA00Cu) + 1 < 2)) {
+        project_state(s3, car_select_screens[s3].titles[0].pos, NAMES_XY_SLOT, xy);
+        s1 = xy[0];
+        s2 = xy[1];
+        {
+            TextRef name = text_state(player->handle_48->object->name);
+
+            set_colour(1);
+            NAT_CALL(text_draw_fitted((u32)(s32)(s16)s1, (u32)(s32)(s16)s2, (u32)(s32)(s16)name_width, name.n64),
+                     pp_text_draw_fitted((s16)s1, (s16)s2, (s16)name_width, name.host));
+        }
+        set_mode(0, 1);
+        if (game_mode == 2 && !(car_extra_slots + 1 < 2)) {
             /* the ghost list rows */
-            u32 vw = 0x80150C08u, gs = 0x8015269Cu, cw = 4;
-            u32 g;
-            for (g = 1; ; g++, cw += 4u, vw += 0x98u, gs += 4u) {
-                pp_st_u32(fp + 0x8C, cw);
-                proj(g, 0x803B0358u, fp + 0xD8);
-                s1 = pp_ld_s16(fp + 0xD8); s2 = pp_ld_s16(fp + 0xDA);
-                CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0xDC), A(0x803B85F8u), A(g));
-                text_color_set(1);
-                put_text(fp + 0xDC, s1, s2);
-                f32 y0 = pp_ld_f32(0x803B035Cu), x0 = pp_ld_f32(0x803B0358u), z0 = pp_ld_f32(0x803B0360u);
-                f32 ny = -y0 * 0.5f;
-                pp_st_f32(fp + 0xC4, x0);
-                pp_st_f32(fp + 0xC8, ny);
-                pp_st_f32(fp + 0xCC, z0);
-                title_pos_calc(g, fp + 0xC4, vw, 0, fp + 0xD8);
-                u32 gh = pp_ld_u32(gs);
-                s1 = pp_ld_s16(fp + 0xD8); s2 = pp_ld_s16(fp + 0xDA);
-                if (gh == 0) {
-                    if (pp_ld_u32(0x803AF980u) == 0) s0 = pp_ld_u32(pp_ld_u32(s5 + 4) + 0x384);
-                    else s0 = pp_ld_u32(pp_ld_u32(s5 + 4) + 0x380);
-                    text_color_set(1);
-                    put_text(s0, s1, s2);
-                } else {
-                    s0 = pp_ld_u32(gh) + 0xA;
-                    text_color_set(pp_ld_u32(0x801146ACu + cw));
-                    s32 x = (s16)s1;
-                    put_text(s0, x, s2);
-                    s2 += text_line_height();
-                    f32 t = pp_ld_f32(pp_ld_u32(pp_ld_u32(gs)) + 0x20);
-                    s32 sec = pp_f2i_s32(t);
-                    s32 ms = pp_f2i_s32(t * 1000.0f) % 1000;
-                    pp_st_s32(fp + 0x10, ms);
-                    CV(0x800B4360u, "iiiii", "text_sprintf", 5, A(fp + 0xDC), A(0x803B8604u), A((u32)(sec / 60)),
-                       A((u32)(sec % 60)), A((u32)ms));
-                    text_color_set(1);
-                    put_text(fp + 0xDC, x, s2);
+            s32 g;
+
+            for (g = 1;; g++) {
+                f32 anchor[3];
+                const PakEntrySlot *ghost;
+
+                project_state(g, car_select_screens[0].titles[0].pos, NAMES_XY_SLOT, xy);
+                s1 = xy[0];
+                s2 = xy[1];
+                {
+                    RdlArg args[2];
+
+                    args[0].k = 'i';
+                    args[0].v.i = g;
+                    args[1].k = 0;
+                    NAT_CALL(replay_sprintf(NAMES_BUFFER_SLOT, nat_map_n64(&car_select_text[TEXT_GHOST_FORMAT]), (u32)g),
+                             (void)pp_text_sprintf(text, &car_select_text[TEXT_GHOST_FORMAT], args));
                 }
-                if (pp_ld_s8(0x803BA00Cu) < (s32)(g + 1)) break;
+                set_colour(1);
+                put_text(buffer_text(text), s1, s2);
+                anchor[0] = car_select_screens[0].titles[0].pos[0];
+                anchor[1] = -car_select_screens[0].titles[0].pos[1] * 0.5f;
+                anchor[2] = car_select_screens[0].titles[0].pos[2];
+                NAT_STAGE_F32V(NAT_FRAME_ADDR(NAMES_FRAME, 0xC4), anchor, 3);
+                project(g, anchor, NAT_FRAME_ADDR(NAMES_FRAME, 0xC4), NAMES_XY_SLOT, xy);
+                ghost = NAT_AT(ghost_binds, g).slot;
+                s1 = xy[0];
+                s2 = xy[1];
+                if (ghost == NULL) {
+                    TextRef empty = car_select_ghost_rows == 0 ? text_lang(lang_text.strs, 0x384) : text_lang(lang_text.strs, 0x380);
+
+                    set_colour(1);
+                    put_text(empty, s1, s2);
+                } else {
+                    TextRef name = text_state(ghost->entry->name);
+                    f32 seconds_f;
+                    s32 sec, ms, x;
+
+                    set_colour((s32)NAT_AT(player_text_colours, g));
+                    x = (s16)s1;
+                    put_text(name, x, s2);
+                    s2 += line_height();
+                    seconds_f = ghost->entry->score;
+                    sec = pp_f2i_s32(seconds_f);
+                    ms = pp_f2i_s32(seconds_f * 1000.0f) % 1000;
+                    {
+                        RdlArg args[4];
+
+                        args[0].k = 'i';
+                        args[0].v.i = sec / 60;
+                        args[1].k = 'i';
+                        args[1].v.i = sec % 60;
+                        args[2].k = 'i';
+                        args[2].v.i = ms;
+                        args[3].k = 0;
+                        NAT_CALL(replay_sprintf_time(NAMES_BUFFER_SLOT, nat_map_n64(&car_select_text[TEXT_TIME_FORMAT]), (u32)(sec / 60), (u32)(sec % 60), (u32)ms),
+                                 (void)pp_text_sprintf(text, &car_select_text[TEXT_TIME_FORMAT], args));
+                    }
+                    set_colour(1);
+                    put_text(buffer_text(text), x, s2);
+                }
+                if (car_extra_slots < (s32)(g + 1))
+                    break;
             }
         }
-        if (pp_ld_s8(conf) != 0) {
+        if (NAT_AT(car_select_confirmed, s3) != 0) {
             /* confirmed: the waiting text */
-            pp_st_u32(fp + 0xAC, pp_ld_u32(0x803B3048u));
-            pp_st_u32(fp + 0xB0, pp_ld_u32(0x803B304Cu));
-            pp_st_u32(fp + 0xB4, pp_ld_u32(0x803B3050u));
-            proj(s3, fp + 0xAC, fp + 0xD8);
-            s1 = pp_ld_s16(fp + 0xD8);
-            s32 d = text_line_height();
-            s32 n = LD(g_num_humans);
-            s2 = pp_ld_s16(fp + 0xDA) - d;
-            u32 cnt = 0, other = 0;
-            for (s32 o = 0; o < n; o++)
-                if ((s32)s3 != o && pp_ld_s8(CONF + (u32)o) == 0) { other = (u32)o; pp_st_u32(fp + 0xBC, other); cnt++; }
-            s32 x;
-            if (cnt == 0) {
-                s2 += text_line_height();
-                s0 = 0x803B8618u;
-                text_color_set(1);
+            f32 wait[3];
+            s32 d, n, x, others = 0, other = 0, o;
+            TextRef line;
+
+            wait[0] = car_select_wait_pos[0];
+            wait[1] = car_select_wait_pos[1];
+            wait[2] = car_select_wait_pos[2];
+            NAT_STAGE_F32V(NAT_FRAME_ADDR(NAMES_FRAME, 0xAC), wait, 3);
+            project(s3, wait, NAT_FRAME_ADDR(NAMES_FRAME, 0xAC), NAMES_XY_SLOT, xy);
+            s1 = xy[0];
+            d = line_height();
+            n = num_humans;
+            s2 = xy[1] - d;
+            for (o = 0; o < n; o++) {
+                if (s3 != o && NAT_AT(car_select_confirmed, o) == 0) {
+                    other = o;
+                    others++;
+                }
+            }
+            if (others == 0) {
+                s2 += line_height();
+                line = text_pool(TEXT_READY);
+                set_colour(1);
                 x = (s16)s1;
             } else {
-                s0 = pp_ld_u32(pp_ld_u32(s5 + 4) + 0x25C);
-                text_color_set(1);
+                line = text_lang(lang_text.strs, 0x25C);
+                set_colour(1);
                 x = (s16)s1;
-                put_text(s0, x, s2);
-                s2 += text_line_height();
-                if (cnt == 1) {
-                    other = pp_ld_u32(fp + 0xBC);
-                    u32 rec = 0x8014A118u + other * 0x4Cu;
-                    text_color_set(pp_ld_u32(0x801146ACu + other * 4u));
-                    s0 = pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x14;
+                put_text(line, x, s2);
+                s2 += line_height();
+                if (others == 1) {
+                    set_colour((s32)NAT_AT(player_text_colours, other));
+                    line = text_state(NAT_AT(players, other).handle_48->object->name);
                 } else {
-                    s0 = pp_ld_u32(pp_ld_u32(s5 + 4) + 0x7C);
+                    line = text_lang(lang_text.strs, 0x7C);
                 }
             }
-            put_text(s0, x, s2);
-            text_mode_set(0, 3);
-            screen_fade_set(-1.0f);
+            put_text(line, x, s2);
+            set_mode(0, 3);
+            set_fade(-1.0f);
         } else {
             /* the stat rows */
-            u32 cntp = 0x803BA050u + s98;
-            if (LD(g_nplayers) == 1) font_size_set(0xB);
-            else font_size_set(0xC);
-            if (pp_ld_s32(cntp) > 0) {
-                u32 scr = SCR + s3 * 0xB00u;
-                u32 cnt = 0x803BA050u + s3 * 4u;
-                u32 ids = 0x803BA060u + s3 * 0x4Cu;
-                s32 s7 = 0;
-                s32 lim;
-                do {
-                    u32 id = pp_ld_u32(ids);
-                    u32 row = scr + (id << 6);
-                    f32 f0 = pp_ld_f32(row + 8);
-                    u32 al;
-                    if (f26 < f0 && f0 < f28) { lim = pp_ld_s32(cnt) * 4; goto next; }
-                    al = pp_ld_u8(row + 0x3C);
-                    if (al == 0) { lim = pp_ld_s32(cnt) * 4; goto next; }
+            s32 rows;
+
+            set_font(nplayers == 1 ? 0xB : 0xC);
+            rows = car_select_row_count[s3];
+            if (rows > 0) {
+                s32 i;
+
+                for (i = 0; i < car_select_row_count[s3]; i++) {
+                    u32 id = NAT_AT(car_select_row_kinds[s3].kind, i);
+                    const CarSelectElement *row = element(s3, id);
+                    f32 level = row->level;
+                    u32 alpha;
+
+                    if (low < level && level < high)
+                        continue;
+                    alpha = row->alpha;
+                    if (alpha == 0)
+                        continue;
                     {
-                        f32 f12 = (f32)(s32)al;
-                        f32 f20 = 45.0f * f22 * 300.0f;
-                        screen_fade_set(f12);
-                        u32 a0 = LD(g_text.menu_shadow_a), a1 = LD(g_text.menu_shadow_b);
-                        pp_st_u32(fp + 0, a0);
-                        pp_st_u32(fp + 4, a1);
-                        text_shadow_set(a0, a1);
-                        if (pp_ld_f32(row + 8) < f30) text_color_set(1);
-                        else text_color_set(0x16);
-                        screen_dim_curve_set(pp_ld_f32(row + 0x38) - 10.0f);
-                        proj(s3, row + 0x30, fp + 0xD8);
-                        f32 sh = f20 / pp_ld_f32(0x803B25C0u);
-                        s2 = pp_ld_s16(fp + 0xDA);
-                        s1 = pp_f2i_s32((f32)pp_ld_s16(fp + 0xD8) - sh);
-                        u32 hw = LD(g_nplayers) == 1 ? 4u : 6u;
-                        s0 = pp_ld_u32(pp_ld_u32(s5 + 0x10) + pp_ld_u16(pp_ld_u32(s5 + 0xC) + hw) * 4u + id * 4u);
-                        text_draw((s32)(s16)s1, (s32)(s16)s2, s0);
-                        s0 = cd_value(fp, id, s3);
-                        if (s0 != 0) {
-                            f20 = 50.0f * f22 * 300.0f;
-                            proj(s3, row + 0x4F0, fp + 0xD8);
-                            sh = f20 / pp_ld_f32(0x803B25C0u);
-                            s2 = pp_ld_s16(fp + 0xDA);
-                            s1 = pp_f2i_s32((f32)pp_ld_s16(fp + 0xD8) - sh);
-                            text_draw((s32)(s16)s1, (s32)(s16)s2, s0);
+                        f32 f20 = 45.0f * scale * 300.0f;
+                        f32 shift;
+                        u32 shadow_a = text_801146BC.menu_shadow_a, shadow_b = text_801146BC.menu_shadow_b;
+                        TextRef label, value;
+                        u32 header;
+
+                        set_fade((f32)(s32)alpha);
+                        NAT_CALL(text_shadow_set(shadow_a, shadow_b), pp_text_shadow_set(shadow_a, shadow_b));
+                        if (row->level < dim)
+                            set_colour(1);
+                        else
+                            set_colour(0x16);
+                        NAT_CALL(screen_dim_curve_set(row->pos[2] - 10.0f), (screen_dim_curve_set)(row->pos[2] - 10.0f));
+                        project_state(s3, row->pos, NAMES_XY_SLOT, xy);
+                        shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
+                        s2 = xy[1];
+                        s1 = pp_f2i_s32((f32)xy[0] - shift);
+                        header = nplayers == 1 ? 4u : 6u;
+                        label = header_text(header, id);
+                        draw(s1, s2, label);
+                        value = stat_value(text, id, s3);
+                        if (value.host != NULL) {
+                            f20 = 50.0f * scale * 300.0f;
+                            project_state(s3, element(s3, id + ELEMENT_ECHO_OFFSET)->pos, NAMES_XY_SLOT, xy);
+                            shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
+                            s2 = xy[1];
+                            s1 = pp_f2i_s32((f32)xy[0] - shift);
+                            draw(s1, s2, value);
                         }
-                        lim = pp_ld_s32(cnt) * 4;
                     }
-                next:
-                    s7 += 4;
-                    ids += 4u;
-                } while (s7 < lim);
+                }
             }
-            text_mode_set(0, 3);
-            screen_fade_set(-1.0f);
-            text_depth_set(-1.0f);
+            set_mode(0, 3);
+            set_fade(-1.0f);
+            set_depth(-1.0f);
         }
-        v1 = LD(g_num_humans);
+        humans = num_humans;
     }
     return 1;
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_colour(const PPArg *a) { RET0; r.i = fe_cd_colour(a[0].v.i); return r; }
-static PPRet t_bars(const PPArg *a) { RET0; r.i = fe_cd_bars(a[0].v.i); return r; }
-static PPRet t_cells(const PPArg *a) { RET0; r.i = fe_cd_cells(a[0].v.i); return r; }
-static PPRet t_labels(const PPArg *a) { RET0; r.i = fe_cd_labels(a[0].v.i); return r; }
-static PPRet t_names(const PPArg *a) { RET0; r.i = fe_cd_names(a[0].v.i); return r; }
+static PPRet t_colour(const PPArg *a) { RET0; r.i = fe_cd_colour((Blit *)nat_ptr(a[0].v.i)); return r; }
+static PPRet t_bars(const PPArg *a) { RET0; r.i = fe_cd_bars((Blit *)nat_ptr(a[0].v.i)); return r; }
+static PPRet t_cells(const PPArg *a) { RET0; r.i = fe_cd_cells((Blit *)nat_ptr(a[0].v.i)); return r; }
+static PPRet t_labels(const PPArg *a) { RET0; r.i = fe_cd_labels((Blit *)nat_ptr(a[0].v.i)); return r; }
+static PPRet t_names(const PPArg *a) { RET0; r.i = fe_cd_names((Blit *)nat_ptr(a[0].v.i)); return r; }
 static const PPPortInfo cd_803A3A6C = { "fe_cd_colour", 0x803A3A6Cu, "i", 'i', 32, t_colour, 'A' };
 static const PPPortInfo cd_803A3DA4 = { "fe_cd_bars", 0x803A3DA4u, "i", 'i', 32, t_bars, 'A' };
 static const PPPortInfo cd_803A4134 = { "fe_cd_cells", 0x803A4134u, "i", 'i', 32, t_cells, 'A' };
