@@ -26,6 +26,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "native/nat_lock_ids.h"
 
 /* the converted callees, called directly */
 void pp_text_color_set(s32 mode);
@@ -65,9 +66,9 @@ void pp_controller_missing_ticker(void)
                     pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 500))), pp_ai(number_addr), pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 504))), pp_ai((u32)n),
                     pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 508))));
     rom_strcat(line_addr, nat_map_n64(nat_str_entry(lang_text.strs, 512)));
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(11);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
     pp_text_color_set(22);
     state = gstate;
     if (!(state & 1) && !(state & 2)) {

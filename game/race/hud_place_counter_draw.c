@@ -25,6 +25,7 @@
 #include "native/nat_stage.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_lock_ids.h"
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 s32 pp_font_char_width(u16 id);
@@ -37,9 +38,9 @@ void pp_text_draw(s16 x, s16 y, const u8 *object);
 
 static void font(s32 n)
 {
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(n);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
 }
 
 /* hud_place_counter_draw @ 0x80107AF4 */

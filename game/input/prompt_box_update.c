@@ -25,6 +25,7 @@
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "native/nat_lock_ids.h"
 
 typedef s32 (*NatPromptPollFn)(void);
 
@@ -58,12 +59,6 @@ extern u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 extern void pp_player_state_set(s32 player, s32 value);
 extern void pp_player_mode_set(s32 player, s32 value);
 extern void (process_inputs)(void);
-
-/* the message queue that locks the text state (a libultra queue: no native function, registry calls) */
-static u32 lock_n64(void)
-{
-    return nat_map_n64(&arr_801461C0[4]);
-}
 
 static void text_color(s32 mode)
 {
@@ -108,9 +103,9 @@ static void two_options_draw(const PromptBox *slot, s32 player, s32 idx, const u
 
 static void font_locked(s32 sel)
 {
-    rom_osRecvMesg(lock_n64(), 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     text_font(sel);
-    rom_osSendMesg(lock_n64(), 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
 }
 
 /* a two-part message: first string, joiner, second string */

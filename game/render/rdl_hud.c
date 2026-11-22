@@ -29,6 +29,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "native/nat_lock_ids.h"
 
 #define GSTATE_DEMO 8u               /* gstate bit 3: the clock is not drawn */
 #define GSTATE_CLOCK_VISIBLE 0x400000u
@@ -84,10 +85,9 @@ s32 rdl_hud_race_clock(u32 obj)
     justify_v = JUSTIFY_V_MIDDLE;
     justify = JUSTIFY_CENTRE;
     font = nplayers == 1 ? 1 : 2;
-    lock = nat_map_n64(&arr_801461C0[4]);
-    rom_osRecvMesg(lock, 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(font);
-    rom_osSendMesg(lock, 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
 
     width_digit = pp_font_char_width('8') + 1;
     spacing = pp_text_spacing_set(0);

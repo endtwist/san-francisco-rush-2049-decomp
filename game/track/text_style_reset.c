@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#include "native/nat_lock_ids.h"
 
 #undef text_style_reset /* rom_calls.h: the registry call macro of this function */
 
@@ -31,15 +32,14 @@ static void byte0_clear(f32 *w)
 
 void text_style_reset(void)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
 
-    rom_osRecvMesg(lock, 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     pp_text_style_defaults(&text.color, &text_801146BC.fade_amount, &text.x, &text.y, &text.font, &text.line_gap, (s8 *)&text.char_gap);
     pp_text_font_set((s32)text.font);
     text.flags = video.height >= 221 ? 0x8000u : 0u;
     byte0_clear(&arr_8011474C[0]);
     unk_8011473C = 0;
-    rom_osSendMesg(lock, 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
 }
 
 PPRet pp_thunk_text_style_reset(const PPArg *a)

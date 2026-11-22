@@ -25,6 +25,7 @@
 #include "native/nat_nb.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#include "native/nat_lock_ids.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 #undef snd_play
 #undef text_color_set
@@ -105,10 +106,9 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     digit[4] = (u8)(s0 % 10 + '0');
     n = nplayers;
     slot = n == 1 ? 9 : n < 4 ? 8 : 5;
-    lock = nat_map_n64(&arr_801461C0[4]);
-    rom_osRecvMesg(lock, 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(slot);
-    rom_osSendMesg(lock, 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
     wd = pp_font_char_width(0x38) + 1;
     wc = pp_font_char_width(0x3A);
     wcol = wc + 1;

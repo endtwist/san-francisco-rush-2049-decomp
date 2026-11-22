@@ -21,6 +21,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "native/nat_lock_ids.h"
 s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
@@ -31,7 +32,6 @@ void pp_audio_options_layout_measure(void);
 void pp_audio_options_layout_measure(void)
 {
     u8 buf[48];
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     u32 w0;
     u32 w1;
     u32 v;
@@ -43,9 +43,9 @@ void pp_audio_options_layout_measure(void)
     u8 c;
 
     memset(buf, 0, sizeof buf);
-    rom_osRecvMesg(lock, 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(10);
-    rom_osSendMesg(lock, 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
     w0 = 0;
     count = 0;
     w1 = 0;

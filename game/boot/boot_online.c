@@ -26,6 +26,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "native/nat_lock_ids.h"
 void pp_pak_note_scan(u32 a0, u32 a1);
 void pp_set_next_game_state(s32 arg0);
 #undef scene_node_free
@@ -115,9 +116,9 @@ static void gcopy(char *out, size_t n, u32 a)
 
 static void font(u32 f)                    /* 0x800B4200 under the font mutex, as the game does */
 {
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(f);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
 }
 static void colour(u32 c) { pp_text_color_set(c); }
 /* text colour indices of the game's palette (0x800B74A0): 1 white, 3 grey, 5 red, 11 green,

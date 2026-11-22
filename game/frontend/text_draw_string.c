@@ -17,6 +17,7 @@
 #include "native/nat_text.h"
 #include "rom_calls.h"
 #include "frontend/text_native.h"
+#include "native/nat_lock_ids.h"
 u8 *pp_strcpy(u8 *dest, const u8 *src);                  /* libc/strcpy.c */
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);          /* libc/strncpy.c */
 s32 pp_text_byte_len(const u8 *str, s16 max);
@@ -31,12 +32,12 @@ void pp_text_draw_string(const u8 *str, s16 len);
  * (osCreateMesgQueue in the boot code), so it is taken and given through the kernel calls. */
 void pp_text_lock_acquire(void)
 {
-    rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
+    nat_lock_take(NAT_LOCK_FONT);
 }
 
 void pp_text_lock_release(void)
 {
-    rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
+    nat_lock_give(NAT_LOCK_FONT);
 }
 
 /* appends one byte to the command queue */

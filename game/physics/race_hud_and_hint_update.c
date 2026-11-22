@@ -24,6 +24,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "native/nat_lock_ids.h"
 #undef text_font_set       /* the converted functions, called directly */
 #undef ui_boxes_release_all
 #undef ui_box_create
@@ -55,7 +56,6 @@ static const void *hint_line(s32 hint, s32 line)
 void pp_race_hud_and_hint_update(void)
 {
     int init = 0;
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
 
     if (race_hud.blit_main == 0) {
         s32 i, j;
@@ -121,9 +121,9 @@ void pp_race_hud_and_hint_update(void)
         m = r * 4.0f;
         q = m / 32768.0f;
         unk_801543A0 = pp_f2i_s32(q);
-        rom_osRecvMesg(lock, 0, 1);
+        nat_lock_take(NAT_LOCK_FONT);
         (void)pp_text_font_set(11);
-        rom_osSendMesg(lock, 0, 0);
+        nat_lock_give(NAT_LOCK_FONT);
         hint = unk_80154394;
         title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
         unk_801543A8 = width(title);
