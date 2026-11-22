@@ -17,12 +17,6 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef scene_node_pose_set      /* the converted functions, called directly */
-#undef LookInDir
-#undef mat3_mul_vec3
-#undef vec3_mul_mat3
-#undef interpolate
 
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void LookInDir(const f32 *dir, f32 (*m)[3]);

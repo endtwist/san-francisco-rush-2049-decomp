@@ -9,7 +9,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
 void pp_audio_options_title_box_set(void);   /* frontend/audio_options_title_box_set.c */

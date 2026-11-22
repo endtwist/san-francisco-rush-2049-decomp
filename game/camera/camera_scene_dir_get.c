@@ -6,7 +6,7 @@
  *
  * ROM: 0x800C1A00 (352 bytes)
  *
- * Native: the list is camera_list_8013C300[] (camera_list.count words, each the address of an AnimObj made with nat_obj_at), the control record an AnimCtl, the scene an
+ * Native: the list is camera_list_8013C300[] (camera_list.count words, each a pointer to an AnimObj), the control record an AnimCtl, the scene an
  * AnimScene and the keys AnimKey records (camera_native.h). `out` is three floats the caller owns: a pointer to a local in the end state,
  * the address of the caller's frame vector under the harness (the thunk writes the result back).
  */
@@ -27,7 +27,7 @@ void camera_scene_dir_get(s32 id, f32 *out)
     out[1] = 0.0f;
     out[2] = 0.0f;
     for (i = 0; i < camera_list.count; i++) {
-        const AnimObj *cam = (const AnimObj *)nat_obj_at(NAT_SID_AnimObj, camera_list_8013C300[nat_idx(i, 30)].camera);
+        const AnimObj *cam = camera_list_8013C300[nat_idx(i, 30)].camera;
         const AnimCtl *ctl = cam->ctl;
         const AnimScene *sc = ctl->scene;
 
@@ -53,7 +53,15 @@ PPRet pp_thunk_camera_scene_dir_get(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     f32 v[3];
     u32 out = a[1].v.i;
+    s32 i;
 
+    /* the camera objects are heap objects: an imported state leaves a pointer to each as a token, the harness makes the object */
+    for (i = 0; i < camera_list.count; i++) {
+        AnimObj **slot = &camera_list_8013C300[nat_idx(i, 30)].camera;
+
+        if (*slot && nat_is_token(*slot))
+            *slot = (AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(*slot));
+    }
     camera_scene_dir_get((s32)a[0].v.i, v);
     nt_wrf(out + 0, v[0]);
     nt_wrf(out + 4, v[1]);

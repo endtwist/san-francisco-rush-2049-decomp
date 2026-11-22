@@ -13,8 +13,6 @@
  * ROM: 0x800AF51C (196 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef car_effect_pools_init   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
 

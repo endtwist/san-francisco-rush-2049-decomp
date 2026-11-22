@@ -3926,3 +3926,6 @@ root ghost_race_headers 0x80142530 GhostHeader 4 fixed
 #   it to the first frame's list): the word is a pointer to the command the frame's list began at (the renderer reads the frame from it)
 global frame_dl_start 0x801497F4 ptr
 ptrglobal frame_dl_start GfxCmd
+# ---- rest3 lane L06 (camera): the camera list (anim_object_start, camera_list_clear, camera_scene_dir_get) holds the camera objects
+#   (AnimObj records of the level object pool) themselves
+ptrfield camera_list_8013C300_t 0 AnimObj

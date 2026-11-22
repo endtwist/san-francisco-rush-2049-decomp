@@ -13964,7 +13964,7 @@ member	arr_8013C098_t	unk_4_vj_unk_4	0x4	4	4	1	4	be	f32				2
 member	arr_8013C098_t	unk_8_vj_unk_8	0x8	8	4	1	4	be	f32				2
 member	arr_8013C098_t	trail_b	0xC	12	4	3	4	be	f32			heap_types.spec	20
 member	blast_effects_8013C238_t	node	0x0	0	4	1	4	be	ptr	Xform		N2.tsv	2
-member	camera_list_8013C300_t	camera	0x0	0	4	1	4	be	u32			N2.tsv	3
+member	camera_list_8013C300_t	camera	0x0	0	4	1	4	be	ptr	AnimObj		N2.tsv	3
 member	arr_8013E5D8_t	unk_8	0x8	0	4	1	4	be	u32				5
 member	arr_8013E5D8_t	unk_2C	0x2C	4	4	1	4	be	u32				1
 member	camera_list_t	count	0x0	0	4	1	4	be	s32			N2.tsv	4

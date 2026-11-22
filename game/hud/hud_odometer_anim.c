@@ -14,7 +14,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 s32 pp_hud_odometer_anim(Blit *blt);

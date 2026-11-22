@@ -18,8 +18,6 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef LookInDir
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void LookInDir(const f32 *dir, f32 (*m)[3]);

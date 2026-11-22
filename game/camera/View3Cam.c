@@ -29,9 +29,6 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef View3Cam                 /* rom_calls.h: the registry call of this function */
-#undef interpolate
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);

@@ -17,7 +17,6 @@
 #include "native/nat.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);

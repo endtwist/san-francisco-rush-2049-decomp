@@ -19,8 +19,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_track_b6.h"
-#include "rom_calls.h"
-#undef path_point_next
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 s16 path_point_next(s16 point, s16 path);
