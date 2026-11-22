@@ -26,7 +26,7 @@ s32 pp_visual_show_set(s32 flag, u32 obj);
 
 #undef car_anim_slot_update /* rom_calls.h: the registry call macro of this function */
 
-/* the identity matrix the ROM keeps at 0x8011418C (constant data) */
+/* the identity matrix (constant data of the ROM) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 void car_anim_slot_update(CarSlot *record, s16 mode);

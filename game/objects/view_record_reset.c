@@ -13,7 +13,7 @@
 #include "native/nat.h"
 void mat3_copy(const f32 *src, f32 *dst);
 
-/* the identity matrix the ROM keeps at 0x8011418C (constant data) */
+/* the identity matrix (constant data of the ROM) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 void pp_view_record_reset(s16 arg0);
