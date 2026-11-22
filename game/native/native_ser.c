@@ -17,6 +17,9 @@
  */
 #include "native/nat.h"
 #include <stdlib.h>
+#include <execinfo.h>
+#include <signal.h>
+#include <unistd.h>
 #include <stdio.h>
 
 NatStats nat_stats;
@@ -122,7 +125,15 @@ static u32 g_arena_used;
 static NatObj *g_obj;               /* sorted by N64 address */
 static u32 g_nobj, g_objcap;
 typedef struct { void *host; u32 n64; } HostEnt;
-static HostEnt *g_byhost;           /* the same objects sorted by host address (nat_map_n64 of an interior pointer) */
+static HostEnt *g_byhost;           /* the same objects and the dormant views, sorted by host address (nat_map_n64 of an interior pointer) */
+static u32 g_nhost, g_hostcap;
+/* The running game sees the memory of a pool as several record types (the level pool as LevelObject, Target and AnimObj, by different callers). One view is the object that holds the
+ * bytes (g_obj); a view another caller made earlier is dormant: its host stays valid (a pointer another record holds keeps mapping to the address), its members are re-read from the
+ * image when a caller asks for that view again, and written to the image when another view takes the bytes over. */
+typedef struct { s32 sid; u32 n64; void *host; u32 gen; } NatDorm;   /* gen: the import round that read the view last */
+static NatDorm *g_dorm;
+static u32 g_ndorm, g_dormcap;
+static const NatDorm *dorm_of_host(const void *host);
 #define ARENA_CLASSES 1024u
 static void *g_arena_free[ARENA_CLASSES];
 #define QUAR_N 2048u
@@ -309,7 +320,7 @@ u32 nat_map_n64(const void *p)
     if (g_live && (const u8 *)p >= g_snap && (const u8 *)p < g_snap + RDRAM_MAX) return 0x80000000u | (u32)((const u8 *)p - g_snap);
     /* heap objects (the arena): the object whose host range holds p */
     if ((const u8 *)p >= g_arena && (const u8 *)p < g_arena + g_arena_used) {
-        u32 lo = 0, hi = g_nobj;
+        u32 lo = 0, hi = g_nhost;
         while (lo < hi) {
             u32 mid = (lo + hi) / 2;
             if ((const u8 *)g_byhost[mid].host <= (const u8 *)p) lo = mid + 1; else hi = mid;
@@ -317,12 +328,13 @@ u32 nat_map_n64(const void *p)
         if (lo) {
             const HostEnt *e = &g_byhost[lo - 1];
             const NatObj *o = obj_find(PHYS(e->n64));
-            if (o && o->host == e->host) {
-                const NatStruct *s = &nat_structs[o->sid];
-                if ((const u8 *)p < (const u8 *)o->host + s->native_size) {
-                    u32 off = n64_off_in_struct(s, (size_t)((const u8 *)p - (const u8 *)o->host));
-                    if (off != ~0u) return o->n64 + off;
-                    pp_fault("nat_map_n64: pointer into padding of a heap object", o->n64);
+            const NatDorm *dm = (o && o->host == e->host) ? NULL : dorm_of_host(e->host);
+            if ((o && o->host == e->host) || dm) {
+                const NatStruct *s = &nat_structs[dm ? dm->sid : o->sid];
+                if ((const u8 *)p < (const u8 *)e->host + s->native_size) {
+                    u32 off = n64_off_in_struct(s, (size_t)((const u8 *)p - (const u8 *)e->host));
+                    if (off != ~0u) return e->n64 + off;
+                    pp_fault("nat_map_n64: pointer into padding of a heap object", e->n64);
                 }
             }
         }
@@ -396,6 +408,23 @@ static inline void exp_scalar(u8 width, const u8 *s, u8 *d)
 }
 
 static void *obj_create(s32 sid, u32 n64, int *fresh);
+static void *dorm_view(s32 sid, u32 n64);
+/* is `phys` the start of an element of a root array whose record type is `sid` (a pool's memory: the pointer names that element, no object is made over it) */
+static int root_elem_is(s32 sid, u32 phys)
+{
+    unsigned lo = 0, hi = nat_nroots;
+    while (lo < hi) {
+        unsigned mid = (lo + hi) / 2;
+        if (PHYS(nat_roots[mid].n64_base) <= phys) lo = mid + 1; else hi = mid;
+    }
+    for (unsigned i = lo; i-- > 0;) {
+        const NatRoot *r = &nat_roots[i];
+        u32 base = PHYS(r->n64_base);
+        if (r->sid == sid && phys >= base && r->n64_stride && (phys - base) % r->n64_stride == 0 && (phys - base) / r->n64_stride < g_eff_count[i]) return 1;
+        if (base + 0x100000u < phys) break;       /* no array of the model is longer: stop looking back */
+    }
+    return 0;
+}
 /* the pointer an object's typed pointer member gets: the target object is made when the value looks like its address */
 static void *import_ptr_typed(u32 v, s32 target)
 {
@@ -404,6 +433,8 @@ static void *import_ptr_typed(u32 v, s32 target)
         u32 phys = PHYS(v);
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
+        if (o && PHYS(o->n64) == phys && o->sid != target && g_live && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
+        if (!o && root_elem_is(target, phys)) return import_ptr(v);
         if (!o && phys + size <= RDRAM_MAX && !obj_find(phys + size - 1)) {
             int fresh;
             void *h = obj_create(target, v, &fresh);
@@ -461,6 +492,8 @@ void nat_reset(void)
     if (g_arena_used) memset(g_arena, 0, g_arena_used);
     g_arena_used = 0;
     g_nobj = 0;
+    g_nhost = 0;
+    g_ndorm = 0;
     memset(g_arena_free, 0, sizeof g_arena_free);
     g_nquar = 0;
     if (g_tok_n) {
@@ -575,22 +608,57 @@ static void arena_give(void *host, u32 native_size)
 
 static void host_index_add(void *host, u32 n64)
 {
-    u32 lo = 0, hi = g_nobj - 1;                   /* g_nobj already counts the new object: the array holds g_nobj - 1 entries */
+    u32 lo = 0, hi = g_nhost;
+    if (g_nhost == g_hostcap) {
+        g_hostcap = g_hostcap ? g_hostcap * 2 : 256;
+        g_byhost = realloc(g_byhost, g_hostcap * sizeof(HostEnt));
+    }
     while (lo < hi) {
         u32 mid = (lo + hi) / 2;
         if ((const u8 *)g_byhost[mid].host < (const u8 *)host) lo = mid + 1; else hi = mid;
     }
-    memmove(&g_byhost[lo + 1], &g_byhost[lo], (size_t)(g_nobj - 1 - lo) * sizeof(HostEnt));
+    memmove(&g_byhost[lo + 1], &g_byhost[lo], (size_t)(g_nhost - lo) * sizeof(HostEnt));
     g_byhost[lo].host = host; g_byhost[lo].n64 = n64;
+    g_nhost++;
 }
 static void host_index_del(const void *host)
 {
-    u32 lo = 0, hi = g_nobj;                       /* g_nobj still counts the object being removed */
+    u32 lo = 0, hi = g_nhost;
     while (lo < hi) {
         u32 mid = (lo + hi) / 2;
         if ((const u8 *)g_byhost[mid].host < (const u8 *)host) lo = mid + 1; else hi = mid;
     }
-    if (lo < g_nobj && g_byhost[lo].host == host) memmove(&g_byhost[lo], &g_byhost[lo + 1], (size_t)(g_nobj - 1 - lo) * sizeof(HostEnt));
+    if (lo < g_nhost && g_byhost[lo].host == host) {
+        memmove(&g_byhost[lo], &g_byhost[lo + 1], (size_t)(g_nhost - 1 - lo) * sizeof(HostEnt));
+        g_nhost--;
+    }
+}
+
+static const NatDorm *dorm_of_host(const void *host)
+{
+    for (u32 i = 0; i < g_ndorm; i++) if (g_dorm[i].host == host) return &g_dorm[i];
+    return NULL;
+}
+static void dorm_push(s32 sid, u32 n64, void *host)
+{
+    if (g_ndorm == g_dormcap) {
+        g_dormcap = g_dormcap ? g_dormcap * 2 : 64;
+        g_dorm = realloc(g_dorm, g_dormcap * sizeof(NatDorm));
+    }
+    g_dorm[g_ndorm].sid = sid; g_dorm[g_ndorm].n64 = n64; g_dorm[g_ndorm].host = host; g_dorm[g_ndorm].gen = 0;
+    g_ndorm++;
+}
+/* the dormant view of record type `sid` at `n64`: its host, taken out of the dormant list (NULL when there is none) */
+static void *dorm_take(s32 sid, u32 n64)
+{
+    for (u32 i = 0; i < g_ndorm; i++) {
+        if (g_dorm[i].sid == sid && g_dorm[i].n64 == n64) {
+            void *host = g_dorm[i].host;
+            g_dorm[i] = g_dorm[--g_ndorm];
+            return host;
+        }
+    }
+    return NULL;
 }
 
 static void mem_read_bytes(u32 phys, u8 *dst, u32 len);          /* live mode: the bytes the game would read (members, runs, residue) */
@@ -605,19 +673,37 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     const NatObj *old = obj_find(phys);
     *fresh = 0;
     if (old && PHYS(old->n64) == phys && old->sid == sid) return old->host;
+    u8 *pre_live = NULL;
+    if (old && g_live && g_snap && PHYS(old->n64) == phys) {
+        /* another view of the same bytes stands there: the new view's bytes are read through it, its members go to the image and it turns dormant */
+        u32 at = (u32)(old - g_obj);
+        u32 want = st->heap_size ? st->span : st->n64_size;
+        if (phys + want > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
+        pre_live = malloc(want ? want : 1);
+        mem_read_bytes(phys, pre_live, want);
+        exp_struct(old->sid, g_snap + phys, (const u8 *)old->host, phys, 1);
+        dorm_push(old->sid, old->n64, old->host);
+        memmove(&g_obj[at], &g_obj[at + 1], (size_t)(g_nobj - 1 - at) * sizeof(NatObj));
+        g_nobj--;
+        old = obj_find(phys);
+    }
     if (old) pp_fault("nat_obj_at: overlaps a live object", n64);
     u32 size = st->heap_size ? st->span : st->n64_size;      /* a record of a heap block claims the bytes its members map, not the block */
     if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
     {   /* the live bytes are taken before the claim moves the homes of the members that lie inside the range */
         u8 *live = NULL;
-        if (g_live && g_snap) { live = malloc(size ? size : 1); mem_read_bytes(phys, live, size); }
-        u8 *host = arena_take(st->native_size);
-        ((u32 *)(host - ARENA_PFX))[0] = ARENA_MAGIC;
-        ((u32 *)(host - ARENA_PFX))[1] = n64;
+        if (pre_live) live = pre_live;
+        else if (g_live && g_snap) { live = malloc(size ? size : 1); mem_read_bytes(phys, live, size); }
+        u8 *host = (u8 *)dorm_take(sid, n64);          /* a view made earlier is read again in place: the pointers that name it stay good */
+        int again = host != NULL;
+        if (!again) {
+            host = arena_take(st->native_size);
+            ((u32 *)(host - ARENA_PFX))[0] = ARENA_MAGIC;
+            ((u32 *)(host - ARENA_PFX))[1] = n64;
+        }
         if (g_nobj == g_objcap) {
             g_objcap = g_objcap ? g_objcap * 2 : 256;
             g_obj = realloc(g_obj, g_objcap * sizeof(NatObj));
-            g_byhost = realloc(g_byhost, g_objcap * sizeof(HostEnt));
         }
         u32 pos = g_nobj;                              /* the table stays sorted by N64 address */
         if (pos && PHYS(g_obj[pos - 1].n64) > phys) {
@@ -628,7 +714,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
         }
         g_obj[pos].n64 = n64; g_obj[pos].size = size; g_obj[pos].sid = sid; g_obj[pos].host = host;
         g_nobj++;
-        host_index_add(host, n64);
+        if (!again) host_index_add(host, n64);
         own_mark(phys, size);
         *fresh = 1;
         nat_stats.heap_objects++;
@@ -649,6 +735,54 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     }
 }
 
+/* A typed pointer names a record type that another object of the address does not have (the control record a level object points at is a VenueSceneRef to one caller and an
+ * AnimCtl to another): the pointer gets the dormant view of the target type, read from the bytes the active object holds now. A caller that asks for the view by address
+ * (nat_obj_at) gets it read again. */
+static u32 g_dorm_gen;
+static void *dorm_view(s32 sid, u32 n64)
+{
+    u32 phys = PHYS(n64);
+    const NatObj *old = obj_find(phys);
+    const NatStruct *st = &nat_structs[sid];
+    u32 size = st->heap_size ? st->span : st->n64_size;
+    u8 *host = NULL;
+    u8 *live;
+    if (!g_arena) g_arena = calloc(NAT_ARENA_SIZE, 1);
+    if (!g_draining) g_dorm_gen++;                  /* a new import round: a view read in this round is not read again (pointers in a cycle) */
+    for (u32 i = 0; i < g_ndorm; i++)
+        if (g_dorm[i].sid == sid && g_dorm[i].n64 == n64) {
+            if (g_dorm[i].gen == g_dorm_gen) return g_dorm[i].host;
+            host = g_dorm[i].host;
+            g_dorm[i].gen = g_dorm_gen;
+            break;
+        }
+    if (old && PHYS(old->n64) == phys)
+        exp_struct(old->sid, g_snap + phys, (const u8 *)old->host, phys, 1);
+    if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
+    if (!host) {
+        host = arena_take(st->native_size);
+        ((u32 *)(host - ARENA_PFX))[0] = ARENA_MAGIC;
+        ((u32 *)(host - ARENA_PFX))[1] = n64;
+        host_index_add(host, n64);
+        dorm_push(sid, n64, host);
+        g_dorm[g_ndorm - 1].gen = g_dorm_gen;
+    }
+    live = malloc(size ? size : 1);
+    mem_read_bytes(phys, live, size);
+    if (g_npend == g_pendcap) { g_pendcap = g_pendcap ? g_pendcap * 2 : 256; g_pend = realloc(g_pend, g_pendcap * sizeof(Pend)); }
+    g_pend[g_npend].sid = sid; g_pend[g_npend].phys = phys; g_pend[g_npend].host = host; g_pend[g_npend].bytes = live; g_npend++;
+    if (!g_draining) {
+        g_draining = 1;
+        while (g_npend) {
+            Pend q = g_pend[--g_npend];
+            imp_struct(q.sid, q.bytes ? q.bytes : g_snap + q.phys, q.host, q.phys, 1);
+            free(q.bytes);
+        }
+        g_draining = 0;
+    }
+    return host;
+}
+
 void *nat_obj_at(s32 sid, u32 n64)
 {
     int fresh;
@@ -662,6 +796,7 @@ u32 nat_obj_n64(const void *p)
         if (pfx[0] == ARENA_MAGIC) {
             const NatObj *o = obj_find(PHYS(pfx[1]));
             if (o && o->host == p) return o->n64;
+            if (dorm_of_host(p)) return pfx[1];
         }
     }
     return 0;
@@ -677,23 +812,35 @@ void *nat_obj_new(s32 sid, u32 n64)
     return h;
 }
 
+/* the block of a record goes: the object at its address and every dormant view of that address */
 void nat_obj_free(const void *host)
 {
     u32 n64 = nat_obj_n64(host);
     if (!n64) return;
     u32 phys = PHYS(n64);
+    for (u32 i = 0; i < g_ndorm; ) {
+        if (g_dorm[i].n64 == n64) {
+            void *dh = g_dorm[i].host;
+            s32 dsid = g_dorm[i].sid;
+            g_dorm[i] = g_dorm[--g_ndorm];
+            host_index_del(dh);
+            ((u32 *)((u8 *)dh - ARENA_PFX))[0] = 0;
+            if (g_live) arena_give(dh, nat_structs[dsid].native_size);
+        } else i++;
+    }
     u32 lo = 0, hi = g_nobj;
     while (lo < hi) {
         u32 mid = (lo + hi) / 2;
         if (PHYS(g_obj[mid].n64) < phys) lo = mid + 1; else hi = mid;
     }
-    if (lo >= g_nobj || g_obj[lo].host != host) return;
+    if (lo >= g_nobj || PHYS(g_obj[lo].n64) != phys) return;
+    void *ah = g_obj[lo].host;
     s32 sid = g_obj[lo].sid;
-    host_index_del(host);
+    host_index_del(ah);
     memmove(&g_obj[lo], &g_obj[lo + 1], (size_t)(g_nobj - 1 - lo) * sizeof(NatObj));
     g_nobj--;
-    ((u32 *)((u8 *)host - ARENA_PFX))[0] = 0;
-    if (g_live) arena_give((void *)host, nat_structs[sid].native_size);   /* the harness keeps the memory readable as it was */
+    ((u32 *)((u8 *)ah - ARENA_PFX))[0] = 0;
+    if (g_live) arena_give(ah, nat_structs[sid].native_size);   /* the harness keeps the memory readable as it was */
 }
 
 static u8 *g_scr;
@@ -713,13 +860,18 @@ static int home_in_struct(const NatStruct *s, u8 *eh, u32 elem_phys, u32 pa, Hom
             if (pa >= st && pa < st + m->count) { h->host = eh + m->native_off; h->m = m; h->start = st; h->kind = NAT_BYTES; h->width = 1; h->count = m->count; return 1; }
             continue;
         }
-        for (u32 k = 0; k < m->count; k++) {
-            u32 st = elem_phys + m->n64_off + k * m->es;
+        {   /* the element of an array member that holds pa: its index is a division, not a walk */
+            u32 st0 = elem_phys + m->n64_off;
+            u32 k;
+            u32 st;
+            if (pa < st0) continue;
+            k = m->es ? (pa - st0) / m->es : 0;
+            if (k >= m->count) continue;
+            st = st0 + k * m->es;
             if (pa >= st && pa < st + m->width) {
                 h->host = eh + m->native_off + (size_t)k * host_size_of(m); h->m = m; h->start = st; h->kind = m->kind; h->width = m->width; h->count = 1;
                 return 1;
             }
-            if (st > pa) break;
         }
     }
     return 0;
@@ -1371,3 +1523,25 @@ void nat_mem_snapshot(u8 *dst)
 /* kept for the registry (pp_run_port): in live mode a cell is synchronised whenever its word is touched, so a call has nothing to flush */
 u64 nat_cells_mark(void) { return 0; }
 void nat_cells_flush(u64 mark) { (void)mark; }
+
+/* DBGSEGV (debug aid) */
+static void dbg_segv(int sig, siginfo_t *si, void *ctx)
+{
+    void *bt[40];
+    int n = backtrace(bt, 40);
+    (void)sig; (void)ctx;
+    fprintf(stderr, "SEGV at %p\n", si->si_addr);
+    backtrace_symbols_fd(bt, n, 2);
+    _exit(139);
+}
+__attribute__((constructor)) static void dbg_segv_init(void)
+{
+    if (getenv("DBG_SEGV")) {
+        struct sigaction sa;
+        memset(&sa, 0, sizeof sa);
+        sa.sa_sigaction = dbg_segv;
+        sa.sa_flags = SA_SIGINFO;
+        sigaction(SIGSEGV, &sa, NULL);
+        sigaction(SIGBUS, &sa, NULL);
+    }
+}

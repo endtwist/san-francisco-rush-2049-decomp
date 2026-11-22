@@ -145,6 +145,7 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
     int cr_pushed = pp_cr_enter(p, args, pp_cur_nargs);
 #endif
     u64 cell_mark = (gc_mem_ops && nat_cells_mark) ? nat_cells_mark() : 0;
+    if (!p->fn) pp_fault(p->name ? p->name : "port without a function", p->addr);
     PPRet r = p->fn(args);
     if (gc_mem_ops && nat_cells_flush) nat_cells_flush(cell_mark);
 #ifdef PP_CALLREC
