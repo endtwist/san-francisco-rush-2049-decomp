@@ -31,6 +31,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#undef heap_free
+void heap_free(u32 address, s32 tag);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);

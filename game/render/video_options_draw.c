@@ -23,6 +23,10 @@
 #include "native/nat_bounds.h"
 #include "../audio/nat_frame.h"
 #include "rom_calls.h"
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 #undef mat3_tilt_x

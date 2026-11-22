@@ -26,6 +26,8 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+#undef heap_free
+void heap_free(u32 address, s32 tag);
 s32 pp_pak_err_map(s32 error);
 #undef pak_note_delete      /* rom_calls.h: the registry call macro of this function */
 

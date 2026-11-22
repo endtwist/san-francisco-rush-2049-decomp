@@ -24,6 +24,8 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "nat_frame.h"
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
 #undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 #undef mat3_tilt_x

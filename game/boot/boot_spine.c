@@ -31,6 +31,11 @@
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
+void pp_res_slot_type_init(s32 arg0);
+void pp_race_clock_preset(s32 t);
+#undef ui_frame_draw
+void ui_frame_draw(s32 arg0);
+void pp_heap_free_locked(u32 address);
 u32 pp_heap_block_size(u32 address);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 void pp_res_load(s32 index);
@@ -215,7 +220,7 @@ s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
     if (n < 0) gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
                         rom, dst, rom);
     ST(outptr, dst + (u32)n);
-    if (alloc) heap_free_locked(work);
+    if (alloc) pp_heap_free_locked(work);
     rom_osInvalICache(dst, n);
     (void)fp;
     return (s32)(LD(outptr) - dst);
@@ -419,7 +424,7 @@ void bsp_sim_thread(u32 arg)
     rom_osCreateMesgQueue(q, 0x8017A4B8u, 8);
     pad_init();
     pp_st_u16(0x801525F0u, 0);
-    race_clock_preset(0);
+    pp_race_clock_preset(0);
     osScAddClient(0x8002E8E8u, fp + 0x38, q);
     for (;;) {
         rom_osRecvMesg(q, fp + 0x34, 1);
@@ -469,7 +474,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
                                    : (u32)heap_alloc(arena, size);
         pp_st_u32(s + 0xC, p);
         pp_st_u32(s + 8, pp_heap_block_size(pp_ld_u32(s + 0xC)));
-        res_slot_type_init(i);
+        pp_res_slot_type_init(i);
         slot = i;
         break;
     }

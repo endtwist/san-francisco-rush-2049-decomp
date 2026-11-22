@@ -12,12 +12,13 @@
 #include "native/nat.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
+s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 
 s32 pp_ghost_slot_bind_back_select(PakEntrySlot *h);
 
 s32 pp_ghost_slot_bind_back_select(PakEntrySlot *h)
 {
-    return ghost_slot_bind(nat_map_n64(h), 1, 1);
+    return pp_ghost_slot_bind(h, 1, 1);
 }
 
 PPRet pp_thunk_ghost_slot_bind_back_select(const PPArg *a)

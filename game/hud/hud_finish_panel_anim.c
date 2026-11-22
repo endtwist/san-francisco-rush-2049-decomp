@@ -23,6 +23,9 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+void pp_text_color_set(s32 mode);
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
@@ -104,11 +107,11 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         if (NAT_AT(game_car, NAT_AT(cars, i).slot_7C6).place_locked_EF == 1)
             finished++;
     }
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify = 1;
     justify_v = 1;
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(10);
+    pp_text_font_set(10);
     rom_osSendMesg(lock, 0, 0);
 
     n = nplayers;
@@ -120,7 +123,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
 
             rumble_box[4] = ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1);
         }
-        text_color_set(0x16);
+        pp_text_color_set(0x16);
         me = slots_80143F54_s1[0].player;
         if (NAT_AT(cars, NAT_AT(cars, me).slot_7C6).kind == 1) {
             const RdlArg args[] = { ARG_END };
@@ -138,7 +141,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, line_addr);
     }
 
-    text_color_set(1);
+    pp_text_color_set(1);
     n = nplayers;
     for (i = 0; i < n; i++) {
         const HudAnchorRow *anchor;
@@ -215,7 +218,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         text_draw_wrapped((s32)(s16)x, (s32)(s16)y, 0xA0, 0x6E, -1, 0, line_addr);
         n = nplayers;
     }
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
     nat_local_release(time_text);

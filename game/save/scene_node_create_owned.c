@@ -19,6 +19,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef scene_node_create
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 
 #undef scene_node_create_owned   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 

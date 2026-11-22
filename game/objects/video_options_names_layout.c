@@ -19,6 +19,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+s32 pp_text_font_set(s32 selection);
 
 void pp_video_options_names_layout(void);
 
@@ -34,7 +35,7 @@ void pp_video_options_names_layout(void)
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, sizeof buf, 0x38, 0);
     rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
-    text_font_set(11);
+    pp_text_font_set(11);
     rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
     for (i = 0; i < 4; i++) {
         u32 v;

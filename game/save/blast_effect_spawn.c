@@ -29,6 +29,12 @@
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#undef scene_node_create
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+#undef scene_node_free
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
+#undef effect_node_alloc
+EffectNode * effect_node_alloc(void);
 #undef mat3_copy
 void mat3_copy(const f32 *src, f32 *dst);
 void pp_car_explosion_spawn(s16 car);

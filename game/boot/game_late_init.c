@@ -24,6 +24,12 @@
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "rom_calls.h"
+#undef heap_free
+void heap_free(u32 address, s32 tag);
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+#undef hud_obj_pool_init
+void hud_obj_pool_init(void);
+void pp_player_state_set(s32 player, s32 value);
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void pp_heap_system_init(u16 count, u16 a);
 
@@ -76,13 +82,13 @@ void pp_game_late_init(void)
     pp_viewport_setup(boot_info_word(), vi_mode_index(), video.width, video.height);
     buffer_a = (u32)heap_alloc(0, FRAME_BUFFER_BYTES);
     gfx.dl_buffer = buffer_a;
-    heap_block_use_count_adjust(buffer_a, 0);
+    pp_heap_block_use_count_adjust(buffer_a, 0);
     buffer_b = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
     unk_80156CBC.unk_30 = buffer_b;                          /* taskrec[2].framebuffer */
-    heap_block_use_count_adjust(buffer_b, 0);
+    pp_heap_block_use_count_adjust(buffer_b, 0);
     buffer_c = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
     unk_80157240 = buffer_c;
-    heap_block_use_count_adjust(buffer_c, 0);
+    pp_heap_block_use_count_adjust(buffer_c, 0);
     gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
     unk_80156CBC.unk_30 = (unk_80156CBC.unk_30 + 32) & ~63u;
     unk_80157240 = (unk_80157240 + 32) & ~63u;
@@ -114,7 +120,7 @@ void pp_game_late_init(void)
                 }
         }
     input_and_ctrl_configs_reset();
-    player_state_set(-1, 0);
+    pp_player_state_set(-1, 0);
     options_defaults_init();
     viTickStart();
     if (!unk_801147C0)

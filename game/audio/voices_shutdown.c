@@ -12,6 +12,8 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
+#undef heap_free
+void heap_free(u32 address, s32 tag);
 
 void pp_voices_shutdown(void);
 

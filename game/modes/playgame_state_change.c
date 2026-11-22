@@ -35,6 +35,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
+s8 pp_text_spacing_set(s8 value);
 #undef heap_alloc_at
 #undef heap_free
 #undef player_cleanup_slots
@@ -239,7 +240,7 @@ static s32 pp_text_font_set(s32 selection)
         pp_text_font_tables_refresh(old != selection);
     }
     if (selection == 0)
-        text_spacing_set(1);
+        pp_text_spacing_set(1);
     return old;
 }
 

@@ -12,6 +12,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef scene_node_create
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 

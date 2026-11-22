@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 
@@ -32,7 +33,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         snd_buffers.listener_count = numA;
         block = (u32)heap_alloc(0, (s32)((u32)snd_buffers.listener_count * 60u));
         snd_buffers.listener = (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, block);
-        heap_block_use_count_adjust(block, 0);
+        pp_heap_block_use_count_adjust(block, 0);
         for (i = 0; i < snd_buffers.listener_count; i++) {
             heap_800C84FC_320 *rec = (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, block + (u32)i * 60u);
 
@@ -43,7 +44,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         snd_buffers.voice_manager_count = numB;
         block = (u32)heap_alloc(0, (s32)((u32)snd_buffers.voice_manager_count * 44u));
         snd_buffers.voice_manager = (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, block);
-        heap_block_use_count_adjust(block, 0);
+        pp_heap_block_use_count_adjust(block, 0);
         for (i = 0; i < snd_buffers.voice_manager_count; i++) {
             heap_800C84FC_2816 *rec = (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, block + (u32)i * 44u);
 

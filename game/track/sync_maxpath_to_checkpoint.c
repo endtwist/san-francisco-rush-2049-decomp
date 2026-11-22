@@ -17,6 +17,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+#undef heap_alloc_at
+u32 heap_alloc_at(u32 addr, u32 size);
 
 #undef sync_maxpath_to_checkpoint /* rom_calls.h: the registry call macro of this function */
 
@@ -36,7 +39,7 @@ static void load_overlay_a(void)
     if (pp_ovl_flag_a != 0)
         return;
     block = heap_alloc_at(OVL_A_START, (s32)(OVL_A_END - OVL_A_START));
-    heap_block_use_count_adjust(block, 0);
+    pp_heap_block_use_count_adjust(block, 0);
     inflate_decompress(nat_peek_u32(OVL_ROM_TABLE), OVL_A_START, 1);
     rom_bzero(OVL_A_BSS_START, (s32)(OVL_A_BSS_END - OVL_A_BSS_START));
     pp_ovl_flag_a = 1;

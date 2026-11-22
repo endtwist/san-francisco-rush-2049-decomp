@@ -30,6 +30,10 @@
 #include "native/nat_str.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
+#undef heap_free
+void heap_free(u32 address, s32 tag);
+#undef pak_note_delete
+void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_block_size(u32 address);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
@@ -106,7 +110,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
 
                         ghost_record_insert(nat_map_n64(older), nat_map_n64(older) + 0x58);
                         if (link->entry->note != NULL)
-                            pak_note_delete(nat_map_n64(link->entry->note));
+                            pak_note_delete(link->entry->note);
                     }
                     break;
                 }

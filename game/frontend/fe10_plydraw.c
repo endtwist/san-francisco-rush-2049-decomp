@@ -19,6 +19,9 @@
 #include "native/nat_idx.h"
 #include <math.h>
 #include <string.h>
+#undef scene_node_hide
+#undef scene_node_show
+#undef scene_node_color_set
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);

@@ -22,6 +22,13 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
+s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
+void pp_sndVolume(u8 channel, u16 duration, u8 mode);
+void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
+void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
+void pp_res_slot_activate(s32 index);
+void pp_voices_init(s32 count);
 
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
 
@@ -54,8 +61,8 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         rom_race_load_slots_reset();
         for (k = 0; k < 3; k++) {
             s32 slot = res_request(6 + k, 0, 0, 0, 0);
-            res_slot_activate(slot);
-            res_debug_hook(slot, 0, 0);
+            pp_res_slot_activate(slot);
+            pp_res_debug_hook(slot, 0, 0);
             *destination[k] = NAT_AT(arr_80156D38, slot).p0C;
         }
         audio_801525FC.sample_bank_rom_offset = SAMPLE_BANK_ROM_OFFSET;
@@ -69,16 +76,16 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         for (k = 0; k != 4; k++)
             sndPopGroup();
         sndQuit();
-        snd_reinit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
+        pp_snd_reinit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
     } else {
-        sndInit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
+        pp_sndInit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
         audio.initialized = 1;
     }
     for (k = 0; k < GROUP_ROWS; k++)
         sndPushGroup(unk_80152464, song_table[FIRST_GROUP_ROW + k].group_id, audio_801525FC.sample_bank_rom_offset, unk_80152690, unk_801526D8.unk_0);
-    sndVolume(0x7F, 0, 0xFF);
-    sndMasterVolume(0x7F, 0, 1, 1);
-    voices_init(a1);
+    pp_sndVolume(0x7F, 0, 0xFF);
+    pp_sndMasterVolume(0x7F, 0, 1, 1);
+    pp_voices_init(a1);
     music.song_handle = -1;
 }
 

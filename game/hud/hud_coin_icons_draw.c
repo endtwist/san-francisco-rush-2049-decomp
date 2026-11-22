@@ -19,6 +19,15 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+void pp_text_color_set(s32 mode);
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
+#undef scene_node_create
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
 #undef mat3_rotate_y
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 #undef mat3_scale
@@ -55,9 +64,9 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
     memset(text, 0, sizeof text);
     xy_addr = nat_frame_local(xy, sizeof xy, FRAME_SIZE, XY_OFF);
     text_addr = nat_frame_local(text, sizeof text, FRAME_SIZE, TEXT_OFF);
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(nplayers == 1 ? 10 : 12);
+    pp_text_font_set(nplayers == 1 ? 10 : 12);
     rom_osSendMesg(lock, 0, 0);
     justify = 0;
     justify_v = 1;
@@ -97,9 +106,9 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     const RdlArg count_args[] = { { 'i', { .i = (s32)player_coin_count(p, k + 1) } }, { 0, { .i = 0 } } };
 
                     pp_text_sprintf(text, &hud_text[TEXT_FMT_COIN_COUNT], count_args);
-                    text_color_set(0);
+                    pp_text_color_set(0);
                     text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), text_addr);
-                    text_color_set(1);
+                    pp_text_color_set(1);
                     text_draw(x, y, text_addr);
                 } else {
                     scene_node_hide((u32)(s32)icon->handle, 1, 15);
@@ -109,7 +118,7 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
         justify = 0;
     }
     justify_v = 3;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     nat_local_release(xy);
     nat_local_release(text);
     return 1;

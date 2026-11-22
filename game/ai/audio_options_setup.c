@@ -31,6 +31,12 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#undef scene_node_create
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+#undef controller_and_player_input_clear
+void controller_and_player_input_clear(void);
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+void pp_music_start_selected(s32 mode);
 #undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 #undef mat3_tilt_x
@@ -182,12 +188,12 @@ void pp_audio_options_setup(void)
         pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D0, 1, 0);
         n = audio_options.song;
         if (n < 12) {
-            sync_entry_register(n, 1);
+            pp_sync_entry_register(n, 1);
         } else if (n == 12) {
             if (gstate & AUDIO_DEBUG_MASK)
-                sync_entry_register(6, 1);
+                pp_sync_entry_register(6, 1);
             else
-                music_start_selected(0);
+                pp_music_start_selected(0);
         }
     }
     audio_options.open = 1;

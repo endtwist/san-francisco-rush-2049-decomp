@@ -18,6 +18,12 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
+#undef car_model_texture_get
+u16 car_model_texture_get(s16 car, u8 part);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);

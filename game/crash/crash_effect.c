@@ -31,6 +31,13 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 #include "crash/crash.h"
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
+#undef scene_node_show
+void scene_node_show(s32 node, s32 mode, u32 views);
+#undef scene_node_create
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+void pp_car_wheel_fx_spawn(s16 idx, u32 type);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 #undef crash_effect_spawn
@@ -134,7 +141,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
     first = 1;
     spread = type < 6 ? 2.25f : 0.75f;
     if (alt != 0) {
-        car_wheel_fx_spawn(slot, type);
+        pp_car_wheel_fx_spawn(slot, type);
         return;
     }
     if (type == 5) {

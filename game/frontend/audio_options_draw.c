@@ -20,6 +20,8 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
+#undef screen_fade_set
+void screen_fade_set(f32 amount);
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);

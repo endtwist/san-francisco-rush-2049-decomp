@@ -29,6 +29,8 @@
 #include "native/nat_thunk.h"
 #include "render/scene_native.h"
 #include "rom_calls.h"
+#undef scene_node_create_for_views
+s32 scene_node_create_for_views(s32 parent, s32 model, s16 view, s32 mask, s32 flags);
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 /* rom_calls.h: the registry calls of the callees that are converted; they are called directly here */
 #undef scene_node_hide

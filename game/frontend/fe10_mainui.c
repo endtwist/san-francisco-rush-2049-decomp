@@ -23,6 +23,12 @@
 #include "native/nat_idx.h"
 #include <math.h>
 #include <string.h>
+#undef scene_node_hide
+#undef scene_node_show
+#undef mat3_copy
+#undef scene_node_create
+#undef scene_node_free
+#undef RemoveBlit
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);

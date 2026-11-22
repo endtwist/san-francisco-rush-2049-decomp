@@ -21,6 +21,8 @@
 #include "native/nat_buf.h"
 #include "car_native.h"
 #include "rom_calls.h"
+#undef scene_node_hide
+void scene_node_hide(s32 node, s32 mode, u32 views);
 s32 pp_visual_show_set(s32 flag, u32 obj);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 

@@ -16,6 +16,8 @@
 #include "native/nat_host.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#undef heap_free
+void heap_free(u32 address, s32 tag);
 #undef res_slot_release   /* rom_calls.h: the registry call macro of this function */
 
 extern void (*race_load_spin_hook)(void);
