@@ -1,6 +1,6 @@
 /*
  * snd_pool_find_curve — MusyX: finds a curve by id in the curve table (table
- * 1) of a resource pool, using snd_pool_find().
+ * 1) of a resource pool, using snd_pool_find.
  *
  * ROM: 0x80014E90 (44 bytes)
  */

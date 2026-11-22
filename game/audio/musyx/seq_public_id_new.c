@@ -2,7 +2,7 @@
  * seq_public_id_new — MusyX sequencer: gives a sequence instance its public
  * id.
  *
- * Takes the next value of the 31-bit counter at 0x8004BE84 that no running
+ * Takes the next value of the 31-bit counter at seq.public_id_counter that no running
  * instance uses, stores it as the instance `slot`'s identifier and returns
  * it.
  *

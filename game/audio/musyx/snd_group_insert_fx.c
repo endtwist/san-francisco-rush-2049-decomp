@@ -1,7 +1,7 @@
 /*
  * snd_group_insert_fx — MusyX: registers an SFX group's FX table.
  *
- * Reads the entry count from the start of `data` and calls dataInsertFX()
+ * Reads the entry count from the start of `data` and calls dataInsertFX
  * with the entries that follow the 4-byte header.
  *
  * ROM: 0x80015318 (48 bytes)

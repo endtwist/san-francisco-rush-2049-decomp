@@ -1,7 +1,7 @@
 /*
  * hwExit — MusyX hardware layer: shuts the audio hardware side down.
  *
- * If the engine is running (flag 0x8002C630), removes the frame callback,
+ * If the engine is running (flag snd_engine.initialized), removes the frame callback,
  * waits for the audio task and the pending DMA list, then frees the delay
  * buffer, the codebook and sample caches and the voice array.
  *

@@ -2,7 +2,7 @@
  * sndQuit — MusyX API: shuts the sound engine down.
  *
  * If the engine is running, calls pp_hwExit() and pp_s3dExit() and marks it
- * inactive (0x8002C630).
+ * inactive (snd_engine.initialized).
  *
  * ROM: 0x800109C0 (64 bytes)
  */

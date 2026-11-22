@@ -3,9 +3,9 @@
  *
  * Creates the AI event queue (0x800381F8, 4 messages) and registers it for
  * OS_EVENT_AI, sets the DAC rate with pp_osAiSetFrequency(*frequency) and
- * writes the rate actually obtained both to 0x8003828C and back through
+ * writes the rate actually obtained both to hw.ai_sample_rate and back through
  * `frequency`. Then allocates a 1 KB stack through the allocation callback
- * (0x80038018) and creates and starts hw_ai_thread at priority 122.
+ * (hw.alloc_fn) and creates and starts hw_ai_thread at priority 122.
  *
  * ROM: 0x80010C68 (212 bytes)
  * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)

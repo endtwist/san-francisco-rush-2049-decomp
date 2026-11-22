@@ -2,9 +2,9 @@
  * hw_frame_callback_install — MusyX hardware layer: registers the per-frame
  * callback.
  *
- * Resets the frame state (0x80038360 = 0xFFFF, 0x80038020 and 0x80038024 =
+ * Resets the frame state (hw.last_built_index = 0xFFFF, hw.frame_hook and hw.pre_frame_hook =
  * 0) and registers snd_audio_frame (0x80013DEC) through the registration
- * callback stored at 0x80038008.
+ * callback stored at hw.frame_callback_install_fn.
  *
  * ROM: 0x800140F8 (72 bytes)
  * dc-direct: 0x8010FC60=memory/audio_frame_callback_set.c   (the service hook: musyx_hooks.h)

@@ -3,9 +3,9 @@
  * the caches behind it.
  *
  * Works out how many requests a frame can need from the voice count, the
- * rate and the frame length (the 0x80038290 flag changes the frame length),
+ * rate and the frame length (the hw.ai_ring_24 flag changes the frame length),
  * allocates the 12-byte request records (twice that count), creates the DMA
- * completion queue (0x800382B0) and clears the busy flag (0x800382CC). Then
+ * completion queue (0x800382B0) and clears the busy flag (hw.dma_busy). Then
  * initialises the codebook cache with one node per request and the sample
  * cache from a per-mode line count times the voice count.
  *

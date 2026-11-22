@@ -6,7 +6,7 @@
  * `commands` to the host mixer as an AudioTask (nat_audio_task_submit; the
  * RSP microcode task, its boot / code / data sections, the cache write-back
  * and the scheduler hand-off of the original have no native counterpart)
- * and sets the task-pending flag 0x800382CD.
+ * and sets the task-pending flag hw.task_pending.
  *
  * ROM: 0x80011910 (208 bytes)
  */

@@ -1,6 +1,6 @@
 /*
  * snd_pool_find_keymap — MusyX: finds a keymap by id in the keymap table
- * (table 2) of a resource pool, using snd_pool_find().
+ * (table 2) of a resource pool, using snd_pool_find.
  *
  * ROM: 0x80014EBC (44 bytes)
  */

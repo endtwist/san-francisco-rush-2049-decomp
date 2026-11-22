@@ -1,7 +1,7 @@
 /*
  * sndPopGroup — MusyX API: unloads the most recently pushed sound group.
  *
- * If the engine is running and the group stack (count 0x80038390) is not
+ * If the engine is running and the group stack (count snd_group_stack.count) is not
  * empty, pops the group and removes its macros, sample directory, curves,
  * keymaps and layers, plus its FX table if it is an SFX group (type 1).
  * Returns 1 if a group was popped, otherwise 0.

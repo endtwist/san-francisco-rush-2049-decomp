@@ -239,13 +239,14 @@ void pp_macHandle(VoiceState *v)
         /* run macro commands */
         count = 0;
         for (;;) {
-            u32 n = (u32)count + 1, pc, op;
+            u32 n = (u32)count + 1, op;
+            const u8 *stream;
             count = (u8)n;
             if ((n & 0xFF) >= 0x21)
                 break;
-            pc = v->current04;
-            cmd.unk_0 = mx_ld_u32(pc);
-            cmd.unk_4 = mx_ld_u32(v->current04 + 4);
+            stream = mxr_ptr(v->current04);
+            cmd.unk_0 = stream != NULL ? mxr_be32(stream) : 0;
+            cmd.unk_4 = stream != NULL ? mxr_be32(stream + 4) : 0;
             v->current04 += 8;
             op = cmd.unk_0 & 0x7F;
             if (op < 0x72 && handler(v, op) != 0)

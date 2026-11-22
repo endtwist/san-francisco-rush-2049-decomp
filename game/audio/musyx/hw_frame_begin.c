@@ -1,9 +1,9 @@
 /*
  * hw_frame_begin — MusyX hardware layer: starts building a new audio frame.
  *
- * Picks the frame buffer for the current buffer index (byte 0x8003829E) and
- * its block counter, resets the record allocation cursors (0x80038030,
- * 0x80038034) to the first command of that buffer and zeroes the block
+ * Picks the frame buffer for the current buffer index (byte hw.sfd_buffer_index) and
+ * its block counter, resets the record allocation cursors (hw.cmd_cursor,
+ * hw.cmd_cursor_aligned) to the first command of that buffer and zeroes the block
  * counter and the first block's command count.
  *
  * ROM: 0x80013964 (112 bytes)

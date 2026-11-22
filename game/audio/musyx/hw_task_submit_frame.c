@@ -1,6 +1,6 @@
 /*
  * hw_task_submit_frame — MusyX hardware layer: submits the current frame
- * buffer (0x800382D0) with its block count as an audio task.
+ * buffer (hw.sfd_current) with its block count as an audio task.
  *
  * ROM: 0x800119E0 (48 bytes)
  */

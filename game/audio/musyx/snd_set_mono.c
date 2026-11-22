@@ -1,5 +1,5 @@
 /*
- * snd_set_mono — MusyX API: stores the output mode byte (0x8004F2F8);
+ * snd_set_mono — MusyX API: stores the output mode byte (synth.mono);
  * non-zero selects mono, which makes the voice update force centre pan and
  * surround pan 0.
  *

@@ -11,7 +11,7 @@
  * and builds subframes (hw_subframe_process, 192 frames each, at most the
  * number a frame holds) from the last built buffer up to the play position,
  * wrapping around the ring, starts the DMA list and counts the buffers down
- * in 0x80038362. It then flushes the stream buffers, switches to the other
+ * in hw.frame_callback_drain. It then flushes the stream buffers, switches to the other
  * frame command buffer, waits for the previous audio task, submits the new
  * one with pp_hw_task_submit_frame() and runs pp_streamHandle(). Finally it leaves
  * the critical section.

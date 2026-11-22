@@ -1,6 +1,6 @@
 /*
  * snd_pool_find_layer — MusyX: finds a layer by id in the layer table (table
- * 3) of a resource pool, using snd_pool_find().
+ * 3) of a resource pool, using snd_pool_find.
  *
  * ROM: 0x80014EE8 (44 bytes)
  */

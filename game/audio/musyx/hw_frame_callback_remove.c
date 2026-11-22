@@ -2,10 +2,10 @@
  * hw_frame_callback_remove — MusyX hardware layer: unregisters the per-frame
  * callback.
  *
- * Sets the counter at 0x80038362 to the AI buffer count (0x80038292) and
+ * Sets the counter at hw.frame_callback_drain to the AI buffer count (hw.ai_buffer_count) and
  * waits (pp_spin() lets the other threads run) for the audio thread to count
  * it down to 0, then removes snd_audio_frame (0x80013DEC) through the
- * callback at 0x8003800C.
+ * callback at hw.frame_callback_remove_fn.
  *
  * ROM: 0x80014140 (88 bytes)
  * dc-direct: 0x8010FC70=memory/audio_frame_callback_clear.c   (the service hook: musyx_hooks.h)

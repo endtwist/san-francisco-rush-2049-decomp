@@ -1,10 +1,10 @@
 /*
  * seqHandle — MusyX sequencer: per-tick update of all playing sequences.
  *
- * Does nothing until the engine is configured (0x8004F808 non-zero). For
+ * Does nothing until the engine is configured (synth.frame_samples non-zero). For
  * each of the 8 instances with its play flag set it makes that instance
- * current (context pointer 0x8004BE80, index 0x8004BE78, fade-out state
- * 0x8004BE7C) and runs one step: tempo track, tick rate, master time,
+ * current (context pointer seq.current_context, index seq.current_index, fade-out state
+ * seq.current_fade_out_active) and runs one step: tempo track, tick rate, master time,
  * pattern list, track events, pitch bend and modulation streams, track time
  * and note key-offs, then frees the notes whose voices have ended. An
  * instance whose pattern list, track events and key-offs all report nothing

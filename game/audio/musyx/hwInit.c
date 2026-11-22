@@ -1,12 +1,12 @@
 /*
  * hwInit — MusyX hardware layer: starts the audio hardware side.
  *
- * Clears the AI pause flag (0x80038291), creates the engine lock
- * (hw_lock_init), records flag bit 0x100000 of `flags` in 0x80038290 (it
+ * Clears the AI pause flag (hw.ai_paused), creates the engine lock
+ * (hw_lock_init), records flag bit 0x100000 of `flags` in hw.ai_ring_24 (it
  * picks 24 instead of 16 AI buffers in hw_ai_thread and the DMA list sizing
  * in hw_dma_init), starts the AI driver for `frequency` (hw_ai_init rewrites
  * it to the rate the hardware actually runs at) and then runs
- * hw_init_common() with the mode derived from `flags`. Always returns 0.
+ * hw_init_common with the mode derived from `flags`. Always returns 0.
  *
  * ROM: 0x800143C0 (116 bytes)
  */

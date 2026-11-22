@@ -2,7 +2,7 @@
  * hw_ai_set_frequency — MusyX hardware layer: changes the DAC rate.
  *
  * Calls pp_osAiSetFrequency(*frequency), stores the rate actually obtained at
- * 0x8003828C and writes it back through `frequency`.
+ * hw.ai_sample_rate and writes it back through `frequency`.
  *
  * ROM: 0x80010D3C (56 bytes)
  */

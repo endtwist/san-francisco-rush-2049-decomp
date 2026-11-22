@@ -5,7 +5,7 @@
  * rate in the low 24 bits (0xFFFFFFFF means key 64 at 22050 Hz). The rate is
  * scaled by a per-semitone ratio from the tables at 0x8002C640 (key above
  * the root) or 0x8002C840 (below), then converted to a Q12 step against the
- * output rate (the s32 at 0x8004F800), as pp_hwFrq2Pitch() does.
+ * output rate (the s32 at synth.mixer_rate), as pp_hwFrq2Pitch() does.
  *
  * ROM: 0x8001E50C (380 bytes)
  */

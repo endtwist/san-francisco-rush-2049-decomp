@@ -3,7 +3,7 @@
  * pitch step.
  *
  * Returns rate * 4096 / output rate (the output rate is the s32 at
- * 0x8004F800) as an unsigned Q12 value, so a sample played at the output
+ * synth.mixer_rate) as an unsigned Q12 value, so a sample played at the output
  * rate gives 0x1000.
  *
  * ROM: 0x80014D30 (208 bytes)

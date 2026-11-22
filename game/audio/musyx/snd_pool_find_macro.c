@@ -1,6 +1,6 @@
 /*
  * snd_pool_find_macro — MusyX: finds a SoundMacro by id in the macro table
- * (table 0) of a resource pool, using snd_pool_find().
+ * (table 0) of a resource pool, using snd_pool_find.
  *
  * ROM: 0x80014E64 (44 bytes)
  */

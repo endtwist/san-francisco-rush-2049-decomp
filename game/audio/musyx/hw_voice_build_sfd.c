@@ -3,7 +3,7 @@
  * for one active voice.
  *
  * Appends a 0x50-byte record to the current command block for the 104-byte
- * voice record `a0`, and moves the request cursor on (0x80038030). It works
+ * voice record `a0`, and moves the request cursor on (hw.cmd_cursor). It works
  * out how many source samples this subframe needs (pitch * 192 / 4096, plus
  * 6) and the integer play position, then splits the read into one or two
  * pieces depending on whether it runs past the loop end, wraps, or hits the

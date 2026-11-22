@@ -2,11 +2,11 @@
  * hw_init_common — MusyX hardware layer: setup shared by hwInit and
  * hw_reinit.
  *
- * Limits the voice count to 32, clears the task-pending flag (0x800382CD),
+ * Limits the voice count to 32, clears the task-pending flag (hw.task_pending),
  * allocates the voices, the DMA request list and caches and the delay
  * buffer, and installs the frame callback. The number of 192-frame subframes
- * per video frame (rate / 60 / 192, rounded) goes to 0x800382A4 (and its
- * countdown copy 0x800382A0); 0x8004F808 gets that times 192. The
+ * per video frame (rate / 60 / 192, rounded) goes to hw.subframes_per_frame (and its
+ * countdown copy hw.subframes_left); synth.frame_samples gets that times 192. The
  * configuration block at 0x8004F810 is filled with the rate, 16 bits per
  * sample, mode 1 and a copied text string.
  *

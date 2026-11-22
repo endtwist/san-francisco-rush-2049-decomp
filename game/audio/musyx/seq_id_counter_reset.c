@@ -1,6 +1,6 @@
 /*
  * seq_id_counter_reset — MusyX sequencer: zeroes the public sequence id
- * counter (0x8004BE84).
+ * counter (seq.public_id_counter).
  *
  * ROM: 0x800175A8 (12 bytes)
  */

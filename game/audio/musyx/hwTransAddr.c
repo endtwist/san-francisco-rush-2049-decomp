@@ -2,7 +2,7 @@
  * hwTransAddr — MusyX hardware layer: translates a sample data address.
  *
  * Addresses whose top byte is 0x80 or 0xB0 are returned unchanged; any other
- * address is passed through the translation callback stored at 0x80038014.
+ * address is passed through the translation callback stored at hw.addr_translate_fn.
  *
  * ROM: 0x80014CAC (72 bytes)
  * dc-direct: 0x8010FD60=memory/rom_addr_to_pi.c   (the service hook: musyx_hooks.h)

@@ -3,7 +3,7 @@
  *
  * Calls dataInsertSDir() with the sample records and the sample base
  * translated by pp_hwTransAddr(); if that succeeds, takes a reference with
- * dataAddSampleReference() for each id in the 0xFFFF-terminated list `ids`.
+ * dataAddSampleReference for each id in the 0xFFFF-terminated list `ids`.
  *
  * ROM: 0x80015228 (128 bytes)
  */

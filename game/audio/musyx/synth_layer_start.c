@@ -26,8 +26,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
 
 /* synth_layer_start @ 0x80019F48. The layer table is resource data (12-byte big-endian entries: id, low key, high key, transpose, volume,
- * priority, pan), read through the window of the address dataGetLayer returned; the entry count comes back in a word of the
- * frame the original passed (mxl_slot). */
+ * priority, pan), read through the window of the address dataGetLayer returned; the entry count comes back through layer_count. */
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group)
 {
     u16 layer_count = 0;
