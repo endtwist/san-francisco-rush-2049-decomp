@@ -1,7 +1,7 @@
 /*
  * rumble_init_all — initialises the rumble motors of all four controller paks.
  *
- * Clears 0x8011EAE4, takes the pak lock, then for each of the four pak records (0x80144030, 772 bytes each) that has a
+ * Clears rumble, takes the pak lock, then for each of the four pak records (paks, 772 bytes each) that has a
  * pak present: clears its motor-on flag, calls osMotorInit and, when the motor accepts the stop command, clears
  * its motor-stopped flag. Releases the lock. Also holds the pak-queue helpers: the message queue at 0x801497D0 is
  * created on first use and works as the lock.

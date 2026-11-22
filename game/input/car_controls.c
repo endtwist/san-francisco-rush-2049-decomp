@@ -1,8 +1,8 @@
 /*
  * car_controls — per-frame car control update from the players' bindings.
  *
- * For each of the num_humans player records (0x8014A118) with a car (0x8014A250 + 2056 * car), unless the walker is disabled
- * (0x801170FC) or game state bit 8 is set, it runs car_pedal_input, car_steer_input and car_manual_gear_update, then sets the
+ * For each of the num_humans player records with a car (cars + 2056 * car), unless the walker is disabled
+ * (walk_disable) or game state bit 8 is set, it runs car_pedal_input, car_steer_input and car_manual_gear_update, then sets the
  * car's byte +0x731 (map slot 9 held, off in race kind 2 or when frozen) and +0x732 (map slot 6 pressed this frame, off in race
  * kind 6 or when frozen). car_manual_gear_update (ROM 0x800E6AE8) is the gear step: reverse button forces gear -1, the gear
  * down/up buttons (map slots 4, 3) step within 1..4, and leaving reverse or gear 0 picks a gear from the car's speed

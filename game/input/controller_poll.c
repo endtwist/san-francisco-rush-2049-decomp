@@ -1,12 +1,12 @@
 /*
  * controller_poll — takes the game-side snapshot of the pad state and generates button auto-repeat.
  *
- * Takes the input mutex (queue 0x801497A8). Refreshes the last-input tick (0x80111958) when requested. Clears the ANY words
- * (0x80156944 held, 0x8015694C pressed, 0x80149784 repeat). While the suppress counter (u8 0x80111960) is nonzero it counts
- * down and zeroes all game-side pad words and sticks. Otherwise, per port: scales the raw stick bytes (0x80149B50) by the
- * calibration range (0x80149AF8) into 0x80156958, copies the held word (0x80149B30) to 0x80156978 and the press latch
- * (0x80149B10) to 0x80156998 and clears the latch, then for each button bit but START sets a repeat pulse (0x80143A00) when the
- * bit is first held or has been held for 0.2 s (0x80123F94) since its last pulse. Ports enabled by 0x80149B64 are ORed into
+ * Takes the input mutex (queue 0x801497A8). Refreshes the last-input tick when requested. Clears the ANY words
+ * (any_cur held, any_edge pressed, any_repeat repeat). While the suppress counter (u8 suppress) is nonzero it counts
+ * down and zeroes all game-side pad words and sticks. Otherwise, per port: scales the raw stick bytes by the
+ * calibration range into pad_axes, copies the held word to p1_cur_words and the press latch
+ * (latch) to 0x80156998 and clears the latch, then for each button bit but START sets a repeat pulse when the
+ * bit is first held or has been held for 0.2 s since its last pulse. Ports enabled by or_enable are ORed into
  * the ANY words.
  *
  * ROM: 0x800C95DC (928 bytes)

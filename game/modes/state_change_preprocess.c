@@ -6,10 +6,10 @@
  * also resets the race load slots; bit 0x80 owner 60; bit 0x20000000 owner 55, and
  * requests the resource slots 54, 58 and 59 when they are not loaded (res_ensure_active);
  * bit 0x10000000 runs player_cleanup_slots. Only the first matching bit is handled.
- * The file keeps private copies of the slot lookup (0x80097694) and res_ensure_active (0x800C9334).
+ * The file keeps private copies of the slot lookup and res_ensure_active.
  *
  * ROM: 0x800CA300 (180 bytes)
- * dc-direct: 0x800A4AC4=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, 0x800C90E0=race/player_cleanup_slots.c
+ * dc-direct: res_release_by_id=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, player_cleanup_slots=race/player_cleanup_slots.c
  */
 #include "pp_rt.h"
 #include "state.h"

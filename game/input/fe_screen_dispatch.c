@@ -1,8 +1,8 @@
 /*
  * fe_screen_dispatch — runs the screen handler for the current front-end game state.
  *
- * Tests the game-state bits in 0x801174B4 in order and calls one handler: 0x2 start-up screen, 0x40000000 title screen,
- * 0x4 after-title screen, 0x8 debug collision, 0x10 menu screen (first clears the mirror flag 0x80140A04 and applies model
+ * Tests the game-state bits in gstate in order and calls one handler: 0x2 start-up screen, 0x40000000 title screen,
+ * 0x4 after-title screen, 0x8 debug collision, 0x10 menu screen (first clears the mirror flag mirror_b and applies model
  * mirroring to resource slot 54), 0x2000, 0x20 player select, 0x40 mode select, 0x4000, 0x80 track select, 0x100,
  * 0x200 options menu input, 0x400, 0x800 audio options, 0x1000 video options, 0x4000000 (Controller Pak manager),
  * 0x8000000 (cheats). It then scrolls the screen point lists and runs pp_pak_note_scan(0, 0).

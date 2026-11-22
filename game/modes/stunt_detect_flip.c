@@ -7,11 +7,11 @@
  * becomes too large or the car lands. When the x total is within the window around a
  * turn it awards back flip (type 0) when the x total is positive and front flip (type 1)
  * when it is negative, subtracts a turn from the x total, zeros y and z and clears
- * flag 128. The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ * flag 128. The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C2430 (660 bytes)  stunt_detect_flip
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[4].flags (0x80156BC8) is unk_80156B88.unk_40.
+ * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[4].flags is unk_80156B88.unk_40.
  */
 #include <math.h>
 #include "pp_rt.h"

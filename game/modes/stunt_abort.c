@@ -3,8 +3,8 @@
  *
  * Marks the player's stunt record as done (+2 = 1) and, if the combo has any tricks
  * (sequence count != 0), awards the landing type 11 to close it. Then it clears the
- * player's trick detector slice (124 bytes at 0x801569B8 + idx * 124) and sets its
- * flags to 0x15000000. The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ * player's trick detector slice (124 bytes at stunt_tricks + idx * 124) and sets its
+ * flags to 0x15000000. The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C3578 (148 bytes)  stunt_abort
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award

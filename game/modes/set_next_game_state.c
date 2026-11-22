@@ -1,7 +1,7 @@
 /*
  * set_next_game_state — requests a game state change.
  *
- * Stores its argument into the requested-state word gstate_next (0x801174B8); the state
+ * Stores its argument into the requested-state word gstate_next; the state
  * change code (playgame_state_change) acts on it at the next frame.
  *
  * ROM: 0x800B5570 (12 bytes)

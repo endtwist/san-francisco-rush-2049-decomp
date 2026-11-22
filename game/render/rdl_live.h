@@ -2,16 +2,16 @@
  * rdl_live — builds one frame's graphics task by running the game's own frame code.
  *
  * The ROM builds every frame's F3DEX2 task in four steps:
- *   begin  0x800EDDC0  gfx thread on a VI event: main-DL header (segment 6,
+ *   begin  gfx_frame_begin  gfx thread on a VI event: main-DL header (segment 6,
  *                      static init DLs, z clear, colour clear, scissor/viewport
- *                      split per layout) + 2D/HUD list begin (0x800A4934)
- *   prep   0x800B811C  game thread: per-view camera finalise (0x80150B70 blocks
+ *                      split per layout) + 2D/HUD list begin
+ *   prep   view_records_update  game thread: per-view camera finalise (views blocks
  *                      the scene reads), HUD elements + text into the 2D list
- *   draw   0x800A04C4  game thread, arg 0: lights, per-view scene
- *                      (render_view -> 0x8009DD88 -> 0x8009C8F0), RDP reset,
- *                      HUD sprite list 0x80140BF0 into the 2D list
- *   end    0x800EDACC  gfx thread on message 2750: text console 0x800ED804,
- *                      2D-list close 0x800A48C8, G_DL(2D) + FULLSYNC + ENDDL,
+ *   draw   ui_frame_draw  game thread, arg 0: lights, per-view scene
+ *                      (render_view -> scene_walk -> scene_node_model_draw), RDP reset,
+ *                      HUD sprite list input_buffer into the 2D list
+ *   end    frame_task_submit  gfx thread on message 2750: text console text_cmd_queue_replay,
+ *                      2D-list close ui_dl_end, G_DL(2D) + FULLSYNC + ENDDL,
  *                      OSTask fill at 0x80156BF0 + 128*idx, submit
  * All four (and their callees) are native functions of the production library; this
  * unit only sequences them, as the two ROM threads do, and reports the task. It needs
@@ -25,12 +25,12 @@
 #include <stdint.h>
 
 #define RDL_LIVE_BEGIN 1u
-#define RDL_LIVE_DRAW  2u   /* prep 0x800B811C + draw 0x800A04C4(0) */
+#define RDL_LIVE_DRAW  2u   /* prep view_records_update + draw ui_frame_draw(0) */
 #define RDL_LIVE_END   4u
 #define RDL_LIVE_ALL   7u
 
 typedef struct {
-    int      idx;            /* frame buffer index used (0x8015F72D at begin)  */
+    int      idx;            /* frame buffer index used (frameidx at begin)  */
     uint32_t task;           /* OSTask address (0x80156BF0 + 128*idx)          */
     uint32_t dl, dl_end;     /* main DL [dl, dl_end)                            */
     uint32_t dl2, dl2_end;   /* 2D/HUD list [dl2, dl2_end) (0 when none)        */

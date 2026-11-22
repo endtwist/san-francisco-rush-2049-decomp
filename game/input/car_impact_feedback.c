@@ -2,14 +2,14 @@
  * car_impact_feedback — starts and stops a car's impact and scrape sounds from its body forces.
  *
  * m is the car's audio model. For a crashed car it only resets the player's impact state (impact_state_reset). Otherwise it
- * records the four corner forces and the centre force of the model into the player's impact table (0x80140808 + 120 * player,
+ * records the four corner forces and the centre force of the model into the player's impact table (impact_points + 120 * player,
  * via impact_point_record), takes the strongest flagged force and scales it (0x80124328, clamped to about 150..235), ages out
  * the stored points, and starts sound commands (snd_start_cmd) for the hit, with a random pitch in 48..61. While the car is
  * faster than 20 and a corner has body force, a looping scrape sound is started and later freed (snd_free) after a delay;
  * a change of collision kind (1 to 4) plays one of three further sounds.
  *
  * ROM: 0x800DEF68 (2976 bytes)
- * dc-direct: 0x800DED78=physics/impact_point_record.c, 0x800D5BB0=physics/impact_state_reset.c
+ * dc-direct: impact_point_record=physics/impact_point_record.c, impact_state_reset=physics/impact_state_reset.c
  *
  * Native: the player's impact and scrape state is the model's own tables, indexed by player: impact_points (five points a player),
  * impact_scrape_state, impact_snd_handle, impact_state_80140B10 (the scrape timer), impact_hit_time and impact_kind_time; the car's body

@@ -5,8 +5,8 @@
  * tables of unlocked cars (13 per player), tracks (19), circuits (4), transmissions (8),
  * engines (9), tires (5) and frames (6) from the profile's saved data: collected-coin bit
  * counts per track and cup, the sum of per-track totals, cup scores and stunt scores
- * against thresholds. The ALL CARS (0x801164C0), ALL TRACKS (0x801164C2) and ALL PARTS
- * (0x801164C4) cheat values, when 1, set the whole table. A player whose profile is not
+ * against thresholds. The ALL CARS, ALL TRACKS and ALL PARTS
+ * (cheat_allparts) cheat values, when 1, set the whole table. A player whose profile is not
  * loaded is skipped. The same function exists in game/unlocks as unl_recompute.
  *
  * ROM: 0x800F2A28 (2728 bytes)

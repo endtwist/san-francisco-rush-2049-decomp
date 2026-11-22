@@ -1,7 +1,7 @@
 /*
  * frame_callbacks_run — runs the registered per-frame callbacks.
  *
- * If the callback table has not been initialised (s8 0x801147C4 is 0) it calls frame_callbacks_init, then calls
+ * If the callback table has not been initialised (s8 frame_callbacks is 0) it calls frame_callbacks_init, then calls
  * every nonzero entry of the callback pointer table 0x801551E8..0x80155210 (ten entries) in order.
  *
  * ROM: 0x800C9528 (104 bytes)

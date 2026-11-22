@@ -3,12 +3,12 @@
  *
  * Reads the session record (profile data +1780) of the local player and seeds the
  * generator at 0x80154658 from it. From the record's mode it works out the number of
- * tracks and the schedule length (0x80154640, 0x80154628). It picks distinct random ids
- * (0..54) for the computer opponents, shuffles their skill tables (from 0x801117C4) among
- * them, and builds the schedule rows at 0x801543D8 (5 bytes per race: track, direction,
+ * tracks and the schedule length (0x80154640, circuit). It picks distinct random ids
+ * (0..54) for the computer opponents, shuffles their skill tables (from skill_rows) among
+ * them, and builds the schedule rows at circuit_schedule (5 bytes per race: track, direction,
  * extra flags and two random choices; in mode 3 each track is used at most four times and
- * consecutive races differ). It then fills the six standings rows at 0x80154450 (76 bytes
- * each): the scores come from the record's stored values (the 0x80155148 table) when its
+ * consecutive races differ). It then fills the six standings rows at gShadowTextureId (76 bytes
+ * each): the scores come from the record's stored values (the circuit_score_rows table) when its
  * flag is set, otherwise from the packed result bits, and the rows are ranked by score.
  * The file holds private copies of the generator step (rand_r, ROM 0x800D50E4) and the
  * bounded random helper.

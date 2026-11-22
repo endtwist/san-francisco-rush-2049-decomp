@@ -4,8 +4,8 @@
  * Despite its name it awards no trophy. It appends the checksum (code_bits_checksum) to
  * the end of the bit buffer at 0x8012E618, then reads the buffer five bits at a time and
  * writes one character per group to `out` through the character table whose pointer is at
- * 0x80116FE4, ending with a zero byte. It is the inverse of code_string_decode.
- * The file holds a private copy of code_bits_checksum (ROM 0x800DC120).
+ * code_symbols, ending with a zero byte. It is the inverse of code_string_decode.
+ * The file holds a private copy of code_bits_checksum (ROM code_bits_checksum).
  *
  * ROM: 0x800DC3F8 (388 bytes)  code_string_encode
  * ROM: 0x800DC120 (140 bytes)  code_bits_checksum

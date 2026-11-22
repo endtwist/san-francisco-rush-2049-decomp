@@ -2,10 +2,10 @@
  * pad_process — per-frame processing of the four pads' raw state.
  *
  * For each port: a disconnected pad zeroes its raw sticks and resets its calibration range to 70; a connected pad copies its
- * stick bytes, optionally turns the stick into d-pad bits (beyond -56 / +57, when 0x80149B74[port] is set), resets the range
+ * stick bytes, optionally turns the stick into d-pad bits (beyond -56 / +57, when stick_dpad[port] is set), resets the range
  * on the reset bit (0x40000), and widens each axis range by 1 (up to 127) while the stick exceeds it. It stores the held word
- * (0x8013FED0), the newly pressed word (0x801403C0), adds those presses to the latch (0x80149B10), keeps the previous word
- * (0x80149B30) and writes the normalised stick floats (0x80140620, x then y per port). The file carries static copies of
+ * (pad_cur), the newly pressed word, adds those presses to the latch, keeps the previous word
+ * (prev) and writes the normalised stick floats (pad_sticks, x then y per port). The file carries static copies of
  * input_init, controller_poll and pad_stick_scale.
  *
  * ROM: 0x800E7134 (676 bytes)
@@ -40,7 +40,7 @@ static f32 pad_stick_scale(f32 range, f32 calib, s32 raw)
     return v;
 }
 
-/* the held word of a pad, 0x8013FED0 + 4 * pad (the reader is pad_buttons_cur in pad_homes.h): pad 2's word is the bytes of
+/* the held word of a pad, pad_cur + 4 * pad (the reader is pad_buttons_cur in pad_homes.h): pad 2's word is the bytes of
  * car_model_slots[2] (active, marker, value), pad 3's the slot's data word (a pointer member in the model: the value is a token) */
 static void pad_buttons_set(s32 pad, u32 value)
 {

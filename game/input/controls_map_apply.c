@@ -1,18 +1,18 @@
 /*
  * controls_map_apply — loads each local player's control bindings from their saved configuration.
  *
- * For each of the num_humans player records (0x8014A118, 76 bytes) it picks a ten-byte configuration row: the default row
- * (0x8013C228) when mode is nonzero, else the player's row at 0x8013C068 + 10 * port. If the port's changed flag
- * (0x80139300[port]) is set it is cleared and the row is saved with profile_ctrl_config_set to the player's profile handle
- * (and to the per-port save slot 0x80146150 when there is no handle or mode is set). Finally each of the ten bindings of the
- * record (+0x18) is looked up from its configuration byte in the button table 0x801118E4.
+ * For each of the num_humans player records (players, 76 bytes) it picks a ten-byte configuration row: the default row
+ * (0x8013C228) when mode is nonzero, else the player's row at ctrl_config + 10 * port. If the port's changed flag
+ * (controls_changed[port]) is set it is cleared and the row is saved with profile_ctrl_config_set to the player's profile handle
+ * (and to the per-port save slot default_car when there is no handle or mode is set). Finally each of the ten bindings of the
+ * record (+0x18) is looked up from its configuration byte in the button table ctrl_button_table.
  *
  * Native: the rows are ctrl_config[port].values (the default row unk_8013C228) of the model, the changed flags controls_changed, the player records
  * players[]; the ten bindings of a record are the ten consecutive words gas .. btn731 (+0x18..+0x3C, asserted below). profile_ctrl_config_set is a direct call
  * with the typed handle; its row argument is still the address of the row until that callee takes it typed (the save lane owns it).
  *
  * ROM: 0x800D7E88 (496 bytes)
- * dc-direct: 0x800CCE5C=save/profile_ctrl_config_set.c
+ * dc-direct: profile_ctrl_config_set=save/profile_ctrl_config_set.c
  */
 #include "pp_rt.h"
 #include <stddef.h>

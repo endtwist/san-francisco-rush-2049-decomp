@@ -1,7 +1,7 @@
 /*
  * blit_slot_data_set — updates the state, colour and mode of a sprite slot.
  *
- * Slot arg0 of the sprite slot table (0x80140BF0). Unless its state byte (+0x16) is 2: state = (arg1 != 0);
+ * Slot arg0 of the sprite slot table. Unless its state byte (+0x16) is 2: state = (arg1 != 0);
  * colour byte (+0x14) = arg2 when arg2 is not negative; mode (+0x0E) = arg3 when arg3 is not 0xFFFF.
  *
  * ROM: 0x80094DB0 (80 bytes)

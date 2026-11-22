@@ -2,13 +2,13 @@
  * ctrl_map_entry_valid — tests whether the control-binding slot under a player's cursor may be changed.
  *
  * car is the player index. The slot is entry idx = 0x8014A0F8[car] of that player's ten-byte binding row
- * (0x8013C068 + 10 * selector). It is valid when the entry is not 23, the entry's kind has the "assignable"
+ * (ctrl_config + 10 * selector). It is valid when the entry is not 23, the entry's kind has the "assignable"
  * mark in the byte table at 0x80114060, slot 2 (idx == 2) holds 25 or 19 (stick kinds), and slots from 3 up
  * are not set to 19 or 25 (stick kinds are only allowed on the first three slots). Returns 1 or 0.
  *
  * ROM: 0x800D8078 (220 bytes)
  *
- * Native: the binding rows (5 rows of 10 bytes at 0x8013C068) are one table in the game, but the model cuts them across
+ * Native: the binding rows (5 rows of 10 bytes at ctrl_config) are one table in the game, but the model cuts them across
  * ctrl_config (the steer kind of each row) and bytes of a larger placeholder block, so the function takes the table as the typed
  * shape ControlRows; the registry thunk reads it from the image and the caller passes the table once the model keeps it
  * whole. Never called in the 22 sessions: no recorded cases.

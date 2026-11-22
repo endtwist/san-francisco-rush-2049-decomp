@@ -8,7 +8,7 @@
  * Despite its name it checks no unlock.
  *
  * ROM: 0x800DC794 (248 bytes)
- * dc-direct: 0x80094EC8=hud/UpdateBlit.c
+ * dc-direct: UpdateBlit=hud/UpdateBlit.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

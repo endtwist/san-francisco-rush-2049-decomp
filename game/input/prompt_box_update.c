@@ -1,7 +1,7 @@
 /*
  * prompt_box_update — per-frame update of one player's prompt box.
  *
- * arg0 is the player; the boxes live at 0x80153FD8 + 88 * player, two 44-byte slots each. It finds the slot in use (claiming a
+ * arg0 is the player; the boxes live at prompt_boxes + 88 * player, two 44-byte slots each. It finds the slot in use (claiming a
  * free one and setting the caller's flags when none is) and draws it according to its mode: a title with the player number,
  * the plain prompt text, controller-pak related messages and several timed messages (modes 10..14 wait on a deadline against
  * the retrace tick). Modes 5, 7 and 8 draw through prompt_box_title_two_options_draw, the text modes through prompt_box_title_draw. The

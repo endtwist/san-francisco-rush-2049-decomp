@@ -1,11 +1,11 @@
 /*
- * text_char_spacing_set — sets the text character spacing (0x80149B70).
+ * text_char_spacing_set — sets the text character spacing.
  *
  * With a >= 0 it stores a in the byte; with a < 0 it reloads the current font from its
  * resource slot (the file's private copy of that reload) and stores the font header's byte +8
  * instead. text_width adds this byte to every glyph width. The file also holds private
- * copies of the reload (ROM 0x800B3D18), the slot-data lookup (0x80096298) and an empty
- * debug hook (0x80096288).
+ * copies of the reload (ROM text_font_tables_refresh), the slot-data lookup and an empty
+ * debug hook.
  *
  * ROM: 0x800ED764 (80 bytes)  text_char_spacing_set
  * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the private copies of the refresh, the slot-data lookup and the debug hook are nat_text_font_tables_refresh without its force branch (every caller passes 0) and the empty hook is dropped.

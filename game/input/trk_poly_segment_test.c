@@ -2,7 +2,7 @@
  * trk_poly_segment_test — tests a segment against one track polygon and returns the crossing point.
  *
  * p1 and p2 are the segment ends in world space, poly is a track polygon record (up to 15 vertex indices, run-length coded,
- * into the vertex table at 0x8015201C; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both
+ * into the vertex table at g_verts; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both
  * points are moved into the polygon's frame; if p1 is below the polygon plane or p2 above it the result is 0. Otherwise the segment
  * is cut at the plane, and the crossing is tested against every polygon edge. Returns 1 with the crossing point in out (world
  * space), -1 with the nearest edge point in vcOut when the crossing lies outside an edge by less than rad2 (and flag is not

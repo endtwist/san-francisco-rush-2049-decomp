@@ -2,8 +2,8 @@
  * pad_init — starts the controller interface.
  *
  * Creates the message queue 0x80035458, registers it for the SI event, takes the pak lock, calls osContInit (status at
- * 0x80149440, bitpattern at 0x80111950), releases the lock and clears the rumble flag of the four pad records
- * (0x80156CF0, 16 bytes each). Holds the pak lock helpers shared with rumble_init_all; the lock is the message queue
+ * cont_status, bitpattern at bitpattern), releases the lock and clears the rumble flag of the four pad records
+ * (pads, 16 bytes each). Holds the pak lock helpers shared with rumble_init_all; the lock is the message queue
  * 0x801497D0.
  *
  * ROM: 0x800E7710 (248 bytes)

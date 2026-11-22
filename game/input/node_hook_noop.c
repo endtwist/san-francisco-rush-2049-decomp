@@ -12,5 +12,5 @@ void pp_node_hook_noop(u32 node);
 
 void pp_node_hook_noop(u32 node)
 {
-    (void)node;   /* ROM 0x800D52CC: jr ra; nop -- no load, no store, v0 untouched */
+    (void)node;   /* ROM node_hook_noop: jr ra; nop -- no load, no store, v0 untouched */
 }

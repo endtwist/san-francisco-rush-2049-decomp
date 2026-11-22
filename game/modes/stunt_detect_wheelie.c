@@ -5,7 +5,7 @@
  * the front wheels are light and the rear heavily loaded, and keeps going while that
  * holds; when it ends it pays one award per 0.15 s beyond the first 0.25 s. It uses
  * bit 4 of the player's detector flags and the start and end times at +0x4C and +0x50
- * of the detector slice. The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ * of the detector slice. The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C2004 (520 bytes)  stunt_detect_wheelie
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award

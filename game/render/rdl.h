@@ -109,10 +109,10 @@ enum {
                                 emission is not decompiled yet)              */
     RDL_OBJSRC_DRIVER = 2,   /* supplied by a decompiled draw driver via
                                 RdlParams.objmap (e.g. the track scene-node
-                                LOD select 0x8009C8F0, game/track)       */
+                                LOD select scene_node_model_draw, game/track)       */
     RDL_OBJSRC_EMIT   = 3    /* emission time: the G_DLs the decompiled scene
-                                draw driver (render_view -> 0x8009DD88 ->
-                                0x8009C8F0) actually emitted this frame,
+                                draw driver (render_view -> scene_walk ->
+                                scene_node_model_draw) actually emitted this frame,
                                 rdl_emit_objmap()                       */
 };
 
@@ -257,7 +257,7 @@ uint32_t rdl_driver_track_objmap(const uint8_t *rdram, uint32_t size, RdlObjMapE
 
 /* Emission-time object identity. `dl` is the display list
  * the scene draw driver just emitted (big-endian Gfx words, `dl_bytes` long:
- * in production the bytes between the gfx cursor 0x801497C8 before and after
+ * in production the bytes between the gfx cursor gfxp before and after
  * the per-view render_view loop). Every G_DL whose target is a level stream
  * of a scene node's model record becomes one entry (record = the record whose
  * level table holds it, lod = its index; first occurrence, source
