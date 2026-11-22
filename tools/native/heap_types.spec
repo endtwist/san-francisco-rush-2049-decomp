@@ -809,6 +809,7 @@ field Car 0x768 f32 unk_768
 #   code (EffectObj.pos, .color, .f8, .f20, .dl, .next) as start, handle (the poly record number of the mark, a value, not a pointer), bytes (the colour), enabled
 struct EffectObj 36
   next  0 ptr EffectObj
+  pool_next 4 ptr EffectObj
   start 8 f32
   handle 12 s32
   pos  16 f32[3]

@@ -13,11 +13,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 #include "native/nat.h"
 #include "native/nat_thunk_buf.h"
 
-#undef LookInDir   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 

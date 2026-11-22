@@ -25,7 +25,6 @@
 #include "native/nat_res.h"
 #include "native/nat_font.h"
 #include "native/nat_res_typed.h"
-#include "rom_calls.h"
 #include "native/nat.h"
 #include "native/nat_stage.h"
 

@@ -3028,7 +3028,6 @@ SkidPool skid_pool;
 gc_aud_sctask_t gc_aud_sctask;
 SkidMark skid_marks[24];
 EffectObj effect_objs[100];
-u32 unk_80155B34[100];
 u32 unk_80156940;
 u32 any_cur;
 u8 *unk_80156948;
@@ -22451,13 +22450,14 @@ _Static_assert(sizeof(TorqueFactorRow) == 12, "TorqueFactorRow size");
 _Static_assert(offsetof(TorqueFactorRow, factor) == 0, "TorqueFactorRow.factor");
 _Static_assert(sizeof(TorqueCurve) == 240, "TorqueCurve size");
 _Static_assert(offsetof(TorqueCurve, v) == 0, "TorqueCurve.v");
-_Static_assert(sizeof(EffectObj) == 40, "EffectObj size");
+_Static_assert(sizeof(EffectObj) == 48, "EffectObj size");
 _Static_assert(offsetof(EffectObj, next) == 0, "EffectObj.next");
-_Static_assert(offsetof(EffectObj, start) == 8, "EffectObj.start");
-_Static_assert(offsetof(EffectObj, handle) == 12, "EffectObj.handle");
-_Static_assert(offsetof(EffectObj, pos) == 16, "EffectObj.pos");
-_Static_assert(offsetof(EffectObj, bytes) == 28, "EffectObj.bytes");
-_Static_assert(offsetof(EffectObj, enabled) == 32, "EffectObj.enabled");
+_Static_assert(offsetof(EffectObj, pool_next) == 8, "EffectObj.pool_next");
+_Static_assert(offsetof(EffectObj, start) == 16, "EffectObj.start");
+_Static_assert(offsetof(EffectObj, handle) == 20, "EffectObj.handle");
+_Static_assert(offsetof(EffectObj, pos) == 24, "EffectObj.pos");
+_Static_assert(offsetof(EffectObj, bytes) == 36, "EffectObj.bytes");
+_Static_assert(offsetof(EffectObj, enabled) == 40, "EffectObj.enabled");
 _Static_assert(sizeof(SkidMark) == 96, "SkidMark size");
 _Static_assert(offsetof(SkidMark, obj) == 0, "SkidMark.obj");
 _Static_assert(offsetof(SkidMark, start) == 8, "SkidMark.start");
@@ -237725,6 +237725,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(TorqueFactorRow, factor), 3, 4, 8, 4, -1, "factor" },
     { 0, offsetof(TorqueCurve, v), 120, 2, 2, 2, -1, "v" },
     { 0, offsetof(EffectObj, next), 1, 4, 10, 4, 2446, "next" },
+    { 4, offsetof(EffectObj, pool_next), 1, 4, 10, 4, 2446, "pool_next" },
     { 8, offsetof(EffectObj, start), 1, 4, 8, 4, -1, "start" },
     { 12, offsetof(EffectObj, handle), 1, 4, 4, 4, -1, "handle" },
     { 16, offsetof(EffectObj, pos), 3, 4, 8, 4, -1, "pos" },
@@ -451414,7 +451415,6 @@ const NatRoot nat_roots[] = {
     { "gc_aud_sctask", (void *)&gc_aud_sctask, 0x80155238u, 1, 88, sizeof(gc_aud_sctask_t), 472, 0, 0 },
     { "skid_marks", (void *)skid_marks, 0x80155290u, 24, 92, sizeof(SkidMark), 2447, 0, 0 },
     { "effect_objs", (void *)effect_objs, 0x80155B30u, 100, 36, sizeof(EffectObj), 2446, 0, 0 },
-    { "unk_80155B34", (void *)unk_80155B34, 0x80155B34u, 100, 36, 4, -1, 5, 4 },
     { "unk_80156940", (void *)&unk_80156940, 0x80156940u, 1, 4, 4, -1, 5, 4 },
     { "any_cur", (void *)&any_cur, 0x80156944u, 1, 4, 4, -1, 5, 4 },
     { "unk_80156948", (void *)&unk_80156948, 0x80156948u, 1, 4, sizeof(void *), -1, 10, 4 },

@@ -8,21 +8,16 @@
  * pushed on the free list (pool+20). A null node is ignored.
  *
  * ROM: 0x800AFA84 (164 bytes)
- * Native: the pool is a Pool with pointer active and free, a node a PoolNode (prev, next). The nodes of the game's pools are records of many types (the level objects, the effect nodes, ...) whose link words the model keeps as u32 members, so the thunk presents them as typed shadows (nat_links.h).
+ * Native: the pool is a PoolHdr (native/nat_pool.h) with pointer active and free, a node a PoolNode (prev, next). The nodes of the game's pools are records of many types (the level objects, the effect nodes, ...) whose link words the model keeps as u32 members, so the thunk presents them as typed shadows (nat_links.h).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_links.h"
+#include "native/nat_pool.h"
 #include "native/nat.h"
 
-typedef struct PoolNode PoolNode;
-struct PoolNode { PoolNode *prev; PoolNode *next; };
-typedef struct Pool { u8 doubly; PoolNode *active; PoolNode *free; } Pool;
-
-void pp_pool_node_remove(Pool *pool, PoolNode *node);
-
 /* Unlinks `node` from the pool's active chain and pushes it on the free chain (node->prev = old free head, free = node). */
-void pp_pool_node_remove(Pool *pool, PoolNode *node)
+void pp_pool_node_remove(PoolHdr *pool, PoolNode *node)
 {
     PoolNode *cur;
     PoolNode *prev;
@@ -59,7 +54,8 @@ PPRet pp_thunk_pool_node_remove(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
     u32 pa = a[0].v.i, active = nb_get_u32(pa + 16), free0 = nb_get_u32(pa + 20);
-    Pool pool;
+    PoolHdr pool;
+    memset(&pool, 0, sizeof pool);
     pool.doubly = (u8)(nb_get_u32(pa) >> 24);
     pool.active = (PoolNode *)lk_load(active, 0, 0);
     pool.free = (PoolNode *)lk_load(free0, 0, 0);

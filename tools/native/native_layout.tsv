@@ -3026,7 +3026,6 @@ root	skid_pool		0x80155220	0	24	1	24	be	struct	SkidPool
 root	gc_aud_sctask		0x80155238	0	88	1	88	be	struct	gc_aud_sctask_t			
 root	skid_marks		0x80155290	0	92	24	92	be	struct	SkidMark			
 root	effect_objs		0x80155B30	0	36	100	36	be	struct	EffectObj			
-root	unk_80155B34		0x80155B34	0	4	100	36	be	u32				124053
 root	unk_80156940		0x80156940	0	4	1	4	be	u32				3
 root	any_cur		0x80156944	0	4	1	4	be	u32				28
 root	unk_80156948		0x80156948	0	4	1	4	be	ptr				5
@@ -19998,11 +19997,12 @@ member	GearRatios	v	0x0	0	4	48	4	be	f32			heap_types.spec	20
 member	TorqueFactorRow	factor	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	TorqueCurve	v	0x0	0	2	120	2	be	s16			heap_types.spec	20
 member	EffectObj	next	0x0	0	4	1	4	be	ptr	EffectObj		heap_types.spec	20
-member	EffectObj	start	0x8	8	4	1	4	be	f32			heap_types.spec	20
-member	EffectObj	handle	0xC	12	4	1	4	be	s32			heap_types.spec	20
-member	EffectObj	pos	0x10	16	4	3	4	be	f32			heap_types.spec	20
-member	EffectObj	bytes	0x1C	28	1	4	1	be	u8			heap_types.spec	20
-member	EffectObj	enabled	0x20	32	4	1	4	be	s32			heap_types.spec	20
+member	EffectObj	pool_next	0x4	8	4	1	4	be	ptr	EffectObj		heap_types.spec	20
+member	EffectObj	start	0x8	16	4	1	4	be	f32			heap_types.spec	20
+member	EffectObj	handle	0xC	20	4	1	4	be	s32			heap_types.spec	20
+member	EffectObj	pos	0x10	24	4	3	4	be	f32			heap_types.spec	20
+member	EffectObj	bytes	0x1C	36	1	4	1	be	u8			heap_types.spec	20
+member	EffectObj	enabled	0x20	40	4	1	4	be	s32			heap_types.spec	20
 member	SkidMark	obj	0x0	0	4	1	4	be	ptr	EffectObj		heap_types.spec	20
 member	SkidMark	start	0x4	8	4	3	4	be	f32			heap_types.spec	20
 member	SkidMark	pos	0x10	20	4	3	4	be	f32			heap_types.spec	20
