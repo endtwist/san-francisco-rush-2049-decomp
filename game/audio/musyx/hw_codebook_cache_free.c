@@ -3,8 +3,10 @@
  * buffer area and node array through the free callback (0x8003801C).
  *
  * ROM: 0x800121BC (68 bytes)
+ * dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -12,8 +14,8 @@ void pp_hw_codebook_cache_free(void);
 
 void pp_hw_codebook_cache_free(void)
 {
-    pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(unk_8003833C));
-    pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(nat_map_n64(unk_80038338)));
+    mx_free(unk_8003833C);
+    mx_free(nat_map_n64(unk_80038338));
 }
 
 PPRet pp_thunk_hw_codebook_cache_free(const PPArg *a)

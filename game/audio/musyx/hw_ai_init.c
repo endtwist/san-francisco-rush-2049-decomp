@@ -8,9 +8,10 @@
  * (0x80038018) and creates and starts hw_ai_thread at priority 122.
  *
  * ROM: 0x80010C68 (212 bytes)
- * dc-const: 80038018=8010FC80   (the allocation hook word hw.alloc_fn, which the call names: compiled in as a direct call)
+ * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
@@ -24,9 +25,8 @@ void pp_hw_ai_init(u32 *frequency)
     rom_osSetEventMesg(6, 0x800381F8u, 0x80038220u);
     hw.ai_sample_rate = (u32)osAiSetFrequency(*frequency);
     *frequency = hw.ai_sample_rate;
-    /* the allocation hook hw.alloc_fn (word 6 of the snd_set_hooks table 0x8011EAAC) has the one static target resource_alloc_init
-     * (dispatch_sites.tsv): a direct call */
-    unk_800381F0 = pp_call_i(0x8010FC80u, "ii", "resource_alloc_init", 2, pp_ai(1024), pp_ai(128));
+    /* the allocation hook (word 6 of the snd_set_hooks table 0x8011EAAC) has the one static target resource_alloc_init: musyx_hooks.h */
+    unk_800381F0 = mx_alloc(1024, 128);
     osCreateThread(0x80038040u, 0, 0x80010A40u, 0, unk_800381F0 + 1024, 122);
     osStartThread(0x80038040u);
 }

@@ -10,8 +10,10 @@
  * (0x800382E4) that is zeroed and written back.
  *
  * ROM: 0x80011104 (840 bytes)
+ * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
@@ -22,7 +24,7 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
 {
     u16 i;
     hw.voice_count = count;
-    hw.voice_block = MX_PTR(AudioState, pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.voice_count * 104u), pp_ai(0)));
+    hw.voice_block = MX_PTR(AudioState, mx_alloc(hw.voice_count * 104u, 0));
     hw.voice_slots = hw.voice_block;
     hw.sfd_buffer_index = 0;
     for (i = 0; i < hw.voice_count; i++) {
@@ -37,11 +39,11 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
     } else {
         hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * unk_8002D8BC) + 1);
     }
-    hw.sfd_buffer0 = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.sfd_block_count * 2576u), pp_ai(0));
-    hw.sfd_buffer1 = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(hw.sfd_block_count * 2576u), pp_ai(0));
+    hw.sfd_buffer0 = mx_alloc(hw.sfd_block_count * 2576u, 0);
+    hw.sfd_buffer1 = mx_alloc(hw.sfd_block_count * 2576u, 0);
     hw.sfd_used1 = 0;
     hw.sfd_used0 = 0;
-    hw.work_buffer = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai(664), pp_ai(0));
+    hw.work_buffer = mx_alloc(664, 0);
     rom_bzero(hw.work_buffer, 664);
     rom_osWritebackDCache(hw.work_buffer, 664);
 }

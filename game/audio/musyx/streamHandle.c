@@ -10,6 +10,8 @@
  * part is written back from the data cache with hwFlushStream(). The new
  * position is then stored.
  *
+ * Native: no record is ever in streaming mode (see below), so the callback and the flush of the original are not reachable.
+ *
  * ROM: 0x8001C3CC (316 bytes)
  */
 #include "pp_rt.h"
@@ -22,25 +24,14 @@ void pp_streamHandle(void);
 void pp_streamHandle(void)
 {
     s32 i;
-    u32 position;
     assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_8004FA50));
     for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
         MX_CHECK(i, arr_8004FA50);
         if (arr_8004FA50[i].mode == 1) {
-            position = hwGetPos(i);
-            if (position != arr_8004FA50[i].position) {
-                if (position > arr_8004FA50[i].position) {
-                    if ((s32)pp_call_i(arr_8004FA50[i].callback, "iiiii", "indirect", 5, pp_ai(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u), pp_ai(position - arr_8004FA50[i].position), pp_ai(0), pp_ai(0), pp_ai(arr_8004FA50[i].context))) {
-                        hwFlushStream(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u, position - arr_8004FA50[i].position);
-                    }
-                } else {
-                    if ((s32)pp_call_i(arr_8004FA50[i].callback, "iiiii", "indirect", 5, pp_ai(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u), pp_ai(arr_8004FA50[i].samples - arr_8004FA50[i].position), pp_ai(arr_8004FA50[i].buffer), pp_ai(position), pp_ai(arr_8004FA50[i].context))) {
-                        hwFlushStream(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u, arr_8004FA50[i].samples - arr_8004FA50[i].position);
-                        hwFlushStream(arr_8004FA50[i].buffer, position);
-                    }
-                }
-            }
-            arr_8004FA50[i].position = position;
+            /* A stream record gets mode 1 only from the stream allocation of the library, which nothing in the game calls (streamInit
+             * is the one writer of the mode and writes 0), so no record has a refill callback: the callback word has no target to call
+             * and the refill / flush of the played part is not reached. The play position still follows the voice. */
+            arr_8004FA50[i].position = hwGetPos(i);
         }
     }
 }

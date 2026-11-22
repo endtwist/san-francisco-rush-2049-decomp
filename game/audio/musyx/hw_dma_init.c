@@ -10,8 +10,10 @@
  * cache from a per-mode line count times the voice count.
  *
  * ROM: 0x800114C0 (904 bytes)
+ * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "musyx_native.h"
@@ -31,7 +33,7 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
     size = pp_f2i_u32((f32)(hw.dma_slot_count * size) * unk_8002D8C8);
     size = (((size + 63) >> 6) * 40 + 15) & 65520;
     unk_800382AC = size;
-    recs = nat_map_host(pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(hw.dma_slot_count * 2) * 12u), pp_ai(0)));
+    recs = nat_map_host(mx_alloc((u32)(hw.dma_slot_count * 2) * 12u, 0));
     rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
     hw.dma_busy = 0;
     hw_codebook_cache_init((s32)hw.dma_slot_count);

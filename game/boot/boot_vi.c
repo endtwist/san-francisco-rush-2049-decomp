@@ -2,16 +2,18 @@
  * boot_vi — the game's VI mode and screen geometry set-up.
  *
  * Hand ports. viewport_setup(tvType, modeIndex, width, height) (0x80001B44) is native (viewport_setup.c) and
- * bv_mode_build (0x800015F0), which builds a custom OSViMode from the base mode, the
- * screen geometry and the offsets into one of two buffers (0x8002EC00 / 0x8002EC50,
- * current in 0x8002B014); vi_mode_tick (0x80001D60, in boot_sched.c) sets it two
- * retraces later (0x8002B010 = 2). Also the time helpers bv_time_enable / bv_time_disable
- * (gScTimeEnabled 0x8002AFB0), bv_deadline_set (0x800014F0: deadline = now + seconds * fields per
+ * bv_mode_build (0x800015F0), which builds a custom OSViMode from the base mode and the screen geometry in one of
+ * two buffers; vi_mode_tick (0x80001D60, in boot_sched.c) sets it two retraces later. Also the time helpers
+ * bv_time_enable / bv_time_disable (gScTimeEnabled), bv_deadline_set (0x800014F0: deadline = now + seconds * fields per
  * second) and bv_deadline_add (0x8000153C), and an empty function.
- * Globals: 0x8002AFB4 f32 fields per second, 0x8002AFB8 f32 seconds per field (from 0x8002D4C8
- * PAL / 0x8002D4CC NTSC), 0x8002EBF8 tvType, 0x8002EBFA mode index, 0x8002EBFC base OSViMode
- * (0x8002B1B0 + 0x50 * index), 0x8002ECA0..ECA6 base x/y start/end, 0x8002ECA8 / ECAA / ECB0 /
- * ECB2 offsets (per-tvType table 0x8002AFF8, 8 bytes per entry), 0x8002ECAC / ECAE width and height.
+ *
+ * Native: the VI modes are platform objects, not sim state (the same design as update_viewport in
+ * runtime/shims/gen/update_viewport.c): an OSViMode record with the libultra layout (80 bytes) is `nat_vi.custom[2]`, the
+ * mode in force `nat_vi.current` and the pending-change counter `nat_vi.pending`. The base mode the game selected is a
+ * record of the boot data, the table the mode index of viewport_setup picks from (gViewportStruct.unk_0 names its entry);
+ * it is read word by word with nat_peek_u32, as viewport_setup does. The screen edges, offsets, scales and the two float
+ * factors are the native globals gViewportLeftEdge ... gViewportFloatB. The 80-byte copy of the base mode is a struct copy
+ * and the cache write-back of the record is dropped (the native record has no cache).
  *
  * ROM: 0x800015F0  bv_mode_build
  * ROM: 0x800014F0  bv_deadline_set
@@ -19,101 +21,105 @@
  */
 #include "boot.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+typedef struct OSViMode {
+    u32 type;
+    struct { u32 ctrl, width, burst, vSync, hSync, leap, hStart, xScale, vCurrent; } comRegs;
+    struct { u32 origin, yScale, vStart, vBurst, vIntr; } fldRegs[2];
+} OSViMode;
 
-/* 0x800015F0 */
+/* the platform's VI mode state: the two buffers a viewport mode is built in, the mode in force (NULL before the video is set up) and the
+ * number of retraces until it is applied */
+typedef struct ViModeState {
+    OSViMode custom[2];
+    OSViMode *current;
+    s16 pending;
+} ViModeState;
+
+ViModeState nat_vi;
+
+/* the OSViMode record of the boot data at N64 address `a` (20 words) */
+static void vi_mode_read(OSViMode *m, u32 a)
+{
+    u32 *w = (u32 *)m;
+    u32 i;
+    for (i = 0; i < sizeof *m / 4; i++)
+        w[i] = nat_peek_u32(a + 4 * i);
+}
+
+/* 0x800015F0: the viewport's VI mode (a copy of the selected mode with the horizontal start / end, the x and y scales, the field origins and the
+ * vertical windows of the current screen rectangle) in the buffer that is not in force */
 void bv_mode_build(void)
 {
-    PP_FRAME_ROM(fp, 0x38);
-    if (LD(gViewportStruct) == 0) return;
-    s32 x0 = LD(gViewportLeftEdge) + LD(gViewportScaleX);
-    s32 x1 = LD(gViewportRightEdge) + LD(gViewportScaleX) + LD(gViewportXOverflow);
-    s32 y0 = LD(gViewportTopEdge) + LD(gViewportScaleY);
-    s32 y1 = LD(gViewportBottomEdge) + LD(gViewportScaleY) + LD(gViewportYOverflow);
-    pp_st_s32(fp + 0x30, x0); pp_st_s32(fp + 0x28, x1); pp_st_s32(fp + 0x2C, y0); pp_st_s32(fp + 0x24, y1);
-    f32 sx = (f32)(LD(gViewportRightEdge) - LD(gViewportLeftEdge)) / (f32)(x1 - x0);
-    pp_st_f32(fp + 0x1C, sx);
-    f32 sy = (f32)(LD(gViewportBottomEdge) - LD(gViewportTopEdge)) / (f32)(y1 - y0);
-    pp_st_f32(fp + 0x18, sy);
-    pp_st_u32(fp + 0x34, osSetIntMask(1));
-    if (pp_ld_u32(0x8002B014u) == 0x8002EC00u) pp_st_u32(0x8002B014u, 0x8002EC50u);
-    else pp_st_u32(0x8002B014u, 0x8002EC00u);
-    rom_memcpy(pp_ld_u32(0x8002B014u), LD(gViewportStruct), 0x50);
-    u32 m = pp_ld_u32(0x8002B014u), base = LD(gViewportStruct);
-    {
-        u32 a = pp_ld_u32(m + 0x20), b = LDR(t_dbits_4, base, comregs_xscale);
-        f32 fa = (f32)(s32)a; if ((s32)a < 0) fa = fa + 4294967296.0f;
-        f32 fb = (f32)(s32)b; if ((s32)b < 0) fb = fb + 4294967296.0f;
-        f32 q = fa / fb;
-        f32 t = (f32)pp_ld_s32(fp + 0x30) - (1.0f - q) * 5.0f;
-        pp_st_s32(fp + 0x30, pp_f2i_s32(t));
-    }
-    m = pp_ld_u32(0x8002B014u);
-    pp_st_u32(m + 0x1C, (u32)pp_ld_s32(fp + 0x30) << 16 | (u32)pp_ld_s32(fp + 0x28));
-    {
-        f32 v = (f32)LD(gViewportScale) * pp_ld_f32(fp + 0x1C);
-        v = v * LD(gViewportFloatA);
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 0x20, pp_f2i_u32(v));
-    }
-    pp_st_u32(pp_ld_u32(0x8002B014u) + 0x30,
-              ((u32)pp_ld_s32(fp + 0x2C) & 0x3FF) << 16 | ((u32)pp_ld_s32(fp + 0x24) & 0x3FF));
-    pp_st_u32(pp_ld_u32(0x8002B014u) + 0x28, (u32)(LD(gViewportScale) << 1));
-    {
-        f32 v = (f32)LD(gViewportScaleYAlt) * pp_ld_f32(fp + 0x18);
-        v = v * LD(gViewportFloatB);
-        v = v + 16.5f;
-        pp_st_u32(fp + 0x20, pp_f2i_u32(v));
-    }
-    base = LD(gViewportStruct);
-    if (pp_ld_u32(base + 0x3C) != pp_ld_u32(base + 0x28)) {
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 0x3C, (u32)(LD(gViewportScale) << 2));
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 8, (u32)(LD(gViewportScale) << 1));
-        pp_st_u32(fp + 0x20, pp_ld_u32(fp + 0x20) >> 1);
+    OSViMode source;
+    OSViMode *mode;
+    s32 left, top, right, bottom;
+    f32 x_ratio, y_ratio;
+    u32 saved, vertical_scale;
+
+    if (gViewportStruct.unk_0 == 0) return;
+    vi_mode_read(&source, gViewportStruct.unk_0);
+    left = gViewportLeftEdge + gViewportScaleX;
+    right = gViewportRightEdge + gViewportScaleX + gViewportXOverflow;
+    top = gViewportTopEdge + gViewportScaleY;
+    bottom = gViewportBottomEdge + gViewportScaleY + gViewportYOverflow;
+    x_ratio = (f32)(gViewportRightEdge - gViewportLeftEdge) / (f32)(right - left);
+    y_ratio = (f32)(gViewportBottomEdge - gViewportTopEdge) / (f32)(bottom - top);
+    saved = osSetIntMask(1);
+    nat_vi.current = nat_vi.current == &nat_vi.custom[0] ? &nat_vi.custom[1] : &nat_vi.custom[0];
+    mode = nat_vi.current;
+    *mode = source;
+    left = pp_f2i_s32((f32)left - (1.0f - (f32)mode->comRegs.xScale / (f32)source.comRegs.xScale) * 5.0f);
+    mode->comRegs.hStart = ((u32)left << 16) | (u32)right;
+    mode->comRegs.xScale = pp_f2i_u32(((f32)gViewportScale * x_ratio) * gViewportFloatA);
+    mode->fldRegs[0].vStart = (u32)(((top & 0x3FF) << 16) | (bottom & 0x3FF));
+    mode->fldRegs[0].origin = (u32)(gViewportScale << 1);
+    vertical_scale = pp_f2i_u32(((f32)gViewportScaleYAlt * y_ratio) * gViewportFloatB + 16.5f);
+    if (source.fldRegs[1].origin != source.fldRegs[0].origin) {
+        mode->fldRegs[1].origin = (u32)(gViewportScale << 2);
+        mode->comRegs.width = (u32)(gViewportScale << 1);
+        vertical_scale >>= 1;
     } else {
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 0x3C, (u32)(LD(gViewportScale) << 1));
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 8, (u32)(s32)LD(gViewportScale));
+        mode->fldRegs[1].origin = (u32)(gViewportScale << 1);
+        mode->comRegs.width = (u32)(s32)gViewportScale;
     }
-    m = pp_ld_u32(0x8002B014u);
-    if (pp_ld_u32(m + 4) & 0x40)
-        pp_st_u32(m + 0x44, (((u32)pp_ld_s32(fp + 0x2C) + 2) & 0x3FF) << 16 | (((u32)pp_ld_s32(fp + 0x24) + 2) & 0x3FF));
+    if (mode->comRegs.ctrl & 0x40)
+        mode->fldRegs[1].vStart = (u32)((((top + 2) & 0x3FF) << 16) | ((bottom + 2) & 0x3FF));
     else
-        pp_st_u32(m + 0x44, ((u32)pp_ld_s32(fp + 0x2C) & 0x3FF) << 16 | ((u32)pp_ld_s32(fp + 0x24) & 0x3FF));
-    pp_st_u32(fp + 0x20, pp_ld_u32(fp + 0x20) & 0xFFF0);
-    m = pp_ld_u32(0x8002B014u);
-    pp_st_u32(m + 0x2C, (pp_ld_u32(m + 0x2C) & 0xFFFF0000u) | pp_ld_u32(fp + 0x20));
-    pp_st_u32(m + 0x40, (pp_ld_u32(m + 0x40) & 0xFFFF0000u) | pp_ld_u32(fp + 0x20));
-    pp_st_u16(0x8002B010u, 2);
-    rom_osWritebackDCache(pp_ld_u32(0x8002B014u), 0x50);
-    osSetIntMask(pp_ld_u32(fp + 0x34));
+        mode->fldRegs[1].vStart = (u32)(((top & 0x3FF) << 16) | (bottom & 0x3FF));
+    vertical_scale &= 0xFFF0;
+    mode->fldRegs[0].yScale = (mode->fldRegs[0].yScale & 0xFFFF0000u) | vertical_scale;
+    mode->fldRegs[1].yScale = (mode->fldRegs[1].yScale & 0xFFFF0000u) | vertical_scale;
+    nat_vi.pending = 2;
+    osSetIntMask(saved);
 }
 
 /* 0x80001B44 viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */
 
-/* ---- frame timing helpers 0x800013C0..0x800015E4 (gViTickCounter is the
- * scheduler's frame count, sc+0x27C = 0x8002EB64) ------------------------- */
-/* 0x800013C0: gScTimeEnabled (0x8002AFB0) = 1;  0x800013DC: = 0 */
-void bv_time_enable(void)  { ST(g_gScTimeEnabled, 1); }
-void bv_time_disable(void) { ST(g_gScTimeEnabled, 0); }
+/* ---- frame timing helpers 0x800013C0..0x800015E4 (tick is the scheduler's frame count) ---- */
+/* 0x800013C0: gScTimeEnabled = 1;  0x800013DC: = 0 */
+void bv_time_enable(void)  { gScTimeEnabled = 1; }
+void bv_time_disable(void) { gScTimeEnabled = 0; }
 /* 0x800013D4, 0x800013EC, 0x800014E8, 0x80001534, 0x80001570, 0x800015AC,
  * 0x800015B4, 0x800015E4: `jr ra` (empty in the ROM; 0x800015DC, also empty, is dead and has no port) */
 void bv_empty(void) { }
 /* 0x800014F0 (f32 seconds): deadline = now + trunc(seconds * fields/s);
- * 0x8002EBA0 = now */
+ * gViAccumTotal = now */
 void bv_deadline_set(f32 secs)
 {
-    s32 now = LD(g_tick);
-    ST(g_gViAccumTotal, now);
-    s32 d = pp_f2i_s32(secs * LD(ticks_per_sec));
-    ST(g_gViAccumTime, d + LD(g_tick));
+    s32 now = tick;
+    s32 d;
+
+    gViAccumTotal = now;
+    d = pp_f2i_s32(secs * ticks_per_sec);
+    gViAccumTime = d + tick;
 }
 /* 0x8000153C (f32 seconds): deadline += trunc(seconds * fields/s) */
 void bv_deadline_add(f32 secs)
 {
-    s32 d = pp_f2i_s32(secs * LD(ticks_per_sec));
-    ST(g_gViAccumTime, LD(g_gViAccumTime) + d);
+    s32 d = pp_f2i_s32(secs * ticks_per_sec);
+
+    gViAccumTime = gViAccumTime + d;
 }

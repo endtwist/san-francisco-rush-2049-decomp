@@ -8,8 +8,10 @@
  * and empties the active list (0x80038344).
  *
  * ROM: 0x80011F60 (604 bytes)
+ * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
@@ -22,8 +24,8 @@ void pp_hw_codebook_cache_init(s32 count)
     s32 i;
     heap_8010FC80_1920 *nodes;
     MX_CHECK_COUNT(count, audio_buffer_nodes);
-    unk_80038338 = nat_map_host(pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)count * 20u), pp_ai(0)));
-    unk_8003833C = pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(count * 256)), pp_ai(0));
+    unk_80038338 = nat_map_host(mx_alloc((u32)count * 20u, 0));
+    unk_8003833C = mx_alloc((u32)(count * 256), 0);
     rom_osInvalDCache(unk_8003833C, count * 256);
     active = NULL;
     freel = unk_80038338;
