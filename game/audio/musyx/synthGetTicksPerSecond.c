@@ -18,11 +18,3 @@ u32 pp_synthGetTicksPerSecond(VoiceState *state)
 {
     return NAT_AT(synth_tick_rate, state->set == 255 ? 8 : (s32)state->set).rate;
 }
-
-PPRet pp_thunk_synthGetTicksPerSecond(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synthGetTicksPerSecond((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synthGetTicksPerSecond = { "synthGetTicksPerSecond", 0x80019AA8u, "i", 'i', 32, pp_thunk_synthGetTicksPerSecond, 'g' };

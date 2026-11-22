@@ -26,11 +26,3 @@ void pp_voiceSetLastStarted(VoiceState *voice)
         }
     }
 }
-
-PPRet pp_thunk_voiceSetLastStarted(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceSetLastStarted((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_voiceSetLastStarted = { "voiceSetLastStarted", 0x800217E4u, "i", 'v', 32, pp_thunk_voiceSetLastStarted, 'g' };

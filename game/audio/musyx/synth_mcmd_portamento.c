@@ -5,7 +5,7 @@
  * Stores the mode (offset 0x98) and the glide time (offset 0x90, in
  * milliseconds or sequencer ticks depending on a command flag). Sub-command
  * 0 turns it off and clears the channel's portamento flag; sub-command 1
- * turns it on, first initialising the glide with synthInitPortamento() if it
+ * turns it on, first initialising the glide with synthInitPortamento if it
  * was off.
  *
  * ROM: 0x800239A4 (304 bytes)
@@ -48,11 +48,3 @@ u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
     }
     return 0;
 }
-
-PPRet pp_thunk_synth_mcmd_portamento(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_portamento((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_portamento = { "synth_mcmd_portamento", 0x800239A4u, "ii", 'i', 8, pp_thunk_synth_mcmd_portamento, 'g' };

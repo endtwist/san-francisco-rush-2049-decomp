@@ -42,11 +42,3 @@ u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 compari
         return 0;
     }
 }
-
-PPRet pp_thunk_synth_mcmd_if_compare(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_if_compare((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i), (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_if_compare = { "synth_mcmd_if_compare", 0x80023DB8u, "iii", 'i', 8, pp_thunk_synth_mcmd_if_compare, 'g' };

@@ -24,14 +24,3 @@ VidNode *pp_vid_list_find(u32 key)
     }
     return NULL;
 }
-
-PPRet pp_thunk_vid_list_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        VidNode *n = pp_vid_list_find(a[0].v.i);
-        r.i = n ? nat_map_n64(n) : 0;
-    }
-    return r;
-}
-const PPPortInfo pp_info_vid_list_find = { "vid_list_find", 0x8001EAA0u, "i", 'i', 32, pp_thunk_vid_list_find, 'g' };

@@ -21,11 +21,3 @@ void pp_synth_update(void)
         pp_synth_voices_update();
     }
 }
-
-PPRet pp_thunk_synth_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_synth_update();
-    return r;
-}
-const PPPortInfo pp_info_synth_update = { "synth_update", 0x8001B154u, "", 'v', 32, pp_thunk_synth_update, 'g' };

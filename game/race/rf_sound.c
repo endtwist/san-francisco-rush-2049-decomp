@@ -11,8 +11,8 @@
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
  * Native: rf_car_surface_layers takes the Car; its layers are layers[slot] (three 20-byte layer records: handle, level, style, two more values).
  * layer_update sets the level and the style of one record on the typed members; the registry entry of rf_layer_update (hand adapter of
- * raceframe_adapters.c) reaches it through rf_layer_update below, which maps the record's N64 address to its three members. snd_layer_state_init
- * keeps the registry call on the record's address (its argument is the five-word state, which the model keeps as parallel arrays).
+ * raceframe_adapters.c) reaches it through rf_layer_update below, which maps the record's N64 address to its three members. the layer is reset with
+ * snd_layer_reset on the record's members (the model keeps them as parallel arrays).
  *
  * dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
  */
@@ -24,6 +24,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "race/raceframe.h"
+#include "audio/snd_layer.h"
 #include "rom_calls.h"
 
 #undef rf_car_surface_layers
@@ -52,11 +53,11 @@ static f32 surf_x(const Car *car, f32 div, int zero_skip)
 
 static f32 nth_div(int n) { return n == 1 ? 2.0f : n == 2 ? 4.0f : 8.0f; }
 
-/* stops layer k of the slot's sound state: frees its voice and re-initialises the layer record (a registry call on the record's address) */
+/* stops layer k of the slot's sound state: frees its voice and re-initialises the layer record */
 static void layer_stop(layers_t *l, s32 k)
 {
     pp_snd_free(l->handle[nat_idx(k, 3)]);
-    snd_layer_state_init(nat_map_n64(&l->handle[k]));
+    snd_layer_reset(snd_layer_impact(l, k));
 }
 
 /* rf_layer_update @ 0x800DFB08: layer k of a slot's sound state takes the level and the style, each sent only when it changes */

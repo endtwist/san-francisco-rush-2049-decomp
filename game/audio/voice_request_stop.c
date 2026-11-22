@@ -51,12 +51,3 @@ void pp_voice_request_stop(s32 handle)
     entry->handle = 0;
     pp_voice_request_post(node);
 }
-
-PPRet pp_thunk_voice_request_stop(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    voice_req_active_prepare();
-    pp_voice_request_stop((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voice_request_stop = { "voice_request_stop", 0x80095924u, "i", 'v', 32, pp_thunk_voice_request_stop, 'g' };

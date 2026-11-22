@@ -41,11 +41,3 @@ void pp_records_remove_owner(s32 id)
         }
     }
 }
-
-PPRet pp_thunk_records_remove_owner(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_records_remove_owner((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_records_remove_owner = { "records_remove_owner", 0x80094A54u, "i", 'v', 32, pp_thunk_records_remove_owner, 'g' };

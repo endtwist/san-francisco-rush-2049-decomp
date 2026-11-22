@@ -70,11 +70,3 @@ u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command)
     }
     return result;
 }
-
-PPRet pp_thunk_synth_mcmd_wait(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_wait((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_wait = { "synth_mcmd_wait", 0x8002193Cu, "ii", 'i', 8, pp_thunk_synth_mcmd_wait, 'g' };

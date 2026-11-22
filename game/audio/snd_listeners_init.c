@@ -36,11 +36,3 @@ void pp_snd_listeners_init(void)
         pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_801241AC, 0, 1);
     }
 }
-
-PPRet pp_thunk_snd_listeners_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_listeners_init();
-    return r;
-}
-const PPPortInfo pp_info_snd_listeners_init = { "snd_listeners_init", 0x800D6530u, "", 'v', 32, pp_thunk_snd_listeners_init, 'g' };

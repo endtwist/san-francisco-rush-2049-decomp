@@ -28,11 +28,3 @@ u8 pp_synth_mcmd_split_vel(VoiceState *state, MacroCommand *command)
         return 0;
     }
 }
-
-PPRet pp_thunk_synth_mcmd_split_vel(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_split_vel((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_split_vel = { "synth_mcmd_split_vel", 0x80021CDCu, "ii", 'i', 8, pp_thunk_synth_mcmd_split_vel, 'g' };

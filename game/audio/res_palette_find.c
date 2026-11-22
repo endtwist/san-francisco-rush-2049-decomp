@@ -52,14 +52,3 @@ void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
     *out = (u16)(pp_div_s32((s32)(found - nat_map_n64(arr_80138670[i].pal)), 24) | (i << 10));
     return nat_map_host(found);
 }
-
-PPRet pp_thunk_res_palette_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    u16 id = 0;
-    void *entry = pp_res_palette_find((const char *)nat_ptr(a[0].v.i), &id, (s8)a[2].v.i, (s8)a[3].v.i);
-    nat_store_u16(a[1].v.i, id);
-    r.i = nat_map_n64(entry);
-    return r;
-}
-const PPPortInfo pp_info_res_palette_find = { "res_palette_find", 0x800B0F68u, "iiii", 'i', 32, pp_thunk_res_palette_find, 'g' };

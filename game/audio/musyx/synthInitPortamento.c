@@ -37,11 +37,3 @@ void pp_synthInitPortamento(VoiceState *state)
         pp_synth_porta_flag_set(state->channel, state->set, 1);
     }
 }
-
-PPRet pp_thunk_synthInitPortamento(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_synthInitPortamento((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synthInitPortamento = { "synthInitPortamento", 0x80019BE4u, "i", 'v', 32, pp_thunk_synthInitPortamento, 'g' };

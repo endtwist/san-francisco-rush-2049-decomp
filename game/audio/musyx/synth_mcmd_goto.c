@@ -32,11 +32,3 @@ u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command)
         return (u8)pp_synth_mcmd_end(state, command);
     }
 }
-
-PPRet pp_thunk_synth_mcmd_goto(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_goto((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_goto = { "synth_mcmd_goto", 0x80021E74u, "ii", 'i', 8, pp_thunk_synth_mcmd_goto, 'g' };

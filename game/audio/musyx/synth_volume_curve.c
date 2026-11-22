@@ -38,11 +38,3 @@ u32 pp_synth_volume_curve(u32 volume, u16 curve)
     }
     return volume;
 }
-
-PPRet pp_thunk_synth_volume_curve(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_volume_curve(a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_volume_curve = { "synth_volume_curve", 0x8002321Cu, "ii", 'i', 32, pp_thunk_synth_volume_curve, 'g' };

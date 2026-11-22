@@ -15,7 +15,7 @@
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the block is the 64 big-endian bytes at +1292 + 64 * (track_index - 14), read into a StuntStat, updated and
  * written back); the session copy is stunt_stats[], the live counters stunt_scores[]. One update routine serves both. A block outside the
- * profile's four, or the session's four, is a fault. profile_stats_commit stays a registry call with the N64 address of the handle.
+ * profile's four, or the session's four, is a fault. pp_profile_stats_commit is called directly with the handle.
  *
  * ROM: 0x800F4D94 (600 bytes)
  */
@@ -25,6 +25,9 @@
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef profile_stats_commit   /* the native function (save/profile_stats_commit.c) is called directly */
+
+void pp_profile_stats_commit(ProfileRef *handle, u8 mode);   /* save/profile_stats_commit.c */
 
 void pp_stunt_stats_add(void);
 
@@ -101,14 +104,6 @@ void pp_stunt_stats_add(void)
         stat_add(&stats, &NAT_AT(stunt_scores, player), record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(stunt_stats, selector), &NAT_AT(stunt_scores, player), record);
-        profile_stats_commit(nat_map_n64(record->handle_48), (u8)track_index);
+        pp_profile_stats_commit((ProfileRef *)record->handle_48, (u8)track_index);   /* the handle record: a default_car entry, whose one word is the slot */
     }
 }
-
-PPRet pp_thunk_stunt_stats_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_stats_add();
-    return r;
-}
-const PPPortInfo pp_info_stunt_stats_add = { "stunt_stats_add", 0x800F4D94u, "", 'v', 32, pp_thunk_stunt_stats_add, 'g' };

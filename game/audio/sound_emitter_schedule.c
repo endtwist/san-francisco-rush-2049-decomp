@@ -126,11 +126,3 @@ void pp_sound_emitter_schedule(void)
         ev = next;
     } while (next != NULL);
 }
-
-PPRet pp_thunk_sound_emitter_schedule(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sound_emitter_schedule();
-    return r;
-}
-const PPPortInfo pp_info_sound_emitter_schedule = { "sound_emitter_schedule", 0x800988D8u, "", 'v', 32, pp_thunk_sound_emitter_schedule, 'g' };

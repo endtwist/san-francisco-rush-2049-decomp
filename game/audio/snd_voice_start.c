@@ -30,11 +30,3 @@ s32 pp_snd_voice_start(rec57_t *voice, f32 volume, f32 pan)
     voice->unk_1 = 1;
     return 1;
 }
-
-PPRet pp_thunk_snd_voice_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_snd_voice_start((rec57_t *)nat_ptr(a[0].v.i), a[1].v.f, a[2].v.f);
-    return r;
-}
-const PPPortInfo pp_info_snd_voice_start = { "snd_voice_start", 0x80097AFCu, "iff", 'i', 32, pp_thunk_snd_voice_start, 'g' };

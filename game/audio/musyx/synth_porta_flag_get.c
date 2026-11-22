@@ -22,11 +22,3 @@ u8 pp_synth_porta_flag_get(u8 channel, u8 set)
     MX_CHECK(channel, arr_80056140);
     return arr_80056140[channel];
 }
-
-PPRet pp_thunk_synth_porta_flag_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_porta_flag_get((u8)a[0].v.i, (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_porta_flag_get = { "synth_porta_flag_get", 0x80021028u, "ii", 'i', 8, pp_thunk_synth_porta_flag_get, 'g' };

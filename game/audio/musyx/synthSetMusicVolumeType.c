@@ -19,11 +19,3 @@ void pp_synthSetMusicVolumeType(u8 channel, u8 value)
         NAT_AT(synth_channels, channel).type = value;
     }
 }
-
-PPRet pp_thunk_synthSetMusicVolumeType(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_synthSetMusicVolumeType((u8)a[0].v.i, (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synthSetMusicVolumeType = { "synthSetMusicVolumeType", 0x8001C19Cu, "ii", 'v', 32, pp_thunk_synthSetMusicVolumeType, 'g' };

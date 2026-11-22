@@ -34,6 +34,7 @@
 #include "rom_calls.h"
 void pp_view_records_reset_all(void);
 void pp_audio_options_layout_measure(void);
+SndCmdSlot *pp_snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 void controller_and_player_input_clear(void);

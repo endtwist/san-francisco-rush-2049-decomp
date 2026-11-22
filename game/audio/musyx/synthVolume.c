@@ -74,11 +74,3 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         return;
     }
 }
-
-PPRet pp_thunk_synthVolume(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_synthVolume((u8)a[0].v.i, (u16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synthVolume = { "synthVolume", 0x8001B9F8u, "iiiii", 'v', 32, pp_thunk_synthVolume, 'g' };

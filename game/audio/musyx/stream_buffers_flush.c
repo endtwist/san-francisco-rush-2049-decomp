@@ -2,7 +2,7 @@
  * stream_buffers_flush — MusyX: prepares every streaming voice's buffer for
  * the audio task.
  *
- * For each voice in streaming mode (mode 1) calls hw_stream_loop_pad() on
+ * For each voice in streaming mode (mode 1) calls hw_stream_loop_pad on
  * its sample buffer, which copies the first samples past the end and writes
  * them back.
  *
@@ -26,11 +26,3 @@ void pp_stream_buffers_flush(void)
         }
     }
 }
-
-PPRet pp_thunk_stream_buffers_flush(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stream_buffers_flush();
-    return r;
-}
-const PPPortInfo pp_info_stream_buffers_flush = { "stream_buffers_flush", 0x8001C508u, "", 'v', 32, pp_thunk_stream_buffers_flush, 'g' };

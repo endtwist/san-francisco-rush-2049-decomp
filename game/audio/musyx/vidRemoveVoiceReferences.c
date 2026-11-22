@@ -22,11 +22,3 @@ void pp_vidRemoveVoiceReferences(VoiceState *state)
 {
     mx_vid_remove_voice_references(state);
 }
-
-PPRet pp_thunk_vidRemoveVoiceReferences(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_vidRemoveVoiceReferences((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_vidRemoveVoiceReferences = { "vidRemoveVoiceReferences", 0x8001EB10u, "i", 'v', 32, pp_thunk_vidRemoveVoiceReferences, 'g' };

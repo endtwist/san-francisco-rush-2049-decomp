@@ -77,12 +77,3 @@ void pp_voice_request_volume_set(s32 handle, f32 value)
     node->value = value;
     pp_voice_request_post(node);
 }
-
-PPRet pp_thunk_voice_request_volume_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    voice_req_active_prepare();
-    pp_voice_request_volume_set((s32)a[0].v.i, a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_voice_request_volume_set = { "voice_request_volume_set", 0x80095BFCu, "if", 'v', 32, pp_thunk_voice_request_volume_set, 'g' };

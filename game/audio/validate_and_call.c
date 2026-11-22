@@ -21,11 +21,3 @@ s32 pp_validate_and_call(const char *a, const char *b)
         return -1;
     return strncmp(a, b, 15);
 }
-
-PPRet pp_thunk_validate_and_call(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_validate_and_call(a[0].v.i ? (const char *)nat_ptr(a[0].v.i) : NULL, a[1].v.i ? (const char *)nat_ptr(a[1].v.i) : NULL);
-    return r;
-}
-const PPPortInfo pp_info_validate_and_call = { "validate_and_call", 0x80095120u, "ii", 'i', 32, pp_thunk_validate_and_call, 'g' };

@@ -28,11 +28,3 @@ void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src)
     pp_text_ellipsize_to_width(buf, src, max_width);
     pp_text_draw(x, y, buf);
 }
-
-PPRet pp_thunk_text_draw_fitted(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_text_draw_fitted((s16)a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, (const u8 *)nat_ptr(a[3].v.i));
-    return r;
-}
-const PPPortInfo pp_info_text_draw_fitted = { "text_draw_fitted", 0x800BE9A0u, "iiii", 'v', 32, pp_thunk_text_draw_fitted, 'g' };

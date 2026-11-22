@@ -53,11 +53,3 @@ u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation
         return 0;
     }
 }
-
-PPRet pp_thunk_synth_mcmd_var_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_var_calc((VoiceState *)nat_ptr(a[0].v.i), (MacroCommand *)nat_obj_at(NAT_SID_MacroCommand, a[1].v.i), (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_var_calc = { "synth_mcmd_var_calc", 0x80023BDCu, "iii", 'i', 8, pp_thunk_synth_mcmd_var_calc, 'g' };

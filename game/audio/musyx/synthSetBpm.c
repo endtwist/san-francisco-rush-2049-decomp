@@ -19,11 +19,3 @@ void pp_synthSetBpm(u32 value, u8 index)
     }
     NAT_AT(synth_tick_rate, index).rate = pp_div_u32(value * 8 * 1536, 240);
 }
-
-PPRet pp_thunk_synthSetBpm(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_synthSetBpm(a[0].v.i, (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synthSetBpm = { "synthSetBpm", 0x80019A60u, "ii", 'v', 32, pp_thunk_synthSetBpm, 'g' };

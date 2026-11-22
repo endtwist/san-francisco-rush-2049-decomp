@@ -37,11 +37,3 @@ void pp_ui_boxes_release_all(s32 all)
         }
     }
 }
-
-PPRet pp_thunk_ui_boxes_release_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_boxes_release_all((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_boxes_release_all = { "ui_boxes_release_all", 0x800B45BCu, "i", 'v', 32, pp_thunk_ui_boxes_release_all, 'g' };

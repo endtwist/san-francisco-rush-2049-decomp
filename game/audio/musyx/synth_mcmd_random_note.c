@@ -5,7 +5,7 @@
  * The range is either absolute (two notes in the command) or relative to the
  * current note, clamped to 0..127; the detune is the command's value or a
  * random one from -100 to 100. The command is rewritten in place as a
- * SETNOTE with the result and executed by synth_mcmd_set_note().
+ * SETNOTE with the result and executed by synth_mcmd_set_note.
  *
  * ROM: 0x80023564 (428 bytes)
  */
@@ -51,11 +51,3 @@ u8 pp_synth_mcmd_random_note(VoiceState *state, cmd_t *command)
     pp_synth_mcmd_set_note(state, command);
     return 0;
 }
-
-PPRet pp_thunk_synth_mcmd_random_note(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_random_note((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_random_note = { "synth_mcmd_random_note", 0x80023564u, "ii", 'i', 8, pp_thunk_synth_mcmd_random_note, 'g' };

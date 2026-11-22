@@ -83,11 +83,3 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
     }
     return 4294967295u;
 }
-
-PPRet pp_thunk_synthStartSound(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synthStartSound(a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i, (u8)a[5].v.i, (u16)a[6].v.i, (u16)a[7].v.i, (u8)a[8].v.i, (s16)a[9].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synthStartSound = { "synthStartSound", 0x8001A270u, "iiiiiiiiii", 'i', 32, pp_thunk_synthStartSound, 'g' };

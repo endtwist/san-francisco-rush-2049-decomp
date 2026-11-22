@@ -25,11 +25,3 @@ void pp_voiceInitPrioSort(void)
     }
     voice_group_list.head = 65535;
 }
-
-PPRet pp_thunk_voiceInitPrioSort(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceInitPrioSort();
-    return r;
-}
-const PPPortInfo pp_info_voiceInitPrioSort = { "voiceInitPrioSort", 0x8001EE34u, "", 'v', 32, pp_thunk_voiceInitPrioSort, 'g' };

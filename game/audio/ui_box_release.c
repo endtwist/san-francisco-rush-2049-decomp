@@ -33,11 +33,3 @@ void pp_ui_box_release(arr_80116DE4_t *box)
         box->active = 0;
     }
 }
-
-PPRet pp_thunk_ui_box_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_box_release(a[0].v.i ? (arr_80116DE4_t *)nat_ptr(a[0].v.i) : NULL);
-    return r;
-}
-const PPPortInfo pp_info_ui_box_release = { "ui_box_release", 0x800DC720u, "i", 'v', 32, pp_thunk_ui_box_release, 'g' };

@@ -31,14 +31,3 @@ SndCmdSlot *pp_snd_cmd_alloc(void)
     }
     return NULL;
 }
-
-PPRet pp_thunk_snd_cmd_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        SndCmdSlot *slot = pp_snd_cmd_alloc();
-        r.i = slot ? nat_map_n64(slot) : 0;
-    }
-    return r;
-}
-const PPPortInfo pp_info_snd_cmd_alloc = { "snd_cmd_alloc", 0x80091B00u, "", 'i', 32, pp_thunk_snd_cmd_alloc, 'g' };

@@ -21,11 +21,3 @@ u32 pp_vid_next_id(void)
         return value;
     }
 }
-
-PPRet pp_thunk_vid_next_id(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_vid_next_id();
-    return r;
-}
-const PPPortInfo pp_info_vid_next_id = { "vid_next_id", 0x8001EAECu, "", 'i', 32, pp_thunk_vid_next_id, 'g' };

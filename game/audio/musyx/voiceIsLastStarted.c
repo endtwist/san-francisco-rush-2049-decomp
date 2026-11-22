@@ -29,11 +29,3 @@ s32 pp_voiceIsLastStarted(VoiceState *voice)
     }
     return 0;
 }
-
-PPRet pp_thunk_voiceIsLastStarted(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_voiceIsLastStarted((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_voiceIsLastStarted = { "voiceIsLastStarted", 0x80021764u, "i", 'i', 32, pp_thunk_voiceIsLastStarted, 'g' };

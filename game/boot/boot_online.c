@@ -31,6 +31,7 @@ void pp_view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
 void pp_screen_point_lists_scroll(void);
+void pp_view_frame_quads_free(void);   /* audio/view_frame_quads_free.c */
 void pp_pak_note_scan(u32 a0, u32 a1);
 void pp_set_next_game_state(s32 arg0);
 #undef scene_node_free

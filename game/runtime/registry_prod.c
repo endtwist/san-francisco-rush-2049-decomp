@@ -48,113 +48,9 @@ extern const PPPortInfo pp_info_dataGetLayer;
 extern const PPPortInfo pp_info_data_fx_compare;
 extern const PPPortInfo pp_info_dataGetFX;
 extern const PPPortInfo pp_info_dataInit;
-extern const PPPortInfo pp_info_synthSetBpm;
-extern const PPPortInfo pp_info_synthGetTicksPerSecond;
-extern const PPPortInfo pp_info_synth_portamento_apply;
-extern const PPPortInfo pp_info_synthInitPortamento;
-extern const PPPortInfo pp_info_synth_legato_retrigger;
-extern const PPPortInfo pp_info_synth_legato_try;
-extern const PPPortInfo pp_info_synth_layer_start;
-extern const PPPortInfo pp_info_synthStartSound;
-extern const PPPortInfo pp_info_synth_key_to_pitch;
-extern const PPPortInfo pp_info_synth_voices_update;
-extern const PPPortInfo pp_info_synth_update;
 extern const PPPortInfo pp_info_synthFXStart;
-extern const PPPortInfo pp_info_synth_fx_set_pan;
-extern const PPPortInfo pp_info_synth_fx_set_span;
-extern const PPPortInfo pp_info_synth_fx_set_doppler;
-extern const PPPortInfo pp_info_synth_fx_ctrls_copy;
-extern const PPPortInfo pp_info_synth_fx_set_volume;
-extern const PPPortInfo pp_info_synthSendKeyOff;
-extern const PPPortInfo pp_info_synthVolume;
-extern const PPPortInfo pp_info_synthIsFadeOutActive;
-extern const PPPortInfo pp_info_synthSetMusicVolumeType;
-extern const PPPortInfo pp_info_synthInit;
-extern const PPPortInfo pp_info_stream_buffers_flush;
 extern const PPPortInfo pp_info_sndBSearch;
-extern const PPPortInfo pp_info_vidInit;
-extern const PPPortInfo pp_info_vid_list_find;
-extern const PPPortInfo pp_info_vid_next_id;
-extern const PPPortInfo pp_info_vidRemoveVoiceReferences;
-extern const PPPortInfo pp_info_vidMakeNew;
-extern const PPPortInfo pp_info_vidGetInternalId;
-extern const PPPortInfo pp_info_voiceInitPrioSort;
-extern const PPPortInfo pp_info_voiceRemovePriority;
-extern const PPPortInfo pp_info_voiceSetPriority;
-extern const PPPortInfo pp_info_voiceAllocate;
-extern const PPPortInfo pp_info_voiceFree;
-extern const PPPortInfo pp_info_voice_free_list_init;
-extern const PPPortInfo pp_info_voiceInit;
-extern const PPPortInfo pp_info_voiceKill;
-extern const PPPortInfo pp_info_voiceKillSound;
-extern const PPPortInfo pp_info_synthKillAllVoices;
 extern const PPPortInfo pp_info_snd_set_hooks;
-extern const PPPortInfo pp_info_synth_porta_flag_set;
-extern const PPPortInfo pp_info_synth_porta_flag_get;
-extern const PPPortInfo pp_info_synth_input_eval;
-extern const PPPortInfo pp_info_voiceIsLastStarted;
-extern const PPPortInfo pp_info_voiceSetLastStarted;
-extern const PPPortInfo pp_info_voiceResetLastStarted;
-extern const PPPortInfo pp_info_voiceInitLastStarted;
-extern const PPPortInfo pp_info_synth_mcmd_wait;
-extern const PPPortInfo pp_info_synth_mcmd_wait_ms;
-extern const PPPortInfo pp_info_synth_mcmd_end;
-extern const PPPortInfo pp_info_synth_mcmd_stop;
-extern const PPPortInfo pp_info_synth_mcmd_split_key;
-extern const PPPortInfo pp_info_synth_mcmd_split_vel;
-extern const PPPortInfo pp_info_synth_mcmd_split_mod;
-extern const PPPortInfo pp_info_synth_mcmd_split_rnd;
-extern const PPPortInfo pp_info_synth_mcmd_goto;
-extern const PPPortInfo pp_info_synth_mcmd_trap_event;
-extern const PPPortInfo pp_info_synth_mcmd_untrap_event;
-extern const PPPortInfo pp_info_synth_mcmd_loop;
-extern const PPPortInfo pp_info_synth_mcmd_play_macro;
-extern const PPPortInfo pp_info_synth_mcmd_send_keyoff;
-extern const PPPortInfo pp_info_synth_mcmd_add_age_count;
-extern const PPPortInfo pp_info_synth_mcmd_set_age_count;
-extern const PPPortInfo pp_info_synth_mcmd_age_cnt_speed;
-extern const PPPortInfo pp_info_synth_mcmd_age_cnt_vel;
-extern const PPPortInfo pp_info_synth_mcmd_add_priority;
-extern const PPPortInfo pp_info_synth_mcmd_set_priority;
-extern const PPPortInfo pp_info_synth_mcmd_send_flag;
-extern const PPPortInfo pp_info_synth_mcmd_pitch_wheel_range;
-extern const PPPortInfo pp_info_synth_mcmd_set_note;
-extern const PPPortInfo pp_info_synth_mcmd_add_note;
-extern const PPPortInfo pp_info_synth_mcmd_last_note;
-extern const PPPortInfo pp_info_synth_mcmd_start_sample;
-extern const PPPortInfo pp_info_synth_mcmd_stop_sample;
-extern const PPPortInfo pp_info_synth_mcmd_key_off;
-extern const PPPortInfo pp_info_synth_mcmd_vibrato;
-extern const PPPortInfo pp_info_synth_mcmd_setup_lfo;
-extern const PPPortInfo pp_info_synth_mcmd_set_pitch;
-extern const PPPortInfo pp_info_synth_mcmd_set_adsr;
-extern const PPPortInfo pp_info_synth_mcmd_pitch_sweep;
-extern const PPPortInfo pp_info_synth_mcmd_panning;
-extern const PPPortInfo pp_info_synth_mcmd_piano_pan;
-extern const PPPortInfo pp_info_synth_volume_curve;
-extern const PPPortInfo pp_info_synth_mcmd_scale_volume;
-extern const PPPortInfo pp_info_synth_volume_ramp_start;
-extern const PPPortInfo pp_info_synth_mcmd_envelope;
-extern const PPPortInfo pp_info_synth_mcmd_fade_in;
-extern const PPPortInfo pp_info_synth_mcmd_random_note;
-extern const PPPortInfo pp_info_synth_mcmd_set_flag_40000;
-extern const PPPortInfo pp_info_synth_mcmd_set_reverb;
-extern const PPPortInfo pp_info_synth_input_select;
-extern const PPPortInfo pp_info_synth_mcmd_vol_select;
-extern const PPPortInfo pp_info_synth_mcmd_pan_select;
-extern const PPPortInfo pp_info_synth_mcmd_pitchwheel_select;
-extern const PPPortInfo pp_info_synth_mcmd_modwheel_select;
-extern const PPPortInfo pp_info_synth_mcmd_pedal_select;
-extern const PPPortInfo pp_info_synth_mcmd_porta_select;
-extern const PPPortInfo pp_info_synth_mcmd_reverb_select;
-extern const PPPortInfo pp_info_synth_mcmd_span_select;
-extern const PPPortInfo pp_info_synth_mcmd_doppler_select;
-extern const PPPortInfo pp_info_synth_mcmd_portamento;
-extern const PPPortInfo pp_info_synth_var_get;
-extern const PPPortInfo pp_info_synth_var_set;
-extern const PPPortInfo pp_info_synth_mcmd_var_calc;
-extern const PPPortInfo pp_info_synth_mcmd_set_var;
-extern const PPPortInfo pp_info_synth_mcmd_if_compare;
 extern const PPPortInfo pp_info_dcache_create_dirty_range;
 extern const PPPortInfo pp_info_ui_draw_mode_set;
 extern const PPPortInfo pp_info_ui_draw_flags_clear;
@@ -233,15 +129,11 @@ extern const PPPortInfo pp_info_mat3_rotate_y;
 extern const PPPortInfo pp_info_mat3_rotate_x;
 extern const PPPortInfo pp_info_car_explosion_particles_update;
 extern const PPPortInfo pp_info_car_anim_slot_update;
-extern const PPPortInfo pp_info_snd_cmd_alloc;
-extern const PPPortInfo pp_info_snd_handle_lookup;
 extern const PPPortInfo pp_info_snd_free;
-extern const PPPortInfo pp_info_snd_params_set;
 extern const PPPortInfo pp_info_snd_volume_set;
 extern const PPPortInfo pp_info_entity_hierarchy_update;
 extern const PPPortInfo pp_info_list_insert_before;
 extern const PPPortInfo pp_info_list_remove;
-extern const PPPortInfo pp_info_snd_node_alloc;
 extern const PPPortInfo pp_info_snd_play;
 extern const PPPortInfo pp_info_car_vis_flag_clear;
 extern const PPPortInfo pp_info_car_visuals_update;
@@ -257,28 +149,12 @@ extern const PPPortInfo pp_info_car_draw_cb;
 extern const PPPortInfo pp_info_text_pulse_update;
 extern const PPPortInfo pp_info_effect_node_texture_anim_step;
 extern const PPPortInfo pp_info_ghost_ref_replace;
-extern const PPPortInfo pp_info_records_remove_owner;
 extern const PPPortInfo pp_info_ghost_entries_drop;
 extern const PPPortInfo pp_info_UpdateBlit;
 extern const PPPortInfo pp_info_pak_state_byte6_get;
 extern const PPPortInfo pp_info_blit_controllers_present_update;
 extern const PPPortInfo pp_info_strncmp;
-extern const PPPortInfo pp_info_validate_and_call;
-extern const PPPortInfo pp_info_snd_voice_rank_apply;
-extern const PPPortInfo pp_info_snd_priority_cmp;
-extern const PPPortInfo pp_info_voice_request_post;
 extern const PPPortInfo pp_info_snd_cmd_music_fade_handle;
-extern const PPPortInfo pp_info_snd_master_volume_set;
-extern const PPPortInfo pp_info_voice_req_find;
-extern const PPPortInfo pp_info_voice_request_doppler_set;
-extern const PPPortInfo pp_info_snd_node_free;
-extern const PPPortInfo pp_info_voices_stop_all;
-extern const PPPortInfo pp_info_voice_request_stop;
-extern const PPPortInfo pp_info_snd_node_requeue_state3;
-extern const PPPortInfo pp_info_voice_request_surround_pan_set;
-extern const PPPortInfo pp_info_voice_request_pan_set;
-extern const PPPortInfo pp_info_voice_request_volume_set;
-extern const PPPortInfo pp_info_voice_request_start;
 extern const PPPortInfo pp_info_heap_poison;
 extern const PPPortInfo pp_info_heap_block_find;
 extern const PPPortInfo pp_info_heap_find;
@@ -307,14 +183,10 @@ extern const PPPortInfo pp_info_heap_alloc;
 extern const PPPortInfo pp_info_heap_handle_alloc;
 extern const PPPortInfo pp_info_res_slot_find;
 extern const PPPortInfo pp_info_music_start;
-extern const PPPortInfo pp_info_snd_voice_start;
 extern const PPPortInfo pp_info_voices_update;
 extern const PPPortInfo pp_info_tree_walk;
 extern const PPPortInfo pp_info_tree_insert;
-extern const PPPortInfo pp_info_snd_priority_calc;
-extern const PPPortInfo pp_info_voice_is_active;
 extern const PPPortInfo pp_info_event_free;
-extern const PPPortInfo pp_info_sound_emitter_schedule;
 extern const PPPortInfo pp_info_sound_emitters_spatialize;
 extern const PPPortInfo pp_info_sound_frame_update;
 extern const PPPortInfo pp_info_sound_cmd_thread;
@@ -446,7 +318,6 @@ extern const PPPortInfo pp_info_trk_poly_mat;
 extern const PPPortInfo pp_info_trk_poly_segment_test;
 extern const PPPortInfo pp_info_trk_polylist_decode;
 extern const PPPortInfo pp_info_world_raycast;
-extern const PPPortInfo pp_info_voice_entity_alloc;
 extern const PPPortInfo pp_info_voice_play_3d;
 extern const PPPortInfo pp_info_voice_play_3d_checked;
 extern const PPPortInfo pp_info_blast_effect_spawn;
@@ -462,13 +333,11 @@ extern const PPPortInfo pp_info_car_effects_update;
 extern const PPPortInfo pp_info_pool_linked_list_init;
 extern const PPPortInfo pp_info_pool_header_init;
 extern const PPPortInfo pp_info_poly_pool_reset;
-extern const PPPortInfo pp_info_skid_marks_fade;
 extern const PPPortInfo pp_info_PhysicsObjectList_Update;
 extern const PPPortInfo pp_info_car_anim_slot_init;
 extern const PPPortInfo pp_info_car_trail_slot_init;
 extern const PPPortInfo pp_info_car_scene_slots_init;
 extern const PPPortInfo pp_info_rgba5551_lerp;
-extern const PPPortInfo pp_info_res_palette_find;
 extern const PPPortInfo pp_info_car_paint_palette_build;
 extern const PPPortInfo pp_info_car_model_build;
 extern const PPPortInfo pp_info_car_models_quads_create;
@@ -482,7 +351,6 @@ extern const PPPortInfo pp_info_car_model_tables_init;
 extern const PPPortInfo pp_info_effect_node_pool_init;
 extern const PPPortInfo pp_info_movcoll_disable_tag;
 extern const PPPortInfo pp_info_movcoll_restore_tag;
-extern const PPPortInfo pp_info_venue_placements_spawn;
 extern const PPPortInfo pp_info_venue_ids_init_and_spawn;
 extern const PPPortInfo pp_info_RemoveBlit;
 extern const PPPortInfo pp_info_InitBlit;
@@ -490,7 +358,6 @@ extern const PPPortInfo pp_info_NewBlit;
 extern const PPPortInfo pp_info_NewMultiBlit;
 extern const PPPortInfo pp_info_ui_box_move;
 extern const PPPortInfo pp_info_ui_box_create;
-extern const PPPortInfo pp_info_text_font_tables_refresh;
 extern const PPPortInfo pp_info_text_glyph_height;
 extern const PPPortInfo pp_info_object_type_byte3_get;
 extern const PPPortInfo pp_info_text_line_height;
@@ -498,16 +365,13 @@ extern const PPPortInfo pp_info_text_width;
 extern const PPPortInfo pp_info_text_spacing_set;
 extern const PPPortInfo pp_info_text_font_set;
 extern const PPPortInfo pp_info_font_size_set;
-extern const PPPortInfo pp_info_ui_boxes_release_all;
 extern const PPPortInfo pp_info_pak_block_checksum;
-extern const PPPortInfo pp_info_profile_track_option_set;
 extern const PPPortInfo pp_info_profile_option_set;
 extern const PPPortInfo pp_info_profile_track_option_get;
 extern const PPPortInfo pp_info_profile_option_get;
 extern const PPPortInfo pp_info_profile_options_sync;
 extern const PPPortInfo pp_info_pause_panel_clear;
 extern const PPPortInfo pp_info_pause_panel_setup;
-extern const PPPortInfo pp_info_view_frame_quads_free;
 extern const PPPortInfo pp_info_visual_objects_update;
 extern const PPPortInfo pp_info_video_options_exit;
 extern const PPPortInfo pp_info_video_options_title_box_set;
@@ -519,8 +383,6 @@ extern const PPPortInfo pp_info_menu_input_sound_leftright;
 extern const PPPortInfo pp_info_menu_input_sound_play;
 extern const PPPortInfo pp_info_controller_input_state_clear;
 extern const PPPortInfo pp_info_controller_and_player_input_clear;
-extern const PPPortInfo pp_info_sfx_play;
-extern const PPPortInfo pp_info_race_countdown_numbers_draw;
 extern const PPPortInfo pp_info_text_depth_set;
 extern const PPPortInfo pp_info_text_mode_set;
 extern const PPPortInfo pp_info_text_byte_len;
@@ -528,8 +390,6 @@ extern const PPPortInfo pp_info_text_style_defaults;
 extern const PPPortInfo pp_info_text_glyphs_emit;
 extern const PPPortInfo pp_info_text_draw_string;
 extern const PPPortInfo pp_info_object_bytes23_sum;
-extern const PPPortInfo pp_info_text_right_align_x;
-extern const PPPortInfo pp_info_text_center_x;
 extern const PPPortInfo pp_info_text_draw;
 extern const PPPortInfo pp_info_set_text_rgba;
 extern const PPPortInfo pp_info_frame_callbacks_init;
@@ -564,7 +424,6 @@ extern const PPPortInfo pp_info_gate_node_cross_find;
 extern const PPPortInfo pp_info_gate_road_cross_find;
 extern const PPPortInfo pp_info_gate_cross_indices_update;
 extern const PPPortInfo pp_info_road_data_load;
-extern const PPPortInfo pp_info_road_data_load_and_ai_reset;
 extern const PPPortInfo pp_info_gate_table_load;
 extern const PPPortInfo pp_info_heap_free_bytes;
 extern const PPPortInfo pp_info_car_model_slot_init;
@@ -588,12 +447,10 @@ extern const PPPortInfo pp_info_text_strcat;
 extern const PPPortInfo pp_info_text_strcpy;
 extern const PPPortInfo pp_info_text_char_count;
 extern const PPPortInfo pp_info_text_ellipsize_to_width;
-extern const PPPortInfo pp_info_text_draw_fitted;
 extern const PPPortInfo pp_info_text_scale_get;
 extern const PPPortInfo pp_info_text_shadow_set;
 extern const PPPortInfo pp_info_race_car_object_hit_test;
 extern const PPPortInfo pp_info_ai_moving_body_slow_factor;
-extern const PPPortInfo pp_info_voice_slot_hook_noop;
 extern const PPPortInfo pp_info_voice_release;
 extern const PPPortInfo pp_info_voice_playing_check;
 extern const PPPortInfo pp_info_voice_is_playing;
@@ -719,7 +576,6 @@ extern const PPPortInfo pp_info_car_reckon_snapshot;
 extern const PPPortInfo pp_info_game_reckon_all;
 extern const PPPortInfo pp_info_players_race_update;
 extern const PPPortInfo pp_info_snd_listeners_free;
-extern const PPPortInfo pp_info_snd_layer_state_init;
 extern const PPPortInfo pp_info_player_conditional_check;
 extern const PPPortInfo pp_info_car_sounds_stop;
 extern const PPPortInfo pp_info_players_frame_update;
@@ -732,7 +588,6 @@ extern const PPPortInfo pp_info_car_sounds_start;
 extern const PPPortInfo pp_info_race_go_start;
 extern const PPPortInfo pp_info_music_start_selected;
 extern const PPPortInfo pp_info_snd_listener_add;
-extern const PPPortInfo pp_info_snd_listeners_init;
 extern const PPPortInfo pp_info_audio_options_exit;
 extern const PPPortInfo pp_info_audio_options_title_box_set;
 extern const PPPortInfo pp_info_audio_options_anim;
@@ -754,7 +609,6 @@ extern const PPPortInfo pp_info_code_bits_write;
 extern const PPPortInfo pp_info_code_string_encode;
 extern const PPPortInfo pp_info_code_bits_read;
 extern const PPPortInfo pp_info_code_bits_begin;
-extern const PPPortInfo pp_info_ui_box_release;
 extern const PPPortInfo pp_info_prompt_box_title_draw;
 extern const PPPortInfo pp_info_prompt_box_title_three_options_draw;
 extern const PPPortInfo pp_info_prompt_box_mark_done;
@@ -838,7 +692,6 @@ extern const PPPortInfo pp_info_circuit_stats_add;
 extern const PPPortInfo pp_info_circuit_code_pack;
 extern const PPPortInfo pp_info_profile_battle_stats_accumulate;
 extern const PPPortInfo pp_info_profile_obstacle_stats_accumulate;
-extern const PPPortInfo pp_info_stunt_stats_add;
 extern const PPPortInfo pp_info_race_stats_commit_mode2;
 extern const PPPortInfo pp_info_race_distance_stats_commit;
 extern const PPPortInfo pp_info_race_stats_commit;
@@ -862,7 +715,6 @@ extern const PPPortInfo pp_info_race_lap_state_reset;
 extern const PPPortInfo pp_info_results_sort;
 extern const PPPortInfo pp_info_results_menu_row_enabled;
 extern const PPPortInfo pp_info_results_menu_boxes_set;
-extern const PPPortInfo pp_info_results_menu_close;
 extern const PPPortInfo pp_info_results_menu_input;
 extern const PPPortInfo pp_info_finish_state_alt;
 extern const PPPortInfo pp_info_camera_race_setup;
@@ -995,113 +847,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_data_fx_compare,   /* wave2/musyx */
     &pp_info_dataGetFX,   /* wave2/musyx */
     &pp_info_dataInit,   /* wave2/musyx */
-    &pp_info_synthSetBpm,   /* wave2/musyx */
-    &pp_info_synthGetTicksPerSecond,   /* wave2/musyx */
-    &pp_info_synth_portamento_apply,   /* wave2/musyx */
-    &pp_info_synthInitPortamento,   /* wave2/musyx */
-    &pp_info_synth_legato_retrigger,   /* wave2/musyx */
-    &pp_info_synth_legato_try,   /* wave2/musyx */
-    &pp_info_synth_layer_start,   /* wave2/musyx */
-    &pp_info_synthStartSound,   /* wave2/musyx */
-    &pp_info_synth_key_to_pitch,   /* wave2/musyx */
-    &pp_info_synth_voices_update,   /* wave2/musyx */
-    &pp_info_synth_update,   /* wave2/musyx */
     &pp_info_synthFXStart,   /* wave2/musyx */
-    &pp_info_synth_fx_set_pan,   /* wave2/musyx */
-    &pp_info_synth_fx_set_span,   /* wave2/musyx */
-    &pp_info_synth_fx_set_doppler,   /* wave2/musyx */
-    &pp_info_synth_fx_ctrls_copy,   /* wave2/musyx */
-    &pp_info_synth_fx_set_volume,   /* wave2/musyx */
-    &pp_info_synthSendKeyOff,   /* wave2/musyx */
-    &pp_info_synthVolume,   /* wave2/musyx */
-    &pp_info_synthIsFadeOutActive,   /* wave2/musyx */
-    &pp_info_synthSetMusicVolumeType,   /* wave2/musyx */
-    &pp_info_synthInit,   /* wave2/musyx */
-    &pp_info_stream_buffers_flush,   /* wave2/musyx */
     &pp_info_sndBSearch,   /* wave2/musyx */
-    &pp_info_vidInit,   /* wave2/musyx */
-    &pp_info_vid_list_find,   /* wave2/musyx */
-    &pp_info_vid_next_id,   /* wave2/musyx */
-    &pp_info_vidRemoveVoiceReferences,   /* wave2/musyx */
-    &pp_info_vidMakeNew,   /* wave2/musyx */
-    &pp_info_vidGetInternalId,   /* wave2/musyx */
-    &pp_info_voiceInitPrioSort,   /* wave2/musyx */
-    &pp_info_voiceRemovePriority,   /* wave2/musyx */
-    &pp_info_voiceSetPriority,   /* wave2/musyx */
-    &pp_info_voiceAllocate,   /* wave2/musyx */
-    &pp_info_voiceFree,   /* wave2/musyx */
-    &pp_info_voice_free_list_init,   /* wave2/musyx */
-    &pp_info_voiceInit,   /* wave2/musyx */
-    &pp_info_voiceKill,   /* wave2/musyx */
-    &pp_info_voiceKillSound,   /* wave2/musyx */
-    &pp_info_synthKillAllVoices,   /* wave2/musyx */
     &pp_info_snd_set_hooks,   /* wave2/musyx */
-    &pp_info_synth_porta_flag_set,   /* wave2/musyx */
-    &pp_info_synth_porta_flag_get,   /* wave2/musyx */
-    &pp_info_synth_input_eval,   /* wave2/musyx */
-    &pp_info_voiceIsLastStarted,   /* wave2/musyx */
-    &pp_info_voiceSetLastStarted,   /* wave2/musyx */
-    &pp_info_voiceResetLastStarted,   /* wave2/musyx */
-    &pp_info_voiceInitLastStarted,   /* wave2/musyx */
-    &pp_info_synth_mcmd_wait,   /* wave2/musyx */
-    &pp_info_synth_mcmd_wait_ms,   /* wave2/musyx */
-    &pp_info_synth_mcmd_end,   /* wave2/musyx */
-    &pp_info_synth_mcmd_stop,   /* wave2/musyx */
-    &pp_info_synth_mcmd_split_key,   /* wave2/musyx */
-    &pp_info_synth_mcmd_split_vel,   /* wave2/musyx */
-    &pp_info_synth_mcmd_split_mod,   /* wave2/musyx */
-    &pp_info_synth_mcmd_split_rnd,   /* wave2/musyx */
-    &pp_info_synth_mcmd_goto,   /* wave2/musyx */
-    &pp_info_synth_mcmd_trap_event,   /* wave2/musyx */
-    &pp_info_synth_mcmd_untrap_event,   /* wave2/musyx */
-    &pp_info_synth_mcmd_loop,   /* wave2/musyx */
-    &pp_info_synth_mcmd_play_macro,   /* wave2/musyx */
-    &pp_info_synth_mcmd_send_keyoff,   /* wave2/musyx */
-    &pp_info_synth_mcmd_add_age_count,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_age_count,   /* wave2/musyx */
-    &pp_info_synth_mcmd_age_cnt_speed,   /* wave2/musyx */
-    &pp_info_synth_mcmd_age_cnt_vel,   /* wave2/musyx */
-    &pp_info_synth_mcmd_add_priority,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_priority,   /* wave2/musyx */
-    &pp_info_synth_mcmd_send_flag,   /* wave2/musyx */
-    &pp_info_synth_mcmd_pitch_wheel_range,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_note,   /* wave2/musyx */
-    &pp_info_synth_mcmd_add_note,   /* wave2/musyx */
-    &pp_info_synth_mcmd_last_note,   /* wave2/musyx */
-    &pp_info_synth_mcmd_start_sample,   /* wave2/musyx */
-    &pp_info_synth_mcmd_stop_sample,   /* wave2/musyx */
-    &pp_info_synth_mcmd_key_off,   /* wave2/musyx */
-    &pp_info_synth_mcmd_vibrato,   /* wave2/musyx */
-    &pp_info_synth_mcmd_setup_lfo,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_pitch,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_adsr,   /* wave2/musyx */
-    &pp_info_synth_mcmd_pitch_sweep,   /* wave2/musyx */
-    &pp_info_synth_mcmd_panning,   /* wave2/musyx */
-    &pp_info_synth_mcmd_piano_pan,   /* wave2/musyx */
-    &pp_info_synth_volume_curve,   /* wave2/musyx */
-    &pp_info_synth_mcmd_scale_volume,   /* wave2/musyx */
-    &pp_info_synth_volume_ramp_start,   /* wave2/musyx */
-    &pp_info_synth_mcmd_envelope,   /* wave2/musyx */
-    &pp_info_synth_mcmd_fade_in,   /* wave2/musyx */
-    &pp_info_synth_mcmd_random_note,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_flag_40000,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_reverb,   /* wave2/musyx */
-    &pp_info_synth_input_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_vol_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_pan_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_pitchwheel_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_modwheel_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_pedal_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_porta_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_reverb_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_span_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_doppler_select,   /* wave2/musyx */
-    &pp_info_synth_mcmd_portamento,   /* wave2/musyx */
-    &pp_info_synth_var_get,   /* wave2/musyx */
-    &pp_info_synth_var_set,   /* wave2/musyx */
-    &pp_info_synth_mcmd_var_calc,   /* wave2/musyx */
-    &pp_info_synth_mcmd_set_var,   /* wave2/musyx */
-    &pp_info_synth_mcmd_if_compare,   /* wave2/musyx */
     &pp_info_dcache_create_dirty_range,   /* wave2/musyx */
     &pp_info_ui_draw_mode_set,   /* wave1 */
     &pp_info_ui_draw_flags_clear,   /* wave1 */
@@ -1180,15 +928,11 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_mat3_rotate_x,   /* wave1 */
     &pp_info_car_explosion_particles_update,   /* wave2/vehicle */
     &pp_info_car_anim_slot_update,   /* wave2/world */
-    &pp_info_snd_cmd_alloc,   /* wave1 */
-    &pp_info_snd_handle_lookup,   /* wave1 */
     &pp_info_snd_free,   /* wave1 */
-    &pp_info_snd_params_set,   /* wave1 */
     &pp_info_snd_volume_set,   /* wave1 */
     &pp_info_entity_hierarchy_update,   /* wave1 */
     &pp_info_list_insert_before,   /* wave1 */
     &pp_info_list_remove,   /* wave1 */
-    &pp_info_snd_node_alloc,   /* wave1 */
     &pp_info_snd_play,   /* wave1 */
     &pp_info_car_vis_flag_clear,   /* wave1 */
     &pp_info_car_visuals_update,   /* wave2/world */
@@ -1204,28 +948,12 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_text_pulse_update,   /* wave1 */
     &pp_info_effect_node_texture_anim_step,   /* wave2/musyx */
     &pp_info_ghost_ref_replace,   /* wave1 */
-    &pp_info_records_remove_owner,   /* wave2/musyx */
     &pp_info_ghost_entries_drop,   /* wave1 */
     &pp_info_UpdateBlit,   /* wave1 */
     &pp_info_pak_state_byte6_get,   /* wave1 */
     &pp_info_blit_controllers_present_update,   /* wave1 */
     &pp_info_strncmp,   /* wave1 */
-    &pp_info_validate_and_call,   /* wave1 */
-    &pp_info_snd_voice_rank_apply,   /* wave2/musyx */
-    &pp_info_snd_priority_cmp,   /* wave1 */
-    &pp_info_voice_request_post,   /* wave2/musyx */
     &pp_info_snd_cmd_music_fade_handle,   /* wave2/world */
-    &pp_info_snd_master_volume_set,   /* wave1 */
-    &pp_info_voice_req_find,   /* wave1 */
-    &pp_info_voice_request_doppler_set,   /* wave2/musyx */
-    &pp_info_snd_node_free,   /* wave2/musyx */
-    &pp_info_voices_stop_all,   /* wave1 */
-    &pp_info_voice_request_stop,   /* wave2/musyx */
-    &pp_info_snd_node_requeue_state3,   /* wave1 */
-    &pp_info_voice_request_surround_pan_set,   /* wave2/musyx */
-    &pp_info_voice_request_pan_set,   /* wave2/musyx */
-    &pp_info_voice_request_volume_set,   /* wave2/musyx */
-    &pp_info_voice_request_start,   /* wave2/musyx */
     &pp_info_heap_poison,   /* wave1 */
     &pp_info_heap_block_find,   /* wave1 */
     &pp_info_heap_find,   /* wave1 */
@@ -1254,14 +982,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_heap_handle_alloc,   /* wave1 */
     &pp_info_res_slot_find,   /* wave1 */
     &pp_info_music_start,   /* wave2/loop */
-    &pp_info_snd_voice_start,   /* wave1 */
     &pp_info_voices_update,   /* wave2/vehicle */
     &pp_info_tree_walk,   /* wave1 */
     &pp_info_tree_insert,   /* wave1 */
-    &pp_info_snd_priority_calc,   /* wave1 */
-    &pp_info_voice_is_active,   /* wave1 */
     &pp_info_event_free,   /* wave1 */
-    &pp_info_sound_emitter_schedule,   /* wave2/loop */
     &pp_info_sound_emitters_spatialize,   /* wave2/musyx */
     &pp_info_sound_frame_update,   /* wave2/loop */
     &pp_info_sound_cmd_thread,   /* wave2/musyx */
@@ -1393,7 +1117,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_trk_poly_segment_test,   /* wave2/ui */
     &pp_info_trk_polylist_decode,   /* wave1 */
     &pp_info_world_raycast,   /* wave2/ui */
-    &pp_info_voice_entity_alloc,   /* wave1 */
     &pp_info_voice_play_3d,   /* wave1 */
     &pp_info_voice_play_3d_checked,   /* wave1 */
     &pp_info_blast_effect_spawn,   /* wave2/ui */
@@ -1409,13 +1132,11 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pool_linked_list_init,   /* wave1 */
     &pp_info_pool_header_init,   /* wave1 */
     &pp_info_poly_pool_reset,   /* wave1 */
-    &pp_info_skid_marks_fade,   /* wave1 */
     &pp_info_PhysicsObjectList_Update,   /* wave1 */
     &pp_info_car_anim_slot_init,   /* wave1 */
     &pp_info_car_trail_slot_init,   /* wave1 */
     &pp_info_car_scene_slots_init,   /* wave2/musyx */
     &pp_info_rgba5551_lerp,   /* wave2/musyx */
-    &pp_info_res_palette_find,   /* wave1 */
     &pp_info_car_paint_palette_build,   /* wave2/musyx */
     &pp_info_car_model_build,   /* wave2/musyx */
     &pp_info_car_models_quads_create,   /* wave2/musyx */
@@ -1429,7 +1150,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_effect_node_pool_init,   /* wave1 */
     &pp_info_movcoll_disable_tag,   /* wave1 */
     &pp_info_movcoll_restore_tag,   /* wave1 */
-    &pp_info_venue_placements_spawn,   /* wave1 */
     &pp_info_venue_ids_init_and_spawn,   /* wave1 */
     &pp_info_RemoveBlit,   /* wave1 */
     &pp_info_InitBlit,   /* wave1 */
@@ -1437,7 +1157,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_NewMultiBlit,   /* wave1 */
     &pp_info_ui_box_move,   /* wave1 */
     &pp_info_ui_box_create,   /* wave1 */
-    &pp_info_text_font_tables_refresh,   /* wave1 */
     &pp_info_text_glyph_height,   /* wave1 */
     &pp_info_object_type_byte3_get,   /* wave1 */
     &pp_info_text_line_height,   /* wave2/ui */
@@ -1445,16 +1164,13 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_text_spacing_set,   /* wave1 */
     &pp_info_text_font_set,   /* wave2/ui */
     &pp_info_font_size_set,   /* wave2/ui */
-    &pp_info_ui_boxes_release_all,   /* wave1 */
     &pp_info_pak_block_checksum,   /* wave1 */
-    &pp_info_profile_track_option_set,   /* wave2/musyx */
     &pp_info_profile_option_set,   /* wave2/musyx */
     &pp_info_profile_track_option_get,   /* wave1 */
     &pp_info_profile_option_get,   /* wave1 */
     &pp_info_profile_options_sync,   /* wave1 */
     &pp_info_pause_panel_clear,   /* wave1 */
     &pp_info_pause_panel_setup,   /* wave2/loop */
-    &pp_info_view_frame_quads_free,   /* wave1 */
     &pp_info_visual_objects_update,   /* wave1 */
     &pp_info_video_options_exit,   /* wave2/loop */
     &pp_info_video_options_title_box_set,   /* wave2/musyx */
@@ -1466,8 +1182,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_menu_input_sound_play,   /* wave1 */
     &pp_info_controller_input_state_clear,   /* wave1 */
     &pp_info_controller_and_player_input_clear,   /* wave1 */
-    &pp_info_sfx_play,   /* wave1 */
-    &pp_info_race_countdown_numbers_draw,   /* wave2/musyx */
     &pp_info_text_depth_set,   /* wave1 */
     &pp_info_text_mode_set,   /* wave1 */
     &pp_info_text_byte_len,   /* wave2/world */
@@ -1475,8 +1189,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_text_glyphs_emit,   /* wave2/musyx */
     &pp_info_text_draw_string,   /* wave2/ui */
     &pp_info_object_bytes23_sum,   /* wave2/world */
-    &pp_info_text_right_align_x,   /* wave1 */
-    &pp_info_text_center_x,   /* wave1 */
     &pp_info_text_draw,   /* wave2/loop */
     &pp_info_set_text_rgba,   /* wave1 */
     &pp_info_frame_callbacks_init,   /* wave1 */
@@ -1511,7 +1223,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_gate_road_cross_find,   /* wave1 */
     &pp_info_gate_cross_indices_update,   /* wave2/musyx */
     &pp_info_road_data_load,   /* wave2/musyx */
-    &pp_info_road_data_load_and_ai_reset,   /* wave1 */
     &pp_info_gate_table_load,   /* wave1 */
     &pp_info_heap_free_bytes,   /* wave1 */
     &pp_info_car_model_slot_init,   /* wave1 */
@@ -1535,12 +1246,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_text_strcpy,   /* wave1 */
     &pp_info_text_char_count,   /* wave1 */
     &pp_info_text_ellipsize_to_width,   /* wave2/vehicle */
-    &pp_info_text_draw_fitted,   /* wave1 */
     &pp_info_text_scale_get,   /* wave1 */
     &pp_info_text_shadow_set,   /* wave1 */
     &pp_info_race_car_object_hit_test,   /* wave1 */
     &pp_info_ai_moving_body_slow_factor,   /* wave1 */
-    &pp_info_voice_slot_hook_noop,   /* wave1 */
     &pp_info_voice_release,   /* wave1 */
     &pp_info_voice_playing_check,   /* wave1 */
     &pp_info_voice_is_playing,   /* wave1 */
@@ -1666,7 +1375,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_game_reckon_all,   /* wave1 */
     &pp_info_players_race_update,   /* wave1 */
     &pp_info_snd_listeners_free,   /* wave1 */
-    &pp_info_snd_layer_state_init,   /* wave1 */
     &pp_info_player_conditional_check,   /* wave1 */
     &pp_info_car_sounds_stop,   /* wave1 */
     &pp_info_players_frame_update,   /* wave1 */
@@ -1679,7 +1387,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_race_go_start,   /* wave1 */
     &pp_info_music_start_selected,   /* wave2/loop */
     &pp_info_snd_listener_add,   /* wave2/loop */
-    &pp_info_snd_listeners_init,   /* wave2/loop */
     &pp_info_audio_options_exit,   /* wave2/ui */
     &pp_info_audio_options_title_box_set,   /* wave1 */
     &pp_info_audio_options_anim,   /* wave2/loop */
@@ -1701,7 +1408,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_code_string_encode,   /* wave1 */
     &pp_info_code_bits_read,   /* wave1 */
     &pp_info_code_bits_begin,   /* wave1 */
-    &pp_info_ui_box_release,   /* wave1 */
     &pp_info_prompt_box_title_draw,   /* wave2/ui */
     &pp_info_prompt_box_title_three_options_draw,   /* wave2/ui */
     &pp_info_prompt_box_mark_done,   /* wave1 */
@@ -1785,7 +1491,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_circuit_code_pack,   /* wave2/loop */
     &pp_info_profile_battle_stats_accumulate,   /* wave2/world */
     &pp_info_profile_obstacle_stats_accumulate,   /* wave1 */
-    &pp_info_stunt_stats_add,   /* wave1 */
     &pp_info_race_stats_commit_mode2,   /* wave2/vehicle */
     &pp_info_race_distance_stats_commit,   /* wave2/world */
     &pp_info_race_stats_commit,   /* wave1 */
@@ -1809,7 +1514,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_results_sort,   /* wave2/musyx */
     &pp_info_results_menu_row_enabled,   /* wave1 */
     &pp_info_results_menu_boxes_set,   /* wave2/musyx */
-    &pp_info_results_menu_close,   /* wave2/musyx */
     &pp_info_results_menu_input,   /* wave2/loop */
     &pp_info_finish_state_alt,   /* wave2/vehicle */
     &pp_info_camera_race_setup,   /* wave1 */

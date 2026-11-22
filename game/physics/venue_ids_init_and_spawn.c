@@ -20,6 +20,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
 #undef venue_ids_init_and_spawn   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void venue_ids_init_and_spawn(void);

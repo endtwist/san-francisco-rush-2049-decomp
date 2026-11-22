@@ -43,13 +43,3 @@ void pp_text_font_tables_refresh(s32 force)
     text.tex_fmt = bank->hdr.mode == 1 ? 4 : 3;
     text.tex_siz = bank->hdr.mode == 1 ? 0 : 1;
 }
-
-PPRet pp_thunk_text_font_tables_refresh(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-
-    nat_font_attach();
-    pp_text_font_tables_refresh((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_font_tables_refresh = { "text_font_tables_refresh", 0x800B3D18u, "i", 'v', 32, pp_thunk_text_font_tables_refresh, 'g' };

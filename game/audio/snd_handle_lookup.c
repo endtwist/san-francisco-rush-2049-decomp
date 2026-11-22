@@ -26,12 +26,3 @@ heap_800992AC_5440 *pp_snd_handle_lookup(s32 h)
         return NULL;
     return node;
 }
-
-PPRet pp_thunk_snd_handle_lookup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    heap_800992AC_5440 *node = pp_snd_handle_lookup((s32)a[0].v.i);
-    r.i = node != NULL ? nat_map_n64(node) : 0;
-    return r;
-}
-const PPPortInfo pp_info_snd_handle_lookup = { "snd_handle_lookup", 0x80091BA8u, "i", 'i', 32, pp_thunk_snd_handle_lookup, 'g' };

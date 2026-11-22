@@ -57,14 +57,14 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
     voice = voice_slot_unchecked((u32)handle & (VOICE_SLOTS - 1u));
     if (handle != voice->handle)
         return;
-    req = voice_req_find(voice);
+    req = pp_voice_req_find(voice);
     if (req != NULL) {
         req->route = value;
         return;
     }
-    if (voice_req_free_list.tail == 0)
+    req = voice_req_free_back();
+    if (req == NULL)
         return;
-    req = (VoiceReq *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, voice_req_free_list.tail);
     req->busy = 0;
     voice_req_free_detach(req);
     req->kind = 3;
@@ -75,14 +75,3 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
     req->route = value;
     pp_voice_request_post(req);
 }
-
-PPRet pp_thunk_voice_request_doppler_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the request records are heap objects the state import has not made behind the active list's tail: make the tail and the chain behind it */
-    if (voice_req_active_list.tail != NULL && nat_obj_n64(voice_req_active_list.tail) == 0)
-        voice_req_active_list.tail = (VoiceReq *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, nat_map_n64(voice_req_active_list.tail));
-    pp_voice_request_doppler_set((s32)a[0].v.i, a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_voice_request_doppler_set = { "voice_request_doppler_set", 0x8009570Cu, "if", 'v', 32, pp_thunk_voice_request_doppler_set, 'g' };

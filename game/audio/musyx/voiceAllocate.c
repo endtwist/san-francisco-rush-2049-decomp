@@ -146,11 +146,3 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
         voice_pool.sequenced_in_use = (u8)(voice_pool.sequenced_in_use + 1);
     return best;
 }
-
-PPRet pp_thunk_voiceAllocate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_voiceAllocate(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voiceAllocate = { "voiceAllocate", 0x8001F13Cu, "iiii", 'i', 32, pp_thunk_voiceAllocate, 'o' };

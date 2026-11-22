@@ -183,11 +183,3 @@ void pp_venue_placements_spawn(void)
     if (game_mode == MODE_BATTLE)
         b_8039133C_pickup_setup((s32)level_objects_no_hud);   /* the battle pickup table set-up (battle/src/battle_main.c) */
 }
-
-PPRet pp_thunk_venue_placements_spawn(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_venue_placements_spawn();
-    return r;
-}
-const PPPortInfo pp_info_venue_placements_spawn = { "venue_placements_spawn", 0x800B2DF8u, "", 'v', 32, pp_thunk_venue_placements_spawn, 'g' };

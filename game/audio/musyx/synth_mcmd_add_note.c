@@ -34,11 +34,3 @@ u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command)
     command->unk_0 = 4;
     return (u8)pp_synth_mcmd_wait(state, command);
 }
-
-PPRet pp_thunk_synth_mcmd_add_note(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_add_note((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_add_note = { "synth_mcmd_add_note", 0x80022678u, "ii", 'i', 8, pp_thunk_synth_mcmd_add_note, 'g' };

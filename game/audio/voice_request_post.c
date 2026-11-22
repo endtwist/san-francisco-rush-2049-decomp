@@ -157,14 +157,3 @@ void pp_voice_request_post(VoiceReq *req)
     }
     list_insert_node_before(LIST_ACTIVE, req, list_head(LIST_ACTIVE));
 }
-
-PPRet pp_thunk_voice_request_post(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the request records are heap objects the state import has not made behind the list's tail: make the tail and the chain behind it */
-    if (voice_req_active_list.tail != NULL && nat_obj_n64(voice_req_active_list.tail) == 0)
-        voice_req_active_list.tail = (heap_800A4CB8_1536 *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, nat_map_n64(voice_req_active_list.tail));
-    pp_voice_request_post((heap_800A4CB8_1536 *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_voice_request_post = { "voice_request_post", 0x800953CCu, "i", 'v', 32, pp_thunk_voice_request_post, 'o' };
