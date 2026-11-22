@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_UpdateBlit(Blit *spr);
 
 #undef stat_race_update /* rom_calls.h: the registry call macro of this function */
 
@@ -45,7 +46,7 @@ void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize)
         blt->left = (s16)(col * hSize);
         blt->right = (s16)(blt->left + hSize - 1);
     }
-    UpdateBlit(nat_map_n64(blt));
+    pp_UpdateBlit(blt);
 }
 
 PPRet pp_thunk_stat_race_update(const PPArg *a)

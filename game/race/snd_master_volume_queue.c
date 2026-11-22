@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+SndCmdSlot * pp_snd_cmd_alloc(void);
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
@@ -27,7 +28,7 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
     SndCmdSlot *cmd;
 
     rom_osRecvMesg(0x80142728u, 0, 1);
-    cmd = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    cmd = pp_snd_cmd_alloc();
     cmd->kind = 10;
     if (blend < 0.0f)
         cmd->value = f32_bits(0.0f);

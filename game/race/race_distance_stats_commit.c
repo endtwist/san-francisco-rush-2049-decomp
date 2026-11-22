@@ -22,6 +22,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
 void pp_race_distance_stats_commit(void);
 
@@ -52,7 +53,7 @@ void pp_race_distance_stats_commit(void)
         distance = pb_at(pb_data(slot), 140u + (u32)(table * 96) + 88u, 4);
         pb_put32(distance, pp_cv_u32((f32)pb_get32(distance) + model->odo / 528.0f));
         NAT_AT(rank_weights, table).distance = pp_cv_u32((f32)NAT_AT(rank_weights, table).distance + model->odo / 528.0f);
-        profile_stats_commit(nat_map_n64(record->handle_48), (u8)refresh);
+        pp_profile_stats_commit(record->handle_48, (u8)refresh);
     }
 }
 

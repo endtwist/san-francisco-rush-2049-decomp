@@ -18,6 +18,8 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag);   /* cars/car_place_on_path.c */
+void pp_car_sounds_start(Car *vehicle);
 #undef race_car_reset   /* rom_calls.h: the registry call macro of this function */
 
 void race_car_reset(s32 action_w, s32 index_w);
@@ -47,7 +49,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     car->selected = 0;
     if (action == 0) {
         car->camera = game_mode == 2 ? 0 : (s16)slot->selection_5;
-        car_place_on_path(0, nat_map_n64(car), 0);
+        car_place_on_path_model(0, car, 0);
     } else {
         car->camera = (s16)(game_mode == 2 ? 6 : index + 6);
     }
@@ -66,7 +68,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     car->tire0_sideforce = 0.0f;
     car->tire0_traction = 0.0f;
     if (game_mode != 2 || car->slot_7C6 == 0)
-        car_sounds_start(nat_map_n64(car));
+        pp_car_sounds_start(car);
     if (slot->kind_7 == 6) {
         if (action != 0)
             car->gear_730 = (f32)car->speed >= 44.0f ? 2 : 1;

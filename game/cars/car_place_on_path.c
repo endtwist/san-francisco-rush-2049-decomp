@@ -22,11 +22,15 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#undef mat3_copy
 #undef car_place_on_path      /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+void mat3_copy(const f32 *src, f32 *dst);
+f32 pp_vec3_normalize(f32 *v);
+void car_path_point_from_section(s16 index);
 
 #define ROUTE_PTS_N 816
 #define ROUTE_SET_N 1024
@@ -39,6 +43,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
     f32 *position = &state->resurrect_pos_x_66C;
     f32 *matrix = &state->resurrect_uvs_00;
     u32 matrix_addr = nat_map_n64(matrix);
+    static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the data table at 0x8011418C */
     s32 i;
     s32 index;
 
@@ -73,18 +78,18 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
             position[0] = c->pos_0[0];     /* the table words the code names by the header's address: +12 is the first record's first float */
             position[1] = c->pos_0[1];
             position[2] = c->pos_0[2];
-            mat3_copy(nat_map_n64(&c_identity), matrix_addr);
+            mat3_copy(identity, matrix);
             matrix[6] = c->normal_C[0];
             matrix[7] = c->normal_C[1];
             matrix[8] = c->normal_C[2];
             matrix[6] = matrix[6] * -1.0f;
             matrix[7] = 0.0f;
             matrix[8] = matrix[8] * -1.0f;
-            vec3_normalize(matrix_addr + 6 * 4);
+            pp_vec3_normalize(&matrix[6]);
             matrix[0] = matrix[4] * matrix[8] - matrix[7] * matrix[5];
             matrix[1] = matrix[5] * matrix[6] - matrix[8] * matrix[3];
             matrix[2] = matrix[3] * matrix[7] - matrix[6] * matrix[4];
-            vec3_normalize(matrix_addr);
+            pp_vec3_normalize(matrix);
             car_path_point_from_section(state->slot_7C6);
         } else {
             const RoadPointV *p = &route_pts[nat_idx(checkpoints[nat_idx(state->last_cp, 10)].node, ROUTE_PTS_N)];
@@ -104,18 +109,26 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
     }
 }
 
-PPRet pp_thunk_car_place_on_path(const PPArg *a)
+/* car_place_on_path with the route tables the model holds: the route block and, in mode 0 of an attract race, the route set of the car's path
+ * are gathered into typed point lists (the loader owns both arrays as scattered words) and released after the call. */
+void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag);
+
+void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag)
 {
-    PPRet r; memset(&r, 0, sizeof r);
-    Car *state = (Car *)nat_ptr(a[1].v.i);
     RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
     RoadPointV *set = NULL;
 
-    if ((s16)a[0].v.i == 0 && (gstate & 8))
+    if (mode == 0 && (gstate & 8))
         set = nt_get_points_stride(nt_points_addr(routes[nat_idx((s16)((u32)game_car[nat_idx(state->slot_7C6, 6)].route >> 16), 4)].points), ROUTE_SET_N, 8);
-    car_place_on_path((s16)a[0].v.i, state, (s32)a[2].v.i, rpts, set);
+    car_place_on_path(mode, state, callbackFlag, rpts, set);
     free(set);
     free(rpts);
+}
+
+PPRet pp_thunk_car_place_on_path(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    car_place_on_path_model((s16)a[0].v.i, (Car *)nat_ptr(a[1].v.i), (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_place_on_path = { "car_place_on_path", 0x800C4F68u, "iii", 'v', 32, pp_thunk_car_place_on_path, 'g' };

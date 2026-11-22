@@ -13,6 +13,7 @@
 #undef player_cleanup_slots   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
+void pp_slot_deactivate(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void player_cleanup_slots(void);
@@ -26,10 +27,10 @@ void player_cleanup_slots(void)
         s32 slot = pp_res_slot_find(i + 38, (s8)-1);
 
         if (slot >= 0)
-            slot_deactivate(slot);
+            pp_slot_deactivate(slot);
         slot = pp_res_slot_find(i + 22, (s8)-1);
         if (slot >= 0)
-            slot_deactivate(slot);
+            pp_slot_deactivate(slot);
     }
 }
 

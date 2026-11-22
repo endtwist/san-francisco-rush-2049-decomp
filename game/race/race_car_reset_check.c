@@ -17,11 +17,15 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#undef car_place_on_path
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+void car_respawn_start(s16 slot, s32 arg1);
+s32 race_car_tracked(s32 slot);
+void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
 f32 pp_atan2f(f32 y, f32 x);
 
 #define ROUTE_PTS_N 816
@@ -71,7 +75,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
         if (game_mode == 4 || game_mode == 5 || game_mode == 6)
             continue;
         if ((gstate & 4194312) && game_mode != 1 && !cheats_8013FECC.auto_abort && !race_over_b && !race_over.unk_0_0 && model->place_locked_EF != 1
-            && rom_race_car_tracked(vehicle->slot_7C6) && vehicle->drone_scale_7EC > unk_80124124 && (vehicle->magvel_3F0 < 25.0f || force)) {
+            && race_car_tracked(vehicle->slot_7C6) && vehicle->drone_scale_7EC > unk_80124124 && (vehicle->magvel_3F0 < 25.0f || force)) {
             if (!force) {
                 if (vehicle->stuck_time == 0.0f)
                     vehicle->stuck_time = vehicle->clock;
@@ -87,7 +91,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
                 }
             }
             if (force) {
-                car_place_on_path(2, nat_map_n64(vehicle), 1);
+                car_place_on_path(2, vehicle, 1, NULL, NULL);   /* mode 2 reads only the car record */
                 model->clear = 2;
                 model->pl_excluded = -1;
                 vehicle->stuck_time = 0.0f;
@@ -106,7 +110,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
             model->angle = 0.0f;
             continue;
         }
-        if (!rom_race_car_tracked(vehicle->slot_7C6)) {
+        if (!race_car_tracked(vehicle->slot_7C6)) {
             model->start = 0.0f;
             model->angle = 0.0f;
             continue;

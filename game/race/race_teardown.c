@@ -15,6 +15,24 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#undef race_hud_release
+#undef RemoveBlit
+#undef effect_node_free
+#undef track_data_release
+#undef split_views_setup_2p_narrow
+#undef controller_and_player_input_clear
+SndCmdSlot * pp_snd_cmd_alloc(void);
+void pp_race_countdown_numbers_draw(s32 show);
+void race_hud_release(void);
+void RemoveBlit(Blit *blit);
+void pp_players_frame_update(void);
+void pp_snd_listeners_free(void);
+void effect_node_free(EffectNode *node, s32 unlink);
+void pp_poly_pool_reset(void);
+void track_data_release(s32 arg0);
+s32 split_views_setup_2p_narrow(s32 players);
+void pp_playgame_state_change(void);
+void controller_and_player_input_clear(void);
 void pp_car_sound_reset(s16 arg0);
 #undef race_teardown   /* rom_calls.h names the callers' macro; this file defines the function */
 
@@ -26,7 +44,7 @@ static void post_sound_command(u8 kind)
     SndCmdSlot *msg;
 
     rom_osRecvMesg(0x80142728u, 0, 1);
-    msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    msg = pp_snd_cmd_alloc();
     msg->kind = kind;
     rom_osSendMesg(0x80142728u, 0, 0);
     rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
@@ -37,19 +55,19 @@ void race_teardown(void)
 {
     s16 i;
 
-    race_countdown_numbers_draw(0);
+    pp_race_countdown_numbers_draw(0);
     race_hud_release();
     if (players_hud_blit != 0) {
-        RemoveBlit(players_hud_blit);
+        RemoveBlit((Blit *)nat_map_host((u32)players_hud_blit));
         players_hud_blit = 0;
     }
     for (i = 0; i < num_cars; i++)
         pp_car_sound_reset(cars[NAT_IDX(i, 9)].slot_7C6);
-    players_frame_update();
-    snd_listeners_free();
+    pp_players_frame_update();
+    pp_snd_listeners_free();
     while (freelist != NULL)
-        effect_node_free(nat_map_n64(freelist), 1);
-    poly_pool_reset();
+        effect_node_free(freelist, 1);
+    pp_poly_pool_reset();
     post_sound_command(7);
     if (no_hud) {
         gstate_next = 262144;
@@ -59,7 +77,7 @@ void race_teardown(void)
         nplayers = 1;
         split_views_setup_2p_narrow(1);
         gstate_next = 4;
-        playgame_state_change();
+        pp_playgame_state_change();
         pp_call_v(0x8038F454u, "", "fe_after_title_screen", 0);
     }
     controller_and_player_input_clear();

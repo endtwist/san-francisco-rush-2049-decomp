@@ -20,7 +20,6 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef car_model_slot_init   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

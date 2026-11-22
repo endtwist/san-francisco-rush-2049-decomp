@@ -27,6 +27,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 u32 pp_heap_free_bytes(u32 heap);
 

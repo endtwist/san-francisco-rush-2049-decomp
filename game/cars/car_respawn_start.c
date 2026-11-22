@@ -14,13 +14,15 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+#undef car_place_on_path
 
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_track_b6.h"
+void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
 void pp_stunt_abort(s32 idx);
 
-#undef car_respawn_start /* rom_calls.h: the registry call macro of this function */
 
 void car_respawn_start(s16 slot, s32 arg1);
 
@@ -33,7 +35,7 @@ void car_respawn_start(s16 slot, s32 arg1)
         pp_stunt_abort((s32)slot);
     if (game_mode == 6)
         battle_player_reset((s32)slot);
-    car_place_on_path(2, nat_map_n64(&cars[slot]), 1);
+    car_place_on_path(2, &cars[slot], 1, NULL, NULL);   /* mode 2 reads only the car record: no route tables */
     game_car[slot].clear = 2;
     if (elimination_rule != 0 && arg1 != 0)
         game_car[slot].pl_excluded = 0;
