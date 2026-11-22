@@ -2,7 +2,7 @@
  * synth_var_set — MusyX synth: writes a SoundMacro variable.
  *
  * With `isController` set it writes controller `index` of the voice
- * (inpSetExCtrl()); otherwise `index` (0 to 31) selects a per-voice variable
+ * (inpSetExCtrl); otherwise `index` (0 to 31) selects a per-voice variable
  * (0 to 15, s16 array at offset 384) or a global one (16 to 31, at
  * 0x8004BE98).
  *

@@ -2,7 +2,7 @@
  * synth_mcmd_scale_volume — SoundMacro command 0x0D (SCALEVOLUME): sets the
  * voice volume to scale * (current volume, or the original volume if the
  * command says so) / 128 plus an offset, limited to 0x7F0000 and passed
- * through the volume curve named in the command (synth_volume_curve()).
+ * through the volume curve named in the command (synth_volume_curve).
  *
  * ROM: 0x800232A4 (268 bytes)
  */

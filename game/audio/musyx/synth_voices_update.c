@@ -11,13 +11,13 @@
  * a pending release (0x80, unless the pedal holds it). Volume and pan ramps
  * (flags 0x20000 and 0x10000) and the age counter (offset 0x28) are stepped.
  * The pitch is the note plus detune, pitch wheel, vibrato, portamento,
- * converted with synth_key_to_pitch(), the two sweep offsets and the doppler
- * input, and goes to hwSetPitch(). The volume is the voice volume times its
+ * converted with synth_key_to_pitch, the two sweep offsets and the doppler
+ * input, and goes to hwSetPitch. The volume is the voice volume times its
  * fader group, the music or effects master fader (groups 21 and 22, by the
  * external flag at offset 0x4C), an optional curve byte and the channel
  * volume; pan, surround pan and reverb send come from the channel's
  * controllers (mono mode, 0x8004F2F8, forces pan centre and no surround) and
- * everything goes to hwSetVolume(). After the voices, the 32 fader groups
+ * everything goes to hwSetVolume. After the voices, the 32 fader groups
  * (40 bytes each from 0x8004F300) are stepped, and when a fade ends its
  * action runs: 1 seqStop, 2 seqPause, 3 pp_seqMute(id, 0, 0). It ends with
  * pp_hw_voices_update_done_noop().

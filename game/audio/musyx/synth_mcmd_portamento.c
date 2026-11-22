@@ -5,7 +5,7 @@
  * Stores the mode (offset 0x98) and the glide time (offset 0x90, in
  * milliseconds or sequencer ticks depending on a command flag). Sub-command
  * 0 turns it off and clears the channel's portamento flag; sub-command 1
- * turns it on, first initialising the glide with synthInitPortamento() if it
+ * turns it on, first initialising the glide with synthInitPortamento if it
  * was off.
  *
  * ROM: 0x800239A4 (304 bytes)

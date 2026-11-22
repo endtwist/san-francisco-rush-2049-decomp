@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_wait_ms — SoundMacro command 0x07 (WAIT_MS): marks the
- * command's time as milliseconds and runs synth_mcmd_wait().
+ * command's time as milliseconds and runs synth_mcmd_wait.
  *
  * ROM: 0x80021B9C (36 bytes)
  */

@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_set_priority — SoundMacro command 0x36 (SET_PRIORITY): sets the
- * voice's priority with voiceSetPriority().
+ * voice's priority with voiceSetPriority.
  *
  * ROM: 0x80022580 (44 bytes)
  */

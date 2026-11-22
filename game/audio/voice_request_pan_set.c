@@ -14,8 +14,7 @@
  * ROM: 0x80095B10 (236 bytes)
  * Native: the voice entry and the request nodes are heap records (nat_voice.h); the value arrives as float bits and is a float here (the
  * thunk turns the word into it); a handle whose index is not below the voice count names no entry and is ignored; an exhausted node pool
- * drops the request. voice_req_find and voice_request_post are called through the registry (voice_request_post takes its node in register
- * s4 in the ROM, which the registry entry hides).
+ * drops the request. pp_voice_req_find and pp_voice_request_post are called directly with the node.
  *
  * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */
@@ -25,7 +24,6 @@
 #include "native/nat_bits.h"
 #include "native/nat_voice.h"
 #include "rom_calls.h"
-#undef voice_req_find       /* the native functions are called directly */
 #undef voice_request_post
 
 void pp_voice_request_pan_set(s32 handle, f32 pan);
@@ -42,7 +40,7 @@ void pp_voice_request_pan_set(s32 handle, f32 pan)
     entry = voice_slot((u32)(handle & 0xFF));
     if (entry == NULL || entry->handle != handle)
         return;
-    node = voice_req_find(entry);
+    node = pp_voice_req_find(entry);
     if (node != NULL) {
         node->stream = pan;
         return;

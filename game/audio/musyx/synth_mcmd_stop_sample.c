@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_stop_sample — SoundMacro command 0x11 (STOPSAMPLE): stops the
- * voice's hardware voice with hw_voice_quick_release().
+ * voice's hardware voice with hw_voice_quick_release.
  *
  * ROM: 0x80022A40 (56 bytes)
  */

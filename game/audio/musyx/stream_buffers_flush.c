@@ -2,7 +2,7 @@
  * stream_buffers_flush — MusyX: prepares every streaming voice's buffer for
  * the audio task.
  *
- * For each voice in streaming mode (mode 1) calls hw_stream_loop_pad() on
+ * For each voice in streaming mode (mode 1) calls hw_stream_loop_pad on
  * its sample buffer, which copies the first samples past the end and writes
  * them back.
  *

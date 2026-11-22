@@ -47,6 +47,7 @@
 #include "native/nat_bits.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#undef snd_node_requeue_state3
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 void pp_voice_request_doppler_set(s32 handle, f32 value);
@@ -68,6 +69,7 @@ void pp_music_start(s32 arg0, s32 arg1);
 
 typedef heap_800992AC_5440 SndNode;
 void pp_snd_node_free(SndNode *effect);
+void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
 
 static void dispatch(const SndCmdSlot *cmd);
 void musyx_sound_cmd_handle(u32 msg);
@@ -265,7 +267,7 @@ static void op_stop_sound(const SndCmdSlot *cmd)
     }
     pp_voice_request_stop(node->voice_handle);
     if (node->looped != 0)
-        snd_node_requeue_state3(nat_map_n64(node));
+        pp_snd_node_requeue_state3(node);
     else
         effect_setup(node);
 }

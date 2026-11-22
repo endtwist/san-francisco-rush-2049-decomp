@@ -15,6 +15,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_snd.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 
 #define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
@@ -65,5 +66,5 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
         }
     }
     if (m != NULL)
-        rom_osSendMesg(0x801427A8u, nat_map_n64(m), 0);
+        nat_snd_cmd_send(m);
 }

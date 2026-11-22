@@ -1,7 +1,7 @@
 /*
  * synth_mcmd_add_priority — SoundMacro command 0x37 (ADD_PRIORITY): adds a
  * signed 16-bit value to the voice's priority, clamped to 0..255, and
- * applies it with voiceSetPriority().
+ * applies it with voiceSetPriority.
  *
  * ROM: 0x80022514 (108 bytes)
  */

@@ -5,7 +5,7 @@
  * The range is either absolute (two notes in the command) or relative to the
  * current note, clamped to 0..127; the detune is the command's value or a
  * random one from -100 to 100. The command is rewritten in place as a
- * SETNOTE with the result and executed by synth_mcmd_set_note().
+ * SETNOTE with the result and executed by synth_mcmd_set_note.
  *
  * ROM: 0x80023564 (428 bytes)
  */

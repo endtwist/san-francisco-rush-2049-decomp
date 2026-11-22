@@ -4,7 +4,7 @@
  *
  * Fetches the curve named in the command (pp_dataGetCurve()), byte-swaps its
  * four u16 fields (attack, decay, sustain, release), hands them to
- * hwSetADSR() for the voice's hardware voice and sets flag 0x200. Does
+ * hwSetADSR for the voice's hardware voice and sets flag 0x200. Does
  * nothing if the curve is missing.
  *
  * ROM: 0x80022F24 (232 bytes)

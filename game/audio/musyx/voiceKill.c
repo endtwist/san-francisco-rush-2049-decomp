@@ -2,7 +2,7 @@
  * voiceKill — MusyX synth: kills one voice.
  *
  * Detaches it from its public id chain, clears the start flags (bits 0 and
- * 1) and its age counter, and frees it with voiceFree().
+ * 1) and its age counter, and frees it with voiceFree.
  *
  * Also holds local copies of the helper functions listed below.
  *

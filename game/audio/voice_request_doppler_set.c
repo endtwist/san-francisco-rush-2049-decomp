@@ -57,7 +57,7 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
     voice = voice_slot_unchecked((u32)handle & (VOICE_SLOTS - 1u));
     if (handle != voice->handle)
         return;
-    req = voice_req_find(voice);
+    req = pp_voice_req_find(voice);
     if (req != NULL) {
         req->route = value;
         return;
