@@ -1,82 +1,89 @@
 /*
  * pak_error_box — the modal Controller Pak message box (the error callback stored in pak_80144008.error_callback).
  *
- * pak_error_box(box, mode, a2, a3, a4, a5, a6): a2 / a3 are not used (the unconverted port stores them in its caller's argument slots, which
- * the replay compares); a4, a5, a6 are the pad, edge and poll words handed to prompt_box_update. Opens a multi-blit (NewMultiBlit(0, 0,
- * 0x80116DBC, 1)) and the box (prompt_box_open(box, mode, 10, 10, 300, 180)), then for each player i below nplayers saves the view's fog
- * (view_fog_get into six arrays: halfwords 0x88 / 0x80, bytes 0x7C / 0x78 / 0x74 / 0x70 of the frame) and hides it with view_fog_set(1000,
- * 999, 0, 0, 0, 255, i). Until prompt_box_update sets the done byte (frame +0x97): when the thread id is 7 the frame is submitted and the
+ * pak_error_box(box, mode, a2, a3, a4, a5, a6): a2 / a3 are not used; a4 and a5 are the addresses of the two flag bytes the box fills in (the caller's retry
+ * and abort bytes), a6 the address of the poll routine handed to prompt_box_update. Opens a multi-blit (the descriptor pak_box_blit) and the box
+ * (prompt_box_open(box, mode, 10, 10, 300, 180)), then for each player i below nplayers saves the view's fog (view_fog_get into local arrays)
+ * and hides it with view_fog_set(1000, 999, 0, 0, 0, 255, i). Until prompt_box_update sets the done flag: when the thread id is 7 the frame is submitted and the
  * inputs polled, and unless mode is 10, 11, 12 or 13 pp_pak_note_scan(0, 0) runs. Then the blit is removed and every player's view is restored
  * with the saved values.
  *
- * Native: the frame cells (0x98 bytes) are the arrays the registry callees write and the done byte prompt_box_update sets; the blit handle is
- * a local. Everything else is a registry call (platform, UI and view functions).
+ * Native: the fog values, the done flag and the two flag bytes are locals (the flag bytes are read once and written back after the loop); the
+ * blit, the view, the box and the prompt calls are direct. The poll routine of a6 is the one computed call.
  *
  * ROM: 0x800DE20C (584 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "audio/nat_frame.h"
+#include "native/nat_idx.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
+#undef NewMultiBlit
+#undef RemoveBlit
+#undef view_fog_get
+#undef view_fog_set
+#undef prompt_box_open
+#undef prompt_box_update
 void pp_frame_submit_and_poll_inputs(void);
 void pp_pak_note_scan(u32 a0, u32 a1);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
+void RemoveBlit(Blit *blit);
+void view_fog_get(u16 *near_clip, u16 *far_clip, u8 *red, u8 *green, u8 *blue, u8 *alpha, s32 view);
+void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view);
+void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, s32 (*poll)(void));
+s32 pp_osGetThreadId(struct OSThread *thread);
 
 void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);
 
-#define FSIZE 0x98u
+#define VIEWS 4
 
-static u32 frame_n64(u32 off)
-{
-    return nat_map_n64(NAT_FRAME_SLOT(FSIZE, off & ~3u)) + (off & 3u);
-}
+static u32 poll_target;
 
-static u32 frame_u8(u32 off)
+/* the poll callback the caller passed: a computed call of its address (an overlay routine, no arguments, an integer result) */
+static s32 poll_call(void)
 {
-    return (*NAT_FRAME_SLOT(FSIZE, off & ~3u) >> (24 - 8 * (off & 3u))) & 0xFFu;
-}
-
-static s32 frame_s16(u32 off)
-{
-    return (s16)((*NAT_FRAME_SLOT(FSIZE, off & ~3u) >> (16 - 16 * ((off >> 1) & 1u))) & 0xFFFFu);
+    return (s32)pp_call_i(poll_target, "", "indirect", 0);
 }
 
 void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
 {
-    s32 blit;
+    Blit *blit;
     s32 i = 0;
-    u32 *done = NAT_FRAME_SLOT(FSIZE, 0x94);
+    u16 fog_near[VIEWS], fog_far[VIEWS];
+    u8 fog_red[VIEWS], fog_green[VIEWS], fog_blue[VIEWS], fog_alpha[VIEWS];
+    s8 done = 0;
+    s8 flag_a = (s8)nt_rd8(a4), flag_b = (s8)nt_rd8(a5);
 
-    /* the caller's argument slots the unconverted port wrote (compared by the replay) */
-    *NAT_FRAME_SLOT(FSIZE, 0x98) = box;
-    *NAT_FRAME_SLOT(FSIZE, 0xA0) = a2;
-    *NAT_FRAME_SLOT(FSIZE, 0xA4) = a3;
-    *done &= ~0xFFu;
-    blit = NewMultiBlit(0, 0, 0x80116DBCu, 1);
-    prompt_box_open(box, (u32)mode, 10, 10, 300, 180);
+    (void)a2;
+    (void)a3;
+    blit = pp_NewMultiBlit(0, 0, &pak_box_blit, 1);
+    prompt_box_open(box, mode, 10, 10, 300, 180);
     if (nplayers > 0) {
         do {
-            view_fog_get(frame_n64(0x88 + 2 * (u32)i), frame_n64(0x80 + 2 * (u32)i), frame_n64(0x7C + (u32)i), frame_n64(0x78 + (u32)i),
-                         frame_n64(0x74 + (u32)i), frame_n64(0x70 + (u32)i), (u32)i);
-            view_fog_set(1000, 999, 0, 0, 0, 255, (u32)i);
+            view_fog_get(&fog_near[nat_idx(i, VIEWS)], &fog_far[i], &fog_red[i], &fog_green[i], &fog_blue[i], &fog_alpha[i], i);
+            view_fog_set(1000, 999, 0, 0, 0, 255, i);
             i++;
         } while (i < nplayers);
         i = 0;
     }
-    while ((s8)(*done & 0xFFu) == 0) {
-        if (osGetThreadId(0) == 7) {
+    poll_target = a6;
+    while (done == 0) {
+        if (pp_osGetThreadId(NULL) == 7) {
             pp_frame_submit_and_poll_inputs();
         }
         if (mode != 11 && mode != 12 && mode != 13 && mode != 10) {
             pp_pak_note_scan(0, 0);
         }
-        prompt_box_update(box, a4, a5, frame_n64(0x97), a6);
+        pp_prompt_box_update(box, &flag_a, &flag_b, &done, a6 != 0 ? poll_call : NULL);
     }
-    RemoveBlit((u32)blit);
+    nt_wr8(a4, (u8)flag_a);
+    nt_wr8(a5, (u8)flag_b);
+    RemoveBlit(blit);
     if (nplayers > 0) {
         do {
-            view_fog_set((u32)frame_s16(0x88 + 2 * (u32)i), (u32)frame_s16(0x80 + 2 * (u32)i), frame_u8(0x7C + (u32)i), frame_u8(0x78 + (u32)i),
-                         frame_u8(0x74 + (u32)i), frame_u8(0x70 + (u32)i), (u32)i);
+            view_fog_set((s16)fog_near[nat_idx(i, VIEWS)], (s16)fog_far[i], (s8)fog_red[i], (s8)fog_green[i], fog_blue[i], fog_alpha[i], i);
             i++;
         } while (i < nplayers);
     }
