@@ -17,10 +17,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag);   /* cars/car_place_on_path.c */
 void pp_car_sounds_start(Car *vehicle);
-#undef race_car_reset   /* rom_calls.h: the registry call macro of this function */
+void race_finish_place(s32 slot, f32 t);   /* race/race.c */
+void race_respawn_place(Car *car);         /* race/respawn.c */
 
 void race_car_reset(s32 action_w, s32 index_w);
 
@@ -40,7 +40,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     if (elimination_rule != 0 && rec->pl_excluded == 0 && action == 2) {
         rec->pl_excluded = 1;
         car->enabled = 0;
-        rom_race_finish_place(index, rec->time_4);
+        race_finish_place(index, rec->time_4);
         car->selected = 1;
         return;
     }
@@ -53,7 +53,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     } else {
         car->camera = (s16)(game_mode == 2 ? 6 : index + 6);
     }
-    rom_race_respawn_place(nat_map_n64(car));
+    race_respawn_place(car);
     rec->clear = 0;
     car->tire3_traction = 0.0f;
     car->tire3_sideforce = 0.0f;
