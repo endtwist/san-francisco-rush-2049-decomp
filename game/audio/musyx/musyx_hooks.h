@@ -16,7 +16,7 @@
 
 u32 pp_resource_alloc_init(s32 size, s32 unused);
 void heap_free_locked_tail(u32 address);
-s32 pp_dma_list_start(s32 list, s32 count, s32 queue);
+s32 pp_dma_list_start(const struct PiRequest *list, s32 count, s32 queue);
 s32 pp_rom_addr_to_pi(s32 address);
 s32 pp_audio_frame_callback_set(s32 callback);
 void pp_audio_frame_callback_clear(s32 callback);

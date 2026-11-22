@@ -28,7 +28,7 @@
 #include "native/nat_thunk.h"
 
 void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2);
-void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);   /* save/pak_note_mark_dirty.c */
+void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size);   /* save/pak_note_mark_dirty.c */
 
 void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
 {
@@ -60,6 +60,6 @@ void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
     *p = (u8)val;                                               /* delay slot: before the call */
     nl_profile_serialize(profile, image, sizeof image);
     profile->m_race.cs = nl_pak_block_checksum(image + 0x4C, 0x10);
-    pp_pak_note_mark_dirty(object->note_n64 != 0 ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, object->note_n64) : NULL,
+    pak_note_mark_dirty_at(object->note_n64 != 0 ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, object->note_n64) : NULL,
                            resource->fields_n64 + 0x48, 0x14);
 }

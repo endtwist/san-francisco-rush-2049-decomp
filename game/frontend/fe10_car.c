@@ -55,7 +55,7 @@ void fe_car_ghosts(void);
 void fe_car_rows_build(s32 p);
 void fe_car_rows_update(s32 p);
 void fe_car_stat_factors(s32 p);
-s32 fe_car_ghost_next(u32 cursor, s32 d);
+PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d);
 
 #define TEXT_UNLIMITED ((s16)-1)
 
@@ -459,9 +459,8 @@ static void option_texture(s32 p, s32 d)
 static void option_ghost(s32 kind, s32 d)
 {
     GhostBind *cursor = &NAT_AT(ghost_binds, kind - 15);
-    u32 r = (u32)fe_car_ghost_next(nat_map_n64(cursor->slot), (s32)(s8)d);
 
-    cursor->slot = (PakEntrySlot *)nat_map_host(r);
+    cursor->slot = fe_car_ghost_next(cursor->slot, (s32)(s8)d);
 }
 
 /* a player still choosing: his box, A / B confirms (the race-entry record slots[p]: flags 0xA0, car, the colour bytes: team colour in battle (mode 6, no paint-shop value),

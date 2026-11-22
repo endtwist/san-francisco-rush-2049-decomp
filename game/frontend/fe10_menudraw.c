@@ -59,7 +59,7 @@ s32 pp_font_size_set(s32 sel);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 /* the screens' other functions (boot_mode.c, boot_players.c) */
 s32 fe_mode_enabled(s32 item);
-s32 fe_players_car_taken(u32 obj, s32 p);
+s32 fe_players_car_taken(const ProfileRef *obj, s32 p);
 s32 fe_players_other3(s32 p);
 s32 fe_players_other4(s32 p);
 
@@ -580,7 +580,7 @@ void fe_md_panel(s32 p)
                     style(NAT_AT(confirmed, p) != 0 ? 1 : 0x16);
                 } else {
                     style(1);
-                    if (fe_players_car_taken(nat_map_n64(s0), p) != 0)
+                    if (fe_players_car_taken(s0, p) != 0)
                         style(0);
                 }
                 pp_text_draw_fitted((s16)xac, (s16)ya8, (s16)wd, str);
@@ -974,7 +974,7 @@ void fe_md_9088(s32 p)
                         s8 enabled = NAT_AT(players_row_enabled, ROW_FLAGS_PER_PLAYER * p + row);
 
                         style(1);
-                        if (fe_players_car_taken(nat_map_n64(s0), p) != 0)
+                        if (fe_players_car_taken(s0, p) != 0)
                             style(0);
                         if (enabled == 0)
                             style(4);

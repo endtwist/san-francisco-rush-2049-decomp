@@ -876,4 +876,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_heap_free_locked_tail,
     &pp_info_dma_list_start,
     0 };
-const int pp_registry_count = 622;
+const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

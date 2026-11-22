@@ -8,10 +8,13 @@
  * ROM: 0x80011848 (76 bytes)
  * dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c   (the service hook: musyx_hooks.h)
  */
+#include <stdlib.h>
 #include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
+
+extern u32 hw_dma_block;                    /* hw_dma_init.c */
 
 void pp_hw_dma_exit(void);
 
@@ -20,7 +23,9 @@ void pp_hw_dma_exit(void)
     while (hw.dma_busy != 0) {
         pp_spin();   /* ROM: lbu / bnel self on 0x800382CC, cleared by the audio thread on its exit */
     }
-    mx_free(nat_map_n64(recs));
+    mx_free(hw_dma_block);
+    free(recs);
+    recs = NULL;
 }
 
 PPRet pp_thunk_hw_dma_exit(const PPArg *a)

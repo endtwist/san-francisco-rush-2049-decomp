@@ -19,7 +19,7 @@ void pp_hw_dma_list_start(void)
 {
     if (nrec != 0) {
         hw.dma_busy = 1;
-        pp_dma_list_start((s32)nat_map_n64(recs), (s32)nrec, 0x800382B0);
+        pp_dma_list_start(recs, (s32)nrec, 0x800382B0);
     }
 }
 

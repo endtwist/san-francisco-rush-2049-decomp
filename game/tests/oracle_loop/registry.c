@@ -115,4 +115,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_options_row_draw,   /* override */
     &pp_info_pause_confirm_draw,   /* override */
     0 };
-const int pp_registry_count = 58;
+const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

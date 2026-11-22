@@ -17,7 +17,7 @@
 #include "native/nat.h"
 
 void pp_profile_mode_set(ProfileRef *arg0, s32 arg1);
-void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
 void pp_profile_mode_set(ProfileRef *arg0, s32 arg1)
 {
@@ -25,7 +25,7 @@ void pp_profile_mode_set(ProfileRef *arg0, s32 arg1)
 
     if (arg1 != p->mode) {
         p->mode = (u8)arg1;
-        pp_pak_note_mark_dirty(arg0->slot->note, nat_map_n64(&p->mode), 1);
+        pp_pak_note_mark_dirty(arg0->slot->note, &p->mode, 1);
     }
 }
 

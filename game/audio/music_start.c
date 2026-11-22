@@ -21,10 +21,11 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 #include "audio/musyx/musyx_native.h"
+#include "native/nat_seq.h"
 s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 u32 pp_res_slot_data_get(s32 index);
 void pp_res_slot_activate(s32 index);
-s32 pp_sndSeqPlayEx(u16 group, u16 item, u32 context, u32 option);
+s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 
 void pp_music_start(s32 arg0, s32 arg1);
 
@@ -39,7 +40,7 @@ void pp_music_start(s32 arg0, s32 arg1)
             unk_80151ADC = pp_res_slot_data_get(music_80151A6C.resource_slot);
             group = song_table[NAT_IDX(arg0, 16)].group_id;
             (void)pp_sndPushGroup(mxr_ptr(unk_80152464), group, audio_801525FC.sample_bank_rom_offset, mxr_ptr(unk_80152690), mxr_ptr(unk_801526D8.unk_0));
-            music.song_handle = pp_sndSeqPlayEx(group, (u16)arg0, unk_80151ADC, 0);
+            music.song_handle = pp_sndSeqPlayEx(group, (u16)arg0, mxr_ptr(unk_80151ADC), NULL);
             music_80151A6C.current_song = arg0;
         }
     }

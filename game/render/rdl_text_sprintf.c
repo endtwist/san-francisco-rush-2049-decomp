@@ -3,9 +3,8 @@
  *
  * The ROM routine spills its argument registers to the caller's home slots and calls vsprintf (0x80002CD0) with ap = &a2, so the
  * variadic arguments are the slots after the format. Native: the arguments are a typed list (rdl_text.h), one per conversion of the
- * format; the words vsprintf walks are a local array, one word per argument, which stands in for the caller's slots. dst is a buffer
- * the caller owns and fmt a string; both are only handed to vsprintf (as N64 addresses until the switch, where nat_sprintf formats
- * into dst directly).
+ * format; the words pp_vsprintf (native/nat_vsprintf.h, a direct call) walks are a local byte array, one big-endian word per argument, which stands in
+ * for the caller's slots. dst and fmt are native pointers formatted into directly; a "%s" string gets an address for the length of the call.
  *
  * ROM: 0x800B4360 (size not recorded)
  */
@@ -14,36 +13,44 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_stage.h"
+#include "native/nat_vsprintf.h"
 #include "rdl_text.h"
 #include "rom_calls.h"
 
-#define FRAME_SIZE 160u      /* the original's frame: the argument slots start at its base (the slot of a2) */
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args)
 {
-    u32 va[RDL_VA_WORDS];
-    u8 va_bytes[128] = { 0 };               /* the argument area vsprintf reads (128 bytes) */
-    u32 va_addr;
+    u8 va_bytes[128] = { 0 };               /* the argument area vsprintf reads (128 bytes): one big-endian word per argument */
+    NatVa va = { va_bytes, sizeof va_bytes, 0 };
+    const void *strs[RDL_VA_WORDS];         /* the "%s" strings given an address for the call */
+    int nstr = 0;
     int n;
     s32 r;
 
-    memset(va, 0, sizeof va);
-    for (n = 0; args[n].k; n++)
-        va[n] = args[n].k == 'p' ? (args[n].v.p ? nat_map_n64(args[n].v.p) : 0) : (u32)args[n].v.i;
-    {
-        int i;
-        for (i = 0; i < RDL_VA_WORDS; i++) {      /* the words are a byte run in N64 order with an address of its own */
-            va_bytes[4 * i] = (u8)(va[i] >> 24);
-            va_bytes[4 * i + 1] = (u8)(va[i] >> 16);
-            va_bytes[4 * i + 2] = (u8)(va[i] >> 8);
-            va_bytes[4 * i + 3] = (u8)va[i];
+    for (n = 0; args[n].k; n++) {
+        u32 word;
+
+        if (args[n].k == 'p') {
+            const u8 *s = (const u8 *)args[n].v.p;
+
+            word = 0;
+            if (s) {                        /* a "%s" word is the address of its string: a local buffer or a literal has none until it is given one */
+                word = nat_local_bytes((void *)s, (u32)strlen((const char *)s) + 1);
+                strs[nstr++] = s;
+            }
+        } else {
+            word = (u32)args[n].v.i;
         }
-        va_addr = nat_local_bytes(va_bytes, sizeof va_bytes);
+        va_bytes[4 * n] = (u8)(word >> 24);
+        va_bytes[4 * n + 1] = (u8)(word >> 16);
+        va_bytes[4 * n + 2] = (u8)(word >> 8);
+        va_bytes[4 * n + 3] = (u8)word;
     }
-    r = rom_vsprintf(nat_map_n64(dst), nat_map_n64(fmt), va_addr);
-    nat_local_release(va_bytes);
+    r = pp_vsprintf(dst, fmt, &va);
+    while (nstr > 0)
+        nat_local_release((void *)strs[--nstr]);
     return r;
 }
 

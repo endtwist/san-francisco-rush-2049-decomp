@@ -15,13 +15,13 @@
 #include "rom_calls.h"
 s32 pp_dma_list_next(void);
 
-s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2);
+s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, s32 arg2);
 
 /* Starts a DMA list when `arg1` (the list id) is nonzero: records source `arg0`, id, aux word `arg2`, count 0, active = 1 and runs the first step. Always returns 1. */
-s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2)
+s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, s32 arg2)
 {
     if (arg1 != 0) {
-        unk_80153F18 = nat_map_host((u32)arg0);   /* the model types the source word as a pointer; the value is a cart address, so it becomes a token */
+        unk_80153F18 = (PiRequest *)arg0;
         unk_80153F12 = (u16)arg1;
         unk_80153F1C = (u32)arg2;
         unk_80153F10.unk_4 = 0;
@@ -34,7 +34,7 @@ s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2)
 PPRet pp_thunk_dma_list_start(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dma_list_start((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
+    r.i = (u32)pp_dma_list_start((const PiRequest *)nat_map_host(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_dma_list_start = { "dma_list_start", 0x8010FD1Cu, "iii", 'i', 32, pp_thunk_dma_list_start, 'g' };

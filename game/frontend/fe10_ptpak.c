@@ -105,7 +105,7 @@ s8 pp_pak_state_byte6_get(s32 port);
 s32 pp_pak_err_map(s32 error);
 void pak_note_delete(PakNoteHandle *node);
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
-void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -784,7 +784,7 @@ ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
     memcpy(rec->name, pb_at(block, 0xD, 0xD), 0xD);
     rec->w12 = (s32)pb_get32(pb_at(block, 4, 4));
     rec->w16 = (s32)pb_get32(pb_at(block, 8, 4));
-    pp_pak_note_mark_dirty(rec->note, nat_map_n64(block), 0x810);
+    pp_pak_note_mark_dirty(rec->note, block, 0x810);
     pak_note_flush_locked(rec->note, 0);
     pp_pak_port_flush(rec->note->note->port, 1);
     /* the list is sorted by name: the new record goes before the first entry whose name compares greater (the links are ProfileRef records, the entries ProfileSlots) */

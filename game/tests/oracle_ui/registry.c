@@ -61,4 +61,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_options_screen_draw,
     0
 };
-const int pp_registry_count = 30;
+const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

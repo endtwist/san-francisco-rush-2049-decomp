@@ -127,4 +127,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_results_menu_boxes_set,
     0
 };
-const int pp_registry_count = 368;
+const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

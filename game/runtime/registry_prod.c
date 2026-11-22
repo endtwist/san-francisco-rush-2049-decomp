@@ -1607,7 +1607,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_dma_list_start,   /* wave1 */
     &pp_info_rom_addr_to_pi,   /* wave1 */
 };
-const int pp_registry_count = 1172;
+const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);
 
 /* production: install the hand adapters over this table */
 void pp_hand_install(void);

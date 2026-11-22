@@ -83,4 +83,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_track_prop_car_match_update,   /* 0x8010D680 */
     &pp_info_notice_box_create_once,   /* 0x8010E8B4 */
     0 };
-const int pp_registry_count = 43;
+const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

@@ -5,17 +5,22 @@
  * ROM: 0x800121BC (68 bytes)
  * dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c   (the service hook: musyx_hooks.h)
  */
+#include <stdlib.h>
 #include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
+
+extern u32 hw_codebook_nodes_block;          /* hw_codebook_cache_init.c */
 
 void pp_hw_codebook_cache_free(void);
 
 void pp_hw_codebook_cache_free(void)
 {
     mx_free(unk_8003833C);
-    mx_free(nat_map_n64(unk_80038338));
+    mx_free(hw_codebook_nodes_block);
+    free(unk_80038338);
+    unk_80038338 = NULL;
 }
 
 PPRet pp_thunk_hw_codebook_cache_free(const PPArg *a)
