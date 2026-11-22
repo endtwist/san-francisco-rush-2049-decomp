@@ -62,9 +62,9 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
         req->route = value;
         return;
     }
-    if (voice_req_free_list.tail == 0)
+    req = voice_req_free_back();
+    if (req == NULL)
         return;
-    req = (VoiceReq *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, voice_req_free_list.tail);
     req->busy = 0;
     voice_req_free_detach(req);
     req->kind = 3;
