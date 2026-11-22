@@ -1,369 +1,494 @@
 /*
  * fe10_track — the SELECT TRACK screen handler (front-end state 0x80).
  *
- * fe_track_screen (0x8038E5DC) runs once per frame. It reads the pad (edge word 0x8015694C, held 0x80156944, repeat 0x80149784), moves the track and venue cursors over the offered rows, applies the choice to the race
- * options (0x80146108) and the game mode (0x8014A110), confirms or backs out by setting the next game state, and honours the abort flag (0x80157244).
+ * fe_track_screen (0x8038E5DC) runs once per frame. It reads the pad (edge word, held word, repeat word), moves the track and venue cursors over the offered rows, applies the choice to the race
+ * options and the game mode, confirms or backs out by setting the next game state, and honours the abort flag.
  *
  * ROM: 0x8038E5DC (3704 bytes)  fe_track_screen
+ * ROM: 0x8038B940 (628 bytes)  fe_track_leave
+ *
+ * Native: the rows and models are the model's own (fe_ovl_track_rows, fe_ovl_track_venues, track_level_saves, the model banks' NlModel records), the race options are the
+ * members of `options` (the 20 bytes from track_value to unk_28 are consecutive: race_option), the screen's cursor words are named model globals, the players' profiles are
+ * players[i].handle_48 (the profile callees take the slot as an address and stay registry calls), and the screen's other functions (fe_track_setup, fe_track_frame,
+ * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly. The
+ * stack residue the original's uninitialised read depended on is kept as the one frame word stack_residue writes.
  */
 #include "runtime/pp_rt.h"
+#include <stddef.h>
+#include <string.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/loaders/nl_objs.h"
+#include "native/nat_profile_blk.h"
+#include "native/profile_types.h"
+#include "native/nat_stage.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
-#include "state.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+#undef scene_node_release_one
+#undef RemoveBlit
+void scene_node_release_one(s16 index);
+void RemoveBlit(Blit *blit);
+void pp_scene_reset(void);
+void pp_view_frame_quads_free(void);
+void pp_view_record_reset(s16 arg0);
+void pp_view_records_update(void);
+void pp_heap_free_locked(u32 address);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+s8 pp_pak_present_get(s32 port);
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_play(s32 arg0);
+void pp_set_next_game_state(s32 arg0);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_init_state_begin(const ProfileOwner *owner);
 
-/* the gfx-task busy-wait (lh 0x8002EB70 / bnel spin): interrupts run on the
- * N64; the host hands hardware time on through the same hook the race load
- * uses (game/race/race_load.c; set by the boot runner / app) */
+void fe_track_setup(void);
+void fe_track_frame(void);
+void fe_track_snd_stop(void);
+void fe_track_snd_release(void);
+void fe_track_venue_load(void);
+void fe_track_venue_anim(void);
+void fe_track_venue_draw(void);
+void fe_track_light(s32 snap);
+s32 fe_track_venue_ok(s32 venue);
+
+void fe_track_leave(void);
+void fe_track_screen(void);
+
+/* the gfx-task busy-wait: interrupts run on the N64; the host hands hardware time on through the same hook the race load uses (game/race/race_load.c; set by the boot
+ * runner / app) */
 extern void (*race_load_spin_hook)(void);
 static void gfx_wait(void)
 {
-    while (LD(taskcount) != 0) {
-        if (!race_load_spin_hook) pp_fault("fe10: gfx task count != 0 and no host spin hook", 0x8038BA1Cu);
+    while (taskcount != 0) {
+        if (!race_load_spin_hook)
+            pp_fault("fe10: gfx task count != 0 and no host spin hook", 0);
         race_load_spin_hook();
     }
 }
 
-#define REC0   0x8014A118u
-#define VENUE  0x8014978Cu
-#define ATTR   0x80156994u
-#define OPT    0x80146108u
-#define CURSOR 0x803BA85Au
-#define KIND(r) (0x803BA8B0u + 2u * (u32)(s32)(r))
+#define TRACK_ROWS 48          /* the screen's row records */
+#define TRACK_VENUES 20        /* the venue models' records */
+#define MODEL_SAVES 7          /* the saved first levels of the six row models and the heading */
+#define NAME_TABLE_HEADING 0x13
+#define GSTATE_RELEASE_MASK 0x7C03FFFEu
+#define NO_NODE (-1)
 
-/* 0x8038B940 (leave SELECT TRACK; frame 0x18, clobbers s0..s7 / fp without
- * saving them: every caller reloads its s-registers after the call):
- * the 48 screen records' sounds (+4 != -1: 0x80090254 ((s16)h) while the game
- * state has a bit of 0x7C03FFFE; +4 = -1), 0x803B7714 = 0, the screen sound
- * 0x803B7CD0 (0x800B358C, = 0), 0x800B557C, 0x8038AE50, the sound 0x803B8284;
- * wait for the gfx tasks; if the venue models are loaded (0x803BAAE0): the 20
- * venue records' sounds, wait again, the six rows + heading (string id
- * 0x803B7738[k < 6 ? k : 0x13] -> 0x80092E2C (id, 0, language - 1, 1) -> the
- * string's 0x58-byte glyph record (table 0x801161F4 [v >> 10] + (v & 0x3FF) *
- * 0x58) +0x18..+0x24 = the row's 16 bytes 0x803BAB58 + 16 k), release the two
- * objects 0x803BABC8 / 0x803BABE8 + 4 k (0x800960D4), clear them and
- * 0x803BAAE8 + 16 k + 8 / + 12; 0x803BAAE0 = 0; then 0x800A5B3C, 0x803B7CD4 = 0. */
+/* the profile of player p: the slot address the profile callees take */
+static u32 profile_of(s32 p) { return nat_map_n64(NAT_AT(players, p).handle_48); }
+
+/* ---- 0x8038B940 ---------------------------------------------------------------------------------- */
+/* Leave SELECT TRACK (the original saves none of s0..s7 / fp: every caller reloads them after the call): the 48 screen rows' scene nodes are released (while the game state has
+ * a bit of GSTATE_RELEASE_MASK) and cleared, the shown venue is cleared, the screen blit and the frame quads go, the venue sound stops, the name object is released, the gfx tasks are
+ * waited for; if the venue models are loaded: the 20 venue records' nodes are released, the gfx wait again, and for each of the six rows and the heading the saved first level of
+ * its model is put back (the model found by the row's name, the level's texture / flags / distance / display list / vertices) and its two heap blocks freed; then the scene is
+ * reset and the screen marked as not set up. */
 void fe_track_leave(void)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    for (u32 r = 0x803B6B14u; r != 0x803B7714u; r += 0x40) {
-        s32 h = pp_ld_s32(r + 4);
-        if (h == -1) continue;
-        if (LD(g_gstate) & 0x7C03FFFEu)
-            scene_node_release_one((s32)(s16)h);
-        pp_st_u32(r + 4, 0xFFFFFFFFu);
+    s32 i;
+
+    for (i = 0; i != TRACK_ROWS; i++) {
+        fe_ovl_track_rows_t *row = &NAT_AT(fe_ovl_track_rows, i);
+
+        if ((s32)row->handle == NO_NODE)
+            continue;
+        if (gstate & GSTATE_RELEASE_MASK)
+            scene_node_release_one((s16)row->handle);
+        row->handle = 0xFFFFFFFFu;
     }
-    ST(shown_3B7714, 0);
-    if (LD(fe_ovl.track_select.blit) != 0) {
-        RemoveBlit(LD(fe_ovl.track_select.blit));
-        ST(fe_ovl.track_select.blit, 0);
+    shown_3B7714 = 0;
+    if (fe_ovl.track_select_blit != 0) {
+        RemoveBlit((Blit *)nat_map_host(fe_ovl.track_select_blit));
+        fe_ovl.track_select_blit = 0;
     }
-    view_frame_quads_free();
-    CV(0x8038AE50u, "", "fe_track_8038AE50", 0);
-    {
-        s32 h = LD(fe_ovl.track_select.name_object);
-        if (h != -1) {
-            scene_node_release_one((s32)(s16)h);
-            pp_st_u32(0x803B8284u, 0xFFFFFFFFu);
-        }
+    pp_view_frame_quads_free();
+    fe_track_snd_stop();
+    if (fe_ovl.track_select_name_object != NO_NODE) {
+        scene_node_release_one((s16)fe_ovl.track_select_name_object);
+        fe_ovl.track_select_name_object = NO_NODE;
     }
     gfx_wait();
-    if (LD(fe_ovl.track_select.models_built) != 0) {
-        for (u32 r = 0x803B7CE4u; r != 0x803B8284u; r += 0x48) {
-            s32 h = pp_ld_s32(r);
-            if (h == -1) continue;
-            scene_node_release_one((s32)(s16)h);
-            pp_st_u32(r, 0xFFFFFFFFu);
+    if (track_select_models_built != 0) {
+        s32 k;
+
+        for (i = 0; i != TRACK_VENUES; i++) {
+            fe_ovl_track_venues_t *venue = &NAT_AT(fe_ovl_track_venues, i);
+
+            if (venue->handle == NO_NODE)
+                continue;
+            scene_node_release_one((s16)venue->handle);
+            venue->handle = NO_NODE;
         }
         gfx_wait();
-        for (s32 k = 0; k != 7; k++) {
-            s32 idx = k < 6 ? k : 0x13;
-            s32 lang = (s8)(LD(g_lang) - 1);
-            s32 v = res_record_find_by_name(pp_ld_u32(0x803B7738u + 4u * (u32)idx), 0, lang, 1);
-            u32 g = LD(model_tabs, v >> 10, ptr) + ((u32)v & 0x3FFu) * 0x58u;
-            u32 src = 0x803BAB58u + 16u * (u32)k;
-            pp_st_u32(g + 0x18, pp_ld_u32(src));
-            pp_st_u32(g + 0x1C, pp_ld_u32(src + 4));
-            pp_st_u32(g + 0x20, pp_ld_u32(src + 8));
-            pp_st_u32(g + 0x24, pp_ld_u32(src + 12));
-            u32 o1 = 0x803BABC8u + 4u * (u32)k, o2 = 0x803BABE8u + 4u * (u32)k;
-            if (pp_ld_u32(o1) != 0) heap_free_locked(pp_ld_u32(o1));
-            u32 b = pp_ld_u32(o2);
-            pp_st_u32(o1, 0);
-            if (b != 0) heap_free_locked(b);
-            pp_st_u32(o2, 0);
-            pp_st_u32(0x803BAAE8u + 16u * (u32)k + 8, 0);
-            pp_st_u32(0x803BAAE8u + 16u * (u32)k + 12, 0);
+        for (k = 0; k != 7; k++) {
+            s32 idx = k < 6 ? k : NAME_TABLE_HEADING;
+            s32 lang_id = (s8)(lang.unk_0_0 - 1);
+            s32 id = pp_res_record_find_by_name((const u8 *)nat_ptr(NAT_AT(arr_803B7738, idx)), 0, (s8)lang_id, 1);
+            NlModelLevel *level = &NAT_AT(model_tabs, id >> 10).ptr[id & 0x3FF].level[0];
+            const ModelLevelSave *save = &NAT_AT(track_level_saves, k);
+            u32 first;
+            u32 second;
+
+            level->tex = save->tex;
+            level->flags = save->flags;
+            level->dist = save->dist;
+            level->dl = save->dl;
+            level->vtx = save->vtx;
+            first = NAT_AT(arr_803BABC8, k);
+            if (first != 0)
+                pp_heap_free_locked(first);
+            second = NAT_AT(arr_803BABE8, k);
+            NAT_AT(arr_803BABC8, k) = 0;
+            if (second != 0)
+                pp_heap_free_locked(second);
+            NAT_AT(arr_803BABE8, k) = 0;
+            NAT_AT(arr_803BAAE8, k).unk_8 = 0;
+            NAT_AT(arr_803BAAE8, k).unk_C = 0;
         }
-        pp_st_u8(0x803BAAE0u, 0);
+        track_select_models_built = 0;
     }
-    scene_reset();
-    ST(fe_ovl.track_select.set_up, 0);
+    pp_scene_reset();
+    fe_ovl.track_select_set_up = 0;
 }
-static void leave(void) { CV(0x8038B940u, "", "fe_track_leave", 0); }
 
-/* the 20 option bytes 0x8014611D.. (indices 0x15..0x28) of player record r
- * into its profile: 0x800B4818 (profile, index, value) */
-static void options_to_profile(u32 rec)
+/* the 20 option bytes track_value .. unk_28 (the race options, N64 offsets 0x15..0x28 of `options`) as the profile stores them */
+#define RACE_OPTION_FIRST 0x15
+#define RACE_OPTION_COUNT 0x14
+_Static_assert(offsetof(options_t, unk_28) - offsetof(options_t, track_value) == RACE_OPTION_COUNT - 1, "the race options are consecutive bytes");
+static s8 *race_option(u32 n64_offset)
 {
-    u32 s0 = 0x8014611Du;
-    for (u32 k = 0x15; k != 0x29; k++, s0++)
-        profile_option_set(pp_ld_u32(rec + 0x48), k & 0xFF, (s32)pp_ld_s8(s0));
+    if (n64_offset < RACE_OPTION_FIRST || n64_offset >= RACE_OPTION_FIRST + RACE_OPTION_COUNT)
+        pp_fault("race option index out of range", n64_offset);
+    return &options.track_value + (n64_offset - RACE_OPTION_FIRST);
 }
 
-/* one option row: byte b (race options + off) stepped by d, wrapped low / high */
+/* the 20 option bytes into the profile of player p: profile_option_set (profile, index, value) */
+static void options_to_profile(s32 p)
+{
+    u32 k;
+
+    for (k = 0x15; k != 0x29; k++)
+        profile_option_set(profile_of(p), k & 0xFF, (s32)*race_option(k));
+}
+
+/* one option row: the byte stepped by d, wrapped low / high */
 static void step_lohi(u32 off, s32 d, s32 lo_v, s32 hi_lim, s32 hi_v)
 {
     /* v < 0 -> lo_v; v >= hi_lim -> hi_v */
-    pp_st_u8(OPT + off, (u8)(pp_ld_s8(OPT + off) + d));
-    s32 v = pp_ld_s8(OPT + off);
-    if (v < 0) pp_st_u8(OPT + off, (u8)lo_v);
-    else if (v >= hi_lim) pp_st_u8(OPT + off, (u8)hi_v);
+    s8 *byte = race_option(off);
+    s32 v;
+
+    *byte = (s8)(*byte + d);
+    v = *byte;
+    if (v < 0)
+        *byte = (s8)lo_v;
+    else if (v >= hi_lim)
+        *byte = (s8)hi_v;
 }
 static void step_pos(u32 off, s32 d, s32 lo_v, s32 hi_lim, s32 hi_v)
 {
     /* v <= 0 -> lo_v; v >= hi_lim -> hi_v */
-    pp_st_u8(OPT + off, (u8)(pp_ld_s8(OPT + off) + d));
-    s32 v = pp_ld_s8(OPT + off);
-    if (v <= 0) pp_st_u8(OPT + off, (u8)lo_v);
-    else if (v >= hi_lim) pp_st_u8(OPT + off, (u8)hi_v);
-}
-static void toggle(u32 off) { pp_st_u8(OPT + off, pp_ld_s8(OPT + off) == 0 ? 1 : 0); }
-static void flip(u32 off) { pp_st_u8(OPT + off, (u8)(pp_ld_s8(OPT + off) ^ 1)); }
+    s8 *byte = race_option(off);
+    s32 v;
 
-/* Stack residue (an uninitialised read the ROM depends on). 0x80092360
- * (frame 0x28) saves the caller's s0 at its sp + 0x14 = this function's sp -
- * 0x14. 0x8038A820 (frame 0x60), called later in the same frame at the same
- * sp, builds a row colour in the word at its sp + 0x4C = the same slot and
- * writes only bytes 0..2 of it on most rows: the colour's last byte (alpha) is
- * the low byte of this function's s0 at the sound call. In the ROM s0 holds
- * the end pointer of the player-record loop (0x8014A118 + 0x4C x players); a C
- * port has no s0, so the slot is written here with that value (oracle: the
- * up / down cases differ in exactly that byte without it). */
-static void stack_residue(u32 fp, u32 s0) { pp_st_u32(fp - 0x14, s0); }
+    *byte = (s8)(*byte + d);
+    v = *byte;
+    if (v <= 0)
+        *byte = (s8)lo_v;
+    else if (v >= hi_lim)
+        *byte = (s8)hi_v;
+}
+static void option_toggle(u32 off)
+{
+    s8 *byte = race_option(off);
+
+    *byte = *byte == 0 ? 1 : 0;
+}
+static void option_flip(u32 off)
+{
+    s8 *byte = race_option(off);
+
+    *byte = (s8)(*byte ^ 1);
+}
+
+/* Stack residue (an uninitialised read the ROM depends on). 0x80092360 (frame 0x28) saves the caller's s0 at its sp + 0x14 = this function's sp - 0x14. 0x8038A820
+ * (fe_track_venue_draw, frame 0x60), called later in the same frame at the same sp, builds a row colour in the word at its sp + 0x4C = the same slot and writes only bytes 0..2 of it on
+ * most rows: the colour's last byte (alpha) is the low byte of this function's s0 at the sound call. In the ROM s0 holds the end pointer of the player-record loop (the player table
+ * + 0x4C x players); a C port has no s0, so the slot is written here with that value (oracle: the up / down cases differ in exactly that byte without it). */
+#define SCREEN_FRAME 0x78u
+static void stack_residue(void)
+{
+    s32 humans = num_humans > 0 ? num_humans : 0;
+
+    *nat_cell(NAT_FRAME_ADDR(SCREEN_FRAME, 0) - 0x14u) = nat_map_n64(&players[0]) + 0x4Cu * (u32)humans;
+}
+
+/* the row kind of the cursor row */
+static s16 cursor_row_kind(void) { return NAT_AT(fe_ovl_track_select, cursor_3BA85A).row_kind; }
 
 /* 0x8038E5DC (SELECT TRACK, state 0x80).
- * Entry: a state change while the screen runs (0x801174BC != 1 and != the
- * current state) requests 0x100 and returns; else 0x801174BC = 1. Set-up
- * 0x8038DFEC while 0x803B7CD4 == 0; per-frame 0x8038C5EC. A player whose
- * profile's car record is gone (0x800A361C) -> leave, state 0x20. Link flag
- * 0x80157244 -> leave, state 4.
- * Edge word & 3 (A / B; not on OBSTACLE 1 (venue 5) unless attract):
- * 0x800B5FC4 (edge word), request 0x100 (car select), leave, every player's
- * 20 option bytes into the profile (0x800B4818). & 4 (START): sound 0x26
- * (0x80092360), leave, back to 0x4000 (CIRCUIT, game mode 3) or 0x40.
- * Held & 0x3080 (left / right): d = -1 (repeat & 0x1000) / 1 (& 0x2000) / 0;
- * on rows that do not take it (CIRCUIT: 0x80154628 > 0 or row kind != 0x14;
- * d = 0 and 0x803BA910 == 0; mode 2 on a kind-2 row) nothing; else 0x800B5F88,
- * d negated when s8 0x8013F1D9 >= 2, and the row kind (0..20) steps its
- * option (row 0: the venue, skipping those 0x8038B834 rejects, then the 20
- * option bytes from the profile (0x800B4B94) and 0x803B7718 = 1 unless
- * attract; rows 1..20: race options 0x80146108 + 0x15..0x28, d = 0 restores
- * the default), then 0x800C9BE0 and player 1's 20 option bytes into the
- * profile. Else up / down (repeat 0x400 / 0x800; not on OBSTACLE 1 unless
- * attract): sound 0x28 / 0x27, cursor -1 / +1 wrapping over the row count
- * 0x803BA898. Then the visible window 0x803BA878 follows the cursor
- * (cursor - 1 .. cursor - 2, at most count - 4, at least 0); 0x803BA908 =
- * (CIRCUIT and 0x80154628 == 0 and the row kind is 0x14). When the venue
- * changed (s16 0x803BA84E): 0x803BAC90 / 0x803BA84E = venue, and each player's
- * profile records it (0x800CDAE0 (profile, game mode, index): modes 0..2
- * tracks 0..5, mode 4 stunt arenas 14..17 -> 0..3, mode 6 battle arenas
- * 6..13 -> 0..7; jump table 0x803B93A8). Then 0x8038B3EC, 0x8038A820,
- * 0x8038A634 (0), 0x800B821C (1), 0x800B811C. */
+ * Entry: a state change while the screen runs (the latch != 1 and != the current state) requests 0x100 and returns; else the latch = 1. Set-up fe_track_setup while the screen is
+ * not set up; per-frame fe_track_frame. A player whose profile's car record is gone (pak_present_get) -> leave, state 0x20. Link flag (abort) -> leave, state 4.
+ * Edge word & 3 (A / B; not on OBSTACLE 1 (venue 5) unless attract): the edge sound, request 0x100 (car select), leave, every player's 20 option bytes into the profile. & 4 (START):
+ * sound 0x26, leave, back to 0x4000 (CIRCUIT, game mode 3) or 0x40.
+ * Held & 0x3080 (left / right): d = -1 (repeat & 0x1000) / 1 (& 0x2000) / 0; on rows that do not take it (CIRCUIT: the race index > 0 or row kind != 0x14; d = 0 and the stunt flag
+ * is 0; mode 2 on a kind-2 row) nothing; else the left / right sound, d negated when the mirror byte is >= 2, and the row kind (0..20) steps its option (row 0: the venue, skipping
+ * those fe_track_venue_ok rejects, then the 20 option bytes from the profile and the snap flag unless attract; rows 1..20: the race options, d = 0 restores the default), then
+ * init_state_begin and player 1's 20 option bytes into the profile. Else up / down (repeat 0x400 / 0x800; not on OBSTACLE 1 unless attract): sound 0x28 / 0x27, cursor -1 / +1
+ * wrapping over the row count. Then the visible window follows the cursor (cursor - 1 .. cursor - 2, at most count - 4, at least 0); the circuit flag = (CIRCUIT and the race index == 0
+ * and the row kind is 0x14). When the venue changed: the target venue and the shown venue = venue, and each player's profile records it (profile_track_set (profile, game mode, index):
+ * modes 0..2 tracks 0..5, mode 4 stunt arenas 14..17 -> 0..3, mode 6 battle arenas 6..13 -> 0..7). Then fe_track_venue_anim, fe_track_venue_draw, fe_track_light (0),
+ * view_record_reset (1), view_records_update. */
 void fe_track_screen(void)
 {
-    PP_FRAME_ROM(fp, 0x78);
-    u32 st0 = LD(g_gstate_latch);
+    u32 st0 = gstate_latch;
+    int window_done = 0;
+    u32 edge;
+    s32 p;
+
     if (st0 != 1) {
-        if (LD(g_gstate) != st0) { set_next_game_state(0x100); return; }
-        ST(g_gstate_latch, 1);
+        if (gstate != st0) {
+            pp_set_next_game_state(0x100);
+            return;
+        }
+        gstate_latch = 1;
     }
-    if (pp_ld_s8(0x803B7CD4u) == 0) CV(0x8038DFECu, "", "fe_track_setup", 0);
-    CV(0x8038C5ECu, "", "fe_track_frame", 0);
-    u32 s0 = REC0;   /* the ROM's s0 after this loop: see stack_residue() */
-    for (s32 p = 0; p < LD(g_num_humans); p++, s0 += 0x4C) {
-        u32 rec = REC0 + 0x4Cu * (u32)p;
-        u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 8);
-        if (v == 0) continue;
-        if (pak_present_get(pp_ld_u8(pp_ld_u32(v) + 0x10)) != 0) {
-            leave();
-            set_next_game_state(0x20);
+    if (fe_ovl.track_select_set_up == 0)
+        fe_track_setup();
+    fe_track_frame();
+    for (p = 0; p < num_humans; p++) {
+        const PakNoteHandle *note_handle = NAT_AT(players, p).handle_48->object->note;
+
+        if (note_handle == NULL)
+            continue;
+        if (pp_pak_present_get(note_handle->note->port) != 0) {
+            fe_track_leave();
+            pp_set_next_game_state(0x20);
             return;
         }
     }
-    if (LD(g_abort_flag) != 0) {
-        leave();
-        set_next_game_state(4);
+    if (abort_flag != 0) {
+        fe_track_leave();
+        pp_set_next_game_state(4);
         return;
     }
-    u32 edge = LD(g_any_edge);
-    if ((edge & 3) && (pp_ld_s8(ATTR) != 0 || LD(g_track_index) != 5)) {
-        menu_input_sound_play(edge);
-        set_next_game_state(0x100);
-        leave();
-        pp_st_u32(fp + 0x70, 0);
-        if (LD(g_num_humans) <= 0) return;
-        u32 rec = REC0;
-        do {
-            options_to_profile(rec);
-            pp_st_u32(fp + 0x70, pp_ld_u32(fp + 0x70) + 1);
-            rec += 0x4C;
-        } while ((s32)pp_ld_u32(fp + 0x70) < LD(g_num_humans));
+    edge = any_edge;
+    if ((edge & 3) && (unk_80156994 != 0 || track_index != 5)) {
+        pp_menu_input_sound_play((s32)edge);
+        pp_set_next_game_state(0x100);
+        fe_track_leave();
+        for (p = 0; p < num_humans; p++)
+            options_to_profile(p);
         return;
     }
     if (edge & 4) {
-        snd_play(0x26, 0, 1, 0);
-        leave();
-        set_next_game_state(LD(g_game_mode) == 3 ? 0x4000 : 0x40);
+        pp_snd_play(0x26, 0, 1, 0);
+        fe_track_leave();
+        pp_set_next_game_state(game_mode == 3 ? 0x4000 : 0x40);
         return;
     }
-    s32 a1;
-    if (LD(g_any_cur) & 0x3080u) {
-        u32 rep = LD(g_any_repeat);
+    if (any_cur & 0x3080u) {
+        u32 rep = any_repeat;
         s32 d = (rep & 0x1000) ? -1 : (rep & 0x2000) ? 1 : 0;
-        a1 = LD(g_game_mode);
+        s32 mode = game_mode;
         int skip;
-        if (a1 == 3 && (LD(g_circuit.race_index) > 0 || pp_ld_s16(KIND(LD(cursor_3BA85A))) != 0x14)) skip = 1;
-        else if (d == 0 && pp_ld_s8(0x803BA910u) == 0) skip = 1;
-        else skip = a1 == 2 && pp_ld_s16(KIND(LD(cursor_3BA85A))) == 2;
-        if (skip) goto venue_check;
-        menu_input_sound_leftright(rep);
-        if (LD(mirror_c) >= 2) d = -d;
-        u32 kind = pp_ld_u16(KIND(LD(cursor_3BA85A)));
-        switch (kind < 21 ? kind : 21) {
-        case 0:
-            if (d == 0) break;
-            ST(vidx, (s16)(LD(vidx) + d));
-            if (LD(vidx) < 0) ST(vidx, (s16)(LD(vcnt) - 1));
-            else if (LD(vidx) >= LD(vcnt)) ST(vidx, 0);
-            do {
-                pp_st_u8(VENUE, (u8)(LD(g_track_index) + d));
-                if (LD(g_track_index) < 0) pp_st_u8(VENUE, 0x12);
-                else if (LD(g_track_index) >= 0x13) pp_st_u8(VENUE, 0);
-            } while (CI(0x8038B834u, "i", "fe_track_venue_ok", 1, A((u32)(s32)LD(g_track_index))) == 0);
-            {
-                u32 s0 = 0x8014611Du;
-                for (u32 k = 0x15; k != 0x29; k++, s0++)
-                    pp_st_u8(s0, (u8)profile_option_get(LD(players, 0, handle), k & 0xFF));
+        u32 row_kind;
+
+        if (mode == 3 && (circuit.race_index > 0 || cursor_row_kind() != 0x14))
+            skip = 1;
+        else if (d == 0 && unk_803BA910 == 0)
+            skip = 1;
+        else
+            skip = mode == 2 && cursor_row_kind() == 2;
+        if (skip) {
+            window_done = 1;
+        } else {
+            pp_menu_input_sound_leftright((s32)rep);
+            if (mirror_c >= 2)
+                d = -d;
+            row_kind = (u16)cursor_row_kind();
+            switch (row_kind < 21 ? row_kind : 21) {
+            case 0:
+                if (d == 0)
+                    break;
+                vidx = (s16)(vidx + d);
+                if (vidx < 0)
+                    vidx = (s16)(vcnt - 1);
+                else if (vidx >= vcnt)
+                    vidx = 0;
+                do {
+                    track_index = (s8)(track_index + d);
+                    if (track_index < 0)
+                        track_index = 0x12;
+                    else if (track_index >= 0x13)
+                        track_index = 0;
+                } while (fe_track_venue_ok((s32)track_index) == 0);
+                {
+                    u32 k;
+
+                    for (k = 0x15; k != 0x29; k++)
+                        *race_option(k) = (s8)(u8)profile_option_get(profile_of(0), k & 0xFF);
+                }
+                if (unk_80156994 == 0)
+                    fe_ovl.track_select_snap_rows = 1;
+                break;
+            case 1:  if (d) step_lohi(0x19, d, 1, 2, 0); else *race_option(0x19) = 0; break;
+            case 2:  if (d) step_pos(0x15, d, 8, 9, 1); else *race_option(0x15) = 3; break;
+            case 3:  if (d) step_lohi(0x20, d, 2, 3, 0); else *race_option(0x20) = 0; break;
+            case 4:  if (d) option_toggle(0x21); else *race_option(0x21) = 0; break;
+            case 5:  if (d) step_pos(0x22, d, 100, 101, 1); else *race_option(0x22) = 0x45; break;
+            case 6:  if (d) step_pos(0x23, d, 20, 21, 1); else *race_option(0x23) = 5; break;
+            case 7:  if (d) step_pos(0x24, d, 50, 51, 1); else *race_option(0x24) = 30; break;
+            case 8:  if (d) option_toggle(0x25); else *race_option(0x25) = 0; break;
+            case 9:
+                if (d) {
+                    s32 v;
+
+                    options.battle_kill_limit = (s8)(options.battle_kill_limit + d * 5);
+                    v = options.battle_kill_limit;
+                    if (v < 5)
+                        options.battle_kill_limit = 50;
+                    else if (v >= 51)
+                        options.battle_kill_limit = 5;
+                } else
+                    options.battle_kill_limit = 10;
+                break;
+            case 10: if (d) step_pos(0x27, d, 20, 21, 1); else *race_option(0x27) = 8; break;
+            case 11: if (d) option_flip(0x28); else *race_option(0x28) = 0; break;
+            case 12:
+                if (d)
+                    option_flip(0x1B);
+                else
+                    *race_option(0x1B) = 0;
+                fe_track_snd_release();
+                fe_track_venue_load();
+                fe_ovl.track_select_phase = 1.0f - fe_ovl.track_select_phase;
+                break;
+            case 13:
+                if (d) {
+                    if ((NAT_AT(players, 0).cur & 0x3C000u) == 0x3C000u)
+                        *race_option(0x1C) = 2;
+                    else
+                        option_toggle(0x1C);
+                } else
+                    *race_option(0x1C) = 0;
+                fe_track_snd_release();
+                fe_track_venue_load();
+                break;
+            case 14: if (d) step_lohi(0x1D, d, 3, 4, 0); else *race_option(0x1D) = 0; break;
+            case 15: if (d) step_lohi(0x1E, d, 4, 5, 0); else *race_option(0x1E) = 0; break;
+            case 16: if (d) step_lohi(0x17, d, 3, 4, 0); else *race_option(0x17) = 1; break;
+            case 17:
+                if (d) {
+                    s32 v;
+
+                    options.extra_cars = (s8)(options.extra_cars + d);
+                    v = options.extra_cars;
+                    if (v >= 6)
+                        options.extra_cars = 0;
+                    else if (v < 0)
+                        options.extra_cars = 5;
+                } else
+                    options.extra_cars = 5;
+                break;
+            case 18: if (d) step_lohi(0x18, d, 5, 6, 0); else *race_option(0x18) = 2; break;
+            case 19: if (d) step_lohi(0x1A, d, 2, 3, 0); else *race_option(0x1A) = 2; break;
+            case 20:
+                if (d)
+                    option_flip(0x1F);
+                else
+                    *race_option(0x1F) = 0;
+                if (game_mode == 3) {
+                    ProfileBlock *data = pb_data(NAT_AT(players, unk_801543D4).handle_48->object);
+
+                    *pb_at(data, 0x6F9, 1) = (u8)*race_option(0x1F);
+                }
+                break;
+            default:
+                break;
             }
-            if (pp_ld_s8(ATTR) == 0) ST(fe_ovl.track_select.snap_rows, 1);
-            break;
-        case 1:  if (d) step_lohi(0x19, d, 1, 2, 0); else pp_st_u8(OPT + 0x19, 0); break;
-        case 2:  if (d) step_pos(0x15, d, 8, 9, 1); else pp_st_u8(OPT + 0x15, 3); break;
-        case 3:  if (d) step_lohi(0x20, d, 2, 3, 0); else pp_st_u8(OPT + 0x20, 0); break;
-        case 4:  if (d) toggle(0x21); else pp_st_u8(OPT + 0x21, 0); break;
-        case 5:  if (d) step_pos(0x22, d, 100, 101, 1); else pp_st_u8(OPT + 0x22, 0x45); break;
-        case 6:  if (d) step_pos(0x23, d, 20, 21, 1); else pp_st_u8(OPT + 0x23, 5); break;
-        case 7:  if (d) step_pos(0x24, d, 50, 51, 1); else pp_st_u8(OPT + 0x24, 30); break;
-        case 8:  if (d) toggle(0x25); else pp_st_u8(OPT + 0x25, 0); break;
-        case 9:
-            if (d) {
-                pp_st_u8(OPT + 0x26, (u8)(LD(g_options.battle_kill_limit) + d * 5));
-                s32 v = LD(g_options.battle_kill_limit);
-                if (v < 5) pp_st_u8(OPT + 0x26, 50);
-                else if (v >= 51) pp_st_u8(OPT + 0x26, 5);
-            } else pp_st_u8(OPT + 0x26, 10);
-            break;
-        case 10: if (d) step_pos(0x27, d, 20, 21, 1); else pp_st_u8(OPT + 0x27, 8); break;
-        case 11: if (d) flip(0x28); else pp_st_u8(OPT + 0x28, 0); break;
-        case 12:
-            if (d) flip(0x1B); else pp_st_u8(OPT + 0x1B, 0);
-            CV(0x8038B388u, "", "fe_track_8038B388", 0);
-            CV(0x8038AEB0u, "", "fe_track_8038AEB0", 0);
-            ST(fe_ovl.track_select.phase, 1.0f - LD(fe_ovl.track_select.phase));
-            break;
-        case 13:
-            if (d) {
-                if ((pp_ld_u32(REC0 + 8) & 0x3C000u) == 0x3C000u) pp_st_u8(OPT + 0x1C, 2);
-                else toggle(0x1C);
-            } else pp_st_u8(OPT + 0x1C, 0);
-            CV(0x8038B388u, "", "fe_track_8038B388", 0);
-            CV(0x8038AEB0u, "", "fe_track_8038AEB0", 0);
-            break;
-        case 14: if (d) step_lohi(0x1D, d, 3, 4, 0); else pp_st_u8(OPT + 0x1D, 0); break;
-        case 15: if (d) step_lohi(0x1E, d, 4, 5, 0); else pp_st_u8(OPT + 0x1E, 0); break;
-        case 16: if (d) step_lohi(0x17, d, 3, 4, 0); else pp_st_u8(OPT + 0x17, 1); break;
-        case 17:
-            if (d) {
-                pp_st_u8(OPT + 0x16, (u8)(LD(g_options.extra_cars) + d));
-                s32 v = LD(g_options.extra_cars);
-                if (v >= 6) pp_st_u8(OPT + 0x16, 0);
-                else if (v < 0) pp_st_u8(OPT + 0x16, 5);
-            } else pp_st_u8(OPT + 0x16, 5);
-            break;
-        case 18: if (d) step_lohi(0x18, d, 5, 6, 0); else pp_st_u8(OPT + 0x18, 2); break;
-        case 19: if (d) step_lohi(0x1A, d, 2, 3, 0); else pp_st_u8(OPT + 0x1A, 2); break;
-        case 20:
-            if (d) flip(0x1F); else pp_st_u8(OPT + 0x1F, 0);
-            if (LD(g_game_mode) == 3) {
-                u32 rec = REC0 + 0x4Cu * pp_ld_u8(0x801543D4u);
-                u32 o = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x2C));
-                pp_st_u8(o + 0x6F9, (u8)pp_ld_s8(OPT + 0x1F));
-            }
-            break;
-        default: break;
+            pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
+            options_to_profile(0);
         }
-        init_state_begin();
-        options_to_profile(REC0);
     } else {
-        u32 rep = LD(g_any_repeat);
+        u32 rep = any_repeat;
+
         if (rep & 0x400) {
-            if (pp_ld_s8(ATTR) != 0 || LD(g_track_index) != 5) {
-                snd_play(0x28, 0, 1, 0);
-                stack_residue(fp, s0);
-                ST(cursor_3BA85A, (s16)(LD(cursor_3BA85A) - 1));
-                if (LD(cursor_3BA85A) < 0) ST(cursor_3BA85A, (s16)(LD(st_nrows) - 1));
+            if (unk_80156994 != 0 || track_index != 5) {
+                pp_snd_play(0x28, 0, 1, 0);
+                stack_residue();
+                cursor_3BA85A = (s16)(cursor_3BA85A - 1);
+                if (cursor_3BA85A < 0)
+                    cursor_3BA85A = (s16)(nrows - 1);
             }
         } else if (rep & 0x800) {
-            if (pp_ld_s8(ATTR) != 0 || LD(g_track_index) != 5) {
-                snd_play(0x27, 0, 1, 0);
-                stack_residue(fp, s0);
-                ST(cursor_3BA85A, (s16)(LD(cursor_3BA85A) + 1));
-                if (LD(cursor_3BA85A) >= LD(st_nrows)) ST(cursor_3BA85A, 0);
+            if (unk_80156994 != 0 || track_index != 5) {
+                pp_snd_play(0x27, 0, 1, 0);
+                stack_residue();
+                cursor_3BA85A = (s16)(cursor_3BA85A + 1);
+                if (cursor_3BA85A >= nrows)
+                    cursor_3BA85A = 0;
             }
         }
     }
-    {
-        s32 cur = LD(cursor_3BA85A), cnt = LD(st_nrows);
-        s32 top = LD(g_top);
-        if (cur - 1 < top) { ST(g_top, (s16)(cur - 1)); top = LD(g_top); }
-        if (top < cur - 2) { ST(g_top, (s16)(cur - 2)); top = LD(g_top); }
-        if (cnt - 4 < top) { ST(g_top, (s16)(cnt - 4)); top = LD(g_top); }
-        if (top < 0) ST(g_top, 0);
-    }
-    a1 = LD(g_game_mode);
-venue_check:;
-    {
-        s32 venue = LD(g_track_index);
-        u32 f = a1 != 3;
-        if (!f) {
-            f = LD(g_circuit.race_index) == 0;
-            if (f) f = pp_ld_s16(KIND(LD(cursor_3BA85A))) == 0x14;
+    if (!window_done) {
+        s32 cur = cursor_3BA85A;
+        s32 cnt = nrows;
+        s32 first = top;
+
+        if (cur - 1 < first) {
+            top = (s16)(cur - 1);
+            first = top;
         }
-        pp_st_u8(0x803BA908u, (u8)f);
-        if (LD(shown_3BA84E) != venue) {
-            ST(fe_ovl.track_select.target_venue, (u32)venue);
-            ST(shown_3BA84E, (s16)venue);
-            for (s32 p = 0; p < LD(g_num_humans); p++) {
-                u32 mode = pp_ld_u32(0x8014A110u);
-                s32 v = LD(g_track_index), lo, hi;
-                if (mode >= 7) continue;
-                switch (mode) {   /* jump table 0x803B93A8 */
+        if (first < cur - 2) {
+            top = (s16)(cur - 2);
+            first = top;
+        }
+        if (cnt - 4 < first) {
+            top = (s16)(cnt - 4);
+            first = top;
+        }
+        if (first < 0)
+            top = 0;
+    }
+    {
+        s32 venue = track_index;
+        u32 f = game_mode != 3;
+
+        if (!f) {
+            f = circuit.race_index == 0;
+            if (f)
+                f = cursor_row_kind() == 0x14;
+        }
+        unk_803BA908 = (u8)f;
+        if (shown_3BA84E != venue) {
+            track_select_target_venue = (u32)venue;
+            shown_3BA84E = (s16)venue;
+            for (p = 0; p < num_humans; p++) {
+                u32 mode = (u32)game_mode;
+                s32 v = track_index;
+                s32 lo;
+                s32 hi;
+
+                if (mode >= 7)
+                    continue;
+                switch (mode) {
                 case 0: case 1: case 2: lo = 0; hi = 6; break;
                 case 4: lo = 14; hi = 18; break;
                 case 6: lo = 6; hi = 14; break;
                 default: continue;
                 }
-                if (v < lo || v >= hi) continue;
-                profile_track_set(LD(players, p, handle), mode, (u32)(v - lo) & 0xFF);
+                if (v < lo || v >= hi)
+                    continue;
+                profile_track_set(profile_of(p), mode, (u32)(v - lo) & 0xFF);
             }
         }
     }
-    CV(0x8038B3ECu, "", "fe_track_8038B3EC", 0);
-    CV(0x8038A820u, "", "fe_track_8038A820", 0);
-    CV(0x8038A634u, "i", "fe_track_8038A634", 1, A(0));
-    view_record_reset(1);
-    view_records_update();
+    fe_track_venue_anim();
+    fe_track_venue_draw();
+    fe_track_light(0);
+    pp_view_record_reset(1);
+    pp_view_records_update();
 }

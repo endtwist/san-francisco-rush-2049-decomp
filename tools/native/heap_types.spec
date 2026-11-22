@@ -1195,6 +1195,8 @@ struct PakNote 76
   port    16 u8
   file    17 u8
   name    18 u8[18]
+#   rest lane L04: +44 is the loaded note image (0 while only the directory entry is known; the records screen loads it before it reads the stats)
+  image   44 u32
   ext_name 52 u8[8]
   length  64 u32
   pages   68 u32
@@ -2587,6 +2589,9 @@ struct ResultsBox 12
   h      6 s16
   centre_x 8 s16
   centre_y 10 s16
+
+  entry_x 8 s16
+  raw_a  10 u8[2]
 root results_player_boxes 0x801148E8 ResultsBox 16 fixed
 #   the row cursor of the ghost save screen (ghost_save_update steps it 0..3 with wrapping; results_screen_mode_set clears it on entering mode 4)
 global ghost_save_row 0x80144DA0 s32
@@ -2944,3 +2949,84 @@ struct ScreenObject 64
   pos   48 f32[3]
   alpha 60 u8
 root screen_objects 0x803B5F28 ScreenObject 18 fixed
+
+# ---- rest lane L04 (game/frontend/fe10_ptend.c, fe10_ptrec.c, fe10_track.c). Changes to the model, all additive except where noted:
+#   ResultsBox: raw_8 (u8[4]) became entry_x (s16 at +8, the x the high-score name entry centres on) and raw_a (the two bytes after it)
+#   the finish order of the cars is read for up to six cars (the generated block saw four), the SELECT TRACK screen has 48 row records and 20 venue records
+count slots_80143F54_s1 6
+count fe_ovl_track_rows 48
+count fe_ovl_track_venues 20
+count arr_803BABC8 7
+count arr_803BABE8 7
+#   a row of the front-end screens that show 3D rows (RECORDS and TOTALS): +0 the row kind (the index of its name in records_row_names), +4 the scene node (-1: none), +8 the
+#   tilt angle, +12 the node's 3x3 matrix, +48 its position, +60 its alpha. 23 rows from 0x803B5F28: 0..10 the records page rows (3..10 the note rows), 11 and 12 the totals rows,
+#   12 also the dialog, 13 the confirm marker, 14 the value beside the controller row, 15 and 16 the values beside the totals rows, 17 the title, 18 the heading, 19..22 the labels
+struct ScreenRow 64
+  kind  0 s32
+  node  4 s32
+  angle 8 f32
+  mat  12 f32[9]
+  pos  48 f32[3]
+  alpha 60 u8
+root records_rows 0x803B5F28 ScreenRow 23 fixed
+#   the RECORDS and TOTALS screen's flags: the enabled (selectable) and visible rows of the records page (11 rows) and of the totals page (2 rows), the dialog's text
+#   (the note's name or the delete prompt, 13 bytes), the stunt arena shown on the totals page (track 25..28 -> 0..3), the tables of which tracks and which stats a page offers
+#   (32 tracks; 6 kinds of 13 stats), the heading blit and the frame box handles, and the three row colours
+array records_row_enabled 0x803BA7E0 s8 11 fixed
+array records_row_visible 0x803BA7F0 s8 11 fixed
+array records_totals_enabled 0x803BA7FC s8 2 fixed
+array records_totals_visible 0x803BA7FE s8 2 fixed
+array records_dialog_text 0x803BA840 u8 13 fixed
+global records_arena 0x803BA860 s8
+array records_track_enabled 0x803B6534 s8 32 fixed
+array records_stat_enabled 0x803B6554 s8 78 fixed
+global records_blit 0x803B652C u32
+global records_box 0x803B6530 u32
+global records_node_colour 0x803B65A8 u32
+global records_rows_colour 0x803B65AC u32
+global totals_rows_colour 0x803B65B0 u32
+#   the name of each row model's record (the addresses of strings in the overlay: nat_ptr), indexed by the row kind
+array records_row_names 0x803B5EF0 u32 14 fixed
+#   the screen's constants (the overlay's data): the perspective (view depth; the heading's z), the turn rate and wrap of the heading, the tilt and scale of its matrix, the tilt step and limit
+#   of the rows, for the records page and for the totals page; the set-up tilt, the y of the label rows and their x positions (a to d) and the turn of the second one
+global records_view_depth 0x803B64FC f32
+global records_title_depth 0x803B6500 f32
+global records_title_turn 0x803B942C f32
+global records_title_tilt 0x803B9430 f32
+global records_title_scale 0x803B9434 f32
+global records_row_tilt_step 0x803B9438 f32
+global records_row_tilt_limit 0x803B943C f32
+global records_totals_title_turn 0x803B9440 f32
+global records_totals_title_tilt 0x803B9444 f32
+global records_totals_title_scale 0x803B9448 f32
+global records_totals_tilt_step 0x803B944C f32
+global records_totals_tilt_limit 0x803B9450 f32
+global records_setup_tilt 0x803B9454 f32
+global records_setup_y 0x803B9458 f32
+global records_setup_x_a 0x803B945C f32
+global records_setup_turn 0x803B9460 f32
+global records_setup_x_b 0x803B9464 f32
+global records_setup_x_c 0x803B9468 f32
+global records_setup_x_d 0x803B946C f32
+#   the texture names (strings of the overlay): the title, the heading, the first and the third label; a records row's normal and highlighted texture, the confirm marker's, a totals row's
+array records_tex_title 0x803B8C10 u8 16 fixed
+array records_tex_heading 0x803B8C20 u8 8 fixed
+array records_tex_label 0x803B8C28 u8 4 fixed
+array records_tex_label_c 0x803B8C2C u8 4 fixed
+array records_row_tex_hi 0x803B8C30 u8 16 fixed
+array records_row_tex_lo 0x803B8C40 u8 8 fixed
+array records_confirm_tex_hi 0x803B8C48 u8 16 fixed
+array records_confirm_tex_lo 0x803B8C58 u8 8 fixed
+array records_totals_row_tex_hi 0x803B8C60 u8 16 fixed
+array records_totals_row_tex_lo 0x803B8C70 u8 16 fixed
+#   SELECT TRACK: the first level of a venue model that the screen replaces while it shows the venue (the saved copy of NlModelLevel: texture, flags, switch distance, display
+#   list, vertices), one per row model and the heading; and two words of the screen the generated model has no member for (the venue models are built; the venue the screen shows)
+struct ModelLevelSave 16
+  tex   0 u16
+  flags 2 u16
+  dist  4 f32
+  dl    8 ptr u8
+  vtx  12 ptr u8
+root track_level_saves 0x803BAB58 ModelLevelSave 7 fixed
+global track_select_models_built 0x803BAAE0 u8
+global track_select_target_venue 0x803BAC90 u32
