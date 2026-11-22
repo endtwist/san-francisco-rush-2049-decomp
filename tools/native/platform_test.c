@@ -15,7 +15,7 @@
  *                random alloc / remove sequences (first-free scan, ascending free list, LIFO after remove): every returned slot and
  *                the whole active and free chains agree after every operation
  *   gu, math     guOrthoF / guPerspectiveF against game/runtime/shims/gen/guOrtho.c / guPerspective.c (bit for bit), nat_rom_sinf /
- *                nat_rom_cosf against game/physics/helpers.c
+ *                nat_rom_cosf against tools/native/trig_ref.c
  *   heap         nat_mem_free against pp_heap_free (the heap chains after random frees) and the heap lock queue
  *   decompress   raw DEFLATE round trips and error cases; LZSS round trips (an encoder in this file) and error cases
  *
@@ -746,7 +746,7 @@ static void test_gu(void)
         if (fbits(c0) != fbits(c1) && !(c0 != c0 && c1 != c1)) mism++;
     }
     CHECK(mism == 0, "%ld sin/cos results differ", mism);
-    printf("  nat_rom_sinf / nat_rom_cosf vs game/physics/helpers.c: %ld results, %ld differ\n", n, mism);
+    printf("  nat_rom_sinf / nat_rom_cosf vs tools/native/trig_ref.c: %ld results, %ld differ\n", n, mism);
 
     long m = 0, bad = 0;
     for (int i = 0; i < 20000; i++) {

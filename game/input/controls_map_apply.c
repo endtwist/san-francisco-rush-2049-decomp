@@ -8,10 +8,11 @@
  * record (+0x18) is looked up from its configuration byte in the button table 0x801118E4.
  *
  * Native: the rows are ctrl_config[port].values (the default row unk_8013C228) of the model, the changed flags controls_changed, the player records
- * players[]; the ten bindings of a record are the ten consecutive words gas .. btn731 (+0x18..+0x3C, asserted below). profile_ctrl_config_set stays
- * a registry call on the addresses of the typed handle and row (it converts in its own task and its registry thunk takes the addresses).
+ * players[]; the ten bindings of a record are the ten consecutive words gas .. btn731 (+0x18..+0x3C, asserted below). profile_ctrl_config_set is a direct call
+ * with the typed handle; its row argument is still the address of the row until that callee takes it typed (the save lane owns it).
  *
  * ROM: 0x800D7E88 (496 bytes)
+ * dc-direct: 0x800CCE5C=save/profile_ctrl_config_set.c
  */
 #include "pp_rt.h"
 #include <stddef.h>
@@ -19,6 +20,8 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+
+void pp_profile_ctrl_config_set(ProfileRef *arg0, u32 arg1);   /* arg1: the address of the 11 control bytes until the callee takes them typed */
 
 void pp_controls_map_apply(s32 mode);
 
@@ -43,9 +46,9 @@ void pp_controls_map_apply(s32 mode)
         if (port != 5 && controls_changed[NAT_IDX(port, 8)] != 0) {
             controls_changed[port] = 0;
             if (player->handle_48 != NULL)
-                profile_ctrl_config_set(nat_map_n64(player->handle_48), nat_map_n64(config));
+                pp_profile_ctrl_config_set((ProfileRef *)player->handle_48, nat_map_n64(config));
             if (player->handle_48 == NULL || mode)
-                profile_ctrl_config_set(nat_map_n64(&default_car[NAT_IDX(port, 4)]), nat_map_n64(config));
+                pp_profile_ctrl_config_set((ProfileRef *)&default_car[NAT_IDX(port, 4)], nat_map_n64(config));
         }
         for (i = 0; i < 10; i++)
             bindings[i] = ctrl_button_table[NAT_IDX(config[i], 26)].binding;

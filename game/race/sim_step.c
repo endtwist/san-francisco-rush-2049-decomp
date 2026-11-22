@@ -10,10 +10,10 @@
  *
  * ROM: 0x800E6AF8 (1336 bytes)
  * Native: the cars, their records and the local players are cars[], game_car[] and players[]; the AI schedule is ai_schedule (rows of three
- * halfwords) with the row and column words, the row after a wrap and the cursor in the car list (ai_list). The replay step's delta time is a word of the
- * original's frame (ghost_frame, not converted yet, writes it). The others are direct calls of the converted functions.
+ * halfwords) with the row and column words, the row after a wrap and the cursor in the car list (ai_list). The replay step's delta time is a local f32 that
+ * race_replay_step writes. All callees are direct calls of the converted functions.
  *
- * dc-direct: 0x800E681C=input/car_controls.c, 0x800E5C9C=physics/car_auto_clutch.c, 0x800C3578=modes/stunt_abort.c, 0x800C54F0=cars/car_respawn_start.c,
+ * dc-direct: 0x800E5D64=race/replay.c, 0x800CED3C=physics/pa_phase_a_tail.c, 0x800E681C=input/car_controls.c, 0x800E5C9C=physics/car_auto_clutch.c, 0x800C3578=modes/stunt_abort.c, 0x800C54F0=cars/car_respawn_start.c,
  * 0x800E56F8=cars/update_model.c, 0x800D5050=race/players_race_update.c, 0x800DEC8C=frontend/snd_listeners_update.c
  */
 #include <math.h>
@@ -22,7 +22,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "audio/nat_frame.h"
 #include "rom_calls.h"
 
 #undef car_controls
@@ -32,6 +31,8 @@
 void car_controls(void);
 void car_auto_clutch(Car *car);
 void car_respawn_start(s16 slot, s32 arg1);
+s32 race_replay_step(s32 player, f32 *dt_out);
+void phys_phase_a_tail(Car *car);
 void pp_stunt_abort(s32 idx);
 void pp_update_model(s32 index);
 void pp_players_race_update(void);
@@ -58,7 +59,6 @@ void race_sim_step(void);
 
 void race_sim_step(void)
 {
-    u32 *delta_cell;
     f32 tick_length;
     f32 delta_time;
     s32 ticks;
@@ -73,8 +73,6 @@ void race_sim_step(void)
         return;
     if (running == 0)
         return;
-
-    delta_cell = NAT_FRAME_SLOT(0x10, 0);       /* the delta time ghost_frame writes: a word of the original's frame */
 
     /* clock */
     ticks = framecount + 1;
@@ -122,10 +120,9 @@ void race_sim_step(void)
             if (mode == GAME_MODE_REPLAY) {
                 s32 f;
 
-                n = ghost_frame(p, nat_map_n64(delta_cell));
+                n = race_replay_step(p, &delta_time);
                 if (n < 0)
                     break;
-                memcpy(&delta_time, delta_cell, sizeof delta_time);
                 f = car->fastin_lasttime + 1;
                 car->fastin_lasttime = f;
                 car->fastin_modeltime = delta_time;
@@ -161,7 +158,7 @@ void race_sim_step(void)
             if (NAT_AT(game_car, ci).pl_excluded < 2)
                 pp_update_model(ci);
             else
-                rom_phys_phase_a_tail(nat_map_n64(car));
+                phys_phase_a_tail(car);
 
             if (game_mode == GAME_MODE_REPLAY && !again && n > 0) {
                 again = 1;

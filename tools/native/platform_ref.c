@@ -146,13 +146,6 @@ void refw_pool_init(u32 p, u32 mem, s32 count, s32 size) { ref_pool_init(p, mem,
 void refw_guOrthoF(u32 mf, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale) { ref_guOrthoF(mf, l, r, b, t, n, f, scale); }
 void refw_guPerspectiveF(u32 mf, u32 norm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale) { ref_guPerspectiveF(mf, norm, fovy, aspect, near, far, scale); }
 
-/* game/physics/helpers.c is linked for its libultra sinf / cosf only; the car helpers it also holds reach these */
-void phys_flag_reset(void) { abort(); }
-void phys_input_smooth(void) { abort(); }
-void phys_pre_sub(void) { abort(); }
-void physics_car_addr(void) { abort(); }
-void physics_car_from_rdram(void) { abort(); }
-void physics_car_to_rdram(void) { abort(); }
 u32 pp_frame_rom_sp, pp_frame_top;
 
 s32 refw_rand_r(u32 seed) { return ref_rand_r(seed); }

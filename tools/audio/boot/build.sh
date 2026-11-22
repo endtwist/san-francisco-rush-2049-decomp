@@ -19,6 +19,6 @@ BOOT=$(grep '^SRCS=' "$ROOT/tools/playable/run" | head -1 | sed 's/^SRCS="//; s/
 cc $CF -o "$O/$OUTB" "$H/bootaudio.c" $BOOT \
    "$GC/audio/audio_thread.c" "$GC/audio/audio_out.c" "$GC/audio/mixer.c" "$GC/audio/musyx_adpcm.c" \
    "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
-   "$GC/physics/helpers.c" "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
-   "$GC/physics/physics_host.c" -lz -lm -lpthread
+   "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
+   -lz -lm -lpthread
 echo "built $O/$OUTB"

@@ -9,11 +9,16 @@
  * The file keeps private copies of the slot lookup (0x80097694) and res_ensure_active (0x800C9334).
  *
  * ROM: 0x800CA300 (180 bytes)
+ * dc-direct: 0x800A4AC4=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, 0x800C90E0=race/player_cleanup_slots.c
  */
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#undef player_cleanup_slots
 void pp_res_slot_activate(s32 index);
+void pp_res_release_by_id(s32 id);
+void race_load_slots_reset(void);
+void player_cleanup_slots(void);
 
 static s32 pp_res_slot_find(s32 arg0, s8 arg1);
 static void pp_res_ensure_active(s32 id);
@@ -52,20 +57,20 @@ void pp_state_change_preprocess(void)
     {
         u32 state = LD(g_gstate);
         if (state & 16384)
-            res_release_by_id(57);
+            pp_res_release_by_id(57);
         else
             if (state & 256)
                 {
-                    res_release_by_id(56);
-                    rom_race_load_slots_reset();
+                    pp_res_release_by_id(56);
+                    race_load_slots_reset();
                 }
             else
                 if (state & 128)
-                    res_release_by_id(60);
+                    pp_res_release_by_id(60);
                 else
                     if (state & 536870912)
                         {
-                            res_release_by_id(55);
+                            pp_res_release_by_id(55);
                             pp_res_ensure_active(54);
                             pp_res_ensure_active(58);
                             pp_res_ensure_active(59);

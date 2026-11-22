@@ -12,10 +12,11 @@
  * and so on). Finally, for game states whose bits are in the mask 0x7BF0FFFE, the two
  * switches at 0x80140A04 and 0x8013F1D9 are cleared.
  *
+ * dc-direct: 0x800B4818=save/profile_option_set.c
  * ROM: 0x800C9BE0 (1816 bytes)
  * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global unk_80146119: the model keeps it apart); the
  * circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and arr_801543D8[race_index] (bytes 3 and 4); the player's profile is the ProfileOwner chain
- * that the thunk builds from players[current].handle_48 (session bytes b5 and b7 at profile +1785 and +1787); profile_option_set still takes the handle as an N64 address.
+ * that the thunk builds from players[current].handle_48 (session bytes b5 and b7 at profile +1785 and +1787); profile_option_set is a direct call with the typed handle.
  *
  * dc-vary: 80146124=02000000; 80146124=01000000; 80146124=03000000
  */
@@ -28,6 +29,7 @@
 #include "rom_calls.h"
 
 void pp_init_state_begin(const ProfileOwner *owner);
+void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 
 /* the byte at 0x80146108 + i of the original's option run (i < 21) */
 static s8 option_byte(s32 i)
@@ -69,7 +71,7 @@ void pp_init_state_begin(const ProfileOwner *owner)
         for (i = 0; i < num_humans; i++) {
             if (NAT_AT(players, i).handle_48 != 0) {
                 for (setting = 0; setting < 21; setting++) {
-                    profile_option_set(nat_map_n64(NAT_AT(players, i).handle_48), (u8)setting, option_byte(setting));
+                    pp_profile_option_set((ProfileRef *)NAT_AT(players, i).handle_48, (u8)setting, option_byte(setting));   /* default_car_t and ProfileRef are the same one-word handle */
                 }
             }
         }

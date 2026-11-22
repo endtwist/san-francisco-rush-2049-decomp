@@ -7,8 +7,7 @@
  * (stunt_tricks[idx]). A code outside 0..9 and 11, or a player outside the four records, is a fault (NAT_AT): the original read an
  * uninitialised stack slot for code 10 and indexed past its tables for the rest.
  *
- * The memset of the detector record is the callee the original calls through the registry; it still takes the N64 address of the
- * record (nat_map_n64) until that callee is converted.
+ * The memset of the detector record clears the whole native record.
  */
 #ifndef NAT_STUNT_H
 #define NAT_STUNT_H
@@ -124,7 +123,7 @@ static inline void nat_stunt_award(s32 idx, s32 code)
         p->count = 0;
         p->cur = 0;
         p->wing = 0.0f;
-        rom_memset(nat_map_n64(&NAT_AT(stunt_tricks, idx)), 0, 124);
+        memset(&NAT_AT(stunt_tricks, idx), 0, sizeof NAT_AT(stunt_tricks, idx));   /* the N64 record is 124 bytes; its one unused word has no member */
         stunt_tricks[idx].flags_0 = stunt_tricks[idx].flags_0 | 352321536;
     }
 }

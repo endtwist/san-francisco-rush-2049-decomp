@@ -20,8 +20,8 @@ echo "const PPPortInfo *const bx_w2_pending[] = {$LIST 0 };" >> "$PEND"
 echo "const char *const bx_w2_pending_batch[] = {$NAMES 0 };" >> "$PEND"
 cc $CF -c "$PEND" -o "$OUT/w2_pending.o"
 cc $CF -o "$OUT/prod_check" "$HERE/test/prod_check.c" "$OUT/battle_adapters.o" "$OUT/w2_pending.o" $OBJS \
-   "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" "$GC/physics/helpers.c" \
-   "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" "$GC/physics/physics_host.c" -lz -lm
+   "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
+   "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" -lz -lm
 ADDRS=$(grep -ohE "(ext_call4|ext_callN|bx_ext_invoke)\(0x[0-9A-Fa-f]{8}" "$HERE"/src/*.c "$HERE"/src/*.h | grep -oE "0x[0-9A-Fa-f]{8}" | tr a-f A-F | sed 's/0X//' | sort -u)
 set +e
 DUMPS=""

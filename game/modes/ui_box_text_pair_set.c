@@ -8,12 +8,15 @@
  * Despite its name it checks no unlock.
  *
  * ROM: 0x800DC794 (248 bytes)
+ * dc-direct: 0x80094EC8=hud/UpdateBlit.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+
+void pp_UpdateBlit(Blit *spr);
 
 /* The text box record: two 4-byte strings it keeps for its blits (N64 +2 and +6) and the five blits that draw it (+12 .. +28). The first
  * two bytes are not read here. */
@@ -42,7 +45,7 @@ void pp_ui_box_text_pair_set(UiTextPair *box, const u8 *first, const u8 *second)
             part->image = nat_map_n64(box->text_b);
             part->alpha = second[3];
         }
-        UpdateBlit(nat_map_n64(part));
+        pp_UpdateBlit(part);
     }
 }
 

@@ -179,7 +179,7 @@ void nat_mem_free(u32 addr)
 
 /* ---- gu */
 /* libultra __sinf / __cosf as the ROM has them (double inside, odd polynomial, range reduction by pi in two parts). The
- * constants are those of game/objects/objmath.c. This is a private copy until the math unit of the schedule lands one. */
+ * constants are those of the libultra routines. This is a private copy until the math unit of the schedule lands one. */
 static const uint64_t K_P1 = 0xBFC55554BC83656Dull, K_P2 = 0x3F8110ED3804C2A0ull, K_P3 = 0xBF29F6FFEEA56814ull,
                       K_P4 = 0x3EC5DBDF0E314BFEull, K_RPI = 0x3FD45F306DC9C883ull, K_PIHI = 0x400921FB50000000ull,
                       K_PILO = 0x3E6110B4611A6263ull;

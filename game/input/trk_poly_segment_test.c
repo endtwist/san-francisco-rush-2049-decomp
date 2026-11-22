@@ -32,6 +32,8 @@
 #undef trk_vidx_decode
 #undef trk_poly_mat
 #undef trk_poly_segment_test
+#undef mat3_mul_vec3
+#undef vec3_mul_mat3
 
 /* one vertex of the collision data: three s16 and the u16 that holds the low five bits of each coordinate */
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;
@@ -39,32 +41,12 @@ typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;
 s32 trk_vidx_decode(const u8 *input, s32 n, s16 *out);
 void pp_trk_poly_mat(const s16 *frame, f32 *out);
 s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollPoly *poly, s16 *out_idx, s32 flag, f32 *vc_out,
                              f32 *mat, f32 rad2, const TrkVert *verts, const u8 *vidx);
 
 #define IDX_MAX 48
-
-/* The three vectors the rotation callees see (p1 and p2 in the polygon's frame, and the offset they are made from). The callees
- * mat3_mul_vec3 / vec3_mul_mat3 are still ROM-address calls: they read and write these in the native state, so the vectors live in
- * one buffer that the thunk aliases to the words of the original frame (nat_alias_*) and the shims keep in step. Converted callees
- * take the pointers directly: the buffer becomes three locals and the shims go. */
-static struct { f32 a[3]; f32 b[3]; f32 rel[3]; } fr;
-
-static void callee_mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat)
-{
-    u32 av = nat_map_n64(vec), ao = nat_map_n64(out), am = nat_map_n64(mat);
-    nat_alias_flush();
-    mat3_mul_vec3(av, ao, am);
-    nat_alias_refresh();
-}
-
-static void callee_vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat)
-{
-    u32 av = nat_map_n64(vec), ao = nat_map_n64(out), am = nat_map_n64(mat);
-    nat_alias_flush();
-    vec3_mul_mat3(av, ao, am);
-    nat_alias_refresh();
-}
 
 /* the position of a vertex: 27 bits of fraction-of-1/32 per axis, the low five bits of x, y, z in w */
 static void vert_pos(const TrkVert *v, f32 *out)
@@ -81,9 +63,9 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
 {
     s16 idx[IDX_MAX];
     f32 origin[3];       /* vertex 0 of the polygon */
-    f32 *rel = fr.rel;   /* a point relative to the origin, then an edge direction */
-    f32 *a = fr.a;       /* p1 in the polygon's frame */
-    f32 *b = fr.b;       /* p2 in the polygon's frame */
+    f32 rel[3];          /* a point relative to the origin, then an edge direction */
+    f32 a[3];            /* p1 in the polygon's frame */
+    f32 b[3];            /* p2 in the polygon's frame */
     f32 vert[3];         /* the current vertex */
     f32 prev[3];         /* the previous vertex (x, z) */
     f32 d[3];
@@ -102,13 +84,13 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
     rel[0] = p1[0] - origin[0];
     rel[1] = p1[1] - origin[1];
     rel[2] = p1[2] - origin[2];
-    callee_mat3_mul_vec3(rel, a, mat);
+    mat3_mul_vec3(rel, a, mat);
     if (a[1] < 0.0f)
         return 0;
     rel[0] = p2[0] - origin[0];
     rel[1] = p2[1] - origin[1];
     rel[2] = p2[2] - origin[2];
-    callee_mat3_mul_vec3(rel, b, mat);
+    mat3_mul_vec3(rel, b, mat);
     if (b[1] > 0.0f)
         return 0;
     rel[0] = b[0] - a[0];
@@ -163,7 +145,7 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
         }
     }
 done:
-    callee_vec3_mul_mat3(a, out, mat);
+    vec3_mul_mat3(a, out, mat);
     out[0] = out[0] + origin[0];
     out[1] = out[1] + origin[1];
     out[2] = out[2] + origin[2];
@@ -218,13 +200,12 @@ PPRet pp_thunk_trk_poly_segment_test(const PPArg *args)
         verts[(u16)tmp[i]].z = nt_get_s16(at + 4);
         verts[(u16)tmp[i]].w = nt_get_u16(at + 6);
     }
-    memset(&fr, 0, sizeof fr);
-    nat_alias_add(&fr, 9, ((pp_sp - 120u) & ~7u) + 32);      /* the vectors of the original frame (its a, b, rel at +32, +44, +56) */
-    nat_alias_add(out, 3, ad_out);
-    nat_alias_add(mat, 9, ad_mat);
     r.i = (u32)(s32)pp_trk_poly_segment_test(p1, p2, out, &poly, &out_idx, (s32)args[5].v.i, vc, mat, args[8].v.f, verts, stream);
-    nat_alias_end();
     nt_put_s16(ad_idx, out_idx);
+    for (k = 0; k < 3; k++)
+        nt_put_f32(ad_out + 4 * (u32)k, out[k]);
+    for (k = 0; k < 9; k++)
+        nt_put_f32(ad_mat + 4 * (u32)k, mat[k]);
     for (k = 0; k < 3; k++)
         if (memcmp(&vc[k], &vc0[k], 4) != 0)
             nt_put_f32(ad_vc + 4 * (u32)k, vc[k]);
