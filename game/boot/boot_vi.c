@@ -13,14 +13,14 @@
  * record of the boot data, the table the mode index of viewport_setup picks from (gViewportStruct.unk_0 names its entry);
  * it is read word by word with nat_peek_u32, as viewport_setup does. The screen edges, offsets, scales and the two float
  * factors are the native globals gViewportLeftEdge ... gViewportFloatB. The 80-byte copy of the base mode is a struct copy
- * and the cache write-back of the record is dropped (the native record has no cache).
+ * and the cache write-back of the record is dropped (the native record has no cache). The interrupt-mask pair around the build is gone: no
+ * interrupt or thread switch can occur between its two halves (the platform scheduler switches threads at blocking calls only).
  *
  * ROM: 0x800015F0  bv_mode_build
  * ROM: 0x800014F0  bv_deadline_set
  * ROM: 0x8000153C  bv_deadline_add
  */
 #include "boot.h"
-#include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
@@ -58,7 +58,7 @@ void bv_mode_build(void)
     OSViMode *mode;
     s32 left, top, right, bottom;
     f32 x_ratio, y_ratio;
-    u32 saved, vertical_scale;
+    u32 vertical_scale;
 
     if (gViewportStruct.unk_0 == 0) return;
     vi_mode_read(&source, gViewportStruct.unk_0);
@@ -68,7 +68,6 @@ void bv_mode_build(void)
     bottom = gViewportBottomEdge + gViewportScaleY + gViewportYOverflow;
     x_ratio = (f32)(gViewportRightEdge - gViewportLeftEdge) / (f32)(right - left);
     y_ratio = (f32)(gViewportBottomEdge - gViewportTopEdge) / (f32)(bottom - top);
-    saved = osSetIntMask(1);
     nat_vi.current = nat_vi.current == &nat_vi.custom[0] ? &nat_vi.custom[1] : &nat_vi.custom[0];
     mode = nat_vi.current;
     *mode = source;
@@ -94,7 +93,6 @@ void bv_mode_build(void)
     mode->fldRegs[0].yScale = (mode->fldRegs[0].yScale & 0xFFFF0000u) | vertical_scale;
     mode->fldRegs[1].yScale = (mode->fldRegs[1].yScale & 0xFFFF0000u) | vertical_scale;
     nat_vi.pending = 2;
-    osSetIntMask(saved);
 }
 
 /* 0x80001B44 pp_viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */

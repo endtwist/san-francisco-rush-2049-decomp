@@ -8,14 +8,14 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
+void pp_UpdateBlit(Blit *spr);
 s32 pp_callback_init(Blit *blit);
 
 s32 pp_callback_init(Blit *blit)
 {
     blit->image = 0x801146FCu;
-    UpdateBlit(nat_map_n64(blit));
+    pp_UpdateBlit(blit);
     return 1;
 }
 

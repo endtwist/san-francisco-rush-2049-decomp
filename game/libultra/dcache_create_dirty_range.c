@@ -7,8 +7,7 @@
  * is taken even when a1 <= a0. The audio engine calls it with a stored high-water mark
  * as a0 and the end of the entry it is about to write as a1, then stores the result back
  * as the new mark.
- * In the port there is no cache, so it has no effect on RDRAM and only the return
- * value matters.
+ * Natively there is no cache, so only the return value matters.
  *
  * ROM: 0x8002C5E0 (28 bytes)
  */
