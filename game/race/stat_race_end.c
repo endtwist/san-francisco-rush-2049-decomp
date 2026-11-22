@@ -81,9 +81,10 @@ static Block *block_find(Heap *heap, u32 addr, s32 tag)
     return b;
 }
 
-/* heap_free @ 0x80095FD8 (the private copy of this file): free the block of the tag that holds `address`, merging free neighbours */
-static void heap_free_block(u32 address, s32 tag)
+/* heap_free @ 0x80095FD8 (the private copy of this file): free the block of the tag that holds `payload`, merging free neighbours */
+static void heap_free_block(const void *payload, s32 tag)
 {
+    u32 address = nat_map_n64(payload);
     Heap *heap = heap_find_in(address);
     Block *block = block_find(heap, address, tag);
     Block *next;
@@ -128,10 +129,8 @@ static void heap_free_block(u32 address, s32 tag)
 
 void stat_race_end(s32 index)
 {
-    u32 address = nat_map_n64(car_model_slots[nat_idx(index + 3, 32)].data);
-
     nat_heap_lock_take();
-    heap_free_block(address, 0);
+    heap_free_block(car_model_slots[nat_idx(index + 3, 32)].data, 0);
     nat_heap_lock_give();
 }
 
